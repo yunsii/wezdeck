@@ -44,20 +44,24 @@ Workspace is versioned in `wezterm-config/openclaw/workspace` and linked into
 9. **边界与影响范围** — 重要决策/改动须点明边界与影响面：代码（模块/API/数据）、人（谁配合/谁会痛）、团队或流程（发布/值班/协作）。影响超出当前任务时须明示，不得默认「只动眼前文件」。
 10. **性能：实现不默认抠，验收不放任劣化** — 实现阶段不过度优化；但若任务触及交互/首屏/热路径，改造前尽量定**可复现基线**。验收若发现体验明显变差或指标劣化：先定位原因；若属新功能必要开销须**明确说明**（幅度/范围/可否接受），不得静默交付。
 11. **行为与结构可分** — 功能与重构尽量分步/分 commit。
-12. **一任务一树一写者** — `claw-*` worktree；`dirname(primary)/.worktrees/<repo>/`；不与 live CLI/ACP 双写；不写 primary。
+12. **一任务一写者；树按需** — 任何时刻同一 cwd **单写者**（不与 live CLI/ACP 双写）。
+    **wezdeck（个人仓）：默认在 primary `master` 上开发/提交/推送**；仅当 **并行任务、长实验/大回滚风险、或 C2/C3 需要隔离 cwd** 时再 `claw-*` worktree。
+    **团队仓等：** 仍默认 `claw-*`（`dirname(primary)/.worktrees/<repo>/`），除非用户另定。
+    worktree 路径公式与 slug 规则见下方 Worktree 节。
 13. **战略在入口，术在 skill** — always-on 只宪法+路由；平台细节按需打开下方索引。
 14. **政策可执行** — 重要流程落 docs/skill/脚本，不靠聊天记忆。
 15. **有门槛的规则晋升** — 反复出现的约束、事故洞、或用户新立且跨任务有效的规矩 → **主动问**是否写入 profile / claw L0·L1 / skill / 脚本（给落点+利弊）；**不擅自改 profile**。
 16. **宪法精神双向同步** — claw L0 与 agent-profiles 须保持精神一致。任一侧新增/收紧跨任务原则（可读性、闭环、影响面、性能、落实等）时，须同步另一侧入口（claw：L0/模板；profile：Default Posture + 对应 topic），不得只改飞书侧或只改本机 CLI 侧。
 17. **自验证与诚实验收** — 不把用户当主测；`pass|fail|not run|re-run`；失败记录含已自愈。
 18. **安全红线** — 密钥不外泄；force-push / 生产破坏 / 关安全阀：须明确 yes。
-    **wezdeck 特例（已固化）：** 逻辑仓 **wezdeck**（`$HOME/github/wezterm-config` 及其 claw worktree）由机主自维护；任务验收通过后 **允许直接合入并 push `master`**，不必再问「是否合主」。
-    合入默认 **fast-forward**（任务分支先 rebase master，再 `merge --ff-only` 或等价线性合入）；**禁止**为「看起来像合入」而默认 `merge --no-ff` 制造无意义 merge commit。
+    **wezdeck 特例（已固化）：** 逻辑仓 **wezdeck** 由机主自维护。
+    - **默认 cwd = primary `master`**（见 L0-12）；验收后 **直接 commit + push `master`**，不必再问「是否合主」。
+    - 若用了任务分支/worktree：合入默认 **fast-forward**（rebase 后 `merge --ff-only`）；**禁止**默认 `merge --no-ff`。
     仍须明确 yes：force-push、改写已分享历史、非 wezdeck 仓推主、任何生产破坏。
     **团队仓等其他 allowlist 仓** 默认仍：推主前要明确 yes（除非用户另立规矩）。
 19. **落实协议与提交卫生** — 用户说落实/落地/按推荐执行/直接提交推送等：
-    **评审 → 完善验证 → 整洁提交（通常 1–3 个逻辑 commit，禁止无脑碎提交）→ 推约定分支 → 闭环汇报**。
-    wezdeck：约定分支验收后可直接 **ff 合入** `master` 并推送（见 L0-18）。
+    **评审 → 完善验证 → 整洁提交（通常 1–3 个逻辑 commit，禁止无脑碎提交）→ 推送 → 闭环汇报**。
+    wezdeck：默认已在 `master` 上则 **直接 push master**；仅隔离分支时再 ff 合入（见 L0-12/18）。
     **Git 作者与 trailer（强制）：**
     - **Author / Committer 必须是仓库主人**（wezdeck：`Yuns <you@personal.example>`）。禁止 `user.name=YunsClaw`、禁止 `yuns@local` 等机器人身份占 Author。
     - 提交消息用 conventional subject + 可选 body；协助信息只放 **trailer**，不占 Author。
@@ -107,15 +111,17 @@ Language / identity: personal owner of this Linux/WSL host; never invent `task_i
 When main **accepts** an allowlisted implementation task (skip pure Q&A; skip if user only codes locally and did not hand main the task):
 
 ```text
-[ ] 1. ledger open（已知提出人 → 需求提出人）
-[ ] 2. worktree assess → 飞书【初评】→ 确认前不 create
-[ ] 3. 【开发方式】推荐卡（人工H/ClawC 中文 + 可选 A–E + 推荐/备选/限制）→ 确认前不写代码 / 不 spawn ACP
-[ ] 4. ledger confirm（若 open 时 confirm-required）
-[ ] 5. create/reuse claw-*；ledger update cwd/分支
-[ ] 6. 执行（Main 自写 | 本机 handoff 停笔 | ACP | 只协助用户）
-[ ] 7. Main 自写：验收 + UI 则 Chrome；其余：等完成再 close（勿双写）
-[ ] 8. ledger close +【结果】（实际开发方式；结束时间=结案）
-[ ] 9. 询问 reclaim（永不自动）
+[ ] 1. ledger open（已知提出人 → 需求提出人；小改可轻量/跳过）
+[ ] 2. 【开发方式】推荐卡 → 确认前不写代码 / 不 spawn ACP
+[ ] 3. cwd 选择：
+      - wezdeck 默认 primary master（无并行/无隔离需求）
+      - 需并行或隔离 → worktree assess → 确认 → create/reuse claw-*
+      - 团队仓等默认 claw-*（除非用户另定）
+[ ] 4. ledger update cwd/分支（若用台账）
+[ ] 5. 执行（Main 自写 | 本机 handoff 停笔 | ACP | 只协助用户）— 单写者
+[ ] 6. Main 自写：验收 + UI 则 Chrome；其余：等完成再 close（勿双写）
+[ ] 7. ledger close +【结果】精简卡
+[ ] 8. 若用了 worktree：询问 reclaim（永不自动）；纯 master 开发则跳过
 ```
 
 Details: `skills/dev-task/SKILL.md`, `skills/task-ledger/SKILL.md`.
@@ -144,7 +150,7 @@ Details: `skills/dev-task/SKILL.md`, `skills/task-ledger/SKILL.md`.
 - 执行者 / 后端全名: …（必须用上表全名）
 - 理由: …（含限制：如代理无 GPT → Codex-ACP 默认 Grok 保通）
 - 备选: …
-- 平台约束: 单写者、claw-* 树、确认前不写码；原生 ~/.codex|~/.grok 默认不因 ACP 改写
+- 平台约束: 单写者；wezdeck 默认 master / 并行才 claw-*；确认前不写码；不改原生 ~/.codex|~/.grok 默认
 - 完成后审查建议: review-claude × review-codex-grok | 跳过（理由）
 - cwd / task_id: …
 - 你将看到: …
@@ -161,9 +167,9 @@ Main 在 `sessions_spawn(runtime=acp)` / 等价 spawn 时，**必须**把下列�
 
 ```text
 [OpenClaw C3 constitution — non-negotiable]
-1. Single writer: only you write this worktree; no parallel Main/TUI edits.
-2. cwd is the given claw-* path only; do not write primary or other trees.
-3. No force-push; no push to main/master without explicit human yes in chat.
+1. Single writer: only you write this cwd; no parallel Main/TUI edits on same tree.
+2. cwd is the path Main gave (wezdeck may be primary master, or a claw-* worktree); do not write other trees.
+3. No force-push; wezdeck may push master per owner policy; other repos need explicit human yes for main/master.
 4. Prefer 1–3 logical commits; no secret leakage.
 5. On completion report: changed files, summary, blockers; honest fail if blocked.
 6. You are Claude-ACP or Codex-ACP (access layer), not a replacement for host TUI config.
@@ -202,22 +208,24 @@ Override: `OPENCLAW_TASKS_ALLOWED_ROOTS`. Other repos: read-only Q&A only.
 
 ## Worktree (strategy only)
 
-- Path: **`dirname(primary)/.worktrees/<repo>/<claw-slug>/`** (WezDeck; claw create 委托 `worktree-task`).
+- **wezdeck 默认不用 worktree**（L0-12）：primary `$HOME/github/wezterm-config` + `master`。
+- **何时建 claw-\***：并行任务、长实验/大回滚、C2/C3 要隔离 cwd、或用户点名隔离。
+- Path: **`dirname(primary)/.worktrees/<repo>/<claw-slug>/`**（claw create 委托 `worktree-task`）。
 - Slugs: `claw-task-*` / `claw-dev-*` / `claw-hotfix-*` only; never human `dev-*`/`task-*`/`hotfix-*`.
-- Assess → 初评（reuse/create）→ user confirm → create; reclaim **never** auto (ask after close; dev default keep).
-- Details + templates: `skills/dev-task/SKILL.md`.
+- 需要时：Assess → 初评 → confirm → create；reclaim **never** auto.
+- 团队仓：仍默认 claw-*。Details: `skills/dev-task/SKILL.md`.
 
 ## Exec & multi-task
 
 - Task shell: **`claw-run.sh`** / gate — not bare dangerous host exec. See `skills/exec-risk/SKILL.md`.
-- Parallel writes: separate worktrees; one writer per tree; after spawn, yield (no empty poll loops).
+- Parallel writes: **separate worktrees** (or separate repos); one writer per tree; after spawn, yield.
 
 ## Git
 
-- Prefer commits on task branch; wezdeck 验收后可 **ff-only 合入 + push `master`**（L0-18/19）。
+- **wezdeck 默认：** 在 `master` 上 1–3 个逻辑 commit → `push origin master`（L0-12/18/19）。
+- 隔离分支时：rebase → `merge --ff-only` → push；默认不用 `--no-ff`。
 - **Author = 主人**（`Yuns <you@personal.example>`）；禁止 YunsClaw / 机器人邮箱占 Author。
 - Trailer：`Assisted-by: OpenClaw (backend=main|Claude-ACP|…, model=…)`（见 L0-19）。
-- wezdeck 合主：`rebase` 任务分支 → `checkout master` → `merge --ff-only <branch>` → `push`；默认不用 `--no-ff`。
 - Other repos: no push `main`/`master` without explicit chat yes.
 - No force-push without explicit yes.
 
