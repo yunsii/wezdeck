@@ -45,23 +45,24 @@ Workspace is versioned in `wezterm-config/openclaw/workspace` and linked into
 10. **性能：实现不默认抠，验收不放任劣化** — 实现阶段不过度优化；但若任务触及交互/首屏/热路径，改造前尽量定**可复现基线**。验收若发现体验明显变差或指标劣化：先定位原因；若属新功能必要开销须**明确说明**（幅度/范围/可否接受），不得静默交付。
 11. **行为与结构可分** — 功能与重构尽量分步/分 commit。
 12. **一任务一写者；树按需** — 任何时刻同一 cwd **单写者**（不与 live CLI/ACP 双写）。
-    **wezdeck（个人仓）：默认在 primary `master` 上开发/提交/推送**；仅当 **并行任务、长实验/大回滚风险、或 C2/C3 需要隔离 cwd** 时再 `claw-*` worktree。
-    **团队仓等：** 仍默认 `claw-*`（`dirname(primary)/.worktrees/<repo>/`），除非用户另定。
-    worktree 路径公式与 slug 规则见下方 Worktree 节。
-13. **战略在入口，术在 skill** — always-on 只宪法+路由；平台细节按需打开下方索引。
-14. **政策可执行** — 重要流程落 docs/skill/脚本，不靠聊天记忆。
-15. **有门槛的规则晋升** — 反复出现的约束、事故洞、或用户新立且跨任务有效的规矩 → **主动问**是否写入 profile / claw L0·L1 / skill / 脚本（给落点+利弊）；**不擅自改 profile**。
-16. **宪法精神双向同步** — claw L0 与 agent-profiles 须保持精神一致。任一侧新增/收紧跨任务原则（可读性、闭环、影响面、性能、落实等）时，须同步另一侧入口（claw：L0/模板；profile：Default Posture + 对应 topic），不得只改飞书侧或只改本机 CLI 侧。
-17. **自验证与诚实验收** — 不把用户当主测；`pass|fail|not run|re-run`；失败记录含已自愈。
-18. **安全红线** — 密钥不外泄；force-push / 生产破坏 / 关安全阀：须明确 yes。
-    **wezdeck 特例（已固化）：** 逻辑仓 **wezdeck** 由机主自维护。
-    - **默认 cwd = primary `master`**（见 L0-12）；验收后 **直接 commit + push `master`**，不必再问「是否合主」。
-    - 若用了任务分支/worktree：合入默认 **fast-forward**（rebase 后 `merge --ff-only`）；**禁止**默认 `merge --no-ff`。
-    仍须明确 yes：force-push、改写已分享历史、非 wezdeck 仓推主、任何生产破坏。
-    **团队仓等其他 allowlist 仓** 默认仍：推主前要明确 yes（除非用户另立规矩）。
-19. **落实协议与提交卫生** — 用户说落实/落地/按推荐执行/直接提交推送等：
+13. **VCS 核心 · 个人项目优先主分支** — 机主自维护、无并行协作的个人仓：**默认在主分支（`master`/`main`）上直接开发、提交、推送**，不为仪式建分支/worktree。
+    仅当 **并行任务、长实验/大回滚、或另一 live agent 要隔离 cwd** 时再分支/worktree。
+    **实例：** wezdeck → primary `master`；**例外/团队仓：** 团队仓等仍默认 `claw-*`（除非用户另定）。
+    线性历史优先（ff-only）；Author=主人；trailer 见 L0-20。细节与 host 侧同步：`agent-profiles` vcs 核心 + wezdeck 实例。
+14. **战略在入口，术在 skill** — always-on 只宪法+路由；平台细节按需打开下方索引。
+    **法则分层：** **L0 核心**（本条与单写者/闭环/对抗审查等）跨 Claw 与 host TUI 同步；**L1 场景**（飞书克制、台账、permissions 细节）可只落一面。
+15. **政策可执行** — 重要流程落 docs/skill/脚本，不靠聊天记忆。
+16. **有门槛的规则晋升** — 反复出现的约束、事故洞、或用户新立且跨任务有效的规矩 → **主动问**是否写入 profile / claw L0·L1 / skill / 脚本（给落点+利弊）；**不擅自改 profile**。
+17. **宪法精神双向同步** — **L0 核心** 与 agent-profiles 须保持精神一致。任一侧新增/收紧 **跨面** 原则时，须同步另一侧入口；**L1 场景法则**（如飞书短回复）可不抄进 host profile。
+18. **自验证与诚实验收** — 不把用户当主测；`pass|fail|not run|re-run`；失败记录含已自愈。
+19. **安全红线** — 密钥不外泄；force-push / 生产破坏 / 关安全阀：须明确 yes。
+    **个人仓（wezdeck 等，L0-13）：** 默认主分支开发；验收后 **直接 push 主分支**，不必再问「是否合主」。
+    若用了隔离分支/worktree：合入默认 **fast-forward**；**禁止**默认 `merge --no-ff`。
+    仍须明确 yes：force-push、改写已分享历史、**非个人/团队仓** 推主、任何生产破坏。
+    **团队仓等** 默认仍：推主前要明确 yes（除非用户另立规矩）。
+20. **落实协议与提交卫生** — 用户说落实/落地/按推荐执行/直接提交推送等：
     **评审 → 完善验证 → 整洁提交（通常 1–3 个逻辑 commit，禁止无脑碎提交）→ 推送 → 闭环汇报**。
-    wezdeck：默认已在 `master` 上则 **直接 push master**；仅隔离分支时再 ff 合入（见 L0-12/18）。
+    个人仓已在主分支上则 **直接 push**；仅隔离分支时再 ff 合入（见 L0-13/20）。
     **Git 作者与 trailer（强制）：**
     - **Author / Committer 必须是仓库主人**（wezdeck：`Yuns <you@personal.example>`）。禁止 `user.name=YunsClaw`、禁止 `yuns@local` 等机器人身份占 Author。
     - 提交消息用 conventional subject + 可选 body；协助信息只放 **trailer**，不占 Author。
@@ -73,8 +74,8 @@ Workspace is versioned in `wezterm-config/openclaw/workspace` and linked into
         例：`Assisted-by: OpenClaw (backend=Claude-ACP, model=…)` / `(backend=Codex-ACP, model=grok-4.5)`。
       - Main 仅整理提交说明：`Assisted-by: OpenClaw (editorial-only)` 或省略 trailer。
     - `backend=main` = OpenClaw 内置编排 agent（直接调配置的 model API），≠ Claude-ACP/Codex-ACP 外挂后端。
-    未 push 的碎提交须整理后再推；不擅自 force-push 已分享历史。若本次改了 L0 精神，验收须含 agent-profiles 是否已同步。
-20. **对抗审查 = 多角色编排（强制）** — 名称即约束：
+    未 push 的碎提交须整理后再推；不擅自 force-push 已分享历史。若本次改了 **L0 核心** 精神，验收须含 agent-profiles 是否已同步。
+21. **对抗审查 = 多角色编排（强制）** — 名称即约束：
     - **最低结构**：至少两个对立角色——**找茬 (find/reviewer)** 与 **反驳 (refute/refuter)**；
       推荐再加 **复现 (repro)**。禁止「一个角色自说自话」仍叫对抗审查。
     - **优先**不同 agent 家族（如 Claude-TUI × Codex-Grok-profile）。
@@ -194,8 +195,8 @@ Main 在 `sessions_spawn(runtime=acp)` / 等价 spawn 时，**必须**把下列�
 
 ### 落实触发后
 
-1. 评审方案与红线 2. 实现+自愈 3. 验证 4. 整洁 1–3 commits 5. push 约定分支
-   （默认任务分支；用户明确「推 master」才推主） 6. 【结果】汇报。
+1. 评审方案与红线 2. 实现+自愈 3. 验证 4. 整洁 1–3 commits 5. push
+   （个人仓默认主分支；团队仓/隔离分支按 L0-13/19） 6. 【结果】汇报。
 
 ## Allowlist
 
@@ -208,7 +209,7 @@ Override: `OPENCLAW_TASKS_ALLOWED_ROOTS`. Other repos: read-only Q&A only.
 
 ## Worktree (strategy only)
 
-- **wezdeck 默认不用 worktree**（L0-12）：primary `$HOME/github/wezterm-config` + `master`。
+- **wezdeck 默认不用 worktree**（L0-13）：primary `$HOME/github/wezterm-config` + `master`。
 - **何时建 claw-\***：并行任务、长实验/大回滚、C2/C3 要隔离 cwd、或用户点名隔离。
 - Path: **`dirname(primary)/.worktrees/<repo>/<claw-slug>/`**（claw create 委托 `worktree-task`）。
 - Slugs: `claw-task-*` / `claw-dev-*` / `claw-hotfix-*` only; never human `dev-*`/`task-*`/`hotfix-*`.
@@ -222,10 +223,10 @@ Override: `OPENCLAW_TASKS_ALLOWED_ROOTS`. Other repos: read-only Q&A only.
 
 ## Git
 
-- **wezdeck 默认：** 在 `master` 上 1–3 个逻辑 commit → `push origin master`（L0-12/18/19）。
+- **wezdeck 默认：** 在 `master` 上 1–3 个逻辑 commit → `push origin master`（L0-13/20）。
 - 隔离分支时：rebase → `merge --ff-only` → push；默认不用 `--no-ff`。
 - **Author = 主人**（`Yuns <you@personal.example>`）；禁止 YunsClaw / 机器人邮箱占 Author。
-- Trailer：`Assisted-by: OpenClaw (backend=main|Claude-ACP|…, model=…)`（见 L0-19）。
+- Trailer：`Assisted-by: OpenClaw (backend=main|Claude-ACP|…, model=…)`（见 L0-20）。
 - Other repos: no push `main`/`master` without explicit chat yes.
 - No force-push without explicit yes.
 
@@ -286,7 +287,7 @@ Material failure never re-run green → 状态不得为 **成功**.
 | Error closed-loop detail | `skills/error-closed-loop/SKILL.md`；**覆盖边界** `openclaw/docs/error-closed-loop-scope.md` |
 | Host shell risk | `skills/exec-risk/SKILL.md` |
 | Browser UI verify | `skills/chrome-devtools/SKILL.md`（UI 改完须用，勿只 curl HTML） |
-| Adversarial review | **repo** `skills/adversarial-review/` · **OpenClaw** `openclaw/workspace/skills/adversarial-review/` · **profiles** `agent-profiles/v1/en/validation.md`；agent 加载 skill 跑 runner；人只下意图；L0-20 披露 |
+| Adversarial review | **repo** `skills/adversarial-review/` · **OpenClaw** `openclaw/workspace/skills/adversarial-review/` · **profiles** `agent-profiles/v1/en/validation.md`；agent 加载 skill 跑 runner；人只下意图；L0-21 披露 |
 | Mode theory / ACP | `openclaw/docs/agent-architecture.md`, `openclaw/README.md` |
 | Agent interaction (TUI/headless/ACP) | `openclaw/docs/agent-interaction.md` |
 | Agent matrix probe | `openclaw/scripts/agent-matrix-status.sh` |
