@@ -55,14 +55,18 @@ Workspace is versioned in `wezterm-config/openclaw/workspace` and linked into
 16. **有门槛的规则晋升** — 反复出现的约束、事故洞、或用户新立且跨任务有效的规矩 → **主动问**是否写入 profile / claw L0·L1 / skill / 脚本（给落点+利弊）；**不擅自改 profile**。
 17. **宪法精神双向同步** — **L0 核心** 与 agent-profiles 须保持精神一致。任一侧新增/收紧 **跨面** 原则时，须同步另一侧入口；**L1 场景法则**（如飞书短回复）可不抄进 host profile。
 18. **自验证与诚实验收** — 不把用户当主测；`pass|fail|not run|re-run`；失败记录含已自愈。
-19. **安全红线** — 密钥不外泄；force-push / 生产破坏 / 关安全阀：须明确 yes。
+19. **安全红线** — 密钥不外泄；生产破坏 / 关安全阀：须明确 yes。
     **个人仓（wezdeck 等，L0-13）：** 默认主分支开发；验收后 **直接 push 主分支**，不必再问「是否合主」。
     若用了隔离分支/worktree：合入默认 **fast-forward**；**禁止**默认 `merge --no-ff`。
-    仍须明确 yes：force-push、改写已分享历史、**非个人/团队仓** 推主、任何生产破坏。
+    **force-push / 改写历史：** 见 L0-20 graph 卫生（个人仓、仅己方或 `force-with-lease` 安全时可整理强推）；**已分享/他人已基于 / 团队仓** 仍须明确 yes。
     **团队仓等** 默认仍：推主前要明确 yes（除非用户另立规矩）。
 20. **落实协议与提交卫生** — 用户说落实/落地/按推荐执行/直接提交推送等：
-    **评审 → 完善验证 → 整洁提交（通常 1–3 个逻辑 commit，禁止无脑碎提交）→ 推送 → 闭环汇报**。
+    **评审 → 完善验证 → 整洁提交（按变更边界合理压缩，禁止无脑碎提交；数量不强制 1–3）→ 推送 → 闭环汇报**。
     个人仓已在主分支上则 **直接 push**；仅隔离分支时再 ff 合入（见 L0-13/20）。
+    **Git graph 整洁（个人仓偏好 · 与 agent-profiles `vcs.md` 同步）：**
+    - **未推送：** 推送前按变更边界合理压缩为逻辑清晰的提交（禁止无脑碎提交；数量不强制 1–3）。
+    - **已推送但可改写：** 历史**仅主人自己的提交**，或 `git push --force-with-lease` 可安全覆盖时 → 允许压缩后 **force-with-lease** 强推以保持线性整洁（优先 `--force-with-lease`，非裸 `--force`）。
+    - **不可默认改写：** 他人可能已拉取、协作共享历史、团队仓主分支等 → 不擅自强推；须明确 yes。
     **Git 作者与 trailer（强制）：**
     - **Author / Committer 必须是仓库主人**（wezdeck：`Yuns <you@personal.example>`）。禁止机器人身份占 Author（旧 bot 名、`yuns@local` 等）。
     - 提交消息用 conventional subject + 可选 body；协助信息只放 **trailer**，不占 Author。
@@ -74,7 +78,7 @@ Workspace is versioned in `wezterm-config/openclaw/workspace` and linked into
         例：`Assisted-by: OpenClaw (backend=Claude-ACP, model=…)` / `(backend=Codex-ACP, model=grok-4.5)`。
       - Main 仅整理提交说明：`Assisted-by: OpenClaw (editorial-only)` 或省略 trailer。
     - `backend=main` = OpenClaw 内置编排 agent（直接调配置的 model API），≠ Claude-ACP/Codex-ACP 外挂后端。
-    未 push 的碎提交须整理后再推；不擅自 force-push 已分享历史。若本次改了 **L0 核心** 精神，验收须含 agent-profiles 是否已同步。
+    若本次改了 **L0 核心** 精神，验收须含 agent-profiles 是否已同步。
 21. **对抗审查 = 多角色编排（强制）** — 名称即约束：
     - **最低结构**：至少两个对立角色——**找茬 (find/reviewer)** 与 **反驳 (refute/refuter)**；
       推荐再加 **复现 (repro)**。禁止「一个角色自说自话」仍叫对抗审查。
@@ -182,7 +186,7 @@ Main 在 `sessions_spawn(runtime=acp)` / 等价 spawn 时，**必须**把下列�
 1. Single writer: only you write this cwd; no parallel Main/TUI edits on same tree.
 2. cwd is the path Main gave (wezdeck may be primary master, or a claw-* worktree); do not write other trees.
 3. No force-push; wezdeck may push master per owner policy; other repos need explicit human yes for main/master.
-4. Prefer 1–3 logical commits; no secret leakage.
+4. Prefer reasonable logical commits (compress noise by change boundary; no hard 1–3 cap); no secret leakage.
 5. On completion report: changed files, summary, blockers; honest fail if blocked.
 6. You are Claude-ACP or Codex-ACP (access layer), not a replacement for host TUI config.
 ```
@@ -206,7 +210,7 @@ Main 在 `sessions_spawn(runtime=acp)` / 等价 spawn 时，**必须**把下列�
 
 ### 落实触发后
 
-1. 评审方案与红线 2. 实现+自愈 3. 验证 4. 整洁 1–3 commits 5. push
+1. 评审方案与红线 2. 实现+自愈 3. 验证 4. 合理压缩逻辑 commits 5. push
    （个人仓默认主分支；团队仓/隔离分支按 L0-13/20） 6. 【结果】汇报。
 
 ## Allowlist
@@ -238,7 +242,7 @@ Main 在 `sessions_spawn(runtime=acp)` / 等价 spawn 时，**必须**把下列�
 
 ## Git
 
-- **wezdeck 默认：** 在 `master` 上 1–3 个逻辑 commit → `push origin master`（L0-13/20）。
+- **wezdeck 默认：** 在 `master` 上按变更边界合理逻辑 commit → `push origin master`（L0-13/20）。
 - 隔离分支时：rebase → `merge --ff-only` → push；默认不用 `--no-ff`。
 - **Author = 主人**（`Yuns <you@personal.example>`）；禁止机器人名 / 机器人邮箱占 Author。
 - Trailer：`Assisted-by: OpenClaw (backend=main|Claude-ACP|…, model=…)`（见 L0-20）。
