@@ -93,15 +93,52 @@ agent_for_pane() {
   printf '%s' "$profile"
 }
 
+shell_transcript_exists() {
+  local root="$1" sid="$2" agent="$3" path="" encoded="" base=""
+  case "$agent" in
+    claude)
+      encoded="$(agent_session_claude_project_dir_name "$root" 2>/dev/null || true)"
+      [[ -n "$encoded" ]] || return 1
+      for base in "$HOME/.claude" "$HOME/.config/claude-profiles/home" "$HOME/.config/claude-profiles/kimi-home"; do
+        [[ -s "$base/projects/$encoded/$sid.jsonl" ]] && return 0
+      done
+      ;;
+    codex)
+      for path in "${CODEX_HOME:-$HOME/.codex}"/sessions/*/*/*/rollout-*-"$sid".jsonl; do
+        [[ -s "$path" ]] || continue
+        [[ "$(head -n 6 "$path" | jq -r 'select(.type == "session_meta") | .payload.cwd // empty' | head -n 1)" == "$root" ]] && return 0
+      done
+      ;;
+    grok)
+      encoded="$(python3 -c 'import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1],safe=""))' "$root" 2>/dev/null || true)"
+      [[ -s "$HOME/.grok/sessions/$encoded/$sid/chat_history.jsonl" ]] && return 0
+      ;;
+    agy)
+      [[ -s "$HOME/.gemini/antigravity-cli/conversations/$sid.db" ]] && return 0
+      ;;
+  esac
+  return 1
+}
+
 snapshot_pane() {
-  local pane="$1" root="$2" slot="$3" profile pin sid="" attention="" status="" started="" active=""
+  local pane="$1" root="$2" slot="$3" profile pin sid="" attention="" status="" started="" active="" role="" history_agent=""
   profile="$(agent_for_pane "$pane")"
   active="$(tmux display-message -p -t "$pane" '#{pane_active}')"
   if [[ -n "$profile" ]]; then
     sid="$(tmux show-options -p -v -t "$pane" @wezterm_agent_session_id 2>/dev/null || true)"
     if ! agent_session_id_usable "$sid"; then
-      pin="$(agent_session_pin_get "$root" "$slot" 2>/dev/null || true)"
+      pin="$(agent_session_pin_get "$root" "$slot" "$pane" 2>/dev/null || true)"
       [[ "$pin" == *$'\t'* ]] && sid="${pin%%$'\t'*}" || sid=""
+    fi
+  else
+    role="$(tmux show-options -p -v -q -t "$pane" @wezterm_pane_role 2>/dev/null || true)"
+    if [[ "$role" == agent-cli:* ]]; then
+      history_agent="$(agent_session_normalize_agent "${role#agent-cli:}" 2>/dev/null || true)"
+      sid="$(tmux show-options -p -v -q -t "$pane" @wezterm_agent_session_id 2>/dev/null || true)"
+      if ! agent_session_id_usable "$sid" || ! shell_transcript_exists "$root" "$sid" "$history_agent"; then
+        sid=""
+        history_agent=""
+      fi
     fi
   fi
   if [[ -n "$sid" && -f "$ATTENTION_FILE" ]]; then
@@ -109,9 +146,9 @@ snapshot_pane() {
     IFS=$'\t' read -r status started <<< "$attention"
   fi
   jq -nc --arg kind "$([[ -n "$profile" ]] && printf agent || printf shell)" \
-    --arg profile "$profile" --arg sid "$sid" --arg status "$status" \
+    --arg profile "$profile" --arg history_agent "$history_agent" --arg sid "$sid" --arg status "$status" \
     --arg started "$started" --arg active "$active" \
-    '{kind:$kind,profile:$profile,sid:$sid,status:$status,turn_started:$started,active:($active == "1")}'
+    '{kind:$kind,profile:$profile,history_agent:$history_agent,sid:$sid,status:$status,turn_started:$started,active:($active == "1")}'
 }
 
 save_snapshot() {
@@ -359,7 +396,7 @@ reconcile_live_sessions() {
       [[ "$old_pin" != "$sid" ]] || continue
     fi
     slot="$(agent_session_slot_for_pane "$pane" 2>/dev/null || true)"
-    pin="$(agent_session_pin_get "$root" "$slot" 2>/dev/null || true)"
+    pin="$(agent_session_pin_get "$root" "$slot" "$pane" 2>/dev/null || true)"
     if [[ -z "$pin" ]]; then
       agent_session_pin_pane "$pane" "$sid" "$profile" "$root"
     else
@@ -384,13 +421,25 @@ reconcile_live_sessions() {
 
 restore_pane_state() {
   local pane="$1" root="$2" slot="$3" session="$4" window="$5" name="$6" pane_id="$7"
-  local sid profile status started
+  local sid profile status started history_agent socket
   sid="$(jq -r '.sid' <<< "$pane")"
   profile="$(jq -r '.profile' <<< "$pane")"
   status="$(jq -r '.status' <<< "$pane")"
   started="$(jq -r '.turn_started' <<< "$pane")"
+  history_agent="$(jq -r '.history_agent // empty' <<< "$pane")"
   [[ -n "$sid" && "$sid" != null ]] || return 0
   tmux set-option -p -t "$pane_id" -q @wezterm_agent_session_id "$sid"
+  if [[ -n "$history_agent" ]] && shell_transcript_exists "$root" "$sid" "$history_agent"; then
+    tmux set-option -p -t "$pane_id" -q @wezterm_pane_role "agent-cli:$history_agent"
+    socket="$(tmux display-message -p -t "$pane_id" '#{socket_path}')"
+    if jq -e --arg sid "$sid" '.entries[$sid] | type == "object"' "$ATTENTION_FILE" >/dev/null 2>&1; then
+      bind_existing_attention "$sid" "$socket" "$session" "$window" "$name" "$pane_id" || true
+    else
+      attention_state_upsert "$sid" "" "$socket" "$session" "$window" "$pane_id" \
+        idle 'restored shell conversation' "$(git -C "$root" branch --show-current 2>/dev/null || true)" \
+        "" "" "$history_agent" "$name"
+    fi
+  fi
   if [[ "$status" == running || "$status" == waiting ]] && [[ "$started" =~ ^[0-9]+$ ]]; then
     tmux set-option -p -t "$pane_id" -q @wezdeck_interrupted_turn "$sid/$started"
     rebind_interrupted "$sid" "$session" "$window" "$name" "$pane_id" "$started" || true

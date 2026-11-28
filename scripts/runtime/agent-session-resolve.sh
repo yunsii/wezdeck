@@ -4,7 +4,7 @@
 # Preference order for id (first usable wins):
 #   1. WEZDECK_RESUME_SESSION_ID (caller injection, e.g. F5 pre-respawn)
 #   2. tmux pane option @wezterm_agent_session_id (survives respawn-pane; dies with pane)
-#   3. durable pin file keyed by worktree cwd + slot (survives kill-server; cwd-isolated)
+#   3. durable pin file keyed by cwd + tmux session + window index/name + slot
 #   4. attention.json live / recent[] for (socket, session, pane) ONLY when the
 #      entry's tmux_window_name matches the current window_name — pane ids are
 #      recycled inside one tmux server, so a bare pane match can steal another
@@ -84,7 +84,7 @@ agent_session_forget_typed_id() {
       cwd="$(tmux display-message -p -t "$pane_id" '#{pane_current_path}' 2>/dev/null || true)"
     fi
     if [[ -n "$cwd" && -n "$slot" ]]; then
-      agent_session_pin_clear "$cwd" "$slot" || true
+      agent_session_pin_clear "$cwd" "$slot" "$pane_id" || true
     fi
   elif [[ -n "$cwd" ]]; then
     agent_session_pin_clear "$cwd" "primary" || true
@@ -152,22 +152,46 @@ agent_session_slot_for_pane() {
 }
 
 agent_session_pin_key() {
-  local cwd="${1:-}" slot="${2:-}"
-  local abs=""
+  local cwd="${1:-}" slot="${2:-}" pane_id="${3:-}"
+  local abs="" scope=""
   abs="$(agent_session_canonicalize_cwd "$cwd" 2>/dev/null || true)"
   [[ -n "$abs" && -n "$slot" ]] || return 1
+  if [[ -n "$pane_id" ]]; then
+    scope="$(tmux display-message -p -t "$pane_id" '#{session_name}|#{window_index}|#{window_name}' 2>/dev/null || true)"
+    [[ "$scope" == *'|'* ]] || return 1
+    printf '%s\t%s\t%s' "$abs" "$scope" "$slot"
+    return 0
+  fi
   printf '%s\t%s' "$abs" "$slot"
+}
+
+# A pre-window-scope pin is only safe when this cwd has one tmux window.
+agent_session_legacy_pin_safe() {
+  local cwd="${1:-}" pane_id="${2:-}" window="" path=""
+  local -A windows=()
+  [[ -n "$pane_id" ]] || return 0
+  while IFS='|' read -r window path; do
+    [[ "$path" == "$cwd" && -n "$window" ]] || continue
+    windows["$window"]=1
+    ((${#windows[@]} <= 1)) || return 1
+  done < <(tmux list-panes -a -F '#{window_id}|#{pane_current_path}' 2>/dev/null)
+  ((${#windows[@]} == 1))
 }
 
 # Print "session_id<TAB>agent" or empty.
 agent_session_pin_get() {
-  local cwd="${1:-}" slot="${2:-}"
-  local path key=""
+  local cwd="${1:-}" slot="${2:-}" pane_id="${3:-}"
+  local path key="" legacy=""
   path="$(agent_session_pins_path)"
   [[ -f "$path" ]] || return 0
   command -v jq >/dev/null 2>&1 || return 0
-  key="$(agent_session_pin_key "$cwd" "$slot" 2>/dev/null || true)"
+  key="$(agent_session_pin_key "$cwd" "$slot" "$pane_id" 2>/dev/null || true)"
   [[ -n "$key" ]] || return 0
+  if [[ -n "$pane_id" ]] && ! jq -e --arg k "$key" '(.pins // {})[$k] != null' "$path" >/dev/null 2>&1; then
+    agent_session_legacy_pin_safe "$cwd" "$pane_id" || return 0
+    legacy="$(agent_session_pin_key "$cwd" "$slot" 2>/dev/null || true)"
+    [[ -n "$legacy" ]] && key="$legacy"
+  fi
   jq -r --arg k "$key" '
     ((.pins // {})[$k] // empty) as $p
     | if ($p|type) == "object"
@@ -180,13 +204,16 @@ agent_session_pin_get() {
 }
 
 agent_session_pin_put() {
-  local cwd="${1:-}" slot="${2:-}" sid="${3:-}" agent="${4:-}"
-  local path dir key="" tmp="" normalized="" now_ms=""
+  local cwd="${1:-}" slot="${2:-}" sid="${3:-}" agent="${4:-}" pane_id="${5:-}"
+  local path dir key="" legacy="" tmp="" normalized="" now_ms=""
   agent_session_id_usable "$sid" || return 0
   normalized="$(agent_session_normalize_agent "$agent" 2>/dev/null || true)"
   [[ -n "$normalized" ]] || return 0
-  key="$(agent_session_pin_key "$cwd" "$slot" 2>/dev/null || true)"
+  key="$(agent_session_pin_key "$cwd" "$slot" "$pane_id" 2>/dev/null || true)"
   [[ -n "$key" ]] || return 0
+  if [[ -n "$pane_id" ]]; then
+    legacy="$(agent_session_pin_key "$cwd" "$slot" 2>/dev/null || true)"
+  fi
   path="$(agent_session_pins_path)"
   dir="${path%/*}"
   mkdir -p "$dir" 2>/dev/null || true
@@ -200,10 +227,11 @@ agent_session_pin_put() {
       printf '%s\n' '{"version":1,"pins":{}}' > "$path"
     fi
     tmp="${path}.tmp.$$"
-    jq --arg k "$key" --arg sid "$sid" --arg agent "$normalized" \
+    jq --arg k "$key" --arg legacy "$legacy" --arg sid "$sid" --arg agent "$normalized" \
       --argjson ts "$now_ms" --arg slot "$slot" --arg cwd "$cwd" '
       .version = 1
       | .pins = (.pins // {})
+      | if $legacy != "" then del(.pins[$legacy]) else . end
       | .pins[$k] = {
           session_id: $sid,
           agent: $agent,
@@ -217,17 +245,22 @@ agent_session_pin_put() {
 }
 
 agent_session_pin_clear() {
-  local cwd="${1:-}" slot="${2:-}"
-  local path key="" tmp=""
+  local cwd="${1:-}" slot="${2:-}" pane_id="${3:-}"
+  local path key="" legacy="" tmp=""
   path="$(agent_session_pins_path)"
   [[ -f "$path" ]] || return 0
   command -v jq >/dev/null 2>&1 || return 0
-  key="$(agent_session_pin_key "$cwd" "$slot" 2>/dev/null || true)"
+  key="$(agent_session_pin_key "$cwd" "$slot" "$pane_id" 2>/dev/null || true)"
   [[ -n "$key" ]] || return 0
+  if [[ -n "$pane_id" ]]; then
+    legacy="$(agent_session_pin_key "$cwd" "$slot" 2>/dev/null || true)"
+  fi
   (
     flock -w 2 9 || exit 0
     tmp="${path}.tmp.$$"
-    jq --arg k "$key" 'del(.pins[$k])' "$path" > "$tmp" 2>/dev/null && mv -f "$tmp" "$path"
+    jq --arg k "$key" --arg legacy "$legacy" '
+      del(.pins[$k]) | if $legacy != "" then del(.pins[$legacy]) else . end
+    ' "$path" > "$tmp" 2>/dev/null && mv -f "$tmp" "$path"
     rm -f "$tmp" 2>/dev/null || true
   ) 9>"${path}.lock"
 }
@@ -358,7 +391,7 @@ agent_session_unpin_pane() {
     cwd="$(tmux display-message -p -t "$pane_id" '#{pane_current_path}' 2>/dev/null || true)"
   fi
   if [[ -n "$cwd" && -n "$slot" ]]; then
-    agent_session_pin_clear "$cwd" "$slot" || true
+    agent_session_pin_clear "$cwd" "$slot" "$pane_id" || true
   fi
   return 0
 }
@@ -438,7 +471,7 @@ agent_session_pin_pane() {
     cwd="$(tmux display-message -p -t "$pane_id" '#{pane_current_path}' 2>/dev/null || true)"
   fi
   if [[ -n "$cwd" && -n "$slot" && -n "$normalized" ]]; then
-    agent_session_pin_put "$cwd" "$slot" "$sid" "$normalized"
+    agent_session_pin_put "$cwd" "$slot" "$sid" "$normalized" "$pane_id"
   fi
 }
 
@@ -474,7 +507,7 @@ agent_session_resolve_for_pane() {
   cwd="$(tmux display-message -p -t "$pane_id" '#{pane_current_path}' 2>/dev/null || true)"
   slot="$(agent_session_slot_for_pane "$pane_id" 2>/dev/null || true)"
   if [[ -n "$cwd" && -n "$slot" ]]; then
-    pin="$(agent_session_pin_get "$cwd" "$slot" || true)"
+    pin="$(agent_session_pin_get "$cwd" "$slot" "$pane_id" || true)"
     sid="${pin%%$'\t'*}"
     if agent_session_id_usable "$sid"; then
       printf '%s\n' "$sid"
@@ -535,7 +568,7 @@ agent_session_agent_for_pane() {
   cwd="$(tmux display-message -p -t "$pane_id" '#{pane_current_path}' 2>/dev/null || true)"
   slot="$(agent_session_slot_for_pane "$pane_id" 2>/dev/null || true)"
   if [[ -n "$cwd" && -n "$slot" ]]; then
-    pin="$(agent_session_pin_get "$cwd" "$slot" || true)"
+    pin="$(agent_session_pin_get "$cwd" "$slot" "$pane_id" || true)"
     agent="${pin#*$'\t'}"
     agent_session_normalize_agent "$agent" 2>/dev/null && return 0
   fi

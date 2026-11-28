@@ -106,7 +106,7 @@ tmux_worktree_ensure_window_panes() {
     if [[ -n "$resolve_lib" ]]; then
       # shellcheck disable=SC1090
       . "$resolve_lib"
-      pin="$(agent_session_pin_get "$cwd" secondary 2>/dev/null || true)"
+      pin="$(agent_session_pin_get "$cwd" secondary "$first_pane" 2>/dev/null || true)"
       if [[ -n "$pin" ]]; then
         pin_sid="${pin%%$'\t'*}"
         pin_agent="${pin#*$'\t'}"
