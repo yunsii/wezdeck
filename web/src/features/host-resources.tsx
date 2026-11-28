@@ -220,7 +220,7 @@ export function HostResources() {
             {t`Inspect reclaimable files`}
           </Button>
           {showCandidates ? (
-            <div className="divide-y divide-brand-edge bg-brand-surface">
+            <div className="min-w-0 divide-y divide-brand-edge bg-brand-surface">
               {relevantCandidates?.map((item) => (
                 <div
                   key={item.path}
