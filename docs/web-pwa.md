@@ -94,7 +94,8 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    how it stands — 连接 / 写入权限 / 用量 / 外观 / 应用 — each group a pushed
    page `/console/me/$page` with a back bar; the tab bar stays, re-tapping
    我的 returns to the index; write access is per device: phone, tablet or
-   another browser each get their own key). Filters with counts never wrap:
+   another browser each get their own key. The diagnostic row is local-only;
+   remote devices do not render an empty menu group in its place). Filters with counts never wrap:
    the count is a smaller figure and segments size by their text, so four
    statuses fit a 320 px mobile screen; 工单 shares 会话's full-bleed flat list
    (`bg-brand-surface`, inset hairlines `.ticket-list`), with a 2-row sticky

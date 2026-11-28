@@ -357,30 +357,28 @@ function MeIndex({ active }: { active?: MePage }) {
           </Link>
         </li>
       </ul>
-      {authorized ? (
+      {authorized && consoleMode === 'local' ? (
         <ul className={cn(group, 'border-t border-brand-edge')}>
-          {consoleMode === 'local' ? (
-            <li>
-              <Link
-                to="/{-$locale}/console/diagnostics"
-                params={{ locale: localeParam }}
-                data-me="diagnostics"
-                className="list-row flex min-h-13 items-center gap-3 px-4 py-2.5 text-body outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-inset md:px-3"
-              >
-                <Activity
-                  size={18}
-                  aria-hidden
-                  className="shrink-0 text-brand-label"
-                />
-                <span className="min-w-0 flex-1 truncate">{t`Diagnostics`}</span>
-                <ChevronRight
-                  size={18}
-                  aria-hidden
-                  className="shrink-0 text-brand-label"
-                />
-              </Link>
-            </li>
-          ) : null}
+          <li>
+            <Link
+              to="/{-$locale}/console/diagnostics"
+              params={{ locale: localeParam }}
+              data-me="diagnostics"
+              className="list-row flex min-h-13 items-center gap-3 px-4 py-2.5 text-body outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-inset md:px-3"
+            >
+              <Activity
+                size={18}
+                aria-hidden
+                className="shrink-0 text-brand-label"
+              />
+              <span className="min-w-0 flex-1 truncate">{t`Diagnostics`}</span>
+              <ChevronRight
+                size={18}
+                aria-hidden
+                className="shrink-0 text-brand-label"
+              />
+            </Link>
+          </li>
         </ul>
       ) : null}
     </div>
