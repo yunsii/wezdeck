@@ -715,7 +715,7 @@ msgstr "可用状态与备注"
 
 #: src/components/ui/sheet.tsx:124
 #: src/features/console-collab.tsx:115
-#: src/features/console-me.tsx:441
+#: src/features/console-me.tsx:439
 #: src/features/public-header.tsx:50
 #: src/features/session-worktree-manager.tsx:460
 #: src/features/ticket-header.tsx:81
@@ -1636,7 +1636,7 @@ msgstr "设备授权"
 
 #: src/features/console-diagnostics.tsx:201
 #: src/features/console-diagnostics.tsx:226
-#: src/features/console-me.tsx:375
+#: src/features/console-me.tsx:374
 #: src/features/console-shell.tsx:102
 msgid "Diagnostics"
 msgstr "诊断"
@@ -4429,9 +4429,9 @@ msgid "Sessions come over the remote link, and this device is not paired yet. On
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 
 #: src/features/console-diagnostics.tsx:224
-#: src/features/console-me.tsx:478
-#: src/features/console-me.tsx:482
-#: src/features/console-me.tsx:506
+#: src/features/console-me.tsx:476
+#: src/features/console-me.tsx:480
+#: src/features/console-me.tsx:504
 #: src/features/console-shell.tsx:109
 msgid "Settings"
 msgstr "我的"
