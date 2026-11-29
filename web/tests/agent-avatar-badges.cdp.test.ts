@@ -1,0 +1,77 @@
+// covers: web/src/features/agent-avatar.tsx
+import { chromium } from '@playwright/test'
+import { expect, it } from 'vitest'
+
+import { pageWithProfiles } from './agents.fixture'
+
+const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
+
+it('renders status, unavailable and backend with equal inset borders', async () => {
+  const browser = await chromium.launch()
+  const { context, page } = await pageWithProfiles(browser, 1440)
+  try {
+    await context.route('**/api/v1/remote/sessions*', (route) =>
+      route.fulfill({
+        status: 200,
+        headers: { 'access-control-allow-origin': '*' },
+        json: {
+          sessions: [
+            {
+              id: 'avatar-uniform',
+              title: 'Debug session',
+              name: 'claude',
+              agent: 'claude',
+              agent_profile: 'claude_sub2api',
+              status: 'running',
+              window: 'debug',
+              branch: 'main',
+              cwd: '/home/test/example',
+              repo_root: '/home/test/example',
+              worktree: '/home/test/example',
+              repo: 'example',
+              ts: Date.now(),
+              pane_index: 1,
+              last_prompt: 'Debugging',
+              transcript: true,
+              desk_idle_s: 60,
+            },
+          ],
+        },
+      }),
+    )
+    await page.goto(`${base}/zh/console/sessions`)
+    const avatar = page
+      .locator('[data-session="avatar-uniform"]')
+      .getByTestId('agent-avatar')
+    await avatar.locator('[data-corner-badge="unavailable"]').waitFor()
+    const badges = await avatar
+      .locator('[data-corner-badge]')
+      .evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const rect = node.getBoundingClientRect()
+          const style = getComputedStyle(node)
+          return {
+            kind: node.getAttribute('data-corner-badge'),
+            width: rect.width,
+            height: rect.height,
+            border: style.borderWidth,
+            borderColor: style.borderColor,
+            shadow: style.boxShadow,
+          }
+        }),
+      )
+    expect(badges.map(({ borderColor, ...badge }) => badge)).toEqual(
+      ['status', 'unavailable', 'backend'].map((kind) => ({
+        kind,
+        width: 12,
+        height: 12,
+        border: '1px',
+        shadow: 'none',
+      })),
+    )
+    expect(new Set(badges.map((badge) => badge.borderColor)).size).toBe(1)
+  } finally {
+    await context.close()
+    await browser.close()
+  }
+}, 20_000)

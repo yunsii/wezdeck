@@ -60,7 +60,6 @@ describe('AgentAvatar', () => {
     expect(html).toContain('-top-0.5 -left-0.5')
     expect(html).toContain('bg-brand-running')
     expect(html).toContain('width:12px;height:12px')
-    expect(html).toContain('ring-1')
     expect(html).toContain('data-testid="agent-avatar-badge"')
     expect(html).toContain('-right-0.5 -bottom-0.5')
     const done = renderToStaticMarkup(
@@ -95,14 +94,20 @@ describe('AgentAvatar', () => {
     expect(html).toContain('unavailable: Current service issue')
     expect(html).toContain('data-testid="agent-unavailable-badge"')
     expect(html).toContain('-top-0.5 -right-0.5')
-    const warning =
-      html.match(
-        /<span[^>]*data-testid="agent-unavailable-badge"[^>]*>/,
-      )?.[0] ?? ''
-    expect(warning).toContain('bg-brand-error text-white')
-    expect(warning).not.toContain('ring-')
+    const badges = ['status', 'unavailable', 'backend'].map(
+      (kind) =>
+        html.match(
+          new RegExp(`<span[^>]*data-corner-badge="${kind}"[^>]*>`),
+        )?.[0] ?? '',
+    )
+    for (const badge of badges) {
+      expect(badge).toContain(
+        'inline-grid box-border place-items-center rounded-full border border-black/25',
+      )
+      expect(badge).toContain('width:12px;height:12px')
+      expect(badge).not.toMatch(/\b(?:ring|shadow)-/)
+    }
     expect(html).toContain('lucide-x')
-    expect(html).toContain('width:12px;height:12px')
     expect(html).toContain('data-badge="gateway"')
     expect(html).toContain('data-tone="done"')
   })
@@ -115,9 +120,7 @@ describe('AgentAvatar', () => {
       createElement(AgentAvatar, { profile: 'claude_kimi', size: 40 }),
     )
     expect(compact).toContain('width:10px;height:10px')
-    expect(compact).toContain('ring-1')
     expect(list).toContain('width:12px;height:12px')
-    expect(list).toContain('ring-1')
     const compactStatus = renderToStaticMarkup(
       createElement(AgentAvatar, {
         profile: 'claude_sub2api',

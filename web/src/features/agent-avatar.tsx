@@ -1,7 +1,6 @@
 // Unified circular agent avatar used across the chat list (36-40 px),
 // agent settings (36-44 px) and form selectors (24 px).
-// Corner slots share the former status-dot size (10-12px); the unavailable
-// mark is a bare red disk, while status and backend keep a 1px surface ring.
+// Corner slots share one 10-12px disk with a 1px inset dark border.
 //   · top-left  — agent turn status (solid color); idle = empty
 //   · top-right — unavailable profile warning
 //   · bottom-right — backend / profile badge (kimi, gateway, …), scaled cleanly
@@ -23,6 +22,9 @@ const statusColor = {
   done: 'bg-brand-done',
   error: 'bg-brand-error',
 }
+
+const cornerBadgeClass =
+  'pointer-events-none absolute inline-grid box-border place-items-center rounded-full border border-black/25'
 
 // Keep the raster Agy bitmap decoded and pinned across route unmounts so
 // returning to the session list never flashes a blank frame while re-decoding.
@@ -168,8 +170,10 @@ function ProfileBadge({
     <span
       aria-hidden
       data-testid="agent-avatar-badge"
+      data-corner-badge="backend"
       className={cn(
-        'pointer-events-none absolute -right-0.5 -bottom-0.5 inline-flex items-center justify-center rounded-full ring-1 ring-brand-surface',
+        cornerBadgeClass,
+        '-right-0.5 -bottom-0.5',
         badge === 'kimi' ? 'bg-[#12161f]' : 'bg-[#5b63f6]',
       )}
       style={{ width: size, height: size }}
@@ -333,10 +337,12 @@ export function AgentAvatar({
       {tone !== 'idle' ? (
         <span
           data-testid="chat-status-dot"
+          data-corner-badge="status"
           data-tone={tone}
           aria-hidden
           className={cn(
-            'pointer-events-none absolute -top-0.5 -left-0.5 rounded-full ring-1 ring-brand-surface',
+            cornerBadgeClass,
+            '-top-0.5 -left-0.5',
             statusColor[tone],
           )}
           style={{ width: badgePx, height: badgePx }}
@@ -345,8 +351,12 @@ export function AgentAvatar({
       {unavailable !== undefined ? (
         <span
           data-testid="agent-unavailable-badge"
+          data-corner-badge="unavailable"
           aria-hidden
-          className="pointer-events-none absolute -top-0.5 -right-0.5 grid place-items-center rounded-full bg-brand-error text-white"
+          className={cn(
+            cornerBadgeClass,
+            '-top-0.5 -right-0.5 bg-brand-error text-white',
+          )}
           style={{ width: badgePx, height: badgePx }}
         >
           <X size={Math.round(badgePx * 0.65)} strokeWidth={2.6} />
