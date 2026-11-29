@@ -28,8 +28,10 @@ type Resources = {
     used_pct: number
     total_mib: number
     swap_used_pct: number
+    pressure_axis: string
     loadavg_1: number
     loadavg_5: number
+    load_level: string
     cpus: number
   }
 }
@@ -176,7 +178,9 @@ export function HostResources() {
             <Activity size={15} aria-hidden />
             {t`WSL CPU load`}
           </div>
-          <div className="text-body tabular-nums">
+          <div
+            className={`text-body tabular-nums ${data?.memory.load_level === 'crit' ? 'text-brand-error' : data?.memory.load_level === 'warn' ? 'text-brand-waiting' : ''}`}
+          >
             {memoryFresh
               ? `${data?.memory.loadavg_1.toFixed(1)} / ${data?.memory.cpus}`
               : '—'}
@@ -190,7 +194,7 @@ export function HostResources() {
           </div>
           <div className="text-body tabular-nums">
             {memoryFresh && data
-              ? `${data.memory.used_pct.toFixed(0)}% · ${(data.memory.total_mib / 1024).toFixed(1)} GiB`
+              ? `${data.memory.used_pct.toFixed(0)}% · swap ${data.memory.swap_used_pct.toFixed(0)}% · ${(data.memory.total_mib / 1024).toFixed(1)} GiB`
               : '—'}
           </div>
           <Meter

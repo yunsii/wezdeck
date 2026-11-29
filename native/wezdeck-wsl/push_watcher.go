@@ -77,31 +77,38 @@ func newPushWatcher(emit func(pushEmitFrame)) *pushWatcher {
 
 func (r *relay) runPushWatcher(ctx context.Context) {
 	w := newPushWatcher(func(frame pushEmitFrame) {
-		r.sendPush(frame)
+		_ = r.sendPush(frame)
 	})
+	resources := newResourcePushWatcher(r.sendPush)
 	w.tick()
+	resources.observe(readHostResources(), time.Now())
 	ticker := time.NewTicker(pushPollInterval)
 	defer ticker.Stop()
+	nextResourceCheck := time.Now().Add(30 * time.Second)
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
 			w.tick()
+			if !time.Now().Before(nextResourceCheck) {
+				resources.observe(readHostResources(), time.Now())
+				nextResourceCheck = time.Now().Add(30 * time.Second)
+			}
 		}
 	}
 }
 
-func (r *relay) sendPush(frame pushEmitFrame) {
+func (r *relay) sendPush(frame pushEmitFrame) bool {
 	r.mu.Lock()
 	conn := r.conn
 	r.mu.Unlock()
 	if conn == nil {
-		return
+		return false
 	}
 	body, err := json.Marshal(frame)
 	if err != nil {
-		return
+		return false
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -110,6 +117,7 @@ func (r *relay) sendPush(frame pushEmitFrame) {
 	r.wmu.Unlock()
 	r.logf("push_emit", "kind=%s tag=%s badge=%d silent=%t desk_active=%t err=%q",
 		frame.Kind, frame.Tag, frame.Badge, frame.Silent, frame.DeskActive, errText(werr))
+	return werr == nil
 }
 
 func (w *pushWatcher) nextEventID(prefix string) string {

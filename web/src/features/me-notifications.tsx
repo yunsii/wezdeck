@@ -134,6 +134,28 @@ function NotificationPrefsSections({
       <section className="grid divide-y divide-brand-edge rounded-2xl bg-brand-surface px-4 py-1">
         <div className="py-2.5">
           <h3 className="text-caption font-semibold text-brand-label">
+            {t`Host health`}
+          </h3>
+        </div>
+        <PrefRow
+          label={t`Critical resource pressure`}
+          hint={t`System and WSL disk, memory, swap, or sustained CPU load.`}
+          checked={prefs.resource_critical}
+          disabled={disabled}
+          onChange={(v) => onChange('resource_critical', v)}
+        />
+        <PrefRow
+          label={t`Host connection interrupted`}
+          hint={t`Notify after the host has stayed offline for two minutes.`}
+          checked={prefs.host_offline}
+          disabled={disabled}
+          onChange={(v) => onChange('host_offline', v)}
+        />
+      </section>
+
+      <section className="grid divide-y divide-brand-edge rounded-2xl bg-brand-surface px-4 py-1">
+        <div className="py-2.5">
+          <h3 className="text-caption font-semibold text-brand-label">
             {t`Collab tickets`}
           </h3>
         </div>
@@ -175,7 +197,7 @@ function NotificationPrefsSections({
         </div>
         <PrefRow
           label={t`Quiet while active on another device`}
-          hint={t`Suppress popups while you are typing in WezTerm or viewing WezDeck in the foreground on any device (still syncs badge).`}
+          hint={t`Quiet session and ticket popups while another device is active. Critical host alerts still reach background devices.`}
           checked={prefs.quiet_when_desk_active}
           disabled={disabled}
           onChange={(v) => onChange('quiet_when_desk_active', v)}

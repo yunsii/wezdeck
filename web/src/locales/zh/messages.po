@@ -230,7 +230,7 @@ msgstr "↓ {tokens} tokens"
 msgid "1 task"
 msgstr "1 项任务"
 
-#: src/features/host-resources.tsx:184
+#: src/features/host-resources.tsx:188
 msgid "1-minute load / logical CPUs"
 msgstr "1 分钟负载 / 逻辑 CPU 数"
 
@@ -286,7 +286,7 @@ msgstr "本地优先的 AI 编程会话网页控制台。tmux 持续运行 Agent
 msgid "A message sent mid-turn"
 msgstr "运行中发来的消息"
 
-#: src/features/me-notifications.tsx:142
+#: src/features/me-notifications.tsx:164
 msgid "A multi-repo fanout proposal is waiting for your approval."
 msgstr "跨仓拆单提案已生成，等待你的审批。"
 
@@ -306,7 +306,7 @@ msgstr "人工"
 msgid "A person (taken over)"
 msgstr "已由人接管"
 
-#: src/features/me-notifications.tsx:149
+#: src/features/me-notifications.tsx:171
 msgid "A worker raised a question or challenge needing your decision."
 msgstr "子工单或工人提出问询/质疑，等待你的决定。"
 
@@ -805,7 +805,7 @@ msgstr "分支"
 msgid "Breakdowns"
 msgstr "分组明细"
 
-#: src/features/me-notifications.tsx:205
+#: src/features/me-notifications.tsx:227
 msgid "Browser push service (FCM/GMS) is unreachable on this device."
 msgstr "当前设备无法连接浏览器推送服务（FCM/GMS）。"
 
@@ -973,11 +973,11 @@ msgstr "子单"
 msgid "Choose an agent"
 msgstr "选择智能体"
 
-#: src/features/host-resources.tsx:127
+#: src/features/host-resources.tsx:129
 msgid "Chrome Service Worker cache"
 msgstr "Chrome Service Worker 缓存"
 
-#: src/features/me-notifications.tsx:208
+#: src/features/me-notifications.tsx:230
 msgid "Chrome Web Push requires mtalk.google.com:5228 (and Google Play Services on Android). Check chrome://gcm-internals, route FCM/GMS through your proxy, or try Firefox/Edge."
 msgstr "Chrome Web Push 依赖 mtalk.google.com:5228（Android 还需 Google Play 服务）。可在 chrome://gcm-internals 检查连通性、在代理中放行 FCM/GMS，或尝试 Firefox/Edge。"
 
@@ -1075,7 +1075,7 @@ msgstr "协作数据不可用：{unavailable}"
 msgid "Collab metrics"
 msgstr "协作指标"
 
-#: src/features/me-notifications.tsx:137
+#: src/features/me-notifications.tsx:159
 #: src/features/ticket-keys.tsx:148
 #: src/features/tickets-view.tsx:345
 msgid "Collab tickets"
@@ -1226,7 +1226,7 @@ msgstr "控制台"
 msgid "Console ({origin})"
 msgstr "控制台（{origin}）"
 
-#: src/features/console-shell.tsx:357
+#: src/features/console-shell.tsx:358
 msgid "Console navigation"
 msgstr "控制台导航"
 
@@ -1482,6 +1482,14 @@ msgstr "创建中…"
 msgid "Creation did not finish. Retry or edit your message above."
 msgstr "创建未完成，可在上方重试或修改消息后重发。"
 
+#: src/features/host-resource-alert.tsx:92
+msgid "Critical host resource pressure"
+msgstr "主机资源严重告警"
+
+#: src/features/me-notifications.tsx:141
+msgid "Critical resource pressure"
+msgstr "资源严重告警"
+
 #: src/features/session-new-composer.tsx:113
 msgid "Ctrl/⌘+Enter to send"
 msgstr "Ctrl/⌘+Enter 发送"
@@ -1641,7 +1649,7 @@ msgstr "设备授权"
 #: src/features/console-diagnostics.tsx:201
 #: src/features/console-diagnostics.tsx:226
 #: src/features/console-me.tsx:374
-#: src/features/console-shell.tsx:102
+#: src/features/console-shell.tsx:103
 msgid "Diagnostics"
 msgstr "诊断"
 
@@ -1670,7 +1678,7 @@ msgstr "直连"
 msgid "Directory"
 msgstr "目录"
 
-#: src/features/me-notifications.tsx:390
+#: src/features/me-notifications.tsx:412
 msgid "Disable on this device"
 msgstr "在此设备上关闭"
 
@@ -1778,7 +1786,7 @@ msgstr "已用 {compactMinutes} 分 {compactRemainder} 秒"
 msgid "Enable cron task"
 msgstr "启用 cron 任务"
 
-#: src/features/me-notifications.tsx:406
+#: src/features/me-notifications.tsx:428
 msgid "Enable notifications"
 msgstr "开启推送通知"
 
@@ -1798,7 +1806,7 @@ msgstr "本机，已启用"
 msgid "Enabled on this computer: writes go through the local Runtime, with no device key to create or approve. Phones, tablets and other computers are enabled on their own."
 msgstr "本机已启用：写入直接走本地 Runtime，不需要生成设备密钥，也不需要批准。手机、平板和其他电脑需要各自单独启用。"
 
-#: src/features/me-notifications.tsx:405
+#: src/features/me-notifications.tsx:427
 msgid "Enabling…"
 msgstr "开启中…"
 
@@ -1919,7 +1927,7 @@ msgstr "失败次数"
 msgid "Failed to refresh links"
 msgstr "刷新外链失败"
 
-#: src/features/me-notifications.tsx:155
+#: src/features/me-notifications.tsx:177
 msgid "Failure or merge conflict"
 msgstr "异常或合并冲突"
 
@@ -2038,7 +2046,7 @@ msgstr "立即生成报告"
 msgid "Git status"
 msgstr "Git 状态"
 
-#: src/features/host-resources.tsx:124
+#: src/features/host-resources.tsx:126
 msgid "Go build cache"
 msgstr "Go 构建缓存"
 
@@ -2116,15 +2124,33 @@ msgstr "收起初始消息"
 msgid "hit {hit}%"
 msgstr "命中 {hit}%"
 
+#: src/features/host-resource-alert.tsx:90
+#: src/features/host-resource-alert.tsx:104
+#: src/features/me-notifications.tsx:148
+msgid "Host connection interrupted"
+msgstr "主机连接中断"
+
 #: src/features/session-new-panels.tsx:108
 msgid "host default"
 msgstr "主机默认"
+
+#: src/features/me-notifications.tsx:137
+msgid "Host health"
+msgstr "主机健康"
 
 #: src/features/remote-badge.tsx:88
 #: src/features/remote-badge.tsx:95
 #: src/features/tickets-view.tsx:138
 msgid "Host offline"
 msgstr "主机离线"
+
+#: src/features/host-resource-alert.tsx:79
+msgid "Host resource status"
+msgstr "主机资源状态"
+
+#: src/features/host-resource-alert.tsx:94
+msgid "Host resource warning"
+msgstr "主机资源预警"
 
 #: src/features/me-host.tsx:41
 msgid "Host signals"
@@ -2227,7 +2253,7 @@ msgstr "已清空输入"
 msgid "Input method"
 msgstr "输入法"
 
-#: src/features/host-resources.tsx:220
+#: src/features/host-resources.tsx:224
 msgid "Inspect reclaimable files"
 msgstr "查看可优化占用"
 
@@ -2247,7 +2273,7 @@ msgstr "已安装的 crontab 与本机源文件不一致，暂不能在此编辑
 msgid "Instance"
 msgstr "实例"
 
-#: src/features/me-notifications.tsx:156
+#: src/features/me-notifications.tsx:178
 msgid "Integration conflict, verification failure, or run error."
 msgstr "集成合并冲突、验收未通过或运行失败。"
 
@@ -2263,7 +2289,7 @@ msgstr "集成合入冲突"
 msgid "Integration verification failed"
 msgstr "集成验收未通过"
 
-#: src/features/me-notifications.tsx:163
+#: src/features/me-notifications.tsx:185
 msgid "Integration verification passed and awaits delivery confirmation."
 msgstr "集成验证已通过，等待确认交付。"
 
@@ -2915,7 +2941,7 @@ msgstr "这张工单还没有后台运行记录。"
 msgid "No human message yet"
 msgstr "还没有人工消息"
 
-#: src/features/host-resources.tsx:256
+#: src/features/host-resources.tsx:260
 msgid "No large rebuildable cache found"
 msgstr "未发现较大的可重建缓存"
 
@@ -3009,7 +3035,7 @@ msgstr "无上游"
 msgid "No upstream branch: nothing to compare with."
 msgstr "没有上游分支，无法比较。"
 
-#: src/features/me-notifications.tsx:173
+#: src/features/me-notifications.tsx:195
 msgid "Noise control"
 msgstr "降噪策略"
 
@@ -3089,7 +3115,7 @@ msgstr "现在没有等你处理的工单。需要你回复或运行失败的会
 msgid "Nothing matches"
 msgstr "没有匹配项"
 
-#: src/features/me-notifications.tsx:239
+#: src/features/me-notifications.tsx:261
 msgid "Notification permission is blocked in browser settings. Re-enable notifications for this site to subscribe."
 msgstr "浏览器已拦截此站点的通知权限，请在浏览器设置中重新允许。"
 
@@ -3097,13 +3123,17 @@ msgstr "浏览器已拦截此站点的通知权限，请在浏览器设置中重
 msgid "Notifications"
 msgstr "通知"
 
-#: src/features/me-notifications.tsx:290
+#: src/features/me-notifications.tsx:312
 msgid "Notifications disabled on this device"
 msgstr "已在此设备上关闭通知"
 
-#: src/features/me-notifications.tsx:277
+#: src/features/me-notifications.tsx:299
 msgid "Notifications enabled on this device"
 msgstr "已在此设备上开启通知"
+
+#: src/features/me-notifications.tsx:149
+msgid "Notify after the host has stayed offline for two minutes."
+msgstr "主机持续离线两分钟后通知。"
 
 #: src/features/me-notifications.tsx:108
 msgid "Notify when a long agent turn finishes (off by default)."
@@ -3113,7 +3143,7 @@ msgstr "单轮长耗时任务完成时推送（默认关闭，减少打扰）。
 msgid "now {label}"
 msgstr "状态：{label}"
 
-#: src/features/host-resources.tsx:125
+#: src/features/host-resources.tsx:127
 msgid "npm cache"
 msgstr "npm 缓存"
 
@@ -3152,7 +3182,7 @@ msgstr "离线中，稍后再试"
 msgid "On"
 msgstr "开启"
 
-#: src/features/me-notifications.tsx:226
+#: src/features/me-notifications.tsx:248
 msgid "On iOS 16.4+, tap Share → “Add to Home Screen”, then open WezDeck from the Home Screen to enable push notifications."
 msgstr "iOS 16.4+ 请先点 Safari 分享 →「添加到主屏幕」，再从主屏幕图标打开 WezDeck 开启推送。"
 
@@ -3332,7 +3362,7 @@ msgstr "需重新配对"
 msgid "Pair first"
 msgstr "需先配对"
 
-#: src/features/me-notifications.tsx:219
+#: src/features/me-notifications.tsx:241
 msgid "Pair this device with your host first to enable remote push notifications."
 msgstr "请先与宿主机完成配对，再开启远程推送通知。"
 
@@ -3364,7 +3394,7 @@ msgstr "已休眠"
 msgid "Part"
 msgstr "组成"
 
-#: src/features/host-resources.tsx:259
+#: src/features/host-resources.tsx:263
 msgid "Partial scan"
 msgstr "部分盘点结果"
 
@@ -3446,7 +3476,7 @@ msgstr "计划确认"
 msgid "Plugin"
 msgstr "插件"
 
-#: src/features/host-resources.tsx:126
+#: src/features/host-resources.tsx:128
 msgid "pnpm metadata cache"
 msgstr "pnpm 元数据缓存"
 
@@ -3511,7 +3541,7 @@ msgstr "把上周的数据拉进周报里。"
 msgid "Purpose"
 msgstr "用途"
 
-#: src/features/me-notifications.tsx:339
+#: src/features/me-notifications.tsx:361
 msgid "Push alerts only carry clipped titles and status labels — never prompts, source code, or diffs."
 msgstr "推送仅包含截断标题与状态短语，绝不携带提示词、源码或 Diff。"
 
@@ -3563,7 +3593,11 @@ msgstr "快速提单描述"
 msgid "Quiet for over 14 days ({count})"
 msgstr "静默超过 14 天（{count}）"
 
-#: src/features/me-notifications.tsx:177
+#: src/features/me-notifications.tsx:200
+msgid "Quiet session and ticket popups while another device is active. Critical host alerts still reach background devices."
+msgstr "其他设备活跃时静默会话和工单弹窗；后台设备仍接收严重主机告警。"
+
+#: src/features/me-notifications.tsx:199
 msgid "Quiet while active on another device"
 msgstr "任意端活跃时静默弹窗"
 
@@ -3590,7 +3624,7 @@ msgstr "阅读文档"
 msgid "Ready"
 msgstr "就绪"
 
-#: src/features/me-notifications.tsx:162
+#: src/features/me-notifications.tsx:184
 #: src/features/ticket-delivery-card.tsx:178
 msgid "Ready to deliver"
 msgstr "验收通过待交付"
@@ -3707,7 +3741,7 @@ msgstr "中转请求（Durable Object）"
 msgid "Reload"
 msgstr "刷新"
 
-#: src/features/console-shell.tsx:348
+#: src/features/console-shell.tsx:349
 msgid "Remote"
 msgstr "远程"
 
@@ -3915,7 +3949,12 @@ msgstr "重置时间 {reset}"
 msgid "Resetting the workstation onto the latest main branch…"
 msgstr "正在把工作站重置到最新主分支…"
 
-#: src/features/host-resources.tsx:138
+#: src/features/host-resource-alert.tsx:34
+#: src/features/host-resource-alert.tsx:95
+msgid "Resource monitor is stale"
+msgstr "资源监测已中断"
+
+#: src/features/host-resources.tsx:140
 msgid "Resources"
 msgstr "资源"
 
@@ -3976,7 +4015,7 @@ msgstr "正在恢复会话…"
 
 #: src/features/chat-images.tsx:58
 #: src/features/composer-picked.tsx:34
-#: src/features/console-shell.tsx:551
+#: src/features/console-shell.tsx:553
 #: src/features/host-file-sheet.tsx:359
 #: src/features/me-host.tsx:118
 #: src/features/session-new-job.tsx:216
@@ -4218,11 +4257,11 @@ msgstr "保存中…"
 msgid "Scan interval"
 msgstr "扫描周期"
 
-#: src/features/host-resources.tsx:253
+#: src/features/host-resources.tsx:257
 msgid "Scan unavailable"
 msgstr "无法盘点"
 
-#: src/features/host-resources.tsx:247
+#: src/features/host-resources.tsx:251
 msgid "Scanning…"
 msgstr "正在盘点…"
 
@@ -4301,7 +4340,7 @@ msgstr "搜索能力"
 msgid "Search worktrees"
 msgstr "搜索工作树"
 
-#: src/features/console-shell.tsx:433
+#: src/features/console-shell.tsx:435
 msgid "Sections"
 msgstr "栏目"
 
@@ -4352,7 +4391,7 @@ msgstr "立即发送"
 msgid "Send review ({noteCount})"
 msgstr "打包发送修改 ({noteCount})"
 
-#: src/features/me-notifications.tsx:379
+#: src/features/me-notifications.tsx:401
 msgid "Send test notification"
 msgstr "发送测试通知"
 
@@ -4384,7 +4423,7 @@ msgid "Sending the handoff brief…"
 msgstr "正在发送接续 brief…"
 
 #: src/features/chat-pending.tsx:134
-#: src/features/me-notifications.tsx:378
+#: src/features/me-notifications.tsx:400
 #: src/features/ticket-manager-panel.tsx:132
 msgid "Sending…"
 msgstr "发送中…"
@@ -4469,7 +4508,7 @@ msgstr "会话标题列表"
 msgid "Sessions"
 msgstr "会话数"
 
-#: src/features/console-shell.tsx:87
+#: src/features/console-shell.tsx:88
 #: src/features/landing-page.tsx:89
 #: src/features/session-header.tsx:280
 #: src/features/session-list.tsx:288
@@ -4488,7 +4527,7 @@ msgstr "会话通过远程链接读取，这台设备还没配对。在主机上
 #: src/features/console-me.tsx:476
 #: src/features/console-me.tsx:480
 #: src/features/console-me.tsx:504
-#: src/features/console-shell.tsx:109
+#: src/features/console-shell.tsx:110
 msgid "Settings"
 msgstr "我的"
 
@@ -4496,7 +4535,7 @@ msgstr "我的"
 msgid "Shared"
 msgstr "共享"
 
-#: src/features/host-resources.tsx:238
+#: src/features/host-resources.tsx:242
 msgid "Shared hardlinks; reclaim may be smaller"
 msgstr "含共享硬链接，实际回收量可能更少"
 
@@ -4569,7 +4608,7 @@ msgstr "能力 · {count}"
 msgid "Skills this agent was given"
 msgstr "这个 agent 加载的能力"
 
-#: src/features/console-shell.tsx:403
+#: src/features/console-shell.tsx:404
 msgid "Skip to content"
 msgstr "跳到内容"
 
@@ -4621,7 +4660,7 @@ msgstr "本机来源"
 msgid "Split proposal {pid}"
 msgstr "拆分提案 {pid}"
 
-#: src/features/me-notifications.tsx:141
+#: src/features/me-notifications.tsx:163
 msgid "Split proposal ready"
 msgstr "拆单提案待批"
 
@@ -4763,8 +4802,8 @@ msgid "Summary"
 msgstr "摘要"
 
 #: src/features/me-notifications.tsx:178
-msgid "Suppress popups while you are typing in WezTerm or viewing WezDeck in the foreground on any device (still syncs badge)."
-msgstr "你在电脑端 WezTerm 或任意设备前台查看 WezDeck 时，其它设备不弹窗（仍同步角标与已读清零）。"
+#~ msgid "Suppress popups while you are typing in WezTerm or viewing WezDeck in the foreground on any device (still syncs badge)."
+#~ msgstr "你在电脑端 WezTerm 或任意设备前台查看 WezDeck 时，其它设备不弹窗（仍同步角标与已读清零）。"
 
 #: src/features/session-actions.tsx:81
 msgid "Switch agent"
@@ -4819,9 +4858,17 @@ msgstr "正在同步 · 上次成功 {time}"
 msgid "System"
 msgstr "跟随系统"
 
-#: src/features/host-resources.tsx:108
+#: src/features/me-notifications.tsx:142
+msgid "System and WSL disk, memory, swap, or sustained CPU load."
+msgstr "系统盘、WSL 磁盘、内存、交换空间或持续的 CPU 高负载。"
+
+#: src/features/host-resources.tsx:110
 msgid "System disk"
 msgstr "系统盘"
+
+#: src/features/host-resource-alert.tsx:24
+msgid "System disk is low: {gib} GiB free"
+msgstr "系统盘空间不足：剩余 {gib} GiB"
 
 #: src/features/me-scheduled-tasks.tsx:319
 msgid "System timers"
@@ -4888,7 +4935,7 @@ msgstr "终端按键"
 msgid "Terminal screen"
 msgstr "终端画面"
 
-#: src/features/me-notifications.tsx:315
+#: src/features/me-notifications.tsx:337
 msgid "Test notification sent"
 msgstr "已发送测试通知"
 
@@ -4994,13 +5041,13 @@ msgstr "这个 agent 还没有列出能力"
 msgid "This browser"
 msgstr "当前浏览器"
 
-#: src/features/me-notifications.tsx:233
+#: src/features/me-notifications.tsx:255
 msgid "This browser does not support Web Push notifications."
 msgstr "当前浏览器不支持 Web Push 通知。"
 
 #: src/features/console-me.tsx:66
 #: src/features/console-me.tsx:281
-#: src/features/console-shell.tsx:346
+#: src/features/console-shell.tsx:347
 msgid "This computer"
 msgstr "本机"
 
@@ -5016,7 +5063,7 @@ msgstr "这台电脑直接通过本地 Runtime 读写会话和工单，不需要
 msgid "This conversation is read-only."
 msgstr "此会话仅供查看。"
 
-#: src/features/me-notifications.tsx:336
+#: src/features/me-notifications.tsx:358
 msgid "This device"
 msgstr "当前设备"
 
@@ -5048,7 +5095,7 @@ msgstr "这是最后一条会话，工作树还有本地改动。可以点击上
 msgid "This list of shortcuts"
 msgstr "打开这份快捷键说明"
 
-#: src/features/console-shell.tsx:546
+#: src/features/console-shell.tsx:548
 msgid "This page hit a rendering error. The rest of the console is still available."
 msgstr "这一页渲染出错了。控制台的其余部分仍然可用。"
 
@@ -5107,7 +5154,7 @@ msgstr "已创建工单 {ticketId}（AI 正在后台整理）"
 #: src/features/collab-top-bar.tsx:93
 #: src/features/collab-top-bar.tsx:94
 #: src/features/console-activity.tsx:226
-#: src/features/console-shell.tsx:97
+#: src/features/console-shell.tsx:98
 msgid "Ticket activity"
 msgstr "工单动态"
 
@@ -5142,14 +5189,14 @@ msgstr "工单"
 msgid "Ticket unavailable"
 msgstr "工单不可用"
 
-#: src/features/me-notifications.tsx:148
+#: src/features/me-notifications.tsx:170
 msgid "Ticket waiting on you"
 msgstr "工单等你回复"
 
 #: src/features/console-activity.tsx:222
 #: src/features/console-activity.tsx:233
 #: src/features/console-collab.tsx:117
-#: src/features/console-shell.tsx:92
+#: src/features/console-shell.tsx:93
 #: src/features/landing-page.tsx:106
 msgid "Tickets"
 msgstr "工单"
@@ -5448,7 +5495,7 @@ msgstr "用户级"
 msgid "User cron tasks"
 msgstr "用户 cron 任务"
 
-#: src/features/me-notifications.tsx:361
+#: src/features/me-notifications.tsx:383
 msgid "VAPID push keys are not configured on the relay Worker yet."
 msgstr "Relay Worker 尚未配置 VAPID 推送密钥。"
 
@@ -5472,7 +5519,7 @@ msgstr "版本"
 #~ msgid "VHDX {0} · reusable inside {1}"
 #~ msgstr ""
 
-#: src/features/host-resources.tsx:204
+#: src/features/host-resources.tsx:208
 msgid "VHDX {vhdxSize} · reusable inside {reusable}"
 msgstr "VHDX {vhdxSize} · 内部可复用 {reusable}"
 
@@ -5483,6 +5530,14 @@ msgstr "经 {handler}"
 #: src/features/ticket-header.tsx:108
 msgid "via {handlerRepo}"
 msgstr "经 {handlerRepo}"
+
+#: src/features/host-resource-alert.tsx:118
+msgid "View connection"
+msgstr "查看连接"
+
+#: src/features/host-resource-alert.tsx:118
+msgid "View host"
+msgstr "查看本机"
 
 #: src/features/landing-page.tsx:79
 msgid "View the source"
@@ -5632,7 +5687,7 @@ msgstr "Web／主机工作"
 msgid "Web default"
 msgstr "网页默认"
 
-#: src/features/host-resources.tsx:120
+#: src/features/host-resources.tsx:122
 msgid "Web dependencies in {count} worktrees"
 msgstr "{count} 个工作树的 Web 依赖"
 
@@ -5661,11 +5716,11 @@ msgstr "WebRTC：{note}"
 msgid "WebSocket relay"
 msgstr "WebSocket 中转"
 
-#: src/features/console-shell.tsx:343
-#: src/features/console-shell.tsx:346
-#: src/features/console-shell.tsx:348
+#: src/features/console-shell.tsx:344
+#: src/features/console-shell.tsx:347
 #: src/features/console-shell.tsx:349
-#: src/features/console-shell.tsx:496
+#: src/features/console-shell.tsx:350
+#: src/features/console-shell.tsx:498
 #: src/features/session-skills.tsx:45
 msgid "WezDeck"
 msgstr "WezDeck"
@@ -5832,18 +5887,30 @@ msgstr "工作树"
 msgid "WSL bridge"
 msgstr "WSL 通道"
 
-#: src/features/host-resources.tsx:177
+#: src/features/host-resources.tsx:179
 msgid "WSL CPU load"
 msgstr "WSL CPU 负载"
 
+#: src/features/host-resource-alert.tsx:32
+msgid "WSL CPU load: {load} / {cpus}"
+msgstr "WSL CPU 负载：{load} / {cpus}"
+
 #: src/features/disk-reclaim-control.tsx:142
-#: src/features/host-resources.tsx:109
+#: src/features/host-resources.tsx:111
 msgid "WSL disk"
 msgstr "WSL 磁盘"
 
-#: src/features/host-resources.tsx:189
+#: src/features/host-resource-alert.tsx:26
+msgid "WSL disk is low: {gib} GiB free"
+msgstr "WSL 磁盘空间不足：剩余 {gib} GiB"
+
+#: src/features/host-resources.tsx:193
 msgid "WSL memory"
 msgstr "WSL 内存"
+
+#: src/features/host-resource-alert.tsx:28
+msgid "WSL memory pressure: {pct}% used"
+msgstr "WSL 内存压力：已用 {pct}%"
 
 #: src/features/disk-reclaim-control.tsx:184
 msgid "WSL offline; progress resumes after reconnect"
@@ -5852,6 +5919,10 @@ msgstr "WSL 已离线，重连后继续更新进度"
 #: src/features/me-habits.tsx:94
 msgid "WSL relay"
 msgstr "WSL 中转"
+
+#: src/features/host-resource-alert.tsx:30
+msgid "WSL swap pressure: {pct}% used"
+msgstr "WSL 交换空间压力：已用 {pct}%"
 
 #: src/features/me-scheduled-tasks.tsx:220
 msgid "WSL tasks are unavailable."

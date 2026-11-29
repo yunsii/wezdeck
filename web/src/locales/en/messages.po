@@ -230,7 +230,7 @@ msgstr "↓ {tokens} tokens"
 msgid "1 task"
 msgstr "1 task"
 
-#: src/features/host-resources.tsx:184
+#: src/features/host-resources.tsx:188
 msgid "1-minute load / logical CPUs"
 msgstr "1-minute load / logical CPUs"
 
@@ -286,7 +286,7 @@ msgstr "A local-first web console for AI coding sessions. tmux keeps agents runn
 msgid "A message sent mid-turn"
 msgstr "A message sent mid-turn"
 
-#: src/features/me-notifications.tsx:142
+#: src/features/me-notifications.tsx:164
 msgid "A multi-repo fanout proposal is waiting for your approval."
 msgstr "A multi-repo fanout proposal is waiting for your approval."
 
@@ -306,7 +306,7 @@ msgstr "A person"
 msgid "A person (taken over)"
 msgstr "A person (taken over)"
 
-#: src/features/me-notifications.tsx:149
+#: src/features/me-notifications.tsx:171
 msgid "A worker raised a question or challenge needing your decision."
 msgstr "A worker raised a question or challenge needing your decision."
 
@@ -805,7 +805,7 @@ msgstr "Branch"
 msgid "Breakdowns"
 msgstr "Breakdowns"
 
-#: src/features/me-notifications.tsx:205
+#: src/features/me-notifications.tsx:227
 msgid "Browser push service (FCM/GMS) is unreachable on this device."
 msgstr "Browser push service (FCM/GMS) is unreachable on this device."
 
@@ -973,11 +973,11 @@ msgstr "Children"
 msgid "Choose an agent"
 msgstr "Choose an agent"
 
-#: src/features/host-resources.tsx:127
+#: src/features/host-resources.tsx:129
 msgid "Chrome Service Worker cache"
 msgstr "Chrome Service Worker cache"
 
-#: src/features/me-notifications.tsx:208
+#: src/features/me-notifications.tsx:230
 msgid "Chrome Web Push requires mtalk.google.com:5228 (and Google Play Services on Android). Check chrome://gcm-internals, route FCM/GMS through your proxy, or try Firefox/Edge."
 msgstr "Chrome Web Push requires mtalk.google.com:5228 (and Google Play Services on Android). Check chrome://gcm-internals, route FCM/GMS through your proxy, or try Firefox/Edge."
 
@@ -1075,7 +1075,7 @@ msgstr "Collab data unavailable: {unavailable}"
 msgid "Collab metrics"
 msgstr "Collab metrics"
 
-#: src/features/me-notifications.tsx:137
+#: src/features/me-notifications.tsx:159
 #: src/features/ticket-keys.tsx:148
 #: src/features/tickets-view.tsx:345
 msgid "Collab tickets"
@@ -1226,7 +1226,7 @@ msgstr "Console"
 msgid "Console ({origin})"
 msgstr "Console ({origin})"
 
-#: src/features/console-shell.tsx:357
+#: src/features/console-shell.tsx:358
 msgid "Console navigation"
 msgstr "Console navigation"
 
@@ -1482,6 +1482,14 @@ msgstr "Creating…"
 msgid "Creation did not finish. Retry or edit your message above."
 msgstr "Creation did not finish. Retry or edit your message above."
 
+#: src/features/host-resource-alert.tsx:92
+msgid "Critical host resource pressure"
+msgstr "Critical host resource pressure"
+
+#: src/features/me-notifications.tsx:141
+msgid "Critical resource pressure"
+msgstr "Critical resource pressure"
+
 #: src/features/session-new-composer.tsx:113
 msgid "Ctrl/⌘+Enter to send"
 msgstr "Ctrl/⌘+Enter to send"
@@ -1641,7 +1649,7 @@ msgstr "Device access"
 #: src/features/console-diagnostics.tsx:201
 #: src/features/console-diagnostics.tsx:226
 #: src/features/console-me.tsx:374
-#: src/features/console-shell.tsx:102
+#: src/features/console-shell.tsx:103
 msgid "Diagnostics"
 msgstr "Diagnostics"
 
@@ -1670,7 +1678,7 @@ msgstr "Direct"
 msgid "Directory"
 msgstr "Directory"
 
-#: src/features/me-notifications.tsx:390
+#: src/features/me-notifications.tsx:412
 msgid "Disable on this device"
 msgstr "Disable on this device"
 
@@ -1778,7 +1786,7 @@ msgstr "Elapsed {compactMinutes}m {compactRemainder}s"
 msgid "Enable cron task"
 msgstr "Enable cron task"
 
-#: src/features/me-notifications.tsx:406
+#: src/features/me-notifications.tsx:428
 msgid "Enable notifications"
 msgstr "Enable notifications"
 
@@ -1798,7 +1806,7 @@ msgstr "Enabled on this computer"
 msgid "Enabled on this computer: writes go through the local Runtime, with no device key to create or approve. Phones, tablets and other computers are enabled on their own."
 msgstr "Enabled on this computer: writes go through the local Runtime, with no device key to create or approve. Phones, tablets and other computers are enabled on their own."
 
-#: src/features/me-notifications.tsx:405
+#: src/features/me-notifications.tsx:427
 msgid "Enabling…"
 msgstr "Enabling…"
 
@@ -1919,7 +1927,7 @@ msgstr "Failed runs"
 msgid "Failed to refresh links"
 msgstr "Failed to refresh links"
 
-#: src/features/me-notifications.tsx:155
+#: src/features/me-notifications.tsx:177
 msgid "Failure or merge conflict"
 msgstr "Failure or merge conflict"
 
@@ -2038,7 +2046,7 @@ msgstr "Generate report now"
 msgid "Git status"
 msgstr "Git status"
 
-#: src/features/host-resources.tsx:124
+#: src/features/host-resources.tsx:126
 msgid "Go build cache"
 msgstr "Go build cache"
 
@@ -2116,15 +2124,33 @@ msgstr "Hide initial prompt"
 msgid "hit {hit}%"
 msgstr "hit {hit}%"
 
+#: src/features/host-resource-alert.tsx:90
+#: src/features/host-resource-alert.tsx:104
+#: src/features/me-notifications.tsx:148
+msgid "Host connection interrupted"
+msgstr "Host connection interrupted"
+
 #: src/features/session-new-panels.tsx:108
 msgid "host default"
 msgstr "host default"
+
+#: src/features/me-notifications.tsx:137
+msgid "Host health"
+msgstr "Host health"
 
 #: src/features/remote-badge.tsx:88
 #: src/features/remote-badge.tsx:95
 #: src/features/tickets-view.tsx:138
 msgid "Host offline"
 msgstr "Host offline"
+
+#: src/features/host-resource-alert.tsx:79
+msgid "Host resource status"
+msgstr "Host resource status"
+
+#: src/features/host-resource-alert.tsx:94
+msgid "Host resource warning"
+msgstr "Host resource warning"
 
 #: src/features/me-host.tsx:41
 msgid "Host signals"
@@ -2227,7 +2253,7 @@ msgstr "Input cleared"
 msgid "Input method"
 msgstr "Input method"
 
-#: src/features/host-resources.tsx:220
+#: src/features/host-resources.tsx:224
 msgid "Inspect reclaimable files"
 msgstr "Inspect reclaimable files"
 
@@ -2247,7 +2273,7 @@ msgstr "Installed crontab differs from the machine source file. Editing is pause
 msgid "Instance"
 msgstr "Instance"
 
-#: src/features/me-notifications.tsx:156
+#: src/features/me-notifications.tsx:178
 msgid "Integration conflict, verification failure, or run error."
 msgstr "Integration conflict, verification failure, or run error."
 
@@ -2263,7 +2289,7 @@ msgstr "Integration merge conflict"
 msgid "Integration verification failed"
 msgstr "Integration verification failed"
 
-#: src/features/me-notifications.tsx:163
+#: src/features/me-notifications.tsx:185
 msgid "Integration verification passed and awaits delivery confirmation."
 msgstr "Integration verification passed and awaits delivery confirmation."
 
@@ -2915,7 +2941,7 @@ msgstr "No headless runs recorded for this ticket."
 msgid "No human message yet"
 msgstr "No human message yet"
 
-#: src/features/host-resources.tsx:256
+#: src/features/host-resources.tsx:260
 msgid "No large rebuildable cache found"
 msgstr "No large rebuildable cache found"
 
@@ -3009,7 +3035,7 @@ msgstr "no upstream"
 msgid "No upstream branch: nothing to compare with."
 msgstr "No upstream branch: nothing to compare with."
 
-#: src/features/me-notifications.tsx:173
+#: src/features/me-notifications.tsx:195
 msgid "Noise control"
 msgstr "Noise control"
 
@@ -3089,7 +3115,7 @@ msgstr "Nothing is waiting on you. Replies and failed runs show up here."
 msgid "Nothing matches"
 msgstr "Nothing matches"
 
-#: src/features/me-notifications.tsx:239
+#: src/features/me-notifications.tsx:261
 msgid "Notification permission is blocked in browser settings. Re-enable notifications for this site to subscribe."
 msgstr "Notification permission is blocked in browser settings. Re-enable notifications for this site to subscribe."
 
@@ -3097,13 +3123,17 @@ msgstr "Notification permission is blocked in browser settings. Re-enable notifi
 msgid "Notifications"
 msgstr "Notifications"
 
-#: src/features/me-notifications.tsx:290
+#: src/features/me-notifications.tsx:312
 msgid "Notifications disabled on this device"
 msgstr "Notifications disabled on this device"
 
-#: src/features/me-notifications.tsx:277
+#: src/features/me-notifications.tsx:299
 msgid "Notifications enabled on this device"
 msgstr "Notifications enabled on this device"
+
+#: src/features/me-notifications.tsx:149
+msgid "Notify after the host has stayed offline for two minutes."
+msgstr "Notify after the host has stayed offline for two minutes."
 
 #: src/features/me-notifications.tsx:108
 msgid "Notify when a long agent turn finishes (off by default)."
@@ -3113,7 +3143,7 @@ msgstr "Notify when a long agent turn finishes (off by default)."
 msgid "now {label}"
 msgstr "now {label}"
 
-#: src/features/host-resources.tsx:125
+#: src/features/host-resources.tsx:127
 msgid "npm cache"
 msgstr "npm cache"
 
@@ -3152,7 +3182,7 @@ msgstr "Offline, try again later"
 msgid "On"
 msgstr "On"
 
-#: src/features/me-notifications.tsx:226
+#: src/features/me-notifications.tsx:248
 msgid "On iOS 16.4+, tap Share → “Add to Home Screen”, then open WezDeck from the Home Screen to enable push notifications."
 msgstr "On iOS 16.4+, tap Share → “Add to Home Screen”, then open WezDeck from the Home Screen to enable push notifications."
 
@@ -3332,7 +3362,7 @@ msgstr "Pair again"
 msgid "Pair first"
 msgstr "Pair first"
 
-#: src/features/me-notifications.tsx:219
+#: src/features/me-notifications.tsx:241
 msgid "Pair this device with your host first to enable remote push notifications."
 msgstr "Pair this device with your host first to enable remote push notifications."
 
@@ -3364,7 +3394,7 @@ msgstr "parked"
 msgid "Part"
 msgstr "Part"
 
-#: src/features/host-resources.tsx:259
+#: src/features/host-resources.tsx:263
 msgid "Partial scan"
 msgstr "Partial scan"
 
@@ -3446,7 +3476,7 @@ msgstr "Plan review"
 msgid "Plugin"
 msgstr "Plugin"
 
-#: src/features/host-resources.tsx:126
+#: src/features/host-resources.tsx:128
 msgid "pnpm metadata cache"
 msgstr "pnpm metadata cache"
 
@@ -3511,7 +3541,7 @@ msgstr "Pull last week's metrics into the weekly report."
 msgid "Purpose"
 msgstr "Purpose"
 
-#: src/features/me-notifications.tsx:339
+#: src/features/me-notifications.tsx:361
 msgid "Push alerts only carry clipped titles and status labels — never prompts, source code, or diffs."
 msgstr "Push alerts only carry clipped titles and status labels — never prompts, source code, or diffs."
 
@@ -3563,7 +3593,11 @@ msgstr "Quick ticket description"
 msgid "Quiet for over 14 days ({count})"
 msgstr "Quiet for over 14 days ({count})"
 
-#: src/features/me-notifications.tsx:177
+#: src/features/me-notifications.tsx:200
+msgid "Quiet session and ticket popups while another device is active. Critical host alerts still reach background devices."
+msgstr "Quiet session and ticket popups while another device is active. Critical host alerts still reach background devices."
+
+#: src/features/me-notifications.tsx:199
 msgid "Quiet while active on another device"
 msgstr "Quiet while active on another device"
 
@@ -3590,7 +3624,7 @@ msgstr "Read document"
 msgid "Ready"
 msgstr "Ready"
 
-#: src/features/me-notifications.tsx:162
+#: src/features/me-notifications.tsx:184
 #: src/features/ticket-delivery-card.tsx:178
 msgid "Ready to deliver"
 msgstr "Ready to deliver"
@@ -3707,7 +3741,7 @@ msgstr "Relay requests (Durable Object)"
 msgid "Reload"
 msgstr "Reload"
 
-#: src/features/console-shell.tsx:348
+#: src/features/console-shell.tsx:349
 msgid "Remote"
 msgstr "Remote"
 
@@ -3915,7 +3949,12 @@ msgstr "Resets {reset}"
 msgid "Resetting the workstation onto the latest main branch…"
 msgstr "Resetting the workstation onto the latest main branch…"
 
-#: src/features/host-resources.tsx:138
+#: src/features/host-resource-alert.tsx:34
+#: src/features/host-resource-alert.tsx:95
+msgid "Resource monitor is stale"
+msgstr "Resource monitor is stale"
+
+#: src/features/host-resources.tsx:140
 msgid "Resources"
 msgstr "Resources"
 
@@ -3976,7 +4015,7 @@ msgstr "Resuming conversation…"
 
 #: src/features/chat-images.tsx:58
 #: src/features/composer-picked.tsx:34
-#: src/features/console-shell.tsx:551
+#: src/features/console-shell.tsx:553
 #: src/features/host-file-sheet.tsx:359
 #: src/features/me-host.tsx:118
 #: src/features/session-new-job.tsx:216
@@ -4218,11 +4257,11 @@ msgstr "Saving…"
 msgid "Scan interval"
 msgstr "Scan interval"
 
-#: src/features/host-resources.tsx:253
+#: src/features/host-resources.tsx:257
 msgid "Scan unavailable"
 msgstr "Scan unavailable"
 
-#: src/features/host-resources.tsx:247
+#: src/features/host-resources.tsx:251
 msgid "Scanning…"
 msgstr "Scanning…"
 
@@ -4301,7 +4340,7 @@ msgstr "Search skills"
 msgid "Search worktrees"
 msgstr "Search worktrees"
 
-#: src/features/console-shell.tsx:433
+#: src/features/console-shell.tsx:435
 msgid "Sections"
 msgstr "Sections"
 
@@ -4352,7 +4391,7 @@ msgstr "Send now"
 msgid "Send review ({noteCount})"
 msgstr "Send review ({noteCount})"
 
-#: src/features/me-notifications.tsx:379
+#: src/features/me-notifications.tsx:401
 msgid "Send test notification"
 msgstr "Send test notification"
 
@@ -4384,7 +4423,7 @@ msgid "Sending the handoff brief…"
 msgstr "Sending the handoff brief…"
 
 #: src/features/chat-pending.tsx:134
-#: src/features/me-notifications.tsx:378
+#: src/features/me-notifications.tsx:400
 #: src/features/ticket-manager-panel.tsx:132
 msgid "Sending…"
 msgstr "Sending…"
@@ -4469,7 +4508,7 @@ msgstr "Session titles"
 msgid "Sessions"
 msgstr "Sessions"
 
-#: src/features/console-shell.tsx:87
+#: src/features/console-shell.tsx:88
 #: src/features/landing-page.tsx:89
 #: src/features/session-header.tsx:280
 #: src/features/session-list.tsx:288
@@ -4488,7 +4527,7 @@ msgstr "Sessions come over the remote link, and this device is not paired yet. O
 #: src/features/console-me.tsx:476
 #: src/features/console-me.tsx:480
 #: src/features/console-me.tsx:504
-#: src/features/console-shell.tsx:109
+#: src/features/console-shell.tsx:110
 msgid "Settings"
 msgstr "Settings"
 
@@ -4496,7 +4535,7 @@ msgstr "Settings"
 msgid "Shared"
 msgstr "Shared"
 
-#: src/features/host-resources.tsx:238
+#: src/features/host-resources.tsx:242
 msgid "Shared hardlinks; reclaim may be smaller"
 msgstr "Shared hardlinks; reclaim may be smaller"
 
@@ -4569,7 +4608,7 @@ msgstr "Skills · {count}"
 msgid "Skills this agent was given"
 msgstr "Skills this agent was given"
 
-#: src/features/console-shell.tsx:403
+#: src/features/console-shell.tsx:404
 msgid "Skip to content"
 msgstr "Skip to content"
 
@@ -4621,7 +4660,7 @@ msgstr "Sources on this computer"
 msgid "Split proposal {pid}"
 msgstr "Split proposal {pid}"
 
-#: src/features/me-notifications.tsx:141
+#: src/features/me-notifications.tsx:163
 msgid "Split proposal ready"
 msgstr "Split proposal ready"
 
@@ -4763,8 +4802,8 @@ msgid "Summary"
 msgstr "Summary"
 
 #: src/features/me-notifications.tsx:178
-msgid "Suppress popups while you are typing in WezTerm or viewing WezDeck in the foreground on any device (still syncs badge)."
-msgstr "Suppress popups while you are typing in WezTerm or viewing WezDeck in the foreground on any device (still syncs badge)."
+#~ msgid "Suppress popups while you are typing in WezTerm or viewing WezDeck in the foreground on any device (still syncs badge)."
+#~ msgstr "Suppress popups while you are typing in WezTerm or viewing WezDeck in the foreground on any device (still syncs badge)."
 
 #: src/features/session-actions.tsx:81
 msgid "Switch agent"
@@ -4819,9 +4858,17 @@ msgstr "Syncing · last synced {time}"
 msgid "System"
 msgstr "System"
 
-#: src/features/host-resources.tsx:108
+#: src/features/me-notifications.tsx:142
+msgid "System and WSL disk, memory, swap, or sustained CPU load."
+msgstr "System and WSL disk, memory, swap, or sustained CPU load."
+
+#: src/features/host-resources.tsx:110
 msgid "System disk"
 msgstr "System disk"
+
+#: src/features/host-resource-alert.tsx:24
+msgid "System disk is low: {gib} GiB free"
+msgstr "System disk is low: {gib} GiB free"
 
 #: src/features/me-scheduled-tasks.tsx:319
 msgid "System timers"
@@ -4888,7 +4935,7 @@ msgstr "Terminal keys"
 msgid "Terminal screen"
 msgstr "Terminal screen"
 
-#: src/features/me-notifications.tsx:315
+#: src/features/me-notifications.tsx:337
 msgid "Test notification sent"
 msgstr "Test notification sent"
 
@@ -4994,13 +5041,13 @@ msgstr "This agent lists no skills yet"
 msgid "This browser"
 msgstr "This browser"
 
-#: src/features/me-notifications.tsx:233
+#: src/features/me-notifications.tsx:255
 msgid "This browser does not support Web Push notifications."
 msgstr "This browser does not support Web Push notifications."
 
 #: src/features/console-me.tsx:66
 #: src/features/console-me.tsx:281
-#: src/features/console-shell.tsx:346
+#: src/features/console-shell.tsx:347
 msgid "This computer"
 msgstr "This computer"
 
@@ -5016,7 +5063,7 @@ msgstr "This computer reads and writes sessions and tickets through the local Ru
 msgid "This conversation is read-only."
 msgstr "This conversation is read-only."
 
-#: src/features/me-notifications.tsx:336
+#: src/features/me-notifications.tsx:358
 msgid "This device"
 msgstr "This device"
 
@@ -5048,7 +5095,7 @@ msgstr "This is the last session and the worktree has local changes. Inspect Git
 msgid "This list of shortcuts"
 msgstr "This list of shortcuts"
 
-#: src/features/console-shell.tsx:546
+#: src/features/console-shell.tsx:548
 msgid "This page hit a rendering error. The rest of the console is still available."
 msgstr "This page hit a rendering error. The rest of the console is still available."
 
@@ -5107,7 +5154,7 @@ msgstr "Ticket {ticketId} created (AI structuring in background)"
 #: src/features/collab-top-bar.tsx:93
 #: src/features/collab-top-bar.tsx:94
 #: src/features/console-activity.tsx:226
-#: src/features/console-shell.tsx:97
+#: src/features/console-shell.tsx:98
 msgid "Ticket activity"
 msgstr "Ticket activity"
 
@@ -5142,14 +5189,14 @@ msgstr "Ticket pages"
 msgid "Ticket unavailable"
 msgstr "Ticket unavailable"
 
-#: src/features/me-notifications.tsx:148
+#: src/features/me-notifications.tsx:170
 msgid "Ticket waiting on you"
 msgstr "Ticket waiting on you"
 
 #: src/features/console-activity.tsx:222
 #: src/features/console-activity.tsx:233
 #: src/features/console-collab.tsx:117
-#: src/features/console-shell.tsx:92
+#: src/features/console-shell.tsx:93
 #: src/features/landing-page.tsx:106
 msgid "Tickets"
 msgstr "Tickets"
@@ -5448,7 +5495,7 @@ msgstr "User"
 msgid "User cron tasks"
 msgstr "User cron tasks"
 
-#: src/features/me-notifications.tsx:361
+#: src/features/me-notifications.tsx:383
 msgid "VAPID push keys are not configured on the relay Worker yet."
 msgstr "VAPID push keys are not configured on the relay Worker yet."
 
@@ -5472,7 +5519,7 @@ msgstr "Version"
 #~ msgid "VHDX {0} · reusable inside {1}"
 #~ msgstr "VHDX {0} · reusable inside {1}"
 
-#: src/features/host-resources.tsx:204
+#: src/features/host-resources.tsx:208
 msgid "VHDX {vhdxSize} · reusable inside {reusable}"
 msgstr "VHDX {vhdxSize} · reusable inside {reusable}"
 
@@ -5483,6 +5530,14 @@ msgstr "via {handler}"
 #: src/features/ticket-header.tsx:108
 msgid "via {handlerRepo}"
 msgstr "via {handlerRepo}"
+
+#: src/features/host-resource-alert.tsx:118
+msgid "View connection"
+msgstr "View connection"
+
+#: src/features/host-resource-alert.tsx:118
+msgid "View host"
+msgstr "View host"
 
 #: src/features/landing-page.tsx:79
 msgid "View the source"
@@ -5632,7 +5687,7 @@ msgstr "Web / host work"
 msgid "Web default"
 msgstr "Web default"
 
-#: src/features/host-resources.tsx:120
+#: src/features/host-resources.tsx:122
 msgid "Web dependencies in {count} worktrees"
 msgstr "Web dependencies in {count} worktrees"
 
@@ -5661,11 +5716,11 @@ msgstr "WebRTC: {note}"
 msgid "WebSocket relay"
 msgstr "WebSocket relay"
 
-#: src/features/console-shell.tsx:343
-#: src/features/console-shell.tsx:346
-#: src/features/console-shell.tsx:348
+#: src/features/console-shell.tsx:344
+#: src/features/console-shell.tsx:347
 #: src/features/console-shell.tsx:349
-#: src/features/console-shell.tsx:496
+#: src/features/console-shell.tsx:350
+#: src/features/console-shell.tsx:498
 #: src/features/session-skills.tsx:45
 msgid "WezDeck"
 msgstr "WezDeck"
@@ -5832,18 +5887,30 @@ msgstr "Worktrees"
 msgid "WSL bridge"
 msgstr "WSL bridge"
 
-#: src/features/host-resources.tsx:177
+#: src/features/host-resources.tsx:179
 msgid "WSL CPU load"
 msgstr "WSL CPU load"
 
+#: src/features/host-resource-alert.tsx:32
+msgid "WSL CPU load: {load} / {cpus}"
+msgstr "WSL CPU load: {load} / {cpus}"
+
 #: src/features/disk-reclaim-control.tsx:142
-#: src/features/host-resources.tsx:109
+#: src/features/host-resources.tsx:111
 msgid "WSL disk"
 msgstr "WSL disk"
 
-#: src/features/host-resources.tsx:189
+#: src/features/host-resource-alert.tsx:26
+msgid "WSL disk is low: {gib} GiB free"
+msgstr "WSL disk is low: {gib} GiB free"
+
+#: src/features/host-resources.tsx:193
 msgid "WSL memory"
 msgstr "WSL memory"
+
+#: src/features/host-resource-alert.tsx:28
+msgid "WSL memory pressure: {pct}% used"
+msgstr "WSL memory pressure: {pct}% used"
 
 #: src/features/disk-reclaim-control.tsx:184
 msgid "WSL offline; progress resumes after reconnect"
@@ -5852,6 +5919,10 @@ msgstr "WSL offline; progress resumes after reconnect"
 #: src/features/me-habits.tsx:94
 msgid "WSL relay"
 msgstr "WSL relay"
+
+#: src/features/host-resource-alert.tsx:30
+msgid "WSL swap pressure: {pct}% used"
+msgstr "WSL swap pressure: {pct}% used"
 
 #: src/features/me-scheduled-tasks.tsx:220
 msgid "WSL tasks are unavailable."

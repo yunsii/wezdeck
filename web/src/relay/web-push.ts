@@ -9,6 +9,8 @@ export type PushEventKind =
   | 'ticket_waiting'
   | 'ticket_error'
   | 'ticket_verify'
+  | 'resource_critical'
+  | 'host_offline'
   | 'badge'
   | 'test'
 
@@ -20,6 +22,8 @@ export type PushPrefs = {
   ticket_waiting: boolean
   ticket_error: boolean
   ticket_verify: boolean
+  resource_critical: boolean
+  host_offline: boolean
   quiet_when_desk_active: boolean
 }
 
@@ -31,6 +35,8 @@ export const DEFAULT_PUSH_PREFS: PushPrefs = {
   ticket_waiting: true,
   ticket_error: true,
   ticket_verify: true,
+  resource_critical: false,
+  host_offline: false,
   quiet_when_desk_active: true,
 }
 
@@ -100,6 +106,14 @@ export function normalizePushPrefs(raw: unknown): PushPrefs {
       typeof obj.ticket_verify === 'boolean'
         ? obj.ticket_verify
         : DEFAULT_PUSH_PREFS.ticket_verify,
+    resource_critical:
+      typeof obj.resource_critical === 'boolean'
+        ? obj.resource_critical
+        : DEFAULT_PUSH_PREFS.resource_critical,
+    host_offline:
+      typeof obj.host_offline === 'boolean'
+        ? obj.host_offline
+        : DEFAULT_PUSH_PREFS.host_offline,
     quiet_when_desk_active:
       typeof obj.quiet_when_desk_active === 'boolean'
         ? obj.quiet_when_desk_active
@@ -137,12 +151,21 @@ export function evaluatePushDelivery(
         return prefs.ticket_error
       case 'ticket_verify':
         return prefs.ticket_verify
+      case 'resource_critical':
+        return prefs.resource_critical
+      case 'host_offline':
+        return prefs.host_offline
       default:
         return false
     }
   })()
   if (!enabled) {
     return { deliver: false, silent: true, reason: 'pref_disabled' }
+  }
+  if (event.kind === 'resource_critical' || event.kind === 'host_offline') {
+    if (focusedPaths.size > 0)
+      return { deliver: false, silent: true, reason: 'foreground_web_alert' }
+    return { deliver: true, silent: false }
   }
   if (event.target_path && focusedPaths.has(event.target_path)) {
     return { deliver: false, silent: true, reason: 'foreground_same_page' }

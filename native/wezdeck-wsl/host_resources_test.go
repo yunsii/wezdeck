@@ -26,8 +26,16 @@ func TestReadHostResourcesUsesExistingGuardSnapshots(t *testing.T) {
 	if got.SampledAt != 123 || got.WSL.Mount != "/mnt/d" || got.System.AvailBytes != 50 || got.GapBytes != 20 {
 		t.Fatalf("disk fields: %+v", got)
 	}
-	if got.Memory.SampledAt != 456 || got.Memory.UsedPct != 42 || got.Memory.Load1 != 1.5 || got.Memory.CPUs < 1 {
+	if got.Memory.SampledAt != 456 || got.Memory.UsedPct != 42 || got.Memory.Load1 != 1.5 || got.Memory.LoadLevel != "ok" || got.Memory.PressureAxis != "memory" || got.Memory.CPUs < 1 {
 		t.Fatalf("memory fields: %+v", got.Memory)
+	}
+	pressure := filepath.Join(root, "oom-guard", "status.json")
+	if err := os.WriteFile(pressure, []byte(`{"heartbeat_at_ms":456,"level":"crit","mem_used_pct":50,"swap_used_pct":95,"loadavg_1":17,"warn_pct":85,"crit_pct":93,"swap_warn_pct":70,"swap_crit_pct":90}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	got = readHostResources()
+	if got.Memory.PressureAxis != "swap" || got.Memory.LoadLevel != "crit" {
+		t.Fatalf("pressure source: %+v", got.Memory)
 	}
 }
 

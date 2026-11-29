@@ -28,14 +28,16 @@ type hostResourceStatus struct {
 	GuestUsed int64      `json:"guest_used_bytes"`
 	GapBytes  int64      `json:"gap_bytes"`
 	Memory    struct {
-		SampledAt int64   `json:"sampled_at"`
-		Level     string  `json:"level"`
-		UsedPct   float64 `json:"used_pct"`
-		TotalMiB  int64   `json:"total_mib"`
-		SwapPct   float64 `json:"swap_used_pct"`
-		Load1     float64 `json:"loadavg_1"`
-		Load5     float64 `json:"loadavg_5"`
-		CPUs      int     `json:"cpus"`
+		SampledAt    int64   `json:"sampled_at"`
+		Level        string  `json:"level"`
+		UsedPct      float64 `json:"used_pct"`
+		TotalMiB     int64   `json:"total_mib"`
+		SwapPct      float64 `json:"swap_used_pct"`
+		PressureAxis string  `json:"pressure_axis"`
+		Load1        float64 `json:"loadavg_1"`
+		Load5        float64 `json:"loadavg_5"`
+		LoadLevel    string  `json:"load_level"`
+		CPUs         int     `json:"cpus"`
 	} `json:"memory"`
 }
 
@@ -78,6 +80,10 @@ func readHostResources() hostResourceStatus {
 		Used      float64 `json:"mem_used_pct"`
 		Total     int64   `json:"mem_total_mib"`
 		Swap      float64 `json:"swap_used_pct"`
+		WarnPct   float64 `json:"warn_pct"`
+		CritPct   float64 `json:"crit_pct"`
+		SwapWarn  float64 `json:"swap_warn_pct"`
+		SwapCrit  float64 `json:"swap_crit_pct"`
 		Load1     float64 `json:"loadavg_1"`
 		Load5     float64 `json:"loadavg_5"`
 	}
@@ -85,6 +91,43 @@ func readHostResources() hostResourceStatus {
 		result.Memory.SampledAt = oom.Heartbeat
 		result.Memory.Level, result.Memory.UsedPct, result.Memory.TotalMiB = oom.Level, oom.Used, oom.Total
 		result.Memory.SwapPct, result.Memory.Load1, result.Memory.Load5 = oom.Swap, oom.Load1, oom.Load5
+		warn, crit := oom.WarnPct, oom.CritPct
+		swapWarn, swapCrit := oom.SwapWarn, oom.SwapCrit
+		if warn == 0 {
+			warn = 85
+		}
+		if crit == 0 {
+			crit = 93
+		}
+		if swapWarn == 0 {
+			swapWarn = 70
+		}
+		if swapCrit == 0 {
+			swapCrit = 90
+		}
+		severity := func(value, warning, critical float64) int {
+			if value >= critical {
+				return 2
+			}
+			if value >= warning {
+				return 1
+			}
+			return 0
+		}
+		memSeverity := severity(oom.Used, warn, crit)
+		swapSeverity := severity(oom.Swap, swapWarn, swapCrit)
+		result.Memory.PressureAxis = "memory"
+		if swapSeverity > memSeverity || (swapSeverity == memSeverity && oom.Swap > oom.Used) {
+			result.Memory.PressureAxis = "swap"
+		}
+		switch {
+		case oom.Load1 >= 16:
+			result.Memory.LoadLevel = "crit"
+		case oom.Load1 >= 8:
+			result.Memory.LoadLevel = "warn"
+		default:
+			result.Memory.LoadLevel = "ok"
+		}
 	}
 	return result
 }

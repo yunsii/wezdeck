@@ -193,6 +193,37 @@ describe('web-push (RFC 8291/8292 + noise suppression)', () => {
       reason: 'other_device_foreground_badge_only',
     })
 
+    const resource = {
+      ...waitingEvent,
+      kind: 'resource_critical' as const,
+      tag: 'resource:memory',
+      target_path: '/console/me/host',
+    }
+    expect(evaluatePushDelivery(sub, resource, new Set()).reason).toBe(
+      'pref_disabled',
+    )
+    sub.prefs.resource_critical = true
+    expect(evaluatePushDelivery(sub, resource, new Set(), true)).toEqual({
+      deliver: true,
+      silent: false,
+    })
+    expect(
+      evaluatePushDelivery(sub, resource, new Set(['/console/sessions'])),
+    ).toEqual({
+      deliver: false,
+      silent: true,
+      reason: 'foreground_web_alert',
+    })
+    const offline = { ...resource, kind: 'host_offline' as const }
+    expect(evaluatePushDelivery(sub, offline, new Set()).reason).toBe(
+      'pref_disabled',
+    )
+    sub.prefs.host_offline = true
+    expect(evaluatePushDelivery(sub, offline, new Set(), true)).toEqual({
+      deliver: true,
+      silent: false,
+    })
+
     // Push service error classifier
     expect(
       isPushServiceError(new Error('Registration failed - push service error')),

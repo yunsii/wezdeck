@@ -533,7 +533,9 @@ Deviations from the plan: the run detail stays inline on the pushed ticket
 page (no sheet yet); jump keys are `g x/i/c/a/m` (总览 / `g o` is gone too: its Runtime, IME and WSL facts are 我的 › 本机 on this computer, `/console` opens 会话 on every device; 开发 and its `g d` are gone — 会话's worktree tree covers it, 在 VS Code 中打开 and 在终端中打开 (`o`, [remote-sessions](./remote-sessions.md#local-reads-and-writes)) live in 会话信息 on this computer, `/console/development` redirects to 会话); `?remote=1` is sticky
 per tab (sessionStorage) so in-app navigation keeps the remote path.
 
-## Web Push (sessions + collab)
+## Web Push (sessions, tickets, host health)
+
+The console shell keeps a global resource alert above the bottom navigation on every page: warning, critical, stale monitor, or host offline. It reads existing disk/memory guard snapshots; critical resource and two-minute host-offline pushes have separate opt-in switches under 我的 › 通知.
 
 - **Pipeline**: `wezdeck-wsl` (`push_watcher.go`) watches `attention.json` and
   `~/.agent/tickets/events.jsonl` on state edges → sends `push.emit` to
@@ -542,10 +544,10 @@ per tab (sessionStorage) so in-app navigation keeps the remote path.
   `notificationclick` deep-link). Payloads only carry clipped titles and status
   phrases (never prompts, code, or diffs).
 - **Multi-device policy** (industry standard):
-  - **Any foreground device silences others**: while WezTerm is active on the
+  - **Any foreground device silences session/ticket popups**: while WezTerm is active on the
     host (`< 15s`) *or* any connected Web/PWA client reports `visible: true`
     via WS `focus`, popups are suppressed across all devices (silent badge sync
-    only).
+    only). Critical host alerts reach background devices; a visible Web page uses the global alert instead of another popup.
   - **All backgrounded → fan-out**: when every device is backgrounded or locked,
     all subscribed devices receive the alert (avoids missed approvals when
     switching from tablet/desktop to phone).

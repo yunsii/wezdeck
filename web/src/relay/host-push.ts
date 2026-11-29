@@ -46,7 +46,7 @@ export async function handlePushHttp(
       ok: true,
       enabled: Boolean(vapid),
       subscribed: Boolean(mine),
-      prefs: mine?.prefs ?? DEFAULT_PUSH_PREFS,
+      prefs: mine ? normalizePushPrefs(mine.prefs) : DEFAULT_PUSH_PREFS,
       devices: entries.size,
     })
   }

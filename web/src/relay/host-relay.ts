@@ -57,7 +57,9 @@ type BufferedRpc = {
 
 const PRESENCE_KEY = 'host_presence'
 const OFFLINE_GRACE_KEY = 'host_offline_grace_until'
+const OFFLINE_PUSH_DUE_KEY = 'host_offline_push_due'
 export const HOST_OFFLINE_GRACE_MS = 3_000
+export const HOST_OFFLINE_PUSH_DELAY_MS = 2 * 60_000
 const MAX_BUFFERED_RPC = 32
 const BUFFER_TTL_MS = 5_000
 const WS_OPEN = 1
@@ -212,6 +214,7 @@ export class HostRelay extends DurableObject<RelayEnv> {
       } satisfies HostAttachment)
       await this.ctx.storage.deleteAlarm()
       await this.ctx.storage.delete(OFFLINE_GRACE_KEY)
+      await this.ctx.storage.delete(OFFLINE_PUSH_DUE_KEY)
       await this.setPresence(true)
       this.flushBufferedToHost(server)
       logRelayEvent('host_connected', {
@@ -259,20 +262,11 @@ export class HostRelay extends DurableObject<RelayEnv> {
     if (meta?.role === 'host') {
       if (frame.t === 'hello') return
       if (frame.t === 'push.emit') {
-        const focusedByDevice = new Map<string, Set<string>>()
-        for (const clientWs of this.openClients()) {
-          const cm = readAttachment(clientWs)
-          if (cm?.role === 'client' && cm.visible && cm.deviceId) {
-            const set = focusedByDevice.get(cm.deviceId) ?? new Set<string>()
-            set.add(cm.path || '/')
-            focusedByDevice.set(cm.deviceId, set)
-          }
-        }
         await dispatchPushEmit(
           frame,
           this.ctx.storage,
           this.env,
-          focusedByDevice,
+          this.focusedByDevice(),
         )
         return
       }
@@ -382,6 +376,32 @@ export class HostRelay extends DurableObject<RelayEnv> {
   }
 
   async alarm() {
+    const pushDue = await this.ctx.storage.get<number>(OFFLINE_PUSH_DUE_KEY)
+    if (pushDue) {
+      if (this.openHosts().length === 0 && Date.now() >= pushDue) {
+        await dispatchPushEmit(
+          {
+            event_id: `host-offline-${pushDue}`,
+            kind: 'host_offline',
+            tag: 'host:offline',
+            url: '/console/me/connection',
+            target_path: '/console/me/connection',
+            title: '主机连接中断',
+            body: '主机已持续离线两分钟',
+          },
+          this.ctx.storage,
+          this.env,
+          this.focusedByDevice(),
+        )
+        await this.ctx.storage.deleteAlarm()
+        await this.ctx.storage.delete(OFFLINE_PUSH_DUE_KEY)
+      } else if (this.openHosts().length === 0) {
+        await this.ctx.storage.setAlarm(pushDue)
+      } else {
+        await this.ctx.storage.delete(OFFLINE_PUSH_DUE_KEY)
+      }
+      return
+    }
     await this.ctx.storage.delete(OFFLINE_GRACE_KEY)
     const host = this.openHosts().at(0)
     if (host) {
@@ -390,6 +410,24 @@ export class HostRelay extends DurableObject<RelayEnv> {
     }
     this.failBufferedAsOffline()
     await this.setPresence(false)
+    if (this.openHosts().length === 0) {
+      const due = Date.now() + HOST_OFFLINE_PUSH_DELAY_MS
+      await this.ctx.storage.put(OFFLINE_PUSH_DUE_KEY, due)
+      await this.ctx.storage.setAlarm(due)
+    }
+  }
+
+  private focusedByDevice(): Map<string, Set<string>> {
+    const focused = new Map<string, Set<string>>()
+    for (const clientWs of this.openClients()) {
+      const meta = readAttachment(clientWs)
+      if (meta?.role === 'client' && meta.visible && meta.deviceId) {
+        const paths = focused.get(meta.deviceId) ?? new Set<string>()
+        paths.add(meta.path || '/')
+        focused.set(meta.deviceId, paths)
+      }
+    }
+    return focused
   }
 
   private flushBufferedToHost(host: WebSocket) {

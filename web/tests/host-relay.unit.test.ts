@@ -273,6 +273,32 @@ describe('HostRelay host selection & observability', () => {
       hosts_total: 2,
       host_id: null,
     })
+    expect(ctx.alarmAt).toBeGreaterThan(Date.now() + 119_000)
+    ctx.storageMap.set('host_offline_push_due', Date.now() - 1)
+    await relay.alarm()
+    expect(ctx.alarmAt).toBeNull()
+    expect(ctx.storageMap.has('host_offline_push_due')).toBe(false)
+  })
+
+  it('cancels the delayed offline notice when the host reconnects', async () => {
+    const { relay, ctx, createdPairs } = makeRelay()
+    await relay.fetch(
+      new Request('https://relay/host', {
+        headers: { upgrade: 'websocket', 'x-relay-role': 'host' },
+      }),
+    )
+    const host = createdPairs[0][1]
+    host.readyState = 3
+    await relay.webSocketClose(host as unknown as WebSocket, 1006)
+    await relay.alarm()
+    expect(ctx.alarmAt).toBeGreaterThan(Date.now() + 119_000)
+    await relay.fetch(
+      new Request('https://relay/host', {
+        headers: { upgrade: 'websocket', 'x-relay-role': 'host' },
+      }),
+    )
+    expect(ctx.alarmAt).toBeNull()
+    expect(ctx.storageMap.has('host_offline_push_due')).toBe(false)
   })
 
   it('closes a broken client socket and notifies the host bye on client_send_error', async () => {
