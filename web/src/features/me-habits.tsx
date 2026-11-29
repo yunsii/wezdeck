@@ -12,7 +12,6 @@ import { useLocale } from '#/lib/locale-context'
 import { hostRead, hostWrite } from '#/lib/runtime-client'
 import { useConsoleMode } from './console-mode'
 import { useDeviceState } from './device-state'
-import { OutputRules, outputScopeSchema } from './me-habits-output-rules'
 
 const MarkdownFileBody = lazy(() =>
   import('./host-file-body').then((module) => ({
@@ -34,20 +33,6 @@ const reportSchema = z.union([
     period: periodSchema,
     generated_at: z.string(),
     window: z.object({ start: z.string(), end: z.string() }),
-    work_focus: z.object({
-      ok: z.boolean(),
-      commits: z.number(),
-      web_related: z.number(),
-      areas: z.record(z.string(), z.number()),
-      daily: z.array(
-        z.object({
-          day: z.string(),
-          commits: z.number(),
-          web_related: z.number(),
-        }),
-      ),
-    }),
-    output_scope: outputScopeSchema.nullable(),
     max_running: z.number(),
     verify: z.object({
       cdp_calls: z.number().optional(),
@@ -86,32 +71,10 @@ function HabitOverview({ report }: { report: HabitReport }) {
   const { t } = useLingui()
   const { locale } = useLocale()
   const number = new Intl.NumberFormat(locale === 'zh' ? 'zh-CN' : 'en-US')
-  const focus = report.work_focus
-  const share =
-    focus.commits > 0
-      ? Math.round((focus.web_related / focus.commits) * 100)
-      : 0
-  const labels: Record<string, string> = {
-    web: t({ message: 'Web UI' }),
-    relay: t({ message: 'WSL relay' }),
-    runtime: t({ message: 'Windows Runtime' }),
-    terminal: t({ message: 'Terminal config' }),
-    automation: t({ message: 'Automation' }),
-    docs: t({ message: 'Documentation' }),
-    other: t({ message: 'Other' }),
-  }
-  const areas = Object.entries(focus.areas).sort((a, b) => b[1] - a[1])
-  const maxDay = Math.max(1, ...focus.daily.map((row) => row.commits))
 
   return (
     <div className="grid min-w-0 gap-7" data-testid="habit-overview">
       <section className="grid grid-cols-2 gap-x-5 md:grid-cols-4">
-        {focus.ok ? (
-          <Metric
-            label={t({ message: 'Web / host work' })}
-            value={focus.commits ? share + '%' : '—'}
-          />
-        ) : null}
         <Metric
           label={t({ message: 'Agent concurrency peak' })}
           value={number.format(report.max_running)}
@@ -125,88 +88,6 @@ function HabitOverview({ report }: { report: HabitReport }) {
           value={number.format(report.verify.iterate_after_cdp ?? 0)}
         />
       </section>
-
-      {focus.ok ? (
-        <section className="grid gap-3">
-          <SectionHeading>{t({ message: 'Work focus' })}</SectionHeading>
-          <p className="text-caption text-brand-muted">
-            {t({
-              message:
-                'Non-merge commits in this repository. A commit may touch several areas.',
-            })}
-          </p>
-          {areas.length ? (
-            <div className="grid gap-2">
-              {areas.map(([area, count]) => (
-                <div
-                  key={area}
-                  className="grid min-w-0 grid-cols-[minmax(6rem,9rem)_minmax(0,1fr)_3rem] items-center gap-2 text-caption"
-                >
-                  <span className="truncate text-brand-muted">
-                    {labels[area] ?? area}
-                  </span>
-                  <div className="h-2 overflow-hidden rounded-sm bg-brand-edge">
-                    <div
-                      className="h-full bg-brand-running"
-                      style={{
-                        width:
-                          Math.max(
-                            2,
-                            (count / Math.max(1, focus.commits)) * 100,
-                          ) + '%',
-                      }}
-                    />
-                  </div>
-                  <span className="text-right tabular-nums text-brand-text">
-                    {number.format(count)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-caption text-brand-muted">
-              {t({ message: 'No commits in this period.' })}
-            </p>
-          )}
-        </section>
-      ) : null}
-
-      {focus.ok ? (
-        <section className="grid gap-3">
-          <SectionHeading>{t({ message: 'Daily activity' })}</SectionHeading>
-          <div className="grid gap-2">
-            {focus.daily.map((day) => (
-              <div
-                key={day.day}
-                className="grid grid-cols-[5.5rem_minmax(0,1fr)_3rem] items-center gap-2 text-caption"
-              >
-                <time
-                  className="tabular-nums text-brand-muted"
-                  dateTime={day.day}
-                >
-                  {day.day.slice(5)}
-                </time>
-                <div
-                  className="flex h-2 overflow-hidden rounded-sm bg-brand-edge"
-                  style={{ width: (day.commits / maxDay) * 100 + '%' }}
-                >
-                  <div
-                    className="h-full bg-brand-running"
-                    style={{
-                      width:
-                        (day.web_related / Math.max(1, day.commits)) * 100 +
-                        '%',
-                    }}
-                  />
-                </div>
-                <span className="text-right tabular-nums text-brand-text">
-                  {number.format(day.commits)}
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
-      ) : null}
 
       <section className="grid gap-3">
         <SectionHeading>{t({ message: 'Development habits' })}</SectionHeading>
@@ -233,8 +114,6 @@ function HabitOverview({ report }: { report: HabitReport }) {
           />
         </div>
       </section>
-
-      <OutputRules scope={report.output_scope} />
     </div>
   )
 }

@@ -14,46 +14,15 @@ type habitWindow struct {
 	End   string `json:"end"`
 }
 
-type habitDay struct {
-	Day        string `json:"day"`
-	Commits    int    `json:"commits"`
-	WebRelated int    `json:"web_related"`
-}
-
-type habitFocus struct {
-	OK         bool           `json:"ok"`
-	Commits    int            `json:"commits"`
-	WebRelated int            `json:"web_related"`
-	Areas      map[string]int `json:"areas"`
-	Daily      []habitDay     `json:"daily"`
-}
-
 type habitHotkeyDay struct {
 	Day          string `json:"day"`
 	TotalHotkeys int    `json:"total_hotkeys"`
-}
-
-type habitOutputScope struct {
-	OK                 bool     `json:"ok"`
-	Roots              []string `json:"roots"`
-	IncludeRemoteHosts []string `json:"include_remote_hosts"`
-	Authors            []string `json:"authors"`
-	ExcludeRepos       []string `json:"exclude_repos"`
-	ExcludeRepoGlobs   []string `json:"exclude_repo_globs"`
-	ExcludePathGlobs   []string `json:"exclude_path_globs"`
-	ReposScanned       int      `json:"repos_scanned"`
-	ReposWithActivity  int      `json:"repos_with_activity"`
-	ConfigPath         string   `json:"config_path"`
 }
 
 type habitReportFile struct {
 	Report struct {
 		GeneratedAt string      `json:"generated_at"`
 		Window      habitWindow `json:"window"`
-		WorkFocus   habitFocus  `json:"work_focus"`
-		Plugins     struct {
-			GitChurn *habitOutputScope `json:"git_churn"`
-		} `json:"plugins"`
 		Concurrency struct {
 			MaxRunning int `json:"max_running"`
 		} `json:"concurrency"`
@@ -126,12 +95,6 @@ func habitReport(args json.RawMessage) (any, error) {
 	if source.Report.GeneratedAt == "" || source.Report.Window.Start == "" || source.Report.Window.End == "" {
 		return nil, errors.New("habit snapshot is incomplete")
 	}
-	if source.Report.WorkFocus.Areas == nil {
-		source.Report.WorkFocus.Areas = map[string]int{}
-	}
-	if source.Report.WorkFocus.Daily == nil {
-		source.Report.WorkFocus.Daily = []habitDay{}
-	}
 	if source.Report.Agents.Verify == nil {
 		source.Report.Agents.Verify = map[string]int{}
 	}
@@ -144,29 +107,12 @@ func habitReport(args json.RawMessage) (any, error) {
 		"period":             request.Period,
 		"generated_at":       source.Report.GeneratedAt,
 		"window":             source.Report.Window,
-		"work_focus":         source.Report.WorkFocus,
 		"max_running":        source.Report.Concurrency.MaxRunning,
 		"verify":             source.Report.Agents.Verify,
 		"active_minutes_p50": source.Report.Agents.Session.ActiveMinutesP50,
 		"user_turns":         source.Report.Agents.Session.UserTurns,
 		"hotkeys":            source.Report.Hotkeys,
 		"wakatime":           source.Report.Wakatime,
-	}
-	if scope := source.Report.Plugins.GitChurn; scope != nil {
-		result["output_scope"] = map[string]any{
-			"ok":                   scope.OK,
-			"roots":                scope.Roots,
-			"include_remote_hosts": scope.IncludeRemoteHosts,
-			"authors":              scope.Authors,
-			"exclude_repos":        scope.ExcludeRepos,
-			"exclude_repo_globs":   scope.ExcludeRepoGlobs,
-			"exclude_path_globs":   scope.ExcludePathGlobs,
-			"repos_scanned":        scope.ReposScanned,
-			"repos_with_activity":  scope.ReposWithActivity,
-			"configured":           scope.ConfigPath != "",
-		}
-	} else {
-		result["output_scope"] = nil
 	}
 	if request.IncludeMarkdown {
 		result["markdown"] = source.Markdown

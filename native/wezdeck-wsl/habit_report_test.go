@@ -44,12 +44,10 @@ func TestHabitReportServesOnlySelectedFields(t *testing.T) {
 		strings.Contains(string(encoded), "private product") || strings.Contains(string(encoded), "/private/config.json") {
 		t.Fatalf("read summary exposed raw report data: %s", encoded)
 	}
-	if !strings.Contains(string(encoded), `"web_related":8`) {
-		t.Fatalf("work focus omitted: %s", encoded)
-	}
-	if !strings.Contains(string(encoded), `"include_remote_hosts":["cnb.cool"]`) ||
-		!strings.Contains(string(encoded), `"repos_scanned":12`) {
-		t.Fatalf("output scope omitted: %s", encoded)
+	if strings.Contains(string(encoded), "web_related") ||
+		strings.Contains(string(encoded), "output_scope") ||
+		strings.Contains(string(encoded), "cnb.cool") {
+		t.Fatalf("read summary exposed delivery statistics: %s", encoded)
 	}
 
 	full, err := habitReport(json.RawMessage(`{"period":"this","include_markdown":true}`))

@@ -17,6 +17,10 @@ log·latency / timeline·habit). **Blind features are incomplete.** Summary:
 [`docs/diagnostics.md`](docs/diagnostics.md). Emit:
 [`docs/logging-conventions.md`](docs/logging-conventions.md).
 
+Observability boundary: this repository records agent and runtime signals.
+Work output, delivery quality, and individual productivity judgments belong
+to external consumers, not to the habit report or Web console.
+
 ## Task Routing
 
 One line per topic: the trigger words, then the doc. Details live in the doc.

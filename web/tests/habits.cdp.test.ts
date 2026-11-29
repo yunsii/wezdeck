@@ -1,4 +1,4 @@
-// covers: web/src/features/me-habits.tsx web/src/features/me-habits-output-rules.tsx web/src/features/me-schedule.tsx web/src/features/me-scheduled-tasks.tsx
+// covers: web/src/features/me-habits.tsx web/src/features/me-schedule.tsx web/src/features/me-scheduled-tasks.tsx
 // covers: native/wezdeck-wsl/habit_report.go native/wezdeck-wsl/habit_schedule.go
 // covers: native/wezdeck-wsl/scheduled_tasks.go
 import { execFileSync } from 'node:child_process'
@@ -35,30 +35,6 @@ function sample(period: string) {
               : '2026-11-23',
         end: period === 'last' ? '2026-11-22' : '2026-11-28',
       },
-      work_focus: {
-        ok: period !== '14d',
-        commits: 10,
-        web_related: 8,
-        areas: { web: 8, relay: 2, docs: 1 },
-        daily: [{ day: '2026-11-28', commits: 10, web_related: 8 }],
-      },
-      plugins:
-        period === 'last'
-          ? {}
-          : {
-              git_churn: {
-                ok: true,
-                roots: period === '14d' ? undefined : ['~/work'],
-                include_remote_hosts: ['cnb.cool'],
-                authors: ['Example'],
-                exclude_repos: ['wezterm-config'],
-                exclude_repo_globs: [],
-                exclude_path_globs: ['vendor/**'],
-                repos_scanned: 12,
-                repos_with_activity: 2,
-                config_path: '/private/config.json',
-              },
-            },
       concurrency: { max_running: 3 },
       agents: {
         verify: { cdp_calls: 4, iterate_after_cdp: 2 },
@@ -67,33 +43,25 @@ function sample(period: string) {
       hotkeys: { total_hotkey_presses: 0, daily: [] },
       wakatime: { ok: true, totals: { text: '4h 20m' } },
     },
-    markdown:
-      period === '14d'
-        ? '# 开发习惯周报\n\n## 代码变更量\n\n工作仓库有提交。'
-        : '# 开发习惯周报\n\n## 工作重心\n\nWeb 相关提交 8/10。',
+    markdown: '# 开发习惯周报\n\n## Agent 并发\n\n峰值 3。',
   }
 }
 
 async function checkHabitReport(page: Page) {
   await page.goto(base + '/zh/console/me/habits?remote=1#pair=' + token)
   await page.getByTestId('habit-overview').waitFor({ timeout: 20_000 })
-  const outputRules = page.getByTestId('habit-output-rules')
-  await outputRules.getByText('~/work').waitFor()
-  await outputRules.getByText('cnb.cool').waitFor()
-  await outputRules.getByText('wezterm-config').waitFor()
-  await outputRules.getByRole('button', { name: /排除路径/ }).click()
-  await outputRules.getByText('vendor/**').waitFor()
   if (screenshotDir)
     await page.screenshot({
       path: join(screenshotDir, 'habits-desktop.png'),
       fullPage: true,
     })
-  expect(await page.getByText('80%').count()).toBeGreaterThan(0)
+  await page.getByText('智能体并发峰值').waitFor()
+  await expect.poll(() => page.getByText('工作重心').count()).toBe(0)
+  await expect.poll(() => page.getByText('产出规则').count()).toBe(0)
   await page.getByRole('radio', { name: '上周' }).click()
   await expect
     .poll(() => page.getByTestId('habit-page').textContent())
     .toContain('2026-11-16')
-  await outputRules.getByText('该周期未记录产出规则。').waitFor()
   expect(await page.getByRole('button', { name: '刷新' }).isDisabled()).toBe(
     true,
   )
@@ -101,28 +69,7 @@ async function checkHabitReport(page: Page) {
   await expect
     .poll(() => page.getByTestId('habit-page').textContent())
     .toContain('2026-11-15')
-  await expect.poll(() => page.getByText('工作重心').count()).toBe(0)
-  await outputRules.getByText('此快照未记录').waitFor()
   await page.setViewportSize({ width: 390, height: 844 })
-  await expect
-    .poll(() =>
-      outputRules.evaluate((node) => {
-        const right = node.getBoundingClientRect().right
-        return [...node.querySelectorAll('*')]
-          .filter(
-            (element) =>
-              element.getAttribute('aria-hidden') !== 'true' &&
-              element.getBoundingClientRect().right > right + 1,
-          )
-          .slice(0, 6)
-          .map((element) => ({
-            tag: element.tagName,
-            width: Math.round(element.getBoundingClientRect().width),
-            right: Math.round(element.getBoundingClientRect().right),
-          }))
-      }),
-    )
-    .toEqual([])
   await expect
     .poll(() =>
       page.evaluate(
@@ -135,7 +82,7 @@ async function checkHabitReport(page: Page) {
     .poll(() => page.getByTestId('habit-page').textContent())
     .toContain('2026-11-15')
   await page.getByRole('radio', { name: '完整报告' }).click()
-  await page.getByText('工作仓库有提交。').waitFor({ timeout: 10_000 })
+  await page.getByText('峰值 3。').waitFor({ timeout: 10_000 })
   const markdown = page.getByTestId('host-file-markdown')
   await expect
     .poll(() =>

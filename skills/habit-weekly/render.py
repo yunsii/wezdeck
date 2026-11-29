@@ -9,8 +9,6 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from render_git import render_git_sections
-
 
 def _top(d: dict[str, Any] | None, n: int = 10) -> list[tuple[str, int]]:
     if not d:
@@ -83,8 +81,6 @@ def render(report: dict[str, Any]) -> str:
     waka_total = ((waka.get("totals") or {}).get("text") if waka_ok else "") or ""
     plugins_all = report.get("plugins") or {}
     rime = plugins_all.get("rime") or report.get("rime_commits") or {}
-    git_churn = plugins_all.get("git_churn") or {}
-    work_focus = report.get("work_focus") or {}
 
     # One-line BLUF
     cli0 = cli[0][0] if cli else "（无 CLI 信号）"
@@ -95,11 +91,6 @@ def render(report: dict[str, Any]) -> str:
         f"热键以 **Alt+l** 巡检为主（{alt_sum}/{presses}，{alt_pct}%）",
         f"能力侧高频 **{cli0}** + skill **{skill0}**",
     ]
-    if work_focus.get("ok") and work_focus.get("commits"):
-        bluf_parts[1] = (
-            f"本仓 Web/宿主相关提交 "
-            f"**{work_focus.get('web_related', 0)}/{work_focus['commits']}**"
-        )
     if waka_ok and waka_total:
         bluf_parts.insert(1, f"WakaTime 合计 **{waka_total}**")
     if active_p50 is not None:
@@ -133,8 +124,6 @@ def render(report: dict[str, Any]) -> str:
             waka_total=waka_total,
             sess=sess,
             rime=rime,
-            git_churn=git_churn,
-            work_focus=work_focus,
             verify=verify,
             cli0=cli0,
             skill0=skill0,
@@ -484,8 +473,6 @@ def render(report: dict[str, Any]) -> str:
             lines.append(f"- _{note}_")
         lines.append("")
 
-    lines.extend(render_git_sections(git_churn, work_focus))
-
     # Skills / CLI
     lines.append('<a id="sec-skills"></a>')
     lines.append("## Skill / CLI / MCP")
@@ -628,10 +615,6 @@ def render(report: dict[str, Any]) -> str:
         "- Rime 上屏：OS foreground × tmux pane-focus 时间线 → "
         "`wezterm.agent.*` / `wezterm.shell`；只记字数/进程名/role，不落正文"
     )
-    lines.append(
-        "- git churn：工作机 auto；仓库范围与生成目录排除见 "
-        "`~/.config/habit-weekly/git-churn.json`；不落 commit message"
-    )
     lines.append("")
 
     lines.append("## 复现")
@@ -651,7 +634,7 @@ def render(report: dict[str, Any]) -> str:
     lines.append("")
 
     # Closing inventory: what this report actually extracted
-    lines.extend(_render_data_inventory(report, agents, sess, waka, rime, git_churn, verify))
+    lines.extend(_render_data_inventory(report, agents, sess, waka, rime, verify))
 
     lines.append("---")
     lines.append("*由 habit-weekly skill 根据 habit-report JSON 渲染。*")
@@ -775,8 +758,6 @@ def _render_key_metrics(
     waka_total: str,
     sess: dict,
     rime: dict,
-    git_churn: dict,
-    work_focus: dict,
     verify: dict,
     cli0: str,
     skill0: str,
@@ -794,12 +775,6 @@ def _render_key_metrics(
         lines.append(f"| {name} | {value} | [查看](#{anchor}) |")
 
     row("Agent 并行峰值", f"**{max_r}** pane", "sec-concurrency")
-    if work_focus.get("ok") and work_focus.get("commits"):
-        row(
-            "Web / 宿主工作重心",
-            f"**{work_focus.get('web_related', 0)}/{work_focus['commits']}** 提交",
-            "sec-work-focus",
-        )
     row("热键 / Alt+l", f"**{presses}** / **{alt_sum}**", "sec-hotkeys")
     if waka_ok and waka_total:
         row("WakaTime", f"**{waka_total}**", "sec-wakatime")
@@ -839,15 +814,6 @@ def _render_key_metrics(
             "sec-usage",
         )
 
-    if git_churn.get("ok") and (
-        git_churn.get("commits") or git_churn.get("insertions")
-    ):
-        row(
-            "代码变更",
-            f"**{git_churn.get('commits', 0)}** 提交 · "
-            f"+{git_churn.get('insertions', 0)}/−{git_churn.get('deletions', 0)}",
-            "sec-git-churn",
-        )
 
     if rime.get("commit_events"):
         buckets = list((rime.get("by_foreground") or {}).keys())[:4]
@@ -884,7 +850,6 @@ def _render_data_inventory(
     sess: dict,
     waka: dict,
     rime: dict,
-    git_churn: dict,
     verify: dict,
 ) -> list[str]:
     """Terminal section: which signals this run actually used."""
@@ -1082,31 +1047,6 @@ def _render_data_inventory(
         rows.append(
             ("Rime 上屏 × foreground/pane-focus", "未启用", "未检测到计数器/log")
         )
-
-    # git churn
-    if git_churn.get("ok") and (
-        git_churn.get("commits") or git_churn.get("insertions")
-    ):
-        rows.append(
-            (
-                "git churn（多仓 numstat）",
-                "有",
-                f"commits={git_churn.get('commits')} · "
-                f"+{git_churn.get('insertions')}/−{git_churn.get('deletions')} · "
-                f"repos={git_churn.get('repos_with_activity')}/"
-                f"{git_churn.get('repos_scanned')}",
-            )
-        )
-    elif git_churn.get("ok") or git_churn.get("detected"):
-        rows.append(
-            (
-                "git churn（多仓 numstat）",
-                "已启用·窗口内无产出",
-                f"scanned={git_churn.get('repos_scanned', 0)}",
-            )
-        )
-    else:
-        rows.append(("git churn（多仓 numstat）", "未启用", "非 work 机或无配置"))
 
     # Optional plugins inventory
     plugins = report.get("plugins") or {}

@@ -296,8 +296,9 @@ Aggregate press counts — no event log — for every WezTerm keymap entry and t
 
 ## Habit report
 
-Personal **agent-efficiency, work-focus and intensity** metrics over recent
-days, including configured work-repository commit paths; complementary to the workflow timeline.
+Personal **agent activity, tool use and intensity** metrics over recent days;
+complementary to the workflow timeline. Delivery outcomes and quality are
+interpreted by external consumers.
 
 - Entry: [`scripts/dev/habit-report.sh`](../scripts/dev/habit-report.sh)
   (orchestrator: `scripts/dev/habit-report.py`; plugins:
@@ -318,9 +319,9 @@ days, including configured work-repository commit paths; complementary to the wo
   - Session duration: **active minutes** (inter-message gaps capped at 15m) + **segments** (split on >2h idle). Wall-clock first→last is diagnostic only (resume / multi-day continue inflate it). `/goal` uses harness `elapsed_ms`, not session wall clock.
   - User feed: `user_chars` = human typed+paste; `typed_chars` / `paste_chars` split on ``` fences. Protocol/agent rows on the user channel go to `session.injected` **per kind**, and **per provider** under `by_provider.*.session.injected` (Skill body, system-reminder subtypes, compact continuation, task-notification, harness role, user_info envelope).
   - Keywords: jieba posseg + `stopwords_zh.txt` + synonyms (`keywords.example.json` / `~/.config/habit-weekly/keywords.json`) over cleaned feed with fences stripped; `session.keywords.top` only (no raw utterances).
-  - Optional collectors (`habit_report/plugins/`): **auto-detect**. `--plugins auto|off|all|rime,git_churn`.
+  - Optional collectors (`habit_report/plugins/`): **auto-detect**. `--plugins auto|off|all|rime`.
+  - Retired `~/.config/habit-weekly/git-churn.json` is ignored and reported in `notes`; old archived reports remain readable.
     - **rime**: enables when counter lua / `rime-commits.jsonl` exists; `plugins.rime` (+ alias `rime_commits`); join `host.foreground` from `helper.log` **+ rotations** `helper.log.N`, and `wezterm-pane-focus.jsonl` (from `tmux-focus-emit.sh` on pane focus change) into `wezterm.agent.*` / `wezterm.shell` (non-WezTerm buckets keep the OS process name, e.g. `Feishu` — not folded into `other`); also emits raw **`by_process`**. Pane jsonl must be newline-delimited (writer fixed; parser also accepts historical concatenated blobs). Install: [`scripts/dev/rime-commit-counter/`](../scripts/dev/rime-commit-counter/).
-    - **git_churn**: enables on `workflow.device_profile = 'work'` or `~/.config/habit-weekly/git-churn.json`; scans `roots` with `git log --numstat`. `include_remote_hosts` limits origin hosts; `exclude_repos` / `exclude_repo_globs` / `exclude_path_globs` narrow results (example: [`git_churn.example.json`](../scripts/dev/habit_report/git_churn.example.json)). The standalone WezDeck work-focus section is omitted when this repo is outside the same output scope. No commit messages in payload.
   - CDP verify→iterate — same-session heuristic after `chrome-devtools` /
     skill / MCP within ≤60 minutes.
 - **Secondary:** WezTerm hotkey `pressed` rows + `hotkey-usage.json` intensity.
