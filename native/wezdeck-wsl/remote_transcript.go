@@ -234,7 +234,7 @@ type transcript struct {
 	usage    sessionUsage
 	mode     string // Claude's permission mode, from the newest user line
 	// task notifications already shown (a queued one can be delivered too)
-	seenNotes map[string]bool
+	seenNotes   map[string]bool
 	lastMsg     string             // message id whose usage was counted (one reply spans several lines)
 	outputs     []outputMark       // per reply: when, how many output tokens (turnOutput)
 	stepStartMS int64              // trigger timestamp for next reply's step-rate window
@@ -286,6 +286,8 @@ func (t *transcript) compactions() (count, last int) {
 // Context = the last reply's full input (fresh + cache read + cache write).
 type sessionUsage struct {
 	Model        string `json:"model,omitempty"`
+	Effort       string `json:"effort,omitempty"`
+	FastMode     bool   `json:"fast_mode,omitempty"`
 	Context      int    `json:"context"`
 	ContextLimit int    `json:"context_limit"`
 	Turns        int    `json:"turns"`

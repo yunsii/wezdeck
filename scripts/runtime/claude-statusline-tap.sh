@@ -25,7 +25,7 @@ esac
 mkdir -p "$dir" || exit 0
 tmp="$dir/.$id.$$"
 if printf '%s' "$input" | jq -c --argjson ts "$(date +%s)" \
-  '{session_id, ts: $ts, model: .model.display_name, context_window, rate_limits}' \
+  '{session_id, ts: $ts, model: .model.display_name, context_window, rate_limits, effort: .effort.level, fast_mode}' \
   >"$tmp" 2>/dev/null; then
   mv -f "$tmp" "$dir/$id.json"
 else

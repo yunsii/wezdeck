@@ -33,8 +33,11 @@ func (t *transcript) feedCodex(raw []byte) {
 			CallID    string          `json:"call_id"`
 			Output    json.RawMessage `json:"output"`
 			Model     string          `json:"model"`
+			Effort    string          `json:"effort"`
 			Settings  struct {
-				Model string `json:"model"`
+				Model           string `json:"model"`
+				ReasoningEffort string `json:"reasoning_effort"`
+				ServiceTier     string `json:"service_tier"`
 			} `json:"thread_settings"`
 			Info *struct {
 				Last struct {
@@ -107,7 +110,13 @@ func (t *transcript) feedCodex(raw []byte) {
 		t.setResult(p.CallID, out)
 	case line.Type == "event_msg" && p.Type == "thread_settings_applied" && p.Settings.Model != "":
 		t.usage.Model = p.Settings.Model
+		t.usage.Effort = p.Settings.ReasoningEffort
+		// Rollouts report priority, while the user-facing setting is Fast.
+		t.usage.FastMode = p.Settings.ServiceTier == "priority" || p.Settings.ServiceTier == "fast"
 	case line.Type == "turn_context" && p.Model != "":
+		if p.Effort != "" || t.usage.Model != p.Model {
+			t.usage.Effort = p.Effort
+		}
 		t.usage.Model = p.Model
 	case line.Type == "event_msg" && p.Type == "token_count" && p.Info != nil:
 		t.usage.Turns++

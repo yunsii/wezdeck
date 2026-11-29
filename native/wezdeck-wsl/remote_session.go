@@ -798,6 +798,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 			agyPending = pendingPermission(t.messages, "")
 		}
 		mode := t.mode
+		usage := t.usage
 		// the page refetches session.skills when this changes
 		if rev := skillsRev(t.skills); rev != "" {
 			out["skills_rev"] = rev
@@ -824,9 +825,12 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 			out["compacted_at"] = lastCompact
 			out["compactions"] = compactions
 		}
-		usage := t.usage
-		if usage.Model == "" && agent == "grok" {
-			usage.Model, _ = grokSummaryModel(path)
+		if agent == "grok" {
+			model, effort := grokSummaryModel(path)
+			if model != "" {
+				usage.Model = model
+			}
+			usage.Effort = effort
 		}
 		if usage.Model == "" && agent == "agy" {
 			usage.Model = agyDefaultModel()
@@ -834,7 +838,6 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 		if usage.ContextLimit == 0 {
 			usage.ContextLimit = contextLimit(usage.Model)
 		}
-		out["usage"] = usage
 		if a := adapterFor(agent); a != nil {
 			out["capabilities"] = capabilitiesOf(a)
 		}
@@ -843,14 +846,12 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 			out["subagents"] = subagentsOf(path)
 		}
 		if lr, ok := adapterFor(agent).(limitsReader); ok {
-			if size := lr.ContextSize(e.SessionID); size > 0 {
-				usage.ContextLimit = size
-				out["usage"] = usage
-			}
+			lr.ApplySessionStatus(e.SessionID, &usage)
 			if limits := lr.AccountLimits(usage.Model); limits != nil {
 				out["account"] = limits
 			}
 		}
+		out["usage"] = usage
 	} else {
 		out["meta"] = sessionMetaWithPane(e, path, agent, nil, cwd, cmd, paneIndex, paneAlive)
 	}

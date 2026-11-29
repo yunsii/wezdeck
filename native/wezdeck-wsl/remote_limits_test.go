@@ -34,15 +34,24 @@ func TestClaudeAccountLimitsNewestSnapshotWins(t *testing.T) {
 	}
 }
 
-func TestClaudeContextSizeFromSnapshot(t *testing.T) {
+func TestClaudeSessionStatusFromSnapshot(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("WEZDECK_CLAUDE_STATUS_DIR", dir)
 	id := "9d29cac4-4401-4b94-952f-41772658af3f"
-	_ = os.WriteFile(filepath.Join(dir, id+".json"), []byte(`{"context_window":{"context_window_size":1000000}}`), 0o600)
-	if got := claudeContextSize(id); got != 1000000 {
-		t.Fatalf("size %d", got)
+	path := filepath.Join(dir, id+".json")
+	if err := os.WriteFile(path, []byte(`{"context_window":{"context_window_size":1000000},"effort":"high","fast_mode":true}`), 0o600); err != nil {
+		t.Fatal(err)
 	}
-	if claudeContextSize("../etc") != 0 || claudeContextSize("missing-1") != 0 {
+	if got := claudeSessionStatus(id); got.ContextWindow.Size != 1000000 || got.Effort != "high" || !got.FastMode {
+		t.Fatalf("snapshot %+v", got)
+	}
+	if err := os.WriteFile(path, []byte(`{"context_window":{"context_window_size":1000000}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got := claudeSessionStatus(id); got.ContextWindow.Size != 1000000 || got.Effort != "" || got.FastMode {
+		t.Fatalf("old snapshot %+v", got)
+	}
+	if claudeSessionStatus("../etc") != (claudeStatusSnapshot{}) || claudeSessionStatus("missing-1") != (claudeStatusSnapshot{}) {
 		t.Fatal("bad or unknown ids report nothing")
 	}
 }

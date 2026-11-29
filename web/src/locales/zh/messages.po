@@ -57,7 +57,7 @@ msgstr "{by} 提议拆出一张单"
 msgid "{count} images"
 msgstr "{count} 张图片"
 
-#: src/features/session-statusbar.tsx:156
+#: src/features/session-statusbar.tsx:158
 msgid "{count} monitors running"
 msgstr "{count} 个 Monitor 运行中"
 
@@ -65,7 +65,7 @@ msgstr "{count} 个 Monitor 运行中"
 msgid "{count} sessions"
 msgstr "{count} 个会话"
 
-#: src/features/session-statusbar.tsx:157
+#: src/features/session-statusbar.tsx:159
 msgid "{count} shells running"
 msgstr "{count} 个 Shell 运行中"
 
@@ -322,7 +322,7 @@ msgstr "子工单或工人提出问询/质疑，等待你的决定。"
 msgid "About {minLow}–{minHigh} min each, memory peak about {gb} GB"
 msgstr "每个约 {minLow}–{minHigh} 分钟，内存峰值约 {gb} GB"
 
-#: src/features/session-statusbar.tsx:103
+#: src/features/session-statusbar.tsx:105
 msgid "Accept edits"
 msgstr "自动编辑"
 
@@ -667,7 +667,7 @@ msgstr "附件"
 #: src/features/console-me.tsx:195
 #: src/features/me-autotitle.tsx:165
 #: src/features/me-autotitle.tsx:337
-#: src/features/session-statusbar.tsx:91
+#: src/features/session-statusbar.tsx:93
 #: src/features/session-title-history.tsx:89
 msgid "Auto"
 msgstr "Auto"
@@ -689,7 +689,7 @@ msgstr "自动（{autoChain}）"
 msgid "Auto compact"
 msgstr "自动压缩窗口"
 
-#: src/features/session-statusbar.tsx:92
+#: src/features/session-statusbar.tsx:94
 msgid "Auto mode enabled"
 msgstr "已开启 Auto 模式"
 
@@ -697,7 +697,7 @@ msgstr "已开启 Auto 模式"
 msgid "Auto mode server"
 msgstr "Auto mode 服务端"
 
-#: src/features/session-statusbar.tsx:115
+#: src/features/session-statusbar.tsx:117
 msgid "Auto off"
 msgstr "未开 Auto"
 
@@ -709,7 +709,7 @@ msgstr "自动模式下，桌面与平板外接键盘按回车发送、手机端
 msgid "Auto titles"
 msgstr "自动标题"
 
-#: src/features/session-statusbar.tsx:104
+#: src/features/session-statusbar.tsx:106
 msgid "Auto-approves edits; auto mode off"
 msgstr "自动批准编辑（未开启 Auto 模式）"
 
@@ -1587,7 +1587,7 @@ msgstr "默认智能体"
 #~ msgid "Default agent for new sessions in this browser"
 #~ msgstr "此浏览器新会话的默认智能体"
 
-#: src/features/session-statusbar.tsx:116
+#: src/features/session-statusbar.tsx:118
 msgid "Default mode: auto mode is off"
 msgstr "默认模式：未开启 Auto 模式"
 
@@ -1911,7 +1911,7 @@ msgstr "执行过程"
 msgid "Execution mode"
 msgstr "执行模式"
 
-#: src/features/session-statusbar.tsx:122
+#: src/features/session-statusbar.tsx:124
 msgid "Execution mode: {mode}"
 msgstr "执行模式：{mode}"
 
@@ -1958,6 +1958,14 @@ msgstr "刷新外链失败"
 #: src/features/me-notifications.tsx:177
 msgid "Failure or merge conflict"
 msgstr "异常或合并冲突"
+
+#: src/features/session-statusbar.tsx:254
+msgid "Fast"
+msgstr "Fast"
+
+#: src/features/session-statusbar.tsx:251
+msgid "Fast mode enabled"
+msgstr "已启用 Fast 模式"
 
 #: src/features/me-scheduled-tasks.tsx:314
 msgid "fe1 local schedule is unavailable."
@@ -2040,11 +2048,11 @@ msgstr "发起仓库"
 msgid "From anywhere"
 msgstr "随处可用"
 
-#: src/features/session-statusbar.tsx:97
+#: src/features/session-statusbar.tsx:99
 msgid "Full access"
 msgstr "完全访问"
 
-#: src/features/session-statusbar.tsx:98
+#: src/features/session-statusbar.tsx:100
 msgid "Full access: auto-approves all actions"
 msgstr "完全访问：自动批准所有操作"
 
@@ -3519,12 +3527,12 @@ msgstr "在此仓库置顶"
 msgid "Pinned session"
 msgstr "已置顶会话"
 
-#: src/features/session-statusbar.tsx:109
+#: src/features/session-statusbar.tsx:111
 #: src/features/ticket-pipeline.tsx:328
 msgid "Plan"
 msgstr "计划模式"
 
-#: src/features/session-statusbar.tsx:110
+#: src/features/session-statusbar.tsx:112
 msgid "Plan mode"
 msgstr "计划模式"
 
@@ -3700,6 +3708,10 @@ msgstr "验收通过待交付"
 #: src/features/session-info.tsx:89
 msgid "Reason"
 msgstr "原因"
+
+#: src/features/session-statusbar.tsx:241
+msgid "Reasoning effort: {effort}"
+msgstr "思考深度：{effort}"
 
 #: src/features/console-keys.tsx:106
 msgid "Recall the last sent message (when empty)"

@@ -1,6 +1,6 @@
 // The session's status under the composer, two lines of essentials:
 //
-//   agent:    the model · shell N · monitor N (background tasks by kind)
+//   agent:    model · effort · Fast · mode · background tasks
 //   checkout: git changes
 //
 // Branch and worktree identity live in session information's technical details;
@@ -9,12 +9,14 @@ import { useLingui } from '@lingui/react/macro'
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 import {
   Bot,
+  Brain,
   Radio,
   Shield,
   ShieldAlert,
   ShieldCheck,
   ShieldOff,
   SquareTerminal,
+  Zap,
 } from 'lucide-react'
 
 import {
@@ -190,18 +192,22 @@ export function SessionStatusBar({
   data?: Detail
   onVisibleUsage?: (ids: string) => void
 }) {
+  const { t } = useLingui()
   if (!data) return null
   const agent = data.agent && data.agent !== 'agent' ? data.agent : ''
   const mark = AGENT_MARKS[agent.replace(/\.real$/, '')]
   const model = modelName(data.usage?.model) || agent
+  const effort = data.usage?.effort?.trim()
+  const fast = data.usage?.fast_mode
   const mode = data.mode?.trim() || ''
   const metrics = usageMetrics(data.usage, data.account)
   const background = data.background ?? []
   const shells = background.filter((task) => kindOf(task) === 'shell')
   const monitors = background.filter((task) => kindOf(task) === 'monitor')
   const custom = Boolean(data.git)
-  if (!model && !mode && !background.length && !metrics.length && !custom)
-    return null
+  const hasAgentStatus =
+    model || effort || fast || mode || background.length || metrics.length
+  if (!hasAgentStatus && !custom) return null
   return (
     // Integer 24 px rows (`h-6` = 63.0 physical px at 2.625× DPR) with `gap-0`
     // keep ~4 px visual separation between the 20 px pills while snapping every
@@ -211,7 +217,7 @@ export function SessionStatusBar({
       data-testid="session-statusbar"
       className="isolate mt-0.5 grid gap-0 md:mt-0"
     >
-      {model || mode || background.length || metrics.length ? (
+      {hasAgentStatus ? (
         // the agent: its model, execution mode, what runs in the background by kind
         <TagLine
           testId="statusbar-agent"
@@ -227,6 +233,25 @@ export function SessionStatusBar({
               hint={data.usage?.model ?? agent}
             >
               {model}
+            </SessionTag>
+          ) : null}
+          {effort ? (
+            <SessionTag
+              icon={Brain}
+              hint={t`Reasoning effort: ${effort}`}
+              testId="status-effort"
+            >
+              {effort}
+            </SessionTag>
+          ) : null}
+          {fast ? (
+            <SessionTag
+              icon={Zap}
+              tone="accent"
+              hint={t`Fast mode enabled`}
+              testId="status-fast"
+            >
+              {t`Fast`}
             </SessionTag>
           ) : null}
           {mode ? <ModeTag mode={mode} /> : null}

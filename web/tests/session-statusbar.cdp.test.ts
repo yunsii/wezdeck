@@ -53,6 +53,8 @@ describe('Status bar', () => {
         await page.getByTestId('statusbar-agent').innerText()
       ).replace(/\s+/g, ' ')
       expect(agent).toContain('Opus 5.5')
+      expect(agent).toContain('high')
+      expect(agent).toContain('Fast')
       // background tasks by kind: a Bash (shell) and a Monitor
       expect(agent).toContain('shell 1')
       expect(agent).toContain('monitor 1')
@@ -119,7 +121,7 @@ describe('Status bar', () => {
       const quota = row.locator('[data-tag-id="seven-day"]')
       const bar = page.getByTestId('session-statusbar')
       await bar.evaluate((el) => {
-        el.style.width = '550px'
+        el.style.width = '700px'
       })
       await expect.poll(() => quota.getAttribute('inert')).toBeNull()
       await alert.waitFor({ state: 'detached' })
@@ -139,7 +141,7 @@ describe('Status bar', () => {
       await page.keyboard.press('Escape')
       await page.keyboard.press('Escape')
       await bar.evaluate((el) => {
-        el.style.width = '550px'
+        el.style.width = '700px'
       })
       await alert.waitFor({ state: 'detached' })
       expect(await quota.getAttribute('inert')).toBeNull()

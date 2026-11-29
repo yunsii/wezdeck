@@ -70,25 +70,27 @@ func claudeAccountLimits() *accountLimits {
 	return best
 }
 
-// claudeContextSize is the context window Claude Code reports for one
-// session (it knows the 1M variants; the model catalog may not), or 0.
-func claudeContextSize(sessionID string) int {
+type claudeStatusSnapshot struct {
+	ContextWindow struct {
+		Size int `json:"context_window_size"`
+	} `json:"context_window"`
+	Effort   string `json:"effort"`
+	FastMode bool   `json:"fast_mode"`
+}
+
+func claudeSessionStatus(sessionID string) claudeStatusSnapshot {
 	if !sessionIDPattern.MatchString(sessionID) {
-		return 0
+		return claudeStatusSnapshot{}
 	}
 	raw, err := os.ReadFile(filepath.Join(claudeStatusDir(), sessionID+".json"))
 	if err != nil {
-		return 0
+		return claudeStatusSnapshot{}
 	}
-	var snap struct {
-		ContextWindow struct {
-			Size int `json:"context_window_size"`
-		} `json:"context_window"`
-	}
+	var snap claudeStatusSnapshot
 	if json.Unmarshal(raw, &snap) != nil {
-		return 0
+		return claudeStatusSnapshot{}
 	}
-	return snap.ContextWindow.Size
+	return snap
 }
 
 type agyQuotaBucket struct {

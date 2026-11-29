@@ -527,8 +527,8 @@ own statusLine snapshot — no credentials or extra API calls:
 Both adapters implement `limitsReader` (`remote_limits.go`): limits are
 account-wide, so the newest snapshot (< 7 days) answers `account`, and a
 session's own `context_window_size` overrides the model catalog (1M variants).
-Codex reports `rate_limits` in `token_count` events too, but through the gateway
-used here they are null, so Codex shows context only; Grok has no token counts.
+The status bar also shows effort and active Fast mode from Claude snapshots
+(`effort.level`, `fast_mode`) or Codex rollouts. Grok reports effort via `summary.json`.
 
 ## Agent adapters and the session contract
 

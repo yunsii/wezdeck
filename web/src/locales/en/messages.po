@@ -57,7 +57,7 @@ msgstr "{by} proposes splitting off a ticket"
 msgid "{count} images"
 msgstr "{count} images"
 
-#: src/features/session-statusbar.tsx:156
+#: src/features/session-statusbar.tsx:158
 msgid "{count} monitors running"
 msgstr "{count} monitors running"
 
@@ -65,7 +65,7 @@ msgstr "{count} monitors running"
 msgid "{count} sessions"
 msgstr "{count} sessions"
 
-#: src/features/session-statusbar.tsx:157
+#: src/features/session-statusbar.tsx:159
 msgid "{count} shells running"
 msgstr "{count} shells running"
 
@@ -322,7 +322,7 @@ msgstr "A worker raised a question or challenge needing your decision."
 msgid "About {minLow}–{minHigh} min each, memory peak about {gb} GB"
 msgstr "About {minLow}–{minHigh} min each, memory peak about {gb} GB"
 
-#: src/features/session-statusbar.tsx:103
+#: src/features/session-statusbar.tsx:105
 msgid "Accept edits"
 msgstr "Accept edits"
 
@@ -667,7 +667,7 @@ msgstr "Attachments"
 #: src/features/console-me.tsx:195
 #: src/features/me-autotitle.tsx:165
 #: src/features/me-autotitle.tsx:337
-#: src/features/session-statusbar.tsx:91
+#: src/features/session-statusbar.tsx:93
 #: src/features/session-title-history.tsx:89
 msgid "Auto"
 msgstr "Auto"
@@ -689,7 +689,7 @@ msgstr "Auto ({autoChain})"
 msgid "Auto compact"
 msgstr "Auto compact"
 
-#: src/features/session-statusbar.tsx:92
+#: src/features/session-statusbar.tsx:94
 msgid "Auto mode enabled"
 msgstr "Auto mode enabled"
 
@@ -697,7 +697,7 @@ msgstr "Auto mode enabled"
 msgid "Auto mode server"
 msgstr "Auto mode server"
 
-#: src/features/session-statusbar.tsx:115
+#: src/features/session-statusbar.tsx:117
 msgid "Auto off"
 msgstr "Auto off"
 
@@ -709,7 +709,7 @@ msgstr "Auto sends on desktop and tablet keyboards, and breaks lines on phones. 
 msgid "Auto titles"
 msgstr "Auto titles"
 
-#: src/features/session-statusbar.tsx:104
+#: src/features/session-statusbar.tsx:106
 msgid "Auto-approves edits; auto mode off"
 msgstr "Auto-approves edits; auto mode off"
 
@@ -1587,7 +1587,7 @@ msgstr "Default agent"
 #~ msgid "Default agent for new sessions in this browser"
 #~ msgstr "Default agent for new sessions in this browser"
 
-#: src/features/session-statusbar.tsx:116
+#: src/features/session-statusbar.tsx:118
 msgid "Default mode: auto mode is off"
 msgstr "Default mode: auto mode is off"
 
@@ -1911,7 +1911,7 @@ msgstr "Execution conversation"
 msgid "Execution mode"
 msgstr "Execution mode"
 
-#: src/features/session-statusbar.tsx:122
+#: src/features/session-statusbar.tsx:124
 msgid "Execution mode: {mode}"
 msgstr "Execution mode: {mode}"
 
@@ -1958,6 +1958,14 @@ msgstr "Failed to refresh links"
 #: src/features/me-notifications.tsx:177
 msgid "Failure or merge conflict"
 msgstr "Failure or merge conflict"
+
+#: src/features/session-statusbar.tsx:254
+msgid "Fast"
+msgstr "Fast"
+
+#: src/features/session-statusbar.tsx:251
+msgid "Fast mode enabled"
+msgstr "Fast mode enabled"
 
 #: src/features/me-scheduled-tasks.tsx:314
 msgid "fe1 local schedule is unavailable."
@@ -2040,11 +2048,11 @@ msgstr "From"
 msgid "From anywhere"
 msgstr "From anywhere"
 
-#: src/features/session-statusbar.tsx:97
+#: src/features/session-statusbar.tsx:99
 msgid "Full access"
 msgstr "Full access"
 
-#: src/features/session-statusbar.tsx:98
+#: src/features/session-statusbar.tsx:100
 msgid "Full access: auto-approves all actions"
 msgstr "Full access: auto-approves all actions"
 
@@ -3519,12 +3527,12 @@ msgstr "Pin in this repository"
 msgid "Pinned session"
 msgstr "Pinned session"
 
-#: src/features/session-statusbar.tsx:109
+#: src/features/session-statusbar.tsx:111
 #: src/features/ticket-pipeline.tsx:328
 msgid "Plan"
 msgstr "Plan"
 
-#: src/features/session-statusbar.tsx:110
+#: src/features/session-statusbar.tsx:112
 msgid "Plan mode"
 msgstr "Plan mode"
 
@@ -3700,6 +3708,10 @@ msgstr "Ready to deliver"
 #: src/features/session-info.tsx:89
 msgid "Reason"
 msgstr "Reason"
+
+#: src/features/session-statusbar.tsx:241
+msgid "Reasoning effort: {effort}"
+msgstr "Reasoning effort: {effort}"
 
 #: src/features/console-keys.tsx:106
 msgid "Recall the last sent message (when empty)"

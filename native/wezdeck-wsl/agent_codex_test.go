@@ -26,3 +26,19 @@ func TestCodexChatOnlyShowsUserContent(t *testing.T) {
 		t.Fatalf("got %#v, want %#v", tr.messages, want)
 	}
 }
+
+func TestCodexStatusTracksTurnEffortAndThreadSettings(t *testing.T) {
+	tr := &transcript{}
+	tr.feedCodex([]byte(`{"type":"event_msg","payload":{"type":"thread_settings_applied","thread_settings":{"model":"gpt-6-sol","reasoning_effort":"medium","service_tier":"priority"}}}`))
+	if tr.usage.Effort != "medium" || !tr.usage.FastMode {
+		t.Fatalf("initial settings %+v", tr.usage)
+	}
+	tr.feedCodex([]byte(`{"type":"turn_context","payload":{"model":"gpt-6-sol","effort":"high"}}`))
+	if tr.usage.Effort != "high" || !tr.usage.FastMode {
+		t.Fatalf("turn settings %+v", tr.usage)
+	}
+	tr.feedCodex([]byte(`{"type":"event_msg","payload":{"type":"thread_settings_applied","thread_settings":{"model":"gpt-6-sol","reasoning_effort":"low","service_tier":null}}}`))
+	if tr.usage.Effort != "low" || tr.usage.FastMode {
+		t.Fatalf("updated settings %+v", tr.usage)
+	}
+}

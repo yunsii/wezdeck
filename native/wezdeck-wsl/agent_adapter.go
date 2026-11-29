@@ -58,7 +58,7 @@ type planReader interface {
 // reported by the agent CLI's statusLine tap.
 type limitsReader interface {
 	AccountLimits(model string) *accountLimits
-	ContextSize(sessionID string) int
+	ApplySessionStatus(sessionID string, usage *sessionUsage)
 }
 
 // capabilitiesOf: the declared capabilities plus the derived ones.
@@ -235,7 +235,14 @@ func (claudeAdapter) Capabilities() agentCaps {
 	return agentCaps{Usage: "transcript", MidTurnInput: "queue", Title: true}
 }
 func (claudeAdapter) AccountLimits(_ string) *accountLimits { return claudeAccountLimits() }
-func (claudeAdapter) ContextSize(sessionID string) int      { return claudeContextSize(sessionID) }
+func (claudeAdapter) ApplySessionStatus(sessionID string, usage *sessionUsage) {
+	snapshot := claudeSessionStatus(sessionID)
+	usage.Effort = snapshot.Effort
+	usage.FastMode = snapshot.FastMode
+	if size := snapshot.ContextWindow.Size; size > 0 {
+		usage.ContextLimit = size
+	}
+}
 
 // Grok: ~/.grok/sessions/*/<id>/chat_history.jsonl; title from summary.json.
 type grokAdapter struct{}

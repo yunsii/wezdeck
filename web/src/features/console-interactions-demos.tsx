@@ -413,6 +413,8 @@ const STATUS_SAMPLE: Detail = {
   branch: 'docs/test-internal-domain',
   usage: {
     model: 'claude-opus-5-5',
+    effort: 'high',
+    fast_mode: true,
     context: 104_000,
     context_limit: 200_000,
     input: 1_200,

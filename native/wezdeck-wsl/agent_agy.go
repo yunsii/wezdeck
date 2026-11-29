@@ -32,7 +32,11 @@ func (agyAdapter) Capabilities() agentCaps {
 	return agentCaps{Usage: "transcript", MidTurnInput: "queue", Title: true}
 }
 func (agyAdapter) AccountLimits(model string) *accountLimits { return agyAccountLimits(model) }
-func (agyAdapter) ContextSize(sessionID string) int          { return agyContextSize(sessionID) }
+func (agyAdapter) ApplySessionStatus(sessionID string, usage *sessionUsage) {
+	if size := agyContextSize(sessionID); size > 0 {
+		usage.ContextLimit = size
+	}
+}
 
 var agyToolKinds = map[string]string{
 	"run_command": toolKindCommand, "manage_task": toolKindCommand,
