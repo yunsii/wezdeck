@@ -14,6 +14,54 @@ import { useConsoleMode, useRemoteState } from './console-mode'
 import { useDeviceState } from './device-state'
 
 export function HostResourceAlert() {
+  const mode = useConsoleMode()
+  const remote = useRemoteState()
+  const device = useDeviceState()
+  const reachable =
+    mode === 'local' ||
+    ((remote.mode === 'websocket' || remote.mode === 'webrtc') &&
+      device.state === 'approved')
+  const query = useQuery({
+    queryKey: ['host.resources'],
+    queryFn: async () => (await hostRead('host.resources')) as ResourceSnapshot,
+    enabled: reachable,
+    staleTime: 15_000,
+    refetchInterval: 30_000,
+    retry: false,
+  })
+  const alerts = resourceAlerts(query.data, Date.now())
+  const offline = mode === 'remote' && remote.mode === 'host-offline'
+  const signature = offline
+    ? 'offline'
+    : alerts.map(({ source, level }) => `${source}:${level}`).join(',')
+  const previous = useRef('')
+  useEffect(() => {
+    if (signature === previous.current) return
+    trace('resource-alert', {
+      from: previous.current || 'ok',
+      to: signature || 'ok',
+      count: alerts.length,
+    })
+    previous.current = signature
+  }, [signature, alerts.length])
+  return (
+    <HostResourceNotice
+      alerts={alerts}
+      offline={offline}
+      signature={signature}
+    />
+  )
+}
+
+export function HostResourceNotice({
+  alerts,
+  offline = false,
+  signature,
+}: {
+  alerts: ResourceAlert[]
+  offline?: boolean
+  signature: string
+}) {
   const { t } = useLingui()
   const alertText = (alert: ResourceAlert) => {
     const gib = ((alert.value ?? 0) / 1024 ** 3).toFixed(1)
@@ -36,37 +84,7 @@ export function HostResourceAlert() {
     }
   }
   const { locale } = useLocale()
-  const mode = useConsoleMode()
-  const remote = useRemoteState()
-  const device = useDeviceState()
-  const reachable =
-    mode === 'local' ||
-    ((remote.mode === 'websocket' || remote.mode === 'webrtc') &&
-      device.state === 'approved')
-  const query = useQuery({
-    queryKey: ['host.resources'],
-    queryFn: async () => (await hostRead('host.resources')) as ResourceSnapshot,
-    enabled: reachable,
-    staleTime: 15_000,
-    refetchInterval: 30_000,
-    retry: false,
-  })
-  const alerts = resourceAlerts(query.data, Date.now())
-  const offline = mode === 'remote' && remote.mode === 'host-offline'
   const primary = alerts.at(0)
-  const signature = offline
-    ? 'offline'
-    : alerts.map(({ source, level }) => `${source}:${level}`).join(',')
-  const previous = useRef('')
-  useEffect(() => {
-    if (signature === previous.current) return
-    trace('resource-alert', {
-      from: previous.current || 'ok',
-      to: signature || 'ok',
-      count: alerts.length,
-    })
-    previous.current = signature
-  }, [signature, alerts.length])
   if (!offline && !primary) return null
   const critical = !offline && primary?.level === 'crit'
   const tone = critical

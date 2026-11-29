@@ -15,6 +15,7 @@ import {
   TagsDemo,
 } from './console-interactions-demos'
 import { GIT, TASK_NOTES } from './console-interactions-samples'
+import { StatusFeedbackDemo } from './console-interactions-status-feedback'
 import { SkillsDemo } from './console-interactions-skills'
 import { RepoLinksButton } from './repo-links'
 import type { RepoLinksReply } from './repo-links-model'
@@ -160,6 +161,20 @@ export function chromeSections(): Array<Omit<Section, 'group'>> {
           ))}
         </div>
       ),
+    },
+    {
+      id: 'status-feedback',
+      tags: ['common'],
+      title: { zh: '同步与告警', en: 'Sync and alerts' },
+      source: {
+        zh: '同步、主机告警和页面渲染错误的示例。使用正式提示组件和固定数据。',
+        en: 'Sample states for sync, host alerts and page rendering errors, using the live components.',
+      },
+      keys: {
+        zh: '用 Tab 选中状态，按 Enter 或空格切换。',
+        en: 'Focus a state with Tab and select it with Enter or Space.',
+      },
+      demo: <StatusFeedbackDemo />,
     },
     {
       id: 'toasts',
