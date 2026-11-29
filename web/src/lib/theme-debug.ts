@@ -22,8 +22,6 @@ const colorTokens = [
   '--submit-button-text',
 ]
 
-const styleId = 'wezdeck-theme-debug'
-
 // The diagnostics payload can set only known color tokens to hex colors.
 // A blank palette clears the temporary stylesheet.
 export function themeDebugDeclarations(colors: unknown) {
@@ -49,14 +47,16 @@ export function applyThemeDebug(colors: unknown) {
   const declarations = themeDebugDeclarations(colors)
   if (declarations === null) return { skipped: 'invalid theme colors' }
   if (document.visibilityState !== 'visible') return { skipped: 'page hidden' }
-  if (document.documentElement.dataset.theme !== 'dark')
-    return { skipped: 'dark theme required' }
+  const theme = document.documentElement.dataset.theme
+  if (theme !== 'dark' && theme !== 'light')
+    return { skipped: 'theme unavailable' }
 
+  const styleId = `wezdeck-theme-debug-${theme}`
   document.getElementById(styleId)?.remove()
   if (declarations) {
     const style = document.createElement('style')
     style.id = styleId
-    style.textContent = `html[data-theme='dark'] [data-deck] { ${declarations} }`
+    style.textContent = `html[data-theme='${theme}'] [data-deck] { ${declarations} }`
     document.head.append(style)
   }
 
@@ -64,6 +64,7 @@ export function applyThemeDebug(colors: unknown) {
   const computed = deck && getComputedStyle(deck)
   return {
     ok: true,
+    theme,
     colors: Object.fromEntries(
       Object.keys(colors as object).map((name) => [
         name,
