@@ -99,8 +99,6 @@ internal sealed class RuntimeConfig
             StatusPath = statusPath,
             HistoryPath = historyPath,
             SuppressUntilPath = suppressPath,
-            WezTermPath = string.IsNullOrWhiteSpace(parsed?.WezTermPath) ? null : parsed!.WezTermPath,
-            RelaunchWezTerm = parsed?.RelaunchWezTerm ?? true,
             ReconnectVscode = parsed?.ReconnectVscode ?? true,
             VscodeMaxWindows = parsed?.VscodeMaxWindows > 0 ? parsed.VscodeMaxWindows : 5,
             VscodeCommand = string.IsNullOrWhiteSpace(parsed?.VscodeCommand) ? "code" : parsed!.VscodeCommand!,
@@ -193,8 +191,6 @@ internal sealed class WslHealConfig
     public string? StatusPath { get; init; }
     public string? HistoryPath { get; init; }
     public string? SuppressUntilPath { get; init; }
-    public string? WezTermPath { get; init; }
-    public bool RelaunchWezTerm { get; init; } = true;
     /// <summary>Reconnect live VS Code Remote-WSL windows after a package upgrade.</summary>
     public bool ReconnectVscode { get; init; } = true;
     public int VscodeMaxWindows { get; init; } = 5;

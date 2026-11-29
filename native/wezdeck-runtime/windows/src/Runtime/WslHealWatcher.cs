@@ -1,14 +1,12 @@
-using System.Diagnostics;
-using System.Diagnostics.Eventing.Reader;
 using System.Text;
 using System.Text.Json;
 
 namespace WezDeck.Runtime;
 
 /// <summary>
-/// Detects WSL package upgrades that tear down the guest, then conditionally
-/// relaunches WezTerm. Distinguishes upgrade from user-initiated stop by
-/// requiring Windows Update / MSI evidence in a recent time window.
+/// Detects WSL package upgrades that tear down the guest, then reconnects
+/// live VS Code Remote-WSL windows. Windows Update / MSI evidence distinguishes
+/// an upgrade from a user-initiated stop.
 ///
 /// Durable audit trail (always written, even when helper diagnostics are off):
 ///   state/wsl-heal/status.json     current phase + last decision
@@ -31,7 +29,6 @@ internal sealed partial class WslHealWatcher
     private long lastHealAtMs;
     private long lastDecisionAtMs;
     private bool? lastWslOk;
-    private bool wezTermSeenRunning;
     private bool wslDownLatched;
     private string phase = "idle";
     private string lastDecision = "boot";
@@ -86,7 +83,7 @@ internal sealed partial class WslHealWatcher
         if (IsSuppressed(nowMs, out var suppressUntilMs))
         {
             Decide(nowMs, "suppressed", "suppress-until active",
-                wslOk: lastWslOk, wezTermRunning: IsWezTermRunning(),
+                wslOk: lastWslOk,
                 evidence: lastEvidence, phaseOverride: "suppressed",
                 extra: new Dictionary<string, string?>
                 {
@@ -94,12 +91,6 @@ internal sealed partial class WslHealWatcher
                 });
             WriteStatus(nowMs);
             return;
-        }
-
-        var wezTermRunning = IsWezTermRunning();
-        if (wezTermRunning)
-        {
-            wezTermSeenRunning = true;
         }
 
         var wslOk = ProbeWslOk(out var probeDetail);
@@ -118,12 +109,10 @@ internal sealed partial class WslHealWatcher
             {
                 ["decision"] = downDecision,
                 ["probe_detail"] = probeDetail,
-                ["wezterm_running"] = wezTermRunning ? "1" : "0",
-                ["wezterm_seen"] = wezTermSeenRunning ? "1" : "0",
                 ["update_evidence"] = evidence?.Found == true ? "1" : "0",
                 ["evidence_summary"] = evidence?.Summary,
             });
-            AppendHistory(nowMs, downDecision, probeDetail, wslOk, wezTermRunning, evidence);
+            AppendHistory(nowMs, downDecision, probeDetail, wslOk, evidence);
         }
 
         if (wslOk == true && lastWslOk != true)
@@ -136,22 +125,20 @@ internal sealed partial class WslHealWatcher
             {
                 ["decision"] = okDecision,
                 ["probe_detail"] = probeDetail,
-                ["wezterm_running"] = wezTermRunning ? "1" : "0",
-                ["wezterm_seen"] = wezTermSeenRunning ? "1" : "0",
                 ["wsl_down_latched"] = wslDownLatched ? "1" : "0",
                 ["update_evidence"] = evidence?.Found == true ? "1" : "0",
             });
-            AppendHistory(nowMs, okDecision, probeDetail, wslOk, wezTermRunning, evidence);
+            AppendHistory(nowMs, okDecision, probeDetail, wslOk, evidence);
         }
 
         if (wslDownLatched && wslOk == true)
         {
-            TryRecover(nowMs, wezTermRunning, evidence, probeDetail);
+            TryRecover(nowMs, evidence, probeDetail);
             wslDownLatched = false;
         }
         else if (wslOk == true)
         {
-            phase = wezTermRunning || !wezTermSeenRunning ? "idle" : phase;
+            phase = "idle";
         }
         else if (wslOk == false)
         {
@@ -159,16 +146,16 @@ internal sealed partial class WslHealWatcher
         }
 
         lastWslOk = wslOk;
-        WriteStatus(nowMs, wslOk, wezTermRunning, probeDetail);
+        WriteStatus(nowMs, wslOk, probeDetail);
     }
 
-    private void TryRecover(long nowMs, bool wezTermRunning, UpdateEvidence? evidence, string probeDetail)
+    private void TryRecover(long nowMs, UpdateEvidence? evidence, string probeDetail)
     {
         phase = "recovering";
 
         if (nowMs - lastHealAtMs < Math.Max(60_000, config.CooldownMs))
         {
-            Decide(nowMs, "skip_cooldown", "heal cooldown active", true, wezTermRunning, evidence,
+            Decide(nowMs, "skip_cooldown", "heal cooldown active", true, evidence,
                 extra: new Dictionary<string, string?>
                 {
                     ["cooldown_ms"] = config.CooldownMs.ToString(),
@@ -182,12 +169,11 @@ internal sealed partial class WslHealWatcher
         {
             Decide(nowMs, "skip_no_update_evidence",
                 "WSL recovered but no recent WSL package update evidence — treating as user/manual stop",
-                true, wezTermRunning, evidence,
+                true, evidence,
                 extra: new Dictionary<string, string?>
                 {
                     ["evidence_window_ms"] = config.UpdateEvidenceWindowMs.ToString(),
                     ["probe_detail"] = probeDetail,
-                    ["wezterm_running"] = wezTermRunning ? "1" : "0",
                 });
             phase = "idle";
             return;
@@ -195,8 +181,7 @@ internal sealed partial class WslHealWatcher
 
         var didSomething = false;
 
-        // VS Code often survives the upgrade with a dead Remote-WSL session —
-        // reconnect even when WezTerm is still up.
+        // VS Code often survives an upgrade with a dead Remote-WSL session.
         if (config.ReconnectVscode)
         {
             var vscodeResult = ReconnectVscodeWindows(nowMs, evidence, probeDetail);
@@ -207,34 +192,7 @@ internal sealed partial class WslHealWatcher
         }
         else
         {
-            Decide(nowMs, "skip_vscode_disabled", "reconnectVscode=false", true, wezTermRunning, evidence,
-                extra: new Dictionary<string, string?> { ["probe_detail"] = probeDetail });
-        }
-
-        if (config.RelaunchWezTerm)
-        {
-            if (!wezTermSeenRunning)
-            {
-                Decide(nowMs, "skip_wezterm_never_seen",
-                    "WezTerm was never observed running in this helper lifetime",
-                    true, wezTermRunning, evidence,
-                    extra: new Dictionary<string, string?> { ["probe_detail"] = probeDetail });
-            }
-            else if (wezTermRunning)
-            {
-                Decide(nowMs, "skip_wezterm_still_alive",
-                    "WezTerm still running after WSL recovery — no relaunch",
-                    true, wezTermRunning, evidence,
-                    extra: new Dictionary<string, string?> { ["probe_detail"] = probeDetail });
-            }
-            else if (RelaunchWezTerm(nowMs, evidence, probeDetail))
-            {
-                didSomething = true;
-            }
-        }
-        else
-        {
-            Decide(nowMs, "skip_relaunch_disabled", "relaunchWezTerm=false", true, wezTermRunning, evidence,
+            Decide(nowMs, "skip_vscode_disabled", "reconnectVscode=false", true, evidence,
                 extra: new Dictionary<string, string?> { ["probe_detail"] = probeDetail });
         }
 
@@ -249,56 +207,11 @@ internal sealed partial class WslHealWatcher
         }
     }
 
-    private bool RelaunchWezTerm(long nowMs, UpdateEvidence evidence, string probeDetail)
-    {
-        var exe = ResolveWezTermGuiPath();
-        if (string.IsNullOrWhiteSpace(exe) || !File.Exists(exe))
-        {
-            Decide(nowMs, "error_wezterm_path",
-                "update evidence present but wezterm-gui.exe was not found",
-                true, wezTermRunning: false, evidence,
-                extra: new Dictionary<string, string?>
-                {
-                    ["wezterm_path"] = exe,
-                    ["probe_detail"] = probeDetail,
-                });
-            return false;
-        }
-
-        try
-        {
-            WindowActivator.LaunchDetachedProcess(exe, Array.Empty<string>());
-            Decide(nowMs, "relaunch_wezterm", "relaunched WezTerm after WSL package update",
-                true, wezTermRunning: false, evidence,
-                extra: new Dictionary<string, string?>
-                {
-                    ["wezterm_path"] = exe,
-                    ["probe_detail"] = probeDetail,
-                    ["evidence_at"] = evidence.AtIso,
-                    ["evidence_summary"] = evidence.Summary,
-                });
-            return true;
-        }
-        catch (Exception ex)
-        {
-            Decide(nowMs, "error_relaunch", "failed to relaunch WezTerm",
-                true, wezTermRunning: false, evidence,
-                extra: new Dictionary<string, string?>
-                {
-                    ["wezterm_path"] = exe,
-                    ["error"] = ex.Message,
-                    ["probe_detail"] = probeDetail,
-                });
-            return false;
-        }
-    }
-
     private void Decide(
         long nowMs,
         string decision,
         string detail,
         bool? wslOk,
-        bool wezTermRunning,
         UpdateEvidence? evidence,
         string? phaseOverride = null,
         IDictionary<string, string?>? extra = null)
@@ -325,8 +238,6 @@ internal sealed partial class WslHealWatcher
             ["detail"] = detail,
             ["phase"] = phase,
             ["wsl_ok"] = wslOk is null ? null : (wslOk.Value ? "1" : "0"),
-            ["wezterm_running"] = wezTermRunning ? "1" : "0",
-            ["wezterm_seen"] = wezTermSeenRunning ? "1" : "0",
             ["update_evidence"] = evidence?.Found == true ? "1" : "0",
             ["evidence_source"] = evidence?.Source,
             ["evidence_at"] = evidence?.AtIso,
@@ -349,13 +260,13 @@ internal sealed partial class WslHealWatcher
             LogInfo(detail, fields);
         }
 
-        AppendHistory(nowMs, decision, detail, wslOk, wezTermRunning, evidence);
+        AppendHistory(nowMs, decision, detail, wslOk, evidence);
     }
 
     private void LogInfo(string message, IDictionary<string, string?> fields) =>
         logger.Info("wsl_heal", message, fields);
 
-    private void WriteStatus(long nowMs, bool? wslOk = null, bool? wezTermRunning = null, string? probeDetail = null)
+    private void WriteStatus(long nowMs, bool? wslOk = null, string? probeDetail = null)
     {
         var path = config.StatusPath;
         if (string.IsNullOrWhiteSpace(path))
@@ -372,8 +283,6 @@ internal sealed partial class WslHealWatcher
                 ["phase"] = phase,
                 ["wsl_ok"] = wslOk ?? lastWslOk,
                 ["wsl_down_latched"] = wslDownLatched,
-                ["wezterm_running"] = wezTermRunning ?? IsWezTermRunning(),
-                ["wezterm_seen"] = wezTermSeenRunning,
                 ["last_decision"] = lastDecision,
                 ["last_decision_detail"] = lastDecisionDetail,
                 ["last_decision_at_ms"] = lastDecisionAtMs > 0 ? lastDecisionAtMs : null,
@@ -389,7 +298,6 @@ internal sealed partial class WslHealWatcher
                 ["config"] = new Dictionary<string, object?>
                 {
                     ["enabled"] = config.Enabled,
-                    ["relaunch_wezterm"] = config.RelaunchWezTerm,
                     ["reconnect_vscode"] = config.ReconnectVscode,
                     ["vscode_max_windows"] = config.VscodeMaxWindows,
                     ["evidence_window_ms"] = config.UpdateEvidenceWindowMs,
@@ -419,7 +327,6 @@ internal sealed partial class WslHealWatcher
         string decision,
         string detail,
         bool? wslOk,
-        bool wezTermRunning,
         UpdateEvidence? evidence)
     {
         var path = config.HistoryPath;
@@ -439,8 +346,6 @@ internal sealed partial class WslHealWatcher
                 ["detail"] = detail,
                 ["phase"] = phase,
                 ["wsl_ok"] = wslOk,
-                ["wezterm_running"] = wezTermRunning,
-                ["wezterm_seen"] = wezTermSeenRunning,
                 ["update_evidence"] = evidence?.Found,
                 ["evidence_source"] = evidence?.Source,
                 ["evidence_at"] = evidence?.AtIso,

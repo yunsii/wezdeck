@@ -62,7 +62,8 @@ Narrow the layer before anything else:
 
 Microsoft can auto-install a WSL MSI and tear down the guest without asking.
 True seamless upgrade is not available; **wezdeck-runtime** instead detects
-the outage and **conditionally relaunches WezTerm**.
+the outage and reconnects live VS Code Remote-WSL windows. WezTerm is an
+on-demand terminal; reopen it manually if the upgrade closed its GUI.
 
 **Upgrade vs you stopped it:** heal runs only when all of these hold after WSL
 comes back: (1) WSL was latched unhealthy, (2) a WSL package update appears in
@@ -70,14 +71,10 @@ Event Log inside the evidence window (default 10 min), (3) no
 `state/wsl-heal/suppress-until` and not inside cooldown. No update evidence →
 `skip_no_update_evidence` (manual/`wsl --shutdown`/you closed the window).
 
-Then, independently:
-
-- **WezTerm:** relaunch only if it was seen earlier in this helper lifetime and
-  is now gone (`relaunch_wezterm` / `skip_wezterm_still_alive`).
-- **VS Code:** for up to `vscodeMaxWindows` (default 5) **live** windows still
-  in `window-cache.json`, run
-  `code --reuse-window --folder-uri vscode-remote://wsl+…` to force Remote-WSL
-  reconnect (`reconnect_vscode`). Dead/stale cache ghosts are ignored.
+For up to `vscodeMaxWindows` (default 5) **live** windows still in
+`window-cache.json`, the helper runs
+`code --reuse-window --folder-uri vscode-remote://wsl+…` to force Remote-WSL
+reconnect (`reconnect_vscode`). Dead/stale cache ghosts are ignored.
 
 | Artifact | Path |
 |---|---|

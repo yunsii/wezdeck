@@ -1,8 +1,3 @@
-using System.Diagnostics;
-using System.Diagnostics.Eventing.Reader;
-using System.Text;
-using System.Text.Json;
-
 namespace WezDeck.Runtime;
 
 // VS Code Remote-WSL reconnect after package upgrade.
@@ -14,7 +9,7 @@ internal sealed partial class WslHealWatcher
     {
         if (instanceRegistry is null)
         {
-            Decide(nowMs, "skip_vscode_no_registry", "instance registry unavailable", true, IsWezTermRunning(), evidence,
+            Decide(nowMs, "skip_vscode_no_registry", "instance registry unavailable", true, evidence,
                 extra: new Dictionary<string, string?> { ["probe_detail"] = probeDetail });
             return new VscodeReconnectResult(false, 0, 0);
         }
@@ -22,7 +17,7 @@ internal sealed partial class WslHealWatcher
         var codeExe = ResolveVscodeCommand();
         if (string.IsNullOrWhiteSpace(codeExe))
         {
-            Decide(nowMs, "error_vscode_path", "could not resolve VS Code CLI (code)", true, IsWezTermRunning(), evidence,
+            Decide(nowMs, "error_vscode_path", "could not resolve VS Code CLI (code)", true, evidence,
                 extra: new Dictionary<string, string?> { ["probe_detail"] = probeDetail });
             return new VscodeReconnectResult(false, 0, 0);
         }
@@ -39,7 +34,7 @@ internal sealed partial class WslHealWatcher
         {
             Decide(nowMs, "skip_vscode_no_live_windows",
                 "no live VS Code windows in helper window-cache — nothing to reconnect",
-                true, IsWezTermRunning(), evidence,
+                true, evidence,
                 extra: new Dictionary<string, string?> { ["probe_detail"] = probeDetail });
             return new VscodeReconnectResult(false, 0, 0);
         }
@@ -106,7 +101,7 @@ internal sealed partial class WslHealWatcher
             reconnected > 0
                 ? $"reconnected {reconnected} VS Code Remote-WSL window(s) after WSL package update"
                 : "had live VS Code windows but none reconnected",
-            true, IsWezTermRunning(), evidence,
+            true, evidence,
             extra: new Dictionary<string, string?>
             {
                 ["vscode_reconnected"] = reconnected.ToString(),
