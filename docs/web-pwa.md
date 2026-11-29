@@ -167,7 +167,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    `c` opens the full 新会话 flow for creating or reusing a worktree,
    and the header's 会话操作 Sheet exposes both same-pane actions on touch
    screens: 新对话 (`/new`, current agent process), 新进程 (fresh process),
-   and 切换会话 (open a running session or resume archived history in a sibling pane); the action rows are contiguous, and history rows show recent task excerpts before repeated native titles.
+   and 切换会话 (open a running session or resume archived history; a just-cleared Codex conversation reuses its blank pane); the action rows are contiguous, and history rows show recent task excerpts before repeated native titles.
    `Alt+J/K/L` jump like the terminal and `Alt+G` / `Alt+X` / `Alt+/` open the
    picker. Every key is listed in one place, `console-keys.tsx`, shown by
    `?` or the sidebar's 快捷键 entry with the terminal's key for the same

@@ -170,6 +170,16 @@ func TestSwitchConversationResumesSiblingWithoutReplacingSource(t *testing.T) {
 	if strings.TrimSpace(string(count)) != pane {
 		t.Fatalf("failed resume changed source pane: %q", count)
 	}
+	lateLock := filepath.Join(home, "late-lock-launcher.sh")
+	writeHistoryFixture(t, lateLock, "#!/bin/sh\nexec "+bin+" -c 'printf \"Ask Codex to do anything\\n\"; sleep 2; printf \"\\033[2J\\033[HThis conversation is open in another app\\n\"; cat'\n")
+	t.Setenv("WEZDECK_SESSION_SWITCH_LAUNCHER", lateLock)
+	if _, err := switchConversation(json.RawMessage(`{"id":"` + sourceID + `","target":"` + targetID + `"}`)); err == nil {
+		t.Fatal("late Codex lock screen was accepted as a ready conversation")
+	}
+	count, _ = exec.Command("tmux", "-S", socket, "list-panes", "-a", "-F", "#{pane_id}").Output()
+	if strings.TrimSpace(string(count)) != pane {
+		t.Fatalf("late lock left a duplicate pane: %q", count)
+	}
 	t.Setenv("WEZDECK_SESSION_SWITCH_LAUNCHER", launcher)
 	res, err := switchConversation(json.RawMessage(`{"id":"` + sourceID + `","target":"` + targetID + `"}`))
 	if err != nil {
@@ -185,5 +195,67 @@ func TestSwitchConversationResumesSiblingWithoutReplacingSource(t *testing.T) {
 	count, _ = exec.Command("tmux", "-S", socket, "list-panes", "-a", "-F", "#{pane_id}").Output()
 	if len(strings.Fields(string(count))) != 2 {
 		t.Fatalf("switch duplicated an open session: %q", count)
+	}
+}
+
+func TestSwitchCodexClearedConversationReusesBlankSourcePane(t *testing.T) {
+	dir, socket, pane, attention, _ := agyNewConvFixture(t, "codex")
+	t.Setenv("HOME", dir)
+	t.Setenv("WEZDECK_AGENT_PROFILE_SETTINGS_DIR", filepath.Join(dir, "settings"))
+	_ = exec.Command("tmux", "-S", socket, "set-option", "-p", "-t", pane, "@wezterm_agent_profile", "codex").Run()
+	const oldID = "77777777-7777-4777-8777-777777777777"
+	const pendingID = "pending-88888888-8888-4888-8888-888888888888"
+	codexHistoryFixture(t, dir, oldID, dir)
+	doc, _ := json.Marshal(map[string]any{
+		"entries": map[string]any{pendingID: map[string]any{
+			"session_id": pendingID, "tmux_socket": socket, "tmux_session": "work", "tmux_pane": pane,
+			"agent_name": "codex", "status": "idle", "ts": time.Now().UnixMilli(),
+		}},
+		"recent": []map[string]any{{
+			"session_id": oldID, "tmux_socket": socket, "tmux_session": "work", "tmux_pane": pane,
+			"agent_name": "codex", "cleared_to": pendingID, "last_status": "done", "archived_ts": time.Now().UnixMilli(),
+		}},
+	})
+	if err := os.WriteFile(attention, doc, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	bin := filepath.Join(dir, "bin", "codex")
+	if err := os.Remove(bin); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("/bin/sh", bin); err != nil {
+		t.Fatal(err)
+	}
+	launcher := filepath.Join(dir, "switch-launcher.sh")
+	writeHistoryFixture(t, launcher, "#!/bin/sh\nexec "+bin+" -c 'printf \"Ask Codex to do anything\\n\"; cat'\n")
+	lateLock := filepath.Join(dir, "late-lock-switch.sh")
+	writeHistoryFixture(t, lateLock, "#!/bin/sh\nif [ \"${WEZDECK_FORCE_FRESH_SESSION:-0}\" = 1 ]; then exec "+bin+" -c 'printf \"Ask Codex to do anything\\n\"; cat'; fi\nexec "+bin+" -c 'printf \"Ask Codex to do anything\\n\"; sleep 2; printf \"\\033[2J\\033[HThis conversation is open in another app\\n\"; cat'\n")
+	t.Setenv("WEZDECK_SESSION_SWITCH_LAUNCHER", lateLock)
+	if _, err := switchConversation(json.RawMessage(`{"id":"` + pendingID + `","target":"` + oldID + `"}`)); err == nil {
+		t.Fatal("in-place late lock should fail and restore the blank source")
+	}
+	blank, blankErr := sessionDetail(json.RawMessage(`{"id":"` + pendingID + `"}`))
+	if blankErr != nil || blank.(map[string]any)["replaced_by"] != nil {
+		t.Fatalf("blank pending session not restored after failed switch: %v, %v", blank, blankErr)
+	}
+	screen, _ := exec.Command("tmux", "-S", socket, "capture-pane", "-p", "-t", pane).Output()
+	if strings.Contains(string(screen), "open in another app") {
+		t.Fatalf("rollback left Codex lock screen in source pane: %q", screen)
+	}
+	t.Setenv("WEZDECK_SESSION_SWITCH_LAUNCHER", launcher)
+	res, err := switchConversation(json.RawMessage(`{"id":"` + pendingID + `","target":"` + oldID + `"}`))
+	if err != nil {
+		t.Fatalf("switch old Codex in place: %v", err)
+	}
+	if res.(map[string]any)["pane"] != pane || res.(map[string]any)["session_id"] != oldID {
+		t.Fatalf("switch did not reuse source pane: %+v", res)
+	}
+	panes, _ := exec.Command("tmux", "-S", socket, "list-panes", "-a", "-F", "#{pane_id}").Output()
+	if strings.TrimSpace(string(panes)) != pane {
+		t.Fatalf("in-place restore created a duplicate pane: %q", panes)
+	}
+	oldPage, detailErr := sessionDetail(json.RawMessage(`{"id":"` + pendingID + `"}`))
+	if detailErr != nil || oldPage.(map[string]any)["replaced_by"] != oldID {
+		t.Fatalf("pending URL did not follow restored id: %v, %v", oldPage, detailErr)
 	}
 }

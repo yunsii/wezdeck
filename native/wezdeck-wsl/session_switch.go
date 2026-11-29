@@ -64,6 +64,9 @@ func switchConversation(args json.RawMessage) (any, error) {
 		relayLogf("session_switch", "from=%s to=%s outcome=already_open", request.ID, request.Target)
 		return map[string]any{"v": 1, "ok": true, "session_id": request.Target, "open": true}, nil
 	}
+	if codexClearedInSourcePane(source, request.Target, recent) {
+		return switchCodexInSourcePane(source, request.Target, cwd, profile)
+	}
 	started := time.Now()
 	launcher := filepath.Join(repoRoot(), "scripts", "runtime", "agent-launcher.sh")
 	if testLauncher := os.Getenv("WEZDECK_SESSION_SWITCH_LAUNCHER"); testLauncher != "" {
@@ -92,7 +95,7 @@ func switchConversation(args json.RawMessage) (any, error) {
 	_ = tmuxCmd(source.TmuxSocket, "set-option", "-p", "-t", pane, "@wezterm_pane_role", "agent-cli:"+profile).Run()
 	_ = tmuxCmd(source.TmuxSocket, "set-option", "-p", "-t", pane, "@wezterm_agent_profile", profile).Run()
 	_ = tmuxCmd(source.TmuxSocket, "set-window-option", "-t", pane, "@wezterm_window_agent_profile", profile).Run()
-	ready, readyErr := waitAgentReadyDetailed(source.TmuxSocket, pane, 12*time.Second)
+	ready, readyErr := waitSwitchedAgentReady(source.TmuxSocket, pane, profile)
 	resumed := source
 	resumed.TmuxPane = pane
 	_, resumedCwd, command, _, resumedProfile, paneAlive := paneState(resumed)
@@ -109,6 +112,116 @@ func switchConversation(args json.RawMessage) (any, error) {
 	relayLogf("session_switch", "from=%s to=%s pane=%s profile=%s outcome=ready ready_ms=%d total_ms=%d",
 		request.ID, request.Target, pane, profile, ready.Duration.Milliseconds(), time.Since(started).Milliseconds())
 	return map[string]any{"v": 1, "ok": true, "session_id": request.Target, "pane": pane}, nil
+}
+
+func codexClearedInSourcePane(source attentionEntry, target string, recent []recentEntry) bool {
+	if sessionAgentFamily(source) != "codex" || !isPendingSessionID(source.SessionID) ||
+		source.Status == "running" || source.WaitingKind != "" || source.LastUserPrompt != "" {
+		return false
+	}
+	for _, row := range recent {
+		if row.SessionID == target && row.ClearedTo == source.SessionID &&
+			row.TmuxSocket == source.TmuxSocket && row.TmuxSession == source.TmuxSession &&
+			row.TmuxPane == source.TmuxPane {
+			return true
+		}
+	}
+	return false
+}
+
+func waitSwitchedAgentReady(socket, pane, profile string) (agentReadyInfo, error) {
+	ready, err := waitAgentReadyDetailed(socket, pane, 12*time.Second)
+	if err != nil || profileFamily(profile) != "codex" {
+		return ready, err
+	}
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		screen, captureErr := tmuxCmd(socket, "capture-pane", "-p", "-t", pane).Output()
+		if captureErr != nil {
+			return ready, errors.New("Codex pane closed after startup")
+		}
+		if isCodexConversationLocked(string(screen)) {
+			return ready, errors.New("Codex conversation is still open in another app")
+		}
+		time.Sleep(150 * time.Millisecond)
+	}
+	return ready, nil
+}
+
+func switchCodexInSourcePane(source attentionEntry, target, cwd, profile string) (any, error) {
+	started := time.Now()
+	launcher := filepath.Join(repoRoot(), "scripts", "runtime", "agent-launcher.sh")
+	if testLauncher := os.Getenv("WEZDECK_SESSION_SWITCH_LAUNCHER"); testLauncher != "" {
+		launcher = testLauncher
+	}
+	if out, err := tmuxCmd(source.TmuxSocket, "respawn-pane", "-k", "-t", source.TmuxPane, "-c", cwd,
+		"-e", "WEZDECK_RESUME_SESSION_ID="+target, "bash", launcher, profile).CombinedOutput(); err != nil {
+		return nil, fmt.Errorf("session.switch: resume in source pane: %w: %s", err, strings.TrimSpace(string(out)))
+	}
+	ready, err := waitSwitchedAgentReady(source.TmuxSocket, source.TmuxPane, profile)
+	_, resumedCwd, command, _, resumedProfile, alive := paneState(source)
+	if err != nil || !alive || !ready.HasAgent || resumedCwd != cwd ||
+		profileFamily(resumedProfile) != "codex" || !isAgentPane(command, source) {
+		rollbackErr := restoreBlankCodexPane(source, target, cwd, profile, launcher)
+		relayLogf("session_switch", "from=%s to=%s pane=%s outcome=in_place_failed reason=%q ms=%d",
+			source.SessionID, target, source.TmuxPane, errText(err), time.Since(started).Milliseconds())
+		if rollbackErr != nil {
+			return nil, fmt.Errorf("session.switch: Codex resume and blank-pane rollback failed: %w", rollbackErr)
+		}
+		return nil, errors.New("session.switch: Codex could not resume the previous conversation")
+	}
+	if err := recordSwitchedConversation(target, source, source.TmuxPane, profile); err != nil {
+		_ = restoreBlankCodexPane(source, target, cwd, profile, launcher)
+		return nil, err
+	}
+	if err := markInPlaceConversationReplaced(source, target); err != nil {
+		relayLogf("session_switch", "from=%s to=%s pane=%s outcome=redirect_warning error=%q",
+			source.SessionID, target, source.TmuxPane, err.Error())
+	}
+	relayLogf("session_switch", "from=%s to=%s pane=%s profile=%s outcome=ready_in_place ready_ms=%d total_ms=%d",
+		source.SessionID, target, source.TmuxPane, profile, ready.Duration.Milliseconds(), time.Since(started).Milliseconds())
+	return map[string]any{"v": 1, "ok": true, "session_id": target, "pane": source.TmuxPane}, nil
+}
+
+func restoreBlankCodexPane(source attentionEntry, target, cwd, profile, launcher string) error {
+	resolve := filepath.Join(repoRoot(), "scripts", "runtime", "agent-session-resolve.sh")
+	cmd := exec.Command("bash", "-c", `source "$1"; agent_session_unpin_pane "$2" "$3"`, "switch-rollback", resolve, source.TmuxPane, cwd)
+	cmd.Env = append(os.Environ(), "TMUX="+source.TmuxSocket+",0,0")
+	_ = cmd.Run()
+	if err := tmuxCmd(source.TmuxSocket, "respawn-pane", "-k", "-t", source.TmuxPane, "-c", cwd,
+		"-e", "WEZDECK_FORCE_FRESH_SESSION=1", "bash", launcher, profile).Run(); err != nil {
+		return err
+	}
+	stateScript := filepath.Join(repoRoot(), "scripts", "runtime", "attention-state-lib.sh")
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	state := exec.CommandContext(ctx, "bash", "-c", `
+		source "$1"
+		attention_state_evict_session "$2" "$3" "$4" "$5"
+		attention_mark_cleared "$2" "$5" "$4" "$6" "$3"
+	`, "switch-rollback", stateScript, source.TmuxSocket, source.TmuxSession, source.SessionID,
+		source.TmuxPane, target)
+	state.Env = os.Environ()
+	if path := os.Getenv("WEZDECK_ATTENTION_FILE"); path != "" {
+		state.Env = append(state.Env, "WEZDECK_ATTENTION_STATE_PATH="+path, "WEZTERM_ATTENTION_LOCK_FILE="+path+".lock")
+	}
+	return state.Run()
+}
+
+func markInPlaceConversationReplaced(source attentionEntry, target string) error {
+	stateScript := filepath.Join(repoRoot(), "scripts", "runtime", "attention-state-lib.sh")
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "bash", "-c", `source "$1"; attention_mark_cleared "$2" "$3" "$4" "$5" "$6"`,
+		"switch-in-place", stateScript, source.TmuxSocket, source.TmuxPane, target, source.SessionID, source.TmuxSession)
+	cmd.Env = os.Environ()
+	if path := os.Getenv("WEZDECK_ATTENTION_FILE"); path != "" {
+		cmd.Env = append(cmd.Env, "WEZDECK_ATTENTION_STATE_PATH="+path, "WEZTERM_ATTENTION_LOCK_FILE="+path+".lock")
+	}
+	if out, err := cmd.CombinedOutput(); err != nil {
+		return fmt.Errorf("session.switch: record in-place replacement: %w: %s", err, strings.TrimSpace(string(out)))
+	}
+	return nil
 }
 
 func recordSwitchedConversation(target string, source attentionEntry, pane, profile string) error {

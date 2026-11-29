@@ -125,6 +125,12 @@ func historyTargetOpen(id, cwd, profile string, live map[string]attentionEntry) 
 		return false
 	}
 	_, path, cmd, _, runningProfile, alive := paneState(e)
+	if alive && profileFamily(profile) == "codex" {
+		screen, _ := tmuxCmd(e.TmuxSocket, "capture-pane", "-p", "-t", e.TmuxPane).Output()
+		if isCodexConversationLocked(string(screen)) {
+			return false
+		}
+	}
 	if runningProfile == "" && profile == sessionAgentFamily(e) {
 		runningProfile = profile
 	}

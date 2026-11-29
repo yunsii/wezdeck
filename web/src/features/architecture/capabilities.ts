@@ -378,8 +378,8 @@ export const capabilityGroups: Array<CapabilityGroup> = [
       ),
       c(
         'session.switch',
-        '已运行目标直接打开；已归档目标按 ID 在同工作目录新窗格恢复，原会话保持运行',
-        'Open a running target or resume an archived one by ID in a sibling pane of the same worktree',
+        '已运行目标直接打开；已归档目标通常在同工作目录新窗格恢复，刚清空的 Codex 可原窗格切回',
+        'Open a running target, resume archived history in a sibling pane, or switch a just-cleared Codex conversation back in place',
       ),
       c(
         'session.handoff',
