@@ -227,6 +227,8 @@ function CreatingSessionsList({
   )
 }
 
+let savedQuery = ''
+
 export function SessionList({
   selected,
   split = false,
@@ -252,7 +254,11 @@ export function SessionList({
   )
   const previewLabels = useChatPreviewLabels()
   const timeOf = useChatTimeLabel()
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(savedQuery)
+  const updateQuery = (value: string) => {
+    savedQuery = value
+    setQuery(value)
+  }
   const [linksTarget, setLinksTarget] = useState<RepoLinksTarget | null>(null)
   const [linksOpen, setLinksOpen] = useState(false)
   const wide = useIsWide()
@@ -322,7 +328,7 @@ export function SessionList({
               type="button"
               variant="plain"
               className="mt-3 min-h-11 px-3 text-caption text-brand-running"
-              onClick={() => setQuery('')}
+              onClick={() => updateQuery('')}
             >
               {t`Clear search`}
             </Button>
@@ -432,7 +438,7 @@ export function SessionList({
       <h1 className="sr-only">{t({ message: 'Sessions', context: 'nav' })}</h1>
       <StickyBar className="top-0 mx-0 my-0 border-b border-brand-edge bg-brand-surface/95 px-3 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2">
         <div className="flex min-w-0 items-center gap-2">
-          <ChatSearch value={query} onChange={setQuery} />
+          <ChatSearch value={query} onChange={updateQuery} />
           <NewSessionButton />
         </div>
         <ForegroundSyncNotice

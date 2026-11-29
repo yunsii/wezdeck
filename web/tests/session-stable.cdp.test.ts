@@ -207,11 +207,14 @@ describe.runIf(attention)('A session list that holds still', () => {
     const scrollTop = () =>
       page.evaluate(() => document.querySelector('.vt-page')?.scrollTop ?? -1)
     expect(await scrollTop()).toBe(0)
+    await page.getByTestId('chat-search').fill('prompt')
+    await page.getByTestId('chat-search').blur()
 
     await page
       .locator('[data-session=st-c]')
       .evaluate((el: HTMLElement) => el.click())
     await page.waitForURL('**/console/sessions/st-c')
+    const detailScroller = await page.locator('.vt-page').elementHandle()
     await page.evaluate(() => {
       const el = document.querySelector('.vt-page')
       if (el) el.scrollTop = 900
@@ -219,6 +222,8 @@ describe.runIf(attention)('A session list that holds still', () => {
     await expect.poll(scrollTop).toBeGreaterThan(500)
     await page.goBack()
     await page.waitForURL('**/console/sessions?remote=1')
+    expect(await detailScroller.evaluate((el) => el.isConnected)).toBe(false)
+    expect(await page.getByTestId('chat-search').inputValue()).toBe('prompt')
     await expect.poll(scrollTop).toBe(0)
     await page.waitForTimeout(1_100)
     expect(await scrollTop()).toBe(0)
@@ -232,6 +237,8 @@ describe.runIf(attention)('A session list that holds still', () => {
       .locator('[data-session=st-c]')
       .evaluate((el: HTMLElement) => el.click())
     await page.waitForURL('**/console/sessions/st-c')
+    const viewport = page.viewportSize()!
+    await page.setViewportSize({ ...viewport, height: 431 })
     await page.evaluate(() => {
       const el = document.querySelector('.vt-page')
       if (el) el.scrollTop = 900
@@ -259,6 +266,7 @@ describe.runIf(attention)('A session list that holds still', () => {
       requestAnimationFrame(sample)
     })
     await page.goBack()
+    await page.setViewportSize(viewport)
     await page.waitForURL('**/console/sessions?remote=1')
     await expect.poll(scrollTop).toBe(80)
     await expect

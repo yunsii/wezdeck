@@ -1,5 +1,5 @@
 import { useRouter } from '@tanstack/react-router'
-import { useLayoutEffect, useRef } from 'react'
+import { useCallback, useLayoutEffect, useRef } from 'react'
 import type { RefObject } from 'react'
 
 import { trace } from '#/lib/client-trace'
@@ -10,8 +10,8 @@ const isWideViewport = () =>
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(min-width: 768px)').matches
 
-// Android can close the detail's keyboard after the list renders, and that
-// viewport resize can scroll the shared page back to the detail's bottom.
+// Android can close the detail's keyboard after the list renders; keep the
+// saved list position through that viewport resize.
 function settleAfterReturn(el: HTMLDivElement, target: number) {
   let active = true
   let resizeFrame = 0
@@ -75,13 +75,14 @@ function settleAfterReturn(el: HTMLDivElement, target: number) {
 
 export function useSessionListScroll(
   scroller: RefObject<HTMLDivElement | null>,
+  path: string,
 ) {
   const router = useRouter()
   const savedTop = useRef(0)
   const restorePending = useRef(false)
+  const stopSettling = useRef<(() => void) | undefined>(undefined)
 
   useLayoutEffect(() => {
-    let stopSettling: (() => void) | undefined
     const stopSaving = router.subscribe(
       'onBeforeLoad',
       ({ fromLocation, toLocation }) => {
@@ -91,7 +92,7 @@ export function useSessionListScroll(
           isSessionList(toLocation.pathname)
         )
           return
-        stopSettling?.()
+        stopSettling.current?.()
         savedTop.current = scroller.current?.scrollTop ?? 0
         restorePending.current = true
         trace('session-list-scroll-save', {
@@ -101,30 +102,29 @@ export function useSessionListScroll(
         })
       },
     )
-    const stopRestoring = router.subscribe(
-      'onRendered',
-      ({ fromLocation, toLocation }) => {
-        if (!isSessionList(toLocation.pathname) || isWideViewport()) return
-        if (
-          !restorePending.current &&
-          fromLocation &&
-          isSessionList(fromLocation.pathname)
-        )
-          return
-        const el = scroller.current
-        if (!el) return
-        const target = restorePending.current ? savedTop.current : 0
-        el.scrollTop = target
-        restorePending.current = false
-        trace('session-list-scroll-restore', { target, actual: el.scrollTop })
-        stopSettling?.()
-        stopSettling = settleAfterReturn(el, target)
-      },
-    )
     return () => {
-      stopSettling?.()
+      stopSettling.current?.()
       stopSaving()
-      stopRestoring()
     }
   }, [router, scroller])
+
+  return useCallback(
+    (el: HTMLDivElement | null) => {
+      scroller.current = el
+      if (
+        !el ||
+        !restorePending.current ||
+        !isSessionList(path) ||
+        isWideViewport()
+      )
+        return
+      const target = savedTop.current
+      el.scrollTop = target
+      restorePending.current = false
+      trace('session-list-scroll-restore', { target, actual: el.scrollTop })
+      stopSettling.current?.()
+      stopSettling.current = settleAfterReturn(el, target)
+    },
+    [path, scroller],
+  )
 }

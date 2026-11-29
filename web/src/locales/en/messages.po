@@ -402,8 +402,8 @@ msgid "Agent name"
 msgstr "Agent name"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:337
-#: src/features/session-list.tsx:410
+#: src/features/session-list.tsx:343
+#: src/features/session-list.tsx:416
 msgid "Agent sessions"
 msgstr "Agent sessions"
 
@@ -1035,7 +1035,7 @@ msgstr "Clear input"
 #: src/features/console-diagnostics.tsx:143
 #: src/features/repo-links.tsx:300
 #: src/features/session-list.tsx:135
-#: src/features/session-list.tsx:327
+#: src/features/session-list.tsx:333
 #: src/features/ticket-search.tsx:42
 msgid "Clear search"
 msgstr "Clear search"
@@ -2973,7 +2973,7 @@ msgstr "No activity for a while"
 msgid "No activity yet"
 msgstr "No activity yet"
 
-#: src/features/session-list.tsx:332
+#: src/features/session-list.tsx:338
 msgid "No agent sessions are running."
 msgstr "No agent sessions are running."
 
@@ -3070,7 +3070,7 @@ msgstr "No sent messages recorded yet."
 msgid "No session titles recorded yet."
 msgstr "No session titles recorded yet."
 
-#: src/features/session-list.tsx:319
+#: src/features/session-list.tsx:325
 msgid "No sessions match that search."
 msgstr "No sessions match that search."
 
@@ -4115,7 +4115,7 @@ msgstr "Resuming conversation…"
 
 #: src/features/chat-images.tsx:58
 #: src/features/composer-picked.tsx:34
-#: src/features/console-shell.tsx:553
+#: src/features/console-shell.tsx:554
 #: src/features/host-file-sheet.tsx:359
 #: src/features/me-host.tsx:118
 #: src/features/me-terminal.tsx:74
@@ -4442,7 +4442,7 @@ msgstr "Search skills"
 msgid "Search worktrees"
 msgstr "Search worktrees"
 
-#: src/features/console-shell.tsx:435
+#: src/features/console-shell.tsx:436
 msgid "Sections"
 msgstr "Sections"
 
@@ -4621,15 +4621,15 @@ msgstr "Sessions"
 #: src/features/console-shell.tsx:88
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:280
-#: src/features/session-list.tsx:298
-#: src/features/session-list.tsx:432
+#: src/features/session-list.tsx:304
+#: src/features/session-list.tsx:438
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:441
 msgctxt "nav"
 msgid "Sessions"
 msgstr "Sessions"
 
-#: src/features/session-list.tsx:309
+#: src/features/session-list.tsx:315
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 
@@ -4718,7 +4718,7 @@ msgstr "Skills · {count}"
 msgid "Skills this agent was given"
 msgstr "Skills this agent was given"
 
-#: src/features/console-shell.tsx:404
+#: src/features/console-shell.tsx:405
 msgid "Skip to content"
 msgstr "Skip to content"
 
@@ -5239,7 +5239,7 @@ msgstr "This is the last session and the worktree has local changes. Inspect Git
 msgid "This list of shortcuts"
 msgstr "This list of shortcuts"
 
-#: src/features/console-shell.tsx:548
+#: src/features/console-shell.tsx:549
 msgid "This page hit a rendering error. The rest of the console is still available."
 msgstr "This page hit a rendering error. The rest of the console is still available."
 
@@ -5870,7 +5870,7 @@ msgstr "WebSocket relay"
 #: src/features/console-shell.tsx:347
 #: src/features/console-shell.tsx:349
 #: src/features/console-shell.tsx:350
-#: src/features/console-shell.tsx:498
+#: src/features/console-shell.tsx:499
 #: src/features/session-skills.tsx:45
 msgid "WezDeck"
 msgstr "WezDeck"

@@ -279,7 +279,7 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
     sessions: unreadChatCount(sessions.data?.sessions ?? []),
   }
   const scroller = useRef<HTMLDivElement>(null)
-  useSessionListScroll(scroller)
+  const scrollerRef = useSessionListScroll(scroller, location)
   const router = useRouter()
   const goToTab = useGoToTab()
   // sections are first-level pages: they hold the first history entry only
@@ -387,7 +387,8 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
           </nav>
         </aside>
         <div
-          ref={scroller}
+          key={chat ? 'session-detail' : 'console'}
+          ref={scrollerRef}
           // a size container: the split pages size their list and pane in
           // cqh, this column's real height — 100dvh could run taller in the
           // installed app (see the shell's fixed inset-0 note) and cut the
