@@ -1,13 +1,14 @@
 // Unified circular agent avatar used across the chat list (36-40 px),
 // agent settings (36-44 px) and form selectors (24 px).
-// Corner slots share the former status-dot size (10-12px) and a 1px surface ring:
+// Corner slots share the former status-dot size (10-12px); the unavailable
+// mark is a bare red disk, while status and backend keep a 1px surface ring.
 //   · top-left  — agent turn status (solid color); idle = empty
 //   · top-right — unavailable profile warning
 //   · bottom-right — backend / profile badge (kimi, gateway, …), scaled cleanly
 //                    down for compact (<= 28 px) form selectors
 // Brand marks share one circular geometry, inner optical scale (~64 %) and
 // subtle inset hairline so every agent stays crisp on both light and dark ink.
-import { Bot, CircleAlert } from 'lucide-react'
+import { Bot, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import agyIcon from '#/assets/icons/agents/agy.png'
@@ -345,10 +346,10 @@ export function AgentAvatar({
         <span
           data-testid="agent-unavailable-badge"
           aria-hidden
-          className="pointer-events-none absolute -top-0.5 -right-0.5 grid place-items-center rounded-full bg-brand-error text-white ring-1 ring-brand-surface"
+          className="pointer-events-none absolute -top-0.5 -right-0.5 grid place-items-center rounded-full bg-brand-error text-white"
           style={{ width: badgePx, height: badgePx }}
         >
-          <CircleAlert size={Math.round(badgePx * 0.75)} strokeWidth={2.1} />
+          <X size={Math.round(badgePx * 0.65)} strokeWidth={2.6} />
         </span>
       ) : null}
       {badge ? <ProfileBadge badge={badge} size={badgePx} /> : null}

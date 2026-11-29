@@ -95,9 +95,13 @@ describe('AgentAvatar', () => {
     expect(html).toContain('unavailable: Current service issue')
     expect(html).toContain('data-testid="agent-unavailable-badge"')
     expect(html).toContain('-top-0.5 -right-0.5')
-    expect(html).toContain(
-      'bg-brand-error text-white ring-1 ring-brand-surface',
-    )
+    const warning =
+      html.match(
+        /<span[^>]*data-testid="agent-unavailable-badge"[^>]*>/,
+      )?.[0] ?? ''
+    expect(warning).toContain('bg-brand-error text-white')
+    expect(warning).not.toContain('ring-')
+    expect(html).toContain('lucide-x')
     expect(html).toContain('width:12px;height:12px')
     expect(html).toContain('data-badge="gateway"')
     expect(html).toContain('data-tone="done"')
