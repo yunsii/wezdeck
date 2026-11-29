@@ -14,6 +14,18 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 // land directly at the bottom.
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 
+function stickyTextOffset(node: Element) {
+  const summaryText = node
+    .closest('.overflow-y-auto')!
+    .querySelector('.sticky-summary-text')!
+  const style = getComputedStyle(node)
+  return (
+    summaryText.getBoundingClientRect().left -
+    node.getBoundingClientRect().left -
+    parseFloat(style.paddingLeft)
+  )
+}
+
 describe('Opening a session lands on a long latest reply only when newly done', () => {
   let browser: Browser
   beforeAll(async () => {
@@ -138,6 +150,9 @@ describe('Opening a session lands on a long latest reply only when newly done', 
           (node) => getComputedStyle(node.parentElement!).backgroundColor,
         ),
       ).toBe('rgba(0, 0, 0, 0)')
+      expect(Math.abs(await original.evaluate(stickyTextOffset))).toBeLessThan(
+        1,
+      )
       const handoff = await original.evaluate(async (node) => {
         const scroll = node.closest<HTMLElement>('.overflow-y-auto')!
         const summary = scroll.querySelector(

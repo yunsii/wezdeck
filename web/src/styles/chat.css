@@ -153,10 +153,6 @@
   opacity: var(--sticky-summary-text-opacity, 1);
 }
 
-.sticky-summary-arrow {
-  opacity: calc(0.6 * var(--sticky-summary-text-opacity, 1));
-}
-
 [data-sticky-source] {
   opacity: var(--sticky-source-opacity, 0);
   visibility: var(--sticky-source-visibility, hidden);

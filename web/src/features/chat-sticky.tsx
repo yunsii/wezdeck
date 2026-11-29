@@ -6,7 +6,6 @@
 // on screen. The bar sits in a zero-height sticky box, so showing or hiding
 // it never moves the thread.
 import { useLingui } from '@lingui/react/macro'
-import { CornerLeftUp } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { trace } from '#/lib/client-trace'
@@ -285,13 +284,8 @@ export function StickyPrompt({
             // the user's own bubble, folded to one line (same fill, ink,
             // radius and size): it used to be a dark bordered strip that
             // read as a different thing from the message it points back to
-            className="flex h-10 w-full items-center gap-2 rounded-xl message-user bg-(--message-user-bg) px-3.5 text-left text-body text-(color:--message-user-text) shadow-[0_8px_20px_-12px_rgb(0_0_0/0.45)]"
+            className="flex h-10 w-full items-center rounded-xl message-user bg-(--message-user-bg) px-3.5 text-left text-body text-(color:--message-user-text) shadow-[0_8px_20px_-12px_rgb(0_0_0/0.45)]"
           >
-            <CornerLeftUp
-              size={15}
-              aria-hidden
-              className="sticky-summary-arrow shrink-0"
-            />
             <span className="sticky-summary-text min-w-0 flex-1 truncate">
               {text}
             </span>
