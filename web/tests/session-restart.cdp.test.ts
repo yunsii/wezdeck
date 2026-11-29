@@ -1,4 +1,5 @@
 // covers: web/src/features/session-header.tsx web/src/features/session-restart.tsx web/src/features/session-key-panel.tsx
+// covers: web/src/features/session-commands.tsx web/src/features/session-actions.tsx
 // covers: web/src/features/session-handoff.tsx web/src/features/console-sessions.tsx
 // covers: web/src/features/session-run-action.ts
 // covers: web/src/features/session-follow.ts
@@ -21,6 +22,7 @@ import {
   finishSessionLifecycleFrames,
   startSessionLifecycleFrames,
 } from './session-lifecycle-frames'
+import { confirmNewConversationToastFlow } from './session-new-toast-capture'
 
 // 按键 › 重启会话 / 新开会话 (session-restart.tsx → relay session.restart).
 // The test stack's stand-in for session-restart.sh only records each call
@@ -117,60 +119,6 @@ async function checkWebRestartKey(
   await expect.poll(calls, { timeout: 10_000 }).toHaveLength(1)
   expect(calls()[0]).toBe(`--pane ${pane} --agent claude`)
   expect(page.url()).toBe(url)
-}
-
-async function confirmNewConversationToastFlow(page: Page) {
-  await page.evaluate(() => {
-    const labels = [
-      '正在当前 agent 中开始新对话',
-      '新对话已开始',
-      '已发送命令 /new',
-      '这个窗格已切换会话，已跟过去',
-    ]
-    const samples: Array<Array<string>> = []
-    const record = () => {
-      const active = [...document.querySelectorAll('[data-sonner-toast]')]
-        .map((node) => node.textContent)
-        .filter((text) => labels.some((label) => text.includes(label)))
-      samples.push(active)
-    }
-    const observer = new MutationObserver(record)
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-    })
-    record()
-    ;(
-      window as Window & {
-        __newToastCapture?: {
-          samples: typeof samples
-          observer: MutationObserver
-        }
-      }
-    ).__newToastCapture = { samples, observer }
-  })
-  await page.locator('[data-restart-confirm]').click()
-  await page.getByText('新对话已开始').waitFor({ timeout: 10_000 })
-  expect(await page.getByText('已发送命令 /new').count()).toBe(0)
-  const samples = await page.evaluate(() => {
-    const capture = (
-      window as Window & {
-        __newToastCapture?: {
-          samples: Array<Array<string>>
-          observer: MutationObserver
-        }
-      }
-    ).__newToastCapture!
-    capture.observer.disconnect()
-    return capture.samples
-  })
-  expect(
-    samples.some((sample) =>
-      sample.some((text) => text.includes('正在当前 agent 中开始新对话')),
-    ),
-  ).toBe(true)
-  expect(Math.max(...samples.map((sample) => sample.length))).toBe(1)
 }
 
 async function checkInterrupt(
@@ -366,6 +314,11 @@ describe.runIf(attention && devicesFile && stack)(
         dialogs++
         void dialog.dismiss()
       })
+      await openKeys()
+      await page.getByRole('button', { name: '切换会话' }).click()
+      await page.getByTestId('resume-sheet').waitFor()
+      await page.getByText('此工作目录中没有更早的会话').waitFor()
+      await page.keyboard.press('Escape')
       await openKeys()
       const confirm = page.getByTestId('session-restart-confirm')
       const shell = page.getByTestId('session-actions-sheet')

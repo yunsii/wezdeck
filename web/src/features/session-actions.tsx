@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro'
-import { Square } from 'lucide-react'
+import { History, Square } from 'lucide-react'
 
 import { Button } from '#/components/ui/button'
 import { Disclosure } from '#/components/ui/disclosure'
@@ -18,6 +18,7 @@ export function SessionActionsSheet({
   onOpenChange,
   onRun,
   onNewConversation,
+  onSwitchConversation,
 }: {
   id: string
   agent?: string
@@ -30,6 +31,7 @@ export function SessionActionsSheet({
     args: Record<string, unknown>,
   ) => Promise<boolean>
   onNewConversation: () => Promise<boolean>
+  onSwitchConversation: () => void
 }) {
   const { t } = useLingui()
   const close = () => onOpenChange(false)
@@ -65,6 +67,19 @@ export function SessionActionsSheet({
           onRestart={(fresh) => onRun('session.restart', { fresh })}
           onDone={close}
         />
+        <Button
+          variant="plain"
+          type="button"
+          disabled={disabled}
+          onClick={() => {
+            close()
+            onSwitchConversation()
+          }}
+          className="flex min-h-11 items-center gap-3 border-t border-brand-edge px-2 text-left text-body"
+        >
+          <History size={17} aria-hidden />
+          {t`Switch conversation`}
+        </Button>
         <Disclosure
           title={t`Terminal keys`}
           className="border-t border-brand-edge"

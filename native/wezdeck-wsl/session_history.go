@@ -1,14 +1,7 @@
 package main
 
-// `session.history {id}` (read): earlier Claude conversations of the same
-// project, for the phone's 恢复会话 sheet — Claude's own /resume picker is a
-// TUI list a phone cannot drive. The phone sends `/resume <id>` into the
-// pane; the SessionStart resume hook then marks the old session cleared_to
-// the resumed one and the page follows (docs/remote-sessions.md).
-//
-// The project is the directory of this session's transcript, or — a fresh
-// session after /new has none yet — the pane's cwd in Claude's encoding
-// (every non-alphanumeric becomes "-"). Newest first, at most historyMax.
+// `session.history {id}` lists earlier conversations of the same agent profile
+// and checkout. The current pane remains available when one is resumed.
 
 import (
 	"bufio"
@@ -24,11 +17,13 @@ import (
 const historyMax = 30
 
 type historyItem struct {
-	ID     string `json:"id"`
-	Title  string `json:"title,omitempty"`
-	Prompt string `json:"prompt,omitempty"` // first human message
-	At     int64  `json:"at"`               // last turn (ms)
-	Open   bool   `json:"open,omitempty"`   // listed right now (a pane runs it)
+	ID          string `json:"id"`
+	Title       string `json:"title,omitempty"`
+	Prompt      string `json:"prompt,omitempty"` // first human message
+	At          int64  `json:"at"`               // last turn (ms)
+	Open        bool   `json:"open,omitempty"`   // listed right now (a pane runs it)
+	CanSwitch   bool   `json:"can_switch"`
+	Unavailable string `json:"unavailable,omitempty"`
 }
 
 var nonAlnum = regexp.MustCompile(`[^A-Za-z0-9]`)
@@ -48,30 +43,16 @@ func sessionHistory(args json.RawMessage) (any, error) {
 	if !ok {
 		return nil, errors.New("session not found (ended or not tracked)")
 	}
-	dir := ""
-	if path, agent := findTranscript(a.ID); path != "" {
-		if agent != "claude" {
-			return nil, errors.New("only Claude sessions can be resumed from here")
-		}
-		dir = filepath.Dir(path)
-	} else if _, cwd, _, _, _, alive := paneState(e); alive && cwd != "" {
-		home, _ := os.UserHomeDir()
-		root := filepath.Join(home, ".claude")
-		for _, candidate := range []string{
-			filepath.Join(home, ".config", "claude-profiles", "kimi-home"),
-			filepath.Join(home, ".config", "claude-profiles", "home"),
-		} {
-			if matches, _ := filepath.Glob(filepath.Join(candidate, "projects", nonAlnum.ReplaceAllString(cwd, "-"), "*.jsonl")); len(matches) > 0 {
-				root = candidate
-				break
-			}
-		}
-		dir = filepath.Join(root, "projects", nonAlnum.ReplaceAllString(cwd, "-"))
+	_, cwd, _, _, profile, alive := paneState(e)
+	if !alive || cwd == "" {
+		return nil, errors.New("session pane is unavailable")
 	}
-	if dir == "" {
-		return map[string]any{"v": 1, "ok": true, "sessions": []historyItem{}}, nil
+	_, recent, err := readAttentionDoc()
+	if err != nil {
+		return nil, err
 	}
-	return map[string]any{"v": 1, "ok": true, "sessions": projectHistory(dir, a.ID, live)}, nil
+	return map[string]any{"v": 1, "ok": true,
+		"sessions": historyForWorktree(e, cwd, profile, live, recent)}, nil
 }
 
 func projectHistory(dir, current string, live map[string]attentionEntry) []historyItem {

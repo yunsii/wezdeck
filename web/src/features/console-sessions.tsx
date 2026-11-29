@@ -397,6 +397,7 @@ export function SessionDetail({ id }: { id: string }) {
           onNewConversation={() =>
             send({ text: '/new', attachments: [], note: '' })
           }
+          onSwitchConversation={resume.open}
           onTicketUse={
             !readOnly ? (payload) => composer.appendPayload(payload) : undefined
           }

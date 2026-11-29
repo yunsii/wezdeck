@@ -75,9 +75,9 @@ export function RestartActions({
       >
         <p className="px-1 text-caption text-brand-muted">
           {asking === 'new'
-            ? t`Start a new conversation in the current agent without restarting its process. The current conversation stays available in Resume.`
+            ? t`Start a new conversation in the current agent without restarting its process. The current conversation stays available in Switch conversation.`
             : fresh
-              ? t`End this agent process and start a blank conversation in the same pane (the desk's Ctrl+Shift+n). The current conversation is kept: Resume a conversation finds it.`
+              ? t`End this agent process and start a blank conversation in the same pane (the desk's Ctrl+Shift+n). The current conversation stays available in Switch conversation.`
               : t`Restart this session's pane on the computer; the agent resumes this conversation (the desk's F5).`}
         </p>
         <div className="grid grid-cols-2 gap-2">

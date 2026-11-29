@@ -1,0 +1,158 @@
+package main
+
+import (
+	"bufio"
+	"encoding/json"
+	"io"
+	"net/url"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+)
+
+type historyCandidate struct {
+	id     string
+	path   string
+	info   os.FileInfo
+	prompt string
+}
+
+func historyForWorktree(current attentionEntry, cwd, profile string, live map[string]attentionEntry, recent []recentEntry) []historyItem {
+	home, _ := os.UserHomeDir()
+	agent := sessionAgentFamily(current)
+	if profile == "" {
+		profile = agent
+	}
+	paths := make(map[string]historyCandidate)
+	add := func(id, path, prompt string) {
+		if id == current.SessionID || !sessionIDPattern.MatchString(id) || sessionWasClosed(id) || path == "" {
+			return
+		}
+		info, err := os.Stat(path)
+		if err == nil && info.Mode().IsRegular() && info.Size() > 0 {
+			paths[id] = historyCandidate{id: id, path: path, info: info, prompt: prompt}
+		}
+	}
+	switch agent {
+	case "claude":
+		root := filepath.Join(home, ".claude")
+		switch profile {
+		case "claude_kimi":
+			root = filepath.Join(home, ".config", "claude-profiles", "kimi-home")
+		case "claude_sub2api":
+			root = filepath.Join(home, ".config", "claude-profiles", "home")
+		}
+		dir := filepath.Join(root, "projects", nonAlnum.ReplaceAllString(cwd, "-"))
+		for _, path := range globHistory(filepath.Join(dir, "*.jsonl")) {
+			add(strings.TrimSuffix(filepath.Base(path), ".jsonl"), path, "")
+		}
+	case "codex":
+		root := filepath.Join(home, ".codex", "sessions")
+		_ = filepath.WalkDir(root, func(path string, entry os.DirEntry, err error) error {
+			if err != nil || entry.IsDir() || !strings.HasPrefix(entry.Name(), "rollout-") || !strings.HasSuffix(entry.Name(), ".jsonl") {
+				return nil
+			}
+			id := codexIDFromRollout(path)
+			if codexRolloutCwd(path) == cwd {
+				add(id, path, "")
+			}
+			return nil
+		})
+	case "grok":
+		pattern := filepath.Join(home, ".grok", "sessions", url.PathEscape(cwd), "*", "chat_history.jsonl")
+		for _, path := range globHistory(pattern) {
+			add(filepath.Base(filepath.Dir(path)), path, "")
+		}
+	case "agy":
+		for _, row := range recent {
+			if row.TmuxSocket == current.TmuxSocket && row.TmuxSession == current.TmuxSession &&
+				row.TmuxPane == current.TmuxPane &&
+				(current.WindowName == "" || row.WindowName == current.WindowName) &&
+				(current.GitBranch == "" || row.GitBranch == current.GitBranch) {
+				path, foundAgent := findTranscript(row.SessionID)
+				if foundAgent == "agy" {
+					add(row.SessionID, path, row.LastUserPrompt)
+				}
+			}
+		}
+	}
+	candidates := make([]historyCandidate, 0, len(paths))
+	for _, candidate := range paths {
+		candidates = append(candidates, candidate)
+	}
+	sort.Slice(candidates, func(i, j int) bool { return candidates[i].info.ModTime().After(candidates[j].info.ModTime()) })
+	if len(candidates) > 100 {
+		candidates = candidates[:100]
+	}
+	profileErr := validateNewSessionAgent(profile, false)
+	items := make([]historyItem, 0, len(candidates))
+	for _, candidate := range candidates {
+		open := historyTargetOpen(candidate.id, cwd, profile, live)
+		item := historyItem{ID: candidate.id, Title: readSessionTitle(candidate.path, agent),
+			Prompt: candidate.prompt, At: lastTurnAt(candidate.path, agent), Open: open,
+			CanSwitch: open || profileErr == nil}
+		if item.At == 0 {
+			item.At = candidate.info.ModTime().UnixMilli()
+		}
+		if agent == "claude" && item.Prompt == "" {
+			item.Prompt = firstClaudePrompt(candidate.path)
+		}
+		if !item.CanSwitch {
+			item.Unavailable = "agent profile unavailable"
+		}
+		items = append(items, item)
+	}
+	sort.Slice(items, func(i, j int) bool { return items[i].At > items[j].At })
+	if len(items) > historyMax {
+		items = items[:historyMax]
+	}
+	return items
+}
+
+func globHistory(pattern string) []string {
+	paths, _ := filepath.Glob(pattern)
+	return paths
+}
+
+func historyTargetOpen(id, cwd, profile string, live map[string]attentionEntry) bool {
+	e, ok := live[id]
+	if !ok {
+		return false
+	}
+	_, path, cmd, _, runningProfile, alive := paneState(e)
+	if runningProfile == "" && profile == sessionAgentFamily(e) {
+		runningProfile = profile
+	}
+	return alive && path == cwd && runningProfile == profile && isAgentPane(cmd, e)
+}
+
+func codexIDFromRollout(path string) string {
+	name := strings.TrimSuffix(filepath.Base(path), ".jsonl")
+	if len(name) < 36 {
+		return ""
+	}
+	return name[len(name)-36:]
+}
+
+func codexRolloutCwd(path string) string {
+	f, err := os.Open(path)
+	if err != nil {
+		return ""
+	}
+	defer f.Close()
+	line, err := bufio.NewReader(io.LimitReader(f, 64<<10)).ReadBytes('\n')
+	if err != nil && err != io.EOF {
+		return ""
+	}
+	var meta struct {
+		Type    string `json:"type"`
+		Payload struct {
+			Cwd string `json:"cwd"`
+		} `json:"payload"`
+	}
+	if json.Unmarshal(line, &meta) != nil || meta.Type != "session_meta" {
+		return ""
+	}
+	return meta.Payload.Cwd
+}

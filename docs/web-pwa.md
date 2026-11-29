@@ -166,7 +166,8 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    still refreshes the page (terminal `F5` restarts the pane).
    `c` opens the full 新会话 flow for creating or reusing a worktree,
    and the header's 会话操作 Sheet exposes both same-pane actions on touch
-   screens: 新对话 (`/new`, current agent process) and 新进程 (fresh process).
+   screens: 新对话 (`/new`, current agent process), 新进程 (fresh process),
+   and 切换会话 (open a running session or resume archived history in a sibling pane).
    `Alt+J/K/L` jump like the terminal and `Alt+G` / `Alt+X` / `Alt+/` open the
    picker. Every key is listed in one place, `console-keys.tsx`, shown by
    `?` or the sidebar's 快捷键 entry with the terminal's key for the same

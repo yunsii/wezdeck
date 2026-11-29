@@ -240,8 +240,8 @@ export const capabilityGroups: Array<CapabilityGroup> = [
       ),
       c(
         'session.history',
-        '同一项目里更早的 Claude 会话，供「恢复会话」选择',
-        'Earlier Claude conversations of the project, for 恢复会话',
+        '同一工作目录里可验证归属的历史会话，供「切换会话」选择',
+        'Verified earlier conversations in this worktree, for Switch conversation',
       ),
       c(
         'session.git',
@@ -375,6 +375,11 @@ export const capabilityGroups: Array<CapabilityGroup> = [
         'session.restart',
         '重启会话所在窗格（等同终端 F5，agent 恢复原会话）或新开全新进程（等同 Ctrl+Shift+n）',
         'Respawn the session pane (the desk F5: the agent resumes) or start a blank agent process (Ctrl+Shift+n)',
+      ),
+      c(
+        'session.switch',
+        '已运行目标直接打开；已归档目标按 ID 在同工作目录新窗格恢复，原会话保持运行',
+        'Open a running target or resume an archived one by ID in a sibling pane of the same worktree',
       ),
       c(
         'session.handoff',

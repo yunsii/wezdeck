@@ -7,14 +7,17 @@
 // transcripts and hooks (native/wezdeck-wsl/session_history.go), nothing is
 // read off the screen.
 import { useLingui } from '@lingui/react/macro'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 
 import { Button } from '#/components/ui/button'
 import { Sheet } from '#/components/ui/sheet'
-import { hostRead } from '#/lib/runtime-client'
+import { useLocale } from '#/lib/locale-context'
+import { hostRead, hostWrite } from '#/lib/runtime-client'
 import { cn } from '#/lib/utils'
 import type { Outgoing } from './session-composer'
+import { detailKey, readDetail } from './session-detail-read'
 
 type HistoryItem = {
   id: string
@@ -22,6 +25,8 @@ type HistoryItem = {
   prompt?: string
   at: number
   open?: boolean
+  can_switch: boolean
+  unavailable?: string
 }
 
 /** the bare `/resume` (no session named): the sheet, not the TUI picker */
@@ -46,7 +51,48 @@ export function useResumeSheet(
   agent?: string,
 ) {
   const { t } = useLingui()
+  const client = useQueryClient()
+  const navigate = useNavigate()
+  const { locale } = useLocale()
   const [open, setOpen] = useState(false)
+  const [switching, setSwitching] = useState('')
+  const [error, setError] = useState('')
+  const onPick = async (item: HistoryItem) => {
+    if (!item.can_switch || switching) return
+    setSwitching(item.id)
+    setError('')
+    try {
+      if (!item.open) {
+        const reply = (await hostWrite('session.switch', {
+          id,
+          target: item.id,
+        })) as { session_id?: string }
+        if (reply.session_id !== item.id)
+          throw new Error(t`The requested conversation did not start`)
+      }
+      if (!item.open) {
+        const key = detailKey(item.id)
+        client.removeQueries({ queryKey: key, exact: true })
+        await Promise.race([
+          client.prefetchQuery({
+            queryKey: key,
+            queryFn: () => readDetail(client, item.id),
+          }),
+          new Promise((resolve) => setTimeout(resolve, 1_000)),
+        ])
+      }
+      void client.invalidateQueries({ queryKey: ['remote', 'sessions'] })
+      await navigate({
+        to: '/{-$locale}/console/sessions/$id',
+        params: { locale: locale === 'en' ? undefined : locale, id: item.id },
+      })
+      setOpen(false)
+    } catch (cause) {
+      setError((cause as Error).message)
+    } finally {
+      setSwitching('')
+    }
+  }
   const onSend = (message: Outgoing) => {
     if (isBareResume(message.text)) {
       setOpen(true)
@@ -70,10 +116,9 @@ export function useResumeSheet(
         id={id}
         open={open}
         onOpenChange={setOpen}
-        onPick={(target) => {
-          setOpen(false)
-          void send({ text: `/resume ${target}`, attachments: [], note: '' })
-        }}
+        onPick={(item) => void onPick(item)}
+        switching={switching}
+        error={error}
       />
     ),
   }
@@ -97,11 +142,15 @@ function ResumeSheet({
   open,
   onOpenChange,
   onPick,
+  switching,
+  error,
 }: {
   id: string
   open: boolean
   onOpenChange: (open: boolean) => void
-  onPick: (id: string) => void
+  onPick: (item: HistoryItem) => void
+  switching: string
+  error: string
 }) {
   const { t } = useLingui()
   const ago = useAgo()
@@ -121,13 +170,18 @@ function ResumeSheet({
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title={t`Resume a conversation`}
+      title={t`Switch conversation`}
       testId="resume-sheet"
       write
     >
       <p className="px-1 pb-2 text-caption text-brand-label">
-        {t`Earlier conversations of this project. The pane switches to the one you pick; this page follows.`}
+        {t`Earlier conversations in this worktree. Running ones open directly; archived ones resume in a new pane.`}
       </p>
+      {error ? (
+        <p role="alert" className="pb-2 text-caption text-brand-error">
+          {error}
+        </p>
+      ) : null}
       {history.isPending ? (
         <p className="py-6 text-center text-caption text-brand-muted">{t`Loading…`}</p>
       ) : history.isError ? (
@@ -136,7 +190,7 @@ function ResumeSheet({
         </p>
       ) : items.length === 0 ? (
         <p className="py-6 text-center text-caption text-brand-muted">
-          {t`No earlier conversations in this project`}
+          {t`No earlier conversations in this worktree`}
         </p>
       ) : (
         <ul className="grid gap-1.5 pb-2">
@@ -145,9 +199,9 @@ function ResumeSheet({
               <Button
                 variant="plain"
                 type="button"
-                disabled={item.open}
+                disabled={!item.can_switch || Boolean(switching)}
                 data-resume={item.id}
-                onClick={() => onPick(item.id)}
+                onClick={() => onPick(item)}
                 className="grid w-full gap-0.5 rounded-xl bg-brand-surface px-3.5 py-2.5 text-left disabled:opacity-50"
               >
                 <span className="flex min-w-0 items-baseline justify-between gap-3">
@@ -160,12 +214,21 @@ function ResumeSheet({
                     {item.title || t`Untitled session`}
                   </span>
                   <span className="shrink-0 text-meta text-brand-label">
-                    {item.open ? t`open in a pane` : ago(item.at)}
+                    {switching === item.id
+                      ? t`Resuming conversation…`
+                      : item.open
+                        ? t`open in a pane`
+                        : ago(item.at)}
                   </span>
                 </span>
                 {item.prompt ? (
                   <span className="line-clamp-2 text-caption text-brand-muted">
                     {item.prompt}
+                  </span>
+                ) : null}
+                {!item.can_switch ? (
+                  <span className="text-caption text-brand-muted">
+                    {t`Agent unavailable`}
                   </span>
                 ) : null}
               </Button>

@@ -120,6 +120,8 @@ func runWriteAction(action string, args json.RawMessage, via, device string, log
 		result, err = deleteGroupedSession(args)
 	case "session.restart":
 		result, err = restartSession(args)
+	case "session.switch":
+		result, err = switchConversation(args)
 	case "session.handoff":
 		result, err = startSessionHandoff(args)
 	case "session.autotitle.update":

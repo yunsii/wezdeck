@@ -196,6 +196,7 @@ export function SessionHeader({
   canWrite,
   onRun,
   onNewConversation,
+  onSwitchConversation,
   onTicketUse,
 }: {
   id: string
@@ -211,6 +212,7 @@ export function SessionHeader({
     args: Record<string, unknown>,
   ) => Promise<boolean>
   onNewConversation: () => Promise<boolean>
+  onSwitchConversation: () => void
   onTicketUse?: (payload: MessagePayload) => void
 }) {
   const { t } = useLingui()
@@ -399,6 +401,7 @@ export function SessionHeader({
             onOpenChange={setActionsOpen}
             onRun={onRun}
             onNewConversation={onNewConversation}
+            onSwitchConversation={onSwitchConversation}
           />
         </>
       ) : null}
