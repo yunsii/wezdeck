@@ -45,19 +45,24 @@ func startGroupedSession(id, agent, prompt, groupName string) (any, error) {
 }
 
 func startGroupedSessionWithDebug(id, agent, prompt, groupName string, debugUnavailable bool) (any, error) {
+	return startGroupedSessionWithAttachments(id, agent, prompt, groupName, nil, debugUnavailable)
+}
+
+func startGroupedSessionWithAttachments(id, agent, prompt, groupName string, attachments []string, debugUnavailable bool) (any, error) {
 	entry, repo, tree, err := sessionGroupTarget(id)
 	if err != nil {
 		return nil, err
 	}
 	now := time.Now()
 	outboxRec, _ := outboxRecordStart(sentRecord{
-		Kind:      "session_new",
-		RepoKey:   repo,
-		RepoLabel: repoLabelFor(repo),
-		Worktree:  tree,
-		Agent:     profileFamily(agent),
-		Text:      prompt,
-		Status:    "pasting",
+		Kind:        "session_new",
+		RepoKey:     repo,
+		RepoLabel:   repoLabelFor(repo),
+		Worktree:    tree,
+		Agent:       profileFamily(agent),
+		Text:        prompt,
+		Attachments: attachments,
+		Status:      "pasting",
 	})
 	job := &newSessionJob{
 		ID:           newDiagID(),

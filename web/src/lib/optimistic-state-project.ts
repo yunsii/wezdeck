@@ -8,9 +8,10 @@ export const SESSION_SEND_TTL_MS = 15_000
 export const SESSION_PROMPT_TTL_MS = 15_000
 export const SESSION_CLEAR_TTL_MS = 10_000
 export const SESSION_INTERRUPT_TTL_MS = 10_000
+export const SESSION_RESTART_TTL_MS = 15_000
 
 export type SessionOptimisticKind =
-  'send' | 'prompt-submit' | 'prompt-cancel' | 'clear' | 'interrupt'
+  'send' | 'prompt-submit' | 'prompt-cancel' | 'clear' | 'interrupt' | 'restart'
 
 export type SessionOptimistic = {
   id: string
@@ -179,6 +180,8 @@ export function isSessionDetailOverlaySettled(
         : 'active'
     case 'interrupt':
       return !serverBusy || server.interrupted === true ? 'settled' : 'active'
+    case 'restart':
+      return server.restart_pending ? 'settled' : 'active'
   }
 }
 
@@ -213,6 +216,8 @@ export function isSessionCardOverlaySettled(
       return row.status === 'idle' && !row.waiting_kind ? 'settled' : 'active'
     case 'interrupt':
       return !rowBusy ? 'settled' : 'active'
+    case 'restart':
+      return row.restart_pending ? 'settled' : 'active'
   }
 }
 
@@ -289,6 +294,13 @@ export function applySessionDetailOverlay(
         running_kind: undefined,
         interrupted: true,
       }
+    case 'restart':
+      return {
+        ...detail,
+        restart_pending: true,
+        status: 'idle',
+        running_kind: undefined,
+      }
   }
 }
 
@@ -325,6 +337,8 @@ export function applySessionsListOverlay<
             : row.last_prompt,
         ts: Math.max(row.ts, overlay.createdAt),
       })
+    } else if (overlay.kind === 'restart') {
+      sessions.push({ ...row, restart_pending: true, status: 'idle' })
     } else {
       sessions.push({
         ...row,

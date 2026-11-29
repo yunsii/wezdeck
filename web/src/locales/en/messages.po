@@ -658,6 +658,8 @@ msgstr "assumptions challenged"
 msgid "At the desk: {host}"
 msgstr "At the desk: {host}"
 
+#: src/features/session-new-composer.tsx:144
+#: src/features/session-new-composer.tsx:145
 #: src/features/ticket-quick-form.tsx:89
 #: src/features/ticket-quick-form.tsx:90
 msgid "Attach images"
@@ -1006,7 +1008,7 @@ msgstr "Child tickets"
 msgid "Children"
 msgstr "Children"
 
-#: src/features/session-new.tsx:317
+#: src/features/session-new.tsx:335
 msgid "Choose an agent"
 msgstr "Choose an agent"
 
@@ -1498,7 +1500,7 @@ msgstr "Counted: {other} calls + {wsIn} incoming WebSocket messages ÷ 20 (≈ {
 msgid "Create & start headless run"
 msgstr "Create & start headless run"
 
-#: src/features/session-new-composer.tsx:122
+#: src/features/session-new-composer.tsx:176
 msgid "Create session"
 msgstr "Create session"
 
@@ -1541,7 +1543,7 @@ msgstr "Critical host resource pressure"
 msgid "Critical resource pressure"
 msgstr "Critical resource pressure"
 
-#: src/features/session-new-composer.tsx:113
+#: src/features/session-new-composer.tsx:166
 msgid "Ctrl/⌘+Enter to send"
 msgstr "Ctrl/⌘+Enter to send"
 
@@ -1893,7 +1895,7 @@ msgstr "Enter"
 msgid "Enter key"
 msgstr "Enter key"
 
-#: src/features/session-new-composer.tsx:112
+#: src/features/session-new-composer.tsx:165
 msgid "Enter to send · Shift+Enter for newline"
 msgstr "Enter to send · Shift+Enter for newline"
 
@@ -2912,7 +2914,7 @@ msgstr "New line"
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:428
 #: src/features/session-new-job.tsx:428
-#: src/features/session-new.tsx:189
+#: src/features/session-new.tsx:203
 msgid "New session"
 msgstr "New session"
 
@@ -2920,11 +2922,11 @@ msgstr "New session"
 msgid "New session (a worktree and an agent)"
 msgstr "New session (a worktree and an agent)"
 
-#: src/features/session-new.tsx:182
+#: src/features/session-new.tsx:196
 msgid "New session (c)"
 msgstr "New session (c)"
 
-#: src/features/session-new.tsx:339
+#: src/features/session-new.tsx:357
 msgid "New session group"
 msgstr "New session group"
 
@@ -4068,7 +4070,7 @@ msgstr "Repository agent settings could not be read on the host. Saving is unava
 #~ msgid "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
 #~ msgstr "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
 
-#: src/features/session-new.tsx:431
+#: src/features/session-new.tsx:454
 msgid "Repository agent settings could not be read. Select an agent explicitly."
 msgstr "Repository agent settings could not be read. Select an agent explicitly."
 
@@ -6011,7 +6013,7 @@ msgstr "What already exists"
 msgid "What confirming starts"
 msgstr "What confirming starts"
 
-#: src/features/session-new-composer.tsx:65
+#: src/features/session-new-composer.tsx:84
 msgid "What do you want to solve?"
 msgstr "What do you want to solve?"
 
@@ -6019,7 +6021,7 @@ msgstr "What do you want to solve?"
 msgid "What it solves"
 msgstr "What it solves"
 
-#: src/features/session-new-composer.tsx:106
+#: src/features/session-new-composer.tsx:137
 msgid "What should it work on?"
 msgstr "What should it work on?"
 

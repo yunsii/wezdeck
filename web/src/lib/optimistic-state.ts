@@ -12,6 +12,7 @@ import {
   SESSION_CLEAR_TTL_MS,
   SESSION_INTERRUPT_TTL_MS,
   SESSION_PROMPT_TTL_MS,
+  SESSION_RESTART_TTL_MS,
   SESSION_SEND_TTL_MS,
   isDistinctNewPrompt,
   isSessionCardOverlaySettled,
@@ -29,6 +30,7 @@ export {
   SESSION_CLEAR_TTL_MS,
   SESSION_INTERRUPT_TTL_MS,
   SESSION_PROMPT_TTL_MS,
+  SESSION_RESTART_TTL_MS,
   SESSION_SEND_TTL_MS,
   applySessionDetailOverlay,
   applySessionsListOverlay,
@@ -144,7 +146,9 @@ export function applySessionOptimistic(
         ? SESSION_CLEAR_TTL_MS
         : entry.kind === 'interrupt'
           ? SESSION_INTERRUPT_TTL_MS
-          : SESSION_PROMPT_TTL_MS
+          : entry.kind === 'restart'
+            ? SESSION_RESTART_TTL_MS
+            : SESSION_PROMPT_TTL_MS
   const suppressedPromptKey =
     entry.suppressedPromptKey ??
     entry.baseline.promptKey ??

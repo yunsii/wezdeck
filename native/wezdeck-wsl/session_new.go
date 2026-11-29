@@ -268,15 +268,16 @@ func validSubject(s string) bool {
 
 func startNewSession(args json.RawMessage) (any, error) {
 	var a struct {
-		Repo             string  `json:"repo"`
-		Name             string  `json:"name"`
-		Description      string  `json:"description"`
-		Prompt           string  `json:"prompt"`
-		Agent            string  `json:"agent_profile"`
-		Anchor           string  `json:"anchor_session_id"`
-		GroupName        *string `json:"group_name"`
-		NewGroup         bool    `json:"new_group"`
-		DebugUnavailable bool    `json:"debug_unavailable"`
+		Repo             string   `json:"repo"`
+		Name             string   `json:"name"`
+		Description      string   `json:"description"`
+		Prompt           string   `json:"prompt"`
+		Attachments      []string `json:"attachments"`
+		Agent            string   `json:"agent_profile"`
+		Anchor           string   `json:"anchor_session_id"`
+		GroupName        *string  `json:"group_name"`
+		NewGroup         bool     `json:"new_group"`
+		DebugUnavailable bool     `json:"debug_unavailable"`
 	}
 	if json.Unmarshal(args, &a) != nil {
 		return nil, errors.New("session.new: bad arguments")
@@ -284,6 +285,7 @@ func startNewSession(args json.RawMessage) (any, error) {
 	a.Name = strings.TrimSpace(a.Name)
 	a.Description = strings.TrimSpace(a.Description)
 	a.Prompt = strings.TrimSpace(a.Prompt)
+	a.Attachments = append([]string(nil), a.Attachments...)
 	a.Agent = strings.ToLower(strings.TrimSpace(a.Agent))
 	if a.DebugUnavailable && (a.Anchor == "" || a.Agent == "") {
 		return nil, errors.New("session.new: unavailable profile debugging needs an explicit group agent")
@@ -319,8 +321,18 @@ func startNewSession(args json.RawMessage) (any, error) {
 	if utf8.RuneCountInString(a.Description) > descriptionMax || strings.ContainsAny(a.Description, "\r\n") {
 		return nil, fmt.Errorf("session.new: the description is one line of at most %d characters", descriptionMax)
 	}
-	if a.Prompt == "" || utf8.RuneCountInString(a.Prompt) > promptMax {
+	note, err := attachmentNote(a.Attachments)
+	if err != nil {
+		return nil, err
+	}
+	if a.Prompt == "" && note == "" {
 		return nil, fmt.Errorf("session.new: the first message needs 1–%d characters", promptMax)
+	}
+	if utf8.RuneCountInString(a.Prompt) > promptMax {
+		return nil, fmt.Errorf("session.new: the first message needs 1–%d characters", promptMax)
+	}
+	if note != "" {
+		a.Prompt = strings.TrimSpace(a.Prompt + "\n\n" + note)
 	}
 	if a.Agent == "" {
 		repo := a.Repo
@@ -341,7 +353,7 @@ func startNewSession(args json.RawMessage) (any, error) {
 		}
 	}
 	if a.Anchor != "" {
-		return startGroupedSessionWithDebug(a.Anchor, a.Agent, a.Prompt, groupName, a.DebugUnavailable)
+		return startGroupedSessionWithAttachments(a.Anchor, a.Agent, a.Prompt, groupName, a.Attachments, a.DebugUnavailable)
 	}
 	allowed := false
 	for _, r := range knownRepos() {
@@ -381,13 +393,14 @@ func startNewSession(args json.RawMessage) (any, error) {
 	}
 	now := time.Now()
 	outboxRec, _ := outboxRecordStart(sentRecord{
-		Kind:      "session_new",
-		RepoKey:   a.Repo,
-		RepoLabel: repoLabelFor(a.Repo),
-		Worktree:  reuse,
-		Agent:     profileFamily(a.Agent),
-		Text:      a.Prompt,
-		Status:    "pasting",
+		Kind:        "session_new",
+		RepoKey:     a.Repo,
+		RepoLabel:   repoLabelFor(a.Repo),
+		Worktree:    reuse,
+		Agent:       profileFamily(a.Agent),
+		Text:        a.Prompt,
+		Attachments: a.Attachments,
+		Status:      "pasting",
 	})
 	job := &newSessionJob{
 		ID:           newDiagID(),

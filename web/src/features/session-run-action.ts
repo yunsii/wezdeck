@@ -37,12 +37,13 @@ export function createRunSessionAction({
   return (action: 'key' | 'session.restart', args: Record<string, unknown>) => {
     const op_id = crypto.randomUUID()
     const isInterrupt = action === 'key' && args.interrupt === true
+    const isRestart = action === 'session.restart'
     const invalidate = action !== 'key' || resolvingRef.current === 0
-    if (isInterrupt) {
+    if (isInterrupt || isRestart) {
       applySessionOptimistic({
         id: target,
         opId: op_id,
-        kind: 'interrupt',
+        kind: isRestart ? 'restart' : 'interrupt',
         baseline: baseline(),
       })
     }
@@ -75,6 +76,7 @@ export function createRunSessionAction({
           } else if (isInterrupt) {
             acceptSessionOptimistic(target, op_id)
           }
+          if (isRestart) acceptSessionOptimistic(target, op_id)
           if (invalidate) {
             void client.invalidateQueries({ queryKey: ['remote', 'sessions'] })
           }
@@ -85,7 +87,7 @@ export function createRunSessionAction({
             stage: 'host-accepted',
           })
         } catch (error) {
-          if (isInterrupt) {
+          if (isInterrupt || isRestart) {
             rollbackSessionOptimistic(target, op_id, (error as Error).message)
           }
           trace('web-write', { id: target, op_id, action, stage: 'failed' })

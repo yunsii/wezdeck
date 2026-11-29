@@ -25,6 +25,12 @@ import { agentProfileLabel, useAgentProfiles } from './agent-profiles'
 import { useRepositories } from './repo-agent-settings'
 import { NewSessionHeader } from './session-new-header'
 import { NewSessionComposer } from './session-new-composer'
+import {
+  forgetPicks,
+  materializeAttachments,
+  revokeComposerImages,
+  usePickedImages,
+} from './composer-images'
 import { jumpPending } from './console-jump-keys'
 import { useSessions } from './console-sessions'
 import { useDeviceState } from './device-state'
@@ -103,6 +109,14 @@ function rememberSessionChoices(repo: string | undefined) {
   } catch {
     // Creating a session still works if the browser blocks local storage.
   }
+}
+
+function useNewSessionImages(
+  anchor: string | undefined,
+  prompt: string,
+  setPrompt: (next: string | ((current: string) => string)) => void,
+) {
+  return usePickedImages(`session-new-${anchor ?? 'new'}`, prompt, setPrompt)
 }
 
 export function NewSessionButton() {
@@ -238,6 +252,9 @@ function useMountedRef() {
   return mounted
 }
 
+// This form owns repository, agent, draft, upload, and job handoff state.
+// Keep the orchestration together so the optimistic transition stays atomic.
+// eslint-disable-next-line max-lines-per-function
 function NewSessionGuidedForm({
   seed,
 }: {
@@ -273,6 +290,7 @@ function NewSessionGuidedForm({
     () => seed.repo ?? readPreference(preferenceKeys.repo) ?? '',
   )
   const [prompt, setPrompt] = useState(() => seed.prompt ?? '')
+  const imageDraft = useNewSessionImages(anchor, prompt, setPrompt)
   const [groupName, setGroupName] = useState<string | null>(
     () => seed.groupName ?? null,
   )
@@ -341,7 +359,7 @@ function NewSessionGuidedForm({
   const ready =
     Boolean(
       (anchor || chosen) &&
-      prompt.trim() &&
+      (prompt.trim() || imageDraft.images.length > 0) &&
       (!nameGroup || resolvedGroupName.trim()),
     ) &&
     (!agentProfiles.data || availableProfiles.length > 0) &&
@@ -354,6 +372,7 @@ function NewSessionGuidedForm({
     setError('')
     try {
       const trimmed = prompt.trim()
+      const attachments = await materializeAttachments(imageDraft.images)
       const before = siblingSessionIds(sessionRows, anchor)
       const res = (await hostWrite('session.new', {
         ...(anchor
@@ -363,10 +382,14 @@ function NewSessionGuidedForm({
             }
           : { repo: chosen, new_group: true }),
         prompt: trimmed,
+        attachments,
         agent_profile: chosenAgent || undefined,
         debug_unavailable: Boolean(anchor && isUnavailable(chosenAgent)),
       })) as { job: string }
       rememberSessionChoices(anchor ? undefined : chosen)
+      revokeComposerImages(imageDraft.images)
+      imageDraft.setImages([])
+      void forgetPicks(`session-new-${anchor ?? 'new'}`)
       rememberJobSeed(res.job, {
         repo: chosen,
         repoLabel,
@@ -437,6 +460,10 @@ function NewSessionGuidedForm({
             onPrompt={setPrompt}
             sending={sending}
             ready={ready}
+            images={imageDraft.images}
+            onPickImage={imageDraft.pick}
+            onRemoveImage={imageDraft.remove}
+            onInsertToken={imageDraft.insertToken}
             onSubmit={() => void submit()}
           />
 
