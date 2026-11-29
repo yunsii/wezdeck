@@ -66,6 +66,8 @@ export const bridgeCapabilities: CapabilityGroup = {
       'relay 的全部写入，记为 local',
       'Every relay write, marked local',
     ),
+    c('terminal.status', '读取终端设置', 'Read terminal settings'),
+    c('terminal.select', '切换终端客户端', 'Switch terminal client'),
     c('bridge.status', 'bridge 自身状态', 'The bridge’s own status'),
   ],
 }
