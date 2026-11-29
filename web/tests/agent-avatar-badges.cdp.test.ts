@@ -10,6 +10,7 @@ it('renders status, unavailable and backend with equal inset borders', async () 
   const browser = await chromium.launch()
   const { context, page } = await pageWithProfiles(browser, 1440)
   try {
+    await page.emulateMedia({ colorScheme: 'dark' })
     await context.route('**/api/v1/remote/sessions*', (route) =>
       route.fulfill({
         status: 200,
@@ -70,6 +71,15 @@ it('renders status, unavailable and backend with equal inset borders', async () 
       })),
     )
     expect(new Set(badges.map((badge) => badge.borderColor)).size).toBe(1)
+    const surface = await page
+      .getByTestId('session-chats')
+      .evaluate((el) => getComputedStyle(el).backgroundColor)
+    expect(badges[0].borderColor).toBe(surface)
+    expect(
+      await avatar
+        .locator('[data-corner-badge="status"] svg')
+        .getAttribute('class'),
+    ).toContain('lucide-play')
   } finally {
     await context.close()
     await browser.close()

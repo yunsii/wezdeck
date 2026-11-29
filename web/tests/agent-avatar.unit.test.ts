@@ -60,6 +60,7 @@ describe('AgentAvatar', () => {
     expect(html).toContain('-top-0.5 -left-0.5')
     expect(html).toContain('bg-brand-running')
     expect(html).toContain('width:12px;height:12px')
+    expect(html).toContain('lucide-play')
     expect(html).toContain('data-testid="agent-avatar-badge"')
     expect(html).toContain('-right-0.5 -bottom-0.5')
     const done = renderToStaticMarkup(
@@ -67,14 +68,17 @@ describe('AgentAvatar', () => {
     )
     expect(done).toContain('data-tone="done"')
     expect(done).toContain('bg-brand-done')
+    expect(done).toContain('lucide-check')
     const waiting = renderToStaticMarkup(
       createElement(AgentAvatar, { profile: 'claude', tone: 'waiting' }),
     )
     expect(waiting).toContain('bg-brand-waiting')
+    expect(waiting).toContain('lucide-pause')
     const failed = renderToStaticMarkup(
       createElement(AgentAvatar, { profile: 'claude', tone: 'error' }),
     )
     expect(failed).toContain('bg-brand-error')
+    expect(failed).toContain('lucide-x')
     const idle = renderToStaticMarkup(
       createElement(AgentAvatar, { profile: 'claude_kimi', tone: 'idle' }),
     )
@@ -102,7 +106,7 @@ describe('AgentAvatar', () => {
     )
     for (const badge of badges) {
       expect(badge).toContain(
-        'inline-grid box-border place-items-center rounded-full border border-black/25',
+        'inline-grid box-border place-items-center rounded-full border border-brand-surface',
       )
       expect(badge).toContain('width:12px;height:12px')
       expect(badge).not.toMatch(/\b(?:ring|shadow)-/)
