@@ -166,6 +166,7 @@ rm "$origin/hooks/pre-receive"
 
 land first >"$fixture/first.log" 2>&1 || { tail -40 "$fixture/first.log"; exit 1; }
 [[ "$(wc -l <"$RELEASE_TRACE.recycle")" == 1 ]]
+grep -q -- '--require-delivered' "$RELEASE_TRACE.recycle"
 [[ "$(wc -l <"$RELEASE_TRACE")" == 1 ]]
 first_asset="$(find "$XDG_STATE_HOME/wezdeck/release/web-assets" -name '*.js' -print -quit)"
 [[ -f "$first_asset" ]]
@@ -309,6 +310,7 @@ chmod +x "$primary/.git/hooks/pre-commit"
 land_squash squash_b >"$fixture/squash-b.log" 2>&1 || { tail -40 "$fixture/squash-b.log"; exit 1; }
 rm "$primary/.git/hooks/pre-commit"
 grep -q 'squashed .* into' "$fixture/squash-b.log"
+[[ "$(tail -1 "$RELEASE_TRACE.recycle")" != *'--require-delivered'* ]]
 [[ "$(wc -l <"$RELEASE_TRACE.squash-hook")" == 1 ]]
 [[ "$(git rev-list --count "$squash_base..master")" == 1 ]]
 [[ "$(git rev-list --merges --count master)" == 0 ]]

@@ -127,8 +127,13 @@ def reconcile_one(path: Path, record: dict, repo: Path, deployed: str) -> None:
         str(repo / "scripts/runtime/worktree/worktree-task"),
         "recycle",
         "--cwd", str(source),
-        "-y", "--require-delivered", "--no-clean-files", "--keep-temp-branches",
+        "-y", "--no-clean-files", "--keep-temp-branches",
     ]
+    # A squash land records the source-to-landed mapping before the push.
+    # Once that landed commit is deployed, later edits to the same paths do
+    # not need to pass the content-equivalence heuristic again.
+    if landed == expected:
+        command.append("--require-delivered")
     try:
         result = subprocess.run(command, cwd=repo, capture_output=True, text=True, timeout=120)
     except subprocess.TimeoutExpired:
