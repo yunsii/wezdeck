@@ -72,10 +72,3 @@ html .glass-composer:has([data-composer-expanded]) {
   z-index: 60;
   backdrop-filter: none;
 }
-
-.composer-field[data-composer-multiline] {
-  min-height: max(
-    84px,
-    calc(var(--composer-text-height, 40px) + 2 * var(--spacing))
-  );
-}

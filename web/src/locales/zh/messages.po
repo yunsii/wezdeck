@@ -2000,8 +2000,8 @@ msgstr "退出码"
 msgid "Expand child tickets"
 msgstr "展开子工单"
 
+#: src/features/message-composer.tsx:436
 #: src/features/message-composer.tsx:437
-#: src/features/message-composer.tsx:438
 msgid "Expand message editor"
 msgstr "展开编辑器"
 
@@ -4633,8 +4633,8 @@ msgstr "选择仓库"
 
 #: src/features/console-keys.tsx:109
 #: src/features/console-me.tsx:199
-#: src/features/message-composer.tsx:451
-#: src/features/message-composer.tsx:453
+#: src/features/message-composer.tsx:450
+#: src/features/message-composer.tsx:452
 #: src/features/ticket-manager-panel.tsx:132
 msgid "Send"
 msgstr "发送"

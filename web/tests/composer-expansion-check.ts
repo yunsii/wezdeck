@@ -8,9 +8,24 @@ export async function expandedComposer(page: Page, url: string) {
   const send = page.getByRole('button', { name: '发送', exact: true })
   await box.fill('短消息')
   await expect.poll(() => expand.count()).toBe(0)
-  const draft = '这是一段测试自动换行的中文草稿'.repeat(4)
+  const draft = '这是一段测试两行布局的草稿\n第二行也要贴着输入框上沿排布'
   await box.fill(draft)
   await expect.poll(() => expand.count()).toBe(1)
+  const layout = () =>
+    box.evaluate((el) => {
+      const field = el.closest('[data-text-field]')!
+      const shell = field.getBoundingClientRect()
+      const input = el.getBoundingClientRect()
+      const buttons = field.querySelectorAll('button')
+      const expand = buttons[buttons.length - 2].getBoundingClientRect()
+      const send = buttons[buttons.length - 1].getBoundingClientRect()
+      return {
+        padding: Math.round(shell.height - input.height),
+        top: Math.round(input.y - shell.y),
+        buttonsFit: expand.y >= shell.y && expand.bottom <= send.y + 0.5,
+      }
+    })
+  await expect.poll(layout).toEqual({ padding: 8, top: 4, buttonsFit: true })
   const textWidth = () =>
     box.evaluate((el) => {
       const style = getComputedStyle(el)
