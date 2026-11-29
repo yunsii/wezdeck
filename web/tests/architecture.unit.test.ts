@@ -159,6 +159,8 @@ describe('architecture page: capabilities match the source', () => {
       sorted(names('relay-reads')),
     )
     const dispatch = goCases(relay, /^func dispatchRPC\(/m)
+    if (/if f\.Action == "write\.status"/.test(relay))
+      dispatch.add('write.status')
     const writes = names('relay-writes')
     expect(
       sorted(new Set([...dispatch].filter((a) => !writes.has(a)))),
@@ -167,7 +169,10 @@ describe('architecture page: capabilities match the source', () => {
       sorted(writes),
     )
     // runWrite's default branch is reply
-    const run = goCases(repo(`${WSL}/remote_write.go`), /^func runWrite\(/m)
+    const run = goCases(
+      repo(`${WSL}/remote_write.go`),
+      /^func runWriteAction\(/m,
+    )
     run.add('reply')
     expect(sorted(run)).toEqual(sorted(writes))
   })

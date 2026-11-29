@@ -460,6 +460,11 @@ export const capabilityGroups: Array<CapabilityGroup> = [
         '把客户端的连接诊断交给主机记录',
         'Hand the client’s link diagnostics to the host log',
       ),
+      c(
+        'write.status',
+        '按操作编号查询本设备写入是否完成，供断线后确认结果',
+        'Check this device’s write result by operation ID after a lost reply',
+      ),
     ],
   },
   bridgeCapabilities,

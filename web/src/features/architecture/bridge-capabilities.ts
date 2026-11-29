@@ -27,6 +27,11 @@ export const bridgeCapabilities: CapabilityGroup = {
     ),
     c('remote.<读取>', 'relay 的全部读取', 'Every relay read'),
     c(
+      'remote.write.status',
+      '按操作编号查询本机网页写入的结果',
+      'Check the host browser’s write result by operation ID',
+    ),
+    c(
       'remote.devices',
       '已登记的设备（待批准 / 已批准，不含公钥）：只给本机浏览器，relay 不提供',
       'Registered devices (pending / approved, no keys): for the host browser only, not over the relay',
