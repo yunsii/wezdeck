@@ -123,10 +123,16 @@ describe('Opening a session lands on a long latest reply only when newly done', 
       const sticky = demo.getByTestId('sticky-prompt')
       await sticky.waitFor()
       await page.waitForTimeout(900)
+      expect(
+        await sticky.evaluate(
+          (node) => getComputedStyle(node.parentElement!).opacity,
+        ),
+      ).toBe('1')
       await sticky.focus()
       await page.keyboard.press('Enter')
       const target = demo.locator('[data-user-at].chat-flash')
       await target.waitFor({ timeout: 4_000 })
+      expect(await sticky.count()).toBe(0)
       const atTarget = await target.evaluate((node) => ({
         focused: node === document.activeElement,
         offset:

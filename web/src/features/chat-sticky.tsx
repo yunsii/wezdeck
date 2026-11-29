@@ -7,7 +7,7 @@
 // it never moves the thread.
 import { useLingui } from '@lingui/react/macro'
 import { CornerLeftUp } from 'lucide-react'
-import { AnimatePresence, m, useMotionValue } from 'motion/react'
+import { m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 
 import { trace } from '#/lib/client-trace'
@@ -22,21 +22,7 @@ import { Button } from '#/components/ui/button'
 export const BAR = 52
 const NEAR_BOTTOM = 48
 const STICKY_HYSTERESIS = 4
-const HANDOFF_DISTANCE = 20
 const JUMP_TIMEOUT_MS = 1_600
-const stickyMotion = {
-  initial: { opacity: 0, y: -3 },
-  animate: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: DURATION.short, ease: EASE.enter },
-  },
-  exit: {
-    opacity: 0,
-    transition: { duration: DURATION.short, ease: EASE.standard },
-  },
-} as const
-
 const reducedMotion = () =>
   matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -64,7 +50,6 @@ export function StickyPrompt({
   const measuredOwner = useRef<number | null>(null)
   const jumpTarget = useRef<number | null>(null)
   const stopJump = useRef<(() => void) | null>(null)
-  const overlapOpacity = useMotionValue(1)
   const wide = useIsWidePhoneFirst()
   const followingRef = useRef(following)
   followingRef.current = following
@@ -89,7 +74,6 @@ export function StickyPrompt({
         followingRef.current ||
         el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM
       ) {
-        overlapOpacity.set(1)
         publish(null)
         return
       }
@@ -105,13 +89,6 @@ export function StickyPrompt({
           ? line + STICKY_HYSTERESIS
           : line - STICKY_HYSTERESIS
       const bottom = found?.getBoundingClientRect().bottom ?? Infinity
-      if (found && at === measuredOwner.current && !reducedMotion()) {
-        overlapOpacity.set(
-          Math.max(0, Math.min(1, (threshold - bottom) / HANDOFF_DISTANCE)),
-        )
-      } else if (bottom <= threshold) {
-        overlapOpacity.set(1)
-      }
       publish(bottom <= threshold ? at : null)
     }
     const onScroll = () => {
@@ -124,7 +101,7 @@ export function StickyPrompt({
       cancelAnimationFrame(frame)
     }
     // re-measure when the thread changes, pin state flips, or wide scroller swaps
-  }, [end, messages.length, start, following, wide, overlapOpacity])
+  }, [end, messages.length, start, following, wide])
 
   useEffect(() => () => stopJump.current?.(), [])
 
@@ -139,7 +116,6 @@ export function StickyPrompt({
     if (!el || !node) return
     stopJump.current?.()
     jumpTarget.current = owner
-    overlapOpacity.set(1)
     const pinTop = box.current?.getBoundingClientRect().top ?? 0
     const top = Math.max(
       0,
@@ -215,52 +191,36 @@ export function StickyPrompt({
       data-chat-top
       className="sticky top-[calc(env(safe-area-inset-top)+var(--session-head,0px))] z-20 -mb-2 h-0 md:top-0"
     >
-      {/* The bar holds its position while different prompts pass the edge. */}
-      <AnimatePresence>
-        {text ? (
-          <m.div
-            key="sticky"
-            {...stickyMotion}
-            className="absolute inset-x-0 top-0 pt-1"
+      {text ? (
+        <div className="absolute inset-x-0 top-0 bg-brand-deck pt-1">
+          <Button
+            variant="plain"
+            type="button"
+            data-testid="sticky-prompt"
+            onClick={(event) => jump(event.detail === 0)}
+            aria-label={t`Jump to your message: ${text}`}
+            // the user's own bubble, folded to one line (same fill, ink,
+            // radius and size): it used to be a dark bordered strip that
+            // read as a different thing from the message it points back to
+            className="flex h-10 w-full items-center gap-2 rounded-xl message-user bg-(--message-user-bg) px-3.5 text-left text-body text-(color:--message-user-text) shadow-[0_8px_20px_-12px_rgb(0_0_0/0.45)]"
           >
-            {/* the 4 px between the header and the bar, on the page's own
-                ground: the thread showed through it (a dark user bubble
-                peeking under the header) */}
-            <span
+            <CornerLeftUp
+              size={15}
               aria-hidden
-              className="absolute -inset-x-2.5 top-0 h-1 bg-brand-deck"
+              className="shrink-0 opacity-60"
             />
-            <m.div style={{ opacity: overlapOpacity }}>
-              <Button
-                variant="plain"
-                type="button"
-                data-testid="sticky-prompt"
-                onClick={(event) => jump(event.detail === 0)}
-                aria-label={t`Jump to your message: ${text}`}
-                // the user's own bubble, folded to one line (same fill, ink,
-                // radius and size): it used to be a dark bordered strip that
-                // read as a different thing from the message it points back to
-                className="flex h-10 w-full items-center gap-2 rounded-xl message-user bg-(--message-user-bg) px-3.5 text-left text-body text-(color:--message-user-text) shadow-[0_8px_20px_-12px_rgb(0_0_0/0.45)]"
-              >
-                <CornerLeftUp
-                  size={15}
-                  aria-hidden
-                  className="shrink-0 opacity-60"
-                />
-                <m.span
-                  key={owner}
-                  initial={{ opacity: 0.65 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: DURATION.short, ease: EASE.standard }}
-                  className="min-w-0 flex-1 truncate"
-                >
-                  {text}
-                </m.span>
-              </Button>
-            </m.div>
-          </m.div>
-        ) : null}
-      </AnimatePresence>
+            <m.span
+              key={owner}
+              initial={{ opacity: 0.65 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: DURATION.short, ease: EASE.standard }}
+              className="min-w-0 flex-1 truncate"
+            >
+              {text}
+            </m.span>
+          </Button>
+        </div>
+      ) : null}
     </div>
   )
 }

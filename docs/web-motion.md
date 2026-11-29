@@ -18,7 +18,7 @@ and `MotionConfig reducedMotion="user"` (opacity only under reduced motion).
 | Change | How | Timing |
 | --- | --- | --- |
 | state: hover, press, open, a colour | Paint-only CSS `background-color` / `color` transitions (avoid `opacity` transitions inside split scrollers so Chromium never spawns `ActiveOpacityAnimation` + multi-row `Overlap` layers) | short, standard |
-| an element arrives / leaves (sticky prompt, a chip, a hint) | `AnimatePresence` + `m.div` with a preset; the leaving element keeps its last content | enter medium + enter curve; leave exit + exit curve |
+| an element arrives / leaves (a chip, a hint) | `AnimatePresence` + `m.div` with a preset; the leaving element keeps its last content | enter medium + enter curve; leave exit + exit curve |
 | a page / pane | View Transitions (`lib/view-transition.ts`) for top-level / mobile route changes; within a wide split, switching conversations swaps directly at `opacity: 1` (no `.pane-enter` dip) | 0 ms inside split; 120–240 ms on pushed pages |
 
 Rules: states move one way (a list row is hover 9 % → pressed 12 % → open
@@ -34,7 +34,7 @@ froze ~140 ms and jumped); travel stays small (≤ 8 px). Verify with
 Queued user bubbles keep their opacity during entry, then use the medium
 opacity transition when the transcript confirms delivery. The sticky prompt
 allows a 4 px margin around the pin threshold and fades its text when the
-owner changes. The prompt fades with scroll before an original bubble crosses its pin threshold. A jump holds the prompt until the original reaches its target, then highlights the original with an inset ring and restores keyboard focus. The sent history uses an inset ring for the selected row. Inspect transitions in `chat-sticky` and jump outcomes in `chat-jump-prompt`.
+owner changes. The pinned prompt stays opaque and clears immediately at the handoff threshold. A jump holds it until the original reaches its target, then highlights the original with an inset ring and restores keyboard focus. The sent history uses an inset ring for the selected row. Inspect transitions in `chat-sticky` and jump outcomes in `chat-jump-prompt`.
 
 Reserve the create button’s final space in session and ticket toolbars from
 the first render. Hide and disable it until write access is confirmed so
