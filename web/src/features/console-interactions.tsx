@@ -18,30 +18,6 @@ import { cn } from '#/lib/utils'
 import { GROUPS, TAGS, buildSections } from './console-interactions-sections'
 import type { Tag, Text } from './console-interactions-sections'
 
-const PREVIEW_COLORS = [
-  'message-user-bg',
-  'message-user-text',
-  'message-agent-bg',
-  'message-agent-text',
-  'toast-bg',
-  'toast-text',
-  'toast-description',
-  'toast-action-bg',
-  'toast-action-text',
-  'entry-button-bg',
-  'entry-button-text',
-  'submit-button-bg',
-  'submit-button-text',
-]
-
-function themePreviewRules(search: string) {
-  const params = new URLSearchParams(search)
-  return PREVIEW_COLORS.flatMap((name) => {
-    const color = params.get(name)
-    return color && /^[0-9a-f]{6}$/i.test(color) ? [`--${name}: #${color}`] : []
-  }).join('; ')
-}
-
 /**
  * 我的 › 交互调试: a list of interactions beside (wide) or before (phone)
  * the selected one — what it is, where it comes from, which keys a tap
@@ -79,9 +55,6 @@ export function InteractionsPage() {
   // returns to the list instead of leaving 我的 › 交互调试
   const navigate = useNavigate()
   const hash = useLocation({ select: (location) => location.hash })
-  const previewRules = useLocation({
-    select: (location) => themePreviewRules(location.searchStr),
-  })
   const selected = IDS.has(hash) ? hash : null
   useEffect(() => {
     setLog([])
@@ -93,7 +66,6 @@ export function InteractionsPage() {
         locale: locale === 'en' ? undefined : locale,
         page: 'interactions',
       },
-      search: true,
       hash: id,
       replace: wide,
     })
@@ -199,11 +171,6 @@ export function InteractionsPage() {
           </dd>
         </div>
       </dl>
-      {previewRules ? (
-        <style
-          data-theme-preview
-        >{`html[data-theme='dark'] [data-deck] { ${previewRules} }`}</style>
-      ) : null}
       <div data-testid="interaction-stage" className="grid min-w-0 gap-2">
         <h3 className="flex items-center gap-2 px-1 text-meta font-semibold text-brand-label">
           {p({ zh: '演示', en: 'Demo' })}

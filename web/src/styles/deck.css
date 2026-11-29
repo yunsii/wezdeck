@@ -62,6 +62,16 @@ html[data-theme='dark'] [data-deck] {
   --segment-track: #232933;
   --segment-thumb: #3a4250;
   --bar-bg: rgba(30, 35, 44, 0.92);
+  --message-user-bg: #304761;
+  --message-user-text: #edf2f8;
+  --toast-bg: #22262d;
+  --toast-text: #dee3ea;
+  --toast-description: #a9b3c1;
+  --toast-action-bg: #343c48;
+  --entry-button-bg: #252e39;
+  --entry-button-text: #edf2f8;
+  --submit-button-bg: #305678;
+  --submit-button-text: #f1f3f6;
   --agent-claude: #e08a6c;
   --agent-codex: #2fbf95;
   --agent-grok: #e7e9ea;
@@ -332,9 +342,8 @@ html[data-theme='dark'] .list-row.row-selected {
   }
 }
 
-/* Toasts (pwa-boot.tsx, sonner unstyled): an ink card like the user's
-   message bubble — no border, a soft shadow to lift it off the page — with
-   the action as a pill and an error's icon in the error colour. */
+/* Toasts (pwa-boot.tsx, sonner unstyled) float on a soft shadow and use a
+   pill for the action. The error icon carries the error colour. */
 .deck-toast {
   display: flex;
   width: 100%;
@@ -361,8 +370,7 @@ html[data-theme='dark'] .list-row.row-selected {
 }
 /* sonner's injected stylesheet leaks `[data-sonner-toaster][data-sonner-theme='dark'] [data-description]`
    (missing `[data-styled='true']`, specificity 0,3,0) even when unstyled:true, painting light
-   grey (#e8e8e8) onto our inverted dark-theme ink card (#f1f3f6). Beat its specificity so the
-   secondary line stays readable in both light and dark themes. */
+   grey (#e8e8e8) over the description token. Keep the palette in control. */
 .deck-toast .deck-toast-description,
 [data-sonner-toaster] .deck-toast [data-description].deck-toast-description {
   color: var(--toast-description);
