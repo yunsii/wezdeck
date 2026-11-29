@@ -31,10 +31,7 @@ function M.register(opts)
   local workspace_module = opts.workspace
   local actions_mod = nil
   if constants then
-    -- Lazy-load actions only when titles is wired with constants; the
-    -- attention.jump bus handler needs it to build the wsl.exe-wrapped
-    -- argv for `attention-jump.sh --direct` (the tmux side of a
-    -- picker-driven jump).
+    -- Lazy-load actions for link quick-select and other host integrations.
     local ok, mod = pcall(load_module, 'ui/actions')
     if ok then actions_mod = mod end
   end
@@ -502,7 +499,7 @@ function M.register(opts)
     --
     -- It does NOT reload `state.json` per tick anymore — that's now
     -- driven by the `attention.tick` event below, so producers writing
-    -- state must publish (attention-jump.sh nudges, hooks via OSC).
+    -- state must publish (hook ticks via OSC or file transport).
     -- See docs/event-bus.md "Why event-driven, not polling".
     if attention and attention.reset_per_tick_cache then
       attention.reset_per_tick_cache()
@@ -525,9 +522,8 @@ function M.register(opts)
     phase_attention_ms = (phase_attention_ms or 0) + lap()
 
     -- Drain pending file-transport events. Hooks targeting OSC arrive
-    -- via user-var-changed (sub-frame); anything that landed via the
-    -- file branch — picker-driven attention.jump in particular —
-    -- shows up here within one tick. See docs/event-bus.md.
+    -- via user-var-changed (sub-frame); file events show up here within
+    -- one tick. See docs/event-bus.md.
     event_bus.poll_files(window, pane)
     phase_event_bus_ms = lap()
 
@@ -735,73 +731,8 @@ function M.register(opts)
     end
   end)
 
-  -- attention.jump handler. Fires on picker-driven jumps, currently
-  -- always via the file transport because the picker runs inside a
-  -- tmux popup whose DCS pass-through doesn't reach wezterm. Same
-  -- in-process mux activate Alt+j/k/l use, plus a background spawn of
-  -- `attention-jump.sh --direct` for the tmux side.
-  event_bus.on('attention.jump', function(payload, meta)
-    if not attention or not attention.parse_jump_payload then return end
-    local coords = attention.parse_jump_payload(payload)
-    if not coords then
-      if logger then
-        logger.warn('attention', 'jump payload unparseable',
-          { value = payload, transport = meta.transport })
-      end
-      return
-    end
-    local activated = attention.activate_in_gui(
-      coords.wezterm_pane, meta.window, meta.pane,
-      { tmux_session = coords.tmux_session })
-    -- Same settle pin Alt+j/k/l get via note_jump: without it a live
-    -- sibling done on this tab can be focus-acked off a stale
-    -- tmux-focus file before --direct lands (see FOCUS_ACK_SETTLE_MS).
-    if attention.pin_focus_settle then
-      attention.pin_focus_settle({
-        session_id = coords.session_id,
-        tmux_session = coords.tmux_session,
-        tmux_pane = coords.tmux_pane,
-      })
-    end
-    if actions_mod and actions_mod.attention_jump_args and constants then
-      local trailing = {
-        '--direct',
-        '--tmux-socket', coords.tmux_socket,
-        '--tmux-window', coords.tmux_window,
-      }
-      if coords.tmux_pane and coords.tmux_pane ~= '' then
-        table.insert(trailing, '--tmux-pane')
-        table.insert(trailing, coords.tmux_pane)
-      end
-      local args = actions_mod.attention_jump_args(
-        constants, meta.pane, trailing, logger, coords.trace_id)
-      if args then
-        pcall(wezterm.background_child_process, args)
-      end
-    end
-    if logger then
-      local gui_focused = false
-      if meta.window then
-        pcall(function() gui_focused = meta.window:is_focused() == true end)
-      end
-      logger.info('attention', 'jump dispatched', {
-        kind         = coords.kind,
-        session_id   = coords.session_id,
-        trace_id     = coords.trace_id,
-        archived_ts  = coords.archived_ts,
-        wezterm_pane = coords.wezterm_pane,
-        activated    = activated,
-        gui_focused  = gui_focused,
-        tmux_socket  = coords.tmux_socket,
-        tmux_window  = coords.tmux_window,
-        tmux_pane    = coords.tmux_pane,
-        transport    = meta.transport,
-      })
-    end
-  end)
-
   -- link.quick_select — command-palette path for opening URLs. No default
-  -- hotkey (Alt+l is attention.jump-running); Ctrl+Shift+P → Link fires
+  -- No default hotkey; Ctrl+Shift+P → Link fires
   -- scripts/runtime/link-quick-select.sh → file-transport event → here.
   event_bus.on('link.quick_select', function(_payload, meta)
     if not meta.window or not meta.pane then return end

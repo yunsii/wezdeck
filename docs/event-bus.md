@@ -80,13 +80,11 @@ the same primitive every other event uses**. Adding a new event is
 ```bash
 . "$repo_root/scripts/runtime/wezterm-event-lib.sh"
 wezterm_event_send "attention.tick" "$tick_ms"
-wezterm_event_send "attention.jump" "v1|jump|<sid>|..."
 ```
 
 ### Producer (Go)
 
 ```go
-transport, err := wezbusSend("attention.jump", payload)
 // transport is "osc" or "file"; err is the underlying transport error
 ```
 
@@ -144,7 +142,6 @@ prefixed with `we_`:
 | event name | OSC user-var name |
 |---|---|
 | `attention.tick` | `we_attention_tick` |
-| `attention.jump` | `we_attention_jump` |
 | `chrome.debug.status` | `we_chrome_debug_status` |
 
 Under tmux the OSC sequence is wrapped in `\x1bPtmux;<doubled-esc>\x1b\\`
@@ -162,15 +159,14 @@ Envelope schema:
 ```json
 {
   "version": 1,
-  "name":    "attention.jump",
-  "payload": "v1|jump|<sid>|<wp>|<sock>|<win>|<pane>",
+  "name":    "link.quick_select",
+  "payload": "1",
   "ts":      1777291876123
 }
 ```
 
 `payload` is an arbitrary string; nesting / structure is the event's
-own concern (typically a versioned pipe-delimited tuple — see
-`attention.jump`'s `v1|...` schema).
+own concern.
 
 `ts` is epoch ms at write time. Consumers can use it to detect stale
 events left over from a prior wezterm session.
@@ -202,7 +198,6 @@ accumulate forever.
 |---|---|---|---|---|
 | `attention.tick` | `scripts/runtime/agent-attention/emit.sh` (agent hooks) | `titles.lua` (refresh right-status counter) | OSC (hook runs in regular pane) | sub-frame |
 | `attention.tick.echo` | `scripts/runtime/agent-attention/emit.sh` (sidecar to every OSC `attention.tick`) | `titles.lua` (log + fallback `reload_state` when the paired OSC tick is missing) | file (forced unconditionally) | 0–250 ms |
-| `attention.jump` | `native/picker/cmd_attention.go` + `scripts/runtime/tmux-attention-picker.sh` (Alt+/ picker selection) | `titles.lua` (mux activate + spawn `attention-jump.sh --direct`) | file (forced via `WEZTERM_EVENT_FORCE_FILE=1`) | 0–250 ms |
 | `link.quick_select` | `scripts/runtime/link-quick-select.sh` (`Ctrl+Shift+P` → Link: Open URL from viewport) | `titles.lua` (`window:perform_action(QuickSelectArgs…)` on the focused pane) | file (forced) | 0–250 ms |
 | `tab.activate_visible` | `scripts/runtime/tab-overflow-dispatch.sh` (Alt+t pick of a live visible session) | `titles.lua` (foreground workspace + activate WezTerm tab) | file (forced) | 0–250 ms |
 | `tab.activate_overflow` | `scripts/runtime/tab-overflow-attach.sh` / `tab-overflow-cold-spawn.sh` (after switch-client into overflow) | `titles.lua` (refresh overflow pane→session map + activate overflow tab) | file (forced) | 0–250 ms |
