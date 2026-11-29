@@ -382,7 +382,7 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   of two pages blended together was the ghost on push. The shell reads the
   resolved location, so on back its title does not switch before the page
   (it used to end up in the leaving page's snapshot). Toasts sit in a
-   `toast-layer` that never moves. Toasts use the deck's ink card (`.deck-toast`, Sonner unstyled, under the session bar via `--toast-top`; 交互调试 › 消息提示). The `/new` transition status sits in the centre of the session detail while the host accepts the command.
+   `toast-layer` that never moves. Toasts use the deck's ink card (`.deck-toast`, Sonner unstyled, under the session bar via `--toast-top`; 交互调试 › 消息提示). The `/new` transition status sits horizontally centred beneath the session header while the host accepts the command.
 - 会话信息 (`session-info.tsx`), a 3-tier Telegram-profile bottom sheet portalled to `<body>` (the
   header's backdrop blur would otherwise trap a fixed sheet): profile header with agent avatar, full tap-to-copy session title and tags; compact quick-action icon tiles (复制引用, 重命名, 仓库外链, local 终端 / VS Code) + 标为已读 when unread; first-screen 概览 (status · mode, model, cwd) & 用量 (context, output · rate · cache, 5h/7d limits); group management (在此组新建会话 + red-isolated 删除会话); and a default-collapsed 技术详情 `Disclosure` keeping all host `meta` groups, rate breakdown and `capabilities` tap-to-copy. Esc, the backdrop or × closes it.
 - Session chat (`chat-thread.tsx`, `chat-markdown.tsx`): replies rendered

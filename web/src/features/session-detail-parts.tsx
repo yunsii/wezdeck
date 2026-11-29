@@ -32,7 +32,7 @@ const activityOf = (data?: Detail) => ({
 export function SessionTransitionNotice() {
   const { t } = useLingui()
   return (
-    <div className="pointer-events-none fixed inset-0 z-30 flex items-center justify-center md:absolute">
+    <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+var(--session-head,0px)+1rem)] z-30 flex justify-center md:absolute md:top-[calc(var(--session-head,0px)+0.75rem)]">
       <p
         role="status"
         data-testid="session-transition-status"
