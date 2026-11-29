@@ -31,7 +31,7 @@ from pathlib import Path
 
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 KNOWN_KEYS = {"$comment", "id", "name", "kind", "default_enabled", "requires",
-              "badge", "producer", "cli", "agent", "docs"}
+              "badge", "producer", "cli", "agent", "terminal", "docs"}
 HOSTS = {"hybrid-wsl", "posix"}
 
 
@@ -113,6 +113,16 @@ def validate(source: str, d: Path, m: dict) -> list[str]:
         else:
             for k, rel in agent.items():
                 need_file(rel, f"agent.{k}")
+    terminal = m.get("terminal")
+    if terminal is not None:
+        if not isinstance(terminal, dict) or "launch" not in terminal or set(terminal) - {"launch", "settings", "gui_canary"}:
+            errs.append(f"{where}: terminal needs launch and optional settings/gui_canary")
+        else:
+            need_file(terminal["launch"], "terminal.launch")
+            if "settings" in terminal:
+                need_file(terminal["settings"], "terminal.settings")
+            if "gui_canary" in terminal and not isinstance(terminal["gui_canary"], bool):
+                errs.append(f"{where}: terminal.gui_canary must be boolean")
     if "docs" in m:
         need_file(m["docs"], "docs")
     # Observability (design stance #3): background work must be visible.
@@ -188,6 +198,12 @@ def compile_plugins(repo: Path, external_dir: Path | None, local_cfg_path: Path,
             # Absolute paths so consumers (provider.sh, habit_report) need no
             # knowledge of plugin layout.
             entry["agent_files"] = {k: str((d / rel).resolve()) for k, rel in m["agent"].items()}
+        if "terminal" in m:
+            entry["terminal"] = {
+                "launch": str((d / m["terminal"]["launch"]).resolve()),
+                "settings": str((d / m["terminal"]["settings"]).resolve()) if "settings" in m["terminal"] else None,
+                "gui_canary": m["terminal"].get("gui_canary", False),
+            }
         if "badge" in m:
             cfg = dict(m["badge"].get("config", {}))
             cfg.update(overrides.get(pid, {}))

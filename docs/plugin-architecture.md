@@ -110,6 +110,7 @@ Example: the manifest of the optional `oppo-remote` plugin
 | `producer` | background sampler lifecycle hooks (`install`, `check`, `uninstall`) |
 | `cli` | operator / agent entry points, exposed via `wezdeck-plugin.sh run <id> <cli>` |
 | `agent` | agent-CLI provider attach points (see [Agent providers](#agent-providers)) |
+| `terminal` | `launch` emits `{exe,args}` for a validated tmux target; optional `settings` installs/checks owned config, `gui_canary` requests a GUI probe |
 | `docs` | operator doc inside the plugin dir |
 
 `wezterm-x/local/plugins.json` (machine-local, gitignored):
@@ -133,6 +134,15 @@ status schema is extracted when a second remote appears).
 | `producer` | disk-guard, oom-guard, oppo-remote | `wezdeck-plugin.sh install/check/uninstall <id>` dispatch |
 | `cli` | oppo-remote, disk-guard, … | `wezdeck-plugin.sh run <id> <name>` |
 | `agent` | claude, codex, grok | provider discovery for habit-report and adversarial-review |
+| `terminal` | wezterm, windows-terminal | tmux target validation, plugin selection, Runtime dispatch and outcome log |
+
+Terminal plugins share `scripts/runtime/cli/wezdeck-terminal` as the sole
+entry point. The core resolves a live tmux pane first, then dispatches to the
+enabled plugin's `terminal.launch`; `--describe-launch` remains the Windows
+Runtime's JSON contract. The WezTerm plugin declares `gui_canary: true`.
+Windows Terminal declares `settings` and publishes its own JSON fragment;
+core sync stages and backs up the runtime but skips starting WezTerm when the
+selected plugin has no GUI canary.
 
 ## Not pluginized (yet)
 

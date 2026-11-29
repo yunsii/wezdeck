@@ -128,12 +128,13 @@ Agent hooks ── attention.json ── 网页状态与通知
 
 | | 要求 | 说明 |
 |---|---|---|
-| **WezTerm** | nightly | 在 Windows/WSL 上作为默认按需终端客户端和运行时同步探针 |
+| **WezTerm** | 可选 nightly | 仅选择其按需客户端或完整 GUI 模式及 Lua canary 时需要 |
+| **Windows Terminal** | 可选 | Windows/WSL 按需终端；受管主题也覆盖手动打开的默认 profile 标签 |
 | **tmux** | ≥ 3.7（推荐 **3.8**） | DEC sync 需 3.6+；copy-mode 实时刷新需 3.7+（`refresh-from-pane`）/ 3.8+（`refresh-now`）。系统/brew 包 ≥ 3.7 优先；仅当发行版过旧（如 Ubuntu apt 3.4）才用用户前缀 `~/.local`。升级：`install-tmux-user.sh --force 3.8`。[安装](docs/tmux-install.md) · [原因](docs/ime-flicker-and-sync-output.md) |
 | **lua5.4** | 推荐 | 驱动 sync 预检；缺失则跳过预检并警告 |
 | **jq** | 推荐 | Agent-attention 写入与焦点路径；缺失则标签降级 |
 | **go ≥ 1.21** | 可选 | 仅 `native/picker/` 维护者需要。终端用户经 release fetcher 拿 sha256 钉死的预编译包 |
-| **python3** | 可选 | Habit / timeline 投影器；WakaTime 状态 |
+| **python3** | Windows Terminal 主题必需 | 也用于 Habit / timeline 投影器与 WakaTime 状态 |
 
 支持的运行时模式：`hybrid-wsl`（Windows Runtime + WSL/tmux，WezTerm 或 Windows Terminal 按需打开）与 `posix-local`（Linux / macOS 本地终端）。
 

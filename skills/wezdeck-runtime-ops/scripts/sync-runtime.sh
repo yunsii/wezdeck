@@ -45,9 +45,9 @@ Usage:
   skills/wezdeck-runtime-ops/scripts/sync-runtime.sh --target-home /absolute/path
 
 Options:
-  (default)             Stage to the canary tree, auto-launch an isolated
-                        WezTerm probe, promote to live only if healthy.stamp
-                        appears (else leave live untouched and exit 1).
+  (default)             Stage with a last-good backup. The WezTerm plugin
+                        probes an isolated GUI before promotion; other
+                        terminal plugins promote after their own checks.
                         Skip probe: WEZTERM_SYNC_SKIP_CANARY_AUTO=1
   --live                Publish directly to the live bootstrap + runtime (old
                         behaviour). Use when you intentionally want the running
@@ -214,6 +214,9 @@ if (( LIST_TARGETS )); then
 fi
 
 REPO_ROOT="$(resolve_repo_root)"
+source "$REPO_ROOT/scripts/runtime/runtime-env-lib.sh"
+TERMINAL_CLIENT="${WEZDECK_TERMINAL_CLIENT:-$(runtime_env_read_key "$REPO_ROOT/wezterm-x/local/shared.env" WEZDECK_TERMINAL_CLIENT 2>/dev/null || true)}"
+TERMINAL_CLIENT="${TERMINAL_CLIENT:-wezterm}"
 SOURCE_FILE="$REPO_ROOT/wezterm.lua"
 RUNTIME_SOURCE_DIR="$REPO_ROOT/wezterm-x"
 NATIVE_SOURCE_DIR="$REPO_ROOT/native"
@@ -284,6 +287,21 @@ prepare_runtime_subflow() {
     return 1
   fi
   sync_trace "step=render-plugins status=completed"
+
+  local selected_plugin settings_script
+  selected_plugin="$(jq -c --arg id "$TERMINAL_CLIENT" '
+    .plugins[] | select(.id == $id and .enabled == true and .terminal.launch != null)
+  ' "$REPO_ROOT/wezterm-x/plugins/registry.generated.json")"
+  if [[ -z "$selected_plugin" ]]; then
+    printf 'sync-runtime: terminal plugin %s is missing or disabled\n' "$TERMINAL_CLIENT" >&2
+    return 1
+  fi
+  settings_script="$(jq -r '.terminal.settings // empty' <<< "$selected_plugin")"
+  if [[ -n "$settings_script" ]]; then
+    "$settings_script" install || return 1
+    "$settings_script" check || return 1
+    sync_trace "step=terminal-settings status=completed plugin=$TERMINAL_CLIENT"
+  fi
 
   if [[ -x "$REPO_ROOT/scripts/runtime/render-tmux-bindings.sh" ]]; then
     "$REPO_ROOT/scripts/runtime/render-tmux-bindings.sh"
@@ -597,9 +615,19 @@ if [[ "$SYNC_PUBLISH_MODE" == "canary" ]]; then
     printf '[sync] canary auto-probe skipped (WEZTERM_SYNC_SKIP_CANARY_AUTO=1)\n'
     printf '  next: scripts/dev/wezterm-canary.sh --auto\n'
   else
-    printf '[sync] auto-probing canary (launch → healthy.stamp → promote) …\n'
-    if WEZDECK_CANARY_SKIP_TMUX="$SKIP_TMUX_RELOAD" bash "$REPO_ROOT/scripts/dev/wezterm-canary.sh" --auto; then
-      printf '[sync] canary auto-promote OK — live updated (last-good backed up)\n'
+    terminal_gui_canary="$(jq -r --arg id "$TERMINAL_CLIENT" '
+      .plugins[] | select(.id == $id and .enabled == true) | .terminal.gui_canary // false
+    ' "$REPO_ROOT/wezterm-x/plugins/registry.generated.json")"
+    if [[ "$terminal_gui_canary" == true ]]; then
+      sync_trace "step=terminal-probe mode=gui plugin=$TERMINAL_CLIENT"
+      probe_action=--auto
+    else
+      sync_trace "step=terminal-probe mode=headless plugin=$TERMINAL_CLIENT"
+      probe_action=--promote
+    fi
+    if WEZDECK_CANARY_SKIP_TMUX="$SKIP_TMUX_RELOAD" bash "$REPO_ROOT/scripts/dev/wezterm-canary.sh" "$probe_action"; then
+      printf '[sync] %s promote OK — live updated (last-good backed up)\n' \
+        "$([[ "$terminal_gui_canary" == true ]] && printf 'GUI-canary' || printf 'headless')"
       # Canary teardown may stop the helper that was ensured before the
       # probe. Re-ensure the live helper after promotion so status consumers
       # never inherit a stale heartbeat from the pre-canary process.
@@ -610,7 +638,7 @@ if [[ "$SYNC_PUBLISH_MODE" == "canary" ]]; then
       WEZTERM_SYNC_FORCE_HELPER_ENSURE=1 ensure_windows_helper_running "$LIVE_TARGET_RUNTIME_DIR"
       sync_trace "step=post-promote-helper-ensure status=completed target_runtime_dir=$LIVE_TARGET_RUNTIME_DIR"
     else
-      printf '[sync] canary auto-probe FAILED — live bootstrap left untouched: %s\n' "$LIVE_TARGET_FILE" >&2
+      printf '[sync] terminal probe/promotion FAILED — live bootstrap left untouched: %s\n' "$LIVE_TARGET_FILE" >&2
       printf '  fix config and re-run sync, or: scripts/dev/wezterm-canary.sh --recover\n' >&2
       printf '  emergency live publish: skills/wezdeck-runtime-ops/scripts/sync-runtime.sh --live\n' >&2
       exit 1

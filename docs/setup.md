@@ -26,7 +26,7 @@ configured private habit repository. The web console shows the reports under
 Check it with `scripts/dev/install-habit-snapshot.sh --check` and
 `journalctl --user -u wezdeck-habit-snapshot.service`.
 
-- `hybrid-wsl` uses the Windows WezTerm nightly build plus a WSL domain configured in `wezterm-x/local/constants.lua`.
+- `hybrid-wsl` uses Windows Runtime and WSL/tmux. Install Windows Terminal for its selected client; the WezTerm nightly build and WSL domain in `wezterm-x/local/constants.lua` are only needed for the WezTerm client or full GUI mode.
 - `posix-local` runs directly on Linux or macOS without a WSL domain.
 - `tmux 3.7+` must be available in the runtime environment that will host managed project tabs (DEC mode 2026 / sync needs 3.6+; copy-mode auto-refresh needs 3.7 `refresh-from-pane`). **If the OS/package-manager `tmux` already meets ≥ 3.7, use it — do not compile a user copy.** Only when the distro package is too old (e.g. Ubuntu 24.04 apt 3.4) install a user-prefix build to `~/.local/bin/tmux` and put that dir first on PATH. Cross-OS decision tree, package options, and fallback script: [`tmux-install.md`](./tmux-install.md). Why the floor: [`ime-flicker-and-sync-output.md`](./ime-flicker-and-sync-output.md).
 - **Vim 9.2+ (optional, recommended if you edit in terminal Vim).** `'termsync'` (DEC 2026 synchronized redraw) exists only on 9.2+. Ubuntu 24.04 apt stays on 9.1 — `apt upgrade` cannot get it. Prefer a user-prefix build to `~/.local/bin/vim` (same PATH pattern as the tmux fallback). Merge [`wezterm-x/local.example/vimrc.recommended`](../wezterm-x/local.example/vimrc.recommended) into `~/.vim/vimrc` for `lastline` / `smoothscroll` / tmux DECRPM inject. Scroll/`@`-line / `Shift+drag` behavior: [`tmux-ui.md#vim-in-tmux`](./tmux-ui.md#vim-in-tmux). Details: [Vim 9.2 (optional)](#vim-92-optional).
@@ -71,8 +71,15 @@ The terminal opens a new window and attaches to the selected tmux pane; closing
 it leaves the Agent running. `WEZDECK_WINDOWS_TERMINAL_EXE` can override the
 `wt.exe` path when the app execution alias is elsewhere. Run
 `scripts/dev/check-windows-terminal.sh` for an isolated host smoke test.
-This choice does not change the WezTerm runtime sync canary or full GUI mode.
-Set the value back to `wezterm` and sync to roll back.
+Sync installs and checks the WezDeck color scheme in a separate Windows
+Terminal fragment for the current default profile, including manually opened
+tabs. It leaves `settings.json` and its font setting untouched; it stops if
+the user has explicitly chosen another color scheme for that profile. A
+WezTerm GUI startup canary runs only when WezTerm is the selected plugin;
+the Windows Terminal path still stages, backs up and verifies Runtime health.
+Set the value back to `wezterm`, sync and run
+`scripts/dev/wezdeck-plugin.sh run windows-terminal theme uninstall` to roll
+back the theme.
 
 ### Window Transparency / Frosted Glass
 

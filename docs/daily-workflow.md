@@ -9,20 +9,19 @@ Use this doc when you need to apply or verify changes.
 
    **One sync at a time.** Every agent shares one Windows runtime, so sync holds a lock for its whole run (`sync-lock-lib.sh`, `~/.local/state/wezterm-runtime/sync-runtime.lock`; the `.holder` file names pid, checkout and start time). A second sync prints who holds it and waits up to `WEZDECK_SYNC_LOCK_WAIT` s (default 300), then exits 75 having changed nothing — wait for the other agent rather than retrying in a loop. The helper install also takes a Windows mutex (`Local\WezDeckRuntimeInstall`) shared with the on-demand install in `ensure-wezdeck-runtime.ps1`. The installer's wait is bounded (`WEZDECK_HELPER_INSTALL_TIMEOUT`, default 300 s; once it printed `installed_client=` a 10 s grace, then it counts as done even if a leftover child keeps it from exiting), the build disables the SDK's background workers (workload update check, MSBuild node reuse, shared compiler), and whatever the install did the runtime is started again before sync reports. Why: on 2026-11-25 a second sync from another worktree hung after stopping the runtime (a `dotnet nuget verify` child held the installer's output open) and the runtime stayed down 68 s. Tests: `tests/sync-runtime/test.sh` (also in `check-runtime.sh`).
 
-   **Default path (auto crash gate):**
+   **Default path (selected terminal plugin):**
 
    1. Stage under `%LOCALAPPDATA%\wezterm-runtime\canary\` (live `~/.wezterm.lua` untouched so far).
-   2. Launch an isolated WezTerm (`--always-new-process`, class `wezdeck-canary`, workspace `default`). The auto probe starts `wezterm-gui.exe` **minimized without activation** (`SW_SHOWMINNOACTIVE` via `WScript.Shell.Run`), so it does not steal focus from the window you are typing in; `wezterm.exe` would re-spawn the GUI without forwarding the show flag, hence the direct `wezterm-gui.exe` launch. If the background launch is unavailable it falls back to a normal foreground window (output line `mode  : …` says which). `WEZTERM_CANARY_LAUNCH_MODE=foreground` forces the old visible probe. Manual `--launch` stays foreground for inspection.
-   3. Wait for `canary/healthy.stamp` (written on `gui-startup` when the probe config loads).
-   4. On success: close canary processes (command-line match on `wezdeck-canary` / `wezterm-runtime\canary`), backup live → `last-good/`, promote canary → live. Manual `--launch` leaves the probe window open for inspection.
-   5. On failure/timeout: kill leftover canary processes, **leave live alone**, exit non-zero — your running wezdeck keeps working.
+   2. Validate the selected plugin. Windows Terminal installs and checks only its own JSON fragment. WezTerm launches an isolated minimized GUI (`wezdeck-canary`) and waits for `healthy.stamp`; it falls back to a foreground probe only when background launch is unavailable.
+   3. On success, backup live → `last-good/` and promote staged files → live. Windows Terminal does this without starting WezTerm; the Runtime is ensured again after promotion.
+   4. On a failed probe, leave the live GUI configuration untouched and report the failing check. A fragment installed before a later sync failure can be removed with `wezdeck-plugin.sh run windows-terminal theme uninstall`.
 
 The sync preflight resolves PowerShell from Windows System32 when an agent
 shell omits Windows PATH entries. The canary resolves WezTerm from its Windows
 installation record before trying common install directories, so installs on
 another drive still pass the same health gate.
 
-3. Reload the main WezTerm window (or open a new one) after a successful sync so it picks up the promoted tree.
+3. If using the full WezTerm GUI, reload its main window (or open a new one) after sync.
 4. Reload tmux only when needed; reload affected interactive shells if shell rc files changed.
 
 ### Closing a round on a workstation

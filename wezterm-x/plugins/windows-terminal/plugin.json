@@ -1,0 +1,10 @@
+{
+  "id": "windows-terminal",
+  "name": "Windows Terminal",
+  "kind": "terminal",
+  "default_enabled": true,
+  "requires": { "host": ["hybrid-wsl"] },
+  "terminal": { "launch": "bin/launch.sh", "settings": "bin/theme.sh" },
+  "cli": { "theme": "bin/theme.sh" },
+  "docs": "README.md"
+}

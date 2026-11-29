@@ -32,6 +32,10 @@ def plugin(root: Path, pid: str, **manifest) -> Path:
         write(d / m["producer"]["install"].split()[0], "#!/bin/sh\n")
     for rel in (m.get("agent") or {}).values():
         write(d / rel, "")
+    if "terminal" in m and "launch" in m["terminal"]:
+        write(d / m["terminal"]["launch"], "#!/bin/sh\n")
+        if "settings" in m["terminal"]:
+            write(d / m["terminal"]["settings"], "#!/bin/sh\n")
     return d
 
 
@@ -148,6 +152,17 @@ class CompileTest(unittest.TestCase):
         entry = next(p for p in reg["plugins"] if p["id"] == "agent-x")
         self.assertEqual(entry["agent_files"]["habit_provider"], str((self.builtin / "agent-x/habit.py").resolve()))
 
+    def test_terminal_launcher_checked(self):
+        d = plugin(self.builtin, "terminal-x", kind="terminal", terminal={"launch": "bin/launch.sh"})
+        _, errs = self.run_compile()
+        self.assertEqual(errs, [])
+        (d / "bin/launch.sh").unlink()
+        _, errs = self.run_compile()
+        self.assertTrue(any("terminal.launch" in e for e in errs), errs)
+        plugin(self.builtin, "terminal-y", kind="terminal", terminal={"launch": "bin/launch.sh", "extra": 1})
+        _, errs = self.run_compile()
+        self.assertTrue(any("terminal needs launch" in e for e in errs), errs)
+
     def test_repo_builtin_plugins_compile(self):
         """The real built-in plugins in this repo must always validate."""
         reg, errs = pc.compile_plugins(REPO, None, self.tmp / "none.json", self.out)
@@ -158,7 +173,7 @@ class CompileTest(unittest.TestCase):
         self.assertFalse(next(p for p in reg["plugins"] if p["id"] == "oppo-remote")["enabled"],
                          "contrib oppo-remote is off without a local enable")
         for pid in ("disk-guard", "mem-guard", "load-guard", "session-bridge",
-                    "agent-claude", "agent-codex", "agent-grok"):
+                    "agent-claude", "agent-codex", "agent-grok", "wezterm", "windows-terminal"):
             self.assertIn(pid, ids)
         for p in reg["plugins"]:
             for f in p.get("agent_files", {}).values():

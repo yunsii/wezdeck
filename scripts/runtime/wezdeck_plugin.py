@@ -70,6 +70,8 @@ def cmd_list(ctx: Ctx, args) -> int:
             parts.append("cli:" + ",".join(m["cli"]))
         if "agent" in m:
             parts.append("agent:" + ",".join(m["agent"]))
+        if "terminal" in m:
+            parts.append("terminal")
         print(f"{p['id']:16} {p['kind']:13} {p['source']:8} {'on' if p['enabled'] else 'off':8} {' '.join(parts)}")
     print(f"\nlocal config: {ctx.local_cfg}{'' if ctx.local_cfg.exists() else ' (absent: defaults)'}")
     return 0

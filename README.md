@@ -131,12 +131,13 @@ Full architecture, ownership boundaries, and the WSL ⇄ Windows channels: [`doc
 
 | | Required | Notes |
 |---|---|---|
-| **WezTerm** | nightly | Default on-demand terminal client and runtime sync probe on Windows/WSL |
+| **WezTerm** | optional nightly | Required only for its on-demand client or full GUI mode and Lua canary |
+| **Windows Terminal** | optional | Windows/WSL on-demand client; its managed theme covers manually opened default-profile tabs |
 | **tmux** | ≥ 3.7 (recommend **3.8**) | DEC sync 3.6+; copy-mode live refresh 3.7+ (`refresh-from-pane`) / 3.8+ (`refresh-now`). Prefer OS/brew when ≥ 3.7; user-prefix `~/.local` only if distro is older (e.g. Ubuntu apt 3.4). Upgrade: `install-tmux-user.sh --force 3.8`. [Install](docs/tmux-install.md) · [Why](docs/ime-flicker-and-sync-output.md) |
 | **lua5.4** | recommended | Powers the sync precheck; missing → precheck skipped with a warning |
 | **jq** | recommended | Agent-attention writer & focus path; missing → degraded labels |
 | **go ≥ 1.21** | optional | For maintainers of `native/picker/`. End users get a sha256-pinned prebuilt tarball via the release fetcher |
-| **python3** | optional | Habit / timeline projectors; WakaTime status |
+| **python3** | required for Windows Terminal theme | Also used by habit / timeline projectors and WakaTime status |
 
 Supported runtime modes: `hybrid-wsl` (Windows Runtime + WSL/tmux, with WezTerm or Windows Terminal on demand) and `posix-local` (Linux / macOS local terminal).
 

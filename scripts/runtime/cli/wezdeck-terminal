@@ -14,15 +14,14 @@ fi
 
 runtime_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$runtime_dir/runtime-log-lib.sh"
-source "$runtime_dir/windows-runtime-paths-lib.sh"
 source "$runtime_dir/runtime-env-lib.sh"
 requested_client="${WEZDECK_TERMINAL_CLIENT:-}"
 runtime_env_load_shell "$runtime_dir/../../wezterm-x/local/shared.env"
 terminal_client="${requested_client:-${WEZDECK_TERMINAL_CLIENT:-wezterm}}"
-case "$terminal_client" in
-  wezterm|windows-terminal) ;;
-  *) printf 'Unsupported terminal client: %s (expected wezterm or windows-terminal)\n' "$terminal_client" >&2; exit 2 ;;
-esac
+if [[ ! "$terminal_client" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
+  printf 'Invalid terminal plugin id: %s\n' "$terminal_client" >&2
+  exit 2
+fi
 
 tmux_bin="$(command -v tmux)"
 tmux_args=(-N)
@@ -40,51 +39,21 @@ if [[ ! "$target" =~ ^\$[0-9]+:@[0-9]+\.%[0-9]+$ ]]; then
   exit 1
 fi
 
-child=(env -u TMUX -u TMUX_PANE)
-if [[ -n "${WSL_DISTRO_NAME:-}" ]]; then
-  windows_runtime_detect_paths 2>/dev/null || true
-  wsl_bin="$(command -v wsl.exe || printf '%s' /mnt/c/Windows/System32/wsl.exe)"
-  wsl_bin="$(wslpath -w "$wsl_bin")"
-  child=("$wsl_bin" --distribution "$WSL_DISTRO_NAME" --exec "${child[@]}")
+registry="${WEZDECK_PLUGIN_REGISTRY:-$runtime_dir/../../wezterm-x/plugins/registry.generated.json}"
+if [[ ! -r "$registry" ]]; then
+  printf 'Terminal plugin registry is missing: %s (run sync-runtime.sh).\n' "$registry" >&2
+  exit 1
 fi
-
-if [[ "$terminal_client" == windows-terminal ]]; then
-  if [[ -z "${WSL_DISTRO_NAME:-}" ]]; then
-    printf 'Windows Terminal requires WSL.\n' >&2
-    exit 1
-  fi
-  terminal_bin="${WEZDECK_WINDOWS_TERMINAL_EXE:-${WINDOWS_LOCALAPPDATA_WSL:-}/Microsoft/WindowsApps/wt.exe}"
-  args=(-w new new-tab --title WezDeck --suppressApplicationTitle
-    "${child[@]}" "$tmux_bin" "${tmux_args[@]}" attach-session -t "$target")
-else
-  config="$runtime_dir/../../wezterm-x/terminal-client.lua"
-  if [[ -n "${WSL_DISTRO_NAME:-}" ]]; then
-    terminal_bin="${WEZDECK_WEZTERM_EXE:-$(command -v wezterm-gui.exe || true)}"
-    if [[ -z "$terminal_bin" ]]; then
-      for candidate in /mnt/[a-z]/"Program Files/WezTerm/wezterm-gui.exe" \
-        "${WINDOWS_USERPROFILE_WSL:-}/scoop/apps/wezterm/current/wezterm-gui.exe" \
-        "${WINDOWS_LOCALAPPDATA_WSL:-}/Programs/WezTerm/wezterm-gui.exe" \
-        "${WINDOWS_LOCALAPPDATA_WSL:-}/Microsoft/WinGet/Packages"/*/WezTerm*/wezterm-gui.exe; do
-        [[ -f "$candidate" ]] || continue
-        terminal_bin="$candidate"
-        break
-      done
-    fi
-    config="$(wslpath -w "$config")"
-  else
-    terminal_bin="${WEZDECK_WEZTERM_EXE:-$(command -v wezterm || true)}"
-  fi
-  args=(--config-file "$config" start --always-new-process --no-auto-connect
-    -- "${child[@]}" "$tmux_bin" "${tmux_args[@]}" attach-session -t "$target")
-fi
-
-if [[ -z "$terminal_bin" || ! -x "$terminal_bin" ]]; then
-  printf '%s executable not found: %s\n' "$terminal_client" "$terminal_bin" >&2
+launcher="$(jq -r --arg id "$terminal_client" '
+  .plugins[] | select(.id == $id and .enabled == true and .terminal.launch != null) | .terminal.launch
+' "$registry")"
+if [[ -z "$launcher" || ! -x "$launcher" ]]; then
+  printf 'Terminal plugin unavailable: %s (check plugin configuration and sync).\n' "$terminal_client" >&2
   exit 1
 fi
 if (( describe_launch )); then
-  jq -cn --arg exe "$(wslpath -w "$terminal_bin")" '{exe: $exe, args: $ARGS.positional}' --args -- "${args[@]}"
+  exec "$launcher" --describe-launch "$target" "$tmux_bin" "${tmux_args[@]}"
 else
   runtime_log_info wezdeck_runtime "launching tmux terminal client" "client=$terminal_client target=$target" || true
-  exec "$terminal_bin" "${args[@]}"
+  exec "$launcher" "$target" "$tmux_bin" "${tmux_args[@]}"
 fi

@@ -1,0 +1,9 @@
+{
+  "id": "wezterm",
+  "name": "WezTerm",
+  "kind": "terminal",
+  "default_enabled": true,
+  "requires": { "host": ["hybrid-wsl", "posix"] },
+  "terminal": { "launch": "bin/launch.sh", "gui_canary": true },
+  "docs": "README.md"
+}

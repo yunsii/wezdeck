@@ -14,6 +14,9 @@ export WSL_DISTRO_NAME=TestDistro
 export WINDOWS_RUNTIME_STATE_WSL="$TEST_ROOT/state"
 export WINDOWS_LOCALAPPDATA_WSL="$TEST_ROOT/windows"
 export WINDOWS_USERPROFILE_WSL="$TEST_ROOT/windows"
+python3 "$ROOT/scripts/runtime/plugins_compile.py" --repo "$ROOT" --external-dir '' \
+  --local-config "$TEST_ROOT/none.json" --out-dir "$TEST_ROOT/plugins" --quiet
+export WEZDECK_PLUGIN_REGISTRY="$TEST_ROOT/plugins/registry.generated.json"
 
 tmux -S "$socket" new-session -d -s terminal-test -n agent 'sleep 120'
 pane="$(tmux -S "$socket" display-message -p -t terminal-test '#{pane_id}')"
@@ -50,6 +53,13 @@ fi
 if WEZDECK_TERMINAL_CLIENT=windows-terminal \
   "$ROOT/scripts/runtime/cli/wezdeck-terminal" --describe-launch '%999999' "$socket" >/dev/null 2>&1; then
   printf 'stale tmux target was accepted\n' >&2
+  exit 1
+fi
+jq '(.plugins[] | select(.id == "windows-terminal") | .enabled) = false' \
+  "$WEZDECK_PLUGIN_REGISTRY" > "$TEST_ROOT/disabled-registry.json"
+if WEZDECK_TERMINAL_CLIENT=windows-terminal WEZDECK_PLUGIN_REGISTRY="$TEST_ROOT/disabled-registry.json" \
+  "$ROOT/scripts/runtime/cli/wezdeck-terminal" --describe-launch "$pane" "$socket" >/dev/null 2>&1; then
+  printf 'disabled terminal plugin was accepted\n' >&2
   exit 1
 fi
 

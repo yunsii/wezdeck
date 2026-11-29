@@ -1,0 +1,23 @@
+{
+  "name": "WezDeck",
+  "background": "#0b0f16",
+  "foreground": "#e6edf6",
+  "cursorColor": "#fbbf24",
+  "selectionBackground": "#33465e",
+  "black": "#0b0f16",
+  "red": "#f87171",
+  "green": "#4ade80",
+  "yellow": "#fbbf24",
+  "blue": "#38bdf8",
+  "purple": "#c084fc",
+  "cyan": "#22d3ee",
+  "white": "#cbd5e1",
+  "brightBlack": "#64748b",
+  "brightRed": "#fca5a5",
+  "brightGreen": "#86efac",
+  "brightYellow": "#fde68a",
+  "brightBlue": "#7dd3fc",
+  "brightPurple": "#d8b4fe",
+  "brightCyan": "#67e8f9",
+  "brightWhite": "#f8fafc"
+}
