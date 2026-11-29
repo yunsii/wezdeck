@@ -237,7 +237,9 @@ Fixture self-check: `skills/repo-hygiene/test.sh`.
 
 GitHub `master` requires linear history. Merge-commit PRs and force pushes are
 disabled; squash/rebase PRs and fast-forward workstation lands remain allowed.
-Existing historical merge commits are left intact.
+The published `master` is linear; earlier merge objects remain on backup refs.
+Local `--land` checks every new commit's Conventional Commits subject and
+single-parent shape before push, including the result of explicit `--squash`.
 
 After a coherent task round is **done and verified** on this repo:
 

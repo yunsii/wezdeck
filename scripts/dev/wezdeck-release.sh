@@ -276,6 +276,7 @@ land_stage() {
           fi
           landed_sha="$(prepare_squash_land "$remote_head" "$land_commit")" || exit 1
         else
+          python3 scripts/dev/check-commit-subjects.py "$remote_head" "$land_commit" || exit 1
           fast_forward_release_input "$land_commit" || exit 1
         fi
       fi
@@ -283,6 +284,7 @@ land_stage() {
       git merge --ff-only "$remote_head" >/dev/null || exit 1
     fi
     if ((!squash_land)); then landed_sha="$(git rev-parse HEAD)" || exit 1; fi
+    python3 scripts/dev/check-commit-subjects.py "$remote_head" "$landed_sha" || exit 1
     if ((!squash_land)) && [[ "$remote_head" != "$landed_sha" ]] &&
        [[ -n "$(git diff --name-only "$remote_head..$landed_sha" -- web/src/ web/lingui.config.ts)" ]]; then
       if ! (cd web && corepack pnpm run -s i18n:check >/dev/null); then

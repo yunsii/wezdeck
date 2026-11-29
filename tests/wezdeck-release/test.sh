@@ -34,6 +34,7 @@ git config merge.ff only
 git remote add origin "$origin"
 mkdir -p scripts/dev scripts/runtime/worktree native/wezdeck-wsl/bin web/node_modules "$fixture/bin"
 cp "$source_repo/scripts/dev/"{wezdeck-release,source-fingerprint,release-queue-lib,release-snapshot}.sh scripts/dev/
+cp "$source_repo/scripts/dev/check-commit-subjects.py" scripts/dev/
 cp "$source_repo/scripts/dev/install-remote-relay.sh" scripts/dev/
 cp "$source_repo/scripts/dev/release-recycle.py" scripts/dev/
 cat >native/wezdeck-wsl/build.sh <<'STUB'
@@ -58,7 +59,7 @@ chmod +x scripts/runtime/worktree/worktree-task
 printf '/web/dist/\n/web/node_modules\n/native/wezdeck-wsl/bin/\n' >.gitignore
 touch web/.keep
 git add .
-git commit -qm base
+git commit -qm 'chore(test): base'
 git push -qu origin master
 
 export PATH="$fixture/bin:$PATH"
@@ -74,7 +75,7 @@ case "$*" in
       touch "$RELEASE_TRACE.advanced"
       printf '%s\n' concurrent >"$RELEASE_ADVANCE_PRIMARY/web/concurrent.txt"
       git -C "$RELEASE_ADVANCE_PRIMARY" add web/concurrent.txt
-      git -C "$RELEASE_ADVANCE_PRIMARY" commit -qm concurrent
+      git -C "$RELEASE_ADVANCE_PRIMARY" commit -qm 'test(release): concurrent'
     fi
     ;;
   'pnpm exec wrangler deploy -c wrangler.relay.jsonc') exit 0 ;;
@@ -123,7 +124,7 @@ make_worktree() {
   git worktree add -qb "$name" "$fixture/$name"
   printf '%s\n' "$name" >"$fixture/$name/web/$name.txt"
   git -C "$fixture/$name" add "web/$name.txt"
-  git -C "$fixture/$name" commit -qm "$name"
+  git -C "$fixture/$name" commit -qm "test(release): $name"
 }
 land() {
   (cd "$fixture/$1" && scripts/dev/wezdeck-release.sh --land HEAD --only push --only web --now --skip-smoke --no-test --no-reload)
@@ -150,6 +151,32 @@ land first >"$fixture/first.log" 2>&1 || { tail -40 "$fixture/first.log"; exit 1
 [[ "$(wc -l <"$RELEASE_TRACE.recycle")" == 1 ]]
 [[ "$(wc -l <"$RELEASE_TRACE")" == 1 ]]
 
+make_worktree invalid_subject
+printf '%s\n' invalid >"$fixture/invalid_subject/web/invalid.txt"
+git -C "$fixture/invalid_subject" add web/invalid.txt
+git -C "$fixture/invalid_subject" commit -qm WIP
+tip_before="$(git rev-parse HEAD)"
+if land invalid_subject >"$fixture/invalid-subject.log" 2>&1; then
+  echo 'expected invalid subject to be rejected' >&2
+  exit 1
+fi
+grep -q 'WIP' "$fixture/invalid-subject.log"
+[[ "$(git rev-parse HEAD)" == "$tip_before" ]]
+
+make_worktree invalid_merge
+git -C "$fixture/invalid_merge" switch -qc invalid_merge_side
+printf '%s\n' side >"$fixture/invalid_merge/web/side.txt"
+git -C "$fixture/invalid_merge" add web/side.txt
+git -C "$fixture/invalid_merge" commit -qm 'test(release): side'
+git -C "$fixture/invalid_merge" switch -q invalid_merge
+git -C "$fixture/invalid_merge" -c merge.ff=false merge --no-ff -qm 'test(release): merge side' invalid_merge_side
+if land invalid_merge >"$fixture/invalid-merge.log" 2>&1; then
+  echo 'expected two-parent commit to be rejected' >&2
+  exit 1
+fi
+grep -q 'test(release): merge side' "$fixture/invalid-merge.log"
+[[ "$(git rev-parse HEAD)" == "$tip_before" ]]
+
 make_worktree dirty
 if RELEASE_DIRTY_SOURCE="$fixture/dirty" land dirty >"$fixture/dirty.log" 2>&1; then
   echo 'expected dirty source to skip recycle' >&2
@@ -169,7 +196,7 @@ done
 git worktree add -qb relaytest "$fixture/relaytest"
 printf '%s\n' relaytest >"$fixture/relaytest/native/wezdeck-wsl/relaytest.txt"
 git -C "$fixture/relaytest" add native/wezdeck-wsl/relaytest.txt
-git -C "$fixture/relaytest" commit -qm relaytest
+git -C "$fixture/relaytest" commit -qm 'test(release): relaytest'
 land_relay relaytest >"$fixture/relaytest.log" 2>&1 || { tail -40 "$fixture/relaytest.log"; exit 1; }
 [[ "$(wc -l <"$RELEASE_TRACE.relay")" == 1 ]] || { echo 'relay restart count mismatch' >&2; exit 1; }
 [[ "$(cat native/wezdeck-wsl/bin/.version)" == "$(git -C "$fixture/relaytest" log -1 --format=%h -- native/wezdeck-wsl)" ]] || { echo 'primary relay binary version mismatch' >&2; exit 1; }
@@ -212,7 +239,7 @@ make_worktree stale
 expected="$(git -C "$fixture/stale" rev-parse HEAD)"
 python3 scripts/dev/release-recycle.py record --state "$XDG_STATE_HOME/wezdeck" \
   --repo "$primary" --source "$fixture/stale" --expected "$expected" >/dev/null
-git -C "$fixture/stale" commit -qm changed --allow-empty
+git -C "$fixture/stale" commit -qm 'test(release): changed' --allow-empty
 git merge -q --ff-only stale
 git push -q origin master
 release_state_update deployed "sha=$(git rev-parse HEAD)"
@@ -248,7 +275,7 @@ make_worktree squash_a
 make_worktree squash_b
 printf '%s\n' extra >"$fixture/squash_b/web/squash_b-extra.txt"
 git -C "$fixture/squash_b" add web/squash_b-extra.txt
-git -C "$fixture/squash_b" commit -qm 'squash_b extra'
+git -C "$fixture/squash_b" commit -qm 'test(release): squash_b extra'
 squash_source="$(git -C "$fixture/squash_b" rev-parse HEAD)"
 land squash_a >"$fixture/squash-a.log" 2>&1 || { tail -40 "$fixture/squash-a.log"; exit 1; }
 squash_base="$(git rev-parse HEAD)"
@@ -265,19 +292,31 @@ grep -q 'squashed .* into' "$fixture/squash-b.log"
 [[ "$(wc -l <"$RELEASE_TRACE.squash-hook")" == 1 ]]
 [[ "$(git rev-list --count "$squash_base..master")" == 1 ]]
 [[ "$(git rev-list --merges --count master)" == 0 ]]
-[[ "$(git log -1 --format=%s master)" == 'squash_b extra' ]]
+[[ "$(git log -1 --format=%s master)" == 'test(release): squash_b extra' ]]
 ! git merge-base --is-ancestor "$squash_source" master
 git diff --quiet "$squash_source" master -- web/squash_b.txt web/squash_b-extra.txt
+
+make_worktree invalid_squash
+printf '%s\n' bad >"$fixture/invalid_squash/web/bad.txt"
+git -C "$fixture/invalid_squash" add web/bad.txt
+git -C "$fixture/invalid_squash" commit -qm WIP
+tip_before="$(git rev-parse HEAD)"
+if land_squash invalid_squash >"$fixture/invalid-squash.log" 2>&1; then
+  echo 'expected invalid squash subject to be rejected' >&2
+  exit 1
+fi
+grep -q 'WIP' "$fixture/invalid-squash.log"
+[[ "$(git rev-parse HEAD)" == "$tip_before" ]]
 
 # A conflict is confined to the temporary checkout; master remains clean.
 make_worktree conflict_a
 make_worktree conflict_b
 printf '%s\n' alpha >"$fixture/conflict_a/web/.keep"
 git -C "$fixture/conflict_a" add web/.keep
-git -C "$fixture/conflict_a" commit -qm 'conflict alpha'
+git -C "$fixture/conflict_a" commit -qm 'test(release): conflict alpha'
 printf '%s\n' beta >"$fixture/conflict_b/web/.keep"
 git -C "$fixture/conflict_b" add web/.keep
-git -C "$fixture/conflict_b" commit -qm 'conflict beta'
+git -C "$fixture/conflict_b" commit -qm 'test(release): conflict beta'
 land conflict_a >"$fixture/conflict-a.log" 2>&1 || { tail -40 "$fixture/conflict-a.log"; exit 1; }
 conflict_base="$(git rev-parse HEAD)"
 if land_squash conflict_b >"$fixture/conflict-b.log" 2>&1; then
