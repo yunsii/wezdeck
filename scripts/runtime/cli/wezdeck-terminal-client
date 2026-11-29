@@ -3,7 +3,7 @@
 set -euo pipefail
 
 runtime_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-repo_root="$(cd "$runtime_dir/.." && pwd)"
+repo_root="$(cd "$runtime_dir/../.." && pwd)"
 source "$runtime_dir/runtime-env-lib.sh"
 source "$runtime_dir/terminal-client-selection-lib.sh"
 source "$runtime_dir/runtime-log-lib.sh"
