@@ -1,4 +1,10 @@
 const colorTokens = [
+  '--brand-deck',
+  '--brand-surface',
+  '--brand-key',
+  '--brand-edge',
+  '--brand-border',
+  '--list-row-accent',
   '--message-user-bg',
   '--message-user-text',
   '--message-user-edge',

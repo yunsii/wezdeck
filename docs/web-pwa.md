@@ -208,7 +208,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
 
 Use neutral surfaces to organize reading areas. Reserve accents for status, actions and message ownership.
 Define new design colors as semantic CSS variables in `web/src/styles/deck.css` or `tokens.css`, with defaults for both themes, and use the variables in component styles.
-Register tunable console colors in `web/src/lib/theme-debug.ts`. Use the host diagnostics `theme-colors` step on the open dark console, then reload or send an empty color map to restore defaults.
+Register tunable console colors in `web/src/lib/theme-debug.ts`. The host diagnostics `theme-colors` step applies surface, row, chat and control colors immediately. An empty color map restores the defaults in place.
 
 - Icon: a **WD monogram** in round-capped strokes on an ink tile
   (`web/public/brand-icon.svg`; the favicon uses heavier strokes for 16 px).

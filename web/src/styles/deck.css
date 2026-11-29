@@ -23,6 +23,7 @@
   --segment-track: #e9ecf0;
   --segment-thumb: #ffffff;
   --bar-bg: rgba(255, 255, 255, 0.92);
+  --list-row-accent: var(--brand-running);
   --message-user-bg: var(--brand-text);
   --message-user-text: var(--brand-deck);
   --message-user-edge: transparent;
@@ -162,26 +163,34 @@ html[data-theme='dark'] .key-press:active {
 }
 @media (hover: hover) {
   .list-row:hover {
-    background-color: color-mix(in srgb, var(--brand-running) 9%, transparent);
+    background-color: color-mix(
+      in srgb,
+      var(--list-row-accent) 9%,
+      transparent
+    );
   }
   html[data-theme='dark'] .list-row:hover {
-    background-color: color-mix(in srgb, var(--brand-running) 12%, transparent);
+    background-color: color-mix(
+      in srgb,
+      var(--list-row-accent) 12%,
+      transparent
+    );
   }
 }
 .list-row:active {
-  background-color: color-mix(in srgb, var(--brand-running) 12%, transparent);
+  background-color: color-mix(in srgb, var(--list-row-accent) 12%, transparent);
 }
 html[data-theme='dark'] .list-row:active {
-  background-color: color-mix(in srgb, var(--brand-running) 17%, transparent);
+  background-color: color-mix(in srgb, var(--list-row-accent) 17%, transparent);
 }
 .list-row.row-selected {
-  background-color: color-mix(in srgb, var(--brand-running) 15%, transparent);
+  background-color: color-mix(in srgb, var(--list-row-accent) 15%, transparent);
 }
 html[data-theme='dark'] .list-row.row-selected {
-  background-color: color-mix(in srgb, var(--brand-running) 24%, transparent);
+  background-color: color-mix(in srgb, var(--list-row-accent) 24%, transparent);
 }
 .list-row.row-selected::before {
-  background-color: var(--brand-running);
+  background-color: var(--list-row-accent);
 }
 
 /* Telegram-style inset hairlines for the flat session rail: align with the
