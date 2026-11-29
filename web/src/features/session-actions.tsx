@@ -75,7 +75,7 @@ export function SessionActionsSheet({
             close()
             onSwitchConversation()
           }}
-          className="flex min-h-11 items-center gap-3 border-t border-brand-edge px-2 text-left text-body"
+          className="flex min-h-11 w-full items-center gap-3 border-t border-brand-edge px-2 text-left text-body"
         >
           <History size={17} aria-hidden />
           {t`Switch conversation`}
