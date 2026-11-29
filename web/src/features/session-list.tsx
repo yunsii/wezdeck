@@ -441,10 +441,8 @@ export function SessionList({
         className="hidden min-w-0 items-center gap-2 border-b border-brand-edge px-[var(--page-x)] py-2.5 md:flex"
       >
         {title}
-        <ChatSearch value={query} onChange={updateQuery} />
-        <NewSessionButton />
       </div>
-      <StickyBar className="top-0 mx-0 my-0 border-b border-brand-edge bg-brand-surface/95 px-3 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2 md:hidden">
+      <StickyBar className="top-0 mx-0 my-0 border-b border-brand-edge bg-brand-surface/95 px-3 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2">
         <div className="flex min-w-0 items-center gap-2">
           <ChatSearch value={query} onChange={updateQuery} />
           <NewSessionButton />
