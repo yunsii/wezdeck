@@ -345,8 +345,8 @@ local base_constants = {
     -- wezterm-x/local/constants.lua; `''` drops the glyph and leaves the
     -- bare `N waiting` counter. The tab-strip badge is deliberately not
     -- covered here — it is a color block with no glyph vocabulary.
-    -- Changing these does NOT move the Alt+/ and Alt+g pickers, which
-    -- carry their own copy of the set (native/picker/cmd_attention.go).
+    -- These icons are used by the WezTerm status counters; Web attention
+    -- rows own their presentation separately.
     icons = {
       waiting = '▲',
       done = '✓',

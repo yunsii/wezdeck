@@ -108,7 +108,6 @@ func (overflowPicker) Run(args []string) int {
 			return loopExit, 0
 		case "\x1bx", "\x03":
 			// Forwarded second Alt+x and Ctrl+C — unconditional close.
-			// Mirrors attention picker's `\x1b/` handling.
 			return loopExit, 0
 		case "\x1b":
 			// Bare Esc: clear filter when non-empty, otherwise close.

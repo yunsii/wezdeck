@@ -20,7 +20,6 @@
 # Usage:
 #   . "$repo/scripts/runtime/wezterm-event-lib.sh"
 #   wezterm_event_send "attention.tick" "$tick_ms"
-#   wezterm_event_send "attention.jump" "v1|jump|<sid>|..."
 #
 # Event names use dotted hierarchy `<area>.<verb>[.<qualifier>]` and are
 # restricted to [a-zA-Z0-9_.]. The on-wire OSC user-var name replaces

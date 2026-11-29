@@ -249,7 +249,7 @@ while true; do
       # presses Alt+g a second time while the popup is up. Treating it as an
       # exit key makes Alt+g a true toggle: the popup is the only thing
       # listening to the keyboard while it is up, so the same chord that
-      # opened it also closes it (mirrors the Alt+/ attention picker).
+      # opened it also closes it.
       exit 0
       ;;
     $'\033[B' | $'\033OB')

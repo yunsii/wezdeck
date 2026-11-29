@@ -124,8 +124,8 @@ func (t perfTimings) renderFooterTail(b *strings.Builder) (elapsed, lua, menu, p
 // render-path discipline rule in docs/logging-conventions.md. extra
 // is merged in for picker-specific fields; nil is fine. No-op when
 // keypressTS is 0. paint_kind is hardcoded to "first" because no
-// downstream consumer reads anything else (perf-trend.sh and
-// bench-attention-popup.sh both filter on paint_kind="first").
+// downstream consumer reads anything else (perf-trend.sh filters on
+// paint_kind="first").
 func (t perfTimings) emitFirstPaint(category, panel, message string, itemCount, selectedIdx int, extra map[string]string) {
 	if t.keypressTS <= 0 {
 		return

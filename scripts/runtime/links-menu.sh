@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Launcher for the `picker links` Go subcommand. Same shape as
-# tmux-command-menu.sh / tmux-attention-menu.sh:
+# tmux-command-menu.sh:
 #   1. Probe deps and the cwd.
 #   2. Run `vscode-links resolve --format tsv` into a tempfile (with
 #      diagnostic comment lines prepended for the empty-list path).

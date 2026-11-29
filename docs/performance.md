@@ -1,5 +1,9 @@
 # Performance
 
+The terminal Alt+/ attention popup was retired in favor of the Web console.
+The attention-popup measurements below are historical; current performance
+work should target the Web session list and Runtime focus action.
+
 Use this doc when the task is to investigate, validate, or change anything
 on the Alt+/ attention-popup hot path, or when you need the cross-
 filesystem routing rule for placing a new state file. It captures the

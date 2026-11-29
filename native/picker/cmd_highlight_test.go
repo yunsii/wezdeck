@@ -11,7 +11,7 @@ import (
 // right after its cursor-position escape, and no full reset (`\x1b[0m`)
 // appears before the clear-to-EOL — a mid-row reset would drop the bg and
 // leave the bar broken. `mustContain`, when non-empty, must appear in the
-// row body. Shared by the command / links / attention highlight tests.
+// row body. Shared by the command and links highlight tests.
 func assertRowHighlight(t *testing.T, out string, screenRow int, mustContain string) {
 	t.Helper()
 	const selectedBg = "\x1b[48;5;255m"
@@ -68,31 +68,5 @@ func TestLinksRenderHighlightsSelectedRow(t *testing.T) {
 	assertRowHighlight(t, out, 6, "Second")
 	if strings.Contains(out, "\x1b[5;1H\x1b[48;5;255m") {
 		t.Fatalf("unselected link row unexpectedly highlighted: %q", out)
-	}
-}
-
-func TestAttentionRenderHighlightsSelectedRow(t *testing.T) {
-	rows := []attentionRow{
-		{
-			status: "waiting", workspace: "config", tab: "1_wezterm-config",
-			branch: "master", tmuxSeg: "1_2", reason: "needs input",
-			age: "5m", isCurrent: true,
-		},
-		{
-			status: "done", workspace: "work", tab: "2_other",
-			branch: "feat", tmuxSeg: "2_1", reason: "task done", age: "1m",
-		},
-	}
-	cols := attentionColWidths{workspace: 8, tab: 18, tmuxSeg: 4, branch: 10}
-	out := captureStdout(t, func() {
-		renderAttentionFrame(rows, 1, perfTimings{}, "", "all", cols, "config")
-	})
-	// Item rows start at screen line 4; selected index 1 lands on line 5.
-	// This row has several inner resets (colored badge, workspace cell,
-	// branch/pane separator, dim age) — the assertion catches any that were
-	// not rewritten to the bg-preserving restore.
-	assertRowHighlight(t, out, 5, "task done")
-	if strings.Contains(out, "\x1b[4;1H\x1b[48;5;255m") {
-		t.Fatalf("unselected attention row unexpectedly highlighted: %q", out)
 	}
 }

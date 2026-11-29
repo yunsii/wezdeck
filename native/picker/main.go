@@ -1,6 +1,6 @@
 // picker is a static Linux binary that runs inside `tmux display-popup -E`
-// and serves as the TUI for several wezterm-x popups (attention overlay,
-// command palette, worktree picker, links picker). It replaces the bash +
+// and serves as the TUI for several wezterm-x popups (command palette,
+// worktree picker, links picker, overflow picker). It replaces the bash +
 // render.sh + jq combo with a single fork — process startup drops from
 // ~30-80ms (bash + 3 lib sources cold) to ~2-5ms (Go runtime init), and
 // the input loop avoids the per-keypress fork that bash incurs for

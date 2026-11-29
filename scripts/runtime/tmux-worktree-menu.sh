@@ -126,7 +126,7 @@ fi
 if (( picker_rc == 0 )); then
   picker_kind='go'
   # EPOCHREALTIME (µs/1000 → ms) avoids the ~5ms `date` fork on the popup
-  # hot path; matches the inlined idiom in tmux-attention-menu.sh.
+  # hot path; keep this local to the worktree picker.
   menu_done_ts=$(( ${EPOCHREALTIME//./} / 1000 ))
   picker_command=$(printf 'WEZTERM_RUNTIME_TRACE_ID=%q %q worktree %q %q %q %q %q %q %q %q %q %q' \
     "$trace_id" "$picker_binary" \

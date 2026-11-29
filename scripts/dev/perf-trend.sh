@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
-# Time-series view of attention.perf events from runtime.log.
+# Time-series view of picker perf events from runtime.log.
 #
-# The bench harnesses (bench-menu-prep / bench-attention-popup) answer
+# The bench-menu-prep harness answers
 # "is this change faster RIGHT NOW?" against a freshly-driven sample.
 # This script answers the long-term version: "did the popup get
-# slower over the last week?" — by reading the attention.perf rows
-# every Alt+/ press already writes to runtime.log, with no extra
-# instrumentation.
+# slower over the last week?" — by reading picker perf rows in runtime.log.
 #
 # Examples:
 #   scripts/dev/perf-trend.sh                          # last 7 days, daily p50/p95/n
@@ -19,7 +17,7 @@
 #   scripts/dev/perf-trend.sh --panel command          # switch to command palette events
 #   scripts/dev/perf-trend.sh --panel worktree         # switch to worktree picker events
 #
-# Reads paint_kind="first" rows only (the first-frame timing per Alt+/
+# Reads paint_kind="first" rows only (the first-frame timing per picker
 # press). Repaint events from Up/Down navigation are excluded — they
 # muddy the per-press distribution.
 set -euo pipefail
@@ -35,7 +33,7 @@ filter_kind=''     # 'go' / 'bash' / '' (any)
 diff_a=''
 diff_b=''
 raw_day=''
-panel='attention' # which popup panel; switches the perf log category
+panel='command' # which popup panel; switches the perf log category
 
 resolve_day() {
   case "$1" in

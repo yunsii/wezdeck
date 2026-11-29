@@ -12,11 +12,8 @@
 --   ◆ SessionBridge·0…9  job count
 --   ◆ SessionBridge·9+   10+ jobs
 --
--- The `◆` is the same glyph the Alt+/ picker stamps on session-bridge
--- watch rows (`native/picker/cmd_attention.go::coloredBadge`, status
--- `sb`) and the same one its filter chip carries — the badge and the rows
--- it summarises should be recognisable as one thing. The word label stays
--- next to the glyph so the segment is readable without memorising `SB`.
+-- The word label stays next to the `◆` glyph so the segment is readable
+-- without memorising `SB`.
 --
 -- Placement: right-status, between CDP and the disk/mem/load badges.
 

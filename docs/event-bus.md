@@ -82,16 +82,6 @@ the same primitive every other event uses**. Adding a new event is
 wezterm_event_send "attention.tick" "$tick_ms"
 ```
 
-### Producer (Go)
-
-```go
-// transport is "osc" or "file"; err is the underlying transport error
-```
-
-The `wezbus*` helpers live in `native/picker/wezbus.go` and have no
-external dependencies — drop them into any Go binary that wants to
-publish a wezterm event.
-
 ### Consumer (Lua)
 
 ```lua

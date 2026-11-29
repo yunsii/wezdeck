@@ -1,6 +1,6 @@
 # Agent Attention
 
-Use this doc when you need anything about the agent-attention pipeline: shared state file, Claude / Codex hook install or upgrade, status transitions, rendering, the keyboard entry points (`Alt+j` / `Alt+k` / `Alt+l` / `Alt+Shift+l` / `Alt+/`), focus-based auto-ack, or provider integration.
+Use this doc when you need anything about the agent-attention pipeline: shared state file, Claude / Codex hook install or upgrade, status transitions, rendering, focus-based auto-ack, or provider integration. Terminal attention shortcuts and the Alt+/ picker are retired; the Web console is the user-facing attention surface.
 
 The high-level layering (hooks → shared JSON → OSC tick → Lua render) is summarised in [`architecture.md#interaction-layers`](./architecture.md#interaction-layers); this doc owns the implementation detail.
 

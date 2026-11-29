@@ -359,8 +359,7 @@ func (ui *commandUI) render() {
 		row++
 	}
 
-	// Footer with hint + powered-by badge + latency split (same convention
-	// as the attention picker).
+	// Footer with hint + powered-by badge + latency split.
 	row++
 	fmt.Fprintf(&b, "\x1b[%d;1H", row)
 	b.WriteString("\x1b[2mEnter run | Up/Down move | Backspace delete | Esc clear/close  ·  powered by ")

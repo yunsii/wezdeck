@@ -2,7 +2,7 @@
 
 Use this doc when you are publishing a new `native/picker/` release, updating the version-pinned `release-manifest.json`, or testing the release-install path locally. This is **maintainer flow**, not a daily-workflow path — most contributors never touch it.
 
-The picker itself is the static Go binary that powers the high-frequency `Alt+/` (attention), `Alt+g` (worktree), and `Ctrl+Shift+P` (command palette) tmux popups; performance background lives in [`performance.md`](./performance.md).
+The picker itself is the static Go binary that powers the worktree, command-palette, links, and overflow tmux popups; performance background lives in [`performance.md`](./performance.md).
 
 ## When to use this
 
@@ -114,7 +114,7 @@ Downloaded tarballs are cached at `${WEZDECK_PICKER_CACHE:-$XDG_CACHE_HOME/wezde
 
 ### Go-only product path
 
-High-frequency popups (`Alt+/` attention, `Alt+g` worktree, command palette, `Alt+t` overflow) **require** `native/picker/bin/picker`. Menu wrappers resolve it via `scripts/runtime/picker-bin-lib.sh`. When the binary is missing they toast and refuse to open a degraded UI.
+High-frequency popups (`Alt+g` worktree, command palette, links, `Alt+t` overflow) **require** `native/picker/bin/picker`. Menu wrappers resolve it via `scripts/runtime/picker-bin-lib.sh`. When the binary is missing they toast and refuse to open a degraded UI.
 
 `wezdeck-runtime-ops`'s `build-picker` step is a **hard gate**: a failed install aborts the native subflow (and thus the sync) so a broken machine does not silently lose popup UX.
 

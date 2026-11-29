@@ -351,8 +351,7 @@ while true; do
       ;;
     $'\033[20099~' | $'\003')
       # Forwarded Ctrl+Shift+P (the chord that opened this popup) or
-      # Ctrl+C: always close. Mirrors the toggle behavior of Alt+/ on
-      # the attention picker.
+      # Ctrl+C: always close.
       exit 0
       ;;
     $'\033')

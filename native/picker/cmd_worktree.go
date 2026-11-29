@@ -23,8 +23,7 @@
 // so OS window chrome often steals it.
 //
 // Why not OSC 52: tmux `display-popup -E` does not forward OSC/DCS
-// pass-through to the parent WezTerm client (same constraint that forced
-// the attention picker's file event-bus). Emitting OSC 52 only paints a
+// pass-through to the parent WezTerm client. Emitting OSC 52 only paints a
 // false "copied" flash. links-dispatch uses Set-Clipboard; we use the
 // shared agent-clipboard helper (warm IPC is faster than a fresh
 // powershell.exe).
@@ -761,8 +760,7 @@ func (ui *worktreeUI) dispatch(fd int, state *term.State) {
 	}
 	r := ui.rows[ui.selected]
 
-	// Restore termios + cursor BEFORE shelling out to tmux. Mirrors the
-	// attention picker's dispatchAttention.
+	// Restore termios + cursor BEFORE shelling out to tmux.
 	_ = term.Restore(fd, state)
 	_, _ = os.Stdout.WriteString("\x1b[0m\x1b[?25h")
 

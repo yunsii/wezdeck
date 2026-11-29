@@ -6,13 +6,9 @@
 # can sample N times **without disrupting the user's tmux**.
 #
 # Use this for tight optimization loops (changing menu.sh internals,
-# swapping jq for awk, merging subprocess calls, etc.). Use the sister
-# script `bench-attention-popup.sh` for end-to-end validation including
-# tmux dispatch + popup pty creation + Go picker startup, when the
-# changes need to be verified against the real popup pipeline.
+# swapping jq for awk, merging subprocess calls, etc.).
 #
 # Usage:
-#   scripts/dev/bench-menu-prep.sh                                  # attention, 30+5
 #   scripts/dev/bench-menu-prep.sh --target command                 # command palette
 #   scripts/dev/bench-menu-prep.sh --target worktree                # worktree picker
 #   scripts/dev/bench-menu-prep.sh --runs 100 --warmup 10
@@ -20,8 +16,6 @@
 #   scripts/dev/bench-menu-prep.sh --raw                            # dump per-run TSV (no stats)
 #
 # Targets:
-#   attention (default) — tmux-attention-menu.sh; reads state.json, no
-#                         tmux session needed.
 #   command             — tmux-command-menu.sh; loads manifest items via
 #                         jq + bash eval, needs current tmux session.
 #   worktree            — tmux-worktree-menu.sh; resolves git worktree
@@ -29,8 +23,6 @@
 #                         inside a git worktree.
 #
 # Output stages (cumulative µs since bench_t0, captured in menu.sh).
-# Attention:
-#   sourced · state_read · live_map · jq_rows · tsv_write · picker_branch · prep_done
 # Command:
 #   sourced · loaded_items · visible_indexes · prep_done
 # Worktree:
@@ -44,7 +36,7 @@ runs=30
 warmup=5
 label="$(date +%H%M%S)"
 raw=0
-target='attention'
+target='command'
 
 while (( $# )); do
   case "$1" in
@@ -61,10 +53,9 @@ done
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 case "$target" in
-  attention) menu_script="$repo_root/runtime/tmux-attention-menu.sh" ;;
   command)   menu_script="$repo_root/runtime/tmux-command-menu.sh" ;;
   worktree)  menu_script="$repo_root/runtime/tmux-worktree-menu.sh" ;;
-  *) printf 'unknown --target: %s (want attention|command|worktree)\n' "$target" >&2; exit 2 ;;
+  *) printf 'unknown --target: %s (want command|worktree)\n' "$target" >&2; exit 2 ;;
 esac
 
 if [[ ! -r "$menu_script" ]]; then
@@ -72,26 +63,22 @@ if [[ ! -r "$menu_script" ]]; then
   exit 1
 fi
 
-# command and worktree targets need a real tmux session — probe the
-# current one and pass session_name + current_window_id. attention reads
-# state files only and works without tmux, so positional args stay empty.
+# Both targets need a real tmux session; pass its name and window id.
 menu_args=()
-if [[ "$target" != 'attention' ]]; then
-  if ! command -v tmux >/dev/null; then
-    printf 'bench: --target %s requires tmux on PATH\n' "$target" >&2
-    exit 1
-  fi
-  if ! probe="$(tmux display-message -p '#S	#{window_id}' 2>/dev/null)"; then
-    printf 'bench: --target %s must be run from inside an attached tmux client\n' "$target" >&2
-    exit 1
-  fi
-  IFS=$'\t' read -r bench_session bench_window_id <<<"$probe"
-  if [[ -z "$bench_session" ]]; then
-    printf 'bench: tmux session probe returned empty session name\n' >&2
-    exit 1
-  fi
-  menu_args=("$bench_session" "$bench_window_id" "$PWD")
+if ! command -v tmux >/dev/null; then
+  printf 'bench: --target %s requires tmux on PATH\n' "$target" >&2
+  exit 1
 fi
+if ! probe="$(tmux display-message -p '#S	#{window_id}' 2>/dev/null)"; then
+  printf 'bench: --target %s must be run from inside an attached tmux client\n' "$target" >&2
+  exit 1
+fi
+IFS=$'\t' read -r bench_session bench_window_id <<<"$probe"
+if [[ -z "$bench_session" ]]; then
+  printf 'bench: tmux session probe returned empty session name\n' >&2
+  exit 1
+fi
+menu_args=("$bench_session" "$bench_window_id" "$PWD")
 
 # All output channels off so they don't pollute the harness or fork extra
 # processes during the timed window. The menu script's regular logging

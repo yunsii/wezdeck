@@ -1,6 +1,6 @@
 -- event_bus.lua — wezterm-side consumer for the unified event bus.
 --
--- Producers (scripts/runtime/wezterm-event-lib.sh, native/picker/wezbus.go)
+-- Producers use scripts/runtime/wezterm-event-lib.sh.
 -- pick between two transports:
 --   - OSC 1337 SetUserVar=we_<name>=<base64(payload)>: low latency
 --     (wezterm fires user-var-changed sub-frame), but only works from

@@ -119,9 +119,8 @@ attention_state_lock_path() {
   printf '%s.lock' "$path"
 }
 
-# Sibling of attention.json. Written by `attention.write_live_snapshot` on
-# every Alt+/ keypress; consumed by tmux-attention-picker.sh to label rows
-# without paying for a `wezterm.exe cli list` round-trip from the popup pty.
+# Sibling of attention.json. Written by `attention.write_live_snapshot` for
+# host diagnostics and focus inference without a `wezterm.exe cli list` call.
 attention_live_panes_path() {
   local state_path
   state_path="$(attention_state_path)"

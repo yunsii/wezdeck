@@ -41,10 +41,7 @@ M.PRUNE_INTERVAL_MS = 60000
 -- Live-panes snapshot pacing. update-status fires every
 -- `status_update_interval` (250ms by default); the snapshot writer is
 -- self-throttled to one rewrite per LIVE_SNAPSHOT_INTERVAL_MS so the
--- map menu.sh reads is at most this many ms stale even if the user
--- never opens the picker. The 5-second freshness gate in
--- tmux-attention-menu.sh stays the consumer-side cap; this constant
--- just determines how often the producer-side refresh fires.
+-- focus snapshot remains current for hook-side attention inference.
 M.LIVE_SNAPSHOT_INTERVAL_MS = 1000
 -- Throttle for sparse-snapshot / orphan-mux warns on the 1 Hz snapshot
 -- path. Logging every tick would flood wezterm.log; once a minute is
@@ -1061,8 +1058,7 @@ function M.render_status_segment(palette, opts)
   -- the right status bar is typographic (`CDP·…`, `WslDisk·151G`, `Memory·88%`) and
   -- color-filled emoji read as a foreign body next to it. Color still
   -- carries the status; the glyph is a shape cue so the three slots stay
-  -- distinguishable when all of them dim to zero. Same set in the Alt+/
-  -- and Alt+g pickers — see native/picker/cmd_attention.go::coloredBadge.
+  -- distinguishable when all of them dim to zero.
   append_counter(parts, {
     count = #waiting, label = 'waiting', icon = icons.waiting,
     bg = palette.tab_attention_waiting_bg,
@@ -1581,9 +1577,7 @@ function M.write_live_snapshot(target_path, trace_id)
   -- POSIX `rename` overwrites the target atomically; Windows `os.rename`
   -- (Lua stdlib) does not — it fails when the destination exists. So on
   -- Windows we explicitly `os.remove` the target before the rename. The
-  -- reader (tmux-attention-picker.sh) already tolerates a missing file
-  -- via the snapshot-freshness fallback to `?`, so the brief gap during
-  -- remove → rename is harmless.
+  -- hook-side readers tolerate a missing file during remove → rename.
   local tmp_path = target_path .. '.tmp'
   local f = io.open(tmp_path, 'w')
   if not f then return false end
