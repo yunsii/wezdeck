@@ -1,5 +1,6 @@
 // covers: web/src/features/session-stable.ts web/src/features/session-chats.ts
 // covers: web/src/features/session-list.tsx web/src/features/session-split.tsx
+// covers: web/src/features/session-list-scroll.ts
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -338,6 +339,82 @@ describe.runIf(attention)('A session list that holds still', () => {
           getComputedStyle(document.querySelector('.vt-page')!).overflowAnchor,
       ),
     ).toBe('auto')
+    await context.close()
+  }, 60_000)
+
+  it('phone: back after reloading a long detail starts a fresh list at the top', async () => {
+    const context = await browser.newContext({
+      ...devices['Pixel 7'],
+      locale: 'zh-CN',
+    })
+    const page = await context.newPage()
+    await page.goto(`${base}/zh/console/sessions?remote=1#pair=${token}`)
+    await page.locator('[data-session=st-c]').waitFor({ timeout: 20_000 })
+    await page.locator('[data-session=st-c]').first().click()
+    await page.waitForURL('**/console/sessions/st-c')
+    await page.reload()
+    await page.addStyleTag({
+      content: '#console-main { min-height: 3000px !important; }',
+    })
+    await page.evaluate(() => {
+      document.querySelector<HTMLElement>('.vt-page')!.scrollTop = 900
+    })
+    await expect
+      .poll(() =>
+        page.evaluate(() => document.querySelector('.vt-page')?.scrollTop),
+      )
+      .toBeGreaterThan(500)
+    await page.evaluate(() => {
+      const detail = document.querySelector('.vt-page')
+      const frames: Array<number> = []
+      ;(
+        window as Window & { __coldReturnFrames?: typeof frames }
+      ).__coldReturnFrames = frames
+      const observer = new MutationObserver(() => {
+        const list = document.querySelector<HTMLElement>(
+          '.vt-page[data-scroll-owner="console"]',
+        )
+        if (!list || list === detail) return
+        observer.disconnect()
+        list.scrollTop = 782
+        const sample = () => {
+          frames.push(list.scrollTop)
+          if (frames.length < 12) requestAnimationFrame(sample)
+        }
+        requestAnimationFrame(sample)
+      })
+      observer.observe(document.body, { childList: true, subtree: true })
+    })
+    await page.goBack()
+    await page.waitForURL('**/console/sessions?remote=1')
+    await page
+      .locator('[data-testid=session-list-column]')
+      .waitFor({ state: 'visible', timeout: 15_000 })
+    await expect
+      .poll(() =>
+        page.evaluate(() => document.querySelector('.vt-page')?.scrollTop),
+      )
+      .toBe(0)
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            (window as Window & { __coldReturnFrames?: Array<number> })
+              .__coldReturnFrames?.length ?? 0,
+        ),
+      )
+      .toBe(12)
+    expect(
+      await page.evaluate(
+        () =>
+          (window as Window & { __coldReturnFrames?: Array<number> })
+            .__coldReturnFrames,
+      ),
+    ).toEqual(Array(12).fill(0))
+    await page.waitForTimeout(1_100)
+    expect(
+      await page.evaluate(() => document.querySelector('.vt-page')?.scrollTop),
+    ).toBe(0)
     await context.close()
   }, 60_000)
 })

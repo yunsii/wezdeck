@@ -86,12 +86,19 @@ export function useSessionListScroll(
     const stopSaving = router.subscribe(
       'onBeforeLoad',
       ({ fromLocation, toLocation }) => {
-        if (
-          !fromLocation ||
-          !isSessionList(fromLocation.pathname) ||
-          isSessionList(toLocation.pathname)
-        )
+        if (isSessionList(toLocation.pathname)) {
+          if (
+            fromLocation &&
+            !isSessionList(fromLocation.pathname) &&
+            !restorePending.current
+          ) {
+            // A refreshed or shared detail has no saved list position.
+            savedTop.current = 0
+            restorePending.current = true
+          }
           return
+        }
+        if (!fromLocation || !isSessionList(fromLocation.pathname)) return
         stopSettling.current?.()
         savedTop.current = scroller.current?.scrollTop ?? 0
         restorePending.current = true
