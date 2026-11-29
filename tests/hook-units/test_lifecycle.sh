@@ -598,6 +598,27 @@ assert_eq "empty-default clobber: sid-a still present" "running" "$(jq -r '.entr
 assert_eq "empty-default clobber: sid-b still present" "running" "$(jq -r '.entries["sid-b"].status // empty' "$state_path")"
 rm -rf "$sandbox"
 
+# Relay subprocesses historically passed a DrvFS lock override, while hooks
+# used the WSL lock. Both writers must serialize on the same lock file.
+sandbox="$(mktemp -d)"
+lock_paths="$(
+  export XDG_STATE_HOME="$sandbox/.local/state"
+  # shellcheck disable=SC1091
+  source "$lib"
+  hook_lock="$(attention_state_lock_path)"
+  WEZTERM_ATTENTION_LOCK_FILE="$sandbox/fixture.lock"
+  fixture_lock="$(attention_state_lock_path)"
+  WEZTERM_ATTENTION_LOCK_FILE=/mnt/c/Users/test/attention.json.lock
+  relay_lock="$(attention_state_lock_path)"
+  printf '%s\n%s\n%s\n' "$hook_lock" "$fixture_lock" "$relay_lock"
+)"
+assert_eq "fixture lock override retained" "$sandbox/fixture.lock" \
+  "$(printf '%s\n' "$lock_paths" | sed -n '2p')"
+assert_eq "DrvFS relay override shares hook lock" \
+  "$(printf '%s\n' "$lock_paths" | head -n 1)" \
+  "$(printf '%s\n' "$lock_paths" | tail -n 1)"
+rm -rf "$sandbox"
+
 echo
 echo "▸ background running substate (Stop + sidecar / Grok Stop payload)"
 

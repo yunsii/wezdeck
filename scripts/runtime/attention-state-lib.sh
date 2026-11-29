@@ -99,13 +99,11 @@ attention_state_path() {
   printf '%s' "$__ATTENTION_STATE_PATH_CACHED"
 }
 attention_state_lock_path() {
-  # Keep the flock on WSL ext4 even when attention.json lives on DrvFS
-  # (/mnt/c). Writers are all WSL bash; Lua only reads the JSON. A native
-  # lock serializes writers across the non-atomic rename windows that
-  # DrvFS can expose to concurrent `cat` (see attention_state_read retry
-  # + attention_state_write refuse-to-clobber). Override for tests via
-  # WEZTERM_ATTENTION_LOCK_FILE.
-  if [[ -n "${WEZTERM_ATTENTION_LOCK_FILE:-}" ]]; then
+  # Hooks and relay subprocesses must share the WSL ext4 lock even when
+  # a relay override points to DrvFS; separate locks can lose a Stop write.
+  # Non-DrvFS overrides remain available for isolated tests.
+  if [[ -n "${WEZTERM_ATTENTION_LOCK_FILE:-}" &&
+        "${WEZTERM_ATTENTION_LOCK_FILE}" != /mnt/* ]]; then
     printf '%s' "$WEZTERM_ATTENTION_LOCK_FILE"
     return 0
   fi
