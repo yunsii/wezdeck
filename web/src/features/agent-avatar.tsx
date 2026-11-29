@@ -1,6 +1,6 @@
 // Unified circular agent avatar used across the chat list (36-40 px),
 // agent settings (36-44 px) and form selectors (24 px).
-// Corner slots share one 10-12px disk with a 1px inset surface border.
+// Icon badges are 10-12px; the solid status dot is 1px smaller optically.
 //   · top-left  — agent turn status (solid color); idle = empty
 //   · top-right — unavailable profile warning
 //   · bottom-right — backend / profile badge (kimi, gateway, …), scaled cleanly
@@ -291,6 +291,7 @@ export function AgentAvatar({
   const badge = agentProfileBadge(profile, family)
   const label = title || LABEL[family]
   const badgePx = Math.min(12, Math.max(10, Math.round(size * 0.25) + 2))
+  const statusPx = badgePx - 1
   const [agyFailed, setAgyFailed] = useState(false)
   useEffect(() => {
     warmAvatarIcons()
@@ -345,7 +346,7 @@ export function AgentAvatar({
             '-top-0.5 -left-0.5',
             statusColor[tone],
           )}
-          style={{ width: badgePx, height: badgePx }}
+          style={{ width: statusPx, height: statusPx }}
         />
       ) : null}
       {unavailable !== undefined ? (

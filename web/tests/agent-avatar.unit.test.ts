@@ -59,7 +59,7 @@ describe('AgentAvatar', () => {
     expect(html).toContain('data-tone="running"')
     expect(html).toContain('-top-0.5 -left-0.5')
     expect(html).toContain('bg-brand-running')
-    expect(html).toContain('width:12px;height:12px')
+    expect(html).toContain('width:11px;height:11px')
     expect(html).not.toContain('lucide-play')
     expect(html).toContain('data-testid="agent-avatar-badge"')
     expect(html).toContain('-right-0.5 -bottom-0.5')
@@ -104,11 +104,13 @@ describe('AgentAvatar', () => {
           new RegExp(`<span[^>]*data-corner-badge="${kind}"[^>]*>`),
         )?.[0] ?? '',
     )
-    for (const badge of badges) {
+    for (const [index, badge] of badges.entries()) {
       expect(badge).toContain(
         'inline-grid box-border place-items-center rounded-full border border-brand-surface',
       )
-      expect(badge).toContain('width:12px;height:12px')
+      expect(badge).toContain(
+        index === 0 ? 'width:11px;height:11px' : 'width:12px;height:12px',
+      )
       expect(badge).not.toMatch(/\b(?:ring|shadow)-/)
     }
     expect(html).toContain('lucide-x')
@@ -133,6 +135,7 @@ describe('AgentAvatar', () => {
         unavailable: '',
       }),
     )
-    expect(compactStatus.match(/width:10px;height:10px/g)).toHaveLength(3)
+    expect(compactStatus.match(/width:10px;height:10px/g)).toHaveLength(2)
+    expect(compactStatus).toContain('width:9px;height:9px')
   })
 })
