@@ -406,8 +406,8 @@ msgid "Agent name"
 msgstr "Agent 名"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:379
-#: src/features/session-list.tsx:452
+#: src/features/session-list.tsx:383
+#: src/features/session-list.tsx:456
 msgid "Agent sessions"
 msgstr "Agent 会话"
 
@@ -1044,8 +1044,8 @@ msgstr "清空输入"
 
 #: src/features/console-diagnostics.tsx:143
 #: src/features/repo-links.tsx:300
-#: src/features/session-list.tsx:136
-#: src/features/session-list.tsx:369
+#: src/features/session-list.tsx:137
+#: src/features/session-list.tsx:373
 #: src/features/ticket-search.tsx:42
 msgid "Clear search"
 msgstr "清除搜索"
@@ -1511,7 +1511,7 @@ msgstr "创建工单"
 msgid "Create workspace"
 msgstr "创建工作区"
 
-#: src/features/session-list.tsx:204
+#: src/features/session-list.tsx:205
 msgid "Creating sessions"
 msgstr "创建中的会话"
 
@@ -1782,7 +1782,7 @@ msgstr "文档"
 #: src/features/chat-turn.tsx:167
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-group.tsx:94
-#: src/features/session-list.tsx:85
+#: src/features/session-list.tsx:86
 #: src/features/ticket-pipeline.tsx:338
 msgid "Done"
 msgstr "已完成"
@@ -1987,7 +1987,7 @@ msgstr "失败"
 #: src/features/disk-reclaim-control.tsx:133
 #: src/features/me-schedule.tsx:117
 #: src/features/session-chat-group.tsx:95
-#: src/features/session-list.tsx:86
+#: src/features/session-list.tsx:87
 msgid "Failed"
 msgstr "失败"
 
@@ -2859,7 +2859,7 @@ msgstr "自动命名会话"
 msgid "Native"
 msgstr "原生"
 
-#: src/features/session-list.tsx:84
+#: src/features/session-list.tsx:85
 msgid "Needs a decision"
 msgstr "需要确认"
 
@@ -2908,7 +2908,7 @@ msgstr "换行"
 
 #: src/features/sent-history-row.tsx:116
 #: src/features/session-chat-group.tsx:222
-#: src/features/session-list.tsx:221
+#: src/features/session-list.tsx:222
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:428
 #: src/features/session-new-job.tsx:428
@@ -3020,7 +3020,7 @@ msgstr "有一阵子没动静了"
 msgid "No activity yet"
 msgstr "还没有动态"
 
-#: src/features/session-list.tsx:374
+#: src/features/session-list.tsx:378
 msgid "No agent sessions are running."
 msgstr "现在没有正在运行的 Agent 会话。"
 
@@ -3057,7 +3057,7 @@ msgstr "Runtime 采样输入法时没有可用的前台窗口。"
 msgid "No headless runs recorded for this ticket."
 msgstr "这张工单还没有后台运行记录。"
 
-#: src/features/session-list.tsx:88
+#: src/features/session-list.tsx:89
 msgid "No human message yet"
 msgstr "还没有人工消息"
 
@@ -3125,7 +3125,7 @@ msgstr "暂无已发送消息记录。"
 msgid "No session titles recorded yet."
 msgstr "暂无已记录的会话标题。"
 
-#: src/features/session-list.tsx:361
+#: src/features/session-list.tsx:365
 msgid "No sessions match that search."
 msgstr "没有匹配的会话。"
 
@@ -4533,8 +4533,8 @@ msgstr "搜索名称或描述"
 msgid "Search or filter the list"
 msgstr "搜索或筛选列表"
 
-#: src/features/session-list.tsx:126
 #: src/features/session-list.tsx:127
+#: src/features/session-list.tsx:128
 msgid "Search sessions"
 msgstr "搜索会话"
 
@@ -4726,15 +4726,15 @@ msgstr "会话数"
 #: src/features/console-shell.tsx:88
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:282
-#: src/features/session-list.tsx:180
-#: src/features/session-list.tsx:477
+#: src/features/session-list.tsx:181
+#: src/features/session-list.tsx:481
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:441
 msgctxt "nav"
 msgid "Sessions"
 msgstr "会话"
 
-#: src/features/session-list.tsx:351
+#: src/features/session-list.tsx:355
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 
@@ -5909,7 +5909,7 @@ msgstr "等你回复"
 
 #: src/features/landing-page.tsx:216
 #: src/features/session-chat-group.tsx:93
-#: src/features/session-list.tsx:83
+#: src/features/session-list.tsx:84
 #: src/features/tickets-view.tsx:391
 #: src/features/tickets-view.tsx:538
 msgid "Waiting on you"
@@ -6122,7 +6122,7 @@ msgstr "运行中"
 #: src/features/chat-turn.tsx:150
 #: src/features/landing-page.tsx:344
 #: src/features/session-chat-group.tsx:92
-#: src/features/session-list.tsx:87
+#: src/features/session-list.tsx:88
 msgid "Working"
 msgstr "运行中"
 
@@ -6227,7 +6227,7 @@ msgid "yes"
 msgstr "是"
 
 #: src/features/console-activity.tsx:170
-#: src/features/session-list.tsx:99
+#: src/features/session-list.tsx:100
 msgid "Yesterday"
 msgstr "昨天"
 

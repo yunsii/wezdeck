@@ -18,10 +18,11 @@ import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
 import { cn } from '#/lib/utils'
 import { useLoadingDebug } from '#/lib/loading-debug'
+import { useOpenRecentOnSpace } from './session-space'
+import { useLocale } from '#/lib/locale-context'
 import { trace } from '#/lib/client-trace'
 import { ChatGroupRow } from './session-chat-group'
 import { ChatRow } from './session-chat-row'
-import { useLocale } from '#/lib/locale-context'
 import { useIsWide } from '#/lib/use-media'
 import { NOT_PAIRED } from '#/lib/remote-link'
 import { RepoLinksSheet, RepoSectionHeader } from './repo-links'
@@ -316,6 +317,9 @@ export function SessionList({
       })
       .filter((repo) => repo.chats.length > 0)
   }, [groups, query, previewLabels])
+  useOpenRecentOnSpace(
+    painted.flatMap((repo) => repo.chats.map((chat) => chat.focus.id)),
+  )
 
   useSessionListTrace(painted, selected)
 
