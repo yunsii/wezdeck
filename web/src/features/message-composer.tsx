@@ -6,7 +6,7 @@
 //   - per-key localStorage + IndexedDB draft persistence
 import { useLingui } from '@lingui/react/macro'
 import { SendHorizontal } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactNode, RefObject } from 'react'
 import { toast } from 'sonner'
 
@@ -266,6 +266,24 @@ export function MessageComposer({
   })
   const canSend = !draft.progress && draft.ready && !blocked
 
+  const fieldRef = useRef<HTMLDivElement>(null)
+  const textareaRef = draft.textareaRef
+  useLayoutEffect(() => {
+    const field = fieldRef.current
+    const textarea = textareaRef.current
+    if (!field || !textarea || typeof ResizeObserver === 'undefined') return
+    const syncHeight = () => {
+      field.style.setProperty(
+        '--composer-text-height',
+        `${textarea.offsetHeight}px`,
+      )
+    }
+    syncHeight()
+    const observer = new ResizeObserver(syncHeight)
+    observer.observe(textarea, { box: 'border-box' })
+    return () => observer.disconnect()
+  }, [textareaRef])
+
   const assignRef = (node: HTMLTextAreaElement | null) => {
     draft.textareaRef.current = node
     if (externalRef) externalRef.current = node
@@ -280,119 +298,122 @@ export function MessageComposer({
         </p>
       ) : null}
       <div
+        ref={fieldRef}
         data-text-field
         // Dedicated static GPU layer (`transform-gpu`): isolates the textarea's
         // 530 ms blinking caret and focus-ring repaints from the <form> and
         // SessionStatusBar below so Chromium/Skia Graphite dirty-rect tracking
         // never strobes the status bar on focus.
-        className="relative flex min-h-12 transform-gpu items-center rounded-3xl bg-brand-surface p-1"
+        className="composer-field relative flex min-h-12 transform-gpu rounded-3xl bg-brand-surface p-1"
       >
         {picker}
         {leadingSlot}
         <label htmlFor={inputId} className="sr-only">
           {label}
         </label>
-        <Textarea
-          ref={assignRef}
-          variant="bare"
-          id={inputId}
-          {...inputProps}
-          value={draft.text}
-          onFocus={(event) => {
-            onChangeTrack?.(event.currentTarget.selectionStart)
-            if (wide && !isSoftKeyboardOpen()) return
-            const form = event.currentTarget.form
-            setTimeout(() => form?.scrollIntoView({ block: 'end' }), 300)
-          }}
-          onChange={(event) => {
-            draft.setText(event.target.value)
-            onChangeTrack?.(event.target.selectionStart)
-          }}
-          onKeyDown={(event) => {
-            if (!sawHardwareKey && isHardwareOnlyKey(event))
-              setSawHardwareKey(true)
-            if (onExtraKeyDown?.(event)) return
-            if (tokenKey(event, draft.setText)) return
-            if (
-              event.key === 'ArrowUp' &&
-              !event.shiftKey &&
-              !event.altKey &&
-              !event.ctrlKey &&
-              !event.metaKey &&
-              !event.nativeEvent.isComposing &&
-              !draft.text &&
-              draft.images.length === 0 &&
-              onRecallLatest
-            ) {
+        <div className="flex min-w-0 flex-1 items-end overflow-clip">
+          <Textarea
+            ref={assignRef}
+            variant="bare"
+            id={inputId}
+            {...inputProps}
+            value={draft.text}
+            onFocus={(event) => {
+              onChangeTrack?.(event.currentTarget.selectionStart)
+              if (wide && !isSoftKeyboardOpen()) return
+              const form = event.currentTarget.form
+              setTimeout(() => form?.scrollIntoView({ block: 'end' }), 300)
+            }}
+            onChange={(event) => {
+              draft.setText(event.target.value)
+              onChangeTrack?.(event.target.selectionStart)
+            }}
+            onKeyDown={(event) => {
+              if (!sawHardwareKey && isHardwareOnlyKey(event))
+                setSawHardwareKey(true)
+              if (onExtraKeyDown?.(event)) return
+              if (tokenKey(event, draft.setText)) return
+              if (
+                event.key === 'ArrowUp' &&
+                !event.shiftKey &&
+                !event.altKey &&
+                !event.ctrlKey &&
+                !event.metaKey &&
+                !event.nativeEvent.isComposing &&
+                !draft.text &&
+                draft.images.length === 0 &&
+                onRecallLatest
+              ) {
+                event.preventDefault()
+                onRecallLatest()
+                return
+              }
+              if (event.key === 'Escape') {
+                event.preventDefault()
+                event.currentTarget.blur()
+                return
+              }
+              if (event.key !== 'Enter') return
+              const softKeyboardOpen = isSoftKeyboardOpen()
+              const hardwareKey = sawHardwareKey || isHardwareOnlyKey(event)
+              const sendOnEnter = shouldEnterSend({
+                mode: enterMode,
+                coarsePrimary,
+                anyFinePointer,
+                wide,
+                sawHardwareKey: hardwareKey,
+                softKeyboardOpen,
+                key: event.key,
+                code: event.code,
+                shiftKey: event.shiftKey,
+                altKey: event.altKey,
+                ctrlKey: event.ctrlKey,
+                metaKey: event.metaKey,
+                isComposing: event.nativeEvent.isComposing,
+                keyCode: event.keyCode,
+              })
+              trace('composer-enter', {
+                send: sendOnEnter,
+                mode: enterMode,
+                coarse: coarsePrimary,
+                anyFine: anyFinePointer,
+                wide,
+                softKb: softKeyboardOpen,
+                hwKey: hardwareKey,
+                code: event.code,
+                shift: event.shiftKey,
+                ctrl: event.ctrlKey || event.metaKey,
+                composing: event.nativeEvent.isComposing,
+              })
+              if (!sendOnEnter) return
               event.preventDefault()
-              onRecallLatest()
-              return
+              if (!canSend) return
+              if (onSubmitForm) onSubmitForm()
+              else event.currentTarget.form?.requestSubmit()
+            }}
+            onPaste={(event) => {
+              if (!writable) return
+              const files = [...event.clipboardData.files].filter((file) =>
+                file.type.startsWith('image/'),
+              )
+              if (files.length === 0) return
+              if (event.clipboardData.types.includes('text/plain'))
+                setTimeout(() => draft.pick(files))
+              else {
+                event.preventDefault()
+                draft.pick(files)
+              }
+            }}
+            enterKeyHint={enterKeyHint}
+            rows={1}
+            placeholder={placeholder}
+            className={
+              leadingSlot
+                ? 'w-full max-h-40 min-h-10 min-w-0 resize-none bg-transparent py-2 pl-11 pr-14 text-body outline-none [field-sizing:content] placeholder:text-brand-label'
+                : 'w-full max-h-40 min-h-10 min-w-0 resize-none bg-transparent py-2 pl-3 pr-14 text-body outline-none [field-sizing:content] placeholder:text-brand-label'
             }
-            if (event.key === 'Escape') {
-              event.preventDefault()
-              event.currentTarget.blur()
-              return
-            }
-            if (event.key !== 'Enter') return
-            const softKeyboardOpen = isSoftKeyboardOpen()
-            const hardwareKey = sawHardwareKey || isHardwareOnlyKey(event)
-            const sendOnEnter = shouldEnterSend({
-              mode: enterMode,
-              coarsePrimary,
-              anyFinePointer,
-              wide,
-              sawHardwareKey: hardwareKey,
-              softKeyboardOpen,
-              key: event.key,
-              code: event.code,
-              shiftKey: event.shiftKey,
-              altKey: event.altKey,
-              ctrlKey: event.ctrlKey,
-              metaKey: event.metaKey,
-              isComposing: event.nativeEvent.isComposing,
-              keyCode: event.keyCode,
-            })
-            trace('composer-enter', {
-              send: sendOnEnter,
-              mode: enterMode,
-              coarse: coarsePrimary,
-              anyFine: anyFinePointer,
-              wide,
-              softKb: softKeyboardOpen,
-              hwKey: hardwareKey,
-              code: event.code,
-              shift: event.shiftKey,
-              ctrl: event.ctrlKey || event.metaKey,
-              composing: event.nativeEvent.isComposing,
-            })
-            if (!sendOnEnter) return
-            event.preventDefault()
-            if (!canSend) return
-            if (onSubmitForm) onSubmitForm()
-            else event.currentTarget.form?.requestSubmit()
-          }}
-          onPaste={(event) => {
-            if (!writable) return
-            const files = [...event.clipboardData.files].filter((file) =>
-              file.type.startsWith('image/'),
-            )
-            if (files.length === 0) return
-            if (event.clipboardData.types.includes('text/plain'))
-              setTimeout(() => draft.pick(files))
-            else {
-              event.preventDefault()
-              draft.pick(files)
-            }
-          }}
-          enterKeyHint={enterKeyHint}
-          rows={1}
-          placeholder={placeholder}
-          className={
-            leadingSlot
-              ? 'w-full max-h-40 min-h-10 min-w-0 resize-none bg-transparent py-2 pl-11 pr-14 text-body outline-none [field-sizing:content] placeholder:text-brand-label'
-              : 'w-full max-h-40 min-h-10 min-w-0 resize-none bg-transparent py-2 pl-3 pr-14 text-body outline-none [field-sizing:content] placeholder:text-brand-label'
-          }
-        />
+          />
+        </div>
         <Button
           variant="submit"
           size="round"
@@ -402,7 +423,7 @@ export function MessageComposer({
           aria-keyshortcuts="Control+Enter Meta+Enter"
           title={`${submitLabel ?? t`Send`} · Ctrl/⌘+Enter`}
           disabled={!canSend}
-          className="absolute right-1.5 top-1/2 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full disabled:opacity-30"
+          className="absolute right-1.5 bottom-1.5 inline-flex size-10 items-center justify-center rounded-full disabled:opacity-30"
         >
           <SendHorizontal
             size={20}

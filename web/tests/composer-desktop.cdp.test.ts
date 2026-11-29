@@ -10,6 +10,8 @@ import { chromium, devices } from '@playwright/test'
 import type { Browser, BrowserContext, Locator, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { expectComposerHeightMotion } from './composer-motion-helper'
+
 // The composer and thread on a desktop browser: a new session with no
 // messages yet (only the pane's screen) lands at the bottom; Enter sends,
 // Shift+Enter breaks the line, an IME's Enter does neither; a pasted
@@ -111,6 +113,21 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
     await page.getByRole('button', { name: '重新检查' }).click()
     await page.getByText(/^已获批。/).waitFor({ timeout: 15_000 })
   }
+
+  it('animates composer height and keeps its buttons level at the bottom', async () => {
+    seed()
+    const page = await browser.newPage({
+      viewport: { width: 1280, height: 720 },
+      locale: 'zh-CN',
+    })
+    try {
+      await approve(page)
+      await page.goto(`${base}/zh/console/sessions/fresh-session`)
+      await expectComposerHeightMotion(page)
+    } finally {
+      await page.close()
+    }
+  })
 
   it('lands at the bottom, Enter sends, Shift+Enter breaks, paste adds an image', async () => {
     const context = await browser.newContext({
@@ -246,6 +263,10 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
     seed('running') // not acked away while the page shows it
     const page = await context.newPage()
     await approve(page)
+    const cdp = await context.newCDPSession(page)
+    await cdp.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }],
+    })
     await clearThenLeaveMidUpload(page)
     await context.close()
   }, 45_000)
@@ -423,7 +444,7 @@ async function clearThenLeaveMidUpload(page: Page) {
   await expect
     .poll(async () => (await layout())?.gap, { timeout: 10_000 })
     .toBeGreaterThan(0)
-  // the header is opaque: content scrolling under it never shows through
+  // Reduced transparency makes the sticky header opaque.
   const headerAlpha = await page
     .getByTestId('session-header')
     .evaluate((el) => {

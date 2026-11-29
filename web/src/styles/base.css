@@ -153,6 +153,17 @@ textarea,
     outline-color var(--motion-short, 120ms),
     box-shadow var(--motion-short, 120ms);
 }
+.composer-field {
+  height: calc(var(--composer-text-height) + 2 * var(--spacing));
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-text-field].composer-field {
+    transition:
+      height var(--motion-short) var(--ease-standard),
+      outline-color var(--motion-short),
+      box-shadow var(--motion-short);
+  }
+}
 [data-text-field]:focus-within,
 [data-text-field]:focus {
   outline-color: var(--color-brand-running);

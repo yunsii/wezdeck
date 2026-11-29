@@ -4463,8 +4463,8 @@ msgstr "Select repository"
 
 #: src/features/console-keys.tsx:109
 #: src/features/console-me.tsx:199
-#: src/features/message-composer.tsx:401
-#: src/features/message-composer.tsx:403
+#: src/features/message-composer.tsx:422
+#: src/features/message-composer.tsx:424
 #: src/features/ticket-manager-panel.tsx:132
 msgid "Send"
 msgstr "Send"

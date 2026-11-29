@@ -76,7 +76,7 @@ export function ComposerTools({
           trace('session-controls', { action: 'open', type: 'composer' })
           setOpen(true)
         }}
-        className="relative absolute bottom-1.5 left-1.5 inline-flex size-10 items-center justify-center rounded-full text-brand-muted"
+        className="absolute bottom-1.5 left-1.5 inline-flex size-10 items-center justify-center rounded-full text-brand-muted"
       >
         <Plus size={19} aria-hidden />
         {unsettledCount + deferredCount > 0 ? (
