@@ -112,8 +112,8 @@ const Bubble = memo(function BubbleView({
         className={cn(
           'min-w-0 rounded-xl px-3.5 py-2.5',
           mine
-            ? 'bg-brand-text text-body leading-relaxed break-words whitespace-pre-wrap text-brand-deck'
-            : 'bg-brand-surface text-brand-text',
+            ? 'bg-(--message-user-bg) text-body leading-relaxed break-words whitespace-pre-wrap text-(color:--message-user-text)'
+            : 'bg-(--message-agent-bg) text-(color:--message-agent-text)',
         )}
       >
         {mine ? (

@@ -49,7 +49,7 @@ export function NewTicketButton() {
   return (
     <>
       <Button
-        variant="solid"
+        variant="entry"
         type="button"
         disabled={!canCreate}
         onClick={show}
