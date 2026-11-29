@@ -1006,7 +1006,7 @@ msgstr "Child tickets"
 msgid "Children"
 msgstr "Children"
 
-#: src/features/session-new.tsx:305
+#: src/features/session-new.tsx:317
 msgid "Choose an agent"
 msgstr "Choose an agent"
 
@@ -2916,7 +2916,7 @@ msgstr "New session (a worktree and an agent)"
 msgid "New session (c)"
 msgstr "New session (c)"
 
-#: src/features/session-new.tsx:327
+#: src/features/session-new.tsx:339
 msgid "New session group"
 msgstr "New session group"
 
@@ -4048,7 +4048,7 @@ msgstr "Repository agent settings could not be read on the host. Saving is unava
 #~ msgid "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
 #~ msgstr "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
 
-#: src/features/session-new.tsx:418
+#: src/features/session-new.tsx:431
 msgid "Repository agent settings could not be read. Select an agent explicitly."
 msgstr "Repository agent settings could not be read. Select an agent explicitly."
 

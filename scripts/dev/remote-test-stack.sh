@@ -340,7 +340,7 @@ FAKE
   # backgrounded `cd && cmd` keeps $(…) callers' pipe open forever
   (cd "$REPO/web" && exec env VITE_WEZDECK_RUNTIME_URL=http://127.0.0.1:9 \
     RELAY_HOST_TOKEN=dev-host-token RELAY_CLIENT_TOKEN=dev-client-token \
-    corepack pnpm exec vite preview --port "$PORT" --strictPort) \
+    corepack pnpm exec vite preview --configLoader runner --port "$PORT" --strictPort) \
     >"$STATE/vite.log" 2>&1 </dev/null &
   echo $! >"$STATE/vite.pid"
   for _ in $(seq 1 40); do

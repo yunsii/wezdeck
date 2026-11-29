@@ -227,6 +227,17 @@ function siblingSessionIds(
     .map((row) => row.id)
 }
 
+function useMountedRef() {
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+  return mounted
+}
+
 function NewSessionGuidedForm({
   seed,
 }: {
@@ -267,6 +278,7 @@ function NewSessionGuidedForm({
   )
   const [error, setError] = useState(() => seed.notice ?? '')
   const submitting = useRef(false)
+  const mounted = useMountedRef()
   const [sending, setSending] = useState(false)
 
   useEscapeToBack(Boolean(picker), back)
@@ -371,16 +383,17 @@ function NewSessionGuidedForm({
         mode: anchor ? 'group' : 'new',
       })
       void queryClient.invalidateQueries({ queryKey: ['remote', 'sessions'] })
-      void navigate({
-        to: '/{-$locale}/console/sessions/$id',
-        params: { locale: localeParam, id: jobSessionId(res.job) },
-        replace: true,
-      })
+      if (mounted.current)
+        void navigate({
+          to: '/{-$locale}/console/sessions/$id',
+          params: { locale: localeParam, id: jobSessionId(res.job) },
+          replace: true,
+        })
     } catch (e) {
-      setError((e as Error).message)
+      if (mounted.current) setError((e as Error).message)
     } finally {
       submitting.current = false
-      setSending(false)
+      if (mounted.current) setSending(false)
     }
   }
   return (
