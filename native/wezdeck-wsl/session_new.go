@@ -114,7 +114,7 @@ func listRepos() (any, error) {
 	return map[string]any{"v": 1, "ok": true, "repos": repos, "settings_error": settingsErr != nil}, nil
 }
 
-func validateNewSessionAgent(profile string) error {
+func validateNewSessionAgent(profile string, debugUnavailable bool) error {
 	if !registeredAgentProfile(profile) {
 		return errors.New("session.new: unknown agent profile")
 	}
@@ -122,7 +122,7 @@ func validateNewSessionAgent(profile string) error {
 	if err != nil {
 		return fmt.Errorf("session.new: cannot read %s agent settings: %w", profile, err)
 	}
-	if disabled {
+	if disabled && !debugUnavailable {
 		return errors.New("session.new: agent profile is disabled")
 	}
 	if profile == "claude_kimi" && !kimiConfigured() {
@@ -272,14 +272,15 @@ func validSubject(s string) bool {
 
 func startNewSession(args json.RawMessage) (any, error) {
 	var a struct {
-		Repo        string  `json:"repo"`
-		Name        string  `json:"name"`
-		Description string  `json:"description"`
-		Prompt      string  `json:"prompt"`
-		Agent       string  `json:"agent_profile"`
-		Anchor      string  `json:"anchor_session_id"`
-		GroupName   *string `json:"group_name"`
-		NewGroup    bool    `json:"new_group"`
+		Repo             string  `json:"repo"`
+		Name             string  `json:"name"`
+		Description      string  `json:"description"`
+		Prompt           string  `json:"prompt"`
+		Agent            string  `json:"agent_profile"`
+		Anchor           string  `json:"anchor_session_id"`
+		GroupName        *string `json:"group_name"`
+		NewGroup         bool    `json:"new_group"`
+		DebugUnavailable bool    `json:"debug_unavailable"`
 	}
 	if json.Unmarshal(args, &a) != nil {
 		return nil, errors.New("session.new: bad arguments")
@@ -288,8 +289,11 @@ func startNewSession(args json.RawMessage) (any, error) {
 	a.Description = strings.TrimSpace(a.Description)
 	a.Prompt = strings.TrimSpace(a.Prompt)
 	a.Agent = strings.ToLower(strings.TrimSpace(a.Agent))
+	if a.DebugUnavailable && (a.Anchor == "" || a.Agent == "") {
+		return nil, errors.New("session.new: unavailable profile debugging needs an explicit group agent")
+	}
 	if a.Agent != "" {
-		if err := validateNewSessionAgent(a.Agent); err != nil {
+		if err := validateNewSessionAgent(a.Agent, a.DebugUnavailable); err != nil {
 			return nil, err
 		}
 	}
@@ -336,12 +340,12 @@ func startNewSession(args json.RawMessage) (any, error) {
 		if err != nil {
 			return nil, err
 		}
-		if err := validateNewSessionAgent(a.Agent); err != nil {
+		if err := validateNewSessionAgent(a.Agent, false); err != nil {
 			return nil, err
 		}
 	}
 	if a.Anchor != "" {
-		return startGroupedSession(a.Anchor, a.Agent, a.Prompt, groupName)
+		return startGroupedSessionWithDebug(a.Anchor, a.Agent, a.Prompt, groupName, a.DebugUnavailable)
 	}
 	allowed := false
 	for _, r := range knownRepos() {

@@ -221,6 +221,16 @@ export function NewSessionGuidedView() {
   return <NewSessionGuidedForm key={seed.round} seed={seed} />
 }
 
+function siblingSessionIds(
+  rows: Array<{ id: string; worktree?: string }>,
+  anchor?: string,
+) {
+  const tree = rows.find((row) => row.id === anchor)?.worktree
+  return rows
+    .filter((row) => tree && row.worktree === tree)
+    .map((row) => row.id)
+}
+
 function NewSessionGuidedForm({
   seed,
 }: {
@@ -247,6 +257,7 @@ function NewSessionGuidedForm({
     available: availableProfiles,
     selected: selectedAgent,
     setPicked: setAgentProfile,
+    isUnavailable,
   } = useAgentSelection(
     agentProfiles.data?.profiles ?? [],
     seed.agent ?? preferredAgent,
@@ -331,7 +342,6 @@ function NewSessionGuidedForm({
     (!agentProfiles.data || availableProfiles.length > 0) &&
     (!defaultDisabled || Boolean(chosenAgent)) &&
     (!settingsError || Boolean(selectedAgent))
-
   const submit = async () => {
     if (submitting.current || sending || !ready) return
     submitting.current = true
@@ -339,12 +349,7 @@ function NewSessionGuidedForm({
     setError('')
     try {
       const trimmed = prompt.trim()
-      const reused = anchor
-        ? sessionRows.find((row) => row.id === anchor)?.worktree
-        : undefined
-      const before = sessionRows
-        .filter((row) => reused && row.worktree === reused)
-        .map((row) => row.id)
+      const before = siblingSessionIds(sessionRows, anchor)
       const res = (await hostWrite('session.new', {
         ...(anchor
           ? {
@@ -354,6 +359,7 @@ function NewSessionGuidedForm({
           : { repo: chosen, new_group: true }),
         prompt: trimmed,
         agent_profile: chosenAgent || undefined,
+        debug_unavailable: Boolean(anchor && isUnavailable(chosenAgent)),
       })) as { job: string }
       rememberSessionChoices(anchor ? undefined : chosen)
       rememberJobSeed(res.job, {
@@ -384,7 +390,6 @@ function NewSessionGuidedForm({
       setSending(false)
     }
   }
-
   return (
     <div
       data-testid="new-session-view"

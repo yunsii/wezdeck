@@ -223,6 +223,17 @@ check_managed_profile_enabled() {
     return 1
   fi
   if [[ "$disabled" == true ]]; then
+    local debug_window=""
+    if [[ -n "${TMUX_PANE:-}" ]]; then
+      debug_window="$(tmux show-window-options -v -t "$TMUX_PANE" @wezdeck_debug_unavailable 2>/dev/null || true)"
+    fi
+    if [[ "${WEZDECK_DEBUG_UNAVAILABLE_AGENT:-0}" == 1 || "$debug_window" == 1 ]]; then
+      if declare -F runtime_log_info >/dev/null 2>&1; then
+        runtime_log_info primary_pane "disabled profile launched for group debugging" \
+          "profile=$profile" "cwd=$PWD" || true
+      fi
+      return 0
+    fi
     printf 'agent-launcher: profile %s is disabled in WezDeck\n' "$profile" >&2
     _launcher_log_error "agent launcher blocked" "reason=profile_disabled" "profile=$profile" "cwd=$PWD"
     return 1

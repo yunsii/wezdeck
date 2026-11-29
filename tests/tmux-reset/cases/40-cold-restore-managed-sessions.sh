@@ -98,6 +98,15 @@ printf '%s\n' '{"disabled":true}' > "$HOME/.config/wezdeck/agent-profiles/claude
 bash "$persist" save
 tmux_test_assert_eq shell "$(jq -r '.sessions[0].windows[] | select(.name == "linked-kimi") | .panes[0].kind' "$WEZDECK_TMUX_SESSIONS_FILE")" \
   'disabled profile remains a shell on cold restore'
+tmux set-window-option -t "$kimi_window" @wezdeck_debug_unavailable 1
+tmux_test_assert_eq 1 "$(tmux show-window-options -v -t "$kimi_pane" @wezdeck_debug_unavailable)" \
+  'debug override must be visible from the pane target'
+bash "$persist" save
+tmux_test_assert_eq agent "$(jq -r '.sessions[0].windows[] | select(.name == "linked-kimi") | .panes[0].kind' "$WEZDECK_TMUX_SESSIONS_FILE")" \
+  'explicit group debug keeps a disabled profile interactive in the snapshot'
+tmux_test_assert_eq true "$(jq -r '.sessions[0].windows[] | select(.name == "linked-kimi") | .panes[0].debug_unavailable' "$WEZDECK_TMUX_SESSIONS_FILE")" \
+  'debug override is scoped to its pane snapshot'
+tmux set-window-option -t "$kimi_window" -u @wezdeck_debug_unavailable
 rm "$HOME/.config/wezdeck/agent-profiles/claude_kimi.json"
 bash "$persist" save
 tmux_test_assert_eq 6 "$(jq '.sessions[0].windows | length' "$WEZDECK_TMUX_SESSIONS_FILE")" 'snapshot must contain same-root debug and shell windows'
@@ -163,6 +172,17 @@ tmux_test_assert_eq 'sid-cold/1234' "$(tmux show-options -p -v -t "$new_pane" @w
 tmux_test_assert_eq "$new_pane" "$(jq -r '.entries["sid-cold"].tmux_pane' "$WEZDECK_ATTENTION_STATE_PATH")" 'attention entry must follow new pane'
 bash "$persist" restore
 tmux_test_assert_eq 6 "$(tmux list-windows -t "$session" -F '#{window_id}' | wc -l)" 'repeated restore must be idempotent'
+tmux set-window-option -t "$session:linked-kimi" @wezdeck_debug_unavailable 1
+bash "$persist" save
+printf '%s\n' '{"disabled":true}' > "$HOME/.config/wezdeck/agent-profiles/claude_kimi.json"
+tmux kill-server
+bash "$persist" restore
+restored_kimi="$(tmux list-panes -t "$session:linked-kimi" -F '#{pane_id}' | head -n 1)"
+tmux_test_assert_eq 1 "$(tmux show-window-options -v -t "$restored_kimi" @wezdeck_debug_unavailable)" \
+  'cold restore retains the scoped unavailable-debug override'
+tmux_test_assert_eq claude_kimi "$(tmux show-window-options -v -t "$restored_kimi" @wezterm_window_agent_profile)" \
+  'disabled debug window keeps the selected driver after restart'
+rm "$HOME/.config/wezdeck/agent-profiles/claude_kimi.json"
 
 # A dirty worktree's live Grok wrapper can have no attention hook after a
 # restart. Reconcile imports the cwd-scoped conversation without a prompt.

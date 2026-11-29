@@ -44,6 +44,15 @@ func TestAgentProfileSettingsArePrivateAndBlockNewLaunches(t *testing.T) {
 	if !found {
 		t.Fatal("disabled profile and note missing from agent.profiles")
 	}
+	if err := validateNewSessionAgent("claude", true); err != nil {
+		t.Fatalf("explicit group debugging should allow a disabled profile: %v", err)
+	}
+	if err := validateNewSessionAgent("claude", false); err == nil {
+		t.Fatal("ordinary new session must still reject a disabled profile")
+	}
+	if _, err := startNewSession(json.RawMessage(`{"repo":"/tmp","name":"test","prompt":"hi","agent_profile":"claude","debug_unavailable":true}`)); err == nil || !strings.Contains(err.Error(), "explicit group agent") {
+		t.Fatalf("debug override without a group was accepted: %v", err)
+	}
 	for _, args := range []string{
 		`{"repo":"/tmp","name":"test","prompt":"hi","agent_profile":"claude"}`,
 		`{"repo":"/tmp","name":"test","prompt":"hi"}`,

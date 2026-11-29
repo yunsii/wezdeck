@@ -1,10 +1,5 @@
-// A worktree running several agent sessions: a foldable header plus one
-// stable sub-row per session — own avatar, status tone, preview, unread and
-// direct link, so two busy agents no longer repaint one shared focus row in
-// turn, and every session stays reachable (list, j / k via data-session).
-// Sub-rows share the single-session row's interactions (SwipeActions +
-// ContextMenu: copy reference / new round / mark read). The collapsed
-// header summarizes unread sessions (session-collapse.ts).
+// A worktree's foldable chat row keeps each agent session directly reachable.
+// Sub-rows share swipe and context actions; the header summarizes unread state.
 import { ContextMenu } from '@base-ui/react/context-menu'
 import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
@@ -26,6 +21,7 @@ import { recordVisit } from '#/lib/session-visits'
 import { visibleDraft } from '#/lib/use-draft'
 import { cn } from '#/lib/utils'
 import { AgentAvatar, agentLabel } from './agent-avatar'
+import { useUnavailableProfile } from './agent-profiles'
 import {
   humanPrompt,
   needsAttention,
@@ -118,6 +114,7 @@ function SessionSubRow({
   const copyReference = useCopySessionReference()
   const { clear } = useClearSession()
   const client = useQueryClient()
+  const unavailable = useUnavailableProfile(session.agent_profile)
   const tone = chatTone(session)
   const title = session.title?.trim()
   const prompt =
@@ -207,6 +204,7 @@ function SessionSubRow({
               <span className="flex items-baseline justify-between gap-2">
                 <span
                   data-testid="chat-title"
+                  title={unavailable?.note}
                   className={cn(
                     'min-w-0 truncate text-body',
                     compact
@@ -216,6 +214,7 @@ function SessionSubRow({
                         : 'font-medium',
                   )}
                 >
+                  {unavailable ? `${t`Unavailable`} · ` : ''}
                   {compact
                     ? `${agentLabel(session.agent, session.agent_profile)} · ${t`New session`}`
                     : title || agentLabel(session.agent, session.agent_profile)}

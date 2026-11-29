@@ -182,6 +182,21 @@ func TestGroupedSessionStartsInSameCheckoutAndDeletesOnlyItsPane(t *testing.T) {
 	if got := tmux("capture-pane", "-p", "-t", pane); !strings.Contains(got, "answer in a separate conversation") {
 		t.Fatalf("first prompt missing: %s", got)
 	}
+	debugResult, err := startGroupedSessionWithDebug("s1", "claude", "probe unavailable profile", "", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	debugJob := waitJob(t, debugResult.(map[string]any)["job"].(string))
+	if debugJob.Stage != "done" {
+		t.Fatalf("debug job: %+v", debugJob)
+	}
+	debugPane := tmux("display-message", "-p", "-t", "work:"+filepath.Base(dir)+"-claude", "#{pane_id}")
+	if got := tmux("show-window-options", "-v", "-t", debugPane, "@wezdeck_debug_unavailable"); got != "1" {
+		t.Fatalf("debug override missing from new window: %q", got)
+	}
+	if got := tmux("show-window-options", "-v", "-t", debugPane, "@wezterm_window_agent_profile"); got != "claude" {
+		t.Fatalf("debug window lost its agent profile: %q", got)
+	}
 	if _, err := deleteGroupedSession([]byte(`{"id":"s1"}`)); err == nil {
 		t.Fatal("delete accepted without confirmation")
 	}
@@ -189,7 +204,7 @@ func TestGroupedSessionStartsInSameCheckoutAndDeletesOnlyItsPane(t *testing.T) {
 	if err != nil || res.(map[string]any)["worktree_outcome"] != "primary" {
 		t.Fatalf("delete: %v, %v", res, err)
 	}
-	if got := tmux("list-panes", "-a", "-F", "#{pane_id}"); got != pane {
+	if got := tmux("list-panes", "-a", "-F", "#{pane_id}"); !strings.Contains(got, pane) || !strings.Contains(got, debugPane) || len(strings.Fields(got)) != 2 {
 		t.Fatalf("delete affected the sibling pane: %q", got)
 	}
 	if !sessionWasClosed("s1") {

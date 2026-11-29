@@ -240,6 +240,9 @@ window_refresh_spec() {
     if [[ -n "$resume_command" ]]; then
       primary_command="$resume_command"
     fi
+    if [[ "$(tmux show-window-options -v -t "$window_target" @wezdeck_debug_unavailable 2>/dev/null || true)" == 1 ]]; then
+      primary_command="env WEZDECK_DEBUG_UNAVAILABLE_AGENT=1 $primary_command"
+    fi
     primary_command="$(build_primary_agent_command "$primary_command")"
     unset window_agent
   fi

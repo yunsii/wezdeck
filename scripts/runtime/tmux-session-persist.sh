@@ -125,16 +125,18 @@ shell_transcript_exists() {
 }
 
 profile_enabled_for_restore() {
-  local profile="${1//-/_}" settings=""
+  local profile="${1//-/_}" debug_unavailable="${2:-0}" settings=""
   settings="$HOME/.config/wezdeck/agent-profiles/$profile.json"
   [[ -f "$settings" ]] || return 0
   jq -e 'type == "object"' "$settings" >/dev/null 2>&1 || return 1
+  [[ "$debug_unavailable" == 1 ]] && return 0
   ! jq -e '.disabled == true' "$settings" >/dev/null 2>&1
 }
 
 snapshot_pane() {
-  local pane="$1" root="$2" slot="$3" profile pin sid="" attention="" status="" started="" active="" role="" history_agent="" history_profile=""
+  local pane="$1" root="$2" slot="$3" profile pin sid="" attention="" status="" started="" active="" role="" history_agent="" history_profile="" debug_unavailable=""
   profile="$(agent_for_pane "$pane")"
+  debug_unavailable="$(tmux show-window-options -v -t "$pane" @wezdeck_debug_unavailable 2>/dev/null || true)"
   active="$(tmux display-message -p -t "$pane" '#{pane_active}')"
   if [[ -n "$profile" ]]; then
     sid="$(tmux show-options -p -v -t "$pane" @wezterm_agent_session_id 2>/dev/null || true)"
@@ -148,11 +150,14 @@ snapshot_pane() {
       history_profile="${role#agent-cli:}"
       history_agent="$(agent_session_normalize_agent "$history_profile" 2>/dev/null || true)"
       sid="$(tmux show-options -p -v -q -t "$pane" @wezterm_agent_session_id 2>/dev/null || true)"
-      if ! agent_session_id_usable "$sid" || ! shell_transcript_exists "$root" "$sid" "$history_agent" "$history_profile"; then
+      if [[ "$debug_unavailable" == 1 && -n "$history_agent" ]] && ! agent_session_id_usable "$sid"; then
+        sid=""
+        profile="$history_profile"
+      elif ! agent_session_id_usable "$sid" || ! shell_transcript_exists "$root" "$sid" "$history_agent" "$history_profile"; then
         sid=""
         history_agent=""
         history_profile=""
-      elif profile_enabled_for_restore "$history_profile"; then
+      elif profile_enabled_for_restore "$history_profile" "$debug_unavailable"; then
         profile="$history_profile"
       fi
     fi
@@ -162,9 +167,9 @@ snapshot_pane() {
     IFS=$'\t' read -r status started <<< "$attention"
   fi
   jq -nc --arg kind "$([[ -n "$profile" ]] && printf agent || printf shell)" \
-    --arg profile "$profile" --arg history_agent "$history_agent" --arg history_profile "$history_profile" --arg sid "$sid" --arg status "$status" \
+    --arg profile "$profile" --arg history_agent "$history_agent" --arg history_profile "$history_profile" --arg debug_unavailable "$debug_unavailable" --arg sid "$sid" --arg status "$status" \
     --arg started "$started" --arg active "$active" \
-    '{kind:$kind,profile:$profile,history_agent:$history_agent,history_profile:$history_profile,sid:$sid,status:$status,turn_started:$started,active:($active == "1")}'
+    '{kind:$kind,profile:$profile,history_agent:$history_agent,history_profile:$history_profile,debug_unavailable:($debug_unavailable == "1"),sid:$sid,status:$status,turn_started:$started,active:($active == "1")}'
 }
 
 save_snapshot() {
@@ -226,11 +231,14 @@ save_snapshot() {
 }
 
 pane_command() {
-  local root="$1" kind="$2" profile="$3" sid="${4:-}" resolved="" quoted=""
+  local root="$1" kind="$2" profile="$3" sid="${4:-}" debug_unavailable="${5:-false}" resolved="" quoted=""
   if [[ "$kind" == agent && -n "$profile" ]]; then
     resolved="$(resolve_profile_resume_command "$REPO_ROOT" "$profile" "$root" 2>/dev/null || true)"
   fi
   if [[ -n "$resolved" ]]; then
+    if [[ "$debug_unavailable" == true ]]; then
+      resolved="env WEZDECK_DEBUG_UNAVAILABLE_AGENT=1 $resolved"
+    fi
     if [[ "$kind" == agent ]] && agent_session_id_usable "$sid"; then
       printf -v resolved 'env WEZDECK_RESUME_SESSION_ID=%q %s' "$sid" "$resolved"
     fi
@@ -242,11 +250,12 @@ pane_command() {
 }
 
 pane_restore_plan() {
-  local pane="$1" root="$2" kind="" profile="" sid="" agent=""
+  local pane="$1" root="$2" kind="" profile="" sid="" agent="" debug_unavailable=""
   kind="$(jq -r '.kind' <<< "$pane")"
   profile="$(jq -r '.profile // empty' <<< "$pane")"
   sid="$(jq -r '.sid // empty' <<< "$pane")"
-  if [[ "$kind" != agent || -z "$profile" ]] || profile_enabled_for_restore "$profile"; then
+  debug_unavailable="$(jq -r '.debug_unavailable // false' <<< "$pane")"
+  if [[ "$kind" != agent || -z "$profile" ]] || profile_enabled_for_restore "$profile" "$([[ "$debug_unavailable" == true ]] && printf 1 || printf 0)"; then
     printf '%s' "$pane"
     return
   fi
@@ -283,15 +292,20 @@ activate_snapshot_shells() {
     sid="$(jq -r '.sid // empty' <<< "$pane")"
     profile="$(jq -r 'if (.profile // "") != "" then .profile else .history_profile // empty end' <<< "$pane")"
     agent="$(agent_session_normalize_agent "$profile" 2>/dev/null || true)"
-    [[ -n "$sid" && -n "$profile" && -n "$agent" && -d "$root" ]] || continue
-    shell_transcript_exists "$root" "$sid" "$agent" "$profile" || { ((skipped += 1)); continue; }
-    profile_enabled_for_restore "$profile" || { ((skipped += 1)); continue; }
-    if [[ -n "${claimed[$sid]:-}" ]]; then
+    debug_unavailable="$(jq -r '.debug_unavailable // false' <<< "$pane")"
+    [[ -n "$profile" && -n "$agent" && -d "$root" ]] || continue
+    if [[ -n "$sid" ]]; then
+      shell_transcript_exists "$root" "$sid" "$agent" "$profile" || { ((skipped += 1)); continue; }
+    elif [[ "$debug_unavailable" != true ]]; then
+      continue
+    fi
+    profile_enabled_for_restore "$profile" "$([[ "$debug_unavailable" == true ]] && printf 1 || printf 0)" || { ((skipped += 1)); continue; }
+    if [[ -n "$sid" && -n "${claimed[$sid]:-}" ]]; then
       ((duplicate += 1))
       runtime_log_warn tmux_persist 'duplicate session id not activated' "session_id=$sid" "window_name=$name"
       continue
     fi
-    claimed["$sid"]=1
+    [[ -n "$sid" ]] && claimed["$sid"]=1
     window_id="$(snapshot_window_exists "$session" "$name" "$root" 2>/dev/null || true)"
     [[ -n "$window_id" ]] || continue
     current="$(tmux list-panes -t "$window_id" -F '#{pane_id}' 2>/dev/null | head -n 1)"
@@ -299,11 +313,14 @@ activate_snapshot_shells() {
     current_sid="$(tmux show-options -p -v -q -t "$current" @wezterm_agent_session_id 2>/dev/null || true)"
     current_root="$(tmux display-message -p -t "$current" '#{pane_current_path}' 2>/dev/null || true)"
     [[ "$current_sid" == "$sid" && "$current_root" == "$root" ]] || { ((skipped += 1)); continue; }
+    if [[ "$debug_unavailable" == true ]]; then
+      [[ "$(tmux show-window-options -v -t "$window_id" @wezdeck_debug_unavailable 2>/dev/null || true)" == 1 ]] || { ((skipped += 1)); continue; }
+    fi
     [[ "$(tmux display-message -p -t "$current" '#{pane_current_command}')" == @(bash|zsh|sh) ]] || continue
     [[ -z "$(agent_for_pane "$current")" ]] || continue
     resolved="$(resolve_profile_resume_command "$REPO_ROOT" "$profile" "$root" 2>/dev/null || true)"
     [[ -n "$resolved" ]] || { ((skipped += 1)); continue; }
-    command="$(pane_command "$root" agent "$profile" "$sid")"
+    command="$(pane_command "$root" agent "$profile" "$sid" "$debug_unavailable")"
     printf -v command 'bash %q %s' "$SCRIPT_DIR/primary-pane-wrapper.sh" "$command"
     tmux set-window-option -t "$window_id" -q @wezterm_window_agent_profile "$profile"
     tmux set-option -p -t "$current" -q @wezterm_pane_role "agent-cli:$profile"
@@ -369,7 +386,7 @@ restore_snapshot() {
       elif [[ -n "$sid" ]]; then
         launched_ids["$sid"]=1
       fi
-      command="$(pane_command "$root" "$kind" "$profile" "$(jq -r '.sid // empty' <<< "$pane")")"
+      command="$(pane_command "$root" "$kind" "$profile" "$(jq -r '.sid // empty' <<< "$pane")" "$(jq -r '.debug_unavailable // false' <<< "$pane")")"
       if [[ "$kind" == agent && -n "$profile" ]]; then
         printf -v command 'bash %q %s' "$SCRIPT_DIR/primary-pane-wrapper.sh" "$command"
       fi
@@ -389,18 +406,21 @@ restore_snapshot() {
       tmux_worktree_set_window_metadata "$window_id" managed_primary "$root" "$name" "$command" managed_two_pane
       first_pane="$(tmux list-panes -t "$window_id" -F '#{pane_id}' | head -n 1)"
       tmux set-window-option -t "$window_id" -q @wezterm_window_primary_pane "$first_pane"
+      if [[ "$(jq -r '.debug_unavailable // false' <<< "$pane")" == true ]]; then
+        tmux set-window-option -t "$window_id" -q @wezdeck_debug_unavailable 1
+      fi
       if [[ "$kind" == agent && -n "$profile" ]]; then
         tmux set-window-option -t "$window_id" -q @wezterm_window_agent_profile "$profile"
         tmux set-option -p -t "$first_pane" -q @wezterm_pane_role "agent-cli:$profile"
       fi
       restore_pane_state "$pane" "$root" primary "$session" "$window_id" "$name" "$first_pane"
       active_pane="$first_pane"
-        pane="$(jq -c '.panes[1] // empty' <<< "$window")"
-        [[ -n "$pane" ]] && pane="$(pane_restore_plan "$pane" "$root")"
+      pane="$(jq -c '.panes[1] // empty' <<< "$window")"
+      [[ -n "$pane" ]] && pane="$(pane_restore_plan "$pane" "$root")"
       if [[ -n "$pane" ]]; then
         kind="$(jq -r '.kind' <<< "$pane")"
         profile="$(jq -r '.profile' <<< "$pane")"
-        command="$(pane_command "$root" "$kind" "$profile" "$(jq -r '.sid // empty' <<< "$pane")")"
+        command="$(pane_command "$root" "$kind" "$profile" "$(jq -r '.sid // empty' <<< "$pane")" "$(jq -r '.debug_unavailable // false' <<< "$pane")")"
         pane_id="$(tmux split-window -d -h -P -F '#{pane_id}' -t "$first_pane" -c "$root" "$command")"
         if [[ "$kind" == agent && -n "$profile" ]]; then
           tmux set-option -p -t "$pane_id" -q @wezterm_pane_role "agent-cli:$profile"
@@ -516,13 +536,18 @@ reconcile_live_sessions() {
 
 restore_pane_state() {
   local pane="$1" root="$2" slot="$3" session="$4" window="$5" name="$6" pane_id="$7"
-  local sid profile status started history_agent history_profile socket
+  local sid profile status started history_agent history_profile debug_unavailable socket
   sid="$(jq -r '.sid' <<< "$pane")"
   profile="$(jq -r '.profile' <<< "$pane")"
   status="$(jq -r '.status' <<< "$pane")"
   started="$(jq -r '.turn_started' <<< "$pane")"
   history_agent="$(jq -r '.history_agent // empty' <<< "$pane")"
   history_profile="$(jq -r '.history_profile // .history_agent // empty' <<< "$pane")"
+  debug_unavailable="$(jq -r '.debug_unavailable // false' <<< "$pane")"
+  if [[ "$debug_unavailable" == true ]]; then
+    tmux set-window-option -t "$window" -q @wezdeck_debug_unavailable 1
+    tmux set-option -p -t "$pane_id" -q @wezdeck_debug_unavailable 1
+  fi
   [[ -n "$sid" && "$sid" != null ]] || return 0
   tmux set-option -p -t "$pane_id" -q @wezterm_agent_session_id "$sid"
   if [[ -n "$history_agent" ]] && shell_transcript_exists "$root" "$sid" "$history_agent" "$history_profile"; then

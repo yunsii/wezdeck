@@ -366,10 +366,10 @@ msgstr "after"
 msgid "After deny, say in the box below what to do instead. \"Don't ask again\" and other options are at the desk."
 msgstr "After deny, say in the box below what to do instead. \"Don't ask again\" and other options are at the desk."
 
-#: src/features/session-new-panels.tsx:310
-#: src/features/session-new-panels.tsx:317
-#: src/features/session-new-panels.tsx:346
-#: src/features/session-new-panels.tsx:400
+#: src/features/session-new-panels.tsx:312
+#: src/features/session-new-panels.tsx:319
+#: src/features/session-new-panels.tsx:348
+#: src/features/session-new-panels.tsx:402
 msgid "Agent"
 msgstr "Agent"
 
@@ -409,7 +409,7 @@ msgstr "Agent turns"
 msgid "Agents"
 msgstr "Agents"
 
-#: src/features/session-new-panels.tsx:192
+#: src/features/session-new-panels.tsx:194
 msgid "Agy is waiting for this worktree to be trusted."
 msgstr "Agy is waiting for this worktree to be trusted."
 
@@ -969,7 +969,7 @@ msgstr "Child tickets"
 msgid "Children"
 msgstr "Children"
 
-#: src/features/session-new.tsx:301
+#: src/features/session-new.tsx:312
 msgid "Choose an agent"
 msgstr "Choose an agent"
 
@@ -1013,7 +1013,7 @@ msgstr "Clear input"
 msgid "Clear search"
 msgstr "Clear search"
 
-#: src/features/session-chat-group.tsx:163
+#: src/features/session-chat-group.tsx:160
 #: src/features/session-chat-row.tsx:72
 #: src/features/session-clear.tsx:148
 msgid "Clearing…"
@@ -1085,7 +1085,7 @@ msgstr "Collab tickets"
 msgid "Collapse child tickets"
 msgstr "Collapse child tickets"
 
-#: src/features/session-chat-group.tsx:422
+#: src/features/session-chat-group.tsx:421
 msgid "Collapse sessions"
 msgstr "Collapse sessions"
 
@@ -1359,8 +1359,8 @@ msgstr "Copy ref"
 #: src/features/me-agent-detail.tsx:347
 #: src/features/me-agents.tsx:83
 #: src/features/me-agents.tsx:84
-#: src/features/session-chat-group.tsx:154
-#: src/features/session-chat-group.tsx:265
+#: src/features/session-chat-group.tsx:151
+#: src/features/session-chat-group.tsx:264
 #: src/features/session-chat-row.tsx:63
 #: src/features/session-chat-row.tsx:186
 #: src/features/session-info-actions.tsx:115
@@ -1416,7 +1416,7 @@ msgstr "Could not copy the reference: {reason}"
 msgid "Could not copy to clipboard"
 msgstr "Could not copy to clipboard"
 
-#: src/features/session-new-panels.tsx:197
+#: src/features/session-new-panels.tsx:199
 msgid "Could not create it: {reason}"
 msgstr "Could not create it: {reason}"
 
@@ -1469,7 +1469,7 @@ msgstr "Create workspace"
 msgid "Creating sessions"
 msgstr "Creating sessions"
 
-#: src/features/session-new-panels.tsx:188
+#: src/features/session-new-panels.tsx:190
 msgid "Creating the session group…"
 msgstr "Creating the session group…"
 
@@ -1568,7 +1568,7 @@ msgstr "Delete “{title}”? The conversation history is kept."
 msgid "Delete “{title}”? This stops its agent. An empty, clean worktree may be removed. The conversation history is kept."
 msgstr "Delete “{title}”? This stops its agent. An empty, clean worktree may be removed. The conversation history is kept."
 
-#: src/features/session-chat-group.tsx:297
+#: src/features/session-chat-group.tsx:296
 #: src/features/session-chat-row.tsx:215
 #: src/features/session-delete.tsx:113
 #: src/features/session-info.tsx:420
@@ -1722,7 +1722,7 @@ msgstr "Documents"
 #: src/features/chat-tools.tsx:100
 #: src/features/chat-turn.tsx:167
 #: src/features/landing-page.tsx:345
-#: src/features/session-chat-group.tsx:96
+#: src/features/session-chat-group.tsx:92
 #: src/features/session-list.tsx:63
 #: src/features/ticket-pipeline.tsx:338
 msgid "Done"
@@ -1732,7 +1732,7 @@ msgstr "Done"
 msgid "done {when}"
 msgstr "done {when}"
 
-#: src/features/session-chat-group.tsx:66
+#: src/features/session-chat-group.tsx:62
 #: src/features/session-chat-row.tsx:138
 #: src/features/ticket-keys.tsx:384
 msgid "Draft"
@@ -1754,8 +1754,8 @@ msgstr "Edit"
 msgid "Edit and resend"
 msgstr "Edit and resend"
 
-#: src/features/session-chat-group.tsx:273
-#: src/features/session-chat-group.tsx:455
+#: src/features/session-chat-group.tsx:272
+#: src/features/session-chat-group.tsx:454
 #: src/features/session-purpose.tsx:59
 msgid "Edit group name"
 msgstr "Edit group name"
@@ -1887,7 +1887,7 @@ msgstr "Exit"
 msgid "Expand child tickets"
 msgstr "Expand child tickets"
 
-#: src/features/session-chat-group.tsx:359
+#: src/features/session-chat-group.tsx:358
 msgid "Expand sessions"
 msgstr "Expand sessions"
 
@@ -2048,7 +2048,7 @@ msgstr "Go to a section: s Sessions, c Tickets, a Activity, x Diagnostics, m Me"
 msgid "Grant failed ({micError}) — retry"
 msgstr "Grant failed ({micError}) — retry"
 
-#: src/features/session-new-panels.tsx:363
+#: src/features/session-new-panels.tsx:365
 #: src/features/session-purpose.tsx:89
 msgid "Group name"
 msgstr "Group name"
@@ -2114,7 +2114,7 @@ msgstr "Hide initial prompt"
 msgid "hit {hit}%"
 msgstr "hit {hit}%"
 
-#: src/features/session-new-panels.tsx:100
+#: src/features/session-new-panels.tsx:102
 msgid "host default"
 msgstr "host default"
 
@@ -2601,8 +2601,8 @@ msgstr "Manual /rename"
 msgid "Manual fields"
 msgstr "Manual fields"
 
-#: src/features/session-chat-group.tsx:162
-#: src/features/session-chat-group.tsx:308
+#: src/features/session-chat-group.tsx:159
+#: src/features/session-chat-group.tsx:307
 #: src/features/session-chat-row.tsx:71
 #: src/features/session-chat-row.tsx:226
 #: src/features/session-clear.tsx:147
@@ -2767,7 +2767,7 @@ msgid "New line"
 msgstr "New line"
 
 #: src/features/sent-history-row.tsx:116
-#: src/features/session-chat-group.tsx:220
+#: src/features/session-chat-group.tsx:219
 #: src/features/session-list.tsx:160
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:391
@@ -2784,12 +2784,12 @@ msgstr "New session (a worktree and an agent)"
 msgid "New session (c)"
 msgstr "New session (c)"
 
-#: src/features/session-new.tsx:323
+#: src/features/session-new.tsx:334
 msgid "New session group"
 msgstr "New session group"
 
-#: src/features/session-chat-group.tsx:286
-#: src/features/session-chat-group.tsx:470
+#: src/features/session-chat-group.tsx:285
+#: src/features/session-chat-group.tsx:469
 #: src/features/session-chat-row.tsx:204
 #: src/features/session-info.tsx:394
 #: src/features/session-new-header.tsx:35
@@ -3019,7 +3019,7 @@ msgstr "Non-merge commits in this repository. A commit may touch several areas."
 #: src/features/me-agent-detail.tsx:216
 #: src/features/me-agent-detail.tsx:339
 #: src/features/me-agents.tsx:71
-#: src/features/session-new-panels.tsx:94
+#: src/features/session-new-panels.tsx:96
 msgid "Not configured"
 msgstr "Not configured"
 
@@ -3081,7 +3081,7 @@ msgstr "Nothing is created until you confirm."
 msgid "Nothing is waiting on you. Replies and failed runs show up here."
 msgstr "Nothing is waiting on you. Replies and failed runs show up here."
 
-#: src/features/session-new-panels.tsx:164
+#: src/features/session-new-panels.tsx:166
 #: src/features/session-skills.tsx:236
 #: src/features/session-worktree-manager.tsx:401
 msgid "Nothing matches"
@@ -3824,10 +3824,10 @@ msgstr "Repositories"
 
 #: src/features/repo-links.tsx:49
 #: src/features/session-info.tsx:68
-#: src/features/session-new-panels.tsx:250
-#: src/features/session-new-panels.tsx:257
-#: src/features/session-new-panels.tsx:284
-#: src/features/session-new-panels.tsx:400
+#: src/features/session-new-panels.tsx:252
+#: src/features/session-new-panels.tsx:259
+#: src/features/session-new-panels.tsx:286
+#: src/features/session-new-panels.tsx:402
 msgid "Repository"
 msgstr "Repository"
 
@@ -3835,14 +3835,14 @@ msgstr "Repository"
 msgid "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
 msgstr "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
 
-#: src/features/session-new.tsx:420
+#: src/features/session-new.tsx:425
 msgid "Repository agent settings could not be read. Select an agent explicitly."
 msgstr "Repository agent settings could not be read. Select an agent explicitly."
 
 #: src/features/console-me.tsx:242
 #: src/features/me-agents.tsx:152
-#: src/features/session-new-panels.tsx:78
-#: src/features/session-new-panels.tsx:79
+#: src/features/session-new-panels.tsx:80
+#: src/features/session-new-panels.tsx:81
 msgid "Repository default"
 msgstr "Repository default"
 
@@ -3909,7 +3909,7 @@ msgstr "resets {reset}"
 msgid "Resets {reset}"
 msgstr "Resets {reset}"
 
-#: src/features/session-new-panels.tsx:185
+#: src/features/session-new-panels.tsx:187
 msgid "Resetting the workstation onto the latest main branch…"
 msgstr "Resetting the workstation onto the latest main branch…"
 
@@ -3948,7 +3948,7 @@ msgid "Restarting WSL"
 msgstr "Restarting WSL"
 
 #: src/features/console-sessions.tsx:158
-#: src/features/session-chat-group.tsx:91
+#: src/features/session-chat-group.tsx:87
 msgid "Restarting…"
 msgstr "Restarting…"
 
@@ -4264,8 +4264,8 @@ msgstr "Scheduler ended"
 msgid "Scope"
 msgstr "Scope"
 
-#: src/features/session-new-panels.tsx:130
-#: src/features/session-new-panels.tsx:131
+#: src/features/session-new-panels.tsx:132
+#: src/features/session-new-panels.tsx:133
 msgid "Search"
 msgstr "Search"
 
@@ -4373,7 +4373,7 @@ msgstr "Send when this turn ends"
 msgid "Sending action…"
 msgstr "Sending action…"
 
-#: src/features/session-new-panels.tsx:194
+#: src/features/session-new-panels.tsx:196
 msgid "Sending the first message…"
 msgstr "Sending the first message…"
 
@@ -4690,12 +4690,12 @@ msgstr "started researching"
 msgid "started working on it"
 msgstr "started working on it"
 
-#: src/features/session-new-panels.tsx:196
+#: src/features/session-new-panels.tsx:198
 msgid "Started. Opening the session when the agent picks it up…"
 msgstr "Started. Opening the session when the agent picks it up…"
 
-#: src/features/session-new-panels.tsx:187
-#: src/features/session-new-panels.tsx:190
+#: src/features/session-new-panels.tsx:189
+#: src/features/session-new-panels.tsx:192
 msgid "Starting the agent…"
 msgstr "Starting the agent…"
 
@@ -5337,7 +5337,8 @@ msgstr "Unable to sync · last synced {time}"
 
 #: src/features/me-autotitle.tsx:398
 #: src/features/me-host.tsx:94
-#: src/features/session-new-panels.tsx:98
+#: src/features/session-chat-group.tsx:217
+#: src/features/session-new-panels.tsx:100
 msgid "Unavailable"
 msgstr "Unavailable"
 
@@ -5578,7 +5579,7 @@ msgid "waiting on you"
 msgstr "waiting on you"
 
 #: src/features/landing-page.tsx:215
-#: src/features/session-chat-group.tsx:95
+#: src/features/session-chat-group.tsx:91
 #: src/features/session-list.tsx:61
 #: src/features/tickets-view.tsx:391
 #: src/features/tickets-view.tsx:538
@@ -5782,7 +5783,7 @@ msgstr "working"
 
 #: src/features/chat-turn.tsx:150
 #: src/features/landing-page.tsx:340
-#: src/features/session-chat-group.tsx:94
+#: src/features/session-chat-group.tsx:90
 #: src/features/session-list.tsx:64
 msgid "Working"
 msgstr "Working"
@@ -5794,7 +5795,7 @@ msgstr "Working tree matches base commit (no diff)."
 #: src/features/me-repositories.tsx:84
 #: src/features/me-repositories.tsx:91
 #: src/features/me-repositories.tsx:108
-#: src/features/session-new-panels.tsx:357
+#: src/features/session-new-panels.tsx:359
 msgid "Workspace default"
 msgstr "Workspace default"
 

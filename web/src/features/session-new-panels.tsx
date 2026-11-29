@@ -37,7 +37,9 @@ export function useAgentSelection(
   const selected = available.some((profile) => profile.id === requested)
     ? requested
     : ''
-  return { available, selected, setPicked }
+  const isUnavailable = (id: string) =>
+    available.some((profile) => profile.id === id && profile.disabled)
+  return { available, selected, setPicked, isUnavailable }
 }
 
 export function useNewSessionPicker() {

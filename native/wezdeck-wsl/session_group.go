@@ -41,6 +41,10 @@ func sessionGroupTarget(id string) (attentionEntry, string, string, error) {
 }
 
 func startGroupedSession(id, agent, prompt, groupName string) (any, error) {
+	return startGroupedSessionWithDebug(id, agent, prompt, groupName, false)
+}
+
+func startGroupedSessionWithDebug(id, agent, prompt, groupName string, debugUnavailable bool) (any, error) {
 	entry, repo, tree, err := sessionGroupTarget(id)
 	if err != nil {
 		return nil, err
@@ -93,7 +97,7 @@ func startGroupedSession(id, agent, prompt, groupName string) (any, error) {
 		defer releaseSessionWorktree(tree)
 		started := time.Now()
 		tel := newSessionTelemetry{Stage: "window"}
-		err := runGroupedSessionWithTelemetry(job.ID, id, entry, repo, tree, agent, prompt, groupName, &tel)
+		err := runGroupedSessionWithTelemetry(job.ID, id, entry, repo, tree, agent, prompt, groupName, debugUnavailable, &tel)
 		tel.TotalMS = time.Since(started).Milliseconds()
 		if err != nil {
 			setJob(job.ID, func(j *newSessionJob) {
@@ -145,10 +149,10 @@ func releaseSessionWorktree(tree string) {
 
 func runGroupedSession(jobID, anchorID string, anchor attentionEntry, repo, tree, agent, prompt, groupName string) error {
 	var tel newSessionTelemetry
-	return runGroupedSessionWithTelemetry(jobID, anchorID, anchor, repo, tree, agent, prompt, groupName, &tel)
+	return runGroupedSessionWithTelemetry(jobID, anchorID, anchor, repo, tree, agent, prompt, groupName, false, &tel)
 }
 
-func runGroupedSessionWithTelemetry(jobID, anchorID string, anchor attentionEntry, repo, tree, agent, prompt, groupName string, tel *newSessionTelemetry) error {
+func runGroupedSessionWithTelemetry(jobID, anchorID string, anchor attentionEntry, repo, tree, agent, prompt, groupName string, debugUnavailable bool, tel *newSessionTelemetry) error {
 	current, _, checkout, err := sessionGroupTarget(anchorID)
 	if err != nil || checkout != tree || current.TmuxPane != anchor.TmuxPane || current.TmuxSocket != anchor.TmuxSocket {
 		return errors.New("the source session changed before launch")
@@ -159,13 +163,26 @@ func runGroupedSessionWithTelemetry(jobID, anchorID string, anchor attentionEntr
 		return fmt.Errorf("resolve the source tmux session: %w", err)
 	}
 	launcher := filepath.Join(repoRoot(), "scripts", "runtime", "agent-launcher.sh")
-	out, err := tmuxCmd(anchor.TmuxSocket, "new-window", "-d", "-P", "-F", "#{pane_id}",
-		"-t", strings.TrimSpace(string(session))+":", "-n", filepath.Base(tree)+"-"+agent, "-c", tree,
-		"-e", "WEZDECK_FORCE_FRESH_SESSION=1", "bash", launcher, agent).Output()
+	launchEnv := []string{"-e", "WEZDECK_FORCE_FRESH_SESSION=1"}
+	if debugUnavailable {
+		launchEnv = append(launchEnv, "-e", "WEZDECK_DEBUG_UNAVAILABLE_AGENT=1")
+	}
+	argv := []string{"new-window", "-d", "-P", "-F", "#{pane_id}",
+		"-t", strings.TrimSpace(string(session)) + ":", "-n", filepath.Base(tree) + "-" + agent, "-c", tree,
+	}
+	argv = append(argv, launchEnv...)
+	argv = append(argv, "bash", launcher, agent)
+	out, err := tmuxCmd(anchor.TmuxSocket, argv...).Output()
 	if err != nil {
 		return fmt.Errorf("start an agent in the worktree: %w", err)
 	}
 	pane := strings.TrimSpace(string(out))
+	_ = tmuxCmd(anchor.TmuxSocket, "set-option", "-p", "-t", pane, "@wezterm_pane_role", "agent-cli:"+agent).Run()
+	_ = tmuxCmd(anchor.TmuxSocket, "set-window-option", "-t", pane, "@wezterm_window_agent_profile", agent).Run()
+	if debugUnavailable {
+		_ = tmuxCmd(anchor.TmuxSocket, "set-option", "-p", "-t", pane, "@wezdeck_debug_unavailable", "1").Run()
+		_ = tmuxCmd(anchor.TmuxSocket, "set-window-option", "-t", pane, "@wezdeck_debug_unavailable", "1").Run()
+	}
 	tel.Pane = pane
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	defer cancel()
