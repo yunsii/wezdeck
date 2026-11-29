@@ -1,13 +1,6 @@
-// 在终端中打开 — bring WezTerm to this session's tmux window and pane, the
-// same jump as Enter in the Alt+/ picker. This computer only: the local
-// Runtime's sessions/focus (SessionRequestHandler.cs) drops an
-// `attention.jump` event that WezTerm drains on its next tick (workspace,
-// tab, pane, then tmux select-window / select-pane). The host says which
-// attention row to name (detail `focus`, remote_session.go sessionFocus):
-// the live entry, or an archived one by id + archived_ts. Keyboard: `o`.
-// `detached`: no tmux client shows the session (a phone-started one made
-// before open-task-window joined the repo's WezTerm session); the jump
-// would only raise WezTerm on another pane, so the page says so instead.
+// 在终端中打开 — ask the local Runtime to attach a WezTerm client to this
+// session's tmux pane. The Runtime owns target validation and the migration
+// fallback; the Web console does not inspect WezTerm tabs. Keyboard: `o`.
 import { useLingui } from '@lingui/react/macro'
 import { SquareTerminal } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -17,7 +10,7 @@ import { useConsoleMode } from './console-mode'
 import { jumpPending } from './console-jump-keys'
 import { Button } from '#/components/ui/button'
 import { trace } from '#/lib/client-trace'
-import { postRuntimeAction, probeRuntime } from '#/lib/runtime-client'
+import { postRuntimeAction } from '#/lib/runtime-client'
 
 /** Detail.focus (the local Runtime's sessions/focus payload, relay sessionFocus) plus the relay's detached mark */
 export type FocusTarget = {
@@ -39,19 +32,6 @@ export function useFocusInTerminal(focus: FocusTarget | undefined) {
     setBusy(true)
     const started = performance.now()
     try {
-      if (focus.detached) {
-        const runtime = await probeRuntime()
-        if (
-          !runtime?.health.capabilities.includes('sessions.terminal_client')
-        ) {
-          trace('session-focus', { id: focus.session_id, detached: true })
-          const name = focus.tmux_session ?? ''
-          toast(
-            t`This session's tmux session (${name}) is not shown in any WezTerm tab, so there is nowhere to switch to`,
-          )
-          return
-        }
-      }
       const { session_id, recent, archived_ts } = focus
       const response = await postRuntimeAction(
         'sessions',

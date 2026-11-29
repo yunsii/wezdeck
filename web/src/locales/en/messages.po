@@ -3221,7 +3221,7 @@ msgstr "Open image"
 msgid "open in a pane"
 msgstr "open in a pane"
 
-#: src/features/session-focus.tsx:121
+#: src/features/session-focus.tsx:101
 msgid "Open in terminal"
 msgstr "Open in terminal"
 
@@ -4190,8 +4190,8 @@ msgstr "Runs, cache hit and cost"
 msgid "Runtime"
 msgstr "Runtime"
 
-#: src/features/session-focus.tsx:70
-#: src/features/session-focus.tsx:73
+#: src/features/session-focus.tsx:50
+#: src/features/session-focus.tsx:53
 #: src/features/session-info-actions.tsx:95
 #: src/features/session-info-actions.tsx:98
 msgid "Runtime action failed"
@@ -4213,7 +4213,7 @@ msgstr "Runtime reported reason:"
 msgid "Same as Ctrl+X in the Alt+/ picker"
 msgstr "Same as Ctrl+X in the Alt+/ picker"
 
-#: src/features/session-focus.tsx:116
+#: src/features/session-focus.tsx:96
 #: src/features/session-info-actions.tsx:169
 msgid "Same as Enter in the Alt+/ picker (key: o)"
 msgstr "Same as Enter in the Alt+/ picker (key: o)"
@@ -4831,7 +4831,7 @@ msgstr "Switch to {to}"
 msgid "Switched to {toAgent}"
 msgstr "Switched to {toAgent}"
 
-#: src/features/session-focus.tsx:71
+#: src/features/session-focus.tsx:51
 msgid "Switched WezTerm to this session"
 msgstr "Switched WezTerm to this session"
 
@@ -5117,8 +5117,8 @@ msgid "This session"
 msgstr "This session"
 
 #: src/features/session-focus.tsx:50
-msgid "This session's tmux session ({name}) is not shown in any WezTerm tab, so there is nowhere to switch to"
-msgstr "This session's tmux session ({name}) is not shown in any WezTerm tab, so there is nowhere to switch to"
+#~ msgid "This session's tmux session ({name}) is not shown in any WezTerm tab, so there is nowhere to switch to"
+#~ msgstr "This session's tmux session ({name}) is not shown in any WezTerm tab, so there is nowhere to switch to"
 
 #: src/features/disk-reclaim-control.tsx:211
 msgid "This stops every WSL session, including active agents. Tmux windows will be recreated, but in-progress agent turns will be interrupted."

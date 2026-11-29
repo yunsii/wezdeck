@@ -281,23 +281,16 @@ before the body is read (`256 KB` for `/api/v1/remote/*`, `64 KB` for
 control, and window close remain named-pipe-only for WezTerm). Writes use their own bridge connection with a 75 s timeout
 (the page waits 80 s), so a slow `ticket.new` neither blocks reads nor is
 reported failed and retried into a duplicate.
-On the host, 会话信息 also offers 在终端中打开 (key `o` on the session
-page): `POST /api/v1/actions/sessions/focus` (capability `sessions.focus`,
-`SessionRequestHandler.cs`) drops the same `attention.jump` event as Enter in
-`Alt+/` — workspace, tab, pane, then tmux `select-window` / `select-pane`.
-The detail's `focus` (`sessionFocus`, `remote_session.go`) names the
-attention row to look up: the live entry, or an archived one by id +
-`archived_ts` (also for a session that took over a cleared pane). It also
-carries `detached` + `tmux_session` when no tmux client shows that tmux
-session: the jump would only raise WezTerm on another pane, so the page
-says so and sends nothing (client trace `session-focus` with `detached`).
+On the host, 会话信息 offers 在终端中打开 (key `o`): `POST
+/api/v1/actions/sessions/focus` (capability `sessions.focus`). Runtime resolves
+the live or archived `focus` row (`sessionFocus`) and starts the minimal
+terminal client for its tmux pane; stale targets fall back to the legacy jump.
 `session.new` avoids making such sessions: `open-task-window` run outside
 tmux joins the repo's attached `wezterm_<workspace>_<label>_<hash>` session
 (`provider_attached_family_session`, `tmux-agent.sh`) before falling back
 to a detached `worktree_task_*` one. The 快捷键 list shows `o` only on this
 computer. Over the remote link it is not offered. Trail: client trace
-`session-focus`, then
-`web session focus dispatched` and `jump dispatched` (`activated`) share the
+`session-focus`, then Runtime dispatch and any fallback warning share the
 Runtime's `http-…` trace id.
 
 Enable the minimal terminal client by creating
