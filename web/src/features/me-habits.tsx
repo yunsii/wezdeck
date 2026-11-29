@@ -12,6 +12,7 @@ import { useLocale } from '#/lib/locale-context'
 import { hostRead, hostWrite } from '#/lib/runtime-client'
 import { useConsoleMode } from './console-mode'
 import { useDeviceState } from './device-state'
+import { WebInputMetrics } from './me-input-metrics'
 
 const MarkdownFileBody = lazy(() =>
   import('./host-file-body').then((module) => ({
@@ -252,6 +253,8 @@ export function HabitsPage() {
           {t({ message: 'Refresh' })}
         </Button>
       </div>
+
+      <WebInputMetrics period={period} enabled={authorized} />
 
       {!authorized ? (
         <p className="text-body text-brand-muted">

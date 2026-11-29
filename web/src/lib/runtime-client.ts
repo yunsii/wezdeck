@@ -23,6 +23,7 @@ import {
   vscodeStateSchema,
 } from './runtime-contract'
 import { forcedRemote, remoteLink } from './remote-link'
+import type { HostReadAction } from './host-read-actions'
 import type {
   RuntimeActionResponse,
   DiagnosticsState,
@@ -92,7 +93,6 @@ async function probeRuntimeCached() {
   return value
 }
 
-/** this browser reads through the local Runtime (the host's own page) */
 export async function readsLocally() {
   const local = await probeRuntimeCached()
   return Boolean(local?.health.capabilities.includes('remote.read'))
@@ -380,41 +380,6 @@ export async function getCollab<TCommand extends CollabCommand>(
   }
 }
 
-/** The relay's read-only session actions (wezdeck-wsl readRPC). */
-export type HostReadAction =
-  | 'host.warp.status'
-  | 'host.oppo.status'
-  | 'host.resources'
-  | 'host.disk.candidates'
-  | 'disk.reclaim.status'
-  | 'sessions'
-  | 'session'
-  | 'upload.get'
-  | 'sent.list'
-  | 'repos'
-  | 'repo.links'
-  | 'agent.profiles'
-  | 'workstations'
-  | 'ticket.targets'
-  | 'session.new.job'
-  | 'session.handoff.job'
-  | 'session.image'
-  | 'session.file'
-  | 'session.history'
-  | 'session.git'
-  | 'session.skills'
-  | 'session.autotitle.status'
-  | 'habit.weekly'
-  | 'habit.schedule.status'
-  | 'schedule.list'
-  | 'collab.run.chat'
-  | 'collab.diff'
-  | 'collab.manager.chat'
-  /** local Runtime only: the host's diagnostics requests for this page */
-  | 'diag.pending'
-  /** local Runtime only (serve.go): the relay does not list devices */
-  | 'devices'
-
 /**
  * Session reads, the same way collab reads go: a browser on the host asks
  * the loopback Runtime (GET /api/v1/remote/<action>, which bridges to the
@@ -451,7 +416,6 @@ export async function hostRead(
   return result
 }
 
-/** the local Runtime takes writes without a device key (remote_write.go) */
 export async function hasLocalWrite() {
   const local = await probeRuntimeCached()
   return Boolean(local?.health.capabilities.includes('remote.write'))

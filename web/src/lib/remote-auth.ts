@@ -9,6 +9,7 @@ export const OPEN_ACTIONS = new Set([
   'device.register',
   'device.hello',
   'send',
+  'input.metrics.record',
   'key',
   'reply',
   'attach',

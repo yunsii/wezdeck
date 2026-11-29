@@ -137,7 +137,7 @@ func dispatch(req request) response {
 	case "remote.upload.get", "remote.sent.list",
 		"remote.repos", "remote.repo.links", "remote.agent.profiles", "remote.workstations", "remote.ticket.targets", "remote.session.new.job",
 		"remote.session.handoff.job", "remote.session.autotitle.status", "remote.session.image", "remote.session.file",
-		"remote.session.history", "remote.session.git", "remote.session.skills", "remote.habit.weekly", "remote.habit.schedule.status", "remote.schedule.list", "remote.host.warp.status", "remote.host.oppo.status", "remote.host.resources", "remote.host.disk.candidates",
+		"remote.session.history", "remote.session.git", "remote.session.skills", "remote.habit.weekly", "remote.input.metrics", "remote.habit.schedule.status", "remote.schedule.list", "remote.host.warp.status", "remote.host.oppo.status", "remote.host.resources", "remote.host.disk.candidates",
 		"remote.collab.run.chat", "remote.collab.diff", "remote.collab.manager.chat":
 		// the relay's read-only actions for a browser on the host (readRPC)
 		payload := req.Payload
@@ -176,7 +176,7 @@ func dispatch(req request) response {
 			device = reclaimArgs.TargetDevice
 		}
 		res.Result = diskReclaimStatus(device)
-	case "remote.send", "remote.deferred.enqueue", "remote.deferred.policy", "remote.deferred.release", "remote.deferred.cancel", "remote.key", "remote.reply", "remote.attach", "remote.upload",
+	case "remote.send", "remote.input.metrics.record", "remote.deferred.enqueue", "remote.deferred.policy", "remote.deferred.release", "remote.deferred.cancel", "remote.key", "remote.reply", "remote.attach", "remote.upload",
 		"remote.sent.action", "remote.clear", "remote.session.new", "remote.session.new.trust", "remote.agent.profile.configure", "remote.agent.profile.model", "remote.agent.profile.settings", "remote.repo.agent.set", "remote.session.restart", "remote.session.switch", "remote.session.pin", "remote.session.delete",
 		"remote.session.handoff", "remote.session.autotitle.update", "remote.habit.refresh", "remote.habit.schedule.update", "remote.schedule.control", "remote.ticket.draft", "remote.ticket.new", "remote.ticket.close", "remote.ticket.manager.start", "remote.ticket.manager.park", "remote.ticket.manager.send", "remote.worktree.describe", "remote.worktree.recycle", "remote.worktree.remove", "remote.host.warp.set", "remote.disk.reclaim.start":
 		// a browser on this computer through the local Runtime (remote_write.go)

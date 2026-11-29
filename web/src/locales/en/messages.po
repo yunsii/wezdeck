@@ -56,8 +56,8 @@ msgid "{by} proposes splitting off a ticket"
 msgstr "{by} proposes splitting off a ticket"
 
 #: src/features/console-sessions.tsx:282
-#: src/features/message-composer.tsx:139
-#: src/features/message-composer.tsx:169
+#: src/features/message-composer.tsx:160
+#: src/features/message-composer.tsx:191
 msgid "{count} images"
 msgstr "{count} images"
 
@@ -350,7 +350,7 @@ msgstr "Active"
 msgid "Active CLI"
 msgstr "Active CLI"
 
-#: src/features/me-habits.tsx:123
+#: src/features/me-habits.tsx:124
 msgid "Active session median"
 msgstr "Active session median"
 
@@ -393,7 +393,7 @@ msgstr "Agent"
 msgid "Agent CLI used to generate titles"
 msgstr "Agent CLI used to generate titles"
 
-#: src/features/me-habits.tsx:82
+#: src/features/me-habits.tsx:83
 msgid "Agent concurrency peak"
 msgstr "Agent concurrency peak"
 
@@ -420,7 +420,7 @@ msgstr "Agent sessions"
 msgid "agent settings and execution mode"
 msgstr "agent settings and execution mode"
 
-#: src/features/me-habits.tsx:119
+#: src/features/me-habits.tsx:120
 msgid "Agent turns"
 msgstr "Agent turns"
 
@@ -624,7 +624,7 @@ msgstr "Approve this device in Device access to use host controls."
 msgid "Approve this device to manage scheduled reports."
 msgstr "Approve this device to manage scheduled reports."
 
-#: src/features/me-habits.tsx:258
+#: src/features/me-habits.tsx:261
 msgid "Approve this device to view development habits."
 msgstr "Approve this device to view development habits."
 
@@ -942,7 +942,7 @@ msgstr "Carry a brief"
 msgid "Category"
 msgstr "Category"
 
-#: src/features/me-habits.tsx:94
+#: src/features/me-habits.tsx:95
 msgid "CDP verifications"
 msgstr "CDP verifications"
 
@@ -1269,7 +1269,7 @@ msgstr "Console"
 msgid "Console ({origin})"
 msgstr "Console ({origin})"
 
-#: src/features/console-shell.tsx:358
+#: src/features/console-shell.tsx:360
 msgid "Console navigation"
 msgstr "Console navigation"
 
@@ -1687,6 +1687,11 @@ msgstr "Describe what you saw, paste screenshots, or drop notes — AI will stru
 msgid "Desk idle for"
 msgstr "Desk idle for"
 
+#: src/features/me-input-metrics.tsx:104
+#: src/features/me-input-metrics.tsx:127
+msgid "Desktop"
+msgstr "Desktop"
+
 #: src/features/session-worktree-detail.tsx:72
 #: src/features/session-worktree-manager.tsx:123
 #: src/features/session-worktree-manager.tsx:201
@@ -1698,13 +1703,17 @@ msgid "Development habit report"
 msgstr "Development habit report"
 
 #: src/features/console-me.tsx:72
-#: src/features/me-habits.tsx:116
+#: src/features/me-habits.tsx:117
 msgid "Development habits"
 msgstr "Development habits"
 
-#: src/features/me-habits.tsx:266
+#: src/features/me-habits.tsx:269
 msgid "Development habits are unavailable."
 msgstr "Development habits are unavailable."
+
+#: src/features/me-input-metrics.tsx:110
+msgid "Device"
+msgstr "Device"
 
 #: src/features/console-me.tsx:62
 msgid "Device access"
@@ -1713,7 +1722,7 @@ msgstr "Device access"
 #: src/features/console-diagnostics.tsx:201
 #: src/features/console-diagnostics.tsx:226
 #: src/features/console-me.tsx:379
-#: src/features/console-shell.tsx:103
+#: src/features/console-shell.tsx:104
 msgid "Diagnostics"
 msgstr "Diagnostics"
 
@@ -1733,9 +1742,14 @@ msgstr "Diff"
 msgid "Diff review feedback:"
 msgstr "Diff review feedback:"
 
+#: src/features/me-input-metrics.tsx:111
 #: src/features/remote-badge.tsx:91
 msgid "Direct"
 msgstr "Direct"
+
+#: src/features/me-input-metrics.tsx:97
+msgid "Direct input share"
+msgstr "Direct input share"
 
 #: src/features/session-empty.tsx:48
 #: src/features/session-info.tsx:68
@@ -1771,7 +1785,7 @@ msgid "Disconnecting…"
 msgstr "Disconnecting…"
 
 #: src/features/sent-history-row.tsx:203
-#: src/features/session-composer.tsx:223
+#: src/features/session-composer.tsx:224
 msgid "Dismiss"
 msgstr "Dismiss"
 
@@ -1949,7 +1963,7 @@ msgstr "Every 20 messages the relay receives count as one request; messages it s
 msgid "Every agent session in one list, with work waiting on you at the top. Read and reply from your computer or phone."
 msgstr "Every agent session in one list, with work waiting on you at the top. Read and reply from your computer or phone."
 
-#: src/features/me-habits.tsx:109
+#: src/features/me-habits.tsx:110
 msgid "Excluded debug events"
 msgstr "Excluded debug events"
 
@@ -2119,11 +2133,11 @@ msgstr "Full access"
 msgid "Full access: auto-approves all actions"
 msgstr "Full access: auto-approves all actions"
 
-#: src/features/me-habits.tsx:290
+#: src/features/me-habits.tsx:293
 msgid "Full report"
 msgstr "Full report"
 
-#: src/features/me-habits.tsx:306
+#: src/features/me-habits.tsx:309
 msgid "Full report is unavailable."
 msgstr "Full report is unavailable."
 
@@ -2132,7 +2146,7 @@ msgstr "Full report is unavailable."
 msgid "Full view"
 msgstr "Full view"
 
-#: src/features/me-habits.tsx:244
+#: src/features/me-habits.tsx:245
 msgid "Generate a fresh report"
 msgstr "Generate a fresh report"
 
@@ -2309,6 +2323,7 @@ msgstr "Image preview"
 msgid "Image viewer"
 msgstr "Image viewer"
 
+#: src/features/me-input-metrics.tsx:113
 #: src/features/session-composer-tools.tsx:114
 msgid "Images"
 msgstr "Images"
@@ -2355,7 +2370,11 @@ msgstr "Initial prompt by phase (est. tokens)"
 msgid "Initiator"
 msgstr "Initiator"
 
-#: src/features/message-composer.tsx:183
+#: src/features/me-input-metrics.tsx:77
+msgid "Input activity is unavailable."
+msgstr "Input activity is unavailable."
+
+#: src/features/message-composer.tsx:207
 msgid "Input cleared"
 msgstr "Input cleared"
 
@@ -2428,7 +2447,7 @@ msgstr "Interrupt sent, but the agent has not confirmed it."
 msgid "is queued"
 msgstr "is queued"
 
-#: src/features/me-habits.tsx:98
+#: src/features/me-habits.tsx:99
 msgid "Iterated after verification"
 msgstr "Iterated after verification"
 
@@ -2494,7 +2513,7 @@ msgstr "Last"
 msgid "last {lastSeen}"
 msgstr "last {lastSeen}"
 
-#: src/features/me-habits.tsx:234
+#: src/features/me-habits.tsx:235
 msgid "Last 14 days"
 msgstr "Last 14 days"
 
@@ -2520,7 +2539,7 @@ msgstr "Last trigger"
 msgid "Last turn"
 msgstr "Last turn"
 
-#: src/features/me-habits.tsx:233
+#: src/features/me-habits.tsx:234
 msgid "Last week"
 msgstr "Last week"
 
@@ -2610,7 +2629,7 @@ msgstr "Loaded back into input"
 msgid "Loaded on this page"
 msgstr "Loaded on this page"
 
-#: src/features/me-habits.tsx:262
+#: src/features/me-habits.tsx:265
 msgid "Loading development habits…"
 msgstr "Loading development habits…"
 
@@ -2618,12 +2637,16 @@ msgstr "Loading development habits…"
 msgid "Loading diff…"
 msgstr "Loading diff…"
 
+#: src/features/me-input-metrics.tsx:72
+msgid "Loading input activity…"
+msgstr "Loading input activity…"
+
 #: src/features/image-viewer.tsx:144
 msgid "Loading original…"
 msgstr "Loading original…"
 
-#: src/features/me-habits.tsx:296
-#: src/features/me-habits.tsx:300
+#: src/features/me-habits.tsx:299
+#: src/features/me-habits.tsx:303
 msgid "Loading report…"
 msgstr "Loading report…"
 
@@ -2782,7 +2805,7 @@ msgstr "Mention an open repo ticket"
 msgid "Merge"
 msgstr "Merge"
 
-#: src/features/session-composer.tsx:239
+#: src/features/session-composer.tsx:240
 msgid "Message"
 msgstr "Message"
 
@@ -2796,7 +2819,7 @@ msgstr "Message actions"
 msgid "Message the ticket manager (Ctrl+Enter to send)…"
 msgstr "Message the ticket manager (Ctrl+Enter to send)…"
 
-#: src/features/session-composer.tsx:238
+#: src/features/session-composer.tsx:239
 msgid "Message to the agent"
 msgstr "Message to the agent"
 
@@ -2816,6 +2839,11 @@ msgstr "Midday"
 #: src/features/me-notifications.tsx:119
 msgid "Minimum duration"
 msgstr "Minimum duration"
+
+#: src/features/me-input-metrics.tsx:101
+#: src/features/me-input-metrics.tsx:127
+msgid "Mobile"
+msgstr "Mobile"
 
 #: src/features/console-me.tsx:87
 msgid "Mode"
@@ -2883,7 +2911,7 @@ msgctxt "ticket bucket"
 msgid "Needs attention"
 msgstr "Needs attention"
 
-#: src/features/me-habits.tsx:279
+#: src/features/me-habits.tsx:282
 msgid "Needs refresh"
 msgstr "Needs refresh"
 
@@ -3124,7 +3152,7 @@ msgstr "No plan written yet"
 msgid "No recent result"
 msgstr "No recent result"
 
-#: src/features/me-habits.tsx:270
+#: src/features/me-habits.tsx:273
 msgid "No report has been generated for this period."
 msgstr "No report has been generated for this period."
 
@@ -3143,6 +3171,10 @@ msgstr "No session titles recorded yet."
 #: src/features/session-list.tsx:353
 msgid "No sessions match that search."
 msgstr "No sessions match that search."
+
+#: src/features/me-input-metrics.tsx:79
+msgid "No submitted input activity in this period."
+msgstr "No submitted input activity in this period."
 
 #: src/features/ticket-quick-form.tsx:290
 msgid "No target repositories configured in ~/.agent/tickets/config.yml."
@@ -3302,7 +3334,7 @@ msgstr "now {label}"
 msgid "npm cache"
 msgstr "npm cache"
 
-#: src/features/me-habits.tsx:104
+#: src/features/me-habits.tsx:105
 msgid "Observed status days"
 msgstr "Observed status days"
 
@@ -3358,7 +3390,7 @@ msgstr "Only reusable worktrees can be managed here"
 msgid "Only this trace"
 msgstr "Only this trace"
 
-#: src/features/message-composer.tsx:102
+#: src/features/message-composer.tsx:119
 msgid "Only up to {MAX_IMAGES} images fit in one message"
 msgstr "Only up to {MAX_IMAGES} images fit in one message"
 
@@ -3411,7 +3443,7 @@ msgstr "Open repository links (key: l)"
 msgid "Open session"
 msgstr "Open session"
 
-#: src/features/session-composer.tsx:344
+#: src/features/session-composer.tsx:345
 #: src/features/session-detail-notices.tsx:71
 #: src/features/session-detail-parts.tsx:130
 msgid "Open settings"
@@ -3520,7 +3552,7 @@ msgstr "Output rate"
 #~ msgid "Output rules"
 #~ msgstr "Output rules"
 
-#: src/features/me-habits.tsx:289
+#: src/features/me-habits.tsx:292
 #: src/features/public-header.tsx:79
 #: src/features/session-info.tsx:331
 #: src/features/ticket-info.tsx:333
@@ -3559,7 +3591,7 @@ msgstr "Pane"
 msgid "Pane role"
 msgstr "Pane role"
 
-#: src/features/me-habits.tsx:86
+#: src/features/me-habits.tsx:87
 msgid "Parallel time share"
 msgstr "Parallel time share"
 
@@ -3590,6 +3622,10 @@ msgstr "partly done"
 #: src/features/session-commands.tsx:201
 msgid "Past conversations"
 msgstr "Past conversations"
+
+#: src/features/me-input-metrics.tsx:112
+msgid "Paste"
+msgstr "Paste"
 
 #: src/features/host-file-sheet.tsx:108
 #: src/features/session-worktree-detail.tsx:76
@@ -3864,7 +3900,7 @@ msgstr "Recycle worktree"
 #: src/features/host-file-sheet.tsx:80
 #: src/features/host-file-sheet.tsx:81
 #: src/features/me-devices.tsx:165
-#: src/features/me-habits.tsx:252
+#: src/features/me-habits.tsx:253
 #: src/features/ticket-diff.tsx:255
 #: src/features/ticket-diff.tsx:256
 msgid "Refresh"
@@ -3874,7 +3910,7 @@ msgstr "Refresh"
 msgid "Refresh active sessions now"
 msgstr "Refresh active sessions now"
 
-#: src/features/me-habits.tsx:210
+#: src/features/me-habits.tsx:211
 msgid "Refresh failed"
 msgstr "Refresh failed"
 
@@ -3944,7 +3980,7 @@ msgstr "Relay requests (Durable Object)"
 msgid "Reload"
 msgstr "Reload"
 
-#: src/features/console-shell.tsx:349
+#: src/features/console-shell.tsx:351
 msgid "Remote"
 msgstr "Remote"
 
@@ -4045,15 +4081,15 @@ msgstr "Repo tickets & quick ticket"
 msgid "Report generation started"
 msgstr "Report generation started"
 
-#: src/features/me-habits.tsx:227
+#: src/features/me-habits.tsx:228
 msgid "Report period"
 msgstr "Report period"
 
-#: src/features/me-habits.tsx:192
+#: src/features/me-habits.tsx:193
 msgid "Report refresh is taking longer than expected."
 msgstr "Report refresh is taking longer than expected."
 
-#: src/features/me-habits.tsx:284
+#: src/features/me-habits.tsx:287
 msgid "Report view"
 msgstr "Report view"
 
@@ -4561,7 +4597,7 @@ msgstr "Search skills"
 msgid "Search worktrees"
 msgstr "Search worktrees"
 
-#: src/features/console-shell.tsx:437
+#: src/features/console-shell.tsx:439
 msgid "Sections"
 msgstr "Sections"
 
@@ -4570,7 +4606,7 @@ msgid "seen"
 msgstr "seen"
 
 #: src/features/ticket-quick-api.ts:201
-#: src/features/ticket-quick-api.ts:231
+#: src/features/ticket-quick-api.ts:232
 msgid "Select a target repository first."
 msgstr "Select a target repository first."
 
@@ -4584,8 +4620,8 @@ msgstr "Select repository"
 
 #: src/features/console-keys.tsx:109
 #: src/features/console-me.tsx:199
-#: src/features/message-composer.tsx:422
-#: src/features/message-composer.tsx:424
+#: src/features/message-composer.tsx:466
+#: src/features/message-composer.tsx:468
 #: src/features/ticket-manager-panel.tsx:132
 msgid "Send"
 msgstr "Send"
@@ -4594,7 +4630,7 @@ msgstr "Send"
 msgid "Send (also on a touch screen, where Enter is a new line)"
 msgstr "Send (also on a touch screen, where Enter is a new line)"
 
-#: src/features/session-composer.tsx:231
+#: src/features/session-composer.tsx:232
 msgid "Send after this turn"
 msgstr "Send after this turn"
 
@@ -4739,7 +4775,7 @@ msgstr "Session titles"
 msgid "Sessions"
 msgstr "Sessions"
 
-#: src/features/console-shell.tsx:88
+#: src/features/console-shell.tsx:89
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:282
 #: src/features/session-list.tsx:169
@@ -4758,7 +4794,7 @@ msgstr "Sessions come over the remote link, and this device is not paired yet. O
 #: src/features/console-me.tsx:481
 #: src/features/console-me.tsx:485
 #: src/features/console-me.tsx:509
-#: src/features/console-shell.tsx:110
+#: src/features/console-shell.tsx:111
 msgid "Settings"
 msgstr "Settings"
 
@@ -4844,7 +4880,7 @@ msgstr "Skills · {count}"
 msgid "Skills this agent was given"
 msgstr "Skills this agent was given"
 
-#: src/features/console-shell.tsx:406
+#: src/features/console-shell.tsx:408
 msgid "Skip to content"
 msgstr "Skip to content"
 
@@ -4868,7 +4904,7 @@ msgstr "Solution"
 msgid "Some numbers are missing: {missing}"
 msgstr "Some numbers are missing: {missing}"
 
-#: src/features/session-composer.tsx:328
+#: src/features/session-composer.tsx:329
 #: src/features/session-detail-parts.tsx:114
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "Someone just used the desk; sending in {retryIn}s…"
@@ -5205,7 +5241,7 @@ msgstr "Terminal changed"
 #~ msgid "Terminal config"
 #~ msgstr "Terminal config"
 
-#: src/features/me-habits.tsx:131
+#: src/features/me-habits.tsx:132
 msgid "Terminal hotkeys observed"
 msgstr "Terminal hotkeys observed"
 
@@ -5337,7 +5373,8 @@ msgstr "This browser does not support Web Push notifications."
 
 #: src/features/console-me.tsx:67
 #: src/features/console-me.tsx:286
-#: src/features/console-shell.tsx:347
+#: src/features/console-shell.tsx:349
+#: src/features/me-input-metrics.tsx:123
 msgid "This computer"
 msgstr "This computer"
 
@@ -5412,7 +5449,7 @@ msgstr "This session"
 msgid "This stops every WSL session, including active agents. Tmux windows will be recreated, but in-progress agent turns will be interrupted."
 msgstr "This stops every WSL session, including active agents. Tmux windows will be recreated, but in-progress agent turns will be interrupted."
 
-#: src/features/me-habits.tsx:232
+#: src/features/me-habits.tsx:233
 msgid "This week"
 msgstr "This week"
 
@@ -5442,7 +5479,7 @@ msgstr "Ticket {ticketId} created (AI structuring in background)"
 #: src/features/collab-top-bar.tsx:93
 #: src/features/collab-top-bar.tsx:94
 #: src/features/console-activity.tsx:226
-#: src/features/console-shell.tsx:98
+#: src/features/console-shell.tsx:99
 msgid "Ticket activity"
 msgstr "Ticket activity"
 
@@ -5484,7 +5521,7 @@ msgstr "Ticket waiting on you"
 #: src/features/console-activity.tsx:222
 #: src/features/console-activity.tsx:233
 #: src/features/console-collab.tsx:117
-#: src/features/console-shell.tsx:93
+#: src/features/console-shell.tsx:94
 #: src/features/landing-page.tsx:107
 msgid "Tickets"
 msgstr "Tickets"
@@ -5690,7 +5727,7 @@ msgstr "Unconfirmed ({unsettledCount})"
 msgid "Underscore"
 msgstr "Underscore"
 
-#: src/features/message-composer.tsx:185
+#: src/features/message-composer.tsx:209
 msgid "Undo"
 msgstr "Undo"
 
@@ -5722,7 +5759,7 @@ msgctxt "git"
 msgid "Untracked"
 msgstr "Untracked"
 
-#: src/features/me-habits.tsx:280
+#: src/features/me-habits.tsx:283
 msgid "Updated"
 msgstr "Updated"
 
@@ -5734,7 +5771,7 @@ msgstr "Updated {time}"
 msgid "Updated to the new version"
 msgstr "Updated to the new version"
 
-#: src/features/me-habits.tsx:205
+#: src/features/me-habits.tsx:206
 msgid "Updating development habits"
 msgstr "Updating development habits"
 
@@ -5746,8 +5783,8 @@ msgstr "Updating shell rail, sticky public header and architecture TOC…"
 msgid "Updating your selection…"
 msgstr "Updating your selection…"
 
-#: src/features/message-composer.tsx:150
-#: src/features/message-composer.tsx:160
+#: src/features/message-composer.tsx:171
+#: src/features/message-composer.tsx:182
 msgid "Uploading {step}/{total}…"
 msgstr "Uploading {step}/{total}…"
 
@@ -5840,7 +5877,7 @@ msgstr "VS Code window focused"
 msgid "vscode-links is not installed on the host."
 msgstr "vscode-links is not installed on the host."
 
-#: src/features/session-composer.tsx:232
+#: src/features/session-composer.tsx:233
 #: src/features/session-delivery-options.tsx:30
 #: src/features/session-delivery-options.tsx:72
 msgid "Wait for my confirmation"
@@ -5936,7 +5973,7 @@ msgid "Waiting to retry"
 msgstr "Waiting to retry"
 
 #: src/features/console-status-band.tsx:51
-#: src/features/me-habits.tsx:135
+#: src/features/me-habits.tsx:136
 msgid "WakaTime"
 msgstr "WakaTime"
 
@@ -5985,6 +6022,30 @@ msgstr "Web (this console)"
 msgid "Web dependencies in {count} worktrees"
 msgstr "Web dependencies in {count} worktrees"
 
+#: src/features/me-input-metrics.tsx:83
+msgid "Web direct input"
+msgstr "Web direct input"
+
+#: src/features/me-input-metrics.tsx:67
+msgid "Web input"
+msgstr "Web input"
+
+#: src/features/me-input-metrics.tsx:94
+msgid "Web other input"
+msgstr "Web other input"
+
+#: src/features/me-input-metrics.tsx:86
+msgid "Web pasted images"
+msgstr "Web pasted images"
+
+#: src/features/me-input-metrics.tsx:84
+msgid "Web pasted text"
+msgstr "Web pasted text"
+
+#: src/features/me-input-metrics.tsx:90
+msgid "Web selected images"
+msgstr "Web selected images"
+
 #: src/features/session-detail-notices.tsx:28
 #~ msgid "Web sending is unavailable for this session."
 #~ msgstr "Web sending is unavailable for this session."
@@ -6010,11 +6071,11 @@ msgstr "WebRTC: {note}"
 msgid "WebSocket relay"
 msgstr "WebSocket relay"
 
-#: src/features/console-shell.tsx:344
-#: src/features/console-shell.tsx:347
+#: src/features/console-shell.tsx:346
 #: src/features/console-shell.tsx:349
-#: src/features/console-shell.tsx:350
-#: src/features/console-shell.tsx:500
+#: src/features/console-shell.tsx:351
+#: src/features/console-shell.tsx:352
+#: src/features/console-shell.tsx:502
 #: src/features/session-skills.tsx:45
 msgid "WezDeck"
 msgstr "WezDeck"

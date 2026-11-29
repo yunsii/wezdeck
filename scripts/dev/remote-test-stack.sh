@@ -40,6 +40,7 @@ export WEZDECK_TEST_DEVICES=$STATE/devices.json
 export WEZDECK_TEST_UPLOADS=$STATE/uploads
 export WEZDECK_TEST_CLAUDE_STATUS=$STATE/claude-status
 export WEZDECK_TEST_HABIT_DIR=$STATE/habit-weekly
+export WEZDECK_TEST_INPUT_METRICS=$STATE/input-metrics.ndjson
 export WEZDECK_RELAY_CONTROL=$STATE/relay.sock
 export WEZDECK_TEST_STACK_DIR=$STATE
 export WEZDECK_REMOTE_URL=http://127.0.0.1:$PORT
@@ -117,6 +118,7 @@ start_relay() {
     WEZDECK_SESSION_PINS="$STATE/session-pins.json" \
     WEZDECK_SENT_MESSAGES="$STATE/sent-messages.json" \
     WEZDECK_HABIT_SNAPSHOT_DIR="$STATE/habit-weekly" \
+    WEZDECK_WEB_INPUT_METRICS_FILE="$STATE/input-metrics.ndjson" \
     WEZDECK_HABIT_SYSTEMD_DIR="$STATE/systemd-user" \
     WEZDECK_HABIT_SYSTEMCTL="$STATE/fake-habit-systemctl" \
     WEZDECK_SCHEDULE_SYSTEMCTL="$STATE/fake-schedule-systemctl" \

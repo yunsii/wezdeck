@@ -37,6 +37,7 @@ import { useFollowSessionRedirect } from './session-follow'
 import { useAutoSyncTickets } from './ticket-autosync'
 import { installClientTrace } from '#/lib/client-trace'
 import { remoteLink } from '#/lib/remote-link'
+import { installWebInputMetricsQueue } from '#/lib/web-input-metrics'
 import { useSessionListScroll } from './session-list-scroll'
 import { HostResourceAlert } from './host-resource-alert'
 
@@ -308,6 +309,7 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
   // only when a collab read happens: settings and sessions need it too.
   useEffect(() => {
     installClientTrace()
+    installWebInputMetricsQueue()
     return remoteLink.start()
   }, [])
   const onRailSelect = useCallback(

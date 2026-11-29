@@ -101,6 +101,7 @@ export function useComposer({
     }
   }
   const draft = useRichDraft({
+    metricsScope: 'session',
     storageKey: draftKey(id),
     imageKey: id,
     onSend: (message) => onSend({ ...message, deliveryPolicy }),

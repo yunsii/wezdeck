@@ -15,6 +15,8 @@ import { Textarea } from '#/components/ui/textarea'
 import { trace } from '#/lib/client-trace'
 import { useEnterMode } from '#/lib/enter-pref'
 import { restoreDraft, useDraft } from '#/lib/use-draft'
+import { useInputProvenance } from '#/lib/input-provenance'
+import { queueWebInputMetrics } from '#/lib/web-input-metrics'
 import { useIsWide, useMediaQuery } from '#/lib/use-media'
 import {
   isHardwareOnlyKey,
@@ -51,6 +53,7 @@ export function useRichDraft({
   imageKey,
   onSend,
   deferUpload = false,
+  metricsScope,
 }: {
   /** localStorage key for text draft */
   storageKey: string
@@ -59,10 +62,12 @@ export function useRichDraft({
   onSend: (message: Outgoing) => Promise<boolean>
   /** if true, call onSend immediately with materialize() so bubbles render at 0ms */
   deferUpload?: boolean
+  metricsScope: 'session' | 'ticket'
 }) {
   const { t } = useLingui()
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
   const [text, setText] = useDraft(storageKey)
+  const provenance = useInputProvenance(storageKey)
   const [progress, setProgress] = useState('')
   const {
     images,
@@ -74,6 +79,17 @@ export function useRichDraft({
     replaceUploaded,
     toSaved,
   } = usePickedImages(imageKey, text, setText, textareaRef)
+
+  const trackedPick = (
+    files: Iterable<File> | null,
+    source: 'paste' | 'file' = 'file',
+  ) => {
+    const accepted = [...(files ?? [])]
+      .filter((file) => file.type.startsWith('image/'))
+      .slice(0, MAX_IMAGES - images.length)
+    provenance.addImages(source, accepted.length)
+    pick(accepted)
+  }
 
   const ready = Boolean(text.trim() || images.length)
 
@@ -97,6 +113,7 @@ export function useRichDraft({
       MAX_IMAGES,
     )
     setText(merged.text)
+    provenance.setBaseline(merged.text)
     if (merged.addedAttachments.length) appendUploaded(merged.addedAttachments)
     if (merged.droppedCount > 0) {
       toast(t`Only up to ${MAX_IMAGES} images fit in one message`)
@@ -112,7 +129,9 @@ export function useRichDraft({
 
   /** Replace the current draft with a structured payload (recall / edit). */
   const replacePayload = (payload: MessagePayload) => {
+    provenance.clear()
     setText(payload.text)
+    provenance.setBaseline(payload.text)
     replaceUploaded(payload.attachments)
     trace('composer-payload', {
       mode: 'replace',
@@ -124,6 +143,7 @@ export function useRichDraft({
   const submit = async () => {
     if (!ready || progress) return
     const typed = text
+    const inputCounts = provenance.take()
     const picked: Array<ComposerImage> = images
     const savedPicks = toSaved()
     setText('')
@@ -132,6 +152,7 @@ export function useRichDraft({
     const giveBack = () => {
       restoreDraft(storageKey, typed)
       void restorePicks(imageKey, savedPicks)
+      provenance.restore(inputCounts)
     }
     const hasLocal = picked.some((img) => img.kind === 'local')
     if (deferUpload && hasLocal) {
@@ -151,6 +172,7 @@ export function useRichDraft({
           }),
       })
       if (!ok) giveBack()
+      else await queueWebInputMetrics(metricsScope, inputCounts)
       revokeComposerImages(picked)
       return
     }
@@ -169,6 +191,7 @@ export function useRichDraft({
     const note = count ? t`${count} images` : ''
     const ok = await onSend({ text: typed.trim(), attachments, note })
     if (!ok) giveBack()
+    else await queueWebInputMetrics(metricsScope, inputCounts)
     revokeComposerImages(picked)
   }
 
@@ -177,6 +200,7 @@ export function useRichDraft({
     const picked = images
     if (!typed && !picked.length) return
     setText('')
+    const inputCounts = provenance.clear()
     setImages([])
     void forgetPicks(imageKey)
     trace('composer-clear', { via, chars: typed.length, images: picked.length })
@@ -186,6 +210,8 @@ export function useRichDraft({
         onClick: () => {
           setText((current) => current || typed)
           setImages((current) => (current.length ? current : picked))
+          provenance.restore(inputCounts)
+          provenance.setBaseline(typed)
         },
       },
     })
@@ -195,7 +221,10 @@ export function useRichDraft({
     text,
     setText,
     images,
-    pick,
+    pick: trackedPick,
+    recordInput: provenance.recordChange,
+    compositionStart: provenance.compositionStart,
+    compositionEnd: provenance.compositionEnd,
     remove,
     insertToken,
     appendPayload,
@@ -205,6 +234,24 @@ export function useRichDraft({
     ready,
     submit,
     textareaRef,
+  }
+}
+
+function handleComposerPaste(
+  event: React.ClipboardEvent<HTMLTextAreaElement>,
+  draft: ReturnType<typeof useRichDraft>,
+  writable: boolean,
+) {
+  if (!writable) return
+  const files = [...event.clipboardData.files].filter((file) =>
+    file.type.startsWith('image/'),
+  )
+  if (!files.length) return
+  if (event.clipboardData.types.includes('text/plain'))
+    setTimeout(() => draft.pick(files, 'paste'))
+  else {
+    event.preventDefault()
+    draft.pick(files, 'paste')
   }
 }
 
@@ -325,9 +372,18 @@ export function MessageComposer({
               setTimeout(() => form?.scrollIntoView({ block: 'end' }), 300)
             }}
             onChange={(event) => {
+              const input = event.nativeEvent as Event & Partial<InputEvent>
+              draft.recordInput(
+                event.target.value,
+                typeof input.inputType === 'string' ? input.inputType : '',
+                typeof input.data === 'string' ? input.data : null,
+                input.isComposing === true,
+              )
               draft.setText(event.target.value)
               onChangeTrack?.(event.target.selectionStart)
             }}
+            onCompositionStart={draft.compositionStart}
+            onCompositionEnd={(event) => draft.compositionEnd(event.data)}
             onKeyDown={(event) => {
               if (!sawHardwareKey && isHardwareOnlyKey(event))
                 setSawHardwareKey(true)
@@ -391,19 +447,7 @@ export function MessageComposer({
               if (onSubmitForm) onSubmitForm()
               else event.currentTarget.form?.requestSubmit()
             }}
-            onPaste={(event) => {
-              if (!writable) return
-              const files = [...event.clipboardData.files].filter((file) =>
-                file.type.startsWith('image/'),
-              )
-              if (files.length === 0) return
-              if (event.clipboardData.types.includes('text/plain'))
-                setTimeout(() => draft.pick(files))
-              else {
-                event.preventDefault()
-                draft.pick(files)
-              }
-            }}
+            onPaste={(event) => handleComposerPaste(event, draft, writable)}
             enterKeyHint={enterKeyHint}
             rows={1}
             placeholder={placeholder}

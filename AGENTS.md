@@ -66,6 +66,7 @@ One line per topic: the trigger words, then the doc. Details live in the doc.
 - Web console PWA (service worker, layouts, navigation, Web Push, theme variables) →
   [`docs/web-pwa.md`](docs/web-pwa.md); motion spec (tokens, `.list-row`,
   sticky prompt, split switches) → [`docs/web-motion.md`](docs/web-motion.md).
+- Web input source counts (typing, paste, devices) → [`docs/web-input-metrics.md`](docs/web-input-metrics.md).
 - Remote web console (`wezdeck.yuns.love`, HostRelay, `wezdeck-wsl relay`,
   WebRTC / WebSocket, pairing, `wezdeck-release.sh`, test stack, frame probe) →
   [`docs/remote-access.md`](docs/remote-access.md); what it sees and does in

@@ -56,8 +56,8 @@ msgid "{by} proposes splitting off a ticket"
 msgstr "{by} 提议拆出一张单"
 
 #: src/features/console-sessions.tsx:282
-#: src/features/message-composer.tsx:139
-#: src/features/message-composer.tsx:169
+#: src/features/message-composer.tsx:160
+#: src/features/message-composer.tsx:191
 msgid "{count} images"
 msgstr "{count} 张图片"
 
@@ -350,7 +350,7 @@ msgstr "活跃"
 msgid "Active CLI"
 msgstr "当前生效 CLI"
 
-#: src/features/me-habits.tsx:123
+#: src/features/me-habits.tsx:124
 msgid "Active session median"
 msgstr "活跃会话时长中位数"
 
@@ -393,7 +393,7 @@ msgstr "智能体"
 msgid "Agent CLI used to generate titles"
 msgstr "用于生成标题的本地智能体 CLI"
 
-#: src/features/me-habits.tsx:82
+#: src/features/me-habits.tsx:83
 msgid "Agent concurrency peak"
 msgstr "智能体并发峰值"
 
@@ -420,7 +420,7 @@ msgstr "Agent 会话"
 msgid "agent settings and execution mode"
 msgstr "查看设置与执行模式"
 
-#: src/features/me-habits.tsx:119
+#: src/features/me-habits.tsx:120
 msgid "Agent turns"
 msgstr "智能体轮次"
 
@@ -624,7 +624,7 @@ msgstr "请先在「设备授权」中批准这台设备，再使用主机控制
 msgid "Approve this device to manage scheduled reports."
 msgstr "请先授权此设备以管理定时报表。"
 
-#: src/features/me-habits.tsx:258
+#: src/features/me-habits.tsx:261
 msgid "Approve this device to view development habits."
 msgstr "请先授权此设备以查看开发习惯。"
 
@@ -942,7 +942,7 @@ msgstr "携带简报"
 msgid "Category"
 msgstr "分类"
 
-#: src/features/me-habits.tsx:94
+#: src/features/me-habits.tsx:95
 msgid "CDP verifications"
 msgstr "CDP 验证次数"
 
@@ -1269,7 +1269,7 @@ msgstr "控制台"
 msgid "Console ({origin})"
 msgstr "控制台（{origin}）"
 
-#: src/features/console-shell.tsx:358
+#: src/features/console-shell.tsx:360
 msgid "Console navigation"
 msgstr "控制台导航"
 
@@ -1687,6 +1687,11 @@ msgstr "描述现象、粘贴截图或随手记录，AI 会整理为结构化工
 msgid "Desk idle for"
 msgstr "终端空闲"
 
+#: src/features/me-input-metrics.tsx:104
+#: src/features/me-input-metrics.tsx:127
+msgid "Desktop"
+msgstr "桌面"
+
 #: src/features/session-worktree-detail.tsx:72
 #: src/features/session-worktree-manager.tsx:123
 #: src/features/session-worktree-manager.tsx:201
@@ -1698,13 +1703,17 @@ msgid "Development habit report"
 msgstr "开发习惯报告"
 
 #: src/features/console-me.tsx:72
-#: src/features/me-habits.tsx:116
+#: src/features/me-habits.tsx:117
 msgid "Development habits"
 msgstr "开发习惯"
 
-#: src/features/me-habits.tsx:266
+#: src/features/me-habits.tsx:269
 msgid "Development habits are unavailable."
 msgstr "暂无法查看开发习惯。"
+
+#: src/features/me-input-metrics.tsx:110
+msgid "Device"
+msgstr "设备"
 
 #: src/features/console-me.tsx:62
 msgid "Device access"
@@ -1713,7 +1722,7 @@ msgstr "设备授权"
 #: src/features/console-diagnostics.tsx:201
 #: src/features/console-diagnostics.tsx:226
 #: src/features/console-me.tsx:379
-#: src/features/console-shell.tsx:103
+#: src/features/console-shell.tsx:104
 msgid "Diagnostics"
 msgstr "诊断"
 
@@ -1733,9 +1742,14 @@ msgstr "变更"
 msgid "Diff review feedback:"
 msgstr "变更审阅修改意见："
 
+#: src/features/me-input-metrics.tsx:111
 #: src/features/remote-badge.tsx:91
 msgid "Direct"
 msgstr "直连"
+
+#: src/features/me-input-metrics.tsx:97
+msgid "Direct input share"
+msgstr "直接输入占比"
 
 #: src/features/session-empty.tsx:48
 #: src/features/session-info.tsx:68
@@ -1771,7 +1785,7 @@ msgid "Disconnecting…"
 msgstr "正在断开…"
 
 #: src/features/sent-history-row.tsx:203
-#: src/features/session-composer.tsx:223
+#: src/features/session-composer.tsx:224
 msgid "Dismiss"
 msgstr "忽略"
 
@@ -1949,7 +1963,7 @@ msgstr "中转每收到 20 条消息算 1 次请求；它发出的消息和协�
 msgid "Every agent session in one list, with work waiting on you at the top. Read and reply from your computer or phone."
 msgstr "所有 Agent 会话都在一个列表里，等你处理的排在最前。电脑或手机上都能查看和回复。"
 
-#: src/features/me-habits.tsx:109
+#: src/features/me-habits.tsx:110
 msgid "Excluded debug events"
 msgstr "已排除调试事件"
 
@@ -2119,11 +2133,11 @@ msgstr "完全访问"
 msgid "Full access: auto-approves all actions"
 msgstr "完全访问：自动批准所有操作"
 
-#: src/features/me-habits.tsx:290
+#: src/features/me-habits.tsx:293
 msgid "Full report"
 msgstr "完整报告"
 
-#: src/features/me-habits.tsx:306
+#: src/features/me-habits.tsx:309
 msgid "Full report is unavailable."
 msgstr "完整报告暂不可用。"
 
@@ -2132,7 +2146,7 @@ msgstr "完整报告暂不可用。"
 msgid "Full view"
 msgstr "完整查看"
 
-#: src/features/me-habits.tsx:244
+#: src/features/me-habits.tsx:245
 msgid "Generate a fresh report"
 msgstr "重新生成报告"
 
@@ -2309,6 +2323,7 @@ msgstr "图片预览"
 msgid "Image viewer"
 msgstr "图片查看"
 
+#: src/features/me-input-metrics.tsx:113
 #: src/features/session-composer-tools.tsx:114
 msgid "Images"
 msgstr "图片"
@@ -2355,7 +2370,11 @@ msgstr "各阶段初始消息（估算 token）"
 msgid "Initiator"
 msgstr "发起方"
 
-#: src/features/message-composer.tsx:183
+#: src/features/me-input-metrics.tsx:77
+msgid "Input activity is unavailable."
+msgstr "输入活动暂不可用。"
+
+#: src/features/message-composer.tsx:207
 msgid "Input cleared"
 msgstr "已清空输入"
 
@@ -2428,7 +2447,7 @@ msgstr "已发送中断请求，Agent 尚未确认。"
 msgid "is queued"
 msgstr "排队等这一轮结束"
 
-#: src/features/me-habits.tsx:98
+#: src/features/me-habits.tsx:99
 msgid "Iterated after verification"
 msgstr "验证后迭代"
 
@@ -2494,7 +2513,7 @@ msgstr "上次"
 msgid "last {lastSeen}"
 msgstr "最近 {lastSeen}"
 
-#: src/features/me-habits.tsx:234
+#: src/features/me-habits.tsx:235
 msgid "Last 14 days"
 msgstr "最近 14 天"
 
@@ -2520,7 +2539,7 @@ msgstr "上次触发"
 msgid "Last turn"
 msgstr "最后一轮"
 
-#: src/features/me-habits.tsx:233
+#: src/features/me-habits.tsx:234
 msgid "Last week"
 msgstr "上周"
 
@@ -2610,7 +2629,7 @@ msgstr "已回填到输入框"
 msgid "Loaded on this page"
 msgstr "本页已加载"
 
-#: src/features/me-habits.tsx:262
+#: src/features/me-habits.tsx:265
 msgid "Loading development habits…"
 msgstr "正在加载开发习惯…"
 
@@ -2618,12 +2637,16 @@ msgstr "正在加载开发习惯…"
 msgid "Loading diff…"
 msgstr "加载变更中…"
 
+#: src/features/me-input-metrics.tsx:72
+msgid "Loading input activity…"
+msgstr "正在加载输入活动…"
+
 #: src/features/image-viewer.tsx:144
 msgid "Loading original…"
 msgstr "正在加载原图…"
 
-#: src/features/me-habits.tsx:296
-#: src/features/me-habits.tsx:300
+#: src/features/me-habits.tsx:299
+#: src/features/me-habits.tsx:303
 msgid "Loading report…"
 msgstr "正在加载报告…"
 
@@ -2782,7 +2805,7 @@ msgstr "引用本仓未结工单"
 msgid "Merge"
 msgstr "合并分支"
 
-#: src/features/session-composer.tsx:239
+#: src/features/session-composer.tsx:240
 msgid "Message"
 msgstr "发消息"
 
@@ -2796,7 +2819,7 @@ msgstr "消息操作"
 msgid "Message the ticket manager (Ctrl+Enter to send)…"
 msgstr "给工单管理者发消息（Ctrl+Enter 发送）…"
 
-#: src/features/session-composer.tsx:238
+#: src/features/session-composer.tsx:239
 msgid "Message to the agent"
 msgstr "发给 Agent 的消息"
 
@@ -2816,6 +2839,11 @@ msgstr "午间"
 #: src/features/me-notifications.tsx:119
 msgid "Minimum duration"
 msgstr "最小时长阈值"
+
+#: src/features/me-input-metrics.tsx:101
+#: src/features/me-input-metrics.tsx:127
+msgid "Mobile"
+msgstr "手机"
 
 #: src/features/console-me.tsx:87
 msgid "Mode"
@@ -2883,7 +2911,7 @@ msgctxt "ticket bucket"
 msgid "Needs attention"
 msgstr "需你处理"
 
-#: src/features/me-habits.tsx:279
+#: src/features/me-habits.tsx:282
 msgid "Needs refresh"
 msgstr "需要刷新"
 
@@ -3124,7 +3152,7 @@ msgstr "还没有写计划"
 msgid "No recent result"
 msgstr "暂无最近的连接结果"
 
-#: src/features/me-habits.tsx:270
+#: src/features/me-habits.tsx:273
 msgid "No report has been generated for this period."
 msgstr "此期间尚未生成报告。"
 
@@ -3143,6 +3171,10 @@ msgstr "暂无已记录的会话标题。"
 #: src/features/session-list.tsx:353
 msgid "No sessions match that search."
 msgstr "没有匹配的会话。"
+
+#: src/features/me-input-metrics.tsx:79
+msgid "No submitted input activity in this period."
+msgstr "本时段暂无已发送的输入活动。"
 
 #: src/features/ticket-quick-form.tsx:290
 msgid "No target repositories configured in ~/.agent/tickets/config.yml."
@@ -3302,7 +3334,7 @@ msgstr "状态：{label}"
 msgid "npm cache"
 msgstr "npm 缓存"
 
-#: src/features/me-habits.tsx:104
+#: src/features/me-habits.tsx:105
 msgid "Observed status days"
 msgstr "观测到状态的日期"
 
@@ -3358,7 +3390,7 @@ msgstr "只有可复用的工作树才能在这里回收或移除"
 msgid "Only this trace"
 msgstr "只看这个 trace"
 
-#: src/features/message-composer.tsx:102
+#: src/features/message-composer.tsx:119
 msgid "Only up to {MAX_IMAGES} images fit in one message"
 msgstr "一条消息最多附带 {MAX_IMAGES} 张图片"
 
@@ -3411,7 +3443,7 @@ msgstr "打开仓库外链（快捷键：l）"
 msgid "Open session"
 msgstr "打开会话"
 
-#: src/features/session-composer.tsx:344
+#: src/features/session-composer.tsx:345
 #: src/features/session-detail-notices.tsx:71
 #: src/features/session-detail-parts.tsx:130
 msgid "Open settings"
@@ -3520,7 +3552,7 @@ msgstr "输出速率"
 #~ msgid "Output rules"
 #~ msgstr "产出规则"
 
-#: src/features/me-habits.tsx:289
+#: src/features/me-habits.tsx:292
 #: src/features/public-header.tsx:79
 #: src/features/session-info.tsx:331
 #: src/features/ticket-info.tsx:333
@@ -3559,7 +3591,7 @@ msgstr "窗格"
 msgid "Pane role"
 msgstr "窗格角色"
 
-#: src/features/me-habits.tsx:86
+#: src/features/me-habits.tsx:87
 msgid "Parallel time share"
 msgstr "并发时长占比"
 
@@ -3590,6 +3622,10 @@ msgstr "部分实现"
 #: src/features/session-commands.tsx:201
 msgid "Past conversations"
 msgstr "历史会话"
+
+#: src/features/me-input-metrics.tsx:112
+msgid "Paste"
+msgstr "粘贴"
 
 #: src/features/host-file-sheet.tsx:108
 #: src/features/session-worktree-detail.tsx:76
@@ -3864,7 +3900,7 @@ msgstr "回收工作树"
 #: src/features/host-file-sheet.tsx:80
 #: src/features/host-file-sheet.tsx:81
 #: src/features/me-devices.tsx:165
-#: src/features/me-habits.tsx:252
+#: src/features/me-habits.tsx:253
 #: src/features/ticket-diff.tsx:255
 #: src/features/ticket-diff.tsx:256
 msgid "Refresh"
@@ -3874,7 +3910,7 @@ msgstr "刷新"
 msgid "Refresh active sessions now"
 msgstr "立即刷新活跃会话"
 
-#: src/features/me-habits.tsx:210
+#: src/features/me-habits.tsx:211
 msgid "Refresh failed"
 msgstr "刷新失败"
 
@@ -3944,7 +3980,7 @@ msgstr "中转请求（Durable Object）"
 msgid "Reload"
 msgstr "刷新"
 
-#: src/features/console-shell.tsx:349
+#: src/features/console-shell.tsx:351
 msgid "Remote"
 msgstr "远程"
 
@@ -4045,15 +4081,15 @@ msgstr "本仓工单与快速提单"
 msgid "Report generation started"
 msgstr "报告生成已启动"
 
-#: src/features/me-habits.tsx:227
+#: src/features/me-habits.tsx:228
 msgid "Report period"
 msgstr "报告周期"
 
-#: src/features/me-habits.tsx:192
+#: src/features/me-habits.tsx:193
 msgid "Report refresh is taking longer than expected."
 msgstr "报告刷新时间超出预期。"
 
-#: src/features/me-habits.tsx:284
+#: src/features/me-habits.tsx:287
 msgid "Report view"
 msgstr "报告视图"
 
@@ -4561,7 +4597,7 @@ msgstr "搜索能力"
 msgid "Search worktrees"
 msgstr "搜索工作树"
 
-#: src/features/console-shell.tsx:437
+#: src/features/console-shell.tsx:439
 msgid "Sections"
 msgstr "栏目"
 
@@ -4570,7 +4606,7 @@ msgid "seen"
 msgstr "最近活动"
 
 #: src/features/ticket-quick-api.ts:201
-#: src/features/ticket-quick-api.ts:231
+#: src/features/ticket-quick-api.ts:232
 msgid "Select a target repository first."
 msgstr "请先选择目标仓库。"
 
@@ -4584,8 +4620,8 @@ msgstr "选择仓库"
 
 #: src/features/console-keys.tsx:109
 #: src/features/console-me.tsx:199
-#: src/features/message-composer.tsx:422
-#: src/features/message-composer.tsx:424
+#: src/features/message-composer.tsx:466
+#: src/features/message-composer.tsx:468
 #: src/features/ticket-manager-panel.tsx:132
 msgid "Send"
 msgstr "发送"
@@ -4594,7 +4630,7 @@ msgstr "发送"
 msgid "Send (also on a touch screen, where Enter is a new line)"
 msgstr "发送（触屏上回车是换行，这个键也能发送）"
 
-#: src/features/session-composer.tsx:231
+#: src/features/session-composer.tsx:232
 msgid "Send after this turn"
 msgstr "本轮完成后发送"
 
@@ -4739,7 +4775,7 @@ msgstr "会话标题列表"
 msgid "Sessions"
 msgstr "会话数"
 
-#: src/features/console-shell.tsx:88
+#: src/features/console-shell.tsx:89
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:282
 #: src/features/session-list.tsx:169
@@ -4758,7 +4794,7 @@ msgstr "会话通过远程链接读取，这台设备还没配对。在主机上
 #: src/features/console-me.tsx:481
 #: src/features/console-me.tsx:485
 #: src/features/console-me.tsx:509
-#: src/features/console-shell.tsx:110
+#: src/features/console-shell.tsx:111
 msgid "Settings"
 msgstr "我的"
 
@@ -4844,7 +4880,7 @@ msgstr "能力 · {count}"
 msgid "Skills this agent was given"
 msgstr "这个 agent 加载的能力"
 
-#: src/features/console-shell.tsx:406
+#: src/features/console-shell.tsx:408
 msgid "Skip to content"
 msgstr "跳到内容"
 
@@ -4868,7 +4904,7 @@ msgstr "方案"
 msgid "Some numbers are missing: {missing}"
 msgstr "部分数据没拿到：{missing}"
 
-#: src/features/session-composer.tsx:328
+#: src/features/session-composer.tsx:329
 #: src/features/session-detail-parts.tsx:114
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "终端刚有输入，{retryIn} 秒后自动重发…"
@@ -5205,7 +5241,7 @@ msgstr "已切换终端"
 #~ msgid "Terminal config"
 #~ msgstr "终端配置"
 
-#: src/features/me-habits.tsx:131
+#: src/features/me-habits.tsx:132
 msgid "Terminal hotkeys observed"
 msgstr "已观测的终端快捷键"
 
@@ -5337,7 +5373,8 @@ msgstr "当前浏览器不支持 Web Push 通知。"
 
 #: src/features/console-me.tsx:67
 #: src/features/console-me.tsx:286
-#: src/features/console-shell.tsx:347
+#: src/features/console-shell.tsx:349
+#: src/features/me-input-metrics.tsx:123
 msgid "This computer"
 msgstr "本机"
 
@@ -5412,7 +5449,7 @@ msgstr "当前会话"
 msgid "This stops every WSL session, including active agents. Tmux windows will be recreated, but in-progress agent turns will be interrupted."
 msgstr "这会停止所有 WSL 会话，包括正在运行的代理。tmux 窗口会重建，但进行中的代理回合会中断。"
 
-#: src/features/me-habits.tsx:232
+#: src/features/me-habits.tsx:233
 msgid "This week"
 msgstr "本周"
 
@@ -5442,7 +5479,7 @@ msgstr "已创建工单 {ticketId}（AI 正在后台整理）"
 #: src/features/collab-top-bar.tsx:93
 #: src/features/collab-top-bar.tsx:94
 #: src/features/console-activity.tsx:226
-#: src/features/console-shell.tsx:98
+#: src/features/console-shell.tsx:99
 msgid "Ticket activity"
 msgstr "工单动态"
 
@@ -5484,7 +5521,7 @@ msgstr "工单等你回复"
 #: src/features/console-activity.tsx:222
 #: src/features/console-activity.tsx:233
 #: src/features/console-collab.tsx:117
-#: src/features/console-shell.tsx:93
+#: src/features/console-shell.tsx:94
 #: src/features/landing-page.tsx:107
 msgid "Tickets"
 msgstr "工单"
@@ -5690,7 +5727,7 @@ msgstr "未确认 ({unsettledCount})"
 msgid "Underscore"
 msgstr "下划线"
 
-#: src/features/message-composer.tsx:185
+#: src/features/message-composer.tsx:209
 msgid "Undo"
 msgstr "撤销"
 
@@ -5722,7 +5759,7 @@ msgctxt "git"
 msgid "Untracked"
 msgstr "未跟踪"
 
-#: src/features/me-habits.tsx:280
+#: src/features/me-habits.tsx:283
 msgid "Updated"
 msgstr "已更新"
 
@@ -5734,7 +5771,7 @@ msgstr "更新于 {time}"
 msgid "Updated to the new version"
 msgstr "已更新到新版本"
 
-#: src/features/me-habits.tsx:205
+#: src/features/me-habits.tsx:206
 msgid "Updating development habits"
 msgstr "正在更新开发习惯"
 
@@ -5746,8 +5783,8 @@ msgstr "正在更新极窄导航栏、公开页吸顶导航和架构目录…"
 msgid "Updating your selection…"
 msgstr "正在更新选择……"
 
-#: src/features/message-composer.tsx:150
-#: src/features/message-composer.tsx:160
+#: src/features/message-composer.tsx:171
+#: src/features/message-composer.tsx:182
 msgid "Uploading {step}/{total}…"
 msgstr "正在上传 {step}/{total}…"
 
@@ -5840,7 +5877,7 @@ msgstr "已切到 VS Code 窗口"
 msgid "vscode-links is not installed on the host."
 msgstr "主机尚未安装 vscode-links。"
 
-#: src/features/session-composer.tsx:232
+#: src/features/session-composer.tsx:233
 #: src/features/session-delivery-options.tsx:30
 #: src/features/session-delivery-options.tsx:72
 msgid "Wait for my confirmation"
@@ -5936,7 +5973,7 @@ msgid "Waiting to retry"
 msgstr "等待重试"
 
 #: src/features/console-status-band.tsx:51
-#: src/features/me-habits.tsx:135
+#: src/features/me-habits.tsx:136
 msgid "WakaTime"
 msgstr "WakaTime"
 
@@ -5985,6 +6022,30 @@ msgstr "网页端（当前控制台）"
 msgid "Web dependencies in {count} worktrees"
 msgstr "{count} 个工作树的 Web 依赖"
 
+#: src/features/me-input-metrics.tsx:83
+msgid "Web direct input"
+msgstr "网页直接输入"
+
+#: src/features/me-input-metrics.tsx:67
+msgid "Web input"
+msgstr "网页输入"
+
+#: src/features/me-input-metrics.tsx:94
+msgid "Web other input"
+msgstr "网页其他输入"
+
+#: src/features/me-input-metrics.tsx:86
+msgid "Web pasted images"
+msgstr "网页粘贴图片"
+
+#: src/features/me-input-metrics.tsx:84
+msgid "Web pasted text"
+msgstr "网页粘贴文字"
+
+#: src/features/me-input-metrics.tsx:90
+msgid "Web selected images"
+msgstr "网页选择图片"
+
 #: src/features/session-detail-notices.tsx:28
 #~ msgid "Web sending is unavailable for this session."
 #~ msgstr "此会话暂时无法从网页发送消息。"
@@ -6010,11 +6071,11 @@ msgstr "WebRTC：{note}"
 msgid "WebSocket relay"
 msgstr "WebSocket 中转"
 
-#: src/features/console-shell.tsx:344
-#: src/features/console-shell.tsx:347
+#: src/features/console-shell.tsx:346
 #: src/features/console-shell.tsx:349
-#: src/features/console-shell.tsx:350
-#: src/features/console-shell.tsx:500
+#: src/features/console-shell.tsx:351
+#: src/features/console-shell.tsx:352
+#: src/features/console-shell.tsx:502
 #: src/features/session-skills.tsx:45
 msgid "WezDeck"
 msgstr "WezDeck"

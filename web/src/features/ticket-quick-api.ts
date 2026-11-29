@@ -223,6 +223,7 @@ export function useQuickTicketController({
   }
 
   const draft = useRichDraft({
+    metricsScope: 'ticket',
     storageKey: `wezdeck-ticket-draft:${draftKey}`,
     imageKey: `ticket:${draftKey}`,
     onSend: async (outgoing) => {
