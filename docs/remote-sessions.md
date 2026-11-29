@@ -118,9 +118,9 @@ the painted order is held while a cached list is replaced by a poll, and an
 explicit re-tap of 会话 is the refresh point for a new order. Opening a chat
 and transcript output do not reorder rows. A session can be pinned from its row menu (right-click, long press, or Shift+F10). Pins appear once, before regular rows in the owning repository, newest pin first. The host shares pins across devices via `session.pin {id,pinned}`. A temporary session ID carries its pin to the real ID. Starting a new process from the Web console transfers the pin and its original position to the new conversation. The previous transcript remains available through session history. The initiating device follows the new conversation, which reports `restart_pending` while its managed launcher starts. Rows carry known brand avatars (including
 [Antigravity's official icon](https://antigravity.google/press)) or a generic
-Bot glyph for unknown agents. Avatar corners are fixed: **top-left** = turn
-status LED (waiting / done / running; idle empty), **bottom-right** = backend /
-profile badge (Kimi, gateway, …). Completed and idle sessions preview the
+Bot glyph for unknown agents. Avatar corners are fixed: **top-left** = one
+colored turn-status dot (running / waiting / done / explicit error; idle empty),
+**top-right** = unavailable-profile warning (reason on hover), **bottom-right** = backend / profile badge (Kimi, gateway, …). Completed and idle sessions preview the
 latest agent reply from the current detail cache; until it is available they
 show the human prompt. Markdown replies become single-line plain text (format
 markers and link URLs are omitted) for both chat rows and sub-rows. Running

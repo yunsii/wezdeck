@@ -13,6 +13,7 @@ import { recordVisit } from '#/lib/session-visits'
 import { visibleDraft } from '#/lib/use-draft'
 import { cn } from '#/lib/utils'
 import { AgentAvatar, agentLabel } from './agent-avatar'
+import { useUnavailableProfile } from './agent-profiles'
 import { prefetchSession } from './console-sessions'
 import { useCopySessionReference } from './copy-reference'
 import { useDeviceState } from './device-state'
@@ -49,6 +50,7 @@ export function ChatRow({
   const client = useQueryClient()
   const row = chat.focus
   const tone = chatTone(row)
+  const unavailable = useUnavailableProfile(row.agent_profile)
   const warm = () => prefetchSession(client, row.id)
   const selected = row.id === selectedId
   const canClear =
@@ -108,6 +110,7 @@ export function ChatRow({
               profile={row.agent_profile}
               size={40}
               tone={tone}
+              unavailable={unavailable ? (unavailable.note ?? '') : undefined}
             />
             <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-0.5">
               <span className="flex items-baseline justify-between gap-2">
@@ -145,6 +148,7 @@ export function ChatRow({
                       'min-w-0 truncate',
                       tone === 'waiting' && 'text-brand-waiting',
                       tone === 'done' && 'text-brand-done',
+                      tone === 'error' && 'text-brand-error',
                       tone === 'running' && 'text-brand-running',
                       tone === 'idle' && 'text-brand-muted',
                     )}
@@ -160,7 +164,9 @@ export function ChatRow({
                       'inline-flex min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-meta font-semibold tabular-nums',
                       tone === 'done'
                         ? 'bg-brand-done text-[#0b1a12]'
-                        : 'bg-brand-waiting text-[#1b1406]',
+                        : tone === 'error'
+                          ? 'bg-brand-error text-white'
+                          : 'bg-brand-waiting text-[#1b1406]',
                     )}
                   >
                     {chat.unread}

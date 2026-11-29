@@ -321,7 +321,11 @@ export function AgentDetail({
     <section className="min-h-[24rem] min-w-0 pb-6" data-testid="agent-detail">
       <div className="mb-5 flex min-h-14 min-w-0 items-center justify-between gap-3 border-b border-brand-edge pb-3">
         <div className="flex min-w-0 items-center gap-3">
-          <AgentAvatar profile={profile.id} size={44} />
+          <AgentAvatar
+            profile={profile.id}
+            size={44}
+            unavailable={profile.disabled ? (profile.note ?? '') : undefined}
+          />
           <div className="min-w-0">
             <h2 className="truncate text-body font-semibold text-brand-text">
               {profile.label}

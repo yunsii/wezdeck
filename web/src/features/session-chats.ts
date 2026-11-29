@@ -11,17 +11,22 @@ import {
 import type { SessionCard } from './session-card'
 
 /** Row tone for preview colour / status LED. */
-export type ChatTone = 'waiting' | 'running' | 'done' | 'idle'
+export type ChatTone = 'waiting' | 'running' | 'done' | 'idle' | 'error'
 
 export function chatTone(
   focus: Pick<
     SessionCard,
-    'status' | 'running_kind' | 'waiting_kind' | 'ts' | 'restart_pending'
+    | 'status'
+    | 'running_kind'
+    | 'waiting_kind'
+    | 'ts'
+    | 'restart_pending'
+    | 'turn_failed'
   >,
   _now = Date.now(),
 ): ChatTone {
   if (focus.restart_pending) return 'idle'
-  if (focus.status === 'done') return 'done'
+  if (focus.status === 'done') return focus.turn_failed ? 'error' : 'done'
   if (needsYou(focus)) return 'waiting'
   if (focus.status === 'running') return 'running'
   return 'idle'
@@ -41,11 +46,13 @@ export function chatPreview(
     | 'last_prompt'
     | 'last_reply'
     | 'restart_pending'
+    | 'turn_failed'
   >,
   labels: {
     waiting: string
     needsConfirm: string
     done?: string
+    failed?: string
     working: string
     empty: string
   },
@@ -60,6 +67,10 @@ export function chatPreview(
       : `${labels.waiting} · ${labels.needsConfirm}`
   }
   const finishedText = focus.last_reply || prompt
+  if (tone === 'error')
+    return finishedText
+      ? `${labels.failed ?? ''} · ${finishedText}`.trim()
+      : (labels.failed ?? '')
   if (tone === 'done')
     return finishedText
       ? `${labels.done ?? ''} · ${finishedText}`.trim()

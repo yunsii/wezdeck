@@ -48,7 +48,7 @@ describe('AgentAvatar', () => {
     expect(unknown).not.toContain('agent.png')
   })
 
-  it('puts status top-left and backend badge bottom-right', () => {
+  it('uses colored status dots and keeps idle unmarked', () => {
     const html = renderToStaticMarkup(
       createElement(AgentAvatar, {
         profile: 'claude_kimi',
@@ -58,17 +58,43 @@ describe('AgentAvatar', () => {
     expect(html).toContain('data-testid="chat-status-dot"')
     expect(html).toContain('data-tone="running"')
     expect(html).toContain('-top-0.5 -left-0.5')
+    expect(html).toContain('bg-brand-running')
     expect(html).toContain('data-testid="agent-avatar-badge"')
     expect(html).toContain('-right-0.5 -bottom-0.5')
     const done = renderToStaticMarkup(
       createElement(AgentAvatar, { profile: 'claude', tone: 'done' }),
     )
     expect(done).toContain('data-tone="done"')
+    expect(done).toContain('bg-brand-done')
+    const waiting = renderToStaticMarkup(
+      createElement(AgentAvatar, { profile: 'claude', tone: 'waiting' }),
+    )
+    expect(waiting).toContain('bg-brand-waiting')
+    const failed = renderToStaticMarkup(
+      createElement(AgentAvatar, { profile: 'claude', tone: 'error' }),
+    )
+    expect(failed).toContain('bg-brand-error')
     const idle = renderToStaticMarkup(
       createElement(AgentAvatar, { profile: 'claude_kimi', tone: 'idle' }),
     )
     expect(idle).not.toContain('chat-status-dot')
     expect(idle).toContain('agent-avatar-badge')
+  })
+
+  it('places unavailable above the backend badge without changing session tone', () => {
+    const html = renderToStaticMarkup(
+      createElement(AgentAvatar, {
+        profile: 'claude_sub2api',
+        tone: 'done',
+        unavailable: 'Current service issue',
+      }),
+    )
+    expect(html).toContain('data-unavailable="true"')
+    expect(html).toContain('unavailable: Current service issue')
+    expect(html).toContain('data-testid="agent-unavailable-badge"')
+    expect(html).toContain('-top-0.5 -right-0.5')
+    expect(html).toContain('data-badge="gateway"')
+    expect(html).toContain('data-tone="done"')
   })
 
   it('scales corner badges down cleanly for compact form selectors', () => {

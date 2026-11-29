@@ -61,6 +61,7 @@ function useChatPreviewLabels() {
     waiting: t`Waiting on you`,
     needsConfirm: t`Needs a decision`,
     done: t`Done`,
+    failed: t`Failed`,
     working: t`Working`,
     empty: t`No human message yet`,
   }

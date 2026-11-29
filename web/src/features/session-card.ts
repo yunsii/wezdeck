@@ -15,6 +15,7 @@ export type SessionCard = {
   cwd: string
   branch: string
   status: string
+  turn_failed?: boolean
   waiting_kind?: string
   last_prompt: string
   /** Client-only preview from the current detail cache. */

@@ -439,6 +439,7 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 			}
 			e = settleClaudeAPIError(e, path, agent)
 			card.Status, card.RunningKind = e.Status, e.RunningKind
+			card.TurnFailed = agent == "claude" && card.Status == "done" && claudeLatestTurnFailed(path)
 			card.Agent = agent
 			card.Transcript = true
 			card.Title = resolveSessionTitle(e.SessionID, path, agent)
@@ -763,6 +764,9 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 		loadedTranscript = t
 		e = settleClaudeAPIError(e, path, agent)
 		out["status"], out["running_kind"], out["ts"] = e.Status, e.RunningKind, e.TS
+		if agent == "claude" && e.Status == "done" && claudeLatestTurnFailed(path) {
+			out["turn_failed"] = true
+		}
 		if e.Status == "done" {
 			delete(out, "turn_started")
 			delete(out, "compact_started")

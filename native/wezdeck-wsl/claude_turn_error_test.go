@@ -23,6 +23,9 @@ func TestClaudeAPIErrorSettlesOnlyCurrentTurn(t *testing.T) {
 	if got := settleClaudeAPIError(entry, path, "claude"); got.Status != "done" || got.TS != 1795847923756 {
 		t.Fatalf("current API error did not end at error time: %+v", got)
 	}
+	if !claudeLatestTurnFailed(path) {
+		t.Fatal("latest API error must mark the completed turn as failed")
+	}
 	if got := settleClaudeAPIError(entry, path, "codex"); got.Status != "running" {
 		t.Fatalf("other agent changed to %s", got.Status)
 	}
@@ -32,5 +35,8 @@ func TestClaudeAPIErrorSettlesOnlyCurrentTurn(t *testing.T) {
 	write(user, failed, `{"type":"user","timestamp":"2026-11-28T06:39:00Z","message":{"role":"user","content":"retry"}}`)
 	if got := settleClaudeAPIError(entry, path, "claude"); got.Status != "running" {
 		t.Fatalf("retry remained %s", got.Status)
+	}
+	if claudeLatestTurnFailed(path) {
+		t.Fatal("new user turn must clear the prior API failure marker")
 	}
 }

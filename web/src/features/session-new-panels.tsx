@@ -90,7 +90,13 @@ export function useNewSessionAgentOptions(
           !includeUnavailable &&
           profile.id === 'claude_kimi' &&
           !profile.configured,
-        icon: <AgentAvatar profile={profile.id} size={24} />,
+        icon: (
+          <AgentAvatar
+            profile={profile.id}
+            size={24}
+            unavailable={profile.disabled ? (profile.note ?? '') : undefined}
+          />
+        ),
         label:
           profile.id === 'claude_kimi' && !profile.configured
             ? `${profile.label} (${t`Not configured`})`

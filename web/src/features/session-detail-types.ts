@@ -51,6 +51,7 @@ export type TitleHistoryItem = {
 }
 
 export type Detail = StatusFields & {
+  turn_failed?: boolean
   interrupted?: boolean
   messages_rev?: number
   read_only?: boolean

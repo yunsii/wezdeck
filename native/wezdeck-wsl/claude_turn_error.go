@@ -25,9 +25,21 @@ func claudeTurnAPIErrorAt(path string, turnStarted int64) int64 {
 	if path == "" || turnStarted <= 0 {
 		return 0
 	}
+	state := latestClaudeTurnEnd(path)
+	if state.apiError && state.at >= turnStarted {
+		return state.at
+	}
+	return 0
+}
+
+func claudeLatestTurnFailed(path string) bool {
+	return path != "" && latestClaudeTurnEnd(path).apiError
+}
+
+func latestClaudeTurnEnd(path string) claudeTurnEnd {
 	info, err := os.Stat(path)
 	if err != nil {
-		return 0
+		return claudeTurnEnd{}
 	}
 	claudeTurnEndMu.Lock()
 	state, ok := claudeTurnEnds[path]
@@ -38,10 +50,7 @@ func claudeTurnAPIErrorAt(path string, turnStarted int64) int64 {
 		claudeTurnEnds[path] = state
 		claudeTurnEndMu.Unlock()
 	}
-	if state.apiError && state.at >= turnStarted {
-		return state.at
-	}
-	return 0
+	return state
 }
 
 func scanClaudeTurnEnd(path string, size int64) claudeTurnEnd {

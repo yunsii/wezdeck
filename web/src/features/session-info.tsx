@@ -17,6 +17,7 @@ import { SectionHeading } from '#/components/ui/section-heading'
 import { Sheet } from '#/components/ui/sheet'
 import { copyText } from '#/lib/clipboard'
 import { AgentAvatar } from './agent-avatar'
+import { useUnavailableProfile } from './agent-profiles'
 import type { Detail } from './console-sessions'
 import { useSessions } from './console-sessions'
 import { useDeviceState } from './device-state'
@@ -183,6 +184,7 @@ function SessionInfoHeader({
   profile?: string
 }) {
   const { t } = useLingui()
+  const unavailable = useUnavailableProfile(profile)
   const fullTitle = data.title?.trim() || ''
   const tone = chatTone({
     status: data.status,
@@ -190,6 +192,7 @@ function SessionInfoHeader({
     waiting_kind: data.waiting_kind,
     ts: data.ts ?? 0,
     restart_pending: data.restart_pending,
+    turn_failed: data.turn_failed,
   })
   const copyTitle = () => {
     if (!fullTitle) return
@@ -206,6 +209,7 @@ function SessionInfoHeader({
         profile={profile}
         size={44}
         tone={tone}
+        unavailable={unavailable ? (unavailable.note ?? '') : undefined}
         className="mt-0.5"
       />
       <div className="grid min-w-0 flex-1 gap-1.5">

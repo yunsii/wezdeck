@@ -12,6 +12,7 @@ type sessionCard struct {
 	Cwd                 string   `json:"cwd"`
 	Branch              string   `json:"branch"`
 	Status              string   `json:"status"`
+	TurnFailed          bool     `json:"turn_failed,omitempty"`
 	WaitingKind         string   `json:"waiting_kind,omitempty"`
 	LastPrompt          string   `json:"last_prompt"`
 	TS                  int64    `json:"ts"`

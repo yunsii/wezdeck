@@ -51,7 +51,11 @@ function AgentProfileRow({
           selected ? 'text-brand-text' : 'text-brand-muted',
         )}
       >
-        <AgentAvatar profile={profile.id} size={36} />
+        <AgentAvatar
+          profile={profile.id}
+          size={36}
+          unavailable={profile.disabled ? (profile.note ?? '') : undefined}
+        />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-body">{profile.label}</span>
           {profile.disabled ? (

@@ -1,20 +1,27 @@
 // Unified circular agent avatar used across the chat list (36-40 px),
 // agent settings (36-44 px) and form selectors (24 px).
 // Corner slots (fixed convention):
-//   · top-left  — agent turn status (waiting ▲ / done ✓ / running ●); idle = empty
+//   · top-left  — agent turn status (one colored dot); idle = empty
+//   · top-right — unavailable profile warning
 //   · bottom-right — backend / profile badge (kimi, gateway, …), scaled cleanly
 //                    down for compact (<= 28 px) form selectors
 // Brand marks share one circular geometry, inner optical scale (~64 %) and
 // subtle inset hairline so every agent stays crisp on both light and dark ink.
-import { Bot } from 'lucide-react'
+import { Bot, CircleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import agyIcon from '#/assets/icons/agents/agy.png'
-import { Led } from '#/components/deck/led'
 import { cn } from '#/lib/utils'
 import type { ChatTone } from './session-chats'
 
 export type AgentFamily = 'claude' | 'codex' | 'grok' | 'agy' | 'agent'
+
+const statusColor = {
+  running: 'bg-brand-running',
+  waiting: 'bg-brand-waiting',
+  done: 'bg-brand-done',
+  error: 'bg-brand-error',
+}
 
 // Keep the raster Agy bitmap decoded and pinned across route unmounts so
 // returning to the session list never flashes a blank frame while re-decoding.
@@ -235,14 +242,17 @@ export function AgentAvatar({
   className,
   title,
   tone = 'idle',
+  unavailable,
 }: {
   agent?: string
   profile?: string
   size?: number
   className?: string
   title?: string
-  /** turn status for the top-left LED; idle hides it */
+  /** turn status for the top-left dot; idle hides it */
   tone?: ChatTone | 'error'
+  /** Present, even when empty, for a disabled driver; value is its reason. */
+  unavailable?: string
 }) {
   const family = agentFamily(agent, profile)
   const badge = agentProfileBadge(profile, family)
@@ -251,9 +261,10 @@ export function AgentAvatar({
   const badgePx = compact
     ? Math.max(10, Math.round(size * 0.42))
     : Math.max(14, Math.round(size * 0.4))
-  const statusPx = compact
-    ? Math.max(10, Math.round(size * 0.35))
-    : Math.max(12, Math.round(size * 0.35))
+  const statusPx = Math.min(11, Math.max(8, Math.round(size * 0.25)))
+  const warningPx = compact
+    ? Math.max(11, Math.round(size * 0.42))
+    : Math.max(14, Math.round(size * 0.38))
   const [agyFailed, setAgyFailed] = useState(false)
   useEffect(() => {
     warmAvatarIcons()
@@ -268,15 +279,14 @@ export function AgentAvatar({
           : tone === 'running'
             ? 'running'
             : ''
-  const ledTone =
-    tone === 'waiting'
-      ? 'waiting'
-      : tone === 'error'
-        ? 'error'
-        : tone === 'done'
-          ? 'done'
-          : 'running'
-  const aria = [label, badge || null, statusLabel || null]
+  const aria = [
+    label,
+    badge || null,
+    unavailable !== undefined
+      ? `unavailable${unavailable ? `: ${unavailable}` : ''}`
+      : null,
+    statusLabel || null,
+  ]
     .filter(Boolean)
     .join(' · ')
   return (
@@ -288,6 +298,7 @@ export function AgentAvatar({
       data-agent={family}
       data-badge={badge || undefined}
       data-tone={tone === 'idle' ? undefined : tone}
+      data-unavailable={unavailable !== undefined ? true : undefined}
       className={cn('relative inline-flex shrink-0', className)}
       style={{ width: size, height: size }}
     >
@@ -301,9 +312,22 @@ export function AgentAvatar({
         <span
           data-testid="chat-status-dot"
           data-tone={tone}
-          className="pointer-events-none absolute -top-0.5 -left-0.5 rounded-full bg-brand-surface p-px"
+          aria-hidden
+          className={cn(
+            'pointer-events-none absolute -top-0.5 -left-0.5 rounded-full border border-brand-surface',
+            statusColor[tone],
+          )}
+          style={{ width: statusPx + 2, height: statusPx + 2 }}
+        ></span>
+      ) : null}
+      {unavailable !== undefined ? (
+        <span
+          data-testid="agent-unavailable-badge"
+          aria-hidden
+          className="pointer-events-none absolute -top-0.5 -right-0.5 grid place-items-center rounded-full bg-brand-surface text-brand-error ring-1 ring-brand-surface"
+          style={{ width: warningPx, height: warningPx }}
         >
-          <Led tone={ledTone} size={statusPx} label={statusLabel} />
+          <CircleAlert size={warningPx - 2} strokeWidth={2.4} />
         </span>
       ) : null}
       {badge ? (

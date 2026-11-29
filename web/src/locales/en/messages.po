@@ -246,7 +246,7 @@ msgstr "24h · no runs"
 msgid "5 h"
 msgstr "5 h"
 
-#: src/features/session-info.tsx:99
+#: src/features/session-info.tsx:100
 msgid "5-hour limit"
 msgstr "5-hour limit"
 
@@ -254,7 +254,7 @@ msgstr "5-hour limit"
 msgid "7 d"
 msgstr "7 d"
 
-#: src/features/session-info.tsx:100
+#: src/features/session-info.tsx:101
 msgid "7-day limit"
 msgstr "7-day limit"
 
@@ -282,7 +282,7 @@ msgstr "A local-first web console for AI coding sessions. tmux keeps agents runn
 #~ msgid "A local-first workbench for AI coding agents. Every session keeps its WezTerm tab, tmux pane and git worktree — and follows you to your phone."
 #~ msgstr "A local-first workbench for AI coding agents. Every session keeps its WezTerm tab, tmux pane and git worktree — and follows you to your phone."
 
-#: src/features/session-info.tsx:105
+#: src/features/session-info.tsx:106
 msgid "A message sent mid-turn"
 msgstr "A message sent mid-turn"
 
@@ -322,7 +322,7 @@ msgstr "Accept edits"
 msgid "Accept the top input suggestion"
 msgstr "Accept the top input suggestion"
 
-#: src/features/session-info.tsx:104
+#: src/features/session-info.tsx:105
 msgid "Account limits"
 msgstr "Account limits"
 
@@ -366,10 +366,10 @@ msgstr "after"
 msgid "After deny, say in the box below what to do instead. \"Don't ask again\" and other options are at the desk."
 msgstr "After deny, say in the box below what to do instead. \"Don't ask again\" and other options are at the desk."
 
-#: src/features/session-new-panels.tsx:312
-#: src/features/session-new-panels.tsx:319
-#: src/features/session-new-panels.tsx:348
-#: src/features/session-new-panels.tsx:402
+#: src/features/session-new-panels.tsx:318
+#: src/features/session-new-panels.tsx:325
+#: src/features/session-new-panels.tsx:354
+#: src/features/session-new-panels.tsx:408
 msgid "Agent"
 msgstr "Agent"
 
@@ -385,13 +385,13 @@ msgstr "Agent concurrency peak"
 msgid "Agent defaults"
 msgstr "Agent defaults"
 
-#: src/features/session-info.tsx:64
+#: src/features/session-info.tsx:65
 msgid "Agent name"
 msgstr "Agent name"
 
 #: src/features/landing-page.tsx:247
-#: src/features/session-list.tsx:326
-#: src/features/session-list.tsx:399
+#: src/features/session-list.tsx:327
+#: src/features/session-list.tsx:400
 msgid "Agent sessions"
 msgstr "Agent sessions"
 
@@ -405,11 +405,11 @@ msgid "Agent turns"
 msgstr "Agent turns"
 
 #: src/features/console-me.tsx:68
-#: src/features/me-agents.tsx:176
+#: src/features/me-agents.tsx:180
 msgid "Agents"
 msgstr "Agents"
 
-#: src/features/session-new-panels.tsx:194
+#: src/features/session-new-panels.tsx:200
 msgid "Agy is waiting for this worktree to be trusted."
 msgstr "Agy is waiting for this worktree to be trusted."
 
@@ -726,7 +726,7 @@ msgstr "Availability and note"
 msgid "Back"
 msgstr "Back"
 
-#: src/features/me-agents.tsx:240
+#: src/features/me-agents.tsx:244
 msgid "Back to agents"
 msgstr "Back to agents"
 
@@ -756,7 +756,7 @@ msgid "Background auto-titling"
 msgstr "Background auto-titling"
 
 #: src/features/session-background.tsx:133
-#: src/features/session-info.tsx:93
+#: src/features/session-info.tsx:94
 msgid "Background tasks"
 msgstr "Background tasks"
 
@@ -796,7 +796,7 @@ msgstr "Blocked"
 msgid "Blocked by dependency"
 msgstr "Blocked by dependency"
 
-#: src/features/session-info.tsx:71
+#: src/features/session-info.tsx:72
 #: src/features/session-worktree-detail.tsx:70
 msgid "Branch"
 msgstr "Branch"
@@ -841,19 +841,19 @@ msgstr "Bypass sandbox"
 msgid "Bytes"
 msgstr "Bytes"
 
-#: src/features/session-info.tsx:284
+#: src/features/session-info.tsx:288
 msgid "Cache"
 msgstr "Cache"
 
 #: src/features/collab-metrics.tsx:157
 #: src/features/collab-metrics.tsx:252
 #: src/features/console-collab.tsx:341
-#: src/features/session-info.tsx:97
+#: src/features/session-info.tsx:98
 #: src/features/ticket-runs.tsx:135
 msgid "Cache hit"
 msgstr "Cache hit"
 
-#: src/features/session-header.tsx:128
+#: src/features/session-header.tsx:131
 msgid "cache hit {hit}%"
 msgstr "cache hit {hit}%"
 
@@ -886,7 +886,7 @@ msgstr "Cancel (Esc)"
 msgid "Cancelling…"
 msgstr "Cancelling…"
 
-#: src/features/session-info.tsx:57
+#: src/features/session-info.tsx:58
 msgid "Capabilities"
 msgstr "Capabilities"
 
@@ -1007,14 +1007,14 @@ msgstr "Clear input"
 
 #: src/features/console-diagnostics.tsx:143
 #: src/features/repo-links.tsx:300
-#: src/features/session-list.tsx:113
-#: src/features/session-list.tsx:316
+#: src/features/session-list.tsx:114
+#: src/features/session-list.tsx:317
 #: src/features/ticket-search.tsx:42
 msgid "Clear search"
 msgstr "Clear search"
 
-#: src/features/session-chat-group.tsx:160
-#: src/features/session-chat-row.tsx:72
+#: src/features/session-chat-group.tsx:164
+#: src/features/session-chat-row.tsx:74
 #: src/features/session-clear.tsx:148
 msgid "Clearing…"
 msgstr "Clearing…"
@@ -1085,7 +1085,7 @@ msgstr "Collab tickets"
 msgid "Collapse child tickets"
 msgstr "Collapse child tickets"
 
-#: src/features/session-chat-group.tsx:421
+#: src/features/session-chat-group.tsx:430
 msgid "Collapse sessions"
 msgstr "Collapse sessions"
 
@@ -1145,7 +1145,7 @@ msgstr "Completed"
 msgid "Composer"
 msgstr "Composer"
 
-#: src/features/me-agent-detail.tsx:339
+#: src/features/me-agent-detail.tsx:343
 msgid "Configured"
 msgstr "Configured"
 
@@ -1235,12 +1235,12 @@ msgstr "Console navigation"
 msgid "Contents"
 msgstr "Contents"
 
-#: src/features/session-info.tsx:94
+#: src/features/session-info.tsx:95
 #: src/features/session-usage.tsx:46
 msgid "Context"
 msgstr "Context"
 
-#: src/features/session-header.tsx:125
+#: src/features/session-header.tsx:128
 msgid "Context {usedTokens} / {limitTokens}"
 msgstr "Context {usedTokens} / {limitTokens}"
 
@@ -1252,7 +1252,7 @@ msgstr "Context compacted (/compact)"
 msgid "Context compacted automatically"
 msgstr "Context compacted automatically"
 
-#: src/features/session-info.tsx:83
+#: src/features/session-info.tsx:84
 msgid "Context compactions"
 msgstr "Context compactions"
 
@@ -1293,7 +1293,7 @@ msgstr "Copied the raw line"
 
 #: src/components/ui/field.tsx:61
 #: src/features/repo-links.tsx:74
-#: src/features/session-info.tsx:199
+#: src/features/session-info.tsx:202
 #: src/features/session-title-history.tsx:62
 #: src/features/ticket-info.tsx:271
 msgid "Copied: {shown}"
@@ -1355,14 +1355,14 @@ msgstr "Copy ref"
 
 #: src/features/copy-reference.tsx:126
 #: src/features/copy-reference.tsx:127
-#: src/features/me-agent-detail.tsx:346
-#: src/features/me-agent-detail.tsx:347
-#: src/features/me-agents.tsx:83
-#: src/features/me-agents.tsx:84
-#: src/features/session-chat-group.tsx:151
-#: src/features/session-chat-group.tsx:264
-#: src/features/session-chat-row.tsx:63
-#: src/features/session-chat-row.tsx:186
+#: src/features/me-agent-detail.tsx:350
+#: src/features/me-agent-detail.tsx:351
+#: src/features/me-agents.tsx:87
+#: src/features/me-agents.tsx:88
+#: src/features/session-chat-group.tsx:155
+#: src/features/session-chat-group.tsx:267
+#: src/features/session-chat-row.tsx:65
+#: src/features/session-chat-row.tsx:192
 #: src/features/session-info-actions.tsx:115
 #: src/features/ticket-info.tsx:147
 #: src/features/ticket-keys.tsx:327
@@ -1383,7 +1383,7 @@ msgid "Copy the open ticket's reference"
 msgstr "Copy the open ticket's reference"
 
 #: src/components/ui/field.tsx:130
-#: src/features/session-info.tsx:218
+#: src/features/session-info.tsx:222
 #: src/features/session-title-history.tsx:121
 #: src/features/ticket-info.tsx:311
 msgid "Copy value"
@@ -1416,11 +1416,11 @@ msgstr "Could not copy the reference: {reason}"
 msgid "Could not copy to clipboard"
 msgstr "Could not copy to clipboard"
 
-#: src/features/session-new-panels.tsx:199
+#: src/features/session-new-panels.tsx:205
 msgid "Could not create it: {reason}"
 msgstr "Could not create it: {reason}"
 
-#: src/features/me-agents.tsx:120
+#: src/features/me-agents.tsx:124
 msgid "Could not read agent profiles."
 msgstr "Could not read agent profiles."
 
@@ -1465,11 +1465,11 @@ msgstr "Create ticket"
 msgid "Create workspace"
 msgstr "Create workspace"
 
-#: src/features/session-list.tsx:143
+#: src/features/session-list.tsx:144
 msgid "Creating sessions"
 msgstr "Creating sessions"
 
-#: src/features/session-new-panels.tsx:190
+#: src/features/session-new-panels.tsx:196
 msgid "Creating the session group…"
 msgstr "Creating the session group…"
 
@@ -1543,12 +1543,12 @@ msgstr "Decision"
 msgid "Default ({defaultBackend})"
 msgstr "Default ({defaultBackend})"
 
-#: src/features/me-agents.tsx:136
+#: src/features/me-agents.tsx:140
 #: src/features/me-repositories.tsx:99
 msgid "Default agent"
 msgstr "Default agent"
 
-#: src/features/me-agents.tsx:134
+#: src/features/me-agents.tsx:138
 msgid "Default agent for new sessions in this browser"
 msgstr "Default agent for new sessions in this browser"
 
@@ -1568,10 +1568,10 @@ msgstr "Delete “{title}”? The conversation history is kept."
 msgid "Delete “{title}”? This stops its agent. An empty, clean worktree may be removed. The conversation history is kept."
 msgstr "Delete “{title}”? This stops its agent. An empty, clean worktree may be removed. The conversation history is kept."
 
-#: src/features/session-chat-group.tsx:296
-#: src/features/session-chat-row.tsx:215
+#: src/features/session-chat-group.tsx:299
+#: src/features/session-chat-row.tsx:221
 #: src/features/session-delete.tsx:113
-#: src/features/session-info.tsx:420
+#: src/features/session-info.tsx:424
 msgid "Delete session"
 msgstr "Delete session"
 
@@ -1611,7 +1611,7 @@ msgstr "Describe the issue or paste screenshots (AI structures in background)…
 msgid "Describe what you saw, paste screenshots, or drop notes — AI will structure it into a ticket…"
 msgstr "Describe what you saw, paste screenshots, or drop notes — AI will structure it into a ticket…"
 
-#: src/features/session-info.tsx:92
+#: src/features/session-info.tsx:93
 msgid "Desk idle for"
 msgstr "Desk idle for"
 
@@ -1666,7 +1666,7 @@ msgid "Direct"
 msgstr "Direct"
 
 #: src/features/session-empty.tsx:48
-#: src/features/session-info.tsx:67
+#: src/features/session-info.tsx:68
 msgid "Directory"
 msgstr "Directory"
 
@@ -1678,8 +1678,8 @@ msgstr "Disable on this device"
 msgid "Disable this agent"
 msgstr "Disable this agent"
 
-#: src/features/me-agent-detail.tsx:336
-#: src/features/me-agents.tsx:59
+#: src/features/me-agent-detail.tsx:340
+#: src/features/me-agents.tsx:63
 #: src/features/me-autotitle.tsx:395
 #: src/features/me-repositories.tsx:34
 msgid "Disabled"
@@ -1722,7 +1722,7 @@ msgstr "Documents"
 #: src/features/chat-tools.tsx:100
 #: src/features/chat-turn.tsx:167
 #: src/features/landing-page.tsx:345
-#: src/features/session-chat-group.tsx:92
+#: src/features/session-chat-group.tsx:94
 #: src/features/session-list.tsx:63
 #: src/features/ticket-pipeline.tsx:338
 msgid "Done"
@@ -1733,7 +1733,7 @@ msgid "done {when}"
 msgstr "done {when}"
 
 #: src/features/session-chat-group.tsx:62
-#: src/features/session-chat-row.tsx:138
+#: src/features/session-chat-row.tsx:141
 #: src/features/ticket-keys.tsx:384
 msgid "Draft"
 msgstr "Draft"
@@ -1754,8 +1754,8 @@ msgstr "Edit"
 msgid "Edit and resend"
 msgstr "Edit and resend"
 
-#: src/features/session-chat-group.tsx:272
-#: src/features/session-chat-group.tsx:454
+#: src/features/session-chat-group.tsx:275
+#: src/features/session-chat-group.tsx:463
 #: src/features/session-purpose.tsx:59
 msgid "Edit group name"
 msgstr "Edit group name"
@@ -1871,7 +1871,7 @@ msgstr "Every agent session in one list, with work waiting on you at the top. Re
 msgid "Execution conversation"
 msgstr "Execution conversation"
 
-#: src/features/session-info.tsx:87
+#: src/features/session-info.tsx:88
 msgid "Execution mode"
 msgstr "Execution mode"
 
@@ -1887,7 +1887,7 @@ msgstr "Exit"
 msgid "Expand child tickets"
 msgstr "Expand child tickets"
 
-#: src/features/session-chat-group.tsx:358
+#: src/features/session-chat-group.tsx:364
 msgid "Expand sessions"
 msgstr "Expand sessions"
 
@@ -1906,6 +1906,8 @@ msgstr "failed"
 
 #: src/features/disk-reclaim-control.tsx:133
 #: src/features/me-schedule.tsx:117
+#: src/features/session-chat-group.tsx:95
+#: src/features/session-list.tsx:64
 msgid "Failed"
 msgstr "Failed"
 
@@ -1929,7 +1931,7 @@ msgstr "fe1 local schedule is unavailable."
 msgid "Fetching latest status…"
 msgstr "Fetching latest status…"
 
-#: src/features/session-info.tsx:78
+#: src/features/session-info.tsx:79
 msgid "File"
 msgstr "File"
 
@@ -1957,7 +1959,7 @@ msgstr "Finished"
 msgid "finished its turn"
 msgstr "finished its turn"
 
-#: src/features/session-info.tsx:84
+#: src/features/session-info.tsx:85
 msgid "First turn"
 msgstr "First turn"
 
@@ -1986,7 +1988,7 @@ msgid "Force delete “{title}” and its worktree? This discards uncommitted ch
 msgstr "Force delete “{title}” and its worktree? This discards uncommitted changes and local files. The branch and conversation history are kept."
 
 #: src/features/session-delete.tsx:112
-#: src/features/session-info.tsx:439
+#: src/features/session-info.tsx:443
 msgid "Force delete session and worktree"
 msgstr "Force delete session and worktree"
 
@@ -2048,7 +2050,7 @@ msgstr "Go to a section: s Sessions, c Tickets, a Activity, x Diagnostics, m Me"
 msgid "Grant failed ({micError}) — retry"
 msgstr "Grant failed ({micError}) — retry"
 
-#: src/features/session-new-panels.tsx:365
+#: src/features/session-new-panels.tsx:371
 #: src/features/session-purpose.tsx:89
 msgid "Group name"
 msgstr "Group name"
@@ -2114,7 +2116,7 @@ msgstr "Hide initial prompt"
 msgid "hit {hit}%"
 msgstr "hit {hit}%"
 
-#: src/features/session-new-panels.tsx:102
+#: src/features/session-new-panels.tsx:108
 msgid "host default"
 msgstr "host default"
 
@@ -2285,7 +2287,7 @@ msgstr "Interrupt"
 msgid "Interrupt sent, but the agent has not confirmed it."
 msgstr "Interrupt sent, but the agent has not confirmed it."
 
-#: src/features/session-info.tsx:290
+#: src/features/session-info.tsx:294
 msgid "is queued"
 msgstr "is queued"
 
@@ -2293,7 +2295,7 @@ msgstr "is queued"
 msgid "Iterated after verification"
 msgstr "Iterated after verification"
 
-#: src/features/session-info.tsx:289
+#: src/features/session-info.tsx:293
 msgid "joins the current turn"
 msgstr "joins the current turn"
 
@@ -2301,7 +2303,7 @@ msgstr "joins the current turn"
 msgid "Jump to your message: {text}"
 msgstr "Jump to your message: {text}"
 
-#: src/features/session-info.tsx:283
+#: src/features/session-info.tsx:287
 msgid "Just compacted; updates after the next reply"
 msgstr "Just compacted; updates after the next reply"
 
@@ -2377,7 +2379,7 @@ msgstr "Last sample"
 msgid "Last trigger"
 msgstr "Last trigger"
 
-#: src/features/session-info.tsx:85
+#: src/features/session-info.tsx:86
 msgid "Last turn"
 msgstr "Last turn"
 
@@ -2433,11 +2435,11 @@ msgstr "Level with upstream."
 msgid "Light"
 msgstr "Light"
 
-#: src/features/session-info.tsx:98
+#: src/features/session-info.tsx:99
 msgid "Limits"
 msgstr "Limits"
 
-#: src/features/session-header.tsx:129
+#: src/features/session-header.tsx:132
 msgid "limits as of {limitsAt}"
 msgstr "limits as of {limitsAt}"
 
@@ -2467,7 +2469,7 @@ msgstr "Load earlier ({start} more)"
 msgid "Loaded back into input"
 msgstr "Loaded back into input"
 
-#: src/features/session-info.tsx:82
+#: src/features/session-info.tsx:83
 msgid "Loaded on this page"
 msgstr "Loaded on this page"
 
@@ -2504,13 +2506,13 @@ msgstr "Loading WSL tasks…"
 #: src/features/console-shared.tsx:212
 #: src/features/console-usage.tsx:106
 #: src/features/host-file-body.tsx:43
-#: src/features/me-agents.tsx:174
+#: src/features/me-agents.tsx:178
 #: src/features/me-autotitle.tsx:331
 #: src/features/me-repositories.tsx:165
 #: src/features/repo-links.tsx:146
 #: src/features/session-commands.tsx:132
 #: src/features/session-git.tsx:372
-#: src/features/session-header.tsx:283
+#: src/features/session-header.tsx:307
 #: src/features/session-skeleton.tsx:20
 #: src/features/session-skills.tsx:233
 #: src/features/session-worktree-manager.tsx:382
@@ -2560,7 +2562,7 @@ msgstr "manage tool permission rules"
 msgid "Manage worktree"
 msgstr "Manage worktree"
 
-#: src/features/me-agent-detail.tsx:363
+#: src/features/me-agent-detail.tsx:367
 msgid "Managed in host configuration"
 msgstr "Managed in host configuration"
 
@@ -2601,10 +2603,10 @@ msgstr "Manual /rename"
 msgid "Manual fields"
 msgstr "Manual fields"
 
-#: src/features/session-chat-group.tsx:159
-#: src/features/session-chat-group.tsx:307
-#: src/features/session-chat-row.tsx:71
-#: src/features/session-chat-row.tsx:226
+#: src/features/session-chat-group.tsx:163
+#: src/features/session-chat-group.tsx:310
+#: src/features/session-chat-row.tsx:73
+#: src/features/session-chat-row.tsx:232
 #: src/features/session-clear.tsx:147
 #: src/features/session-clear.tsx:191
 msgid "Mark read"
@@ -2649,7 +2651,7 @@ msgstr "Message the ticket manager (Ctrl+Enter to send)…"
 msgid "Message to the agent"
 msgstr "Message to the agent"
 
-#: src/features/session-info.tsx:81
+#: src/features/session-info.tsx:82
 msgid "Messages"
 msgstr "Messages"
 
@@ -2672,7 +2674,7 @@ msgstr "Mode"
 
 #: src/features/me-agent-detail.tsx:70
 #: src/features/session-empty.tsx:47
-#: src/features/session-info.tsx:66
+#: src/features/session-info.tsx:67
 msgid "Model"
 msgstr "Model"
 
@@ -2681,7 +2683,7 @@ msgstr "Model"
 msgid "Model ID"
 msgstr "Model ID"
 
-#: src/features/session-info.tsx:80
+#: src/features/session-info.tsx:81
 msgid "Modified"
 msgstr "Modified"
 
@@ -2714,7 +2716,7 @@ msgstr "Name"
 msgid "name this session"
 msgstr "name this session"
 
-#: src/features/session-info.tsx:106
+#: src/features/session-info.tsx:107
 msgid "Names sessions"
 msgstr "Names sessions"
 
@@ -2767,8 +2769,8 @@ msgid "New line"
 msgstr "New line"
 
 #: src/features/sent-history-row.tsx:116
-#: src/features/session-chat-group.tsx:219
-#: src/features/session-list.tsx:160
+#: src/features/session-chat-group.tsx:222
+#: src/features/session-list.tsx:161
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:391
 #: src/features/session-new-job.tsx:391
@@ -2788,10 +2790,10 @@ msgstr "New session (c)"
 msgid "New session group"
 msgstr "New session group"
 
-#: src/features/session-chat-group.tsx:285
-#: src/features/session-chat-group.tsx:469
-#: src/features/session-chat-row.tsx:204
-#: src/features/session-info.tsx:394
+#: src/features/session-chat-group.tsx:288
+#: src/features/session-chat-group.tsx:478
+#: src/features/session-chat-row.tsx:210
+#: src/features/session-info.tsx:398
 #: src/features/session-new-header.tsx:35
 #: src/features/session-worktree-detail.tsx:172
 msgid "New session in this group"
@@ -2856,7 +2858,7 @@ msgstr "Next scheduled run"
 msgid "Next session waiting on you"
 msgstr "Next session waiting on you"
 
-#: src/features/session-info.tsx:108
+#: src/features/session-info.tsx:109
 msgid "no"
 msgstr "no"
 
@@ -2876,7 +2878,7 @@ msgstr "No activity for a while"
 msgid "No activity yet"
 msgstr "No activity yet"
 
-#: src/features/session-list.tsx:321
+#: src/features/session-list.tsx:322
 msgid "No agent sessions are running."
 msgstr "No agent sessions are running."
 
@@ -2909,7 +2911,7 @@ msgstr "No foreground window was available when Runtime sampled the IME."
 msgid "No headless runs recorded for this ticket."
 msgstr "No headless runs recorded for this ticket."
 
-#: src/features/session-list.tsx:65
+#: src/features/session-list.tsx:66
 msgid "No human message yet"
 msgstr "No human message yet"
 
@@ -2973,7 +2975,7 @@ msgstr "No sent messages recorded yet."
 msgid "No session titles recorded yet."
 msgstr "No session titles recorded yet."
 
-#: src/features/session-list.tsx:308
+#: src/features/session-list.tsx:309
 msgid "No sessions match that search."
 msgstr "No sessions match that search."
 
@@ -3017,9 +3019,9 @@ msgstr "Non-merge commits in this repository. A commit may touch several areas."
 
 #: src/features/me-agent-detail.tsx:67
 #: src/features/me-agent-detail.tsx:216
-#: src/features/me-agent-detail.tsx:339
-#: src/features/me-agents.tsx:71
-#: src/features/session-new-panels.tsx:96
+#: src/features/me-agent-detail.tsx:343
+#: src/features/me-agents.tsx:75
+#: src/features/session-new-panels.tsx:102
 msgid "Not configured"
 msgstr "Not configured"
 
@@ -3081,7 +3083,7 @@ msgstr "Nothing is created until you confirm."
 msgid "Nothing is waiting on you. Replies and failed runs show up here."
 msgstr "Nothing is waiting on you. Replies and failed runs show up here."
 
-#: src/features/session-new-panels.tsx:166
+#: src/features/session-new-panels.tsx:172
 #: src/features/session-skills.tsx:236
 #: src/features/session-worktree-manager.tsx:401
 msgid "Nothing matches"
@@ -3295,21 +3297,21 @@ msgstr "Other worktrees"
 msgid "outline a plan before editing"
 msgstr "outline a plan before editing"
 
-#: src/features/session-info.tsx:95
+#: src/features/session-info.tsx:96
 msgid "Output"
 msgstr "Output"
 
-#: src/features/session-header.tsx:127
+#: src/features/session-header.tsx:130
 msgid "output {outputTokens}"
 msgstr "output {outputTokens}"
 
-#: src/features/session-info.tsx:96
+#: src/features/session-info.tsx:97
 msgid "Output rate"
 msgstr "Output rate"
 
 #: src/features/me-habits.tsx:376
 #: src/features/public-header.tsx:79
-#: src/features/session-info.tsx:327
+#: src/features/session-info.tsx:331
 #: src/features/ticket-info.tsx:333
 msgid "Overview"
 msgstr "Overview"
@@ -3338,11 +3340,11 @@ msgstr "Pair this device with your host first to enable remote push notification
 msgid "Pairing command"
 msgstr "Pairing command"
 
-#: src/features/session-info.tsx:77
+#: src/features/session-info.tsx:78
 msgid "Pane"
 msgstr "Pane"
 
-#: src/features/session-info.tsx:75
+#: src/features/session-info.tsx:76
 msgid "Pane role"
 msgstr "Pane role"
 
@@ -3419,7 +3421,7 @@ msgstr "pick an earlier one"
 msgid "Pin in this repository"
 msgstr "Pin in this repository"
 
-#: src/features/session-chat-row.tsx:126
+#: src/features/session-chat-row.tsx:129
 msgid "Pinned session"
 msgstr "Pinned session"
 
@@ -3436,7 +3438,7 @@ msgstr "Plan mode"
 msgid "Plan ready for review"
 msgstr "Plan ready for review"
 
-#: src/features/session-info.tsx:102
+#: src/features/session-info.tsx:103
 msgid "Plan review"
 msgstr "Plan review"
 
@@ -3593,7 +3595,7 @@ msgstr "Ready"
 msgid "Ready to deliver"
 msgstr "Ready to deliver"
 
-#: src/features/session-info.tsx:88
+#: src/features/session-info.tsx:89
 msgid "Reason"
 msgstr "Reason"
 
@@ -3789,12 +3791,12 @@ msgid "Repo filter"
 msgstr "Repo filter"
 
 #: src/features/composer-suggest-list.tsx:39
-#: src/features/session-header.tsx:301
+#: src/features/session-header.tsx:325
 #: src/features/session-tickets.tsx:218
 msgid "Repo tickets"
 msgstr "Repo tickets"
 
-#: src/features/session-header.tsx:302
+#: src/features/session-header.tsx:326
 msgid "Repo tickets (t)"
 msgstr "Repo tickets (t)"
 
@@ -3823,11 +3825,11 @@ msgid "Repositories"
 msgstr "Repositories"
 
 #: src/features/repo-links.tsx:49
-#: src/features/session-info.tsx:68
-#: src/features/session-new-panels.tsx:252
-#: src/features/session-new-panels.tsx:259
-#: src/features/session-new-panels.tsx:286
-#: src/features/session-new-panels.tsx:402
+#: src/features/session-info.tsx:69
+#: src/features/session-new-panels.tsx:258
+#: src/features/session-new-panels.tsx:265
+#: src/features/session-new-panels.tsx:292
+#: src/features/session-new-panels.tsx:408
 msgid "Repository"
 msgstr "Repository"
 
@@ -3840,7 +3842,7 @@ msgid "Repository agent settings could not be read. Select an agent explicitly."
 msgstr "Repository agent settings could not be read. Select an agent explicitly."
 
 #: src/features/console-me.tsx:242
-#: src/features/me-agents.tsx:152
+#: src/features/me-agents.tsx:156
 #: src/features/session-new-panels.tsx:80
 #: src/features/session-new-panels.tsx:81
 msgid "Repository default"
@@ -3855,7 +3857,7 @@ msgstr "Repository links"
 msgid "Repository links (GitHub / CNB and project links)"
 msgstr "Repository links (GitHub / CNB and project links)"
 
-#: src/features/session-info.tsx:69
+#: src/features/session-info.tsx:70
 msgid "Repository root"
 msgstr "Repository root"
 
@@ -3901,7 +3903,7 @@ msgstr "Resend"
 msgid "Reset this worktree to the latest default branch and restart its agent? Undelivered or local changes block the reset."
 msgstr "Reset this worktree to the latest default branch and restart its agent? Undelivered or local changes block the reset."
 
-#: src/features/session-header.tsx:116
+#: src/features/session-header.tsx:119
 msgid "resets {reset}"
 msgstr "resets {reset}"
 
@@ -3909,7 +3911,7 @@ msgstr "resets {reset}"
 msgid "Resets {reset}"
 msgstr "Resets {reset}"
 
-#: src/features/session-new-panels.tsx:187
+#: src/features/session-new-panels.tsx:193
 msgid "Resetting the workstation onto the latest main branch…"
 msgstr "Resetting the workstation onto the latest main branch…"
 
@@ -3948,7 +3950,7 @@ msgid "Restarting WSL"
 msgstr "Restarting WSL"
 
 #: src/features/console-sessions.tsx:158
-#: src/features/session-chat-group.tsx:87
+#: src/features/session-chat-group.tsx:89
 msgid "Restarting…"
 msgstr "Restarting…"
 
@@ -4112,11 +4114,11 @@ msgctxt "ticket bucket"
 msgid "Running"
 msgstr "Running"
 
-#: src/features/session-info.tsx:76
+#: src/features/session-info.tsx:77
 msgid "Running in pane"
 msgstr "Running in pane"
 
-#: src/features/session-info.tsx:89
+#: src/features/session-info.tsx:90
 msgid "Running substate"
 msgstr "Running substate"
 
@@ -4264,8 +4266,8 @@ msgstr "Scheduler ended"
 msgid "Scope"
 msgstr "Scope"
 
-#: src/features/session-new-panels.tsx:132
-#: src/features/session-new-panels.tsx:133
+#: src/features/session-new-panels.tsx:138
+#: src/features/session-new-panels.tsx:139
 msgid "Search"
 msgstr "Search"
 
@@ -4285,8 +4287,8 @@ msgstr "Search name or description"
 msgid "Search or filter the list"
 msgstr "Search or filter the list"
 
-#: src/features/session-list.tsx:103
 #: src/features/session-list.tsx:104
+#: src/features/session-list.tsx:105
 msgid "Search sessions"
 msgstr "Search sessions"
 
@@ -4373,7 +4375,7 @@ msgstr "Send when this turn ends"
 msgid "Sending action…"
 msgstr "Sending action…"
 
-#: src/features/session-new-panels.tsx:196
+#: src/features/session-new-panels.tsx:202
 msgid "Sending the first message…"
 msgstr "Sending the first message…"
 
@@ -4402,13 +4404,13 @@ msgstr "Sent messages history"
 
 #: src/features/console-collab-run.tsx:129
 #: src/features/session-empty.tsx:49
-#: src/features/session-info.tsx:52
+#: src/features/session-info.tsx:53
 #: src/features/ticket-runs.tsx:133
 msgid "Session"
 msgstr "Session"
 
 #: src/features/session-actions.tsx:40
-#: src/features/session-header.tsx:325
+#: src/features/session-header.tsx:349
 msgid "Session actions"
 msgstr "Session actions"
 
@@ -4440,17 +4442,17 @@ msgstr "Session deleted. The worktree has changes outside the default branch."
 msgid "Session deleted. The worktree has local changes."
 msgstr "Session deleted. The worktree has local changes."
 
-#: src/features/session-info.tsx:60
+#: src/features/session-info.tsx:61
 msgid "Session id"
 msgstr "Session id"
 
-#: src/features/session-info.tsx:135
+#: src/features/session-info.tsx:136
 msgid "Session ID, tmux, transcript file and capabilities"
 msgstr "Session ID, tmux, transcript file and capabilities"
 
-#: src/features/session-header.tsx:269
-#: src/features/session-header.tsx:340
-#: src/features/session-info.tsx:300
+#: src/features/session-header.tsx:293
+#: src/features/session-header.tsx:364
+#: src/features/session-info.tsx:304
 msgid "Session info"
 msgstr "Session info"
 
@@ -4469,16 +4471,16 @@ msgstr "Sessions"
 
 #: src/features/console-shell.tsx:87
 #: src/features/landing-page.tsx:89
-#: src/features/session-header.tsx:256
-#: src/features/session-list.tsx:287
-#: src/features/session-list.tsx:421
+#: src/features/session-header.tsx:280
+#: src/features/session-list.tsx:288
+#: src/features/session-list.tsx:422
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:404
 msgctxt "nav"
 msgid "Sessions"
 msgstr "Sessions"
 
-#: src/features/session-list.tsx:298
+#: src/features/session-list.tsx:299
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 
@@ -4550,7 +4552,7 @@ msgstr "Singapore time"
 msgid "Site navigation"
 msgstr "Site navigation"
 
-#: src/features/session-info.tsx:79
+#: src/features/session-info.tsx:80
 msgid "Size"
 msgstr "Size"
 
@@ -4690,12 +4692,12 @@ msgstr "started researching"
 msgid "started working on it"
 msgstr "started working on it"
 
-#: src/features/session-new-panels.tsx:198
+#: src/features/session-new-panels.tsx:204
 msgid "Started. Opening the session when the agent picks it up…"
 msgstr "Started. Opening the session when the agent picks it up…"
 
-#: src/features/session-new-panels.tsx:189
-#: src/features/session-new-panels.tsx:192
+#: src/features/session-new-panels.tsx:195
+#: src/features/session-new-panels.tsx:198
 msgid "Starting the agent…"
 msgstr "Starting the agent…"
 
@@ -4704,19 +4706,19 @@ msgstr "Starting the agent…"
 msgid "Starting…"
 msgstr "Starting…"
 
-#: src/features/session-info.tsx:55
+#: src/features/session-info.tsx:56
 msgid "State"
 msgstr "State"
 
 #: src/features/me-host.tsx:157
-#: src/features/session-info.tsx:86
+#: src/features/session-info.tsx:87
 #: src/features/session-worktree-detail.tsx:65
 #: src/features/ticket-info.tsx:282
 #: src/features/tickets-view.tsx:171
 msgid "Status"
 msgstr "Status"
 
-#: src/features/session-info.tsx:91
+#: src/features/session-info.tsx:92
 msgid "Status updated"
 msgstr "Status updated"
 
@@ -4829,7 +4831,7 @@ msgstr "System timers"
 msgid "Take over in tmux"
 msgstr "Take over in tmux"
 
-#: src/features/session-info.tsx:143
+#: src/features/session-info.tsx:144
 msgid "Tap a row to copy its value; long-press or right-click for more."
 msgstr "Tap a row to copy its value; long-press or right-click for more."
 
@@ -4842,7 +4844,7 @@ msgstr "Tap an option to send its number and Enter into the agent pane."
 msgid "Tap an option to send its number into the agent pane."
 msgstr "Tap an option to send its number into the agent pane."
 
-#: src/features/session-info.tsx:101
+#: src/features/session-info.tsx:102
 msgid "Tappable Ask options"
 msgstr "Tappable Ask options"
 
@@ -4858,7 +4860,7 @@ msgstr "Task prompt ({promptCount})"
 msgid "Task update failed"
 msgstr "Task update failed"
 
-#: src/features/session-info.tsx:132
+#: src/features/session-info.tsx:133
 #: src/features/ticket-info.tsx:349
 #: src/features/ticket-proposals.tsx:272
 msgid "Technical details"
@@ -5038,7 +5040,7 @@ msgstr "this device is offline"
 msgid "This device sees nothing from the host until it is approved — the pairing link alone is not enough. A key is created in this browser and stays here; the host approves each device once, for reading and writing."
 msgstr "This device sees nothing from the host until it is approved — the pairing link alone is not enough. A key is created in this browser and stays here; the host approves each device once, for reading and writing."
 
-#: src/features/session-info.tsx:431
+#: src/features/session-info.tsx:435
 msgid "This is the last session and the worktree has local changes. Inspect Git status above or return to the conversation and ask the agent to review the changes."
 msgstr "This is the last session and the worktree has local changes. Inspect Git status above or return to the conversation and ask the agent to review the changes."
 
@@ -5182,13 +5184,13 @@ msgstr "Time counts only while the relay is busy; between messages it hibernates
 msgid "Time the relay was actually handling messages; while idle it hibernates and is not counted."
 msgstr "Time the relay was actually handling messages; while idle it hibernates and is not counted."
 
-#: src/features/session-info.tsx:62
+#: src/features/session-info.tsx:63
 #: src/features/ticket-quick-manual.tsx:97
 #: src/features/ticket-quick-manual.tsx:254
 msgid "Title"
 msgstr "Title"
 
-#: src/features/session-info.tsx:63
+#: src/features/session-info.tsx:64
 msgid "Title source"
 msgstr "Title source"
 
@@ -5200,15 +5202,15 @@ msgstr "Title unlocked; auto-titling will resume."
 msgid "tmux blocked keyboard input because its client is read-only. If your message is already in the terminal input, check it before retrying."
 msgstr "tmux blocked keyboard input because its client is read-only. If your message is already in the terminal input, check it before retrying."
 
-#: src/features/session-info.tsx:74
+#: src/features/session-info.tsx:75
 msgid "tmux pane"
 msgstr "tmux pane"
 
-#: src/features/session-info.tsx:73
+#: src/features/session-info.tsx:74
 msgid "tmux session"
 msgstr "tmux session"
 
-#: src/features/session-info.tsx:65
+#: src/features/session-info.tsx:66
 msgid "tmux window"
 msgstr "tmux window"
 
@@ -5267,7 +5269,7 @@ msgstr "Tracked titles"
 
 #: src/features/console-collab-run.tsx:56
 #: src/features/console-collab-run.tsx:66
-#: src/features/session-info.tsx:54
+#: src/features/session-info.tsx:55
 msgid "Transcript"
 msgstr "Transcript"
 
@@ -5337,12 +5339,11 @@ msgstr "Unable to sync · last synced {time}"
 
 #: src/features/me-autotitle.tsx:398
 #: src/features/me-host.tsx:94
-#: src/features/session-chat-group.tsx:217
-#: src/features/session-new-panels.tsx:100
+#: src/features/session-new-panels.tsx:106
 msgid "Unavailable"
 msgstr "Unavailable"
 
-#: src/features/me-agents.tsx:200
+#: src/features/me-agents.tsx:204
 msgid "Unavailable agents ({disabledCount})"
 msgstr "Unavailable agents ({disabledCount})"
 
@@ -5375,9 +5376,9 @@ msgid "Unpin session"
 msgstr "Unpin session"
 
 #: src/features/session-commands.tsx:160
-#: src/features/session-header.tsx:240
-#: src/features/session-header.tsx:242
-#: src/features/session-info.tsx:229
+#: src/features/session-header.tsx:264
+#: src/features/session-header.tsx:266
+#: src/features/session-info.tsx:233
 msgid "Untitled session"
 msgstr "Untitled session"
 
@@ -5422,11 +5423,11 @@ msgid "Uptime"
 msgstr "Uptime"
 
 #: src/features/console-me.tsx:63
-#: src/features/session-info.tsx:56
+#: src/features/session-info.tsx:57
 msgid "Usage"
 msgstr "Usage"
 
-#: src/features/session-info.tsx:103
+#: src/features/session-info.tsx:104
 msgid "Usage from"
 msgstr "Usage from"
 
@@ -5501,7 +5502,7 @@ msgstr "vscode-links is not installed on the host."
 msgid "Wait for my confirmation"
 msgstr "Wait for my confirmation"
 
-#: src/features/session-info.tsx:90
+#: src/features/session-info.tsx:91
 msgid "Waiting for"
 msgstr "Waiting for"
 
@@ -5579,7 +5580,7 @@ msgid "waiting on you"
 msgstr "waiting on you"
 
 #: src/features/landing-page.tsx:215
-#: src/features/session-chat-group.tsx:91
+#: src/features/session-chat-group.tsx:93
 #: src/features/session-list.tsx:61
 #: src/features/tickets-view.tsx:391
 #: src/features/tickets-view.tsx:538
@@ -5720,7 +5721,7 @@ msgstr "What you assume"
 msgid "What you saw"
 msgstr "What you saw"
 
-#: src/features/session-info.tsx:53
+#: src/features/session-info.tsx:54
 msgid "Where it runs"
 msgstr "Where it runs"
 
@@ -5783,8 +5784,8 @@ msgstr "working"
 
 #: src/features/chat-turn.tsx:150
 #: src/features/landing-page.tsx:340
-#: src/features/session-chat-group.tsx:90
-#: src/features/session-list.tsx:64
+#: src/features/session-chat-group.tsx:92
+#: src/features/session-list.tsx:65
 msgid "Working"
 msgstr "Working"
 
@@ -5795,7 +5796,7 @@ msgstr "Working tree matches base commit (no diff)."
 #: src/features/me-repositories.tsx:84
 #: src/features/me-repositories.tsx:91
 #: src/features/me-repositories.tsx:108
-#: src/features/session-new-panels.tsx:359
+#: src/features/session-new-panels.tsx:365
 msgid "Workspace default"
 msgstr "Workspace default"
 
@@ -5803,7 +5804,7 @@ msgstr "Workspace default"
 msgid "Workspace default unavailable"
 msgstr "Workspace default unavailable"
 
-#: src/features/session-info.tsx:70
+#: src/features/session-info.tsx:71
 #: src/features/ticket-info.tsx:286
 #: src/features/ticket-pipeline.tsx:335
 #: src/features/ticket-timeline.tsx:185
@@ -5818,7 +5819,7 @@ msgstr "Worktree recycled"
 msgid "Worktree removed"
 msgstr "Worktree removed"
 
-#: src/features/session-info.tsx:148
+#: src/features/session-info.tsx:149
 #: src/features/session-worktree-manager.tsx:421
 #: src/features/session-worktree-manager.tsx:429
 #: src/features/session-worktree-manager.tsx:447
@@ -5856,12 +5857,12 @@ msgstr "WSL relay"
 msgid "WSL tasks are unavailable."
 msgstr "WSL tasks are unavailable."
 
-#: src/features/session-info.tsx:108
+#: src/features/session-info.tsx:109
 msgid "yes"
 msgstr "yes"
 
 #: src/features/console-activity.tsx:170
-#: src/features/session-list.tsx:76
+#: src/features/session-list.tsx:77
 msgid "Yesterday"
 msgstr "Yesterday"
 

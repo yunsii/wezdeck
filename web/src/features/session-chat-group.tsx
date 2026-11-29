@@ -1,5 +1,4 @@
 // A worktree's foldable chat row keeps each agent session directly reachable.
-// Sub-rows share swipe and context actions; the header summarizes unread state.
 import { ContextMenu } from '@base-ui/react/context-menu'
 import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
@@ -48,6 +47,7 @@ const statusToneClass = (tone: ChatTone) =>
   cn(
     tone === 'waiting' && 'text-brand-waiting',
     tone === 'done' && 'text-brand-done',
+    tone === 'error' && 'text-brand-error',
     tone === 'running' && 'text-brand-running',
     tone === 'idle' && 'text-brand-muted',
   )
@@ -73,7 +73,9 @@ function UnreadBadge({ tone, n }: { tone: string; n: number }) {
         'inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-meta font-semibold',
         tone === 'done'
           ? 'bg-brand-done text-[#0b1a12]'
-          : 'bg-brand-waiting text-[#1b1406]',
+          : tone === 'error'
+            ? 'bg-brand-error text-white'
+            : 'bg-brand-waiting text-[#1b1406]',
       )}
     >
       {n}
@@ -90,6 +92,7 @@ function useSubRowStatusLabel(session: SessionCard, tone: ChatTone) {
         running: t`Working`,
         waiting: t`Waiting on you`,
         done: t`Done`,
+        error: t`Failed`,
       }[tone]
 }
 
@@ -118,8 +121,9 @@ function SessionSubRow({
   const tone = chatTone(session)
   const title = session.title?.trim()
   const prompt =
-    (tone === 'done' || tone === 'idle' ? session.last_reply : '') ||
-    humanPrompt(session.last_prompt).trim()
+    (tone === 'done' || tone === 'error' || tone === 'idle'
+      ? session.last_reply
+      : '') || humanPrompt(session.last_prompt).trim()
   const rawDraft = session.draft?.trim() ?? ''
   const draft = visibleDraft(
     session.id,
@@ -199,12 +203,12 @@ function SessionSubRow({
               profile={session.agent_profile}
               size={36}
               tone={tone}
+              unavailable={unavailable ? (unavailable.note ?? '') : undefined}
             />
             <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-0.5">
               <span className="flex items-baseline justify-between gap-2">
                 <span
                   data-testid="chat-title"
-                  title={unavailable?.note}
                   className={cn(
                     'min-w-0 truncate text-body',
                     compact
@@ -214,7 +218,6 @@ function SessionSubRow({
                         : 'font-medium',
                   )}
                 >
-                  {unavailable ? `${t`Unavailable`} · ` : ''}
                   {compact
                     ? `${agentLabel(session.agent, session.agent_profile)} · ${t`New session`}`
                     : title || agentLabel(session.agent, session.agent_profile)}
@@ -341,9 +344,12 @@ export function ChatGroupRow({
   const [collapsed, toggle] = useChatCollapsed(chat.key)
   const groupLabel = chat.purpose || chat.title
   const focusTone = chatTone(chat.focus)
+  const focusUnavailable = useUnavailableProfile(chat.focus.agent_profile)
   const tone = chat.sessions.some((session) => chatTone(session) === 'waiting')
     ? 'waiting'
-    : 'done'
+    : chat.sessions.some((session) => chatTone(session) === 'error')
+      ? 'error'
+      : 'done'
   const hasDraft = chat.sessions.some((session) =>
     Boolean(visibleDraft(session.id, selectedId, session.draft ?? '')),
   )
@@ -365,6 +371,9 @@ export function ChatGroupRow({
         profile={chat.focus.agent_profile}
         size={40}
         tone={focusTone}
+        unavailable={
+          focusUnavailable ? (focusUnavailable.note ?? '') : undefined
+        }
       />
       <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-0.5">
         <span className="flex items-baseline justify-between gap-2">
