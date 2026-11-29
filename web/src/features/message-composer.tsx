@@ -5,7 +5,7 @@
 //   - [图片N] atomic token editing and merge renumbering
 //   - per-key localStorage + IndexedDB draft persistence
 import { useLingui } from '@lingui/react/macro'
-import { SendHorizontal } from 'lucide-react'
+import { Maximize2, SendHorizontal } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactNode, RefObject } from 'react'
 import { toast } from 'sonner'
@@ -13,17 +13,11 @@ import { toast } from 'sonner'
 import { Button } from '#/components/ui/button'
 import { Textarea } from '#/components/ui/textarea'
 import { trace } from '#/lib/client-trace'
-import { useEnterMode } from '#/lib/enter-pref'
 import { restoreDraft, useDraft } from '#/lib/use-draft'
 import { useInputProvenance } from '#/lib/input-provenance'
 import { queueWebInputMetrics } from '#/lib/web-input-metrics'
-import { useIsWide, useMediaQuery } from '#/lib/use-media'
-import {
-  isHardwareOnlyKey,
-  isSoftKeyboardOpen,
-  resolveEnterKeyHint,
-  shouldEnterSend,
-} from './composer-enter'
+import { isSoftKeyboardOpen } from './composer-enter'
+import { useComposerKeys } from './message-composer-keys'
 import {
   MAX_IMAGES,
   forgetPicks,
@@ -34,7 +28,12 @@ import {
 } from './composer-images'
 import type { ComposerImage, MessagePayload } from './composer-images'
 import { PickedImages } from './composer-picked'
-import { mergePayloads, tokenKey } from './composer-tokens'
+import { cn } from '#/lib/utils'
+import {
+  ComposerEditorHeader,
+  useComposerExpansion,
+} from './composer-expansion'
+import { mergePayloads } from './composer-tokens'
 
 export type Outgoing = MessagePayload & {
   /** shown on the queued bubble, e.g. "2 images" */
@@ -263,6 +262,7 @@ export function MessageComposer({
   label,
   placeholder,
   submitLabel,
+  expandable = false,
   writable,
   blocked = false,
   leadingSlot,
@@ -279,6 +279,7 @@ export function MessageComposer({
   label: string
   placeholder: string
   submitLabel?: string
+  expandable?: boolean
   writable: boolean
   blocked?: boolean
   leadingSlot?: ReactNode
@@ -293,43 +294,49 @@ export function MessageComposer({
   textareaRef?: RefObject<HTMLTextAreaElement | null>
 }) {
   const { t } = useLingui()
-  const coarsePrimary = useMediaQuery(
-    '(hover: none) and (pointer: coarse)',
-    false,
-  )
-  const anyFinePointer = useMediaQuery(
-    '(any-pointer: fine), (any-hover: hover)',
-    true,
-  )
-  const wide = useIsWide()
-  const [enterMode] = useEnterMode()
-  const [sawHardwareKey, setSawHardwareKey] = useState(false)
-  const enterKeyHint = resolveEnterKeyHint({
-    mode: enterMode,
-    coarsePrimary,
-    anyFinePointer,
-    wide,
-    sawHardwareKey,
-  })
   const canSend = !draft.progress && draft.ready && !blocked
 
   const fieldRef = useRef<HTMLDivElement>(null)
   const textareaRef = draft.textareaRef
+  const { expanded, multiline, measure, toggle } =
+    useComposerExpansion(textareaRef)
+  const submit = () => {
+    if (onSubmitForm) onSubmitForm()
+    else textareaRef.current?.form?.requestSubmit()
+    if (expanded) toggle(false)
+  }
+  const keys = useComposerKeys({
+    draft,
+    expanded,
+    onExtraKeyDown,
+    onRecallLatest,
+    onCollapse: () => toggle(false),
+    onSend: () => {
+      if (canSend) submit()
+    },
+  })
   useLayoutEffect(() => {
     const field = fieldRef.current
     const textarea = textareaRef.current
-    if (!field || !textarea || typeof ResizeObserver === 'undefined') return
+    if (
+      expanded ||
+      !field ||
+      !textarea ||
+      typeof ResizeObserver === 'undefined'
+    )
+      return
     const syncHeight = () => {
       field.style.setProperty(
         '--composer-text-height',
         `${textarea.offsetHeight}px`,
       )
+      if (expandable) measure(textarea)
     }
     syncHeight()
     const observer = new ResizeObserver(syncHeight)
     observer.observe(textarea, { box: 'border-box' })
     return () => observer.disconnect()
-  }, [textareaRef])
+  }, [expandable, expanded, measure, textareaRef])
 
   const assignRef = (node: HTMLTextAreaElement | null) => {
     draft.textareaRef.current = node
@@ -337,7 +344,20 @@ export function MessageComposer({
   }
 
   return (
-    <>
+    <div
+      data-composer-expanded={expanded ? '' : undefined}
+      className={
+        expanded
+          ? 'fixed inset-0 z-50 flex flex-col gap-2 bg-brand-deck px-4 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1rem)]'
+          : 'contents'
+      }
+    >
+      {expanded ? (
+        <ComposerEditorHeader
+          textarea={textareaRef}
+          onClose={() => toggle(false)}
+        />
+      ) : null}
       <PickedImages composer={draft} />
       {draft.progress ? (
         <p role="status" className="px-1 text-meta text-brand-muted">
@@ -346,19 +366,29 @@ export function MessageComposer({
       ) : null}
       <div
         ref={fieldRef}
-        data-text-field
+        data-text-field={expanded ? undefined : true}
+        data-composer-multiline={expandable && multiline ? '' : undefined}
         // Dedicated static GPU layer (`transform-gpu`): isolates the textarea's
         // 530 ms blinking caret and focus-ring repaints from the <form> and
         // SessionStatusBar below so Chromium/Skia Graphite dirty-rect tracking
         // never strobes the status bar on focus.
-        className="composer-field relative flex min-h-12 transform-gpu rounded-3xl bg-brand-surface p-1"
+        className={
+          expanded
+            ? 'relative flex min-h-0 flex-1 flex-col pb-12'
+            : 'composer-field relative flex min-h-12 transform-gpu rounded-3xl bg-brand-surface p-1'
+        }
       >
         {picker}
         {leadingSlot}
         <label htmlFor={inputId} className="sr-only">
           {label}
         </label>
-        <div className="flex min-w-0 flex-1 items-end">
+        <div
+          className={cn(
+            'flex min-w-0 flex-1',
+            expanded ? 'min-h-0' : 'items-end',
+          )}
+        >
           <Textarea
             ref={assignRef}
             variant="bare"
@@ -367,7 +397,8 @@ export function MessageComposer({
             value={draft.text}
             onFocus={(event) => {
               onChangeTrack?.(event.currentTarget.selectionStart)
-              if (wide && !isSoftKeyboardOpen()) return
+              if (expanded) return
+              if (keys.wide && !isSoftKeyboardOpen()) return
               const form = event.currentTarget.form
               setTimeout(() => form?.scrollIntoView({ block: 'end' }), 300)
             }}
@@ -384,85 +415,39 @@ export function MessageComposer({
             }}
             onCompositionStart={draft.compositionStart}
             onCompositionEnd={(event) => draft.compositionEnd(event.data)}
-            onKeyDown={(event) => {
-              if (!sawHardwareKey && isHardwareOnlyKey(event))
-                setSawHardwareKey(true)
-              if (onExtraKeyDown?.(event)) return
-              if (tokenKey(event, draft.setText)) return
-              if (
-                event.key === 'ArrowUp' &&
-                !event.shiftKey &&
-                !event.altKey &&
-                !event.ctrlKey &&
-                !event.metaKey &&
-                !event.nativeEvent.isComposing &&
-                !draft.text &&
-                draft.images.length === 0 &&
-                onRecallLatest
-              ) {
-                event.preventDefault()
-                onRecallLatest()
-                return
-              }
-              if (event.key === 'Escape') {
-                event.preventDefault()
-                event.currentTarget.blur()
-                return
-              }
-              if (event.key !== 'Enter') return
-              const softKeyboardOpen = isSoftKeyboardOpen()
-              const hardwareKey = sawHardwareKey || isHardwareOnlyKey(event)
-              const sendOnEnter = shouldEnterSend({
-                mode: enterMode,
-                coarsePrimary,
-                anyFinePointer,
-                wide,
-                sawHardwareKey: hardwareKey,
-                softKeyboardOpen,
-                key: event.key,
-                code: event.code,
-                shiftKey: event.shiftKey,
-                altKey: event.altKey,
-                ctrlKey: event.ctrlKey,
-                metaKey: event.metaKey,
-                isComposing: event.nativeEvent.isComposing,
-                keyCode: event.keyCode,
-              })
-              trace('composer-enter', {
-                send: sendOnEnter,
-                mode: enterMode,
-                coarse: coarsePrimary,
-                anyFine: anyFinePointer,
-                wide,
-                softKb: softKeyboardOpen,
-                hwKey: hardwareKey,
-                code: event.code,
-                shift: event.shiftKey,
-                ctrl: event.ctrlKey || event.metaKey,
-                composing: event.nativeEvent.isComposing,
-              })
-              if (!sendOnEnter) return
-              event.preventDefault()
-              if (!canSend) return
-              if (onSubmitForm) onSubmitForm()
-              else event.currentTarget.form?.requestSubmit()
-            }}
+            onKeyDown={keys.onKeyDown}
             onPaste={(event) => handleComposerPaste(event, draft, writable)}
-            enterKeyHint={enterKeyHint}
+            enterKeyHint={keys.enterKeyHint}
             rows={1}
             placeholder={placeholder}
             className={
-              leadingSlot
-                ? 'w-full max-h-40 min-h-10 min-w-0 resize-none bg-transparent py-2 pl-11 pr-14 text-body outline-none [field-sizing:content] placeholder:text-brand-label'
-                : 'w-full max-h-40 min-h-10 min-w-0 resize-none bg-transparent py-2 pl-3 pr-14 text-body outline-none [field-sizing:content] placeholder:text-brand-label'
+              expanded
+                ? 'h-full w-full resize-none overflow-y-auto bg-transparent px-1 py-2 text-body outline-none placeholder:text-brand-label'
+                : leadingSlot
+                  ? 'w-full max-h-40 min-h-10 min-w-0 resize-none bg-transparent py-2 pl-11 pr-14 text-body outline-none [field-sizing:content] placeholder:text-brand-label'
+                  : 'w-full max-h-40 min-h-10 min-w-0 resize-none bg-transparent py-2 pl-3 pr-14 text-body outline-none [field-sizing:content] placeholder:text-brand-label'
             }
           />
         </div>
+        {expandable && multiline && !expanded ? (
+          <Button
+            variant="plain"
+            size="round"
+            type="button"
+            aria-label={t`Expand message editor`}
+            title={t`Expand message editor`}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => toggle(true)}
+            className="absolute right-1.5 bottom-11 inline-flex size-10 items-center justify-center rounded-full text-brand-muted"
+          >
+            <Maximize2 size={16} aria-hidden />
+          </Button>
+        ) : null}
         <Button
           variant="submit"
           size="round"
-          type={onSubmitForm ? 'button' : 'submit'}
-          onClick={onSubmitForm ? () => onSubmitForm() : undefined}
+          type={onSubmitForm || expanded ? 'button' : 'submit'}
+          onClick={onSubmitForm || expanded ? submit : undefined}
           aria-label={submitLabel ?? t`Send`}
           aria-keyshortcuts="Control+Enter Meta+Enter"
           title={`${submitLabel ?? t`Send`} · Ctrl/⌘+Enter`}
@@ -477,6 +462,6 @@ export function MessageComposer({
           />
         </Button>
       </div>
-    </>
+    </div>
   )
 }

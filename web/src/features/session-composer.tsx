@@ -236,6 +236,7 @@ export function ComposerBox({
       <MessageComposer
         draft={composer}
         inputId="session-composer"
+        expandable
         label={t`Message to the agent`}
         placeholder={t`Message`}
         writable={writable}

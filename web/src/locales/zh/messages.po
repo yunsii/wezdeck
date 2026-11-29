@@ -56,8 +56,8 @@ msgid "{by} proposes splitting off a ticket"
 msgstr "{by} 提议拆出一张单"
 
 #: src/features/console-sessions.tsx:282
-#: src/features/message-composer.tsx:160
-#: src/features/message-composer.tsx:191
+#: src/features/message-composer.tsx:159
+#: src/features/message-composer.tsx:190
 msgid "{count} images"
 msgstr "{count} 张图片"
 
@@ -1128,6 +1128,10 @@ msgstr "协作工单"
 msgid "Collapse child tickets"
 msgstr "折叠子工单"
 
+#: src/features/composer-expansion.tsx:48
+msgid "Collapse message editor"
+msgstr "收起编辑器"
+
 #: src/features/session-chat-group.tsx:430
 msgid "Collapse sessions"
 msgstr "折叠会话列表"
@@ -1996,6 +2000,11 @@ msgstr "退出码"
 msgid "Expand child tickets"
 msgstr "展开子工单"
 
+#: src/features/message-composer.tsx:437
+#: src/features/message-composer.tsx:438
+msgid "Expand message editor"
+msgstr "展开编辑器"
+
 #: src/features/session-chat-group.tsx:364
 msgid "Expand sessions"
 msgstr "展开会话列表"
@@ -2374,7 +2383,7 @@ msgstr "发起方"
 msgid "Input activity is unavailable."
 msgstr "输入活动暂不可用。"
 
-#: src/features/message-composer.tsx:207
+#: src/features/message-composer.tsx:206
 msgid "Input cleared"
 msgstr "已清空输入"
 
@@ -2805,7 +2814,7 @@ msgstr "引用本仓未结工单"
 msgid "Merge"
 msgstr "合并分支"
 
-#: src/features/session-composer.tsx:240
+#: src/features/session-composer.tsx:241
 msgid "Message"
 msgstr "发消息"
 
@@ -2819,7 +2828,7 @@ msgstr "消息操作"
 msgid "Message the ticket manager (Ctrl+Enter to send)…"
 msgstr "给工单管理者发消息（Ctrl+Enter 发送）…"
 
-#: src/features/session-composer.tsx:239
+#: src/features/session-composer.tsx:240
 msgid "Message to the agent"
 msgstr "发给 Agent 的消息"
 
@@ -3390,7 +3399,7 @@ msgstr "只有可复用的工作树才能在这里回收或移除"
 msgid "Only this trace"
 msgstr "只看这个 trace"
 
-#: src/features/message-composer.tsx:119
+#: src/features/message-composer.tsx:118
 msgid "Only up to {MAX_IMAGES} images fit in one message"
 msgstr "一条消息最多附带 {MAX_IMAGES} 张图片"
 
@@ -3443,7 +3452,7 @@ msgstr "打开仓库外链（快捷键：l）"
 msgid "Open session"
 msgstr "打开会话"
 
-#: src/features/session-composer.tsx:345
+#: src/features/session-composer.tsx:346
 #: src/features/session-detail-notices.tsx:71
 #: src/features/session-detail-parts.tsx:130
 msgid "Open settings"
@@ -3896,6 +3905,10 @@ msgstr "恢复失败"
 #: src/features/session-worktree-lifecycle.tsx:119
 msgid "Recycle worktree"
 msgstr "回收工作树"
+
+#: src/features/composer-expansion.tsx:68
+msgid "Redo"
+msgstr "重做"
 
 #: src/features/host-file-sheet.tsx:80
 #: src/features/host-file-sheet.tsx:81
@@ -4620,8 +4633,8 @@ msgstr "选择仓库"
 
 #: src/features/console-keys.tsx:109
 #: src/features/console-me.tsx:199
-#: src/features/message-composer.tsx:466
-#: src/features/message-composer.tsx:468
+#: src/features/message-composer.tsx:451
+#: src/features/message-composer.tsx:453
 #: src/features/ticket-manager-panel.tsx:132
 msgid "Send"
 msgstr "发送"
@@ -4904,7 +4917,7 @@ msgstr "方案"
 msgid "Some numbers are missing: {missing}"
 msgstr "部分数据没拿到：{missing}"
 
-#: src/features/session-composer.tsx:329
+#: src/features/session-composer.tsx:330
 #: src/features/session-detail-parts.tsx:114
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "终端刚有输入，{retryIn} 秒后自动重发…"
@@ -5727,7 +5740,8 @@ msgstr "未确认 ({unsettledCount})"
 msgid "Underscore"
 msgstr "下划线"
 
-#: src/features/message-composer.tsx:209
+#: src/features/composer-expansion.tsx:58
+#: src/features/message-composer.tsx:208
 msgid "Undo"
 msgstr "撤销"
 
@@ -5783,8 +5797,8 @@ msgstr "正在更新极窄导航栏、公开页吸顶导航和架构目录…"
 msgid "Updating your selection…"
 msgstr "正在更新选择……"
 
-#: src/features/message-composer.tsx:171
-#: src/features/message-composer.tsx:182
+#: src/features/message-composer.tsx:170
+#: src/features/message-composer.tsx:181
 msgid "Uploading {step}/{total}…"
 msgstr "正在上传 {step}/{total}…"
 

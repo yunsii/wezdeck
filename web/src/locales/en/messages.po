@@ -56,8 +56,8 @@ msgid "{by} proposes splitting off a ticket"
 msgstr "{by} proposes splitting off a ticket"
 
 #: src/features/console-sessions.tsx:282
-#: src/features/message-composer.tsx:160
-#: src/features/message-composer.tsx:191
+#: src/features/message-composer.tsx:159
+#: src/features/message-composer.tsx:190
 msgid "{count} images"
 msgstr "{count} images"
 
@@ -1128,6 +1128,10 @@ msgstr "Collab tickets"
 msgid "Collapse child tickets"
 msgstr "Collapse child tickets"
 
+#: src/features/composer-expansion.tsx:48
+msgid "Collapse message editor"
+msgstr "Collapse message editor"
+
 #: src/features/session-chat-group.tsx:430
 msgid "Collapse sessions"
 msgstr "Collapse sessions"
@@ -1996,6 +2000,11 @@ msgstr "Exit"
 msgid "Expand child tickets"
 msgstr "Expand child tickets"
 
+#: src/features/message-composer.tsx:437
+#: src/features/message-composer.tsx:438
+msgid "Expand message editor"
+msgstr "Expand message editor"
+
 #: src/features/session-chat-group.tsx:364
 msgid "Expand sessions"
 msgstr "Expand sessions"
@@ -2374,7 +2383,7 @@ msgstr "Initiator"
 msgid "Input activity is unavailable."
 msgstr "Input activity is unavailable."
 
-#: src/features/message-composer.tsx:207
+#: src/features/message-composer.tsx:206
 msgid "Input cleared"
 msgstr "Input cleared"
 
@@ -2805,7 +2814,7 @@ msgstr "Mention an open repo ticket"
 msgid "Merge"
 msgstr "Merge"
 
-#: src/features/session-composer.tsx:240
+#: src/features/session-composer.tsx:241
 msgid "Message"
 msgstr "Message"
 
@@ -2819,7 +2828,7 @@ msgstr "Message actions"
 msgid "Message the ticket manager (Ctrl+Enter to send)…"
 msgstr "Message the ticket manager (Ctrl+Enter to send)…"
 
-#: src/features/session-composer.tsx:239
+#: src/features/session-composer.tsx:240
 msgid "Message to the agent"
 msgstr "Message to the agent"
 
@@ -3390,7 +3399,7 @@ msgstr "Only reusable worktrees can be managed here"
 msgid "Only this trace"
 msgstr "Only this trace"
 
-#: src/features/message-composer.tsx:119
+#: src/features/message-composer.tsx:118
 msgid "Only up to {MAX_IMAGES} images fit in one message"
 msgstr "Only up to {MAX_IMAGES} images fit in one message"
 
@@ -3443,7 +3452,7 @@ msgstr "Open repository links (key: l)"
 msgid "Open session"
 msgstr "Open session"
 
-#: src/features/session-composer.tsx:345
+#: src/features/session-composer.tsx:346
 #: src/features/session-detail-notices.tsx:71
 #: src/features/session-detail-parts.tsx:130
 msgid "Open settings"
@@ -3896,6 +3905,10 @@ msgstr "Recovery failed"
 #: src/features/session-worktree-lifecycle.tsx:119
 msgid "Recycle worktree"
 msgstr "Recycle worktree"
+
+#: src/features/composer-expansion.tsx:68
+msgid "Redo"
+msgstr "Redo"
 
 #: src/features/host-file-sheet.tsx:80
 #: src/features/host-file-sheet.tsx:81
@@ -4620,8 +4633,8 @@ msgstr "Select repository"
 
 #: src/features/console-keys.tsx:109
 #: src/features/console-me.tsx:199
-#: src/features/message-composer.tsx:466
-#: src/features/message-composer.tsx:468
+#: src/features/message-composer.tsx:451
+#: src/features/message-composer.tsx:453
 #: src/features/ticket-manager-panel.tsx:132
 msgid "Send"
 msgstr "Send"
@@ -4904,7 +4917,7 @@ msgstr "Solution"
 msgid "Some numbers are missing: {missing}"
 msgstr "Some numbers are missing: {missing}"
 
-#: src/features/session-composer.tsx:329
+#: src/features/session-composer.tsx:330
 #: src/features/session-detail-parts.tsx:114
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "Someone just used the desk; sending in {retryIn}s…"
@@ -5727,7 +5740,8 @@ msgstr "Unconfirmed ({unsettledCount})"
 msgid "Underscore"
 msgstr "Underscore"
 
-#: src/features/message-composer.tsx:209
+#: src/features/composer-expansion.tsx:58
+#: src/features/message-composer.tsx:208
 msgid "Undo"
 msgstr "Undo"
 
@@ -5783,8 +5797,8 @@ msgstr "Updating shell rail, sticky public header and architecture TOC…"
 msgid "Updating your selection…"
 msgstr "Updating your selection…"
 
-#: src/features/message-composer.tsx:171
-#: src/features/message-composer.tsx:182
+#: src/features/message-composer.tsx:170
+#: src/features/message-composer.tsx:181
 msgid "Uploading {step}/{total}…"
 msgstr "Uploading {step}/{total}…"
 

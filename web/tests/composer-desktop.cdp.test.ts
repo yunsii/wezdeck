@@ -1,3 +1,4 @@
+// covers: web/src/features/composer-expansion.tsx web/src/features/message-composer.tsx web/src/features/message-composer-keys.ts
 // covers: web/src/features/session-composer.tsx web/src/features/composer-enter.ts
 // covers: web/src/features/chat-scroll.ts
 // covers: web/src/features/console-sessions.tsx web/src/features/console-keys.tsx
@@ -8,6 +9,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium, devices } from '@playwright/test'
 import type { Browser, BrowserContext, Locator, Page } from '@playwright/test'
+import {
+  assertTouchPhoneEnter,
+  expandedComposer,
+} from './composer-expansion-check'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { expectComposerHeightMotion } from './composer-motion-helper'
@@ -47,6 +52,24 @@ const threadOverflows = (page: Page) =>
       document.querySelector('#session-composer')?.closest('.overflow-y-auto')
     return s ? s.scrollHeight > s.clientHeight + 100 : false
   })
+
+const approve = async (page: Page) => {
+  await page.goto(
+    `${base}/zh/console/me/writing?remote=1${roomQuery}#pair=${token}`,
+  )
+  await page.locator('main[data-remote-mode]').waitFor({ timeout: 20_000 })
+  await page.getByRole('button', { name: '申请授权' }).click()
+  const command = page.locator('code', { hasText: '--approve' })
+  await command.waitFor({ timeout: 20_000 })
+  const id = ((await command.textContent()) ?? '').trim().split(' ').at(-1)
+  execFileSync(
+    join(repo, 'scripts/dev/install-remote-relay.sh'),
+    ['--approve', id ?? ''],
+    { env: { ...process.env, WEZDECK_REMOTE_DEVICES: devicesFile } },
+  )
+  await page.getByRole('button', { name: '重新检查' }).click()
+  await page.getByText(/^已获批。/).waitFor({ timeout: 15_000 })
+}
 
 describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
   let browser: Browser
@@ -97,24 +120,6 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
     tmux('kill-server')
   })
 
-  const approve = async (page: Page) => {
-    await page.goto(
-      `${base}/zh/console/me/writing?remote=1${roomQuery}#pair=${token}`,
-    )
-    await page.locator('main[data-remote-mode]').waitFor({ timeout: 20_000 })
-    await page.getByRole('button', { name: '申请授权' }).click()
-    const command = page.locator('code', { hasText: '--approve' })
-    await command.waitFor({ timeout: 20_000 })
-    const id = ((await command.textContent()) ?? '').trim().split(' ').at(-1)
-    execFileSync(
-      join(repo, 'scripts/dev/install-remote-relay.sh'),
-      ['--approve', id ?? ''],
-      { env: { ...process.env, WEZDECK_REMOTE_DEVICES: devicesFile } },
-    )
-    await page.getByRole('button', { name: '重新检查' }).click()
-    await page.getByText(/^已获批。/).waitFor({ timeout: 15_000 })
-  }
-
   it('animates composer height and keeps its buttons level at the bottom', async () => {
     seed()
     const page = await browser.newPage({
@@ -131,6 +136,7 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
   })
 
   it('lands at the bottom, Enter sends, Shift+Enter breaks, paste adds an image', async () => {
+    seed()
     const context = await browser.newContext({
       viewport: { width: 1280, height: 720 },
       locale: 'zh-CN',
@@ -271,14 +277,18 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
     await context.close()
   }, 45_000)
 
-  it('on a touch phone Enter is a new line', async () => {
+  it('on a touch phone Enter adds a line and the composer expands to full width', async () => {
     const context = await browser.newContext({
       ...devices['iPhone 13'],
       locale: 'zh-CN',
     })
     const page = await context.newPage()
     await approve(page)
-    await assertTouchPhoneEnter(page)
+    await assertTouchPhoneEnter(
+      page,
+      `${base}/zh/console/sessions/fresh-session`,
+    )
+    await expandedComposer(page, `${base}/zh/console/sessions/fresh-session`)
     await context.close()
   })
 
@@ -295,18 +305,6 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
     await context.close()
   })
 })
-
-async function assertTouchPhoneEnter(page: Page) {
-  await page.goto(`${base}/zh/console/sessions/fresh-session`)
-  const box = page.getByLabel('发给 Agent 的消息')
-  await box.waitFor({ timeout: 15_000 })
-  await box.click()
-  await box.pressSequentially('甲')
-  await page.keyboard.press('Enter')
-  await box.pressSequentially('乙')
-  expect(await box.inputValue()).toBe('甲\n乙')
-  expect(await box.getAttribute('enterkeyhint')).toBe('enter')
-}
 
 async function assertTabletHardwareEnter(page: Page) {
   await page.goto(`${base}/zh/console/sessions/fresh-session`)

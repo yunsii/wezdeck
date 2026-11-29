@@ -66,3 +66,16 @@ html:not([data-theme-material='default']) .glass-composer {
     backdrop-filter: none;
   }
 }
+
+/* Keep the viewport as the expanded editor's containing block. */
+html .glass-composer:has([data-composer-expanded]) {
+  z-index: 60;
+  backdrop-filter: none;
+}
+
+.composer-field[data-composer-multiline] {
+  min-height: max(
+    84px,
+    calc(var(--composer-text-height, 40px) + 2 * var(--spacing))
+  );
+}
