@@ -59,7 +59,8 @@ async function pageWithProfiles(
       return json({
         v: 1,
         ok: true,
-        default: 'codex',
+        machine_default: 'codex',
+        system_override: '',
         profiles: [
           { id: 'claude', label: 'Claude', ...settings.claude },
           {
@@ -104,8 +105,8 @@ async function pageWithProfiles(
             root: '/home/test/example',
             label: 'example',
             agent_profile: repoProfile,
-            ...(!oldBridge ? { workspace_agent_profile: 'codex' } : {}),
-            agent_source: repoWrites.length ? 'override' : 'workspace',
+            ...(!oldBridge ? { system_agent_profile: 'codex' } : {}),
+            agent_source: repoWrites.length ? 'repo' : 'system',
           },
         ],
       })
@@ -192,11 +193,11 @@ describe('Agent settings layout', () => {
         row.getByTestId('agent-avatar').first().getAttribute('data-agent'),
       )
       .toBe('grok')
-    expect(await row.getByText('工作区默认: Codex').count()).toBe(1)
+    expect(await row.innerText()).toContain('按仓库设置')
     await page.goto(`${base}/zh/console/sessions/new`)
     const view = page.getByTestId('new-session-view')
     await view.waitFor()
-    await expect.poll(() => view.getByText('工作区默认: Codex').count()).toBe(1)
+    await expect.poll(() => view.getByText('系统默认: Codex').count()).toBe(1)
     await expect
       .poll(() =>
         view
@@ -236,7 +237,7 @@ describe('Agent settings layout', () => {
     await context.close()
   }, 45_000)
 
-  it('does not mislabel an override as the workspace default on an old bridge', async () => {
+  it('does not mislabel a repository override as the system default on an old bridge', async () => {
     const setup = await pageWithProfiles(browser, 390, false, false, true)
     const { context, page, repoWrites } = setup
     await page.goto(`${base}/zh/console/me/repositories`)
@@ -246,7 +247,7 @@ describe('Agent settings layout', () => {
     await page.getByRole('option', { name: 'Grok' }).click()
     await expect.poll(() => repoWrites.length).toBe(1)
     await row.getByRole('combobox', { name: /example.*默认智能体/ }).click()
-    const unavailable = page.getByRole('option', { name: '工作区默认暂不可用' })
+    const unavailable = page.getByRole('option', { name: '系统默认不可用' })
     expect(await unavailable.isDisabled()).toBe(true)
     await page.goto(`${base}/zh/console/sessions/new`)
     const view = page.getByTestId('new-session-view')
@@ -258,7 +259,7 @@ describe('Agent settings layout', () => {
           .getAttribute('data-agent'),
       )
       .toBe('grok')
-    expect(await view.getByText('工作区默认: Grok').count()).toBe(0)
+    expect(await view.getByText('系统默认: Grok').count()).toBe(0)
     await context.close()
   }, 45_000)
 
@@ -504,7 +505,7 @@ describe('Agent settings layout', () => {
       .toContain(
         'agent_profile: codex\nmodel: gpt-6.2-sol\ndisabled: true\nnote: 用于交互和队列',
       )
-    const preferred = page.getByRole('combobox', { name: '默认智能体' })
+    const preferred = page.getByRole('combobox', { name: '系统默认' })
     await preferred.click()
     const agyOpt = page.getByRole('option', { name: 'Antigravity' })
     await agyOpt.waitFor()
