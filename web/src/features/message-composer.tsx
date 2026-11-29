@@ -311,7 +311,7 @@ export function MessageComposer({
         <label htmlFor={inputId} className="sr-only">
           {label}
         </label>
-        <div className="flex min-w-0 flex-1 items-end overflow-clip">
+        <div className="flex min-w-0 flex-1 items-end">
           <Textarea
             ref={assignRef}
             variant="bare"
@@ -423,7 +423,7 @@ export function MessageComposer({
           aria-keyshortcuts="Control+Enter Meta+Enter"
           title={`${submitLabel ?? t`Send`} · Ctrl/⌘+Enter`}
           disabled={!canSend}
-          className="absolute right-1.5 bottom-1.5 inline-flex size-10 items-center justify-center rounded-full disabled:opacity-30"
+          className="absolute right-1.5 bottom-1 inline-flex size-10 items-center justify-center rounded-full disabled:opacity-30"
         >
           <SendHorizontal
             size={20}

@@ -154,12 +154,13 @@ textarea,
     box-shadow var(--motion-short, 120ms);
 }
 .composer-field {
-  height: calc(var(--composer-text-height) + 2 * var(--spacing));
+  /* Natural height fits new lines immediately. The old minimum eases out on shrink. */
+  min-height: calc(var(--composer-text-height, 40px) + 2 * var(--spacing));
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-text-field].composer-field {
     transition:
-      height var(--motion-short) var(--ease-standard),
+      min-height var(--motion-short) var(--ease-standard),
       outline-color var(--motion-short),
       box-shadow var(--motion-short);
   }
