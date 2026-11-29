@@ -152,7 +152,7 @@ describe.runIf(attention && devicesFile && stack)(
      */
     const createSession = async (page: Page, id: string) => {
       await page.goto(`${base}/zh/console/sessions`)
-      await page.getByTestId('new-session').click()
+      await page.getByTestId('new-session').filter({ visible: true }).click()
       await page.waitForURL('**/console/sessions/new', { timeout: 10_000 })
       const view = page.getByTestId('new-session-view')
       await view.waitFor({ timeout: 10_000 })

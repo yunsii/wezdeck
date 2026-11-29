@@ -136,7 +136,7 @@ describe.runIf(attention)('Multi-session worktree rows', () => {
         listBox.x === 0 &&
         listBox.width === viewport.width,
     ).toBe(true)
-    await page.getByTestId('chat-search').waitFor()
+    await page.getByTestId('chat-search').filter({ visible: true }).waitFor()
     await page.locator('main[data-remote-mode]').waitFor()
     expect(
       await page.locator('[data-testid=remote-badge-compact]').count(),
