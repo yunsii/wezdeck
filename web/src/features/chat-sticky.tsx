@@ -7,7 +7,7 @@
 // it never moves the thread.
 import { useLingui } from '@lingui/react/macro'
 import { CornerLeftUp } from 'lucide-react'
-import { m, useMotionValue } from 'motion/react'
+import { m } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { trace } from '#/lib/client-trace'
@@ -22,10 +22,38 @@ import { Button } from '#/components/ui/button'
 export const BAR = 52
 const NEAR_BOTTOM = 48
 const STICKY_HYSTERESIS = 4
-const HANDOFF_RANGE = 16
 const JUMP_TIMEOUT_MS = 1_600
 const reducedMotion = () =>
   matchMedia('(prefers-reduced-motion: reduce)').matches
+
+function measureHandoff(
+  source: HTMLElement,
+  summary: HTMLElement | null,
+  threshold: number,
+) {
+  if (!summary) return
+  if (reducedMotion()) {
+    summary.style.removeProperty('--sticky-summary-bottom')
+    source.style.removeProperty('--sticky-source-top')
+    return
+  }
+  const sourceBox = source.getBoundingClientRect()
+  const summaryBox = summary.getBoundingClientRect()
+  const travel = Math.max(1, threshold - summaryBox.top)
+  const progress = Math.max(
+    0,
+    Math.min(1, (sourceBox.bottom - summaryBox.top) / travel),
+  )
+  const clippedSummary = summaryBox.height * progress
+  const seam = summaryBox.bottom - clippedSummary
+  const clippedSource = Math.max(0, seam - sourceBox.top)
+  if (clippedSource < sourceBox.height) {
+    source.style.setProperty('--sticky-source-top', `${clippedSource}px`)
+  } else {
+    source.style.removeProperty('--sticky-source-top')
+  }
+  summary.style.setProperty('--sticky-summary-bottom', `${clippedSummary}px`)
+}
 
 export function StickyPrompt({
   end,
@@ -52,7 +80,7 @@ export function StickyPrompt({
   const jumpTarget = useRef<number | null>(null)
   const stopJump = useRef<(() => void) | null>(null)
   const jumpFocus = useRef<HTMLElement | null>(null)
-  const handoffLift = useMotionValue(0)
+  const summary = useRef<HTMLDivElement>(null)
   const wide = useIsWidePhoneFirst()
   const followingRef = useRef(following)
   followingRef.current = following
@@ -65,7 +93,6 @@ export function StickyPrompt({
     let frame = 0
     const publish = (next: number | null) => {
       if (next === measuredOwner.current) return
-      handoffLift.set(0)
       const previous = measuredOwner.current
       measuredOwner.current = next
       setOwner(next)
@@ -94,10 +121,8 @@ export function StickyPrompt({
           ? line + STICKY_HYSTERESIS
           : line - STICKY_HYSTERESIS
       const bottom = found?.getBoundingClientRect().bottom ?? Infinity
-      if (at !== null && at === measuredOwner.current && !reducedMotion()) {
-        const progress =
-          1 - Math.max(0, Math.min(1, (threshold - bottom) / HANDOFF_RANGE))
-        handoffLift.set(-6 * progress)
+      if (found && found.hasAttribute('data-sticky-source')) {
+        measureHandoff(found, summary.current, threshold)
       }
       publish(bottom <= threshold ? at : null)
     }
@@ -111,7 +136,7 @@ export function StickyPrompt({
       cancelAnimationFrame(frame)
     }
     // re-measure when the thread changes, pin state flips, or wide scroller swaps
-  }, [end, messages.length, start, following, wide, handoffLift])
+  }, [end, messages.length, start, following, wide])
 
   useEffect(() => () => stopJump.current?.(), [])
 
@@ -132,9 +157,21 @@ export function StickyPrompt({
     }
     const original = end.current
       ?.closest('.overflow-y-auto')
-      ?.querySelector(`[data-user-at="${visibleOwner}"]`)
+      ?.querySelector<HTMLElement>(`[data-user-at="${visibleOwner}"]`)
     original?.setAttribute('data-sticky-source', '')
-    return () => original?.removeAttribute('data-sticky-source')
+    if (original) {
+      measureHandoff(
+        original,
+        summary.current,
+        (box.current?.getBoundingClientRect().top ?? 0) +
+          BAR +
+          STICKY_HYSTERESIS,
+      )
+    }
+    return () => {
+      original?.removeAttribute('data-sticky-source')
+      original?.style.removeProperty('--sticky-source-top')
+    }
   }, [end, messages, visibleOwner])
 
   const jump = (keyboard: boolean) => {
@@ -144,7 +181,6 @@ export function StickyPrompt({
     if (!el || !node) return
     stopJump.current?.()
     jumpTarget.current = owner
-    handoffLift.set(0)
     const pinTop = box.current?.getBoundingClientRect().top ?? 0
     const top = Math.max(
       0,
@@ -199,6 +235,7 @@ export function StickyPrompt({
       } else if (Math.abs(el.scrollTop - top) <= 2) {
         finish(true)
       } else {
+        measureHandoff(node, summary.current, pinTop + BAR + STICKY_HYSTERESIS)
         frame = requestAnimationFrame(measureArrival)
       }
     }
@@ -218,9 +255,9 @@ export function StickyPrompt({
       className="sticky top-[calc(env(safe-area-inset-top)+var(--session-head,0px))] z-20 -mb-2 h-0 md:top-0"
     >
       {text ? (
-        <m.div
-          className="absolute inset-x-0 top-0 pt-1"
-          style={{ y: handoffLift }}
+        <div
+          ref={summary}
+          className="sticky-summary absolute inset-x-0 top-0 pt-1"
         >
           <Button
             variant="plain"
@@ -248,7 +285,7 @@ export function StickyPrompt({
               {text}
             </m.span>
           </Button>
-        </m.div>
+        </div>
       ) : null}
     </div>
   )

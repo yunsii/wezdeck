@@ -131,13 +131,84 @@ describe('Opening a session lands on a long latest reply only when newly done', 
       const original = demo.locator('[data-user-at][data-sticky-source]')
       expect(await original.count()).toBe(1)
       expect(
-        await original.evaluate((node) => getComputedStyle(node).visibility),
-      ).toBe('hidden')
+        await original.evaluate((node) => getComputedStyle(node).clipPath),
+      ).toContain('inset(')
       expect(
         await sticky.evaluate(
           (node) => getComputedStyle(node.parentElement!).backgroundColor,
         ),
       ).toBe('rgba(0, 0, 0, 0)')
+      const handoff = await original.evaluate(async (node) => {
+        const scroll = node.closest<HTMLElement>('.overflow-y-auto')!
+        const summary = scroll.querySelector(
+          '[data-testid=sticky-prompt]',
+        )!.parentElement!
+        const savedTop = scroll.scrollTop
+        scroll.style.overflowAnchor = 'none'
+        const extraLines = document.createElement('span')
+        extraLines.textContent =
+          '\n补充手机窄屏时的行为。\n最后说明怎么回到最新消息。'
+        node.append(extraLines)
+        const nextPaint = () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          )
+        await nextPaint()
+        const sample = async (overlap: number) => {
+          scroll.scrollTo({
+            top:
+              scroll.scrollTop +
+              node.getBoundingClientRect().bottom -
+              summary.getBoundingClientRect().top -
+              overlap,
+            behavior: 'instant',
+          })
+          await new Promise<void>((resolve) =>
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() =>
+                requestAnimationFrame(() => resolve()),
+              ),
+            ),
+          )
+          const summaryBottomInset = parseFloat(
+            getComputedStyle(summary).getPropertyValue(
+              '--sticky-summary-bottom',
+            ),
+          )
+          const sourceTopInset = parseFloat(
+            getComputedStyle(node).getPropertyValue('--sticky-source-top'),
+          )
+          return {
+            actualOverlap:
+              node.getBoundingClientRect().bottom -
+              summary.getBoundingClientRect().top,
+            height: node.getBoundingClientRect().height,
+            summaryBottomInset,
+            sourceTopInset,
+            gap:
+              node.getBoundingClientRect().top +
+              sourceTopInset -
+              (summary.getBoundingClientRect().bottom - summaryBottomInset),
+          }
+        }
+        const first = await sample(32)
+        const next = await sample(44)
+        extraLines.remove()
+        scroll.scrollTo({ top: savedTop, behavior: 'instant' })
+        scroll.style.removeProperty('overflow-anchor')
+        return { first, next }
+      })
+      expect(handoff.first.height).toBeGreaterThan(70)
+      expect(handoff.next.height).toBe(handoff.first.height)
+      expect(handoff.first.summaryBottomInset).toBeGreaterThan(0)
+      expect(
+        handoff.next.summaryBottomInset,
+        JSON.stringify(handoff),
+      ).toBeGreaterThan(handoff.first.summaryBottomInset)
+      expect(Math.abs(handoff.first.gap), JSON.stringify(handoff)).toBeLessThan(
+        1,
+      )
+      expect(Math.abs(handoff.next.gap)).toBeLessThan(1)
       await sticky.focus()
       await page.keyboard.press('Enter')
       const target = demo.locator('[data-user-at].chat-flash')

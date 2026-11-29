@@ -144,9 +144,13 @@
   animation: chat-settle var(--motion-medium) var(--ease-standard);
 }
 
-/* A pinned summary stands in for its original bubble until handoff. */
+/* Both clips use the same edge, measured in the same scroll frame. */
+.sticky-summary {
+  clip-path: inset(0 0 var(--sticky-summary-bottom, 0px) 0);
+}
+
 [data-sticky-source] {
-  visibility: hidden;
+  clip-path: inset(var(--sticky-source-top, 100%) 0 0);
 }
 
 /* Jumped-to message (sticky prompt): an inset ring that fades out. */

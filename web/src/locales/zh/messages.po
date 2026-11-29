@@ -2413,7 +2413,7 @@ msgstr "验证后迭代"
 msgid "joins the current turn"
 msgstr "插入当前这一轮"
 
-#: src/features/chat-sticky.tsx:230
+#: src/features/chat-sticky.tsx:267
 msgid "Jump to your message: {text}"
 msgstr "跳到你的消息：{text}"
 
