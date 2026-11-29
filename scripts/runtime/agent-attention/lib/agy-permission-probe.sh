@@ -79,26 +79,7 @@ sys.exit(0 if (has_yes and (has_no or has_header)) else 1)
 PY
 }
 
-# True when both tmux-focus and WezTerm live-panes agree the user is looking at
-# this pane right now (matches emit.sh focus-skip rules so we never escalate a
-# focused pane to waiting and let focus-ack forget its running row).
-agy_probe_pane_is_focused() {
-  local sock="$1" sess="$2" pane="$3" wp="$4"
-  [[ -n "$sock" && -n "$sess" && -n "$pane" && -n "$wp" ]] || return 1
-  local state_path base_dir safe_socket safe_session focus_file live_panes
-  state_path="$(attention_state_path)"
-  base_dir="${state_path%/*}"
-  safe_socket="${sock//\//_}"
-  safe_session="${sess#\$}"
-  focus_file="$base_dir/tmux-focus/${safe_socket}__${safe_session}.txt"
-  live_panes="$base_dir/live-panes.json"
-  local tmux_focused="" wez_focused=""
-  [[ -f "$focus_file" ]] && tmux_focused="$(tr -d ' \n\r\t' <"$focus_file" 2>/dev/null || printf '')"
-  [[ -s "$live_panes" ]] && wez_focused="$(jq -r '.focused_wezterm_pane_id // "" | tostring' "$live_panes" 2>/dev/null || printf '')"
-  [[ -n "$tmux_focused" && "$tmux_focused" == "$pane" && -n "$wez_focused" && "$wez_focused" == "$wp" ]]
-}
-
-# Scan live running Agy entries and escalate unfocused panes showing a
+# Scan live running Agy entries and escalate panes showing a
 # confirmation menu to waiting/permission_prompt.
 agy_reconcile_permission_prompts() {
   local repo_root="${1:-}"
@@ -132,9 +113,6 @@ agy_reconcile_permission_prompts() {
   local sid wp sock sess win pane branch win_name screen watcher watcher_safe
   while IFS=$'\x1f' read -r sid wp sock sess win pane branch win_name; do
     [[ -n "$sid" && -n "$sock" && -n "$pane" ]] || continue
-    if agy_probe_pane_is_focused "$sock" "$sess" "$pane" "$wp"; then
-      continue
-    fi
     screen="$(tmux -S "$sock" capture-pane -p -J -t "$pane" -S -30 2>/dev/null || true)"
     [[ -n "$screen" ]] || continue
     if ! agy_screen_has_permission_prompt "$screen"; then
