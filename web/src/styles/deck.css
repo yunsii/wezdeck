@@ -146,11 +146,18 @@ html[data-theme='dark'] [data-deck] {
   background: var(--brand-soft);
   box-shadow: inset 0 -2px 0 var(--brand-running);
 }
-.composer-picker {
-  border-block: 1px solid var(--brand-edge);
-}
 .composer-picker [role='option'] {
   transition: background-color var(--motion-short) var(--ease-standard);
+}
+.composer-picker [role='option']:hover {
+  background-color: var(--brand-soft);
+}
+.composer-picker [aria-selected='true'] {
+  background-color: color-mix(
+    in srgb,
+    var(--brand-running) 15%,
+    var(--brand-surface)
+  );
 }
 
 html[data-theme='dark'] .key-press:active {

@@ -1130,7 +1130,7 @@ msgstr "Command sent: {command}"
 msgid "Commands"
 msgstr "Commands"
 
-#: src/features/session-skills.tsx:114
+#: src/features/session-skills.tsx:111
 msgid "Commands and skills"
 msgstr "Commands and skills"
 
@@ -2584,7 +2584,7 @@ msgstr "Loading WSL tasks…"
 #: src/features/session-git.tsx:372
 #: src/features/session-header.tsx:307
 #: src/features/session-skeleton.tsx:20
-#: src/features/session-skills.tsx:233
+#: src/features/session-skills.tsx:227
 #: src/features/session-worktree-manager.tsx:382
 #: src/features/tickets-view.tsx:251
 msgid "Loading…"
@@ -3166,7 +3166,7 @@ msgid "Nothing is waiting on you. Replies and failed runs show up here."
 msgstr "Nothing is waiting on you. Replies and failed runs show up here."
 
 #: src/features/session-new-panels.tsx:172
-#: src/features/session-skills.tsx:236
+#: src/features/session-skills.tsx:230
 #: src/features/session-worktree-manager.tsx:401
 msgid "Nothing matches"
 msgstr "Nothing matches"
@@ -3721,7 +3721,7 @@ msgstr "Recall the last sent message (when empty)"
 msgid "Recent commits"
 msgstr "Recent commits"
 
-#: src/features/composer-suggest-list.tsx:97
+#: src/features/composer-suggest-list.tsx:88
 msgid "Recent sent messages"
 msgstr "Recent sent messages"
 
@@ -3904,7 +3904,7 @@ msgstr "Reply and continue"
 msgid "Repo filter"
 msgstr "Repo filter"
 
-#: src/features/composer-suggest-list.tsx:39
+#: src/features/composer-suggest-list.tsx:36
 #: src/features/session-header.tsx:325
 #: src/features/session-tickets.tsx:218
 msgid "Repo tickets"
@@ -4401,7 +4401,7 @@ msgstr "Search links"
 msgid "Search links…"
 msgstr "Search links…"
 
-#: src/features/session-skills.tsx:226
+#: src/features/session-skills.tsx:220
 msgid "Search name or description"
 msgstr "Search name or description"
 
@@ -4414,7 +4414,7 @@ msgstr "Search or filter the list"
 msgid "Search sessions"
 msgstr "Search sessions"
 
-#: src/features/session-skills.tsx:227
+#: src/features/session-skills.tsx:221
 msgid "Search skills"
 msgstr "Search skills"
 
@@ -4446,8 +4446,8 @@ msgstr "Select repository"
 
 #: src/features/console-keys.tsx:109
 #: src/features/console-me.tsx:197
-#: src/features/message-composer.tsx:400
-#: src/features/message-composer.tsx:402
+#: src/features/message-composer.tsx:401
+#: src/features/message-composer.tsx:403
 #: src/features/ticket-manager-panel.tsx:132
 msgid "Send"
 msgstr "Send"
@@ -4687,15 +4687,15 @@ msgid "Size"
 msgstr "Size"
 
 #: src/features/session-composer-tools.tsx:166
-#: src/features/session-skills.tsx:174
+#: src/features/session-skills.tsx:168
 msgid "Skills"
 msgstr "Skills"
 
-#: src/features/session-skills.tsx:213
+#: src/features/session-skills.tsx:207
 msgid "Skills · {count}"
 msgstr "Skills · {count}"
 
-#: src/features/session-skills.tsx:169
+#: src/features/session-skills.tsx:163
 msgid "Skills this agent was given"
 msgstr "Skills this agent was given"
 
@@ -5141,7 +5141,7 @@ msgstr "Theme"
 msgid "Thinking"
 msgstr "Thinking"
 
-#: src/features/session-skills.tsx:236
+#: src/features/session-skills.tsx:230
 msgid "This agent lists no skills yet"
 msgstr "This agent lists no skills yet"
 
@@ -5871,7 +5871,7 @@ msgstr "What the target repository should do"
 msgid "What the terminal shows"
 msgstr "What the terminal shows"
 
-#: src/features/session-skills.tsx:220
+#: src/features/session-skills.tsx:214
 msgid "What this session's agent was given, read from its own record. Tap one to put it in the message; type {trigger} in the message to complete."
 msgstr "What this session's agent was given, read from its own record. Tap one to put it in the message; type {trigger} in the message to complete."
 

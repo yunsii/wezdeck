@@ -241,7 +241,7 @@ export function ComposerBox({
         placeholder={t`Message`}
         writable={writable}
         blocked={blocked}
-        topSlot={complete.list ?? suggest.list}
+        picker={complete.list ?? suggest.list}
         inputProps={{
           ...complete.inputProps,
           role: complete.list || suggest.open ? 'combobox' : undefined,

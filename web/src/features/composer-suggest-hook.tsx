@@ -144,7 +144,14 @@ export function useComposerSuggestions(
 
   const key = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (!open) return false
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return false
+    if (
+      event.nativeEvent.isComposing ||
+      event.keyCode === 229 ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey
+    )
+      return false
     const count = mode === 'ticket' ? ticketItems.length : sentItems.length
     if (count === 0) return false
 
@@ -186,19 +193,21 @@ export function useComposerSuggestions(
 
   const track = (position: number | null) => setCaret(position ?? -1)
 
+  const selected = Math.min(
+    active,
+    (mode === 'ticket' ? ticketItems.length : sentItems.length) - 1,
+  )
   const list =
     open && mode === 'ticket' ? (
       <TicketSuggestList
         items={ticketItems}
-        active={active}
-        onHover={setActive}
+        active={selected}
         onPick={(item) => void pickTicket(item, 'tap')}
       />
     ) : open && mode === 'sent' ? (
       <SentSuggestList
         items={sentItems}
-        active={active}
-        onHover={setActive}
+        active={selected}
         onPick={(item) => pickSent(item, 'tap')}
       />
     ) : null
@@ -208,6 +217,6 @@ export function useComposerSuggestions(
     key,
     track,
     list,
-    active,
+    active: selected,
   }
 }

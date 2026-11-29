@@ -219,7 +219,7 @@ export function MessageComposer({
   writable,
   blocked = false,
   leadingSlot,
-  topSlot,
+  picker,
   inputProps,
   onChangeTrack,
   onExtraKeyDown,
@@ -235,7 +235,7 @@ export function MessageComposer({
   writable: boolean
   blocked?: boolean
   leadingSlot?: ReactNode
-  topSlot?: ReactNode
+  picker?: ReactNode
   inputProps?: Record<string, unknown>
   onChangeTrack?: (caret: number) => void
   onExtraKeyDown?: (event: KeyboardEvent<HTMLTextAreaElement>) => boolean
@@ -273,7 +273,6 @@ export function MessageComposer({
 
   return (
     <>
-      {topSlot}
       <PickedImages composer={draft} />
       {draft.progress ? (
         <p role="status" className="px-1 text-meta text-brand-muted">
@@ -288,6 +287,7 @@ export function MessageComposer({
         // never strobes the status bar on focus.
         className="relative flex min-h-12 transform-gpu items-center rounded-3xl bg-brand-surface p-1"
       >
+        {picker}
         {leadingSlot}
         <label htmlFor={inputId} className="sr-only">
           {label}
@@ -299,6 +299,7 @@ export function MessageComposer({
           {...inputProps}
           value={draft.text}
           onFocus={(event) => {
+            onChangeTrack?.(event.currentTarget.selectionStart)
             if (wide && !isSoftKeyboardOpen()) return
             const form = event.currentTarget.form
             setTimeout(() => form?.scrollIntoView({ block: 'end' }), 300)

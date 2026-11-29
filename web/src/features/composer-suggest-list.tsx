@@ -4,7 +4,7 @@ import { useLingui } from '@lingui/react/macro'
 import { History, ImageIcon, Ticket } from 'lucide-react'
 
 import { Button } from '#/components/ui/button'
-import { cn } from '#/lib/utils'
+import { ComposerPicker } from './composer-picker'
 import type { SentSuggestion, TicketSuggestion } from './composer-suggest'
 
 function compactTime(ms: number) {
@@ -24,21 +24,18 @@ export function TicketSuggestList({
   items,
   active,
   onPick,
-  onHover,
 }: {
   items: Array<TicketSuggestion>
   active: number
   onPick: (item: TicketSuggestion) => void
-  onHover: (index: number) => void
 }) {
   const { t } = useLingui()
   return (
-    <div
-      role="listbox"
+    <ComposerPicker
       id="composer-suggestions"
-      aria-label={t`Repo tickets`}
-      data-testid="composer-ticket-suggestions"
-      className="composer-picker grid max-h-64 gap-0.5 overflow-y-auto bg-brand-surface p-1.5"
+      label={t`Repo tickets`}
+      testId="composer-ticket-suggestions"
+      active={active}
     >
       {items.map((item, index) => (
         <Button
@@ -49,13 +46,10 @@ export function TicketSuggestList({
           role="option"
           type="button"
           aria-selected={index === active}
+          tabIndex={-1}
           onMouseDown={(event) => event.preventDefault()}
-          onMouseEnter={() => onHover(index)}
           onClick={() => onPick(item)}
-          className={cn(
-            'grid min-h-10 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-xl px-2.5 py-1.5 text-left',
-            index === active ? 'bg-brand-soft' : 'hover:bg-brand-soft/60',
-          )}
+          className="grid min-h-10 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-lg px-2.5 py-1.5 text-left"
         >
           <Ticket size={14} aria-hidden className="shrink-0 text-brand-muted" />
           <span className="grid min-w-0">
@@ -74,7 +68,7 @@ export function TicketSuggestList({
           ) : null}
         </Button>
       ))}
-    </div>
+    </ComposerPicker>
   )
 }
 
@@ -82,21 +76,18 @@ export function SentSuggestList({
   items,
   active,
   onPick,
-  onHover,
 }: {
   items: Array<SentSuggestion>
   active: number
   onPick: (item: SentSuggestion) => void
-  onHover: (index: number) => void
 }) {
   const { t } = useLingui()
   return (
-    <div
-      role="listbox"
+    <ComposerPicker
       id="composer-suggestions"
-      aria-label={t`Recent sent messages`}
-      data-testid="composer-sent-suggestions"
-      className="composer-picker grid max-h-56 gap-0.5 overflow-y-auto bg-brand-surface p-1.5"
+      label={t`Recent sent messages`}
+      testId="composer-sent-suggestions"
+      active={active}
     >
       {items.map((item, index) => {
         const oneLine = item.text.replace(/\s+/g, ' ').trim()
@@ -110,13 +101,10 @@ export function SentSuggestList({
             role="option"
             type="button"
             aria-selected={index === active}
+            tabIndex={-1}
             onMouseDown={(event) => event.preventDefault()}
-            onMouseEnter={() => onHover(index)}
             onClick={() => onPick(item)}
-            className={cn(
-              'grid min-h-9 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-xl px-2.5 py-1.5 text-left',
-              index === active ? 'bg-brand-soft' : 'hover:bg-brand-soft/60',
-            )}
+            className="grid min-h-10 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-lg px-2.5 py-1.5 text-left"
           >
             <History
               size={13}
@@ -144,6 +132,6 @@ export function SentSuggestList({
           </Button>
         )
       })}
-    </div>
+    </ComposerPicker>
   )
 }

@@ -13,7 +13,7 @@ import { Input } from '#/components/ui/input'
 import { Sheet } from '#/components/ui/sheet'
 import { Button } from '#/components/ui/button'
 import { hostRead } from '#/lib/runtime-client'
-import { cn } from '#/lib/utils'
+import { ComposerPicker } from './composer-picker'
 import {
   AGY_COMMANDS,
   CLAUDE_COMMANDS,
@@ -98,22 +98,19 @@ export function CompletionList({
   items,
   active,
   onPick,
-  onHover,
 }: {
   items: Array<Completion>
   active: number
   onPick: (item: Completion) => void
-  onHover: (index: number) => void
 }) {
   const { t } = useLingui()
   const labels = useOriginLabels()
   return (
-    <div
-      role="listbox"
+    <ComposerPicker
       id="composer-completions"
-      aria-label={t`Commands and skills`}
-      data-testid="composer-completions"
-      className="composer-picker grid max-h-72 gap-0.5 overflow-y-auto bg-brand-surface p-1.5"
+      label={t`Commands and skills`}
+      testId="composer-completions"
+      active={active}
     >
       {items.map((item, index) => (
         <Button
@@ -125,12 +122,9 @@ export function CompletionList({
           aria-selected={index === active}
           tabIndex={-1}
           onMouseDown={(event) => event.preventDefault()}
-          onMouseEnter={() => onHover(index)}
           onClick={() => onPick(item)}
-          className={cn(
-            'grid gap-0.5 rounded-xl px-3 py-2 text-left',
-            index === active && 'bg-brand-deck',
-          )}
+          size="none"
+          className="grid min-h-10 gap-0.5 rounded-lg px-2.5 py-1.5 text-left"
         >
           <span className="flex min-w-0 items-baseline justify-between gap-3">
             <span className="truncate font-mono text-caption">
@@ -147,7 +141,7 @@ export function CompletionList({
           ) : null}
         </Button>
       ))}
-    </div>
+    </ComposerPicker>
   )
 }
 

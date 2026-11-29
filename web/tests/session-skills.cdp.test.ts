@@ -1,5 +1,5 @@
 // covers: web/src/features/session-skills.tsx
-// covers: web/src/features/composer-complete.tsx
+// covers: web/src/features/composer-complete.tsx web/src/features/composer-picker.tsx
 // covers: web/src/features/skill-complete.ts
 // covers: web/src/features/console-interactions-skills.tsx
 import { chromium } from '@playwright/test'
@@ -53,6 +53,44 @@ describe('Skills and / completion', () => {
     // a path is not a command: no list
     await page.keyboard.type('src/lib')
     expect(await list.count()).toBe(0)
+  })
+
+  it('floats above the input and scrolls the selected option into view', async () => {
+    const touch = await browser.newPage({
+      viewport: { width: 390, height: 640 },
+      hasTouch: true,
+    })
+    try {
+      await touch.goto(`${base}/zh/console/me/interactions#skills`)
+      const input = touch.getByTestId('skills-demo-input')
+      await input.evaluate((el) => el.scrollIntoView({ block: 'end' }))
+      await input.tap()
+      const before = await input.boundingBox()
+      await touch.keyboard.type('/')
+      const list = touch.getByTestId('composer-completions')
+      await list.waitFor()
+      const panel = (await list.boundingBox())!
+      expect(await input.boundingBox()).toEqual(before)
+      expect(panel.y).toBeGreaterThanOrEqual(0)
+      expect(panel.y + panel.height).toBeLessThan(before!.y)
+      await touch.keyboard.press('ArrowUp')
+      const option = list.getByRole('option', { selected: true })
+      const selected = (await option.boundingBox())!
+      expect(selected.y).toBeGreaterThanOrEqual(panel.y)
+      expect(selected.y + selected.height).toBeLessThanOrEqual(
+        panel.y + panel.height,
+      )
+      expect(await list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
+      const value = (await option.innerText()).split('\n')[0]
+      await option.tap()
+      await expect.poll(() => input.inputValue()).toBe(`${value} `)
+      await list.waitFor({ state: 'detached' })
+      expect(await input.evaluate((el) => document.activeElement === el)).toBe(
+        true,
+      )
+    } finally {
+      await touch.close()
+    }
   })
 
   it('Esc closes the list for that token only', async () => {

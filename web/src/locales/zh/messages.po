@@ -1130,7 +1130,7 @@ msgstr "已发送命令 {command}"
 msgid "Commands"
 msgstr "命令"
 
-#: src/features/session-skills.tsx:114
+#: src/features/session-skills.tsx:111
 msgid "Commands and skills"
 msgstr "命令与能力"
 
@@ -2584,7 +2584,7 @@ msgstr "正在加载 WSL 任务…"
 #: src/features/session-git.tsx:372
 #: src/features/session-header.tsx:307
 #: src/features/session-skeleton.tsx:20
-#: src/features/session-skills.tsx:233
+#: src/features/session-skills.tsx:227
 #: src/features/session-worktree-manager.tsx:382
 #: src/features/tickets-view.tsx:251
 msgid "Loading…"
@@ -3166,7 +3166,7 @@ msgid "Nothing is waiting on you. Replies and failed runs show up here."
 msgstr "现在没有等你处理的工单。需要你回复或运行失败的会出现在这里。"
 
 #: src/features/session-new-panels.tsx:172
-#: src/features/session-skills.tsx:236
+#: src/features/session-skills.tsx:230
 #: src/features/session-worktree-manager.tsx:401
 msgid "Nothing matches"
 msgstr "没有匹配项"
@@ -3721,7 +3721,7 @@ msgstr "回填上一条已发送消息（输入框为空时）"
 msgid "Recent commits"
 msgstr "最近提交"
 
-#: src/features/composer-suggest-list.tsx:97
+#: src/features/composer-suggest-list.tsx:88
 msgid "Recent sent messages"
 msgstr "最近已发消息"
 
@@ -3904,7 +3904,7 @@ msgstr "回复并继续"
 msgid "Repo filter"
 msgstr "仓库筛选"
 
-#: src/features/composer-suggest-list.tsx:39
+#: src/features/composer-suggest-list.tsx:36
 #: src/features/session-header.tsx:325
 #: src/features/session-tickets.tsx:218
 msgid "Repo tickets"
@@ -4401,7 +4401,7 @@ msgstr "搜索外链"
 msgid "Search links…"
 msgstr "搜索外链…"
 
-#: src/features/session-skills.tsx:226
+#: src/features/session-skills.tsx:220
 msgid "Search name or description"
 msgstr "搜索名称或描述"
 
@@ -4414,7 +4414,7 @@ msgstr "搜索或筛选列表"
 msgid "Search sessions"
 msgstr "搜索会话"
 
-#: src/features/session-skills.tsx:227
+#: src/features/session-skills.tsx:221
 msgid "Search skills"
 msgstr "搜索能力"
 
@@ -4446,8 +4446,8 @@ msgstr "选择仓库"
 
 #: src/features/console-keys.tsx:109
 #: src/features/console-me.tsx:197
-#: src/features/message-composer.tsx:400
-#: src/features/message-composer.tsx:402
+#: src/features/message-composer.tsx:401
+#: src/features/message-composer.tsx:403
 #: src/features/ticket-manager-panel.tsx:132
 msgid "Send"
 msgstr "发送"
@@ -4687,15 +4687,15 @@ msgid "Size"
 msgstr "大小"
 
 #: src/features/session-composer-tools.tsx:166
-#: src/features/session-skills.tsx:174
+#: src/features/session-skills.tsx:168
 msgid "Skills"
 msgstr "能力"
 
-#: src/features/session-skills.tsx:213
+#: src/features/session-skills.tsx:207
 msgid "Skills · {count}"
 msgstr "能力 · {count}"
 
-#: src/features/session-skills.tsx:169
+#: src/features/session-skills.tsx:163
 msgid "Skills this agent was given"
 msgstr "这个 agent 加载的能力"
 
@@ -5141,7 +5141,7 @@ msgstr "主题"
 msgid "Thinking"
 msgstr "思考"
 
-#: src/features/session-skills.tsx:236
+#: src/features/session-skills.tsx:230
 msgid "This agent lists no skills yet"
 msgstr "这个 agent 还没有列出能力"
 
@@ -5871,7 +5871,7 @@ msgstr "目标仓库需要完成的事情"
 msgid "What the terminal shows"
 msgstr "终端画面"
 
-#: src/features/session-skills.tsx:220
+#: src/features/session-skills.tsx:214
 msgid "What this session's agent was given, read from its own record. Tap one to put it in the message; type {trigger} in the message to complete."
 msgstr "这个会话的 agent 实际加载的能力，读自它自己的记录。点一项放进消息；在输入框里输入 {trigger} 可补全。"
 

@@ -1,7 +1,7 @@
 // 交互调试 › 能力与 / 补全: the composer's 能力 chip and sheet and the `/`
 // completion on sample data (no host read), so agents verify them headless
 // (tests/session-skills.cdp.test.ts).
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { Textarea } from '#/components/ui/textarea'
 import { useSkillCompletion } from './composer-complete'
@@ -44,30 +44,37 @@ export const SAMPLE_SKILLS: SkillsReply = {
 
 export function SkillsDemo() {
   const [text, setText] = useState('')
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
   const complete = useSkillCompletion(
-    { id: 'sample', text, setText },
+    { id: 'sample', text, setText, textareaRef },
     { agent: 'claude', skills_rev: SAMPLE_SKILLS.rev },
     SAMPLE_SKILLS,
   )
   return (
     <div data-testid="skills-demo" className="grid gap-1.5">
-      {complete.list}
       <div className="flex">{complete.chip}</div>
       {complete.sheet}
-      <Textarea
-        data-testid="skills-demo-input"
-        {...complete.inputProps}
-        value={text}
-        rows={1}
-        placeholder="输入 / 试试"
-        onChange={(event) => {
-          setText(event.target.value)
-          complete.track(event.target.selectionStart)
-        }}
-        onKeyDown={(event) => {
-          complete.key(event)
-        }}
-      />
+      <div className="relative">
+        {complete.list}
+        <Textarea
+          ref={textareaRef}
+          onFocus={(event) =>
+            complete.track(event.currentTarget.selectionStart)
+          }
+          data-testid="skills-demo-input"
+          {...complete.inputProps}
+          value={text}
+          rows={1}
+          placeholder="输入 / 试试"
+          onChange={(event) => {
+            setText(event.target.value)
+            complete.track(event.target.selectionStart)
+          }}
+          onKeyDown={(event) => {
+            complete.key(event)
+          }}
+        />
+      </div>
     </div>
   )
 }

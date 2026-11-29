@@ -2,7 +2,7 @@
 // session-composer.tsx: the hook hands back ready elements and the props the
 // textarea needs. Matching and text edits are skill-complete.ts; the list,
 // chip and sheet are session-skills.tsx.
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 
 import { trace } from '#/lib/client-trace'
 import { insertTokens } from './composer-tokens'
@@ -27,7 +27,7 @@ import type { Completion, SkillsReply } from './skill-complete'
  * has not dismissed that token; ↑ ↓ move, Tab / Enter pick, Esc closes.
  */
 export function useSkillCompletion(
-  composer: Pick<Composer, 'id' | 'text' | 'setText'>,
+  composer: Pick<Composer, 'id' | 'text' | 'setText' | 'textareaRef'>,
   session: { agent?: string; skills_rev?: string } | undefined,
   /** 交互调试: this list instead of reading the host */
   sample?: SkillsReply,
@@ -42,7 +42,6 @@ export function useSkillCompletion(
   )
   const reply = sample ?? query.data
   const entries = useCompletions(agent ? reply : undefined, agent)
-  const ref = useRef<HTMLTextAreaElement>(null)
   // -1: the input is not focused (no list)
   const [caret, setCaret] = useState(-1)
   const [active, setActive] = useState(0)
@@ -63,7 +62,7 @@ export function useSkillCompletion(
   }
   const focusAt = (position: number) =>
     requestAnimationFrame(() => {
-      const field = ref.current
+      const field = composer.textareaRef.current
       if (!field) return
       field.focus()
       field.setSelectionRange(position, position)
@@ -88,7 +87,14 @@ export function useSkillCompletion(
   }
   const key = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (!items.length) return false
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return false
+    if (
+      event.nativeEvent.isComposing ||
+      event.keyCode === 229 ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey
+    )
+      return false
     const move = (step: number) => {
       event.preventDefault()
       setActive((index) => (index + step + items.length) % items.length)
@@ -119,17 +125,17 @@ export function useSkillCompletion(
     }
   }
   const open = items.length > 0
+  const selected = Math.min(active, items.length - 1)
   const track = (position: number | null) => setCaret(position ?? -1)
   return {
     key,
-    /** the textarea's ref, combobox state and caret tracking */
+    /** the textarea's combobox state and caret tracking */
     inputProps: {
-      ref,
       role: open ? 'combobox' : undefined,
       'aria-expanded': open ? true : undefined,
       'aria-controls': open ? 'composer-completions' : undefined,
       'aria-activedescendant': open
-        ? `composer-completion-${active}`
+        ? `composer-completion-${selected}`
         : undefined,
       onSelect: (event: React.SyntheticEvent<HTMLTextAreaElement>) =>
         track(event.currentTarget.selectionStart),
@@ -140,8 +146,7 @@ export function useSkillCompletion(
     list: open ? (
       <CompletionList
         items={items}
-        active={active}
-        onHover={setActive}
+        active={selected}
         onPick={(item) => pick(item, 'tap')}
       />
     ) : null,
