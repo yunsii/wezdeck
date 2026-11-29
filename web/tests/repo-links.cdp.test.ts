@@ -165,7 +165,9 @@ describe('Repository links sheet', () => {
         .filter({ has: fixturePage.getByTestId('repo-links-button') })
         .first()
       await heading.waitFor()
-      expect((await heading.boundingBox())?.height).toBe(loadingHeader)
+      await expect
+        .poll(async () => (await heading.boundingBox())?.height)
+        .toBe(loadingHeader)
       const row = fixturePage.locator('[data-session="repo-fixture"]')
       await expect
         .poll(async () => (await row.boundingBox())?.height)
