@@ -22,7 +22,10 @@ export WEZDECK_REPO="$TEST_ROOT/config"
 mkdir -p "$WEZDECK_REPO/config" "$TEST_ROOT/main"
 printf 'WT_PROVIDER_AGENT_PROFILE_CODEX_RESUME_COMMAND=%s\n' "$TEST_SHIM_DIR/codex 300" \
   > "$WEZDECK_REPO/config/worktree-task.env"
+printf 'WT_PROVIDER_AGENT_PROFILE_CLAUDE_KIMI_RESUME_COMMAND=%s\n' "$TEST_SHIM_DIR/claude 300" \
+  >> "$WEZDECK_REPO/config/worktree-task.env"
 cp /bin/sleep "$TEST_SHIM_DIR/codex"
+cp /bin/sleep "$TEST_SHIM_DIR/claude"
 git -C "$TEST_ROOT/main" init -q
 git -C "$TEST_ROOT/main" config user.email test@example.com
 git -C "$TEST_ROOT/main" config user.name test
@@ -78,6 +81,11 @@ tmux_worktree_set_window_metadata "$kimi_window" managed_primary "$TEST_ROOT/lin
 kimi_pane="$(tmux list-panes -t "$kimi_window" -F '#{pane_id}' | head -n 1)"
 tmux set-option -p -t "$kimi_pane" @wezterm_pane_role agent-cli:claude_kimi
 agent_session_pin_pane "$kimi_pane" "$kimi_sid" claude "$TEST_ROOT/linked"
+duplicate_window="$(tmux new-window -d -P -F '#{window_id}' -t "$session:" -n linked-kimi-duplicate -c "$TEST_ROOT/linked" 'exec bash')"
+tmux_worktree_set_window_metadata "$duplicate_window" managed_primary "$TEST_ROOT/linked" linked-kimi-duplicate 'exec bash' managed_two_pane
+duplicate_pane="$(tmux list-panes -t "$duplicate_window" -F '#{pane_id}' | head -n 1)"
+tmux set-option -p -t "$duplicate_pane" @wezterm_pane_role agent-cli:claude_kimi
+agent_session_pin_pane "$duplicate_pane" "$kimi_sid" claude "$TEST_ROOT/linked"
 tmux select-window -t "$second"
 tmux new-session -d -s wezdeck_recovered_example -n recovered -c "$TEST_ROOT/linked" 'exec sleep 300'
 agent_session_pin_put "$TEST_ROOT/linked" primary sid-cold codex
@@ -85,22 +93,42 @@ printf '%s\n' '{"version":1,"rev":1,"entries":{"sid-cold":{"session_id":"sid-col
   > "$WEZDECK_ATTENTION_STATE_PATH"
 
 persist="$SCRIPT_DIR/../../../scripts/runtime/tmux-session-persist.sh"
+mkdir -p "$HOME/.config/wezdeck/agent-profiles"
+printf '%s\n' '{"disabled":true}' > "$HOME/.config/wezdeck/agent-profiles/claude_kimi.json"
 bash "$persist" save
-tmux_test_assert_eq 5 "$(jq '.sessions[0].windows | length' "$WEZDECK_TMUX_SESSIONS_FILE")" 'snapshot must contain same-root debug and shell windows'
+tmux_test_assert_eq shell "$(jq -r '.sessions[0].windows[] | select(.name == "linked-kimi") | .panes[0].kind' "$WEZDECK_TMUX_SESSIONS_FILE")" \
+  'disabled profile remains a shell on cold restore'
+rm "$HOME/.config/wezdeck/agent-profiles/claude_kimi.json"
+bash "$persist" save
+tmux_test_assert_eq 6 "$(jq '.sessions[0].windows | length' "$WEZDECK_TMUX_SESSIONS_FILE")" 'snapshot must contain same-root debug and shell windows'
 tmux_test_assert_eq "$other_sid" "$(jq -r '.sessions[0].windows[] | select(.name == "linked-debug") | .panes[0].sid' "$WEZDECK_TMUX_SESSIONS_FILE")" \
   'pane-local session id must beat a shared worktree-slot pin'
 tmux_test_assert_eq "$history_sid" "$(jq -r '.sessions[0].windows[] | select(.name == "linked-shell") | .panes[0].sid' "$WEZDECK_TMUX_SESSIONS_FILE")" \
   'shell pane keeps transcript-backed historical session id'
+tmux_test_assert_eq agent "$(jq -r '.sessions[0].windows[] | select(.name == "linked-shell") | .panes[0].kind' "$WEZDECK_TMUX_SESSIONS_FILE")" \
+  'verified shell conversation restarts as an interactive agent'
 tmux_test_assert_eq claude_kimi "$(jq -r '.sessions[0].windows[] | select(.name == "linked-kimi") | .panes[0].history_profile' "$WEZDECK_TMUX_SESSIONS_FILE")" \
   'shell snapshot retains its Claude backend variant'
 tmux_test_assert_eq 2 "$(jq '.sessions | length' "$WEZDECK_TMUX_SESSIONS_FILE")" 'snapshot must include manually recovered project session'
+activation="$(bash "$persist" activate)"
+[[ "$activation" == *'activated=2 '* ]] || {
+  printf 'expected two existing shell agents to resume: %s\n' "$activation" >&2
+  exit 1
+}
+[[ "$activation" == *'duplicate=1' ]] || {
+  printf 'same conversation must not start in two windows: %s\n' "$activation" >&2
+  exit 1
+}
+tmux_test_assert_eq claude_kimi "$(tmux show-window-options -v -t "$kimi_window" @wezterm_window_agent_profile)" \
+  'existing Kimi window keeps its driver on resume'
 tmux kill-server
 snapshot_before="$(sha256sum "$WEZDECK_TMUX_SESSIONS_FILE")"
 bash "$persist" save
 tmux_test_assert_eq "$snapshot_before" "$(sha256sum "$WEZDECK_TMUX_SESSIONS_FILE")" 'missing tmux server must preserve snapshot'
+printf '%s\n' '{"disabled":true}' > "$HOME/.config/wezdeck/agent-profiles/claude_kimi.json"
 bash "$persist" restore
 
-tmux_test_assert_eq 5 "$(tmux list-windows -t "$session" -F '#{window_id}' | wc -l)" 'restore must recreate all windows'
+tmux_test_assert_eq 6 "$(tmux list-windows -t "$session" -F '#{window_id}' | wc -l)" 'restore must recreate all windows'
 restored_other="$(tmux list-panes -t "$session:linked-debug" -F '#{pane_id}' | head -n 1)"
 tmux_test_assert_eq "$other_sid" "$(tmux show-options -p -v -t "$restored_other" @wezterm_agent_session_id)" \
   'two agent windows on one worktree must keep separate conversations'
@@ -112,6 +140,19 @@ tmux_test_assert_eq "$restored_shell" "$(jq -r --arg sid "$history_sid" '.entrie
 restored_kimi="$(tmux list-panes -t "$session:linked-kimi" -F '#{pane_id}' | head -n 1)"
 tmux_test_assert_eq agent-cli:claude_kimi "$(tmux show-options -p -v -t "$restored_kimi" @wezterm_pane_role)" \
   'shell restore retains the Kimi avatar badge'
+tmux_test_assert_eq bash "$(tmux display-message -p -t "$restored_kimi" '#{pane_current_command}')" \
+  'a profile disabled after snapshot remains a shell'
+rm "$HOME/.config/wezdeck/agent-profiles/claude_kimi.json"
+activation="$(bash "$persist" activate)"
+[[ "$activation" == *'activated=1 '* ]] || {
+  printf 're-enabled Kimi conversation should become interactive: %s\n' "$activation" >&2
+  exit 1
+}
+restored_duplicate="$(tmux list-panes -t "$session:linked-kimi-duplicate" -F '#{pane_id}' | head -n 1)"
+tmux_test_assert_eq '' "$(tmux show-options -p -v -q -t "$restored_duplicate" @wezterm_agent_session_id 2>/dev/null || true)" \
+  'second window with the same conversation stays a shell'
+tmux_test_assert_eq claude_kimi "$(tmux show-window-options -v -t "$session:linked-kimi" @wezterm_window_agent_profile)" \
+  'F5 keeps the original Kimi driver after cold restore'
 tmux display-message -p -t "$restored_other" '#{pane_start_command}' | grep -Fq "WEZDECK_RESUME_SESSION_ID=$other_sid"
 tmux has-session -t wezdeck_recovered_example
 tmux_test_assert_eq linked "$(tmux display-message -p -t "$session" '#{window_name}')" 'restore must select previous active window'
@@ -121,7 +162,7 @@ tmux_test_assert_eq 1 "$(tmux display-message -p -t "$session:linked.1" '#{pane_
 tmux_test_assert_eq 'sid-cold/1234' "$(tmux show-options -p -v -t "$new_pane" @wezdeck_interrupted_turn)" 'running turn needs interruption marker'
 tmux_test_assert_eq "$new_pane" "$(jq -r '.entries["sid-cold"].tmux_pane' "$WEZDECK_ATTENTION_STATE_PATH")" 'attention entry must follow new pane'
 bash "$persist" restore
-tmux_test_assert_eq 5 "$(tmux list-windows -t "$session" -F '#{window_id}' | wc -l)" 'repeated restore must be idempotent'
+tmux_test_assert_eq 6 "$(tmux list-windows -t "$session" -F '#{window_id}' | wc -l)" 'repeated restore must be idempotent'
 
 # A dirty worktree's live Grok wrapper can have no attention hook after a
 # restart. Reconcile imports the cwd-scoped conversation without a prompt.

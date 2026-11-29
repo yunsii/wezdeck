@@ -48,8 +48,8 @@ ATTENTION_FILE="$(resolve_attention_file)"
 export WEZDECK_ATTENTION_STATE_PATH="$ATTENTION_FILE"
 MODE="${1:-}"
 case "$MODE" in
-  save|restore|reconcile|status) ;;
-  *) printf 'usage: %s save|restore|reconcile|status\n' "$0" >&2; exit 2 ;;
+  save|restore|activate|reconcile|status) ;;
+  *) printf 'usage: %s save|restore|activate|reconcile|status\n' "$0" >&2; exit 2 ;;
 esac
 command -v jq >/dev/null || { printf 'jq is required\n' >&2; exit 1; }
 
@@ -94,14 +94,18 @@ agent_for_pane() {
 }
 
 shell_transcript_exists() {
-  local root="$1" sid="$2" agent="$3" path="" encoded="" base=""
+  local root="$1" sid="$2" agent="$3" profile="${4:-$3}" path="" encoded="" base=""
   case "$agent" in
     claude)
       encoded="$(agent_session_claude_project_dir_name "$root" 2>/dev/null || true)"
       [[ -n "$encoded" ]] || return 1
-      for base in "$HOME/.claude" "$HOME/.config/claude-profiles/home" "$HOME/.config/claude-profiles/kimi-home"; do
-        [[ -s "$base/projects/$encoded/$sid.jsonl" ]] && return 0
-      done
+      case "$profile" in
+        claude_kimi|claude-kimi) base="$HOME/.config/claude-profiles/kimi-home" ;;
+        claude_sub2api|claude-sub2api) base="$HOME/.config/claude-profiles/home" ;;
+        claude) base="$HOME/.claude" ;;
+        *) return 1 ;;
+      esac
+      [[ -s "$base/projects/$encoded/$sid.jsonl" ]] && return 0
       ;;
     codex)
       for path in "${CODEX_HOME:-$HOME/.codex}"/sessions/*/*/*/rollout-*-"$sid".jsonl; do
@@ -120,6 +124,14 @@ shell_transcript_exists() {
   return 1
 }
 
+profile_enabled_for_restore() {
+  local profile="${1//-/_}" settings=""
+  settings="$HOME/.config/wezdeck/agent-profiles/$profile.json"
+  [[ -f "$settings" ]] || return 0
+  jq -e 'type == "object"' "$settings" >/dev/null 2>&1 || return 1
+  ! jq -e '.disabled == true' "$settings" >/dev/null 2>&1
+}
+
 snapshot_pane() {
   local pane="$1" root="$2" slot="$3" profile pin sid="" attention="" status="" started="" active="" role="" history_agent="" history_profile=""
   profile="$(agent_for_pane "$pane")"
@@ -136,10 +148,12 @@ snapshot_pane() {
       history_profile="${role#agent-cli:}"
       history_agent="$(agent_session_normalize_agent "$history_profile" 2>/dev/null || true)"
       sid="$(tmux show-options -p -v -q -t "$pane" @wezterm_agent_session_id 2>/dev/null || true)"
-      if ! agent_session_id_usable "$sid" || ! shell_transcript_exists "$root" "$sid" "$history_agent"; then
+      if ! agent_session_id_usable "$sid" || ! shell_transcript_exists "$root" "$sid" "$history_agent" "$history_profile"; then
         sid=""
         history_agent=""
         history_profile=""
+      elif profile_enabled_for_restore "$history_profile"; then
+        profile="$history_profile"
       fi
     fi
   fi
@@ -227,6 +241,24 @@ pane_command() {
   printf '%s' "$quoted"
 }
 
+pane_restore_plan() {
+  local pane="$1" root="$2" kind="" profile="" sid="" agent=""
+  kind="$(jq -r '.kind' <<< "$pane")"
+  profile="$(jq -r '.profile // empty' <<< "$pane")"
+  sid="$(jq -r '.sid // empty' <<< "$pane")"
+  if [[ "$kind" != agent || -z "$profile" ]] || profile_enabled_for_restore "$profile"; then
+    printf '%s' "$pane"
+    return
+  fi
+  agent="$(agent_session_normalize_agent "$profile" 2>/dev/null || true)"
+  if [[ -n "$sid" && -n "$agent" ]] && shell_transcript_exists "$root" "$sid" "$agent" "$profile"; then
+    jq -c --arg agent "$agent" --arg profile "$profile" \
+      '.kind="shell" | .profile="" | .history_agent=$agent | .history_profile=$profile' <<< "$pane"
+  else
+    jq -c '.kind="shell" | .profile="" | .sid="" | .history_agent="" | .history_profile=""' <<< "$pane"
+  fi
+}
+
 snapshot_window_exists() {
   local session="$1" name="$2" root="$3" candidate current_name current_root
   while IFS=$'\t' read -r candidate current_name; do
@@ -238,6 +270,53 @@ snapshot_window_exists() {
   return 1
 }
 
+activate_snapshot_shells() {
+  [[ -s "$SNAPSHOT" ]] || return 0
+  local window session name root pane sid profile agent command resolved current current_sid current_root window_id
+  local started=0 skipped=0 duplicate=0
+  local -A claimed=()
+  while IFS= read -r window; do
+    session="$(jq -r '.session' <<< "$window")"
+    name="$(jq -r '.name' <<< "$window")"
+    root="$(jq -r '.root' <<< "$window")"
+    pane="$(jq -c '.pane' <<< "$window")"
+    sid="$(jq -r '.sid // empty' <<< "$pane")"
+    profile="$(jq -r 'if (.profile // "") != "" then .profile else .history_profile // empty end' <<< "$pane")"
+    agent="$(agent_session_normalize_agent "$profile" 2>/dev/null || true)"
+    [[ -n "$sid" && -n "$profile" && -n "$agent" && -d "$root" ]] || continue
+    shell_transcript_exists "$root" "$sid" "$agent" "$profile" || { ((skipped += 1)); continue; }
+    profile_enabled_for_restore "$profile" || { ((skipped += 1)); continue; }
+    if [[ -n "${claimed[$sid]:-}" ]]; then
+      ((duplicate += 1))
+      runtime_log_warn tmux_persist 'duplicate session id not activated' "session_id=$sid" "window_name=$name"
+      continue
+    fi
+    claimed["$sid"]=1
+    window_id="$(snapshot_window_exists "$session" "$name" "$root" 2>/dev/null || true)"
+    [[ -n "$window_id" ]] || continue
+    current="$(tmux list-panes -t "$window_id" -F '#{pane_id}' 2>/dev/null | head -n 1)"
+    [[ -n "$current" ]] || continue
+    current_sid="$(tmux show-options -p -v -q -t "$current" @wezterm_agent_session_id 2>/dev/null || true)"
+    current_root="$(tmux display-message -p -t "$current" '#{pane_current_path}' 2>/dev/null || true)"
+    [[ "$current_sid" == "$sid" && "$current_root" == "$root" ]] || { ((skipped += 1)); continue; }
+    [[ "$(tmux display-message -p -t "$current" '#{pane_current_command}')" == @(bash|zsh|sh) ]] || continue
+    [[ -z "$(agent_for_pane "$current")" ]] || continue
+    resolved="$(resolve_profile_resume_command "$REPO_ROOT" "$profile" "$root" 2>/dev/null || true)"
+    [[ -n "$resolved" ]] || { ((skipped += 1)); continue; }
+    command="$(pane_command "$root" agent "$profile" "$sid")"
+    printf -v command 'bash %q %s' "$SCRIPT_DIR/primary-pane-wrapper.sh" "$command"
+    tmux set-window-option -t "$window_id" -q @wezterm_window_agent_profile "$profile"
+    tmux set-option -p -t "$current" -q @wezterm_pane_role "agent-cli:$profile"
+    if tmux respawn-pane -k -t "$current" -c "$root" "$command"; then
+      ((started += 1))
+      runtime_log_info tmux_persist 'resumed existing shell conversation' "session_id=$sid" "profile=$profile" "pane_id=$current"
+    else
+      ((skipped += 1))
+    fi
+  done < <(jq -c '.sessions[] as $s | $s.windows[] | {session:$s.name,name,root,pane:.panes[0]}' "$SNAPSHOT")
+  printf 'activated=%s skipped=%s duplicate=%s\n' "$started" "$skipped" "$duplicate"
+}
+
 restore_snapshot() {
   [[ -s "$SNAPSHOT" ]] || { runtime_log_info tmux_persist 'restore skipped: no snapshot'; return 0; }
   jq -e '.version == 1 and (.sessions | type == "array")' "$SNAPSHOT" >/dev/null || {
@@ -246,7 +325,8 @@ restore_snapshot() {
   }
   local row session workspace windows window root name index window_id command pane kind profile
   local pane_id first_pane active_window="" active_pane=""
-  local created=0 skipped=0
+  local created=0 skipped=0 duplicate=0 sid=""
+  local -A launched_ids=()
   while IFS= read -r row; do
     session="$(jq -r '.name' <<< "$row")"
     workspace="$(jq -r '.workspace' <<< "$row")"
@@ -276,9 +356,19 @@ restore_snapshot() {
         ((skipped += 1))
         continue
       fi
-      pane="$(jq -c '.panes[0]' <<< "$window")"
+      pane="$(pane_restore_plan "$(jq -c '.panes[0]' <<< "$window")" "$root")"
       kind="$(jq -r '.kind' <<< "$pane")"
       profile="$(jq -r '.profile' <<< "$pane")"
+      sid="$(jq -r '.sid // empty' <<< "$pane")"
+      if [[ -n "$sid" && -n "${launched_ids[$sid]:-}" ]]; then
+        pane="$(jq -c '.kind="shell" | .profile="" | .sid="" | .history_agent="" | .history_profile=""' <<< "$pane")"
+        kind=shell
+        profile=""
+        ((duplicate += 1))
+        runtime_log_warn tmux_persist 'duplicate session id kept as shell' "session_id=$sid" "window_name=$name"
+      elif [[ -n "$sid" ]]; then
+        launched_ids["$sid"]=1
+      fi
       command="$(pane_command "$root" "$kind" "$profile" "$(jq -r '.sid // empty' <<< "$pane")")"
       if [[ "$kind" == agent && -n "$profile" ]]; then
         printf -v command 'bash %q %s' "$SCRIPT_DIR/primary-pane-wrapper.sh" "$command"
@@ -300,11 +390,13 @@ restore_snapshot() {
       first_pane="$(tmux list-panes -t "$window_id" -F '#{pane_id}' | head -n 1)"
       tmux set-window-option -t "$window_id" -q @wezterm_window_primary_pane "$first_pane"
       if [[ "$kind" == agent && -n "$profile" ]]; then
+        tmux set-window-option -t "$window_id" -q @wezterm_window_agent_profile "$profile"
         tmux set-option -p -t "$first_pane" -q @wezterm_pane_role "agent-cli:$profile"
       fi
       restore_pane_state "$pane" "$root" primary "$session" "$window_id" "$name" "$first_pane"
       active_pane="$first_pane"
-      pane="$(jq -c '.panes[1] // empty' <<< "$window")"
+        pane="$(jq -c '.panes[1] // empty' <<< "$window")"
+        [[ -n "$pane" ]] && pane="$(pane_restore_plan "$pane" "$root")"
       if [[ -n "$pane" ]]; then
         kind="$(jq -r '.kind' <<< "$pane")"
         profile="$(jq -r '.profile' <<< "$pane")"
@@ -324,8 +416,9 @@ restore_snapshot() {
     done <<< "$windows"
     [[ -n "$active_window" ]] && tmux select-window -t "$active_window"
   done < <(jq -c '.sessions[]' "$SNAPSHOT")
-  runtime_log_info tmux_persist 'restored managed sessions' "created=$created" "skipped=$skipped" "file=$SNAPSHOT"
-  printf 'created=%s skipped=%s\n' "$created" "$skipped"
+  runtime_log_info tmux_persist 'restored managed sessions' "created=$created" "skipped=$skipped" "duplicate=$duplicate" "file=$SNAPSHOT"
+  printf 'created=%s skipped=%s duplicate=%s\n' "$created" "$skipped" "$duplicate"
+  activate_snapshot_shells
   reconcile_live_sessions
 }
 
@@ -432,7 +525,7 @@ restore_pane_state() {
   history_profile="$(jq -r '.history_profile // .history_agent // empty' <<< "$pane")"
   [[ -n "$sid" && "$sid" != null ]] || return 0
   tmux set-option -p -t "$pane_id" -q @wezterm_agent_session_id "$sid"
-  if [[ -n "$history_agent" ]] && shell_transcript_exists "$root" "$sid" "$history_agent"; then
+  if [[ -n "$history_agent" ]] && shell_transcript_exists "$root" "$sid" "$history_agent" "$history_profile"; then
     tmux set-option -p -t "$pane_id" -q @wezterm_pane_role "agent-cli:$history_profile"
     socket="$(tmux display-message -p -t "$pane_id" '#{socket_path}')"
     if jq -e --arg sid "$sid" '.entries[$sid] | type == "object"' "$ATTENTION_FILE" >/dev/null 2>&1; then
@@ -487,6 +580,7 @@ fi
 case "$MODE" in
   save) save_snapshot ;;
   restore) restore_snapshot ;;
+  activate) activate_snapshot_shells ;;
   reconcile) reconcile_live_sessions ;;
   status) if [[ -f "$SNAPSHOT" ]]; then jq '{saved_at,sessions:(.sessions|length),windows:([.sessions[].windows[]]|length)}' "$SNAPSHOT"; else printf 'no snapshot\n'; fi ;;
 esac
