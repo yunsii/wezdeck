@@ -25,7 +25,7 @@ Web sessions and tmux worktree windows are the active model. WezTerm no longer c
 - Worktree switching inside that tmux session follows the live git state of the current pane or window layout, so manually created linked worktrees are discoverable without prewritten tmux metadata.
 - The `worktree-task` skill creates workstations (linked worktrees) under the repository parent's `.worktrees/<repo>/` directory and opens them as additional tmux windows inside that same repo-family session.
 - `Ctrl+k` `g` `d` opens the new-workstation prompt (`scripts/runtime/worktree/create-prompt`): a short direction name and a one-line purpose, with a live preview of the directory and branch; `g r` reclaims the current pane's worktree (see [`keybindings.md`](./keybindings.md#panes) and [Workstations](#workstations)).
-- A new worktree window has one managed Agent pane. Its wrapper starts a shell in the same pane after the Agent exits; additional splits are manual.
+- A new worktree window has one managed Agent pane. Web-created Agent panes close when the Agent exits; a manual shell split is left alone. Terminal-created managed panes may still fall back to a shell.
 - `work` and `config` default to the managed launcher profile from `managed_cli.default_profile`.
 - The tracked baseline selects a managed launcher; its actual agent is resolved from the repository setting, then the system setting, then `MANAGED_AGENT_PROFILE` in `wezterm-x/local/shared.env` and the tracked fallback.
 - The managed agent startup uses the profile default, and switches to the light variant when `managed_cli.ui_variant = "light"`.

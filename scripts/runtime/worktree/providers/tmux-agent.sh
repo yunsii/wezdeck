@@ -475,6 +475,9 @@ provider_build_pane_command() {
   if [[ "${WEZDECK_FORCE_FRESH_SESSION:-0}" == "1" ]]; then
     command_string="$command_string WEZDECK_FORCE_FRESH_SESSION=1"
   fi
+  if [[ "${WEZDECK_WEB_AGENT_PANE:-0}" == "1" ]]; then
+    command_string="$command_string WEZDECK_WEB_AGENT_PANE=1"
+  fi
   command_string="$command_string bash $(wt_shell_quote "$SCRIPT_DIR/tmux-agent.sh") run-pane-command --variant $(wt_shell_quote "$resolved_variant")"
 
   printf '%s\n' "$command_string"
@@ -600,6 +603,9 @@ provider_launch() {
   # open-project-session / tmux-reset / tmux-worktree-open tagging.
   primary_pane_id="$(tmux list-panes -t "$window_id" -F '#{pane_id}' 2>/dev/null | head -n 1 || true)"
   if [[ -n "$primary_pane_id" ]]; then
+    if [[ "${WEZDECK_WEB_AGENT_PANE:-0}" == "1" ]]; then
+      tmux set-option -p -t "$primary_pane_id" @wezdeck_web_agent_pane 1
+    fi
     agent_base="${MANAGED_AGENT_PROFILE:-claude}"
     agent_base="${agent_base%-resume}"
     agent_base="${agent_base%_resume}"
@@ -731,6 +737,9 @@ provider_run_pane_command() {
   local start_ms=""
 
   start_ms="$(runtime_log_now_ms)"
+  if [[ "${WEZDECK_WEB_AGENT_PANE:-0}" == "1" && -n "${TMUX_PANE:-}" ]]; then
+    tmux set-option -p -t "$TMUX_PANE" @wezdeck_web_agent_pane 1 2>/dev/null || true
+  fi
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -780,6 +789,10 @@ provider_run_pane_command() {
     printf 'tmux-agent pane command exited with status %s\n' "$status" >&2
   fi
 
+  if [[ "${WEZDECK_WEB_AGENT_PANE:-0}" == "1" ]]; then
+    runtime_log_info provider "web agent pane exited" "variant=$variant" "exit_code=$status"
+    exit "$status"
+  fi
   unset WEZDECK_FORCE_FRESH_SESSION
   exec "$login_shell" -il
 }

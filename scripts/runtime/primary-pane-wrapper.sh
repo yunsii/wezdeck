@@ -55,6 +55,11 @@ release_secondary_on_shell_fallback() {
 
 fall_back_to_login_shell() {
   local reason="${1:-unknown}"
+  if [[ -n "${TMUX_PANE:-}" ]] &&
+    [[ "$(tmux show-options -p -v -q -t "$TMUX_PANE" @wezdeck_web_agent_pane 2>/dev/null || true)" == "1" ]]; then
+    runtime_log_info primary_pane "web agent pane exited" "pid=$$" "reason=$reason" "pane=${TMUX_PANE}"
+    exit 0
+  fi
   # If the controlling terminal has already been torn down (tmux closed the
   # pty master), exec'ing an interactive shell would immediately hit EOF and
   # exit, leaving a zombie wrapper. Bail out so tmux can finish closing the

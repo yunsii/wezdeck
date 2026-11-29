@@ -43,6 +43,19 @@ if [[ "$pane_dead" != "1" ]]; then
   exit 0
 fi
 
+if [[ "$("${tmux_cmd[@]}" show-options -p -v -q -t "$pane_id" @wezdeck_web_agent_pane 2>/dev/null || true)" == "1" ]]; then
+  session_name="$("${tmux_cmd[@]}" display-message -p -t "$pane_id" '#{session_name}' 2>/dev/null || true)"
+  # shellcheck disable=SC1091
+  source "$SCRIPT_DIR/attention-state-lib.sh" 2>/dev/null || true
+  if declare -F attention_state_forget_pane >/dev/null 2>&1; then
+    attention_state_forget_pane "$socket_path" "$session_name" "$pane_id" 2>/dev/null || true
+  fi
+  "${tmux_cmd[@]}" kill-pane -t "$pane_id" 2>/dev/null || true
+  runtime_log_info workspace "web agent pane closed on exit" \
+    "pane_id=$pane_id" "dead_status=${dead_status:-}" "outcome=closed_web_agent"
+  exit 0
+fi
+
 # Floating panes (tmux 3.8 new-pane / Ctrl+drag) are transient overlays,
 # not layout slots: keeping them alive would make `exit` unable to close
 # them. Let them go, the way worktree-sidebar.sh turns remain-on-exit off.

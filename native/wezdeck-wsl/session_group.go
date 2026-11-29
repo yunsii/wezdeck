@@ -168,7 +168,7 @@ func runGroupedSessionWithTelemetry(jobID, anchorID string, anchor attentionEntr
 		return fmt.Errorf("resolve the source tmux session: %w", err)
 	}
 	launcher := filepath.Join(repoRoot(), "scripts", "runtime", "agent-launcher.sh")
-	launchEnv := []string{"-e", "WEZDECK_FORCE_FRESH_SESSION=1"}
+	launchEnv := []string{"-e", "WEZDECK_FORCE_FRESH_SESSION=1", "-e", "WEZDECK_WEB_AGENT_PANE=1"}
 	if debugUnavailable {
 		launchEnv = append(launchEnv, "-e", "WEZDECK_DEBUG_UNAVAILABLE_AGENT=1")
 	}
@@ -183,6 +183,7 @@ func runGroupedSessionWithTelemetry(jobID, anchorID string, anchor attentionEntr
 	}
 	pane := strings.TrimSpace(string(out))
 	_ = tmuxCmd(anchor.TmuxSocket, "set-option", "-p", "-t", pane, "@wezterm_pane_role", "agent-cli:"+agent).Run()
+	_ = tmuxCmd(anchor.TmuxSocket, "set-option", "-p", "-t", pane, "@wezdeck_web_agent_pane", "1").Run()
 	_ = tmuxCmd(anchor.TmuxSocket, "set-window-option", "-t", pane, "@wezterm_window_agent_profile", agent).Run()
 	if debugUnavailable {
 		_ = tmuxCmd(anchor.TmuxSocket, "set-option", "-p", "-t", pane, "@wezdeck_debug_unavailable", "1").Run()

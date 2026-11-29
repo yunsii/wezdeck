@@ -45,6 +45,9 @@
 set -eu
 
 script_dir="$(cd "$(dirname "$0")" && pwd -P)"
+if [[ "${WEZDECK_WEB_AGENT_PANE:-0}" == "1" && -n "${TMUX_PANE:-}" ]]; then
+  tmux set-option -p -t "$TMUX_PANE" @wezdeck_web_agent_pane 1 2>/dev/null || true
+fi
 
 # Manual TUI invocations keep the caller's CLI arguments and configuration.
 if [[ "${1:-}" == codex && "${2:-}" == --interactive ]]; then

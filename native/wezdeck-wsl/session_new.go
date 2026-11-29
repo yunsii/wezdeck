@@ -705,7 +705,10 @@ func runNewSession(id, mode, repo, name, description, prompt, agent, reuse strin
 	} else {
 		// Fresh worktrees have no prior conversation; bypass resume --last so
 		// Codex/Claude boot straight into a blank TUI.
-		cmd.Env = append(os.Environ(), "WEZDECK_FORCE_FRESH_SESSION=1")
+		cmd.Env = append(os.Environ(), "WEZDECK_FORCE_FRESH_SESSION=1", "WEZDECK_WEB_AGENT_PANE=1")
+	}
+	if reuse != "" {
+		cmd.Env = append(os.Environ(), "WEZDECK_WEB_AGENT_PANE=1")
 	}
 	cmd.Dir = repo
 	wtStart := time.Now()
