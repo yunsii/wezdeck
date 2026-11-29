@@ -44,11 +44,9 @@ wt_delivery_resolve_base_tip() {
 # Content-equivalent of "merged into default" for squash / rebase merges where
 # the original tip SHA never lands on origin/HEAD.
 #
-# Accept when every path changed on local_head since the merge-base either:
-#   - already has the same blob on default_tip (absorbed), or
-#   - also changed on default_tip since the merge-base (main evolved past it).
-# Refuse only when default did not touch a path but the tip still differs —
-# that is unique unmerged work.
+# Accept only when every path changed on local_head since the merge-base has
+# the same final content on default_tip. A later edit to the same path is not
+# proof that the local change was included.
 #
 # Returns 0 when absorbed, 1 otherwise. Does not set globals.
 wt_delivery_content_absorbed() {
@@ -68,10 +66,6 @@ wt_delivery_content_absorbed() {
   while IFS= read -r path; do
     [[ -n "$path" ]] || continue
     if git -C "$main_root" diff --quiet "$local_head" "$default_tip" -- "$path" 2>/dev/null; then
-      continue
-    fi
-    # Default also moved this path since the fork → treat as main evolution.
-    if ! git -C "$main_root" diff --quiet "$mb" "$default_tip" -- "$path" 2>/dev/null; then
       continue
     fi
     return 1

@@ -229,14 +229,20 @@ func busyWorktrees() map[string]string {
 }
 
 // gitIdle runs `worktree-task idle` (no fetch): "idle", or the state and why.
-func gitIdle(path string) (state, reason string) {
+func gitIdle(path string, fetch ...bool) (state, reason string) {
 	cmdPath := os.Getenv("WEZDECK_WORKTREE_TASK_CMD")
 	if cmdPath == "" {
 		cmdPath = filepath.Join(repoRoot(), "scripts", "runtime", "worktree", "worktree-task")
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	timeout := 5 * time.Second
+	args := []string{"idle", "--cwd", path}
+	if len(fetch) > 0 && fetch[0] {
+		timeout = 10 * time.Second
+		args = append(args, "--fetch")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
-	out, _ := exec.CommandContext(ctx, cmdPath, "idle", "--cwd", path).Output()
+	out, _ := exec.CommandContext(ctx, cmdPath, args...).Output()
 	for _, line := range strings.Split(string(out), "\n") {
 		if v, ok := strings.CutPrefix(line, "state="); ok {
 			state = v

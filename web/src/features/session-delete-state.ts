@@ -54,7 +54,10 @@ export type SessionsReply = {
 }
 
 export type SessionDeleteRequest = { id: string; force?: boolean }
-export type SessionDeleteReply = { worktree_outcome: string }
+export type SessionDeleteReply = {
+  worktree_outcome: string
+  review_reason?: 'dirty' | 'undelivered'
+}
 
 export function nextSessionAfterDelete(
   rows: Array<Pick<SessionCard, 'id' | 'worktree'>>,

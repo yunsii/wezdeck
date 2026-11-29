@@ -38,7 +38,7 @@ export function useDeleteSession() {
   const [request, setRequest] = useState<{
     session: DeleteTarget
     selected: boolean
-    options?: { force?: boolean }
+    options?: { force?: boolean; reviewReason?: 'dirty' | 'undelivered' }
   }>()
   const [open, setOpen] = useState(false)
   const nextSession = (session: DeleteTarget) =>
@@ -66,14 +66,17 @@ export function useDeleteSession() {
         confirm: true,
         ...(force ? { force: true } : {}),
       })) as SessionDeleteReply,
-    onSuccess: async ({ worktree_outcome: outcome }, { id }) => {
+    onSuccess: async (
+      { worktree_outcome: outcome, review_reason: reason },
+      { id },
+    ) => {
       if (outcome === 'review_required') {
-        toast.warning(
-          t`This worktree has local changes. Review them in the session before deleting.`,
-          {
-            action: { label: t`Open session`, onClick: () => goToSession(id) },
-          },
+        setRequest((current) =>
+          current?.session.id === id
+            ? { ...current, options: { force: true, reviewReason: reason } }
+            : current,
         )
+        setOpen(true)
         return
       }
       await client.cancelQueries({ queryKey: sessionsKey })
@@ -89,6 +92,19 @@ export function useDeleteSession() {
         undelivered: t`Session deleted. The worktree has changes outside the default branch.`,
       }
       toast(messages[outcome] ?? t`Session deleted`)
+      if (request?.session.id === id) {
+        forgetOpened(LAST_SESSION_KEY, id)
+        if (request.selected) {
+          const next = nextSession(request.session)
+          if (next) goToSession(next)
+          else
+            void navigate({
+              to: '/{-$locale}/console/sessions',
+              params: { locale: locale === 'en' ? undefined : locale },
+              replace: true,
+            })
+        }
+      }
     },
     onError: (error, { id }) => {
       toast.error(error.message, {
@@ -101,7 +117,7 @@ export function useDeleteSession() {
   })
   const confirm = () => {
     if (!request || !open) return
-    const { session, selected, options } = request
+    const { session, options } = request
     setOpen(false)
     if (
       client.isMutating({
@@ -112,26 +128,10 @@ export function useDeleteSession() {
     )
       return
     mutation.mutate({ id: session.id, force: options?.force })
-    forgetOpened(LAST_SESSION_KEY, session.id)
-    if (selected) {
-      const next = nextSession(session)
-      if (next) {
-        void navigate({
-          to: '/{-$locale}/console/sessions/$id',
-          params: { locale: locale === 'en' ? undefined : locale, id: next },
-          replace: true,
-        })
-      } else {
-        void navigate({
-          to: '/{-$locale}/console/sessions',
-          params: { locale: locale === 'en' ? undefined : locale },
-          replace: true,
-        })
-      }
-    }
   }
   const title = request?.session.title || request?.session.agent || ''
   const force = request?.options?.force
+  const reviewReason = request?.options?.reviewReason
   const action = force
     ? t`Force delete session and worktree`
     : t`Delete session`
@@ -159,10 +159,12 @@ export function useDeleteSession() {
         <div className="grid gap-4 px-4">
           <p className="text-body text-brand-muted">
             {force
-              ? t`Force delete “${title}” and its worktree? This discards uncommitted changes and local files. The branch and conversation history are kept.`
+              ? reviewReason === 'undelivered'
+                ? t`“${title}” has commits not confirmed on the default branch. Delete the session and worktree anyway? Those commits stay on the local branch, and the conversation history is kept.`
+                : t`Delete “${title}” and its worktree anyway? Uncommitted changes and local files will be lost. Commits remain on the local branch; the conversation history is kept.`
               : request.session.readOnly
                 ? t`Delete “${title}”? The conversation history is kept.`
-                : t`Delete “${title}”? This stops its agent. An empty, clean worktree may be removed. The conversation history is kept.`}
+                : t`Delete “${title}”? This stops its agent and removes an unused worktree when its changes are delivered. The conversation history is kept.`}
           </p>
           <div className="flex flex-col-reverse gap-2.5 md:flex-row md:justify-end">
             <Button

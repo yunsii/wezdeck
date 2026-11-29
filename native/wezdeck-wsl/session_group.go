@@ -269,11 +269,21 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 			switch state := sessionWorktreeStatus(tree); state {
 			case "dirty":
 				if !request.Force {
-					relayLogf("session_delete", "id=%s worktree=%q outcome=review_required", request.ID, tree)
-					return map[string]any{"v": 1, "ok": true, "worktree_outcome": "review_required"}, nil
+					relayLogf("session_delete", "id=%s worktree=%q outcome=review_required reason=dirty", request.ID, tree)
+					return map[string]any{"v": 1, "ok": true, "worktree_outcome": "review_required", "review_reason": "dirty"}, nil
 				}
 			case "unavailable":
 				return nil, errors.New("cannot verify the worktree changes")
+			}
+			if !request.Force {
+				state, reason := gitIdle(tree, true)
+				if state == "undelivered" {
+					relayLogf("session_delete", "id=%s worktree=%q outcome=review_required reason=undelivered", request.ID, tree)
+					return map[string]any{"v": 1, "ok": true, "worktree_outcome": "review_required", "review_reason": "undelivered"}, nil
+				}
+				if state != "idle" {
+					return nil, fmt.Errorf("cannot verify worktree delivery: %s", reason)
+				}
 			}
 		}
 		if request.Force && !managedSessionBranch(tree) {
@@ -493,11 +503,11 @@ func reclaimSessionWorktree(repo, tree string, force bool) string {
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 	defer cancel()
 	if !force {
-		if exec.CommandContext(ctx, "git", "-C", tree, "merge-base", "--is-ancestor", "HEAD", "origin/HEAD").Run() != nil {
-			return "undelivered"
-		}
 		if sessionWorktreeStatus(tree) != "clean" {
 			return "dirty"
+		}
+		if state, _ := gitIdle(tree); state != "idle" {
+			return "undelivered"
 		}
 	}
 	// Check processes as well as sessions. A shell or an agent before its

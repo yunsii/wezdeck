@@ -292,6 +292,15 @@ func TestGroupReclaimPreservesLocalFilesAndKeepsBranch(t *testing.T) {
 	if _, err := os.Stat(localFile); err != nil {
 		t.Fatalf("normal delete touched the worktree: %v", err)
 	}
+	git("-C", tree, "add", "local.txt")
+	git("-C", tree, "-c", "user.email=test@example.com", "-c", "user.name=Test", "commit", "-qm", "undelivered")
+	result, err = deleteGroupedSession([]byte(`{"id":"s1","confirm":true}`))
+	if err != nil || result.(map[string]any)["worktree_outcome"] != "review_required" || result.(map[string]any)["review_reason"] != "undelivered" {
+		t.Fatalf("undelivered delete: %v, %v", result, err)
+	}
+	if sessionWasClosed("s1") {
+		t.Fatal("undelivered delete closed the session before review")
+	}
 	result, err = deleteGroupedSession([]byte(`{"id":"s1","confirm":true,"force":true}`))
 	if err != nil || result.(map[string]any)["worktree_outcome"] != "removed" {
 		t.Fatalf("force delete: %v, %v", result, err)
@@ -338,6 +347,14 @@ func TestGroupReclaimIgnoresGitignoredArtifacts(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(tree, "node_modules", "pkg", "index.js"), []byte("module.exports = 1\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.WriteFile(filepath.Join(tree, "feature.txt"), []byte("squashed\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	git("-C", tree, "add", "feature.txt")
+	git("-C", tree, "-c", "user.email=test@example.com", "-c", "user.name=Test", "commit", "-qm", "feature")
+	git("-C", repo, "merge", "--squash", "dev/group")
+	git("-C", repo, "-c", "user.email=test@example.com", "-c", "user.name=Test", "commit", "-qm", "squash feature")
+	git("-C", repo, "update-ref", "refs/remotes/origin/main", "HEAD")
 	if got := sessionWorktreeStatus(tree); got != "clean" {
 		t.Fatalf("gitignored files marked worktree %q", got)
 	}

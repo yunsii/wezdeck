@@ -722,6 +722,17 @@ case11_recycle_squash_and_sync_remote() {
   [[ -f "$expect_wt/later.txt" ]] \
     && assert_pass "post-squash main content visible" \
     || { assert_fail "later.txt missing"; return 1; }
+
+  # A later main edit to the same path does not prove that the feature landed.
+  echo unrelated >"$repo/feature.txt"
+  git -C "$repo" add feature.txt
+  git -C "$repo" commit -q -m "later edit to feature path"
+  if bash -c 'source "$1"; wt_delivery_content_absorbed "$2" "$3" "$4"' \
+    bash "$REPO_ROOT/scripts/runtime/worktree/lib/delivery.sh" "$repo" "$old_tip" "$(git -C "$repo" rev-parse HEAD)"; then
+    assert_fail "same-path edit must not count as squash absorption"
+    return 1
+  fi
+  assert_pass "same-path edit is not proof of squash absorption"
 }
 
 # ---------- case 12: describe ----------
