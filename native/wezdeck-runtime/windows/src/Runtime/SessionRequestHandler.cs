@@ -23,19 +23,35 @@ internal sealed class SessionRequestHandler
         var entry = ReadSessionEntry(sessionId, recent, archivedTs);
         if (config.UseTerminalClient)
         {
-            OpenTerminalClient(entry);
-            logger.Info("attention", "web terminal client dispatched", new Dictionary<string, string?>
+            try
             {
-                ["trace_id"] = traceId,
-                ["session_id"] = sessionId,
-            });
-            return new RequestOutcome(
-                Domain: "sessions",
-                Action: "focus",
-                Status: "dispatched",
-                DecisionPath: "terminal_client",
-                ResultType: "session_ref",
-                Result: new { session_id = sessionId, recent });
+                OpenTerminalClient(entry);
+                logger.Info("attention", "web terminal client dispatched", new Dictionary<string, string?>
+                {
+                    ["trace_id"] = traceId,
+                    ["session_id"] = sessionId,
+                });
+                return new RequestOutcome(
+                    Domain: "sessions",
+                    Action: "focus",
+                    Status: "dispatched",
+                    DecisionPath: "terminal_client",
+                    ResultType: "session_ref",
+                    Result: new { session_id = sessionId, recent });
+            }
+            catch (Exception ex)
+            {
+                // Keep the old event path as a bounded migration fallback. A
+                // stale pane or a missing GUI must not remove the only focus
+                // path while the direct client is being observed.
+                logger.Warn("attention", "terminal client failed; falling back to attention event", new Dictionary<string, string?>
+                {
+                    ["trace_id"] = traceId,
+                    ["session_id"] = sessionId,
+                    ["error"] = ex.Message,
+                    ["exception_type"] = ex.GetType().FullName,
+                });
+            }
         }
         var jumpPayload = BuildJumpPayload(sessionId, entry, recent, archivedTs, traceId);
         WriteAttentionJumpEvent(jumpPayload);

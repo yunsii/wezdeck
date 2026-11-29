@@ -305,8 +305,8 @@ Enable the minimal terminal client by creating
 syncing with `--skip-tmux-reload`. This also runs the GUI probe in a local
 process without attaching tmux. Local Runtime then advertises
 `sessions.terminal_client`. The Web shortcut can open an existing pane whose
-session has no attached clients. Removing the marker and syncing restores
-the workspace jump. Closing the client leaves persistent tmux panes running.
+session has no attached clients; Runtime tries the direct client first and falls back to the workspace jump on failure, logging `terminal client failed; falling back to attention event`.
+Remove the marker to restore the old path; closing the client leaves tmux panes running.
 
 Each write leaves `event=write via=local device=local` in `relay.log` (the
 bridge process appends there; `relayLogf`). The web's `hostRead` /
