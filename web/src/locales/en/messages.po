@@ -406,8 +406,8 @@ msgid "Agent name"
 msgstr "Agent name"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:372
-#: src/features/session-list.tsx:445
+#: src/features/session-list.tsx:371
+#: src/features/session-list.tsx:444
 msgid "Agent sessions"
 msgstr "Agent sessions"
 
@@ -1047,7 +1047,7 @@ msgstr "Clear input"
 #: src/features/console-diagnostics.tsx:143
 #: src/features/repo-links.tsx:300
 #: src/features/session-list.tsx:137
-#: src/features/session-list.tsx:362
+#: src/features/session-list.tsx:361
 #: src/features/ticket-search.tsx:42
 msgid "Clear search"
 msgstr "Clear search"
@@ -1513,7 +1513,7 @@ msgstr "Create ticket"
 msgid "Create workspace"
 msgstr "Create workspace"
 
-#: src/features/session-list.tsx:194
+#: src/features/session-list.tsx:193
 msgid "Creating sessions"
 msgstr "Creating sessions"
 
@@ -2911,7 +2911,7 @@ msgstr "New line"
 
 #: src/features/sent-history-row.tsx:116
 #: src/features/session-chat-group.tsx:222
-#: src/features/session-list.tsx:211
+#: src/features/session-list.tsx:210
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:428
 #: src/features/session-new-job.tsx:428
@@ -3023,7 +3023,7 @@ msgstr "No activity for a while"
 msgid "No activity yet"
 msgstr "No activity yet"
 
-#: src/features/session-list.tsx:367
+#: src/features/session-list.tsx:366
 msgid "No agent sessions are running."
 msgstr "No agent sessions are running."
 
@@ -3128,7 +3128,7 @@ msgstr "No sent messages recorded yet."
 msgid "No session titles recorded yet."
 msgstr "No session titles recorded yet."
 
-#: src/features/session-list.tsx:354
+#: src/features/session-list.tsx:353
 msgid "No sessions match that search."
 msgstr "No sessions match that search."
 
@@ -4731,15 +4731,15 @@ msgstr "Sessions"
 #: src/features/console-shell.tsx:88
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:282
-#: src/features/session-list.tsx:170
-#: src/features/session-list.tsx:470
+#: src/features/session-list.tsx:169
+#: src/features/session-list.tsx:469
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:441
 msgctxt "nav"
 msgid "Sessions"
 msgstr "Sessions"
 
-#: src/features/session-list.tsx:344
+#: src/features/session-list.tsx:343
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 

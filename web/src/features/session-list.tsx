@@ -154,10 +154,9 @@ function SessionListControls({
   query: string
   onChange: (value: string) => void
 }) {
-  if (loading) return null
   return (
     <>
-      <ChatSearch value={query} onChange={onChange} />
+      {loading ? null : <ChatSearch value={query} onChange={onChange} />}
       <NewSessionButton />
     </>
   )

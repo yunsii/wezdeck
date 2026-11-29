@@ -196,7 +196,7 @@ export function NewSessionButton() {
       title={t`New session (c)`}
       className={cn(
         'inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 px-3 text-body md:min-h-9',
-        !canCreate && 'invisible',
+        !canCreate && 'opacity-60',
       )}
     >
       <Plus size={18} aria-hidden />
