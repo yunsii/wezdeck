@@ -121,7 +121,7 @@ shell_transcript_exists() {
 }
 
 snapshot_pane() {
-  local pane="$1" root="$2" slot="$3" profile pin sid="" attention="" status="" started="" active="" role="" history_agent=""
+  local pane="$1" root="$2" slot="$3" profile pin sid="" attention="" status="" started="" active="" role="" history_agent="" history_profile=""
   profile="$(agent_for_pane "$pane")"
   active="$(tmux display-message -p -t "$pane" '#{pane_active}')"
   if [[ -n "$profile" ]]; then
@@ -133,11 +133,13 @@ snapshot_pane() {
   else
     role="$(tmux show-options -p -v -q -t "$pane" @wezterm_pane_role 2>/dev/null || true)"
     if [[ "$role" == agent-cli:* ]]; then
-      history_agent="$(agent_session_normalize_agent "${role#agent-cli:}" 2>/dev/null || true)"
+      history_profile="${role#agent-cli:}"
+      history_agent="$(agent_session_normalize_agent "$history_profile" 2>/dev/null || true)"
       sid="$(tmux show-options -p -v -q -t "$pane" @wezterm_agent_session_id 2>/dev/null || true)"
       if ! agent_session_id_usable "$sid" || ! shell_transcript_exists "$root" "$sid" "$history_agent"; then
         sid=""
         history_agent=""
+        history_profile=""
       fi
     fi
   fi
@@ -146,9 +148,9 @@ snapshot_pane() {
     IFS=$'\t' read -r status started <<< "$attention"
   fi
   jq -nc --arg kind "$([[ -n "$profile" ]] && printf agent || printf shell)" \
-    --arg profile "$profile" --arg history_agent "$history_agent" --arg sid "$sid" --arg status "$status" \
+    --arg profile "$profile" --arg history_agent "$history_agent" --arg history_profile "$history_profile" --arg sid "$sid" --arg status "$status" \
     --arg started "$started" --arg active "$active" \
-    '{kind:$kind,profile:$profile,history_agent:$history_agent,sid:$sid,status:$status,turn_started:$started,active:($active == "1")}'
+    '{kind:$kind,profile:$profile,history_agent:$history_agent,history_profile:$history_profile,sid:$sid,status:$status,turn_started:$started,active:($active == "1")}'
 }
 
 save_snapshot() {
@@ -421,16 +423,17 @@ reconcile_live_sessions() {
 
 restore_pane_state() {
   local pane="$1" root="$2" slot="$3" session="$4" window="$5" name="$6" pane_id="$7"
-  local sid profile status started history_agent socket
+  local sid profile status started history_agent history_profile socket
   sid="$(jq -r '.sid' <<< "$pane")"
   profile="$(jq -r '.profile' <<< "$pane")"
   status="$(jq -r '.status' <<< "$pane")"
   started="$(jq -r '.turn_started' <<< "$pane")"
   history_agent="$(jq -r '.history_agent // empty' <<< "$pane")"
+  history_profile="$(jq -r '.history_profile // .history_agent // empty' <<< "$pane")"
   [[ -n "$sid" && "$sid" != null ]] || return 0
   tmux set-option -p -t "$pane_id" -q @wezterm_agent_session_id "$sid"
   if [[ -n "$history_agent" ]] && shell_transcript_exists "$root" "$sid" "$history_agent"; then
-    tmux set-option -p -t "$pane_id" -q @wezterm_pane_role "agent-cli:$history_agent"
+    tmux set-option -p -t "$pane_id" -q @wezterm_pane_role "agent-cli:$history_profile"
     socket="$(tmux display-message -p -t "$pane_id" '#{socket_path}')"
     if jq -e --arg sid "$sid" '.entries[$sid] | type == "object"' "$ATTENTION_FILE" >/dev/null 2>&1; then
       bind_existing_attention "$sid" "$socket" "$session" "$window" "$name" "$pane_id" || true
