@@ -23,6 +23,11 @@ const JUMP_TIMEOUT_MS = 1_600
 const reducedMotion = () =>
   matchMedia('(prefers-reduced-motion: reduce)').matches
 
+function fadeBetween(progress: number, from: number, to: number) {
+  const t = Math.max(0, Math.min(1, (progress - from) / (to - from)))
+  return t * t * (3 - 2 * t)
+}
+
 function measureHandoff(
   source: HTMLElement,
   summary: HTMLElement | null,
@@ -48,11 +53,11 @@ function measureHandoff(
     0,
     Math.min(1, (sourceBox.bottom - startEdge.current) / travel),
   )
-  // Fade the text while the opaque summary still covers the thread. Then
-  // dissolve its empty shell before the original starts to appear.
-  const textOpacity = Math.max(0, 1 - progress / 0.45)
-  const summaryOpacity = Math.max(0, Math.min(1, (0.65 - progress) / 0.2))
-  const sourceOpacity = Math.max(0, (progress - 0.65) / 0.35)
+  // The original can appear underneath the opaque summary. Wait until the
+  // summary text clears before revealing the original through its surface.
+  const textOpacity = 1 - fadeBetween(progress, 0.16, 0.48)
+  const summaryOpacity = 1 - fadeBetween(progress, 0.48, 0.9)
+  const sourceOpacity = fadeBetween(progress, 0.12, 0.64)
   summary.style.setProperty(
     '--sticky-summary-text-opacity',
     String(textOpacity),

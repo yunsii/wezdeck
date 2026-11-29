@@ -144,7 +144,7 @@
   animation: chat-settle var(--motion-medium) var(--ease-standard);
 }
 
-/* Fade the summary out before painting the original at its normal size. */
+/* The original brightens under the summary before the summary fill recedes. */
 .sticky-summary {
   opacity: var(--sticky-summary-opacity, 1);
 }

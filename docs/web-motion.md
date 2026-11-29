@@ -33,7 +33,7 @@ froze ~140 ms and jumped); travel stays small (≤ 8 px). Verify with
 
 Queued user bubbles keep their opacity during entry, then use the medium
 opacity transition when the transcript confirms delivery. The sticky prompt
-allows a 4 px margin around the pin threshold. The pinned summary shares the original bubble’s text inset. The original keeps its layout throughout the handoff. Once the original bubble’s bottom meets the summary, scroll fades out the full summary, then fades in the full original. The browser keeps the original text wrapping and attachments in place. A jump holds it until the original reaches its target, then highlights the original with an inset ring and restores keyboard focus. The sent history uses an inset ring for the selected row. Inspect transitions in `chat-sticky` and jump outcomes in `chat-jump-prompt`.
+allows a 4 px margin around the pin threshold. The pinned summary shares the original bubble’s text inset. The original keeps its layout throughout the handoff. Once the original bubble’s bottom meets the summary, scroll brings the original in under the summary. The summary keeps an opaque fill while its text fades, then the fill fades over the original. The browser keeps the original text wrapping and attachments in place. A jump holds it until the original reaches its target, then highlights the original with an inset ring and restores keyboard focus. The sent history uses an inset ring for the selected row. Inspect transitions in `chat-sticky` and jump outcomes in `chat-jump-prompt`.
 
 Reserve the create button’s final space in session and ticket toolbars from
 the first render. Hide and disable it until write access is confirmed so

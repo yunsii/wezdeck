@@ -197,7 +197,7 @@ describe('Opening a session lands on a long latest reply only when newly done', 
         }
         await sample(-4)
         const first = await sample(20)
-        const next = await sample(44)
+        const next = await sample(37)
         const reversed = await sample(20)
         extraLines.remove()
         scroll.scrollTo({ top: savedTop, behavior: 'instant' })
@@ -209,11 +209,15 @@ describe('Opening a session lands on a long latest reply only when newly done', 
       expect(handoff.first.summaryOpacity).toBe(1)
       expect(handoff.first.textOpacity).toBeGreaterThan(0)
       expect(handoff.first.textOpacity).toBeLessThan(1)
-      expect(handoff.first.sourceOpacity).toBe(0)
+      expect(handoff.first.sourceOpacity).toBeGreaterThan(0)
       expect(handoff.next.textOpacity).toBe(0)
-      expect(handoff.next.summaryOpacity).toBe(0)
+      expect(handoff.next.summaryOpacity).toBeGreaterThan(0)
+      expect(handoff.next.summaryOpacity).toBeLessThan(1)
       expect(handoff.next.sourceOpacity).toBeGreaterThan(0)
-      expect(handoff.next.sourceOpacity).toBeLessThan(1)
+      const coverage =
+        handoff.next.summaryOpacity +
+        (1 - handoff.next.summaryOpacity) * handoff.next.sourceOpacity
+      expect(coverage).toBeGreaterThan(0.9)
       expect(handoff.reversed).toEqual(handoff.first)
       await sticky.focus()
       await page.keyboard.press('Enter')
