@@ -426,7 +426,7 @@ def project_runtime(path: Path, day: date) -> list[dict[str, Any]]:
                     tmux_pane=f.get("tmux_pane"),
                     raw_event=f.get("raw_event"),
                     trace_id=f.get("trace_id"),
-                    source="hook_emit",
+                    event_source="hook_emit",
                 )
             )
             continue
@@ -701,7 +701,7 @@ def project_attention_journal(path: Path, day: date) -> list[dict[str, Any]]:
                 waiting=counts.get("waiting"),
                 done=counts.get("done"),
                 trace_id=o.get("trace_id"),
-                source="journal",
+                event_source="journal",
             )
         )
     return out
@@ -754,7 +754,7 @@ def main(argv: list[str] | None = None) -> int:
             for e in runtime_events
             if not (
                 e.get("kind") == "attention.transition"
-                and e.get("source") == "hook_emit"
+                and e.get("event_source") == "hook_emit"
             )
         ]
         events.extend(journal_events)

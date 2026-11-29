@@ -178,8 +178,10 @@ if st.get("gate_passed_sha"):
 print(f"desired_sha:    {(st.get('desired_sha') or '-')[:12]}")
 print(f"deploying_sha:  {(st.get('deploying_sha') or '-')[:12]}")
 print(f"deployed_sha:   {(st.get('deployed_sha') or '-')[:12]} ({st.get('deployed_at') or '-'})")
-print(f"live_web:       {live_web or '-'}")
-print(f"live_relay:     {live_relay or '-'}")
+print(f"deployed_web:   {st.get('deployed_web_fp') or '-'}")
+print(f"deployed_relay: {(st.get('deployed_relay_fp') or '-')}")
+print(f"live_web:       {live_web or 'unavailable (probe failed or not configured)'}")
+print(f"live_relay:     {live_relay or 'unavailable (unit not active or no version event)'}")
 if st.get("failed_sha"):
     print(f"failed_sha:     {st['failed_sha'][:12]} ({st.get('last_error') or 'failed'})")
 if st.get("verify_status"):
