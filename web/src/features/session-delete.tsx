@@ -76,9 +76,9 @@ export function useDeleteSession() {
             ? { ...current, options: { force: true, reviewReason: reason } }
             : current,
         )
-        setOpen(true)
         return
       }
+      setOpen(false)
       await client.cancelQueries({ queryKey: sessionsKey })
       client.setQueryData<SessionsReply>(
         sessionsKey,
@@ -116,9 +116,8 @@ export function useDeleteSession() {
     },
   })
   const confirm = () => {
-    if (!request || !open) return
+    if (!request || !open || mutation.isPending) return
     const { session, options } = request
-    setOpen(false)
     if (
       client.isMutating({
         mutationKey: sessionDeleteKey,
@@ -153,7 +152,7 @@ export function useDeleteSession() {
         title={action}
         testId="session-delete-confirm"
         onOpenChange={(next) => {
-          if (!next) setOpen(false)
+          if (!next && !mutation.isPending) setOpen(false)
         }}
       >
         <div className="grid gap-4 px-4">
@@ -166,12 +165,16 @@ export function useDeleteSession() {
                 ? t`Delete “${title}”? The conversation history is kept.`
                 : t`Delete “${title}”? This stops its agent and removes an unused worktree when its changes are delivered. The conversation history is kept.`}
           </p>
-          <div className="flex flex-col-reverse gap-2.5 md:flex-row md:justify-end">
+          <div
+            aria-busy={mutation.isPending}
+            className="flex flex-col-reverse gap-2.5 md:flex-row md:justify-end"
+          >
             <Button
               type="button"
               variant="key"
               size="md"
               className="inline-flex w-full items-center justify-center px-4 font-medium md:w-auto"
+              disabled={mutation.isPending}
               onClick={() => setOpen(false)}
             >
               {t`Cancel`}
@@ -181,6 +184,7 @@ export function useDeleteSession() {
               variant="solid"
               size="md"
               className="inline-flex w-full items-center justify-center bg-brand-error px-4 text-white md:w-auto"
+              disabled={mutation.isPending}
               onClick={confirm}
             >
               {action}

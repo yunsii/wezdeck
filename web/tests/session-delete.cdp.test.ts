@@ -26,22 +26,46 @@ const attention = process.env.WEZDECK_TEST_ATTENTION ?? ''
 const devicesFile = process.env.WEZDECK_TEST_DEVICES ?? ''
 const repo = join(import.meta.dirname, '..', '..')
 
-describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
+function deleteFixture() {
   let browser: Browser
   const socketDir = mkdtempSync(join(tmpdir(), 'wd-del-'))
   const socket = join(socketDir, 'sock')
   const cleanRepo = mkdtempSync(join(tmpdir(), 'wd-del-repo-'))
+  const dirtyTree = join(socketDir, 'dirty-tree')
   const runId = Date.now().toString(36)
   const layoutId = `delete-layout-${runId}`
   const liveId = `delete-live-${runId}`
+  const dirtyId = `delete-dirty-${runId}`
   const tmux = (...args: Array<string>) =>
     execFileSync('tmux', ['-S', socket, ...args])
       .toString()
       .trim()
 
-  beforeAll(async () => {
+  const setup = async () => {
     tmux('new-session', '-d', '-s', 'del1', '-x', '100', '-y', '20', 'cat')
     execFileSync('git', ['init', '-q', cleanRepo])
+    execFileSync('git', [
+      '-C',
+      cleanRepo,
+      '-c',
+      'user.name=Test',
+      '-c',
+      'user.email=test@example.com',
+      'commit',
+      '-qm',
+      'fixture',
+      '--allow-empty',
+    ])
+    execFileSync('git', [
+      '-C',
+      cleanRepo,
+      'worktree',
+      'add',
+      '-qb',
+      'dev/delete-test',
+      dirtyTree,
+    ])
+    writeFileSync(join(dirtyTree, 'unsaved.txt'), 'keep me')
     const bin = join(cleanRepo, 'bin')
     mkdirSync(bin)
     symlinkSync(
@@ -61,6 +85,28 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
       '20',
       `${join(bin, 'claude')} 600`,
     )
+    tmux(
+      'new-session',
+      '-d',
+      '-s',
+      'del3',
+      '-c',
+      dirtyTree,
+      '-x',
+      '100',
+      '-y',
+      '20',
+      `${join(bin, 'claude')} 600`,
+    )
+    const dirtyEntry = {
+      session_id: dirtyId,
+      tmux_socket: socket,
+      tmux_session: 'del3',
+      tmux_pane: tmux('display-message', '-p', '-t', 'del3', '#{pane_id}'),
+      status: 'idle',
+      agent_name: 'claude',
+      ts: Date.now() - 60_000,
+    }
     writeFileSync(
       attention,
       JSON.stringify({
@@ -96,21 +142,39 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
             agent_name: 'claude',
             ts: Date.now(),
           },
+          [dirtyId]: dirtyEntry,
         },
       }),
     )
     writeFileSync(devicesFile, JSON.stringify({ approved: [], pending: [] }))
     browser = await chromium.launch()
-  })
+  }
 
-  afterAll(async () => {
+  const cleanup = async () => {
     await browser.close()
     tmux('kill-server')
     rmSync(socketDir, { recursive: true, force: true })
     rmSync(cleanRepo, { recursive: true, force: true })
-  })
+  }
 
-  const approveAndOpenDeleteSheet = async (page: Page, session = layoutId) => {
+  return {
+    setup,
+    cleanup,
+    tmux,
+    layoutId,
+    liveId,
+    dirtyId,
+    getBrowser: () => browser,
+  }
+}
+
+describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
+  const { setup, cleanup, tmux, layoutId, liveId, dirtyId, getBrowser } =
+    deleteFixture()
+  beforeAll(setup)
+  afterAll(cleanup)
+
+  const approve = async (page: Page) => {
     await page.goto(`${base}/zh/console/me/writing?remote=1#pair=${token}`)
     await page.locator('main[data-remote-mode]').waitFor({ timeout: 20_000 })
     await page.getByRole('button', { name: '申请授权' }).click()
@@ -124,7 +188,10 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
     )
     await page.getByRole('button', { name: '重新检查' }).click()
     await page.getByText(/^已获批。/).waitFor({ timeout: 15_000 })
+  }
 
+  const approveAndOpenDeleteSheet = async (page: Page, session = layoutId) => {
+    await approve(page)
     await page.goto(`${base}/zh/console/sessions/${session}`)
     await page.getByTestId('session-title').click()
     const info = page.getByTestId('session-info')
@@ -144,7 +211,7 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
   }
 
   it('phone: stacks full-width action above a bordered Cancel button', async () => {
-    const context = await browser.newContext({
+    const context = await getBrowser().newContext({
       ...devices['iPhone 13'],
       locale: 'zh-CN',
     })
@@ -176,7 +243,7 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
   })
 
   it('desktop: aligns Cancel left of the confirm action in one row', async () => {
-    const context = await browser.newContext({
+    const context = await getBrowser().newContext({
       viewport: { width: 1280, height: 800 },
       locale: 'zh-CN',
     })
@@ -197,7 +264,7 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
   })
 
   it('phone: every session row menu action has a prefix icon', async () => {
-    const context = await browser.newContext({
+    const context = await getBrowser().newContext({
       ...devices['iPhone 13'],
       locale: 'zh-CN',
     })
@@ -222,7 +289,7 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
   })
 
   it('deletes the agent and settles on a remaining session without a blank frame', async () => {
-    const context = await browser.newContext({
+    const context = await getBrowser().newContext({
       viewport: { width: 1280, height: 800 },
       locale: 'zh-CN',
     })
@@ -245,5 +312,47 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
       .toBe(false)
     expect(await finishSessionLifecycleFrames(page)).toEqual([])
     await context.close()
+  }, 45_000)
+
+  it('keeps the list in order and shows the review on a dirty worktree', async () => {
+    const context = await getBrowser().newContext({
+      ...devices['iPhone 13'],
+      locale: 'zh-CN',
+    })
+    try {
+      const page = await context.newPage()
+      await approve(page)
+      await page.goto(`${base}/zh/console/sessions`)
+      const row = page.locator(`[data-session="${dirtyId}"]`)
+      await row.waitFor()
+      const rowOrder = () =>
+        page
+          .locator('[data-session]')
+          .evaluateAll((rows) =>
+            rows.map((item) => item.getAttribute('data-session')),
+          )
+      const before = await rowOrder()
+      await page
+        .getByTestId('chat-row-menu')
+        .filter({ has: row })
+        .click({ button: 'right' })
+      await page
+        .getByTestId('chat-row-context-menu')
+        .getByRole('menuitem', {
+          name: '删除会话',
+        })
+        .click()
+      const sheet = page.getByTestId('session-delete-confirm')
+      await sheet.getByRole('button', { name: '删除会话' }).click()
+      const force = sheet.getByRole('button', { name: '强制删除会话和工作树' })
+      await force.waitFor({ timeout: 8_000 })
+      expect(await rowOrder()).toEqual(before)
+      expect(tmux('has-session', '-t', 'del3')).toBe('')
+      await sheet.getByRole('button', { name: '取消' }).click()
+      await sheet.waitFor({ state: 'hidden' })
+      expect(await rowOrder()).toEqual(before)
+    } finally {
+      await context.close()
+    }
   }, 45_000)
 })

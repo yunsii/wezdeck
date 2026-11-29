@@ -22,7 +22,7 @@ msgstr ", "
 msgid "· summary"
 msgstr "· summary"
 
-#: src/features/session-delete.tsx:163
+#: src/features/session-delete.tsx:162
 msgid "“{title}” has commits not confirmed on the default branch. Delete the session and worktree anyway? Those commits stay on the local branch, and the conversation history is kept."
 msgstr "“{title}” has commits not confirmed on the default branch. Delete the session and worktree anyway? Those commits stay on the local branch, and the conversation history is kept."
 
@@ -908,7 +908,7 @@ msgid "cancel"
 msgstr "cancel"
 
 #: src/features/disk-reclaim-control.tsx:219
-#: src/features/session-delete.tsx:177
+#: src/features/session-delete.tsx:180
 #: src/features/session-handoff.tsx:278
 #: src/features/session-purpose.tsx:115
 #: src/features/session-restart.tsx:91
@@ -1635,15 +1635,15 @@ msgstr "Default mode: auto mode is off"
 msgid "Degraded"
 msgstr "Degraded"
 
-#: src/features/session-delete.tsx:164
+#: src/features/session-delete.tsx:163
 msgid "Delete “{title}” and its worktree anyway? Uncommitted changes and local files will be lost. Commits remain on the local branch; the conversation history is kept."
 msgstr "Delete “{title}” and its worktree anyway? Uncommitted changes and local files will be lost. Commits remain on the local branch; the conversation history is kept."
 
-#: src/features/session-delete.tsx:166
+#: src/features/session-delete.tsx:165
 msgid "Delete “{title}”? The conversation history is kept."
 msgstr "Delete “{title}”? The conversation history is kept."
 
-#: src/features/session-delete.tsx:167
+#: src/features/session-delete.tsx:166
 msgid "Delete “{title}”? This stops its agent and removes an unused worktree when its changes are delivered. The conversation history is kept."
 msgstr "Delete “{title}”? This stops its agent and removes an unused worktree when its changes are delivered. The conversation history is kept."
 
@@ -1653,7 +1653,7 @@ msgstr "Delete “{title}”? This stops its agent and removes an unused worktre
 
 #: src/features/session-chat-group.tsx:299
 #: src/features/session-chat-row.tsx:221
-#: src/features/session-delete.tsx:137
+#: src/features/session-delete.tsx:136
 #: src/features/session-info.tsx:424
 msgid "Delete session"
 msgstr "Delete session"
@@ -2124,7 +2124,7 @@ msgstr "Focus session search or return to list"
 #~ msgid "Force delete “{title}” and its worktree? This discards uncommitted changes and local files. The branch and conversation history are kept."
 #~ msgstr "Force delete “{title}” and its worktree? This discards uncommitted changes and local files. The branch and conversation history are kept."
 
-#: src/features/session-delete.tsx:136
+#: src/features/session-delete.tsx:135
 #: src/features/session-info.tsx:443
 msgid "Force delete session and worktree"
 msgstr "Force delete session and worktree"

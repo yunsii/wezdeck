@@ -22,7 +22,7 @@ msgstr "，"
 msgid "· summary"
 msgstr "· 摘要"
 
-#: src/features/session-delete.tsx:163
+#: src/features/session-delete.tsx:162
 msgid "“{title}” has commits not confirmed on the default branch. Delete the session and worktree anyway? Those commits stay on the local branch, and the conversation history is kept."
 msgstr "「{title}」有尚未确认进入默认分支的提交。仍要删除会话和工作树吗？本地分支和会话记录会保留，但这些提交可能尚未交付。"
 
@@ -908,7 +908,7 @@ msgid "cancel"
 msgstr "取消"
 
 #: src/features/disk-reclaim-control.tsx:219
-#: src/features/session-delete.tsx:177
+#: src/features/session-delete.tsx:180
 #: src/features/session-handoff.tsx:278
 #: src/features/session-purpose.tsx:115
 #: src/features/session-restart.tsx:91
@@ -1635,15 +1635,15 @@ msgstr "默认模式：未开启 Auto 模式"
 msgid "Degraded"
 msgstr "受限"
 
-#: src/features/session-delete.tsx:164
+#: src/features/session-delete.tsx:163
 msgid "Delete “{title}” and its worktree anyway? Uncommitted changes and local files will be lost. Commits remain on the local branch; the conversation history is kept."
 msgstr "仍要删除「{title}」及其工作树吗？未提交的改动和本地文件将丢失。提交仍在本地分支，会话记录会保留。"
 
-#: src/features/session-delete.tsx:166
+#: src/features/session-delete.tsx:165
 msgid "Delete “{title}”? The conversation history is kept."
 msgstr "删除“{title}”？对话记录会保留。"
 
-#: src/features/session-delete.tsx:167
+#: src/features/session-delete.tsx:166
 msgid "Delete “{title}”? This stops its agent and removes an unused worktree when its changes are delivered. The conversation history is kept."
 msgstr "删除「{title}」？这会停止智能体；若工作树不再使用且改动已交付，也会回收工作树。会话记录会保留。"
 
@@ -1653,7 +1653,7 @@ msgstr "删除「{title}」？这会停止智能体；若工作树不再使用�
 
 #: src/features/session-chat-group.tsx:299
 #: src/features/session-chat-row.tsx:221
-#: src/features/session-delete.tsx:137
+#: src/features/session-delete.tsx:136
 #: src/features/session-info.tsx:424
 msgid "Delete session"
 msgstr "删除会话"
@@ -2124,7 +2124,7 @@ msgstr "聚焦会话搜索或返回列表"
 #~ msgid "Force delete “{title}” and its worktree? This discards uncommitted changes and local files. The branch and conversation history are kept."
 #~ msgstr "强制删除「{title}」及其工作树？未提交的改动和本地文件将丢失。分支和会话记录会保留。"
 
-#: src/features/session-delete.tsx:136
+#: src/features/session-delete.tsx:135
 #: src/features/session-info.tsx:443
 msgid "Force delete session and worktree"
 msgstr "强制删除会话和工作树"

@@ -78,13 +78,6 @@ export function hideDeletedSessions(data: SessionsReply, ids: Set<string>) {
   return { ...data, sessions: data.sessions.filter((row) => !ids.has(row.id)) }
 }
 
-export function usePendingSessionDeletes() {
-  return useMutationState({
-    filters: { mutationKey: sessionDeleteKey, status: 'pending' },
-    select: (mutation) => (mutation.state.variables as SessionDeleteRequest).id,
-  })
-}
-
 export function useSessionDeleteReview(id: string) {
   const outcomes = useMutationState({
     filters: {
@@ -101,7 +94,6 @@ export function useSessionDeleteReview(id: string) {
 
 export function useSessions() {
   const client = useQueryClient()
-  const pending = usePendingSessionDeletes()
   const overlays = useAllSessionOptimistics()
   const hasActiveListOverlay = [...overlays.values()].some(
     (item) => !item.settledOn?.list,
@@ -109,12 +101,8 @@ export function useSessions() {
   const hasOverlaysRef = useRef(hasActiveListOverlay)
   hasOverlaysRef.current = hasActiveListOverlay
   const select = useCallback(
-    (data: SessionsReply) =>
-      applySessionsListOverlay(
-        hideDeletedSessions(data, new Set(pending)),
-        overlays,
-      ),
-    [pending, overlays],
+    (data: SessionsReply) => applySessionsListOverlay(data, overlays),
+    [overlays],
   )
   const query = useQuery({
     queryKey: ['remote', 'sessions'],
