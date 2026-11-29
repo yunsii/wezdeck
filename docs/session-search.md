@@ -51,6 +51,8 @@ historical result the host rechecks the transcript ID and agent/profile
 root, an existing directory registered as the same Git worktree, the
 explicitly-closed marker and agent availability. If the ID already owns a
 live agent pane, open that page instead of starting another process.
+If an old tmux role tag disagrees with the running agent, a matching real
+process family and pane profile still identify that live conversation.
 Otherwise the host holds the worktree lock and starts the established
 `agent-launcher.sh` with a typed resume ID: a sibling tmux window when the
 worktree has a live pane, or a detached managed tmux session when it has

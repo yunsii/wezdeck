@@ -192,6 +192,13 @@ func TestCatalogOpenWithoutSourceCreatesManagedPane(t *testing.T) {
 	if err != nil || detail.(map[string]any)["read_only"] == true {
 		t.Fatalf("globally resumed session is not writable: %v %v", detail, err)
 	}
+	if err := tmuxCmd(socket, "set-option", "-p", "-t", job.Pane, "@wezterm_pane_role", "agent-cli:grok").Run(); err != nil {
+		t.Fatal(err)
+	}
+	live, err := liveSessions()
+	if err != nil || !historyTargetOpen(id, cwd, "codex", live) {
+		t.Fatalf("stale pane role hid the running Codex conversation: %v", err)
+	}
 	const failedID = "88888888-8888-4888-8888-888888888888"
 	failedPath := codexHistoryFixture(t, home, failedID, cwd)
 	failed := entry

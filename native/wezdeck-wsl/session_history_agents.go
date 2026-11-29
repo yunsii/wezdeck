@@ -137,6 +137,12 @@ func historyTargetOpen(id, cwd, profile string, live map[string]attentionEntry) 
 	if runningProfile == "" && profile == sessionAgentFamily(e) {
 		runningProfile = profile
 	}
+	if alive && runningProfile != profile && agentCommands[cmd] && profileFamily(cmd) == profileFamily(profile) {
+		paneProfile, err := tmuxCmd(e.TmuxSocket, "display-message", "-p", "-t", e.TmuxPane, "#{@wezterm_agent_profile}").Output()
+		if err == nil && normalizeAgentProfile(strings.TrimSpace(string(paneProfile))) == profile {
+			runningProfile = profile
+		}
+	}
 	return alive && path == cwd && runningProfile == profile && isAgentPane(cmd, e)
 }
 
