@@ -26,12 +26,21 @@ func TestLastTurnAtIgnoresTouchedMtime(t *testing.T) {
 	}
 
 	codex := filepath.Join(dir, "x.jsonl")
-	_ = os.WriteFile(codex, []byte(`{"timestamp":"2026-11-21T13:02:20Z","type":"response_item"}`+"\n"+`{"timestamp":"2026-11-21T13:03:03.730Z","type":"event_msg"}`+"\n"), 0o600)
+	_ = os.WriteFile(codex, []byte(`{"timestamp":"2026-11-21T13:02:20Z","type":"response_item","payload":{"type":"message","role":"user"}}`+"\n"+
+		`{"timestamp":"2026-11-21T13:03:03.730Z","type":"event_msg","payload":{"type":"task_complete"}}`+"\n"+
+		`{"timestamp":"2026-11-22T13:03:03.730Z","type":"event_msg","payload":{"type":"thread_settings_applied"}}`+"\n"), 0o600)
 	if got := lastTurnAt(codex, "codex"); got != time.Date(2026, 11, 21, 13, 3, 3, 730e6, time.UTC).UnixMilli() {
 		t.Fatalf("codex: %d", got)
 	}
-	if lastTurnAt(codex, "grok") != 0 {
-		t.Fatal("grok lines have no timestamp: 0, the caller keeps mtime")
+	grokDir := filepath.Join(dir, "grok")
+	_ = os.MkdirAll(grokDir, 0o700)
+	grok := filepath.Join(grokDir, "chat_history.jsonl")
+	_ = os.WriteFile(grok, []byte(`{"role":"assistant"}`+"\n"), 0o600)
+	_ = os.WriteFile(filepath.Join(grokDir, "updates.jsonl"), []byte(
+		`{"timestamp":1795836219,"params":{"update":{"sessionUpdate":"turn_completed"}}}`+"\n"+
+			`{"timestamp":1795912638,"params":{"update":{"sessionUpdate":"background_tasks"}}}`+"\n"), 0o600)
+	if got := lastTurnAt(grok, "grok"); got != 1795836219000 {
+		t.Fatalf("grok background refresh changed last turn: %d", got)
 	}
 
 	// appending a turn changes the size: re-read

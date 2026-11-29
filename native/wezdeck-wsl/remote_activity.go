@@ -3,16 +3,16 @@ package main
 // When a session last talked, for ordering the phone's lists. The transcript
 // file's mtime is not it: Claude Code touches idle transcripts (mtime only,
 // millisecond-rounded, same size) long after the last turn, which kept
-// floating idle sessions to the top. Read the newest conversation line's own
-// timestamp instead — Claude user / assistant lines, any Codex line — from
-// the file's tail, cached by size so a touched file costs nothing. Grok
-// lines carry no timestamp: 0, and the caller keeps the mtime.
+// floating idle sessions to the top. Read conversation events from the
+// transcript or Grok updates stream, cached by size so a touched file costs
+// nothing. CLI resume metadata and background updates are not conversation turns.
 
 import (
 	"bytes"
 	"encoding/json"
 	"io"
 	"os"
+	"path/filepath"
 	"sync"
 	"time"
 )
@@ -35,8 +35,11 @@ const (
 // lastTurnAt returns the newest conversation timestamp in a transcript (unix
 // ms), or 0 when the format has none or none was found.
 func lastTurnAt(path, agent string) int64 {
-	if agent != "claude" && agent != "codex" && agent != "agy" {
+	if agent != "claude" && agent != "codex" && agent != "agy" && agent != "grok" {
 		return 0
+	}
+	if agent == "grok" {
+		path = filepath.Join(filepath.Dir(path), "updates.jsonl")
 	}
 	info, err := os.Stat(path)
 	if err != nil {
@@ -85,10 +88,31 @@ func scanTail(path string, size, tail int64, agent string) int64 {
 		if len(line) == 0 || (agent == "agy" && !bytes.Contains(line, []byte(`"created_at"`))) || (agent != "agy" && !bytes.Contains(line, []byte(`"timestamp"`))) {
 			continue
 		}
+		if agent == "grok" {
+			var update struct {
+				Timestamp int64 `json:"timestamp"`
+				Params    struct {
+					Update struct {
+						SessionUpdate string `json:"sessionUpdate"`
+					} `json:"update"`
+				} `json:"params"`
+			}
+			if json.Unmarshal(line, &update) == nil && update.Timestamp > 0 {
+				switch update.Params.Update.SessionUpdate {
+				case "user_message_chunk", "agent_message_chunk", "turn_completed":
+					return update.Timestamp * 1000
+				}
+			}
+			continue
+		}
 		var head struct {
 			Type      string `json:"type"`
 			Timestamp string `json:"timestamp"`
 			CreatedAt string `json:"created_at"`
+			Payload   struct {
+				Type string `json:"type"`
+				Role string `json:"role"`
+			} `json:"payload"`
 		}
 		if json.Unmarshal(line, &head) != nil {
 			continue
@@ -103,6 +127,12 @@ func scanTail(path string, size, tail int64, agent string) int64 {
 			continue
 		}
 		if agent == "claude" && head.Type != "user" && head.Type != "assistant" {
+			continue
+		}
+		if agent == "codex" && !(head.Type == "response_item" && head.Payload.Type == "message" &&
+			(head.Payload.Role == "user" || head.Payload.Role == "assistant") ||
+			head.Type == "event_msg" && (head.Payload.Type == "user_message" ||
+				head.Payload.Type == "agent_message" || head.Payload.Type == "task_complete")) {
 			continue
 		}
 		if ts, err := time.Parse(time.RFC3339Nano, head.Timestamp); err == nil {
