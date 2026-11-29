@@ -120,6 +120,18 @@
   contain-intrinsic-size: auto var(--chat-item-est, 120px);
 }
 
+/* Pending bubbles keep their state opacity from the first frame, so a fast
+   acknowledgement can carry that same opacity into the transcript. */
+@keyframes chat-pending-in {
+  from {
+    transform: translateY(3px);
+  }
+}
+
+.chat-pending-in {
+  animation: chat-pending-in var(--motion-short) var(--ease-enter);
+}
+
 /* A queued message the agent took: the faded bubble (opacity-55) becomes
    the normal one in place — it solidifies, it does not enter again. */
 @keyframes chat-settle {
@@ -129,7 +141,7 @@
 }
 
 .chat-settle {
-  animation: chat-settle var(--motion-short) var(--ease-standard);
+  animation: chat-settle var(--motion-medium) var(--ease-standard);
 }
 
 /* Jumped-to message (sticky prompt): a ring that fades out. */
@@ -164,7 +176,9 @@
   .content-exit,
   .content-slide-forward,
   .content-slide-back,
-  .chat-in {
+  .chat-in,
+  .chat-pending-in,
+  .chat-settle {
     animation: none;
   }
 }

@@ -2376,7 +2376,7 @@ msgstr "验证后迭代"
 msgid "joins the current turn"
 msgstr "插入当前这一轮"
 
-#: src/features/chat-sticky.tsx:137
+#: src/features/chat-sticky.tsx:163
 msgid "Jump to your message: {text}"
 msgstr "跳到你的消息：{text}"
 

@@ -31,6 +31,11 @@ froze ~140 ms and jumped); travel stays small (≤ 8 px). Verify with
 `grey-step`, `snap`, `row-fill` and the other findings fail the run, `jank`
 (main-thread stalls) is reported as a warning.
 
+Queued user bubbles keep their opacity during entry, then use the medium
+opacity transition when the transcript confirms delivery. The sticky prompt
+allows a 4 px margin around the pin threshold and fades its text when the
+owner changes. Inspect owner changes in the `chat-sticky` client trace.
+
 Reserve the create button’s final space in session and ticket toolbars from
 the first render. Hide and disable it until write access is confirmed so
 the search field and neighboring controls keep their positions.

@@ -76,7 +76,7 @@ export function PendingBubbles({
   useLostTrace(pending)
   if (pending.length === 0) return null
   return (
-    <div aria-label={t`Queued messages`} className="grid gap-1.5">
+    <div aria-label={t`Queued messages`} className="grid gap-2">
       {pending.map((item) => {
         const review = item.state === 'waiting_review'
         const deferred = item.state === 'deferred'
@@ -95,7 +95,7 @@ export function PendingBubbles({
               className={cn(
                 'min-w-0 rounded-xl message-user bg-(--message-user-bg) px-3.5 py-2.5 text-body leading-relaxed break-words whitespace-pre-wrap text-(color:--message-user-text)',
                 lost || failed ? 'opacity-80' : 'opacity-55',
-                !atMount.current.has(key) && 'chat-in',
+                !atMount.current.has(key) && 'chat-pending-in',
               )}
             >
               <SentAttachments

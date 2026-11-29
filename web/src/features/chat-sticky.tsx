@@ -11,7 +11,7 @@ import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 
 import { trace } from '#/lib/client-trace'
-import { dropIn } from '#/lib/motion'
+import { DURATION, EASE } from '#/lib/motion'
 import { useIsWidePhoneFirst } from '#/lib/use-media'
 import { typedText } from './chat-attachments'
 import type { Message } from './chat-thread'
@@ -21,6 +21,19 @@ import { Button } from '#/components/ui/button'
 /** the sticky prompt's height (also the room chat-scroll leaves above a jump) */
 export const BAR = 52
 const NEAR_BOTTOM = 48
+const STICKY_HYSTERESIS = 4
+const stickyMotion = {
+  initial: { opacity: 0, y: -3 },
+  animate: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: DURATION.short, ease: EASE.enter },
+  },
+  exit: {
+    opacity: 0,
+    transition: { duration: DURATION.short, ease: EASE.standard },
+  },
+} as const
 
 const reducedMotion = () =>
   matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -46,6 +59,7 @@ export function StickyPrompt({
   const { t } = useLingui()
   const [owner, setOwner] = useState<number | null>(null)
   const box = useRef<HTMLDivElement>(null)
+  const measuredOwner = useRef<number | null>(null)
   const wide = useIsWidePhoneFirst()
   const followingRef = useRef(following)
   followingRef.current = following
@@ -56,13 +70,20 @@ export function StickyPrompt({
     const el = scroller()
     if (!el) return
     let frame = 0
+    const publish = (next: number | null) => {
+      if (next === measuredOwner.current) return
+      const previous = measuredOwner.current
+      measuredOwner.current = next
+      setOwner(next)
+      trace('chat-sticky', { from: previous, to: next })
+    }
     const measure = () => {
       frame = 0
       if (
         followingRef.current ||
         el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM
       ) {
-        setOwner(null)
+        publish(null)
         return
       }
       const line = (box.current?.getBoundingClientRect().top ?? 0) + BAR
@@ -71,8 +92,14 @@ export function StickyPrompt({
         if (node.getBoundingClientRect().top < line) found = node
         else break
       }
-      const hidden = found && found.getBoundingClientRect().bottom <= line
-      setOwner(hidden ? Number(found?.dataset.userAt) : null)
+      const at = found ? Number(found.dataset.userAt) : null
+      const threshold =
+        at === measuredOwner.current
+          ? line + STICKY_HYSTERESIS
+          : line - STICKY_HYSTERESIS
+      publish(
+        found && found.getBoundingClientRect().bottom <= threshold ? at : null,
+      )
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(measure)
@@ -113,13 +140,12 @@ export function StickyPrompt({
       data-chat-top
       className="sticky top-[calc(env(safe-area-inset-top)+var(--session-head,0px))] z-20 -mb-2 h-0 md:top-0"
     >
-      {/* in from above, out with a fade (lib/motion.ts): it used to pop;
-          the leaving bar keeps its last text while it fades */}
+      {/* The bar holds its position while different prompts pass the edge. */}
       <AnimatePresence>
         {text ? (
           <m.div
             key="sticky"
-            {...dropIn}
+            {...stickyMotion}
             className="absolute inset-x-0 top-0 pt-1"
           >
             {/* the 4 px between the header and the bar, on the page's own
@@ -145,7 +171,15 @@ export function StickyPrompt({
                 aria-hidden
                 className="shrink-0 opacity-60"
               />
-              <span className="min-w-0 flex-1 truncate">{text}</span>
+              <m.span
+                key={owner}
+                initial={{ opacity: 0.65 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: DURATION.short, ease: EASE.standard }}
+                className="min-w-0 flex-1 truncate"
+              >
+                {text}
+              </m.span>
             </Button>
           </m.div>
         ) : null}
