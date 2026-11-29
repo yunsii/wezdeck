@@ -95,12 +95,11 @@ export function useStableChatOrder(
     chatOrder = keys
     return groups
   }
-  const known = new Set(chatOrder)
-  chatOrder = [
-    ...chatOrder.filter((key) => keys.includes(key)),
-    ...keys.filter((key) => !known.has(key)),
-  ]
-  return stableGroupsForEpoch(groups, chatOrder, previousEpoch, epoch)
+  const ordered = stableGroupsForEpoch(groups, chatOrder, previousEpoch, epoch)
+  chatOrder = flattenChats(ordered).map(
+    (chat) => `${chat.repoKey}\u0000${chat.key}`,
+  )
+  return ordered
 }
 
 /** ids to list under `filter`: the matching ones plus those already shown */

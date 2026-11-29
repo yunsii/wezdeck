@@ -108,4 +108,25 @@ describe('session list host epoch', () => {
       ),
     ).toEqual([first.id, second.id])
   })
+
+  it('puts a newly created chat first within its repository without moving older chats', () => {
+    const first = { ...card('a', 200), worktree: '/r/a/first' }
+    const second = { ...card('a', 100), worktree: '/r/a/second' }
+    const old = buildChatGroups([first, second])
+    const keys = old.flatMap((repo) =>
+      repo.chats.map((chat) => `${repo.key}\u0000${chat.key}`),
+    )
+    const fresh = buildChatGroups([
+      first,
+      second,
+      { ...card('a', 300), worktree: '/r/a/new' },
+      { ...card('a', 400), worktree: '/r/a/newer' },
+    ])
+
+    expect(
+      stableGroupsForEpoch(fresh, keys, 'host', 'host')[0].chats.map(
+        (chat) => chat.key,
+      ),
+    ).toEqual(['/r/a/newer', '/r/a/new', '/r/a/first', '/r/a/second'])
+  })
 })

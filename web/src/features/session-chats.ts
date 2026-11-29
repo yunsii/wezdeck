@@ -321,7 +321,7 @@ export function flattenChats(groups: Array<ChatRepoGroup>): Array<SessionChat> {
   return groups.flatMap((repo) => repo.chats)
 }
 
-/** Keep common rows in their painted order while a cached snapshot refreshes. */
+/** Keep existing rows stable while newly listed chats lead their repo. */
 export function stabilizeChatGroups(
   groups: Array<ChatRepoGroup>,
   previousKeys: ReadonlyArray<string>,
@@ -331,7 +331,7 @@ export function stabilizeChatGroups(
   const keyOf = (repo: ChatRepoGroup, chat: SessionChat) =>
     `${repo.key}\u0000${chat.key}`
   const rowRank = (repo: ChatRepoGroup, chat: SessionChat) =>
-    rank.get(keyOf(repo, chat)) ?? Infinity
+    rank.get(keyOf(repo, chat)) ?? -1
   return groups
     .map((repo) => ({
       ...repo,
