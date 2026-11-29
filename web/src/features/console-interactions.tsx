@@ -18,6 +18,33 @@ import { cn } from '#/lib/utils'
 import { GROUPS, TAGS, buildSections } from './console-interactions-sections'
 import type { Tag, Text } from './console-interactions-sections'
 
+// Temporary comparison on the interaction demo. Removing the URL parameter
+// unmounts this stylesheet and immediately restores the normal theme.
+const CHAT_CONTRAST_PREVIEW = `
+html[data-theme='dark'] {
+  [data-testid='interaction-stage'] [data-user-at] {
+    justify-self: end;
+    width: fit-content;
+    max-inline-size: 92%;
+    background: #304761;
+    color: #edf2f8;
+    box-shadow: inset 0 0 0 1px #6486aa;
+  }
+  .deck-toast {
+    background: #22262d;
+    color: #dee3ea;
+    box-shadow: inset 0 0 0 1px #3b4451, 0 10px 30px -10px rgb(0 0 0 / 0.45);
+  }
+  [data-sonner-toaster] .deck-toast [data-description].deck-toast-description {
+    color: #a9b3c1;
+  }
+  .deck-toast .deck-toast-action {
+    background: #343c48;
+    color: #dee3ea;
+  }
+}
+`
+
 /**
  * 我的 › 交互调试: a list of interactions beside (wide) or before (phone)
  * the selected one — what it is, where it comes from, which keys a tap
@@ -55,6 +82,9 @@ export function InteractionsPage() {
   // returns to the list instead of leaving 我的 › 交互调试
   const navigate = useNavigate()
   const hash = useLocation({ select: (location) => location.hash })
+  const search = useLocation({ select: (location) => location.searchStr })
+  const previewPalette =
+    new URLSearchParams(search).get('preview') === 'chat-contrast'
   const selected = IDS.has(hash) ? hash : null
   useEffect(() => {
     setLog([])
@@ -66,6 +96,7 @@ export function InteractionsPage() {
         locale: locale === 'en' ? undefined : locale,
         page: 'interactions',
       },
+      search: true,
       hash: id,
       replace: wide,
     })
@@ -171,6 +202,7 @@ export function InteractionsPage() {
           </dd>
         </div>
       </dl>
+      {previewPalette ? <style>{CHAT_CONTRAST_PREVIEW}</style> : null}
       <div data-testid="interaction-stage" className="grid min-w-0 gap-2">
         <h3 className="flex items-center gap-2 px-1 text-meta font-semibold text-brand-label">
           {p({ zh: '演示', en: 'Demo' })}

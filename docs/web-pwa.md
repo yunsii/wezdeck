@@ -25,10 +25,9 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    `/console`; installed app opens the console, the landing page stays
    reachable in-app (rail's WezDeck mark links it). Landing and `/architecture`
    share sticky `PublicHeader` (`public-header.tsx`: logo, nav links, click-only
-   language/theme menus, console CTA). In **我的 › 外观**, choose the language, theme,
-   and dark palette (Original or Soft). The browser remembers the palette.
+   language/theme menus, console CTA; in-console language/theme live in 我的 › 外观).
    Landing uses `[data-deck]` ink and flat Telegram language: an interactive
-   IM session preview (`AgentAvatar` + `.chat-list`) and flat feature slices.
+   IM session preview (`AgentAvatar` + `.chat-list`) and flat feature slices. The interaction demo accepts `?preview=chat-contrast` to compare dark chat and notification colors.
    `/architecture` (linked from landing and 我的; shows `‹` back from in-app)
    adds a wide sticky left TOC (compact horizontal chapter rail when narrow),
    flat surface sections, and a searchable `Capabilities` filter; prose covers

@@ -93,7 +93,7 @@ export function PendingBubbles({
             <div
               data-pending={item.state ?? 'queued'}
               className={cn(
-                'min-w-0 rounded-xl bg-(--chat-user-bg) px-3.5 py-2.5 text-body leading-relaxed break-words whitespace-pre-wrap text-(color:--chat-user-ink)',
+                'min-w-0 rounded-xl bg-brand-text px-3.5 py-2.5 text-body leading-relaxed break-words whitespace-pre-wrap text-brand-deck',
                 lost || failed ? 'opacity-80' : 'opacity-55',
                 !atMount.current.has(key) && 'chat-in',
               )}

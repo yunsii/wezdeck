@@ -454,7 +454,7 @@ export function NewSessionJobView({ jobId }: { jobId: string }) {
             <div className="flex justify-end">
               <div
                 data-testid="new-session-first-prompt"
-                className="max-w-[88%] rounded-2xl bg-(--chat-user-bg) px-3.5 py-2.5 text-body whitespace-pre-wrap break-words text-(color:--chat-user-ink)"
+                className="max-w-[88%] rounded-2xl bg-brand-text px-3.5 py-2.5 text-body whitespace-pre-wrap break-words text-brand-deck"
               >
                 {prompt}
               </div>

@@ -113,7 +113,7 @@ export function NewSessionComposer({
               : t`Ctrl/⌘+Enter to send`}
           </span>
           <Button
-            variant="submit"
+            variant="solid"
             type="submit"
             disabled={!ready || sending}
             className="ml-auto inline-flex min-h-10 items-center justify-center gap-1.5 px-4 text-body whitespace-nowrap disabled:opacity-40 md:min-h-9"

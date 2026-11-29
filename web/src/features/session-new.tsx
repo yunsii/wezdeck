@@ -174,7 +174,7 @@ export function NewSessionButton() {
 
   return (
     <Button
-      variant="entry"
+      variant="solid"
       type="button"
       disabled={!canCreate}
       onClick={() => openNew()}

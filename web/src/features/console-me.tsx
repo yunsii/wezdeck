@@ -21,7 +21,6 @@ import { useEnterMode } from '#/lib/enter-pref'
 import { useConsoleMode, useRemoteState } from './console-mode'
 import { Segmented } from '#/components/deck/segmented'
 import { useDeviceState } from './device-state'
-import { DarkPaletteSetting } from './me-dark-palette'
 import { DeviceAccess } from './me-device-access'
 import { RemoteBadge } from './remote-badge'
 import { UsageCard } from './console-usage'
@@ -170,7 +169,6 @@ function AppearancePage() {
           ]}
         />
       </div>
-      <DarkPaletteSetting />
       <div className="grid gap-1.5">
         <span className="text-caption text-brand-muted">{t`Text caret`}</span>
         <Segmented
