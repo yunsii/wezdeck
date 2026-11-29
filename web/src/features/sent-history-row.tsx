@@ -100,7 +100,7 @@ export function SentHistoryRow({
       data-testid="sent-history-item"
       className={cn(
         'grid min-w-0 gap-2 rounded-xl bg-brand-surface p-3',
-        selected && 'ring-1 ring-brand-running/40',
+        selected && 'inset-ring-1 inset-ring-brand-running/40',
       )}
       onClick={onSelect}
     >

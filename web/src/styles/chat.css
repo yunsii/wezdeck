@@ -144,16 +144,16 @@
   animation: chat-settle var(--motion-medium) var(--ease-standard);
 }
 
-/* Jumped-to message (sticky prompt): a ring that fades out. */
+/* Jumped-to message (sticky prompt): an inset ring that fades out. */
 @keyframes chat-flash {
   0% {
-    box-shadow: 0 0 0 0 transparent;
+    box-shadow: inset 0 0 0 0 transparent;
   }
   25% {
-    box-shadow: 0 0 0 3px var(--brand-running);
+    box-shadow: inset 0 0 0 3px var(--brand-running);
   }
   100% {
-    box-shadow: 0 0 0 0 transparent;
+    box-shadow: inset 0 0 0 0 transparent;
   }
 }
 
@@ -164,8 +164,7 @@
 @media (prefers-reduced-motion: reduce) {
   .chat-flash {
     animation: none;
-    outline: 2px solid var(--brand-running);
-    outline-offset: 2px;
+    box-shadow: inset 0 0 0 2px var(--brand-running);
   }
 }
 

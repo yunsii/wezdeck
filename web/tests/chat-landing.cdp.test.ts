@@ -136,6 +136,22 @@ describe('Opening a session lands on a long latest reply only when newly done', 
       expect(atTarget.focused).toBe(true)
       expect(atTarget.offset).toBeGreaterThanOrEqual(0)
       expect(atTarget.offset).toBeLessThan(24)
+      const ring = await target.evaluate((node) => {
+        const animation = node
+          .getAnimations()
+          .find(
+            (item) =>
+              item instanceof CSSAnimation &&
+              item.animationName === 'chat-flash',
+          )
+        if (!animation) throw new Error('missing chat-flash animation')
+        animation.pause()
+        animation.currentTime = 325
+        const shadow = getComputedStyle(node).boxShadow
+        animation.play()
+        return shadow
+      })
+      expect(ring).toContain('inset')
       await sticky.waitFor({ state: 'detached' })
     } finally {
       await context.close()
