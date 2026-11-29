@@ -63,3 +63,20 @@ it('requires the new conversation row to be selected on its first detail frame',
     ).map((item) => item.kind),
   ).toEqual(['missing-selection'])
 })
+
+it('allows a pending placeholder to lose its row as the real id replaces it', () => {
+  expect(
+    sessionLifecycleFindings(
+      [
+        {
+          route: '/zh/console/sessions/pending-1',
+          header: 'pending-1',
+          selected: '',
+          job: false,
+          form: false,
+        },
+      ],
+      true,
+    ),
+  ).toEqual([])
+})

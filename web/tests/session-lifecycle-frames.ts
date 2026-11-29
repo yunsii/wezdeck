@@ -21,7 +21,12 @@ export function sessionLifecycleFindings(
     } else if (frame.header && frame.header !== id) {
       findings.push({ kind: 'wrong-detail', frame: index, route: frame.route })
     }
-    if (requireSelection && frame.header === id && !frame.selected) {
+    if (
+      requireSelection &&
+      !id.startsWith('pending-') &&
+      frame.header === id &&
+      !frame.selected
+    ) {
       findings.push({
         kind: 'missing-selection',
         frame: index,

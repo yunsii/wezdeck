@@ -1,5 +1,6 @@
 // covers: web/src/features/session-header.tsx web/src/features/session-restart.tsx web/src/features/session-key-panel.tsx
 // covers: web/src/features/session-handoff.tsx web/src/features/console-sessions.tsx
+// covers: web/src/features/session-follow.ts
 // covers: native/wezdeck-wsl/session_restart.go native/wezdeck-wsl/session_handoff.go
 // covers: native/wezdeck-wsl/session_interrupt.go web/src/features/session-actions.tsx
 import { execFileSync } from 'node:child_process'
@@ -465,6 +466,8 @@ describe.runIf(attention && devicesFile && stack)(
       await page.waitForURL(`**/console/sessions/${pending}`, {
         timeout: 20_000,
       })
+      await page.getByTestId('session-header').waitFor()
+      await startSessionLifecycleFrames(page)
       writeFileSync(
         attention,
         JSON.stringify({
@@ -477,6 +480,8 @@ describe.runIf(attention && devicesFile && stack)(
       await page.waitForURL('**/console/sessions/codex-real', {
         timeout: 20_000,
       })
+      await page.getByTestId('session-header').waitFor()
+      expect(await finishSessionLifecycleFrames(page, true)).toEqual([])
       expect(dialogs).toBe(0)
       await context.close()
     }, 90_000)

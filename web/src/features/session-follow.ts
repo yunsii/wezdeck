@@ -7,6 +7,7 @@
 // auto-navigate back to it. Mutual cleared_to / replaced_by (A→B and B→A)
 // used to bounce the URL forever; toast dedupe alone still called navigate.
 import { useLingui } from '@lingui/react/macro'
+import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouter, useRouterState } from '@tanstack/react-router'
 import { useCallback, useEffect } from 'react'
 import { toast } from 'sonner'
@@ -14,12 +15,13 @@ import { toast } from 'sonner'
 import { trace } from '#/lib/client-trace'
 import { useLocale } from '#/lib/locale-context'
 
-import { useSessions } from './console-sessions'
+import { prefetchSession, useSessions } from './console-sessions'
 import { transferPending } from './session-send'
 
 const toasted = new Set<string>()
 /** Session ids this page already left via an auto-follow (cycle break). */
 const leftViaFollow = new Set<string>()
+const warming = new Set<string>()
 
 function followKey(from: string, to: string) {
   return `${from}>${to}`
@@ -44,6 +46,7 @@ export function canFollowSession(
 export function resetSessionFollowState() {
   toasted.clear()
   leftViaFollow.clear()
+  warming.clear()
 }
 
 export function isPendingResolution(from: string, to: string) {
@@ -75,6 +78,7 @@ export function useNavigateToSession() {
   const { t } = useLingui()
   const navigate = useNavigate()
   const router = useRouter()
+  const client = useQueryClient()
   const { locale } = useLocale()
   return useCallback(
     (from: string, to: string, source: FollowSource = 'write') => {
@@ -88,23 +92,49 @@ export function useNavigateToSession() {
         })
         return
       }
-      leftViaFollow.add(from)
-      const resolvingPending = isPendingResolution(from, to)
-      if (resolvingPending) transferPending(from, to)
       const key = followKey(from, to)
-      const first = !toasted.has(key)
-      if (first && !resolvingPending) {
-        toasted.add(key)
-        toast(t`This pane switched sessions`)
+      if (warming.has(key)) return
+      warming.add(key)
+      const started = performance.now()
+      const follow = async () => {
+        try {
+          await prefetchSession(client, to)
+          if (sessionIdFromPath(router.state.location.pathname) !== from) {
+            trace('session-follow', {
+              id: to,
+              action: from,
+              source,
+              skipped: 'route-changed',
+            })
+            return
+          }
+          if (!canFollowSession(from, to)) return
+          leftViaFollow.add(from)
+          const resolvingPending = isPendingResolution(from, to)
+          if (resolvingPending) transferPending(from, to)
+          const first = !toasted.has(key)
+          if (first && !resolvingPending) {
+            toasted.add(key)
+            toast(t`This pane switched sessions`)
+          }
+          trace('session-follow', {
+            id: to,
+            action: from,
+            source,
+            warm_ms: Math.round(performance.now() - started),
+          })
+          await navigate({
+            to: '/{-$locale}/console/sessions/$id',
+            params: { locale: locale === 'en' ? undefined : locale, id: to },
+            replace: true,
+          })
+        } finally {
+          warming.delete(key)
+        }
       }
-      trace('session-follow', { id: to, action: from, source })
-      void navigate({
-        to: '/{-$locale}/console/sessions/$id',
-        params: { locale: locale === 'en' ? undefined : locale, id: to },
-        replace: true,
-      })
+      void follow()
     },
-    [navigate, router, locale, t],
+    [navigate, router, client, locale, t],
   )
 }
 
@@ -117,10 +147,26 @@ export function useFollowReplacement(replacedBy?: string) {
       sessionIdFromPath((s.resolvedLocation ?? s.location).pathname),
   })
   const go = useNavigateToSession()
+  const client = useQueryClient()
+  const sessions = useSessions()
+  const listed = Boolean(
+    replacedBy && sessions.data?.sessions.some((row) => row.id === replacedBy),
+  )
   useEffect(() => {
     if (!replacedBy || !id || replacedBy === id) return
+    if (!listed) {
+      void prefetchSession(client, replacedBy)
+      trace('session-follow', {
+        id: replacedBy,
+        action: id,
+        source: 'replaced_by',
+        skipped: 'unlisted',
+      })
+      void client.invalidateQueries({ queryKey: ['remote', 'sessions'] })
+      return
+    }
     go(id, replacedBy, 'replaced_by')
-  }, [replacedBy, id, go])
+  }, [replacedBy, id, listed, client, go])
 }
 
 /**
