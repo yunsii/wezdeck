@@ -65,7 +65,8 @@ One line per topic: the trigger words, then the doc. Details live in the doc.
 - Remote web console (`wezdeck.yuns.love`, HostRelay, `wezdeck-wsl relay`,
   WebRTC / WebSocket, pairing, `wezdeck-release.sh`, test stack, frame probe) →
   [`docs/remote-access.md`](docs/remote-access.md); what it sees and does in
-  sessions, repo to-dos → [`docs/remote-sessions.md`](docs/remote-sessions.md).
+  sessions, repo to-dos → [`docs/remote-sessions.md`](docs/remote-sessions.md);
+  agent lifecycle acceptance → [`docs/session-lifecycle-testing.md`](docs/session-lifecycle-testing.md).
 - Laggy Pad / phone remote control (link → office → router → host; OPPO 互联
   is a contrib plugin, `contrib/plugins/oppo-remote`, its own `docs/oppo.md`) → [`docs/remote-input-stickiness.md`](docs/remote-input-stickiness.md).
 - Browsers (slot / backend / everyday, debug Chrome, `Alt+b`, profiles,

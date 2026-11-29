@@ -429,23 +429,8 @@ fixed: screenshots and single assertions missed a 70 ms solid-blue row, a
 frame at the old scroll offset and a Loading… frame (2026-11-24); reverting
 the bar fix makes it report `row-fill` and `pixels` on every press.
 
-For agent-session lifecycle changes, run
-`scripts/dev/session-lifecycle-check.sh --out /tmp/wezdeck-lifecycle`.
-It gives new-session, fresh-process, group-switch, deletion, stable navigation,
-pin, send settlement, and optimistic settlement their own test stacks, then runs
-the painted-frame switch probe. `summary.json` links each result to its log;
-failed stacks remain for diagnosis. The new-session and fresh-process tests
-also sample the route, selected row, and detail header after each paint
-opportunity, rejecting blank or mismatched detail frames and a missing new-session
-selection. `--quick --no-visual`
-runs the first four checks; the release smoke stage runs that subset when
-session lifecycle sources change and stores its report under the release run.
-For the dedicated six-driver debug worktree, run
-`scripts/dev/session-lifecycle-live-check.sh --worktree /absolute/path`.
-This read-only check compares the Runtime profile registry and session list
-with tmux's actual pane command and cwd, requiring one distinct session and
-pane per driver and a common nonempty Web group name. It prints a JSON result
-with each mapping; it does not send messages to the live agents.
+Session lifecycle gates and real-driver acceptance are in
+[`session-lifecycle-testing.md`](./session-lifecycle-testing.md).
 The host also checks an attention entry's tmux session against the pane's
 actual session before listing it or accepting a write. This prevents old
 test entries that reused a live pane number from appearing as real chats.
