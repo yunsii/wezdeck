@@ -66,13 +66,13 @@ describe('page levels', () => {
 })
 
 describe('transition direction', () => {
-  it('pushes a session detail but returns to the list without a snapshot', () => {
+  it('pushes a session detail and animates back to the list', () => {
     expect(
       transitionTypes(nav('/zh/console/sessions', '/zh/console/sessions/s1')),
     ).toEqual(['forward', 'within'])
     expect(
       transitionTypes(nav('/zh/console/sessions/s1', '/zh/console/sessions')),
-    ).toBe(false)
+    ).toEqual(['back', 'within'])
   })
   it('switching sections (sidebar / tabs) is instant: no transition', () => {
     expect(
@@ -96,7 +96,7 @@ describe('transition direction', () => {
   it('the history position wins over depth', () => {
     expect(
       transitionTypes(navAt('/console/sessions/s1', 1, '/console/sessions', 0)),
-    ).toBe(false)
+    ).toEqual(['back', 'within'])
     // another section is instant, back in history or not
     expect(
       transitionTypes(

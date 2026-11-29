@@ -240,13 +240,28 @@ describe.runIf(attention)('A session list that holds still', () => {
     await expect
       .poll(() => page.locator('.vt-page').getAttribute('data-scroll-owner'))
       .toBe('session-detail')
+    await page.evaluate(() => {
+      const original = document.startViewTransition.bind(document)
+      const calls: Array<Array<string>> = []
+      ;(
+        window as Window & { __returnTransitions?: typeof calls }
+      ).__returnTransitions = calls
+      Object.defineProperty(document, 'startViewTransition', {
+        configurable: true,
+        value: (...args: Array<unknown>) => {
+          const options = args[0] as { types?: Array<string> } | undefined
+          calls.push(options?.types ?? [])
+          return Reflect.apply(original, document, args)
+        },
+      })
+    })
     const secondDetailScroller = await page.locator('.vt-page').elementHandle()
     const viewport = page.viewportSize()!
     await page.setViewportSize({ ...viewport, height: 431 })
     await page.evaluate(() => {
       const el = document.querySelector('.vt-page')
       if (el) el.scrollTop = 900
-      const samples: Array<{ top: number; transitioning: boolean }> = []
+      const samples: Array<{ top: number }> = []
       ;(
         window as Window & { __listReturnFrames?: typeof samples }
       ).__listReturnFrames = samples
@@ -261,9 +276,6 @@ describe.runIf(attention)('A session list that holds still', () => {
         ) {
           samples.push({
             top: document.querySelector('.vt-page')?.scrollTop ?? -1,
-            transitioning: document.documentElement.matches(
-              ':active-view-transition-type(back)',
-            ),
           })
         }
         if (samples.length < 12 && performance.now() - started < 3_000)
@@ -304,12 +316,18 @@ describe.runIf(attention)('A session list that holds still', () => {
       () =>
         (
           window as Window & {
-            __listReturnFrames?: Array<{ top: number; transitioning: boolean }>
+            __listReturnFrames?: Array<{ top: number }>
           }
         ).__listReturnFrames ?? [],
     )
     expect(returnFrames.every((frame) => frame.top === 80)).toBe(true)
-    expect(returnFrames.some((frame) => frame.transitioning)).toBe(false)
+    expect(
+      await page.evaluate(
+        () =>
+          (window as Window & { __returnTransitions?: Array<Array<string>> })
+            .__returnTransitions,
+      ),
+    ).toContainEqual(expect.arrayContaining(['back']))
 
     await page.evaluate(() => {
       const el = document.querySelector<HTMLElement>('.vt-page')!
