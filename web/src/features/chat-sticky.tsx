@@ -7,11 +7,9 @@
 // it never moves the thread.
 import { useLingui } from '@lingui/react/macro'
 import { CornerLeftUp } from 'lucide-react'
-import { m } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { trace } from '#/lib/client-trace'
-import { DURATION, EASE } from '#/lib/motion'
 import { useIsWidePhoneFirst } from '#/lib/use-media'
 import { typedText } from './chat-attachments'
 import type { Message } from './chat-thread'
@@ -30,29 +28,42 @@ function measureHandoff(
   source: HTMLElement,
   summary: HTMLElement | null,
   threshold: number,
+  startEdge: React.RefObject<number>,
 ) {
   if (!summary) return
   if (reducedMotion()) {
-    summary.style.removeProperty('--sticky-summary-bottom')
-    source.style.removeProperty('--sticky-source-top')
+    summary.style.removeProperty('--sticky-summary-opacity')
+    summary.style.removeProperty('--sticky-summary-text-opacity')
+    source.style.removeProperty('--sticky-source-opacity')
+    source.style.removeProperty('--sticky-source-visibility')
     return
   }
   const sourceBox = source.getBoundingClientRect()
   const summaryBox = summary.getBoundingClientRect()
-  const travel = Math.max(1, threshold - summaryBox.top)
+  startEdge.current = Math.min(
+    startEdge.current,
+    Math.max(summaryBox.top, sourceBox.bottom),
+  )
+  const travel = Math.max(1, threshold - startEdge.current)
   const progress = Math.max(
     0,
-    Math.min(1, (sourceBox.bottom - summaryBox.top) / travel),
+    Math.min(1, (sourceBox.bottom - startEdge.current) / travel),
   )
-  const clippedSummary = summaryBox.height * progress
-  const seam = summaryBox.bottom - clippedSummary
-  const clippedSource = Math.max(0, seam - sourceBox.top)
-  if (clippedSource < sourceBox.height) {
-    source.style.setProperty('--sticky-source-top', `${clippedSource}px`)
-  } else {
-    source.style.removeProperty('--sticky-source-top')
-  }
-  summary.style.setProperty('--sticky-summary-bottom', `${clippedSummary}px`)
+  // Fade the text while the opaque summary still covers the thread. Then
+  // dissolve its empty shell before the original starts to appear.
+  const textOpacity = Math.max(0, 1 - progress / 0.45)
+  const summaryOpacity = Math.max(0, Math.min(1, (0.65 - progress) / 0.2))
+  const sourceOpacity = Math.max(0, (progress - 0.65) / 0.35)
+  summary.style.setProperty(
+    '--sticky-summary-text-opacity',
+    String(textOpacity),
+  )
+  summary.style.setProperty('--sticky-summary-opacity', String(summaryOpacity))
+  source.style.setProperty('--sticky-source-opacity', String(sourceOpacity))
+  source.style.setProperty(
+    '--sticky-source-visibility',
+    sourceOpacity > 0 ? 'visible' : 'hidden',
+  )
 }
 
 export function StickyPrompt({
@@ -81,6 +92,7 @@ export function StickyPrompt({
   const stopJump = useRef<(() => void) | null>(null)
   const jumpFocus = useRef<HTMLElement | null>(null)
   const summary = useRef<HTMLDivElement>(null)
+  const handoffStart = useRef(Infinity)
   const wide = useIsWidePhoneFirst()
   const followingRef = useRef(following)
   followingRef.current = following
@@ -122,7 +134,7 @@ export function StickyPrompt({
           : line - STICKY_HYSTERESIS
       const bottom = found?.getBoundingClientRect().bottom ?? Infinity
       if (found && found.hasAttribute('data-sticky-source')) {
-        measureHandoff(found, summary.current, threshold)
+        measureHandoff(found, summary.current, threshold, handoffStart)
       }
       publish(bottom <= threshold ? at : null)
     }
@@ -158,21 +170,21 @@ export function StickyPrompt({
     const original = end.current
       ?.closest('.overflow-y-auto')
       ?.querySelector<HTMLElement>(`[data-user-at="${visibleOwner}"]`)
-    original?.setAttribute('data-sticky-source', '')
-    if (original) {
-      measureHandoff(
-        original,
-        summary.current,
-        (box.current?.getBoundingClientRect().top ?? 0) +
-          BAR +
-          STICKY_HYSTERESIS,
-      )
-    }
+    if (!original) return
+    handoffStart.current = Infinity
+    original.setAttribute('data-sticky-source', '')
+    measureHandoff(
+      original,
+      summary.current,
+      (box.current?.getBoundingClientRect().top ?? 0) + BAR + STICKY_HYSTERESIS,
+      handoffStart,
+    )
     return () => {
-      original?.removeAttribute('data-sticky-source')
-      original?.style.removeProperty('--sticky-source-top')
+      original.removeAttribute('data-sticky-source')
+      original.style.removeProperty('--sticky-source-opacity')
+      original.style.removeProperty('--sticky-source-visibility')
     }
-  }, [end, messages, visibleOwner])
+  }, [end, visibleOwner])
 
   const jump = (keyboard: boolean) => {
     if (owner === null) return
@@ -235,7 +247,12 @@ export function StickyPrompt({
       } else if (Math.abs(el.scrollTop - top) <= 2) {
         finish(true)
       } else {
-        measureHandoff(node, summary.current, pinTop + BAR + STICKY_HYSTERESIS)
+        measureHandoff(
+          node,
+          summary.current,
+          pinTop + BAR + STICKY_HYSTERESIS,
+          handoffStart,
+        )
         frame = requestAnimationFrame(measureArrival)
       }
     }
@@ -273,17 +290,11 @@ export function StickyPrompt({
             <CornerLeftUp
               size={15}
               aria-hidden
-              className="shrink-0 opacity-60"
+              className="sticky-summary-arrow shrink-0"
             />
-            <m.span
-              key={owner}
-              initial={{ opacity: 0.65 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: DURATION.short, ease: EASE.standard }}
-              className="min-w-0 flex-1 truncate"
-            >
+            <span className="sticky-summary-text min-w-0 flex-1 truncate">
               {text}
-            </m.span>
+            </span>
           </Button>
         </div>
       ) : null}

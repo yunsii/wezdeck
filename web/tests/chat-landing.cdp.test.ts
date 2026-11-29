@@ -132,7 +132,7 @@ describe('Opening a session lands on a long latest reply only when newly done', 
       expect(await original.count()).toBe(1)
       expect(
         await original.evaluate((node) => getComputedStyle(node).clipPath),
-      ).toContain('inset(')
+      ).toBe('none')
       expect(
         await sticky.evaluate(
           (node) => getComputedStyle(node.parentElement!).backgroundColor,
@@ -170,45 +170,36 @@ describe('Opening a session lands on a long latest reply only when newly done', 
               ),
             ),
           )
-          const summaryBottomInset = parseFloat(
-            getComputedStyle(summary).getPropertyValue(
-              '--sticky-summary-bottom',
-            ),
-          )
-          const sourceTopInset = parseFloat(
-            getComputedStyle(node).getPropertyValue('--sticky-source-top'),
-          )
           return {
-            actualOverlap:
-              node.getBoundingClientRect().bottom -
-              summary.getBoundingClientRect().top,
             height: node.getBoundingClientRect().height,
-            summaryBottomInset,
-            sourceTopInset,
-            gap:
-              node.getBoundingClientRect().top +
-              sourceTopInset -
-              (summary.getBoundingClientRect().bottom - summaryBottomInset),
+            summaryOpacity: Number(getComputedStyle(summary).opacity),
+            textOpacity: Number(
+              getComputedStyle(summary.querySelector('.sticky-summary-text')!)
+                .opacity,
+            ),
+            sourceOpacity: Number(getComputedStyle(node).opacity),
           }
         }
-        const first = await sample(32)
+        await sample(-4)
+        const first = await sample(20)
         const next = await sample(44)
+        const reversed = await sample(20)
         extraLines.remove()
         scroll.scrollTo({ top: savedTop, behavior: 'instant' })
         scroll.style.removeProperty('overflow-anchor')
-        return { first, next }
+        return { first, next, reversed }
       })
       expect(handoff.first.height).toBeGreaterThan(70)
       expect(handoff.next.height).toBe(handoff.first.height)
-      expect(handoff.first.summaryBottomInset).toBeGreaterThan(0)
-      expect(
-        handoff.next.summaryBottomInset,
-        JSON.stringify(handoff),
-      ).toBeGreaterThan(handoff.first.summaryBottomInset)
-      expect(Math.abs(handoff.first.gap), JSON.stringify(handoff)).toBeLessThan(
-        1,
-      )
-      expect(Math.abs(handoff.next.gap)).toBeLessThan(1)
+      expect(handoff.first.summaryOpacity).toBe(1)
+      expect(handoff.first.textOpacity).toBeGreaterThan(0)
+      expect(handoff.first.textOpacity).toBeLessThan(1)
+      expect(handoff.first.sourceOpacity).toBe(0)
+      expect(handoff.next.textOpacity).toBe(0)
+      expect(handoff.next.summaryOpacity).toBe(0)
+      expect(handoff.next.sourceOpacity).toBeGreaterThan(0)
+      expect(handoff.next.sourceOpacity).toBeLessThan(1)
+      expect(handoff.reversed).toEqual(handoff.first)
       await sticky.focus()
       await page.keyboard.press('Enter')
       const target = demo.locator('[data-user-at].chat-flash')

@@ -144,13 +144,22 @@
   animation: chat-settle var(--motion-medium) var(--ease-standard);
 }
 
-/* Both clips use the same edge, measured in the same scroll frame. */
+/* Fade the summary out before painting the original at its normal size. */
 .sticky-summary {
-  clip-path: inset(0 0 var(--sticky-summary-bottom, 0px) 0);
+  opacity: var(--sticky-summary-opacity, 1);
+}
+
+.sticky-summary-text {
+  opacity: var(--sticky-summary-text-opacity, 1);
+}
+
+.sticky-summary-arrow {
+  opacity: calc(0.6 * var(--sticky-summary-text-opacity, 1));
 }
 
 [data-sticky-source] {
-  clip-path: inset(var(--sticky-source-top, 100%) 0 0);
+  opacity: var(--sticky-source-opacity, 0);
+  visibility: var(--sticky-source-visibility, hidden);
 }
 
 /* Jumped-to message (sticky prompt): an inset ring that fades out. */
