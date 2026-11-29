@@ -233,13 +233,13 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
       .toContain('/new')
     expect(page.url()).toContain('/console/sessions/fresh-session')
 
-    // Alt+/ focuses the session list search box on wide screens
+    // Alt+/ opens global search from the detail page on wide screens.
     await page.evaluate(() => (document.activeElement as HTMLElement).blur())
     await page.keyboard.press('Alt+Slash')
     const focused = () =>
       page.evaluate(() => document.activeElement?.getAttribute('data-testid'))
-    await expect.poll(focused).toBe('chat-search')
-    await page.evaluate(() => (document.activeElement as HTMLElement).blur())
+    await expect.poll(focused).toBe('global-session-search-input')
+    await page.keyboard.press('Escape')
 
     await caretFollowsPreference(page)
     await context.close()

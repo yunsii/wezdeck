@@ -28,6 +28,7 @@ import {
   useUsageLabel,
 } from './session-usage'
 import { useSessionKeys, useSessionNav } from './session-switcher'
+import { openGlobalSessionSearch } from './session-global-search'
 import { Button } from '#/components/ui/button'
 import { trace } from '#/lib/client-trace'
 import { SessionActionsSheet } from './session-actions'
@@ -225,16 +226,8 @@ export function SessionHeader({
   const openTickets = useCallback(() => setTicketsOpen(true), [])
   useTicketsShortcut(Boolean(data), openTickets)
   const focusSearchOrList = useCallback(() => {
-    const search = document.querySelector<HTMLInputElement>(
-      '[data-testid=chat-search]',
-    )
-    if (search && search.offsetWidth > 0) {
-      search.focus()
-      search.select()
-      return
-    }
-    onBack()
-  }, [onBack])
+    openGlobalSessionSearch()
+  }, [])
   const nav = useSessionNav(id)
   const sessions = useSessions()
   const listRow = sessions.data?.sessions.find((row) => row.id === id)

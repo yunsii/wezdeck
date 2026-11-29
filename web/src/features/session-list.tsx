@@ -8,14 +8,13 @@
 // frozen while you work (session-stable).
 import { useLingui } from '@lingui/react/macro'
 import { Link } from '@tanstack/react-router'
-import { Search, X } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Search } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 
 import { AgentAvatar, agentLabel } from './agent-avatar'
 import { StickyBar } from '#/components/deck/sticky-bar'
 import { SplitColumn } from '#/components/deck/split-column'
 import { Button } from '#/components/ui/button'
-import { Input } from '#/components/ui/input'
 import { cn } from '#/lib/utils'
 import { useLoadingDebug } from '#/lib/loading-debug'
 import { useOpenRecentOnSpace } from './session-space'
@@ -34,10 +33,10 @@ import { isVirtualSessionId, jobSessionId } from './session-new-route'
 import type { NewSessionJob } from './session-new-route'
 import {
   buildChatGroups,
-  chatMatchesQuery,
   chatPreview,
   promoteSessionPins,
 } from './session-chats'
+import { openGlobalSessionSearch } from './session-global-search'
 import type { SessionChat } from './session-chats'
 import {
   chatTimeBucket,
@@ -103,60 +102,29 @@ function useChatTimeLabel() {
   }
 }
 
-function ChatSearch({
-  value,
-  onChange,
-}: {
-  value: string
-  onChange: (next: string) => void
-}) {
+function ChatSearch() {
   const { t } = useLingui()
   return (
-    <label className="relative min-w-0 flex-1">
-      <Search
-        size={16}
-        aria-hidden
-        className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-brand-label"
-      />
-      <Input
-        variant="field"
-        data-search
-        type="search"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        placeholder={t`Search sessions`}
-        aria-label={t`Search sessions`}
-        data-testid="chat-search"
-        className="h-9 min-h-9 w-full pl-8 pr-8 text-caption"
-      />
-      {value ? (
-        <Button
-          type="button"
-          variant="plain"
-          size="none"
-          aria-label={t`Clear search`}
-          onClick={() => onChange('')}
-          className="absolute top-1/2 right-1 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-brand-muted"
-        >
-          <X size={14} aria-hidden />
-        </Button>
-      ) : null}
-    </label>
+    <Button
+      variant="plain"
+      type="button"
+      data-search
+      data-testid="chat-search"
+      aria-haspopup="dialog"
+      title={t`Search sessions`}
+      onClick={openGlobalSessionSearch}
+      className="flex h-9 min-h-9 min-w-0 flex-1 items-center gap-2 rounded-md border border-brand-edge px-2.5 text-left text-caption text-brand-muted"
+    >
+      <Search size={16} aria-hidden className="shrink-0" />
+      <span className="truncate">{t`Search sessions`}</span>
+    </Button>
   )
 }
 
-function SessionListControls({
-  loading,
-  query,
-  onChange,
-}: {
-  loading: boolean
-  query: string
-  onChange: (value: string) => void
-}) {
+function SessionListControls({ loading }: { loading: boolean }) {
   return (
     <>
-      {loading ? null : <ChatSearch value={query} onChange={onChange} />}
+      {loading ? null : <ChatSearch />}
       <NewSessionButton />
     </>
   )
@@ -255,8 +223,6 @@ function CreatingSessionsList({
   )
 }
 
-let savedQuery = ''
-
 export function SessionList({
   selected,
   split = false,
@@ -283,11 +249,6 @@ export function SessionList({
   )
   const previewLabels = useChatPreviewLabels()
   const timeOf = useChatTimeLabel()
-  const [query, setQuery] = useState(savedQuery)
-  const updateQuery = (value: string) => {
-    savedQuery = value
-    setQuery(value)
-  }
   const [linksTarget, setLinksTarget] = useState<RepoLinksTarget | null>(null)
   const [linksOpen, setLinksOpen] = useState(false)
   const wide = useIsWide()
@@ -295,33 +256,17 @@ export function SessionList({
   const previewOf = (chat: SessionChat) =>
     chatPreview(chat.focus, previewLabels)
 
-  const painted = useMemo(() => {
-    return groups
-      .map((repo) => {
-        const chats = promoteSessionPins(repo.chats).filter((chat) =>
-          chatMatchesQuery(chat, query, chatPreview(chat.focus, previewLabels)),
-        )
-        return { ...repo, chats }
-      })
-      .filter((repo) => repo.chats.length > 0)
-  }, [groups, query, previewLabels])
+  const painted = groups.map((repo) => ({
+    ...repo,
+    chats: promoteSessionPins(repo.chats),
+  }))
   useOpenRecentOnSpace(
     painted.flatMap((repo) => repo.chats.map((chat) => chat.focus.id)),
   )
 
   useSessionListTrace(painted, selected)
 
-  const visibleCreating = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    if (!q) return creatingJobs
-    return creatingJobs.filter((job) =>
-      [job.group_name, job.repo_label, job.branch, job.prompt]
-        .filter(Boolean)
-        .join('\n')
-        .toLowerCase()
-        .includes(q),
-    )
-  }, [creatingJobs, query])
+  const visibleCreating = creatingJobs
 
   const replaceSession =
     wide &&
@@ -330,7 +275,6 @@ export function SessionList({
   const empty =
     painted.every((repo) => repo.chats.length === 0) &&
     visibleCreating.length === 0
-  const searching = query.trim().length > 0
   const title = <SessionTitle />
   const body = (
     <>
@@ -347,20 +291,6 @@ export function SessionList({
       {empty ? (
         sessions.isError && !forceLoading ? null : loading ? (
           <SessionListSkeleton />
-        ) : searching ? (
-          <div className="px-4 py-12 text-center">
-            <p className="text-caption text-brand-muted">
-              {t`No sessions match that search.`}
-            </p>
-            <Button
-              type="button"
-              variant="plain"
-              className="mt-3 min-h-11 px-3 text-caption text-brand-running"
-              onClick={() => updateQuery('')}
-            >
-              {t`Clear search`}
-            </Button>
-          </div>
         ) : (
           <p className="px-4 py-12 text-center text-caption text-brand-muted">
             {t`No agent sessions are running.`}
@@ -448,11 +378,7 @@ export function SessionList({
           <>
             <div className="flex min-w-0 items-center gap-2">
               {title}
-              <SessionListControls
-                loading={loading}
-                query={query}
-                onChange={setQuery}
-              />
+              <SessionListControls loading={loading} />
             </div>
             <ForegroundSyncNotice
               kind="list"
@@ -469,11 +395,7 @@ export function SessionList({
       <h1 className="sr-only">{t({ message: 'Sessions', context: 'nav' })}</h1>
       <StickyBar className="top-0 mx-0 my-0 border-b border-brand-edge bg-brand-surface/95 px-3 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2">
         <div className="flex min-w-0 items-center gap-2">
-          <SessionListControls
-            loading={loading}
-            query={query}
-            onChange={updateQuery}
-          />
+          <SessionListControls loading={loading} />
         </div>
         <ForegroundSyncNotice
           kind="list"

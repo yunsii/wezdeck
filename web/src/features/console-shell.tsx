@@ -40,6 +40,7 @@ import { remoteLink } from '#/lib/remote-link'
 import { installWebInputMetricsQueue } from '#/lib/web-input-metrics'
 import { useSessionListScroll } from './session-list-scroll'
 import { HostResourceAlert } from './host-resource-alert'
+import { GlobalSessionSearch } from './session-global-search'
 
 export function ConsoleRouteLayout() {
   return (
@@ -429,6 +430,7 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
       <HostResourceAlert />
+      <GlobalSessionSearch />
       {/* bottom: mobile tab bar (<768px) or slim 32px diagnostics strip (≥768px) */}
       {mode === 'local' ? (
         <div className="vt-band hidden h-8 overflow-hidden border-t border-brand-edge bg-brand-deck md:block">

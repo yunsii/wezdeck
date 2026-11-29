@@ -410,8 +410,8 @@ msgid "Agent name"
 msgstr "Agent 名"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:371
-#: src/features/session-list.tsx:444
+#: src/features/session-list.tsx:301
+#: src/features/session-list.tsx:374
 msgid "Agent sessions"
 msgstr "Agent 会话"
 
@@ -425,6 +425,7 @@ msgid "Agent turns"
 msgstr "智能体轮次"
 
 #: src/features/session-commands.tsx:280
+#: src/features/session-global-search-preview.tsx:100
 msgid "Agent unavailable"
 msgstr "Agent 不可用"
 
@@ -894,7 +895,7 @@ msgstr "缓存"
 msgid "Cache hit"
 msgstr "缓存命中"
 
-#: src/features/session-header.tsx:131
+#: src/features/session-header.tsx:132
 msgid "cache hit {hit}%"
 msgstr "缓存命中 {hit}%"
 
@@ -1050,8 +1051,6 @@ msgstr "清空输入"
 
 #: src/features/console-diagnostics.tsx:143
 #: src/features/repo-links.tsx:300
-#: src/features/session-list.tsx:137
-#: src/features/session-list.tsx:361
 #: src/features/ticket-search.tsx:42
 msgid "Clear search"
 msgstr "清除搜索"
@@ -1273,7 +1272,7 @@ msgstr "控制台"
 msgid "Console ({origin})"
 msgstr "控制台（{origin}）"
 
-#: src/features/console-shell.tsx:360
+#: src/features/console-shell.tsx:361
 msgid "Console navigation"
 msgstr "控制台导航"
 
@@ -1287,7 +1286,7 @@ msgstr "目录"
 msgid "Context"
 msgstr "上下文"
 
-#: src/features/session-header.tsx:128
+#: src/features/session-header.tsx:129
 msgid "Context {usedTokens} / {limitTokens}"
 msgstr "上下文 {usedTokens} / {limitTokens}"
 
@@ -1307,6 +1306,14 @@ msgstr "上下文压缩次数"
 #: src/features/session-skills.tsx:63
 msgid "context usage"
 msgstr "上下文占用"
+
+#: src/features/session-global-search.tsx:189
+msgid "Conversation"
+msgstr "会话"
+
+#: src/features/session-global-search.tsx:155
+msgid "Conversation startup is still in progress"
+msgstr "会话仍在启动中"
 
 #: src/features/session-commands.tsx:195
 msgid "Conversation views"
@@ -1521,7 +1528,7 @@ msgstr "创建工单"
 msgid "Create workspace"
 msgstr "创建工作区"
 
-#: src/features/session-list.tsx:193
+#: src/features/session-list.tsx:161
 msgid "Creating sessions"
 msgstr "创建中的会话"
 
@@ -1726,7 +1733,7 @@ msgstr "设备授权"
 #: src/features/console-diagnostics.tsx:201
 #: src/features/console-diagnostics.tsx:226
 #: src/features/console-me.tsx:379
-#: src/features/console-shell.tsx:104
+#: src/features/console-shell.tsx:105
 msgid "Diagnostics"
 msgstr "诊断"
 
@@ -1815,7 +1822,7 @@ msgstr "文档"
 #: src/features/chat-turn.tsx:167
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-group.tsx:94
-#: src/features/session-list.tsx:86
+#: src/features/session-list.tsx:85
 #: src/features/ticket-pipeline.tsx:338
 msgid "Done"
 msgstr "已完成"
@@ -2025,7 +2032,7 @@ msgstr "失败"
 #: src/features/disk-reclaim-control.tsx:133
 #: src/features/me-schedule.tsx:117
 #: src/features/session-chat-group.tsx:95
-#: src/features/session-list.tsx:87
+#: src/features/session-list.tsx:86
 msgid "Failed"
 msgstr "失败"
 
@@ -2245,6 +2252,10 @@ msgstr "交互会话接管中"
 #: src/features/console-collab-run.tsx:204
 msgid "Hide initial prompt"
 msgstr "收起初始消息"
+
+#: src/features/session-global-search-results.tsx:103
+msgid "History"
+msgstr "历史"
 
 #: src/features/collab-metrics.tsx:60
 msgid "hit {hit}%"
@@ -2604,7 +2615,7 @@ msgstr "浅色"
 msgid "Limits"
 msgstr "额度"
 
-#: src/features/session-header.tsx:132
+#: src/features/session-header.tsx:133
 msgid "limits as of {limitsAt}"
 msgstr "额度更新于{limitsAt}"
 
@@ -2629,6 +2640,10 @@ msgstr "加载更早"
 #: src/features/ticket-run-chat.tsx:248
 msgid "Load earlier ({start} more)"
 msgstr "加载更早（还有 {start} 条）"
+
+#: src/features/session-global-search-results.tsx:118
+msgid "Load more"
+msgstr "加载更多"
 
 #: src/features/console-sessions.tsx:244
 msgid "Loaded back into input"
@@ -2681,7 +2696,10 @@ msgstr "正在加载 WSL 任务…"
 #: src/features/repo-links.tsx:146
 #: src/features/session-commands.tsx:228
 #: src/features/session-git.tsx:372
-#: src/features/session-header.tsx:309
+#: src/features/session-global-search-preview.tsx:28
+#: src/features/session-global-search-results.tsx:61
+#: src/features/session-global-search-results.tsx:118
+#: src/features/session-header.tsx:302
 #: src/features/session-skeleton.tsx:20
 #: src/features/session-skills.tsx:227
 #: src/features/session-worktree-manager.tsx:382
@@ -2911,7 +2929,7 @@ msgstr "自动命名会话"
 msgid "Native"
 msgstr "原生"
 
-#: src/features/session-list.tsx:85
+#: src/features/session-list.tsx:84
 msgid "Needs a decision"
 msgstr "需要确认"
 
@@ -2960,7 +2978,7 @@ msgstr "换行"
 
 #: src/features/sent-history-row.tsx:116
 #: src/features/session-chat-group.tsx:222
-#: src/features/session-list.tsx:210
+#: src/features/session-list.tsx:178
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:428
 #: src/features/session-new-job.tsx:428
@@ -3072,7 +3090,7 @@ msgstr "有一阵子没动静了"
 msgid "No activity yet"
 msgstr "还没有动态"
 
-#: src/features/session-list.tsx:366
+#: src/features/session-list.tsx:296
 msgid "No agent sessions are running."
 msgstr "现在没有正在运行的 Agent 会话。"
 
@@ -3109,7 +3127,7 @@ msgstr "Runtime 采样输入法时没有可用的前台窗口。"
 msgid "No headless runs recorded for this ticket."
 msgstr "这张工单还没有后台运行记录。"
 
-#: src/features/session-list.tsx:89
+#: src/features/session-list.tsx:88
 msgid "No human message yet"
 msgstr "还没有人工消息"
 
@@ -3177,7 +3195,7 @@ msgstr "暂无已发送消息记录。"
 msgid "No session titles recorded yet."
 msgstr "暂无已记录的会话标题。"
 
-#: src/features/session-list.tsx:353
+#: src/features/session-global-search-results.tsx:74
 msgid "No sessions match that search."
 msgstr "没有匹配的会话。"
 
@@ -3403,6 +3421,7 @@ msgstr "只看这个 trace"
 msgid "Only up to {MAX_IMAGES} images fit in one message"
 msgstr "一条消息最多附带 {MAX_IMAGES} 张图片"
 
+#: src/features/session-global-search-results.tsx:103
 #: src/features/session-tickets.tsx:132
 #: src/features/session-tickets.tsx:272
 msgid "Open"
@@ -3412,6 +3431,10 @@ msgstr "打开"
 #: src/features/ticket-quick-manual.tsx:299
 msgid "Open a repo-neutral Manager Session for this ticket"
 msgstr "同时为该工单开启仓中立顶层管理会话"
+
+#: src/features/session-global-search-preview.tsx:95
+msgid "Open conversation"
+msgstr "打开会话"
 
 #: src/features/chat-images.tsx:53
 msgid "Open image"
@@ -3545,7 +3568,7 @@ msgstr "修改前先制定计划"
 msgid "Output"
 msgstr "输出"
 
-#: src/features/session-header.tsx:130
+#: src/features/session-header.tsx:131
 msgid "output {outputTokens}"
 msgstr "输出 {outputTokens}"
 
@@ -3883,9 +3906,14 @@ msgstr "回填上一条已发送消息（输入框为空时）"
 msgid "Recent commits"
 msgstr "最近提交"
 
+#: src/features/session-global-search-results.tsx:69
+msgid "Recent conversations"
+msgstr "最近会话"
+
 #: src/features/session-commands.tsx:291
 #: src/features/session-commands.tsx:296
 #: src/features/session-commands.tsx:323
+#: src/features/session-global-search-preview.tsx:61
 msgid "Recent requests"
 msgstr "最近提问"
 
@@ -3993,7 +4021,7 @@ msgstr "中转请求（Durable Object）"
 msgid "Reload"
 msgstr "刷新"
 
-#: src/features/console-shell.tsx:351
+#: src/features/console-shell.tsx:352
 msgid "Remote"
 msgstr "远程"
 
@@ -4077,12 +4105,12 @@ msgid "Repo filter"
 msgstr "仓库筛选"
 
 #: src/features/composer-suggest-list.tsx:36
-#: src/features/session-header.tsx:327
+#: src/features/session-header.tsx:320
 #: src/features/session-tickets.tsx:218
 msgid "Repo tickets"
 msgstr "本仓工单"
 
-#: src/features/session-header.tsx:328
+#: src/features/session-header.tsx:321
 msgid "Repo tickets (t)"
 msgstr "本仓工单 (t)"
 
@@ -4200,7 +4228,7 @@ msgstr "重发"
 msgid "Reset this worktree to the latest default branch and restart its agent? Undelivered or local changes block the reset."
 msgstr "将工作树重置到最新默认分支并重启智能体？未交付或有本地改动时会拒绝回收。"
 
-#: src/features/session-header.tsx:119
+#: src/features/session-header.tsx:120
 msgid "resets {reset}"
 msgstr "{reset}重置"
 
@@ -4269,11 +4297,13 @@ msgstr "续接 / 新开命中"
 #~ msgstr "恢复会话"
 
 #: src/features/session-detail-notices.tsx:42
+#: src/features/session-global-search-preview.tsx:96
 msgid "Resume this conversation"
 msgstr "恢复此会话"
 
 #: src/features/session-commands.tsx:270
 #: src/features/session-detail-notices.tsx:42
+#: src/features/session-global-search-preview.tsx:93
 msgid "Resuming conversation…"
 msgstr "正在恢复会话…"
 
@@ -4596,8 +4626,15 @@ msgstr "搜索名称或描述"
 msgid "Search or filter the list"
 msgstr "搜索或筛选列表"
 
-#: src/features/session-list.tsx:127
-#: src/features/session-list.tsx:128
+#: src/features/session-global-search-results.tsx:69
+msgid "Search results"
+msgstr "搜索结果"
+
+#: src/features/session-global-search-results.tsx:53
+#: src/features/session-global-search-results.tsx:54
+#: src/features/session-global-search.tsx:189
+#: src/features/session-list.tsx:114
+#: src/features/session-list.tsx:119
 msgid "Search sessions"
 msgstr "搜索会话"
 
@@ -4610,7 +4647,7 @@ msgstr "搜索能力"
 msgid "Search worktrees"
 msgstr "搜索工作树"
 
-#: src/features/console-shell.tsx:439
+#: src/features/console-shell.tsx:441
 msgid "Sections"
 msgstr "栏目"
 
@@ -4729,7 +4766,7 @@ msgid "Session"
 msgstr "会话"
 
 #: src/features/session-actions.tsx:42
-#: src/features/session-header.tsx:351
+#: src/features/session-header.tsx:344
 msgid "Session actions"
 msgstr "会话操作"
 
@@ -4769,8 +4806,8 @@ msgstr "会话 ID"
 msgid "Session ID, tmux, transcript file and capabilities"
 msgstr "会话 ID、tmux、记录文件与能力"
 
-#: src/features/session-header.tsx:295
-#: src/features/session-header.tsx:366
+#: src/features/session-header.tsx:288
+#: src/features/session-header.tsx:359
 #: src/features/session-info.tsx:304
 msgid "Session info"
 msgstr "会话信息"
@@ -4788,18 +4825,18 @@ msgstr "会话标题列表"
 msgid "Sessions"
 msgstr "会话数"
 
-#: src/features/console-shell.tsx:89
+#: src/features/console-shell.tsx:90
 #: src/features/landing-page.tsx:90
-#: src/features/session-header.tsx:282
-#: src/features/session-list.tsx:169
-#: src/features/session-list.tsx:469
+#: src/features/session-header.tsx:275
+#: src/features/session-list.tsx:137
+#: src/features/session-list.tsx:395
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:441
 msgctxt "nav"
 msgid "Sessions"
 msgstr "会话"
 
-#: src/features/session-list.tsx:343
+#: src/features/session-list.tsx:287
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 
@@ -4807,7 +4844,7 @@ msgstr "会话通过远程链接读取，这台设备还没配对。在主机上
 #: src/features/console-me.tsx:481
 #: src/features/console-me.tsx:485
 #: src/features/console-me.tsx:509
-#: src/features/console-shell.tsx:111
+#: src/features/console-shell.tsx:112
 msgid "Settings"
 msgstr "我的"
 
@@ -4893,7 +4930,7 @@ msgstr "能力 · {count}"
 msgid "Skills this agent was given"
 msgstr "这个 agent 加载的能力"
 
-#: src/features/console-shell.tsx:408
+#: src/features/console-shell.tsx:409
 msgid "Skip to content"
 msgstr "跳到内容"
 
@@ -5219,6 +5256,7 @@ msgstr "任务提示词（{promptCount}）"
 #: src/features/session-commands.tsx:290
 #: src/features/session-commands.tsx:295
 #: src/features/session-commands.tsx:322
+#: src/features/session-global-search-preview.tsx:60
 msgid "Task timeline"
 msgstr "任务轨迹"
 
@@ -5349,6 +5387,9 @@ msgid "The previous session request expired. Start a new one."
 msgstr "上一个会话请求已过期，请重新开始。"
 
 #: src/features/session-commands.tsx:72
+#: src/features/session-global-search-preview.tsx:31
+#: src/features/session-global-search.tsx:137
+#: src/features/session-global-search.tsx:152
 msgid "The requested conversation did not start"
 msgstr "所选会话未能启动"
 
@@ -5386,7 +5427,7 @@ msgstr "当前浏览器不支持 Web Push 通知。"
 
 #: src/features/console-me.tsx:67
 #: src/features/console-me.tsx:286
-#: src/features/console-shell.tsx:349
+#: src/features/console-shell.tsx:350
 #: src/features/me-input-metrics.tsx:123
 msgid "This computer"
 msgstr "本机"
@@ -5492,7 +5533,7 @@ msgstr "已创建工单 {ticketId}（AI 正在后台整理）"
 #: src/features/collab-top-bar.tsx:93
 #: src/features/collab-top-bar.tsx:94
 #: src/features/console-activity.tsx:226
-#: src/features/console-shell.tsx:99
+#: src/features/console-shell.tsx:100
 msgid "Ticket activity"
 msgstr "工单动态"
 
@@ -5534,7 +5575,7 @@ msgstr "工单等你回复"
 #: src/features/console-activity.tsx:222
 #: src/features/console-activity.tsx:233
 #: src/features/console-collab.tsx:117
-#: src/features/console-shell.tsx:94
+#: src/features/console-shell.tsx:95
 #: src/features/landing-page.tsx:107
 msgid "Tickets"
 msgstr "工单"
@@ -5762,8 +5803,10 @@ msgid "Unpin session"
 msgstr "取消置顶"
 
 #: src/features/session-commands.tsx:246
-#: src/features/session-header.tsx:266
-#: src/features/session-header.tsx:268
+#: src/features/session-global-search-preview.tsx:44
+#: src/features/session-global-search-results.tsx:95
+#: src/features/session-header.tsx:259
+#: src/features/session-header.tsx:261
 #: src/features/session-info.tsx:233
 msgid "Untitled session"
 msgstr "未命名会话"
@@ -5796,6 +5839,10 @@ msgstr "正在更新极窄导航栏、公开页吸顶导航和架构目录…"
 #: src/features/prompt-action-state.tsx:128
 msgid "Updating your selection…"
 msgstr "正在更新选择……"
+
+#: src/features/session-global-search-results.tsx:70
+msgid "Updating…"
+msgstr "更新中…"
 
 #: src/features/message-composer.tsx:170
 #: src/features/message-composer.tsx:181
@@ -5976,7 +6023,7 @@ msgstr "等你回复"
 
 #: src/features/landing-page.tsx:216
 #: src/features/session-chat-group.tsx:93
-#: src/features/session-list.tsx:84
+#: src/features/session-list.tsx:83
 #: src/features/tickets-view.tsx:391
 #: src/features/tickets-view.tsx:538
 msgid "Waiting on you"
@@ -6085,11 +6132,11 @@ msgstr "WebRTC：{note}"
 msgid "WebSocket relay"
 msgstr "WebSocket 中转"
 
-#: src/features/console-shell.tsx:346
-#: src/features/console-shell.tsx:349
-#: src/features/console-shell.tsx:351
+#: src/features/console-shell.tsx:347
+#: src/features/console-shell.tsx:350
 #: src/features/console-shell.tsx:352
-#: src/features/console-shell.tsx:502
+#: src/features/console-shell.tsx:353
+#: src/features/console-shell.tsx:504
 #: src/features/session-skills.tsx:45
 msgid "WezDeck"
 msgstr "WezDeck"
@@ -6213,7 +6260,7 @@ msgstr "运行中"
 #: src/features/chat-turn.tsx:150
 #: src/features/landing-page.tsx:344
 #: src/features/session-chat-group.tsx:92
-#: src/features/session-list.tsx:88
+#: src/features/session-list.tsx:87
 msgid "Working"
 msgstr "运行中"
 
@@ -6318,7 +6365,7 @@ msgid "yes"
 msgstr "是"
 
 #: src/features/console-activity.tsx:170
-#: src/features/session-list.tsx:100
+#: src/features/session-list.tsx:99
 msgid "Yesterday"
 msgstr "昨天"
 

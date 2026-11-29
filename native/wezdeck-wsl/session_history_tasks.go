@@ -38,6 +38,13 @@ func historyTasks(id, path, agent string) ([]historyTask, string) {
 			return tasks, "titles"
 		}
 	}
+	return historyPromptTasks(path, agent)
+}
+
+func historyPromptTasks(path, agent string) ([]historyTask, string) {
+	if agent == "agy" {
+		return nil, ""
+	}
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, ""

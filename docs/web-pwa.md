@@ -62,7 +62,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    with a CDP screencast). Pressing the open row adds no veil. In a
    session, wezdeck's session keys carry over (`session-switcher.tsx`):
    `Alt+j` / `Alt+k` / `Alt+l` (`Alt+Shift+l` back) jump to the next
-   session waiting on you / finished / running in the list's order, and `Alt+g` / `Alt+x` / `Alt+/` focus the list search box (or return to the list on narrow screens). Tapping the conversation title opens 会话信息 directly (Telegram style; the separate switcher sheet was retired).
+   session waiting on you / finished / running in the list's order. The list's search entry and `/` / `Alt+/` open global session search: a full-screen phone sheet or wide desktop dialog with indexed results across existing worktrees, historical task previews and an explicit resume action ([`session-search.md`](./session-search.md)). Tapping the conversation title opens 会话信息 directly (Telegram style; the separate switcher sheet was retired).
    Switching replaces the history entry, so back returns to
    the list. Returning from a session detail has no View Transition snapshot: even a fresh list scroller can inherit the detail's offset through a snapshot. The shell restores the saved list position, or starts at the top after a detail reload, and
    suppresses scroll anchoring during return; touch ends the correction.
@@ -152,7 +152,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    `SplitColumn` with flat `.me-list` inset-hairline groups (phone: compact
    `StickyBar` + full-bleed surface groups; inner interaction/agent lists split at
    ≥1280 px). 工单动态 and 诊断 align to flat surface, sticky `SectionHeading` /
-   `StickyBar` + `BackButton` on phones, and `data-search` `/` focus. Sheets:
+   `StickyBar` + `BackButton` on phones; `/` focuses the global search sheet. Sheets:
    centred dialog (fade + scale, no grab handle). 工单 metrics open in a dialog.
 6. **Desktop keyboard**: `j`/`k` move, `Esc` closes a sheet and, with none
    open, lets go of a focused button / link (closing a sheet hands focus

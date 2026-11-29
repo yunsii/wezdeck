@@ -32,7 +32,11 @@ async function toolbarPositions(page: Page, approved: boolean) {
       await page.goto(`${base}/zh/console/${route}`)
       await page.locator('main[data-remote-mode]').waitFor()
       const create = page.getByTestId(button)
-      await create.waitFor({ state: approved ? 'visible' : 'hidden' })
+      await create.waitFor({
+        state: approved || route === 'sessions' ? 'visible' : 'hidden',
+      })
+      if (!approved && route === 'sessions')
+        expect(await create.isDisabled()).toBe(true)
       if (!approved && route === 'collab') {
         await page.keyboard.press('n')
         expect(await page.getByTestId('new-ticket-sheet').count()).toBe(0)
@@ -41,6 +45,12 @@ async function toolbarPositions(page: Page, approved: boolean) {
       await neighbor.waitFor()
       await page.evaluate(() => document.fonts.ready.then(() => undefined))
       positions.push({ route, width, rect: await neighbor.boundingBox() })
+      if (route === 'sessions') {
+        await neighbor.click()
+        await page.getByTestId('global-session-search-input').waitFor()
+        await page.keyboard.press('Escape')
+        continue
+      }
       const search = page.locator('input[data-search]:visible').first()
       if (await search.isVisible()) {
         await search.focus()

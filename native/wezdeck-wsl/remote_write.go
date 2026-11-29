@@ -126,6 +126,8 @@ func runWriteAction(action string, args json.RawMessage, via, device string, log
 		result, err = restartSession(args)
 	case "session.switch":
 		result, err = switchConversation(args)
+	case "session.open":
+		result, err = startCatalogOpen(args)
 	case "session.handoff":
 		result, err = startSessionHandoff(args)
 	case "session.autotitle.update":

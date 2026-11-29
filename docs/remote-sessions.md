@@ -4,7 +4,7 @@ The session half of remote access: what `wezdeck-wsl relay` answers about
 the agents running on the host, and what a remote web console may write into them.
 Transport, pairing, write signatures, cost and operations are in
 [`remote-access.md`](./remote-access.md); the web console UI is in
-[`web-pwa.md`](./web-pwa.md).
+[`web-pwa.md`](./web-pwa.md). Global historical search and recovery are in [`session-search.md`](./session-search.md).
 
 Repository agent defaults and their API contract are in
 [`workspaces.md#managing-defaults`](./workspaces.md#managing-defaults).

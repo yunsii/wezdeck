@@ -1,0 +1,64 @@
+# Global session search
+
+The session list's search entry and `/` / `Alt+/` open the same search sheet.
+The phone uses a full-screen sheet; the desktop uses a wide dialog. With no
+query it shows recent conversations. Search spans every still-existing Git
+worktree on this host, not just sessions in the current tmux server or the
+current repository. The session list underneath does not reorder or filter.
+
+## Scope
+
+`session.search {q,offset,limit}` matches case-insensitive terms across the
+session title, every recorded task title, bounded first/recent user requests,
+agent/profile, repository/worktree and session ID. Every term must occur in
+one of those fields; title and task hits rank above paths. Transcript message
+bodies, tool output and attachments are not indexed. This is global metadata
+search, not full-text conversation search.
+
+The result row shows the matching task, title, agent/profile, repository,
+worktree and open/history state. Opening a result fetches
+`session.search.detail {key}` and presents that historical conversation's
+complete recorded task timeline (or bounded recent requests when no title
+history exists). A running result navigates to its existing page. An archived
+result offers Resume; `session.open {key}` returns a short job handle and
+`session.open.job {job}` reports starting/done/failed. The job poll stays on
+the same local/remote transport as the initiating write.
+
+## Index
+
+`native/wezdeck-wsl/session_catalog.go` maintains a private, atomic 0600
+JSON snapshot under `~/.local/state/wezdeck/session-catalog.json`. An
+explicit `WEZDECK_SESSION_CATALOG_FILE` overrides the path; a test stack
+with `WEZDECK_ATTENTION_FILE` stores its catalog beside that fixture.
+The first search starts an asynchronous refresh and returns `indexing`; a
+new relay process can serve a recent persisted snapshot immediately.
+After 30 seconds the next search starts another refresh. Unchanged
+transcripts reuse the prior indexed record by path, size, mtime and that
+session's title revision. Search queries scan the short in-memory records,
+not the transcript files.
+
+Claude roots stay separate for base, sub2api and Kimi. Codex reads the
+rollout's structured cwd/source and excludes `source.subagent` records.
+Grok decodes the cwd encoded in its session directory. Agy brain directories
+do not carry cwd: only pane-verified mappings and previously indexed records
+are admitted; older unowned Agy transcripts are not guessed into a worktree.
+The catalog can be rebuilt from original transcripts and attention state.
+
+## Recovery Guards
+
+The browser sends an index key, never a filesystem path. Before opening a
+historical result the host rechecks the transcript ID and agent/profile
+root, an existing directory registered as the same Git worktree, the
+explicitly-closed marker and agent availability. If the ID already owns a
+live agent pane, open that page instead of starting another process.
+Otherwise the host holds the worktree lock and starts the established
+`agent-launcher.sh` with a typed resume ID: a sibling tmux window when the
+worktree has a live pane, or a detached managed tmux session when it has
+none. Codex startup is watched for delayed conversation-lock screens.
+Failure closes only the newly created pane; it never resets a worktree.
+
+`session_catalog` logs refresh count/duration, save failures and slow query
+sizes. `session_open` logs result, profile, pane and startup latency. Neither
+category logs query text or transcript content. Tests cover cross-worktree
+task matches, profile isolation, subagent exclusion, missing/closed worktrees,
+private index persistence, bridge action routing and no-anchor recovery.

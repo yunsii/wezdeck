@@ -1,0 +1,196 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+)
+
+type catalogOpenJob struct {
+	Job       string `json:"job"`
+	Stage     string `json:"stage"` // starting | done | failed
+	SessionID string `json:"session_id,omitempty"`
+	Pane      string `json:"pane,omitempty"`
+	Error     string `json:"error,omitempty"`
+	CreatedAt int64  `json:"created_at"`
+}
+
+var catalogOpenJobs struct {
+	sync.Mutex
+	items map[string]catalogOpenJob
+}
+
+func setCatalogOpenJob(id string, change func(*catalogOpenJob)) {
+	catalogOpenJobs.Lock()
+	defer catalogOpenJobs.Unlock()
+	job := catalogOpenJobs.items[id]
+	change(&job)
+	catalogOpenJobs.items[id] = job
+}
+
+func startCatalogOpen(args json.RawMessage) (any, error) {
+	var request struct {
+		Key string `json:"key"`
+	}
+	if json.Unmarshal(args, &request) != nil || len(request.Key) > 120 {
+		return nil, errors.New("session.open: bad arguments")
+	}
+	entry, err := catalogEntryForKey(request.Key)
+	if err != nil {
+		return nil, err
+	}
+	live, err := liveSessions()
+	if err != nil {
+		return nil, err
+	}
+	if historyTargetOpen(entry.ID, entry.Cwd, entry.Profile, live) {
+		relayLogf("session_open", "id=%s outcome=already_open", entry.ID)
+		return map[string]any{"v": 1, "ok": true, "session_id": entry.ID, "open": true}, nil
+	}
+	if err := validateNewSessionAgent(entry.Profile, false); err != nil {
+		return nil, fmt.Errorf("session.open: %w", err)
+	}
+	unlock, err := lockSessionWorktree(entry.Worktree)
+	if err != nil {
+		return nil, err
+	}
+	job := catalogOpenJob{Job: newDiagID(), Stage: "starting", CreatedAt: time.Now().UnixMilli()}
+	catalogOpenJobs.Lock()
+	if catalogOpenJobs.items == nil {
+		catalogOpenJobs.items = map[string]catalogOpenJob{}
+	}
+	for id, prior := range catalogOpenJobs.items {
+		if time.Since(time.UnixMilli(prior.CreatedAt)) > time.Hour {
+			delete(catalogOpenJobs.items, id)
+		}
+	}
+	catalogOpenJobs.items[job.Job] = job
+	catalogOpenJobs.Unlock()
+	go func() {
+		defer unlock()
+		started := time.Now()
+		pane, err := openCatalogEntry(entry)
+		setCatalogOpenJob(job.Job, func(j *catalogOpenJob) {
+			if err != nil {
+				j.Stage, j.Error = "failed", clip(err.Error(), 300)
+			} else {
+				j.Stage, j.SessionID, j.Pane = "done", entry.ID, pane
+			}
+		})
+		relayLogf("session_open", "id=%s profile=%s outcome=%s pane=%s ms=%d error=%q",
+			entry.ID, entry.Profile, map[bool]string{true: "failed", false: "ready"}[err != nil],
+			pane, time.Since(started).Milliseconds(), errText(err))
+	}()
+	return map[string]any{"v": 1, "ok": true, "job": job.Job}, nil
+}
+
+func catalogOpenStatus(args json.RawMessage) (any, error) {
+	var request struct {
+		Job string `json:"job"`
+	}
+	if json.Unmarshal(args, &request) != nil || len(request.Job) > 100 {
+		return nil, errors.New("session.open.job: bad arguments")
+	}
+	catalogOpenJobs.Lock()
+	job, ok := catalogOpenJobs.items[request.Job]
+	catalogOpenJobs.Unlock()
+	if !ok {
+		return nil, errors.New("session.open.job: job not found")
+	}
+	return map[string]any{"v": 1, "ok": true, "job": job}, nil
+}
+
+func catalogAnchor(entry catalogEntry, live map[string]attentionEntry) (attentionEntry, bool) {
+	for _, source := range live {
+		_, cwd, cmd, _, _, alive := paneState(source)
+		if !alive || !isAgentPane(cmd, source) {
+			continue
+		}
+		_, _, tree := gitRepoMeta(cwd)
+		if tree == entry.Worktree {
+			return source, true
+		}
+	}
+	return attentionEntry{}, false
+}
+
+func catalogDefaultSocket() string {
+	if socket := os.Getenv("WEZDECK_TMUX_SOCKET"); socket != "" {
+		return socket
+	}
+	return fmt.Sprintf("/tmp/tmux-%d/default", os.Getuid())
+}
+
+func openCatalogEntry(entry catalogEntry) (string, error) {
+	if err := catalogEntryValid(entry); err != nil {
+		return "", err
+	}
+	live, err := liveSessions()
+	if err != nil {
+		return "", err
+	}
+	if historyTargetOpen(entry.ID, entry.Cwd, entry.Profile, live) {
+		return live[entry.ID].TmuxPane, nil
+	}
+	launcher := filepath.Join(repoRoot(), "scripts", "runtime", "agent-launcher.sh")
+	if testLauncher := os.Getenv("WEZDECK_SESSION_SWITCH_LAUNCHER"); testLauncher != "" {
+		launcher = testLauncher
+	}
+	anchor, anchored := catalogAnchor(entry, live)
+	socket := anchor.TmuxSocket
+	if !anchored {
+		socket = catalogDefaultSocket()
+	}
+	name := filepath.Base(entry.Worktree) + "-" + entry.Profile + "-resume"
+	argv := []string{"new-session", "-d", "-P", "-F", "#{pane_id}",
+		"-s", "wezdeck-history-" + newDiagID(), "-n", name, "-c", entry.Cwd,
+		"-e", "WEZDECK_RESUME_SESSION_ID=" + entry.ID, "bash", launcher, entry.Profile}
+	if anchored {
+		out, err := tmuxCmd(socket, "display-message", "-p", "-t", anchor.TmuxPane, "#{session_id}").Output()
+		if err != nil {
+			return "", fmt.Errorf("session.open: source tmux session disappeared: %w", err)
+		}
+		argv = []string{"new-window", "-d", "-P", "-F", "#{pane_id}",
+			"-t", strings.TrimSpace(string(out)) + ":", "-n", name, "-c", entry.Cwd,
+			"-e", "WEZDECK_RESUME_SESSION_ID=" + entry.ID, "bash", launcher, entry.Profile}
+	}
+	out, err := tmuxCmd(socket, argv...).CombinedOutput()
+	if err != nil {
+		return "", fmt.Errorf("session.open: launch failed: %w: %s", err, strings.TrimSpace(string(out)))
+	}
+	pane := strings.TrimSpace(string(out))
+	keep := false
+	defer func() {
+		if !keep {
+			_ = tmuxCmd(socket, "kill-window", "-t", pane).Run()
+		}
+	}()
+	sessionName, err := tmuxCmd(socket, "display-message", "-p", "-t", pane, "#{session_name}").Output()
+	if err != nil {
+		return "", errors.New("session.open: new tmux pane disappeared")
+	}
+	anchor.TmuxSocket, anchor.TmuxSession = socket, strings.TrimSpace(string(sessionName))
+	anchor.TmuxPane, anchor.AgentName = pane, entry.Agent
+	_ = tmuxCmd(socket, "set-option", "-p", "-t", pane, "@wezterm_pane_role", "agent-cli:"+entry.Profile).Run()
+	_ = tmuxCmd(socket, "set-option", "-p", "-t", pane, "@wezterm_agent_profile", entry.Profile).Run()
+	_ = tmuxCmd(socket, "set-window-option", "-t", pane, "@wezterm_window_agent_profile", entry.Profile).Run()
+	ready, readyErr := waitSwitchedAgentReady(socket, pane, entry.Profile)
+	_, cwd, cmd, _, profile, alive := paneState(anchor)
+	if readyErr != nil || !alive || !ready.HasAgent || cwd != entry.Cwd ||
+		profile != entry.Profile || !isAgentPane(cmd, anchor) {
+		return "", errors.New("session.open: resumed agent did not become ready")
+	}
+	if err := catalogEntryValid(entry); err != nil {
+		return "", err
+	}
+	if err := recordSwitchedConversation(entry.ID, anchor, pane, entry.Profile); err != nil {
+		return "", err
+	}
+	keep = true
+	return pane, nil
+}

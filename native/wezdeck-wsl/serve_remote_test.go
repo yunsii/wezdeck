@@ -48,4 +48,11 @@ func TestServeRemoteReads(t *testing.T) {
 	if res.OK || res.Status == "unknown_action" {
 		t.Fatalf("remote.session.switch should reach switchConversation and be refused there: %+v", res)
 	}
+	for _, action := range []string{"session.search", "session.search.detail", "session.open.job", "session.open"} {
+		res = dispatch(request{Version: 2, Domain: "remote", Action: action,
+			Payload: json.RawMessage(`{"key":"invalid","offset":-1}`)})
+		if res.OK || res.Status == "unknown_action" {
+			t.Fatalf("remote.%s should reach its action guard: %+v", action, res)
+		}
+	}
 }

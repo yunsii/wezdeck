@@ -83,6 +83,7 @@ let lastProbe:
 // later probe succeeds locally, which makes the local bridge report an
 // unknown in-memory job forever.
 let sessionNewViaRemote = false
+let sessionOpenViaRemote = false
 async function probeRuntimeCached() {
   // `?remote=1` forces the remote link even where loopback works (acceptance
   // on the host itself).
@@ -391,7 +392,10 @@ export async function hostRead(
   action: HostReadAction,
   args: Record<string, unknown> = {},
 ): Promise<unknown> {
-  if (action === 'session.new.job' && sessionNewViaRemote) {
+  if (
+    (action === 'session.new.job' && sessionNewViaRemote) ||
+    (action === 'session.open.job' && sessionOpenViaRemote)
+  ) {
     return remoteLink.rpc(action, args)
   }
   const local = await probeRuntimeCached()
@@ -462,9 +466,11 @@ export async function hostWrite(
     if (action === 'session.new' || action === 'session.new.trust') {
       sessionNewViaRemote = true
     }
+    if (action === 'session.open') sessionOpenViaRemote = true
     return remoteLink.write(action, args)
   }
   if (action === 'session.new') sessionNewViaRemote = false
+  if (action === 'session.open') sessionOpenViaRemote = false
   let result: unknown
   try {
     result = await requestJson(

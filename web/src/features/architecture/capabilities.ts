@@ -244,6 +244,16 @@ export const capabilityGroups: Array<CapabilityGroup> = [
         'Verified earlier conversations in this worktree, for Switch conversation',
       ),
       c(
+        'session.search / session.search.detail',
+        '跨所有仍存在的工作树搜索会话标题、任务轨迹与提问摘要，并预览目标轨迹',
+        'Find conversations across existing worktrees by title, task timeline and prompt excerpt',
+      ),
+      c(
+        'session.open.job',
+        '全局历史会话恢复任务的启动、完成或失败状态',
+        'Progress and outcome of a global conversation recovery',
+      ),
+      c(
         'session.git',
         '会话所在检出的改动文件、未推送 / 未拉取与最近提交（点 git 标签时）',
         'Changed files, unpushed / unpulled and recent commits of the checkout (on tapping the git tag)',
@@ -390,6 +400,11 @@ export const capabilityGroups: Array<CapabilityGroup> = [
         'session.switch',
         '已运行目标直接打开；已归档目标通常在同工作目录新窗格恢复，刚清空的 Codex 可原窗格切回',
         'Open a running target, resume archived history in a sibling pane, or switch a just-cleared Codex conversation back in place',
+      ),
+      c(
+        'session.open',
+        '按索引键重验原工作树与 Agent profile，再在托管窗格恢复历史会话',
+        'Recheck the original worktree and agent profile before resuming a historical conversation',
       ),
       c(
         'session.handoff',

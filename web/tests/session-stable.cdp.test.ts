@@ -210,8 +210,10 @@ describe.runIf(attention)('A session list that holds still', () => {
       page.evaluate(() => document.querySelector('.vt-page')?.scrollTop ?? -1)
     expect(await scrollTop()).toBe(0)
     const search = page.getByTestId('chat-search').filter({ visible: true })
-    await search.fill('prompt')
-    await search.blur()
+    await search.click()
+    const globalInput = page.getByTestId('global-session-search-input')
+    await globalInput.fill('prompt')
+    await page.keyboard.press('Escape')
 
     await page
       .locator('[data-session=st-c]')
@@ -226,7 +228,9 @@ describe.runIf(attention)('A session list that holds still', () => {
     await page.goBack()
     await page.waitForURL('**/console/sessions?remote=1')
     expect(await detailScroller.evaluate((el) => el.isConnected)).toBe(false)
-    expect(await search.inputValue()).toBe('prompt')
+    await search.click()
+    expect(await globalInput.inputValue()).toBe('prompt')
+    await page.keyboard.press('Escape')
     await expect.poll(scrollTop).toBe(0)
     await page.waitForTimeout(1_100)
     expect(await scrollTop()).toBe(0)

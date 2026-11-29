@@ -1,0 +1,107 @@
+import { useLingui } from '@lingui/react/macro'
+import { ArrowRight, LoaderCircle } from 'lucide-react'
+
+import { Button } from '#/components/ui/button'
+
+import { AgentAvatar } from './agent-avatar'
+import type { SearchDetail } from './session-global-search-types'
+
+export function GlobalSearchPreview({
+  item,
+  pending,
+  loadError,
+  actionError,
+  opening,
+  onOpen,
+}: {
+  item?: SearchDetail
+  pending: boolean
+  loadError?: string
+  actionError: string
+  opening: boolean
+  onOpen: (item: SearchDetail) => void
+}) {
+  const { t } = useLingui()
+  return (
+    <div className="px-4 pb-5">
+      {pending ? (
+        <p className="py-6 text-caption text-brand-muted">{t`Loading…`}</p>
+      ) : loadError || !item ? (
+        <p role="alert" className="py-6 text-caption text-brand-error">
+          {loadError || t`The requested conversation did not start`}
+        </p>
+      ) : (
+        <>
+          <div className="flex items-center gap-3 py-3">
+            <AgentAvatar
+              agent={item.agent}
+              profile={item.profile}
+              size={36}
+              tone="idle"
+            />
+            <div className="min-w-0">
+              <h2 className="text-body font-semibold break-words">
+                {item.title || item.prompt || t`Untitled session`}
+              </h2>
+              <p className="truncate text-caption text-brand-muted">
+                {item.repo_label} · {item.worktree}
+              </p>
+            </div>
+          </div>
+          {item.prompt ? (
+            <p className="border-t border-brand-edge py-3 text-caption break-words text-brand-muted">
+              {item.prompt}
+            </p>
+          ) : null}
+          {item.tasks.length ? (
+            <section className="border-t border-brand-edge py-3">
+              <h3 className="text-caption font-semibold">
+                {item.task_kind === 'titles'
+                  ? t`Task timeline`
+                  : t`Recent requests`}
+              </h3>
+              <ol className="mt-3 grid gap-3 border-l border-brand-edge pl-3">
+                {item.tasks.map((task, index) => (
+                  <li
+                    key={`${task.at ?? index}-${index}`}
+                    className="text-caption leading-relaxed break-words"
+                  >
+                    {task.text}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
+          {actionError ? (
+            <p role="alert" className="py-2 text-caption text-brand-error">
+              {actionError}
+            </p>
+          ) : null}
+          <Button
+            variant="solid"
+            type="button"
+            disabled={opening || (!item.open && !item.can_resume)}
+            onClick={() => onOpen(item)}
+            className="mt-4 min-h-11 w-full justify-center"
+          >
+            {opening ? (
+              <LoaderCircle size={16} className="animate-spin" aria-hidden />
+            ) : (
+              <ArrowRight size={16} aria-hidden />
+            )}
+            {opening
+              ? t`Resuming conversation…`
+              : item.open
+                ? t`Open conversation`
+                : t`Resume this conversation`}
+          </Button>
+          {!item.open && !item.can_resume ? (
+            <p className="pt-2 text-caption text-brand-muted">
+              {t`Agent unavailable`}
+            </p>
+          ) : null}
+        </>
+      )}
+    </div>
+  )
+}
