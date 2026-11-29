@@ -673,6 +673,9 @@ wait_for_coalesced_deploy() {
   while ((SECONDS < deadline)); do
     deployed="$(release_state_get deployed_sha)"
     if [[ -n "$deployed" ]] && git merge-base --is-ancestor "$target" "$deployed" 2>/dev/null; then
+      if [[ $test_mode == gate ]] && ! release_gate_covers "$target" "$deployed"; then
+        say '✗' done "$short shipped without the requested pre-deploy full gate"; return 1
+      fi
       say '■' done "$short shipped in coalesced batch $(git rev-parse --short "$deployed") ($((SECONDS - T0))s)"
       return 0
     fi
@@ -827,6 +830,7 @@ run_coordinator_loop() {
         say '✗' done "full test gate FAILED for $head — production untouched (log $RUN/test.log)"
         return 1
       fi
+      release_state_update gate_passed "$target_sha"
     fi
 
     # 5. Deploy changed services (web includes live canary + auto rollback).

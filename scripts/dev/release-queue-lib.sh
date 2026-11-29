@@ -54,6 +54,9 @@ elif mode == "phase":
     for k in ("deploying_sha", "deploying_short", "batch_count", "batch_summary", "run_dir", "coordinator_pid"):
         if k in kv:
             st[k] = int(kv[k]) if k in ("batch_count", "coordinator_pid") and kv[k].isdigit() else kv[k]
+elif mode == "gate_passed":
+    st["gate_passed_sha"] = args[0]
+    st["gate_passed_at"] = now
 elif mode == "deployed":
     kv = parse_kv(args)
     sha = kv.get("sha", "")
@@ -147,6 +150,14 @@ except Exception:
 PY
 }
 
+release_gate_covers() {
+  local requested="$1" deployed="$2" gated
+  gated="$(release_state_get gate_passed_sha)"
+  [[ -n "$gated" ]] &&
+    git merge-base --is-ancestor "$requested" "$gated" 2>/dev/null &&
+    git merge-base --is-ancestor "$gated" "$deployed" 2>/dev/null
+}
+
 release_print_status() {
   local file
   file="$(release_state_file)"
@@ -162,6 +173,8 @@ try:
 except Exception:
     st = {}
 print(f"phase:          {st.get('phase', 'idle')}")
+if st.get("gate_passed_sha"):
+    print(f"gate_passed:    {st['gate_passed_sha'][:12]} ({st.get('gate_passed_at') or '-'})")
 print(f"desired_sha:    {(st.get('desired_sha') or '-')[:12]}")
 print(f"deploying_sha:  {(st.get('deploying_sha') or '-')[:12]}")
 print(f"deployed_sha:   {(st.get('deployed_sha') or '-')[:12]} ({st.get('deployed_at') or '-'})")

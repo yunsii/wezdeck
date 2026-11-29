@@ -4,6 +4,7 @@ set -euo pipefail
 source_repo="$(cd "$(dirname "$0")/../.." && pwd)"
 bash "$source_repo/tests/wezdeck-release/test-verify-launch.sh"
 bash "$source_repo/tests/wezdeck-release/test-gate-full.sh"
+bash "$source_repo/tests/wezdeck-release/test-gate-state.sh"
 fixture="$(mktemp -d)"
 cleanup() {
   local rc=$?
