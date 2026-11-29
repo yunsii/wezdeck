@@ -467,6 +467,8 @@ func readRPC(action string, args json.RawMessage, timingOpt ...*rpcTiming) (any,
 		result, err = habitReport(args)
 	case "habit.schedule.status":
 		result, err = habitScheduleStatus()
+	case "schedule.list":
+		result, err = scheduledTasks()
 	case "session.history":
 		result, err = sessionHistory(args)
 	case "session.git":
@@ -532,7 +534,7 @@ func dispatchRPC(f relayFrame, via string, r *relay, timingOpt ...*rpcTiming) (a
 	case "usage":
 		return fetchUsage()
 	case "send", "deferred.enqueue", "deferred.release", "deferred.cancel", "key", "reply", "attach", "upload", "sent.action", "clear", "session.new", "session.new.trust", "agent.profile.configure", "agent.profile.model", "agent.profile.settings", "repo.agent.set", "session.restart", "session.pin", "session.delete", "disk.reclaim.start",
-		"session.handoff", "session.autotitle.update", "habit.refresh", "habit.schedule.update", "ticket.draft", "ticket.new", "ticket.close", "ticket.manager.start", "ticket.manager.park", "ticket.manager.send", "worktree.describe", "worktree.recycle", "worktree.remove", "host.warp.set":
+		"session.handoff", "session.autotitle.update", "habit.refresh", "habit.schedule.update", "schedule.control", "ticket.draft", "ticket.new", "ticket.close", "ticket.manager.start", "ticket.manager.park", "ticket.manager.send", "worktree.describe", "worktree.recycle", "worktree.remove", "host.warp.set":
 		w, device, err := verifyWrite(f.Action, f.Args)
 		if err != nil {
 			r.logf("write_denied", "via=%s action=%q err=%q", via, f.Action, err)
@@ -552,6 +554,7 @@ var signedActions = map[string]bool{
 	"habit.refresh":         true,
 	"habit.schedule.update": true,
 	"disk.reclaim.start":    true,
+	"schedule.control":      true,
 }
 
 // handleRPC answers one request frame and logs it. Slow RPCs also emit a

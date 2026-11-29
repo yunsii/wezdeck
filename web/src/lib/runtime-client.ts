@@ -406,6 +406,7 @@ export type HostReadAction =
   | 'session.autotitle.status'
   | 'habit.weekly'
   | 'habit.schedule.status'
+  | 'schedule.list'
   | 'collab.run.chat'
   | 'collab.diff'
   | 'collab.manager.chat'

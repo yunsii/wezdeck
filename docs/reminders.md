@@ -89,6 +89,19 @@ The popup interrupts; the attention pipeline does not. They are orthogonal.
 
 ## View
 
+`我的 › 定时任务` in the web console shows the installed user crontab alongside
+user and system systemd timers. Approved devices can enable or pause a cron
+entry. The console updates `wezterm-x/local/crontab` and installs that file as
+one operation; it refuses the change if the source and installed table differ,
+so an edit made elsewhere cannot be overwritten. Paused lines carry the
+`# wezdeck-disabled ` prefix and remain in the private source file. System
+timers are shown read-only. User timers can be enabled, paused or started
+immediately; the existing habit timer retains its three-time editor.
+
+The page also reads the fe1 local service's `/schedule` status when that
+service is reachable. fe1 owns its internal scheduler and keeps its own write
+interface, so those entries are read-only here.
+
 `reminders` (under `scripts/runtime/cli/`, on PATH via the `wezdeck-env.env` template — see [setup.md](./setup.md#env-loading-model)) prints every entry in the installed user crontab — popup-driven reminders alongside any other commands you have scheduled — with the next scheduled fire computed via `systemd-analyze calendar` and one or two recent-activity signals.
 
 - **`fired`** counts cron-journal `(yuns) CMD (...)` lines that match the entry's script basename in the configured window. This is evidence cron *started* the command — for popup entries it is NOT proof the popup appeared.

@@ -1,5 +1,6 @@
-// covers: web/src/features/me-habits.tsx web/src/features/me-schedule.tsx
+// covers: web/src/features/me-habits.tsx web/src/features/me-schedule.tsx web/src/features/me-scheduled-tasks.tsx
 // covers: native/wezdeck-wsl/habit_report.go native/wezdeck-wsl/habit_schedule.go
+// covers: native/wezdeck-wsl/scheduled_tasks.go
 import { execFileSync } from 'node:child_process'
 import {
   existsSync,
@@ -72,6 +73,22 @@ describe.runIf(stack && devicesFile && habitDir)(
       rmSync(join(stack, 'habit-refresh.log'), { force: true })
       writeFileSync(join(stack, 'habit-enabled'), '')
       mkdirSync(habitDir, { recursive: true })
+      rmSync(
+        join(
+          stack,
+          'systemd-user',
+          'wezdeck-habit-snapshot.timer.d',
+          'schedule.conf',
+        ),
+        { force: true },
+      )
+      writeFileSync(join(stack, 'habit-enabled'), '')
+      writeFileSync(join(stack, 'disk-timer-enabled'), '')
+      const cron =
+        '# Morning reminder\n10 9 * * 1-5 /repo/reminder.sh hello\n' +
+        '# Cleanup\n*/30 * * * * /repo/cleanup.sh --safe\n'
+      writeFileSync(join(stack, 'cron.source'), cron)
+      writeFileSync(join(stack, 'cron.installed'), cron)
       for (const period of ['this', 'last', '14d'])
         writeFileSync(
           join(habitDir, period + '.json'),
@@ -85,7 +102,7 @@ describe.runIf(stack && devicesFile && habitDir)(
       await browser.close()
     })
 
-    it('shows reports and manages only the isolated habit timer', async () => {
+    it('shows reports and manages isolated WSL user tasks', async () => {
       const context = await browser.newContext({
         viewport: { width: 1280, height: 800 },
         locale: 'zh-CN',
@@ -131,11 +148,33 @@ describe.runIf(stack && devicesFile && habitDir)(
 
       await page.goto(base + '/zh/console/me/schedule?remote=1#pair=' + token)
       await page.getByTestId('habit-schedule').waitFor({ timeout: 20_000 })
+      await page.getByTestId('wsl-scheduled-tasks').waitFor({ timeout: 20_000 })
+      await page.getByText('wezterm-disk-guard.timer').first().waitFor()
+      await page.getByText('apt-daily.timer').first().waitFor()
       if (screenshotDir)
         await page.screenshot({
           path: join(screenshotDir, 'schedule-desktop.png'),
           fullPage: true,
         })
+      expect(
+        await page.getByRole('checkbox', { name: /apt-daily.timer/ }).count(),
+      ).toBe(0)
+      await page
+        .getByRole('checkbox', { name: /wezterm-disk-guard.timer/ })
+        .click()
+      await expect
+        .poll(() => existsSync(join(stack, 'disk-timer-enabled')))
+        .toBe(false)
+      await page
+        .getByRole('button', { name: /wezterm-disk-guard.timer/ })
+        .click()
+      await expect
+        .poll(() => readFileSync(join(stack, 'schedule-start.log'), 'utf8'))
+        .toContain('wezterm-disk-guard.service')
+      await page.getByRole('checkbox', { name: /cleanup.sh/ }).click()
+      await expect
+        .poll(() => readFileSync(join(stack, 'cron.installed'), 'utf8'))
+        .toContain('# wezdeck-disabled */30 * * * * /repo/cleanup.sh --safe')
       await page.getByLabel('午间').fill('13:15')
       await page.getByRole('button', { name: '保存时间' }).click()
       await expect
@@ -155,12 +194,32 @@ describe.runIf(stack && devicesFile && habitDir)(
       await expect
         .poll(() => readFileSync(join(stack, 'habit-refresh.log'), 'utf8'))
         .toContain('started')
-      await page.getByRole('checkbox').click()
+      await page
+        .getByTestId('habit-schedule')
+        .getByRole('checkbox')
+        .first()
+        .click()
       await expect
         .poll(() => existsSync(join(stack, 'habit-enabled')))
         .toBe(false)
 
       await page.setViewportSize({ width: 390, height: 844 })
+      await page.reload()
+      await page.getByTestId('wsl-scheduled-tasks').waitFor({ timeout: 20_000 })
+      if (screenshotDir)
+        await page.screenshot({
+          path: join(screenshotDir, 'schedule-mobile.png'),
+          fullPage: true,
+        })
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true)
+      await page.getByText('apt-daily.timer').first().scrollIntoViewIfNeeded()
+      expect(await page.getByText('apt-daily.timer').first().isVisible()).toBe(
+        true,
+      )
       await page.goto(base + '/zh/console/me/habits?remote=1#pair=' + token)
       await page.getByTestId('habit-overview').waitFor({ timeout: 20_000 })
       if (screenshotDir)

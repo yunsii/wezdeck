@@ -48,11 +48,7 @@ export const capabilityGroups: Array<CapabilityGroup> = [
         'Rime 输入法的输入统计',
         'Typing statistics from the Rime input method',
       ),
-      c(
-        '/api/v1/ime',
-        '当前输入法状态（中 / 英）',
-        'The current input method state',
-      ),
+      c('/api/v1/ime', '输入法中英状态', 'IME language state'),
       c(
         '/api/v1/chrome',
         '调试 Chrome 是否在跑、端口与标签页',
@@ -264,6 +260,7 @@ export const capabilityGroups: Array<CapabilityGroup> = [
       ),
       c('habit.weekly', '读取缓存周报', 'Read the cached habit report'),
       c('habit.schedule.status', '读取周报定时器', 'Read the habit timer'),
+      c('schedule.list', '查看 WSL 定时任务', 'List WSL scheduled tasks'),
       c('host.warp.status', '读取 One Client 状态', 'Read One Client status'),
       c(
         'host.resources',
@@ -391,6 +388,7 @@ export const capabilityGroups: Array<CapabilityGroup> = [
       ),
       c('habit.refresh', '生成周报快照', 'Generate a habit snapshot'),
       c('habit.schedule.update', '修改周报定时器', 'Update the habit timer'),
+      c('schedule.control', '管理用户定时任务', 'Manage user scheduled tasks'),
       c(
         'ticket.draft',
         '调用主机本地 AI CLI 将自由文本与截图整理为结构化工单草稿',

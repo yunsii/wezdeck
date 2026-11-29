@@ -119,6 +119,10 @@ start_relay() {
     WEZDECK_HABIT_SNAPSHOT_DIR="$STATE/habit-weekly" \
     WEZDECK_HABIT_SYSTEMD_DIR="$STATE/systemd-user" \
     WEZDECK_HABIT_SYSTEMCTL="$STATE/fake-habit-systemctl" \
+    WEZDECK_SCHEDULE_SYSTEMCTL="$STATE/fake-schedule-systemctl" \
+    WEZDECK_SCHEDULE_CRONTAB="$STATE/fake-schedule-crontab" \
+    WEZDECK_SCHEDULE_CRON_SOURCE="$STATE/cron.source" \
+    WEZDECK_SCHEDULE_FE1_URL=off \
     WEZDECK_SESSION_NEW_CMD="$STATE/fake-open-task-window" \
     WEZDECK_SESSION_REUSE_CMD="$STATE/fake-reuse-workstation" \
     WEZDECK_SESSION_RESTART_CMD="$STATE/fake-session-restart" \
@@ -247,6 +251,45 @@ case " \$* " in
 esac
 FAKE
   chmod +x "$STATE/fake-habit-systemctl"
+  printf '# Morning reminder\n10 9 * * 1-5 /repo/reminder.sh hello\n# Cleanup\n*/30 * * * * /repo/cleanup.sh --safe\n' >"$STATE/cron.source"
+  cp "$STATE/cron.source" "$STATE/cron.installed"
+  touch "$STATE/disk-timer-enabled"
+  cat >"$STATE/fake-schedule-crontab" <<FAKE
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ "\$1" == -l ]]; then cat "$STATE/cron.installed"; else cp "\$1" "$STATE/cron.installed"; fi
+FAKE
+  chmod +x "$STATE/fake-schedule-crontab"
+  cat >"$STATE/fake-schedule-systemctl" <<FAKE
+#!/usr/bin/env bash
+set -euo pipefail
+scope=system
+if [[ "\${1:-}" == --user ]]; then scope=user; shift; fi
+case "\$1" in
+  list-unit-files)
+    if [[ "\$scope" == user ]]; then
+      state=disabled; [[ -f "$STATE/disk-timer-enabled" ]] && state=enabled
+      printf '[{"unit_file":"wezdeck-habit-snapshot.timer","state":"enabled"},{"unit_file":"wezterm-disk-guard.timer","state":"%s"}]\n' "\$state"
+    else
+      printf '[{"unit_file":"apt-daily.timer","state":"enabled"}]\n'
+    fi ;;
+  list-timers)
+    if [[ "\$scope" == user ]]; then
+      printf '[{"unit":"wezdeck-habit-snapshot.timer","activates":"wezdeck-habit-snapshot.service","next":1795840200000000,"last":0},{"unit":"wezterm-disk-guard.timer","activates":"wezterm-disk-guard.service","next":1795836900000000,"last":1795836600000000}]\n'
+    else
+      printf '[{"unit":"apt-daily.timer","activates":"apt-daily.service","next":1795840200000000,"last":1795836600000000}]\n'
+    fi ;;
+  show)
+    case "\$2" in
+      *.timer) printf 'Description=%s\nActiveState=active\nUnit=%s\n' "\$2" "\${2%.timer}.service" ;;
+      *.service) printf 'Result=success\n' ;;
+    esac ;;
+  enable) touch "$STATE/disk-timer-enabled" ;;
+  disable) rm -f "$STATE/disk-timer-enabled" ;;
+  start) printf '%s\n' "\$2" >>"$STATE/schedule-start.log" ;;
+esac
+FAKE
+  chmod +x "$STATE/fake-schedule-systemctl"
   # stand-in for session-handoff.sh: record the relay argv, give the test pane
   # a stable ready screen and return a blank switch's pending id. Only the
   # test's own tmux socket is touched; no source transcript is read.

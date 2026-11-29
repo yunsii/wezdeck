@@ -82,6 +82,8 @@ func runWrite(action string, args json.RawMessage, via, device string, logf func
 		result, err = habitRefresh()
 	case "habit.schedule.update":
 		result, err = habitScheduleUpdate(args)
+	case "schedule.control":
+		result, err = controlScheduledTask(args)
 	case "ticket.draft":
 		result, err = draftTicket(args)
 	case "ticket.new":

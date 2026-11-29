@@ -555,6 +555,10 @@ msgstr "App"
 msgid "Appearance"
 msgstr "Appearance"
 
+#: src/features/me-scheduled-tasks.tsx:282
+msgid "Application schedules"
+msgstr "Application schedules"
+
 #: src/features/ticket-pipeline.tsx:329
 msgid "Approval"
 msgstr "Approval"
@@ -588,7 +592,7 @@ msgstr "Approve this device in Device access to manage auto titles."
 msgid "Approve this device in Device access to use host controls."
 msgstr "Approve this device in Device access to use host controls."
 
-#: src/features/me-schedule.tsx:78
+#: src/features/me-schedule.tsx:79
 msgid "Approve this device to manage scheduled reports."
 msgstr "Approve this device to manage scheduled reports."
 
@@ -701,7 +705,7 @@ msgstr "Auto-title agent CLI"
 msgid "Auto-title settings saved"
 msgstr "Auto-title settings saved"
 
-#: src/features/me-schedule.tsx:127
+#: src/features/me-schedule.tsx:128
 msgid "Automatic refresh"
 msgstr "Automatic refresh"
 
@@ -1617,7 +1621,7 @@ msgstr "Desk idle for"
 msgid "Detached"
 msgstr "Detached"
 
-#: src/features/me-schedule.tsx:122
+#: src/features/me-schedule.tsx:123
 msgid "Development habit report"
 msgstr "Development habit report"
 
@@ -1770,9 +1774,17 @@ msgstr "Effort"
 msgid "Elapsed {compactMinutes}m {compactRemainder}s"
 msgstr "Elapsed {compactMinutes}m {compactRemainder}s"
 
+#: src/features/me-scheduled-tasks.tsx:177
+msgid "Enable cron task"
+msgstr "Enable cron task"
+
 #: src/features/me-notifications.tsx:406
 msgid "Enable notifications"
 msgstr "Enable notifications"
+
+#: src/features/me-scheduled-tasks.tsx:116
+msgid "Enable timer"
+msgstr "Enable timer"
 
 #: src/features/console-me.tsx:222
 msgid "Enabled"
@@ -1835,7 +1847,7 @@ msgstr "Esc"
 msgid "Estimated from this machine's past runs, not by the planner."
 msgstr "Estimated from this machine's past runs, not by the planner."
 
-#: src/features/me-schedule.tsx:99
+#: src/features/me-schedule.tsx:100
 msgid "Evening"
 msgstr "Evening"
 
@@ -1893,7 +1905,7 @@ msgid "failed"
 msgstr "failed"
 
 #: src/features/disk-reclaim-control.tsx:133
-#: src/features/me-schedule.tsx:116
+#: src/features/me-schedule.tsx:117
 msgid "Failed"
 msgstr "Failed"
 
@@ -1908,6 +1920,10 @@ msgstr "Failed to refresh links"
 #: src/features/me-notifications.tsx:155
 msgid "Failure or merge conflict"
 msgstr "Failure or merge conflict"
+
+#: src/features/me-scheduled-tasks.tsx:314
+msgid "fe1 local schedule is unavailable."
+msgstr "fe1 local schedule is unavailable."
 
 #: src/features/foreground-sync.tsx:169
 msgid "Fetching latest status…"
@@ -2011,7 +2027,7 @@ msgstr "Full view"
 msgid "Generate a fresh report"
 msgstr "Generate a fresh report"
 
-#: src/features/me-schedule.tsx:211
+#: src/features/me-schedule.tsx:212
 msgid "Generate report now"
 msgstr "Generate report now"
 
@@ -2221,6 +2237,10 @@ msgstr "Install WezDeck"
 msgid "Installed"
 msgstr "Installed"
 
+#: src/features/me-scheduled-tasks.tsx:257
+msgid "Installed crontab differs from the machine source file. Editing is paused."
+msgstr "Installed crontab differs from the machine source file. Editing is paused."
+
 #: src/features/me-host.tsx:131
 msgid "Instance"
 msgstr "Instance"
@@ -2326,6 +2346,11 @@ msgstr "Language"
 msgid "Large diff was capped for mobile viewing."
 msgstr "Large diff was capped for mobile viewing."
 
+#: src/features/me-scheduled-tasks.tsx:107
+#: src/features/me-scheduled-tasks.tsx:300
+msgid "Last"
+msgstr "Last"
+
 #: src/features/me-devices.tsx:132
 msgid "last {lastSeen}"
 msgstr "last {lastSeen}"
@@ -2338,7 +2363,7 @@ msgstr "Last 14 days"
 msgid "Last direct attempt"
 msgstr "Last direct attempt"
 
-#: src/features/me-schedule.tsx:233
+#: src/features/me-schedule.tsx:234
 msgid "Last result"
 msgstr "Last result"
 
@@ -2348,7 +2373,7 @@ msgstr "Last result"
 msgid "Last sample"
 msgstr "Last sample"
 
-#: src/features/me-schedule.tsx:227
+#: src/features/me-schedule.tsx:228
 msgid "Last trigger"
 msgstr "Last trigger"
 
@@ -2373,7 +2398,7 @@ msgstr "Latest OPPO connection"
 msgid "Latest output"
 msgstr "Latest output"
 
-#: src/features/me-schedule.tsx:219
+#: src/features/me-schedule.tsx:220
 msgid "Latest run"
 msgstr "Latest run"
 
@@ -2463,9 +2488,13 @@ msgstr "Loading original…"
 msgid "Loading report…"
 msgstr "Loading report…"
 
-#: src/features/me-schedule.tsx:84
+#: src/features/me-schedule.tsx:85
 msgid "Loading scheduled tasks…"
 msgstr "Loading scheduled tasks…"
+
+#: src/features/me-scheduled-tasks.tsx:218
+msgid "Loading WSL tasks…"
+msgstr "Loading WSL tasks…"
 
 #: src/features/chat-controls.tsx:71
 #: src/features/console-activity.tsx:249
@@ -2628,7 +2657,7 @@ msgstr "Messages"
 msgid "Metrics window"
 msgstr "Metrics window"
 
-#: src/features/me-schedule.tsx:98
+#: src/features/me-schedule.tsx:99
 msgid "Midday"
 msgstr "Midday"
 
@@ -2665,7 +2694,7 @@ msgstr "Modified"
 msgid "More files changed than listed here."
 msgstr "More files changed than listed here."
 
-#: src/features/me-schedule.tsx:97
+#: src/features/me-schedule.tsx:98
 msgid "Morning"
 msgstr "Morning"
 
@@ -2794,6 +2823,11 @@ msgstr "New version ready, reload to use it"
 msgid "Newline"
 msgstr "Newline"
 
+#: src/features/me-scheduled-tasks.tsx:104
+#: src/features/me-scheduled-tasks.tsx:304
+msgid "Next"
+msgstr "Next"
+
 #: src/features/console-keys.tsx:66
 msgid "Next / previous running session"
 msgstr "Next / previous running session"
@@ -2814,7 +2848,7 @@ msgstr "Next finished session"
 msgid "Next image"
 msgstr "Next image"
 
-#: src/features/me-schedule.tsx:221
+#: src/features/me-schedule.tsx:222
 msgid "Next scheduled run"
 msgstr "Next scheduled run"
 
@@ -3089,7 +3123,9 @@ msgstr "Observed VHDX reduction {observedGiB} GiB"
 #: src/features/me-autotitle.tsx:115
 #: src/features/me-autotitle.tsx:370
 #: src/features/me-notifications.tsx:45
-#: src/features/me-schedule.tsx:147
+#: src/features/me-schedule.tsx:148
+#: src/features/me-scheduled-tasks.tsx:123
+#: src/features/me-scheduled-tasks.tsx:182
 msgid "Off"
 msgstr "Off"
 
@@ -3108,7 +3144,9 @@ msgstr "Offline, try again later"
 #: src/features/me-autotitle.tsx:117
 #: src/features/me-autotitle.tsx:369
 #: src/features/me-notifications.tsx:44
-#: src/features/me-schedule.tsx:147
+#: src/features/me-schedule.tsx:148
+#: src/features/me-scheduled-tasks.tsx:123
+#: src/features/me-scheduled-tasks.tsx:182
 msgid "On"
 msgstr "On"
 
@@ -3243,6 +3281,10 @@ msgstr "Original request"
 #: src/features/repo-links.tsx:53
 msgid "Other"
 msgstr "Other"
+
+#: src/features/me-scheduled-tasks.tsx:226
+msgid "Other user timers"
+msgstr "Other user timers"
 
 #: src/features/session-worktree-manager.tsx:304
 msgid "Other worktrees"
@@ -3602,7 +3644,12 @@ msgstr "Refresh failed"
 msgid "Refresh links"
 msgstr "Refresh links"
 
-#: src/features/me-schedule.tsx:190
+#: src/features/me-scheduled-tasks.tsx:231
+#: src/features/me-scheduled-tasks.tsx:232
+msgid "Refresh tasks"
+msgstr "Refresh tasks"
+
+#: src/features/me-schedule.tsx:191
 msgid "Refresh times saved"
 msgstr "Refresh times saved"
 
@@ -3755,7 +3802,7 @@ msgstr "Repo tickets (t)"
 msgid "Repo tickets & quick ticket"
 msgstr "Repo tickets & quick ticket"
 
-#: src/features/me-schedule.tsx:205
+#: src/features/me-schedule.tsx:206
 msgid "Report generation started"
 msgstr "Report generation started"
 
@@ -4032,6 +4079,8 @@ msgstr "Run log"
 msgid "Run metrics"
 msgstr "Run metrics"
 
+#: src/features/me-scheduled-tasks.tsx:129
+#: src/features/me-scheduled-tasks.tsx:130
 #: src/features/ticket-quick-form.tsx:128
 msgid "Run now"
 msgstr "Run now"
@@ -4142,7 +4191,7 @@ msgstr "Save"
 msgid "Save availability and note"
 msgstr "Save availability and note"
 
-#: src/features/me-schedule.tsx:196
+#: src/features/me-schedule.tsx:197
 msgid "Save times"
 msgstr "Save times"
 
@@ -4174,23 +4223,27 @@ msgstr "Scan unavailable"
 msgid "Scanning…"
 msgstr "Scanning…"
 
-#: src/features/me-schedule.tsx:68
+#: src/features/me-schedule.tsx:69
 msgid "Schedule change failed"
 msgstr "Schedule change failed"
 
-#: src/features/me-schedule.tsx:141
+#: src/features/me-schedule.tsx:142
 msgid "Schedule enabled"
 msgstr "Schedule enabled"
 
-#: src/features/me-schedule.tsx:142
+#: src/features/me-schedule.tsx:143
 msgid "Schedule paused"
 msgstr "Schedule paused"
+
+#: src/features/me-scheduled-tasks.tsx:206
+msgid "Scheduled task updated"
+msgstr "Scheduled task updated"
 
 #: src/features/console-me.tsx:72
 msgid "Scheduled tasks"
 msgstr "Scheduled tasks"
 
-#: src/features/me-schedule.tsx:90
+#: src/features/me-schedule.tsx:91
 msgid "Scheduled tasks are unavailable."
 msgstr "Scheduled tasks are unavailable."
 
@@ -4488,7 +4541,7 @@ msgstr "Showing the first 256 KB of this file."
 msgid "showing the last copy"
 msgstr "showing the last copy"
 
-#: src/features/me-schedule.tsx:130
+#: src/features/me-schedule.tsx:131
 msgid "Singapore time"
 msgstr "Singapore time"
 
@@ -4691,7 +4744,7 @@ msgstr "submitted"
 msgid "Submitting your answer…"
 msgstr "Submitting your answer…"
 
-#: src/features/me-schedule.tsx:114
+#: src/features/me-schedule.tsx:115
 msgid "Succeeded"
 msgstr "Succeeded"
 
@@ -4767,6 +4820,10 @@ msgstr "System"
 msgid "System disk"
 msgstr "System disk"
 
+#: src/features/me-scheduled-tasks.tsx:319
+msgid "System timers"
+msgstr "System timers"
+
 #: src/features/ticket-info.tsx:166
 msgid "Take over in tmux"
 msgstr "Take over in tmux"
@@ -4795,6 +4852,10 @@ msgstr "Task history ({count})"
 #: src/features/ticket-run-chat.tsx:76
 msgid "Task prompt ({promptCount})"
 msgstr "Task prompt ({promptCount})"
+
+#: src/features/me-scheduled-tasks.tsx:211
+msgid "Task update failed"
+msgstr "Task update failed"
 
 #: src/features/session-info.tsx:132
 #: src/features/ticket-info.tsx:349
@@ -4872,7 +4933,7 @@ msgstr "The contract or behaviour you expect — the target checks this first"
 msgid "The foreground app is not WezTerm, so Runtime is holding the last WezTerm sample."
 msgstr "The foreground app is not WezTerm, so Runtime is holding the last WezTerm sample."
 
-#: src/features/me-schedule.tsx:152
+#: src/features/me-schedule.tsx:153
 msgid "The habit snapshot timer is not installed on this host."
 msgstr "The habit snapshot timer is not installed on this host."
 
@@ -5380,6 +5441,10 @@ msgstr "Use the browser menu: “Install app” / “Add to Home screen”."
 msgid "User"
 msgstr "User"
 
+#: src/features/me-scheduled-tasks.tsx:254
+msgid "User cron tasks"
+msgstr "User cron tasks"
+
 #: src/features/me-notifications.tsx:361
 msgid "VAPID push keys are not configured on the relay Worker yet."
 msgstr "VAPID push keys are not configured on the relay Worker yet."
@@ -5784,6 +5849,10 @@ msgstr "WSL offline; progress resumes after reconnect"
 #: src/features/me-habits.tsx:94
 msgid "WSL relay"
 msgstr "WSL relay"
+
+#: src/features/me-scheduled-tasks.tsx:220
+msgid "WSL tasks are unavailable."
+msgstr "WSL tasks are unavailable."
 
 #: src/features/session-info.tsx:108
 msgid "yes"
