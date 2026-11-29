@@ -11,6 +11,8 @@ import { trace } from '#/lib/client-trace'
 import { cn } from '#/lib/utils'
 
 import { SentAttachments, withAttachmentNote } from './chat-attachments'
+import { PendingTimingControl } from './pending-timing-control'
+import type { DeliveryPolicy } from './session-delivery-options'
 
 export type Pending = {
   text: string
@@ -32,6 +34,7 @@ export type Pending = {
   sentId?: string
   /** host deferred queue record id */
   deferredId?: string
+  deferredPolicy?: 'after_turn' | 'after_review'
   deferredStatus?:
     'queued' | 'waiting_review' | 'releasing' | 'failed' | 'stale'
   deferredArmedAt?: number
@@ -63,12 +66,14 @@ export function PendingBubbles({
   onEdit,
   onTicket,
   onDismiss,
+  onTimingChange,
 }: {
   pending: Array<Pending>
   onResend?: (item: Pending) => void
   onEdit?: (item: Pending) => void
   onTicket?: (item: Pending) => void
   onDismiss?: (item: Pending) => void
+  onTimingChange?: (item: Pending, policy: DeliveryPolicy) => void
 }) {
   const { t } = useLingui()
   // queued before the conversation opened: shown still, like its messages
@@ -146,6 +151,16 @@ export function PendingBubbles({
                             : t`Send failed`
                           : t`Not delivered: the agent went idle without it`}
                 </span>
+                {onTimingChange &&
+                item.deferredId &&
+                item.deferredPolicy &&
+                !releasing &&
+                !failed ? (
+                  <PendingTimingControl
+                    policy={item.deferredPolicy}
+                    onChange={(policy) => onTimingChange(item, policy)}
+                  />
+                ) : null}
                 {onResend &&
                 !releasing &&
                 item.deferredStatus !== 'stale' &&

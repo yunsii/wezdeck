@@ -28,6 +28,9 @@ describe('host deferred projection', () => {
       { deferredId: hostItem.id, state: 'waiting_review', text: hostItem.text },
     ])
     expect(mergeDeferredPending([], [hostItem])).toHaveLength(1)
+    expect(mergeDeferredPending([], [hostItem])[0].deferredPolicy).toBe(
+      'after_review',
+    )
   })
 
   it('keeps a locally submitting message until the host confirms it', () => {

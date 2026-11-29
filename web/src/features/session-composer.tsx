@@ -158,6 +158,7 @@ export function ComposerBox({
 }) {
   const { t } = useLingui()
   const [commandsOpen, setCommandsOpen] = useState(false)
+  const [dismissedTiming, setDismissedTiming] = useState<string | null>(null)
   const complete = useSkillCompletion(composer, session)
   const suggest = useComposerSuggestions(composer, Boolean(complete.list))
 
@@ -209,20 +210,17 @@ export function ComposerBox({
         />
       ) : null}
       {complete.sheet}
-      {composer.deliveryPolicy !== 'immediate' ? (
+      {composer.deliveryPolicy !== 'immediate' &&
+      dismissedTiming !== `${composer.id}:${composer.deliveryPolicy}` ? (
         <Button
           variant="plain"
           size="none"
           type="button"
           className="mb-1 inline-flex min-h-7 items-center gap-1.5 self-start px-1 text-meta text-brand-waiting"
           onClick={() =>
-            composer.setDeliveryPolicy(
-              composer.deliveryPolicy === 'after_turn'
-                ? 'after_review'
-                : 'immediate',
-            )
+            setDismissedTiming(`${composer.id}:${composer.deliveryPolicy}`)
           }
-          title={t`Change send timing`}
+          title={t`Dismiss`}
         >
           {composer.deliveryPolicy === 'after_turn' ? (
             <Timer size={14} aria-hidden />
@@ -287,7 +285,10 @@ export function ComposerBox({
             onSentHistory={onOpenSentHistory}
             onClear={() => composer.clear('menu')}
             deliveryPolicy={composer.deliveryPolicy}
-            onDeliveryPolicy={composer.setDeliveryPolicy}
+            onDeliveryPolicy={(policy) => {
+              setDismissedTiming(null)
+              composer.setDeliveryPolicy(policy)
+            }}
           />
         }
       />

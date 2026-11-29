@@ -18,7 +18,7 @@ msgctxt "list separator"
 msgid ", "
 msgstr ", "
 
-#: src/features/chat-thread.tsx:525
+#: src/features/chat-thread.tsx:529
 msgid "· summary"
 msgstr "· summary"
 
@@ -947,8 +947,8 @@ msgid "Challenge"
 msgstr "Challenge"
 
 #: src/features/session-composer.tsx:225
-msgid "Change send timing"
-msgstr "Change send timing"
+#~ msgid "Change send timing"
+#~ msgstr "Change send timing"
 
 #: src/features/chat-tools.tsx:202
 msgid "changed {edited} files +{added} −{removed}"
@@ -1137,7 +1137,7 @@ msgstr "Command"
 msgid "Command output"
 msgstr "Command output"
 
-#: src/features/session-send.ts:429
+#: src/features/session-send.ts:431
 msgid "Command sent: {command}"
 msgstr "Command sent: {command}"
 
@@ -1283,11 +1283,11 @@ msgstr "Context"
 msgid "Context {usedTokens} / {limitTokens}"
 msgstr "Context {usedTokens} / {limitTokens}"
 
-#: src/features/chat-thread.tsx:509
+#: src/features/chat-thread.tsx:513
 msgid "Context compacted (/compact)"
 msgstr "Context compacted (/compact)"
 
-#: src/features/chat-thread.tsx:510
+#: src/features/chat-thread.tsx:514
 msgid "Context compacted automatically"
 msgstr "Context compacted automatically"
 
@@ -1487,8 +1487,8 @@ msgstr "Could not read the sources: {errorText}"
 msgid "Could not save session pin"
 msgstr "Could not save session pin"
 
-#: src/features/session-send.ts:438
-#: src/features/session-send.ts:447
+#: src/features/session-send.ts:440
+#: src/features/session-send.ts:449
 msgid "Could not start a new conversation"
 msgstr "Could not start a new conversation"
 
@@ -1759,6 +1759,7 @@ msgid "Disconnecting…"
 msgstr "Disconnecting…"
 
 #: src/features/sent-history-row.tsx:203
+#: src/features/session-composer.tsx:223
 msgid "Dismiss"
 msgstr "Dismiss"
 
@@ -1811,7 +1812,7 @@ msgstr "Draft"
 msgid "Earlier messages are left out here; the ticket file has them all."
 msgstr "Earlier messages are left out here; the ticket file has them all."
 
-#: src/features/chat-pending.tsx:168
+#: src/features/chat-pending.tsx:183
 msgid "Edit"
 msgstr "Edit"
 
@@ -2407,7 +2408,7 @@ msgstr "interrupt"
 msgid "Interrupt"
 msgstr "Interrupt"
 
-#: src/features/session-send.ts:394
+#: src/features/session-send.ts:396
 msgid "Interrupt sent, but the agent has not confirmed it."
 msgstr "Interrupt sent, but the agent has not confirmed it."
 
@@ -2769,7 +2770,7 @@ msgstr "Mention an open repo ticket"
 msgid "Merge"
 msgstr "Merge"
 
-#: src/features/session-composer.tsx:241
+#: src/features/session-composer.tsx:239
 msgid "Message"
 msgstr "Message"
 
@@ -2783,7 +2784,7 @@ msgstr "Message actions"
 msgid "Message the ticket manager (Ctrl+Enter to send)…"
 msgstr "Message the ticket manager (Ctrl+Enter to send)…"
 
-#: src/features/session-composer.tsx:240
+#: src/features/session-composer.tsx:238
 msgid "Message to the agent"
 msgstr "Message to the agent"
 
@@ -2900,7 +2901,7 @@ msgstr "New conversation"
 msgid "New conversation (/new)"
 msgstr "New conversation (/new)"
 
-#: src/features/session-send.ts:444
+#: src/features/session-send.ts:446
 msgid "New conversation started"
 msgstr "New conversation started"
 
@@ -3189,7 +3190,7 @@ msgstr "Not connected yet: the Worker needs a read-only Cloudflare analytics tok
 msgid "Not delivered"
 msgstr "Not delivered"
 
-#: src/features/chat-pending.tsx:147
+#: src/features/chat-pending.tsx:152
 msgid "Not delivered: the agent went idle without it"
 msgstr "Not delivered: the agent went idle without it"
 
@@ -3399,7 +3400,7 @@ msgstr "Open repository links (key: l)"
 msgid "Open session"
 msgstr "Open session"
 
-#: src/features/session-composer.tsx:343
+#: src/features/session-composer.tsx:344
 #: src/features/session-detail-notices.tsx:71
 #: src/features/session-detail-parts.tsx:130
 msgid "Open settings"
@@ -3746,7 +3747,7 @@ msgctxt "ticket bucket"
 msgid "Queued"
 msgstr "Queued"
 
-#: src/features/chat-pending.tsx:79
+#: src/features/chat-pending.tsx:84
 msgid "Queued messages"
 msgstr "Queued messages"
 
@@ -3944,7 +3945,7 @@ msgstr "Remote devices"
 msgid "Remote project"
 msgstr "Remote project"
 
-#: src/features/chat-pending.tsx:188
+#: src/features/chat-pending.tsx:203
 msgid "Remove"
 msgstr "Remove"
 
@@ -4130,7 +4131,7 @@ msgstr "Research done"
 msgid "research failed"
 msgstr "research failed"
 
-#: src/features/chat-pending.tsx:158
+#: src/features/chat-pending.tsx:173
 #: src/features/sent-history-row.tsx:161
 msgid "Resend"
 msgstr "Resend"
@@ -4582,7 +4583,7 @@ msgstr "Send"
 msgid "Send (also on a touch screen, where Enter is a new line)"
 msgstr "Send (also on a touch screen, where Enter is a new line)"
 
-#: src/features/session-composer.tsx:233
+#: src/features/session-composer.tsx:231
 msgid "Send after this turn"
 msgstr "Send after this turn"
 
@@ -4590,15 +4591,15 @@ msgstr "Send after this turn"
 msgid "Send Ctrl+B: the running command keeps going in the background and the agent carries on"
 msgstr "Send Ctrl+B: the running command keeps going in the background and the agent carries on"
 
-#: src/features/chat-pending.tsx:146
+#: src/features/chat-pending.tsx:151
 msgid "Send failed"
 msgstr "Send failed"
 
-#: src/features/chat-pending.tsx:145
+#: src/features/chat-pending.tsx:150
 msgid "Send failed: {errorText}"
 msgstr "Send failed: {errorText}"
 
-#: src/features/chat-pending.tsx:158
+#: src/features/chat-pending.tsx:173
 #: src/features/session-delivery-options.tsx:27
 #: src/features/session-delivery-options.tsx:68
 msgid "Send now"
@@ -4616,6 +4617,8 @@ msgstr "Send test notification"
 msgid "Send the first message below."
 msgstr "Send the first message below."
 
+#: src/features/pending-timing-control.tsx:28
+#: src/features/pending-timing-control.tsx:33
 #: src/features/session-composer-tools.tsx:95
 #: src/features/session-delivery-options.tsx:46
 #: src/features/session-delivery-options.tsx:78
@@ -4639,7 +4642,7 @@ msgstr "Sending the first message…"
 msgid "Sending the handoff brief…"
 msgstr "Sending the handoff brief…"
 
-#: src/features/chat-pending.tsx:134
+#: src/features/chat-pending.tsx:139
 #: src/features/me-notifications.tsx:400
 #: src/features/ticket-manager-panel.tsx:132
 msgid "Sending…"
@@ -4854,7 +4857,7 @@ msgstr "Solution"
 msgid "Some numbers are missing: {missing}"
 msgstr "Some numbers are missing: {missing}"
 
-#: src/features/session-composer.tsx:327
+#: src/features/session-composer.tsx:328
 #: src/features/session-detail-parts.tsx:114
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "Someone just used the desk; sending in {retryIn}s…"
@@ -5271,7 +5274,7 @@ msgstr "The local Runtime restarted (about {gone} s without it)"
 msgid "The local Runtime started a few minutes ago (a runtime sync restarts it)"
 msgstr "The local Runtime started a few minutes ago (a runtime sync restarts it)"
 
-#: src/features/session-send.ts:432
+#: src/features/session-send.ts:434
 msgid "The message was pasted, but tmux could not press Enter. Check the terminal input before retrying. Diagnostic ID: {op_id}"
 msgstr "The message was pasted, but tmux could not press Enter. Check the terminal input before retrying. Diagnostic ID: {op_id}"
 
@@ -5540,7 +5543,7 @@ msgstr "tmux window"
 msgid "To"
 msgstr "To"
 
-#: src/features/chat-pending.tsx:178
+#: src/features/chat-pending.tsx:193
 #: src/features/sent-history-row.tsx:174
 msgid "To ticket"
 msgstr "To ticket"
@@ -5612,12 +5615,12 @@ msgstr "Trust this worktree and continue"
 msgid "Turn {turns}"
 msgstr "Turn {turns}"
 
-#: src/features/chat-pending.tsx:142
+#: src/features/chat-pending.tsx:147
 msgid "Turn finished: review before sending"
 msgstr "Turn finished: review before sending"
 
 #: src/features/session-detail-parts.tsx:109
-#: src/features/session-send.ts:392
+#: src/features/session-send.ts:394
 msgid "Turn interrupted"
 msgstr "Turn interrupted"
 
@@ -5826,7 +5829,7 @@ msgstr "VS Code window focused"
 msgid "vscode-links is not installed on the host."
 msgstr "vscode-links is not installed on the host."
 
-#: src/features/session-composer.tsx:234
+#: src/features/session-composer.tsx:232
 #: src/features/session-delivery-options.tsx:30
 #: src/features/session-delivery-options.tsx:72
 msgid "Wait for my confirmation"
@@ -5848,11 +5851,11 @@ msgstr "Waiting for the host"
 msgid "Waiting for the host to approve this device. On the host run:"
 msgstr "Waiting for the host to approve this device. On the host run:"
 
-#: src/features/chat-pending.tsx:140
+#: src/features/chat-pending.tsx:145
 msgid "Waiting for the next turn to finish"
 msgstr "Waiting for the next turn to finish"
 
-#: src/features/chat-pending.tsx:139
+#: src/features/chat-pending.tsx:144
 msgid "Waiting for this turn to finish"
 msgstr "Waiting for this turn to finish"
 
@@ -5917,7 +5920,7 @@ msgstr "waiting on you"
 msgid "Waiting on you"
 msgstr "Waiting on you"
 
-#: src/features/chat-pending.tsx:137
+#: src/features/chat-pending.tsx:142
 msgid "Waiting to retry"
 msgstr "Waiting to retry"
 

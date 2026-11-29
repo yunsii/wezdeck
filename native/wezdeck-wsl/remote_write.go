@@ -82,6 +82,8 @@ func runWriteAction(action string, args json.RawMessage, via, device string, log
 		result, err = sendToSessionWithMeta(args, via, device, meta.ClientOp)
 	case "deferred.enqueue":
 		result, err = enqueueDeferredMessage(args, via, device, meta.ClientOp)
+	case "deferred.policy":
+		result, err = updateDeferredPolicy(args)
 	case "deferred.release":
 		result, err = changeDeferredMessage(args, "release")
 	case "deferred.cancel":

@@ -1,12 +1,66 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
 )
+
+func TestDeferredPolicySwitchPreservesQueueAndRejectsStaleRelease(t *testing.T) {
+	useTempDeferred(t)
+	if err := withDeferredStore(func(s *deferredStore) error {
+		s.Items = []deferredMessage{
+			{ID: "sent-first", SessionID: "s1", Policy: "after_review", Status: "waiting_review", CreatedAt: 1, ArmedAt: 100},
+			{ID: "sent-next", SessionID: "s1", Policy: "after_turn", Status: "queued", CreatedAt: 2},
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := updateDeferredPolicy(json.RawMessage(`{"id":"sent-first","policy":"after_turn"}`)); err != nil {
+		t.Fatal(err)
+	}
+	items := openDeferredForSession("s1")
+	if items[0].Status != "queued" || items[0].Policy != "after_turn" || items[0].ArmedAt != 100 || items[1].ArmedAt != 0 {
+		t.Fatalf("switch must keep queue order and completed-turn gate: %+v", items)
+	}
+	if _, err := changeDeferredMessage(json.RawMessage(`{"id":"sent-first","expected_policy":"after_review"}`), "release"); err == nil {
+		t.Fatal("old watcher policy must not release the changed message")
+	}
+	var eligible []string
+	processDeferredSessionWith(attentionEntry{SessionID: "s1", Status: "done", TS: 200}, func(item deferredMessage) {
+		eligible = append(eligible, item.ID)
+	})
+	if len(eligible) != 1 || eligible[0] != "sent-first" {
+		t.Fatalf("switched automatic item should use the completed turn: %v", eligible)
+	}
+	if _, err := updateDeferredPolicy(json.RawMessage(`{"id":"sent-first","policy":"after_review"}`)); err != nil {
+		t.Fatal(err)
+	}
+	var released []string
+	processDeferredSessionWith(attentionEntry{SessionID: "s1", Status: "done", TS: 200}, func(item deferredMessage) {
+		released = append(released, item.ID)
+	})
+	items = openDeferredForSession("s1")
+	if len(released) != 0 || items[0].Status != "waiting_review" || items[0].Policy != "after_review" {
+		t.Fatalf("switched review item must wait for confirmation: released=%v items=%+v", released, items)
+	}
+	if _, err := updateDeferredPolicy(json.RawMessage(`{"id":"sent-first","policy":"immediate"}`)); err == nil {
+		t.Fatal("immediate must use the release action")
+	}
+	if err := withDeferredStore(func(s *deferredStore) error {
+		s.Items[0].Status = "releasing"
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := updateDeferredPolicy(json.RawMessage(`{"id":"sent-first","policy":"after_turn"}`)); err == nil {
+		t.Fatal("releasing item must reject timing changes")
+	}
+}
 
 func useTempDeferred(t *testing.T) {
 	t.Helper()

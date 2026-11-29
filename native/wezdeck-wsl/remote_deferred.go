@@ -252,7 +252,7 @@ func enqueueDeferredMessage(args json.RawMessage, via, device, clientOp string) 
 	err = withDeferredStore(func(s *deferredStore) error {
 		for _, existing := range s.Items {
 			if existing.ClientOp == clientOp {
-				if existing.SessionID != a.ID || existing.Text != strings.TrimSpace(a.Text) || existing.Policy != a.Policy {
+				if existing.SessionID != a.ID || existing.Text != strings.TrimSpace(a.Text) {
 					return errors.New("client operation belongs to another deferred message")
 				}
 				item = existing
@@ -278,9 +278,49 @@ func enqueueDeferredMessage(args json.RawMessage, via, device, clientOp string) 
 	return map[string]any{"v": 1, "ok": true, "item": item}, nil
 }
 
+func updateDeferredPolicy(args json.RawMessage) (any, error) {
+	var a struct {
+		ID     string `json:"id"`
+		Policy string `json:"policy"`
+	}
+	if json.Unmarshal(args, &a) != nil || !strings.HasPrefix(a.ID, "sent-") ||
+		(a.Policy != "after_turn" && a.Policy != "after_review") {
+		return nil, errors.New("invalid deferred policy")
+	}
+	var item deferredMessage
+	var previous string
+	err := withDeferredStore(func(s *deferredStore) error {
+		for i := range s.Items {
+			candidate := &s.Items[i]
+			if candidate.ID != a.ID {
+				continue
+			}
+			if candidate.Status != "queued" && candidate.Status != "waiting_review" {
+				return errors.New("deferred message cannot change timing now")
+			}
+			previous = candidate.Policy
+			candidate.Policy = a.Policy
+			if candidate.Status == "waiting_review" && a.Policy == "after_turn" {
+				candidate.Status = "queued"
+			}
+			candidate.Error = ""
+			candidate.RetryAt = 0
+			item = *candidate
+			return nil
+		}
+		return errors.New("deferred message not found")
+	})
+	if err != nil {
+		return nil, err
+	}
+	relayLogf("deferred_policy", "id=%s session=%s from=%s to=%s status=%s", item.ID, item.SessionID, previous, item.Policy, item.Status)
+	return map[string]any{"v": 1, "ok": true, "item": item}, nil
+}
+
 func changeDeferredMessage(args json.RawMessage, action string) (any, error) {
 	var a struct {
-		ID string `json:"id"`
+		ID             string `json:"id"`
+		ExpectedPolicy string `json:"expected_policy"`
 	}
 	if json.Unmarshal(args, &a) != nil || !strings.HasPrefix(a.ID, "sent-") {
 		return nil, errors.New("invalid deferred id")
@@ -292,6 +332,9 @@ func changeDeferredMessage(args json.RawMessage, action string) (any, error) {
 		for i := range s.Items {
 			if s.Items[i].ID != a.ID {
 				continue
+			}
+			if a.ExpectedPolicy != "" && s.Items[i].Policy != a.ExpectedPolicy {
+				return errors.New("deferred policy changed")
 			}
 			if (action == "release" && s.Items[i].Status == "sent") ||
 				(action == "cancel" && s.Items[i].Status == "canceled") {
@@ -404,7 +447,7 @@ func setDeferredResult(id, status string, cause error) error {
 
 func processDeferredSession(e attentionEntry) {
 	processDeferredSessionWith(e, func(item deferredMessage) {
-		_, _ = changeDeferredMessage(json.RawMessage(fmt.Sprintf(`{"id":%q}`, item.ID)), "release")
+		_, _ = changeDeferredMessage(json.RawMessage(fmt.Sprintf(`{"id":%q,"expected_policy":%q}`, item.ID, item.Policy)), "release")
 	})
 }
 
@@ -465,6 +508,9 @@ func processDeferredSessionWith(e attentionEntry, release func(deferredMessage))
 			for i := range s.Items {
 				item := &s.Items[i]
 				if item.ID == first.ID {
+					if item.Policy != "after_review" || item.Status != "queued" {
+						return errors.New("deferred policy changed")
+					}
 					item.Status = "waiting_review"
 				} else if item.SessionID == e.SessionID && item.Status == "queued" {
 					item.ArmedAt = 0

@@ -39,6 +39,7 @@ export function mergeDeferredPending(
     at: item.created_at,
     clientOp: item.client_op,
     deferredId: item.id,
+    deferredPolicy: item.policy,
     deferredStatus: item.status,
     deferredArmedAt: item.armed_at,
     error: item.error,

@@ -19,6 +19,7 @@ import {
 import { SentAttachments } from './chat-attachments'
 import { PendingBubbles } from './chat-pending'
 import type { Pending } from './chat-pending'
+import type { DeliveryPolicy } from './session-delivery-options'
 import {
   LOST_AFTER_MS,
   collectSettledIndices,
@@ -246,6 +247,7 @@ export function ChatThread({
   onEdit,
   onTicket,
   onDismiss,
+  onTimingChange,
   sessionId = '',
   syncing = false,
 }: {
@@ -254,6 +256,7 @@ export function ChatThread({
   onEdit?: (item: Pending) => void
   onTicket?: (item: Pending) => void
   onDismiss?: (item: Pending) => void
+  onTimingChange?: (item: Pending, policy: DeliveryPolicy) => void
   /** Claude, writable: Ctrl+B into the pane (shown while a foreground call runs) */
   onBackground?: () => void
   messages: Array<Message>
@@ -455,6 +458,7 @@ export function ChatThread({
           onEdit={onEdit}
           onTicket={onTicket}
           onDismiss={onDismiss}
+          onTimingChange={onTimingChange}
         />
       </SmoothGrow>
       {/* last: the turn line says what the agent does now (working, or

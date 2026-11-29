@@ -21,6 +21,7 @@ import type { Outgoing } from './session-composer'
 import type { Detail } from './session-detail-types'
 import { mergeDeferredPending } from './session-deferred'
 import type { DeferredRecord } from './session-deferred'
+import { createPendingTimingActions } from './session-deferred-policy'
 import { usePromptTimeoutNotice } from './session-prompt-timeout'
 import { createRunSessionAction } from './session-run-action'
 import type { WriteRunner } from './session-run-action'
@@ -255,6 +256,7 @@ function createSendMessage({
           clientOp: op_id,
           state: 'deferred',
           deferredId: reply.item.id,
+          deferredPolicy: reply.item.policy,
           deferredArmedAt: reply.item.armed_at,
           acceptedAt: Date.now(),
         })
@@ -491,31 +493,23 @@ export function useSessionWrites(
         .catch(() => undefined)
     }
   }
-  /** a lost / failed bubble, sent again as a new message (new time, new anchor) */
-  const resend = (item: Pending) => {
-    if (item.deferredId) {
-      return hostWrite('deferred.release', { id: item.deferredId })
-        .then(() => {
-          updatePending(id, (list) =>
-            list.filter((one) => one.deferredId !== item.deferredId),
-          )
-          void client.invalidateQueries({ queryKey: ['remote', 'session', id] })
-          void client.invalidateQueries({ queryKey: ['remote', 'sent'] })
-          return true
-        })
-        .catch((error: unknown) => {
-          patch(id, { error: (error as Error).message })
-          void client.invalidateQueries({ queryKey: ['remote', 'session', id] })
-          return false
-        })
-    }
-    dismiss(item)
-    return send({
-      text: item.text,
-      attachments: item.attachments ?? [],
-      note: item.note ?? '',
-    })
-  }
+  const { resend, changeTiming } = createPendingTimingActions({
+    id,
+    client,
+    onRelease: (item) =>
+      updatePending(id, (list) =>
+        list.filter((one) => one.deferredId !== item.deferredId),
+      ),
+    onError: (error) => patch(id, { error }),
+    resendOther: (item) => {
+      dismiss(item)
+      return send({
+        text: item.text,
+        attachments: item.attachments ?? [],
+        note: item.note ?? '',
+      })
+    },
+  })
   return {
     sending: state.sending,
     newConversationStarting,
@@ -536,6 +530,7 @@ export function useSessionWrites(
       pendingRaw,
       (item) => void resend(item),
       dismiss,
+      changeTiming,
     ),
   }
 }
