@@ -21,55 +21,33 @@ internal sealed class SessionRequestHandler
         var recent = RequestPayloadReader.GetOptionalBool(payload, "recent");
         var archivedTs = RequestPayloadReader.GetOptionalPositiveLong(payload, "archived_ts");
         var entry = ReadSessionEntry(sessionId, recent, archivedTs);
-        if (config.UseTerminalClient)
+        try
         {
-            try
+            OpenTerminalClient(entry);
+            logger.Info("attention", "web terminal client dispatched", new Dictionary<string, string?>
             {
-                OpenTerminalClient(entry);
-                logger.Info("attention", "web terminal client dispatched", new Dictionary<string, string?>
-                {
-                    ["trace_id"] = traceId,
-                    ["session_id"] = sessionId,
-                });
-                return new RequestOutcome(
-                    Domain: "sessions",
-                    Action: "focus",
-                    Status: "dispatched",
-                    DecisionPath: "terminal_client",
-                    ResultType: "session_ref",
-                    Result: new { session_id = sessionId, recent });
-            }
-            catch (Exception ex)
-            {
-                logger.Warn("attention", "terminal client failed", new Dictionary<string, string?>
-                {
-                    ["trace_id"] = traceId,
-                    ["session_id"] = sessionId,
-                    ["error"] = ex.Message,
-                    ["exception_type"] = ex.GetType().FullName,
-                });
-                throw;
-            }
+                ["trace_id"] = traceId,
+                ["session_id"] = sessionId,
+            });
+            return new RequestOutcome(
+                Domain: "sessions",
+                Action: "focus",
+                Status: "dispatched",
+                DecisionPath: "terminal_client",
+                ResultType: "session_ref",
+                Result: new { session_id = sessionId, recent });
         }
-        var jumpPayload = BuildJumpPayload(sessionId, entry, recent, archivedTs, traceId);
-        WriteAttentionJumpEvent(jumpPayload);
-
-        logger.Info("attention", "web session focus dispatched", new Dictionary<string, string?>
+        catch (Exception ex)
         {
-            ["trace_id"] = traceId,
-            ["session_id"] = sessionId,
-            ["recent"] = recent ? "1" : "0",
-            ["archived_ts"] = archivedTs?.ToString(),
-            ["decision_path"] = recent ? "attention_event_recent" : "attention_event_live",
-        });
-
-        return new RequestOutcome(
-            Domain: "sessions",
-            Action: "focus",
-            Status: "dispatched",
-            DecisionPath: recent ? "attention_event_recent" : "attention_event_live",
-            ResultType: "session_ref",
-            Result: new { session_id = sessionId, recent });
+            logger.Warn("attention", "terminal client failed", new Dictionary<string, string?>
+            {
+                ["trace_id"] = traceId,
+                ["session_id"] = sessionId,
+                ["error"] = ex.Message,
+                ["exception_type"] = ex.GetType().FullName,
+            });
+            throw;
+        }
     }
 
     private void OpenTerminalClient(JsonElement entry)
@@ -167,45 +145,6 @@ internal sealed class SessionRequestHandler
         {
             throw new InvalidOperationException("agent session state is invalid");
         }
-    }
-
-    private static string BuildJumpPayload(
-        string sessionId,
-        JsonElement entry,
-        bool recent,
-        long? archivedTs,
-        string traceId)
-    {
-        var weztermPane = GetString(entry, "wezterm_pane_id");
-        var socket = GetString(entry, "tmux_socket");
-        var window = GetString(entry, "tmux_window");
-        var pane = GetString(entry, "tmux_pane");
-        var tmuxSession = GetString(entry, "tmux_session");
-        if (recent)
-        {
-            var archive = archivedTs?.ToString() ?? GetString(entry, "archived_ts");
-            return string.Join("|", "v1", "recent", sessionId, archive, weztermPane, socket, window, pane, tmuxSession, traceId);
-        }
-
-        return string.Join("|", "v1", "jump", sessionId, weztermPane, socket, window, pane, tmuxSession, traceId);
-    }
-
-    private void WriteAttentionJumpEvent(string payload)
-    {
-        var stateDir = Path.GetDirectoryName(config.StatePath) ?? string.Empty;
-        var eventDir = Path.GetFullPath(Path.Combine(stateDir, "..", "wezterm-events"));
-        Directory.CreateDirectory(eventDir);
-        var target = Path.Combine(eventDir, "attention.jump.json");
-        var temp = target + $".tmp.{Environment.ProcessId}.{Guid.NewGuid():N}";
-        var envelope = JsonSerializer.Serialize(new
-        {
-            version = 1,
-            name = "attention.jump",
-            payload,
-            ts = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-        });
-        File.WriteAllText(temp, envelope, new UTF8Encoding(false));
-        File.Move(temp, target, true);
     }
 
     private static string GetString(JsonElement element, string propertyName)

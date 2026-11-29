@@ -328,7 +328,6 @@ function Write-ManagerConfig {
     browserAgentStatusPath = Join-Path $ManagerPaths.Root 'state\browser-agent\status.json'
     clipboardOutputDir = $ClipboardOutputDir
     clipboardWslDistro = $ClipboardWslDistro
-    useTerminalClient = $terminalClientEnabled
     clipboardImageReadRetryCount = $ClipboardImageReadRetryCount
     clipboardImageReadRetryDelayMs = $ClipboardImageReadRetryDelayMs
     clipboardCleanupMaxAgeHours = $ClipboardCleanupMaxAgeHours

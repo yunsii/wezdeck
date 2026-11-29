@@ -293,11 +293,10 @@ computer. Over the remote link it is not offered. Trail: client trace
 `session-focus`, then Runtime dispatch and any fallback warning share the
 Runtime's `http-…` trace id.
 
-Enable the minimal terminal client by creating
-`%LOCALAPPDATA%\wezterm-runtime\state\helper\terminal-client.enabled` before
-syncing with `--skip-tmux-reload`. This also runs the GUI probe in a local
-process without attaching tmux. Local Runtime then advertises
-`sessions.terminal_client`. The Web shortcut can open an existing pane whose session has no attached clients; Runtime starts the direct client and reports target/launcher errors. Removing the marker restores the legacy workspace jump; closing the client leaves tmux panes running.
+After syncing, Local Runtime advertises `sessions.terminal_client` and the Web
+shortcut starts the direct client for an existing pane without an attached
+client. Target/launcher errors are returned to the Web console; closing the
+client leaves tmux panes running.
 
 Each write leaves `event=write via=local device=local` in `relay.log` (the
 bridge process appends there; `relayLogf`). The web's `hostRead` /
