@@ -228,6 +228,9 @@ system channel is skipped — the dual gate already covers that disk.
 The Web console's 我的 › 本机 resource chart shows the current value and the
 warning/critical ticks from this guard. WSL has separate scales for host
 volume free GiB and writable headroom %, because either gate can escalate.
+All bars fill left to right as used capacity rises: C: and D: use the host
+volume's used fraction, while the WSL budget bar uses `100 - headroom_pct`.
+The tick labels retain the guard's original remaining-space conditions.
 Each hot volume renders its own drive letter. The number is `badge_bytes`:
 host avail when that gate binds, otherwise (WSL) headroom — so a dry volume
 cannot display a reassuring tens of GiB borrowed from gap.

@@ -230,11 +230,11 @@ msgstr "↓ {tokens} tokens"
 msgid "1 task"
 msgstr "1 task"
 
-#: src/features/host-resources.tsx:325
+#: src/features/host-resources.tsx:341
 msgid "1-minute load"
 msgstr "1-minute load"
 
-#: src/features/host-resources.tsx:321
+#: src/features/host-resources.tsx:337
 msgid "1-minute load / logical CPUs"
 msgstr "1-minute load / logical CPUs"
 
@@ -729,6 +729,13 @@ msgstr "Automation"
 msgid "Availability and note"
 msgstr "Availability and note"
 
+#: src/features/host-resources.tsx:219
+#: src/features/host-resources.tsx:220
+#: src/features/host-resources.tsx:233
+#: src/features/host-resources.tsx:234
+msgid "Available"
+msgstr "Available"
+
 #: src/components/ui/sheet.tsx:124
 #: src/features/console-collab.tsx:115
 #: src/features/console-me.tsx:442
@@ -985,7 +992,7 @@ msgstr "Children"
 msgid "Choose an agent"
 msgstr "Choose an agent"
 
-#: src/features/host-resources.tsx:286
+#: src/features/host-resources.tsx:302
 msgid "Chrome Service Worker cache"
 msgstr "Chrome Service Worker cache"
 
@@ -1494,8 +1501,8 @@ msgstr "Creating…"
 msgid "Creation did not finish. Retry or edit your message above."
 msgstr "Creation did not finish. Retry or edit your message above."
 
-#: src/features/host-resources.tsx:108
-#: src/features/host-resources.tsx:150
+#: src/features/host-resources.tsx:115
+#: src/features/host-resources.tsx:162
 msgid "Critical"
 msgstr "Critical"
 
@@ -2063,7 +2070,7 @@ msgstr "Generate report now"
 msgid "Git status"
 msgstr "Git status"
 
-#: src/features/host-resources.tsx:283
+#: src/features/host-resources.tsx:299
 msgid "Go build cache"
 msgstr "Go build cache"
 
@@ -2183,8 +2190,12 @@ msgid "Host up since"
 msgstr "Host up since"
 
 #: src/features/host-resources.tsx:199
-msgid "Host volume available"
-msgstr "Host volume available"
+#~ msgid "Host volume available"
+#~ msgstr "Host volume available"
+
+#: src/features/host-resources.tsx:210
+msgid "Host volume used"
+msgstr "Host volume used"
 
 #: src/features/console-me.tsx:354
 #: src/features/landing-page.tsx:70
@@ -2274,7 +2285,7 @@ msgstr "Input cleared"
 msgid "Input method"
 msgstr "Input method"
 
-#: src/features/host-resources.tsx:392
+#: src/features/host-resources.tsx:408
 msgid "Inspect reclaimable files"
 msgstr "Inspect reclaimable files"
 
@@ -2675,7 +2686,7 @@ msgstr "Max context"
 msgid "May stop to ask you:"
 msgstr "May stop to ask you:"
 
-#: src/features/host-resources.tsx:352
+#: src/features/host-resources.tsx:368
 msgid "Memory used"
 msgstr "Memory used"
 
@@ -2974,7 +2985,7 @@ msgstr "No headless runs recorded for this ticket."
 msgid "No human message yet"
 msgstr "No human message yet"
 
-#: src/features/host-resources.tsx:428
+#: src/features/host-resources.tsx:444
 msgid "No large rebuildable cache found"
 msgstr "No large rebuildable cache found"
 
@@ -3172,7 +3183,7 @@ msgstr "Notify after the host has stayed offline for two minutes."
 msgid "Notify when a long agent turn finishes (off by default)."
 msgstr "Notify when a long agent turn finishes (off by default)."
 
-#: src/features/host-resources.tsx:135
+#: src/features/host-resources.tsx:148
 msgid "Now"
 msgstr "Now"
 
@@ -3180,7 +3191,7 @@ msgstr "Now"
 msgid "now {label}"
 msgstr "now {label}"
 
-#: src/features/host-resources.tsx:284
+#: src/features/host-resources.tsx:300
 msgid "npm cache"
 msgstr "npm cache"
 
@@ -3431,7 +3442,7 @@ msgstr "parked"
 msgid "Part"
 msgstr "Part"
 
-#: src/features/host-resources.tsx:431
+#: src/features/host-resources.tsx:447
 msgid "Partial scan"
 msgstr "Partial scan"
 
@@ -3513,7 +3524,7 @@ msgstr "Plan review"
 msgid "Plugin"
 msgstr "Plugin"
 
-#: src/features/host-resources.tsx:285
+#: src/features/host-resources.tsx:301
 msgid "pnpm metadata cache"
 msgstr "pnpm metadata cache"
 
@@ -3646,7 +3657,7 @@ msgstr "Quit plan"
 msgid "ran {commands} commands"
 msgstr "ran {commands} commands"
 
-#: src/features/host-resources.tsx:154
+#: src/features/host-resources.tsx:165
 msgid "Range"
 msgstr "Range"
 
@@ -3998,7 +4009,7 @@ msgstr "Resetting the workstation onto the latest main branch…"
 msgid "Resource monitor is stale"
 msgstr "Resource monitor is stale"
 
-#: src/features/host-resources.tsx:297
+#: src/features/host-resources.tsx:313
 msgid "Resources"
 msgstr "Resources"
 
@@ -4301,11 +4312,11 @@ msgstr "Saving…"
 msgid "Scan interval"
 msgstr "Scan interval"
 
-#: src/features/host-resources.tsx:425
+#: src/features/host-resources.tsx:441
 msgid "Scan unavailable"
 msgstr "Scan unavailable"
 
-#: src/features/host-resources.tsx:419
+#: src/features/host-resources.tsx:435
 msgid "Scanning…"
 msgstr "Scanning…"
 
@@ -4587,7 +4598,7 @@ msgstr "Settings"
 msgid "Shared"
 msgstr "Shared"
 
-#: src/features/host-resources.tsx:410
+#: src/features/host-resources.tsx:426
 msgid "Shared hardlinks; reclaim may be smaller"
 msgstr "Shared hardlinks; reclaim may be smaller"
 
@@ -4857,7 +4868,7 @@ msgstr "Summary"
 #~ msgid "Suppress popups while you are typing in WezTerm or viewing WezDeck in the foreground on any device (still syncs badge)."
 #~ msgstr "Suppress popups while you are typing in WezTerm or viewing WezDeck in the foreground on any device (still syncs badge)."
 
-#: src/features/host-resources.tsx:362
+#: src/features/host-resources.tsx:378
 msgid "Swap used"
 msgstr "Swap used"
 
@@ -4932,7 +4943,7 @@ msgstr "System default"
 msgid "System default unavailable"
 msgstr "System default unavailable"
 
-#: src/features/host-resources.tsx:267
+#: src/features/host-resources.tsx:283
 msgid "System disk"
 msgstr "System disk"
 
@@ -5589,7 +5600,7 @@ msgstr "Version"
 #~ msgid "VHDX {0} · reusable inside {1}"
 #~ msgstr "VHDX {0} · reusable inside {1}"
 
-#: src/features/host-resources.tsx:376
+#: src/features/host-resources.tsx:392
 msgid "VHDX {vhdxSize} · reusable inside {reusable}"
 msgstr "VHDX {vhdxSize} · reusable inside {reusable}"
 
@@ -5762,7 +5773,7 @@ msgstr "Web / host work"
 #~ msgid "Web default"
 #~ msgstr "Web default"
 
-#: src/features/host-resources.tsx:279
+#: src/features/host-resources.tsx:295
 msgid "Web dependencies in {count} worktrees"
 msgstr "Web dependencies in {count} worktrees"
 
@@ -5962,7 +5973,7 @@ msgstr "Worktrees"
 msgid "WSL bridge"
 msgstr "WSL bridge"
 
-#: src/features/host-resources.tsx:312
+#: src/features/host-resources.tsx:328
 msgid "WSL CPU load"
 msgstr "WSL CPU load"
 
@@ -5971,7 +5982,7 @@ msgid "WSL CPU load: {load} / {cpus}"
 msgstr "WSL CPU load: {load} / {cpus}"
 
 #: src/features/disk-reclaim-control.tsx:142
-#: src/features/host-resources.tsx:268
+#: src/features/host-resources.tsx:284
 msgid "WSL disk"
 msgstr "WSL disk"
 
@@ -5979,7 +5990,7 @@ msgstr "WSL disk"
 msgid "WSL disk is low: {gib} GiB free"
 msgstr "WSL disk is low: {gib} GiB free"
 
-#: src/features/host-resources.tsx:341
+#: src/features/host-resources.tsx:357
 msgid "WSL memory"
 msgstr "WSL memory"
 
@@ -6007,9 +6018,13 @@ msgstr "WSL swap pressure: {pct}% used"
 msgid "WSL tasks are unavailable."
 msgstr "WSL tasks are unavailable."
 
+#: src/features/host-resources.tsx:228
+msgid "WSL write budget used"
+msgstr "WSL write budget used"
+
 #: src/features/host-resources.tsx:214
-msgid "WSL write headroom"
-msgstr "WSL write headroom"
+#~ msgid "WSL write headroom"
+#~ msgstr "WSL write headroom"
 
 #: src/features/session-info.tsx:109
 msgid "yes"

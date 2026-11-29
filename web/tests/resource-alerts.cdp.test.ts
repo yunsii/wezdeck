@@ -1,6 +1,7 @@
 // covers: web/src/features/host-resource-alert.tsx web/src/features/host-resources.tsx web/src/features/console-shell.tsx
 // covers: web/src/lib/resource-alerts.ts native/wezdeck-wsl/resource_push.go
 import { chromium } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -8,6 +9,53 @@ import { describe, expect, it } from 'vitest'
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 const stack = process.env.WEZDECK_TEST_STACK_DIR || ''
 const shots = process.env.WEZDECK_RESOURCE_SHOTS || ''
+
+async function assertUsedMeters(page: Page) {
+  for (const id of [
+    'system-disk',
+    'wsl-disk',
+    'wsl-headroom',
+    'cpu',
+    'memory',
+    'swap',
+  ]) {
+    const meter = page.getByTestId(`resource-meter-${id}`)
+    await meter.waitFor()
+    const label = await meter.getAttribute('aria-label')
+    expect(label).toContain('预警')
+    expect(label).toContain('严重')
+    expect(await meter.getByTestId('resource-current-marker').count()).toBe(1)
+  }
+  const usedPercent = async (id: string) =>
+    page
+      .getByTestId(`resource-meter-${id}`)
+      .getByTestId('resource-current-fill')
+      .evaluate((element) =>
+        Number.parseFloat((element as HTMLElement).style.width),
+      )
+  expect(await usedPercent('system-disk')).toBeCloseTo(81.25)
+  expect(await usedPercent('wsl-disk')).toBeCloseTo(92)
+  expect(await usedPercent('wsl-headroom')).toBeCloseTo(78)
+  expect(await usedPercent('wsl-disk')).toBeGreaterThan(
+    await usedPercent('system-disk'),
+  )
+  expect(
+    await page.getByTestId('resource-meter-wsl-headroom').innerText(),
+  ).toContain('78.0%')
+  expect(
+    await page
+      .getByTestId('resource-meter-system-disk')
+      .getAttribute('aria-label'),
+  ).toContain('预警 剩余 <10.0 GiB; 严重 剩余 ≤5.0 GiB')
+  expect(
+    await page
+      .getByTestId('resource-meter-wsl-headroom')
+      .getAttribute('aria-label'),
+  ).toContain('预警 剩余 <10.0%; 严重 剩余 <5.0%')
+  expect(
+    await page.getByTestId('resource-meter-memory').getAttribute('aria-label'),
+  ).toContain('预警 ≥85%; 严重 ≥93%')
+}
 
 describe.runIf(stack)('Global host resource alert', () => {
   it('stays visible across pages without covering the mobile tab bar', async () => {
@@ -119,45 +167,11 @@ describe.runIf(stack)('Global host resource alert', () => {
       await alert.getByRole('link').click()
       await page.waitForURL('**/zh/console/me/host')
       await alert.waitFor()
-      for (const id of [
-        'system-disk',
-        'wsl-disk',
-        'wsl-headroom',
-        'cpu',
-        'memory',
-        'swap',
-      ]) {
-        const meter = page.getByTestId(`resource-meter-${id}`)
-        await meter.waitFor()
-        const label = await meter.getAttribute('aria-label')
-        expect(label).toContain('预警')
-        expect(label).toContain('严重')
-        expect(await meter.getByTestId('resource-current-marker').count()).toBe(
-          1,
-        )
-      }
-      expect(
-        await page.getByTestId('resource-meter-wsl-headroom').innerText(),
-      ).toContain('22.0%')
-      expect(
-        await page
-          .getByTestId('resource-meter-system-disk')
-          .getAttribute('aria-label'),
-      ).toContain('预警 <10.0 GiB; 严重 ≤5.0 GiB')
-      expect(
-        await page
-          .getByTestId('resource-meter-wsl-headroom')
-          .getAttribute('aria-label'),
-      ).toContain('预警 <10.0%; 严重 <5.0%')
-      expect(
-        await page
-          .getByTestId('resource-meter-memory')
-          .getAttribute('aria-label'),
-      ).toContain('预警 ≥85%; 严重 ≥93%')
+      await assertUsedMeters(page)
       const previousThreshold = await page
         .getByTestId('resource-meter-system-disk')
         .locator('.relative > span')
-        .nth(1)
+        .first()
         .getAttribute('style')
       resource.system.warn_avail_gib = 12
       await page.reload()
@@ -165,14 +179,14 @@ describe.runIf(stack)('Global host resource alert', () => {
       const nextThreshold = await page
         .getByTestId('resource-meter-system-disk')
         .locator('.relative > span')
-        .nth(1)
+        .first()
         .getAttribute('style')
       expect(nextThreshold).not.toBe(previousThreshold)
       expect(
         await page
           .getByTestId('resource-meter-system-disk')
           .getAttribute('aria-label'),
-      ).toContain('预警 <12.0 GiB')
+      ).toContain('预警 剩余 <12.0 GiB')
       await page.setViewportSize({ width: 1280, height: 800 })
       if (shots)
         await page.screenshot({

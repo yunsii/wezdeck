@@ -72,8 +72,10 @@ function ThresholdMeter({
   warn,
   crit,
   max,
-  lowIsBad = false,
-  critRelation,
+  warnLabel,
+  critLabel,
+  warnExclusive = false,
+  critExclusive = false,
   format,
 }: {
   id: string
@@ -82,30 +84,35 @@ function ThresholdMeter({
   warn: number
   crit: number
   max: number
-  lowIsBad?: boolean
-  critRelation?: '<' | '≤'
+  warnLabel?: string
+  critLabel?: string
+  warnExclusive?: boolean
+  critExclusive?: boolean
   format: (value: number) => string
 }) {
   const { t } = useLingui()
-  if (
-    !(max > 0 && warn > 0 && crit > 0) ||
-    (lowIsBad ? warn <= crit : warn >= crit)
-  )
-    return null
+  if (!(max > 0 && warn > 0 && crit > warn && max >= crit)) return null
   const warning = t({ message: 'Warning', context: 'resource-threshold' })
   const position = (number: number) =>
     Math.min(100, Math.max(0, (number / max) * 100))
-  const first = position(lowIsBad ? crit : warn)
-  const second = position(lowIsBad ? warn : crit)
-  const bands = lowIsBad
-    ? ['bg-brand-error', 'bg-brand-waiting', 'bg-brand-running']
-    : ['bg-brand-running', 'bg-brand-waiting', 'bg-brand-error']
+  const first = position(warn)
+  const second = position(crit)
+  const bands = ['bg-brand-edge', 'bg-brand-waiting/25', 'bg-brand-error/25']
   const widths = [first, second - first, 100 - second]
+  const critical = critExclusive ? value > crit : value >= crit
+  const warningReached = warnExclusive ? value > warn : value >= warn
+  const currentTone = critical
+    ? 'bg-brand-error'
+    : warningReached
+      ? 'bg-brand-waiting'
+      : 'bg-brand-running'
+  const warningValue = warnLabel ?? `≥${format(warn)}`
+  const criticalValue = critLabel ?? `≥${format(crit)}`
   return (
     <div
       data-testid={`resource-meter-${id}`}
       role="img"
-      aria-label={`${label}: ${format(value)}; ${warning} ${lowIsBad ? '<' : '≥'}${format(warn)}; ${t`Critical`} ${lowIsBad ? (critRelation ?? '≤') : '≥'}${format(crit)}`}
+      aria-label={`${label}: ${format(value)}; ${warning} ${warningValue}; ${t`Critical`} ${criticalValue}`}
       className="grid min-w-0 gap-1.5"
     >
       <span className="text-meta font-medium text-brand-label">{label}</span>
@@ -117,13 +124,19 @@ function ThresholdMeter({
             style={{ width: `${Math.max(0, width)}%` }}
           />
         ))}
-        {[warn, crit].map((threshold) => (
-          <span
-            key={threshold}
-            className="absolute top-0 h-full w-px bg-brand-deck"
-            style={{ left: `${position(threshold)}%` }}
-          />
-        ))}
+        <span
+          data-testid="resource-current-fill"
+          className={`absolute inset-y-0 left-0 ${currentTone}`}
+          style={{ width: `${position(value)}%` }}
+        />
+        <span
+          className="absolute top-0 h-full w-0.5 bg-brand-waiting"
+          style={{ left: `${first}%` }}
+        />
+        <span
+          className="absolute top-0 h-full w-0.5 bg-brand-error"
+          style={{ left: `${second}%` }}
+        />
         <span
           data-testid="resource-current-marker"
           className="absolute top-0 h-full w-0.5 bg-brand-text ring-1 ring-brand-deck"
@@ -139,16 +152,14 @@ function ThresholdMeter({
             aria-hidden
             className="mr-1 inline-block size-1.5 rounded-full bg-brand-waiting"
           />
-          {warning} {lowIsBad ? '<' : '≥'}
-          {format(warn)}
+          {warning} {warningValue}
         </span>
         <span>
           <span
             aria-hidden
             className="mr-1 inline-block size-1.5 rounded-full bg-brand-error"
           />
-          {t`Critical`} {lowIsBad ? (critRelation ?? '≤') : '≥'}
-          {format(crit)}
+          {t`Critical`} {criticalValue}
         </span>
         <span>
           {t`Range`} 0–{format(max)}
@@ -196,28 +207,33 @@ function DiskVolumeTile({
       {fresh && value?.size_bytes ? (
         <ThresholdMeter
           id={id}
-          label={t`Host volume available`}
-          value={value.avail_bytes / 1024 ** 3}
-          warn={value.warn_avail_gib}
-          crit={value.crit_avail_gib}
-          max={Math.max(
-            (value.avail_bytes / 1024 ** 3) * 1.2,
-            value.warn_avail_gib * 2,
-          )}
-          lowIsBad
-          format={(number) => `${number.toFixed(1)} GiB`}
+          label={t`Host volume used`}
+          value={100 * (1 - value.avail_bytes / value.size_bytes)}
+          warn={
+            100 * (1 - (value.warn_avail_gib * 1024 ** 3) / value.size_bytes)
+          }
+          crit={
+            100 * (1 - (value.crit_avail_gib * 1024 ** 3) / value.size_bytes)
+          }
+          max={100}
+          warnLabel={`${t`Available`} <${value.warn_avail_gib.toFixed(1)} GiB`}
+          critLabel={`${t`Available`} ≤${value.crit_avail_gib.toFixed(1)} GiB`}
+          warnExclusive
+          format={(number) => `${number.toFixed(1)}%`}
         />
       ) : null}
       {fresh && id === 'wsl-disk' ? (
         <ThresholdMeter
           id="wsl-headroom"
-          label={t`WSL write headroom`}
-          value={resources?.headroom_pct ?? 0}
-          warn={resources?.warn_headroom_pct ?? 0}
-          crit={resources?.crit_headroom_pct ?? 0}
+          label={t`WSL write budget used`}
+          value={100 - (resources?.headroom_pct ?? 0)}
+          warn={100 - (resources?.warn_headroom_pct ?? 0)}
+          crit={100 - (resources?.crit_headroom_pct ?? 0)}
           max={100}
-          lowIsBad
-          critRelation="<"
+          warnLabel={`${t`Available`} <${(resources?.warn_headroom_pct ?? 0).toFixed(1)}%`}
+          critLabel={`${t`Available`} <${(resources?.crit_headroom_pct ?? 0).toFixed(1)}%`}
+          warnExclusive
+          critExclusive
           format={(number) => `${number.toFixed(1)}%`}
         />
       ) : null}
