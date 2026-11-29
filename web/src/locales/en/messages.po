@@ -3273,13 +3273,13 @@ msgstr "Open image"
 msgid "open in a pane"
 msgstr "open in a pane"
 
-#: src/features/session-focus.tsx:101
+#: src/features/session-focus.tsx:100
 msgid "Open in terminal"
 msgstr "Open in terminal"
 
 #: src/features/console-keys.tsx:53
-msgid "Open in terminal: switch WezTerm to this session's tmux window"
-msgstr "Open in terminal: switch WezTerm to this session's tmux window"
+#~ msgid "Open in terminal: switch WezTerm to this session's tmux window"
+#~ msgstr "Open in terminal: switch WezTerm to this session's tmux window"
 
 #: src/features/session-info-actions.tsx:181
 msgid "Open in VS Code"
@@ -3311,6 +3311,10 @@ msgstr "Open session"
 msgid "Open settings"
 msgstr "Open settings"
 
+#: src/features/session-info-actions.tsx:168
+msgid "Open terminal"
+msgstr "Open terminal"
+
 #: src/features/landing-page.tsx:62
 #: src/features/landing-page.tsx:161
 #: src/features/public-header.tsx:116
@@ -3321,6 +3325,10 @@ msgstr "Open the console"
 msgid "Open this page in the system browser first, then install it from there."
 msgstr "Open this page in the system browser first, then install it from there."
 
+#: src/features/console-keys.tsx:53
+msgid "Open this session in the selected terminal"
+msgstr "Open this session in the selected terminal"
+
 #: src/features/session-new-job.tsx:164
 msgid "Open window in session group"
 msgstr "Open window in session group"
@@ -3328,6 +3336,10 @@ msgstr "Open window in session group"
 #: src/features/ticket-info.tsx:92
 msgid "Opened in tmux: {windowName} ({tmuxSession})"
 msgstr "Opened in tmux: {windowName} ({tmuxSession})"
+
+#: src/features/session-focus.tsx:50
+msgid "Opened this session in the terminal"
+msgstr "Opened this session in the terminal"
 
 #: src/features/console-activity.tsx:84
 msgid "opened, {from} → {to}"
@@ -4249,8 +4261,8 @@ msgstr "Runs, cache hit and cost"
 msgid "Runtime"
 msgstr "Runtime"
 
-#: src/features/session-focus.tsx:50
-#: src/features/session-focus.tsx:53
+#: src/features/session-focus.tsx:49
+#: src/features/session-focus.tsx:52
 #: src/features/session-info-actions.tsx:95
 #: src/features/session-info-actions.tsx:98
 msgid "Runtime action failed"
@@ -4272,7 +4284,7 @@ msgstr "Runtime reported reason:"
 msgid "Same as Ctrl+X in the Alt+/ picker"
 msgstr "Same as Ctrl+X in the Alt+/ picker"
 
-#: src/features/session-focus.tsx:96
+#: src/features/session-focus.tsx:95
 #: src/features/session-info-actions.tsx:169
 msgid "Same as Enter in the Alt+/ picker (key: o)"
 msgstr "Same as Enter in the Alt+/ picker (key: o)"
@@ -4903,8 +4915,8 @@ msgid "Switched to {toAgent}"
 msgstr "Switched to {toAgent}"
 
 #: src/features/session-focus.tsx:51
-msgid "Switched WezTerm to this session"
-msgstr "Switched WezTerm to this session"
+#~ msgid "Switched WezTerm to this session"
+#~ msgstr "Switched WezTerm to this session"
 
 #: src/features/session-handoff.tsx:205
 msgid "Switching agent…"
@@ -4999,7 +5011,6 @@ msgid "Technical details"
 msgstr "Technical details"
 
 #: src/features/session-elicitation.tsx:358
-#: src/features/session-info-actions.tsx:168
 #: src/features/session-permission.tsx:480
 msgid "Terminal"
 msgstr "Terminal"

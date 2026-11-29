@@ -1,6 +1,5 @@
-// 在终端中打开 — ask the local Runtime to attach a WezTerm client to this
-// session's tmux pane. The Runtime owns target validation and the migration
-// fallback; the Web console does not inspect WezTerm tabs. Keyboard: `o`.
+// 在终端中打开 — ask the local Runtime to attach the selected terminal client
+// to this session's tmux pane. The Runtime owns target validation. Keyboard: `o`.
 import { useLingui } from '@lingui/react/macro'
 import { SquareTerminal } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -48,7 +47,7 @@ export function useFocusInTerminal(focus: FocusTarget | undefined) {
       })
       if (!response.ok)
         throw new Error(response.error?.message || t`Runtime action failed`)
-      toast(t`Switched WezTerm to this session`)
+      toast(t`Opened this session in the terminal`)
     } catch (error) {
       toast(error instanceof Error ? error.message : t`Runtime action failed`)
     } finally {

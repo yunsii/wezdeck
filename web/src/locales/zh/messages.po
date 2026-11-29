@@ -3273,13 +3273,13 @@ msgstr "查看图片"
 msgid "open in a pane"
 msgstr "已在窗格中打开"
 
-#: src/features/session-focus.tsx:101
+#: src/features/session-focus.tsx:100
 msgid "Open in terminal"
 msgstr "在终端中打开"
 
 #: src/features/console-keys.tsx:53
-msgid "Open in terminal: switch WezTerm to this session's tmux window"
-msgstr "在终端中打开：把 WezTerm 切到这个会话的 tmux 窗口"
+#~ msgid "Open in terminal: switch WezTerm to this session's tmux window"
+#~ msgstr "在终端中打开：把 WezTerm 切到这个会话的 tmux 窗口"
 
 #: src/features/session-info-actions.tsx:181
 msgid "Open in VS Code"
@@ -3311,6 +3311,10 @@ msgstr "打开会话"
 msgid "Open settings"
 msgstr "去设置"
 
+#: src/features/session-info-actions.tsx:168
+msgid "Open terminal"
+msgstr "打开终端"
+
 #: src/features/landing-page.tsx:62
 #: src/features/landing-page.tsx:161
 #: src/features/public-header.tsx:116
@@ -3321,6 +3325,10 @@ msgstr "打开控制台"
 msgid "Open this page in the system browser first, then install it from there."
 msgstr "先在系统浏览器里打开本页，再从那里安装。"
 
+#: src/features/console-keys.tsx:53
+msgid "Open this session in the selected terminal"
+msgstr "在所选终端打开这个会话"
+
 #: src/features/session-new-job.tsx:164
 msgid "Open window in session group"
 msgstr "在会话组中打开新窗口"
@@ -3328,6 +3336,10 @@ msgstr "在会话组中打开新窗口"
 #: src/features/ticket-info.tsx:92
 msgid "Opened in tmux: {windowName} ({tmuxSession})"
 msgstr "已在 tmux 打开：{windowName}（{tmuxSession}）"
+
+#: src/features/session-focus.tsx:50
+msgid "Opened this session in the terminal"
+msgstr "已在终端打开这个会话"
 
 #: src/features/console-activity.tsx:84
 msgid "opened, {from} → {to}"
@@ -4249,8 +4261,8 @@ msgstr "运行、缓存命中与花费"
 msgid "Runtime"
 msgstr "运行时"
 
-#: src/features/session-focus.tsx:50
-#: src/features/session-focus.tsx:53
+#: src/features/session-focus.tsx:49
+#: src/features/session-focus.tsx:52
 #: src/features/session-info-actions.tsx:95
 #: src/features/session-info-actions.tsx:98
 msgid "Runtime action failed"
@@ -4272,7 +4284,7 @@ msgstr "Runtime 报告的原因："
 msgid "Same as Ctrl+X in the Alt+/ picker"
 msgstr "等同于 Alt+/ 面板里的 Ctrl+X"
 
-#: src/features/session-focus.tsx:96
+#: src/features/session-focus.tsx:95
 #: src/features/session-info-actions.tsx:169
 msgid "Same as Enter in the Alt+/ picker (key: o)"
 msgstr "等同 Alt+/ 选择器里的 Enter（快捷键 o）"
@@ -4903,8 +4915,8 @@ msgid "Switched to {toAgent}"
 msgstr "已切换到 {toAgent}"
 
 #: src/features/session-focus.tsx:51
-msgid "Switched WezTerm to this session"
-msgstr "已把 WezTerm 切到这个会话"
+#~ msgid "Switched WezTerm to this session"
+#~ msgstr "已把 WezTerm 切到这个会话"
 
 #: src/features/session-handoff.tsx:205
 msgid "Switching agent…"
@@ -4999,7 +5011,6 @@ msgid "Technical details"
 msgstr "技术细节"
 
 #: src/features/session-elicitation.tsx:358
-#: src/features/session-info-actions.tsx:168
 #: src/features/session-permission.tsx:480
 msgid "Terminal"
 msgstr "终端画面"

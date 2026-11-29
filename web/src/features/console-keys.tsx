@@ -50,7 +50,7 @@ function useKeyGroups(): Array<Group> {
           ? [
               {
                 keys: ['o'],
-                what: t`Open in terminal: switch WezTerm to this session's tmux window`,
+                what: t`Open this session in the selected terminal`,
                 host: 'Alt+/ Enter',
               },
             ]
