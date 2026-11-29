@@ -115,8 +115,8 @@ export async function withDeskRetry<T>(
 export const commandOf = (text: string) =>
   /^\/[a-z][\w:-]*(?=\s|$)/i.exec(text.trim())?.[0] ?? ''
 
-export function followSessionReply(
-  follow: (from: string, to: string) => void,
+export async function followSessionReply(
+  follow: (from: string, to: string) => void | Promise<void>,
   target: string,
   reply: unknown,
 ) {
@@ -127,7 +127,7 @@ export function followSessionReply(
     typeof reply.session_id === 'string' &&
     reply.session_id !== target
   ) {
-    follow(target, reply.session_id)
+    await follow(target, reply.session_id)
   }
 }
 

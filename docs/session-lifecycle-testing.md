@@ -17,6 +17,8 @@ the target list row to be selected on its first detail frame. Fresh-process
 tests sample through the pending ID and require the real conversation to have
 its matching header and selected row on the first detail frame. While the URL
 is still pending, the list retains that row until the real route takes over.
+The initiating Web write stays pending until the replacement detail is ready
+and navigation finishes, so a transient old-detail 404 cannot pick another chat.
 
 `--quick --no-visual` runs the first four scenarios. The release smoke stage
 runs that subset before deployment when lifecycle source files change. The

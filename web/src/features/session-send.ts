@@ -273,7 +273,7 @@ function createSendMessage({
           }),
         (seconds) => patch(target, { retryIn: seconds }),
       )
-      if (command === '/new') followSessionReply(follow, target, reply)
+      if (command === '/new') await followSessionReply(follow, target, reply)
     } catch (error) {
       const uncertain = (error as Error).message.startsWith(
         'write result pending:',

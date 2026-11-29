@@ -57,7 +57,7 @@ export function createRunSessionAction({
             client_op: op_id,
           })
           if (action === 'session.restart' && args.fresh === true)
-            followSessionReply(follow, target, reply)
+            await followSessionReply(follow, target, reply)
           if (
             isInterrupt &&
             reply &&

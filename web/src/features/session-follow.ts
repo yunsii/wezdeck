@@ -16,12 +16,13 @@ import { trace } from '#/lib/client-trace'
 import { useLocale } from '#/lib/locale-context'
 
 import { prefetchSession, useSessions } from './console-sessions'
+import { detailKey } from './session-detail-read'
 import { transferPending } from './session-send'
 
 const toasted = new Set<string>()
 /** Session ids this page already left via an auto-follow (cycle break). */
 const leftViaFollow = new Set<string>()
-const warming = new Set<string>()
+const warming = new Map<string, Promise<void>>()
 
 function followKey(from: string, to: string) {
   return `${from}>${to}`
@@ -82,7 +83,8 @@ export function useNavigateToSession() {
   const { locale } = useLocale()
   return useCallback(
     (from: string, to: string, source: FollowSource = 'write') => {
-      if (sessionIdFromPath(router.state.location.pathname) !== from) return
+      if (sessionIdFromPath(router.state.location.pathname) !== from)
+        return Promise.resolve()
       if (!canFollowSession(from, to)) {
         trace('session-follow', {
           id: to,
@@ -90,15 +92,30 @@ export function useNavigateToSession() {
           source,
           skipped: 'cycle',
         })
-        return
+        return Promise.resolve()
       }
       const key = followKey(from, to)
-      if (warming.has(key)) return
-      warming.add(key)
+      const ongoing = warming.get(key)
+      if (ongoing) return ongoing
       const started = performance.now()
       const follow = async () => {
         try {
-          await prefetchSession(client, to)
+          for (let attempt = 0; attempt < 12; attempt++) {
+            await prefetchSession(client, to)
+            if (client.getQueryData<{ id?: string }>(detailKey(to))?.id === to)
+              break
+            if (attempt < 11)
+              await new Promise((resolve) => setTimeout(resolve, 250))
+          }
+          if (client.getQueryData<{ id?: string }>(detailKey(to))?.id !== to) {
+            trace('session-follow', {
+              id: to,
+              action: from,
+              source,
+              skipped: 'target-unavailable',
+            })
+            return
+          }
           if (sessionIdFromPath(router.state.location.pathname) !== from) {
             trace('session-follow', {
               id: to,
@@ -128,11 +145,20 @@ export function useNavigateToSession() {
             params: { locale: locale === 'en' ? undefined : locale, id: to },
             replace: true,
           })
+        } catch {
+          trace('session-follow', {
+            id: to,
+            action: from,
+            source,
+            skipped: 'warm-failed',
+          })
         } finally {
           warming.delete(key)
         }
       }
-      void follow()
+      const task = follow()
+      warming.set(key, task)
+      return task
     },
     [navigate, router, client, locale, t],
   )
@@ -165,7 +191,7 @@ export function useFollowReplacement(replacedBy?: string) {
       void client.invalidateQueries({ queryKey: ['remote', 'sessions'] })
       return
     }
-    go(id, replacedBy, 'replaced_by')
+    void go(id, replacedBy, 'replaced_by')
   }, [replacedBy, id, listed, client, go])
 }
 
@@ -198,6 +224,6 @@ export function useFollowSessionRedirect() {
         return
       }
     }
-    go(hit.from, hit.to, 'list-redirect')
+    void go(hit.from, hit.to, 'list-redirect')
   }, [id, redirects, list, go])
 }

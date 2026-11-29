@@ -1,5 +1,6 @@
 // covers: web/src/features/session-header.tsx web/src/features/session-restart.tsx web/src/features/session-key-panel.tsx
 // covers: web/src/features/session-handoff.tsx web/src/features/console-sessions.tsx
+// covers: web/src/features/session-run-action.ts
 // covers: web/src/features/session-follow.ts
 // covers: native/wezdeck-wsl/session_restart.go native/wezdeck-wsl/session_handoff.go
 // covers: native/wezdeck-wsl/session_interrupt.go web/src/features/session-actions.tsx
@@ -436,18 +437,18 @@ describe.runIf(attention && devicesFile && stack)(
         writeFileSync(attention, JSON.stringify({ entries: {} }))
         await page.waitForTimeout(3_500)
         expect(page.url()).toContain('/console/sessions/restart-s1')
-        writeFileSync(
-          attention,
-          JSON.stringify({
-            entries: {},
-            recent: [
-              { ...entry(), archived_ts: Date.now(), cleared_to: NEW_ID },
-            ],
-          }),
-        )
       } finally {
         rmSync(hold, { force: true })
       }
+      await page.waitForTimeout(500)
+      expect(page.url()).toContain('/console/sessions/restart-s1')
+      writeFileSync(
+        attention,
+        JSON.stringify({
+          entries: {},
+          recent: [{ ...entry(), archived_ts: Date.now(), cleared_to: NEW_ID }],
+        }),
+      )
       await page.waitForURL(`**/console/sessions/${NEW_ID}`, {
         timeout: 5_000,
       })

@@ -1,5 +1,5 @@
 // covers: web/src/features/session-follow.ts
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   canFollowSession,
@@ -13,6 +13,25 @@ import {
   seedQueuedPending,
   transferPending,
 } from '#/features/session-send'
+import { followSessionReply } from '#/features/session-send-helpers'
+
+it('waits for a fresh write to finish following the new session', async () => {
+  let release: () => void = () => undefined
+  const destination = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  const follow = vi.fn(() => destination)
+  let settled = false
+  const task = followSessionReply(follow, 'old', { session_id: 'pending-new' })
+  void task.then(() => {
+    settled = true
+  })
+  expect(follow).toHaveBeenCalledWith('old', 'pending-new')
+  expect(settled).toBe(false)
+  release()
+  await task
+  expect(settled).toBe(true)
+})
 
 describe('session follow path', () => {
   it('reads the session id only on a detail URL', () => {
