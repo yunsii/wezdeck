@@ -1,7 +1,6 @@
 // Unified circular agent avatar used across the chat list (36-40 px),
 // agent settings (36-44 px) and form selectors (24 px).
-// Corner slots share one plate size and surface ring (10px/1px compact,
-// 14-16px/2px otherwise):
+// Corner slots share the former status-dot size (10-12px) and a 1px surface ring:
 //   · top-left  — agent turn status (solid color); idle = empty
 //   · top-right — unavailable profile warning
 //   · bottom-right — backend / profile badge (kimi, gateway, …), scaled cleanly
@@ -160,19 +159,16 @@ export function AgentBrandMark({
 function ProfileBadge({
   badge,
   size,
-  compact,
 }: {
   badge: 'kimi' | 'gateway'
   size: number
-  compact: boolean
 }) {
   return (
     <span
       aria-hidden
       data-testid="agent-avatar-badge"
       className={cn(
-        'pointer-events-none absolute -right-0.5 -bottom-0.5 inline-flex items-center justify-center rounded-full ring-brand-surface',
-        compact ? 'ring-1' : 'ring-2',
+        'pointer-events-none absolute -right-0.5 -bottom-0.5 inline-flex items-center justify-center rounded-full ring-1 ring-brand-surface',
         badge === 'kimi' ? 'bg-[#12161f]' : 'bg-[#5b63f6]',
       )}
       style={{ width: size, height: size }}
@@ -289,10 +285,7 @@ export function AgentAvatar({
   const family = agentFamily(agent, profile)
   const badge = agentProfileBadge(profile, family)
   const label = title || LABEL[family]
-  const compact = size <= 28
-  const badgePx = compact
-    ? Math.max(10, Math.round(size * 0.42))
-    : Math.max(14, Math.round(size * 0.4))
+  const badgePx = Math.min(12, Math.max(10, Math.round(size * 0.25) + 2))
   const [agyFailed, setAgyFailed] = useState(false)
   useEffect(() => {
     warmAvatarIcons()
@@ -342,8 +335,7 @@ export function AgentAvatar({
           data-tone={tone}
           aria-hidden
           className={cn(
-            'pointer-events-none absolute -top-0.5 -left-0.5 rounded-full ring-brand-surface',
-            compact ? 'ring-1' : 'ring-2',
+            'pointer-events-none absolute -top-0.5 -left-0.5 rounded-full ring-1 ring-brand-surface',
             statusColor[tone],
           )}
           style={{ width: badgePx, height: badgePx }}
@@ -353,18 +345,13 @@ export function AgentAvatar({
         <span
           data-testid="agent-unavailable-badge"
           aria-hidden
-          className={cn(
-            'pointer-events-none absolute -top-0.5 -right-0.5 grid place-items-center rounded-full bg-brand-error text-white ring-brand-surface',
-            compact ? 'ring-1' : 'ring-2',
-          )}
+          className="pointer-events-none absolute -top-0.5 -right-0.5 grid place-items-center rounded-full bg-brand-error text-white ring-1 ring-brand-surface"
           style={{ width: badgePx, height: badgePx }}
         >
-          <CircleAlert size={Math.round(badgePx * 0.75)} strokeWidth={2.4} />
+          <CircleAlert size={Math.round(badgePx * 0.75)} strokeWidth={2.1} />
         </span>
       ) : null}
-      {badge ? (
-        <ProfileBadge badge={badge} size={badgePx} compact={compact} />
-      ) : null}
+      {badge ? <ProfileBadge badge={badge} size={badgePx} /> : null}
     </span>
   )
 }
