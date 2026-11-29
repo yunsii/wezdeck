@@ -22,6 +22,7 @@ import { Button } from '#/components/ui/button'
 export const BAR = 52
 const NEAR_BOTTOM = 48
 const STICKY_HYSTERESIS = 4
+const STICKY_COVER = BAR + STICKY_HYSTERESIS
 const JUMP_TIMEOUT_MS = 1_600
 const reducedMotion = () =>
   matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -77,7 +78,8 @@ export function StickyPrompt({
         publish(null)
         return
       }
-      const line = (box.current?.getBoundingClientRect().top ?? 0) + BAR
+      const pinTop = box.current?.getBoundingClientRect().top ?? 0
+      const line = pinTop + BAR
       let found: HTMLElement | null = null
       for (const node of el.querySelectorAll<HTMLElement>('[data-user-at]')) {
         if (node.getBoundingClientRect().top < line) found = node
@@ -86,7 +88,7 @@ export function StickyPrompt({
       const at = found ? Number(found.dataset.userAt) : null
       const threshold =
         at === measuredOwner.current
-          ? line + STICKY_HYSTERESIS
+          ? pinTop + STICKY_COVER
           : line - STICKY_HYSTERESIS
       const bottom = found?.getBoundingClientRect().bottom ?? Infinity
       publish(bottom <= threshold ? at : null)
@@ -192,7 +194,11 @@ export function StickyPrompt({
       className="sticky top-[calc(env(safe-area-inset-top)+var(--session-head,0px))] z-20 -mb-2 h-0 md:top-0"
     >
       {text ? (
-        <div className="absolute inset-x-0 top-0 bg-brand-deck pt-1">
+        // Cover through the retention threshold, including the strip below the button.
+        <div
+          className="absolute inset-x-0 top-0 bg-brand-deck pt-1"
+          style={{ height: STICKY_COVER }}
+        >
           <Button
             variant="plain"
             type="button"

@@ -113,7 +113,7 @@ describe('Opening a session lands on a long latest reply only when newly done', 
 
   it('hands keyboard focus to the original bubble after reaching it', async () => {
     const context = await browser.newContext({
-      viewport: { width: 390, height: 844 },
+      viewport: { width: 347, height: 714 },
       locale: 'zh-CN',
     })
     try {
@@ -128,6 +128,21 @@ describe('Opening a session lands on a long latest reply only when newly done', 
           (node) => getComputedStyle(node.parentElement!).opacity,
         ),
       ).toBe('1')
+      const cover = await sticky.evaluate((node) => {
+        const button = node.getBoundingClientRect()
+        const mask = node.parentElement!
+        const maskBox = mask.getBoundingClientRect()
+        const beneath = document.elementFromPoint(
+          button.left + button.width / 2,
+          button.bottom + 8,
+        )
+        return {
+          height: maskBox.height,
+          hit: beneath === mask,
+        }
+      })
+      expect(cover.height).toBe(56)
+      expect(cover.hit).toBe(true)
       await sticky.focus()
       await page.keyboard.press('Enter')
       const target = demo.locator('[data-user-at].chat-flash')

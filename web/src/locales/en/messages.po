@@ -2405,7 +2405,7 @@ msgstr "Iterated after verification"
 msgid "joins the current turn"
 msgstr "joins the current turn"
 
-#: src/features/chat-sticky.tsx:201
+#: src/features/chat-sticky.tsx:207
 msgid "Jump to your message: {text}"
 msgstr "Jump to your message: {text}"
 
