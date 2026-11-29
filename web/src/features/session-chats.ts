@@ -336,7 +336,7 @@ export function stabilizeChatGroups(
     .map((repo) => ({
       ...repo,
       chats: [...repo.chats].sort(
-        (a, b) => b.unread - a.unread || rowRank(repo, a) - rowRank(repo, b),
+        (a, b) => rowRank(repo, a) - rowRank(repo, b),
       ),
     }))
     .sort((a, b) => {

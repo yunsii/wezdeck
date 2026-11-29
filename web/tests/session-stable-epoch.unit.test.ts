@@ -77,4 +77,35 @@ describe('session list host epoch', () => {
       ),
     ).toEqual(['/r/b', '/r/a'])
   })
+
+  it('keeps existing rows in place when activity and unread state refresh', () => {
+    const first = card('a', 200)
+    first.worktree = '/r/a/first'
+    const second = card('a', 100)
+    second.worktree = '/r/a/second'
+    const old = buildChatGroups([first, second])
+    const keys = old.flatMap((repo) =>
+      repo.chats.map((chat) => `${repo.key}\u0000${chat.key}`),
+    )
+
+    const refreshed = buildChatGroups([
+      { ...first, ts: 200, order_at: 200 },
+      {
+        ...second,
+        ts: 300,
+        order_at: 300,
+        status: 'waiting',
+        waiting_kind: 'permission',
+      },
+    ])
+    expect(refreshed[0].chats.map((chat) => chat.focus.id)).toEqual([
+      second.id,
+      first.id,
+    ])
+    expect(
+      stableGroupsForEpoch(refreshed, keys, 'host', 'host')[0].chats.map(
+        (chat) => chat.focus.id,
+      ),
+    ).toEqual([first.id, second.id])
+  })
 })

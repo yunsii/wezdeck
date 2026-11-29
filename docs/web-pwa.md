@@ -45,7 +45,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    会话 is the home: one unified Telegram-style full-bleed flat IM list across mobile and desktop (no outer rounded cards; inset hairlines aligned to the text column; compact mobile top bar merging search, connection badge and +; quiet `bg-brand-deck` repo strips). Single-session worktrees render a flat 40 px avatar row with session title only (no inline worktree description); multi-session worktrees render a compact foldable header plus left-rail-guided 36 px sub-rows when expanded, and collapse into a full group row keeping avatar, focus preview, timestamp and unread count. Waiting, done, and top 4 newest running sessions auto-sync incrementally in the background (`session-autosync.ts`, concurrency 2, waiting > done > running, running warm-refreshed every 15 s while visible, watermarked by `(status, waiting_kind, ts)`, traced as `session-autosync`) so tapping in opens straight from cache. Agent brand avatar, Kimi/gateway as a corner badge; unread badge on line 2; no status Segmented; then the
    repo → worktree → pane tree ordered by the group's latest stable turn
    start or completion (`order_at`), never by visits or streaming output;
-   待跟进 to-dos at the bottom. Opening a session does not move its group.
+   待跟进 to-dos at the bottom. Opening a session does not move its group; background activity and status refreshes update existing rows in place.
    `session-stable.ts` keeps a row shown under the current filter until the
    filter changes; re-tapping 会话 re-reads membership. 运行中 holds every session the host calls
    running — background tasks included (a dev server is not finished) — and

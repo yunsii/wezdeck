@@ -34,7 +34,6 @@ import {
   buildChatGroups,
   chatMatchesQuery,
   chatPreview,
-  flattenChats,
   promoteSessionPins,
 } from './session-chats'
 import type { SessionChat } from './session-chats'
@@ -44,11 +43,7 @@ import {
   formatChatDate,
   formatChatWeekday,
 } from './chat-time'
-import {
-  retainPendingRouteRow,
-  useStableChatOrder,
-  useStickyMembers,
-} from './session-stable'
+import { retainPendingRouteRow, useStableChatOrder } from './session-stable'
 import { useSessionPinRows } from './session-pin'
 import { useSessionListTrace } from './session-list-trace'
 import {
@@ -265,28 +260,16 @@ export function SessionList({
   const previewOf = (chat: SessionChat) =>
     chatPreview(chat.focus, previewLabels)
 
-  // unread set sticky: clearing one does not reshuffle the rest mid-pass
-  const unreadKeys = flattenChats(groups)
-    .filter((c) => c.unread > 0)
-    .map((c) => c.key)
-  const keptUnread = useStickyMembers('chats-unread', unreadKeys)
-
   const painted = useMemo(() => {
     return groups
       .map((repo) => {
-        const ordered = [...repo.chats].sort((a, b) => {
-          const au = keptUnread.has(a.key) || a.unread > 0 ? 1 : 0
-          const bu = keptUnread.has(b.key) || b.unread > 0 ? 1 : 0
-          if (au !== bu) return bu - au
-          return b.activity - a.activity || a.title.localeCompare(b.title)
-        })
-        const chats = promoteSessionPins(ordered).filter((chat) =>
+        const chats = promoteSessionPins(repo.chats).filter((chat) =>
           chatMatchesQuery(chat, query, chatPreview(chat.focus, previewLabels)),
         )
         return { ...repo, chats }
       })
       .filter((repo) => repo.chats.length > 0)
-  }, [groups, query, keptUnread, previewLabels])
+  }, [groups, query, previewLabels])
 
   useSessionListTrace(painted, selected)
 
