@@ -1272,7 +1272,7 @@ msgstr "控制台"
 msgid "Console ({origin})"
 msgstr "控制台（{origin}）"
 
-#: src/features/console-shell.tsx:361
+#: src/features/console-shell.tsx:364
 msgid "Console navigation"
 msgstr "控制台导航"
 
@@ -1733,7 +1733,7 @@ msgstr "设备授权"
 #: src/features/console-diagnostics.tsx:201
 #: src/features/console-diagnostics.tsx:226
 #: src/features/console-me.tsx:379
-#: src/features/console-shell.tsx:105
+#: src/features/console-shell.tsx:106
 msgid "Diagnostics"
 msgstr "诊断"
 
@@ -4021,7 +4021,7 @@ msgstr "中转请求（Durable Object）"
 msgid "Reload"
 msgstr "刷新"
 
-#: src/features/console-shell.tsx:352
+#: src/features/console-shell.tsx:355
 msgid "Remote"
 msgstr "远程"
 
@@ -4647,7 +4647,7 @@ msgstr "搜索能力"
 msgid "Search worktrees"
 msgstr "搜索工作树"
 
-#: src/features/console-shell.tsx:441
+#: src/features/console-shell.tsx:444
 msgid "Sections"
 msgstr "栏目"
 
@@ -4825,7 +4825,7 @@ msgstr "会话标题列表"
 msgid "Sessions"
 msgstr "会话数"
 
-#: src/features/console-shell.tsx:90
+#: src/features/console-shell.tsx:91
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:275
 #: src/features/session-list.tsx:137
@@ -4844,7 +4844,7 @@ msgstr "会话通过远程链接读取，这台设备还没配对。在主机上
 #: src/features/console-me.tsx:481
 #: src/features/console-me.tsx:485
 #: src/features/console-me.tsx:509
-#: src/features/console-shell.tsx:112
+#: src/features/console-shell.tsx:113
 msgid "Settings"
 msgstr "我的"
 
@@ -4930,7 +4930,7 @@ msgstr "能力 · {count}"
 msgid "Skills this agent was given"
 msgstr "这个 agent 加载的能力"
 
-#: src/features/console-shell.tsx:409
+#: src/features/console-shell.tsx:412
 msgid "Skip to content"
 msgstr "跳到内容"
 
@@ -5427,7 +5427,7 @@ msgstr "当前浏览器不支持 Web Push 通知。"
 
 #: src/features/console-me.tsx:67
 #: src/features/console-me.tsx:286
-#: src/features/console-shell.tsx:350
+#: src/features/console-shell.tsx:353
 #: src/features/me-input-metrics.tsx:123
 msgid "This computer"
 msgstr "本机"
@@ -5533,7 +5533,7 @@ msgstr "已创建工单 {ticketId}（AI 正在后台整理）"
 #: src/features/collab-top-bar.tsx:93
 #: src/features/collab-top-bar.tsx:94
 #: src/features/console-activity.tsx:226
-#: src/features/console-shell.tsx:100
+#: src/features/console-shell.tsx:101
 msgid "Ticket activity"
 msgstr "工单动态"
 
@@ -5575,7 +5575,7 @@ msgstr "工单等你回复"
 #: src/features/console-activity.tsx:222
 #: src/features/console-activity.tsx:233
 #: src/features/console-collab.tsx:117
-#: src/features/console-shell.tsx:95
+#: src/features/console-shell.tsx:96
 #: src/features/landing-page.tsx:107
 msgid "Tickets"
 msgstr "工单"
@@ -6132,11 +6132,11 @@ msgstr "WebRTC：{note}"
 msgid "WebSocket relay"
 msgstr "WebSocket 中转"
 
-#: src/features/console-shell.tsx:347
 #: src/features/console-shell.tsx:350
-#: src/features/console-shell.tsx:352
 #: src/features/console-shell.tsx:353
-#: src/features/console-shell.tsx:504
+#: src/features/console-shell.tsx:355
+#: src/features/console-shell.tsx:356
+#: src/features/console-shell.tsx:507
 #: src/features/session-skills.tsx:45
 msgid "WezDeck"
 msgstr "WezDeck"

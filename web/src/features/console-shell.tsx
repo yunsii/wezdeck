@@ -41,6 +41,7 @@ import { installWebInputMetricsQueue } from '#/lib/web-input-metrics'
 import { useSessionListScroll } from './session-list-scroll'
 import { HostResourceAlert } from './host-resource-alert'
 import { GlobalSessionSearch } from './session-global-search'
+import { useForegroundViewportHold } from './console-viewport-return'
 
 export function ConsoleRouteLayout() {
   return (
@@ -281,6 +282,7 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
     sessions: unreadChatCount(sessions.data?.sessions ?? []),
   }
   const scroller = useRef<HTMLDivElement>(null)
+  const shell = useForegroundViewportHold()
   const scrollerRef = useSessionListScroll(scroller, scrollPath)
   const router = useRouter()
   const goToTab = useGoToTab()
@@ -328,6 +330,7 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
   )
   return (
     <main
+      ref={shell}
       data-deck
       data-remote-mode={remoteMode === 'unpaired' ? undefined : remoteMode}
       // fixed inset-0, not h-dvh: after an update reload Chrome's installed

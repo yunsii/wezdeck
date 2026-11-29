@@ -91,6 +91,12 @@ jq '{build, deployed: .hostRequest.deployed, page, scroller,
 | Scroll values stable, `session-list-diff.orderChanged` or added / removed rows | List data moved. Compare the host epoch and explicit refresh before changing scroll code. |
 | Scroll and row positions stable, `layout-shift` or `nav-frames.maxGapMs > 50` | Rendering or compositing. Record painted frames on the same device/viewport; a final screenshot and `scrollTop=0` do not prove there was no flash. |
 
+On a mobile PWA return from an external page, `viewport-return-hold` records
+the temporary `visualViewport.height - innerHeight` gap and its duration.
+If the gap is within 4–96 px, the shell holds the stable visual height for up
+to 800 ms; keyboard and orientation changes outside that range follow the
+normal viewport resize path.
+
 With `stop=interaction`, a changed `finalTop` can be deliberate user scrolling;
 judge the first-frame values and correction count instead.
 
