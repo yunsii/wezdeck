@@ -97,6 +97,13 @@ html:active-view-transition-type(within) .vt-split-pane {
 ::view-transition-new(split-pane) {
   mix-blend-mode: normal;
 }
+/* The phone detail hides the bottom tab bar, making the new page taller.
+   Keep the outgoing list snapshot at its captured size: filling the taller
+   transition box stretches every row downward before the push starts. */
+html:active-view-transition-type(forward)::view-transition-old(page) {
+  object-fit: none;
+  object-position: top left;
+}
 html:active-view-transition .toast-layer {
   view-transition-name: toasts;
 }

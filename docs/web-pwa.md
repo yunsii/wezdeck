@@ -65,7 +65,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    session waiting on you / finished / running in the list's order. The list's search entry and `/` / `Alt+/` open global session search: a full-screen phone sheet or wide desktop dialog with indexed results across existing worktrees, historical task previews and an explicit resume action ([`session-search.md`](./session-search.md)). Tapping the conversation title opens 会话信息 directly (Telegram style; the separate switcher sheet was retired).
    Switching replaces the history entry, so back returns to
    the list. Returning from a session detail has no View Transition snapshot: even a fresh list scroller can inherit the detail's offset through a snapshot. The shell restores the saved list position, or starts at the top after a detail reload, and
-   suppresses scroll anchoring during return; touch ends the correction.
+   suppresses scroll anchoring during return; touch ends the correction. On phone entry, the outgoing list snapshot keeps its captured size at the top-left: hiding the bottom tab bar makes the detail page taller, and stretching the snapshot made rows dip before the push.
    Icon-prefixed row menu (right-click / long-press): 复制引用 / 新一轮 / 标为已读;
    phone swipe left → 标为已读, right → 新一轮 or 复制引用. The + beside the
    filter (`c` / `Ctrl+N`) enters `/console/sessions/new` (centered `max-w-2xl` workbench: side-by-side repo & agent above a unified prompt box; searchable picker sheet on phones, trigger-width selects when wide);
