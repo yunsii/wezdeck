@@ -33,6 +33,9 @@ describe('Session page first paint', () => {
         list: shown(
           document.querySelector('[data-testid=session-list-column]'),
         ),
+        desktopHead: shown(
+          document.querySelector('[data-testid=session-desktop-head]'),
+        ),
         // the conversation (the pane is display: contents on a phone)
         pane: shown(document.querySelector('[data-testid=session-header]')),
       }
@@ -42,10 +45,18 @@ describe('Session page first paint', () => {
   }
 
   it('desk: the list column paints with the conversation', async () => {
-    expect(await paint(1280)).toEqual({ list: true, pane: true })
+    expect(await paint(1280)).toEqual({
+      list: true,
+      desktopHead: true,
+      pane: true,
+    })
   })
 
   it('phone: the conversation alone, no list behind it', async () => {
-    expect(await paint(390)).toEqual({ list: false, pane: true })
+    expect(await paint(390)).toEqual({
+      list: false,
+      desktopHead: false,
+      pane: true,
+    })
   })
 })
