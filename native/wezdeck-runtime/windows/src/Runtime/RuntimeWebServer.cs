@@ -202,6 +202,8 @@ internal sealed partial class RuntimeWebServer : IDisposable
 
     private async Task HandleApiHttpAsync(HttpContext context)
     {
+        if (await TryHandleTerminalClientAsync(context)) return;
+
         if (HttpMethods.IsPost(context.Request.Method) && await TryHandleRemoteWriteAsync(context))
         {
             return;
@@ -240,7 +242,7 @@ internal sealed partial class RuntimeWebServer : IDisposable
                     "rime.stats", "ime.state", "chrome.state", "sessions.read", "sessions.focus", "diagnostics.logs",
                     "vscode.windows", "vscode.focus_or_open",
                     "workspaces.read", "worktree.status", "wakatime.read", "wsl.status", "events", "collab.read", "remote.read", "remote.write", "browser.slot", "clients.read", "web.events",
-                    "sessions.terminal_client",
+                    "sessions.terminal_client", "terminal.select",
                 },
                 ["observed_at"] = DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture),
             },

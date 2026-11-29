@@ -389,7 +389,7 @@ msgstr "用于生成标题的本地智能体 CLI"
 msgid "Agent concurrency peak"
 msgstr "智能体并发峰值"
 
-#: src/features/console-me.tsx:251
+#: src/features/console-me.tsx:253
 msgid "Agent defaults"
 msgstr "智能体默认值"
 
@@ -416,7 +416,7 @@ msgstr "查看设置与执行模式"
 msgid "Agent turns"
 msgstr "智能体轮次"
 
-#: src/features/console-me.tsx:68
+#: src/features/console-me.tsx:69
 #: src/features/me-agents.tsx:211
 msgid "Agents"
 msgstr "智能体"
@@ -558,12 +558,12 @@ msgstr "API 错误"
 msgid "API Key · {0}"
 msgstr "API Key · {0}"
 
-#: src/features/console-me.tsx:65
+#: src/features/console-me.tsx:66
 #: src/features/me-app.tsx:36
 msgid "App"
 msgstr "应用"
 
-#: src/features/console-me.tsx:64
+#: src/features/console-me.tsx:65
 msgid "Appearance"
 msgstr "外观"
 
@@ -664,7 +664,7 @@ msgstr "已附带截图（随工单永久保存）"
 msgid "Attachments"
 msgstr "附件"
 
-#: src/features/console-me.tsx:195
+#: src/features/console-me.tsx:197
 #: src/features/me-autotitle.tsx:165
 #: src/features/me-autotitle.tsx:337
 #: src/features/session-statusbar.tsx:93
@@ -701,11 +701,11 @@ msgstr "Auto mode 服务端"
 msgid "Auto off"
 msgstr "未开 Auto"
 
-#: src/features/console-me.tsx:201
+#: src/features/console-me.tsx:203
 msgid "Auto sends on desktop and tablet keyboards, and breaks lines on phones. Shift+Enter always breaks lines; Ctrl/⌘+Enter always sends."
 msgstr "自动模式下，桌面与平板外接键盘按回车发送、手机端回车换行。Shift+Enter 始终换行，Ctrl/⌘+Enter 始终发送。"
 
-#: src/features/console-me.tsx:70
+#: src/features/console-me.tsx:71
 msgid "Auto titles"
 msgstr "自动标题"
 
@@ -742,7 +742,7 @@ msgstr "剩余"
 
 #: src/components/ui/sheet.tsx:124
 #: src/features/console-collab.tsx:115
-#: src/features/console-me.tsx:442
+#: src/features/console-me.tsx:444
 #: src/features/public-header.tsx:50
 #: src/features/session-worktree-manager.tsx:460
 #: src/features/ticket-header.tsx:81
@@ -783,7 +783,7 @@ msgstr "后台自动更新标题"
 msgid "Background tasks"
 msgstr "后台任务"
 
-#: src/features/console-me.tsx:179
+#: src/features/console-me.tsx:181
 msgid "Bar"
 msgstr "细线"
 
@@ -803,11 +803,11 @@ msgstr "二进制文件已变更"
 msgid "Blank switch"
 msgstr "空白切换"
 
-#: src/features/console-me.tsx:180
+#: src/features/console-me.tsx:182
 msgid "Block"
 msgstr "方块"
 
-#: src/features/console-me.tsx:185
+#: src/features/console-me.tsx:187
 msgid "Block and underscore need Chrome 144 or later; other browsers keep the bar."
 msgstr "方块和下划线需要 Chrome 144 及以上；其他浏览器仍显示细线。"
 
@@ -966,6 +966,10 @@ msgstr "检查中"
 #: src/features/disk-reclaim-control.tsx:131
 msgid "Checking services"
 msgstr "检查服务"
+
+#: src/features/me-terminal.tsx:66
+msgid "Checking terminals…"
+msgstr "正在检查终端…"
 
 #: src/features/me-app.tsx:87
 #: src/features/me-device-access.tsx:13
@@ -1233,7 +1237,7 @@ msgstr "已连接"
 msgid "Connecting…"
 msgstr "连接中…"
 
-#: src/features/console-me.tsx:60
+#: src/features/console-me.tsx:61
 msgid "Connection"
 msgstr "连接"
 
@@ -1561,8 +1565,8 @@ msgstr "常驻后台"
 msgid "Daily activity"
 msgstr "每日活动"
 
-#: src/features/console-me.tsx:168
-#: src/features/console-me.tsx:233
+#: src/features/console-me.tsx:169
+#: src/features/console-me.tsx:235
 #: src/features/console-shared.tsx:394
 msgid "Dark"
 msgstr "深色"
@@ -1660,7 +1664,7 @@ msgstr "游离分支"
 msgid "Development habit report"
 msgstr "开发习惯报告"
 
-#: src/features/console-me.tsx:71
+#: src/features/console-me.tsx:72
 #: src/features/me-habits.tsx:203
 msgid "Development habits"
 msgstr "开发习惯"
@@ -1669,13 +1673,13 @@ msgstr "开发习惯"
 msgid "Development habits are unavailable."
 msgstr "暂无法查看开发习惯。"
 
-#: src/features/console-me.tsx:61
+#: src/features/console-me.tsx:62
 msgid "Device access"
 msgstr "设备授权"
 
 #: src/features/console-diagnostics.tsx:201
 #: src/features/console-diagnostics.tsx:226
-#: src/features/console-me.tsx:377
+#: src/features/console-me.tsx:379
 #: src/features/console-shell.tsx:103
 msgid "Diagnostics"
 msgstr "诊断"
@@ -1822,11 +1826,11 @@ msgstr "开启推送通知"
 msgid "Enable timer"
 msgstr "启用定时器"
 
-#: src/features/console-me.tsx:222
+#: src/features/console-me.tsx:224
 msgid "Enabled"
 msgstr "已启用"
 
-#: src/features/console-me.tsx:221
+#: src/features/console-me.tsx:223
 msgid "Enabled on this computer"
 msgstr "本机，已启用"
 
@@ -1857,8 +1861,8 @@ msgstr "端点"
 msgid "Enter"
 msgstr "回车"
 
-#: src/features/console-me.tsx:189
 #: src/features/console-me.tsx:191
+#: src/features/console-me.tsx:193
 msgid "Enter key"
 msgstr "回车键"
 
@@ -2197,7 +2201,7 @@ msgstr "主机信号"
 msgid "Host unreachable right now"
 msgstr "暂时连不上主机"
 
-#: src/features/console-me.tsx:116
+#: src/features/console-me.tsx:117
 msgid "Host up since"
 msgstr "主机上线于"
 
@@ -2209,7 +2213,7 @@ msgstr "主机上线于"
 msgid "Host volume used"
 msgstr "宿主卷已用"
 
-#: src/features/console-me.tsx:354
+#: src/features/console-me.tsx:356
 #: src/features/landing-page.tsx:70
 #: src/features/landing-page.tsx:154
 #: src/features/public-header.tsx:87
@@ -2337,7 +2341,7 @@ msgstr "集成验收未通过"
 msgid "Integration verification passed and awaits delivery confirmation."
 msgstr "集成验证已通过，等待确认交付。"
 
-#: src/features/console-me.tsx:67
+#: src/features/console-me.tsx:68
 msgid "Interaction debugging"
 msgstr "交互调试"
 
@@ -2407,8 +2411,8 @@ msgstr "局域网"
 msgid "Lands on {where}; nothing is pushed and no MR is opened"
 msgstr "改动落在 {where}；不推送、不提 MR"
 
-#: src/features/console-me.tsx:141
-#: src/features/console-me.tsx:143
+#: src/features/console-me.tsx:142
+#: src/features/console-me.tsx:144
 #: src/features/console-shared.tsx:412
 #: src/features/console-shared.tsx:414
 msgid "Language"
@@ -2431,7 +2435,7 @@ msgstr "最近 {lastSeen}"
 msgid "Last 14 days"
 msgstr "最近 14 天"
 
-#: src/features/console-me.tsx:123
+#: src/features/console-me.tsx:124
 msgid "Last direct attempt"
 msgstr "上次直连"
 
@@ -2499,8 +2503,8 @@ msgstr "级别"
 msgid "Level with upstream."
 msgstr "与上游一致。"
 
-#: src/features/console-me.tsx:167
-#: src/features/console-me.tsx:233
+#: src/features/console-me.tsx:168
+#: src/features/console-me.tsx:235
 #: src/features/console-shared.tsx:393
 msgid "Light"
 msgstr "浅色"
@@ -2746,7 +2750,7 @@ msgstr "午间"
 msgid "Minimum duration"
 msgstr "最小时长阈值"
 
-#: src/features/console-me.tsx:86
+#: src/features/console-me.tsx:87
 msgid "Mode"
 msgstr "模式"
 
@@ -2903,7 +2907,7 @@ msgstr "有新版本"
 msgid "New version ready, reload to use it"
 msgstr "新版本已就绪，刷新后生效"
 
-#: src/features/console-me.tsx:196
+#: src/features/console-me.tsx:198
 msgid "Newline"
 msgstr "换行"
 
@@ -3123,11 +3127,15 @@ msgstr "未送达：agent 已空闲，没收到这条"
 msgid "not done"
 msgstr "未实现"
 
+#: src/features/me-terminal.tsx:59
+msgid "Not installed"
+msgstr "未安装"
+
 #: src/features/me-host.tsx:159
 msgid "Not on this Runtime"
 msgstr "当前 Runtime 还没有这条通道"
 
-#: src/features/console-me.tsx:286
+#: src/features/console-me.tsx:288
 msgid "Not paired"
 msgstr "未配对"
 
@@ -3175,7 +3183,7 @@ msgstr "没有匹配项"
 msgid "Notification permission is blocked in browser settings. Re-enable notifications for this site to subscribe."
 msgstr "浏览器已拦截此站点的通知权限，请在浏览器设置中重新允许。"
 
-#: src/features/console-me.tsx:62
+#: src/features/console-me.tsx:63
 msgid "Notifications"
 msgstr "通知"
 
@@ -3211,7 +3219,7 @@ msgstr "npm 缓存"
 msgid "Observed VHDX reduction {observedGiB} GiB"
 msgstr "已观察到 VHDX 缩小 {observedGiB} GiB"
 
-#: src/features/console-me.tsx:226
+#: src/features/console-me.tsx:228
 #: src/features/me-autotitle.tsx:115
 #: src/features/me-autotitle.tsx:370
 #: src/features/me-notifications.tsx:45
@@ -3438,7 +3446,7 @@ msgstr "需先配对"
 msgid "Pair this device with your host first to enable remote push notifications."
 msgstr "请先与宿主机完成配对，再开启远程推送通知。"
 
-#: src/features/console-me.tsx:99
+#: src/features/console-me.tsx:100
 msgid "Pairing command"
 msgstr "配对命令"
 
@@ -3506,7 +3514,7 @@ msgstr "权限审批、提问等你回复与计划待确认。"
 msgid "Phase"
 msgstr "阶段"
 
-#: src/features/console-me.tsx:92
+#: src/features/console-me.tsx:93
 msgid "Phone or tablet"
 msgstr "手机或平板"
 
@@ -3934,7 +3942,7 @@ msgstr "报告刷新时间超出预期。"
 msgid "Report view"
 msgstr "报告视图"
 
-#: src/features/console-me.tsx:69
+#: src/features/console-me.tsx:70
 msgid "Repositories"
 msgstr "仓库"
 
@@ -3986,7 +3994,7 @@ msgstr "申请授权"
 msgid "Request changes"
 msgstr "请修改"
 
-#: src/features/console-me.tsx:118
+#: src/features/console-me.tsx:119
 msgid "Requests (WebRTC / relay)"
 msgstr "请求数（WebRTC / 中转）"
 
@@ -4101,6 +4109,8 @@ msgstr "正在恢复会话…"
 #: src/features/console-shell.tsx:553
 #: src/features/host-file-sheet.tsx:359
 #: src/features/me-host.tsx:118
+#: src/features/me-terminal.tsx:74
+#: src/features/me-terminal.tsx:75
 #: src/features/session-new-job.tsx:217
 #: src/features/ticket-timeline.tsx:131
 msgid "Retry"
@@ -4214,7 +4224,7 @@ msgstr "立即后台执行"
 msgid "Run started"
 msgstr "启动运行"
 
-#: src/features/console-me.tsx:95
+#: src/features/console-me.tsx:96
 msgid "Run this on the host, then open the link it prints on that device:"
 msgstr "在主机上运行下面的命令，再到那台设备上打开它生成的链接："
 
@@ -4364,7 +4374,7 @@ msgstr "定时任务已暂停"
 msgid "Scheduled task updated"
 msgstr "定时任务已更新"
 
-#: src/features/console-me.tsx:72
+#: src/features/console-me.tsx:73
 msgid "Scheduled tasks"
 msgstr "定时任务"
 
@@ -4445,7 +4455,7 @@ msgid "Select repository"
 msgstr "选择仓库"
 
 #: src/features/console-keys.tsx:109
-#: src/features/console-me.tsx:197
+#: src/features/console-me.tsx:199
 #: src/features/message-composer.tsx:401
 #: src/features/message-composer.tsx:403
 #: src/features/ticket-manager-panel.tsx:132
@@ -4615,9 +4625,9 @@ msgid "Sessions come over the remote link, and this device is not paired yet. On
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 
 #: src/features/console-diagnostics.tsx:224
-#: src/features/console-me.tsx:479
-#: src/features/console-me.tsx:483
-#: src/features/console-me.tsx:507
+#: src/features/console-me.tsx:481
+#: src/features/console-me.tsx:485
+#: src/features/console-me.tsx:509
 #: src/features/console-shell.tsx:110
 msgid "Settings"
 msgstr "我的"
@@ -4947,8 +4957,8 @@ msgstr "已同步 {time}"
 msgid "Syncing · last synced {time}"
 msgstr "正在同步 · 上次成功 {time}"
 
-#: src/features/console-me.tsx:166
-#: src/features/console-me.tsx:233
+#: src/features/console-me.tsx:167
+#: src/features/console-me.tsx:235
 #: src/features/console-shared.tsx:392
 msgid "System"
 msgstr "跟随系统"
@@ -4957,7 +4967,7 @@ msgstr "跟随系统"
 msgid "System and WSL disk, memory, swap, or sustained CPU load."
 msgstr "系统盘、WSL 磁盘、内存、交换空间或持续的 CPU 高负载。"
 
-#: src/features/console-me.tsx:244
+#: src/features/console-me.tsx:246
 #: src/features/me-agents.tsx:159
 #: src/features/me-agents.tsx:161
 #: src/features/me-repositories.tsx:94
@@ -5027,6 +5037,19 @@ msgstr "技术细节"
 msgid "Terminal"
 msgstr "终端画面"
 
+#: src/features/me-terminal.tsx:37
+#: src/features/me-terminal.tsx:40
+msgid "Terminal app"
+msgstr "终端应用"
+
+#: src/features/me-terminal.tsx:31
+msgid "Terminal change failed"
+msgstr "切换终端失败"
+
+#: src/features/me-terminal.tsx:27
+msgid "Terminal changed"
+msgstr "已切换终端"
+
 #: src/features/me-habits.tsx:96
 msgid "Terminal config"
 msgstr "终端配置"
@@ -5043,12 +5066,16 @@ msgstr "终端按键"
 msgid "Terminal screen"
 msgstr "终端画面"
 
+#: src/features/me-terminal.tsx:67
+msgid "Terminal settings unavailable"
+msgstr "终端设置暂不可用"
+
 #: src/features/me-notifications.tsx:337
 msgid "Test notification sent"
 msgstr "已发送测试通知"
 
-#: src/features/console-me.tsx:173
 #: src/features/console-me.tsx:175
+#: src/features/console-me.tsx:177
 msgid "Text caret"
 msgstr "输入光标"
 
@@ -5129,8 +5156,8 @@ msgstr "命令后面的文字会成为新会话的名字（「{name}」），之
 #~ msgid "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
 #~ msgstr "网页默认值用于从控制台新建的会话。跟随工作区设置时，会使用主机为该仓库配置的智能体。"
 
-#: src/features/console-me.tsx:160
-#: src/features/console-me.tsx:162
+#: src/features/console-me.tsx:161
+#: src/features/console-me.tsx:163
 #: src/features/console-shared.tsx:385
 #: src/features/console-shared.tsx:387
 msgid "Theme"
@@ -5153,17 +5180,17 @@ msgstr "当前浏览器"
 msgid "This browser does not support Web Push notifications."
 msgstr "当前浏览器不支持 Web Push 通知。"
 
-#: src/features/console-me.tsx:66
-#: src/features/console-me.tsx:284
+#: src/features/console-me.tsx:67
+#: src/features/console-me.tsx:286
 #: src/features/console-shell.tsx:347
 msgid "This computer"
 msgstr "本机"
 
-#: src/features/console-me.tsx:86
+#: src/features/console-me.tsx:87
 msgid "This computer (local Runtime)"
 msgstr "本机（本地运行时）"
 
-#: src/features/console-me.tsx:88
+#: src/features/console-me.tsx:89
 msgid "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
 msgstr "这台电脑直接通过本地 Runtime 读写会话和工单，不需要配对。"
 
@@ -5181,7 +5208,7 @@ msgstr "当前设备"
 msgid "This device is not approved yet (Settings › Device access)."
 msgstr "这台设备还没获批（我的 › 设备授权）。"
 
-#: src/features/console-me.tsx:110
+#: src/features/console-me.tsx:111
 msgid "This device is not paired. On the host run scripts/dev/install-remote-relay.sh --pair and scan the code."
 msgstr "这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair 后扫码。"
 
@@ -5506,7 +5533,7 @@ msgstr "不可用智能体（{disabledCount}）"
 msgid "Unconfirmed ({unsettledCount})"
 msgstr "未确认 ({unsettledCount})"
 
-#: src/features/console-me.tsx:181
+#: src/features/console-me.tsx:183
 msgid "Underscore"
 msgstr "下划线"
 
@@ -5577,7 +5604,7 @@ msgstr "正在上传 {step}/{total}…"
 msgid "Uptime"
 msgstr "运行时长"
 
-#: src/features/console-me.tsx:63
+#: src/features/console-me.tsx:64
 #: src/features/session-info.tsx:57
 msgid "Usage"
 msgstr "用量"
@@ -5674,7 +5701,7 @@ msgstr "等待类型"
 msgid "Waiting for approval or reply"
 msgstr "等待确认或回复"
 
-#: src/features/console-me.tsx:224
+#: src/features/console-me.tsx:226
 msgid "Waiting for the host"
 msgstr "等电脑确认"
 

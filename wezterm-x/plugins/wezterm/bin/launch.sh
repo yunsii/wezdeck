@@ -3,8 +3,10 @@ set -euo pipefail
 
 describe=0
 if [[ "${1:-}" == --describe-launch ]]; then describe=1; shift; fi
-if (( $# < 2 )); then printf 'Usage: launch.sh [--describe-launch] TARGET TMUX_BIN [TMUX_ARGS...]\n' >&2; exit 2; fi
-target="$1"; tmux_bin="$2"; shift 2
+probe=0
+if [[ "${1:-}" == --probe ]]; then probe=1; shift; fi
+if (( ! probe && $# < 2 )); then printf 'Usage: launch.sh [--describe-launch|--probe] TARGET TMUX_BIN [TMUX_ARGS...]\n' >&2; exit 2; fi
+if (( ! probe )); then target="$1"; tmux_bin="$2"; shift 2; fi
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 source "$repo_root/scripts/runtime/windows-runtime-paths-lib.sh"
 config="$repo_root/wezterm-x/terminal-client.lua"
@@ -22,12 +24,15 @@ if [[ -n "${WSL_DISTRO_NAME:-}" ]]; then
       break
     done
   fi
-  wsl_bin="$(command -v wsl.exe || printf '%s' /mnt/c/Windows/System32/wsl.exe)"
-  child=("$(wslpath -w "$wsl_bin")" --distribution "$WSL_DISTRO_NAME" --exec "${child[@]}")
-  config="$(wslpath -w "$config")"
+  if (( ! probe )); then
+    wsl_bin="$(command -v wsl.exe || printf '%s' /mnt/c/Windows/System32/wsl.exe)"
+    child=("$(wslpath -w "$wsl_bin")" --distribution "$WSL_DISTRO_NAME" --exec "${child[@]}")
+    config="$(wslpath -w "$config")"
+  fi
 else
   terminal_bin="${WEZDECK_WEZTERM_EXE:-$(command -v wezterm || true)}"
 fi
+if (( probe )); then exit 0; fi
 if [[ -z "$terminal_bin" || ! -x "$terminal_bin" ]]; then
   printf 'WezTerm executable not found: %s\n' "$terminal_bin" >&2
   exit 1

@@ -215,8 +215,8 @@ fi
 
 REPO_ROOT="$(resolve_repo_root)"
 source "$REPO_ROOT/scripts/runtime/runtime-env-lib.sh"
-TERMINAL_CLIENT="${WEZDECK_TERMINAL_CLIENT:-$(runtime_env_read_key "$REPO_ROOT/wezterm-x/local/shared.env" WEZDECK_TERMINAL_CLIENT 2>/dev/null || true)}"
-TERMINAL_CLIENT="${TERMINAL_CLIENT:-wezterm}"
+source "$REPO_ROOT/scripts/runtime/terminal-client-selection-lib.sh"
+TERMINAL_CLIENT="$(terminal_client_selected "$REPO_ROOT")"
 SOURCE_FILE="$REPO_ROOT/wezterm.lua"
 RUNTIME_SOURCE_DIR="$REPO_ROOT/wezterm-x"
 NATIVE_SOURCE_DIR="$REPO_ROOT/native"

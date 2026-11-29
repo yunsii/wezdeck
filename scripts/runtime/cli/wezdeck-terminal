@@ -15,9 +15,8 @@ fi
 runtime_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$runtime_dir/runtime-log-lib.sh"
 source "$runtime_dir/runtime-env-lib.sh"
-requested_client="${WEZDECK_TERMINAL_CLIENT:-}"
-runtime_env_load_shell "$runtime_dir/../../wezterm-x/local/shared.env"
-terminal_client="${requested_client:-${WEZDECK_TERMINAL_CLIENT:-wezterm}}"
+source "$runtime_dir/terminal-client-selection-lib.sh"
+terminal_client="$(terminal_client_selected "$runtime_dir/../..")"
 if [[ ! "$terminal_client" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
   printf 'Invalid terminal plugin id: %s\n' "$terminal_client" >&2
   exit 2

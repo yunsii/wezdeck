@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Local Runtime API for listing and selecting an on-demand terminal plugin.
+set -euo pipefail
+
+runtime_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd "$runtime_dir/.." && pwd)"
+source "$runtime_dir/runtime-env-lib.sh"
+source "$runtime_dir/terminal-client-selection-lib.sh"
+source "$runtime_dir/runtime-log-lib.sh"
+registry="${WEZDECK_PLUGIN_REGISTRY:-$repo_root/wezterm-x/plugins/registry.generated.json}"
+[[ -r "$registry" ]] || { printf 'Terminal plugin registry is missing: %s\n' "$registry" >&2; exit 1; }
+
+status() {
+  local selected entry id name launcher available
+  selected="$(terminal_client_selected "$repo_root")"
+  local options=()
+  while IFS= read -r entry; do
+    id="$(jq -r '.id' <<< "$entry")"
+    name="$(jq -r '.name' <<< "$entry")"
+    launcher="$(jq -r '.terminal.launch' <<< "$entry")"
+    available=false
+    if [[ "$(jq -r '.enabled' <<< "$entry")" == true ]] && [[ -x "$launcher" ]] && "$launcher" --probe >/dev/null 2>&1; then
+      available=true
+    fi
+    options+=("$(jq -cn --arg id "$id" --arg name "$name" --argjson available "$available" \
+      '{id: $id, name: $name, available: $available}')")
+  done < <(jq -c '.plugins[] | select(.terminal.launch != null)' "$registry")
+  printf '%s\n' "${options[@]}" | jq -sc --arg selected "$selected" '{selected: $selected, options: .}'
+}
+
+select_client() {
+  local id="${1:-}" entry launcher settings state temp
+  [[ "$id" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { printf 'Invalid terminal plugin id: %s\n' "$id" >&2; exit 2; }
+  if [[ -n "${WEZDECK_TERMINAL_CLIENT:-}" ]]; then
+    printf 'Terminal selection is overridden by WEZDECK_TERMINAL_CLIENT.\n' >&2
+    exit 1
+  fi
+  entry="$(jq -c --arg id "$id" '.plugins[] | select(.id == $id and .enabled == true and .terminal.launch != null)' "$registry")"
+  [[ -n "$entry" ]] || { printf 'Terminal plugin is not enabled: %s\n' "$id" >&2; exit 1; }
+  launcher="$(jq -r '.terminal.launch' <<< "$entry")"
+  [[ -x "$launcher" ]] && "$launcher" --probe >/dev/null || {
+    printf 'Terminal plugin is unavailable: %s\n' "$id" >&2
+    exit 1
+  }
+  settings="$(jq -r '.terminal.settings // empty' <<< "$entry")"
+  if [[ -n "$settings" ]]; then
+    "$settings" install >&2
+    "$settings" check >&2
+  fi
+  state="$(terminal_client_state_file)"
+  mkdir -p "$(dirname "$state")"
+  umask 077
+  temp="$(mktemp "${state}.tmp.XXXXXX")"
+  trap 'rm -f "$temp"' EXIT
+  jq -cn --arg client "$id" '{client: $client}' > "$temp"
+  mv -f "$temp" "$state"
+  trap - EXIT
+  runtime_log_info wezdeck_runtime 'terminal client selected' "client=$id" || true
+  status
+}
+
+case "${1:-}" in
+  status) [[ $# == 1 ]] || exit 2; status ;;
+  select) [[ $# == 2 ]] || exit 2; select_client "$2" ;;
+  *) printf 'Usage: wezdeck-terminal-client status|select ID\n' >&2; exit 2 ;;
+esac

@@ -16,7 +16,14 @@ export function Segmented<TValue extends string>({
   label: string
   value: TValue
   /** count: a number shown beside the label, smaller (filters) */
-  options: Array<{ value: TValue; label: React.ReactNode; count?: number }>
+  options: Array<{
+    value: TValue
+    label: React.ReactNode
+    count?: number
+    disabled?: boolean
+    title?: string
+    ariaLabel?: string
+  }>
   onChange: (value: TValue) => void
   className?: string
   /** four segments beside a button on a 320 px phone */
@@ -41,6 +48,9 @@ export function Segmented<TValue extends string>({
             role="radio"
             aria-checked={active}
             data-value={option.value}
+            disabled={option.disabled}
+            title={option.title}
+            aria-label={option.ariaLabel}
             onClick={() => onChange(option.value)}
             className={cn(
               // never wrap: 「运行中 3」 broke in two on a 320 px phone
@@ -52,6 +62,7 @@ export function Segmented<TValue extends string>({
               active
                 ? 'bg-[var(--segment-thumb)] font-semibold text-brand-text shadow-[0_1px_2px_rgba(17,21,28,0.12)]'
                 : 'text-brand-muted',
+              option.disabled && 'cursor-not-allowed opacity-40',
             )}
           >
             {option.label}

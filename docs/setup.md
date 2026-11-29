@@ -63,10 +63,14 @@ Check it with `scripts/dev/install-habit-snapshot.sh --check` and
 
 ### On-Demand Terminal Client
 
-The Web console's "Open in terminal" action defaults to WezTerm. On
-Windows/WSL, set `WEZDECK_TERMINAL_CLIENT='windows-terminal'` in the primary
-checkout's `wezterm-x/local/shared.env` to use Windows Terminal. Run
-`skills/wezdeck-runtime-ops/scripts/sync-runtime.sh` after changing the file.
+The Web console's "Open in terminal" action defaults to WezTerm. On this
+computer, choose the installed terminal under Web `Me > Appearance > Terminal
+app`; the choice takes effect on the next open and survives page reloads.
+It is stored in the Runtime state directory. `WEZDECK_TERMINAL_CLIENT` in the
+primary checkout's `wezterm-x/local/shared.env` is the fallback when no Web
+choice exists; an explicit process environment variable overrides both.
+Run `skills/wezdeck-runtime-ops/scripts/sync-runtime.sh` after changing the
+fallback or installing a new plugin. The Web control is not offered remotely.
 The terminal opens a new window and attaches to the selected tmux pane; closing
 it leaves the Agent running. `WEZDECK_WINDOWS_TERMINAL_EXE` can override the
 `wt.exe` path when the app execution alias is elsewhere. Run
@@ -77,7 +81,8 @@ tabs. It leaves `settings.json` and its font setting untouched; it stops if
 the user has explicitly chosen another color scheme for that profile. A
 WezTerm GUI startup canary runs only when WezTerm is the selected plugin;
 the Windows Terminal path still stages, backs up and verifies Runtime health.
-Set the value back to `wezterm`, sync and run
+Choose WezTerm in Web (or remove the saved selection and set the fallback),
+then sync and run
 `scripts/dev/wezdeck-plugin.sh run windows-terminal theme uninstall` to roll
 back the theme.
 

@@ -143,6 +143,12 @@ Runtime's JSON contract. The WezTerm plugin declares `gui_canary: true`.
 Windows Terminal declares `settings` and publishes its own JSON fragment;
 core sync stages and backs up the runtime but skips starting WezTerm when the
 selected plugin has no GUI canary.
+The host Web control queries `wezdeck-terminal-client status` and selects an
+enabled, installed plugin with `select <id>`. Selection is atomic under the
+Windows Runtime state directory and takes precedence over the machine's
+`shared.env` fallback. Only the local Runtime accepts this write; it never
+accepts an executable path from Web. Both selection attempts and outcomes
+leave Runtime logs and a client trace.
 
 ## Not pluginized (yet)
 

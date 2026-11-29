@@ -35,6 +35,7 @@ import { HabitsPage } from './me-habits'
 import { SchedulePage } from './me-schedule'
 import { EntryRow } from './me-entry-row'
 import { NotificationsPage, useNotificationsSummary } from './me-notifications'
+import { TerminalClientControl } from './me-terminal'
 
 /** 我的 › …: one page per group, pushed from the index */
 export const ME_PAGES = [
@@ -169,6 +170,7 @@ function AppearancePage() {
           ]}
         />
       </div>
+      <TerminalClientControl />
       <div className="grid gap-1.5">
         <span className="text-caption text-brand-muted">{t`Text caret`}</span>
         <Segmented
