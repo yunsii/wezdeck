@@ -40,9 +40,13 @@ func TestHistoryForWorktreeKeepsAgentAndCheckoutBoundaries(t *testing.T) {
 	const codexID = "11111111-1111-4111-8111-111111111111"
 	codexHistoryFixture(t, home, codexID, cwd)
 	codexHistoryFixture(t, home, "22222222-2222-4222-8222-222222222222", other)
+	subagentPath := filepath.Join(home, ".codex", "sessions", "2026", "11", "29",
+		"rollout-2026-11-29T11-00-00-99999999-9999-4999-8999-999999999999.jsonl")
+	writeHistoryFixture(t, subagentPath,
+		`{"type":"session_meta","payload":{"id":"99999999-9999-4999-8999-999999999999","cwd":"`+cwd+`","source":{"subagent":{"other":"guardian"}}}}`+"\n")
 	items := historyForWorktree(attentionEntry{SessionID: "codex-current", AgentName: "codex"}, cwd, "codex", nil, nil)
 	if len(items) != 1 || items[0].ID != codexID || !items[0].CanSwitch {
-		t.Fatalf("Codex history crossed checkout boundary: %+v", items)
+		t.Fatalf("Codex history crossed checkout or subagent boundary: %+v", items)
 	}
 
 	project := nonAlnum.ReplaceAllString(cwd, "-")

@@ -354,7 +354,7 @@ export function SessionDetail({ id }: { id: string }) {
   }, [data, gone, id])
   useLeaveMissingSession(id, gone && !sending)
   const blocked = useComposerBlock(data, device.state)
-  const resume = useResumeSheet(id, send, data?.agent)
+  const resume = useResumeSheet(id, send, data?.agent, data?.title_history)
   const composer = useComposer({
     id,
     onSend: resume.onSend,

@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/json"
 	"io"
 	"net/url"
@@ -48,13 +49,15 @@ func historyForWorktree(current attentionEntry, cwd, profile string, live map[st
 			add(strings.TrimSuffix(filepath.Base(path), ".jsonl"), path, "")
 		}
 	case "codex":
+		// Subagent rollouts share the parent's cwd but are not user conversations.
 		root := filepath.Join(home, ".codex", "sessions")
 		_ = filepath.WalkDir(root, func(path string, entry os.DirEntry, err error) error {
 			if err != nil || entry.IsDir() || !strings.HasPrefix(entry.Name(), "rollout-") || !strings.HasSuffix(entry.Name(), ".jsonl") {
 				return nil
 			}
 			id := codexIDFromRollout(path)
-			if codexRolloutCwd(path) == cwd {
+			recordedCwd, subagent := codexRolloutMeta(path)
+			if recordedCwd == cwd && !subagent {
 				add(id, path, "")
 			}
 			return nil
@@ -145,24 +148,34 @@ func codexIDFromRollout(path string) string {
 	return name[len(name)-36:]
 }
 
-func codexRolloutCwd(path string) string {
+func codexRolloutMeta(path string) (cwd string, subagent bool) {
 	f, err := os.Open(path)
 	if err != nil {
-		return ""
+		return "", false
 	}
 	defer f.Close()
 	line, err := bufio.NewReader(io.LimitReader(f, 64<<10)).ReadBytes('\n')
 	if err != nil && err != io.EOF {
-		return ""
+		return "", false
 	}
 	var meta struct {
 		Type    string `json:"type"`
 		Payload struct {
-			Cwd string `json:"cwd"`
+			Cwd    string          `json:"cwd"`
+			Source json.RawMessage `json:"source"`
 		} `json:"payload"`
 	}
 	if json.Unmarshal(line, &meta) != nil || meta.Type != "session_meta" {
-		return ""
+		return "", false
 	}
-	return meta.Payload.Cwd
+	source := bytes.TrimSpace(meta.Payload.Source)
+	if len(source) > 0 && source[0] == '{' {
+		var kind struct {
+			Subagent json.RawMessage `json:"subagent"`
+		}
+		if json.Unmarshal(source, &kind) == nil && len(kind.Subagent) > 0 {
+			return meta.Payload.Cwd, true
+		}
+	}
+	return meta.Payload.Cwd, false
 }

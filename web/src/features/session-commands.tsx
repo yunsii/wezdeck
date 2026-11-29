@@ -8,11 +8,14 @@ import { useState } from 'react'
 
 import { Button } from '#/components/ui/button'
 import { Sheet } from '#/components/ui/sheet'
+import { Segmented } from '#/components/deck/segmented'
 import { useLocale } from '#/lib/locale-context'
 import { hostRead, hostWrite } from '#/lib/runtime-client'
 import { cn } from '#/lib/utils'
 import type { Outgoing } from './session-composer'
 import { detailKey, readDetail } from './session-detail-read'
+import type { TitleHistoryItem } from './session-detail-types'
+import { TitleHistoryTimeline } from './session-title-history'
 
 type HistoryItem = {
   id: string
@@ -46,6 +49,7 @@ export function useResumeSheet(
   id: string,
   send: (message: Outgoing) => Promise<boolean>,
   agent?: string,
+  currentTasks?: Array<TitleHistoryItem>,
 ) {
   const { t } = useLingui()
   const client = useQueryClient()
@@ -116,6 +120,7 @@ export function useResumeSheet(
         onPick={(item) => void onPick(item)}
         switching={switching}
         error={error}
+        currentTasks={currentTasks ?? []}
       />
     ),
   }
@@ -141,6 +146,7 @@ function ResumeSheet({
   onPick,
   switching,
   error,
+  currentTasks,
 }: {
   id: string
   open: boolean
@@ -148,10 +154,12 @@ function ResumeSheet({
   onPick: (item: HistoryItem) => void
   switching: string
   error: string
+  currentTasks: Array<TitleHistoryItem>
 }) {
   const { t } = useLingui()
   const ago = useAgo()
   const [expandedId, setExpandedId] = useState('')
+  const [chosenTab, setChosenTab] = useState<'sessions' | 'tasks' | null>(null)
   const history = useQuery({
     queryKey: ['remote', 'session-history', id],
     enabled: open,
@@ -164,6 +172,11 @@ function ResumeSheet({
       ).sessions,
   })
   const items = history.data ?? []
+  const tab =
+    chosenTab ??
+    (!history.isPending && items.length === 0 && currentTasks.length > 0
+      ? 'tasks'
+      : 'sessions')
   const titleCounts = new Map<string, number>()
   for (const item of items) {
     if (item.title)
@@ -177,12 +190,41 @@ function ResumeSheet({
       testId="resume-sheet"
       write
     >
+      {currentTasks.length > 0 ? (
+        <Segmented
+          label={t`Conversation views`}
+          value={tab}
+          onChange={setChosenTab}
+          options={[
+            {
+              value: 'sessions',
+              label: t`Past conversations`,
+              count: items.length,
+            },
+            {
+              value: 'tasks',
+              label: t`Task timeline`,
+              count: currentTasks.length,
+            },
+          ]}
+          className="mx-4 mb-2"
+        />
+      ) : null}
       {error ? (
         <p role="alert" className="px-4 pb-2 text-caption text-brand-error">
           {error}
         </p>
       ) : null}
-      {history.isPending ? (
+      {tab === 'tasks' ? (
+        <div className="px-4 pb-4">
+          <TitleHistoryTimeline
+            history={currentTasks}
+            defaultLimit={currentTasks.length}
+            compact
+            testId="switch-task-timeline"
+          />
+        </div>
+      ) : history.isPending ? (
         <p className="px-4 py-6 text-center text-caption text-brand-muted">{t`Loading…`}</p>
       ) : history.isError ? (
         <p className="px-4 py-6 text-center text-body text-brand-error">
