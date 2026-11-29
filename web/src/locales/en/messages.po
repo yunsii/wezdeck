@@ -4440,7 +4440,7 @@ msgstr "Search skills"
 msgid "Search worktrees"
 msgstr "Search worktrees"
 
-#: src/features/console-shell.tsx:436
+#: src/features/console-shell.tsx:437
 msgid "Sections"
 msgstr "Sections"
 
@@ -4716,7 +4716,7 @@ msgstr "Skills · {count}"
 msgid "Skills this agent was given"
 msgstr "Skills this agent was given"
 
-#: src/features/console-shell.tsx:405
+#: src/features/console-shell.tsx:406
 msgid "Skip to content"
 msgstr "Skip to content"
 
@@ -5866,7 +5866,7 @@ msgstr "WebSocket relay"
 #: src/features/console-shell.tsx:347
 #: src/features/console-shell.tsx:349
 #: src/features/console-shell.tsx:350
-#: src/features/console-shell.tsx:499
+#: src/features/console-shell.tsx:500
 #: src/features/session-skills.tsx:45
 msgid "WezDeck"
 msgstr "WezDeck"

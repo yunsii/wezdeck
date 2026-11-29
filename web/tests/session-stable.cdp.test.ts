@@ -237,6 +237,10 @@ describe.runIf(attention)('A session list that holds still', () => {
       .locator('[data-session=st-c]')
       .evaluate((el: HTMLElement) => el.click())
     await page.waitForURL('**/console/sessions/st-c')
+    await expect
+      .poll(() => page.locator('.vt-page').getAttribute('data-scroll-owner'))
+      .toBe('session-detail')
+    const secondDetailScroller = await page.locator('.vt-page').elementHandle()
     const viewport = page.viewportSize()!
     await page.setViewportSize({ ...viewport, height: 431 })
     await page.evaluate(() => {
@@ -246,6 +250,7 @@ describe.runIf(attention)('A session list that holds still', () => {
       ;(
         window as Window & { __listReturnFrames?: typeof samples }
       ).__listReturnFrames = samples
+      const started = performance.now()
       const sample = () => {
         if (
           /\/console\/sessions\/?$/.test(location.pathname) &&
@@ -261,13 +266,23 @@ describe.runIf(attention)('A session list that holds still', () => {
             ),
           })
         }
-        if (samples.length < 12) requestAnimationFrame(sample)
+        if (samples.length < 12 && performance.now() - started < 3_000)
+          requestAnimationFrame(sample)
       }
       requestAnimationFrame(sample)
     })
     await page.goBack()
     await page.setViewportSize(viewport)
     await page.waitForURL('**/console/sessions?remote=1')
+    await page
+      .locator('[data-testid=session-list-column]')
+      .waitFor({ state: 'visible', timeout: 15_000 })
+    expect(await secondDetailScroller.evaluate((el) => el.isConnected)).toBe(
+      false,
+    )
+    expect(
+      await page.locator('.vt-page').getAttribute('data-scroll-owner'),
+    ).toBe('console')
     await expect.poll(scrollTop).toBe(80)
     await expect
       .poll(() =>

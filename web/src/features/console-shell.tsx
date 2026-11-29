@@ -173,9 +173,7 @@ function useShellAutoSync(location: string) {
     sessions.data?.sessions,
     activeSessionRaw ? decodeURIComponent(activeSessionRaw) : undefined,
   )
-  const activeTicketRaw = location.match(
-    /\/console\/(?:collab|inbox)\/([^/]+)$/,
-  )?.[1]
+  const activeTicketRaw = /(?:collab|inbox)\/([^/]+)$/.exec(location)?.[1]
   useAutoSyncTickets(
     ticketList.data?.ok ? ticketList.data.tickets : undefined,
     activeTicketRaw ? decodeURIComponent(activeTicketRaw) : undefined,
@@ -258,6 +256,7 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
   const location = useRouterState({
     select: (state) => (state.resolvedLocation ?? state.location).pathname,
   })
+  const scrollPath = useRouterState({ select: (s) => s.location.pathname })
   const client = useQueryClient()
   const current = sectionOf(location)
   const localeParam = locale === 'en' ? undefined : locale
@@ -270,6 +269,7 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
   const subPage = /\/console\/me\/[^/]+$/.test(location)
   // a session chat runs closer to the edges (bubbles, like a messenger)
   const chat = /\/console\/sessions\/[^/]+$/.test(location)
+  const chatScroll = /\/console\/sessions\/[^/]+$/.test(scrollPath)
   // ticket detail pins its own sticky header flush against the top edge
   const ticketDetail = /\/console\/(collab|inbox)\/[^/]+$/.test(location)
   // Every index / list view shares the Telegram-style full-bleed surface + compact sticky bar
@@ -279,7 +279,7 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
     sessions: unreadChatCount(sessions.data?.sessions ?? []),
   }
   const scroller = useRef<HTMLDivElement>(null)
-  const scrollerRef = useSessionListScroll(scroller, location)
+  const scrollerRef = useSessionListScroll(scroller, scrollPath)
   const router = useRouter()
   const goToTab = useGoToTab()
   // sections are first-level pages: they hold the first history entry only
@@ -387,8 +387,9 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
           </nav>
         </aside>
         <div
-          key={chat ? 'session-detail' : 'console'}
+          key={chatScroll ? 'session-detail' : 'console'}
           ref={scrollerRef}
+          data-scroll-owner={chatScroll ? 'session-detail' : 'console'}
           // a size container: the split pages size their list and pane in
           // cqh, this column's real height — 100dvh could run taller in the
           // installed app (see the shell's fixed inset-0 note) and cut the
