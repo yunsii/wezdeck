@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Http;
@@ -65,15 +64,21 @@ internal sealed partial class RuntimeWebServer
             }
         }
 
-        var result = await InvokeTerminalClientAsync(selecting ? ["select", requested!] : ["status"], context.RequestAborted);
-        if (!result.Success)
+        JsonElement result;
+        try
+        {
+            result = (selecting ? writeBridge : wslBridge).Call(
+                "terminal", selecting ? "select" : "status",
+                selecting ? new { id = requested } : new { }, 6000);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
         {
             context.Response.StatusCode = StatusCodes.Status409Conflict;
-            await WriteJsonAsync(context, new { error = result.Error });
+            await WriteJsonAsync(context, new { error = exception.Message });
             logger.Warn("wezdeck_runtime", "terminal selection failed", new Dictionary<string, string?>
             {
                 ["client"] = requested,
-                ["error"] = result.Error,
+                ["error"] = exception.Message,
             });
             return true;
         }
@@ -85,56 +90,7 @@ internal sealed partial class RuntimeWebServer
                 ["client"] = requested,
             });
         }
-        using var output = JsonDocument.Parse(result.Json);
-        await WriteJsonAsync(context, output.RootElement.Clone());
+        await WriteJsonAsync(context, result);
         return true;
-    }
-
-    private async Task<(bool Success, string Json, string Error)> InvokeTerminalClientAsync(
-        string[] args, CancellationToken cancellationToken)
-    {
-        var root = ReadRepoRoot().Trim().TrimEnd('/');
-        if (!root.StartsWith('/')) return (false, "", "repository root is unavailable");
-        var start = new ProcessStartInfo("wsl.exe")
-        {
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-        };
-        if (!string.IsNullOrWhiteSpace(config.ClipboardWslDistro))
-        {
-            start.ArgumentList.Add("--distribution");
-            start.ArgumentList.Add(config.ClipboardWslDistro);
-        }
-        start.ArgumentList.Add("--exec");
-        start.ArgumentList.Add(root + "/scripts/runtime/cli/wezdeck-terminal-client");
-        foreach (var arg in args) start.ArgumentList.Add(arg);
-        try
-        {
-            using var process = Process.Start(start) ?? throw new InvalidOperationException("terminal selector did not start");
-            var stdout = process.StandardOutput.ReadToEndAsync(cancellationToken);
-            var stderr = process.StandardError.ReadToEndAsync(cancellationToken);
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeout.CancelAfter(TimeSpan.FromSeconds(6));
-            try
-            {
-                await process.WaitForExitAsync(timeout.Token);
-                var output = await stdout;
-                var error = await stderr;
-                return process.ExitCode == 0
-                    ? (true, output, "")
-                    : (false, "", error.Trim().Length > 0 ? error.Trim()[..Math.Min(error.Trim().Length, 240)] : "terminal selector failed");
-            }
-            catch (OperationCanceledException)
-            {
-                if (!process.HasExited) process.Kill(entireProcessTree: true);
-                return (false, "", "terminal selector timed out");
-            }
-        }
-        catch (Exception exception) when (exception is InvalidOperationException or System.ComponentModel.Win32Exception)
-        {
-            return (false, "", exception.Message);
-        }
     }
 }
