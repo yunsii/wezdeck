@@ -41,6 +41,11 @@ body {
   font-family: inherit;
 }
 
+/* Installed PWA: allow panning, with page zoom gestures disabled. */
+html[data-pwa-standalone] {
+  touch-action: pan-x pan-y;
+}
+
 .console-shell {
   background: var(--console-bg);
   color: var(--console-text);

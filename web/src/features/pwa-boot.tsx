@@ -6,6 +6,7 @@ import { Toaster, toast } from 'sonner'
 import {
   UPDATED_KEY,
   UPDATED_REASON_KEY,
+  applyPwaTouchPolicy,
   buildId,
   registerServiceWorker,
   reloadToUpdate,
@@ -23,6 +24,7 @@ export function PwaBoot() {
   const { mode } = useTheme()
   const update = useUpdateAvailable()
   useEffect(() => registerServiceWorker(), [])
+  useEffect(applyPwaTouchPolicy, [])
   // a release reloaded this page onto the new build (host-diag.ts): say so
   // here, where the new version is what you see — and why (`--reason`)
   useEffect(() => {

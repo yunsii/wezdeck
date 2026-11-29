@@ -39,6 +39,18 @@ if (typeof window !== 'undefined') {
 const standalone = () =>
   matchMedia('(display-mode: standalone)').matches ||
   (navigator as Navigator & { standalone?: boolean }).standalone === true
+export function applyPwaTouchPolicy() {
+  const mode = matchMedia('(display-mode: standalone)')
+  const root = document.documentElement
+  const sync = () => root.toggleAttribute('data-pwa-standalone', standalone())
+  sync()
+  mode.addEventListener('change', sync)
+  return () => {
+    mode.removeEventListener('change', sync)
+    root.removeAttribute('data-pwa-standalone')
+  }
+}
+
 // iPadOS reports a Mac UA; touch points tell them apart.
 const ios = () =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) ||

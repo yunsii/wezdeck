@@ -2918,7 +2918,7 @@ msgstr "New ticket"
 msgid "New ticket (n)"
 msgstr "New ticket (n)"
 
-#: src/features/pwa-boot.tsx:48
+#: src/features/pwa-boot.tsx:50
 msgid "New version available"
 msgstr "New version available"
 
@@ -3848,7 +3848,7 @@ msgstr "Relay duration"
 msgid "Relay requests (Durable Object)"
 msgstr "Relay requests (Durable Object)"
 
-#: src/features/pwa-boot.tsx:53
+#: src/features/pwa-boot.tsx:55
 msgid "Reload"
 msgstr "Reload"
 
@@ -5612,7 +5612,7 @@ msgstr "Updated"
 msgid "Updated {time}"
 msgstr "Updated {time}"
 
-#: src/features/pwa-boot.tsx:40
+#: src/features/pwa-boot.tsx:42
 msgid "Updated to the new version"
 msgstr "Updated to the new version"
 
