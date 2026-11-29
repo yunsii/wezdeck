@@ -346,7 +346,7 @@ msgstr "活跃"
 msgid "Active CLI"
 msgstr "当前生效 CLI"
 
-#: src/features/me-habits.tsx:100
+#: src/features/me-habits.tsx:123
 msgid "Active session median"
 msgstr "活跃会话时长中位数"
 
@@ -389,7 +389,7 @@ msgstr "智能体"
 msgid "Agent CLI used to generate titles"
 msgstr "用于生成标题的本地智能体 CLI"
 
-#: src/features/me-habits.tsx:79
+#: src/features/me-habits.tsx:82
 msgid "Agent concurrency peak"
 msgstr "智能体并发峰值"
 
@@ -416,7 +416,7 @@ msgstr "Agent 会话"
 msgid "agent settings and execution mode"
 msgstr "查看设置与执行模式"
 
-#: src/features/me-habits.tsx:96
+#: src/features/me-habits.tsx:119
 msgid "Agent turns"
 msgstr "智能体轮次"
 
@@ -620,7 +620,7 @@ msgstr "请先在「设备授权」中批准这台设备，再使用主机控制
 msgid "Approve this device to manage scheduled reports."
 msgstr "请先授权此设备以管理定时报表。"
 
-#: src/features/me-habits.tsx:235
+#: src/features/me-habits.tsx:258
 msgid "Approve this device to view development habits."
 msgstr "请先授权此设备以查看开发习惯。"
 
@@ -936,7 +936,7 @@ msgstr "携带简报"
 msgid "Category"
 msgstr "分类"
 
-#: src/features/me-habits.tsx:83
+#: src/features/me-habits.tsx:94
 msgid "CDP verifications"
 msgstr "CDP 验证次数"
 
@@ -1680,11 +1680,11 @@ msgid "Development habit report"
 msgstr "开发习惯报告"
 
 #: src/features/console-me.tsx:72
-#: src/features/me-habits.tsx:93
+#: src/features/me-habits.tsx:116
 msgid "Development habits"
 msgstr "开发习惯"
 
-#: src/features/me-habits.tsx:243
+#: src/features/me-habits.tsx:266
 msgid "Development habits are unavailable."
 msgstr "暂无法查看开发习惯。"
 
@@ -1930,6 +1930,10 @@ msgstr "中转每收到 20 条消息算 1 次请求；它发出的消息和协�
 msgid "Every agent session in one list, with work waiting on you at the top. Read and reply from your computer or phone."
 msgstr "所有 Agent 会话都在一个列表里，等你处理的排在最前。电脑或手机上都能查看和回复。"
 
+#: src/features/me-habits.tsx:109
+msgid "Excluded debug events"
+msgstr "已排除调试事件"
+
 #: src/features/me-habits-output-rules.tsx:111
 #: src/features/me-habits-output-rules.tsx:120
 #~ msgid "Excluded paths"
@@ -2096,11 +2100,11 @@ msgstr "完全访问"
 msgid "Full access: auto-approves all actions"
 msgstr "完全访问：自动批准所有操作"
 
-#: src/features/me-habits.tsx:267
+#: src/features/me-habits.tsx:290
 msgid "Full report"
 msgstr "完整报告"
 
-#: src/features/me-habits.tsx:283
+#: src/features/me-habits.tsx:306
 msgid "Full report is unavailable."
 msgstr "完整报告暂不可用。"
 
@@ -2109,7 +2113,7 @@ msgstr "完整报告暂不可用。"
 msgid "Full view"
 msgstr "完整查看"
 
-#: src/features/me-habits.tsx:221
+#: src/features/me-habits.tsx:244
 msgid "Generate a fresh report"
 msgstr "重新生成报告"
 
@@ -2405,7 +2409,7 @@ msgstr "已发送中断请求，Agent 尚未确认。"
 msgid "is queued"
 msgstr "排队等这一轮结束"
 
-#: src/features/me-habits.tsx:87
+#: src/features/me-habits.tsx:98
 msgid "Iterated after verification"
 msgstr "验证后迭代"
 
@@ -2471,7 +2475,7 @@ msgstr "上次"
 msgid "last {lastSeen}"
 msgstr "最近 {lastSeen}"
 
-#: src/features/me-habits.tsx:211
+#: src/features/me-habits.tsx:234
 msgid "Last 14 days"
 msgstr "最近 14 天"
 
@@ -2497,7 +2501,7 @@ msgstr "上次触发"
 msgid "Last turn"
 msgstr "最后一轮"
 
-#: src/features/me-habits.tsx:210
+#: src/features/me-habits.tsx:233
 msgid "Last week"
 msgstr "上周"
 
@@ -2587,7 +2591,7 @@ msgstr "已回填到输入框"
 msgid "Loaded on this page"
 msgstr "本页已加载"
 
-#: src/features/me-habits.tsx:239
+#: src/features/me-habits.tsx:262
 msgid "Loading development habits…"
 msgstr "正在加载开发习惯…"
 
@@ -2599,8 +2603,8 @@ msgstr "加载变更中…"
 msgid "Loading original…"
 msgstr "正在加载原图…"
 
-#: src/features/me-habits.tsx:273
-#: src/features/me-habits.tsx:277
+#: src/features/me-habits.tsx:296
+#: src/features/me-habits.tsx:300
 msgid "Loading report…"
 msgstr "正在加载报告…"
 
@@ -2860,7 +2864,7 @@ msgctxt "ticket bucket"
 msgid "Needs attention"
 msgstr "需你处理"
 
-#: src/features/me-habits.tsx:256
+#: src/features/me-habits.tsx:279
 msgid "Needs refresh"
 msgstr "需要刷新"
 
@@ -3101,7 +3105,7 @@ msgstr "还没有写计划"
 msgid "No recent result"
 msgstr "暂无最近的连接结果"
 
-#: src/features/me-habits.tsx:247
+#: src/features/me-habits.tsx:270
 msgid "No report has been generated for this period."
 msgstr "此期间尚未生成报告。"
 
@@ -3278,6 +3282,10 @@ msgstr "状态：{label}"
 #: src/features/host-resources.tsx:300
 msgid "npm cache"
 msgstr "npm 缓存"
+
+#: src/features/me-habits.tsx:104
+msgid "Observed status days"
+msgstr "观测到状态的日期"
 
 #: src/features/disk-reclaim-control.tsx:179
 msgid "Observed VHDX reduction {observedGiB} GiB"
@@ -3494,7 +3502,7 @@ msgstr "输出速率"
 #~ msgid "Output rules"
 #~ msgstr "产出规则"
 
-#: src/features/me-habits.tsx:266
+#: src/features/me-habits.tsx:289
 #: src/features/public-header.tsx:79
 #: src/features/session-info.tsx:331
 #: src/features/ticket-info.tsx:333
@@ -3532,6 +3540,10 @@ msgstr "窗格"
 #: src/features/session-info.tsx:76
 msgid "Pane role"
 msgstr "窗格角色"
+
+#: src/features/me-habits.tsx:86
+msgid "Parallel time share"
+msgstr "并发时长占比"
 
 #: src/features/collab-metrics.tsx:164
 msgid "Parallelism"
@@ -3830,7 +3842,7 @@ msgstr "回收工作树"
 #: src/features/host-file-sheet.tsx:80
 #: src/features/host-file-sheet.tsx:81
 #: src/features/me-devices.tsx:165
-#: src/features/me-habits.tsx:229
+#: src/features/me-habits.tsx:252
 #: src/features/ticket-diff.tsx:255
 #: src/features/ticket-diff.tsx:256
 msgid "Refresh"
@@ -3840,7 +3852,7 @@ msgstr "刷新"
 msgid "Refresh active sessions now"
 msgstr "立即刷新活跃会话"
 
-#: src/features/me-habits.tsx:187
+#: src/features/me-habits.tsx:210
 msgid "Refresh failed"
 msgstr "刷新失败"
 
@@ -4011,15 +4023,15 @@ msgstr "本仓工单与快速提单"
 msgid "Report generation started"
 msgstr "报告生成已启动"
 
-#: src/features/me-habits.tsx:204
+#: src/features/me-habits.tsx:227
 msgid "Report period"
 msgstr "报告周期"
 
-#: src/features/me-habits.tsx:169
+#: src/features/me-habits.tsx:192
 msgid "Report refresh is taking longer than expected."
 msgstr "报告刷新时间超出预期。"
 
-#: src/features/me-habits.tsx:261
+#: src/features/me-habits.tsx:284
 msgid "Report view"
 msgstr "报告视图"
 
@@ -5168,7 +5180,7 @@ msgstr "已切换终端"
 #~ msgid "Terminal config"
 #~ msgstr "终端配置"
 
-#: src/features/me-habits.tsx:108
+#: src/features/me-habits.tsx:131
 msgid "Terminal hotkeys observed"
 msgstr "已观测的终端快捷键"
 
@@ -5375,7 +5387,7 @@ msgstr "当前会话"
 msgid "This stops every WSL session, including active agents. Tmux windows will be recreated, but in-progress agent turns will be interrupted."
 msgstr "这会停止所有 WSL 会话，包括正在运行的代理。tmux 窗口会重建，但进行中的代理回合会中断。"
 
-#: src/features/me-habits.tsx:209
+#: src/features/me-habits.tsx:232
 msgid "This week"
 msgstr "本周"
 
@@ -5685,7 +5697,7 @@ msgctxt "git"
 msgid "Untracked"
 msgstr "未跟踪"
 
-#: src/features/me-habits.tsx:257
+#: src/features/me-habits.tsx:280
 msgid "Updated"
 msgstr "已更新"
 
@@ -5697,7 +5709,7 @@ msgstr "更新于 {time}"
 msgid "Updated to the new version"
 msgstr "已更新到新版本"
 
-#: src/features/me-habits.tsx:182
+#: src/features/me-habits.tsx:205
 msgid "Updating development habits"
 msgstr "正在更新开发习惯"
 
@@ -5899,7 +5911,7 @@ msgid "Waiting to retry"
 msgstr "等待重试"
 
 #: src/features/console-status-band.tsx:51
-#: src/features/me-habits.tsx:112
+#: src/features/me-habits.tsx:135
 msgid "WakaTime"
 msgstr "WakaTime"
 

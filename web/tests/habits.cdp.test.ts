@@ -35,7 +35,15 @@ function sample(period: string) {
               : '2026-11-23',
         end: period === 'last' ? '2026-11-22' : '2026-11-28',
       },
-      concurrency: { max_running: 3 },
+      concurrency:
+        period === 'last'
+          ? { max_running: 3 }
+          : {
+              max_running: 2,
+              parallel_rate_pct: 33.3,
+              event_days: ['2026-11-28'],
+              excluded_transitions: 1,
+            },
       agents: {
         verify: { cdp_calls: 4, iterate_after_cdp: 2 },
         session: { active_minutes_p50: 15, user_turns: 22 },
@@ -56,12 +64,15 @@ async function checkHabitReport(page: Page) {
       fullPage: true,
     })
   await page.getByText('智能体并发峰值').waitFor()
+  await page.getByText('33.3%').waitFor()
+  await page.getByText(/已排除调试事件/).waitFor()
   await expect.poll(() => page.getByText('工作重心').count()).toBe(0)
   await expect.poll(() => page.getByText('产出规则').count()).toBe(0)
   await page.getByRole('radio', { name: '上周' }).click()
   await expect
     .poll(() => page.getByTestId('habit-page').textContent())
     .toContain('2026-11-16')
+  await page.getByText('并发时长占比').waitFor()
   expect(await page.getByRole('button', { name: '刷新' }).isDisabled()).toBe(
     true,
   )

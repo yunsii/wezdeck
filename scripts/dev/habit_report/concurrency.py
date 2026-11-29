@@ -63,12 +63,20 @@ def _slot_key(fields: dict[str, str]) -> str:
     return f"sid:{fields.get('session_id') or '?'}"
 
 
+def _managed_socket(socket: str, selected: str | None) -> bool:
+    if selected:
+        return socket == selected
+    path = Path(socket)
+    return path.name == "default" and bool(re.fullmatch(r"tmux-\d+", path.parent.name))
+
+
 def analyze_concurrency(
     runtime_log: Path,
     *,
     start: date,
     end: date,
     ttl_s: int = DEFAULT_TTL_S,
+    tmux_socket: str | None = None,
 ) -> dict[str, Any]:
     day_set = {
         (start + timedelta(days=i)).isoformat()
@@ -80,12 +88,19 @@ def analyze_concurrency(
     last_ts: datetime | None = None
     integral_running = 0.0
     integral_active = 0.0
+    occupied_seconds = 0.0
+    parallel_seconds = 0.0
+    running_levels: dict[str, float] = {"1": 0.0, "2": 0.0, "3": 0.0, "4+": 0.0}
     max_running = 0
     max_active = 0
     max_running_at: str | None = None
     max_running_slots: list[dict[str, str]] = []
     daily_max: dict[str, int] = defaultdict(int)
     transitions = 0
+    excluded_transitions = 0
+    event_days: set[str] = set()
+    first_event_at: str | None = None
+    last_event_at: str | None = None
     providers_seen: dict[str, int] = defaultdict(int)
     unique_running_sids: set[str] = set()
     ttl_drops = 0
@@ -98,7 +113,7 @@ def analyze_concurrency(
         dead = [
             k
             for k, v in live.items()
-            if (now - v[2]).total_seconds() > ttl_s
+            if v[2] + timedelta(seconds=ttl_s) <= now
         ]
         for k in dead:
             live.pop(k, None)
@@ -111,22 +126,36 @@ def analyze_concurrency(
         for k in raw_dead:
             raw_live.pop(k, None)
 
-    def flush(now: datetime) -> None:
+    def advance(now: datetime) -> None:
         nonlocal last_ts, integral_running, integral_active
+        nonlocal occupied_seconds, parallel_seconds
         if last_ts is None:
             last_ts = now
             return
-        dt = (now - last_ts).total_seconds()
-        if dt < 0:
-            last_ts = now
-            return
-        running = sum(1 for v in live.values() if v[0] == "running")
-        active = len(live)
-        integral_running += dt * running
-        integral_active += dt * active
-        last_ts = now
+        while last_ts < now:
+            expiry = min(
+                (v[2] + timedelta(seconds=ttl_s) for v in live.values()),
+                default=now,
+            )
+            if expiry <= last_ts:
+                prune(last_ts)
+                continue
+            stop = min(now, expiry)
+            dt = (stop - last_ts).total_seconds()
+            running = sum(1 for v in live.values() if v[0] == "running")
+            integral_running += dt * running
+            integral_active += dt * len(live)
+            if running:
+                occupied_seconds += dt
+                running_levels[str(running) if running < 4 else "4+"] += dt
+            if running >= 2:
+                parallel_seconds += dt
+            last_ts = stop
+            if expiry <= stop:
+                prune(stop)
 
-    for path in _list_runtime_logs(runtime_log):
+    logs = _list_runtime_logs(runtime_log)
+    for path in logs:
         try:
             fh = path.open("r", encoding="utf-8", errors="replace")
         except OSError:
@@ -151,10 +180,15 @@ def analyze_concurrency(
                 ts = parse_local_ts(fields.get("ts") or tm.group(1))
                 if ts is None:
                     continue
+                if not _managed_socket(fields.get("tmux_socket") or "", tmux_socket):
+                    excluded_transitions += 1
+                    continue
 
-                prune(ts)
-                flush(ts)
+                advance(ts)
                 transitions += 1
+                event_days.add(day)
+                first_event_at = first_event_at or ts.isoformat(sep=" ")
+                last_event_at = ts.isoformat(sep=" ")
                 provider = fields.get("provider") or "unknown"
                 providers_seen[provider] += 1
                 branch = fields.get("git_branch") or ""
@@ -201,8 +235,7 @@ def analyze_concurrency(
 
     if last_ts is not None:
         end_local = datetime(end.year, end.month, end.day) + timedelta(days=1)
-        prune(end_local)
-        flush(end_local)
+        advance(end_local)
 
     window_s = max((end - start).days + 1, 1) * 86400.0
     avg_running = integral_running / window_s if window_s else 0.0
@@ -213,8 +246,20 @@ def analyze_concurrency(
         "max_active": max_active,
         "avg_running": round(avg_running, 3),
         "avg_active": round(avg_active, 3),
+        "parallel_rate_pct": round(100 * parallel_seconds / occupied_seconds, 1)
+        if occupied_seconds else None,
+        "avg_running_when_active": round(integral_running / occupied_seconds, 2)
+        if occupied_seconds else None,
+        "occupied_seconds": round(occupied_seconds),
+        "parallel_seconds": round(parallel_seconds),
+        "running_level_seconds": {k: round(v) for k, v in running_levels.items()},
         "unique_running_sessions": len(unique_running_sids),
         "transitions": transitions,
+        "excluded_transitions": excluded_transitions,
+        "event_days": sorted(event_days),
+        "first_event_at": first_event_at,
+        "last_event_at": last_event_at,
+        "logs_scanned": len(logs),
         "daily_max_running": dict(sorted(daily_max.items())),
         "provider_edge_counts": dict(providers_seen),
         "ttl_s": ttl_s,
@@ -224,8 +269,10 @@ def analyze_concurrency(
         # Diagnostic only — unscoped sid occupancy (zombie inflation).
         "raw_sid_max_running": raw_max,
         "notes": [
-            "max_running keys on tmux pane (+30m TTL), not raw session_id",
+            "managed tmux default socket only (override with --tmux-socket); pane +30m TTL",
             "raw_sid_max_running ignores pane eviction — inflated by zombie sids without done",
             "avg_* = time-integral / window_seconds (includes idle nights)",
+            "parallel_rate_pct = time with >=2 running / time with >=1 running",
+            "event_days show observed status edges, not guaranteed log coverage",
         ],
     }

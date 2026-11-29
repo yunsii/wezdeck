@@ -346,7 +346,7 @@ msgstr "Active"
 msgid "Active CLI"
 msgstr "Active CLI"
 
-#: src/features/me-habits.tsx:100
+#: src/features/me-habits.tsx:123
 msgid "Active session median"
 msgstr "Active session median"
 
@@ -389,7 +389,7 @@ msgstr "Agent"
 msgid "Agent CLI used to generate titles"
 msgstr "Agent CLI used to generate titles"
 
-#: src/features/me-habits.tsx:79
+#: src/features/me-habits.tsx:82
 msgid "Agent concurrency peak"
 msgstr "Agent concurrency peak"
 
@@ -416,7 +416,7 @@ msgstr "Agent sessions"
 msgid "agent settings and execution mode"
 msgstr "agent settings and execution mode"
 
-#: src/features/me-habits.tsx:96
+#: src/features/me-habits.tsx:119
 msgid "Agent turns"
 msgstr "Agent turns"
 
@@ -620,7 +620,7 @@ msgstr "Approve this device in Device access to use host controls."
 msgid "Approve this device to manage scheduled reports."
 msgstr "Approve this device to manage scheduled reports."
 
-#: src/features/me-habits.tsx:235
+#: src/features/me-habits.tsx:258
 msgid "Approve this device to view development habits."
 msgstr "Approve this device to view development habits."
 
@@ -936,7 +936,7 @@ msgstr "Carry a brief"
 msgid "Category"
 msgstr "Category"
 
-#: src/features/me-habits.tsx:83
+#: src/features/me-habits.tsx:94
 msgid "CDP verifications"
 msgstr "CDP verifications"
 
@@ -1680,11 +1680,11 @@ msgid "Development habit report"
 msgstr "Development habit report"
 
 #: src/features/console-me.tsx:72
-#: src/features/me-habits.tsx:93
+#: src/features/me-habits.tsx:116
 msgid "Development habits"
 msgstr "Development habits"
 
-#: src/features/me-habits.tsx:243
+#: src/features/me-habits.tsx:266
 msgid "Development habits are unavailable."
 msgstr "Development habits are unavailable."
 
@@ -1930,6 +1930,10 @@ msgstr "Every 20 messages the relay receives count as one request; messages it s
 msgid "Every agent session in one list, with work waiting on you at the top. Read and reply from your computer or phone."
 msgstr "Every agent session in one list, with work waiting on you at the top. Read and reply from your computer or phone."
 
+#: src/features/me-habits.tsx:109
+msgid "Excluded debug events"
+msgstr "Excluded debug events"
+
 #: src/features/me-habits-output-rules.tsx:111
 #: src/features/me-habits-output-rules.tsx:120
 #~ msgid "Excluded paths"
@@ -2096,11 +2100,11 @@ msgstr "Full access"
 msgid "Full access: auto-approves all actions"
 msgstr "Full access: auto-approves all actions"
 
-#: src/features/me-habits.tsx:267
+#: src/features/me-habits.tsx:290
 msgid "Full report"
 msgstr "Full report"
 
-#: src/features/me-habits.tsx:283
+#: src/features/me-habits.tsx:306
 msgid "Full report is unavailable."
 msgstr "Full report is unavailable."
 
@@ -2109,7 +2113,7 @@ msgstr "Full report is unavailable."
 msgid "Full view"
 msgstr "Full view"
 
-#: src/features/me-habits.tsx:221
+#: src/features/me-habits.tsx:244
 msgid "Generate a fresh report"
 msgstr "Generate a fresh report"
 
@@ -2405,7 +2409,7 @@ msgstr "Interrupt sent, but the agent has not confirmed it."
 msgid "is queued"
 msgstr "is queued"
 
-#: src/features/me-habits.tsx:87
+#: src/features/me-habits.tsx:98
 msgid "Iterated after verification"
 msgstr "Iterated after verification"
 
@@ -2471,7 +2475,7 @@ msgstr "Last"
 msgid "last {lastSeen}"
 msgstr "last {lastSeen}"
 
-#: src/features/me-habits.tsx:211
+#: src/features/me-habits.tsx:234
 msgid "Last 14 days"
 msgstr "Last 14 days"
 
@@ -2497,7 +2501,7 @@ msgstr "Last trigger"
 msgid "Last turn"
 msgstr "Last turn"
 
-#: src/features/me-habits.tsx:210
+#: src/features/me-habits.tsx:233
 msgid "Last week"
 msgstr "Last week"
 
@@ -2587,7 +2591,7 @@ msgstr "Loaded back into input"
 msgid "Loaded on this page"
 msgstr "Loaded on this page"
 
-#: src/features/me-habits.tsx:239
+#: src/features/me-habits.tsx:262
 msgid "Loading development habits…"
 msgstr "Loading development habits…"
 
@@ -2599,8 +2603,8 @@ msgstr "Loading diff…"
 msgid "Loading original…"
 msgstr "Loading original…"
 
-#: src/features/me-habits.tsx:273
-#: src/features/me-habits.tsx:277
+#: src/features/me-habits.tsx:296
+#: src/features/me-habits.tsx:300
 msgid "Loading report…"
 msgstr "Loading report…"
 
@@ -2860,7 +2864,7 @@ msgctxt "ticket bucket"
 msgid "Needs attention"
 msgstr "Needs attention"
 
-#: src/features/me-habits.tsx:256
+#: src/features/me-habits.tsx:279
 msgid "Needs refresh"
 msgstr "Needs refresh"
 
@@ -3101,7 +3105,7 @@ msgstr "No plan written yet"
 msgid "No recent result"
 msgstr "No recent result"
 
-#: src/features/me-habits.tsx:247
+#: src/features/me-habits.tsx:270
 msgid "No report has been generated for this period."
 msgstr "No report has been generated for this period."
 
@@ -3278,6 +3282,10 @@ msgstr "now {label}"
 #: src/features/host-resources.tsx:300
 msgid "npm cache"
 msgstr "npm cache"
+
+#: src/features/me-habits.tsx:104
+msgid "Observed status days"
+msgstr "Observed status days"
 
 #: src/features/disk-reclaim-control.tsx:179
 msgid "Observed VHDX reduction {observedGiB} GiB"
@@ -3494,7 +3502,7 @@ msgstr "Output rate"
 #~ msgid "Output rules"
 #~ msgstr "Output rules"
 
-#: src/features/me-habits.tsx:266
+#: src/features/me-habits.tsx:289
 #: src/features/public-header.tsx:79
 #: src/features/session-info.tsx:331
 #: src/features/ticket-info.tsx:333
@@ -3532,6 +3540,10 @@ msgstr "Pane"
 #: src/features/session-info.tsx:76
 msgid "Pane role"
 msgstr "Pane role"
+
+#: src/features/me-habits.tsx:86
+msgid "Parallel time share"
+msgstr "Parallel time share"
 
 #: src/features/collab-metrics.tsx:164
 msgid "Parallelism"
@@ -3830,7 +3842,7 @@ msgstr "Recycle worktree"
 #: src/features/host-file-sheet.tsx:80
 #: src/features/host-file-sheet.tsx:81
 #: src/features/me-devices.tsx:165
-#: src/features/me-habits.tsx:229
+#: src/features/me-habits.tsx:252
 #: src/features/ticket-diff.tsx:255
 #: src/features/ticket-diff.tsx:256
 msgid "Refresh"
@@ -3840,7 +3852,7 @@ msgstr "Refresh"
 msgid "Refresh active sessions now"
 msgstr "Refresh active sessions now"
 
-#: src/features/me-habits.tsx:187
+#: src/features/me-habits.tsx:210
 msgid "Refresh failed"
 msgstr "Refresh failed"
 
@@ -4011,15 +4023,15 @@ msgstr "Repo tickets & quick ticket"
 msgid "Report generation started"
 msgstr "Report generation started"
 
-#: src/features/me-habits.tsx:204
+#: src/features/me-habits.tsx:227
 msgid "Report period"
 msgstr "Report period"
 
-#: src/features/me-habits.tsx:169
+#: src/features/me-habits.tsx:192
 msgid "Report refresh is taking longer than expected."
 msgstr "Report refresh is taking longer than expected."
 
-#: src/features/me-habits.tsx:261
+#: src/features/me-habits.tsx:284
 msgid "Report view"
 msgstr "Report view"
 
@@ -5168,7 +5180,7 @@ msgstr "Terminal changed"
 #~ msgid "Terminal config"
 #~ msgstr "Terminal config"
 
-#: src/features/me-habits.tsx:108
+#: src/features/me-habits.tsx:131
 msgid "Terminal hotkeys observed"
 msgstr "Terminal hotkeys observed"
 
@@ -5375,7 +5387,7 @@ msgstr "This session"
 msgid "This stops every WSL session, including active agents. Tmux windows will be recreated, but in-progress agent turns will be interrupted."
 msgstr "This stops every WSL session, including active agents. Tmux windows will be recreated, but in-progress agent turns will be interrupted."
 
-#: src/features/me-habits.tsx:209
+#: src/features/me-habits.tsx:232
 msgid "This week"
 msgstr "This week"
 
@@ -5685,7 +5697,7 @@ msgctxt "git"
 msgid "Untracked"
 msgstr "Untracked"
 
-#: src/features/me-habits.tsx:257
+#: src/features/me-habits.tsx:280
 msgid "Updated"
 msgstr "Updated"
 
@@ -5697,7 +5709,7 @@ msgstr "Updated {time}"
 msgid "Updated to the new version"
 msgstr "Updated to the new version"
 
-#: src/features/me-habits.tsx:182
+#: src/features/me-habits.tsx:205
 msgid "Updating development habits"
 msgstr "Updating development habits"
 
@@ -5899,7 +5911,7 @@ msgid "Waiting to retry"
 msgstr "Waiting to retry"
 
 #: src/features/console-status-band.tsx:51
-#: src/features/me-habits.tsx:112
+#: src/features/me-habits.tsx:135
 msgid "WakaTime"
 msgstr "WakaTime"
 

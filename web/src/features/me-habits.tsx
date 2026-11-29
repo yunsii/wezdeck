@@ -34,6 +34,9 @@ const reportSchema = z.union([
     generated_at: z.string(),
     window: z.object({ start: z.string(), end: z.string() }),
     max_running: z.number(),
+    parallel_rate_pct: z.number().nullable(),
+    concurrency_event_days: z.array(z.string()),
+    excluded_concurrency_events: z.number(),
     verify: z.object({
       cdp_calls: z.number().optional(),
       iterate_after_cdp: z.number().optional(),
@@ -80,6 +83,14 @@ function HabitOverview({ report }: { report: HabitReport }) {
           value={number.format(report.max_running)}
         />
         <Metric
+          label={t({ message: 'Parallel time share' })}
+          value={
+            report.parallel_rate_pct === null
+              ? '—'
+              : number.format(report.parallel_rate_pct) + '%'
+          }
+        />
+        <Metric
           label={t({ message: 'CDP verifications' })}
           value={number.format(report.verify.cdp_calls ?? 0)}
         />
@@ -87,6 +98,18 @@ function HabitOverview({ report }: { report: HabitReport }) {
           label={t({ message: 'Iterated after verification' })}
           value={number.format(report.verify.iterate_after_cdp ?? 0)}
         />
+        {report.concurrency_event_days.length ||
+        report.excluded_concurrency_events ? (
+          <p className="col-span-full text-caption text-brand-muted">
+            {t({ message: 'Observed status days' })}:{' '}
+            {report.concurrency_event_days
+              .map((day) => day.slice(5))
+              .join(', ') || '—'}
+            {' · '}
+            {t({ message: 'Excluded debug events' })}:{' '}
+            {number.format(report.excluded_concurrency_events)}
+          </p>
+        ) : null}
       </section>
 
       <section className="grid gap-3">

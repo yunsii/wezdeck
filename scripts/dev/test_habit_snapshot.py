@@ -22,6 +22,7 @@ def report_for(*args: str) -> dict:
     return {
         "window": {"start": start, "end": end, "label": f"{start}→{end}"},
         "generated_at": "2026-11-28T01:00:00Z",
+        "schema_version": 4,
     }
 
 
@@ -45,6 +46,11 @@ class HabitSnapshotTests(unittest.TestCase):
                 self.assertEqual(last["markdown"], "# Week\n")
                 snapshot.generate(path, path, date(2026, 11, 28), archive=False)
                 self.assertEqual(run.call_count, 5)
+                stale = json.loads((path / "last.json").read_text())
+                stale["report"]["schema_version"] = 3
+                (path / "last.json").write_text(json.dumps(stale))
+                snapshot.generate(path, path, date(2026, 11, 28), archive=False)
+                self.assertEqual(run.call_count, 8)
 
     def test_failed_render_preserves_last_good_snapshot(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

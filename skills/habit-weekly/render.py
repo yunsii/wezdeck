@@ -52,11 +52,8 @@ def render(report: dict[str, Any]) -> str:
     providers = report.get("providers") or []
 
     max_r = conc.get("max_running", 0)
-    avg_r = conc.get("avg_running", 0)
     daily = conc.get("daily_max_running") or {}
-    raw = conc.get("raw_sid_max_running")
     edges = conc.get("provider_edge_counts") or {}
-    slots = conc.get("max_running_slots") or []
     at = conc.get("max_running_at") or ""
 
     skills = _top(agents.get("skills"), 10)
@@ -118,6 +115,7 @@ def render(report: dict[str, Any]) -> str:
     lines.extend(
         _render_key_metrics(
             max_r=max_r,
+            parallel_rate_pct=conc.get("parallel_rate_pct"),
             presses=presses,
             alt_sum=alt_sum,
             waka_ok=waka_ok,
@@ -208,25 +206,21 @@ def render(report: dict[str, Any]) -> str:
     lines.append("| 指标 | 数值 |")
     lines.append("| --- | ---: |")
     lines.append(f"| max_running（pane+TTL） | **{max_r}** |")
-    lines.append(f"| avg_running（含夜间） | {avg_r} |")
-    lines.append(f"| max_active | {conc.get('max_active', 0)} |")
-    lines.append(
-        f"| unique_running session_id | {conc.get('unique_running_sessions', 0)} |"
-    )
-    if raw is not None:
-        lines.append(f"| raw_sid_max（诊断，勿当体感） | {raw} |")
+    rate = conc.get("parallel_rate_pct")
+    lines.append(f"| 并发时长占比 | {rate}% |" if rate is not None else "| 并发时长占比 | — |")
+    lines.append(f"| 运行时平均并发 | {conc.get('avg_running_when_active') or '—'} |")
+    levels = conc.get("running_level_seconds") or {}
+    lines.append("| 1/2/3/4+ 路时长（小时） | " +
+                 " / ".join(str(round((levels.get(k) or 0) / 3600, 1))
+                            for k in ("1", "2", "3", "4+")) + " |")
+    lines.append(f"| 观测状态日期 | {', '.join(conc.get('event_days') or []) or '—'} |")
+    lines.append(f"| 排除调试状态边 | {conc.get('excluded_transitions', 0)} |")
     lines.append("")
     if daily:
         lines.append("**每日峰值：** " + " · ".join(f"{d}={n}" for d, n in daily.items()))
         lines.append("")
-    if at and slots:
+    if at:
         lines.append(f"**峰值时刻：** `{at}`")
-        lines.append("")
-        for s in slots:
-            lines.append(
-                f"- `{s.get('slot')}` · {s.get('provider')} · "
-                f"`{s.get('git_branch')}` · age={s.get('age_s')}s"
-            )
         lines.append("")
     if edges:
         total_e = sum(int(v) for v in edges.values()) or 1
@@ -752,6 +746,7 @@ def _render_usage_section(usage: dict, by_p: dict) -> list[str]:
 def _render_key_metrics(
     *,
     max_r: Any,
+    parallel_rate_pct: Any,
     presses: int,
     alt_sum: int,
     waka_ok: bool,
@@ -775,6 +770,8 @@ def _render_key_metrics(
         lines.append(f"| {name} | {value} | [查看](#{anchor}) |")
 
     row("Agent 并行峰值", f"**{max_r}** pane", "sec-concurrency")
+    if parallel_rate_pct is not None:
+        row("并发时长占比", f"**{parallel_rate_pct}%**", "sec-concurrency")
     row("热键 / Alt+l", f"**{presses}** / **{alt_sum}**", "sec-hotkeys")
     if waka_ok and waka_total:
         row("WakaTime", f"**{waka_total}**", "sec-wakatime")

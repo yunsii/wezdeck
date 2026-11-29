@@ -1,7 +1,7 @@
 """Codex CLI provider: $CODEX_HOME/sessions/YYYY/MM/DD/rollout-*.jsonl
 
 Do NOT use ~/.codex/history.jsonl — that is prompt recall only.
-Tool signal: response_item.payload.type == function_call
+Tool signal: response_item.payload.type == function_call or custom_tool_call
   - exec_command / shell-like → classify_command(arguments.cmd)
   - MCP tools appear as function_call names (codex-trace: MCP tool inspection)
 Optional compressed siblings rollout-*.jsonl.zst are noted but skipped unless
@@ -44,6 +44,34 @@ def _codex_home() -> Path:
     return Path.home() / ".codex"
 
 
+def _modern_user_feed(payload: dict) -> tuple[str, int] | None:
+    content = payload.get("content")
+    metadata = payload.get("internal_chat_message_metadata_passthrough")
+    if not isinstance(content, list) or not isinstance(metadata, dict):
+        return None
+    kinds = metadata.get("content_item_kinds")
+    details = metadata.get("content_item_metadata")
+    if not isinstance(kinds, list) or len(kinds) != len(content):
+        return None
+    texts: list[str] = []
+    images = 0
+    for index, (item, kind) in enumerate(zip(content, kinds)):
+        if not isinstance(item, dict):
+            continue
+        detail = details[index] if isinstance(details, list) and index < len(details) else {}
+        provenance = detail.get("provenance") if isinstance(detail, dict) else {}
+        source = provenance.get("type") if isinstance(provenance, dict) else None
+        if source not in (None, "user"):
+            continue
+        if kind == "user.text" and isinstance(item.get("text"), str):
+            texts.append(item["text"])
+        elif kind == "user.image":
+            images += 1
+    if not texts and not images:
+        return None
+    return "\n".join(texts), images
+
+
 def collect(
     *,
     start: date,
@@ -58,6 +86,7 @@ def collect(
 
     start_dt, end_dt = day_bounds_utc(start, end)
     sessions: set[str] = set()
+    usage_sessions: set[str] = set()
     cdp_sessions: set[str] = set()
     iterate_sessions: set[str] = set()
     last_cdp_ts: dict[str, datetime] = {}
@@ -71,20 +100,17 @@ def collect(
             continue
         m.files_scanned += 1
         sid = path.stem
-        # rollout-2026-09-12T…-<uuid>
-        if "-" in sid:
-            sid = sid.rsplit("-", 5)
-            # keep full stem as session key; also try uuid suffix
-            sid = path.stem
-        sessions.add(sid)
         file_ts: list[datetime] = []
         file_edits: Counter[str] = Counter()
+        legacy_messages: list[tuple[datetime | None, str, int]] = []
+        modern_messages: list[tuple[datetime | None, str, int]] = []
         had_url = False
         saw = False
         usage_deltas = 0
         first_total_before: dict | None = None
         last_total_in: dict | None = None
         current_model: str | None = None
+        source: str | None = None
 
         for row in iter_jsonl(path):
             ts = parse_iso_ts(str(row.get("timestamp") or ""))
@@ -95,12 +121,17 @@ def collect(
             # Codex token_count: payload.info.{total,last}_token_usage
             total_u = pl.get("total_token_usage") or info.get("total_token_usage")
             last_u = pl.get("last_token_usage") or info.get("last_token_usage")
+            if row.get("type") == "session_meta":
+                sid = str(pl.get("session_id") or pl.get("id") or sid)
+                raw_source = pl.get("source")
+                if isinstance(raw_source, str):
+                    source = raw_source
+                elif raw_source is not None:
+                    source = "automation"
+                continue
             if ts is not None and not in_window(ts, start_dt, end_dt):
                 if isinstance(total_u, dict):
                     first_total_before = total_u
-                continue
-            if row.get("type") == "session_meta":
-                sessions.add(str(pl.get("session_id") or pl.get("id") or sid))
                 continue
             if row.get("type") == "turn_context":
                 continue
@@ -112,19 +143,23 @@ def collect(
                     last_total_in = total_u
                 if pl.get("type") == "user_message":
                     msg = str(pl.get("message") or "")
-                    # Skip long untrusted-transcript wrappers used by review agents.
-                    if msg.startswith("The following is the Codex agent history"):
-                        continue
-                    if ts:
-                        file_ts.append(ts)
-                        saw = True
-                    record_user_message(m.session, msg, images=0)
-                    if count_urls(msg):
-                        had_url = True
+                    legacy_messages.append((ts, msg, 0))
                 continue
             if row.get("type") != "response_item":
                 continue
             pl = row.get("payload") if isinstance(row.get("payload"), dict) else {}
+            if pl.get("type") == "message" and pl.get("role") == "user":
+                feed = _modern_user_feed(pl)
+                if feed is not None:
+                    modern_messages.append((ts, *feed))
+                continue
+            if pl.get("type") == "custom_tool_call":
+                if ts:
+                    file_ts.append(ts)
+                    saw = True
+                m.tools[str(pl.get("name") or "?")] += 1
+                m.session["tool_route"]["other"] += 1
+                continue
             if pl.get("type") != "function_call":
                 continue
             if ts:
@@ -200,13 +235,29 @@ def collect(
                         m.verify["iterate_after_cdp"] += 1
                         pending_iterate.discard(sid)
 
+        for msg_ts, msg, images in modern_messages or legacy_messages:
+            if msg.startswith("The following is the Codex agent history"):
+                continue
+            if msg_ts:
+                file_ts.append(msg_ts)
+                saw = True
+            if source in (None, "cli", "vscode"):
+                record_user_message(m.session, msg, images=images)
+                if count_urls(msg):
+                    had_url = True
+            else:
+                m.session["excluded_feed_msgs"] += 1
+                m.session["excluded_feed_chars"] += len(msg)
+                m.session["injected_msgs"]["harness_role"] += 1
+                m.session["injected_chars"]["harness_role"] += len(msg)
+        sessions.add(sid)
         if saw:
             record_timing(m.session, file_ts)
             record_session_flags(m.session, had_image=False, had_url=had_url)
             if file_edits:
                 record_rewrites(m.session, file_edits)
         if usage_deltas:
-            m.usage["sessions_with_usage"] += 1
+            usage_sessions.add(sid)
         elif last_total_in is not None:
             # No last_token_usage deltas — attribute cumulative total delta in window.
             base = first_total_before or {}
@@ -223,7 +274,7 @@ def collect(
             }
             if any(int(v or 0) > 0 for v in delta.values()):
                 add_codex_last_usage(m.usage, delta, model=current_model)
-                m.usage["sessions_with_usage"] += 1
+                usage_sessions.add(sid)
 
     for _ in base.rglob("rollout-*.jsonl.zst"):
         zst_seen += 1
@@ -234,11 +285,14 @@ def collect(
         )
 
     m.sessions_scanned = len(sessions)
+    m.usage["sessions_with_usage"] = len(usage_sessions)
     m.verify["cdp_sessions"] = len(cdp_sessions)
     m.verify["iterate_sessions"] = len(iterate_sessions)
     m.notes.append(
         "source= $CODEX_HOME/sessions/YYYY/MM/DD/rollout-*.jsonl "
-        "(not history.jsonl); exec_command → CLI + skills/.system SKILL.md loads; "
+        "(not history.jsonl); modern user.text excludes harness/AGENTS injection; "
+        "exec/subagent prompts are injected, not human feed; "
+        "custom_tool_call counts the outer tool only; "
         "usage=sum last_token_usage in-window (no native USD)"
     )
     return m

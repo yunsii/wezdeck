@@ -24,7 +24,10 @@ type habitReportFile struct {
 		GeneratedAt string      `json:"generated_at"`
 		Window      habitWindow `json:"window"`
 		Concurrency struct {
-			MaxRunning int `json:"max_running"`
+			MaxRunning          int      `json:"max_running"`
+			ParallelRatePct     *float64 `json:"parallel_rate_pct"`
+			EventDays           []string `json:"event_days"`
+			ExcludedTransitions int      `json:"excluded_transitions"`
 		} `json:"concurrency"`
 		Agents struct {
 			Verify  map[string]int `json:"verify"`
@@ -101,18 +104,24 @@ func habitReport(args json.RawMessage) (any, error) {
 	if source.Report.Hotkeys.Daily == nil {
 		source.Report.Hotkeys.Daily = []habitHotkeyDay{}
 	}
+	if source.Report.Concurrency.EventDays == nil {
+		source.Report.Concurrency.EventDays = []string{}
+	}
 	result := map[string]any{
-		"available":          true,
-		"present":            true,
-		"period":             request.Period,
-		"generated_at":       source.Report.GeneratedAt,
-		"window":             source.Report.Window,
-		"max_running":        source.Report.Concurrency.MaxRunning,
-		"verify":             source.Report.Agents.Verify,
-		"active_minutes_p50": source.Report.Agents.Session.ActiveMinutesP50,
-		"user_turns":         source.Report.Agents.Session.UserTurns,
-		"hotkeys":            source.Report.Hotkeys,
-		"wakatime":           source.Report.Wakatime,
+		"available":                   true,
+		"present":                     true,
+		"period":                      request.Period,
+		"generated_at":                source.Report.GeneratedAt,
+		"window":                      source.Report.Window,
+		"max_running":                 source.Report.Concurrency.MaxRunning,
+		"parallel_rate_pct":           source.Report.Concurrency.ParallelRatePct,
+		"concurrency_event_days":      source.Report.Concurrency.EventDays,
+		"excluded_concurrency_events": source.Report.Concurrency.ExcludedTransitions,
+		"verify":                      source.Report.Agents.Verify,
+		"active_minutes_p50":          source.Report.Agents.Session.ActiveMinutesP50,
+		"user_turns":                  source.Report.Agents.Session.UserTurns,
+		"hotkeys":                     source.Report.Hotkeys,
+		"wakatime":                    source.Report.Wakatime,
 	}
 	if request.IncludeMarkdown {
 		result["markdown"] = source.Markdown

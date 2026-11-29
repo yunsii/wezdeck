@@ -42,6 +42,7 @@ no_lifetime=0
 no_hotkeys=0
 wakatime=0
 paths_only=0
+tmux_socket=''
 wezterm_log="${WINDOWS_RUNTIME_STATE_WSL:-}/logs/wezterm.log"
 runtime_log="${WSL_RUNTIME_LOG_FILE:-${XDG_STATE_HOME:-$HOME/.local/state}/wezterm-runtime/logs/runtime.log}"
 usage_json="$(hotkey_usage_path 2>/dev/null || true)"
@@ -65,6 +66,7 @@ while (( $# )); do
     --no-wakatime) wakatime=0; shift ;;
     --wezterm-log) wezterm_log="${2:?}"; shift 2 ;;
     --runtime-log) runtime_log="${2:?}"; shift 2 ;;
+    --tmux-socket) tmux_socket="${2:?}"; shift 2 ;;
     --usage-json) usage_json="${2:?}"; shift 2 ;;
     --claude-root) claude_root="${2:?}"; shift 2 ;;
     --grok-root) grok_root="${2:?}"; shift 2 ;;
@@ -93,6 +95,7 @@ args=(
 )
 [[ -n "$providers" ]] && args+=(--providers "$providers")
 [[ -n "$usage_json" ]] && args+=(--usage-json "$usage_json")
+[[ -n "$tmux_socket" ]] && args+=(--tmux-socket "$tmux_socket")
 (( format_json )) && args+=(--json)
 (( no_lifetime )) && args+=(--no-lifetime)
 (( no_hotkeys )) && args+=(--no-hotkeys)

@@ -304,20 +304,16 @@ interpreted by external consumers.
   (orchestrator: `scripts/dev/habit-report.py`; plugins:
   `scripts/dev/habit_report/providers/{claude,grok,codex}.py`).
 - **Primary (pluginized):**
-  - Concurrent agents — `runtime.log` `hook emitted agent status`
-    (`running` / `waiting` / `done`), **pane-scoped** (`tmux_socket|tmux_pane`)
-    with **30m TTL** (same spirit as attention TTL). Raw `session_id`
-    occupancy is only emitted as `raw_sid_max_running` (diagnostic): sids that
-    never got `done` otherwise accumulate across days and inflate the peak.
+  - Concurrent agents — `runtime.log` status edges, pane-scoped with **30m TTL**. Only managed `tmux-UID/default` sockets count by default; `--tmux-socket PATH` selects a custom socket. `parallel_rate_pct` = time with ≥2 running / time with ≥1 running; `running_level_seconds` gives 1/2/3/4+ layers. `event_days` and first/last event show observed coverage, not a guarantee that rotated logs cover the full window. `excluded_transitions` counts debug/test socket edges; raw sid occupancy remains diagnostic only.
   - Skills / MCP / CLI / **usage** — per-provider collectors into one schema
     (`skills`, `mcp`, `cli`, `tools`, `verify`, `session`, `usage` with `by_model`):
     | Provider | Source (current) |
     | --- | --- |
     | Claude | `~/.claude/projects/**/<session>.jsonl` — `tool_use` (`Skill`, `mcp__…`, `Bash`) **plus** user slash (`<command-name>`, `<forked-skill-launch>` for `/code-review` / `/goal` 类); session = turns/chars/images/urls + active-time/segments + Edit/Write rewrites; **usage** = last `cost-state` when session `startTime` (epoch ms) is in-window (skips `subagents/` and pre-window carryover lifetimes) |
     | Grok | `~/.grok/sessions/<cwd>/<session-id>/` updates+chat_history+events; slash via cwd-level `prompt_history.jsonl` (counts only — **not** for duration); `/goal` duration from `goal_updated.elapsed_ms`; **usage** = `usage.json` turns with `endedAt` in window (`costUsdTicks/1e9` ≈ USD estimate) |
-    | Codex | `$CODEX_HOME/sessions/YYYY/MM/DD/rollout-*.jsonl` — `function_call` (not `history.jsonl`); includes `.codex/skills/.system/<name>/SKILL.md` loads; light session timing from timestamps; **usage** = sum in-window `payload.info.last_token_usage` deltas (no native USD; short sessions without `token_count` stay 0) |
+    | Codex | `$CODEX_HOME/sessions/YYYY/MM/DD/rollout-*.jsonl` — legacy `event_msg.user_message` / `function_call`, modern `response_item.message` / `custom_tool_call`; modern tool wrappers count only the outer call. Human feed counts interactive `cli/vscode` sources, while `exec/subagent` prompts are injected. **usage** = in-window `last_token_usage` deltas (no native USD) |
   - Session duration: **active minutes** (inter-message gaps capped at 15m) + **segments** (split on >2h idle). Wall-clock first→last is diagnostic only (resume / multi-day continue inflate it). `/goal` uses harness `elapsed_ms`, not session wall clock.
-  - User feed: `user_chars` = human typed+paste; `typed_chars` / `paste_chars` split on ``` fences. Protocol/agent rows on the user channel go to `session.injected` **per kind**, and **per provider** under `by_provider.*.session.injected` (Skill body, system-reminder subtypes, compact continuation, task-notification, harness role, user_info envelope).
+  - User feed: `user_chars` = countable input; `typed_chars` / `paste_chars` split on ``` fences. Protocol/agent rows go to `session.injected` **per kind/provider** under `by_provider.*.session.injected`; Codex `exec/subagent` input is excluded from human turns even when the transcript marks it `user.text`.
   - Keywords: jieba posseg + `stopwords_zh.txt` + synonyms (`keywords.example.json` / `~/.config/habit-weekly/keywords.json`) over cleaned feed with fences stripped; `session.keywords.top` only (no raw utterances).
   - Optional collectors (`habit_report/plugins/`): **auto-detect**. `--plugins auto|off|all|rime`.
   - Retired `~/.config/habit-weekly/git-churn.json` is ignored and reported in `notes`; old archived reports remain readable.
@@ -361,6 +357,7 @@ archive repo configured by `~/.config/habit-weekly/state.json` /
 (`reports/YYYY/`). Do not confuse with `coco-weekly-report` (business
 delivery / Feishu). **Not** linked by `scripts/dev/link-platform-skills.sh`
 (stays under this repo; needs co-located `habit-report.sh`).
+The cached last-week snapshot is rebuilt when the report schema version changes.
 
 Caveats: Claude transcripts follow upstream `cleanupPeriodDays` (see
 [`architecture.md`](./architecture.md#claude-transcript-retention-upstream));

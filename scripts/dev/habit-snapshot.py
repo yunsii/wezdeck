@@ -67,13 +67,22 @@ def last_week(today: date) -> tuple[date, date]:
     return end - timedelta(days=6), end
 
 
-def snapshot_matches(path: Path, start: date, end: date) -> bool:
+def snapshot_matches(
+    path: Path, start: date, end: date, schema_version: int | None = None
+) -> bool:
     try:
         report = json.loads(path.read_text(encoding="utf-8"))["report"]
-        return report["window"] == {
-            "start": start.isoformat(), "end": end.isoformat(),
-            "label": f"{start.isoformat()}→{end.isoformat()}",
-        }
+        return (
+            report["window"] == {
+                "start": start.isoformat(),
+                "end": end.isoformat(),
+                "label": f"{start.isoformat()}→{end.isoformat()}",
+            }
+            and (
+                schema_version is None
+                or report.get("schema_version") == schema_version
+            )
+        )
     except (OSError, ValueError, KeyError, TypeError):
         return False
 
@@ -84,14 +93,19 @@ def generate(repo: Path, directory: Path, today: date, archive: bool) -> None:
         ("14d", (today - timedelta(days=13), today)),
         ("last", last_week(today)),
     ]
+    current_schema_version: int | None = None
     for name, (start, end) in periods:
         target = directory / f"{name}.json"
-        if name == "last" and snapshot_matches(target, start, end):
+        if name == "last" and snapshot_matches(
+            target, start, end, current_schema_version
+        ):
             continue
         began = time.monotonic()
         report = run_report(
             repo, "--since", start.isoformat(), "--until", end.isoformat()
         )
+        if name == "this":
+            current_schema_version = report.get("schema_version")
         write_snapshot(repo, target, report)
         print(
             f"category=habit_snapshot event=generated period={name} "

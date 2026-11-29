@@ -73,6 +73,12 @@ def format_table(report: dict) -> str:
         f"unique_running_sids={conc.get('unique_running_sessions', 0)}  "
         f"ttl={conc.get('ttl_s', 1800)}s"
     )
+    lines.append(
+        f"  parallel_rate_pct={conc.get('parallel_rate_pct')}  "
+        f"avg_when_running={conc.get('avg_running_when_active')}  "
+        f"excluded_edges={conc.get('excluded_transitions', 0)}  "
+        f"event_days={','.join(conc.get('event_days') or []) or 'none'}"
+    )
     if conc.get("raw_sid_max_running") is not None:
         lines.append(
             f"  raw_sid_max_running={conc.get('raw_sid_max_running')}  "
@@ -300,6 +306,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--wezterm-log", default="")
     ap.add_argument("--runtime-log", default="")
+    ap.add_argument("--tmux-socket", default="", help="managed tmux socket override")
     ap.add_argument("--usage-json", default="")
     ap.add_argument("--claude-root", default="")
     ap.add_argument("--grok-root", default="")
@@ -347,6 +354,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.wezterm_log
             else [],
             "runtime_log": str(runtime_log) if args.runtime_log else None,
+            "tmux_socket": args.tmux_socket or None,
             "usage_json": str(usage_json) if usage_json else None,
             "roots": {k: str(v) if v else None for k, v in roots.items()},
         }
@@ -361,7 +369,8 @@ def main(argv: list[str] | None = None) -> int:
     concurrency: dict = {}
     if args.runtime_log and runtime_log.is_file():
         concurrency = analyze_concurrency(
-            runtime_log, start=start_day, end=end_day
+            runtime_log, start=start_day, end=end_day,
+            tmux_socket=args.tmux_socket or None,
         )
 
     hotkeys: dict = {}
@@ -375,7 +384,7 @@ def main(argv: list[str] | None = None) -> int:
         lifetime = lifetime_intensity(usage_json)
 
     report = {
-        "schema_version": 3,
+        "schema_version": 4,
         "generated_at": datetime.now(timezone.utc)
         .isoformat()
         .replace("+00:00", "Z"),

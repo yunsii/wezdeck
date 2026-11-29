@@ -92,7 +92,7 @@ R="$TOOL_HOME/run.sh"
 
 1. 一句话结论  
 2. WakaTime 时间投入（无 key 则降级说明）  
-3. Agent 并发（pane+TTL；raw_sid 仅诊断）  
+3. Agent 并发（正式 pane+TTL；并发时长占比及事件日期；raw_sid 仅诊断）
 4. Skill / CLI / MCP + 分 provider  
 5. Token / 费用（分 agent · 分模型；Claude `cost-state` / Grok `usage.json` / Codex `last_token_usage`）  
 6. CDP 验证→迭代（有则写）  

@@ -15,6 +15,8 @@ func TestHabitReportServesOnlySelectedFields(t *testing.T) {
 		"report": {
 			"generated_at": "2026-11-28T01:00:00Z",
 			"window": {"start": "2026-11-23", "end": "2026-11-28"},
+			"concurrency": {"max_running": 2, "parallel_rate_pct": 33.3,
+				"event_days": ["2026-11-28"], "excluded_transitions": 1},
 			"work_focus": {"ok": true, "commits": 10, "web_related": 8, "areas": {"web": 8}},
 			"plugins": {"git_churn": {
 				"ok": true, "roots": ["~/work"], "include_remote_hosts": ["cnb.cool"],
@@ -48,6 +50,10 @@ func TestHabitReportServesOnlySelectedFields(t *testing.T) {
 		strings.Contains(string(encoded), "output_scope") ||
 		strings.Contains(string(encoded), "cnb.cool") {
 		t.Fatalf("read summary exposed delivery statistics: %s", encoded)
+	}
+	if !strings.Contains(string(encoded), `"parallel_rate_pct":33.3`) ||
+		!strings.Contains(string(encoded), `"excluded_concurrency_events":1`) {
+		t.Fatalf("concurrency summary omitted: %s", encoded)
 	}
 
 	full, err := habitReport(json.RawMessage(`{"period":"this","include_markdown":true}`))

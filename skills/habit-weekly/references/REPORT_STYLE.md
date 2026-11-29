@@ -8,7 +8,7 @@
 2. **一句话结论**（BLUF，必须有；有 WakaTime 时可夹一句总时长；可夹活跃时长中位 / goal）  
 3. **关键指标**（结论后紧接；表列 KPI；详情列链到下文 `sec-*` 锚点，如 `sec-concurrency`）  
 4. **WakaTime 时间投入**（无 key / 拉取失败则降级说明，不删整段标题）  
-5. **Agent 并发**（pane+TTL；可提一句 raw_sid 虚高勿用）  
+5. **Agent 并发**（正式 tmux pane+TTL；并发率仅以观测到运行的时长为分母，列事件日期与排除调试边）
 6. **会话形态**（活跃时长/片段/投喂分桶/图链/Goal 工期/改写分布/常用关键词；**禁止**把墙钟当主指标；含 **按端协议注入表**）  
 7. **Token / 费用（分 agent · 分模型）**（Claude `cost-state.modelUsage` / Grok `usage.json` / Codex `last_token_usage`+`turn_context.model`；主读分端与分模型 USD + output/reasoning；`total` 含 cache 不作跨端主 KPI）  
 8. **Rime 上屏 × 前台/pane-focus**（可选插件；桶=`wezterm.agent.*` / `.shell`；另表 `by_process` 写 OS 进程名）  
@@ -24,7 +24,7 @@
 - 简体中文；标识符/命令保持原文  
 - 电报体：数字优先，少形容词  
 - 禁止「赋能 / 闭环 / 拉通 / 对齐」空话  
-- 并发只报 **pane-scoped max_running**；需要时括号注明 raw_sid_max 是诊断  
+- 并发主读 **pane-scoped max_running** 与并发时长占比；事件日期不等于完整日志覆盖，raw_sid_max 仅诊断
 - Skill 表最多 10 行；CLI 最多 6 行  
 - WakaTime 项目 / 语言最多 8 行；分类优先 Coding / AI Coding  
 - 「path:xxx」可写成 `xxx（路径推断）`，不要假装都是显式 Skill 工具  
