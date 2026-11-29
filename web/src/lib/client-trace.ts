@@ -7,6 +7,11 @@ import { buildId } from '#/lib/pwa'
 import { remoteLink } from '#/lib/remote-link'
 import { linkEventsSnapshot, rpcLatencySnapshot } from '#/lib/remote-link-trace'
 import { installLocalEvents, recordLocalEvent } from '#/lib/local-events'
+import {
+  chatTypingSnapshot,
+  recordChatTypingLayoutShift,
+  recordChatTypingLongtask,
+} from '#/lib/chat-typing-trace'
 
 type TraceEvent = { t: number; kind: string; data?: Record<string, unknown> }
 
@@ -238,8 +243,11 @@ export function installClientTrace() {
   try {
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries())
-        if (entry.duration >= 80)
-          trace('longtask', { ms: Math.round(entry.duration) })
+        if (entry.duration >= 80) {
+          const ms = Math.round(entry.duration)
+          recordChatTypingLongtask(ms)
+          trace('longtask', { ms })
+        }
     }).observe({ type: 'longtask', buffered: false })
   } catch {
     // not supported (Firefox, Safari): frame sampling still covers jank
@@ -249,6 +257,15 @@ export function installClientTrace() {
     new PerformanceObserver((list) => {
       for (const raw of list.getEntries()) {
         const entry = raw as LayoutShiftEntryLike
+        recordChatTypingLayoutShift(entry.value, () =>
+          Boolean(
+            entry.sources?.some(
+              (source) =>
+                source.node instanceof Element &&
+                source.node.closest('[data-testid=session-thread-scroll]'),
+            ),
+          ),
+        )
         if (entry.hadRecentInput || entry.value < 0.001) continue
         const now = performance.now()
         if (now - lastShiftAt < 250) continue
@@ -479,6 +496,7 @@ export function diagnosticsSnapshot(extra: Record<string, unknown> = {}) {
     scroller: scroller(),
     listScroller: listScroller(),
     renderedChat: renderedChat(),
+    chatTyping: chatTypingSnapshot(),
     colorScheme: matchMedia('(prefers-color-scheme: dark)').matches
       ? 'dark'
       : 'light',

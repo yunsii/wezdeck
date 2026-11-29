@@ -1,6 +1,7 @@
 // covers: web/src/features/chat-preload.ts web/src/features/chat-controls.tsx
 // covers: web/src/features/chat-landing.ts web/src/features/console-sessions.tsx
 // covers: web/src/features/chat-thread.tsx web/src/lib/session-cache.ts
+// covers: web/src/features/chat-typing-observer.ts web/src/lib/chat-typing-trace.ts
 import { chromium } from '@playwright/test'
 import type { Browser, BrowserContext } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -243,5 +244,78 @@ describe('Session scroll-up automatic preload and manual fallback', () => {
       .toBe(120)
     expect(beforeCalls).toEqual([60, 60])
     await context.close()
+  }, 60_000)
+
+  it('keeps a text-free typing anomaly from a long phone conversation', async () => {
+    const context = await browser.newContext({
+      viewport: { width: 348, height: 755 },
+      locale: 'zh-CN',
+      isMobile: true,
+      hasTouch: true,
+    })
+    const { beforeCalls } = await mockSessionRuntime(context, {
+      total: 598,
+      initialStart: 44,
+    })
+    const page = await context.newPage()
+    try {
+      await page.goto(`${base}/zh/console/sessions/preload-s1`)
+      await expect
+        .poll(() => page.locator('[data-msg]').count(), { timeout: 20_000 })
+        .toBe(554)
+      const input = page.locator('#session-composer')
+      await input.focus()
+      await page.waitForTimeout(850)
+      await page.evaluate(() => {
+        const scroller = document
+          .querySelector<HTMLElement>('[data-msg]')!
+          .closest<HTMLElement>('.overflow-y-auto')!
+        const box = scroller.getBoundingClientRect()
+        const anchor =
+          document
+            .elementFromPoint(
+              box.left + box.width / 2,
+              Math.min(box.bottom - 8, box.top + 24),
+            )
+            ?.closest<HTMLElement>('[data-msg]') ??
+          [...scroller.querySelectorAll<HTMLElement>('[data-msg]')].find(
+            (item) => item.getBoundingClientRect().bottom > box.top + 4,
+          )!
+        anchor.style.transform = 'translateY(12px)'
+      })
+      await input.fill('diagnostic-test-secret')
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      )
+      await page.evaluate(() => (document.activeElement as HTMLElement).blur())
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const entries = JSON.parse(
+              localStorage.getItem('wezdeck.chat-typing-anomalies') ?? '[]',
+            ) as Array<{
+              inputs: number
+              messages: number
+              unexpectedAnchorShiftPx: number
+            }>
+            return entries[0] ?? null
+          }),
+        )
+        .toMatchObject({
+          inputs: 1,
+          messages: 554,
+          unexpectedAnchorShiftPx: 12,
+        })
+      const stored = await page.evaluate(() =>
+        localStorage.getItem('wezdeck.chat-typing-anomalies'),
+      )
+      expect(stored).not.toContain('diagnostic-test-secret')
+      expect(beforeCalls).toEqual([])
+    } finally {
+      await context.close()
+    }
   }, 60_000)
 })

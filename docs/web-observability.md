@@ -31,6 +31,36 @@ transcript. Compare these stages with `wezdeck-wsl diag` when a message is
 missing. The local diagnostics page also reads the current `web-client.log`
 alongside the Windows and WSL logs.
 
+## Mobile typing stability
+
+On a phone, focusing the session composer starts a text-free `chat-typing`
+sample. The diagnostics snapshot includes `chatTyping.current` while focused
+and the last eight anomalous focus periods in `chatTyping.recent` (kept in
+browser storage for 24 hours, including across a reload). Each summary holds
+message count, input count, viewport and composer resize counts, unprompted
+scroll and visible-anchor displacement, frame gaps over 50 ms, long tasks over
+80 ms, and thread layout shifts including those after recent input. Gesture
+scrolls, new messages, and keyboard/composer resize settling are excluded from
+unexpected displacement. No keystrokes or message text are sampled.
+
+`chat-hold-result` records the keyboard-focus hold's scroll correction count,
+maximum and total correction, viewport sizes and longest frame gap. Its
+correction count and maximum also enter the persisted typing summary. A phone
+snapshot with `chatTyping.recent` can distinguish a scroll/geometry shift from
+a stalled main thread; stable geometry and frame timing still cannot prove or
+exclude a compositor-only pixel flash. This probe does not change pagination
+or scrolling behavior.
+
+```bash
+native/wezdeck-wsl/bin/wezdeck-wsl diag --wait 15 --reason '手机输入时消息区闪烁'
+snapshot=/absolute/path/from/diag-output
+jq '{chatTyping, holds: [.events[] | select(.kind == "chat-hold-result")]}' "$snapshot"
+```
+
+Use the snapshot path printed by `diag` as `snapshot`. A recent record is a
+signal to inspect, not proof of a painted flash; compare its route, build and
+time with the reported incident.
+
 ## Session return flicker
 
 Start with the page where it happened. Record the device, build, route,

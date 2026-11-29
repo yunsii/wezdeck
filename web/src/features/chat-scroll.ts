@@ -29,6 +29,7 @@ import {
 } from './chat-landing'
 import type { LandingTarget } from './chat-landing'
 import { BAR } from './chat-sticky'
+import { useChatTypingObserver } from './chat-typing-observer'
 
 export { useKeepPlace } from './chat-landing'
 
@@ -357,6 +358,7 @@ export function useChatScroll(
   syncing = false,
 ) {
   const wide = useIsWidePhoneFirst()
+  useChatTypingObserver(end, wide)
   const [pinned, setPinned] = useState(true)
   const pinnedRef = useRef(true)
   const landed = useRef(false)

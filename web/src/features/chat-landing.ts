@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 
 import { trace } from '#/lib/client-trace'
+import { recordChatHoldResult } from '#/lib/chat-typing-trace'
 import { BAR } from './chat-sticky'
 
 export const NEAR_BOTTOM = 48
@@ -301,14 +302,49 @@ export function useHoldBottomOnResize({
       if (holding.current) return
       holding.current = true
       trace('chat-hold', { why, ms })
-      const frame = () => {
+      const started = performance.now()
+      const startTop = el.scrollTop
+      const startHeight = el.clientHeight
+      const startViewport = window.visualViewport?.height ?? innerHeight
+      let lastFrame = 0
+      let corrections = 0
+      let maxDelta = 0
+      let totalDelta = 0
+      let maxGap = 0
+      const frame = (now: number) => {
+        if (lastFrame) maxGap = Math.max(maxGap, now - lastFrame)
+        lastFrame = now
         if (performance.now() >= holdUntil.current || !pinnedRef.current) {
           holding.current = false
+          const result = {
+            why,
+            durationMs: Math.round(now - started),
+            corrections,
+            maxDeltaPx: Math.round(maxDelta),
+            totalDeltaPx: Math.round(totalDelta),
+            maxFrameGapMs: Math.round(maxGap),
+            startTop: Math.round(startTop),
+            endTop: Math.round(el.scrollTop),
+            startHeight,
+            endHeight: el.clientHeight,
+            startViewport: Math.round(startViewport),
+            endViewport: Math.round(
+              window.visualViewport?.height ?? innerHeight,
+            ),
+          }
+          recordChatHoldResult(result)
+          trace('chat-hold-result', result)
           return
         }
         if (!touching.current) {
           const target = bottomOf(el)
-          if (Math.abs(target - el.scrollTop) > 1) el.scrollTop = target
+          const delta = Math.abs(target - el.scrollTop)
+          if (delta > 1) {
+            corrections += 1
+            maxDelta = Math.max(maxDelta, delta)
+            totalDelta += delta
+            el.scrollTop = target
+          }
         }
         requestAnimationFrame(frame)
       }
