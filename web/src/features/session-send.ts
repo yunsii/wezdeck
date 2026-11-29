@@ -26,7 +26,11 @@ import { createRunSessionAction } from './session-run-action'
 import type { WriteRunner } from './session-run-action'
 import { createPendingBubbleProps } from './session-pending-props'
 import { usePendingBubbles, usePendingVersion } from './session-pending-store'
-import { useNavigateToSession } from './session-follow'
+import {
+  clearLocallyStartedNewConversation,
+  markLocallyStartedNewConversation,
+  useNavigateToSession,
+} from './session-follow'
 import {
   commandOf,
   createResolvePrompt,
@@ -403,19 +407,50 @@ export function useSessionWrites(
       opts,
     })
 
-  const send = (message: Outgoing) =>
-    createSendMessage({
-      target: id,
-      message,
-      baseline: currentBaseline(),
-      client,
-      patch,
-      write,
-      follow,
-      commandSentToast: (command) => toast(t`Command sent: ${command}`),
-      submitFailedMessage: (op_id) =>
-        t`The message was pasted, but tmux could not press Enter. Check the terminal input before retrying. Diagnostic ID: ${op_id}`,
-    })
+  const send = async (message: Outgoing) => {
+    const newConversation = message.text.trim() === '/new'
+    const started = performance.now()
+    const toastId = newConversation
+      ? toast.loading(t`A new conversation is starting in this agent`)
+      : undefined
+    if (newConversation) markLocallyStartedNewConversation(id)
+    let accepted: boolean
+    try {
+      accepted = await createSendMessage({
+        target: id,
+        message,
+        baseline: currentBaseline(),
+        client,
+        patch,
+        write,
+        follow,
+        commandSentToast: (command) => {
+          if (!newConversation) toast(t`Command sent: ${command}`)
+        },
+        submitFailedMessage: (op_id) =>
+          t`The message was pasted, but tmux could not press Enter. Check the terminal input before retrying. Diagnostic ID: ${op_id}`,
+      })
+    } catch (error) {
+      if (toastId !== undefined) {
+        clearLocallyStartedNewConversation(id)
+        toast.error(t`Could not start a new conversation`, { id: toastId })
+      }
+      throw error
+    }
+    if (toastId !== undefined) {
+      if (accepted) toast.success(t`New conversation started`, { id: toastId })
+      else {
+        clearLocallyStartedNewConversation(id)
+        toast.error(t`Could not start a new conversation`, { id: toastId })
+      }
+      trace('session-restart', {
+        action: 'new',
+        stage: accepted ? 'ready' : 'failed',
+        duration_ms: Math.round(performance.now() - started),
+      })
+    }
+    return accepted
+  }
   /** drop a bubble (a lost or failed one the user gave up on) */
   const dismiss = (item: Pending) => {
     if (item.deferredId) {

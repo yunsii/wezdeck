@@ -323,7 +323,8 @@ async function followsNewSession(
   const before = await queued()
   await page.getByLabel('发给 Agent 的消息').fill('/new')
   await page.getByRole('button', { name: '发送', exact: true }).click()
-  await page.getByText('已发送命令 /new').waitFor({ timeout: 10_000 })
+  await page.getByText('新对话已开始').waitFor({ timeout: 10_000 })
+  expect(await page.getByText('已发送命令 /new').count()).toBe(0)
   expect(await queued()).toBe(before)
   const pane = tmux('display-message', '-p', '-t', 'demo', '#{pane_id}').trim()
   writeFileSync(
@@ -344,6 +345,7 @@ async function followsNewSession(
     }),
   )
   await page.waitForURL('**/console/sessions/demo-next', { timeout: 20_000 })
+  expect(await page.getByText('这个窗格已切换会话，已跟过去').count()).toBe(0)
   await expect
     .poll(() =>
       page.getByTestId('session-title').getAttribute('data-session-id'),

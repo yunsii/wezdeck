@@ -189,6 +189,12 @@ icons. The list rows and the session header share them.
 
 ## Optimistic overlay settlement
 
+Web `/new` shows one toast from confirmation through the host write and
+session prefetch: it starts as a loading state and updates in place on success
+or failure. A follow initiated by that write does not add another toast;
+cross-device follows still announce the switch. The client traces the
+operation duration under `session-restart` (`action=new`).
+
 Read-time optimistic overlays (`optimistic-state.ts`, `optimistic-state-project.ts`,
 `optimistic-tickets.ts`) project state across separate TanStack Query caches (list
 and detail) via `useSyncExternalStore`. To prevent single-frame tearing and

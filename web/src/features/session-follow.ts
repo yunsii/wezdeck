@@ -20,6 +20,7 @@ import { detailKey } from './session-detail-read'
 import { transferPending } from './session-send'
 
 const toasted = new Set<string>()
+const locallyStartedNew = new Map<string, number>()
 /** Session ids this page already left via an auto-follow (cycle break). */
 const leftViaFollow = new Set<string>()
 const warming = new Map<string, Promise<void>>()
@@ -46,8 +47,23 @@ export function canFollowSession(
 /** Test helper: clear module follow state between cases. */
 export function resetSessionFollowState() {
   toasted.clear()
+  locallyStartedNew.clear()
   leftViaFollow.clear()
   warming.clear()
+}
+
+export function markLocallyStartedNewConversation(id: string) {
+  locallyStartedNew.set(id, Date.now())
+}
+
+export function clearLocallyStartedNewConversation(id: string) {
+  locallyStartedNew.delete(id)
+}
+
+export function consumeLocallyStartedNewConversation(id: string) {
+  const started = locallyStartedNew.get(id)
+  locallyStartedNew.delete(id)
+  return started !== undefined && Date.now() - started < 120_000
 }
 
 export function isPendingResolution(from: string, to: string) {
@@ -130,7 +146,13 @@ export function useNavigateToSession() {
           const resolvingPending = isPendingResolution(from, to)
           if (resolvingPending) transferPending(from, to)
           const first = !toasted.has(key)
-          if (first && !resolvingPending) {
+          const locallyStarted = consumeLocallyStartedNewConversation(from)
+          if (
+            first &&
+            !resolvingPending &&
+            source !== 'write' &&
+            !locallyStarted
+          ) {
             toasted.add(key)
             toast(t`This pane switched sessions`)
           }

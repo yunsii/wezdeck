@@ -262,7 +262,7 @@ msgstr "7 d"
 msgid "7-day limit"
 msgstr "7-day limit"
 
-#: src/features/session-restart.tsx:139
+#: src/features/session-restart.tsx:140
 msgid "A blank agent process and conversation (Ctrl+Shift+n)"
 msgstr "A blank agent process and conversation (Ctrl+Shift+n)"
 
@@ -270,7 +270,7 @@ msgstr "A blank agent process and conversation (Ctrl+Shift+n)"
 msgid "A direct WebRTC link skips the relay entirely and costs nothing."
 msgstr "A direct WebRTC link skips the relay entirely and costs nothing."
 
-#: src/features/session-restart.tsx:51
+#: src/features/session-restart.tsx:52
 msgid "A fresh conversation is starting"
 msgstr "A fresh conversation is starting"
 
@@ -298,7 +298,7 @@ msgstr "A message sent mid-turn"
 msgid "A multi-repo fanout proposal is waiting for your approval."
 msgstr "A multi-repo fanout proposal is waiting for your approval."
 
-#: src/features/session-restart.tsx:49
+#: src/features/session-send.ts:414
 msgid "A new conversation is starting in this agent"
 msgstr "A new conversation is starting in this agent"
 
@@ -894,7 +894,7 @@ msgstr "cancel"
 #: src/features/session-delete.tsx:175
 #: src/features/session-handoff.tsx:278
 #: src/features/session-purpose.tsx:115
-#: src/features/session-restart.tsx:90
+#: src/features/session-restart.tsx:91
 #: src/features/session-worktree-lifecycle.tsx:87
 #: src/features/ticket-info.tsx:214
 #: src/features/ticket-proposals.tsx:338
@@ -1125,7 +1125,7 @@ msgstr "Command"
 msgid "Command output"
 msgstr "Command output"
 
-#: src/features/session-send.ts:415
+#: src/features/session-send.ts:428
 msgid "Command sent: {command}"
 msgstr "Command sent: {command}"
 
@@ -1470,6 +1470,11 @@ msgstr "Could not read the sources: {errorText}"
 #: src/features/session-pin.tsx:98
 msgid "Could not save session pin"
 msgstr "Could not save session pin"
+
+#: src/features/session-send.ts:436
+#: src/features/session-send.ts:444
+msgid "Could not start a new conversation"
+msgstr "Could not start a new conversation"
 
 #: src/features/console-usage.tsx:147
 msgid "Counted: {other} calls + {wsIn} incoming WebSocket messages ÷ 20 (≈ {billable}); {wsOut} outgoing messages are free."
@@ -1842,7 +1847,7 @@ msgstr "Enabled on this computer: writes go through the local Runtime, with no d
 msgid "Enabling…"
 msgstr "Enabling…"
 
-#: src/features/session-restart.tsx:79
+#: src/features/session-restart.tsx:80
 msgid "End this agent process and start a blank conversation in the same pane (the desk's Ctrl+Shift+n). The current conversation is kept: Resume a conversation finds it."
 msgstr "End this agent process and start a blank conversation in the same pane (the desk's Ctrl+Shift+n). The current conversation is kept: Resume a conversation finds it."
 
@@ -2357,7 +2362,7 @@ msgstr "interrupt"
 msgid "Interrupt"
 msgstr "Interrupt"
 
-#: src/features/session-send.ts:389
+#: src/features/session-send.ts:393
 msgid "Interrupt sent, but the agent has not confirmed it."
 msgstr "Interrupt sent, but the agent has not confirmed it."
 
@@ -2833,18 +2838,22 @@ msgstr "Net diff (d)"
 msgid "Network and remote control"
 msgstr "Network and remote control"
 
-#: src/features/session-restart.tsx:62
-#: src/features/session-restart.tsx:144
+#: src/features/session-restart.tsx:63
+#: src/features/session-restart.tsx:145
 msgid "New agent process"
 msgstr "New agent process"
 
-#: src/features/session-restart.tsx:60
+#: src/features/session-restart.tsx:61
 msgid "New conversation"
 msgstr "New conversation"
 
-#: src/features/session-restart.tsx:125
+#: src/features/session-restart.tsx:126
 msgid "New conversation (/new)"
 msgstr "New conversation (/new)"
+
+#: src/features/session-send.ts:441
+msgid "New conversation started"
+msgstr "New conversation started"
 
 #: src/features/console-keys.tsx:110
 msgid "New line"
@@ -4049,13 +4058,13 @@ msgstr "Resource monitor is stale"
 msgid "Resources"
 msgstr "Resources"
 
-#: src/features/session-restart.tsx:101
-#: src/features/session-restart.tsx:110
+#: src/features/session-restart.tsx:102
+#: src/features/session-restart.tsx:111
 msgid "Restart"
 msgstr "Restart"
 
-#: src/features/session-restart.tsx:63
-#: src/features/session-restart.tsx:163
+#: src/features/session-restart.tsx:64
+#: src/features/session-restart.tsx:164
 msgid "Restart session"
 msgstr "Restart session"
 
@@ -4063,11 +4072,11 @@ msgstr "Restart session"
 msgid "Restart the agent and resume this conversation"
 msgstr "Restart the agent and resume this conversation"
 
-#: src/features/session-restart.tsx:158
+#: src/features/session-restart.tsx:159
 msgid "Restart the agent in this pane (Alt+R or Alt+F5 on web, F5 at the desk)"
 msgstr "Restart the agent in this pane (Alt+R or Alt+F5 on web, F5 at the desk)"
 
-#: src/features/session-restart.tsx:80
+#: src/features/session-restart.tsx:81
 msgid "Restart this session's pane on the computer; the agent resumes this conversation (the desk's F5)."
 msgstr "Restart this session's pane on the computer; the agent resumes this conversation (the desk's F5)."
 
@@ -4770,7 +4779,7 @@ msgctxt "git"
 msgid "Staged"
 msgstr "Staged"
 
-#: src/features/session-restart.tsx:101
+#: src/features/session-restart.tsx:102
 msgid "Start"
 msgstr "Start"
 
@@ -4778,7 +4787,7 @@ msgstr "Start"
 msgid "Start /new in the current agent"
 msgstr "Start /new in the current agent"
 
-#: src/features/session-restart.tsx:120
+#: src/features/session-restart.tsx:121
 msgid "Start /new in the current agent (Ctrl+N)"
 msgstr "Start /new in the current agent (Ctrl+N)"
 
@@ -4795,7 +4804,7 @@ msgstr "Start a blank agent process in this pane"
 msgid "start a fresh conversation"
 msgstr "start a fresh conversation"
 
-#: src/features/session-restart.tsx:77
+#: src/features/session-restart.tsx:78
 msgid "Start a new conversation in the current agent without restarting its process. The current conversation stays available in Resume."
 msgstr "Start a new conversation in the current agent without restarting its process. The current conversation stays available in Resume."
 
@@ -4803,7 +4812,7 @@ msgstr "Start a new conversation in the current agent without restarting its pro
 msgid "Start agent"
 msgstr "Start agent"
 
-#: src/features/session-restart.tsx:101
+#: src/features/session-restart.tsx:102
 msgid "Start fresh"
 msgstr "Start fresh"
 
@@ -5134,11 +5143,11 @@ msgstr "The local Runtime restarted (about {gone} s without it)"
 msgid "The local Runtime started a few minutes ago (a runtime sync restarts it)"
 msgstr "The local Runtime started a few minutes ago (a runtime sync restarts it)"
 
-#: src/features/session-send.ts:417
+#: src/features/session-send.ts:431
 msgid "The message was pasted, but tmux could not press Enter. Check the terminal input before retrying. Diagnostic ID: {op_id}"
 msgstr "The message was pasted, but tmux could not press Enter. Check the terminal input before retrying. Diagnostic ID: {op_id}"
 
-#: src/features/session-restart.tsx:52
+#: src/features/session-restart.tsx:53
 msgid "The pane is restarting; the agent resumes in a moment"
 msgstr "The pane is restarting; the agent resumes in a moment"
 
@@ -5234,7 +5243,7 @@ msgstr "This list of shortcuts"
 msgid "This page hit a rendering error. The rest of the console is still available."
 msgstr "This page hit a rendering error. The rest of the console is still available."
 
-#: src/features/session-follow.ts:135
+#: src/features/session-follow.ts:157
 msgid "This pane switched sessions"
 msgstr "This pane switched sessions"
 
@@ -5478,7 +5487,7 @@ msgid "Turn finished: review before sending"
 msgstr "Turn finished: review before sending"
 
 #: src/features/session-detail-parts.tsx:96
-#: src/features/session-send.ts:387
+#: src/features/session-send.ts:391
 msgid "Turn interrupted"
 msgstr "Turn interrupted"
 

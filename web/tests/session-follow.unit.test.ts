@@ -3,8 +3,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   canFollowSession,
+  clearLocallyStartedNewConversation,
+  consumeLocallyStartedNewConversation,
   isConsistentListRedirect,
   isPendingResolution,
+  markLocallyStartedNewConversation,
   resetSessionFollowState,
   sessionIdFromPath,
 } from '#/features/session-follow'
@@ -43,6 +46,22 @@ describe('session follow path', () => {
     expect(sessionIdFromPath('/console/sessions/demo-next')).toBe('demo-next')
     expect(sessionIdFromPath('/zh/console/sessions')).toBeUndefined()
     expect(sessionIdFromPath('/zh/console/collab/t1')).toBeUndefined()
+  })
+})
+
+describe('local new conversation feedback', () => {
+  afterEach(() => resetSessionFollowState())
+
+  it('consumes the initiating page marker once when the session follows', () => {
+    markLocallyStartedNewConversation('old')
+    expect(consumeLocallyStartedNewConversation('old')).toBe(true)
+    expect(consumeLocallyStartedNewConversation('old')).toBe(false)
+  })
+
+  it('does not suppress a later external follow after a failed write', () => {
+    markLocallyStartedNewConversation('old')
+    clearLocallyStartedNewConversation('old')
+    expect(consumeLocallyStartedNewConversation('old')).toBe(false)
   })
 })
 

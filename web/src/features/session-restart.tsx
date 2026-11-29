@@ -43,13 +43,14 @@ export function RestartActions({
       trace('session-restart', { action: asking, agent })
       setAsking(null)
       onDone()
-      if (await (asking === 'new' ? onNewConversation() : onRestart(fresh)))
+      if (
+        (await (asking === 'new' ? onNewConversation() : onRestart(fresh))) &&
+        asking !== 'new'
+      )
         toast(
-          asking === 'new'
-            ? t`A new conversation is starting in this agent`
-            : fresh
-              ? t`A fresh conversation is starting`
-              : t`The pane is restarting; the agent resumes in a moment`,
+          fresh
+            ? t`A fresh conversation is starting`
+            : t`The pane is restarting; the agent resumes in a moment`,
         )
     }
     return (
