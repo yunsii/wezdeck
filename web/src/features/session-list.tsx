@@ -163,17 +163,6 @@ function SessionListControls({
   )
 }
 
-function SessionDesktopHead({ title }: { title: React.ReactNode }) {
-  return (
-    <div
-      data-testid="session-desktop-head"
-      className="hidden min-w-0 items-center gap-2 border-b border-brand-edge px-[var(--page-x)] py-2.5 md:flex"
-    >
-      {title}
-    </div>
-  )
-}
-
 function SessionTitle() {
   const { t } = useLingui()
   return (
@@ -479,7 +468,6 @@ export function SessionList({
   return (
     <div className="flex min-h-full w-full flex-1 flex-col bg-brand-surface">
       <h1 className="sr-only">{t({ message: 'Sessions', context: 'nav' })}</h1>
-      <SessionDesktopHead title={title} />
       <StickyBar className="top-0 mx-0 my-0 border-b border-brand-edge bg-brand-surface/95 px-3 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2">
         <div className="flex min-w-0 items-center gap-2">
           <SessionListControls
