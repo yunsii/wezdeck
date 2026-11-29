@@ -377,6 +377,9 @@ already carries the fingerprint (and `build.sh` skips a current relay).
 rebuilds `web/dist` in place under the same fingerprint, and a running
 preview kept rendering the old bundle's script name — a 500 on every page
 until restarted.
+The stack and affected-test runner use Vite's config runner so a linked
+worktree can reuse the primary checkout's read-only `node_modules` without
+writing `.vite-temp`.
 
 **Run what the change can break, not every suite**:
 `scripts/dev/web-affected-tests.sh [--run] [--base REF] [FILE...]` takes the
@@ -419,6 +422,32 @@ fixed: screenshots and single assertions missed a 70 ms solid-blue row, a
 frame at the old scroll offset and a Loading… frame (2026-11-24); reverting
 the bar fix makes it report `row-fill` and `pixels` on every press.
 
+For agent-session lifecycle changes, run
+`scripts/dev/session-lifecycle-check.sh --out /tmp/wezdeck-lifecycle`.
+It gives new-session, fresh-process, group-switch, deletion, stable navigation,
+pin, send settlement, and optimistic settlement their own test stacks, then runs
+the painted-frame switch probe. `summary.json` links each result to its log;
+failed stacks remain for diagnosis. The new-session and fresh-process tests
+also sample the route, selected row, and detail header after each paint
+opportunity, rejecting blank or mismatched detail frames. `--quick --no-visual`
+runs the first four checks; the release smoke stage runs that subset when
+session lifecycle sources change and stores its report under the release run.
+For the dedicated six-driver debug worktree, run
+`scripts/dev/session-lifecycle-live-check.sh --worktree /absolute/path`.
+This read-only check compares the Runtime profile registry and session list
+with tmux's actual pane command and cwd, requiring one distinct session and
+pane per driver and a common nonempty Web group name. It prints a JSON result
+with each mapping; it does not send messages to the live agents.
+The host also checks an attention entry's tmux session against the pane's
+actual session before listing it or accepting a write. This prevents old
+test entries that reused a live pane number from appearing as real chats.
+Hook tests explicitly bind their attention file to a temporary directory;
+an inherited `WEZDECK_ATTENTION_STATE_PATH` must not redirect fixtures into
+the live Windows runtime state.
+When deleting the selected session, the page warms a remaining session in
+the same worktree and navigates directly to it. It falls back to another
+worktree only after the group is empty, and to the list when none remain.
+
 ## Operate
 
 ```bash
@@ -450,6 +479,7 @@ primary `master`. The pipeline splits into three stages:
    an isolated `:3019` stack checks login, session reads, and receipt of
    submitted messages and confirmation keys by the process inside tmux).
    Relay changes also run the read-only client and partial-send retry tests.
+   Session lifecycle changes also run the isolated quick lifecycle checks.
    The gate aborts deployment on failure. The release then deploys
    only changed `relay`/`web`, verifies the public site with a live canary
    probe (`build.json` up to 20 s, HTML + entry JS up to 6×, `/relay/health`

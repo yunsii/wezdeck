@@ -9,9 +9,11 @@ import { Sheet } from '#/components/ui/sheet'
 import { forgetOpened } from '#/lib/last-opened'
 import { useLocale } from '#/lib/locale-context'
 import { hostWrite } from '#/lib/runtime-client'
+import { detailKey, readDetail } from './session-detail-read'
 import {
   LAST_SESSION_KEY,
   hideDeletedSessions,
+  nextSessionAfterDelete,
   sessionDeleteKey,
 } from './session-delete-state'
 import type {
@@ -23,7 +25,10 @@ import type { SessionCard } from './session-card'
 
 type DeleteTarget = Pick<SessionCard, 'id' | 'title' | 'agent'> & {
   readOnly?: boolean
+  worktree?: string
 }
+
+const sessionsKey = ['remote', 'sessions']
 
 export function useDeleteSession() {
   const { t } = useLingui()
@@ -36,6 +41,17 @@ export function useDeleteSession() {
     options?: { force?: boolean }
   }>()
   const [open, setOpen] = useState(false)
+  const nextSession = (session: DeleteTarget) =>
+    nextSessionAfterDelete(
+      client.getQueryData<SessionsReply>(sessionsKey)?.sessions ?? [],
+      session,
+    )
+  const warmSession = (id: string) =>
+    client.prefetchQuery({
+      queryKey: detailKey(id),
+      queryFn: () => readDetail(client, id),
+      staleTime: 10_000,
+    })
   const goToSession = (id: string) =>
     void navigate({
       to: '/{-$locale}/console/sessions/$id',
@@ -60,10 +76,9 @@ export function useDeleteSession() {
         )
         return
       }
-      const key = ['remote', 'sessions']
-      await client.cancelQueries({ queryKey: key })
+      await client.cancelQueries({ queryKey: sessionsKey })
       client.setQueryData<SessionsReply>(
-        key,
+        sessionsKey,
         (data) => data && hideDeletedSessions(data, new Set([id])),
       )
       const messages: Record<string, string> = {
@@ -81,7 +96,7 @@ export function useDeleteSession() {
       })
     },
     onSettled: () => {
-      void client.invalidateQueries({ queryKey: ['remote', 'sessions'] })
+      void client.invalidateQueries({ queryKey: sessionsKey })
     },
   })
   const confirm = () => {
@@ -99,11 +114,20 @@ export function useDeleteSession() {
     mutation.mutate({ id: session.id, force: options?.force })
     forgetOpened(LAST_SESSION_KEY, session.id)
     if (selected) {
-      void navigate({
-        to: '/{-$locale}/console/sessions',
-        params: { locale: locale === 'en' ? undefined : locale },
-        replace: true,
-      })
+      const next = nextSession(session)
+      if (next) {
+        void navigate({
+          to: '/{-$locale}/console/sessions/$id',
+          params: { locale: locale === 'en' ? undefined : locale, id: next },
+          replace: true,
+        })
+      } else {
+        void navigate({
+          to: '/{-$locale}/console/sessions',
+          params: { locale: locale === 'en' ? undefined : locale },
+          replace: true,
+        })
+      }
     }
   }
   const title = request?.session.title || request?.session.agent || ''
@@ -119,6 +143,8 @@ export function useDeleteSession() {
     ) => {
       setRequest({ session, selected, options })
       setOpen(true)
+      const next = selected && nextSession(session)
+      if (next) void warmSession(next)
     },
     confirmation: request ? (
       <Sheet

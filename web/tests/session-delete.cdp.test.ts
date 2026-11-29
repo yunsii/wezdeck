@@ -1,11 +1,21 @@
 // covers: web/src/features/session-delete.tsx web/src/features/session-delete-state.ts
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import {
+  mkdtempSync,
+  mkdirSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium, devices } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import {
+  finishSessionLifecycleFrames,
+  startSessionLifecycleFrames,
+} from './session-lifecycle-frames'
 
 // Delete confirmation sheet button layout: full-width stacked on phones
 // (destructive action above a bordered Cancel key, >= 44px touch targets) and
@@ -18,7 +28,12 @@ const repo = join(import.meta.dirname, '..', '..')
 
 describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
   let browser: Browser
-  const socket = join(mkdtempSync(join(tmpdir(), 'wd-del-')), 'sock')
+  const socketDir = mkdtempSync(join(tmpdir(), 'wd-del-'))
+  const socket = join(socketDir, 'sock')
+  const cleanRepo = mkdtempSync(join(tmpdir(), 'wd-del-repo-'))
+  const runId = Date.now().toString(36)
+  const layoutId = `delete-layout-${runId}`
+  const liveId = `delete-live-${runId}`
   const tmux = (...args: Array<string>) =>
     execFileSync('tmux', ['-S', socket, ...args])
       .toString()
@@ -26,12 +41,32 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
 
   beforeAll(async () => {
     tmux('new-session', '-d', '-s', 'del1', '-x', '100', '-y', '20', 'cat')
+    execFileSync('git', ['init', '-q', cleanRepo])
+    const bin = join(cleanRepo, 'bin')
+    mkdirSync(bin)
+    symlinkSync(
+      execFileSync('which', ['sleep']).toString().trim(),
+      join(bin, 'claude'),
+    )
+    tmux(
+      'new-session',
+      '-d',
+      '-s',
+      'del2',
+      '-c',
+      cleanRepo,
+      '-x',
+      '100',
+      '-y',
+      '20',
+      `${join(bin, 'claude')} 600`,
+    )
     writeFileSync(
       attention,
       JSON.stringify({
         entries: {
-          'delete-layout': {
-            session_id: 'delete-layout',
+          [layoutId]: {
+            session_id: layoutId,
             tmux_socket: socket,
             tmux_session: 'del1',
             tmux_pane: tmux(
@@ -43,7 +78,22 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
             ),
             status: 'idle',
             agent_name: 'codex',
-            tmux_window_name: 'delete-layout',
+            tmux_window_name: layoutId,
+            ts: Date.now(),
+          },
+          [liveId]: {
+            session_id: liveId,
+            tmux_socket: socket,
+            tmux_session: 'del2',
+            tmux_pane: tmux(
+              'display-message',
+              '-p',
+              '-t',
+              'del2',
+              '#{pane_id}',
+            ),
+            status: 'idle',
+            agent_name: 'claude',
             ts: Date.now(),
           },
         },
@@ -56,9 +106,11 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
   afterAll(async () => {
     await browser.close()
     tmux('kill-server')
+    rmSync(socketDir, { recursive: true, force: true })
+    rmSync(cleanRepo, { recursive: true, force: true })
   })
 
-  const approveAndOpenDeleteSheet = async (page: Page) => {
+  const approveAndOpenDeleteSheet = async (page: Page, session = layoutId) => {
     await page.goto(`${base}/zh/console/me/writing?remote=1#pair=${token}`)
     await page.locator('main[data-remote-mode]').waitFor({ timeout: 20_000 })
     await page.getByRole('button', { name: '申请授权' }).click()
@@ -73,7 +125,7 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
     await page.getByRole('button', { name: '重新检查' }).click()
     await page.getByText(/^已获批。/).waitFor({ timeout: 15_000 })
 
-    await page.goto(`${base}/zh/console/sessions/delete-layout`)
+    await page.goto(`${base}/zh/console/sessions/${session}`)
     await page.getByTestId('session-title').click()
     const info = page.getByTestId('session-info')
     await info.waitFor({ timeout: 15_000 })
@@ -153,8 +205,11 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
     const sheet = await approveAndOpenDeleteSheet(page)
     await sheet.getByRole('button', { name: '取消' }).click()
     await page.goto(`${base}/zh/console/sessions`)
-    await page.locator('[data-session=delete-layout]').waitFor()
-    await page.getByTestId('chat-row-menu').click({ button: 'right' })
+    await page.locator(`[data-session="${layoutId}"]`).waitFor()
+    await page
+      .getByTestId('chat-row-menu')
+      .filter({ has: page.locator(`[data-session="${layoutId}"]`) })
+      .click({ button: 'right' })
     const items = page
       .getByTestId('chat-row-context-menu')
       .getByRole('menuitem')
@@ -165,4 +220,30 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
     expect(icons.every((count) => count === 1)).toBe(true)
     await context.close()
   })
+
+  it('deletes the agent and settles on a remaining session without a blank frame', async () => {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      locale: 'zh-CN',
+    })
+    const page = await context.newPage()
+    const sheet = await approveAndOpenDeleteSheet(page, liveId)
+    const pane = tmux('display-message', '-p', '-t', 'del2', '#{pane_id}')
+    await startSessionLifecycleFrames(page)
+    await sheet.getByRole('button', { name: '删除会话' }).click()
+    await page.waitForURL(`**/console/sessions/${layoutId}`, {
+      timeout: 20_000,
+    })
+    await page.getByTestId('session-header').waitFor()
+    await expect
+      .poll(() => page.locator(`[data-session="${liveId}"]`).count())
+      .toBe(0)
+    await expect
+      .poll(() =>
+        tmux('list-panes', '-a', '-F', '#{pane_id}').split('\n').includes(pane),
+      )
+      .toBe(false)
+    expect(await finishSessionLifecycleFrames(page)).toEqual([])
+    await context.close()
+  }, 45_000)
 })

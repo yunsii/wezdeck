@@ -124,7 +124,7 @@ if ((go)); then
   (cd native/wezdeck-wsl && PATH="$HOME/.local/go/bin:$PATH" go test ./...)
 fi
 if ((${#unit[@]})); then
-  (cd web && corepack pnpm exec vitest related --run --config vitest.unit.config.ts \
+  (cd web && corepack pnpm exec vitest related --run --configLoader runner --config vitest.unit.config.ts \
     --passWithNoTests "${unit[@]}")
 fi
 if ((${#selected[@]})); then
@@ -133,14 +133,14 @@ if ((${#selected[@]})); then
   rel=()
   for t in "${selected[@]}"; do rel+=("${t#web/}"); done
   log="$(mktemp)"
-  if ! (cd web && corepack pnpm exec vitest run --config vitest.cdp.config.ts "${rel[@]}") 2>&1 | tee "$log"; then
+  if ! (cd web && corepack pnpm exec vitest run --configLoader runner --config vitest.cdp.config.ts "${rel[@]}") 2>&1 | tee "$log"; then
     # WSL mirrored networking flaps adapters (docs/diagnostics.md open
     # question 30): Chromium drops loads with ERR_NETWORK_CHANGED. Only then,
     # rerun just the failed files once; any other failure stands.
     mapfile -t failed < <(sed -n 's/^ *FAIL  *\(tests\/[^ ]*\.cdp\.test\.ts\).*/\1/p' "$log" | sort -u)
     if grep -q 'ERR_NETWORK_CHANGED' "$log" && ((${#failed[@]})); then
       echo "cdp: retrying ${failed[*]} once (ERR_NETWORK_CHANGED: the network flapped)"
-      (cd web && corepack pnpm exec vitest run --config vitest.cdp.config.ts "${failed[@]}") || { rm -f "$log"; exit 1; }
+      (cd web && corepack pnpm exec vitest run --configLoader runner --config vitest.cdp.config.ts "${failed[@]}") || { rm -f "$log"; exit 1; }
     else
       rm -f "$log"
       exit 1

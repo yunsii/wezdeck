@@ -330,7 +330,7 @@ FAKE
   web_id="$("$REPO/scripts/dev/source-fingerprint.sh" web)"
   if [[ "$(built_web_id)" != "$web_id" ]]; then
     (cd "$REPO/web" && WEZDECK_BUILD_ID="$web_id" \
-      corepack pnpm exec vite build >"$STATE/build.log" 2>&1)
+      corepack pnpm exec vite build --configLoader runner >"$STATE/build.log" 2>&1)
   fi
   for d in "$REPO/web/dist/server" "$REPO/web/dist/wezdeck_relay_do"; do
     [[ -d "$d" ]] || continue

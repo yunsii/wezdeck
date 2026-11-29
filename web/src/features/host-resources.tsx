@@ -168,7 +168,7 @@ function DiskVolumeTile({
   id: 'system-disk' | 'wsl-disk'
   label: string
   value?: Volume
-  resources?: Resources
+  resources?: Partial<Resources>
   fresh: boolean
 }) {
   const { t } = useLingui()
@@ -237,7 +237,8 @@ export function HostResources() {
       device.state === 'approved')
   const resources = useQuery({
     queryKey: ['host.resources'],
-    queryFn: async () => (await hostRead('host.resources')) as Resources,
+    queryFn: async () =>
+      (await hostRead('host.resources')) as Partial<Resources>,
     enabled: reachable,
     refetchInterval: 15_000,
     retry: false,
@@ -256,7 +257,7 @@ export function HostResources() {
     data?.sampled_at && now - data.sampled_at < 13 * 60_000,
   )
   const memoryFresh = Boolean(
-    data?.memory.sampled_at && now - data.memory.sampled_at < 90_000,
+    data?.memory?.sampled_at && now - data.memory.sampled_at < 90_000,
   )
   const volumes: Array<{
     id: 'system-disk' | 'wsl-disk'
@@ -311,10 +312,10 @@ export function HostResources() {
             {t`WSL CPU load`}
           </div>
           <div
-            className={`text-body tabular-nums ${data?.memory.load_level === 'crit' ? 'text-brand-error' : data?.memory.load_level === 'warn' ? 'text-brand-waiting' : ''}`}
+            className={`text-body tabular-nums ${data?.memory?.load_level === 'crit' ? 'text-brand-error' : data?.memory?.load_level === 'warn' ? 'text-brand-waiting' : ''}`}
           >
             {memoryFresh
-              ? `${data?.memory.loadavg_1.toFixed(1)} / ${data?.memory.cpus}`
+              ? `${data?.memory?.loadavg_1.toFixed(1)} / ${data?.memory?.cpus}`
               : '—'}
           </div>
           <span className="text-meta text-brand-muted">{t`1-minute load / logical CPUs`}</span>
@@ -322,13 +323,13 @@ export function HostResources() {
             <ThresholdMeter
               id="cpu"
               label={t`1-minute load`}
-              value={data?.memory.loadavg_1 ?? 0}
-              warn={data?.memory.load_warn ?? 0}
-              crit={data?.memory.load_crit ?? 0}
+              value={data?.memory?.loadavg_1 ?? 0}
+              warn={data?.memory?.load_warn ?? 0}
+              crit={data?.memory?.load_crit ?? 0}
               max={Math.max(
-                data?.memory.cpus ?? 0,
-                (data?.memory.load_crit ?? 0) * 1.2,
-                (data?.memory.loadavg_1 ?? 0) * 1.1,
+                data?.memory?.cpus ?? 0,
+                (data?.memory?.load_crit ?? 0) * 1.2,
+                (data?.memory?.loadavg_1 ?? 0) * 1.1,
               )}
               format={(number) => number.toFixed(1)}
             />
@@ -340,7 +341,7 @@ export function HostResources() {
             {t`WSL memory`}
           </div>
           <div className="text-body tabular-nums">
-            {memoryFresh && data
+            {memoryFresh && data?.memory
               ? `${data.memory.used_pct.toFixed(0)}% · swap ${data.memory.swap_used_pct.toFixed(0)}% · ${(data.memory.total_mib / 1024).toFixed(1)} GiB`
               : '—'}
           </div>
@@ -349,19 +350,19 @@ export function HostResources() {
               <ThresholdMeter
                 id="memory"
                 label={t`Memory used`}
-                value={data?.memory.used_pct ?? 0}
-                warn={data?.memory.warn_pct ?? 0}
-                crit={data?.memory.crit_pct ?? 0}
+                value={data?.memory?.used_pct ?? 0}
+                warn={data?.memory?.warn_pct ?? 0}
+                crit={data?.memory?.crit_pct ?? 0}
                 max={100}
                 format={(number) => `${number.toFixed(0)}%`}
               />
-              {(data?.memory.swap_total_mib ?? 0) > 0 ? (
+              {(data?.memory?.swap_total_mib ?? 0) > 0 ? (
                 <ThresholdMeter
                   id="swap"
                   label={t`Swap used`}
-                  value={data?.memory.swap_used_pct ?? 0}
-                  warn={data?.memory.swap_warn_pct ?? 0}
-                  crit={data?.memory.swap_crit_pct ?? 0}
+                  value={data?.memory?.swap_used_pct ?? 0}
+                  warn={data?.memory?.swap_warn_pct ?? 0}
+                  crit={data?.memory?.swap_crit_pct ?? 0}
                   max={100}
                   format={(number) => `${number.toFixed(0)}%`}
                 />

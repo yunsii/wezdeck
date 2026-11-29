@@ -13,6 +13,10 @@ import { join } from 'node:path'
 import { chromium, devices } from '@playwright/test'
 import type { Browser, BrowserContextOptions, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import {
+  finishSessionLifecycleFrames,
+  startSessionLifecycleFrames,
+} from './session-lifecycle-frames'
 
 // 新会话 accepts a question and a group name. The host allocates the checkout
 // through open-task-window.
@@ -189,6 +193,7 @@ describe.runIf(attention && devicesFile && stack)(
       expect(await view.getByTestId('new-session-group-name').count()).toBe(0)
       const createButton = view.getByRole('button', { name: '创建会话' })
       await assertIconInline(createButton)
+      await startSessionLifecycleFrames(page)
       await createButton.click()
       await page.waitForURL(/\/console\/sessions\/job-/, { timeout: 10_000 })
       const jobView = page.getByTestId('new-session-job-view')
@@ -226,6 +231,8 @@ describe.runIf(attention && devicesFile && stack)(
         JSON.stringify({ entries: { [id]: listEntry(id, pane, session) } }),
       )
       await page.waitForURL(`**/console/sessions/${id}`, { timeout: 20_000 })
+      await page.getByTestId('session-header').waitFor({ timeout: 5_000 })
+      expect(await finishSessionLifecycleFrames(page)).toEqual([])
       return { worktree: join(repo, '.worktrees', session), pane, session }
     }
 

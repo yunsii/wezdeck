@@ -89,6 +89,7 @@ TMUX_EOF
     MOCK_WEZTERM_FOCUSED_PANE_ID="${MOCK_WEZTERM_FOCUSED_PANE_ID:-}" \
     MOCK_HOOK_STDIN="${MOCK_HOOK_STDIN:-}" \
     WINDOWS_RUNTIME_STATE_WSL="$sandbox/wezterm-runtime" \
+    WEZDECK_ATTENTION_STATE_PATH="$sandbox/wezterm-runtime/state/agent-attention/attention.json" \
     WINDOWS_LOCALAPPDATA_WSL="$sandbox" \
     WINDOWS_USERPROFILE_WSL="$sandbox" \
     WEZTERM_NO_PATH_CACHE=1 \

@@ -60,6 +60,7 @@ TMUX_EOF
   export MOCK_TMUX_WINDOW="@1"
   export MOCK_TMUX_PANE="$tmux_pane"
   export WINDOWS_RUNTIME_STATE_WSL="$sandbox/wezterm-runtime"
+  export WEZDECK_ATTENTION_STATE_PATH="$sandbox/wezterm-runtime/state/agent-attention/attention.json"
   export WINDOWS_LOCALAPPDATA_WSL="$sandbox"
   export WINDOWS_USERPROFILE_WSL="$sandbox"
   export WEZTERM_NO_PATH_CACHE=1

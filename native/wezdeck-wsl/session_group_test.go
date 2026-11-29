@@ -65,6 +65,42 @@ func TestDeleteOrphanedSessionKeepsTranscript(t *testing.T) {
 	}
 }
 
+func TestStaleSessionNameCannotReuseAnotherPane(t *testing.T) {
+	_, socket, pane, attention := restartFixture(t)
+	entry := attentionEntry{SessionID: "s1", TmuxSocket: socket, TmuxSession: "test-fixture-gone", TmuxPane: pane, AgentName: "claude"}
+	doc, _ := json.Marshal(map[string]any{"entries": map[string]any{"s1": entry}})
+	if err := os.WriteFile(attention, doc, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, _, _, _, alive := paneState(entry); alive {
+		t.Fatal("a pane in another tmux session was accepted")
+	}
+	listed, err := listSessionsFor(false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cards := listed.(map[string]any)["sessions"].([]sessionCard); len(cards) != 0 {
+		t.Fatalf("stale fixture escaped into the Web session list: %+v", cards)
+	}
+}
+
+func TestStaleRecentCannotShadowRealPaneSession(t *testing.T) {
+	_, socket, pane, _ := restartFixture(t)
+	stale := recentEntry{attentionEntry: attentionEntry{
+		SessionID: "fixture", TmuxSocket: socket, TmuxSession: "gone", TmuxPane: pane, AgentName: "claude",
+	}, ArchivedTS: 2}
+	real := recentEntry{attentionEntry: attentionEntry{
+		SessionID: "real", TmuxSocket: socket, TmuxSession: "work", TmuxPane: pane, AgentName: "claude",
+	}, ArchivedTS: 1}
+	entries, _, _ := liveSessionsWithContext(nil, []recentEntry{stale, real})
+	if _, ok := entries["fixture"]; ok {
+		t.Fatal("stale recent entry reused a pane in another session")
+	}
+	if _, ok := entries["real"]; !ok {
+		t.Fatal("stale recent entry shadowed the real session")
+	}
+}
+
 func TestDeleteSessionAfterAgentExitsToShell(t *testing.T) {
 	dir, socket, pane, attention := restartFixture(t)
 	t.Setenv("HOME", dir)

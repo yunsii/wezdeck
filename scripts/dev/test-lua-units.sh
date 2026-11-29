@@ -28,6 +28,7 @@ fi
 lua_state_root="$(mktemp -d)"
 trap 'rm -rf "$lua_state_root"' EXIT
 unset LOCALAPPDATA
+unset WEZDECK_ATTENTION_STATE_PATH
 export XDG_STATE_HOME="$lua_state_root"
 # Claude bg-task reconcile walks this root for <session>/tasks; keep hook
 # fires off the host's real /tmp (slow, and it can see live sessions).

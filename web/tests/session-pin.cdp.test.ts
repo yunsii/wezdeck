@@ -84,8 +84,26 @@ it('pins one grouped session inside its own repository and restores it on unpin'
       return page
     }
     const page = await open()
+    const pageErrors: Array<string> = []
+    page.on('pageerror', (error) => pageErrors.push(error.message))
     const first = page.locator('[data-session="first"]')
-    await first.focus({ timeout: 10_000 })
+    try {
+      await first.focus({ timeout: 10_000 })
+    } catch (error) {
+      await page
+        .getByText('Show Error')
+        .click()
+        .catch(() => undefined)
+      const state = await page.evaluate(() => ({
+        mode: document.querySelector('main')?.getAttribute('data-remote-mode'),
+        rows: document.querySelectorAll('[data-session]').length,
+        route: location.pathname,
+        body: document.body.innerText.slice(0, 1200),
+      }))
+      throw new Error(
+        `first row focus failed: ${String(error)}; state=${JSON.stringify(state)}; pageErrors=${JSON.stringify(pageErrors)}`,
+      )
+    }
     await first.press('Shift+F10')
     const action = page.getByTestId('session-row-pin')
     await action.waitFor({ timeout: 5_000 })

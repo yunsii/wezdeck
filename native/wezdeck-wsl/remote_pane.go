@@ -406,6 +406,13 @@ func paneDescendantArgsFromPID(root int, match func(string) bool) []string {
 	return nil
 }
 
+func paneRole(index int) string {
+	if index <= 1 {
+		return "primary"
+	}
+	return "secondary"
+}
+
 // paneState: the pane's id, cwd, current command, index, managed profile, and
 // whether it exists. The display profile prefers the most specific of:
 // pane role (agent-cli:claude_kimi), window sticky (@wezterm_window_agent_profile),
@@ -422,30 +429,30 @@ func paneStateWithInterrupt(e attentionEntry) (id, cwd, cmd string, index int, p
 		return "", "", "", 0, "", "", false
 	}
 	out, err := tmuxCmd(e.TmuxSocket, "display-message", "-p", "-t", e.TmuxPane,
-		"#{pane_id}\t#{pane_current_path}\t#{pane_current_command}\t#{pane_index}\t#{@wezterm_agent_profile}\t#{@wezterm_window_agent_profile}\t#{@wezterm_pane_role}\t#{@wezdeck_interrupted_turn}").Output()
+		"#{pane_id}\t#{session_name}\t#{pane_current_path}\t#{pane_current_command}\t#{pane_index}\t#{@wezterm_agent_profile}\t#{@wezterm_window_agent_profile}\t#{@wezterm_pane_role}\t#{@wezdeck_interrupted_turn}").Output()
 	if err != nil {
 		return "", "", "", 0, "", "", false
 	}
-	parts := strings.SplitN(strings.TrimRight(string(out), "\r\n"), "\t", 8)
-	if len(parts) < 4 || parts[0] != e.TmuxPane {
+	parts := strings.SplitN(strings.TrimRight(string(out), "\r\n"), "\t", 9)
+	if len(parts) < 5 || parts[0] != e.TmuxPane || (e.TmuxSession != "" && parts[1] != e.TmuxSession) {
 		return "", "", "", 0, "", "", false
 	}
-	index, _ = strconv.Atoi(parts[3])
+	index, _ = strconv.Atoi(parts[4])
 	paneProfile, windowProfile, paneRole := "", "", ""
-	if len(parts) > 4 {
-		paneProfile = normalizeAgentProfile(parts[4])
-	}
 	if len(parts) > 5 {
-		windowProfile = normalizeAgentProfile(parts[5])
+		paneProfile = normalizeAgentProfile(parts[5])
 	}
 	if len(parts) > 6 {
-		paneRole = parts[6]
+		windowProfile = normalizeAgentProfile(parts[6])
 	}
 	if len(parts) > 7 {
-		interrupt = parts[7]
+		paneRole = parts[7]
+	}
+	if len(parts) > 8 {
+		interrupt = parts[8]
 	}
 	profile = pickManagedAgentProfile(paneProfile, windowProfile, paneRole)
-	return parts[0], parts[1], parts[2], index, profile, interrupt, true
+	return parts[0], parts[2], parts[3], index, profile, interrupt, true
 }
 
 func normalizeAgentProfile(raw string) string {

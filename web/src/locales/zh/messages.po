@@ -230,11 +230,11 @@ msgstr "↓ {tokens} tokens"
 msgid "1 task"
 msgstr "1 项任务"
 
-#: src/features/host-resources.tsx:324
+#: src/features/host-resources.tsx:325
 msgid "1-minute load"
 msgstr "1 分钟负载"
 
-#: src/features/host-resources.tsx:320
+#: src/features/host-resources.tsx:321
 msgid "1-minute load / logical CPUs"
 msgstr "1 分钟负载 / 逻辑 CPU 数"
 
@@ -880,7 +880,7 @@ msgid "cancel"
 msgstr "取消"
 
 #: src/features/disk-reclaim-control.tsx:219
-#: src/features/session-delete.tsx:149
+#: src/features/session-delete.tsx:175
 #: src/features/session-handoff.tsx:278
 #: src/features/session-purpose.tsx:115
 #: src/features/session-restart.tsx:90
@@ -985,7 +985,7 @@ msgstr "子单"
 msgid "Choose an agent"
 msgstr "选择智能体"
 
-#: src/features/host-resources.tsx:285
+#: src/features/host-resources.tsx:286
 msgid "Chrome Service Worker cache"
 msgstr "Chrome Service Worker 缓存"
 
@@ -1473,7 +1473,7 @@ msgstr "创建会话"
 msgid "Create ticket"
 msgstr "创建工单"
 
-#: src/features/session-new-job.tsx:166
+#: src/features/session-new-job.tsx:167
 msgid "Create workspace"
 msgstr "创建工作区"
 
@@ -1490,7 +1490,7 @@ msgstr "正在创建会话组…"
 msgid "Creating…"
 msgstr "创建中…"
 
-#: src/features/session-new-job.tsx:453
+#: src/features/session-new-job.tsx:484
 msgid "Creation did not finish. Retry or edit your message above."
 msgstr "创建未完成，可在上方重试或修改消息后重发。"
 
@@ -1584,22 +1584,22 @@ msgstr "默认模式：未开启 Auto 模式"
 msgid "Degraded"
 msgstr "受限"
 
-#: src/features/session-delete.tsx:138
+#: src/features/session-delete.tsx:164
 msgid "Delete “{title}”? The conversation history is kept."
 msgstr "删除“{title}”？对话记录会保留。"
 
-#: src/features/session-delete.tsx:139
+#: src/features/session-delete.tsx:165
 msgid "Delete “{title}”? This stops its agent. An empty, clean worktree may be removed. The conversation history is kept."
 msgstr "删除「{title}」？此操作会停止 Agent。符合条件的空工作树也会被移除，聊天记录会保留。"
 
 #: src/features/session-chat-group.tsx:299
 #: src/features/session-chat-row.tsx:221
-#: src/features/session-delete.tsx:113
+#: src/features/session-delete.tsx:137
 #: src/features/session-info.tsx:424
 msgid "Delete session"
 msgstr "删除会话"
 
-#: src/features/session-new-job.tsx:177
+#: src/features/session-new-job.tsx:178
 msgid "Deliver first message"
 msgstr "发送首条消息"
 
@@ -1775,7 +1775,7 @@ msgstr "更早的讨论在这里省略了，工单文件里有完整记录。"
 msgid "Edit"
 msgstr "回填编辑"
 
-#: src/features/session-new-job.tsx:226
+#: src/features/session-new-job.tsx:227
 msgid "Edit and resend"
 msgstr "修改重发"
 
@@ -2008,11 +2008,11 @@ msgstr "聚焦会话搜索或返回列表"
 #~ msgid "Follow workspace setting"
 #~ msgstr "跟随工作区设置"
 
-#: src/features/session-delete.tsx:136
+#: src/features/session-delete.tsx:162
 msgid "Force delete “{title}” and its worktree? This discards uncommitted changes and local files. The branch and conversation history are kept."
 msgstr "强制删除「{title}」及其工作树？未提交的改动和本地文件将丢失。分支和会话记录会保留。"
 
-#: src/features/session-delete.tsx:112
+#: src/features/session-delete.tsx:136
 #: src/features/session-info.tsx:443
 msgid "Force delete session and worktree"
 msgstr "强制删除会话和工作树"
@@ -2063,7 +2063,7 @@ msgstr "立即生成报告"
 msgid "Git status"
 msgstr "Git 状态"
 
-#: src/features/host-resources.tsx:282
+#: src/features/host-resources.tsx:283
 msgid "Go build cache"
 msgstr "Go 构建缓存"
 
@@ -2274,7 +2274,7 @@ msgstr "已清空输入"
 msgid "Input method"
 msgstr "输入法"
 
-#: src/features/host-resources.tsx:391
+#: src/features/host-resources.tsx:392
 msgid "Inspect reclaimable files"
 msgstr "查看可优化占用"
 
@@ -2675,7 +2675,7 @@ msgstr "最大上下文"
 msgid "May stop to ask you:"
 msgstr "可能停下来问你："
 
-#: src/features/host-resources.tsx:351
+#: src/features/host-resources.tsx:352
 msgid "Memory used"
 msgstr "内存使用率"
 
@@ -2827,8 +2827,8 @@ msgstr "换行"
 #: src/features/session-chat-group.tsx:222
 #: src/features/session-list.tsx:161
 #: src/features/session-new-header.tsx:35
-#: src/features/session-new-job.tsx:391
-#: src/features/session-new-job.tsx:391
+#: src/features/session-new-job.tsx:422
+#: src/features/session-new-job.tsx:422
 #: src/features/session-new.tsx:189
 msgid "New session"
 msgstr "新会话"
@@ -2974,7 +2974,7 @@ msgstr "这张工单还没有后台运行记录。"
 msgid "No human message yet"
 msgstr "还没有人工消息"
 
-#: src/features/host-resources.tsx:427
+#: src/features/host-resources.tsx:428
 msgid "No large rebuildable cache found"
 msgstr "未发现较大的可重建缓存"
 
@@ -3180,7 +3180,7 @@ msgstr "当前"
 msgid "now {label}"
 msgstr "状态：{label}"
 
-#: src/features/host-resources.tsx:283
+#: src/features/host-resources.tsx:284
 msgid "npm cache"
 msgstr "npm 缓存"
 
@@ -3284,8 +3284,8 @@ msgstr "打开仓库外链"
 msgid "Open repository links (key: l)"
 msgstr "打开仓库外链（快捷键：l）"
 
-#: src/features/session-delete.tsx:58
-#: src/features/session-delete.tsx:80
+#: src/features/session-delete.tsx:74
+#: src/features/session-delete.tsx:95
 #: src/features/session-worktree-detail.tsx:157
 msgid "Open session"
 msgstr "打开会话"
@@ -3306,7 +3306,7 @@ msgstr "打开控制台"
 msgid "Open this page in the system browser first, then install it from there."
 msgstr "先在系统浏览器里打开本页，再从那里安装。"
 
-#: src/features/session-new-job.tsx:163
+#: src/features/session-new-job.tsx:164
 msgid "Open window in session group"
 msgstr "在会话组中打开新窗口"
 
@@ -3431,7 +3431,7 @@ msgstr "已休眠"
 msgid "Part"
 msgstr "组成"
 
-#: src/features/host-resources.tsx:430
+#: src/features/host-resources.tsx:431
 msgid "Partial scan"
 msgstr "部分盘点结果"
 
@@ -3513,11 +3513,11 @@ msgstr "计划确认"
 msgid "Plugin"
 msgstr "插件"
 
-#: src/features/host-resources.tsx:284
+#: src/features/host-resources.tsx:285
 msgid "pnpm metadata cache"
 msgstr "pnpm 元数据缓存"
 
-#: src/features/session-new-job.tsx:165
+#: src/features/session-new-job.tsx:166
 msgid "Prepare workstation"
 msgstr "准备工作站"
 
@@ -3998,7 +3998,7 @@ msgstr "正在把工作站重置到最新主分支…"
 msgid "Resource monitor is stale"
 msgstr "资源监测已中断"
 
-#: src/features/host-resources.tsx:296
+#: src/features/host-resources.tsx:297
 msgid "Resources"
 msgstr "资源"
 
@@ -4062,7 +4062,7 @@ msgstr "正在恢复会话…"
 #: src/features/console-shell.tsx:553
 #: src/features/host-file-sheet.tsx:359
 #: src/features/me-host.tsx:118
-#: src/features/session-new-job.tsx:216
+#: src/features/session-new-job.tsx:217
 #: src/features/ticket-timeline.tsx:131
 msgid "Retry"
 msgstr "重试"
@@ -4301,11 +4301,11 @@ msgstr "保存中…"
 msgid "Scan interval"
 msgstr "扫描周期"
 
-#: src/features/host-resources.tsx:424
+#: src/features/host-resources.tsx:425
 msgid "Scan unavailable"
 msgstr "无法盘点"
 
-#: src/features/host-resources.tsx:418
+#: src/features/host-resources.tsx:419
 msgid "Scanning…"
 msgstr "正在盘点…"
 
@@ -4509,27 +4509,27 @@ msgstr "会话操作"
 msgid "Session active"
 msgstr "远控会话进行中"
 
-#: src/features/session-delete.tsx:76
+#: src/features/session-delete.tsx:91
 msgid "Session deleted"
 msgstr "会话已删除"
 
-#: src/features/session-delete.tsx:70
+#: src/features/session-delete.tsx:85
 msgid "Session deleted and worktree removed"
 msgstr "会话已删除，工作树已移除"
 
-#: src/features/session-delete.tsx:72
+#: src/features/session-delete.tsx:87
 msgid "Session deleted. Another process is using the worktree."
 msgstr "会话已删除，仍有进程正在使用此工作树。"
 
-#: src/features/session-delete.tsx:73
+#: src/features/session-delete.tsx:88
 msgid "Session deleted. The worktree could not be removed."
 msgstr "会话已删除，工作树移除失败。"
 
-#: src/features/session-delete.tsx:74
+#: src/features/session-delete.tsx:89
 msgid "Session deleted. The worktree has changes outside the default branch."
 msgstr "会话已删除，工作树还有未合入默认分支的提交。"
 
-#: src/features/session-delete.tsx:71
+#: src/features/session-delete.tsx:86
 msgid "Session deleted. The worktree has local changes."
 msgstr "会话已删除，工作树还有本地改动。"
 
@@ -4566,7 +4566,7 @@ msgstr "会话数"
 #: src/features/session-list.tsx:288
 #: src/features/session-list.tsx:422
 #: src/features/session-new-header.tsx:23
-#: src/features/session-new-job.tsx:404
+#: src/features/session-new-job.tsx:435
 msgctxt "nav"
 msgid "Sessions"
 msgstr "会话"
@@ -4587,7 +4587,7 @@ msgstr "我的"
 msgid "Shared"
 msgstr "共享"
 
-#: src/features/host-resources.tsx:409
+#: src/features/host-resources.tsx:410
 msgid "Shared hardlinks; reclaim may be smaller"
 msgstr "含共享硬链接，实际回收量可能更少"
 
@@ -4750,7 +4750,7 @@ msgstr "开一个新会话"
 msgid "Start a new conversation in the current agent without restarting its process. The current conversation stays available in Resume."
 msgstr "在当前 agent 中开始新对话，不重启进程。当前对话仍可在「恢复会话」中找回。"
 
-#: src/features/session-new-job.tsx:172
+#: src/features/session-new-job.tsx:173
 msgid "Start agent"
 msgstr "启动 Agent"
 
@@ -4857,7 +4857,7 @@ msgstr "摘要"
 #~ msgid "Suppress popups while you are typing in WezTerm or viewing WezDeck in the foreground on any device (still syncs badge)."
 #~ msgstr "你在电脑端 WezTerm 或任意设备前台查看 WezDeck 时，其它设备不弹窗（仍同步角标与已读清零）。"
 
-#: src/features/host-resources.tsx:361
+#: src/features/host-resources.tsx:362
 msgid "Swap used"
 msgstr "交换空间使用率"
 
@@ -4932,7 +4932,7 @@ msgstr "系统默认"
 msgid "System default unavailable"
 msgstr "系统默认不可用"
 
-#: src/features/host-resources.tsx:266
+#: src/features/host-resources.tsx:267
 msgid "System disk"
 msgstr "系统盘"
 
@@ -5077,9 +5077,9 @@ msgstr "消息已粘贴，但 tmux 未能提交回车。重试前请检查终端
 msgid "The pane is restarting; the agent resumes in a moment"
 msgstr "窗格正在重启，agent 稍后恢复"
 
-#: src/features/session-new-job.tsx:147
-#: src/features/session-new-job.tsx:328
-#: src/features/session-new-job.tsx:342
+#: src/features/session-new-job.tsx:148
+#: src/features/session-new-job.tsx:359
+#: src/features/session-new-job.tsx:373
 msgid "The previous session request expired. Start a new one."
 msgstr "上一个会话请求已过期，请重新开始。"
 
@@ -5198,7 +5198,7 @@ msgstr "这会停止所有 WSL 会话，包括正在运行的代理。tmux 窗�
 msgid "This week"
 msgstr "本周"
 
-#: src/features/session-delete.tsx:56
+#: src/features/session-delete.tsx:72
 msgid "This worktree has local changes. Review them in the session before deleting."
 msgstr "工作树还有本地改动，请进入会话检查后再删除。"
 
@@ -5400,7 +5400,7 @@ msgstr "触发来源"
 msgid "Truncated at 64 KB — check the terminal for the full payload."
 msgstr "内容超过 64 KB 已截断，完整内容请在终端查看。"
 
-#: src/features/session-new-job.tsx:193
+#: src/features/session-new-job.tsx:194
 msgid "Trust this worktree and continue"
 msgstr "信任此工作树并继续"
 
@@ -5589,7 +5589,7 @@ msgstr "版本"
 #~ msgid "VHDX {0} · reusable inside {1}"
 #~ msgstr ""
 
-#: src/features/host-resources.tsx:375
+#: src/features/host-resources.tsx:376
 msgid "VHDX {vhdxSize} · reusable inside {reusable}"
 msgstr "VHDX {vhdxSize} · 内部可复用 {reusable}"
 
@@ -5762,7 +5762,7 @@ msgstr "Web／主机工作"
 #~ msgid "Web default"
 #~ msgstr "网页默认"
 
-#: src/features/host-resources.tsx:278
+#: src/features/host-resources.tsx:279
 msgid "Web dependencies in {count} worktrees"
 msgstr "{count} 个工作树的 Web 依赖"
 
@@ -5962,7 +5962,7 @@ msgstr "工作树"
 msgid "WSL bridge"
 msgstr "WSL 通道"
 
-#: src/features/host-resources.tsx:311
+#: src/features/host-resources.tsx:312
 msgid "WSL CPU load"
 msgstr "WSL CPU 负载"
 
@@ -5971,7 +5971,7 @@ msgid "WSL CPU load: {load} / {cpus}"
 msgstr "WSL CPU 负载：{load} / {cpus}"
 
 #: src/features/disk-reclaim-control.tsx:142
-#: src/features/host-resources.tsx:267
+#: src/features/host-resources.tsx:268
 msgid "WSL disk"
 msgstr "WSL 磁盘"
 
@@ -5979,7 +5979,7 @@ msgstr "WSL 磁盘"
 msgid "WSL disk is low: {gib} GiB free"
 msgstr "WSL 磁盘空间不足：剩余 {gib} GiB"
 
-#: src/features/host-resources.tsx:340
+#: src/features/host-resources.tsx:341
 msgid "WSL memory"
 msgstr "WSL 内存"
 
@@ -6024,7 +6024,7 @@ msgstr "昨天"
 msgid "You (initiator)"
 msgstr "你（发起方）"
 
-#: src/features/session-new-job.tsx:454
+#: src/features/session-new-job.tsx:485
 msgid "You can continue chatting here as soon as the session is ready…"
 msgstr "会话就绪后即可在此继续对话…"
 

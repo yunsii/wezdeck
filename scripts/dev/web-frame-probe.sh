@@ -42,7 +42,7 @@ while [[ $# -gt 0 ]]; do
     *) echo "web-frame-probe: unknown argument $1" >&2; exit 2 ;;
   esac
 done
-state="${XDG_STATE_HOME:-$HOME/.local/state}/wezdeck/web-frame-probe"
+state="${WEZDECK_WEB_FRAME_PROBE_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/wezdeck/web-frame-probe}"
 mkdir -p "$state"
 out="${out:-$state/$(date +%Y%m%d-%H%M%S)-$scenario}"
 mkdir -p "$out/frames"
@@ -52,7 +52,8 @@ eval "$("$repo/scripts/dev/remote-test-stack.sh" ensure 2>/dev/null | grep '^exp
 stack="${WEZDECK_TEST_STACK_DIR:?remote-test-stack.sh ensure printed no env}"
 base="${WEZDECK_REMOTE_URL:-http://127.0.0.1:3018}"
 token="${WEZDECK_REMOTE_TOKEN:-dev-client-token}"
-profile="$("$repo/scripts/runtime/browser-profile.sh" resolve --anon | python3 -c 'import json,sys; print(json.load(sys.stdin)["backend_profile"])')"
+profile_repo="${WEZDECK_REPO:-$repo}"
+profile="$("$profile_repo/scripts/runtime/browser-profile.sh" resolve --anon | jq -er '.backend_profile')"
 
 sock=''
 cleanup() { [[ -n "$sock" ]] && tmux -S "$sock" kill-server 2>/dev/null; true; }
@@ -99,7 +100,9 @@ else
 fi
 
 space="$(cat "$state/space" 2>/dev/null || true)"
-cfg="{\"url\":$(jq -Rn --arg v "$url" '$v'),\"space\":${space:-null},\"spaceName\":\"wezdeck 逐帧探针\",\"profile\":\"$profile\",\"width\":1280,\"height\":720,\"mobile\":false,\"settleMs\":2500,\"afterMs\":$after,\"scroller\":\".vt-page\",$cfg_extra}"
+space_name='wezdeck 逐帧探针'
+[[ -n "${WEZDECK_WEB_FRAME_PROBE_STATE_DIR:-}" ]] && space_name="wezdeck 逐帧探针 $(basename "$state")"
+cfg="{\"url\":$(jq -Rn --arg v "$url" '$v'),\"space\":${space:-null},\"spaceName\":$(jq -Rn --arg v "$space_name" '$v'),\"profile\":\"$profile\",\"width\":1280,\"height\":720,\"mobile\":false,\"settleMs\":2500,\"afterMs\":$after,\"scroller\":\".vt-page\",$cfg_extra}"
 script="$(mktemp)"
 { printf 'const CFG = %s\n' "$cfg"; cat "$here/web-frame-probe/probe.mjs"; } > "$script"
 

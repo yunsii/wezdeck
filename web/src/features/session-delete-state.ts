@@ -56,6 +56,20 @@ export type SessionsReply = {
 export type SessionDeleteRequest = { id: string; force?: boolean }
 export type SessionDeleteReply = { worktree_outcome: string }
 
+export function nextSessionAfterDelete(
+  rows: Array<Pick<SessionCard, 'id' | 'worktree'>>,
+  session: Pick<SessionCard, 'id' | 'worktree'>,
+) {
+  return (
+    rows.find(
+      (row) =>
+        row.id !== session.id &&
+        session.worktree &&
+        row.worktree === session.worktree,
+    )?.id ?? rows.find((row) => row.id !== session.id)?.id
+  )
+}
+
 export function hideDeletedSessions(data: SessionsReply, ids: Set<string>) {
   if (!data.sessions.some((row) => ids.has(row.id))) return data
   return { ...data, sessions: data.sessions.filter((row) => !ids.has(row.id)) }

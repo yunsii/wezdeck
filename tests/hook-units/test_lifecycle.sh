@@ -8,6 +8,7 @@
 #
 # Drive: scripts/dev/test-lua-units.sh (or run this file directly).
 set -u
+unset WEZDECK_ATTENTION_STATE_PATH
 
 guard_sandbox_paths() {
   local p="$1"
@@ -62,6 +63,7 @@ TMUX_EOF
     PATH="$sandbox/bin:$PATH" \
     TMUX="dummy" \
     WINDOWS_RUNTIME_STATE_WSL="$sandbox/wezterm-runtime" \
+    WEZDECK_ATTENTION_STATE_PATH="$sandbox/wezterm-runtime/state/agent-attention/attention.json" \
     WINDOWS_LOCALAPPDATA_WSL="$sandbox" \
     WINDOWS_USERPROFILE_WSL="$sandbox" \
     WEZTERM_NO_PATH_CACHE=1 \
@@ -81,6 +83,7 @@ run_in_sandbox_lib() {
   env \
     HOME="$sandbox" XDG_STATE_HOME="$sandbox/.local/state" \
     WINDOWS_RUNTIME_STATE_WSL="$sandbox/wezterm-runtime" \
+    WEZDECK_ATTENTION_STATE_PATH="$sandbox/wezterm-runtime/state/agent-attention/attention.json" \
     WINDOWS_LOCALAPPDATA_WSL="$sandbox" \
     WINDOWS_USERPROFILE_WSL="$sandbox" \
     WEZTERM_NO_PATH_CACHE=1 \

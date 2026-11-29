@@ -237,8 +237,11 @@ func liveSessionsWithContext(entries map[string]attentionEntry, recent []recentE
 		if r.SessionID == "" || r.TmuxPane == "" || panes[key] || closed[r.SessionID] {
 			continue
 		}
-		panes[key] = true
 		p, alive := snap[key]
+		if alive && r.TmuxSession != "" && p.session != r.TmuxSession {
+			continue
+		}
+		panes[key] = true
 		if !alive {
 			continue
 		}
@@ -312,13 +315,6 @@ func replacementForArchived(id string, recent []recentEntry, entries map[string]
 	return ""
 }
 
-func paneRole(index int) string {
-	if index <= 1 {
-		return "primary"
-	}
-	return "secondary"
-}
-
 // deskActivity: newest keyboard activity of any client attached to the
 // session (unix seconds), 0 when none is attached.
 func deskActivity(e attentionEntry) int64 {
@@ -367,6 +363,9 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 			continue
 		}
 		p, alive := paneSnap[e.TmuxSocket+"|"+e.TmuxPane]
+		if alive && e.TmuxSession != "" && p.session != e.TmuxSession {
+			continue
+		}
 		archived := false
 		if !alive {
 			if !includeArchived {

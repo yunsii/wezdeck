@@ -15,6 +15,10 @@ import { join } from 'node:path'
 import { chromium } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import {
+  finishSessionLifecycleFrames,
+  startSessionLifecycleFrames,
+} from './session-lifecycle-frames'
 
 // 按键 › 重启会话 / 新开会话 (session-restart.tsx → relay session.restart).
 // The test stack's stand-in for session-restart.sh only records each call
@@ -422,6 +426,7 @@ describe.runIf(attention && devicesFile && stack)(
       const hold = join(stack, 'restart-hold')
       writeFileSync(hold, '')
       try {
+        await startSessionLifecycleFrames(page)
         await page.locator('[data-restart=fresh]').click()
         await page.locator('[data-restart-confirm]').click()
         await expect.poll(calls, { timeout: 10_000 }).toHaveLength(3)
@@ -445,6 +450,7 @@ describe.runIf(attention && devicesFile && stack)(
       await page.waitForURL(`**/console/sessions/${NEW_ID}`, {
         timeout: 5_000,
       })
+      expect(await finishSessionLifecycleFrames(page)).toEqual([])
       // Codex / Grok cannot name their own fresh id at startup. The host
       // gives the empty pane a pending id, then follows the first prompt's id.
       const pending = 'pending-00000000-0000-4000-8000-000000000002'

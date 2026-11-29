@@ -25,31 +25,29 @@ const diskFreshMs = 13 * 60_000
 const memoryFreshMs = 90_000
 
 export function resourceAlerts(
-  data: ResourceSnapshot | undefined,
+  data: ResourceSnapshot | Partial<ResourceSnapshot> | undefined,
   now: number,
 ): ResourceAlert[] {
   if (!data) return []
   const alerts: ResourceAlert[] = []
-  if (data.sampled_at > 0 && now - data.sampled_at < diskFreshMs) {
+  const sampledAt = data.sampled_at ?? 0
+  if (sampledAt > 0 && now - sampledAt < diskFreshMs) {
     for (const [source, volume] of [
       ['system-disk', data.system],
       ['wsl-disk', data.wsl],
     ] as const) {
-      if (volume.level === 'warn' || volume.level === 'crit')
+      if (volume?.level === 'warn' || volume?.level === 'crit')
         alerts.push({
           source,
           level: volume.level,
           value: volume.avail_bytes,
         })
     }
-  } else if (data.sampled_at > 0) {
+  } else if (sampledAt > 0) {
     alerts.push({ source: 'monitor', level: 'unknown' })
   }
 
-  if (
-    data.memory.sampled_at > 0 &&
-    now - data.memory.sampled_at < memoryFreshMs
-  ) {
+  if (data.memory?.sampled_at && now - data.memory.sampled_at < memoryFreshMs) {
     if (data.memory.level === 'warn' || data.memory.level === 'crit')
       alerts.push({
         source: data.memory.pressure_axis === 'swap' ? 'swap' : 'memory',
@@ -67,7 +65,7 @@ export function resourceAlerts(
         value: load,
         cpus: data.memory.cpus,
       })
-  } else if (data.memory.sampled_at > 0) {
+  } else if (data.memory?.sampled_at) {
     alerts.push({ source: 'monitor', level: 'unknown' })
   }
 

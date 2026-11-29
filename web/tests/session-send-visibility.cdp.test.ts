@@ -25,6 +25,8 @@ it('keeps the message visible after the send replies and before detail catches u
       viewport: { width: 412, height: 850 },
     })
     page.setDefaultTimeout(5_000)
+    const pageErrors: Array<string> = []
+    page.on('pageerror', (error) => pageErrors.push(error.message))
     let submitting = false
     const row = {
       id,
@@ -87,7 +89,26 @@ it('keeps the message visible after the send replies and before detail catches u
     await page.goto(`${base}/zh/console/sessions/${id}`)
     await detail
     const composer = page.getByLabel('发给 Agent 的消息')
-    await composer.fill(text)
+    try {
+      await composer.fill(text)
+    } catch (error) {
+      await page
+        .getByText('Show Error')
+        .click()
+        .catch(() => undefined)
+      const state = await page.evaluate(() => ({
+        route: location.pathname,
+        mode: document.querySelector('main')?.getAttribute('data-remote-mode'),
+        composer: Boolean(document.querySelector('#session-composer')),
+        body: document.body.innerText.slice(0, 1200),
+        header: document
+          .querySelector('[data-testid=session-title]')
+          ?.getAttribute('data-session-id'),
+      }))
+      throw new Error(
+        `composer first fill failed: ${String(error)}; state=${JSON.stringify(state)}; pageErrors=${JSON.stringify(pageErrors)}`,
+      )
+    }
     await composer.press('Control+Enter')
     const thread = page.getByTestId('session-thread-scroll')
     await thread

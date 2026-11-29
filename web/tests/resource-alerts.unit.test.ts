@@ -23,6 +23,15 @@ function snapshot(): ResourceSnapshot {
 }
 
 describe('global resource alerts', () => {
+  it('degrades when an older host omits resource fields', () => {
+    expect(resourceAlerts({}, now)).toEqual([])
+    expect(
+      resourceAlerts(
+        { sampled_at: now, system: { level: 'warn', avail_bytes: 10 } },
+        now,
+      ),
+    ).toEqual([{ source: 'system-disk', level: 'warn', value: 10 }])
+  })
   it('shows the most severe live signal first without treating stale values as current', () => {
     const data = snapshot()
     data.wsl = { level: 'warn', avail_bytes: 8 * 1024 ** 3 }

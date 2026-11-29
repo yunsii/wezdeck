@@ -17,6 +17,7 @@ import { Button } from '#/components/ui/button'
 import { trace } from '#/lib/client-trace'
 import { useGoBack } from '#/lib/go-back'
 import { useLocale } from '#/lib/locale-context'
+import type { Locale } from '#/lib/locale-context'
 import { hostRead, hostWrite } from '#/lib/runtime-client'
 import { recordVisit } from '#/lib/session-visits'
 import { cn } from '#/lib/utils'
@@ -231,6 +232,55 @@ function JobProgressCard({
   )
 }
 
+function useJobHandoff(options: {
+  jobId: string
+  targetId?: string
+  visitPath?: string
+  warning?: string
+  localeParam?: Locale
+  navigate: ReturnType<typeof useNavigate>
+  queryClient: ReturnType<typeof useQueryClient>
+}) {
+  const {
+    jobId,
+    targetId,
+    visitPath,
+    warning,
+    localeParam,
+    navigate,
+    queryClient,
+  } = options
+  const handedOff = useRef('')
+  useEffect(() => {
+    if (!targetId || handedOff.current === jobId) return
+    handedOff.current = jobId
+    let active = true
+    const started = performance.now()
+    void prefetchSession(queryClient, targetId).then(() => {
+      if (!active) return
+      clearJobSeed(jobId)
+      if (visitPath) recordVisit(visitPath)
+      if (warning) toast.warning(warning)
+      void queryClient.invalidateQueries({ queryKey: ['remote', 'sessions'] })
+      trace('session-new', {
+        action: 'handoff',
+        job: jobId,
+        id: targetId,
+        prefetch_ms: Math.round(performance.now() - started),
+      })
+      void navigate({
+        to: '/{-$locale}/console/sessions/$id',
+        params: { locale: localeParam, id: targetId },
+        replace: true,
+      })
+    })
+    return () => {
+      active = false
+      handedOff.current = ''
+    }
+  }, [jobId, targetId, visitPath, warning, localeParam, navigate, queryClient])
+}
+
 export function NewSessionJobView({ jobId }: { jobId: string }) {
   const { t } = useLingui()
   const { locale } = useLocale()
@@ -285,34 +335,15 @@ export function NewSessionJobView({ jobId }: { jobId: string }) {
     before,
   )
 
-  const handedOff = useRef('')
-  useEffect(() => {
-    if (!targetId || handedOff.current === jobId) return
-    handedOff.current = jobId
-    clearJobSeed(jobId)
-    if (visitPath) recordVisit(visitPath)
-    if (current?.warning) toast.warning(current.warning)
-    // Route immediately. A background or remote page may throttle timers, so
-    // waiting for a client-side timeout can leave the completed job view
-    // looking unresponsive. The detail route already owns its loading and
-    // retry states while this best-effort prefetch warms its first snapshot.
-    void prefetchSession(queryClient, targetId).catch(() => undefined)
-    void queryClient.invalidateQueries({ queryKey: ['remote', 'sessions'] })
-    trace('session-new', { action: 'handoff', job: jobId, id: targetId })
-    void navigate({
-      to: '/{-$locale}/console/sessions/$id',
-      params: { locale: localeParam, id: targetId },
-      replace: true,
-    })
-  }, [
+  useJobHandoff({
+    jobId,
     targetId,
     visitPath,
-    current?.warning,
-    jobId,
+    warning: current?.warning,
     localeParam,
     navigate,
     queryClient,
-  ])
+  })
 
   const prompt = current?.prompt || seed?.prompt || ''
   const repo = current?.repo || seed?.repo || ''

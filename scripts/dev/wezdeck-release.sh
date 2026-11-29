@@ -32,6 +32,8 @@ RECYCLE="$REPO/scripts/dev/release-recycle.py"
 source "$REPO/scripts/dev/release-queue-lib.sh"
 # shellcheck source=scripts/dev/release-snapshot.sh
 source "$REPO/scripts/dev/release-snapshot.sh"
+# shellcheck source=scripts/dev/session-lifecycle-gate-lib.sh
+source "$REPO/scripts/dev/session-lifecycle-gate-lib.sh"
 
 only=()
 force=0
@@ -421,7 +423,12 @@ job_smoke() {
   local args=()
   ((relay_changed)) && args+=(--go)
   ((web_changed)) && args+=(--web)
-  (cd "$BATCH_TREE" && scripts/dev/release-smoke-gate.sh "${args[@]}")
+  (cd "$BATCH_TREE" && scripts/dev/release-smoke-gate.sh "${args[@]}") || return 1
+  if git -C "$BATCH_TREE" diff --name-only "$batch_base" "$target_sha" | lifecycle_paths_changed; then
+    phase 'isolated session lifecycle gate (new, process, group switch, delete)'
+    (cd "$BATCH_TREE" && WEZDECK_REPO="$REPO" \
+      scripts/dev/session-lifecycle-check.sh --quick --no-visual --out "$RUN/lifecycle") || return 1
+  fi
 }
 
 job_gate_full() {

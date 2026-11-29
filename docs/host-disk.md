@@ -83,8 +83,9 @@ build output in project worktrees. The scan is bounded and only offers review
 candidates; it does not delete files. The Web dependency candidate counts real
 worktree installs and measures them in one `du` invocation so hardlinks are
 deduplicated across those directories; package-store links can still make
-actual deletion savings smaller than the shown size. Each status keeps the producer heartbeat
-so stale monitor data is hidden instead of presented as live.
+actual deletion savings smaller than the shown size. Each status has a producer
+heartbeat: stale data is hidden, and missing fields from older hosts show as
+unavailable instead of breaking the page.
 
 WSL's `--manage … --compact` uses a console progress indicator but exposes no
 stable percent value to this workflow ([upstream callsite](https://github.com/microsoft/WSL/blob/master/src/windows/common/WslClient.cpp)).
