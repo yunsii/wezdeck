@@ -15,7 +15,8 @@ its log; failed stacks remain for diagnosis. The browser tests sample after
 paint and reject blank or mismatched detail frames. New session also requires
 the target list row to be selected on its first detail frame. Fresh-process
 tests sample through the pending ID and require the real conversation to have
-its matching header and selected row on the first detail frame.
+its matching header and selected row on the first detail frame. While the URL
+is still pending, the list retains that row until the real route takes over.
 
 `--quick --no-visual` runs the first four scenarios. The release smoke stage
 runs that subset before deployment when lifecycle source files change. The

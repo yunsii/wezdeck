@@ -9,7 +9,7 @@
 import { useLingui } from '@lingui/react/macro'
 import { Link } from '@tanstack/react-router'
 import { Search, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { AgentAvatar, agentLabel } from './agent-avatar'
 import { StickyBar } from '#/components/deck/sticky-bar'
@@ -17,6 +17,7 @@ import { SplitColumn } from '#/components/deck/split-column'
 import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
 import { cn } from '#/lib/utils'
+import { trace } from '#/lib/client-trace'
 import { ChatGroupRow } from './session-chat-group'
 import { ChatRow } from './session-chat-row'
 import { useLocale } from '#/lib/locale-context'
@@ -43,7 +44,11 @@ import {
   formatChatDate,
   formatChatWeekday,
 } from './chat-time'
-import { useStableChatOrder, useStickyMembers } from './session-stable'
+import {
+  retainPendingRouteRow,
+  useStableChatOrder,
+  useStickyMembers,
+} from './session-stable'
 import { useSessionPinRows } from './session-pin'
 import { useSessionListTrace } from './session-list-trace'
 import {
@@ -54,6 +59,27 @@ import { useSessions } from './console-sessions'
 import type { SessionCard } from './console-sessions'
 import { useReplyPreviews } from './session-reply-preview'
 import { readDraft, sessionDraftKey, useDraftRevision } from '#/lib/use-draft'
+
+function useRowsDuringPendingHandoff(
+  rows: Array<SessionCard>,
+  selected?: string,
+) {
+  const held = useRef<SessionCard | undefined>(undefined)
+  const wasHolding = useRef(false)
+  const current = rows.find((row) => row.id === selected)
+  useEffect(() => {
+    if (current) held.current = current
+    else if (!selected?.startsWith('pending-')) held.current = undefined
+  }, [current, selected])
+  const result = retainPendingRouteRow(rows, selected ?? '', held.current)
+  const holding = result !== rows
+  useEffect(() => {
+    if (holding && !wasHolding.current)
+      trace('session-follow', { action: 'pending-row-held', id: selected })
+    wasHolding.current = holding
+  }, [holding, selected])
+  return result
+}
 
 function useChatPreviewLabels() {
   const { t } = useLingui()
@@ -214,7 +240,8 @@ export function SessionList({
   const sessions = useSessions()
   const syncNotice = useForegroundSyncNotice('list')
   const rows = useSessionPinRows(sessions.data?.sessions ?? [])
-  const rowsWithReplies = useReplyPreviews(rows)
+  const stableRows = useRowsDuringPendingHandoff(rows, selected)
+  const rowsWithReplies = useReplyPreviews(stableRows)
   const creatingJobs = sessions.data?.creating_jobs ?? []
   useDraftRevision()
   // Keep the raw trimmed draft on each row so sub-rows can preserve their

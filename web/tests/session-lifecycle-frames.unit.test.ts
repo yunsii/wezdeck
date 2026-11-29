@@ -64,7 +64,7 @@ it('requires the new conversation row to be selected on its first detail frame',
   ).toEqual(['missing-selection'])
 })
 
-it('allows a pending placeholder to lose its row as the real id replaces it', () => {
+it('also requires a pending placeholder row while the real id is not open', () => {
   expect(
     sessionLifecycleFindings(
       [
@@ -78,5 +78,11 @@ it('allows a pending placeholder to lose its row as the real id replaces it', ()
       ],
       true,
     ),
-  ).toEqual([])
+  ).toEqual([
+    {
+      kind: 'missing-selection',
+      frame: 0,
+      route: '/zh/console/sessions/pending-1',
+    },
+  ])
 })

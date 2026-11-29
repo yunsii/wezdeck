@@ -4,7 +4,40 @@
 import { useSyncExternalStore } from 'react'
 
 import type { ChatRepoGroup } from './session-chats'
+import type { SessionCard } from './session-card'
 import { flattenChats, stabilizeChatGroups } from './session-chats'
+
+export function retainPendingRouteRow(
+  rows: Array<SessionCard>,
+  selected: string,
+  held?: SessionCard,
+) {
+  if (
+    !selected.startsWith('pending-') ||
+    rows.some((row) => row.id === selected)
+  )
+    return rows
+  if (!held?.tmux_pane || !held.tmux_session) return rows
+  const row = held
+  const replacement = rows.find(
+    (next) =>
+      next.tmux_pane === row.tmux_pane &&
+      next.tmux_session === row.tmux_session &&
+      next.worktree === row.worktree,
+  )
+  const pending = {
+    ...row,
+    id: selected,
+    title: '',
+    last_prompt: '',
+    last_reply: undefined,
+    status: 'idle',
+    transcript: false,
+  }
+  return replacement
+    ? rows.map((next) => (next === replacement ? pending : next))
+    : [...rows, pending]
+}
 
 let shown = { filter: '', ids: new Set<string>() }
 let chatOrder: Array<string> = []
