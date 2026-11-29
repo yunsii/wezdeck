@@ -76,10 +76,8 @@ it('renders status, unavailable and backend with equal inset borders', async () 
       .evaluate((el) => getComputedStyle(el).backgroundColor)
     expect(badges[0].borderColor).toBe(surface)
     expect(
-      await avatar
-        .locator('[data-corner-badge="status"] svg')
-        .getAttribute('class'),
-    ).toContain('lucide-play')
+      await avatar.locator('[data-corner-badge="status"] svg').count(),
+    ).toBe(0)
   } finally {
     await context.close()
     await browser.close()

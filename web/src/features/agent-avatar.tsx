@@ -1,13 +1,13 @@
 // Unified circular agent avatar used across the chat list (36-40 px),
 // agent settings (36-44 px) and form selectors (24 px).
-// Corner slots share one 10-12px disk with a 1px inset surface border and white mark.
+// Corner slots share one 10-12px disk with a 1px inset surface border.
 //   · top-left  — agent turn status (solid color); idle = empty
 //   · top-right — unavailable profile warning
 //   · bottom-right — backend / profile badge (kimi, gateway, …), scaled cleanly
 //                    down for compact (<= 28 px) form selectors
 // Brand marks share one circular geometry, inner optical scale (~64 %) and
 // subtle inset hairline so every agent stays crisp on both light and dark ink.
-import { Bot, Check, Pause, Play, X } from 'lucide-react'
+import { Bot, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import agyIcon from '#/assets/icons/agents/agy.png'
@@ -22,8 +22,6 @@ const statusColor = {
   done: 'bg-brand-done',
   error: 'bg-brand-error',
 }
-
-const statusMark = { running: Play, waiting: Pause, done: Check, error: X }
 
 const cornerBadgeClass =
   'pointer-events-none absolute inline-grid box-border place-items-center rounded-full border border-brand-surface'
@@ -293,7 +291,6 @@ export function AgentAvatar({
   const badge = agentProfileBadge(profile, family)
   const label = title || LABEL[family]
   const badgePx = Math.min(12, Math.max(10, Math.round(size * 0.25) + 2))
-  const StatusMark = tone === 'idle' ? null : statusMark[tone]
   const [agyFailed, setAgyFailed] = useState(false)
   useEffect(() => {
     warmAvatarIcons()
@@ -345,15 +342,11 @@ export function AgentAvatar({
           aria-hidden
           className={cn(
             cornerBadgeClass,
-            '-top-0.5 -left-0.5 text-white',
+            '-top-0.5 -left-0.5',
             statusColor[tone],
           )}
           style={{ width: badgePx, height: badgePx }}
-        >
-          {StatusMark ? (
-            <StatusMark size={Math.round(badgePx * 0.65)} strokeWidth={2.6} />
-          ) : null}
-        </span>
+        />
       ) : null}
       {unavailable !== undefined ? (
         <span
