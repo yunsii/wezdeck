@@ -1,5 +1,5 @@
 // PWA client side: service-worker registration, "new version" check,
-// non-disruptive update notifications with safe-idle reload, and install entry.
+// update notifications without automatic reload, and install entry.
 // Same shape as forge / fe1 (docs/web-pwa.md).
 import { useSyncExternalStore } from 'react'
 
@@ -13,8 +13,6 @@ type InstallPrompt = Event & {
 export const UPDATED_KEY = 'wezdeck.updated-from'
 /** Why the host asked for an update (`--reason`); shown after the new page loads. */
 export const UPDATED_REASON_KEY = 'wezdeck.updated-reason'
-
-const IDLE_RELOAD_MS = 45_000
 
 let deferred: InstallPrompt | null = null
 let update: { buildId: string; reason?: string } | null = null
@@ -92,78 +90,6 @@ export function reloadToUpdate(reason = '') {
   location.reload()
 }
 
-/**
- * Strict safety predicate for silent auto-reload: returns false whenever the
- * user is typing, has an unsent draft focused, has a modal/sheet open, has an
- * active permission/elicitation/plan card, or has a message currently sending.
- */
-export function isSafeToAutoReload(doc: Document = document): boolean {
-  const active = doc.activeElement
-  if (active) {
-    const tag = active.tagName
-    if (
-      tag === 'TEXTAREA' ||
-      tag === 'INPUT' ||
-      active.getAttribute('contenteditable') === 'true'
-    ) {
-      return false
-    }
-  }
-  for (const el of doc.querySelectorAll(
-    'textarea, input[type="text"], input:not([type])',
-  )) {
-    const val = (el as HTMLInputElement | HTMLTextAreaElement).value
-    if (val.trim().length > 0) return false
-  }
-  if (doc.querySelector('[role="dialog"], [data-pending="sending"]')) {
-    return false
-  }
-  if (
-    doc.querySelector(
-      '[data-testid="permission-card"], [data-testid="elicitation-card"], [data-testid="plan-card"]',
-    )
-  ) {
-    return false
-  }
-  return true
-}
-
-let idleWatcherInstalled = false
-let pendingReloadReason = ''
-
-/**
- * Wait for a genuinely safe foreground idle window (45 s without interaction)
- * before silently reloading onto the new build. Returning from background no
- * longer reloads immediately so unlocking a phone never yanks the page mid-read;
- * users can still tap the sticky "New version available · Reload" toast anytime.
- */
-export function scheduleSafeIdleReload(reason = '') {
-  if (typeof window === 'undefined') return
-  pendingReloadReason = reason
-  if (idleWatcherInstalled) return
-  idleWatcherInstalled = true
-
-  let lastActivity = Date.now()
-  const bump = () => {
-    lastActivity = Date.now()
-  }
-  for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'input']) {
-    window.addEventListener(ev, bump, { passive: true, capture: true })
-  }
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') {
-      lastActivity = Date.now()
-    }
-  })
-  window.setInterval(() => {
-    if (!update || document.visibilityState !== 'visible') return
-    if (Date.now() - lastActivity < IDLE_RELOAD_MS) return
-    if (isSafeToAutoReload()) {
-      reloadToUpdate(pendingReloadReason)
-    }
-  }, 10_000)
-}
-
 /** Compare the deployed build with ours; "new" once the new worker has the code. */
 export async function checkForUpdate(
   reason?: string,
@@ -194,11 +120,7 @@ export async function checkForUpdate(
 
 /** Called when the host announces a new build (`diag --notify-update`). */
 export async function notifyUpdateAvailable(reason = '') {
-  const status = await checkForUpdate(reason)
-  if (status === 'new') {
-    scheduleSafeIdleReload(reason)
-  }
-  return status
+  return checkForUpdate(reason)
 }
 
 /** Production only: dev HMR and a caching worker fight each other. */

@@ -275,7 +275,10 @@ function createSendMessage({
       )
       if (command === '/new') followSessionReply(follow, target, reply)
     } catch (error) {
-      if (!command) {
+      const uncertain = (error as Error).message.startsWith(
+        'write result pending:',
+      )
+      if (!command && !uncertain) {
         updateItem(null)
         rollbackSessionOptimistic(target, op_id, (error as Error).message)
       }

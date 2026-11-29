@@ -1,7 +1,6 @@
 import type { UsageReply } from '#/lib/usage-contract'
 import {
   OPEN_ACTIONS,
-  buildSignedWriteArgs,
   isTransientReconnectError,
   retriable,
 } from './remote-auth'
@@ -29,7 +28,7 @@ import type { RemoteMode, RemotePath, RemoteState } from './remote-link-trace'
 import { RemoteRtc } from './remote-rtc'
 import { ReplyParts } from './reply-parts'
 import { median } from './rtc-path'
-import { settleRemoteReply } from './remote-link-rpc'
+import { settleRemoteReply, writeWithReceipt } from './remote-link-rpc'
 import type { Pending } from './remote-link-rpc'
 
 export { NOT_PAIRED, forcedRemote }
@@ -520,7 +519,13 @@ class RemoteLink {
   }
 
   async write(action: string, args: Record<string, unknown>) {
-    return this.rpc(action, await buildSignedWriteArgs(action, args))
+    return writeWithReceipt(
+      action,
+      args,
+      (name, payload) => this.rpc(name, payload),
+      (ms) => this.ready(ms),
+      RECONNECT_GRACE_MS,
+    )
   }
 }
 

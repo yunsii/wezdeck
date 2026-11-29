@@ -1,4 +1,4 @@
-import { refusal } from './remote-auth'
+import { buildSignedWriteArgs, refusal } from './remote-auth'
 import { recordRpcTiming } from './remote-link-trace'
 
 export type Pending = {
@@ -35,4 +35,41 @@ export function settleRemoteReply(
   onSettled()
   if (frame.ok === false) entry.reject(refusal(String(frame.error ?? '')))
   else entry.resolve(frame.result)
+}
+
+export async function writeWithReceipt(
+  action: string,
+  args: Record<string, unknown>,
+  rpc: (action: string, args: Record<string, unknown>) => Promise<unknown>,
+  ready: (ms: number) => Promise<boolean>,
+  reconnectGraceMs: number,
+) {
+  const clientOp =
+    typeof args.client_op === 'string' ? args.client_op : crypto.randomUUID()
+  const signed = await buildSignedWriteArgs(action, {
+    ...args,
+    client_op: clientOp,
+  })
+  try {
+    return await rpc(action, signed)
+  } catch (error) {
+    if (
+      action !== 'device.hello' &&
+      error instanceof Error &&
+      error.message === 'remote host did not answer in time' &&
+      (await ready(reconnectGraceMs))
+    ) {
+      const receipt = (await rpc('write.status', {
+        client_op: clientOp,
+      })) as { status: string; result?: unknown; error?: string }
+      if (receipt.status === 'done') {
+        if (receipt.error) throw new Error(receipt.error)
+        return receipt.result
+      }
+      if (receipt.status === 'started') {
+        throw new Error(`write result pending: ${clientOp}`)
+      }
+    }
+    throw error
+  }
 }

@@ -25,6 +25,7 @@ set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SITE="${WEZDECK_SITE:-https://wezdeck.yuns.love}"
 UNIT=wezdeck-relay
+NEXT_UNIT=wezdeck-relay-next
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/wezdeck"
 RECYCLE="$REPO/scripts/dev/release-recycle.py"
 
@@ -92,12 +93,26 @@ if ((squash_land)) && [[ -z "$land_commit" ]]; then
   exit 2
 fi
 
-relay_running_version() {
-  local pid
-  pid="$(systemctl --user show -p MainPID --value "$UNIT" 2>/dev/null || true)"
+relay_active_unit() {
+  if systemctl --user is-active -q "$NEXT_UNIT"; then
+    echo "$NEXT_UNIT"
+  elif systemctl --user is-active -q "$UNIT"; then
+    echo "$UNIT"
+  fi
+}
+
+relay_unit_version() {
+  local unit="$1" event="$2" pid
+  pid="$(systemctl --user show -p MainPID --value "$unit" 2>/dev/null || true)"
   [[ -n "$pid" && "$pid" != 0 ]] || return 0
-  journalctl --user -u "$UNIT" _PID="$pid" -o cat --no-pager 2>/dev/null |
-    grep -o 'event=connected .*version=[^ ]*' | tail -1 | sed 's/.*version=//'
+  journalctl --user -u "$unit" _PID="$pid" -o cat --no-pager 2>/dev/null |
+    grep -o "event=$event .*version=[^ ]*" | tail -1 | sed 's/.*version=//'
+}
+
+relay_running_version() {
+  local unit
+  unit="$(relay_active_unit)"
+  [[ -n "$unit" ]] && relay_unit_version "$unit" connected
 }
 
 deployed_build() {
@@ -447,12 +462,26 @@ copy_relay_build_stamps() {
 }
 
 job_relay() {
-  local want running installed expected seen i staged binary_same=0
+  local want running installed expected seen i staged binary_same=0 active next active_bin next_bin
   want="$(cat "$BATCH_TREE/native/wezdeck-wsl/bin/.version")" || return 1
   [[ -n "$want" ]] || return 1
+  active="$(relay_active_unit)"
+  [[ -n "$active" ]] || { echo 'relay: no active slot' >&2; return 1; }
+  if [[ "$active" == "$UNIT" ]]; then
+    next="$NEXT_UNIT"
+    active_bin="$REPO/native/wezdeck-wsl/bin/wezdeck-wsl.a"
+    next_bin="$REPO/native/wezdeck-wsl/bin/wezdeck-wsl.b"
+  else
+    next="$UNIT"
+    active_bin="$REPO/native/wezdeck-wsl/bin/wezdeck-wsl.b"
+    next_bin="$REPO/native/wezdeck-wsl/bin/wezdeck-wsl.a"
+  fi
+  ! systemctl --user is-active -q "$next" || {
+    echo "relay: both slots are active; inspect before release" >&2; return 1;
+  }
   running="$(relay_running_version)"
-  expected="$REPO/native/wezdeck-wsl/bin/wezdeck-wsl relay"
-  installed="$(systemctl --user cat "$UNIT" 2>/dev/null | sed -n 's/^ExecStart=//p' | tail -1)"
+  expected="$active_bin relay"
+  installed="$(systemctl --user cat "$active" 2>/dev/null | sed -n 's/^ExecStart=//p' | tail -1)"
   cmp -s "$BATCH_TREE/native/wezdeck-wsl/bin/wezdeck-wsl" "$REPO/native/wezdeck-wsl/bin/wezdeck-wsl" && binary_same=1
   if [[ "$running" == "$want" && "$installed" == "$expected" &&
         "$(cat "$REPO/native/wezdeck-wsl/bin/.version" 2>/dev/null)" == "$want" &&
@@ -465,31 +494,41 @@ job_relay() {
   if [[ -x "$REPO/native/wezdeck-wsl/bin/wezdeck-wsl" && ( "$running" != "$want" || $binary_same == 0 ) ]]; then
     cp -f "$REPO/native/wezdeck-wsl/bin/wezdeck-wsl" "$STATE/release/wezdeck-wsl.last-known" 2>/dev/null || true
   fi
+  if [[ ! -x "$active_bin" ]]; then
+    if [[ -x "$REPO/native/wezdeck-wsl/bin/wezdeck-wsl" ]]; then
+      install -m 755 "$REPO/native/wezdeck-wsl/bin/wezdeck-wsl" "$active_bin" || return 1
+    else
+      install -m 755 "$BATCH_TREE/native/wezdeck-wsl/bin/wezdeck-wsl" "$active_bin" || return 1
+    fi
+  fi
   staged="$REPO/native/wezdeck-wsl/bin/.wezdeck-wsl-release.$$"
   mkdir -p "$REPO/native/wezdeck-wsl/bin" || return 1
   install -m 755 "$BATCH_TREE/native/wezdeck-wsl/bin/wezdeck-wsl" "$staged" || return 1
   mv -f "$staged" "$REPO/native/wezdeck-wsl/bin/wezdeck-wsl" || return 1
+  install -m 755 "$REPO/native/wezdeck-wsl/bin/wezdeck-wsl" "$next_bin" || return 1
   printf '%s\n' "$want" >"$REPO/native/wezdeck-wsl/bin/.version"
   copy_relay_build_stamps || return 1
   if [[ "$running" == "$want" && "$installed" == "$expected" && $binary_same == 1 && $force == 0 ]]; then
     echo "skip: relay already runs $want (primary binary refreshed)"
     return 0
   fi
-  if [[ "$installed" != "$expected" ]]; then
-    phase "repairing $UNIT ExecStart before restart"
-    WEZDECK_RELAY_SKIP_BUILD=1 scripts/dev/install-remote-relay.sh || return 1
-  else
-    phase "restarting $UNIT with $want"
-    systemctl --user restart "$UNIT" || return 1
-  fi
-  systemctl --user is-active -q "$UNIT" || { echo "relay: $UNIT not active after restart"; return 1; }
+  WEZDECK_RELAY_SKIP_BUILD=1 scripts/dev/install-remote-relay.sh --prepare-slots || return 1
+  phase "starting $next before retiring $active"
+  systemctl --user start "$next" || return 1
   seen=''
   for ((i = 0; i < 30; i++)); do
-    seen="$(relay_running_version || true)"
+    seen="$(relay_unit_version "$next" active || true)"
     [[ "$seen" == "$want" ]] && break
     sleep 0.5
   done
-  [[ "$seen" == "$want" ]] || { echo "relay: expected $want, observed ${seen:-none} after restart" >&2; return 1; }
+  if [[ "$seen" != "$want" ]]; then
+    systemctl --user stop "$next" || true
+    systemctl --user start "$active" || true
+    echo "relay: $next did not become active at $want (observed ${seen:-none})" >&2
+    return 1
+  fi
+  systemctl --user disable --now "$active" >/dev/null || return 1
+  systemctl --user enable "$next" >/dev/null || return 1
   echo "ok: running relay $want (was ${running:-?})"
 }
 
@@ -506,10 +545,8 @@ ensure_web_deploy_auth() {
   }
 }
 
-job_web() {
-  local deployed want built reused='' relay_do_want relay_do_deployed
-  # Deploy standalone HostRelay DO Worker ONLY when web/src/relay or
-  # wrangler.relay.jsonc actually changed (so normal UI deploys never drop WS).
+job_relay_do() {
+  local relay_do_want relay_do_deployed
   relay_do_want="$("$BATCH_TREE/scripts/dev/source-fingerprint.sh" web/src/relay web/wrangler.relay.jsonc)" || return 1
   [[ -n "$relay_do_want" ]] || return 1
   relay_do_deployed="$(release_state_get deployed_relay_do_fp)"
@@ -518,7 +555,13 @@ job_web() {
     ensure_web_deploy_auth || return 1
     (cd "$BATCH_TREE/web" && corepack pnpm exec wrangler deploy -c wrangler.relay.jsonc) || return 1
     echo "ok: deployed relay-do $relay_do_want (was ${relay_do_deployed:-none})"
+  else
+    echo "skip: relay-do already at $relay_do_want"
   fi
+}
+
+job_web() {
+  local deployed want built reused='' archive old_tree file relative asset_count
   want="$("$BATCH_TREE/scripts/dev/source-fingerprint.sh" web)" || return 1
   [[ -n "$want" ]] || return 1
   deployed="${live_web:-$(deployed_build)}"
@@ -533,6 +576,35 @@ job_web() {
     phase "vite build $want"
     (cd "$BATCH_TREE/web" && WEZDECK_BUILD_ID="$want" corepack pnpm exec vite build) || return 1
   fi
+  archive="$STATE/release/web-assets"
+  mkdir -p "$archive" "$BATCH_TREE/web/dist/client/assets" || return 1
+  if [[ ! -f "$archive/.bootstrapped" && -n "${prev_deployed:-}" ]]; then
+    old_tree="$RUN/previous-web"
+    phase "archive assets from deployed web ${prev_deployed:0:8}"
+    git clone -q --shared --no-checkout "$REPO" "$old_tree" || return 1
+    git -C "$old_tree" checkout --detach -q "$prev_deployed" || return 1
+    ln -s "$REPO/web/node_modules" "$old_tree/web/node_modules" || return 1
+    (cd "$old_tree/web" && WEZDECK_BUILD_ID="${deployed:-$prev_deployed}" corepack pnpm exec vite build) || return 1
+    cp -an "$old_tree/web/dist/client/assets/." "$archive/" || return 1
+    touch "$archive/.bootstrapped"
+  fi
+  while IFS= read -r -d '' file; do
+    relative="${file#"$archive"/}"
+    [[ "$relative" == .bootstrapped ]] && continue
+    if [[ -e "$BATCH_TREE/web/dist/client/assets/$relative" ]]; then
+      cmp -s "$file" "$BATCH_TREE/web/dist/client/assets/$relative" || {
+        echo "web asset hash collision: $relative" >&2; return 1;
+      }
+    else
+      install -m 644 "$file" "$BATCH_TREE/web/dist/client/assets/$relative" || return 1
+    fi
+  done < <(find "$archive" -maxdepth 1 -type f -print0)
+  asset_count="$(find "$BATCH_TREE/web/dist/client/assets" -maxdepth 1 -type f | wc -l)"
+  if ((asset_count > 19000)); then
+    echo "web assets: $asset_count files exceed the release guard (19000)" >&2
+    return 1
+  fi
+  echo "web assets: $asset_count current and archived files"
   phase "wrangler deploy wezdeck (assets + worker; HostRelay DO untouched)"
   ensure_web_deploy_auth || return 1
   (cd "$BATCH_TREE/web" && corepack pnpm exec wrangler deploy -c dist/server/wrangler.json) || return 1
@@ -543,6 +615,17 @@ job_web() {
     echo "FAIL: live canary failed for $want (rolled back)"
     return 1
   fi
+  while IFS= read -r -d '' file; do
+    relative="${file##*/}"
+    if [[ -e "$archive/$relative" ]]; then
+      cmp -s "$file" "$archive/$relative" || {
+        echo "web asset archive collision: $relative" >&2; return 1;
+      }
+    else
+      install -m 644 "$file" "$archive/$relative" || return 1
+    fi
+  done < <(find "$BATCH_TREE/web/dist/client/assets" -maxdepth 1 -type f -print0)
+  touch "$archive/.bootstrapped"
   echo "ok: deployed web $want$reused (was ${deployed:-?})"
 }
 
@@ -748,16 +831,20 @@ run_coordinator_loop() {
 
     # 5. Deploy changed services (web includes live canary + auto rollback).
     release_state_update phase "phase=deploying" "deploying_sha=$target_sha" "deploying_short=$head" "run_dir=$RUN"
-    local running=() name
-    for name in relay web; do
-      wanted "$name" || continue
-      start_job "$name" "$(case $name in relay) echo 'restart host relay if changed' ;; web) echo 'deploy web + live canary if changed' ;; esac)" "job_$name"
-      running+=("$name")
+    local name
+    for name in relay_do relay web; do
+      if [[ "$name" == relay_do ]]; then
+        wanted web || continue
+      else
+        wanted "$name" || continue
+      fi
+      start_job "$name" "$(case $name in relay_do) echo 'deploy relay protocol if changed' ;; relay) echo 'switch host relay if changed' ;; web) echo 'deploy web + live canary if changed' ;; esac)" "job_$name"
+      watch_until "$name"
+      ((rcs[$name] == 0)) || break
     done
-    ((${#running[@]})) && watch_until "${running[@]}"
 
     local failed=0 summary=()
-    for name in relay web; do
+    for name in relay_do relay web; do
       [[ -n "${pids[$name]:-}" ]] || continue
       if ((rcs[$name] == 0)); then summary+=("$name=ok/${durs[$name]}s"); else summary+=("$name=FAIL/${durs[$name]}s"); failed=1; fi
     done

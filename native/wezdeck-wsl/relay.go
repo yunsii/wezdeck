@@ -24,6 +24,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -110,8 +111,10 @@ type relay struct {
 	// (relay_diag.go)
 	clients map[string]*clientChan
 	// authed: cid → the approved device that said hello on it (relay_auth.go)
-	authed map[string]string
-	log    *os.File
+	authed    map[string]string
+	log       *os.File
+	onActive  func()
+	activated atomic.Bool
 }
 
 // waitInflight waits for in-flight RPCs to finish up to timeout so a relay
@@ -233,13 +236,26 @@ func runRelay() error {
 	}
 	rootCtx, stopSignals := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
 	defer stopSignals()
+	backgroundCtx, stopBackground := context.WithCancel(rootCtx)
+	defer stopBackground()
 
-	cleanupControl := r.serveControl()
-	defer cleanupControl()
-	go startAutoTitler(rootCtx)
-	go r.runPushWatcher(rootCtx)
-	go r.runDiskReclaimWatcher(rootCtx)
-	go runDeferredWatcher(rootCtx.Done())
+	cleanupControl := func() {}
+	defer func() { cleanupControl() }()
+	var activateOnce sync.Once
+	r.onActive = func() {
+		activateOnce.Do(func() {
+			cleanupControl = r.serveControl()
+			go startAutoTitler(backgroundCtx)
+			go r.runPushWatcher(backgroundCtx)
+			go r.runDiskReclaimWatcher(backgroundCtx)
+			go runDeferredWatcher(backgroundCtx.Done())
+			r.activated.Store(true)
+			r.logf("active", "version=%s", buildVersion)
+		})
+	}
+	if os.Getenv("WEZDECK_RELAY_STANDBY") != "1" {
+		r.onActive()
+	}
 
 	backoff := 250 * time.Millisecond
 	for {
@@ -254,6 +270,7 @@ func runRelay() error {
 		// Close code 4000 means a newer host relay replaced us during overlap
 		// handoff: drain in-flight RPCs and exit cleanly instead of fighting it.
 		if websocket.CloseStatus(err) == 4000 {
+			stopBackground()
 			r.logf("replaced_draining", "timeout_ms=%d", relayDrainTimeout.Milliseconds())
 			drained := r.waitInflight(relayDrainTimeout)
 			r.closePeers()
@@ -327,6 +344,21 @@ func (r *relay) session(parent context.Context, url, token string) error {
 	host, _ := os.Hostname()
 	r.send(relayFrame{T: "hello", Host: host, Ver: "1"})
 	r.logf("connected", "url=%s version=%s", url, buildVersion)
+	if os.Getenv("WEZDECK_RELAY_STANDBY") == "1" && r.onActive != nil {
+		fallbackDone := make(chan struct{})
+		fallback := time.AfterFunc(1500*time.Millisecond, func() {
+			defer close(fallbackDone)
+			if !r.activated.Load() {
+				r.logf("active_fallback", "reason=old_do_protocol version=%s", buildVersion)
+				r.onActive()
+			}
+		})
+		defer func() {
+			if !fallback.Stop() {
+				<-fallbackDone
+			}
+		}()
+	}
 
 	// Keepalive: the DO answers the literal "ping" with "pong" without waking
 	// (setWebSocketAutoResponse). Any inbound frame counts as liveness.
@@ -376,6 +408,10 @@ func (r *relay) session(parent context.Context, url, token string) error {
 			continue
 		}
 		switch f.T {
+		case "active":
+			if r.onActive != nil {
+				r.onActive()
+			}
 		case "rpc":
 			r.touchClient(f.Cid)
 			r.inflight.Add(1)
@@ -526,6 +562,13 @@ func dispatchRPC(f relayFrame, via string, r *relay, timingOpt ...*rpcTiming) (a
 	}
 	if f.Action == "disk.reclaim.status" {
 		return diskReclaimStatus(r.deviceOf(f.Cid)), nil
+	}
+	if f.Action == "write.status" {
+		device := r.deviceOf(f.Cid)
+		if device == "" {
+			return nil, errNotApproved
+		}
+		return readWriteReceipt(device, f.Args)
 	}
 	if result, ok, err := readRPC(f.Action, f.Args, timing); ok {
 		return result, err

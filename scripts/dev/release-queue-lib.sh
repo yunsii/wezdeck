@@ -305,8 +305,27 @@ release_rollback_web() {
 release_rollback_relay() {
   local prev="$STATE/release/wezdeck-wsl.prev"
   local cur="$REPO/native/wezdeck-wsl/bin/wezdeck-wsl"
+  local active next target i seen=''
   [[ -x "$prev" ]] || { echo "rollback: no previous relay binary at $prev" >&2; return 1; }
-  cp -f "$prev" "$cur"
-  systemctl --user restart "$UNIT"
-  systemctl --user is-active -q "$UNIT"
+  active="$(relay_active_unit)"
+  [[ -n "$active" ]] || { echo 'rollback: no active relay slot' >&2; return 1; }
+  if [[ "$active" == "$UNIT" ]]; then
+    next="$NEXT_UNIT"
+    target="$REPO/native/wezdeck-wsl/bin/wezdeck-wsl.b"
+  else
+    next="$UNIT"
+    target="$REPO/native/wezdeck-wsl/bin/wezdeck-wsl.a"
+  fi
+  install -m 755 "$prev" "$target" || return 1
+  install -m 755 "$prev" "$cur" || return 1
+  WEZDECK_RELAY_SKIP_BUILD=1 "$REPO/scripts/dev/install-remote-relay.sh" --prepare-slots || return 1
+  systemctl --user start "$next" || return 1
+  for ((i = 0; i < 30; i++)); do
+    seen="$(relay_unit_version "$next" active || true)"
+    [[ -n "$seen" ]] && break
+    sleep 0.5
+  done
+  [[ -n "$seen" ]] || { echo 'rollback: old relay did not become active' >&2; return 1; }
+  systemctl --user disable --now "$active" >/dev/null || return 1
+  systemctl --user enable "$next" >/dev/null || return 1
 }

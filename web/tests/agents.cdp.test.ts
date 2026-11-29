@@ -37,10 +37,13 @@ describe('Agent settings layout', () => {
     await row.getByRole('combobox', { name: /example.*默认智能体/ }).click()
     await page.getByRole('option', { name: 'Grok' }).click()
     await expect.poll(() => repoWrites.length).toBe(1)
-    expect(repoWrites[0]).toEqual({
-      repo: '/home/test/example',
-      profile: 'grok',
-    })
+    expect(repoWrites[0]).toEqual(
+      expect.objectContaining({
+        repo: '/home/test/example',
+        profile: 'grok',
+        client_op: expect.any(String),
+      }),
+    )
     await expect
       .poll(() =>
         row.getByTestId('agent-avatar').first().getAttribute('data-agent'),
@@ -107,10 +110,13 @@ describe('Agent settings layout', () => {
     await page.getByRole('option', { name: 'Grok' }).click()
     await page.getByRole('button', { name: '应用到所选仓库 (2)' }).click()
     await expect.poll(() => repoWrites.length).toBe(1)
-    expect(repoWrites[0]).toEqual({
-      repos: ['/home/test/example', '/home/test/other'],
-      profile: 'grok',
-    })
+    expect(repoWrites[0]).toEqual(
+      expect.objectContaining({
+        repos: ['/home/test/example', '/home/test/other'],
+        profile: 'grok',
+        client_op: expect.any(String),
+      }),
+    )
     await expect
       .poll(() =>
         Promise.all(
@@ -129,10 +135,13 @@ describe('Agent settings layout', () => {
     await page.getByRole('option', { name: '系统默认 · Codex' }).click()
     await page.getByRole('button', { name: '应用到所选仓库 (2)' }).click()
     await expect.poll(() => repoWrites.length).toBe(2)
-    expect(repoWrites[1]).toEqual({
-      repos: ['/home/test/example', '/home/test/other'],
-      profile: '',
-    })
+    expect(repoWrites[1]).toEqual(
+      expect.objectContaining({
+        repos: ['/home/test/example', '/home/test/other'],
+        profile: '',
+        client_op: expect.any(String),
+      }),
+    )
     await expect
       .poll(() =>
         Promise.all(
@@ -260,7 +269,13 @@ describe('Agent settings layout', () => {
     await detail.getByRole('textbox', { name: '模型 ID' }).fill('gpt-6.2-astra')
     await detail.getByRole('button', { name: '保存', exact: true }).click()
     await expect.poll(() => writes.length).toBe(1)
-    expect(writes[0]).toEqual({ profile: 'codex', model: 'gpt-6.2-astra' })
+    expect(writes[0]).toEqual(
+      expect.objectContaining({
+        profile: 'codex',
+        model: 'gpt-6.2-astra',
+        client_op: expect.any(String),
+      }),
+    )
     await expect.poll(() => detail.getByText('受管模型覆盖').count()).toBe(1)
     await page.evaluate(() => navigator.clipboard.writeText(''))
     await page.evaluate(() =>
@@ -320,11 +335,14 @@ describe('Agent settings layout', () => {
       .getByTestId('agent-profile-settings-save')
       .click()
     await expect.poll(() => settingsWrites.length).toBe(1)
-    expect(settingsWrites[0]).toEqual({
-      profile: 'claude_kimi',
-      note: 'Kimi 用于交互会话',
-      disabled: false,
-    })
+    expect(settingsWrites[0]).toEqual(
+      expect.objectContaining({
+        profile: 'claude_kimi',
+        note: 'Kimi 用于交互会话',
+        disabled: false,
+        client_op: expect.any(String),
+      }),
+    )
     expect(
       await page
         .getByTestId('agent-detail')
@@ -370,11 +388,14 @@ describe('Agent settings layout', () => {
     await detail.getByRole('checkbox', { name: '停用此 Agent' }).check()
     await detail.getByTestId('agent-profile-settings-save').click()
     await expect.poll(() => settingsWrites.length).toBe(1)
-    expect(settingsWrites[0]).toEqual({
-      profile: 'codex',
-      note: '用于交互和队列',
-      disabled: true,
-    })
+    expect(settingsWrites[0]).toEqual(
+      expect.objectContaining({
+        profile: 'codex',
+        note: '用于交互和队列',
+        disabled: true,
+        client_op: expect.any(String),
+      }),
+    )
     await expect
       .poll(() => page.locator('[data-agent-profile=codex]').textContent())
       .toContain('已停用 · 用于交互和队列')
@@ -399,7 +420,13 @@ describe('Agent settings layout', () => {
     ).toBe(false)
     await agyOpt.click()
     await expect.poll(() => repoWrites.length).toBe(1)
-    expect(repoWrites[0]).toEqual({ scope: 'system', profile: 'agy' })
+    expect(repoWrites[0]).toEqual(
+      expect.objectContaining({
+        scope: 'system',
+        profile: 'agy',
+        client_op: expect.any(String),
+      }),
+    )
     await context.close()
   })
 })

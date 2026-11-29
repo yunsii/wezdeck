@@ -44,21 +44,34 @@ export async function uploadBlob(
   mime: string,
   onChunk?: (done: number, total: number) => void,
 ) {
-  const id = crypto.randomUUID()
   const bytes = new Uint8Array(await blob.arrayBuffer())
   const total = Math.max(1, Math.ceil(bytes.length / CHUNK))
-  let name = ''
-  for (let seq = 0; seq < total; seq++) {
-    const result = (await hostWrite('upload', {
-      upload: id,
-      seq,
-      total,
-      mime,
-      data: toBase64(bytes.subarray(seq * CHUNK, (seq + 1) * CHUNK)),
-    })) as { name?: string }
-    if (result.name) name = result.name
-    onChunk?.(seq + 1, total)
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const id = crypto.randomUUID()
+    let name = ''
+    if (attempt) onChunk?.(0, total)
+    try {
+      for (let seq = 0; seq < total; seq++) {
+        const result = (await hostWrite('upload', {
+          upload: id,
+          seq,
+          total,
+          mime,
+          data: toBase64(bytes.subarray(seq * CHUNK, (seq + 1) * CHUNK)),
+        })) as { name?: string }
+        if (result.name) name = result.name
+        onChunk?.(seq + 1, total)
+      }
+      if (name) return name
+    } catch (error) {
+      if (
+        attempt ||
+        !/host offline|not connected|did not answer in time|write result pending/.test(
+          (error as Error).message,
+        )
+      )
+        throw error
+    }
   }
-  if (!name) throw new Error('the upload did not finish on the host')
-  return name
+  throw new Error('the upload did not finish on the host')
 }

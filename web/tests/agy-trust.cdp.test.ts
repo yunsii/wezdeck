@@ -176,7 +176,11 @@ describe('Agy worktree trust in new session', () => {
       await expect.poll(() => writes.length).toBe(2)
       expect(writes[1]).toEqual({
         action: 'session.new.trust',
-        body: { job: 'agy-job', confirm: true },
+        body: expect.objectContaining({
+          job: 'agy-job',
+          confirm: true,
+          client_op: expect.any(String),
+        }),
       })
 
       stage = 'unknown'

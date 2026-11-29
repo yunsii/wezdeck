@@ -35,6 +35,7 @@ type HostAttachment = {
   hid?: string
   connectedAt?: number
   replaced?: boolean
+  ready?: boolean
 }
 
 type ClientAttachment = {
@@ -100,7 +101,8 @@ export class HostRelay extends DurableObject<RelayEnv> {
       const ws = all[i]
       if (!isOpenSocket(ws)) continue
       const meta = readAttachment(ws)
-      if (meta?.role === 'host' && meta.replaced) continue
+      if (meta?.role === 'host' && (meta.replaced || meta.ready === false))
+        continue
       const at = meta?.role === 'host' ? (meta.connectedAt ?? 0) : 0
       live.push({ ws, at, idx: i })
     }
@@ -187,39 +189,16 @@ export class HostRelay extends DurableObject<RelayEnv> {
     const pair = new WebSocketPair()
     const [client, server] = Object.values(pair)
     if (role === 'host') {
-      const existing = this.ctx.getWebSockets('host')
-      let replacedCount = 0
-      for (const old of existing) {
-        const oldMeta = readAttachment(old)
-        if (oldMeta?.role === 'host' && !oldMeta.replaced) {
-          replacedCount++
-          try {
-            old.serializeAttachment({ ...oldMeta, replaced: true })
-          } catch {
-            // ignore on already-closed socket
-          }
-        }
-        try {
-          old.close(4000, 'replaced by a newer host connection')
-        } catch {
-          // already closing/closed
-        }
-      }
       const hid = crypto.randomUUID().slice(0, 8)
       this.ctx.acceptWebSocket(server, ['host'])
       server.serializeAttachment({
         role: 'host',
         hid,
         connectedAt: Date.now(),
+        ready: false,
       } satisfies HostAttachment)
-      await this.ctx.storage.deleteAlarm()
-      await this.ctx.storage.delete(OFFLINE_GRACE_KEY)
-      await this.ctx.storage.delete(OFFLINE_PUSH_DUE_KEY)
-      await this.setPresence(true)
-      this.flushBufferedToHost(server)
-      logRelayEvent('host_connected', {
+      logRelayEvent('host_standby', {
         hid,
-        replaced_count: replacedCount,
         hosts: this.openHosts().length,
         hosts_total: this.ctx.getWebSockets('host').length,
         clients: this.openClients().length,
@@ -260,7 +239,41 @@ export class HostRelay extends DurableObject<RelayEnv> {
       return
     }
     if (meta?.role === 'host') {
-      if (frame.t === 'hello') return
+      if (frame.t === 'hello') {
+        if (meta.ready) return
+        const oldHosts = this.openHosts().filter((host) => host !== ws)
+        ws.serializeAttachment({ ...meta, ready: true })
+        try {
+          ws.send(JSON.stringify({ t: 'active' }))
+        } catch {
+          ws.close(1011, 'host activation failed')
+          return
+        }
+        for (const old of oldHosts) {
+          const oldMeta = readAttachment(old)
+          try {
+            if (oldMeta?.role === 'host')
+              old.serializeAttachment({ ...oldMeta, replaced: true })
+            old.close(4000, 'replaced by a ready host')
+          } catch {
+            // A closing old socket does not invalidate the new active host.
+          }
+        }
+        await this.ctx.storage.deleteAlarm()
+        await this.ctx.storage.delete(OFFLINE_GRACE_KEY)
+        await this.ctx.storage.delete(OFFLINE_PUSH_DUE_KEY)
+        await this.setPresence(true)
+        this.flushBufferedToHost(ws)
+        logRelayEvent('host_connected', {
+          hid: meta.hid,
+          replaced_count: oldHosts.length,
+          hosts: this.openHosts().length,
+          hosts_total: this.ctx.getWebSockets('host').length,
+          clients: this.openClients().length,
+        })
+        return
+      }
+      if (meta.ready === false) return
       if (frame.t === 'push.emit') {
         await dispatchPushEmit(
           frame,

@@ -16,12 +16,58 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
+	"fmt"
 	"regexp"
 )
 
 var clientOpPattern = regexp.MustCompile(`^[0-9a-f-]{36}$`)
+var deskRetryPattern = regexp.MustCompile(`^(someone typed at the desk [0-9]+s ago; )?retry in [0-9]+s$`)
 
 func runWrite(action string, args json.RawMessage, via, device string, logf func(event, format string, args ...any)) (any, error) {
+	if action == "upload" {
+		return runWriteAction(action, args, via, device, logf)
+	}
+	var meta struct {
+		ClientOp string `json:"client_op"`
+	}
+	_ = json.Unmarshal(args, &meta)
+	if !clientOpPattern.MatchString(meta.ClientOp) {
+		return runWriteAction(action, args, via, device, logf)
+	}
+	rec, replay, err := beginWriteReceipt(device, meta.ClientOp, action, args)
+	if err != nil {
+		return nil, err
+	}
+	if replay {
+		logf("write_replay", "via=%s action=%q device=%s op_id=%s status=%s", via, action, device, meta.ClientOp, rec.Status)
+		if rec.Status != "done" {
+			return nil, fmt.Errorf("write result pending: %s", meta.ClientOp)
+		}
+		if rec.Error != "" {
+			return nil, errors.New(rec.Error)
+		}
+		var result any
+		if err := json.Unmarshal(rec.Result, &result); err != nil {
+			return nil, err
+		}
+		return result, nil
+	}
+	result, actionErr := runWriteAction(action, args, via, device, logf)
+	if actionErr != nil && deskRetryPattern.MatchString(actionErr.Error()) {
+		if err := discardWriteReceipt(device, meta.ClientOp); err != nil {
+			return nil, fmt.Errorf("write result pending: %s", meta.ClientOp)
+		}
+		return result, actionErr
+	}
+	if err := finishWriteReceipt(device, meta.ClientOp, result, actionErr); err != nil {
+		logf("write_receipt_error", "via=%s action=%q device=%s op_id=%s err=%q", via, action, device, meta.ClientOp, errText(err))
+		return nil, fmt.Errorf("write result pending: %s", meta.ClientOp)
+	}
+	return result, actionErr
+}
+
+func runWriteAction(action string, args json.RawMessage, via, device string, logf func(event, format string, args ...any)) (any, error) {
 	var meta struct {
 		ClientOp string `json:"client_op"`
 	}

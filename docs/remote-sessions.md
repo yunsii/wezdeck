@@ -372,7 +372,9 @@ pastes as text)
 (thumbnails sit in the same row; the toolbar shows only on an approved device). Images are shrunk in the
 browser (long edge ≤ 1600 px, JPEG 0.82, `lib/upload.ts`); every file goes up
 as signed `upload` chunks of 36 KB (small enough for one DataChannel
-message), then `send` names the stored files and the host appends
+message). If the relay changes mid-upload and loses its in-memory chunks,
+the browser starts the whole upload again with a new ID; then `send` names
+the stored files and the host appends
 
 ```
 [网页附件]

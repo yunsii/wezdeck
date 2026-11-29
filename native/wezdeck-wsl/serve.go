@@ -130,6 +130,8 @@ func dispatch(req request) response {
 		res.Result, err = listSessionsWithTiming(true, &timing)
 	case "remote.session":
 		res.Result, err = sessionDetailWithTiming(req.Payload, true, &timing)
+	case "remote.write.status":
+		res.Result, err = readWriteReceipt("local", req.Payload)
 	case "remote.upload.get", "remote.sent.list",
 		"remote.repos", "remote.repo.links", "remote.agent.profiles", "remote.workstations", "remote.ticket.targets", "remote.session.new.job",
 		"remote.session.handoff.job", "remote.session.autotitle.status", "remote.session.image", "remote.session.file",

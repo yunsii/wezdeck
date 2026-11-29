@@ -485,6 +485,11 @@ export async function hostWrite(
   action: string,
   args: Record<string, unknown>,
 ): Promise<unknown> {
+  args = {
+    ...args,
+    client_op:
+      typeof args.client_op === 'string' ? args.client_op : crypto.randomUUID(),
+  }
   if (action === 'session.new.trust' && sessionNewViaRemote) {
     return remoteLink.write(action, args)
   }
@@ -496,20 +501,40 @@ export async function hostWrite(
     return remoteLink.write(action, args)
   }
   if (action === 'session.new') sessionNewViaRemote = false
-  const result = await requestJson(
-    local.baseUrl,
-    `/api/v1/remote/${action}`,
-    (value) => value,
-    {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(args),
-    },
-    // past the Runtime's own write timeout (75 s; the ticket CLI takes up
-    // to 60 s): giving up first said "failed" while the write went on, and
-    // a retry made a second ticket
-    80_000,
-  )
+  let result: unknown
+  try {
+    result = await requestJson(
+      local.baseUrl,
+      `/api/v1/remote/${action}`,
+      (value) => value,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(args),
+      },
+      80_000,
+    )
+  } catch (error) {
+    let receipt: { status?: string; result?: unknown; error?: string }
+    try {
+      receipt = await requestJson(
+        local.baseUrl,
+        `/api/v1/remote/write.status?args=${encodeURIComponent(JSON.stringify({ client_op: args.client_op }))}`,
+        (value) => value as typeof receipt,
+        {},
+        9_000,
+      )
+    } catch {
+      throw error
+    }
+    if (receipt.status === 'done') {
+      if (receipt.error) throw new Error(receipt.error)
+      return receipt.result
+    }
+    if (receipt.status === 'started')
+      throw new Error(`write result pending: ${args.client_op}`)
+    throw error
+  }
   if (
     result &&
     typeof result === 'object' &&

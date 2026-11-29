@@ -24,6 +24,7 @@ export RELEASE_LIVE_BUILD_FILE="$fixture/live-build"
 export WEZDECK_RELEASE_RECYCLE_NO_WATCH=1
 primary="$fixture/primary checkout"
 export RELEASE_PRIMARY="$primary"
+export SYSTEMD_USER_UNIT_DIR="$fixture/unit"
 origin="$fixture/origin.git"
 git init -q --bare -b master "$origin"
 git init -q -b master "$primary"
@@ -69,8 +70,9 @@ set -euo pipefail
 case "$*" in
   'pnpm run -s i18n:check') exit 0 ;;
   'pnpm exec vite build')
-    mkdir -p dist/client
+    mkdir -p dist/client/assets
     printf '{"buildId":"%s"}\n' "$WEZDECK_BUILD_ID" >dist/client/build.json
+    printf 'build=%s\n' "$WEZDECK_BUILD_ID" >"dist/client/assets/$WEZDECK_BUILD_ID.js"
     if [[ -n "${RELEASE_ADVANCE_PRIMARY:-}" && ! -e "$RELEASE_TRACE.advanced" ]]; then
       touch "$RELEASE_TRACE.advanced"
       printf '%s\n' concurrent >"$RELEASE_ADVANCE_PRIMARY/web/concurrent.txt"
@@ -102,20 +104,33 @@ esac
 STUB
 cat >"$fixture/bin/systemctl" <<'STUB'
 #!/usr/bin/env bash
+unit="${*: -1}"
+unit="${unit%.service}"
+active="$(cat "$RELEASE_TRACE.active" 2>/dev/null || echo wezdeck-relay)"
 case "$*" in
-  '--user show -p MainPID --value wezdeck-relay') echo 123 ;;
-  '--user cat wezdeck-relay') echo "ExecStart=$RELEASE_PRIMARY/native/wezdeck-wsl/bin/wezdeck-wsl relay" ;;
-  '--user restart wezdeck-relay') echo restart >>"$RELEASE_TRACE.relay" ;;
-  '--user restart wezdeck-relay.service') exit 0 ;;
-  '--user is-active -q wezdeck-relay') exit 0 ;;
-  '--user daemon-reload'|'--user enable wezdeck-relay.service') exit 0 ;;
+  '--user show -p MainPID --value '*) [[ "$unit" == "$active" ]] && echo 123 || echo 0 ;;
+  '--user cat '*)
+    if [[ -f "$SYSTEMD_USER_UNIT_DIR/$unit.service" ]]; then
+      cat "$SYSTEMD_USER_UNIT_DIR/$unit.service"
+    else
+      echo "ExecStart=$RELEASE_PRIMARY/native/wezdeck-wsl/bin/wezdeck-wsl relay"
+    fi ;;
+  '--user is-active -q '*) [[ "$unit" == "$active" ]] ;;
+  '--user is-active '*) [[ "$unit" == "$active" ]] && echo active || echo inactive ;;
+  '--user start '*) printf '%s\n' "$unit" >"$RELEASE_TRACE.active"; echo switch >>"$RELEASE_TRACE.relay" ;;
+  '--user restart '*) printf '%s\n' "$unit" >"$RELEASE_TRACE.active" ;;
+  '--user stop '*) [[ "$unit" == "$active" ]] && rm -f "$RELEASE_TRACE.active" ;;
+  '--user daemon-reload'|'--user enable '*|'--user disable --now '*) exit 0 ;;
   *) exit 1 ;;
 esac
 STUB
 cat >"$fixture/bin/journalctl" <<'STUB'
 #!/usr/bin/env bash
 version="$(cat "$RELEASE_PRIMARY/native/wezdeck-wsl/bin/.version" 2>/dev/null)"
-[[ -z "$version" ]] || echo "event=connected version=$version"
+if [[ -n "$version" ]]; then
+  echo "event=connected version=$version"
+  echo "event=active version=$version"
+fi
 STUB
 chmod +x "$fixture/bin/"*
 
@@ -150,6 +165,8 @@ rm "$origin/hooks/pre-receive"
 land first >"$fixture/first.log" 2>&1 || { tail -40 "$fixture/first.log"; exit 1; }
 [[ "$(wc -l <"$RELEASE_TRACE.recycle")" == 1 ]]
 [[ "$(wc -l <"$RELEASE_TRACE")" == 1 ]]
+first_asset="$(find "$XDG_STATE_HOME/wezdeck/release/web-assets" -name '*.js' -print -quit)"
+[[ -f "$first_asset" ]]
 
 make_worktree invalid_subject
 printf '%s\n' invalid >"$fixture/invalid_subject/web/invalid.txt"
@@ -187,6 +204,7 @@ fi
 [[ -f "$fixture/dirty/changed-during-deploy" ]]
 [[ "$(wc -l <"$RELEASE_TRACE.recycle")" == 1 ]]
 [[ "$(wc -l <"$RELEASE_TRACE")" == 2 ]]
+[[ -f "$XDG_STATE_HOME/wezdeck/release/deploy-source/web/dist/client/assets/$(basename "$first_asset")" ]]
 recycle_status="$(python3 scripts/dev/release-recycle.py status --state "$XDG_STATE_HOME/wezdeck" --repo "$primary")"
 [[ "$recycle_status" == *'dirty: skipped'* && "$recycle_status" != *"$fixture"* ]]
 for record in "$XDG_STATE_HOME/wezdeck/release/recycle/"*.json; do
@@ -198,14 +216,14 @@ printf '%s\n' relaytest >"$fixture/relaytest/native/wezdeck-wsl/relaytest.txt"
 git -C "$fixture/relaytest" add native/wezdeck-wsl/relaytest.txt
 git -C "$fixture/relaytest" commit -qm 'test(release): relaytest'
 land_relay relaytest >"$fixture/relaytest.log" 2>&1 || { tail -40 "$fixture/relaytest.log"; exit 1; }
-[[ "$(wc -l <"$RELEASE_TRACE.relay")" == 1 ]] || { echo 'relay restart count mismatch' >&2; exit 1; }
+[[ "$(wc -l <"$RELEASE_TRACE.relay")" == 1 ]] || { echo 'relay switch count mismatch' >&2; exit 1; }
 [[ "$(cat native/wezdeck-wsl/bin/.version)" == "$(git -C "$fixture/relaytest" log -1 --format=%h -- native/wezdeck-wsl)" ]] || { echo 'primary relay binary version mismatch' >&2; exit 1; }
 # A matching version stamp cannot conceal an outdated primary executable.
 printf '#!/usr/bin/env bash\necho stale\n' >native/wezdeck-wsl/bin/wezdeck-wsl
 chmod +x native/wezdeck-wsl/bin/wezdeck-wsl
 make_worktree relayrepair
 land_relay relayrepair >"$fixture/relayrepair.log" 2>&1 || { tail -40 "$fixture/relayrepair.log"; exit 1; }
-[[ "$(wc -l <"$RELEASE_TRACE.relay")" == 2 ]] || { echo 'same-version stale relay was not restarted' >&2; exit 1; }
+[[ "$(wc -l <"$RELEASE_TRACE.relay")" == 2 ]] || { echo 'same-version stale relay was not switched' >&2; exit 1; }
 [[ "$(native/wezdeck-wsl/bin/wezdeck-wsl)" == relay ]] || { echo 'stale primary binary was not replaced' >&2; exit 1; }
 mkdir -p "$fixture/home/.config/shell-env.d"
 printf 'WEZDECK_RELAY_HOST_TOKEN=test-host\nWEZDECK_RELAY_CLIENT_TOKEN=test-client\n' >"$fixture/home/.config/shell-env.d/wezdeck-remote.env"

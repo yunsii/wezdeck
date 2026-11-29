@@ -24,6 +24,9 @@ BIN="$REPO_ROOT/native/wezdeck-wsl/bin/wezdeck-wsl"
 ENV_FILE="$HOME/.config/shell-env.d/wezdeck-remote.env"
 UNIT_DIR="${SYSTEMD_USER_UNIT_DIR:-$HOME/.config/systemd/user}"
 UNIT="wezdeck-relay.service"
+NEXT_UNIT="wezdeck-relay-next.service"
+SLOT_A="$REPO_ROOT/native/wezdeck-wsl/bin/wezdeck-wsl.a"
+SLOT_B="$REPO_ROOT/native/wezdeck-wsl/bin/wezdeck-wsl.b"
 ORIGIN="${WEZDECK_REMOTE_ORIGIN:-https://wezdeck.yuns.love}"
 
 MODE=install
@@ -32,6 +35,7 @@ case "${1:-}" in
   --push-secrets) MODE=push ;;
   --pair) MODE=pair ;;
   --check) MODE=check ;;
+  --prepare-slots) MODE=prepare ;;
   --devices) MODE=devices ;;
   --approve) MODE=approve; DEVICE_ID="${2:-}" ;;
   --revoke) MODE=revoke; DEVICE_ID="${2:-}" ;;
@@ -59,6 +63,7 @@ load_tokens() {
 }
 
 unit_text() {
+  local binary="$1"
   cat <<EOF
 [Unit]
 Description=WezDeck: keep the remote-access relay connected (wezdeck-wsl relay)
@@ -71,13 +76,21 @@ EnvironmentFile=$ENV_FILE
 # ticket api resolves the repo and python3 from these (no login shell here).
 Environment=WEZDECK_REPO=$REPO_ROOT
 Environment=PATH=$HOME/.local/bin:$HOME/.local/share/fnm/aliases/default/bin:$HOME/.fnm/aliases/default/bin:$HOME/.grok/bin:$HOME/.codex/bin:/usr/local/bin:/usr/bin:/bin
-ExecStart=$BIN relay
-Restart=always
+Environment=WEZDECK_RELAY_STANDBY=1
+ExecStart=$binary relay
+Restart=on-failure
 RestartSec=5
 
 [Install]
 WantedBy=default.target
 EOF
+}
+
+write_units() {
+  mkdir -p "$UNIT_DIR"
+  unit_text "$SLOT_A" > "$UNIT_DIR/$UNIT"
+  unit_text "$SLOT_B" > "$UNIT_DIR/$NEXT_UNIT"
+  systemctl --user daemon-reload
 }
 
 case "$MODE" in
@@ -88,12 +101,19 @@ case "$MODE" in
     else
       [[ -x "$BIN" ]] || { echo "relay: prebuilt binary missing" >&2; exit 1; }
     fi
-    mkdir -p "$UNIT_DIR"
-    unit_text > "$UNIT_DIR/$UNIT"
-    systemctl --user daemon-reload
+    install -m 755 "$BIN" "$SLOT_A"
+    write_units
+    systemctl --user disable --now "$NEXT_UNIT" >/dev/null 2>&1 || true
     systemctl --user enable "$UNIT" >/dev/null
     systemctl --user restart "$UNIT"
     printf 'installed %s; logs: journalctl --user -u %s, relay.log next to wsl-bridge.log\n' "$UNIT" "$UNIT"
+    ;;
+  prepare)
+    [[ -x "$SLOT_A" && -x "$SLOT_B" ]] || {
+      echo 'relay: both slot binaries must be staged before preparing units' >&2
+      exit 1
+    }
+    write_units
     ;;
   push)
     load_tokens
@@ -223,12 +243,14 @@ PY
     ;;
   check)
     systemctl --user is-active "$UNIT" || true
+    systemctl --user is-active "$NEXT_UNIT" || true
     [[ -f "$ENV_FILE" ]] && load_tokens
     curl -fsS -m 5 -H "authorization: Bearer ${WEZDECK_RELAY_CLIENT_TOKEN:-}" "$ORIGIN/relay/health" && printf '\n'
     ;;
   uninstall)
     systemctl --user disable --now "$UNIT" 2>/dev/null || true
-    rm -f "$UNIT_DIR/$UNIT"
+    systemctl --user disable --now "$NEXT_UNIT" 2>/dev/null || true
+    rm -f "$UNIT_DIR/$UNIT" "$UNIT_DIR/$NEXT_UNIT"
     systemctl --user daemon-reload
     printf 'removed %s (tokens kept in %s)\n' "$UNIT" "$ENV_FILE"
     ;;

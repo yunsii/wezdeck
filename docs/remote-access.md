@@ -112,6 +112,12 @@ and the rest typed keys (Shift+Tab) past the `key` allowlist. Store:
 the pairing token) can read but cannot forge a write. Logs: `event=write` /
 `event=write_denied` rows with device id.
 
+Browser writes carry `client_op`. Except for upload chunks, the host stores
+`started` and the result in `remote-write-results.json` (0600). A duplicate
+returns that result; `write.status` lets the same device query it after a lost
+reply. A `started` write is never replayed automatically. Desk-input hold
+errors discard the receipt for timed retry; local Runtime has the same read.
+
 Hardening (2026-11-23 review): the device store is read-modify-written by
 both the relay (register) and `install-remote-relay.sh` (approve / revoke)
 under one `flock` on `remote-devices.json.lock`, and the relay writes it
@@ -483,26 +489,29 @@ primary `master`. The pipeline splits into three stages:
    Relay changes also run the read-only client and partial-send retry tests.
    Session lifecycle changes also run the isolated quick lifecycle checks.
    The gate aborts deployment on failure. The release then deploys
-   only changed `relay`/`web`, verifies the public site with a live canary
+   only changed relay DO protocol, host relay and Web page in that order,
+   and verifies the public site with a live canary
    probe (`build.json` up to 20 s, HTML + entry JS up to 6×, `/relay/health`
    up to 5× reading the on-disk token file first — auto-running
    `wrangler rollback --yes` only on real failure), and notifies
    connected browsers non-disruptively via `wezdeck-wsl diag --notify-update`
-   (shows a sticky "New version available · Reload" toast and waits for a 45 s
-   safe foreground idle window instead of reloading on unlock/foreground return; pass `--force-reload` for
+   (shows a sticky "New version available · Reload" toast without changing the open page; pass `--force-reload` for
    immediate device-check reloads). `HostRelay` runs in its own standalone
    Cloudflare Worker (`wezdeck-relay-do`, `web/wrangler.relay.jsonc`) bound via
    `script_name`, so routine frontend deploys never recycle the DO or drop live
    WebSocket/WebRTC links (`wezdeck-relay-do` deploys only when `web/src/relay`
    changes). The frontend Worker has no local DO migration after the split;
    its old `HostRelay` namespace remains dormant. A bound class cannot also
-   have a delete migration, which the release smoke gate checks. When the host
-   `wezdeck-wsl relay` restarts, it keeps its WebSocket open while draining
-   in-flight RPCs for up to 5 s (`SIGTERM` / close code `4000`) so replies
-   finish delivery before closing, persists `cid → device` auth bindings, keeps
-   P2P WebRTC peers alive across transient WS blinks, `HostRelay` buffers
-   client RPCs for 3 s before broadcasting offline, and browsers transparently
-   retry pre-execution offline errors across a 6 s reconnect grace window. If additional commits
+   have a delete migration, which the release smoke gate checks.
+   Each deploy carries the unpruned hashed asset archive at
+   `~/.local/state/wezdeck/release/web-assets/`; copy errors block deployment.
+   Host relay switches between two systemd slots: the DO routes to the new
+   host after `hello`, then the old host drains RPCs for up to 5 s before exit.
+   The new host starts watchers and its control socket on activation; a DO
+   still running old code triggers `active_fallback` after 1.5 s. Existing
+   `cid → device` bindings survive, P2P peers survive transient WS blinks,
+   the DO buffers RPCs for 3 s, and browsers retry pre-execution offline
+   errors within 6 s. If additional commits
    landed on `origin/master` while a batch was shipping, the coordinator loops
    once to ship all of them together in a single coalesced batch; callers with
    default `--wait` (override with `--no-wait`) return once their commit is an
@@ -542,9 +551,8 @@ formats staged Web sources, refreshes the translation catalogs, and commits
 on the primary checkout before starting the release. After a Web deploy,
 the script reloads connected consoles and checks their build.
 `--no-reload` skips the reload.
-The relay job repairs a stale systemd `ExecStart` before restarting, then
-checks the new process's `event=connected` version. A restart with an old
-version is a release failure, even when systemd reports the unit as active.
+The relay job requires the new slot's `event=active` version; on failure it
+restarts the old slot if the DO had already replaced it.
 
 Logs: `category=relay` rows (`connected` / `disconnected` / `rtc_state` /
 `rtc_answer` / `rpc via=webrtc|websocket ms err` / `rpc_slow threshold_ms …` /
