@@ -256,17 +256,23 @@ function useJobHandoff(options: {
     handedOff.current = jobId
     let active = true
     const started = performance.now()
-    void prefetchSession(queryClient, targetId).then(() => {
+    const detail = prefetchSession(queryClient, targetId).then(() =>
+      performance.now(),
+    )
+    const list = queryClient
+      .invalidateQueries({ queryKey: ['remote', 'sessions'] })
+      .then(() => performance.now())
+    void Promise.all([detail, list]).then(([detailAt, listAt]) => {
       if (!active) return
       clearJobSeed(jobId)
       if (visitPath) recordVisit(visitPath)
       if (warning) toast.warning(warning)
-      void queryClient.invalidateQueries({ queryKey: ['remote', 'sessions'] })
       trace('session-new', {
         action: 'handoff',
         job: jobId,
         id: targetId,
-        prefetch_ms: Math.round(performance.now() - started),
+        prefetch_ms: Math.round(detailAt - started),
+        list_ms: Math.round(listAt - started),
       })
       void navigate({
         to: '/{-$locale}/console/sessions/$id',

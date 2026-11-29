@@ -430,7 +430,8 @@ pin, send settlement, and optimistic settlement their own test stacks, then runs
 the painted-frame switch probe. `summary.json` links each result to its log;
 failed stacks remain for diagnosis. The new-session and fresh-process tests
 also sample the route, selected row, and detail header after each paint
-opportunity, rejecting blank or mismatched detail frames. `--quick --no-visual`
+opportunity, rejecting blank or mismatched detail frames and a missing new-session
+selection. `--quick --no-visual`
 runs the first four checks; the release smoke stage runs that subset when
 session lifecycle sources change and stores its report under the release run.
 For the dedicated six-driver debug worktree, run

@@ -8,7 +8,10 @@ export type SessionLifecycleFrame = {
   form: boolean
 }
 
-export function sessionLifecycleFindings(frames: Array<SessionLifecycleFrame>) {
+export function sessionLifecycleFindings(
+  frames: Array<SessionLifecycleFrame>,
+  requireSelection = false,
+) {
   const findings: Array<{ kind: string; frame: number; route: string }> = []
   frames.forEach((frame, index) => {
     const id = frame.route.match(/\/console\/sessions\/([^/]+)$/)?.[1]
@@ -18,7 +21,13 @@ export function sessionLifecycleFindings(frames: Array<SessionLifecycleFrame>) {
     } else if (frame.header && frame.header !== id) {
       findings.push({ kind: 'wrong-detail', frame: index, route: frame.route })
     }
-    if (frame.selected && frame.selected !== id) {
+    if (requireSelection && frame.header === id && !frame.selected) {
+      findings.push({
+        kind: 'missing-selection',
+        frame: index,
+        route: frame.route,
+      })
+    } else if (frame.selected && frame.selected !== id) {
       findings.push({
         kind: 'wrong-selection',
         frame: index,
@@ -64,7 +73,10 @@ export async function startSessionLifecycleFrames(page: Page) {
   })
 }
 
-export async function finishSessionLifecycleFrames(page: Page) {
+export async function finishSessionLifecycleFrames(
+  page: Page,
+  requireSelection = false,
+) {
   const frames = await page.evaluate(() => {
     const state = (
       window as typeof window & {
@@ -78,5 +90,5 @@ export async function finishSessionLifecycleFrames(page: Page) {
     state.stop = true
     return state.frames
   })
-  return sessionLifecycleFindings(frames)
+  return sessionLifecycleFindings(frames, requireSelection)
 }

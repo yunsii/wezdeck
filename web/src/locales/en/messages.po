@@ -1497,7 +1497,7 @@ msgstr "Creating the session group…"
 msgid "Creating…"
 msgstr "Creating…"
 
-#: src/features/session-new-job.tsx:484
+#: src/features/session-new-job.tsx:490
 msgid "Creation did not finish. Retry or edit your message above."
 msgstr "Creation did not finish. Retry or edit your message above."
 
@@ -2838,8 +2838,8 @@ msgstr "New line"
 #: src/features/session-chat-group.tsx:222
 #: src/features/session-list.tsx:161
 #: src/features/session-new-header.tsx:35
-#: src/features/session-new-job.tsx:422
-#: src/features/session-new-job.tsx:422
+#: src/features/session-new-job.tsx:428
+#: src/features/session-new-job.tsx:428
 #: src/features/session-new.tsx:189
 msgid "New session"
 msgstr "New session"
@@ -4577,7 +4577,7 @@ msgstr "Sessions"
 #: src/features/session-list.tsx:288
 #: src/features/session-list.tsx:422
 #: src/features/session-new-header.tsx:23
-#: src/features/session-new-job.tsx:435
+#: src/features/session-new-job.tsx:441
 msgctxt "nav"
 msgid "Sessions"
 msgstr "Sessions"
@@ -5089,8 +5089,8 @@ msgid "The pane is restarting; the agent resumes in a moment"
 msgstr "The pane is restarting; the agent resumes in a moment"
 
 #: src/features/session-new-job.tsx:148
-#: src/features/session-new-job.tsx:359
-#: src/features/session-new-job.tsx:373
+#: src/features/session-new-job.tsx:365
+#: src/features/session-new-job.tsx:379
 msgid "The previous session request expired. Start a new one."
 msgstr "The previous session request expired. Start a new one."
 
@@ -6039,7 +6039,7 @@ msgstr "Yesterday"
 msgid "You (initiator)"
 msgstr "You (initiator)"
 
-#: src/features/session-new-job.tsx:485
+#: src/features/session-new-job.tsx:491
 msgid "You can continue chatting here as soon as the session is ready…"
 msgstr "You can continue chatting here as soon as the session is ready…"
 

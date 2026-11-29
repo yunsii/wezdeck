@@ -46,3 +46,20 @@ it('detects blank and stale conversation frames without flagging the job view', 
     'wrong-selection',
   ])
 })
+
+it('requires the new conversation row to be selected on its first detail frame', () => {
+  expect(
+    sessionLifecycleFindings(
+      [
+        {
+          route: '/zh/console/sessions/new-id',
+          header: 'new-id',
+          selected: '',
+          job: false,
+          form: false,
+        },
+      ],
+      true,
+    ).map((item) => item.kind),
+  ).toEqual(['missing-selection'])
+})

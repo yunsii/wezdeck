@@ -232,7 +232,7 @@ describe.runIf(attention && devicesFile && stack)(
       )
       await page.waitForURL(`**/console/sessions/${id}`, { timeout: 20_000 })
       await page.getByTestId('session-header').waitFor({ timeout: 5_000 })
-      expect(await finishSessionLifecycleFrames(page)).toEqual([])
+      expect(await finishSessionLifecycleFrames(page, true)).toEqual([])
       return { worktree: join(repo, '.worktrees', session), pane, session }
     }
 
