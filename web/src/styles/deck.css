@@ -48,6 +48,25 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+html[data-theme='light'] [data-deck] {
+  --list-row-accent: #4653c7;
+  --message-user-bg: #e4e8ff;
+  --message-user-text: #272a4e;
+  --message-user-edge: #e4e8ff;
+  --message-agent-bg: #ffffff;
+  --message-agent-text: #11151c;
+  --toast-bg: #f1f3f8;
+  --toast-text: #272a4e;
+  --toast-description: #525b70;
+  --toast-action-bg: #e4e8ff;
+  --toast-action-text: #343d9a;
+  --entry-button-bg: #ffffff;
+  --entry-button-edge: #c8cedc;
+  --entry-button-text: #272a4e;
+  --submit-button-bg: #4653c7;
+  --submit-button-text: #ffffff;
+}
+
 html[data-theme='dark'] [data-deck] {
   --brand-deck: #14181f;
   --brand-surface: #1e232c;

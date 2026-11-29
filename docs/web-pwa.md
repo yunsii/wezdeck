@@ -27,7 +27,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    share sticky `PublicHeader` (`public-header.tsx`: logo, nav links, click-only
    language/theme menus, console CTA; in-console language/theme live in 我的 › 外观).
    Landing uses `[data-deck]` ink and flat Telegram language: an interactive
-   IM session preview (`AgentAvatar` + `.chat-list`) and flat feature slices. Dark mode uses blue-gray user messages, charcoal notifications and muted fills for entry and submit buttons.
+   IM session preview (`AgentAvatar` + `.chat-list`) and flat feature slices. Light mode uses iris accents for outgoing messages, session selection and submit buttons. Dark mode uses blue-gray messages and charcoal notifications.
    `/architecture` (linked from landing and 我的; shows `‹` back from in-app)
    adds a wide sticky left TOC (compact horizontal chapter rail when narrow),
    flat surface sections, and a searchable `Capabilities` filter; prose covers
