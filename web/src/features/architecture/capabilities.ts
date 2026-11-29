@@ -244,9 +244,14 @@ export const capabilityGroups: Array<CapabilityGroup> = [
         'Verified earlier conversations in this worktree, for Switch conversation',
       ),
       c(
-        'session.search / session.search.detail',
-        '跨所有仍存在的工作树搜索会话标题、任务轨迹与提问摘要，并预览目标轨迹',
+        'session.search',
+        '跨所有仍存在的工作树搜索会话标题、任务轨迹与提问摘要',
         'Find conversations across existing worktrees by title, task timeline and prompt excerpt',
+      ),
+      c(
+        'session.search.detail',
+        '预览目标历史会话的完整任务轨迹',
+        'Preview the full task timeline of a historical conversation',
       ),
       c(
         'session.open.job',
