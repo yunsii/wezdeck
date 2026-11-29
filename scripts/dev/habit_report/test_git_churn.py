@@ -4,11 +4,13 @@ import json
 import subprocess
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 from unittest.mock import patch
 
 from habit_report.git_churn import (
     ChurnConfig,
+    collect_git_churn,
     discover_repos,
     load_config,
     repo_in_scope,
@@ -50,6 +52,13 @@ class GitChurnScopeTests(unittest.TestCase):
             self.assertTrue(repo_in_scope(included, cfg))
             for repo in (web, personal, outside):
                 self.assertFalse(repo_in_scope(repo, cfg))
+            report = collect_git_churn(
+                start=date(2026, 11, 23), end=date(2026, 11, 29),
+                cfg=cfg,
+            )
+            self.assertEqual(report["roots"], [str(work)])
+            self.assertEqual(report["include_remote_hosts"], ["cnb.cool"])
+            self.assertEqual(report["repos_scanned"], 1)
 
     @staticmethod
     def _repo(path: Path, remote: str) -> Path:

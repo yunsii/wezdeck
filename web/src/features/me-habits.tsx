@@ -12,6 +12,7 @@ import { useLocale } from '#/lib/locale-context'
 import { hostRead, hostWrite } from '#/lib/runtime-client'
 import { useConsoleMode } from './console-mode'
 import { useDeviceState } from './device-state'
+import { OutputRules, outputScopeSchema } from './me-habits-output-rules'
 
 const MarkdownFileBody = lazy(() =>
   import('./host-file-body').then((module) => ({
@@ -46,6 +47,7 @@ const reportSchema = z.union([
         }),
       ),
     }),
+    output_scope: outputScopeSchema.nullable(),
     max_running: z.number(),
     verify: z.object({
       cdp_calls: z.number().optional(),
@@ -231,6 +233,8 @@ function HabitOverview({ report }: { report: HabitReport }) {
           />
         </div>
       </section>
+
+      <OutputRules scope={report.output_scope} />
     </div>
   )
 }
@@ -394,7 +398,7 @@ export function HabitsPage() {
                 <p role="status">{t({ message: 'Loading report…' })}</p>
               }
             >
-              <MarkdownFileBody content={full.data.markdown} />
+              <MarkdownFileBody content={full.data.markdown} compact />
             </Suspense>
           ) : (
             <p role="alert">{t({ message: 'Full report is unavailable.' })}</p>

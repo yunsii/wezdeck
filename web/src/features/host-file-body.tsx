@@ -210,7 +210,13 @@ function TocList({
   )
 }
 
-export function MarkdownFileBody({ content }: { content: string }) {
+export function MarkdownFileBody({
+  content,
+  compact = false,
+}: {
+  content: string
+  compact?: boolean
+}) {
   const { t } = useLingui()
   const containerRef = useRef<HTMLDivElement>(null)
   const headings = useMemo(() => extractMarkdownHeadings(content), [content])
@@ -235,6 +241,7 @@ export function MarkdownFileBody({ content }: { content: string }) {
       className={cn(
         'mx-auto w-full min-w-0 px-3 py-4 sm:px-6 md:py-6',
         hasToc ? 'max-w-6xl' : 'max-w-4xl',
+        compact && 'max-w-none px-0 sm:px-0',
       )}
     >
       {hasToc ? (
@@ -266,7 +273,12 @@ export function MarkdownFileBody({ content }: { content: string }) {
           hasToc && 'lg:grid-cols-[minmax(0,1fr)_15rem] lg:items-start',
         )}
       >
-        <article className="min-w-0 max-w-full rounded-2xl border border-brand-edge/70 bg-brand-surface px-4 py-5 text-brand-text sm:px-7 sm:py-7 md:px-9 md:py-8">
+        <article
+          className={cn(
+            'min-w-0 max-w-full rounded-2xl border border-brand-edge/70 bg-brand-surface px-4 py-5 text-brand-text sm:px-7 sm:py-7 md:px-9 md:py-8',
+            compact && 'px-3 sm:px-4 md:px-5',
+          )}
+        >
           <ChatMarkdown text={content} variant="document" />
         </article>
 

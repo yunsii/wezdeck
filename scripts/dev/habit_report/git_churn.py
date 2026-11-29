@@ -390,6 +390,7 @@ def collect_git_churn(*, start: date, end: date, cfg: ChurnConfig | None = None)
         "ok": True,
         "enabled": True,
         "window": {"start": start.isoformat(), "end": end.isoformat()},
+        "roots": list(cfg.roots),
         "authors": authors,
         "repos_scanned": len(repos),
         "repos_with_activity": len(per_repo),

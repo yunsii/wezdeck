@@ -33,11 +33,27 @@ type habitHotkeyDay struct {
 	TotalHotkeys int    `json:"total_hotkeys"`
 }
 
+type habitOutputScope struct {
+	OK                 bool     `json:"ok"`
+	Roots              []string `json:"roots"`
+	IncludeRemoteHosts []string `json:"include_remote_hosts"`
+	Authors            []string `json:"authors"`
+	ExcludeRepos       []string `json:"exclude_repos"`
+	ExcludeRepoGlobs   []string `json:"exclude_repo_globs"`
+	ExcludePathGlobs   []string `json:"exclude_path_globs"`
+	ReposScanned       int      `json:"repos_scanned"`
+	ReposWithActivity  int      `json:"repos_with_activity"`
+	ConfigPath         string   `json:"config_path"`
+}
+
 type habitReportFile struct {
 	Report struct {
 		GeneratedAt string      `json:"generated_at"`
 		Window      habitWindow `json:"window"`
 		WorkFocus   habitFocus  `json:"work_focus"`
+		Plugins     struct {
+			GitChurn *habitOutputScope `json:"git_churn"`
+		} `json:"plugins"`
 		Concurrency struct {
 			MaxRunning int `json:"max_running"`
 		} `json:"concurrency"`
@@ -135,6 +151,22 @@ func habitReport(args json.RawMessage) (any, error) {
 		"user_turns":         source.Report.Agents.Session.UserTurns,
 		"hotkeys":            source.Report.Hotkeys,
 		"wakatime":           source.Report.Wakatime,
+	}
+	if scope := source.Report.Plugins.GitChurn; scope != nil {
+		result["output_scope"] = map[string]any{
+			"ok":                   scope.OK,
+			"roots":                scope.Roots,
+			"include_remote_hosts": scope.IncludeRemoteHosts,
+			"authors":              scope.Authors,
+			"exclude_repos":        scope.ExcludeRepos,
+			"exclude_repo_globs":   scope.ExcludeRepoGlobs,
+			"exclude_path_globs":   scope.ExcludePathGlobs,
+			"repos_scanned":        scope.ReposScanned,
+			"repos_with_activity":  scope.ReposWithActivity,
+			"configured":           scope.ConfigPath != "",
+		}
+	} else {
+		result["output_scope"] = nil
 	}
 	if request.IncludeMarkdown {
 		result["markdown"] = source.Markdown

@@ -16,6 +16,14 @@ func TestHabitReportServesOnlySelectedFields(t *testing.T) {
 			"generated_at": "2026-11-28T01:00:00Z",
 			"window": {"start": "2026-11-23", "end": "2026-11-28"},
 			"work_focus": {"ok": true, "commits": 10, "web_related": 8, "areas": {"web": 8}},
+			"plugins": {"git_churn": {
+				"ok": true, "roots": ["~/work"], "include_remote_hosts": ["cnb.cool"],
+				"authors": ["Example"], "exclude_repos": ["wezterm-config"],
+				"exclude_repo_globs": [], "exclude_path_globs": ["vendor/**"],
+				"repos_scanned": 12, "repos_with_activity": 2,
+				"config_path": "/private/config.json",
+				"top_repos": [{"repo": "private product"}]
+			}},
 			"agents": {"session": {"keywords": {"top": [{"term": "private phrase"}]}}}
 		},
 		"markdown": "Private weekly details"
@@ -32,11 +40,16 @@ func TestHabitReportServesOnlySelectedFields(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(string(encoded), "private phrase") || strings.Contains(string(encoded), "Private weekly details") {
+	if strings.Contains(string(encoded), "private phrase") || strings.Contains(string(encoded), "Private weekly details") ||
+		strings.Contains(string(encoded), "private product") || strings.Contains(string(encoded), "/private/config.json") {
 		t.Fatalf("read summary exposed raw report data: %s", encoded)
 	}
 	if !strings.Contains(string(encoded), `"web_related":8`) {
 		t.Fatalf("work focus omitted: %s", encoded)
+	}
+	if !strings.Contains(string(encoded), `"include_remote_hosts":["cnb.cool"]`) ||
+		!strings.Contains(string(encoded), `"repos_scanned":12`) {
+		t.Fatalf("output scope omitted: %s", encoded)
 	}
 
 	full, err := habitReport(json.RawMessage(`{"period":"this","include_markdown":true}`))
