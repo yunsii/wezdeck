@@ -293,10 +293,10 @@ computer. Over the remote link it is not offered. Trail: client trace
 `session-focus`, then Runtime dispatch and any fallback warning share the
 Runtime's `http-…` trace id.
 
-After syncing, Local Runtime advertises `sessions.terminal_client` and the Web
-shortcut starts the direct client for an existing pane without an attached
-client. Target/launcher errors are returned to the Web console; closing the
-client leaves tmux panes running.
+After syncing, Local Runtime advertises `sessions.terminal_client`; the Web
+shortcut opens an existing pane. Launcher errors reach the Web console, and
+closing the terminal leaves tmux running. Terminal selection and rollback:
+[`setup.md#on-demand-terminal-client`](./setup.md#on-demand-terminal-client).
 
 Each write leaves `event=write via=local device=local` in `relay.log` (the
 bridge process appends there; `relayLogf`). The web's `hostRead` /

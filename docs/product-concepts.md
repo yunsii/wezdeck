@@ -20,9 +20,9 @@
 | --- | --- | --- | --- |
 | 交互层 | WezDeck 网页会话工作台 | 阅读与发送消息、处理确认、发现待回复、查找和继续会话 | 本机或远程浏览器 |
 | 执行层 | WezDeck Runtime 与 Agent 宿主 | 本地主机能力、会话状态、Agent 进程与持久执行 | Windows Runtime、WSL bridge/relay、tmux |
-| 终端层 | 按需终端客户端 | 需要完整 TUI 时接入已有会话 | 当前实现使用 WezTerm |
+| 终端层 | 按需终端客户端 | 需要完整 TUI 时接入已有会话 | WezTerm 或 Windows Terminal |
 
-Web 是日常工作界面，不是只展示 Runtime 指标的伴侣。终端层目前仍有 WezTerm 专用启动和运行时同步探针；接入其他终端之前，不对外宣称 WezTerm 已完全可选。
+Web 是日常工作界面，不是只展示 Runtime 指标的伴侣。Windows/WSL 上的按需终端可以选择 Windows Terminal；完整 WezTerm 配置和运行时同步探针仍依赖 WezTerm，暂不宣称整个运行环境已脱离它。
 
 ## 术语选择
 

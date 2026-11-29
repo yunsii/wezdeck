@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Open an existing tmux target in an independent WezTerm GUI.
+# Open an existing tmux target in the selected terminal client.
 set -euo pipefail
 
 describe_launch=0
@@ -15,6 +15,14 @@ fi
 runtime_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$runtime_dir/runtime-log-lib.sh"
 source "$runtime_dir/windows-runtime-paths-lib.sh"
+source "$runtime_dir/runtime-env-lib.sh"
+requested_client="${WEZDECK_TERMINAL_CLIENT:-}"
+runtime_env_load_shell "$runtime_dir/../../wezterm-x/local/shared.env"
+terminal_client="${requested_client:-${WEZDECK_TERMINAL_CLIENT:-wezterm}}"
+case "$terminal_client" in
+  wezterm|windows-terminal) ;;
+  *) printf 'Unsupported terminal client: %s (expected wezterm or windows-terminal)\n' "$terminal_client" >&2; exit 2 ;;
+esac
 
 tmux_bin="$(command -v tmux)"
 tmux_args=(-N)
@@ -32,43 +40,51 @@ if [[ ! "$target" =~ ^\$[0-9]+:@[0-9]+\.%[0-9]+$ ]]; then
   exit 1
 fi
 
-config="$runtime_dir/../../wezterm-x/terminal-client.lua"
 child=(env -u TMUX -u TMUX_PANE)
 if [[ -n "${WSL_DISTRO_NAME:-}" ]]; then
   windows_runtime_detect_paths 2>/dev/null || true
-  wezterm_bin="${WEZDECK_WEZTERM_EXE:-$(command -v wezterm-gui.exe || true)}"
-  if [[ -z "$wezterm_bin" ]]; then
-    for candidate in /mnt/[a-z]/"Program Files/WezTerm/wezterm-gui.exe" \
-      "${WINDOWS_USERPROFILE_WSL:-}/scoop/apps/wezterm/current/wezterm-gui.exe" \
-      "${WINDOWS_LOCALAPPDATA_WSL:-}/Programs/WezTerm/wezterm-gui.exe" \
-      "${WINDOWS_LOCALAPPDATA_WSL:-}/Microsoft/WinGet/Packages"/*/WezTerm*/wezterm-gui.exe; do
-      [[ -f "$candidate" ]] || continue
-      wezterm_bin="$candidate"
-      break
-    done
-  fi
   wsl_bin="$(command -v wsl.exe || printf '%s' /mnt/c/Windows/System32/wsl.exe)"
   wsl_bin="$(wslpath -w "$wsl_bin")"
   child=("$wsl_bin" --distribution "$WSL_DISTRO_NAME" --exec "${child[@]}")
-  config="$(wslpath -w "$config")"
+fi
+
+if [[ "$terminal_client" == windows-terminal ]]; then
+  if [[ -z "${WSL_DISTRO_NAME:-}" ]]; then
+    printf 'Windows Terminal requires WSL.\n' >&2
+    exit 1
+  fi
+  terminal_bin="${WEZDECK_WINDOWS_TERMINAL_EXE:-${WINDOWS_LOCALAPPDATA_WSL:-}/Microsoft/WindowsApps/wt.exe}"
+  args=(-w new new-tab --title WezDeck --suppressApplicationTitle
+    "${child[@]}" "$tmux_bin" "${tmux_args[@]}" attach-session -t "$target")
 else
-  wezterm_bin="${WEZDECK_WEZTERM_EXE:-$(command -v wezterm || true)}"
+  config="$runtime_dir/../../wezterm-x/terminal-client.lua"
+  if [[ -n "${WSL_DISTRO_NAME:-}" ]]; then
+    terminal_bin="${WEZDECK_WEZTERM_EXE:-$(command -v wezterm-gui.exe || true)}"
+    if [[ -z "$terminal_bin" ]]; then
+      for candidate in /mnt/[a-z]/"Program Files/WezTerm/wezterm-gui.exe" \
+        "${WINDOWS_USERPROFILE_WSL:-}/scoop/apps/wezterm/current/wezterm-gui.exe" \
+        "${WINDOWS_LOCALAPPDATA_WSL:-}/Programs/WezTerm/wezterm-gui.exe" \
+        "${WINDOWS_LOCALAPPDATA_WSL:-}/Microsoft/WinGet/Packages"/*/WezTerm*/wezterm-gui.exe; do
+        [[ -f "$candidate" ]] || continue
+        terminal_bin="$candidate"
+        break
+      done
+    fi
+    config="$(wslpath -w "$config")"
+  else
+    terminal_bin="${WEZDECK_WEZTERM_EXE:-$(command -v wezterm || true)}"
+  fi
+  args=(--config-file "$config" start --always-new-process --no-auto-connect
+    -- "${child[@]}" "$tmux_bin" "${tmux_args[@]}" attach-session -t "$target")
 fi
 
-if [[ -z "$wezterm_bin" ]]; then
-  printf 'WezTerm GUI not found. Set WEZDECK_WEZTERM_EXE to its executable path.\n' >&2
+if [[ -z "$terminal_bin" || ! -x "$terminal_bin" ]]; then
+  printf '%s executable not found: %s\n' "$terminal_client" "$terminal_bin" >&2
   exit 1
 fi
-
-if [[ ! -x "$wezterm_bin" ]]; then
-  printf 'WezTerm GUI is not executable: %s\n' "$wezterm_bin" >&2
-  exit 1
-fi
-args=(--config-file "$config" start --always-new-process --no-auto-connect
-  -- "${child[@]}" "$tmux_bin" "${tmux_args[@]}" attach-session -t "$target")
 if (( describe_launch )); then
-  jq -cn --arg exe "$(wslpath -w "$wezterm_bin")" '{exe: $exe, args: $ARGS.positional}' --args -- "${args[@]}"
+  jq -cn --arg exe "$(wslpath -w "$terminal_bin")" '{exe: $exe, args: $ARGS.positional}' --args -- "${args[@]}"
 else
-  runtime_log_info wezdeck_runtime "launching tmux terminal client" "target=$target" || true
-  exec "$wezterm_bin" "${args[@]}"
+  runtime_log_info wezdeck_runtime "launching tmux terminal client" "client=$terminal_client target=$target" || true
+  exec "$terminal_bin" "${args[@]}"
 fi

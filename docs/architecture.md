@@ -19,7 +19,7 @@ the same):
 | Term | Meaning |
 | --- | --- |
 | **Host** (主机) | The computer the agents run on (Windows + WSL): terminal, local services (Runtime, relay, bridge), tmux sessions. |
-| **Terminal** (终端) | WezTerm + tmux on the host, where you type directly. Older text: "desk", 桌面, 电脑前. |
+| **Terminal** (终端) | An on-demand WezTerm or Windows Terminal client attached to tmux on the host, where you type directly. Older text: "desk", 桌面, 电脑前. |
 | **Web console** (网页端) | The WezDeck web app in a browser. Two independent axes ↓ |
 | — by the way in | **local** (本机网页端): on the host, loopback Runtime, nothing to pair · **remote** (远程网页端): anywhere else, through the relay, paired and approved |
 | — by form factor | **desktop** (桌面端): ≥ 768 px, keyboard + mouse, split views, shortcuts · **mobile** (移动端): narrow, touch, bottom tabs, pushed detail, sheets |
@@ -38,7 +38,7 @@ wording.
 
 ## Interaction Layers
 
-The Windows/WSL daily path is Web console → Runtime or relay → tmux. WezTerm attaches to a pane on demand. The full GUI configuration below nests WezTerm outside tmux inside each managed project tab; keep its ownership split in mind when working on that mode.
+The Windows/WSL daily path is Web console → Runtime or relay → tmux. WezTerm or Windows Terminal attaches to a pane on demand. The full GUI configuration below nests WezTerm outside tmux inside each managed project tab; keep its ownership split in mind when working on that mode.
 
 ### Nested structure
 

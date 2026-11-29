@@ -61,6 +61,19 @@ Check it with `scripts/dev/install-habit-snapshot.sh --check` and
 7. One-time: in VS Code, open Profiles → Import Profile → select `wezterm-x/local.example/vscode/ai-dev.code-profile` (or your customized `wezterm-x/local/vscode/ai-dev.code-profile`). `Alt+v` and `scripts/runtime/open-current-dir-in-vscode.sh` read `WEZTERM_VSCODE_PROFILE` from `wezterm-x/local/shared.env` (default `ai-dev`); set it to empty to use VS Code's default profile instead. After import, open the target WSL folder once in the new profile and click "Install in WSL" for each workspace extension you want enabled (GitLens, etc.) — VS Code tracks WSL-remote extensions separately and reuses the shared WSL server data under `~/.vscode-server`. Set `WEZTERM_VSCODE_MAX_WINDOWS=<n>` in the same file if you want `Alt+v` to stop launching windows for new **repo families** after that many visible VS Code windows already exist (linked worktrees in one family share a single window); already-open folders still reuse their matching window — including ones VS Code restored on startup, which are matched by window title — while genuinely new folders displace the least recently *activated* visible window with `--reuse-window --folder-uri`, Z-order based. The Windows helper's window-reuse key is `distro + folder`, not profile; if the folder is already open in another profile, `Alt+v` focuses that window instead of launching a new one — close the existing window first.
 8. Recommended: source `scripts/runtime/tmux-status-prompt-hook.sh` from your shell rc so the tmux status line reflects local `git` commands immediately instead of lagging up to 30s on the fallback poll. See [Tmux Status Prompt Hook](#tmux-status-prompt-hook) for the source line and a verification command.
 
+### On-Demand Terminal Client
+
+The Web console's "Open in terminal" action defaults to WezTerm. On
+Windows/WSL, set `WEZDECK_TERMINAL_CLIENT='windows-terminal'` in the primary
+checkout's `wezterm-x/local/shared.env` to use Windows Terminal. Run
+`skills/wezdeck-runtime-ops/scripts/sync-runtime.sh` after changing the file.
+The terminal opens a new window and attaches to the selected tmux pane; closing
+it leaves the Agent running. `WEZDECK_WINDOWS_TERMINAL_EXE` can override the
+`wt.exe` path when the app execution alias is elsewhere. Run
+`scripts/dev/check-windows-terminal.sh` for an isolated host smoke test.
+This choice does not change the WezTerm runtime sync canary or full GUI mode.
+Set the value back to `wezterm` and sync to roll back.
+
 ### Window Transparency / Frosted Glass
 
 Window look is chosen with an **appearance preset**: set

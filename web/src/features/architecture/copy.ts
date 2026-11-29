@@ -7,8 +7,8 @@ export const SOURCE = 'https://github.com/yunsii/wezdeck'
 export const COPY = {
   title: { zh: 'WezDeck 是怎么搭起来的', en: 'How WezDeck fits together' },
   lead: {
-    zh: 'WEZ 的现行释义是 Web Exchange Zone：网页是人与 Agent 持续对话的主要入口。Agent 在 WSL 的 tmux 里运行，需要完整 TUI 时再用 WezTerm 接入。Windows 上的本地服务处理主机操作，远程设备经 Cloudflare 找到这台电脑，再尽量直连。下面先看全景，再走五条常用流程，最后列出本地服务的能力。',
-    en: 'WEZ now reads Web Exchange Zone: the web is where people continue conversations with their agents. Agents run in tmux inside WSL, with WezTerm attaching when the full TUI is needed. A local Windows service handles host actions; remote devices find this computer through Cloudflare and connect directly when possible. First the whole picture, then five common flows, then the local services.',
+    zh: 'WEZ 的现行释义是 Web Exchange Zone：网页是人与 Agent 持续对话的主要入口。Agent 在 WSL 的 tmux 里运行，需要完整 TUI 时再用所选终端接入。Windows 上的本地服务处理主机操作，远程设备经 Cloudflare 找到这台电脑，再尽量直连。下面先看全景，再走五条常用流程，最后列出本地服务的能力。',
+    en: 'WEZ now reads Web Exchange Zone: the web is where people continue conversations with their agents. Agents run in tmux inside WSL, with the selected terminal attaching when the full TUI is needed. A local Windows service handles host actions; remote devices find this computer through Cloudflare and connect directly when possible. First the whole picture, then five common flows, then the local services.',
   },
   concepts: { zh: '几个概念', en: 'A few concepts' },
   flows: { zh: '流程', en: 'Flows' },
@@ -73,8 +73,8 @@ export const CONCEPTS: Array<{ term: Text; body: Text }> = [
   {
     term: { zh: '终端', en: 'Terminal' },
     body: {
-      zh: '按需打开的 WezTerm 客户端，接入主机上持续运行的 tmux pane，供你直接操作真实 TUI。备用完整配置还包含工作区、标签页和徽标。',
-      en: 'An on-demand WezTerm client attached to a persistent tmux pane on the host for direct TUI use. The optional full configuration also has workspaces, tabs and badges.',
+      zh: '按需打开的终端客户端（WezTerm 或 Windows Terminal），接入主机上持续运行的 tmux pane，供你直接操作真实 TUI。备用完整 WezTerm 配置还包含工作区、标签页和徽标。',
+      en: 'An on-demand WezTerm or Windows Terminal client attached to a persistent tmux pane on the host for direct TUI use. The optional full WezTerm configuration also has workspaces, tabs and badges.',
     },
   },
   {

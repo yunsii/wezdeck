@@ -28,7 +28,7 @@ WEZ now reads **Web Exchange Zone**: the web is where people and agents continue
 
 ## Design stance
 
-WezDeck is a **web-first workspace** for conversations with local AI coding agents. Read, send, answer prompts, and return to ongoing sessions from a desktop or phone. tmux hosts the agents, and WezTerm opens when the full TUI is needed. Three constraints shape every new interaction. They are also **binding agent guidance** in [`AGENTS.md` · Design stance](AGENTS.md#design-stance) / Hard Rules.
+WezDeck is a **web-first workspace** for conversations with local AI coding agents. Read, send, answer prompts, and return to ongoing sessions from a desktop or phone. tmux hosts the agents, and the selected terminal opens when the full TUI is needed. Three constraints shape every new interaction. They are also **binding agent guidance** in [`AGENTS.md` · Design stance](AGENTS.md#design-stance) / Hard Rules.
 
 | Constraint | What it means in practice |
 |---|---|
@@ -45,7 +45,7 @@ The third constraint is load-bearing for iteration: web status and logs expose a
 - **Live attention** — agent hooks feed `attention.json`; the web list surfaces waiting, running, and completed sessions.
 - **Keyboard paths in the web console** — search with `/`, move through sessions with `j` / `k`, and open the real terminal with `o` on the host.
 - **Worktree creation from the web** — 新会话 starts an agent in a linked worktree with its own purpose.
-- **Terminal on demand** — a minimal WezTerm client attaches to a chosen tmux pane for direct TUI use or a human-run script.
+- **Terminal on demand** — WezTerm or Windows Terminal attaches to a chosen tmux pane for direct TUI use or a human-run script.
 - **Observable host** — structured Runtime / relay logs and day/week projectors make failures and working habits reviewable.
 
 ## 🎛️ Workbench · A day in the loop
@@ -131,14 +131,14 @@ Full architecture, ownership boundaries, and the WSL ⇄ Windows channels: [`doc
 
 | | Required | Notes |
 |---|---|---|
-| **WezTerm** | nightly | Used for the on-demand terminal client and runtime sync probe on Windows/WSL |
+| **WezTerm** | nightly | Default on-demand terminal client and runtime sync probe on Windows/WSL |
 | **tmux** | ≥ 3.7 (recommend **3.8**) | DEC sync 3.6+; copy-mode live refresh 3.7+ (`refresh-from-pane`) / 3.8+ (`refresh-now`). Prefer OS/brew when ≥ 3.7; user-prefix `~/.local` only if distro is older (e.g. Ubuntu apt 3.4). Upgrade: `install-tmux-user.sh --force 3.8`. [Install](docs/tmux-install.md) · [Why](docs/ime-flicker-and-sync-output.md) |
 | **lua5.4** | recommended | Powers the sync precheck; missing → precheck skipped with a warning |
 | **jq** | recommended | Agent-attention writer & focus path; missing → degraded labels |
 | **go ≥ 1.21** | optional | For maintainers of `native/picker/`. End users get a sha256-pinned prebuilt tarball via the release fetcher |
 | **python3** | optional | Habit / timeline projectors; WakaTime status |
 
-Supported runtime modes: `hybrid-wsl` (Windows Runtime + WSL/tmux, with WezTerm on demand) and `posix-local` (Linux / macOS local terminal).
+Supported runtime modes: `hybrid-wsl` (Windows Runtime + WSL/tmux, with WezTerm or Windows Terminal on demand) and `posix-local` (Linux / macOS local terminal).
 
 ## 🚀 Quick Start
 

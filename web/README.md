@@ -27,7 +27,7 @@ The Runtime Console reads these loopback endpoints:
 
 - `GET /api/v1/workspaces` — merged workspace catalog. The Runtime evaluates the synced `workspaces.lua` with `lua5.4` in WSL (`scripts/runtime/dump-workspace-catalog.lua`) and returns every defined workspace, including ones whose `items` list is empty.
 - `GET /api/v1/sessions` — live Agent attention entries and recent session records.
-- `POST /api/v1/actions/sessions/focus` — focus an active or recent Agent session in its WezTerm pane (`session_id`, optional `recent` and `archived_ts`).
+- `POST /api/v1/actions/sessions/focus` — open an active or recent Agent session in the configured terminal client (`session_id`, optional `recent` and `archived_ts`).
 - `GET /api/v1/diagnostics` — aggregate Windows Runtime, WezTerm, and WSL runtime logs. Supports `limit`, `source`, `category`, `level`, `trace`, and `q` filters.
 - `GET /api/v1/vscode` — visible VS Code windows with process and window handles.
 - `GET /api/v1/collab/{health,list,show,events,run,prompt,transcript,metrics}` — read-only cross-repo collab data (`ticket api`; tickets, runs with session reuse / tokens / cache hit, launch records with trigger chain and initial prompt, transcripts, metrics). Shown on **Console → Collab**. The mock runtime proxies these to the real `ticket api`; set `WEZDECK_MOCK_TICKETS_ROOT` to a fixture store.

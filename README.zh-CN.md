@@ -28,7 +28,7 @@ WEZ 的现行释义是 **Web Exchange Zone**：网页是人与 Agent 持续对�
 
 ## 设计立场
 
-WezDeck 是与本机 AI 编程 Agent 持续对话的**网页工作台**。在电脑或手机上阅读、发送消息、处理确认并回到进行中的会话；tmux 承载 Agent，需要完整 TUI 时再打开 WezTerm。三条约束贯穿每一次新交互，也写在 [`AGENTS.md` · Design stance](AGENTS.md#design-stance) / Hard Rules 里。
+WezDeck 是与本机 AI 编程 Agent 持续对话的**网页工作台**。在电脑或手机上阅读、发送消息、处理确认并回到进行中的会话；tmux 承载 Agent，需要完整 TUI 时再打开所选终端。三条约束贯穿每一次新交互，也写在 [`AGENTS.md` · Design stance](AGENTS.md#design-stance) / Hard Rules 里。
 
 | 约束 | 实践含义 |
 |---|---|
@@ -45,7 +45,7 @@ WezDeck 是与本机 AI 编程 Agent 持续对话的**网页工作台**。在电
 - **实时 attention** — Agent hooks 写入 `attention.json`，网页列表显示 waiting、running 和 done。
 - **网页键盘路径** — `/` 搜索，`j` / `k` 切换会话，本机按 `o` 打开真实终端。
 - **从网页新建 worktree** — 「新会话」在 linked worktree 中启动 Agent，并记录用途。
-- **按需打开终端** — 极简 WezTerm 客户端连接指定 tmux pane，供直接操作 TUI 或执行人工交接脚本。
+- **按需打开终端** — WezTerm 或 Windows Terminal 连接指定 tmux pane，供直接操作 TUI 或执行人工交接脚本。
 - **宿主机可观测** — 结构化 Runtime / relay 日志与日/周投影支持故障排查和习惯复盘。
 
 ## 🎛️ 工作台 · 一天的主循环
@@ -128,14 +128,14 @@ Agent hooks ── attention.json ── 网页状态与通知
 
 | | 要求 | 说明 |
 |---|---|---|
-| **WezTerm** | nightly | 在 Windows/WSL 上用于按需终端客户端和运行时同步探针 |
+| **WezTerm** | nightly | 在 Windows/WSL 上作为默认按需终端客户端和运行时同步探针 |
 | **tmux** | ≥ 3.7（推荐 **3.8**） | DEC sync 需 3.6+；copy-mode 实时刷新需 3.7+（`refresh-from-pane`）/ 3.8+（`refresh-now`）。系统/brew 包 ≥ 3.7 优先；仅当发行版过旧（如 Ubuntu apt 3.4）才用用户前缀 `~/.local`。升级：`install-tmux-user.sh --force 3.8`。[安装](docs/tmux-install.md) · [原因](docs/ime-flicker-and-sync-output.md) |
 | **lua5.4** | 推荐 | 驱动 sync 预检；缺失则跳过预检并警告 |
 | **jq** | 推荐 | Agent-attention 写入与焦点路径；缺失则标签降级 |
 | **go ≥ 1.21** | 可选 | 仅 `native/picker/` 维护者需要。终端用户经 release fetcher 拿 sha256 钉死的预编译包 |
 | **python3** | 可选 | Habit / timeline 投影器；WakaTime 状态 |
 
-支持的运行时模式：`hybrid-wsl`（Windows Runtime + WSL/tmux，WezTerm 按需打开）与 `posix-local`（Linux / macOS 本地终端）。
+支持的运行时模式：`hybrid-wsl`（Windows Runtime + WSL/tmux，WezTerm 或 Windows Terminal 按需打开）与 `posix-local`（Linux / macOS 本地终端）。
 
 ## 🚀 快速开始
 
