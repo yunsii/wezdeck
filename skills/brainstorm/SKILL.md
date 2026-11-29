@@ -87,6 +87,15 @@ INPUT, **not** via `claude --resume` / `codex exec resume`. Deliberate:
    "$TOOL_HOME/run.sh" "<problem>" \
      --diverge claude,codex --challenger codex --judge grok
    ```
+   If the calling agent is filesystem-sandboxed, use the host-authorized
+   execution path for this read-only run. The backend CLIs initialize state
+   under the host home even when `host-agent-invoke` uses `--mode read`;
+   finding a CLI on `PATH` does not prove it can start inside the sandbox.
+   A failed invoke may only print `exit 1` because capture mode discards CLI
+   stderr by default. Diagnose with a minimal `host_agent_invoke_run`
+   `--mode read --capture --log /tmp/<name>.log` call in the same execution
+   context, then report the underlying error. Do not treat a sandbox failure
+   as an unavailable model or substitute a solo brainstorm.
    **长跑解耦(host 支持后台时)**：多角色 × 慢后端可能数分钟。若 host 支持后台执行
    （Claude Code 的 Bash `run_in_background`），后台跑 run.sh 且 `--json > <file>`，
    完成后读该文件再汇报，别同步阻塞会话；host 不支持（如 Codex-TUI）则同步跑并
