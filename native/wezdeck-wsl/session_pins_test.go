@@ -1,9 +1,23 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 )
+
+func TestMain(m *testing.M) {
+	dir, err := os.MkdirTemp("", "wezdeck-test-pins-")
+	if err != nil {
+		panic(err)
+	}
+	if err := os.Setenv("WEZDECK_SESSION_PINS", filepath.Join(dir, "pins.json")); err != nil {
+		panic(err)
+	}
+	code := m.Run()
+	_ = os.RemoveAll(dir)
+	os.Exit(code)
+}
 
 func TestSessionPinsPersistAndOnlyMigratePendingIDs(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "session-pins.json")

@@ -52,6 +52,15 @@ func sessionPinsForList(redirects []sessionRedirect) map[string]int64 {
 	return pins
 }
 
+func resolvePendingSessionPins(pins map[string]int64, redirects []sessionRedirect) map[string]int64 {
+	for _, redirect := range redirects {
+		if pendingPinRedirect(redirect) && pins[redirect.From] > 0 {
+			return sessionPinsForList(redirects)
+		}
+	}
+	return pins
+}
+
 func loadSessionPinsForList(path string, redirects []sessionRedirect) (map[string]int64, error) {
 	pins, err := readSessionPins(path)
 	if err != nil {

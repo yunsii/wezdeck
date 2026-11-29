@@ -243,12 +243,13 @@ func liveSessionsWithContext(entries map[string]attentionEntry, recent []recentE
 			continue
 		}
 		cmd, profile := p.cmd, p.profile
-		isPending := strings.HasPrefix(r.ClearedTo, "pending-")
-		if !isAgentPaneSnap(p, r.attentionEntry) &&
-			!(isPending && agentCommands[profileFamily(profile)] && paneHasLauncherProcessSnap(p)) {
+		isAgent := isAgentPaneSnap(p, r.attentionEntry)
+		starting := !isAgent && isPendingSessionID(r.ClearedTo) &&
+			agentCommands[profileFamily(profile)] && paneHasLauncherProcessSnap(p)
+		if !isAgent && !starting {
 			continue
 		}
-		if cmd != "codex" && archivedCodexTranscript(r) != "" {
+		if r.ClearedTo == "" && cmd != "codex" && archivedCodexTranscript(r) != "" {
 			continue
 		}
 		e := r.attentionEntry
@@ -268,6 +269,7 @@ func liveSessionsWithContext(entries map[string]attentionEntry, recent []recentE
 		if next := r.ClearedTo; sessionIDPattern.MatchString(next) && next != r.SessionID {
 			if current, taken := out[next]; !taken || current.TmuxPane == "" {
 				e.ReplacedFrom = r.SessionID
+				e.RestartPending = starting
 				e.archivedOrderAt = 0
 				e.SessionID = next
 				e.LastUserPrompt = ""
@@ -382,7 +384,7 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 			archived = true
 		}
 		cwd, cmd, index, profile, interrupt := p.cwd, p.cmd, p.index, p.profile, p.interrupt
-		shellReadOnly := alive && (cmd == "bash" || cmd == "zsh" || cmd == "sh") &&
+		shellReadOnly := alive && !(isPendingSessionID(e.SessionID) && e.RestartPending) && (cmd == "bash" || cmd == "zsh" || cmd == "sh") &&
 			!isAgentPaneSnap(p, e)
 		readOnly := archived || codexPaneUnavailable(e.AgentName, cmd) || shellReadOnly
 		if readOnly && !shellReadOnly && e.TS > 0 && now.Sub(time.UnixMilli(e.TS)) >= recentFinishedSession {
@@ -517,17 +519,19 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 	// has visible chat (same worktree). A fresh /new with no sibling content
 	// stays (needs a row for the first message).
 	cards = dropEmptyHandoffSplashes(cards, recent)
-	// newest conversation activity first
-	sort.Slice(cards, func(i, j int) bool { return cards[i].TS > cards[j].TS })
 	listed = make(map[string]bool, len(cards))
 	for _, c := range cards {
 		listed[c.ID] = true
 	}
+	pins := sessionPinsForList(nil)
+	cards = appendPinnedHistory(cards, pins, recent, listed, closed, aliases)
 	redirects := sessionRedirectsFromSnap(recent, entries, paneSnap, listed)
-	pins := sessionPinsForList(redirects)
+	pins = resolvePendingSessionPins(pins, redirects)
 	for i := range cards {
 		cards[i].PinnedAt = pins[cards[i].ID]
 	}
+	// newest conversation activity first
+	sort.Slice(cards, func(i, j int) bool { return cards[i].TS > cards[j].TS })
 	jobs := activeNewSessionJobsFor(cards)
 	timing.add("post_ms", time.Since(tPost))
 	return map[string]any{
@@ -588,6 +592,10 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 	interrupted := false
 	readOnly := false
 	if !ok {
+		e, path, agent, cwd = pinnedHistoryDetail(a.ID, recent)
+		readOnly = path != ""
+	}
+	if !ok && !readOnly {
 		if next := replacementForArchived(a.ID, recent, entries); next != "" {
 			return map[string]any{"v": 1, "ok": true, "id": a.ID, "replaced_by": next, "status": "idle"}, nil
 		}
@@ -625,14 +633,14 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 		if !readOnly {
 			return nil, errors.New("session not found (ended or not tracked)")
 		}
-	} else {
+	} else if ok {
 		path, agent = findTranscript(e.SessionID)
 		var interrupt string
 		if p, alive := paneSnap[e.TmuxSocket+"|"+e.TmuxPane]; alive {
 			cwd, cmd, paneIndex, profile, interrupt, paneAlive, paneAttached = p.cwd, p.cmd, p.index, p.profile, p.interrupt, true, p.attached
 		}
 		readOnly = codexPaneUnavailable(e.AgentName, cmd)
-		if paneAlive && (cmd == "bash" || cmd == "zsh" || cmd == "sh") &&
+		if paneAlive && !(isPendingSessionID(e.SessionID) && e.RestartPending) && (cmd == "bash" || cmd == "zsh" || cmd == "sh") &&
 			!isAgentPaneSnap(paneSnap[e.TmuxSocket+"|"+e.TmuxPane], e) {
 			readOnly = true
 		}

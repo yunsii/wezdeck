@@ -32,6 +32,9 @@ func guardSession(id string) (attentionEntry, error) {
 	if !ok {
 		return attentionEntry{}, errors.New("session not found (ended or not tracked)")
 	}
+	if isPendingSessionID(id) && e.RestartPending {
+		return attentionEntry{}, errors.New("the session's agent is still starting")
+	}
 	_, _, cmd, _, _, alive := paneState(e)
 	if !alive {
 		return attentionEntry{}, errors.New("the session's tmux pane is gone")

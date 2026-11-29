@@ -231,7 +231,13 @@ FAKE
   cat >"$STATE/fake-session-restart" <<FAKE
 #!/usr/bin/env bash
 echo "\$*" >>"$STATE/restart.log"
-[[ " \$* " == *" --fresh "* ]] && echo "session_id=00000000-0000-4000-8000-000000000001"
+if [[ " \$* " == *" --fresh "* ]]; then
+  for ((i=0; i<200; i++)); do
+    [[ -f "$STATE/restart-hold" ]] || break
+    sleep 0.05
+  done
+  echo "session_id=00000000-0000-4000-8000-000000000001"
+fi
 echo outcome=respawned
 FAKE
   chmod +x "$STATE/fake-session-restart"

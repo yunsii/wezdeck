@@ -81,3 +81,48 @@ func restoredShellCard(r recentEntry, path, agent, cwd string) sessionCard {
 		Cwd: cwd, Repo: repo, RepoRoot: root, Worktree: tree, TmuxSession: r.TmuxSession,
 	}
 }
+
+// A persisted pin keeps its transcript reachable after the attention archive expires.
+func pinnedSessionTranscript(id string, recent []recentEntry) (recentEntry, string, string, string) {
+	if !sessionIDPattern.MatchString(id) || isPendingSessionID(id) {
+		return recentEntry{}, "", "", ""
+	}
+	path, agent := findTranscript(id)
+	cwd := transcriptCwd(path)
+	if path == "" || cwd == "" {
+		return recentEntry{}, "", "", ""
+	}
+	for _, r := range recent {
+		if r.SessionID == id {
+			return r, path, agent, cwd
+		}
+	}
+	return recentEntry{attentionEntry: attentionEntry{SessionID: id}}, path, agent, cwd
+}
+
+func appendPinnedHistory(cards []sessionCard, pins map[string]int64, recent []recentEntry, listed, closed map[string]bool, aliases map[string]string) []sessionCard {
+	for id, at := range pins {
+		if at <= 0 || listed[id] || closed[id] || isPendingSessionID(id) {
+			continue
+		}
+		r, path, agent, cwd := pinnedSessionTranscript(id, recent)
+		if path == "" {
+			continue
+		}
+		card := restoredShellCard(r, path, agent, cwd)
+		card.RepoLabel = aliases[card.Repo]
+		cards = append(cards, card)
+		listed[id] = true
+	}
+	return cards
+}
+
+func pinnedHistoryDetail(id string, recent []recentEntry) (attentionEntry, string, string, string) {
+	if isPendingSessionID(id) || sessionPinsForList(nil)[id] <= 0 {
+		return attentionEntry{}, "", "", ""
+	}
+	r, path, agent, cwd := pinnedSessionTranscript(id, recent)
+	entry := r.attentionEntry.asReadOnly()
+	entry.TmuxPane = ""
+	return entry, path, agent, cwd
+}

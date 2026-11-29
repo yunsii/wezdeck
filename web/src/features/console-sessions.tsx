@@ -155,6 +155,7 @@ function useComposerBlock(
 ) {
   const { t } = useLingui()
   if (deviceState === 'checking') return ''
+  if (data?.restart_pending) return t`Restarting…`
   return deviceState !== 'approved'
     ? t`This device is not approved yet (Settings › Device access).`
     : data?.waiting_kind &&
@@ -385,7 +386,7 @@ export function SessionDetail({ id }: { id: string }) {
   useEffect(() => {
     if (data && !gone) clearSessionMissing(id)
   }, [data, gone, id])
-  useLeaveMissingSession(id, gone)
+  useLeaveMissingSession(id, gone && !sending)
   const blocked = useComposerBlock(data, device.state)
   const resume = useResumeSheet(id, send, data?.agent)
   const composer = useComposer({

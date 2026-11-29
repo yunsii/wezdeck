@@ -294,6 +294,15 @@ func closeAbandonedSession(id string, originalErr error) (any, error) {
 		return nil, originalErr
 	}
 	entry, ok := active[id]
+	if !ok && !isPendingSessionID(id) && sessionPinsForList(nil)[id] > 0 {
+		if _, path, _, _ := pinnedSessionTranscript(id, recent); path != "" {
+			if err := markSessionClosed(id); err != nil {
+				return nil, err
+			}
+			relayLogf("session_delete", "id=%s outcome=archive_only reason=pinned_history", id)
+			return map[string]any{"v": 1, "ok": true, "worktree_outcome": "archive_only"}, nil
+		}
+	}
 	if !ok {
 		for _, item := range recent {
 			if item.SessionID == id {

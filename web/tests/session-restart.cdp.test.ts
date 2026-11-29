@@ -1,5 +1,5 @@
 // covers: web/src/features/session-header.tsx web/src/features/session-restart.tsx web/src/features/session-key-panel.tsx
-// covers: web/src/features/session-handoff.tsx
+// covers: web/src/features/session-handoff.tsx web/src/features/console-sessions.tsx
 // covers: native/wezdeck-wsl/session_restart.go native/wezdeck-wsl/session_handoff.go
 // covers: native/wezdeck-wsl/session_interrupt.go web/src/features/session-actions.tsx
 import { execFileSync } from 'node:child_process'
@@ -416,24 +416,35 @@ describe.runIf(attention && devicesFile && stack)(
         { timeout: 20_000 },
       )
 
-      // The restart reply gives the destination before either read sees
-      // cleared_to. Follow the reply without waiting for a poll.
+      // Keep the route through the gap between eviction and the restart reply.
       await page.goto(`${base}/zh/console/sessions/restart-s1`)
       await openKeys()
-      await page.locator('[data-restart=fresh]').click()
-      await page.locator('[data-restart-confirm]').click()
-      await expect.poll(calls, { timeout: 10_000 }).toHaveLength(3)
-      expect(calls()[2]).toBe(`--pane ${pane} --agent claude --fresh`)
+      const hold = join(stack, 'restart-hold')
+      writeFileSync(hold, '')
+      try {
+        await page.locator('[data-restart=fresh]').click()
+        await page.locator('[data-restart-confirm]').click()
+        await expect.poll(calls, { timeout: 10_000 }).toHaveLength(3)
+        expect(calls()[2]).toBe(`--pane ${pane} --agent claude --fresh`)
+        // The old row is gone while the signed write is still in flight.
+        writeFileSync(attention, JSON.stringify({ entries: {} }))
+        await page.waitForTimeout(3_500)
+        expect(page.url()).toContain('/console/sessions/restart-s1')
+        writeFileSync(
+          attention,
+          JSON.stringify({
+            entries: {},
+            recent: [
+              { ...entry(), archived_ts: Date.now(), cleared_to: NEW_ID },
+            ],
+          }),
+        )
+      } finally {
+        rmSync(hold, { force: true })
+      }
       await page.waitForURL(`**/console/sessions/${NEW_ID}`, {
         timeout: 5_000,
       })
-      writeFileSync(
-        attention,
-        JSON.stringify({
-          entries: {},
-          recent: [{ ...entry(), status: 'idle', cleared_to: NEW_ID }],
-        }),
-      )
       // Codex / Grok cannot name their own fresh id at startup. The host
       // gives the empty pane a pending id, then follows the first prompt's id.
       const pending = 'pending-00000000-0000-4000-8000-000000000002'

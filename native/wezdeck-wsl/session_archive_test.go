@@ -362,3 +362,123 @@ func TestRecoverCodexRejectsProcessThatExitsBeforeTUIReady(t *testing.T) {
 		t.Fatal("a Codex lock screen must not report ready")
 	}
 }
+
+func TestFreshCodexKeepsPendingAndPinnedHistory(t *testing.T) {
+	dir, socket, pane, attention := restartFixture(t)
+	t.Setenv("HOME", dir)
+	t.Setenv("WEZDECK_SESSION_PINS", filepath.Join(dir, "pins.json"))
+	const old = "pinned-codex"
+	const pending = "pending-fresh-codex"
+	const real = "first-prompt-codex"
+	transcripts := filepath.Join(dir, ".codex", "sessions", "2026", "11", "26")
+	if err := os.MkdirAll(transcripts, 0700); err != nil {
+		t.Fatal(err)
+	}
+	content := fmt.Sprintf("{\"type\":\"session_meta\",\"payload\":{\"cwd\":%q}}\n", dir)
+	if err := os.WriteFile(filepath.Join(transcripts, "rollout-2026-11-26T09-49-10-"+old+".jsonl"), []byte(content), 0600); err != nil {
+		t.Fatal(err)
+	}
+	pinnedAt, err := setSessionPin(sessionPinsPath(), old, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Start with a managed launcher before the Codex process appears.
+	launcher := filepath.Join(dir, "agent-launcher.sh")
+	if err := os.WriteFile(launcher, []byte("sleep 60\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{
+		{"set-window-option", "-t", pane, "@wezterm_window_agent_profile", "codex"},
+		{"respawn-pane", "-k", "-t", pane, "exec bash " + launcher},
+	} {
+		if out, err := tmuxCmd(socket, args...).CombinedOutput(); err != nil {
+			t.Fatalf("tmux %v: %v: %s", args, err, out)
+		}
+	}
+	writeState := func(entries string) {
+		t.Helper()
+		doc := fmt.Sprintf(`{"entries":%s,"recent":[{"session_id":%q,"tmux_socket":%q,"tmux_session":"work","tmux_pane":%q,"last_status":"done","archived_ts":%d,"agent_name":"codex","cleared_to":%q}]}`, entries, old, socket, pane, time.Now().UnixMilli(), pending)
+		if err := os.WriteFile(attention, []byte(doc), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeState("{}")
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		snap := snapshotTmuxPanes(map[string]bool{socket: true})[socket+"|"+pane]
+		if paneHasLauncherProcessSnap(snap) && snap.profile == "codex" {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("launcher did not start: %+v", snap)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	assertList := func(want string) {
+		t.Helper()
+		list, err := listSessions()
+		if err != nil {
+			t.Fatal(err)
+		}
+		cards := map[string]sessionCard{}
+		for _, card := range list.(map[string]any)["sessions"].([]sessionCard) {
+			cards[card.ID] = card
+		}
+		if cards[old].PinnedAt != pinnedAt || cards[old].TmuxPane != "" || cards[old].Cwd != dir ||
+			cards[want].TmuxPane != pane || cards[want].PinnedAt != 0 {
+			t.Fatalf("expected pinned history alongside active target %s: %#v", want, cards)
+		}
+	}
+	assertList(pending)
+	detail, err := sessionDetail(json.RawMessage(`{"id":"` + pending + `"}`))
+	if err != nil || detail.(map[string]any)["restart_pending"] != true {
+		t.Fatalf("pending startup detail: %v, %v", detail, err)
+	}
+	if _, err := guardSession(pending); err == nil {
+		t.Fatal("pending session must not accept writes during managed startup")
+	}
+	codex := filepath.Join(dir, "pane-bin", "codex")
+	sleep, err := exec.LookPath("sleep")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(sleep, codex); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := tmuxCmd(socket, "respawn-pane", "-k", "-t", pane, "exec "+codex+" 60").CombinedOutput(); err != nil {
+		t.Fatalf("respawn Codex: %v: %s", err, out)
+	}
+	deadline = time.Now().Add(2 * time.Second)
+	for snapshotTmuxPanes(map[string]bool{socket: true})[socket+"|"+pane].cmd != "codex" {
+		if time.Now().After(deadline) {
+			t.Fatal("Codex fixture did not start")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	writeState(fmt.Sprintf(`{%q:{"session_id":%q,"tmux_socket":%q,"tmux_pane":%q,"agent_name":"codex","status":"running"}}`, real, real, socket, pane))
+	assertList(real)
+	detail, err = sessionDetail(json.RawMessage(`{"id":"` + pending + `"}`))
+	if err != nil || detail.(map[string]any)["replaced_by"] != real {
+		t.Fatalf("pending should follow first prompt: %v, %v", detail, err)
+	}
+	detail, err = sessionDetail(json.RawMessage(`{"id":"` + old + `"}`))
+	if err != nil || detail.(map[string]any)["read_only"] != true || detail.(map[string]any)["replaced_by"] != nil {
+		t.Fatalf("pinned detail should open its own transcript: %v, %v", detail, err)
+	}
+	if _, err := guardSession(old); err == nil {
+		t.Fatal("pinned history must not accept writes to the replacement pane")
+	}
+	if err := os.WriteFile(attention, []byte("{}"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	detail, err = sessionDetail(json.RawMessage(`{"id":"` + old + `"}`))
+	if err != nil || detail.(map[string]any)["read_only"] != true {
+		t.Fatalf("pinned detail after attention history expires: %v, %v", detail, err)
+	}
+	if _, err := deleteGroupedSession(json.RawMessage(`{"id":"` + old + `","confirm":true}`)); err != nil {
+		t.Fatalf("delete pinned history after attention history expires: %v", err)
+	}
+	if _, err := sessionDetail(json.RawMessage(`{"id":"` + old + `"}`)); err == nil {
+		t.Fatal("closed pinned history should no longer be readable")
+	}
+}
