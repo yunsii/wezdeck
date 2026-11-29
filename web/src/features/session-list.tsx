@@ -17,6 +17,7 @@ import { SplitColumn } from '#/components/deck/split-column'
 import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
 import { cn } from '#/lib/utils'
+import { useLoadingDebug } from '#/lib/loading-debug'
 import { trace } from '#/lib/client-trace'
 import { ChatGroupRow } from './session-chat-group'
 import { ChatRow } from './session-chat-row'
@@ -143,6 +144,44 @@ function ChatSearch({
   )
 }
 
+function SessionListControls({
+  loading,
+  query,
+  onChange,
+}: {
+  loading: boolean
+  query: string
+  onChange: (value: string) => void
+}) {
+  if (loading) return null
+  return (
+    <>
+      <ChatSearch value={query} onChange={onChange} />
+      <NewSessionButton />
+    </>
+  )
+}
+
+function SessionDesktopHead({ title }: { title: React.ReactNode }) {
+  return (
+    <div
+      data-testid="session-desktop-head"
+      className="hidden min-w-0 items-center gap-2 border-b border-brand-edge px-[var(--page-x)] py-2.5 md:flex"
+    >
+      {title}
+    </div>
+  )
+}
+
+function SessionTitle() {
+  const { t } = useLingui()
+  return (
+    <h1 className="hidden text-body font-semibold md:block">
+      {t({ message: 'Sessions', context: 'nav' })}
+    </h1>
+  )
+}
+
 function CreatingSessionsList({
   jobs,
   selected,
@@ -235,6 +274,7 @@ export function SessionList({
 }: { selected?: string; split?: boolean } = {}) {
   const { t } = useLingui()
   const sessions = useSessions()
+  const forceLoading = useLoadingDebug('sessions')
   const syncNotice = useForegroundSyncNotice('list')
   const rows = useSessionPinRows(sessions.data?.sessions ?? [])
   const stableRows = useRowsDuringPendingHandoff(rows, selected)
@@ -294,16 +334,12 @@ export function SessionList({
   const replaceSession =
     wide &&
     (rows.some((row) => row.id === selected) || isVirtualSessionId(selected))
+  const loading = forceLoading || sessions.isPending
   const empty =
     painted.every((repo) => repo.chats.length === 0) &&
     visibleCreating.length === 0
   const searching = query.trim().length > 0
-
-  const title = (
-    <h1 className="hidden text-body font-semibold md:block">
-      {t({ message: 'Sessions', context: 'nav' })}
-    </h1>
-  )
+  const title = <SessionTitle />
   const body = (
     <>
       {sessions.isError ? (
@@ -317,7 +353,7 @@ export function SessionList({
         </p>
       ) : null}
       {empty ? (
-        sessions.isError ? null : sessions.isPending ? (
+        sessions.isError && !forceLoading ? null : loading ? (
           <SessionListSkeleton />
         ) : searching ? (
           <div className="px-4 py-12 text-center">
@@ -420,8 +456,11 @@ export function SessionList({
           <>
             <div className="flex min-w-0 items-center gap-2">
               {title}
-              <ChatSearch value={query} onChange={setQuery} />
-              <NewSessionButton />
+              <SessionListControls
+                loading={loading}
+                query={query}
+                onChange={setQuery}
+              />
             </div>
             <ForegroundSyncNotice
               kind="list"
@@ -436,16 +475,14 @@ export function SessionList({
   return (
     <div className="flex min-h-full w-full flex-1 flex-col bg-brand-surface">
       <h1 className="sr-only">{t({ message: 'Sessions', context: 'nav' })}</h1>
-      <div
-        data-testid="session-desktop-head"
-        className="hidden min-w-0 items-center gap-2 border-b border-brand-edge px-[var(--page-x)] py-2.5 md:flex"
-      >
-        {title}
-      </div>
+      <SessionDesktopHead title={title} />
       <StickyBar className="top-0 mx-0 my-0 border-b border-brand-edge bg-brand-surface/95 px-3 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2">
         <div className="flex min-w-0 items-center gap-2">
-          <ChatSearch value={query} onChange={updateQuery} />
-          <NewSessionButton />
+          <SessionListControls
+            loading={loading}
+            query={query}
+            onChange={updateQuery}
+          />
         </div>
         <ForegroundSyncNotice
           kind="list"
