@@ -110,4 +110,35 @@ describe('Opening a session lands on a long latest reply only when newly done', 
 
     await context.close()
   })
+
+  it('hands keyboard focus to the original bubble after reaching it', async () => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      locale: 'zh-CN',
+    })
+    try {
+      const page = await context.newPage()
+      await page.goto(`${base}/zh/console/me/interactions#long-reply-land`)
+      const demo = page.getByTestId('landing-done-demo')
+      const sticky = demo.getByTestId('sticky-prompt')
+      await sticky.waitFor()
+      await page.waitForTimeout(900)
+      await sticky.focus()
+      await page.keyboard.press('Enter')
+      const target = demo.locator('[data-user-at].chat-flash')
+      await target.waitFor({ timeout: 4_000 })
+      const atTarget = await target.evaluate((node) => ({
+        focused: node === document.activeElement,
+        offset:
+          node.getBoundingClientRect().top -
+          node.closest('.overflow-y-auto')!.getBoundingClientRect().top,
+      }))
+      expect(atTarget.focused).toBe(true)
+      expect(atTarget.offset).toBeGreaterThanOrEqual(0)
+      expect(atTarget.offset).toBeLessThan(24)
+      await sticky.waitFor({ state: 'detached' })
+    } finally {
+      await context.close()
+    }
+  })
 })

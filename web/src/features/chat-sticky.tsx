@@ -7,7 +7,7 @@
 // it never moves the thread.
 import { useLingui } from '@lingui/react/macro'
 import { CornerLeftUp } from 'lucide-react'
-import { AnimatePresence, m } from 'motion/react'
+import { AnimatePresence, m, useMotionValue } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 
 import { trace } from '#/lib/client-trace'
@@ -22,6 +22,8 @@ import { Button } from '#/components/ui/button'
 export const BAR = 52
 const NEAR_BOTTOM = 48
 const STICKY_HYSTERESIS = 4
+const HANDOFF_DISTANCE = 20
+const JUMP_TIMEOUT_MS = 1_600
 const stickyMotion = {
   initial: { opacity: 0, y: -3 },
   animate: {
@@ -60,6 +62,9 @@ export function StickyPrompt({
   const [owner, setOwner] = useState<number | null>(null)
   const box = useRef<HTMLDivElement>(null)
   const measuredOwner = useRef<number | null>(null)
+  const jumpTarget = useRef<number | null>(null)
+  const stopJump = useRef<(() => void) | null>(null)
+  const overlapOpacity = useMotionValue(1)
   const wide = useIsWidePhoneFirst()
   const followingRef = useRef(following)
   followingRef.current = following
@@ -79,10 +84,12 @@ export function StickyPrompt({
     }
     const measure = () => {
       frame = 0
+      if (jumpTarget.current !== null) return
       if (
         followingRef.current ||
         el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM
       ) {
+        overlapOpacity.set(1)
         publish(null)
         return
       }
@@ -97,9 +104,15 @@ export function StickyPrompt({
         at === measuredOwner.current
           ? line + STICKY_HYSTERESIS
           : line - STICKY_HYSTERESIS
-      publish(
-        found && found.getBoundingClientRect().bottom <= threshold ? at : null,
-      )
+      const bottom = found?.getBoundingClientRect().bottom ?? Infinity
+      if (found && at === measuredOwner.current && !reducedMotion()) {
+        overlapOpacity.set(
+          Math.max(0, Math.min(1, (threshold - bottom) / HANDOFF_DISTANCE)),
+        )
+      } else if (bottom <= threshold) {
+        overlapOpacity.set(1)
+      }
+      publish(bottom <= threshold ? at : null)
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(measure)
@@ -111,26 +124,88 @@ export function StickyPrompt({
       cancelAnimationFrame(frame)
     }
     // re-measure when the thread changes, pin state flips, or wide scroller swaps
-  }, [end, messages.length, start, following, wide])
+  }, [end, messages.length, start, following, wide, overlapOpacity])
+
+  useEffect(() => () => stopJump.current?.(), [])
 
   const message =
     owner === null || following ? undefined : messages[owner - start]
   const text = message ? typedText(message.text).replace(/\s+/g, ' ') : ''
 
-  const jump = () => {
+  const jump = (keyboard: boolean) => {
+    if (owner === null) return
     const el = scroller()
     const node = el?.querySelector<HTMLElement>(`[data-user-at="${owner}"]`)
     if (!el || !node) return
+    stopJump.current?.()
+    jumpTarget.current = owner
+    overlapOpacity.set(1)
     const pinTop = box.current?.getBoundingClientRect().top ?? 0
-    el.scrollTo({
-      top: el.scrollTop + node.getBoundingClientRect().top - pinTop - 12,
-      behavior: reducedMotion() ? 'auto' : 'smooth',
-    })
-    node.classList.remove('chat-flash')
-    void node.offsetWidth // restart the highlight if it is still running
-    node.classList.add('chat-flash')
-    setTimeout(() => node.classList.remove('chat-flash'), 1_400)
-    trace('chat-jump-prompt', { at: owner })
+    const top = Math.max(
+      0,
+      Math.min(
+        el.scrollTop + node.getBoundingClientRect().top - pinTop - 12,
+        el.scrollHeight - el.clientHeight,
+      ),
+    )
+    const started = performance.now()
+    let frame = 0
+    const finish = (arrived: boolean) => {
+      cancelAnimationFrame(frame)
+      el.removeEventListener('wheel', interrupt)
+      el.removeEventListener('touchstart', interrupt)
+      el.removeEventListener('keydown', interruptKey)
+      jumpTarget.current = null
+      stopJump.current = null
+      if (arrived) {
+        measuredOwner.current = null
+        setOwner(null)
+        node.classList.add('chat-flash')
+        setTimeout(() => node.classList.remove('chat-flash'), 1_400)
+        if (keyboard) {
+          node.tabIndex = -1
+          node.focus({ preventScroll: true })
+        }
+      }
+      trace('chat-jump-prompt', {
+        at: owner,
+        outcome: arrived ? 'arrived' : 'interrupted',
+        durationMs: Math.round(performance.now() - started),
+      })
+    }
+    const interrupt = () => {
+      el.scrollTo({ top: el.scrollTop, behavior: 'instant' })
+      finish(false)
+    }
+    const interruptKey = (event: KeyboardEvent) => {
+      if (
+        [
+          'PageUp',
+          'PageDown',
+          'Home',
+          'End',
+          'ArrowUp',
+          'ArrowDown',
+          'Escape',
+        ].includes(event.key)
+      )
+        interrupt()
+    }
+    const measureArrival = () => {
+      if (!node.isConnected || performance.now() - started > JUMP_TIMEOUT_MS) {
+        finish(false)
+      } else if (Math.abs(el.scrollTop - top) <= 2) {
+        finish(true)
+      } else {
+        frame = requestAnimationFrame(measureArrival)
+      }
+    }
+    stopJump.current = interrupt
+    el.addEventListener('wheel', interrupt, { passive: true })
+    el.addEventListener('touchstart', interrupt, { passive: true })
+    el.addEventListener('keydown', interruptKey)
+    el.scrollTo({ top, behavior: reducedMotion() ? 'auto' : 'smooth' })
+    measureArrival()
   }
 
   return (
@@ -155,32 +230,34 @@ export function StickyPrompt({
               aria-hidden
               className="absolute -inset-x-2.5 top-0 h-1 bg-brand-deck"
             />
-            <Button
-              variant="plain"
-              type="button"
-              data-testid="sticky-prompt"
-              onClick={jump}
-              aria-label={t`Jump to your message: ${text}`}
-              // the user's own bubble, folded to one line (same fill, ink,
-              // radius and size): it used to be a dark bordered strip that
-              // read as a different thing from the message it points back to
-              className="flex h-10 w-full items-center gap-2 rounded-xl message-user bg-(--message-user-bg) px-3.5 text-left text-body text-(color:--message-user-text) shadow-[0_8px_20px_-12px_rgb(0_0_0/0.45)]"
-            >
-              <CornerLeftUp
-                size={15}
-                aria-hidden
-                className="shrink-0 opacity-60"
-              />
-              <m.span
-                key={owner}
-                initial={{ opacity: 0.65 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: DURATION.short, ease: EASE.standard }}
-                className="min-w-0 flex-1 truncate"
+            <m.div style={{ opacity: overlapOpacity }}>
+              <Button
+                variant="plain"
+                type="button"
+                data-testid="sticky-prompt"
+                onClick={(event) => jump(event.detail === 0)}
+                aria-label={t`Jump to your message: ${text}`}
+                // the user's own bubble, folded to one line (same fill, ink,
+                // radius and size): it used to be a dark bordered strip that
+                // read as a different thing from the message it points back to
+                className="flex h-10 w-full items-center gap-2 rounded-xl message-user bg-(--message-user-bg) px-3.5 text-left text-body text-(color:--message-user-text) shadow-[0_8px_20px_-12px_rgb(0_0_0/0.45)]"
               >
-                {text}
-              </m.span>
-            </Button>
+                <CornerLeftUp
+                  size={15}
+                  aria-hidden
+                  className="shrink-0 opacity-60"
+                />
+                <m.span
+                  key={owner}
+                  initial={{ opacity: 0.65 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: DURATION.short, ease: EASE.standard }}
+                  className="min-w-0 flex-1 truncate"
+                >
+                  {text}
+                </m.span>
+              </Button>
+            </m.div>
           </m.div>
         ) : null}
       </AnimatePresence>
