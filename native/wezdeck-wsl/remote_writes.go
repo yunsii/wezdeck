@@ -131,8 +131,13 @@ func sendToSessionWithMeta(args json.RawMessage, via, device, clientOp string) (
 		sentID = rec.ID
 	}
 	started := time.Now()
-	err = pasteToPane(e.TmuxSocket, e.TmuxPane, a.Text)
-	logPaneWrite(e, clientOp, "send", started, err)
+	chooserAlreadyOpen := strings.EqualFold(trimmed, "/new") && sessionAgentFamily(e) == "codex" && codexNewChooserVisible(e)
+	if !chooserAlreadyOpen {
+		err = pasteToPane(e.TmuxSocket, e.TmuxPane, a.Text)
+		logPaneWrite(e, clientOp, "send", started, err)
+	} else {
+		relayLogf("session_new_conv", "id=%s agent=codex pane=%s outcome=resume_chooser", a.ID, e.TmuxPane)
+	}
 	if err != nil {
 		if sentID != "" {
 			_, _ = outboxUpdate(sentID, func(r *sentRecord) {
@@ -253,12 +258,23 @@ func selectCodexCurrentWorktree(e attentionEntry) error {
 		if err != nil {
 			return errors.New("pane closed after selecting the worktree")
 		}
-		if !strings.Contains(string(screen), "Where should the new conversation run?") {
+		if !codexNewChooserText(string(screen)) {
 			return nil
 		}
 		time.Sleep(50 * time.Millisecond)
 	}
 	return errors.New("chooser stayed open after selecting the worktree")
+}
+
+func codexNewChooserVisible(e attentionEntry) bool {
+	screen, err := tmuxCmd(e.TmuxSocket, "capture-pane", "-p", "-t", e.TmuxPane).Output()
+	return err == nil && codexNewChooserText(string(screen))
+}
+
+func codexNewChooserText(screen string) bool {
+	text := strings.Join(strings.Fields(screen), " ")
+	return strings.Contains(text, "Where should the new conversation run?") &&
+		(strings.Contains(text, "1. Use current Git worktree") || strings.Contains(text, "1. Current checkout"))
 }
 
 // pasteToPane pastes text into a pane as one bracketed paste, then Enter —

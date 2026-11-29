@@ -24,6 +24,9 @@ current_option='1. Use current Git worktree'
 
 for ((poll = 0; poll < max_polls; poll += 1)); do
   if content="$(tmux "${tmux_args[@]}" capture-pane -t "$pane" -p 2>/dev/null)"; then
+    # Codex inserts hard line breaks in narrow panes, including inside the
+    # chooser heading; tmux -J cannot join those application-owned breaks.
+    content="$(printf '%s' "$content" | tr -s '[:space:]' ' ')"
     if [[ "$content" == *"$prompt"* ]] \
       && { [[ "$content" == *"$old_option"* ]] || [[ "$content" == *"$current_option"* ]]; }; then
       # Keep the selection and submission separate so the TUI receives them

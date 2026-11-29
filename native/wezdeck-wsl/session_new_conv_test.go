@@ -160,7 +160,7 @@ func TestSendNewToCodexSelectsCurrentWorktreeAndFollowsPending(t *testing.T) {
 	if err := os.Symlink("/bin/sh", codexBin); err != nil {
 		t.Fatal(err)
 	}
-	code := `printf 'Ask Codex to do anything\n'; read command; printf '\033[2J\033[HWhere should the new conversation run?\n1. Use current Git worktree\n2. Create new Git worktree\n'; read choice; printf '\033[2J\033[HAsk Codex to do anything\n'; cat`
+	code := `printf 'Ask Codex to do anything\n'; read command; printf '\033[2J\033[HWhere should the new conversation\nrun?\n1. Use current Git worktree\n2. Create new Git worktree\n'; read choice; printf '\033[2J\033[HAsk Codex to do anything\n'; cat`
 	if out, err := exec.Command("tmux", "-S", socket, "respawn-pane", "-k", "-t", pane,
 		codexBin, "-c", code).CombinedOutput(); err != nil {
 		t.Fatalf("respawn fake Codex: %s: %v", out, err)
@@ -193,6 +193,41 @@ func TestSendNewToCodexSelectsCurrentWorktreeAndFollowsPending(t *testing.T) {
 	opt, _ := exec.Command("tmux", "-S", socket, "show-options", "-pqv", "-t", pane, "@wezterm_agent_session_id").Output()
 	if strings.TrimSpace(string(opt)) != "" {
 		t.Fatalf("old Codex pin remained: %q", opt)
+	}
+}
+
+func TestSendNewToCodexResumesAlreadyOpenChooser(t *testing.T) {
+	dir, socket, pane, attention, _ := agyNewConvFixture(t, "codex")
+	codexBin := filepath.Join(dir, "bin", "codex")
+	if err := os.Remove(codexBin); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("/bin/sh", codexBin); err != nil {
+		t.Fatal(err)
+	}
+	code := `printf 'Where should the new conversation\nrun?\n1. Use current Git worktree\n2. Create new Git worktree\n'; read choice; printf '\033[2J\033[HCHOICE:%s\nAsk Codex to do anything\n' "$choice"; cat`
+	if out, err := exec.Command("tmux", "-S", socket, "respawn-pane", "-k", "-t", pane,
+		codexBin, "-c", code).CombinedOutput(); err != nil {
+		t.Fatalf("respawn fake Codex: %s: %v", out, err)
+	}
+	time.Sleep(100 * time.Millisecond)
+	doc, _ := json.Marshal(map[string]any{
+		"entries": map[string]any{"codex-old": map[string]any{
+			"session_id": "codex-old", "tmux_socket": socket, "tmux_session": "work",
+			"tmux_pane": pane, "agent_name": "codex", "status": "done", "ts": int64(100),
+		}},
+	})
+	_ = os.WriteFile(attention, doc, 0o600)
+	res, err := sendToSession(json.RawMessage(`{"id":"codex-old","text":"/new"}`))
+	if err != nil {
+		t.Fatalf("resume Codex chooser: %v", err)
+	}
+	if !strings.HasPrefix(res.(map[string]any)["session_id"].(string), "pending-") {
+		t.Fatalf("missing pending id: %+v", res)
+	}
+	screen, _ := exec.Command("tmux", "-S", socket, "capture-pane", "-p", "-t", pane).Output()
+	if !strings.Contains(string(screen), "CHOICE:1") || strings.Contains(string(screen), "/new") {
+		t.Fatalf("retry must select existing chooser without pasting /new: %q", screen)
 	}
 }
 
