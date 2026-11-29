@@ -103,7 +103,7 @@ run_attention_health_check() {
   runtime_log_warn sync "attention health check warning" "check_rc=$rc"
   printf '[sync] attention-health-check warning (sync continues):\n%s\n' \
     "${output:-attention-health check failed without details}" >&2
-  printf '[sync] triage: %s  |  docs/diagnostics.md (live-panes orphan mux)\n' \
+  printf '[sync] triage: %s  |  docs/diagnostics.md (attention.json structure)\n' \
     "$check_script" >&2
 }
 
