@@ -1,6 +1,7 @@
 // covers: web/src/features/session-stable.ts web/src/features/session-chats.ts
 // covers: web/src/features/session-list.tsx web/src/features/session-split.tsx
 // covers: web/src/features/session-list-scroll.ts
+// covers: web/src/lib/list-scroll-observation.ts
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -208,8 +209,9 @@ describe.runIf(attention)('A session list that holds still', () => {
     const scrollTop = () =>
       page.evaluate(() => document.querySelector('.vt-page')?.scrollTop ?? -1)
     expect(await scrollTop()).toBe(0)
-    await page.getByTestId('chat-search').fill('prompt')
-    await page.getByTestId('chat-search').blur()
+    const search = page.getByTestId('chat-search').filter({ visible: true })
+    await search.fill('prompt')
+    await search.blur()
 
     await page
       .locator('[data-session=st-c]')
@@ -224,7 +226,7 @@ describe.runIf(attention)('A session list that holds still', () => {
     await page.goBack()
     await page.waitForURL('**/console/sessions?remote=1')
     expect(await detailScroller.evaluate((el) => el.isConnected)).toBe(false)
-    expect(await page.getByTestId('chat-search').inputValue()).toBe('prompt')
+    expect(await search.inputValue()).toBe('prompt')
     await expect.poll(scrollTop).toBe(0)
     await page.waitForTimeout(1_100)
     expect(await scrollTop()).toBe(0)
@@ -415,6 +417,62 @@ describe.runIf(attention)('A session list that holds still', () => {
     expect(
       await page.evaluate(() => document.querySelector('.vt-page')?.scrollTop),
     ).toBe(0)
+    const returnEvents = await page.evaluate(() => {
+      window.dispatchEvent(new Event('pagehide'))
+      const saved = JSON.parse(
+        localStorage.getItem('wezdeck-trace-previous') ?? '{}',
+      ) as { events?: Array<{ kind: string; data?: Record<string, unknown> }> }
+      return saved.events ?? []
+    })
+    const summaries = returnEvents.filter(
+      (event) => event.kind === 'session-list-return',
+    )
+    expect(summaries).toHaveLength(1)
+    expect(summaries[0]?.data).toMatchObject({
+      source: 'fallback',
+      target: 0,
+      firstFrameAfter: 0,
+      maxDeviationPx: 782,
+      corrections: 1,
+      finalTop: 0,
+      stop: 'settled',
+    })
+    expect(
+      returnEvents.filter(
+        (event) => event.kind === 'session-list-scroll-correct',
+      ),
+    ).toHaveLength(0)
+    const control = process.env.WEZDECK_RELAY_CONTROL
+    if (!control) throw new Error('test relay control socket is required')
+    const report = JSON.parse(
+      execFileSync(
+        join(
+          import.meta.dirname,
+          '..',
+          '..',
+          'native/wezdeck-wsl/bin/wezdeck-wsl',
+        ),
+        ['diag', '--wait', '5', '--steps', '[{"do":"sample-list","ms":300}]'],
+        {
+          env: { ...process.env, WEZDECK_RELAY_CONTROL: control },
+          timeout: 12_000,
+        },
+      ).toString(),
+    ) as {
+      results?: Array<{
+        page?: string
+        steps?: Array<Record<string, unknown>>
+      }>
+    }
+    const sample = report.results?.find((result) =>
+      result.page?.split('?')[0].endsWith('/console/sessions'),
+    )?.steps?.[0]
+    expect(sample).toMatchObject({
+      scrollSource: 'page',
+      scrollStart: 0,
+      scrollEnd: 0,
+      scrollJumps: 0,
+    })
     await context.close()
   }, 60_000)
 })

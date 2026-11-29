@@ -584,8 +584,8 @@ The console shell keeps a global resource alert above the bottom navigation on e
 - List-flicker signals (`client-trace.ts`, `split-column.tsx`, `session-list-trace.ts`):
   `layout-shift` (PerformanceObserver CLS ≥ 0.001), `split-list-scroll` (unprompted
   scrollTop jumps ≥ 4 px), `session-list-diff` (order/membership/status churn or ≥ 6
-  renders/s bursts), `listScroller` rect in snapshots, and read-only diag step
-  `sample-list` (per-rAF row geometry & scroll jitter probe; see [`web-motion.md`](web-motion.md#split-switches)).
+  renders/s bursts), one `session-list-return` summary, `listScroller` rect, and
+  read-only `sample-list` (per-rAF geometry and phone scroll; [`web-observability.md`](web-observability.md#session-return-flicker)).
 - Optimistic UI transitions (`optimistic-state.ts`, `optimistic-state-project.ts`, `optimistic-tickets.ts`, `serial-queue.ts`):
   message sends (including deferred local-preview image uploads and outbox dismiss), interactive prompt cards (Ask, permission, plan review, generic keys), mark-read, interrupts, and ticket replies / split proposals / manager sessions / delivery actions project state across detail, list, and tab badges at 0 ms via fingerprinted read-time overlays while serializing TUI writes, reconciling only post-commit across both detail and list caches (no stale-card or statusbar flash on settlement), never swallowing a newer prompt fingerprint, and rolling back on error or settling TTL. Client trace records `optimistic` (`scope`, `id`, `op_id`, `action`, `event: apply | settle | rollback | timeout`, `latency_ms`).
 

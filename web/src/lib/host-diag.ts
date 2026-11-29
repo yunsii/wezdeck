@@ -16,7 +16,7 @@
 //   {do:"layout"}  what overflows the viewport: offending elements with
 //                  their box, font size and text; root font size, text zoom
 //   {do:"sample-list", ms?:1500, selector?:...}
-//                  sample every list row rect and split-list scrollTop across
+//                  sample every list row rect and its phone or split scrollTop across
 //                  rAF frames to catch live flicker/jitter without mutations
 // Each step records its result and the frames of the next `sample` ms
 // (default 700).
@@ -36,6 +36,7 @@ import {
   shellMetrics,
   trace,
 } from '#/lib/client-trace'
+import { listScrollPosition } from '#/lib/list-scroll-observation'
 import { remoteLink } from '#/lib/remote-link'
 import { applyThemeDebug, applyThemeMaterial } from '#/lib/theme-debug'
 import { hostRead, hostWrite, readsLocally } from '#/lib/runtime-client'
@@ -204,6 +205,9 @@ function sampleListGeometry(step: Step): Promise<Record<string, unknown>> {
     let maxDx = 0
     let scrollJumps = 0
     let prevScrollTop: number | null = null
+    let scrollStart: number | null = null
+    let scrollSource = 'none'
+    let maxScrollDelta = 0
     const prevRects = new Map<string, { x: number; y: number; h: number }>()
     const shifts: Array<Record<string, unknown>> = []
     const round2 = (n: number) => Math.round(n * 100) / 100
@@ -211,13 +215,20 @@ function sampleListGeometry(step: Step): Promise<Record<string, unknown>> {
     const tick = (now: number) => {
       frames++
       const ls = listScroller()
-      const scrollTop = ls?.vp?.top ?? null
+      const scroll = listScrollPosition(ls)
+      const scrollTop = scroll.top
+      scrollSource = scroll.source
+      if (scrollStart === null && scrollTop !== null) scrollStart = scrollTop
       if (
         prevScrollTop !== null &&
         scrollTop !== null &&
         scrollTop !== prevScrollTop
       ) {
         scrollJumps++
+        maxScrollDelta = Math.max(
+          maxScrollDelta,
+          Math.abs(scrollTop - prevScrollTop),
+        )
       }
       prevScrollTop = scrollTop
 
@@ -282,7 +293,11 @@ function sampleListGeometry(step: Step): Promise<Record<string, unknown>> {
           maxDx: round2(maxDx),
           maxDy: round2(maxDy),
           maxDh: round2(maxDh),
+          scrollSource,
+          scrollStart,
+          scrollEnd: scrollTop,
           scrollJumps,
+          maxScrollDelta: round2(maxScrollDelta),
           subpixelRows,
           listScroller: ls,
           shifts,

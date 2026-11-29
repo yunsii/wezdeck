@@ -129,7 +129,10 @@ churn or rapid render bursts (≥ 6 renders/s); and `host-diag.ts` supports the
 read-only `sample-list` step (`wezdeck-wsl diag --steps '[{"do":"sample-list","ms":2000}]'`)
 to sample every row's `getBoundingClientRect()` and `.vt-split-list` `scrollTop`
 across `requestAnimationFrame` frames and report `shiftedFrames`, `maxDx`/`maxDy`/`maxDh`,
-`scrollJumps`, and `subpixelRows`.
+`scrollJumps`, `scrollSource` (`page` on phones, `split-list` on wide screens),
+`maxScrollDelta`, and `subpixelRows`.
+For return-to-list diagnosis and the one-event scroll summary, follow
+[`web-observability.md#session-return-flicker`](./web-observability.md#session-return-flicker).
 
 Rendering cost of a switch (2026-11-24, CPU profile of a real conversation,
 symbolized against a source-mapped build): one ~76 ms long task — React

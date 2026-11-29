@@ -50,6 +50,13 @@ Acceptable patterns:
 
 If you genuinely need ad-hoc render-path debugging, gate it behind an explicit env var (`WEZTERM_DEBUG_RENDER=1`) and remove the call before commit.
 
+For Web return navigation, emit one `session-list-return` summary on settle or
+input/navigation, not one trace per corrected frame. Keep its source, target,
+first rAF values, maximum deviation, correction/resize counts, final offset,
+and duration numeric or from fixed enums; never include transcript text or a
+pairing URL. The operator reads this beside `nav-frames` and `session-list-diff`
+via [`web-observability.md#session-return-flicker`](./web-observability.md#session-return-flicker).
+
 ## Categories
 
 Add a new category only when an existing one would dilute its meaning. Currently registered:

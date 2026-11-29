@@ -10,40 +10,51 @@ const isWideViewport = () =>
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(min-width: 768px)').matches
 
+type ReturnSource = 'saved' | 'fallback'
+
 // Android can close the detail's keyboard after the list renders; keep the
 // saved list position through that viewport resize.
-function settleAfterReturn(el: HTMLDivElement, target: number) {
+function settleAfterReturn(
+  el: HTMLDivElement,
+  target: number,
+  source: ReturnSource,
+) {
   let active = true
   let resizeFrame = 0
   let checkFrame = 0
   const started = performance.now()
+  const startHeight = el.clientHeight
   const previousAnchor = el.style.overflowAnchor
+  let firstFrameBefore: number | null = null
+  let firstFrameAfter: number | null = null
+  let firstCorrection = 'none'
+  let maxDeviationPx = 0
+  let corrections = 0
+  let resizes = 0
   el.style.overflowAnchor = 'none'
   const correct = (reason: string) => {
     if (!active || !isSessionList(window.location.pathname)) return
     const before = el.scrollTop
+    maxDeviationPx = Math.max(maxDeviationPx, Math.abs(before - target))
     if (Math.abs(before - target) < 2) return
+    if (!corrections) firstCorrection = reason
+    corrections++
     el.scrollTop = target
-    trace('session-list-scroll-correct', {
-      reason,
-      before,
-      target,
-      actual: el.scrollTop,
-      height: el.scrollHeight,
-      client: el.clientHeight,
-    })
   }
   const onScroll = () => correct('scroll')
   const checkFrameUntilSettled = () => {
+    if (firstFrameBefore === null) firstFrameBefore = Math.round(el.scrollTop)
     correct('frame')
+    if (firstFrameAfter === null) firstFrameAfter = Math.round(el.scrollTop)
     if (active && performance.now() - started < 200)
       checkFrame = requestAnimationFrame(checkFrameUntilSettled)
   }
   const onResize = () => {
+    resizes++
     cancelAnimationFrame(resizeFrame)
     resizeFrame = requestAnimationFrame(() => correct('viewport'))
   }
-  const stop = () => {
+  const stop = (reason: 'settled' | 'interaction' | 'navigation') => {
     if (!active) return
     active = false
     cancelAnimationFrame(resizeFrame)
@@ -53,24 +64,46 @@ function settleAfterReturn(el: HTMLDivElement, target: number) {
     el.removeEventListener('scroll', onScroll)
     window.removeEventListener('resize', onResize)
     window.visualViewport?.removeEventListener('resize', onResize)
-    window.removeEventListener('pointerdown', stop, true)
-    window.removeEventListener('touchstart', stop, true)
-    window.removeEventListener('wheel', stop, true)
-    window.removeEventListener('keydown', stop, true)
+    window.removeEventListener('pointerdown', onInteraction, true)
+    window.removeEventListener('touchstart', onInteraction, true)
+    window.removeEventListener('wheel', onInteraction, true)
+    window.removeEventListener('keydown', onInteraction, true)
+    trace('session-list-return', {
+      source,
+      target,
+      firstFrameBefore,
+      firstFrameAfter,
+      firstCorrection,
+      maxDeviationPx: Math.round(maxDeviationPx),
+      corrections,
+      resizes,
+      startHeight,
+      endHeight: el.clientHeight,
+      finalTop: Math.round(el.scrollTop),
+      durationMs: Math.round(performance.now() - started),
+      stop: reason,
+    })
   }
+  const onInteraction = () => stop('interaction')
   const timer = window.setTimeout(() => {
     correct('settled')
-    stop()
+    stop('settled')
   }, 1_000)
   el.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', onResize)
   window.visualViewport?.addEventListener('resize', onResize)
-  window.addEventListener('pointerdown', stop, true)
-  window.addEventListener('touchstart', stop, { capture: true, passive: true })
-  window.addEventListener('wheel', stop, { capture: true, passive: true })
-  window.addEventListener('keydown', stop, true)
+  window.addEventListener('pointerdown', onInteraction, true)
+  window.addEventListener('touchstart', onInteraction, {
+    capture: true,
+    passive: true,
+  })
+  window.addEventListener('wheel', onInteraction, {
+    capture: true,
+    passive: true,
+  })
+  window.addEventListener('keydown', onInteraction, true)
   checkFrame = requestAnimationFrame(checkFrameUntilSettled)
-  return stop
+  return () => stop('navigation')
 }
 
 export function useSessionListScroll(
@@ -80,6 +113,7 @@ export function useSessionListScroll(
   const router = useRouter()
   const savedTop = useRef(0)
   const restorePending = useRef(false)
+  const restoreSource = useRef<ReturnSource>('fallback')
   const stopSettling = useRef<(() => void) | undefined>(undefined)
 
   useLayoutEffect(() => {
@@ -95,6 +129,7 @@ export function useSessionListScroll(
             // A refreshed or shared detail has no saved list position.
             savedTop.current = 0
             restorePending.current = true
+            restoreSource.current = 'fallback'
           }
           return
         }
@@ -102,6 +137,7 @@ export function useSessionListScroll(
         stopSettling.current?.()
         savedTop.current = scroller.current?.scrollTop ?? 0
         restorePending.current = true
+        restoreSource.current = 'saved'
         trace('session-list-scroll-save', {
           top: savedTop.current,
           from: fromLocation.pathname,
@@ -126,11 +162,16 @@ export function useSessionListScroll(
       )
         return
       const target = savedTop.current
+      const source = restoreSource.current
       el.scrollTop = target
       restorePending.current = false
-      trace('session-list-scroll-restore', { target, actual: el.scrollTop })
+      trace('session-list-scroll-restore', {
+        source,
+        target,
+        actual: el.scrollTop,
+      })
       stopSettling.current?.()
-      stopSettling.current = settleAfterReturn(el, target)
+      stopSettling.current = settleAfterReturn(el, target, source)
     },
     [path, scroller],
   )

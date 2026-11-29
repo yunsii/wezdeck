@@ -19,6 +19,7 @@ const KINDS = new Set([
   'nav',
   'nav-collapse',
   'nav-frames',
+  'session-list-return',
   'chat-pin',
   'chat-catch-up',
   'session-seen-ack',
@@ -62,6 +63,21 @@ const FIELDS = new Set([
   'reason',
   'deferred',
 ])
+const RETURN_FIELDS = new Set([
+  'source',
+  'target',
+  'firstFrameBefore',
+  'firstFrameAfter',
+  'firstCorrection',
+  'maxDeviationPx',
+  'corrections',
+  'resizes',
+  'startHeight',
+  'endHeight',
+  'finalTop',
+  'durationMs',
+  'stop',
+])
 const ROUTE_EVENTS = new Set([
   'boot',
   'popstate',
@@ -87,7 +103,11 @@ export function recordLocalEvent(
   if (!KINDS.has(kind) || !page) return
   const safe = Object.fromEntries(
     Object.entries(data).filter(([key, value]) => {
-      if (!FIELDS.has(key)) return false
+      if (
+        !FIELDS.has(key) &&
+        !(kind === 'session-list-return' && RETURN_FIELDS.has(key))
+      )
+        return false
       if (typeof value === 'boolean') return true
       if (typeof value === 'number') return Number.isFinite(value)
       if (typeof value !== 'string') return false

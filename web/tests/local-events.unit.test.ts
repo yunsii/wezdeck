@@ -19,6 +19,8 @@ describe('local Web events', () => {
       message: 'secret token',
       id: 'session-1',
       count: 2,
+      source: 'private-token',
+      target: 'private-token',
     })
     recordLocalEvent('unknown', { text: 'secret' })
     await flushLocalEvents()
@@ -26,6 +28,9 @@ describe('local Web events', () => {
     expect(postLocalEvents.mock.calls[0]?.[0]).toMatchObject([
       { kind: 'error', data: { id: 'session-1', count: 2 } },
     ])
+    expect(JSON.stringify(postLocalEvents.mock.calls)).not.toContain(
+      'private-token',
+    )
   })
 
   it('keeps a Chinese host --reason on host-diag', async () => {
@@ -43,6 +48,46 @@ describe('local Web events', () => {
         data: { action: 'reload', reason: '发布网页 e009ca40' },
       },
     ])
+  })
+
+  it('keeps one return summary without message text', async () => {
+    const { recordLocalEvent, flushLocalEvents } =
+      await import('../src/lib/local-events')
+    recordLocalEvent('session-list-return', {
+      source: 'fallback',
+      target: 0,
+      firstFrameBefore: 782,
+      firstFrameAfter: 0,
+      firstCorrection: 'frame',
+      maxDeviationPx: 782,
+      corrections: 1,
+      resizes: 2,
+      startHeight: 431,
+      endHeight: 651,
+      finalTop: 0,
+      durationMs: 1000,
+      stop: 'settled',
+      message: 'private prompt',
+    })
+    await flushLocalEvents()
+    expect(postLocalEvents.mock.calls[0]?.[0]).toMatchObject([
+      {
+        kind: 'session-list-return',
+        data: {
+          source: 'fallback',
+          target: 0,
+          firstFrameBefore: 782,
+          firstFrameAfter: 0,
+          maxDeviationPx: 782,
+          corrections: 1,
+          finalTop: 0,
+          stop: 'settled',
+        },
+      },
+    ])
+    expect(JSON.stringify(postLocalEvents.mock.calls)).not.toContain(
+      'private prompt',
+    )
   })
 
   it('keeps only the route path, never its query or fragment', async () => {
