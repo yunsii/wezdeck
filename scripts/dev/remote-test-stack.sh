@@ -292,7 +292,7 @@ case "\$1" in
     esac ;;
   enable) touch "$STATE/disk-timer-enabled" ;;
   disable) rm -f "$STATE/disk-timer-enabled" ;;
-  start) printf '%s\n' "\$2" >>"$STATE/schedule-start.log" ;;
+  start) printf '%s\n' "\${@: -1}" >>"$STATE/schedule-start.log" ;;
 esac
 FAKE
   chmod +x "$STATE/fake-schedule-systemctl"
