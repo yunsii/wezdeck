@@ -80,6 +80,15 @@ export function transitionTypes(
   // another section (sidebar, tabs, palette): instant, whatever the depths
   if (sectionOf(fromLocation.pathname) !== sectionOf(toLocation.pathname))
     return false
+  // A back snapshot can apply the detail's offset to the fresh list scroller
+  // after restoration (817px on a phone-sized live page). Show the list directly.
+  if (
+    /^\/console\/sessions\/[^/]+$/.test(
+      consolePath(fromLocation.pathname) ?? '',
+    ) &&
+    consolePath(toLocation.pathname) === '/console/sessions'
+  )
+    return false
   // a wide split: the list stays and the pane swaps at once — the fade
   // through blanked the pane for ~100 ms on every switch (a flash with j / k
   // and every click), and the snapshot held the re-render back meanwhile
