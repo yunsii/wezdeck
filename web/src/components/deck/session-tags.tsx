@@ -29,6 +29,8 @@ import {
   useState,
 } from 'react'
 
+import type { ReactNode } from 'react'
+
 import type { LedTone } from '#/components/deck/led'
 import { cn } from '#/lib/utils'
 import { PopoverContent } from '#/components/ui/popover'
@@ -46,6 +48,7 @@ export type Tone =
 export function SessionTag({
   tone = 'neutral',
   icon: Icon,
+  leading,
   mono = false,
   hint,
   label,
@@ -55,6 +58,7 @@ export function SessionTag({
 }: {
   tone?: Tone
   icon?: LucideIcon
+  leading?: ReactNode
   mono?: boolean
   /** hover text when the tag itself is shorthand */
   hint?: string
@@ -89,7 +93,8 @@ export function SessionTag({
   }, [measures, cut, children])
   const body = (
     <>
-      {Icon ? <Icon size={11} aria-hidden className="shrink-0" /> : null}
+      {leading ??
+        (Icon ? <Icon size={11} aria-hidden className="shrink-0" /> : null)}
       <span
         ref={text}
         className={cn(

@@ -8,7 +8,6 @@
 import { useLingui } from '@lingui/react/macro'
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 import {
-  Bot,
   Brain,
   Radio,
   Shield,
@@ -26,6 +25,7 @@ import {
 } from '#/components/deck/session-tags'
 import type { Tone } from '#/components/deck/session-tags'
 import { PopoverContent } from '#/components/ui/popover'
+import { AgentBrandMark, agentFamily } from './agent-avatar'
 import type { Detail } from './console-sessions'
 import { BackgroundTasks } from './session-background'
 import { GitStatusButton } from './session-git'
@@ -195,7 +195,7 @@ export function SessionStatusBar({
   const { t } = useLingui()
   if (!data) return null
   const agent = data.agent && data.agent !== 'agent' ? data.agent : ''
-  const mark = AGENT_MARKS[agent.replace(/\.real$/, '')]
+  const family = agentFamily(agent)
   const model = modelName(data.usage?.model) || agent
   const effort = data.usage?.effort?.trim()
   const fast = data.usage?.fast_mode
@@ -227,8 +227,16 @@ export function SessionStatusBar({
         >
           {model ? (
             <SessionTag
-              tone={mark?.tone ?? 'neutral'}
-              icon={mark?.icon ?? Bot}
+              tone={AGENT_MARKS[family]?.tone ?? 'neutral'}
+              leading={
+                <span
+                  aria-hidden
+                  data-agent-mark={family}
+                  className="grid size-3.5 shrink-0 place-items-center"
+                >
+                  <AgentBrandMark family={family} size={14} />
+                </span>
+              }
               mono
               hint={data.usage?.model ?? agent}
             >

@@ -53,6 +53,10 @@ describe('Status bar', () => {
         await page.getByTestId('statusbar-agent').innerText()
       ).replace(/\s+/g, ' ')
       expect(agent).toContain('Opus 5.5')
+      const mark = page.locator('[data-agent-mark="claude"]')
+      await mark.waitFor()
+      expect(await mark.locator('svg[viewBox="0 0 248 248"]').count()).toBe(1)
+      expect((await mark.boundingBox())?.width).toBe(14)
       expect(agent).toContain('high')
       expect(agent).toContain('Fast')
       // background tasks by kind: a Bash (shell) and a Monitor

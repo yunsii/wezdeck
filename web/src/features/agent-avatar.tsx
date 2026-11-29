@@ -124,6 +124,38 @@ function GrokMark({ size }: { size: number }) {
   )
 }
 
+/** The standalone brand mark for small labels that already have a background. */
+export function AgentBrandMark({
+  family,
+  size,
+}: {
+  family: AgentFamily
+  size: number
+}) {
+  switch (family) {
+    case 'claude':
+      return <ClaudeMark size={size} />
+    case 'codex':
+      return <CodexMark size={size} />
+    case 'grok':
+      return <GrokMark size={size} />
+    case 'agy':
+      // The shared bitmap has transparent padding around its mark.
+      return (
+        <img
+          src={agyIcon}
+          alt=""
+          draggable={false}
+          width={size}
+          height={size}
+          className="scale-150"
+        />
+      )
+    default:
+      return <Bot size={size} aria-hidden />
+  }
+}
+
 function ProfileBadge({
   badge,
   size,
@@ -199,13 +231,12 @@ function AvatarCore({
           PLATE_TONE[family],
         )}
       >
-        {family === 'claude' ? (
-          <ClaudeMark size={markPx} />
-        ) : family === 'codex' ? (
-          <CodexMark size={markPx} />
-        ) : (
-          <GrokMark size={Math.max(11, Math.round(size * 0.6))} />
-        )}
+        <AgentBrandMark
+          family={family}
+          size={
+            family === 'grok' ? Math.max(11, Math.round(size * 0.6)) : markPx
+          }
+        />
       </span>
     )
   }

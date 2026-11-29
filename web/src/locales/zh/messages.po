@@ -26,8 +26,8 @@ msgstr "· 摘要"
 msgid "(pick any)"
 msgstr "（可多选）"
 
-#: src/components/deck/session-tags.tsx:289
-#: src/components/deck/session-tags.tsx:544
+#: src/components/deck/session-tags.tsx:294
+#: src/components/deck/session-tags.tsx:549
 msgid "{ahead} ahead, {behind} behind upstream"
 msgstr "领先上游 {ahead}，落后 {behind}"
 
@@ -155,8 +155,8 @@ msgstr "{runs} 次"
 msgid "{staged} staged"
 msgstr "已暂存 {staged} 个"
 
-#: src/components/deck/session-tags.tsx:287
-#: src/components/deck/session-tags.tsx:542
+#: src/components/deck/session-tags.tsx:292
+#: src/components/deck/session-tags.tsx:547
 msgid "{staged} staged, {unstaged} modified, {untracked} untracked"
 msgstr "已暂存 {staged}，已修改 {unstaged}，未跟踪 {untracked}"
 
@@ -483,7 +483,7 @@ msgstr "全部仓库"
 msgid "All sent messages have been confirmed."
 msgstr "所有已发送消息均已确认入录。"
 
-#: src/components/deck/session-tags.tsx:499
+#: src/components/deck/session-tags.tsx:504
 msgid "All tags"
 msgstr "全部标签"
 
@@ -1959,11 +1959,11 @@ msgstr "刷新外链失败"
 msgid "Failure or merge conflict"
 msgstr "异常或合并冲突"
 
-#: src/features/session-statusbar.tsx:254
+#: src/features/session-statusbar.tsx:262
 msgid "Fast"
 msgstr "Fast"
 
-#: src/features/session-statusbar.tsx:251
+#: src/features/session-statusbar.tsx:259
 msgid "Fast mode enabled"
 msgstr "已启用 Fast 模式"
 
@@ -2964,7 +2964,7 @@ msgstr "还没有动态"
 msgid "No agent sessions are running."
 msgstr "现在没有正在运行的 Agent 会话。"
 
-#: src/components/deck/session-tags.tsx:309
+#: src/components/deck/session-tags.tsx:314
 msgctxt "git"
 msgid "No changes"
 msgstr "无改动"
@@ -3082,8 +3082,8 @@ msgstr "没有符合这个筛选的工单。"
 msgid "No uncommitted changes."
 msgstr "没有未提交的改动。"
 
-#: src/components/deck/session-tags.tsx:290
-#: src/components/deck/session-tags.tsx:545
+#: src/components/deck/session-tags.tsx:295
+#: src/components/deck/session-tags.tsx:550
 msgid "no upstream"
 msgstr "无上游"
 
@@ -3709,7 +3709,7 @@ msgstr "验收通过待交付"
 msgid "Reason"
 msgstr "原因"
 
-#: src/features/session-statusbar.tsx:241
+#: src/features/session-statusbar.tsx:249
 msgid "Reasoning effort: {effort}"
 msgstr "思考深度：{effort}"
 
@@ -4642,7 +4642,7 @@ msgstr "快捷键"
 msgid "Show all {total} tasks"
 msgstr "展开全部 {total} 项任务"
 
-#: src/components/deck/session-tags.tsx:487
+#: src/components/deck/session-tags.tsx:492
 msgid "Show all tags"
 msgstr "显示全部标签"
 
@@ -4934,7 +4934,7 @@ msgstr "已切换到 {toAgent}"
 msgid "Switching agent…"
 msgstr "正在切换 agent…"
 
-#: src/components/deck/session-tags.tsx:308
+#: src/components/deck/session-tags.tsx:313
 msgctxt "git"
 msgid "Synced"
 msgstr "已同步"

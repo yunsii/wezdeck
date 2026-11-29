@@ -26,8 +26,8 @@ msgstr "· summary"
 msgid "(pick any)"
 msgstr "(pick any)"
 
-#: src/components/deck/session-tags.tsx:289
-#: src/components/deck/session-tags.tsx:544
+#: src/components/deck/session-tags.tsx:294
+#: src/components/deck/session-tags.tsx:549
 msgid "{ahead} ahead, {behind} behind upstream"
 msgstr "{ahead} ahead, {behind} behind upstream"
 
@@ -155,8 +155,8 @@ msgstr "{runs} runs"
 msgid "{staged} staged"
 msgstr "{staged} staged"
 
-#: src/components/deck/session-tags.tsx:287
-#: src/components/deck/session-tags.tsx:542
+#: src/components/deck/session-tags.tsx:292
+#: src/components/deck/session-tags.tsx:547
 msgid "{staged} staged, {unstaged} modified, {untracked} untracked"
 msgstr "{staged} staged, {unstaged} modified, {untracked} untracked"
 
@@ -483,7 +483,7 @@ msgstr "All repos"
 msgid "All sent messages have been confirmed."
 msgstr "All sent messages have been confirmed."
 
-#: src/components/deck/session-tags.tsx:499
+#: src/components/deck/session-tags.tsx:504
 msgid "All tags"
 msgstr "All tags"
 
@@ -1959,11 +1959,11 @@ msgstr "Failed to refresh links"
 msgid "Failure or merge conflict"
 msgstr "Failure or merge conflict"
 
-#: src/features/session-statusbar.tsx:254
+#: src/features/session-statusbar.tsx:262
 msgid "Fast"
 msgstr "Fast"
 
-#: src/features/session-statusbar.tsx:251
+#: src/features/session-statusbar.tsx:259
 msgid "Fast mode enabled"
 msgstr "Fast mode enabled"
 
@@ -2964,7 +2964,7 @@ msgstr "No activity yet"
 msgid "No agent sessions are running."
 msgstr "No agent sessions are running."
 
-#: src/components/deck/session-tags.tsx:309
+#: src/components/deck/session-tags.tsx:314
 msgctxt "git"
 msgid "No changes"
 msgstr "No changes"
@@ -3082,8 +3082,8 @@ msgstr "No tickets match this filter."
 msgid "No uncommitted changes."
 msgstr "No uncommitted changes."
 
-#: src/components/deck/session-tags.tsx:290
-#: src/components/deck/session-tags.tsx:545
+#: src/components/deck/session-tags.tsx:295
+#: src/components/deck/session-tags.tsx:550
 msgid "no upstream"
 msgstr "no upstream"
 
@@ -3709,7 +3709,7 @@ msgstr "Ready to deliver"
 msgid "Reason"
 msgstr "Reason"
 
-#: src/features/session-statusbar.tsx:241
+#: src/features/session-statusbar.tsx:249
 msgid "Reasoning effort: {effort}"
 msgstr "Reasoning effort: {effort}"
 
@@ -4642,7 +4642,7 @@ msgstr "Shortcuts"
 msgid "Show all {total} tasks"
 msgstr "Show all {total} tasks"
 
-#: src/components/deck/session-tags.tsx:487
+#: src/components/deck/session-tags.tsx:492
 msgid "Show all tags"
 msgstr "Show all tags"
 
@@ -4934,7 +4934,7 @@ msgstr "Switched to {toAgent}"
 msgid "Switching agent…"
 msgstr "Switching agent…"
 
-#: src/components/deck/session-tags.tsx:308
+#: src/components/deck/session-tags.tsx:313
 msgctxt "git"
 msgid "Synced"
 msgstr "Synced"
