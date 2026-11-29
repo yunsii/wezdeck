@@ -259,6 +259,11 @@ export const capabilityGroups: Array<CapabilityGroup> = [
         'Read background session auto-title config, available host CLI providers and current session title sources',
       ),
       c('habit.weekly', '读取缓存周报', 'Read the cached habit report'),
+      c(
+        'input.metrics',
+        '读取网页输入来源汇总',
+        'Read Web input provenance totals',
+      ),
       c('habit.schedule.status', '读取周报定时器', 'Read the habit timer'),
       c('schedule.list', '查看 WSL 定时任务', 'List WSL scheduled tasks'),
       c('host.warp.status', '读取 One Client 状态', 'Read One Client status'),
@@ -289,6 +294,11 @@ export const capabilityGroups: Array<CapabilityGroup> = [
     source: 'native/wezdeck-wsl/remote_write.go (runWrite)',
     items: [
       c('send', '往会话窗格发一条消息', 'Send a message to a session’s pane'),
+      c(
+        'input.metrics.record',
+        '记录已发送网页输入的来源计数',
+        'Record provenance counts for submitted Web input',
+      ),
       ...deferredWriteCapabilities,
       c(
         'key',
