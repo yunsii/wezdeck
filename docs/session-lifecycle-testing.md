@@ -37,7 +37,9 @@ dedicated `Web 调试验收` group:
    marker prompt that forbids tools and file edits. Sample route, job stage,
    detail header, target row and selected row from submit through handoff.
 3. Confirm a real reply and the same profile, worktree, pane process and
-   session pin through Runtime and tmux. Switch to a sibling and back.
+   session pin through Runtime and tmux. Switch to a sibling and back. Start
+   a new agent process in that temporary pane, then send its first prompt;
+   sample old, pending and real IDs and confirm the process PID changed.
 4. Delete the temporary session through Web. Verify its ID and pane disappear,
    the original group members remain and the worktree stays clean.
 
@@ -49,13 +51,20 @@ Do not claim real-driver acceptance from the isolated gate alone.
 
 ## Observed 2026-11-29
 
-| Profile | Live creation and first reply | Follow-up / cleanup |
+| Profile | Live creation and first reply | Fresh process / cleanup |
 | --- | --- | --- |
-| Codex | Passed; first detail frame had matching header and selected row | Web deletion removed its pane |
-| Agy | Passed; first detail frame matched | Sibling switch and Web deletion passed |
-| Claude Kimi | Initially failed `Not logged in`; passed in a fresh process after API-key approval | Web retry, switch and deletion passed |
-| Grok | Passed; first detail frame matched | Follow-up and deletion passed after hook mitigation |
+| Codex | Passed; first detail frame matched | Old → pending → real; 117 sampled frames without mismatch; Web deletion passed |
+| Agy | Passed; first detail frame matched | Old → pending → real; 148 frames without mismatch after follow fix; Web deletion passed |
+| Claude Kimi | Initially failed `Not logged in`; passed after API-key approval | PID changed, direct UUID handoff; 158 frames without mismatch; Kimi reply and Web deletion passed |
+| Grok | Passed; first detail frame matched | PID changed, old → pending → real; final 55 frames without mismatch, reply and Web deletion passed |
 | Claude, Claude sub2api | Marked unavailable | No live prompt sent |
+
+Grok fresh initially fell back to an unrelated last-opened chat. An incomplete
+recent stub claimed its live pane before a valid Grok entry, then the Web page
+treated the transient pending-detail 404 as permanent. The host now reserves
+panes only for valid agent entries; Web gives pending startup a bounded grace.
+The final real run kept its matching row across all three IDs. Simulated
+release gates still run separately; they do not replace this real evidence.
 
 Claude Code v2.1.332 requires interactive approval before it uses an
 `ANTHROPIC_API_KEY`; a key's presence alone does not make Kimi ready. Approve
