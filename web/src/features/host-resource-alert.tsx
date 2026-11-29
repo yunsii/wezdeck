@@ -128,10 +128,12 @@ export function HostResourceNotice({
           locale: locale === 'en' ? undefined : locale,
           page: offline ? 'connection' : 'host',
         }}
-        className="deck-notice-action inline-flex min-h-10 shrink-0 items-center gap-1 font-medium outline-none focus-visible:ring-2 focus-visible:ring-brand-running"
+        className="inline-flex min-h-10 shrink-0 items-center justify-center font-medium outline-none focus-visible:ring-2 focus-visible:ring-brand-running"
       >
-        {offline ? t`View connection` : t`View host`}
-        <ArrowRight size={15} aria-hidden />
+        <span className="deck-notice-action inline-flex items-center gap-1 px-2 py-1">
+          {offline ? t`View connection` : t`View host`}
+          <ArrowRight size={14} aria-hidden />
+        </span>
       </Link>
     </div>
   )

@@ -29,6 +29,22 @@ const activityOf = (data?: Detail) => ({
   rate: data?.token_rate?.tok_per_s,
 })
 
+export function SessionTransitionNotice() {
+  const { t } = useLingui()
+  return (
+    <div className="pointer-events-none fixed inset-0 z-30 flex items-center justify-center md:absolute">
+      <p
+        role="status"
+        data-testid="session-transition-status"
+        className="deck-notice deck-notice-floating gap-2 px-4 py-2 shadow-lg"
+      >
+        <NoticeIcon tone="syncing" />
+        {t`A new conversation is starting in this agent`}
+      </p>
+    </div>
+  )
+}
+
 const toBackground = (
   data: Detail | undefined,
   approved: boolean,

@@ -38,6 +38,7 @@ import type { SessionCard } from './session-card'
 import { detailKey, readDetail, useSessionDetail } from './session-detail-read'
 import {
   SessionComposerNotices,
+  SessionTransitionNotice,
   SessionThreadBody,
 } from './session-detail-parts'
 import type {
@@ -325,7 +326,6 @@ export function SessionDetail({ id }: { id: string }) {
     }),
     syncing,
   )
-  const staleAt = formatStaleAt(detail.dataUpdatedAt)
   const total = data?.total ?? messages.length
   const compactedAt = data?.compacted_at
   const atCompaction =
@@ -385,7 +385,7 @@ export function SessionDetail({ id }: { id: string }) {
       sessionId={id}
       onQuote={!readOnly ? (text) => draftQuote(composer, text) : undefined}
     >
-      <div className="grid flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] gap-3 md:h-full md:min-h-0 md:gap-0 md:overflow-hidden">
+      <div className="relative grid flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] gap-3 md:h-full md:min-h-0 md:gap-0 md:overflow-hidden">
         <SessionHeader
           id={id}
           data={data}
@@ -435,6 +435,8 @@ export function SessionDetail({ id }: { id: string }) {
           onResolvePrompt={resolvePrompt}
         />
 
+        {writes.newConversationStarting && <SessionTransitionNotice />}
+
         <form
           className="glass-surface glass-composer sticky bottom-0 z-20 -mx-2.5 -mb-4 grid grid-cols-[minmax(0,1fr)] gap-1.5 border-t border-brand-edge bg-brand-deck px-2.5 pt-2 pb-[max(calc(env(safe-area-inset-bottom)+0.25rem),0.75rem)] shadow-[0_-12px_24px_-16px_rgb(0_0_0/0.22)] md:relative md:z-20 md:mx-0 md:mb-0 md:shrink-0 md:gap-2 md:px-[var(--page-x)] md:pt-2 md:pb-4 md:shadow-none"
           onSubmit={(event) => {
@@ -459,7 +461,7 @@ export function SessionDetail({ id }: { id: string }) {
           />
           <SessionComposerNotices
             stale={failed >= STALE_AFTER || detail.fetchStatus === 'paused'}
-            staleAt={staleAt}
+            staleAt={formatStaleAt(detail.dataUpdatedAt)}
             detailError={detail.error}
             data={data}
             retryIn={retryIn}

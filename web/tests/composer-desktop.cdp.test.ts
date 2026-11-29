@@ -11,6 +11,7 @@ import type { Browser, BrowserContext, Locator, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { expectComposerHeightMotion } from './composer-motion-helper'
+import { confirmNewConversationToastFlow } from './session-new-toast-capture'
 
 // The composer and thread on a desktop browser: a new session with no
 // messages yet (only the pane's screen) lands at the bottom; Enter sends,
@@ -235,8 +236,7 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
     await shortcutsSheet(page)
 
     // Ctrl+N from inside the composer runs /new in this pane.
-    await box.click()
-    await page.keyboard.press('Control+KeyN')
+    await confirmNewConversationToastFlow(page, 'shortcut')
     await expect
       .poll(() => tmux('capture-pane', '-p', '-t', 'fresh'))
       .toContain('/new')

@@ -162,18 +162,23 @@ describe.runIf(stack)('Global host resource alert', () => {
       const actionInsets = await alert.getByRole('link').evaluate((link) => {
         const banner = link.closest('[data-testid="global-resource-alert"]')!
         const button = link.getBoundingClientRect()
+        const pill = link
+          .querySelector('.deck-notice-action')!
+          .getBoundingClientRect()
         const box = banner.getBoundingClientRect()
         return {
           top: button.top - box.top,
           bottom: box.bottom - button.bottom,
           right: box.right - button.right,
           height: button.height,
+          visualHeight: pill.height,
         }
       })
       expect(actionInsets.top).toBeGreaterThanOrEqual(6)
       expect(actionInsets.bottom).toBeGreaterThanOrEqual(6)
       expect(actionInsets.right).toBeGreaterThanOrEqual(16)
       expect(actionInsets.height).toBeGreaterThanOrEqual(40)
+      expect(actionInsets.visualHeight).toBeLessThanOrEqual(30)
       const bar = await alert.boundingBox()
       const tabs = await page.locator('.tabbar-vt').boundingBox()
       expect((bar?.y ?? 0) + (bar?.height ?? 0)).toBeLessThanOrEqual(

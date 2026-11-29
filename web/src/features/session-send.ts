@@ -357,6 +357,7 @@ export function useSessionWrites(
   usePendingVersion(pendingListeners, () => dismissedVersion)
   usePromptTimeoutNotice(id)
   const [stateBy, setStateBy] = useState<Record<string, WriteState>>({})
+  const [newConversationStarting, setNewConversationStarting] = useState(false)
   const state = stateBy[id] ?? IDLE
   const patch = (target: string, next: Partial<WriteState>) =>
     setStateBy((all) => ({
@@ -410,10 +411,10 @@ export function useSessionWrites(
   const send = async (message: Outgoing) => {
     const newConversation = message.text.trim() === '/new'
     const started = performance.now()
-    const toastId = newConversation
-      ? toast.loading(t`A new conversation is starting in this agent`)
-      : undefined
-    if (newConversation) markLocallyStartedNewConversation(id)
+    if (newConversation) {
+      setNewConversationStarting(true)
+      markLocallyStartedNewConversation(id)
+    }
     let accepted: boolean
     try {
       accepted = await createSendMessage({
@@ -431,17 +432,19 @@ export function useSessionWrites(
           t`The message was pasted, but tmux could not press Enter. Check the terminal input before retrying. Diagnostic ID: ${op_id}`,
       })
     } catch (error) {
-      if (toastId !== undefined) {
+      if (newConversation) {
+        setNewConversationStarting(false)
         clearLocallyStartedNewConversation(id)
-        toast.error(t`Could not start a new conversation`, { id: toastId })
+        toast.error(t`Could not start a new conversation`)
       }
       throw error
     }
-    if (toastId !== undefined) {
-      if (accepted) toast.success(t`New conversation started`, { id: toastId })
+    if (newConversation) {
+      setNewConversationStarting(false)
+      if (accepted) toast.success(t`New conversation started`)
       else {
         clearLocallyStartedNewConversation(id)
-        toast.error(t`Could not start a new conversation`, { id: toastId })
+        toast.error(t`Could not start a new conversation`)
       }
       trace('session-restart', {
         action: 'new',
@@ -513,11 +516,11 @@ export function useSessionWrites(
       note: item.note ?? '',
     })
   }
-  const setError = (error: string) => patch(id, { error })
   return {
     sending: state.sending,
+    newConversationStarting,
     error: state.error,
-    setError,
+    setError: (error: string) => patch(id, { error }),
     retryIn: state.retryIn,
     mergedPending: mergeOutboxPending(
       pendingRaw,

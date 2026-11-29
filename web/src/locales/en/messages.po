@@ -51,7 +51,7 @@ msgstr "{bg} background tasks running"
 msgid "{by} proposes splitting off a ticket"
 msgstr "{by} proposes splitting off a ticket"
 
-#: src/features/console-sessions.tsx:281
+#: src/features/console-sessions.tsx:282
 #: src/features/message-composer.tsx:139
 #: src/features/message-composer.tsx:169
 msgid "{count} images"
@@ -298,7 +298,7 @@ msgstr "A message sent mid-turn"
 msgid "A multi-repo fanout proposal is waiting for your approval."
 msgstr "A multi-repo fanout proposal is waiting for your approval."
 
-#: src/features/session-send.ts:414
+#: src/features/session-detail-parts.tsx:42
 msgid "A new conversation is starting in this agent"
 msgstr "A new conversation is starting in this agent"
 
@@ -1135,7 +1135,7 @@ msgstr "Command"
 msgid "Command output"
 msgstr "Command output"
 
-#: src/features/session-send.ts:428
+#: src/features/session-send.ts:429
 msgid "Command sent: {command}"
 msgstr "Command sent: {command}"
 
@@ -1481,8 +1481,8 @@ msgstr "Could not read the sources: {errorText}"
 msgid "Could not save session pin"
 msgstr "Could not save session pin"
 
-#: src/features/session-send.ts:436
-#: src/features/session-send.ts:444
+#: src/features/session-send.ts:438
+#: src/features/session-send.ts:447
 msgid "Could not start a new conversation"
 msgstr "Could not start a new conversation"
 
@@ -2401,7 +2401,7 @@ msgstr "interrupt"
 msgid "Interrupt"
 msgstr "Interrupt"
 
-#: src/features/session-send.ts:393
+#: src/features/session-send.ts:394
 msgid "Interrupt sent, but the agent has not confirmed it."
 msgstr "Interrupt sent, but the agent has not confirmed it."
 
@@ -2583,7 +2583,7 @@ msgstr "Load earlier"
 msgid "Load earlier ({start} more)"
 msgstr "Load earlier ({start} more)"
 
-#: src/features/console-sessions.tsx:243
+#: src/features/console-sessions.tsx:244
 msgid "Loaded back into input"
 msgstr "Loaded back into input"
 
@@ -2894,7 +2894,7 @@ msgstr "New conversation"
 msgid "New conversation (/new)"
 msgstr "New conversation (/new)"
 
-#: src/features/session-send.ts:441
+#: src/features/session-send.ts:444
 msgid "New conversation started"
 msgstr "New conversation started"
 
@@ -3395,7 +3395,7 @@ msgstr "Open session"
 
 #: src/features/session-composer.tsx:343
 #: src/features/session-detail-notices.tsx:71
-#: src/features/session-detail-parts.tsx:114
+#: src/features/session-detail-parts.tsx:130
 msgid "Open settings"
 msgstr "Open settings"
 
@@ -3587,7 +3587,7 @@ msgstr "Pending"
 msgid "Pending messages"
 msgstr "Pending messages"
 
-#: src/features/session-detail-parts.tsx:78
+#: src/features/session-detail-parts.tsx:94
 msgid "Pending messages unavailable: {deferredError}"
 msgstr "Pending messages unavailable: {deferredError}"
 
@@ -4180,7 +4180,7 @@ msgstr "restarting"
 msgid "Restarting WSL"
 msgstr "Restarting WSL"
 
-#: src/features/console-sessions.tsx:151
+#: src/features/console-sessions.tsx:152
 #: src/features/session-chat-group.tsx:89
 msgid "Restarting…"
 msgstr "Restarting…"
@@ -4845,7 +4845,7 @@ msgid "Some numbers are missing: {missing}"
 msgstr "Some numbers are missing: {missing}"
 
 #: src/features/session-composer.tsx:327
-#: src/features/session-detail-parts.tsx:98
+#: src/features/session-detail-parts.tsx:114
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "Someone just used the desk; sending in {retryIn}s…"
 
@@ -5209,7 +5209,7 @@ msgstr "Text caret"
 msgid "The agent asks:"
 msgstr "The agent asks:"
 
-#: src/features/console-sessions.tsx:157
+#: src/features/console-sessions.tsx:158
 msgid "The agent is asking for a confirmation: answer it with the keys above."
 msgstr "The agent is asking for a confirmation: answer it with the keys above."
 
@@ -5260,7 +5260,7 @@ msgstr "The local Runtime restarted (about {gone} s without it)"
 msgid "The local Runtime started a few minutes ago (a runtime sync restarts it)"
 msgstr "The local Runtime started a few minutes ago (a runtime sync restarts it)"
 
-#: src/features/session-send.ts:431
+#: src/features/session-send.ts:432
 msgid "The message was pasted, but tmux could not press Enter. Check the terminal input before retrying. Diagnostic ID: {op_id}"
 msgstr "The message was pasted, but tmux could not press Enter. Check the terminal input before retrying. Diagnostic ID: {op_id}"
 
@@ -5332,7 +5332,7 @@ msgstr "This conversation is read-only."
 msgid "This device"
 msgstr "This device"
 
-#: src/features/console-sessions.tsx:153
+#: src/features/console-sessions.tsx:154
 #: src/features/ticket-proposals.tsx:291
 #: src/features/ticket-reply.tsx:245
 msgid "This device is not approved yet (Settings › Device access)."
@@ -5605,12 +5605,12 @@ msgstr "Turn {turns}"
 msgid "Turn finished: review before sending"
 msgstr "Turn finished: review before sending"
 
-#: src/features/session-detail-parts.tsx:93
-#: src/features/session-send.ts:391
+#: src/features/session-detail-parts.tsx:109
+#: src/features/session-send.ts:392
 msgid "Turn interrupted"
 msgstr "Turn interrupted"
 
-#: src/features/console-sessions.tsx:200
+#: src/features/console-sessions.tsx:201
 msgid "Turn message into ticket"
 msgstr "Turn message into ticket"
 
@@ -5794,11 +5794,11 @@ msgstr "via {handler}"
 msgid "via {handlerRepo}"
 msgstr "via {handlerRepo}"
 
-#: src/features/host-resource-alert.tsx:133
+#: src/features/host-resource-alert.tsx:134
 msgid "View connection"
 msgstr "View connection"
 
-#: src/features/host-resource-alert.tsx:133
+#: src/features/host-resource-alert.tsx:134
 msgid "View host"
 msgstr "View host"
 
