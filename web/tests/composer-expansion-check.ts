@@ -20,12 +20,15 @@ export async function expandedComposer(page: Page, url: string) {
       const expand = buttons[buttons.length - 2].getBoundingClientRect()
       const send = buttons[buttons.length - 1].getBoundingClientRect()
       return {
-        padding: Math.round(shell.height - input.height),
+        height: Math.round(shell.height),
         top: Math.round(input.y - shell.y),
-        buttonsFit: expand.y >= shell.y && expand.bottom <= send.y + 0.5,
+        expandTop: Math.round(expand.y - shell.y),
+        buttonGap: Math.round(send.y - expand.bottom),
       }
     })
-  await expect.poll(layout).toEqual({ padding: 8, top: 4, buttonsFit: true })
+  await expect
+    .poll(layout)
+    .toEqual({ height: 80, top: 4, expandTop: 4, buttonGap: 8 })
   const textWidth = () =>
     box.evaluate((el) => {
       const style = getComputedStyle(el)

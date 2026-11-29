@@ -300,6 +300,7 @@ export function MessageComposer({
   const textareaRef = draft.textareaRef
   const { expanded, multiline, measure, toggle } =
     useComposerExpansion(textareaRef)
+  const showExpand = expandable && multiline && !expanded
   const submit = () => {
     if (onSubmitForm) onSubmitForm()
     else textareaRef.current?.form?.requestSubmit()
@@ -367,6 +368,7 @@ export function MessageComposer({
       <div
         ref={fieldRef}
         data-text-field={expanded ? undefined : true}
+        data-composer-expandable={showExpand ? '' : undefined}
         // Dedicated static GPU layer (`transform-gpu`): isolates the textarea's
         // 530 ms blinking caret and focus-ring repaints from the <form> and
         // SessionStatusBar below so Chromium/Skia Graphite dirty-rect tracking
@@ -385,7 +387,7 @@ export function MessageComposer({
         <div
           className={cn(
             'flex min-w-0 flex-1',
-            expanded ? 'min-h-0' : 'items-end',
+            expanded ? 'min-h-0' : showExpand ? 'items-start' : 'items-end',
           )}
         >
           <Textarea
@@ -428,7 +430,7 @@ export function MessageComposer({
             }
           />
         </div>
-        {expandable && multiline && !expanded ? (
+        {showExpand ? (
           <Button
             variant="plain"
             size="round"
@@ -437,7 +439,7 @@ export function MessageComposer({
             title={t`Expand message editor`}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => toggle(true)}
-            className="absolute right-1.5 bottom-11 inline-flex h-6 w-10 items-center justify-center rounded-full text-brand-muted"
+            className="absolute right-1.5 bottom-[3.25rem] inline-flex h-6 w-10 items-center justify-center rounded-full text-brand-muted"
           >
             <Maximize2 size={16} aria-hidden />
           </Button>

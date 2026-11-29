@@ -162,6 +162,12 @@ textarea,
   /* Natural height fits new lines immediately. The old minimum eases out on shrink. */
   min-height: calc(var(--composer-text-height, 40px) + 2 * var(--spacing));
 }
+.composer-field[data-composer-expandable] {
+  min-height: max(
+    5rem,
+    calc(var(--composer-text-height, 40px) + 2 * var(--spacing))
+  );
+}
 @media (prefers-reduced-motion: no-preference) {
   [data-text-field].composer-field {
     transition:
