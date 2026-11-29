@@ -160,10 +160,18 @@ func sendToSessionWithMeta(args json.RawMessage, via, device, clientOp string) (
 	if sentID != "" {
 		reply["sent_id"] = sentID
 	}
-	if strings.EqualFold(trimmed, "/new") && sessionAgentFamily(e) == "agy" {
-		if pendingID := markAgyNewConversation(e); pendingID != "" {
+	if strings.EqualFold(trimmed, "/new") && sessionAgentFamily(e) == "codex" {
+		if err := selectCodexCurrentWorktree(e); err != nil {
+			relayLogf("session_new_conv", "id=%s agent=codex pane=%s outcome=selector_failed error=%v", a.ID, e.TmuxPane, err)
+			return nil, fmt.Errorf("Codex /new was sent, but the current worktree could not be selected: %w", err)
+		}
+	}
+	if strings.EqualFold(trimmed, "/new") && (sessionAgentFamily(e) == "agy" || sessionAgentFamily(e) == "codex") {
+		if pendingID := markPendingNewConversation(e); pendingID != "" {
 			reply["session_id"] = pendingID
-			relayLogf("session_new_conv", "id=%s agent=agy pane=%s pending=%s", a.ID, e.TmuxPane, pendingID)
+			relayLogf("session_new_conv", "id=%s agent=%s pane=%s pending=%s outcome=ready", a.ID, sessionAgentFamily(e), e.TmuxPane, pendingID)
+		} else {
+			return nil, errors.New("new conversation opened, but its session state could not be recorded")
 		}
 	}
 	_ = tmuxCmd(e.TmuxSocket, "display-message", "-d", "4000", "-t", e.TmuxPane, "网页端发来一条消息").Run()
@@ -180,12 +188,12 @@ func newUUIDv4() string {
 	return fmt.Sprintf("%08x-%04x-%04x-%04x-%012x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:16])
 }
 
-// markAgyNewConversation unpins typed resume and marks the pane's archived
+// markPendingNewConversation unpins typed resume and marks the pane's archived
 // attention row cleared_to a temporary pending-<uuid> id right after `/new`.
-// Agy only allocates a real conversationId and fires SessionStart when the
-// first user prompt is submitted, so without this placeholder the web console
+// Agy and Codex only allocate a real id when the first prompt is submitted,
+// so without this placeholder the web console
 // stays stuck on the previous conversation until a message is sent.
-func markAgyNewConversation(e attentionEntry) string {
+func markPendingNewConversation(e attentionEntry) string {
 	if e.TmuxPane == "" {
 		return ""
 	}
@@ -213,7 +221,7 @@ func markAgyNewConversation(e attentionEntry) string {
 		source "$state_lib"
 		attention_state_evict_session "$sock" "$sess" "$pending" "$pane" 2>/dev/null || true
 		attention_mark_cleared "$sock" "$pane" "$pending" "$old_sid" "$sess" 2>/dev/null || true
-	`, "agy-new-conv", resolveScript, stateScript, e.TmuxSocket, e.TmuxSession, e.TmuxPane, pendingID, e.SessionID)
+	`, "pending-new-conv", resolveScript, stateScript, e.TmuxSocket, e.TmuxSession, e.TmuxPane, pendingID, e.SessionID)
 	cmd.Env = os.Environ()
 	if e.TmuxSocket != "" {
 		cmd.Env = append(cmd.Env, "TMUX="+e.TmuxSocket+",0,0")
@@ -225,6 +233,32 @@ func markAgyNewConversation(e attentionEntry) string {
 		return ""
 	}
 	return pendingID
+}
+
+func selectCodexCurrentWorktree(e attentionEntry) error {
+	script := filepath.Join(repoRoot(), "scripts", "runtime", "codex-new-current-checkout.sh")
+	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "bash", script, e.TmuxPane, e.TmuxSocket)
+	cmd.Env = os.Environ()
+	if e.TmuxSocket != "" {
+		cmd.Env = append(cmd.Env, "TMUX="+e.TmuxSocket+",0,0")
+	}
+	if out, err := cmd.CombinedOutput(); err != nil {
+		return fmt.Errorf("chooser was not found or changed (%w): %s", err, strings.TrimSpace(string(out)))
+	}
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		screen, err := tmuxCmd(e.TmuxSocket, "capture-pane", "-p", "-t", e.TmuxPane).Output()
+		if err != nil {
+			return errors.New("pane closed after selecting the worktree")
+		}
+		if !strings.Contains(string(screen), "Where should the new conversation run?") {
+			return nil
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	return errors.New("chooser stayed open after selecting the worktree")
 }
 
 // pasteToPane pastes text into a pane as one bracketed paste, then Enter —

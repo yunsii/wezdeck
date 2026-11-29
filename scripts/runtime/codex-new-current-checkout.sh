@@ -12,20 +12,25 @@ usage() {
 
 pane="${1-}"
 [[ -n "$pane" ]] || usage
+socket="${2-}"
+tmux_args=()
+[[ -z "$socket" ]] || tmux_args=(-S "$socket")
 
 poll_s="${CODEX_CURRENT_CHECKOUT_POLL_S:-0.05}"
-max_polls="${CODEX_CURRENT_CHECKOUT_MAX_POLLS:-20}"
+max_polls="${CODEX_CURRENT_CHECKOUT_MAX_POLLS:-60}"
 prompt='Where should the new conversation run?'
-option='1. Current checkout'
+old_option='1. Current checkout'
+current_option='1. Use current Git worktree'
 
 for ((poll = 0; poll < max_polls; poll += 1)); do
-  if content="$(tmux capture-pane -t "$pane" -p 2>/dev/null)"; then
-    if [[ "$content" == *"$prompt"* && "$content" == *"$option"* ]]; then
+  if content="$(tmux "${tmux_args[@]}" capture-pane -t "$pane" -p 2>/dev/null)"; then
+    if [[ "$content" == *"$prompt"* ]] \
+      && { [[ "$content" == *"$old_option"* ]] || [[ "$content" == *"$current_option"* ]]; }; then
       # Keep the selection and submission separate so the TUI receives them
       # as keystrokes after its chooser has finished painting.
-      tmux send-keys -t "$pane" 1
+      tmux "${tmux_args[@]}" send-keys -t "$pane" 1
       sleep "$poll_s"
-      tmux send-keys -t "$pane" Enter
+      tmux "${tmux_args[@]}" send-keys -t "$pane" Enter
       exit 0
     fi
   fi

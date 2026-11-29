@@ -234,14 +234,13 @@ invalidate_typed_resume_after_new() {
       attention_mark_cleared "$tmux_socket" "$pane_id" "$new_sid" "${prev_sid:-}" "${tmux_session:-}" 2>/dev/null || true
     fi
   elif [[ "$agent_for_pin" == "codex" ]] \
-    && declare -F agent_session_discover_latest_codex >/dev/null 2>&1 \
     && declare -F attention_mark_cleared >/dev/null 2>&1 \
     && [[ -n "$tmux_socket" && -n "$pane_id" ]]; then
-    sleep "${CODEX_NEW_SESSION_DISCOVER_GAP:-0.4}" 2>/dev/null || true
-    new_sid="$(agent_session_discover_latest_codex "$cwd" "${prev_sid:-}" 2>/dev/null || true)"
-    if agent_session_id_usable "${new_sid:-}"; then
+    local pending_uuid=""
+    pending_uuid="$(cat /proc/sys/kernel/random/uuid 2>/dev/null || true)"
+    if [[ -n "$pending_uuid" ]]; then
+      new_sid="pending-$pending_uuid"
       attention_mark_cleared "$tmux_socket" "$pane_id" "$new_sid" "${prev_sid:-}" "${tmux_session:-}" 2>/dev/null || true
-      agent_session_pin_pane "$pane_id" "$new_sid" codex "$cwd" || true
     fi
   fi
 
@@ -293,10 +292,13 @@ stage_agent_new() {
   local agent_kind="${1:-}"
 
   bash "$new_into_sh" "$pane_id"
-  invalidate_typed_resume_after_new "$agent_kind"
-  [[ "$agent_kind" == "codex" ]] || return 0
+  if [[ "$agent_kind" != "codex" ]]; then
+    invalidate_typed_resume_after_new "$agent_kind"
+    return 0
+  fi
 
   if bash "$codex_selector_sh" "$pane_id"; then
+    invalidate_typed_resume_after_new "$agent_kind"
     runtime_log_info agent_cli \
       "Codex new conversation selected current checkout" \
       "${common_fields[@]}" \
@@ -306,6 +308,7 @@ stage_agent_new() {
       "Codex current checkout selector timed out" \
       "${common_fields[@]}" \
       "selection=manual_required"
+    return 1
   fi
 }
 
@@ -386,8 +389,7 @@ if [[ "$match" == "1" ]]; then
     fi
   else
     runtime_log_info agent_cli "${hk_label} matched agent pane; staging /new" "${common_fields[@]}"
-    stage_agent_new "$agent_kind_from_role"
-    complete "new"
+    if stage_agent_new "$agent_kind_from_role"; then complete "new"; else complete "new_failed"; fi
   fi
   exit 0
 fi
@@ -410,8 +412,7 @@ if [[ -n "$detected_agent" ]]; then
     runtime_log_info agent_cli "${hk_label} detected agent via process cmdline; staging /new" \
       "${common_fields[@]}" \
       "detected_agent=$detected_agent"
-    stage_agent_new "$detected_agent"
-    complete "new_cmdline"
+    if stage_agent_new "$detected_agent"; then complete "new_cmdline"; else complete "new_cmdline_failed"; fi
   fi
   exit 0
 fi

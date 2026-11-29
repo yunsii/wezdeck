@@ -29,7 +29,7 @@ export AGENT_NEW_INTO_PANE_SH="$TEST_ROOT/agent-new-into-pane.sh"
 
 SESSION="agentctrln-codex-current"
 tmux new-session -d -s "$SESSION" -c "$TEST_ROOT" \
-  /bin/sh -c 'printf "Where should the new conversation run?\n1. Current checkout\n2. New worktree\n"; sleep 30'
+  /bin/sh -c 'printf "Where should the new conversation run?\n1. Use current Git worktree\n2. Create new Git worktree\n"; sleep 30'
 tmux set -g @agent_pane_match '#{&&:#{||:#{m:agent-cli:*,#{@wezterm_pane_role}},#{m:claude*,#{pane_current_command}},#{m:codex*,#{pane_current_command}},#{m:grok*,#{pane_current_command}}},#{!=:1,#{||:#{m:bash*,#{pane_current_command}},#{m:zsh*,#{pane_current_command}},#{m:fish*,#{pane_current_command}}}}}'
 PANE_ID="$(tmux list-panes -t "$SESSION" -F '#{pane_id}' | head -n 1)"
 tmux set-option -p -t "$PANE_ID" @wezterm_pane_role agent-cli:codex

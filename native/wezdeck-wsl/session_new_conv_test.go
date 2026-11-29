@@ -151,6 +151,70 @@ func TestSendNewToAgyMarksPendingClearedAndFollowsFirstPrompt(t *testing.T) {
 	}
 }
 
+func TestSendNewToCodexSelectsCurrentWorktreeAndFollowsPending(t *testing.T) {
+	dir, socket, pane, attention, _ := agyNewConvFixture(t, "codex")
+	codexBin := filepath.Join(dir, "bin", "codex")
+	if err := os.Remove(codexBin); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("/bin/sh", codexBin); err != nil {
+		t.Fatal(err)
+	}
+	code := `printf 'Ask Codex to do anything\n'; read command; printf '\033[2J\033[HWhere should the new conversation run?\n1. Use current Git worktree\n2. Create new Git worktree\n'; read choice; printf '\033[2J\033[HAsk Codex to do anything\n'; cat`
+	if out, err := exec.Command("tmux", "-S", socket, "respawn-pane", "-k", "-t", pane,
+		codexBin, "-c", code).CombinedOutput(); err != nil {
+		t.Fatalf("respawn fake Codex: %s: %v", out, err)
+	}
+	time.Sleep(100 * time.Millisecond)
+	_ = exec.Command("tmux", "-S", socket, "set-option", "-p", "-t", pane, "@wezterm_agent_session_id", "codex-old").Run()
+	doc, _ := json.Marshal(map[string]any{
+		"entries": map[string]any{"codex-old": map[string]any{
+			"session_id": "codex-old", "tmux_socket": socket, "tmux_session": "work",
+			"tmux_pane": pane, "agent_name": "codex", "status": "done", "ts": int64(100),
+		}},
+	})
+	_ = os.WriteFile(attention, doc, 0o600)
+	res, err := sendToSession(json.RawMessage(`{"id":"codex-old","text":"/new"}`))
+	if err != nil {
+		t.Fatalf("send Codex /new: %v", err)
+	}
+	pending, _ := res.(map[string]any)["session_id"].(string)
+	if !strings.HasPrefix(pending, "pending-") {
+		t.Fatalf("Codex /new did not return pending id: %+v", res)
+	}
+	screen, _ := exec.Command("tmux", "-S", socket, "capture-pane", "-p", "-t", pane).Output()
+	if !strings.Contains(string(screen), "Ask Codex to do anything") || strings.Contains(string(screen), "Where should the new conversation run?") {
+		t.Fatalf("Codex chooser was not completed: %q", screen)
+	}
+	old, err := sessionDetail(json.RawMessage(`{"id":"codex-old"}`))
+	if err != nil || old.(map[string]any)["replaced_by"] != pending {
+		t.Fatalf("old Codex id did not redirect to %s: %v, %v", pending, old, err)
+	}
+	opt, _ := exec.Command("tmux", "-S", socket, "show-options", "-pqv", "-t", pane, "@wezterm_agent_session_id").Output()
+	if strings.TrimSpace(string(opt)) != "" {
+		t.Fatalf("old Codex pin remained: %q", opt)
+	}
+}
+
+func TestSendNewToCodexDoesNotClearWhenChooserIsMissing(t *testing.T) {
+	_, socket, pane, attention, _ := agyNewConvFixture(t, "codex")
+	doc, _ := json.Marshal(map[string]any{
+		"entries": map[string]any{"codex-old": map[string]any{
+			"session_id": "codex-old", "tmux_socket": socket, "tmux_session": "work",
+			"tmux_pane": pane, "agent_name": "codex", "status": "done", "ts": int64(100),
+		}},
+	})
+	_ = os.WriteFile(attention, doc, 0o600)
+	_, err := sendToSession(json.RawMessage(`{"id":"codex-old","text":"/new"}`))
+	if err == nil || !strings.Contains(err.Error(), "current worktree could not be selected") {
+		t.Fatalf("missing chooser should be reported: %v", err)
+	}
+	old, detailErr := sessionDetail(json.RawMessage(`{"id":"codex-old"}`))
+	if detailErr != nil || old.(map[string]any)["replaced_by"] != nil {
+		t.Fatalf("old Codex id was cleared despite missing chooser: %v, %v", old, detailErr)
+	}
+}
+
 func TestWrappedBashAgyPhantomStubStaysListedWithBackfilledMeta(t *testing.T) {
 	if _, err := exec.LookPath("tmux"); err != nil {
 		t.Skip("tmux missing")
