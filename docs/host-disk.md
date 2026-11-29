@@ -224,6 +224,9 @@ channel. When the system mount equals the WSL mount (vhdx on `C:`), the
 system channel is skipped — the dual gate already covers that disk.
 
 **Badges are absent while healthy.** Presence in the bar *is* the signal.
+The Web console's 我的 › 本机 resource chart shows the current value and the
+warning/critical ticks from this guard. WSL has separate scales for host
+volume free GiB and writable headroom %, because either gate can escalate.
 Each hot volume renders its own drive letter. The number is `badge_bytes`:
 host avail when that gate binds, otherwise (WSL) headroom — so a dry volume
 cannot display a reassuring tens of GiB borrowed from gap.

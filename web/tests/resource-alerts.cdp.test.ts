@@ -1,4 +1,4 @@
-// covers: web/src/features/host-resource-alert.tsx web/src/features/console-shell.tsx
+// covers: web/src/features/host-resource-alert.tsx web/src/features/host-resources.tsx web/src/features/console-shell.tsx
 // covers: web/src/lib/resource-alerts.ts native/wezdeck-wsl/resource_push.go
 import { chromium } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
@@ -19,16 +19,43 @@ describe.runIf(stack)('Global host resource alert', () => {
     const now = Date.now()
     const resource = {
       sampled_at: now,
-      system: { level: 'ok', avail_bytes: 30 * 1024 ** 3 },
-      wsl: { level: 'ok', avail_bytes: 30 * 1024 ** 3 },
+      system: {
+        level: 'ok',
+        mount: '/mnt/c',
+        avail_bytes: 30 * 1024 ** 3,
+        size_bytes: 160 * 1024 ** 3,
+        warn_avail_gib: 10,
+        crit_avail_gib: 5,
+      },
+      wsl: {
+        level: 'ok',
+        mount: '/mnt/d',
+        avail_bytes: 24 * 1024 ** 3,
+        size_bytes: 300 * 1024 ** 3,
+        warn_avail_gib: 10,
+        crit_avail_gib: 5,
+      },
+      headroom_pct: 22,
+      warn_headroom_pct: 10,
+      crit_headroom_pct: 5,
+      vhdx_bytes: 240 * 1024 ** 3,
+      gap_bytes: 40 * 1024 ** 3,
       memory: {
         sampled_at: now,
         level: 'ok',
         used_pct: 42,
+        total_mib: 44 * 1024,
         swap_used_pct: 0,
+        swap_total_mib: 4096,
+        warn_pct: 85,
+        crit_pct: 93,
+        swap_warn_pct: 70,
+        swap_crit_pct: 90,
         pressure_axis: 'memory',
         loadavg_1: 1,
         load_level: 'ok',
+        load_warn: 8,
+        load_crit: 16,
         cpus: 20,
       },
     }
@@ -92,6 +119,91 @@ describe.runIf(stack)('Global host resource alert', () => {
       await alert.getByRole('link').click()
       await page.waitForURL('**/zh/console/me/host')
       await alert.waitFor()
+      for (const id of [
+        'system-disk',
+        'wsl-disk',
+        'wsl-headroom',
+        'cpu',
+        'memory',
+        'swap',
+      ]) {
+        const meter = page.getByTestId(`resource-meter-${id}`)
+        await meter.waitFor()
+        const label = await meter.getAttribute('aria-label')
+        expect(label).toContain('预警')
+        expect(label).toContain('严重')
+        expect(await meter.getByTestId('resource-current-marker').count()).toBe(
+          1,
+        )
+      }
+      expect(
+        await page.getByTestId('resource-meter-wsl-headroom').innerText(),
+      ).toContain('22.0%')
+      expect(
+        await page
+          .getByTestId('resource-meter-system-disk')
+          .getAttribute('aria-label'),
+      ).toContain('预警 <10.0 GiB; 严重 ≤5.0 GiB')
+      expect(
+        await page
+          .getByTestId('resource-meter-wsl-headroom')
+          .getAttribute('aria-label'),
+      ).toContain('预警 <10.0%; 严重 <5.0%')
+      expect(
+        await page
+          .getByTestId('resource-meter-memory')
+          .getAttribute('aria-label'),
+      ).toContain('预警 ≥85%; 严重 ≥93%')
+      const previousThreshold = await page
+        .getByTestId('resource-meter-system-disk')
+        .locator('.relative > span')
+        .nth(1)
+        .getAttribute('style')
+      resource.system.warn_avail_gib = 12
+      await page.reload()
+      await page.getByTestId('resource-meter-system-disk').waitFor()
+      const nextThreshold = await page
+        .getByTestId('resource-meter-system-disk')
+        .locator('.relative > span')
+        .nth(1)
+        .getAttribute('style')
+      expect(nextThreshold).not.toBe(previousThreshold)
+      expect(
+        await page
+          .getByTestId('resource-meter-system-disk')
+          .getAttribute('aria-label'),
+      ).toContain('预警 <12.0 GiB')
+      await page.setViewportSize({ width: 1280, height: 800 })
+      if (shots)
+        await page.screenshot({
+          path: join(shots, 'resource-thresholds-desktop.png'),
+          fullPage: true,
+        })
+      await page.setViewportSize({ width: 390, height: 844 })
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true)
+      if (shots)
+        await page.screenshot({
+          path: join(shots, 'resource-thresholds-mobile.png'),
+          fullPage: true,
+        })
+      await page.getByTestId('resource-meter-swap').scrollIntoViewIfNeeded()
+      expect(await page.getByTestId('resource-meter-swap').isVisible()).toBe(
+        true,
+      )
+      expect(
+        await page.evaluate(() => {
+          const scroller = document.querySelector<HTMLElement>('.vt-page')
+          return scroller ? scroller.scrollWidth <= scroller.clientWidth : false
+        }),
+      ).toBe(true)
+      if (shots)
+        await page.screenshot({
+          path: join(shots, 'resource-thresholds-mobile-bottom.png'),
+        })
 
       resource.memory.level = 'ok'
       resource.system.level = 'warn'

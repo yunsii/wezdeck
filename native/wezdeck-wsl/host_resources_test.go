@@ -11,8 +11,8 @@ func TestReadHostResourcesUsesExistingGuardSnapshots(t *testing.T) {
 	root := t.TempDir()
 	t.Setenv("WEZDECK_HOST_RESOURCE_STATE_DIR", root)
 	for name, body := range map[string]string{
-		"disk-guard/status.json": `{"heartbeat_at_ms":123,"level":"warn","host_mount":"/mnt/d","host_avail_bytes":20,"host_size_bytes":100,"vhdx_bytes":60,"guest_used_bytes":40,"gap_bytes":20,"system":{"host_mount":"/mnt/c","level":"ok","host_avail_bytes":50,"host_size_bytes":100}}`,
-		"oom-guard/status.json":  `{"heartbeat_at_ms":456,"level":"ok","mem_used_pct":42,"mem_total_mib":1024,"swap_used_pct":2,"loadavg_1":1.5,"loadavg_5":2.5}`,
+		"disk-guard/status.json": `{"heartbeat_at_ms":123,"level":"warn","host_mount":"/mnt/d","host_avail_bytes":20,"host_size_bytes":100,"headroom_pct":12,"warn_pct":10,"crit_pct":5,"avail_warn_gb":10,"avail_crit_gb":5,"vhdx_bytes":60,"guest_used_bytes":40,"gap_bytes":20,"system":{"host_mount":"/mnt/c","level":"ok","host_avail_bytes":50,"host_size_bytes":100}}`,
+		"oom-guard/status.json":  `{"heartbeat_at_ms":456,"level":"ok","mem_used_pct":42,"mem_total_mib":1024,"swap_used_pct":2,"swap_total_mib":2048,"warn_pct":85,"crit_pct":93,"swap_warn_pct":70,"swap_crit_pct":90,"loadavg_1":1.5,"loadavg_5":2.5}`,
 	} {
 		path := filepath.Join(root, name)
 		if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
@@ -26,8 +26,14 @@ func TestReadHostResourcesUsesExistingGuardSnapshots(t *testing.T) {
 	if got.SampledAt != 123 || got.WSL.Mount != "/mnt/d" || got.System.AvailBytes != 50 || got.GapBytes != 20 {
 		t.Fatalf("disk fields: %+v", got)
 	}
+	if got.HeadroomPct != 12 || got.WarnHeadroomPct != 10 || got.CritHeadroomPct != 5 || got.System.WarnAvailGiB != 10 || got.WSL.CritAvailGiB != 5 {
+		t.Fatalf("disk thresholds: %+v", got)
+	}
 	if got.Memory.SampledAt != 456 || got.Memory.UsedPct != 42 || got.Memory.Load1 != 1.5 || got.Memory.LoadLevel != "ok" || got.Memory.PressureAxis != "memory" || got.Memory.CPUs < 1 {
 		t.Fatalf("memory fields: %+v", got.Memory)
+	}
+	if got.Memory.WarnPct != 85 || got.Memory.CritPct != 93 || got.Memory.SwapWarnPct != 70 || got.Memory.SwapCritPct != 90 || got.Memory.SwapTotalMiB != 2048 {
+		t.Fatalf("memory thresholds: %+v", got.Memory)
 	}
 	pressure := filepath.Join(root, "oom-guard", "status.json")
 	if err := os.WriteFile(pressure, []byte(`{"heartbeat_at_ms":456,"level":"crit","mem_used_pct":50,"swap_used_pct":95,"loadavg_1":17,"warn_pct":85,"crit_pct":93,"swap_warn_pct":70,"swap_crit_pct":90}`), 0600); err != nil {
@@ -36,6 +42,35 @@ func TestReadHostResourcesUsesExistingGuardSnapshots(t *testing.T) {
 	got = readHostResources()
 	if got.Memory.PressureAxis != "swap" || got.Memory.LoadLevel != "crit" {
 		t.Fatalf("pressure source: %+v", got.Memory)
+	}
+}
+
+func TestLoadGuardThresholdsFollowPluginOverride(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("WEZDECK_REPO", root)
+	for name, body := range map[string]string{
+		"wezterm-x/plugins/load-guard/plugin.json": `{"badge":{"config":{"warn_loadavg_1":8,"crit_loadavg_1":16}}}`,
+		"wezterm-x/local/plugins.json":             `{"config":{"load-guard":{"warn_loadavg_1":9,"crit_loadavg_1":18}}}`,
+	} {
+		path := filepath.Join(root, name)
+		if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(body), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	warn, crit := loadGuardThresholds()
+	if warn != 9 || crit != 18 {
+		t.Fatalf("plugin override: %g/%g", warn, crit)
+	}
+	path := filepath.Join(root, "wezterm-x/local/plugins.json")
+	if err := os.WriteFile(path, []byte(`{"config":{"load-guard":{"warn_loadavg_1":20}}}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	warn, crit = loadGuardThresholds()
+	if warn != 8 || crit != 16 {
+		t.Fatalf("invalid override changed thresholds: %g/%g", warn, crit)
 	}
 }
 

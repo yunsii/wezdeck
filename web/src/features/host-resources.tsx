@@ -14,11 +14,16 @@ type Volume = {
   level: string
   avail_bytes: number
   size_bytes: number
+  warn_avail_gib: number
+  crit_avail_gib: number
 }
 type Resources = {
   sampled_at: number
   system: Volume
   wsl: Volume
+  headroom_pct: number
+  warn_headroom_pct: number
+  crit_headroom_pct: number
   vhdx_bytes: number
   guest_used_bytes: number
   gap_bytes: number
@@ -28,10 +33,17 @@ type Resources = {
     used_pct: number
     total_mib: number
     swap_used_pct: number
+    swap_total_mib: number
+    warn_pct: number
+    crit_pct: number
+    swap_warn_pct: number
+    swap_crit_pct: number
     pressure_axis: string
     loadavg_1: number
     loadavg_5: number
     load_level: string
+    load_warn: number
+    load_crit: number
     cpus: number
   }
 }
@@ -53,22 +65,162 @@ const pressure = (volume: Volume) =>
   volume.level === 'crit' ||
   (volume.size_bytes > 0 && volume.avail_bytes / volume.size_bytes <= 0.2)
 
-function Meter({ value, tone }: { value: number; tone: string }) {
+function ThresholdMeter({
+  id,
+  label,
+  value,
+  warn,
+  crit,
+  max,
+  lowIsBad = false,
+  critRelation,
+  format,
+}: {
+  id: string
+  label: string
+  value: number
+  warn: number
+  crit: number
+  max: number
+  lowIsBad?: boolean
+  critRelation?: '<' | '≤'
+  format: (value: number) => string
+}) {
+  const { t } = useLingui()
+  if (
+    !(max > 0 && warn > 0 && crit > 0) ||
+    (lowIsBad ? warn <= crit : warn >= crit)
+  )
+    return null
+  const warning = t({ message: 'Warning', context: 'resource-threshold' })
+  const position = (number: number) =>
+    Math.min(100, Math.max(0, (number / max) * 100))
+  const first = position(lowIsBad ? crit : warn)
+  const second = position(lowIsBad ? warn : crit)
+  const bands = lowIsBad
+    ? ['bg-brand-error', 'bg-brand-waiting', 'bg-brand-running']
+    : ['bg-brand-running', 'bg-brand-waiting', 'bg-brand-error']
+  const widths = [first, second - first, 100 - second]
   return (
     <div
-      className="h-1.5 w-full overflow-hidden rounded-sm bg-brand-edge"
-      aria-hidden
+      data-testid={`resource-meter-${id}`}
+      role="img"
+      aria-label={`${label}: ${format(value)}; ${warning} ${lowIsBad ? '<' : '≥'}${format(warn)}; ${t`Critical`} ${lowIsBad ? (critRelation ?? '≤') : '≥'}${format(crit)}`}
+      className="grid min-w-0 gap-1.5"
     >
-      <div
-        className={
-          tone === 'crit'
-            ? 'h-full bg-brand-error'
-            : tone === 'warn'
-              ? 'h-full bg-brand-waiting'
-              : 'h-full bg-brand-running'
-        }
-        style={{ width: `${Math.min(100, Math.max(0, value))}%` }}
-      />
+      <span className="text-meta font-medium text-brand-label">{label}</span>
+      <div className="relative flex h-2.5 w-full overflow-hidden rounded-sm bg-brand-edge">
+        {widths.map((width, index) => (
+          <span
+            key={bands[index]}
+            className={bands[index]}
+            style={{ width: `${Math.max(0, width)}%` }}
+          />
+        ))}
+        {[warn, crit].map((threshold) => (
+          <span
+            key={threshold}
+            className="absolute top-0 h-full w-px bg-brand-deck"
+            style={{ left: `${position(threshold)}%` }}
+          />
+        ))}
+        <span
+          data-testid="resource-current-marker"
+          className="absolute top-0 h-full w-0.5 bg-brand-text ring-1 ring-brand-deck"
+          style={{ left: `${Math.min(99, Math.max(0, position(value)))}%` }}
+        />
+      </div>
+      <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-meta tabular-nums text-brand-muted">
+        <span className="font-medium text-brand-text">
+          {t`Now`} {format(value)}
+        </span>
+        <span>
+          <span
+            aria-hidden
+            className="mr-1 inline-block size-1.5 rounded-full bg-brand-waiting"
+          />
+          {warning} {lowIsBad ? '<' : '≥'}
+          {format(warn)}
+        </span>
+        <span>
+          <span
+            aria-hidden
+            className="mr-1 inline-block size-1.5 rounded-full bg-brand-error"
+          />
+          {t`Critical`} {lowIsBad ? (critRelation ?? '≤') : '≥'}
+          {format(crit)}
+        </span>
+        <span>
+          {t`Range`} 0–{format(max)}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+function DiskVolumeTile({
+  id,
+  label,
+  value,
+  resources,
+  fresh,
+}: {
+  id: 'system-disk' | 'wsl-disk'
+  label: string
+  value?: Volume
+  resources?: Resources
+  fresh: boolean
+}) {
+  const { t } = useLingui()
+  return (
+    <div className="grid min-w-0 content-start gap-2 bg-brand-surface px-3 py-3">
+      <div className="flex items-center justify-between gap-2 text-caption">
+        <span className="inline-flex min-w-0 items-center gap-1.5 font-medium">
+          <HardDrive size={15} aria-hidden />
+          {label}
+        </span>
+        <span className="shrink-0 text-brand-muted">
+          {value?.mount ? driveLabel(value.mount) : '—'}
+        </span>
+      </div>
+      <div className="text-body tabular-nums">
+        {fresh && value?.size_bytes ? (
+          <>
+            {gib(value.avail_bytes)}{' '}
+            <span className="text-brand-muted">/ {gib(value.size_bytes)}</span>
+          </>
+        ) : (
+          '—'
+        )}
+      </div>
+      {fresh && value?.size_bytes ? (
+        <ThresholdMeter
+          id={id}
+          label={t`Host volume available`}
+          value={value.avail_bytes / 1024 ** 3}
+          warn={value.warn_avail_gib}
+          crit={value.crit_avail_gib}
+          max={Math.max(
+            (value.avail_bytes / 1024 ** 3) * 1.2,
+            value.warn_avail_gib * 2,
+          )}
+          lowIsBad
+          format={(number) => `${number.toFixed(1)} GiB`}
+        />
+      ) : null}
+      {fresh && id === 'wsl-disk' ? (
+        <ThresholdMeter
+          id="wsl-headroom"
+          label={t`WSL write headroom`}
+          value={resources?.headroom_pct ?? 0}
+          warn={resources?.warn_headroom_pct ?? 0}
+          crit={resources?.crit_headroom_pct ?? 0}
+          max={100}
+          lowIsBad
+          critRelation="<"
+          format={(number) => `${number.toFixed(1)}%`}
+        />
+      ) : null}
     </div>
   )
 }
@@ -106,9 +258,13 @@ export function HostResources() {
   const memoryFresh = Boolean(
     data?.memory.sampled_at && now - data.memory.sampled_at < 90_000,
   )
-  const volumes = [
-    { label: t`System disk`, value: data?.system },
-    { label: t`WSL disk`, value: data?.wsl },
+  const volumes: Array<{
+    id: 'system-disk' | 'wsl-disk'
+    label: string
+    value?: Volume
+  }> = [
+    { id: 'system-disk', label: t`System disk`, value: data?.system },
+    { id: 'wsl-disk', label: t`WSL disk`, value: data?.wsl },
   ]
   const needsCleanup = volumes.some(({ value }) => value && pressure(value))
   const relevantCandidates = candidates.data?.items.filter((item) =>
@@ -139,40 +295,16 @@ export function HostResources() {
         className="bg-brand-deck"
       >{t`Resources`}</SectionHeading>
       <div className="grid gap-px overflow-hidden rounded-md bg-brand-edge sm:grid-cols-2">
-        {volumes.map(({ label, value }) => {
-          const used = value?.size_bytes
-            ? 100 * (1 - value.avail_bytes / value.size_bytes)
-            : 0
-          return (
-            <div
-              key={label}
-              className="grid min-w-0 content-start gap-2 bg-brand-surface px-3 py-3"
-            >
-              <div className="flex items-center justify-between gap-2 text-caption">
-                <span className="inline-flex min-w-0 items-center gap-1.5 font-medium">
-                  <HardDrive size={15} aria-hidden />
-                  {label}
-                </span>
-                <span className="shrink-0 text-brand-muted">
-                  {value?.mount ? driveLabel(value.mount) : '—'}
-                </span>
-              </div>
-              <div className="text-body tabular-nums">
-                {diskFresh && value?.size_bytes ? (
-                  <>
-                    {gib(value.avail_bytes)}{' '}
-                    <span className="text-brand-muted">
-                      / {gib(value.size_bytes)}
-                    </span>
-                  </>
-                ) : (
-                  '—'
-                )}
-              </div>
-              <Meter value={diskFresh ? used : 0} tone={value?.level ?? ''} />
-            </div>
-          )
-        })}
+        {volumes.map(({ id, label, value }) => (
+          <DiskVolumeTile
+            key={id}
+            id={id}
+            label={label}
+            value={value}
+            resources={data}
+            fresh={diskFresh}
+          />
+        ))}
         <div className="grid min-w-0 content-start gap-2 bg-brand-surface px-3 py-3">
           <div className="inline-flex items-center gap-1.5 text-caption font-medium">
             <Activity size={15} aria-hidden />
@@ -186,6 +318,21 @@ export function HostResources() {
               : '—'}
           </div>
           <span className="text-meta text-brand-muted">{t`1-minute load / logical CPUs`}</span>
+          {memoryFresh ? (
+            <ThresholdMeter
+              id="cpu"
+              label={t`1-minute load`}
+              value={data?.memory.loadavg_1 ?? 0}
+              warn={data?.memory.load_warn ?? 0}
+              crit={data?.memory.load_crit ?? 0}
+              max={Math.max(
+                data?.memory.cpus ?? 0,
+                (data?.memory.load_crit ?? 0) * 1.2,
+                (data?.memory.loadavg_1 ?? 0) * 1.1,
+              )}
+              format={(number) => number.toFixed(1)}
+            />
+          ) : null}
         </div>
         <div className="grid min-w-0 content-start gap-2 bg-brand-surface px-3 py-3">
           <div className="inline-flex items-center gap-1.5 text-caption font-medium">
@@ -197,10 +344,30 @@ export function HostResources() {
               ? `${data.memory.used_pct.toFixed(0)}% · swap ${data.memory.swap_used_pct.toFixed(0)}% · ${(data.memory.total_mib / 1024).toFixed(1)} GiB`
               : '—'}
           </div>
-          <Meter
-            value={memoryFresh ? (data?.memory.used_pct ?? 0) : 0}
-            tone={data?.memory.level ?? ''}
-          />
+          {memoryFresh ? (
+            <>
+              <ThresholdMeter
+                id="memory"
+                label={t`Memory used`}
+                value={data?.memory.used_pct ?? 0}
+                warn={data?.memory.warn_pct ?? 0}
+                crit={data?.memory.crit_pct ?? 0}
+                max={100}
+                format={(number) => `${number.toFixed(0)}%`}
+              />
+              {(data?.memory.swap_total_mib ?? 0) > 0 ? (
+                <ThresholdMeter
+                  id="swap"
+                  label={t`Swap used`}
+                  value={data?.memory.swap_used_pct ?? 0}
+                  warn={data?.memory.swap_warn_pct ?? 0}
+                  crit={data?.memory.swap_crit_pct ?? 0}
+                  max={100}
+                  format={(number) => `${number.toFixed(0)}%`}
+                />
+              ) : null}
+            </>
+          ) : null}
         </div>
       </div>
       {diskFresh && data ? (

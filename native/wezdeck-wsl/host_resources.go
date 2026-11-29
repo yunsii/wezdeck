@@ -14,29 +14,41 @@ import (
 )
 
 type hostVolume struct {
-	Mount      string `json:"mount"`
-	Level      string `json:"level"`
-	AvailBytes int64  `json:"avail_bytes"`
-	SizeBytes  int64  `json:"size_bytes"`
+	Mount        string  `json:"mount"`
+	Level        string  `json:"level"`
+	AvailBytes   int64   `json:"avail_bytes"`
+	SizeBytes    int64   `json:"size_bytes"`
+	WarnAvailGiB float64 `json:"warn_avail_gib"`
+	CritAvailGiB float64 `json:"crit_avail_gib"`
 }
 
 type hostResourceStatus struct {
-	SampledAt int64      `json:"sampled_at"`
-	System    hostVolume `json:"system"`
-	WSL       hostVolume `json:"wsl"`
-	VHDXBytes int64      `json:"vhdx_bytes"`
-	GuestUsed int64      `json:"guest_used_bytes"`
-	GapBytes  int64      `json:"gap_bytes"`
-	Memory    struct {
+	SampledAt       int64      `json:"sampled_at"`
+	System          hostVolume `json:"system"`
+	WSL             hostVolume `json:"wsl"`
+	VHDXBytes       int64      `json:"vhdx_bytes"`
+	GuestUsed       int64      `json:"guest_used_bytes"`
+	GapBytes        int64      `json:"gap_bytes"`
+	HeadroomPct     float64    `json:"headroom_pct"`
+	WarnHeadroomPct float64    `json:"warn_headroom_pct"`
+	CritHeadroomPct float64    `json:"crit_headroom_pct"`
+	Memory          struct {
 		SampledAt    int64   `json:"sampled_at"`
 		Level        string  `json:"level"`
 		UsedPct      float64 `json:"used_pct"`
 		TotalMiB     int64   `json:"total_mib"`
 		SwapPct      float64 `json:"swap_used_pct"`
+		SwapTotalMiB int64   `json:"swap_total_mib"`
+		WarnPct      float64 `json:"warn_pct"`
+		CritPct      float64 `json:"crit_pct"`
+		SwapWarnPct  float64 `json:"swap_warn_pct"`
+		SwapCritPct  float64 `json:"swap_crit_pct"`
 		PressureAxis string  `json:"pressure_axis"`
 		Load1        float64 `json:"loadavg_1"`
 		Load5        float64 `json:"loadavg_5"`
 		LoadLevel    string  `json:"load_level"`
+		LoadWarn     float64 `json:"load_warn"`
+		LoadCrit     float64 `json:"load_crit"`
 		CPUs         int     `json:"cpus"`
 	} `json:"memory"`
 }
@@ -48,20 +60,63 @@ func resourceStateRoot() string {
 	return filepath.Dir(filepath.Dir(attentionFile()))
 }
 
+func loadGuardThresholds() (float64, float64) {
+	warn, crit := 8.0, 16.0
+	var plugin struct {
+		Badge struct {
+			Config struct {
+				Warn float64 `json:"warn_loadavg_1"`
+				Crit float64 `json:"crit_loadavg_1"`
+			} `json:"config"`
+		} `json:"badge"`
+	}
+	if raw, err := os.ReadFile(filepath.Join(repoRoot(), "wezterm-x", "plugins", "load-guard", "plugin.json")); err == nil && json.Unmarshal(raw, &plugin) == nil {
+		if plugin.Badge.Config.Warn > 0 && plugin.Badge.Config.Crit > plugin.Badge.Config.Warn {
+			warn, crit = plugin.Badge.Config.Warn, plugin.Badge.Config.Crit
+		}
+	}
+	var local struct {
+		Config map[string]struct {
+			Warn float64 `json:"warn_loadavg_1"`
+			Crit float64 `json:"crit_loadavg_1"`
+		} `json:"config"`
+	}
+	if raw, err := os.ReadFile(filepath.Join(repoRoot(), "wezterm-x", "local", "plugins.json")); err == nil && json.Unmarshal(raw, &local) == nil {
+		if value, ok := local.Config["load-guard"]; ok {
+			candidateWarn, candidateCrit := warn, crit
+			if value.Warn > 0 {
+				candidateWarn = value.Warn
+			}
+			if value.Crit > 0 {
+				candidateCrit = value.Crit
+			}
+			if candidateCrit > candidateWarn {
+				warn, crit = candidateWarn, candidateCrit
+			}
+		}
+	}
+	return warn, crit
+}
+
 func readHostResources() hostResourceStatus {
 	var result hostResourceStatus
 	result.Memory.CPUs = runtime.NumCPU()
 	root := resourceStateRoot()
 	var disk struct {
-		Heartbeat int64  `json:"heartbeat_at_ms"`
-		Level     string `json:"level"`
-		Mount     string `json:"host_mount"`
-		Avail     int64  `json:"host_avail_bytes"`
-		Size      int64  `json:"host_size_bytes"`
-		VHDX      int64  `json:"vhdx_bytes"`
-		Guest     int64  `json:"guest_used_bytes"`
-		Gap       int64  `json:"gap_bytes"`
-		System    struct {
+		Heartbeat    int64   `json:"heartbeat_at_ms"`
+		Level        string  `json:"level"`
+		Mount        string  `json:"host_mount"`
+		Avail        int64   `json:"host_avail_bytes"`
+		Size         int64   `json:"host_size_bytes"`
+		VHDX         int64   `json:"vhdx_bytes"`
+		Guest        int64   `json:"guest_used_bytes"`
+		Gap          int64   `json:"gap_bytes"`
+		HeadroomPct  float64 `json:"headroom_pct"`
+		WarnPct      float64 `json:"warn_pct"`
+		CritPct      float64 `json:"crit_pct"`
+		AvailWarnGiB float64 `json:"avail_warn_gb"`
+		AvailCritGiB float64 `json:"avail_crit_gb"`
+		System       struct {
 			Mount string `json:"host_mount"`
 			Level string `json:"level"`
 			Avail int64  `json:"host_avail_bytes"`
@@ -70,9 +125,10 @@ func readHostResources() hostResourceStatus {
 	}
 	if raw, err := os.ReadFile(filepath.Join(root, "disk-guard", "status.json")); err == nil && json.Unmarshal(raw, &disk) == nil {
 		result.SampledAt = disk.Heartbeat
-		result.WSL = hostVolume{disk.Mount, disk.Level, disk.Avail, disk.Size}
-		result.System = hostVolume{disk.System.Mount, disk.System.Level, disk.System.Avail, disk.System.Size}
+		result.WSL = hostVolume{Mount: disk.Mount, Level: disk.Level, AvailBytes: disk.Avail, SizeBytes: disk.Size, WarnAvailGiB: disk.AvailWarnGiB, CritAvailGiB: disk.AvailCritGiB}
+		result.System = hostVolume{Mount: disk.System.Mount, Level: disk.System.Level, AvailBytes: disk.System.Avail, SizeBytes: disk.System.Size, WarnAvailGiB: disk.AvailWarnGiB, CritAvailGiB: disk.AvailCritGiB}
 		result.VHDXBytes, result.GuestUsed, result.GapBytes = disk.VHDX, disk.Guest, disk.Gap
+		result.HeadroomPct, result.WarnHeadroomPct, result.CritHeadroomPct = disk.HeadroomPct, disk.WarnPct, disk.CritPct
 	}
 	var oom struct {
 		Heartbeat int64   `json:"heartbeat_at_ms"`
@@ -80,6 +136,7 @@ func readHostResources() hostResourceStatus {
 		Used      float64 `json:"mem_used_pct"`
 		Total     int64   `json:"mem_total_mib"`
 		Swap      float64 `json:"swap_used_pct"`
+		SwapTotal int64   `json:"swap_total_mib"`
 		WarnPct   float64 `json:"warn_pct"`
 		CritPct   float64 `json:"crit_pct"`
 		SwapWarn  float64 `json:"swap_warn_pct"`
@@ -91,6 +148,7 @@ func readHostResources() hostResourceStatus {
 		result.Memory.SampledAt = oom.Heartbeat
 		result.Memory.Level, result.Memory.UsedPct, result.Memory.TotalMiB = oom.Level, oom.Used, oom.Total
 		result.Memory.SwapPct, result.Memory.Load1, result.Memory.Load5 = oom.Swap, oom.Load1, oom.Load5
+		result.Memory.SwapTotalMiB = oom.SwapTotal
 		warn, crit := oom.WarnPct, oom.CritPct
 		swapWarn, swapCrit := oom.SwapWarn, oom.SwapCrit
 		if warn == 0 {
@@ -105,6 +163,9 @@ func readHostResources() hostResourceStatus {
 		if swapCrit == 0 {
 			swapCrit = 90
 		}
+		result.Memory.WarnPct, result.Memory.CritPct = warn, crit
+		result.Memory.SwapWarnPct, result.Memory.SwapCritPct = swapWarn, swapCrit
+		result.Memory.LoadWarn, result.Memory.LoadCrit = loadGuardThresholds()
 		severity := func(value, warning, critical float64) int {
 			if value >= critical {
 				return 2
@@ -121,9 +182,9 @@ func readHostResources() hostResourceStatus {
 			result.Memory.PressureAxis = "swap"
 		}
 		switch {
-		case oom.Load1 >= 16:
+		case oom.Load1 >= result.Memory.LoadCrit:
 			result.Memory.LoadLevel = "crit"
-		case oom.Load1 >= 8:
+		case oom.Load1 >= result.Memory.LoadWarn:
 			result.Memory.LoadLevel = "warn"
 		default:
 			result.Memory.LoadLevel = "ok"
