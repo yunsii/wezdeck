@@ -45,13 +45,13 @@ export function LandingPage() {
     <main data-deck className="min-h-dvh bg-brand-deck text-brand-text">
       <PublicHeader active="landing" />
 
-      <section className="mx-auto grid max-w-5xl items-center gap-10 px-4 pt-10 pb-14 sm:px-5 md:grid-cols-[minmax(0,1fr)_minmax(0,29rem)] md:pt-16 md:pb-20">
+      <section className="mx-auto grid max-w-5xl items-center gap-6 px-4 pt-7 pb-6 sm:px-5 md:grid-cols-[minmax(0,1fr)_minmax(0,29rem)] md:gap-10 md:pt-16 md:pb-20">
         <div className="grid content-start gap-5">
           <h1 className="text-[42px] leading-none font-semibold tracking-tight md:text-[58px]">
             WezDeck
           </h1>
           <p className="max-w-xl text-title leading-relaxed text-brand-muted md:text-heading md:font-normal">
-            {t`A local-first web console for AI coding sessions. tmux keeps agents running; open a terminal only when you need the real TUI.`}
+            {t`A local-first web workspace for your coding-agent conversations. Read, reply, and continue from desktop or phone while agents keep running locally.`}
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <Link
@@ -73,10 +73,11 @@ export function LandingPage() {
               href={SOURCE_URL}
               target="_blank"
               rel="noreferrer"
+              title={t`View the source`}
               className="inline-flex min-h-11 items-center gap-1.5 px-2 text-body text-brand-muted transition-colors hover:text-brand-text"
             >
               <GitBranch size={16} aria-hidden />
-              {t`View the source`}
+              <span className="max-[380px]:sr-only">{t`View the source`}</span>
             </a>
           </div>
         </div>
@@ -84,7 +85,7 @@ export function LandingPage() {
       </section>
 
       <section className="border-y border-brand-edge bg-brand-surface">
-        <div className="mx-auto grid max-w-5xl gap-5 px-4 py-12 sm:px-5 md:grid-cols-3 md:py-16">
+        <div className="mx-auto grid max-w-5xl gap-5 px-4 py-6 sm:px-5 md:grid-cols-3 md:py-16">
           <FeatureSlice
             title={t({ message: 'Sessions', context: 'nav' })}
             body={t`Every agent session in one list, with work waiting on you at the top. Read and reply from your computer or phone.`}
@@ -249,10 +250,13 @@ function SessionStill() {
     >
       {/* Flat Telegram-style session list */}
       <div>
-        {chats.map((chat) => {
+        {chats.map((chat, index) => {
           const selected = chat.id === active.id
           return (
-            <div key={chat.id}>
+            <div
+              key={chat.id}
+              className={index === 2 ? 'max-[380px]:hidden' : undefined}
+            >
               <div className="flex items-center gap-1.5 border-y border-brand-edge/70 bg-brand-deck px-3 py-1 text-meta font-semibold text-brand-label first:border-t-0">
                 <FolderGit2 size={12} aria-hidden className="shrink-0" />
                 <span className="truncate">{chat.repo}</span>

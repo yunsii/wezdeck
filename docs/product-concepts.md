@@ -1,72 +1,67 @@
 # WezDeck 产品概念
 
-这份文档定义 WezDeck 的产品边界、术语和对外文案。实现、首页、README 和后续功能说明都以这里的概念分层为准。
+这份文档定义 WezDeck 当前的产品边界、品牌释义和对外文案。实现、首页、README 和功能说明以这里的概念分层为准。
 
 ## 一句话定位
 
-**WezDeck 是一个本地优先的 AI Agent 工作台，也是围绕终端工作的本地控制平面。**
+**WezDeck 是本地优先的 AI 编程 Agent 网页会话工作台。**
 
-它把 WezTerm、tmux、git worktree、Agent 会话和注意力状态组织在同一个工作流里，让人可以知道每个 Agent 在哪里、是否需要介入，以及如何回到正确的工作上下文。
+人在网页里像使用 IM 一样查看多个 Agent 会话、发送消息、处理待回复并续聊。Agent 在本机持续运行；电脑和手机看到的是同一段对话，需要真实 TUI 时再按需打开终端。
+
+## 品牌释义
+
+**WEZ = Web Exchange Zone**：网页是人与 Agent 持续交换消息的主要入口。**Deck** 是汇总会话、注意力状态和操作的工作台。品牌名作为整体使用，不要求用户先理解缩写。
+
+这是产品演进后的现行释义，不是原始词源：WezDeck 最初从 WezTerm 配置发展而来。起源只在项目沿革中说明；对外介绍今天的产品时，不把 WezTerm 写成网页会话的前提。
 
 ## 三层结构
 
 | 层 | 正式名称 | 作用 | 主要入口 |
 | --- | --- | --- | --- |
-| 工作层 | WezDeck AI Agent 工作台 | 管理 workspace、worktree、Agent 会话、恢复和注意力 | WezTerm + tmux |
-| 运行层 | WezDeck Runtime | 提供本地主机能力、事件、IME、Chrome/CDP、Rime 统计和 IPC | Windows 本地进程 |
-| 观察层 | WezDeck Runtime Console | 在需要浏览器时查看 Runtime 状态和本地指标 | `/console`、`/zh/console` |
+| 交互层 | WezDeck 网页会话工作台 | 阅读与发送消息、处理确认、发现待回复、查找和继续会话 | 本机或远程浏览器 |
+| 执行层 | WezDeck Runtime 与 Agent 宿主 | 本地主机能力、会话状态、Agent 进程与持久执行 | Windows Runtime、WSL bridge/relay、tmux |
+| 终端层 | 按需终端客户端 | 需要完整 TUI 时接入已有会话 | 当前实现使用 WezTerm |
 
-Runtime Console 是观察入口，不是 WezDeck 的全部能力。它不能替代键盘优先的本地工作台，也不应在首页上占据产品主叙事。
+Web 是日常工作界面，不是只展示 Runtime 指标的伴侣。终端层目前仍有 WezTerm 专用启动和运行时同步探针；接入其他终端之前，不对外宣称 WezTerm 已完全可选。
 
 ## 术语选择
 
 | 场景 | 推荐用词 | 说明 |
 | --- | --- | --- |
-| 中文主分类 | 本地优先的 AI Agent 工作台 | 用户最容易理解，覆盖工作区、Agent 和终端工作流 |
-| 中文技术定位 | 本地 AI Agent 控制平面 | 适合架构、开发者文档和技术 SEO |
-| 英文品牌隐喻 | AI flight deck | 延续 WezDeck 品牌含义，强调多个 Agent 的工作位置和状态 |
-| 英文技术定位 | local-first control plane for AI coding agents | 说明实际能力，不依赖隐喻理解 |
-| 浏览器页面 | Runtime Console / 运行时控制台 | 明确它是观察面，不是主工作台 |
+| 中文主分类 | 本地优先的 AI 编程 Agent 网页会话工作台 | 点明 Web 入口和持续对话 |
+| 英文主分类 | local-first web workspace for coding-agent conversations | 描述用户体验，不绑定终端实现 |
+| 交互比喻 | 像 IM 一样与多个 Agent 续聊 | 用于说明会话列表、消息和待回复，不暗示人与人聊天服务 |
+| 技术定位 | 本地 AI Agent 控制平面 | 用于架构和开发者文档 |
+| 品牌说明 | Web Exchange Zone | 只在 About、架构页和文档解释 WEZ |
 
-“AI 驾驶舱”可以作为中文长文中的比喻，但不作为首页主分类。`deck` 单独不是“驾驶舱”的直译；`flight deck` 才带有航空驾驶舱的语境。中文主文案使用“工作台”，避免把产品误解为监控大屏或云端 Agent 编排平台。
+Deck 是管理多个持续对话的工作台，不是终端标签页或卡片集合的承诺。工单目前仍是独立流程；待工单改为对话式交互并上线后，再把它纳入统一的对话叙事。
 
 ## 能力边界
 
-WezDeck 当前解决的是本地终端里的多 Agent 工作组织问题：
+WezDeck 当前解决的是与本机 AI 编程 Agent 持续协作的问题：
 
-- workspace、tmux window、git worktree 和 Agent pane 的对应关系；
-- waiting、running、done 等注意力状态的快速发现；
-- Agent 会话恢复和键盘优先的跳转；
-- 本地主机能力和 Runtime 信号的统一入口；
-- 不依赖云端后端的本地数据和运行时。
+- 在网页里找到、阅读、发送和继续多个 Agent 会话；
+- 发现等待回答、需要确认和已完成的会话；
+- 在桌面和手机上接入同一主机上的会话；
+- 需要时打开真实终端，保留 Agent 原生 TUI；
+- 用本地 Runtime 和结构化信号观察、恢复与排查执行过程。
 
-WezDeck 当前不是：
+tmux、git worktree 和 WezTerm 是实现与接入细节，应在技术说明中准确描述，不作为首页对产品用途的首要解释。
 
-- 云端多租户 Agent 编排平台；
-- 替代 Claude Code、Codex 等 Agent 的聊天产品；
-- 只展示 Runtime 指标的浏览器控制台；
-- 自动替用户决定任务拆分、权限或发布策略的自治系统。
+WezDeck 当前不是通用大模型聊天站点、Agent 对外通信邮箱，或替用户自动决定任务拆分、权限和发布策略的平台。
 
 ## 首页文案基线
 
 英文：
 
-> WezDeck — A local-first control plane for AI coding agents.
-
-辅助隐喻：
-
-> A flight deck for your terminal AI agents.
+> WezDeck — A local-first web workspace for coding-agent conversations.
 
 中文：
 
-> WezDeck：本地优先的 AI Agent 工作台。
+> WezDeck：本地优先的 AI 编程 Agent 网页会话工作台。
 
-技术辅助文案：
+辅助说明：
 
-> 把 WezTerm、tmux、git worktree 和多个 Agent 会话组织成一个键盘优先的本地控制平面。
+> 像 IM 一样查看、回复和续聊多个 Agent 会话；Agent 在本机持续运行，终端按需接入。
 
-Runtime Console 的文案应使用：
-
-> 可选的浏览器伴侣，用来观察本地 Runtime 信号。
-
-不要把 Runtime Console 写成 WezDeck 的同义词。
+首页先讲清产品用途。品牌缩写的展开和 WezTerm 起源放在架构说明中，不占用首页标题。

@@ -5,7 +5,7 @@
 <h1 align="center">WezDeck</h1>
 
 <p align="center">
-  <em>本地优先的 AI 编程会话网页控制台，由 tmux 与 git worktree 承载执行。</em>
+  <em>本地优先的 AI 编程 Agent 网页会话工作台。</em>
 </p>
 
 <p align="center">
@@ -24,9 +24,11 @@
 
 本仓库是 WezDeck 运行时的单一事实来源。GitHub 仓库：[`yunsii/wezdeck`](https://github.com/yunsii/wezdeck)。
 
+WEZ 的现行释义是 **Web Exchange Zone**：网页是人与 Agent 持续对话的主要入口；Deck 是汇总这些对话及注意力状态的工作台。WezDeck 起源于 WezTerm 配置，这是产品演进后的释义，并非原始词源。
+
 ## 设计立场
 
-WezDeck 是 AI 编程会话的**控制面**。在 Windows/WSL 上，网页控制台是日常入口，tmux 承载 Agent，只在需要直接操作 TUI 时打开 WezTerm。三条约束贯穿每一次新交互，也写在 [`AGENTS.md` · Design stance](AGENTS.md#design-stance) / Hard Rules 里。
+WezDeck 是与本机 AI 编程 Agent 持续对话的**网页工作台**。在电脑或手机上阅读、发送消息、处理确认并回到进行中的会话；tmux 承载 Agent，需要完整 TUI 时再打开 WezTerm。三条约束贯穿每一次新交互，也写在 [`AGENTS.md` · Design stance](AGENTS.md#design-stance) / Hard Rules 里。
 
 | 约束 | 实践含义 |
 |---|---|

@@ -279,8 +279,12 @@ msgid "A headless run is still going; wait until it finishes."
 msgstr "后台运行仍在进行，结束后再操作。"
 
 #: src/features/landing-page.tsx:54
-msgid "A local-first web console for AI coding sessions. tmux keeps agents running; open a terminal only when you need the real TUI."
-msgstr "本地优先的 AI 编程会话网页控制台。tmux 持续运行 Agent，需要真实 TUI 时再打开终端。"
+#~ msgid "A local-first web console for AI coding sessions. tmux keeps agents running; open a terminal only when you need the real TUI."
+#~ msgstr "本地优先的 AI 编程会话网页控制台。tmux 持续运行 Agent，需要真实 TUI 时再打开终端。"
+
+#: src/features/landing-page.tsx:54
+msgid "A local-first web workspace for your coding-agent conversations. Read, reply, and continue from desktop or phone while agents keep running locally."
+msgstr "本地优先的 AI 编程 Agent 网页会话工作台。像 IM 一样查看、回复并在电脑或手机上续聊，Agent 在本机持续运行。"
 
 #: src/features/landing-page.tsx:54
 #~ msgid "A local-first workbench for AI coding agents. Every session keeps its WezTerm tab, tmux pane and git worktree — and follows you to your phone."
@@ -298,7 +302,7 @@ msgstr "跨仓拆单提案已生成，等待你的审批。"
 msgid "A new conversation is starting in this agent"
 msgstr "正在当前 agent 中开始新对话"
 
-#: src/features/landing-page.tsx:128
+#: src/features/landing-page.tsx:129
 msgid "A paired phone or tablet reaches the host over WebRTC, the relay as fallback. Writing takes a device you approved on the host."
 msgstr "远程网页端（配对过的手机、平板或其他电脑）经 WebRTC 直连主机，连不上时走中转。要写入，必须是你在主机上批准过的设备。"
 
@@ -346,11 +350,11 @@ msgstr "当前生效 CLI"
 msgid "Active session median"
 msgstr "活跃会话时长中位数"
 
-#: src/features/landing-page.tsx:238
+#: src/features/landing-page.tsx:239
 msgid "Add stable test ids to the 404 and 500 pages."
 msgstr "给 404 和 500 页面补上稳定的 test id。"
 
-#: src/features/landing-page.tsx:236
+#: src/features/landing-page.tsx:237
 msgid "Add test ids to the error pages"
 msgstr "给错误页补 test id"
 
@@ -358,7 +362,7 @@ msgstr "给错误页补 test id"
 msgid "added"
 msgstr "登记于"
 
-#: src/features/landing-page.tsx:239
+#: src/features/landing-page.tsx:240
 msgid "Added data-testid attributes and verified all 14 unit tests pass."
 msgstr "已补齐 data-testid 属性，14 个单元测试全部通过。"
 
@@ -397,7 +401,7 @@ msgstr "所选仓库的智能体"
 msgid "Agent name"
 msgstr "Agent 名"
 
-#: src/features/landing-page.tsx:247
+#: src/features/landing-page.tsx:248
 #: src/features/session-list.tsx:327
 #: src/features/session-list.tsx:400
 msgid "Agent sessions"
@@ -445,11 +449,11 @@ msgstr "AI 整理中"
 msgid "AI suggests filing this to {suggested} instead of {toKey}."
 msgstr "AI 建议将此工单提给 {suggested}（当前为 {toKey}）。"
 
-#: src/features/landing-page.tsx:113
+#: src/features/landing-page.tsx:114
 msgid "Align API schema before release"
 msgstr "发版前对齐接口字段结构"
 
-#: src/features/landing-page.tsx:226
+#: src/features/landing-page.tsx:227
 msgid "Align the navigation rail and intro pages with the chat list."
 msgstr "把全站导航栏和介绍页统一到会话列表的风格。"
 
@@ -612,7 +616,7 @@ msgstr "请先授权此设备以管理定时报表。"
 msgid "Approve this device to view development habits."
 msgstr "请先授权此设备以查看开发习惯。"
 
-#: src/features/landing-page.tsx:138
+#: src/features/landing-page.tsx:139
 #: src/features/me-devices.tsx:273
 #: src/features/ticket-timeline.tsx:177
 msgid "Approved"
@@ -1753,7 +1757,7 @@ msgstr "文档"
 
 #: src/features/chat-tools.tsx:100
 #: src/features/chat-turn.tsx:167
-#: src/features/landing-page.tsx:345
+#: src/features/landing-page.tsx:349
 #: src/features/session-chat-group.tsx:94
 #: src/features/session-list.tsx:63
 #: src/features/ticket-pipeline.tsx:338
@@ -1895,7 +1899,7 @@ msgstr "中转每收到 20 条消息算 1 次请求；它发出的消息和协�
 #~ msgid "Every agent session in one list, whatever waits on you on top. Alt+j jumps there at the desk; the same conversation goes on from your phone."
 #~ msgstr "所有 Agent 会话在一个列表里，等你的排在最前。在终端按 Alt+j 直接跳过去，离开电脑就在移动端接着聊。"
 
-#: src/features/landing-page.tsx:90
+#: src/features/landing-page.tsx:91
 msgid "Every agent session in one list, with work waiting on you at the top. Read and reply from your computer or phone."
 msgstr "所有 Agent 会话都在一个列表里，等你处理的排在最前。电脑或手机上都能查看和回复。"
 
@@ -2024,7 +2028,7 @@ msgstr "强制删除「{title}」及其工作树？未提交的改动和本地�
 msgid "Force delete session and worktree"
 msgstr "强制删除会话和工作树"
 
-#: src/features/landing-page.tsx:214
+#: src/features/landing-page.tsx:215
 msgid "Found both metrics_v1 and metrics_v2. Should I read from metrics_v2?"
 msgstr "库里有 metrics_v1 和 metrics_v2 两张表，要读 metrics_v2 吗？"
 
@@ -2032,7 +2036,7 @@ msgstr "库里有 metrics_v1 和 metrics_v2 两张表，要读 metrics_v2 吗？
 msgid "From"
 msgstr "发起仓库"
 
-#: src/features/landing-page.tsx:127
+#: src/features/landing-page.tsx:128
 msgid "From anywhere"
 msgstr "随处可用"
 
@@ -2108,7 +2112,7 @@ msgstr "接力给 {to}"
 msgid "Hand off to another agent"
 msgstr "接力给另一个 agent"
 
-#: src/features/landing-page.tsx:107
+#: src/features/landing-page.tsx:108
 msgid "Hand work to another repository as a ticket. A headless agent researches and implements, and asks when it needs you."
 msgstr "把活儿以工单的形式交给另一个仓库。后台 Agent 负责调研和实现，需要你拍板时再来问你。"
 
@@ -2199,7 +2203,7 @@ msgstr "宿主卷已用"
 
 #: src/features/console-me.tsx:354
 #: src/features/landing-page.tsx:70
-#: src/features/landing-page.tsx:153
+#: src/features/landing-page.tsx:154
 #: src/features/public-header.tsx:87
 msgid "How it fits together"
 msgstr "架构解析"
@@ -3308,7 +3312,7 @@ msgid "Open settings"
 msgstr "去设置"
 
 #: src/features/landing-page.tsx:62
-#: src/features/landing-page.tsx:160
+#: src/features/landing-page.tsx:161
 #: src/features/public-header.tsx:116
 msgid "Open the console"
 msgstr "打开控制台"
@@ -3581,7 +3585,7 @@ msgstr "已驳回提案"
 msgid "Proposed plan: {n} child ticket(s)"
 msgstr "拆分方案：{n} 张子单"
 
-#: src/features/landing-page.tsx:213
+#: src/features/landing-page.tsx:214
 msgid "Pull last week's metrics into the weekly report."
 msgstr "把上周的数据拉进周报里。"
 
@@ -4572,7 +4576,7 @@ msgid "Sessions"
 msgstr "会话数"
 
 #: src/features/console-shell.tsx:88
-#: src/features/landing-page.tsx:89
+#: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:280
 #: src/features/session-list.tsx:288
 #: src/features/session-list.tsx:422
@@ -5278,7 +5282,7 @@ msgstr "工单等你回复"
 #: src/features/console-activity.tsx:233
 #: src/features/console-collab.tsx:117
 #: src/features/console-shell.tsx:93
-#: src/features/landing-page.tsx:106
+#: src/features/landing-page.tsx:107
 msgid "Tickets"
 msgstr "工单"
 
@@ -5296,7 +5300,7 @@ msgstr "ticket 提单或运行跨仓任务后，工单会出现在这里。"
 msgid "Tickets of {targetKey}"
 msgstr "{targetKey} 的工单"
 
-#: src/features/landing-page.tsx:225
+#: src/features/landing-page.tsx:226
 msgid "Tidy up the phone interactions"
 msgstr "整理手机端交互"
 
@@ -5531,7 +5535,7 @@ msgstr "已更新到新版本"
 msgid "Updating development habits"
 msgstr "正在更新开发习惯"
 
-#: src/features/landing-page.tsx:227
+#: src/features/landing-page.tsx:228
 msgid "Updating shell rail, sticky public header and architecture TOC…"
 msgstr "正在更新极窄导航栏、公开页吸顶导航和架构目录…"
 
@@ -5620,7 +5624,8 @@ msgstr "查看连接"
 msgid "View host"
 msgstr "查看本机"
 
-#: src/features/landing-page.tsx:79
+#: src/features/landing-page.tsx:76
+#: src/features/landing-page.tsx:80
 msgid "View the source"
 msgstr "查看源码"
 
@@ -5710,12 +5715,12 @@ msgstr "等待仓库上限"
 msgid "waiting on target"
 msgstr "等对方"
 
-#: src/features/landing-page.tsx:118
+#: src/features/landing-page.tsx:119
 #: src/features/tickets-view.tsx:111
 msgid "waiting on you"
 msgstr "等你回复"
 
-#: src/features/landing-page.tsx:215
+#: src/features/landing-page.tsx:216
 #: src/features/session-chat-group.tsx:93
 #: src/features/session-list.tsx:61
 #: src/features/tickets-view.tsx:391
@@ -5785,7 +5790,7 @@ msgstr "{count} 个工作树的 Web 依赖"
 msgid "Web UI"
 msgstr "Web 界面"
 
-#: src/features/landing-page.tsx:133
+#: src/features/landing-page.tsx:134
 #: src/features/remote-badge.tsx:98
 msgid "WebRTC direct"
 msgstr "WebRTC 直连"
@@ -5866,7 +5871,7 @@ msgstr "你看到的现象"
 msgid "Where it runs"
 msgstr "运行位置"
 
-#: src/features/landing-page.tsx:211
+#: src/features/landing-page.tsx:212
 msgid "Which table should the weekly report read?"
 msgstr "周报该读哪张表？"
 
@@ -5924,7 +5929,7 @@ msgid "working"
 msgstr "运行中"
 
 #: src/features/chat-turn.tsx:150
-#: src/features/landing-page.tsx:340
+#: src/features/landing-page.tsx:344
 #: src/features/session-chat-group.tsx:92
 #: src/features/session-list.tsx:65
 msgid "Working"

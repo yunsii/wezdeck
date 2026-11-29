@@ -7,8 +7,8 @@ export const SOURCE = 'https://github.com/yunsii/wezdeck'
 export const COPY = {
   title: { zh: 'WezDeck 是怎么搭起来的', en: 'How WezDeck fits together' },
   lead: {
-    zh: 'AI Agent 跑在 WSL 的 tmux 里，日常在网页控制台查看和操作；需要真实 TUI 时再用 WezTerm 接入。Windows 上的本地服务处理主机操作，远程设备经 Cloudflare 找到这台电脑，再尽量直连。下面先看全景，再走五条常用流程，最后列出本地服务的能力。',
-    en: 'AI agents run in tmux inside WSL. The web console is the daily interface, with WezTerm attaching when you need the real TUI. A local Windows service handles host actions; remote devices find this computer through Cloudflare and connect directly when possible. First the whole picture, then five common flows, then the local services.',
+    zh: 'WEZ 的现行释义是 Web Exchange Zone：网页是人与 Agent 持续对话的主要入口。Agent 在 WSL 的 tmux 里运行，需要完整 TUI 时再用 WezTerm 接入。Windows 上的本地服务处理主机操作，远程设备经 Cloudflare 找到这台电脑，再尽量直连。下面先看全景，再走五条常用流程，最后列出本地服务的能力。',
+    en: 'WEZ now reads Web Exchange Zone: the web is where people continue conversations with their agents. Agents run in tmux inside WSL, with WezTerm attaching when the full TUI is needed. A local Windows service handles host actions; remote devices find this computer through Cloudflare and connect directly when possible. First the whole picture, then five common flows, then the local services.',
   },
   concepts: { zh: '几个概念', en: 'A few concepts' },
   flows: { zh: '流程', en: 'Flows' },
@@ -101,8 +101,8 @@ export const CONCEPTS: Array<{ term: Text; body: Text }> = [
   {
     term: { zh: '等你', en: 'Waiting on you' },
     body: {
-      zh: 'Agent 停下来要你回答、确认，或本轮做完了。这是整个系统最重要的信号：终端徽标、Alt+j、网页端的会话列表都围绕它。',
-      en: 'The agent stopped for an answer, a confirmation, or the end of its turn. The most important signal in the system: desk badges, Alt+j and the web console’s session list all revolve around it.',
+      zh: 'Agent 停下来要你回答、确认，或本轮做完了。这是整个系统最重要的信号：网页会话列表与通知围绕它组织。',
+      en: 'The agent stopped for an answer, a confirmation, or the end of its turn. The web session list and notifications organize around this signal.',
     },
   },
   {

@@ -5,7 +5,7 @@
 <h1 align="center">WezDeck</h1>
 
 <p align="center">
-  <em>A local-first web console for AI coding sessions, backed by tmux and git worktrees.</em>
+  <em>A local-first web workspace for coding-agent conversations.</em>
 </p>
 
 <p align="center">
@@ -24,9 +24,11 @@
 
 This repository is the source of truth for the WezDeck runtime. The GitHub repo is [`yunsii/wezdeck`](https://github.com/yunsii/wezdeck).
 
+WEZ now reads **Web Exchange Zone**: the web is where people and agents continue their conversations. Deck is the workspace for those conversations and their attention states. WezDeck began as a WezTerm configuration; this is its current product meaning, not a claim about the original name.
+
 ## Design stance
 
-WezDeck is a **control plane** for AI coding sessions. The web console is the daily interface on Windows/WSL; tmux hosts the agents, and WezTerm opens only for direct terminal interaction. Three constraints shape every new interaction. They are also **binding agent guidance** in [`AGENTS.md` · Design stance](AGENTS.md#design-stance) / Hard Rules.
+WezDeck is a **web-first workspace** for conversations with local AI coding agents. Read, send, answer prompts, and return to ongoing sessions from a desktop or phone. tmux hosts the agents, and WezTerm opens when the full TUI is needed. Three constraints shape every new interaction. They are also **binding agent guidance** in [`AGENTS.md` · Design stance](AGENTS.md#design-stance) / Hard Rules.
 
 | Constraint | What it means in practice |
 |---|---|

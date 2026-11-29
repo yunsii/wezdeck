@@ -279,8 +279,12 @@ msgid "A headless run is still going; wait until it finishes."
 msgstr "A headless run is still going; wait until it finishes."
 
 #: src/features/landing-page.tsx:54
-msgid "A local-first web console for AI coding sessions. tmux keeps agents running; open a terminal only when you need the real TUI."
-msgstr "A local-first web console for AI coding sessions. tmux keeps agents running; open a terminal only when you need the real TUI."
+#~ msgid "A local-first web console for AI coding sessions. tmux keeps agents running; open a terminal only when you need the real TUI."
+#~ msgstr "A local-first web console for AI coding sessions. tmux keeps agents running; open a terminal only when you need the real TUI."
+
+#: src/features/landing-page.tsx:54
+msgid "A local-first web workspace for your coding-agent conversations. Read, reply, and continue from desktop or phone while agents keep running locally."
+msgstr "A local-first web workspace for your coding-agent conversations. Read, reply, and continue from desktop or phone while agents keep running locally."
 
 #: src/features/landing-page.tsx:54
 #~ msgid "A local-first workbench for AI coding agents. Every session keeps its WezTerm tab, tmux pane and git worktree — and follows you to your phone."
@@ -298,7 +302,7 @@ msgstr "A multi-repo fanout proposal is waiting for your approval."
 msgid "A new conversation is starting in this agent"
 msgstr "A new conversation is starting in this agent"
 
-#: src/features/landing-page.tsx:128
+#: src/features/landing-page.tsx:129
 msgid "A paired phone or tablet reaches the host over WebRTC, the relay as fallback. Writing takes a device you approved on the host."
 msgstr "A paired phone or tablet reaches the host over WebRTC, the relay as fallback. Writing takes a device you approved on the host."
 
@@ -346,11 +350,11 @@ msgstr "Active CLI"
 msgid "Active session median"
 msgstr "Active session median"
 
-#: src/features/landing-page.tsx:238
+#: src/features/landing-page.tsx:239
 msgid "Add stable test ids to the 404 and 500 pages."
 msgstr "Add stable test ids to the 404 and 500 pages."
 
-#: src/features/landing-page.tsx:236
+#: src/features/landing-page.tsx:237
 msgid "Add test ids to the error pages"
 msgstr "Add test ids to the error pages"
 
@@ -358,7 +362,7 @@ msgstr "Add test ids to the error pages"
 msgid "added"
 msgstr "added"
 
-#: src/features/landing-page.tsx:239
+#: src/features/landing-page.tsx:240
 msgid "Added data-testid attributes and verified all 14 unit tests pass."
 msgstr "Added data-testid attributes and verified all 14 unit tests pass."
 
@@ -397,7 +401,7 @@ msgstr "Agent for selected repositories"
 msgid "Agent name"
 msgstr "Agent name"
 
-#: src/features/landing-page.tsx:247
+#: src/features/landing-page.tsx:248
 #: src/features/session-list.tsx:327
 #: src/features/session-list.tsx:400
 msgid "Agent sessions"
@@ -445,11 +449,11 @@ msgstr "AI structuring"
 msgid "AI suggests filing this to {suggested} instead of {toKey}."
 msgstr "AI suggests filing this to {suggested} instead of {toKey}."
 
-#: src/features/landing-page.tsx:113
+#: src/features/landing-page.tsx:114
 msgid "Align API schema before release"
 msgstr "Align API schema before release"
 
-#: src/features/landing-page.tsx:226
+#: src/features/landing-page.tsx:227
 msgid "Align the navigation rail and intro pages with the chat list."
 msgstr "Align the navigation rail and intro pages with the chat list."
 
@@ -612,7 +616,7 @@ msgstr "Approve this device to manage scheduled reports."
 msgid "Approve this device to view development habits."
 msgstr "Approve this device to view development habits."
 
-#: src/features/landing-page.tsx:138
+#: src/features/landing-page.tsx:139
 #: src/features/me-devices.tsx:273
 #: src/features/ticket-timeline.tsx:177
 msgid "Approved"
@@ -1753,7 +1757,7 @@ msgstr "Documents"
 
 #: src/features/chat-tools.tsx:100
 #: src/features/chat-turn.tsx:167
-#: src/features/landing-page.tsx:345
+#: src/features/landing-page.tsx:349
 #: src/features/session-chat-group.tsx:94
 #: src/features/session-list.tsx:63
 #: src/features/ticket-pipeline.tsx:338
@@ -1895,7 +1899,7 @@ msgstr "Every 20 messages the relay receives count as one request; messages it s
 #~ msgid "Every agent session in one list, whatever waits on you on top. Alt+j jumps there at the desk; the same conversation goes on from your phone."
 #~ msgstr "Every agent session in one list, whatever waits on you on top. Alt+j jumps there at the desk; the same conversation goes on from your phone."
 
-#: src/features/landing-page.tsx:90
+#: src/features/landing-page.tsx:91
 msgid "Every agent session in one list, with work waiting on you at the top. Read and reply from your computer or phone."
 msgstr "Every agent session in one list, with work waiting on you at the top. Read and reply from your computer or phone."
 
@@ -2024,7 +2028,7 @@ msgstr "Force delete “{title}” and its worktree? This discards uncommitted c
 msgid "Force delete session and worktree"
 msgstr "Force delete session and worktree"
 
-#: src/features/landing-page.tsx:214
+#: src/features/landing-page.tsx:215
 msgid "Found both metrics_v1 and metrics_v2. Should I read from metrics_v2?"
 msgstr "Found both metrics_v1 and metrics_v2. Should I read from metrics_v2?"
 
@@ -2032,7 +2036,7 @@ msgstr "Found both metrics_v1 and metrics_v2. Should I read from metrics_v2?"
 msgid "From"
 msgstr "From"
 
-#: src/features/landing-page.tsx:127
+#: src/features/landing-page.tsx:128
 msgid "From anywhere"
 msgstr "From anywhere"
 
@@ -2108,7 +2112,7 @@ msgstr "Hand off to {to}"
 msgid "Hand off to another agent"
 msgstr "Hand off to another agent"
 
-#: src/features/landing-page.tsx:107
+#: src/features/landing-page.tsx:108
 msgid "Hand work to another repository as a ticket. A headless agent researches and implements, and asks when it needs you."
 msgstr "Hand work to another repository as a ticket. A headless agent researches and implements, and asks when it needs you."
 
@@ -2199,7 +2203,7 @@ msgstr "Host volume used"
 
 #: src/features/console-me.tsx:354
 #: src/features/landing-page.tsx:70
-#: src/features/landing-page.tsx:153
+#: src/features/landing-page.tsx:154
 #: src/features/public-header.tsx:87
 msgid "How it fits together"
 msgstr "How it fits together"
@@ -3308,7 +3312,7 @@ msgid "Open settings"
 msgstr "Open settings"
 
 #: src/features/landing-page.tsx:62
-#: src/features/landing-page.tsx:160
+#: src/features/landing-page.tsx:161
 #: src/features/public-header.tsx:116
 msgid "Open the console"
 msgstr "Open the console"
@@ -3581,7 +3585,7 @@ msgstr "Proposal rejected"
 msgid "Proposed plan: {n} child ticket(s)"
 msgstr "Proposed plan: {n} child ticket(s)"
 
-#: src/features/landing-page.tsx:213
+#: src/features/landing-page.tsx:214
 msgid "Pull last week's metrics into the weekly report."
 msgstr "Pull last week's metrics into the weekly report."
 
@@ -4572,7 +4576,7 @@ msgid "Sessions"
 msgstr "Sessions"
 
 #: src/features/console-shell.tsx:88
-#: src/features/landing-page.tsx:89
+#: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:280
 #: src/features/session-list.tsx:288
 #: src/features/session-list.tsx:422
@@ -5278,7 +5282,7 @@ msgstr "Ticket waiting on you"
 #: src/features/console-activity.tsx:233
 #: src/features/console-collab.tsx:117
 #: src/features/console-shell.tsx:93
-#: src/features/landing-page.tsx:106
+#: src/features/landing-page.tsx:107
 msgid "Tickets"
 msgstr "Tickets"
 
@@ -5296,7 +5300,7 @@ msgstr "Tickets appear here when ticket files or runs cross-repo work."
 msgid "Tickets of {targetKey}"
 msgstr "Tickets of {targetKey}"
 
-#: src/features/landing-page.tsx:225
+#: src/features/landing-page.tsx:226
 msgid "Tidy up the phone interactions"
 msgstr "Tidy up the phone interactions"
 
@@ -5531,7 +5535,7 @@ msgstr "Updated to the new version"
 msgid "Updating development habits"
 msgstr "Updating development habits"
 
-#: src/features/landing-page.tsx:227
+#: src/features/landing-page.tsx:228
 msgid "Updating shell rail, sticky public header and architecture TOC…"
 msgstr "Updating shell rail, sticky public header and architecture TOC…"
 
@@ -5620,7 +5624,8 @@ msgstr "View connection"
 msgid "View host"
 msgstr "View host"
 
-#: src/features/landing-page.tsx:79
+#: src/features/landing-page.tsx:76
+#: src/features/landing-page.tsx:80
 msgid "View the source"
 msgstr "View the source"
 
@@ -5710,12 +5715,12 @@ msgstr "Waiting on repo cap"
 msgid "waiting on target"
 msgstr "waiting on target"
 
-#: src/features/landing-page.tsx:118
+#: src/features/landing-page.tsx:119
 #: src/features/tickets-view.tsx:111
 msgid "waiting on you"
 msgstr "waiting on you"
 
-#: src/features/landing-page.tsx:215
+#: src/features/landing-page.tsx:216
 #: src/features/session-chat-group.tsx:93
 #: src/features/session-list.tsx:61
 #: src/features/tickets-view.tsx:391
@@ -5785,7 +5790,7 @@ msgstr "Web dependencies in {count} worktrees"
 msgid "Web UI"
 msgstr "Web UI"
 
-#: src/features/landing-page.tsx:133
+#: src/features/landing-page.tsx:134
 #: src/features/remote-badge.tsx:98
 msgid "WebRTC direct"
 msgstr "WebRTC direct"
@@ -5866,7 +5871,7 @@ msgstr "What you saw"
 msgid "Where it runs"
 msgstr "Where it runs"
 
-#: src/features/landing-page.tsx:211
+#: src/features/landing-page.tsx:212
 msgid "Which table should the weekly report read?"
 msgstr "Which table should the weekly report read?"
 
@@ -5924,7 +5929,7 @@ msgid "working"
 msgstr "working"
 
 #: src/features/chat-turn.tsx:150
-#: src/features/landing-page.tsx:340
+#: src/features/landing-page.tsx:344
 #: src/features/session-chat-group.tsx:92
 #: src/features/session-list.tsx:65
 msgid "Working"
