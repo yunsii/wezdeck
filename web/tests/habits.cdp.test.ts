@@ -36,7 +36,7 @@ function sample(period: string) {
         end: period === 'last' ? '2026-11-22' : '2026-11-28',
       },
       work_focus: {
-        ok: true,
+        ok: period !== '14d',
         commits: 10,
         web_related: 8,
         areas: { web: 8, relay: 2, docs: 1 },
@@ -50,7 +50,10 @@ function sample(period: string) {
       hotkeys: { total_hotkey_presses: 0, daily: [] },
       wakatime: { ok: true, totals: { text: '4h 20m' } },
     },
-    markdown: '# 开发习惯周报\n\n## 工作重心\n\nWeb 相关提交 8/10。',
+    markdown:
+      period === '14d'
+        ? '# 开发习惯周报\n\n## 代码变更量\n\n工作仓库有提交。'
+        : '# 开发习惯周报\n\n## 工作重心\n\nWeb 相关提交 8/10。',
   }
 }
 
@@ -143,8 +146,9 @@ describe.runIf(stack && devicesFile && habitDir)(
       await expect
         .poll(() => page.getByTestId('habit-page').textContent())
         .toContain('2026-11-15')
+      await expect.poll(() => page.getByText('工作重心').count()).toBe(0)
       await page.getByRole('radio', { name: '完整报告' }).click()
-      await page.getByText('Web 相关提交 8/10。').waitFor({ timeout: 10_000 })
+      await page.getByText('工作仓库有提交。').waitFor({ timeout: 10_000 })
 
       await page.goto(base + '/zh/console/me/schedule?remote=1#pair=' + token)
       await page.getByTestId('habit-schedule').waitFor({ timeout: 20_000 })

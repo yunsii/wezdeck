@@ -629,7 +629,7 @@ def render(report: dict[str, Any]) -> str:
         "`wezterm.agent.*` / `wezterm.shell`；只记字数/进程名/role，不落正文"
     )
     lines.append(
-        "- git churn：工作机 auto；排除仓与生成目录见 "
+        "- git churn：工作机 auto；仓库范围与生成目录排除见 "
         "`~/.config/habit-weekly/git-churn.json`；不落 commit message"
     )
     lines.append("")

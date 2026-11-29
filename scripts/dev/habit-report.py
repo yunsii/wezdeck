@@ -37,6 +37,7 @@ from habit_report.plugins import (  # noqa: E402
 )
 from habit_report.schema import merge_metrics  # noqa: E402
 from habit_report.work_focus import collect_work_focus  # noqa: E402
+from habit_report.git_churn import load_config, repo_in_scope  # noqa: E402
 from habit_report.wakatime import fetch_summaries  # noqa: E402
 
 
@@ -413,9 +414,13 @@ def main(argv: list[str] | None = None) -> int:
             "CDP verify→iterate is a same-session heuristic (≤60m after chrome-devtools).",
         ],
     }
-    report["work_focus"] = collect_work_focus(
-        Path(__file__).resolve().parents[2], start=start_day, end=end_day
-    )
+    report_repo = Path(__file__).resolve().parents[2]
+    if repo_in_scope(report_repo, load_config()):
+        report["work_focus"] = collect_work_focus(
+            report_repo, start=start_day, end=end_day
+        )
+    else:
+        report["work_focus"] = {"ok": False, "reason": "outside_output_scope"}
 
     if args.wakatime:
         report["wakatime"] = fetch_summaries(start_day, end_day)

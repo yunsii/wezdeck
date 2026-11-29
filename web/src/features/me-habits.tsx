@@ -104,10 +104,12 @@ function HabitOverview({ report }: { report: HabitReport }) {
   return (
     <div className="grid min-w-0 gap-7" data-testid="habit-overview">
       <section className="grid grid-cols-2 gap-x-5 md:grid-cols-4">
-        <Metric
-          label={t({ message: 'Web / host work' })}
-          value={focus.commits ? share + '%' : '—'}
-        />
+        {focus.ok ? (
+          <Metric
+            label={t({ message: 'Web / host work' })}
+            value={focus.commits ? share + '%' : '—'}
+          />
+        ) : null}
         <Metric
           label={t({ message: 'Agent concurrency peak' })}
           value={number.format(report.max_running)}
@@ -122,82 +124,87 @@ function HabitOverview({ report }: { report: HabitReport }) {
         />
       </section>
 
-      <section className="grid gap-3">
-        <SectionHeading>{t({ message: 'Work focus' })}</SectionHeading>
-        <p className="text-caption text-brand-muted">
-          {t({
-            message:
-              'Non-merge commits in this repository. A commit may touch several areas.',
-          })}
-        </p>
-        {areas.length ? (
+      {focus.ok ? (
+        <section className="grid gap-3">
+          <SectionHeading>{t({ message: 'Work focus' })}</SectionHeading>
+          <p className="text-caption text-brand-muted">
+            {t({
+              message:
+                'Non-merge commits in this repository. A commit may touch several areas.',
+            })}
+          </p>
+          {areas.length ? (
+            <div className="grid gap-2">
+              {areas.map(([area, count]) => (
+                <div
+                  key={area}
+                  className="grid min-w-0 grid-cols-[minmax(6rem,9rem)_minmax(0,1fr)_3rem] items-center gap-2 text-caption"
+                >
+                  <span className="truncate text-brand-muted">
+                    {labels[area] ?? area}
+                  </span>
+                  <div className="h-2 overflow-hidden rounded-sm bg-brand-edge">
+                    <div
+                      className="h-full bg-brand-running"
+                      style={{
+                        width:
+                          Math.max(
+                            2,
+                            (count / Math.max(1, focus.commits)) * 100,
+                          ) + '%',
+                      }}
+                    />
+                  </div>
+                  <span className="text-right tabular-nums text-brand-text">
+                    {number.format(count)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-caption text-brand-muted">
+              {t({ message: 'No commits in this period.' })}
+            </p>
+          )}
+        </section>
+      ) : null}
+
+      {focus.ok ? (
+        <section className="grid gap-3">
+          <SectionHeading>{t({ message: 'Daily activity' })}</SectionHeading>
           <div className="grid gap-2">
-            {areas.map(([area, count]) => (
+            {focus.daily.map((day) => (
               <div
-                key={area}
-                className="grid min-w-0 grid-cols-[minmax(6rem,9rem)_minmax(0,1fr)_3rem] items-center gap-2 text-caption"
+                key={day.day}
+                className="grid grid-cols-[5.5rem_minmax(0,1fr)_3rem] items-center gap-2 text-caption"
               >
-                <span className="truncate text-brand-muted">
-                  {labels[area] ?? area}
-                </span>
-                <div className="h-2 overflow-hidden rounded-sm bg-brand-edge">
+                <time
+                  className="tabular-nums text-brand-muted"
+                  dateTime={day.day}
+                >
+                  {day.day.slice(5)}
+                </time>
+                <div
+                  className="flex h-2 overflow-hidden rounded-sm bg-brand-edge"
+                  style={{ width: (day.commits / maxDay) * 100 + '%' }}
+                >
                   <div
                     className="h-full bg-brand-running"
                     style={{
                       width:
-                        Math.max(
-                          2,
-                          (count / Math.max(1, focus.commits)) * 100,
-                        ) + '%',
+                        (day.web_related / Math.max(1, day.commits)) * 100 +
+                        '%',
                     }}
                   />
                 </div>
                 <span className="text-right tabular-nums text-brand-text">
-                  {number.format(count)}
+                  {number.format(day.commits)}
                 </span>
               </div>
             ))}
           </div>
-        ) : (
-          <p className="text-caption text-brand-muted">
-            {t({ message: 'No commits in this period.' })}
-          </p>
-        )}
-      </section>
-
-      <section className="grid gap-3">
-        <SectionHeading>{t({ message: 'Daily activity' })}</SectionHeading>
-        <div className="grid gap-2">
-          {focus.daily.map((day) => (
-            <div
-              key={day.day}
-              className="grid grid-cols-[5.5rem_minmax(0,1fr)_3rem] items-center gap-2 text-caption"
-            >
-              <time
-                className="tabular-nums text-brand-muted"
-                dateTime={day.day}
-              >
-                {day.day.slice(5)}
-              </time>
-              <div
-                className="flex h-2 overflow-hidden rounded-sm bg-brand-edge"
-                style={{ width: (day.commits / maxDay) * 100 + '%' }}
-              >
-                <div
-                  className="h-full bg-brand-running"
-                  style={{
-                    width:
-                      (day.web_related / Math.max(1, day.commits)) * 100 + '%',
-                  }}
-                />
-              </div>
-              <span className="text-right tabular-nums text-brand-text">
-                {number.format(day.commits)}
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
+        </section>
+      ) : null}
 
       <section className="grid gap-3">
         <SectionHeading>{t({ message: 'Development habits' })}</SectionHeading>

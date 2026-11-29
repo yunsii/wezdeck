@@ -1,4 +1,4 @@
-"""Aggregate weekly git churn across local repos (configurable excludes).
+"""Aggregate weekly git churn across configured work repositories.
 
 Config (first found):
   1) $HABIT_GIT_CHURN_CONFIG
@@ -20,33 +20,15 @@ from datetime import date, timedelta
 from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
-_DEFAULT_ROOTS = ["~/work", "~/github"]
+_DEFAULT_ROOTS = ["~/work"]
+_DEFAULT_INCLUDE_REMOTE_HOSTS = ["cnb.cool"]
 _DEFAULT_EXCLUDE_REPOS = [
     "wezdeck-habit-weekly",
-    "wezterm",  # upstream clone; keep wezterm-config (this product repo)
-    "fe1",
-    "management-operations",
-    "operations",
-    "operations-monkey",
-    "ci-infra",
-    "infra",
-    "dev-ops-mcp-server",
-    "platform-core-tech-weekly",
-    "weekly-report",
-    "team-stat",
-    "members-stat",
-    "coco-web-infra",
+    "wezterm-config",
 ]
-_DEFAULT_EXCLUDE_REPO_GLOBS = [
-    "*ops*",
-    "*infra*",
-    "*weekly*",
-    "*habit*",
-    "*admin*",
-    "management-*",
-    "*dotfile*",
-]
+_DEFAULT_EXCLUDE_REPO_GLOBS: list[str] = []
 _DEFAULT_EXCLUDE_PATH_GLOBS = [
     "vendor/**",
     "node_modules/**",
@@ -71,6 +53,9 @@ _DEFAULT_EXCLUDE_PATH_GLOBS = [
 class ChurnConfig:
     enabled: str = "auto"  # auto | on | off
     roots: list[str] = field(default_factory=lambda: list(_DEFAULT_ROOTS))
+    include_remote_hosts: list[str] = field(
+        default_factory=lambda: list(_DEFAULT_INCLUDE_REMOTE_HOSTS)
+    )
     authors: list[str] = field(default_factory=list)
     exclude_repos: list[str] = field(
         default_factory=lambda: list(_DEFAULT_EXCLUDE_REPOS)
@@ -112,6 +97,11 @@ def load_config() -> ChurnConfig:
             cfg.enabled = raw["enabled"].strip().lower() or "auto"
         if isinstance(raw.get("roots"), list):
             cfg.roots = [str(x) for x in raw["roots"] if str(x).strip()]
+        if isinstance(raw.get("include_remote_hosts"), list):
+            cfg.include_remote_hosts = [
+                str(x).strip().lower() for x in raw["include_remote_hosts"]
+                if isinstance(x, str) and x.strip()
+            ]
         if isinstance(raw.get("authors"), list):
             cfg.authors = [str(x) for x in raw["authors"] if str(x).strip()]
         if isinstance(raw.get("exclude_repos"), list):
@@ -195,6 +185,33 @@ def _is_git_repo(path: Path) -> bool:
     return git.is_dir() or git.is_file()
 
 
+def _remote_host(repo: Path) -> str:
+    try:
+        remote = subprocess.check_output(
+            ["git", "-C", str(repo), "config", "--get", "remote.origin.url"],
+            text=True, stderr=subprocess.DEVNULL, timeout=5,
+        ).strip()
+    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        return ""
+    if "://" in remote:
+        return (urlsplit(remote).hostname or "").lower()
+    if ":" in remote and not remote.startswith("/"):
+        return remote.split(":", 1)[0].rsplit("@", 1)[-1].lower()
+    return ""
+
+
+def repo_in_scope(repo: Path, cfg: ChurnConfig) -> bool:
+    path = repo.resolve()
+    if not _is_git_repo(path) or _repo_excluded(path.name, cfg):
+        return False
+    if not any(
+        path == root or path.is_relative_to(root)
+        for root in _expand_roots(cfg.roots)
+    ):
+        return False
+    return not cfg.include_remote_hosts or _remote_host(path) in cfg.include_remote_hosts
+
+
 def discover_repos(cfg: ChurnConfig) -> list[Path]:
     found: list[Path] = []
     seen: set[Path] = set()
@@ -208,7 +225,7 @@ def discover_repos(cfg: ChurnConfig) -> list[Path]:
             return
         if not _is_git_repo(rp):
             return
-        if _repo_excluded(rp.name, cfg):
+        if not repo_in_scope(rp, cfg):
             return
         seen.add(rp)
         found.append(rp)
@@ -384,13 +401,15 @@ def collect_git_churn(*, start: date, end: date, cfg: ChurnConfig | None = None)
         "top_repos": top_n,
         "config_path": cfg.config_path,
         "exclude_repos": excluded_names,
+        "include_remote_hosts": list(cfg.include_remote_hosts),
         "exclude_repo_globs": list(cfg.exclude_repo_globs),
         "exclude_path_globs": list(cfg.exclude_path_globs),
         "notes": [
             "Counts from git log --numstat for configured authors; "
-            "exclude_repos / exclude_repo_globs / exclude_path_globs are configurable "
+            "roots / include_remote_hosts / exclude_repos / exclude_path_globs "
+            "are configurable "
             "via ~/.config/habit-weekly/git-churn.json",
-            "Docs/ops/infra-style repos excluded by default on work machines",
+            "Only repositories inside configured roots are scanned",
         ],
     }
 
@@ -411,6 +430,7 @@ def ensure_default_config() -> Path | None:
                     {
                         "enabled": "auto",
                         "roots": _DEFAULT_ROOTS,
+                        "include_remote_hosts": _DEFAULT_INCLUDE_REMOTE_HOSTS,
                         "exclude_repos": _DEFAULT_EXCLUDE_REPOS,
                         "exclude_repo_globs": _DEFAULT_EXCLUDE_REPO_GLOBS,
                         "exclude_path_globs": _DEFAULT_EXCLUDE_PATH_GLOBS,

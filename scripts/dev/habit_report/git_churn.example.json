@@ -1,32 +1,13 @@
 {
   "enabled": "auto",
-  "roots": ["~/work", "~/github"],
+  "roots": ["~/work"],
+  "include_remote_hosts": ["cnb.cool"],
   "authors": [],
   "exclude_repos": [
     "wezdeck-habit-weekly",
-    "wezterm",
-    "fe1",
-    "management-operations",
-    "operations",
-    "operations-monkey",
-    "ci-infra",
-    "infra",
-    "dev-ops-mcp-server",
-    "platform-core-tech-weekly",
-    "weekly-report",
-    "team-stat",
-    "members-stat",
-    "coco-web-infra"
+    "wezterm-config"
   ],
-  "exclude_repo_globs": [
-    "*ops*",
-    "*infra*",
-    "*weekly*",
-    "*habit*",
-    "*admin*",
-    "management-*",
-    "*dotfile*"
-  ],
+  "exclude_repo_globs": [],
   "exclude_path_globs": [
     "vendor/**",
     "node_modules/**",

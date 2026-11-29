@@ -77,6 +77,9 @@ def render_git_sections(
             lines.append("")
         cfg = git_churn.get("config_path")
         if cfg:
-            lines.append(f"_排除规则见 `{cfg}`（`exclude_repos` / `exclude_repo_globs` / `exclude_path_globs`）。_")
+            lines.append(
+                f"_仓库范围见 `{cfg}`（`roots` / `include_remote_hosts` / "
+                "`exclude_repos` / `exclude_repo_globs` / `exclude_path_globs`）。_"
+            )
             lines.append("")
     return lines
