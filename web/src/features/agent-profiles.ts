@@ -48,9 +48,10 @@ export function useAgentProfiles() {
 
 export function useUnavailableProfile(id?: string) {
   const profiles = useAgentProfiles()
-  return profiles.data?.profiles.find(
-    (profile) => profile.id === id && profile.disabled,
-  )
+  const rows = profiles.data?.profiles
+  return Array.isArray(rows)
+    ? rows.find((profile) => profile.id === id && profile.disabled)
+    : undefined
 }
 
 const PREFERENCE_KEY = 'wezdeck.agent-profile'
