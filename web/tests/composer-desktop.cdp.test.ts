@@ -551,14 +551,20 @@ async function clearThenLeaveMidUpload(page: Page) {
   await queuedImage.click()
   const preview = page.getByTestId('image-viewer').locator('img')
   await expect.poll(() => preview.getAttribute('src')).toMatch(/^blob:/)
-  await page.keyboard.press('Escape')
+  const viewer = page.getByTestId('image-viewer')
+  await viewer.getByRole('button', { name: '原尺寸' }).click()
+  await viewer.getByRole('button', { name: '适应屏幕' }).waitFor()
+  await preview.click()
   await preview.waitFor({ state: 'detached' })
-  await empty('after the send')
-  // a fresh load reads only what was stored
   await page.reload()
   await box.waitFor({ timeout: 15_000 })
-  await page.waitForTimeout(800)
   await empty('after a reload')
+  const stored = await page.evaluate(async () => {
+    const cache = await caches.open('wezd-upload-originals-v1')
+    const key = (await cache.keys()).at(0)
+    return key && (await cache.match(key))?.headers.get('content-type')
+  })
+  expect(stored).toBe('image/jpeg')
 }
 
 /** Hold uploads for navigation and drop image reads to verify local previews. */

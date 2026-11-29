@@ -350,6 +350,10 @@ msgstr "Active CLI"
 msgid "Active session median"
 msgstr "Active session median"
 
+#: src/features/image-viewer.tsx:152
+msgid "Actual size"
+msgstr "Actual size"
+
 #: src/features/landing-page.tsx:239
 msgid "Add stable test ids to the 404 and 500 pages."
 msgstr "Add stable test ids to the 404 and 500 pages."
@@ -1061,7 +1065,7 @@ msgid "CLI selects automatically"
 msgstr "CLI selects automatically"
 
 #: src/components/ui/sheet.tsx:149
-#: src/features/image-viewer.tsx:150
+#: src/features/image-viewer.tsx:169
 msgid "Close"
 msgstr "Close"
 
@@ -2043,6 +2047,10 @@ msgstr "First turn"
 msgid "Fit"
 msgstr "Fit"
 
+#: src/features/image-viewer.tsx:152
+msgid "Fit to screen"
+msgstr "Fit to screen"
+
 #: src/features/ticket-delivery-card.tsx:86
 msgid "Fix request sent"
 msgstr "Fix request sent"
@@ -2270,7 +2278,7 @@ msgstr "Idle"
 msgid "Image"
 msgstr "Image"
 
-#: src/features/image-viewer.tsx:112
+#: src/features/image-viewer.tsx:118
 msgid "Image preview"
 msgstr "Image preview"
 
@@ -2972,7 +2980,7 @@ msgstr "Next / previous ticket"
 msgid "Next finished session"
 msgstr "Next finished session"
 
-#: src/features/image-viewer.tsx:172
+#: src/features/image-viewer.tsx:191
 msgid "Next image"
 msgstr "Next image"
 
@@ -3644,7 +3652,7 @@ msgstr "Preview {label}"
 msgid "Previous / next image"
 msgstr "Previous / next image"
 
-#: src/features/image-viewer.tsx:161
+#: src/features/image-viewer.tsx:180
 msgid "Previous image"
 msgstr "Previous image"
 

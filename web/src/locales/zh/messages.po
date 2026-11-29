@@ -350,6 +350,10 @@ msgstr "当前生效 CLI"
 msgid "Active session median"
 msgstr "活跃会话时长中位数"
 
+#: src/features/image-viewer.tsx:152
+msgid "Actual size"
+msgstr "原尺寸"
+
 #: src/features/landing-page.tsx:239
 msgid "Add stable test ids to the 404 and 500 pages."
 msgstr "给 404 和 500 页面补上稳定的 test id。"
@@ -1061,7 +1065,7 @@ msgid "CLI selects automatically"
 msgstr "由 CLI 自动选择"
 
 #: src/components/ui/sheet.tsx:149
-#: src/features/image-viewer.tsx:150
+#: src/features/image-viewer.tsx:169
 msgid "Close"
 msgstr "关闭"
 
@@ -2043,6 +2047,10 @@ msgstr "第一轮"
 msgid "Fit"
 msgstr "适应宽度"
 
+#: src/features/image-viewer.tsx:152
+msgid "Fit to screen"
+msgstr "适应屏幕"
+
 #: src/features/ticket-delivery-card.tsx:86
 msgid "Fix request sent"
 msgstr "已发送修复指令"
@@ -2270,7 +2278,7 @@ msgstr "空闲"
 msgid "Image"
 msgstr "图片"
 
-#: src/features/image-viewer.tsx:112
+#: src/features/image-viewer.tsx:118
 msgid "Image preview"
 msgstr "图片预览"
 
@@ -2972,7 +2980,7 @@ msgstr "下一张 / 上一张工单"
 msgid "Next finished session"
 msgstr "下一个已完成的会话"
 
-#: src/features/image-viewer.tsx:172
+#: src/features/image-viewer.tsx:191
 msgid "Next image"
 msgstr "下一张"
 
@@ -3644,7 +3652,7 @@ msgstr "预览{label}"
 msgid "Previous / next image"
 msgstr "上一张 / 下一张图片"
 
-#: src/features/image-viewer.tsx:161
+#: src/features/image-viewer.tsx:180
 msgid "Previous image"
 msgstr "上一张"
 

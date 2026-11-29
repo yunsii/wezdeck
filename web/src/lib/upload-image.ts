@@ -11,6 +11,8 @@ import { useQuery } from '@tanstack/react-query'
 
 import { hostRead } from '#/lib/runtime-client'
 
+import { cacheUpload, readCachedUpload } from './upload-image-cache'
+
 export type ImageSource =
   | { kind: 'upload'; name: string; ticket?: string }
   | { kind: 'session'; id: string; ref: string }
@@ -99,6 +101,10 @@ export function loadImageBlob(src: ImageSource): Promise<Blob> {
   let pending = originals.get(key)
   if (!pending) {
     pending = (async () => {
+      if (src.kind === 'upload') {
+        const cached = await readCachedUpload(key)
+        if (cached) return cached
+      }
       const parts: Array<Uint8Array> = []
       let offset = 0
       let mime = 'image/jpeg'
@@ -110,7 +116,9 @@ export function loadImageBlob(src: ImageSource): Promise<Blob> {
         offset += part.length
         if (part.length === 0 || offset >= c.size) break
       }
-      return new Blob(parts as Array<BlobPart>, { type: mime })
+      const blob = new Blob(parts as Array<BlobPart>, { type: mime })
+      if (src.kind === 'upload') cacheUpload(key, blob)
+      return blob
     })()
     pending.catch(() => originals.delete(key))
     originals.set(key, pending)
@@ -124,6 +132,7 @@ const originalUrls = new Map<string, string | Promise<string>>()
 export function rememberUploadedImage(name: string, blob: Blob) {
   const key = sourceKey({ kind: 'upload', name })
   originals.set(key, Promise.resolve(blob))
+  cacheUpload(key, blob)
   originalUrls.set(key, URL.createObjectURL(blob))
 }
 

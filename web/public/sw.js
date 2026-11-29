@@ -75,9 +75,9 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       const old = (await caches.keys()).filter(
-        (key) => key !== CACHE && key !== FONTS,
+        (key) => key.startsWith(PREFIX) && key !== CACHE && key !== FONTS,
       )
-      const keep = old.filter((key) => key.startsWith(PREFIX)).at(-1)
+      const keep = old.at(-1)
       for (const key of old) if (key !== keep) await caches.delete(key)
       await self.clients.claim()
     })(),

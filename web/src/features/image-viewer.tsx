@@ -1,11 +1,17 @@
 // Full-screen image preview shared by the composer (local picks) and the
 // conversation (phone attachments read back from the host). Fits the screen;
-// a tap toggles actual size, which scrolls to pan. Esc / × / the backdrop
+// a toolbar button toggles actual size for panning. Tap / Esc / ×
 // close it, and so does the phone's back gesture (it owns a history entry
 // while open); ← / → (or the side buttons) step through a message's images.
 // Portalled to <body> so a blurred header can't become its containing block.
 import { useLingui } from '@lingui/react/macro'
-import { ChevronLeft, ChevronRight, X } from 'lucide-react'
+import {
+  ChevronLeft,
+  ChevronRight,
+  Maximize2,
+  Minimize2,
+  X,
+} from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -124,15 +130,9 @@ export function ImageViewer({
           <img
             src={shown}
             alt=""
-            onClick={(event) => {
-              event.stopPropagation()
-              setActual((v) => !v)
-            }}
             className={cn(
-              'select-none',
-              actual
-                ? 'max-w-none cursor-zoom-out'
-                : 'max-h-full max-w-full cursor-zoom-in object-contain',
+              'cursor-pointer select-none',
+              actual ? 'max-w-none' : 'max-h-full max-w-full object-contain',
               !src && 'blur-sm',
             )}
           />
@@ -144,15 +144,34 @@ export function ImageViewer({
           {!src && !error ? ` ${t`Loading original…`}` : ''}
           {error ? ` ${error}` : ''}
         </span>
-        <Button
-          variant="plain"
-          type="button"
-          aria-label={t`Close`}
-          onClick={onClose}
-          className="pointer-events-auto inline-flex size-10 items-center justify-center rounded-full bg-white/15"
-        >
-          <X size={20} aria-hidden />
-        </Button>
+        <div className="pointer-events-auto flex gap-2">
+          {src ? (
+            <Button
+              variant="plain"
+              type="button"
+              aria-label={actual ? t`Fit to screen` : t`Actual size`}
+              onClick={(event) => {
+                event.stopPropagation()
+                setActual((value) => !value)
+              }}
+              className="inline-flex size-10 items-center justify-center rounded-full bg-white/15"
+            >
+              {actual ? (
+                <Minimize2 size={20} aria-hidden />
+              ) : (
+                <Maximize2 size={20} aria-hidden />
+              )}
+            </Button>
+          ) : null}
+          <Button
+            variant="plain"
+            type="button"
+            aria-label={t`Close`}
+            className="pointer-events-auto inline-flex size-10 items-center justify-center rounded-full bg-white/15"
+          >
+            <X size={20} aria-hidden />
+          </Button>
+        </div>
       </div>
       {index > 0 ? (
         <Button

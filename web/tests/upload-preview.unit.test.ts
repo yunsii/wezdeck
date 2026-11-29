@@ -35,3 +35,26 @@ it('shows the uploaded bytes as soon as the attachment gets its name', async () 
     offset: 0,
   })
 })
+
+it('uses a persisted upload on a fresh in-memory cache', async () => {
+  const cache = {
+    match: vi.fn().mockResolvedValue(
+      new Response(new Blob(['disk image bytes'], { type: 'image/jpeg' }), {
+        headers: { 'x-cached-at': String(Date.now()) },
+      }),
+    ),
+  }
+  vi.stubGlobal('caches', { open: vi.fn().mockResolvedValue(cache) })
+  vi.stubGlobal('location', new URL('https://example.test/console'))
+  vi.mocked(hostRead).mockClear()
+  try {
+    const blob = await loadImageBlob({
+      kind: 'upload',
+      name: 'img-on-disk.jpg',
+    })
+    expect(await blob.text()).toBe('disk image bytes')
+    expect(hostRead).not.toHaveBeenCalled()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
