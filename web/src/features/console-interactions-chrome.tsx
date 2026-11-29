@@ -16,6 +16,7 @@ import {
 } from './console-interactions-demos'
 import { GIT, TASK_NOTES } from './console-interactions-samples'
 import { StatusFeedbackDemo } from './console-interactions-status-feedback'
+import { AgentAvatarDemo } from './console-interactions-avatar'
 import { SkillsDemo } from './console-interactions-skills'
 import { RepoLinksButton } from './repo-links'
 import type { RepoLinksReply } from './repo-links-model'
@@ -222,6 +223,17 @@ export function chromeSections(): Array<Omit<Section, 'group'>> {
       },
       keys: { zh: '无', en: 'None' },
       demo: <TagsDemo />,
+    },
+    {
+      id: 'agent-avatar',
+      tags: ['common'],
+      title: { zh: '智能体头像角标', en: 'Agent avatar badges' },
+      source: {
+        zh: '会话列表、详情和新会话选择器共用 AgentAvatar；状态、不可用和后端角标在这里直接按实际尺寸渲染',
+        en: 'The session list, detail and new-session picker share AgentAvatar; status, unavailable and backend badges render here at their actual sizes',
+      },
+      keys: { zh: '无', en: 'None' },
+      demo: <AgentAvatarDemo />,
     },
     {
       id: 'repo-links',
