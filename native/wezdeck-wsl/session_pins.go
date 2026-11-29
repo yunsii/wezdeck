@@ -74,6 +74,42 @@ func loadSessionPinsForList(path string, redirects []sessionRedirect) (map[strin
 	return pins, nil
 }
 
+func moveSessionPin(pins map[string]int64, from, to string) bool {
+	at := pins[from]
+	if at <= 0 || from == to || !sessionIDPattern.MatchString(to) {
+		return false
+	}
+	pins[to] = max(pins[to], at)
+	delete(pins, from)
+	return true
+}
+
+func carryRestartPin(from, to string) {
+	path := sessionPinsPath()
+	err := func() error {
+		unlock, err := lockPrivateStateFile(path)
+		if err != nil {
+			return err
+		}
+		defer unlock()
+		pins, err := readSessionPins(path)
+		if err != nil {
+			return err
+		}
+		if !moveSessionPin(pins, from, to) {
+			return nil
+		}
+		if err := saveSessionPins(path, pins); err != nil {
+			return err
+		}
+		relayLogf("session_pin", "outcome=restart_carried from=%s to=%s", from, to)
+		return nil
+	}()
+	if err != nil {
+		relayLogf("session_pin", "outcome=restart_carry_failed from=%s to=%s err=%q", from, to, err)
+	}
+}
+
 func migrateSessionPins(path string, redirects []sessionRedirect) (map[string]int64, error) {
 	unlock, err := lockPrivateStateFile(path)
 	if err != nil {
@@ -86,13 +122,9 @@ func migrateSessionPins(path string, redirects []sessionRedirect) (map[string]in
 	}
 	changed := false
 	for _, redirect := range redirects {
-		at := pins[redirect.From]
-		if at == 0 || !pendingPinRedirect(redirect) {
-			continue
+		if pendingPinRedirect(redirect) && moveSessionPin(pins, redirect.From, redirect.To) {
+			changed = true
 		}
-		pins[redirect.To] = max(pins[redirect.To], at)
-		delete(pins, redirect.From)
-		changed = true
 	}
 	if changed {
 		if err := saveSessionPins(path, pins); err != nil {

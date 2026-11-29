@@ -82,6 +82,46 @@ echo outcome=respawned
 	}
 }
 
+func TestFreshRestartCarriesPinThroughPendingID(t *testing.T) {
+	dir, _, _, _ := restartFixture(t)
+	path := filepath.Join(dir, "session-pins.json")
+	t.Setenv("WEZDECK_SESSION_PINS", path)
+	stub := filepath.Join(dir, "restart-stub")
+	const pending = "pending-11111111-2222-3333-4444-555555555555"
+	writeStub := func(body string) {
+		t.Helper()
+		if err := os.WriteFile(stub, []byte(body), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("WEZDECK_SESSION_RESTART_CMD", stub)
+	at, err := setSessionPin(path, "s1", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fresh := json.RawMessage(`{"id":"s1","fresh":true}`)
+	writeStub("echo outcome=failed; exit 1")
+	if _, err := restartSession(fresh); err == nil {
+		t.Fatal("expected failed restart")
+	}
+	pins, err := readSessionPins(path)
+	if err != nil || len(pins) != 1 || pins["s1"] != at {
+		t.Fatalf("failed restart changed pin: %v (%v)", pins, err)
+	}
+	writeStub("echo outcome=respawned; echo session_id=" + pending)
+	if _, err := restartSession(fresh); err != nil {
+		t.Fatal(err)
+	}
+	pins, err = readSessionPins(path)
+	if err != nil || len(pins) != 1 || pins[pending] != at {
+		t.Fatalf("fresh restart should move the original pin to the pending id: %v (%v)", pins, err)
+	}
+	pins, err = loadSessionPinsForList(path, []sessionRedirect{{From: pending, To: "new-conversation"}})
+	if err != nil || len(pins) != 1 || pins["new-conversation"] != at {
+		t.Fatalf("resolved session should inherit the original pin: %v (%v)", pins, err)
+	}
+}
+
 func TestRestartSessionReportsFailure(t *testing.T) {
 	dir, _, _, _ := restartFixture(t)
 	stub := filepath.Join(dir, "restart-stub")
