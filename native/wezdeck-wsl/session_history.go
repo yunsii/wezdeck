@@ -17,13 +17,15 @@ import (
 const historyMax = 30
 
 type historyItem struct {
-	ID          string `json:"id"`
-	Title       string `json:"title,omitempty"`
-	Prompt      string `json:"prompt,omitempty"` // first human message
-	At          int64  `json:"at"`               // last turn (ms)
-	Open        bool   `json:"open,omitempty"`   // listed right now (a pane runs it)
-	CanSwitch   bool   `json:"can_switch"`
-	Unavailable string `json:"unavailable,omitempty"`
+	ID          string        `json:"id"`
+	Title       string        `json:"title,omitempty"`
+	Prompt      string        `json:"prompt,omitempty"` // first human message
+	At          int64         `json:"at"`               // last turn (ms)
+	Open        bool          `json:"open,omitempty"`   // listed right now (a pane runs it)
+	CanSwitch   bool          `json:"can_switch"`
+	Unavailable string        `json:"unavailable,omitempty"`
+	Tasks       []historyTask `json:"tasks,omitempty"`
+	TaskSource  string        `json:"task_source,omitempty"`
 }
 
 var nonAlnum = regexp.MustCompile(`[^A-Za-z0-9]`)

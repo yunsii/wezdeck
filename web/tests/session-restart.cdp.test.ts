@@ -22,6 +22,7 @@ import {
   finishSessionLifecycleFrames,
   startSessionLifecycleFrames,
 } from './session-lifecycle-frames'
+import { assertCompactSessionActions } from './session-actions-geometry'
 import { confirmNewConversationToastFlow } from './session-new-toast-capture'
 
 // 按键 › 重启会话 / 新开会话 (session-restart.tsx → relay session.restart).
@@ -326,6 +327,7 @@ describe.runIf(attention && devicesFile && stack)(
       expect(await page.getByTestId('composer-tools-button').count()).toBe(1)
       expect(await page.getByTestId('session-tickets-button').count()).toBe(1)
       const actions = page.getByTestId('session-restart')
+      await assertCompactSessionActions(page)
       expect(await actions.locator('[data-restart=new] kbd').isVisible()).toBe(
         false,
       )

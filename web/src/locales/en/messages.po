@@ -73,7 +73,7 @@ msgstr "{count} shells running"
 msgid "{count} tool calls"
 msgstr "{count} tool calls"
 
-#: src/features/session-commands.tsx:136
+#: src/features/session-commands.tsx:133
 msgid "{days} d ago"
 msgstr "{days} d ago"
 
@@ -89,7 +89,7 @@ msgstr "{fileCount} files"
 msgid "{files} file(s)"
 msgstr "{files} file(s)"
 
-#: src/features/session-commands.tsx:134
+#: src/features/session-commands.tsx:131
 msgid "{hours} h ago"
 msgstr "{hours} h ago"
 
@@ -106,7 +106,7 @@ msgstr "{linked} linked worktrees"
 msgid "{mergedCount} merged"
 msgstr "{mergedCount} merged"
 
-#: src/features/session-commands.tsx:132
+#: src/features/session-commands.tsx:129
 msgid "{minutes} min ago"
 msgstr "{minutes} min ago"
 
@@ -411,7 +411,7 @@ msgstr "Agent name"
 msgid "Agent sessions"
 msgstr "Agent sessions"
 
-#: src/features/session-commands.tsx:288
+#: src/features/session-commands.tsx:354
 #: src/features/session-skills.tsx:77
 msgid "agent settings and execution mode"
 msgstr "agent settings and execution mode"
@@ -420,7 +420,7 @@ msgstr "agent settings and execution mode"
 msgid "Agent turns"
 msgstr "Agent turns"
 
-#: src/features/session-commands.tsx:231
+#: src/features/session-commands.tsx:238
 msgid "Agent unavailable"
 msgstr "Agent unavailable"
 
@@ -540,11 +540,11 @@ msgstr "Answer sent; waiting for the agent to continue…"
 msgid "Antigravity asks to run this"
 msgstr "Antigravity asks to run this"
 
-#: src/features/session-commands.tsx:339
+#: src/features/session-commands.tsx:405
 msgid "Antigravity commands"
 msgstr "Antigravity commands"
 
-#: src/features/session-commands.tsx:348
+#: src/features/session-commands.tsx:414
 msgid "Antigravity commands, sent into the pane"
 msgstr "Antigravity commands, sent into the pane"
 
@@ -1026,11 +1026,11 @@ msgstr "claimed"
 msgid "Claude asks to run this"
 msgstr "Claude asks to run this"
 
-#: src/features/session-commands.tsx:339
+#: src/features/session-commands.tsx:405
 msgid "Claude commands"
 msgstr "Claude commands"
 
-#: src/features/session-commands.tsx:349
+#: src/features/session-commands.tsx:415
 msgid "Claude commands, sent into the pane"
 msgstr "Claude commands, sent into the pane"
 
@@ -1139,7 +1139,7 @@ msgstr "Command output"
 msgid "Command sent: {command}"
 msgstr "Command sent: {command}"
 
-#: src/features/session-commands.tsx:353
+#: src/features/session-commands.tsx:419
 #: src/features/session-composer-tools.tsx:144
 msgid "Commands"
 msgstr "Commands"
@@ -1293,7 +1293,7 @@ msgstr "Context compacted automatically"
 msgid "Context compactions"
 msgstr "Context compactions"
 
-#: src/features/session-commands.tsx:321
+#: src/features/session-commands.tsx:387
 #: src/features/session-skills.tsx:63
 msgid "context usage"
 msgstr "context usage"
@@ -1432,7 +1432,7 @@ msgstr "Copy value"
 msgid "Cost"
 msgstr "Cost"
 
-#: src/features/session-commands.tsx:326
+#: src/features/session-commands.tsx:392
 #: src/features/session-skills.tsx:64
 msgid "cost and limits"
 msgstr "cost and limits"
@@ -1794,8 +1794,8 @@ msgid "Draft"
 msgstr "Draft"
 
 #: src/features/session-commands.tsx:178
-msgid "Earlier conversations in this worktree. Running ones open directly; archived ones resume in a new pane."
-msgstr "Earlier conversations in this worktree. Running ones open directly; archived ones resume in a new pane."
+#~ msgid "Earlier conversations in this worktree. Running ones open directly; archived ones resume in a new pane."
+#~ msgstr "Earlier conversations in this worktree. Running ones open directly; archived ones resume in a new pane."
 
 #: src/features/session-commands.tsx:129
 #~ msgid "Earlier conversations of this project. The pane switches to the one you pick; this page follows."
@@ -2421,7 +2421,7 @@ msgstr "Jump to your message: {text}"
 msgid "Just compacted; updates after the next reply"
 msgstr "Just compacted; updates after the next reply"
 
-#: src/features/session-commands.tsx:131
+#: src/features/session-commands.tsx:128
 msgid "just now"
 msgstr "just now"
 
@@ -2675,7 +2675,7 @@ msgstr "Main checkout"
 msgid "manage MCP servers"
 msgstr "manage MCP servers"
 
-#: src/features/session-commands.tsx:293
+#: src/features/session-commands.tsx:359
 #: src/features/session-skills.tsx:78
 msgid "manage tool permission rules"
 msgstr "manage tool permission rules"
@@ -3349,7 +3349,7 @@ msgstr "Open a repo-neutral Manager Session for this ticket"
 msgid "Open image"
 msgstr "Open image"
 
-#: src/features/session-commands.tsx:220
+#: src/features/session-commands.tsx:230
 msgid "open in a pane"
 msgstr "open in a pane"
 
@@ -3469,7 +3469,7 @@ msgstr "Other user timers"
 msgid "Other worktrees"
 msgstr "Other worktrees"
 
-#: src/features/session-commands.tsx:283
+#: src/features/session-commands.tsx:349
 #: src/features/session-skills.tsx:75
 msgid "outline a plan before editing"
 msgstr "outline a plan before editing"
@@ -3597,7 +3597,7 @@ msgstr "Phone or tablet"
 msgid "Pick a chat on the left. j / k move through the list."
 msgstr "Pick a chat on the left. j / k move through the list."
 
-#: src/features/session-commands.tsx:318
+#: src/features/session-commands.tsx:384
 #: src/features/session-skills.tsx:62
 msgid "pick an earlier one"
 msgstr "pick an earlier one"
@@ -3803,6 +3803,12 @@ msgstr "Recall the last sent message (when empty)"
 #: src/features/session-git.tsx:306
 msgid "Recent commits"
 msgstr "Recent commits"
+
+#: src/features/session-commands.tsx:249
+#: src/features/session-commands.tsx:254
+#: src/features/session-commands.tsx:281
+msgid "Recent requests"
+msgstr "Recent requests"
 
 #: src/features/composer-suggest-list.tsx:88
 msgid "Recent sent messages"
@@ -4183,7 +4189,7 @@ msgstr "Resume / fresh hit"
 msgid "Resume this conversation"
 msgstr "Resume this conversation"
 
-#: src/features/session-commands.tsx:218
+#: src/features/session-commands.tsx:228
 #: src/features/session-detail-notices.tsx:42
 msgid "Resuming conversation…"
 msgstr "Resuming conversation…"
@@ -4756,6 +4762,11 @@ msgstr "Show history before compaction"
 msgid "Show initial prompt"
 msgstr "Show initial prompt"
 
+#: src/features/image-viewer.tsx:149
+#: src/features/image-viewer.tsx:150
+#~ msgid "Show original size"
+#~ msgstr "Show original size"
+
 #: src/features/session-background.tsx:118
 msgid "Show the call"
 msgstr "Show the call"
@@ -4874,8 +4885,8 @@ msgstr "Start /new in the current agent (Ctrl+N)"
 msgid "Start a blank agent process in this pane"
 msgstr "Start a blank agent process in this pane"
 
-#: src/features/session-commands.tsx:278
-#: src/features/session-commands.tsx:315
+#: src/features/session-commands.tsx:344
+#: src/features/session-commands.tsx:381
 #: src/features/session-skills.tsx:60
 #: src/features/session-skills.tsx:61
 #: src/features/session-skills.tsx:73
@@ -4983,8 +4994,8 @@ msgstr "Submitting your answer…"
 msgid "Succeeded"
 msgstr "Succeeded"
 
-#: src/features/session-commands.tsx:273
-#: src/features/session-commands.tsx:305
+#: src/features/session-commands.tsx:339
+#: src/features/session-commands.tsx:371
 #: src/features/session-skills.tsx:59
 #: src/features/session-skills.tsx:72
 msgid "summarise the context"
@@ -5002,12 +5013,12 @@ msgstr "Summary"
 msgid "Swap used"
 msgstr "Swap used"
 
-#: src/features/session-actions.tsx:96
+#: src/features/session-actions.tsx:104
 msgid "Switch agent"
 msgstr "Switch agent"
 
 #: src/features/session-actions.tsx:81
-#: src/features/session-commands.tsx:173
+#: src/features/session-commands.tsx:176
 msgid "Switch conversation"
 msgstr "Switch conversation"
 
@@ -5015,7 +5026,7 @@ msgstr "Switch conversation"
 msgid "Switch mode"
 msgstr "Switch mode"
 
-#: src/features/session-commands.tsx:298
+#: src/features/session-commands.tsx:364
 #: src/features/session-skills.tsx:65
 #: src/features/session-skills.tsx:76
 msgid "switch the model"
@@ -5119,6 +5130,12 @@ msgstr "Task history ({count})"
 msgid "Task prompt ({promptCount})"
 msgstr "Task prompt ({promptCount})"
 
+#: src/features/session-commands.tsx:248
+#: src/features/session-commands.tsx:253
+#: src/features/session-commands.tsx:280
+msgid "Task timeline"
+msgstr "Task timeline"
+
 #: src/features/me-scheduled-tasks.tsx:211
 msgid "Task update failed"
 msgstr "Task update failed"
@@ -5155,7 +5172,7 @@ msgstr "Terminal changed"
 msgid "Terminal hotkeys observed"
 msgstr "Terminal hotkeys observed"
 
-#: src/features/session-actions.tsx:84
+#: src/features/session-actions.tsx:87
 msgid "Terminal keys"
 msgstr "Terminal keys"
 
@@ -5245,11 +5262,11 @@ msgstr "The pane is restarting; the agent resumes in a moment"
 msgid "The previous session request expired. Start a new one."
 msgstr "The previous session request expired. Start a new one."
 
-#: src/features/session-commands.tsx:71
+#: src/features/session-commands.tsx:68
 msgid "The requested conversation did not start"
 msgstr "The requested conversation did not start"
 
-#: src/features/session-commands.tsx:105
+#: src/features/session-commands.tsx:102
 msgid "The text after the command becomes the new session's name (\"{name}\"), carried across every later /clear, and Claude stops generating titles. Send anyway?"
 msgstr "The text after the command becomes the new session's name (\"{name}\"), carried across every later /clear, and Claude stops generating titles. Send anyway?"
 
@@ -5589,7 +5606,7 @@ msgstr "Turn message into ticket"
 msgid "Turn on write access in Settings to edit"
 msgstr "Turn on write access in Settings to edit"
 
-#: src/features/session-commands.tsx:346
+#: src/features/session-commands.tsx:412
 msgid "Turn on write access in Settings to send commands"
 msgstr "Turn on write access in Settings to send commands"
 
@@ -5656,7 +5673,7 @@ msgstr "Unlock to resume auto-titling"
 msgid "Unpin session"
 msgstr "Unpin session"
 
-#: src/features/session-commands.tsx:214
+#: src/features/session-commands.tsx:204
 #: src/features/session-header.tsx:266
 #: src/features/session-header.tsx:268
 #: src/features/session-info.tsx:233
@@ -6040,7 +6057,7 @@ msgstr "Why reject"
 #~ msgid "With commits"
 #~ msgstr "With commits"
 
-#: src/features/session-commands.tsx:310
+#: src/features/session-commands.tsx:376
 msgid "with what to keep"
 msgstr "with what to keep"
 

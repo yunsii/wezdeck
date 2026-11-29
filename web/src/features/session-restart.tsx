@@ -122,7 +122,7 @@ export function RestartActions({
         onClick={() => setAsking('new')}
         className={action}
       >
-        <SquarePlus size={14} aria-hidden />
+        <SquarePlus size={17} aria-hidden />
         {t`New conversation (/new)`}
         <kbd
           aria-hidden
@@ -141,7 +141,7 @@ export function RestartActions({
         onClick={() => setAsking('fresh')}
         className={action}
       >
-        <SquarePlus size={14} aria-hidden />
+        <SquarePlus size={17} aria-hidden />
         {t`New agent process`}
         <kbd
           aria-hidden
@@ -160,7 +160,7 @@ export function RestartActions({
         onClick={() => setAsking('resume')}
         className={action}
       >
-        <RotateCcw size={14} aria-hidden />
+        <RotateCcw size={17} aria-hidden />
         {t`Restart session`}
         <kbd
           aria-hidden

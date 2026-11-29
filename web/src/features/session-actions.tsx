@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro'
-import { History, Square } from 'lucide-react'
+import { ArrowLeftRight, History, Keyboard, Square } from 'lucide-react'
 
 import { Button } from '#/components/ui/button'
 import { Disclosure } from '#/components/ui/disclosure'
@@ -43,7 +43,7 @@ export function SessionActionsSheet({
       testId="session-actions-sheet"
       write
     >
-      <div className="grid gap-3 px-4">
+      <div className="px-4">
         {running ? (
           <Button
             variant="plain"
@@ -81,9 +81,14 @@ export function SessionActionsSheet({
           {t`Switch conversation`}
         </Button>
         <Disclosure
-          title={t`Terminal keys`}
+          title={
+            <span className="flex items-center gap-3">
+              <Keyboard size={17} aria-hidden />
+              {t`Terminal keys`}
+            </span>
+          }
           className="border-t border-brand-edge"
-          triggerClassName="px-2 text-brand-text"
+          triggerClassName="px-2 font-normal text-brand-text"
           panelClassName="pb-2"
         >
           <KeyPanel
@@ -93,9 +98,14 @@ export function SessionActionsSheet({
           />
         </Disclosure>
         <Disclosure
-          title={t`Switch agent`}
+          title={
+            <span className="flex items-center gap-3">
+              <ArrowLeftRight size={17} aria-hidden />
+              {t`Switch agent`}
+            </span>
+          }
           className="border-t border-brand-edge"
-          triggerClassName="px-2 text-brand-text"
+          triggerClassName="px-2 font-normal text-brand-text"
           panelClassName="pb-2"
         >
           <HandoffActions

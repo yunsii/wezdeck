@@ -1,14 +1,9 @@
-// Claude slash commands from the phone: the composer's 命令 Sheet (the
-// common ones, sent as the TUI would take them) and 恢复会话, a list of the
-// project's earlier conversations — Claude's own /resume picker is a TUI
-// list a phone cannot drive. Picking one sends `/resume <id>`; the
-// SessionStart resume hook marks this session cleared_to that one and the
-// page follows (session-send.ts useFollowReplacement). Everything comes from
-// transcripts and hooks (native/wezdeck-wsl/session_history.go), nothing is
-// read off the screen.
+// Agent command sheet and the shared history picker. Archived conversations
+// resume in a sibling pane; the current conversation stays available.
 import { useLingui } from '@lingui/react/macro'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import { ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button } from '#/components/ui/button'
@@ -27,6 +22,8 @@ type HistoryItem = {
   open?: boolean
   can_switch: boolean
   unavailable?: string
+  tasks?: Array<{ text: string; at?: number }>
+  task_source?: 'titles' | 'prompts'
 }
 
 /** the bare `/resume` (no session named): the sheet, not the TUI picker */
@@ -154,6 +151,7 @@ function ResumeSheet({
 }) {
   const { t } = useLingui()
   const ago = useAgo()
+  const [expandedId, setExpandedId] = useState('')
   const history = useQuery({
     queryKey: ['remote', 'session-history', id],
     enabled: open,
@@ -166,6 +164,11 @@ function ResumeSheet({
       ).sessions,
   })
   const items = history.data ?? []
+  const titleCounts = new Map<string, number>()
+  for (const item of items) {
+    if (item.title)
+      titleCounts.set(item.title, (titleCounts.get(item.title) ?? 0) + 1)
+  }
   return (
     <Sheet
       open={open}
@@ -174,44 +177,51 @@ function ResumeSheet({
       testId="resume-sheet"
       write
     >
-      <p className="px-1 pb-2 text-caption text-brand-label">
-        {t`Earlier conversations in this worktree. Running ones open directly; archived ones resume in a new pane.`}
-      </p>
       {error ? (
-        <p role="alert" className="pb-2 text-caption text-brand-error">
+        <p role="alert" className="px-4 pb-2 text-caption text-brand-error">
           {error}
         </p>
       ) : null}
       {history.isPending ? (
-        <p className="py-6 text-center text-caption text-brand-muted">{t`Loading…`}</p>
+        <p className="px-4 py-6 text-center text-caption text-brand-muted">{t`Loading…`}</p>
       ) : history.isError ? (
-        <p className="py-6 text-center text-body text-brand-error">
+        <p className="px-4 py-6 text-center text-body text-brand-error">
           {history.error.message}
         </p>
       ) : items.length === 0 ? (
-        <p className="py-6 text-center text-caption text-brand-muted">
+        <p className="px-4 py-6 text-center text-caption text-brand-muted">
           {t`No earlier conversations in this worktree`}
         </p>
       ) : (
-        <ul className="grid gap-1.5 pb-2">
-          {items.map((item) => (
-            <li key={item.id}>
-              <Button
-                variant="plain"
-                type="button"
-                disabled={!item.can_switch || Boolean(switching)}
-                data-resume={item.id}
-                onClick={() => onPick(item)}
-                className="grid w-full gap-0.5 rounded-xl bg-brand-surface px-3.5 py-2.5 text-left disabled:opacity-50"
+        <ul className="divide-y divide-brand-edge px-4 pb-2">
+          {items.map((item) => {
+            const repeated = Boolean(
+              item.title && (titleCounts.get(item.title) ?? 0) > 1,
+            )
+            const primary =
+              repeated && item.prompt
+                ? item.prompt
+                : item.title || item.prompt || t`Untitled session`
+            const secondary =
+              repeated && item.prompt
+                ? `${item.title} · ${item.id.slice(0, 8)}`
+                : item.prompt || item.id.slice(0, 8)
+            const expanded = expandedId === item.id
+            return (
+              <li
+                key={item.id}
+                className="grid grid-cols-[minmax(0,1fr)_2.75rem] items-stretch"
               >
-                <span className="flex min-w-0 items-baseline justify-between gap-3">
-                  <span
-                    className={cn(
-                      'truncate text-body font-medium',
-                      !item.title && 'text-brand-label',
-                    )}
-                  >
-                    {item.title || t`Untitled session`}
+                <Button
+                  variant="plain"
+                  type="button"
+                  disabled={!item.can_switch || Boolean(switching)}
+                  data-resume={item.id}
+                  onClick={() => onPick(item)}
+                  className="grid min-h-16 min-w-0 grid-cols-[minmax(0,1fr)_auto] content-center gap-x-3 gap-y-0.5 py-2 pr-2 text-left disabled:opacity-50"
+                >
+                  <span className="line-clamp-2 min-w-0 break-words text-body font-medium leading-snug">
+                    {primary}
                   </span>
                   <span className="shrink-0 text-meta text-brand-label">
                     {switching === item.id
@@ -220,20 +230,76 @@ function ResumeSheet({
                         ? t`open in a pane`
                         : ago(item.at)}
                   </span>
-                </span>
-                {item.prompt ? (
-                  <span className="line-clamp-2 text-caption text-brand-muted">
-                    {item.prompt}
+                  <span className="col-span-2 truncate text-caption text-brand-muted">
+                    {secondary}
                   </span>
+                  {!item.can_switch ? (
+                    <span className="col-span-2 text-caption text-brand-muted">
+                      {t`Agent unavailable`}
+                    </span>
+                  ) : null}
+                </Button>
+                {item.tasks && item.tasks.length > 1 ? (
+                  <Button
+                    variant="plain"
+                    type="button"
+                    aria-label={
+                      item.task_source === 'titles'
+                        ? t`Task timeline`
+                        : t`Recent requests`
+                    }
+                    title={
+                      item.task_source === 'titles'
+                        ? t`Task timeline`
+                        : t`Recent requests`
+                    }
+                    aria-expanded={expanded}
+                    aria-controls={`history-tasks-${item.id}`}
+                    onClick={() => setExpandedId(expanded ? '' : item.id)}
+                    className="flex min-h-11 items-center justify-center text-brand-muted"
+                  >
+                    <ChevronDown
+                      size={17}
+                      aria-hidden
+                      className={cn(
+                        'transition-transform',
+                        expanded && 'rotate-180',
+                      )}
+                    />
+                  </Button>
+                ) : (
+                  <span aria-hidden />
+                )}
+                {expanded && item.tasks ? (
+                  <div
+                    id={`history-tasks-${item.id}`}
+                    className="col-span-2 border-l border-brand-edge py-2 pl-3"
+                  >
+                    <p className="text-meta text-brand-label">
+                      {item.task_source === 'titles'
+                        ? t`Task timeline`
+                        : t`Recent requests`}
+                    </p>
+                    <ol className="grid gap-2 pt-2">
+                      {item.tasks.map((task, index) => (
+                        <li
+                          key={`${task.at ?? index}-${index}`}
+                          className="grid gap-0.5 text-caption text-brand-muted"
+                        >
+                          <span className="break-words">{task.text}</span>
+                          {task.at ? (
+                            <span className="text-meta text-brand-label">
+                              {ago(task.at)}
+                            </span>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
                 ) : null}
-                {!item.can_switch ? (
-                  <span className="text-caption text-brand-muted">
-                    {t`Agent unavailable`}
-                  </span>
-                ) : null}
-              </Button>
-            </li>
-          ))}
+              </li>
+            )
+          })}
         </ul>
       )}
     </Sheet>

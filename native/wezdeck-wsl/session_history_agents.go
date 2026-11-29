@@ -89,7 +89,7 @@ func historyForWorktree(current attentionEntry, cwd, profile string, live map[st
 	items := make([]historyItem, 0, len(candidates))
 	for _, candidate := range candidates {
 		open := historyTargetOpen(candidate.id, cwd, profile, live)
-		item := historyItem{ID: candidate.id, Title: readSessionTitle(candidate.path, agent),
+		item := historyItem{ID: candidate.id, Title: resolveSessionTitle(candidate.id, candidate.path, agent),
 			Prompt: candidate.prompt, At: lastTurnAt(candidate.path, agent), Open: open,
 			CanSwitch: open || profileErr == nil}
 		if item.At == 0 {
@@ -97,6 +97,10 @@ func historyForWorktree(current attentionEntry, cwd, profile string, live map[st
 		}
 		if agent == "claude" && item.Prompt == "" {
 			item.Prompt = firstClaudePrompt(candidate.path)
+		}
+		item.Tasks, item.TaskSource = historyTasks(candidate.id, candidate.path, agent)
+		if len(item.Tasks) > 0 && item.TaskSource == "prompts" {
+			item.Prompt = item.Tasks[len(item.Tasks)-1].Text
 		}
 		if !item.CanSwitch {
 			item.Unavailable = "agent profile unavailable"
