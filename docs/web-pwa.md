@@ -27,7 +27,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    share sticky `PublicHeader` (`public-header.tsx`: logo, nav links, click-only
    language/theme menus, console CTA; in-console language/theme live in 我的 › 外观).
    Landing uses `[data-deck]` ink and flat Telegram language: an interactive
-   IM session preview (`AgentAvatar` + `.chat-list`) and flat feature slices. Override the chat, toast, entry and submit CSS variables on `[data-deck]` in the browser to compare palettes.
+   IM session preview (`AgentAvatar` + `.chat-list`) and flat feature slices. Compare dark palettes in the interaction demo with CSS variable names as URL parameters (omit the leading `--` and use six hex digits, e.g. `?message-user-bg=304761`).
    `/architecture` (linked from landing and 我的; shows `‹` back from in-app)
    adds a wide sticky left TOC (compact horizontal chapter rail when narrow),
    flat surface sections, and a searchable `Capabilities` filter; prose covers
