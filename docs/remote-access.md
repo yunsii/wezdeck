@@ -393,7 +393,8 @@ covered by no test (an unmapped file is a gap, not a pass). Locales, docs
 and unit test files alone select no cdp test. `--run` executes the plan on
 `remote-test-stack.sh ensure`. A new cdp test needs its `// covers:` lines;
 a new source file belongs in some test's header. The full suites stay for
-when the script says `all`.
+when the script says `all`. `ERR_NETWORK_CHANGED` retries read failed file
+names after stripping Vitest's optional ANSI color codes.
 
 **Did a switch flash? Measure it frame by frame**:
 `scripts/dev/web-frame-probe.sh [sessions|tickets]` drives the test stack in

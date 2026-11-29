@@ -21,6 +21,8 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$REPO"
+# shellcheck source=scripts/dev/web-test-failure-lib.sh
+source "$REPO/scripts/dev/web-test-failure-lib.sh"
 
 base=''
 run=0
@@ -137,7 +139,7 @@ if ((${#selected[@]})); then
     # WSL mirrored networking flaps adapters (docs/diagnostics.md open
     # question 30): Chromium drops loads with ERR_NETWORK_CHANGED. Only then,
     # rerun just the failed files once; any other failure stands.
-    mapfile -t failed < <(sed -n 's/^ *FAIL  *\(tests\/[^ ]*\.cdp\.test\.ts\).*/\1/p' "$log" | sort -u)
+    mapfile -t failed < <(failed_cdp_files_from_log "$log")
     if grep -q 'ERR_NETWORK_CHANGED' "$log" && ((${#failed[@]})); then
       echo "cdp: retrying ${failed[*]} once (ERR_NETWORK_CHANGED: the network flapped)"
       (cd web && corepack pnpm exec vitest run --configLoader runner --config vitest.cdp.config.ts "${failed[@]}") || { rm -f "$log"; exit 1; }
