@@ -4,158 +4,11 @@
 // covers: web/src/features/copy-reference.tsx
 // covers: native/wezdeck-wsl/agent_profiles.go
 import { chromium } from '@playwright/test'
-import type { Browser, BrowserContext, Page } from '@playwright/test'
+import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { pageWithProfiles } from './agents.fixture'
 
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
-
-async function pageWithProfiles(
-  browser: Browser,
-  width: number,
-  kimiConfigured = false,
-  repoSettingsError = false,
-  oldBridge = false,
-) {
-  const context: BrowserContext = await browser.newContext({
-    viewport: { width, height: 850 },
-    locale: 'zh-CN',
-    permissions: ['clipboard-read', 'clipboard-write'],
-  })
-  const writes: Array<{ profile: string; model: string }> = []
-  const settingsWrites: Array<{
-    profile: string
-    note: string
-    disabled: boolean
-  }> = []
-  const repoWrites: Array<{ repo: string; profile: string }> = []
-  let repoProfile = 'codex'
-  const settings: Record<string, { note: string; disabled: boolean }> = {
-    claude: { note: '当前不可用', disabled: true },
-    claude_sub2api: { note: '当前不可用', disabled: true },
-    grok: {
-      note: '不能自动处理用户消息队列，不建议在交互场景下使用',
-      disabled: false,
-    },
-  }
-  let codexModel = ''
-  await context.route('**/api/v1/**', async (route) => {
-    const url = new URL(route.request().url())
-    const json = (body: unknown) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        headers: { 'access-control-allow-origin': '*' },
-        body: JSON.stringify(body),
-      })
-    if (url.pathname === '/api/v1/health')
-      return json({
-        api_version: '1',
-        instance_id: 'agents-test',
-        ready: true,
-        capabilities: ['remote.read', 'remote.write'],
-        observed_at: new Date().toISOString(),
-      })
-    if (url.pathname === '/api/v1/remote/agent.profiles')
-      return json({
-        v: 1,
-        ok: true,
-        machine_default: 'codex',
-        system_override: '',
-        profiles: [
-          { id: 'claude', label: 'Claude', ...settings.claude },
-          {
-            id: 'claude_sub2api',
-            label: 'Claude · sub2api',
-            configured: true,
-            default_model: 'gateway-model',
-            masked_key: '••••••••1234',
-            ...settings.claude_sub2api,
-          },
-          {
-            id: 'claude_kimi',
-            label: 'Claude · Kimi',
-            configured: kimiConfigured,
-            model: kimiConfigured ? 'kimi-k3[1m]' : '',
-            masked_key: kimiConfigured ? '••••••••5678' : '',
-          },
-          {
-            id: 'codex',
-            label: 'Codex',
-            default: true,
-            default_model: 'gpt-6.2-sol',
-            model_override: codexModel,
-            ...settings.codex,
-          },
-          {
-            id: 'grok',
-            label: 'Grok',
-            default_model: 'grok-4.5',
-            ...settings.grok,
-          },
-          { id: 'agy', label: 'Antigravity' },
-        ],
-      })
-    if (url.pathname === '/api/v1/remote/repos')
-      return json({
-        v: 1,
-        ok: true,
-        settings_error: repoSettingsError,
-        repos: [
-          {
-            root: '/home/test/example',
-            label: 'example',
-            agent_profile: repoProfile,
-            ...(!oldBridge ? { system_agent_profile: 'codex' } : {}),
-            agent_source: repoWrites.length ? 'repo' : 'system',
-          },
-        ],
-      })
-    if (url.pathname === '/api/v1/remote/sessions')
-      return json({ v: 1, ok: true, sessions: [], creating_jobs: [] })
-    if (url.pathname === '/api/v1/remote/repo.agent.set') {
-      const body = route.request().postDataJSON() as {
-        repo: string
-        profile: string
-      }
-      repoWrites.push(body)
-      repoProfile = body.profile || 'codex'
-      return json({ v: 1, ok: true })
-    }
-    if (url.pathname === '/api/v1/remote/agent.profile.model') {
-      const body = route.request().postDataJSON() as {
-        profile: string
-        model: string
-      }
-      writes.push(body)
-      codexModel = body.model
-      return json({ v: 1, ok: true })
-    }
-    if (url.pathname === '/api/v1/remote/agent.profile.settings') {
-      const body = route.request().postDataJSON() as {
-        profile: string
-        note: string
-        disabled: boolean
-      }
-      settingsWrites.push(body)
-      settings[body.profile] = { note: body.note, disabled: body.disabled }
-      return json({ v: 1, ok: true })
-    }
-    return route.abort()
-  })
-  const page: Page = await context.newPage()
-  for (let attempt = 0; attempt < 3; attempt++) {
-    await page.goto(`${base}/zh/console/me/agents`)
-    try {
-      await page
-        .locator('[data-agent-profile=codex]')
-        .waitFor({ timeout: 6_000 })
-      break
-    } catch (error) {
-      if (attempt === 2) throw error
-    }
-  }
-  return { context, page, writes, settingsWrites, repoWrites }
-}
 
 // Agent settings cases share one mocked Runtime contract.
 // eslint-disable-next-line max-lines-per-function
@@ -193,7 +46,7 @@ describe('Agent settings layout', () => {
         row.getByTestId('agent-avatar').first().getAttribute('data-agent'),
       )
       .toBe('grok')
-    expect(await row.innerText()).toContain('按仓库设置')
+    expect(await row.getByText('按仓库设置').count()).toBe(1)
     await page.goto(`${base}/zh/console/sessions/new`)
     const view = page.getByTestId('new-session-view')
     await view.waitFor()
@@ -237,29 +90,62 @@ describe('Agent settings layout', () => {
     await context.close()
   }, 45_000)
 
-  it('does not mislabel a repository override as the system default on an old bridge', async () => {
-    const setup = await pageWithProfiles(browser, 390, false, false, true)
-    const { context, page, repoWrites } = setup
+  it('switches multiple repositories in one write and clears them together', async () => {
+    const { context, page, repoWrites } = await pageWithProfiles(
+      browser,
+      390,
+      false,
+      false,
+      true,
+    )
     await page.goto(`${base}/zh/console/me/repositories`)
-    const row = page.getByTestId('repositories-page').getByRole('listitem')
-    await row.waitFor()
-    await row.getByRole('combobox', { name: /example.*默认智能体/ }).click()
+    const rows = page.getByTestId('repositories-page').getByRole('listitem')
+    await expect.poll(() => rows.count()).toBe(2)
+    await page.getByRole('checkbox', { name: '选择仓库 example' }).check()
+    await page.getByRole('checkbox', { name: '选择仓库 other' }).check()
+    await page.getByRole('combobox', { name: '所选仓库的智能体' }).click()
     await page.getByRole('option', { name: 'Grok' }).click()
+    await page.getByRole('button', { name: '应用到所选仓库 (2)' }).click()
     await expect.poll(() => repoWrites.length).toBe(1)
-    await row.getByRole('combobox', { name: /example.*默认智能体/ }).click()
-    const unavailable = page.getByRole('option', { name: '系统默认不可用' })
-    expect(await unavailable.isDisabled()).toBe(true)
-    await page.goto(`${base}/zh/console/sessions/new`)
-    const view = page.getByTestId('new-session-view')
-    await view.waitFor()
+    expect(repoWrites[0]).toEqual({
+      repos: ['/home/test/example', '/home/test/other'],
+      profile: 'grok',
+    })
     await expect
       .poll(() =>
-        view
-          .locator('[data-testid="new-session-header"] [data-agent]')
-          .getAttribute('data-agent'),
+        Promise.all(
+          [0, 1].map((index) =>
+            rows
+              .nth(index)
+              .getByTestId('agent-avatar')
+              .first()
+              .getAttribute('data-agent'),
+          ),
+        ),
       )
-      .toBe('grok')
-    expect(await view.getByText('系统默认: Grok').count()).toBe(0)
+      .toEqual(['grok', 'grok'])
+    await page.getByRole('checkbox', { name: '全选' }).check()
+    await page.getByRole('combobox', { name: '所选仓库的智能体' }).click()
+    await page.getByRole('option', { name: '系统默认 · Codex' }).click()
+    await page.getByRole('button', { name: '应用到所选仓库 (2)' }).click()
+    await expect.poll(() => repoWrites.length).toBe(2)
+    expect(repoWrites[1]).toEqual({
+      repos: ['/home/test/example', '/home/test/other'],
+      profile: '',
+    })
+    await expect
+      .poll(() =>
+        Promise.all(
+          [0, 1].map((index) =>
+            rows
+              .nth(index)
+              .getByTestId('agent-avatar')
+              .first()
+              .getAttribute('data-agent'),
+          ),
+        ),
+      )
+      .toEqual(['codex', 'codex'])
     await context.close()
   }, 45_000)
 
@@ -464,11 +350,8 @@ describe('Agent settings layout', () => {
   })
 
   it('edits notes and disabled state without hiding profiles or copying keys', async () => {
-    const { context, page, settingsWrites } = await pageWithProfiles(
-      browser,
-      1280,
-      true,
-    )
+    const { context, page, settingsWrites, repoWrites } =
+      await pageWithProfiles(browser, 1280, true)
     const detail = page.getByTestId('agent-detail')
     await page.getByTestId('agents-disabled-toggle').click()
     await page.locator('[data-agent-profile=claude]').click()
@@ -505,8 +388,8 @@ describe('Agent settings layout', () => {
       .toContain(
         'agent_profile: codex\nmodel: gpt-6.2-sol\ndisabled: true\nnote: 用于交互和队列',
       )
-    const preferred = page.getByRole('combobox', { name: '系统默认' })
-    await preferred.click()
+    const systemDefault = page.getByRole('combobox', { name: '系统默认' })
+    await systemDefault.click()
     const agyOpt = page.getByRole('option', { name: 'Antigravity' })
     await agyOpt.waitFor()
     expect(await agyOpt.getByTestId('agent-avatar').count()).toBe(1)
@@ -514,6 +397,9 @@ describe('Agent settings layout', () => {
     expect(
       options.some((o) => ['Codex', 'Claude', 'Claude · sub2api'].includes(o)),
     ).toBe(false)
+    await agyOpt.click()
+    await expect.poll(() => repoWrites.length).toBe(1)
+    expect(repoWrites[0]).toEqual({ scope: 'system', profile: 'agy' })
     await context.close()
   })
 })

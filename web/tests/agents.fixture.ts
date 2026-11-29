@@ -1,0 +1,166 @@
+import type { Browser, BrowserContext, Page } from '@playwright/test'
+
+const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
+
+export async function pageWithProfiles(
+  browser: Browser,
+  width: number,
+  kimiConfigured = false,
+  repoSettingsError = false,
+  multipleRepos = false,
+) {
+  const context: BrowserContext = await browser.newContext({
+    viewport: { width, height: 850 },
+    locale: 'zh-CN',
+    permissions: ['clipboard-read', 'clipboard-write'],
+  })
+  const writes: Array<{ profile: string; model: string }> = []
+  const settingsWrites: Array<{
+    profile: string
+    note: string
+    disabled: boolean
+  }> = []
+  const repoWrites: Array<{
+    scope?: string
+    repo?: string
+    repos?: Array<string>
+    profile: string
+  }> = []
+  const repoProfiles: Record<string, string> = {}
+  let systemOverride = ''
+  const settings: Record<string, { note: string; disabled: boolean }> = {
+    claude: { note: '当前不可用', disabled: true },
+    claude_sub2api: { note: '当前不可用', disabled: true },
+    grok: {
+      note: '不能自动处理用户消息队列，不建议在交互场景下使用',
+      disabled: false,
+    },
+  }
+  let codexModel = ''
+  await context.route('**/api/v1/**', async (route) => {
+    const url = new URL(route.request().url())
+    const json = (body: unknown) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify(body),
+      })
+    if (url.pathname === '/api/v1/health')
+      return json({
+        api_version: '1',
+        instance_id: 'agents-test',
+        ready: true,
+        capabilities: ['remote.read', 'remote.write'],
+        observed_at: new Date().toISOString(),
+      })
+    if (url.pathname === '/api/v1/remote/agent.profiles')
+      return json({
+        v: 1,
+        ok: true,
+        default: systemOverride || 'codex',
+        machine_default: 'codex',
+        system_override: systemOverride,
+        profiles: [
+          { id: 'claude', label: 'Claude', ...settings.claude },
+          {
+            id: 'claude_sub2api',
+            label: 'Claude · sub2api',
+            configured: true,
+            default_model: 'gateway-model',
+            masked_key: '••••••••1234',
+            ...settings.claude_sub2api,
+          },
+          {
+            id: 'claude_kimi',
+            label: 'Claude · Kimi',
+            configured: kimiConfigured,
+            model: kimiConfigured ? 'kimi-k3[1m]' : '',
+            masked_key: kimiConfigured ? '••••••••5678' : '',
+          },
+          {
+            id: 'codex',
+            label: 'Codex',
+            default: !systemOverride,
+            default_model: 'gpt-6.2-sol',
+            model_override: codexModel,
+            ...settings.codex,
+          },
+          {
+            id: 'grok',
+            label: 'Grok',
+            default_model: 'grok-4.5',
+            ...settings.grok,
+            default: systemOverride === 'grok',
+          },
+          { id: 'agy', label: 'Antigravity' },
+        ],
+      })
+    if (url.pathname === '/api/v1/remote/repos')
+      return json({
+        v: 1,
+        ok: true,
+        settings_error: repoSettingsError,
+        repos: (multipleRepos
+          ? ['/home/test/example', '/home/test/other']
+          : ['/home/test/example']
+        ).map((root) => ({
+          root,
+          label: root.split('/').at(-1),
+          agent_profile: repoProfiles[root] || systemOverride || 'codex',
+          system_agent_profile: systemOverride || 'codex',
+          agent_source: repoProfiles[root] ? 'repo' : 'system',
+        })),
+      })
+    if (url.pathname === '/api/v1/remote/sessions')
+      return json({ v: 1, ok: true, sessions: [], creating_jobs: [] })
+    if (url.pathname === '/api/v1/remote/repo.agent.set') {
+      const body = route.request().postDataJSON() as {
+        scope?: string
+        repo?: string
+        repos?: Array<string>
+        profile: string
+      }
+      repoWrites.push(body)
+      if (body.scope === 'system') systemOverride = body.profile
+      else
+        for (const root of body.repos || (body.repo ? [body.repo] : [])) {
+          repoProfiles[root] = body.profile
+        }
+      return json({ v: 1, ok: true })
+    }
+    if (url.pathname === '/api/v1/remote/agent.profile.model') {
+      const body = route.request().postDataJSON() as {
+        profile: string
+        model: string
+      }
+      writes.push(body)
+      codexModel = body.model
+      return json({ v: 1, ok: true })
+    }
+    if (url.pathname === '/api/v1/remote/agent.profile.settings') {
+      const body = route.request().postDataJSON() as {
+        profile: string
+        note: string
+        disabled: boolean
+      }
+      settingsWrites.push(body)
+      settings[body.profile] = { note: body.note, disabled: body.disabled }
+      return json({ v: 1, ok: true })
+    }
+    return route.abort()
+  })
+  const page: Page = await context.newPage()
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await page.goto(`${base}/zh/console/me/agents`)
+    try {
+      await page
+        .locator('[data-agent-profile=codex]')
+        .waitFor({ timeout: 6_000 })
+      break
+    } catch (error) {
+      if (attempt === 2) throw error
+    }
+  }
+  return { context, page, writes, settingsWrites, repoWrites }
+}
