@@ -1,5 +1,6 @@
 // covers: web/src/features/host-resource-alert.tsx web/src/features/host-resources.tsx web/src/features/console-shell.tsx
 // covers: web/src/lib/resource-alerts.ts native/wezdeck-wsl/resource_push.go
+// covers: web/src/styles/deck.css
 import { chromium } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
@@ -149,11 +150,30 @@ describe.runIf(stack)('Global host resource alert', () => {
       if (shots)
         await page.screenshot({ path: join(shots, 'resource-desktop.png') })
 
+      resource.memory.level = 'ok'
+      resource.memory.load_level = 'warn'
+      resource.memory.loadavg_1 = 12
       await page.setViewportSize({ width: 390, height: 844 })
       await page.goto(`${base}/zh/console/collab`)
       await alert.waitFor({ timeout: 15_000 })
       if (shots)
         await page.screenshot({ path: join(shots, 'resource-mobile.png') })
+      expect(await alert.innerText()).toContain('WSL CPU 负载')
+      const actionInsets = await alert.getByRole('link').evaluate((link) => {
+        const banner = link.closest('[data-testid="global-resource-alert"]')!
+        const button = link.getBoundingClientRect()
+        const box = banner.getBoundingClientRect()
+        return {
+          top: button.top - box.top,
+          bottom: box.bottom - button.bottom,
+          right: box.right - button.right,
+          height: button.height,
+        }
+      })
+      expect(actionInsets.top).toBeGreaterThanOrEqual(6)
+      expect(actionInsets.bottom).toBeGreaterThanOrEqual(6)
+      expect(actionInsets.right).toBeGreaterThanOrEqual(16)
+      expect(actionInsets.height).toBeGreaterThanOrEqual(40)
       const bar = await alert.boundingBox()
       const tabs = await page.locator('.tabbar-vt').boundingBox()
       expect((bar?.y ?? 0) + (bar?.height ?? 0)).toBeLessThanOrEqual(
@@ -221,6 +241,7 @@ describe.runIf(stack)('Global host resource alert', () => {
         })
 
       resource.memory.level = 'ok'
+      resource.memory.load_level = 'ok'
       resource.system.level = 'warn'
       await page.reload()
       await alert.waitFor()
