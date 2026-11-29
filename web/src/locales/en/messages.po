@@ -1959,7 +1959,7 @@ msgstr "Expand child tickets"
 msgid "Expand sessions"
 msgstr "Expand sessions"
 
-#: src/features/chat-images.tsx:58
+#: src/features/chat-images.tsx:60
 #: src/features/composer-picked.tsx:34
 msgid "Expired"
 msgstr "Expired"
@@ -2265,7 +2265,7 @@ msgctxt "session status"
 msgid "Idle"
 msgstr "Idle"
 
-#: src/features/chat-images.tsx:58
+#: src/features/chat-images.tsx:60
 #: src/features/composer-picked.tsx:34
 msgid "Image"
 msgstr "Image"
@@ -3337,7 +3337,7 @@ msgstr "Open"
 msgid "Open a repo-neutral Manager Session for this ticket"
 msgstr "Open a repo-neutral Manager Session for this ticket"
 
-#: src/features/chat-images.tsx:51
+#: src/features/chat-images.tsx:53
 msgid "Open image"
 msgstr "Open image"
 
@@ -4181,7 +4181,7 @@ msgstr "Resume this conversation"
 msgid "Resuming conversation…"
 msgstr "Resuming conversation…"
 
-#: src/features/chat-images.tsx:58
+#: src/features/chat-images.tsx:60
 #: src/features/composer-picked.tsx:34
 #: src/features/console-page-error.tsx:16
 #: src/features/host-file-sheet.tsx:359

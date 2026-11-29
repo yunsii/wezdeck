@@ -405,7 +405,7 @@ finished upload; one `event=upload` relay log row per stored file.
 
 Viewing them (`features/image-viewer.tsx`): a composer thumbnail opens the
 local pick full screen; in the conversation a `[网页附件]` (or older `[手机附件]`) image renders as a
-thumbnail and opens the original. The host only sends bytes: the read
+thumbnail and opens the original. The sending page reuses the uploaded image bytes. The read
 action `upload.get {name, offset}` (`remote_upload_get.go`, bare `img-*`
 names inside the uploads dir only) answers `{mime, size, offset, data}`
 chunks of 48 KB that the web console reassembles into a blob (`lib/upload-image.ts`,

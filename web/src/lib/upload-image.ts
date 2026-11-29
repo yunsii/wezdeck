@@ -118,7 +118,19 @@ export function loadImageBlob(src: ImageSource): Promise<Blob> {
   return pending
 }
 
-const originalUrls = new Map<string, Promise<string>>()
+const originalUrls = new Map<string, string | Promise<string>>()
+
+/** Keep the exact bytes just sent so this page can display them immediately. */
+export function rememberUploadedImage(name: string, blob: Blob) {
+  const key = sourceKey({ kind: 'upload', name })
+  originals.set(key, Promise.resolve(blob))
+  originalUrls.set(key, URL.createObjectURL(blob))
+}
+
+export function localImagePreview(src: ImageSource) {
+  const url = originalUrls.get(sourceKey(src))
+  return typeof url === 'string' ? url : undefined
+}
 
 /** Object URL of the original image (fetched once per page). */
 export function loadImageOriginal(src: ImageSource): Promise<string> {
@@ -129,5 +141,5 @@ export function loadImageOriginal(src: ImageSource): Promise<string> {
     url.catch(() => originalUrls.delete(key))
     originalUrls.set(key, url)
   }
-  return url
+  return Promise.resolve(url)
 }

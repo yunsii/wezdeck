@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 
 import { shrinkImage, uploadBlob } from '#/lib/upload'
+import { rememberUploadedImage } from '#/lib/upload-image'
 import { dropToken, imageToken, insertTokens } from './composer-tokens'
 
 export const MAX_IMAGES = 5
@@ -95,7 +96,9 @@ export async function materializeAttachments(
     uploadedCount += 1
     onProgress?.(uploadedCount, localTotal)
     const small = await shrinkImage(image.file)
-    out.push(await uploadBlob(small, 'image/jpeg'))
+    const name = await uploadBlob(small, 'image/jpeg')
+    rememberUploadedImage(name, small)
+    out.push(name)
   }
   return out
 }

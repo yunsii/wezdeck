@@ -11,6 +11,7 @@ import { createContext, useContext, useState } from 'react'
 import {
   isGone,
   loadImageOriginal,
+  localImagePreview,
   thumbQueryKey,
   useImageThumb,
 } from '#/lib/upload-image'
@@ -39,6 +40,7 @@ function ImageThumb({
 }) {
   const { t } = useLingui()
   const thumb = useImageThumb(src)
+  const url = thumb.data?.url ?? localImagePreview(src)
   const gone = thumb.isError && isGone(thumb.error)
   return (
     <Button
@@ -51,8 +53,8 @@ function ImageThumb({
       aria-label={label ?? t`Open image`}
       className="relative size-16 overflow-hidden rounded-xl bg-brand-deck/15"
     >
-      {thumb.data ? (
-        <img src={thumb.data.url} alt="" className="size-full object-cover" />
+      {url ? (
+        <img src={url} alt="" className="size-full object-cover" />
       ) : (
         <span className="absolute inset-0 flex items-center justify-center text-meta opacity-70">
           {gone ? t`Expired` : thumb.isError ? t`Retry` : t`Image`}
@@ -104,6 +106,7 @@ export function ImageStrip({
           images={sources.map((src) => ({
             key: keyOf(src),
             load: () => loadImageOriginal(src),
+            src: localImagePreview(src),
             placeholder: client.getQueryData<{ url: string }>(
               thumbQueryKey(src),
             )?.url,

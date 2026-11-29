@@ -1959,7 +1959,7 @@ msgstr "展开子工单"
 msgid "Expand sessions"
 msgstr "展开会话列表"
 
-#: src/features/chat-images.tsx:58
+#: src/features/chat-images.tsx:60
 #: src/features/composer-picked.tsx:34
 msgid "Expired"
 msgstr "已过期"
@@ -2265,7 +2265,7 @@ msgctxt "session status"
 msgid "Idle"
 msgstr "空闲"
 
-#: src/features/chat-images.tsx:58
+#: src/features/chat-images.tsx:60
 #: src/features/composer-picked.tsx:34
 msgid "Image"
 msgstr "图片"
@@ -3337,7 +3337,7 @@ msgstr "打开"
 msgid "Open a repo-neutral Manager Session for this ticket"
 msgstr "同时为该工单开启仓中立顶层管理会话"
 
-#: src/features/chat-images.tsx:51
+#: src/features/chat-images.tsx:53
 msgid "Open image"
 msgstr "查看图片"
 
@@ -4181,7 +4181,7 @@ msgstr "恢复此会话"
 msgid "Resuming conversation…"
 msgstr "正在恢复会话…"
 
-#: src/features/chat-images.tsx:58
+#: src/features/chat-images.tsx:60
 #: src/features/composer-picked.tsx:34
 #: src/features/console-page-error.tsx:16
 #: src/features/host-file-sheet.tsx:359

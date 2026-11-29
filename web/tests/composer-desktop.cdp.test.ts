@@ -544,7 +544,15 @@ async function clearThenLeaveMidUpload(page: Page) {
     ).toBeNull()
   }
   await empty('back in mid-upload')
-  await page.waitForTimeout(3_000) // the upload and send finish meanwhile
+  const queuedImage = page
+    .locator('[data-pending]')
+    .locator('button[aria-label=图片1]')
+  await queuedImage.locator('img').waitFor({ timeout: 12_000 })
+  await queuedImage.click()
+  const preview = page.getByTestId('image-viewer').locator('img')
+  await expect.poll(() => preview.getAttribute('src')).toMatch(/^blob:/)
+  await page.keyboard.press('Escape')
+  await preview.waitFor({ state: 'detached' })
   await empty('after the send')
   // a fresh load reads only what was stored
   await page.reload()
@@ -553,7 +561,7 @@ async function clearThenLeaveMidUpload(page: Page) {
   await empty('after a reload')
 }
 
-/** hold every upload frame 1.5 s, so the page can be left while one runs */
+/** Hold uploads for navigation and drop image reads to verify local previews. */
 async function holdUploads(context: BrowserContext) {
   await context.addInitScript(() => {
     type Send = (this: unknown, data: unknown) => void
@@ -561,6 +569,7 @@ async function holdUploads(context: BrowserContext) {
       const target = proto as unknown as { send: Send }
       const send = target.send
       target.send = function (data) {
+        if (typeof data === 'string' && data.includes('"upload.get"')) return
         if (typeof data === 'string' && data.includes('"upload"'))
           setTimeout(() => send.call(this, data), 1_500)
         else send.call(this, data)
