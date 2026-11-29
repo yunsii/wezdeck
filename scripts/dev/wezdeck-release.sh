@@ -447,7 +447,7 @@ job_smoke() {
 }
 
 job_gate_full() {
-  (cd "$BATCH_TREE" && WEZDECK_REPO="$BATCH_TREE" scripts/dev/web-affected-tests.sh --base "$batch_base" --run)
+  "$BATCH_TREE/scripts/dev/release-gate-full.sh" "$BATCH_TREE" "$batch_base" "$RUN"
 }
 
 copy_relay_build_stamps() {
