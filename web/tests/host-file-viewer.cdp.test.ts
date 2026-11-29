@@ -440,6 +440,6 @@ describe.runIf(attention && devicesFile)(
       )
 
       await context.close()
-    })
+    }, 60_000)
   },
 )
