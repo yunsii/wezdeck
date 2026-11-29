@@ -278,6 +278,12 @@ tmux_worktree_create_window_from_template() {
       fi
       ((pane_count += 1))
     done < <(tmux list-panes -t "$template_window" -F '#{pane_index}' 2>/dev/null || true)
+    # New worktree windows start with the primary Agent only. Existing
+    # manually created splits in the source window are not cloned.
+    if (( pane_count > 1 )); then
+      pane_count=1
+      active_pane_index="$first_pane_index"
+    fi
   fi
 
   if (( pane_count == 0 )); then
@@ -356,6 +362,5 @@ tmux_worktree_create_window() {
 
   window_id="$(tmux "${tmux_args[@]}" "$primary_shell_command")"
   tmux rename-window -t "$window_id" "$worktree_label"
-  tmux_worktree_ensure_window_panes "$window_id" "$worktree_root"
   printf '%s\n' "$window_id"
 }

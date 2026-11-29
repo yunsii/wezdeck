@@ -2,7 +2,7 @@
 
 Use this doc when you need anything about the agent-attention pipeline: shared state file, Claude / Codex hook install or upgrade, status transitions, rendering, focus-based auto-ack, or provider integration. Terminal attention shortcuts and the Alt+/ picker are retired; the Web console is the user-facing attention surface.
 
-The high-level layering (hooks → shared JSON → OSC tick → Lua render) is summarised in [`architecture.md#interaction-layers`](./architecture.md#interaction-layers); this doc owns the implementation detail.
+The active layering is hooks → shared JSON → Web/relay; older OSC, Lua render and focus-ack sections below are historical. Relay runs the reachability/Agy permission prune once per minute without WezTerm.
 
 Use `scripts/dev/agent-hooks.sh check --provider all` to inspect the
 user-level Claude/Codex/Grok wiring without changing it. Runtime sync runs this

@@ -40,7 +40,11 @@ tmux_status_line_is_visible '' \
 # Structural: layout packs into consecutive slots and even-horizontal on change.
 layout="$repo_root/scripts/runtime/tmux-status-layout.sh"
 grep -q 'packed_lines' "$layout" && assert_yes "layout packs lines" "yes" || assert_yes "layout packs lines" "no"
-grep -q 'even-horizontal' "$layout" && assert_yes "layout rebalances on status change" "yes" || assert_yes "layout rebalances on status change" "no"
+if grep -q 'even-horizontal' "$layout"; then
+  assert_yes "status changes leave pane layout alone" "no"
+else
+  assert_yes "status changes leave pane layout alone" "yes"
+fi
 grep -q 'tmux_status_line_is_visible' "$layout" && assert_yes "layout uses visibility helper" "yes" || assert_yes "layout uses visibility helper" "no"
 
 waka="$repo_root/scripts/runtime/tmux-status-wakatime.sh"

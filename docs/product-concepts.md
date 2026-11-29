@@ -22,7 +22,7 @@
 | 执行层 | WezDeck Runtime 与 Agent 宿主 | 本地主机能力、会话状态、Agent 进程与持久执行 | Windows Runtime、WSL bridge/relay、tmux |
 | 终端层 | 按需终端客户端 | 需要完整 TUI 时接入已有会话 | WezTerm 或 Windows Terminal |
 
-Web 是日常工作界面，不是只展示 Runtime 指标的伴侣。Windows/WSL 上的按需终端可以选择 Windows Terminal；它的主题由独立 JSON fragment 管理，手动打开的默认终端与网页打开的终端一致。完整 WezTerm GUI 模式仍需 WezTerm，其 Lua canary 只在选择该插件时运行。
+Web 是日常工作界面，不是只展示 Runtime 指标的伴侣。Windows/WSL 上的按需终端可以选择 Windows Terminal；它的主题由独立 JSON fragment 管理，手动打开的默认终端与网页打开的终端一致。WezTerm 只提供窗口布局、主题和终端渲染，其 Lua canary 只在选择 WezTerm 插件时运行。
 
 ## 术语选择
 

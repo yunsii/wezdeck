@@ -1,5 +1,9 @@
 # Keybindings
 
+Current WezTerm installs no custom bindings. The WezTerm-layer entries below
+describe retired behavior; active shortcuts belong to Web or tmux and are
+listed in the reduced command manifest.
+
 Use this doc when you need shortcut behavior. Sections are ordered by impact radius, smallest first (pane-internal operations) and expanding outward to app- and workspace-level actions.
 
 This workspace is designed keyboard-first: every feature is expected to have a keyboard path, and mouse bindings exist only as fallbacks where keyboard flow would be awkward (cross-pane text selection, quick pane focus, link opening). When a new or changed interaction only has a mouse affordance, treat that as a gap to close rather than a finished design.

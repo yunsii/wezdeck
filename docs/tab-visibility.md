@@ -1,4 +1,4 @@
-# Tab Visibility
+# Tab Visibility (Retired)
 
 The tab-visibility pipeline answers: **of all tmux sessions a workspace
 owns, which N should the WezTerm tab bar render directly, and how does

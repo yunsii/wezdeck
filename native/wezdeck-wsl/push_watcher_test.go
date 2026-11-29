@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -8,6 +9,26 @@ import (
 	"testing"
 	"time"
 )
+
+func TestPushWatcherPrunesAttentionWithoutWezTerm(t *testing.T) {
+	root := t.TempDir()
+	scriptDir := filepath.Join(root, "scripts", "runtime")
+	if err := os.MkdirAll(scriptDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	marker := filepath.Join(root, "pruned")
+	script := "#!/bin/sh\nprintf '%s' \"$1\" > \"$WEZDECK_PRUNE_MARKER\"\n"
+	if err := os.WriteFile(filepath.Join(scriptDir, "attention-jump.sh"), []byte(script), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("WEZDECK_REPO", root)
+	t.Setenv("WEZDECK_PRUNE_MARKER", marker)
+	pruneAttentionState(context.Background())
+	got, err := os.ReadFile(marker)
+	if err != nil || string(got) != "--prune" {
+		t.Fatalf("attention prune was not dispatched: %q, %v", got, err)
+	}
+}
 
 func TestPushWatcher_AttentionEdgeAndDedupAndTicketEvents(t *testing.T) {
 	tmp := t.TempDir()

@@ -26,9 +26,10 @@ import (
 )
 
 const (
-	pushPollInterval   = 2 * time.Second
-	pushDeskActiveSecs = 15
-	pushLongTurnMinS   = 60
+	pushPollInterval       = 2 * time.Second
+	attentionPruneInterval = time.Minute
+	pushDeskActiveSecs     = 15
+	pushLongTurnMinS       = 60
 )
 
 type pushEmitFrame struct {
@@ -85,17 +86,31 @@ func (r *relay) runPushWatcher(ctx context.Context) {
 	ticker := time.NewTicker(pushPollInterval)
 	defer ticker.Stop()
 	nextResourceCheck := time.Now().Add(30 * time.Second)
+	nextAttentionPrune := time.Now().Add(attentionPruneInterval)
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
 			w.tick()
+			if !time.Now().Before(nextAttentionPrune) {
+				pruneAttentionState(ctx)
+				nextAttentionPrune = time.Now().Add(attentionPruneInterval)
+			}
 			if !time.Now().Before(nextResourceCheck) {
 				resources.observe(readHostResources(), time.Now())
 				nextResourceCheck = time.Now().Add(30 * time.Second)
 			}
 		}
+	}
+}
+
+func pruneAttentionState(ctx context.Context) {
+	probeCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	script := filepath.Join(repoRoot(), "scripts", "runtime", "attention-jump.sh")
+	if output, err := exec.CommandContext(probeCtx, "bash", script, "--prune").CombinedOutput(); err != nil {
+		relayLogf("attention_prune", "outcome=failed err=%q output=%q", err, strings.TrimSpace(string(output)))
 	}
 }
 

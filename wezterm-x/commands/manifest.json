@@ -1,87 +1,5 @@
 [
   {
-    "id": "clipboard.copy-or-sigint",
-    "label": "Clipboard: Copy selection or send SIGINT",
-    "description": "With a terminal selection, copy to the system clipboard and clear; otherwise send a normal `Ctrl+c` to the pane.",
-    "scope": "clipboard",
-    "context": "any",
-    "binding": {
-      "handler": "clipboard.copy_or_sigint"
-    },
-    "hotkeys": [
-      {
-        "keys": "Ctrl+c",
-        "layer": "wezterm"
-      }
-    ]
-  },
-  {
-    "id": "clipboard.copy-selection-strict",
-    "label": "Clipboard: Copy selection (strict)",
-    "description": "With a terminal selection, copy and clear; otherwise forward `Ctrl+Shift+c` to the pane.",
-    "scope": "clipboard",
-    "context": "any",
-    "binding": {
-      "handler": "clipboard.copy_selection_strict"
-    },
-    "hotkeys": [
-      {
-        "keys": "Ctrl+Shift+C",
-        "layer": "wezterm"
-      }
-    ]
-  },
-  {
-    "id": "clipboard.paste-smart",
-    "label": "Clipboard: Paste (smart)",
-    "description": "In hybrid-wsl ask the Windows native helper for the live clipboard at paste time; fall back to plain clipboard paste; paste exported WSL image path for images.",
-    "scope": "clipboard",
-    "context": "any",
-    "binding": {
-      "handler": "clipboard.paste_smart"
-    },
-    "hotkeys": [
-      {
-        "keys": "Ctrl+v",
-        "layer": "wezterm"
-      }
-    ]
-  },
-  {
-    "id": "clipboard.paste-plain",
-    "label": "Clipboard: Paste (plain)",
-    "description": "Force a normal clipboard paste without the image-export helper.",
-    "scope": "clipboard",
-    "context": "any",
-    "binding": {
-      "handler": "clipboard.paste_plain"
-    },
-    "hotkeys": [
-      {
-        "keys": "Ctrl+Shift+V",
-        "layer": "wezterm"
-      }
-    ]
-  },
-  {
-    "id": "link.open-in-viewport",
-    "label": "Link: Open URL from viewport",
-    "description": "Trigger WezTerm QuickSelect to label every `http(s)://…` URL across the visible pane and WezTerm scrollback; press the label key to open via `link.open_target` (default `slot` = visible browser slot per WEZDECK_BROWSER_BACKEND; set `system` for the OS system handler). Same switch as `Ctrl+LeftClick` and `Ctrl+k l`. No default hotkey — invoke from `Ctrl+Shift+P` or remap in `wezterm-x/local/keybindings.lua`. Glossary: docs/browser-debug.md#browser-glossary.",
-    "scope": "clipboard",
-    "context": "any",
-    "binding": {
-      "handler": "link.open_in_viewport"
-    },
-    "hotkeys": [],
-    "palette": {
-      "command": [
-        "bash",
-        "-lc",
-        "bash {repo_root}/scripts/runtime/link-quick-select.sh"
-      ]
-    }
-  },
-  {
     "id": "pane.split-vertical",
     "label": "Pane: Split vertically",
     "description": "Create a top/bottom tmux split in the current pane.",
@@ -164,15 +82,6 @@
     "description": "Rotate focus to the next pane in the current tmux window (same semantics as tmux `prefix o`).",
     "scope": "window-and-pane-navigation",
     "context": "tmux-backed",
-    "binding": {
-      "handler": "pane.rotate_next"
-    },
-    "hotkeys": [
-      {
-        "keys": "Alt+o",
-        "layer": "wezterm"
-      }
-    ],
     "palette": {
       "command": [
         "bash",
@@ -180,25 +89,6 @@
         "tmux select-pane -t \"${COMMAND_PANEL_WINDOW_ID}.+\""
       ],
       "success_message": "Rotated to next pane."
-    }
-  },
-  {
-    "id": "pane.scratch-float",
-    "label": "Pane: Toggle scratch terminal",
-    "description": "Open a throwaway login shell as a tmux 3.8 floating pane laid over the top 40% of the focused pane (cwd follows that pane). F2 again focuses it from another pane, and closes it when it is focused; `exit` / Ctrl+D also closes it. One scratch float per tmux window.",
-    "scope": "window-and-pane-navigation",
-    "context": "tmux-backed",
-    "binding": {
-      "handler": "pane.scratch_float"
-    },
-    "hotkeys": [
-      {
-        "keys": "F2",
-        "layer": "wezterm"
-      }
-    ],
-    "palette": {
-      "display_only": true
     }
   },
   {
@@ -228,151 +118,11 @@
     }
   },
   {
-    "id": "tab.next",
-    "label": "Tab: Next",
-    "description": "Activate the next WezTerm tab in the current workspace.",
-    "scope": "window-and-pane-navigation",
-    "context": "any",
-    "binding": {
-      "handler": "tabs.activate_relative",
-      "args": {
-        "delta": 1
-      }
-    },
-    "hotkeys": [
-      {
-        "keys": "Alt+n",
-        "layer": "wezterm"
-      }
-    ],
-    "palette": {
-      "display_only": true
-    }
-  },
-  {
-    "id": "tab.previous",
-    "label": "Tab: Previous",
-    "description": "Activate the previous WezTerm tab in the current workspace.",
-    "scope": "window-and-pane-navigation",
-    "context": "any",
-    "binding": {
-      "handler": "tabs.activate_relative",
-      "args": {
-        "delta": -1
-      }
-    },
-    "hotkeys": [
-      {
-        "keys": "Alt+Shift+N",
-        "layer": "wezterm"
-      }
-    ],
-    "palette": {
-      "display_only": true
-    }
-  },
-  {
-    "id": "tab.overflow-picker",
-    "label": "Tab: Open overflow picker",
-    "description": "Open the cross-workspace overflow picker (tmux display-popup running native/picker/bin/picker overflow) listing every configured session across every workspace whose items snapshot has been written. Each row is tagged ● visible / ◐ warm / ○ cold. Order is one flat list, most-recently-active first: rows with a live tmux session rank above config-only rows, and within each group the key is tmux session_activity (cold rows fall back to tab-stats rank_recent_ms). The active workspace is not grouped on top — the row for the session you pressed from is preselected instead. The always-on substring filter matches workspace + label + cwd, and Tab toggles between all-workspaces and current-workspace-only scope. Selection routes through tab-overflow-dispatch.sh — visible activates the existing tab, warm switches the overflow pane to that session, cold falls back to managed-spawn. When the picked row's workspace isn't the foregrounded one, lua's tab.* event handlers issue a SwitchToWorkspace so the gui follows. Falls back to a single-workspace tmux display-menu when the Go picker binary is missing. See docs/tab-visibility.md.",
-    "scope": "window-and-pane-navigation",
-    "context": "tmux-backed",
-    "binding": {
-      "handler": "tabs.overflow_picker"
-    },
-    "hotkeys": [
-      {
-        "keys": "Alt+x",
-        "layer": "wezterm"
-      }
-    ],
-    "palette": {
-      "display_only": true
-    }
-  },
-  {
-    "id": "tab.select-by-index",
-    "label": "Tab: Jump by index",
-    "description": "`Alt+N` activates the WezTerm tab at position N (1-9) in the current workspace.",
-    "scope": "window-and-pane-navigation",
-    "context": "any",
-    "args_schema": {
-      "kind": "integer",
-      "range": [
-        1,
-        9
-      ]
-    },
-    "binding": {
-      "handler": "tabs.activate_by_index"
-    },
-    "hotkeys": [
-      {
-        "keys": "Alt+1",
-        "layer": "wezterm",
-        "args": 1
-      },
-      {
-        "keys": "Alt+2",
-        "layer": "wezterm",
-        "args": 2
-      },
-      {
-        "keys": "Alt+3",
-        "layer": "wezterm",
-        "args": 3
-      },
-      {
-        "keys": "Alt+4",
-        "layer": "wezterm",
-        "args": 4
-      },
-      {
-        "keys": "Alt+5",
-        "layer": "wezterm",
-        "args": 5
-      },
-      {
-        "keys": "Alt+6",
-        "layer": "wezterm",
-        "args": 6
-      },
-      {
-        "keys": "Alt+7",
-        "layer": "wezterm",
-        "args": 7
-      },
-      {
-        "keys": "Alt+8",
-        "layer": "wezterm",
-        "args": 8
-      },
-      {
-        "keys": "Alt+9",
-        "layer": "wezterm",
-        "args": 9
-      }
-    ],
-    "hotkey_display": "Alt+1..9",
-    "palette": {
-      "display_only": true
-    }
-  },
-  {
     "id": "agent.new-conversation",
     "label": "Agent CLI: Start a new conversation (/new) / shell clear",
     "description": "When the current pane's foreground process is a known agent CLI (claude / codex / grok / agy), type `/new`, briefly pause, then press Enter to start a fresh conversation in the same process. Codex then selects `1. Current checkout` when its chooser is visible. Otherwise inject `clear` and Enter to clear the shell screen. For a new agent process (slower cold-respawn), use Ctrl+Shift+n / agent.fresh-process.",
     "scope": "project-navigation",
     "context": "any",
-    "binding": {
-      "handler": "agent.new_conversation"
-    },
-    "hotkeys": [
-      {
-        "keys": "Ctrl+n",
-        "layer": "wezterm"
-      }
-    ],
     "palette": {
       "command": [
         "bash",
@@ -387,15 +137,6 @@
     "description": "When the current pane is a known agent CLI (claude / codex / grok / agy), unpin typed resume and cold-respawn a blank agent process (same path as recycle --fresh-agent / WEZDECK_FORCE_FRESH_SESSION=1). Slower than Ctrl+n typed `/new`; use when you need a new process. Non-agent panes are a no-op.",
     "scope": "project-navigation",
     "context": "any",
-    "binding": {
-      "handler": "agent.fresh_process"
-    },
-    "hotkeys": [
-      {
-        "keys": "Ctrl+Shift+n",
-        "layer": "wezterm"
-      }
-    ],
     "palette": {
       "command": [
         "bash",
@@ -403,58 +144,6 @@
         "bash '{repo_root}/scripts/runtime/agent-ctrl-n.sh' --fresh \"$COMMAND_PANEL_WINDOW_ID\""
       ]
     }
-  },
-  {
-    "id": "command-palette.chord-prefix",
-    "label": "Command chord: Activate prefix",
-    "description": "Forward `Ctrl+k` to a tmux-backed pane so the follow-up chord keys (`v` / `h` / `x` / `g`) resolve in the tmux `command-chord` table; toast when the current pane is not running tmux.",
-    "scope": "commands-and-splits",
-    "context": "tmux-backed",
-    "binding": {
-      "handler": "command_palette.chord_prefix"
-    },
-    "hotkeys": [
-      {
-        "keys": "Ctrl+k",
-        "layer": "wezterm"
-      }
-    ]
-  },
-  {
-    "id": "command-palette.open",
-    "label": "Command palette: Open",
-    "description": "Open the tmux-owned searchable command palette (falls back to WezTerm native palette outside tmux).",
-    "scope": "commands-and-splits",
-    "context": "any",
-    "binding": {
-      "handler": "command_palette.open"
-    },
-    "hotkeys": [
-      {
-        "keys": "Ctrl+Shift+P",
-        "layer": "wezterm"
-      }
-    ]
-  },
-  {
-    "id": "command-palette.open-native",
-    "label": "Command palette: Open WezTerm native",
-    "description": "Open WezTerm's built-in command palette directly.",
-    "scope": "commands-and-splits",
-    "context": "any",
-    "binding": {
-      "handler": "command_palette.open_native"
-    },
-    "hotkeys": [
-      {
-        "keys": "Ctrl+Shift+;",
-        "layer": "wezterm"
-      },
-      {
-        "keys": "Ctrl+Shift+:",
-        "layer": "wezterm"
-      }
-    ]
   },
   {
     "id": "session.claw-take",
@@ -518,15 +207,6 @@
     "description": "In tmux-backed panes forward to tmux; in hybrid-wsl outside tmux open the worktree root on the Windows host.",
     "scope": "project-navigation",
     "context": "any",
-    "binding": {
-      "handler": "vscode.open_current_dir"
-    },
-    "hotkeys": [
-      {
-        "keys": "Alt+v",
-        "layer": "wezterm"
-      }
-    ],
     "palette": {
       "command": [
         "bash",
@@ -541,7 +221,6 @@
     "description": "Run `taskkill /IM code.exe /F` on the Windows host.",
     "scope": "commands-and-splits",
     "context": "hybrid-wsl",
-    "hotkeys": [],
     "palette": {
       "accelerator": "k",
       "command": [
@@ -563,15 +242,6 @@
     "description": "Open a centered tmux popup worktree picker, ordered most-recently-interacted first (@wezterm_user_interact_ts: last key/mouse input while that worktree's window held focus — not tmux window_activity/pane output; no window or never-touched = bottom, ties keep `git worktree list` order) with the current worktree preselected. The `1-9,0,a-z` accelerators are positional, so [1] is always the worktree you last typed in. Selecting an unopened worktree creates its tmux window on demand and launches the agent under the `<base>-resume` profile. Ctrl+d reclaims the focused linked worktree after Enter/y confirm (same dirty + delivered gates as Ctrl+k g r; primary refused; dev-* asks long-lived confirm then passes --allow-long-lived).",
     "scope": "project-navigation",
     "context": "tmux-backed",
-    "binding": {
-      "handler": "worktree.picker"
-    },
-    "hotkeys": [
-      {
-        "keys": "Alt+g",
-        "layer": "wezterm"
-      }
-    ],
     "palette": {
       "command": [
         "bash",
@@ -586,15 +256,6 @@
     "description": "Cycle to the next git worktree in the current repo family, creating its tmux window on demand and launching the agent under the `<base>-resume` profile.",
     "scope": "project-navigation",
     "context": "tmux-backed",
-    "binding": {
-      "handler": "worktree.cycle_next"
-    },
-    "hotkeys": [
-      {
-        "keys": "Alt+Shift+G",
-        "layer": "wezterm"
-      }
-    ],
     "palette": {
       "command": [
         "bash",
@@ -662,102 +323,6 @@
     }
   },
   {
-    "id": "chrome.open-debug-profile",
-    "label": "Browser: Ensure ready (no focus)",
-    "description": "Unified browser slot Alt+b. When WEZDECK_BROWSER_BACKEND=ego: ensure ego (lite) is running without activating its window. When backend=cdp: launch/reuse the Chrome debug profile headless via the Windows helper.",
-    "scope": "project-navigation",
-    "context": "hybrid-wsl",
-    "binding": {
-      "handler": "chrome.open_debug_profile",
-      "args": {
-        "headless": true
-      }
-    },
-    "hotkeys": [
-      {
-        "keys": "Alt+b",
-        "layer": "wezterm"
-      }
-    ],
-    "palette": {
-      "display_only": true
-    }
-  },
-  {
-    "id": "chrome.open-debug-profile-visible",
-    "label": "Browser: Ensure + focus",
-    "description": "Unified browser slot Alt+Shift+b. When WEZDECK_BROWSER_BACKEND=ego: ensure ego (lite) is running and activate its window. When backend=cdp: launch/reuse the Chrome debug profile in visible mode for manual verification.",
-    "scope": "project-navigation",
-    "context": "hybrid-wsl",
-    "binding": {
-      "handler": "chrome.open_debug_profile",
-      "args": {
-        "headless": false
-      }
-    },
-    "hotkeys": [
-      {
-        "keys": "Alt+Shift+B",
-        "layer": "wezterm"
-      }
-    ],
-    "palette": {
-      "display_only": true
-    }
-  },
-  {
-    "id": "window.font-size-decrease",
-    "label": "Window: Decrease font size",
-    "description": "Decrease WezTerm font size (Ctrl+-), then schedule a light tmux layout heal so pane splits and status stay aligned after the cell grid changes.",
-    "scope": "window-and-pane-navigation",
-    "context": "any",
-    "binding": {
-      "handler": "window.font-size-decrease"
-    },
-    "hotkeys": [
-      {
-        "keys": "Ctrl+-",
-        "layer": "wezterm"
-      }
-    ]
-  },
-  {
-    "id": "window.font-size-increase",
-    "label": "Window: Increase font size",
-    "description": "Increase WezTerm font size (Ctrl+=), then schedule a light tmux layout heal so pane splits and status stay aligned after the cell grid changes.",
-    "scope": "window-and-pane-navigation",
-    "context": "any",
-    "binding": {
-      "handler": "window.font-size-increase"
-    },
-    "hotkeys": [
-      {
-        "keys": "Ctrl+=",
-        "layer": "wezterm"
-      },
-      {
-        "keys": "Ctrl+Shift+=",
-        "layer": "wezterm"
-      }
-    ]
-  },
-  {
-    "id": "window.font-size-reset",
-    "label": "Window: Reset font size",
-    "description": "Reset WezTerm font size (Ctrl+0), then schedule a light tmux layout heal.",
-    "scope": "window-and-pane-navigation",
-    "context": "any",
-    "binding": {
-      "handler": "window.font-size-reset"
-    },
-    "hotkeys": [
-      {
-        "keys": "Ctrl+0",
-        "layer": "wezterm"
-      }
-    ]
-  },
-  {
     "id": "session.fix-layout",
     "label": "Session: Fix layout",
     "description": "Light heal after DPI / RDP / zoom glitches: re-measure client size, rebalance the current window panes (even-horizontal), and clamp/redraw the multi-line tmux status. Does not respawn panes or restart agents. Also runs automatically (debounced) on window-resized and after Ctrl+/- / Ctrl+0 font zoom.",
@@ -817,15 +382,6 @@
     "description": "Respawn the focused pane in the current tmux window in place (agent resume on the primary pane). Runs the light layout heal first so DPI/RDP size glitches are cleared before respawn. Browser-style F5; same action as the palette entry.",
     "scope": "session-maintenance",
     "context": "tmux-backed",
-    "binding": {
-      "handler": "session.refresh_current_window"
-    },
-    "hotkeys": [
-      {
-        "keys": "F5",
-        "layer": "wezterm"
-      }
-    ],
     "palette": {
       "accelerator": "r",
       "command": [
@@ -843,7 +399,6 @@
     "description": "Rebuild the attached tmux session via replacement session. Logs session refresh invoked/completed (or failed) with duration_ms and outcome=.",
     "scope": "session-maintenance",
     "context": "tmux-backed",
-    "hotkeys": [],
     "palette": {
       "accelerator": "s",
       "command": [
@@ -861,7 +416,6 @@
     "description": "Rebuild every tmux session that belongs to this workspace. Logs session refresh invoked/completed (or failed) with duration_ms and outcome=.",
     "scope": "session-maintenance",
     "context": "tmux-backed",
-    "hotkeys": [],
     "palette": {
       "accelerator": "w",
       "command": [
@@ -880,7 +434,6 @@
     "description": "Rebuild every tmux session on the current tmux server. Logs session refresh invoked/completed (or failed) with duration_ms and outcome=.",
     "scope": "session-maintenance",
     "context": "tmux-backed",
-    "hotkeys": [],
     "palette": {
       "accelerator": "a",
       "command": [
@@ -892,144 +445,5 @@
       "success_message": "Refreshed all tmux sessions.",
       "failure_message": "Failed to refresh all tmux sessions."
     }
-  },
-  {
-    "id": "workspace.switch-default",
-    "label": "Workspace: Switch to default",
-    "description": "Switch to the built-in WezTerm `default` workspace.",
-    "scope": "workspaces",
-    "context": "any",
-    "binding": {
-      "handler": "workspace.switch",
-      "args": {
-        "name": "default"
-      }
-    },
-    "hotkeys": [
-      {
-        "keys": "Alt+d",
-        "layer": "wezterm"
-      }
-    ],
-    "palette": {
-      "display_only": true
-    }
-  },
-  {
-    "id": "workspace.switch-work",
-    "label": "Workspace: Switch to work",
-    "description": "Open or switch to `work` using directories configured in `wezterm-x/local/workspaces.lua`.",
-    "scope": "workspaces",
-    "context": "any",
-    "binding": {
-      "handler": "workspace.switch",
-      "args": {
-        "name": "work"
-      }
-    },
-    "hotkeys": [
-      {
-        "keys": "Alt+w",
-        "layer": "wezterm"
-      }
-    ],
-    "palette": {
-      "display_only": true
-    }
-  },
-  {
-    "id": "workspace.switch-config",
-    "label": "Workspace: Switch to config",
-    "description": "Open or switch to the `config` workspace.",
-    "scope": "workspaces",
-    "context": "any",
-    "binding": {
-      "handler": "workspace.switch",
-      "args": {
-        "name": "config"
-      }
-    },
-    "hotkeys": [
-      {
-        "keys": "Alt+c",
-        "layer": "wezterm"
-      }
-    ],
-    "palette": {
-      "display_only": true
-    }
-  },
-  {
-    "id": "workspace.switch-opensource",
-    "label": "Workspace: Switch to opensource",
-    "description": "Open or switch to `opensource` using directories configured in `wezterm-x/local/workspaces.lua` (intended for ~/github open-source projects).",
-    "scope": "workspaces",
-    "context": "any",
-    "binding": {
-      "handler": "workspace.switch",
-      "args": {
-        "name": "opensource"
-      }
-    },
-    "hotkeys": [
-      {
-        "keys": "Alt+s",
-        "layer": "wezterm"
-      }
-    ],
-    "palette": {
-      "display_only": true
-    }
-  },
-  {
-    "id": "workspace.cycle-next",
-    "label": "Workspace: Cycle to next",
-    "description": "Rotate through all currently known workspaces.",
-    "scope": "workspaces",
-    "context": "any",
-    "binding": {
-      "handler": "workspace.cycle_next"
-    },
-    "hotkeys": [
-      {
-        "keys": "Alt+p",
-        "layer": "wezterm"
-      }
-    ],
-    "palette": {
-      "display_only": true
-    }
-  },
-  {
-    "id": "workspace.close-current",
-    "label": "Workspace: Close current",
-    "description": "Open a centered WezTerm confirmation overlay to close the current non-default workspace.",
-    "scope": "workspaces",
-    "context": "any",
-    "binding": {
-      "handler": "workspace.close_current"
-    },
-    "hotkeys": [
-      {
-        "keys": "Alt+Shift+X",
-        "layer": "wezterm"
-      }
-    ]
-  },
-  {
-    "id": "app.quit",
-    "label": "App: Quit WezTerm",
-    "description": "Quit WezTerm and close all windows; WezTerm handles its own confirmation.",
-    "scope": "workspaces",
-    "context": "any",
-    "binding": {
-      "handler": "app.quit"
-    },
-    "hotkeys": [
-      {
-        "keys": "Alt+Shift+Q",
-        "layer": "wezterm"
-      }
-    ]
   }
 ]

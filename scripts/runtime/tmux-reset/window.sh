@@ -563,15 +563,6 @@ reset_window_in_place() {
     tmux set-option -p -t "$target_pane" -q \
       @wezterm_pane_role "agent-cli:$resume_agent" 2>/dev/null || true
   fi
-  # Always enforce the managed two-pane contract after respawning the
-  # primary. The helper is a no-op when the secondary already exists, and
-  # this also repairs a pane lost during the refresh race.
-  if [[ "$target_is_primary" == "1" && "$layout" == "managed_two_pane" ]]; then
-    tmux_worktree_ensure_window_panes "$window_id" "$worktree_root"
-    runtime_log_info workspace "managed window panes enforced" \
-      "window_id=$window_id" \
-      "pane_count=$(tmux list-panes -t "$window_id" 2>/dev/null | wc -l | tr -d ' ')"
-  fi
   if [[ "$target_is_primary" == "1" ]]; then
     apply_window_metadata "$session_name" "$window_id" "$worktree_root" "$window_label" "$primary_command" "$layout" "$role"
   fi

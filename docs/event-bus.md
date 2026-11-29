@@ -1,8 +1,10 @@
 # WezTerm Event Bus
 
-Use this doc when you need to send a signal from somewhere (a hook, the
-picker, a future helper) into the WezTerm Lua process — or when you
-need to add a new event type to the unified bus.
+Retired WezTerm GUI design. Its Lua consumer and producer script were removed
+when Agent attention moved to Web/relay state reads. The protocol discussion
+below is historical and must not be used as a new integration path.
+
+Use this doc only to understand the former WezTerm signal path.
 
 ## What problem the bus solves
 
@@ -97,11 +99,9 @@ end)
 Multiple handlers per event name are supported — each fires in
 registration order, errors caught by `pcall`.
 
-`titles.lua` is currently the only consumer:
-- a single `wezterm.on('user-var-changed', …)` delegates to
-  `event_bus.dispatch_user_var(name, value, window, pane)`;
-- `wezterm.on('update-status', …)` calls `event_bus.poll_files(window, pane)`
-  every tick (250 ms cadence).
+The WezTerm consumer has been removed. Agent state now reaches Web and relay
+through the shared state file; no WezTerm update-status loop or custom status
+renderer is required.
 
 ## Transport selection
 
@@ -178,20 +178,20 @@ accumulate forever.
 3. On the producer side, call `wezterm_event_send` /
    `wezbusSend` from the relevant context. Don't pick a transport
    manually unless you have a specific reason.
-4. On the wezterm side, register `event_bus.on('<name>', handler)` in
-   `titles.lua` (or any module that wires up via `M.register(opts)`).
+4. New consumers should be Web, relay or tmux-side scripts. Do not add a
+   WezTerm event-bus consumer for product controls.
 5. Update this doc's table below.
 
 ### Registered events
 
 | name | producer | consumer | typical transport | latency |
 |---|---|---|---|---|
-| `attention.tick` | `scripts/runtime/agent-attention/emit.sh` (agent hooks) | `titles.lua` (refresh right-status counter) | OSC (hook runs in regular pane) | sub-frame |
-| `attention.tick.echo` | `scripts/runtime/agent-attention/emit.sh` (sidecar to every OSC `attention.tick`) | `titles.lua` (log + fallback `reload_state` when the paired OSC tick is missing) | file (forced unconditionally) | 0–250 ms |
-| `link.quick_select` | `scripts/runtime/link-quick-select.sh` (`Ctrl+Shift+P` → Link: Open URL from viewport) | `titles.lua` (`window:perform_action(QuickSelectArgs…)` on the focused pane) | file (forced) | 0–250 ms |
-| `tab.activate_visible` | `scripts/runtime/tab-overflow-dispatch.sh` (Alt+t pick of a live visible session) | `titles.lua` (foreground workspace + activate WezTerm tab) | file (forced) | 0–250 ms |
-| `tab.activate_overflow` | `scripts/runtime/tab-overflow-attach.sh` / `tab-overflow-cold-spawn.sh` (after switch-client into overflow) | `titles.lua` (refresh overflow pane→session map + activate overflow tab) | file (forced) | 0–250 ms |
-| `tab.spawn_overflow` | overflow cold-spawn fallback path when attach cannot complete the activation alone | `titles.lua` (spawn/ensure overflow tab then activate) | file (forced) | 0–250 ms |
+| `attention.tick` | `scripts/runtime/agent-attention/emit.sh` (agent hooks) | none; Web/relay read `attention.json` directly | OSC or file | n/a |
+| `attention.tick.echo` | `scripts/runtime/agent-attention/emit.sh` | none | file | n/a |
+| `link.quick_select` | legacy terminal helper | retired with the WezTerm control surface | file | n/a |
+| `tab.activate_visible` | legacy tmux overflow helper | none | file | n/a |
+| `tab.activate_overflow` | legacy tmux overflow helper | none | file | n/a |
+| `tab.spawn_overflow` | legacy tmux overflow helper | none | file | n/a |
 
 `attention.tick.echo` is the **OSC-drop fallback + drop detector**. The
 hook emits it via `wezterm_event_send_file` whenever the primary

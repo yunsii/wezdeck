@@ -75,26 +75,14 @@ WezDeck 是与本机 AI 编程 Agent 持续对话的**网页工作台**。在电
 
 三层共用一个想法：**看不见，就无法改进。**
 
-### 备用完整配置的状态栏
+### 网页 attention 与主机健康
 
-网页列表是日常 attention 面。保留的完整 WezTerm 配置仍可显示下列状态段；按需打开的极简终端使用 tmux 状态行：
-
-`IME` · `Ego·…`/`CDP·…` · `◆ SessionBridge·N` · 插件徽章 · `SystemDisk·…`/`WslDisk·…` · `Memory·…` · `LoadAvg·…` · attention 计数
-
-| 段 | 含义 | 深入阅读 |
-|---|---|---|
-| `Ego·Alive/-/?` 或 `CDP·Headless/Visible/-/?·port` | 浏览器槽（browser slot）跟 `WEZDECK_BROWSER_BACKEND`；术语表见 [glossary](docs/browser-debug.md#browser-glossary) | [Browser debug](docs/browser-debug.md) |
-| `◆ SessionBridge·N` | session-bridge watch 轮询器 | [session-bridge](openclaw/docs/session-bridge.md) |
-| 插件徽章 | 由已启用插件提供，例如可选插件 `contrib/plugins/oppo-remote` 的链路质量（`OppoRemote·…`） | [Plugins](docs/plugin-architecture.md) |
-| `SystemDisk·…` / `WslDisk·…` | 主机卷余量（系统盘 + WSL `ext4.vhdx`） | [Host disk](docs/host-disk.md) |
-| `Memory·…` / `Swap·…` | Guest 内存压力 / earlyoom 临近 | [Guest OOM](docs/guest-oom.md) |
-| `LoadAvg·…` | Guest CPU 负载（打字粘滞早期预警） | [Diagnostics · load](docs/diagnostics.md#guest-load-badge-loadavg) |
-| `▲ / ✓ / ●` | waiting / done / running attention | [Agent attention](docs/agent-attention.md) |
+网页展示 Agent 等待、完成、运行状态和主机健康信息。WezTerm 只提供终端窗口和主题；tmux 保留自己的状态行。
 
 ### 结构化日志 + latency（为什么手感粘？）
 
-- WSL `runtime.log` + Windows `wezterm.log` / `helper.log` — 按 category 分行（`attention`、`hotkey`、`latency` …）。
-- 阈值门控的慢热键 / status tick 行；慢样本会附带与 `Memory·` 同源的 guest 压力字段。
+- WSL `runtime.log` + Windows `helper.log` — 按 category 分行（`attention`、`latency` …）。
+- 宿主慢操作与 guest 资源采样仍可在诊断面查看。
 - 操作入口：[`docs/diagnostics.md`](docs/diagnostics.md) · 作者约定：[`docs/logging-conventions.md`](docs/logging-conventions.md) · 报告：`scripts/dev/latency-report.sh`。
 
 ### 日 / 周重建（复盘与优化）

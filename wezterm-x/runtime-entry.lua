@@ -16,22 +16,10 @@ local function load_module(name)
 end
 
 local constants = load_module 'constants'
-local helpers = load_module 'helpers'
-local titles = load_module 'titles'
-local ui = load_module 'ui'
-local workspace_manager = load_module 'workspace_manager'
-local attention = load_module 'attention'
-local chrome_debug_status = load_module 'chrome_debug_status'
-local plugin_host_module = load_module 'plugin_host'
+local minimal_ui = load_module 'minimal_ui'
 local logger = load_module('logger').new {
   wezterm = wezterm,
   constants = constants,
-}
-local host = load_module('host').new {
-  wezterm = wezterm,
-  constants = constants,
-  helpers = helpers,
-  logger = logger,
 }
 
 config.debug_key_events = constants.diagnostics
@@ -39,60 +27,12 @@ config.debug_key_events = constants.diagnostics
   and constants.diagnostics.wezterm.debug_key_events == true
   or false
 
-local tab_visibility = load_module 'ui/tab_visibility'
-tab_visibility.configure {
-  wezterm = wezterm,
-  logger = logger,
-  config = constants.tab_visibility,
-}
-
-local workspace = workspace_manager.new {
+minimal_ui.apply {
   wezterm = wezterm,
   config = config,
   constants = constants,
-  tab_visibility = tab_visibility,
-}
-
-local vscode_integration = (constants.integrations and constants.integrations.vscode) or {}
-local browser_agent = constants.browser_agent or {}
-chrome_debug_status.configure {
-  state_file = constants.chrome_debug_browser and constants.chrome_debug_browser.state_file,
-  fallback_port = constants.chrome_debug_browser and constants.chrome_debug_browser.remote_debugging_port,
-  helper_state_file = vscode_integration.helper_state_path,
-  helper_heartbeat_timeout_ms = (vscode_integration.helper_heartbeat_timeout_seconds or 5) * 1000,
-  browser_agent_status_file = browser_agent.status_file,
-  ego_heartbeat_timeout_ms = browser_agent.ego_heartbeat_timeout_ms,
-}
-
-local plugin_host = plugin_host_module.new {
   runtime_dir = runtime_dir,
-  runtime_state_dir = constants.runtime_state_dir,
-  runtime_mode = constants.runtime_mode,
-  constants = constants,
-  logger = logger,
 }
-
-titles.register {
-  wezterm = wezterm,
-  palette = constants.palette,
-  attention = attention,
-  chrome_debug_status = chrome_debug_status,
-  plugin_host = plugin_host,
-  host = host,
-  logger = logger,
-  constants = constants,
-  tab_visibility = tab_visibility,
-  workspace = workspace,
-}
-
-local layout_heal = load_module 'layout_heal'
-layout_heal.register {
-  wezterm = wezterm,
-  constants = constants,
-  logger = logger,
-}
--- Expose for action_registry font-size handlers (same process, shared debounce).
-_G.__WEZTERM_LAYOUT_HEAL = layout_heal
 
 -- Canary probe: when bootstrap lives under …/wezterm-runtime/canary/,
 -- write healthy.stamp as soon as the GUI process starts so
@@ -150,15 +90,5 @@ do
     end)
   end
 end
-
-ui.apply {
-  wezterm = wezterm,
-  config = config,
-  constants = constants,
-  workspace = workspace,
-  attention = attention,
-  logger = logger,
-  host = host,
-}
 
 return config

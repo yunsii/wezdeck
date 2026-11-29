@@ -76,28 +76,15 @@ need arises
 
 Three layers share one idea: **if you cannot see it, you cannot improve it.**
 
-### Optional full GUI status
+### Web attention and host health
 
-The web console is the daily attention surface. The retained full WezTerm
-configuration can still show the status segments below; the minimal
-on-demand terminal uses tmux's status line:
-
-`IME` · `Ego·…`/`CDP·…` · `◆ SessionBridge·N` · plugin badges · `SystemDisk·…`/`WslDisk·…` · `Memory·…` · `LoadAvg·…` · attention counters
-
-| Segment | Meaning | Deep dive |
-|---|---|---|
-| `Ego·Alive/-/?` or `CDP·Headless/Visible/-/?·port` | Browser slot follows `WEZDECK_BROWSER_BACKEND`; glossary: [browser-glossary](docs/browser-debug.md#browser-glossary) | [Browser debug](docs/browser-debug.md) |
-| `◆ SessionBridge·N` | Session-bridge watch poller | [session-bridge](openclaw/docs/session-bridge.md) |
-| plugin badges | Contributed by enabled plugins, e.g. the optional `contrib/plugins/oppo-remote` link quality (`OppoRemote·…`) | [Plugins](docs/plugin-architecture.md) |
-| `SystemDisk·…` / `WslDisk·…` | Host volume headroom (system + WSL `ext4.vhdx`) | [Host disk](docs/host-disk.md) |
-| `Memory·…` / `Swap·…` | Guest memory pressure / earlyoom proximity | [Guest OOM](docs/guest-oom.md) |
-| `LoadAvg·…` | Guest CPU load (typing-stickiness early warning) | [Diagnostics · load](docs/diagnostics.md#guest-load-badge-loadavg) |
-| `▲ / ✓ / ●` | Waiting / done / running attention | [Agent attention](docs/agent-attention.md) |
+Web shows Agent waiting / done / running states and host health. WezTerm only
+provides terminal windows and theme; tmux retains its own status line.
 
 ### Structured logs + latency (why did it feel sticky?)
 
-- WSL `runtime.log` + Windows `wezterm.log` / `helper.log` — category-scoped rows (`attention`, `hotkey`, `latency`, …).
-- Threshold-gated slow hotkey / status-tick rows; slow samples attach guest pressure from the same `Memory·` status file.
+- WSL `runtime.log` + Windows `helper.log` — category-scoped rows (`attention`, `latency`, …).
+- Threshold-gated slow host operations and guest resource samples remain available in diagnostics.
 - Operator entry: [`docs/diagnostics.md`](docs/diagnostics.md) · author conventions: [`docs/logging-conventions.md`](docs/logging-conventions.md) · report: `scripts/dev/latency-report.sh`.
 
 ### Day / week reconstruction (review & optimize)

@@ -206,14 +206,10 @@ else
   startup_step="reuse_window"
   runtime_log_info worktree "reusing worktree window" "session_name=$session_name" "window_id=$window_id" "worktree_root=$worktree_root" "worktree_label=$worktree_label"
   tmux rename-window -t "$window_id" "$worktree_label"
-  if (( session_created )); then
-    startup_step="ensure_window_panes"
-    tmux_worktree_ensure_window_panes "$window_id" "$worktree_root"
-  fi
 fi
 
 tmux_worktree_set_session_metadata "$session_name" "$workspace" managed
-tmux_worktree_set_window_metadata "$window_id" managed_primary "$worktree_root" "$worktree_label" "$primary_shell_command" managed_two_pane
+tmux_worktree_set_window_metadata "$window_id" managed_primary "$worktree_root" "$worktree_label" "$primary_shell_command" single
 
 # Tag the primary pane with `@wezterm_pane_role=agent-cli:<base>` so the
 # Ctrl+n (`/new`) binding — driven by `@agent_pane_match` in tmux.conf —
@@ -302,7 +298,7 @@ if [[ -n "$restore_path" && -d "$restore_path" ]]; then
         "restore_root=$restore_root" \
         "restore_label=$restore_label"
       focus_window_id="$(tmux_worktree_create_window "$session_name" "$restore_root" "$primary_shell_command" "$restore_label")"
-      tmux_worktree_set_window_metadata "$focus_window_id" managed_primary "$restore_root" "$restore_label" "$primary_shell_command" managed_two_pane
+      tmux_worktree_set_window_metadata "$focus_window_id" managed_primary "$restore_root" "$restore_label" "$primary_shell_command" single
       if [[ -n "$agent_profile" ]]; then
         restore_primary_pane_id="$(tmux list-panes -t "$focus_window_id" -F '#{pane_id}' 2>/dev/null | head -n 1)"
         if [[ -n "$restore_primary_pane_id" ]]; then

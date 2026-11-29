@@ -403,7 +403,7 @@ restore_snapshot() {
           tmux_worktree_ensure_tmux_config_loaded "$REPO_ROOT/tmux.conf" "$REPO_ROOT"
         fi
       fi
-      tmux_worktree_set_window_metadata "$window_id" managed_primary "$root" "$name" "$command" managed_two_pane
+      tmux_worktree_set_window_metadata "$window_id" managed_primary "$root" "$name" "$command" single
       first_pane="$(tmux list-panes -t "$window_id" -F '#{pane_id}' | head -n 1)"
       tmux set-window-option -t "$window_id" -q @wezterm_window_primary_pane "$first_pane"
       if [[ "$(jq -r '.debug_unavailable // false' <<< "$pane")" == true ]]; then

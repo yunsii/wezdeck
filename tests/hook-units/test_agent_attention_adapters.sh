@@ -183,9 +183,14 @@ rm -rf "$sandbox"
 
 sandbox="$(mktemp -d)"
 setup_sandbox "$sandbox" "$socket" "$session" "%5"
+focus_dir="$sandbox/wezterm-runtime/state/agent-attention/tmux-focus"
+mkdir -p "$focus_dir"
+printf '%%5\n' >"$focus_dir/${socket//\//_}__${session}.txt"
+printf '{"focused_wezterm_pane_id":"42"}\n' \
+  >"$sandbox/wezterm-runtime/state/agent-attention/live-panes.json"
 printf '%s' '{"session_id":"claude-wait-1","hook_event_name":"Notification","notification_type":"permission_prompt","message":"Claude needs your permission to use Bash"}' \
   | "$claude_adapter" waiting >/dev/null 2>&1 || true
-assert_eq "Claude permission_prompt becomes waiting" "waiting" "$(field_for "$sandbox" "claude-wait-1" "status")"
+assert_eq "Claude permission_prompt becomes waiting despite stale WezTerm focus" "waiting" "$(field_for "$sandbox" "claude-wait-1" "status")"
 rm -rf "$sandbox"
 
 sandbox="$(mktemp -d)"

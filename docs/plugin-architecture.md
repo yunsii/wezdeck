@@ -1,5 +1,9 @@
 # Plugin Architecture
 
+Terminal selection and plugin CLI/producer contracts remain active. The
+WezTerm Lua badge renderer has been removed; badge-related examples below
+describe the former GUI extension point and no longer render in WezTerm.
+
 WezDeck capabilities ship as **plugins**. Different people run different
 remotes, agents and browsers; a plugin is the unit they enable, disable and
 configure. Three sources:

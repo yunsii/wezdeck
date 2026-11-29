@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # wezdeck-plugin.sh CLI + machine (external) plugin end-to-end:
-# list → disable → enable → run → doctor → Lua plugin_host renders its badge.
+# list → disable → enable → run → doctor.
 # Isolated: local config, registry output and external dir all live in a tmpdir.
 set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -58,17 +58,6 @@ expect "doctor: fresh status, executable cli" '[[ "$doc" == ok*hello*"status fre
 printf '{"n":7,"heartbeat_at_ms":1}\n' >"$tmp/state/state/hello/status.json"
 expect "doctor warns on stale status" '[[ "$(cli doctor hello)" == WARN*stale* ]]'
 printf '{"n":7,"heartbeat_at_ms":%s}\n' "$(date +%s%3N)" >"$tmp/state/state/hello/status.json"
-
-seg="$(cd "$repo_root" && lua5.4 -e "
-package.path = './tests/lua-units/?.lua;' .. package.path
-local mock = require 'wezterm_mock'
-package.preload['wezterm'] = function() return mock end
-local h = dofile('./wezterm-x/lua/plugin_host.lua').new {
-  runtime_dir = '$tmp/rt', runtime_state_dir = '$tmp/state', runtime_mode = 'hybrid-wsl', path_sep = '/',
-  sdk_path = './wezterm-x/lua/badge_common.lua', logger = { warn = function() end } }
-for _, s in ipairs(h.render_segments({})) do if s:find('Hello', 1, true) then io.write(s) end end
-")"
-expect "plugin_host renders the external badge from its status file" '[[ "$seg" == " Hello·hi·7 " ]]'
 
 expect "list shows contrib oppo-remote off by default" '[[ "$(cli list)" == *"oppo-remote"*"contrib"*"off"* ]]'
 cli enable oppo-remote >/dev/null

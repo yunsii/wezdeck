@@ -247,12 +247,6 @@ refresh_clients
 # a size change without destroying the tree.
 pane_count="$(tmux list-panes -t "$window_id" 2>/dev/null | wc -l | tr -d ' ')"
 layout_meta="$(tmux_worktree_window_metadata "$window_id" @wezterm_window_layout 2>/dev/null || true)"
-if [[ "$layout_meta" == "managed_two_pane" && "${pane_count:-0}" -lt 2 ]]; then
-  tmux_worktree_ensure_window_panes "$window_id" "${cwd:-$(tmux display-message -p -t "$window_id" '#{pane_current_path}' 2>/dev/null || true)}" >/dev/null
-  pane_count="$(tmux list-panes -t "$window_id" 2>/dev/null | wc -l | tr -d ' ')"
-  runtime_log_info layout "restored missing secondary pane" \
-    "window_id=$window_id" "pane_count=${pane_count:-0}"
-fi
 if [[ "${pane_count:-0}" -ge 2 ]]; then
   if [[ "$layout_meta" == "managed_two_pane" || -z "$layout_meta" ]]; then
     tmux select-layout -t "$window_id" even-horizontal >/dev/null 2>&1 || true

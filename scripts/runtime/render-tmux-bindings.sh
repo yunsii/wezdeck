@@ -16,9 +16,8 @@
 #   * sub-chord trigger (command-chord g → worktree-chord)
 #   * cancellation fallbacks (Escape / C-k / Any) for both tables
 #
-# Out of scope (stays inline in tmux.conf): root Alt+* / C-n and User0-6 bindings
-# that carry WezTerm-forwarded keystrokes into tmux. Those are transport
-# infrastructure; customizing them at the user level would break forwarding.
+# Out of scope (stays inline in tmux.conf): root Alt+* / C-n bindings that
+# work directly in any terminal. Retired WezTerm User0-6 forwarding is unbound.
 
 set -euo pipefail
 

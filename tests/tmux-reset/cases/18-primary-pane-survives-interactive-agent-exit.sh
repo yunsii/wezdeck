@@ -86,6 +86,6 @@ left_cmd_after="$(tmux display-message -p -t "$LEFT_PANE_ID" '#{pane_current_com
 tmux_test_assert_eq "$expected_shell" "$left_cmd_after" "fallback shell should still be running 1s after agent exit"
 
 pane_count="$(tmux list-panes -t "$WINDOW_ID" | wc -l | tr -d ' ')"
-tmux_test_assert_eq "2" "$pane_count" "window should retain both panes after interactive-agent fallback"
+tmux_test_assert_eq "1" "$pane_count" "window should remain single-pane after interactive-agent fallback"
 
 printf 'PASS primary-pane-survives-interactive-agent-exit\n'

@@ -386,23 +386,6 @@ provider_find_window() {
   return 1
 }
 
-provider_ensure_window_panes() {
-  local window_target="${1:?missing window target}"
-  local pane_count=""
-  local first_pane=""
-
-  pane_count="$(tmux list-panes -t "$window_target" 2>/dev/null | wc -l | tr -d ' ')"
-  first_pane="$(tmux list-panes -t "$window_target" -F '#{pane_id}' 2>/dev/null | head -n 1)"
-
-  [[ -n "$first_pane" ]] || return 1
-
-  if [[ "${pane_count:-0}" -lt 2 ]]; then
-    tmux split-window -h -t "$first_pane" -c "$WT_WORKTREE_PATH"
-  fi
-
-  tmux select-pane -t "$first_pane"
-}
-
 provider_variant_from_command() {
   local session_command="${1:-}"
 
@@ -610,7 +593,6 @@ provider_launch() {
     tmux set-window-option -t "$window_id" -q @wezterm_window_agent_profile \
       "$WEZDECK_AGENT_PROFILE_OVERRIDE"
   fi
-  provider_ensure_window_panes "$window_id"
   provider_apply_tmux_config
 
   # Tag primary pane so Ctrl+n (@agent_pane_match) sees through the

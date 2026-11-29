@@ -54,10 +54,6 @@ create_window_from_spec() {
     window_id="$(tmux new-window -d -P -F '#{window_id}' -t "$session_name" -n "$window_label" -c "$worktree_root" "$primary_command")"
   fi
 
-  if [[ "$layout" == "managed_two_pane" ]]; then
-    tmux_worktree_ensure_window_panes "$window_id" "$worktree_root"
-  fi
-
   apply_window_metadata "$session_name" "$window_id" "$worktree_root" "$window_label" "$primary_command" "$layout" "$role"
 
   # Tag the freshly-created primary pane so C-n can detect a

@@ -48,6 +48,6 @@ done
 tmux_test_assert_eq "$expected_shell" "$left_cmd" "primary pane should fall back to login shell after agent exits"
 
 pane_count="$(tmux list-panes -t "$WINDOW_ID" | wc -l | tr -d ' ')"
-tmux_test_assert_eq "2" "$pane_count" "window should retain both panes after agent exits"
+tmux_test_assert_eq "1" "$pane_count" "window should remain single-pane after agent exits"
 
 printf 'PASS primary-pane-survives-agent-exit\n'

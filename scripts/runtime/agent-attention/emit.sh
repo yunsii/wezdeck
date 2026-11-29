@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
 # Provider-agnostic agent attention emitter. Writes the current agent's state
-# into the shared attention state file and publishes an `attention.tick`
-# event through the event bus (OSC `we_attention_tick` when /dev/tty is a
-# regular pane; see docs/event-bus.md) so titles.lua reloads state and
-# refreshes badges / status counters.
+# into the shared attention state file consumed by Web and relay.
 #
 # Usage:
 #   emit.sh --provider codex --session-id <id> --reason <text> running
@@ -18,7 +15,7 @@
 #      ignored") — the turn continues even if we abort.
 #   2) This script itself must not nounset-abort on optional sticky fields
 #      (`prompt_summary`, etc.): initialize every variable used under
-#      `set -u`, and soft-fail state/OSC steps with `|| true` so a badge
+#      `set -u`, and soft-fail state steps with `|| true` so a status
 #      miss never becomes a hard exit. Product gates (waiting whitelist,
 #      tmux race, AGENT_ATTENTION_SKIP) are intentional early exits 0.
 
@@ -556,14 +553,6 @@ attention_audit_prepare() {
   export AGENT_ATTENTION_AUDIT_OP_DETAIL="$detail" AGENT_ATTENTION_AUDIT_FOCUS_SKIPPED="$focus_skipped"
   export AGENT_ATTENTION_AUDIT_TMUX_PANE="${tmux_pane:-}" AGENT_ATTENTION_AUDIT_WEZTERM_PANE="${WEZTERM_PANE:-}"
   export AGENT_ATTENTION_PROVIDER="${provider:-}" AGENT_ATTENTION_RAW_EVENT="${raw_event:-}"
-  # Transport is decided later for the tick; preview here for the journal.
-  if [[ -z "${AGENT_ATTENTION_AUDIT_TRANSPORT:-}" ]]; then
-    # shellcheck disable=SC1091
-    . "$script_dir/../wezterm-event-lib.sh" 2>/dev/null || true
-    if declare -F wezterm_event_pick_transport >/dev/null 2>&1; then
-      export AGENT_ATTENTION_AUDIT_TRANSPORT="$(wezterm_event_pick_transport 2>/dev/null || printf '')"
-    fi
-  fi
 }
 
 if [[ "$status" == "cleared" ]]; then
@@ -704,7 +693,7 @@ elif [[ "$status" == "resolved" ]]; then
       "$git_branch" \
       2>/dev/null; then
     if [[ "$_promoted_bg" -eq 1 ]]; then
-      : # fall through to OSC tick so Lua reloads without running_kind
+      : # fall through to record the updated running kind
     else
       noop_emit_ts_ms="$(date +%s%3N 2>/dev/null || printf '')"
       noop_elapsed_ms=''
@@ -722,89 +711,6 @@ elif [[ "$status" == "resolved" ]]; then
     fi
   fi
 else
-  # Focus-skip: when this firing pane IS the currently-focused tmux
-  # pane in its session, suppress waiting upserts. A focused completion
-  # still needs to be recorded so the current session can show its final
-  # state instead of silently dropping the done transition.
-  # `running` is informational and always upserts.
-  if [[ "$status" == "waiting" \
-        && -n "$tmux_socket" && -n "$tmux_session" && -n "$tmux_pane" \
-        && -n "${WEZTERM_PANE:-}" ]]; then
-    attention_state_focus_path="$(attention_state_path)"
-    attention_state_focus_dir="${attention_state_focus_path%/*}/tmux-focus"
-    safe_socket="${tmux_socket//\//_}"
-    safe_session="${tmux_session#\$}"
-    focus_file="$attention_state_focus_dir/${safe_socket}__${safe_session}.txt"
-    live_panes_file="${attention_state_focus_path%/*}/live-panes.json"
-
-    tmux_focused_pane=""
-    if [[ -f "$focus_file" ]]; then
-      tmux_focused_pane="$(tr -d ' \n\r\t' < "$focus_file" 2>/dev/null || printf '')"
-    fi
-    wezterm_focused_pane_id=""
-    if [[ -s "$live_panes_file" ]]; then
-      wezterm_focused_pane_id="$(jq -r '.focused_wezterm_pane_id // "" | tostring' "$live_panes_file" 2>/dev/null || printf '')"
-    fi
-
-    # Both signals must agree:
-    #   - tmux side: the firing tmux pane IS the active pane in its
-    #     session (otherwise the user is looking at a different split
-    #     within the same wezterm pane).
-    #   - wezterm side: the wezterm pane hosting this session IS the
-    #     pane the user is currently focused on across all gui windows
-    #     (otherwise they are on a different workspace / tab and the
-    #     badge is the only signal they get).
-    # If either signal is missing or disagrees, fall through to the
-    # normal upsert — over-noticing beats under-noticing.
-    if [[ -n "$tmux_focused_pane" && "$tmux_focused_pane" == "$tmux_pane" \
-          && -n "$wezterm_focused_pane_id" \
-          && "$wezterm_focused_pane_id" == "${WEZTERM_PANE:-}" ]]; then
-      # User is looking at this pane — do not raise waiting/done counters.
-      #
-      # Keep a live `running` entry for focused waiting. Permission /
-      #     elicitation while focused is still mid-turn; deleting
-      #     running made the right-status drop the focused session
-      #     from ⟳ N until the next UserPromptSubmit (2026-10-10:
-      #     "当前窗口没有 running / 这条消息发送了才 running").
-      #     Skipping the waiting upsert is enough — the pane UI is
-      #     the signal; running stays informational.
-      _prev_st="$(jq -r --arg sid "$session_id" '.entries[$sid].status // ""' \
-        "$(attention_state_path)" 2>/dev/null || printf '')"
-      _removed=0
-      _keep_running=0
-      if [[ "$status" == "waiting" && "$_prev_st" == "running" ]]; then
-        _keep_running=1
-        attention_audit_prepare "focus_skip" "$status" "$_prev_st" "keep_running" 1
-      else
-        attention_audit_prepare "focus_skip" "$status" "$_prev_st" "" 1
-        attention_state_remove "$session_id" 2>/dev/null || true
-        _removed=1
-        # Tick so Lua drops the stale running entry before the next prompt.
-        if [[ -e /dev/tty ]]; then
-          # shellcheck disable=SC1091
-          . "$script_dir/../wezterm-event-lib.sh"
-          fs_tick_ms="$(attention_state_now_ms)"
-          wezterm_event_send "attention.tick" "$fs_tick_ms" 2>/dev/null || true
-          if [[ "$(wezterm_event_pick_transport)" == "osc" ]]; then
-            wezterm_event_send_file "attention.tick.echo" \
-              "$fs_tick_ms" 2>/dev/null || true
-          fi
-        fi
-      fi
-      runtime_log_info attention "hook focus-skipped upsert" \
-        "status=$status" \
-        "session_id=$session_id" \
-        "wezterm_pane=${WEZTERM_PANE:-}" \
-        "tmux_pane=$tmux_pane" \
-        "tmux_focused_pane=$tmux_focused_pane" \
-        "wezterm_focused_pane_id=$wezterm_focused_pane_id" \
-        "removed_existing=$_removed" \
-        "keep_running=$_keep_running" \
-        "prev_status=${_prev_st:-}" 2>/dev/null || true
-      exit 0
-    fi
-  fi
-
   # Normalize waiting_kind the same way the waiting whitelist does so
   # stored values match transition_to_running's elicitation check.
   waiting_kind=""
@@ -929,47 +835,8 @@ else
   fi
 fi
 
-# Nudge WezTerm. Value carries the timestamp so repeated emits produce
-# distinct user-var-changed events. Routed through the unified event bus
-# (scripts/runtime/wezterm-event-lib.sh): hook runs in a regular tmux
-# pane with a writable /dev/tty, so transport selection lands on OSC
-# (sub-frame latency); if /dev/tty is unavailable for some reason, the
-# bus transparently falls back to a file event consumed within ~250 ms
-# by wezterm's update-status tick. See docs/event-bus.md.
-# shellcheck disable=SC1091
-. "$script_dir/../wezterm-event-lib.sh"
-osc_emitted=0
-echo_emitted=0
-tick_ms=''
-event_transport=''
-if [[ -e /dev/tty ]]; then
-  tick_ms="$(attention_state_now_ms)"
-  if wezterm_event_send "attention.tick" "$tick_ms" 2>/dev/null; then
-    osc_emitted=1
-  fi
-  event_transport="$(wezterm_event_pick_transport)"
-  # Diagnostic-only echo: when the primary tick picked OSC, also drop a
-  # file-transport `attention.tick.echo` carrying the same tick_ms.
-  # The Lua handler logs receipt without calling reload_state, so the
-  # user-visible "stale state until next tick" symptom remains for OSC
-  # drop investigations — pair `tick received transport=osc value=$ms`
-  # against `tick echo received transport=file value=$ms` in wezterm.log
-  # to spot a missing OSC arrival.
-  if [[ "$event_transport" == "osc" && "$osc_emitted" == "1" ]]; then
-    if wezterm_event_send_file "attention.tick.echo" "$tick_ms" 2>/dev/null; then
-      echo_emitted=1
-    fi
-  fi
-fi
-
-# Sender-side trace. Pair with attention category in wezterm.log (the
-# `tick received` entry from attention.lua) to diagnose the OSC pipeline.
-# `entry_ts_ms` is captured at the very top of the script; `elapsed_ms` is
-# the in-script latency (jq + flock + git + DCS write). Cross-clock latency
-# (hook emit → wezterm tick received) is logged on the Lua side as
-# `latency_ms` since both timestamps come from the same Windows clock there
-# (tick_ms encodes the linux-side emit time, so this elapsed is also a
-# rough WSL↔Windows clock-skew probe).
+# Sender-side trace of the state write. `entry_ts_ms` is captured at the
+# start of the hook; `elapsed_ms` covers the local state update.
 emit_ts_ms="$(date +%s%3N 2>/dev/null || printf '')"
 elapsed_ms=''
 if [[ -n "$entry_ts_ms" && -n "$emit_ts_ms" ]]; then
@@ -987,10 +854,6 @@ runtime_log_info attention "hook emitted agent status" \
   "notification_type=${notification_type:-}" \
   "inside_tmux=$([[ -n "${TMUX-}" ]] && echo 1 || echo 0)" \
   "dev_tty_writable=$([[ -e /dev/tty ]] && echo 1 || echo 0)" \
-  "osc_emitted=$osc_emitted" \
-  "echo_emitted=$echo_emitted" \
-  "event_transport=$event_transport" \
-  "tick_ms=$tick_ms" \
   "entry_ts_ms=$entry_ts_ms" \
   "elapsed_ms=$elapsed_ms" 2>/dev/null || true
 

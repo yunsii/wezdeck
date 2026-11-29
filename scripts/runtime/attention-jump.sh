@@ -231,22 +231,6 @@ fi
 export WEZTERM_RUNTIME_LOG_SOURCE="${WEZTERM_RUNTIME_LOG_SOURCE:-attention-jump.sh}"
 # shellcheck disable=SC1091
 . "$script_dir/attention-state-lib.sh"
-# shellcheck disable=SC1091
-. "$script_dir/wezterm-event-lib.sh"
-
-# After a state-mutating call (truncate, remove, prune, recent-remove),
-# push an attention.tick event so the wezterm side reloads `state.json`
-# and re-renders the right-status counter immediately. Without this the
-# counter only catches up on the next 250 ms update-status tick — fine
-# for most cases but visibly laggy for `--clear-all` (the doc previously
-# called this out as a ~1s catch-up window). The bus picks the
-# transport automatically: foreground hooks land on OSC (sub-frame),
-# `tmux run-shell -b` and other detached callers land on file (≤250 ms,
-# but still better than waiting for the next periodic reload). See
-# docs/event-bus.md "Why event-driven, not polling".
-nudge_wezterm_tick() {
-  wezterm_event_send "attention.tick" "$(attention_state_now_ms)" 2>/dev/null || true
-}
 
 want_status=''
 explicit_session=''
@@ -356,7 +340,6 @@ notify_tmux() {
 
 if (( clear_all )); then
   attention_state_truncate
-  nudge_wezterm_tick
   notify_tmux 'agent-attention: cleared all' '' ''
   exit 0
 fi
@@ -367,7 +350,6 @@ if (( prune_only )); then
   #   2. Agy permission probe: Agy exposes no PermissionRequest hook, so scan
   #      unfocused running Agy panes for a live confirmation dialog and escalate
   #      them to waiting/permission_prompt.
-  rev_before="$(attention_state_read | jq -r '.rev // 0' 2>/dev/null || printf '0')"
   alive_panes_json="$(attention_state_collect_alive_panes 2>/dev/null || printf '{}')"
   attention_state_prune "$alive_panes_json" 2>/dev/null || true
   if [[ -r "$script_dir/agent-attention/lib/agy-permission-probe.sh" ]]; then
@@ -375,16 +357,11 @@ if (( prune_only )); then
     . "$script_dir/agent-attention/lib/agy-permission-probe.sh"
     agy_reconcile_permission_prompts "$(cd "$script_dir/../.." && pwd)" 2>/dev/null || true
   fi
-  rev_after="$(attention_state_read | jq -r '.rev // 0' 2>/dev/null || printf '0')"
-  if [[ "$rev_after" != "$rev_before" ]]; then
-    nudge_wezterm_tick
-  fi
   exit 0
 fi
 
 if (( forget_session_only )); then
   attention_state_forget_session "$forget_session_name" 2>/dev/null || true
-  nudge_wezterm_tick
   exit 0
 fi
 
@@ -407,7 +384,6 @@ if (( forget )); then
     fi
   fi
   attention_state_remove "$explicit_session" 2>/dev/null || true
-  nudge_wezterm_tick
   exit 0
 fi
 
@@ -454,7 +430,6 @@ if (( recent_jump )); then
 
   if (( ! window_alive )); then
     attention_state_recent_remove "$explicit_session" "${target_archived_ts:-0}" 2>/dev/null || true
-    nudge_wezterm_tick
     notify_tmux 'agent-attention: window no longer exists, removed from recent' '' ''
     exit 0
   fi

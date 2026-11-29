@@ -100,15 +100,3 @@ else
   tmux set-option -gq @tmux_status_line_1 "$line_1" 2>/dev/null || true
   tmux set-option -gq @tmux_status_line_2 "$line_2" 2>/dev/null || true
 fi
-
-# Status row count changes the pane grid. Re-assert even-horizontal on
-# managed two-pane windows so left/right stay aligned after the heal.
-if (( status_changed )) && [[ -n "$window_id" ]]; then
-  pane_count="$(tmux list-panes -t "$window_id" 2>/dev/null | wc -l | tr -d ' ')"
-  if [[ "${pane_count:-0}" -ge 2 ]]; then
-    layout_meta="$(tmux show-window-options -v -t "$window_id" @wezterm_window_layout 2>/dev/null || true)"
-    if [[ "$layout_meta" == "managed_two_pane" || -z "$layout_meta" ]]; then
-      tmux select-layout -t "$window_id" even-horizontal >/dev/null 2>&1 || true
-    fi
-  fi
-fi
