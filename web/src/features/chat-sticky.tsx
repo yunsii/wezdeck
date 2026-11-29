@@ -7,8 +7,8 @@
 // it never moves the thread.
 import { useLingui } from '@lingui/react/macro'
 import { CornerLeftUp } from 'lucide-react'
-import { m } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { m, useMotionValue } from 'motion/react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { trace } from '#/lib/client-trace'
 import { DURATION, EASE } from '#/lib/motion'
@@ -22,7 +22,7 @@ import { Button } from '#/components/ui/button'
 export const BAR = 52
 const NEAR_BOTTOM = 48
 const STICKY_HYSTERESIS = 4
-const STICKY_COVER = BAR + STICKY_HYSTERESIS
+const HANDOFF_RANGE = 16
 const JUMP_TIMEOUT_MS = 1_600
 const reducedMotion = () =>
   matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -51,6 +51,8 @@ export function StickyPrompt({
   const measuredOwner = useRef<number | null>(null)
   const jumpTarget = useRef<number | null>(null)
   const stopJump = useRef<(() => void) | null>(null)
+  const jumpFocus = useRef<HTMLElement | null>(null)
+  const handoffLift = useMotionValue(0)
   const wide = useIsWidePhoneFirst()
   const followingRef = useRef(following)
   followingRef.current = following
@@ -63,6 +65,7 @@ export function StickyPrompt({
     let frame = 0
     const publish = (next: number | null) => {
       if (next === measuredOwner.current) return
+      handoffLift.set(0)
       const previous = measuredOwner.current
       measuredOwner.current = next
       setOwner(next)
@@ -88,9 +91,14 @@ export function StickyPrompt({
       const at = found ? Number(found.dataset.userAt) : null
       const threshold =
         at === measuredOwner.current
-          ? pinTop + STICKY_COVER
+          ? line + STICKY_HYSTERESIS
           : line - STICKY_HYSTERESIS
       const bottom = found?.getBoundingClientRect().bottom ?? Infinity
+      if (at !== null && at === measuredOwner.current && !reducedMotion()) {
+        const progress =
+          1 - Math.max(0, Math.min(1, (threshold - bottom) / HANDOFF_RANGE))
+        handoffLift.set(-6 * progress)
+      }
       publish(bottom <= threshold ? at : null)
     }
     const onScroll = () => {
@@ -103,13 +111,31 @@ export function StickyPrompt({
       cancelAnimationFrame(frame)
     }
     // re-measure when the thread changes, pin state flips, or wide scroller swaps
-  }, [end, messages.length, start, following, wide])
+  }, [end, messages.length, start, following, wide, handoffLift])
 
   useEffect(() => () => stopJump.current?.(), [])
 
   const message =
     owner === null || following ? undefined : messages[owner - start]
   const text = message ? typedText(message.text).replace(/\s+/g, ' ') : ''
+  const visibleOwner = text ? owner : null
+
+  useLayoutEffect(() => {
+    if (visibleOwner === null) {
+      const node = jumpFocus.current
+      jumpFocus.current = null
+      if (node?.isConnected) {
+        node.tabIndex = -1
+        node.focus({ preventScroll: true })
+      }
+      return
+    }
+    const original = end.current
+      ?.closest('.overflow-y-auto')
+      ?.querySelector(`[data-user-at="${visibleOwner}"]`)
+    original?.setAttribute('data-sticky-source', '')
+    return () => original?.removeAttribute('data-sticky-source')
+  }, [end, messages, visibleOwner])
 
   const jump = (keyboard: boolean) => {
     if (owner === null) return
@@ -118,6 +144,7 @@ export function StickyPrompt({
     if (!el || !node) return
     stopJump.current?.()
     jumpTarget.current = owner
+    handoffLift.set(0)
     const pinTop = box.current?.getBoundingClientRect().top ?? 0
     const top = Math.max(
       0,
@@ -140,10 +167,7 @@ export function StickyPrompt({
         setOwner(null)
         node.classList.add('chat-flash')
         setTimeout(() => node.classList.remove('chat-flash'), 1_400)
-        if (keyboard) {
-          node.tabIndex = -1
-          node.focus({ preventScroll: true })
-        }
+        if (keyboard) jumpFocus.current = node
       }
       trace('chat-jump-prompt', {
         at: owner,
@@ -194,10 +218,9 @@ export function StickyPrompt({
       className="sticky top-[calc(env(safe-area-inset-top)+var(--session-head,0px))] z-20 -mb-2 h-0 md:top-0"
     >
       {text ? (
-        // Cover through the retention threshold, including the strip below the button.
-        <div
-          className="absolute inset-x-0 top-0 bg-brand-deck pt-1"
-          style={{ height: STICKY_COVER }}
+        <m.div
+          className="absolute inset-x-0 top-0 pt-1"
+          style={{ y: handoffLift }}
         >
           <Button
             variant="plain"
@@ -225,7 +248,7 @@ export function StickyPrompt({
               {text}
             </m.span>
           </Button>
-        </div>
+        </m.div>
       ) : null}
     </div>
   )

@@ -128,26 +128,22 @@ describe('Opening a session lands on a long latest reply only when newly done', 
           (node) => getComputedStyle(node.parentElement!).opacity,
         ),
       ).toBe('1')
-      const cover = await sticky.evaluate((node) => {
-        const button = node.getBoundingClientRect()
-        const mask = node.parentElement!
-        const maskBox = mask.getBoundingClientRect()
-        const beneath = document.elementFromPoint(
-          button.left + button.width / 2,
-          button.bottom + 8,
-        )
-        return {
-          height: maskBox.height,
-          hit: beneath === mask,
-        }
-      })
-      expect(cover.height).toBe(56)
-      expect(cover.hit).toBe(true)
+      const original = demo.locator('[data-user-at][data-sticky-source]')
+      expect(await original.count()).toBe(1)
+      expect(
+        await original.evaluate((node) => getComputedStyle(node).visibility),
+      ).toBe('hidden')
+      expect(
+        await sticky.evaluate(
+          (node) => getComputedStyle(node.parentElement!).backgroundColor,
+        ),
+      ).toBe('rgba(0, 0, 0, 0)')
       await sticky.focus()
       await page.keyboard.press('Enter')
       const target = demo.locator('[data-user-at].chat-flash')
       await target.waitFor({ timeout: 4_000 })
       expect(await sticky.count()).toBe(0)
+      expect(await original.count()).toBe(0)
       const atTarget = await target.evaluate((node) => ({
         focused: node === document.activeElement,
         offset:

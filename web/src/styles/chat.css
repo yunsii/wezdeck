@@ -144,6 +144,11 @@
   animation: chat-settle var(--motion-medium) var(--ease-standard);
 }
 
+/* A pinned summary stands in for its original bubble until handoff. */
+[data-sticky-source] {
+  visibility: hidden;
+}
+
 /* Jumped-to message (sticky prompt): an inset ring that fades out. */
 @keyframes chat-flash {
   0% {
