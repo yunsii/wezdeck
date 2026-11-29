@@ -16,7 +16,7 @@ export function StickyBar({
     <div
       data-testid="sticky-bar"
       className={cn(
-        'sticky top-[env(safe-area-inset-top)] z-20 -mx-[var(--page-x)] -my-1.5 grid gap-3 bg-brand-deck/95 px-[var(--page-x)] py-1.5 backdrop-blur md:top-0 md:mx-0 md:px-0',
+        'glass-surface glass-dense sticky top-[env(safe-area-inset-top)] z-20 -mx-[var(--page-x)] -my-1.5 grid gap-3 bg-brand-deck/95 px-[var(--page-x)] py-1.5 backdrop-blur md:top-0 md:mx-0 md:px-0',
         className,
       )}
     >

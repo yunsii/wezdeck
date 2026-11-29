@@ -12,6 +12,7 @@
 //   {do:"scroll", to:"top"|"bottom"|number}
 //   {do:"wait", ms:800}                    ≤ 10 s
 //   {do:"theme-colors", colors:{"--message-user-bg":"#182730"}}
+//   {do:"theme-material", to:"glass"|"default"}
 //   {do:"layout"}  what overflows the viewport: offending elements with
 //                  their box, font size and text; root font size, text zoom
 //   {do:"sample-list", ms?:1500, selector?:...}
@@ -36,7 +37,7 @@ import {
   trace,
 } from '#/lib/client-trace'
 import { remoteLink } from '#/lib/remote-link'
-import { applyThemeDebug } from '#/lib/theme-debug'
+import { applyThemeDebug, applyThemeMaterial } from '#/lib/theme-debug'
 import { hostRead, hostWrite, readsLocally } from '#/lib/runtime-client'
 
 export { UPDATED_KEY, UPDATED_REASON_KEY }
@@ -330,6 +331,8 @@ async function runStep(
     case 'wait':
       await new Promise((r) => setTimeout(r, Math.min(step.ms ?? 500, 10_000)))
       return { ok: true }
+    case 'theme-material':
+      return applyThemeMaterial(step.to)
     case 'theme-colors':
       return applyThemeDebug(step.colors)
     case 'layout':

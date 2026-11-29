@@ -434,7 +434,7 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
       <nav
         aria-label={t`Sections`}
         className={cn(
-          'tabbar-vt grid grid-cols-3 border-t border-brand-edge bg-[var(--bar-bg)] pt-1.5 pb-[max(env(safe-area-inset-bottom),0.5rem)] backdrop-blur md:hidden',
+          'glass-surface tabbar-vt grid grid-cols-3 border-t border-brand-edge bg-[var(--bar-bg)] pt-1.5 pb-[max(env(safe-area-inset-bottom),0.5rem)] backdrop-blur md:hidden',
           // detail pages are full screen (like a chat): back bar on top, no tabs
           detail && 'hidden',
         )}

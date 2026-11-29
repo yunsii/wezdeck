@@ -1,0 +1,67 @@
+/* The glass treatment sits above the reading surface in both palettes. */
+[data-deck] {
+  --glass-tint: #f2f4ff;
+  --glass-fallback: #f4f5fb;
+  --glass-highlight: rgb(255 255 255 / 0.88);
+  --glass-edge: rgb(95 106 160 / 0.22);
+  --glass-shadow: rgb(42 48 85 / 0.19);
+  --glass-opacity: 70%;
+  --glass-dense-opacity: 86%;
+  --glass-blur: 14px;
+}
+
+html[data-theme='dark'] [data-deck] {
+  --glass-tint: #282b3c;
+  --glass-fallback: #232635;
+  --glass-highlight: rgb(195 200 255 / 0.25);
+  --glass-edge: rgb(177 183 238 / 0.18);
+  --glass-shadow: rgb(0 0 0 / 0.48);
+}
+
+html[data-theme='dark']:where([data-theme-material='glass']) [data-deck] {
+  --submit-button-bg: #9da7ff;
+  --submit-button-text: #15172c;
+}
+
+html[data-theme-material='glass'] .glass-surface {
+  --glass-area-opacity: var(--glass-opacity);
+  background: var(--glass-fallback);
+  border-color: var(--glass-edge);
+  box-shadow:
+    inset 0 1px var(--glass-highlight),
+    0 4px 16px -9px var(--glass-shadow);
+  backdrop-filter: none;
+}
+
+html[data-theme-material='glass'] .glass-dense {
+  --glass-area-opacity: var(--glass-dense-opacity);
+}
+
+html[data-theme-material='glass'] .tabbar-vt {
+  border-radius: 1.25rem 1.25rem 0 0;
+}
+
+html[data-theme-material='glass'] .glass-composer {
+  border-radius: 1.25rem 1.25rem 0 0;
+  box-shadow:
+    inset 0 1px var(--glass-highlight),
+    0 -7px 20px -13px var(--glass-shadow);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  html[data-theme-material='glass'] .glass-surface {
+    background: color-mix(
+      in srgb,
+      var(--glass-tint) var(--glass-area-opacity),
+      transparent
+    );
+    backdrop-filter: blur(var(--glass-blur));
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html[data-theme-material='glass'] .glass-surface {
+    background: var(--glass-fallback);
+    backdrop-filter: none;
+  }
+}

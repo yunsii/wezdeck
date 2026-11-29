@@ -11,6 +11,7 @@
 @import './styles/tokens.css';
 @import './styles/base.css';
 @import './styles/deck.css';
+@import './styles/glass.css';
 @import './styles/chat.css';
 @import './styles/motion.css';
 @import './styles/scrollbar.css';

@@ -76,7 +76,7 @@ export function PwaBoot() {
         toastOptions={{
           unstyled: true,
           classNames: {
-            toast: 'deck-toast',
+            toast: 'deck-toast glass-surface glass-dense',
             title: 'deck-toast-title',
             description: 'deck-toast-description',
             actionButton: 'deck-toast-action',

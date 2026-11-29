@@ -73,3 +73,21 @@ export function applyThemeDebug(colors: unknown) {
     ),
   }
 }
+
+export function applyThemeMaterial(material: unknown) {
+  if (material !== 'glass' && material !== 'default')
+    return { skipped: 'unknown theme material' }
+  if (document.visibilityState !== 'visible') return { skipped: 'page hidden' }
+
+  const root = document.documentElement
+  if (material === 'glass') root.dataset.themeMaterial = material
+  else delete root.dataset.themeMaterial
+
+  return {
+    ok: true,
+    material,
+    reducedTransparency: matchMedia('(prefers-reduced-transparency: reduce)')
+      .matches,
+    blurSupported: CSS.supports('backdrop-filter', 'blur(1px)'),
+  }
+}

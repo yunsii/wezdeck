@@ -271,7 +271,7 @@ export function SessionHeader({
     <header
       ref={head}
       data-testid="session-header"
-      className="sticky top-[env(safe-area-inset-top)] z-30 -mx-2.5 -mt-1 grid gap-1.5 border-b border-brand-edge bg-brand-deck px-2.5 py-1.5 md:relative md:mx-0 md:mt-0 md:shrink-0 md:px-[var(--page-x)]"
+      className="glass-surface glass-dense sticky top-[env(safe-area-inset-top)] z-30 -mx-2.5 -mt-1 grid gap-1.5 border-b border-brand-edge bg-brand-deck px-2.5 py-1.5 md:relative md:mx-0 md:mt-0 md:shrink-0 md:px-[var(--page-x)]"
     >
       <div className="flex min-w-0 items-center gap-1">
         {/* the list sits beside the conversation on a wide screen */}
