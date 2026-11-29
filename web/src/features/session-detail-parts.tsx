@@ -1,6 +1,7 @@
 // Presentational sub-sections of SessionDetail, kept separate so
 // console-sessions.tsx stays focused on state wiring.
 import { useLingui } from '@lingui/react/macro'
+import { NoticeIcon } from '#/components/ui/notice-icon'
 import { Link } from '@tanstack/react-router'
 import type { RefObject } from 'react'
 
@@ -10,7 +11,10 @@ import { StickyPrompt } from './chat-sticky'
 import { ChatThread } from './chat-thread'
 import type { Message } from './chat-thread'
 import { ErrorLine } from './session-composer'
-import { SessionInputUnavailable } from './session-detail-notices'
+import {
+  SessionInputUnavailable,
+  SessionStaleNotice,
+} from './session-detail-notices'
 import type { Detail } from './session-detail-types'
 import { PromptPanels } from './session-elicitation'
 import type { PromptResolveFn } from './session-elicitation'
@@ -66,14 +70,7 @@ export function SessionComposerNotices({
   return (
     <>
       {stale && data ? (
-        <p
-          role="status"
-          data-testid="session-stale"
-          className="rounded-xl bg-brand-waiting/10 px-3 py-1.5 text-meta text-brand-text"
-        >
-          {t`Can't get the latest from the host, showing ${staleAt}:`}{' '}
-          {detailError?.message ?? t`this device is offline`}
-        </p>
+        <SessionStaleNotice staleAt={staleAt} message={detailError?.message} />
       ) : null}
       <SessionSubagents agents={data?.subagents} />
       {deferredError ? (
@@ -190,11 +187,9 @@ export function SessionThreadBody({
         aria-live="polite"
       >
         {detailError && !data ? (
-          <p
-            role="status"
-            className="rounded-xl bg-brand-waiting/10 px-3 py-2 text-body"
-          >
-            {String(detailError.message)}
+          <p role="status" className="deck-notice">
+            <NoticeIcon tone="warning" />
+            <span className="min-w-0 break-words">{detailError.message}</span>
           </p>
         ) : null}
         {messages.length || pending.length ? (

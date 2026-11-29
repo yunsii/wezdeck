@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro'
+import { NoticeIcon } from '#/components/ui/notice-icon'
 import { useQueryClient } from '@tanstack/react-query'
 import type { QueryClient, QueryKey } from '@tanstack/react-query'
-import { RefreshCw } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
@@ -185,15 +185,17 @@ export function ForegroundSyncNotice({
           aria-live="polite"
           className="pointer-events-none absolute inset-x-0 top-[calc(100%+0.375rem)] z-40 flex justify-center px-2"
         >
-          <span className="inline-flex min-h-7 max-w-full items-center gap-1.5 border border-brand-edge bg-brand-deck px-2.5 text-meta text-brand-muted shadow-sm">
-            <span className="truncate">{text}</span>
-            {notice.phase === 'loading' ? (
-              <RefreshCw
-                size={12}
-                className="shrink-0 animate-spin"
-                aria-hidden
-              />
-            ) : null}
+          <span className="deck-notice deck-notice-floating">
+            <NoticeIcon
+              tone={
+                notice.phase === 'loading'
+                  ? 'syncing'
+                  : notice.phase === 'failed'
+                    ? 'warning'
+                    : 'success'
+              }
+            />
+            <span className="min-w-0 truncate">{text}</span>
           </span>
         </m.div>
       ) : null}

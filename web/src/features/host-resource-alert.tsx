@@ -1,7 +1,8 @@
 import { useLingui } from '@lingui/react/macro'
+import { NoticeIcon } from '#/components/ui/notice-icon'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { AlertTriangle, ArrowRight, CircleHelp } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 
 import { trace } from '#/lib/client-trace'
@@ -68,18 +69,18 @@ export function HostResourceAlert() {
   }, [signature, alerts.length])
   if (!offline && !primary) return null
   const critical = !offline && primary?.level === 'crit'
-  const color = critical
-    ? 'border-brand-error/40 bg-brand-error/15 text-brand-error'
-    : primary?.level === 'warn'
-      ? 'border-brand-waiting/40 bg-brand-waiting/15 text-brand-text'
-      : 'border-brand-edge bg-brand-surface text-brand-label'
+  const tone = critical
+    ? 'error'
+    : offline || primary?.level === 'warn'
+      ? 'warning'
+      : 'info'
   return (
     <div
       role="region"
       aria-label={t`Host resource status`}
       data-testid="global-resource-alert"
       data-level={offline ? 'offline' : primary?.level}
-      className={`flex min-h-11 min-w-0 items-center gap-2 border-t px-3 text-caption ${color}`}
+      className="deck-notice deck-notice-banner"
     >
       <span
         key={signature}
@@ -94,11 +95,7 @@ export function HostResourceAlert() {
               ? t`Host resource warning`
               : t`Resource monitor is stale`}
       </span>
-      {offline || primary?.level === 'unknown' ? (
-        <CircleHelp size={17} aria-hidden className="shrink-0" />
-      ) : (
-        <AlertTriangle size={17} aria-hidden className="shrink-0" />
-      )}
+      <NoticeIcon tone={tone} />
       <span className="min-w-0 flex-1 truncate">
         {offline
           ? t`Host connection interrupted`
@@ -113,7 +110,7 @@ export function HostResourceAlert() {
           locale: locale === 'en' ? undefined : locale,
           page: offline ? 'connection' : 'host',
         }}
-        className="inline-flex min-h-10 shrink-0 items-center gap-1 font-medium outline-none focus-visible:ring-2 focus-visible:ring-brand-running"
+        className="deck-notice-action inline-flex min-h-10 shrink-0 items-center gap-1 font-medium outline-none focus-visible:ring-2 focus-visible:ring-brand-running"
       >
         {offline ? t`View connection` : t`View host`}
         <ArrowRight size={15} aria-hidden />

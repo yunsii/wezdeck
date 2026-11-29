@@ -880,9 +880,7 @@ msgstr "缓存命中"
 msgid "cache hit {hit}%"
 msgstr "缓存命中 {hit}%"
 
-#: src/features/session-composer.tsx:328
-#: src/features/session-detail-notices.tsx:19
-#: src/features/session-detail-parts.tsx:74
+#: src/features/session-detail-notices.tsx:18
 msgid "Can't get the latest from the host, showing {staleAt}:"
 msgstr "暂时拿不到最新内容，显示的是 {staleAt} 的内容："
 
@@ -1253,7 +1251,7 @@ msgstr "控制台"
 msgid "Console ({origin})"
 msgstr "控制台（{origin}）"
 
-#: src/features/console-shell.tsx:358
+#: src/features/console-shell.tsx:359
 msgid "Console navigation"
 msgstr "控制台导航"
 
@@ -1519,7 +1517,7 @@ msgstr "创建未完成，可在上方重试或修改消息后重发。"
 msgid "Critical"
 msgstr "严重"
 
-#: src/features/host-resource-alert.tsx:92
+#: src/features/host-resource-alert.tsx:93
 msgid "Critical host resource pressure"
 msgstr "主机资源严重告警"
 
@@ -1685,7 +1683,7 @@ msgstr "设备授权"
 #: src/features/console-diagnostics.tsx:201
 #: src/features/console-diagnostics.tsx:226
 #: src/features/console-me.tsx:379
-#: src/features/console-shell.tsx:103
+#: src/features/console-shell.tsx:104
 msgid "Diagnostics"
 msgstr "诊断"
 
@@ -2169,8 +2167,8 @@ msgstr "收起初始消息"
 msgid "hit {hit}%"
 msgstr "命中 {hit}%"
 
-#: src/features/host-resource-alert.tsx:90
-#: src/features/host-resource-alert.tsx:104
+#: src/features/host-resource-alert.tsx:91
+#: src/features/host-resource-alert.tsx:101
 #: src/features/me-notifications.tsx:148
 msgid "Host connection interrupted"
 msgstr "主机连接中断"
@@ -2189,11 +2187,11 @@ msgstr "主机健康"
 msgid "Host offline"
 msgstr "主机离线"
 
-#: src/features/host-resource-alert.tsx:79
+#: src/features/host-resource-alert.tsx:80
 msgid "Host resource status"
 msgstr "主机资源状态"
 
-#: src/features/host-resource-alert.tsx:94
+#: src/features/host-resource-alert.tsx:95
 msgid "Host resource warning"
 msgstr "主机资源预警"
 
@@ -3330,9 +3328,9 @@ msgstr "打开仓库外链（快捷键：l）"
 msgid "Open session"
 msgstr "打开会话"
 
-#: src/features/session-composer.tsx:350
+#: src/features/session-composer.tsx:343
 #: src/features/session-detail-notices.tsx:71
-#: src/features/session-detail-parts.tsx:117
+#: src/features/session-detail-parts.tsx:114
 msgid "Open settings"
 msgstr "去设置"
 
@@ -3509,7 +3507,7 @@ msgstr "待处理"
 msgid "Pending messages"
 msgstr "待发送消息"
 
-#: src/features/session-detail-parts.tsx:81
+#: src/features/session-detail-parts.tsx:78
 msgid "Pending messages unavailable: {deferredError}"
 msgstr "暂时无法读取待发送消息：{deferredError}"
 
@@ -3838,7 +3836,7 @@ msgstr "中转请求（Durable Object）"
 msgid "Reload"
 msgstr "刷新"
 
-#: src/features/console-shell.tsx:349
+#: src/features/console-shell.tsx:350
 msgid "Remote"
 msgstr "远程"
 
@@ -4049,8 +4047,8 @@ msgstr "重置时间 {reset}"
 msgid "Resetting the workstation onto the latest main branch…"
 msgstr "正在把工作站重置到最新主分支…"
 
-#: src/features/host-resource-alert.tsx:34
-#: src/features/host-resource-alert.tsx:95
+#: src/features/host-resource-alert.tsx:35
+#: src/features/host-resource-alert.tsx:96
 msgid "Resource monitor is stale"
 msgstr "资源监测已中断"
 
@@ -4115,7 +4113,7 @@ msgstr "正在恢复会话…"
 
 #: src/features/chat-images.tsx:58
 #: src/features/composer-picked.tsx:34
-#: src/features/console-shell.tsx:554
+#: src/features/console-shell.tsx:548
 #: src/features/host-file-sheet.tsx:359
 #: src/features/me-host.tsx:118
 #: src/features/me-terminal.tsx:74
@@ -4442,7 +4440,7 @@ msgstr "搜索能力"
 msgid "Search worktrees"
 msgstr "搜索工作树"
 
-#: src/features/console-shell.tsx:436
+#: src/features/console-shell.tsx:437
 msgid "Sections"
 msgstr "栏目"
 
@@ -4618,7 +4616,7 @@ msgstr "会话标题列表"
 msgid "Sessions"
 msgstr "会话数"
 
-#: src/features/console-shell.tsx:88
+#: src/features/console-shell.tsx:89
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:280
 #: src/features/session-list.tsx:304
@@ -4637,7 +4635,7 @@ msgstr "会话通过远程链接读取，这台设备还没配对。在主机上
 #: src/features/console-me.tsx:481
 #: src/features/console-me.tsx:485
 #: src/features/console-me.tsx:509
-#: src/features/console-shell.tsx:110
+#: src/features/console-shell.tsx:111
 msgid "Settings"
 msgstr "我的"
 
@@ -4718,7 +4716,7 @@ msgstr "能力 · {count}"
 msgid "Skills this agent was given"
 msgstr "这个 agent 加载的能力"
 
-#: src/features/console-shell.tsx:405
+#: src/features/console-shell.tsx:406
 msgid "Skip to content"
 msgstr "跳到内容"
 
@@ -4742,8 +4740,8 @@ msgstr "方案"
 msgid "Some numbers are missing: {missing}"
 msgstr "部分数据没拿到：{missing}"
 
-#: src/features/session-composer.tsx:334
-#: src/features/session-detail-parts.tsx:101
+#: src/features/session-composer.tsx:327
+#: src/features/session-detail-parts.tsx:98
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "终端刚有输入，{retryIn} 秒后自动重发…"
 
@@ -4994,7 +4992,7 @@ msgstr "系统默认不可用"
 msgid "System disk"
 msgstr "系统盘"
 
-#: src/features/host-resource-alert.tsx:24
+#: src/features/host-resource-alert.tsx:25
 msgid "System disk is low: {gib} GiB free"
 msgstr "系统盘空间不足：剩余 {gib} GiB"
 
@@ -5191,7 +5189,7 @@ msgstr "当前浏览器不支持 Web Push 通知。"
 
 #: src/features/console-me.tsx:67
 #: src/features/console-me.tsx:286
-#: src/features/console-shell.tsx:347
+#: src/features/console-shell.tsx:348
 msgid "This computer"
 msgstr "本机"
 
@@ -5221,9 +5219,7 @@ msgstr "这台设备还没获批（我的 › 设备授权）。"
 msgid "This device is not paired. On the host run scripts/dev/install-remote-relay.sh --pair and scan the code."
 msgstr "这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair 后扫码。"
 
-#: src/features/session-composer.tsx:329
-#: src/features/session-detail-notices.tsx:20
-#: src/features/session-detail-parts.tsx:75
+#: src/features/session-detail-notices.tsx:19
 msgid "this device is offline"
 msgstr "这台设备当前离线"
 
@@ -5239,7 +5235,7 @@ msgstr "这是最后一条会话，工作树还有本地改动。可以点击上
 msgid "This list of shortcuts"
 msgstr "打开这份快捷键说明"
 
-#: src/features/console-shell.tsx:549
+#: src/features/console-shell.tsx:543
 msgid "This page hit a rendering error. The rest of the console is still available."
 msgstr "这一页渲染出错了。控制台的其余部分仍然可用。"
 
@@ -5298,7 +5294,7 @@ msgstr "已创建工单 {ticketId}（AI 正在后台整理）"
 #: src/features/collab-top-bar.tsx:93
 #: src/features/collab-top-bar.tsx:94
 #: src/features/console-activity.tsx:226
-#: src/features/console-shell.tsx:98
+#: src/features/console-shell.tsx:99
 msgid "Ticket activity"
 msgstr "工单动态"
 
@@ -5340,7 +5336,7 @@ msgstr "工单等你回复"
 #: src/features/console-activity.tsx:222
 #: src/features/console-activity.tsx:233
 #: src/features/console-collab.tsx:117
-#: src/features/console-shell.tsx:93
+#: src/features/console-shell.tsx:94
 #: src/features/landing-page.tsx:107
 msgid "Tickets"
 msgstr "工单"
@@ -5389,7 +5385,7 @@ msgstr "标题来源"
 msgid "Title unlocked; auto-titling will resume."
 msgstr "已解除锁定，后续将恢复自动更新标题。"
 
-#: src/features/session-composer.tsx:30
+#: src/features/session-composer.tsx:32
 msgid "tmux blocked keyboard input because its client is read-only. If your message is already in the terminal input, check it before retrying."
 msgstr "tmux 客户端处于只读模式，提交按键被拒绝。重试前请检查终端输入框是否已粘贴这条消息。"
 
@@ -5486,7 +5482,7 @@ msgstr "第 {turns} 轮"
 msgid "Turn finished: review before sending"
 msgstr "本轮已完成，请确认后发送"
 
-#: src/features/session-detail-parts.tsx:96
+#: src/features/session-detail-parts.tsx:93
 #: src/features/session-send.ts:391
 msgid "Turn interrupted"
 msgstr "已中断"
@@ -5675,11 +5671,11 @@ msgstr "经 {handler}"
 msgid "via {handlerRepo}"
 msgstr "经 {handlerRepo}"
 
-#: src/features/host-resource-alert.tsx:118
+#: src/features/host-resource-alert.tsx:115
 msgid "View connection"
 msgstr "查看连接"
 
-#: src/features/host-resource-alert.tsx:118
+#: src/features/host-resource-alert.tsx:115
 msgid "View host"
 msgstr "查看本机"
 
@@ -5866,11 +5862,11 @@ msgstr "WebRTC：{note}"
 msgid "WebSocket relay"
 msgstr "WebSocket 中转"
 
-#: src/features/console-shell.tsx:344
-#: src/features/console-shell.tsx:347
-#: src/features/console-shell.tsx:349
+#: src/features/console-shell.tsx:345
+#: src/features/console-shell.tsx:348
 #: src/features/console-shell.tsx:350
-#: src/features/console-shell.tsx:499
+#: src/features/console-shell.tsx:351
+#: src/features/console-shell.tsx:500
 #: src/features/session-skills.tsx:45
 msgid "WezDeck"
 msgstr "WezDeck"
@@ -6041,7 +6037,7 @@ msgstr "WSL 通道"
 msgid "WSL CPU load"
 msgstr "WSL CPU 负载"
 
-#: src/features/host-resource-alert.tsx:32
+#: src/features/host-resource-alert.tsx:33
 msgid "WSL CPU load: {load} / {cpus}"
 msgstr "WSL CPU 负载：{load} / {cpus}"
 
@@ -6050,7 +6046,7 @@ msgstr "WSL CPU 负载：{load} / {cpus}"
 msgid "WSL disk"
 msgstr "WSL 磁盘"
 
-#: src/features/host-resource-alert.tsx:26
+#: src/features/host-resource-alert.tsx:27
 msgid "WSL disk is low: {gib} GiB free"
 msgstr "WSL 磁盘空间不足：剩余 {gib} GiB"
 
@@ -6058,7 +6054,7 @@ msgstr "WSL 磁盘空间不足：剩余 {gib} GiB"
 msgid "WSL memory"
 msgstr "WSL 内存"
 
-#: src/features/host-resource-alert.tsx:28
+#: src/features/host-resource-alert.tsx:29
 msgid "WSL memory pressure: {pct}% used"
 msgstr "WSL 内存压力：已用 {pct}%"
 
@@ -6074,7 +6070,7 @@ msgstr "WSL 中转"
 #~ msgid "WSL swap"
 #~ msgstr "WSL 交换空间"
 
-#: src/features/host-resource-alert.tsx:30
+#: src/features/host-resource-alert.tsx:31
 msgid "WSL swap pressure: {pct}% used"
 msgstr "WSL 交换空间压力：已用 {pct}%"
 

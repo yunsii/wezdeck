@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
+import { NoticeIcon } from '#/components/ui/notice-icon'
 import { useEffect } from 'react'
-import { CircleAlert } from 'lucide-react'
 import { Toaster, toast } from 'sonner'
 
 import {
@@ -69,10 +69,11 @@ export function PwaBoot() {
         mobileOffset={{ top: TOAST_TOP }}
         theme={mode === 'system' ? 'system' : mode}
         icons={{
-          error: <CircleAlert size={16} className="text-brand-error" />,
+          error: <NoticeIcon tone="error" />,
+          warning: <NoticeIcon tone="warning" />,
+          success: <NoticeIcon tone="success" />,
+          info: <NoticeIcon tone="info" />,
         }}
-        // the deck's own look (styles/deck.css .deck-toast): an ink card
-        // like the user's message, flat, its action a pill
         toastOptions={{
           unstyled: true,
           classNames: {

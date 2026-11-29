@@ -164,7 +164,8 @@ describe.runIf(stack)('Global host resource alert', () => {
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       ).toBe(true)
-      await alert.getByRole('link').click()
+      await alert.getByRole('link').focus()
+      await page.keyboard.press('Enter')
       await page.waitForURL('**/zh/console/me/host')
       await alert.waitFor()
       await assertUsedMeters(page)

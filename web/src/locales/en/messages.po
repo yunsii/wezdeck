@@ -880,9 +880,7 @@ msgstr "Cache hit"
 msgid "cache hit {hit}%"
 msgstr "cache hit {hit}%"
 
-#: src/features/session-composer.tsx:328
-#: src/features/session-detail-notices.tsx:19
-#: src/features/session-detail-parts.tsx:74
+#: src/features/session-detail-notices.tsx:18
 msgid "Can't get the latest from the host, showing {staleAt}:"
 msgstr "Can't get the latest from the host, showing {staleAt}:"
 
@@ -1253,7 +1251,7 @@ msgstr "Console"
 msgid "Console ({origin})"
 msgstr "Console ({origin})"
 
-#: src/features/console-shell.tsx:358
+#: src/features/console-shell.tsx:359
 msgid "Console navigation"
 msgstr "Console navigation"
 
@@ -1519,7 +1517,7 @@ msgstr "Creation did not finish. Retry or edit your message above."
 msgid "Critical"
 msgstr "Critical"
 
-#: src/features/host-resource-alert.tsx:92
+#: src/features/host-resource-alert.tsx:93
 msgid "Critical host resource pressure"
 msgstr "Critical host resource pressure"
 
@@ -1685,7 +1683,7 @@ msgstr "Device access"
 #: src/features/console-diagnostics.tsx:201
 #: src/features/console-diagnostics.tsx:226
 #: src/features/console-me.tsx:379
-#: src/features/console-shell.tsx:103
+#: src/features/console-shell.tsx:104
 msgid "Diagnostics"
 msgstr "Diagnostics"
 
@@ -2169,8 +2167,8 @@ msgstr "Hide initial prompt"
 msgid "hit {hit}%"
 msgstr "hit {hit}%"
 
-#: src/features/host-resource-alert.tsx:90
-#: src/features/host-resource-alert.tsx:104
+#: src/features/host-resource-alert.tsx:91
+#: src/features/host-resource-alert.tsx:101
 #: src/features/me-notifications.tsx:148
 msgid "Host connection interrupted"
 msgstr "Host connection interrupted"
@@ -2189,11 +2187,11 @@ msgstr "Host health"
 msgid "Host offline"
 msgstr "Host offline"
 
-#: src/features/host-resource-alert.tsx:79
+#: src/features/host-resource-alert.tsx:80
 msgid "Host resource status"
 msgstr "Host resource status"
 
-#: src/features/host-resource-alert.tsx:94
+#: src/features/host-resource-alert.tsx:95
 msgid "Host resource warning"
 msgstr "Host resource warning"
 
@@ -3330,9 +3328,9 @@ msgstr "Open repository links (key: l)"
 msgid "Open session"
 msgstr "Open session"
 
-#: src/features/session-composer.tsx:350
+#: src/features/session-composer.tsx:343
 #: src/features/session-detail-notices.tsx:71
-#: src/features/session-detail-parts.tsx:117
+#: src/features/session-detail-parts.tsx:114
 msgid "Open settings"
 msgstr "Open settings"
 
@@ -3509,7 +3507,7 @@ msgstr "Pending"
 msgid "Pending messages"
 msgstr "Pending messages"
 
-#: src/features/session-detail-parts.tsx:81
+#: src/features/session-detail-parts.tsx:78
 msgid "Pending messages unavailable: {deferredError}"
 msgstr "Pending messages unavailable: {deferredError}"
 
@@ -3838,7 +3836,7 @@ msgstr "Relay requests (Durable Object)"
 msgid "Reload"
 msgstr "Reload"
 
-#: src/features/console-shell.tsx:349
+#: src/features/console-shell.tsx:350
 msgid "Remote"
 msgstr "Remote"
 
@@ -4049,8 +4047,8 @@ msgstr "Resets {reset}"
 msgid "Resetting the workstation onto the latest main branch…"
 msgstr "Resetting the workstation onto the latest main branch…"
 
-#: src/features/host-resource-alert.tsx:34
-#: src/features/host-resource-alert.tsx:95
+#: src/features/host-resource-alert.tsx:35
+#: src/features/host-resource-alert.tsx:96
 msgid "Resource monitor is stale"
 msgstr "Resource monitor is stale"
 
@@ -4115,7 +4113,7 @@ msgstr "Resuming conversation…"
 
 #: src/features/chat-images.tsx:58
 #: src/features/composer-picked.tsx:34
-#: src/features/console-shell.tsx:554
+#: src/features/console-shell.tsx:548
 #: src/features/host-file-sheet.tsx:359
 #: src/features/me-host.tsx:118
 #: src/features/me-terminal.tsx:74
@@ -4442,7 +4440,7 @@ msgstr "Search skills"
 msgid "Search worktrees"
 msgstr "Search worktrees"
 
-#: src/features/console-shell.tsx:436
+#: src/features/console-shell.tsx:437
 msgid "Sections"
 msgstr "Sections"
 
@@ -4618,7 +4616,7 @@ msgstr "Session titles"
 msgid "Sessions"
 msgstr "Sessions"
 
-#: src/features/console-shell.tsx:88
+#: src/features/console-shell.tsx:89
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:280
 #: src/features/session-list.tsx:304
@@ -4637,7 +4635,7 @@ msgstr "Sessions come over the remote link, and this device is not paired yet. O
 #: src/features/console-me.tsx:481
 #: src/features/console-me.tsx:485
 #: src/features/console-me.tsx:509
-#: src/features/console-shell.tsx:110
+#: src/features/console-shell.tsx:111
 msgid "Settings"
 msgstr "Settings"
 
@@ -4718,7 +4716,7 @@ msgstr "Skills · {count}"
 msgid "Skills this agent was given"
 msgstr "Skills this agent was given"
 
-#: src/features/console-shell.tsx:405
+#: src/features/console-shell.tsx:406
 msgid "Skip to content"
 msgstr "Skip to content"
 
@@ -4742,8 +4740,8 @@ msgstr "Solution"
 msgid "Some numbers are missing: {missing}"
 msgstr "Some numbers are missing: {missing}"
 
-#: src/features/session-composer.tsx:334
-#: src/features/session-detail-parts.tsx:101
+#: src/features/session-composer.tsx:327
+#: src/features/session-detail-parts.tsx:98
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "Someone just used the desk; sending in {retryIn}s…"
 
@@ -4994,7 +4992,7 @@ msgstr "System default unavailable"
 msgid "System disk"
 msgstr "System disk"
 
-#: src/features/host-resource-alert.tsx:24
+#: src/features/host-resource-alert.tsx:25
 msgid "System disk is low: {gib} GiB free"
 msgstr "System disk is low: {gib} GiB free"
 
@@ -5191,7 +5189,7 @@ msgstr "This browser does not support Web Push notifications."
 
 #: src/features/console-me.tsx:67
 #: src/features/console-me.tsx:286
-#: src/features/console-shell.tsx:347
+#: src/features/console-shell.tsx:348
 msgid "This computer"
 msgstr "This computer"
 
@@ -5221,9 +5219,7 @@ msgstr "This device is not approved yet (Settings › Device access)."
 msgid "This device is not paired. On the host run scripts/dev/install-remote-relay.sh --pair and scan the code."
 msgstr "This device is not paired. On the host run scripts/dev/install-remote-relay.sh --pair and scan the code."
 
-#: src/features/session-composer.tsx:329
-#: src/features/session-detail-notices.tsx:20
-#: src/features/session-detail-parts.tsx:75
+#: src/features/session-detail-notices.tsx:19
 msgid "this device is offline"
 msgstr "this device is offline"
 
@@ -5239,7 +5235,7 @@ msgstr "This is the last session and the worktree has local changes. Inspect Git
 msgid "This list of shortcuts"
 msgstr "This list of shortcuts"
 
-#: src/features/console-shell.tsx:549
+#: src/features/console-shell.tsx:543
 msgid "This page hit a rendering error. The rest of the console is still available."
 msgstr "This page hit a rendering error. The rest of the console is still available."
 
@@ -5298,7 +5294,7 @@ msgstr "Ticket {ticketId} created (AI structuring in background)"
 #: src/features/collab-top-bar.tsx:93
 #: src/features/collab-top-bar.tsx:94
 #: src/features/console-activity.tsx:226
-#: src/features/console-shell.tsx:98
+#: src/features/console-shell.tsx:99
 msgid "Ticket activity"
 msgstr "Ticket activity"
 
@@ -5340,7 +5336,7 @@ msgstr "Ticket waiting on you"
 #: src/features/console-activity.tsx:222
 #: src/features/console-activity.tsx:233
 #: src/features/console-collab.tsx:117
-#: src/features/console-shell.tsx:93
+#: src/features/console-shell.tsx:94
 #: src/features/landing-page.tsx:107
 msgid "Tickets"
 msgstr "Tickets"
@@ -5389,7 +5385,7 @@ msgstr "Title source"
 msgid "Title unlocked; auto-titling will resume."
 msgstr "Title unlocked; auto-titling will resume."
 
-#: src/features/session-composer.tsx:30
+#: src/features/session-composer.tsx:32
 msgid "tmux blocked keyboard input because its client is read-only. If your message is already in the terminal input, check it before retrying."
 msgstr "tmux blocked keyboard input because its client is read-only. If your message is already in the terminal input, check it before retrying."
 
@@ -5486,7 +5482,7 @@ msgstr "Turn {turns}"
 msgid "Turn finished: review before sending"
 msgstr "Turn finished: review before sending"
 
-#: src/features/session-detail-parts.tsx:96
+#: src/features/session-detail-parts.tsx:93
 #: src/features/session-send.ts:391
 msgid "Turn interrupted"
 msgstr "Turn interrupted"
@@ -5675,11 +5671,11 @@ msgstr "via {handler}"
 msgid "via {handlerRepo}"
 msgstr "via {handlerRepo}"
 
-#: src/features/host-resource-alert.tsx:118
+#: src/features/host-resource-alert.tsx:115
 msgid "View connection"
 msgstr "View connection"
 
-#: src/features/host-resource-alert.tsx:118
+#: src/features/host-resource-alert.tsx:115
 msgid "View host"
 msgstr "View host"
 
@@ -5866,11 +5862,11 @@ msgstr "WebRTC: {note}"
 msgid "WebSocket relay"
 msgstr "WebSocket relay"
 
-#: src/features/console-shell.tsx:344
-#: src/features/console-shell.tsx:347
-#: src/features/console-shell.tsx:349
+#: src/features/console-shell.tsx:345
+#: src/features/console-shell.tsx:348
 #: src/features/console-shell.tsx:350
-#: src/features/console-shell.tsx:499
+#: src/features/console-shell.tsx:351
+#: src/features/console-shell.tsx:500
 #: src/features/session-skills.tsx:45
 msgid "WezDeck"
 msgstr "WezDeck"
@@ -6041,7 +6037,7 @@ msgstr "WSL bridge"
 msgid "WSL CPU load"
 msgstr "WSL CPU load"
 
-#: src/features/host-resource-alert.tsx:32
+#: src/features/host-resource-alert.tsx:33
 msgid "WSL CPU load: {load} / {cpus}"
 msgstr "WSL CPU load: {load} / {cpus}"
 
@@ -6050,7 +6046,7 @@ msgstr "WSL CPU load: {load} / {cpus}"
 msgid "WSL disk"
 msgstr "WSL disk"
 
-#: src/features/host-resource-alert.tsx:26
+#: src/features/host-resource-alert.tsx:27
 msgid "WSL disk is low: {gib} GiB free"
 msgstr "WSL disk is low: {gib} GiB free"
 
@@ -6058,7 +6054,7 @@ msgstr "WSL disk is low: {gib} GiB free"
 msgid "WSL memory"
 msgstr "WSL memory"
 
-#: src/features/host-resource-alert.tsx:28
+#: src/features/host-resource-alert.tsx:29
 msgid "WSL memory pressure: {pct}% used"
 msgstr "WSL memory pressure: {pct}% used"
 
@@ -6074,7 +6070,7 @@ msgstr "WSL relay"
 #~ msgid "WSL swap"
 #~ msgstr "WSL swap"
 
-#: src/features/host-resource-alert.tsx:30
+#: src/features/host-resource-alert.tsx:31
 msgid "WSL swap pressure: {pct}% used"
 msgstr "WSL swap pressure: {pct}% used"
 

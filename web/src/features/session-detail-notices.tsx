@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro'
+import { NoticeIcon } from '#/components/ui/notice-icon'
 import { Link } from '@tanstack/react-router'
 import { Button } from '#/components/ui/button'
 
@@ -11,13 +12,12 @@ export function SessionStaleNotice({
 }) {
   const { t } = useLingui()
   return (
-    <p
-      role="status"
-      data-testid="session-stale"
-      className="rounded-xl bg-brand-waiting/10 px-3 py-1.5 text-meta text-brand-text"
-    >
-      {t`Can't get the latest from the host, showing ${staleAt}:`}{' '}
-      {message ?? t`this device is offline`}
+    <p role="status" data-testid="session-stale" className="deck-notice">
+      <NoticeIcon tone="warning" />
+      <span className="min-w-0 break-words">
+        {t`Can't get the latest from the host, showing ${staleAt}:`}{' '}
+        {message ?? t`this device is offline`}
+      </span>
     </p>
   )
 }

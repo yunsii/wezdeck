@@ -53,7 +53,7 @@ describe('Toasts', () => {
     ).toBe('none')
     await page.locator('[data-toast-kind=error]').click()
     await expect
-      .poll(() => page.locator('[data-sonner-toast] .text-brand-error').count())
+      .poll(() => page.locator('[data-sonner-toast] [data-tone=error]').count())
       .toBeGreaterThan(0)
     await context.close()
   })

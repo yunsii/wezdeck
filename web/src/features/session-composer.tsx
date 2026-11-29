@@ -2,6 +2,8 @@
 // session-specific slash commands, skill completion, diagnostics registration,
 // and the ＋ tools sheet (images, commands, skills, sent history, clear).
 import { useLingui } from '@lingui/react/macro'
+import { SessionStaleNotice } from './session-detail-notices'
+import { NoticeIcon } from '#/components/ui/notice-icon'
 import { Link } from '@tanstack/react-router'
 import { Check, Copy, Timer, UserRoundCheck } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -40,10 +42,8 @@ export function ErrorLine({ message }: { message: string }) {
     }
   }
   return (
-    <p
-      role="alert"
-      className="flex items-start gap-2 text-meta text-brand-error"
-    >
+    <p role="alert" className="deck-notice deck-notice-detail">
+      <NoticeIcon tone="error" />
       <span className="min-w-0 flex-1 break-words select-text">
         {displayMessage}
       </span>
@@ -52,7 +52,7 @@ export function ErrorLine({ message }: { message: string }) {
         type="button"
         onClick={() => void copy()}
         aria-label={t`Copy error`}
-        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-surface px-2 py-0.5 text-brand-muted"
+        className="deck-notice-action inline-flex shrink-0 items-center gap-1"
       >
         {copied ? (
           <Check size={12} aria-hidden />
@@ -320,14 +320,7 @@ export function SessionComposerNotice({
   return (
     <>
       {stale ? (
-        <p
-          role="status"
-          data-testid="session-stale"
-          className="rounded-xl bg-brand-waiting/10 px-3 py-1.5 text-meta text-brand-text"
-        >
-          {t`Can't get the latest from the host, showing ${staleAt}:`}{' '}
-          {staleMessage ?? t`this device is offline`}
-        </p>
+        <SessionStaleNotice staleAt={staleAt} message={staleMessage} />
       ) : null}
       {retryIn && !readOnly ? (
         <p role="status" className="text-meta text-brand-muted">
