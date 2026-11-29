@@ -41,16 +41,14 @@ internal sealed class SessionRequestHandler
             }
             catch (Exception ex)
             {
-                // Keep the old event path as a bounded migration fallback. A
-                // stale pane or a missing GUI must not remove the only focus
-                // path while the direct client is being observed.
-                logger.Warn("attention", "terminal client failed; falling back to attention event", new Dictionary<string, string?>
+                logger.Warn("attention", "terminal client failed", new Dictionary<string, string?>
                 {
                     ["trace_id"] = traceId,
                     ["session_id"] = sessionId,
                     ["error"] = ex.Message,
                     ["exception_type"] = ex.GetType().FullName,
                 });
+                throw;
             }
         }
         var jumpPayload = BuildJumpPayload(sessionId, entry, recent, archivedTs, traceId);
