@@ -59,7 +59,7 @@ One line per topic: the trigger words, then the doc. Details live in the doc.
 - Reminders (cron tmux popups, `reminder.sh`, crontab) →
   [`docs/reminders.md`](docs/reminders.md).
 - Phone / Android via OpenClaw, Termux → [`docs/mobile-access.md`](docs/mobile-access.md).
-- Web console PWA (service worker, layouts, navigation, Web Push) →
+- Web console PWA (service worker, layouts, navigation, Web Push, theme variables) →
   [`docs/web-pwa.md`](docs/web-pwa.md); motion spec (tokens, `.list-row`,
   sticky prompt, split switches) → [`docs/web-motion.md`](docs/web-motion.md).
 - Remote web console (`wezdeck.yuns.love`, HostRelay, `wezdeck-wsl relay`,

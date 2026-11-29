@@ -11,6 +11,7 @@
 //       never a write control: nothing inside a <form> or [data-write]
 //   {do:"scroll", to:"top"|"bottom"|number}
 //   {do:"wait", ms:800}                    ≤ 10 s
+//   {do:"theme-colors", colors:{"--message-user-bg":"#182730"}}
 //   {do:"layout"}  what overflows the viewport: offending elements with
 //                  their box, font size and text; root font size, text zoom
 //   {do:"sample-list", ms?:1500, selector?:...}
@@ -35,12 +36,14 @@ import {
   trace,
 } from '#/lib/client-trace'
 import { remoteLink } from '#/lib/remote-link'
+import { applyThemeDebug } from '#/lib/theme-debug'
 import { hostRead, hostWrite, readsLocally } from '#/lib/runtime-client'
 
 export { UPDATED_KEY, UPDATED_REASON_KEY }
 
 type Step = {
   do: string
+  colors?: unknown
   to?: string | number
   text?: string
   selector?: string
@@ -327,6 +330,8 @@ async function runStep(
     case 'wait':
       await new Promise((r) => setTimeout(r, Math.min(step.ms ?? 500, 10_000)))
       return { ok: true }
+    case 'theme-colors':
+      return applyThemeDebug(step.colors)
     case 'layout':
       return layoutReport()
     case 'query':

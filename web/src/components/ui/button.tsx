@@ -23,7 +23,7 @@ const buttonVariants = cva(
         solid:
           'key-press rounded-xl bg-brand-text font-semibold text-brand-deck',
         entry:
-          'key-press rounded-xl bg-(--entry-button-bg) font-semibold text-(color:--entry-button-text)',
+          'key-press rounded-xl bg-(--entry-button-bg) shadow-[inset_0_0_0_1px_var(--entry-button-edge)] font-semibold text-(color:--entry-button-text)',
         submit:
           'key-press rounded-xl bg-(--submit-button-bg) font-semibold text-(color:--submit-button-text)',
         /** a key on the deck surface: options, toolbar chips */

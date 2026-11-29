@@ -25,6 +25,7 @@
   --bar-bg: rgba(255, 255, 255, 0.92);
   --message-user-bg: var(--brand-text);
   --message-user-text: var(--brand-deck);
+  --message-user-edge: transparent;
   --message-agent-bg: var(--brand-surface);
   --message-agent-text: var(--brand-text);
   --toast-bg: var(--brand-text);
@@ -34,6 +35,7 @@
   --toast-action-text: var(--toast-text);
   --entry-button-bg: var(--brand-text);
   --entry-button-text: var(--brand-deck);
+  --entry-button-edge: transparent;
   --submit-button-bg: var(--brand-text);
   --submit-button-text: var(--brand-deck);
   /* agents' own colours (session tags): Claude's clay, OpenAI's green, xAI's
@@ -340,6 +342,14 @@ html[data-theme='dark'] .list-row.row-selected {
   .section-cover {
     top: -32px;
   }
+}
+
+.message-user {
+  background-image: linear-gradient(
+    to right,
+    var(--message-user-edge) 2px,
+    transparent 2px
+  );
 }
 
 /* Toasts (pwa-boot.tsx, sonner unstyled) float on a soft shadow and use a

@@ -206,10 +206,9 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
 
 ## Visual language (2026-11-22, revised)
 
-Chosen on the design canvas (icon 1, theme A): the console is **ink on
-paper** — no brand color in the interface; the only chroma is the status
-lights (● running, ▲ waiting, ✓ shipped, ✕ failed, ○ idle;
-`web/src/components/deck/led.tsx`), so whatever is lit needs attention.
+Use neutral surfaces to organize reading areas. Reserve accents for status, actions and message ownership.
+Define new design colors as semantic CSS variables in `web/src/styles/deck.css` or `tokens.css`, with defaults for both themes, and use the variables in component styles.
+Register tunable console colors in `web/src/lib/theme-debug.ts`. Use the host diagnostics `theme-colors` step on the open dark console, then reload or send an empty color map to restore defaults.
 
 - Icon: a **WD monogram** in round-capped strokes on an ink tile
   (`web/public/brand-icon.svg`; the favicon uses heavier strokes for 16 px).
