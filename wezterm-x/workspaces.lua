@@ -25,8 +25,7 @@ local public_workspaces = {
     },
     items = {},
   },
-  -- config / opensource follow the machine global agent profile as well.
-  -- Per-item `launcher` still overrides a single repo. See docs/workspaces.md.
+  -- The host resolves the repository or system agent at first-open.
   config = {
     defaults = {
       launcher = managed_launcher,

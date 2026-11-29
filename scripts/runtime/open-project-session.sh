@@ -138,6 +138,23 @@ build_primary_shell_command() {
   printf '%s -l' "$quoted_shell"
 }
 
+if [[ -n "$agent_profile" ]]; then
+  # Resolve on the WSL host so a Web repository change also affects the next
+  # WezTerm first-open without regenerating the Windows-side Lua config.
+  # shellcheck disable=SC1091
+  source "$SCRIPT_DIR/worktree/lib/resume-command.sh"
+  wezdeck_repo="${WEZDECK_REPO:-$(repo_root_path)}"
+  resolved_command="$(resolve_managed_primary_command "$wezdeck_repo" "$cwd")"
+  mapfile -t resolved_argv < <(resume_command_split_argv "$resolved_command")
+  if (( ${#resolved_argv[@]} == 0 )); then
+    runtime_log_error workspace "managed agent resolution failed" "cwd=$cwd"
+    exit 1
+  fi
+  set -- "${resolved_argv[@]}"
+  agent_profile="$(resume_command_active_profile "$wezdeck_repo" "$cwd")"
+  runtime_log_info workspace "resolved repository agent" "cwd=$cwd" "profile=$agent_profile"
+fi
+
 primary_shell_command="$(build_primary_shell_command "$@")"
 
 worktree_root="$cwd"

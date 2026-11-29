@@ -385,9 +385,13 @@ msgstr "用于生成标题的本地智能体 CLI"
 msgid "Agent concurrency peak"
 msgstr "智能体并发峰值"
 
-#: src/features/console-me.tsx:248
+#: src/features/console-me.tsx:251
 msgid "Agent defaults"
 msgstr "智能体默认值"
+
+#: src/features/me-repositories.tsx:202
+msgid "Agent for selected repositories"
+msgstr "所选仓库的智能体"
 
 #: src/features/session-info.tsx:65
 msgid "Agent name"
@@ -409,7 +413,7 @@ msgid "Agent turns"
 msgstr "智能体轮次"
 
 #: src/features/console-me.tsx:68
-#: src/features/me-agents.tsx:180
+#: src/features/me-agents.tsx:211
 msgid "Agents"
 msgstr "智能体"
 
@@ -562,6 +566,10 @@ msgstr "外观"
 #: src/features/me-scheduled-tasks.tsx:282
 msgid "Application schedules"
 msgstr "应用内计划"
+
+#: src/features/me-repositories.tsx:221
+msgid "Apply to selected"
+msgstr "应用到所选仓库"
 
 #: src/features/ticket-pipeline.tsx:329
 msgid "Approval"
@@ -723,14 +731,14 @@ msgstr "可用状态与备注"
 
 #: src/components/ui/sheet.tsx:124
 #: src/features/console-collab.tsx:115
-#: src/features/console-me.tsx:439
+#: src/features/console-me.tsx:442
 #: src/features/public-header.tsx:50
 #: src/features/session-worktree-manager.tsx:460
 #: src/features/ticket-header.tsx:81
 msgid "Back"
 msgstr "返回"
 
-#: src/features/me-agents.tsx:244
+#: src/features/me-agents.tsx:275
 msgid "Back to agents"
 msgstr "返回智能体列表"
 
@@ -973,7 +981,7 @@ msgstr "子工单"
 msgid "Children"
 msgstr "子单"
 
-#: src/features/session-new.tsx:312
+#: src/features/session-new.tsx:305
 msgid "Choose an agent"
 msgstr "选择智能体"
 
@@ -1361,8 +1369,8 @@ msgstr "复制引用"
 #: src/features/copy-reference.tsx:127
 #: src/features/me-agent-detail.tsx:350
 #: src/features/me-agent-detail.tsx:351
-#: src/features/me-agents.tsx:87
-#: src/features/me-agents.tsx:88
+#: src/features/me-agents.tsx:90
+#: src/features/me-agents.tsx:91
 #: src/features/session-chat-group.tsx:155
 #: src/features/session-chat-group.tsx:267
 #: src/features/session-chat-row.tsx:65
@@ -1424,7 +1432,7 @@ msgstr "无法复制到剪贴板"
 msgid "Could not create it: {reason}"
 msgstr "创建失败：{reason}"
 
-#: src/features/me-agents.tsx:124
+#: src/features/me-agents.tsx:145
 msgid "Could not read agent profiles."
 msgstr "无法读取智能体配置。"
 
@@ -1432,7 +1440,7 @@ msgstr "无法读取智能体配置。"
 msgid "Could not read auto-title status."
 msgstr "无法读取自动标题状态。"
 
-#: src/features/me-repositories.tsx:137
+#: src/features/me-repositories.tsx:175
 msgid "Could not read repositories."
 msgstr "无法读取仓库列表。"
 
@@ -1560,14 +1568,13 @@ msgstr "决定"
 msgid "Default ({defaultBackend})"
 msgstr "默认 ({defaultBackend})"
 
-#: src/features/me-agents.tsx:140
-#: src/features/me-repositories.tsx:99
+#: src/features/me-repositories.tsx:101
 msgid "Default agent"
 msgstr "默认智能体"
 
 #: src/features/me-agents.tsx:138
-msgid "Default agent for new sessions in this browser"
-msgstr "此浏览器新会话的默认智能体"
+#~ msgid "Default agent for new sessions in this browser"
+#~ msgstr "此浏览器新会话的默认智能体"
 
 #: src/features/session-statusbar.tsx:116
 msgid "Default mode: auto mode is off"
@@ -1657,7 +1664,7 @@ msgstr "设备授权"
 
 #: src/features/console-diagnostics.tsx:201
 #: src/features/console-diagnostics.tsx:226
-#: src/features/console-me.tsx:374
+#: src/features/console-me.tsx:377
 #: src/features/console-shell.tsx:103
 msgid "Diagnostics"
 msgstr "诊断"
@@ -1696,9 +1703,10 @@ msgid "Disable this agent"
 msgstr "停用此 Agent"
 
 #: src/features/me-agent-detail.tsx:340
-#: src/features/me-agents.tsx:63
+#: src/features/me-agents.tsx:66
+#: src/features/me-agents.tsx:186
 #: src/features/me-autotitle.tsx:395
-#: src/features/me-repositories.tsx:34
+#: src/features/me-repositories.tsx:40
 msgid "Disabled"
 msgstr "已停用"
 
@@ -2178,7 +2186,7 @@ msgstr "主机上线于"
 msgid "Host volume available"
 msgstr "宿主卷可用空间"
 
-#: src/features/console-me.tsx:351
+#: src/features/console-me.tsx:354
 #: src/features/landing-page.tsx:70
 #: src/features/landing-page.tsx:153
 #: src/features/public-header.tsx:87
@@ -2545,9 +2553,9 @@ msgstr "正在加载 WSL 任务…"
 #: src/features/console-shared.tsx:212
 #: src/features/console-usage.tsx:106
 #: src/features/host-file-body.tsx:43
-#: src/features/me-agents.tsx:178
+#: src/features/me-agents.tsx:209
 #: src/features/me-autotitle.tsx:331
-#: src/features/me-repositories.tsx:165
+#: src/features/me-repositories.tsx:252
 #: src/features/repo-links.tsx:146
 #: src/features/session-commands.tsx:132
 #: src/features/session-git.tsx:372
@@ -2579,6 +2587,10 @@ msgstr "登录"
 #: src/features/me-notifications.tsx:107
 msgid "Long turn completed"
 msgstr "长任务完成"
+
+#: src/features/me-agents.tsx:169
+msgid "Machine setting"
+msgstr "机器配置"
 
 #: src/features/console-activity.tsx:104
 msgid "made progress"
@@ -2817,7 +2829,7 @@ msgstr "换行"
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:391
 #: src/features/session-new-job.tsx:391
-#: src/features/session-new.tsx:193
+#: src/features/session-new.tsx:189
 msgid "New session"
 msgstr "新会话"
 
@@ -2825,11 +2837,11 @@ msgstr "新会话"
 msgid "New session (a worktree and an agent)"
 msgstr "新会话（新建工作树并启动 agent）"
 
-#: src/features/session-new.tsx:186
+#: src/features/session-new.tsx:182
 msgid "New session (c)"
 msgstr "新会话（c）"
 
-#: src/features/session-new.tsx:334
+#: src/features/session-new.tsx:327
 msgid "New session group"
 msgstr "新会话组"
 
@@ -2845,6 +2857,10 @@ msgstr "在此组新建会话"
 #: src/features/session-info-actions.tsx:137
 msgid "New session title"
 msgstr "新的会话标题"
+
+#: src/features/me-repositories.tsx:185
+msgid "New sessions use each repository's agent, or the system default when none is set."
+msgstr "新会话使用仓库默认智能体；未设置时使用系统默认。"
 
 #: src/features/console-keys.tsx:122
 #: src/features/ticket-new.tsx:64
@@ -3006,7 +3022,7 @@ msgstr "暂无最近的连接结果"
 msgid "No report has been generated for this period."
 msgstr "此期间尚未生成报告。"
 
-#: src/features/me-repositories.tsx:168
+#: src/features/me-repositories.tsx:255
 msgid "No repositories yet"
 msgstr "暂无仓库"
 
@@ -3063,7 +3079,7 @@ msgstr "本仓库的非合并提交。一次提交可能涉及多个领域。"
 #: src/features/me-agent-detail.tsx:67
 #: src/features/me-agent-detail.tsx:216
 #: src/features/me-agent-detail.tsx:343
-#: src/features/me-agents.tsx:75
+#: src/features/me-agents.tsx:78
 #: src/features/session-new-panels.tsx:102
 msgid "Not configured"
 msgstr "未配置"
@@ -3088,7 +3104,7 @@ msgstr "未实现"
 msgid "Not on this Runtime"
 msgstr "当前 Runtime 还没有这条通道"
 
-#: src/features/console-me.tsx:283
+#: src/features/console-me.tsx:286
 msgid "Not paired"
 msgstr "未配对"
 
@@ -3892,16 +3908,19 @@ msgstr "仓库"
 msgid "Repository"
 msgstr "仓库"
 
-#: src/features/me-repositories.tsx:143
-msgid "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
-msgstr "无法读取主机上的仓库智能体设置。这里显示工作区默认值，暂时无法保存。"
+#: src/features/me-repositories.tsx:181
+msgid "Repository agent settings could not be read on the host. Saving is unavailable."
+msgstr "无法读取主机上的仓库智能体设置，暂时无法保存。"
 
-#: src/features/session-new.tsx:425
+#: src/features/me-repositories.tsx:143
+#~ msgid "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
+#~ msgstr "无法读取主机上的仓库智能体设置。这里显示工作区默认值，暂时无法保存。"
+
+#: src/features/session-new.tsx:418
 msgid "Repository agent settings could not be read. Select an agent explicitly."
 msgstr "仓库智能体设置无法读取，请明确选择智能体。"
 
-#: src/features/console-me.tsx:242
-#: src/features/me-agents.tsx:156
+#: src/features/me-repositories.tsx:93
 #: src/features/session-new-panels.tsx:80
 #: src/features/session-new-panels.tsx:81
 msgid "Repository default"
@@ -4378,6 +4397,14 @@ msgstr "最近活动"
 msgid "Select a target repository first."
 msgstr "请先选择目标仓库。"
 
+#: src/features/me-repositories.tsx:199
+msgid "Select all"
+msgstr "全选"
+
+#: src/features/me-repositories.tsx:66
+msgid "Select repository"
+msgstr "选择仓库"
+
 #: src/features/console-keys.tsx:109
 #: src/features/console-me.tsx:197
 #: src/features/message-composer.tsx:400
@@ -4549,9 +4576,9 @@ msgid "Sessions come over the remote link, and this device is not paired yet. On
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 
 #: src/features/console-diagnostics.tsx:224
-#: src/features/console-me.tsx:476
-#: src/features/console-me.tsx:480
-#: src/features/console-me.tsx:504
+#: src/features/console-me.tsx:479
+#: src/features/console-me.tsx:483
+#: src/features/console-me.tsx:507
 #: src/features/console-shell.tsx:110
 msgid "Settings"
 msgstr "我的"
@@ -4891,6 +4918,20 @@ msgstr "跟随系统"
 msgid "System and WSL disk, memory, swap, or sustained CPU load."
 msgstr "系统盘、WSL 磁盘、内存、交换空间或持续的 CPU 高负载。"
 
+#: src/features/console-me.tsx:244
+#: src/features/me-agents.tsx:159
+#: src/features/me-agents.tsx:161
+#: src/features/me-repositories.tsx:94
+#: src/features/me-repositories.tsx:110
+#: src/features/me-repositories.tsx:209
+#: src/features/session-new-panels.tsx:365
+msgid "System default"
+msgstr "系统默认"
+
+#: src/features/me-repositories.tsx:111
+msgid "System default unavailable"
+msgstr "系统默认不可用"
+
 #: src/features/host-resources.tsx:266
 msgid "System disk"
 msgstr "系统盘"
@@ -5047,8 +5088,8 @@ msgid "The text after the command becomes the new session's name (\"{name}\"), c
 msgstr "命令后面的文字会成为新会话的名字（「{name}」），之后每次 /clear 都会沿用，Claude 也不再自动生成标题。仍要发送吗？"
 
 #: src/features/me-repositories.tsx:147
-msgid "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
-msgstr "网页默认值用于从控制台新建的会话。跟随工作区设置时，会使用主机为该仓库配置的智能体。"
+#~ msgid "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
+#~ msgstr "网页默认值用于从控制台新建的会话。跟随工作区设置时，会使用主机为该仓库配置的智能体。"
 
 #: src/features/console-me.tsx:160
 #: src/features/console-me.tsx:162
@@ -5075,7 +5116,7 @@ msgid "This browser does not support Web Push notifications."
 msgstr "当前浏览器不支持 Web Push 通知。"
 
 #: src/features/console-me.tsx:66
-#: src/features/console-me.tsx:281
+#: src/features/console-me.tsx:284
 #: src/features/console-shell.tsx:347
 msgid "This computer"
 msgstr "本机"
@@ -5419,7 +5460,7 @@ msgstr "暂时无法同步 · 上次成功 {time}"
 msgid "Unavailable"
 msgstr "不可用"
 
-#: src/features/me-agents.tsx:204
+#: src/features/me-agents.tsx:235
 msgid "Unavailable agents ({disabledCount})"
 msgstr "不可用智能体（{disabledCount}）"
 
@@ -5718,8 +5759,8 @@ msgid "Web / host work"
 msgstr "Web／主机工作"
 
 #: src/features/me-repositories.tsx:83
-msgid "Web default"
-msgstr "网页默认"
+#~ msgid "Web default"
+#~ msgstr "网页默认"
 
 #: src/features/host-resources.tsx:278
 msgid "Web dependencies in {count} worktrees"
@@ -5886,12 +5927,12 @@ msgstr "工作树与基线一致（无变更）。"
 #: src/features/me-repositories.tsx:91
 #: src/features/me-repositories.tsx:108
 #: src/features/session-new-panels.tsx:365
-msgid "Workspace default"
-msgstr "工作区默认"
+#~ msgid "Workspace default"
+#~ msgstr "工作区默认"
 
 #: src/features/me-repositories.tsx:109
-msgid "Workspace default unavailable"
-msgstr "工作区默认暂不可用"
+#~ msgid "Workspace default unavailable"
+#~ msgstr "工作区默认暂不可用"
 
 #: src/features/session-info.tsx:71
 #: src/features/ticket-info.tsx:286

@@ -1,13 +1,10 @@
 package main
 
 import (
-	"bytes"
 	"encoding/json"
 	"errors"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"strings"
 	"syscall"
 )
 
@@ -19,6 +16,14 @@ func repoAgentSettingsPath() string {
 	}
 	home, _ := os.UserHomeDir()
 	return filepath.Join(home, ".config", "wezdeck", "repo-agents.json")
+}
+
+func systemAgentSettingsPath() string {
+	if path := os.Getenv("WEZDECK_SYSTEM_AGENT_SETTINGS_FILE"); path != "" {
+		return path
+	}
+	home, _ := os.UserHomeDir()
+	return filepath.Join(home, ".config", "wezdeck", "system-agent")
 }
 
 func readRepoAgentSettings() (repoAgentSettings, error) {
@@ -36,41 +41,15 @@ func readRepoAgentSettings() (repoAgentSettings, error) {
 	return settings, nil
 }
 
-// Resolve all repositories in one shell while using the terminal's workspace map.
-func workspaceAgentProfiles(repos []string) []string {
-	profiles := make([]string, len(repos))
-	for i := range profiles {
-		profiles[i] = activeAgentProfile()
-	}
-	if len(repos) == 0 || repoRoot() == "" {
-		return profiles
-	}
-	lib := filepath.Join(repoRoot(), "scripts", "runtime", "worktree", "lib", "resume-command.sh")
-	args := []string{"-c", `source "$1" || exit; root="$2"; shift 2; for repo in "$@"; do profile="$(resume_command_active_profile "$root" "$repo")" || exit; printf '%s\0' "$profile"; done`, "repo-agent", lib, repoRoot()}
-	cmd := exec.Command("bash", append(args, repos...)...)
-	out, err := cmd.Output()
-	parts := bytes.Split(out, []byte{0})
-	if err != nil || len(parts) != len(repos)+1 {
-		relayLogf("repo_agent_resolve", "outcome=fallback repos=%d err=%q", len(repos), errText(err))
-		return profiles
-	}
-	for i := range repos {
-		if profile := strings.TrimSpace(string(parts[i])); profile != "" {
-			profiles[i] = strings.ToLower(strings.ReplaceAll(profile, "-", "_"))
-		}
-	}
-	return profiles
-}
-
 func repoAgentProfile(repo string) (profile, source string, err error) {
 	settings, err := readRepoAgentSettings()
 	if err != nil {
 		return "", "", err
 	}
 	if profile := settings[repo]; profile != "" {
-		return profile, "override", nil
+		return profile, "repo", nil
 	}
-	return workspaceAgentProfiles([]string{repo})[0], "workspace", nil
+	return activeAgentProfile(), "system", nil
 }
 
 func lockPrivateStateFile(path string) (func(), error) {
@@ -94,21 +73,41 @@ func lockPrivateStateFile(path string) (func(), error) {
 
 func setRepoAgentProfile(args json.RawMessage) (any, error) {
 	var input struct {
-		Repo    string `json:"repo"`
-		Profile string `json:"profile"`
+		Scope   string   `json:"scope"`
+		Repo    string   `json:"repo"`
+		Repos   []string `json:"repos"`
+		Profile string   `json:"profile"`
 	}
 	if json.Unmarshal(args, &input) != nil {
 		return nil, errors.New("repo.agent.set: bad arguments")
 	}
-	known := false
-	for _, repo := range knownRepos() {
-		if repo.Root == input.Repo {
-			known = true
-			break
-		}
+	if input.Scope != "" && input.Scope != "system" {
+		return nil, errors.New("repo.agent.set: invalid scope")
 	}
-	if !known {
-		return nil, errors.New("repo.agent.set: unknown repository")
+	if input.Scope == "system" && (input.Repo != "" || len(input.Repos) != 0) {
+		return nil, errors.New("repo.agent.set: system default cannot name repositories")
+	}
+	if input.Repo != "" {
+		if len(input.Repos) != 0 {
+			return nil, errors.New("repo.agent.set: choose repo or repos")
+		}
+		input.Repos = []string{input.Repo}
+	}
+	if input.Scope != "system" && len(input.Repos) == 0 {
+		return nil, errors.New("repo.agent.set: no repositories selected")
+	}
+	if input.Scope != "system" {
+		known := make(map[string]bool)
+		for _, repo := range knownRepos() {
+			known[repo.Root] = true
+		}
+		seen := make(map[string]bool)
+		for _, repo := range input.Repos {
+			if !known[repo] || seen[repo] {
+				return nil, errors.New("repo.agent.set: unknown or duplicate repository")
+			}
+			seen[repo] = true
+		}
 	}
 	if input.Profile != "" {
 		valid := false
@@ -129,6 +128,22 @@ func setRepoAgentProfile(args json.RawMessage) (any, error) {
 			return nil, errors.New("repo.agent.set: configure the Kimi API key first")
 		}
 	}
+	if input.Scope == "system" {
+		unlock, err := lockPrivateStateFile(systemAgentSettingsPath())
+		if err != nil {
+			return nil, errors.New("repo.agent.set: cannot lock system default")
+		}
+		defer unlock()
+		if input.Profile == "" {
+			if err := os.Remove(systemAgentSettingsPath()); err != nil && !errors.Is(err, os.ErrNotExist) {
+				return nil, errors.New("repo.agent.set: cannot clear system default")
+			}
+		} else if err := writePrivateFile(systemAgentSettingsPath(), []byte(input.Profile+"\n")); err != nil {
+			return nil, errors.New("repo.agent.set: cannot save system default")
+		}
+		relayLogf("repo_agent", "scope=system repos=0 profile=%q", input.Profile)
+		return map[string]any{"v": 1, "ok": true, "updated": 1}, nil
+	}
 	unlock, err := lockPrivateStateFile(repoAgentSettingsPath())
 	if err != nil {
 		return nil, errors.New("repo.agent.set: cannot lock settings")
@@ -138,15 +153,17 @@ func setRepoAgentProfile(args json.RawMessage) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	if input.Profile == "" {
-		delete(settings, input.Repo)
-	} else {
-		settings[input.Repo] = input.Profile
+	for _, repo := range input.Repos {
+		if input.Profile == "" {
+			delete(settings, repo)
+		} else {
+			settings[repo] = input.Profile
+		}
 	}
 	body, _ := json.Marshal(settings)
 	if err := writePrivateFile(repoAgentSettingsPath(), append(body, '\n')); err != nil {
 		return nil, errors.New("repo.agent.set: cannot save settings")
 	}
-	relayLogf("repo_agent", "repo=%q profile=%q source=%s", input.Repo, input.Profile, map[bool]string{true: "workspace", false: "override"}[input.Profile == ""])
-	return map[string]any{"v": 1, "ok": true}, nil
+	relayLogf("repo_agent", "scope=repository repos=%d profile=%q source=%s", len(input.Repos), input.Profile, map[bool]string{true: "system", false: "repo"}[input.Profile == ""])
+	return map[string]any{"v": 1, "ok": true, "updated": len(input.Repos)}, nil
 }

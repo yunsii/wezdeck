@@ -3,9 +3,9 @@
 #
 # Regenerate wezterm-x/local/workspace-agent-map.tsv from the same
 # workspaces.lua merge WezTerm uses (public baseline ∪ local override).
-# Shell launch paths (Alt+g, Ctrl+k g, refresh, cold-spawn) read this map
-# via resume-command.sh so per-item `launcher` overrides apply beyond
-# workspace first-open. See docs/workspaces.md.
+# Shell launch paths read the permission column via resume-command.sh.
+# The profile column is retained for compatibility and does not select an
+# agent; repository/system defaults own that choice. See docs/workspaces.md.
 #
 # Output is under wezterm-x/local/ (gitignored) because it embeds private
 # project paths. Rows carry cwd, base profile, and optional permission intent.

@@ -37,6 +37,8 @@ REAL_REPO="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 # `MANAGED_AGENT_PROFILE` and from the repo's real agent profiles
 # (which would otherwise launch claude / codex via agent-launcher.sh).
 STAGED_REPO="$TEST_ROOT/staged-repo"
+export WEZDECK_REPO="$STAGED_REPO"
+unset MANAGED_AGENT_PROFILE
 mkdir -p "$STAGED_REPO/scripts" "$STAGED_REPO/wezterm-x/local" "$STAGED_REPO/config"
 ln -s "$REAL_REPO/scripts/runtime" "$STAGED_REPO/scripts/runtime"
 

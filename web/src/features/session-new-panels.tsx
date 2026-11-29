@@ -214,8 +214,8 @@ export function NewSessionSetupCard({
   repositories,
   repo,
   repoLabel,
-  workspaceAgentProfile,
-  workspaceAgentLabel,
+  systemAgentProfile,
+  systemAgentLabel,
   onRepo,
   group,
   nameGroup,
@@ -233,8 +233,8 @@ export function NewSessionSetupCard({
   repositories: Array<Repo>
   repo: string
   repoLabel: string
-  workspaceAgentProfile: string
-  workspaceAgentLabel: string
+  systemAgentProfile: string
+  systemAgentLabel: string
   onRepo: (next: string) => void
   group?: string
   nameGroup: boolean
@@ -359,10 +359,10 @@ export function NewSessionSetupCard({
         ) : null}
       </div>
 
-      {workspaceAgentProfile ? (
+      {systemAgentProfile ? (
         <p className="flex items-center gap-1.5 px-0.5 text-meta text-brand-muted">
-          <AgentAvatar profile={workspaceAgentProfile} size={18} />
-          {t`Workspace default`}: {workspaceAgentLabel}
+          <AgentAvatar profile={systemAgentProfile} size={18} />
+          {t`System default`}: {systemAgentLabel}
         </p>
       ) : null}
 

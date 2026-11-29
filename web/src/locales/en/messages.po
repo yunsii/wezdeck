@@ -385,9 +385,13 @@ msgstr "Agent CLI used to generate titles"
 msgid "Agent concurrency peak"
 msgstr "Agent concurrency peak"
 
-#: src/features/console-me.tsx:248
+#: src/features/console-me.tsx:251
 msgid "Agent defaults"
 msgstr "Agent defaults"
+
+#: src/features/me-repositories.tsx:202
+msgid "Agent for selected repositories"
+msgstr "Agent for selected repositories"
 
 #: src/features/session-info.tsx:65
 msgid "Agent name"
@@ -409,7 +413,7 @@ msgid "Agent turns"
 msgstr "Agent turns"
 
 #: src/features/console-me.tsx:68
-#: src/features/me-agents.tsx:180
+#: src/features/me-agents.tsx:211
 msgid "Agents"
 msgstr "Agents"
 
@@ -562,6 +566,10 @@ msgstr "Appearance"
 #: src/features/me-scheduled-tasks.tsx:282
 msgid "Application schedules"
 msgstr "Application schedules"
+
+#: src/features/me-repositories.tsx:221
+msgid "Apply to selected"
+msgstr "Apply to selected"
 
 #: src/features/ticket-pipeline.tsx:329
 msgid "Approval"
@@ -723,14 +731,14 @@ msgstr "Availability and note"
 
 #: src/components/ui/sheet.tsx:124
 #: src/features/console-collab.tsx:115
-#: src/features/console-me.tsx:439
+#: src/features/console-me.tsx:442
 #: src/features/public-header.tsx:50
 #: src/features/session-worktree-manager.tsx:460
 #: src/features/ticket-header.tsx:81
 msgid "Back"
 msgstr "Back"
 
-#: src/features/me-agents.tsx:244
+#: src/features/me-agents.tsx:275
 msgid "Back to agents"
 msgstr "Back to agents"
 
@@ -973,7 +981,7 @@ msgstr "Child tickets"
 msgid "Children"
 msgstr "Children"
 
-#: src/features/session-new.tsx:312
+#: src/features/session-new.tsx:305
 msgid "Choose an agent"
 msgstr "Choose an agent"
 
@@ -1361,8 +1369,8 @@ msgstr "Copy ref"
 #: src/features/copy-reference.tsx:127
 #: src/features/me-agent-detail.tsx:350
 #: src/features/me-agent-detail.tsx:351
-#: src/features/me-agents.tsx:87
-#: src/features/me-agents.tsx:88
+#: src/features/me-agents.tsx:90
+#: src/features/me-agents.tsx:91
 #: src/features/session-chat-group.tsx:155
 #: src/features/session-chat-group.tsx:267
 #: src/features/session-chat-row.tsx:65
@@ -1424,7 +1432,7 @@ msgstr "Could not copy to clipboard"
 msgid "Could not create it: {reason}"
 msgstr "Could not create it: {reason}"
 
-#: src/features/me-agents.tsx:124
+#: src/features/me-agents.tsx:145
 msgid "Could not read agent profiles."
 msgstr "Could not read agent profiles."
 
@@ -1432,7 +1440,7 @@ msgstr "Could not read agent profiles."
 msgid "Could not read auto-title status."
 msgstr "Could not read auto-title status."
 
-#: src/features/me-repositories.tsx:137
+#: src/features/me-repositories.tsx:175
 msgid "Could not read repositories."
 msgstr "Could not read repositories."
 
@@ -1560,14 +1568,13 @@ msgstr "Decision"
 msgid "Default ({defaultBackend})"
 msgstr "Default ({defaultBackend})"
 
-#: src/features/me-agents.tsx:140
-#: src/features/me-repositories.tsx:99
+#: src/features/me-repositories.tsx:101
 msgid "Default agent"
 msgstr "Default agent"
 
 #: src/features/me-agents.tsx:138
-msgid "Default agent for new sessions in this browser"
-msgstr "Default agent for new sessions in this browser"
+#~ msgid "Default agent for new sessions in this browser"
+#~ msgstr "Default agent for new sessions in this browser"
 
 #: src/features/session-statusbar.tsx:116
 msgid "Default mode: auto mode is off"
@@ -1657,7 +1664,7 @@ msgstr "Device access"
 
 #: src/features/console-diagnostics.tsx:201
 #: src/features/console-diagnostics.tsx:226
-#: src/features/console-me.tsx:374
+#: src/features/console-me.tsx:377
 #: src/features/console-shell.tsx:103
 msgid "Diagnostics"
 msgstr "Diagnostics"
@@ -1696,9 +1703,10 @@ msgid "Disable this agent"
 msgstr "Disable this agent"
 
 #: src/features/me-agent-detail.tsx:340
-#: src/features/me-agents.tsx:63
+#: src/features/me-agents.tsx:66
+#: src/features/me-agents.tsx:186
 #: src/features/me-autotitle.tsx:395
-#: src/features/me-repositories.tsx:34
+#: src/features/me-repositories.tsx:40
 msgid "Disabled"
 msgstr "Disabled"
 
@@ -2178,7 +2186,7 @@ msgstr "Host up since"
 msgid "Host volume available"
 msgstr "Host volume available"
 
-#: src/features/console-me.tsx:351
+#: src/features/console-me.tsx:354
 #: src/features/landing-page.tsx:70
 #: src/features/landing-page.tsx:153
 #: src/features/public-header.tsx:87
@@ -2545,9 +2553,9 @@ msgstr "Loading WSL tasks…"
 #: src/features/console-shared.tsx:212
 #: src/features/console-usage.tsx:106
 #: src/features/host-file-body.tsx:43
-#: src/features/me-agents.tsx:178
+#: src/features/me-agents.tsx:209
 #: src/features/me-autotitle.tsx:331
-#: src/features/me-repositories.tsx:165
+#: src/features/me-repositories.tsx:252
 #: src/features/repo-links.tsx:146
 #: src/features/session-commands.tsx:132
 #: src/features/session-git.tsx:372
@@ -2579,6 +2587,10 @@ msgstr "Login"
 #: src/features/me-notifications.tsx:107
 msgid "Long turn completed"
 msgstr "Long turn completed"
+
+#: src/features/me-agents.tsx:169
+msgid "Machine setting"
+msgstr "Machine setting"
 
 #: src/features/console-activity.tsx:104
 msgid "made progress"
@@ -2817,7 +2829,7 @@ msgstr "New line"
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:391
 #: src/features/session-new-job.tsx:391
-#: src/features/session-new.tsx:193
+#: src/features/session-new.tsx:189
 msgid "New session"
 msgstr "New session"
 
@@ -2825,11 +2837,11 @@ msgstr "New session"
 msgid "New session (a worktree and an agent)"
 msgstr "New session (a worktree and an agent)"
 
-#: src/features/session-new.tsx:186
+#: src/features/session-new.tsx:182
 msgid "New session (c)"
 msgstr "New session (c)"
 
-#: src/features/session-new.tsx:334
+#: src/features/session-new.tsx:327
 msgid "New session group"
 msgstr "New session group"
 
@@ -2845,6 +2857,10 @@ msgstr "New session in this group"
 #: src/features/session-info-actions.tsx:137
 msgid "New session title"
 msgstr "New session title"
+
+#: src/features/me-repositories.tsx:185
+msgid "New sessions use each repository's agent, or the system default when none is set."
+msgstr "New sessions use each repository's agent, or the system default when none is set."
 
 #: src/features/console-keys.tsx:122
 #: src/features/ticket-new.tsx:64
@@ -3006,7 +3022,7 @@ msgstr "No recent result"
 msgid "No report has been generated for this period."
 msgstr "No report has been generated for this period."
 
-#: src/features/me-repositories.tsx:168
+#: src/features/me-repositories.tsx:255
 msgid "No repositories yet"
 msgstr "No repositories yet"
 
@@ -3063,7 +3079,7 @@ msgstr "Non-merge commits in this repository. A commit may touch several areas."
 #: src/features/me-agent-detail.tsx:67
 #: src/features/me-agent-detail.tsx:216
 #: src/features/me-agent-detail.tsx:343
-#: src/features/me-agents.tsx:75
+#: src/features/me-agents.tsx:78
 #: src/features/session-new-panels.tsx:102
 msgid "Not configured"
 msgstr "Not configured"
@@ -3088,7 +3104,7 @@ msgstr "not done"
 msgid "Not on this Runtime"
 msgstr "Not on this Runtime"
 
-#: src/features/console-me.tsx:283
+#: src/features/console-me.tsx:286
 msgid "Not paired"
 msgstr "Not paired"
 
@@ -3892,16 +3908,19 @@ msgstr "Repositories"
 msgid "Repository"
 msgstr "Repository"
 
-#: src/features/me-repositories.tsx:143
-msgid "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
-msgstr "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
+#: src/features/me-repositories.tsx:181
+msgid "Repository agent settings could not be read on the host. Saving is unavailable."
+msgstr "Repository agent settings could not be read on the host. Saving is unavailable."
 
-#: src/features/session-new.tsx:425
+#: src/features/me-repositories.tsx:143
+#~ msgid "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
+#~ msgstr "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
+
+#: src/features/session-new.tsx:418
 msgid "Repository agent settings could not be read. Select an agent explicitly."
 msgstr "Repository agent settings could not be read. Select an agent explicitly."
 
-#: src/features/console-me.tsx:242
-#: src/features/me-agents.tsx:156
+#: src/features/me-repositories.tsx:93
 #: src/features/session-new-panels.tsx:80
 #: src/features/session-new-panels.tsx:81
 msgid "Repository default"
@@ -4378,6 +4397,14 @@ msgstr "seen"
 msgid "Select a target repository first."
 msgstr "Select a target repository first."
 
+#: src/features/me-repositories.tsx:199
+msgid "Select all"
+msgstr "Select all"
+
+#: src/features/me-repositories.tsx:66
+msgid "Select repository"
+msgstr "Select repository"
+
 #: src/features/console-keys.tsx:109
 #: src/features/console-me.tsx:197
 #: src/features/message-composer.tsx:400
@@ -4549,9 +4576,9 @@ msgid "Sessions come over the remote link, and this device is not paired yet. On
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 
 #: src/features/console-diagnostics.tsx:224
-#: src/features/console-me.tsx:476
-#: src/features/console-me.tsx:480
-#: src/features/console-me.tsx:504
+#: src/features/console-me.tsx:479
+#: src/features/console-me.tsx:483
+#: src/features/console-me.tsx:507
 #: src/features/console-shell.tsx:110
 msgid "Settings"
 msgstr "Settings"
@@ -4891,6 +4918,20 @@ msgstr "System"
 msgid "System and WSL disk, memory, swap, or sustained CPU load."
 msgstr "System and WSL disk, memory, swap, or sustained CPU load."
 
+#: src/features/console-me.tsx:244
+#: src/features/me-agents.tsx:159
+#: src/features/me-agents.tsx:161
+#: src/features/me-repositories.tsx:94
+#: src/features/me-repositories.tsx:110
+#: src/features/me-repositories.tsx:209
+#: src/features/session-new-panels.tsx:365
+msgid "System default"
+msgstr "System default"
+
+#: src/features/me-repositories.tsx:111
+msgid "System default unavailable"
+msgstr "System default unavailable"
+
 #: src/features/host-resources.tsx:266
 msgid "System disk"
 msgstr "System disk"
@@ -5047,8 +5088,8 @@ msgid "The text after the command becomes the new session's name (\"{name}\"), c
 msgstr "The text after the command becomes the new session's name (\"{name}\"), carried across every later /clear, and Claude stops generating titles. Send anyway?"
 
 #: src/features/me-repositories.tsx:147
-msgid "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
-msgstr "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
+#~ msgid "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
+#~ msgstr "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
 
 #: src/features/console-me.tsx:160
 #: src/features/console-me.tsx:162
@@ -5075,7 +5116,7 @@ msgid "This browser does not support Web Push notifications."
 msgstr "This browser does not support Web Push notifications."
 
 #: src/features/console-me.tsx:66
-#: src/features/console-me.tsx:281
+#: src/features/console-me.tsx:284
 #: src/features/console-shell.tsx:347
 msgid "This computer"
 msgstr "This computer"
@@ -5419,7 +5460,7 @@ msgstr "Unable to sync · last synced {time}"
 msgid "Unavailable"
 msgstr "Unavailable"
 
-#: src/features/me-agents.tsx:204
+#: src/features/me-agents.tsx:235
 msgid "Unavailable agents ({disabledCount})"
 msgstr "Unavailable agents ({disabledCount})"
 
@@ -5718,8 +5759,8 @@ msgid "Web / host work"
 msgstr "Web / host work"
 
 #: src/features/me-repositories.tsx:83
-msgid "Web default"
-msgstr "Web default"
+#~ msgid "Web default"
+#~ msgstr "Web default"
 
 #: src/features/host-resources.tsx:278
 msgid "Web dependencies in {count} worktrees"
@@ -5886,12 +5927,12 @@ msgstr "Working tree matches base commit (no diff)."
 #: src/features/me-repositories.tsx:91
 #: src/features/me-repositories.tsx:108
 #: src/features/session-new-panels.tsx:365
-msgid "Workspace default"
-msgstr "Workspace default"
+#~ msgid "Workspace default"
+#~ msgstr "Workspace default"
 
 #: src/features/me-repositories.tsx:109
-msgid "Workspace default unavailable"
-msgstr "Workspace default unavailable"
+#~ msgid "Workspace default unavailable"
+#~ msgstr "Workspace default unavailable"
 
 #: src/features/session-info.tsx:71
 #: src/features/ticket-info.tsx:286

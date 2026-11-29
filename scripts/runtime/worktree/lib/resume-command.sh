@@ -9,12 +9,11 @@
 # command the source pane was carrying.
 #
 # Profile selection order (when an optional cwd is passed):
-#   1. wezterm-x/local/workspace-agent-map.tsv (from workspaces.lua via
-#      render-workspace-agent-map.sh) — exact cwd, then longest path
-#      prefix, then same git common-dir / main worktree family
-#   2. MANAGED_AGENT_PROFILE env / wezterm-x/local/shared.env
-#   3. WT_PROVIDER_AGENT_PROFILE in config/worktree-task.env
-#   4. built-in default `claude`
+#   1. ~/.config/wezdeck/repo-agents.json for the main git checkout
+#   2. ~/.config/wezdeck/system-agent (Web system default)
+#   3. MANAGED_AGENT_PROFILE env / wezterm-x/local/shared.env
+#   4. WT_PROVIDER_AGENT_PROFILE in config/worktree-task.env
+#   5. built-in default `claude`
 #
 # Env-key search order for command strings matches `wt_config_load`:
 #   1. user file: `${XDG_CONFIG_HOME:-$HOME/.config}/worktree-task/config.env`
@@ -191,17 +190,27 @@ resume_command_lookup_workspace_selection() {
   return 1
 }
 
-resume_command_lookup_workspace_profile() {
-  local selection=""
-  selection="$(resume_command_lookup_workspace_selection "$@" 2>/dev/null)" || return 1
-  printf '%s\n' "${selection%%$'\t'*}"
-}
-
 resume_command_lookup_workspace_permission() {
   local selection=""
   selection="$(resume_command_lookup_workspace_selection "$@" 2>/dev/null)" || return 1
   [[ "$selection" == *$'\t'* ]] || return 1
   printf '%s\n' "${selection#*$'\t'}"
+}
+
+# The host's repository setting is shared by Web-created and terminal sessions.
+# Python's JSON parser rejects damaged state instead of silently changing agent.
+resume_command_lookup_repo_profile() {
+  local cwd="${1:-}" root="" settings_file=""
+  [[ -n "$cwd" ]] || return 0
+  root="$(resume_command_git_main_root "$cwd" 2>/dev/null || resume_command_canonicalize_cwd "$cwd")" || return 1
+  settings_file="${WEZDECK_REPO_AGENT_SETTINGS_FILE:-$HOME/.config/wezdeck/repo-agents.json}"
+  [[ -f "$settings_file" ]] || return 0
+  python3 -c 'import json, sys
+with open(sys.argv[1], encoding="utf-8") as f:
+    settings = json.load(f)
+if not isinstance(settings, dict) or any(not isinstance(k, str) or not isinstance(v, str) for k, v in settings.items()):
+    raise ValueError("invalid repository agent settings")
+print(settings.get(sys.argv[2], ""))' "$settings_file" "$root"
 }
 
 # resume_command_active_profile <wezterm_config_repo> [cwd]
@@ -213,7 +222,14 @@ resume_command_active_profile() {
   local worktree_env=""
 
   if [[ -n "$cwd" ]]; then
-    profile="$(resume_command_lookup_workspace_profile "$wezterm_repo" "$cwd" 2>/dev/null || true)"
+    profile="$(resume_command_lookup_repo_profile "$cwd")" || return 1
+  fi
+
+  if [[ -z "$profile" ]]; then
+    local system_file="${WEZDECK_SYSTEM_AGENT_SETTINGS_FILE:-$HOME/.config/wezdeck/system-agent}"
+    if [[ -f "$system_file" ]]; then
+      IFS= read -r profile < "$system_file" || [[ -n "$profile" ]]
+    fi
   fi
 
   if [[ -z "$profile" ]]; then
@@ -332,7 +348,7 @@ resolve_resume_primary_command() {
   local wezterm_repo="${1:-}"
   local cwd="${2:-}"
   local profile
-  profile="$(resume_command_active_profile "$wezterm_repo" "$cwd")"
+  profile="$(resume_command_active_profile "$wezterm_repo" "$cwd")" || return 1
   local normalized
   normalized="$(resume_command_normalize_profile_key "$profile")"
   [[ -n "$normalized" ]] || return 0
@@ -356,14 +372,14 @@ resolve_managed_primary_command() {
   local resolved=""
   local profile normalized key
 
-  resolved="$(resolve_resume_primary_command "$wezterm_repo" "$cwd" || true)"
+  resolved="$(resolve_resume_primary_command "$wezterm_repo" "$cwd")" || return 1
   if [[ -n "$resolved" ]]; then
     resume_command_apply_permission_profile \
       "$resolved" "$(resume_command_active_permission_profile "$wezterm_repo" "$cwd")"
     return 0
   fi
 
-  profile="$(resume_command_active_profile "$wezterm_repo" "$cwd")"
+  profile="$(resume_command_active_profile "$wezterm_repo" "$cwd")" || return 1
   normalized="$(resume_command_normalize_profile_key "$profile")"
   if [[ -n "$normalized" ]]; then
     key="WT_PROVIDER_AGENT_PROFILE_${normalized}_COMMAND"

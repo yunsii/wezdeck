@@ -25,14 +25,14 @@ WezTerm workspaces are the top-level session unit. For the full WezTerm-vs-tmux 
 - Worktree switching inside that tmux session follows the live git state of the current pane or window layout, so manually created linked worktrees are discoverable without prewritten tmux metadata.
 - The `worktree-task` skill creates workstations (linked worktrees) under the repository parent's `.worktrees/<repo>/` directory and opens them as additional tmux windows inside that same repo-family session.
 - `Ctrl+k` `g` `d` opens the new-workstation prompt (`scripts/runtime/worktree/create-prompt`): a short direction name and a one-line purpose, with a live preview of the directory and branch; `g r` reclaims the current pane's worktree (see [`keybindings.md`](./keybindings.md#panes) and [Workstations](#workstations)).
-- The left pane runs the configured primary command.
+- The left pane runs the managed command resolved on the WSL host.
 - The right pane stays as a shell in the same directory.
 - `work` and `config` default to the managed launcher profile from `managed_cli.default_profile`.
-- The tracked baseline resolves that profile from `MANAGED_AGENT_PROFILE` in `wezterm-x/local/shared.env` when present; otherwise it falls back through the shared `worktree-task` config and then the built-in Lua default.
+- The tracked baseline selects a managed launcher; its actual agent is resolved from the repository setting, then the system setting, then `MANAGED_AGENT_PROFILE` in `wezterm-x/local/shared.env` and the tracked fallback.
 - The managed agent startup uses the profile default, and switches to the light variant when `managed_cli.ui_variant = "light"`.
 - Profile commands are forked into bare and `-resume` variants. Every wezterm/tmux entry point that creates **or refreshes** an agent pane — workspace first-open of `work` / `config` (the `defaults.launcher` for managed workspaces resolves to `<base>-resume` when that profile is registered), `Ctrl+k g d` (new workstation), the `Alt+g` picker when it spawns a window on demand, `Alt+Shift+G` cycle, the legacy bare-name path of `open-task-window`, and the palette refresh actions (`session.refresh-current-window` / `refresh-current-session` / `refresh-current-workspace`) — launches the agent under the `<base>-resume` profile via `agent-launcher.sh`. Resume prefers a **typed session id** in this order: pane option → durable `agent-session-pins.json` keyed by worktree cwd + `primary|secondary` → `attention.json` for the current pane **only when** `tmux_window_name` matches (pane ids recycle across worktree windows in one repo-family tmux session) → window option; then runs `claude|grok --resume <id>` / `codex resume <id>`. When no usable id exists it falls back to cwd-scoped `claude --continue` / `codex resume --last` / `grok --continue` (the agent CLI's native project isolation), then to a fresh CLI when the cwd has no prior conversation. Claude: upstream also deletes transcripts after `cleanupPeriodDays` (default 30); a pin that outlives the `.jsonl` is skipped and falls through — see [`architecture.md` Claude transcript retention](./architecture.md#claude-transcript-retention-upstream). Primary-pane F5 restores that pane's conversation. Secondary pane remembers **agent vs shell** as current process state: in agent → F5 typed-resumes when an id is known; exited to shell → F5 stays a login shell and drops leftover secondary resume sources (`pane-died`, wrapper Ctrl+C/fallback, and shell-state F5 itself). Primary pins stay so F5 remains the bring-back path there. After `tmux kill-server`, `tmux_worktree_ensure_window_panes` recreates a secondary agent only when its durable pin still says agent (not cleared by an exit to shell). The bare `claude` / `codex` profiles remain the fresh fallback target and for direct `worktree-task launch` invocations that opt out of resume explicitly.
 - `session.refresh-current-window` (hotkey `F5`, also palette accelerator `r`) only respawns the focused pane: focus the agent pane to bring the agent back under the resume profile, focus a secondary pane to respawn just that shell. The "primary pane" of a managed window is identified by pane id (the first entry from `tmux list-panes`), not pane index — under this repo's `tmux.conf` (`pane-base-index 1`) the agent pane's index is `1`. Use `refresh-current-session` if you want the whole window rebuilt regardless of focus.
-- The pane's `@wezterm_pane_role=agent-cli:<base>` tag is written by every managed-agent create / refresh path: `open-project-session.sh` on first workspace open (it receives the agent profile via `--agent-profile <base>`, supplied by `workspace/runtime.lua:project_session_args` whenever `item.launcher` resolves to a managed launcher); `tmux-reset/{session,window}.sh` on every refresh / reset (which clear the option for non-agent respawns via `ensure_primary_pane_role_tag`); `tmux-worktree-open.sh` on `Alt+g` / `Alt+Shift+g` create **and** re-select (so on-demand worktree windows, and older windows that lost the pane option, stay tagged); and `worktree/providers/tmux-agent.sh` on `Ctrl+k g` / `worktree-task launch`. This tag lets `Ctrl+n` recognize agent panes through the `sh -c '<resume> || exec <fresh>'` wrapper's `pane_current_command=sh`/`node` boot transient. The shared `@agent_pane_match` predicate (defined at the top of `tmux.conf`) layers this **intent tag** with the leaf-name fallback (`claude*` / `codex*` / `grok*`) and a shell-veto, so manually-launched agent panes still work without a tag and the binding falls through cleanly once a shell takes over the pane. See the `Ctrl+n` entry in `keybindings.md` for the full predicate.
+- The pane's `@wezterm_pane_role=agent-cli:<base>` tag is written by every managed-agent create / refresh path: `open-project-session.sh` on first workspace open (it resolves the profile on the WSL host after receiving `--agent-profile` from Lua); `tmux-reset/{session,window}.sh` on every refresh / reset (which clear the option for non-agent respawns via `ensure_primary_pane_role_tag`); `tmux-worktree-open.sh` on `Alt+g` / `Alt+Shift+g` create **and** re-select (so on-demand worktree windows, and older windows that lost the pane option, stay tagged); and `worktree/providers/tmux-agent.sh` on `Ctrl+k g` / `worktree-task launch`. This tag lets `Ctrl+n` recognize agent panes through the `sh -c '<resume> || exec <fresh>'` wrapper's `pane_current_command=sh`/`node` boot transient. The shared `@agent_pane_match` predicate (defined at the top of `tmux.conf`) layers this **intent tag** with the leaf-name fallback (`claude*` / `codex*` / `grok*`) and a shell-veto, so manually-launched agent panes still work without a tag and the binding falls through cleanly once a shell takes over the pane. See the `Ctrl+n` entry in `keybindings.md` for the full predicate.
 - Managed Codex panes pass the generic `MANAGED_AGENT_PERMISSION_PROFILE` from `wezterm-x/local/shared.env` to `codex --profile <name> resume --last`; the obsolete `MANAGED_CODEX_PROFILE` field is ignored with a warning. Before launch, the managed launcher applies the tracked `auto.config.toml` / `full-access.config.toml` permission templates into `CODEX_HOME` as regular files (managed keys only; Codex runtime keys on the host copy are preserved; leftover symlinks into the checkout are converted). Failure to apply the selected overlay stops the launch with an actionable error. The base `~/.codex/config.toml` remains the shared configuration and the profile overlays only change permission behavior. Set `full-access` only for an explicitly trusted personal workstation.
 - Profile command strings are sourced from `config/worktree-task.env` (repo-level) and `~/.config/worktree-task/config.env` (user-level). The Lua baseline in `wezterm-x/lua/constants.lua` only carries bare fallbacks used when no env file populates them, so both WezTerm workspace panes and worktree-task quick-create windows read the same single source of truth; edit the env file to change every surface at once.
 - Naming convention asymmetry: shell-side reads use the literal `<base>-resume` form (hyphen) to derive `WT_PROVIDER_AGENT_PROFILE_<UPPER>_RESUME_COMMAND` env keys, while the Lua env parser in `wezterm-x/lua/config/managed_cli.lua` normalizes the captured profile name with `[^a-z0-9]+ → _`, so the registered Lua key is `<base>_resume` (underscore). The workspace-open resolver in `wezterm-x/lua/constants.lua` looks up `<base>_resume`. If you add a new managed agent profile, update both sides or `default_resume_profile` will silently fall back to the bare profile.
@@ -72,36 +72,38 @@ WezTerm workspaces are the top-level session unit. For the full WezTerm-vs-tmux 
 
 ### Agent selection layers
 
-Three layers, most specific wins:
+Two levels, most specific wins:
 
 | Layer | Where | Example |
 |---|---|---|
-| **Repo** | `items[].launcher` in `workspaces.lua` | one opensource checkout on `codex_resume` |
-| **Workspace** | `defaults.launcher` for that workspace | `config` / `opensource` inherit the machine default (`MANAGED_AGENT_PROFILE`) |
-| **Global** | `MANAGED_AGENT_PROFILE` in `wezterm-x/local/shared.env` (else `WT_PROVIDER_AGENT_PROFILE` / built-in `claude`) | machine default for `work` when its defaults still point at `managed_launcher` |
+| **Repository default** | `~/.config/wezdeck/repo-agents.json` | one checkout uses `codex` |
+| **System default** | `~/.config/wezdeck/system-agent`, then `MANAGED_AGENT_PROFILE` in `wezterm-x/local/shared.env` (else `WT_PROVIDER_AGENT_PROFILE` / `claude`) | every repository without an override |
 
-### Web-created session defaults
+### Managing defaults
 
-`我的 › 仓库` lists known repositories and lets an approved device set a
-default agent for sessions created from the Web console. The host stores
-overrides in `~/.config/wezdeck/repo-agents.json` (0600, atomic rename); an
-empty profile clears the override. Existing sessions and terminal launches
-keep their agents. Without an override, the host resolves the workspace map
-and then the global default through
-`resume-command.sh::resume_command_active_profile`.
+`我的 › 智能体` sets the system default; clearing it follows the machine's
+`MANAGED_AGENT_PROFILE`. `我的 › 仓库` sets one repository or selects several
+for one atomic change. Clearing a repository setting follows the system
+default. Both files are private (0600). Changes affect newly started Web and
+terminal sessions; existing agent processes keep their profile. An explicit
+agent chosen while creating one Web session affects only that session. The
+browser remembers the last repository, but no longer stores an agent default.
 
 The `repos` response includes resolved `agent_profile`, `agent_source`
-(`workspace` or `override`), `workspace_agent_profile`, and `settings_error`.
-The new-session form shows the workspace profile beside the selectors; the
-repository settings list names it in the selected default option and shows it
-beside any Web override. A damaged settings file
-leaves the repository list visible with workspace defaults, but new-session
+(`system` or `repo`), `system_agent_profile`, and `settings_error`.
+The new-session form shows the system profile beside the selectors. A damaged
+repository settings file leaves the repository list visible, but new-session
 requires an explicit agent selection until the file is repaired. `session.new`
 validates and records the resolved profile before queueing; the form, progress
 page, and `creating_jobs` row show the same agent. `repo.agent.set` is a signed
 write for approved devices. It locks a separate file across host processes
-before read-modify-write; read-only resolution batches repositories in one
-shell invocation. Writes log `event=repo_agent` plus the signed write outcome.
+before read-modify-write; `repos` updates are validated together and saved
+once. Writes log `event=repo_agent` with scope, count, and profile.
+
+The old `items[].launcher` profile value is ignored by managed terminal
+launches. Move any intentional per-repository choices into `我的 › 仓库` and
+remove those launcher overrides from `wezterm-x/local/workspaces.lua`.
+`permission_profile` remains a separate workspace/item setting.
 
 ```lua
 config = {
@@ -110,20 +112,25 @@ config = {
     -- permission_profile = 'auto' | 'full-access', -- optional workspace default
   },
   items = {
-    { cwd = '/home/you/github/wezterm-config' },                 -- inherits machine default
-    { cwd = '/home/you/github/special', launcher = 'codex_resume', permission_profile = 'full-access' }, -- repo override
+    { cwd = '/home/you/github/wezterm-config' },                 -- inherits system default
+    { cwd = '/home/you/github/special', permission_profile = 'full-access' },
     { cwd = '/home/you/github/legacy', command = { 'bash' } },   -- no managed agent
   },
 }
 ```
 
-- **WezTerm first-open** resolves `item.launcher or defaults.launcher` in Lua.
+- **WezTerm first-open** passes a managed launcher through
+  `open-project-session.sh`, which resolves the repository and system defaults
+  on the WSL host at startup. No runtime sync is needed after changing them.
 - Permission intent follows the same item-over-defaults layering through
   `permission_profile`; managed launch commands export it as
   `MANAGED_AGENT_PERMISSION_PROFILE` before entering `agent-launcher.sh`.
-- **Shell entry points** (`Alt+g`, `Ctrl+k g d`, refresh, tab-overflow cold-spawn) read `wezterm-x/local/workspace-agent-map.tsv` (cwd → base profile), which flattens the same merge (repo override, else workspace default). Sync regenerates it via `scripts/runtime/render-workspace-agent-map.sh`. Edit `launcher` / workspace defaults, then run `wezdeck-runtime-ops` before expecting shell paths to pick up the change.
-- If the map misses the cwd: `MANAGED_AGENT_PROFILE` / `shared.env` → `WT_PROVIDER_AGENT_PROFILE` → `claude`.
-- Within one repo family, a more specific mapped cwd wins over a shorter prefix; when only the family rule applies, the entry whose cwd equals the primary worktree is preferred.
+- **Shell entry points** (`Alt+g`, `Ctrl+k g d`, refresh, tab-overflow cold-spawn)
+  resolve the same repository and system defaults. Linked worktrees inherit the
+  main checkout's repository setting. The generated `workspace-agent-map.tsv`
+  retains workspace/item permission intent; its profile column is ignored.
+- Within one repo family, permission intent follows the most specific mapped
+  cwd; a primary worktree entry is preferred for sibling worktrees.
 - Registered profiles today: `claude`, `claude_sub2api`, `claude_kimi`, `codex`, `grok`, `agy` (each with a `_resume` Lua key / `-resume` shell form). Add new ones in `config/worktree-task.env` + `scripts/runtime/agent-launcher.sh`.
 
 ### Permission Profiles
@@ -292,7 +299,7 @@ Edit `wezterm-x/local/workspaces.lua` when you need to change:
 
 - your private project directories
 - machine-specific workspace overrides
-- per-project launcher overrides that should not be committed (also regenerates `workspace-agent-map.tsv` on sync so `Alt+g` / `Ctrl+k g` / refresh honor them)
+- per-project permission overrides that should not be committed (sync regenerates `workspace-agent-map.tsv` for shell launch paths)
 - raw per-project command overrides that should bypass the managed launcher
 - optional per-item `title` for the WezTerm tab display name (defaults to the cwd basename; does not rename the checkout dir or the tmux session id)
 

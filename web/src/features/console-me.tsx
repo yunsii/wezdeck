@@ -27,7 +27,7 @@ import { UsageCard } from './console-usage'
 import { HostPage, useHostSummary } from './me-host'
 import { InstallEntry, Row, UpdateCheck } from './me-app'
 import { InteractionsPage, useInteractionsBack } from './console-interactions'
-import { usePreferredAgentProfile } from './agent-profiles'
+import { useAgentProfiles } from './agent-profiles'
 import { AgentsPage } from './me-agents'
 import { RepositoriesPage } from './me-repositories'
 import { AutoTitlePage, useAutoTitleSummary } from './me-autotitle'
@@ -213,7 +213,7 @@ function MeIndex({ active }: { active?: MePage }) {
   const remote = useRemoteState()
   const device = useDeviceState()
   const titles = useMeTitles()
-  const [preferredAgent] = usePreferredAgentProfile()
+  const agentProfiles = useAgentProfiles()
   const localeParam = locale === 'en' ? undefined : locale
   const writing =
     device.state === 'approved'
@@ -239,7 +239,10 @@ function MeIndex({ active }: { active?: MePage }) {
           page="agents"
           active={active === 'agents'}
           title={titles.agents}
-          value={preferredAgent || t`Repository default`}
+          value={
+            agentProfiles.data?.profiles.find((profile) => profile.default)
+              ?.label || t`System default`
+          }
         />
         <EntryRow
           page="repositories"

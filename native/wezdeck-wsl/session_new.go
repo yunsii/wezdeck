@@ -39,12 +39,12 @@ import (
 )
 
 type repoChoice struct {
-	Root                  string `json:"root"`
-	Label                 string `json:"label"`
-	Visited               int64  `json:"visited,omitempty"`
-	AgentProfile          string `json:"agent_profile,omitempty"`
-	AgentSource           string `json:"agent_source,omitempty"`
-	WorkspaceAgentProfile string `json:"workspace_agent_profile,omitempty"`
+	Root               string `json:"root"`
+	Label              string `json:"label"`
+	Visited            int64  `json:"visited,omitempty"`
+	AgentProfile       string `json:"agent_profile,omitempty"`
+	AgentSource        string `json:"agent_source,omitempty"`
+	SystemAgentProfile string `json:"system_agent_profile,omitempty"`
 }
 
 // knownRepos includes remembered repositories even after their last session closes.
@@ -99,16 +99,12 @@ func listRepos() (any, error) {
 	if settingsErr != nil {
 		relayLogf("repo_agent", "outcome=read_error err=%q", settingsErr.Error())
 	}
-	roots := make([]string, len(repos))
+	systemDefault := activeAgentProfile()
 	for i := range repos {
-		roots[i] = repos[i].Root
-	}
-	defaults := workspaceAgentProfiles(roots)
-	for i := range repos {
-		repos[i].WorkspaceAgentProfile = defaults[i]
-		repos[i].AgentProfile, repos[i].AgentSource = defaults[i], "workspace"
+		repos[i].SystemAgentProfile = systemDefault
+		repos[i].AgentProfile, repos[i].AgentSource = systemDefault, "system"
 		if settingsErr == nil && settings[repos[i].Root] != "" {
-			repos[i].AgentProfile, repos[i].AgentSource = settings[repos[i].Root], "override"
+			repos[i].AgentProfile, repos[i].AgentSource = settings[repos[i].Root], "repo"
 		}
 	}
 	return map[string]any{"v": 1, "ok": true, "repos": repos, "settings_error": settingsErr != nil}, nil

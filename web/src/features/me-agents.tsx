@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   ArrowLeft,
   ChevronDown,
@@ -11,13 +12,15 @@ import { useState } from 'react'
 import { Button } from '#/components/ui/button'
 import { OverlayScroll } from '#/components/deck/overlay-scroll'
 import { Select } from '#/components/ui/select'
+import { hostWrite } from '#/lib/runtime-client'
 import { useMediaQuery } from '#/lib/use-media'
 import { cn } from '#/lib/utils'
 import { AgentAvatar } from './agent-avatar'
 import type { AgentProfile } from './agent-profiles'
-import { useAgentProfiles, usePreferredAgentProfile } from './agent-profiles'
+import { useAgentProfiles } from './agent-profiles'
 import { AgentDetail } from './me-agent-detail'
 import { CopyKey, useCopyAgentReference } from './copy-reference'
+import { useDeviceState } from './device-state'
 
 function AgentProfileRow({
   profile,
@@ -99,7 +102,10 @@ function AgentProfileRow({
 export function AgentsPage() {
   const { t } = useLingui()
   const profiles = useAgentProfiles()
-  const [preferred, setPreferred] = usePreferredAgentProfile()
+  const device = useDeviceState()
+  const client = useQueryClient()
+  const [savingDefault, setSavingDefault] = useState(false)
+  const [defaultError, setDefaultError] = useState('')
   const [picked, setPicked] = useState('')
   const [mobileDetail, setMobileDetail] = useState(false)
   const [showDisabled, setShowDisabled] = useState(false)
@@ -115,6 +121,21 @@ export function AgentsPage() {
     showDisabled || Boolean(selected?.disabled && picked === selected.id)
   const disabledCount = disabledRows.length
   const copyReference = useCopyAgentReference(rows)
+  const saveDefault = async (profile: string) => {
+    setSavingDefault(true)
+    setDefaultError('')
+    try {
+      await hostWrite('repo.agent.set', { scope: 'system', profile })
+      await Promise.all([
+        client.invalidateQueries({ queryKey: ['remote', 'agent.profiles'] }),
+        client.invalidateQueries({ queryKey: ['remote', 'repos'] }),
+      ])
+    } catch (cause) {
+      setDefaultError(cause instanceof Error ? cause.message : String(cause))
+    } finally {
+      setSavingDefault(false)
+    }
+  }
 
   if (profiles.isError)
     return (
@@ -135,37 +156,47 @@ export function AgentsPage() {
           mobileDetail && !desktop && 'hidden',
         )}
       >
-        <span className="text-caption text-brand-muted">{t`Default agent for new sessions in this browser`}</span>
+        <span className="text-caption text-brand-muted">{t`System default`}</span>
         <Select
-          aria-label={t`Default agent`}
+          aria-label={t`System default`}
           size="lg"
-          value={
-            rows.some(
-              (profile) => profile.id === preferred && !profile.disabled,
-            )
-              ? preferred
-              : ''
-          }
-          onValueChange={setPreferred}
+          value={profiles.data?.system_override || ''}
+          disabled={savingDefault || device.state !== 'approved'}
+          onValueChange={(value) => void saveDefault(value)}
           options={[
-            ...(rows.some((profile) => profile.default && profile.disabled)
-              ? []
-              : [
-                  {
-                    value: '',
-                    label: t`Repository default`,
-                    icon: <AgentAvatar size={24} />,
-                  },
-                ]),
+            {
+              value: '',
+              label: `${t`Machine setting`} · ${rows.find((profile) => profile.id === profiles.data?.machine_default)?.label || profiles.data?.machine_default || ''}`,
+              icon: (
+                <AgentAvatar
+                  profile={profiles.data?.machine_default}
+                  size={24}
+                />
+              ),
+            },
             ...rows
-              .filter((profile) => !profile.disabled)
+              .filter(
+                (profile) =>
+                  !profile.disabled ||
+                  profile.id === profiles.data?.system_override,
+              )
               .map((profile) => ({
                 value: profile.id,
+                label: profile.disabled
+                  ? `${profile.label} (${t`Disabled`})`
+                  : profile.label,
                 icon: <AgentAvatar profile={profile.id} size={24} />,
-                label: profile.label,
+                disabled:
+                  profile.disabled ||
+                  (profile.id === 'claude_kimi' && !profile.configured),
               })),
           ]}
         />
+        {defaultError ? (
+          <p role="alert" className="text-meta text-brand-error">
+            {defaultError}
+          </p>
+        ) : null}
       </div>
       <div className="grid min-h-[26rem] min-w-0 xl:grid-cols-[15rem_minmax(0,1fr)] xl:border-t xl:border-brand-edge">
         <OverlayScroll

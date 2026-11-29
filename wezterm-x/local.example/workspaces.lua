@@ -49,11 +49,7 @@ return {
       { cwd = '/home/your-user/work/.worktrees/myproject/billing' },
       { cwd = '/home/your-user/work/.worktrees/myproject/search-rewrite' },
 
-      -- Per-repo agent override: this checkout uses Codex for every
-      -- launch path (workspace first-open, Alt+g, Ctrl+k g, refresh).
-      -- After editing, run wezdeck-runtime-ops so shell paths refresh
-      -- wezterm-x/local/workspace-agent-map.tsv.
-      -- { cwd = '/home/your-user/work/codex-preferred', launcher = 'codex_resume' },
+      -- Set a checkout's agent in Web 我的 › 仓库. All launch paths use it.
       -- Per-repo permission override (passed through all managed launch paths):
       -- { cwd = '/home/your-user/work/trusted-local', permission_profile = 'full-access' },
 
@@ -64,7 +60,7 @@ return {
 
   -- The `opensource` workspace collects personal / open-source projects
   -- under ~/github, separate from the company `work` workspace. Bound to
-  -- Alt+s. Workspace-default agent follows the machine default.
+  -- Alt+s. Agent selection follows the repository or system default.
   opensource = {
     defaults = {
       launcher = managed_launcher,
@@ -83,9 +79,7 @@ return {
   -- first item (using `constants.main_repo_root` keeps it correct after a
   -- repo move). Drop in additional sibling dotfiles repos as extra items.
   --
-  -- Workspace-default agent follows the machine default. A single item can
-  -- still override with its own
-  -- `launcher = 'claude_resume'` / `'codex_resume'`.
+  -- Agent selection follows the repository or system default.
   config = {
     defaults = {
       launcher = managed_launcher,

@@ -1,14 +1,14 @@
 -- dump-workspace-agent-map.lua
 --
--- Emit a TSV of cwd → managed agent base profile by loading the same
+-- Emit a TSV of cwd → permission intent (with a legacy profile column) by loading the same
 -- wezterm-x/workspaces.lua merge (public baseline ∪ local override) that
 -- WezTerm uses at runtime. Invoked by render-workspace-agent-map.sh under
 -- lua5.4 with a minimal wezterm mock; does not need wezterm.exe.
 --
 -- Output columns (stdout):
 --   cwd<TAB>base_profile<TAB>permission_profile
--- where base_profile has any trailing `_resume` / `-resume` stripped so
--- shell-side resume-command.sh can re-derive the resume variant.
+-- where base_profile is retained for compatibility. Agent selection now reads
+-- the repository/system defaults on the WSL host.
 --
 -- Rows are skipped when the item has a raw `command` (bypasses managed
 -- launcher) or when no launcher resolves after defaults merge.

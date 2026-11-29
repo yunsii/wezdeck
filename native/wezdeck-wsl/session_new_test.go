@@ -16,6 +16,7 @@ import (
 func newSessionFixture(t *testing.T) (repo, socket string) {
 	t.Helper()
 	dir := t.TempDir()
+	t.Setenv("WEZDECK_SYSTEM_AGENT_SETTINGS_FILE", filepath.Join(dir, "system-agent"))
 	if os.Getenv("MANAGED_AGENT_PROFILE") == "" {
 		t.Setenv("MANAGED_AGENT_PROFILE", "codex")
 	}

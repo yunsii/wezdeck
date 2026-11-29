@@ -347,8 +347,8 @@ export const capabilityGroups: Array<CapabilityGroup> = [
       ),
       c(
         'repo.agent.set',
-        '保存或清除某仓库从网页新建会话时的默认智能体',
-        'Save or clear the default agent for web-created sessions in a repository',
+        '保存系统默认智能体，或批量保存仓库默认智能体',
+        'Save the system default agent or update repository defaults in one batch',
       ),
       c(
         'worktree.describe',

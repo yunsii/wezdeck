@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
 
 import { hostRead } from '#/lib/runtime-client'
 import { agentLabel } from './agent-avatar'
@@ -41,6 +40,8 @@ export function useAgentProfiles() {
       (await hostRead('agent.profiles', {})) as {
         profiles: Array<AgentProfile>
         default: string
+        machine_default: string
+        system_override: string
       },
     staleTime: 30_000,
   })
@@ -52,32 +53,4 @@ export function useUnavailableProfile(id?: string) {
   return Array.isArray(rows)
     ? rows.find((profile) => profile.id === id && profile.disabled)
     : undefined
-}
-
-const PREFERENCE_KEY = 'wezdeck.agent-profile'
-const PREFERENCE_EVENT = 'wezdeck:agent-profile'
-
-export function usePreferredAgentProfile() {
-  const [preferred, setPreferred] = useState(() =>
-    typeof window === 'undefined'
-      ? ''
-      : localStorage.getItem(PREFERENCE_KEY) || '',
-  )
-  useEffect(() => {
-    const refresh = () =>
-      setPreferred(localStorage.getItem(PREFERENCE_KEY) || '')
-    window.addEventListener('storage', refresh)
-    window.addEventListener(PREFERENCE_EVENT, refresh)
-    return () => {
-      window.removeEventListener('storage', refresh)
-      window.removeEventListener(PREFERENCE_EVENT, refresh)
-    }
-  }, [])
-  const update = (id: string) => {
-    if (id) localStorage.setItem(PREFERENCE_KEY, id)
-    else localStorage.removeItem(PREFERENCE_KEY)
-    setPreferred(id)
-    window.dispatchEvent(new Event(PREFERENCE_EVENT))
-  }
-  return [preferred, update] as const
 }

@@ -82,6 +82,15 @@ func readEnvAssignment(path, key string) string {
 }
 
 func activeAgentProfile() string {
+	if value, err := os.ReadFile(systemAgentSettingsPath()); err == nil {
+		if profile := strings.TrimSpace(string(value)); profile != "" {
+			return profile
+		}
+	}
+	return machineAgentProfile()
+}
+
+func machineAgentProfile() string {
 	if value := strings.TrimSpace(os.Getenv("MANAGED_AGENT_PROFILE")); value != "" {
 		return strings.TrimSuffix(strings.TrimSuffix(value, "-resume"), "_resume")
 	}
@@ -147,7 +156,11 @@ func listAgentProfiles() (any, error) {
 		profiles = append(profiles, profile)
 	}
 	sort.Slice(profiles, func(i, j int) bool { return profiles[i].ID < profiles[j].ID })
-	return map[string]any{"v": 1, "ok": true, "profiles": profiles, "default": active}, nil
+	systemOverride := ""
+	if body, err := os.ReadFile(systemAgentSettingsPath()); err == nil {
+		systemOverride = strings.TrimSpace(string(body))
+	}
+	return map[string]any{"v": 1, "ok": true, "profiles": profiles, "default": active, "machine_default": machineAgentProfile(), "system_override": systemOverride}, nil
 }
 
 func maskKey(key string) string {

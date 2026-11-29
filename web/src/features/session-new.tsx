@@ -21,11 +21,7 @@ import { useLocale } from '#/lib/locale-context'
 import { hostWrite } from '#/lib/runtime-client'
 import { useIsWidePhoneFirst } from '#/lib/use-media'
 import { cn } from '#/lib/utils'
-import {
-  agentProfileLabel,
-  useAgentProfiles,
-  usePreferredAgentProfile,
-} from './agent-profiles'
+import { agentProfileLabel, useAgentProfiles } from './agent-profiles'
 import { useRepositories } from './repo-agent-settings'
 import { NewSessionHeader } from './session-new-header'
 import { NewSessionComposer } from './session-new-composer'
@@ -252,7 +248,6 @@ function NewSessionGuidedForm({
   const repos = useRepositories()
   const sessions = useSessions()
   const agentProfiles = useAgentProfiles()
-  const [preferredAgent] = usePreferredAgentProfile()
   const {
     available: availableProfiles,
     selected: selectedAgent,
@@ -260,7 +255,7 @@ function NewSessionGuidedForm({
     isUnavailable,
   } = useAgentSelection(
     agentProfiles.data?.profiles ?? [],
-    seed.agent ?? preferredAgent,
+    seed.agent ?? '',
     Boolean(anchor),
   )
   const [repo, setRepo] = useState(
@@ -285,12 +280,10 @@ function NewSessionGuidedForm({
   const selectedRepo = repositories.find((r) => r.root === chosen)
   const repoLabel = selectedRepo?.label || chosen.split('/').pop() || ''
   const repoDefault = selectedRepo?.agent_profile || ''
-  const workspaceAgent =
-    selectedRepo?.workspace_agent_profile ||
-    (selectedRepo?.agent_source === 'workspace' ? repoDefault : '')
-  const workspaceAgentLabel = agentProfileLabel(
+  const systemAgent = selectedRepo?.system_agent_profile || ''
+  const systemAgentLabel = agentProfileLabel(
     agentProfiles.data?.profiles ?? [],
-    workspaceAgent,
+    systemAgent,
   )
   const settingsError = Boolean(repos.data?.settings_error)
   const defaultDisabled = Boolean(
@@ -407,8 +400,8 @@ function NewSessionGuidedForm({
             repositories={repositories}
             repo={chosen}
             repoLabel={repoLabel}
-            workspaceAgentProfile={workspaceAgent}
-            workspaceAgentLabel={workspaceAgentLabel}
+            systemAgentProfile={systemAgent}
+            systemAgentLabel={systemAgentLabel}
             onRepo={setRepo}
             group={preset?.group}
             nameGroup={nameGroup}

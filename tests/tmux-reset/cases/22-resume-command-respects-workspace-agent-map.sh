@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Per-repo launcher: when workspace-agent-map.tsv maps a cwd to codex,
-# shell resolvers must prefer that over shared.env's global claude — for
-# exact cwd, path-under prefix, and same-git-common-dir family matches.
+# Repository settings select the agent across main, subdir and linked worktree;
+# the workspace map remains responsible only for permission intent.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -43,9 +42,13 @@ git -C "$MAPPED_ROOT" worktree add -q "$LINKED_ROOT" linked-branch
 
 cat > "$STAGED_REPO/wezterm-x/local/workspace-agent-map.tsv" <<EOF
 # generated for test
-$MAPPED_ROOT	codex
+$MAPPED_ROOT	grok
 /nonexistent/other-path	claude
 EOF
+
+export WEZDECK_REPO_AGENT_SETTINGS_FILE="$TEST_ROOT/repo-agents.json"
+export WEZDECK_SYSTEM_AGENT_SETTINGS_FILE="$TEST_ROOT/system-agent"
+printf '{"%s":"codex"}\n' "$MAPPED_ROOT" > "$WEZDECK_REPO_AGENT_SETTINGS_FILE"
 
 unset MANAGED_AGENT_PROFILE
 
@@ -58,32 +61,50 @@ resolved="$(resolve_resume_primary_command "$STAGED_REPO")"
 tmux_test_assert_eq "$STAGED_REPO/scripts/runtime/agent-launcher.sh claude" "$resolved" \
   "without cwd, resume command stays on claude"
 
-# --- 2. Exact map hit → codex ---
+# --- 2. Repository default wins over legacy workspace profile ---
 profile="$(resume_command_active_profile "$STAGED_REPO" "$MAPPED_ROOT")"
 tmux_test_assert_eq "codex" "$profile" \
-  "exact map cwd should select codex over shared.env claude"
+  "repository setting should select codex over map and system claude"
 
 resolved="$(resolve_managed_primary_command "$STAGED_REPO" "$MAPPED_ROOT")"
 tmux_test_assert_eq "$STAGED_REPO/scripts/runtime/agent-launcher.sh codex" "$resolved" \
-  "exact map cwd should resolve managed primary to codex launcher"
+  "repository setting should resolve managed primary to codex launcher"
 
-# --- 3. Path under mapped cwd (subdir) → codex via longest prefix ---
+# --- 3. Subdirectory inherits the repository default ---
 subdir="$MAPPED_ROOT/src/pkg"
 mkdir -p "$subdir"
 profile="$(resume_command_active_profile "$STAGED_REPO" "$subdir")"
 tmux_test_assert_eq "codex" "$profile" \
-  "subdir under mapped cwd should inherit codex via prefix match"
+  "subdir should inherit the repository default"
 
-# --- 4. Linked worktree (same common-dir, not path-under) → family match ---
+# --- 4. Linked worktree inherits the main checkout's setting ---
 profile="$(resume_command_active_profile "$STAGED_REPO" "$LINKED_ROOT")"
 tmux_test_assert_eq "codex" "$profile" \
-  "linked worktree sharing git common-dir should inherit codex"
+  "linked worktree should inherit the main checkout's setting"
 
-# --- 5. Unmapped path → global fallback ---
+# --- 5. Clearing the repository setting returns to the system default ---
+printf '{}\n' > "$WEZDECK_REPO_AGENT_SETTINGS_FILE"
+profile="$(resume_command_active_profile "$STAGED_REPO" "$MAPPED_ROOT")"
+tmux_test_assert_eq "claude" "$profile" \
+  "cleared repository setting should ignore the old map profile"
+
+printf 'codex\n' > "$WEZDECK_SYSTEM_AGENT_SETTINGS_FILE"
+profile="$(resume_command_active_profile "$STAGED_REPO" "$MAPPED_ROOT")"
+tmux_test_assert_eq "codex" "$profile" \
+  "Web system setting should override the machine env"
+rm "$WEZDECK_SYSTEM_AGENT_SETTINGS_FILE"
+
+# --- 6. Unmapped path → system fallback ---
 other="$TEST_ROOT/unmapped"
 mkdir -p "$other"
 profile="$(resume_command_active_profile "$STAGED_REPO" "$other")"
 tmux_test_assert_eq "claude" "$profile" \
   "unmapped cwd should fall back to shared.env claude"
+
+printf 'broken json\n' > "$WEZDECK_REPO_AGENT_SETTINGS_FILE"
+if resume_command_active_profile "$STAGED_REPO" "$MAPPED_ROOT" >/dev/null 2>&1; then
+  echo "corrupt repository settings silently selected an agent" >&2
+  exit 1
+fi
 
 printf 'PASS resume-command-respects-workspace-agent-map\n'

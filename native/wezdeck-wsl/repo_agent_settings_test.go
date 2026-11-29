@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -16,23 +17,23 @@ func TestRepositoryAgentSettingResolvesAndPersists(t *testing.T) {
 	repo, _ := newSessionFixture(t)
 	settingsPath := os.Getenv("WEZDECK_REPO_AGENT_SETTINGS_FILE")
 	profile, source, err := repoAgentProfile(repo)
-	if err != nil || profile == "" || source != "workspace" {
-		t.Fatalf("workspace default: %q %q %v", profile, source, err)
+	if err != nil || profile != "claude" || source != "system" {
+		t.Fatalf("system default: %q %q %v", profile, source, err)
 	}
 	args, _ := json.Marshal(map[string]string{"repo": repo, "profile": "codex"})
 	if _, err := setRepoAgentProfile(args); err != nil {
 		t.Fatal(err)
 	}
 	profile, source, err = repoAgentProfile(repo)
-	if err != nil || profile != "codex" || source != "override" {
-		t.Fatalf("override: %q %q %v", profile, source, err)
+	if err != nil || profile != "codex" || source != "repo" {
+		t.Fatalf("repository default: %q %q %v", profile, source, err)
 	}
 	listed, err := listRepos()
 	if err != nil {
 		t.Fatal(err)
 	}
 	choices := listed.(map[string]any)["repos"].([]repoChoice)
-	if len(choices) != 1 || choices[0].AgentProfile != "codex" || choices[0].AgentSource != "override" || choices[0].WorkspaceAgentProfile != "claude" {
+	if len(choices) != 1 || choices[0].AgentProfile != "codex" || choices[0].AgentSource != "repo" || choices[0].SystemAgentProfile != "claude" {
 		t.Fatalf("repo list: %+v", choices)
 	}
 	if info, err := os.Stat(settingsPath); err != nil || info.Mode().Perm() != 0o600 {
@@ -43,8 +44,8 @@ func TestRepositoryAgentSettingResolvesAndPersists(t *testing.T) {
 		t.Fatal(err)
 	}
 	profile, source, err = repoAgentProfile(repo)
-	if err != nil || profile == "" || source != "workspace" {
-		t.Fatalf("restored workspace default: %q %q %v", profile, source, err)
+	if err != nil || profile != "claude" || source != "system" {
+		t.Fatalf("restored system default: %q %q %v", profile, source, err)
 	}
 }
 
@@ -65,38 +66,90 @@ func TestRepositoryAgentSettingRejectsUnknownRepoAndProfile(t *testing.T) {
 	}
 }
 
-func TestRepositoryAgentFollowsWorkspaceMap(t *testing.T) {
-	wd, _ := os.Getwd()
-	source := filepath.Join(wd, "..", "..", "scripts", "runtime", "worktree", "lib", "resume-command.sh")
-	body, err := os.ReadFile(source)
-	if err != nil {
-		t.Fatal(err)
-	}
+func TestRepositoryAgentIgnoresWorkspaceMap(t *testing.T) {
+	t.Setenv("MANAGED_AGENT_PROFILE", "claude")
 	repo, _ := newSessionFixture(t)
 	host := t.TempDir()
-	lib := filepath.Join(host, "scripts", "runtime", "worktree", "lib", "resume-command.sh")
-	if err := os.MkdirAll(filepath.Dir(lib), 0o700); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(lib, body, 0o600); err != nil {
-		t.Fatal(err)
-	}
 	mapPath := filepath.Join(host, "wezterm-x", "local", "workspace-agent-map.tsv")
 	if err := os.MkdirAll(filepath.Dir(mapPath), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	other := filepath.Join(t.TempDir(), "other")
-	if err := os.WriteFile(mapPath, []byte(repo+"\tgrok\n"+other+"\tcodex\n"), 0o600); err != nil {
+	if err := os.WriteFile(mapPath, []byte(repo+"\tgrok\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("WEZDECK_REPO", host)
-	resolved := workspaceAgentProfiles([]string{repo, other})
-	if len(resolved) != 2 || resolved[0] != "grok" || resolved[1] != "codex" {
-		t.Fatalf("batch workspace map: %+v", resolved)
-	}
 	profile, sourceKind, err := repoAgentProfile(repo)
-	if err != nil || profile != "grok" || sourceKind != "workspace" {
-		t.Fatalf("workspace map: %q %q %v", profile, sourceKind, err)
+	if err != nil || profile != "claude" || sourceKind != "system" {
+		t.Fatalf("workspace map must not select agent: %q %q %v", profile, sourceKind, err)
+	}
+}
+
+func TestRepositoryAgentBatchIsAtomic(t *testing.T) {
+	wd, _ := os.Getwd()
+	t.Setenv("WEZDECK_REPO", filepath.Clean(filepath.Join(wd, "../..")))
+	repo, _ := newSessionFixture(t)
+	other := filepath.Join(t.TempDir(), "other")
+	if out, err := exec.Command("git", "init", "-q", other).CombinedOutput(); err != nil {
+		t.Fatalf("git init: %s", out)
+	}
+	ledger := os.Getenv("WEZDECK_ACCESS_LEDGER")
+	body, _ := json.Marshal(map[string]any{"worktrees": map[string]any{repo: map[string]int{"last_access_ms": 5}, other: map[string]int{"last_access_ms": 4}}})
+	if err := os.WriteFile(ledger, body, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	args, _ := json.Marshal(map[string]any{"repos": []string{repo, other}, "profile": "grok"})
+	if _, err := setRepoAgentProfile(args); err != nil {
+		t.Fatal(err)
+	}
+	settings, err := readRepoAgentSettings()
+	if err != nil || settings[repo] != "grok" || settings[other] != "grok" {
+		t.Fatalf("batch settings: %+v %v", settings, err)
+	}
+	args, _ = json.Marshal(map[string]any{"repos": []string{repo, filepath.Dir(other)}, "profile": "codex"})
+	if _, err := setRepoAgentProfile(args); err == nil {
+		t.Fatal("accepted partially unknown batch")
+	}
+	settings, _ = readRepoAgentSettings()
+	if settings[repo] != "grok" || settings[other] != "grok" {
+		t.Fatalf("partial batch write: %+v", settings)
+	}
+	args, _ = json.Marshal(map[string]any{"repos": []string{repo, other}, "profile": ""})
+	if _, err := setRepoAgentProfile(args); err != nil {
+		t.Fatal(err)
+	}
+	settings, _ = readRepoAgentSettings()
+	if len(settings) != 0 {
+		t.Fatalf("batch clear: %+v", settings)
+	}
+}
+
+func TestSystemAgentSettingAppliesToUnconfiguredRepositories(t *testing.T) {
+	wd, _ := os.Getwd()
+	t.Setenv("WEZDECK_REPO", filepath.Clean(filepath.Join(wd, "../..")))
+	t.Setenv("MANAGED_AGENT_PROFILE", "claude")
+	repo, _ := newSessionFixture(t)
+	args, _ := json.Marshal(map[string]string{"scope": "system", "profile": "codex"})
+	if _, err := setRepoAgentProfile(args); err != nil {
+		t.Fatal(err)
+	}
+	profile, source, err := repoAgentProfile(repo)
+	if err != nil || profile != "codex" || source != "system" {
+		t.Fatalf("system setting: %q %q %v", profile, source, err)
+	}
+	args, _ = json.Marshal(map[string]string{"repo": repo, "profile": "grok"})
+	if _, err := setRepoAgentProfile(args); err != nil {
+		t.Fatal(err)
+	}
+	profile, source, err = repoAgentProfile(repo)
+	if err != nil || profile != "grok" || source != "repo" {
+		t.Fatalf("repository setting: %q %q %v", profile, source, err)
+	}
+	args, _ = json.Marshal(map[string]string{"scope": "system", "profile": ""})
+	if _, err := setRepoAgentProfile(args); err != nil {
+		t.Fatal(err)
+	}
+	if activeAgentProfile() != "claude" {
+		t.Fatalf("machine fallback: %q", activeAgentProfile())
 	}
 }
 
@@ -113,7 +166,7 @@ func TestRepositoryListSurvivesCorruptSettings(t *testing.T) {
 	}
 	listed := result.(map[string]any)
 	choices := listed["repos"].([]repoChoice)
-	if listed["settings_error"] != true || len(choices) != 1 || choices[0].Root != repo || choices[0].AgentProfile == "" || choices[0].AgentSource != "workspace" {
+	if listed["settings_error"] != true || len(choices) != 1 || choices[0].Root != repo || choices[0].AgentProfile == "" || choices[0].AgentSource != "system" {
 		t.Fatalf("degraded repository list: %+v", listed)
 	}
 	_, err = startNewSession(json.RawMessage(`{"repo":"` + repo + `","name":"test","prompt":"hi"}`))
