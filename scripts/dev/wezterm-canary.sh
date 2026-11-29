@@ -349,12 +349,23 @@ do_promote() {
   backup_tree "$LIVE_BOOTSTRAP" "$LIVE_RUNTIME" "$LAST_GOOD_ROOT"
 
   printf 'Promoting canary → live …\n'
-  promote_tree "$CANARY_BOOTSTRAP" "$CANARY_RUNTIME" "$LIVE_BOOTSTRAP" "$LIVE_RUNTIME"
+  if ! promote_tree "$CANARY_BOOTSTRAP" "$CANARY_RUNTIME" "$LIVE_BOOTSTRAP" "$LIVE_RUNTIME"; then
+    printf 'Promotion failed; restoring last-good …\n' >&2
+    if [[ -f "$LAST_GOOD_ROOT/.wezterm.lua" ]]; then
+      promote_tree "$LAST_GOOD_ROOT/.wezterm.lua" "$LAST_GOOD_ROOT/.wezterm-x" \
+        "$LIVE_BOOTSTRAP" "$LIVE_RUNTIME" || printf 'Restore failed; recover from %s manually.\n' "$LAST_GOOD_ROOT" >&2
+    fi
+    return 1
+  fi
 
   printf 'Done.\n'
   printf '  live bootstrap : %s\n' "$LIVE_BOOTSTRAP"
   printf '  last-good      : %s\n' "$LAST_GOOD_ROOT"
-  printf 'Reload the main WezTerm window (or open a new one) to pick up the promoted config.\n'
+  if [[ "${WEZDECK_CANARY_HEADLESS:-0}" == 1 ]]; then
+    printf 'Runtime promoted without a WezTerm GUI probe.\n'
+  else
+    printf 'Reload the main WezTerm window (or open a new one) to pick up the promoted config.\n'
+  fi
 }
 
 do_recover() {

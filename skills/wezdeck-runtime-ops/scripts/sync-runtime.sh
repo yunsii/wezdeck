@@ -625,7 +625,9 @@ if [[ "$SYNC_PUBLISH_MODE" == "canary" ]]; then
       sync_trace "step=terminal-probe mode=headless plugin=$TERMINAL_CLIENT"
       probe_action=--promote
     fi
-    if WEZDECK_CANARY_SKIP_TMUX="$SKIP_TMUX_RELOAD" bash "$REPO_ROOT/scripts/dev/wezterm-canary.sh" "$probe_action"; then
+    if WEZDECK_CANARY_SKIP_TMUX="$SKIP_TMUX_RELOAD" \
+      WEZDECK_CANARY_HEADLESS="$([[ "$terminal_gui_canary" == true ]] && printf 0 || printf 1)" \
+      bash "$REPO_ROOT/scripts/dev/wezterm-canary.sh" "$probe_action"; then
       printf '[sync] %s promote OK — live updated (last-good backed up)\n' \
         "$([[ "$terminal_gui_canary" == true ]] && printf 'GUI-canary' || printf 'headless')"
       # Canary teardown may stop the helper that was ensured before the
