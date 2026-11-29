@@ -120,21 +120,6 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
     tmux('kill-server')
   })
 
-  it('animates composer height and keeps its buttons level at the bottom', async () => {
-    seed()
-    const page = await browser.newPage({
-      viewport: { width: 1280, height: 720 },
-      locale: 'zh-CN',
-    })
-    try {
-      await approve(page)
-      await page.goto(`${base}/zh/console/sessions/fresh-session`)
-      await expectComposerHeightMotion(page)
-    } finally {
-      await page.close()
-    }
-  })
-
   it('lands at the bottom, Enter sends, Shift+Enter breaks, paste adds an image', async () => {
     seed()
     const context = await browser.newContext({
@@ -258,6 +243,21 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
 
     await caretFollowsPreference(page)
     await context.close()
+  })
+
+  it('animates composer height and keeps its buttons level at the bottom', async () => {
+    seed('running')
+    const page = await browser.newPage({
+      viewport: { width: 1280, height: 720 },
+      locale: 'zh-CN',
+    })
+    try {
+      await approve(page)
+      await page.goto(`${base}/zh/console/sessions/fresh-session`)
+      await expectComposerHeightMotion(page)
+    } finally {
+      await page.close()
+    }
   })
 
   it('clear: × with undo, Esc blurs; a send left mid-upload keeps no draft', async () => {
