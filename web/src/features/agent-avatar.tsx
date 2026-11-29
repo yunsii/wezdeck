@@ -1,7 +1,8 @@
 // Unified circular agent avatar used across the chat list (36-40 px),
 // agent settings (36-44 px) and form selectors (24 px).
-// Corner slots (fixed convention):
-//   · top-left  — agent turn status (one colored dot); idle = empty
+// Corner slots share one plate size and surface ring (10px/1px compact,
+// 14-16px/2px otherwise):
+//   · top-left  — agent turn status (solid color); idle = empty
 //   · top-right — unavailable profile warning
 //   · bottom-right — backend / profile badge (kimi, gateway, …), scaled cleanly
 //                    down for compact (<= 28 px) form selectors
@@ -292,10 +293,6 @@ export function AgentAvatar({
   const badgePx = compact
     ? Math.max(10, Math.round(size * 0.42))
     : Math.max(14, Math.round(size * 0.4))
-  const statusPx = Math.min(11, Math.max(8, Math.round(size * 0.25)))
-  const warningPx = compact
-    ? Math.max(11, Math.round(size * 0.42))
-    : Math.max(14, Math.round(size * 0.38))
   const [agyFailed, setAgyFailed] = useState(false)
   useEffect(() => {
     warmAvatarIcons()
@@ -345,20 +342,24 @@ export function AgentAvatar({
           data-tone={tone}
           aria-hidden
           className={cn(
-            'pointer-events-none absolute -top-0.5 -left-0.5 rounded-full border border-brand-surface',
+            'pointer-events-none absolute -top-0.5 -left-0.5 rounded-full ring-brand-surface',
+            compact ? 'ring-1' : 'ring-2',
             statusColor[tone],
           )}
-          style={{ width: statusPx + 2, height: statusPx + 2 }}
+          style={{ width: badgePx, height: badgePx }}
         ></span>
       ) : null}
       {unavailable !== undefined ? (
         <span
           data-testid="agent-unavailable-badge"
           aria-hidden
-          className="pointer-events-none absolute -top-0.5 -right-0.5 grid place-items-center rounded-full bg-brand-surface text-brand-error ring-1 ring-brand-surface"
-          style={{ width: warningPx, height: warningPx }}
+          className={cn(
+            'pointer-events-none absolute -top-0.5 -right-0.5 grid place-items-center rounded-full bg-brand-error text-white ring-brand-surface',
+            compact ? 'ring-1' : 'ring-2',
+          )}
+          style={{ width: badgePx, height: badgePx }}
         >
-          <CircleAlert size={warningPx - 2} strokeWidth={2.4} />
+          <CircleAlert size={Math.round(badgePx * 0.75)} strokeWidth={2.4} />
         </span>
       ) : null}
       {badge ? (

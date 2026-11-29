@@ -1,8 +1,7 @@
 package main
 
 // Remote interaction with agent sessions (docs/remote-sessions.md):
-// read the live agents from attention.json, render a Claude transcript (or
-// a tmux screen tail), and write into a session under guards:
+// read live agents from attention.json, render a transcript or screen tail, and write under guards:
 //
 //   - one writer: a tmux-hosted session only ever receives a paste into its
 //     own TUI (never a second process resuming the same session id);
@@ -295,6 +294,7 @@ func liveSessionsWithContext(entries map[string]attentionEntry, recent []recentE
 		}
 		out[r.SessionID] = e
 	}
+	addDebugUnavailablePins(out, panes, snap, closed)
 	return out, snap, closed
 }
 

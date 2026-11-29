@@ -59,6 +59,8 @@ describe('AgentAvatar', () => {
     expect(html).toContain('data-tone="running"')
     expect(html).toContain('-top-0.5 -left-0.5')
     expect(html).toContain('bg-brand-running')
+    expect(html).toContain('width:16px;height:16px')
+    expect(html).toContain('ring-2')
     expect(html).toContain('data-testid="agent-avatar-badge"')
     expect(html).toContain('-right-0.5 -bottom-0.5')
     const done = renderToStaticMarkup(
@@ -93,6 +95,10 @@ describe('AgentAvatar', () => {
     expect(html).toContain('unavailable: Current service issue')
     expect(html).toContain('data-testid="agent-unavailable-badge"')
     expect(html).toContain('-top-0.5 -right-0.5')
+    expect(html).toContain(
+      'bg-brand-error text-white ring-brand-surface ring-2',
+    )
+    expect(html).toContain('width:16px;height:16px')
     expect(html).toContain('data-badge="gateway"')
     expect(html).toContain('data-tone="done"')
   })
@@ -108,5 +114,14 @@ describe('AgentAvatar', () => {
     expect(compact).toContain('ring-1')
     expect(list).toContain('width:16px;height:16px')
     expect(list).toContain('ring-2')
+    const compactStatus = renderToStaticMarkup(
+      createElement(AgentAvatar, {
+        profile: 'claude_sub2api',
+        size: 24,
+        tone: 'waiting',
+        unavailable: '',
+      }),
+    )
+    expect(compactStatus.match(/width:10px;height:10px/g)).toHaveLength(3)
   })
 })

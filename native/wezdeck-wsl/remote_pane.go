@@ -16,18 +16,19 @@ import (
 )
 
 type tmuxPaneSnap struct {
-	id             string
-	session        string
-	cwd            string
-	cmd            string
-	index          int
-	profile        string
-	interrupt      string
-	agentSessionID string
-	pid            int
-	attached       bool
-	windowActivity int64 // unix ms
-	windowName     string
+	id               string
+	session          string
+	cwd              string
+	cmd              string
+	index            int
+	profile          string
+	interrupt        string
+	agentSessionID   string
+	pid              int
+	attached         bool
+	windowActivity   int64 // unix ms
+	windowName       string
+	debugUnavailable bool
 }
 
 const attentionPathCacheTTL = 60 * time.Second
@@ -63,8 +64,7 @@ func resolveDefaultAttentionFile() string {
 	return resolved
 }
 
-// snapshotTmuxPanes reads pane metadata for every socket with one
-// `tmux list-panes -a` call per socket instead of per-pane display-message forks.
+// snapshotTmuxPanes reads each socket with one `tmux list-panes -a` call.
 func snapshotTmuxPanes(sockets map[string]bool) map[string]tmuxPaneSnap {
 	out := map[string]tmuxPaneSnap{}
 	for socket := range sockets {
@@ -72,7 +72,7 @@ func snapshotTmuxPanes(sockets map[string]bool) map[string]tmuxPaneSnap {
 			continue
 		}
 		raw, err := tmuxCmd(socket, "list-panes", "-a", "-F",
-			"#{pane_id}\t#{session_name}\t#{pane_current_path}\t#{pane_current_command}\t#{pane_index}\t#{@wezterm_agent_profile}\t#{@wezterm_window_agent_profile}\t#{@wezterm_pane_role}\t#{@wezdeck_interrupted_turn}\t#{@wezterm_agent_session_id}\t#{pane_pid}\t#{session_attached}\t#{window_activity}\t#{window_name}").Output()
+			"#{pane_id}\t#{session_name}\t#{pane_current_path}\t#{pane_current_command}\t#{pane_index}\t#{@wezterm_agent_profile}\t#{@wezterm_window_agent_profile}\t#{@wezterm_pane_role}\t#{@wezdeck_interrupted_turn}\t#{@wezterm_agent_session_id}\t#{pane_pid}\t#{session_attached}\t#{window_activity}\t#{window_name}\t#{@wezdeck_debug_unavailable}").Output()
 		if err != nil {
 			markDeadTmuxSocket(socket)
 			continue
@@ -82,7 +82,7 @@ func snapshotTmuxPanes(sockets map[string]bool) map[string]tmuxPaneSnap {
 			if line == "" {
 				continue
 			}
-			parts := strings.SplitN(line, "\t", 14)
+			parts := strings.SplitN(line, "\t", 15)
 			if len(parts) < 5 || parts[0] == "" {
 				continue
 			}
@@ -121,26 +121,23 @@ func snapshotTmuxPanes(sockets map[string]bool) map[string]tmuxPaneSnap {
 				windowName = parts[13]
 			}
 			out[socket+"|"+parts[0]] = tmuxPaneSnap{
-				id:             parts[0],
-				session:        parts[1],
-				cwd:            parts[2],
-				cmd:            parts[3],
-				index:          index,
-				profile:        pickManagedAgentProfile(paneProfile, windowProfile, role),
-				interrupt:      interrupt,
-				agentSessionID: sid,
-				pid:            pid,
-				attached:       attached,
-				windowActivity: winAct,
-				windowName:     windowName,
+				id:               parts[0],
+				session:          parts[1],
+				cwd:              parts[2],
+				cmd:              parts[3],
+				index:            index,
+				profile:          pickManagedAgentProfile(paneProfile, windowProfile, role),
+				interrupt:        interrupt,
+				agentSessionID:   sid,
+				pid:              pid,
+				attached:         attached,
+				windowActivity:   winAct,
+				windowName:       windowName,
+				debugUnavailable: len(parts) > 14 && parts[14] == "1",
 			}
 		}
 	}
 	return out
-}
-
-func agentSessionPins(sockets map[string]bool) map[string]attentionEntry {
-	return agentSessionPinsFromSnap(snapshotTmuxPanes(sockets))
 }
 
 func agentSessionPinsFromSnap(snap map[string]tmuxPaneSnap) map[string]attentionEntry {

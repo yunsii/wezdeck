@@ -176,7 +176,7 @@ for recovery. A session with its transcript and original pinned shell exposes
 `can_recover`; an approved device can call `session.restart {id, recover:true}`
 to resume it. The relay waits for a settled Codex TUI and rejects startup exits.
 It logs `session_recover` with outcome and duration; a lock screen fails recovery and Web sends. Once Codex runs, the Web
-composer returns; the browser traces the change as `session-sync`.
+composer returns; the browser traces the change as `session-sync`. A live pane marked `@wezdeck_debug_unavailable=1` also enters `sessions` from its current session pin when a failed first turn left no attention entry; ordinary stale pins stay hidden, and `session_debug_pin` logs this recovery once per membership change.
 
 | Action | Kind | What it does |
 | --- | --- | --- |
