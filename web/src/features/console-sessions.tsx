@@ -3,16 +3,12 @@
 // that pastes into the session's own tmux TUI. Guards live on the host
 // (remote_session.go); the page explains them before the user hits them.
 import { useLingui } from '@lingui/react/macro'
-import { useQueryClient } from '@tanstack/react-query'
 import type { QueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 
 import type { LedTone } from '#/components/deck/led'
 import { useLocale } from '#/lib/locale-context'
 import { useGoBack } from '#/lib/go-back'
-import { trace } from '#/lib/client-trace'
-import { forgetOpened } from '#/lib/last-opened'
 import { useIsWidePhoneFirst } from '#/lib/use-media'
 import { useDeviceState } from './device-state'
 import type { DeviceWriteState } from './device-state'
@@ -29,6 +25,7 @@ import { ComposerBox, useComposer } from './session-composer'
 import type { Composer, Outgoing } from './session-composer'
 import { hasPromptPanel } from './session-elicitation'
 import { useFollowReplacement, useSessionWrites } from './session-send'
+import { useLeaveMissingSession } from './session-missing-leave'
 import { OutboxNotice, useSentHistoryControl } from './sent-history'
 import { QuickTicketSheet } from './ticket-quick-form'
 import type { MessagePayload } from './composer-images'
@@ -52,13 +49,9 @@ import type {
   Usage,
 } from './session-detail-types'
 import {
-  LAST_SESSION_KEY,
   clearSessionMissing,
-  hideDeletedSessions,
   isMissingSessionError,
-  markSessionMissing,
 } from './session-delete-state'
-import type { SessionsReply } from './session-delete-state'
 
 export type { SessionCard }
 export { useSessions } from './session-delete-state'
@@ -163,33 +156,6 @@ function useComposerBlock(
         !data.plan?.awaiting_approval
       ? t`The agent is asking for a confirmation: answer it with the keys above.`
       : ''
-}
-
-function useLeaveMissingSession(id: string, gone: boolean) {
-  const { locale } = useLocale()
-  const navigate = useNavigate()
-  const client = useQueryClient()
-  useEffect(() => {
-    if (!gone) return
-    // Evict the missing id from both the cached session list and last-opened
-    // storage before leaving: otherwise wide-split usePickDefault immediately
-    // navigates right back to the same dead id, trapping the main thread in an
-    // infinite replaceState loop (scrolling keeps working on the compositor
-    // while every click and relay reconnect hangs, 2026-11-27).
-    markSessionMissing(id)
-    forgetOpened(LAST_SESSION_KEY, id)
-    client.setQueryData<SessionsReply>(
-      ['remote', 'sessions'],
-      (data) => data && hideDeletedSessions(data, new Set([id])),
-    )
-    void client.invalidateQueries({ queryKey: ['remote', 'sessions'] })
-    trace('session-missing-leave', { id })
-    void navigate({
-      to: '/{-$locale}/console/sessions',
-      params: { locale: locale === 'en' ? undefined : locale },
-      replace: true,
-    })
-  }, [gone, id, client, locale, navigate])
 }
 
 function draftQuote(composer: Composer, text: string) {

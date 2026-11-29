@@ -19,6 +19,8 @@ its matching header and selected row on the first detail frame. While the URL
 is still pending, the list retains that row until the real route takes over.
 The initiating Web write stays pending until the replacement detail is ready
 and navigation finishes, so a transient old-detail 404 cannot pick another chat.
+An empty pending process gets a 30 s grace for transient detail 404s. The host
+does not let an incomplete archived stub claim a pane before a valid entry.
 
 `--quick --no-visual` runs the first four scenarios. The release smoke stage
 runs that subset before deployment when lifecycle source files change. The

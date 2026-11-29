@@ -241,7 +241,6 @@ func liveSessionsWithContext(entries map[string]attentionEntry, recent []recentE
 		if alive && r.TmuxSession != "" && p.session != r.TmuxSession {
 			continue
 		}
-		panes[key] = true
 		if !alive {
 			continue
 		}
@@ -255,6 +254,7 @@ func liveSessionsWithContext(entries map[string]attentionEntry, recent []recentE
 		if r.ClearedTo == "" && cmd != "codex" && archivedCodexTranscript(r) != "" {
 			continue
 		}
+		panes[key] = true
 		e := r.attentionEntry
 		backfillRecentPaneMeta(&e, paneMeta, key)
 		e.Status = "idle"

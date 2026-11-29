@@ -1,4 +1,5 @@
 // covers: web/src/features/console-sessions.tsx web/src/features/session-split.tsx
+// covers: web/src/features/session-missing-leave.ts
 // covers: web/src/features/session-delete-state.ts web/src/lib/last-opened.tsx
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
@@ -168,6 +169,53 @@ describe.runIf(attention)('Wide split: missing session does not loop', () => {
       .poll(() => new URL(page.url()).pathname, { timeout: 5_000 })
       .toMatch(/\/zh\/console\/me/)
 
+    await context.close()
+  }, 45_000)
+
+  it('keeps a starting pending process in place until its real session appears', async () => {
+    const context = await browser.newContext({
+      viewport: { width: 1292, height: 866 },
+      locale: 'zh-CN',
+    })
+    const page = await context.newPage()
+    const pending = 'pending-missing-grace'
+    await page.goto(
+      `${base}/zh/console/sessions/${pending}?remote=1#pair=${token}`,
+    )
+    await page.waitForTimeout(1_200)
+    expect(new URL(page.url()).pathname).toBe(`/zh/console/sessions/${pending}`)
+
+    writeFileSync(
+      attention,
+      JSON.stringify({
+        entries: {
+          'fresh-real': {
+            session_id: 'fresh-real',
+            tmux_socket: socket,
+            tmux_session: 'ms-good',
+            tmux_pane: goodPane,
+            status: 'idle',
+            agent_name: 'claude',
+            ts: Date.now(),
+          },
+        },
+        recent: [
+          {
+            session_id: pending,
+            tmux_socket: socket,
+            tmux_session: 'ms-good',
+            tmux_pane: goodPane,
+            agent_name: 'claude',
+            archived_ts: Date.now(),
+            cleared_to: 'fresh-real',
+          },
+        ],
+      }),
+    )
+    await page.waitForURL('**/console/sessions/fresh-real', { timeout: 20_000 })
+    await page
+      .locator('[data-session="fresh-real"][aria-current=page]')
+      .waitFor()
     await context.close()
   }, 45_000)
 })

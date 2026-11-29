@@ -197,6 +197,56 @@ func TestWrappedBashAgyPhantomStubStaysListedWithBackfilledMeta(t *testing.T) {
 	}
 }
 
+func TestWrappedGrokPhantomDoesNotClaimPaneBeforeValidRecent(t *testing.T) {
+	if _, err := exec.LookPath("tmux"); err != nil {
+		t.Skip("tmux missing")
+	}
+	python, err := exec.LookPath("python3")
+	if err != nil {
+		t.Skip("python3 missing")
+	}
+	dir := t.TempDir()
+	t.Setenv("HOME", dir)
+	t.Setenv("XDG_STATE_HOME", filepath.Join(dir, "state"))
+	socket := filepath.Join("/tmp", "wd-grok-phantom-"+newDiagID())
+	t.Cleanup(func() { _ = exec.Command("tmux", "-S", socket, "kill-server").Run() })
+	if out, err := exec.Command("tmux", "-S", socket, "new-session", "-d", "-s", "work", "-c", dir,
+		python+" -c 'import time; time.sleep(600)'").CombinedOutput(); err != nil {
+		t.Fatalf("tmux: %s: %v", out, err)
+	}
+	out, _ := exec.Command("tmux", "-S", socket, "display-message", "-p", "-t", "work", "#{pane_id}").Output()
+	pane := strings.TrimSpace(string(out))
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		cmd, _ := exec.Command("tmux", "-S", socket, "display-message", "-p", "-t", pane, "#{pane_current_command}").Output()
+		if strings.TrimSpace(string(cmd)) == "python3" {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("Grok wrapper did not start")
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	_ = exec.Command("tmux", "-S", socket, "set-window-option", "-t", pane, "@wezterm_window_agent_profile", "grok").Run()
+	attention := filepath.Join(dir, "attention.json")
+	doc, _ := json.Marshal(map[string]any{"entries": map[string]any{}, "recent": []map[string]any{
+		{"session_id": "pending-stub", "tmux_socket": socket, "tmux_pane": pane, "archived_ts": int64(300), "cleared_to": "grok-real"},
+		{"session_id": "grok-old", "tmux_socket": socket, "tmux_session": "work", "tmux_pane": pane, "agent_name": "grok", "archived_ts": int64(200), "cleared_to": "grok-real"},
+	}})
+	if err := os.WriteFile(attention, doc, 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("WEZDECK_ATTENTION_FILE", attention)
+	list, err := listSessionsFor(false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cards := list.(map[string]any)["sessions"].([]sessionCard)
+	if len(cards) != 1 || cards[0].ID != "grok-real" || cards[0].TmuxSession != "work" || cards[0].TmuxPane != pane {
+		t.Fatalf("valid Grok recent must keep the pane after a phantom stub: %+v", cards)
+	}
+}
+
 func TestSendNewToClaudeDoesNotMintPendingID(t *testing.T) {
 	_, socket, pane, attention, _ := agyNewConvFixture(t, "claude")
 	doc, _ := json.Marshal(map[string]any{
