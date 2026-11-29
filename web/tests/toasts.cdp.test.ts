@@ -1,10 +1,9 @@
-// covers: web/src/features/pwa-boot.tsx web/src/styles/deck.css
+// covers: web/src/features/pwa-boot.tsx web/src/styles/deck.css web/src/styles/glass.css
 import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-// Toasts (交互调试 › 消息提示): the deck's own card (ink, like the user's
-// message), the action a pill, an error with its icon.
+// Toasts (交互调试 › 消息提示): glass, a pill action, and a separate error icon.
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 
 describe('Toasts', () => {
@@ -31,22 +30,27 @@ describe('Toasts', () => {
     await card.waitFor({ timeout: 3_000 })
     const look = await card.evaluate((el) => {
       const style = getComputedStyle(el)
-      const ink = getComputedStyle(document.documentElement)
-        .getPropertyValue('--brand-text')
-        .trim()
       return {
         deck: el.classList.contains('deck-toast'),
         border: style.borderTopWidth,
-        background: style.backgroundColor,
-        ink,
+        blur: style.backdropFilter,
         pill: el.querySelector('.deck-toast-action') !== null,
       }
     })
     expect(look.deck).toBe(true)
     expect(look.border).toBe('0px')
     expect(look.pill).toBe(true)
-    // #f1f3f6 (the dark theme's ink)
-    expect(look.background).toBe('rgb(241, 243, 246)')
+    expect(look.blur).toBe('blur(14px)')
+    const cdp = await context.newCDPSession(page)
+    await cdp.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }],
+    })
+    expect(
+      await card.evaluate((el) => getComputedStyle(el).backgroundColor),
+    ).toBe('rgb(35, 38, 53)')
+    expect(
+      await card.evaluate((el) => getComputedStyle(el).backdropFilter),
+    ).toBe('none')
     await page.locator('[data-toast-kind=error]').click()
     await expect
       .poll(() => page.locator('[data-sonner-toast] .text-brand-error').count())

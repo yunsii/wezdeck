@@ -27,7 +27,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    share sticky `PublicHeader` (`public-header.tsx`: logo, nav links, click-only
    language/theme menus, console CTA; in-console language/theme live in 我的 › 外观).
    Landing uses `[data-deck]` ink and flat Telegram language: an interactive
-   IM session preview (`AgentAvatar` + `.chat-list`) and flat feature slices. Light mode uses iris accents for outgoing messages, session selection and submit buttons. Dark mode uses blue-gray messages and charcoal notifications.
+   IM session preview (`AgentAvatar` + `.chat-list`) and flat feature slices. Light mode uses iris accents for outgoing messages, session selection and submit buttons. Dark mode uses smoke-violet user bubbles. Both themes use glass for navigation, composer chrome and notifications.
    `/architecture` (linked from landing and 我的; shows `‹` back from in-app)
    adds a wide sticky left TOC (compact horizontal chapter rail when narrow),
    flat surface sections, and a searchable `Capabilities` filter; prose covers
@@ -208,7 +208,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
 
 Use neutral surfaces to organize reading areas. Reserve accents for status, actions and message ownership.
 Define new design colors as semantic CSS variables in `web/src/styles/deck.css` or `tokens.css`, with defaults for both themes, and use the variables in component styles.
-Register tunable console colors in `web/src/lib/theme-debug.ts`. The host diagnostics `theme-colors` step applies surface, row, chat and control colors to the active light or dark theme immediately. An empty map restores that theme’s defaults in place. The `theme-material` step toggles the glass treatment on the current console.
+Register tunable console colors in `web/src/lib/theme-debug.ts`. The host diagnostics `theme-colors` step applies surface, row, chat and control colors to the active light or dark theme immediately. An empty map restores that theme’s defaults in place. The `theme-material` step toggles the default glass treatment for comparison in the current tab.
 
 - Icon: a **WD monogram** in round-capped strokes on an ink tile
   (`web/public/brand-icon.svg`; the favicon uses heavier strokes for 16 px).

@@ -80,8 +80,8 @@ export function applyThemeMaterial(material: unknown) {
   if (document.visibilityState !== 'visible') return { skipped: 'page hidden' }
 
   const root = document.documentElement
-  if (material === 'glass') root.dataset.themeMaterial = material
-  else delete root.dataset.themeMaterial
+  if (material === 'glass') delete root.dataset.themeMaterial
+  else root.dataset.themeMaterial = material
 
   return {
     ok: true,

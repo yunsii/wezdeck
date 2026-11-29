@@ -18,12 +18,13 @@ html[data-theme='dark'] [data-deck] {
   --glass-shadow: rgb(0 0 0 / 0.48);
 }
 
-html[data-theme='dark']:where([data-theme-material='glass']) [data-deck] {
+html[data-theme='dark']:where(:not([data-theme-material='default']))
+  [data-deck] {
   --submit-button-bg: #9da7ff;
   --submit-button-text: #15172c;
 }
 
-html[data-theme-material='glass'] .glass-surface {
+html:not([data-theme-material='default']) .glass-surface {
   --glass-area-opacity: var(--glass-opacity);
   background: var(--glass-fallback);
   border-color: var(--glass-edge);
@@ -33,15 +34,15 @@ html[data-theme-material='glass'] .glass-surface {
   backdrop-filter: none;
 }
 
-html[data-theme-material='glass'] .glass-dense {
+html:not([data-theme-material='default']) .glass-dense {
   --glass-area-opacity: var(--glass-dense-opacity);
 }
 
-html[data-theme-material='glass'] .tabbar-vt {
+html:not([data-theme-material='default']) .tabbar-vt {
   border-radius: 1.25rem 1.25rem 0 0;
 }
 
-html[data-theme-material='glass'] .glass-composer {
+html:not([data-theme-material='default']) .glass-composer {
   border-radius: 1.25rem 1.25rem 0 0;
   box-shadow:
     inset 0 1px var(--glass-highlight),
@@ -49,7 +50,7 @@ html[data-theme-material='glass'] .glass-composer {
 }
 
 @supports (backdrop-filter: blur(1px)) {
-  html[data-theme-material='glass'] .glass-surface {
+  html:not([data-theme-material='default']) .glass-surface {
     background: color-mix(
       in srgb,
       var(--glass-tint) var(--glass-area-opacity),
@@ -60,7 +61,7 @@ html[data-theme-material='glass'] .glass-composer {
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  html[data-theme-material='glass'] .glass-surface {
+  html:not([data-theme-material='default']) .glass-surface {
     background: var(--glass-fallback);
     backdrop-filter: none;
   }
