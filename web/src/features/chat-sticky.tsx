@@ -138,7 +138,7 @@ export function StickyPrompt({
               // the user's own bubble, folded to one line (same fill, ink,
               // radius and size): it used to be a dark bordered strip that
               // read as a different thing from the message it points back to
-              className="flex h-10 w-full items-center gap-2 rounded-xl bg-brand-text px-3.5 text-left text-body text-brand-deck shadow-[0_8px_20px_-12px_rgb(0_0_0/0.45)]"
+              className="flex h-10 w-full items-center gap-2 rounded-xl bg-(--chat-user-bg) px-3.5 text-left text-body text-(color:--chat-user-ink) shadow-[0_8px_20px_-12px_rgb(0_0_0/0.45)]"
             >
               <CornerLeftUp
                 size={15}

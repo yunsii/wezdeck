@@ -393,7 +393,7 @@ export function MessageComposer({
           }
         />
         <Button
-          variant="solid"
+          variant="submit"
           size="round"
           type={onSubmitForm ? 'button' : 'submit'}
           onClick={onSubmitForm ? () => onSubmitForm() : undefined}

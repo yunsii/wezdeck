@@ -112,7 +112,7 @@ const Bubble = memo(function BubbleView({
         className={cn(
           'min-w-0 rounded-xl px-3.5 py-2.5',
           mine
-            ? 'bg-brand-text text-body leading-relaxed break-words whitespace-pre-wrap text-brand-deck'
+            ? 'bg-(--chat-user-bg) text-body leading-relaxed break-words whitespace-pre-wrap text-(color:--chat-user-ink)'
             : 'bg-brand-surface text-brand-text',
         )}
       >

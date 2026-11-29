@@ -22,6 +22,10 @@ const buttonVariants = cva(
         /** the dark call to action: 发送 / 创建 / 提交答案 */
         solid:
           'key-press rounded-xl bg-brand-text font-semibold text-brand-deck',
+        entry:
+          'key-press rounded-xl border border-(--entry-edge) bg-(--entry-bg) font-semibold text-(color:--entry-ink)',
+        submit:
+          'key-press rounded-xl bg-(--submit-bg) font-semibold text-(color:--submit-ink)',
         /** a key on the deck surface: options, toolbar chips */
         key: 'key-press rounded-xl border border-brand-edge bg-brand-deck text-brand-text',
         outline: `${shape} border border-brand-border bg-transparent text-brand-text hover:border-brand-running hover:text-brand-running`,
