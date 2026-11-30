@@ -197,12 +197,14 @@ const ITEM_CHUNK = 16
  * while long Markdown replies stop early to keep first-frame mount fast), then
  * earlier items backfill ITEM_CHUNK at a time during idle frames. Once
  * everything is in, it stays -Infinity: 加载更早 and new messages render as
- * before.
+ * before. The first fetched page keeps real item heights as idle slices arrive;
+ * later manual pagination starts below that boundary.
  */
 function useProgressiveFloor(items: Array<Item>, start: number) {
   const first = computeInitialFloor(items, start)
-  const initial = useRef<number | null>(null)
-  if (initial.current === null && items.length) initial.current = first
+  const initialPageStart = useRef<number | null>(null)
+  if (initialPageStart.current === null && items.length)
+    initialPageStart.current = start
   const [floor, setFloor] = useState<number | null>(null)
   const prevStart = useRef(start)
   const prepended = start < prevStart.current
@@ -233,7 +235,7 @@ function useProgressiveFloor(items: Array<Item>, start: number) {
     return () => clearTimeout(id)
     // items read at call time; the floor moving is what re-arms
   }, [current, start])
-  return { floor: current, initial: initial.current ?? first }
+  return { floor: current, initialPageStart: initialPageStart.current ?? start }
 }
 
 export function ChatThread({
@@ -339,7 +341,7 @@ export function ChatThread({
   }, [queue.left])
   // items waiting behind the one streaming now: two or more → catch up
   const queued = items.filter((item) => start + item.index > effective).length
-  const { floor, initial } = useProgressiveFloor(items, start)
+  const { floor, initialPageStart } = useProgressiveFloor(items, start)
   const renderItem = (item: Item, position: number, at: number) => {
     const stream = at === effective
     if (item.kind === 'tools') {
@@ -444,7 +446,7 @@ export function ChatThread({
               key={`${item.kind}${at}`}
               data-msg={at}
               data-role={item.kind === 'tools' ? 'tool' : item.message.role}
-              className={cn('chat-item', at >= initial && 'chat-item-initial')}
+              className={cn('chat-item', at >= initialPageStart && 'seeded')}
               style={
                 {
                   '--chat-item-est': `${estimateItemHeight(item)}px`,

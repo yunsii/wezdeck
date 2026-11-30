@@ -13,7 +13,7 @@ const attention = process.env.WEZDECK_TEST_ATTENTION ?? ''
 const base = process.env.WEZDECK_REMOTE_URL ?? 'http://127.0.0.1:3018'
 const socket = join(mkdtempSync(join(tmpdir(), 'wd-jitter-')), 'sock')
 type ItemRect = { index: string; y: number; height: number }
-type Frame = { id: string; items: Array<ItemRect> }
+type Frame = { id: string; items: Array<ItemRect>; scrollHeight: number }
 
 describe.runIf(ids.length === 2 && attention)('Codex switch diagnostic', () => {
   const tmux = (...args: Array<string>) =>
@@ -99,6 +99,7 @@ describe.runIf(ids.length === 2 && attention)('Codex switch diagnostic', () => {
                 .querySelector('[data-testid=session-title]')
                 ?.getAttribute('data-session-id') ?? '',
             items,
+            scrollHeight: scroller?.scrollHeight ?? 0,
           })
           if (performance.now() - start < 1400) requestAnimationFrame(tick)
         }
@@ -113,6 +114,14 @@ describe.runIf(ids.length === 2 && attention)('Codex switch diagnostic', () => {
       expect(changed.length).toBeGreaterThan(5)
       const baseline = changed[0].items
       expect(baseline.length).toBeGreaterThan(0)
+      if (id === ids[1]) {
+        const heights = changed.map((frame) => frame.scrollHeight)
+        for (let index = 1; index < heights.length; index++)
+          expect(
+            heights[index],
+            `session ${id} first-page backfill shrank after frame ${index - 1}`,
+          ).toBeGreaterThanOrEqual(heights[index - 1] - 1)
+      }
       for (const frame of changed) {
         const visible = new Map(frame.items.map((item) => [item.index, item]))
         for (const item of baseline) {

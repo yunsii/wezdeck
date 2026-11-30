@@ -120,8 +120,9 @@
   contain-intrinsic-size: auto var(--chat-item-est, 120px);
 }
 
-/* The initial window must have real item heights before the first paint. */
-.chat-item-initial {
+/* Backfilled items from the first page need real heights to keep the visible
+   text on one raster position; older manually paged history stays skippable. */
+.chat-item.seeded {
   content-visibility: visible;
   contain-intrinsic-size: none;
 }

@@ -142,9 +142,9 @@ the whole page of messages. Now a conversation opens with its newest 12
 items and adds the earlier ones 20 at a time on idle callbacks, as a
 transition (`useProgressiveFloor`, `chat-thread.tsx`; the browser's scroll
 anchoring keeps the view still as they land above; once complete, 加载更早
-renders at once as before), and each item is a `.chat-item` block with
-`content-visibility: auto` (`contain-intrinsic-size: auto 120px`) so off-screen
-messages skip style / layout / paint. Result: no long task in three profiled
+renders at once as before). Older manually paged items are `.chat-item` blocks
+with `content-visibility: auto` and estimated intrinsic height, so off-screen
+history skips style / layout / paint. Result: no long task in three profiled
 switches (was 76 ms); web-frame-probe's worst main-thread stall per press
 went from 109–124 ms to 0–56 ms. The relative-time formatter
 (`formatAgo`) is cached per locale — building one per row was the top app
@@ -167,12 +167,13 @@ opens (`idle`) land straight at the bottom. Messages brought in by the first
 post-mount fetch over a persisted IndexedDB cache also advance the reveal
 baseline (`nextBaseline`, `ChatThread` `syncing`) so already-finished replies
 render statically instead of replaying through the streaming animation. The
-glide is kept for a streaming reply. The initial window of thread items stays
-fully laid out on mount: `content-visibility: auto` initially used estimated
-heights for a frame, then snapped visible messages to their real heights when
-switching between idle Codex conversations. Earlier items added in idle slices
-still skip off-screen layout. The `web-frame-probe` `glide` finding checks it
-on painted frames.
+glide is kept for a streaming reply. The initially loaded page of thread items
+uses real heights, including items backfilled in idle slices: estimated
+`content-visibility: auto` heights made those items grow and shrink over several
+painted frames, changing fractional scroll offsets and re-rasterizing visible
+text despite stable DOM positions when switching idle Codex conversations.
+Older history loaded manually still skips off-screen layout. The
+`web-frame-probe` `glide` finding checks the landing on painted frames.
 
 The turn line (运行中… / 用时) at the thread's end stays mounted: it used to
 render only once every new message was revealed, so each poll of a running
