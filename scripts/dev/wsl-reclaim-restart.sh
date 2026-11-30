@@ -212,6 +212,8 @@ rm -f "$SIGNAL_WSL"
 stage=worker_launch
 snapshot_windows="$(jq '[.sessions[].windows[]] | length' "$WSL_RUNTIME_STATE_DIR/tmux-sessions.json")"
 snapshot_ids="$(jq -c '[.sessions[].windows[].panes[].sid | select(type == "string" and length > 0)] | unique' "$WSL_RUNTIME_STATE_DIR/tmux-sessions.json")"
+blank_windows="$(jq -c '[.sessions[] as $s | $s.windows[] | select(any(.panes[]; .kind == "agent" and (.sid // "") == "")) | ($s.name + "|" + .name)]' "$WSL_RUNTIME_STATE_DIR/tmux-sessions.json")"
+worker_call+=" -BlankWindows $(windows_powershell_quote "$blank_windows")"
 worker_call+=" -ActiveAttention $active_count -SnapshotWindows $snapshot_windows -SnapshotIds $(windows_powershell_quote "$snapshot_ids")"
 
 # The child is a Windows process and writes only to NTFS after WSL stops.

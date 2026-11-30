@@ -11,6 +11,7 @@ param(
   [int]$ActiveAttention = 0,
   [int]$SnapshotWindows = 0,
   [string]$SnapshotIds = "[]",
+  [string]$BlankWindows = "[]",
   [string]$TaskId = '',
   [string]$TargetDevice = '',
   [switch]$TrimGuest,
@@ -90,6 +91,12 @@ function Test-Recovery {
       $current = $present[[string]$_]
       !$current -or ($liveSessionIds.ContainsKey([string]$_) -and !$current.tmux_pane)
     } | Where-Object { $_ })
+    if ($status.web_pending_windows.Count) {
+      $windows = Invoke-RestMethod 'http://127.0.0.1:35791/api/v1/remote/windows' -TimeoutSec 8
+      $restoredWindows = @($windows | ForEach-Object { "$($_.tmux_session)|$($_.name)" })
+      $status.web_pending_windows_missing = @($status.web_pending_windows | Where-Object { $_ -notin $restoredWindows })
+      if ($status.web_pending_windows_missing.Count) { throw 'A blank Web session window was not restored' }
+    }
     if ($status.web_sessions_missing.Count) {
       throw "Web sessions missing or unbound: $($status.web_sessions_missing -join ', ')"
     }
@@ -132,6 +139,16 @@ try {
     if ($trim.Exit -ne 0) { throw "WSL fstrim failed: $($trim.Exit)" }
   }
   $baseline = @(Read-WebSessionList)
+  $blankSnapshotWindows = ConvertFrom-Json -InputObject $BlankWindows
+  $status.web_pending_windows = @($baseline | ForEach-Object {
+    $window = "$($_.tmux_session)|$($_.window)"
+    if ($_.id -match '^pending-[0-9a-f-]+$' -and !$_.transcript -and $_.tmux_pane -and $window -in $blankSnapshotWindows) {
+      $window
+    }
+  } | Sort-Object -Unique)
+  $baseline = @($baseline | Where-Object {
+    !($_.id -match '^pending-[0-9a-f-]+$' -and !$_.transcript -and "$($_.tmux_session)|$($_.window)" -in $status.web_pending_windows)
+  })
   $status.web_sessions_before = @($baseline | ForEach-Object { $_.id } | Sort-Object -Unique)
   $liveSessionIds = @{}
   foreach ($session in $baseline) {

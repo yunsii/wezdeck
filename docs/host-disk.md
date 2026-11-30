@@ -52,7 +52,8 @@ VHDX matches the distro's Windows registry path before WSL stops, then
 compacts, starts `WezDeck WSL Keepalive`, and waits for the tmux restore,
 systemd relay, authenticated `/relay/health` host connection, Windows Runtime
 and all Web session IDs captured before stopping. Sessions that had a pane
-must regain a pane. `--restart-only` exercises this workflow by terminating
+must regain a pane. Blank conversations without a durable ID are checked by
+their tmux session and window names. `--restart-only` exercises this workflow by terminating
 and restarting just the selected distro, with no cache cleanup, TRIM or
 compaction. Before terminating it, the worker checks that the snapshot
 contains the IDs of Web sessions that have panes. `--smoke` reports this
