@@ -125,6 +125,12 @@ describe.runIf(attention && devicesFile)('Terminal windows', () => {
       '[data-socket="' + socket + '"][data-window="' + shellWindow + '"]',
     )
     await shell.waitFor()
+    const sheetOverflow = () =>
+      sheet.evaluate((element) => {
+        const scroll = element.lastElementChild
+        return scroll ? scroll.scrollWidth - scroll.clientWidth : -1
+      })
+    expect(await sheetOverflow()).toBeLessThanOrEqual(1)
     expect(await shell.innerText()).toContain('Notes')
     const agent = sheet.locator(
       '[data-socket="' + socket + '"][data-window="' + agentWindow + '"]',
@@ -162,12 +168,14 @@ describe.runIf(attention && devicesFile)('Terminal windows', () => {
       )
       .not.toContain(shellWindow)
     await page.setViewportSize({ width: 320, height: 740 })
+    expect(await sheetOverflow()).toBeLessThanOrEqual(1)
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true)
     await page.setViewportSize({ width: 1280, height: 800 })
+    expect(await sheetOverflow()).toBeLessThanOrEqual(1)
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

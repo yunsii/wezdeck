@@ -162,7 +162,7 @@ export function TerminalWindowsSheet() {
       testId="terminal-windows-sheet"
       write
     >
-      <div className="grid gap-5 px-4 pb-5">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 px-4 pb-5">
         {query.isPending ? (
           <p role="status" className="text-caption text-brand-muted">
             {t({ message: 'Loading windows…' })}
@@ -177,11 +177,14 @@ export function TerminalWindowsSheet() {
           </p>
         ) : (
           [...groups].map(([repo, items]) => (
-            <section key={repo} className="grid gap-1">
+            <section
+              key={repo}
+              className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1"
+            >
               <h3 className="text-caption font-semibold text-brand-label">
                 {repo}
               </h3>
-              <div className="divide-y divide-brand-edge">
+              <div className="min-w-0 divide-y divide-brand-edge">
                 {items.map((item) => {
                   const key = item.socket + ':' + item.id
                   const agent = item.panes.find((pane) => pane.session)
@@ -198,7 +201,7 @@ export function TerminalWindowsSheet() {
                       data-window={item.id}
                       data-socket={item.socket}
                       className={
-                        'flex min-h-14 items-center gap-2 py-2 ' +
+                        'flex min-h-14 w-full min-w-0 items-center gap-2 py-2 ' +
                         (targetPane &&
                         item.panes.some((pane) => pane.id === targetPane)
                           ? 'bg-brand-soft'

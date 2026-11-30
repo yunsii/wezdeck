@@ -1082,7 +1082,7 @@ msgstr "关闭面板；或让按钮、链接失去焦点"
 msgid "Close the viewer"
 msgstr "关闭图片查看"
 
-#: src/features/terminal-windows.tsx:283
+#: src/features/terminal-windows.tsx:286
 msgid "Close this shell window?"
 msgstr "关闭这个 shell 窗口？"
 
@@ -1094,7 +1094,7 @@ msgstr "关闭此工单？它会移入已完结，不再出现在待处理。"
 msgid "Close ticket"
 msgstr "关闭工单"
 
-#: src/features/terminal-windows.tsx:278
+#: src/features/terminal-windows.tsx:281
 msgid "Close window"
 msgstr "关闭窗口"
 
@@ -3027,7 +3027,7 @@ msgstr "新的会话标题"
 msgid "New sessions use each repository's agent, or the system default when none is set."
 msgstr "新会话使用仓库默认智能体；未设置时使用系统默认。"
 
-#: src/features/terminal-windows.tsx:254
+#: src/features/terminal-windows.tsx:257
 msgid "New shell window"
 msgstr "新建 shell 窗口"
 
@@ -3453,7 +3453,7 @@ msgid "Open a repo-neutral Manager Session for this ticket"
 msgstr "同时为该工单开启仓中立顶层管理会话"
 
 #: src/features/session-global-search-preview.tsx:95
-#: src/features/terminal-windows.tsx:222
+#: src/features/terminal-windows.tsx:225
 msgid "Open conversation"
 msgstr "打开会话"
 
@@ -3466,7 +3466,7 @@ msgid "open in a pane"
 msgstr "已在窗格中打开"
 
 #: src/features/session-focus.tsx:100
-#: src/features/terminal-windows.tsx:239
+#: src/features/terminal-windows.tsx:242
 msgid "Open in terminal"
 msgstr "在终端中打开"
 
@@ -3645,7 +3645,7 @@ msgstr "窗格"
 msgid "Pane role"
 msgstr "窗格角色"
 
-#: src/features/terminal-windows.tsx:217
+#: src/features/terminal-windows.tsx:220
 msgid "panes"
 msgstr "窗格"
 
@@ -4084,7 +4084,7 @@ msgstr "重命名"
 msgid "Rename via /rename in the agent pane"
 msgstr "通过 Agent 窗格的 /rename 改标题"
 
-#: src/features/terminal-windows.tsx:261
+#: src/features/terminal-windows.tsx:264
 msgid "Rename window"
 msgstr "重命名窗口"
 
@@ -6246,11 +6246,11 @@ msgid "Why reject"
 msgstr "驳回理由"
 
 #: src/features/terminal-windows.tsx:141
-#: src/features/terminal-windows.tsx:244
+#: src/features/terminal-windows.tsx:247
 msgid "Window action failed"
 msgstr "窗口操作失败"
 
-#: src/features/terminal-windows.tsx:266
+#: src/features/terminal-windows.tsx:269
 msgid "Window name"
 msgstr "窗口名称"
 

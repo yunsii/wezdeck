@@ -1082,7 +1082,7 @@ msgstr "Close a sheet, or let go of a focused button"
 msgid "Close the viewer"
 msgstr "Close the viewer"
 
-#: src/features/terminal-windows.tsx:283
+#: src/features/terminal-windows.tsx:286
 msgid "Close this shell window?"
 msgstr "Close this shell window?"
 
@@ -1094,7 +1094,7 @@ msgstr "Close this ticket? It will move to Ended and leave Pending."
 msgid "Close ticket"
 msgstr "Close ticket"
 
-#: src/features/terminal-windows.tsx:278
+#: src/features/terminal-windows.tsx:281
 msgid "Close window"
 msgstr "Close window"
 
@@ -3027,7 +3027,7 @@ msgstr "New session title"
 msgid "New sessions use each repository's agent, or the system default when none is set."
 msgstr "New sessions use each repository's agent, or the system default when none is set."
 
-#: src/features/terminal-windows.tsx:254
+#: src/features/terminal-windows.tsx:257
 msgid "New shell window"
 msgstr "New shell window"
 
@@ -3453,7 +3453,7 @@ msgid "Open a repo-neutral Manager Session for this ticket"
 msgstr "Open a repo-neutral Manager Session for this ticket"
 
 #: src/features/session-global-search-preview.tsx:95
-#: src/features/terminal-windows.tsx:222
+#: src/features/terminal-windows.tsx:225
 msgid "Open conversation"
 msgstr "Open conversation"
 
@@ -3466,7 +3466,7 @@ msgid "open in a pane"
 msgstr "open in a pane"
 
 #: src/features/session-focus.tsx:100
-#: src/features/terminal-windows.tsx:239
+#: src/features/terminal-windows.tsx:242
 msgid "Open in terminal"
 msgstr "Open in terminal"
 
@@ -3645,7 +3645,7 @@ msgstr "Pane"
 msgid "Pane role"
 msgstr "Pane role"
 
-#: src/features/terminal-windows.tsx:217
+#: src/features/terminal-windows.tsx:220
 msgid "panes"
 msgstr "panes"
 
@@ -4084,7 +4084,7 @@ msgstr "Rename"
 msgid "Rename via /rename in the agent pane"
 msgstr "Rename via /rename in the agent pane"
 
-#: src/features/terminal-windows.tsx:261
+#: src/features/terminal-windows.tsx:264
 msgid "Rename window"
 msgstr "Rename window"
 
@@ -6246,11 +6246,11 @@ msgid "Why reject"
 msgstr "Why reject"
 
 #: src/features/terminal-windows.tsx:141
-#: src/features/terminal-windows.tsx:244
+#: src/features/terminal-windows.tsx:247
 msgid "Window action failed"
 msgstr "Window action failed"
 
-#: src/features/terminal-windows.tsx:266
+#: src/features/terminal-windows.tsx:269
 msgid "Window name"
 msgstr "Window name"
 
