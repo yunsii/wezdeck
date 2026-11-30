@@ -23,8 +23,8 @@ export const COPY = {
     en: 'What the local services offer',
   },
   capabilitiesLead: {
-    zh: '三个本地进程：Windows 上的 Runtime，WSL 里的 relay 与 bridge（同一个 wezdeck-wsl 程序的两种运行方式）。展开看每一项；这些清单由单元测试对照源码，新增接口不写进来测试就不过。',
-    en: 'Three local processes: the Runtime on Windows, and relay and bridge in WSL (two modes of one wezdeck-wsl program). Open a group for every entry; a unit test checks these lists against the source, so a new endpoint fails until it is described here.',
+    zh: '三个本地进程：Windows 上的 Runtime，WSL 里的 relay 与 bridge（同一个 wezdeck-host 程序的两种运行方式）。展开看每一项；这些清单由单元测试对照源码，新增接口不写进来测试就不过。',
+    en: 'Three local processes: the Runtime on Windows, and relay and bridge in WSL (two modes of one wezdeck-host program). Open a group for every entry; a unit test checks these lists against the source, so a new endpoint fails until it is described here.',
   },
   decisions: { zh: '设计取舍', en: 'Design decisions' },
   legend: { zh: '连线', en: 'Lines' },

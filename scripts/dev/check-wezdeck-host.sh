@@ -2,7 +2,7 @@
 # Read-only check for the Linux side of the WezDeck Runtime WSL bridge.
 #
 # Healthy means:
-#   - native/wezdeck-wsl/bin/wezdeck-wsl exists and is executable
+#   - native/wezdeck-host/bin/wezdeck-host exists and is executable
 #   - a local framed bridge.status round-trip against a temp socket succeeds
 #   - when the Windows Runtime HTTP surface is already up, GET /api/v1/wsl
 #     reports available=true
@@ -26,10 +26,10 @@ while [[ $# -gt 0 ]]; do
 done
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
-bin="$repo_root/native/wezdeck-wsl/bin/wezdeck-wsl"
+bin="$repo_root/native/wezdeck-host/bin/wezdeck-host"
 fail=0
 
-note() { printf '[wezdeck-wsl-check] %s\n' "$*"; }
+note() { printf '[wezdeck-host-check] %s\n' "$*"; }
 
 fail_line() {
   fail=1
@@ -42,8 +42,8 @@ check_binary() {
     return 0
   fi
   fail_line "missing executable $bin"
-  note "fix: $repo_root/native/wezdeck-wsl/build.sh"
-  note "fix: skills/wezdeck-runtime-ops/scripts/sync-runtime.sh  # builds wezdeck-wsl in the native subflow"
+  note "fix: $repo_root/native/wezdeck-host/build.sh"
+  note "fix: skills/wezdeck-runtime-ops/scripts/sync-runtime.sh  # builds wezdeck-host in the native subflow"
 }
 
 # Local framed round-trip: prove the binary can serve and answer bridge.status
@@ -52,8 +52,8 @@ check_local_socket() {
   [[ -x "$bin" ]] || return 0
 
   local sock="" log="" serve_pid="" body=""
-  sock="$(mktemp -u "${TMPDIR:-/tmp}/wezdeck-wsl-check.XXXXXX.sock")"
-  log="$(mktemp "${TMPDIR:-/tmp}/wezdeck-wsl-check.XXXXXX.log")"
+  sock="$(mktemp -u "${TMPDIR:-/tmp}/wezdeck-host-check.XXXXXX.sock")"
+  log="$(mktemp "${TMPDIR:-/tmp}/wezdeck-host-check.XXXXXX.log")"
   cleanup() {
     if [[ -n "${serve_pid:-}" ]]; then
       kill "$serve_pid" >/dev/null 2>&1 || true
@@ -75,7 +75,7 @@ check_local_socket() {
   done
   if [[ ! -S "$sock" ]]; then
     fail_line "local serve did not create socket $sock"
-    note "fix: inspect $log after re-running; rebuild with $repo_root/native/wezdeck-wsl/build.sh"
+    note "fix: inspect $log after re-running; rebuild with $repo_root/native/wezdeck-host/build.sh"
     return 0
   fi
 
@@ -85,7 +85,7 @@ import json, socket, struct, sys
 path = sys.argv[1]
 req = json.dumps({
     "version": 2,
-    "trace_id": "wezdeck-wsl-check",
+    "trace_id": "wezdeck-host-check",
     "domain": "bridge",
     "action": "status",
     "payload": {},
@@ -108,13 +108,13 @@ print(body.decode())
 PY
   )"; then
     fail_line "local bridge.status round-trip failed"
-    note "fix: $repo_root/native/wezdeck-wsl/build.sh"
+    note "fix: $repo_root/native/wezdeck-host/build.sh"
     return 0
   fi
 
   if ! printf '%s' "$body" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("ok") is True; r=d.get("result") or {}; assert r.get("available") is True' 2>/dev/null; then
     fail_line "local bridge.status response was not available: $body"
-    note "fix: $repo_root/native/wezdeck-wsl/build.sh"
+    note "fix: $repo_root/native/wezdeck-host/build.sh"
     return 0
   fi
 
@@ -146,13 +146,13 @@ check_live_http() {
 
   if ! payload="$(curl -fsS -m 3 "${endpoint%/}/api/v1/wsl" 2>/dev/null)"; then
     fail_line "live GET ${endpoint%/}/api/v1/wsl failed while helper http_ready=1"
-    note "fix: ensure wezdeck-runtime is running and native/wezdeck-wsl/bin/wezdeck-wsl exists"
+    note "fix: ensure wezdeck-runtime is running and native/wezdeck-host/bin/wezdeck-host exists"
     return 0
   fi
 
   if ! printf '%s' "$payload" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("available") is True' 2>/dev/null; then
     fail_line "live /api/v1/wsl available!=true payload=$payload"
-    note "fix: $repo_root/native/wezdeck-wsl/build.sh && skills/wezdeck-runtime-ops/scripts/sync-runtime.sh"
+    note "fix: $repo_root/native/wezdeck-host/build.sh && skills/wezdeck-runtime-ops/scripts/sync-runtime.sh"
     return 0
   fi
 
@@ -164,7 +164,7 @@ check_local_socket
 check_live_http
 
 if (( fail == 0 )); then
-  note "healthy: wezdeck-wsl binary + local socket (+ live http when Runtime is up)"
+  note "healthy: wezdeck-host binary + local socket (+ live http when Runtime is up)"
   exit 0
 fi
 if (( advisory )); then

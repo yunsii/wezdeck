@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Single-shot AI ticket structuring helper for `wezdeck-wsl`.
+# Single-shot AI ticket structuring helper for `wezdeck-host`.
 # Routes host-CLI invocation exclusively through adversarial-review/lib/provider.sh
 # (read-only profile, attention-skip, pane-env strip).
 #

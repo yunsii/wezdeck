@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Provisions the static `wezdeck-wsl` binary used by the Windows Runtime's
-# WSL bridge (`wsl.exe … wezdeck-wsl attach`) at
-# native/wezdeck-wsl/bin/wezdeck-wsl.
+# Provisions the static `wezdeck-host` binary used by the Windows Runtime's
+# WSL bridge (`wsl.exe … wezdeck-host attach`) at
+# native/wezdeck-host/bin/wezdeck-host.
 #
 # Local Go build only (no release tarball yet). CGO_ENABLED=0 + GOOS=linux
 # for a fully static ELF. Skip-if-current when the source fingerprint
@@ -15,7 +15,7 @@
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-out_path="$script_dir/bin/wezdeck-wsl"
+out_path="$script_dir/bin/wezdeck-host"
 
 resolve_go() {
   if command -v go >/dev/null 2>&1; then
@@ -30,10 +30,10 @@ resolve_go() {
 
 go_bin="$(resolve_go)" || {
   if [[ -x "$out_path" ]]; then
-    printf 'build-wezdeck-wsl: go missing; keeping existing %s\n' "$out_path"
+    printf 'build-wezdeck-host: go missing; keeping existing %s\n' "$out_path"
     exit 0
   fi
-  printf 'build-wezdeck-wsl: go toolchain missing and %s absent\n' "$out_path" >&2
+  printf 'build-wezdeck-host: go toolchain missing and %s absent\n' "$out_path" >&2
   exit 1
 }
 
@@ -42,7 +42,7 @@ mkdir -p "$script_dir/bin"
 # version (version.go): the source fingerprint — last commit touching this
 # tree, plus a hash of uncommitted edits — so any edit rebuilds and the cdp
 # tests / release can compare it with what the relay reports
-version="$("$script_dir/../../scripts/dev/source-fingerprint.sh" native/wezdeck-wsl 2>/dev/null || echo dev)"
+version="$("$script_dir/../../scripts/dev/source-fingerprint.sh" native/wezdeck-host 2>/dev/null || echo dev)"
 stamp_path="$script_dir/bin/.version"
 source_stamp="$script_dir/bin/.source-sha256"
 binary_stamp="$script_dir/bin/.binary-sha256"
@@ -56,7 +56,7 @@ if [[ -x "$out_path" && "$version" != dev &&
       "$(cat "$stamp_path" 2>/dev/null)" == "$version" &&
       "$(cat "$source_stamp" 2>/dev/null)" == "$source_hash" &&
       "$(cat "$binary_stamp" 2>/dev/null)" == "$(sha256sum "$out_path" | cut -d' ' -f1)" ]]; then
-  printf 'build-wezdeck-wsl: up-to-date %s (version %s) — skipping go build\n' "$out_path" "$version"
+  printf 'build-wezdeck-host: up-to-date %s (version %s) — skipping go build\n' "$out_path" "$version"
   exit 0
 fi
 
@@ -68,7 +68,7 @@ fi
 printf '%s\n' "$version" >"$stamp_path"
 printf '%s\n' "$source_hash" >"$source_stamp"
 sha256sum "$out_path" | cut -d' ' -f1 >"$binary_stamp"
-printf 'build-wezdeck-wsl: wrote %s (%s) via local go build using %s\n' \
+printf 'build-wezdeck-host: wrote %s (%s) via local go build using %s\n' \
   "$out_path" \
   "$(stat -c '%s bytes' "$out_path" 2>/dev/null || echo 'unknown size')" \
   "$go_bin"

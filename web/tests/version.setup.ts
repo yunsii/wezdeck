@@ -3,7 +3,7 @@
 // ways that look like real bugs — that cost a round of "is it the old
 // build?" doubt. The web build id and the relay version are both the source
 // fingerprint (scripts/dev/source-fingerprint.sh, set by
-// remote-test-stack.sh and native/wezdeck-wsl/build.sh), so compare them
+// remote-test-stack.sh and native/wezdeck-host/build.sh), so compare them
 // with the fingerprint of the working tree and stop early on a mismatch.
 // WEZDECK_SKIP_VERSION_CHECK=1 skips (e.g. probing an old deploy on purpose).
 import { execFileSync } from 'node:child_process'
@@ -46,7 +46,7 @@ export default async function checkVersions() {
   const running = [
     ...readFileSync(log, 'utf8').matchAll(/event=connected .*version=(\S+)/g),
   ].at(-1)?.[1]
-  const wantRelay = fingerprint('native/wezdeck-wsl')
+  const wantRelay = fingerprint('native/wezdeck-host')
   if (running !== wantRelay)
     throw new Error(
       `cdp tests: the test relay runs ${running ?? '? (no version logged)'}, the sources are ${wantRelay}; ${restart}`,

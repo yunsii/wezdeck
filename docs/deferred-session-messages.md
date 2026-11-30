@@ -56,7 +56,7 @@ across the session boundary.
 
 ## Verify And Diagnose
 
-Go tests in `native/wezdeck-wsl/remote_deferred_test.go` cover ordering,
+Go tests in `native/wezdeck-host/remote_deferred_test.go` cover ordering,
 review, fast turns, persistence, retries and attachment pinning. Web tests in
 `web/tests/session-deferred.unit.test.ts` cover host projection and empty
 queue reconciliation. The relay writes `deferred_enqueue`,

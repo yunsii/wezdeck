@@ -372,7 +372,7 @@ type ticketReply struct {
 	Continue bool   `json:"continue"`
 	// a fan-out split proposal on a parent (skills/agent-collab/lib/split.py):
 	// the user's tap is the confirmation the CLI waits for. Riding on `reply`
-	// keeps the Runtime's write allowlist (C#) unchanged; native/wezdeck-wsl
+	// keeps the Runtime's write allowlist (C#) unchanged; native/wezdeck-host
 	// is the only side that maps it (web/src/features/ticket-proposals.tsx).
 	Proposal string            `json:"proposal"`
 	Verdict  string            `json:"verdict"`  // approve | reject (Text = the reason)

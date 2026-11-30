@@ -6,9 +6,9 @@ namespace WezDeck.Runtime;
 
 // Read-only session passthrough for a browser on this computer
 // (docs/remote-sessions.md "Local reads and writes"): GET /api/v1/remote/<action>?args=<json>
-// → WSL bridge `remote.<action>`, the relay's read set (wezdeck-wsl readRPC).
+// → WSL bridge `remote.<action>`, the relay's read set (wezdeck-host readRPC).
 // Writes from this computer: POST /api/v1/remote/<action> with a JSON object
-// body → bridge `remote.<action>` (wezdeck-wsl remote_write.go), no device key:
+// body → bridge `remote.<action>` (wezdeck-host remote_write.go), no device key:
 // this server listens on loopback and refuses origins outside its allowlist
 // (HandleHttpAsync), the trust its other host actions already run on. Remote
 // devices keep signing their writes over the relay.

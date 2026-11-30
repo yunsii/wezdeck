@@ -10,7 +10,7 @@
 #                            [--test …] [--go TestName] FILE...
 #
 # --test  a web test (unit or cdp), run through web-affected-tests.sh --run
-# --go    a Go test pattern, run as `go test -run PATTERN` in native/wezdeck-wsl
+# --go    a Go test pattern, run as `go test -run PATTERN` in native/wezdeck-host
 # FILE    the fix (repo-relative): reverted for the red run, restored after —
 #         always, also on failure or Ctrl+C
 #
@@ -64,7 +64,7 @@ run_tests() {
     grep -E "Tests |FAIL|AssertionError|TimeoutError" "$keep/out" | head -8 || true
   fi
   for pattern in "${gos[@]}"; do
-    (cd native/wezdeck-wsl && PATH="$HOME/.local/go/bin:$PATH" go test -run "$pattern" ./... >"$keep/go" 2>&1) || ok=1
+    (cd native/wezdeck-host && PATH="$HOME/.local/go/bin:$PATH" go test -run "$pattern" ./... >"$keep/go" 2>&1) || ok=1
     tail -3 "$keep/go"
   done
   return $ok

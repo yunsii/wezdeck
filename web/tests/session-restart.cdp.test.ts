@@ -3,8 +3,8 @@
 // covers: web/src/features/session-handoff.tsx web/src/features/console-sessions.tsx
 // covers: web/src/features/session-run-action.ts
 // covers: web/src/features/session-follow.ts web/src/styles/deck.css
-// covers: native/wezdeck-wsl/session_restart.go native/wezdeck-wsl/session_handoff.go
-// covers: native/wezdeck-wsl/session_interrupt.go web/src/features/session-actions.tsx
+// covers: native/wezdeck-host/session_restart.go native/wezdeck-host/session_handoff.go
+// covers: native/wezdeck-host/session_interrupt.go web/src/features/session-actions.tsx
 import { execFileSync } from 'node:child_process'
 import {
   mkdtempSync,

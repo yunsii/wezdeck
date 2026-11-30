@@ -2,7 +2,7 @@
 // covers: web/src/features/host-file-context.tsx web/src/features/mermaid-block.tsx
 // covers: web/src/features/chat-markdown.tsx web/src/features/doc-code-block.tsx
 // covers: web/src/components/ui/sheet.tsx
-// covers: native/wezdeck-wsl/session_file.go native/wezdeck-wsl/agent_agy.go
+// covers: native/wezdeck-host/session_file.go native/wezdeck-host/agent_agy.go
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
@@ -59,7 +59,7 @@ function createSessionFixture() {
       '',
       '```mermaid',
       'flowchart LR',
-      '  A["Web PWA Fullscreen Reader"] --> B["Cloudflare HostRelay Durable Object"] --> C["WSL wezdeck-wsl session.file"] --> D["Local Artifact & Workspace Files"] --> E["Sanitized Markdown + Mermaid"]',
+      '  A["Web PWA Fullscreen Reader"] --> B["Cloudflare HostRelay Durable Object"] --> C["WSL wezdeck-host session.file"] --> D["Local Artifact & Workspace Files"] --> E["Sanitized Markdown + Mermaid"]',
       '```',
       '',
       '| Column A | Column B | Column C | Column D |',

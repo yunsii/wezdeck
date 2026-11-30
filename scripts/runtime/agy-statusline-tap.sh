@@ -4,7 +4,7 @@
 # Agy pipes a JSON snapshot to its statusLine command on every state refresh
 # (and periodically during long turns), including model quotas (quota.<bucket>:
 # remaining_fraction, reset_time, reset_in_seconds), context_window, and
-# optional plan_tier. Feed the same stdin here so wezdeck-wsl (remote_limits.go)
+# optional plan_tier. Feed the same stdin here so wezdeck-host (remote_limits.go)
 # can surface limits and context size on the web console:
 #   - ~/.local/state/wezdeck/agy-status/<session_id>.json  (per-session snapshot)
 #   - ~/.local/state/wezdeck/agy-status/_account.json      (latest account quota,

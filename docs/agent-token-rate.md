@@ -6,9 +6,9 @@ windows) fallback**. No network proxy or TLS interception is required.
 
 ## Architecture
 
-1. **Loopback OTLP collector (`wezdeck-wsl otel`)**
-   - Code: [`native/wezdeck-wsl/otel_collector.go`](../native/wezdeck-wsl/otel_collector.go),
-     [`native/wezdeck-wsl/otel_proto.go`](../native/wezdeck-wsl/otel_proto.go).
+1. **Loopback OTLP collector (`wezdeck-host otel`)**
+   - Code: [`native/wezdeck-host/otel_collector.go`](../native/wezdeck-host/otel_collector.go),
+     [`native/wezdeck-host/otel_proto.go`](../native/wezdeck-host/otel_proto.go).
    - Listens strictly on loopback (default `127.0.0.1:43180`, overridable via
      `WEZDECK_OTEL_PORT` / `WEZDECK_OTEL_LISTEN`). Non-loopback bindings are
      refused.
@@ -32,11 +32,11 @@ windows) fallback**. No network proxy or TLS interception is required.
      `status.json` exists while `127.0.0.1:<port>` is `TCP_LISTEN` in
      `/proc/net/tcp` (<1 ms check; zero impact when stopped).
 3. **Transcript fallback (Route A)**
-   - [`native/wezdeck-wsl/turn_output.go`](../native/wezdeck-wsl/turn_output.go)
+   - [`native/wezdeck-host/turn_output.go`](../native/wezdeck-host/turn_output.go)
      computes per-LLM-step windows (excluding local tool execution time) from
      each agent's transcript so Agy and non-OTel sessions still report effective
      `tok/s`.
-   - [`native/wezdeck-wsl/token_rate.go`](../native/wezdeck-wsl/token_rate.go)
+   - [`native/wezdeck-host/token_rate.go`](../native/wezdeck-host/token_rate.go)
      serves `token_rate` on the `session` RPC: OTel `status.json` first (1 s
      mtime/size cache), then `transcript.latestTranscriptRate()`.
 
@@ -89,7 +89,7 @@ scripts/dev/probe-agent-otel.sh --providers claude-kimi,codex,grok
 
 ## Tests
 
-- Go unit tests: `cd native/wezdeck-wsl && go test -run 'TestOTel|TestSessionTokenRate|TestTurnOutput|TestTranscriptStepRate'`
+- Go unit tests: `cd native/wezdeck-host && go test -run 'TestOTel|TestSessionTokenRate|TestTurnOutput|TestTranscriptStepRate'`
 - Launcher OTel wiring: `bash tests/agent-launcher/test.sh`
 - CLI report unit test: `bash tests/hook-units/test_token_rate_report.sh`
 - Web unit tests: `cd web && corepack pnpm test:unit tests/chat-turn.unit.test.ts`

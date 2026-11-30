@@ -1,6 +1,6 @@
 // What this session's agent can do: the 能力 chip above the composer opens a
 // sheet of the skills the agent was actually shown (`session.skills`,
-// native/wezdeck-wsl/session_skills.go), grouped by where they come from; a
+// native/wezdeck-host/session_skills.go), grouped by where they come from; a
 // tap puts `/name ` in the composer. Typing the trigger (`/`, Codex `$`) in
 // the composer opens the same list as a completion (skill-complete.ts).
 // Read on demand; the session poll's `skills_rev` says when to read again.

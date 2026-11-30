@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Remote access to collab tickets from a phone / tablet (docs/remote-access.md).
 #
-# One user unit keeps `wezdeck-wsl relay` connected to the HostRelay Durable
+# One user unit keeps `wezdeck-host relay` connected to the HostRelay Durable
 # Object on wezdeck.yuns.love (outbound WebSocket; WebRTC signaling rides on
 # it). Tokens live in ~/.config/shell-env.d/wezdeck-remote.env (0600):
 #   WEZDECK_RELAY_HOST_TOKEN    host → Worker (Bearer)
@@ -20,13 +20,13 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-BIN="$REPO_ROOT/native/wezdeck-wsl/bin/wezdeck-wsl"
+BIN="$REPO_ROOT/native/wezdeck-host/bin/wezdeck-host"
 ENV_FILE="$HOME/.config/shell-env.d/wezdeck-remote.env"
 UNIT_DIR="${SYSTEMD_USER_UNIT_DIR:-$HOME/.config/systemd/user}"
 UNIT="wezdeck-relay.service"
 NEXT_UNIT="wezdeck-relay-next.service"
-SLOT_A="$REPO_ROOT/native/wezdeck-wsl/bin/wezdeck-wsl.a"
-SLOT_B="$REPO_ROOT/native/wezdeck-wsl/bin/wezdeck-wsl.b"
+SLOT_A="$REPO_ROOT/native/wezdeck-host/bin/wezdeck-host.a"
+SLOT_B="$REPO_ROOT/native/wezdeck-host/bin/wezdeck-host.b"
 ORIGIN="${WEZDECK_REMOTE_ORIGIN:-https://wezdeck.yuns.love}"
 
 MODE=install
@@ -66,7 +66,7 @@ unit_text() {
   local binary="$1"
   cat <<EOF
 [Unit]
-Description=WezDeck: keep the remote-access relay connected (wezdeck-wsl relay)
+Description=WezDeck: keep the remote-access relay connected (wezdeck-host relay)
 Documentation=file://$REPO_ROOT/docs/remote-access.md
 After=network-online.target
 
@@ -97,7 +97,7 @@ case "$MODE" in
   install)
     ensure_tokens
     if [[ "${WEZDECK_RELAY_SKIP_BUILD:-}" != 1 ]]; then
-      "$REPO_ROOT/native/wezdeck-wsl/build.sh"
+      "$REPO_ROOT/native/wezdeck-host/build.sh"
     else
       [[ -x "$BIN" ]] || { echo "relay: prebuilt binary missing" >&2; exit 1; }
     fi
@@ -174,7 +174,7 @@ PY
     ;;
   devices|approve|revoke)
     # Device keys live in ~/.config/wezdeck/remote-devices.json (written by
-    # `wezdeck-wsl relay` when a phone taps 启用写入; see remote_session.go).
+    # `wezdeck-host relay` when a phone taps 启用写入; see remote_session.go).
     DEVICE_ID="${DEVICE_ID:-}" MODE="$MODE" python3 - <<'PY'
 import datetime, fcntl, json, os, sys, unicodedata
 path = os.path.expanduser(os.environ.get("WEZDECK_REMOTE_DEVICES", "~/.config/wezdeck/remote-devices.json"))

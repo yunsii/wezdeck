@@ -2,7 +2,7 @@
 // match it, and the text after picking one. Pure, so the unit tests cover it
 // (tests/skill-complete.unit.test.ts); the popup is session-skills.tsx.
 //
-// Entries are the session's skills (`session.skills`, native/wezdeck-wsl/
+// Entries are the session's skills (`session.skills`, native/wezdeck-host/
 // session_skills.go — what the agent was actually shown) plus, for Claude,
 // the CLI's own commands, which are not skills and appear in no transcript.
 

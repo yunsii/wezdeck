@@ -164,7 +164,7 @@ function panelToggled(
         TOGGLE_HOLD_MS,
       )
   }
-  // what the row actually did, for `wezdeck-wsl diag`: headless touch
+  // what the row actually did, for `wezdeck-host diag`: headless touch
   // emulation moved it where mouse / scripted clicks did not (2026-11-24),
   // so a phone's own numbers settle it
   const before = {

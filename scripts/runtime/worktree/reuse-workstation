@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # reuse-workstation — start a new round on an existing workstation: the web
-# console's 新会话 on a direction that has an idle slot (native/wezdeck-wsl
+# console's 新会话 on a direction that has an idle slot (native/wezdeck-host
 # session_new.go). Same directory, branch and purpose; the code goes to the
 # latest origin/HEAD and a blank agent starts in the workstation's window.
 #

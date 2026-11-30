@@ -2,7 +2,7 @@
 # Antigravity CLI (agy) statusLine command.
 # Renders model, mode, context usage, and active quota group (5h / 7d used % +
 # reset countdown, plus a compact summary of the secondary quota group when
-# width allows), and taps the snapshot in the background for wezdeck-wsl.
+# width allows), and taps the snapshot in the background for wezdeck-host.
 set -u
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

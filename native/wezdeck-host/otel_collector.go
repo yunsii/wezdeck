@@ -1,6 +1,6 @@
 package main
 
-// Local loopback OTLP/HTTP collector (`wezdeck-wsl otel`) for host-side agent
+// Local loopback OTLP/HTTP collector (`wezdeck-host otel`) for host-side agent
 // token output-rate observability.
 //
 // Listens strictly on loopback (default 127.0.0.1:43180) and accepts OTLP/HTTP
@@ -844,7 +844,7 @@ func runOTel(args []string) error {
 		_ = srv.Shutdown(ctx)
 	}()
 
-	fmt.Fprintf(os.Stderr, "wezdeck-wsl otel listening on http://%s log=%s status=%s\n",
+	fmt.Fprintf(os.Stderr, "wezdeck-host otel listening on http://%s log=%s status=%s\n",
 		c.listen, c.logPath, c.statusPath)
 	err = srv.Serve(ln)
 	close(done)

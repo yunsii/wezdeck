@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Live OTLP schema calibration probe for Claude, Codex, and Grok.
 #
-# Starts an ephemeral `wezdeck-wsl otel` listener on a loopback port with
+# Starts an ephemeral `wezdeck-host otel` listener on a loopback port with
 # sanitized `--capture-raw`, sends one short non-interactive prompt per
 # selected CLI, and prints both the sanitized OTLP schema and the extracted
 # token-rate samples.
@@ -14,7 +14,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-BIN="$REPO_ROOT/native/wezdeck-wsl/bin/wezdeck-wsl"
+BIN="$REPO_ROOT/native/wezdeck-host/bin/wezdeck-host"
 
 # shellcheck disable=SC1091
 . "$REPO_ROOT/scripts/runtime/runtime-env-lib.sh"
@@ -34,7 +34,7 @@ while (( $# )); do
   esac
 done
 
-[[ -x "$BIN" ]] || bash "$REPO_ROOT/native/wezdeck-wsl/build.sh"
+[[ -x "$BIN" ]] || bash "$REPO_ROOT/native/wezdeck-host/build.sh"
 
 TMP="$(mktemp -d /tmp/wezdeck-otel-probe.XXXXXX)"
 OTEL_PID=""

@@ -15,7 +15,7 @@ const repo = (path: string) =>
   readFileSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)), 'utf8')
 
 const RUNTIME = 'native/wezdeck-runtime/windows/src/Runtime'
-const WSL = 'native/wezdeck-wsl'
+const WSL = 'native/wezdeck-host'
 
 const names = (id: string) =>
   new Set(

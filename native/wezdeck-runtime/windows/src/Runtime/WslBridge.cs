@@ -102,7 +102,7 @@ internal sealed class WslBridge : IDisposable
         start.ArgumentList.Add("--");
         start.ArgumentList.Add("bash");
         start.ArgumentList.Add("-lc");
-        start.ArgumentList.Add("WEZDECK_WINDOWS_HOME=" + Shell(home) + " " + Shell(BridgeBinary()) + " attach; echo wezdeck-wsl-attach-exit:$? >&2");
+        start.ArgumentList.Add("WEZDECK_WINDOWS_HOME=" + Shell(home) + " " + Shell(BridgeBinary()) + " attach; echo wezdeck-host-attach-exit:$? >&2");
         process = Process.Start(start) ?? throw new IOException("wsl bridge did not start");
     }
 
@@ -110,8 +110,8 @@ internal sealed class WslBridge : IDisposable
     {
         var root = repoRoot().Trim().TrimEnd('/');
         return string.IsNullOrWhiteSpace(root)
-            ? "wezdeck-wsl"
-            : root + "/native/wezdeck-wsl/bin/wezdeck-wsl";
+            ? "wezdeck-host"
+            : root + "/native/wezdeck-host/bin/wezdeck-host";
     }
 
     private void Stop()

@@ -1,5 +1,5 @@
 // A host reply over 200 KB arrives in `part` frames (Chrome takes 256 KiB per
-// DataChannel message; native/wezdeck-wsl/relay_parts.go):
+// DataChannel message; native/wezdeck-host/relay_parts.go):
 //   {t:"part", id, seq, total, data}   data = a slice of the reply's JSON text
 // join the slices, then the caller handles the result as the frame it was.
 

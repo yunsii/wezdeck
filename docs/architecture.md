@@ -89,7 +89,10 @@ flowchart TB
     PANE["tmux panes<br/>left agent · right shell"]
     AGENT["agent CLI pane<br/>claude / codex (-resume)<br/>via agent-launcher.sh"]
     ATT[("attention.json<br/>running / waiting / done")]
+    WCLI["wezdeck CLI<br/>POSIX command"]
+    HOST["wezdeck-host<br/>Go host"]
     WS --> TAB --> SESS --> WIN --> PANE --> AGENT
+    WCLI --> HOST -->|"session relay"| SESS
     AGENT -->|"lifecycle hooks"| ATT
     ATT -->|"relay read"| BADGE["Web session badges<br/>and navigation"]
   end
@@ -162,15 +165,15 @@ The host TUI agents (`claude` / `codex`, plus `grok` when run natively) live ins
 ### Local CLI
 
 `scripts/runtime/cli/wezdeck` is the public POSIX command. It dispatches to
-the existing Go session implementation and managed Agent launcher; the
-`wezdeck-wsl` binary name remains internal to the bridge. Session relay,
-state ownership and verification are specified in [`cli.md`](./cli.md).
+`native/wezdeck-host`, the Go host shared by local session commands, the
+Windows Runtime bridge and the remote relay. Session relay, state ownership
+and the process-mode diagram are specified in [`cli.md`](./cli.md).
 
 - `wezterm.lua`: top-level WezTerm config; default path is the minimal GUI shell in `wezterm-x/lua/minimal_ui.lua`
 - `wezterm-x/lua/minimal_ui.lua`: theme, window layout, terminal defaults and the default tmux program; it deliberately installs no custom keybindings, Agent status or workspace controls
 - `wezterm-x/workspaces.lua`: retained workspace definitions for host-side tooling; no WezTerm workspace renderer loads them
 - `wezterm-x/lua/logger.lua`: WezTerm-side structured diagnostics helper
-- Agent-attention pipeline (`scripts/runtime/agent-attention/{emit.sh,adapters/*.sh}`, `scripts/runtime/attention-{state-lib,jump}.sh`, `native/wezdeck-wsl/push_watcher.go`, and the Web session views): see [`agent-attention.md`](./agent-attention.md) for the per-file ownership.
+- Agent-attention pipeline (`scripts/runtime/agent-attention/{emit.sh,adapters/*.sh}`, `scripts/runtime/attention-{state-lib,jump}.sh`, `native/wezdeck-host/push_watcher.go`, and the Web session views): see [`agent-attention.md`](./agent-attention.md) for the per-file ownership.
 - `wezterm-x/local/`: gitignored machine-local overrides copied by the sync skill when present
 - `config/worktree-task.env`: tracked repo profile for host-side `worktree-task` and Agent launch/resume commands; the synced copy remains available to `constants.lua`, but the minimal WezTerm GUI does not manage Agent profiles.
 - `skills/wezdeck-runtime-ops/`: runtime sync workflow, prompt rendering, and prompt regression scripts
@@ -260,7 +263,7 @@ grep: `typed_skip_missing_transcript` · `resume_mode=continue` ·
 ## Windows Host
 
 - In `hybrid-wsl`, WezTerm Lua is only responsible for request generation, helper bootstrap, and request-side diagnostics.
-- Session focus targets, raw attention snapshots and WSL log tails are resolved by `wezdeck-wsl` through the bridge. Windows Runtime launches the selected terminal, merges host diagnostics and enforces the loopback HTTP trust boundary; it no longer parses `attention.json` or starts `wsl.exe` just to tail a log.
+- Session focus targets, raw attention snapshots and WSL log tails are resolved by `wezdeck-host` through the bridge. Windows Runtime launches the selected terminal, merges host diagnostics and enforces the loopback HTTP trust boundary; it no longer parses `attention.json` or starts `wsl.exe` just to tail a log.
 - `%LOCALAPPDATA%\wezterm-runtime\` is the Windows runtime state root. It keeps `logs/`, `state/`, `cache/`, and `bin/` in one place.
 - `%LOCALAPPDATA%\wezterm-runtime\bin\wezdeck-runtime.exe` is the active Windows host control plane.
 - **WezDeck Runtime API** is the loopback read model for the Web Console. The helper listens on `http://127.0.0.1:35791` when the HTTP surface is enabled, while Named Pipe remains the synchronous compatibility transport for WezTerm and shell callers.
@@ -280,7 +283,7 @@ Three independent channels cross the WSL ⇄ Windows boundary; everything else i
 1. **Named-pipe IPC** for synchronous requests (`Alt+v` / `Alt+b` / `Ctrl+v` etc.). WSL bash spawns `wezdeck-runtime-cli.exe`, which talks to `wezdeck-runtime.exe` over `\\.\pipe\wezdeck-runtime-v1` and gets a typed response back. Latency budget: ~50-150 ms.
 2. **OSC 1337 escape codes** for async nudges (attention ticks, IME-state pushes). The agent CLI or hook script writes the OSC byte sequence to its tty; tmux DCS-wraps it; `wezterm.exe` consumes it and re-renders within one frame. Latency: under one paint frame (~16 ms).
 3. **Shared NTFS state files under `/mnt/c`** for poll-style reads where both sides need the data at their own cadence. WSL processes write (hooks, jump scripts), Windows processes read on every tick (Lua status update, helper liveness watcher). Cross-FS routing rule lives in [`performance.md`](./performance.md).
-4. **WSL Unix socket** for synchronous reads of Linux-owned data. `wezdeck-runtime.exe` keeps one `wsl.exe -d <distro> --user <user> -- wezdeck-wsl attach` process. That process connects to `~/.local/state/wezterm-runtime/wsl.sock`. Frames are a 4-byte little-endian length plus one JSON object, the same `version` / `trace_id` / `domain` / `action` / `payload` envelope as the named pipe, answered with `ok` / `status` / `decision_path` / `result`. The socket file is only the kernel endpoint's name; frames stay in pipe and socket buffers and are not written to disk. Linux writes (jump to a pane, open VS Code, clipboard) stay on channel 1. The socket does not embed Lua inside .NET and does not accept a shell string.
+4. **WSL Unix socket** for synchronous reads of Linux-owned data. `wezdeck-runtime.exe` keeps one `wsl.exe -d <distro> --user <user> -- wezdeck-host attach` process. That process connects to `~/.local/state/wezterm-runtime/wsl.sock`. Frames are a 4-byte little-endian length plus one JSON object, the same `version` / `trace_id` / `domain` / `action` / `payload` envelope as the named pipe, answered with `ok` / `status` / `decision_path` / `result`. The socket file is only the kernel endpoint's name; frames stay in pipe and socket buffers and are not written to disk. Linux writes (jump to a pane, open VS Code, clipboard) stay on channel 1. The socket does not embed Lua inside .NET and does not accept a shell string.
 
 **Design rule for channel (3) — continuous maintenance over press-coupled writes.** When a producer writes a `/mnt/c` file that another process is about to read in response to the same user gesture, do not couple the write to the gesture (synchronous "write file → trigger consumer"). The cross-FS visibility of an `os.rename` is not synchronous between WSL and Windows views of NTFS: a reader on the other side of the mount can land on the previous file content for tens to hundreds of milliseconds after the writer has logically completed. Any defensive freshness gate the reader adds to detect stale data ends up firing on the legitimate write→read race and the consumer falls back to a degraded view.
 
@@ -375,16 +378,16 @@ local override per name), asks `git worktree list` for each repository, and
 reads `access-ledger.json` for the last visited worktree.
 `git.status` runs `dump-worktree-status.lua` for a direct Git status read.
 A running `serve` closes its socket within 30 s once sync rewrites
-`native/wezdeck-wsl/bin/wezdeck-wsl` (`upgrade.go`, bridge log line
+`native/wezdeck-host/bin/wezdeck-host` (`upgrade.go`, bridge log line
 `exit: binary replaced`); the next `attach` starts the new build, so new
 bridge actions never hit a stale dispatch table.
-`native/wezdeck-wsl/build.sh` checks the source digest and binary digest as
+`native/wezdeck-host/build.sh` checks the source digest and binary digest as
 well as the version stamp before skipping a build. A matching version stamp
 alone does not prove the executable contains the current bridge actions.
 `collab.<command>` (`GET /api/v1/collab/<command>`, capability `collab.read`)
 runs the read-only `ticket api` (`skills/agent-collab/lib/api.py`);
 commands and forwarded query keys are allowlisted on both sides
-(`native/wezdeck-wsl/collab.go`, `RuntimeWebServer.CollabQueryKeys`) — see
+(`native/wezdeck-host/collab.go`, `RuntimeWebServer.CollabQueryKeys`) — see
 [`collab.md`](./collab.md).
 `bridge.status` (`GET /api/v1/wsl`, capability `wsl.status`) reports whether
 that socket process is answering, plus its socket path and pid. The Web
@@ -403,12 +406,12 @@ through TanStack Query. The server binds to loopback only and keeps the Named
 Pipe request path unchanged. Browser Origins are checked against the configured
 local-development and `https://wezdeck.yuns.love` allowlist. The first Web API milestone is read-only; action
 routes must add capability checks and audit fields before they are exposed to
-the public Web UI (remote access goes through `wezdeck-wsl relay` instead, [`remote-access.md`](./remote-access.md)).
+the public Web UI (remote access goes through `wezdeck-host relay` instead, [`remote-access.md`](./remote-access.md)).
 
 ### Constraints
 
 - The hot path should stay on one chain: `Lua -> wezdeck-runtime-cli.exe -> named pipe -> wezdeck-runtime.exe -> response`.
-- Linux-owned reads from the Windows Runtime go through `wezdeck-wsl attach`. The binary is `native/wezdeck-wsl/bin/wezdeck-wsl` (built by `native/wezdeck-wsl/build.sh` during sync). A missing binary, dead socket, or attach process degrades that HTTP snapshot to `available: false`; it does not open a new `wsl.exe` per request.
+- Linux-owned reads from the Windows Runtime go through `wezdeck-host attach`. The binary is `native/wezdeck-host/bin/wezdeck-host` (built by `native/wezdeck-host/build.sh` during sync). A missing binary, dead socket, or attach process degrades that HTTP snapshot to `available: false`; it does not open a new `wsl.exe` per request.
 - The Cloudflare-hosted Web Console (`wezdeck.yuns.love`) talks to loopback Runtime over Chrome Private Network Access. Preflight from a public Origin must receive `Access-Control-Allow-Private-Network: true` or the overview marks **Runtime API** offline.
 - `wezdeck-runtime.exe` is the single decision point for VS Code directory normalization, Chrome debug instance reuse, clipboard text or image decisions, and foreground-window IME state queries.
 - Response types stay explicit: current-window reuse returns `result_type=window_ref`, clipboard reads return `clipboard_text` or `clipboard_image`, IME queries return `ime_state` with flat `mode` / `lang` / `reason` fields.

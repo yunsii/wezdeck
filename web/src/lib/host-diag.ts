@@ -1,4 +1,4 @@
-// Diagnostics the host pulls (`wezdeck-wsl diag`, native relay_diag.go): the
+// Diagnostics the host pulls (`wezdeck-host diag`, native relay_diag.go): the
 // relay pushes {t:"diag.request", id, data:{reason, steps}}; this page may
 // first drive its own UI through `steps` to reproduce a problem while
 // recording frame timing, then answers with the client-trace snapshot as
@@ -476,7 +476,7 @@ async function answer(
       total,
       data: json.slice(seq * CHUNK, (seq + 1) * CHUNK),
     })
-  // `reload` step (`wezdeck-wsl diag --reload`): the host just shipped and
+  // `reload` step (`wezdeck-host diag --reload`): the host just shipped and
   // wants this phone on the new build without anyone tapping 刷新 — the
   // snapshot above still reports the build it ran
   if (willReload) reloadWhenIdle(reason)

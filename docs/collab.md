@@ -418,7 +418,7 @@ commands that read the rest. The web console's ticket page copies it with
 **wezdeck web.** Requires a Windows runtime release
 ([`wezdeck-runtime-release.md`](wezdeck-runtime-release.md)).
 
-1. `native/wezdeck-wsl/serve.go`: `case "collab.<action>"` for an allowlist of
+1. `native/wezdeck-host/serve.go`: `case "collab.<action>"` for an allowlist of
    `health, list, show, events, run, prompt, transcript, metrics`. Each runs
    `$WEZDECK_REPO/skills/agent-collab/ticket api <action> …` with a
    5 s timeout.
@@ -493,7 +493,7 @@ streams in `scripts/dev/host-agent-invoke/tests/fixtures/` drive
 `tickets/test.sh` (schema validation of every `api` command,
 reuse reasons, redaction, cursor paging, resume fallback).
 
-**P1 (code landed 2026-11-21): wezdeck web, read-only.** `native/wezdeck-wsl/collab.go`
+**P1 (code landed 2026-11-21): wezdeck web, read-only.** `native/wezdeck-host/collab.go`
 (allowlisted `ticket api` exec, 5 s timeout, Go tests), `RuntimeWebServer`
 `/api/v1/collab/<command>` + `collab.read`, `web/src/features/console-collab.tsx`
 (metrics band, keyboard listbox of tickets, run table, launch record with

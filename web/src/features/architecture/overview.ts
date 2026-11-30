@@ -164,16 +164,16 @@ export const overview: Diagram = {
       row: 1,
       title: { zh: 'relay', en: 'relay' },
       sub: {
-        zh: 'wezdeck-wsl：远程请求的主机端',
-        en: 'wezdeck-wsl: the host end of remote requests',
+        zh: 'wezdeck-host：远程请求的主机端',
+        en: 'wezdeck-host: the host end of remote requests',
       },
       body: {
         zh: '常驻的 systemd 服务：连着 HostRelay，接受直连，回答读取请求，验签后执行写入。',
         en: 'A resident systemd service: holds the HostRelay socket, accepts direct connections, answers reads and runs writes after checking their signature.',
       },
       impl: {
-        zh: 'native/wezdeck-wsl（Go）relay.go、remote_write.go、session_window.go；日志 relay.log。',
-        en: 'native/wezdeck-wsl (Go) relay.go, remote_write.go, session_window.go; log relay.log.',
+        zh: 'native/wezdeck-host（Go）relay.go、remote_write.go、session_window.go；日志 relay.log。',
+        en: 'native/wezdeck-host (Go) relay.go, remote_write.go, session_window.go; log relay.log.',
       },
     },
     {
@@ -182,16 +182,16 @@ export const overview: Diagram = {
       row: 2,
       title: { zh: 'bridge', en: 'bridge' },
       sub: {
-        zh: 'wezdeck-wsl：Runtime 进 WSL 的通道',
-        en: 'wezdeck-wsl: the Runtime’s way into WSL',
+        zh: 'wezdeck-host：Runtime 进 WSL 的通道',
+        en: 'wezdeck-host: the Runtime’s way into WSL',
       },
       body: {
         zh: 'Runtime 需要 WSL 里的东西（会话、工单、git 状态）时，经它转一手；它跑的是与 relay 相同的读写函数。',
         en: 'When the Runtime needs something from WSL (sessions, tickets, git status) it asks through the bridge, which runs the same read and write functions as the relay.',
       },
       impl: {
-        zh: 'wezdeck-wsl serve（unix socket），Runtime 经 wsl.exe 上的 attach 进程连接；serve.go 按白名单分发。',
-        en: 'wezdeck-wsl serve (unix socket), reached by the Runtime through an attach process under wsl.exe; serve.go dispatches an allowlist.',
+        zh: 'wezdeck-host serve（unix socket），Runtime 经 wsl.exe 上的 attach 进程连接；serve.go 按白名单分发。',
+        en: 'wezdeck-host serve (unix socket), reached by the Runtime through an attach process under wsl.exe; serve.go dispatches an allowlist.',
       },
     },
     {
@@ -210,6 +210,24 @@ export const overview: Diagram = {
       impl: {
         zh: '见 docs/agent-attention.md。',
         en: 'See docs/agent-attention.md.',
+      },
+    },
+    {
+      id: 'cli',
+      lane: 'wsl',
+      row: 5,
+      title: { zh: 'WezDeck CLI', en: 'WezDeck CLI' },
+      sub: {
+        zh: 'wezdeck 命令，wezdeck-host 执行',
+        en: 'wezdeck command, handled by wezdeck-host',
+      },
+      body: {
+        zh: '在 POSIX 终端运行；Windows PowerShell 可先启动 WSL。会话接力命令会进入存活窗格，或用原记录摘要启动新会话。',
+        en: 'Runs in a POSIX terminal; Windows PowerShell can start WSL first. Session relay enters a live pane or starts a new conversation with a brief from the original transcript.',
+      },
+      impl: {
+        zh: 'scripts/runtime/cli/wezdeck → native/wezdeck-host/session_cli.go → tmux；Agent 启动经 agent-launcher.sh。',
+        en: 'scripts/runtime/cli/wezdeck → native/wezdeck-host/session_cli.go → tmux; agents start through agent-launcher.sh.',
       },
     },
     {
@@ -265,6 +283,11 @@ export const overview: Diagram = {
     { from: 'wezterm', to: 'tmux', label: { zh: '承载', en: 'hosts' } },
     { from: 'runtime', to: 'slot', kind: 'trigger' },
     { from: 'relay', to: 'tmux', label: { zh: '粘贴写入', en: 'paste' } },
+    {
+      from: 'cli',
+      to: 'tmux',
+      label: { zh: '接入 · 接力', en: 'attach · relay' },
+    },
     {
       from: 'tmux',
       to: 'attention',

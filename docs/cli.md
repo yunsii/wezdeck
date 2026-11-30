@@ -4,10 +4,28 @@
 `.sh` suffix and is on PATH through `wezdeck-env.env` (see
 [`setup.md#repo-anchored-cli-surface`](./setup.md#repo-anchored-cli-surface)).
 The Bash entrypoint dispatches commands; it does not own session state.
-`native/wezdeck-wsl` currently implements the session command in Go, sharing
-the catalog, tmux checks and worktree lock with the relay. Its historical
-binary name describes the Windows/WSL bridge, not the public CLI. POSIX-local
-use of `wezdeck` skips WSL-only snapshot restoration.
+`native/wezdeck-host` implements session commands in Go, sharing the catalog,
+tmux checks and worktree lock with the relay. The same binary also handles
+the Windows Runtime bridge, the outbound relay, diagnostics and token-rate
+collection. Its name describes the POSIX host role; `wezdeck` remains the
+public CLI. POSIX-local use skips WSL-only snapshot restoration.
+
+The first release after the rename saves the active relay unit's executable
+for rollback before switching both systemd slots to `wezdeck-host`. The old
+generated binary directory remains ignored until that migration has landed;
+it is not a supported command entry point.
+
+```mermaid
+flowchart LR
+  PS["PowerShell<br/>wsl.exe"] --> CLI["wezdeck<br/>Bash command dispatcher"]
+  POSIX["POSIX shell"] --> CLI
+  CLI -->|"session relay"| HOST["wezdeck-host<br/>Go host"]
+  WIN["Windows Runtime"] -->|"attach · bridge socket"| HOST
+  HOST -->|"outbound relay"| CLOUD["HostRelay"]
+  HOST -->|"session catalog · worktree lock"| STATE[("local state")]
+  HOST -->|"select or create"| TMUX["tmux session and pane"]
+  TMUX -->|"start Agent"| LAUNCH["agent-launcher.sh"]
+```
 
 ## Session Relay
 

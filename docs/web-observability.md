@@ -27,7 +27,7 @@ from a replaced / redirected session id (`action` = from, `id` = to; with
 `host-diag` / `host-reload` carry the host's `--reason` (why a snapshot,
 reproduce steps, or page reload was requested). An accepted `send` means
 tmux got the paste and Enter, not that the agent recorded it in the
-transcript. Compare these stages with `wezdeck-wsl diag` when a message is
+transcript. Compare these stages with `wezdeck-host diag` when a message is
 missing. The local diagnostics page also reads the current `web-client.log`
 alongside the Windows and WSL logs.
 
@@ -53,7 +53,7 @@ exclude a compositor-only pixel flash. This probe does not change pagination
 or scrolling behavior.
 
 ```bash
-native/wezdeck-wsl/bin/wezdeck-wsl diag --wait 15 --reason '手机输入时消息区闪烁'
+native/wezdeck-host/bin/wezdeck-host diag --wait 15 --reason '手机输入时消息区闪烁'
 snapshot=/absolute/path/from/diag-output
 jq '{chatTyping, holds: [.events[] | select(.kind == "chat-hold-result")]}' "$snapshot"
 ```
@@ -67,7 +67,7 @@ time with the reported incident.
 Start with the page where it happened. Record the device, build, route,
 whether the detail was reloaded or opened directly, list offset before open,
 keyboard state, and whether back used the page button or system gesture.
-`wezdeck-wsl diag` reaches a foreground phone or local browser and prints the
+`wezdeck-host diag` reaches a foreground phone or local browser and prints the
 snapshot path; `build` must match `hostRequest.deployed` before judging a fix.
 It broadcasts UI steps to every connected client, so do not send a `back` step
 when another live page could be affected.
@@ -76,7 +76,7 @@ not a clean sample. Use an isolated browser on the same build and report the
 device gap until the page is reachable again.
 
 ```bash
-native/wezdeck-wsl/bin/wezdeck-wsl diag --wait 15 --reason 'session return flicker'
+native/wezdeck-host/bin/wezdeck-host diag --wait 15 --reason 'session return flicker'
 snapshot=/absolute/path/from/diag-output
 jq '{build, deployed: .hostRequest.deployed, page, scroller,
   returns: [.events[] | select(.kind == "session-list-return")],
@@ -121,11 +121,11 @@ build ([`daily-workflow.md#verification`](./daily-workflow.md#verification)).
 
 ## Local bridge & HTTP slow-request timing
 
-- `wezdeck-wsl relay` logs `event=rpc_slow` (`>= 300 ms`, override
+- `wezdeck-host relay` logs `event=rpc_slow` (`>= 300 ms`, override
   `WEZDECK_RELAY_SLOW_RPC_MS`) with `read_ms` / `live_ms` / `cards_ms` /
   `post_ms` / `meta_ms` / `transcript_ms` / `screen_ms` phase breakdowns on
   `sessions` / `session` into `relay.log`.
-- `wezdeck-wsl serve` logs `event=bridge_rpc` (`via=local`, excluding fast
+- `wezdeck-host serve` logs `event=bridge_rpc` (`via=local`, excluding fast
   `bridge.status` / `remote.diag.pending` heartbeats) and threshold-gated
   `event=bridge_rpc_slow` (`>= 300 ms`, override `WEZDECK_BRIDGE_SLOW_RPC_MS`,
   with `read_ms` / `live_ms` / `cards_ms` / `meta_ms` / `transcript_ms` phase

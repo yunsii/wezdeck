@@ -206,7 +206,11 @@ export const GIT: GitDetail = {
   upstream: 'origin/master',
   files: [
     { path: 'web/src/features/session-git.tsx', state: 'staged', code: 'A' },
-    { path: 'native/wezdeck-wsl/session_git.go', state: 'modified', code: 'M' },
+    {
+      path: 'native/wezdeck-host/session_git.go',
+      state: 'modified',
+      code: 'M',
+    },
     { path: 'docs/remote-sessions.md', state: 'modified', code: 'M' },
     {
       path: 'web/tests/session-git.cdp.test.ts',
@@ -214,7 +218,7 @@ export const GIT: GitDetail = {
       code: '?',
     },
     {
-      path: 'native/wezdeck-wsl/session_git_test.go',
+      path: 'native/wezdeck-host/session_git_test.go',
       state: 'untracked',
       code: '?',
     },

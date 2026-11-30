@@ -126,7 +126,7 @@ whether a shifted source is inside `.vt-split-list`) and includes `listScroller`
 (≥ 4 px with no user scroll/touch/pointer in the previous 600 ms);
 `session-list-trace.ts` emits `session-list-diff` on row order/membership/status
 churn or rapid render bursts (≥ 6 renders/s); and `host-diag.ts` supports the
-read-only `sample-list` step (`wezdeck-wsl diag --steps '[{"do":"sample-list","ms":2000}]'`)
+read-only `sample-list` step (`wezdeck-host diag --steps '[{"do":"sample-list","ms":2000}]'`)
 to sample every row's `getBoundingClientRect()` and `.vt-split-list` `scrollTop`
 across `requestAnimationFrame` frames and report `shiftedFrames`, `maxDx`/`maxDy`/`maxDh`,
 `scrollJumps`, `scrollSource` (`page` on phones, `split-list` on wide screens),

@@ -340,24 +340,24 @@ prepare_runtime_subflow() {
 }
 
 prepare_native_subflow() {
-  # Build wezdeck-wsl for the Windows Runtime ↔ Linux socket bridge.
+  # Build wezdeck-host for the Windows Runtime ↔ Linux socket bridge.
   # Without it, GET /api/v1/wsl times out and every Linux-owned console
   # snapshot (workspaces / wakatime / worktree) degrades.
-  if [[ ! -x "$REPO_ROOT/native/wezdeck-wsl/build.sh" ]]; then
-    sync_trace "step=build-wezdeck-wsl status=missing-script"
-    printf 'sync: native/wezdeck-wsl/build.sh missing or not executable\n' >&2
+  if [[ ! -x "$REPO_ROOT/native/wezdeck-host/build.sh" ]]; then
+    sync_trace "step=build-wezdeck-host status=missing-script"
+    printf 'sync: native/wezdeck-host/build.sh missing or not executable\n' >&2
     return 1
   fi
-  if "$REPO_ROOT/native/wezdeck-wsl/build.sh"; then
-    sync_trace "step=build-wezdeck-wsl status=completed"
+  if "$REPO_ROOT/native/wezdeck-host/build.sh"; then
+    sync_trace "step=build-wezdeck-host status=completed"
   else
-    sync_trace "step=build-wezdeck-wsl status=failed"
-    printf 'sync: build-wezdeck-wsl failed — Runtime Web Console WSL bridge needs native/wezdeck-wsl/bin/wezdeck-wsl\n' >&2
+    sync_trace "step=build-wezdeck-host status=failed"
+    printf 'sync: build-wezdeck-host failed — Runtime Web Console WSL bridge needs native/wezdeck-host/bin/wezdeck-host\n' >&2
     return 1
   fi
-  if [[ ! -x "$REPO_ROOT/native/wezdeck-wsl/bin/wezdeck-wsl" ]]; then
-    sync_trace "step=build-wezdeck-wsl status=missing-binary"
-    printf 'sync: native/wezdeck-wsl/bin/wezdeck-wsl missing after build-wezdeck-wsl\n' >&2
+  if [[ ! -x "$REPO_ROOT/native/wezdeck-host/bin/wezdeck-host" ]]; then
+    sync_trace "step=build-wezdeck-host status=missing-binary"
+    printf 'sync: native/wezdeck-host/bin/wezdeck-host missing after build-wezdeck-host\n' >&2
     return 1
   fi
 
@@ -391,7 +391,7 @@ run_runtime_native_flow() {
   # Two independent chains run in parallel:
   #   runtime: workspace-agent-map
   #            → rsync runtime → write metadata
-  #   native:  wezdeck-wsl build → rsync native
+  #   native:  wezdeck-host build → rsync native
   # rsync writes incrementally to TARGET (no temp+rename publish step);
   # subsequent syncs only write changed files.
   prepare_runtime_subflow "$repo_root_path" &

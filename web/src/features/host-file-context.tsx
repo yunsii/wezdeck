@@ -79,7 +79,7 @@ export function HostFileLink({
 
 /**
  * Prominent document card in ChatThread for Agy UserFacing artifacts
- * (`role: "system", kind: "artifact"` from native/wezdeck-wsl/agent_agy.go).
+ * (`role: "system", kind: "artifact"` from native/wezdeck-host/agent_agy.go).
  */
 export function ArtifactCard({
   message,

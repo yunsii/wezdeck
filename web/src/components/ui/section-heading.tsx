@@ -12,7 +12,7 @@ function scrollerOf(el: HTMLElement) {
  * The heading's section (its parent's parent: heading > button) to the top
  * of its scroller. Traced as `section-jump` — scroller position and the
  * section's offset before and after — because it worked headless yet not on
- * a phone (2026-11-23): the next `wezdeck-wsl diag` shows what happened.
+ * a phone (2026-11-23): the next `wezdeck-host diag` shows what happened.
  */
 function jumpToSection(button: HTMLElement) {
   const section = button.parentElement?.parentElement

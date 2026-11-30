@@ -1,7 +1,7 @@
 // Device access on the architecture page: how the host joins the relay, how a
 // browser becomes an approved device, and what every read and write checks.
 // Keep it true to the code — docs/remote-access.md (auth, devices),
-// scripts/dev/install-remote-relay.sh, native/wezdeck-wsl/relay_auth.go.
+// scripts/dev/install-remote-relay.sh, native/wezdeck-host/relay_auth.go.
 import type { Diagram } from './model'
 import { CLOUD, DEVICE, WSL } from './lanes'
 
@@ -42,8 +42,8 @@ export const accessFlow: Diagram = {
         en: 'A resident relay process on the host dials HostRelay with the host token and takes the host seat. The host opens no inbound port; only the holder of the host token can be the host, and only it may read usage.',
       },
       impl: {
-        zh: 'systemd 用户单元 wezdeck-relay.service → wezdeck-wsl relay；/relay/host，Authorization: Bearer（relay/auth.ts）。',
-        en: 'systemd user unit wezdeck-relay.service → wezdeck-wsl relay; /relay/host, Authorization: Bearer (relay/auth.ts).',
+        zh: 'systemd 用户单元 wezdeck-relay.service → wezdeck-host relay；/relay/host，Authorization: Bearer（relay/auth.ts）。',
+        en: 'systemd user unit wezdeck-relay.service → wezdeck-host relay; /relay/host, Authorization: Bearer (relay/auth.ts).',
       },
     },
     {

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)"
-bin="$repo/native/wezdeck-wsl/bin/wezdeck-wsl"
+bin="$repo/native/wezdeck-host/bin/wezdeck-host"
 export WEZDECK_REPO="$repo"
 
 case "${1:-}" in

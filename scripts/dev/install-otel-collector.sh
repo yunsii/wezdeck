@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install / manage the local loopback OTLP collector (`wezdeck-wsl otel`) for
+# Install / manage the local loopback OTLP collector (`wezdeck-host otel`) for
 # host-side agent token output-rate probing.
 #
 # Runs as a user systemd service (`wezdeck-otel.service`) listening strictly on
@@ -16,7 +16,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-BIN="$REPO_ROOT/native/wezdeck-wsl/bin/wezdeck-wsl"
+BIN="$REPO_ROOT/native/wezdeck-host/bin/wezdeck-host"
 UNIT_DIR="${SYSTEMD_USER_UNIT_DIR:-$HOME/.config/systemd/user}"
 UNIT="wezdeck-otel.service"
 PORT="${WEZDECK_OTEL_PORT:-43180}"
@@ -47,7 +47,7 @@ unit_text() {
   fi
   cat <<EOF
 [Unit]
-Description=WezDeck: local loopback OTLP collector for agent token output rate (wezdeck-wsl otel)
+Description=WezDeck: local loopback OTLP collector for agent token output rate (wezdeck-host otel)
 Documentation=file://$REPO_ROOT/docs/diagnostics.md
 After=default.target
 
@@ -70,7 +70,7 @@ check_health() {
 
 case "$MODE" in
   install)
-    "$REPO_ROOT/native/wezdeck-wsl/build.sh"
+    "$REPO_ROOT/native/wezdeck-host/build.sh"
     mkdir -p "$UNIT_DIR"
     unit_text > "$UNIT_DIR/$UNIT"
     systemctl --user daemon-reload

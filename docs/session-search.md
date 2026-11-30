@@ -27,7 +27,7 @@ the same local/remote transport as the initiating write.
 
 ## Index
 
-`native/wezdeck-wsl/session_catalog.go` maintains a private, atomic 0600
+`native/wezdeck-host/session_catalog.go` maintains a private, atomic 0600
 JSON snapshot under `~/.local/state/wezdeck/session-catalog.json`. An
 explicit `WEZDECK_SESSION_CATALOG_FILE` overrides the path; a test stack
 with `WEZDECK_ATTENTION_FILE` stores its catalog beside that fixture.

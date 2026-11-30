@@ -6,7 +6,7 @@
 # Changed files: the FILEs given, else the uncommitted edits (tracked and
 # new), plus REF..HEAD with --base (the release passes @{u}: what is about to
 # be pushed). Prints the plan; --run executes it:
-#   go    `go test ./...` in native/wezdeck-wsl when its Go sources changed
+#   go    `go test ./...` in native/wezdeck-host when its Go sources changed
 #   unit  `vitest related` on the changed web files (the import graph decides)
 #   cdp   the browser tests whose `// covers:` header lines (repo-relative
 #         globs, `*` crosses `/`) match a changed file; ALL of them when a
@@ -55,10 +55,10 @@ SHARED=(
   'web/src/features/console-mode.ts' 'web/package.json' 'web/pnpm-lock.yaml'
   'web/vite.config.ts' 'web/wrangler.*' 'web/tsconfig.json' 'web/index.html'
   'web/tests/version.setup.ts' 'web/vitest.cdp.config.ts'
-  'native/wezdeck-wsl/main.go' 'native/wezdeck-wsl/relay.go'
-  'native/wezdeck-wsl/relay_parts.go' 'native/wezdeck-wsl/frame.go'
-  'native/wezdeck-wsl/serve.go' 'native/wezdeck-wsl/nonce_store.go'
-  'native/wezdeck-wsl/version.go' 'native/wezdeck-wsl/go.mod'
+  'native/wezdeck-host/main.go' 'native/wezdeck-host/relay.go'
+  'native/wezdeck-host/relay_parts.go' 'native/wezdeck-host/frame.go'
+  'native/wezdeck-host/serve.go' 'native/wezdeck-host/nonce_store.go'
+  'native/wezdeck-host/version.go' 'native/wezdeck-host/go.mod'
 )
 matches() { # FILE GLOB...
   local f="$1" g
@@ -82,8 +82,8 @@ declare -A cdp=()
 for f in "${files[@]}"; do
   case "$f" in
     web/src/locales/* | *.md) continue ;;
-    native/wezdeck-wsl/*_test.go) go=1; continue ;;
-    native/wezdeck-wsl/*.go | native/wezdeck-wsl/go.*) go=1 ;;
+    native/wezdeck-host/*_test.go) go=1; continue ;;
+    native/wezdeck-host/*.go | native/wezdeck-host/go.*) go=1 ;;
     web/tests/*.unit.test.ts) unit+=("${f#web/}"); continue ;;
     web/tests/*.cdp.test.ts) cdp[$f]=1; continue ;;
     web/*) unit+=("${f#web/}") ;;
@@ -99,7 +99,7 @@ for f in "${files[@]}"; do
     if matches "$f" ${covers[$t]}; then cdp[$t]=1; hit=1; fi
   done
   # only sources can be unmapped; assets / config without a test stay quiet
-  if ((hit == 0)) && [[ "$f" == web/src/* || "$f" == native/wezdeck-wsl/*.go ]]; then
+  if ((hit == 0)) && [[ "$f" == web/src/* || "$f" == native/wezdeck-host/*.go ]]; then
     cdp_all="${cdp_all:-unmapped $f}"
   fi
 done
@@ -111,7 +111,7 @@ else
 fi
 
 echo "changed: ${#files[@]} file(s)"
-echo "go:   $( ((go)) && echo 'go test ./... (native/wezdeck-wsl)' || echo none)"
+echo "go:   $( ((go)) && echo 'go test ./... (native/wezdeck-host)' || echo none)"
 echo "unit: $( ((${#unit[@]})) && echo "vitest related (${#unit[@]} file(s))" || echo none)"
 if [[ -n "$cdp_all" ]]; then
   echo "cdp:  all ${#selected[@]} ($cdp_all)"
@@ -123,7 +123,7 @@ fi
 ((run)) || exit 0
 
 if ((go)); then
-  (cd native/wezdeck-wsl && PATH="$HOME/.local/go/bin:$PATH" go test ./...)
+  (cd native/wezdeck-host && PATH="$HOME/.local/go/bin:$PATH" go test ./...)
 fi
 if ((${#unit[@]})); then
   (cd web && corepack pnpm exec vitest related --run --configLoader runner --config vitest.unit.config.ts \

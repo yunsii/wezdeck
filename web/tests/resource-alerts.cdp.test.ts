@@ -1,5 +1,5 @@
 // covers: web/src/features/host-resource-alert.tsx web/src/features/host-resources.tsx web/src/features/console-shell.tsx
-// covers: web/src/lib/resource-alerts.ts native/wezdeck-wsl/resource_push.go
+// covers: web/src/lib/resource-alerts.ts native/wezdeck-host/resource_push.go
 // covers: web/src/styles/deck.css
 import { chromium } from '@playwright/test'
 import type { Page } from '@playwright/test'

@@ -1,5 +1,5 @@
 // HostRelay: the single Durable Object between the home host
-// (`wezdeck-wsl relay`, one outbound WebSocket) and remote browsers (phone /
+// (`wezdeck-host relay`, one outbound WebSocket) and remote browsers (phone /
 // tablet). It only forwards frames; it never runs commands. Both sides use
 // the hibernation API (ctx.acceptWebSocket), and the host keepalive "ping" is
 // answered by setWebSocketAutoResponse, so an idle connection does not bill

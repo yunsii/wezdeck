@@ -160,7 +160,7 @@ export const capabilityGroups: Array<CapabilityGroup> = [
       zh: '远程网页端经 relay、本机网页端经 Runtime → bridge 调用，两边跑的是同一个 readRPC。读取不需要设备签名，只需要配对令牌（或本机信任）。',
       en: 'Called by the remote web console through the relay and by the local one through Runtime → bridge; both run the same readRPC. Reads need the pairing token (or local trust), not a device signature.',
     },
-    source: 'native/wezdeck-wsl/relay.go (readRPC)',
+    source: 'native/wezdeck-host/relay.go (readRPC)',
     items: [
       c(
         'sessions',
@@ -299,7 +299,7 @@ export const capabilityGroups: Array<CapabilityGroup> = [
       zh: '远程设备的写入要带已批准设备的签名（verifyWrite），本机浏览器的写入标为 local；两者都进 runWrite，受同一组保护并各记一行日志。',
       en: 'Remote writes carry an approved device’s signature (verifyWrite); host browser writes are marked local. Both go through runWrite under the same guards, one log row each.',
     },
-    source: 'native/wezdeck-wsl/remote_write.go (runWrite)',
+    source: 'native/wezdeck-host/remote_write.go (runWrite)',
     items: [
       c('send', '往会话窗格发一条消息', 'Send a message to a session’s pane'),
       c('window.manage', '管理纯 shell 窗口', 'Manage shell windows'),
@@ -463,7 +463,7 @@ export const capabilityGroups: Array<CapabilityGroup> = [
       zh: '只经远程链接可用。',
       en: 'Over the remote link only.',
     },
-    source: 'native/wezdeck-wsl/relay.go (dispatchRPC)',
+    source: 'native/wezdeck-host/relay.go (dispatchRPC)',
     items: [
       c(
         'device.register',

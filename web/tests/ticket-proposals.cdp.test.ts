@@ -1,6 +1,6 @@
 // covers: web/src/features/ticket-proposals.tsx web/src/features/console-collab.tsx
 // covers: web/src/features/ticket-pipeline.tsx web/src/features/ticket-timeline.tsx
-// covers: native/wezdeck-wsl/remote_writes.go skills/agent-collab/lib/split.py
+// covers: native/wezdeck-host/remote_writes.go skills/agent-collab/lib/split.py
 // covers: skills/agent-collab/lib/api.py
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'

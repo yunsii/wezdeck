@@ -28,7 +28,7 @@ internal sealed partial class WslHealWatcher
             }
             start.ArgumentList.Add("--");
             start.ArgumentList.Add("echo");
-            start.ArgumentList.Add("wezdeck-wsl-heal-ok");
+            start.ArgumentList.Add("wezdeck-host-heal-ok");
 
             using var process = Process.Start(start);
             if (process is null)
@@ -52,7 +52,7 @@ internal sealed partial class WslHealWatcher
                 return false;
             }
 
-            if (stdout.IndexOf("wezdeck-wsl-heal-ok", StringComparison.Ordinal) < 0)
+            if (stdout.IndexOf("wezdeck-host-heal-ok", StringComparison.Ordinal) < 0)
             {
                 detail = "wsl_unexpected_output:" + TrimOneLine(stdout);
                 return false;

@@ -2,7 +2,7 @@
 # Cross-agent session handoff (replace in place): switch this pane's agent
 # to --to, stick that choice on the window for later F5, cold-respawn a
 # blank process. The relay pastes the continuation brief afterwards
-# (native/wezdeck-wsl/session_handoff.go).
+# (native/wezdeck-host/session_handoff.go).
 #
 # Does NOT recycle the worktree and does NOT resume the source session id
 # (different backends cannot share a transcript). Source conversation stays

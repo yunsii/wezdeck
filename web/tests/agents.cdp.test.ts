@@ -2,7 +2,7 @@
 // covers: web/src/features/me-agent-detail.tsx
 // covers: web/src/features/agent-profiles.ts
 // covers: web/src/features/copy-reference.tsx
-// covers: native/wezdeck-wsl/agent_profiles.go
+// covers: native/wezdeck-host/agent_profiles.go
 import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'

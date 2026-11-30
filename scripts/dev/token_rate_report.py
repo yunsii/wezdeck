@@ -2,7 +2,7 @@
 """Host-side agent token output-rate report (Route B OTel + Route A transcript).
 
 Reads:
-  1. Route B (primary): rotated NDJSON written by `wezdeck-wsl otel`
+  1. Route B (primary): rotated NDJSON written by `wezdeck-host otel`
      (~/.local/state/wezterm-runtime/logs/agent-token-rate.jsonl + .1..3)
   2. Route A (fallback): step-window timing from local transcripts — enabled by
      default for Agy (~/.gemini/antigravity-cli/brain/*/.system_generated/logs/

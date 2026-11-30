@@ -5,7 +5,7 @@
 // covers: web/src/features/session-info.tsx
 // covers: web/src/features/session-new-panels.tsx
 // covers: web/src/features/repo-section-header.tsx
-// covers: native/wezdeck-wsl/session_new.go native/wezdeck-wsl/worktree_description.go
+// covers: native/wezdeck-host/session_new.go native/wezdeck-host/worktree_description.go
 // covers: scripts/runtime/worktree/lib/core-describe.sh
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, writeFileSync } from 'node:fs'

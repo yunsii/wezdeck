@@ -1,6 +1,6 @@
 """Compact ticket reference for agents (the web console's 复制引用 on a ticket).
 
-Mirrors the session reference (`native/wezdeck-wsl/remote_reference.go`): 5–6
+Mirrors the session reference (`native/wezdeck-host/remote_reference.go`): 5–6
 lines of core metadata (title, id/kind, route/status, data dir, active worktree
 or integration branch, and the `ticket api show` command) so agents can act
 immediately without flooding conversation context.

@@ -585,7 +585,7 @@ dispatched` rows) add on top.
 
 ## Relay RPC hot path: `/mnt/c` glob trap (2026-11-27)
 
-Every `wezdeck-wsl relay` session RPC (`sessions`, `session`, `sent.list`, `ticket.targets`, `session.skills`, `send`) developed a **1.5–3.9 s** floor even though `attention.json` reads in 1.5 ms and `tmux list-panes -a` takes 3 ms. Profiling `liveSessionsFrom()` showed **1625 ms (95%)** came from calling `sessionWasClosed()` → `attentionFile()` (`filepath.Glob("/mnt/c/Users/*/AppData/...")` + `os.Stat`) 45 times per request over 9P/DrvFs, plus 24+ sequential `tmux display-message` forks. Fixed in `4bc61281`: cache the discovered `attentionFile()` path for 60 s (`WEZDECK_ATTENTION_FILE` bypasses), read `.closed-sessions` once via `os.ReadDir`, and batch tmux state via one `list-panes -a` + `list-clients` per socket.
+Every `wezdeck-host relay` session RPC (`sessions`, `session`, `sent.list`, `ticket.targets`, `session.skills`, `send`) developed a **1.5–3.9 s** floor even though `attention.json` reads in 1.5 ms and `tmux list-panes -a` takes 3 ms. Profiling `liveSessionsFrom()` showed **1625 ms (95%)** came from calling `sessionWasClosed()` → `attentionFile()` (`filepath.Glob("/mnt/c/Users/*/AppData/...")` + `os.Stat`) 45 times per request over 9P/DrvFs, plus 24+ sequential `tmux display-message` forks. Fixed in `4bc61281`: cache the discovered `attentionFile()` path for 60 s (`WEZDECK_ATTENTION_FILE` bypasses), read `.closed-sessions` once via `os.ReadDir`, and batch tmux state via one `list-panes -a` + `list-clients` per socket.
 
 | Metric | Before | After (`4bc61281`) |
 | --- | --- | --- |

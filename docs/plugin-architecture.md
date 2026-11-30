@@ -152,7 +152,7 @@ Windows Runtime state directory and takes precedence over the machine's
 accepts an executable path from Web. Both selection attempts and outcomes
 leave Runtime logs and a client trace.
 The Runtime forwards terminal status and selection through its persistent
-`WslBridge` connection to `wezdeck-wsl`; the Go bridge invokes the plugin CLI.
+`WslBridge` connection to `wezdeck-host`; the Go bridge invokes the plugin CLI.
 The HTTP origin check stays on Windows, and a Web read or write no longer
 starts a separate `wsl.exe` process.
 

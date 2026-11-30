@@ -4,7 +4,7 @@ package main
 // "Diagnostics on demand"): instead of asking the human to tap 诊断 and send,
 // an agent runs
 //
-//	wezdeck-wsl diag [--wait 15] [--reason TEXT] [--steps JSON | --steps-file F] [--reload]
+//	wezdeck-host diag [--wait 15] [--reason TEXT] [--steps JSON | --steps-file F] [--reload]
 //
 // --reload appends the `reload` step: the page sends its snapshot (still the
 // old build id), then reloads onto the newest deploy — no one taps 刷新.
@@ -509,7 +509,7 @@ func (r *relay) serveControl() func() {
 	}
 }
 
-// runDiag is `wezdeck-wsl diag`: ask the running relay, print its JSON answer.
+// runDiag is `wezdeck-host diag`: ask the running relay, print its JSON answer.
 func runDiag(args []string) error {
 	var body struct {
 		Wait   int             `json:"wait"`
@@ -517,7 +517,7 @@ func runDiag(args []string) error {
 		Steps  json.RawMessage `json:"steps,omitempty"`
 	}
 	body.Wait = 15
-	usage := errors.New("usage: wezdeck-wsl diag [--wait SECONDS] [--reason TEXT] [--steps JSON | --steps-file FILE] [--reload | --notify-update]")
+	usage := errors.New("usage: wezdeck-host diag [--wait SECONDS] [--reason TEXT] [--steps JSON | --steps-file FILE] [--reload | --notify-update]")
 	reload := false
 	notifyUpdate := false
 	for i := 0; i < len(args); i++ {

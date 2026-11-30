@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Check a change on the person's own devices: the web consoles they have open
 # — phones over the relay and the host's own browser (local mode) alike —
-# through `wezdeck-wsl diag`. First wait until every answering page runs the
+# through `wezdeck-host diag`. First wait until every answering page runs the
 # deployed build (`current`), then run read-only steps there and print what
 # each page shows. Born from a day of fixes verified on samples and emulated
 # phones while the person's page still showed the bug (2026-11-25).
@@ -21,7 +21,7 @@
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-bin="$repo/native/wezdeck-wsl/bin/wezdeck-wsl"
+bin="$repo/native/wezdeck-host/bin/wezdeck-host"
 wait_current=40
 reason='设备核对'
 steps='[]'

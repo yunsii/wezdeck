@@ -50,7 +50,7 @@ in Windows Terminal, VS Code, other sites or unsent drafts.
 
 ## Verification
 
-- `go test -run '^TestWebInput'` under `native/wezdeck-wsl/` checks signed
+- `go test -run '^TestWebInput'` under `native/wezdeck-host/` checks signed
   write receipts, strict numeric payloads, aggregation and period boundaries.
 - `web/tests/input-provenance.unit.test.ts` checks browser input categories.
 - `web/tests/input-metrics.cdp.test.ts` pairs an isolated phone, types text,

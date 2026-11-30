@@ -247,7 +247,7 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   the user's message, or the heading's section — `scrollBy` on the heading's
   own scroller (not `scrollIntoView`, which may move an outer ancestor such
   as the sheet's), traced as `section-jump` (scroller, offset before / after)
-  for `wezdeck-wsl diag`. Don't hand-roll a section
+  for `wezdeck-host diag`. Don't hand-roll a section
   `<h2>` / `<h3>` in scrolling content; no `overflow: hidden` between the
   heading and its scroller, or sticky silently stops.
 - Back (2026-11-23): every pushed page (a session, a 我的 group, a ticket)
@@ -536,7 +536,7 @@ per tab (sessionStorage) so in-app navigation keeps the remote path.
 
 The console shell keeps a global resource alert above the bottom navigation on every page for warnings, critical alerts, stale monitor data, and host outages. Its action keeps a 40 px hit area around a compact visible pill. It reads existing disk/memory guard snapshots; critical resource and two-minute host-offline pushes have separate opt-in switches under 我的 › 通知.
 
-- **Pipeline**: `wezdeck-wsl` (`push_watcher.go`) watches `attention.json` and
+- **Pipeline**: `wezdeck-host` (`push_watcher.go`) watches `attention.json` and
   `~/.agent/tickets/events.jsonl` on state edges → sends `push.emit` to
   `HostRelay` DO (`host-push.ts`, `web-push.ts`, zero-dependency WebCrypto
   RFC 8291/8292) → browser push service → `sw.js` (`push`, `setAppBadge`,
@@ -576,7 +576,7 @@ The console shell keeps a global resource alert above the bottom navigation on e
   later); the last 60 events are saved to localStorage on hide / back and
   come back as `previous` in the next snapshot, even after the app was
   closed.
-- Client trace (pulled with `wezdeck-wsl diag`) keeps a `nav` row per navigation (`path`, history
+- Client trace (pulled with `wezdeck-host diag`) keeps a `nav` row per navigation (`path`, history
   `index`, `length`) and `nav-collapse` when a first-level page is folded
   back to the first entry.
 - List-flicker signals (`client-trace.ts`, `split-column.tsx`, `session-list-trace.ts`):

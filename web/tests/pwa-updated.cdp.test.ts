@@ -3,7 +3,7 @@ import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-// A release reloads open pages onto the new build (`wezdeck-wsl diag
+// A release reloads open pages onto the new build (`wezdeck-host diag
 // --reload`, host-diag.ts): a short pre-reload toast carries `--reason`;
 // the new page says 已更新到新版本 once, with the same reason as description.
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'

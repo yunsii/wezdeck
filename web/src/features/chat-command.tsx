@@ -1,5 +1,5 @@
 // A slash command in the conversation (/model, /compact, /resume …) and what
-// it printed — native/wezdeck-wsl/claude_command.go, kind "slash". A quiet
+// it printed — native/wezdeck-host/claude_command.go, kind "slash". A quiet
 // row like the compaction divider, not a bubble: nobody said it to the
 // agent. Long output folds.
 import { useLingui } from '@lingui/react/macro'
@@ -61,7 +61,7 @@ export function SlashCommandRow({
  */
 /**
  * Claude API Error (isApiErrorMessage): same text the TUI prints as a
- * system line. kind "error" from native/wezdeck-wsl/agent_claude.go.
+ * system line. kind "error" from native/wezdeck-host/agent_claude.go.
  */
 export function ApiErrorRow({
   message,

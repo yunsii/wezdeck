@@ -1,6 +1,6 @@
 // 重启会话 / 新开会话 in the header's 会话操作 Sheet for this session's
 // own pane (relay `session.restart`,
-// native/wezdeck-wsl/session_restart.go → scripts/runtime/session-restart.sh).
+// native/wezdeck-host/session_restart.go → scripts/runtime/session-restart.sh).
 // Both ask first, in place — the pair turns into what it will do plus
 // 确认 / 取消 (focus on 确认, Esc cancels); a browser confirm() dialog read
 // as the browser blocking something. After 新开会话 on Claude the host marks

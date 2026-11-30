@@ -22,7 +22,7 @@ const AGY_RUN_COMMAND: PendingCall = {
     'cd /home/yuns/github/wezterm-config',
     'git status --short',
     'bash scripts/dev/check-web.sh',
-    'cd native/wezdeck-wsl && go test -count=1 ./...',
+    'cd native/wezdeck-host && go test -count=1 ./...',
     'cd /home/yuns/github/wezterm-config',
     'for step in build push relay web reload; do',
     '  printf "[release] checking %s\\n" "$step"',
@@ -85,7 +85,7 @@ const AGY_THREAD: Array<Message> = [
     role: 'tool',
     tool: 'read_file',
     kind: 'read',
-    text: 'read_file native/wezdeck-wsl/agent_agy_state.go:102-176',
+    text: 'read_file native/wezdeck-host/agent_agy_state.go:102-176',
     result:
       'Showing lines 102-176 of 250\n102: func agyStripMenuPrefix(line string) ...',
   },

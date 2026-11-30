@@ -23,7 +23,7 @@ func stampOf(path string) (binaryStamp, error) {
 }
 
 // replaced reports whether the executable at path differs from the stamp taken
-// at start (sync's build.sh rewrites native/wezdeck-wsl/bin/wezdeck-wsl), or
+// at start (sync's build.sh rewrites native/wezdeck-host/bin/wezdeck-host), or
 // /proc/self/exe now points at a deleted inode.
 func replaced(path string, start binaryStamp, selfExe string) bool {
 	if strings.HasSuffix(selfExe, " (deleted)") {

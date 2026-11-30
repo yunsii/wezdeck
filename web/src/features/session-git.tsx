@@ -2,7 +2,7 @@
 // in one sentence, then the changed files by state, the commits not pushed /
 // not pulled yet and the recent ones. The counts ride the session poll
 // (git_status.go); the lists are read on open only (`session.git`,
-// native/wezdeck-wsl/session_git.go).
+// native/wezdeck-host/session_git.go).
 import { useLingui } from '@lingui/react/macro'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'

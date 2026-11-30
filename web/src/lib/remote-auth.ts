@@ -1,4 +1,4 @@
-// Reads need an approved device (native/wezdeck-wsl/relay_auth.go): which
+// Reads need an approved device (native/wezdeck-host/relay_auth.go): which
 // requests go without the per-connection hello, and how the host's refusal
 // reads on the page. remote-link.ts says the hello.
 

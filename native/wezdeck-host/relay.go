@@ -1,6 +1,6 @@
 package main
 
-// `wezdeck-wsl relay` keeps one outbound WebSocket to the wezdeck.yuns.love
+// `wezdeck-host relay` keeps one outbound WebSocket to the wezdeck.yuns.love
 // Durable Object so a phone can read collab tickets without reaching this
 // machine directly. The same socket carries WebRTC signaling: when the phone
 // offers a DataChannel, requests move onto the direct (DTLS) channel and the

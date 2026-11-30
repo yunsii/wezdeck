@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # L0 pre-deploy core capability smoke gate for wezdeck-release.sh.
 #
-# Verifies that the freshly built web/dist + native/wezdeck-wsl binary can
+# Verifies that the freshly built web/dist + native/wezdeck-host binary can
 # boot, connect over HostRelay, authorize, read sessions, send messages, and
 # answer interactive prompts — BEFORE touching production Cloudflare or
 # restarting live wezdeck-relay.
@@ -29,9 +29,9 @@ fi
 
 echo "::phase:: L0 static checks (vet / architecture contract / dist assets)"
 if ((check_go)); then
-  (cd native/wezdeck-wsl && PATH="$HOME/.local/go/bin:$PATH" go vet ./...)
+  (cd native/wezdeck-host && PATH="$HOME/.local/go/bin:$PATH" go vet ./...)
   echo "::phase:: L0 tmux read-only client and partial-send checks"
-  (cd native/wezdeck-wsl && PATH="$HOME/.local/go/bin:$PATH" go test -count=1 \
+  (cd native/wezdeck-host && PATH="$HOME/.local/go/bin:$PATH" go test -count=1 \
     -run '^(TestReadOnlyTmuxWriteStages|TestPaneSubmitFailureReservesOperationID)$' ./...)
 fi
 if ((check_web)); then

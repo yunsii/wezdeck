@@ -1,4 +1,4 @@
-// wezdeck-wsl is the per-user Linux side of the Windows Runtime.
+// wezdeck-host is the per-user Linux side of the Windows Runtime.
 //
 // `serve` listens on the Unix socket and answers framed JSON requests.
 // `attach` dials that socket and copies length-prefixed frames between it
@@ -71,7 +71,7 @@ func ensureServe() error {
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: wezdeck-wsl serve|attach|relay|diag|otel|session")
+		fmt.Fprintln(os.Stderr, "usage: wezdeck-host serve|attach|relay|diag|otel|session")
 		os.Exit(2)
 	}
 	var err error
@@ -92,7 +92,7 @@ func main() {
 		err = fmt.Errorf("unknown command %q", os.Args[1])
 	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "wezdeck-wsl:", err)
+		fmt.Fprintln(os.Stderr, "wezdeck-host:", err)
 		os.Exit(1)
 	}
 }

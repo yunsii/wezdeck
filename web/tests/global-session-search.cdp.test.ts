@@ -1,6 +1,6 @@
 // covers: web/src/features/session-global-search*.tsx
 // covers: web/src/features/session-list.tsx web/src/features/session-header.tsx
-// covers: native/wezdeck-wsl/session_catalog*.go
+// covers: native/wezdeck-host/session_catalog*.go
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'

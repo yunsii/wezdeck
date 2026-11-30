@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Single-shot session auto-title helper for `wezdeck-wsl relay`.
+# Single-shot session auto-title helper for `wezdeck-host relay`.
 # Routes host-CLI invocation exclusively through adversarial-review/lib/provider.sh
 # (read-only profile, attention-skip, pane-env strip).
 #

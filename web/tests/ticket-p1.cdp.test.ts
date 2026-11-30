@@ -3,8 +3,8 @@
 // covers: web/src/features/ticket-diff.tsx web/src/features/ticket-header.tsx
 // covers: web/src/features/ticket-manager-panel.tsx web/src/features/ticket-delivery-card.tsx
 // covers: web/src/features/ticket-proposals.tsx
-// covers: native/wezdeck-wsl/collab_chat.go native/wezdeck-wsl/collab_diff.go
-// covers: native/wezdeck-wsl/collab_manager.go
+// covers: native/wezdeck-host/collab_chat.go native/wezdeck-host/collab_diff.go
+// covers: native/wezdeck-host/collab_manager.go
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

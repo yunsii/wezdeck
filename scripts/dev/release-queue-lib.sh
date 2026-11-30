@@ -318,18 +318,18 @@ release_rollback_web() {
 }
 
 release_rollback_relay() {
-  local prev="$STATE/release/wezdeck-wsl.prev"
-  local cur="$REPO/native/wezdeck-wsl/bin/wezdeck-wsl"
+  local prev="$STATE/release/wezdeck-host.prev"
+  local cur="$REPO/native/wezdeck-host/bin/wezdeck-host"
   local active next target i seen=''
   [[ -x "$prev" ]] || { echo "rollback: no previous relay binary at $prev" >&2; return 1; }
   active="$(relay_active_unit)"
   [[ -n "$active" ]] || { echo 'rollback: no active relay slot' >&2; return 1; }
   if [[ "$active" == "$UNIT" ]]; then
     next="$NEXT_UNIT"
-    target="$REPO/native/wezdeck-wsl/bin/wezdeck-wsl.b"
+    target="$REPO/native/wezdeck-host/bin/wezdeck-host.b"
   else
     next="$UNIT"
-    target="$REPO/native/wezdeck-wsl/bin/wezdeck-wsl.a"
+    target="$REPO/native/wezdeck-host/bin/wezdeck-host.a"
   fi
   install -m 755 "$prev" "$target" || return 1
   install -m 755 "$prev" "$cur" || return 1

@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // PWA shell + phone / desktop interaction (docs/web-pwa.md), against the
 // remote link (same setup as remote.cdp.test.ts: dev server or the deployed
-// site + a connected `wezdeck-wsl relay`). WEZDECK_PWA_PROD=1 adds the
+// site + a connected `wezdeck-host relay`). WEZDECK_PWA_PROD=1 adds the
 // service-worker / offline checks, which need a production build.
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 const token = process.env.WEZDECK_REMOTE_TOKEN || 'dev-client-token'

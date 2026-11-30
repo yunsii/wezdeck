@@ -63,10 +63,10 @@ fi
   fi
   # Reuse primary node_modules / built artifacts when absent in the detached worktree.
   [[ -e "$wt_dir/web/node_modules" ]] || ln -s "$REPO/web/node_modules" "$wt_dir/web/node_modules"
-  mkdir -p "$wt_dir/native/wezdeck-wsl/bin"
-  if [[ -x "$REPO/native/wezdeck-wsl/bin/wezdeck-wsl" ]]; then
-    cp -f "$REPO/native/wezdeck-wsl/bin/wezdeck-wsl" "$wt_dir/native/wezdeck-wsl/bin/wezdeck-wsl"
-    cp -f "$REPO/native/wezdeck-wsl/bin/.version" "$wt_dir/native/wezdeck-wsl/bin/.version" 2>/dev/null || true
+  mkdir -p "$wt_dir/native/wezdeck-host/bin"
+  if [[ -x "$REPO/native/wezdeck-host/bin/wezdeck-host" ]]; then
+    cp -f "$REPO/native/wezdeck-host/bin/wezdeck-host" "$wt_dir/native/wezdeck-host/bin/wezdeck-host"
+    cp -f "$REPO/native/wezdeck-host/bin/.version" "$wt_dir/native/wezdeck-host/bin/.version" 2>/dev/null || true
   fi
   args=(--run)
   if [[ -n "$base_sha" ]] && git -C "$wt_dir" cat-file -e "$base_sha^{commit}" 2>/dev/null; then

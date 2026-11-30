@@ -86,7 +86,7 @@ current() {
   [[ -n "$script" ]] && curl -sf -m 3 -o /dev/null "http://127.0.0.1:$PORT$script" || return 1
   running="$(grep -o 'event=connected .*version=[^ ]*' "$STATE/relay.out" 2>/dev/null |
     tail -1 | sed 's/.*version=//')"
-  [[ "$running" == "$("$REPO/scripts/dev/source-fingerprint.sh" native/wezdeck-wsl)" ]]
+  [[ "$running" == "$("$REPO/scripts/dev/source-fingerprint.sh" native/wezdeck-host)" ]]
 }
 
 ensure() {
@@ -135,7 +135,7 @@ start_relay() {
     TICKET_COLLAB_RUN_CMD="$STATE/fake-ticket-run" \
     WEZDECK_REPO="$REPO" \
     WEZDECK_RELAY_OPEN_READS="$([[ "$(cat "$STATE/gated" 2>/dev/null)" == 1 ]] && echo 0 || echo 1)" \
-    "$REPO/native/wezdeck-wsl/bin/wezdeck-wsl" relay) \
+    "$REPO/native/wezdeck-host/bin/wezdeck-host" relay) \
     >"$STATE/relay.out" 2>&1 </dev/null &
   echo $! >"$STATE/relay.pid"
   for _ in $(seq 1 20); do
@@ -324,7 +324,7 @@ FAKE
   chmod 700 "$STATE/tickets"
   printf '#!/usr/bin/env bash\necho "$1" >>"%s/ticket-runs"\n' "$STATE" >"$STATE/fake-ticket-run"
   chmod +x "$STATE/fake-ticket-run"
-  if ! PATH="$HOME/.local/go/bin:$PATH" "$REPO/native/wezdeck-wsl/build.sh" >"$STATE/relay-build.log" 2>&1; then
+  if ! PATH="$HOME/.local/go/bin:$PATH" "$REPO/native/wezdeck-host/build.sh" >"$STATE/relay-build.log" 2>&1; then
     echo "test relay build failed; see $STATE/relay-build.log" >&2
     return 1
   fi

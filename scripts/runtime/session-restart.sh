@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The web console's 重启会话 / 新开会话 for one session's pane (relay
-# `session.restart`, native/wezdeck-wsl/session_restart.go). The same chains
+# `session.restart`, native/wezdeck-host/session_restart.go). The same chains
 # as the desk keys, aimed at a pane instead of the focused one:
 #
 #   (default)  F5            → respawn in place, the agent resumes its

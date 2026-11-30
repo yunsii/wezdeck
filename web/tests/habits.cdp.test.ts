@@ -1,6 +1,6 @@
 // covers: web/src/features/me-habits.tsx web/src/features/me-schedule.tsx web/src/features/me-scheduled-tasks.tsx
-// covers: native/wezdeck-wsl/habit_report.go native/wezdeck-wsl/habit_schedule.go
-// covers: native/wezdeck-wsl/scheduled_tasks.go
+// covers: native/wezdeck-host/habit_report.go native/wezdeck-host/habit_schedule.go
+// covers: native/wezdeck-host/scheduled_tasks.go
 import { execFileSync } from 'node:child_process'
 import {
   existsSync,

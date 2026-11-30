@@ -1,5 +1,5 @@
 // covers: web/src/features/copy-reference.tsx web/src/lib/clipboard.ts
-// covers: native/wezdeck-wsl/remote_reference.go
+// covers: native/wezdeck-host/remote_reference.go
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

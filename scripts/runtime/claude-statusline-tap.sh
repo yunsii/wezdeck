@@ -6,7 +6,7 @@
 # seven_day: used_percentage, resets_at) and the context window. Feed the
 # same stdin here and the phone can show them: one file per session under
 # ~/.local/state/wezdeck/claude-status/<session_id>.json, written atomically,
-# read by wezdeck-wsl (remote_session.go). No credentials, no API calls.
+# read by wezdeck-host (remote_session.go). No credentials, no API calls.
 #
 # Hook it from the statusLine script, in the background so the status line
 # never waits on it:

@@ -417,7 +417,7 @@ watch_until() {
 job_build() {
   if wanted relay; then
     phase "relay binary (skipped when current)"
-    (cd "$BATCH_TREE" && PATH="$HOME/.local/go/bin:$PATH" native/wezdeck-wsl/build.sh) || return 1
+    (cd "$BATCH_TREE" && PATH="$HOME/.local/go/bin:$PATH" native/wezdeck-host/build.sh) || return 1
   fi
   if wanted web; then
     local want built
@@ -453,28 +453,28 @@ job_gate_full() {
 copy_relay_build_stamps() {
   local stamp
   for stamp in .source-sha256 .binary-sha256; do
-    if [[ -f "$BATCH_TREE/native/wezdeck-wsl/bin/$stamp" ]]; then
-      cp -f "$BATCH_TREE/native/wezdeck-wsl/bin/$stamp" "$REPO/native/wezdeck-wsl/bin/$stamp" || return 1
+    if [[ -f "$BATCH_TREE/native/wezdeck-host/bin/$stamp" ]]; then
+      cp -f "$BATCH_TREE/native/wezdeck-host/bin/$stamp" "$REPO/native/wezdeck-host/bin/$stamp" || return 1
     else
-      rm -f "$REPO/native/wezdeck-wsl/bin/$stamp"
+      rm -f "$REPO/native/wezdeck-host/bin/$stamp"
     fi
   done
 }
 
 job_relay() {
   local want running installed expected seen i staged binary_same=0 active next active_bin next_bin
-  want="$(cat "$BATCH_TREE/native/wezdeck-wsl/bin/.version")" || return 1
+  want="$(cat "$BATCH_TREE/native/wezdeck-host/bin/.version")" || return 1
   [[ -n "$want" ]] || return 1
   active="$(relay_active_unit)"
   [[ -n "$active" ]] || { echo 'relay: no active slot' >&2; return 1; }
   if [[ "$active" == "$UNIT" ]]; then
     next="$NEXT_UNIT"
-    active_bin="$REPO/native/wezdeck-wsl/bin/wezdeck-wsl.a"
-    next_bin="$REPO/native/wezdeck-wsl/bin/wezdeck-wsl.b"
+    active_bin="$REPO/native/wezdeck-host/bin/wezdeck-host.a"
+    next_bin="$REPO/native/wezdeck-host/bin/wezdeck-host.b"
   else
     next="$UNIT"
-    active_bin="$REPO/native/wezdeck-wsl/bin/wezdeck-wsl.b"
-    next_bin="$REPO/native/wezdeck-wsl/bin/wezdeck-wsl.a"
+    active_bin="$REPO/native/wezdeck-host/bin/wezdeck-host.b"
+    next_bin="$REPO/native/wezdeck-host/bin/wezdeck-host.a"
   fi
   ! systemctl --user is-active -q "$next" || {
     echo "relay: both slots are active; inspect before release" >&2; return 1;
@@ -482,31 +482,31 @@ job_relay() {
   running="$(relay_running_version)"
   expected="$active_bin relay"
   installed="$(systemctl --user cat "$active" 2>/dev/null | sed -n 's/^ExecStart=//p' | tail -1)"
-  cmp -s "$BATCH_TREE/native/wezdeck-wsl/bin/wezdeck-wsl" "$REPO/native/wezdeck-wsl/bin/wezdeck-wsl" && binary_same=1
+  cmp -s "$BATCH_TREE/native/wezdeck-host/bin/wezdeck-host" "$REPO/native/wezdeck-host/bin/wezdeck-host" && binary_same=1
   if [[ "$running" == "$want" && "$installed" == "$expected" &&
-        "$(cat "$REPO/native/wezdeck-wsl/bin/.version" 2>/dev/null)" == "$want" &&
+        "$(cat "$REPO/native/wezdeck-host/bin/.version" 2>/dev/null)" == "$want" &&
         $binary_same == 1 && $force == 0 ]]; then
     copy_relay_build_stamps || return 1
     echo "skip: relay already runs $want"
     return 0
   fi
   # Keep a backup of the previously deployed binary for emergency rollback.
-  if [[ -x "$REPO/native/wezdeck-wsl/bin/wezdeck-wsl" && ( "$running" != "$want" || $binary_same == 0 ) ]]; then
-    cp -f "$REPO/native/wezdeck-wsl/bin/wezdeck-wsl" "$STATE/release/wezdeck-wsl.last-known" 2>/dev/null || true
+  if [[ -x "$REPO/native/wezdeck-host/bin/wezdeck-host" && ( "$running" != "$want" || $binary_same == 0 ) ]]; then
+    cp -f "$REPO/native/wezdeck-host/bin/wezdeck-host" "$STATE/release/wezdeck-host.last-known" 2>/dev/null || true
   fi
   if [[ ! -x "$active_bin" ]]; then
-    if [[ -x "$REPO/native/wezdeck-wsl/bin/wezdeck-wsl" ]]; then
-      install -m 755 "$REPO/native/wezdeck-wsl/bin/wezdeck-wsl" "$active_bin" || return 1
+    if [[ -x "$REPO/native/wezdeck-host/bin/wezdeck-host" ]]; then
+      install -m 755 "$REPO/native/wezdeck-host/bin/wezdeck-host" "$active_bin" || return 1
     else
-      install -m 755 "$BATCH_TREE/native/wezdeck-wsl/bin/wezdeck-wsl" "$active_bin" || return 1
+      install -m 755 "$BATCH_TREE/native/wezdeck-host/bin/wezdeck-host" "$active_bin" || return 1
     fi
   fi
-  staged="$REPO/native/wezdeck-wsl/bin/.wezdeck-wsl-release.$$"
-  mkdir -p "$REPO/native/wezdeck-wsl/bin" || return 1
-  install -m 755 "$BATCH_TREE/native/wezdeck-wsl/bin/wezdeck-wsl" "$staged" || return 1
-  mv -f "$staged" "$REPO/native/wezdeck-wsl/bin/wezdeck-wsl" || return 1
-  install -m 755 "$REPO/native/wezdeck-wsl/bin/wezdeck-wsl" "$next_bin" || return 1
-  printf '%s\n' "$want" >"$REPO/native/wezdeck-wsl/bin/.version"
+  staged="$REPO/native/wezdeck-host/bin/.wezdeck-host-release.$$"
+  mkdir -p "$REPO/native/wezdeck-host/bin" || return 1
+  install -m 755 "$BATCH_TREE/native/wezdeck-host/bin/wezdeck-host" "$staged" || return 1
+  mv -f "$staged" "$REPO/native/wezdeck-host/bin/wezdeck-host" || return 1
+  install -m 755 "$REPO/native/wezdeck-host/bin/wezdeck-host" "$next_bin" || return 1
+  printf '%s\n' "$want" >"$REPO/native/wezdeck-host/bin/.version"
   copy_relay_build_stamps || return 1
   if [[ "$running" == "$want" && "$installed" == "$expected" && $binary_same == 1 && $force == 0 ]]; then
     echo "skip: relay already runs $want (primary binary refreshed)"
@@ -644,7 +644,7 @@ notify_clients() {
   grep -q '^ok: running relay' "$RUN/relay.log" 2>/dev/null && tries=3
   say '▶' pages "$label"
   for ((i = 1; i <= tries; i++)); do
-    out="$(native/wezdeck-wsl/bin/wezdeck-wsl diag "$flag" --wait 8 \
+    out="$(native/wezdeck-host/bin/wezdeck-host diag "$flag" --wait 8 \
       --reason "$reason" 2>&1 | tee -a "$RUN/clients.log")"
     clients="$(sed -n 's/.*"clients":\([0-9]*\).*/\1/p' <<<"$out")"
     [[ "${clients:-0}" -gt 0 ]] && break
@@ -777,11 +777,12 @@ run_coordinator_loop() {
       "$(date -Iseconds)" "$batch_num" "$head" "$batch_count" "$RUN" >>"$STATE/release.log"
     say '▶' batch "batch #$batch_num at $head (${batch_count} commit(s))"
 
-    # Snapshot previous relay binary before building over it.
-    if [[ -x "$REPO/native/wezdeck-wsl/bin/wezdeck-wsl" ]]; then
-      cp -f "$REPO/native/wezdeck-wsl/bin/wezdeck-wsl" "$STATE/release/wezdeck-wsl.prev" 2>/dev/null || true
-    fi
-
+    # The active unit may still point at the pre-rename binary on the first release.
+    local active_exec active_path
+    active_exec="$(systemctl --user cat "$(relay_active_unit)" 2>/dev/null | sed -n 's/^ExecStart=//p' | tail -1)"
+    active_path="${active_exec% relay}"
+    [[ "$active_path" == "$REPO/native/"* && -x "$active_path" ]] || active_path="$REPO/native/wezdeck-host/bin/wezdeck-host"
+    [[ ! -x "$active_path" ]] || cp -f "$active_path" "$STATE/release/wezdeck-host.prev" 2>/dev/null || true
     # 3. Build changed artifacts.
     start_job build 'shared builds (relay binary, web/dist) when stale' job_build
     watch_until build
@@ -793,7 +794,7 @@ run_coordinator_loop() {
 
     local web_fp relay_fp relay_do_fp live_web live_relay
     if ! web_fp="$("$BATCH_TREE/scripts/dev/source-fingerprint.sh" web 2>>"$RUN/fingerprint.log")" ||
-       ! relay_fp="$(cat "$BATCH_TREE/native/wezdeck-wsl/bin/.version" 2>/dev/null || "$BATCH_TREE/scripts/dev/source-fingerprint.sh" native/wezdeck-wsl 2>>"$RUN/fingerprint.log")" ||
+       ! relay_fp="$(cat "$BATCH_TREE/native/wezdeck-host/bin/.version" 2>/dev/null || "$BATCH_TREE/scripts/dev/source-fingerprint.sh" native/wezdeck-host 2>>"$RUN/fingerprint.log")" ||
        ! relay_do_fp="$("$BATCH_TREE/scripts/dev/source-fingerprint.sh" web/src/relay web/wrangler.relay.jsonc 2>>"$RUN/fingerprint.log")" ||
        [[ -z "$web_fp" || -z "$relay_fp" || -z "$relay_do_fp" ]]; then
       release_state_update failed "sha=$target_sha" "phase=build_failed" "error=source fingerprint failed" "run_dir=$RUN"
@@ -805,7 +806,7 @@ run_coordinator_loop() {
     web_changed=0; relay_changed=0
     if wanted web && [[ "$live_web" != "$web_fp" || $force == 1 ]]; then web_changed=1; fi
     if wanted relay && { [[ "$live_relay" != "$relay_fp" || $force == 1 ]] ||
-      ! cmp -s "$BATCH_TREE/native/wezdeck-wsl/bin/wezdeck-wsl" "$REPO/native/wezdeck-wsl/bin/wezdeck-wsl"; }; then relay_changed=1; fi
+      ! cmp -s "$BATCH_TREE/native/wezdeck-host/bin/wezdeck-host" "$REPO/native/wezdeck-host/bin/wezdeck-host"; }; then relay_changed=1; fi
 
     # 4. Mandatory L0 pre-deploy core availability smoke gate.
     if ((skip_smoke == 0 && (web_changed || relay_changed))); then

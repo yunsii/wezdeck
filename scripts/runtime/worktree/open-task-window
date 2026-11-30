@@ -84,7 +84,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     --no-attach)
       # prepare the window without switching / attaching (callers with no
-      # terminal: the phone's new session, native/wezdeck-wsl session_new.go)
+      # terminal: the phone's new session, native/wezdeck-host session_new.go)
       no_attach=1
       shift
       ;;

@@ -2,7 +2,7 @@
 // covers: web/src/features/session-header.tsx web/src/features/console-sessions.tsx
 // covers: web/src/features/session-worktree-manager.tsx
 // covers: web/src/features/session-worktree-actions.ts web/src/features/session-worktree-detail.tsx
-// covers: native/wezdeck-wsl/workstations.go
+// covers: native/wezdeck-host/workstations.go
 // covers: web/src/features/console-interactions-demos.tsx
 import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'

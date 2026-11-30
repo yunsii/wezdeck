@@ -2,7 +2,7 @@
 
 Web owns session, worktree and attention controls; terminal clients provide
 panes and input without business shortcuts or a status bar. This doc records
-`wezdeck-wsl relay` reads and writes. Transport and pairing are in
+`wezdeck-host relay` reads and writes. Transport and pairing are in
 [`remote-access.md`](./remote-access.md); UI and recovery are in
 [`web-pwa.md`](./web-pwa.md) and [`session-search.md`](./session-search.md).
 
@@ -25,7 +25,7 @@ logs refreshes without recording the titles.
 
 ### Background auto-titling (all agents)
 
-`wezdeck-wsl relay` runs a single-concurrency background auto-titler
+`wezdeck-host relay` runs a single-concurrency background auto-titler
 (`session_autotitle.go`) covering Claude, Codex, Grok and Agy sessions. Every
 20 s (`WEZDECK_AUTOTITLE_INTERVAL_S`, set `WEZDECK_AUTOTITLE=0` to disable),
 it scans active sessions (`liveSessions()`), extracts up to the last 5
@@ -165,7 +165,7 @@ still real work and is never hidden by an attached blank pane.
 Source: agent-attention `attention.json` (active and 50 recent rows), plus live
 tmux `@wezterm_agent_session_id` pins when an older row was evicted. Pin recovery
 requires a live agent; duplicate pins prefer debug/profile then stable key; it logs `session_discovery` and omits local `focus` until
-attention exists; detail and sending still work. `wezdeck-wsl relay` answers:
+attention exists; detail and sending still work. `wezdeck-host relay` answers:
 
 For tracked Codex sessions, detail polls check the pane command with the write guard.
 When Codex exits, `session` returns `read_only: true` with the transcript and
@@ -248,7 +248,7 @@ keep its start time.
 - Attention fields (`scripts/runtime/agent-attention/turn-lib.sh`, hooks in `docs/agent-attention.md`): `turn_started` (ms) is set while an entry is `running` or `waiting`: the first `running` after `done`, after a background-only stretch (`running_kind=background`) or with no entry starts the turn now; later `running` / `waiting` upserts of the same turn (queued prompts, permission prompts) keep it; `done` drops it. `transition_to_running` keeps it from `waiting` and starts it from `done` / no entry; the background → turn-running promote starts it.
 - `PreCompact → compacting` upserts `status=running`, `running_kind=compacting`, `compact_started` (ms) and `compact_from` (the status before: `running` for an auto compaction mid-turn, `done` / empty for a manual `/compact`). `turn_started` follows the rule above (kept mid-turn).
 - `SessionStart compact → compacted` goes back by `compact_from`: `running` / `waiting` → `running` (the turn goes on), `done` → `done`, empty → removed. Without a matching `compacting` it is a no-op. A tool call (`resolved`) while `running_kind=compacting` also ends it, keeping `turn_started`, in case the tool call comes before SessionStart.
-- The relay passes `turn_started` / `compact_started` through and adds `turn_output` from the transcript ("session" above) plus `token_rate` (effective `tok/s`, optional pure decode `tok/s` and `ttft_ms`: OTel `status.json` primary via `wezdeck-wsl otel`, transcript step-window fallback via `turn_output.go` — see [`agent-token-rate.md`](./agent-token-rate.md)). The working line shows `… · 88.6 tok/s` when known, and 会话信息 lists the full breakdown under Usage. Terminal badges treat `compacting` as plain running.
+- The relay passes `turn_started` / `compact_started` through and adds `turn_output` from the transcript ("session" above) plus `token_rate` (effective `tok/s`, optional pure decode `tok/s` and `ttft_ms`: OTel `status.json` primary via `wezdeck-host otel`, transcript step-window fallback via `turn_output.go` — see [`agent-token-rate.md`](./agent-token-rate.md)). The working line shows `… · 88.6 tok/s` when known, and 会话信息 lists the full breakdown under Usage. Terminal badges treat `compacting` as plain running.
 
 Sandbox test: `tests/hook-units/test_compaction_turn.sh` (in `scripts/dev/test-lua-units.sh`).
 
@@ -458,7 +458,7 @@ while the latest empty outbox comes from a detail request started before that
 acknowledgment. A newer empty outbox can clear stale bubbles after a restart.
 The `chat-render` trace records the number of visible pending bubbles.
 
-No 诊断 button: the host pulls what it needs. `wezdeck-wsl diag [--wait 15]
+No 诊断 button: the host pulls what it needs. `wezdeck-host diag [--wait 15]
 [--reason TEXT] [--steps JSON | --steps-file F]` asks the running relay over
 its control socket (`~/.local/state/wezdeck/relay.sock`, 0600;
 `WEZDECK_RELAY_CONTROL` overrides) to push `{t:"diag.request"}` to every
@@ -467,7 +467,7 @@ web console seen in the last 3 min (DataChannel when open, else the DO by cid;
 (`lib/host-diag.ts`: `navigate` in-app paths, `back`, `click` by `text` or
 `selector`, `scroll`, `wait`, `query` — read only: `selector` + `attrs` → up to ten elements' attributes, box and text, to check a fix on the person's own device and session — `reload` — run after the snapshot is sent, the
 page reloads onto the newest deploy; `--reload` appends it, so after a
-release `wezdeck-wsl diag --reload` puts every connected web console on the new
+release `wezdeck-host diag --reload` puts every connected web console on the new
 build — toast 即将刷新到新版本 · `<--reason>` first, then while a text field
 with text has focus the reload waits for it to blur (≤ 1 min, `host-reload`
 trace), and the new page says 已更新到新版本 once with the same reason
@@ -533,7 +533,7 @@ The status bar also shows effort and active Fast mode from Claude snapshots
 ## Agent adapters and the session contract
 
 Everything that differs between agent CLIs stays on the host, behind one
-interface (`native/wezdeck-wsl/agent_adapter.go`); the relay, the transport
+interface (`native/wezdeck-host/agent_adapter.go`); the relay, the transport
 and the web page only see the shared contract. Each agent is one file —
 `agent_claude.go`, `agent_grok.go`, `agent_codex.go`, `agent_agy.go` — implementing:
 

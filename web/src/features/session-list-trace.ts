@@ -1,7 +1,7 @@
 // Observability for the session list (docs/diagnostics.md, client-trace.ts):
 // records list order/membership/status changes and flags rapid re-render bursts
 // so "the session list was flickering wildly" leaves concrete evidence in
-// `wezdeck-wsl diag` snapshots without storing message text.
+// `wezdeck-host diag` snapshots without storing message text.
 import { useEffect, useRef } from 'react'
 
 import { trace } from '#/lib/client-trace'

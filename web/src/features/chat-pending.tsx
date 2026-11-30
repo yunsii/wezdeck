@@ -213,7 +213,7 @@ export function PendingBubbles({
 }
 
 /**
- * One client trace per bubble that turns lost (`wezdeck-wsl diag` pulls the
+ * One client trace per bubble that turns lost (`wezdeck-host diag` pulls the
  * ring): age and length only, never the text. Also the false-alarm meter —
  * a message the agent did take but whose transcript line does not match
  * what was typed shows up here too.

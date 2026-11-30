@@ -35,22 +35,22 @@ git config user.name 'Release test'
 git config user.email 'test@example.invalid'
 git config merge.ff only
 git remote add origin "$origin"
-mkdir -p scripts/dev scripts/runtime/worktree native/wezdeck-wsl/bin web/node_modules "$fixture/bin"
+mkdir -p scripts/dev scripts/runtime/worktree native/wezdeck-host/bin web/node_modules "$fixture/bin"
 cp "$source_repo/scripts/dev/"{wezdeck-release,source-fingerprint,release-queue-lib,release-snapshot}.sh scripts/dev/
 cp "$source_repo/scripts/dev/check-commit-subjects.py" scripts/dev/
 cp "$source_repo/scripts/dev/install-remote-relay.sh" scripts/dev/
 cp "$source_repo/scripts/dev/release-recycle.py" scripts/dev/
-cat >native/wezdeck-wsl/build.sh <<'STUB'
+cat >native/wezdeck-host/build.sh <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
-version="$(scripts/dev/source-fingerprint.sh native/wezdeck-wsl)"
+version="$(scripts/dev/source-fingerprint.sh native/wezdeck-host)"
 echo build >>"$RELEASE_TRACE.build"
-mkdir -p native/wezdeck-wsl/bin
-printf '#!/usr/bin/env bash\necho relay\n' >native/wezdeck-wsl/bin/wezdeck-wsl
-chmod +x native/wezdeck-wsl/bin/wezdeck-wsl
-printf '%s\n' "$version" >native/wezdeck-wsl/bin/.version
+mkdir -p native/wezdeck-host/bin
+printf '#!/usr/bin/env bash\necho relay\n' >native/wezdeck-host/bin/wezdeck-host
+chmod +x native/wezdeck-host/bin/wezdeck-host
+printf '%s\n' "$version" >native/wezdeck-host/bin/.version
 STUB
-chmod +x native/wezdeck-wsl/build.sh
+chmod +x native/wezdeck-host/build.sh
 cat > scripts/runtime/worktree/worktree-task <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -59,7 +59,7 @@ printf '%s\n' "$*" >>"$RELEASE_TRACE.recycle"
 echo 'recycle ok'
 STUB
 chmod +x scripts/runtime/worktree/worktree-task
-printf '/web/dist/\n/web/node_modules\n/native/wezdeck-wsl/bin/\n' >.gitignore
+printf '/web/dist/\n/web/node_modules\n/native/wezdeck-host/bin/\n/native/wezdeck-wsl/bin/\n' >.gitignore
 touch web/.keep
 git add .
 git commit -qm 'chore(test): base'
@@ -115,7 +115,7 @@ case "$*" in
     if [[ -f "$SYSTEMD_USER_UNIT_DIR/$unit.service" ]]; then
       cat "$SYSTEMD_USER_UNIT_DIR/$unit.service"
     else
-      echo "ExecStart=$RELEASE_PRIMARY/native/wezdeck-wsl/bin/wezdeck-wsl relay"
+      echo "ExecStart=$RELEASE_PRIMARY/native/wezdeck-host/bin/wezdeck-host relay"
     fi ;;
   '--user is-active -q '*) [[ "$unit" == "$active" ]] ;;
   '--user is-active '*) [[ "$unit" == "$active" ]] && echo active || echo inactive ;;
@@ -128,7 +128,7 @@ esac
 STUB
 cat >"$fixture/bin/journalctl" <<'STUB'
 #!/usr/bin/env bash
-version="$(cat "$RELEASE_PRIMARY/native/wezdeck-wsl/bin/.version" 2>/dev/null)"
+version="$(cat "$RELEASE_PRIMARY/native/wezdeck-host/bin/.version" 2>/dev/null)"
 if [[ -n "$version" ]]; then
   echo "event=connected version=$version"
   echo "event=active version=$version"
@@ -215,19 +215,24 @@ for record in "$XDG_STATE_HOME/wezdeck/release/recycle/"*.json; do
 done
 
 git worktree add -qb relaytest "$fixture/relaytest"
-printf '%s\n' relaytest >"$fixture/relaytest/native/wezdeck-wsl/relaytest.txt"
-git -C "$fixture/relaytest" add native/wezdeck-wsl/relaytest.txt
+printf '%s\n' relaytest >"$fixture/relaytest/native/wezdeck-host/relaytest.txt"
+git -C "$fixture/relaytest" add native/wezdeck-host/relaytest.txt
 git -C "$fixture/relaytest" commit -qm 'test(release): relaytest'
+mkdir -p native/wezdeck-wsl/bin "$SYSTEMD_USER_UNIT_DIR"
+printf '#!/usr/bin/env bash\necho old-relay\n' >native/wezdeck-wsl/bin/wezdeck-wsl.a
+chmod +x native/wezdeck-wsl/bin/wezdeck-wsl.a
+printf 'ExecStart=%s/native/wezdeck-wsl/bin/wezdeck-wsl.a relay\n' "$primary" >"$SYSTEMD_USER_UNIT_DIR/wezdeck-relay.service"
 land_relay relaytest >"$fixture/relaytest.log" 2>&1 || { tail -40 "$fixture/relaytest.log"; exit 1; }
 [[ "$(wc -l <"$RELEASE_TRACE.relay")" == 1 ]] || { echo 'relay switch count mismatch' >&2; exit 1; }
-[[ "$(cat native/wezdeck-wsl/bin/.version)" == "$(git -C "$fixture/relaytest" log -1 --format=%h -- native/wezdeck-wsl)" ]] || { echo 'primary relay binary version mismatch' >&2; exit 1; }
+[[ "$("$XDG_STATE_HOME/wezdeck/release/wezdeck-host.prev")" == old-relay ]] || { echo 'pre-rename relay rollback binary was not saved' >&2; exit 1; }
+[[ "$(cat native/wezdeck-host/bin/.version)" == "$(git -C "$fixture/relaytest" log -1 --format=%h -- native/wezdeck-host)" ]] || { echo 'primary relay binary version mismatch' >&2; exit 1; }
 # A matching version stamp cannot conceal an outdated primary executable.
-printf '#!/usr/bin/env bash\necho stale\n' >native/wezdeck-wsl/bin/wezdeck-wsl
-chmod +x native/wezdeck-wsl/bin/wezdeck-wsl
+printf '#!/usr/bin/env bash\necho stale\n' >native/wezdeck-host/bin/wezdeck-host
+chmod +x native/wezdeck-host/bin/wezdeck-host
 make_worktree relayrepair
 land_relay relayrepair >"$fixture/relayrepair.log" 2>&1 || { tail -40 "$fixture/relayrepair.log"; exit 1; }
 [[ "$(wc -l <"$RELEASE_TRACE.relay")" == 2 ]] || { echo 'same-version stale relay was not switched' >&2; exit 1; }
-[[ "$(native/wezdeck-wsl/bin/wezdeck-wsl)" == relay ]] || { echo 'stale primary binary was not replaced' >&2; exit 1; }
+[[ "$(native/wezdeck-host/bin/wezdeck-host)" == relay ]] || { echo 'stale primary binary was not replaced' >&2; exit 1; }
 mkdir -p "$fixture/home/.config/shell-env.d"
 printf 'WEZDECK_RELAY_HOST_TOKEN=test-host\nWEZDECK_RELAY_CLIENT_TOKEN=test-client\n' >"$fixture/home/.config/shell-env.d/wezdeck-remote.env"
 builds_before="$(wc -l <"$RELEASE_TRACE.build")"

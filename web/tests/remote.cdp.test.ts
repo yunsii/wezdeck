@@ -1,5 +1,5 @@
-// covers: native/wezdeck-wsl/remote_activity.go
-// covers: native/wezdeck-wsl/remote_limits.go native/wezdeck-wsl/relay_diag.go
+// covers: native/wezdeck-host/remote_activity.go
+// covers: native/wezdeck-host/remote_limits.go native/wezdeck-host/relay_diag.go
 // covers: web/src/features/console-activity.tsx
 // covers: web/src/features/console-usage.tsx
 // covers: web/src/features/console-diagnostics.tsx web/src/features/me-host.tsx
@@ -11,7 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 // Runtime reaches the host through the HostRelay Durable Object. Needs
 //   vite preview with VITE_WEZDECK_RUNTIME_URL pointing at a dead port (the
 //   test stack provides RELAY_HOST_TOKEN / RELAY_CLIENT_TOKEN), and
-//   `wezdeck-wsl relay` connected to it (WEZDECK_RELAY_URL=ws://…/relay/host).
+//   `wezdeck-host relay` connected to it (WEZDECK_RELAY_URL=ws://…/relay/host).
 // Launches its own headless Chromium so WebRTC host candidates are local.
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 const token = process.env.WEZDECK_REMOTE_TOKEN || 'dev-client-token'

@@ -1,7 +1,7 @@
 // A tool call's body as code: Edit / Write diffs with line numbers and
 // syntax colours, like the desk's TUI. The host sends either unified hunks
 // (`@@ -a,b +c,d @@`, from Claude's structuredPatch once the call returned,
-// native/wezdeck-wsl/tool_patch.go) or, before that and for other agents,
+// native/wezdeck-host/tool_patch.go) or, before that and for other agents,
 // "- old" / "+ new" lines. Anything else (commands, results) is plain.
 import { useEffect, useState } from 'react'
 

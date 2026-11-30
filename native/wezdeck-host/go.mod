@@ -1,4 +1,4 @@
-module github.com/yunsii/wezdeck/native/wezdeck-wsl
+module github.com/yunsii/wezdeck/native/wezdeck-host
 
 go 1.21
 

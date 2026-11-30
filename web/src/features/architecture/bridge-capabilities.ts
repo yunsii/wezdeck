@@ -15,7 +15,7 @@ export const bridgeCapabilities: CapabilityGroup = {
     zh: '白名单之外一律拒绝。remote.* 直接复用 relay 的读写函数，所以本机网页端与远程网页端看到的永远一致。',
     en: 'Anything off the list is refused. remote.* reuses the relay’s read and write functions, so the local and remote web console always agree.',
   },
-  source: 'native/wezdeck-wsl/serve.go',
+  source: 'native/wezdeck-host/serve.go',
   items: [
     c('workspace.catalog', '工作区与仓库目录', 'Workspaces and repositories'),
     c('git.status', '工作树的 git 状态', 'Git status of a worktree'),

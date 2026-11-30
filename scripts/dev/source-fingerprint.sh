@@ -2,11 +2,11 @@
 # Version of a source tree, for "is the build under test / running the one
 # from these sources?": the last commit touching DIR; with uncommitted edits
 # there (tracked or new files) "<commit>-dirty-<hash of those edits>", so
-# every edit changes it. Used as the relay version (native/wezdeck-wsl
+# every edit changes it. Used as the relay version (native/wezdeck-host
 # build.sh), the web build id (remote-test-stack.sh, wezdeck-release.sh), and
 # checked by the cdp tests before they run (web/tests/version.setup.ts).
 #
-#   scripts/dev/source-fingerprint.sh native/wezdeck-wsl
+#   scripts/dev/source-fingerprint.sh native/wezdeck-host
 #   scripts/dev/source-fingerprint.sh web            # tests excluded (below)
 set -euo pipefail
 (($# >= 1)) || { echo "usage: source-fingerprint.sh DIR [DIR...]" >&2; exit 2; }

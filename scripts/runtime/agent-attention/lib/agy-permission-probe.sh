@@ -14,7 +14,7 @@
 set -u
 
 # Return 0 when the tail of an Agy tmux pane shows a tool/command permission
-# confirmation menu (mirrors native/wezdeck-wsl/agent_agy_state.go::agyPermissionOptions).
+# confirmation menu (mirrors native/wezdeck-host/agent_agy_state.go::agyPermissionOptions).
 # Rejects workspace trust dialogs and ordinary assistant prose.
 agy_screen_has_permission_prompt() {
   local screen="${1:-}"

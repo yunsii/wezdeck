@@ -11,8 +11,11 @@ wezterm-x/plugins/registry.generated.*
 wezterm-x/plugins/.external/
 native/picker/bin/
 native/picker/picker
-native/wezdeck-wsl/bin/
+native/wezdeck-host/bin/
 # `go build ./...` run inside the package writes its binary here
+native/wezdeck-host/wezdeck-host
+# Old generated binaries stay ignored until the host unit has moved to the new path.
+native/wezdeck-wsl/bin/
 native/wezdeck-wsl/wezdeck-wsl
 .claude/scheduled_tasks.lock
 .claude/settings.local.json

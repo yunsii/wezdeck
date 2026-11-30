@@ -18,7 +18,7 @@ device): [`architecture.md#terms`](./architecture.md#terms).
 flowchart LR
   P[Remote web console] -- "HTTPS + WebSocket /relay/client" --> W[Worker wezdeck.yuns.love]
   W --> D[HostRelay Durable Object]
-  H[wezdeck-wsl relay on the host] -- "outbound WebSocket /relay/host" --> W
+  H[wezdeck-host relay on the host] -- "outbound WebSocket /relay/host" --> W
   P -. "WebRTC DataChannel (preferred)" .-> H
   H --> T[ticket api → ~/.agent/tickets]
 ```
@@ -29,7 +29,7 @@ flowchart LR
 | HostRelay DO (forwarding, presence, auth) | `web/src/relay/host-relay.ts` |
 | Browser link (WebRTC first, WebSocket fallback, latency) | `web/src/lib/remote-link.ts`, badge `web/src/features/remote-badge.tsx` |
 | Collab reads choose loopback Runtime or the link | `getCollab` in `web/src/lib/runtime-client.ts` |
-| Host side | `native/wezdeck-wsl/relay.go` (`wezdeck-wsl relay`) |
+| Host side | `native/wezdeck-host/relay.go` (`wezdeck-host relay`) |
 | Install / tokens / pairing | `scripts/dev/install-remote-relay.sh` |
 | Acceptance | `web/tests/remote.cdp.test.ts` |
 
@@ -480,7 +480,7 @@ primary `master`. The pipeline splits into three stages:
    probe (`build.json` up to 20 s, HTML + entry JS up to 6×, `/relay/health`
    up to 5× reading the on-disk token file first — auto-running
    `wrangler rollback --yes` only on real failure), and notifies
-   connected browsers non-disruptively via `wezdeck-wsl diag --notify-update`
+   connected browsers non-disruptively via `wezdeck-host diag --notify-update`
    (shows a sticky "New version available · Reload" toast without changing the open page; pass `--force-reload` for
    immediate device-check reloads). `HostRelay` runs in its own standalone
    Cloudflare Worker (`wezdeck-relay-do`, `web/wrangler.relay.jsonc`) bound via

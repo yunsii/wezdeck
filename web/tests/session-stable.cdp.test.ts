@@ -454,7 +454,7 @@ describe.runIf(attention)('A session list that holds still', () => {
           import.meta.dirname,
           '..',
           '..',
-          'native/wezdeck-wsl/bin/wezdeck-wsl',
+          'native/wezdeck-host/bin/wezdeck-host',
         ),
         ['diag', '--wait', '5', '--steps', '[{"do":"sample-list","ms":300}]'],
         {

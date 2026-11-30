@@ -1,5 +1,5 @@
 // What this page saw lately, for diagnostics the host pulls (lib/host-diag.ts,
-// `wezdeck-wsl diag`): a ring buffer of viewport / keyboard changes, focus, scroll
+// `wezdeck-host diag`): a ring buffer of viewport / keyboard changes, focus, scroll
 // pinning, visibility, link mode and errors, plus a snapshot of the device
 // and page. It never holds tokens or message text (the URL hash, which can
 // carry the pairing token, is dropped).

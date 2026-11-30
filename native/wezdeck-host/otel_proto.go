@@ -7,7 +7,7 @@ package main
 // (opentelemetry.proto.collector.logs.v1.ExportLogsServiceRequest).
 //
 // Keeping the protobuf wire parser self-contained avoids pulling google.golang.org
-// protobuf / otel SDK trees into the small static `wezdeck-wsl` binary.
+// protobuf / otel SDK trees into the small static `wezdeck-host` binary.
 
 import (
 	"bytes"

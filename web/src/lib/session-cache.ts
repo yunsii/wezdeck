@@ -1,6 +1,6 @@
 // The conversation cache for the session page (one TanStack entry per
 // session, persisted to IndexedDB). The page asks the host only for what it
-// lacks (native/wezdeck-wsl/session_window.go) and merges by message index:
+// lacks (native/wezdeck-host/session_window.go) and merges by message index:
 //   full    the last N messages — replaces what we had
 //   since   from `start` on: new messages, plus a pending tool call that got
 //           its result — keeps what we had before `start`

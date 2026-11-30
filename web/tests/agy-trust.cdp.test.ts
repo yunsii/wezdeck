@@ -2,7 +2,7 @@
 // covers: web/src/features/session-new-job.tsx
 // covers: web/src/features/session-new-route.ts
 // covers: web/src/features/session-new-panels.tsx
-// covers: native/wezdeck-wsl/session_new.go
+// covers: native/wezdeck-host/session_new.go
 import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'

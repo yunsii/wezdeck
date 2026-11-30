@@ -4,7 +4,7 @@ namespace WezDeck.Runtime;
 
 // Read-only `ticket api` passthrough (docs/collab.md): GET
 // /api/v1/collab/<command> → WSL bridge `collab.<command>`. The allowlist
-// mirrors native/wezdeck-wsl/collab.go collabFlags; never a generic bridge proxy.
+// mirrors native/wezdeck-host/collab.go collabFlags; never a generic bridge proxy.
 internal sealed partial class RuntimeWebServer
 {
     private const string CollabPrefix = "/api/v1/collab/";

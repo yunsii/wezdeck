@@ -1,5 +1,5 @@
 // covers: web/src/features/terminal-windows.tsx web/src/features/session-list.tsx
-// covers: native/wezdeck-wsl/windows.go
+// covers: native/wezdeck-host/windows.go
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

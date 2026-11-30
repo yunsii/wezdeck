@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Offline unit test for scripts/dev/token-rate-report.sh (Route B OTel + Route A
-# transcript fallback: Agy, Claude, Codex) and live `wezdeck-wsl otel` roundtrip.
+# transcript fallback: Agy, Claude, Codex) and live `wezdeck-host otel` roundtrip.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

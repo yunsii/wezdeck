@@ -1,11 +1,11 @@
 // covers: web/src/features/console-sessions.tsx web/src/features/session-*
 // covers: web/src/features/chat-* web/src/features/image-viewer.tsx
 // covers: web/src/features/device-state.ts web/src/features/console-me.tsx
-// covers: native/wezdeck-wsl/remote_*.go native/wezdeck-wsl/session_*.go
-// covers: native/wezdeck-wsl/agent_*.go native/wezdeck-wsl/claude_command.go
-// covers: native/wezdeck-wsl/permission.go native/wezdeck-wsl/paste_safe.go
-// covers: native/wezdeck-wsl/tool_patch.go native/wezdeck-wsl/turn_output.go
-// covers: native/wezdeck-wsl/repo_alias.go
+// covers: native/wezdeck-host/remote_*.go native/wezdeck-host/session_*.go
+// covers: native/wezdeck-host/agent_*.go native/wezdeck-host/claude_command.go
+// covers: native/wezdeck-host/permission.go native/wezdeck-host/paste_safe.go
+// covers: native/wezdeck-host/tool_patch.go native/wezdeck-host/turn_output.go
+// covers: native/wezdeck-host/repo_alias.go
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -247,7 +247,7 @@ describe.runIf(attention && devicesFile)('Phone writes into a session', () => {
     expect(await page.getByTestId('session-sync').count()).toBe(0)
     expect(await page.getByTestId('session-stale').count()).toBe(0)
     // a screenshot rides along as an attachment (diagnostics are pulled by
-    // the host now: wezdeck-wsl diag, not a composer toggle)
+    // the host now: wezdeck-host diag, not a composer toggle)
     if (uploadsDir) {
       expect(await page.getByRole('button', { name: '诊断' }).count()).toBe(0)
       await page.getByTestId('composer-tools-button').click()

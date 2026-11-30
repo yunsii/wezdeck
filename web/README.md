@@ -60,10 +60,10 @@ Production runs on Cloudflare Workers at `https://wezdeck.yuns.love`
 On the host the browser connects directly to the user's loopback Runtime; the
 Worker never reaches the machine itself. Away from the host, the collab view
 goes through the HostRelay Durable Object and a WebRTC DataChannel to
-`wezdeck-wsl relay` — see [`docs/remote-access.md`](../docs/remote-access.md). Chrome Private Network Access requires
+`wezdeck-host relay` — see [`docs/remote-access.md`](../docs/remote-access.md). Chrome Private Network Access requires
 the Runtime to answer preflight with
 `Access-Control-Allow-Private-Network: true` (see `RuntimeWebServer`); without
 that grant the overview shows **Runtime API** as offline even when
 `http://127.0.0.1:35791/api/v1/health` works from curl. The **WSL bridge**
-status needs `native/wezdeck-wsl/bin/wezdeck-wsl` (built by sync via
-`native/wezdeck-wsl/build.sh`).
+status needs `native/wezdeck-host/bin/wezdeck-host` (built by sync via
+`native/wezdeck-host/build.sh`).

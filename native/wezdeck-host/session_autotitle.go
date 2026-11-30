@@ -1,6 +1,6 @@
 package main
 
-// Background session auto-titler for `wezdeck-wsl relay`.
+// Background session auto-titler for `wezdeck-host relay`.
 //
 // Why: Claude / Codex / Grok name a session once at the start and Agy only
 // clips its first user message, so long sessions that move on to a new task

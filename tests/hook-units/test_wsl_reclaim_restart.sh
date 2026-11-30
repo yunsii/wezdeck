@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SCRIPT="$ROOT/scripts/dev/wsl-reclaim-restart.sh"
-TEST_ROOT="$(mktemp -d /tmp/wezdeck-wsl-reclaim.XXXXXX)"
+TEST_ROOT="$(mktemp -d /tmp/wezdeck-host-reclaim.XXXXXX)"
 trap 'rm -rf "$TEST_ROOT"' EXIT
 mkdir -p "$TEST_ROOT/bin" "$TEST_ROOT/windows/state/agent-attention"
 printf '#!/usr/bin/env bash\nprintf "WindowsUser\\n"\n' > "$TEST_ROOT/bin/powershell.exe"

@@ -1,6 +1,6 @@
 // covers: web/src/lib/input-provenance.ts web/src/lib/web-input-metrics.ts
 // covers: web/src/features/message-composer.tsx web/src/features/me-input-metrics.tsx
-// covers: native/wezdeck-wsl/web_input_metrics.go
+// covers: native/wezdeck-host/web_input_metrics.go
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

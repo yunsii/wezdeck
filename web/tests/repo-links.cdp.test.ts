@@ -4,7 +4,7 @@
 // covers: web/src/features/console-interactions-chrome.tsx
 // covers: web/src/features/session-list.tsx
 // covers: web/src/features/session-info.tsx
-// covers: native/wezdeck-wsl/repo_links.go
+// covers: native/wezdeck-host/repo_links.go
 import { chromium } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
