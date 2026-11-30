@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 
-it('keeps the chosen session when a pending creation response arrives', async () => {
+it('keeps the chosen session and does not replay a handled new-session request', async () => {
   const browser = await chromium.launch()
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
@@ -86,9 +86,24 @@ it('keeps the chosen session when a pending creation response arrives', async ()
     releaseResponse?.()
     await page.waitForTimeout(300)
     expect(page.url()).toContain('/console/sessions/other')
+
+    // A repository-menu request is one-shot. Remounting the session list must
+    // not replay it and reopen 新会话 after the user returns from another tab.
+    await page.getByTestId('repo-links-button').click({ button: 'right' })
+    await page
+      .getByTestId('repo-context-menu')
+      .getByRole('menuitem', { name: '新会话' })
+      .click()
+    await page.waitForURL('**/console/sessions/new')
+    await page.getByRole('link', { name: '我的', exact: true }).first().click()
+    await page.waitForURL(/\/console\/me$/)
+    await page.getByRole('link', { name: '会话', exact: true }).first().click()
+    await page.waitForURL('**/console/sessions/other')
+    await page.waitForTimeout(300)
+    expect(page.url()).toMatch(/\/console\/sessions\/other$/)
   } finally {
     releaseResponse?.()
     await context.close()
     await browser.close()
   }
-}, 20_000)
+}, 45_000)

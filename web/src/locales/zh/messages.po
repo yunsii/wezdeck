@@ -1080,7 +1080,7 @@ msgstr "子工单"
 msgid "Children"
 msgstr "子单"
 
-#: src/features/session-new.tsx:339
+#: src/features/session-new.tsx:341
 msgid "Choose an agent"
 msgstr "选择智能体"
 
@@ -3195,7 +3195,7 @@ msgstr "换行"
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:428
 #: src/features/session-new-job.tsx:428
-#: src/features/session-new.tsx:207
+#: src/features/session-new.tsx:209
 msgid "New session"
 msgstr "新会话"
 
@@ -3203,11 +3203,11 @@ msgstr "新会话"
 msgid "New session (a worktree and an agent)"
 msgstr "新会话（新建工作树并启动 agent）"
 
-#: src/features/session-new.tsx:200
+#: src/features/session-new.tsx:202
 msgid "New session (c)"
 msgstr "新会话（c）"
 
-#: src/features/session-new.tsx:361
+#: src/features/session-new.tsx:363
 msgid "New session group"
 msgstr "新会话组"
 
@@ -4418,7 +4418,7 @@ msgstr "无法读取主机上的仓库智能体设置，暂时无法保存。"
 #~ msgid "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
 #~ msgstr "无法读取主机上的仓库智能体设置。这里显示工作区默认值，暂时无法保存。"
 
-#: src/features/session-new.tsx:458
+#: src/features/session-new.tsx:460
 msgid "Repository agent settings could not be read. Select an agent explicitly."
 msgstr "仓库智能体设置无法读取，请明确选择智能体。"
 

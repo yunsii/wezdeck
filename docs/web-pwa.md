@@ -75,7 +75,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    and retry/edit recovery before replacing into the real session id (while
    `creating_jobs` keeps in-flight creations reachable from the list). Switching away during creation keeps the chosen session; the job stays reachable in the list. The
    agent avatar and name follow the selected profile; new-session Enter follows
-   我的 › 外观 (Ctrl/⌘+Enter always sends), and agent defaults live in 我的 › 智能体 / 仓库 ([details](./workspaces.md#managing-defaults)).
+   我的 › 外观 (Ctrl/⌘+Enter always sends), and agent defaults live in 我的 › 智能体 / 仓库 ([details](./workspaces.md#managing-defaults)). Repository / session-info requests open this flow once: remounting the session list does not replay an already handled request and reopen 新会话.
    Managed worktrees are pre-trusted (`session.new.trust` fallback), and 我的 › Agents lists every managed model. 工单 has the same + (`n`): 新工单 — from / to
    repository, title, observations, assumptions, and optional immediate run.
    The agent's own name (`agent_name`, usually Claude's derived peer address

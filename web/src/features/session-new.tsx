@@ -149,7 +149,9 @@ export function NewSessionButton() {
     [navigate, localeParam, currentId],
   )
 
-  const seenReq = useRef(0)
+  // Requests are events, not persisted state: a remounted list must not
+  // replay the last request and reopen 新会话 behind the user's back.
+  const seenReq = useRef(req.round)
   useEffect(() => {
     if (req.round === 0 || req.round === seenReq.current) return
     seenReq.current = req.round
