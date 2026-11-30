@@ -20,14 +20,11 @@ internal sealed partial class RuntimeWebServer : IDisposable
     private readonly StructuredLogger logger;
     private readonly Func<RuntimeImeStateResult> imeProvider;
     private readonly Func<string, string> actionDispatcher;
-    private readonly Func<object> vscodeProvider;
     private readonly long startedAtMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
     private readonly ConcurrentDictionary<Guid, WebSocket> sockets = new();
     private readonly CancellationTokenSource stopSource = new();
     private IWebHost? host;
     private Task? heartbeatTask;
-    private object? workspaceCatalog;
-    private long workspaceCatalogAtMs;
     private readonly WslBridge wslBridge;
     // writes on their own connection: a ticket.new running its CLI for up
     // to 60 s held the one bridge lock, and every read (session polls,
@@ -38,14 +35,12 @@ internal sealed partial class RuntimeWebServer : IDisposable
         RuntimeConfig config,
         Func<RuntimeImeStateResult> imeProvider,
         StructuredLogger logger,
-        Func<string, string> actionDispatcher,
-        Func<object> vscodeProvider)
+        Func<string, string> actionDispatcher)
     {
         this.config = config;
         this.imeProvider = imeProvider;
         this.logger = logger;
         this.actionDispatcher = actionDispatcher;
-        this.vscodeProvider = vscodeProvider;
         wslBridge = new WslBridge(ResolveWslDistro, ResolveWslUser, () => Path.GetDirectoryName(config.RuntimeDir) ?? config.RuntimeDir, ReadRepoRoot);
         writeBridge = new WslBridge(ResolveWslDistro, ResolveWslUser, () => Path.GetDirectoryName(config.RuntimeDir) ?? config.RuntimeDir, ReadRepoRoot);
     }
@@ -242,9 +237,9 @@ internal sealed partial class RuntimeWebServer : IDisposable
                 ["uptime_ms"] = Math.Max(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - startedAtMs, 0),
                 ["capabilities"] = new[]
                 {
-                    "rime.stats", "ime.state", "chrome.state", "sessions.read", "sessions.focus", "diagnostics.logs",
-                    "vscode.windows", "vscode.focus_or_open",
-                    "workspaces.read", "worktree.status", "wakatime.read", "wsl.status", "events", "collab.read", "remote.read", "remote.write", "browser.slot", "clients.read", "web.events",
+                    "rime.stats", "ime.state", "chrome.state", "sessions.focus", "diagnostics.logs",
+                    "vscode.focus_or_open",
+                    "wakatime.read", "wsl.status", "events", "collab.read", "remote.read", "remote.write", "browser.slot", "clients.read", "web.events",
                     "sessions.terminal_client", "terminal.select",
                 },
                 ["observed_at"] = DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture),
@@ -258,10 +253,6 @@ internal sealed partial class RuntimeWebServer : IDisposable
             },
             "/api/v1/chrome" => ReadChromeState(),
             "/api/v1/browser" => ReadBrowserSlot(),
-            "/api/v1/vscode" => vscodeProvider(),
-            "/api/v1/sessions" => ReadSessions(),
-            "/api/v1/workspaces" => ReadWorkspaces(),
-            "/api/v1/worktree/status" => ReadBridge("git", "status", new { path = context.Request.Query["path"].ToString() }),
             "/api/v1/wakatime" => ReadBridge("status", "wakatime", new { }),
             "/api/v1/wsl" => ReadBridge("bridge", "status", new { }),
             "/api/v1/diagnostics" => ReadDiagnostics(context.Request.Query),
@@ -446,65 +437,11 @@ internal sealed partial class RuntimeWebServer : IDisposable
 
     private string ReadRepoRoot() => ReadRuntimeText("repo-root.txt");
 
-    private object ReadWorkspaces()
-    {
-        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        if (workspaceCatalog != null && now - workspaceCatalogAtMs < 30_000)
-        {
-            return workspaceCatalog;
-        }
-
-        var catalog = LoadWorkspaceCatalog();
-        workspaceCatalog = catalog;
-        workspaceCatalogAtMs = now;
-        return catalog;
-    }
-
-    private object LoadWorkspaceCatalog()
-    {
-        Dictionary<string, object?> Unavailable(string reason)
-        {
-            logger.Warn("wezdeck_runtime", "workspace catalog unavailable", new Dictionary<string, string?>
-            {
-                ["reason"] = reason,
-            });
-            return new Dictionary<string, object?>
-            {
-                ["available"] = false,
-                ["reason"] = reason,
-                ["workspaces"] = Array.Empty<object>(),
-            };
-        }
-
-        try
-        {
-            return wslBridge.Call("workspace", "catalog", new { }, 20_000);
-        }
-        catch (Exception exception)
-        {
-            return Unavailable("bridge: " + exception.Message);
-        }
-    }
 
     private string ReadRuntimeText(string name)
     {
         var path = Path.Combine(config.RuntimeDir, name);
         return File.Exists(path) ? File.ReadAllText(path).Trim() : string.Empty;
-    }
-
-    private object ReadSessions()
-    {
-        var result = ReadBridge("session", "snapshot", new { });
-        if (result is Dictionary<string, object?> failure && failure.TryGetValue("available", out var available) && available is false)
-        {
-            return new Dictionary<string, object?>
-            {
-                ["available"] = false,
-                ["entries"] = new Dictionary<string, object?>(),
-                ["recent"] = Array.Empty<object>(),
-            };
-        }
-        return result;
     }
 
     private static async Task WriteJsonAsync(HttpContext context, object body)

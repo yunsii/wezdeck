@@ -369,14 +369,11 @@ flowchart LR
 ### Runtime Web API
 
 The browser-facing surface is an adapter over the same native control plane.
-`GET /api/v1/health`, `/api/v1/rime/stats`, `/api/v1/ime`,
-`/api/v1/chrome`, and `/api/v1/workspaces` return read-only snapshots.
-`workspaces.read`, `worktree.status`, and `wakatime.read` are served through
-channel 4. `workspace.catalog` runs `scripts/runtime/dump-workspace-catalog.lua`:
-it `dofile`s the synced `workspaces.lua` (public baseline, then a whole-table
-local override per name), asks `git worktree list` for each repository, and
-reads `access-ledger.json` for the last visited worktree.
-`git.status` runs `dump-worktree-status.lua` for a direct Git status read.
+`GET /api/v1/health`, `/api/v1/rime/stats`, `/api/v1/ime`, and
+`/api/v1/chrome` return host snapshots. Session and worktree data use
+`/api/v1/remote/<action>` through the Go host. WakaTime and bridge health
+remain separate Runtime reads. The Go bridge still accepts `workspace.catalog`
+and `git.status` for non-Web callers.
 A running `serve` closes its socket within 30 s once sync rewrites
 `native/wezdeck-host/bin/wezdeck-host` (`upgrade.go`, bridge log line
 `exit: binary replaced`); the next `attach` starts the new build, so new

@@ -74,12 +74,9 @@ const server = http.createServer((req, res) => {
         'rime.stats',
         'ime.state',
         'chrome.state',
-        'sessions.read',
-        'vscode.windows',
         'vscode.focus',
         'vscode.focus_or_open',
         'vscode.close',
-        'workspaces.read',
         'diagnostics.logs',
         'events',
         'collab.read',
@@ -99,56 +96,6 @@ const server = http.createServer((req, res) => {
     json(res, { mode: 'rime', lang: 'zh-CN', reason: 'mock sample' })
   } else if (path === '/api/v1/chrome') {
     json(res, { mode: 'headless', alive: true, port: 9222, pid: null })
-  } else if (path === '/api/v1/workspaces') {
-    json(res, {
-      available: true,
-      workspaces: [
-        {
-          name: 'config',
-          items: [
-            {
-              cwd: '/home/mock/github/example',
-              name: 'example',
-              worktrees: [
-                {
-                  path: '/home/mock/github/example',
-                  name: 'primary',
-                  branch: 'master',
-                  kind: 'primary',
-                },
-              ],
-            },
-          ],
-        },
-        { name: 'opensource', items: [] },
-        {
-          name: 'work',
-          items: [
-            {
-              cwd: '/home/mock/work/example',
-              name: 'example',
-              worktrees: [
-                {
-                  path: '/home/mock/work/example',
-                  name: 'primary',
-                  branch: 'master',
-                  kind: 'primary',
-                },
-              ],
-            },
-          ],
-        },
-      ],
-      selection: {
-        workspace: 'work',
-        repo: 'example',
-        worktree: '/home/mock/work/example',
-      },
-    })
-  } else if (path === '/api/v1/sessions') {
-    json(res, { available: true, entries: {}, recent: [] })
-  } else if (path === '/api/v1/vscode') {
-    json(res, { available: true, windows: [] })
   } else if (path === '/api/v1/diagnostics') {
     json(res, {
       available: true,

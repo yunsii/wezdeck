@@ -36,7 +36,7 @@ The standard flow is tag-push + merge the manifest-update PR the workflow opens 
    tag="picker-v$(date +%Y.%m.%d).1"
    ```
 
-2. Push the tag — this triggers [`.github/workflows/picker-release.yml`](/home/yuns/github/wezterm-config/.github/workflows/picker-release.yml) automatically.
+2. Push the tag — this historically triggered the retired `picker-release.yml` workflow.
 
    ```bash
    git tag "$tag" && git push origin "$tag"

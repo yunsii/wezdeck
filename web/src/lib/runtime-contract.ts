@@ -14,12 +14,6 @@ export type {
   TicketQuestions,
 } from './ticket-proposal-contract'
 
-export const worktreeStatusSchema = z.object({
-  available: z.boolean().default(false),
-  branch: z.string().default(''),
-  git_changes: z.string().default(''),
-})
-
 export const wslBridgeStatusSchema = z.object({
   available: z.boolean().default(false),
   socket: z.string().default(''),
@@ -32,7 +26,6 @@ export const wakatimeStatusSchema = z.object({
   code: z.string().default(''),
 })
 
-export type WorktreeStatus = z.infer<typeof worktreeStatusSchema>
 export type WakatimeStatus = z.infer<typeof wakatimeStatusSchema>
 export type WslBridgeStatus = z.infer<typeof wslBridgeStatusSchema>
 
@@ -65,24 +58,6 @@ export const chromeStateSchema = z.object({
   alive: z.boolean().optional(),
   port: z.number().optional(),
   pid: z.number().nullable().optional(),
-})
-
-export const vscodeWindowSchema = z.object({
-  Pid: z.number().optional(),
-  Hwnd: z.number().optional(),
-  Title: z.string().default(''),
-  Foreground: z.boolean().default(false),
-  pid: z.number().optional(),
-  hwnd: z.number().optional(),
-  title: z.string().optional(),
-  foreground: z.boolean().optional(),
-})
-
-export type VscodeWindow = z.infer<typeof vscodeWindowSchema>
-
-export const vscodeStateSchema = z.object({
-  available: z.boolean().default(false),
-  windows: z.array(vscodeWindowSchema).default([]),
 })
 
 export const runtimeActionResponseSchema = z.object({
@@ -127,7 +102,6 @@ export type Health = z.infer<typeof healthSchema>
 export type RimeStats = z.infer<typeof rimeStatsSchema>
 export type ImeState = z.infer<typeof imeStateSchema>
 export type ChromeState = z.infer<typeof chromeStateSchema>
-export type VscodeState = z.infer<typeof vscodeStateSchema>
 export type RuntimeActionResponse = z.infer<typeof runtimeActionResponseSchema>
 export type DiagnosticsState = z.infer<typeof diagnosticsStateSchema>
 

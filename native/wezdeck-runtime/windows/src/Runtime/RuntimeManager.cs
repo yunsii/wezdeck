@@ -34,7 +34,7 @@ internal sealed class RuntimeManager : IDisposable
             Mode = currentImeSample.Mode,
             Lang = currentImeSample.Lang,
             Reason = currentImeSample.Reason,
-        }, logger, requestJson => HandleWebRequest(requestJson), vscodeHandler.ReadWindows);
+        }, logger, requestJson => HandleWebRequest(requestJson));
         var sessionHandler = new SessionRequestHandler(config, logger, runtimeWebServer.ResolveSessionFocusTarget);
         requestRouter = new RequestRouter(
             logger,

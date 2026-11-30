@@ -17,8 +17,6 @@ import {
   runtimeActionResponseSchema,
   wslBridgeStatusSchema,
   wakatimeStatusSchema,
-  worktreeStatusSchema,
-  vscodeStateSchema,
 } from './runtime-contract'
 import { forcedRemote, remoteLink } from './remote-link'
 import type { HostReadAction } from './host-read-actions'
@@ -28,8 +26,6 @@ import type {
   RuntimeSnapshot,
   WslBridgeStatus,
   WakatimeStatus,
-  WorktreeStatus,
-  VscodeState,
 } from './runtime-contract'
 
 const DEFAULT_RUNTIME_URL = 'http://127.0.0.1:35791'
@@ -127,24 +123,6 @@ export async function getRuntimeSnapshot(): Promise<RuntimeSnapshot> {
   return { health, rime, ime, chrome }
 }
 
-export async function getWorktreeStatus(path: string): Promise<WorktreeStatus> {
-  const fallback = {
-    available: false,
-    branch: '',
-    git_changes: '',
-  }
-  if (!path) return fallback
-  const { baseUrl, health } = await requireRuntime()
-  if (!health.capabilities.includes('worktree.status')) return fallback
-  return readOptional(
-    baseUrl,
-    '/api/v1/worktree/status?path=' + encodeURIComponent(path),
-    worktreeStatusSchema.parse,
-    fallback,
-    8_000,
-  )
-}
-
 export async function getWslBridgeStatus(): Promise<WslBridgeStatus> {
   const fallback = { available: false, socket: '' }
   const { baseUrl, health } = await requireRuntime()
@@ -188,14 +166,6 @@ export async function getWakatimeStatus(): Promise<WakatimeStatus> {
     wakatimeStatusSchema.parse,
     fallback,
   )
-}
-
-export async function getVscodeState(): Promise<VscodeState> {
-  const { baseUrl } = await requireRuntime()
-  return readOptional(baseUrl, '/api/v1/vscode', vscodeStateSchema.parse, {
-    available: false,
-    windows: [],
-  })
 }
 
 async function readOptional<T>(

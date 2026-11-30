@@ -54,22 +54,6 @@ export const capabilityGroups: Array<CapabilityGroup> = [
         '浏览器槽：当前后端（ego / cdp）与是否在运行',
         'The browser slot: backend (ego / cdp) and whether it runs',
       ),
-      c('/api/v1/vscode', '打开着的 VS Code 窗口', 'Open VS Code windows'),
-      c(
-        '/api/v1/sessions',
-        '会话状态（attention.json 的整理视图）',
-        'Session state (a view of attention.json)',
-      ),
-      c(
-        '/api/v1/workspaces',
-        '工作区与仓库目录（缓存 30 秒）',
-        'Workspaces and repositories (cached 30 s)',
-      ),
-      c(
-        '/api/v1/worktree/status',
-        '某个工作树的 git 状态',
-        'Git status of a worktree',
-      ),
       c('/api/v1/wakatime', '今日编码时长', 'Today’s coding time'),
       c('/api/v1/wsl', 'bridge 是否可用', 'Whether the bridge is available'),
       c(
@@ -137,8 +121,8 @@ export const capabilityGroups: Array<CapabilityGroup> = [
       ),
       c(
         'clipboard/resolve_for_paste',
-        '粘贴前把剪贴板里的图片落成文件、返回路径',
-        'Turn a clipboard image into a file before pasting, return its path',
+        '读取剪贴板内容与图片格式，供主机诊断验收',
+        'Read clipboard text and image formats for host diagnostics',
       ),
       c(
         'clipboard/write_text',
