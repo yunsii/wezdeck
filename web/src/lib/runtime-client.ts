@@ -132,7 +132,6 @@ export async function getWorktreeStatus(path: string): Promise<WorktreeStatus> {
     available: false,
     branch: '',
     git_changes: '',
-    node_version: '',
   }
   if (!path) return fallback
   const { baseUrl, health } = await requireRuntime()

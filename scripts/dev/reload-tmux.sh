@@ -30,6 +30,19 @@ tmux set-option -g @wezterm_runtime_root "$REPO_ROOT"
 tmux source-file "$TMUX_CONF"
 printf 'Applied tmux config: %s\n' "$TMUX_CONF"
 
+# Older status renderers set the row count per session. Unset only those
+# multi-line overrides; an explicit user choice to hide the bar remains.
+while IFS= read -r session_name; do
+  [[ -n "$session_name" ]] || continue
+  local_status="$(tmux show-options -q -t "$session_name" status 2>/dev/null || true)"
+  if [[ "$local_status" =~ ^status\ [2-9][0-9]*$ ]]; then
+    tmux set-option -u -t "$session_name" status
+  fi
+  for old_option in @tmux_status_line_0 @tmux_status_line_1 @tmux_status_line_2 @tmux_status_override_line_2; do
+    tmux set-option -qu -t "$session_name" "$old_option" 2>/dev/null || true
+  done
+done < <(tmux list-sessions -F '#{session_name}' 2>/dev/null || true)
+
 # source-file does not reset append-style state. A `set -ga` / `set -as`
 # without a preceding unset, or a lone `set-hook -ga`, stacks one copy per
 # reload on a long-lived server. Report the depth after this source so the

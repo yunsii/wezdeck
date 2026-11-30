@@ -1,9 +1,8 @@
 package main
 
 // Repo display names, the same as the desk: WEZDECK_REPO_ALIASES
-// (`basename=label,…`, wezterm-x/local/shared.env; tmux-status-lib.sh
-// tmux_status_repo_display_label and workspace/runtime.lua alias_title read
-// it too). The relay runs under systemd without that env, so it reads the
+// (`basename=label,…`, wezterm-x/local/shared.env). The relay runs under
+// systemd without that env, so it reads the
 // repo's shared.env; none|off|0|empty shows raw basenames.
 
 import (

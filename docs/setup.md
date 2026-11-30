@@ -49,7 +49,7 @@ Check it with `scripts/dev/install-habit-snapshot.sh --check` and
 - `lua5.4` (or `lua5.3` / `lua`) **recommended** in the WSL/Linux side. Used by `wezdeck-runtime-ops`'s `lua-precheck` step (`skills/wezdeck-runtime-ops/scripts/lua-precheck.lua`) to dofile the synced `wezterm-x/lua/constants.lua` under a mocked `wezterm` module and assert that managed-launcher resolution still works (`default_profile` resolves, `default_resume_profile ≠ default_profile`, and the resume command contains a recognized sentinel — `--continue`, `resume`, or `agent-launcher.sh`). Without it, sync skips the precheck with a warning instead of failing — same surface that historically let `<base>-resume` vs `<base>_resume` mis-naming and unreachable WSL-path env files slip through to runtime. Install with `sudo apt install lua5.4` on Ubuntu/Debian.
 - `jq` **recommended** in the WSL/Linux side. Used by the agent-attention state writer (`scripts/runtime/attention-state-lib.sh`), the focus emit path (`scripts/runtime/tmux-focus-emit.sh`), and the hotkey-usage telemetry (`scripts/runtime/hotkey-usage-bump.sh`); also opportunistically by `scripts/runtime/agent-attention/adapters/*.sh` to extract stable session ids and readable reasons from hook payloads. Without it, attention hooks still write entries but key them to `pane:<WEZTERM_PANE>` with canned per-status labels, and the other call sites take their respective degraded paths. Install with `sudo apt install jq` on Ubuntu/Debian.
 - Node.js is used by the status line and several CLI tools. When migrating from nvm to fnm, install the desired version, set a stable default alias (`fnm default <version>`), and put a non-default fnm data root in `FNM_DIR` (under `~/.config/shell-env.d/` or `wezterm-x/local/shared.env`) if needed. Configure the interactive shell with `eval "$(fnm env --use-on-cd --shell zsh)"` (use the matching shell), then remove the old `nvm.sh` initialization after the fnm version and global CLIs are verified. The runtime resolver deliberately ignores fnm's ephemeral `fnm_multishells` paths. Verify with `bash scripts/dev/check-node-runtime.sh` and `bash tests/hook-units/test_tmux_status_node_resolution.sh`, then refresh tmux or run the runtime sync so existing servers repaint.
-- `python3` is required to read repository agent defaults from `~/.config/wezdeck/repo-agents.json` on terminal launch. WakaTime status also needs it and a private `WAKATIME_API_KEY`. Drop the key in `~/.config/shell-env.d/wakatime.env` (the canonical home for user-level secrets — see [Env Loading Model](#env-loading-model)) or, equivalently, in `wezterm-x/local/shared.env` if you prefer to keep it next to the rest of the repo-machine config. Both paths feed the unified loader; if both files set the key, `~/.config/shell-env.d/` wins.
+- `python3` is required to read repository agent defaults from `~/.config/wezdeck/repo-agents.json` on terminal launch.
 - Repo-local helper wrappers such as `scripts/runtime/agent-clipboard.sh` require `hybrid-wsl`, `cmd.exe`, `powershell.exe`, `wslpath`, and a synced Windows helper runtime.
 - In `hybrid-wsl` mode, `wezterm.exe` runs on Windows and its Lua cannot resolve WSL-native paths like `/home/yuns/...`, so `wezdeck-runtime-ops` mirrors `config/worktree-task.env` into the runtime dir as `repo-worktree-task.env` (Windows-readable NTFS path) on every sync. Skipping a sync after editing `config/worktree-task.env` will leave wezterm.exe on the previous snapshot. Full pickup chain and the `<base>-resume` / `<base>_resume` naming asymmetry: see [`workspaces.md#behavior`](./workspaces.md#behavior).
 
@@ -62,7 +62,6 @@ Check it with `scripts/dev/install-habit-snapshot.sh --check` and
 5. Optionally create `~/.config/worktree-task/config.env` when you need to point globally installed `worktree-task` back at this checkout with `WEZDECK_REPO=/absolute/path` (legacy `WEZTERM_CONFIG_REPO=...` still accepted).
 6. Optionally edit `wezterm-x/local/command-panel.sh` for machine-local tmux command palette entries exposed through `Ctrl+Shift+P`.
 7. One-time: in VS Code, open Profiles → Import Profile → select `wezterm-x/local.example/vscode/ai-dev.code-profile` (or your customized `wezterm-x/local/vscode/ai-dev.code-profile`). `Alt+v` and `scripts/runtime/open-current-dir-in-vscode.sh` read `WEZTERM_VSCODE_PROFILE` from `wezterm-x/local/shared.env` (default `ai-dev`); set it to empty to use VS Code's default profile instead. After import, open the target WSL folder once in the new profile and click "Install in WSL" for each workspace extension you want enabled (GitLens, etc.) — VS Code tracks WSL-remote extensions separately and reuses the shared WSL server data under `~/.vscode-server`. Set `WEZTERM_VSCODE_MAX_WINDOWS=<n>` in the same file if you want `Alt+v` to stop launching windows for new **repo families** after that many visible VS Code windows already exist (linked worktrees in one family share a single window); already-open folders still reuse their matching window — including ones VS Code restored on startup, which are matched by window title — while genuinely new folders displace the least recently *activated* visible window with `--reuse-window --folder-uri`, Z-order based. The Windows helper's window-reuse key is `distro + folder`, not profile; if the folder is already open in another profile, `Alt+v` focuses that window instead of launching a new one — close the existing window first.
-8. Recommended: source `scripts/runtime/tmux-status-prompt-hook.sh` from your shell rc so the tmux status line reflects local `git` commands immediately instead of lagging up to 30s on the fallback poll. See [Tmux Status Prompt Hook](#tmux-status-prompt-hook) for the source line and a verification command.
 
 ### On-Demand Terminal Client
 
@@ -443,28 +442,11 @@ The install command preserves existing hook entries and creates a timestamped ba
 
 For the complete WezDeck environment check, run [`skills/wezdeck-runtime-ops/scripts/check-runtime.sh`](../skills/wezdeck-runtime-ops/scripts/check-runtime.sh). It covers Lua syntax and managed config precheck, the configured agent CLI binary, agent hooks, the `agent-tools.env` marker, launcher permission overlays, resume/workspace-agent-map wiring, Node/fnm state, interactive `shell-env.d` injection (`scripts/dev/check-shell-env.sh`), the WSL bridge (`scripts/dev/check-wezdeck-wsl.sh`), and dependency floors; use `--advisory --skip-deps` when upstream access is unavailable. A missing `wezdeck-env.env` or `wezdeck:shell-env.d` snippet fails this check and is only a warning during sync. A missing `native/wezdeck-wsl/bin/wezdeck-wsl` fails the wezdeck-wsl gate (rebuild via `native/wezdeck-wsl/build.sh` or sync).
 
-## Tmux Status Prompt Hook
+## Retired Tmux Status Prompt Hook
 
-This is a **recommended** part of local setup. The tmux status line polls git state on a 30-second timer and refreshes when you switch pane, window, or client. Neither path fires right after you run a `git` command from the shell, so branch and change counters can lag up to 30s behind reality. The prompt hook closes that gap: every time the shell returns to the prompt, it asks tmux to force-refresh (debounced to 2s by `@tmux_status_force_debounce`, so rapid commands do not stampede).
-
-The hook ships at `scripts/runtime/tmux-status-prompt-hook.sh`. It is safe to re-source, a no-op outside tmux, and self-locates through the tmux `@wezterm_runtime_root` option so the sourcing line does not hardcode a repo path. Add one line to your shell rc:
-
-```sh
-# ~/.zshrc (zsh) or ~/.bashrc (bash)
-[ -n "$TMUX" ] && . /home/yuns/github/wezterm-config/scripts/runtime/tmux-status-prompt-hook.sh
-```
-
-Substitute the absolute path for your clone if different. Existing shells also need `source ~/.zshrc` (or a restart) to pick up the new line.
-
-Verify the hook is active from a tmux pane running the shell you configured:
-
-```sh
-typeset -f __tmux_status_prompt_refresh >/dev/null && echo ok || echo missing
-```
-
-If it prints `missing`, the rc did not source the hook. Without the hook, the 30s poll and pane-switch hooks keep working unchanged, so `git` state can lag up to 30s before the status line updates.
-
-The same gap exists for file edits driven by Claude Code (Edit / Write / Bash `git …`) — the shell prompt is not in the loop, so the prompt hook never fires. The agent-side counterpart lives in the Claude install template at [`agent-attention.md#claude-install--update`](./agent-attention.md#claude-install--update): a second hook entry under `PostToolUse` and `Stop` backgrounds the same `tmux-status-refresh.sh --force --refresh-client` after every tool call and at turn end, sharing the 2s `@tmux_status_force_debounce` window with this prompt hook.
+The one-line tmux status no longer reads Git state. Remove any sourcing of
+`scripts/runtime/tmux-status-prompt-hook.sh` from the shell rc; Web reads its
+Git status directly.
 
 ## Vim 9.2 (optional)
 

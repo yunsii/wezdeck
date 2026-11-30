@@ -64,7 +64,7 @@ WezTerm process
 ### Ownership rule
 
 - Cross-session and workspace navigation lives in Web. WezTerm does not install custom keybindings; its native tab/window controls and tmux remain available for terminal use.
-- `tmux.conf` owns pane splits, copy-mode, mouse handling, worktree-window switching, and status-line rendering. Its chord key tables (`command-chord`, `worktree-chord`) are **generated** from the same `manifest.json` by `scripts/runtime/render-tmux-bindings.sh` into `wezterm-x/tmux/chord-bindings.generated.conf` (gitignored), which `tmux.conf` loads via `source-file -Fq`. The renderer runs during `wezdeck-runtime-ops`.
+- `tmux.conf` owns pane splits, copy-mode, mouse handling, worktree-window switching, and a one-line window label. Its chord key tables (`command-chord`, `worktree-chord`) are **generated** from the same `manifest.json` by `scripts/runtime/render-tmux-bindings.sh` into `wezterm-x/tmux/chord-bindings.generated.conf` (gitignored), which `tmux.conf` loads via `source-file -Fq`. The renderer runs during `wezdeck-runtime-ops`.
 - WezTerm keys that mutate tmux state (`Alt+v` / `Alt+g` / `Alt+Shift+g` / `Alt+/` / `Alt+o` / `Ctrl+k` / `Ctrl+Shift+P` / `Ctrl+n` / `Ctrl+Shift+n` / `F5` / `F2`) resolve through the registry on the WezTerm side; they forward into the active tmux-backed pane via short escape sequences (`\x1bv`, `\x1b/`, `\x0b`, `\x0e`, `\e[20102~`, `\e[20105~`, etc.) so tmux owns the execution. The tmux `bind-key -n M-v / M-g / M-/ / C-n / User0-3 / User4 / User5 / User6` lines that receive those bytes are transport infrastructure and stay inline in `tmux.conf`, not user-customizable.
 - Web actions and tmux commands are the supported control paths. The old WezTerm key-to-escape forwarding layer has been removed; tmux bindings remain only where a terminal-side fallback is useful.
 - Agent attention state remains a shared Web/relay signal: provider adapters under `scripts/runtime/agent-attention/adapters/` normalize Claude / Codex hook payloads and `scripts/runtime/agent-attention/emit.sh` writes `attention.json`. WezTerm no longer renders or jumps by that state; Web and relay consume it, while tmux-side fallback scripts remain available. Full pipeline: [`agent-attention.md`](./agent-attention.md).
@@ -397,9 +397,7 @@ channel 4. `workspace.catalog` runs `scripts/runtime/dump-workspace-catalog.lua`
 it `dofile`s the synced `workspaces.lua` (public baseline, then a whole-table
 local override per name), asks `git worktree list` for each repository, and
 reads `access-ledger.json` for the last visited worktree.
-`git.status` runs `dump-worktree-status.lua` for the tmux-status git change
-label and Node version. `status.wakatime` runs `dump-wakatime-status.lua`
-against the existing tmux WakaTime cache and does not call the WakaTime API.
+`git.status` runs `dump-worktree-status.lua` for a direct Git status read.
 A running `serve` closes its socket within 30 s once sync rewrites
 `native/wezdeck-wsl/bin/wezdeck-wsl` (`upgrade.go`, bridge log line
 `exit: binary replaced`); the next `attach` starts the new build, so new

@@ -82,7 +82,7 @@ load_requirements() {
 }
 
 expected_adapter_command() { printf '%s %s' "$adapter_path" "$2"; }
-expected_refresh_command() {
+retired_refresh_command() {
   printf 'bash %s --force --refresh-client >/dev/null 2>&1 &' \
     "$repo_root/scripts/runtime/tmux-status-refresh.sh"
 }
@@ -129,7 +129,7 @@ config_is_inline_codex() {
 
 check_provider() {
   local name="$1" file status=healthy event action expected
-  local missing=() stale=() refresh_missing=()
+  local missing=() stale=()
   load_requirements "$name"
   file="$(provider_file "$name")"
 
@@ -159,19 +159,18 @@ check_provider() {
     fi
   done
 
-  expected="$(expected_refresh_command)"
+  expected="$(retired_refresh_command)"
   for event in Stop PostToolUse; do
-    json_has_command "$file" "$event" "$expected" || refresh_missing+=("$event")
+    json_has_command "$file" "$event" "$expected" && stale+=("$event:retired-status")
   done
   if (( ${#stale[@]} > 0 )); then status=stale-path; fi
-  if (( ${#missing[@]} > 0 || ${#refresh_missing[@]} > 0 )); then status=partial; fi
-  if [[ ! -x "$adapter_path" || ! -x "$repo_root/scripts/runtime/tmux-status-refresh.sh" ]]; then status=source-missing; fi
+  if (( ${#missing[@]} > 0 )); then status=partial; fi
+  if [[ ! -x "$adapter_path" ]]; then status=source-missing; fi
 
   if [[ "$status" != healthy || "$quiet" != 1 ]]; then
     printf 'agent-hooks provider=%s status=%s file=%s' "$name" "$status" "$file"
     (( ${#missing[@]} > 0 )) && printf ' missing=%s' "$(IFS=,; printf '%s' "${missing[*]}")"
     (( ${#stale[@]} > 0 )) && printf ' stale=%s' "$(IFS=,; printf '%s' "${stale[*]}")"
-    (( ${#refresh_missing[@]} > 0 )) && printf ' refresh_missing=%s' "$(IFS=,; printf '%s' "${refresh_missing[*]}")"
     printf '\n'
   fi
   [[ "$status" == healthy ]]
@@ -179,13 +178,14 @@ check_provider() {
 
 merge_config() {
   local source="$1" template="$2" output="$3"
-  jq -s --arg repo "$repo_root" '
+  jq -s --arg repo "$repo_root" --arg retired "$(retired_refresh_command)" '
     def render: walk(if type == "string" then gsub("__WEZDECK_REPO__"; $repo) else . end);
     (.[0] // {}) as $user | (.[1] | render | .hooks) as $addition
     | if (($user | type) != "object" or (($user.hooks // {}) | type) != "object") then
         error("user config must contain an object-valued hooks field")
       else reduce ($addition | to_entries[]) as $entry
-        ($user; .hooks[$entry.key] =
+        ($user | .hooks = ((.hooks // {}) | with_entries(.value |= [ .[] | .hooks |= map(select(.command? != $retired)) | select((.hooks | length) > 0) ]));
+          .hooks[$entry.key] =
           reduce ($entry.value[]) as $item ((.hooks[$entry.key] // []);
             if any(.[]; . == $item) then . else . + [$item] end))
       end

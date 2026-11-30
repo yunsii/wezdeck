@@ -19,7 +19,6 @@ export const bridgeCapabilities: CapabilityGroup = {
   items: [
     c('workspace.catalog', '工作区与仓库目录', 'Workspaces and repositories'),
     c('git.status', '工作树的 git 状态', 'Git status of a worktree'),
-    c('status.wakatime', '今日编码时长', 'Today’s coding time'),
     c(
       'collab.*',
       '工单读取：health / list / show / events / run / prompt / transcript / metrics',

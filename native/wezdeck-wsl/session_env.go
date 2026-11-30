@@ -1,19 +1,10 @@
 package main
 
-// The rest of the terminal's status line for the web console's bottom bar
-// (web session-statusbar.tsx): the node version and the repo's worktrees.
-//
-// Node: the version the tmux status line resolved (tmux-status-line-main.sh
-// caches it in /tmp/.tmux-status-node-cache: epoch, node path, version) — the
-// relay runs without the person's fnm PATH, and reading that file shows the
-// same version the terminal does. Absent until the status line ran once.
-//
 // Worktrees: `git worktree list --porcelain` of the pane's checkout, cached
 // per directory for 30 s, bounded by a timeout.
 
 import (
 	"context"
-	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -25,30 +16,6 @@ type worktreeInfo struct {
 	Path    string `json:"path"`
 	Branch  string `json:"branch,omitempty"`
 	Current bool   `json:"current,omitempty"` // the session's own checkout
-}
-
-func nodeCacheFile() string {
-	if p := os.Getenv("TMUX_STATUS_NODE_CACHE"); p != "" {
-		return p
-	}
-	return "/tmp/.tmux-status-node-cache"
-}
-
-// terminalNodeVersion: the version the terminal shows, "" when unknown.
-func terminalNodeVersion() string {
-	data, err := os.ReadFile(nodeCacheFile())
-	if err != nil {
-		return ""
-	}
-	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
-	if len(lines) < 3 {
-		return ""
-	}
-	v := strings.TrimSpace(lines[2])
-	if !strings.HasPrefix(v, "v") || len(v) > 32 {
-		return ""
-	}
-	return v
 }
 
 const (

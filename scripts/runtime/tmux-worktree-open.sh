@@ -170,11 +170,4 @@ if [[ -n "$window_id" ]]; then
     tmux_user_interact_stamp_window "$window_id" "$now_s"
   fi
 fi
-bash "$script_dir/tmux-status-refresh.sh" \
-  --session "$session_name" \
-  --window "$window_id" \
-  --cwd "$worktree_root" \
-  --force \
-  --no-debounce \
-  --refresh-client >/dev/null 2>&1 || true
 runtime_log_info worktree "worktree switch completed" "session_name=$session_name" "window_id=$window_id" "worktree_root=$worktree_root" "duration_ms=$(runtime_log_duration_ms "$start_ms")"

@@ -1,8 +1,7 @@
 package main
 
-// Working-tree git status for the session header: the same counts the tmux
-// status line shows (tmux-status-line-main.sh `(+staged,~unstaged,?untracked`
-// plus ahead / behind), from one `git status --porcelain=v2 --branch`. Cached
+// Working-tree git status for the session header: staged, unstaged, untracked,
+// ahead and behind, from one `git status --porcelain=v2 --branch`. Cached
 // per directory for a few seconds — the page polls the session every ~second
 // — and bounded by a timeout so a slow repo never stalls the reply.
 

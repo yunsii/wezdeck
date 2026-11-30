@@ -53,7 +53,7 @@ refresh_clients() {
 
 start_hint() {
   local current_status=""
-  local line_index="2"
+  local line_index="0"
 
   current_status="$(session_option 'status')"
   if [[ -z "$current_status" ]]; then
@@ -64,7 +64,7 @@ start_hint() {
 
   if [[ "$current_status" == "off" || "$current_status" == "0" ]]; then
     line_index="0"
-    set_session_option 'status' '1'
+    set_session_option 'status' 'on'
   fi
 
   set_session_option '@wezterm_chord_hint_line' "$line_index"

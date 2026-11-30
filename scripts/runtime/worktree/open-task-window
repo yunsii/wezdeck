@@ -168,7 +168,7 @@ runtime_log_info worktree "dispatching to worktree-task launch" \
 if [[ -n "${TMUX:-}" ]]; then
   tmux_session="$(tmux display-message -p '#{session_name}' 2>/dev/null || true)"
   if [[ -n "$tmux_session" ]]; then
-    tmux set-option -q -t "$tmux_session" '@tmux_status_override_line_2' \
+    tmux set-option -q -t "$tmux_session" '@tmux_status_override_line_0' \
       "[worktree-task] preparing $task_slug…" 2>/dev/null || true
     tmux refresh-client -S 2>/dev/null || true
   fi

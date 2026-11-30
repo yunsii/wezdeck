@@ -679,9 +679,6 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 			out["repo_label"] = label
 		}
 	}
-	if node := terminalNodeVersion(); node != "" {
-		out["node"] = node
-	}
 	out["reference"] = sessionReferenceWithCwd(e, path, agent, cwd)
 	if readOnly {
 		out["read_only"] = true

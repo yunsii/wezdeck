@@ -89,16 +89,11 @@ In tmux UI terms what shows up here is: a per-tab badge (an unfocused tab filled
 
 ## Status Lines
 
-- The first tmux line renders repo, branch, combined git change counts, tracked-branch sync markers, and Node.js version.
-- The repo segment starts from the git toplevel basename, then applies one optional remap via `@tmux_status_repo_alias` / `TMUX_STATUS_REPO_ALIAS` (`basename=label`). Default is `wezterm-config=wezdeck` so this repo's logical name shows in the bar while the directory stays `wezterm-config`. Set the option to `none` (or empty `TMUX_STATUS_REPO_ALIAS=`) to show the raw basename. WezTerm managed tab titles still use the directory name unless overridden separately.
-- The git-changes group reads `(+S,~U,?T,<sync>)` where `S` is staged, `U` is unstaged, `T` is untracked (counted per file: `--untracked-files=all`, so a new directory adds its files, not one `dir/` entry), and `<sync>` is one of: `=0` (synced with upstream), `^N` (ahead by N), `vN` (behind by N), `*0` (no upstream — local-only branch never pushed).
-- The second tmux line renders the repo family's linked worktree count plus the current worktree role, for example `linked:2 · primary`.
-- The worktree line derives its repo family and current role from the active pane's live git state instead of stored tmux metadata.
-- The third tmux line renders WakaTime only when the toggle is enabled **and** there is real summary data (AI / Code time). No key, warming cache, or zero activity emits an empty line so the row is not reserved.
-- Status rows are packed by visible content: producers that emit empty output are skipped, remaining lines move up into consecutive `status-format` slots, and `status` is set to the packed count (`off` / `on` / `2` / `3`). Placeholder-only rows are not kept.
-- A section still disappears completely when its toggle is disabled. Within a visible line, missing live fields may omit that segment without holding an empty status row.
-- Node.js version lookup uses the managed runtime path resolver when `node` is not already on `$PATH`. It checks `FNM_DIR`, `${XDG_DATA_HOME:-~/.local/share}/fnm`, `~/.local/share/fnm`, and `~/.fnm`, using each `aliases/default/bin`; it also keeps the existing nvm, Volta, Bun, and `~/.local/bin` candidates. Only a successful version is cached, keyed by the resolved Node executable, so changing the fnm default or repairing a missing install is picked up on the next refresh.
-- WakaTime refresh is cache-backed and reuses summary data for up to 60 seconds.
+- tmux shows one line with the current window name. A worktree command or chord
+  can temporarily replace it with progress or a waiting hint.
+- Web reads Git and worktree state directly. The tmux status line no longer
+  computes Git, Node, or WakaTime summaries.
+- The status foreground and background inherit the selected terminal theme.
 
 ## Layout heal (fix-layout)
 
@@ -124,7 +119,7 @@ Script: `scripts/runtime/tmux-fix-layout.sh` (helpers in `tmux-fix-layout-lib.sh
    client yet`. Formats now use `$'...\t...'`.
 2. **Rebalance only existing splits** when invoked; never create a missing
    secondary pane.
-3. **Status pack + safety clamp** — clear cached `@tmux_status_line_*`, force `tmux-status-refresh.sh` so rows match visible content, clamp anything still `> 3`.
+3. **Status clamp** — restore the one-line status if an older session still has more rows.
 
 Triggers: manual `Ctrl+k r` / palette `Session: Fix layout` only.
 
@@ -134,7 +129,7 @@ Triggers: manual `Ctrl+k r` / palette `Session: Fix layout` only.
 | --- | --- | --- | --- |
 | Left/right look ~40/60 or whole tab smaller than sibling tabs | `stty size < $TTY` (or TIOCGWINSZ) **≠** `tmux list-clients … #{client_width}x#{client_height}` | PTY grew; attach client stale. `refresh-client -S` alone often **no-ops** | `Ctrl+k r` (now SIGWINCHes); or `kill -WINCH $(pgrep -t ${TTY#/dev/} -f 'tmux attach')` then fix-layout |
 | `list-panes` already ~equal (`85\|84`) but GUI unchanged | Same PTY vs client mismatch | False “already healthy” read — pane ratios are relative to a **too-small** window | Fix client size first; equal panes on a 170-col grid still look wrong on a 213-col WezTerm |
-| Status feels too tall | `tmux show -t $SESS status` and non-empty `@tmux_status_line_{0,1,2}` | Packed count is correct when every line has real content (e.g. WakaTime `AI N mins`); empty/placeholder must not reserve a row | Confirm packing; disable WakaTime toggle only if that row should vanish |
+| Status feels too tall | `tmux show -t $SESS status` | A session retained a multi-line setting | `Ctrl+k r` restores one line |
 | Uneven panes, PTY == client | `list-panes` widths differ by ≫1 | Split dragged / not rebalanced | `even-horizontal` via fix-layout |
 
 ### Operator triage (copy/paste)
@@ -157,14 +152,7 @@ Regression coverage: `tests/hook-units/test_tmux_fix_layout.sh`, `test_tmux_fix_
 - `default` is not managed by `workspaces.lua`; it remains WezTerm's built-in workspace even though `hybrid-wsl` now boots its WSL tabs through a lightweight tmux session.
 - `Alt+p` uses WezTerm's built-in relative workspace switching, so it includes `default`.
 - Worktree switching stays inside one repo-family tmux session and updates the active tmux window instead of spawning more top-level WezTerm tabs.
-- tmux status refresh is hybrid: the draw path reads cached lines, focus and pane or window change hooks trigger debounced background refreshes, a recommended shell prompt hook (see [`setup.md`](./setup.md#tmux-status-prompt-hook); when the hook is not installed, `git` state can lag up to 30s) force-refreshes after each command so `git` operations reflect immediately, and a 30-second `status-interval` acts as a low-frequency fallback poll.
-- The force-refresh debounce (`@tmux_status_force_debounce`, default 2s) is context-aware: it only collapses repeated refreshes for the *same* pane cwd (prompt-hook storms, repeated focus events). Switching to a different cwd — e.g. moving between repos in a worktree family — bypasses the debounce and recomputes the branch/worktree segment immediately, so the branch never lags behind the repo you just landed on. The last-refreshed cwd is tracked in `@tmux_status_last_cwd`.
-- The status hooks pass **resolved context**, never `hook_window` / `hook_pane`. tmux only populates a `hook_*` variable when the notification carries that scope: `session-window-changed` is session-scoped (so `hook_window` is empty) and `window-pane-changed` is window-scoped (so `hook_pane` is empty) — only the client hooks get a usable `hook_client`. The old `--window #{q:hook_window}` form therefore expanded to a bare `--window`, whose value slot consumed the following `--force`, so switching worktree windows or panes recomputed nothing and the branch segment only caught up on the 30s poll (measured 20.4s vs 0.3s after the fix; the shell prompt hook masked it in shell panes, so it showed up mostly in agent panes). Both hooks now pass `--session #{q:session_name} --window #{q:window_id} --cwd #{q:pane_current_path}`, which resolve to the *new* window and pane in either scope, and `tmux-status-refresh.sh` refuses to read a flag-shaped token as an option value. Covered by `tests/hook-units/test_tmux_status_refresh_args.sh`.
-- **Concurrent refreshes cannot lose the switch.** Every jump fires two or three refresh requests within ~15ms — the `session-window-changed` / `window-pane-changed` hook, `attention-jump.sh`'s explicit `--no-debounce` refresh, and `client-focus-in` — and each captured its context when it was queued. Two rules keep the last switch from being dropped: (1) `perform_refresh` re-reads the session's **live** active window / pane immediately before rendering, so a request queued a few ms before the switch landed still paints the worktree you are on rather than the previous one (the status line only ever describes the active pane, so live is also the correct semantics; the caller's `--cwd` remains the input to the debounce decision); (2) a `--force` request **waits** for a busy lock (`@tmux_status_lock_wait_attempts`, default 20 × 50ms) instead of returning silently. Before the fix the loser was dropped with nothing re-queuing it, so a jump could sit on the previous branch until the poll — and the poll measured **44-45s**, not the nominal 30s. After the wait, if the winner already rendered this live context (same `@tmux_status_last_cwd`, refreshed within 1s) the duplicate git probe is short-circuited. Covered by `tests/hook-units/test_tmux_status_refresh_args.sh`.
-- Attention jumps (`Alt+j` / `Alt+k` / `Alt+l` / the `Alt+/` picker, via `attention-jump.sh`) force an un-debounced refresh of the landed session right after the `select-window` / `select-pane`. This is needed because those `select-*` calls are no-ops when the target window/pane is already active (the session was parked there), so the `session-window-changed` / `window-pane-changed` hooks never fire — without the explicit refresh the branch/worktree segment would stay stale until `client-focus-in` or the 30s poll.
-- WakaTime status sources `wezterm-x/local/shared.env`, and WezTerm Lua also reads that same file for shared scalar values.
-- Grok Build fullscreen TUI focus flash / cream `bg_base` tint / mouse-wheel feel: see [Grok Build in tmux](#grok-build-in-tmux) below (not a WezTerm paint bug).
-- Claude Code fullscreen TUI + mouse-wheel feel: see [Claude Code in tmux](#claude-code-in-tmux) (machine-local `~/.claude/settings.json`, not runtime sync).
+- The one-line tmux status is rendered from tmux window metadata and temporary operation hints. It does not spawn a refresh script on pane changes or on the status draw path.
 
 ## Claude Code in tmux
 

@@ -26,10 +26,6 @@
           {
             "type": "command",
             "command": "__WEZDECK_REPO__/scripts/claude-hooks/emit-agent-status.sh done"
-          },
-          {
-            "type": "command",
-            "command": "bash __WEZDECK_REPO__/scripts/runtime/tmux-status-refresh.sh --force --refresh-client >/dev/null 2>&1 &"
           }
         ]
       }
@@ -50,10 +46,6 @@
           {
             "type": "command",
             "command": "__WEZDECK_REPO__/scripts/claude-hooks/emit-agent-status.sh resolved"
-          },
-          {
-            "type": "command",
-            "command": "bash __WEZDECK_REPO__/scripts/runtime/tmux-status-refresh.sh --force --refresh-client >/dev/null 2>&1 &"
           }
         ]
       }

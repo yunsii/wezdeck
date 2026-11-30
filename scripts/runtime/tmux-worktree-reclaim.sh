@@ -167,14 +167,6 @@ if [[ -n "$target_window_id" ]]; then
   tmux kill-window -t "$target_window_id" 2>/dev/null || true
 fi
 
-if [[ -n "$session_name" ]]; then
-  bash "$script_dir/tmux-status-refresh.sh" \
-    --session "$session_name" \
-    --force \
-    --no-debounce \
-    --refresh-client >/dev/null 2>&1 || true
-fi
-
 runtime_log_info worktree "worktree reclaim completed" \
   "session_name=$session_name" \
   "slug=$slug" \

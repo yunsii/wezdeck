@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Best-effort persistent progress indicator in the user's tmux client,
-# rendered through `@tmux_status_override_line_2` (same channel
+# rendered through `@tmux_status_override_line_0` (same channel
 # `tmux-chord-hint.sh` uses). Empty arg clears the override; non-empty
 # arg replaces it. Stays visible across milestones — no flashing — and
 # lets the bottom status line track multi-second operations end to end.
@@ -15,9 +15,9 @@ wt_tmux_progress() {
   fi
   [[ -n "$session" ]] || return 0
   if [[ -z "${1:-}" ]]; then
-    tmux set-option -qu -t "$session" '@tmux_status_override_line_2' 2>/dev/null || true
+    tmux set-option -qu -t "$session" '@tmux_status_override_line_0' 2>/dev/null || true
   else
-    tmux set-option -q -t "$session" '@tmux_status_override_line_2' "$1" 2>/dev/null || true
+    tmux set-option -q -t "$session" '@tmux_status_override_line_0' "$1" 2>/dev/null || true
   fi
   wt_tmux_progress_refresh_clients "$session"
 }
@@ -54,10 +54,10 @@ wt_tmux_progress_clear_after() {
   local expected_value=""
   session="$(tmux display-message -p '#{session_name}' 2>/dev/null || true)"
   [[ -n "$session" ]] || return 0
-  expected_value="$(tmux show-options -qv -t "$session" '@tmux_status_override_line_2' 2>/dev/null || true)"
+  expected_value="$(tmux show-options -qv -t "$session" '@tmux_status_override_line_0' 2>/dev/null || true)"
 
   local script=""
-  printf -v script 'sleep %q; cur=$(tmux show-options -qv -t %q @tmux_status_override_line_2 2>/dev/null); if [ -n %q ] && [ "$cur" != %q ]; then exit 0; fi; tmux set-option -qu -t %q @tmux_status_override_line_2 2>/dev/null; tmux list-clients -t %q -F "#{client_name}" 2>/dev/null | while IFS= read -r c; do [ -n "$c" ] && tmux refresh-client -S -t "$c" 2>/dev/null; done' \
+  printf -v script 'sleep %q; cur=$(tmux show-options -qv -t %q @tmux_status_override_line_0 2>/dev/null); if [ -n %q ] && [ "$cur" != %q ]; then exit 0; fi; tmux set-option -qu -t %q @tmux_status_override_line_0 2>/dev/null; tmux list-clients -t %q -F "#{client_name}" 2>/dev/null | while IFS= read -r c; do [ -n "$c" ] && tmux refresh-client -S -t "$c" 2>/dev/null; done' \
     "$delay" "$session" "$expected_value" "$expected_value" "$session" "$session"
   tmux run-shell -b "$script" 2>/dev/null || true
 }

@@ -18,7 +18,6 @@ export const worktreeStatusSchema = z.object({
   available: z.boolean().default(false),
   branch: z.string().default(''),
   git_changes: z.string().default(''),
-  node_version: z.string().default(''),
 })
 
 export const wslBridgeStatusSchema = z.object({

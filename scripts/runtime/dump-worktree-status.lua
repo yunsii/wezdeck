@@ -1,9 +1,6 @@
 -- dump-worktree-status.lua
 --
--- Print one worktree's local status as JSON. Reads the same signals the
--- tmux status line shows for a pane: git status --porcelain=v2 --branch and
--- the cached Node version. Does not call WakaTime; that summary is global
--- and lives in dump-wakatime-status.lua.
+-- Print one worktree's local Git status as JSON.
 
 local function die(msg)
   io.stderr:write('dump-worktree-status.lua: ' .. msg .. '\n')
@@ -61,19 +58,6 @@ for line in output:gmatch('[^\n]+') do
   end
 end
 
-local node_version = ''
-local cache = os.getenv('TMUX_STATUS_NODE_CACHE') or '/tmp/.tmux-status-node-cache'
-local cache_file = io.open(cache, 'r')
-if cache_file then
-  cache_file:read('*l')
-  cache_file:read('*l')
-  node_version = cache_file:read('*l') or ''
-  cache_file:close()
-end
-if node_version == '' or node_version == '__missing__' then
-  node_version = (run('node -v 2>/dev/null'):gsub('%s+$', ''))
-end
-
 local changes = string.format('(+%d,~%d,?%d', staged, unstaged, untracked)
 if upstream then
   if ahead ~= 0 then
@@ -93,5 +77,4 @@ changes = changes .. ')'
 io.write('{"available":true')
 io.write(',"branch":' .. json_escape(branch))
 io.write(',"git_changes":' .. json_escape(changes))
-io.write(',"node_version":' .. json_escape(node_version))
 io.write('}\n')

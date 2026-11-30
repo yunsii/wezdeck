@@ -121,8 +121,6 @@ func dispatch(req request) response {
 		}
 		_ = json.Unmarshal(req.Payload, &payload)
 		res.Result, err = runDump("dump-worktree-status.lua", []string{payload.Path}, nil)
-	case "status.wakatime":
-		res.Result, err = runDump("dump-wakatime-status.lua", nil, nil)
 	case "terminal.status", "terminal.select":
 		res.Result, err = runTerminalClient(req.Action, req.Payload)
 	case "session.focus_target":

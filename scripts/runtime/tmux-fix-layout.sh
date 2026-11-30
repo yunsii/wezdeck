@@ -258,39 +258,14 @@ if [[ "${pane_count:-0}" -ge 2 ]]; then
     "window_id=$window_id" "pane_count=$pane_count" "layout_meta=${layout_meta:-}"
 fi
 
-# ── 3. Clamp + recompute status lines ────────────────────────────────
-# After RDP disconnect the multi-line status option can stick at a bad
-# value (or line caches fill with junk), eating vertical space. Force the
-# layout script to rewrite lines, then clamp anything above 3.
+# ── 3. Restore the one-line status after a stale multi-line setting ──
 status_now="$(tmux show-options -qv -t "$session_name" status 2>/dev/null || true)"
 [[ -n "$status_now" ]] || status_now="$(tmux show -gv status 2>/dev/null || printf 'on')"
 
-if [[ "$status_now" =~ ^[0-9]+$ ]] && (( status_now > 3 )); then
+if [[ "$status_now" =~ ^[0-9]+$ ]] && (( status_now > 1 )); then
   runtime_log_warn layout "clamping oversized status" \
     "session_name=$session_name" "status_was=$status_now"
-  tmux set-option -q -t "$session_name" status 2 2>/dev/null || true
-fi
-
-# Clear cached lines so a forced refresh cannot keep a bloated string.
-tmux set-option -q -t "$session_name" @tmux_status_line_0 '' 2>/dev/null || true
-tmux set-option -q -t "$session_name" @tmux_status_line_1 '' 2>/dev/null || true
-tmux set-option -q -t "$session_name" @tmux_status_line_2 '' 2>/dev/null || true
-
-status_args=(
-  --session "$session_name"
-  --window "$window_id"
-  --force
-  --no-debounce
-  --refresh-client
-)
-[[ -n "$cwd" ]] && status_args+=(--cwd "$cwd")
-[[ -n "$client_name" ]] && status_args+=(--client "$client_name")
-bash "$script_dir/tmux-status-refresh.sh" "${status_args[@]}" >/dev/null 2>&1 || true
-
-# Re-read and clamp again in case layout script wrote an unexpected value.
-status_after="$(tmux show-options -qv -t "$session_name" status 2>/dev/null || true)"
-if [[ "$status_after" =~ ^[0-9]+$ ]] && (( status_after > 3 )); then
-  tmux set-option -q -t "$session_name" status 2 2>/dev/null || true
+  tmux set-option -q -t "$session_name" status on 2>/dev/null || true
 fi
 
 # One more size pass after status line count may have changed.
