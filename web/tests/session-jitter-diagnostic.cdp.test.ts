@@ -1,4 +1,4 @@
-// covers: web/src/features/chat-thread.tsx web/src/styles/chat.css
+// covers: web/src/features/chat-thread.tsx web/src/features/chat-progressive.ts web/src/styles/chat.css
 // Optional real-transcript regression: WEZDECK_JITTER_IDS=id1,id2 on a
 // throwaway remote-test-stack.sh instance, with both sessions marked idle.
 import { execFileSync } from 'node:child_process'
@@ -13,7 +13,12 @@ const attention = process.env.WEZDECK_TEST_ATTENTION ?? ''
 const base = process.env.WEZDECK_REMOTE_URL ?? 'http://127.0.0.1:3018'
 const socket = join(mkdtempSync(join(tmpdir(), 'wd-jitter-')), 'sock')
 type ItemRect = { index: string; y: number; height: number }
-type Frame = { id: string; items: Array<ItemRect>; scrollHeight: number }
+type Frame = {
+  id: string
+  items: Array<ItemRect>
+  scrollHeight: number
+  rendered: number
+}
 
 describe.runIf(ids.length === 2 && attention)('Codex switch diagnostic', () => {
   const tmux = (...args: Array<string>) =>
@@ -100,6 +105,7 @@ describe.runIf(ids.length === 2 && attention)('Codex switch diagnostic', () => {
                 ?.getAttribute('data-session-id') ?? '',
             items,
             scrollHeight: scroller?.scrollHeight ?? 0,
+            rendered: document.querySelectorAll('.chat-item').length,
           })
           if (performance.now() - start < 1400) requestAnimationFrame(tick)
         }
@@ -114,6 +120,26 @@ describe.runIf(ids.length === 2 && attention)('Codex switch diagnostic', () => {
       expect(changed.length).toBeGreaterThan(5)
       const baseline = changed[0].items
       expect(baseline.length).toBeGreaterThan(0)
+      if (id === ids[0]) {
+        expect(new Set(changed.map((frame) => frame.rendered)).size).toBe(1)
+        const initial = changed[0].rendered
+        await page.getByTestId('session-thread-scroll').evaluate((scroller) => {
+          scroller.scrollTop = 0
+        })
+        await expect
+          .poll(() => page.locator('.chat-item').count())
+          .toBeGreaterThan(initial)
+        await page.waitForTimeout(250)
+        const firstBatch = await page.locator('.chat-item').count()
+        expect(firstBatch).toBeLessThan(initial + 8)
+        await page.getByTestId('session-thread-scroll').evaluate((scroller) => {
+          scroller.scrollTop = 0
+        })
+        await page.keyboard.press('PageUp')
+        await expect
+          .poll(() => page.locator('.chat-item').count())
+          .toBeGreaterThan(firstBatch)
+      }
       if (id === ids[1]) {
         const heights = changed.map((frame) => frame.scrollHeight)
         for (let index = 1; index < heights.length; index++)

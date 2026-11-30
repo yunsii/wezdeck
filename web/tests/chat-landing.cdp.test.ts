@@ -45,7 +45,7 @@ describe('Opening a session lands on a long latest reply only when newly done', 
     const doneDemo = page.getByTestId('landing-done-demo')
     const idleDemo = page.getByTestId('landing-idle-demo')
     await doneDemo.waitFor({ timeout: 20_000 })
-    // wait past progressive hydration (14 earlier messages) and initial settle
+    // settle the initial tail; earlier messages mount when the reader nears top
     await page.waitForTimeout(900)
 
     expect(
@@ -77,8 +77,7 @@ describe('Opening a session lands on a long latest reply only when newly done', 
         maxScroll: Math.round(scroller.scrollHeight - scroller.clientHeight),
       }
     })
-    // progressive hydration finished (all 16 messages rendered)
-    expect(doneBox.rendered).toBe(16)
+    expect(doneBox.rendered).toBe(6)
     // latest reply's start is in view, not clipped above the viewport
     expect(doneBox.lastTop).toBeGreaterThanOrEqual(doneBox.scrollerTop)
     // and sits cleanly below StickyPrompt without overlap

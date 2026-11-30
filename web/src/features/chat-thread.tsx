@@ -7,7 +7,6 @@ import { useLingui } from '@lingui/react/macro'
 import type { CSSProperties } from 'react'
 import {
   memo,
-  startTransition,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -34,8 +33,9 @@ import { ChatMarkdown } from './chat-markdown'
 import { useStream } from './chat-stream'
 import { SmoothGrow } from './chat-grow'
 import { catchUp, useCatchUpSignal } from './chat-catchup'
-import { computeInitialFloor, estimateItemHeight } from './chat-height'
+import { estimateItemHeight } from './chat-height'
 import { nextBaseline } from './chat-landing'
+import { useProgressiveFloor } from './chat-progressive'
 import { SessionIdContext, TranscriptImages } from './chat-images'
 import { ToolGroup, canBackground } from './chat-tools'
 import { Disclosure } from '#/components/ui/disclosure'
@@ -187,57 +187,6 @@ export function group(messages: Array<Message>) {
   return out
 }
 
-/** items added per idle slice after the initial viewport-sized mount */
-const ITEM_CHUNK = 16
-
-/**
- * The first item index to render. A conversation opens with enough newest
- * items to fill ~2 mobile viewports (height-adaptive: short one-liners and
- * collapsed tool rows pull more items so the screen never flashes half-empty,
- * while long Markdown replies stop early to keep first-frame mount fast), then
- * earlier items backfill ITEM_CHUNK at a time during idle frames. Once
- * everything is in, it stays -Infinity: 加载更早 and new messages render as
- * before. The first fetched page keeps real item heights as idle slices arrive;
- * later manual pagination starts below that boundary.
- */
-function useProgressiveFloor(items: Array<Item>, start: number) {
-  const first = computeInitialFloor(items, start)
-  const initialPageStart = useRef<number | null>(null)
-  if (initialPageStart.current === null && items.length)
-    initialPageStart.current = start
-  const [floor, setFloor] = useState<number | null>(null)
-  const prevStart = useRef(start)
-  const prepended = start < prevStart.current
-  // Prepended history (start decreased) must render immediately so scroll
-  // anchor restoration measures the real height of the newly loaded messages.
-  if (prepended && floor !== -Infinity) {
-    setFloor(-Infinity)
-  }
-  prevStart.current = start
-  const current = prepended ? -Infinity : (floor ?? first)
-  useEffect(() => {
-    if (current === -Infinity) return
-    const step = () =>
-      startTransition(() =>
-        setFloor((was) => {
-          const at = was ?? first
-          const pos = items.findIndex((item) => start + item.index >= at)
-          return pos <= ITEM_CHUNK
-            ? -Infinity
-            : start + items[pos - ITEM_CHUNK].index
-        }),
-      )
-    if (typeof requestIdleCallback === 'function') {
-      const id = requestIdleCallback(step, { timeout: 300 })
-      return () => cancelIdleCallback(id)
-    }
-    const id = setTimeout(step, 50)
-    return () => clearTimeout(id)
-    // items read at call time; the floor moving is what re-arms
-  }, [current, start])
-  return { floor: current, initialPageStart: initialPageStart.current ?? start }
-}
-
 export function ChatThread({
   messages,
   start,
@@ -341,7 +290,7 @@ export function ChatThread({
   }, [queue.left])
   // items waiting behind the one streaming now: two or more → catch up
   const queued = items.filter((item) => start + item.index > effective).length
-  const { floor, initialPageStart } = useProgressiveFloor(items, start)
+  const { floor, initialPageStart, top } = useProgressiveFloor(items, start)
   const renderItem = (item: Item, position: number, at: number) => {
     const stream = at === effective
     if (item.kind === 'tools') {
@@ -429,7 +378,7 @@ export function ChatThread({
           renderedChat): the reveal cursor, then every drawn item's
           transcript index and role, to compare with the host transcript
           when a message seems lost */}
-      <span hidden data-chat-reveal={effective} data-chat-end={end} />
+      <span ref={top} hidden data-chat-reveal={effective} data-chat-end={end} />
       {/* the thread's own grid inside the easing box (chat-grow.tsx) */}
       <SmoothGrow
         active={busy || effective < end}

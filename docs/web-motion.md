@@ -138,9 +138,10 @@ Rendering cost of a switch (2026-11-24, CPU profile of a real conversation,
 symbolized against a source-mapped build): one ~76 ms long task — React
 render ~30 ms, markdown (streamdown → remark / rehype) ~25 ms, the forced
 layout of landing ~15 ms — plus ~120 ms of native style / layout / paint for
-the whole page of messages. Now a conversation opens with its newest 12
-items and adds the earlier ones 20 at a time on idle callbacks, as a
-transition (`useProgressiveFloor`, `chat-thread.tsx`; the browser's scroll
+the whole page of messages. Now a conversation opens with a bounded tail
+and adds earlier ones only when the reader scrolls near the top, up to
+16 items or about 1,200 estimated pixels per slice (`useProgressiveFloor`,
+`chat-progressive.ts`; the browser's scroll
 anchoring keeps the view still as they land above; once complete, 加载更早
 renders at once as before). Older manually paged items are `.chat-item` blocks
 with `content-visibility: auto` and estimated intrinsic height, so off-screen
@@ -168,12 +169,17 @@ post-mount fetch over a persisted IndexedDB cache also advance the reveal
 baseline (`nextBaseline`, `ChatThread` `syncing`) so already-finished replies
 render statically instead of replaying through the streaming animation. The
 glide is kept for a streaming reply. The initially loaded page of thread items
-uses real heights, including items backfilled in idle slices: estimated
+uses real heights, including items backfilled near the top: estimated
 `content-visibility: auto` heights made those items grow and shrink over several
 painted frames, changing fractional scroll offsets and re-rasterizing visible
 text despite stable DOM positions when switching idle Codex conversations.
 Older history loaded manually still skips off-screen layout. The
 `web-frame-probe` `glide` finding checks the landing on painted frames.
+`chat-backfill` traces each near-top slice. Scroll, upward wheel/touch and
+`ArrowUp`/`PageUp`/`Home` keep older messages reachable even at scroll offset
+zero. A tall cached conversation stays on its initial tail while the reader
+is at the bottom: the reverse Codex switch previously mounted 6 then 14
+messages, doing 130 ms of off-screen Markdown work and repainting the pane.
 
 The turn line (运行中… / 用时) at the thread's end stays mounted: it used to
 render only once every new message was revealed, so each poll of a running
