@@ -20,17 +20,19 @@ WEB_ORIGIN="${WEZDECK_REMOTE_ORIGIN:-https://wezdeck.yuns.love}"
 FORCE_STOP=0
 DRY_RUN=0
 SMOKE=0
+RESTART_ONLY=0
 SHOW_STATUS=0
 NONINTERACTIVE=0
 TASK_ID=""
 TARGET_DEVICE=""
 usage() {
-  printf 'usage: %s [--status|--dry-run|--smoke] [--force-stop] [--noninteractive] [--distro NAME] [--vhdx WIN_PATH] [--keepalive-task NAME] [--wsl-user NAME] [--web-origin HTTPS_URL]\n' "$0"
+  printf 'usage: %s [--status|--dry-run|--smoke] [--restart-only] [--force-stop] [--noninteractive] [--distro NAME] [--vhdx WIN_PATH] [--keepalive-task NAME] [--wsl-user NAME] [--web-origin HTTPS_URL]\n' "$0"
 }
 while (($#)); do
   case "$1" in
     --dry-run) DRY_RUN=1 ;;
     --smoke) SMOKE=1 ;;
+    --restart-only) RESTART_ONLY=1 ;;
     --status) SHOW_STATUS=1 ;;
     --force-stop) FORCE_STOP=1 ;;
     --noninteractive) NONINTERACTIVE=1 ;;
@@ -78,7 +80,7 @@ if (( SHOW_STATUS )); then
   jq '{task_id,target_device,phase,stage,failed_stage,error,measure_error,started_at,updated_at,duration_seconds,distro,vhdx,windows_cwd,active_attention,snapshot_windows,
     before_free_bytes,after_free_bytes,reclaimed_bytes,compact_elapsed_seconds,before_vhdx_bytes,
     after_vhdx_bytes,vhdx_reduced_bytes,compact_exit,verify_exit,
-    compact_output,verify_output,keepalive_state,restart_attempt_exit,restart_error}' "$STATUS_WSL"
+    compact_output,verify_output,web_sessions_before,web_sessions_missing,web_sessions_missing_in_snapshot,keepalive_state,restart_attempt_exit,restart_error}' "$STATUS_WSL"
   exit 0
 fi
 if [[ -f "$STATUS_WSL" ]] && jq -e '.phase | IN("queued","preparing","preflight","trimming","compacting","restarting","verifying")' "$STATUS_WSL" >/dev/null 2>&1; then
@@ -177,7 +179,10 @@ worker_call="& $worker_path -Distro $distro_arg -Vhdx $vhdx_arg -KeepaliveTask $
 if [[ -n "$TASK_ID" ]]; then
   worker_call+=" -TaskId $(windows_powershell_quote "$TASK_ID") -TargetDevice $(windows_powershell_quote "$TARGET_DEVICE")"
 fi
-if (( NONINTERACTIVE )); then
+if (( RESTART_ONLY )); then
+  worker_call+=" -RestartOnly"
+fi
+if (( NONINTERACTIVE && ! RESTART_ONLY )); then
   worker_call+=' -TrimGuest'
 fi
 if ! preflight_output="$(windows_run_powershell_command_utf8 "$worker_call -PreflightOnly" 2>&1)"; then
@@ -188,13 +193,13 @@ fi
 printf '%s\n' "$preflight_output"
 
 stage=cache_cleanup
-if (( ! SMOKE )) && [[ "${WEZTERM_WSL_RECLAIM_SKIP_GO_CACHE:-0}" != 1 ]] && command -v go >/dev/null 2>&1; then
+if (( ! SMOKE && ! RESTART_ONLY )) && [[ "${WEZTERM_WSL_RECLAIM_SKIP_GO_CACHE:-0}" != 1 ]] && command -v go >/dev/null 2>&1; then
   go clean -cache
 fi
 stage=tmux_snapshot
 "$REPO_ROOT/scripts/runtime/tmux-session-persist.sh" save
 stage=fstrim
-if (( ! SMOKE && ! NONINTERACTIVE )); then
+if (( ! SMOKE && ! RESTART_ONLY && ! NONINTERACTIVE )); then
   if ! trim_output="$(sudo fstrim -av 2>&1)"; then
     write_prepare_status failed "fstrim failed: ${trim_output:0:500}"
     printf '%s\n' "$trim_output" >&2
@@ -206,7 +211,8 @@ fi
 rm -f "$SIGNAL_WSL"
 stage=worker_launch
 snapshot_windows="$(jq '[.sessions[].windows[]] | length' "$WSL_RUNTIME_STATE_DIR/tmux-sessions.json")"
-worker_call+=" -ActiveAttention $active_count -SnapshotWindows $snapshot_windows"
+snapshot_ids="$(jq -c '[.sessions[].windows[].panes[].sid | select(type == "string" and length > 0)] | unique' "$WSL_RUNTIME_STATE_DIR/tmux-sessions.json")"
+worker_call+=" -ActiveAttention $active_count -SnapshotWindows $snapshot_windows -SnapshotIds $(windows_powershell_quote "$snapshot_ids")"
 
 # The child is a Windows process and writes only to NTFS after WSL stops.
 # Encode the entire invocation: Start-Process flattens argument arrays and
@@ -232,7 +238,7 @@ for _ in {1..20}; do
       phase="$(jq -r .phase "$STATUS_WSL")"
       if [[ "$phase" == complete ]]; then
         jq '{phase,active_attention,snapshot_windows,before_free_bytes,after_free_bytes,
-          reclaimed_bytes,vhdx_reduced_bytes,verify_output,verify_exit}' "$STATUS_WSL"
+          reclaimed_bytes,vhdx_reduced_bytes,web_sessions_before,web_sessions_missing_in_snapshot,verify_output,verify_exit}' "$STATUS_WSL"
         exit 0
       fi
       if [[ "$phase" == failed ]]; then

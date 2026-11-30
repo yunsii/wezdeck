@@ -67,7 +67,7 @@ printf '{"type":"session_meta","payload":{"id":"%s","cwd":"%s"}}\n' "$history_si
 shell_window="$(tmux new-window -d -P -F '#{window_id}' -t "$session:" -n linked-shell -c "$TEST_ROOT/linked" 'exec bash')"
 tmux_worktree_set_window_metadata "$shell_window" managed_primary "$TEST_ROOT/linked" linked-shell 'exec bash' managed_two_pane
 shell_pane="$(tmux list-panes -t "$shell_window" -F '#{pane_id}' | head -n 1)"
-tmux set-option -p -t "$shell_pane" @wezterm_pane_role agent-cli:codex
+tmux set-option -p -t "$shell_pane" @wezterm_pane_role agent-cli:grok
 agent_session_pin_put "$TEST_ROOT/linked" primary stale-shared-sid codex
 tmux_test_assert_eq '' "$(agent_session_pin_get "$TEST_ROOT/linked" primary "$shell_pane")" \
   'a third window must not inherit an ambiguous legacy cwd pin'
@@ -88,6 +88,7 @@ tmux set-option -p -t "$duplicate_pane" @wezterm_pane_role agent-cli:claude_kimi
 agent_session_pin_pane "$duplicate_pane" "$kimi_sid" claude "$TEST_ROOT/linked"
 tmux select-window -t "$second"
 tmux new-session -d -s wezdeck_recovered_example -n recovered -c "$TEST_ROOT/linked" 'exec sleep 300'
+tmux new-session -d -s worktree_task_task_example -n task -c "$TEST_ROOT/linked" 'exec sleep 300'
 agent_session_pin_put "$TEST_ROOT/linked" primary sid-cold codex
 printf '%s\n' '{"version":1,"rev":1,"entries":{"sid-cold":{"session_id":"sid-cold","status":"running","ts":1234,"turn_started":1234,"tmux_pane":"%999"}},"recent":[]}' \
   > "$WEZDECK_ATTENTION_STATE_PATH"
@@ -118,7 +119,7 @@ tmux_test_assert_eq agent "$(jq -r '.sessions[0].windows[] | select(.name == "li
   'verified shell conversation restarts as an interactive agent'
 tmux_test_assert_eq claude_kimi "$(jq -r '.sessions[0].windows[] | select(.name == "linked-kimi") | .panes[0].history_profile' "$WEZDECK_TMUX_SESSIONS_FILE")" \
   'shell snapshot retains its Claude backend variant'
-tmux_test_assert_eq 2 "$(jq '.sessions | length' "$WEZDECK_TMUX_SESSIONS_FILE")" 'snapshot must include manually recovered project session'
+tmux_test_assert_eq 3 "$(jq '.sessions | length' "$WEZDECK_TMUX_SESSIONS_FILE")" 'snapshot must include recovered and Web-created project sessions'
 activation="$(bash "$persist" activate)"
 [[ "$activation" == *'activated=2 '* ]] || {
   printf 'expected two existing shell agents to resume: %s\n' "$activation" >&2
@@ -136,6 +137,7 @@ bash "$persist" save
 tmux_test_assert_eq "$snapshot_before" "$(sha256sum "$WEZDECK_TMUX_SESSIONS_FILE")" 'missing tmux server must preserve snapshot'
 printf '%s\n' '{"disabled":true}' > "$HOME/.config/wezdeck/agent-profiles/claude_kimi.json"
 bash "$persist" restore
+tmux has-session -t =worktree_task_task_example
 
 tmux_test_assert_eq 6 "$(tmux list-windows -t "$session" -F '#{window_id}' | wc -l)" 'restore must recreate all windows'
 restored_other="$(tmux list-panes -t "$session:linked-debug" -F '#{pane_id}' | head -n 1)"

@@ -51,8 +51,12 @@ hands compaction to a Windows PowerShell worker. The worker checks that the
 VHDX matches the distro's Windows registry path before WSL stops, then
 compacts, starts `WezDeck WSL Keepalive`, and waits for the tmux restore,
 systemd relay, authenticated `/relay/health` host connection, Windows Runtime
-and the Web session-list response. If ordinary sessions were listed before
-compaction, verification also requires at least one ordinary session afterward. Its progress
+and all Web session IDs captured before stopping. Sessions that had a pane
+must regain a pane. `--restart-only` exercises this workflow by terminating
+and restarting just the selected distro, with no cache cleanup, TRIM or
+compaction. Before terminating it, the worker checks that the snapshot
+contains the IDs of Web sessions that have panes. `--smoke` reports this
+comparison as `web_sessions_missing_in_snapshot` while leaving WSL running. Its progress
 and before/after byte counts stay on NTFS at
 `%LOCALAPPDATA%\wezterm-runtime\state\disk-reclaim\status.json`, readable
 after WSL restarts. `scripts/dev/wsl-reclaim-restart.sh --status` reads it:

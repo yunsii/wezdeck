@@ -12,59 +12,151 @@ if (-not (Test-Path -LiteralPath $ensure -PathType Leaf)) {
 }
 
 $user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
-$powershell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User $user
 $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
-
-$wslTaskName = 'WezDeck WSL Keepalive'
-if (-not (Get-ScheduledTask -TaskName $wslTaskName -ErrorAction SilentlyContinue)) {
-  $wslCommand = '$p = Start-Process -FilePath wsl.exe -ArgumentList ''--distribution ' +
-    $Distro.Replace("'", "''") +
-    ' --exec /bin/sleep infinity'' -WindowStyle Hidden -Wait -PassThru; exit $p.ExitCode'
-  $encodedWslCommand = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($wslCommand))
-  $wslAction = New-ScheduledTaskAction -Execute $powershell -Argument "-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand $encodedWslCommand"
-  $wslSettings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
-  Register-ScheduledTask -TaskName $wslTaskName -Action $wslAction -Trigger $trigger -Principal $principal -Settings $wslSettings -Description 'Keep the WezDeck WSL distribution running without a WezTerm window.' | Out-Null
+$root = Join-Path $env:LOCALAPPDATA 'wezterm-runtime\watchdog'
+New-Item -ItemType Directory -Path $root -Force | Out-Null
+$source = Join-Path $PSScriptRoot 'WezDeckBackgroundProcess.cs'
+$version = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.Substring(0,16)
+$launcher = Join-Path $root "wezdeck-background-$version.exe"
+if (-not (Test-Path -LiteralPath $launcher)) {
+  $temp = Join-Path $root "build-$PID.exe"
+  try {
+    Add-Type -Path $source -OutputAssembly $temp -OutputType WindowsApplication
+    Move-Item -LiteralPath $temp -Destination $launcher
+  } finally {
+    Remove-Item -LiteralPath $temp -ErrorAction SilentlyContinue
+  }
 }
-$watchdog = @'
+
+if ($Distro -notmatch '\A[A-Za-z0-9_.-]+\z') { throw 'Invalid WSL distribution name' }
+$wslTaskName = 'WezDeck WSL Keepalive'
+$wslAction = New-ScheduledTaskAction -Execute $launcher -Argument "keepalive $Distro" -WorkingDirectory $env:SystemRoot
+$existing = Get-ScheduledTask -TaskName $wslTaskName -ErrorAction SilentlyContinue
+if ($existing) {
+  Set-ScheduledTask -TaskName $wslTaskName -Action $wslAction | Out-Null
+} else {
+  $wslSettings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+  Register-ScheduledTask -TaskName $wslTaskName -Action $wslAction -Trigger $trigger -Principal $principal -Settings $wslSettings -Description 'Keep the WezDeck WSL distribution running without a terminal.' | Out-Null
+}
+$watchdog = '$distro = ' + "'" + $Distro + "'" + [Environment]::NewLine + @'
 $ErrorActionPreference = 'Stop'
 $state = Join-Path $env:LOCALAPPDATA 'wezterm-runtime\state'
 $reclaim = Join-Path $state 'disk-reclaim\status.json'
 $suppress = Join-Path $state 'wsl-heal\suppress-until'
-$now = [DateTimeOffset]::Now
-$reclaimFile = Get-Item -LiteralPath $reclaim -ErrorAction SilentlyContinue
-if ($reclaimFile -and ($now.UtcDateTime - $reclaimFile.LastWriteTimeUtc).TotalMinutes -lt 2) {
-  $maintenance = Get-Content -LiteralPath $reclaim -Raw -Encoding UTF8 | ConvertFrom-Json
-  if ($maintenance.phase -eq 'compacting' -and ($now - [DateTimeOffset]$maintenance.updated_at).TotalMinutes -lt 2) {
-    exit 0
+function Test-Maintenance {
+  $now = [DateTimeOffset]::Now
+  $reclaimFile = Get-Item -LiteralPath $reclaim -ErrorAction SilentlyContinue
+  if ($reclaimFile -and ($now.UtcDateTime - $reclaimFile.LastWriteTimeUtc).TotalMinutes -lt 2) {
+    $maintenance = Get-Content -LiteralPath $reclaim -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($maintenance.phase -eq 'compacting' -and ($now - [DateTimeOffset]$maintenance.updated_at).TotalMinutes -lt 2) {
+      return $true
+    }
   }
-}
-if (Test-Path -LiteralPath $suppress) {
-  $value = (Get-Content -LiteralPath $suppress -Raw).Trim()
-  $epoch = 0L
-  $until = [DateTimeOffset]::MinValue
-  if ([long]::TryParse($value, [ref]$epoch)) {
-    if ($epoch -gt $now.ToUnixTimeMilliseconds()) { exit 0 }
-  } elseif ([DateTimeOffset]::TryParse($value, [ref]$until) -and $until -gt $now) {
-    exit 0
+  if (Test-Path -LiteralPath $suppress) {
+    $value = (Get-Content -LiteralPath $suppress -Raw).Trim()
+    $epoch = 0L
+    $until = [DateTimeOffset]::MinValue
+    if ([long]::TryParse($value, [ref]$epoch)) {
+      if ($epoch -gt $now.ToUnixTimeMilliseconds()) { return $true }
+    } elseif ([DateTimeOffset]::TryParse($value, [ref]$until) -and $until -gt $now) {
+      return $true
+    }
   }
+  return $false
 }
-if ((Get-ScheduledTask -TaskName 'WezDeck WSL Keepalive').State -eq 'Ready') {
-  Start-ScheduledTask -TaskName 'WezDeck WSL Keepalive'
+function Get-RuntimeReady {
+  try {
+    return (Invoke-RestMethod 'http://127.0.0.1:35791/api/v1/health' -TimeoutSec 4).ready -eq $true
+  } catch { return $false }
 }
-try {
-  $health = Invoke-RestMethod 'http://127.0.0.1:35791/api/v1/health' -TimeoutSec 4
-  if ($health.ready -eq $true) { exit 0 }
-} catch {
-  # The ensure script records failures and checks the current helper PID.
+function Write-Check([string]$message) {
+  $path = Join-Path $env:LOCALAPPDATA 'wezterm-runtime\watchdog\health.log'
+  if ((Test-Path -LiteralPath $path) -and (Get-Item -LiteralPath $path).Length -ge 1MB) {
+    Move-Item -LiteralPath $path -Destination "$path.1" -Force
+  }
+  Add-Content -LiteralPath $path -Encoding UTF8 -Value "$([DateTimeOffset]::Now.ToString('o')) category=wsl_watchdog $message"
 }
-& (Join-Path $env:USERPROFILE '.wezterm-x\scripts\ensure-wezdeck-runtime.ps1')
-$health = Invoke-RestMethod 'http://127.0.0.1:35791/api/v1/health' -TimeoutSec 4
-if ($health.ready -ne $true) { throw 'WezDeck Runtime health check failed' }
+function Get-RunningDistro {
+  $start = New-Object Diagnostics.ProcessStartInfo
+  $start.FileName = Join-Path ([Environment]::SystemDirectory) 'wsl.exe'
+  $start.Arguments = '--list --running --quiet'
+  $start.UseShellExecute = $false
+  $start.CreateNoWindow = $true
+  $start.RedirectStandardOutput = $true
+  $start.RedirectStandardError = $true
+  $process = [Diagnostics.Process]::Start($start)
+  try {
+    $stdout = $process.StandardOutput.ReadToEndAsync()
+    $stderr = $process.StandardError.ReadToEndAsync()
+    if (!$process.WaitForExit(5000)) {
+      $process.Kill()
+      throw 'WSL status query timed out'
+    }
+    $names = (($stdout.Result -replace '\x00|\uFEFF', '') -split '\r?\n').Trim()
+    if ($process.ExitCode -ne 0) { return 'unknown' }
+    return $names -contains $distro
+  } finally { $process.Dispose() }
+}
+function Invoke-EnsureRuntime {
+  # The existing ensure script uses exit, so invoke a separate console-free child.
+  $ensure = Join-Path $env:USERPROFILE '.wezterm-x\scripts\ensure-wezdeck-runtime.ps1'
+  $start = New-Object Diagnostics.ProcessStartInfo
+  $start.FileName = Join-Path $PSHOME 'powershell.exe'
+  $start.Arguments = '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + $ensure + '"'
+  $start.UseShellExecute = $false
+  $start.CreateNoWindow = $true
+  $process = [Diagnostics.Process]::Start($start)
+  try {
+    if (!$process.WaitForExit(20000)) {
+      $process.Kill()
+      throw 'Runtime ensure timed out'
+    }
+    if ($process.ExitCode -ne 0) { throw "Runtime ensure exited $($process.ExitCode)" }
+  } finally { $process.Dispose() }
+}
+
+$runtimeMisses = 0
+$wslMisses = 0
+$lastRepair = [DateTimeOffset]::MinValue
+while (Get-Process -Id ([int]$env:WEZDECK_WATCH_PARENT_PID) -ErrorAction SilentlyContinue) {
+  $timer = [Diagnostics.Stopwatch]::StartNew()
+  try {
+    if (Test-Maintenance) {
+      $runtimeMisses = $wslMisses = 0
+      Write-Check 'outcome=paused'
+    } else {
+      $ready = Get-RuntimeReady
+      $distroRunning = Get-RunningDistro
+      $keepalive = (Get-ScheduledTask -TaskName 'WezDeck WSL Keepalive').State
+      if ($ready) { $runtimeMisses = 0 } else { $runtimeMisses++ }
+      if ($keepalive -eq 'Ready') { $wslMisses++ } else { $wslMisses = 0 }
+      Write-Check "outcome=checked runtime_ready=$ready wsl_running=$distroRunning keepalive=$keepalive elapsed_ms=$($timer.ElapsedMilliseconds)"
+      if (([DateTimeOffset]::Now - $lastRepair).TotalMinutes -ge 2 -and ($wslMisses -ge 2 -or $runtimeMisses -ge 2) -and !(Test-Maintenance)) {
+        $lastRepair = [DateTimeOffset]::Now
+        if ($wslMisses -ge 2 -and (Get-ScheduledTask -TaskName 'WezDeck WSL Keepalive').State -eq 'Ready') {
+          Start-ScheduledTask -TaskName 'WezDeck WSL Keepalive'
+          Write-Check 'outcome=keepalive_start_requested'
+        }
+        if ($runtimeMisses -ge 2) {
+          Invoke-EnsureRuntime
+          Write-Check "outcome=runtime_rechecked runtime_ready=$(Get-RuntimeReady)"
+        }
+      }
+    }
+  } catch {
+    Write-Check ('outcome=error detail=' + ($_.Exception.Message -replace '\s+', ' '))
+  }
+  Start-Sleep -Milliseconds ([Math]::Max(1000, 60000 - $timer.ElapsedMilliseconds))
+}
 '@
-$encodedWatchdog = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($watchdog))
-$action = New-ScheduledTaskAction -Execute $powershell -Argument "-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand $encodedWatchdog" -WorkingDirectory $env:SystemRoot
-$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 1) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
-Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Description 'Start and check WezDeck Runtime and WSL Keepalive at user login.' -Force | Out-Null
+$script = Join-Path $root 'watch.ps1'
+[IO.File]::WriteAllText($script, $watchdog)
+$action = New-ScheduledTaskAction -Execute $launcher -Argument ('watch "' + $script + '"') -WorkingDirectory $env:SystemRoot
+$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
+if ((Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue).State -eq 'Running') {
+  Stop-ScheduledTask -TaskName $TaskName
+}
+Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Description 'Monitor WezDeck Runtime and WSL Keepalive without a terminal.' -Force | Out-Null
 Start-ScheduledTask -TaskName $TaskName
 Write-Output "$TaskName and $wslTaskName ready for $user"

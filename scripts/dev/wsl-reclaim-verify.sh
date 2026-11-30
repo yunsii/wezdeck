@@ -11,7 +11,7 @@ check() {
     return 1
   fi
 }
-check relay systemctl --user is-active --quiet wezdeck-relay.service
+check relay systemctl --user is-active --quiet wezdeck-relay.service wezdeck-relay-next.service
 check otel systemctl --user is-active --quiet wezdeck-otel.service
 check disk_guard systemctl --user is-active --quiet wezterm-disk-guard.timer
 check tmux_restore_enabled systemctl --user is-enabled --quiet wezdeck-tmux-restore.service

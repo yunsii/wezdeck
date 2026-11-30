@@ -10,10 +10,12 @@ param(
   [string]$StartSignalPath,
   [int]$ActiveAttention = 0,
   [int]$SnapshotWindows = 0,
+  [string]$SnapshotIds = "[]",
   [string]$TaskId = '',
   [string]$TargetDevice = '',
   [switch]$TrimGuest,
   [switch]$Simulate,
+  [switch]$RestartOnly,
   [switch]$PreflightOnly
 )
 $ErrorActionPreference = 'Stop'
@@ -72,8 +74,7 @@ function Read-WebSessionList {
   if ($health.ready -ne $true) { throw 'Windows Runtime not ready' }
   $list = Invoke-RestMethod "$base/remote/sessions" -TimeoutSec 8
   if ($list.ok -ne $true -or $null -eq $list.sessions) { throw 'Web session list unavailable' }
-  $ordinary = @($list.sessions | Where-Object { $_ -and -not $_.pinned_at })
-  return $ordinary.Count
+  return @($list.sessions | Where-Object { $_.id })
 }
 function Test-Recovery {
   $verify = Invoke-Wsl @('--distribution', $Distro, '--user', $WslUser, '--exec', '/bin/bash', $VerifyScript, $WebOrigin)
@@ -81,9 +82,16 @@ function Test-Recovery {
   $status.verify_exit = $verify.Exit
   if ($verify.Exit -ne 0) { return $false }
   try {
-    $status.web_sessions_ordinary = Read-WebSessionList
-    if ($status.web_sessions_before -gt 0 -and $status.web_sessions_ordinary -eq 0) {
-      throw 'Web session list lost all ordinary sessions'
+    $sessions = @(Read-WebSessionList)
+    $status.web_sessions_ordinary = @($sessions | Where-Object { -not $_.pinned_at }).Count
+    $present = @{}
+    foreach ($session in $sessions) { $present[[string]$session.id] = $session }
+    $status.web_sessions_missing = @($status.web_sessions_before | Where-Object {
+      $current = $present[[string]$_]
+      !$current -or ($liveSessionIds.ContainsKey([string]$_) -and !$current.tmux_pane)
+    } | Where-Object { $_ })
+    if ($status.web_sessions_missing.Count) {
+      throw "Web sessions missing or unbound: $($status.web_sessions_missing -join ', ')"
     }
   } catch {
     $status.verify_output += "`nweb_sessions=failed: $($_.Exception.Message)"
@@ -123,6 +131,18 @@ try {
     $status.trim_exit = $trim.Exit
     if ($trim.Exit -ne 0) { throw "WSL fstrim failed: $($trim.Exit)" }
   }
+  $baseline = @(Read-WebSessionList)
+  $status.web_sessions_before = @($baseline | ForEach-Object { $_.id } | Sort-Object -Unique)
+  $liveSessionIds = @{}
+  foreach ($session in $baseline) {
+    if ($session.tmux_pane) { $liveSessionIds[[string]$session.id] = $true }
+  }
+  $savedIds = ConvertFrom-Json -InputObject $SnapshotIds
+  $status.web_sessions_missing_in_snapshot = @($liveSessionIds.Keys | Where-Object { $_ -notin $savedIds } | Sort-Object)
+  Publish
+  if ($RestartOnly -and !$Simulate -and $status.web_sessions_missing_in_snapshot.Count) {
+    throw "Live Web sessions missing from tmux snapshot: $($status.web_sessions_missing_in_snapshot -join ', ')"
+  }
   if ($Simulate) {
     $status.phase = 'verifying'; Publish
     if (-not (Test-Recovery)) { throw 'smoke verification failed' }
@@ -133,50 +153,50 @@ try {
     $status.phase = 'complete'; Publish
     exit 0
   }
-  try {
-    $status.web_sessions_before = Read-WebSessionList
-  } catch {
-    $status.web_sessions_before_error = $_.Exception.Message
-  }
   # Give the caller time to print the handoff result and exit WSL.
   Start-Sleep -Seconds 5
   $status.phase = 'compacting'; Publish
   $stopAttempted = $true
-  $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
-  $startInfo.FileName = Join-Path $env:SystemRoot 'System32\wsl.exe'
-  $startInfo.Arguments = "--manage $Distro --compact"
-  $startInfo.WorkingDirectory = $env:SystemRoot
-  $startInfo.UseShellExecute = $false
-  $startInfo.CreateNoWindow = $true
-  $startInfo.RedirectStandardOutput = $true
-  $startInfo.RedirectStandardError = $true
-  $compact = [System.Diagnostics.Process]::new()
-  $compact.StartInfo = $startInfo
-  if (-not $compact.Start()) { throw 'WSL compact process did not start' }
-  $stdout = $compact.StandardOutput.ReadToEndAsync()
-  $stderr = $compact.StandardError.ReadToEndAsync()
-  $compactStarted = Get-Date
-  while (-not $compact.WaitForExit(2000)) {
-    $status.compact_elapsed_seconds = [math]::Round(((Get-Date) - $compactStarted).TotalSeconds, 1)
-    try {
-      $status.after_vhdx_bytes = (Get-Item -LiteralPath $Vhdx).Length
-      $status.after_free_bytes = (Get-PSDrive -Name $drive).Free
-      $status.vhdx_reduced_bytes = $status.before_vhdx_bytes - $status.after_vhdx_bytes
-      $status.reclaimed_bytes = $status.after_free_bytes - $status.before_free_bytes
-    } catch {
-      $status.measure_error = $_.Exception.Message
+  if ($RestartOnly) {
+    $stop = Invoke-Wsl @('--terminate', $Distro)
+    if ($stop.Exit -ne 0) { throw "WSL terminate failed: $($stop.Output)" }
+  } else {
+    $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
+    $startInfo.FileName = Join-Path $env:SystemRoot 'System32\wsl.exe'
+    $startInfo.Arguments = "--manage $Distro --compact"
+    $startInfo.WorkingDirectory = $env:SystemRoot
+    $startInfo.UseShellExecute = $false
+    $startInfo.CreateNoWindow = $true
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+    $compact = [System.Diagnostics.Process]::new()
+    $compact.StartInfo = $startInfo
+    if (-not $compact.Start()) { throw 'WSL compact process did not start' }
+    $stdout = $compact.StandardOutput.ReadToEndAsync()
+    $stderr = $compact.StandardError.ReadToEndAsync()
+    $compactStarted = Get-Date
+    while (-not $compact.WaitForExit(2000)) {
+      $status.compact_elapsed_seconds = [math]::Round(((Get-Date) - $compactStarted).TotalSeconds, 1)
+      try {
+        $status.after_vhdx_bytes = (Get-Item -LiteralPath $Vhdx).Length
+        $status.after_free_bytes = (Get-PSDrive -Name $drive).Free
+        $status.vhdx_reduced_bytes = $status.before_vhdx_bytes - $status.after_vhdx_bytes
+        $status.reclaimed_bytes = $status.after_free_bytes - $status.before_free_bytes
+      } catch {
+        $status.measure_error = $_.Exception.Message
+      }
+      Publish
     }
-    Publish
+    $compact.WaitForExit()
+    $status.compact_output = ($stdout.Result + $stderr.Result).Trim()
+    $status.compact_exit = $compact.ExitCode
+    $status.compact_elapsed_seconds = [math]::Round(((Get-Date) - $compactStarted).TotalSeconds, 1)
+    $status.after_free_bytes = (Get-PSDrive -Name $drive).Free
+    $status.after_vhdx_bytes = (Get-Item -LiteralPath $Vhdx).Length
+    $status.reclaimed_bytes = $status.after_free_bytes - $status.before_free_bytes
+    $status.vhdx_reduced_bytes = $status.before_vhdx_bytes - $status.after_vhdx_bytes
+    if ($compact.ExitCode -ne 0) { throw "WSL compact failed: $($compact.ExitCode)" }
   }
-  $compact.WaitForExit()
-  $status.compact_output = ($stdout.Result + $stderr.Result).Trim()
-  $status.compact_exit = $compact.ExitCode
-  $status.compact_elapsed_seconds = [math]::Round(((Get-Date) - $compactStarted).TotalSeconds, 1)
-  $status.after_free_bytes = (Get-PSDrive -Name $drive).Free
-  $status.after_vhdx_bytes = (Get-Item -LiteralPath $Vhdx).Length
-  $status.reclaimed_bytes = $status.after_free_bytes - $status.before_free_bytes
-  $status.vhdx_reduced_bytes = $status.before_vhdx_bytes - $status.after_vhdx_bytes
-  if ($compact.ExitCode -ne 0) { throw "WSL compact failed: $($compact.ExitCode)" }
   $status.phase = 'restarting'; Publish
 
   $task = Get-ScheduledTask -TaskName $KeepaliveTask -ErrorAction SilentlyContinue
@@ -192,6 +212,8 @@ try {
   if (-not $healthy) { throw 'WSL services or Web session list did not recover within 4 minutes' }
   $status.keepalive_state = (Get-ScheduledTask -TaskName $KeepaliveTask).State.ToString()
   if ($status.keepalive_state -ne 'Running') { throw 'WSL keepalive task did not remain running' }
+  $status.after_free_bytes = (Get-PSDrive -Name $drive).Free
+  $status.after_vhdx_bytes = (Get-Item -LiteralPath $Vhdx).Length
   $status.phase = 'complete'; Publish
 } catch {
   $originalError = $_.Exception.Message

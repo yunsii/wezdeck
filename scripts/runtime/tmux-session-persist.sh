@@ -151,6 +151,14 @@ snapshot_pane() {
       history_profile="${role#agent-cli:}"
       history_agent="$(agent_session_normalize_agent "$history_profile" 2>/dev/null || true)"
       sid="$(tmux show-options -p -v -q -t "$pane" @wezterm_agent_session_id 2>/dev/null || true)"
+      # A profile switch can leave the previous Codex ID on a shell.
+      # Require its transcript in this same worktree before using that ID.
+      if [[ "$history_agent" != codex ]] && agent_session_id_usable "$sid" \
+        && [[ ! -e "$ATTENTION_FILE.closed-sessions/$sid" ]] \
+        && shell_transcript_exists "$root" "$sid" codex codex; then
+        history_agent=codex
+        history_profile=codex
+      fi
       if [[ "$debug_unavailable" == 1 && -n "$history_agent" ]] && ! agent_session_id_usable "$sid"; then
         sid=""
         profile="$history_profile"
@@ -186,7 +194,7 @@ save_snapshot() {
     role="$(tmux show-options -v -t "$session" @wezterm_session_role 2>/dev/null || true)"
     if [[ "$role" != managed ]]; then
       case "$session" in
-        wezterm_*|wezdeck_recovered_*) ;;
+        wezterm_*|wezdeck_recovered_*|worktree_task_task_*) ;;
         *) continue ;;
       esac
     fi
@@ -357,7 +365,7 @@ restore_snapshot() {
     if tmux has-session -t "=$session" 2>/dev/null; then
       if [[ "$(tmux_worktree_session_metadata "$session" @wezterm_session_role)" != managed ]]; then
         case "$session" in
-          wezterm_*|wezdeck_recovered_*) tmux_worktree_set_session_metadata "$session" "$workspace" managed ;;
+          wezterm_*|wezdeck_recovered_*|worktree_task_task_*) tmux_worktree_set_session_metadata "$session" "$workspace" managed ;;
           *)
             runtime_log_warn tmux_persist 'session name occupied by unmanaged session' "session_name=$session"
             ((skipped += 1))
