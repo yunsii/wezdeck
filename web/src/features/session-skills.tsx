@@ -159,6 +159,18 @@ export function CompletionList({
                     query={query}
                   />
                 </span>
+                {item.contact?.defaultName &&
+                item.contact.defaultName !== item.name ? (
+                  <span
+                    data-contact-default-name
+                    className="min-w-0 text-meta break-words text-brand-muted"
+                  >
+                    <MatchHighlight
+                      text={item.contact.defaultName}
+                      query={query}
+                    />
+                  </span>
+                ) : null}
                 {item.contact?.department ? (
                   <span
                     data-contact-department

@@ -23,6 +23,13 @@ import {
 } from './skill-complete'
 import type { Completion, SkillsReply } from './skill-complete'
 
+type ContactCandidate = {
+  name: string
+  default_name?: string
+  email?: string
+  department?: string
+}
+
 /**
  * Native `/` or `$` completion and Web `@` suggestions. The list shows while the
  * caret is in a trigger token (skill-complete.ts completionQuery) and Esc
@@ -33,7 +40,7 @@ export function useSkillCompletion(
   session: { agent?: string; skills_rev?: string } | undefined,
   /** 交互调试: this list instead of reading the host */
   sample?: SkillsReply,
-  sampleContacts?: Array<{ name: string; email?: string; department?: string }>,
+  sampleContacts?: Array<ContactCandidate>,
 ) {
   // "agent" is the reply's placeholder while the agent is unknown
   const agent =
@@ -64,7 +71,7 @@ export function useSkillCompletion(
   const webQuery = webToken?.query.trim() ?? ''
   const [contactState, setContactState] = useState<{
     query: string
-    items: Array<{ name: string; email?: string; department?: string }>
+    items: Array<ContactCandidate>
     error?: boolean
   }>({ query: '', items: [] })
   useEffect(() => {
@@ -76,11 +83,7 @@ export function useSkillCompletion(
         .then((response) => {
           if (!live) return
           const result = response as {
-            items?: Array<{
-              name: string
-              email?: string
-              department?: string
-            }>
+            items?: Array<ContactCandidate>
           }
           setContactState({ query: search, items: result.items ?? [] })
         })
@@ -100,8 +103,14 @@ export function useSkillCompletion(
     insert: `@${item.name}`,
     display: `@${item.name}`,
     name: item.name,
-    description: [item.department, item.email].filter(Boolean).join(' · '),
-    contact: { department: item.department, email: item.email },
+    description: [item.default_name, item.department, item.email]
+      .filter(Boolean)
+      .join(' · '),
+    contact: {
+      defaultName: item.default_name,
+      department: item.department,
+      email: item.email,
+    },
     kind: 'contact' as const,
   }))
   const tokenId = token
@@ -112,7 +121,7 @@ export function useSkillCompletion(
       ? webMode
         ? [
             ...matchCompletions(webEntries, token.query, 5),
-            ...matchCompletions(contactEntries, token.query, 5),
+            ...contactEntries.slice(0, 5),
           ]
         : matchCompletions(entries, token.query)
       : []

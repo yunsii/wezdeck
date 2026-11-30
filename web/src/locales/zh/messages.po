@@ -2895,7 +2895,7 @@ msgstr "正在加载 WSL 任务…"
 #: src/features/session-global-search-results.tsx:118
 #: src/features/session-header.tsx:291
 #: src/features/session-skeleton.tsx:20
-#: src/features/session-skills.tsx:292
+#: src/features/session-skills.tsx:304
 #: src/features/session-worktree-manager.tsx:382
 #: src/features/tickets-view.tsx:251
 msgid "Loading…"
@@ -3018,7 +3018,7 @@ msgstr "最大上下文"
 msgid "May stop to ask you:"
 msgstr "可能停下来问你："
 
-#: src/features/session-skills.tsx:207
+#: src/features/session-skills.tsx:219
 msgid "Members unavailable"
 msgstr "暂时无法查询成员"
 
@@ -3557,7 +3557,7 @@ msgid "Nothing is waiting on you. Replies and failed runs show up here."
 msgstr "现在没有等你处理的工单。需要你回复或运行失败的会出现在这里。"
 
 #: src/features/session-new-panels.tsx:172
-#: src/features/session-skills.tsx:295
+#: src/features/session-skills.tsx:307
 #: src/features/session-worktree-manager.tsx:401
 msgid "Nothing matches"
 msgstr "没有匹配项"
@@ -4901,7 +4901,7 @@ msgstr "搜索外链"
 msgid "Search links…"
 msgstr "搜索外链…"
 
-#: src/features/session-skills.tsx:285
+#: src/features/session-skills.tsx:297
 msgid "Search name or description"
 msgstr "搜索名称或描述"
 
@@ -4921,7 +4921,7 @@ msgstr "搜索结果"
 msgid "Search sessions"
 msgstr "搜索会话"
 
-#: src/features/session-skills.tsx:286
+#: src/features/session-skills.tsx:298
 msgid "Search skills"
 msgstr "搜索能力"
 
@@ -4930,7 +4930,7 @@ msgstr "搜索能力"
 msgid "Search worktrees"
 msgstr "搜索工作树"
 
-#: src/features/session-skills.tsx:207
+#: src/features/session-skills.tsx:219
 msgid "Searching members…"
 msgstr "正在查询成员…"
 
@@ -5226,15 +5226,15 @@ msgstr "大小"
 
 #: src/features/session-composer-tools.tsx:166
 #: src/features/session-skills.tsx:132
-#: src/features/session-skills.tsx:234
+#: src/features/session-skills.tsx:246
 msgid "Skills"
 msgstr "能力"
 
-#: src/features/session-skills.tsx:272
+#: src/features/session-skills.tsx:284
 msgid "Skills · {count}"
 msgstr "能力 · {count}"
 
-#: src/features/session-skills.tsx:229
+#: src/features/session-skills.tsx:241
 msgid "Skills this agent was given"
 msgstr "这个 agent 加载的能力"
 
@@ -5740,7 +5740,7 @@ msgstr "主题"
 msgid "Thinking"
 msgstr "思考"
 
-#: src/features/session-skills.tsx:295
+#: src/features/session-skills.tsx:307
 msgid "This agent lists no skills yet"
 msgstr "这个 agent 还没有列出能力"
 
@@ -6523,7 +6523,7 @@ msgstr "终端画面"
 #~ msgid "What this session's agent was given, read from its own record. Tap one to put it in the message; type {trigger} in the message to complete."
 #~ msgstr "这个会话的 agent 实际加载的能力，读自它自己的记录。点一项放进消息；在输入框里输入 {trigger} 可补全。"
 
-#: src/features/session-skills.tsx:279
+#: src/features/session-skills.tsx:291
 msgid "What this session's agent was given, read from its own record. Tap one to put it in the message; type @ in the message to find a skill."
 msgstr "这个会话的 agent 实际加载的能力。点选后可放入消息；输入 @ 可查找能力。"
 

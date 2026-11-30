@@ -32,7 +32,7 @@ export type Completion = {
   display?: string
   name: string
   description?: string
-  contact?: { department?: string; email?: string }
+  contact?: { defaultName?: string; department?: string; email?: string }
   /** a skill's origin, or `command` for a CLI command */
   kind: SkillOrigin | 'command'
 }

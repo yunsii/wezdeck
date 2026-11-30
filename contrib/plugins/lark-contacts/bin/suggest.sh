@@ -39,13 +39,14 @@ details="$(lark-cli api GET /open-apis/contact/v3/users/batch \
 jq -cn --argjson primary "$raw" --argjson details "$details" '
   if $primary.ok != true or $details.ok != true then {ok:false}
   else
-    ($details.data.items // [] | map({key:.open_id, value:{name:(if (.en_name // "") != "" then .en_name else (.name // "") end)}}) | from_entries) as $names
+    ($details.data.items // [] | map({key:.open_id, value:{name:(if (.en_name // "") != "" then .en_name else (.name // "") end), default_name:(.name // "")}}) | from_entries) as $names
     | {ok:true, items: [($primary.data.users // [])[] |
         . as $user
         | ($names[.open_id].name // "") as $name
         | select($name != "" and ($name | startswith("ou_") | not))
         | {
             name: $name,
+            default_name: ($names[.open_id].default_name // ""),
             email: (if ($user.enterprise_email // "") != "" then $user.enterprise_email else ($user.email // "") end),
             department: ($user.department // "")
           }

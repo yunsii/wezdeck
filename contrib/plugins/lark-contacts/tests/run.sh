@@ -24,7 +24,7 @@ esac
 EOF
 chmod 700 "$tmp/lark-cli"
 actual="$(printf 'ali\n' | PATH="$tmp:$PATH" WEZDECK_REPO_ROOT="$tmp" SHELL_ENV_DIR="$tmp" WEZDECK_LARK_CONTACTS_PROFILE=owner "$plugin/bin/suggest.sh")"
-jq -e '.ok == true and (.items | length) == 2 and .items[0].name == "Alice" and .items[0].email == "alice@example.com" and .items[1].name == "张三" and (tostring | contains("ou_private") | not)' <<<"$actual" >/dev/null
+jq -e '.ok == true and (.items | length) == 2 and .items[0].name == "Alice" and .items[0].default_name == "爱丽丝" and .items[0].email == "alice@example.com" and .items[1].name == "张三" and (tostring | contains("ou_private") | not)' <<<"$actual" >/dev/null
 status="$(PATH="$tmp:$PATH" WEZDECK_REPO_ROOT="$tmp" SHELL_ENV_DIR="$tmp" WEZDECK_LARK_CONTACTS_PROFILE=owner WEZDECK_LARK_CONTACTS_EXPECTED_OPEN_ID=ou_owner "$plugin/bin/status.sh")"
 jq -e '.ok == true' <<<"$status" >/dev/null
 allow="$(printf 'device-a\n' | WEZDECK_REPO_ROOT="$tmp" SHELL_ENV_DIR="$tmp" WEZDECK_LARK_CONTACTS_DEVICE_IDS=device-a "$plugin/bin/allow.sh")"

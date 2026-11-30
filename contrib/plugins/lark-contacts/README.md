@@ -19,7 +19,8 @@ memory for 24 hours and empty results for 5 minutes, with no disk cache. The
 user, then reads the returned IDs in one batch to choose `en_name` before the
 default `name`. This detail read needs `contact:contact.base:readonly`; a
 missing scope fails the contact group instead of treating a localized Chinese
-name as English. It returns only display name, department and email. Selecting a candidate
+name as English. It returns the chosen name, default name, department and
+email for candidate display; selecting a candidate
 inserts only `@name` into the agent message; it never notifies the person.
 
 The CLI currently requires `--query` and `--user-ids` arguments, so search

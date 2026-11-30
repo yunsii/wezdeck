@@ -2895,7 +2895,7 @@ msgstr "Loading WSL tasks…"
 #: src/features/session-global-search-results.tsx:118
 #: src/features/session-header.tsx:291
 #: src/features/session-skeleton.tsx:20
-#: src/features/session-skills.tsx:292
+#: src/features/session-skills.tsx:304
 #: src/features/session-worktree-manager.tsx:382
 #: src/features/tickets-view.tsx:251
 msgid "Loading…"
@@ -3018,7 +3018,7 @@ msgstr "Max context"
 msgid "May stop to ask you:"
 msgstr "May stop to ask you:"
 
-#: src/features/session-skills.tsx:207
+#: src/features/session-skills.tsx:219
 msgid "Members unavailable"
 msgstr "Members unavailable"
 
@@ -3557,7 +3557,7 @@ msgid "Nothing is waiting on you. Replies and failed runs show up here."
 msgstr "Nothing is waiting on you. Replies and failed runs show up here."
 
 #: src/features/session-new-panels.tsx:172
-#: src/features/session-skills.tsx:295
+#: src/features/session-skills.tsx:307
 #: src/features/session-worktree-manager.tsx:401
 msgid "Nothing matches"
 msgstr "Nothing matches"
@@ -4901,7 +4901,7 @@ msgstr "Search links"
 msgid "Search links…"
 msgstr "Search links…"
 
-#: src/features/session-skills.tsx:285
+#: src/features/session-skills.tsx:297
 msgid "Search name or description"
 msgstr "Search name or description"
 
@@ -4921,7 +4921,7 @@ msgstr "Search results"
 msgid "Search sessions"
 msgstr "Search sessions"
 
-#: src/features/session-skills.tsx:286
+#: src/features/session-skills.tsx:298
 msgid "Search skills"
 msgstr "Search skills"
 
@@ -4930,7 +4930,7 @@ msgstr "Search skills"
 msgid "Search worktrees"
 msgstr "Search worktrees"
 
-#: src/features/session-skills.tsx:207
+#: src/features/session-skills.tsx:219
 msgid "Searching members…"
 msgstr "Searching members…"
 
@@ -5226,15 +5226,15 @@ msgstr "Size"
 
 #: src/features/session-composer-tools.tsx:166
 #: src/features/session-skills.tsx:132
-#: src/features/session-skills.tsx:234
+#: src/features/session-skills.tsx:246
 msgid "Skills"
 msgstr "Skills"
 
-#: src/features/session-skills.tsx:272
+#: src/features/session-skills.tsx:284
 msgid "Skills · {count}"
 msgstr "Skills · {count}"
 
-#: src/features/session-skills.tsx:229
+#: src/features/session-skills.tsx:241
 msgid "Skills this agent was given"
 msgstr "Skills this agent was given"
 
@@ -5740,7 +5740,7 @@ msgstr "Theme"
 msgid "Thinking"
 msgstr "Thinking"
 
-#: src/features/session-skills.tsx:295
+#: src/features/session-skills.tsx:307
 msgid "This agent lists no skills yet"
 msgstr "This agent lists no skills yet"
 
@@ -6523,7 +6523,7 @@ msgstr "What the terminal shows"
 #~ msgid "What this session's agent was given, read from its own record. Tap one to put it in the message; type {trigger} in the message to complete."
 #~ msgstr "What this session's agent was given, read from its own record. Tap one to put it in the message; type {trigger} in the message to complete."
 
-#: src/features/session-skills.tsx:279
+#: src/features/session-skills.tsx:291
 msgid "What this session's agent was given, read from its own record. Tap one to put it in the message; type @ in the message to find a skill."
 msgstr "What this session's agent was given, read from its own record. Tap one to put it in the message; type @ in the message to find a skill."
 

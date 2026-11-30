@@ -15,7 +15,7 @@ func TestContactSuggestCachesPluginResult(t *testing.T) {
 	tmp := t.TempDir()
 	count := filepath.Join(tmp, "count")
 	script := filepath.Join(tmp, "suggest.sh")
-	content := "#!/bin/sh\nprintf 'x\\n' >> \"$COUNT_FILE\"\nsleep 0.1\nprintf '%s\\n' '{\"ok\":true,\"items\":[{\"name\":\"Alice\",\"email\":\"alice@example.com\"}]}'\n"
+	content := "#!/bin/sh\nprintf 'x\\n' >> \"$COUNT_FILE\"\nsleep 0.1\nprintf '%s\\n' '{\"ok\":true,\"items\":[{\"name\":\"Alice\",\"default_name\":\"爱丽丝\",\"email\":\"alice@example.com\",\"open_id\":\"ou_private\"}]}'\n"
 	if err := os.WriteFile(script, []byte(content), 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -39,8 +39,13 @@ func TestContactSuggestCachesPluginResult(t *testing.T) {
 	contactSuggestCache.verifiedKey = ""
 	contactSuggestCache.Unlock()
 	args := json.RawMessage(`{"query":"ali","locale":"en_us"}`)
-	if _, err := contactSuggest(args); err != nil {
+	first, err := contactSuggest(args)
+	if err != nil {
 		t.Fatal(err)
+	}
+	public, err := json.Marshal(first)
+	if err != nil || !strings.Contains(string(public), `"default_name":"爱丽丝"`) || strings.Contains(string(public), "ou_private") {
+		t.Fatalf("contact response lost default name or exposed a private ID: %v", err)
 	}
 	if _, err := contactSuggest(args); err != nil {
 		t.Fatal(err)

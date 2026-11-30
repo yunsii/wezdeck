@@ -14,9 +14,10 @@ import (
 )
 
 type contactSuggestion struct {
-	Name       string `json:"name"`
-	Email      string `json:"email,omitempty"`
-	Department string `json:"department,omitempty"`
+	Name        string `json:"name"`
+	DefaultName string `json:"default_name,omitempty"`
+	Email       string `json:"email,omitempty"`
+	Department  string `json:"department,omitempty"`
 }
 
 type contactCacheEntry struct {

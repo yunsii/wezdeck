@@ -43,7 +43,12 @@ export const SAMPLE_SKILLS: SkillsReply = {
 }
 
 const SAMPLE_CONTACTS = [
-  { name: 'Alice', email: 'alice@example.com', department: 'Engineering' },
+  {
+    name: 'Alice',
+    default_name: '爱丽丝',
+    email: 'alice@example.com',
+    department: 'Engineering',
+  },
 ]
 
 export function SkillsDemo() {

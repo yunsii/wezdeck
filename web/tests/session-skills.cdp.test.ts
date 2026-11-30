@@ -98,6 +98,21 @@ describe('Skills and / completion', () => {
     expect(await input.inputValue()).not.toContain('alice@example.com')
   })
 
+  it('keeps a member found by default name and inserts the English name', async () => {
+    const input = page.getByTestId('skills-demo-input')
+    await input.fill('请找 @爱丽丝')
+    await input.click()
+    const list = page.getByTestId('composer-completions')
+    await list.waitFor({ timeout: 5_000 })
+    const member = list.getByRole('option').first()
+    expect(await member.innerText()).toContain('@Alice')
+    expect(
+      await member.locator('[data-contact-default-name] mark').innerText(),
+    ).toBe('爱丽丝')
+    await page.keyboard.press('Tab')
+    expect(await input.inputValue()).toBe('请找 @Alice ')
+  })
+
   it('keeps member details on one line when wide and wraps only when needed', async () => {
     const wide = await browser.newPage({
       viewport: { width: 1200, height: 800 },
