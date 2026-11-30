@@ -55,6 +55,7 @@ export function turnState({
   busy,
   status,
   statusTs,
+  interrupted,
   activity,
   now = Date.now(),
 }: {
@@ -64,10 +65,12 @@ export function turnState({
   busy: boolean
   status?: string
   statusTs?: number
+  interrupted?: boolean
   activity?: Activity
   now?: number
 }): TurnState | null {
   if (busy) return { kind: 'working', activity }
+  if (interrupted) return null
   if (status === 'waiting') return null
   if (status === undefined) {
     const sent = left.find(

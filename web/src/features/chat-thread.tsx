@@ -209,6 +209,13 @@ export function group(messages: Array<Message>) {
   return out
 }
 
+type ChatTurnStatus = {
+  /** the entry's status and its last change (ms), for the turn line */
+  status?: string
+  statusTs?: number
+  interrupted?: boolean
+}
+
 export function ChatThread({
   messages,
   start,
@@ -217,6 +224,7 @@ export function ChatThread({
   pending = [],
   status,
   statusTs,
+  interrupted,
   onBackground,
   onResend,
   onEdit,
@@ -239,9 +247,6 @@ export function ChatThread({
   pending?: Array<Pending>
   /** the TUI status line while busy (compacting, elapsed, tokens) */
   activity?: Activity
-  /** the entry's status and its last change (ms), for the turn line */
-  status?: string
-  statusTs?: number
   /** resolves transcript image refs (session.image) */
   sessionId?: string
   /** true while the first post-mount fetch is catching up from cached data */
@@ -249,12 +254,9 @@ export function ChatThread({
   /** absolute index of messages[0] in the whole transcript (pagination) */
   start: number
   busy: boolean
-}) {
-  // Messages present when the page opened — including the delta brought by
-  // the first fetch after mount when IndexedDB held a stale snapshot — render
-  // still. Later ones are revealed one at a time through `cursor` (absolute
-  // index of the first message not shown yet): a reply streams in, a user
-  // message or a run of tool calls just appears, then the next one goes.
+} & ChatTurnStatus) {
+  // Initial messages, including a stale IndexedDB cache's first refresh,
+  // render still. Later messages reveal one at a time through `cursor`.
   const end = start + messages.length
   const baseline = useRef<number | null>(null)
   const wasSyncing = useRef(syncing)
@@ -447,6 +449,7 @@ export function ChatThread({
             busy,
             status,
             statusTs,
+            interrupted,
             activity,
           }),
           effective < end,

@@ -5,6 +5,7 @@
 // covers: web/src/features/session-follow.ts web/src/styles/deck.css
 // covers: native/wezdeck-host/session_restart.go native/wezdeck-host/session_handoff.go
 // covers: native/wezdeck-host/session_interrupt.go web/src/features/session-actions.tsx
+// covers: web/src/styles/glass.css
 import { execFileSync } from 'node:child_process'
 import {
   mkdtempSync,
@@ -49,16 +50,30 @@ async function checkComposerInset(page: Page) {
         '[data-testid=composer-tools-button]',
       )
       if (!field || !button) return null
+      const form = field.closest('form')!
+      const root = document.documentElement
+      const material = root.getAttribute('data-theme-material')
+      root.setAttribute('data-theme-material', 'frosted')
+      const radius = getComputedStyle(form).borderTopLeftRadius
+      if (material === null) root.removeAttribute('data-theme-material')
+      else root.setAttribute('data-theme-material', material)
+      const bounds = form.getBoundingClientRect()
       return {
         gap:
           field.getBoundingClientRect().left +
           parseFloat(getComputedStyle(field).paddingLeft) -
           button.getBoundingClientRect().right,
         padding: parseFloat(getComputedStyle(field).paddingLeft),
+        left: bounds.left,
+        right: bounds.right,
+        radius,
       }
     })
     expect(inset?.padding).toBe(44)
     expect(inset?.gap).toBeGreaterThanOrEqual(1)
+    expect(inset?.left).toBe(0)
+    expect(inset?.right).toBe(width)
+    expect(inset?.radius).toBe('0px')
   }
 }
 

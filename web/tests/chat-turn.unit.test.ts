@@ -131,6 +131,20 @@ describe('turn line', () => {
     ).toBeNull()
   })
 
+  it('stops the stale prompt fallback after a confirmed interrupt', () => {
+    expect(
+      turnState({
+        messages: [user(10)],
+        left: [],
+        busy: false,
+        status: 'idle',
+        statusTs: t0,
+        interrupted: true,
+        now: t0 + 12_000,
+      }),
+    ).toBeNull()
+  })
+
   it('then says how long the turn took and when it ended', () => {
     expect(
       turnState({

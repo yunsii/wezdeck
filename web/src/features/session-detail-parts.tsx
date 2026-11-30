@@ -234,6 +234,7 @@ export function SessionThreadBody({
               pending={mergedPending}
               status={data?.status}
               statusTs={data?.ts}
+              interrupted={data?.interrupted}
               onBackground={toBackground(data, approved, onRun)}
               sessionId={id}
               syncing={syncing}

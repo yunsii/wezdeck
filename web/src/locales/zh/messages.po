@@ -18,7 +18,7 @@ msgctxt "list separator"
 msgid ", "
 msgstr "，"
 
-#: src/features/chat-thread.tsx:501
+#: src/features/chat-thread.tsx:504
 msgid "· summary"
 msgstr "· 摘要"
 
@@ -226,7 +226,7 @@ msgstr "{waitingCount} 待处理"
 msgid "{workers} background worker(s), at most {parallel} at once, in {stages} stage(s)"
 msgstr "起 {workers} 个后台工人，最多同时 {parallel} 个，分 {stages} 批"
 
-#: src/features/chat-turn.tsx:157
+#: src/features/chat-turn.tsx:160
 msgid "↓ {tokens} tokens"
 msgstr "↓ {tokens} tokens"
 
@@ -1217,7 +1217,7 @@ msgstr "提交"
 msgid "Compact and restart WSL"
 msgstr "压缩磁盘并重启 WSL"
 
-#: src/features/chat-turn.tsx:150
+#: src/features/chat-turn.tsx:153
 msgid "Compacting conversation"
 msgstr "正在压缩上下文"
 
@@ -1336,11 +1336,11 @@ msgstr "上下文"
 msgid "Context {usedTokens} / {limitTokens}"
 msgstr "上下文 {usedTokens} / {limitTokens}"
 
-#: src/features/chat-thread.tsx:485
+#: src/features/chat-thread.tsx:488
 msgid "Context compacted (/compact)"
 msgstr "上下文已手动压缩"
 
-#: src/features/chat-thread.tsx:486
+#: src/features/chat-thread.tsx:489
 msgid "Context compacted automatically"
 msgstr "上下文已自动压缩"
 
@@ -1889,7 +1889,7 @@ msgid "Documents"
 msgstr "文档"
 
 #: src/features/chat-tools.tsx:100
-#: src/features/chat-turn.tsx:167
+#: src/features/chat-turn.tsx:170
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-group.tsx:85
 #: src/features/session-list.tsx:87
@@ -1897,7 +1897,7 @@ msgstr "文档"
 msgid "Done"
 msgstr "已完成"
 
-#: src/features/chat-turn.tsx:168
+#: src/features/chat-turn.tsx:171
 msgid "done {when}"
 msgstr "{when} 完成"
 
@@ -5841,7 +5841,7 @@ msgstr "token 总量"
 msgid "Tokens in / cache r / cache w / out"
 msgstr "输入 / 缓存读 / 缓存写 / 输出 token"
 
-#: src/features/chat-turn.tsx:167
+#: src/features/chat-turn.tsx:170
 msgid "Took {took}"
 msgstr "用时 {took}"
 
@@ -6439,7 +6439,7 @@ msgstr "流程时间线"
 msgid "working"
 msgstr "运行中"
 
-#: src/features/chat-turn.tsx:150
+#: src/features/chat-turn.tsx:153
 #: src/features/landing-page.tsx:344
 #: src/features/session-chat-group.tsx:83
 #: src/features/session-list.tsx:89
