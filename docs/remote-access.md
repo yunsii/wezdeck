@@ -344,8 +344,9 @@ never-approved browser still read the account's usage (2026-11-24).
 serves the production build with the Worker + `HostRelay` on `:3018`
 (`vite preview`) and starts a throwaway host relay whose attention file,
 device approvals, uploads, Claude status snapshots and a private copy of the
-ticket store (new tickets / replies write only the copy; a ticket run and a
-new session's open-task-window are stand-ins) all live in a temp dir
+ticket store, sent-message outbox and deferred-message queue (new tickets /
+replies write only the copy; a ticket run and new session's open-task-window
+are stand-ins) all live in a temp dir
 (`--home` also points it at fixture transcripts); it prints the `export`
 lines the cdp tests need (`WEZDECK_TEST_ATTENTION`, `WEZDECK_TEST_DEVICES`,
 `WEZDECK_TEST_UPLOADS`). `stop` ends it; the systemd relay is never touched.

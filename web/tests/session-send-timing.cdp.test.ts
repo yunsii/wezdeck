@@ -1,5 +1,6 @@
 // covers: web/src/features/session-composer.tsx
 import { execFileSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -16,6 +17,7 @@ const repo = join(import.meta.dirname, '..', '..')
 
 describe.runIf(attention && devicesFile)('Session send timing hint', () => {
   const socket = join(mkdtempSync(join(tmpdir(), 'wd-tmux-')), 'sock')
+  const sessionId = `timing-${randomUUID()}`
   let browser: Awaited<ReturnType<typeof chromium.launch>>
 
   beforeAll(async () => {
@@ -33,8 +35,8 @@ describe.runIf(attention && devicesFile)('Session send timing hint', () => {
       attention,
       JSON.stringify({
         entries: {
-          'timing-session': {
-            session_id: 'timing-session',
+          [sessionId]: {
+            session_id: sessionId,
             tmux_socket: socket,
             tmux_session: 'timing',
             tmux_pane: pane,
@@ -71,7 +73,7 @@ describe.runIf(attention && devicesFile)('Session send timing hint', () => {
       )
       await page.getByRole('button', { name: '重新检查' }).click()
       await page.getByText(/^已获批。/).waitFor()
-      await page.goto(`${base}/zh/console/sessions/timing-session`)
+      await page.goto(`${base}/zh/console/sessions/${sessionId}`)
       await page.getByTestId('composer-tools-button').click()
       await page.getByTestId('send-timing-button').click()
       await page.getByLabel('发送时机').getByText('本轮完成后自动发送').click()

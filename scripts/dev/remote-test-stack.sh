@@ -117,6 +117,7 @@ start_relay() {
     WEZDECK_ACCESS_LEDGER="$STATE/access-ledger.json" \
     WEZDECK_SESSION_PINS="$STATE/session-pins.json" \
     WEZDECK_SENT_MESSAGES="$STATE/sent-messages.json" \
+    WEZDECK_DEFERRED_MESSAGES="$STATE/deferred-messages.json" \
     WEZDECK_HABIT_SNAPSHOT_DIR="$STATE/habit-weekly" \
     WEZDECK_WEB_INPUT_METRICS_FILE="$STATE/input-metrics.ndjson" \
     WEZDECK_HABIT_SYSTEMD_DIR="$STATE/systemd-user" \
@@ -179,9 +180,10 @@ start() {
     exit 1
   fi
   mkdir -p "$STATE/uploads" "$STATE/claude-status" "$STATE/relaylog"
-  # Each stack owns a fresh outbox. Fixed session ids in CDP fixtures must not
-  # inherit failed/pending records from an earlier run or a release retry.
+  # Each stack owns fresh send and deferred queues. CDP fixtures must not
+  # inherit pending records from an earlier run or a release retry.
   rm -f "$STATE/sent-messages.json" "$STATE/sent-messages.json.lock"
+  rm -f "$STATE/deferred-messages.json" "$STATE/deferred-messages.json.lock"
   printf '%s' "$home" >"$STATE/home"
   printf '%s' "${WEZDECK_TEST_GATED_READS:-}" >"$STATE/gated"
   [[ -f "$STATE/attention.json" ]] || echo '{"entries":{}}' >"$STATE/attention.json"
