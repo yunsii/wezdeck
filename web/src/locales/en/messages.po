@@ -433,8 +433,8 @@ msgid "Agent name"
 msgstr "Agent name"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:345
-#: src/features/session-list.tsx:420
+#: src/features/session-list.tsx:364
+#: src/features/session-list.tsx:439
 msgid "Agent sessions"
 msgstr "Agent sessions"
 
@@ -3191,7 +3191,7 @@ msgstr "New conversation started"
 msgid "New line"
 msgstr "New line"
 
-#: src/features/repo-section-header.tsx:79
+#: src/features/repo-section-header.tsx:80
 #: src/features/sent-history-row.tsx:116
 #: src/features/session-chat-group.tsx:193
 #: src/features/session-list.tsx:209
@@ -3314,7 +3314,7 @@ msgstr "No activity yet"
 msgid "No Agent session in this window"
 msgstr "No Agent session in this window"
 
-#: src/features/session-list.tsx:340
+#: src/features/session-list.tsx:359
 msgid "No agent sessions are running."
 msgstr "No agent sessions are running."
 
@@ -3431,7 +3431,7 @@ msgstr "No session titles recorded yet."
 msgid "No sessions match that search."
 msgstr "No sessions match that search."
 
-#: src/features/session-list.tsx:339
+#: src/features/session-list.tsx:358
 msgid "No sessions with this tag."
 msgstr "No sessions with this tag."
 
@@ -3703,7 +3703,7 @@ msgid "Open now"
 msgstr "Open now"
 
 #: src/features/repo-links.tsx:434
-#: src/features/repo-section-header.tsx:49
+#: src/features/repo-section-header.tsx:50
 msgid "Open repository links"
 msgstr "Open repository links"
 
@@ -4433,7 +4433,7 @@ msgstr "Repository default"
 
 #: src/features/repo-links.tsx:256
 #: src/features/repo-links.tsx:448
-#: src/features/repo-section-header.tsx:84
+#: src/features/repo-section-header.tsx:85
 msgid "Repository links"
 msgstr "Repository links"
 
@@ -5143,14 +5143,14 @@ msgstr "Sessions"
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:264
 #: src/features/session-list.tsx:168
-#: src/features/session-list.tsx:446
+#: src/features/session-list.tsx:468
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:445
 msgctxt "nav"
 msgid "Sessions"
 msgstr "Sessions"
 
-#: src/features/session-list.tsx:329
+#: src/features/session-list.tsx:348
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 

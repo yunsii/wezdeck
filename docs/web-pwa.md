@@ -249,9 +249,9 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   the user's message, or the heading's section — `scrollBy` on the heading's
   own scroller (not `scrollIntoView`, which may move an outer ancestor such
   as the sheet's), traced as `section-jump` (scroller, offset before / after).
-  Use `SectionHeading` in scrolling groups; `overflow: hidden` between it and
-  its scroller stops sticky. Host headings have opaque fill and aligned text;
-  the timer refresh row sticks with its heading.
+  Use `SectionHeading` in scrolling groups; intervening `overflow: hidden` stops sticky. Session-list repository headings reuse its sticky / cover treatment while keeping their link and context-menu actions.
+  A `ResizeObserver` publishes the phone toolbar height as `--session-list-head`; headings pin below it on phones and at the wide split's `top: 0`, each repository section pushing out the previous heading.
+  Host headings have opaque fill and aligned text; the timer refresh row sticks with its heading.
 - Back (2026-11-23): every pushed page (a session, a 我的 group, a ticket)
   backs out with `components/deck/back-button.tsx` — a bare ‹ on a 44 px
   target, then the page name (or the session title); the ticket page had a

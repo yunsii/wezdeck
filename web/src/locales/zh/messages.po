@@ -433,8 +433,8 @@ msgid "Agent name"
 msgstr "Agent 名"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:345
-#: src/features/session-list.tsx:420
+#: src/features/session-list.tsx:364
+#: src/features/session-list.tsx:439
 msgid "Agent sessions"
 msgstr "Agent 会话"
 
@@ -3191,7 +3191,7 @@ msgstr "新对话已开始"
 msgid "New line"
 msgstr "换行"
 
-#: src/features/repo-section-header.tsx:79
+#: src/features/repo-section-header.tsx:80
 #: src/features/sent-history-row.tsx:116
 #: src/features/session-chat-group.tsx:193
 #: src/features/session-list.tsx:209
@@ -3314,7 +3314,7 @@ msgstr "还没有动态"
 msgid "No Agent session in this window"
 msgstr "此窗口没有 Agent 会话"
 
-#: src/features/session-list.tsx:340
+#: src/features/session-list.tsx:359
 msgid "No agent sessions are running."
 msgstr "现在没有正在运行的 Agent 会话。"
 
@@ -3431,7 +3431,7 @@ msgstr "暂无已记录的会话标题。"
 msgid "No sessions match that search."
 msgstr "没有匹配的会话。"
 
-#: src/features/session-list.tsx:339
+#: src/features/session-list.tsx:358
 msgid "No sessions with this tag."
 msgstr "没有带此标签的会话。"
 
@@ -3703,7 +3703,7 @@ msgid "Open now"
 msgstr "在线"
 
 #: src/features/repo-links.tsx:434
-#: src/features/repo-section-header.tsx:49
+#: src/features/repo-section-header.tsx:50
 msgid "Open repository links"
 msgstr "打开仓库外链"
 
@@ -4433,7 +4433,7 @@ msgstr "按仓库设置"
 
 #: src/features/repo-links.tsx:256
 #: src/features/repo-links.tsx:448
-#: src/features/repo-section-header.tsx:84
+#: src/features/repo-section-header.tsx:85
 msgid "Repository links"
 msgstr "仓库外链"
 
@@ -5143,14 +5143,14 @@ msgstr "会话数"
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:264
 #: src/features/session-list.tsx:168
-#: src/features/session-list.tsx:446
+#: src/features/session-list.tsx:468
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:445
 msgctxt "nav"
 msgid "Sessions"
 msgstr "会话"
 
-#: src/features/session-list.tsx:329
+#: src/features/session-list.tsx:348
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 
