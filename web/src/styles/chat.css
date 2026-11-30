@@ -201,6 +201,11 @@
     opacity: 1;
     pointer-events: auto;
   }
+
+  .message-user .copyable-block {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
 }
 
 /* The original brightens under the summary before the summary fill recedes. */
