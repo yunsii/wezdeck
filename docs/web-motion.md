@@ -167,8 +167,12 @@ opens (`idle`) land straight at the bottom. Messages brought in by the first
 post-mount fetch over a persisted IndexedDB cache also advance the reveal
 baseline (`nextBaseline`, `ChatThread` `syncing`) so already-finished replies
 render statically instead of replaying through the streaming animation. The
-glide is kept for a streaming reply. web-frame-probe's `glide` finding checks
-it on painted frames.
+glide is kept for a streaming reply. The initial window of thread items stays
+fully laid out on mount: `content-visibility: auto` initially used estimated
+heights for a frame, then snapped visible messages to their real heights when
+switching between idle Codex conversations. Earlier items added in idle slices
+still skip off-screen layout. The `web-frame-probe` `glide` finding checks it
+on painted frames.
 
 The turn line (运行中… / 用时) at the thread's end stays mounted: it used to
 render only once every new message was revealed, so each poll of a running

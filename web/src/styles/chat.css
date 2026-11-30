@@ -120,6 +120,12 @@
   contain-intrinsic-size: auto var(--chat-item-est, 120px);
 }
 
+/* The initial window must have real item heights before the first paint. */
+.chat-item-initial {
+  content-visibility: visible;
+  contain-intrinsic-size: none;
+}
+
 /* Pending bubbles keep their state opacity from the first frame, so a fast
    acknowledgement can carry that same opacity into the transcript. */
 @keyframes chat-pending-in {

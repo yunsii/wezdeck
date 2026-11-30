@@ -201,6 +201,8 @@ const ITEM_CHUNK = 16
  */
 function useProgressiveFloor(items: Array<Item>, start: number) {
   const first = computeInitialFloor(items, start)
+  const initial = useRef<number | null>(null)
+  if (initial.current === null && items.length) initial.current = first
   const [floor, setFloor] = useState<number | null>(null)
   const prevStart = useRef(start)
   const prepended = start < prevStart.current
@@ -231,7 +233,7 @@ function useProgressiveFloor(items: Array<Item>, start: number) {
     return () => clearTimeout(id)
     // items read at call time; the floor moving is what re-arms
   }, [current, start])
-  return current
+  return { floor: current, initial: initial.current ?? first }
 }
 
 export function ChatThread({
@@ -337,7 +339,7 @@ export function ChatThread({
   }, [queue.left])
   // items waiting behind the one streaming now: two or more → catch up
   const queued = items.filter((item) => start + item.index > effective).length
-  const floor = useProgressiveFloor(items, start)
+  const { floor, initial } = useProgressiveFloor(items, start)
   const renderItem = (item: Item, position: number, at: number) => {
     const stream = at === effective
     if (item.kind === 'tools') {
@@ -442,7 +444,7 @@ export function ChatThread({
               key={`${item.kind}${at}`}
               data-msg={at}
               data-role={item.kind === 'tools' ? 'tool' : item.message.role}
-              className="chat-item"
+              className={cn('chat-item', at >= initial && 'chat-item-initial')}
               style={
                 {
                   '--chat-item-est': `${estimateItemHeight(item)}px`,
