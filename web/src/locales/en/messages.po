@@ -22,7 +22,7 @@ msgstr ", "
 msgid "· summary"
 msgstr "· summary"
 
-#: src/features/session-delete.tsx:162
+#: src/features/session-delete.tsx:171
 msgid "“{title}” has commits not confirmed on the default branch. Delete the session and worktree anyway? Those commits stay on the local branch, and the conversation history is kept."
 msgstr "“{title}” has commits not confirmed on the default branch. Delete the session and worktree anyway? Those commits stay on the local branch, and the conversation history is kept."
 
@@ -908,7 +908,7 @@ msgid "cancel"
 msgstr "cancel"
 
 #: src/features/disk-reclaim-control.tsx:219
-#: src/features/session-delete.tsx:180
+#: src/features/session-delete.tsx:189
 #: src/features/session-handoff.tsx:278
 #: src/features/session-purpose.tsx:115
 #: src/features/session-restart.tsx:91
@@ -1055,8 +1055,8 @@ msgstr "Clear input"
 msgid "Clear search"
 msgstr "Clear search"
 
-#: src/features/session-chat-group.tsx:164
-#: src/features/session-chat-row.tsx:74
+#: src/features/session-chat-group.tsx:165
+#: src/features/session-chat-row.tsx:78
 #: src/features/session-clear.tsx:148
 msgid "Clearing…"
 msgstr "Clearing…"
@@ -1425,10 +1425,10 @@ msgstr "Copy ref"
 #: src/features/me-agent-detail.tsx:351
 #: src/features/me-agents.tsx:90
 #: src/features/me-agents.tsx:91
-#: src/features/session-chat-group.tsx:155
-#: src/features/session-chat-group.tsx:267
-#: src/features/session-chat-row.tsx:65
-#: src/features/session-chat-row.tsx:192
+#: src/features/session-chat-group.tsx:156
+#: src/features/session-chat-group.tsx:268
+#: src/features/session-chat-row.tsx:69
+#: src/features/session-chat-row.tsx:196
 #: src/features/session-info-actions.tsx:118
 #: src/features/ticket-info.tsx:147
 #: src/features/ticket-keys.tsx:327
@@ -1643,15 +1643,15 @@ msgstr "Default mode: auto mode is off"
 msgid "Degraded"
 msgstr "Degraded"
 
-#: src/features/session-delete.tsx:163
+#: src/features/session-delete.tsx:172
 msgid "Delete “{title}” and its worktree anyway? Uncommitted changes and local files will be lost. Commits remain on the local branch; the conversation history is kept."
 msgstr "Delete “{title}” and its worktree anyway? Uncommitted changes and local files will be lost. Commits remain on the local branch; the conversation history is kept."
 
-#: src/features/session-delete.tsx:165
+#: src/features/session-delete.tsx:174
 msgid "Delete “{title}”? The conversation history is kept."
 msgstr "Delete “{title}”? The conversation history is kept."
 
-#: src/features/session-delete.tsx:166
+#: src/features/session-delete.tsx:175
 msgid "Delete “{title}”? This stops its agent and removes an unused worktree when its changes are delivered. The conversation history is kept."
 msgstr "Delete “{title}”? This stops its agent and removes an unused worktree when its changes are delivered. The conversation history is kept."
 
@@ -1659,9 +1659,9 @@ msgstr "Delete “{title}”? This stops its agent and removes an unused worktre
 #~ msgid "Delete “{title}”? This stops its agent. An empty, clean worktree may be removed. The conversation history is kept."
 #~ msgstr "Delete “{title}”? This stops its agent. An empty, clean worktree may be removed. The conversation history is kept."
 
-#: src/features/session-chat-group.tsx:299
-#: src/features/session-chat-row.tsx:221
-#: src/features/session-delete.tsx:136
+#: src/features/session-chat-group.tsx:300
+#: src/features/session-chat-row.tsx:225
+#: src/features/session-delete.tsx:145
 #: src/features/session-info.tsx:425
 msgid "Delete session"
 msgstr "Delete session"
@@ -1829,7 +1829,7 @@ msgstr "Documents"
 #: src/features/chat-tools.tsx:100
 #: src/features/chat-turn.tsx:167
 #: src/features/landing-page.tsx:349
-#: src/features/session-chat-group.tsx:94
+#: src/features/session-chat-group.tsx:95
 #: src/features/session-list.tsx:86
 #: src/features/ticket-pipeline.tsx:338
 msgid "Done"
@@ -1839,8 +1839,8 @@ msgstr "Done"
 msgid "done {when}"
 msgstr "done {when}"
 
-#: src/features/session-chat-group.tsx:62
-#: src/features/session-chat-row.tsx:141
+#: src/features/session-chat-group.tsx:63
+#: src/features/session-chat-row.tsx:145
 #: src/features/ticket-keys.tsx:384
 msgid "Draft"
 msgstr "Draft"
@@ -1865,7 +1865,7 @@ msgstr "Edit"
 msgid "Edit and resend"
 msgstr "Edit and resend"
 
-#: src/features/session-chat-group.tsx:275
+#: src/features/session-chat-group.tsx:276
 #: src/features/session-chat-group.tsx:463
 #: src/features/session-purpose.tsx:59
 msgid "Edit group name"
@@ -2039,7 +2039,7 @@ msgstr "failed"
 
 #: src/features/disk-reclaim-control.tsx:133
 #: src/features/me-schedule.tsx:117
-#: src/features/session-chat-group.tsx:95
+#: src/features/session-chat-group.tsx:96
 #: src/features/session-list.tsx:87
 msgid "Failed"
 msgstr "Failed"
@@ -2132,7 +2132,7 @@ msgstr "Focus session search or return to list"
 #~ msgid "Force delete “{title}” and its worktree? This discards uncommitted changes and local files. The branch and conversation history are kept."
 #~ msgstr "Force delete “{title}” and its worktree? This discards uncommitted changes and local files. The branch and conversation history are kept."
 
-#: src/features/session-delete.tsx:135
+#: src/features/session-delete.tsx:144
 #: src/features/session-info.tsx:444
 msgid "Force delete session and worktree"
 msgstr "Force delete session and worktree"
@@ -2810,10 +2810,10 @@ msgstr "Manual /rename"
 msgid "Manual fields"
 msgstr "Manual fields"
 
-#: src/features/session-chat-group.tsx:163
-#: src/features/session-chat-group.tsx:310
-#: src/features/session-chat-row.tsx:73
-#: src/features/session-chat-row.tsx:232
+#: src/features/session-chat-group.tsx:164
+#: src/features/session-chat-group.tsx:311
+#: src/features/session-chat-row.tsx:77
+#: src/features/session-chat-row.tsx:236
 #: src/features/session-clear.tsx:147
 #: src/features/session-clear.tsx:191
 msgid "Mark read"
@@ -2989,7 +2989,7 @@ msgid "New line"
 msgstr "New line"
 
 #: src/features/sent-history-row.tsx:116
-#: src/features/session-chat-group.tsx:222
+#: src/features/session-chat-group.tsx:223
 #: src/features/session-list.tsx:192
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:428
@@ -3010,9 +3010,9 @@ msgstr "New session (c)"
 msgid "New session group"
 msgstr "New session group"
 
-#: src/features/session-chat-group.tsx:288
+#: src/features/session-chat-group.tsx:289
 #: src/features/session-chat-group.tsx:478
-#: src/features/session-chat-row.tsx:210
+#: src/features/session-chat-row.tsx:214
 #: src/features/session-info.tsx:399
 #: src/features/session-new-header.tsx:35
 #: src/features/session-worktree-detail.tsx:172
@@ -3492,7 +3492,7 @@ msgstr "Open repository links"
 msgid "Open repository links (key: l)"
 msgstr "Open repository links (key: l)"
 
-#: src/features/session-delete.tsx:111
+#: src/features/session-delete.tsx:120
 #: src/features/session-worktree-detail.tsx:157
 msgid "Open session"
 msgstr "Open session"
@@ -3734,7 +3734,7 @@ msgstr "pick an earlier one"
 msgid "Pin in this repository"
 msgstr "Pin in this repository"
 
-#: src/features/session-chat-row.tsx:129
+#: src/features/session-chat-row.tsx:133
 msgid "Pinned session"
 msgstr "Pinned session"
 
@@ -4310,7 +4310,7 @@ msgid "Restarting WSL"
 msgstr "Restarting WSL"
 
 #: src/features/console-sessions.tsx:152
-#: src/features/session-chat-group.tsx:89
+#: src/features/session-chat-group.tsx:90
 msgid "Restarting…"
 msgstr "Restarting…"
 
@@ -4804,27 +4804,27 @@ msgstr "Session actions"
 msgid "Session active"
 msgstr "Session active"
 
-#: src/features/session-delete.tsx:94
+#: src/features/session-delete.tsx:100
 msgid "Session deleted"
 msgstr "Session deleted"
 
-#: src/features/session-delete.tsx:88
+#: src/features/session-delete.tsx:94
 msgid "Session deleted and worktree removed"
 msgstr "Session deleted and worktree removed"
 
-#: src/features/session-delete.tsx:90
+#: src/features/session-delete.tsx:96
 msgid "Session deleted. Another process is using the worktree."
 msgstr "Session deleted. Another process is using the worktree."
 
-#: src/features/session-delete.tsx:91
+#: src/features/session-delete.tsx:97
 msgid "Session deleted. The worktree could not be removed."
 msgstr "Session deleted. The worktree could not be removed."
 
-#: src/features/session-delete.tsx:92
+#: src/features/session-delete.tsx:98
 msgid "Session deleted. The worktree has changes outside the default branch."
 msgstr "Session deleted. The worktree has changes outside the default branch."
 
-#: src/features/session-delete.tsx:89
+#: src/features/session-delete.tsx:95
 msgid "Session deleted. The worktree has local changes."
 msgstr "Session deleted. The worktree has local changes."
 
@@ -6059,7 +6059,7 @@ msgid "waiting on you"
 msgstr "waiting on you"
 
 #: src/features/landing-page.tsx:216
-#: src/features/session-chat-group.tsx:93
+#: src/features/session-chat-group.tsx:94
 #: src/features/session-list.tsx:84
 #: src/features/tickets-view.tsx:391
 #: src/features/tickets-view.tsx:538
@@ -6309,7 +6309,7 @@ msgstr "working"
 
 #: src/features/chat-turn.tsx:150
 #: src/features/landing-page.tsx:344
-#: src/features/session-chat-group.tsx:92
+#: src/features/session-chat-group.tsx:93
 #: src/features/session-list.tsx:88
 msgid "Working"
 msgstr "Working"

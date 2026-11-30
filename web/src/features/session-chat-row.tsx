@@ -21,6 +21,7 @@ import type { SessionChat } from './session-chats'
 import { chatTone } from './session-chats'
 import { clearable, useClearSession } from './session-clear'
 import { useDeleteSession } from './session-delete'
+import { useSessionDeletePending } from './session-delete-state'
 import { openSessionRowMenu, SessionPinMenuItem } from './session-pin'
 import { requestNewSession } from './session-new'
 import { SwipeActions } from './session-row-swipe'
@@ -56,11 +57,14 @@ export function ChatRow({
   const canClear =
     device.state === 'approved' && clearable(row.status, row.waiting_kind)
   const { ask: deleteSession, confirmation } = useDeleteSession()
+  const deleting = useSessionDeletePending(row.id)
   const canManage = device.state === 'approved' && Boolean(row.tmux_pane)
   const copy = () => copyReference(row.id)
   return (
     <SwipeActions
       id={row.id}
+      hidden={deleting}
+      overlay={confirmation}
       left={{
         label: t`Copy reference`,
         className: 'bg-brand-soft text-brand-text',
@@ -236,7 +240,6 @@ export function ChatRow({
           </ContextMenu.Positioner>
         </ContextMenu.Portal>
       </ContextMenu.Root>
-      {confirmation}
     </SwipeActions>
   )
 }

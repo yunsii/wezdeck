@@ -92,6 +92,19 @@ export function useSessionDeleteReview(id: string) {
   return outcomes.at(-1) === 'review_required'
 }
 
+export function useSessionDeletePending(id: string) {
+  return (
+    useMutationState({
+      filters: {
+        mutationKey: sessionDeleteKey,
+        status: 'pending',
+        predicate: (mutation) =>
+          (mutation.state.variables as SessionDeleteRequest).id === id,
+      },
+    }).length > 0
+  )
+}
+
 export function useSessions() {
   const client = useQueryClient()
   const overlays = useAllSessionOptimistics()

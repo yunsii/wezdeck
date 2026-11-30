@@ -424,6 +424,28 @@ func TestGroupDeleteKeepsSecondaryShellWithChild(t *testing.T) {
 	}
 }
 
+func TestWaitForWorktreeReleaseAllowsAgentExit(t *testing.T) {
+	tree := t.TempDir()
+	process := exec.Command("sleep", "2")
+	process.Dir = tree
+	if err := process.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		_ = process.Process.Kill()
+		_ = process.Wait()
+	}()
+	if !worktreeProcessInUse(tree) {
+		t.Fatal("fixture process is not using the worktree")
+	}
+	if waited := waitForWorktreeRelease(tree, 4*time.Second); waited < time.Second {
+		t.Fatalf("returned before the agent exited: %v", waited)
+	}
+	if worktreeProcessInUse(tree) {
+		t.Fatal("worktree still in use after the agent exited")
+	}
+}
+
 func TestDeleteArchivedSessionPreservesReusedPane(t *testing.T) {
 	dir, socket, pane, attention := restartFixture(t)
 	t.Setenv("WEZDECK_ACCESS_LEDGER", filepath.Join(dir, "ledger.json"))

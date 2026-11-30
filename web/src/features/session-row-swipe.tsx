@@ -24,6 +24,8 @@ export function SwipeActions({
   id,
   left,
   right,
+  hidden,
+  overlay,
   children,
 }: {
   /** optional: `data-swipe=<id>` for tests / diagnostics */
@@ -32,6 +34,8 @@ export function SwipeActions({
   left?: RowSwipeAction
   /** revealed by swiping left (sits under the trailing edge) */
   right?: RowSwipeAction
+  hidden?: boolean
+  overlay?: React.ReactNode
   children: React.ReactNode
 }) {
   const [offset, setOffset] = useState(0)
@@ -44,7 +48,13 @@ export function SwipeActions({
     base: number
     axis?: 'x' | 'y'
   }>(null)
-  if (!left && !right) return <>{children}</>
+  if (!left && !right)
+    return (
+      <>
+        {hidden ? null : children}
+        {overlay}
+      </>
+    )
 
   const min = right ? -OPEN - 24 : 0
   const max = left ? OPEN + 24 : 0
@@ -92,9 +102,10 @@ export function SwipeActions({
   const swiping = dragging || offset !== 0
   return (
     <div className="relative overflow-hidden" data-swipe={id ?? ''}>
-      {swiping && left ? underlay('left', left, openLeft) : null}
-      {swiping && right ? underlay('right', right, openRight) : null}
+      {!hidden && swiping && left ? underlay('left', left, openLeft) : null}
+      {!hidden && swiping && right ? underlay('right', right, openRight) : null}
       <div
+        hidden={hidden}
         className="relative bg-brand-surface touch-pan-y"
         style={
           swiping
@@ -153,6 +164,7 @@ export function SwipeActions({
       >
         {children}
       </div>
+      {overlay}
     </div>
   )
 }

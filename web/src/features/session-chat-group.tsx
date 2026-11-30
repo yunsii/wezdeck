@@ -29,6 +29,7 @@ import {
 import type { SessionCard } from './console-sessions'
 import { useCopySessionReference } from './copy-reference'
 import { useDeleteSession } from './session-delete'
+import { useSessionDeletePending } from './session-delete-state'
 import { useDeviceState } from './device-state'
 import { clearable, useClearSession } from './session-clear'
 import type { ChatTone, SessionChat } from './session-chats'
@@ -125,11 +126,8 @@ function SessionSubRow({
       ? session.last_reply
       : '') || humanPrompt(session.last_prompt).trim()
   const rawDraft = session.draft?.trim() ?? ''
-  const draft = visibleDraft(
-    session.id,
-    selected ? session.id : undefined,
-    rawDraft,
-  )
+  const activeId = selected ? session.id : undefined
+  const draft = visibleDraft(session.id, activeId, rawDraft)
   // Keep compact independent of `selected`: toggling selection on an empty
   // idle row with a draft must not collapse its second line and jump rows below.
   const compact =
@@ -140,6 +138,7 @@ function SessionSubRow({
     device.state === 'approved' &&
     clearable(session.status, session.waiting_kind)
   const { ask: deleteSession, confirmation } = useDeleteSession()
+  const deleting = useSessionDeletePending(session.id)
   const canManage = device.state === 'approved' && Boolean(session.tmux_pane)
   const copy = () => copyReference(session.id)
   const startSibling = () =>
@@ -151,6 +150,8 @@ function SessionSubRow({
   return (
     <SwipeActions
       id={session.id}
+      hidden={deleting}
+      overlay={confirmation}
       left={{
         label: t`Copy reference`,
         className: 'bg-brand-soft text-brand-text',
@@ -314,7 +315,6 @@ function SessionSubRow({
           </ContextMenu.Positioner>
         </ContextMenu.Portal>
       </ContextMenu.Root>
-      {confirmation}
     </SwipeActions>
   )
 }

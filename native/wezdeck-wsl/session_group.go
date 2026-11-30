@@ -314,6 +314,7 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 	}
 	outcome := "primary"
 	reclaimReason := ""
+	processWait := time.Duration(0)
 	if tree != repo {
 		outcome = "in_use"
 		if idleShell != "" {
@@ -325,9 +326,7 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 			}
 		}
 		if !otherPane {
-			for attempt := 0; attempt < 10 && worktreeProcessInUse(tree); attempt++ {
-				time.Sleep(100 * time.Millisecond)
-			}
+			processWait = waitForWorktreeRelease(tree, 10*time.Second)
 		}
 		paths, err := tmuxCmd(entry.TmuxSocket, "list-panes", "-a", "-F", "#{pane_start_path}").Output()
 		if !otherPane && (err != nil || !strings.Contains("\n"+string(paths), "\n"+tree+"\n")) {
@@ -339,7 +338,7 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 			reclaimReason = "other_pane"
 		}
 	}
-	relayLogf("session_delete", "id=%s worktree=%q outcome=%s reason=%s", request.ID, tree, outcome, reclaimReason)
+	relayLogf("session_delete", "id=%s worktree=%q outcome=%s reason=%s process_wait_ms=%d", request.ID, tree, outcome, reclaimReason, processWait.Milliseconds())
 	return map[string]any{"v": 1, "ok": true, "worktree_outcome": outcome}, nil
 }
 
@@ -546,6 +545,15 @@ func worktreeProcessInUse(tree string) bool {
 		}
 	}
 	return false
+}
+
+func waitForWorktreeRelease(tree string, timeout time.Duration) time.Duration {
+	started := time.Now()
+	deadline := started.Add(timeout)
+	for worktreeProcessInUse(tree) && time.Now().Before(deadline) {
+		time.Sleep(100 * time.Millisecond)
+	}
+	return time.Since(started)
 }
 
 func sessionWorktreeStatus(tree string) string {

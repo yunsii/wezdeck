@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 
 import { Button } from '#/components/ui/button'
 import { Sheet } from '#/components/ui/sheet'
+import { trace } from '#/lib/client-trace'
 import { forgetOpened } from '#/lib/last-opened'
 import { useLocale } from '#/lib/locale-context'
 import { hostWrite } from '#/lib/runtime-client'
@@ -66,6 +67,10 @@ export function useDeleteSession() {
         confirm: true,
         ...(force ? { force: true } : {}),
       })) as SessionDeleteReply,
+    onMutate: ({ id }) => {
+      setOpen(false)
+      trace('session-delete', { id, event: 'apply' })
+    },
     onSuccess: async (
       { worktree_outcome: outcome, review_reason: reason },
       { id },
@@ -76,9 +81,10 @@ export function useDeleteSession() {
             ? { ...current, options: { force: true, reviewReason: reason } }
             : current,
         )
+        setOpen(true)
+        trace('session-delete', { id, event: 'rollback', reason })
         return
       }
-      setOpen(false)
       await client.cancelQueries({ queryKey: sessionsKey })
       client.setQueryData<SessionsReply>(
         sessionsKey,
@@ -92,6 +98,7 @@ export function useDeleteSession() {
         undelivered: t`Session deleted. The worktree has changes outside the default branch.`,
       }
       toast(messages[outcome] ?? t`Session deleted`)
+      trace('session-delete', { id, event: 'settle', outcome })
       if (request?.session.id === id) {
         forgetOpened(LAST_SESSION_KEY, id)
         if (request.selected) {
@@ -107,6 +114,8 @@ export function useDeleteSession() {
       }
     },
     onError: (error, { id }) => {
+      setOpen(true)
+      trace('session-delete', { id, event: 'rollback', error: error.message })
       toast.error(error.message, {
         action: { label: t`Open session`, onClick: () => goToSession(id) },
       })
