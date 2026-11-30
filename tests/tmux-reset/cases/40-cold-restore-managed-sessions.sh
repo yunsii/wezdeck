@@ -93,6 +93,17 @@ agent_session_pin_put "$TEST_ROOT/linked" primary sid-cold codex
 printf '%s\n' '{"version":1,"rev":1,"entries":{"sid-cold":{"session_id":"sid-cold","status":"running","ts":1234,"turn_started":1234,"tmux_pane":"%999"}},"recent":[]}' \
   > "$WEZDECK_ATTENTION_STATE_PATH"
 
+pending_sid=pending-11111111-2222-3333-4444-555555555555
+pending_window="$(tmux new-window -d -P -F '#{window_id}' -t "$session:" -n pending-draft -c "$TEST_ROOT/linked" "$TEST_SHIM_DIR/codex 300")"
+pending_pane="$(tmux list-panes -t "$pending_window" -F '#{pane_id}')"
+pending_socket="$(tmux display-message -p -t "$pending_pane" '#{socket_path}')"
+jq --arg sid "$pending_sid" --arg socket "$pending_socket" --arg session "$session" \
+  --arg window "$pending_window" --arg pane "$pending_pane" --argjson now "$(date +%s%3N)" \
+  '.recent += [{session_id:"previous-codex",cleared_to:$sid,tmux_socket:$socket,tmux_session:$session,
+    tmux_window:$window,tmux_window_name:"pending-draft",tmux_pane:$pane,agent_name:"codex",archived_ts:$now}]' \
+  "$WEZDECK_ATTENTION_STATE_PATH" > "$TEST_ROOT/attention.tmp"
+mv "$TEST_ROOT/attention.tmp" "$WEZDECK_ATTENTION_STATE_PATH"
+
 persist="$SCRIPT_DIR/../../../scripts/runtime/tmux-session-persist.sh"
 mkdir -p "$HOME/.config/wezdeck/agent-profiles"
 printf '%s\n' '{"disabled":true}' > "$HOME/.config/wezdeck/agent-profiles/claude_kimi.json"
@@ -110,7 +121,7 @@ tmux_test_assert_eq true "$(jq -r '.sessions[0].windows[] | select(.name == "lin
 tmux set-window-option -t "$kimi_window" -u @wezdeck_debug_unavailable
 rm "$HOME/.config/wezdeck/agent-profiles/claude_kimi.json"
 bash "$persist" save
-tmux_test_assert_eq 6 "$(jq '.sessions[0].windows | length' "$WEZDECK_TMUX_SESSIONS_FILE")" 'snapshot must contain same-root debug and shell windows'
+tmux_test_assert_eq 7 "$(jq '.sessions[0].windows | length' "$WEZDECK_TMUX_SESSIONS_FILE")" 'snapshot must contain same-root debug and shell windows'
 tmux_test_assert_eq "$other_sid" "$(jq -r '.sessions[0].windows[] | select(.name == "linked-debug") | .panes[0].sid' "$WEZDECK_TMUX_SESSIONS_FILE")" \
   'pane-local session id must beat a shared worktree-slot pin'
 tmux_test_assert_eq "$history_sid" "$(jq -r '.sessions[0].windows[] | select(.name == "linked-shell") | .panes[0].sid' "$WEZDECK_TMUX_SESSIONS_FILE")" \
@@ -131,15 +142,21 @@ activation="$(bash "$persist" activate)"
 }
 tmux_test_assert_eq claude_kimi "$(tmux show-window-options -v -t "$kimi_window" @wezterm_window_agent_profile)" \
   'existing Kimi window keeps its driver on resume'
+tmux_test_assert_eq "$pending_sid" "$(jq -r '.sessions[].windows[] | select(.name == "pending-draft") | .panes[0].sid' "$WEZDECK_TMUX_SESSIONS_FILE")" \
+  'blank Web conversation keeps its draft key in the snapshot'
 tmux kill-server
 snapshot_before="$(sha256sum "$WEZDECK_TMUX_SESSIONS_FILE")"
 bash "$persist" save
 tmux_test_assert_eq "$snapshot_before" "$(sha256sum "$WEZDECK_TMUX_SESSIONS_FILE")" 'missing tmux server must preserve snapshot'
 printf '%s\n' '{"disabled":true}' > "$HOME/.config/wezdeck/agent-profiles/claude_kimi.json"
 bash "$persist" restore
+restored_pending="$(tmux list-panes -t "$session:pending-draft" -F '#{pane_id}')"
+tmux_test_assert_eq "$restored_pending" "$(jq -r --arg sid "$pending_sid" '.recent[] | select(.cleared_to == $sid) | .tmux_pane' "$WEZDECK_ATTENTION_STATE_PATH")" \
+  'blank Web conversation rebinds the same draft key to its new pane'
+tmux display-message -p -t "$restored_pending" '#{pane_start_command}' | grep -Fq WEZDECK_FORCE_FRESH_SESSION=1
 tmux has-session -t =worktree_task_task_example
 
-tmux_test_assert_eq 6 "$(tmux list-windows -t "$session" -F '#{window_id}' | wc -l)" 'restore must recreate all windows'
+tmux_test_assert_eq 7 "$(tmux list-windows -t "$session" -F '#{window_id}' | wc -l)" 'restore must recreate all windows'
 restored_other="$(tmux list-panes -t "$session:linked-debug" -F '#{pane_id}' | head -n 1)"
 tmux_test_assert_eq "$other_sid" "$(tmux show-options -p -v -t "$restored_other" @wezterm_agent_session_id)" \
   'two agent windows on one worktree must keep separate conversations'
@@ -173,7 +190,7 @@ tmux_test_assert_eq 1 "$(tmux display-message -p -t "$session:linked.1" '#{pane_
 tmux_test_assert_eq 'sid-cold/1234' "$(tmux show-options -p -v -t "$new_pane" @wezdeck_interrupted_turn)" 'running turn needs interruption marker'
 tmux_test_assert_eq "$new_pane" "$(jq -r '.entries["sid-cold"].tmux_pane' "$WEZDECK_ATTENTION_STATE_PATH")" 'attention entry must follow new pane'
 bash "$persist" restore
-tmux_test_assert_eq 6 "$(tmux list-windows -t "$session" -F '#{window_id}' | wc -l)" 'repeated restore must be idempotent'
+tmux_test_assert_eq 7 "$(tmux list-windows -t "$session" -F '#{window_id}' | wc -l)" 'repeated restore must be idempotent'
 tmux set-window-option -t "$session:linked-kimi" @wezdeck_debug_unavailable 1
 bash "$persist" save
 printf '%s\n' '{"disabled":true}' > "$HOME/.config/wezdeck/agent-profiles/claude_kimi.json"

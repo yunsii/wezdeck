@@ -134,6 +134,50 @@ profile_enabled_for_restore() {
   ! jq -e '.disabled == true' "$settings" >/dev/null 2>&1
 }
 
+# Blank Web sessions are backed by an attention redirect until the first
+# prompt assigns an Agent session ID.
+pending_session_for_pane() {
+  local pane="$1" allow_rebind="${2:-false}" socket session window name
+  IFS='|' read -r socket session window name < <(
+    tmux display-message -p -t "$pane" '#{socket_path}|#{session_name}|#{window_id}|#{window_name}'
+  ) || return 0
+  if [[ "$allow_rebind" == true && "$(tmux display-message -p -t "$pane" '#{window_panes}')" != 1 ]]; then
+    allow_rebind=false
+  fi
+  jq -r --arg socket "$socket" --arg session "$session" --arg window "$window" \
+    --arg name "$name" --arg pane "$pane" --argjson allow_rebind "$allow_rebind" '
+    [.recent[]? | select(.tmux_socket == $socket and .tmux_session == $session
+      and .tmux_window_name == $name
+      and ((.tmux_pane == $pane and .tmux_window == $window) or $allow_rebind))
+      | .cleared_to // empty | select(test("^pending-[0-9a-f-]+$"))] | unique
+    | if length == 1 then .[0] else empty end
+  ' "$ATTENTION_FILE" 2>/dev/null || true
+}
+
+rebind_pending_session() {
+  local sid="$1" socket="$2" session="$3" window="$4" name="$5" pane="$6"
+  local current next lock
+  lock="$(attention_state_lock_path)"
+  (
+    flock -x 8
+    current="$(attention_state_read)"
+    next="$(jq -c --arg sid "$sid" --arg socket "$socket" --arg session "$session" \
+      --arg window "$window" --arg name "$name" --arg pane "$pane" '
+      if any(.entries[]?; .tmux_socket == $socket and .tmux_session == $session
+        and .tmux_window_name == $name and .tmux_pane == $pane)
+      then .
+      else .recent |= map(
+        if .cleared_to == $sid and .tmux_socket == $socket and .tmux_session == $session and .tmux_window_name == $name
+        then .tmux_window = $window | .tmux_pane = $pane | .wezterm_pane_id = ""
+        else . end)
+      end
+    ' <<< "$current")" || return 1
+    [[ "$next" != "$current" ]] || return 0
+    attention_state_write "$next"
+    runtime_log_info tmux_persist 'rebound pending Web session' "session_id=$sid" "pane=$pane"
+  ) 8>"$lock"
+}
+
 snapshot_pane() {
   local pane="$1" root="$2" slot="$3" profile pin sid="" attention="" status="" started="" active="" role="" history_agent="" history_profile="" debug_unavailable=""
   profile="$(agent_for_pane "$pane")"
@@ -142,6 +186,9 @@ snapshot_pane() {
   if [[ -n "$profile" ]]; then
     sid="$(tmux show-options -p -v -t "$pane" @wezterm_agent_session_id 2>/dev/null || true)"
     if ! agent_session_id_usable "$sid"; then
+      sid="$(pending_session_for_pane "$pane")"
+    fi
+    if [[ -z "$sid" ]]; then
       pin="$(agent_session_pin_get "$root" "$slot" "$pane" 2>/dev/null || true)"
       [[ "$pin" == *$'\t'* ]] && sid="${pin%%$'\t'*}" || sid=""
     fi
@@ -248,7 +295,9 @@ pane_command() {
     if [[ "$debug_unavailable" == true ]]; then
       resolved="env WEZDECK_DEBUG_UNAVAILABLE_AGENT=1 $resolved"
     fi
-    if [[ "$kind" == agent ]] && agent_session_id_usable "$sid"; then
+    if [[ "$sid" == pending-* ]]; then
+      resolved="env WEZDECK_FORCE_FRESH_SESSION=1 $resolved"
+    elif [[ "$kind" == agent ]] && agent_session_id_usable "$sid"; then
       printf -v resolved 'env WEZDECK_RESUME_SESSION_ID=%q %s' "$sid" "$resolved"
     fi
     printf -v quoted 'bash -lc %q' "$resolved"
@@ -502,6 +551,12 @@ reconcile_live_sessions() {
     sid="$(tmux show-options -p -v -t "$pane" @wezterm_agent_session_id 2>/dev/null || true)"
     discovered=0
     if ! agent_session_id_usable "$sid"; then
+      sid="$(pending_session_for_pane "$pane" true)"
+      if [[ -n "$sid" ]]; then
+        rebind_pending_session "$sid" "$socket" "$session" "$window" "$name" "$pane" || continue
+        attention_json="$(attention_state_read)"
+        continue
+      fi
       [[ -n "$(git -C "$root" status --porcelain=v1 2>/dev/null)" ]] || continue
       case "$profile" in
         grok) sid="$(agent_session_discover_latest_grok "$root" '' 31536000 2>/dev/null || true)"; discovered=1 ;;
@@ -563,6 +618,13 @@ restore_pane_state() {
     tmux set-option -p -t "$pane_id" -q @wezdeck_debug_unavailable 1
   fi
   [[ -n "$sid" && "$sid" != null ]] || return 0
+  if [[ "$sid" == pending-* ]]; then
+    if [[ "$profile" != "" ]]; then
+      socket="$(tmux display-message -p -t "$pane_id" '#{socket_path}')"
+      rebind_pending_session "$sid" "$socket" "$session" "$window" "$name" "$pane_id"
+    fi
+    return 0
+  fi
   tmux set-option -p -t "$pane_id" -q @wezterm_agent_session_id "$sid"
   if [[ -n "$history_agent" ]] && shell_transcript_exists "$root" "$sid" "$history_agent" "$history_profile"; then
     tmux set-option -p -t "$pane_id" -q @wezterm_pane_role "agent-cli:$history_profile"

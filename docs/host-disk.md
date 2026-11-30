@@ -53,8 +53,7 @@ compacts, starts `WezDeck WSL Keepalive`, and waits for the tmux restore,
 systemd relay, authenticated `/relay/health` host connection, Windows Runtime
 and all Web session IDs captured before stopping. Sessions that had a pane
 must regain a pane. If the Web check finds missing session IDs after tmux
-restore, the worker runs one reconciliation pass and records its outcome. Blank conversations without a durable ID are checked by
-their tmux session and window names. `--restart-only` exercises this workflow by terminating
+restore, the worker runs one reconciliation pass and records its outcome. Blank Web conversations must return with the same temporary ID so the browser can reopen its draft. `--restart-only` exercises this workflow by terminating
 and restarting just the selected distro, with no cache cleanup, TRIM or
 compaction. Before terminating it, the worker checks that the snapshot
 contains the IDs of Web sessions that have panes. `--smoke` reports this
