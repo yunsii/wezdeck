@@ -96,7 +96,7 @@ export function matchSentSuggestions(
   currentSession: string,
   limit = 5,
 ): Array<SentSuggestion> {
-  const trimmed = rawInput.trim()
+  const trimmed = rawInput.replace(/\[图片\d+\]/g, ' ').trim()
   if (trimmed.length < 2) return []
   if (trimmed.startsWith('/') || trimmed.startsWith('$')) return []
   const needle = trimmed.toLowerCase()

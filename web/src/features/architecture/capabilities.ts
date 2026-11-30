@@ -141,8 +141,8 @@ export const capabilityGroups: Array<CapabilityGroup> = [
     id: 'relay-reads',
     title: { zh: 'relay：读取', en: 'relay: reads' },
     summary: {
-      zh: '远程网页端经 relay、本机网页端经 Runtime → bridge 调用，两边跑的是同一个 readRPC。读取不需要设备签名，只需要配对令牌（或本机信任）。',
-      en: 'Called by the remote web console through the relay and by the local one through Runtime → bridge; both run the same readRPC. Reads need the pairing token (or local trust), not a device signature.',
+      zh: '远程网页端经 relay、本机网页端经 Runtime → bridge 调用，两边跑的是同一个 readRPC。远程读取要求已批准设备；联系人查询还要求设备在专门允许列表中。',
+      en: 'Remote browsers call through the relay and local ones through Runtime → bridge; both use readRPC. Remote reads require an approved device, and contact lookup also requires a separate device allowlist.',
     },
     source: 'native/wezdeck-host/relay.go (readRPC)',
     items: [
@@ -162,6 +162,11 @@ export const capabilityGroups: Array<CapabilityGroup> = [
         'session.file',
         '读取会话作用域内的方案文档、Artifact 或仓库源码（脱敏、限大小，支持行号定位）',
         'Read a plan doc, artifact, or checkout file within the session scope (redacted, bounded, with line targeting)',
+      ),
+      c(
+        'contact.suggest',
+        '按需读取已启用插件提供的成员候选（不返回飞书 ID）',
+        'On-demand member suggestions from the enabled contact plugin (no Feishu IDs returned)',
       ),
       c(
         'collab.run.chat',

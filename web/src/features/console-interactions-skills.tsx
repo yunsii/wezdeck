@@ -42,6 +42,10 @@ export const SAMPLE_SKILLS: SkillsReply = {
   ],
 }
 
+const SAMPLE_CONTACTS = [
+  { name: 'Alice', email: 'alice@example.com', department: 'Engineering' },
+]
+
 export function SkillsDemo() {
   const [text, setText] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -49,6 +53,7 @@ export function SkillsDemo() {
     { id: 'sample', text, setText, textareaRef },
     { agent: 'claude', skills_rev: SAMPLE_SKILLS.rev },
     SAMPLE_SKILLS,
+    SAMPLE_CONTACTS,
   )
   return (
     <div data-testid="skills-demo" className="grid gap-1.5">

@@ -45,6 +45,12 @@ describe('completionQuery', () => {
       'anthropic-skills:pd',
     )
   })
+  it('accepts Chinese member queries after @', () => {
+    expect(completionQuery('请找 @张三', 6, '@')).toEqual({
+      start: 3,
+      query: '张三',
+    })
+  })
 })
 
 describe('matchCompletions', () => {
@@ -92,6 +98,18 @@ describe('completionEntries', () => {
       ['/compact', 'command'],
       ['$imagegen', 'builtin'],
     ])
+  })
+
+  it('uses @ as the Web display trigger without changing agent insertion', () => {
+    const got = completionEntries(
+      { trigger: '$', skills: [{ name: 'imagegen', origin: 'builtin' }] },
+      [],
+      '@',
+    )
+    expect(got[0]).toMatchObject({ insert: '$imagegen', display: '@imagegen' })
+    expect(applyCompletion('请用 @ima', 3, 7, got[0].insert).text).toBe(
+      '请用 $imagegen ',
+    )
   })
 })
 

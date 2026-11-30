@@ -1,0 +1,10 @@
+{
+  "$comment": "Optional local Feishu contact suggestions for the Web @ picker. Requires a private profile configured on the host.",
+  "id": "lark-contacts",
+  "name": "Lark contact suggestions",
+  "kind": "contact",
+  "default_enabled": false,
+  "requires": { "host": ["hybrid-wsl", "posix"] },
+  "cli": { "suggest": "bin/suggest.sh", "status": "bin/status.sh", "allow": "bin/allow.sh" },
+  "docs": "README.md"
+}

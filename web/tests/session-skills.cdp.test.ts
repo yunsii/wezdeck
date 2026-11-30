@@ -72,6 +72,32 @@ describe('Skills and / completion', () => {
     expect(await input.inputValue()).toBe('请检查 /adversarial-review ')
   })
 
+  it('uses @ for Web skill lookup while inserting the agent trigger', async () => {
+    const input = page.getByTestId('skills-demo-input')
+    await input.fill('请 @rev')
+    await input.click()
+    const list = page.getByTestId('composer-completions')
+    await list.waitFor({ timeout: 5_000 })
+    expect(await list.locator('[role=option]').first().innerText()).toContain(
+      '@adversarial-review',
+    )
+    await page.keyboard.press('Tab')
+    expect(await input.inputValue()).toBe('请 /adversarial-review ')
+  })
+
+  it('shows member details only in suggestions and inserts the name', async () => {
+    const input = page.getByTestId('skills-demo-input')
+    await input.fill('请找 @ali')
+    await input.click()
+    const list = page.getByTestId('composer-completions')
+    await list.waitFor({ timeout: 5_000 })
+    expect(await list.innerText()).toContain('alice@example.com')
+    expect(await list.innerText()).toContain('Engineering')
+    await page.keyboard.press('Tab')
+    expect(await input.inputValue()).toBe('请找 @Alice ')
+    expect(await input.inputValue()).not.toContain('alice@example.com')
+  })
+
   it('floats above the input and scrolls the selected option into view', async () => {
     const touch = await browser.newPage({
       viewport: { width: 390, height: 640 },

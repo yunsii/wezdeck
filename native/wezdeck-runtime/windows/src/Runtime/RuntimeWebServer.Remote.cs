@@ -21,7 +21,7 @@ internal sealed partial class RuntimeWebServer
     {
         "sessions", "session", "windows", "upload.get", "sent.list", "write.status", "repos", "repo.links", "agent.profiles", "workstations", "ticket.targets",
         "session.new.job", "session.handoff.job", "session.autotitle.status", "session.image", "session.file", "session.history", "session.search", "session.search.detail", "session.open.job", "session.git",
-        "session.skills", "habit.weekly", "input.metrics", "habit.schedule.status", "schedule.list", "collab.run.chat", "collab.diff", "collab.manager.chat", "devices", "host.warp.status", "host.oppo.status", "host.resources", "host.disk.candidates", "disk.reclaim.status",
+        "session.skills", "contact.suggest", "habit.weekly", "input.metrics", "habit.schedule.status", "schedule.list", "collab.run.chat", "collab.diff", "collab.manager.chat", "devices", "host.warp.status", "host.oppo.status", "host.resources", "host.disk.candidates", "disk.reclaim.status",
         // local only: this browser polling for the host's diagnostics requests
         "diag.pending",
     };

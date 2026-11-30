@@ -77,6 +77,9 @@ function createPersister() {
  * arrive (and stream in) after the refresh.
  */
 export const shouldPersist = (query: Query) =>
+  !(
+    query.queryKey[0] === 'remote' && query.queryKey[1] === 'contact-suggest'
+  ) &&
   (query.state.status === 'success' ||
     (query.state.data !== undefined &&
       query.queryKey[0] === 'remote' &&

@@ -534,6 +534,8 @@ func readRPC(action string, args json.RawMessage, timingOpt ...*rpcTiming) (any,
 		result, err = sessionGit(args)
 	case "session.skills":
 		result, err = sessionSkills(args)
+	case "contact.suggest":
+		result, err = contactSuggest(args)
 	case "session.image":
 		result, err = sessionImage(args)
 	case "session.file":
@@ -582,6 +584,9 @@ func dispatchRPC(f relayFrame, via string, r *relay, timingOpt ...*rpcTiming) (a
 			r.logf("read_denied", "via=%s cid=%s action=%q", via, f.Cid, f.Action)
 			return nil, err
 		}
+	}
+	if f.Action == "contact.suggest" && !contactDeviceAllowed(r.deviceOf(f.Cid)) {
+		return nil, errors.New("contact.suggest: device is not allowed")
 	}
 	if f.Action == "disk.reclaim.status" {
 		return diskReclaimStatus(r.deviceOf(f.Cid)), nil

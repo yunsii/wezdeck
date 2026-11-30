@@ -1,4 +1,4 @@
-// The composer's `/` completion: which token the caret is in, which entries
+// The composer's native and Web `@` completion: which token the caret is in, which entries
 // match it, and the text after picking one. Pure, so the unit tests cover it
 // (tests/skill-complete.unit.test.ts); the popup is session-skills.tsx.
 //
@@ -6,7 +6,8 @@
 // session_skills.go — what the agent was actually shown) plus, for Claude,
 // the CLI's own commands, which are not skills and appear in no transcript.
 
-export type SkillOrigin = 'wezdeck' | 'project' | 'user' | 'plugin' | 'builtin'
+export type SkillOrigin =
+  'wezdeck' | 'project' | 'user' | 'plugin' | 'builtin' | 'contact'
 
 export type Skill = {
   name: string
@@ -27,6 +28,8 @@ export type SkillsReply = {
 export type Completion = {
   /** the text inserted, trigger included: `/brainstorm` */
   insert: string
+  /** Web-only display label, while `insert` keeps the agent's syntax. */
+  display?: string
   name: string
   description?: string
   /** a skill's origin, or `command` for a CLI command */
@@ -83,7 +86,7 @@ export function completionQuery(
   if (at < 0) return null
   if (at > 0 && !/\s/.test(before[at - 1] ?? '')) return null
   const query = before.slice(at + trigger.length)
-  if (!/^[\w:.-]*$/.test(query)) return null
+  if (!/^[\p{L}\p{N}_:.-]*$/u.test(query)) return null
   return { start: at, query }
 }
 
@@ -119,10 +122,12 @@ export function matchCompletions(
 export function completionEntries(
   reply: SkillsReply | undefined,
   commands: Array<{ name: string; description: string }> = [],
+  displayTrigger?: string,
 ): Array<Completion> {
   const trigger = reply?.trigger || '/'
   const skills = (reply?.skills ?? []).map((skill) => ({
     insert: `${trigger}${skill.name}`,
+    display: displayTrigger ? `${displayTrigger}${skill.name}` : undefined,
     name: skill.name,
     description: skill.description,
     kind: skill.origin,
@@ -145,7 +150,7 @@ export function applyCompletion(
   caret: number,
   insert: string,
 ) {
-  const after = text.slice(caret).replace(/^[\w:.-]*/, '')
+  const after = text.slice(caret).replace(/^[\p{L}\p{N}_:.-]*/u, '')
   const space = after.startsWith(' ') ? '' : ' '
   const next = text.slice(0, start) + insert + space + after
   return { text: next, caret: start + insert.length + 1 }

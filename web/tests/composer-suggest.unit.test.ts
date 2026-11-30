@@ -78,6 +78,10 @@ describe('matchTicketSuggestions', () => {
 })
 
 describe('matchSentSuggestions', () => {
+  it('does not suggest history for an image placeholder alone', () => {
+    const recs = [makeSent({ id: 'image', text: '[图片1] 看这里' })]
+    expect(matchSentSuggestions(recs, '[图片1] ', 's1')).toEqual([])
+  })
   it('ignores short inputs, slash commands, dismissed items and exact matches', () => {
     const recs = [
       makeSent({

@@ -1,10 +1,11 @@
-// The composer's `/` completion and the 能力 chip and sheet, kept out of
+// The composer's native and Web `@` completion, plus the 能力 chip and sheet, kept out of
 // session-composer.tsx: the hook hands back ready elements and the props the
 // textarea needs. Matching and text edits are skill-complete.ts; the list,
 // chip and sheet are session-skills.tsx.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { trace } from '#/lib/client-trace'
+import { hostRead } from '#/lib/runtime-client'
 import { insertTokens } from './composer-tokens'
 import type { Composer } from './session-composer'
 import {
@@ -16,13 +17,14 @@ import {
 } from './session-skills'
 import {
   applyCompletion,
+  completionEntries,
   completionQuery,
   matchCompletions,
 } from './skill-complete'
 import type { Completion, SkillsReply } from './skill-complete'
 
 /**
- * The `/` completion and the 能力 sheet's state. The list shows while the
+ * Native `/` or `$` completion and Web `@` suggestions. The list shows while the
  * caret is in a trigger token (skill-complete.ts completionQuery) and Esc
  * has not dismissed that token; ↑ ↓ move, Tab / Enter pick, Esc closes.
  */
@@ -31,6 +33,7 @@ export function useSkillCompletion(
   session: { agent?: string; skills_rev?: string } | undefined,
   /** 交互调试: this list instead of reading the host */
   sample?: SkillsReply,
+  sampleContacts?: Array<{ name: string; email?: string; department?: string }>,
 ) {
   // "agent" is the reply's placeholder while the agent is unknown
   const agent =
@@ -42,18 +45,85 @@ export function useSkillCompletion(
   )
   const reply = sample ?? query.data
   const entries = useCompletions(agent ? reply : undefined, agent)
+  const webEntries = agent ? completionEntries(reply, [], '@') : []
   // -1: the input is not focused (no list)
   const [caret, setCaret] = useState(-1)
   const [active, setActive] = useState(0)
   const [dismissed, setDismissed] = useState<string | null>(null)
   const [sheet, setSheet] = useState(false)
-  const token =
+  const nativeToken =
     agent && caret >= 0
       ? completionQuery(composer.text, caret, reply?.trigger || '/')
       : null
-  const tokenId = token ? `${token.start}:${token.query}` : null
+  const webToken =
+    caret >= 0 ? completionQuery(composer.text, caret, '@') : null
+  const webMode =
+    webToken !== null &&
+    (nativeToken === null || webToken.start >= nativeToken.start)
+  const token = webMode ? webToken : nativeToken
+  const webQuery = webToken?.query.trim() ?? ''
+  const [contactState, setContactState] = useState<{
+    query: string
+    items: Array<{ name: string; email?: string; department?: string }>
+    error?: boolean
+  }>({ query: '', items: [] })
+  useEffect(() => {
+    const search = webMode ? webQuery : ''
+    if (search.length < 2 || sampleContacts) return
+    let live = true
+    const timer = setTimeout(() => {
+      void hostRead('contact.suggest', { query: search, locale: 'en_us' })
+        .then((response) => {
+          if (!live) return
+          const result = response as {
+            items?: Array<{
+              name: string
+              email?: string
+              department?: string
+            }>
+          }
+          setContactState({ query: search, items: result.items ?? [] })
+        })
+        .catch(() => {
+          if (live) setContactState({ query: search, items: [], error: true })
+        })
+    }, 250)
+    return () => {
+      live = false
+      clearTimeout(timer)
+    }
+  }, [webMode, webQuery, sampleContacts])
+  const contactEntries = (
+    sampleContacts ??
+    (contactState.query === webQuery ? contactState.items : [])
+  ).map((item) => ({
+    insert: `@${item.name}`,
+    display: `@${item.name}`,
+    name: item.name,
+    description: [item.department, item.email].filter(Boolean).join(' · '),
+    kind: 'contact' as const,
+  }))
+  const tokenId = token
+    ? `${webMode ? '@' : reply?.trigger || '/'}:${token.start}:${token.query}`
+    : null
   const items =
-    token && tokenId !== dismissed ? matchCompletions(entries, token.query) : []
+    token && tokenId !== dismissed
+      ? webMode
+        ? [
+            ...matchCompletions(webEntries, token.query, 5),
+            ...matchCompletions(contactEntries, token.query, 5),
+          ]
+        : matchCompletions(entries, token.query)
+      : []
+  const contactLoading = Boolean(
+    webMode &&
+    !sampleContacts &&
+    webQuery.length >= 2 &&
+    contactState.query !== webQuery,
+  )
+  const contactError = Boolean(
+    webMode && contactState.query === webQuery && contactState.error,
+  )
   // a new token (or a new query) starts at the top
   const [lastToken, setLastToken] = useState<string | null>(null)
   if (tokenId !== lastToken) {
@@ -72,7 +142,11 @@ export function useSkillCompletion(
     if (!token) return
     const next = applyCompletion(composer.text, token.start, caret, item.insert)
     composer.setText(next.text)
-    trace('skill-complete', { name: item.name, kind: item.kind, via })
+    trace('skill-complete', {
+      ...(item.kind === 'contact' ? {} : { name: item.name }),
+      kind: item.kind,
+      via,
+    })
     focusAt(next.caret)
   }
   const dismiss = () => setDismissed(tokenId)
@@ -125,7 +199,7 @@ export function useSkillCompletion(
         return false
     }
   }
-  const open = items.length > 0
+  const open = items.length > 0 || contactLoading || contactError
   const selected = Math.min(active, items.length - 1)
   const track = (position: number | null) => setCaret(position ?? -1)
   return {
@@ -136,9 +210,8 @@ export function useSkillCompletion(
       role: open ? 'combobox' : undefined,
       'aria-expanded': open ? true : undefined,
       'aria-controls': open ? 'composer-completions' : undefined,
-      'aria-activedescendant': open
-        ? `composer-completion-${selected}`
-        : undefined,
+      'aria-activedescendant':
+        open && selected >= 0 ? `composer-completion-${selected}` : undefined,
       onSelect: (event: React.SyntheticEvent<HTMLTextAreaElement>) =>
         track(event.currentTarget.selectionStart),
       onBlur: () => track(null),
@@ -150,6 +223,9 @@ export function useSkillCompletion(
         items={items}
         active={selected}
         query={token?.query ?? ''}
+        grouped={webMode}
+        loading={contactLoading}
+        contactError={contactError}
         onPick={(item) => pick(item, 'tap')}
       />
     ) : null,

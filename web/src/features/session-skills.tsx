@@ -1,8 +1,8 @@
 // What this session's agent can do: the 能力 chip above the composer opens a
 // sheet of the skills the agent was actually shown (`session.skills`,
 // native/wezdeck-host/session_skills.go), grouped by where they come from; a
-// tap puts `/name ` in the composer. Typing the trigger (`/`, Codex `$`) in
-// the composer opens the same list as a completion (skill-complete.ts).
+// tap puts the agent's native `/name ` or `$name ` in the composer. Web `@`
+// suggests skills and optional contacts; native triggers remain available.
 // Read on demand; the session poll's `skills_rev` says when to read again.
 import { useLingui } from '@lingui/react/macro'
 import { useQuery } from '@tanstack/react-query'
@@ -49,6 +49,7 @@ export function useOriginLabels(): Record<SkillOrigin | 'command', string> {
     plugin: t`Plugin`,
     builtin: t`Built in`,
     command: t`Command`,
+    contact: t`Feishu member`,
   }
 }
 
@@ -99,11 +100,17 @@ export function CompletionList({
   items,
   active,
   query = '',
+  grouped = false,
+  loading = false,
+  contactError = false,
   onPick,
 }: {
   items: Array<Completion>
   active: number
   query?: string
+  grouped?: boolean
+  loading?: boolean
+  contactError?: boolean
   onPick: (item: Completion) => void
 }) {
   const { t } = useLingui()
@@ -111,39 +118,56 @@ export function CompletionList({
   return (
     <ComposerPicker
       id="composer-completions"
-      label={t`Commands and skills`}
+      label={t`Commands, skills and contacts`}
       testId="composer-completions"
       active={active}
     >
       {items.map((item, index) => (
-        <Button
-          variant="plain"
-          type="button"
-          role="option"
-          id={`composer-completion-${index}`}
-          key={item.insert}
-          aria-selected={index === active}
-          tabIndex={-1}
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={() => onPick(item)}
-          size="none"
-          className="grid min-h-10 gap-0.5 rounded-lg px-2.5 py-1.5 text-left"
-        >
-          <span className="flex min-w-0 items-baseline justify-between gap-3">
-            <span className="truncate font-mono text-caption">
-              <MatchHighlight text={item.insert} query={query} />
-            </span>
-            <span className="shrink-0 text-meta text-brand-label">
-              {labels[item.kind]}
-            </span>
-          </span>
-          {item.description ? (
-            <span className="line-clamp-1 text-meta text-brand-muted">
-              <MatchHighlight text={item.description} query={query} />
-            </span>
+        <div key={`${item.insert}-${index}`} role="presentation">
+          {grouped &&
+          (index === 0 ||
+            (item.kind === 'contact' &&
+              items[index - 1]?.kind !== 'contact')) ? (
+            <div className="px-2.5 pt-1 text-meta text-brand-label">
+              {item.kind === 'contact' ? t`Feishu members` : t`Skills`}
+            </div>
           ) : null}
-        </Button>
+          <Button
+            variant="plain"
+            type="button"
+            role="option"
+            id={`composer-completion-${index}`}
+            aria-selected={index === active}
+            tabIndex={-1}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => onPick(item)}
+            size="none"
+            className="grid min-h-10 gap-0.5 rounded-lg px-2.5 py-1.5 text-left"
+          >
+            <span className="flex min-w-0 items-baseline justify-between gap-3">
+              <span className="truncate font-mono text-caption">
+                <MatchHighlight
+                  text={item.display ?? item.insert}
+                  query={query}
+                />
+              </span>
+              <span className="shrink-0 text-meta text-brand-label">
+                {labels[item.kind]}
+              </span>
+            </span>
+            {item.description ? (
+              <span className="line-clamp-1 text-meta text-brand-muted">
+                <MatchHighlight text={item.description} query={query} />
+              </span>
+            ) : null}
+          </Button>
+        </div>
       ))}
+      {loading || contactError ? (
+        <div role="status" className="px-2.5 py-2 text-meta text-brand-muted">
+          {loading ? t`Searching members…` : t`Members unavailable`}
+        </div>
+      ) : null}
     </ComposerPicker>
   )
 }
@@ -202,7 +226,6 @@ export function SkillsSheet({
     : entries
   const groups: Array<SkillOrigin | 'command'> = ['command', ...ORIGIN_ORDER]
   const count = reply?.skills.length ?? 0
-  const trigger = reply?.trigger || '/'
   return (
     <Sheet
       open={open}
@@ -214,7 +237,7 @@ export function SkillsSheet({
           search and rows up with the title */}
       <div data-testid="skills-body" className="px-4">
         <p className="pb-2 text-caption text-brand-label">
-          {t`What this session's agent was given, read from its own record. Tap one to put it in the message; type ${trigger} in the message to complete.`}
+          {t`What this session's agent was given, read from its own record. Tap one to put it in the message; type @ in the message to find a skill.`}
         </p>
         <Input
           type="search"
@@ -253,7 +276,10 @@ export function SkillsSheet({
                           className="grid w-full gap-0.5 rounded-xl bg-brand-surface px-3.5 py-2.5 text-left"
                         >
                           <span className="truncate font-mono text-caption">
-                            <MatchHighlight text={item.insert} query={query} />
+                            <MatchHighlight
+                              text={item.display ?? item.insert}
+                              query={query}
+                            />
                           </span>
                           {item.description ? (
                             <span className="line-clamp-3 text-caption text-brand-muted">

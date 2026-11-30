@@ -42,3 +42,12 @@ it('reopens with the full list and cached conversation after failed polls', asyn
   })
   expect(reopened.getQueryState(neverLoaded)).toBeUndefined()
 })
+
+it('never persists contact suggestions or their search query', () => {
+  const client = new QueryClient()
+  client.setQueryData(['remote', 'contact-suggest', 'alice'], {
+    items: [{ name: 'Alice', email: 'alice@example.com' }],
+  })
+  const saved = dehydrate(client, { shouldDehydrateQuery: shouldPersist })
+  expect(saved.queries).toEqual([])
+})
