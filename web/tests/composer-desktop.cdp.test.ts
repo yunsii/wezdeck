@@ -224,6 +224,8 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
       await page.waitForTimeout(200)
     }
 
+    seed('done')
+    await page.locator('[data-activity=working]').waitFor({ state: 'hidden' })
     await shortcutsSheet(page)
 
     // Ctrl+N from inside the composer runs /new in this pane.
@@ -273,7 +275,7 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
     await cdp.send('Emulation.setEmulatedMedia', {
       features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }],
     })
-    await clearThenLeaveMidUpload(page)
+    await clearThenLeaveMidUpload(page, () => seed('done'))
     await context.close()
   }, 45_000)
 
@@ -414,7 +416,7 @@ async function shortcutsSheet(page: Page) {
  * (upload still running) keeps no draft — the composer cleared through a
  * state updater that never ran once the page was gone.
  */
-async function clearThenLeaveMidUpload(page: Page) {
+async function clearThenLeaveMidUpload(page: Page, settle: () => void) {
   await page.goto(`${base}/zh/console/sessions/fresh-session`)
   const box = page.getByLabel('发给 Agent 的消息')
   await box.waitFor({ timeout: 15_000 })
@@ -478,11 +480,11 @@ async function clearThenLeaveMidUpload(page: Page) {
     .toBe(true)
   await page.getByRole('button', { name: '撤销' }).click()
   await expect.poll(() => box.inputValue()).toBe('要清掉的草稿')
-  // Esc blurs the composer (IM); draft stays until × clears it
+  // Once idle, Esc blurs the composer (IM); draft stays until × clears it.
+  settle()
+  await page.locator('[data-activity=working]').waitFor({ state: 'hidden' })
   await box.press('Escape')
-  await expect
-    .poll(() => box.evaluate((el) => el !== document.activeElement))
-    .toBe(true)
+  expect(await box.evaluate((el) => el !== document.activeElement)).toBe(true)
   expect(await box.inputValue()).toBe('要清掉的草稿')
 
   // the clear toasts sit under the header: move the pointer off them (a

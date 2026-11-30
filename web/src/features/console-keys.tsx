@@ -37,6 +37,10 @@ function useKeyGroups(): Array<Group> {
     {
       title: t`Session pages`,
       items: [
+        {
+          keys: ['Esc'],
+          what: t`Interrupt the running session after closing open controls`,
+        },
         { keys: ['j', 'k'], what: t`Next / previous session in the list` },
         { keys: ['y'], what: t`Copy the open session's reference` },
         {

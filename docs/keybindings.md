@@ -35,3 +35,12 @@ Use Web's session list, worktree manager, repository links, and session actions.
 Opening a terminal from Web attaches the selected terminal emulator to the
 target tmux pane. The tmux process and pane lifecycle remain available when
 the Web page is closed.
+
+## Web Session Controls
+
+- On an open session detail, `Esc` interrupts a foreground turn by sending
+  `Ctrl+C` through the session action. Grok requires `Ctrl+C`; Codex and Agy
+  use the same confirmed path. The shortcut applies only while the turn is
+  running and the device can write.
+- An open sheet, input suggestion, or expanded editor handles `Esc` first.
+  With no running turn, `Esc` keeps its existing close or blur behavior.

@@ -9,7 +9,7 @@ import { Check, Copy, Timer, UserRoundCheck } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '#/components/ui/button'
-import { setDiagnosticsPage } from '#/lib/client-trace'
+import { setDiagnosticsPage, trace } from '#/lib/client-trace'
 import { CommandPanel } from './session-commands'
 import { useSkillCompletion } from './composer-complete'
 import { useComposerSuggestions } from './composer-suggest-hook'
@@ -125,6 +125,7 @@ export function ComposerBox({
   composer,
   blocked,
   keysDisabled,
+  running,
   writable,
   onRun,
   onNewConversation,
@@ -140,6 +141,8 @@ export function ComposerBox({
   blocked: boolean
   /** false while a confirmation is pending so Enter / Esc / Ctrl+C still work */
   keysDisabled: boolean
+  /** active foreground turn; Esc sends the same interrupt as the actions sheet */
+  running: boolean
   /** this device may write: only then are image / diagnostics attachments offered */
   writable: boolean
   onRun: (
@@ -164,6 +167,39 @@ export function ComposerBox({
   const suggest = useComposerSuggestions(composer, Boolean(complete.list))
 
   useSpaceToFocus()
+  useEffect(() => {
+    if (!running || keysDisabled) return
+    const onEscape = (event: KeyboardEvent) => {
+      if (
+        event.key !== 'Escape' ||
+        event.defaultPrevented ||
+        event.repeat ||
+        event.isComposing ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        complete.list ||
+        suggest.open ||
+        document.querySelector(
+          '[role=dialog], [role=alertdialog], [data-composer-expanded]',
+        )
+      )
+        return
+      const target = event.target as HTMLElement | null
+      if (
+        target?.closest('input, textarea, select, [contenteditable="true"]') &&
+        target.id !== 'session-composer'
+      )
+        return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      trace('session-controls', { action: 'interrupt', via: 'keyboard' })
+      void onRun('key', { key: 'C-c', interrupt: true })
+    }
+    window.addEventListener('keydown', onEscape, true)
+    return () => window.removeEventListener('keydown', onEscape, true)
+  }, [running, keysDisabled, complete.list, suggest.open, onRun])
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.repeat) return

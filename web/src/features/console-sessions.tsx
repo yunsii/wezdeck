@@ -328,8 +328,7 @@ export function SessionDetail({ id }: { id: string }) {
   )
   const total = data?.total ?? messages.length
   const compactedAt = data?.compacted_at
-  const atCompaction =
-    compactedAt !== undefined && start <= compactedAt && start > 0
+  const atCompaction = start > 0 && start <= (compactedAt ?? -1)
   const paging = useSessionPaging({
     id,
     end,
@@ -478,6 +477,7 @@ export function SessionDetail({ id }: { id: string }) {
               composer={composer}
               blocked={sending || !canSendNow}
               keysDisabled={sending || device.state !== 'approved'}
+              running={busy}
               writable={device.state === 'approved'}
               onRun={run}
               onNewConversation={() =>
