@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -131,7 +132,13 @@ func contactSuggest(args json.RawMessage) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	key := identityKey + "\x00" + plugin + "\x00" + locale + "\x00" + strings.ToLower(query)
+	pluginInfo, err := os.Stat(plugin)
+	if err != nil {
+		return nil, errors.New("contact.suggest: contact plugin is unavailable")
+	}
+	key := identityKey + "\x00" + plugin + "\x00" +
+		fmt.Sprintf("%d:%d", pluginInfo.ModTime().UnixNano(), pluginInfo.Size()) +
+		"\x00" + locale + "\x00" + strings.ToLower(query)
 	now := time.Now()
 	contactSuggestCache.Lock()
 	if cached, ok := contactSuggestCache.items[key]; ok && now.Sub(cached.At) < contactCacheTTL(cached.Items) {

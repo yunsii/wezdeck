@@ -67,6 +67,17 @@ func TestContactSuggestCachesPluginResult(t *testing.T) {
 	if err != nil || strings.Count(string(got), "x\n") != 2 {
 		t.Fatalf("concurrent identical query invoked plugin more than once: %q, %v", got, err)
 	}
+	changedAt := time.Now().Add(2 * time.Second)
+	if err := os.Chtimes(script, changedAt, changedAt); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := contactSuggest(args); err != nil {
+		t.Fatal(err)
+	}
+	got, err = os.ReadFile(count)
+	if err != nil || strings.Count(string(got), "x\n") != 3 {
+		t.Fatalf("plugin update reused stale contact cache: %q, %v", got, err)
+	}
 	if err := os.WriteFile(status, []byte("#!/bin/sh\nprintf '%s\\n' '{\"ok\":false}'\n"), 0o700); err != nil {
 		t.Fatal(err)
 	}

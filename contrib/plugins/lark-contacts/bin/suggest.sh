@@ -24,31 +24,29 @@ raw="$(lark-cli contact +search-user \
   --page-size 10 \
   --format json)"
 
-fallback_ids="$(jq -r '
-  [(.data.users // [])[] | select((.localized_name // "") == "" or ((.localized_name // "") | startswith("ou_"))) | .open_id]
-  | map(select(. != null and . != "")) | join(",")
-' <<<"$raw")"
-fallback='{"ok":true,"data":{"users":[]}}'
-if [[ -n "$fallback_ids" ]]; then
-  fallback="$(lark-cli contact +search-user \
-    --user-ids "$fallback_ids" \
-    --as user \
-    --profile "$profile" \
-    --format json)"
+ids="$(jq -c '[(.data.users // [])[] | .open_id | select(. != null and . != "")]' <<<"$raw")"
+if [[ "$ids" == '[]' ]]; then
+  printf '{"ok":true,"items":[]}\n'
+  exit 0
 fi
+params="$(jq -nc --argjson ids "$ids" '{user_ids:$ids,user_id_type:"open_id"}')"
+details="$(lark-cli api GET /open-apis/contact/v3/users/batch \
+  --params "$params" \
+  --as user \
+  --profile "$profile" \
+  --format json)"
 
-jq -cn --argjson primary "$raw" --argjson fallback "$fallback" '
-  if $primary.ok != true then {ok:false}
+jq -cn --argjson primary "$raw" --argjson details "$details" '
+  if $primary.ok != true or $details.ok != true then {ok:false}
   else
-    ($fallback.data.users // [] | map({key:.open_id, value:.localized_name}) | from_entries) as $names
+    ($details.data.items // [] | map({key:.open_id, value:{name:(if (.en_name // "") != "" then .en_name else (.name // "") end)}}) | from_entries) as $names
     | {ok:true, items: [($primary.data.users // [])[] |
         . as $user
-        | (if (.localized_name // "") != "" and ((.localized_name // "") | startswith("ou_") | not)
-           then .localized_name else ($names[.open_id] // .name // "") end) as $name
+        | ($names[.open_id].name // "") as $name
         | select($name != "" and ($name | startswith("ou_") | not))
         | {
             name: $name,
-            email: ($user.enterprise_email // $user.email // ""),
+            email: (if ($user.enterprise_email // "") != "" then $user.enterprise_email else ($user.email // "") end),
             department: ($user.department // "")
           }
       ]}

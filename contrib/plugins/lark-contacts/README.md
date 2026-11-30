@@ -15,8 +15,11 @@ It refuses to overwrite an existing private config.
 The `status` command verifies the bound user every 15 minutes, including
 before returning a cached result. The Host keeps positive query results in
 memory for 24 hours and empty results for 5 minutes, with no disk cache. The
-`suggest` command reads the query from stdin, invokes `lark-cli` as that user,
-and returns only display name, department and email. Selecting a candidate
+`suggest` command reads the query from stdin, searches with `lark-cli` as that
+user, then reads the returned IDs in one batch to choose `en_name` before the
+default `name`. This detail read needs `contact:contact.base:readonly`; a
+missing scope fails the contact group instead of treating a localized Chinese
+name as English. It returns only display name, department and email. Selecting a candidate
 inserts only `@name` into the agent message; it never notifies the person.
 
 The CLI currently requires `--query` and `--user-ids` arguments, so search

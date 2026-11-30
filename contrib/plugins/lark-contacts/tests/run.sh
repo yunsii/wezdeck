@@ -14,11 +14,11 @@ case " $* " in
   *" auth status "*)
     printf '%s\n' '{"verified":true,"identities":{"user":{"status":"ready","openId":"ou_owner"}}}'
     ;;
-  *" --user-ids "*)
-    printf '%s\n' '{"ok":true,"data":{"users":[{"open_id":"ou_private2","localized_name":"张三"}]}}'
+  *" api GET "*)
+    printf '%s\n' '{"ok":true,"data":{"items":[{"open_id":"ou_private1","name":"爱丽丝","en_name":"Alice"},{"open_id":"ou_private2","name":"张三","en_name":""}]}}'
     ;;
   *)
-    printf '%s\n' '{"ok":true,"data":{"users":[{"open_id":"ou_private1","localized_name":"Alice","enterprise_email":"alice@example.com","department":"Engineering"},{"open_id":"ou_private2","localized_name":"ou_private2","department":"Product"}]}}'
+    printf '%s\n' '{"ok":true,"data":{"users":[{"open_id":"ou_private1","localized_name":"爱丽丝","enterprise_email":"alice@example.com","department":"Engineering"},{"open_id":"ou_private2","localized_name":"张三","department":"Product"}]}}'
     ;;
 esac
 EOF
