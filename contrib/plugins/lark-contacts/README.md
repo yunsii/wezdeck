@@ -6,8 +6,11 @@ The plugin is disabled by default. Enable it only on a machine with private
 `WEZDECK_LARK_CONTACTS_PROFILE` and `WEZDECK_LARK_CONTACTS_EXPECTED_OPEN_ID`
 values matching the intended local `lark-cli` user login. Remote devices also
 need their approved device IDs in `WEZDECK_LARK_CONTACTS_DEVICE_IDS` (a
-comma-separated allowlist). Keep these values in a 0600 file under
-`~/.config/shell-env.d/`; the plugin loads it through the managed env loader.
+comma-separated allowlist), or `*` for every approved device. The private
+config lives in a 0600 file under `~/.config/shell-env.d/`; the plugin loads
+it through the managed env loader. `bin/configure.sh` pins the current active
+`lark-cli` user profile, verifies it, and configures all approved devices.
+It refuses to overwrite an existing private config.
 
 The `status` command verifies the bound user every 15 minutes, including
 before returning a cached result. The Host keeps positive query results in

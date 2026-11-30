@@ -6,6 +6,9 @@ source "$plugin_dir/../../../scripts/runtime/runtime-env-lib.sh"
 runtime_env_load_managed
 IFS= read -r device || true
 allowed=false
+if [[ -n "$device" && "${WEZDECK_LARK_CONTACTS_DEVICE_IDS:-}" == '*' ]]; then
+  allowed=true
+fi
 IFS=, read -r -a ids <<<"${WEZDECK_LARK_CONTACTS_DEVICE_IDS:-}"
 for id in "${ids[@]}"; do
   if [[ -n "$device" && "${id//[[:space:]]/}" == "$device" ]]; then
