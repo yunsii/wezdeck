@@ -35,6 +35,24 @@ const rowTextBalance = (row: Locator) =>
     }
   })
 
+async function expectRowLayout(
+  row: Locator,
+  avatarWidth: number,
+  taggedPreview?: string,
+) {
+  const balance = await rowTextBalance(row)
+  expect(balance.height).toBe(72)
+  expect(balance.avatar).toBe(avatarWidth)
+  if (taggedPreview) {
+    expect(await tagLayout(row, taggedPreview)).toEqual({
+      belowPreview: true,
+      tagFits: true,
+    })
+  } else {
+    expect(Math.abs(balance.top - balance.bottom)).toBeLessThanOrEqual(1)
+  }
+}
+
 async function checkTagRowStability(
   page: Page,
   row: Locator,
@@ -42,13 +60,10 @@ async function checkTagRowStability(
 ) {
   await page.setViewportSize({ width: 320, height: 850 })
   for (const [id, size] of [
-    ['second', 48],
-    ['other', 56],
+    ['second', 40],
+    ['other', 48],
   ] as const) {
-    const balance = await rowTextBalance(page.locator(`[data-session="${id}"]`))
-    expect(balance.height).toBe(80)
-    expect(balance.avatar).toBe(size)
-    expect(Math.abs(balance.top - balance.bottom)).toBeLessThanOrEqual(1)
+    await expectRowLayout(page.locator(`[data-session="${id}"]`), size)
   }
   const geometry = () =>
     row.evaluate((link) => {
@@ -74,16 +89,13 @@ async function checkTagRowStability(
     await page.getByRole('button', { name: '保存' }).click()
   }
   const baseline = await geometry()
-  expect(baseline.height).toBe(80)
-  expect(baseline.avatarWidth).toBe(48)
+  expect(baseline.height).toBe(72)
+  expect(baseline.avatarWidth).toBe(40)
   await save(['待验证', '阻塞', '已完成'])
   await expect.poll(() => tags.get('first')).toEqual(['待跟进'])
   await row.getByText('待跟进').waitFor()
   expect(await geometry()).toEqual(baseline)
-  expect(await tagLayout(row, 'session-preview')).toEqual({
-    belowPreview: true,
-    tagFits: true,
-  })
+  await expectRowLayout(row, 40, 'session-preview')
   await save(['待跟进'])
   await expect.poll(() => tags.get('first')).toEqual([])
   await expect.poll(() => row.getByTestId('session-user-tags').count()).toBe(0)
@@ -263,17 +275,7 @@ it('pins one grouped session inside its own repository and restores it on unpin'
     await page.keyboard.press('Enter')
     const section = page.locator(`[data-repo-key="${root}"]`)
     await section.locator('[data-session="first"][data-pinned]').waitFor()
-    const pinnedSize = await first.evaluate((link) => ({
-      row: link.getBoundingClientRect().height,
-      avatar: link
-        .querySelector('[data-testid="agent-avatar"]')
-        ?.getBoundingClientRect().width,
-    }))
-    expect(pinnedSize).toEqual({ row: 80, avatar: 56 })
-    expect(await tagLayout(first, 'chat-preview')).toEqual({
-      belowPreview: true,
-      tagFits: true,
-    })
+    await expectRowLayout(first, 48, 'chat-preview')
     expect(await page.locator('[data-session="first"]').count()).toBe(1)
     expect(
       await page.locator(`[data-repo-key="${other}"] [data-pinned]`).count(),
@@ -282,14 +284,7 @@ it('pins one grouped session inside its own repository and restores it on unpin'
       .poll(() => section.getByTestId('chat-group-pinned').textContent())
       .toBe('1')
     await section.getByTestId('chat-group-toggle').click()
-    const groupBalance = await rowTextBalance(
-      section.getByTestId('chat-group-toggle'),
-    )
-    expect(groupBalance.height).toBe(80)
-    expect(groupBalance.avatar).toBe(56)
-    expect(
-      Math.abs(groupBalance.top - groupBalance.bottom),
-    ).toBeLessThanOrEqual(1)
+    await expectRowLayout(section.getByTestId('chat-group-toggle'), 48)
     expect(await section.getByTestId('chat-group-pinned').textContent()).toBe(
       '1',
     )

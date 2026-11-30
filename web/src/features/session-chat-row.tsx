@@ -1,5 +1,5 @@
 // Single-session workstation row in the unified Telegram-style flat IM list:
-// 56 px brand avatar, title + optional named-workstation hint, clock time on
+// 48 px brand avatar, title + optional named-workstation hint, clock time on
 // line 1, draft + tone-coloured preview + unread count on line 2, with swipe
 // actions and desktop/long-press context menu.
 import { ContextMenu } from '@base-ui/react/context-menu'
@@ -106,7 +106,7 @@ export function ChatRow({
             onFocus={warm}
             onKeyDown={openSessionRowMenu}
             className={cn(
-              'list-row flex h-20 items-center gap-2 px-3 py-1',
+              'list-row flex h-18 items-center gap-3 px-3 py-0.5',
               selected && 'row-selected',
             )}
           >
@@ -114,7 +114,7 @@ export function ChatRow({
             <AgentAvatar
               agent={row.agent}
               profile={row.agent_profile}
-              size={56}
+              size={48}
               tone={tone}
               unavailable={unavailable ? (unavailable.note ?? '') : undefined}
             />

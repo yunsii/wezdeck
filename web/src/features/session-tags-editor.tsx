@@ -196,7 +196,7 @@ export function SessionTagsInline({ tags }: { tags?: string[] }) {
         <span
           key={tag}
           className={cn(
-            'max-w-20 truncate rounded bg-brand-soft px-1.5 py-0.5 text-meta text-brand-label sm:max-w-24',
+            'max-w-20 truncate rounded bg-brand-soft px-1.5 py-px text-meta leading-4 text-brand-label sm:max-w-24',
             index > 0 && 'hidden sm:inline',
           )}
         >
@@ -223,12 +223,12 @@ export function SessionTagsInline({ tags }: { tags?: string[] }) {
 export function SessionTagsSlot({ tags }: { tags?: string[] }) {
   if (!tags?.length) return null
   return (
-    <span className="flex h-[22px] min-w-0 items-center">
+    <span className="flex h-[18px] min-w-0 items-center">
       <SessionTagsInline tags={tags} />
     </span>
   )
 }
 
 export function sessionRowTracks(tags?: ReadonlyArray<string>) {
-  return tags?.length ? 'grid-rows-[24px_20px_22px]' : 'grid-rows-[24px_20px]'
+  return tags?.length ? 'grid-rows-[24px_20px_18px]' : 'grid-rows-[24px_20px]'
 }

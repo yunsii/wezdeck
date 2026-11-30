@@ -1,7 +1,7 @@
 import { useLocale } from '#/lib/locale-context'
 import { AgentAvatar } from './agent-avatar'
 
-const sizes = [56, 48, 24] as const
+const sizes = [48, 40, 24] as const
 const variants = [
   {
     id: 'status',
@@ -36,7 +36,7 @@ export function AgentAvatarDemo() {
       className="w-full table-fixed border-collapse text-center"
     >
       <colgroup>
-        <col className="w-14" />
+        <col className="w-12" />
         <col span={4} />
       </colgroup>
       <thead>

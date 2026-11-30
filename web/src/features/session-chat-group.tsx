@@ -156,7 +156,7 @@ function SessionSubRow({
             onFocus={warm}
             onKeyDown={openSessionRowMenu}
             className={cn(
-              'list-row flex h-20 items-center gap-2 pr-3 pl-7 py-1',
+              'list-row flex h-18 items-center gap-3 pr-3 pl-7 py-0.5',
               selected && 'row-selected',
             )}
           >
@@ -164,7 +164,7 @@ function SessionSubRow({
             <AgentAvatar
               agent={session.agent}
               profile={session.agent_profile}
-              size={48}
+              size={40}
               tone={tone}
               unavailable={unavailable ? (unavailable.note ?? '') : undefined}
             />
@@ -327,12 +327,12 @@ export function ChatGroupRow({
       title={t`Expand sessions`}
       aria-label={groupAriaLabel}
       onClick={toggle}
-      className="list-row flex h-20 w-full min-w-0 select-none items-center gap-2 px-3 py-1 text-left"
+      className="list-row flex h-18 w-full min-w-0 select-none items-center gap-3 px-3 py-0.5 text-left"
     >
       <AgentAvatar
         agent={chat.focus.agent}
         profile={chat.focus.agent_profile}
-        size={56}
+        size={48}
         tone={focusTone}
         unavailable={
           focusUnavailable ? (focusUnavailable.note ?? '') : undefined
