@@ -64,7 +64,7 @@ export function HostFileLink({
       onFocus={warm}
       onTouchStart={warm}
       onClick={() => viewer.openFile(openArgs)}
-      className="inline-flex max-w-full items-center gap-1 rounded-lg bg-brand-soft/80 px-1.5 py-px align-baseline text-brand-running underline decoration-brand-running/40 underline-offset-2 transition-colors hover:bg-brand-soft"
+      className="inline-flex max-w-full items-center gap-1 rounded-lg bg-brand-soft/80 px-1.5 py-px align-baseline text-status-running underline decoration-brand-running/40 underline-offset-2 transition-colors hover:bg-brand-soft"
     >
       <FileText size={13} aria-hidden className="shrink-0" />
       <span className="truncate">{children}</span>
@@ -104,7 +104,7 @@ export function ArtifactCard({
       className="grid gap-2 rounded-xl bg-brand-surface px-3.5 py-2.5"
     >
       <div className="flex items-start gap-2.5">
-        <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-running/12 text-brand-running">
+        <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-running/12 text-status-running">
           <FileText size={16} aria-hidden />
         </span>
         <div className="grid min-w-0 flex-1 gap-0.5">
@@ -195,7 +195,7 @@ export function SessionDocumentsSection({
             }}
             className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-brand-soft"
           >
-            <FileText size={16} aria-hidden className="text-brand-running" />
+            <FileText size={16} aria-hidden className="text-status-running" />
             <span className="grid min-w-0 gap-0.5">
               <span className="truncate text-body font-medium text-brand-text">
                 {doc.title}

@@ -18,12 +18,6 @@ html[data-theme='dark'] [data-deck] {
   --glass-shadow: rgb(0 0 0 / 0.48);
 }
 
-html[data-theme='dark']:where(:not([data-theme-material='default']))
-  [data-deck] {
-  --submit-button-bg: #9da7ff;
-  --submit-button-text: #15172c;
-}
-
 html:not([data-theme-material='default']) .glass-surface {
   --glass-area-opacity: var(--glass-opacity);
   background: var(--glass-fallback);

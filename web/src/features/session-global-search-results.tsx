@@ -60,7 +60,7 @@ export function GlobalSearchResults({
       {pending ? (
         <p className="px-4 py-6 text-caption text-brand-muted">{t`Loading…`}</p>
       ) : error ? (
-        <p role="alert" className="px-4 py-6 text-caption text-brand-error">
+        <p role="alert" className="px-4 py-6 text-caption text-status-error">
           {error}
         </p>
       ) : (

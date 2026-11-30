@@ -428,7 +428,7 @@ export function SessionInfo({
                       true,
                     )
                   }}
-                  className="flex min-h-12 w-full items-center gap-2.5 px-3 text-left text-body font-medium text-brand-error transition-colors hover:bg-brand-error/10 active:bg-brand-error/10"
+                  className="flex min-h-12 w-full items-center gap-2.5 px-3 text-left text-body font-medium text-status-error transition-colors hover:bg-brand-error/10 active:bg-brand-error/10"
                 >
                   <Trash2 size={16} aria-hidden className="shrink-0" />
                   <span className="flex-1">{t`Archive session`}</span>

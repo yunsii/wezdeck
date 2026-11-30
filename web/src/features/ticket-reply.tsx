@@ -251,7 +251,7 @@ export function TicketReply({
         </p>
       ) : null}
       {error ? (
-        <p role="alert" className="text-meta text-brand-error">
+        <p role="alert" className="text-meta text-status-error">
           {error}
         </p>
       ) : null}

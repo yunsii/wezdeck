@@ -101,7 +101,7 @@ function FileViewerActions({
         className="hidden min-h-8 items-center gap-1 rounded-lg px-2 text-meta text-brand-muted disabled:opacity-40 sm:inline-flex"
       >
         {copied === 'path' ? (
-          <Check size={13} className="text-brand-done" aria-hidden />
+          <Check size={13} className="text-status-done" aria-hidden />
         ) : (
           <Copy size={13} aria-hidden />
         )}
@@ -120,7 +120,7 @@ function FileViewerActions({
         className="inline-flex min-h-8 items-center gap-1 rounded-lg px-2 text-meta text-brand-muted disabled:opacity-40"
       >
         {copied === 'content' ? (
-          <Check size={13} className="text-brand-done" aria-hidden />
+          <Check size={13} className="text-status-done" aria-hidden />
         ) : (
           <Copy size={13} aria-hidden />
         )}
@@ -274,7 +274,7 @@ function FileViewerSheet({
         {subtitleText}
       </span>
       {range ? (
-        <span className="shrink-0 rounded-md bg-brand-deck px-1.5 py-0.5 text-brand-running">
+        <span className="shrink-0 rounded-md bg-brand-deck px-1.5 py-0.5 text-status-running">
           {range}
         </span>
       ) : null}
@@ -342,7 +342,7 @@ function FileViewerSheet({
               <div
                 role="alert"
                 data-testid="host-file-error"
-                className="grid w-full gap-3 rounded-2xl border border-brand-error/30 bg-brand-error/10 p-5 text-caption text-brand-error"
+                className="grid w-full gap-3 rounded-2xl border border-brand-error/30 bg-brand-error/10 p-5 text-caption text-status-error"
               >
                 <p>
                   {fileQuery.error instanceof Error

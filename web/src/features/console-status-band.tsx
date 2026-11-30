@@ -21,7 +21,7 @@ function BrowserSlotStatus() {
       <span className="ml-auto font-mono text-brand-label">
         Ego
         <span
-          className={slot.ego_alive ? 'text-brand-done' : 'text-brand-label'}
+          className={slot.ego_alive ? 'text-status-done' : 'text-brand-label'}
         >
           {' '}
           {slot.ego_alive ? t`Running` : t`Not running`}
@@ -37,7 +37,7 @@ function BrowserSlotStatus() {
       className="ml-auto font-mono text-brand-label hover:text-brand-text"
     >
       CDP {chrome.port}
-      <span className="text-brand-done"> {t`Ready`}</span>
+      <span className="text-status-done"> {t`Ready`}</span>
     </a>
   )
 }
@@ -85,7 +85,7 @@ export function StatusBand() {
           <span
             data-testid="runtime-recent-start"
             title={t`The local Runtime started a few minutes ago (a runtime sync restarts it)`}
-            className="ml-1.5 text-brand-waiting"
+            className="ml-1.5 text-status-waiting"
           >
             {t`just restarted`}
           </span>

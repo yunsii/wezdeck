@@ -41,7 +41,7 @@ export function Panel({
   return (
     <Card className="border-t-brand-running/50">
       <CardHeader className="border-b border-brand-border pb-3">
-        <span className="text-brand-running">{icon}</span>
+        <span className="text-status-running">{icon}</span>
         <CardTitle className="font-medium tracking-tight">{title}</CardTitle>
         {info ? <InfoTip text={info} /> : null}
       </CardHeader>
@@ -137,10 +137,10 @@ export function MetricPanel({
   loading?: boolean
 }) {
   const tone = {
-    lime: 'text-brand-done',
-    cyan: 'text-brand-running',
-    amber: 'text-brand-waiting',
-    red: 'text-brand-error',
+    lime: 'text-status-done',
+    cyan: 'text-status-running',
+    amber: 'text-status-waiting',
+    red: 'text-status-error',
     violet: 'text-brand-violet',
   }[accent]
   return (
@@ -233,12 +233,12 @@ export function StatusIcon({ status }: { status: CheckStatus }) {
       <span className="inline-block size-4.25 animate-spin rounded-full border-2 border-brand-border border-t-brand-running" />
     )
   if (status === 'ready')
-    return <CheckCircle2 size={17} className="text-brand-done" />
+    return <CheckCircle2 size={17} className="text-status-done" />
   return (
     <CircleAlert
       size={17}
       className={
-        status === 'offline' ? 'text-brand-error' : 'text-brand-waiting'
+        status === 'offline' ? 'text-status-error' : 'text-status-waiting'
       }
     />
   )
@@ -316,7 +316,7 @@ export function SignalLine({
         </SkeletonGroup>
       ) : (
         <span
-          className={`inline-flex shrink-0 items-center gap-1.5 text-meta font-semibold ${healthy ? 'text-brand-done' : 'text-brand-muted'}`}
+          className={`inline-flex shrink-0 items-center gap-1.5 text-meta font-semibold ${healthy ? 'text-status-done' : 'text-brand-muted'}`}
         >
           {healthy ? <Check size={14} /> : <CircleAlert size={14} />}
           {state}

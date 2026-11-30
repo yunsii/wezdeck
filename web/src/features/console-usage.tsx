@@ -105,7 +105,7 @@ export function UsageCard() {
   if (usage.isPending)
     return <p className="text-caption text-brand-muted">{t`Loading…`}</p>
   if (usage.isError)
-    return <p className="text-body text-brand-error">{usage.error.message}</p>
+    return <p className="text-body text-status-error">{usage.error.message}</p>
   const u = usage.data
   const doUnit = u.durableObject
   const billableIn = doUnit.wsIn === null ? null : Math.ceil(doUnit.wsIn / 20)

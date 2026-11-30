@@ -270,7 +270,7 @@ export function TicketRunChat({
         {chat.isError ? (
           <p
             role="alert"
-            className="rounded-xl bg-brand-error/10 px-3 py-2 text-caption text-brand-error"
+            className="rounded-xl bg-brand-error/10 px-3 py-2 text-caption text-status-error"
           >
             {chat.error instanceof Error
               ? chat.error.message

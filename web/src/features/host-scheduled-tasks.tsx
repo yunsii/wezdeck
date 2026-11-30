@@ -254,7 +254,7 @@ export function ScheduledTasksPanel() {
       <section>
         <SectionHeading>{t({ message: 'User cron tasks' })}</SectionHeading>
         {!tasks.cron_synced ? (
-          <p role="alert" className="py-2 text-caption text-brand-waiting">
+          <p role="alert" className="py-2 text-caption text-status-waiting">
             {t({
               message:
                 'Installed crontab differs from the machine source file. Editing is paused.',

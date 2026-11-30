@@ -159,13 +159,13 @@ export function TicketDeliveryCard({
               <AlertTriangle
                 size={16}
                 aria-hidden
-                className="shrink-0 text-brand-error"
+                className="shrink-0 text-status-error"
               />
             ) : (
               <CheckCircle2
                 size={16}
                 aria-hidden
-                className="shrink-0 text-brand-done"
+                className="shrink-0 text-status-done"
               />
             )}
             <h2 className="text-body font-semibold text-brand-text">
@@ -201,7 +201,7 @@ export function TicketDeliveryCard({
               >
                 <span className="font-semibold text-brand-text">{repo}</span>
                 {info.conflict ? (
-                  <span className="text-brand-error">
+                  <span className="text-status-error">
                     {t`conflict`}: {info.conflict.files.join(', ')}
                   </span>
                 ) : info.skipped ? (
@@ -212,7 +212,7 @@ export function TicketDeliveryCard({
                       <GitBranch size={11} aria-hidden />
                       {info.branch ?? ''}
                     </span>
-                    <span className="text-brand-done">
+                    <span className="text-status-done">
                       {t`${mergedCount} merged`}
                     </span>
                   </>
@@ -233,7 +233,7 @@ export function TicketDeliveryCard({
             <p
               role="status"
               data-testid="delivery-optimistic-status"
-              className="text-caption text-brand-running"
+              className="text-caption text-status-running"
             >
               {overlay.kind === 'deliver'
                 ? t`Delivery confirmed; waiting for the agent to finish…`

@@ -71,7 +71,7 @@ export function WorktreeLifecycle({
               : t`Remove this worktree? Its branch and conversation history stay available. A worktree in use cannot be removed.`}
           </p>
           {error ? (
-            <p role="alert" className="text-meta text-brand-error">
+            <p role="alert" className="text-meta text-status-error">
               {error}
             </p>
           ) : null}
@@ -128,7 +128,7 @@ export function WorktreeLifecycle({
                 : undefined
             }
             onClick={() => ask('remove')}
-            className="flex min-h-11 w-full items-center gap-2 text-left text-caption text-brand-error disabled:opacity-40"
+            className="flex min-h-11 w-full items-center gap-2 text-left text-caption text-status-error disabled:opacity-40"
           >
             <Trash2 size={16} className="shrink-0" aria-hidden />
             {t`Remove worktree`}

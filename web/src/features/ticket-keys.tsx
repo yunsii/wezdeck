@@ -35,10 +35,10 @@ import type {
 import { RepoRoute, useAgo, useStatusLabel } from './tickets-view'
 
 const toneText: Record<LedTone, string> = {
-  running: 'text-brand-running',
-  waiting: 'text-brand-waiting',
-  done: 'text-brand-done',
-  error: 'text-brand-error',
+  running: 'text-status-running',
+  waiting: 'text-status-waiting',
+  done: 'text-status-done',
+  error: 'text-status-error',
   muted: 'text-brand-label',
 }
 
@@ -255,13 +255,13 @@ function TicketGroupItem({
               {waitingCount > 0 ? (
                 <span
                   data-testid="ticket-group-waiting"
-                  className="inline-flex items-center rounded-full bg-brand-waiting/20 px-1.5 py-0.5 text-meta font-semibold text-brand-waiting tabular-nums"
+                  className="inline-flex items-center rounded-full bg-brand-waiting/20 px-1.5 py-0.5 text-meta font-semibold text-status-waiting tabular-nums"
                 >
                   {t`${waitingCount} waiting`}
                 </span>
               ) : null}
               {runningCount > 0 ? (
-                <span className="inline-flex items-center rounded-full bg-brand-running/15 px-1.5 py-0.5 text-meta font-medium text-brand-running tabular-nums">
+                <span className="inline-flex items-center rounded-full bg-brand-running/15 px-1.5 py-0.5 text-meta font-medium text-status-running tabular-nums">
                   {t`${runningCount} running`}
                 </span>
               ) : null}
@@ -379,7 +379,7 @@ function TicketRow({
               {hasDraft ? (
                 <span
                   data-testid="ticket-draft"
-                  className="inline-flex shrink-0 items-center rounded bg-brand-waiting/15 px-1.5 py-0.5 text-meta leading-none font-semibold text-brand-waiting"
+                  className="inline-flex shrink-0 items-center rounded bg-brand-waiting/15 px-1.5 py-0.5 text-meta leading-none font-semibold text-status-waiting"
                 >
                   {t`Draft`}
                 </span>

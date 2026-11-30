@@ -146,14 +146,14 @@ export function SwipeToClear({
         right={{
           label: t`Mark read`,
           busyLabel: t`Clearing…`,
-          className: 'bg-brand-done text-white',
+          className: 'bg-brand-done text-on-done',
           onAction: () => clear(id),
         }}
       >
         {children}
       </SwipeActions>
       {error ? (
-        <p role="alert" className="px-4 pb-2 text-meta text-brand-error">
+        <p role="alert" className="px-4 pb-2 text-meta text-status-error">
           {error}
         </p>
       ) : null}
@@ -190,7 +190,7 @@ export function ClearButton({
         {done ? t`Marked read` : t`Mark read`}
       </Button>
       {error ? (
-        <p role="alert" className="px-1 text-meta text-brand-error">
+        <p role="alert" className="px-1 text-meta text-status-error">
           {error}
         </p>
       ) : null}

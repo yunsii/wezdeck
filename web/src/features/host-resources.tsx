@@ -255,7 +255,7 @@ export function HostResources() {
             {t`WSL CPU load`}
           </div>
           <div
-            className={`text-body tabular-nums ${data?.memory?.load_level === 'crit' ? 'text-brand-error' : data?.memory?.load_level === 'warn' ? 'text-brand-waiting' : ''}`}
+            className={`text-body tabular-nums ${data?.memory?.load_level === 'crit' ? 'text-status-error' : data?.memory?.load_level === 'warn' ? 'text-status-waiting' : ''}`}
           >
             {memoryFresh
               ? `${data?.memory?.loadavg_1.toFixed(1)} / ${data?.memory?.cpus}`
@@ -396,7 +396,7 @@ export function HostResources() {
               {candidates.isError ? (
                 <p
                   role="alert"
-                  className="px-3 py-2 text-caption text-brand-error"
+                  className="px-3 py-2 text-caption text-status-error"
                 >{t`Scan unavailable`}</p>
               ) : null}
               {candidates.data && !relevantCandidates?.length ? (

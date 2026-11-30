@@ -39,7 +39,7 @@ background regardless of the selected preset:
 
 | Layer | File | What it sets |
 | --- | --- | --- |
-| WezTerm window | `wezterm-x/lua/config/appearance-presets.lua` | `window_background_opacity`, `win32_system_backdrop`, `front_end`, and the tab-bar `palette` colors. Consumed in `constants.lua` (`base <- preset <- local`), applied in `lua/ui.lua`. |
+| WezTerm window | `wezterm-x/lua/config/appearance-presets.lua` | `window_background_opacity`, `win32_system_backdrop`, `front_end`, and the tab-bar `palette` colors. Consumed in `constants.lua` (`base <- preset <- local`), applied in `wezterm-x/lua/minimal_ui.lua`. |
 | tmux panes | `tmux.conf` | Keeps `bg=default`; the status bar is disabled and popup/border colors use tmux defaults. |
 
 The Lua side reads `WEZTERM_APPEARANCE_PRESET` via `shared_env`. The preset
@@ -62,13 +62,14 @@ opaque layers can each hide it. All must be transparent at once:
    cells inherit the terminal background. The status bar is off.
 4. **Tab-bar colors** — the retro tab bar (and this repo's custom
    `titles.lua` segments) paint backgrounds from `palette.tab_bar_background` /
-   `tab_inactive_bg` / `tab_active_bg`. The frosted preset sets those to
-   transparent (`rgba(0,0,0,0)`) so the strip, inactive tabs, and right-status
-   counters dissolve into the frost; the active tab keeps a light alpha tint so
-   it stays identifiable (`tab_active_bg` tracks Tailwind `cyan-500`, same token
-   as `constants.lua`). Attention badge colors are left opaque on purpose so
-   state signaling survives; their hexes also follow the Tailwind-first policy
-   in [`agent-attention.md`](./agent-attention.md).
+   `tab_inactive_bg` / `tab_active_bg`. The frosted preset sets the strip and
+   inactive tabs to transparent (`rgba(0,0,0,0)`) so they dissolve into the
+   frost; the active tab keeps a 92% cyan chip with dark `#06121b` text. The
+   near-solid chip keeps its contrast above 4.5:1 even over black or white
+   wallpaper (`tests/lua-units/test_appearance_presets.lua`). Attention badge
+   colors are left opaque on purpose so state signaling survives; their hexes
+   also follow the Tailwind-first policy in
+   [`agent-attention.md`](./agent-attention.md).
 
 ## Focus differentiation (pane border, not background)
 
@@ -83,11 +84,11 @@ constraints kill every *background*-based cue under frost, so do not retry them:
   from tmux. (Plain shell panes, which leave cells at default, do follow the tmux
   pane background — that is why an empty shell pane goes transparent but a Claude
   pane does not.)
-- **`text_background_opacity` is global and must be low for frost.** To let the
-  acrylic blur show *through* app panes, `text_background_opacity` is low (~0.25);
+- **`text_background_opacity` is global and must be low for frost.** The
+  frosted preset ships `0.28` so acrylic shows through app-painted cells too;
   that same value makes ANY explicit fill (e.g. an inactive `bg=#eae9e1`)
-  translucent too. So "app panes frosted" and "inactive panes a solid color"
-  cannot both hold — they ride the same knob.
+  translucent. So "app panes frosted" and "inactive panes a solid color"
+  cannot both hold — they ride the same knob. `opaque` keeps it at `1.0`.
 
 The focused pane is distinguished by tmux's native border treatment, which
 follows the attached terminal's theme rather than a WezTerm-only hex color.
@@ -120,8 +121,8 @@ full-window pane has no border (and needs no cue).
 - **For the blur to show through an app pane, `text_background_opacity` must also
   be low.** A TUI paints its own opaque cell background; at
   `text_background_opacity = 1.0` that background covers the acrylic and the app
-  pane stays solid even though the window is frosted. Set it low (matching
-  `window_background_opacity`, ~0.25) so the blur shows through app panes too.
+  pane stays solid even though the window is frosted. The frosted preset uses
+  `0.28`; tune it per machine only after checking both shell and TUI readability.
 - **Do NOT set `front_end = 'OpenGL'` with acrylic.** OpenGL does not compose
   the DWM backdrop (the blur disappears). The default WebGpu backend composes it
   correctly. `front_end` exists only as an escape hatch for GPUs that render the

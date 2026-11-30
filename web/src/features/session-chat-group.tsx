@@ -128,7 +128,7 @@ function SessionSubRow({
           ? {
               label: t`Mark read`,
               busyLabel: t`Clearing…`,
-              className: 'bg-brand-done text-white',
+              className: 'bg-brand-done text-on-done',
               testId: 'chat-swipe-mark-read',
               onAction: () => clear(session.id),
             }
@@ -254,7 +254,7 @@ function SessionSubRow({
                   className={menuItemClass}
                   onClick={() => deleteSession(session, selected)}
                 >
-                  <Trash2 size={14} aria-hidden className="text-brand-error" />
+                  <Trash2 size={14} aria-hidden className="text-status-error" />
                   {t`Archive session`}
                 </ContextMenu.Item>
               ) : null}

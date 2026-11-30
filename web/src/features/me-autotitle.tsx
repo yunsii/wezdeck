@@ -355,7 +355,7 @@ export function AutoTitlePage() {
 
   if (status.isError && !status.data) {
     return (
-      <p role="alert" className="text-caption text-brand-error">
+      <p role="alert" className="text-caption text-status-error">
         {t`Could not read auto-title status.`}
       </p>
     )

@@ -97,8 +97,8 @@ return {
   --   -- macos_window_background_blur = 20,
   -- },
   -- palette = {                            -- override individual theme colors
-  --   -- tab_active_bg = 'rgba(6,182,212,0.7)',   -- Tailwind cyan-500
-  --   -- tab_active_fg = '#ffffff',
+  --   -- tab_active_bg = 'rgba(6,182,212,0.92)', -- Tailwind cyan-500
+  --   -- tab_active_fg = '#06121b',
   --   -- Right-status counter + tab-badge colors. Shared with the disk /
   --   -- memory warning badges and the SB waiting state — see
   --   -- docs/agent-attention.md. Prefer Tailwind tokens:

@@ -111,7 +111,7 @@ export function SessionDeliveryOptions({
               <Check
                 size={18}
                 aria-hidden
-                className="shrink-0 text-brand-running"
+                className="shrink-0 text-status-running"
               />
             ) : (
               <span aria-hidden className="size-[18px] shrink-0" />

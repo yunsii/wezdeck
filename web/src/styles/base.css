@@ -41,14 +41,14 @@ body {
   font-family: inherit;
 }
 
-/* Installed PWA: allow panning, with page zoom gestures disabled. */
+/* Installed PWA: allow panning and pinch zoom for low-vision access. */
 html[data-pwa-standalone] {
-  touch-action: pan-x pan-y;
+  touch-action: pan-x pan-y pinch-zoom;
 }
 
 .console-shell {
-  background: var(--console-bg);
-  color: var(--console-text);
+  background: var(--brand-deck);
+  color: var(--brand-text);
   overflow-x: clip;
 }
 
@@ -58,7 +58,7 @@ html[data-pwa-standalone] {
 
 .console-header,
 .console-panel {
-  background: var(--console-surface);
+  background: var(--brand-surface);
 }
 
 .metric-value {
@@ -92,14 +92,14 @@ html[data-pwa-standalone] {
   border: 0;
   padding: 0;
   background: transparent;
-  color: var(--console-muted);
+  color: var(--brand-muted);
   vertical-align: -0.15em;
   cursor: help;
 }
 
 .info-tip-trigger:hover,
 .info-tip-trigger:focus-visible {
-  color: var(--console-accent);
+  color: var(--brand-running);
   outline: 2px solid var(--brand-running);
   outline-offset: 2px;
 }
@@ -139,7 +139,7 @@ html[data-pwa-standalone] {
 input,
 textarea,
 [contenteditable='true'] {
-  caret-color: var(--color-brand-running);
+  caret-color: var(--brand-running);
   caret-shape: var(--caret-shape, bar);
 }
 
@@ -177,8 +177,9 @@ textarea,
   }
 }
 [data-text-field]:focus-within,
-[data-text-field]:focus {
-  outline-color: var(--color-brand-running);
+[data-text-field]:focus,
+[data-text-field][data-popup-open] {
+  outline-color: var(--brand-running);
   box-shadow: 0 0 0 3px
-    color-mix(in srgb, var(--color-brand-running) 22%, transparent);
+    color-mix(in srgb, var(--brand-running) 22%, transparent);
 }

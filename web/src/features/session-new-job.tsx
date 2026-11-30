@@ -66,7 +66,7 @@ function StepRow({
     <li className="flex items-center gap-2.5 text-caption">
       <span className="inline-flex size-4 shrink-0 items-center justify-center">
         {state === 'done' ? (
-          <Check size={14} className="text-brand-done" aria-hidden />
+          <Check size={14} className="text-status-done" aria-hidden />
         ) : (
           <Led
             tone={
@@ -197,7 +197,7 @@ function JobProgressCard({
       ) : null}
 
       {errorMessage ? (
-        <p role="alert" className="text-caption text-brand-error">
+        <p role="alert" className="text-caption text-status-error">
           {errorMessage}
         </p>
       ) : null}

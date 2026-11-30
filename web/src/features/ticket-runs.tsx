@@ -161,7 +161,7 @@ export function RunMetricsTable({ runs }: { runs: Array<CollabRunSummary> }) {
               <td
                 className={cn(
                   'px-2 py-1.5',
-                  item.exit !== 0 && item.exit != null && 'text-brand-error',
+                  item.exit !== 0 && item.exit != null && 'text-status-error',
                 )}
               >
                 {item.exit ?? '…'}

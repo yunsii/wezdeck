@@ -18,7 +18,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: `${shape} bg-brand-running text-brand-deck hover:bg-brand-running/85`,
+        default: `${shape} bg-brand-running text-on-running hover:bg-brand-running/85`,
         /** the dark call to action: 发送 / 创建 / 提交答案 */
         solid:
           'key-press rounded-xl bg-brand-text font-semibold text-brand-deck',
@@ -28,11 +28,11 @@ const buttonVariants = cva(
           'key-press rounded-xl bg-(--submit-button-bg) font-semibold text-(color:--submit-button-text)',
         /** a key on the deck surface: options, toolbar chips */
         key: 'key-press rounded-xl border border-brand-edge bg-brand-deck text-brand-text',
-        outline: `${shape} border border-brand-border bg-transparent text-brand-text hover:border-brand-running hover:text-brand-running`,
-        warning: `${shape} border border-brand-waiting bg-brand-waiting/10 text-brand-waiting hover:bg-brand-waiting/20`,
+        outline: `${shape} border border-brand-border bg-transparent text-brand-text hover:border-brand-running hover:text-status-running`,
+        warning: `${shape} border border-brand-waiting bg-brand-waiting/10 text-status-waiting hover:bg-brand-waiting/20`,
         ghost: `${shape} text-brand-muted hover:bg-brand-soft hover:text-brand-text`,
         /** a quiet text action inside a row: 检查更新 */
-        link: 'text-brand-running',
+        link: 'text-status-running',
         plain: '',
       },
       size: {

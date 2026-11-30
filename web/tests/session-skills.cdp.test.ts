@@ -4,7 +4,7 @@
 // covers: web/src/features/console-interactions-skills.tsx
 import { chromium } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 // 交互调试 › 能力与 / 补全 (sample data): the 能力 chip opens the sheet by
 // origin, a tap drafts the skill; typing / completes from the keyboard.
@@ -41,6 +41,15 @@ describe('Skills and / completion', () => {
     page = await context.newPage()
     await page.goto(`${base}/zh/console/me/interactions#skills`)
     await page.getByTestId('skills-demo').waitFor({ timeout: 20_000 })
+  })
+  beforeEach(async () => {
+    // All cases share one controlled demo input. Do not let the previous
+    // completion become the next case's prefix while React is settling.
+    const input = page.getByTestId('skills-demo-input')
+    await input.click()
+    await page.keyboard.press('ControlOrMeta+A')
+    await page.keyboard.press('Backspace')
+    await expect.poll(() => input.inputValue()).toBe('')
   })
   afterAll(async () => {
     await browser.close()

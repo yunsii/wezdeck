@@ -3,10 +3,10 @@ import { cn } from '#/lib/utils'
 export type LedTone = 'running' | 'waiting' | 'done' | 'error' | 'muted'
 
 const color: Record<LedTone, string> = {
-  running: 'text-brand-running',
-  waiting: 'text-brand-waiting',
-  done: 'text-brand-done',
-  error: 'text-brand-error',
+  running: 'text-status-running',
+  waiting: 'text-status-waiting',
+  done: 'text-status-done',
+  error: 'text-status-error',
   muted: 'text-brand-label',
 }
 

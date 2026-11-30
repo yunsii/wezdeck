@@ -99,7 +99,7 @@ export function DocCodeBlock({ code, lang }: { code: string; lang?: string }) {
         >
           {copied ? (
             <>
-              <Check size={13} className="text-brand-done" aria-hidden />
+              <Check size={13} className="text-status-done" aria-hidden />
               <span>{t`Copied`}</span>
             </>
           ) : (

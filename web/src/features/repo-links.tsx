@@ -121,7 +121,7 @@ function RepoLinkRow({
         className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-brand-muted hover:text-brand-text"
       >
         {copied ? (
-          <Check size={15} className="text-brand-done" aria-hidden />
+          <Check size={15} className="text-status-done" aria-hidden />
         ) : (
           <Copy size={15} aria-hidden />
         )}
@@ -319,7 +319,7 @@ export function RepoLinksSheet({
         </div>
 
         {error ? (
-          <p className="py-6 text-center text-caption text-brand-error">
+          <p className="py-6 text-center text-caption text-status-error">
             {String(error.message)}
           </p>
         ) : !reply ? (

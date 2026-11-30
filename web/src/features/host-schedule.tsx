@@ -87,7 +87,7 @@ export function SchedulePage() {
     )
   if (status.isError)
     return (
-      <p role="alert" className="text-body text-brand-waiting">
+      <p role="alert" className="text-body text-status-waiting">
         {t({ message: 'Scheduled tasks are unavailable.' })}
       </p>
     )

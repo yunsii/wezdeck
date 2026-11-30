@@ -113,7 +113,7 @@ export function SessionInfoQuickActions({
         key="copy-ref"
         icon={
           copiedRef ? (
-            <Check size={16} className="text-brand-done" aria-hidden />
+            <Check size={16} className="text-status-done" aria-hidden />
           ) : (
             <Copy size={16} aria-hidden />
           )
@@ -234,7 +234,11 @@ export function SessionInfoQuickActions({
           className="flex min-h-11 w-full items-center gap-2 rounded-lg bg-brand-surface px-3 text-left text-caption font-medium text-brand-text transition-colors hover:bg-brand-soft active:bg-brand-soft"
         >
           {copiedCommand ? (
-            <Check size={16} className="shrink-0 text-brand-done" aria-hidden />
+            <Check
+              size={16}
+              className="shrink-0 text-status-done"
+              aria-hidden
+            />
           ) : (
             <Copy size={16} className="shrink-0 text-brand-muted" aria-hidden />
           )}

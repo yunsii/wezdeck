@@ -82,8 +82,8 @@ export function RunDetail({
               >
                 <span
                   className={cn(
-                    line.kind === 'milestone' && 'text-brand-running',
-                    line.kind === 'error' && 'text-brand-error',
+                    line.kind === 'milestone' && 'text-status-running',
+                    line.kind === 'error' && 'text-status-error',
                     'text-brand-label',
                   )}
                 >

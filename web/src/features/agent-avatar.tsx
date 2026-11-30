@@ -361,7 +361,7 @@ export function AgentAvatar({
           aria-hidden
           className={cn(
             cornerBadgeClass,
-            '-top-0.5 -right-0.5 bg-brand-error text-white',
+            '-top-0.5 -right-0.5 bg-brand-error text-on-error',
           )}
           style={{ width: identityBadgePx, height: identityBadgePx }}
         >

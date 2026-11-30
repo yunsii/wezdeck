@@ -77,7 +77,7 @@ function ManagerUpgradeCard({
         {pending ? t`Starting…` : t`Start manager session`}
       </Button>
       {errorText ? (
-        <p role="alert" className="w-full text-meta text-brand-error">
+        <p role="alert" className="w-full text-meta text-status-error">
           {errorText}
         </p>
       ) : null}
@@ -420,7 +420,7 @@ export function TicketManagerPanel({
                 data-testid="ticket-manager-resume-button"
                 disabled={startMutation.isPending}
                 onClick={() => startMutation.mutate()}
-                className="inline-flex min-h-7 items-center gap-1 rounded-lg px-2 text-meta text-brand-running"
+                className="inline-flex min-h-7 items-center gap-1 rounded-lg px-2 text-meta text-status-running"
               >
                 <Play size={13} aria-hidden />
                 <span>{t`Wake`}</span>
@@ -481,7 +481,7 @@ export function TicketManagerPanel({
       ) : null}
 
       {errorText ? (
-        <p role="alert" className="text-meta text-brand-error">
+        <p role="alert" className="text-meta text-status-error">
           {errorText}
         </p>
       ) : null}

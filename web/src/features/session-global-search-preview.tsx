@@ -27,7 +27,7 @@ export function GlobalSearchPreview({
       {pending ? (
         <p className="py-6 text-caption text-brand-muted">{t`Loading…`}</p>
       ) : loadError || !item ? (
-        <p role="alert" className="py-6 text-caption text-brand-error">
+        <p role="alert" className="py-6 text-caption text-status-error">
           {loadError || t`The requested conversation did not start`}
         </p>
       ) : (
@@ -73,7 +73,7 @@ export function GlobalSearchPreview({
             </section>
           ) : null}
           {actionError ? (
-            <p role="alert" className="py-2 text-caption text-brand-error">
+            <p role="alert" className="py-2 text-caption text-status-error">
               {actionError}
             </p>
           ) : null}

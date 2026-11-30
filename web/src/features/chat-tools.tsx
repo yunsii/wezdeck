@@ -240,10 +240,10 @@ function ToolGroupView({
                 >
                   <span className="truncate text-brand-muted">{file.name}</span>
                   {file.added ? (
-                    <span className="text-brand-done">+{file.added}</span>
+                    <span className="text-status-done">+{file.added}</span>
                   ) : null}
                   {file.removed ? (
-                    <span className="text-brand-error">−{file.removed}</span>
+                    <span className="text-status-error">−{file.removed}</span>
                   ) : null}
                 </span>
               ))}

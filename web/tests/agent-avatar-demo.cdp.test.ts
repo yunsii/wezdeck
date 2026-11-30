@@ -45,7 +45,7 @@ describe('Agent avatar interaction demo', () => {
         const demo = page.getByTestId('agent-avatar-demo')
         await demo.waitFor({ timeout: 8_000 })
         expect(await demo.locator('tbody tr').count()).toBe(3)
-        for (const size of [40, 36, 24]) {
+        for (const size of [48, 40, 24]) {
           const row = demo.locator(`tr[data-avatar-size="${size}"]`)
           const sizes = await row
             .locator('td [data-testid="agent-avatar"]')

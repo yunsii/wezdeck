@@ -245,7 +245,7 @@ function RailLink({
       className={cn(
         'relative flex min-h-13 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
         active
-          ? 'bg-brand-running/12 font-semibold text-brand-running'
+          ? 'bg-brand-running/12 font-semibold text-status-running'
           : 'text-brand-muted hover:bg-brand-soft hover:text-brand-text',
       )}
     >
@@ -489,7 +489,7 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
               className={cn(
                 'relative flex min-h-12 flex-col items-center justify-center gap-0.5 text-meta transition-colors',
                 active
-                  ? 'font-semibold text-brand-running'
+                  ? 'font-semibold text-status-running'
                   : 'text-brand-label',
               )}
             >
@@ -521,7 +521,7 @@ function MobileSectionHeader({ title }: { title?: string }) {
 
 function CountBadge({ value }: { value: number }) {
   return (
-    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-brand-waiting px-1.5 text-meta leading-5 font-semibold text-[#1b1406]">
+    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-brand-waiting px-1.5 text-meta leading-5 font-semibold text-on-waiting">
       {value > 99 ? '99+' : value}
     </span>
   )

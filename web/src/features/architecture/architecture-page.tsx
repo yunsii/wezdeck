@@ -108,7 +108,7 @@ export function ArchitecturePage() {
                 className={cn(
                   'shrink-0 rounded-xl px-2.5 py-1 text-caption transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
                   current
-                    ? 'bg-brand-running/12 font-semibold text-brand-running'
+                    ? 'bg-brand-running/12 font-semibold text-status-running'
                     : 'text-brand-muted hover:bg-brand-soft hover:text-brand-text',
                 )}
               >
@@ -139,7 +139,7 @@ export function ArchitecturePage() {
                     className={cn(
                       'list-row block truncate px-3 py-1.5 text-caption outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
                       current
-                        ? 'row-selected font-semibold text-brand-running'
+                        ? 'row-selected font-semibold text-status-running'
                         : 'text-brand-muted hover:text-brand-text',
                     )}
                   >

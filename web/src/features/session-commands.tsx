@@ -211,7 +211,7 @@ function ResumeSheet({
         />
       ) : null}
       {error ? (
-        <p role="alert" className="px-4 pb-2 text-caption text-brand-error">
+        <p role="alert" className="px-4 pb-2 text-caption text-status-error">
           {error}
         </p>
       ) : null}
@@ -227,7 +227,7 @@ function ResumeSheet({
       ) : history.isPending ? (
         <p className="px-4 py-6 text-center text-caption text-brand-muted">{t`Loading…`}</p>
       ) : history.isError ? (
-        <p className="px-4 py-6 text-center text-body text-brand-error">
+        <p className="px-4 py-6 text-center text-body text-status-error">
           {history.error.message}
         </p>
       ) : items.length === 0 ? (

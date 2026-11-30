@@ -22,18 +22,28 @@ it('toggles the list block on touch and copies the visible list', async () => {
     await page.goto(`${base}/zh/console/me/interactions#long-reply-land`)
     const demo = page.getByTestId('landing-done-demo')
     const list = demo
-      .locator('.copyable-block')
+      .locator('.copyable-block:has(> div > ol)')
       .filter({ hasText: '第 1 项详细说明' })
       .first()
-    const copy = list.getByRole('button', { name: '复制', exact: true })
+    const copy = list.locator(':scope > button')
     const text = list.locator(':scope > div')
+    const tap = async () => {
+      await text.tap({ position: { x: 8, y: 8 } })
+      // Separate deliberate taps from the browser's double-tap gesture.
+      await page.waitForTimeout(350)
+    }
     const expected = await text.innerText()
+    // This list is taller than the phone viewport. Finish Playwright's scroll
+    // into view first: the late scroll event would close the tap-activated
+    // copy action, exactly as a deliberate user scroll does.
+    await text.scrollIntoViewIfNeeded()
+    await page.waitForTimeout(100)
     expect(await active(list)).toBe(false)
-    await text.tap({ position: { x: 8, y: 8 } })
+    await tap()
     await expect.poll(() => active(list)).toBe(true)
-    await text.tap({ position: { x: 8, y: 8 } })
+    await tap()
     await expect.poll(() => active(list)).toBe(false)
-    await text.tap({ position: { x: 8, y: 8 } })
+    await tap()
     await copy.tap()
     await expect
       .poll(() => page.evaluate(() => navigator.clipboard.readText()))

@@ -278,7 +278,7 @@ export function ConsoleActivityPage() {
                       <Link
                         to="/{-$locale}/console/collab/$id"
                         params={{ locale: localeParam, id: group.ticket }}
-                        className="grid gap-0.5 rounded-lg outline-none hover:text-brand-running focus-visible:ring-2 focus-visible:ring-brand-running"
+                        className="grid gap-0.5 rounded-lg outline-none hover:text-status-running focus-visible:ring-2 focus-visible:ring-brand-running"
                       >
                         <span className="line-clamp-2 text-body leading-snug font-semibold">
                           {title}

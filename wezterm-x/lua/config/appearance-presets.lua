@@ -27,6 +27,7 @@ M.presets = {
       -- Keep in lockstep with constants.lua `tab_active_bg` (Tailwind
       -- cyan-500; focus must stay heavier than the ambient sky-200 wash).
       tab_active_bg = '#06b6d4',
+      tab_active_fg = '#06121b',
       tab_hover_bg = '#e2dbcd',
     },
   },
@@ -38,16 +39,17 @@ M.presets = {
   frosted = {
     appearance = {
       window_background_opacity = 0.4,
-      text_background_opacity = 1.0,
+      text_background_opacity = 0.28,
       win32_system_backdrop = 'Acrylic',
       front_end = nil,
     },
     palette = {
       -- strip / inactive tab / right-status segments dissolve into the frost;
-      -- active tab keeps a light alpha tint so it stays identifiable.
+      -- the active chip stays nearly solid so dark ink survives any wallpaper.
       tab_bar_background = 'rgba(0,0,0,0)',
       tab_inactive_bg = 'rgba(0,0,0,0)',
-      tab_active_bg = 'rgba(6,182,212,0.70)', -- cyan-500
+      tab_active_bg = 'rgba(6,182,212,0.92)', -- cyan-500
+      tab_active_fg = '#06121b',
       tab_hover_bg = 'rgba(6,182,212,0.18)',
     },
   },

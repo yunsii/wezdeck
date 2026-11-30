@@ -115,7 +115,7 @@ export function LandingPage() {
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 pl-4.5 text-meta text-brand-label">
-                  <span className="text-brand-waiting">
+                  <span className="text-status-waiting">
                     {t`waiting on you`}
                   </span>
                   <span>·</span>
@@ -134,7 +134,7 @@ export function LandingPage() {
                   {t`WebRTC direct`}
                   <span className="text-brand-label tabular-nums">12 ms</span>
                 </span>
-                <span className="inline-flex items-center gap-1 text-brand-done">
+                <span className="inline-flex items-center gap-1 text-status-done">
                   <ShieldCheck size={13} aria-hidden />
                   {t`Approved`}
                 </span>
@@ -298,9 +298,9 @@ function SessionStill() {
                         <span
                           className={cn(
                             'min-w-0 truncate',
-                            chat.tone === 'waiting' && 'text-brand-waiting',
-                            chat.tone === 'running' && 'text-brand-running',
-                            chat.tone === 'done' && 'text-brand-done',
+                            chat.tone === 'waiting' && 'text-status-waiting',
+                            chat.tone === 'running' && 'text-status-running',
+                            chat.tone === 'done' && 'text-status-done',
                           )}
                         >
                           {chat.preview}
@@ -310,8 +310,8 @@ function SessionStill() {
                             className={cn(
                               'inline-flex min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-meta font-semibold tabular-nums',
                               chat.tone === 'done'
-                                ? 'bg-brand-done text-[#0b1a12]'
-                                : 'bg-brand-waiting text-[#1b1406]',
+                                ? 'bg-brand-done text-on-done'
+                                : 'bg-brand-waiting text-on-waiting',
                             )}
                           >
                             {chat.unread}
@@ -334,17 +334,17 @@ function SessionStill() {
             {active.repo} · {active.title}
           </span>
           {active.actionHint ? (
-            <span className="inline-flex shrink-0 items-center gap-1 text-brand-waiting">
+            <span className="inline-flex shrink-0 items-center gap-1 text-status-waiting">
               <Led tone="waiting" size={8} />
               {active.actionHint}
             </span>
           ) : active.tone === 'running' ? (
-            <span className="inline-flex shrink-0 items-center gap-1 text-brand-running">
+            <span className="inline-flex shrink-0 items-center gap-1 text-status-running">
               <Led tone="running" size={8} />
               {t`Working`}
             </span>
           ) : (
-            <span className="inline-flex shrink-0 items-center gap-1 text-brand-done">
+            <span className="inline-flex shrink-0 items-center gap-1 text-status-done">
               <Led tone="done" size={8} />
               {t`Done`}
             </span>

@@ -290,7 +290,7 @@ msgstr "A direct WebRTC link skips the relay entirely and costs nothing."
 msgid "A fresh conversation is starting"
 msgstr "A fresh conversation is starting"
 
-#: src/features/ticket-info.tsx:232
+#: src/features/ticket-info.tsx:234
 msgid "A headless run is still going; wait until it finishes."
 msgstr "A headless run is still going; wait until it finishes."
 
@@ -686,7 +686,7 @@ msgid "Archive “{title}”? This removes it from the session list. The convers
 msgstr "Archive “{title}”? This removes it from the session list. The conversation remains searchable for up to 30 days while its transcript exists."
 
 #: src/features/session-chat-group.tsx:258
-#: src/features/session-chat-row.tsx:232
+#: src/features/session-chat-row.tsx:208
 #: src/features/session-delete.tsx:192
 #: src/features/session-info.tsx:434
 msgid "Archive session"
@@ -969,7 +969,7 @@ msgstr "Can't get the latest from the host, showing {staleAt}:"
 msgid "cancel"
 msgstr "cancel"
 
-#: src/features/disk-reclaim-control.tsx:219
+#: src/features/disk-reclaim-control.tsx:222
 #: src/features/session-delete.tsx:246
 #: src/features/session-follow-up.tsx:92
 #: src/features/session-handoff.tsx:278
@@ -977,7 +977,7 @@ msgstr "cancel"
 #: src/features/session-restart.tsx:91
 #: src/features/session-tags-editor.tsx:185
 #: src/features/session-worktree-lifecycle.tsx:87
-#: src/features/ticket-info.tsx:214
+#: src/features/ticket-info.tsx:216
 #: src/features/ticket-proposals.tsx:338
 msgid "Cancel"
 msgstr "Cancel"
@@ -1123,7 +1123,7 @@ msgid "Clear search"
 msgstr "Clear search"
 
 #: src/features/session-chat-group.tsx:130
-#: src/features/session-chat-row.tsx:81
+#: src/features/session-chat-row.tsx:82
 #: src/features/session-clear.tsx:148
 msgid "Clearing…"
 msgstr "Clearing…"
@@ -1157,11 +1157,11 @@ msgstr "Close the viewer"
 msgid "Close this shell window?"
 msgstr "Close this shell window?"
 
-#: src/features/ticket-info.tsx:204
+#: src/features/ticket-info.tsx:206
 msgid "Close this ticket? It will move to Ended and leave Pending."
 msgstr "Close this ticket? It will move to Ended and leave Pending."
 
-#: src/features/ticket-info.tsx:193
+#: src/features/ticket-info.tsx:195
 msgid "Close ticket"
 msgstr "Close ticket"
 
@@ -1175,8 +1175,8 @@ msgctxt "ticket status"
 msgid "closed"
 msgstr "closed"
 
-#: src/features/ticket-info.tsx:193
-#: src/features/ticket-info.tsx:225
+#: src/features/ticket-info.tsx:195
+#: src/features/ticket-info.tsx:227
 msgid "Closing…"
 msgstr "Closing…"
 
@@ -1254,7 +1254,7 @@ msgid "Commits"
 msgstr "Commits"
 
 #: src/features/disk-reclaim-control.tsx:156
-#: src/features/disk-reclaim-control.tsx:206
+#: src/features/disk-reclaim-control.tsx:209
 msgid "Compact and restart WSL"
 msgstr "Compact and restart WSL"
 
@@ -1290,12 +1290,12 @@ msgstr "confirm"
 msgid "Confirm & create ticket"
 msgstr "Confirm & create ticket"
 
-#: src/features/disk-reclaim-control.tsx:227
+#: src/features/disk-reclaim-control.tsx:230
 #: src/features/ticket-proposals.tsx:368
 msgid "Confirm and start"
 msgstr "Confirm and start"
 
-#: src/features/ticket-info.tsx:225
+#: src/features/ticket-info.tsx:227
 msgid "Confirm close"
 msgstr "Confirm close"
 
@@ -1440,7 +1440,7 @@ msgstr "Copied the raw line"
 #: src/features/repo-links.tsx:66
 #: src/features/session-info.tsx:194
 #: src/features/session-title-history.tsx:62
-#: src/features/ticket-info.tsx:271
+#: src/features/ticket-info.tsx:273
 msgid "Copied: {shown}"
 msgstr "Copied: {shown}"
 
@@ -1509,8 +1509,8 @@ msgstr "Copy ref"
 #: src/features/me-agents.tsx:91
 #: src/features/session-chat-group.tsx:121
 #: src/features/session-chat-group.tsx:226
-#: src/features/session-chat-row.tsx:72
-#: src/features/session-chat-row.tsx:206
+#: src/features/session-chat-row.tsx:73
+#: src/features/session-chat-row.tsx:182
 #: src/features/session-info-actions.tsx:121
 #: src/features/ticket-info.tsx:147
 #: src/features/ticket-keys.tsx:327
@@ -1537,11 +1537,11 @@ msgstr "Copy the open ticket's reference"
 #: src/components/ui/field.tsx:130
 #: src/features/session-info.tsx:213
 #: src/features/session-title-history.tsx:121
-#: src/features/ticket-info.tsx:311
+#: src/features/ticket-info.tsx:313
 msgid "Copy value"
 msgstr "Copy value"
 
-#: src/features/session-info-actions.tsx:244
+#: src/features/session-info-actions.tsx:248
 msgid "Copy WSL session relay command"
 msgstr "Copy WSL session relay command"
 
@@ -1951,7 +1951,6 @@ msgid "done {when}"
 msgstr "done {when}"
 
 #: src/features/session-chat-badges.tsx:22
-#: src/features/session-chat-row.tsx:154
 #: src/features/ticket-keys.tsx:384
 msgid "Draft"
 msgstr "Draft"
@@ -2381,7 +2380,7 @@ msgstr "Hand work to another repository as a ticket. A headless agent researches
 msgid "Handed off to {toAgent}"
 msgstr "Handed off to {toAgent}"
 
-#: src/features/ticket-info.tsx:284
+#: src/features/ticket-info.tsx:286
 msgid "Handler"
 msgstr "Handler"
 
@@ -2895,7 +2894,7 @@ msgstr "Loading WSL tasks…"
 #: src/features/session-global-search-results.tsx:118
 #: src/features/session-header.tsx:291
 #: src/features/session-skeleton.tsx:20
-#: src/features/session-skills.tsx:304
+#: src/features/session-skills.tsx:306
 #: src/features/session-worktree-manager.tsx:382
 #: src/features/tickets-view.tsx:251
 msgid "Loading…"
@@ -2999,8 +2998,8 @@ msgstr "Manual fields"
 
 #: src/features/session-chat-group.tsx:129
 #: src/features/session-chat-group.tsx:268
-#: src/features/session-chat-row.tsx:80
-#: src/features/session-chat-row.tsx:242
+#: src/features/session-chat-row.tsx:81
+#: src/features/session-chat-row.tsx:218
 #: src/features/session-clear.tsx:147
 #: src/features/session-clear.tsx:190
 msgid "Mark read"
@@ -3213,7 +3212,7 @@ msgstr "New session group"
 
 #: src/features/session-chat-group.tsx:249
 #: src/features/session-chat-group.tsx:448
-#: src/features/session-chat-row.tsx:223
+#: src/features/session-chat-row.tsx:199
 #: src/features/session-info.tsx:407
 #: src/features/session-new-header.tsx:35
 #: src/features/session-worktree-detail.tsx:172
@@ -3557,7 +3556,7 @@ msgid "Nothing is waiting on you. Replies and failed runs show up here."
 msgstr "Nothing is waiting on you. Replies and failed runs show up here."
 
 #: src/features/session-new-panels.tsx:172
-#: src/features/session-skills.tsx:307
+#: src/features/session-skills.tsx:309
 #: src/features/session-worktree-manager.tsx:401
 msgid "Nothing matches"
 msgstr "Nothing matches"
@@ -3826,11 +3825,11 @@ msgstr "Output rate"
 #: src/features/me-habits.tsx:292
 #: src/features/public-header.tsx:79
 #: src/features/session-info.tsx:340
-#: src/features/ticket-info.tsx:333
+#: src/features/ticket-info.tsx:335
 msgid "Overview"
 msgstr "Overview"
 
-#: src/features/ticket-info.tsx:283
+#: src/features/ticket-info.tsx:285
 msgid "Owner"
 msgstr "Owner"
 
@@ -3929,7 +3928,7 @@ msgid "Permission prompts, Ask questions, and plan approvals."
 msgstr "Permission prompts, Ask questions, and plan approvals."
 
 #: src/features/collab-metrics.tsx:231
-#: src/features/ticket-info.tsx:362
+#: src/features/ticket-info.tsx:364
 #: src/features/ticket-runs.tsx:132
 msgid "Phase"
 msgstr "Phase"
@@ -3952,7 +3951,7 @@ msgid "Pin in this repository"
 msgstr "Pin in this repository"
 
 #: src/features/session-chat-group.tsx:306
-#: src/features/session-chat-row.tsx:142
+#: src/features/session-chat-row.tsx:143
 #: src/features/session-group-pin-count.tsx:19
 msgid "Pinned session"
 msgstr "Pinned session"
@@ -4006,7 +4005,7 @@ msgstr "Previous image"
 msgid "Process"
 msgstr "Process"
 
-#: src/features/ticket-info.tsx:285
+#: src/features/ticket-info.tsx:287
 #: src/features/ticket-timeline.tsx:136
 msgid "Progress"
 msgstr "Progress"
@@ -4170,7 +4169,7 @@ msgstr "Recent sent messages"
 msgid "Reclaiming guest blocks"
 msgstr "Reclaiming guest blocks"
 
-#: src/features/disk-reclaim-control.tsx:190
+#: src/features/disk-reclaim-control.tsx:193
 msgid "Recovery failed"
 msgstr "Recovery failed"
 
@@ -5390,7 +5389,7 @@ msgstr "State"
 #: src/features/host-details.tsx:157
 #: src/features/session-info.tsx:87
 #: src/features/session-worktree-detail.tsx:65
-#: src/features/ticket-info.tsx:282
+#: src/features/ticket-info.tsx:284
 #: src/features/tickets-view.tsx:171
 msgid "Status"
 msgstr "Status"
@@ -5581,7 +5580,7 @@ msgid "Task update failed"
 msgstr "Task update failed"
 
 #: src/features/session-info.tsx:133
-#: src/features/ticket-info.tsx:349
+#: src/features/ticket-info.tsx:351
 #: src/features/ticket-proposals.tsx:272
 msgid "Technical details"
 msgstr "Technical details"
@@ -5739,12 +5738,12 @@ msgstr "The worktree could not be confirmed as delivered. Removing it keeps the 
 msgid "Theme"
 msgstr "Theme"
 
-#: src/features/chat-command.tsx:162
-#: src/features/chat-command.tsx:168
+#: src/features/chat-command.tsx:164
+#: src/features/chat-command.tsx:170
 msgid "Thinking"
 msgstr "Thinking"
 
-#: src/features/session-skills.tsx:307
+#: src/features/session-skills.tsx:309
 msgid "This agent lists no skills yet"
 msgstr "This agent lists no skills yet"
 
@@ -5829,7 +5828,7 @@ msgstr "This session"
 #~ msgid "This session's tmux session ({name}) is not shown in any WezTerm tab, so there is nowhere to switch to"
 #~ msgstr "This session's tmux session ({name}) is not shown in any WezTerm tab, so there is nowhere to switch to"
 
-#: src/features/disk-reclaim-control.tsx:211
+#: src/features/disk-reclaim-control.tsx:214
 msgid "This stops every WSL session, including active agents. Tmux windows will be recreated, but in-progress agent turns will be interrupted."
 msgstr "This stops every WSL session, including active agents. Tmux windows will be recreated, but in-progress agent turns will be interrupted."
 
@@ -5858,7 +5857,7 @@ msgstr "This worktree has local changes. Removing it discards uncommitted and ig
 msgid "Thread"
 msgstr "Thread"
 
-#: src/features/ticket-info.tsx:360
+#: src/features/ticket-info.tsx:362
 msgid "Ticket"
 msgstr "Ticket"
 
@@ -5891,14 +5890,14 @@ msgstr "Ticket created"
 msgid "Ticket created (AI structuring in background)"
 msgstr "Ticket created (AI structuring in background)"
 
-#: src/features/ticket-info.tsx:352
+#: src/features/ticket-info.tsx:354
 msgid "Ticket ID and headless run metrics"
 msgstr "Ticket ID and headless run metrics"
 
 #: src/features/ticket-header.tsx:96
 #: src/features/ticket-header.tsx:133
 #: src/features/ticket-header.tsx:134
-#: src/features/ticket-info.tsx:295
+#: src/features/ticket-info.tsx:297
 msgid "Ticket info"
 msgstr "Ticket info"
 
@@ -6635,7 +6634,7 @@ msgstr "working"
 msgid "Working"
 msgstr "Working"
 
-#: src/features/ticket-diff.tsx:445
+#: src/features/ticket-diff.tsx:447
 msgid "Working tree matches base commit (no diff)."
 msgstr "Working tree matches base commit (no diff)."
 
@@ -6651,7 +6650,7 @@ msgstr "Working tree matches base commit (no diff)."
 #~ msgstr "Workspace default unavailable"
 
 #: src/features/session-info.tsx:71
-#: src/features/ticket-info.tsx:286
+#: src/features/ticket-info.tsx:288
 #: src/features/ticket-pipeline.tsx:335
 #: src/features/ticket-timeline.tsx:185
 msgid "Worktree"
@@ -6719,7 +6718,7 @@ msgstr "WSL process load"
 msgid "WSL resource history"
 msgstr "WSL resource history"
 
-#: src/features/session-info-actions.tsx:243
+#: src/features/session-info-actions.tsx:247
 msgid "WSL session relay command copied"
 msgstr "WSL session relay command copied"
 

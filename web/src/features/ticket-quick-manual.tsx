@@ -155,7 +155,7 @@ export function AiDraftPreview({
       </div>
 
       {error ? (
-        <p role="alert" className="text-caption text-brand-error">
+        <p role="alert" className="text-caption text-status-error">
           {error}
         </p>
       ) : null}
@@ -300,7 +300,7 @@ export function ManualTicketFields({
         </label>
       </div>
       {error ? (
-        <p role="alert" className="text-caption text-brand-error">
+        <p role="alert" className="text-caption text-status-error">
           {error}
         </p>
       ) : null}

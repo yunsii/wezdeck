@@ -5,10 +5,10 @@ import type { ChatTone } from './session-chats'
 
 export const statusToneClass = (tone: ChatTone) =>
   cn(
-    tone === 'waiting' && 'text-brand-waiting',
-    tone === 'done' && 'text-brand-done',
-    tone === 'error' && 'text-brand-error',
-    tone === 'running' && 'text-brand-running',
+    tone === 'waiting' && 'text-status-waiting',
+    tone === 'done' && 'text-status-done',
+    tone === 'error' && 'text-status-error',
+    tone === 'running' && 'text-status-running',
     tone === 'idle' && 'text-brand-muted',
   )
 
@@ -17,7 +17,7 @@ export function DraftPill() {
   return (
     <span
       data-testid="chat-draft"
-      className="inline-flex shrink-0 items-center rounded bg-brand-waiting/15 px-1.5 py-0.5 text-meta leading-none font-semibold text-brand-waiting"
+      className="inline-flex shrink-0 items-center rounded bg-brand-waiting/15 px-1.5 py-0.5 text-meta leading-none font-semibold text-status-waiting"
     >
       {t`Draft`}
     </span>
@@ -30,12 +30,12 @@ export function UnreadBadge({ tone, n }: { tone: string; n: number }) {
       data-testid="chat-unread"
       data-tone={tone}
       className={cn(
-        'inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-meta font-semibold',
+        'inline-flex min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-meta font-semibold tabular-nums',
         tone === 'done'
-          ? 'bg-brand-done text-[#0b1a12]'
+          ? 'bg-brand-done text-on-done'
           : tone === 'error'
-            ? 'bg-brand-error text-white'
-            : 'bg-brand-waiting text-[#1b1406]',
+            ? 'bg-brand-error text-on-error'
+            : 'bg-brand-waiting text-on-waiting',
       )}
     >
       {n}

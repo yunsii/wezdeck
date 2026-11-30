@@ -178,7 +178,7 @@ export function TicketReading({
           <p
             role="status"
             data-testid="ticket-enriching-banner"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-running/10 px-3 py-2 text-meta text-brand-running"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-running/10 px-3 py-2 text-meta text-status-running"
           >
             <Sparkles size={14} aria-hidden />
             {t`AI is structuring the title and assumptions in the background…`}
@@ -247,11 +247,11 @@ function ChildrenTable({
           {t`Children`} {doneCount}/{totalCount}
         </span>
         {runningCount > 0 ? (
-          <span className="text-brand-running">{t`${runningCount} running`}</span>
+          <span className="text-status-running">{t`${runningCount} running`}</span>
         ) : null}
         {queuedCount > 0 ? <span>{t`${queuedCount} queued`}</span> : null}
         {waitingCount > 0 ? (
-          <span className="text-brand-waiting">
+          <span className="text-status-waiting">
             {t`${waitingCount} waiting`}
           </span>
         ) : null}
@@ -303,11 +303,11 @@ function ChildrenTable({
                     <span
                       className={cn(
                         'shrink-0 text-meta font-medium',
-                        isRunning && 'text-brand-running',
+                        isRunning && 'text-status-running',
                         child.status === 'waiting_initiator' &&
-                          'text-brand-waiting',
-                        child.status === 'failed' && 'text-brand-error',
-                        child.status === 'shipped' && 'text-brand-done',
+                          'text-status-waiting',
+                        child.status === 'failed' && 'text-status-error',
+                        child.status === 'shipped' && 'text-status-done',
                         !isRunning &&
                           child.status !== 'waiting_initiator' &&
                           child.status !== 'failed' &&

@@ -150,7 +150,7 @@ export function CodeFileBody({
                         className={cn(
                           'shrink-0 pr-3 text-right tabular-nums select-none',
                           hit
-                            ? 'font-medium text-brand-running'
+                            ? 'font-medium text-status-running'
                             : 'text-brand-label/70',
                         )}
                       >

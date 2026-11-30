@@ -73,7 +73,7 @@ export function WebInputMetrics({
       ) : query.isError ? (
         <p
           role="alert"
-          className="text-caption text-brand-waiting"
+          className="text-caption text-status-waiting"
         >{t`Input activity is unavailable.`}</p>
       ) : !query.data.totals.submissions ? (
         <p className="text-caption text-brand-muted">{t`No submitted input activity in this period.`}</p>

@@ -19,7 +19,7 @@ const RULES: Array<[string, RegExp]> = [
   ],
   [
     'arbitrary radius (use rounded-lg / xl / 2xl / 3xl / full)',
-    /(?<![\w-])rounded-\[\d+px\]/g,
+    /(?<![\w-])rounded(?:-[trblxy])?-\[\d+px\]/g,
   ],
   [
     'font-bold (weights are normal / medium / semibold)',

@@ -19,9 +19,11 @@ export function DeferredMenuItem({
       onClick={onOpen}
       className={className}
     >
-      <ListTodo size={19} aria-hidden className="text-brand-waiting" />
+      <ListTodo size={19} aria-hidden className="text-status-waiting" />
       <span className="flex-1">{t`Pending messages`}</span>
-      <span className="text-meta tabular-nums text-brand-waiting">{count}</span>
+      <span className="text-meta tabular-nums text-status-waiting">
+        {count}
+      </span>
     </Button>
   )
 }

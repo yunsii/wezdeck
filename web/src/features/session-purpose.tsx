@@ -101,7 +101,7 @@ export function useGroupNameEditor({
               className="rounded-md bg-brand-deck px-2 py-0.5 text-meta text-brand-text focus-visible:ring-2 focus-visible:ring-brand-running"
             />
             {error ? (
-              <span role="alert" className="text-meta text-brand-error">
+              <span role="alert" className="text-meta text-status-error">
                 {error}
               </span>
             ) : null}

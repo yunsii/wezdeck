@@ -87,7 +87,7 @@ const CardNode = memo(function CardView({ data }: NodeProps<Node<CardData>>) {
       ])}
       <span className="flex min-w-0 items-baseline gap-2">
         {numbered ? (
-          <span className="shrink-0 text-meta font-semibold text-brand-running tabular-nums">
+          <span className="shrink-0 text-meta font-semibold text-status-running tabular-nums">
             {index + 1}
           </span>
         ) : null}

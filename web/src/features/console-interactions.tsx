@@ -55,7 +55,12 @@ export function InteractionsPage() {
   // returns to the list instead of leaving 我的 › 交互调试
   const navigate = useNavigate()
   const hash = useLocation({ select: (location) => location.hash })
-  const selected = IDS.has(hash) ? hash : null
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+  // SSR cannot see the URL hash; apply it only after the matching first render.
+  const selected = mounted && IDS.has(hash) ? hash : null
   useEffect(() => {
     setLog([])
   }, [selected])

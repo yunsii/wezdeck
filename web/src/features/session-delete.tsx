@@ -262,7 +262,7 @@ export function useDeleteSession() {
                     type="button"
                     variant="solid"
                     size="md"
-                    className="inline-flex w-full items-center justify-center bg-brand-error px-4 text-white md:w-auto"
+                    className="inline-flex w-full items-center justify-center bg-brand-error px-4 text-on-error md:w-auto"
                     disabled={mutation.isPending}
                     onClick={() => decide('discard')}
                   >
@@ -275,7 +275,7 @@ export function useDeleteSession() {
                 type="button"
                 variant="solid"
                 size="md"
-                className="inline-flex w-full items-center justify-center bg-brand-error px-4 text-white md:w-auto"
+                className="inline-flex w-full items-center justify-center bg-brand-error px-4 text-on-error md:w-auto"
                 disabled={mutation.isPending}
                 onClick={confirm}
               >

@@ -262,7 +262,7 @@ function ProposalCard({
         </Part>
       ) : null}
       {(proposal.warnings ?? []).map((warning) => (
-        <p key={warning} className="text-meta text-brand-waiting">
+        <p key={warning} className="text-meta text-status-waiting">
           {warning}
         </p>
       ))}
@@ -321,7 +321,7 @@ function ProposalCard({
         </>
       ) : null}
       {error ? (
-        <p role="alert" className="text-meta text-brand-error">
+        <p role="alert" className="text-meta text-status-error">
           {error}
         </p>
       ) : null}
@@ -413,7 +413,7 @@ function Outcome({
       <li>{t`About ${minLow}–${minHigh} min each, memory peak about ${gb} GB`}</li>
       <li>{t`Lands on ${where}; nothing is pushed and no MR is opened`}</li>
       {risks.map((risk) => (
-        <li key={risk} className="text-brand-waiting">
+        <li key={risk} className="text-status-waiting">
           {t`May stop to ask you:`} {risk}
         </li>
       ))}
@@ -446,8 +446,8 @@ function StatusCheck({
               aria-hidden
               className={cn(
                 'mr-1.5 font-mono',
-                check.status === 'done' && 'text-brand-running',
-                check.status === 'partial' && 'text-brand-waiting',
+                check.status === 'done' && 'text-status-running',
+                check.status === 'partial' && 'text-status-waiting',
                 check.status === 'missing' && 'text-brand-muted',
               )}
             >

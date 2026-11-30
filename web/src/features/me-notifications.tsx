@@ -212,7 +212,7 @@ function PushErrorCallout({ errorText }: { errorText: string }) {
   if (!errorText) return null
   if (!isPushServiceError(errorText)) {
     return (
-      <p role="alert" className="text-meta text-brand-error">
+      <p role="alert" className="text-meta text-status-error">
         {errorText}
       </p>
     )
@@ -257,7 +257,7 @@ function PushSupportBanner({ support }: { support: string }) {
     )
   }
   return (
-    <p className="rounded-xl bg-brand-error/10 px-3 py-2.5 text-caption text-brand-error">
+    <p className="rounded-xl bg-brand-error/10 px-3 py-2.5 text-caption text-status-error">
       {t`Notification permission is blocked in browser settings. Re-enable notifications for this site to subscribe.`}
     </p>
   )
@@ -374,7 +374,7 @@ export function NotificationsPage() {
             <Bell
               size={20}
               aria-hidden
-              className="shrink-0 text-brand-running"
+              className="shrink-0 text-status-running"
             />
           ) : (
             <BellOff

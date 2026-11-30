@@ -66,10 +66,10 @@ type CollabDiffResponse = {
 }
 
 const STATUS_STYLE: Record<string, string> = {
-  A: 'bg-brand-done/15 text-brand-done',
-  '?': 'bg-brand-done/15 text-brand-done',
-  D: 'bg-brand-error/15 text-brand-error',
-  M: 'bg-brand-running/15 text-brand-running',
+  A: 'bg-brand-done/15 text-status-done',
+  '?': 'bg-brand-done/15 text-status-done',
+  D: 'bg-brand-error/15 text-status-error',
+  M: 'bg-brand-running/15 text-status-running',
 }
 
 function DiffLoadingSkeleton() {
@@ -155,10 +155,10 @@ function DiffFileCard({
           </span>
           <span className="flex shrink-0 items-center gap-1.5 font-mono text-meta tabular-nums">
             {file.additions > 0 ? (
-              <span className="text-brand-done">+{file.additions}</span>
+              <span className="text-status-done">+{file.additions}</span>
             ) : null}
             {file.deletions > 0 ? (
-              <span className="text-brand-error">-{file.deletions}</span>
+              <span className="text-status-error">-{file.deletions}</span>
             ) : null}
           </span>
         </Button>
@@ -171,7 +171,7 @@ function DiffFileCard({
             onClick={() => setEditingNote((prev) => !prev)}
             className={cn(
               'inline-flex h-7 shrink-0 items-center gap-1 rounded-lg px-2 text-meta',
-              note.trim() ? 'text-brand-running' : 'text-brand-muted',
+              note.trim() ? 'text-status-running' : 'text-brand-muted',
             )}
           >
             <MessageSquarePlus size={13} aria-hidden />
@@ -347,8 +347,8 @@ export function TicketDiffSheet({
         <>
           <span>·</span>
           <span>{t`${fileCount} files`}</span>
-          <span className="text-brand-done">+{data.total_additions}</span>
-          <span className="text-brand-error">-{data.total_deletions}</span>
+          <span className="text-status-done">+{data.total_additions}</span>
+          <span className="text-status-error">-{data.total_deletions}</span>
         </>
       ) : null}
     </div>
@@ -386,7 +386,7 @@ export function TicketDiffSheet({
             <div className="mx-auto flex w-full max-w-2xl flex-1 items-center justify-center p-6">
               <p
                 role="alert"
-                className="w-full rounded-2xl border border-brand-error/30 bg-brand-error/10 p-5 text-caption text-brand-error"
+                className="w-full rounded-2xl border border-brand-error/30 bg-brand-error/10 p-5 text-caption text-status-error"
               >
                 {diffQuery.error instanceof Error
                   ? diffQuery.error.message
@@ -430,8 +430,10 @@ export function TicketDiffSheet({
                       </span>
                     ) : null}
                     <span className="ml-auto flex items-center gap-1.5 font-mono text-meta tabular-nums">
-                      <span className="text-brand-done">+{repo.additions}</span>
-                      <span className="text-brand-error">
+                      <span className="text-status-done">
+                        +{repo.additions}
+                      </span>
+                      <span className="text-status-error">
                         -{repo.deletions}
                       </span>
                     </span>

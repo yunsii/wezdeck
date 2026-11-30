@@ -162,7 +162,7 @@ export function PromptActionStatus({
           aria-live="polite"
           data-testid={loadingTestId}
           data-prompt-loading={pending.phase}
-          className="col-start-1 row-start-1 flex items-center gap-2 text-brand-running"
+          className="col-start-1 row-start-1 flex items-center gap-2 text-status-running"
         >
           <PromptActionSpinner />
           <span>{activeText}</span>

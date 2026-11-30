@@ -299,7 +299,9 @@ export function SkillsSheet({
           className="mb-2"
         />
         {error ? (
-          <p className="py-6 text-center text-body text-brand-error">{error}</p>
+          <p className="py-6 text-center text-body text-status-error">
+            {error}
+          </p>
         ) : !reply ? (
           <p className="py-6 text-center text-caption text-brand-muted">{t`Loading…`}</p>
         ) : shown.length === 0 ? (

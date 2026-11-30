@@ -156,7 +156,7 @@ export function StepList({
                 )}
               >
                 {diagram.numbered ? (
-                  <span className="text-meta font-semibold text-brand-running tabular-nums">
+                  <span className="text-meta font-semibold text-status-running tabular-nums">
                     {index + 1}
                   </span>
                 ) : null}

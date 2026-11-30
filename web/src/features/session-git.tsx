@@ -145,9 +145,9 @@ function Commits({
         className={cn(
           'px-1 text-meta',
           tone === 'ahead'
-            ? 'font-semibold text-brand-running'
+            ? 'font-semibold text-status-running'
             : tone === 'behind'
-              ? 'font-semibold text-brand-waiting'
+              ? 'font-semibold text-status-waiting'
               : 'text-brand-label',
         )}
       >

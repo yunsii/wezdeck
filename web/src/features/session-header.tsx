@@ -332,7 +332,7 @@ export function SessionHeader({
         >
           <Ticket size={19} aria-hidden />
           {ticketCount ? (
-            <span className="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-brand-running px-0.5 text-center text-meta leading-4 text-brand-deck tabular-nums">
+            <span className="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-brand-running px-0.5 text-center text-meta leading-4 text-on-running tabular-nums">
               {ticketCount}
             </span>
           ) : null}

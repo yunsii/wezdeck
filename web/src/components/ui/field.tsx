@@ -106,7 +106,7 @@ export function Field({
           className="hidden self-center text-brand-label md:col-start-3 md:row-start-1 md:block"
         >
           {copied ? (
-            <Check size={13} className="text-brand-done" />
+            <Check size={13} className="text-status-done" />
           ) : (
             <Copy
               size={13}

@@ -182,7 +182,7 @@ function WorktreeRows({
                       {row.name}
                     </span>
                     {row.current ? (
-                      <span className="shrink-0 text-meta text-brand-running">{t`Current`}</span>
+                      <span className="shrink-0 text-meta text-status-running">{t`Current`}</span>
                     ) : null}
                     {row.primary ? (
                       <span className="shrink-0 text-meta text-brand-label">{t`Main checkout`}</span>
@@ -382,7 +382,7 @@ export function WorktreeManager({
         >{t`Loading…`}</p>
       ) : null}
       {error ? (
-        <p role="alert" className="py-1 text-meta text-brand-error">
+        <p role="alert" className="py-1 text-meta text-status-error">
           {String(error)}
         </p>
       ) : null}

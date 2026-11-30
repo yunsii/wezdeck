@@ -180,7 +180,7 @@ export function ComposerTools({
                 <History size={19} aria-hidden className="text-brand-muted" />
                 <span className="flex-1">{t`Sent messages`}</span>
                 {unsettledCount > 0 ? (
-                  <span className="rounded-full bg-brand-waiting/15 px-2 py-0.5 text-meta font-medium text-brand-waiting tabular-nums">
+                  <span className="rounded-full bg-brand-waiting/15 px-2 py-0.5 text-meta font-medium text-status-waiting tabular-nums">
                     {unsettledCount}
                   </span>
                 ) : null}

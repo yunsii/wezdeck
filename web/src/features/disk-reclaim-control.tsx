@@ -185,7 +185,10 @@ export function DiskReclaimControl() {
         </p>
       ) : null}
       {progress?.phase === 'failed' ? (
-        <p role="alert" className="break-words px-1 text-meta text-brand-error">
+        <p
+          role="alert"
+          className="break-words px-1 text-meta text-status-error"
+        >
           {progress.failed_stage ? `${progress.failed_stage}: ` : ''}
           {progress.error || t`Recovery failed`}
         </p>

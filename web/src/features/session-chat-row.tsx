@@ -1,6 +1,6 @@
 // Single-session workstation row in the unified Telegram-style flat IM list:
 // 48 px brand avatar, title + optional named-workstation hint, clock time on
-// line 1, draft + tone-coloured preview + unread count on line 2, with swipe
+// line 1, draft + neutral preview + unread count on line 2, with swipe
 // actions and desktop/long-press context menu.
 import { ContextMenu } from '@base-ui/react/context-menu'
 import { useLingui } from '@lingui/react/macro'
@@ -14,6 +14,7 @@ import { visibleDraft } from '#/lib/use-draft'
 import { cn } from '#/lib/utils'
 import { AgentAvatar, agentLabel } from './agent-avatar'
 import { useUnavailableProfile } from './agent-profiles'
+import { DraftPill, UnreadBadge } from './session-chat-badges'
 import { prefetchSession } from './console-sessions'
 import { useCopySessionReference } from './copy-reference'
 import { useDeviceState } from './device-state'
@@ -79,7 +80,7 @@ export function ChatRow({
           ? {
               label: t`Mark read`,
               busyLabel: t`Clearing…`,
-              className: 'bg-brand-done text-white',
+              className: 'bg-brand-done text-on-done',
               testId: 'chat-swipe-mark-read',
               onAction: () => clear(row.id),
             }
@@ -147,43 +148,18 @@ export function ChatRow({
               <span className="flex min-w-0 items-center justify-between gap-2 text-caption leading-5">
                 <span className="flex min-w-0 items-center gap-1.5">
                   {visibleDraft(row.id, selectedId, row.draft ?? '') ? (
-                    <span
-                      data-testid="chat-draft"
-                      className="inline-flex shrink-0 items-center rounded bg-brand-waiting/15 px-1.5 py-0.5 text-meta leading-none font-semibold text-brand-waiting"
-                    >
-                      {t`Draft`}
-                    </span>
+                    <DraftPill />
                   ) : null}
                   <span
                     data-testid="chat-preview"
                     data-tone={tone}
-                    className={cn(
-                      'min-w-0 truncate',
-                      tone === 'waiting' && 'text-brand-waiting',
-                      tone === 'done' && 'text-brand-done',
-                      tone === 'error' && 'text-brand-error',
-                      tone === 'running' && 'text-brand-running',
-                      tone === 'idle' && 'text-brand-muted',
-                    )}
+                    className="min-w-0 truncate text-brand-muted"
                   >
                     {preview}
                   </span>
                 </span>
                 {chat.unread > 0 ? (
-                  <span
-                    data-testid="chat-unread"
-                    data-tone={tone}
-                    className={cn(
-                      'inline-flex min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-meta font-semibold tabular-nums',
-                      tone === 'done'
-                        ? 'bg-brand-done text-[#0b1a12]'
-                        : tone === 'error'
-                          ? 'bg-brand-error text-white'
-                          : 'bg-brand-waiting text-[#1b1406]',
-                    )}
-                  >
-                    {chat.unread}
-                  </span>
+                  <UnreadBadge tone={tone} n={chat.unread} />
                 ) : null}
               </span>
               <SessionTagsSlot tags={row.tags} />
@@ -228,7 +204,7 @@ export function ChatRow({
                   className={menuItemClass}
                   onClick={() => deleteSession(row, selected)}
                 >
-                  <Trash2 size={14} aria-hidden className="text-brand-error" />
+                  <Trash2 size={14} aria-hidden className="text-status-error" />
                   {t`Archive session`}
                 </ContextMenu.Item>
               ) : null}

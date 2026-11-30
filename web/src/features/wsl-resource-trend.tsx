@@ -101,7 +101,7 @@ export function WslResourceTrend({
       label: t`CPU used`,
       value: (sample: ResourceHistorySample) => sample.cpu_used_pct,
       max: 100,
-      color: 'text-brand-running',
+      color: 'text-status-running',
       format: (sample: ResourceHistorySample) =>
         `${sample.cpu_used_pct.toFixed(1)}%`,
     },
@@ -113,7 +113,7 @@ export function WslResourceTrend({
         100,
         Math.ceil(Math.max(0, ...samples.map(loadPercent)) / 25) * 25,
       ),
-      color: 'text-brand-waiting',
+      color: 'text-status-waiting',
       format: (sample: ResourceHistorySample) =>
         `${sample.loadavg_1.toFixed(1)} / ${cpuCount}`,
     },
@@ -122,7 +122,7 @@ export function WslResourceTrend({
       label: t`I/O pressure`,
       value: (sample: ResourceHistorySample) => sample.psi_io_some10,
       max: 100,
-      color: 'text-brand-error',
+      color: 'text-status-error',
       format: (sample: ResourceHistorySample) =>
         `${sample.psi_io_some10.toFixed(1)}%`,
     },

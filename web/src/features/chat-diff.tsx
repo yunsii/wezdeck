@@ -150,8 +150,8 @@ export function ToolBody({
                 aria-hidden
                 className={cn(
                   'w-[2ch] shrink-0 text-center select-none',
-                  row.kind === 'del' && 'text-brand-error',
-                  row.kind === 'add' && 'text-brand-done',
+                  row.kind === 'del' && 'text-status-error',
+                  row.kind === 'add' && 'text-status-done',
                 )}
               >
                 {MARK[row.kind]}

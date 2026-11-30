@@ -89,7 +89,7 @@ function FlagPills({ flags }: { flags?: Array<string> }) {
             className={cn(
               'inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-meta font-medium',
               isRisk
-                ? 'bg-brand-waiting/15 text-brand-waiting'
+                ? 'bg-brand-waiting/15 text-status-waiting'
                 : 'bg-brand-soft text-brand-muted',
             )}
           >

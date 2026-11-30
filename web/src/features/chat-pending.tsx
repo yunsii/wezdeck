@@ -131,7 +131,7 @@ export function PendingBubbles({
                 role="status"
                 className={cn(
                   'flex flex-wrap items-center justify-end gap-x-3 text-meta',
-                  failed ? 'text-brand-error' : 'text-brand-waiting',
+                  failed ? 'text-status-error' : 'text-status-waiting',
                 )}
               >
                 <span className="min-w-0 break-words">
@@ -187,7 +187,7 @@ export function PendingBubbles({
                   <Button
                     variant="link"
                     size="none"
-                    className="text-brand-running"
+                    className="text-status-running"
                     onClick={() => onTicket(item)}
                   >
                     {t`To ticket`}

@@ -386,7 +386,7 @@ export function TicketPipeline({ data }: { data: CollabShow }) {
           </li>
         ))}
         {schedulerAlive ? (
-          <li className="ml-auto flex items-center gap-1.5 rounded-md bg-brand-running/10 px-2 py-0.5 text-meta font-medium text-brand-running">
+          <li className="ml-auto flex items-center gap-1.5 rounded-md bg-brand-running/10 px-2 py-0.5 text-meta font-medium text-status-running">
             <Led tone="running" size={8} />
             <span>{t`Scheduler active`}</span>
           </li>

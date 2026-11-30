@@ -129,7 +129,7 @@ export function SessionComposerNotices({
                 locale: locale === 'en' ? undefined : locale,
                 page: 'writing',
               }}
-              className="text-brand-running"
+              className="text-status-running"
             >
               {t`Open settings`}
             </Link>

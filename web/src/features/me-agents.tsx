@@ -141,7 +141,7 @@ export function AgentsPage() {
     return (
       <p
         role="alert"
-        className="text-caption text-brand-error"
+        className="text-caption text-status-error"
       >{t`Could not read agent profiles.`}</p>
     )
 
@@ -193,7 +193,7 @@ export function AgentsPage() {
           ]}
         />
         {defaultError ? (
-          <p role="alert" className="text-meta text-brand-error">
+          <p role="alert" className="text-meta text-status-error">
             {defaultError}
           </p>
         ) : null}

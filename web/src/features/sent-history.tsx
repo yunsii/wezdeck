@@ -50,14 +50,14 @@ export function OutboxNotice({
       <AlertTriangle
         size={14}
         aria-hidden
-        className="shrink-0 text-brand-waiting"
+        className="shrink-0 text-status-waiting"
       />
       <span className="min-w-0 flex-1 truncate">
         {failed > 0
           ? t`${total} sent messages need attention (${failed} failed)`
           : t`${total} sent messages not yet confirmed in transcript`}
       </span>
-      <span className="shrink-0 font-medium text-brand-waiting">
+      <span className="shrink-0 font-medium text-status-waiting">
         {t`Review`}
       </span>
     </Button>
@@ -248,7 +248,7 @@ export function SentHistorySheet({
           className="h-[min(52dvh,26rem)]"
         >
           {list.isError ? (
-            <p role="alert" className="py-2 text-meta text-brand-error">
+            <p role="alert" className="py-2 text-meta text-status-error">
               {String(list.error.message)}
             </p>
           ) : null}

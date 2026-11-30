@@ -152,7 +152,7 @@ export function CopyableBlock({
       >
         <span className="grid size-7 place-items-center rounded-lg border border-brand-edge bg-brand-deck shadow-sm">
           {copied ? (
-            <Check size={15} className="text-brand-done" aria-hidden />
+            <Check size={15} className="text-status-done" aria-hidden />
           ) : (
             <Copy size={15} aria-hidden />
           )}
@@ -175,7 +175,7 @@ const renderLink: Components['a'] = ({ children, href }) => {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="text-brand-running underline underline-offset-2"
+      className="text-status-running underline underline-offset-2"
     >
       {children}
     </a>
@@ -435,7 +435,7 @@ export function ChatMarkdown({
   return (
     <div
       className={cn(
-        'min-w-0 max-w-full text-body break-words',
+        'markdown-prose min-w-0 max-w-full text-body break-words',
         isDoc ? 'leading-7' : 'leading-relaxed',
         className,
       )}

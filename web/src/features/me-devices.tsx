@@ -196,7 +196,7 @@ function RowAction({
     <Button
       size="sm"
       variant={confirming ? 'default' : 'outline'}
-      className={cn(ACTION, confirming && 'bg-brand-error text-white')}
+      className={cn(ACTION, confirming && 'bg-brand-error text-on-error')}
       onClick={() => {
         if (!confirming) return setConfirming(true)
         setConfirming(false)
@@ -280,8 +280,8 @@ function RemoteDevices() {
                 <span
                   className={
                     device.state === 'approved'
-                      ? 'inline-flex items-center gap-1 text-brand-done'
-                      : 'inline-flex items-center gap-1 text-brand-waiting'
+                      ? 'inline-flex items-center gap-1 text-status-done'
+                      : 'inline-flex items-center gap-1 text-status-waiting'
                   }
                 >
                   <Led

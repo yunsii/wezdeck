@@ -115,10 +115,10 @@ local base_constants = {
     tab_inactive_fg = '#6f685f',
     tab_hover_bg = '#e2dbcd',
     tab_hover_fg = '#2f302c',
-    -- Focus tab: Tailwind cyan-500 selected chip + white text.
+    -- Focus tab: Tailwind cyan-500 selected chip + dark ink (7.79:1).
     -- Palette source: https://tailwindcss.com/docs/colors
     tab_active_bg = '#06b6d4', -- cyan-500
-    tab_active_fg = '#ffffff', -- white
+    tab_active_fg = '#06121b', -- slate-950-like ink
     new_tab_bg = '#f1f0e9',
     new_tab_fg = '#908b83',
     new_tab_hover_bg = '#e2dbcd',
@@ -131,7 +131,7 @@ local base_constants = {
     -- OKLCh ladders:
     --
     --   role            | tokens                         | job
-    --   focus           | cyan-500 / white               | where I am
+    --   focus           | cyan-500 / dark ink           | where I am
     --   waiting (soft)  | amber-200 / amber-900 / -700   | needs you
     --   done (soft)     | green-200 / green-900 / -700   | finished
     --   running (quiet) | sky-200 / sky-900 / sky-700    | in flight

@@ -242,11 +242,18 @@ describe('Interaction debugging page', () => {
     await item.waitFor({ timeout: 20_000 })
     expect(await page.getByTestId('interaction-detail').count()).toBe(0)
     await expect
-      .poll(async () => {
-        await item.click().catch(() => {})
-        return page.getByTestId('interaction-detail').count()
-      })
-      .toBe(1)
+      .poll(
+        async () => {
+          // A pre-hydration click is a no-op. Once navigation has started,
+          // stop clicking so repeated hash updates cannot starve the detail.
+          if (new URL(page.url()).hash !== '#grok-plan')
+            await item.click().catch(() => {})
+          return new URL(page.url()).hash
+        },
+        { timeout: 10_000 },
+      )
+      .toBe('#grok-plan')
+    await page.getByTestId('interaction-detail').waitFor()
     // the system back returns to the list, still on 交互调试
     await page.goBack()
     await expect

@@ -276,7 +276,7 @@ export function TerminalWindowsSheet() {
             {t({ message: 'Loading windows…' })}
           </p>
         ) : query.isError ? (
-          <p role="alert" className="text-caption text-brand-error">
+          <p role="alert" className="text-caption text-status-error">
             {t({ message: 'Windows are unavailable.' })}
           </p>
         ) : windows.length === 0 ? (

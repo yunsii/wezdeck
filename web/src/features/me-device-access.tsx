@@ -39,7 +39,7 @@ export function DeviceAccess() {
           {t`Request access`}
         </Button>
         {device.error ? (
-          <p role="alert" className="text-meta text-brand-error">
+          <p role="alert" className="text-meta text-status-error">
             {device.error}
           </p>
         ) : null}
@@ -68,7 +68,7 @@ export function DeviceAccess() {
         </Button>
       </div>
       {device.error ? (
-        <p role="alert" className="text-meta text-brand-error">
+        <p role="alert" className="text-meta text-status-error">
           {device.error}
         </p>
       ) : null}

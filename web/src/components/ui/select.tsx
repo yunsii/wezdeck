@@ -43,11 +43,11 @@ export function Select({
     >
       <BaseSelect.Trigger
         aria-label={ariaLabel}
+        data-text-field
         className={cn(
-          'inline-flex w-full items-center justify-between gap-2 rounded-lg border border-brand-border bg-brand-soft px-2.5 text-left text-brand-text outline-none transition hover:border-brand-running focus:border-brand-running focus:ring-2 focus:ring-brand-running/20 data-popup-open:border-brand-running data-popup-open:ring-2 data-popup-open:ring-brand-running/20',
-          // lg matches the phone fields beside it: borderless, on the surface
+          'inline-flex w-full items-center justify-between gap-2 rounded-lg bg-brand-soft px-2.5 text-left text-brand-text outline-none transition-colors hover:bg-brand-edge/45',
           lg
-            ? 'min-h-11 rounded-xl border-transparent bg-brand-surface px-3 text-body'
+            ? 'min-h-11 rounded-xl bg-brand-surface px-3 text-body'
             : 'min-h-8 text-meta',
           className,
         )}
@@ -101,7 +101,7 @@ export function Select({
                   value={option.value}
                   disabled={option.disabled}
                   className={cn(
-                    'flex items-center justify-between gap-3 rounded-lg px-3 text-brand-text outline-none data-disabled:opacity-40 data-highlighted:bg-brand-soft data-highlighted:text-brand-running data-selected:bg-brand-soft',
+                    'flex items-center justify-between gap-3 rounded-lg px-3 text-brand-text outline-none data-disabled:opacity-40 data-highlighted:bg-brand-soft data-highlighted:text-status-running data-selected:bg-brand-soft',
                     lg ? 'min-h-11 text-body' : 'min-h-8 text-meta',
                   )}
                 >

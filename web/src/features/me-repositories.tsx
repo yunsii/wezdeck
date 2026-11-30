@@ -116,7 +116,7 @@ function RepositoryRow({
           ]}
         />
         {error ? (
-          <p role="alert" className="text-meta text-brand-error">
+          <p role="alert" className="text-meta text-status-error">
             {error}
           </p>
         ) : null}
@@ -171,13 +171,13 @@ export function RepositoriesPage() {
     return (
       <p
         role="alert"
-        className="text-caption text-brand-error"
+        className="text-caption text-status-error"
       >{t`Could not read repositories.`}</p>
     )
   return (
     <div data-testid="repositories-page" className="min-w-0">
       {repos.data?.settings_error ? (
-        <p role="alert" className="px-3 pb-3 text-caption text-brand-error">
+        <p role="alert" className="px-3 pb-3 text-caption text-status-error">
           {t`Repository agent settings could not be read on the host. Saving is unavailable.`}
         </p>
       ) : null}
@@ -223,7 +223,7 @@ export function RepositoriesPage() {
         </div>
       ) : null}
       {error ? (
-        <p role="alert" className="px-3 pb-2 text-meta text-brand-error">
+        <p role="alert" className="px-3 pb-2 text-meta text-status-error">
           {error}
         </p>
       ) : null}

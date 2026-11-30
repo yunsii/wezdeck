@@ -30,13 +30,13 @@ function statusMeta(
       return {
         tone: 'waiting',
         label: t`Not delivered`,
-        highlight: 'text-brand-waiting',
+        highlight: 'text-status-waiting',
       }
     case 'failed':
       return {
         tone: 'error',
         label: t`Failed`,
-        highlight: 'text-brand-error',
+        highlight: 'text-status-error',
       }
     default:
       return { tone: 'muted', label: t`Dismissed` }
@@ -133,7 +133,7 @@ export function SentHistoryRow({
       </div>
 
       {rec.error ? (
-        <p className="text-meta break-words text-brand-error">{rec.error}</p>
+        <p className="text-meta break-words text-status-error">{rec.error}</p>
       ) : null}
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-meta">
@@ -155,7 +155,7 @@ export function SentHistoryRow({
             type="button"
             disabled={busy}
             onClick={onResend}
-            className="inline-flex items-center gap-1 text-brand-running"
+            className="inline-flex items-center gap-1 text-status-running"
           >
             <RotateCw size={13} aria-hidden />
             {t`Resend`}

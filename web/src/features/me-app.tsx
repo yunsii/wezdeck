@@ -82,7 +82,7 @@ export function UpdateCheck() {
             type="button"
             disabled={checking}
             onClick={check}
-            className="shrink-0 text-body text-brand-running disabled:opacity-50"
+            className="shrink-0 text-body text-status-running disabled:opacity-50"
           >
             {checking ? t`Checking…` : t`Check for updates`}
           </Button>

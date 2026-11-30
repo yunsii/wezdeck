@@ -265,7 +265,7 @@ export function HabitsPage() {
           {t({ message: 'Loading development habits…' })}
         </p>
       ) : summary.isError ? (
-        <p role="alert" className="text-body text-brand-waiting">
+        <p role="alert" className="text-body text-status-waiting">
           {t({ message: 'Development habits are unavailable.' })}
         </p>
       ) : !data?.present ? (

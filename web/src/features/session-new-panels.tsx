@@ -161,7 +161,7 @@ export function NewSessionPicker({
             {option.value === value ? (
               <Check
                 size={18}
-                className="shrink-0 text-brand-running"
+                className="shrink-0 text-status-running"
                 aria-hidden
               />
             ) : null}

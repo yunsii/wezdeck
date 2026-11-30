@@ -81,8 +81,10 @@ export function ApiErrorRow({
       data-testid="api-error"
       data-role="system"
     >
-      <span className="text-caption font-medium text-brand-error">{label}</span>
-      <pre className="font-mono text-meta leading-snug [overflow-wrap:anywhere] whitespace-pre-wrap text-brand-error/90">
+      <span className="text-caption font-medium text-status-error">
+        {label}
+      </span>
+      <pre className="font-mono text-meta leading-snug [overflow-wrap:anywhere] whitespace-pre-wrap text-status-error/90">
         {message.text || label}
       </pre>
     </div>

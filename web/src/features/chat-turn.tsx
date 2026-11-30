@@ -191,7 +191,7 @@ export function TurnLine({ state }: { state: TurnState | null }) {
           className={working ? 'led-running' : undefined}
         />
         <span className="min-w-0 truncate text-caption text-brand-muted">
-          <span className={cn(compacting && 'text-brand-waiting')}>
+          <span className={cn(compacting && 'text-status-waiting')}>
             {working ? `${label}…` : label}
           </span>
           {detail ? (

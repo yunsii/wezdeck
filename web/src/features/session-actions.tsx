@@ -54,7 +54,7 @@ export function SessionActionsSheet({
               void onRun('key', { key: 'C-c', interrupt: true })
               close()
             }}
-            className="flex min-h-11 w-full items-center gap-3 rounded-md px-2 text-left text-body text-brand-waiting hover:bg-brand-soft"
+            className="flex min-h-11 w-full items-center gap-3 rounded-md px-2 text-left text-body text-status-waiting hover:bg-brand-soft"
           >
             <Square size={17} aria-hidden />
             {t`Interrupt`}

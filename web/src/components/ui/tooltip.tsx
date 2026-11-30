@@ -10,7 +10,7 @@ export function Tooltip({
   return (
     <BaseTooltip.Root>
       <BaseTooltip.Trigger
-        className="relative m-0 inline-flex cursor-help items-center justify-center border-0 bg-transparent p-0 align-[-0.15em] text-brand-muted outline-offset-2 hover:text-brand-running focus-visible:text-brand-running focus-visible:outline-2 focus-visible:outline-brand-running"
+        className="relative m-0 inline-flex cursor-help items-center justify-center border-0 bg-transparent p-0 align-[-0.15em] text-brand-muted outline-offset-2 hover:text-status-running focus-visible:text-status-running focus-visible:outline-2 focus-visible:outline-brand-running"
         aria-label={content}
       >
         {children}

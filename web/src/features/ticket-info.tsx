@@ -138,7 +138,7 @@ function TicketQuickActions({
           >
             <span className="text-brand-muted">
               {copiedRef ? (
-                <Check size={16} className="text-brand-done" aria-hidden />
+                <Check size={16} className="text-status-done" aria-hidden />
               ) : (
                 <Copy size={16} aria-hidden />
               )}
@@ -181,11 +181,13 @@ function TicketQuickActions({
             }}
             className={cn(
               tileClass,
-              confirmClose && 'bg-brand-error/10 text-brand-error',
+              confirmClose && 'bg-brand-error/10 text-status-error',
             )}
           >
             <span
-              className={confirmClose ? 'text-brand-error' : 'text-brand-muted'}
+              className={
+                confirmClose ? 'text-status-error' : 'text-brand-muted'
+              }
             >
               <XCircle size={16} aria-hidden />
             </span>
@@ -233,12 +235,12 @@ function TicketQuickActions({
         </p>
       ) : null}
       {attachError ? (
-        <p role="alert" className="px-1 text-meta text-brand-error">
+        <p role="alert" className="px-1 text-meta text-status-error">
           {attachError}
         </p>
       ) : null}
       {closeError ? (
-        <p role="alert" className="px-1 text-meta text-brand-error">
+        <p role="alert" className="px-1 text-meta text-status-error">
           {closeError}
         </p>
       ) : null}

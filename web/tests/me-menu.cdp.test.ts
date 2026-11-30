@@ -34,7 +34,7 @@ it.runIf(devicesFile)(
       await page.getByRole('button', { name: '重新检查' }).click()
       await page.getByText(/^已获批。/).waitFor()
       await page.goto(`${base}/zh/console/me`)
-      await page.locator('[data-me=host]').waitFor()
+      await page.locator('[data-me=architecture]').waitFor()
       expect(
         await page
           .locator('ul.me-list')

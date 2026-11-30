@@ -122,7 +122,7 @@ export function WorktreeDetail({
             className="min-h-10 min-w-0"
           />
           {error ? (
-            <p role="alert" className="text-meta text-brand-error">
+            <p role="alert" className="text-meta text-status-error">
               {error}
             </p>
           ) : null}

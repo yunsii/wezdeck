@@ -159,7 +159,7 @@ export function MermaidBlock({ code }: { code: string }) {
       {showSource || error ? (
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5 p-3">
           {error ? (
-            <p className="text-meta text-brand-error">
+            <p className="text-meta text-status-error">
               {t`Diagram preview unavailable`}: {error}
             </p>
           ) : null}

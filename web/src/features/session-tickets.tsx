@@ -94,7 +94,7 @@ function RepoTicketRow({
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pl-4 text-meta text-brand-muted">
         <span className="font-mono text-brand-label">{ticket.id}</span>
         {enriching ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-brand-running/10 px-1.5 py-px text-brand-running">
+          <span className="inline-flex items-center gap-1 rounded-full bg-brand-running/10 px-1.5 py-px text-status-running">
             <Sparkles size={11} aria-hidden />
             {t`AI structuring`}
           </span>
@@ -126,7 +126,7 @@ function RepoTicketRow({
           size="none"
           type="button"
           onClick={onOpen}
-          className="inline-flex items-center gap-1 text-brand-running"
+          className="inline-flex items-center gap-1 text-status-running"
         >
           <ExternalLink size={13} aria-hidden />
           {t`Open`}
@@ -220,7 +220,7 @@ export function RepoTicketsSheet({
     >
       <div className="grid min-w-0 gap-3 px-4 pb-2">
         {isError ? (
-          <p role="alert" className="text-meta text-brand-error">
+          <p role="alert" className="text-meta text-status-error">
             {String(error?.message ?? '')}
           </p>
         ) : null}

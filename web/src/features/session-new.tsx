@@ -456,7 +456,7 @@ function NewSessionGuidedForm({
           />
 
           {settingsError ? (
-            <p role="alert" className="px-1 text-caption text-brand-error">
+            <p role="alert" className="px-1 text-caption text-status-error">
               {t`Repository agent settings could not be read. Select an agent explicitly.`}
             </p>
           ) : null}
@@ -474,7 +474,7 @@ function NewSessionGuidedForm({
           />
 
           {error ? (
-            <p role="alert" className="px-1 text-caption text-brand-error">
+            <p role="alert" className="px-1 text-caption text-status-error">
               {error}
             </p>
           ) : null}

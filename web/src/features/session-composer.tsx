@@ -238,7 +238,7 @@ export function ComposerBox({
           variant="plain"
           size="none"
           type="button"
-          className="mb-1 inline-flex min-h-7 items-center gap-1.5 self-start px-1 text-meta text-brand-waiting"
+          className="mb-1 inline-flex min-h-7 items-center gap-1.5 self-start px-1 text-meta text-status-waiting"
           onClick={() =>
             setDismissedTiming(`${composer.id}:${composer.deliveryPolicy}`)
           }
@@ -362,7 +362,7 @@ export function SessionComposerNotice({
                 locale: locale === 'en' ? undefined : locale,
                 page: 'writing',
               }}
-              className="text-brand-running"
+              className="text-status-running"
             >
               {t`Open settings`}
             </Link>

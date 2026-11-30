@@ -133,7 +133,7 @@ function QuickCaptureBody({
           type="button"
           disabled={!draft.ready || !toKey || busy || drafting}
           onClick={onPreview}
-          className="ml-auto inline-flex items-center gap-1 text-meta text-brand-running disabled:opacity-40"
+          className="ml-auto inline-flex items-center gap-1 text-meta text-status-running disabled:opacity-40"
         >
           {drafting ? (
             <Loader2 size={13} aria-hidden className="animate-spin" />
@@ -145,7 +145,7 @@ function QuickCaptureBody({
       </div>
 
       {error ? (
-        <p role="alert" className="px-1 text-meta text-brand-error">
+        <p role="alert" className="px-1 text-meta text-status-error">
           {error}
         </p>
       ) : null}

@@ -203,13 +203,13 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
   link stays quiet) or at once when the device is offline.
 - Foreground return refreshes active data; a transient mobile layout viewport dip while visualViewport stays stable holds the shell height for at most 800 ms (`console-viewport-return.ts`, `viewport-return-hold` trace). Session list and detail show a
   short sync hint under their own headers; the detail hint overlays the thread without changing its height. During device approval checks, sending stays disabled without a premature "not approved" notice; confirmed denials and lasting errors remain visible.
-- `viewport-fit=cover`, safe-area padding, and 44 px touch targets. Installed PWAs allow single-finger panning and disable page zoom gestures.
+- `viewport-fit=cover`, safe-area padding, and 44 px touch targets. Installed PWAs allow single-finger panning and pinch zoom; `pwa-zoom.cdp.test.ts` drives both gestures and checks the fixed navigation at 200% zoom.
 
 ## Visual language (2026-11-22, revised)
 
 Use neutral surfaces to organize reading areas. Reserve accents for status, actions and message ownership.
-Define new design colors as semantic CSS variables in `web/src/styles/deck.css` or `tokens.css`, with defaults for both themes, and use the variables in component styles.
-Register tunable console colors in `web/src/lib/theme-debug.ts`. The host diagnostics `theme-colors` step applies surface, row, chat and control colors to the active light or dark theme immediately. An empty map restores that theme’s defaults in place. The `theme-material` step toggles the default glass treatment for comparison in the current tab.
+Define new design colors as semantic CSS variables in `web/src/styles/deck.css`, with defaults for both themes, and use the variables in component styles. `tokens.css` owns the type scale and Tailwind mappings, not a second root-level color palette. Status fills (`--brand-*`) and small status text (`--status-*-ink`) are separate; solid fills use `--on-*` foregrounds. `theme-contrast.unit.test.ts` requires 4.5:1 on plain and selected surfaces in both themes.
+Register tunable console colors in `web/src/lib/theme-debug.ts`. The host diagnostics `theme-colors` step applies surface, text, status, agent, segmented, glass, row, chat and control colors to the active light or dark theme immediately; the diagnostic protocol remains limited to known `#RRGGBB` values. An empty map restores that theme’s defaults in place. The `theme-material` step toggles the default glass treatment for comparison in the current tab without changing CTA colors.
 Use a compact status pill for foreground sync, an inline notice for recoverable page or composer errors, and a persistent bar for host alerts. Pair a tone icon with plain text and a keyboard-accessible action when one is available. The Sync and alerts interaction demo shows these states using the live components.
 
 - Icon: a **WD monogram** in round-capped strokes on an ink tile
@@ -265,14 +265,13 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   radii Tailwind's `rounded-lg` 8 · `xl` 12 · `2xl` 16 · `3xl` · `full`.
   `cn()` registers the names with tailwind-merge, which otherwise took
   `text-meta` for a colour and dropped it beside `text-brand-*`.
-  `web/tests/type-scale.unit.test.ts` rejects `text-[Npx]`, `rounded-[Npx]`
-  and `font-bold` outside the landing / architecture pages.
-- Tokens: `[data-deck]` in `web/src/styles/deck.css` (light `#f6f7f9` paper /
-  `#ffffff` surface / `#11151c` ink; dark `#14181f` / `#1e232c` / `#f1f3f6`),
-  console only. `web/src/styles.css` only imports `web/src/styles/*.css`
-  (tokens, base, deck, chat, motion, scrollbar, architecture, code) in
-  cascade order; add a rule to the file of its domain. System font (PingFang / Noto Sans SC / Segoe UI), tabular
-  numbers.
+  `web/tests/type-scale.unit.test.ts` rejects `text-[Npx]`, directional or undirected `rounded-[Npx]`, and `font-bold` outside the landing / architecture pages.
+  Phone Sheets use `rounded-t-3xl`; desktop dialogs use `rounded-2xl`.
+- Tokens: `[data-deck]` in `web/src/styles/deck.css` owns every console color (light `#f6f7f9` paper / `#ffffff` surface / `#11151c` ink; dark `#14181f` / `#1e232c` / `#f1f3f6`). `tokens.css` owns type and Tailwind mappings only.
+  `web/src/styles.css` imports `web/src/styles/*.css` (tokens, base, deck, glass, chat, motion, scrollbar, architecture, code) in cascade order; add a rule to the file of its domain.
+  Glass changes floating material only, never action identity. Tabular numbers only where figures align.
+- Reading width: `.markdown-prose` caps paragraphs, headings, lists and quotes at `76ch`; code fences, diffs, tables and tool output keep the full pane width and their own horizontal scrolling.
+  User bubbles and chat layout do not gain a second width constraint.
 - **Controls come from `web/src/components/ui`, never a native element**
   (2026-11-23). Business code may not write `<button>`, `<input>`,
   `<select>`, `<textarea>`, `<details>` / `<summary>` — an eslint
@@ -461,11 +460,11 @@ regions: the split pages' list / detail divider (sized in `cqh` of the page
 column, a size container — `100dvh` ran taller in the installed app and cut
 the list's foot; 会话: the pane's left edge,
 top band to window bottom, the composer resting on the bottom), the sidebar,
-the composer's top edge. A focused text field (`data-text-field`: `Input` /
-`Textarea` field variants, the composer, the ticket search) shows the
-accent and a soft halo — a state, not a frame; outline and shadow only, so
-focus never changes a size (`base.css` "Edges"). The selected row's accent
-bar is a marker, not a frame. Tried and dropped the same day: a hairline on
+the composer's top edge. Dense and phone `Input` / `Select` fields share the same borderless treatment. A focused or open text field (`data-text-field`:
+`Input` non-bare variants, `Select`, `Textarea` field variants, the composer,
+the ticket search) shows the accent and a soft halo — a state, not a frame;
+outline and shadow only, so focus never changes a size (`base.css` "Edges").
+The selected row's accent bar is a marker, not a frame. Tried and dropped the same day: a hairline on
 every rounded surface — it read as wireframes, a scroll container clipped
 it (sidebar items, the 转到后台 pill), and `data-field` collided with the
 Field row's own attribute.
