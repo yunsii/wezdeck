@@ -292,6 +292,9 @@ export function AgentAvatar({
   const label = title || LABEL[family]
   const badgePx = Math.min(12, Math.max(10, Math.round(size * 0.25) + 2))
   const statusPx = badgePx - 1
+  // Identity markers need one extra pixel at compact sizes to keep their
+  // symbol legible; the turn status dot stays on its tighter scale.
+  const identityBadgePx = badgePx + 1
   const [agyFailed, setAgyFailed] = useState(false)
   useEffect(() => {
     warmAvatarIcons()
@@ -358,12 +361,12 @@ export function AgentAvatar({
             cornerBadgeClass,
             '-top-0.5 -right-0.5 bg-brand-error text-white',
           )}
-          style={{ width: badgePx, height: badgePx }}
+          style={{ width: identityBadgePx, height: identityBadgePx }}
         >
-          <X size={Math.round(badgePx * 0.65)} strokeWidth={2.6} />
+          <X size={Math.round(identityBadgePx * 0.65)} strokeWidth={2.6} />
         </span>
       ) : null}
-      {badge ? <ProfileBadge badge={badge} size={badgePx} /> : null}
+      {badge ? <ProfileBadge badge={badge} size={identityBadgePx} /> : null}
     </span>
   )
 }

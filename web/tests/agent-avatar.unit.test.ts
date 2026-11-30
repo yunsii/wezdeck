@@ -109,7 +109,7 @@ describe('AgentAvatar', () => {
         'inline-grid box-border place-items-center rounded-full border border-brand-surface',
       )
       expect(badge).toContain(
-        index === 0 ? 'width:11px;height:11px' : 'width:12px;height:12px',
+        index === 0 ? 'width:11px;height:11px' : 'width:13px;height:13px',
       )
       expect(badge).not.toMatch(/\b(?:ring|shadow)-/)
     }
@@ -125,8 +125,8 @@ describe('AgentAvatar', () => {
     const list = renderToStaticMarkup(
       createElement(AgentAvatar, { profile: 'claude_kimi', size: 40 }),
     )
-    expect(compact).toContain('width:10px;height:10px')
-    expect(list).toContain('width:12px;height:12px')
+    expect(compact).toContain('width:11px;height:11px')
+    expect(list).toContain('width:13px;height:13px')
     const compactStatus = renderToStaticMarkup(
       createElement(AgentAvatar, {
         profile: 'claude_sub2api',
@@ -135,7 +135,8 @@ describe('AgentAvatar', () => {
         unavailable: '',
       }),
     )
-    expect(compactStatus.match(/width:10px;height:10px/g)).toHaveLength(2)
+    expect(compactStatus.match(/width:10px;height:10px/g)).toBeNull()
+    expect(compactStatus.match(/width:11px;height:11px/g)).toHaveLength(2)
     expect(compactStatus).toContain('width:9px;height:9px')
   })
 })
