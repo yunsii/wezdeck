@@ -197,7 +197,7 @@ describe('web-push (RFC 8291/8292 + noise suppression)', () => {
       ...waitingEvent,
       kind: 'resource_critical' as const,
       tag: 'resource:memory',
-      target_path: '/console/host',
+      target_path: '/console/host/resources',
     }
     expect(evaluatePushDelivery(sub, resource, new Set()).reason).toBe(
       'pref_disabled',

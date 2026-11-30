@@ -2,7 +2,7 @@
 // covers: native/wezdeck-host/remote_limits.go native/wezdeck-host/relay_diag.go
 // covers: web/src/features/console-activity.tsx
 // covers: web/src/features/console-usage.tsx
-// covers: web/src/features/console-diagnostics.tsx web/src/features/me-host.tsx
+// covers: web/src/features/console-diagnostics.tsx web/src/features/host-details.tsx
 import { chromium } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'

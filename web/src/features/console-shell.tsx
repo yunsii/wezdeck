@@ -274,8 +274,8 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
   useForegroundCoreRefresh(location)
   // ticket / session detail pages bring their own back bar instead of a title
   const detail = /\/console\/(collab|inbox|sessions)\/[^/]+$/.test(location)
-  // 我的 › … pages bring a back bar too, but keep the tab bar (settings tab)
-  const subPage = /\/console\/me\/[^/]+$/.test(location)
+  // Settings and host detail pages keep the tab bar and bring their own back control.
+  const subPage = /\/console\/(me|host)\/[^/]+$/.test(location)
   // a session chat runs closer to the edges (bubbles, like a messenger)
   const chat = /\/console\/sessions\/[^/]+$/.test(location)
   const chatScroll = /\/console\/sessions\/[^/]+$/.test(scrollPath)

@@ -141,8 +141,8 @@ export function HostResourceNotice({
         </Link>
       ) : (
         <Link
-          to="/{-$locale}/console/host"
-          params={{ locale: localeParam }}
+          to="/{-$locale}/console/host/$page"
+          params={{ locale: localeParam, page: 'resources' }}
           className={actionClass}
         >
           {action}

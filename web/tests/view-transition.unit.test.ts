@@ -39,6 +39,7 @@ describe('page levels', () => {
     for (const p of [
       '/console/sessions/abc',
       '/zh/console/collab/req-1',
+      '/zh/console/host/resources',
       '/',
       '/zh',
     ])
@@ -92,6 +93,14 @@ describe('transition direction', () => {
     expect(
       transitionTypes(nav('/console/diagnostics', '/console/development')),
     ).toBe(false)
+  })
+  it('pushes host details from the host index on a phone', () => {
+    expect(
+      transitionTypes(nav('/zh/console/host', '/zh/console/host/resources')),
+    ).toEqual(['forward', 'within'])
+    expect(
+      transitionTypes(nav('/zh/console/host/resources', '/zh/console/host')),
+    ).toEqual(['back', 'within'])
   })
   it('one session to another keeps the split list (within)', () => {
     expect(

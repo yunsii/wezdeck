@@ -269,7 +269,7 @@ describe.runIf(stack)('Global host resource alert', () => {
       ).toBe(true)
       await alert.getByRole('link').focus()
       await page.keyboard.press('Enter')
-      await page.waitForURL('**/zh/console/host')
+      await page.waitForURL('**/zh/console/host/resources')
       await alert.waitFor()
       await assertUsedMeters(page)
       const previousThreshold = await page

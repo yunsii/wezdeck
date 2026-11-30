@@ -50,7 +50,9 @@ export function useHostChecks(): Array<Check> {
   ]
 }
 
-export function HostPage() {
+export type HostPageKind = 'resources' | 'controls' | 'status'
+
+export function HostPage({ page }: { page: HostPageKind }) {
   const { t } = useLingui()
   const mode = useConsoleMode()
   const device = useDeviceState()
@@ -60,12 +62,22 @@ export function HostPage() {
         {t`Approve this device in Device access to use host controls.`}
       </p>
     )
+  if (page === 'status' && mode !== 'local')
+    return (
+      <p className="text-caption text-brand-muted">{t`Runtime status is available on this computer only`}</p>
+    )
   return (
     <div className="grid min-w-0 grid-cols-1 gap-5">
-      <HostResources />
-      <DiskReclaimControl />
-      <HostQuickControls />
-      {mode === 'local' ? <LocalHostDetails /> : null}
+      {page === 'resources' ? (
+        <>
+          <HostResources />
+          <DiskReclaimControl />
+        </>
+      ) : page === 'controls' ? (
+        <HostQuickControls />
+      ) : (
+        <LocalHostDetails />
+      )}
     </div>
   )
 }

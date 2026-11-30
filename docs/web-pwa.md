@@ -91,7 +91,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    moves left out; sessions are not in it. 会话 left rail is an IM chat list (one titled row for a single session,
    multi-session ones adding per-session sub-rows; repo section heads; unread = needs-you badge; no status Segmented);
    opening resolves the focus session (sub-rows open their own). Grok Ask shows tappable options
-   from `elicitation`) · 主机 (`/console/host`: resources and host controls; formerly 我的 › 本机) · 我的 (an icon-led index of groups, each row showing
+   from `elicitation`) · 主机 (`/console/host`: a function list; 资源 / 控制 / 本机状态 are pushed details) · 我的 (an icon-led index of groups, each row showing
    how it stands — 连接 / 写入权限 / 用量 / 外观 / 应用 — each group a pushed
    page `/console/me/$page` with a back bar; the tab bar stays, re-tapping
    我的 returns to the index; write access is per device: phone, tablet or
@@ -149,7 +149,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    diagnostics strip sits in a slim 32 px bottom strip so splits start flush at
    the top edge. Connection status remains in 我的 › 连接.
    会话 and 工单 share the sticky split (`session-split.tsx`, full remaining width,
-   no 900 px cap, j / k + y, replace history, no back button). 我的 uses
+   no 900 px cap, j / k + y, replace history, no back button). 主机 and 我的 use
    `SplitColumn` with flat `.me-list` inset-hairline groups (phone: compact
    `StickyBar` + full-bleed surface groups; inner interaction/agent lists split at
    ≥1280 px). 工单动态 and 诊断 align to flat surface, sticky `SectionHeading` /
@@ -531,7 +531,7 @@ Android app. Open question: [`diagnostics.md`](diagnostics.md#open-questions).
 | Acceptance | `web/tests/pwa.cdp.test.ts` (`WEZDECK_PWA_PROD=1` adds worker + offline) |
 
 Deviations from the plan: the run detail stays inline on the pushed ticket
-page (no sheet yet); jump keys are `g s/c/h/a/x/m` (`g h` opens 主机; `/console/me/host` redirects there; `/console` opens 会话; 开发 and `g d` are gone — 会话's worktree tree covers it, 在 VS Code 中打开 and 在终端中打开 (`o`, [remote-sessions](./remote-sessions.md#local-reads-and-writes)) live in 会话信息 on this computer, `/console/development` redirects to 会话); `?remote=1` is sticky
+page (no sheet yet); jump keys are `g s/c/h/a/x/m` (`g h` opens 主机; `/console/me/host` redirects to `/console/host/resources`; `/console` opens 会话; 开发 and `g d` are gone — 会话's worktree tree covers it, 在 VS Code 中打开 and 在终端中打开 (`o`, [remote-sessions](./remote-sessions.md#local-reads-and-writes)) live in 会话信息 on this computer, `/console/development` redirects to 会话); `?remote=1` is sticky
 per tab (sessionStorage) so in-app navigation keeps the remote path.
 
 ## Web Push (sessions, tickets, host health)

@@ -531,7 +531,7 @@ msgstr "All tags"
 msgid "All tiers"
 msgstr "All tiers"
 
-#: src/features/me-host.tsx:136
+#: src/features/host-details.tsx:148
 msgid "All time"
 msgstr "All time"
 
@@ -642,8 +642,8 @@ msgstr "Approve the plan"
 msgid "Approve this device in Device access to manage auto titles."
 msgstr "Approve this device in Device access to manage auto titles."
 
+#: src/features/host-details.tsx:62
 #: src/features/host-quick-controls.tsx:82
-#: src/features/me-host.tsx:60
 msgid "Approve this device in Device access to use host controls."
 msgstr "Approve this device in Device access to use host controls."
 
@@ -802,6 +802,7 @@ msgstr "Available on this computer only"
 
 #: src/components/ui/sheet.tsx:124
 #: src/features/console-collab.tsx:115
+#: src/features/console-host.tsx:87
 #: src/features/console-me.tsx:432
 #: src/features/public-header.tsx:50
 #: src/features/session-worktree-manager.tsx:460
@@ -977,7 +978,7 @@ msgstr "Cancelling…"
 msgid "Capabilities"
 msgstr "Capabilities"
 
-#: src/features/me-host.tsx:158
+#: src/features/host-details.tsx:170
 msgid "Capabilities ({capabilityCount})"
 msgstr "Capabilities ({capabilityCount})"
 
@@ -2017,7 +2018,7 @@ msgctxt "filter"
 msgid "Ended"
 msgstr "Ended"
 
-#: src/features/me-host.tsx:120
+#: src/features/host-details.tsx:132
 msgid "Endpoint"
 msgstr "Endpoint"
 
@@ -2057,7 +2058,7 @@ msgstr "Estimated from this machine's past runs, not by the planner."
 msgid "Evening"
 msgstr "Evening"
 
-#: src/features/me-host.tsx:38
+#: src/features/host-details.tsx:38
 msgid "Event stream"
 msgstr "Event stream"
 
@@ -2385,7 +2386,9 @@ msgstr "History"
 msgid "hit {hit}%"
 msgstr "hit {hit}%"
 
-#: src/features/console-host.tsx:12
+#: src/features/console-host.tsx:109
+#: src/features/console-host.tsx:112
+#: src/features/console-host.tsx:132
 #: src/features/console-shell.tsx:105
 msgid "Host"
 msgstr "Host"
@@ -2418,9 +2421,19 @@ msgstr "Host resource status"
 msgid "Host resource warning"
 msgstr "Host resource warning"
 
-#: src/features/me-host.tsx:40
+#: src/features/console-host.tsx:27
+#: src/features/console-host.tsx:76
+msgid "Host resources"
+msgstr "Host resources"
+
+#: src/features/host-details.tsx:40
 msgid "Host signals"
 msgstr "Host signals"
+
+#: src/features/console-host.tsx:30
+#: src/features/console-host.tsx:78
+msgid "Host status"
+msgstr "Host status"
 
 #: src/features/console-activity.tsx:243
 #: src/features/tickets-view.tsx:139
@@ -2532,8 +2545,8 @@ msgstr "Input activity is unavailable."
 msgid "Input cleared"
 msgstr "Input cleared"
 
-#: src/features/me-host.tsx:125
-#: src/features/me-host.tsx:127
+#: src/features/host-details.tsx:137
+#: src/features/host-details.tsx:139
 msgid "Input method"
 msgstr "Input method"
 
@@ -2553,7 +2566,7 @@ msgstr "Installed"
 msgid "Installed crontab differs from the machine source file. Editing is paused."
 msgstr "Installed crontab differs from the machine source file. Editing is paused."
 
-#: src/features/me-host.tsx:119
+#: src/features/host-details.tsx:131
 msgid "Instance"
 msgstr "Instance"
 
@@ -2685,7 +2698,7 @@ msgstr "Last result"
 
 #: src/features/console-shared.tsx:106
 #: src/features/console-status-band.tsx:72
-#: src/features/me-host.tsx:122
+#: src/features/host-details.tsx:134
 msgid "Last sample"
 msgstr "Last sample"
 
@@ -2702,7 +2715,7 @@ msgid "Last week"
 msgstr "Last week"
 
 #: src/features/chat-controls.tsx:31
-#: src/features/me-host.tsx:137
+#: src/features/host-details.tsx:149
 msgid "Latest"
 msgstr "Latest"
 
@@ -3458,7 +3471,7 @@ msgstr "not done"
 msgid "Not installed"
 msgstr "Not installed"
 
-#: src/features/me-host.tsx:147
+#: src/features/host-details.tsx:159
 msgid "Not on this Runtime"
 msgstr "Not on this Runtime"
 
@@ -3950,7 +3963,7 @@ msgstr "Previous / next image"
 msgid "Previous image"
 msgstr "Previous image"
 
-#: src/features/me-host.tsx:153
+#: src/features/host-details.tsx:165
 msgid "Process"
 msgstr "Process"
 
@@ -4027,9 +4040,10 @@ msgstr "Queued messages"
 msgid "Quick AI capture"
 msgstr "Quick AI capture"
 
-#: src/features/host-quick-controls.tsx:90
-#~ msgid "Quick controls"
-#~ msgstr "Quick controls"
+#: src/features/console-host.tsx:28
+#: src/features/console-host.tsx:77
+msgid "Quick controls"
+msgstr "Quick controls"
 
 #: src/features/session-key-panel.tsx:40
 msgid "Quick keys"
@@ -4073,7 +4087,7 @@ msgstr "Read document"
 
 #: src/features/console-shared.tsx:213
 #: src/features/console-status-band.tsx:40
-#: src/features/me-host.tsx:149
+#: src/features/host-details.tsx:161
 msgid "Ready"
 msgstr "Ready"
 
@@ -4520,8 +4534,8 @@ msgstr "Resuming conversation…"
 #: src/features/chat-images.tsx:60
 #: src/features/composer-picked.tsx:34
 #: src/features/console-page-error.tsx:16
+#: src/features/host-details.tsx:118
 #: src/features/host-file-sheet.tsx:359
-#: src/features/me-host.tsx:106
 #: src/features/me-terminal.tsx:74
 #: src/features/me-terminal.tsx:75
 #: src/features/session-new-job.tsx:217
@@ -4574,7 +4588,7 @@ msgstr "Revoke"
 msgid "Revoking takes effect at once: the device's next read or write is refused. The host CLI does the same: scripts/dev/install-remote-relay.sh --approve / --revoke <id>."
 msgstr "Revoking takes effect at once: the device's next read or write is refused. The host CLI does the same: scripts/dev/install-remote-relay.sh --approve / --revoke <id>."
 
-#: src/features/me-host.tsx:39
+#: src/features/host-details.tsx:39
 msgid "Rime collector"
 msgstr "Rime collector"
 
@@ -4696,7 +4710,7 @@ msgstr "Runs in the host relay using a local agent CLI to keep active session ti
 msgid "Runs, cache hit and cost"
 msgstr "Runs, cache hit and cost"
 
-#: src/features/me-host.tsx:118
+#: src/features/host-details.tsx:130
 msgid "Runtime"
 msgstr "Runtime"
 
@@ -4707,7 +4721,7 @@ msgstr "Runtime"
 msgid "Runtime action failed"
 msgstr "Runtime action failed"
 
-#: src/features/me-host.tsx:37
+#: src/features/host-details.tsx:37
 msgid "Runtime API"
 msgstr "Runtime API"
 
@@ -4718,6 +4732,10 @@ msgstr "Runtime diagnostics are unavailable while Runtime is offline."
 #: src/features/console-shared.tsx:368
 msgid "Runtime reported reason:"
 msgstr "Runtime reported reason:"
+
+#: src/features/host-details.tsx:67
+msgid "Runtime status is available on this computer only"
+msgstr "Runtime status is available on this computer only"
 
 #: src/features/session-clear.tsx:187
 #~ msgid "Same as Ctrl+X in the Alt+/ picker"
@@ -5174,7 +5192,7 @@ msgstr "slot {slot}"
 msgid "Snapshot"
 msgstr "Snapshot"
 
-#: src/features/me-host.tsx:152
+#: src/features/host-details.tsx:164
 msgid "Socket"
 msgstr "Socket"
 
@@ -5307,7 +5325,7 @@ msgstr "Starting…"
 msgid "State"
 msgstr "State"
 
-#: src/features/me-host.tsx:145
+#: src/features/host-details.tsx:157
 #: src/features/session-info.tsx:87
 #: src/features/session-worktree-detail.tsx:65
 #: src/features/ticket-info.tsx:282
@@ -5897,7 +5915,7 @@ msgid "To ticket"
 msgstr "To ticket"
 
 #: src/features/console-activity.tsx:169
-#: src/features/me-host.tsx:129
+#: src/features/host-details.tsx:141
 msgid "Today"
 msgstr "Today"
 
@@ -5905,7 +5923,7 @@ msgstr "Today"
 msgid "Today (UTC) {day}, updated {at}. Limits reset at 08:00 Beijing time; going over only fails that kind of call until then, nothing is billed."
 msgstr "Today (UTC) {day}, updated {at}. Limits reset at 08:00 Beijing time; going over only fails that kind of call until then, nothing is billed."
 
-#: src/features/me-host.tsx:133
+#: src/features/host-details.tsx:145
 msgid "Today events"
 msgstr "Today events"
 
@@ -6009,8 +6027,8 @@ msgstr "Unable to sync"
 msgid "Unable to sync · last synced {time}"
 msgstr "Unable to sync · last synced {time}"
 
+#: src/features/host-details.tsx:94
 #: src/features/me-autotitle.tsx:398
-#: src/features/me-host.tsx:82
 #: src/features/session-new-panels.tsx:106
 msgid "Unavailable"
 msgstr "Unavailable"
@@ -6097,7 +6115,7 @@ msgstr "Uploading {step}/{total}…"
 
 #: src/features/console-shared.tsx:112
 #: src/features/console-status-band.tsx:78
-#: src/features/me-host.tsx:121
+#: src/features/host-details.tsx:133
 msgid "Uptime"
 msgstr "Uptime"
 
@@ -6569,8 +6587,8 @@ msgstr "Worktree removed"
 msgid "Worktrees"
 msgstr "Worktrees"
 
-#: src/features/me-host.tsx:42
-#: src/features/me-host.tsx:143
+#: src/features/host-details.tsx:42
+#: src/features/host-details.tsx:155
 msgid "WSL bridge"
 msgstr "WSL bridge"
 

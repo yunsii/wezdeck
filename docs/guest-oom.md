@@ -95,7 +95,7 @@ Same "nothing while healthy" contract as `WslDisk·`: presence is the signal, an
 
 **It reports whichever axis is worse, and that is the point.** Through the whole 2026-07-26 run-up memory read a calm 88% while swap drained from 20% free to zero. A memory-only badge would have been accurate and useless. Thresholds: warn at 85% memory (same number as the high-water mark, so the bar and the log agree) or 70% swap; crit at 93% / 90%.
 
-主机 in the Web console plots memory and swap on separate threshold
+主机 › 资源 in the Web console plots memory and swap on separate threshold
 tracks. CPU load has its own track using the load-guard plugin configuration.
 
 The host resources page also shows a 30-second guest snapshot: CPU utilization

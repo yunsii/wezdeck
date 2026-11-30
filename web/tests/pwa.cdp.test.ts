@@ -2,7 +2,7 @@
 // covers: web/src/features/console-status-band.tsx web/src/features/console-keys.tsx
 // covers: web/src/features/remote-badge.tsx web/src/features/landing-page.tsx web/src/features/public-header.tsx
 // covers: web/src/features/console-me.tsx web/src/features/me-entry-row.tsx web/src/features/console-host.tsx
-// covers: web/src/features/me-host.tsx web/src/features/host-quick-controls.tsx web/src/features/me-autotitle.tsx
+// covers: web/src/features/host-details.tsx web/src/features/host-quick-controls.tsx web/src/features/me-autotitle.tsx
 // covers: web/src/features/inspector.tsx web/public/*
 import { chromium, devices } from '@playwright/test'
 import type { Browser, BrowserContext, Page } from '@playwright/test'
@@ -212,7 +212,7 @@ async function assertMeSectionLayouts(browser: Browser) {
     const report = await page.evaluate(() => {
       const pane = document.querySelector<HTMLElement>(
         location.pathname.endsWith('/console/host')
-          ? '[data-testid=host-page]'
+          ? '[data-testid=host-pane]'
           : '[data-testid=me-pane]',
       )!
       const deckBg = getComputedStyle(
@@ -266,13 +266,25 @@ async function assertMobileTabsFit(page: Page) {
 async function assertHostRouteAndJump(phone: BrowserContext) {
   const page = await phone.newPage()
   await page.goto(`${base}/zh/console/me/host?remote=1#pair=${token}`)
-  await page.waitForURL((url) => url.pathname === '/zh/console/host')
+  await page.waitForURL((url) => url.pathname === '/zh/console/host/resources')
   await page.goto(`${base}/zh/console/me?remote=1#pair=${token}`)
   await page.getByRole('navigation', { name: '栏目' }).waitFor()
   await page.keyboard.press('g')
   await page.keyboard.press('h')
   await page.waitForURL((url) => url.pathname === '/zh/console/host')
   await page.close()
+}
+
+async function assertHostDrilldown(page: Page) {
+  await page
+    .getByRole('navigation', { name: '栏目' })
+    .getByRole('link', { name: /主机/ })
+    .click()
+  await page.waitForURL(/\/console\/host$/)
+  await page.locator('[data-host-page=resources]').click()
+  await page.waitForURL(/\/console\/host\/resources$/)
+  await page.getByRole('button', { name: '返回' }).click()
+  await page.waitForURL(/\/console\/host$/)
 }
 
 describe('PWA shell on phone and desktop', () => {
@@ -318,8 +330,7 @@ describe('PWA shell on phone and desktop', () => {
     await page.waitForURL(/\/console\/collab(\?[^/]*)?$/)
     await tabs.getByRole('link', { name: /会话/ }).click()
     await page.waitForURL(/\/console\/sessions$/)
-    await tabs.getByRole('link', { name: /主机/ }).click()
-    await page.waitForURL(/\/console\/host$/)
+    await assertHostDrilldown(page)
     expect(
       await tabs
         .getByRole('link', { name: /主机/ })

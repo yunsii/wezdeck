@@ -218,6 +218,13 @@ const consoleHostRoute = createRoute({
   head: ({ params }) => collabTitle(params.locale, '主机', 'Host'),
 })
 
+const consoleHostPageRoute = createRoute({
+  getParentRoute: () => consoleRoute,
+  path: 'host/$page',
+  component: ConsoleHostPage,
+  head: ({ params }) => collabTitle(params.locale, '主机', 'Host'),
+})
+
 // 现在 is gone (会话 is the home, waiting items badge their own tab); the
 // route stays as a redirect: installed apps still start at /console/now
 // until Chrome refreshes their manifest
@@ -227,8 +234,8 @@ const consoleMePageRoute = createRoute({
   beforeLoad: ({ params }) => {
     if (params.page === 'host')
       throw redirect({
-        to: '/{-$locale}/console/host',
-        params: { locale: params.locale },
+        to: '/{-$locale}/console/host/$page',
+        params: { locale: params.locale, page: 'resources' },
         replace: true,
       })
   },
@@ -276,6 +283,7 @@ export const routeTree = rootRoute.addChildren({
       consoleInboxTicketRoute,
       consoleActivityRoute,
       consoleHostRoute,
+      consoleHostPageRoute,
       consoleMeRoute,
       consoleMePageRoute,
       consoleNowRoute,
