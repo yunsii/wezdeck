@@ -1354,7 +1354,6 @@ msgstr "会话视图"
 #: src/features/sent-history-row.tsx:190
 #: src/features/session-composer.tsx:62
 #: src/features/session-info-actions.tsx:121
-#: src/features/session-info-actions.tsx:144
 #: src/features/session-permission.tsx:346
 #: src/features/ticket-info.tsx:147
 msgid "Copied"
@@ -1405,7 +1404,6 @@ msgid "Copy “{label}: …”"
 msgstr "复制「{label}：…」"
 
 #: src/features/me-device-access.tsx:64
-#: src/features/session-info-actions.tsx:144
 msgid "Copy command"
 msgstr "复制命令"
 
@@ -1474,8 +1472,8 @@ msgid "Copy the open ticket's reference"
 msgstr "复制当前工单的引用"
 
 #: src/features/session-info-actions.tsx:145
-msgid "Copy the PowerShell command to continue this session in WSL"
-msgstr "复制在 WSL 中接力此会话的 PowerShell 命令"
+#~ msgid "Copy the PowerShell command to continue this session in WSL"
+#~ msgstr "复制在 WSL 中接力此会话的 PowerShell 命令"
 
 #: src/components/ui/field.tsx:130
 #: src/features/session-info.tsx:221
@@ -1483,6 +1481,10 @@ msgstr "复制在 WSL 中接力此会话的 PowerShell 命令"
 #: src/features/ticket-info.tsx:311
 msgid "Copy value"
 msgstr "复制值"
+
+#: src/features/session-info-actions.tsx:245
+msgid "Copy WSL session relay command"
+msgstr "复制 WSL 会话接力命令"
 
 #: src/features/collab-metrics.tsx:162
 #: src/features/collab-metrics.tsx:252
@@ -2656,7 +2658,7 @@ msgstr "额度"
 msgid "limits as of {limitsAt}"
 msgstr "额度更新于{limitsAt}"
 
-#: src/features/session-info-actions.tsx:180
+#: src/features/session-info-actions.tsx:156
 msgid "Links"
 msgstr "外链"
 
@@ -3049,7 +3051,7 @@ msgstr "新会话组"
 msgid "New session in this group"
 msgstr "在此组新建会话"
 
-#: src/features/session-info-actions.tsx:167
+#: src/features/session-info-actions.tsx:143
 msgid "New session title"
 msgstr "新的会话标题"
 
@@ -3508,7 +3510,7 @@ msgstr "在终端中打开"
 #~ msgid "Open in terminal: switch WezTerm to this session's tmux window"
 #~ msgstr "在终端中打开：把 WezTerm 切到这个会话的 tmux 窗口"
 
-#: src/features/session-info-actions.tsx:222
+#: src/features/session-info-actions.tsx:198
 msgid "Open in VS Code"
 msgstr "在 VS Code 中打开"
 
@@ -3522,7 +3524,7 @@ msgid "Open repository links"
 msgstr "打开仓库外链"
 
 #: src/features/repo-links.tsx:433
-#: src/features/session-info-actions.tsx:181
+#: src/features/session-info-actions.tsx:157
 msgid "Open repository links (key: l)"
 msgstr "打开仓库外链（快捷键：l）"
 
@@ -3537,7 +3539,7 @@ msgstr "打开会话"
 msgid "Open settings"
 msgstr "去设置"
 
-#: src/features/session-info-actions.tsx:198
+#: src/features/session-info-actions.tsx:174
 msgid "Open terminal"
 msgstr "打开终端"
 
@@ -4112,11 +4114,11 @@ msgstr "移除这个工作树？分支和会话历史会保留。正在使用的
 msgid "Remove worktree"
 msgstr "移除工作树"
 
-#: src/features/session-info-actions.tsx:161
+#: src/features/session-info-actions.tsx:137
 msgid "Rename"
 msgstr "重命名"
 
-#: src/features/session-info-actions.tsx:162
+#: src/features/session-info-actions.tsx:138
 msgid "Rename via /rename in the agent pane"
 msgstr "通过 Agent 窗格的 /rename 改标题"
 
@@ -4494,6 +4496,10 @@ msgstr "立即后台执行"
 msgid "Run started"
 msgstr "启动运行"
 
+#: src/features/session-info-actions.tsx:227
+msgid "Run the copied command in Windows PowerShell"
+msgstr "在 Windows PowerShell 中运行复制的命令"
+
 #: src/features/console-me.tsx:96
 msgid "Run this on the host, then open the link it prints on that device:"
 msgstr "在主机上运行下面的命令，再到那台设备上打开它生成的链接："
@@ -4577,7 +4583,7 @@ msgid "Same as Ctrl+X in the Alt+/ picker"
 msgstr "等同于 Alt+/ 面板里的 Ctrl+X"
 
 #: src/features/session-focus.tsx:95
-#: src/features/session-info-actions.tsx:199
+#: src/features/session-info-actions.tsx:175
 msgid "Same as Enter in the Alt+/ picker (key: o)"
 msgstr "等同 Alt+/ 选择器里的 Enter（快捷键 o）"
 
@@ -5379,7 +5385,7 @@ msgstr "终端画面"
 msgid "Terminal settings unavailable"
 msgstr "终端设置暂不可用"
 
-#: src/features/session-info-actions.tsx:210
+#: src/features/session-info-actions.tsx:186
 #: src/features/session-list.tsx:135
 #: src/features/session-list.tsx:136
 #: src/features/terminal-windows.tsx:269
@@ -6434,6 +6440,10 @@ msgstr "WSL 已离线，重连后继续更新进度"
 #: src/features/me-habits.tsx:96
 #~ msgid "WSL relay"
 #~ msgstr "WSL 中转"
+
+#: src/features/session-info-actions.tsx:244
+msgid "WSL session relay command copied"
+msgstr "已复制 WSL 会话接力命令"
 
 #: src/features/host-resources.tsx:358
 #~ msgid "WSL swap"

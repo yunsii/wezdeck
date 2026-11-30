@@ -129,30 +129,6 @@ export function SessionInfoQuickActions({
       />,
     )
   }
-  if (relayCommand) {
-    tiles.push(
-      <QuickActionTile
-        key="copy-relay"
-        testId="session-copy-relay-command"
-        icon={
-          copiedCommand ? (
-            <Check size={16} aria-hidden />
-          ) : (
-            <SquareTerminal size={16} aria-hidden />
-          )
-        }
-        label={copiedCommand ? t`Copied` : t`Copy command`}
-        title={t`Copy the PowerShell command to continue this session in WSL`}
-        onClick={() => {
-          void copyText(relayCommand).then(() => {
-            trace('session-relay-command', { id: data.id, copied: true })
-            setCopiedCommand(true)
-            setTimeout(() => setCopiedCommand(false), 1_500)
-          })
-        }}
-      />,
-    )
-  }
   if (onRename) {
     tiles.push(
       <QuickActionTile
@@ -225,20 +201,51 @@ export function SessionInfoQuickActions({
       />,
     )
   }
-  if (!tiles.length) return null
+  if (!tiles.length && !relayCommand) return null
   return (
-    <div
-      data-testid="session-info-actions"
-      className={cn(
-        'grid gap-2',
-        tiles.length <= 2
-          ? 'grid-cols-2'
-          : tiles.length === 3
-            ? 'grid-cols-3'
-            : 'grid-cols-4',
-      )}
-    >
-      {tiles}
+    <div data-testid="session-info-actions" className="grid gap-2">
+      {tiles.length > 0 ? (
+        <div
+          className={cn(
+            'grid gap-2',
+            tiles.length <= 2
+              ? 'grid-cols-2'
+              : tiles.length === 3
+                ? 'grid-cols-3'
+                : 'grid-cols-4',
+          )}
+        >
+          {tiles}
+        </div>
+      ) : null}
+      {relayCommand ? (
+        <Button
+          variant="plain"
+          size="none"
+          type="button"
+          data-testid="session-copy-relay-command"
+          title={t`Run the copied command in Windows PowerShell`}
+          onClick={() => {
+            void copyText(relayCommand).then(() => {
+              trace('session-relay-command', { id: data.id, copied: true })
+              setCopiedCommand(true)
+              setTimeout(() => setCopiedCommand(false), 1_500)
+            })
+          }}
+          className="flex min-h-11 w-full items-center gap-2 rounded-lg bg-brand-surface px-3 text-left text-caption font-medium text-brand-text transition-colors hover:bg-brand-soft active:bg-brand-soft"
+        >
+          {copiedCommand ? (
+            <Check size={16} className="shrink-0 text-brand-done" aria-hidden />
+          ) : (
+            <Copy size={16} className="shrink-0 text-brand-muted" aria-hidden />
+          )}
+          <span className="min-w-0 flex-1 whitespace-normal">
+            {copiedCommand
+              ? t`WSL session relay command copied`
+              : t`Copy WSL session relay command`}
+          </span>
+        </Button>
+      ) : null}
     </div>
   )
 }
