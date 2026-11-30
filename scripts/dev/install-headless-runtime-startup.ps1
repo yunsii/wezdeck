@@ -64,9 +64,7 @@ if ($health.ready -ne $true) { throw 'WezDeck Runtime health check failed' }
 '@
 $encodedWatchdog = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($watchdog))
 $action = New-ScheduledTaskAction -Execute $powershell -Argument "-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand $encodedWatchdog" -WorkingDirectory $env:SystemRoot
-$periodic = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1)
-$periodic.Repetition = New-CimInstance -ClientOnly -Namespace 'Root/Microsoft/Windows/TaskScheduler' -ClassName MSFT_TaskRepetitionPattern -Property @{ Interval = 'PT1M' }
 $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 1) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
-Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger @($trigger, $periodic) -Principal $principal -Settings $settings -Description 'Check WezDeck Runtime and WSL Keepalive every minute in the signed-in user session.' -Force | Out-Null
+Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Description 'Start and check WezDeck Runtime and WSL Keepalive at user login.' -Force | Out-Null
 Start-ScheduledTask -TaskName $TaskName
 Write-Output "$TaskName and $wslTaskName ready for $user"
