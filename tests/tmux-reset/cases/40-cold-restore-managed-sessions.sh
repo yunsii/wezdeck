@@ -189,6 +189,8 @@ tmux_test_assert_eq 2 "$(tmux list-panes -t "$session:linked" -F '#{pane_id}' | 
 tmux_test_assert_eq 1 "$(tmux display-message -p -t "$session:linked.1" '#{pane_active}')" 'restore must keep focused pane'
 tmux_test_assert_eq 'sid-cold/1234' "$(tmux show-options -p -v -t "$new_pane" @wezdeck_interrupted_turn)" 'running turn needs interruption marker'
 tmux_test_assert_eq "$new_pane" "$(jq -r '.entries["sid-cold"].tmux_pane' "$WEZDECK_ATTENTION_STATE_PATH")" 'attention entry must follow new pane'
+tmux_test_assert_eq idle "$(jq -r '.entries["sid-cold"].status' "$WEZDECK_ATTENTION_STATE_PATH")" \
+  'interrupted turn becomes idle in the persisted attention state'
 bash "$persist" restore
 tmux_test_assert_eq 7 "$(tmux list-windows -t "$session" -F '#{window_id}' | wc -l)" 'repeated restore must be idempotent'
 tmux set-window-option -t "$session:linked-kimi" @wezdeck_debug_unavailable 1

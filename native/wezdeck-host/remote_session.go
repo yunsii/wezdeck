@@ -314,6 +314,9 @@ func listSessionsFor(includeArchived bool) (any, error) {
 }
 
 func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error) {
+	if err := checkSessionRestoreReady(); err != nil {
+		return nil, err
+	}
 	t0 := time.Now()
 	active, recent, err := readAttentionDoc()
 	timing.add("read_ms", time.Since(t0))

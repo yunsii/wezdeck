@@ -110,6 +110,16 @@ rm -rf "$sandbox"
 
 sandbox="$(mktemp -d)"
 setup_sandbox "$sandbox" "$socket" "$session" "%5"
+printf '%s' '{"thread_id":"codex-detached","tool_name":"Bash","hook_event_name":"PostToolUse"}' \
+  | env -u TMUX -u TMUX_PANE -u WEZTERM_PANE "$codex_adapter" resolved >/dev/null 2>&1 || true
+assert_eq "Detached Codex PostToolUse cannot create a running entry" "" "$(field_for "$sandbox" "codex-detached" "status")"
+printf '%s' '{"thread_id":"codex-detached","tool_name":"Bash","hook_event_name":"PostToolUse"}' \
+  | "$codex_adapter" resolved >/dev/null 2>&1 || true
+assert_eq "Attached Codex PostToolUse can create a running entry" "running" "$(field_for "$sandbox" "codex-detached" "status")"
+rm -rf "$sandbox"
+
+sandbox="$(mktemp -d)"
+setup_sandbox "$sandbox" "$socket" "$session" "%5"
 printf '%s' '{"threadId":"codex-thread-2","tool_name":"Bash","hook_event_name":"PermissionRequest"}' \
   | "$codex_adapter" waiting >/dev/null 2>&1 || true
 assert_eq "Codex threadId fallback works" "waiting" "$(field_for "$sandbox" "codex-thread-2" "status")"

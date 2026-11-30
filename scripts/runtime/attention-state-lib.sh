@@ -954,18 +954,15 @@ attention_state_transition_to_running() {
   local session_id="$1" wezterm_pane="$2" tmux_socket="$3" tmux_session="$4"
   local tmux_window="$5" tmux_pane="$6" git_branch="${7:-}"
   local force="${8:-0}"
+  # PostToolUse can run in a detached process without a jump target.
+  if [[ -z "$wezterm_pane" && ( -z "$tmux_socket" || -z "$tmux_session" || -z "$tmux_pane" ) ]]; then
+    return 1
+  fi
   attention_state_init
   local path
   path="$(attention_state_path)"
-  # Fast path without the lock: most PostToolUse invocations hit tools
-  # that were auto-allowed, so the entry is already `running` for this
-  # session and the short-circuit here keeps the hot path cheap. Racy
-  # with a concurrent writer, but in practice PostToolUse does not race
-  # with other hooks on the same session_id. `done` is deliberately not
-  # short-circuited: a Monitor event can wake the agent after Stop wrote
-  # done, so we need to take the lock and flip back to running.
-  # Elicitation waiting is also not short-circuited here — the locked
-  # section below decides whether force=1 may clear it.
+  # Most PostToolUse events already have a running entry. Recheck other
+  # states under the lock so permission and Monitor transitions stay valid.
   local current_status="" current_waiting_kind=""
   if [[ -f "$path" ]]; then
     current_status="$(jq -r --arg sid "$session_id" '.entries[$sid].status // ""' "$path" 2>/dev/null || printf '')"

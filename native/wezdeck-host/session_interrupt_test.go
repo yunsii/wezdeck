@@ -10,6 +10,18 @@ import (
 	"time"
 )
 
+func TestRestoredIdleTurnStillReportsInterruption(t *testing.T) {
+	entry := attentionEntry{SessionID: "test", Status: "idle", TurnStarted: 123}
+	if !entry.interrupted("test/123") {
+		t.Fatal("restored idle turn lost its interruption marker")
+	}
+	entry.Status = "running"
+	entry.TurnStarted = 456
+	if entry.interrupted("test/123") {
+		t.Fatal("old interruption hid a new running turn")
+	}
+}
+
 func TestWebInterruptSettlesOnlyCurrentTurn(t *testing.T) {
 	if _, err := exec.LookPath("tmux"); err != nil {
 		t.Skip("tmux not installed")

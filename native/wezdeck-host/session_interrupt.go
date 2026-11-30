@@ -29,7 +29,7 @@ func (e attentionEntry) interruptTurn() string {
 }
 
 func (e attentionEntry) interrupted(marker string) bool {
-	return e.busy() && marker == e.interruptTurn()
+	return (e.busy() || e.Status == "idle") && marker == e.interruptTurn()
 }
 
 func interruptSession(e attentionEntry) (any, error) {

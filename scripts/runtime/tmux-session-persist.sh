@@ -660,7 +660,8 @@ rebind_interrupted() {
         and ((.entries[$sid].turn_started // .entries[$sid].ts // 0 | tostring) == $started)
       then .entries[$sid] |= (.tmux_session = $session | .tmux_window = $window
         | .tmux_window_name = $name | .tmux_pane = $pane | .tmux_socket = $socket
-        | .wezterm_pane_id = "")
+        | .wezterm_pane_id = "" | .status = "idle"
+        | del(.running_kind, .waiting_kind, .bg, .restart_pending))
       else . end
     ' <<< "$current")" || return 0
     [[ "$next" != "$current" ]] || return 0

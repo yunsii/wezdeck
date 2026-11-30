@@ -330,8 +330,7 @@ if [[ -n "${TMUX-}" ]] && command -v tmux >/dev/null 2>&1; then
   target_pane="${TMUX_PANE:-}"
   if [[ -n "$target_pane" ]]; then
     tmux_meta="$(tmux display-message -p -t "$target_pane" -F '#{socket_path}|#{session_name}|#{window_id}|#{pane_id}|#{window_name}' 2>/dev/null || true)"
-  fi
-  if [[ -z "${tmux_meta:-}" ]]; then
+  else
     tmux_meta="$(tmux display-message -p -F '#{socket_path}|#{session_name}|#{window_id}|#{pane_id}|#{window_name}' 2>/dev/null || true)"
   fi
   if [[ -n "${tmux_meta:-}" ]]; then
@@ -640,12 +639,16 @@ elif [[ "$status" == "resolved" ]]; then
   # Notification while the dialog is still on screen. transition_to_running
   # refuses that flip unless force=1 (watcher). Log it distinctly so the
   # latency probe does not look like a plain auto-allowed no-op.
-  _resolved_status="" _resolved_waiting_kind="" _rk=""
+  _resolved_status="" _resolved_waiting_kind="" _rk="" _resolved_turn=""
   if [[ -f "$(attention_state_path)" ]]; then
-    # Hot path: one jq for 3 fields. \x1f not tab (IFS whitespace shifts empties).
-    IFS=$'\x1f' read -r _resolved_status _resolved_waiting_kind _rk < <(jq -r --arg sid "$session_id" \
-      '.entries[$sid] // {} | [.status, .waiting_kind, .running_kind] | map(. // "" | tostring) | join("\u001f")' \
+    # Use a non-whitespace separator so empty fields keep their positions.
+    IFS=$'\x1f' read -r _resolved_status _resolved_waiting_kind _rk _resolved_turn < <(jq -r --arg sid "$session_id" \
+      '.entries[$sid] // {} | [.status, .waiting_kind, .running_kind, (.turn_started // .ts)] | map(. // "" | tostring) | join("\u001f")' \
       "$(attention_state_path)" 2>/dev/null || true) || true
+  fi
+  if [[ "$_resolved_status" == idle && -n "$_resolved_turn" && -n "$tmux_socket" && -n "$tmux_pane" ]] &&
+    [[ "$(tmux -S "$tmux_socket" display-message -p -t "$tmux_pane" -F '#{@wezdeck_interrupted_turn}' 2>/dev/null)" == "$session_id/$_resolved_turn" ]]; then
+    exit 0
   fi
   if [[ "$_resolved_status" == "waiting" \
         && "$_resolved_waiting_kind" == "elicitation_dialog" ]]; then
