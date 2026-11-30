@@ -201,24 +201,6 @@
     opacity: 1;
     pointer-events: auto;
   }
-
-  .message-user .copyable-block-active {
-    display: flex;
-    min-width: 0;
-    align-items: flex-start;
-    gap: 4px;
-  }
-
-  .message-user .copyable-block-active > .copyable-block-action {
-    position: static;
-    flex: 0 0 44px;
-    order: 2;
-  }
-
-  .message-user .copyable-block-active > div {
-    min-width: 0;
-    flex: 1 1 auto;
-  }
 }
 
 /* The original brightens under the summary before the summary fill recedes. */

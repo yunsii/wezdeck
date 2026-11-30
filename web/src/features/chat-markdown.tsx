@@ -51,11 +51,13 @@ export function CopyableBlock({
     const block = content.current?.parentElement
     const close = () => setActive(false)
     const outside = (event: PointerEvent) => {
-      if (
-        event.target instanceof Element &&
-        event.target.closest('.copyable-block') !== block
-      )
-        close()
+      const target =
+        event.target instanceof Element
+          ? event.target
+          : event.target instanceof Node
+            ? event.target.parentElement
+            : null
+      if (target?.closest('.copyable-block') !== block) close()
     }
     document.addEventListener('pointerdown', outside, true)
     window.addEventListener('scroll', close, { capture: true, passive: true })
@@ -109,9 +111,14 @@ export function CopyableBlock({
         className,
       )}
       onClick={(event) => {
-        const target = event.target
+        const target =
+          event.target instanceof Element
+            ? event.target
+            : event.target instanceof Node
+              ? event.target.parentElement
+              : null
         if (
-          !(target instanceof Element) ||
+          !target ||
           target.closest('.copyable-block') !== event.currentTarget ||
           target.closest('a,button,input,summary,[role="button"]') ||
           !window.matchMedia('(hover: none)').matches ||

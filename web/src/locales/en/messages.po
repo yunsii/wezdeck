@@ -1382,7 +1382,7 @@ msgstr "Conversation startup is still in progress"
 msgid "Conversation views"
 msgstr "Conversation views"
 
-#: src/features/chat-markdown.tsx:92
+#: src/features/chat-markdown.tsx:94
 #: src/features/doc-code-block.tsx:103
 #: src/features/sent-history-row.tsx:190
 #: src/features/session-composer.tsx:62
@@ -1421,8 +1421,8 @@ msgstr "Copied the raw line"
 msgid "Copied: {shown}"
 msgstr "Copied: {shown}"
 
-#: src/features/chat-markdown.tsx:136
-#: src/features/chat-markdown.tsx:137
+#: src/features/chat-markdown.tsx:143
+#: src/features/chat-markdown.tsx:144
 #: src/features/doc-code-block.tsx:108
 #: src/features/host-file-sheet.tsx:127
 #: src/features/inspector.tsx:87
@@ -1451,7 +1451,7 @@ msgstr "Copy document"
 msgid "Copy error"
 msgstr "Copy error"
 
-#: src/features/chat-markdown.tsx:100
+#: src/features/chat-markdown.tsx:102
 #: src/features/sent-history.tsx:201
 msgid "Copy failed"
 msgstr "Copy failed"
