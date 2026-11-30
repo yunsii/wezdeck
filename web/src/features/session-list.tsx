@@ -407,9 +407,12 @@ export function SessionList({
     )
   return (
     <div className="flex min-h-full w-full flex-1 flex-col bg-brand-surface">
-      <h1 className="sr-only">{t({ message: 'Sessions', context: 'nav' })}</h1>
-      <StickyBar className="top-0 mx-0 my-0 border-b border-brand-edge bg-brand-surface/95 px-3 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2">
+      <h1 className="sr-only md:hidden">
+        {t({ message: 'Sessions', context: 'nav' })}
+      </h1>
+      <StickyBar className="top-0 mx-0 my-0 border-b border-brand-edge bg-brand-surface/95 px-3 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2 md:static md:border-b-0 md:bg-brand-surface md:px-3 md:py-2.5 md:shadow-[inset_0_-1px_0_var(--brand-edge)] md:backdrop-blur-none">
         <div className="flex min-w-0 items-center gap-2">
+          {title}
           <SessionListControls />
         </div>
         <ForegroundSyncNotice

@@ -498,9 +498,9 @@ the layout:
   `formatElapsed`), inside `[data-live]`.
 - **List order** never follows a value that changes on each poll (last
   seen, request count): sort by something fixed (first seen, name, visit).
-- Guards: `tests/ago.unit.test.ts` (the first minute reads the same),
-  `tests/layout-stable.cdp.test.ts` (no element in the main column changes
-  text or box over several polls, `[data-live]` excepted).
+- Guards: `tests/session-first-paint.cdp.test.ts` checks the desktop toolbar
+  before and after hydration; `tests/ago.unit.test.ts` checks the first minute;
+  `tests/layout-stable.cdp.test.ts` checks poll stability outside `[data-live]`.
 
 ## Supported browser (2026-11-23)
 

@@ -33,6 +33,10 @@ describe('Session page first paint', () => {
         list: shown(
           document.querySelector('[data-testid=session-list-column]'),
         ),
+        listTitle: [...document.querySelectorAll('h1')].some((el) => {
+          const rect = el.getBoundingClientRect()
+          return el.textContent.trim() === '会话' && rect.width > 20
+        }),
         // the conversation (the pane is display: contents on a phone)
         pane: shown(document.querySelector('[data-testid=session-header]')),
       }
@@ -42,10 +46,54 @@ describe('Session page first paint', () => {
   }
 
   it('desk: the list column paints with the conversation', async () => {
-    expect(await paint(1280)).toEqual({ list: true, pane: true })
+    expect(await paint(1280)).toEqual({
+      list: true,
+      listTitle: true,
+      pane: true,
+    })
   })
 
   it('phone: the conversation alone, no list behind it', async () => {
-    expect(await paint(390)).toEqual({ list: false, pane: true })
+    expect(await paint(390)).toEqual({
+      list: false,
+      listTitle: false,
+      pane: true,
+    })
+  })
+
+  it('keeps the desktop toolbar in place through hydration', async () => {
+    const bounds = async (javaScriptEnabled: boolean) => {
+      const context = await browser.newContext({
+        viewport: { width: 1280, height: 800 },
+        locale: 'zh-CN',
+        javaScriptEnabled,
+      })
+      const page = await context.newPage()
+      await page.goto(`${base}/zh/console/sessions/some-session`)
+      await page
+        .locator(
+          javaScriptEnabled
+            ? '[data-testid=split-head]'
+            : '[data-testid=sticky-bar]',
+        )
+        .waitFor()
+      await page.evaluate(() => document.fonts.ready.then(() => undefined))
+      const result = await page.evaluate(() =>
+        [
+          'h1:not(.sr-only)',
+          '[data-testid=chat-search]',
+          '[data-testid=terminal-windows-button]',
+          '[data-testid=new-session]',
+        ].map((selector) => {
+          const rect = document.querySelector(selector)?.getBoundingClientRect()
+          return rect
+            ? [rect.x, rect.y, rect.width, rect.height].map(Math.round)
+            : null
+        }),
+      )
+      await context.close()
+      return result
+    }
+    expect(await bounds(false)).toEqual(await bounds(true))
   })
 })

@@ -4906,7 +4906,7 @@ msgstr "会话数"
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:264
 #: src/features/session-list.tsx:152
-#: src/features/session-list.tsx:410
+#: src/features/session-list.tsx:411
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:441
 msgctxt "nav"
