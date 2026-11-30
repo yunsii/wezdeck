@@ -1,6 +1,7 @@
 // covers: web/src/features/session-delete.tsx web/src/features/session-delete-state.ts native/wezdeck-host/session_group.go native/wezdeck-host/session_close_reclaim.go
 import { execFileSync } from 'node:child_process'
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -114,10 +115,23 @@ async function openDelete(page: Page, id: string) {
     .getByTestId('session-info')
     .getByRole('button', { name: '归档会话' })
     .click()
-  await page
+  await expect
+    .poll(() => page.getByTestId('session-info').isVisible())
+    .toBe(false)
+  const first = page
     .getByTestId('session-delete-confirm')
     .getByRole('button', { name: '归档会话' })
-    .click()
+  await first.click()
+  await expect
+    .poll(() => page.getByTestId('session-delete-confirm').isVisible(), {
+      timeout: 500,
+    })
+    .toBe(false)
+  await expect
+    .poll(() => page.locator(`[data-session="${id}"]`).isVisible(), {
+      timeout: 500,
+    })
+    .toBe(false)
   return page.getByTestId('session-discard-confirm')
 }
 
@@ -128,10 +142,19 @@ describe('Archive with worktree decision', () => {
   beforeAll(async () => {
     port = await freePort()
     base = `http://127.0.0.1:${port}`
+    const slowIdle = join(state, 'slow-idle')
+    writeFileSync(
+      slowIdle,
+      '#!/bin/bash\n[[ "$1" == idle ]] && sleep 1\nexec "' +
+        join(platform, 'scripts/runtime/worktree/worktree-task') +
+        '" "$@"\n',
+    )
+    chmodSync(slowIdle, 0o755)
     run(stack, ['start', '--home', home], {
       ...process.env,
       WEZDECK_TEST_STACK_DIR: state,
       WEZDECK_TEST_STACK_PORT: String(port),
+      WEZDECK_WORKTREE_TASK_CMD: slowIdle,
     })
     git('init', '-qb', 'main')
     git(

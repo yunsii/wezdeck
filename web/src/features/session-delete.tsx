@@ -34,6 +34,26 @@ type DeleteTarget = Pick<
 
 const sessionsKey = ['remote', 'sessions']
 
+async function writeSessionDelete({
+  id,
+  decision,
+  expectedHead,
+  expectedStatus,
+}: SessionDeleteRequest): Promise<SessionDeleteReply> {
+  try {
+    return (await hostWrite('session.delete', {
+      id,
+      confirm: true,
+      keep_worktree: decision === 'keep' || undefined,
+      discard_worktree: decision === 'discard' || undefined,
+      expected_head: expectedHead,
+      expected_status: expectedStatus,
+    })) as SessionDeleteReply
+  } finally {
+    toast.dismiss(`session-delete:${id}`)
+  }
+}
+
 export function useDeleteSession() {
   const { t } = useLingui()
   const { locale } = useLocale()
@@ -64,26 +84,22 @@ export function useDeleteSession() {
   const mutation = useMutation({
     mutationKey: sessionDeleteKey,
     retry: false,
-    mutationFn: async ({
-      id,
-      decision,
-      expectedHead,
-      expectedStatus,
-    }: SessionDeleteRequest) =>
-      (await hostWrite('session.delete', {
-        id,
-        confirm: true,
-        keep_worktree: decision === 'keep' || undefined,
-        discard_worktree: decision === 'discard' || undefined,
-        expected_head: expectedHead,
-        expected_status: expectedStatus,
-      })) as SessionDeleteReply,
+    mutationFn: writeSessionDelete,
     onMutate: ({ id, decision }) => {
-      trace('session-delete', { id, event: decision || 'check' })
+      setOpen(false)
+      toast.loading(decision ? t`Archiving session…` : t`Checking session…`, {
+        id: `session-delete:${id}`,
+      })
+      trace('session-delete', {
+        id,
+        event: 'apply',
+        decision: decision || 'check',
+      })
     },
     onSuccess: async (reply, { id, decision }) => {
       if (reply.needs_confirmation) {
         setReview(reply)
+        setOpen(true)
         trace('session-delete', { id, event: 'review', reason: reply.reason })
         return
       }
