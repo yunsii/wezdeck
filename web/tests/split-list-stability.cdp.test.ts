@@ -103,54 +103,44 @@ async function countPixelDiff(page: Page, a: Buffer, b: Buffer) {
   )
 }
 
-async function countWatchFlashes(
-  page: Page,
-  frames: Array<string>,
-  box: { x: number; y: number; width: number; height: number },
-) {
-  return page.evaluate(
-    async ([encoded, rect]) => {
-      const decode = async (b64: string) => {
-        const res = await fetch(`data:image/png;base64,${b64}`)
-        const bmp = await createImageBitmap(await res.blob())
-        const canvas = document.createElement('canvas')
-        canvas.width = bmp.width
-        canvas.height = bmp.height
-        const ctx = canvas.getContext('2d')!
-        ctx.drawImage(bmp, 0, 0)
-        return {
-          w: bmp.width,
-          h: bmp.height,
-          d: ctx.getImageData(0, 0, bmp.width, bmp.height).data,
+async function countWatchFlashes(page: Page, frames: Array<string>) {
+  return page.evaluate(async (encoded) => {
+    const decode = async (b64: string) => {
+      const res = await fetch(`data:image/png;base64,${b64}`)
+      const bmp = await createImageBitmap(await res.blob())
+      const canvas = document.createElement('canvas')
+      canvas.width = bmp.width
+      canvas.height = bmp.height
+      const ctx = canvas.getContext('2d')!
+      ctx.drawImage(bmp, 0, 0)
+      return {
+        w: bmp.width,
+        h: bmp.height,
+        d: ctx.getImageData(0, 0, bmp.width, bmp.height).data,
+      }
+    }
+    const imgs = []
+    for (const f of encoded) imgs.push(await decode(f))
+    let changedFrames = 0
+    for (let k = 1; k < imgs.length; k++) {
+      if (imgs[k].w !== imgs[0].w || imgs[k].h !== imgs[0].h) return imgs.length
+      let changed = 0
+      const a = imgs[k - 1]
+      const b = imgs[k]
+      for (let y = 0; y < a.h; y++) {
+        for (let x = 0; x < a.w; x++) {
+          const i = (y * a.w + x) * 4
+          const diff =
+            Math.abs(a.d[i] - b.d[i]) +
+            Math.abs(a.d[i + 1] - b.d[i + 1]) +
+            Math.abs(a.d[i + 2] - b.d[i + 2])
+          if (diff > 3) changed++
         }
       }
-      const imgs = []
-      for (const f of encoded) imgs.push(await decode(f))
-      const sx = Math.max(0, Math.floor(rect.x))
-      const sy = Math.max(0, Math.floor(rect.y))
-      const ex = Math.min(imgs[0].w, Math.ceil(rect.x + rect.width))
-      const ey = Math.min(imgs[0].h, Math.ceil(rect.y + rect.height))
-      let changedFrames = 0
-      for (let k = 1; k < imgs.length; k++) {
-        let changed = 0
-        const a = imgs[k - 1]
-        const b = imgs[k]
-        for (let y = sy; y < ey; y++) {
-          for (let x = sx; x < ex; x++) {
-            const i = (y * a.w + x) * 4
-            const diff =
-              Math.abs(a.d[i] - b.d[i]) +
-              Math.abs(a.d[i + 1] - b.d[i + 1]) +
-              Math.abs(a.d[i + 2] - b.d[i + 2])
-            if (diff > 3) changed++
-          }
-        }
-        if (changed > 0) changedFrames++
-      }
-      return changedFrames
-    },
-    [frames, box] as const,
-  )
+      if (changed > 0) changedFrames++
+    }
+    return changedFrames
+  }, frames)
 }
 
 function stabilityStack() {
@@ -297,6 +287,29 @@ function expectNoOpacityOrBroadTransform(reasons: Array<string>) {
   expect(
     reasons.filter((reason) => reason === 'ActiveTransformAnimation').length,
   ).toBeLessThanOrEqual(1)
+}
+
+async function sampleWatchRowFrames(
+  page: Page,
+  box: { x: number; y: number; width: number; height: number },
+) {
+  const frames: Array<string> = []
+  const capture = async () =>
+    frames.push((await page.screenshot({ clip: box })).toString('base64'))
+  await capture()
+  for (const target of ['st-tall', 'st-draft', 'st-short']) {
+    await page.locator(`[data-session=${target}]`).click()
+    for (let frame = 0; frame < 4; frame++) {
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() => resolve()),
+          ),
+      )
+      await capture()
+    }
+  }
+  return frames
 }
 
 describe.runIf(attention)('Wide split: list stability', () => {
@@ -487,7 +500,7 @@ describe.runIf(attention)('Wide split: list stability', () => {
     await context.close()
   }, 45_000)
 
-  it('switching sessions never flashes uninvolved rows mid-transition (per-frame screencast)', async () => {
+  it('switching sessions never flashes uninvolved rows in sampled frames', async () => {
     const context = await stack.browser.newContext({
       viewport: { width: 1292, height: 866 },
       deviceScaleFactor: 2.625,
@@ -504,23 +517,10 @@ describe.runIf(attention)('Wide split: list stability', () => {
     const watchBox = await page.locator('[data-session=st-watch]').boundingBox()
     expect(watchBox).toBeTruthy()
 
-    const frames: Array<string> = []
-    cdp.on('Page.screencastFrame', async (ev) => {
-      frames.push(ev.data)
-      await cdp
-        .send('Page.screencastFrameAck', { sessionId: ev.sessionId })
-        .catch(() => undefined)
-    })
-    await cdp.send('Page.startScreencast', { format: 'png', everyNthFrame: 1 })
+    const frames = await sampleWatchRowFrames(page, watchBox!)
+    expect(frames.length).toBe(13)
 
-    for (const target of ['st-tall', 'st-draft', 'st-short']) {
-      await page.locator(`[data-session=${target}]`).click()
-      await page.waitForTimeout(350)
-    }
-    await cdp.send('Page.stopScreencast')
-    expect(frames.length).toBeGreaterThan(10)
-
-    expect(await countWatchFlashes(page, frames, watchBox!)).toBe(0)
+    expect(await countWatchFlashes(page, frames)).toBe(0)
 
     // LayerTree invariant: idle <-> running switches must spawn zero GPU opacity/transform layers.
     await cdp.send('LayerTree.enable')

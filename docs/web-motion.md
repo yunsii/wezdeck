@@ -121,7 +121,9 @@ layout="position"` animates row reordering with the same 200 ms curve; unrelated
 rows, the detail pane, and the running dots never receive an animation layer.
 The CDP guard in `split-list-stability.cdp.test.ts` rejects opacity layers and
 multi-row `Overlap` squashing, while allowing the one short-lived selection or
-reorder transform.
+reorder transform. Its pixel guard samples clipped screenshots of an uninvolved
+row across switches, so it checks the whole row at fractional DPR without
+depending on Chromium's variable screencast event count.
 
 Live-device list-flicker observability (2026-11-27): `client-trace.ts` records
 `layout-shift` (`PerformanceObserver` CLS ≥ 0.001, ignoring recent input, noting
