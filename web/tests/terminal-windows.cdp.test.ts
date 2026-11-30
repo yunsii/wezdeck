@@ -135,9 +135,27 @@ describe.runIf(attention && devicesFile)('Terminal windows', () => {
     const agent = sheet.locator(
       '[data-socket="' + socket + '"][data-window="' + agentWindow + '"]',
     )
-    expect(await agent.getByRole('button', { name: '关闭窗口' }).count()).toBe(
-      0,
-    )
+    const actionPositions = async (row: typeof shell) =>
+      Promise.all(
+        (await row.locator('button').all()).map(async (button) =>
+          Math.round((await button.boundingBox())?.x ?? -1),
+        ),
+      )
+    expect(await shell.locator('button').count()).toBe(5)
+    expect(await agent.locator('button').count()).toBe(5)
+    expect(await actionPositions(agent)).toEqual(await actionPositions(shell))
+    expect(
+      await agent.getByRole('button', { name: /关闭窗口/ }).isDisabled(),
+    ).toBe(true)
+    expect(
+      await shell.getByRole('button', { name: '关闭窗口' }).isEnabled(),
+    ).toBe(true)
+    expect(
+      await shell.getByRole('button', { name: /打开会话/ }).isDisabled(),
+    ).toBe(true)
+    expect(
+      await shell.getByRole('button', { name: /在终端中打开/ }).isDisabled(),
+    ).toBe(true)
     page.once('dialog', (dialog) => void dialog.accept('Notes 2'))
     await shell.getByRole('button', { name: '重命名窗口' }).click()
     await expect.poll(() => shell.innerText()).toContain('Notes 2')

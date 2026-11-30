@@ -625,6 +625,10 @@ msgstr "请先在「设备授权」中批准这台设备，再使用主机控制
 msgid "Approve this device to manage scheduled reports."
 msgstr "请先授权此设备以管理定时报表。"
 
+#: src/features/terminal-windows.tsx:128
+msgid "Approve this device to manage windows"
+msgstr "批准此设备后才能管理窗口"
+
 #: src/features/me-habits.tsx:261
 msgid "Approve this device to view development habits."
 msgstr "请先授权此设备以查看开发习惯。"
@@ -754,6 +758,10 @@ msgstr "可用状态与备注"
 #: src/features/host-resources.tsx:234
 msgid "Available"
 msgstr "剩余"
+
+#: src/features/terminal-windows.tsx:150
+msgid "Available on this computer only"
+msgstr "仅可在本机打开终端"
 
 #: src/components/ui/sheet.tsx:124
 #: src/features/console-collab.tsx:115
@@ -1078,11 +1086,15 @@ msgstr "关闭"
 msgid "Close a sheet, or let go of a focused button"
 msgstr "关闭面板；或让按钮、链接失去焦点"
 
+#: src/features/terminal-windows.tsx:187
+msgid "Close the Agent session or running command first"
+msgstr "请先关闭 Agent 会话或运行中的命令"
+
 #: src/features/console-keys.tsx:129
 msgid "Close the viewer"
 msgstr "关闭图片查看"
 
-#: src/features/terminal-windows.tsx:286
+#: src/features/terminal-windows.tsx:191
 msgid "Close this shell window?"
 msgstr "关闭这个 shell 窗口？"
 
@@ -1094,7 +1106,7 @@ msgstr "关闭此工单？它会移入已完结，不再出现在待处理。"
 msgid "Close ticket"
 msgstr "关闭工单"
 
-#: src/features/terminal-windows.tsx:281
+#: src/features/terminal-windows.tsx:183
 msgid "Close window"
 msgstr "关闭窗口"
 
@@ -2686,7 +2698,7 @@ msgstr "正在加载报告…"
 msgid "Loading scheduled tasks…"
 msgstr "正在加载定时任务…"
 
-#: src/features/terminal-windows.tsx:168
+#: src/features/terminal-windows.tsx:276
 msgid "Loading windows…"
 msgstr "正在加载窗口…"
 
@@ -3027,7 +3039,7 @@ msgstr "新的会话标题"
 msgid "New sessions use each repository's agent, or the system default when none is set."
 msgstr "新会话使用仓库默认智能体；未设置时使用系统默认。"
 
-#: src/features/terminal-windows.tsx:257
+#: src/features/terminal-windows.tsx:162
 msgid "New shell window"
 msgstr "新建 shell 窗口"
 
@@ -3105,6 +3117,10 @@ msgstr "有一阵子没动静了"
 #: src/features/console-activity.tsx:250
 msgid "No activity yet"
 msgstr "还没有动态"
+
+#: src/features/terminal-windows.tsx:140
+msgid "No Agent session in this window"
+msgstr "此窗口没有 Agent 会话"
 
 #: src/features/session-list.tsx:310
 msgid "No agent sessions are running."
@@ -3223,7 +3239,7 @@ msgstr "本时段暂无已发送的输入活动。"
 msgid "No target repositories configured in ~/.agent/tickets/config.yml."
 msgstr "~/.agent/tickets/config.yml 尚未配置目标仓库。"
 
-#: src/features/terminal-windows.tsx:176
+#: src/features/terminal-windows.tsx:284
 msgid "No terminal windows."
 msgstr "暂无终端窗口。"
 
@@ -3453,7 +3469,7 @@ msgid "Open a repo-neutral Manager Session for this ticket"
 msgstr "同时为该工单开启仓中立顶层管理会话"
 
 #: src/features/session-global-search-preview.tsx:95
-#: src/features/terminal-windows.tsx:225
+#: src/features/terminal-windows.tsx:138
 msgid "Open conversation"
 msgstr "打开会话"
 
@@ -3466,7 +3482,7 @@ msgid "open in a pane"
 msgstr "已在窗格中打开"
 
 #: src/features/session-focus.tsx:100
-#: src/features/terminal-windows.tsx:242
+#: src/features/terminal-windows.tsx:148
 msgid "Open in terminal"
 msgstr "在终端中打开"
 
@@ -3645,7 +3661,7 @@ msgstr "窗格"
 msgid "Pane role"
 msgstr "窗格角色"
 
-#: src/features/terminal-windows.tsx:220
+#: src/features/terminal-windows.tsx:328
 msgid "panes"
 msgstr "窗格"
 
@@ -4084,7 +4100,7 @@ msgstr "重命名"
 msgid "Rename via /rename in the agent pane"
 msgstr "通过 Agent 窗格的 /rename 改标题"
 
-#: src/features/terminal-windows.tsx:264
+#: src/features/terminal-windows.tsx:170
 msgid "Rename window"
 msgstr "重命名窗口"
 
@@ -5341,7 +5357,7 @@ msgstr "终端设置暂不可用"
 #: src/features/session-info-actions.tsx:183
 #: src/features/session-list.tsx:134
 #: src/features/session-list.tsx:135
-#: src/features/terminal-windows.tsx:161
+#: src/features/terminal-windows.tsx:269
 msgid "Terminal windows"
 msgstr "终端窗口"
 
@@ -6245,16 +6261,20 @@ msgstr "理由（必填，提议方会看到）"
 msgid "Why reject"
 msgstr "驳回理由"
 
-#: src/features/terminal-windows.tsx:141
-#: src/features/terminal-windows.tsx:247
+#: src/features/terminal-windows.tsx:155
+#: src/features/terminal-windows.tsx:249
 msgid "Window action failed"
 msgstr "窗口操作失败"
 
-#: src/features/terminal-windows.tsx:269
+#: src/features/terminal-windows.tsx:130
+msgid "Window action in progress"
+msgstr "窗口操作进行中"
+
+#: src/features/terminal-windows.tsx:175
 msgid "Window name"
 msgstr "窗口名称"
 
-#: src/features/terminal-windows.tsx:172
+#: src/features/terminal-windows.tsx:280
 msgid "Windows are unavailable."
 msgstr "终端窗口暂不可用。"
 

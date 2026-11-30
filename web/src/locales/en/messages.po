@@ -625,6 +625,10 @@ msgstr "Approve this device in Device access to use host controls."
 msgid "Approve this device to manage scheduled reports."
 msgstr "Approve this device to manage scheduled reports."
 
+#: src/features/terminal-windows.tsx:128
+msgid "Approve this device to manage windows"
+msgstr "Approve this device to manage windows"
+
 #: src/features/me-habits.tsx:261
 msgid "Approve this device to view development habits."
 msgstr "Approve this device to view development habits."
@@ -754,6 +758,10 @@ msgstr "Availability and note"
 #: src/features/host-resources.tsx:234
 msgid "Available"
 msgstr "Available"
+
+#: src/features/terminal-windows.tsx:150
+msgid "Available on this computer only"
+msgstr "Available on this computer only"
 
 #: src/components/ui/sheet.tsx:124
 #: src/features/console-collab.tsx:115
@@ -1078,11 +1086,15 @@ msgstr "Close"
 msgid "Close a sheet, or let go of a focused button"
 msgstr "Close a sheet, or let go of a focused button"
 
+#: src/features/terminal-windows.tsx:187
+msgid "Close the Agent session or running command first"
+msgstr "Close the Agent session or running command first"
+
 #: src/features/console-keys.tsx:129
 msgid "Close the viewer"
 msgstr "Close the viewer"
 
-#: src/features/terminal-windows.tsx:286
+#: src/features/terminal-windows.tsx:191
 msgid "Close this shell window?"
 msgstr "Close this shell window?"
 
@@ -1094,7 +1106,7 @@ msgstr "Close this ticket? It will move to Ended and leave Pending."
 msgid "Close ticket"
 msgstr "Close ticket"
 
-#: src/features/terminal-windows.tsx:281
+#: src/features/terminal-windows.tsx:183
 msgid "Close window"
 msgstr "Close window"
 
@@ -2686,7 +2698,7 @@ msgstr "Loading report…"
 msgid "Loading scheduled tasks…"
 msgstr "Loading scheduled tasks…"
 
-#: src/features/terminal-windows.tsx:168
+#: src/features/terminal-windows.tsx:276
 msgid "Loading windows…"
 msgstr "Loading windows…"
 
@@ -3027,7 +3039,7 @@ msgstr "New session title"
 msgid "New sessions use each repository's agent, or the system default when none is set."
 msgstr "New sessions use each repository's agent, or the system default when none is set."
 
-#: src/features/terminal-windows.tsx:257
+#: src/features/terminal-windows.tsx:162
 msgid "New shell window"
 msgstr "New shell window"
 
@@ -3105,6 +3117,10 @@ msgstr "No activity for a while"
 #: src/features/console-activity.tsx:250
 msgid "No activity yet"
 msgstr "No activity yet"
+
+#: src/features/terminal-windows.tsx:140
+msgid "No Agent session in this window"
+msgstr "No Agent session in this window"
 
 #: src/features/session-list.tsx:310
 msgid "No agent sessions are running."
@@ -3223,7 +3239,7 @@ msgstr "No submitted input activity in this period."
 msgid "No target repositories configured in ~/.agent/tickets/config.yml."
 msgstr "No target repositories configured in ~/.agent/tickets/config.yml."
 
-#: src/features/terminal-windows.tsx:176
+#: src/features/terminal-windows.tsx:284
 msgid "No terminal windows."
 msgstr "No terminal windows."
 
@@ -3453,7 +3469,7 @@ msgid "Open a repo-neutral Manager Session for this ticket"
 msgstr "Open a repo-neutral Manager Session for this ticket"
 
 #: src/features/session-global-search-preview.tsx:95
-#: src/features/terminal-windows.tsx:225
+#: src/features/terminal-windows.tsx:138
 msgid "Open conversation"
 msgstr "Open conversation"
 
@@ -3466,7 +3482,7 @@ msgid "open in a pane"
 msgstr "open in a pane"
 
 #: src/features/session-focus.tsx:100
-#: src/features/terminal-windows.tsx:242
+#: src/features/terminal-windows.tsx:148
 msgid "Open in terminal"
 msgstr "Open in terminal"
 
@@ -3645,7 +3661,7 @@ msgstr "Pane"
 msgid "Pane role"
 msgstr "Pane role"
 
-#: src/features/terminal-windows.tsx:220
+#: src/features/terminal-windows.tsx:328
 msgid "panes"
 msgstr "panes"
 
@@ -4084,7 +4100,7 @@ msgstr "Rename"
 msgid "Rename via /rename in the agent pane"
 msgstr "Rename via /rename in the agent pane"
 
-#: src/features/terminal-windows.tsx:264
+#: src/features/terminal-windows.tsx:170
 msgid "Rename window"
 msgstr "Rename window"
 
@@ -5341,7 +5357,7 @@ msgstr "Terminal settings unavailable"
 #: src/features/session-info-actions.tsx:183
 #: src/features/session-list.tsx:134
 #: src/features/session-list.tsx:135
-#: src/features/terminal-windows.tsx:161
+#: src/features/terminal-windows.tsx:269
 msgid "Terminal windows"
 msgstr "Terminal windows"
 
@@ -6245,16 +6261,20 @@ msgstr "Why — the planner reads this (required)"
 msgid "Why reject"
 msgstr "Why reject"
 
-#: src/features/terminal-windows.tsx:141
-#: src/features/terminal-windows.tsx:247
+#: src/features/terminal-windows.tsx:155
+#: src/features/terminal-windows.tsx:249
 msgid "Window action failed"
 msgstr "Window action failed"
 
-#: src/features/terminal-windows.tsx:269
+#: src/features/terminal-windows.tsx:130
+msgid "Window action in progress"
+msgstr "Window action in progress"
+
+#: src/features/terminal-windows.tsx:175
 msgid "Window name"
 msgstr "Window name"
 
-#: src/features/terminal-windows.tsx:172
+#: src/features/terminal-windows.tsx:280
 msgid "Windows are unavailable."
 msgstr "Windows are unavailable."
 
