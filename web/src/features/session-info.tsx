@@ -23,7 +23,6 @@ import { useSessions } from './console-sessions'
 import { useDeviceState } from './device-state'
 import { RepoLinksSheet, useRepoLinksKey } from './repo-links'
 import type { RepoLinksTarget } from './repo-links'
-import { chatTone } from './session-chats'
 import { ClearButton } from './session-clear'
 import { useDeleteSession } from './session-delete'
 import { useFocusKey } from './session-focus'
@@ -185,14 +184,6 @@ function SessionInfoHeader({
   const { t } = useLingui()
   const unavailable = useUnavailableProfile(profile)
   const fullTitle = data.title?.trim() || ''
-  const tone = chatTone({
-    status: data.status,
-    running_kind: data.running_kind,
-    waiting_kind: data.waiting_kind,
-    ts: data.ts ?? 0,
-    restart_pending: data.restart_pending,
-    turn_failed: data.turn_failed,
-  })
   const copyTitle = () => {
     if (!fullTitle) return
     void copyText(fullTitle).then(() => {
@@ -207,7 +198,6 @@ function SessionInfoHeader({
         agent={data.agent}
         profile={profile}
         size={44}
-        tone={tone}
         unavailable={unavailable ? (unavailable.note ?? '') : undefined}
         className="mt-0.5"
       />

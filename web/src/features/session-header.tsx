@@ -255,7 +255,7 @@ export function SessionHeader({
     <header
       ref={head}
       data-testid="session-header"
-      className="glass-surface glass-dense sticky top-[env(safe-area-inset-top)] z-30 -mx-2.5 -mt-1 grid gap-1.5 border-b border-brand-edge bg-brand-deck px-2.5 py-1.5 md:relative md:mx-0 md:mt-0 md:shrink-0 md:px-[var(--page-x)]"
+      className="glass-surface glass-dense sticky top-[env(safe-area-inset-top)] z-30 -mx-2.5 -mt-1 grid gap-1.5 border-b border-brand-edge bg-brand-deck px-2.5 py-1.5 md:relative md:mx-0 md:mt-0 md:shrink-0 md:px-[var(--page-x)] md:pt-2 md:pb-[7px]"
     >
       <div className="flex min-w-0 items-center gap-1">
         {/* the list sits beside the conversation on a wide screen */}
@@ -294,6 +294,21 @@ export function SessionHeader({
           {/* agent, branch, git, node, worktrees and background tasks
               live in the status bar under the composer (session-statusbar) */}
         </div>
+        <Button
+          variant="plain"
+          type="button"
+          disabled={!data}
+          onClick={() => setInfoOpen(true)}
+          aria-label={t`Session info`}
+          aria-haspopup="dialog"
+          data-testid="session-info-button"
+          className={cn(
+            'hidden size-10 shrink-0 items-center justify-center rounded-full text-brand-muted md:inline-flex',
+            !data && 'invisible',
+          )}
+        >
+          <Info size={19} aria-hidden />
+        </Button>
         <Button
           variant="plain"
           type="button"
@@ -339,21 +354,6 @@ export function SessionHeader({
           )}
         >
           <MoreHorizontal size={20} aria-hidden />
-        </Button>
-        <Button
-          variant="plain"
-          type="button"
-          disabled={!data}
-          onClick={() => setInfoOpen(true)}
-          aria-label={t`Session info`}
-          aria-haspopup="dialog"
-          data-testid="session-info-button"
-          className={cn(
-            'hidden size-10 shrink-0 items-center justify-center rounded-full text-brand-muted md:inline-flex',
-            !data && 'invisible',
-          )}
-        >
-          <Info size={19} aria-hidden />
         </Button>
       </div>
       <SessionUsageAlerts data={data} visibleUsage={visibleUsage} />

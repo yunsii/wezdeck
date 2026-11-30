@@ -308,8 +308,8 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   front (browsers drop it while hidden), released on leaving; unsupported
   browsers just don't get it, and every outcome is a `wake-lock` client
   trace event, so a diagnostics snapshot tells which happened.
-- Session header (`session-header.tsx`), pinned with balanced vertical padding while the thread scrolls:
-  back, agent avatar + session title (tapping opens 会话信息; `/rename` lives there), and **ⓘ 会话信息** at the far right — no status/waiting chip in
+- Session header (`session-header.tsx`), 56 px tall on desktop to align with the list:
+  back, agent avatar + session title (tapping opens 会话信息; `/rename` lives there), and **ⓘ 会话信息** before repo tickets — no status/waiting chip in
   the header, since running, done, and waiting prompts are already visible in
   the thread itself (while the session list and tab badges surface waiting
   sessions before entry). The composer agent row shows context used
@@ -382,7 +382,7 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   (it used to end up in the leaving page's snapshot). Toasts sit in a
    `toast-layer` that never moves. Toasts use the deck's ink card (`.deck-toast`, Sonner unstyled, under the session bar via `--toast-top`; 交互调试 › 消息提示). The `/new` transition status sits horizontally centred beneath the session header while the host accepts the command.
 - 会话信息 (`session-info.tsx`), a 3-tier Telegram-profile bottom sheet portalled to `<body>` (the
-  header's backdrop blur would otherwise trap a fixed sheet): profile header with agent avatar, full tap-to-copy session title and tags; compact quick-action icon tiles (复制引用, 重命名, 仓库外链, local 终端 / VS Code) + 标为已读 when unread; first-screen 概览 (status · mode, model, cwd) & 用量 (context, output · rate · cache, 5h/7d limits); group management (在此组新建会话 + red-isolated 删除会话); and a default-collapsed 技术详情 `Disclosure` keeping all host `meta` groups, rate breakdown and `capabilities` tap-to-copy. Esc, the backdrop or × closes it.
+  header's backdrop blur would otherwise trap a fixed sheet): profile header with agent identity avatar (no turn-status dot), full tap-to-copy session title and tags; compact quick-action icon tiles (复制引用, 重命名, 仓库外链, local 终端 / VS Code) + 标为已读 when unread; first-screen 概览 (status · mode, model, cwd) & 用量 (context, output · rate · cache, 5h/7d limits); group management (在此组新建会话 + red-isolated 删除会话); and a default-collapsed 技术详情 `Disclosure` keeping all host `meta` groups, rate breakdown and `capabilities` tap-to-copy. Esc, the backdrop or × closes it.
 - Session chat (`chat-thread.tsx`, `chat-markdown.tsx`): replies rendered
   with Vercel's Streamdown (react-markdown replacement that renders
   half-written Markdown); new messages are revealed one at a time and a new

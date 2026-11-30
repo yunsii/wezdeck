@@ -117,4 +117,30 @@ describe('Session page first paint', () => {
     ])
     expect(initial).toEqual(await bounds(true))
   })
+
+  it.each([false, true])(
+    'aligns list and detail headers with JavaScript %s',
+    async (javaScriptEnabled) => {
+      const context = await browser.newContext({
+        viewport: { width: 1280, height: 800 },
+        locale: 'zh-CN',
+        javaScriptEnabled,
+      })
+      const page = await context.newPage()
+      await page.goto(`${base}/zh/console/sessions/some-session`)
+      const list = page.locator(
+        javaScriptEnabled
+          ? '[data-testid=split-head]'
+          : '[data-testid=sticky-bar]',
+      )
+      await list.waitFor()
+      const listBox = await list.boundingBox()
+      const detailBox = await page.getByTestId('session-header').boundingBox()
+      expect(listBox).toBeTruthy()
+      expect(detailBox).toBeTruthy()
+      expect(detailBox!.y).toBe(listBox!.y)
+      expect(detailBox!.height).toBe(listBox!.height)
+      await context.close()
+    },
+  )
 })

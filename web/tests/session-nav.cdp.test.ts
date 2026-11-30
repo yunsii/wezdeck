@@ -137,8 +137,34 @@ describe.runIf(attention)('Session keys on the phone', () => {
     const sheet = page.getByTestId('session-info')
     await sheet.waitFor()
     await sheet.getByTestId('session-info-title').waitFor()
+    const avatar = sheet.getByTestId('agent-avatar').first()
+    expect(await avatar.getAttribute('data-tone')).toBeNull()
+    expect(await avatar.getByTestId('chat-status-dot').count()).toBe(0)
     await page.keyboard.press('Escape')
     await expect.poll(() => sheet.count()).toBe(0)
+    await context.close()
+  })
+
+  it('places Session info before repo tickets in the desktop header', async () => {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      locale: 'zh-CN',
+    })
+    const page = await context.newPage()
+    await openList(page)
+    await page.locator('[data-session=nav-c]').click()
+    await page.waitForURL('**/console/sessions/nav-c')
+    const controls = await page
+      .getByTestId('session-header')
+      .evaluate((head) =>
+        [...head.querySelectorAll('button')]
+          .map((button) => button.getAttribute('data-testid'))
+          .filter(
+            (id) =>
+              id === 'session-info-button' || id === 'session-tickets-button',
+          ),
+      )
+    expect(controls).toEqual(['session-info-button', 'session-tickets-button'])
     await context.close()
   })
 

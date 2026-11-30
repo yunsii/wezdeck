@@ -254,7 +254,7 @@ msgstr "24 小时 · 无运行"
 msgid "5 h"
 msgstr "5 小时"
 
-#: src/features/session-info.tsx:99
+#: src/features/session-info.tsx:98
 msgid "5-hour limit"
 msgstr "5 小时额度"
 
@@ -262,7 +262,7 @@ msgstr "5 小时额度"
 msgid "7 d"
 msgstr "7 天"
 
-#: src/features/session-info.tsx:100
+#: src/features/session-info.tsx:99
 msgid "7-day limit"
 msgstr "7 天额度"
 
@@ -294,7 +294,7 @@ msgstr "本地优先的 AI 编程 Agent 网页会话工作台。像 IM 一样查
 #~ msgid "A local-first workbench for AI coding agents. Every session keeps its WezTerm tab, tmux pane and git worktree — and follows you to your phone."
 #~ msgstr "本地优先的 AI 编程 Agent 工作台。每个会话都有自己的 WezTerm 标签、tmux 窗格和 git worktree，离开电脑也能在手机上接着干。"
 
-#: src/features/session-info.tsx:105
+#: src/features/session-info.tsx:104
 msgid "A message sent mid-turn"
 msgstr "运行中发来的消息"
 
@@ -334,7 +334,7 @@ msgstr "自动编辑"
 msgid "Accept the top input suggestion"
 msgstr "采纳首条输入联想"
 
-#: src/features/session-info.tsx:104
+#: src/features/session-info.tsx:103
 msgid "Account limits"
 msgstr "账号额度"
 
@@ -405,7 +405,7 @@ msgstr "智能体默认值"
 msgid "Agent for selected repositories"
 msgstr "所选仓库的智能体"
 
-#: src/features/session-info.tsx:64
+#: src/features/session-info.tsx:63
 msgid "Agent name"
 msgstr "Agent 名"
 
@@ -650,7 +650,7 @@ msgstr "归档“{title}”？这会关闭 Agent 窗格并保留工作树。只�
 #: src/features/session-chat-group.tsx:290
 #: src/features/session-chat-row.tsx:225
 #: src/features/session-delete.tsx:119
-#: src/features/session-info.tsx:423
+#: src/features/session-info.tsx:413
 msgid "Archive session"
 msgstr "归档会话"
 
@@ -813,7 +813,7 @@ msgid "Background auto-titling"
 msgstr "后台自动更新标题"
 
 #: src/features/session-background.tsx:133
-#: src/features/session-info.tsx:93
+#: src/features/session-info.tsx:92
 msgid "Background tasks"
 msgstr "后台任务"
 
@@ -853,7 +853,7 @@ msgstr "已阻止"
 msgid "Blocked by dependency"
 msgstr "被前置阻塞"
 
-#: src/features/session-info.tsx:71
+#: src/features/session-info.tsx:70
 #: src/features/session-worktree-detail.tsx:70
 msgid "Branch"
 msgstr "分支"
@@ -902,14 +902,14 @@ msgstr "绕过沙箱"
 msgid "Bytes"
 msgstr "字节"
 
-#: src/features/session-info.tsx:286
+#: src/features/session-info.tsx:276
 msgid "Cache"
 msgstr "缓存"
 
 #: src/features/collab-metrics.tsx:157
 #: src/features/collab-metrics.tsx:252
 #: src/features/console-collab.tsx:341
-#: src/features/session-info.tsx:97
+#: src/features/session-info.tsx:96
 #: src/features/ticket-runs.tsx:135
 msgid "Cache hit"
 msgstr "缓存命中"
@@ -945,7 +945,7 @@ msgstr "取消（Esc）"
 msgid "Cancelling…"
 msgstr "正在取消……"
 
-#: src/features/session-info.tsx:57
+#: src/features/session-info.tsx:56
 msgid "Capabilities"
 msgstr "能力"
 
@@ -1312,7 +1312,7 @@ msgstr "控制台导航"
 msgid "Contents"
 msgstr "目录"
 
-#: src/features/session-info.tsx:94
+#: src/features/session-info.tsx:93
 #: src/features/session-usage.tsx:46
 msgid "Context"
 msgstr "上下文"
@@ -1329,7 +1329,7 @@ msgstr "上下文已手动压缩"
 msgid "Context compacted automatically"
 msgstr "上下文已自动压缩"
 
-#: src/features/session-info.tsx:83
+#: src/features/session-info.tsx:82
 msgid "Context compactions"
 msgstr "上下文压缩次数"
 
@@ -1382,7 +1382,7 @@ msgstr "已复制原始日志"
 
 #: src/components/ui/field.tsx:61
 #: src/features/repo-links.tsx:66
-#: src/features/session-info.tsx:201
+#: src/features/session-info.tsx:192
 #: src/features/session-title-history.tsx:62
 #: src/features/ticket-info.tsx:271
 msgid "Copied: {shown}"
@@ -1476,7 +1476,7 @@ msgstr "复制当前工单的引用"
 #~ msgstr "复制在 WSL 中接力此会话的 PowerShell 命令"
 
 #: src/components/ui/field.tsx:130
-#: src/features/session-info.tsx:221
+#: src/features/session-info.tsx:211
 #: src/features/session-title-history.tsx:121
 #: src/features/ticket-info.tsx:311
 msgid "Copy value"
@@ -1733,7 +1733,7 @@ msgstr "描述问题或粘贴截图（AI 后台整理为工单）…"
 msgid "Describe what you saw, paste screenshots, or drop notes — AI will structure it into a ticket…"
 msgstr "描述现象、粘贴截图或随手记录，AI 会整理为结构化工单…"
 
-#: src/features/session-info.tsx:92
+#: src/features/session-info.tsx:91
 msgid "Desk idle for"
 msgstr "终端空闲"
 
@@ -1802,7 +1802,7 @@ msgid "Direct input share"
 msgstr "直接输入占比"
 
 #: src/features/session-empty.tsx:48
-#: src/features/session-info.tsx:67
+#: src/features/session-info.tsx:66
 msgid "Directory"
 msgstr "目录"
 
@@ -2034,7 +2034,7 @@ msgstr "已排除调试事件"
 msgid "Execution conversation"
 msgstr "执行过程"
 
-#: src/features/session-info.tsx:87
+#: src/features/session-info.tsx:86
 msgid "Execution mode"
 msgstr "执行模式"
 
@@ -2107,7 +2107,7 @@ msgstr "fe1 本机计划暂不可用。"
 msgid "Fetching latest status…"
 msgstr "正在获取最新状态…"
 
-#: src/features/session-info.tsx:78
+#: src/features/session-info.tsx:77
 msgid "File"
 msgstr "文件"
 
@@ -2135,7 +2135,7 @@ msgstr "已结束"
 msgid "finished its turn"
 msgstr "这一轮已结束"
 
-#: src/features/session-info.tsx:84
+#: src/features/session-info.tsx:83
 msgid "First turn"
 msgstr "第一轮"
 
@@ -2506,7 +2506,7 @@ msgstr "中断"
 msgid "Interrupt sent, but the agent has not confirmed it."
 msgstr "已发送中断请求，Agent 尚未确认。"
 
-#: src/features/session-info.tsx:292
+#: src/features/session-info.tsx:282
 msgid "is queued"
 msgstr "排队等这一轮结束"
 
@@ -2514,7 +2514,7 @@ msgstr "排队等这一轮结束"
 msgid "Iterated after verification"
 msgstr "验证后迭代"
 
-#: src/features/session-info.tsx:291
+#: src/features/session-info.tsx:281
 msgid "joins the current turn"
 msgstr "插入当前这一轮"
 
@@ -2522,7 +2522,7 @@ msgstr "插入当前这一轮"
 msgid "Jump to your message: {text}"
 msgstr "跳到你的消息：{text}"
 
-#: src/features/session-info.tsx:285
+#: src/features/session-info.tsx:275
 msgid "Just compacted; updates after the next reply"
 msgstr "刚压缩，下一次回复后更新"
 
@@ -2598,7 +2598,7 @@ msgstr "最近采样"
 msgid "Last trigger"
 msgstr "上次触发"
 
-#: src/features/session-info.tsx:85
+#: src/features/session-info.tsx:84
 msgid "Last turn"
 msgstr "最后一轮"
 
@@ -2654,7 +2654,7 @@ msgstr "与上游一致。"
 msgid "Light"
 msgstr "浅色"
 
-#: src/features/session-info.tsx:98
+#: src/features/session-info.tsx:97
 msgid "Limits"
 msgstr "额度"
 
@@ -2692,7 +2692,7 @@ msgstr "加载更多"
 msgid "Loaded back into input"
 msgstr "已回填到输入框"
 
-#: src/features/session-info.tsx:82
+#: src/features/session-info.tsx:81
 msgid "Loaded on this page"
 msgstr "本页已加载"
 
@@ -2897,7 +2897,7 @@ msgstr "给工单管理者发消息（Ctrl+Enter 发送）…"
 msgid "Message to the agent"
 msgstr "发给 Agent 的消息"
 
-#: src/features/session-info.tsx:81
+#: src/features/session-info.tsx:80
 msgid "Messages"
 msgstr "消息数"
 
@@ -2925,7 +2925,7 @@ msgstr "模式"
 
 #: src/features/me-agent-detail.tsx:70
 #: src/features/session-empty.tsx:47
-#: src/features/session-info.tsx:66
+#: src/features/session-info.tsx:65
 msgid "Model"
 msgstr "模型"
 
@@ -2934,7 +2934,7 @@ msgstr "模型"
 msgid "Model ID"
 msgstr "模型 ID"
 
-#: src/features/session-info.tsx:80
+#: src/features/session-info.tsx:79
 msgid "Modified"
 msgstr "修改时间"
 
@@ -2967,7 +2967,7 @@ msgstr "名称"
 msgid "name this session"
 msgstr "给会话命名"
 
-#: src/features/session-info.tsx:106
+#: src/features/session-info.tsx:105
 msgid "Names sessions"
 msgstr "自动命名会话"
 
@@ -3049,7 +3049,7 @@ msgstr "新会话组"
 #: src/features/session-chat-group.tsx:279
 #: src/features/session-chat-group.tsx:475
 #: src/features/session-chat-row.tsx:214
-#: src/features/session-info.tsx:397
+#: src/features/session-info.tsx:387
 #: src/features/session-new-header.tsx:35
 #: src/features/session-worktree-detail.tsx:172
 msgid "New session in this group"
@@ -3122,7 +3122,7 @@ msgstr "下次定时运行"
 msgid "Next session waiting on you"
 msgstr "下一个等你处理的会话"
 
-#: src/features/session-info.tsx:108
+#: src/features/session-info.tsx:107
 msgid "no"
 msgstr "否"
 
@@ -3626,7 +3626,7 @@ msgstr "其他工作树"
 msgid "outline a plan before editing"
 msgstr "修改前先制定计划"
 
-#: src/features/session-info.tsx:95
+#: src/features/session-info.tsx:94
 msgid "Output"
 msgstr "输出"
 
@@ -3638,7 +3638,7 @@ msgstr "输出 {outputTokens}"
 #~ msgid "Output collection failed for this period."
 #~ msgstr "本期产出采集失败。"
 
-#: src/features/session-info.tsx:96
+#: src/features/session-info.tsx:95
 msgid "Output rate"
 msgstr "输出速率"
 
@@ -3648,7 +3648,7 @@ msgstr "输出速率"
 
 #: src/features/me-habits.tsx:292
 #: src/features/public-header.tsx:79
-#: src/features/session-info.tsx:330
+#: src/features/session-info.tsx:320
 #: src/features/ticket-info.tsx:333
 msgid "Overview"
 msgstr "概览"
@@ -3677,11 +3677,11 @@ msgstr "请先与宿主机完成配对，再开启远程推送通知。"
 msgid "Pairing command"
 msgstr "配对命令"
 
-#: src/features/session-info.tsx:77
+#: src/features/session-info.tsx:76
 msgid "Pane"
 msgstr "窗格"
 
-#: src/features/session-info.tsx:75
+#: src/features/session-info.tsx:74
 msgid "Pane role"
 msgstr "窗格角色"
 
@@ -3793,7 +3793,7 @@ msgstr "计划模式"
 msgid "Plan ready for review"
 msgstr "计划待你确认"
 
-#: src/features/session-info.tsx:102
+#: src/features/session-info.tsx:101
 msgid "Plan review"
 msgstr "计划确认"
 
@@ -3958,7 +3958,7 @@ msgstr "就绪"
 msgid "Ready to deliver"
 msgstr "验收通过待交付"
 
-#: src/features/session-info.tsx:88
+#: src/features/session-info.tsx:87
 msgid "Reason"
 msgstr "原因"
 
@@ -4177,12 +4177,12 @@ msgid "Repo filter"
 msgstr "仓库筛选"
 
 #: src/features/composer-suggest-list.tsx:36
-#: src/features/session-header.tsx:309
+#: src/features/session-header.tsx:324
 #: src/features/session-tickets.tsx:218
 msgid "Repo tickets"
 msgstr "本仓工单"
 
-#: src/features/session-header.tsx:310
+#: src/features/session-header.tsx:325
 msgid "Repo tickets (t)"
 msgstr "本仓工单 (t)"
 
@@ -4215,7 +4215,7 @@ msgstr "仓库"
 #~ msgstr "已扫描仓库"
 
 #: src/features/repo-links.tsx:41
-#: src/features/session-info.tsx:68
+#: src/features/session-info.tsx:67
 #: src/features/session-new-panels.tsx:258
 #: src/features/session-new-panels.tsx:265
 #: src/features/session-new-panels.tsx:292
@@ -4255,7 +4255,7 @@ msgstr "仓库外链（GitHub / CNB 及项目外链）"
 #~ msgid "Repository patterns"
 #~ msgstr "仓库名称匹配"
 
-#: src/features/session-info.tsx:69
+#: src/features/session-info.tsx:68
 msgid "Repository root"
 msgstr "仓库根目录"
 
@@ -4534,11 +4534,11 @@ msgctxt "ticket bucket"
 msgid "Running"
 msgstr "执行中"
 
-#: src/features/session-info.tsx:76
+#: src/features/session-info.tsx:75
 msgid "Running in pane"
 msgstr "窗格里在跑"
 
-#: src/features/session-info.tsx:89
+#: src/features/session-info.tsx:88
 msgid "Running substate"
 msgstr "运行子状态"
 
@@ -4845,13 +4845,13 @@ msgstr "打开已发送消息记录"
 
 #: src/features/console-collab-run.tsx:129
 #: src/features/session-empty.tsx:49
-#: src/features/session-info.tsx:52
+#: src/features/session-info.tsx:51
 #: src/features/ticket-runs.tsx:133
 msgid "Session"
 msgstr "会话"
 
 #: src/features/session-actions.tsx:42
-#: src/features/session-header.tsx:333
+#: src/features/session-header.tsx:348
 msgid "Session actions"
 msgstr "会话操作"
 
@@ -4887,17 +4887,17 @@ msgstr "会话已归档"
 #~ msgid "Session deleted. The worktree has local changes."
 #~ msgstr "会话已删除，工作树还有本地改动。"
 
-#: src/features/session-info.tsx:60
+#: src/features/session-info.tsx:59
 msgid "Session id"
 msgstr "会话 ID"
 
-#: src/features/session-info.tsx:135
+#: src/features/session-info.tsx:134
 msgid "Session ID, tmux, transcript file and capabilities"
 msgstr "会话 ID、tmux、记录文件与能力"
 
 #: src/features/session-header.tsx:277
-#: src/features/session-header.tsx:348
-#: src/features/session-info.tsx:302
+#: src/features/session-header.tsx:302
+#: src/features/session-info.tsx:292
 msgid "Session info"
 msgstr "会话信息"
 
@@ -5002,7 +5002,7 @@ msgstr "新加坡时间"
 msgid "Site navigation"
 msgstr "全站导航"
 
-#: src/features/session-info.tsx:79
+#: src/features/session-info.tsx:78
 msgid "Size"
 msgstr "大小"
 
@@ -5160,19 +5160,19 @@ msgstr "正在启动 agent…"
 msgid "Starting…"
 msgstr "正在启动…"
 
-#: src/features/session-info.tsx:55
+#: src/features/session-info.tsx:54
 msgid "State"
 msgstr "状态"
 
 #: src/features/me-host.tsx:157
-#: src/features/session-info.tsx:86
+#: src/features/session-info.tsx:85
 #: src/features/session-worktree-detail.tsx:65
 #: src/features/ticket-info.tsx:282
 #: src/features/tickets-view.tsx:171
 msgid "Status"
 msgstr "状态"
 
-#: src/features/session-info.tsx:91
+#: src/features/session-info.tsx:90
 msgid "Status updated"
 msgstr "状态更新于"
 
@@ -5316,7 +5316,7 @@ msgstr "系统定时器"
 msgid "Take over in tmux"
 msgstr "接管到 tmux"
 
-#: src/features/session-info.tsx:143
+#: src/features/session-info.tsx:142
 msgid "Tap a row to copy its value; long-press or right-click for more."
 msgstr "点一行即可复制它的值；长按或右键有更多选项。"
 
@@ -5329,7 +5329,7 @@ msgstr "点选项会向 Agent 窗格发送对应数字再回车"
 msgid "Tap an option to send its number into the agent pane."
 msgstr "点选项会向 Agent 窗格发送对应数字"
 
-#: src/features/session-info.tsx:101
+#: src/features/session-info.tsx:100
 msgid "Tappable Ask options"
 msgstr "问答可点选项"
 
@@ -5353,7 +5353,7 @@ msgstr "任务轨迹"
 msgid "Task update failed"
 msgstr "更新定时任务失败"
 
-#: src/features/session-info.tsx:132
+#: src/features/session-info.tsx:131
 #: src/features/ticket-info.tsx:349
 #: src/features/ticket-proposals.tsx:272
 msgid "Technical details"
@@ -5706,13 +5706,13 @@ msgstr "只在中转忙碌时计时；消息间隙它会休眠，即使设备一
 msgid "Time the relay was actually handling messages; while idle it hibernates and is not counted."
 msgstr "中转真正在处理消息的时间；空闲时休眠，不计时长。"
 
-#: src/features/session-info.tsx:62
+#: src/features/session-info.tsx:61
 #: src/features/ticket-quick-manual.tsx:97
 #: src/features/ticket-quick-manual.tsx:254
 msgid "Title"
 msgstr "标题"
 
-#: src/features/session-info.tsx:63
+#: src/features/session-info.tsx:62
 msgid "Title source"
 msgstr "标题来源"
 
@@ -5724,15 +5724,15 @@ msgstr "已解除锁定，后续将恢复自动更新标题。"
 msgid "tmux blocked keyboard input because its client is read-only. If your message is already in the terminal input, check it before retrying."
 msgstr "tmux 客户端处于只读模式，提交按键被拒绝。重试前请检查终端输入框是否已粘贴这条消息。"
 
-#: src/features/session-info.tsx:74
+#: src/features/session-info.tsx:73
 msgid "tmux pane"
 msgstr "tmux 窗格"
 
-#: src/features/session-info.tsx:73
+#: src/features/session-info.tsx:72
 msgid "tmux session"
 msgstr "tmux 会话"
 
-#: src/features/session-info.tsx:65
+#: src/features/session-info.tsx:64
 msgid "tmux window"
 msgstr "tmux 窗口"
 
@@ -5791,7 +5791,7 @@ msgstr "已记录标题数"
 
 #: src/features/console-collab-run.tsx:56
 #: src/features/console-collab-run.tsx:66
-#: src/features/session-info.tsx:54
+#: src/features/session-info.tsx:53
 msgid "Transcript"
 msgstr "过程记录"
 
@@ -5903,7 +5903,7 @@ msgstr "取消置顶"
 #: src/features/session-global-search-results.tsx:95
 #: src/features/session-header.tsx:248
 #: src/features/session-header.tsx:250
-#: src/features/session-info.tsx:232
+#: src/features/session-info.tsx:222
 msgid "Untitled session"
 msgstr "未命名会话"
 
@@ -5952,11 +5952,11 @@ msgid "Uptime"
 msgstr "运行时长"
 
 #: src/features/console-me.tsx:64
-#: src/features/session-info.tsx:56
+#: src/features/session-info.tsx:55
 msgid "Usage"
 msgstr "用量"
 
-#: src/features/session-info.tsx:103
+#: src/features/session-info.tsx:102
 msgid "Usage from"
 msgstr "用量来源"
 
@@ -6040,7 +6040,7 @@ msgstr "主机尚未安装 vscode-links。"
 msgid "Wait for my confirmation"
 msgstr "完成后等我确认"
 
-#: src/features/session-info.tsx:90
+#: src/features/session-info.tsx:89
 msgid "Waiting for"
 msgstr "等待类型"
 
@@ -6288,7 +6288,7 @@ msgstr "你的假设"
 msgid "What you saw"
 msgstr "你看到的现象"
 
-#: src/features/session-info.tsx:53
+#: src/features/session-info.tsx:52
 msgid "Where it runs"
 msgstr "运行位置"
 
@@ -6392,7 +6392,7 @@ msgstr "工作树与基线一致（无变更）。"
 #~ msgid "Workspace default unavailable"
 #~ msgstr "工作区默认暂不可用"
 
-#: src/features/session-info.tsx:70
+#: src/features/session-info.tsx:69
 #: src/features/ticket-info.tsx:286
 #: src/features/ticket-pipeline.tsx:335
 #: src/features/ticket-timeline.tsx:185
@@ -6407,7 +6407,7 @@ msgstr "工作树已回收"
 msgid "Worktree removed"
 msgstr "工作树已移除"
 
-#: src/features/session-info.tsx:148
+#: src/features/session-info.tsx:147
 #: src/features/session-worktree-manager.tsx:421
 #: src/features/session-worktree-manager.tsx:429
 #: src/features/session-worktree-manager.tsx:447
@@ -6477,7 +6477,7 @@ msgstr "WSL 可写预算已用"
 #~ msgid "WSL write headroom"
 #~ msgstr "WSL 可写预算"
 
-#: src/features/session-info.tsx:108
+#: src/features/session-info.tsx:107
 msgid "yes"
 msgstr "是"
 
