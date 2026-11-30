@@ -14,6 +14,7 @@ import (
 var sessionAnomalyObs = struct {
 	mu                     sync.Mutex
 	lastMissingPaneSig     string
+	lastPinnedRecoverySig  string
 	lastSuppressedRedirect map[string]string // "from->to" -> reason
 }{
 	lastSuppressedRedirect: map[string]string{},
@@ -34,6 +35,18 @@ func observeMissingPaneEntries(ids []string) {
 		sample = sample[:5]
 	}
 	relayLogf("attention_anomaly", "kind=entry_missing_pane count=%d ids=%s", len(ids), strings.Join(sample, ","))
+}
+
+func observePinnedSessionRecovery(ids []string) {
+	sort.Strings(ids)
+	sig := strings.Join(ids, ",")
+	sessionAnomalyObs.mu.Lock()
+	changed := sig != sessionAnomalyObs.lastPinnedRecoverySig
+	sessionAnomalyObs.lastPinnedRecoverySig = sig
+	sessionAnomalyObs.mu.Unlock()
+	if changed && len(ids) > 0 {
+		relayLogf("session_discovery", "source=tmux_pin outcome=recovered count=%d", len(ids))
+	}
 }
 
 func observeSuppressedRedirect(from, to, reason string) {

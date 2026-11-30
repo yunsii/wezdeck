@@ -59,12 +59,13 @@ type attentionEntry struct {
 	// set on a session listed from recent[]: the archived row it came from
 	// (session id + archived_ts), which is how the desk's sessions/focus
 	// finds it (sessionFocus)
-	archivedID      string
-	archivedTS      int64
-	archivedOrderAt int64
-	TurnStarted     int64 `json:"turn_started"`
-	CompactStarted  int64 `json:"compact_started"`
-	Bg              struct {
+	archivedID       string
+	archivedTS       int64
+	archivedOrderAt  int64
+	recoveredFromPin bool
+	TurnStarted      int64 `json:"turn_started"`
+	CompactStarted   int64 `json:"compact_started"`
+	Bg               struct {
 		Tasks []bgTask `json:"tasks"`
 	} `json:"bg"`
 }
@@ -137,21 +138,6 @@ func tmuxSessionAttached(socket, session string) bool {
 	return strings.TrimSpace(string(out)) != "0"
 }
 
-func readAttentionDoc() (map[string]attentionEntry, []recentEntry, error) {
-	data, err := os.ReadFile(attentionFile())
-	if err != nil {
-		return nil, nil, err
-	}
-	var doc struct {
-		Entries map[string]attentionEntry `json:"entries"`
-		Recent  []recentEntry             `json:"recent"`
-	}
-	if err := json.Unmarshal(data, &doc); err != nil {
-		return nil, nil, err
-	}
-	return doc.Entries, doc.Recent, nil
-}
-
 var transcriptCwdPattern = regexp.MustCompile(`"cwd"\s*:\s*"((?:\\.|[^"\\])*)"`)
 
 // transcriptCwd keeps archived sessions visible after a WSL restart removed
@@ -183,24 +169,6 @@ func transcriptCwd(path string) string {
 // agentCommands: what an agent TUI pane runs (pane_current_command).
 var agentCommands = map[string]bool{"claude": true, "codex": true, "grok": true, "grok.real": true, "agy": true}
 
-// liveSessions merges the live entries with archived ones (recent[]) whose
-// pane still runs an agent: an acknowledged or idle-for-30-min session drops
-// out of .entries but is still open and takes input. Archived ones get
-// status "idle"; per pane only the newest session id counts (/clear makes a
-// new one).
-func liveSessions() (map[string]attentionEntry, error) {
-	entries, recent, err := readAttentionDoc()
-	if err != nil {
-		return nil, err
-	}
-	return liveSessionsFrom(entries, recent), nil
-}
-
-func liveSessionsFrom(entries map[string]attentionEntry, recent []recentEntry) map[string]attentionEntry {
-	out, _, _ := liveSessionsWithContext(entries, recent)
-	return out
-}
-
 func liveSessionsWithContext(entries map[string]attentionEntry, recent []recentEntry) (map[string]attentionEntry, map[string]tmuxPaneSnap, map[string]bool) {
 	out := map[string]attentionEntry{}
 	panes := map[string]bool{}
@@ -224,6 +192,9 @@ func liveSessionsWithContext(entries map[string]attentionEntry, recent []recentE
 		if r.TmuxPane != "" {
 			sockets[r.TmuxSocket] = true
 		}
+	}
+	if os.Getenv("WEZDECK_ATTENTION_FILE") == "" {
+		sockets[""] = true
 	}
 	snap := snapshotTmuxPanes(sockets)
 	// session_id → pane still advertising that pin (another window may keep
@@ -294,6 +265,7 @@ func liveSessionsWithContext(entries map[string]attentionEntry, recent []recentE
 		}
 		out[r.SessionID] = e
 	}
+	addPinnedAgentSessions(out, panes, pins, snap, closed)
 	addDebugUnavailablePins(out, panes, snap, closed)
 	return out, snap, closed
 }
@@ -716,7 +688,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 		if p := paneSnap[e.TmuxSocket+"|"+e.TmuxPane]; agent == "codex" && canRecoverCodex(e, p) {
 			out["can_recover"] = true
 		}
-	} else {
+	} else if !e.recoveredFromPin {
 		out["focus"] = sessionFocusWithAttached(a.ID, e, paneAttached, paneAlive)
 	}
 	if e.ReplacedFrom != "" {
