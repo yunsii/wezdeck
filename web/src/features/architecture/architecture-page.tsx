@@ -137,7 +137,7 @@ export function ArchitecturePage() {
                     href={`#${item.id}`}
                     aria-current={current ? 'location' : undefined}
                     className={cn(
-                      'list-row block truncate rounded-xl px-3 py-1.5 text-caption outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
+                      'list-row block truncate px-3 py-1.5 text-caption outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
                       current
                         ? 'row-selected font-semibold text-brand-running'
                         : 'text-brand-muted hover:text-brand-text',
