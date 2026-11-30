@@ -6,6 +6,25 @@ import { expect, it } from 'vitest'
 
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 
+const sessionRow = (id: string, repo: string, index: number) => ({
+  id,
+  title: id,
+  name: 'codex',
+  agent: 'codex',
+  status: 'running',
+  window: id,
+  branch: 'main',
+  cwd: repo,
+  repo_root: repo,
+  worktree: repo,
+  repo: 'shared',
+  ts: index,
+  pane_index: index,
+  last_prompt: '',
+  transcript: true,
+  desk_idle_s: 60,
+})
+
 const tagLayout = (row: Locator, previewTestId: string) =>
   row.evaluate((link, previewId) => {
     const preview = link.querySelector(`[data-testid="${previewId}"]`)
@@ -143,28 +162,10 @@ it('pins one grouped session inside its own repository and restores it on unpin'
     tags.set('first', ['待跟进', '待验证', '阻塞', '已完成'])
     const notes = new Map<string, string>()
     let reject = false
-    const row = (id: string, repo: string, index: number) => ({
-      id,
-      title: id,
-      name: 'codex',
-      agent: 'codex',
-      status: 'running',
-      window: id,
-      branch: 'main',
-      cwd: repo,
-      repo_root: repo,
-      worktree: repo,
-      repo: 'shared',
-      ts: index,
-      pane_index: index,
-      last_prompt: '',
-      transcript: true,
-      desk_idle_s: 60,
-    })
     const rows = [
-      row('first', root, 1),
-      row('second', root, 2),
-      row('other', other, 3),
+      sessionRow('first', root, 1),
+      sessionRow('second', root, 2),
+      sessionRow('other', other, 3),
     ]
     const open = async () => {
       const page = await browser.newPage({

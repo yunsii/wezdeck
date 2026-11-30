@@ -33,7 +33,7 @@ One line per topic: the trigger words, then the doc. Details live in the doc.
   [`docs/agent-run.md`](docs/agent-run.md).
 - Sync, reload, verification, maintenance, **落地上线** →
   [`docs/daily-workflow.md`](docs/daily-workflow.md); web UI bug loop (reproduce on
-  the device with `wezdeck-host diag`, `red-green.sh`, check `current` before a
+  the device with `wezdeck-host diag`, risk-based tests, check `current` before a
   retest) → [`#verification`](docs/daily-workflow.md#verification)
   ([Commit / land](docs/daily-workflow.md#commit--land-wezdeck-standing-policy));
   repo hygiene (budgets, links, pre-commit, `run.sh audit`) →

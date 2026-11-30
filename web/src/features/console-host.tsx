@@ -90,7 +90,7 @@ function HostDetail({ page }: { page: HostSection }) {
     <div
       data-testid="host-detail"
       data-host-detail={page}
-      className="mx-auto grid w-full max-w-5xl min-w-0 content-start gap-3 pb-6"
+      className="mx-auto grid w-full max-w-5xl min-w-0 content-start gap-3 pb-6 [&_.section-heading]:bg-brand-deck [&_.section-heading>button]:px-0"
     >
       <div className="-ml-2 flex items-center gap-1 pt-1 md:ml-0 md:min-h-11">
         <BackButton onClick={leave} label={t`Back`} className="md:hidden" />
