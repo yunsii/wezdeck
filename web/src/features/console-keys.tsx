@@ -24,7 +24,7 @@ function useKeyGroups(): Array<Group> {
       items: [
         {
           keys: ['g', t`letter`],
-          what: t`Go to a section: s Sessions, c Tickets, a Activity, x Diagnostics, m Me`,
+          what: t`Go to a section: s Sessions, c Tickets, h Host, a Activity, x Diagnostics, m Me`,
         },
         { keys: ['/'], what: t`Search or filter the list` },
         { keys: ['?'], what: t`This list of shortcuts` },

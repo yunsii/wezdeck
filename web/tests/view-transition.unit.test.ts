@@ -29,7 +29,12 @@ const navAt = (
 describe('page levels', () => {
   it('sections are first level with or without the locale prefix', () => {
     // /console itself redirects to 会话: not a page of its own
-    for (const p of ['/console/sessions', '/zh/console/me', '/console/collab'])
+    for (const p of [
+      '/console/sessions',
+      '/zh/console/me',
+      '/console/collab',
+      '/zh/console/host',
+    ])
       expect(isFirstLevel(p)).toBe(true)
     for (const p of [
       '/console/sessions/abc',
@@ -57,11 +62,14 @@ describe('page levels', () => {
       globalThis.window = media
     }
   })
-  it('phone tabs rank left to right: sessions, tickets, me', () => {
+  it('phone tabs rank left to right: sessions, tickets, host, me', () => {
     expect(routeRank('/zh/console/sessions')).toBeLessThan(
       routeRank('/zh/console/collab'),
     )
-    expect(routeRank('/console/collab')).toBeLessThan(routeRank('/console/me'))
+    expect(routeRank('/console/collab')).toBeLessThan(
+      routeRank('/console/host'),
+    )
+    expect(routeRank('/console/host')).toBeLessThan(routeRank('/console/me'))
   })
 })
 

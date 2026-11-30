@@ -269,7 +269,7 @@ describe.runIf(stack)('Global host resource alert', () => {
       ).toBe(true)
       await alert.getByRole('link').focus()
       await page.keyboard.press('Enter')
-      await page.waitForURL('**/zh/console/me/host')
+      await page.waitForURL('**/zh/console/host')
       await alert.waitFor()
       await assertUsedMeters(page)
       const previousThreshold = await page
@@ -312,16 +312,30 @@ describe.runIf(stack)('Global host resource alert', () => {
       expect(await page.getByTestId('resource-meter-swap').isVisible()).toBe(
         true,
       )
-      expect(
-        await page.evaluate(() => {
-          const scroller = document.querySelector<HTMLElement>('.vt-page')
-          return scroller ? scroller.scrollWidth <= scroller.clientWidth : false
-        }),
-      ).toBe(true)
       if (shots)
         await page.screenshot({
           path: join(shots, 'resource-thresholds-mobile-bottom.png'),
         })
+      const overflow = await page.evaluate(() => {
+        const scroller = document.querySelector<HTMLElement>('.vt-page')!
+        const right = scroller.getBoundingClientRect().right
+        return {
+          width: scroller.clientWidth,
+          scrollWidth: scroller.scrollWidth,
+          elements: [...scroller.querySelectorAll<HTMLElement>('*')]
+            .filter(
+              (element) => element.getBoundingClientRect().right > right + 1,
+            )
+            .slice(0, 6)
+            .map((element) =>
+              `${element.tagName}.${element.className}`.slice(0, 100),
+            ),
+        }
+      })
+      expect(
+        overflow.scrollWidth,
+        JSON.stringify(overflow),
+      ).toBeLessThanOrEqual(overflow.width)
 
       resource.memory.level = 'ok'
       resource.memory.load_level = 'ok'

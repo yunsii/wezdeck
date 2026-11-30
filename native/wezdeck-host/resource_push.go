@@ -99,7 +99,7 @@ func (w *resourcePushWatcher) observe(data hostResourceStatus, now time.Time) {
 				if w.emit(pushEmitFrame{
 					T: "push.emit", EventID: fmt.Sprintf("resource-%s-%d", source, now.UnixMilli()),
 					Kind: "resource_critical", Tag: "resource:" + source,
-					URL: "/console/me/host", TargetPath: "/console/me/host",
+					URL: "/console/host", TargetPath: "/console/host",
 					Title: "主机资源严重告警", Body: resourcePushBody(source, data),
 				}) {
 					current.LastSent = now.UnixMilli()

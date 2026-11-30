@@ -5,6 +5,7 @@ import {
   GitPullRequestArrow,
   ListTree,
   MessagesSquare,
+  Monitor,
   UserRound,
 } from 'lucide-react'
 import {
@@ -56,13 +57,14 @@ export function ConsoleRouteLayout() {
 }
 
 export type Section =
-  'diagnostics' | 'inbox' | 'collab' | 'sessions' | 'activity' | 'me'
+  'diagnostics' | 'inbox' | 'collab' | 'sessions' | 'host' | 'activity' | 'me'
 
 const SECTION_PATH = {
   diagnostics: '/{-$locale}/console/diagnostics',
   inbox: '/{-$locale}/console/inbox',
   collab: '/{-$locale}/console/collab',
   sessions: '/{-$locale}/console/sessions',
+  host: '/{-$locale}/console/host',
   activity: '/{-$locale}/console/activity',
   me: '/{-$locale}/console/me',
 } as const
@@ -99,6 +101,11 @@ function useSections() {
       icon: <GitPullRequestArrow size={20} aria-hidden />,
     },
     {
+      id: 'host',
+      label: t`Host`,
+      icon: <Monitor size={20} aria-hidden />,
+    },
+    {
       id: 'activity',
       label: t`Ticket activity`,
       icon: <ListTree size={20} aria-hidden />,
@@ -117,7 +124,7 @@ function useSections() {
       footer: true,
     },
   ]
-  // Desktop narrow Telegram-style rail mirrors mobile IA: 会话 / 工单 on top,
+  // Desktop narrow Telegram-style rail mirrors mobile IA: 会话 / 工单 / 主机 on top,
   // 诊断 (local) / 我的 anchored at the bottom. 工单动态 lives in the Tickets
   // top bar on both phone and desktop (g a still jumps straight to it).
   const rail = all.filter(
@@ -129,7 +136,7 @@ function useSections() {
     railPrimary: rail.filter((item) => !item.footer),
     railFooter: rail.filter((item) => item.footer),
     // phone tabs, in this order: 会话 is the home
-    tabs: (['sessions', 'collab', 'me'] as const).map((id) =>
+    tabs: (['sessions', 'collab', 'host', 'me'] as const).map((id) =>
       all.find((item) => item.id === id)!,
     ),
   }
@@ -442,7 +449,7 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
       <nav
         aria-label={t`Sections`}
         className={cn(
-          'glass-surface tabbar-vt grid grid-cols-3 border-t border-brand-edge bg-[var(--bar-bg)] pt-1.5 pb-[max(env(safe-area-inset-bottom),0.5rem)] backdrop-blur md:hidden',
+          'glass-surface tabbar-vt grid grid-cols-4 border-t border-brand-edge bg-[var(--bar-bg)] pt-1.5 pb-[max(env(safe-area-inset-bottom),0.5rem)] backdrop-blur md:hidden',
           // detail pages are full screen (like a chat): back bar on top, no tabs
           detail && 'hidden',
         )}

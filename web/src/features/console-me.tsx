@@ -24,7 +24,6 @@ import { useDeviceState } from './device-state'
 import { DeviceAccess } from './me-device-access'
 import { RemoteBadge } from './remote-badge'
 import { UsageCard } from './console-usage'
-import { HostPage, useHostSummary } from './me-host'
 import { InstallEntry, Row, UpdateCheck } from './me-app'
 import { InteractionsPage, useInteractionsBack } from './console-interactions'
 import { useAgentProfiles } from './agent-profiles'
@@ -45,7 +44,6 @@ export const ME_PAGES = [
   'usage',
   'appearance',
   'app',
-  'host',
   'interactions',
   'agents',
   'repositories',
@@ -64,7 +62,6 @@ function useMeTitles(): Record<MePage, string> {
     usage: t`Usage`,
     appearance: t`Appearance`,
     app: t`App`,
-    host: t`This computer`,
     interactions: t`Interaction debugging`,
     agents: t`Agents`,
     repositories: t`Repositories`,
@@ -228,7 +225,6 @@ function MeIndex({ active }: { active?: MePage }) {
           ? t`Off`
           : ''
   const authorized = consoleMode === 'local' || device.state === 'approved'
-  const hostSummary = useHostSummary()
   const autoTitleSummary = useAutoTitleSummary()
   const notificationsSummary = useNotificationsSummary()
   const theme =
@@ -303,14 +299,6 @@ function MeIndex({ active }: { active?: MePage }) {
           title={titles.notifications}
           value={notificationsSummary}
         />
-        {authorized ? (
-          <EntryRow
-            page="host"
-            active={active === 'host'}
-            title={titles.host}
-            value={consoleMode === 'local' ? hostSummary : undefined}
-          />
-        ) : null}
         {remote.mode === 'unpaired' || device.state !== 'approved' ? null : (
           <EntryRow
             page="usage"
@@ -413,7 +401,6 @@ function MeSubPage({ page }: { page: MePage }) {
         <UpdateCheck />
       </>
     ),
-    host: <HostPage />,
     interactions: <InteractionsPage />,
     agents: <AgentsPage />,
     repositories: <RepositoriesPage />,
@@ -449,11 +436,10 @@ function MeSubPage({ page }: { page: MePage }) {
           {titles[page]}
         </h1>
       </div>
-      {/* Sectioned pages (交互调试, Agents, 本机, 自动标题) bring their own
+      {/* Sectioned pages (交互调试, Agents, 自动标题) bring their own
           surface cards on bg-brand-deck — no redundant outer surface card */}
       {page === 'interactions' ||
       page === 'agents' ||
-      page === 'host' ||
       page === 'autotitle' ||
       page === 'habits' ||
       page === 'schedule' ||

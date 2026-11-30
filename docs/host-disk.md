@@ -81,7 +81,7 @@ Windows may be unable to access the caller's WSL UNC working directory. A
 successful probe from `/mnt/c/Windows` distinguishes this from disabled
 interop; it does not require another WSL shutdown.
 
-The Web **我的 → 本机** resource section reads the same disk-guard status as
+The Web **主机** resource section reads the same disk-guard status as
 `SystemDisk·` / `WslDisk·`, plus the OOM guard's WSL memory and load-average
 sample. It shows both physical volume free/total values; WSL's virtual 1 TB
 filesystem size is not used as D: capacity. At 80% disk use or guard warn/crit,
@@ -232,7 +232,7 @@ channel. When the system mount equals the WSL mount (vhdx on `C:`), the
 system channel is skipped — the dual gate already covers that disk.
 
 **Badges are absent while healthy.** Presence in the bar *is* the signal.
-The Web console's 我的 › 本机 resource chart shows the current value and the
+The Web console's 主机 resource chart shows the current value and the
 warning/critical ticks from this guard. WSL has separate scales for host
 volume free GiB and writable headroom %, because either gate can escalate.
 All bars fill left to right as used capacity rises: C: and D: use the host

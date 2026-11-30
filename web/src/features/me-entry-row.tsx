@@ -9,7 +9,6 @@ import {
   Clock3,
   FlaskConical,
   FolderGit2,
-  Monitor,
   Palette,
   ShieldCheck,
   Sparkles,
@@ -34,7 +33,6 @@ const ICONS: Record<MePage, LucideIcon> = {
   usage: ChartNoAxesCombined,
   appearance: Palette,
   app: AppWindow,
-  host: Monitor,
   interactions: FlaskConical,
 }
 

@@ -17,6 +17,7 @@ export function consolePath(pathname: string): string | null {
 const FIRST_LEVEL = [
   'sessions',
   'collab',
+  'host',
   'me',
   'inbox',
   'activity',
@@ -33,7 +34,7 @@ export function routeRank(pathname: string): number {
 }
 
 /** how many FIRST_LEVEL entries are the phone's bottom tabs */
-const PHONE_TABS = 3
+const PHONE_TABS = 4
 
 /**
  * A first-level page holds the first history entry (go-to-tab.ts). On a

@@ -1,6 +1,5 @@
-// 我的 › 本机 (this computer, local Runtime only): what the old 总览 page
-// showed — the Runtime, input method, WSL bridge — as Field rows to read and
-// copy, the capability list folded. Diagnostics stays its own page.
+// Host resources and controls work locally or on an approved remote device.
+// Runtime, input method and WSL bridge details are local-only.
 import { useLingui } from '@lingui/react/macro'
 
 import { Led } from '#/components/deck/led'
@@ -49,17 +48,6 @@ export function useHostChecks(): Array<Check> {
             : tone(Boolean(wsl.data?.available), 'error'),
     },
   ]
-}
-
-/** 本机 row value: 就绪, or how many checks are off */
-export function useHostSummary() {
-  const { t } = useLingui()
-  const checks = useHostChecks()
-  const off = checks.filter(
-    (check) => check.tone === 'error' || check.tone === 'waiting',
-  ).length
-  if (checks.some((check) => check.tone === 'running')) return t`Checking…`
-  return off ? t`${off} need attention` : t`Ready`
 }
 
 export function HostPage() {

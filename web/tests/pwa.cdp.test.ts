@@ -1,7 +1,7 @@
 // covers: web/src/features/pwa-boot.tsx web/src/features/me-app.tsx web/src/features/console-shell.tsx
 // covers: web/src/features/console-status-band.tsx web/src/features/console-keys.tsx
 // covers: web/src/features/remote-badge.tsx web/src/features/landing-page.tsx web/src/features/public-header.tsx
-// covers: web/src/features/console-me.tsx web/src/features/me-entry-row.tsx
+// covers: web/src/features/console-me.tsx web/src/features/me-entry-row.tsx web/src/features/console-host.tsx
 // covers: web/src/features/me-host.tsx web/src/features/host-quick-controls.tsx web/src/features/me-autotitle.tsx
 // covers: web/src/features/inspector.tsx web/public/*
 import { chromium, devices } from '@playwright/test'
@@ -77,6 +77,12 @@ async function assertDesktopRailFits(browser: Browser) {
       }
     })
     expect(metrics.controls.length).toBeGreaterThanOrEqual(4)
+    expect(
+      metrics.controls.some(
+        (control) =>
+          control.text.includes('主机') || control.text.includes('Host'),
+      ),
+    ).toBe(true)
     const primaryWidth = metrics.controls[0].width
     for (const control of metrics.controls) {
       expect(control.left, control.text).toBeGreaterThanOrEqual(
@@ -194,8 +200,8 @@ async function assertMeSectionLayouts(browser: Browser) {
   const page = await context.newPage()
   for (const { path, ready } of [
     {
-      path: '/zh/console/me/host',
-      ready: '[data-me-page=host] h2.section-heading',
+      path: '/zh/console/host',
+      ready: '[data-testid=host-page] h2.section-heading',
     },
     {
       path: '/zh/console/me/autotitle',
@@ -204,7 +210,11 @@ async function assertMeSectionLayouts(browser: Browser) {
   ]) {
     await open(page, `${base}${path}`, ready)
     const report = await page.evaluate(() => {
-      const pane = document.querySelector<HTMLElement>('[data-testid=me-pane]')!
+      const pane = document.querySelector<HTMLElement>(
+        location.pathname.endsWith('/console/host')
+          ? '[data-testid=host-page]'
+          : '[data-testid=me-pane]',
+      )!
       const deckBg = getComputedStyle(
         document.querySelector<HTMLElement>('.vt-page')!,
       ).backgroundColor
@@ -216,12 +226,12 @@ async function assertMeSectionLayouts(browser: Browser) {
         bg: getComputedStyle(el).backgroundColor,
         right: el.getBoundingClientRect().right,
       }))
-      const buttons = [
-        ...pane.querySelectorAll<HTMLElement>('[data-me-page] li button'),
-      ].map((el) => ({
-        text: el.textContent.trim(),
-        right: el.getBoundingClientRect().right,
-      }))
+      const buttons = [...pane.querySelectorAll<HTMLElement>('li button')].map(
+        (el) => ({
+          text: el.textContent.trim(),
+          right: el.getBoundingClientRect().right,
+        }),
+      )
       return { deckBg, paneRight: paneRect.right, headings, buttons }
     })
     expect(report.headings.length).toBeGreaterThanOrEqual(2)
@@ -234,6 +244,35 @@ async function assertMeSectionLayouts(browser: Browser) {
     }
   }
   await context.close()
+}
+
+async function assertMobileTabsFit(page: Page) {
+  const layout = await page
+    .getByRole('navigation', { name: '栏目' })
+    .getByRole('link')
+    .evaluateAll((links) =>
+      links.map((link) => ({
+        right: link.getBoundingClientRect().right,
+        scroll: link.scrollWidth,
+        width: link.clientWidth,
+      })),
+    )
+  expect(layout).toHaveLength(4)
+  expect(
+    layout.every((tab) => tab.right <= 321 && tab.scroll <= tab.width + 1),
+  ).toBe(true)
+}
+
+async function assertHostRouteAndJump(phone: BrowserContext) {
+  const page = await phone.newPage()
+  await page.goto(`${base}/zh/console/me/host?remote=1#pair=${token}`)
+  await page.waitForURL((url) => url.pathname === '/zh/console/host')
+  await page.goto(`${base}/zh/console/me?remote=1#pair=${token}`)
+  await page.getByRole('navigation', { name: '栏目' }).waitFor()
+  await page.keyboard.press('g')
+  await page.keyboard.press('h')
+  await page.waitForURL((url) => url.pathname === '/zh/console/host')
+  await page.close()
 }
 
 describe('PWA shell on phone and desktop', () => {
@@ -267,7 +306,7 @@ describe('PWA shell on phone and desktop', () => {
     await page.locator('[data-value=ended]').click()
     await page.locator('[data-ticket]').first().waitFor({ timeout: 15_000 })
     const tabs = page.getByRole('navigation', { name: '栏目' })
-    expect(await tabs.getByRole('link').count()).toBe(3)
+    expect(await tabs.getByRole('link').count()).toBe(4)
     const first = page.locator('[data-ticket]').first()
     const id = await first.getAttribute('data-ticket')
     await first.click()
@@ -279,6 +318,13 @@ describe('PWA shell on phone and desktop', () => {
     await page.waitForURL(/\/console\/collab(\?[^/]*)?$/)
     await tabs.getByRole('link', { name: /会话/ }).click()
     await page.waitForURL(/\/console\/sessions$/)
+    await tabs.getByRole('link', { name: /主机/ }).click()
+    await page.waitForURL(/\/console\/host$/)
+    expect(
+      await tabs
+        .getByRole('link', { name: /主机/ })
+        .getAttribute('aria-current'),
+    ).toBe('page')
     expect(
       await page.locator('[data-testid=remote-badge-compact]').count(),
     ).toBe(0)
@@ -378,6 +424,7 @@ describe('PWA shell on phone and desktop', () => {
       }),
     )
     expect(rows.length).toBeGreaterThan(5)
+    await assertMobileTabsFit(page)
     expect(
       rows.every(
         (row) =>
@@ -389,6 +436,9 @@ describe('PWA shell on phone and desktop', () => {
     await context.close()
   })
 
+  it('old host link redirects and g h opens the primary host page', () =>
+    assertHostRouteAndJump(phone))
+
   it(
     'desktop: rail items stay inside narrow sidebar without clipping or horizontal overflow',
     () => assertDesktopRailFits(browser),
@@ -396,7 +446,7 @@ describe('PWA shell on phone and desktop', () => {
   )
 
   it(
-    'desktop: host and autotitle section headings blend with deck and keep rows in bounds',
+    'desktop: primary host and settings headings blend with deck and keep rows in bounds',
     () => assertMeSectionLayouts(browser),
     60_000,
   )

@@ -84,6 +84,7 @@ export function HostResourceNotice({
     }
   }
   const { locale } = useLocale()
+  const localeParam = locale === 'en' ? undefined : locale
   const primary = alerts.at(0)
   if (!offline && !primary) return null
   const critical = !offline && primary?.level === 'crit'
@@ -92,6 +93,14 @@ export function HostResourceNotice({
     : offline || primary?.level === 'warn'
       ? 'warning'
       : 'info'
+  const action = (
+    <span className="deck-notice-action inline-flex items-center gap-1 px-2 py-1">
+      {offline ? t`View connection` : t`View host`}
+      <ArrowRight size={14} aria-hidden />
+    </span>
+  )
+  const actionClass =
+    'inline-flex min-h-10 shrink-0 items-center justify-center font-medium outline-none focus-visible:ring-2 focus-visible:ring-brand-running'
   return (
     <div
       role="region"
@@ -122,19 +131,23 @@ export function HostResourceNotice({
             : ''}
         {!offline && alerts.length > 1 ? ` · +${alerts.length - 1}` : ''}
       </span>
-      <Link
-        to="/{-$locale}/console/me/$page"
-        params={{
-          locale: locale === 'en' ? undefined : locale,
-          page: offline ? 'connection' : 'host',
-        }}
-        className="inline-flex min-h-10 shrink-0 items-center justify-center font-medium outline-none focus-visible:ring-2 focus-visible:ring-brand-running"
-      >
-        <span className="deck-notice-action inline-flex items-center gap-1 px-2 py-1">
-          {offline ? t`View connection` : t`View host`}
-          <ArrowRight size={14} aria-hidden />
-        </span>
-      </Link>
+      {offline ? (
+        <Link
+          to="/{-$locale}/console/me/$page"
+          params={{ locale: localeParam, page: 'connection' }}
+          className={actionClass}
+        >
+          {action}
+        </Link>
+      ) : (
+        <Link
+          to="/{-$locale}/console/host"
+          params={{ locale: localeParam }}
+          className={actionClass}
+        >
+          {action}
+        </Link>
+      )}
     </div>
   )
 }

@@ -8,6 +8,7 @@ import type { Section } from './console-shell'
 export const JUMP_KEYS: Partial<Record<string, Section>> = {
   x: 'diagnostics',
   c: 'collab',
+  h: 'host',
   s: 'sessions',
   a: 'activity',
   m: 'me',

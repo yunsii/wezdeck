@@ -6,6 +6,7 @@ import { ConsoleCollabPage } from '#/features/console-collab'
 import { ConsoleInboxPage } from '#/features/tickets-view'
 import { ConsoleActivityPage } from '#/features/console-activity'
 import { ConsoleMePage } from '#/features/console-me'
+import { ConsoleHostPage } from '#/features/console-host'
 import { ConsoleSessionsPage } from '#/features/session-split'
 import { ConsoleDiagnosticsPage } from '#/features/console-diagnostics'
 import { ConsoleRouteLayout } from '#/features/console-shell'
@@ -126,7 +127,7 @@ function consoleHead(title: string) {
   }
 }
 
-// 总览 is gone (its Runtime / IME / WSL facts are 我的 › 本机): the console
+// 总览 is gone (its Runtime / IME / WSL facts are in 主机): the console
 // index opens 会话 on every device, like the phone always did
 const consoleOverviewRoute = createRoute({
   getParentRoute: () => consoleRoute,
@@ -210,12 +211,27 @@ const consoleMeRoute = createRoute({
   head: ({ params }) => collabTitle(params.locale, '我的', 'Settings'),
 })
 
+const consoleHostRoute = createRoute({
+  getParentRoute: () => consoleRoute,
+  path: 'host',
+  component: ConsoleHostPage,
+  head: ({ params }) => collabTitle(params.locale, '主机', 'Host'),
+})
+
 // 现在 is gone (会话 is the home, waiting items badge their own tab); the
 // route stays as a redirect: installed apps still start at /console/now
 // until Chrome refreshes their manifest
 const consoleMePageRoute = createRoute({
   getParentRoute: () => consoleRoute,
   path: 'me/$page',
+  beforeLoad: ({ params }) => {
+    if (params.page === 'host')
+      throw redirect({
+        to: '/{-$locale}/console/host',
+        params: { locale: params.locale },
+        replace: true,
+      })
+  },
   component: ConsoleMePage,
   head: ({ params }) => collabTitle(params.locale, '我的', 'Settings'),
 })
@@ -259,6 +275,7 @@ export const routeTree = rootRoute.addChildren({
       consoleInboxRoute,
       consoleInboxTicketRoute,
       consoleActivityRoute,
+      consoleHostRoute,
       consoleMeRoute,
       consoleMePageRoute,
       consoleNowRoute,

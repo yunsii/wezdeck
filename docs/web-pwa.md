@@ -1,6 +1,6 @@
 # Web console as a PWA (mobile + desktop)
 
-Status: **live 2026-11-22**: ink theme, WD icon, three mobile tabs (会话 / 工单 / 我的; 现在 retired 2026-11-23), sessions with web console writes ([`remote-access.md`](./remote-access.md)). Command palette and Web Push are next. Remote transport
+Status: **live 2026-11-22**: ink theme, WD icon, four mobile tabs (会话 / 工单 / 主机 / 我的; 现在 retired 2026-11-23), sessions with web console writes ([`remote-access.md`](./remote-access.md)). Command palette and Web Push are next. Remote transport
 (WebRTC / WebSocket relay) is [`remote-access.md`](./remote-access.md); this
 doc is the app shell, layout and interaction on top of it.
 
@@ -40,7 +40,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    900–1023 px (neither `max-[899px]` nor `lg:` applies).
 3. **Capability-aware navigation**: loopback Runtime → every section; remote
    link only → collab sections only (no "Runtime offline" pages).
-4. **Mobile IA — three bottom tabs** (revised 2026-11-23; 现在 retired — its
+4. **Mobile IA — four bottom tabs** (主机 added 2026-11-30; 现在 retired — its
    bands reshuffled on every agent turn and it duplicated both lists).
    会话 is the home: one unified Telegram-style full-bleed flat IM list across mobile and desktop (no outer rounded cards; inset hairlines aligned to the text column; compact mobile top bar merging search, connection badge and +; quiet `bg-brand-deck` repo strips). Single-session worktrees render a fixed 80 px row with a 48 px avatar and session title only (no inline worktree description); multi-session worktrees render a compact foldable header plus left-rail-guided 40 px avatars in 80 px sub-rows when expanded, and collapse into a full group row keeping avatar, focus preview, timestamp and unread count. Waiting, done, and top 4 newest running sessions auto-sync incrementally in the background (`session-autosync.ts`, concurrency 2, waiting > done > running, running warm-refreshed every 15 s while visible, watermarked by `(status, waiting_kind, ts)`, traced as `session-autosync`) so tapping in opens straight from cache. Agent brand avatar, Kimi/gateway as a corner badge; unread badge on line 2; no status Segmented; then the
    repo → worktree → pane tree ordered by the group's latest stable turn
@@ -91,7 +91,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    moves left out; sessions are not in it. 会话 left rail is an IM chat list (one titled row for a single session,
    multi-session ones adding per-session sub-rows; repo section heads; unread = needs-you badge; no status Segmented);
    opening resolves the focus session (sub-rows open their own). Grok Ask shows tappable options
-   from `elicitation`) · 我的 (an icon-led index of groups, each row showing
+   from `elicitation`) · 主机 (`/console/host`: resources and host controls; formerly 我的 › 本机) · 我的 (an icon-led index of groups, each row showing
    how it stands — 连接 / 写入权限 / 用量 / 外观 / 应用 — each group a pushed
    page `/console/me/$page` with a back bar; the tab bar stays, re-tapping
    我的 returns to the index; write access is per device: phone, tablet or
@@ -144,7 +144,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
 5. **Wide screens (≥ 768 px, 2026-11-23; Telegram rail 2026-11-27)**: no mobile layout blown up.
    Left nav is a 72 px Telegram Desktop icon rail (multiple of 8 so 2.625×
    HiDPI lands on integer device pixels; WezDeck mark top, 会话 / 工单
-   primary, 诊断(local) / 我的 / `?` Shortcuts bottom; 工单动态 lives in `CollabTopBar`
+   primary, 主机 beside them, 诊断(local) / 我的 / `?` Shortcuts bottom; 工单动态 lives in `CollabTopBar`
    on both phone and desktop, keeping `g a`), while the local-runtime
    diagnostics strip sits in a slim 32 px bottom strip so splits start flush at
    the top edge. Connection status remains in 我的 › 连接.
@@ -531,7 +531,7 @@ Android app. Open question: [`diagnostics.md`](diagnostics.md#open-questions).
 | Acceptance | `web/tests/pwa.cdp.test.ts` (`WEZDECK_PWA_PROD=1` adds worker + offline) |
 
 Deviations from the plan: the run detail stays inline on the pushed ticket
-page (no sheet yet); jump keys are `g x/i/c/a/m` (总览 / `g o` is gone too: its Runtime, IME and WSL facts are 我的 › 本机 on this computer, `/console` opens 会话 on every device; 开发 and its `g d` are gone — 会话's worktree tree covers it, 在 VS Code 中打开 and 在终端中打开 (`o`, [remote-sessions](./remote-sessions.md#local-reads-and-writes)) live in 会话信息 on this computer, `/console/development` redirects to 会话); `?remote=1` is sticky
+page (no sheet yet); jump keys are `g s/c/h/a/x/m` (`g h` opens 主机; `/console/me/host` redirects there; `/console` opens 会话; 开发 and `g d` are gone — 会话's worktree tree covers it, 在 VS Code 中打开 and 在终端中打开 (`o`, [remote-sessions](./remote-sessions.md#local-reads-and-writes)) live in 会话信息 on this computer, `/console/development` redirects to 会话); `?remote=1` is sticky
 per tab (sessionStorage) so in-app navigation keeps the remote path.
 
 ## Web Push (sessions, tickets, host health)

@@ -22,7 +22,7 @@ func TestResourcePushTransitionRestartAndRecovery(t *testing.T) {
 	w.observe(data, now)
 	data.WSL.Level = "crit"
 	w.observe(data, now.Add(time.Second))
-	if len(events) != 1 || events[0].Kind != "resource_critical" || events[0].Tag != "resource:wsl-disk" {
+	if len(events) != 1 || events[0].Kind != "resource_critical" || events[0].Tag != "resource:wsl-disk" || events[0].TargetPath != "/console/host" || events[0].URL != "/console/host" {
 		t.Fatalf("first critical event: %+v", events)
 	}
 	w.observe(data, now.Add(time.Minute))
