@@ -58,3 +58,15 @@ func TestArchivedWorktreeCandidatesRequireOwnedExpiredAndUnusedTree(t *testing.T
 		t.Fatalf("tree without archive eligible: %+v", candidates)
 	}
 }
+
+func TestArchivedLegacyCheckoutUsesExactGeneratedIdentity(t *testing.T) {
+	repo, tree, id := closedSessionCheckoutFixture(t, true)
+	entry := catalogEntry{ID: id, Worktree: tree}
+	catalog := map[string]catalogEntry{id: entry}
+	if got := archivedWorktreeCandidates(time.Now().Add(31*24*time.Hour), catalog); got[tree] != repo {
+		t.Fatalf("legacy generated checkout was not eligible: %+v", got)
+	}
+	if got := archivedWorktreeCandidates(time.Now(), catalog); len(got) != 0 {
+		t.Fatalf("recent archive was eligible: %+v", got)
+	}
+}

@@ -25,11 +25,12 @@ func archivedCheckoutBranch(entry catalogEntry) (string, bool) {
 	branch := "dev/" + base
 	value, err := exec.Command("git", "-C", entry.RepoRoot, "config", "--local", "--get",
 		"branch."+branch+".wezdeckAutoCreatedAt").Output()
-	if err != nil {
-		return "", false
-	}
-	created, err := strconv.ParseInt(strings.TrimSpace(string(value)), 10, 64)
-	if err != nil || created <= 0 || created > marker.ArchivedAt {
+	if err == nil {
+		created, err := strconv.ParseInt(strings.TrimSpace(string(value)), 10, 64)
+		if err != nil || created <= 0 || created > marker.ArchivedAt {
+			return "", false
+		}
+	} else if !legacySessionWorktreePath(entry.RepoRoot, entry.Worktree) {
 		return "", false
 	}
 	if err := exec.Command("git", "-C", entry.RepoRoot, "show-ref", "--verify", "--quiet", "refs/heads/"+branch).Run(); err != nil {

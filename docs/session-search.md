@@ -57,9 +57,10 @@ historical result the host rechecks the transcript ID and agent/profile
 root, the archive expiry (legacy closed markers remain unavailable) and agent
 availability. An existing directory must be registered as the same Git
 worktree. A missing directory is restorable only when a recent archive marker,
-the retained auto-created branch, and the transcript
-all match its original path. Restoration checks the repository's linked-worktree limit, refuses an
-occupied path, then runs `git worktree add` before starting the Agent. If the ID already owns a
+the retained branch and transcript match its original path, and either the
+auto-created timestamp or the exact legacy generated path identifies it.
+Restoration checks the repository's linked-worktree limit, refuses an occupied
+path, then runs `git worktree add` before starting the Agent. If the ID already owns a
 live agent pane, open that page instead of starting another process.
 If an old tmux role tag disagrees with the running agent, a matching real
 process family and pane profile still identify that live conversation.

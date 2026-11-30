@@ -6,12 +6,36 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
 )
 
 const autoReclaimInterval = 24 * time.Hour
+
+var generatedSessionWorktreeName = regexp.MustCompile(`^session-[0-9a-f]{16}$`)
+
+func legacySessionWorktreePath(repo, tree string) bool {
+	base := filepath.Base(tree)
+	return generatedSessionWorktreeName.MatchString(base) &&
+		filepath.Clean(tree) == filepath.Join(filepath.Dir(repo), ".worktrees", filepath.Base(repo), base)
+}
+
+func legacySessionWorktree(repo, tree string) bool {
+	if !legacySessionWorktreePath(repo, tree) {
+		return false
+	}
+	branch, err := exec.Command("git", "-C", tree, "symbolic-ref", "--quiet", "--short", "HEAD").Output()
+	return err == nil && strings.TrimSpace(string(branch)) == "dev/"+filepath.Base(tree)
+}
+
+func ownedSessionWorktree(repo, tree string) bool {
+	if _, ok := autoCreatedWorktreeAt(tree); ok {
+		return true
+	}
+	return legacySessionWorktree(repo, tree)
+}
 
 func markAutoCreatedWorktree(tree, branch string, at time.Time) error {
 	if !filepath.IsAbs(tree) || !strings.HasPrefix(filepath.Base(tree), "session-") ||
@@ -74,7 +98,10 @@ func archivedWorktreeCandidates(now time.Time, catalog map[string]catalogEntry) 
 			continue
 		}
 		created, marked := autoCreatedWorktreeAt(tree)
-		if !marked || created.After(now) || now.Sub(created) < sessionArchivePeriod {
+		if marked && (created.After(now) || now.Sub(created) < sessionArchivePeriod) {
+			continue
+		}
+		if !marked && !legacySessionWorktree(group.repo, tree) {
 			continue
 		}
 		_, root, worktree := gitRepoMeta(tree)

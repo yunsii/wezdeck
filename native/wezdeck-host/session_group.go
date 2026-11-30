@@ -274,8 +274,15 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 		_ = os.Remove(closedSessionMarker(request.ID))
 		return nil, fmt.Errorf("close session pane: %w", err)
 	}
-	relayLogf("session_delete", "id=%s worktree=%q outcome=archived", request.ID, tree)
-	return map[string]any{"v": 1, "ok": true, "worktree_outcome": "archived"}, nil
+	started := time.Now()
+	reclaim := reclaimClosedSessionWorktree(request.ID, repo, tree)
+	outcome := "archived"
+	if reclaim == "removed" {
+		outcome = "removed"
+	}
+	relayLogf("session_delete", "id=%s worktree=%q outcome=%s reclaim=%s reclaim_ms=%d",
+		request.ID, tree, outcome, reclaim, time.Since(started).Milliseconds())
+	return map[string]any{"v": 1, "ok": true, "worktree_outcome": outcome}, nil
 }
 
 // Crashes can leave a card on a vanished socket; an exited agent can leave a
