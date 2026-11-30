@@ -278,6 +278,11 @@ func replacementForArchived(id string, recent []recentEntry, entries map[string]
 		if (r.SessionID != id && r.ClearedTo != id) || r.TmuxPane == "" {
 			continue
 		}
+		if r.SessionID == id && sessionIDPattern.MatchString(r.ClearedTo) {
+			if _, ok := entries[r.ClearedTo]; ok {
+				return r.ClearedTo
+			}
+		}
 		for next, e := range entries {
 			if next != id && e.TmuxPane == r.TmuxPane && e.TmuxSocket == r.TmuxSocket {
 				return next

@@ -84,7 +84,7 @@ func TestHistoryForWorktreeKeepsAgentAndCheckoutBoundaries(t *testing.T) {
 	}
 }
 
-func TestSwitchConversationResumesSiblingWithoutReplacingSource(t *testing.T) {
+func TestSwitchConversationReplacesIdleSourceAfterTargetReady(t *testing.T) {
 	if _, err := exec.LookPath("tmux"); err != nil {
 		t.Skip("tmux unavailable")
 	}
@@ -124,6 +124,12 @@ func TestSwitchConversationResumesSiblingWithoutReplacingSource(t *testing.T) {
 	codexHistoryFixture(t, home, sourceID, cwd)
 	codexHistoryFixture(t, home, targetID, cwd)
 	codexHistoryFixture(t, home, otherID, filepath.Join(home, "other"))
+	pin := exec.Command("bash", "-c", `source "$1"; agent_session_pin_pane "$2" "$3" codex "$4"`,
+		"pin-source", filepath.Join(repo, "scripts", "runtime", "agent-session-resolve.sh"), pane, sourceID, cwd)
+	pin.Env = append(os.Environ(), "TMUX="+socket+",0,0")
+	if out, err := pin.CombinedOutput(); err != nil {
+		t.Fatalf("pin source: %s: %v", out, err)
+	}
 	doc, _ := json.Marshal(map[string]any{"entries": map[string]any{sourceID: map[string]any{
 		"session_id": sourceID, "tmux_socket": socket, "tmux_session": "work", "tmux_pane": pane,
 		"agent_name": "codex", "status": "done", "ts": time.Now().UnixMilli(),
@@ -192,17 +198,52 @@ func TestSwitchConversationResumesSiblingWithoutReplacingSource(t *testing.T) {
 	if res.(map[string]any)["session_id"] != targetID {
 		t.Fatalf("wrong resumed session: %+v", res)
 	}
-	second, err := switchConversation(json.RawMessage(`{"id":"` + sourceID + `","target":"` + targetID + `"}`))
-	if err != nil || second.(map[string]any)["open"] != true {
-		t.Fatalf("open target should navigate instead of launch: %v, %v", second, err)
+	count, _ = exec.Command("tmux", "-S", socket, "list-panes", "-a", "-F", "#{pane_id}").Output()
+	if len(strings.Fields(string(count))) != 1 || strings.TrimSpace(string(count)) == pane {
+		t.Fatalf("switch kept the idle source pane: %q", count)
+	}
+	if pins, err := os.ReadFile(filepath.Join(home, "pins.json")); err != nil || strings.Contains(string(pins), sourceID) {
+		t.Fatalf("switch kept the source resume pin: %s: %v", pins, err)
+	}
+	listed, err := listSessions()
+	if err != nil {
+		t.Fatalf("list sessions after switch: %v", err)
+	}
+	cards := listed.(map[string]any)["sessions"].([]sessionCard)
+	if len(cards) != 1 || cards[0].ID != targetID {
+		t.Fatalf("switch left the old session in the live group: %+v", cards)
+	}
+	oldPage, err := sessionDetail(json.RawMessage(`{"id":"` + sourceID + `"}`))
+	if err != nil || oldPage.(map[string]any)["replaced_by"] != targetID {
+		t.Fatalf("old page did not follow the replacement: %v, %v", oldPage, err)
+	}
+	second, err := switchConversation(json.RawMessage(`{"id":"` + targetID + `","target":"` + sourceID + `"}`))
+	if err != nil || second.(map[string]any)["session_id"] != sourceID {
+		t.Fatalf("archived source should remain resumable: %v, %v", second, err)
+	}
+	count, _ = exec.Command("tmux", "-S", socket, "list-panes", "-a", "-F", "#{pane_id}").Output()
+	if len(strings.Fields(string(count))) != 1 {
+		t.Fatalf("switch back left duplicate panes: %q", count)
+	}
+	runningPane := second.(map[string]any)["pane"].(string)
+	running, _ := json.Marshal(map[string]any{"entries": map[string]any{sourceID: map[string]any{
+		"session_id": sourceID, "tmux_socket": socket, "tmux_session": "work", "tmux_pane": runningPane,
+		"agent_name": "codex", "status": "running", "ts": time.Now().UnixMilli(),
+	}}})
+	if err := os.WriteFile(filepath.Join(home, "attention.json"), running, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := switchConversation(json.RawMessage(`{"id":"` + sourceID + `","target":"` + targetID + `"}`)); err != nil {
+		t.Fatalf("switch from running source: %v", err)
 	}
 	count, _ = exec.Command("tmux", "-S", socket, "list-panes", "-a", "-F", "#{pane_id}").Output()
 	if len(strings.Fields(string(count))) != 2 {
-		t.Fatalf("switch duplicated an open session: %q", count)
+		t.Fatalf("switch interrupted the running source: %q", count)
 	}
 }
 
 func TestSwitchCodexClearedConversationReusesBlankSourcePane(t *testing.T) {
+	t.Setenv("WEZDECK_FORCE_FRESH_SESSION", "0")
 	dir, socket, pane, attention, _ := agyNewConvFixture(t, "codex")
 	t.Setenv("HOME", dir)
 	t.Setenv("WEZDECK_AGENT_PROFILE_SETTINGS_DIR", filepath.Join(dir, "settings"))
@@ -236,7 +277,8 @@ func TestSwitchCodexClearedConversationReusesBlankSourcePane(t *testing.T) {
 	writeHistoryFixture(t, lateLock, "#!/bin/sh\nif [ \"${WEZDECK_FORCE_FRESH_SESSION:-0}\" = 1 ]; then exec "+bin+" -c 'printf \"Ask Codex to do anything\\n\"; cat'; fi\nexec "+bin+" -c 'printf \"Ask Codex to do anything\\n\"; sleep 2; printf \"\\033[2J\\033[HThis conversation is open in another app\\n\"; cat'\n")
 	t.Setenv("WEZDECK_SESSION_SWITCH_LAUNCHER", lateLock)
 	if _, err := switchConversation(json.RawMessage(`{"id":"` + pendingID + `","target":"` + oldID + `"}`)); err == nil {
-		t.Fatal("in-place late lock should fail and restore the blank source")
+		screen, _ := exec.Command("tmux", "-S", socket, "capture-pane", "-p", "-t", pane).Output()
+		t.Fatalf("in-place late lock should fail and restore the blank source; screen=%q", screen)
 	}
 	blank, blankErr := sessionDetail(json.RawMessage(`{"id":"` + pendingID + `"}`))
 	if blankErr != nil || blank.(map[string]any)["replaced_by"] != nil {

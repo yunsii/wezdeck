@@ -12,8 +12,8 @@ import (
 	"time"
 )
 
-// switchConversation resumes an archived conversation in a detached sibling
-// pane. The source pane keeps running, so a failed resume cannot discard it.
+// switchConversation starts the target before replacing an idle source pane,
+// so a failed resume leaves the source conversation available.
 func switchConversation(args json.RawMessage) (any, error) {
 	var request struct {
 		ID     string `json:"id"`
@@ -109,9 +109,59 @@ func switchConversation(args json.RawMessage) (any, error) {
 		return nil, err
 	}
 	keep = true
-	relayLogf("session_switch", "from=%s to=%s pane=%s profile=%s outcome=ready ready_ms=%d total_ms=%d",
-		request.ID, request.Target, pane, profile, ready.Duration.Milliseconds(), time.Since(started).Milliseconds())
+	outcome := "ready_parallel"
+	if source.Status != "running" && source.WaitingKind == "" {
+		if err := closeSwitchedSourcePane(source, cwd, profile); err != nil {
+			relayLogf("session_switch", "from=%s to=%s pane=%s outcome=source_close_failed error=%q", request.ID, request.Target, source.TmuxPane, err.Error())
+		} else {
+			outcome = "ready_replaced"
+			if err := archiveSwitchedSource(source, request.Target); err != nil {
+				relayLogf("session_switch", "from=%s to=%s outcome=archive_warning error=%q", request.ID, request.Target, err.Error())
+			}
+		}
+	}
+	relayLogf("session_switch", "from=%s to=%s pane=%s profile=%s outcome=%s ready_ms=%d total_ms=%d",
+		request.ID, request.Target, pane, profile, outcome, ready.Duration.Milliseconds(), time.Since(started).Milliseconds())
 	return map[string]any{"v": 1, "ok": true, "session_id": request.Target, "pane": pane}, nil
+}
+
+func closeSwitchedSourcePane(source attentionEntry, cwd, profile string) error {
+	resolve := filepath.Join(repoRoot(), "scripts", "runtime", "agent-session-resolve.sh")
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "bash", "-c", `
+		source "$1"
+		agent_session_unpin_pane "$2" "$3"
+		if ! tmux kill-pane -t "$2"; then
+			agent_session_pin_pane "$2" "$4" "$5" "$3"
+			exit 1
+		fi
+	`, "session-switch", resolve, source.TmuxPane, cwd, source.SessionID, profile)
+	cmd.Env = append(os.Environ(), "TMUX="+source.TmuxSocket+",0,0")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		return fmt.Errorf("session.switch: close source pane: %w: %s", err, strings.TrimSpace(string(out)))
+	}
+	return nil
+}
+
+func archiveSwitchedSource(source attentionEntry, target string) error {
+	stateScript := filepath.Join(repoRoot(), "scripts", "runtime", "attention-state-lib.sh")
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "bash", "-c", `
+		source "$1"
+		attention_state_evict_session "$2" "$3" "$4" "$6"
+		attention_mark_cleared "$2" "$6" "$4" "$5" "$3"
+	`, "session-switch", stateScript, source.TmuxSocket, source.TmuxSession,
+		target, source.SessionID, source.TmuxPane)
+	cmd.Env = os.Environ()
+	if path := os.Getenv("WEZDECK_ATTENTION_FILE"); path != "" {
+		cmd.Env = append(cmd.Env, "WEZDECK_ATTENTION_STATE_PATH="+path, "WEZTERM_ATTENTION_LOCK_FILE="+path+".lock")
+	}
+	if out, err := cmd.CombinedOutput(); err != nil {
+		return fmt.Errorf("session.switch: archive source: %w: %s", err, strings.TrimSpace(string(out)))
+	}
+	return nil
 }
 
 func codexClearedInSourcePane(source attentionEntry, target string, recent []recentEntry) bool {
