@@ -11,6 +11,8 @@ it('pins one grouped session inside its own repository and restores it on unpin'
     const root = '/fixture/first/shared'
     const other = '/fixture/second/shared'
     const pins = new Map<string, number>()
+    const tags = new Map<string, string[]>()
+    const notes = new Map<string, string>()
     let reject = false
     const row = (id: string, repo: string, index: number) => ({
       id,
@@ -66,6 +68,8 @@ it('pins one grouped session inside its own repository and restores it on unpin'
             sessions: rows.map((session) => ({
               ...session,
               pinned_at: pins.get(session.id),
+              tags: tags.get(session.id),
+              follow_up: notes.get(session.id),
             })),
           })
         if (path === '/api/v1/remote/session.pin') {
@@ -78,6 +82,40 @@ it('pins one grouped session inside its own repository and restores it on unpin'
           else pins.delete(id)
           return reply({ id, pinned_at: pins.get(id) ?? 0 })
         }
+        if (path === '/api/v1/remote/session.tags.update') {
+          const { id, tags: next } = request.postDataJSON() as {
+            id: string
+            tags: string[]
+          }
+          tags.set(id, next)
+          return reply({ id, tags: next })
+        }
+        if (path === '/api/v1/remote/session.follow_up.update') {
+          const { id, follow_up } = request.postDataJSON() as {
+            id: string
+            follow_up: string
+          }
+          notes.set(id, follow_up)
+          return reply({ id, follow_up })
+        }
+        if (path === '/api/v1/remote/session') {
+          const id = new URL(request.url()).searchParams.get('args')
+          const sessionId = id ? (JSON.parse(id) as { id: string }).id : 'first'
+          return reply({
+            ...rows.find((item) => item.id === sessionId),
+            id: sessionId,
+            start: 0,
+            total: 0,
+            messages: [],
+            meta: [],
+            outbox: [],
+            background: [],
+            subagents: [],
+            worktrees: [],
+          })
+        }
+        if (path === '/api/v1/remote/session.skills')
+          return reply({ skills: [] })
         return reply({})
       })
       await page.goto(`${base}/zh/console/sessions`)
@@ -104,6 +142,21 @@ it('pins one grouped session inside its own repository and restores it on unpin'
         `first row focus failed: ${String(error)}; state=${JSON.stringify(state)}; pageErrors=${JSON.stringify(pageErrors)}`,
       )
     }
+    await first.press('Shift+F10')
+    await page.getByTestId('session-row-tags').click()
+    await page.getByRole('button', { name: '待跟进' }).click()
+    await page.getByRole('button', { name: '保存' }).click()
+    await expect.poll(() => tags.get('first')).toEqual(['待跟进'])
+    await first.getByText('待跟进').waitFor()
+    await page.getByTestId('session-tag-filter').click()
+    await page
+      .getByRole('button', { name: /待跟进/ })
+      .last()
+      .click()
+    await expect.poll(() => page.locator('[data-session]').count()).toBe(1)
+    await page.getByTestId('session-tag-filter').click()
+    await page.getByRole('button', { name: '全部会话' }).click()
+    await expect.poll(() => page.locator('[data-session]').count()).toBe(3)
     await first.press('Shift+F10')
     const action = page.getByTestId('session-row-pin')
     await action.waitFor({ timeout: 5_000 })
@@ -140,6 +193,13 @@ it('pins one grouped session inside its own repository and restores it on unpin'
     await section.getByTestId('chat-group-toggle').click()
     await section.locator('[data-group] [data-session="first"]').waitFor()
     expect(await section.getByTestId('chat-group-pinned').count()).toBe(0)
+    await first.click()
+    await page.getByTestId('session-title').click()
+    await page.getByRole('button', { name: '添加跟进备注' }).click()
+    await page.getByRole('textbox', { name: '跟进备注' }).fill('下周复查接口')
+    await page.getByRole('button', { name: '保存' }).click()
+    await expect.poll(() => notes.get('first')).toBe('下周复查接口')
+    await page.getByText('下周复查接口').waitFor()
   } finally {
     await browser.close()
   }

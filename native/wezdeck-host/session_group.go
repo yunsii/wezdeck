@@ -286,12 +286,12 @@ func closeAbandonedSession(id string, originalErr error) (any, error) {
 		return nil, originalErr
 	}
 	entry, ok := active[id]
-	if !ok && !isPendingSessionID(id) && sessionPinsForList(nil)[id] > 0 {
-		if _, path, _, _ := pinnedSessionTranscript(id, recent); path != "" {
+	if !ok && !isPendingSessionID(id) && savedSessionIDs(sessionPinsForList(nil), sessionAnnotationsForList(nil))[id] {
+		if _, path, _, _ := savedSessionTranscript(id, recent); path != "" {
 			if err := markSessionArchived(id, "", ""); err != nil {
 				return nil, err
 			}
-			relayLogf("session_delete", "id=%s outcome=archive_only reason=pinned_history", id)
+			relayLogf("session_delete", "id=%s outcome=archive_only reason=saved_history", id)
 			return map[string]any{"v": 1, "ok": true, "worktree_outcome": "archive_only"}, nil
 		}
 	}

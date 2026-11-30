@@ -57,6 +57,8 @@ import type { SessionCard } from './console-sessions'
 import { useReplyPreviews } from './session-reply-preview'
 import { readDraft, sessionDraftKey, useDraftRevision } from '#/lib/use-draft'
 import { openTerminalWindows } from './terminal-windows'
+import { SessionTagsProvider } from './session-tags-editor'
+import { SessionTagFilter, useSessionTagFilter } from './session-tag-filter'
 
 function useRowsDuringPendingHandoff(
   rows: Array<SessionCard>,
@@ -123,11 +125,20 @@ function ChatSearch() {
   )
 }
 
-function SessionListControls() {
+function SessionListControls({
+  rows,
+  tag,
+  onTag,
+}: {
+  rows: SessionCard[]
+  tag: string
+  onTag: (tag: string) => void
+}) {
   const { t } = useLingui()
   return (
     <>
       <ChatSearch />
+      <SessionTagFilter rows={rows} selected={tag} onSelect={onTag} />
       <Button
         variant="plain"
         size="none"
@@ -247,6 +258,7 @@ export function SessionList({
   const forceLoading = useLoadingDebug('sessions')
   const syncNotice = useForegroundSyncNotice('list')
   const rows = useSessionPinRows(sessions.data?.sessions ?? [])
+  const { selected: tagFilter, select: setTagFilter } = useSessionTagFilter()
   const stableRows = useRowsDuringPendingHandoff(rows, selected)
   const rowsWithReplies = useReplyPreviews(stableRows)
   const creatingJobs = sessions.data?.creating_jobs ?? []
@@ -259,7 +271,11 @@ export function SessionList({
     draft: readDraft(sessionDraftKey(row.id)).trim(),
   }))
   const groups = useStableChatOrder(
-    buildChatGroups(rowsWithDrafts),
+    buildChatGroups(
+      tagFilter
+        ? rowsWithDrafts.filter((row) => row.tags?.includes(tagFilter))
+        : rowsWithDrafts,
+    ),
     sessions.data?.host_epoch,
   )
   const previewLabels = useChatPreviewLabels()
@@ -292,7 +308,7 @@ export function SessionList({
     visibleCreating.length === 0
   const title = <SessionTitle />
   const body = (
-    <>
+    <SessionTagsProvider>
       {sessions.isError ? (
         <p
           role="status"
@@ -308,7 +324,9 @@ export function SessionList({
           <SessionListSkeleton />
         ) : (
           <p className="px-4 py-12 text-center text-caption text-brand-muted">
-            {t`No agent sessions are running.`}
+            {tagFilter
+              ? t`No sessions with this tag.`
+              : t`No agent sessions are running.`}
           </p>
         )
       ) : (
@@ -381,7 +399,7 @@ export function SessionList({
         onOpenChange={setLinksOpen}
         target={linksTarget}
       />
-    </>
+    </SessionTagsProvider>
   )
   if (split)
     return (
@@ -393,7 +411,11 @@ export function SessionList({
           <>
             <div className="flex min-w-0 items-center gap-2">
               {title}
-              <SessionListControls />
+              <SessionListControls
+                rows={rows}
+                tag={tagFilter}
+                onTag={setTagFilter}
+              />
             </div>
             <ForegroundSyncNotice
               kind="list"
@@ -413,7 +435,11 @@ export function SessionList({
       <StickyBar className="session-list-head top-0 mx-0 my-0 border-b border-brand-edge bg-brand-surface/95 px-3 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2 md:static md:border-b-0 md:bg-transparent md:px-3 md:py-2.5 md:shadow-[inset_0_-1px_0_var(--brand-edge)] md:backdrop-blur-none">
         <div className="flex min-w-0 items-center gap-2">
           {title}
-          <SessionListControls />
+          <SessionListControls
+            rows={rows}
+            tag={tagFilter}
+            onTag={setTagFilter}
+          />
         </div>
         <ForegroundSyncNotice
           kind="list"

@@ -20,7 +20,11 @@ import { recordVisit } from '#/lib/session-visits'
 import { visibleDraft } from '#/lib/use-draft'
 import { cn } from '#/lib/utils'
 import { AgentAvatar, agentLabel } from './agent-avatar'
-import { DraftPill } from './session-chat-badges'
+import {
+  DraftPill,
+  UnreadBadge,
+  useSubRowStatusLabel,
+} from './session-chat-badges'
 import { useUnavailableProfile } from './agent-profiles'
 import {
   humanPrompt,
@@ -36,12 +40,13 @@ import { clearable, useClearSession } from './session-clear'
 import type { ChatTone, SessionChat } from './session-chats'
 import { chatTone } from './session-chats'
 import { useChatCollapsed } from './session-collapse'
-import { openSessionRowMenu, SessionPinMenuItem } from './session-pin'
+import { openSessionRowMenu, SessionRowManageItems } from './session-pin'
 import { requestNewSession } from './session-new'
 import { hasEditableGroupName } from './session-order'
 import { useGroupNameEditor } from './session-purpose'
 import { pinGroupLabel, SessionGroupPinCount } from './session-group-pin-count'
 import { SwipeActions } from './session-row-swipe'
+import { SessionTagsInline } from './session-tags-editor'
 
 const menuItemClass =
   'flex cursor-default items-center gap-2 rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-brand-soft'
@@ -55,36 +60,12 @@ const statusToneClass = (tone: ChatTone) =>
     tone === 'idle' && 'text-brand-muted',
   )
 
-function UnreadBadge({ tone, n }: { tone: string; n: number }) {
-  return (
-    <span
-      data-testid="chat-unread"
-      data-tone={tone}
-      className={cn(
-        'inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-meta font-semibold',
-        tone === 'done'
-          ? 'bg-brand-done text-[#0b1a12]'
-          : tone === 'error'
-            ? 'bg-brand-error text-white'
-            : 'bg-brand-waiting text-[#1b1406]',
-      )}
-    >
-      {n}
-    </span>
-  )
-}
-
-function useSubRowStatusLabel(session: SessionCard, tone: ChatTone) {
-  const { t } = useLingui()
-  return session.restart_pending
-    ? t`Restarting…`
-    : {
-        idle: '',
-        running: t`Working`,
-        waiting: t`Waiting on you`,
-        done: t`Done`,
-        error: t`Failed`,
-      }[tone]
+function startSiblingSession(chat: SessionChat, session: SessionCard) {
+  requestNewSession({
+    repo: chat.repoKey,
+    anchor: session.id,
+    group: chat.purpose || chat.title,
+  })
 }
 
 function SessionSubRow({
@@ -131,12 +112,6 @@ function SessionSubRow({
   const deleting = useSessionDeletePending(session.id)
   const canManage = device.state === 'approved' && Boolean(session.tmux_pane)
   const copy = () => copyReference(session.id)
-  const startSibling = () =>
-    requestNewSession({
-      repo: chat.repoKey,
-      anchor: session.id,
-      group: chat.purpose || chat.title,
-    })
   return (
     <SwipeActions
       id={session.id}
@@ -226,6 +201,7 @@ function SessionSubRow({
                   className="flex min-h-5 min-w-0 items-center justify-between gap-2 text-caption leading-5 text-brand-muted"
                 >
                   <span className="flex min-w-0 items-center gap-1.5">
+                    <SessionTagsInline tags={session.tags} />
                     {statusLabel ? (
                       <span className={cn('shrink-0', statusToneClass(tone))}>
                         {statusLabel}
@@ -267,13 +243,16 @@ function SessionSubRow({
                 </ContextMenu.Item>
               ) : null}
               {device.state === 'approved' ? (
-                <SessionPinMenuItem row={session} className={menuItemClass} />
+                <SessionRowManageItems
+                  row={session}
+                  className={menuItemClass}
+                />
               ) : null}
               {canManage ? (
                 <>
                   <ContextMenu.Item
                     className={menuItemClass}
-                    onClick={startSibling}
+                    onClick={() => startSiblingSession(chat, session)}
                   >
                     <Plus size={14} aria-hidden />
                     {t`New session in this group`}
@@ -402,6 +381,7 @@ export function ChatGroupRow({
         </span>
         <span className="flex min-w-0 items-center justify-between gap-2 text-caption leading-5">
           <span className="flex min-w-0 items-center gap-1.5">
+            <SessionTagsInline tags={chat.focus.tags} />
             {hasDraft ? <DraftPill /> : null}
             <span
               data-testid="chat-preview"

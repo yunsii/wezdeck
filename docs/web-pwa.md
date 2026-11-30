@@ -67,6 +67,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    the list. Returning from a session detail has no View Transition snapshot: even a fresh list scroller can inherit the detail's offset through a snapshot. The shell restores the saved list position, or starts at the top after a detail reload, and
    suppresses scroll anchoring during return; touch ends the correction. On phone entry, the outgoing list snapshot keeps its captured size at the top-left: hiding the bottom tab bar makes the detail page taller, and stretching the snapshot made rows dip before the push.
    Icon-prefixed row menu (right-click / long-press): 复制引用 / 新一轮 / 标为已读;
+   the same menu and 会话信息 manage host-synced user tags (up to eight per session; first two visible in the list). 会话信息 also stores a follow-up note, and the list top bar filters by tag. Tags do not affect pin order.
    phone swipe left → 标为已读, right → 新一轮 or 复制引用. The + beside the
    filter (`c` / `Ctrl+N`) enters `/console/sessions/new` (centered `max-w-2xl` workbench: side-by-side repo & agent above a unified prompt box; searchable picker sheet on phones, trigger-width selects when wide);
    sending starts the async job and replaces the URL with `/console/sessions/job-<id>`

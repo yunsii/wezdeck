@@ -7,6 +7,8 @@ import type { BgTask } from './session-background'
 export type SessionCard = {
   id: string
   pinned_at?: number
+  tags?: string[]
+  follow_up?: string
   agent: string
   name: string
   /** Auto or /rename title from Claude aiTitle / Grok summary. */

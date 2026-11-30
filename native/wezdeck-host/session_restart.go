@@ -95,6 +95,7 @@ func restartSession(args json.RawMessage) (any, error) {
 	if id := result["session_id"]; id != "" {
 		if a.Fresh {
 			carryRestartPin(a.ID, id)
+			carryRestartAnnotation(a.ID, id)
 		}
 		reply["session_id"] = id
 	}

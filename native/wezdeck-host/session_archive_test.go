@@ -21,7 +21,8 @@ func TestArchivedCodexSessionWithNoAgentPane(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, id := range []string{"tracked", "untracked"} {
-		content := `{"type":"response_item","payload":{"type":"message","role":"assistant","content":[{"text":"done"}]}}` + "\n"
+		content := fmt.Sprintf(`{"type":"session_meta","payload":{"cwd":%q}}`, dir) + "\n" +
+			`{"type":"response_item","payload":{"type":"message","role":"assistant","content":[{"text":"done"}]}}` + "\n"
 		if err := os.WriteFile(filepath.Join(transcripts, "rollout-2026-11-26T09-49-10-"+id+".jsonl"), []byte(content), 0600); err != nil {
 			t.Fatal(err)
 		}
@@ -78,6 +79,22 @@ func TestArchivedCodexSessionWithNoAgentPane(t *testing.T) {
 	list, err = listSessionsFor(true)
 	if err != nil || len(list.(map[string]any)["sessions"].([]sessionCard)) != 0 {
 		t.Fatalf("old archive must leave the list: %#v %v", list, err)
+	}
+	if err := saveSessionAnnotations(sessionAnnotationsPath(), map[string]sessionAnnotation{
+		"tracked": {Tags: []string{"待跟进"}, FollowUp: "下周复查"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	list, err = listSessionsFor(true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	saved := list.(map[string]any)["sessions"].([]sessionCard)
+	if len(saved) != 1 || saved[0].ID != "tracked" || saved[0].FollowUp != "下周复查" || len(saved[0].Tags) != 1 {
+		t.Fatalf("annotated archive missing from list: %#v", saved)
+	}
+	if _, err := sessionDetail(args); err != nil {
+		t.Fatalf("annotated archive detail: %v", err)
 	}
 	if reply := dispatch(request{Version: 2, Domain: "remote", Action: "session", Payload: args}); !reply.OK {
 		t.Fatalf("direct read of old archive: %s", reply.Error)

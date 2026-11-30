@@ -365,6 +365,12 @@ export const capabilityGroups: Array<CapabilityGroup> = [
         'After confirmation, remove an unused checkout while keeping its branch and conversations',
       ),
       c('session.pin', '在仓库内管理会话置顶', 'Manage session pins per repo'),
+      c('session.tags.update', '管理会话标签', 'Manage session tags'),
+      c(
+        'session.follow_up.update',
+        '记录会话跟进备注',
+        'Record session follow-up notes',
+      ),
       c(
         'session.delete',
         '停止并删除一条会话，检查是否可回收空工作树',

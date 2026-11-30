@@ -6,7 +6,7 @@ import {
   useMutationState,
   useQueryClient,
 } from '@tanstack/react-query'
-import { Pin, PinOff } from 'lucide-react'
+import { Pin, PinOff, Tags } from 'lucide-react'
 import type { KeyboardEvent } from 'react'
 import { toast } from 'sonner'
 
@@ -14,6 +14,7 @@ import { trace } from '#/lib/client-trace'
 import { hostWrite } from '#/lib/runtime-client'
 import type { SessionCard } from './session-card'
 import type { SessionsReply } from './session-delete-state'
+import { useOpenSessionTags } from './session-tags-editor'
 
 const pinAction = 'session.pin'
 const sessionsKey = ['remote', 'sessions']
@@ -113,5 +114,41 @@ export function SessionPinMenuItem({
       )}
       {pinned ? t`Unpin session` : t`Pin in this repository`}
     </ContextMenu.Item>
+  )
+}
+
+export function SessionTagsMenuItem({
+  row,
+  className,
+}: {
+  row: SessionCard
+  className: string
+}) {
+  const { t } = useLingui()
+  const open = useOpenSessionTags()
+  return (
+    <ContextMenu.Item
+      className={className}
+      data-testid="session-row-tags"
+      onClick={() => open(row)}
+    >
+      <Tags size={14} aria-hidden />
+      {t`Manage tags`}
+    </ContextMenu.Item>
+  )
+}
+
+export function SessionRowManageItems({
+  row,
+  className,
+}: {
+  row: SessionCard
+  className: string
+}) {
+  return (
+    <>
+      <SessionPinMenuItem row={row} className={className} />
+      <SessionTagsMenuItem row={row} className={className} />
+    </>
   )
 }

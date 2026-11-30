@@ -504,11 +504,15 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 		listed[c.ID] = true
 	}
 	pins := sessionPinsForList(nil)
-	cards = appendPinnedHistory(cards, pins, recent, listed, closed, aliases)
+	annotations := sessionAnnotationsForList(nil)
+	cards = appendSavedHistory(cards, pins, annotations, recent, listed, closed, aliases)
 	redirects := sessionRedirectsFromSnap(recent, entries, paneSnap, listed)
 	pins = resolvePendingSessionPins(pins, redirects)
+	annotations = sessionAnnotationsForList(redirects)
 	for i := range cards {
 		cards[i].PinnedAt = pins[cards[i].ID]
+		cards[i].Tags = annotations[cards[i].ID].Tags
+		cards[i].FollowUp = annotations[cards[i].ID].FollowUp
 	}
 	// newest conversation activity first
 	sort.Slice(cards, func(i, j int) bool { return cards[i].TS > cards[j].TS })
@@ -572,7 +576,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 	interrupted := false
 	readOnly := false
 	if !ok {
-		e, path, agent, cwd = pinnedHistoryDetail(a.ID, recent)
+		e, path, agent, cwd = savedHistoryDetail(a.ID, recent)
 		readOnly = path != ""
 	}
 	if !ok && !readOnly {

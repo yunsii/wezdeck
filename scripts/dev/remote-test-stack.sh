@@ -116,6 +116,7 @@ start_relay() {
     WEZDECK_AGENT_PROFILE_SETTINGS_DIR="$STATE/agent-profiles" \
     WEZDECK_ACCESS_LEDGER="$STATE/access-ledger.json" \
     WEZDECK_SESSION_PINS="$STATE/session-pins.json" \
+    WEZDECK_SESSION_ANNOTATIONS="$STATE/session-annotations.json" \
     WEZDECK_SENT_MESSAGES="$STATE/sent-messages.json" \
     WEZDECK_DEFERRED_MESSAGES="$STATE/deferred-messages.json" \
     WEZDECK_HABIT_SNAPSHOT_DIR="$STATE/habit-weekly" \

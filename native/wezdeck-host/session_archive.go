@@ -82,8 +82,8 @@ func restoredShellCard(r recentEntry, path, agent, cwd string) sessionCard {
 	}
 }
 
-// A persisted pin keeps its transcript reachable after the attention archive expires.
-func pinnedSessionTranscript(id string, recent []recentEntry) (recentEntry, string, string, string) {
+// Saved session metadata keeps its transcript reachable after the attention archive expires.
+func savedSessionTranscript(id string, recent []recentEntry) (recentEntry, string, string, string) {
 	if !sessionIDPattern.MatchString(id) || isPendingSessionID(id) {
 		return recentEntry{}, "", "", ""
 	}
@@ -100,12 +100,27 @@ func pinnedSessionTranscript(id string, recent []recentEntry) (recentEntry, stri
 	return recentEntry{attentionEntry: attentionEntry{SessionID: id}}, path, agent, cwd
 }
 
-func appendPinnedHistory(cards []sessionCard, pins map[string]int64, recent []recentEntry, listed, closed map[string]bool, aliases map[string]string) []sessionCard {
+func savedSessionIDs(pins map[string]int64, annotations map[string]sessionAnnotation) map[string]bool {
+	ids := map[string]bool{}
 	for id, at := range pins {
-		if at <= 0 || listed[id] || closed[id] || isPendingSessionID(id) {
+		if at > 0 {
+			ids[id] = true
+		}
+	}
+	for id, value := range annotations {
+		if len(value.Tags) > 0 || value.FollowUp != "" {
+			ids[id] = true
+		}
+	}
+	return ids
+}
+
+func appendSavedHistory(cards []sessionCard, pins map[string]int64, annotations map[string]sessionAnnotation, recent []recentEntry, listed, closed map[string]bool, aliases map[string]string) []sessionCard {
+	for id := range savedSessionIDs(pins, annotations) {
+		if listed[id] || closed[id] || isPendingSessionID(id) {
 			continue
 		}
-		r, path, agent, cwd := pinnedSessionTranscript(id, recent)
+		r, path, agent, cwd := savedSessionTranscript(id, recent)
 		if path == "" {
 			continue
 		}
@@ -117,11 +132,11 @@ func appendPinnedHistory(cards []sessionCard, pins map[string]int64, recent []re
 	return cards
 }
 
-func pinnedHistoryDetail(id string, recent []recentEntry) (attentionEntry, string, string, string) {
-	if isPendingSessionID(id) || sessionPinsForList(nil)[id] <= 0 {
+func savedHistoryDetail(id string, recent []recentEntry) (attentionEntry, string, string, string) {
+	if isPendingSessionID(id) || !savedSessionIDs(sessionPinsForList(nil), sessionAnnotationsForList(nil))[id] {
 		return attentionEntry{}, "", "", ""
 	}
-	r, path, agent, cwd := pinnedSessionTranscript(id, recent)
+	r, path, agent, cwd := savedSessionTranscript(id, recent)
 	entry := r.attentionEntry.asReadOnly()
 	entry.TmuxPane = ""
 	return entry, path, agent, cwd

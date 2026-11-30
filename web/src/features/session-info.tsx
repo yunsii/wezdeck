@@ -41,6 +41,8 @@ import { useStatusText } from './session-status-text'
 import { SessionTitleHistorySection } from './session-title-history'
 import { SessionDocumentsSection } from './host-file-context'
 import { WorktreeManager } from './session-worktree-manager'
+import { SessionTagsEditor, SessionTagsInline } from './session-tags-editor'
+import { SessionFollowUp } from './session-follow-up'
 
 export { metaValue }
 export type { MetaGroup } from './session-info-meta'
@@ -257,6 +259,7 @@ export function SessionInfo({
   const { ask: deleteSession, confirmation } = useDeleteSession()
   const device = useDeviceState()
   const [linksOpen, setLinksOpen] = useState(false)
+  const [tagsOpen, setTagsOpen] = useState(false)
   const cwd = metaValue(data, 'cwd')
   const linksTarget = sessionLinksTarget(data, card)
   useFocusKey(data.focus)
@@ -295,6 +298,21 @@ export function SessionInfo({
         <div className="grid gap-3 px-3 pb-2">
           <SessionInfoHeader data={data} profile={card?.agent_profile} />
 
+          <div className="flex min-h-9 items-center justify-between gap-2">
+            <SessionTagsInline tags={card?.tags} />
+            {card && device.state === 'approved' ? (
+              <Button
+                type="button"
+                variant="plain"
+                size="none"
+                onClick={() => setTagsOpen(true)}
+                className="shrink-0 rounded-md px-2 py-1 text-meta font-medium text-brand-muted hover:bg-brand-soft"
+              >
+                {t`Manage tags`}
+              </Button>
+            ) : null}
+          </div>
+
           <SessionInfoQuickActions
             pane={card?.tmux_pane}
             data={data}
@@ -313,6 +331,8 @@ export function SessionInfo({
             status={data.status}
             waitingKind={data.waiting_kind}
           />
+
+          <SessionFollowUp row={card} canEdit={device.state === 'approved'} />
 
           {overviewRows.length ? (
             <section className="grid gap-1">
@@ -436,6 +456,9 @@ export function SessionInfo({
         onOpenChange={setLinksOpen}
         target={linksTarget}
       />
+      {card && tagsOpen ? (
+        <SessionTagsEditor row={card} open onOpenChange={setTagsOpen} />
+      ) : null}
     </>
   )
 }

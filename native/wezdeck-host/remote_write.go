@@ -122,6 +122,10 @@ func runWriteAction(action string, args json.RawMessage, via, device string, log
 		result, err = setRepoAgentProfile(args)
 	case "session.pin":
 		result, err = writeSessionPin(args)
+	case "session.tags.update":
+		result, err = writeSessionTags(args)
+	case "session.follow_up.update":
+		result, err = writeSessionFollowUp(args)
 	case "session.delete":
 		result, err = deleteGroupedSession(args)
 	case "session.restart":

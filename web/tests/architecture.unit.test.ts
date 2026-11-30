@@ -144,7 +144,7 @@ describe('architecture page: capabilities match the source', () => {
         remote.indexOf('{', start),
         remote.indexOf('};', start),
       )
-      return new Set([...block.matchAll(/"([a-z.]+)"/g)].map((m) => m[1]))
+      return new Set([...block.matchAll(/"([a-z._]+)"/g)].map((m) => m[1]))
     }
     // plus the bridge's local-only actions (remote.devices,
     // remote.device.approve / revoke): neither relay reads nor writes

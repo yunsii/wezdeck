@@ -22,9 +22,10 @@ import { chatTone } from './session-chats'
 import { clearable, useClearSession } from './session-clear'
 import { useDeleteSession } from './session-delete'
 import { useSessionDeletePending } from './session-delete-state'
-import { openSessionRowMenu, SessionPinMenuItem } from './session-pin'
+import { openSessionRowMenu, SessionRowManageItems } from './session-pin'
 import { requestNewSession } from './session-new'
 import { SwipeActions } from './session-row-swipe'
+import { SessionTagsInline } from './session-tags-editor'
 
 const menuItemClass =
   'flex cursor-default items-center gap-2 rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-brand-soft'
@@ -137,6 +138,7 @@ export function ChatRow({
               </span>
               <span className="flex min-w-0 items-center justify-between gap-2 text-caption leading-5">
                 <span className="flex min-w-0 items-center gap-1.5">
+                  <SessionTagsInline tags={row.tags} />
                   {visibleDraft(row.id, selectedId, row.draft ?? '') ? (
                     <span
                       data-testid="chat-draft"
@@ -196,7 +198,7 @@ export function ChatRow({
                 {t`Copy reference`}
               </ContextMenu.Item>
               {device.state === 'approved' ? (
-                <SessionPinMenuItem row={row} className={menuItemClass} />
+                <SessionRowManageItems row={row} className={menuItemClass} />
               ) : null}
               {canManage ? (
                 <>
