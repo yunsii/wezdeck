@@ -3,12 +3,31 @@
 // covers: web/src/features/skill-complete.ts
 // covers: web/src/features/console-interactions-skills.tsx
 import { chromium } from '@playwright/test'
-import type { Browser, Page } from '@playwright/test'
+import type { Browser, Locator, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // 交互调试 › 能力与 / 补全 (sample data): the 能力 chip opens the sheet by
 // origin, a tap drafts the skill; typing / completes from the keyboard.
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
+
+const memberRowLayout = (row: Locator) =>
+  row.evaluate((el) => {
+    const name = el.querySelector('[data-contact-name]')!
+    const email = el.querySelector('[data-contact-email]')!
+    const bounds = el.getBoundingClientRect()
+    const parts = [
+      ...el.querySelectorAll(
+        '[data-contact-name], [data-contact-default-name], [data-contact-department], [data-contact-email]',
+      ),
+    ].map((part) => part.getBoundingClientRect())
+    return {
+      nameY: name.getBoundingClientRect().y,
+      emailY: email.getBoundingClientRect().y,
+      overflow: el.scrollWidth > el.clientWidth + 1,
+      topGap: Math.min(...parts.map((part) => part.top)) - bounds.top,
+      bottomGap: bounds.bottom - Math.max(...parts.map((part) => part.bottom)),
+    }
+  })
 
 describe('Skills and / completion', () => {
   let browser: Browser
@@ -127,25 +146,19 @@ describe('Skills and / completion', () => {
       await list.evaluate((el) => {
         el.parentElement!.style.width = '600px'
       })
-      const layout = () =>
-        row.evaluate((el) => {
-          const name = el.querySelector('[data-contact-name]')!
-          const email = el.querySelector('[data-contact-email]')!
-          return {
-            nameY: name.getBoundingClientRect().y,
-            emailY: email.getBoundingClientRect().y,
-            overflow: el.scrollWidth > el.clientWidth + 1,
-          }
-        })
-      const wideLayout = await layout()
+      const wideLayout = await memberRowLayout(row)
       expect(Math.abs(wideLayout.nameY - wideLayout.emailY)).toBeLessThan(2)
       expect(wideLayout.overflow).toBe(false)
+      expect(Math.abs(wideLayout.topGap - wideLayout.bottomGap)).toBeLessThan(2)
       await list.evaluate((el) => {
         el.parentElement!.style.width = '220px'
       })
-      const narrowLayout = await layout()
+      const narrowLayout = await memberRowLayout(row)
       expect(narrowLayout.emailY).toBeGreaterThan(narrowLayout.nameY)
       expect(narrowLayout.overflow).toBe(false)
+      expect(
+        Math.abs(narrowLayout.topGap - narrowLayout.bottomGap),
+      ).toBeLessThan(2)
     } finally {
       await wide.close()
     }
