@@ -20,6 +20,7 @@ import { recordVisit } from '#/lib/session-visits'
 import { visibleDraft } from '#/lib/use-draft'
 import { cn } from '#/lib/utils'
 import { AgentAvatar, agentLabel } from './agent-avatar'
+import { DraftPill } from './session-chat-badges'
 import { useUnavailableProfile } from './agent-profiles'
 import {
   humanPrompt,
@@ -39,6 +40,7 @@ import { openSessionRowMenu, SessionPinMenuItem } from './session-pin'
 import { requestNewSession } from './session-new'
 import { hasEditableGroupName } from './session-order'
 import { useGroupNameEditor } from './session-purpose'
+import { pinGroupLabel, SessionGroupPinCount } from './session-group-pin-count'
 import { SwipeActions } from './session-row-swipe'
 
 const menuItemClass =
@@ -52,18 +54,6 @@ const statusToneClass = (tone: ChatTone) =>
     tone === 'running' && 'text-brand-running',
     tone === 'idle' && 'text-brand-muted',
   )
-
-function DraftPill() {
-  const { t } = useLingui()
-  return (
-    <span
-      data-testid="chat-draft"
-      className="inline-flex shrink-0 items-center rounded bg-brand-waiting/15 px-1.5 py-0.5 text-meta leading-none font-semibold text-brand-waiting"
-    >
-      {t`Draft`}
-    </span>
-  )
-}
 
 function UnreadBadge({ tone, n }: { tone: string; n: number }) {
   return (
@@ -343,6 +333,11 @@ export function ChatGroupRow({
   const anchor = chat.sessions.find((session) => session.tmux_pane)
   const [collapsed, toggle] = useChatCollapsed(chat.key)
   const groupLabel = chat.purpose || chat.title
+  const groupAriaLabel = pinGroupLabel(
+    groupLabel,
+    chat.pinnedCount,
+    t`Pinned session`,
+  )
   const focusTone = chatTone(chat.focus)
   const focusUnavailable = useUnavailableProfile(chat.focus.agent_profile)
   const tone = chat.sessions.some((session) => chatTone(session) === 'waiting')
@@ -362,7 +357,7 @@ export function ChatGroupRow({
       data-chat={chat.key}
       aria-expanded={false}
       title={t`Expand sessions`}
-      aria-label={groupLabel}
+      aria-label={groupAriaLabel}
       onClick={toggle}
       className="list-row flex min-h-16 w-full min-w-0 select-none items-center gap-3 px-3 py-2 text-left"
     >
@@ -399,6 +394,7 @@ export function ChatGroupRow({
             <span className="shrink-0 text-meta text-brand-label tabular-nums">
               · {chat.sessions.length}
             </span>
+            <SessionGroupPinCount count={chat.pinnedCount} />
           </span>
           <span className="shrink-0 text-meta text-brand-label tabular-nums">
             {timeOf(chat.focus.ts || chat.activity)}
@@ -428,7 +424,7 @@ export function ChatGroupRow({
       data-chat={chat.key}
       aria-expanded={true}
       title={t`Collapse sessions`}
-      aria-label={groupLabel}
+      aria-label={groupAriaLabel}
       onClick={toggle}
       className="flex min-h-8 w-full min-w-0 select-none items-center gap-1.5 px-3 py-1.5 text-left text-caption leading-5 text-brand-muted transition-colors hover:bg-brand-soft"
     >
@@ -442,6 +438,7 @@ export function ChatGroupRow({
       <span className="shrink-0 text-meta text-brand-label tabular-nums">
         {chat.sessions.length}
       </span>
+      <SessionGroupPinCount count={chat.pinnedCount} />
     </Button>
   )
   const canStart = Boolean(anchor) && device.state === 'approved'

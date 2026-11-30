@@ -125,6 +125,7 @@ export type SessionChat = {
   sessions: Array<SessionCard>
   /** Keep the workspace group when some members are pinned above it. */
   grouped?: boolean
+  pinnedCount?: number
   /** the session the row preview / open target uses */
   focus: SessionCard
   unread: number
@@ -305,6 +306,7 @@ export function promoteSessionPins(
         focus,
         unread: remaining.filter(needsYou).length,
         grouped: chat.sessions.length > 1,
+        pinnedCount: chat.sessions.length - remaining.length,
       })
     }
   }

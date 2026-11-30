@@ -115,7 +115,13 @@ it('pins one grouped session inside its own repository and restores it on unpin'
     expect(
       await page.locator(`[data-repo-key="${other}"] [data-pinned]`).count(),
     ).toBe(0)
+    await expect
+      .poll(() => section.getByTestId('chat-group-pinned').textContent())
+      .toBe('1')
     await section.getByTestId('chat-group-toggle').click()
+    expect(await section.getByTestId('chat-group-pinned').textContent()).toBe(
+      '1',
+    )
     expect(await section.locator('[data-session="second"]').count()).toBe(0)
     expect(await first.isVisible()).toBe(true)
     await expect.poll(() => pins.has('first')).toBe(true)
@@ -133,6 +139,7 @@ it('pins one grouped session inside its own repository and restores it on unpin'
     await expect.poll(() => pins.has('first')).toBe(false)
     await section.getByTestId('chat-group-toggle').click()
     await section.locator('[data-group] [data-session="first"]').waitFor()
+    expect(await section.getByTestId('chat-group-pinned').count()).toBe(0)
   } finally {
     await browser.close()
   }
