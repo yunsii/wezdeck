@@ -25,7 +25,7 @@ import { useSessionDeletePending } from './session-delete-state'
 import { openSessionRowMenu, SessionRowManageItems } from './session-pin'
 import { requestNewSession } from './session-new'
 import { SwipeActions } from './session-row-swipe'
-import { SessionTagsInline } from './session-tags-editor'
+import { SessionTagsSlot } from './session-tags-editor'
 
 const menuItemClass =
   'flex cursor-default items-center gap-2 rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-brand-soft'
@@ -106,18 +106,18 @@ export function ChatRow({
             onFocus={warm}
             onKeyDown={openSessionRowMenu}
             className={cn(
-              'list-row flex min-h-16 items-center gap-3 px-3 py-2',
+              'list-row flex h-20 items-center gap-3 px-3 py-1',
               selected && 'row-selected',
             )}
           >
             <AgentAvatar
               agent={row.agent}
               profile={row.agent_profile}
-              size={40}
+              size={48}
               tone={tone}
               unavailable={unavailable ? (unavailable.note ?? '') : undefined}
             />
-            <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-0.5">
+            <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[24px_20px_22px] gap-0.5">
               <span className="flex items-baseline justify-between gap-2">
                 <span
                   data-testid="chat-title"
@@ -138,7 +138,6 @@ export function ChatRow({
               </span>
               <span className="flex min-w-0 items-center justify-between gap-2 text-caption leading-5">
                 <span className="flex min-w-0 items-center gap-1.5">
-                  <SessionTagsInline tags={row.tags} />
                   {visibleDraft(row.id, selectedId, row.draft ?? '') ? (
                     <span
                       data-testid="chat-draft"
@@ -179,6 +178,7 @@ export function ChatRow({
                   </span>
                 ) : null}
               </span>
+              <SessionTagsSlot tags={row.tags} />
             </span>
           </Link>
         </ContextMenu.Trigger>

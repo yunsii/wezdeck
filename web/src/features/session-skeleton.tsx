@@ -29,9 +29,9 @@ export function SessionListSkeleton() {
             {[0.58, 0.42, 0.5].map((width, index) => (
               <li
                 key={width}
-                className="flex min-h-16 items-center gap-3 px-3 py-2"
+                className="flex h-20 items-center gap-3 px-3 py-1"
               >
-                <div className="size-10 shrink-0 rounded-full bg-brand-deck" />
+                <div className="size-12 shrink-0 rounded-full bg-brand-deck" />
                 <div className="grid min-w-0 flex-1 gap-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <div

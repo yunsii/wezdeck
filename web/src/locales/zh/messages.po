@@ -673,7 +673,7 @@ msgstr "已获批。这台设备可以查看电脑上的会话和工单、发消
 msgid "Archive “{title}”? This closes its Agent pane and keeps the worktree. The conversation remains searchable for up to 30 days while its transcript exists."
 msgstr "归档“{title}”？这会关闭 Agent 窗格并保留工作树。只要对话记录仍在，30 天内可通过搜索恢复。"
 
-#: src/features/session-chat-group.tsx:269
+#: src/features/session-chat-group.tsx:270
 #: src/features/session-chat-row.tsx:227
 #: src/features/session-delete.tsx:119
 #: src/features/session-info.tsx:433
@@ -1190,7 +1190,7 @@ msgstr "折叠子工单"
 msgid "Collapse message editor"
 msgstr "收起编辑器"
 
-#: src/features/session-chat-group.tsx:406
+#: src/features/session-chat-group.tsx:407
 msgid "Collapse sessions"
 msgstr "折叠会话列表"
 
@@ -1485,7 +1485,7 @@ msgstr "复制引用"
 #: src/features/me-agents.tsx:90
 #: src/features/me-agents.tsx:91
 #: src/features/session-chat-group.tsx:121
-#: src/features/session-chat-group.tsx:234
+#: src/features/session-chat-group.tsx:235
 #: src/features/session-chat-row.tsx:70
 #: src/features/session-chat-row.tsx:198
 #: src/features/session-info-actions.tsx:121
@@ -1928,7 +1928,7 @@ msgid "done {when}"
 msgstr "{when} 完成"
 
 #: src/features/session-chat-badges.tsx:13
-#: src/features/session-chat-row.tsx:147
+#: src/features/session-chat-row.tsx:146
 #: src/features/ticket-keys.tsx:384
 msgid "Draft"
 msgstr "草稿"
@@ -1953,8 +1953,8 @@ msgstr "回填编辑"
 msgid "Edit and resend"
 msgstr "修改重发"
 
-#: src/features/session-chat-group.tsx:242
-#: src/features/session-chat-group.tsx:440
+#: src/features/session-chat-group.tsx:243
+#: src/features/session-chat-group.tsx:441
 #: src/features/session-purpose.tsx:59
 msgid "Edit group name"
 msgstr "修改组名"
@@ -2112,7 +2112,7 @@ msgstr "展开子工单"
 msgid "Expand message editor"
 msgstr "展开编辑器"
 
-#: src/features/session-chat-group.tsx:338
+#: src/features/session-chat-group.tsx:339
 msgid "Expand sessions"
 msgstr "展开会话列表"
 
@@ -2942,7 +2942,7 @@ msgid "Manual fields"
 msgstr "手动填写"
 
 #: src/features/session-chat-group.tsx:129
-#: src/features/session-chat-group.tsx:280
+#: src/features/session-chat-group.tsx:281
 #: src/features/session-chat-row.tsx:78
 #: src/features/session-chat-row.tsx:238
 #: src/features/session-clear.tsx:147
@@ -3130,7 +3130,7 @@ msgstr "换行"
 
 #: src/features/repo-section-header.tsx:79
 #: src/features/sent-history-row.tsx:116
-#: src/features/session-chat-group.tsx:188
+#: src/features/session-chat-group.tsx:187
 #: src/features/session-list.tsx:204
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:428
@@ -3151,8 +3151,8 @@ msgstr "新会话（c）"
 msgid "New session group"
 msgstr "新会话组"
 
-#: src/features/session-chat-group.tsx:258
-#: src/features/session-chat-group.tsx:455
+#: src/features/session-chat-group.tsx:259
+#: src/features/session-chat-group.tsx:456
 #: src/features/session-chat-row.tsx:216
 #: src/features/session-info.tsx:407
 #: src/features/session-new-header.tsx:35
@@ -3891,7 +3891,7 @@ msgstr "选一个旧会话"
 msgid "Pin in this repository"
 msgstr "在此仓库置顶"
 
-#: src/features/session-chat-group.tsx:318
+#: src/features/session-chat-group.tsx:319
 #: src/features/session-chat-row.tsx:134
 #: src/features/session-group-pin-count.tsx:19
 msgid "Pinned session"

@@ -216,13 +216,13 @@ function CreatingSessionsList({
                 replace={replace}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'list-row flex min-h-16 items-center gap-3 px-3 py-2',
+                  'list-row flex h-20 items-center gap-3 px-3 py-1',
                   active && 'row-selected',
                 )}
               >
                 <AgentAvatar
                   profile={job.agent_profile}
-                  size={40}
+                  size={48}
                   tone={tone}
                 />
                 <span className="grid min-w-0 flex-1 gap-0.5">

@@ -46,7 +46,7 @@ import { hasEditableGroupName } from './session-order'
 import { useGroupNameEditor } from './session-purpose'
 import { pinGroupLabel, SessionGroupPinCount } from './session-group-pin-count'
 import { SwipeActions } from './session-row-swipe'
-import { SessionTagsInline } from './session-tags-editor'
+import { SessionTagsSlot } from './session-tags-editor'
 
 const menuItemClass =
   'flex cursor-default items-center gap-2 rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-brand-soft'
@@ -159,19 +159,18 @@ function SessionSubRow({
             onFocus={warm}
             onKeyDown={openSessionRowMenu}
             className={cn(
-              'list-row flex items-center gap-3 pr-3 pl-7 py-2',
-              compact ? 'min-h-14' : 'min-h-16',
+              'list-row flex h-20 items-center gap-3 pr-3 pl-7 py-1',
               selected && 'row-selected',
             )}
           >
             <AgentAvatar
               agent={session.agent}
               profile={session.agent_profile}
-              size={36}
+              size={40}
               tone={tone}
               unavailable={unavailable ? (unavailable.note ?? '') : undefined}
             />
-            <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-0.5">
+            <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[24px_20px_22px] gap-0.5">
               <span className="flex items-baseline justify-between gap-2">
                 <span
                   data-testid="chat-title"
@@ -201,7 +200,6 @@ function SessionSubRow({
                   className="flex min-h-5 min-w-0 items-center justify-between gap-2 text-caption leading-5 text-brand-muted"
                 >
                   <span className="flex min-w-0 items-center gap-1.5">
-                    <SessionTagsInline tags={session.tags} />
                     {statusLabel ? (
                       <span className={cn('shrink-0', statusToneClass(tone))}>
                         {statusLabel}
@@ -214,7 +212,10 @@ function SessionSubRow({
                     <UnreadBadge tone={tone} n={1} />
                   ) : null}
                 </span>
-              ) : null}
+              ) : (
+                <span aria-hidden className="h-5" />
+              )}
+              <SessionTagsSlot tags={session.tags} />
             </span>
           </Link>
         </ContextMenu.Trigger>
@@ -338,18 +339,18 @@ export function ChatGroupRow({
       title={t`Expand sessions`}
       aria-label={groupAriaLabel}
       onClick={toggle}
-      className="list-row flex min-h-16 w-full min-w-0 select-none items-center gap-3 px-3 py-2 text-left"
+      className="list-row flex h-20 w-full min-w-0 select-none items-center gap-3 px-3 py-1 text-left"
     >
       <AgentAvatar
         agent={chat.focus.agent}
         profile={chat.focus.agent_profile}
-        size={40}
+        size={48}
         tone={focusTone}
         unavailable={
           focusUnavailable ? (focusUnavailable.note ?? '') : undefined
         }
       />
-      <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-0.5">
+      <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[24px_20px_22px] gap-0.5">
         <span className="flex items-baseline justify-between gap-2">
           <span className="flex min-w-0 items-center gap-1">
             <ChevronRight
@@ -381,7 +382,6 @@ export function ChatGroupRow({
         </span>
         <span className="flex min-w-0 items-center justify-between gap-2 text-caption leading-5">
           <span className="flex min-w-0 items-center gap-1.5">
-            <SessionTagsInline tags={chat.focus.tags} />
             {hasDraft ? <DraftPill /> : null}
             <span
               data-testid="chat-preview"
@@ -393,6 +393,7 @@ export function ChatGroupRow({
           </span>
           {chat.unread > 0 ? <UnreadBadge tone={tone} n={chat.unread} /> : null}
         </span>
+        <SessionTagsSlot tags={chat.focus.tags} />
       </span>
     </Button>
   ) : (

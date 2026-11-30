@@ -673,7 +673,7 @@ msgstr "Approved. This device can read the host's sessions and tickets, send mes
 msgid "Archive “{title}”? This closes its Agent pane and keeps the worktree. The conversation remains searchable for up to 30 days while its transcript exists."
 msgstr "Archive “{title}”? This closes its Agent pane and keeps the worktree. The conversation remains searchable for up to 30 days while its transcript exists."
 
-#: src/features/session-chat-group.tsx:269
+#: src/features/session-chat-group.tsx:270
 #: src/features/session-chat-row.tsx:227
 #: src/features/session-delete.tsx:119
 #: src/features/session-info.tsx:433
@@ -1190,7 +1190,7 @@ msgstr "Collapse child tickets"
 msgid "Collapse message editor"
 msgstr "Collapse message editor"
 
-#: src/features/session-chat-group.tsx:406
+#: src/features/session-chat-group.tsx:407
 msgid "Collapse sessions"
 msgstr "Collapse sessions"
 
@@ -1485,7 +1485,7 @@ msgstr "Copy ref"
 #: src/features/me-agents.tsx:90
 #: src/features/me-agents.tsx:91
 #: src/features/session-chat-group.tsx:121
-#: src/features/session-chat-group.tsx:234
+#: src/features/session-chat-group.tsx:235
 #: src/features/session-chat-row.tsx:70
 #: src/features/session-chat-row.tsx:198
 #: src/features/session-info-actions.tsx:121
@@ -1928,7 +1928,7 @@ msgid "done {when}"
 msgstr "done {when}"
 
 #: src/features/session-chat-badges.tsx:13
-#: src/features/session-chat-row.tsx:147
+#: src/features/session-chat-row.tsx:146
 #: src/features/ticket-keys.tsx:384
 msgid "Draft"
 msgstr "Draft"
@@ -1953,8 +1953,8 @@ msgstr "Edit"
 msgid "Edit and resend"
 msgstr "Edit and resend"
 
-#: src/features/session-chat-group.tsx:242
-#: src/features/session-chat-group.tsx:440
+#: src/features/session-chat-group.tsx:243
+#: src/features/session-chat-group.tsx:441
 #: src/features/session-purpose.tsx:59
 msgid "Edit group name"
 msgstr "Edit group name"
@@ -2112,7 +2112,7 @@ msgstr "Expand child tickets"
 msgid "Expand message editor"
 msgstr "Expand message editor"
 
-#: src/features/session-chat-group.tsx:338
+#: src/features/session-chat-group.tsx:339
 msgid "Expand sessions"
 msgstr "Expand sessions"
 
@@ -2942,7 +2942,7 @@ msgid "Manual fields"
 msgstr "Manual fields"
 
 #: src/features/session-chat-group.tsx:129
-#: src/features/session-chat-group.tsx:280
+#: src/features/session-chat-group.tsx:281
 #: src/features/session-chat-row.tsx:78
 #: src/features/session-chat-row.tsx:238
 #: src/features/session-clear.tsx:147
@@ -3130,7 +3130,7 @@ msgstr "New line"
 
 #: src/features/repo-section-header.tsx:79
 #: src/features/sent-history-row.tsx:116
-#: src/features/session-chat-group.tsx:188
+#: src/features/session-chat-group.tsx:187
 #: src/features/session-list.tsx:204
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:428
@@ -3151,8 +3151,8 @@ msgstr "New session (c)"
 msgid "New session group"
 msgstr "New session group"
 
-#: src/features/session-chat-group.tsx:258
-#: src/features/session-chat-group.tsx:455
+#: src/features/session-chat-group.tsx:259
+#: src/features/session-chat-group.tsx:456
 #: src/features/session-chat-row.tsx:216
 #: src/features/session-info.tsx:407
 #: src/features/session-new-header.tsx:35
@@ -3891,7 +3891,7 @@ msgstr "pick an earlier one"
 msgid "Pin in this repository"
 msgstr "Pin in this repository"
 
-#: src/features/session-chat-group.tsx:318
+#: src/features/session-chat-group.tsx:319
 #: src/features/session-chat-row.tsx:134
 #: src/features/session-group-pin-count.tsx:19
 msgid "Pinned session"

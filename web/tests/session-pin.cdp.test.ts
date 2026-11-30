@@ -1,9 +1,75 @@
 // covers: web/src/features/session-pin.tsx web/src/features/session-list.tsx
 // covers: web/src/features/session-chat-row.tsx web/src/features/session-chat-group.tsx web/src/features/session-chats.ts
 import { chromium } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { expect, it } from 'vitest'
 
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
+
+const tagLayout = (row: Locator, previewTestId: string) =>
+  row.evaluate((link, previewId) => {
+    const preview = link.querySelector(`[data-testid="${previewId}"]`)
+    const tagsLine = link.querySelector('[data-testid="session-user-tags"]')
+    const tag = tagsLine?.firstElementChild
+    if (!preview || !tagsLine || !tag) return null
+    return {
+      belowPreview:
+        tagsLine.getBoundingClientRect().top >=
+        preview.getBoundingClientRect().bottom - 1,
+      tagFits: tag.scrollWidth <= tag.clientWidth + 1,
+    }
+  }, previewTestId)
+
+async function checkTagRowStability(
+  page: Page,
+  row: Locator,
+  tags: Map<string, string[]>,
+) {
+  await page.setViewportSize({ width: 320, height: 850 })
+  const geometry = () =>
+    row.evaluate((link) => {
+      const box = link.getBoundingClientRect()
+      const title = link.querySelector('[data-testid="chat-title"]')!
+      const preview = link.querySelector('[data-testid="session-preview"]')!
+      const avatar = link.querySelector('[data-testid="agent-avatar"]')!
+      const sibling = document.querySelector('[data-session="second"]')!
+      return {
+        height: box.height,
+        titleTop: title.getBoundingClientRect().top - box.top,
+        previewTop: preview.getBoundingClientRect().top - box.top,
+        siblingTop: sibling.getBoundingClientRect().top - box.top,
+        avatarWidth: avatar.getBoundingClientRect().width,
+      }
+    })
+  const save = async (remove: string[], add?: string) => {
+    await row.press('Shift+F10')
+    await page.getByTestId('session-row-tags').click()
+    for (const tag of remove)
+      await page.getByRole('button', { name: `移除 ${tag}` }).click()
+    if (add) await page.getByRole('textbox', { name: '添加标签' }).fill(add)
+    await page.getByRole('button', { name: '保存' }).click()
+  }
+  const baseline = await geometry()
+  expect(baseline.height).toBe(80)
+  expect(baseline.avatarWidth).toBe(40)
+  await save(['待验证', '阻塞', '已完成'])
+  await expect.poll(() => tags.get('first')).toEqual(['待跟进'])
+  await row.getByText('待跟进').waitFor()
+  expect(await geometry()).toEqual(baseline)
+  expect(await tagLayout(row, 'session-preview')).toEqual({
+    belowPreview: true,
+    tagFits: true,
+  })
+  await save(['待跟进'])
+  await expect.poll(() => tags.get('first')).toEqual([])
+  await expect.poll(() => row.getByTestId('session-user-tags').count()).toBe(0)
+  expect(await geometry()).toEqual(baseline)
+  await save([], '待跟进')
+  await expect.poll(() => tags.get('first')).toEqual(['待跟进'])
+  await row.getByText('待跟进').waitFor()
+  expect(await geometry()).toEqual(baseline)
+  await page.setViewportSize({ width: 412, height: 850 })
+}
 
 it('pins one grouped session inside its own repository and restores it on unpin', async () => {
   const browser = await chromium.launch()
@@ -143,13 +209,7 @@ it('pins one grouped session inside its own repository and restores it on unpin'
         `first row focus failed: ${String(error)}; state=${JSON.stringify(state)}; pageErrors=${JSON.stringify(pageErrors)}`,
       )
     }
-    await first.press('Shift+F10')
-    await page.getByTestId('session-row-tags').click()
-    for (const tag of ['待验证', '阻塞', '已完成'])
-      await page.getByRole('button', { name: `移除 ${tag}` }).click()
-    await page.getByRole('button', { name: '保存' }).click()
-    await expect.poll(() => tags.get('first')).toEqual(['待跟进'])
-    await first.getByText('待跟进').waitFor()
+    await checkTagRowStability(page, first, tags)
     await first.press('Shift+F10')
     await page.getByTestId('session-row-tags').click()
     await page.getByRole('button', { name: '移除 待跟进' }).waitFor()
@@ -172,6 +232,17 @@ it('pins one grouped session inside its own repository and restores it on unpin'
     await page.keyboard.press('Enter')
     const section = page.locator(`[data-repo-key="${root}"]`)
     await section.locator('[data-session="first"][data-pinned]').waitFor()
+    const pinnedSize = await first.evaluate((link) => ({
+      row: link.getBoundingClientRect().height,
+      avatar: link
+        .querySelector('[data-testid="agent-avatar"]')
+        ?.getBoundingClientRect().width,
+    }))
+    expect(pinnedSize).toEqual({ row: 80, avatar: 48 })
+    expect(await tagLayout(first, 'chat-preview')).toEqual({
+      belowPreview: true,
+      tagFits: true,
+    })
     expect(await page.locator('[data-session="first"]').count()).toBe(1)
     expect(
       await page.locator(`[data-repo-key="${other}"] [data-pinned]`).count(),

@@ -1,4 +1,4 @@
-// Unified circular agent avatar used across the chat list (36-40 px),
+// Unified circular agent avatar used across the chat list (40-48 px),
 // agent settings (36-44 px) and form selectors (24 px).
 // Icon badges are 10-12px; the solid status dot is 1px smaller optically.
 //   · top-left  — agent turn status (solid color); idle = empty

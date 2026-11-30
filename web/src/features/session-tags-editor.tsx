@@ -188,7 +188,10 @@ export function SessionTagsInline({ tags }: { tags?: string[] }) {
   if (!tags?.length) return null
   const visible = tags.slice(0, 2)
   return (
-    <span className="flex min-w-0 items-center gap-1">
+    <span
+      data-testid="session-user-tags"
+      className="flex min-w-0 max-w-full items-center gap-1"
+    >
       {visible.map((tag, index) => (
         <span
           key={tag}
@@ -213,6 +216,14 @@ export function SessionTagsInline({ tags }: { tags?: string[] }) {
           +{tags.length - 1}
         </span>
       ) : null}
+    </span>
+  )
+}
+
+export function SessionTagsSlot({ tags }: { tags?: string[] }) {
+  return (
+    <span className="flex h-[22px] min-w-0 items-center">
+      <SessionTagsInline tags={tags} />
     </span>
   )
 }

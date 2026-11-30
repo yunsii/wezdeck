@@ -319,7 +319,7 @@ describe.runIf(attention)('Wide split: list stability', () => {
       'st-g2',
       'st-g3',
     ]) {
-      expect(baseRects[id].height).toBe(64)
+      expect(baseRects[id].height).toBe(80)
       expect(Number.isInteger(baseRects[id].top)).toBe(true)
     }
 
