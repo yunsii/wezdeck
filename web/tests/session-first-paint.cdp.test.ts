@@ -78,22 +78,43 @@ describe('Session page first paint', () => {
         )
         .waitFor()
       await page.evaluate(() => document.fonts.ready.then(() => undefined))
-      const result = await page.evaluate(() =>
-        [
-          'h1:not(.sr-only)',
-          '[data-testid=chat-search]',
-          '[data-testid=terminal-windows-button]',
-          '[data-testid=new-session]',
-        ].map((selector) => {
-          const rect = document.querySelector(selector)?.getBoundingClientRect()
-          return rect
-            ? [rect.x, rect.y, rect.width, rect.height].map(Math.round)
-            : null
-        }),
-      )
+      const result = await page.evaluate((scriptsEnabled) => {
+        const head = document.querySelector(
+          scriptsEnabled
+            ? '[data-testid=split-head]'
+            : '[data-testid=sticky-bar]',
+        )
+        const style = getComputedStyle(head!)
+        return {
+          surface: [
+            style.backgroundColor,
+            style.backdropFilter,
+            getComputedStyle(head!.parentElement!).backgroundColor,
+          ],
+          controls: [
+            'h1:not(.sr-only)',
+            '[data-testid=chat-search]',
+            '[data-testid=terminal-windows-button]',
+            '[data-testid=new-session]',
+          ].map((selector) => {
+            const rect = document
+              .querySelector(selector)
+              ?.getBoundingClientRect()
+            return rect
+              ? [rect.x, rect.y, rect.width, rect.height].map(Math.round)
+              : null
+          }),
+        }
+      }, javaScriptEnabled)
       await context.close()
       return result
     }
-    expect(await bounds(false)).toEqual(await bounds(true))
+    const initial = await bounds(false)
+    expect(initial.surface).toEqual([
+      'rgba(0, 0, 0, 0)',
+      'none',
+      'rgb(255, 255, 255)',
+    ])
+    expect(initial).toEqual(await bounds(true))
   })
 })

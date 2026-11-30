@@ -67,6 +67,15 @@ html:not([data-theme-material='default']) .glass-composer {
   }
 }
 
+@media (min-width: 768px) {
+  html:not([data-theme-material='default']) .glass-surface.session-list-head {
+    background: transparent;
+    border-color: var(--brand-edge);
+    box-shadow: inset 0 -1px var(--brand-edge);
+    backdrop-filter: none;
+  }
+}
+
 /* Keep the viewport as the expanded editor's containing block. */
 html .glass-composer:has([data-composer-expanded]) {
   z-index: 60;
