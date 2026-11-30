@@ -5447,7 +5447,7 @@ msgstr "摘要"
 msgid "Swap used"
 msgstr "交换空间使用率"
 
-#: src/features/session-actions.tsx:104
+#: src/features/session-actions.tsx:103
 msgid "Switch agent"
 msgstr "切换 Agent"
 

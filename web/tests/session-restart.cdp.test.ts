@@ -26,7 +26,10 @@ import {
   finishSessionLifecycleFrames,
   startSessionLifecycleFrames,
 } from './session-lifecycle-frames'
-import { assertCompactSessionActions } from './session-actions-geometry'
+import {
+  assertCompactSessionActions,
+  assertInterruptRowWidth,
+} from './session-actions-geometry'
 import { confirmNewConversationToastFlow } from './session-new-toast-capture'
 import { checkEscapeInterrupt } from './session-escape-interrupt'
 
@@ -177,6 +180,7 @@ async function checkInterrupt(
   await page.goto(`${base}/zh/console/sessions/interrupt-s1`)
   const actions = page.getByTestId('session-actions-button')
   await actions.click()
+  await assertInterruptRowWidth(page)
   await page.getByRole('button', { name: '中断', exact: true }).click()
   const interruption = page.locator('form').getByText('已中断', { exact: true })
   await interruption.waitFor()

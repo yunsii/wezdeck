@@ -54,7 +54,7 @@ export function SessionActionsSheet({
               void onRun('key', { key: 'C-c', interrupt: true })
               close()
             }}
-            className="flex min-h-11 items-center gap-3 border-b border-brand-edge px-2 text-left text-body text-brand-waiting"
+            className="flex min-h-11 w-full items-center gap-3 rounded-md px-2 text-left text-body text-brand-waiting hover:bg-brand-soft"
           >
             <Square size={17} aria-hidden />
             {t`Interrupt`}
@@ -75,7 +75,7 @@ export function SessionActionsSheet({
             close()
             onSwitchConversation()
           }}
-          className="flex min-h-11 w-full items-center gap-3 border-t border-brand-edge px-2 text-left text-body"
+          className="flex min-h-11 w-full items-center gap-3 rounded-md px-2 text-left text-body hover:bg-brand-soft"
         >
           <History size={17} aria-hidden />
           {t`Switch conversation`}
@@ -87,8 +87,7 @@ export function SessionActionsSheet({
               {t`Terminal keys`}
             </span>
           }
-          className="border-t border-brand-edge"
-          triggerClassName="px-2 font-normal text-brand-text"
+          triggerClassName="rounded-md px-2 font-normal text-brand-text hover:bg-brand-soft"
           panelClassName="pb-2"
         >
           <KeyPanel
@@ -104,8 +103,7 @@ export function SessionActionsSheet({
               {t`Switch agent`}
             </span>
           }
-          className="border-t border-brand-edge"
-          triggerClassName="px-2 font-normal text-brand-text"
+          triggerClassName="rounded-md px-2 font-normal text-brand-text hover:bg-brand-soft"
           panelClassName="pb-2"
         >
           <HandoffActions

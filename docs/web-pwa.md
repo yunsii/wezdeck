@@ -168,7 +168,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    `c` opens the full 新会话 flow for creating or reusing a worktree,
    and the header's 会话操作 Sheet exposes both same-pane actions on touch
    screens: 新对话 (`/new`, current agent process), 新进程 (fresh process),
-   and 切换会话 (open a running session or resume archived history; a just-cleared Codex conversation reuses its blank pane); action rows are contiguous and their dividers span the full action-list width. The history view excludes Codex subagents, while a separate task-timeline view shows the current conversation's title changes.
+   and 切换会话 (open a running session or resume archived history; a just-cleared Codex conversation reuses its blank pane); action rows are contiguous, full-width and divider-free, with hover and keyboard focus states. The history view excludes Codex subagents, while a separate task-timeline view shows the current conversation's title changes.
    `Alt+J/K/L` navigate attention in Web; `Alt+G` / `Alt+X` / `Alt+/` open
    Web search. Every Web key is listed in `console-keys.tsx`, shown by `?`
    or the sidebar's 快捷键 entry. Chrome may keep `Ctrl+N` for a new window

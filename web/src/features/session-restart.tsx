@@ -36,7 +36,7 @@ export function RestartActions({
   const [asking, setAsking] = useState<'new' | 'resume' | 'fresh' | null>(null)
   if (!agent || !AGENTS.has(agent)) return null
   const action =
-    'flex min-h-11 min-w-0 items-center gap-3 px-2 text-left text-body disabled:opacity-40'
+    'flex min-h-11 w-full min-w-0 items-center gap-3 rounded-md px-2 text-left text-body hover:bg-brand-soft disabled:opacity-40'
   if (asking) {
     const fresh = asking === 'fresh'
     const run = async () => {
@@ -110,7 +110,7 @@ export function RestartActions({
       role="group"
       aria-label={t`Restart`}
       data-testid="session-restart"
-      className="grid divide-y divide-brand-edge"
+      className="grid"
     >
       <Button
         variant="plain"
