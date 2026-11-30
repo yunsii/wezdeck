@@ -30,9 +30,10 @@ func TestWebInterruptSettlesOnlyCurrentTurn(t *testing.T) {
 		t.Skip("python3 not installed")
 	}
 	for agent, notice := range map[string]string{
-		"agy":   "  ⎿  Interrupted · What should Antigravity CLI do instead?",
-		"codex": "■ Conversation interrupted - use /feedback if something went wrong.",
-		"grok":  "    Turn cancelled by user in 14s.",
+		"agy":    "  ⎿  Interrupted · What should Antigravity CLI do instead?",
+		"claude": "  ⎿  Interrupted · What should Claude do instead?",
+		"codex":  "■ Conversation interrupted - use /feedback if something went wrong.",
+		"grok":   "    Turn cancelled by user in 14s.",
 	} {
 		t.Run(agent, func(t *testing.T) {
 			dir := t.TempDir()

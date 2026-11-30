@@ -45,3 +45,6 @@ the Web page is closed.
 - An open sheet or expanded editor handles `Esc` first. During a running turn,
   `Esc` closes input suggestions and interrupts the Agent in one press. With no
   running turn, `Esc` keeps its existing close or blur behavior.
+- Background shell tasks are separate from the Agent turn. An unconfirmed
+  interrupt leaves the running state intact; background work may continue and
+  needs the Agent's own task controls to stop it.

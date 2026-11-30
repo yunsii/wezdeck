@@ -13,9 +13,10 @@ import (
 // Match the terminal's own cancellation notices. Compare with a capture
 // taken before pressing the key, so notices from older turns cannot confirm it.
 var interruptNotice = map[string]*regexp.Regexp{
-	"agy":   regexp.MustCompile(`(?m)^\s*⎿\s+Interrupted · What should Antigravity CLI do instead\?`),
-	"codex": regexp.MustCompile(`(?m)^\s*■ Conversation interrupted - use /feedback`),
-	"grok":  regexp.MustCompile(`(?m)^\s*Turn cancelled by user in [^\n]+\.\s*$`),
+	"agy":    regexp.MustCompile(`(?m)^\s*⎿\s+Interrupted · What should Antigravity CLI do instead\?`),
+	"claude": regexp.MustCompile(`(?m)^\s*⎿[\s\x{00a0}]+Interrupted · What should Claude do instead\?`),
+	"codex":  regexp.MustCompile(`(?m)^\s*■ Conversation interrupted - use /feedback`),
+	"grok":   regexp.MustCompile(`(?m)^\s*Turn cancelled by user in [^\n]+\.\s*$`),
 }
 
 var interruptInFlight sync.Map

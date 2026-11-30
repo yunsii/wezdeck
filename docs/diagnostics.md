@@ -241,6 +241,7 @@ Three small artifacts under `$WEZTERM_RUNTIME_STATE_DIR` (i.e. `%LOCALAPPDATA%\w
 ## Traceability
 
 - Runtime and WezTerm log lines include a shared `trace_id` so related subprocesses can be correlated while debugging.
+- A session page traces each `Esc` as `session-controls action=interrupt` with `outcome=requested|skipped` and a skip reason, without recording the draft or other key text; join a requested press to `web-write` and the host's `session_interrupt` result.
 - In `hybrid-wsl`, `%LOCALAPPDATA%\wezterm-runtime\logs\wezterm.log` and `%LOCALAPPDATA%\wezterm-runtime\logs\helper.log` are the main diagnostics files.
 - WezDeck Runtime reuse diagnostics emit explicit decision fields such as `decision_path`, `registry_hit`, `matched_process_count`, `matched_process_ids`, and `matched_window_found`.
 - The helper installer prints and records its chosen source as `install_source=local|release`, and writes the last installed release metadata to `%LOCALAPPDATA%\wezterm-runtime\bin\helper-install-state.json`.

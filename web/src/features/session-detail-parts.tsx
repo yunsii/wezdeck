@@ -104,7 +104,11 @@ export function SessionComposerNotices({
           }
         />
       ) : null}
-      {data?.interrupted ? (
+      {data?.interrupt_pending ? (
+        <p role="status" className="text-meta text-brand-muted">
+          {t`Sending interrupt…`}
+        </p>
+      ) : data?.interrupted ? (
         <p role="status" className="text-meta text-brand-muted">
           {t`Turn interrupted`}
         </p>

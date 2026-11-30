@@ -9,12 +9,13 @@ import { Check, Copy, Timer, UserRoundCheck } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '#/components/ui/button'
-import { setDiagnosticsPage, trace } from '#/lib/client-trace'
+import { setDiagnosticsPage } from '#/lib/client-trace'
 import { CommandPanel } from './session-commands'
 import { useSkillCompletion } from './composer-complete'
 import { useComposerSuggestions } from './composer-suggest-hook'
 import { MAX_IMAGES } from './composer-images'
 import { useSpaceToFocus } from './composer-keys'
+import { useSessionInterruptKey } from './session-interrupt-key'
 import { MessageComposer, useRichDraft } from './message-composer'
 import type { Outgoing } from './message-composer'
 import { ComposerTools } from './session-composer-tools'
@@ -158,7 +159,12 @@ export function ComposerBox({
   /** Claude / Agy sessions: send a slash command, open 恢复会话 */
   commands?: { send: (text: string) => void; resume: () => void }
   /** the session reply: its agent and `skills_rev` drive the 能力 chip and `/` completion */
-  session?: { agent?: string; skills_rev?: string }
+  session?: {
+    agent?: string
+    skills_rev?: string
+    running_kind?: string
+    interrupt_pending?: boolean
+  }
 }) {
   const { t } = useLingui()
   const [commandsOpen, setCommandsOpen] = useState(false)
@@ -167,47 +173,18 @@ export function ComposerBox({
   const suggest = useComposerSuggestions(composer, Boolean(complete.list))
 
   useSpaceToFocus()
-  useEffect(() => {
-    if (!running || keysDisabled) return
-    const onEscape = (event: KeyboardEvent) => {
-      if (
-        event.key !== 'Escape' ||
-        event.defaultPrevented ||
-        event.repeat ||
-        event.isComposing ||
-        event.ctrlKey ||
-        event.altKey ||
-        event.metaKey ||
-        event.shiftKey ||
-        document.querySelector(
-          '[role=dialog], [role=alertdialog], [data-composer-expanded]',
-        )
-      )
-        return
-      const target = event.target as HTMLElement | null
-      if (
-        target?.closest('input, textarea, select, [contenteditable="true"]') &&
-        target.id !== 'session-composer'
-      )
-        return
-      event.preventDefault()
-      event.stopImmediatePropagation()
-      if (complete.list) complete.dismiss()
-      if (suggest.open) suggest.dismiss()
-      trace('session-controls', {
-        action: 'interrupt',
-        via: 'keyboard',
-        picker: complete.list
-          ? 'completion'
-          : suggest.open
-            ? 'suggestion'
-            : 'none',
-      })
-      void onRun('key', { key: 'C-c', interrupt: true })
-    }
-    window.addEventListener('keydown', onEscape, true)
-    return () => window.removeEventListener('keydown', onEscape, true)
-  }, [running, keysDisabled, complete.list, suggest.open, onRun])
+  useSessionInterruptKey({
+    running,
+    keysDisabled,
+    agent: session?.agent,
+    runningKind: session?.running_kind,
+    interruptPending: session?.interrupt_pending,
+    completionOpen: Boolean(complete.list),
+    dismissCompletion: complete.dismiss,
+    suggestionOpen: suggest.open,
+    dismissSuggestion: suggest.dismiss,
+    onInterrupt: () => void onRun('key', { key: 'C-c', interrupt: true }),
+  })
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.repeat) return

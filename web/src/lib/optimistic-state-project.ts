@@ -288,11 +288,15 @@ export function applySessionDetailOverlay(
         waiting_kind: undefined,
       }
     case 'interrupt':
+      if (overlay.phase === 'in-flight') {
+        return { ...detail, interrupted: false, interrupt_pending: true }
+      }
       return {
         ...detail,
         status: 'idle',
         running_kind: undefined,
         interrupted: true,
+        interrupt_pending: false,
       }
     case 'restart':
       return {
@@ -319,6 +323,7 @@ export function applySessionsListOverlay<
     if (
       !overlay ||
       overlay.settledOn?.list ||
+      (overlay.kind === 'interrupt' && overlay.phase === 'in-flight') ||
       isSessionCardOverlaySettled(overlay, row, now) !== 'active'
     ) {
       sessions.push(row)

@@ -6,6 +6,7 @@
 // covers: native/wezdeck-host/session_restart.go native/wezdeck-host/session_handoff.go
 // covers: native/wezdeck-host/session_interrupt.go web/src/features/session-actions.tsx
 // covers: web/src/features/session-composer.tsx web/src/features/console-keys.tsx
+// covers: web/src/features/session-interrupt-key.ts
 // covers: web/src/features/composer-complete.tsx web/src/features/composer-suggest-hook.tsx
 // covers: web/src/styles/glass.css
 import { execFileSync } from 'node:child_process'
@@ -280,7 +281,7 @@ describe.runIf(attention && devicesFile && stack)(
       }
     }, 45_000)
 
-    it('Esc interrupts Grok and Agy after local controls close', async () => {
+    it('Esc confirms active turns and reports unconfirmed cancellation', async () => {
       const { context, page } = await approvedPage()
       try {
         await checkEscapeInterrupt(page, tmux, entry(), attention, base)

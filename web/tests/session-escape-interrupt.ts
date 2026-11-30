@@ -104,7 +104,22 @@ export async function checkEscapeInterrupt(
   await page.goto(`${base}/zh/console/sessions/interrupt-agy`)
   const agyComposer = page.locator('#session-composer')
   await agyComposer.fill('/c')
-  await page.locator('#composer-completions').waitFor()
+  await page
+    .locator('#composer-completions')
+    .waitFor({ timeout: 8_000 })
+    .catch(async () => {
+      const state = await page.evaluate(() => ({
+        status: document
+          .querySelector('[data-activity]')
+          ?.getAttribute('data-activity'),
+        header: document.querySelector('[data-testid=session-header]')
+          ?.textContent,
+        input: document
+          .querySelector('#session-composer')
+          ?.getAttribute('aria-expanded'),
+      }))
+      throw new Error(`Agy completion missing: ${JSON.stringify(state)}`)
+    })
   await page.keyboard.press('Escape')
   await page
     .locator('form')
@@ -118,4 +133,62 @@ export async function checkEscapeInterrupt(
   await expect
     .poll(() => tmux('capture-pane', '-p', '-t', agyPane))
     .toContain(agyNotice)
+
+  tmux(
+    'new-session',
+    '-d',
+    '-s',
+    'interrupt-unconfirmed',
+    'python3',
+    '-u',
+    '-c',
+    'import os, signal, tty\ntty.setcbreak(0)\nsignal.signal(signal.SIGINT, lambda *_: None)\nwhile os.read(0, 1): pass',
+  )
+  const unconfirmedPane = tmux(
+    'display-message',
+    '-p',
+    '-t',
+    'interrupt-unconfirmed',
+    '#{pane_id}',
+  ).trim()
+  tmux(
+    'set-option',
+    '-p',
+    '-t',
+    unconfirmedPane,
+    '@wezterm_agent_profile',
+    'agy',
+  )
+  writeFileSync(
+    attention,
+    JSON.stringify({
+      entries: {
+        'interrupt-unconfirmed': {
+          ...session,
+          session_id: 'interrupt-unconfirmed',
+          tmux_session: 'interrupt-unconfirmed',
+          tmux_pane: unconfirmedPane,
+          agent_name: 'agy',
+          turn_started: Date.now(),
+        },
+      },
+    }),
+  )
+  await page.goto(`${base}/zh/console/sessions/interrupt-unconfirmed`)
+  await page.getByTestId('session-actions-button').click()
+  await page.getByRole('button', { name: '中断', exact: true }).waitFor()
+  await page.keyboard.press('Escape')
+  await page.getByTestId('session-actions-sheet').waitFor({ state: 'hidden' })
+  await page.locator('#session-composer').focus()
+  await page.keyboard.press('Escape')
+  await page.locator('form').getByText('正在中断…').waitFor({ timeout: 3_000 })
+  expect(
+    await page.locator('form').getByText('已中断', { exact: true }).count(),
+  ).toBe(0)
+  await page
+    .locator('form')
+    .getByText('已发送中断请求，Agent 尚未确认。')
+    .waitFor({ timeout: 5_000 })
+  await page.getByTestId('session-actions-button').click()
+  await page.getByRole('button', { name: '中断', exact: true }).waitFor()
 }

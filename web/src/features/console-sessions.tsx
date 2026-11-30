@@ -477,7 +477,7 @@ export function SessionDetail({ id }: { id: string }) {
               composer={composer}
               blocked={sending || !canSendNow}
               keysDisabled={sending || device.state !== 'approved'}
-              running={busy}
+              running={busy && !data?.interrupt_pending}
               writable={device.state === 'approved'}
               onRun={run}
               onNewConversation={() =>

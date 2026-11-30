@@ -1408,7 +1408,7 @@ msgstr "Conversation views"
 
 #: src/features/doc-code-block.tsx:103
 #: src/features/sent-history-row.tsx:190
-#: src/features/session-composer.tsx:62
+#: src/features/session-composer.tsx:63
 #: src/features/session-info-actions.tsx:121
 #: src/features/session-permission.tsx:346
 #: src/features/ticket-info.tsx:147
@@ -1450,7 +1450,7 @@ msgstr "Copied: {shown}"
 #: src/features/host-file-sheet.tsx:127
 #: src/features/inspector.tsx:87
 #: src/features/sent-history-row.tsx:190
-#: src/features/session-composer.tsx:62
+#: src/features/session-composer.tsx:63
 #: src/features/session-permission.tsx:138
 #: src/features/session-permission.tsx:383
 #: src/features/session-permission.tsx:424
@@ -1470,7 +1470,7 @@ msgstr "Copy command"
 msgid "Copy document"
 msgstr "Copy document"
 
-#: src/features/session-composer.tsx:54
+#: src/features/session-composer.tsx:55
 msgid "Copy error"
 msgstr "Copy error"
 
@@ -1915,7 +1915,7 @@ msgid "Disconnecting…"
 msgstr "Disconnecting…"
 
 #: src/features/sent-history-row.tsx:203
-#: src/features/session-composer.tsx:268
+#: src/features/session-composer.tsx:245
 msgid "Dismiss"
 msgstr "Dismiss"
 
@@ -3044,7 +3044,7 @@ msgstr "Mention an open repo ticket"
 msgid "Merge"
 msgstr "Merge"
 
-#: src/features/session-composer.tsx:285
+#: src/features/session-composer.tsx:262
 msgid "Message"
 msgstr "Message"
 
@@ -3058,7 +3058,7 @@ msgstr "Message actions"
 msgid "Message the ticket manager (Ctrl+Enter to send)…"
 msgstr "Message the ticket manager (Ctrl+Enter to send)…"
 
-#: src/features/session-composer.tsx:284
+#: src/features/session-composer.tsx:261
 msgid "Message to the agent"
 msgstr "Message to the agent"
 
@@ -3714,9 +3714,9 @@ msgstr "Open repository links (key: l)"
 msgid "Open session"
 msgstr "Open session"
 
-#: src/features/session-composer.tsx:390
+#: src/features/session-composer.tsx:367
 #: src/features/session-detail-notices.tsx:71
-#: src/features/session-detail-parts.tsx:130
+#: src/features/session-detail-parts.tsx:134
 msgid "Open settings"
 msgstr "Open settings"
 
@@ -4971,7 +4971,7 @@ msgstr "Send"
 msgid "Send (also on a touch screen, where Enter is a new line)"
 msgstr "Send (also on a touch screen, where Enter is a new line)"
 
-#: src/features/session-composer.tsx:276
+#: src/features/session-composer.tsx:253
 msgid "Send after this turn"
 msgstr "Send after this turn"
 
@@ -5021,6 +5021,10 @@ msgstr "Send when this turn ends"
 #: src/features/prompt-action-state.tsx:131
 msgid "Sending action…"
 msgstr "Sending action…"
+
+#: src/features/session-detail-parts.tsx:109
+msgid "Sending interrupt…"
+msgstr "Sending interrupt…"
 
 #: src/features/session-new-panels.tsx:202
 msgid "Sending the first message…"
@@ -5262,8 +5266,8 @@ msgstr "Solution"
 msgid "Some numbers are missing: {missing}"
 msgstr "Some numbers are missing: {missing}"
 
-#: src/features/session-composer.tsx:374
-#: src/features/session-detail-parts.tsx:114
+#: src/features/session-composer.tsx:351
+#: src/features/session-detail-parts.tsx:118
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "Someone just used the desk; sending in {retryIn}s…"
 
@@ -5966,7 +5970,7 @@ msgstr "Title source"
 msgid "Title unlocked; auto-titling will resume."
 msgstr "Title unlocked; auto-titling will resume."
 
-#: src/features/session-composer.tsx:32
+#: src/features/session-composer.tsx:33
 msgid "tmux blocked keyboard input because its client is read-only. If your message is already in the terminal input, check it before retrying."
 msgstr "tmux blocked keyboard input because its client is read-only. If your message is already in the terminal input, check it before retrying."
 
@@ -6063,7 +6067,7 @@ msgstr "Turn {turns}"
 msgid "Turn finished: review before sending"
 msgstr "Turn finished: review before sending"
 
-#: src/features/session-detail-parts.tsx:109
+#: src/features/session-detail-parts.tsx:113
 #: src/features/session-send.ts:394
 msgid "Turn interrupted"
 msgstr "Turn interrupted"
@@ -6280,7 +6284,7 @@ msgstr "VS Code window focused"
 msgid "vscode-links is not installed on the host."
 msgstr "vscode-links is not installed on the host."
 
-#: src/features/session-composer.tsx:277
+#: src/features/session-composer.tsx:254
 #: src/features/session-delivery-options.tsx:30
 #: src/features/session-delivery-options.tsx:72
 msgid "Wait for my confirmation"

@@ -377,7 +377,11 @@ export function SessionHeader({
           <SessionActionsSheet
             id={id}
             agent={data.agent}
-            running={data.status === 'running'}
+            running={
+              data.status === 'running' &&
+              data.running_kind !== 'background' &&
+              !data.interrupt_pending
+            }
             disabled={!canWrite}
             open={actionsOpen}
             onOpenChange={setActionsOpen}
