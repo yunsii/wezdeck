@@ -250,7 +250,8 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   own scroller (not `scrollIntoView`, which may move an outer ancestor such
   as the sheet's), traced as `section-jump` (scroller, offset before / after).
   Use `SectionHeading` in scrolling groups; `overflow: hidden` between it and
-  its scroller stops sticky. Host headings have opaque fill and aligned text.
+  its scroller stops sticky. Host headings have opaque fill and aligned text;
+  the timer refresh row sticks with its heading.
 - Back (2026-11-23): every pushed page (a session, a 我的 group, a ticket)
   backs out with `components/deck/back-button.tsx` — a bare ‹ on a 44 px
   target, then the page name (or the session title); the ticket page had a

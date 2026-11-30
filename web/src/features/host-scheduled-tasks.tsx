@@ -222,7 +222,8 @@ export function ScheduledTasksPanel() {
   return (
     <div className="grid gap-6" data-testid="wsl-scheduled-tasks">
       <section>
-        <div className="flex items-center justify-between gap-3">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-brand-deck">
+          <span aria-hidden className="section-cover" style={{ top: -20 }} />
           <SectionHeading>{t({ message: 'Other user timers' })}</SectionHeading>
           <Button
             type="button"

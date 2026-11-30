@@ -606,7 +606,7 @@ msgstr "应用"
 msgid "Appearance"
 msgstr "外观"
 
-#: src/features/host-scheduled-tasks.tsx:282
+#: src/features/host-scheduled-tasks.tsx:283
 msgid "Application schedules"
 msgstr "应用内计划"
 
@@ -2171,7 +2171,7 @@ msgstr "Fast"
 msgid "Fast mode enabled"
 msgstr "已启用 Fast 模式"
 
-#: src/features/host-scheduled-tasks.tsx:314
+#: src/features/host-scheduled-tasks.tsx:315
 msgid "fe1 local schedule is unavailable."
 msgstr "fe1 本机计划暂不可用。"
 
@@ -2585,7 +2585,7 @@ msgstr "安装 WezDeck"
 msgid "Installed"
 msgstr "已安装"
 
-#: src/features/host-scheduled-tasks.tsx:257
+#: src/features/host-scheduled-tasks.tsx:258
 msgid "Installed crontab differs from the machine source file. Editing is paused."
 msgstr "已安装的 crontab 与本机源文件不一致，暂不能在此编辑。"
 
@@ -2703,7 +2703,7 @@ msgid "Large diff was capped for mobile viewing."
 msgstr "变更较大，已截断以适应移动查看。"
 
 #: src/features/host-scheduled-tasks.tsx:107
-#: src/features/host-scheduled-tasks.tsx:300
+#: src/features/host-scheduled-tasks.tsx:301
 msgid "Last"
 msgstr "上次"
 
@@ -3247,7 +3247,7 @@ msgid "Newline"
 msgstr "换行"
 
 #: src/features/host-scheduled-tasks.tsx:104
-#: src/features/host-scheduled-tasks.tsx:304
+#: src/features/host-scheduled-tasks.tsx:305
 msgid "Next"
 msgstr "下次"
 
@@ -3782,7 +3782,7 @@ msgstr "原始描述"
 msgid "Other"
 msgstr "其他"
 
-#: src/features/host-scheduled-tasks.tsx:226
+#: src/features/host-scheduled-tasks.tsx:227
 msgid "Other user timers"
 msgstr "其他用户定时器"
 
@@ -4197,8 +4197,8 @@ msgstr "刷新失败"
 msgid "Refresh links"
 msgstr "刷新外链"
 
-#: src/features/host-scheduled-tasks.tsx:231
 #: src/features/host-scheduled-tasks.tsx:232
+#: src/features/host-scheduled-tasks.tsx:233
 msgid "Refresh tasks"
 msgstr "刷新任务"
 
@@ -5519,7 +5519,7 @@ msgstr "系统盘"
 msgid "System disk is low: {gib} GiB free"
 msgstr "系统盘空间不足：剩余 {gib} GiB"
 
-#: src/features/host-scheduled-tasks.tsx:319
+#: src/features/host-scheduled-tasks.tsx:320
 msgid "System timers"
 msgstr "系统定时器"
 
@@ -6211,7 +6211,7 @@ msgstr "用浏览器菜单里的「安装应用」或「添加到主屏幕」。
 msgid "User"
 msgstr "用户级"
 
-#: src/features/host-scheduled-tasks.tsx:254
+#: src/features/host-scheduled-tasks.tsx:255
 msgid "User cron tasks"
 msgstr "用户 cron 任务"
 

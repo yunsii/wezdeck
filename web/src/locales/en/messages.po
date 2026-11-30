@@ -606,7 +606,7 @@ msgstr "App"
 msgid "Appearance"
 msgstr "Appearance"
 
-#: src/features/host-scheduled-tasks.tsx:282
+#: src/features/host-scheduled-tasks.tsx:283
 msgid "Application schedules"
 msgstr "Application schedules"
 
@@ -2171,7 +2171,7 @@ msgstr "Fast"
 msgid "Fast mode enabled"
 msgstr "Fast mode enabled"
 
-#: src/features/host-scheduled-tasks.tsx:314
+#: src/features/host-scheduled-tasks.tsx:315
 msgid "fe1 local schedule is unavailable."
 msgstr "fe1 local schedule is unavailable."
 
@@ -2585,7 +2585,7 @@ msgstr "Install WezDeck"
 msgid "Installed"
 msgstr "Installed"
 
-#: src/features/host-scheduled-tasks.tsx:257
+#: src/features/host-scheduled-tasks.tsx:258
 msgid "Installed crontab differs from the machine source file. Editing is paused."
 msgstr "Installed crontab differs from the machine source file. Editing is paused."
 
@@ -2703,7 +2703,7 @@ msgid "Large diff was capped for mobile viewing."
 msgstr "Large diff was capped for mobile viewing."
 
 #: src/features/host-scheduled-tasks.tsx:107
-#: src/features/host-scheduled-tasks.tsx:300
+#: src/features/host-scheduled-tasks.tsx:301
 msgid "Last"
 msgstr "Last"
 
@@ -3247,7 +3247,7 @@ msgid "Newline"
 msgstr "Newline"
 
 #: src/features/host-scheduled-tasks.tsx:104
-#: src/features/host-scheduled-tasks.tsx:304
+#: src/features/host-scheduled-tasks.tsx:305
 msgid "Next"
 msgstr "Next"
 
@@ -3782,7 +3782,7 @@ msgstr "Original request"
 msgid "Other"
 msgstr "Other"
 
-#: src/features/host-scheduled-tasks.tsx:226
+#: src/features/host-scheduled-tasks.tsx:227
 msgid "Other user timers"
 msgstr "Other user timers"
 
@@ -4197,8 +4197,8 @@ msgstr "Refresh failed"
 msgid "Refresh links"
 msgstr "Refresh links"
 
-#: src/features/host-scheduled-tasks.tsx:231
 #: src/features/host-scheduled-tasks.tsx:232
+#: src/features/host-scheduled-tasks.tsx:233
 msgid "Refresh tasks"
 msgstr "Refresh tasks"
 
@@ -5519,7 +5519,7 @@ msgstr "System disk"
 msgid "System disk is low: {gib} GiB free"
 msgstr "System disk is low: {gib} GiB free"
 
-#: src/features/host-scheduled-tasks.tsx:319
+#: src/features/host-scheduled-tasks.tsx:320
 msgid "System timers"
 msgstr "System timers"
 
@@ -6211,7 +6211,7 @@ msgstr "Use the browser menu: “Install app” / “Add to Home screen”."
 msgid "User"
 msgstr "User"
 
-#: src/features/host-scheduled-tasks.tsx:254
+#: src/features/host-scheduled-tasks.tsx:255
 msgid "User cron tasks"
 msgstr "User cron tasks"
 
