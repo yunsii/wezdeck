@@ -179,8 +179,6 @@ export function ComposerBox({
         event.altKey ||
         event.metaKey ||
         event.shiftKey ||
-        complete.list ||
-        suggest.open ||
         document.querySelector(
           '[role=dialog], [role=alertdialog], [data-composer-expanded]',
         )
@@ -194,7 +192,17 @@ export function ComposerBox({
         return
       event.preventDefault()
       event.stopImmediatePropagation()
-      trace('session-controls', { action: 'interrupt', via: 'keyboard' })
+      if (complete.list) complete.dismiss()
+      if (suggest.open) suggest.dismiss()
+      trace('session-controls', {
+        action: 'interrupt',
+        via: 'keyboard',
+        picker: complete.list
+          ? 'completion'
+          : suggest.open
+            ? 'suggestion'
+            : 'none',
+      })
       void onRun('key', { key: 'C-c', interrupt: true })
     }
     window.addEventListener('keydown', onEscape, true)

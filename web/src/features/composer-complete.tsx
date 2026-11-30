@@ -75,6 +75,7 @@ export function useSkillCompletion(
     trace('skill-complete', { name: item.name, kind: item.kind, via })
     focusAt(next.caret)
   }
+  const dismiss = () => setDismissed(tokenId)
   /** a tap in the sheet: at the caret (or the start), spaced like a token */
   const draft = (insert: string) => {
     const text = composer.textareaRef.current?.value ?? composer.text
@@ -118,7 +119,7 @@ export function useSkillCompletion(
       }
       case 'Escape':
         event.preventDefault()
-        setDismissed(tokenId)
+        dismiss()
         return true
       default:
         return false
@@ -129,6 +130,7 @@ export function useSkillCompletion(
   const track = (position: number | null) => setCaret(position ?? -1)
   return {
     key,
+    dismiss,
     /** the textarea's combobox state and caret tracking */
     inputProps: {
       role: open ? 'combobox' : undefined,

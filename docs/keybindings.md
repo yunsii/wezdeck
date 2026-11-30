@@ -42,5 +42,6 @@ the Web page is closed.
   `Ctrl+C` through the session action. Grok requires `Ctrl+C`; Codex and Agy
   use the same confirmed path. The shortcut applies only while the turn is
   running and the device can write.
-- An open sheet, input suggestion, or expanded editor handles `Esc` first.
-  With no running turn, `Esc` keeps its existing close or blur behavior.
+- An open sheet or expanded editor handles `Esc` first. During a running turn,
+  `Esc` closes input suggestions and interrupts the Agent in one press. With no
+  running turn, `Esc` keeps its existing close or blur behavior.

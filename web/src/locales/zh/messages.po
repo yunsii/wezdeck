@@ -1891,7 +1891,7 @@ msgid "Disconnecting…"
 msgstr "正在断开…"
 
 #: src/features/sent-history-row.tsx:203
-#: src/features/session-composer.tsx:260
+#: src/features/session-composer.tsx:268
 msgid "Dismiss"
 msgstr "忽略"
 
@@ -2992,7 +2992,7 @@ msgstr "引用本仓未结工单"
 msgid "Merge"
 msgstr "合并分支"
 
-#: src/features/session-composer.tsx:277
+#: src/features/session-composer.tsx:285
 msgid "Message"
 msgstr "发消息"
 
@@ -3006,7 +3006,7 @@ msgstr "消息操作"
 msgid "Message the ticket manager (Ctrl+Enter to send)…"
 msgstr "给工单管理者发消息（Ctrl+Enter 发送）…"
 
-#: src/features/session-composer.tsx:276
+#: src/features/session-composer.tsx:284
 msgid "Message to the agent"
 msgstr "发给 Agent 的消息"
 
@@ -3662,7 +3662,7 @@ msgstr "打开仓库外链（快捷键：l）"
 msgid "Open session"
 msgstr "打开会话"
 
-#: src/features/session-composer.tsx:382
+#: src/features/session-composer.tsx:390
 #: src/features/session-detail-notices.tsx:71
 #: src/features/session-detail-parts.tsx:130
 msgid "Open settings"
@@ -4904,7 +4904,7 @@ msgstr "发送"
 msgid "Send (also on a touch screen, where Enter is a new line)"
 msgstr "发送（触屏上回车是换行，这个键也能发送）"
 
-#: src/features/session-composer.tsx:268
+#: src/features/session-composer.tsx:276
 msgid "Send after this turn"
 msgstr "本轮完成后发送"
 
@@ -5186,7 +5186,7 @@ msgstr "方案"
 msgid "Some numbers are missing: {missing}"
 msgstr "部分数据没拿到：{missing}"
 
-#: src/features/session-composer.tsx:366
+#: src/features/session-composer.tsx:374
 #: src/features/session-detail-parts.tsx:114
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "终端刚有输入，{retryIn} 秒后自动重发…"
@@ -6184,7 +6184,7 @@ msgstr "已切到 VS Code 窗口"
 msgid "vscode-links is not installed on the host."
 msgstr "主机尚未安装 vscode-links。"
 
-#: src/features/session-composer.tsx:269
+#: src/features/session-composer.tsx:277
 #: src/features/session-delivery-options.tsx:30
 #: src/features/session-delivery-options.tsx:72
 msgid "Wait for my confirmation"

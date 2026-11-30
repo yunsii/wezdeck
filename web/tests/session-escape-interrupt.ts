@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
 import { expect } from 'vitest'
 
-export async function checkGrokEscapeInterrupt(
+export async function checkEscapeInterrupt(
   page: Page,
   tmux: (...args: Array<string>) => string,
   session: { tmux_socket: string; status: string; ts: number },
@@ -51,14 +51,71 @@ export async function checkGrokEscapeInterrupt(
   expect(tmux('capture-pane', '-p', '-t', pane)).not.toContain(notice)
 
   const composer = page.locator('#session-composer')
-  await composer.fill('kept draft')
+  await composer.fill('history fixture unique')
+  await composer.press('Control+Enter')
+  await expect.poll(() => composer.inputValue()).toBe('')
+  await composer.fill('history fi')
+  await page.locator('#composer-suggestions').waitFor()
   await page.keyboard.press('Escape')
   await page.locator('form').getByText('已中断', { exact: true }).waitFor()
-  expect(await composer.inputValue()).toBe('kept draft')
+  expect(await composer.inputValue()).toBe('history fi')
+  await page.locator('#composer-suggestions').waitFor({ state: 'hidden' })
   expect(
     await composer.evaluate((node) => document.activeElement === node),
   ).toBe(true)
   await expect
     .poll(() => tmux('capture-pane', '-p', '-t', pane))
     .toContain(notice)
+
+  const agyNotice = '  ⎿  Interrupted · What should Antigravity CLI do instead?'
+  tmux(
+    'new-session',
+    '-d',
+    '-s',
+    'interrupt-agy',
+    'python3',
+    '-u',
+    '-c',
+    `import os, signal, tty\ntty.setcbreak(0)\nsignal.signal(signal.SIGINT, lambda *_: print("${agyNotice}"))\nwhile os.read(0, 1): pass`,
+  )
+  const agyPane = tmux(
+    'display-message',
+    '-p',
+    '-t',
+    'interrupt-agy',
+    '#{pane_id}',
+  ).trim()
+  tmux('set-option', '-p', '-t', agyPane, '@wezterm_agent_profile', 'agy')
+  writeFileSync(
+    attention,
+    JSON.stringify({
+      entries: {
+        'interrupt-agy': {
+          ...session,
+          session_id: 'interrupt-agy',
+          tmux_session: 'interrupt-agy',
+          tmux_pane: agyPane,
+          agent_name: 'agy',
+          turn_started: Date.now(),
+        },
+      },
+    }),
+  )
+  await page.goto(`${base}/zh/console/sessions/interrupt-agy`)
+  const agyComposer = page.locator('#session-composer')
+  await agyComposer.fill('/c')
+  await page.locator('#composer-completions').waitFor()
+  await page.keyboard.press('Escape')
+  await page
+    .locator('form')
+    .getByText('已中断', { exact: true })
+    .waitFor({ timeout: 8_000 })
+  expect(await agyComposer.inputValue()).toBe('/c')
+  expect(
+    await agyComposer.evaluate((node) => document.activeElement === node),
+  ).toBe(true)
+  await page.locator('#composer-completions').waitFor({ state: 'hidden' })
+  await expect
+    .poll(() => tmux('capture-pane', '-p', '-t', agyPane))
+    .toContain(agyNotice)
 }

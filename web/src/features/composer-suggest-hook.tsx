@@ -75,6 +75,7 @@ export function useComposerSuggestions(
         ? `s:${composer.text.trim()}`
         : null
   const open = Boolean(tokenKey && tokenKey !== dismissedKey)
+  const dismiss = () => setDismissedKey(tokenKey)
 
   if (tokenKey !== lastKey) {
     setLastKey(tokenKey)
@@ -157,7 +158,7 @@ export function useComposerSuggestions(
 
     if (event.key === 'Escape') {
       event.preventDefault()
-      setDismissedKey(tokenKey)
+      dismiss()
       return true
     }
     if (event.key === 'ArrowDown') {
@@ -216,6 +217,7 @@ export function useComposerSuggestions(
 
   return {
     open,
+    dismiss,
     key,
     track,
     list,

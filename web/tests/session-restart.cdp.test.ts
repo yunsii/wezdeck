@@ -6,6 +6,7 @@
 // covers: native/wezdeck-host/session_restart.go native/wezdeck-host/session_handoff.go
 // covers: native/wezdeck-host/session_interrupt.go web/src/features/session-actions.tsx
 // covers: web/src/features/session-composer.tsx web/src/features/console-keys.tsx
+// covers: web/src/features/composer-complete.tsx web/src/features/composer-suggest-hook.tsx
 // covers: web/src/styles/glass.css
 import { execFileSync } from 'node:child_process'
 import {
@@ -26,7 +27,7 @@ import {
 } from './session-lifecycle-frames'
 import { assertCompactSessionActions } from './session-actions-geometry'
 import { confirmNewConversationToastFlow } from './session-new-toast-capture'
-import { checkGrokEscapeInterrupt } from './session-escape-interrupt'
+import { checkEscapeInterrupt } from './session-escape-interrupt'
 
 // 按键 › 重启会话 / 新开会话 (session-restart.tsx → relay session.restart).
 // The test stack's stand-in for session-restart.sh only records each call
@@ -279,10 +280,10 @@ describe.runIf(attention && devicesFile && stack)(
       }
     }, 45_000)
 
-    it('Esc interrupts Grok with Ctrl+C after an open sheet closes', async () => {
+    it('Esc interrupts Grok and Agy after local controls close', async () => {
       const { context, page } = await approvedPage()
       try {
-        await checkGrokEscapeInterrupt(page, tmux, entry(), attention, base)
+        await checkEscapeInterrupt(page, tmux, entry(), attention, base)
       } finally {
         await context.close()
         writeFileSync(
