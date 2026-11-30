@@ -757,7 +757,7 @@ msgstr "Available"
 
 #: src/components/ui/sheet.tsx:124
 #: src/features/console-collab.tsx:115
-#: src/features/console-me.tsx:444
+#: src/features/console-me.tsx:445
 #: src/features/public-header.tsx:50
 #: src/features/session-worktree-manager.tsx:460
 #: src/features/ticket-header.tsx:81
@@ -1127,7 +1127,7 @@ msgstr "Collab tickets"
 msgid "Collapse child tickets"
 msgstr "Collapse child tickets"
 
-#: src/features/composer-expansion.tsx:48
+#: src/features/composer-expansion.tsx:77
 msgid "Collapse message editor"
 msgstr "Collapse message editor"
 
@@ -1732,7 +1732,7 @@ msgstr "Device access"
 
 #: src/features/console-diagnostics.tsx:201
 #: src/features/console-diagnostics.tsx:226
-#: src/features/console-me.tsx:379
+#: src/features/console-me.tsx:380
 #: src/features/console-shell.tsx:106
 msgid "Diagnostics"
 msgstr "Diagnostics"
@@ -2310,7 +2310,7 @@ msgstr "Host up since"
 msgid "Host volume used"
 msgstr "Host volume used"
 
-#: src/features/console-me.tsx:356
+#: src/features/console-me.tsx:357
 #: src/features/landing-page.tsx:70
 #: src/features/landing-page.tsx:154
 #: src/features/public-header.tsx:87
@@ -3934,7 +3934,7 @@ msgstr "Recovery failed"
 msgid "Recycle worktree"
 msgstr "Recycle worktree"
 
-#: src/features/composer-expansion.tsx:68
+#: src/features/composer-expansion.tsx:97
 msgid "Redo"
 msgstr "Redo"
 
@@ -4841,9 +4841,9 @@ msgid "Sessions come over the remote link, and this device is not paired yet. On
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 
 #: src/features/console-diagnostics.tsx:224
-#: src/features/console-me.tsx:481
-#: src/features/console-me.tsx:485
-#: src/features/console-me.tsx:509
+#: src/features/console-me.tsx:482
+#: src/features/console-me.tsx:486
+#: src/features/console-me.tsx:510
 #: src/features/console-shell.tsx:113
 msgid "Settings"
 msgstr "Settings"
@@ -5781,7 +5781,7 @@ msgstr "Unconfirmed ({unsettledCount})"
 msgid "Underscore"
 msgstr "Underscore"
 
-#: src/features/composer-expansion.tsx:58
+#: src/features/composer-expansion.tsx:87
 #: src/features/message-composer.tsx:208
 msgid "Undo"
 msgstr "Undo"

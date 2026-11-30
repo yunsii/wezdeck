@@ -5,7 +5,7 @@
 // phone, where the canvas is never loaded). Text is bilingual inline
 // ({zh, en} in copy.ts / overview.ts / flows*.ts / capabilities.ts):
 // long-form page copy, not UI chrome, so the message catalogs stay out of it.
-import { Link, useCanGoBack } from '@tanstack/react-router'
+import { Link, useCanGoBack, useLocation } from '@tanstack/react-router'
 import { Maximize2, Minimize2 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 
@@ -61,7 +61,14 @@ export function ArchitecturePage() {
   // opened from inside the app (我的 › 架构解析 in the installed console,
   // which has no browser back button): the same ‹ as every pushed page
   const canGoBack = useCanGoBack()
-  const back = useGoBack({ to: '/{-$locale}', params: { locale: localeParam } })
+  const fromMe = useLocation({
+    select: (location) =>
+      (location.state as { fromMe?: boolean }).fromMe === true,
+  })
+  const back = useGoBack({
+    to: fromMe ? '/{-$locale}/console/me' : '/{-$locale}',
+    params: { locale: localeParam },
+  })
 
   const toc = useMemo<Array<TocItem>>(
     () => [

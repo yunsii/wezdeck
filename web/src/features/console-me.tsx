@@ -1,6 +1,6 @@
 // 我的: an index of groups (connection, write access, usage, appearance, app),
 // each row showing how it stands, each group a pushed page (/console/me/$page;
-// back returns to the index, the tab bar stays). On the host, local links too.
+// back goes to the index, the tab bar stays). On the host, local links too.
 import { useLingui } from '@lingui/react/macro'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { Activity, ChevronRight, Network } from 'lucide-react'
@@ -345,6 +345,7 @@ function MeIndex({ active }: { active?: MePage }) {
           <Link
             to="/{-$locale}/architecture"
             params={{ locale: localeParam }}
+            state={(previous) => ({ ...previous, fromMe: true })}
             data-me="architecture"
             className="list-row flex min-h-13 items-center gap-3 px-4 py-2.5 text-body outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-inset md:px-3"
           >

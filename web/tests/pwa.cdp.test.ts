@@ -319,6 +319,39 @@ describe('PWA shell on phone and desktop', () => {
     await page.close()
   }, 60_000)
 
+  it('phone: page back follows its parent across settings, architecture, and new session', async () => {
+    const page = await phone.newPage()
+    await open(
+      page,
+      `${base}/zh/console/me?remote=1#pair=${token}`,
+      '[data-me=app]',
+    )
+    await page.locator('[data-me=app]').click()
+    await page.waitForURL(/\/console\/me\/app$/)
+    await page.getByRole('button', { name: '返回' }).click()
+    await page.waitForURL(/\/console\/me$/)
+
+    await page.locator('[data-me=interactions]').click()
+    await page.waitForURL(/\/console\/me\/interactions$/)
+    await page.locator('[data-interaction]').first().click()
+    await page.getByTestId('interaction-detail').waitFor()
+    await page.getByRole('button', { name: '返回' }).click()
+    await page.waitForURL(/\/console\/me\/interactions$/)
+    await page.getByRole('button', { name: '返回' }).click()
+    await page.waitForURL(/\/console\/me$/)
+
+    await page.locator('[data-me=architecture]').click()
+    await page.waitForURL(/\/architecture$/)
+    await page.getByRole('button', { name: '返回' }).click()
+    await page.waitForURL(/\/console\/me$/)
+
+    await page.goto(`${base}/zh/console/sessions/new?remote=1#pair=${token}`)
+    await page.getByTestId('new-session-header').waitFor()
+    await page.getByRole('button', { name: '会话', exact: true }).click()
+    await page.waitForURL(/\/console\/sessions$/)
+    await page.close()
+  }, 60_000)
+
   it('phone 320px: settings icons and labels stay within the row', async () => {
     const context = await browser.newContext({
       ...devices['iPhone 13'],

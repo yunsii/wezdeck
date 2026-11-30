@@ -322,13 +322,13 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   reset times, and the conversation info keeps the full usage details.
   The header height is
   `--session-head`, which the sticky prompt sits under.
-- Back from a detail page (`lib/go-back.ts` `useGoBack`, adapted from
-  forge's `TopBar`): came from inside the app → `history.back()` (the list
-  returns where it was); opened directly (shared link, refresh, PWA cold
-  start, notification) → `replace` to the list, no extra history entry.
-  It reads TanStack Router's `useCanGoBack` (the in-app index in each
-  entry's state), never `window.history.length`, which counts pages from
-  before the app — "back" used to leave the app from a directly opened page.
+- Page back controls (`lib/go-back.ts` `useGoBack`) navigate to their declared
+  parent with `replace`: sessions → 会话; tickets → their list; 我的 → 我的.
+  Direct loads and sibling visits obey the same rule. Interaction debugging
+  clears its selected hash first. The full-width message editor owns one
+  history entry, so device Back closes it before leaving the session.
+  架构解析 from 我的 returns there; otherwise it returns to the public home.
+  `nav-parent` client traces record the source and target.
 - First-level pages (the bottom tabs; on a wide screen also the sidebar's
   工单动态 / 待处理 / 诊断 — on a phone those are pages pushed from a tab, and
   collapsing them dropped the tab page so back left the PWA,

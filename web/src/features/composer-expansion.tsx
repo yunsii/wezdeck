@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
 import { ArrowLeft, Redo2, Undo2 } from 'lucide-react'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { RefObject } from 'react'
 
 import { Button } from '#/components/ui/button'
@@ -24,6 +24,35 @@ export function useComposerExpansion(
     textarea.current?.focus({ preventScroll: true })
     trace('composer-editor', { expanded: open })
   }
+  useEffect(() => {
+    if (!expanded) return
+    const marker = crypto.randomUUID()
+    window.history.pushState(
+      { ...(window.history.state as object | null), composerEditor: marker },
+      '',
+    )
+    let popped = false
+    const onPop = () => {
+      if (
+        (window.history.state as { composerEditor?: string } | null)
+          ?.composerEditor === marker
+      )
+        return
+      popped = true
+      setExpanded(false)
+      trace('composer-editor', { expanded: false, source: 'history' })
+    }
+    window.addEventListener('popstate', onPop)
+    return () => {
+      window.removeEventListener('popstate', onPop)
+      if (
+        !popped &&
+        (window.history.state as { composerEditor?: string } | null)
+          ?.composerEditor === marker
+      )
+        window.history.back()
+    }
+  }, [expanded])
   return { expanded, multiline, measure, toggle }
 }
 

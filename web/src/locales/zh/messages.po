@@ -757,7 +757,7 @@ msgstr "剩余"
 
 #: src/components/ui/sheet.tsx:124
 #: src/features/console-collab.tsx:115
-#: src/features/console-me.tsx:444
+#: src/features/console-me.tsx:445
 #: src/features/public-header.tsx:50
 #: src/features/session-worktree-manager.tsx:460
 #: src/features/ticket-header.tsx:81
@@ -1127,7 +1127,7 @@ msgstr "协作工单"
 msgid "Collapse child tickets"
 msgstr "折叠子工单"
 
-#: src/features/composer-expansion.tsx:48
+#: src/features/composer-expansion.tsx:77
 msgid "Collapse message editor"
 msgstr "收起编辑器"
 
@@ -1732,7 +1732,7 @@ msgstr "设备授权"
 
 #: src/features/console-diagnostics.tsx:201
 #: src/features/console-diagnostics.tsx:226
-#: src/features/console-me.tsx:379
+#: src/features/console-me.tsx:380
 #: src/features/console-shell.tsx:106
 msgid "Diagnostics"
 msgstr "诊断"
@@ -2310,7 +2310,7 @@ msgstr "主机上线于"
 msgid "Host volume used"
 msgstr "宿主卷已用"
 
-#: src/features/console-me.tsx:356
+#: src/features/console-me.tsx:357
 #: src/features/landing-page.tsx:70
 #: src/features/landing-page.tsx:154
 #: src/features/public-header.tsx:87
@@ -3934,7 +3934,7 @@ msgstr "恢复失败"
 msgid "Recycle worktree"
 msgstr "回收工作树"
 
-#: src/features/composer-expansion.tsx:68
+#: src/features/composer-expansion.tsx:97
 msgid "Redo"
 msgstr "重做"
 
@@ -4841,9 +4841,9 @@ msgid "Sessions come over the remote link, and this device is not paired yet. On
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 
 #: src/features/console-diagnostics.tsx:224
-#: src/features/console-me.tsx:481
-#: src/features/console-me.tsx:485
-#: src/features/console-me.tsx:509
+#: src/features/console-me.tsx:482
+#: src/features/console-me.tsx:486
+#: src/features/console-me.tsx:510
 #: src/features/console-shell.tsx:113
 msgid "Settings"
 msgstr "我的"
@@ -5781,7 +5781,7 @@ msgstr "未确认 ({unsettledCount})"
 msgid "Underscore"
 msgstr "下划线"
 
-#: src/features/composer-expansion.tsx:58
+#: src/features/composer-expansion.tsx:87
 #: src/features/message-composer.tsx:208
 msgid "Undo"
 msgstr "撤销"

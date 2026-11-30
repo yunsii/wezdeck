@@ -4,7 +4,7 @@
 // tap sends; here the keys only go to the log at the top, nothing reaches a
 // pane. Debug copy is bilingual inline (like the architecture page), not in
 // the message catalogs.
-import { useCanGoBack, useLocation, useNavigate } from '@tanstack/react-router'
+import { useLocation, useNavigate } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
@@ -269,19 +269,17 @@ const IDS = new Set(
  */
 export function useInteractionsBack(active: boolean, leave: () => void) {
   const navigate = useNavigate()
-  const canGoBack = useCanGoBack()
   const { locale } = useLocale()
   const hash = useLocation({ select: (location) => location.hash })
   if (!active || !hash) return leave
   return () =>
-    canGoBack
-      ? window.history.back()
-      : void navigate({
-          to: '/{-$locale}/console/me/$page',
-          params: {
-            locale: locale === 'en' ? undefined : locale,
-            page: 'interactions',
-          },
-          replace: true,
-        })
+    void navigate({
+      to: '/{-$locale}/console/me/$page',
+      params: {
+        locale: locale === 'en' ? undefined : locale,
+        page: 'interactions',
+      },
+      hash: '',
+      replace: true,
+    })
 }
