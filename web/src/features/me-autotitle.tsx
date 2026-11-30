@@ -284,6 +284,39 @@ export function AutoTitlePage() {
     mutationFn: async (payload: Record<string, unknown>) =>
       (await hostWrite('session.autotitle.update', payload)) as
         AutoTitleStatus | { ok: boolean; queued: number | string },
+    onMutate: async (vars) => {
+      // configure / unlock outcomes are predictable: apply the intent now and
+      // roll back on error. refresh stays server-driven (result unknowable).
+      if (vars.op !== 'configure' && vars.op !== 'unlock') return
+      await queryClient.cancelQueries({ queryKey })
+      const previous = queryClient.getQueryData<AutoTitleStatus>(queryKey)
+      queryClient.setQueryData<AutoTitleStatus>(queryKey, (current) => {
+        if (!current) return current
+        if (vars.op === 'configure') {
+          return {
+            ...current,
+            ...(typeof vars.enabled === 'boolean'
+              ? { enabled: vars.enabled }
+              : {}),
+            ...(typeof vars.provider === 'string'
+              ? { provider: vars.provider }
+              : {}),
+            ...(typeof vars.interval_s === 'number'
+              ? { interval_s: vars.interval_s }
+              : {}),
+          }
+        }
+        return {
+          ...current,
+          entries: current.entries.map((entry) =>
+            entry.session_id === vars.session_id
+              ? { ...entry, locked: false }
+              : entry,
+          ),
+        }
+      })
+      return { previous }
+    },
     onSuccess: (res, vars) => {
       if ('enabled' in res) {
         queryClient.setQueryData(queryKey, res)
@@ -305,7 +338,9 @@ export function AutoTitlePage() {
       }
       void queryClient.invalidateQueries({ queryKey })
     },
-    onError: (err) => {
+    onError: (err, _vars, context) => {
+      if (context?.previous)
+        queryClient.setQueryData(queryKey, context.previous)
       toast.error(err instanceof Error ? err.message : String(err))
     },
   })
@@ -344,6 +379,8 @@ export function AutoTitlePage() {
       : providerLabel(data.effective_provider)
     : t`No local CLI available`
 
+  const refreshPending = mutate.isPending && mutate.variables.op === 'refresh'
+
   const intervalValue =
     data.interval_s <= 30 ? '20' : data.interval_s <= 90 ? '60' : '180'
 
@@ -378,7 +415,7 @@ export function AutoTitlePage() {
             aria-label={t`Auto-title agent CLI`}
             size="lg"
             value={data.provider}
-            disabled={!reachable || mutate.isPending}
+            disabled={!reachable}
             onValueChange={(next) =>
               mutate.mutate({ op: 'configure', provider: next })
             }
@@ -435,7 +472,7 @@ export function AutoTitlePage() {
           <Button
             size="sm"
             variant="outline"
-            disabled={!reachable || mutate.isPending || !data.enabled}
+            disabled={!reachable || refreshPending || !data.enabled}
             onClick={() => mutate.mutate({ op: 'refresh' })}
           >
             <RefreshCw size={14} aria-hidden />
@@ -452,7 +489,7 @@ export function AutoTitlePage() {
           entries={data.entries}
           localeParam={localeParam}
           reachable={reachable}
-          busy={mutate.isPending}
+          busy={refreshPending}
           onAction={(payload) => mutate.mutate(payload)}
         />
       </section>

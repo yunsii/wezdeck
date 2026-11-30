@@ -63,6 +63,23 @@ export function SessionTagsEditor({
         id: string
         tags: string[]
       }>,
+    onMutate: async (next) => {
+      // Close and project the tags at 0 ms; a failed save rolls the list back.
+      onOpenChange(false)
+      await client.cancelQueries({ queryKey: sessionsKey })
+      const previous = client.getQueryData<SessionsReply>(sessionsKey)
+      client.setQueryData<SessionsReply>(
+        sessionsKey,
+        (current) =>
+          current && {
+            ...current,
+            sessions: current.sessions.map((session) =>
+              session.id === row.id ? { ...session, tags: next } : session,
+            ),
+          },
+      )
+      return { previous }
+    },
     onSuccess: (reply) => {
       client.setQueryData<SessionsReply>(
         sessionsKey,
@@ -77,10 +94,10 @@ export function SessionTagsEditor({
           },
       )
       trace('web-write', { action, id: reply.id, stage: 'host-accepted' })
-      onOpenChange(false)
       void client.invalidateQueries({ queryKey: sessionsKey })
     },
-    onError: (error) => {
+    onError: (error, _next, context) => {
+      if (context?.previous) client.setQueryData(sessionsKey, context.previous)
       trace('web-write', { action, id: row.id, stage: 'failed' })
       toast.error(
         error instanceof Error ? error.message : t`Could not save session tags`,
@@ -134,7 +151,7 @@ export function SessionTagsEditor({
             variant="bare"
             value={draft}
             maxLength={24}
-            disabled={mutation.isPending || tags.length >= maxTags}
+            disabled={tags.length >= maxTags}
             aria-label={t`Add a tag`}
             placeholder={
               tags.length >= maxTags ? t`Tag limit reached` : t`Add a tag`
@@ -151,9 +168,7 @@ export function SessionTagsEditor({
             type="submit"
             variant="plain"
             size="none"
-            disabled={
-              !draft.trim() || mutation.isPending || tags.length >= maxTags
-            }
+            disabled={!draft.trim() || tags.length >= maxTags}
             aria-label={t`Add a tag`}
             title={t`Add a tag`}
             className="flex size-8 shrink-0 items-center justify-center rounded-md text-brand-muted hover:bg-brand-soft"
@@ -165,7 +180,6 @@ export function SessionTagsEditor({
           <Button
             type="button"
             variant="plain"
-            disabled={mutation.isPending}
             onClick={() => onOpenChange(false)}
           >
             {t`Cancel`}
@@ -173,7 +187,6 @@ export function SessionTagsEditor({
           <Button
             type="button"
             variant="solid"
-            disabled={mutation.isPending}
             onClick={() => mutation.mutate(withDraft())}
           >
             {t`Save`}

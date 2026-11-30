@@ -51,8 +51,22 @@ export function HostQuickControls() {
   const change = useMutation({
     mutationFn: async (connected: boolean) =>
       (await hostWrite('host.warp.set', { connected })) as WarpStatus,
-    onMutate: () => queryClient.cancelQueries({ queryKey: warpKey }),
+    onMutate: async (connected) => {
+      await queryClient.cancelQueries({ queryKey: warpKey })
+      const previous = queryClient.getQueryData<WarpStatus>(warpKey)
+      // Project the transition state at 0 ms; the 5 s poll and the mutation
+      // reply reconcile the real state machine, a failure rolls back.
+      queryClient.setQueryData<WarpStatus>(warpKey, (current) =>
+        current
+          ? { ...current, state: connected ? 'connecting' : 'disconnecting' }
+          : current,
+      )
+      return { previous }
+    },
     onSuccess: (status) => queryClient.setQueryData(warpKey, status),
+    onError: (_err, _connected, context) => {
+      if (context?.previous) queryClient.setQueryData(warpKey, context.previous)
+    },
     onSettled: () => queryClient.invalidateQueries({ queryKey: warpKey }),
   })
 
@@ -110,14 +124,10 @@ export function HostQuickControls() {
         <Button
           size="sm"
           variant="outline"
-          disabled={!stable || !reachable || change.isPending}
+          disabled={!stable || !reachable}
           onClick={() => change.mutate(!connected)}
         >
-          {change.isPending
-            ? t`Changing One Client…`
-            : connected
-              ? t`Disconnect One Client`
-              : t`Connect One Client`}
+          {connected ? t`Disconnect One Client` : t`Connect One Client`}
         </Button>
         {reachable && !warp.isError && warp.data?.reason ? (
           <span className="text-meta text-brand-muted">{warp.data.reason}</span>

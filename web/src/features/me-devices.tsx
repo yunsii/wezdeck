@@ -170,11 +170,9 @@ function RefreshButton({ onRefresh }: { onRefresh: () => Promise<unknown> }) {
 /** 批准 at once; 撤销 asks a second tap (it cuts the device off) */
 function RowAction({
   device,
-  busy,
   onAction,
 }: {
   device: DeviceView
-  busy: boolean
   onAction: (action: DeviceAction) => void
 }) {
   const { t } = useLingui()
@@ -188,7 +186,6 @@ function RowAction({
     return (
       <Button
         size="sm"
-        disabled={busy}
         onClick={() => onAction('device.approve')}
         className={ACTION}
       >
@@ -199,7 +196,6 @@ function RowAction({
     <Button
       size="sm"
       variant={confirming ? 'default' : 'outline'}
-      disabled={busy}
       className={cn(ACTION, confirming && 'bg-brand-error text-white')}
       onClick={() => {
         if (!confirming) return setConfirming(true)
@@ -235,7 +231,29 @@ function RemoteDevices() {
     mutationFn: async ({ action, id }: { action: DeviceAction; id: string }) =>
       ((await hostWrite(action, { id })) as { devices: Array<DeviceView> })
         .devices,
+    onMutate: async ({ action, id }) => {
+      await client.cancelQueries({ queryKey: ['remote', 'devices'] })
+      const previous = client.getQueryData<Array<DeviceView>>([
+        'remote',
+        'devices',
+      ])
+      client.setQueryData<Array<DeviceView>>(['remote', 'devices'], (list) =>
+        action === 'device.approve'
+          ? list?.map((device) =>
+              device.id === id ? { ...device, state: 'approved' } : device,
+            )
+          : list?.filter((device) => device.id !== id),
+      )
+      return { previous }
+    },
     onSuccess: (list) => client.setQueryData(['remote', 'devices'], list),
+    onError: (_err, _vars, context) => {
+      if (context?.previous !== undefined) {
+        client.setQueryData(['remote', 'devices'], context.previous)
+      }
+    },
+    onSettled: () =>
+      client.invalidateQueries({ queryKey: ['remote', 'devices'] }),
   })
   const list = devices.data ?? []
   const errorText = devices.error?.message ?? ''
@@ -288,7 +306,6 @@ function RemoteDevices() {
             </div>
             <RowAction
               device={device}
-              busy={change.isPending}
               onAction={(action) => change.mutate({ action, id: device.id })}
             />
           </li>

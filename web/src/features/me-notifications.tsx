@@ -319,13 +319,22 @@ export function NotificationsPage() {
 
   const prefsMutation = useMutation({
     mutationFn: (patch: Partial<PushPrefs>) => updatePushPrefs(patch),
+    onMutate: async (patch) => {
+      await client.cancelQueries({ queryKey: QUERY_KEY })
+      const previous = client.getQueryData(QUERY_KEY)
+      client.setQueryData(QUERY_KEY, (prev: typeof statusQuery.data) =>
+        prev ? { ...prev, prefs: { ...prev.prefs, ...patch } } : prev,
+      )
+      return { previous }
+    },
     onSuccess: (res) => {
       setErrorText('')
       client.setQueryData(QUERY_KEY, (prev: typeof statusQuery.data) =>
         prev ? { ...prev, prefs: res.prefs } : prev,
       )
     },
-    onError: (err) => {
+    onError: (err, _patch, context) => {
+      if (context?.previous) client.setQueryData(QUERY_KEY, context.previous)
       setErrorText(err instanceof Error ? err.message : String(err))
     },
   })
@@ -437,7 +446,7 @@ export function NotificationsPage() {
 
       <NotificationPrefsSections
         prefs={prefs}
-        disabled={!subscribed || prefsMutation.isPending}
+        disabled={!subscribed}
         onChange={setPref}
       />
     </div>

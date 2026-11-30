@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import type { QueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { toast } from 'sonner'
@@ -33,6 +34,20 @@ type DeleteTarget = Pick<
 }
 
 const sessionsKey = ['remote', 'sessions']
+
+/** Optimistically hide an archived row; returns the snapshot for rollback. */
+async function hideSessionRowOptimistically(
+  client: QueryClient,
+  id: string,
+): Promise<SessionsReply | undefined> {
+  await client.cancelQueries({ queryKey: sessionsKey })
+  const previous = client.getQueryData<SessionsReply>(sessionsKey)
+  client.setQueryData<SessionsReply>(
+    sessionsKey,
+    (data) => data && hideDeletedSessions(data, new Set([id])),
+  )
+  return previous
+}
 
 async function writeSessionDelete({
   id,
@@ -85,7 +100,7 @@ export function useDeleteSession() {
     mutationKey: sessionDeleteKey,
     retry: false,
     mutationFn: writeSessionDelete,
-    onMutate: ({ id, decision }) => {
+    onMutate: async ({ id, decision }) => {
       setOpen(false)
       toast.loading(decision ? t`Archiving session…` : t`Checking session…`, {
         id: `session-delete:${id}`,
@@ -95,6 +110,10 @@ export function useDeleteSession() {
         event: 'apply',
         decision: decision || 'check',
       })
+      // The confirmation review already happened: once the user decides, hide
+      // the row at 0 ms and restore it if the archive fails.
+      if (!decision) return
+      return { previous: await hideSessionRowOptimistically(client, id) }
     },
     onSuccess: async (reply, { id, decision }) => {
       if (reply.needs_confirmation) {
@@ -133,7 +152,8 @@ export function useDeleteSession() {
         }
       }
     },
-    onError: (error, { id }) => {
+    onError: (error, { id }, context) => {
+      if (context?.previous) client.setQueryData(sessionsKey, context.previous)
       setOpen(true)
       setReview(null)
       trace('session-delete', { id, event: 'rollback', error: error.message })

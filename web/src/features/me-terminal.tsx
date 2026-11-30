@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 
 import { Segmented } from '#/components/deck/segmented'
 import { Button } from '#/components/ui/button'
+import type { TerminalClientState } from '#/lib/terminal-client'
 import { getTerminalClient, selectTerminalClient } from '#/lib/terminal-client'
 import { trace } from '#/lib/client-trace'
 import { useConsoleMode } from './console-mode'
@@ -21,12 +22,26 @@ export function TerminalClientControl() {
   })
   const selection = useMutation({
     mutationFn: selectTerminalClient,
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ['terminal-client'] })
+      const previous = queryClient.getQueryData<TerminalClientState>([
+        'terminal-client',
+      ])
+      queryClient.setQueryData<TerminalClientState>(
+        ['terminal-client'],
+        (current) => (current ? { ...current, selected: id } : current),
+      )
+      return { previous }
+    },
     onSuccess: (result) => {
       queryClient.setQueryData(['terminal-client'], result)
       trace('terminal-client', { selected: result.selected, ok: true })
       toast(t`Terminal changed`)
     },
-    onError: (error) => {
+    onError: (error, _id, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(['terminal-client'], context.previous)
+      }
       trace('terminal-client', { ok: false, error: String(error) })
       toast(error instanceof Error ? error.message : t`Terminal change failed`)
     },
@@ -40,8 +55,7 @@ export function TerminalClientControl() {
           label={t`Terminal app`}
           value={state.data.selected}
           onChange={(id) => {
-            if (id !== state.data.selected && !selection.isPending)
-              selection.mutate(id)
+            if (id !== state.data.selected) selection.mutate(id)
           }}
           options={state.data.options.map((option) => ({
             value: option.id,
@@ -55,7 +69,7 @@ export function TerminalClientControl() {
                 option.name
               ),
             ariaLabel: option.name,
-            disabled: !option.available || selection.isPending,
+            disabled: !option.available,
             title: option.available ? option.name : t`Not installed`,
           }))}
         />

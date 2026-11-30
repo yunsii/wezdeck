@@ -358,7 +358,7 @@ msgstr "Action sent; waiting for the agent to continue…"
 msgid "Active"
 msgstr "Active"
 
-#: src/features/me-autotitle.tsx:427
+#: src/features/me-autotitle.tsx:464
 msgid "Active CLI"
 msgstr "Active CLI"
 
@@ -370,10 +370,10 @@ msgstr "Active session median"
 msgid "Actual size"
 msgstr "Actual size"
 
-#: src/features/session-tags-editor.tsx:138
-#: src/features/session-tags-editor.tsx:140
+#: src/features/session-tags-editor.tsx:155
 #: src/features/session-tags-editor.tsx:157
-#: src/features/session-tags-editor.tsx:158
+#: src/features/session-tags-editor.tsx:172
+#: src/features/session-tags-editor.tsx:173
 msgid "Add a tag"
 msgstr "Add a tag"
 
@@ -389,7 +389,7 @@ msgstr "Add stable test ids to the 404 and 500 pages."
 msgid "Add test ids to the error pages"
 msgstr "Add test ids to the error pages"
 
-#: src/features/me-devices.tsx:279
+#: src/features/me-devices.tsx:297
 msgid "added"
 msgstr "added"
 
@@ -412,7 +412,7 @@ msgstr "After deny, say in the box below what to do instead. \"Don't ask again\"
 msgid "Agent"
 msgstr "Agent"
 
-#: src/features/me-autotitle.tsx:376
+#: src/features/me-autotitle.tsx:413
 msgid "Agent CLI used to generate titles"
 msgstr "Agent CLI used to generate titles"
 
@@ -618,7 +618,7 @@ msgstr "Apply to selected"
 msgid "Approval"
 msgstr "Approval"
 
-#: src/features/me-devices.tsx:195
+#: src/features/me-devices.tsx:192
 msgid "Approve"
 msgstr "Approve"
 
@@ -638,12 +638,12 @@ msgstr "Approve takes Claude's first option (its default edit mode). After keep 
 msgid "Approve the plan"
 msgstr "Approve the plan"
 
-#: src/features/me-autotitle.tsx:316
+#: src/features/me-autotitle.tsx:351
 msgid "Approve this device in Device access to manage auto titles."
 msgstr "Approve this device in Device access to manage auto titles."
 
 #: src/features/host-details.tsx:62
-#: src/features/host-quick-controls.tsx:82
+#: src/features/host-quick-controls.tsx:96
 msgid "Approve this device in Device access to use host controls."
 msgstr "Approve this device in Device access to use host controls."
 
@@ -660,7 +660,7 @@ msgid "Approve this device to view development habits."
 msgstr "Approve this device to view development habits."
 
 #: src/features/landing-page.tsx:139
-#: src/features/me-devices.tsx:273
+#: src/features/me-devices.tsx:291
 #: src/features/ticket-timeline.tsx:177
 msgid "Approved"
 msgstr "Approved"
@@ -677,17 +677,17 @@ msgstr "Approved. This device can read the host's sessions and tickets, send mes
 #~ msgid "Archive “{title}”? This closes its Agent pane. A clean, delivered worktree is removed automatically; otherwise you can choose whether to keep it. The conversation remains searchable for up to 30 days."
 #~ msgstr "Archive “{title}”? This closes its Agent pane. A clean, delivered worktree is removed automatically; otherwise you can choose whether to keep it. The conversation remains searchable for up to 30 days."
 
-#: src/features/session-delete.tsx:210
+#: src/features/session-delete.tsx:230
 msgid "Archive “{title}”? This closes its Agent pane. An eligible, delivered session worktree is removed automatically. If it has local changes, you may be asked whether to keep it. The conversation remains searchable for up to 30 days."
 msgstr "Archive “{title}”? This closes its Agent pane. An eligible, delivered session worktree is removed automatically. If it has local changes, you may be asked whether to keep it. The conversation remains searchable for up to 30 days."
 
-#: src/features/session-delete.tsx:211
+#: src/features/session-delete.tsx:231
 msgid "Archive “{title}”? This removes it from the session list. The conversation remains searchable for up to 30 days while its transcript exists."
 msgstr "Archive “{title}”? This removes it from the session list. The conversation remains searchable for up to 30 days while its transcript exists."
 
 #: src/features/session-chat-group.tsx:258
 #: src/features/session-chat-row.tsx:232
-#: src/features/session-delete.tsx:172
+#: src/features/session-delete.tsx:192
 #: src/features/session-info.tsx:434
 msgid "Archive session"
 msgstr "Archive session"
@@ -696,7 +696,7 @@ msgstr "Archive session"
 msgid "Archived"
 msgstr "Archived"
 
-#: src/features/session-delete.tsx:90
+#: src/features/session-delete.tsx:105
 msgid "Archiving session…"
 msgstr "Archiving session…"
 
@@ -738,7 +738,7 @@ msgstr "Attachments"
 
 #: src/features/console-me.tsx:191
 #: src/features/me-autotitle.tsx:165
-#: src/features/me-autotitle.tsx:337
+#: src/features/me-autotitle.tsx:372
 #: src/features/session-statusbar.tsx:93
 #: src/features/session-title-history.tsx:89
 msgid "Auto"
@@ -753,7 +753,7 @@ msgstr "Auto · {eff}"
 msgid "Auto · {provider}"
 msgstr "Auto · {provider}"
 
-#: src/features/me-autotitle.tsx:337
+#: src/features/me-autotitle.tsx:372
 msgid "Auto ({autoChain})"
 msgstr "Auto ({autoChain})"
 
@@ -785,11 +785,11 @@ msgstr "Auto titles"
 msgid "Auto-approves edits; auto mode off"
 msgstr "Auto-approves edits; auto mode off"
 
-#: src/features/me-autotitle.tsx:378
+#: src/features/me-autotitle.tsx:415
 msgid "Auto-title agent CLI"
 msgstr "Auto-title agent CLI"
 
-#: src/features/me-autotitle.tsx:304
+#: src/features/me-autotitle.tsx:337
 msgid "Auto-title settings saved"
 msgstr "Auto-title settings saved"
 
@@ -850,8 +850,8 @@ msgstr "background"
 msgid "Background"
 msgstr "Background"
 
-#: src/features/me-autotitle.tsx:361
-#: src/features/me-autotitle.tsx:363
+#: src/features/me-autotitle.tsx:398
+#: src/features/me-autotitle.tsx:400
 msgid "Background auto-titling"
 msgstr "Background auto-titling"
 
@@ -970,12 +970,12 @@ msgid "cancel"
 msgstr "cancel"
 
 #: src/features/disk-reclaim-control.tsx:219
-#: src/features/session-delete.tsx:226
+#: src/features/session-delete.tsx:246
 #: src/features/session-follow-up.tsx:92
 #: src/features/session-handoff.tsx:278
 #: src/features/session-purpose.tsx:115
 #: src/features/session-restart.tsx:91
-#: src/features/session-tags-editor.tsx:171
+#: src/features/session-tags-editor.tsx:185
 #: src/features/session-worktree-lifecycle.tsx:87
 #: src/features/ticket-info.tsx:214
 #: src/features/ticket-proposals.tsx:338
@@ -1029,8 +1029,8 @@ msgid "Changes"
 msgstr "Changes"
 
 #: src/features/host-quick-controls.tsx:117
-msgid "Changing One Client…"
-msgstr "Changing One Client…"
+#~ msgid "Changing One Client…"
+#~ msgstr "Changing One Client…"
 
 #: src/features/me-device-access.tsx:67
 msgid "Check again"
@@ -1048,18 +1048,18 @@ msgstr "Checking"
 msgid "Checking services"
 msgstr "Checking services"
 
-#: src/features/session-delete.tsx:90
+#: src/features/session-delete.tsx:105
 msgid "Checking session…"
 msgstr "Checking session…"
 
-#: src/features/me-terminal.tsx:66
+#: src/features/me-terminal.tsx:80
 msgid "Checking terminals…"
 msgstr "Checking terminals…"
 
 #: src/features/me-app.tsx:87
 #: src/features/me-device-access.tsx:13
 #: src/features/me-devices.tsx:94
-#: src/features/me-devices.tsx:298
+#: src/features/me-devices.tsx:315
 msgid "Checking…"
 msgstr "Checking…"
 
@@ -1311,7 +1311,7 @@ msgstr "Confirm recycle"
 msgid "Confirm removal"
 msgstr "Confirm removal"
 
-#: src/features/me-devices.tsx:210
+#: src/features/me-devices.tsx:206
 msgid "Confirm revoke"
 msgstr "Confirm revoke"
 
@@ -1328,16 +1328,16 @@ msgctxt "git"
 msgid "Conflicts"
 msgstr "Conflicts"
 
-#: src/features/host-quick-controls.tsx:120
+#: src/features/host-quick-controls.tsx:130
 msgid "Connect One Client"
 msgstr "Connect One Client"
 
-#: src/features/host-quick-controls.tsx:64
-#: src/features/host-quick-controls.tsx:73
+#: src/features/host-quick-controls.tsx:78
+#: src/features/host-quick-controls.tsx:87
 msgid "Connected"
 msgstr "Connected"
 
-#: src/features/host-quick-controls.tsx:66
+#: src/features/host-quick-controls.tsx:80
 #: src/features/remote-badge.tsx:87
 #: src/features/remote-badge.tsx:94
 msgid "Connecting…"
@@ -1347,7 +1347,7 @@ msgstr "Connecting…"
 msgid "Connection"
 msgstr "Connection"
 
-#: src/features/host-quick-controls.tsx:75
+#: src/features/host-quick-controls.tsx:89
 msgid "Connection failed"
 msgstr "Connection failed"
 
@@ -1556,7 +1556,7 @@ msgstr "Cost"
 msgid "cost and limits"
 msgstr "cost and limits"
 
-#: src/features/me-devices.tsx:307
+#: src/features/me-devices.tsx:324
 msgid "Could not change the device: {changeError}"
 msgstr "Could not change the device: {changeError}"
 
@@ -1580,7 +1580,7 @@ msgstr "Could not create it: {reason}"
 msgid "Could not read agent profiles."
 msgstr "Could not read agent profiles."
 
-#: src/features/me-autotitle.tsx:324
+#: src/features/me-autotitle.tsx:359
 msgid "Could not read auto-title status."
 msgstr "Could not read auto-title status."
 
@@ -1588,7 +1588,7 @@ msgstr "Could not read auto-title status."
 msgid "Could not read repositories."
 msgstr "Could not read repositories."
 
-#: src/features/me-devices.tsx:300
+#: src/features/me-devices.tsx:317
 msgid "Could not read the device list: {errorText}"
 msgstr "Could not read the device list: {errorText}"
 
@@ -1604,7 +1604,7 @@ msgstr "Could not save follow-up note"
 msgid "Could not save session pin"
 msgstr "Could not save session pin"
 
-#: src/features/session-tags-editor.tsx:86
+#: src/features/session-tags-editor.tsx:103
 msgid "Could not save session tags"
 msgstr "Could not save session tags"
 
@@ -1695,7 +1695,7 @@ msgstr "Current"
 msgid "Current API key"
 msgstr "Current API key"
 
-#: src/features/me-autotitle.tsx:424
+#: src/features/me-autotitle.tsx:461
 msgid "Current runner"
 msgstr "Current runner"
 
@@ -1886,7 +1886,7 @@ msgstr "Direct input share"
 msgid "Directory"
 msgstr "Directory"
 
-#: src/features/me-notifications.tsx:412
+#: src/features/me-notifications.tsx:421
 msgid "Disable on this device"
 msgstr "Disable on this device"
 
@@ -1897,20 +1897,20 @@ msgstr "Disable this agent"
 #: src/features/me-agent-detail.tsx:340
 #: src/features/me-agents.tsx:66
 #: src/features/me-agents.tsx:186
-#: src/features/me-autotitle.tsx:395
+#: src/features/me-autotitle.tsx:432
 #: src/features/me-repositories.tsx:40
 msgid "Disabled"
 msgstr "Disabled"
 
-#: src/features/host-quick-controls.tsx:119
+#: src/features/host-quick-controls.tsx:130
 msgid "Disconnect One Client"
 msgstr "Disconnect One Client"
 
-#: src/features/host-quick-controls.tsx:65
+#: src/features/host-quick-controls.tsx:79
 msgid "Disconnected"
 msgstr "Disconnected"
 
-#: src/features/host-quick-controls.tsx:67
+#: src/features/host-quick-controls.tsx:81
 msgid "Disconnecting…"
 msgstr "Disconnecting…"
 
@@ -2000,7 +2000,7 @@ msgstr "Elapsed {compactMinutes}m {compactRemainder}s"
 msgid "Enable cron task"
 msgstr "Enable cron task"
 
-#: src/features/me-notifications.tsx:428
+#: src/features/me-notifications.tsx:437
 msgid "Enable notifications"
 msgstr "Enable notifications"
 
@@ -2020,7 +2020,7 @@ msgstr "Enabled on this computer"
 msgid "Enabled on this computer: writes go through the local Runtime, with no device key to create or approve. Phones, tablets and other computers are enabled on their own."
 msgstr "Enabled on this computer: writes go through the local Runtime, with no device key to create or approve. Phones, tablets and other computers are enabled on their own."
 
-#: src/features/me-notifications.tsx:427
+#: src/features/me-notifications.tsx:436
 msgid "Enabling…"
 msgstr "Enabling…"
 
@@ -2677,7 +2677,7 @@ msgstr "just restarted"
 msgid "Keep planning"
 msgstr "Keep planning"
 
-#: src/features/session-delete.tsx:238
+#: src/features/session-delete.tsx:258
 msgid "Keep worktree"
 msgstr "Keep worktree"
 
@@ -2754,7 +2754,7 @@ msgstr "Last week"
 msgid "Latest"
 msgstr "Latest"
 
-#: src/features/host-quick-controls.tsx:103
+#: src/features/host-quick-controls.tsx:117
 msgid "Latest OPPO connection"
 msgstr "Latest OPPO connection"
 
@@ -2885,7 +2885,7 @@ msgstr "Loading WSL tasks…"
 #: src/features/console-usage.tsx:106
 #: src/features/host-file-body.tsx:43
 #: src/features/me-agents.tsx:209
-#: src/features/me-autotitle.tsx:331
+#: src/features/me-autotitle.tsx:366
 #: src/features/me-repositories.tsx:252
 #: src/features/repo-links.tsx:138
 #: src/features/session-commands.tsx:228
@@ -3163,7 +3163,7 @@ msgstr "Net diff"
 msgid "Net diff (d)"
 msgstr "Net diff (d)"
 
-#: src/features/host-quick-controls.tsx:88
+#: src/features/host-quick-controls.tsx:102
 msgid "Network and remote control"
 msgstr "Network and remote control"
 
@@ -3291,7 +3291,7 @@ msgstr "Next session waiting on you"
 msgid "no"
 msgstr "no"
 
-#: src/features/host-quick-controls.tsx:98
+#: src/features/host-quick-controls.tsx:112
 msgid "No active session"
 msgstr "No active session"
 
@@ -3328,7 +3328,7 @@ msgstr "No changes"
 msgid "No conversation messages recorded for this run."
 msgstr "No conversation messages recorded for this run."
 
-#: src/features/me-devices.tsx:303
+#: src/features/me-devices.tsx:320
 msgid "No device has asked for access yet."
 msgstr "No device has asked for access yet."
 
@@ -3372,7 +3372,7 @@ msgstr "No links match that search."
 msgid "No links resolved for this repository."
 msgstr "No links resolved for this repository."
 
-#: src/features/me-autotitle.tsx:345
+#: src/features/me-autotitle.tsx:380
 msgid "No local CLI available"
 msgstr "No local CLI available"
 
@@ -3404,7 +3404,7 @@ msgstr "No plan written yet"
 msgid "No process sample"
 msgstr "No process sample"
 
-#: src/features/host-quick-controls.tsx:76
+#: src/features/host-quick-controls.tsx:90
 msgid "No recent result"
 msgstr "No recent result"
 
@@ -3506,7 +3506,7 @@ msgstr "Not delivered: the agent went idle without it"
 msgid "not done"
 msgstr "not done"
 
-#: src/features/me-terminal.tsx:59
+#: src/features/me-terminal.tsx:73
 msgid "Not installed"
 msgstr "Not installed"
 
@@ -3611,7 +3611,7 @@ msgstr "Observed VHDX reduction {observedGiB} GiB"
 #: src/features/host-scheduled-tasks.tsx:123
 #: src/features/host-scheduled-tasks.tsx:182
 #: src/features/me-autotitle.tsx:115
-#: src/features/me-autotitle.tsx:370
+#: src/features/me-autotitle.tsx:407
 #: src/features/me-notifications.tsx:45
 msgid "Off"
 msgstr "Off"
@@ -3632,7 +3632,7 @@ msgstr "Offline, try again later"
 #: src/features/host-scheduled-tasks.tsx:123
 #: src/features/host-scheduled-tasks.tsx:182
 #: src/features/me-autotitle.tsx:117
-#: src/features/me-autotitle.tsx:369
+#: src/features/me-autotitle.tsx:406
 #: src/features/me-notifications.tsx:44
 msgid "On"
 msgstr "On"
@@ -3709,7 +3709,7 @@ msgstr "Open repository links"
 msgid "Open repository links (key: l)"
 msgstr "Open repository links (key: l)"
 
-#: src/features/session-delete.tsx:141
+#: src/features/session-delete.tsx:161
 #: src/features/session-worktree-detail.tsx:157
 msgid "Open session"
 msgstr "Open session"
@@ -3762,7 +3762,7 @@ msgstr "Opening the connection is one request."
 msgid "Opening…"
 msgstr "Opening…"
 
-#: src/features/host-quick-controls.tsx:93
+#: src/features/host-quick-controls.tsx:107
 msgid "OPPO remote control"
 msgstr "OPPO remote control"
 
@@ -3907,7 +3907,7 @@ msgstr "Paste"
 msgid "Path"
 msgstr "Path"
 
-#: src/features/me-devices.tsx:273
+#: src/features/me-devices.tsx:291
 msgid "Pending"
 msgstr "Pending"
 
@@ -4043,7 +4043,7 @@ msgstr "Pull last week's metrics into the weekly report."
 msgid "Purpose"
 msgstr "Purpose"
 
-#: src/features/me-notifications.tsx:361
+#: src/features/me-notifications.tsx:370
 msgid "Push alerts only carry clipped titles and status labels — never prompts, source code, or diffs."
 msgstr "Push alerts only carry clipped titles and status labels — never prompts, source code, or diffs."
 
@@ -4192,7 +4192,7 @@ msgstr "Redo"
 msgid "Refresh"
 msgstr "Refresh"
 
-#: src/features/me-autotitle.tsx:442
+#: src/features/me-autotitle.tsx:479
 msgid "Refresh active sessions now"
 msgstr "Refresh active sessions now"
 
@@ -4214,7 +4214,7 @@ msgstr "Refresh tasks"
 msgid "Refresh times saved"
 msgstr "Refresh times saved"
 
-#: src/features/me-autotitle.tsx:295
+#: src/features/me-autotitle.tsx:328
 msgid "Refreshing session titles in the background…"
 msgstr "Refreshing session titles in the background…"
 
@@ -4230,7 +4230,7 @@ msgstr "Regenerate"
 msgid "Regenerate title now"
 msgstr "Regenerate title now"
 
-#: src/features/me-autotitle.tsx:294
+#: src/features/me-autotitle.tsx:327
 msgid "Regenerating title for this session…"
 msgstr "Regenerating title for this session…"
 
@@ -4270,7 +4270,7 @@ msgstr "Reload"
 msgid "Remote"
 msgstr "Remote"
 
-#: src/features/me-devices.tsx:246
+#: src/features/me-devices.tsx:264
 msgid "Remote devices"
 msgstr "Remote devices"
 
@@ -4282,8 +4282,8 @@ msgstr "Remote project"
 msgid "Remove"
 msgstr "Remove"
 
-#: src/features/session-tags-editor.tsx:124
-#: src/features/session-tags-editor.tsx:125
+#: src/features/session-tags-editor.tsx:141
+#: src/features/session-tags-editor.tsx:142
 msgid "Remove {tag}"
 msgstr "Remove {tag}"
 
@@ -4295,13 +4295,13 @@ msgstr "Remove image"
 msgid "Remove this worktree? Its branch and conversation history stay available. A worktree in use cannot be removed."
 msgstr "Remove this worktree? Its branch and conversation history stay available. A worktree in use cannot be removed."
 
-#: src/features/session-delete.tsx:249
+#: src/features/session-delete.tsx:269
 #: src/features/session-worktree-lifecycle.tsx:64
 #: src/features/session-worktree-lifecycle.tsx:134
 msgid "Remove worktree"
 msgstr "Remove worktree"
 
-#: src/features/session-delete.tsx:185
+#: src/features/session-delete.tsx:205
 msgid "Remove worktree?"
 msgstr "Remove worktree?"
 
@@ -4580,8 +4580,8 @@ msgstr "Resuming conversation…"
 #: src/features/console-page-error.tsx:16
 #: src/features/host-details.tsx:118
 #: src/features/host-file-sheet.tsx:359
-#: src/features/me-terminal.tsx:74
-#: src/features/me-terminal.tsx:75
+#: src/features/me-terminal.tsx:88
+#: src/features/me-terminal.tsx:89
 #: src/features/session-new-job.tsx:217
 #: src/features/ticket-timeline.tsx:131
 msgid "Retry"
@@ -4624,11 +4624,11 @@ msgstr "Review note for {repoName}/{filePath}…"
 msgid "Review notes sent"
 msgstr "Review notes sent"
 
-#: src/features/me-devices.tsx:210
+#: src/features/me-devices.tsx:206
 msgid "Revoke"
 msgstr "Revoke"
 
-#: src/features/me-devices.tsx:310
+#: src/features/me-devices.tsx:327
 msgid "Revoking takes effect at once: the device's next read or write is refused. The host CLI does the same: scripts/dev/install-remote-relay.sh --approve / --revoke <id>."
 msgstr "Revoking takes effect at once: the device's next read or write is refused. The host CLI does the same: scripts/dev/install-remote-relay.sh --approve / --revoke <id>."
 
@@ -4743,7 +4743,7 @@ msgstr "Runs"
 msgid "Runs and cost"
 msgstr "Runs and cost"
 
-#: src/features/me-autotitle.tsx:357
+#: src/features/me-autotitle.tsx:394
 msgid "Runs in the host relay using a local agent CLI to keep active session titles aligned with your latest task. Manual /rename titles are never overwritten."
 msgstr "Runs in the host relay using a local agent CLI to keep active session titles aligned with your latest task. Manual /rename titles are never overwritten."
 
@@ -4802,7 +4802,7 @@ msgstr "Sampled every 30 seconds"
 #: src/features/me-agent-detail.tsx:231
 #: src/features/session-follow-up.tsx:98
 #: src/features/session-purpose.tsx:118
-#: src/features/session-tags-editor.tsx:179
+#: src/features/session-tags-editor.tsx:192
 #: src/features/session-worktree-detail.tsx:136
 msgid "Save"
 msgstr "Save"
@@ -4830,8 +4830,8 @@ msgstr "Saving writes api.kimi.ai/coding/, ANTHROPIC_API_KEY, all Claude tiers, 
 msgid "Saving…"
 msgstr "Saving…"
 
-#: src/features/me-autotitle.tsx:406
-#: src/features/me-autotitle.tsx:408
+#: src/features/me-autotitle.tsx:443
+#: src/features/me-autotitle.tsx:445
 msgid "Scan interval"
 msgstr "Scan interval"
 
@@ -4938,7 +4938,7 @@ msgstr "Searching members…"
 msgid "Sections"
 msgstr "Sections"
 
-#: src/features/me-devices.tsx:284
+#: src/features/me-devices.tsx:302
 msgid "seen"
 msgstr "seen"
 
@@ -4997,7 +4997,7 @@ msgstr "Send now"
 msgid "Send review ({noteCount})"
 msgstr "Send review ({noteCount})"
 
-#: src/features/me-notifications.tsx:401
+#: src/features/me-notifications.tsx:410
 msgid "Send test notification"
 msgstr "Send test notification"
 
@@ -5035,7 +5035,7 @@ msgid "Sending the handoff brief…"
 msgstr "Sending the handoff brief…"
 
 #: src/features/chat-pending.tsx:139
-#: src/features/me-notifications.tsx:400
+#: src/features/me-notifications.tsx:409
 #: src/features/ticket-manager-panel.tsx:132
 msgid "Sending…"
 msgstr "Sending…"
@@ -5065,15 +5065,15 @@ msgstr "Session"
 msgid "Session actions"
 msgstr "Session actions"
 
-#: src/features/host-quick-controls.tsx:96
+#: src/features/host-quick-controls.tsx:110
 msgid "Session active"
 msgstr "Session active"
 
-#: src/features/session-delete.tsx:115
+#: src/features/session-delete.tsx:134
 msgid "Session archived"
 msgstr "Session archived"
 
-#: src/features/session-delete.tsx:114
+#: src/features/session-delete.tsx:133
 msgid "Session archived; the worktree could not be removed."
 msgstr "Session archived; the worktree could not be removed."
 
@@ -5123,11 +5123,11 @@ msgstr "Session info"
 msgid "Session pages"
 msgstr "Session pages"
 
-#: src/features/session-tags-editor.tsx:103
+#: src/features/session-tags-editor.tsx:120
 msgid "Session tags"
 msgstr "Session tags"
 
-#: src/features/me-autotitle.tsx:449
+#: src/features/me-autotitle.tsx:486
 msgid "Session titles"
 msgstr "Session titles"
 
@@ -5535,7 +5535,7 @@ msgstr "System disk is low: {gib} GiB free"
 msgid "System timers"
 msgstr "System timers"
 
-#: src/features/session-tags-editor.tsx:140
+#: src/features/session-tags-editor.tsx:157
 msgid "Tag limit reached"
 msgstr "Tag limit reached"
 
@@ -5591,16 +5591,16 @@ msgstr "Technical details"
 msgid "Terminal"
 msgstr "Terminal"
 
-#: src/features/me-terminal.tsx:37
-#: src/features/me-terminal.tsx:40
+#: src/features/me-terminal.tsx:52
+#: src/features/me-terminal.tsx:55
 msgid "Terminal app"
 msgstr "Terminal app"
 
-#: src/features/me-terminal.tsx:31
+#: src/features/me-terminal.tsx:46
 msgid "Terminal change failed"
 msgstr "Terminal change failed"
 
-#: src/features/me-terminal.tsx:27
+#: src/features/me-terminal.tsx:39
 msgid "Terminal changed"
 msgstr "Terminal changed"
 
@@ -5620,7 +5620,7 @@ msgstr "Terminal keys"
 msgid "Terminal screen"
 msgstr "Terminal screen"
 
-#: src/features/me-terminal.tsx:67
+#: src/features/me-terminal.tsx:81
 msgid "Terminal settings unavailable"
 msgstr "Terminal settings unavailable"
 
@@ -5631,7 +5631,7 @@ msgstr "Terminal settings unavailable"
 msgid "Terminal windows"
 msgstr "Terminal windows"
 
-#: src/features/me-notifications.tsx:337
+#: src/features/me-notifications.tsx:346
 msgid "Test notification sent"
 msgstr "Test notification sent"
 
@@ -5724,11 +5724,11 @@ msgstr "The text after the command becomes the new session's name (\"{name}\"), 
 #~ msgid "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
 #~ msgstr "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
 
-#: src/features/session-delete.tsx:196
+#: src/features/session-delete.tsx:216
 msgid "The worktree could not be checked. Archive the session and keep the worktree."
 msgstr "The worktree could not be checked. Archive the session and keep the worktree."
 
-#: src/features/session-delete.tsx:201
+#: src/features/session-delete.tsx:221
 msgid "The worktree could not be confirmed as delivered. Removing it keeps the branch and conversation transcript."
 msgstr "The worktree could not be confirmed as delivered. Removing it keeps the branch and conversation transcript."
 
@@ -5774,7 +5774,7 @@ msgstr "This computer reads and writes sessions and tickets through the local Ru
 msgid "This conversation is read-only."
 msgstr "This conversation is read-only."
 
-#: src/features/me-notifications.tsx:358
+#: src/features/me-notifications.tsx:367
 msgid "This device"
 msgstr "This device"
 
@@ -5837,11 +5837,11 @@ msgstr "This stops every WSL session, including active agents. Tmux windows will
 msgid "This week"
 msgstr "This week"
 
-#: src/features/session-delete.tsx:200
+#: src/features/session-delete.tsx:220
 msgid "This worktree has commits not confirmed on the main branch. Removing the checkout keeps the branch and conversation transcript."
 msgstr "This worktree has commits not confirmed on the main branch. Removing the checkout keeps the branch and conversation transcript."
 
-#: src/features/session-delete.tsx:198
+#: src/features/session-delete.tsx:218
 msgid "This worktree has local changes. Removing it discards uncommitted and ignored files. The branch and conversation transcript remain."
 msgstr "This worktree has local changes. Removing it discards uncommitted and ignored files. The branch and conversation transcript remain."
 
@@ -5966,7 +5966,7 @@ msgstr "Title"
 msgid "Title source"
 msgstr "Title source"
 
-#: src/features/me-autotitle.tsx:302
+#: src/features/me-autotitle.tsx:335
 msgid "Title unlocked; auto-titling will resume."
 msgstr "Title unlocked; auto-titling will resume."
 
@@ -6035,7 +6035,7 @@ msgstr "Trace"
 msgid "Trace ID or text"
 msgstr "Trace ID or text"
 
-#: src/features/me-autotitle.tsx:429
+#: src/features/me-autotitle.tsx:466
 msgid "Tracked titles"
 msgstr "Tracked titles"
 
@@ -6110,7 +6110,7 @@ msgid "Unable to sync · last synced {time}"
 msgstr "Unable to sync · last synced {time}"
 
 #: src/features/host-details.tsx:94
-#: src/features/me-autotitle.tsx:398
+#: src/features/me-autotitle.tsx:435
 #: src/features/session-new-panels.tsx:106
 msgid "Unavailable"
 msgstr "Unavailable"
@@ -6132,7 +6132,7 @@ msgstr "Underscore"
 msgid "Undo"
 msgstr "Undo"
 
-#: src/features/host-quick-controls.tsx:62
+#: src/features/host-quick-controls.tsx:76
 msgid "Unknown"
 msgstr "Unknown"
 
@@ -6227,7 +6227,7 @@ msgstr "User"
 msgid "User cron tasks"
 msgstr "User cron tasks"
 
-#: src/features/me-notifications.tsx:383
+#: src/features/me-notifications.tsx:392
 msgid "VAPID push keys are not configured on the relay Worker yet."
 msgstr "VAPID push keys are not configured on the relay Worker yet."
 
