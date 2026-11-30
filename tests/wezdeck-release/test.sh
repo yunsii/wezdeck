@@ -222,6 +222,7 @@ mkdir -p native/wezdeck-wsl/bin "$SYSTEMD_USER_UNIT_DIR"
 printf '#!/usr/bin/env bash\necho old-relay\n' >native/wezdeck-wsl/bin/wezdeck-wsl.a
 chmod +x native/wezdeck-wsl/bin/wezdeck-wsl.a
 printf 'ExecStart=%s/native/wezdeck-wsl/bin/wezdeck-wsl.a relay\n' "$primary" >"$SYSTEMD_USER_UNIT_DIR/wezdeck-relay.service"
+rm -rf native/wezdeck-host/bin
 land_relay relaytest >"$fixture/relaytest.log" 2>&1 || { tail -40 "$fixture/relaytest.log"; exit 1; }
 [[ "$(wc -l <"$RELEASE_TRACE.relay")" == 1 ]] || { echo 'relay switch count mismatch' >&2; exit 1; }
 [[ "$("$XDG_STATE_HOME/wezdeck/release/wezdeck-host.prev")" == old-relay ]] || { echo 'pre-rename relay rollback binary was not saved' >&2; exit 1; }

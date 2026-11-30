@@ -494,6 +494,7 @@ job_relay() {
   if [[ -x "$REPO/native/wezdeck-host/bin/wezdeck-host" && ( "$running" != "$want" || $binary_same == 0 ) ]]; then
     cp -f "$REPO/native/wezdeck-host/bin/wezdeck-host" "$STATE/release/wezdeck-host.last-known" 2>/dev/null || true
   fi
+  mkdir -p "$REPO/native/wezdeck-host/bin" || return 1
   if [[ ! -x "$active_bin" ]]; then
     if [[ -x "$REPO/native/wezdeck-host/bin/wezdeck-host" ]]; then
       install -m 755 "$REPO/native/wezdeck-host/bin/wezdeck-host" "$active_bin" || return 1
@@ -502,7 +503,6 @@ job_relay() {
     fi
   fi
   staged="$REPO/native/wezdeck-host/bin/.wezdeck-host-release.$$"
-  mkdir -p "$REPO/native/wezdeck-host/bin" || return 1
   install -m 755 "$BATCH_TREE/native/wezdeck-host/bin/wezdeck-host" "$staged" || return 1
   mv -f "$staged" "$REPO/native/wezdeck-host/bin/wezdeck-host" || return 1
   install -m 755 "$REPO/native/wezdeck-host/bin/wezdeck-host" "$next_bin" || return 1
