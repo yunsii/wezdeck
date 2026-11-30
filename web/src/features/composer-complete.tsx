@@ -77,9 +77,9 @@ export function useSkillCompletion(
   }
   /** a tap in the sheet: at the caret (or the start), spaced like a token */
   const draft = (insert: string) => {
-    const at =
-      caret >= 0 ? caret : composer.text.trim() ? composer.text.length : 0
-    const next = insertTokens(composer.text, at, [insert])
+    const text = composer.textareaRef.current?.value ?? composer.text
+    const at = caret >= 0 ? caret : text.trim() ? text.length : 0
+    const next = insertTokens(text, at, [insert])
     composer.setText(next.text)
     setSheet(false)
     trace('skill-complete', { name: insert, via: 'sheet' })
