@@ -170,6 +170,8 @@
 
 .message-user .copyable-block-action {
   color: var(--message-user-text);
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 @media (hover: hover) and (pointer: fine) {
