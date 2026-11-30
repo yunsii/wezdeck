@@ -260,6 +260,9 @@ a second, explicit confirmation to discard the worktree. Squash detection
 accepts only paths whose final content matches the default branch; another
 change to the same path is not evidence of delivery. Forced removal keeps the
 local branch and conversation transcript, but discards uncommitted files.
+The standard, idle shell beside the last agent closes with that session; a
+shell running a command, another agent pane, or an independent process still
+keeps the worktree in use.
 
 `worktree-task reclaim` (and the `Ctrl+k g r` wrapper) enforce: refuse on the primary worktree, refuse on uncommitted/untracked changes (use `--force` to override), and only delete the workstation branch when it's already merged into the primary worktree's HEAD. The wrapper additionally checks "delivery" — the branch must be either merged into `origin/HEAD` (SHA ancestor **or content absorbed after squash/rebase**), OR pushed to `origin/<branch>` with no local commits ahead of the remote tip; a stale or behind remote ref is not accepted (would silently drop unpushed commits). Pushed-but-unmerged is fine — the work is recoverable via `git fetch && git worktree add ../foo origin/<branch>`. The confirmation prompt names it as a workstation whose direction is done. `--allow-long-lived` is removed (2026-11-25): passing it fails with that replacement. After removal: `git worktree prune` cleans any phantom admin entries git may still hold. The Claude Code transcript at `~/.claude/projects/<escaped-cwd>/` is intentionally left in place — when a later workstation reuses the same name, `claude --continue` resumes the prior conversation; use `/clear` inside the resumed session if the carried-over context isn't wanted.
 

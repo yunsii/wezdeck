@@ -77,7 +77,9 @@ wt_core_idle() {
     if [[ -n "$(wt_core_recycle_blocking_dirty "$root" "$planned")" ]]; then
       state="dirty" reason="uncommitted changes"
     else
-      (( fetch )) && wt_delivery_fetch_origin "$main"
+      if (( fetch )); then
+        wt_delivery_fetch_origin "$main" || true
+      fi
       if ! wt_delivery_check "$root" "$main" "$branch" || [[ "$WT_DELIVERY_MERGED_INTO_DEFAULT" != 1 ]]; then
         ahead="$(git -C "$root" rev-list --count "${WT_DELIVERY_DEFAULT_REF_LABEL:-origin/HEAD}..HEAD" 2>/dev/null || echo 0)"
         state="undelivered" reason="$ahead commit(s) not in ${WT_DELIVERY_DEFAULT_REF_LABEL:-origin/HEAD}"

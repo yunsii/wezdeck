@@ -260,13 +260,15 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 	// Check before stopping the last agent so the user can still ask it to
 	// review or preserve local changes. The checkout lock also covers starts.
 	otherPane := false
+	idleShell := ""
+	targetWindow := ""
 	if tree != repo {
-		otherAgent, pane, err := checkoutOtherPanes(entry, tree)
+		usage, err := checkoutOtherPanes(entry, tree)
 		if err != nil {
 			return nil, err
 		}
-		otherPane = pane
-		if !otherAgent {
+		otherPane, idleShell, targetWindow = usage.blockingPane, usage.idleShell, usage.targetWindow
+		if !usage.otherAgent {
 			switch state := sessionWorktreeStatus(tree); state {
 			case "dirty":
 				if !request.Force {
@@ -300,6 +302,9 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 	if pinned != "" && pinned != request.ID && pinned != entry.ReplacedFrom {
 		return nil, errors.New("the pane is pinned to another session")
 	}
+	if idleShell != "" && !idleCheckoutShell(entry.TmuxSocket, idleShell, targetWindow, tree) {
+		return nil, errors.New("the other pane changed before deletion")
+	}
 	if err := markSessionClosed(request.ID); err != nil {
 		return nil, err
 	}
@@ -308,14 +313,33 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 		return nil, fmt.Errorf("close session pane: %w", err)
 	}
 	outcome := "primary"
+	reclaimReason := ""
 	if tree != repo {
 		outcome = "in_use"
+		if idleShell != "" {
+			if err := tmuxCmd(entry.TmuxSocket, "kill-pane", "-t", idleShell).Run(); err != nil {
+				otherPane = true
+				reclaimReason = "idle_shell_close_failed"
+			} else {
+				relayLogf("session_delete", "id=%s worktree=%q closed_idle_shell=%s", request.ID, tree, idleShell)
+			}
+		}
+		if !otherPane {
+			for attempt := 0; attempt < 10 && worktreeProcessInUse(tree); attempt++ {
+				time.Sleep(100 * time.Millisecond)
+			}
+		}
 		paths, err := tmuxCmd(entry.TmuxSocket, "list-panes", "-a", "-F", "#{pane_start_path}").Output()
 		if !otherPane && (err != nil || !strings.Contains("\n"+string(paths), "\n"+tree+"\n")) {
 			outcome = reclaimSessionWorktree(repo, tree, request.Force)
+			if outcome == "in_use" {
+				reclaimReason = "process_cwd"
+			}
+		} else if reclaimReason == "" {
+			reclaimReason = "other_pane"
 		}
 	}
-	relayLogf("session_delete", "id=%s worktree=%q outcome=%s", request.ID, tree, outcome)
+	relayLogf("session_delete", "id=%s worktree=%q outcome=%s reason=%s", request.ID, tree, outcome, reclaimReason)
 	return map[string]any{"v": 1, "ok": true, "worktree_outcome": outcome}, nil
 }
 
@@ -433,22 +457,36 @@ func sessionWasClosed(id string) bool {
 	return err == nil
 }
 
-func checkoutOtherPanes(target attentionEntry, tree string) (agent, pane bool, err error) {
+type checkoutPaneUsage struct {
+	otherAgent   bool
+	blockingPane bool
+	idleShell    string
+	targetWindow string
+}
+
+func checkoutOtherPanes(target attentionEntry, tree string) (checkoutPaneUsage, error) {
+	var usage checkoutPaneUsage
 	entries, err := liveSessions()
 	if err != nil {
-		return false, false, err
+		return usage, err
 	}
+	window, err := tmuxCmd(target.TmuxSocket, "display-message", "-p", "-t", target.TmuxPane, "#{window_id}").Output()
+	if err != nil {
+		return usage, errors.New("cannot verify the session window")
+	}
+	usage.targetWindow = strings.TrimSpace(string(window))
 	sockets := map[string]bool{target.TmuxSocket: true}
 	for _, e := range entries {
 		sockets[e.TmuxSocket] = true
 	}
 	inTree := func(path string) bool { return path == tree || strings.HasPrefix(path, tree+"/") }
+	otherCount := 0
 	for socket := range sockets {
 		out, err := tmuxCmd(socket, "list-panes", "-a", "-F",
 			"#{pane_id}\t#{pane_start_path}\t#{pane_current_path}\t#{pane_current_command}").Output()
 		if err != nil {
 			if socket == target.TmuxSocket {
-				return false, false, errors.New("cannot verify the other panes")
+				return usage, errors.New("cannot verify the other panes")
 			}
 			continue
 		}
@@ -458,11 +496,56 @@ func checkoutOtherPanes(target attentionEntry, tree string) (agent, pane bool, e
 				(!inTree(fields[1]) && !inTree(fields[2])) {
 				continue
 			}
-			pane = true
-			agent = agent || agentCommands[fields[3]] || paneHasAgentProcess(socket, fields[0])
+			otherCount++
+			usage.otherAgent = usage.otherAgent || agentCommands[fields[3]] || paneHasAgentProcess(socket, fields[0])
+			if socket == target.TmuxSocket && idleCheckoutShell(socket, fields[0], usage.targetWindow, tree) {
+				usage.idleShell = fields[0]
+			}
 		}
 	}
-	return agent, pane, nil
+	if otherCount != 1 || usage.idleShell == "" {
+		usage.blockingPane = otherCount > 0
+		usage.idleShell = ""
+	}
+	return usage, nil
+}
+
+func idleCheckoutShell(socket, pane, window, tree string) bool {
+	out, err := tmuxCmd(socket, "display-message", "-p", "-t", pane,
+		"#{window_id}\t#{pane_start_path}\t#{pane_current_path}\t#{pane_current_command}\t#{pane_pid}\t#{@wezterm_pane_role}\t#{@wezterm_agent_session_id}").Output()
+	if err != nil {
+		return false
+	}
+	fields := strings.Split(strings.TrimSuffix(string(out), "\n"), "\t")
+	if len(fields) != 7 || fields[0] != window || fields[1] != tree || fields[2] != tree ||
+		fields[5] != "" || fields[6] != "" {
+		return false
+	}
+	switch fields[3] {
+	case "sh", "ash", "bash", "dash", "fish", "ksh", "zsh":
+	default:
+		return false
+	}
+	pid, err := strconv.Atoi(fields[4])
+	if err != nil || pid <= 0 {
+		return false
+	}
+	children, err := os.ReadFile(fmt.Sprintf("/proc/%d/task/%d/children", pid, pid))
+	return err == nil && len(strings.TrimSpace(string(children))) == 0
+}
+
+func worktreeProcessInUse(tree string) bool {
+	processes, err := filepath.Glob("/proc/[0-9]*/cwd")
+	if err != nil {
+		return true
+	}
+	for _, process := range processes {
+		cwd, err := os.Readlink(process)
+		if err == nil && (cwd == tree || strings.HasPrefix(cwd, tree+"/")) {
+			return true
+		}
+	}
+	return false
 }
 
 func sessionWorktreeStatus(tree string) string {
@@ -513,15 +596,8 @@ func reclaimSessionWorktree(repo, tree string, force bool) string {
 	}
 	// Check processes as well as sessions. A shell or an agent before its
 	// first attention event can still be using the checkout.
-	processes, err := filepath.Glob("/proc/[0-9]*/cwd")
-	if err != nil {
+	if worktreeProcessInUse(tree) {
 		return "in_use"
-	}
-	for _, process := range processes {
-		cwd, err := os.Readlink(process)
-		if err == nil && (cwd == tree || strings.HasPrefix(cwd, tree+"/")) {
-			return "in_use"
-		}
 	}
 	reclaim := filepath.Join(repoRoot(), "scripts", "runtime", "worktree", "worktree-task")
 	args := []string{reclaim, "reclaim", "--worktree-root", tree, "--provider-mode", "off", "--keep-branch"}

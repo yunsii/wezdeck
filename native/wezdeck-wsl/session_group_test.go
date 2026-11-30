@@ -282,6 +282,10 @@ func TestGroupReclaimPreservesLocalFilesAndKeepsBranch(t *testing.T) {
 		filepath.Join(dir, "pane-bin", "claude"), "600").CombinedOutput(); err != nil {
 		t.Fatalf("tmux respawn: %v: %s", err, out)
 	}
+	if out, err := tmuxCmd(socket, "split-window", "-d", "-h", "-t", pane, "-c", tree,
+		"bash --noprofile --norc -i").CombinedOutput(); err != nil {
+		t.Fatalf("tmux default shell: %v: %s", err, out)
+	}
 	result, err := deleteGroupedSession([]byte(`{"id":"s1","confirm":true}`))
 	if err != nil || result.(map[string]any)["worktree_outcome"] != "review_required" {
 		t.Fatalf("normal delete: %v, %v", result, err)
@@ -296,7 +300,8 @@ func TestGroupReclaimPreservesLocalFilesAndKeepsBranch(t *testing.T) {
 	git("-C", tree, "-c", "user.email=test@example.com", "-c", "user.name=Test", "commit", "-qm", "undelivered")
 	result, err = deleteGroupedSession([]byte(`{"id":"s1","confirm":true}`))
 	if err != nil || result.(map[string]any)["worktree_outcome"] != "review_required" || result.(map[string]any)["review_reason"] != "undelivered" {
-		t.Fatalf("undelivered delete: %v, %v", result, err)
+		out, idleErr := exec.Command(filepath.Join(platform, "scripts/runtime/worktree/worktree-task"), "idle", "--cwd", tree, "--fetch").CombinedOutput()
+		t.Fatalf("undelivered delete: %v, %v; idle: %v %s", result, err, idleErr, out)
 	}
 	if sessionWasClosed("s1") {
 		t.Fatal("undelivered delete closed the session before review")
@@ -362,12 +367,60 @@ func TestGroupReclaimIgnoresGitignoredArtifacts(t *testing.T) {
 		filepath.Join(dir, "pane-bin", "claude"), "600").CombinedOutput(); err != nil {
 		t.Fatalf("tmux respawn: %v: %s", err, out)
 	}
+	if out, err := tmuxCmd(socket, "split-window", "-d", "-h", "-t", pane, "-c", tree,
+		"bash --noprofile --norc -i").CombinedOutput(); err != nil {
+		t.Fatalf("tmux default shell: %v: %s", err, out)
+	}
 	result, err := deleteGroupedSession([]byte(`{"id":"s1","confirm":true}`))
 	if err != nil || result.(map[string]any)["worktree_outcome"] != "removed" {
-		t.Fatalf("delete with gitignored files: %v, %v", result, err)
+		out, idleErr := exec.Command(filepath.Join(platform, "scripts/runtime/worktree/worktree-task"), "idle", "--cwd", tree, "--fetch").CombinedOutput()
+		t.Fatalf("delete with gitignored files: %v, %v; idle: %v %s", result, err, idleErr, out)
 	}
 	if _, err := os.Stat(tree); !os.IsNotExist(err) {
 		t.Fatalf("worktree still exists: %v", err)
+	}
+}
+
+func TestGroupDeleteKeepsSecondaryShellWithChild(t *testing.T) {
+	dir, socket, pane, _ := restartFixture(t)
+	t.Setenv("WEZDECK_ACCESS_LEDGER", filepath.Join(dir, "ledger.json"))
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(dir, "config"))
+	t.Setenv("XDG_STATE_HOME", filepath.Join(dir, "state"))
+	platform, err := filepath.Abs("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("WEZDECK_REPO", platform)
+	repo := filepath.Join(dir, "repo")
+	tree := filepath.Join(dir, ".worktrees", "repo", "group")
+	git := func(args ...string) {
+		t.Helper()
+		if out, err := exec.Command("git", args...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v: %s", args, err, out)
+		}
+	}
+	git("init", "-qb", "main", repo)
+	git("-C", repo, "-c", "user.email=test@example.com", "-c", "user.name=Test", "commit", "--allow-empty", "-qm", "initial")
+	git("-C", repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+	git("-C", repo, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main")
+	git("-C", repo, "worktree", "add", "-qb", "dev/group", tree)
+	if out, err := tmuxCmd(socket, "respawn-pane", "-k", "-t", pane, "-c", tree,
+		filepath.Join(dir, "pane-bin", "claude"), "600").CombinedOutput(); err != nil {
+		t.Fatalf("tmux respawn: %v: %s", err, out)
+	}
+	if out, err := tmuxCmd(socket, "split-window", "-d", "-h", "-t", pane, "-c", tree,
+		"bash -c 'sleep 600 & wait'").CombinedOutput(); err != nil {
+		t.Fatalf("tmux busy shell: %v: %s", err, out)
+	}
+	result, err := deleteGroupedSession([]byte(`{"id":"s1","confirm":true}`))
+	if err != nil || result.(map[string]any)["worktree_outcome"] != "in_use" {
+		t.Fatalf("delete with busy shell: %v, %v", result, err)
+	}
+	if _, err := os.Stat(tree); err != nil {
+		t.Fatalf("busy shell worktree removed: %v", err)
+	}
+	if out, err := tmuxCmd(socket, "list-panes", "-a", "-F", "#{pane_current_command}").Output(); err != nil || !strings.Contains(string(out), "bash") {
+		t.Fatalf("busy shell pane removed: %v %s", err, out)
 	}
 }
 
