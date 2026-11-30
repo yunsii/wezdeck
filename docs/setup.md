@@ -11,8 +11,8 @@ install the per-user Runtime startup task after the first runtime sync:
 scripts/dev/install-headless-runtime-startup.sh
 ```
 
-The Runtime task checks once per minute in the signed-in user's Windows
-session. It starts the existing `WezDeck WSL Keepalive` task when it has
+The Runtime task checks at Windows user login. It starts the existing
+`WezDeck WSL Keepalive` task when it has
 stopped and repairs an unavailable local Runtime. It pauses during active
 disk compaction and honors the Windows-side
 [`wsl-heal/suppress-until` maintenance window](development-environment-troubleshooting.md#wsl-upgrade-heal-host-runtime).
