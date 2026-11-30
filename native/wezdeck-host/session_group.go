@@ -207,9 +207,13 @@ func runGroupedSessionWithTelemetry(jobID, anchorID string, anchor attentionEntr
 
 func deleteGroupedSession(args json.RawMessage) (any, error) {
 	var request struct {
-		ID      string `json:"id"`
-		Confirm bool   `json:"confirm"`
-		Force   bool   `json:"force"`
+		ID             string `json:"id"`
+		Confirm        bool   `json:"confirm"`
+		Force          bool   `json:"force"`
+		KeepWorktree   bool   `json:"keep_worktree"`
+		DiscardTree    bool   `json:"discard_worktree"`
+		ExpectedHead   string `json:"expected_head"`
+		ExpectedStatus string `json:"expected_status"`
 	}
 	if json.Unmarshal(args, &request) != nil || !request.Confirm {
 		return nil, errors.New("session.delete requires confirmation")
@@ -217,6 +221,13 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 	if request.Force {
 		return nil, errors.New("force delete is no longer supported; remove the worktree separately")
 	}
+	if request.KeepWorktree && request.DiscardTree {
+		return nil, errors.New("choose whether to keep or remove the worktree")
+	}
+	if request.DiscardTree && (request.ExpectedHead == "" || request.ExpectedStatus == "") {
+		return nil, errors.New("removing a worktree requires the reviewed HEAD and file state")
+	}
+	checkStarted := time.Now()
 	entry, repo, tree, err := sessionGroupTarget(request.ID)
 	if err != nil {
 		return closeAbandonedSession(request.ID, err)
@@ -267,6 +278,44 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 	if pinned != "" && pinned != request.ID && pinned != entry.ReplacedFrom {
 		return nil, errors.New("the pane is pinned to another session")
 	}
+	var before closedCheckoutSnapshot
+	if !request.KeepWorktree && closedSessionCheckoutSafety(request.ID, repo, tree) == "ready" {
+		usage, usageErr := checkoutOtherPanes(entry, tree)
+		if usageErr == nil && !usage.blockingPane && usage.idleShell == "" {
+			before, err = snapshotClosedCheckout(tree)
+			if err != nil {
+				if request.DiscardTree {
+					return nil, err
+				}
+				relayLogf("session_delete", "id=%s worktree=%q outcome=needs_confirmation reason=unverified can_discard=false check_ms=%d",
+					request.ID, tree, time.Since(checkStarted).Milliseconds())
+				return map[string]any{"v": 1, "ok": true, "needs_confirmation": true,
+					"worktree": tree, "reason": "unverified", "can_discard": false}, nil
+			}
+			if request.DiscardTree {
+				if before.Head != request.ExpectedHead || before.Status != request.ExpectedStatus {
+					return nil, errors.New("the worktree changed; review it before removing")
+				}
+			} else if before.State != "idle" {
+				reason := before.State
+				if reason != "dirty" && reason != "undelivered" {
+					reason = "unverified"
+				}
+				relayLogf("session_delete", "id=%s worktree=%q outcome=needs_confirmation reason=%s can_discard=true check_ms=%d",
+					request.ID, tree, reason, time.Since(checkStarted).Milliseconds())
+				return map[string]any{"v": 1, "ok": true, "needs_confirmation": true,
+					"worktree": tree, "reason": reason, "can_discard": true,
+					"expected_head": before.Head, "expected_status": before.Status}, nil
+			}
+		} else if request.DiscardTree {
+			return nil, errors.New("another pane still uses this worktree")
+		}
+	} else if request.DiscardTree {
+		return nil, errors.New("this worktree is not eligible for removal")
+	}
+	if request.DiscardTree && before.Head == "" {
+		return nil, errors.New("cannot verify the worktree before removal")
+	}
 	if err := markSessionArchived(request.ID, repo, tree); err != nil {
 		return nil, err
 	}
@@ -275,14 +324,27 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 		return nil, fmt.Errorf("close session pane: %w", err)
 	}
 	started := time.Now()
-	reclaim := reclaimClosedSessionWorktree(request.ID, repo, tree)
+	reclaim := "kept"
+	switch {
+	case request.DiscardTree:
+		waitForWorktreeRelease(tree, 2*time.Second)
+		if after, err := snapshotClosedCheckout(tree); err != nil || after.Head != before.Head || after.Status != before.Status {
+			reclaim = "changed"
+		} else if reason := closedSessionCheckoutSafety(request.ID, repo, tree); reason != "ready" {
+			reclaim = reason
+		} else {
+			reclaim = reclaimSessionWorktree(repo, tree, true)
+		}
+	case !request.KeepWorktree:
+		reclaim = reclaimClosedSessionWorktree(request.ID, repo, tree)
+	}
 	outcome := "archived"
 	if reclaim == "removed" {
 		outcome = "removed"
 	}
 	relayLogf("session_delete", "id=%s worktree=%q outcome=%s reclaim=%s reclaim_ms=%d",
 		request.ID, tree, outcome, reclaim, time.Since(started).Milliseconds())
-	return map[string]any{"v": 1, "ok": true, "worktree_outcome": outcome}, nil
+	return map[string]any{"v": 1, "ok": true, "worktree_outcome": outcome, "worktree_reason": reclaim}, nil
 }
 
 // Crashes can leave a card on a vanished socket; an exited agent can leave a

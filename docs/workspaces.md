@@ -257,17 +257,20 @@ Behavior:
 
 ### Reclaim safety
 
-Deleting the last Web session in a managed workstation checks local files and
-delivery before closing its pane. A clean, delivered workstation is removed
-with the session when no other pane or process uses it. Uncommitted files or
-commits not confirmed on the default branch keep the session open and require
-a second, explicit confirmation to discard the worktree. Squash detection
-accepts only paths whose final content matches the default branch; another
-change to the same path is not evidence of delivery. Forced removal keeps the
-local branch and conversation transcript, but discards uncommitted files.
-The standard, idle shell beside the last agent closes with that session; a
-shell running a command, another agent pane, or an independent process still
-keeps the worktree in use.
+Deleting the last Web session in a generated `session-*` checkout checks local
+files and delivery before closing its pane. A clean, delivered checkout is
+removed automatically when no other pane or process uses it. Uncommitted files
+or commits not confirmed on the default branch leave the session open until the
+user chooses in a second confirmation: keep the checkout or remove it. When
+the checkout cannot be inspected, the second confirmation offers only keep. The
+second request carries the reviewed HEAD and a digest of tracked and untracked
+content; any change refuses removal before the Agent is closed. Forced removal
+keeps the local branch and conversation transcript, but discards uncommitted
+and Git-ignored files. Squash detection accepts only changed paths whose final
+content matches the default branch; another edit to the same path is not proof
+of delivery.
+Other conversations or panes in that checkout, or an independent process,
+prevent forced removal.
 
 `worktree-task reclaim` and Web reclaim refuse the primary, dirty or undelivered worktree. Delivery means merged into `origin/HEAD` (including content absorbed by squash/rebase) or pushed to `origin/<branch>` without local commits ahead. A pushed but unmerged branch remains recoverable; transcripts are preserved.
 

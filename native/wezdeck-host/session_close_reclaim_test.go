@@ -10,8 +10,9 @@ import (
 	"time"
 )
 
-func TestDeleteLastGeneratedSessionReclaimsCheckout(t *testing.T) {
-	home, socket, pane, _ := restartFixture(t)
+func liveGeneratedSessionFixture(t *testing.T) (home, socket, pane, repo, tree, transcript string) {
+	t.Helper()
+	home, socket, pane, _ = restartFixture(t)
 	t.Setenv("HOME", home)
 	t.Setenv("WEZDECK_ACCESS_LEDGER", filepath.Join(home, "ledger.json"))
 	platform, err := filepath.Abs("../..")
@@ -19,8 +20,8 @@ func TestDeleteLastGeneratedSessionReclaimsCheckout(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("WEZDECK_REPO", platform)
-	repo := filepath.Join(home, "repo")
-	tree := filepath.Join(home, ".worktrees", "repo", "session-0123456789abcdef")
+	repo = filepath.Join(home, "repo")
+	tree = filepath.Join(home, ".worktrees", "repo", "session-0123456789abcdef")
 	run := func(args ...string) {
 		t.Helper()
 		if out, err := exec.Command("git", args...).CombinedOutput(); err != nil {
@@ -35,12 +36,17 @@ func TestDeleteLastGeneratedSessionReclaimsCheckout(t *testing.T) {
 	if err := markAutoCreatedWorktree(tree, "dev/session-0123456789abcdef", time.Now().Add(-time.Hour)); err != nil {
 		t.Fatal(err)
 	}
-	transcript := filepath.Join(home, ".claude", "projects", nonAlnum.ReplaceAllString(tree, "-"), "s1.jsonl")
+	transcript = filepath.Join(home, ".claude", "projects", nonAlnum.ReplaceAllString(tree, "-"), "s1.jsonl")
 	writeHistoryFixture(t, transcript, fmt.Sprintf("{\"type\":\"user\",\"cwd\":%q,\"message\":{\"content\":\"test\"}}\n", tree))
 	if out, err := tmuxCmd(socket, "respawn-pane", "-k", "-t", pane, "-c", tree,
 		filepath.Join(home, "pane-bin", "claude"), "600").CombinedOutput(); err != nil {
 		t.Fatalf("tmux respawn: %v: %s", err, out)
 	}
+	return home, socket, pane, repo, tree, transcript
+}
+
+func TestDeleteLastGeneratedSessionReclaimsCheckout(t *testing.T) {
+	_, _, _, _, tree, transcript := liveGeneratedSessionFixture(t)
 	result, err := deleteGroupedSession(json.RawMessage(`{"id":"s1","confirm":true}`))
 	if err != nil || result.(map[string]any)["worktree_outcome"] != "removed" {
 		t.Fatalf("close did not reclaim checkout: %v %v", result, err)
@@ -50,6 +56,146 @@ func TestDeleteLastGeneratedSessionReclaimsCheckout(t *testing.T) {
 	}
 	if _, err := os.Stat(transcript); err != nil {
 		t.Fatalf("conversation transcript was lost: %v", err)
+	}
+}
+
+func TestDeleteDirtySessionNeedsSecondDecision(t *testing.T) {
+	_, socket, pane, _, tree, _ := liveGeneratedSessionFixture(t)
+	local := filepath.Join(tree, "local.txt")
+	if err := os.WriteFile(local, []byte("keep me"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	result, err := deleteGroupedSession(json.RawMessage(`{"id":"s1","confirm":true}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	review := result.(map[string]any)
+	if review["needs_confirmation"] != true || review["reason"] != "dirty" || review["expected_head"] == "" || review["expected_status"] == "" {
+		t.Fatalf("dirty checkout was not presented for review: %+v", review)
+	}
+	if sessionWasClosed("s1") {
+		t.Fatal("first confirmation archived the session")
+	}
+	if out, err := tmuxCmd(socket, "display-message", "-p", "-t", pane, "#{pane_id}").Output(); err != nil || string(out) == "" {
+		t.Fatalf("first confirmation closed the pane: %v", err)
+	}
+	result, err = deleteGroupedSession(json.RawMessage(`{"id":"s1","confirm":true,"keep_worktree":true}`))
+	if err != nil || result.(map[string]any)["worktree_outcome"] != "archived" {
+		t.Fatalf("keep decision failed: %v %v", result, err)
+	}
+	if got, err := os.ReadFile(local); err != nil || string(got) != "keep me" {
+		t.Fatalf("local file was removed: %q %v", got, err)
+	}
+}
+
+func TestDeleteDiscardRechecksFilesAndRetainsBranch(t *testing.T) {
+	_, _, _, repo, tree, transcript := liveGeneratedSessionFixture(t)
+	local := filepath.Join(tree, "local.txt")
+	if err := os.WriteFile(local, []byte("first"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	result, err := deleteGroupedSession(json.RawMessage(`{"id":"s1","confirm":true}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	review := result.(map[string]any)
+	request := func() json.RawMessage {
+		body, _ := json.Marshal(map[string]any{"id": "s1", "confirm": true, "discard_worktree": true,
+			"expected_head": review["expected_head"], "expected_status": review["expected_status"]})
+		return body
+	}
+	if err := os.WriteFile(local, []byte("later"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := deleteGroupedSession(request()); err == nil || sessionWasClosed("s1") {
+		t.Fatalf("changed files were not rechecked: %v", err)
+	}
+	if err := os.WriteFile(local, []byte("first"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	result, err = deleteGroupedSession(request())
+	if err != nil || result.(map[string]any)["worktree_outcome"] != "removed" {
+		t.Fatalf("confirmed discard failed: %v %v", result, err)
+	}
+	if _, err := os.Stat(tree); !os.IsNotExist(err) {
+		t.Fatalf("checkout still present: %v", err)
+	}
+	if out, err := exec.Command("git", "-C", repo, "show-ref", "--verify", "refs/heads/dev/session-0123456789abcdef").CombinedOutput(); err != nil {
+		t.Fatalf("branch was removed: %v: %s", err, out)
+	}
+	if _, err := os.Stat(transcript); err != nil {
+		t.Fatalf("transcript was removed: %v", err)
+	}
+}
+
+func TestDeleteUndeliveredSessionOffersKeepOrDiscard(t *testing.T) {
+	_, _, _, repo, tree, _ := liveGeneratedSessionFixture(t)
+	if err := os.WriteFile(filepath.Join(tree, "feature.txt"), []byte("unmerged\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := exec.Command("git", "-C", tree, "add", "feature.txt").CombinedOutput(); err != nil {
+		t.Fatalf("git add: %v: %s", err, out)
+	}
+	if out, err := exec.Command("git", "-C", tree, "-c", "user.name=Test", "-c", "user.email=test@example.com",
+		"commit", "-qm", "unmerged").CombinedOutput(); err != nil {
+		t.Fatalf("git commit: %v: %s", err, out)
+	}
+	result, err := deleteGroupedSession(json.RawMessage(`{"id":"s1","confirm":true}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	review := result.(map[string]any)
+	if review["needs_confirmation"] != true || review["reason"] != "undelivered" || sessionWasClosed("s1") {
+		t.Fatalf("unmerged checkout was not offered for review: %+v", review)
+	}
+	body, _ := json.Marshal(map[string]any{"id": "s1", "confirm": true, "discard_worktree": true,
+		"expected_head": review["expected_head"], "expected_status": review["expected_status"]})
+	result, err = deleteGroupedSession(body)
+	if err != nil || result.(map[string]any)["worktree_outcome"] != "removed" {
+		t.Fatalf("unmerged checkout was not discarded after confirmation: %v %v", result, err)
+	}
+	if out, err := exec.Command("git", "-C", repo, "show-ref", "--verify", "refs/heads/dev/session-0123456789abcdef").CombinedOutput(); err != nil {
+		t.Fatalf("unmerged branch was lost: %v: %s", err, out)
+	}
+}
+
+func TestDeleteDirtySessionWithSiblingKeepsCheckout(t *testing.T) {
+	_, _, _, _, tree, _ := liveGeneratedSessionFixture(t)
+	const sibling = "88888888-8888-4888-8888-888888888888"
+	codexHistoryFixture(t, os.Getenv("HOME"), sibling, tree)
+	if err := os.WriteFile(filepath.Join(tree, "local.txt"), []byte("keep"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	result, err := deleteGroupedSession(json.RawMessage(`{"id":"s1","confirm":true}`))
+	if err != nil || result.(map[string]any)["needs_confirmation"] == true || result.(map[string]any)["worktree_outcome"] != "archived" {
+		t.Fatalf("sibling conversation should block the discard prompt: %v %v", result, err)
+	}
+	if _, err := os.Stat(tree); err != nil {
+		t.Fatalf("sibling checkout was removed: %v", err)
+	}
+}
+
+func TestDeleteUnverifiedDeliveryNeedsDecision(t *testing.T) {
+	home, _, _, _, tree, _ := liveGeneratedSessionFixture(t)
+	probe := filepath.Join(home, "unknown-idle")
+	if err := os.WriteFile(probe, []byte("#!/bin/sh\necho state=unknown\n"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("WEZDECK_WORKTREE_TASK_CMD", probe)
+	result, err := deleteGroupedSession(json.RawMessage(`{"id":"s1","confirm":true}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	review := result.(map[string]any)
+	if review["needs_confirmation"] != true || review["reason"] != "unverified" || review["can_discard"] != true || sessionWasClosed("s1") {
+		t.Fatalf("unknown delivery was treated as safe: %+v", review)
+	}
+	result, err = deleteGroupedSession(json.RawMessage(`{"id":"s1","confirm":true,"keep_worktree":true}`))
+	if err != nil || result.(map[string]any)["worktree_outcome"] != "archived" {
+		t.Fatalf("keeping an unverified checkout failed: %v %v", result, err)
+	}
+	if _, err := os.Stat(tree); err != nil {
+		t.Fatalf("unverified checkout was removed: %v", err)
 	}
 }
 

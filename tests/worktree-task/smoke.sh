@@ -733,6 +733,22 @@ case11_recycle_squash_and_sync_remote() {
     return 1
   fi
   assert_pass "same-path edit is not proof of squash absorption"
+
+  # Git quotes unusual names in line-oriented output; compare the real path.
+  local unusual=$'line\nbreak.txt'
+  git -C "$repo" switch -q -c newline-feature
+  printf 'not delivered\n' >"$repo/$unusual"
+  git -C "$repo" add "$unusual"
+  git -C "$repo" commit -q -m 'feature with newline path'
+  local unusual_tip
+  unusual_tip="$(git -C "$repo" rev-parse HEAD)"
+  git -C "$repo" switch -q main
+  if bash -c 'source "$1"; wt_delivery_content_absorbed "$2" "$3" "$4"' \
+    bash "$REPO_ROOT/scripts/runtime/worktree/lib/delivery.sh" "$repo" "$unusual_tip" "$(git -C "$repo" rev-parse HEAD)"; then
+    assert_fail "newline path was treated as delivered"
+    return 1
+  fi
+  assert_pass "newline path remains undelivered"
 }
 
 # ---------- case 12: describe ----------

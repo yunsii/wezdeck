@@ -53,9 +53,21 @@ export type SessionsReply = {
   redirects?: Array<{ from: string; to: string }>
 }
 
-export type SessionDeleteRequest = { id: string }
+export type SessionDeleteRequest = {
+  id: string
+  decision?: 'keep' | 'discard'
+  expectedHead?: string
+  expectedStatus?: string
+}
 export type SessionDeleteReply = {
-  worktree_outcome: string
+  worktree_outcome?: string
+  worktree_reason?: string
+  needs_confirmation?: boolean
+  worktree?: string
+  reason?: 'dirty' | 'undelivered' | 'unverified'
+  can_discard?: boolean
+  expected_head?: string
+  expected_status?: string
 }
 
 export function nextSessionAfterDelete(

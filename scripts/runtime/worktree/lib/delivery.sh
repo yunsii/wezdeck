@@ -55,6 +55,7 @@ wt_delivery_content_absorbed() {
   local default_tip="${3:?missing default tip}"
   local mb=""
   local path=""
+  local paths_file=""
 
   if git -C "$main_root" diff --quiet "$local_head" "$default_tip" 2>/dev/null; then
     return 0
@@ -63,13 +64,18 @@ wt_delivery_content_absorbed() {
   mb="$(git -C "$main_root" merge-base "$local_head" "$default_tip" 2>/dev/null || true)"
   [[ -n "$mb" ]] || return 1
 
-  while IFS= read -r path; do
-    [[ -n "$path" ]] || continue
-    if git -C "$main_root" diff --quiet "$local_head" "$default_tip" -- "$path" 2>/dev/null; then
-      continue
-    fi
+  paths_file="$(mktemp)" || return 1
+  if ! git -C "$main_root" diff --name-only -z "$mb" "$local_head" >"$paths_file" 2>/dev/null; then
+    rm -f "$paths_file"
     return 1
-  done < <(git -C "$main_root" diff --name-only "$mb" "$local_head" 2>/dev/null)
+  fi
+  while IFS= read -r -d '' path; do
+    if ! git -C "$main_root" diff --quiet "$local_head" "$default_tip" -- "$path" 2>/dev/null; then
+      rm -f "$paths_file"
+      return 1
+    fi
+  done <"$paths_file"
+  rm -f "$paths_file"
 
   return 0
 }

@@ -41,6 +41,7 @@ export function useDeleteSession() {
     selected: boolean
   }>()
   const [open, setOpen] = useState(false)
+  const [review, setReview] = useState<SessionDeleteReply | null>(null)
   const nextSession = (session: DeleteTarget) =>
     nextSessionAfterDelete(
       client.getQueryData<SessionsReply>(sessionsKey)?.sessions ?? [],
@@ -60,23 +61,45 @@ export function useDeleteSession() {
   const mutation = useMutation({
     mutationKey: sessionDeleteKey,
     retry: false,
-    mutationFn: async ({ id }: SessionDeleteRequest) =>
+    mutationFn: async ({
+      id,
+      decision,
+      expectedHead,
+      expectedStatus,
+    }: SessionDeleteRequest) =>
       (await hostWrite('session.delete', {
         id,
         confirm: true,
+        keep_worktree: decision === 'keep' || undefined,
+        discard_worktree: decision === 'discard' || undefined,
+        expected_head: expectedHead,
+        expected_status: expectedStatus,
       })) as SessionDeleteReply,
-    onMutate: ({ id }) => {
-      setOpen(false)
-      trace('session-delete', { id, event: 'apply' })
+    onMutate: ({ id, decision }) => {
+      trace('session-delete', { id, event: decision || 'check' })
     },
-    onSuccess: async ({ worktree_outcome: outcome }, { id }) => {
+    onSuccess: async (reply, { id, decision }) => {
+      if (reply.needs_confirmation) {
+        setReview(reply)
+        trace('session-delete', { id, event: 'review', reason: reply.reason })
+        return
+      }
+      setOpen(false)
+      setReview(null)
       await client.cancelQueries({ queryKey: sessionsKey })
       client.setQueryData<SessionsReply>(
         sessionsKey,
         (data) => data && hideDeletedSessions(data, new Set([id])),
       )
-      toast(t`Session archived`)
-      trace('session-delete', { id, event: 'settle', outcome })
+      if (decision === 'discard' && reply.worktree_outcome !== 'removed')
+        toast.warning(t`Session archived; the worktree could not be removed.`)
+      else toast(t`Session archived`)
+      trace('session-delete', {
+        id,
+        event: 'settle',
+        outcome: reply.worktree_outcome,
+        reason: reply.worktree_reason,
+      })
       if (request?.session.id === id) {
         forgetOpened(LAST_SESSION_KEY, id)
         if (request.selected) {
@@ -93,6 +116,7 @@ export function useDeleteSession() {
     },
     onError: (error, { id }) => {
       setOpen(true)
+      setReview(null)
       trace('session-delete', { id, event: 'rollback', error: error.message })
       toast.error(error.message, {
         action: { label: t`Open session`, onClick: () => goToSession(id) },
@@ -115,11 +139,22 @@ export function useDeleteSession() {
       return
     mutation.mutate({ id: session.id })
   }
+  const decide = (decision: 'keep' | 'discard') => {
+    if (!request || !review || mutation.isPending) return
+    if (decision === 'discard' && review.can_discard === false) return
+    mutation.mutate({
+      id: request.session.id,
+      decision,
+      expectedHead: review.expected_head,
+      expectedStatus: review.expected_status,
+    })
+  }
   const title = request?.session.title || request?.session.agent || ''
   const action = t`Archive session`
   return {
     ask: (session: DeleteTarget, selected: boolean) => {
       setRequest({ session, selected })
+      setReview(null)
       setOpen(true)
       const next = selected && nextSession(session)
       if (next) void warmSession(next)
@@ -128,16 +163,33 @@ export function useDeleteSession() {
       <Sheet
         open={open}
         write
-        title={action}
-        testId="session-delete-confirm"
+        title={review ? t`Remove worktree?` : action}
+        testId={review ? 'session-discard-confirm' : 'session-delete-confirm'}
         onOpenChange={(next) => {
           if (!next && !mutation.isPending) setOpen(false)
         }}
       >
         <div className="grid gap-4 px-4">
-          <p className="text-body text-brand-muted">
-            {t`Archive “${title}”? This closes its Agent pane and keeps the worktree. The conversation remains searchable for up to 30 days while its transcript exists.`}
-          </p>
+          {review ? (
+            <>
+              <p className="text-body text-brand-muted">
+                {review.can_discard === false
+                  ? t`The worktree could not be checked. Archive the session and keep the worktree.`
+                  : review.reason === 'dirty'
+                    ? t`This worktree has local changes. Removing it discards uncommitted and ignored files. The branch and conversation transcript remain.`
+                    : review.reason === 'undelivered'
+                      ? t`This worktree has commits not confirmed on the main branch. Removing the checkout keeps the branch and conversation transcript.`
+                      : t`The worktree could not be confirmed as delivered. Removing it keeps the branch and conversation transcript.`}
+              </p>
+              <p className="break-all text-caption text-brand-label">
+                {review.worktree}
+              </p>
+            </>
+          ) : (
+            <p className="text-body text-brand-muted">
+              {t`Archive “${title}”? This closes its Agent pane. An eligible, delivered session worktree is removed automatically. If it has local changes, you may be asked whether to keep it. The conversation remains searchable for up to 30 days.`}
+            </p>
+          )}
           <div
             aria-busy={mutation.isPending}
             className="flex flex-col-reverse gap-2.5 md:flex-row md:justify-end"
@@ -152,16 +204,43 @@ export function useDeleteSession() {
             >
               {t`Cancel`}
             </Button>
-            <Button
-              type="button"
-              variant="solid"
-              size="md"
-              className="inline-flex w-full items-center justify-center bg-brand-error px-4 text-white md:w-auto"
-              disabled={mutation.isPending}
-              onClick={confirm}
-            >
-              {action}
-            </Button>
+            {review ? (
+              <>
+                <Button
+                  type="button"
+                  variant="key"
+                  size="md"
+                  className="inline-flex w-full items-center justify-center px-4 font-medium md:w-auto"
+                  disabled={mutation.isPending}
+                  onClick={() => decide('keep')}
+                >
+                  {t`Keep worktree`}
+                </Button>
+                {review.can_discard === false ? null : (
+                  <Button
+                    type="button"
+                    variant="solid"
+                    size="md"
+                    className="inline-flex w-full items-center justify-center bg-brand-error px-4 text-white md:w-auto"
+                    disabled={mutation.isPending}
+                    onClick={() => decide('discard')}
+                  >
+                    {t`Remove worktree`}
+                  </Button>
+                )}
+              </>
+            ) : (
+              <Button
+                type="button"
+                variant="solid"
+                size="md"
+                className="inline-flex w-full items-center justify-center bg-brand-error px-4 text-white md:w-auto"
+                disabled={mutation.isPending}
+                onClick={confirm}
+              >
+                {action}
+              </Button>
+            )}
           </div>
         </div>
       </Sheet>
