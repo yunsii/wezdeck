@@ -160,6 +160,7 @@ export function QuickTicketForm({
   draftKey = 'quick-ticket',
   compact = false,
   showManualToggle = true,
+  onSubmitted,
   onCreated,
 }: {
   sessionId?: string
@@ -168,6 +169,7 @@ export function QuickTicketForm({
   draftKey?: string
   compact?: boolean
   showManualToggle?: boolean
+  onSubmitted?: () => void
   onCreated?: (info: TicketCreatedInfo) => void
 }) {
   const { t } = useLingui()
@@ -207,6 +209,7 @@ export function QuickTicketForm({
     defaultTo,
     initialPayload,
     draftKey,
+    onSubmitted,
     onCreated,
   })
 
@@ -384,6 +387,7 @@ export function QuickTicketSheet({
           defaultTo={defaultTo}
           initialPayload={initialPayload}
           draftKey={draftKey}
+          onSubmitted={() => onOpenChange(false)}
           onCreated={(info) => {
             onOpenChange(false)
             if (info.enriching) {

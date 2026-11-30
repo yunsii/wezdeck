@@ -28,6 +28,16 @@ type Schedule = z.infer<typeof scheduleSchema>
 
 const key = ['habit-schedule'] as const
 
+/** Predictable schedule writes project at 0 ms; run_now stays server-driven. */
+function optimisticSchedulePatch(
+  payload: Record<string, unknown>,
+): Partial<Schedule> | null {
+  if (payload.op === 'set_enabled') return { enabled: Boolean(payload.enabled) }
+  if (payload.op === 'set_times')
+    return { times: payload.times as Array<string> }
+  return null
+}
+
 export function SchedulePage() {
   const { t } = useLingui()
   const { locale } = useLocale()
@@ -54,6 +64,16 @@ export function SchedulePage() {
 
   const update = async (payload: Record<string, unknown>, message: string) => {
     setBusy(true)
+    const op = payload.op
+    const patch = optimisticSchedulePatch(payload)
+    const previous = patch ? client.getQueryData<Schedule>(key) : undefined
+    if (patch) {
+      await client.cancelQueries({ queryKey: key })
+      client.setQueryData<Schedule>(key, (current) =>
+        current ? { ...current, ...patch } : current,
+      )
+      if (op === 'set_times') setEditing(false)
+    }
     try {
       const next: Schedule = scheduleSchema.parse(
         await hostWrite('habit.schedule.update', payload),
@@ -63,6 +83,8 @@ export function SchedulePage() {
       setEditing(false)
       toast(message)
     } catch (error) {
+      if (previous) client.setQueryData(key, previous)
+      if (op === 'set_times') setEditing(true)
       toast(
         error instanceof Error
           ? error.message
@@ -134,7 +156,7 @@ export function SchedulePage() {
           <label className="inline-flex min-h-10 items-center gap-2 text-caption text-brand-text">
             <Checkbox
               checked={schedule.enabled}
-              disabled={!schedule.installed || busy || editing}
+              disabled={!schedule.installed || editing}
               onCheckedChange={(checked) =>
                 void update(
                   { op: 'set_enabled', enabled: checked },

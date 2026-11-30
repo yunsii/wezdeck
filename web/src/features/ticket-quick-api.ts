@@ -4,6 +4,7 @@ import { useLingui } from '@lingui/react/macro'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { QueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 
 import { trace } from '#/lib/client-trace'
 import { hostRead, hostWrite } from '#/lib/runtime-client'
@@ -150,12 +151,15 @@ export function useQuickTicketController({
   defaultTo,
   initialPayload,
   draftKey,
+  onSubmitted,
   onCreated,
 }: {
   sessionId?: string
   defaultTo?: string
   initialPayload?: MessagePayload
   draftKey: string
+  /** Sheet mode: fires at 0 ms on submit so the sheet closes immediately. */
+  onSubmitted?: () => void
   onCreated?: (info: TicketCreatedInfo) => void
 }) {
   const { t } = useLingui()
@@ -222,6 +226,21 @@ export function useQuickTicketController({
     }
   }
 
+  // Optimistic submit: the sheet closes at 0 ms and one in-place toast tracks
+  // the host write; failures surface globally since the form may be closed.
+  const beginSubmit = () => {
+    setBusy(true)
+    setError('')
+    onSubmitted?.()
+    return onSubmitted ? toast.loading(t`Creating ticket…`) : undefined
+  }
+  const failSubmit = (pending: string | number | undefined, e: unknown) => {
+    if (pending !== undefined) toast.dismiss(pending)
+    const message = (e as Error).message
+    setError(message)
+    if (onSubmitted) toast.error(message)
+  }
+
   const draft = useRichDraft({
     metricsScope: 'ticket',
     storageKey: `wezdeck-ticket-draft:${draftKey}`,
@@ -232,8 +251,7 @@ export function useQuickTicketController({
         setError(t`Select a target repository first.`)
         return false
       }
-      setBusy(true)
-      setError('')
+      const pending = beginSubmit()
       try {
         const info = await createTicketAndSync(
           client,
@@ -254,10 +272,11 @@ export function useQuickTicketController({
             withManager,
           },
         )
+        if (pending !== undefined) toast.dismiss(pending)
         onCreated?.(info)
         return true
       } catch (e) {
-        setError((e as Error).message)
+        failSubmit(pending, e)
         return false
       } finally {
         setBusy(false)
@@ -294,8 +313,7 @@ export function useQuickTicketController({
     opts: { mode: 'preview' | 'manual'; attachmentsCount: number },
   ) => {
     if (!toKey) return
-    setBusy(true)
-    setError('')
+    const pending = beginSubmit()
     try {
       const info = await createTicketAndSync(client, args, {
         ...opts,
@@ -303,10 +321,11 @@ export function useQuickTicketController({
         withManager,
         run,
       })
+      if (pending !== undefined) toast.dismiss(pending)
       setPreview(null)
       onCreated?.(info)
     } catch (e) {
-      setError((e as Error).message)
+      failSubmit(pending, e)
     } finally {
       setBusy(false)
     }

@@ -6,6 +6,7 @@ import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
+import { toast } from 'sonner'
 import {
   useCallback,
   useEffect,
@@ -43,8 +44,10 @@ import {
 } from './session-new-panels'
 import {
   NEW_SESSION_ID,
+  clearJobSeed,
   isNewSessionId,
   jobSessionId,
+  newLocalJobId,
   rememberJobSeed,
   setNewSessionDraft,
   useNewSessionDraft,
@@ -376,10 +379,35 @@ function NewSessionGuidedForm({
     submitting.current = true
     setSending(true)
     setError('')
+    const trimmed = prompt.trim()
+    const before = siblingSessionIds(sessionRows, anchor)
+    const images = imageDraft.images
+    const seedData = {
+      repo: chosen,
+      repoLabel,
+      agentProfile: effectiveAgent,
+      prompt: trimmed,
+      groupName: nameGroup ? resolvedGroupName.trim() : preset?.group,
+      anchor,
+      preset,
+      before,
+    }
+    const mode = anchor ? 'group' : 'new'
+    // Optimistic: the progress view renders from the seed at 0 ms; the host
+    // write only supplies the real job id. A failure rolls back to the form
+    // with the draft intact instead of holding a frozen form first.
+    const localId = newLocalJobId()
+    rememberJobSeed(localId, seedData)
+    trace('session-new', { action: 'submit', job: localId, mode, local: true })
+    void navigate({
+      to: '/{-$locale}/console/sessions/$id',
+      params: { locale: localeParam, id: jobSessionId(localId) },
+      replace: true,
+    })
+    const viewingLocalJob = () =>
+      window.location.pathname.endsWith(`/sessions/${jobSessionId(localId)}`)
     try {
-      const trimmed = prompt.trim()
-      const attachments = await materializeAttachments(imageDraft.images)
-      const before = siblingSessionIds(sessionRows, anchor)
+      const attachments = await materializeAttachments(images)
       const res = (await hostWrite('session.new', {
         ...(anchor
           ? {
@@ -393,33 +421,44 @@ function NewSessionGuidedForm({
         debug_unavailable: Boolean(anchor && isUnavailable(chosenAgent)),
       })) as { job: string }
       rememberSessionChoices(anchor ? undefined : chosen)
-      revokeComposerImages(imageDraft.images)
+      revokeComposerImages(images)
       imageDraft.setImages([])
       void forgetPicks(`session-new-${anchor ?? 'new'}`)
-      rememberJobSeed(res.job, {
-        repo: chosen,
-        repoLabel,
-        agentProfile: effectiveAgent,
-        prompt: trimmed,
-        groupName: nameGroup ? resolvedGroupName.trim() : preset?.group,
-        anchor,
-        preset,
-        before,
-      })
-      trace('session-new', {
-        action: 'submit',
-        job: res.job,
-        mode: anchor ? 'group' : 'new',
-      })
+      clearJobSeed(localId)
+      rememberJobSeed(res.job, seedData)
+      trace('session-new', { action: 'accepted', job: res.job, mode })
       void queryClient.invalidateQueries({ queryKey: ['remote', 'sessions'] })
-      if (mounted.current)
+      if (viewingLocalJob())
         void navigate({
           to: '/{-$locale}/console/sessions/$id',
           params: { locale: localeParam, id: jobSessionId(res.job) },
           replace: true,
         })
     } catch (e) {
-      if (mounted.current) setError((e as Error).message)
+      clearJobSeed(localId)
+      trace('session-new', {
+        action: 'rollback',
+        job: localId,
+        mode,
+        error: (e as Error).message,
+      })
+      if (viewingLocalJob()) {
+        setNewSessionDraft({
+          preset,
+          repo: anchor ? undefined : chosen,
+          agent: effectiveAgent,
+          prompt: trimmed,
+          groupName: seedData.groupName,
+          notice: (e as Error).message,
+        })
+        void navigate({
+          to: '/{-$locale}/console/sessions/$id',
+          params: { locale: localeParam, id: NEW_SESSION_ID },
+          replace: true,
+        })
+      } else {
+        toast.error((e as Error).message)
+      }
     } finally {
       submitting.current = false
       if (mounted.current) setSending(false)

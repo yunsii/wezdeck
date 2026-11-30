@@ -23,6 +23,19 @@ export function jobSessionId(jobId: string): string {
   return `${JOB_SESSION_PREFIX}${jobId}`
 }
 
+// Optimistic creation: the submit navigates to a local job view at 0 ms and
+// the host write resolves the real job id in the background. A local id
+// never reaches the host — the job view renders it from the seed alone.
+export const LOCAL_JOB_PREFIX = 'local-'
+
+export function isLocalNewSessionJob(jobId: string): boolean {
+  return jobId.startsWith(LOCAL_JOB_PREFIX)
+}
+
+export function newLocalJobId(): string {
+  return `${LOCAL_JOB_PREFIX}${crypto.randomUUID()}`
+}
+
 export type NewSessionStage =
   'creating' | 'starting' | 'waiting_trust' | 'sending' | 'done' | 'failed'
 

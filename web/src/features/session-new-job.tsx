@@ -26,6 +26,7 @@ import { useStageText } from './session-new-panels'
 import {
   NEW_SESSION_ID,
   clearJobSeed,
+  isLocalNewSessionJob,
   isUnknownNewSessionJob,
   jobSessionId,
   readJobSeed,
@@ -304,9 +305,12 @@ export function NewSessionJobView({ jobId }: { jobId: string }) {
   const { trust, trusting } = useAgyTrust(jobId, setActionError)
   const sessions = useSessions()
 
+  // A local (optimistic) job renders from its seed only; polling starts once
+  // the submit swaps in the real host job id.
+  const local = isLocalNewSessionJob(jobId)
   const job = useQuery({
     queryKey: ['remote', 'session.new.job', jobId],
-    enabled: typeof window !== 'undefined' && Boolean(jobId),
+    enabled: !local && typeof window !== 'undefined' && Boolean(jobId),
     retry: (count, failure) => !isUnknownNewSessionJob(failure) && count < 2,
     refetchInterval: (query) => {
       const stage = query.state.data?.job.stage
@@ -319,8 +323,8 @@ export function NewSessionJobView({ jobId }: { jobId: string }) {
   })
 
   const listedJob = sessions.data?.creating_jobs?.find((j) => j.job === jobId)
-  const current = job.data?.job ?? listedJob
-  const unknown = isUnknownNewSessionJob(job.error)
+  const current = local ? undefined : (job.data?.job ?? listedJob)
+  const unknown = !local && isUnknownNewSessionJob(job.error)
 
   useEffect(() => {
     if (current?.stage !== 'done') return

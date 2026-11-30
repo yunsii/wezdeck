@@ -647,7 +647,7 @@ msgstr "请先在「设备权限」批准此设备后再管理自动标题。"
 msgid "Approve this device in Device access to use host controls."
 msgstr "请先在「设备授权」中批准这台设备，再使用主机控制。"
 
-#: src/features/host-schedule.tsx:79
+#: src/features/host-schedule.tsx:101
 msgid "Approve this device to manage scheduled reports."
 msgstr "请先授权此设备以管理定时报表。"
 
@@ -793,7 +793,7 @@ msgstr "自动标题智能体 CLI"
 msgid "Auto-title settings saved"
 msgstr "自动标题配置已保存"
 
-#: src/features/host-schedule.tsx:128
+#: src/features/host-schedule.tsx:150
 msgid "Automatic refresh"
 msgstr "自动刷新"
 
@@ -1080,7 +1080,7 @@ msgstr "子工单"
 msgid "Children"
 msgstr "子单"
 
-#: src/features/session-new.tsx:341
+#: src/features/session-new.tsx:344
 msgid "Choose an agent"
 msgstr "选择智能体"
 
@@ -1643,7 +1643,7 @@ msgstr "创建会话"
 msgid "Create ticket"
 msgstr "创建工单"
 
-#: src/features/session-new-job.tsx:167
+#: src/features/session-new-job.tsx:168
 msgid "Create workspace"
 msgstr "创建工作区"
 
@@ -1655,12 +1655,16 @@ msgstr "创建中的会话"
 msgid "Creating the session group…"
 msgstr "正在创建会话组…"
 
+#: src/features/ticket-quick-api.ts:235
+msgid "Creating ticket…"
+msgstr "正在创建工单…"
+
 #: src/features/ticket-quick-manual.tsx:171
 #: src/features/ticket-quick-manual.tsx:314
 msgid "Creating…"
 msgstr "创建中…"
 
-#: src/features/session-new-job.tsx:490
+#: src/features/session-new-job.tsx:494
 msgid "Creation did not finish. Retry or edit your message above."
 msgstr "创建未完成，可在上方重试或修改消息后重发。"
 
@@ -1777,7 +1781,7 @@ msgstr "受限"
 #~ msgid "Delete session"
 #~ msgstr "删除会话"
 
-#: src/features/session-new-job.tsx:178
+#: src/features/session-new-job.tsx:179
 msgid "Deliver first message"
 msgstr "发送首条消息"
 
@@ -1828,7 +1832,7 @@ msgstr "桌面"
 msgid "Detached"
 msgstr "游离分支"
 
-#: src/features/host-schedule.tsx:123
+#: src/features/host-schedule.tsx:145
 msgid "Development habit report"
 msgstr "开发习惯报告"
 
@@ -1971,7 +1975,7 @@ msgstr "更早的讨论在这里省略了，工单文件里有完整记录。"
 msgid "Edit"
 msgstr "回填编辑"
 
-#: src/features/session-new-job.tsx:227
+#: src/features/session-new-job.tsx:228
 msgid "Edit and resend"
 msgstr "修改重发"
 
@@ -2076,7 +2080,7 @@ msgstr "Esc"
 msgid "Estimated from this machine's past runs, not by the planner."
 msgstr "以上按本机历史运行估算，不是规划 agent 说的。"
 
-#: src/features/host-schedule.tsx:100
+#: src/features/host-schedule.tsx:122
 msgid "Evening"
 msgstr "晚间"
 
@@ -2152,7 +2156,7 @@ msgid "failed"
 msgstr "失败"
 
 #: src/features/disk-reclaim-control.tsx:133
-#: src/features/host-schedule.tsx:117
+#: src/features/host-schedule.tsx:139
 #: src/features/session-chat-badges.tsx:55
 #: src/features/session-list.tsx:95
 msgid "Failed"
@@ -2317,7 +2321,7 @@ msgstr "完整查看"
 msgid "Generate a fresh report"
 msgstr "重新生成报告"
 
-#: src/features/host-schedule.tsx:212
+#: src/features/host-schedule.tsx:234
 msgid "Generate report now"
 msgstr "立即生成报告"
 
@@ -2726,7 +2730,7 @@ msgstr "最近 14 天"
 msgid "Last direct attempt"
 msgstr "上次直连"
 
-#: src/features/host-schedule.tsx:234
+#: src/features/host-schedule.tsx:256
 msgid "Last result"
 msgstr "上次结果"
 
@@ -2736,7 +2740,7 @@ msgstr "上次结果"
 msgid "Last sample"
 msgstr "最近采样"
 
-#: src/features/host-schedule.tsx:228
+#: src/features/host-schedule.tsx:250
 msgid "Last trigger"
 msgstr "上次触发"
 
@@ -2761,7 +2765,7 @@ msgstr "最近一次 OPPO 连接"
 msgid "Latest output"
 msgstr "最新输出"
 
-#: src/features/host-schedule.tsx:220
+#: src/features/host-schedule.tsx:242
 msgid "Latest run"
 msgstr "最近一次运行"
 
@@ -2863,7 +2867,7 @@ msgstr "正在加载原图…"
 msgid "Loading report…"
 msgstr "正在加载报告…"
 
-#: src/features/host-schedule.tsx:85
+#: src/features/host-schedule.tsx:107
 msgid "Loading scheduled tasks…"
 msgstr "正在加载定时任务…"
 
@@ -2992,7 +2996,7 @@ msgstr "手动"
 msgid "Manual /rename"
 msgstr "手动 /rename"
 
-#: src/features/ticket-quick-form.tsx:283
+#: src/features/ticket-quick-form.tsx:286
 msgid "Manual fields"
 msgstr "手动填写"
 
@@ -3069,7 +3073,7 @@ msgstr "消息数"
 msgid "Metrics window"
 msgstr "统计窗口"
 
-#: src/features/host-schedule.tsx:99
+#: src/features/host-schedule.tsx:121
 msgid "Midday"
 msgstr "午间"
 
@@ -3111,7 +3115,7 @@ msgstr "已修改"
 msgid "More files changed than listed here."
 msgstr "改动的文件比这里列出的更多。"
 
-#: src/features/host-schedule.tsx:98
+#: src/features/host-schedule.tsx:120
 msgid "Morning"
 msgstr "早间"
 
@@ -3192,9 +3196,9 @@ msgstr "换行"
 #: src/features/session-chat-group.tsx:193
 #: src/features/session-list.tsx:209
 #: src/features/session-new-header.tsx:35
-#: src/features/session-new-job.tsx:428
-#: src/features/session-new-job.tsx:428
-#: src/features/session-new.tsx:209
+#: src/features/session-new-job.tsx:432
+#: src/features/session-new-job.tsx:432
+#: src/features/session-new.tsx:212
 msgid "New session"
 msgstr "新会话"
 
@@ -3202,11 +3206,11 @@ msgstr "新会话"
 msgid "New session (a worktree and an agent)"
 msgstr "新会话（新建工作树并启动 agent）"
 
-#: src/features/session-new.tsx:202
+#: src/features/session-new.tsx:205
 msgid "New session (c)"
 msgstr "新会话（c）"
 
-#: src/features/session-new.tsx:363
+#: src/features/session-new.tsx:366
 msgid "New session group"
 msgstr "新会话组"
 
@@ -3233,7 +3237,7 @@ msgstr "新建 shell 窗口"
 
 #: src/features/console-keys.tsx:117
 #: src/features/ticket-new.tsx:64
-#: src/features/ticket-quick-form.tsx:377
+#: src/features/ticket-quick-form.tsx:380
 msgid "New ticket"
 msgstr "新工单"
 
@@ -3278,7 +3282,7 @@ msgstr "下一个已完成的会话"
 msgid "Next image"
 msgstr "下一张"
 
-#: src/features/host-schedule.tsx:222
+#: src/features/host-schedule.tsx:244
 msgid "Next scheduled run"
 msgstr "下次定时运行"
 
@@ -3435,7 +3439,7 @@ msgstr "没有带此标签的会话。"
 msgid "No submitted input activity in this period."
 msgstr "本时段暂无已发送的输入活动。"
 
-#: src/features/ticket-quick-form.tsx:290
+#: src/features/ticket-quick-form.tsx:293
 msgid "No target repositories configured in ~/.agent/tickets/config.yml."
 msgstr "~/.agent/tickets/config.yml 尚未配置目标仓库。"
 
@@ -3606,7 +3610,7 @@ msgid "Observed VHDX reduction {observedGiB} GiB"
 msgstr "已观察到 VHDX 缩小 {observedGiB} GiB"
 
 #: src/features/console-me.tsx:222
-#: src/features/host-schedule.tsx:148
+#: src/features/host-schedule.tsx:170
 #: src/features/host-scheduled-tasks.tsx:123
 #: src/features/host-scheduled-tasks.tsx:182
 #: src/features/me-autotitle.tsx:115
@@ -3627,7 +3631,7 @@ msgstr "离线"
 msgid "Offline, try again later"
 msgstr "离线中，稍后再试"
 
-#: src/features/host-schedule.tsx:148
+#: src/features/host-schedule.tsx:170
 #: src/features/host-scheduled-tasks.tsx:123
 #: src/features/host-scheduled-tasks.tsx:182
 #: src/features/me-autotitle.tsx:117
@@ -3737,7 +3741,7 @@ msgstr "先在系统浏览器里打开本页，再从那里安装。"
 msgid "Open this session in the selected terminal"
 msgstr "在所选终端打开这个会话"
 
-#: src/features/session-new-job.tsx:164
+#: src/features/session-new-job.tsx:165
 msgid "Open window in session group"
 msgstr "在会话组中打开新窗口"
 
@@ -3981,7 +3985,7 @@ msgstr "插件"
 msgid "pnpm metadata cache"
 msgstr "pnpm 元数据缓存"
 
-#: src/features/session-new-job.tsx:166
+#: src/features/session-new-job.tsx:167
 msgid "Prepare workstation"
 msgstr "准备工作站"
 
@@ -4074,7 +4078,7 @@ msgstr "待接手"
 msgid "Queued messages"
 msgstr "排队中的消息"
 
-#: src/features/ticket-quick-form.tsx:283
+#: src/features/ticket-quick-form.tsx:286
 msgid "Quick AI capture"
 msgstr "快速 AI 提单"
 
@@ -4209,7 +4213,7 @@ msgstr "刷新外链"
 msgid "Refresh tasks"
 msgstr "刷新任务"
 
-#: src/features/host-schedule.tsx:191
+#: src/features/host-schedule.tsx:213
 msgid "Refresh times saved"
 msgstr "刷新时间已保存"
 
@@ -4376,7 +4380,7 @@ msgstr "本仓工单 (t)"
 msgid "Repo tickets & quick ticket"
 msgstr "本仓工单与快速提单"
 
-#: src/features/host-schedule.tsx:206
+#: src/features/host-schedule.tsx:228
 msgid "Report generation started"
 msgstr "报告生成已启动"
 
@@ -4417,7 +4421,7 @@ msgstr "无法读取主机上的仓库智能体设置，暂时无法保存。"
 #~ msgid "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
 #~ msgstr "无法读取主机上的仓库智能体设置。这里显示工作区默认值，暂时无法保存。"
 
-#: src/features/session-new.tsx:460
+#: src/features/session-new.tsx:499
 msgid "Repository agent settings could not be read. Select an agent explicitly."
 msgstr "仓库智能体设置无法读取，请明确选择智能体。"
 
@@ -4581,7 +4585,7 @@ msgstr "正在恢复会话…"
 #: src/features/host-file-sheet.tsx:359
 #: src/features/me-terminal.tsx:88
 #: src/features/me-terminal.tsx:89
-#: src/features/session-new-job.tsx:217
+#: src/features/session-new-job.tsx:218
 #: src/features/ticket-timeline.tsx:131
 msgid "Retry"
 msgstr "重试"
@@ -4810,7 +4814,7 @@ msgstr "保存"
 msgid "Save availability and note"
 msgstr "保存可用状态与备注"
 
-#: src/features/host-schedule.tsx:197
+#: src/features/host-schedule.tsx:219
 msgid "Save times"
 msgstr "保存时间"
 
@@ -4846,15 +4850,15 @@ msgstr "无法盘点"
 msgid "Scanning…"
 msgstr "正在盘点…"
 
-#: src/features/host-schedule.tsx:69
+#: src/features/host-schedule.tsx:91
 msgid "Schedule change failed"
 msgstr "定时设置更改失败"
 
-#: src/features/host-schedule.tsx:142
+#: src/features/host-schedule.tsx:164
 msgid "Schedule enabled"
 msgstr "定时任务已启用"
 
-#: src/features/host-schedule.tsx:143
+#: src/features/host-schedule.tsx:165
 msgid "Schedule paused"
 msgstr "定时任务已暂停"
 
@@ -4867,7 +4871,7 @@ msgstr "定时任务已更新"
 msgid "Scheduled tasks"
 msgstr "定时任务"
 
-#: src/features/host-schedule.tsx:91
+#: src/features/host-schedule.tsx:113
 msgid "Scheduled tasks are unavailable."
 msgstr "定时任务暂不可用。"
 
@@ -4941,8 +4945,8 @@ msgstr "栏目"
 msgid "seen"
 msgstr "最近活动"
 
-#: src/features/ticket-quick-api.ts:201
-#: src/features/ticket-quick-api.ts:232
+#: src/features/ticket-quick-api.ts:205
+#: src/features/ticket-quick-api.ts:251
 msgid "Select a target repository first."
 msgstr "请先选择目标仓库。"
 
@@ -5141,7 +5145,7 @@ msgstr "会话数"
 #: src/features/session-list.tsx:168
 #: src/features/session-list.tsx:446
 #: src/features/session-new-header.tsx:23
-#: src/features/session-new-job.tsx:441
+#: src/features/session-new-job.tsx:445
 msgctxt "nav"
 msgid "Sessions"
 msgstr "会话"
@@ -5215,7 +5219,7 @@ msgstr "文件较大，仅显示前 256 KB。"
 msgid "showing the last copy"
 msgstr "显示的是上次的数据"
 
-#: src/features/host-schedule.tsx:131
+#: src/features/host-schedule.tsx:153
 msgid "Singapore time"
 msgstr "新加坡时间"
 
@@ -5335,7 +5339,7 @@ msgstr "开一个新会话"
 msgid "Start a new conversation in the current agent without restarting its process. The current conversation stays available in Switch conversation."
 msgstr "在当前 Agent 中开始新对话，不重启进程。当前对话仍可在「切换会话」中找回。"
 
-#: src/features/session-new-job.tsx:173
+#: src/features/session-new-job.tsx:174
 msgid "Start agent"
 msgstr "启动 Agent"
 
@@ -5423,7 +5427,7 @@ msgstr "已提交"
 msgid "Submitting your answer…"
 msgstr "正在提交答案……"
 
-#: src/features/host-schedule.tsx:115
+#: src/features/host-schedule.tsx:137
 msgid "Succeeded"
 msgstr "成功"
 
@@ -5678,7 +5682,7 @@ msgstr "期望的契约或行为——目标仓库会优先核对这一项"
 msgid "The foreground app is not WezTerm, so Runtime is holding the last WezTerm sample."
 msgstr "当前前台应用不是 WezTerm，因此 Runtime 保留上一次 WezTerm 样本。"
 
-#: src/features/host-schedule.tsx:153
+#: src/features/host-schedule.tsx:175
 msgid "The habit snapshot timer is not installed on this host."
 msgstr "本机尚未安装开发习惯快照定时器。"
 
@@ -5702,9 +5706,9 @@ msgstr "消息已粘贴，但 tmux 未能提交回车。重试前请检查终端
 msgid "The pane is restarting; the agent resumes in a moment"
 msgstr "窗格正在重启，agent 稍后恢复"
 
-#: src/features/session-new-job.tsx:148
-#: src/features/session-new-job.tsx:365
-#: src/features/session-new-job.tsx:379
+#: src/features/session-new-job.tsx:149
+#: src/features/session-new-job.tsx:369
+#: src/features/session-new-job.tsx:383
 msgid "The previous session request expired. Start a new one."
 msgstr "上一个会话请求已过期，请重新开始。"
 
@@ -5882,11 +5886,11 @@ msgstr "工单动态"
 msgid "Ticket closed"
 msgstr "工单已关闭"
 
-#: src/features/ticket-quick-form.tsx:392
+#: src/features/ticket-quick-form.tsx:396
 msgid "Ticket created"
 msgstr "已创建工单"
 
-#: src/features/ticket-quick-form.tsx:390
+#: src/features/ticket-quick-form.tsx:394
 msgid "Ticket created (AI structuring in background)"
 msgstr "已创建工单（AI 正在后台整理）"
 
@@ -5985,7 +5989,7 @@ msgstr "tmux 会话"
 msgid "tmux window"
 msgstr "tmux 窗口"
 
-#: src/features/ticket-quick-form.tsx:264
+#: src/features/ticket-quick-form.tsx:267
 #: src/features/ticket-quick-manual.tsx:243
 msgid "To"
 msgstr "目标仓库"
@@ -6054,7 +6058,7 @@ msgstr "触发来源"
 msgid "Truncated at 64 KB — check the terminal for the full payload."
 msgstr "内容超过 64 KB 已截断，完整内容请在终端查看。"
 
-#: src/features/session-new-job.tsx:194
+#: src/features/session-new-job.tsx:195
 msgid "Trust this worktree and continue"
 msgstr "信任此工作树并继续"
 
@@ -6755,7 +6759,7 @@ msgstr "昨天"
 msgid "You (initiator)"
 msgstr "你（发起方）"
 
-#: src/features/session-new-job.tsx:491
+#: src/features/session-new-job.tsx:495
 msgid "You can continue chatting here as soon as the session is ready…"
 msgstr "会话就绪后即可在此继续对话…"
 

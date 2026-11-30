@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest'
 
 import {
   NEW_SESSION_ID,
+  isLocalNewSessionJob,
   isNewSessionId,
   isVirtualSessionId,
   jobIdFromSessionId,
   jobSessionId,
+  newLocalJobId,
   resolveJobTargetSessionId,
   stageStepState,
 } from '#/features/session-new-route'
@@ -20,6 +22,17 @@ describe('session-new virtual route helpers', () => {
     expect(isVirtualSessionId('new')).toBe(true)
     expect(isVirtualSessionId('job-1234')).toBe(true)
     expect(isVirtualSessionId('real-session')).toBe(false)
+  })
+
+  it('marks optimistic local jobs apart from host job ids', () => {
+    const local = newLocalJobId()
+    expect(isLocalNewSessionJob(local)).toBe(true)
+    expect(isLocalNewSessionJob('a1b2')).toBe(false)
+    expect(isLocalNewSessionJob('job-a1b2')).toBe(false)
+    // a local id rides the same /sessions/job-<id> route as a real job
+    expect(jobIdFromSessionId(jobSessionId(local))).toBe(local)
+    expect(isVirtualSessionId(jobSessionId(local))).toBe(true)
+    expect(newLocalJobId()).not.toBe(local)
   })
 
   it('resolves real session id from job.session_id or newly listed worktree session', () => {

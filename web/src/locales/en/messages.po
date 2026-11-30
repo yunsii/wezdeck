@@ -647,7 +647,7 @@ msgstr "Approve this device in Device access to manage auto titles."
 msgid "Approve this device in Device access to use host controls."
 msgstr "Approve this device in Device access to use host controls."
 
-#: src/features/host-schedule.tsx:79
+#: src/features/host-schedule.tsx:101
 msgid "Approve this device to manage scheduled reports."
 msgstr "Approve this device to manage scheduled reports."
 
@@ -793,7 +793,7 @@ msgstr "Auto-title agent CLI"
 msgid "Auto-title settings saved"
 msgstr "Auto-title settings saved"
 
-#: src/features/host-schedule.tsx:128
+#: src/features/host-schedule.tsx:150
 msgid "Automatic refresh"
 msgstr "Automatic refresh"
 
@@ -1080,7 +1080,7 @@ msgstr "Child tickets"
 msgid "Children"
 msgstr "Children"
 
-#: src/features/session-new.tsx:341
+#: src/features/session-new.tsx:344
 msgid "Choose an agent"
 msgstr "Choose an agent"
 
@@ -1643,7 +1643,7 @@ msgstr "Create session"
 msgid "Create ticket"
 msgstr "Create ticket"
 
-#: src/features/session-new-job.tsx:167
+#: src/features/session-new-job.tsx:168
 msgid "Create workspace"
 msgstr "Create workspace"
 
@@ -1655,12 +1655,16 @@ msgstr "Creating sessions"
 msgid "Creating the session group…"
 msgstr "Creating the session group…"
 
+#: src/features/ticket-quick-api.ts:235
+msgid "Creating ticket…"
+msgstr "Creating ticket…"
+
 #: src/features/ticket-quick-manual.tsx:171
 #: src/features/ticket-quick-manual.tsx:314
 msgid "Creating…"
 msgstr "Creating…"
 
-#: src/features/session-new-job.tsx:490
+#: src/features/session-new-job.tsx:494
 msgid "Creation did not finish. Retry or edit your message above."
 msgstr "Creation did not finish. Retry or edit your message above."
 
@@ -1777,7 +1781,7 @@ msgstr "Degraded"
 #~ msgid "Delete session"
 #~ msgstr "Delete session"
 
-#: src/features/session-new-job.tsx:178
+#: src/features/session-new-job.tsx:179
 msgid "Deliver first message"
 msgstr "Deliver first message"
 
@@ -1828,7 +1832,7 @@ msgstr "Desktop"
 msgid "Detached"
 msgstr "Detached"
 
-#: src/features/host-schedule.tsx:123
+#: src/features/host-schedule.tsx:145
 msgid "Development habit report"
 msgstr "Development habit report"
 
@@ -1971,7 +1975,7 @@ msgstr "Earlier messages are left out here; the ticket file has them all."
 msgid "Edit"
 msgstr "Edit"
 
-#: src/features/session-new-job.tsx:227
+#: src/features/session-new-job.tsx:228
 msgid "Edit and resend"
 msgstr "Edit and resend"
 
@@ -2076,7 +2080,7 @@ msgstr "Esc"
 msgid "Estimated from this machine's past runs, not by the planner."
 msgstr "Estimated from this machine's past runs, not by the planner."
 
-#: src/features/host-schedule.tsx:100
+#: src/features/host-schedule.tsx:122
 msgid "Evening"
 msgstr "Evening"
 
@@ -2152,7 +2156,7 @@ msgid "failed"
 msgstr "failed"
 
 #: src/features/disk-reclaim-control.tsx:133
-#: src/features/host-schedule.tsx:117
+#: src/features/host-schedule.tsx:139
 #: src/features/session-chat-badges.tsx:55
 #: src/features/session-list.tsx:95
 msgid "Failed"
@@ -2317,7 +2321,7 @@ msgstr "Full view"
 msgid "Generate a fresh report"
 msgstr "Generate a fresh report"
 
-#: src/features/host-schedule.tsx:212
+#: src/features/host-schedule.tsx:234
 msgid "Generate report now"
 msgstr "Generate report now"
 
@@ -2726,7 +2730,7 @@ msgstr "Last 14 days"
 msgid "Last direct attempt"
 msgstr "Last direct attempt"
 
-#: src/features/host-schedule.tsx:234
+#: src/features/host-schedule.tsx:256
 msgid "Last result"
 msgstr "Last result"
 
@@ -2736,7 +2740,7 @@ msgstr "Last result"
 msgid "Last sample"
 msgstr "Last sample"
 
-#: src/features/host-schedule.tsx:228
+#: src/features/host-schedule.tsx:250
 msgid "Last trigger"
 msgstr "Last trigger"
 
@@ -2761,7 +2765,7 @@ msgstr "Latest OPPO connection"
 msgid "Latest output"
 msgstr "Latest output"
 
-#: src/features/host-schedule.tsx:220
+#: src/features/host-schedule.tsx:242
 msgid "Latest run"
 msgstr "Latest run"
 
@@ -2863,7 +2867,7 @@ msgstr "Loading original…"
 msgid "Loading report…"
 msgstr "Loading report…"
 
-#: src/features/host-schedule.tsx:85
+#: src/features/host-schedule.tsx:107
 msgid "Loading scheduled tasks…"
 msgstr "Loading scheduled tasks…"
 
@@ -2992,7 +2996,7 @@ msgstr "Manual"
 msgid "Manual /rename"
 msgstr "Manual /rename"
 
-#: src/features/ticket-quick-form.tsx:283
+#: src/features/ticket-quick-form.tsx:286
 msgid "Manual fields"
 msgstr "Manual fields"
 
@@ -3069,7 +3073,7 @@ msgstr "Messages"
 msgid "Metrics window"
 msgstr "Metrics window"
 
-#: src/features/host-schedule.tsx:99
+#: src/features/host-schedule.tsx:121
 msgid "Midday"
 msgstr "Midday"
 
@@ -3111,7 +3115,7 @@ msgstr "Modified"
 msgid "More files changed than listed here."
 msgstr "More files changed than listed here."
 
-#: src/features/host-schedule.tsx:98
+#: src/features/host-schedule.tsx:120
 msgid "Morning"
 msgstr "Morning"
 
@@ -3192,9 +3196,9 @@ msgstr "New line"
 #: src/features/session-chat-group.tsx:193
 #: src/features/session-list.tsx:209
 #: src/features/session-new-header.tsx:35
-#: src/features/session-new-job.tsx:428
-#: src/features/session-new-job.tsx:428
-#: src/features/session-new.tsx:209
+#: src/features/session-new-job.tsx:432
+#: src/features/session-new-job.tsx:432
+#: src/features/session-new.tsx:212
 msgid "New session"
 msgstr "New session"
 
@@ -3202,11 +3206,11 @@ msgstr "New session"
 msgid "New session (a worktree and an agent)"
 msgstr "New session (a worktree and an agent)"
 
-#: src/features/session-new.tsx:202
+#: src/features/session-new.tsx:205
 msgid "New session (c)"
 msgstr "New session (c)"
 
-#: src/features/session-new.tsx:363
+#: src/features/session-new.tsx:366
 msgid "New session group"
 msgstr "New session group"
 
@@ -3233,7 +3237,7 @@ msgstr "New shell window"
 
 #: src/features/console-keys.tsx:117
 #: src/features/ticket-new.tsx:64
-#: src/features/ticket-quick-form.tsx:377
+#: src/features/ticket-quick-form.tsx:380
 msgid "New ticket"
 msgstr "New ticket"
 
@@ -3278,7 +3282,7 @@ msgstr "Next finished session"
 msgid "Next image"
 msgstr "Next image"
 
-#: src/features/host-schedule.tsx:222
+#: src/features/host-schedule.tsx:244
 msgid "Next scheduled run"
 msgstr "Next scheduled run"
 
@@ -3435,7 +3439,7 @@ msgstr "No sessions with this tag."
 msgid "No submitted input activity in this period."
 msgstr "No submitted input activity in this period."
 
-#: src/features/ticket-quick-form.tsx:290
+#: src/features/ticket-quick-form.tsx:293
 msgid "No target repositories configured in ~/.agent/tickets/config.yml."
 msgstr "No target repositories configured in ~/.agent/tickets/config.yml."
 
@@ -3606,7 +3610,7 @@ msgid "Observed VHDX reduction {observedGiB} GiB"
 msgstr "Observed VHDX reduction {observedGiB} GiB"
 
 #: src/features/console-me.tsx:222
-#: src/features/host-schedule.tsx:148
+#: src/features/host-schedule.tsx:170
 #: src/features/host-scheduled-tasks.tsx:123
 #: src/features/host-scheduled-tasks.tsx:182
 #: src/features/me-autotitle.tsx:115
@@ -3627,7 +3631,7 @@ msgstr "Offline"
 msgid "Offline, try again later"
 msgstr "Offline, try again later"
 
-#: src/features/host-schedule.tsx:148
+#: src/features/host-schedule.tsx:170
 #: src/features/host-scheduled-tasks.tsx:123
 #: src/features/host-scheduled-tasks.tsx:182
 #: src/features/me-autotitle.tsx:117
@@ -3737,7 +3741,7 @@ msgstr "Open this page in the system browser first, then install it from there."
 msgid "Open this session in the selected terminal"
 msgstr "Open this session in the selected terminal"
 
-#: src/features/session-new-job.tsx:164
+#: src/features/session-new-job.tsx:165
 msgid "Open window in session group"
 msgstr "Open window in session group"
 
@@ -3981,7 +3985,7 @@ msgstr "Plugin"
 msgid "pnpm metadata cache"
 msgstr "pnpm metadata cache"
 
-#: src/features/session-new-job.tsx:166
+#: src/features/session-new-job.tsx:167
 msgid "Prepare workstation"
 msgstr "Prepare workstation"
 
@@ -4074,7 +4078,7 @@ msgstr "Queued"
 msgid "Queued messages"
 msgstr "Queued messages"
 
-#: src/features/ticket-quick-form.tsx:283
+#: src/features/ticket-quick-form.tsx:286
 msgid "Quick AI capture"
 msgstr "Quick AI capture"
 
@@ -4209,7 +4213,7 @@ msgstr "Refresh links"
 msgid "Refresh tasks"
 msgstr "Refresh tasks"
 
-#: src/features/host-schedule.tsx:191
+#: src/features/host-schedule.tsx:213
 msgid "Refresh times saved"
 msgstr "Refresh times saved"
 
@@ -4376,7 +4380,7 @@ msgstr "Repo tickets (t)"
 msgid "Repo tickets & quick ticket"
 msgstr "Repo tickets & quick ticket"
 
-#: src/features/host-schedule.tsx:206
+#: src/features/host-schedule.tsx:228
 msgid "Report generation started"
 msgstr "Report generation started"
 
@@ -4417,7 +4421,7 @@ msgstr "Repository agent settings could not be read on the host. Saving is unava
 #~ msgid "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
 #~ msgstr "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
 
-#: src/features/session-new.tsx:460
+#: src/features/session-new.tsx:499
 msgid "Repository agent settings could not be read. Select an agent explicitly."
 msgstr "Repository agent settings could not be read. Select an agent explicitly."
 
@@ -4581,7 +4585,7 @@ msgstr "Resuming conversation…"
 #: src/features/host-file-sheet.tsx:359
 #: src/features/me-terminal.tsx:88
 #: src/features/me-terminal.tsx:89
-#: src/features/session-new-job.tsx:217
+#: src/features/session-new-job.tsx:218
 #: src/features/ticket-timeline.tsx:131
 msgid "Retry"
 msgstr "Retry"
@@ -4810,7 +4814,7 @@ msgstr "Save"
 msgid "Save availability and note"
 msgstr "Save availability and note"
 
-#: src/features/host-schedule.tsx:197
+#: src/features/host-schedule.tsx:219
 msgid "Save times"
 msgstr "Save times"
 
@@ -4846,15 +4850,15 @@ msgstr "Scan unavailable"
 msgid "Scanning…"
 msgstr "Scanning…"
 
-#: src/features/host-schedule.tsx:69
+#: src/features/host-schedule.tsx:91
 msgid "Schedule change failed"
 msgstr "Schedule change failed"
 
-#: src/features/host-schedule.tsx:142
+#: src/features/host-schedule.tsx:164
 msgid "Schedule enabled"
 msgstr "Schedule enabled"
 
-#: src/features/host-schedule.tsx:143
+#: src/features/host-schedule.tsx:165
 msgid "Schedule paused"
 msgstr "Schedule paused"
 
@@ -4867,7 +4871,7 @@ msgstr "Scheduled task updated"
 msgid "Scheduled tasks"
 msgstr "Scheduled tasks"
 
-#: src/features/host-schedule.tsx:91
+#: src/features/host-schedule.tsx:113
 msgid "Scheduled tasks are unavailable."
 msgstr "Scheduled tasks are unavailable."
 
@@ -4941,8 +4945,8 @@ msgstr "Sections"
 msgid "seen"
 msgstr "seen"
 
-#: src/features/ticket-quick-api.ts:201
-#: src/features/ticket-quick-api.ts:232
+#: src/features/ticket-quick-api.ts:205
+#: src/features/ticket-quick-api.ts:251
 msgid "Select a target repository first."
 msgstr "Select a target repository first."
 
@@ -5141,7 +5145,7 @@ msgstr "Sessions"
 #: src/features/session-list.tsx:168
 #: src/features/session-list.tsx:446
 #: src/features/session-new-header.tsx:23
-#: src/features/session-new-job.tsx:441
+#: src/features/session-new-job.tsx:445
 msgctxt "nav"
 msgid "Sessions"
 msgstr "Sessions"
@@ -5215,7 +5219,7 @@ msgstr "Showing the first 256 KB of this file."
 msgid "showing the last copy"
 msgstr "showing the last copy"
 
-#: src/features/host-schedule.tsx:131
+#: src/features/host-schedule.tsx:153
 msgid "Singapore time"
 msgstr "Singapore time"
 
@@ -5335,7 +5339,7 @@ msgstr "start a fresh conversation"
 msgid "Start a new conversation in the current agent without restarting its process. The current conversation stays available in Switch conversation."
 msgstr "Start a new conversation in the current agent without restarting its process. The current conversation stays available in Switch conversation."
 
-#: src/features/session-new-job.tsx:173
+#: src/features/session-new-job.tsx:174
 msgid "Start agent"
 msgstr "Start agent"
 
@@ -5423,7 +5427,7 @@ msgstr "submitted"
 msgid "Submitting your answer…"
 msgstr "Submitting your answer…"
 
-#: src/features/host-schedule.tsx:115
+#: src/features/host-schedule.tsx:137
 msgid "Succeeded"
 msgstr "Succeeded"
 
@@ -5678,7 +5682,7 @@ msgstr "The contract or behaviour you expect — the target checks this first"
 msgid "The foreground app is not WezTerm, so Runtime is holding the last WezTerm sample."
 msgstr "The foreground app is not WezTerm, so Runtime is holding the last WezTerm sample."
 
-#: src/features/host-schedule.tsx:153
+#: src/features/host-schedule.tsx:175
 msgid "The habit snapshot timer is not installed on this host."
 msgstr "The habit snapshot timer is not installed on this host."
 
@@ -5702,9 +5706,9 @@ msgstr "The message was pasted, but tmux could not press Enter. Check the termin
 msgid "The pane is restarting; the agent resumes in a moment"
 msgstr "The pane is restarting; the agent resumes in a moment"
 
-#: src/features/session-new-job.tsx:148
-#: src/features/session-new-job.tsx:365
-#: src/features/session-new-job.tsx:379
+#: src/features/session-new-job.tsx:149
+#: src/features/session-new-job.tsx:369
+#: src/features/session-new-job.tsx:383
 msgid "The previous session request expired. Start a new one."
 msgstr "The previous session request expired. Start a new one."
 
@@ -5882,11 +5886,11 @@ msgstr "Ticket activity"
 msgid "Ticket closed"
 msgstr "Ticket closed"
 
-#: src/features/ticket-quick-form.tsx:392
+#: src/features/ticket-quick-form.tsx:396
 msgid "Ticket created"
 msgstr "Ticket created"
 
-#: src/features/ticket-quick-form.tsx:390
+#: src/features/ticket-quick-form.tsx:394
 msgid "Ticket created (AI structuring in background)"
 msgstr "Ticket created (AI structuring in background)"
 
@@ -5985,7 +5989,7 @@ msgstr "tmux session"
 msgid "tmux window"
 msgstr "tmux window"
 
-#: src/features/ticket-quick-form.tsx:264
+#: src/features/ticket-quick-form.tsx:267
 #: src/features/ticket-quick-manual.tsx:243
 msgid "To"
 msgstr "To"
@@ -6054,7 +6058,7 @@ msgstr "Trigger"
 msgid "Truncated at 64 KB — check the terminal for the full payload."
 msgstr "Truncated at 64 KB — check the terminal for the full payload."
 
-#: src/features/session-new-job.tsx:194
+#: src/features/session-new-job.tsx:195
 msgid "Trust this worktree and continue"
 msgstr "Trust this worktree and continue"
 
@@ -6755,7 +6759,7 @@ msgstr "Yesterday"
 msgid "You (initiator)"
 msgstr "You (initiator)"
 
-#: src/features/session-new-job.tsx:491
+#: src/features/session-new-job.tsx:495
 msgid "You can continue chatting here as soon as the session is ready…"
 msgstr "You can continue chatting here as soon as the session is ready…"
 
