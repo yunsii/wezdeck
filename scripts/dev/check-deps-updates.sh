@@ -6,7 +6,7 @@ set -euo pipefail
 #
 # Floors:
 #   - tmux:  3.7  (scripts/runtime/tmux-version-lib.sh: tmux_version_at_least 3 7)
-#   - go:    1.21 (native/wezdeck-wsl/go.mod)
+#   - go:    1.21 (native/wezdeck-host/go.mod)
 #   - wezterm: no declared floor; reports installed vs latest only.
 #
 # go is checked only when a binary is available.
@@ -317,7 +317,7 @@ check_tool "tmux"    "$tmux_installed"    "$tmux_latest"    "3.7"
 check_tool "go"      "$go_installed"      "$go_latest"      "1.21"
 
 if (( ANY_FLOOR_VIOLATION )); then
-  emit "$(printf '%sreminder%s tool below repo floor — see scripts/runtime/tmux-version-lib.sh / native/wezdeck-wsl/go.mod' \
+  emit "$(printf '%sreminder%s tool below repo floor — see scripts/runtime/tmux-version-lib.sh / native/wezdeck-host/go.mod' \
     "$c_red" "$c_reset")"
 elif (( ANY_BEHIND )); then
   emit "$(printf '%sreminder%s update available — bump the host tool to stay current' \
