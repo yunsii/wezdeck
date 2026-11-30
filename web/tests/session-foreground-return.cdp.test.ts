@@ -65,7 +65,10 @@ it('keeps a mobile session detail steady through a transient foreground viewport
     await page.getByTestId('session-header').waitFor({ timeout: 15_000 })
     await expect
       .poll(() => page.locator('[data-msg]').count(), { timeout: 10_000 })
-      .toBeGreaterThanOrEqual(messages.length)
+      .toBeGreaterThanOrEqual(6)
+    expect(await page.locator('[data-msg]').count()).toBeLessThan(
+      messages.length,
+    )
     const measure = () =>
       page.evaluate(() => {
         const shell = document.querySelector<HTMLElement>('main[data-deck]')!

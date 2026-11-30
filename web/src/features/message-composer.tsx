@@ -7,7 +7,7 @@
 import { useLingui } from '@lingui/react/macro'
 import { Maximize2, SendHorizontal } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
-import type { KeyboardEvent, ReactNode, RefObject } from 'react'
+import type { CSSProperties, KeyboardEvent, ReactNode, RefObject } from 'react'
 import { toast } from 'sonner'
 
 import { Button } from '#/components/ui/button'
@@ -369,6 +369,11 @@ export function MessageComposer({
         ref={fieldRef}
         data-text-field={expanded ? undefined : true}
         data-composer-expandable={showExpand ? '' : undefined}
+        style={
+          {
+            '--composer-picker-offset': draft.images.length ? '4.5rem' : '0px',
+          } as CSSProperties
+        }
         // Dedicated static GPU layer (`transform-gpu`): isolates the textarea's
         // 530 ms blinking caret and focus-ring repaints from the <form> and
         // SessionStatusBar below so Chromium/Skia Graphite dirty-rect tracking

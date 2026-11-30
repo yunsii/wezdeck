@@ -11,7 +11,7 @@ import { mkdtempSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium, devices } from '@playwright/test'
-import type { Browser, Page } from '@playwright/test'
+import type { Browser, Locator, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // Phone writes end to end (docs/remote-access.md "Writes"): enable writing,
@@ -47,6 +47,24 @@ async function assertDraftInSecondLine(page: Page) {
   expect(titleBox && badgeBox && badgeBox.y > titleBox.y).toBe(true)
   expect(await row.innerText()).toContain('运行中')
   expect(await row.innerText()).not.toContain('还没发的草稿')
+}
+
+async function assertSuggestionsClearImages(
+  page: Page,
+  box: Locator,
+): Promise<Locator> {
+  const thumbs = page.getByTestId('composer-images')
+  await thumbs.getByRole('button', { name: '预览图片' }).waitFor()
+  await box.fill('运行中')
+  const suggestions = page.getByTestId('composer-sent-suggestions')
+  await suggestions.waitFor({ timeout: 5_000 })
+  const [suggestBox, thumbBox] = await Promise.all([
+    suggestions.boundingBox(),
+    thumbs.boundingBox(),
+  ])
+  expect(suggestBox && thumbBox).toBeTruthy()
+  expect(suggestBox!.y + suggestBox!.height).toBeLessThanOrEqual(thumbBox!.y)
+  return thumbs
 }
 
 describe.runIf(attention && devicesFile)('Phone writes into a session', () => {
@@ -259,8 +277,7 @@ describe.runIf(attention && devicesFile)('Phone writes into a session', () => {
           buffer: onePixelPng,
         })
       // the pick sits in its own row above the input, not inside the menu
-      const thumbs = page.getByTestId('composer-images')
-      await thumbs.getByRole('button', { name: '预览图片' }).waitFor()
+      const thumbs = await assertSuggestionsClearImages(page, box)
       expect(
         await page.getByTestId('composer-tools').locator('img').count(),
       ).toBe(0)

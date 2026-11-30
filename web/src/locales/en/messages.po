@@ -2065,8 +2065,8 @@ msgstr "Exit"
 msgid "Expand child tickets"
 msgstr "Expand child tickets"
 
-#: src/features/message-composer.tsx:438
-#: src/features/message-composer.tsx:439
+#: src/features/message-composer.tsx:443
+#: src/features/message-composer.tsx:444
 msgid "Expand message editor"
 msgstr "Expand message editor"
 
@@ -2537,7 +2537,7 @@ msgstr "Iterated after verification"
 msgid "joins the current turn"
 msgstr "joins the current turn"
 
-#: src/features/chat-sticky.tsx:288
+#: src/features/chat-sticky.tsx:286
 msgid "Jump to your message: {text}"
 msgstr "Jump to your message: {text}"
 
@@ -4790,8 +4790,8 @@ msgstr "Select repository"
 
 #: src/features/console-keys.tsx:100
 #: src/features/console-me.tsx:199
-#: src/features/message-composer.tsx:452
-#: src/features/message-composer.tsx:454
+#: src/features/message-composer.tsx:457
+#: src/features/message-composer.tsx:459
 #: src/features/ticket-manager-panel.tsx:132
 msgid "Send"
 msgstr "Send"

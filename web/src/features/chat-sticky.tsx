@@ -133,9 +133,7 @@ export function StickyPrompt({
       }
       const at = found ? Number(found.dataset.userAt) : null
       const threshold =
-        at === measuredOwner.current
-          ? line + STICKY_HYSTERESIS
-          : line - STICKY_HYSTERESIS
+        at === measuredOwner.current ? line + STICKY_HYSTERESIS : line
       const bottom = found?.getBoundingClientRect().bottom ?? Infinity
       if (found && found.hasAttribute('data-sticky-source')) {
         measureHandoff(found, summary.current, threshold, handoffStart)

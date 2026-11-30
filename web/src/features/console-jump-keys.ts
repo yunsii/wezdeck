@@ -53,7 +53,10 @@ export function useJumpKeys(go: (section: Section) => void) {
         goRef.current(section)
       }
       // let page shortcuts (c / n) see the key first, then disarm
-      setTimeout(() => (armedAt = 0))
+      const currentArm = armedAt
+      setTimeout(() => {
+        if (armedAt === currentArm) armedAt = 0
+      })
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
