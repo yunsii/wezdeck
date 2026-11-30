@@ -114,7 +114,7 @@ observation that produced them.
     the accent color. Two consequences: the cream active/inactive pane tint of
     [`appearance-presets.md`](./appearance-presets.md) cannot be reproduced, and
     the **secondary** Grok tint fight in [`tmux-ui.md#grok-build-in-tmux`](./tmux-ui.md#grok-build-in-tmux)
-    (opaque `#eeeeee` vs cream `window-style` / `window-active-style`) has no
+    (opaque `#eeeeee` vs the terminal background) has no
     differential left to flash against. That does **not** remove the **primary**
     FocusGained `terminal.clear()` flash (any multiplexer still triggers
     upstream’s heal; macOS can hide it via sub-frame client redraw, WSL→Windows

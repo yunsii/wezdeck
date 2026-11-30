@@ -1,30 +1,19 @@
 -- appearance-presets.lua
 --
--- Named appearance presets shared by two rendering layers:
---   * WezTerm window side (this file) — consumed in lua/constants.lua, which
---     merges the selected preset's `appearance` + `palette` over the base
---     defaults (base <- preset <- local/constants.lua, so a machine can still
---     override individual values locally).
---   * tmux pane/status side — scripts/runtime/render-tmux-appearance.sh emits
---     wezterm-x/tmux/appearance.generated.conf for the SAME preset name.
+-- WezTerm window appearance. tmux inherits the selected terminal's background.
 --
--- The single source of truth for which preset is active is
--- `WEZTERM_APPEARANCE_PRESET` in wezterm-x/local/shared.env (read by both the
--- Lua side here and the bash renderer). Keep the two renderers in lockstep:
--- when you add/rename a preset here, update render-tmux-appearance.sh too.
+-- The preset is selected by WEZTERM_APPEARANCE_PRESET in local/shared.env.
 --
 -- Pure table module (no `wezterm` calls) so lua-precheck's mocked wezterm can
 -- still dofile constants.lua. Full model + rationale: docs/appearance-presets.md.
 
 local M = {}
 
--- Default when shared.env does not set WEZTERM_APPEARANCE_PRESET. 'opaque'
--- reproduces the pre-transparency look, so machines that never opt in render
--- exactly as before.
+-- Default when shared.env does not set WEZTERM_APPEARANCE_PRESET.
 M.default = 'opaque'
 
 M.presets = {
-  -- Original solid look: fully opaque window, opaque cream tab bar.
+  -- Solid window and cream tab bar.
   opaque = {
     appearance = {
       window_background_opacity = 1.0,
@@ -43,8 +32,7 @@ M.presets = {
   },
 
   -- Frosted glass: translucent window + Windows 11 acrylic blur, with a
-  -- tab bar that dissolves into the frost. Requires the tmux side to use
-  -- bg=default (render-tmux-appearance.sh handles that for this preset).
+  -- tab bar that dissolves into the frost.
   -- Acrylic only shows at a LOW window_background_opacity over the light
   -- background; do NOT set front_end (OpenGL does not compose the acrylic).
   frosted = {

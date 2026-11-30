@@ -382,8 +382,7 @@ local base_constants = {
 
 -- Appearance preset: selected by WEZTERM_APPEARANCE_PRESET (shared.env),
 -- layered as base <- preset <- local so a machine can still override single
--- values in local/constants.lua. The tmux side of the same preset is rendered
--- by scripts/runtime/render-tmux-appearance.sh. See docs/appearance-presets.md.
+-- values in local/constants.lua. tmux inherits the terminal background.
 local preset, preset_name = appearance_presets.resolve(shared_env.WEZTERM_APPEARANCE_PRESET)
 local with_preset = helpers.deep_merge(base_constants, {
   appearance = preset.appearance,

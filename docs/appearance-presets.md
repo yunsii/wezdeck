@@ -11,8 +11,8 @@ re-derived by trial and error.
 Single source of truth: `WEZTERM_APPEARANCE_PRESET` in
 `wezterm-x/local/shared.env`.
 
-- `opaque` (default) — original solid look. Fully opaque window, cream tab bar,
-  dim-cream inactive panes. Machines that never opt in render exactly as before.
+- `opaque` (default) — solid WezTerm window with a cream tab bar. tmux panes
+  inherit that terminal's background.
 - `frosted` — translucent window + Windows 11 acrylic blur, with a tab bar that
   dissolves into the frost.
 
@@ -32,20 +32,18 @@ To tune a preset on one machine, add an `appearance` / `palette` block to
 (`base <- preset <- local`), so you can override just `window_background_opacity`
 without redefining the rest.
 
-## Where a preset is defined (two renderers, one name)
+## Where a preset is defined
 
-The preset **name** is the only shared value. Each layer renders that name
-independently, so keep the two in lockstep when adding/renaming a preset:
+The preset controls WezTerm's window and tab bar. tmux inherits the terminal
+background regardless of the selected preset:
 
 | Layer | File | What it sets |
 | --- | --- | --- |
 | WezTerm window | `wezterm-x/lua/config/appearance-presets.lua` | `window_background_opacity`, `win32_system_backdrop`, `front_end`, and the tab-bar `palette` colors. Consumed in `constants.lua` (`base <- preset <- local`), applied in `lua/ui.lua`. |
-| tmux panes/status | `scripts/runtime/render-tmux-appearance.sh` | Emits `wezterm-x/tmux/appearance.generated.conf` (gitignored) with `status-style` / `window-style` / `window-active-style` bg, plus solid `popup-style` / `popup-border-style` (always cream — popups must not inherit frosted `bg=default` or the underlying pane shows through). `tmux.conf` loads it via `source-file -Fq`; `sync-runtime.sh` regenerates it. On tmux 3.8+, `tmux.conf` also pins `theme terminal` so builtin light/dark themes do not override those cream colours. |
+| tmux panes/status | `tmux.conf` | Sets `bg=default` for both panes and the status bar, including on reload of an older server. The legacy picker popup keeps a solid fill so its empty cells remain readable. |
 
-The bash renderer reads `WEZTERM_APPEARANCE_PRESET` straight from
-`local/shared.env`; the Lua side reads the same key via `shared_env`. The Lua
-preset module is a pure table (no `wezterm` calls) so `lua-precheck` can dofile
-`constants.lua` under its mocked wezterm.
+The Lua side reads `WEZTERM_APPEARANCE_PRESET` via `shared_env`. The preset
+module is a pure table so `lua-precheck` can load it under its mocked wezterm.
 
 ## The frosted-glass model (why it is layered)
 
@@ -60,7 +58,7 @@ opaque layers can each hide it. All must be transparent at once:
    blur. Requires Windows 11 (build 22621+).
 3. **tmux pane/status background** — tmux paints every cell. An explicit
    `window-*-style bg=<hex>` fills the whole pane with an opaque color and hides
-   everything above. The frosted preset uses `bg=default` on all of
+   everything above. `tmux.conf` uses `bg=default` on all of
    `window-style`, `window-active-style`, `status-style` so every cell inherits
    the transparent, blurred terminal background. The active pane is distinguished
    by its *border*, not its background — see *Focus differentiation* below.
@@ -76,8 +74,7 @@ opaque layers can each hide it. All must be transparent at once:
 
 ## Focus differentiation (pane border, not background)
 
-`bg=default` on every pane makes the frosted window uniform, which erases the
-focused-pane cue (`opaque` gets it from cream-vs-dim-cream backgrounds). Two hard
+`bg=default` on every pane makes the terminal background uniform. Two hard
 constraints kill every *background*-based cue under frost, so do not retry them:
 
 - **A TUI paints its own cell background.** tmux `window-active-style bg=default`
@@ -139,8 +136,7 @@ full-window pane has no border (and needs no cue).
   looks solid because `window-active-style bg=<hex>` is painting over it. Always
   verify the tmux side is `bg=default` before blaming WezTerm.
 - **`sync-runtime.sh` re-sources `tmux.conf`.** Live `tmux set -g` tweaks get
-  reset on the next sync. Persist pane/status colors through the preset
-  (renderer), never as ad-hoc live sets.
+  reset on the next sync. Persist pane/status choices in `tmux.conf`.
 - **The retro tab bar does honor transparency** (via `rgba()` / 8-digit-hex
   alpha on the tab-bar colors). It is not stuck opaque.
 - **Verify with a standalone window**, not just the running one:
@@ -152,7 +148,7 @@ full-window pane has no border (and needs no cue).
 
 - `scripts/dev/test-lua-units.sh` — unchanged runtime unit suites still pass.
 - `sync-runtime.sh` runs `lua-precheck` (dofiles `constants.lua` incl. the
-  preset merge) and regenerates `appearance.generated.conf`.
+  preset merge) and reloads tmux.
 - Toggle `WEZTERM_APPEARANCE_PRESET` between `opaque`/`frosted`, sync, and
-  confirm `wezterm-x/tmux/appearance.generated.conf` flips between the cream
-  hexes and `bg=default`; restart WezTerm to see acrylic apply/clear.
+  confirm tmux pane/status backgrounds remain `default`; restart WezTerm to
+  see acrylic apply/clear.

@@ -308,10 +308,6 @@ prepare_runtime_subflow() {
     sync_trace "step=render-tmux-bindings status=completed"
   fi
 
-  if [[ -x "$REPO_ROOT/scripts/runtime/render-tmux-appearance.sh" ]]; then
-    "$REPO_ROOT/scripts/runtime/render-tmux-appearance.sh"
-    sync_trace "step=render-tmux-appearance status=completed"
-  fi
 
   if [[ -x "$REPO_ROOT/scripts/runtime/render-workspace-agent-map.sh" ]]; then
     "$REPO_ROOT/scripts/runtime/render-workspace-agent-map.sh"
@@ -414,7 +410,7 @@ run_runtime_native_flow() {
   fi
 
   # Two independent chains run in parallel:
-  #   runtime: render-tmux-bindings / appearance / workspace-agent-map
+  #   runtime: render-tmux-bindings / workspace-agent-map
   #            → rsync runtime → write metadata
   #   native:  picker + wezdeck-wsl build → rsync native
   # rsync writes incrementally to TARGET (no temp+rename publish step);
