@@ -82,6 +82,8 @@ func runWriteAction(action string, args json.RawMessage, via, device string, log
 		result, err = sendToSessionWithMeta(args, via, device, meta.ClientOp)
 	case "input.metrics.record":
 		result, err = recordWebInputMetrics(args, device)
+	case "window.manage":
+		result, err = manageWindow(args)
 	case "deferred.enqueue":
 		result, err = enqueueDeferredMessage(args, via, device, meta.ClientOp)
 	case "deferred.policy":

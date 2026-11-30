@@ -410,8 +410,8 @@ msgid "Agent name"
 msgstr "Agent 名"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:301
-#: src/features/session-list.tsx:374
+#: src/features/session-list.tsx:315
+#: src/features/session-list.tsx:388
 msgid "Agent sessions"
 msgstr "Agent 会话"
 
@@ -1082,6 +1082,10 @@ msgstr "关闭面板；或让按钮、链接失去焦点"
 msgid "Close the viewer"
 msgstr "关闭图片查看"
 
+#: src/features/terminal-windows.tsx:283
+msgid "Close this shell window?"
+msgstr "关闭这个 shell 窗口？"
+
 #: src/features/ticket-info.tsx:204
 msgid "Close this ticket? It will move to Ended and leave Pending."
 msgstr "关闭此工单？它会移入已完结，不再出现在待处理。"
@@ -1089,6 +1093,10 @@ msgstr "关闭此工单？它会移入已完结，不再出现在待处理。"
 #: src/features/ticket-info.tsx:193
 msgid "Close ticket"
 msgstr "关闭工单"
+
+#: src/features/terminal-windows.tsx:278
+msgid "Close window"
+msgstr "关闭窗口"
 
 #: src/features/console-activity.tsx:114
 #: src/features/tickets-view.tsx:114
@@ -1272,7 +1280,7 @@ msgstr "控制台"
 msgid "Console ({origin})"
 msgstr "控制台（{origin}）"
 
-#: src/features/console-shell.tsx:364
+#: src/features/console-shell.tsx:363
 msgid "Console navigation"
 msgstr "控制台导航"
 
@@ -1322,7 +1330,7 @@ msgstr "会话视图"
 #: src/features/doc-code-block.tsx:103
 #: src/features/sent-history-row.tsx:190
 #: src/features/session-composer.tsx:62
-#: src/features/session-info-actions.tsx:115
+#: src/features/session-info-actions.tsx:118
 #: src/features/session-permission.tsx:346
 #: src/features/ticket-info.tsx:147
 msgid "Copied"
@@ -1421,14 +1429,14 @@ msgstr "复制引用"
 #: src/features/session-chat-group.tsx:267
 #: src/features/session-chat-row.tsx:65
 #: src/features/session-chat-row.tsx:192
-#: src/features/session-info-actions.tsx:115
+#: src/features/session-info-actions.tsx:118
 #: src/features/ticket-info.tsx:147
 #: src/features/ticket-keys.tsx:327
 #: src/features/ticket-keys.tsx:418
 msgid "Copy reference"
 msgstr "复制引用"
 
-#: src/features/session-info-actions.tsx:116
+#: src/features/session-info-actions.tsx:119
 msgid "Copy session reference for an agent"
 msgstr "复制会话引用（给 agent 用）"
 
@@ -1528,7 +1536,7 @@ msgstr "创建工单"
 msgid "Create workspace"
 msgstr "创建工作区"
 
-#: src/features/session-list.tsx:161
+#: src/features/session-list.tsx:175
 msgid "Creating sessions"
 msgstr "创建中的会话"
 
@@ -1654,7 +1662,7 @@ msgstr "删除「{title}」？这会停止智能体；若工作树不再使用�
 #: src/features/session-chat-group.tsx:299
 #: src/features/session-chat-row.tsx:221
 #: src/features/session-delete.tsx:136
-#: src/features/session-info.tsx:424
+#: src/features/session-info.tsx:425
 msgid "Delete session"
 msgstr "删除会话"
 
@@ -1733,7 +1741,7 @@ msgstr "设备授权"
 #: src/features/console-diagnostics.tsx:201
 #: src/features/console-diagnostics.tsx:226
 #: src/features/console-me.tsx:380
-#: src/features/console-shell.tsx:106
+#: src/features/console-shell.tsx:108
 msgid "Diagnostics"
 msgstr "诊断"
 
@@ -1822,7 +1830,7 @@ msgstr "文档"
 #: src/features/chat-turn.tsx:167
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-group.tsx:94
-#: src/features/session-list.tsx:85
+#: src/features/session-list.tsx:86
 #: src/features/ticket-pipeline.tsx:338
 msgid "Done"
 msgstr "已完成"
@@ -2032,7 +2040,7 @@ msgstr "失败"
 #: src/features/disk-reclaim-control.tsx:133
 #: src/features/me-schedule.tsx:117
 #: src/features/session-chat-group.tsx:95
-#: src/features/session-list.tsx:86
+#: src/features/session-list.tsx:87
 msgid "Failed"
 msgstr "失败"
 
@@ -2125,7 +2133,7 @@ msgstr "聚焦会话搜索或返回列表"
 #~ msgstr "强制删除「{title}」及其工作树？未提交的改动和本地文件将丢失。分支和会话记录会保留。"
 
 #: src/features/session-delete.tsx:135
-#: src/features/session-info.tsx:443
+#: src/features/session-info.tsx:444
 msgid "Force delete session and worktree"
 msgstr "强制删除会话和工作树"
 
@@ -2619,7 +2627,7 @@ msgstr "额度"
 msgid "limits as of {limitsAt}"
 msgstr "额度更新于{limitsAt}"
 
-#: src/features/session-info-actions.tsx:150
+#: src/features/session-info-actions.tsx:153
 msgid "Links"
 msgstr "外链"
 
@@ -2677,6 +2685,10 @@ msgstr "正在加载报告…"
 #: src/features/me-schedule.tsx:85
 msgid "Loading scheduled tasks…"
 msgstr "正在加载定时任务…"
+
+#: src/features/terminal-windows.tsx:168
+msgid "Loading windows…"
+msgstr "正在加载窗口…"
 
 #: src/features/me-scheduled-tasks.tsx:218
 msgid "Loading WSL tasks…"
@@ -2929,7 +2941,7 @@ msgstr "自动命名会话"
 msgid "Native"
 msgstr "原生"
 
-#: src/features/session-list.tsx:84
+#: src/features/session-list.tsx:85
 msgid "Needs a decision"
 msgstr "需要确认"
 
@@ -2978,7 +2990,7 @@ msgstr "换行"
 
 #: src/features/sent-history-row.tsx:116
 #: src/features/session-chat-group.tsx:222
-#: src/features/session-list.tsx:178
+#: src/features/session-list.tsx:192
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:428
 #: src/features/session-new-job.tsx:428
@@ -3001,19 +3013,23 @@ msgstr "新会话组"
 #: src/features/session-chat-group.tsx:288
 #: src/features/session-chat-group.tsx:478
 #: src/features/session-chat-row.tsx:210
-#: src/features/session-info.tsx:398
+#: src/features/session-info.tsx:399
 #: src/features/session-new-header.tsx:35
 #: src/features/session-worktree-detail.tsx:172
 msgid "New session in this group"
 msgstr "在此组新建会话"
 
-#: src/features/session-info-actions.tsx:137
+#: src/features/session-info-actions.tsx:140
 msgid "New session title"
 msgstr "新的会话标题"
 
 #: src/features/me-repositories.tsx:185
 msgid "New sessions use each repository's agent, or the system default when none is set."
 msgstr "新会话使用仓库默认智能体；未设置时使用系统默认。"
+
+#: src/features/terminal-windows.tsx:254
+msgid "New shell window"
+msgstr "新建 shell 窗口"
 
 #: src/features/console-keys.tsx:122
 #: src/features/ticket-new.tsx:64
@@ -3090,7 +3106,7 @@ msgstr "有一阵子没动静了"
 msgid "No activity yet"
 msgstr "还没有动态"
 
-#: src/features/session-list.tsx:296
+#: src/features/session-list.tsx:310
 msgid "No agent sessions are running."
 msgstr "现在没有正在运行的 Agent 会话。"
 
@@ -3127,7 +3143,7 @@ msgstr "Runtime 采样输入法时没有可用的前台窗口。"
 msgid "No headless runs recorded for this ticket."
 msgstr "这张工单还没有后台运行记录。"
 
-#: src/features/session-list.tsx:88
+#: src/features/session-list.tsx:89
 msgid "No human message yet"
 msgstr "还没有人工消息"
 
@@ -3206,6 +3222,10 @@ msgstr "本时段暂无已发送的输入活动。"
 #: src/features/ticket-quick-form.tsx:290
 msgid "No target repositories configured in ~/.agent/tickets/config.yml."
 msgstr "~/.agent/tickets/config.yml 尚未配置目标仓库。"
+
+#: src/features/terminal-windows.tsx:176
+msgid "No terminal windows."
+msgstr "暂无终端窗口。"
 
 #: src/features/ticket-diff.tsx:210
 msgid "No text diff available"
@@ -3433,6 +3453,7 @@ msgid "Open a repo-neutral Manager Session for this ticket"
 msgstr "同时为该工单开启仓中立顶层管理会话"
 
 #: src/features/session-global-search-preview.tsx:95
+#: src/features/terminal-windows.tsx:222
 msgid "Open conversation"
 msgstr "打开会话"
 
@@ -3445,6 +3466,7 @@ msgid "open in a pane"
 msgstr "已在窗格中打开"
 
 #: src/features/session-focus.tsx:100
+#: src/features/terminal-windows.tsx:239
 msgid "Open in terminal"
 msgstr "在终端中打开"
 
@@ -3452,7 +3474,7 @@ msgstr "在终端中打开"
 #~ msgid "Open in terminal: switch WezTerm to this session's tmux window"
 #~ msgstr "在终端中打开：把 WezTerm 切到这个会话的 tmux 窗口"
 
-#: src/features/session-info-actions.tsx:181
+#: src/features/session-info-actions.tsx:195
 msgid "Open in VS Code"
 msgstr "在 VS Code 中打开"
 
@@ -3466,7 +3488,7 @@ msgid "Open repository links"
 msgstr "打开仓库外链"
 
 #: src/features/repo-links.tsx:441
-#: src/features/session-info-actions.tsx:151
+#: src/features/session-info-actions.tsx:154
 msgid "Open repository links (key: l)"
 msgstr "打开仓库外链（快捷键：l）"
 
@@ -3481,7 +3503,7 @@ msgstr "打开会话"
 msgid "Open settings"
 msgstr "去设置"
 
-#: src/features/session-info-actions.tsx:168
+#: src/features/session-info-actions.tsx:171
 msgid "Open terminal"
 msgstr "打开终端"
 
@@ -3586,7 +3608,7 @@ msgstr "输出速率"
 
 #: src/features/me-habits.tsx:292
 #: src/features/public-header.tsx:79
-#: src/features/session-info.tsx:331
+#: src/features/session-info.tsx:332
 #: src/features/ticket-info.tsx:333
 msgid "Overview"
 msgstr "概览"
@@ -3622,6 +3644,10 @@ msgstr "窗格"
 #: src/features/session-info.tsx:76
 msgid "Pane role"
 msgstr "窗格角色"
+
+#: src/features/terminal-windows.tsx:217
+msgid "panes"
+msgstr "窗格"
 
 #: src/features/me-habits.tsx:87
 msgid "Parallel time share"
@@ -4021,7 +4047,7 @@ msgstr "中转请求（Durable Object）"
 msgid "Reload"
 msgstr "刷新"
 
-#: src/features/console-shell.tsx:355
+#: src/features/console-shell.tsx:354
 msgid "Remote"
 msgstr "远程"
 
@@ -4050,13 +4076,17 @@ msgstr "移除这个工作树？分支和会话历史会保留。正在使用的
 msgid "Remove worktree"
 msgstr "移除工作树"
 
-#: src/features/session-info-actions.tsx:131
+#: src/features/session-info-actions.tsx:134
 msgid "Rename"
 msgstr "重命名"
 
-#: src/features/session-info-actions.tsx:132
+#: src/features/session-info-actions.tsx:135
 msgid "Rename via /rename in the agent pane"
 msgstr "通过 Agent 窗格的 /rename 改标题"
+
+#: src/features/terminal-windows.tsx:261
+msgid "Rename window"
+msgstr "重命名窗口"
 
 #: src/features/me-agent-detail.tsx:131
 msgid "Replace API key"
@@ -4488,8 +4518,8 @@ msgstr "运行时"
 
 #: src/features/session-focus.tsx:49
 #: src/features/session-focus.tsx:52
-#: src/features/session-info-actions.tsx:95
 #: src/features/session-info-actions.tsx:98
+#: src/features/session-info-actions.tsx:101
 msgid "Runtime action failed"
 msgstr "Runtime 操作失败"
 
@@ -4510,7 +4540,7 @@ msgid "Same as Ctrl+X in the Alt+/ picker"
 msgstr "等同于 Alt+/ 面板里的 Ctrl+X"
 
 #: src/features/session-focus.tsx:95
-#: src/features/session-info-actions.tsx:169
+#: src/features/session-info-actions.tsx:172
 msgid "Same as Enter in the Alt+/ picker (key: o)"
 msgstr "等同 Alt+/ 选择器里的 Enter（快捷键 o）"
 
@@ -4633,8 +4663,8 @@ msgstr "搜索结果"
 #: src/features/session-global-search-results.tsx:53
 #: src/features/session-global-search-results.tsx:54
 #: src/features/session-global-search.tsx:189
-#: src/features/session-list.tsx:114
-#: src/features/session-list.tsx:119
+#: src/features/session-list.tsx:115
+#: src/features/session-list.tsx:120
 msgid "Search sessions"
 msgstr "搜索会话"
 
@@ -4647,7 +4677,7 @@ msgstr "搜索能力"
 msgid "Search worktrees"
 msgstr "搜索工作树"
 
-#: src/features/console-shell.tsx:444
+#: src/features/console-shell.tsx:443
 msgid "Sections"
 msgstr "栏目"
 
@@ -4825,18 +4855,18 @@ msgstr "会话标题列表"
 msgid "Sessions"
 msgstr "会话数"
 
-#: src/features/console-shell.tsx:91
+#: src/features/console-shell.tsx:93
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:275
-#: src/features/session-list.tsx:137
-#: src/features/session-list.tsx:395
+#: src/features/session-list.tsx:151
+#: src/features/session-list.tsx:409
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:441
 msgctxt "nav"
 msgid "Sessions"
 msgstr "会话"
 
-#: src/features/session-list.tsx:287
+#: src/features/session-list.tsx:301
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 
@@ -4844,7 +4874,7 @@ msgstr "会话通过远程链接读取，这台设备还没配对。在主机上
 #: src/features/console-me.tsx:482
 #: src/features/console-me.tsx:486
 #: src/features/console-me.tsx:510
-#: src/features/console-shell.tsx:113
+#: src/features/console-shell.tsx:115
 msgid "Settings"
 msgstr "我的"
 
@@ -4930,7 +4960,7 @@ msgstr "能力 · {count}"
 msgid "Skills this agent was given"
 msgstr "这个 agent 加载的能力"
 
-#: src/features/console-shell.tsx:412
+#: src/features/console-shell.tsx:411
 msgid "Skip to content"
 msgstr "跳到内容"
 
@@ -5308,6 +5338,13 @@ msgstr "终端画面"
 msgid "Terminal settings unavailable"
 msgstr "终端设置暂不可用"
 
+#: src/features/session-info-actions.tsx:183
+#: src/features/session-list.tsx:134
+#: src/features/session-list.tsx:135
+#: src/features/terminal-windows.tsx:161
+msgid "Terminal windows"
+msgstr "终端窗口"
+
 #: src/features/me-notifications.tsx:337
 msgid "Test notification sent"
 msgstr "已发送测试通知"
@@ -5427,7 +5464,7 @@ msgstr "当前浏览器不支持 Web Push 通知。"
 
 #: src/features/console-me.tsx:67
 #: src/features/console-me.tsx:286
-#: src/features/console-shell.tsx:353
+#: src/features/console-shell.tsx:352
 #: src/features/me-input-metrics.tsx:123
 msgid "This computer"
 msgstr "本机"
@@ -5466,7 +5503,7 @@ msgstr "这台设备当前离线"
 msgid "This device sees nothing from the host until it is approved — the pairing link alone is not enough. A key is created in this browser and stays here; the host approves each device once, for reading and writing."
 msgstr "这台设备获批之前看不到电脑上的任何内容，只有配对链接还不够。会在这个浏览器里生成一把密钥，只存在本机；电脑对每台设备批准一次，同时开通读取和写入。"
 
-#: src/features/session-info.tsx:435
+#: src/features/session-info.tsx:436
 msgid "This is the last session and the worktree has local changes. Inspect Git status above or return to the conversation and ask the agent to review the changes."
 msgstr "这是最后一条会话，工作树还有本地改动。可以点击上方的 Git 状态查看，或回到会话请智能体检查。"
 
@@ -5533,7 +5570,7 @@ msgstr "已创建工单 {ticketId}（AI 正在后台整理）"
 #: src/features/collab-top-bar.tsx:93
 #: src/features/collab-top-bar.tsx:94
 #: src/features/console-activity.tsx:226
-#: src/features/console-shell.tsx:101
+#: src/features/console-shell.tsx:103
 msgid "Ticket activity"
 msgstr "工单动态"
 
@@ -5575,7 +5612,7 @@ msgstr "工单等你回复"
 #: src/features/console-activity.tsx:222
 #: src/features/console-activity.tsx:233
 #: src/features/console-collab.tsx:117
-#: src/features/console-shell.tsx:96
+#: src/features/console-shell.tsx:98
 #: src/features/landing-page.tsx:107
 msgid "Tickets"
 msgstr "工单"
@@ -5930,7 +5967,7 @@ msgstr "查看本机"
 msgid "View the source"
 msgstr "查看源码"
 
-#: src/features/session-info-actions.tsx:96
+#: src/features/session-info-actions.tsx:99
 msgid "VS Code window focused"
 msgstr "已切到 VS Code 窗口"
 
@@ -6023,7 +6060,7 @@ msgstr "等你回复"
 
 #: src/features/landing-page.tsx:216
 #: src/features/session-chat-group.tsx:93
-#: src/features/session-list.tsx:83
+#: src/features/session-list.tsx:84
 #: src/features/tickets-view.tsx:391
 #: src/features/tickets-view.tsx:538
 msgid "Waiting on you"
@@ -6132,11 +6169,11 @@ msgstr "WebRTC：{note}"
 msgid "WebSocket relay"
 msgstr "WebSocket 中转"
 
-#: src/features/console-shell.tsx:350
-#: src/features/console-shell.tsx:353
+#: src/features/console-shell.tsx:349
+#: src/features/console-shell.tsx:352
+#: src/features/console-shell.tsx:354
 #: src/features/console-shell.tsx:355
-#: src/features/console-shell.tsx:356
-#: src/features/console-shell.tsx:507
+#: src/features/console-shell.tsx:506
 #: src/features/session-skills.tsx:45
 msgid "WezDeck"
 msgstr "WezDeck"
@@ -6208,6 +6245,19 @@ msgstr "理由（必填，提议方会看到）"
 msgid "Why reject"
 msgstr "驳回理由"
 
+#: src/features/terminal-windows.tsx:141
+#: src/features/terminal-windows.tsx:244
+msgid "Window action failed"
+msgstr "窗口操作失败"
+
+#: src/features/terminal-windows.tsx:266
+msgid "Window name"
+msgstr "窗口名称"
+
+#: src/features/terminal-windows.tsx:172
+msgid "Windows are unavailable."
+msgstr "终端窗口暂不可用。"
+
 #: src/features/me-habits.tsx:97
 #~ msgid "Windows Runtime"
 #~ msgstr "Windows 运行时"
@@ -6260,7 +6310,7 @@ msgstr "运行中"
 #: src/features/chat-turn.tsx:150
 #: src/features/landing-page.tsx:344
 #: src/features/session-chat-group.tsx:92
-#: src/features/session-list.tsx:87
+#: src/features/session-list.tsx:88
 msgid "Working"
 msgstr "运行中"
 
@@ -6365,7 +6415,7 @@ msgid "yes"
 msgstr "是"
 
 #: src/features/console-activity.tsx:170
-#: src/features/session-list.tsx:99
+#: src/features/session-list.tsx:100
 msgid "Yesterday"
 msgstr "昨天"
 

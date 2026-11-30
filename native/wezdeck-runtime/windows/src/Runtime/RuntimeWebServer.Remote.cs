@@ -19,7 +19,7 @@ internal sealed partial class RuntimeWebServer
 
     private static readonly HashSet<string> RemoteReadActions = new(StringComparer.Ordinal)
     {
-        "sessions", "session", "upload.get", "sent.list", "write.status", "repos", "repo.links", "agent.profiles", "workstations", "ticket.targets",
+        "sessions", "session", "windows", "upload.get", "sent.list", "write.status", "repos", "repo.links", "agent.profiles", "workstations", "ticket.targets",
         "session.new.job", "session.handoff.job", "session.autotitle.status", "session.image", "session.file", "session.history", "session.search", "session.search.detail", "session.open.job", "session.git",
         "session.skills", "habit.weekly", "input.metrics", "habit.schedule.status", "schedule.list", "collab.run.chat", "collab.diff", "collab.manager.chat", "devices", "host.warp.status", "host.oppo.status", "host.resources", "host.disk.candidates", "disk.reclaim.status",
         // local only: this browser polling for the host's diagnostics requests
@@ -30,7 +30,7 @@ internal sealed partial class RuntimeWebServer
 
     private static readonly HashSet<string> RemoteWriteActions = new(StringComparer.Ordinal)
     {
-        "send", "input.metrics.record", "deferred.enqueue", "deferred.policy", "deferred.release", "deferred.cancel", "key", "reply", "attach", "upload", "sent.action", "clear", "session.new", "session.new.trust", "agent.profile.configure", "agent.profile.model", "agent.profile.settings", "repo.agent.set", "session.restart", "session.switch", "session.open", "session.pin", "session.delete",
+        "send", "input.metrics.record", "window.manage", "deferred.enqueue", "deferred.policy", "deferred.release", "deferred.cancel", "key", "reply", "attach", "upload", "sent.action", "clear", "session.new", "session.new.trust", "agent.profile.configure", "agent.profile.model", "agent.profile.settings", "repo.agent.set", "session.restart", "session.switch", "session.open", "session.pin", "session.delete",
         "session.handoff", "session.autotitle.update", "habit.refresh", "habit.schedule.update", "schedule.control", "ticket.draft", "ticket.new", "ticket.close", "ticket.manager.start", "ticket.manager.park", "ticket.manager.send", "worktree.describe", "worktree.recycle", "worktree.remove", "host.warp.set", "disk.reclaim.start",
         // local only (serve.go): 批准 / 撤销 from the console on the host
         "device.approve", "device.revoke",

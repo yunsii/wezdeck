@@ -105,6 +105,7 @@ internal sealed class RequestRouter
             ("vscode", "focus") => vscodeHandler.Focus(payload, traceId),
             ("vscode", "close") => vscodeHandler.Close(payload, traceId),
             ("sessions", "focus") => sessionHandler.Focus(payload, traceId),
+            ("sessions", "focus_window") => sessionHandler.FocusWindow(payload, traceId),
             ("chrome", "focus_or_start") => chromeHandler.FocusOrStart(payload, traceId),
             ("clipboard", "resolve_for_paste") => clipboardHandler.ResolveForPaste(traceId),
             ("clipboard", "write_text") => clipboardHandler.WriteText(payload, traceId),

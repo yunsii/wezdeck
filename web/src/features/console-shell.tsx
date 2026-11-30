@@ -38,6 +38,7 @@ import { useAutoSyncTickets } from './ticket-autosync'
 import { installClientTrace } from '#/lib/client-trace'
 import { remoteLink } from '#/lib/remote-link'
 import { installWebInputMetricsQueue } from '#/lib/web-input-metrics'
+import { TerminalWindowsSheet } from './terminal-windows'
 import { useSessionListScroll } from './session-list-scroll'
 import { HostResourceAlert } from './host-resource-alert'
 import { GlobalSessionSearch } from './session-global-search'
@@ -49,6 +50,7 @@ export function ConsoleRouteLayout() {
       <ConsoleShell>
         <Outlet />
       </ConsoleShell>
+      <TerminalWindowsSheet />
     </RuntimeDataProvider>
   )
 }
@@ -253,9 +255,6 @@ function RailLink({
 function ConsoleShell({ children }: { children: React.ReactNode }) {
   const { t } = useLingui()
   const { locale } = useLocale()
-  // the resolved location, not the pending one: on back the title and back
-  // bar must not switch before the page does, or the leaving page's
-  // transition snapshot carries the next page's header
   const location = useRouterState({
     select: (state) => (state.resolvedLocation ?? state.location).pathname,
   })

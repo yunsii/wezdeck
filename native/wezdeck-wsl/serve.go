@@ -134,7 +134,7 @@ func dispatch(req request) response {
 		res.Result, err = sessionDetailWithTiming(req.Payload, true, &timing)
 	case "remote.write.status":
 		res.Result, err = readWriteReceipt("local", req.Payload)
-	case "remote.upload.get", "remote.sent.list",
+	case "remote.windows", "remote.upload.get", "remote.sent.list",
 		"remote.repos", "remote.repo.links", "remote.agent.profiles", "remote.workstations", "remote.ticket.targets", "remote.session.new.job",
 		"remote.session.handoff.job", "remote.session.autotitle.status", "remote.session.image", "remote.session.file",
 		"remote.session.history", "remote.session.search", "remote.session.search.detail", "remote.session.open.job", "remote.session.git", "remote.session.skills", "remote.habit.weekly", "remote.input.metrics", "remote.habit.schedule.status", "remote.schedule.list", "remote.host.warp.status", "remote.host.oppo.status", "remote.host.resources", "remote.host.disk.candidates",
@@ -176,7 +176,7 @@ func dispatch(req request) response {
 			device = reclaimArgs.TargetDevice
 		}
 		res.Result = diskReclaimStatus(device)
-	case "remote.send", "remote.input.metrics.record", "remote.deferred.enqueue", "remote.deferred.policy", "remote.deferred.release", "remote.deferred.cancel", "remote.key", "remote.reply", "remote.attach", "remote.upload",
+	case "remote.send", "remote.input.metrics.record", "remote.window.manage", "remote.deferred.enqueue", "remote.deferred.policy", "remote.deferred.release", "remote.deferred.cancel", "remote.key", "remote.reply", "remote.attach", "remote.upload",
 		"remote.sent.action", "remote.clear", "remote.session.new", "remote.session.new.trust", "remote.agent.profile.configure", "remote.agent.profile.model", "remote.agent.profile.settings", "remote.repo.agent.set", "remote.session.restart", "remote.session.switch", "remote.session.open", "remote.session.pin", "remote.session.delete",
 		"remote.session.handoff", "remote.session.autotitle.update", "remote.habit.refresh", "remote.habit.schedule.update", "remote.schedule.control", "remote.ticket.draft", "remote.ticket.new", "remote.ticket.close", "remote.ticket.manager.start", "remote.ticket.manager.park", "remote.ticket.manager.send", "remote.worktree.describe", "remote.worktree.recycle", "remote.worktree.remove", "remote.host.warp.set", "remote.disk.reclaim.start":
 		// a browser on this computer through the local Runtime (remote_write.go)

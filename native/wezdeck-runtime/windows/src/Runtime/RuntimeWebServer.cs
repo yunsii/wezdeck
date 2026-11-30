@@ -283,6 +283,7 @@ internal sealed partial class RuntimeWebServer : IDisposable
     private static readonly HashSet<string> HttpAllowedActions = new(StringComparer.OrdinalIgnoreCase)
     {
         "sessions/focus",
+        "sessions/focus_window",
         "vscode/focus_or_open",
     };
 

@@ -6,6 +6,7 @@ export type HostReadAction =
   | 'host.disk.candidates'
   | 'disk.reclaim.status'
   | 'sessions'
+  | 'windows'
   | 'session'
   | 'upload.get'
   | 'sent.list'

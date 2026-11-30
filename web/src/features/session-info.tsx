@@ -308,6 +308,7 @@ export function SessionInfo({
           <SessionInfoHeader data={data} profile={card?.agent_profile} />
 
           <SessionInfoQuickActions
+            pane={card?.tmux_pane}
             data={data}
             cwd={cwd}
             linksTarget={linksTarget}

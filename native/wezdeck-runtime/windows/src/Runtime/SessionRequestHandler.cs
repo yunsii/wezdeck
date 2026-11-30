@@ -50,6 +50,20 @@ internal sealed class SessionRequestHandler
         }
     }
 
+    public RequestOutcome FocusWindow(JsonElement payload, string traceId)
+    {
+        var pane = RequestPayloadReader.RequireString(payload, "pane");
+        var socket = RequestPayloadReader.RequireString(payload, "socket");
+        using var document = JsonDocument.Parse(JsonSerializer.Serialize(new { tmux_pane = pane, tmux_socket = socket }));
+        OpenTerminalClient(document.RootElement);
+        logger.Info("terminal", "web window opened", new Dictionary<string, string?>
+        {
+            ["trace_id"] = traceId,
+            ["pane"] = pane,
+        });
+        return new RequestOutcome("sessions", "focus_window", "dispatched", "terminal_client", "window_ref", new { pane });
+    }
+
     private void OpenTerminalClient(JsonElement entry)
     {
         var root = File.ReadAllText(Path.Combine(config.RuntimeDir, "repo-root.txt")).Trim().TrimEnd('/');

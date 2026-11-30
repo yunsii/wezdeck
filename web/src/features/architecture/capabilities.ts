@@ -1,13 +1,8 @@
-// What the local services offer, one row per entry point. The names are
-// checked against the source by capabilities.test.ts (the Runtime's routes
-// and action table, the bridge's switch, the relay's readRPC / runWrite), so
-// a new endpoint fails the test until it is described here.
 import type { Text } from './model'
 import { bridgeCapabilities } from './bridge-capabilities'
 import { deferredWriteCapabilities } from './deferred-capabilities'
 
 export type Capability = { name: string; what: Text }
-
 export type CapabilityGroup = {
   id:
     | 'runtime-http'
@@ -134,6 +129,7 @@ export const capabilityGroups: Array<CapabilityGroup> = [
         '按需打开或聚焦会话的终端窗格',
         'Open or focus a session’s terminal pane on demand',
       ),
+      c('sessions/focus_window', '打开指定终端窗口', 'Open a terminal window'),
       c(
         'chrome/focus_or_start',
         '聚焦调试 Chrome，没有就启动',
@@ -171,16 +167,13 @@ export const capabilityGroups: Array<CapabilityGroup> = [
         '会话列表：状态、窗格、最近一句',
         'The session list: state, pane, last line',
       ),
+      c('windows', '受管 tmux 窗口与窗格', 'Managed tmux windows and panes'),
       c(
         'session',
         '一条会话的对话：首屏 / since 增量 / before 更早',
         'One conversation: first page / since / before',
       ),
-      c(
-        'session.image',
-        '转录里的一张图片：原图分块（缩略图由页面生成）',
-        'A transcript image: the original in chunks (the page makes the thumbnail)',
-      ),
+      c('session.image', '读取转录原图分块', 'Read transcript image chunks'),
       c(
         'session.file',
         '读取会话作用域内的方案文档、Artifact 或仓库源码（脱敏、限大小，支持行号定位）',
@@ -309,6 +302,7 @@ export const capabilityGroups: Array<CapabilityGroup> = [
     source: 'native/wezdeck-wsl/remote_write.go (runWrite)',
     items: [
       c('send', '往会话窗格发一条消息', 'Send a message to a session’s pane'),
+      c('window.manage', '管理纯 shell 窗口', 'Manage shell windows'),
       c(
         'input.metrics.record',
         '记录已发送网页输入的来源计数',

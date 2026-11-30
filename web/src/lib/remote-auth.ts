@@ -10,6 +10,7 @@ export const OPEN_ACTIONS = new Set([
   'device.hello',
   'send',
   'input.metrics.record',
+  'window.manage',
   'key',
   'reply',
   'attach',

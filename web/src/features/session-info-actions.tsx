@@ -22,6 +22,7 @@ import { useConsoleMode } from './console-mode'
 import type { Detail } from './console-sessions'
 import type { RepoLinksTarget } from './repo-links'
 import { useFocusInTerminal } from './session-focus'
+import { openTerminalWindows } from './terminal-windows'
 
 const tileClass =
   'flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl bg-brand-surface px-2 py-2 text-center text-meta font-medium text-brand-text transition-colors hover:bg-brand-soft active:bg-brand-soft disabled:opacity-40'
@@ -66,6 +67,7 @@ function QuickActionTile({
 
 export function SessionInfoQuickActions({
   data,
+  pane,
   cwd,
   linksTarget,
   onRename,
@@ -73,6 +75,7 @@ export function SessionInfoQuickActions({
   onOpenLinks,
 }: {
   data: Detail
+  pane?: string
   cwd: string
   linksTarget: RepoLinksTarget | null
   onRename?: (title: string) => void
@@ -169,6 +172,17 @@ export function SessionInfoQuickActions({
         title={t`Same as Enter in the Alt+/ picker (key: o)`}
         disabled={focus.busy}
         onClick={() => void focus.run()}
+      />,
+    )
+  }
+  if (pane) {
+    tiles.push(
+      <QuickActionTile
+        key="windows"
+        icon={<SquareTerminal size={16} aria-hidden />}
+        label={t({ message: 'Terminal windows' })}
+        hasPopup="dialog"
+        onClick={() => openTerminalWindows(pane)}
       />,
     )
   }

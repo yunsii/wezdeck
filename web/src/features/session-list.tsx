@@ -8,7 +8,7 @@
 // frozen while you work (session-stable).
 import { useLingui } from '@lingui/react/macro'
 import { Link } from '@tanstack/react-router'
-import { Search } from 'lucide-react'
+import { PanelsTopLeft, Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { AgentAvatar, agentLabel } from './agent-avatar'
@@ -55,6 +55,7 @@ import { useSessions } from './console-sessions'
 import type { SessionCard } from './console-sessions'
 import { useReplyPreviews } from './session-reply-preview'
 import { readDraft, sessionDraftKey, useDraftRevision } from '#/lib/use-draft'
+import { openTerminalWindows } from './terminal-windows'
 
 function useRowsDuringPendingHandoff(
   rows: Array<SessionCard>,
@@ -122,9 +123,22 @@ function ChatSearch() {
 }
 
 function SessionListControls({ loading }: { loading: boolean }) {
+  const { t } = useLingui()
   return (
     <>
       {loading ? null : <ChatSearch />}
+      <Button
+        variant="plain"
+        size="none"
+        type="button"
+        aria-label={t({ message: 'Terminal windows' })}
+        title={t({ message: 'Terminal windows' })}
+        data-testid="terminal-windows-button"
+        onClick={() => openTerminalWindows()}
+        className="flex size-9 shrink-0 items-center justify-center rounded-md border border-brand-edge text-brand-muted hover:bg-brand-soft"
+      >
+        <PanelsTopLeft size={17} aria-hidden />
+      </Button>
       <NewSessionButton />
     </>
   )
