@@ -48,6 +48,28 @@ func TestReadHostResourcesUsesExistingGuardSnapshots(t *testing.T) {
 	}
 }
 
+func TestReadHostResourcesUsesFiveMinuteLoadForAlertLevel(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("WEZDECK_HOST_RESOURCE_STATE_DIR", root)
+	path := filepath.Join(root, "oom-guard/status.json")
+	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(`{"heartbeat_at_ms":456,"level":"ok","loadavg_1":12,"loadavg_5":2,"warn_pct":85,"crit_pct":93,"swap_warn_pct":70,"swap_crit_pct":90}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	got := readHostResources()
+	if got.Memory.LoadLevel != "ok" {
+		t.Fatalf("instant load spike triggered alert: %+v", got.Memory)
+	}
+	if err := os.WriteFile(path, []byte(`{"heartbeat_at_ms":456,"level":"ok","loadavg_1":12,"loadavg_5":9,"warn_pct":85,"crit_pct":93,"swap_warn_pct":70,"swap_crit_pct":90}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if got = readHostResources(); got.Memory.LoadLevel != "warn" {
+		t.Fatalf("sustained load did not trigger warning: %+v", got.Memory)
+	}
+}
+
 func TestLoadGuardThresholdsFollowPluginOverride(t *testing.T) {
 	root := t.TempDir()
 	t.Setenv("WEZDECK_REPO", root)

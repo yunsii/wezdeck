@@ -97,6 +97,9 @@ Same "nothing while healthy" contract as `WslDisk·`: presence is the signal, an
 
 主机 › 资源 in the Web console plots memory and swap on separate threshold
 tracks. CPU load has its own track using the load-guard plugin configuration.
+The global Web alert classifies CPU load from `loadavg_5`, so one noisy
+30-second `loadavg_1` sample does not announce a sustained incident; the
+current `loadavg_1` value remains visible in the alert and chart.
 
 The host resources page also shows a 30-second guest snapshot: CPU utilization
 from successive `/proc/stat` reads, 10-second CPU/I/O/memory PSI, and the top

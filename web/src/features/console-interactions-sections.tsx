@@ -14,6 +14,7 @@ import {
   ToggleDemo,
   ToolsDemo,
 } from './console-interactions-demos'
+import { ResourceAlertDemo } from './resource-alert-demo'
 import { LongReplyLandingDemo } from './console-interactions-landing'
 import { BackgroundTasks } from './session-background'
 import {
@@ -75,6 +76,21 @@ export function buildSections(
     })),
     ...agySections(keyFor),
     ...chromeSections().map((s) => ({ ...s, group: 'stream' as const })),
+    {
+      id: 'resource-alert',
+      tags: ['common'],
+      title: { zh: '主机负载告警', en: 'Host resource alert' },
+      source: {
+        zh: '主机资源快照；CPU 告警按 5 分钟负载判定，避免瞬时尖峰触发',
+        en: 'Host resource snapshots; CPU alert levels use five-minute load to avoid one-sample spikes',
+      },
+      keys: {
+        zh: '按钮切换正常、CPU 警告、内存严重、离线和多告警状态',
+        en: 'Buttons switch healthy, CPU warning, memory critical, offline, and multiple-alert states',
+      },
+      demo: <ResourceAlertDemo />,
+      group: 'stream' as const,
+    },
   ]
   // stable: within a tag the authored order stays
   return all.sort((a, b) => rank(a.tags) - rank(b.tags))

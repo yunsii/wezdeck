@@ -57,10 +57,12 @@ export function HostResourceNotice({
   alerts,
   offline = false,
   signature,
+  floating = true,
 }: {
   alerts: ResourceAlert[]
   offline?: boolean
   signature: string
+  floating?: boolean
 }) {
   const { t } = useLingui()
   const alertText = (alert: ResourceAlert) => {
@@ -107,7 +109,7 @@ export function HostResourceNotice({
       aria-label={t`Host resource status`}
       data-testid="global-resource-alert"
       data-level={offline ? 'offline' : primary?.level}
-      className="deck-notice deck-notice-banner"
+      className={`deck-notice deck-notice-banner${floating ? ' deck-resource-alert-floating' : ''}`}
     >
       <span
         key={signature}

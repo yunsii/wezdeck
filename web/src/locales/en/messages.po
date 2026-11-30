@@ -1661,7 +1661,7 @@ msgstr "Creation did not finish. Retry or edit your message above."
 msgid "Critical"
 msgstr "Critical"
 
-#: src/features/host-resource-alert.tsx:120
+#: src/features/host-resource-alert.tsx:122
 msgid "Critical host resource pressure"
 msgstr "Critical host resource pressure"
 
@@ -2416,8 +2416,8 @@ msgstr "hit {hit}%"
 msgid "Host"
 msgstr "Host"
 
-#: src/features/host-resource-alert.tsx:118
-#: src/features/host-resource-alert.tsx:128
+#: src/features/host-resource-alert.tsx:120
+#: src/features/host-resource-alert.tsx:130
 #: src/features/me-notifications.tsx:148
 msgid "Host connection interrupted"
 msgstr "Host connection interrupted"
@@ -2436,11 +2436,11 @@ msgstr "Host health"
 msgid "Host offline"
 msgstr "Host offline"
 
-#: src/features/host-resource-alert.tsx:107
+#: src/features/host-resource-alert.tsx:109
 msgid "Host resource status"
 msgstr "Host resource status"
 
-#: src/features/host-resource-alert.tsx:122
+#: src/features/host-resource-alert.tsx:124
 msgid "Host resource warning"
 msgstr "Host resource warning"
 
@@ -4492,8 +4492,8 @@ msgstr "Resets {reset}"
 msgid "Resetting the workstation onto the latest main branch…"
 msgstr "Resetting the workstation onto the latest main branch…"
 
-#: src/features/host-resource-alert.tsx:83
-#: src/features/host-resource-alert.tsx:123
+#: src/features/host-resource-alert.tsx:85
+#: src/features/host-resource-alert.tsx:125
 msgid "Resource monitor is stale"
 msgstr "Resource monitor is stale"
 
@@ -5515,7 +5515,7 @@ msgstr "System default unavailable"
 msgid "System disk"
 msgstr "System disk"
 
-#: src/features/host-resource-alert.tsx:73
+#: src/features/host-resource-alert.tsx:75
 msgid "System disk is low: {gib} GiB free"
 msgstr "System disk is low: {gib} GiB free"
 
@@ -6251,11 +6251,11 @@ msgstr "via {handler}"
 msgid "via {handlerRepo}"
 msgstr "via {handlerRepo}"
 
-#: src/features/host-resource-alert.tsx:98
+#: src/features/host-resource-alert.tsx:100
 msgid "View connection"
 msgstr "View connection"
 
-#: src/features/host-resource-alert.tsx:98
+#: src/features/host-resource-alert.tsx:100
 msgid "View host"
 msgstr "View host"
 
@@ -6670,7 +6670,7 @@ msgstr "WSL bridge"
 msgid "WSL CPU load"
 msgstr "WSL CPU load"
 
-#: src/features/host-resource-alert.tsx:81
+#: src/features/host-resource-alert.tsx:83
 msgid "WSL CPU load: {load} / {cpus}"
 msgstr "WSL CPU load: {load} / {cpus}"
 
@@ -6679,7 +6679,7 @@ msgstr "WSL CPU load: {load} / {cpus}"
 msgid "WSL disk"
 msgstr "WSL disk"
 
-#: src/features/host-resource-alert.tsx:75
+#: src/features/host-resource-alert.tsx:77
 msgid "WSL disk is low: {gib} GiB free"
 msgstr "WSL disk is low: {gib} GiB free"
 
@@ -6687,7 +6687,7 @@ msgstr "WSL disk is low: {gib} GiB free"
 msgid "WSL memory"
 msgstr "WSL memory"
 
-#: src/features/host-resource-alert.tsx:77
+#: src/features/host-resource-alert.tsx:79
 msgid "WSL memory pressure: {pct}% used"
 msgstr "WSL memory pressure: {pct}% used"
 
@@ -6715,7 +6715,7 @@ msgstr "WSL session relay command copied"
 #~ msgid "WSL swap"
 #~ msgstr "WSL swap"
 
-#: src/features/host-resource-alert.tsx:79
+#: src/features/host-resource-alert.tsx:81
 msgid "WSL swap pressure: {pct}% used"
 msgstr "WSL swap pressure: {pct}% used"
 

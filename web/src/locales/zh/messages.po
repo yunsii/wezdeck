@@ -1661,7 +1661,7 @@ msgstr "创建未完成，可在上方重试或修改消息后重发。"
 msgid "Critical"
 msgstr "严重"
 
-#: src/features/host-resource-alert.tsx:120
+#: src/features/host-resource-alert.tsx:122
 msgid "Critical host resource pressure"
 msgstr "主机资源严重告警"
 
@@ -2416,8 +2416,8 @@ msgstr "命中 {hit}%"
 msgid "Host"
 msgstr "主机"
 
-#: src/features/host-resource-alert.tsx:118
-#: src/features/host-resource-alert.tsx:128
+#: src/features/host-resource-alert.tsx:120
+#: src/features/host-resource-alert.tsx:130
 #: src/features/me-notifications.tsx:148
 msgid "Host connection interrupted"
 msgstr "主机连接中断"
@@ -2436,11 +2436,11 @@ msgstr "主机健康"
 msgid "Host offline"
 msgstr "主机离线"
 
-#: src/features/host-resource-alert.tsx:107
+#: src/features/host-resource-alert.tsx:109
 msgid "Host resource status"
 msgstr "主机资源状态"
 
-#: src/features/host-resource-alert.tsx:122
+#: src/features/host-resource-alert.tsx:124
 msgid "Host resource warning"
 msgstr "主机资源预警"
 
@@ -4492,8 +4492,8 @@ msgstr "重置时间 {reset}"
 msgid "Resetting the workstation onto the latest main branch…"
 msgstr "正在把工作站重置到最新主分支…"
 
-#: src/features/host-resource-alert.tsx:83
-#: src/features/host-resource-alert.tsx:123
+#: src/features/host-resource-alert.tsx:85
+#: src/features/host-resource-alert.tsx:125
 msgid "Resource monitor is stale"
 msgstr "资源监测已中断"
 
@@ -5515,7 +5515,7 @@ msgstr "系统默认不可用"
 msgid "System disk"
 msgstr "系统盘"
 
-#: src/features/host-resource-alert.tsx:73
+#: src/features/host-resource-alert.tsx:75
 msgid "System disk is low: {gib} GiB free"
 msgstr "系统盘空间不足：剩余 {gib} GiB"
 
@@ -6251,11 +6251,11 @@ msgstr "经 {handler}"
 msgid "via {handlerRepo}"
 msgstr "经 {handlerRepo}"
 
-#: src/features/host-resource-alert.tsx:98
+#: src/features/host-resource-alert.tsx:100
 msgid "View connection"
 msgstr "查看连接"
 
-#: src/features/host-resource-alert.tsx:98
+#: src/features/host-resource-alert.tsx:100
 msgid "View host"
 msgstr "查看本机"
 
@@ -6670,7 +6670,7 @@ msgstr "WSL 通道"
 msgid "WSL CPU load"
 msgstr "WSL CPU 负载"
 
-#: src/features/host-resource-alert.tsx:81
+#: src/features/host-resource-alert.tsx:83
 msgid "WSL CPU load: {load} / {cpus}"
 msgstr "WSL CPU 负载：{load} / {cpus}"
 
@@ -6679,7 +6679,7 @@ msgstr "WSL CPU 负载：{load} / {cpus}"
 msgid "WSL disk"
 msgstr "WSL 磁盘"
 
-#: src/features/host-resource-alert.tsx:75
+#: src/features/host-resource-alert.tsx:77
 msgid "WSL disk is low: {gib} GiB free"
 msgstr "WSL 磁盘空间不足：剩余 {gib} GiB"
 
@@ -6687,7 +6687,7 @@ msgstr "WSL 磁盘空间不足：剩余 {gib} GiB"
 msgid "WSL memory"
 msgstr "WSL 内存"
 
-#: src/features/host-resource-alert.tsx:77
+#: src/features/host-resource-alert.tsx:79
 msgid "WSL memory pressure: {pct}% used"
 msgstr "WSL 内存压力：已用 {pct}%"
 
@@ -6715,7 +6715,7 @@ msgstr "已复制 WSL 会话接力命令"
 #~ msgid "WSL swap"
 #~ msgstr "WSL 交换空间"
 
-#: src/features/host-resource-alert.tsx:79
+#: src/features/host-resource-alert.tsx:81
 msgid "WSL swap pressure: {pct}% used"
 msgstr "WSL 交换空间压力：已用 {pct}%"
 

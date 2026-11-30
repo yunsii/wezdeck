@@ -216,10 +216,18 @@ func readHostResources() hostResourceStatus {
 		if swapSeverity > memSeverity || (swapSeverity == memSeverity && oom.Swap > oom.Used) {
 			result.Memory.PressureAxis = "swap"
 		}
+		load5 := oom.Load5
+		if load5 <= 0 {
+			// Older guard snapshots did not publish loadavg_5.
+			load5 = oom.Load1
+		}
+		// loadavg_1 is noisy: a single recorder interval can be inflated by an
+		// I/O wait burst. Use the five-minute average for the user-facing level
+		// while still exposing loadavg_1 as the current value.
 		switch {
-		case oom.Load1 >= result.Memory.LoadCrit:
+		case load5 >= result.Memory.LoadCrit:
 			result.Memory.LoadLevel = "crit"
-		case oom.Load1 >= result.Memory.LoadWarn:
+		case load5 >= result.Memory.LoadWarn:
 			result.Memory.LoadLevel = "warn"
 		default:
 			result.Memory.LoadLevel = "ok"

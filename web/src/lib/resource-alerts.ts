@@ -9,6 +9,7 @@ export type ResourceSnapshot = {
     swap_used_pct: number
     pressure_axis: string
     loadavg_1: number
+    loadavg_5?: number
     load_level: string
     cpus: number
   }

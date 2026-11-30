@@ -491,6 +491,28 @@ html[data-theme='dark'] .list-row:active {
   border-radius: 0;
 }
 
+/* Resource status is global UI. Keep it out of the shell's grid so an alert
+   appearing or clearing cannot resize the page that the user is reading. */
+.deck-resource-alert-floating {
+  position: fixed;
+  z-index: 30;
+  inset-inline: 0;
+  bottom: 0;
+  box-shadow: 0 -6px 18px -16px var(--glass-shadow);
+}
+
+@media (max-width: 767px) {
+  .deck-resource-alert-floating {
+    bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 768px) {
+  .deck-resource-alert-floating {
+    bottom: 2rem;
+  }
+}
+
 .deck-notice-action {
   padding-inline: 0.625rem;
   border-radius: 9999px;

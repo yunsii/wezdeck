@@ -151,7 +151,8 @@ async function checkArchivedRowMenus(page: Page, first: Locator) {
     .getByRole('menuitem', { name: '归档会话' })
     .waitFor()
 }
-
+// One end-to-end scenario intentionally keeps the full pin/unpin lifecycle together.
+// eslint-disable-next-line max-lines-per-function
 it('pins one grouped session inside its own repository and restores it on unpin', async () => {
   const browser = await chromium.launch()
   try {
