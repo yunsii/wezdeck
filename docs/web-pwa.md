@@ -420,8 +420,8 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   every call is one truncated line — the tool name (quiet) and its target
   (text colour) split by a hairline, from the host's "<name> <target>"
   summary; opening a call shows its whole
-  description, and bodies wrap instead of scrolling sideways; the newest run while
-  the agent works is open, shows its last 3 calls ("N earlier calls" above)
+  description, and bodies wrap instead of scrolling sideways; only the newest run with an unanswered call opens while the agent works,
+  showing its last 3 calls ("N earlier calls" above)
   with a breathing light on the call in flight (host `pending`: sent, no
   result yet) and a check on finished ones, and collapses once the run is
   over (a tap still opens it in full); initial `full` window extends back past the 60-message tail when needed so a tool-heavy turn never hides the latest user message (up to +400 messages; `trimForDisk` keeps the same invariant, and stale caches without a user prompt backfill automatically); scrolling up near the top automatically preloads earlier messages while anchoring the visible `[data-msg]` right before merge (stopping at compaction boundaries and on error, traced as `chat-preload`), with "N messages, showing M" and manual `加载更早` kept as fallback; a message sent from the web console shows at once at the end of the

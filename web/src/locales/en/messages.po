@@ -18,7 +18,7 @@ msgctxt "list separator"
 msgid ", "
 msgstr ", "
 
-#: src/features/chat-thread.tsx:529
+#: src/features/chat-thread.tsx:530
 msgid "· summary"
 msgstr "· summary"
 
@@ -1290,11 +1290,11 @@ msgstr "Context"
 msgid "Context {usedTokens} / {limitTokens}"
 msgstr "Context {usedTokens} / {limitTokens}"
 
-#: src/features/chat-thread.tsx:513
+#: src/features/chat-thread.tsx:514
 msgid "Context compacted (/compact)"
 msgstr "Context compacted (/compact)"
 
-#: src/features/chat-thread.tsx:514
+#: src/features/chat-thread.tsx:515
 msgid "Context compacted automatically"
 msgstr "Context compacted automatically"
 

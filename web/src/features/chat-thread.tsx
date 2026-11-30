@@ -341,7 +341,8 @@ export function ChatThread({
   const renderItem = (item: Item, position: number, at: number) => {
     const stream = at === effective
     if (item.kind === 'tools') {
-      const live = busy && position === items.length - 1
+      const hasPendingCall = item.tools.some((tool) => tool.pending)
+      const live = busy && position === items.length - 1 && hasPendingCall
       return (
         <ToolGroup
           key={`t${at}`}

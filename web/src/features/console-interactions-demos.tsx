@@ -227,7 +227,11 @@ function ToolsRound() {
       const text = CALLS[n % CALLS.length] ?? ''
       const tool = text.split(' ')[0] ?? 'Bash'
       setMessages((list) => [
-        ...list,
+        ...list.map((message) =>
+          message.role === 'tool' && message.pending
+            ? { ...message, pending: false }
+            : message,
+        ),
         ...(n === 4
           ? [
               {
@@ -236,7 +240,7 @@ function ToolsRound() {
               },
             ]
           : []),
-        { role: 'tool', tool, text, kind: 'other' },
+        { role: 'tool', tool, text, kind: 'other', pending: true },
       ])
       n += 1
       if (n >= CALLS.length) clearInterval(timer)
