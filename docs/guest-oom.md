@@ -98,6 +98,16 @@ Same "nothing while healthy" contract as `WslDisk·`: presence is the signal, an
 我的 › 本机 in the Web console plots memory and swap on separate threshold
 tracks. CPU load has its own track using the load-guard plugin configuration.
 
+The host resources page also shows a 30-second guest snapshot: CPU utilization
+from successive `/proc/stat` reads, 10-second CPU/I/O/memory PSI, and the top
+five processes by `ps` CPU and memory percentages. The first utilization sample
+after a recorder restart is 0 because no previous counter exists. Process CPU
+percentages are `ps` lifetime averages, so a very short spike may be absent
+from the list; the aggregate CPU and PSI fields are the better spike signal.
+The page reads the published file through `host.resources` and does not run a
+new process scan on each Web refresh. `sample_duration_ms` exposes the cost of
+each recorder pass. A stale recorder hides the process list.
+
 ##### The `LoadAvg·` badge (CPU load) {#the-loadavg-badge-cpu-load}
 
 The same `status.json` already carries `loadavg_1` / `loadavg_5` / `loadavg_15` for latency slow-row enrichment. [`wezterm-x/plugins/load-guard/lua/badge.lua`](../wezterm-x/plugins/load-guard/lua/badge.lua) classifies `loadavg_1` into a right-status badge after `Memory·`, so a **CPU-only** storm (memory still `ok`) is glanceable before typing feels sticky:

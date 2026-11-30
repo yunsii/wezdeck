@@ -8,6 +8,7 @@ import { SectionHeading } from '#/components/ui/section-heading'
 import { hostRead } from '#/lib/runtime-client'
 import { useDeviceState } from './device-state'
 import { useConsoleMode, useRemoteState } from './console-mode'
+import { WslProcessLoad } from './wsl-process-load'
 
 type Volume = {
   mount: string
@@ -45,6 +46,13 @@ type Resources = {
     load_warn: number
     load_crit: number
     cpus: number
+    cpu_used_pct?: number
+    psi_cpu_some10?: number
+    psi_io_some10?: number
+    psi_memory_some10?: number
+    sample_duration_ms?: number
+    top_cpu?: Array<{ pid: number; cpu_pct: number; comm: string }>
+    top_memory?: Array<{ pid: number; memory_pct: number; comm: string }>
   }
 }
 type Candidate = {
@@ -241,12 +249,10 @@ function DiskVolumeTile({
   )
 }
 
-export function HostResources() {
-  const { t } = useLingui()
+function useHostResourceQueries(showCandidates: boolean) {
   const mode = useConsoleMode()
   const remote = useRemoteState()
   const device = useDeviceState()
-  const [showCandidates, setShowCandidates] = useState(false)
   const reachable =
     mode === 'local' ||
     ((remote.mode === 'websocket' || remote.mode === 'webrtc') &&
@@ -267,6 +273,13 @@ export function HostResources() {
     staleTime: 60_000,
     retry: false,
   })
+  return { resources, candidates }
+}
+
+export function HostResources() {
+  const { t } = useLingui()
+  const [showCandidates, setShowCandidates] = useState(false)
+  const { resources, candidates } = useHostResourceQueries(showCandidates)
   const data = resources.data
   const now = Date.now()
   const diskFresh = Boolean(
@@ -335,6 +348,29 @@ export function HostResources() {
               : '—'}
           </div>
           <span className="text-meta text-brand-muted">{t`1-minute load / logical CPUs`}</span>
+          {memoryFresh && data?.memory ? (
+            <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-meta text-brand-muted">
+              <span>
+                {t`CPU used`}{' '}
+                <strong data-testid="wsl-cpu-used" className="text-brand-text">
+                  {data.memory.cpu_used_pct == null
+                    ? '—'
+                    : `${data.memory.cpu_used_pct.toFixed(1)}%`}
+                </strong>
+              </span>
+              <span>
+                {t`I/O pressure`}{' '}
+                <strong
+                  data-testid="wsl-io-pressure"
+                  className="text-brand-text"
+                >
+                  {data.memory.psi_io_some10 == null
+                    ? '—'
+                    : `${data.memory.psi_io_some10.toFixed(1)}%`}
+                </strong>
+              </span>
+            </div>
+          ) : null}
           {memoryFresh ? (
             <ThresholdMeter
               id="cpu"
@@ -387,6 +423,9 @@ export function HostResources() {
           ) : null}
         </div>
       </div>
+      {memoryFresh && data?.memory ? (
+        <WslProcessLoad sample={data.memory} />
+      ) : null}
       {diskFresh && data ? (
         <p className="px-1 text-meta text-brand-muted tabular-nums">
           {t`VHDX ${vhdxSize} · reusable inside ${reusable}`}

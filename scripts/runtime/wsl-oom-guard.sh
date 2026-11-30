@@ -634,59 +634,7 @@ read_loadavg() {
   printf '%s %s %s %s %s' "$l1" "$l5" "$l15" "$runnable" "$procs"
 }
 
-publish_status() {
-  local level="$1" mem_total="$2" mem_avail="$3" mem_pct="$4"
-  local swap_total="$5" swap_used="$6" swap_pct="$7"
-  local path tmp top_comm="" top_rss=""
-  local load1=0 load5=0 load15=0 proc_runnable=0 proc_total=0
-
-  if [[ "$level" != "ok" ]]; then
-    read -r top_rss top_comm <<<"$(top_consumer)"
-    # comm is attacker-adjacent only in the sense that any process can pick it;
-    # strip the two characters that would produce invalid JSON rather than
-    # trusting it, since a malformed file costs the badge its heartbeat.
-    top_comm="${top_comm//\\/}"
-    top_comm="${top_comm//\"/}"
-    [[ "$top_rss" =~ ^[0-9]+$ ]] || top_rss=""
-  fi
-
-  read -r load1 load5 load15 proc_runnable proc_total <<<"$(read_loadavg)"
-
-  path="$(status_file_path)"
-  mkdir -p "$(dirname "$path")" 2>/dev/null || true
-  tmp="${path}.tmp.$$"
-  cat >"$tmp" 2>/dev/null <<EOF
-{
-  "version": 1,
-  "level": "$level",
-  "mem_total_mib": $mem_total,
-  "mem_avail_mib": $mem_avail,
-  "mem_used_pct": $mem_pct,
-  "swap_total_mib": $swap_total,
-  "swap_used_mib": $swap_used,
-  "swap_used_pct": $swap_pct,
-  "loadavg_1": $load1,
-  "loadavg_5": $load5,
-  "loadavg_15": $load15,
-  "proc_runnable": $proc_runnable,
-  "proc_total": $proc_total,
-  "top_comm": $( [[ -n "$top_comm" ]] && printf '"%s"' "${top_comm//\"/}" || printf 'null' ),
-  "top_rss_mib": ${top_rss:-null},
-  "warn_pct": $WARN_PCT,
-  "crit_pct": $CRIT_PCT,
-  "swap_warn_pct": $SWAP_WARN_PCT,
-  "swap_crit_pct": $SWAP_CRIT_PCT,
-  "frag_order": $FRAG_ORDER,
-  "frag_free_blocks": $(read_frag),
-  "frag_min_blocks": $FRAG_MIN_BLOCKS,
-  "alloc_failures": $(alloc_fail_count),
-  "oom_kill": $(read_oom_kill),
-  "heartbeat_at_ms": $(now_ms),
-  "updated_at": "$(date --iso-8601=seconds)"
-}
-EOF
-  mv -f "$tmp" "$path" 2>/dev/null || rm -f "$tmp" 2>/dev/null || true
-}
+source "$(dirname "${BASH_SOURCE[0]}")/wsl-resource-sample.sh"
 
 snapshot() {
   local reason="$1" total avail pct swap_used pid rss comm adj rows=0

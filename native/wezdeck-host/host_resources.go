@@ -33,23 +33,38 @@ type hostResourceStatus struct {
 	WarnHeadroomPct float64    `json:"warn_headroom_pct"`
 	CritHeadroomPct float64    `json:"crit_headroom_pct"`
 	Memory          struct {
-		SampledAt    int64   `json:"sampled_at"`
-		Level        string  `json:"level"`
-		UsedPct      float64 `json:"used_pct"`
-		TotalMiB     int64   `json:"total_mib"`
-		SwapPct      float64 `json:"swap_used_pct"`
-		SwapTotalMiB int64   `json:"swap_total_mib"`
-		WarnPct      float64 `json:"warn_pct"`
-		CritPct      float64 `json:"crit_pct"`
-		SwapWarnPct  float64 `json:"swap_warn_pct"`
-		SwapCritPct  float64 `json:"swap_crit_pct"`
-		PressureAxis string  `json:"pressure_axis"`
-		Load1        float64 `json:"loadavg_1"`
-		Load5        float64 `json:"loadavg_5"`
-		LoadLevel    string  `json:"load_level"`
-		LoadWarn     float64 `json:"load_warn"`
-		LoadCrit     float64 `json:"load_crit"`
-		CPUs         int     `json:"cpus"`
+		SampledAt        int64    `json:"sampled_at"`
+		Level            string   `json:"level"`
+		UsedPct          float64  `json:"used_pct"`
+		TotalMiB         int64    `json:"total_mib"`
+		SwapPct          float64  `json:"swap_used_pct"`
+		SwapTotalMiB     int64    `json:"swap_total_mib"`
+		WarnPct          float64  `json:"warn_pct"`
+		CritPct          float64  `json:"crit_pct"`
+		SwapWarnPct      float64  `json:"swap_warn_pct"`
+		SwapCritPct      float64  `json:"swap_crit_pct"`
+		PressureAxis     string   `json:"pressure_axis"`
+		Load1            float64  `json:"loadavg_1"`
+		Load5            float64  `json:"loadavg_5"`
+		LoadLevel        string   `json:"load_level"`
+		LoadWarn         float64  `json:"load_warn"`
+		LoadCrit         float64  `json:"load_crit"`
+		CPUs             int      `json:"cpus"`
+		CPUUsedPct       *float64 `json:"cpu_used_pct"`
+		PSICPU           *float64 `json:"psi_cpu_some10"`
+		PSIIO            *float64 `json:"psi_io_some10"`
+		PSIMemory        *float64 `json:"psi_memory_some10"`
+		SampleDurationMS *int64   `json:"sample_duration_ms"`
+		TopCPU           []struct {
+			PID     int     `json:"pid"`
+			CPUPct  float64 `json:"cpu_pct"`
+			Command string  `json:"comm"`
+		} `json:"top_cpu"`
+		TopMemory []struct {
+			PID       int     `json:"pid"`
+			MemoryPct float64 `json:"memory_pct"`
+			Command   string  `json:"comm"`
+		} `json:"top_memory"`
 	} `json:"memory"`
 }
 
@@ -131,23 +146,42 @@ func readHostResources() hostResourceStatus {
 		result.HeadroomPct, result.WarnHeadroomPct, result.CritHeadroomPct = disk.HeadroomPct, disk.WarnPct, disk.CritPct
 	}
 	var oom struct {
-		Heartbeat int64   `json:"heartbeat_at_ms"`
-		Level     string  `json:"level"`
-		Used      float64 `json:"mem_used_pct"`
-		Total     int64   `json:"mem_total_mib"`
-		Swap      float64 `json:"swap_used_pct"`
-		SwapTotal int64   `json:"swap_total_mib"`
-		WarnPct   float64 `json:"warn_pct"`
-		CritPct   float64 `json:"crit_pct"`
-		SwapWarn  float64 `json:"swap_warn_pct"`
-		SwapCrit  float64 `json:"swap_crit_pct"`
-		Load1     float64 `json:"loadavg_1"`
-		Load5     float64 `json:"loadavg_5"`
+		Heartbeat        int64    `json:"heartbeat_at_ms"`
+		Level            string   `json:"level"`
+		Used             float64  `json:"mem_used_pct"`
+		Total            int64    `json:"mem_total_mib"`
+		Swap             float64  `json:"swap_used_pct"`
+		SwapTotal        int64    `json:"swap_total_mib"`
+		WarnPct          float64  `json:"warn_pct"`
+		CritPct          float64  `json:"crit_pct"`
+		SwapWarn         float64  `json:"swap_warn_pct"`
+		SwapCrit         float64  `json:"swap_crit_pct"`
+		Load1            float64  `json:"loadavg_1"`
+		Load5            float64  `json:"loadavg_5"`
+		CPUUsedPct       *float64 `json:"cpu_used_pct"`
+		PSICPU           *float64 `json:"psi_cpu_some10"`
+		PSIIO            *float64 `json:"psi_io_some10"`
+		PSIMemory        *float64 `json:"psi_memory_some10"`
+		SampleDurationMS *int64   `json:"sample_duration_ms"`
+		TopCPU           []struct {
+			PID     int     `json:"pid"`
+			CPUPct  float64 `json:"cpu_pct"`
+			Command string  `json:"comm"`
+		} `json:"top_cpu"`
+		TopMemory []struct {
+			PID       int     `json:"pid"`
+			MemoryPct float64 `json:"memory_pct"`
+			Command   string  `json:"comm"`
+		} `json:"top_memory"`
 	}
 	if raw, err := os.ReadFile(filepath.Join(root, "oom-guard", "status.json")); err == nil && json.Unmarshal(raw, &oom) == nil {
 		result.Memory.SampledAt = oom.Heartbeat
 		result.Memory.Level, result.Memory.UsedPct, result.Memory.TotalMiB = oom.Level, oom.Used, oom.Total
 		result.Memory.SwapPct, result.Memory.Load1, result.Memory.Load5 = oom.Swap, oom.Load1, oom.Load5
+		result.Memory.CPUUsedPct = oom.CPUUsedPct
+		result.Memory.PSICPU, result.Memory.PSIIO, result.Memory.PSIMemory = oom.PSICPU, oom.PSIIO, oom.PSIMemory
+		result.Memory.SampleDurationMS = oom.SampleDurationMS
+		result.Memory.TopCPU, result.Memory.TopMemory = oom.TopCPU, oom.TopMemory
 		result.Memory.SwapTotalMiB = oom.SwapTotal
 		warn, crit := oom.WarnPct, oom.CritPct
 		swapWarn, swapCrit := oom.SwapWarn, oom.SwapCrit

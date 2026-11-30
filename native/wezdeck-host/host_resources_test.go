@@ -12,7 +12,7 @@ func TestReadHostResourcesUsesExistingGuardSnapshots(t *testing.T) {
 	t.Setenv("WEZDECK_HOST_RESOURCE_STATE_DIR", root)
 	for name, body := range map[string]string{
 		"disk-guard/status.json": `{"heartbeat_at_ms":123,"level":"warn","host_mount":"/mnt/d","host_avail_bytes":20,"host_size_bytes":100,"headroom_pct":12,"warn_pct":10,"crit_pct":5,"avail_warn_gb":10,"avail_crit_gb":5,"vhdx_bytes":60,"guest_used_bytes":40,"gap_bytes":20,"system":{"host_mount":"/mnt/c","level":"ok","host_avail_bytes":50,"host_size_bytes":100}}`,
-		"oom-guard/status.json":  `{"heartbeat_at_ms":456,"level":"ok","mem_used_pct":42,"mem_total_mib":1024,"swap_used_pct":2,"swap_total_mib":2048,"warn_pct":85,"crit_pct":93,"swap_warn_pct":70,"swap_crit_pct":90,"loadavg_1":1.5,"loadavg_5":2.5}`,
+		"oom-guard/status.json":  `{"heartbeat_at_ms":456,"level":"ok","mem_used_pct":42,"mem_total_mib":1024,"swap_used_pct":2,"swap_total_mib":2048,"warn_pct":85,"crit_pct":93,"swap_warn_pct":70,"swap_crit_pct":90,"loadavg_1":1.5,"loadavg_5":2.5,"cpu_used_pct":81.2,"psi_cpu_some10":14.5,"psi_io_some10":2.4,"psi_memory_some10":0.8,"sample_duration_ms":83,"top_cpu":[{"pid":42,"cpu_pct":125.3,"comm":"node"}],"top_memory":[{"pid":43,"memory_pct":8.7,"comm":"tsgo"}]}`,
 	} {
 		path := filepath.Join(root, name)
 		if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
@@ -35,12 +35,15 @@ func TestReadHostResourcesUsesExistingGuardSnapshots(t *testing.T) {
 	if got.Memory.WarnPct != 85 || got.Memory.CritPct != 93 || got.Memory.SwapWarnPct != 70 || got.Memory.SwapCritPct != 90 || got.Memory.SwapTotalMiB != 2048 {
 		t.Fatalf("memory thresholds: %+v", got.Memory)
 	}
+	if got.Memory.CPUUsedPct == nil || *got.Memory.CPUUsedPct != 81.2 || got.Memory.PSICPU == nil || *got.Memory.PSICPU != 14.5 || got.Memory.PSIIO == nil || *got.Memory.PSIIO != 2.4 || got.Memory.PSIMemory == nil || *got.Memory.PSIMemory != 0.8 || got.Memory.SampleDurationMS == nil || *got.Memory.SampleDurationMS != 83 || len(got.Memory.TopCPU) != 1 || got.Memory.TopCPU[0].PID != 42 || len(got.Memory.TopMemory) != 1 || got.Memory.TopMemory[0].Command != "tsgo" {
+		t.Fatalf("guest resource sample: %+v", got.Memory)
+	}
 	pressure := filepath.Join(root, "oom-guard", "status.json")
 	if err := os.WriteFile(pressure, []byte(`{"heartbeat_at_ms":456,"level":"crit","mem_used_pct":50,"swap_used_pct":95,"loadavg_1":17,"warn_pct":85,"crit_pct":93,"swap_warn_pct":70,"swap_crit_pct":90}`), 0600); err != nil {
 		t.Fatal(err)
 	}
 	got = readHostResources()
-	if got.Memory.PressureAxis != "swap" || got.Memory.LoadLevel != "crit" {
+	if got.Memory.PressureAxis != "swap" || got.Memory.LoadLevel != "crit" || got.Memory.CPUUsedPct != nil || got.Memory.SampleDurationMS != nil {
 		t.Fatalf("pressure source: %+v", got.Memory)
 	}
 }

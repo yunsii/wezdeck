@@ -139,6 +139,25 @@ PY
 
 it 'keeps the JSON valid when the largest comm contains a space' json_survives_spaced_comm
 
+resource_sample_is_bounded_json() {
+  command -v python3 >/dev/null 2>&1 || return 0
+  local meminfo="$tmpdir/meminfo"
+  write_meminfo "$meminfo" 800000 1000000 1000000
+  WEZTERM_OOM_MEMINFO="$meminfo" WEZTERM_OOM_STATUS_FILE="$status_file" \
+    "$guard" sample >/dev/null 2>&1
+  python3 - "$status_file" <<'PY'
+import json, sys
+sample = json.load(open(sys.argv[1]))
+for key in ('cpu_used_pct', 'psi_cpu_some10', 'psi_io_some10', 'psi_memory_some10'):
+    assert 0 <= sample[key] <= 100, (key, sample[key])
+assert sample['sample_duration_ms'] >= 0
+for key, metric in (('top_cpu', 'cpu_pct'), ('top_memory', 'memory_pct')):
+    assert len(sample[key]) <= 5
+    assert all(isinstance(item['pid'], int) and item['comm'] and metric in item for item in sample[key])
+PY
+}
+it 'publishes bounded CPU, pressure, and process samples' resource_sample_is_bounded_json
+
 top_omitted_while_ok() {
   local meminfo="$tmpdir/meminfo"
   write_meminfo "$meminfo" 800000 1000000 1000000

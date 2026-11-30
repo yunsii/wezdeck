@@ -234,11 +234,11 @@ msgstr "↓ {tokens} tokens"
 msgid "1 task"
 msgstr "1 项任务"
 
-#: src/features/host-resources.tsx:341
+#: src/features/host-resources.tsx:377
 msgid "1-minute load"
 msgstr "1 分钟负载"
 
-#: src/features/host-resources.tsx:337
+#: src/features/host-resources.tsx:350
 msgid "1-minute load / logical CPUs"
 msgstr "1 分钟负载 / 逻辑 CPU 数"
 
@@ -762,10 +762,10 @@ msgstr "自动刷新"
 msgid "Availability and note"
 msgstr "可用状态与备注"
 
-#: src/features/host-resources.tsx:219
-#: src/features/host-resources.tsx:220
-#: src/features/host-resources.tsx:233
-#: src/features/host-resources.tsx:234
+#: src/features/host-resources.tsx:227
+#: src/features/host-resources.tsx:228
+#: src/features/host-resources.tsx:241
+#: src/features/host-resources.tsx:242
 msgid "Available"
 msgstr "剩余"
 
@@ -1035,7 +1035,7 @@ msgstr "子单"
 msgid "Choose an agent"
 msgstr "选择智能体"
 
-#: src/features/host-resources.tsx:302
+#: src/features/host-resources.tsx:315
 msgid "Chrome Service Worker cache"
 msgstr "Chrome Service Worker 缓存"
 
@@ -1164,6 +1164,10 @@ msgstr "收起编辑器"
 #: src/features/session-chat-group.tsx:426
 msgid "Collapse sessions"
 msgstr "折叠会话列表"
+
+#: src/features/wsl-process-load.tsx:60
+msgid "Collector"
+msgstr "采集耗时"
 
 #: src/features/console-collab-run.tsx:127
 #: src/features/session-skills.tsx:51
@@ -1549,6 +1553,18 @@ msgstr "无法开始新对话"
 msgid "Counted: {other} calls + {wsIn} incoming WebSocket messages ÷ 20 (≈ {billable}); {wsOut} outgoing messages are free."
 msgstr "计费：普通请求 {other} 次 + 收到的 WebSocket 消息 {wsIn} 条 ÷ 20（≈ {billable}）；发出的 {wsOut} 条免费。"
 
+#: src/features/wsl-process-load.tsx:27
+msgid "CPU"
+msgstr "CPU"
+
+#: src/features/wsl-process-load.tsx:61
+msgid "CPU PSI"
+msgstr "CPU 压力"
+
+#: src/features/host-resources.tsx:354
+msgid "CPU used"
+msgstr "CPU 使用率"
+
 #: src/features/ticket-quick-manual.tsx:173
 msgid "Create & start headless run"
 msgstr "创建并后台执行"
@@ -1583,8 +1599,8 @@ msgstr "创建中…"
 msgid "Creation did not finish. Retry or edit your message above."
 msgstr "创建未完成，可在上方重试或修改消息后重发。"
 
-#: src/features/host-resources.tsx:115
-#: src/features/host-resources.tsx:162
+#: src/features/host-resources.tsx:123
+#: src/features/host-resources.tsx:170
 msgid "Critical"
 msgstr "严重"
 
@@ -2221,7 +2237,7 @@ msgstr "立即生成报告"
 msgid "Git status"
 msgstr "Git 状态"
 
-#: src/features/host-resources.tsx:299
+#: src/features/host-resources.tsx:312
 msgid "Go build cache"
 msgstr "Go 构建缓存"
 
@@ -2348,7 +2364,7 @@ msgstr "主机上线于"
 #~ msgid "Host volume available"
 #~ msgstr "宿主卷可用空间"
 
-#: src/features/host-resources.tsx:210
+#: src/features/host-resources.tsx:218
 msgid "Host volume used"
 msgstr "宿主卷已用"
 
@@ -2366,6 +2382,10 @@ msgstr "打算怎么做"
 #: src/features/console-usage.tsx:163
 msgid "How the WebSocket is billed"
 msgstr "WebSocket 怎么计费"
+
+#: src/features/host-resources.tsx:362
+msgid "I/O pressure"
+msgstr "I/O 压力"
 
 #: src/features/session-status-text.ts:21
 msgctxt "session status"
@@ -2445,7 +2465,7 @@ msgstr "已清空输入"
 msgid "Input method"
 msgstr "输入法"
 
-#: src/features/host-resources.tsx:408
+#: src/features/host-resources.tsx:447
 msgid "Inspect reclaimable files"
 msgstr "查看可优化占用"
 
@@ -2865,7 +2885,15 @@ msgstr "最大上下文"
 msgid "May stop to ask you:"
 msgstr "可能停下来问你："
 
-#: src/features/host-resources.tsx:368
+#: src/features/wsl-process-load.tsx:28
+msgid "Memory"
+msgstr "内存"
+
+#: src/features/wsl-process-load.tsx:65
+msgid "Memory PSI"
+msgstr "内存压力"
+
+#: src/features/host-resources.tsx:404
 msgid "Memory used"
 msgstr "内存使用率"
 
@@ -3186,7 +3214,7 @@ msgstr "这张工单还没有后台运行记录。"
 msgid "No human message yet"
 msgstr "还没有人工消息"
 
-#: src/features/host-resources.tsx:444
+#: src/features/host-resources.tsx:483
 msgid "No large rebuildable cache found"
 msgstr "未发现较大的可重建缓存"
 
@@ -3229,6 +3257,10 @@ msgstr "还没有输出"
 #: src/features/session-plan-keys.tsx:141
 msgid "No plan written yet"
 msgstr "还没有写计划"
+
+#: src/features/wsl-process-load.tsx:55
+msgid "No process sample"
+msgstr "暂无进程样本"
 
 #: src/features/host-quick-controls.tsx:76
 msgid "No recent result"
@@ -3408,7 +3440,7 @@ msgstr "主机持续离线两分钟后通知。"
 msgid "Notify when a long agent turn finishes (off by default)."
 msgstr "单轮长耗时任务完成时推送（默认关闭，减少打扰）。"
 
-#: src/features/host-resources.tsx:148
+#: src/features/host-resources.tsx:156
 msgid "Now"
 msgstr "当前"
 
@@ -3416,7 +3448,7 @@ msgstr "当前"
 msgid "now {label}"
 msgstr "状态：{label}"
 
-#: src/features/host-resources.tsx:300
+#: src/features/host-resources.tsx:313
 msgid "npm cache"
 msgstr "npm 缓存"
 
@@ -3708,7 +3740,7 @@ msgstr "已休眠"
 msgid "Part"
 msgstr "组成"
 
-#: src/features/host-resources.tsx:447
+#: src/features/host-resources.tsx:486
 msgid "Partial scan"
 msgstr "部分盘点结果"
 
@@ -3800,7 +3832,7 @@ msgstr "计划确认"
 msgid "Plugin"
 msgstr "插件"
 
-#: src/features/host-resources.tsx:301
+#: src/features/host-resources.tsx:314
 msgid "pnpm metadata cache"
 msgstr "pnpm 元数据缓存"
 
@@ -3933,7 +3965,7 @@ msgstr "退出计划"
 msgid "ran {commands} commands"
 msgstr "运行 {commands} 条命令"
 
-#: src/features/host-resources.tsx:165
+#: src/features/host-resources.tsx:173
 msgid "Range"
 msgstr "范围"
 
@@ -4317,7 +4349,7 @@ msgstr "正在把工作站重置到最新主分支…"
 msgid "Resource monitor is stale"
 msgstr "资源监测已中断"
 
-#: src/features/host-resources.tsx:313
+#: src/features/host-resources.tsx:326
 msgid "Resources"
 msgstr "资源"
 
@@ -4602,6 +4634,10 @@ msgstr "Runtime 报告的原因："
 #~ msgid "Same at the desk"
 #~ msgstr "终端同键"
 
+#: src/features/wsl-process-load.tsx:60
+msgid "Sampled every 30 seconds"
+msgstr "每 30 秒采样"
+
 #: src/features/me-agent-detail.tsx:172
 #: src/features/me-agent-detail.tsx:231
 #: src/features/session-purpose.tsx:118
@@ -4641,11 +4677,11 @@ msgstr "扫描周期"
 #~ msgid "Scan roots"
 #~ msgstr "扫描目录"
 
-#: src/features/host-resources.tsx:441
+#: src/features/host-resources.tsx:480
 msgid "Scan unavailable"
 msgstr "无法盘点"
 
-#: src/features/host-resources.tsx:435
+#: src/features/host-resources.tsx:474
 msgid "Scanning…"
 msgstr "正在盘点…"
 
@@ -4940,7 +4976,7 @@ msgstr "我的"
 msgid "Shared"
 msgstr "共享"
 
-#: src/features/host-resources.tsx:426
+#: src/features/host-resources.tsx:465
 msgid "Shared hardlinks; reclaim may be smaller"
 msgstr "含共享硬链接，实际回收量可能更少"
 
@@ -5219,7 +5255,7 @@ msgstr "摘要"
 #~ msgid "Suppress popups while you are typing in WezTerm or viewing WezDeck in the foreground on any device (still syncs badge)."
 #~ msgstr "你在电脑端 WezTerm 或任意设备前台查看 WezDeck 时，其它设备不弹窗（仍同步角标与已读清零）。"
 
-#: src/features/host-resources.tsx:378
+#: src/features/host-resources.tsx:414
 msgid "Swap used"
 msgstr "交换空间使用率"
 
@@ -5299,7 +5335,7 @@ msgstr "系统默认"
 msgid "System default unavailable"
 msgstr "系统默认不可用"
 
-#: src/features/host-resources.tsx:283
+#: src/features/host-resources.tsx:296
 msgid "System disk"
 msgstr "系统盘"
 
@@ -6000,7 +6036,7 @@ msgstr "版本"
 #~ msgid "VHDX {0} · reusable inside {1}"
 #~ msgstr ""
 
-#: src/features/host-resources.tsx:392
+#: src/features/host-resources.tsx:431
 msgid "VHDX {vhdxSize} · reusable inside {reusable}"
 msgstr "VHDX {vhdxSize} · 内部可复用 {reusable}"
 
@@ -6153,7 +6189,7 @@ msgstr "总耗时"
 msgid "Warning"
 msgstr "警告"
 
-#: src/features/host-resources.tsx:95
+#: src/features/host-resources.tsx:103
 msgctxt "resource-threshold"
 msgid "Warning"
 msgstr "预警"
@@ -6174,7 +6210,7 @@ msgstr "网页端（当前控制台）"
 #~ msgid "Web default"
 #~ msgstr "网页默认"
 
-#: src/features/host-resources.tsx:295
+#: src/features/host-resources.tsx:308
 msgid "Web dependencies in {count} worktrees"
 msgstr "{count} 个工作树的 Web 依赖"
 
@@ -6419,7 +6455,7 @@ msgstr "工作树"
 msgid "WSL bridge"
 msgstr "WSL 通道"
 
-#: src/features/host-resources.tsx:328
+#: src/features/host-resources.tsx:341
 msgid "WSL CPU load"
 msgstr "WSL CPU 负载"
 
@@ -6428,7 +6464,7 @@ msgid "WSL CPU load: {load} / {cpus}"
 msgstr "WSL CPU 负载：{load} / {cpus}"
 
 #: src/features/disk-reclaim-control.tsx:142
-#: src/features/host-resources.tsx:284
+#: src/features/host-resources.tsx:297
 msgid "WSL disk"
 msgstr "WSL 磁盘"
 
@@ -6436,7 +6472,7 @@ msgstr "WSL 磁盘"
 msgid "WSL disk is low: {gib} GiB free"
 msgstr "WSL 磁盘空间不足：剩余 {gib} GiB"
 
-#: src/features/host-resources.tsx:357
+#: src/features/host-resources.tsx:393
 msgid "WSL memory"
 msgstr "WSL 内存"
 
@@ -6447,6 +6483,10 @@ msgstr "WSL 内存压力：已用 {pct}%"
 #: src/features/disk-reclaim-control.tsx:184
 msgid "WSL offline; progress resumes after reconnect"
 msgstr "WSL 已离线，重连后继续更新进度"
+
+#: src/features/wsl-process-load.tsx:37
+msgid "WSL process load"
+msgstr "WSL 进程占用"
 
 #: src/features/me-habits.tsx:96
 #~ msgid "WSL relay"
@@ -6468,7 +6508,7 @@ msgstr "WSL 交换空间压力：已用 {pct}%"
 msgid "WSL tasks are unavailable."
 msgstr "暂无法读取 WSL 任务。"
 
-#: src/features/host-resources.tsx:228
+#: src/features/host-resources.tsx:236
 msgid "WSL write budget used"
 msgstr "WSL 可写预算已用"
 

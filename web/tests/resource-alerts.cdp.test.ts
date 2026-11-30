@@ -1,5 +1,5 @@
-// covers: web/src/features/host-resource-alert.tsx web/src/features/host-resources.tsx web/src/features/console-shell.tsx
-// covers: web/src/lib/resource-alerts.ts native/wezdeck-host/resource_push.go
+// covers: web/src/features/host-resource-alert.tsx web/src/features/host-resources.tsx web/src/features/wsl-process-load.tsx web/src/features/console-shell.tsx
+// covers: web/src/lib/resource-alerts.ts native/wezdeck-host/resource_push.go native/wezdeck-host/host_resources.go
 // covers: web/src/styles/deck.css
 import { chromium } from '@playwright/test'
 import type { Page } from '@playwright/test'
@@ -56,6 +56,14 @@ async function assertUsedMeters(page: Page) {
   expect(
     await page.getByTestId('resource-meter-memory').getAttribute('aria-label'),
   ).toContain('预警 ≥85%; 严重 ≥93%')
+  expect(await page.getByTestId('wsl-cpu-used').innerText()).toBe('81.2%')
+  expect(await page.getByTestId('wsl-io-pressure').innerText()).toBe('2.4%')
+  expect(await page.getByTestId('wsl-process-load').innerText()).toContain(
+    'node',
+  )
+  expect(await page.getByTestId('wsl-process-load').innerText()).toContain(
+    '83 ms',
+  )
 }
 
 describe.runIf(stack)('Global host resource alert', () => {
@@ -106,6 +114,13 @@ describe.runIf(stack)('Global host resource alert', () => {
         load_warn: 8,
         load_crit: 16,
         cpus: 20,
+        cpu_used_pct: 81.2,
+        psi_cpu_some10: 14.5,
+        psi_io_some10: 2.4,
+        psi_memory_some10: 0.8,
+        sample_duration_ms: 83,
+        top_cpu: [{ pid: 42, cpu_pct: 125.3, comm: 'node' }],
+        top_memory: [{ pid: 43, memory_pct: 8.7, comm: 'tsgo' }],
       },
     }
     await context.route('http://127.0.0.1:35791/**', async (route) => {
