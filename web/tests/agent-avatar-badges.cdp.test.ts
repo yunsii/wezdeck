@@ -64,8 +64,8 @@ it('renders status, unavailable and backend with equal inset borders', async () 
     expect(badges.map(({ borderColor, ...badge }) => badge)).toEqual(
       ['status', 'unavailable', 'backend'].map((kind) => ({
         kind,
-        width: kind === 'status' ? 11 : 12,
-        height: kind === 'status' ? 11 : 12,
+        width: kind === 'status' ? 11 : 14,
+        height: kind === 'status' ? 11 : 14,
         border: '1px',
         shadow: 'none',
       })),

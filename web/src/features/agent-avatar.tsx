@@ -294,7 +294,9 @@ export function AgentAvatar({
   const statusPx = badgePx - 1
   // Identity markers need one extra pixel at compact sizes to keep their
   // symbol legible; the turn status dot stays on its tighter scale.
-  const identityBadgePx = badgePx + 1
+  // Even dimensions keep the 1px inset border and the centered mark on the
+  // same pixel grid; odd 13px badges show a visibly heavier side when scaled.
+  const identityBadgePx = badgePx + 2
   const [agyFailed, setAgyFailed] = useState(false)
   useEffect(() => {
     warmAvatarIcons()
