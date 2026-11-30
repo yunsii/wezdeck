@@ -232,10 +232,16 @@ const consoleMePageRoute = createRoute({
   getParentRoute: () => consoleRoute,
   path: 'me/$page',
   beforeLoad: ({ params }) => {
-    if (params.page === 'host')
+    const moved =
+      params.page === 'host'
+        ? 'resources'
+        : params.page === 'schedule'
+          ? 'schedule'
+          : null
+    if (moved)
       throw redirect({
         to: '/{-$locale}/console/host/$page',
-        params: { locale: params.locale, page: 'resources' },
+        params: { locale: params.locale, page: moved },
         replace: true,
       })
   },

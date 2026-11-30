@@ -91,7 +91,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    moves left out; sessions are not in it. 会话 left rail is an IM chat list (one titled row for a single session,
    multi-session ones adding per-session sub-rows; repo section heads; unread = needs-you badge; no status Segmented);
    opening resolves the focus session (sub-rows open their own). Grok Ask shows tappable options
-   from `elicitation`) · 主机 (`/console/host`: a function list; 资源 / 控制 / 本机状态 are pushed details) · 我的 (an icon-led index of groups, each row showing
+   from `elicitation`) · 主机 (`/console/host`: 资源 / 控制 / 定时任务 / 本机状态 are pushed details) · 我的 (an icon-led index of groups, each row showing
    how it stands — 连接 / 写入权限 / 用量 / 外观 / 应用 — each group a pushed
    page `/console/me/$page` with a back bar; the tab bar stays, re-tapping
    我的 returns to the index; write access is per device: phone, tablet or

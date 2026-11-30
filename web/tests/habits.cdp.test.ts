@@ -1,4 +1,4 @@
-// covers: web/src/features/me-habits.tsx web/src/features/me-schedule.tsx web/src/features/me-scheduled-tasks.tsx
+// covers: web/src/features/me-habits.tsx web/src/features/host-schedule.tsx web/src/features/host-scheduled-tasks.tsx
 // covers: native/wezdeck-host/habit_report.go native/wezdeck-host/habit_schedule.go
 // covers: native/wezdeck-host/scheduled_tasks.go
 import { execFileSync } from 'node:child_process'
@@ -204,6 +204,9 @@ describe.runIf(stack && devicesFile && habitDir)(
       await checkHabitReport(page)
 
       await page.goto(base + '/zh/console/me/schedule?remote=1#pair=' + token)
+      await page.waitForURL(
+        (url) => url.pathname === '/zh/console/host/schedule',
+      )
       await page.getByTestId('habit-schedule').waitFor({ timeout: 20_000 })
       await page.getByTestId('wsl-scheduled-tasks').waitFor({ timeout: 20_000 })
       await page.getByText('wezterm-disk-guard.timer').first().waitFor()

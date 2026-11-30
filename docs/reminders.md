@@ -89,7 +89,7 @@ The popup interrupts; the attention pipeline does not. They are orthogonal.
 
 ## View
 
-`我的 › 定时任务` in the web console shows the installed user crontab alongside
+`主机 › 定时任务` in the web console shows the installed user crontab alongside
 user and system systemd timers. Approved devices can enable or pause a cron
 entry. The console updates `wezterm-x/local/crontab` and installs that file as
 one operation; it refuses the change if the source and installed table differ,

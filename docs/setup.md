@@ -27,7 +27,7 @@ For development-habit snapshots, run `scripts/dev/install-habit-snapshot.sh`
 from WSL. Its user timer refreshes at 09:00, 12:30 and 18:30 Singapore time,
 retains the last complete week, and archives completed reports to the
 configured private habit repository. The web console shows the reports under
-`我的 › 开发习惯` and the timer controls under `我的 › 定时任务`.
+`我的 › 开发习惯` and the timer controls under `主机 › 定时任务`.
 Check it with `scripts/dev/install-habit-snapshot.sh --check` and
 `journalctl --user -u wezdeck-habit-snapshot.service`.
 

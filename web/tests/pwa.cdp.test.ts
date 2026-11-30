@@ -281,6 +281,7 @@ async function assertHostDrilldown(page: Page) {
     .getByRole('link', { name: /主机/ })
     .click()
   await page.waitForURL(/\/console\/host$/)
+  expect(await page.locator('[data-host-page=schedule]').count()).toBe(1)
   await page.locator('[data-host-page=resources]').click()
   await page.waitForURL(/\/console\/host\/resources$/)
   await page.getByRole('button', { name: '返回' }).click()

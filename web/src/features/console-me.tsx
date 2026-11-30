@@ -31,7 +31,6 @@ import { AgentsPage } from './me-agents'
 import { RepositoriesPage } from './me-repositories'
 import { AutoTitlePage, useAutoTitleSummary } from './me-autotitle'
 import { HabitsPage } from './me-habits'
-import { SchedulePage } from './me-schedule'
 import { EntryRow } from './me-entry-row'
 import { NotificationsPage, useNotificationsSummary } from './me-notifications'
 import { TerminalClientControl } from './me-terminal'
@@ -49,7 +48,6 @@ export const ME_PAGES = [
   'repositories',
   'autotitle',
   'habits',
-  'schedule',
 ] as const
 export type MePage = (typeof ME_PAGES)[number]
 
@@ -67,7 +65,6 @@ function useMeTitles(): Record<MePage, string> {
     repositories: t`Repositories`,
     autotitle: t`Auto titles`,
     habits: t`Development habits`,
-    schedule: t`Scheduled tasks`,
   }
 }
 
@@ -263,13 +260,6 @@ function MeIndex({ active }: { active?: MePage }) {
             title={titles.habits}
           />
         ) : null}
-        {authorized ? (
-          <EntryRow
-            page="schedule"
-            active={active === 'schedule'}
-            title={titles.schedule}
-          />
-        ) : null}
       </ul>
       <ul className={cn(group, 'border-t border-brand-edge')}>
         <EntryRow
@@ -406,7 +396,6 @@ function MeSubPage({ page }: { page: MePage }) {
     repositories: <RepositoriesPage />,
     autotitle: <AutoTitlePage />,
     habits: <HabitsPage />,
-    schedule: <SchedulePage />,
   }[page]
   return (
     <div
@@ -442,7 +431,6 @@ function MeSubPage({ page }: { page: MePage }) {
       page === 'agents' ||
       page === 'autotitle' ||
       page === 'habits' ||
-      page === 'schedule' ||
       page === 'notifications' ? (
         body
       ) : (

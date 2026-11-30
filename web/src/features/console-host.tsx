@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
 import { Link, useParams } from '@tanstack/react-router'
-import { Activity, ChevronRight, Monitor, Wrench } from 'lucide-react'
+import { Activity, ChevronRight, Clock3, Monitor, Wrench } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 import { BackButton } from '#/components/deck/back-button'
@@ -13,11 +13,18 @@ import { cn } from '#/lib/utils'
 import { useConsoleMode } from './console-mode'
 import { HostPage } from './host-details'
 import type { HostPageKind } from './host-details'
+import { SchedulePage } from './host-schedule'
 
-export const HOST_PAGES = ['resources', 'controls', 'status'] as const
+export const HOST_PAGES = [
+  'resources',
+  'controls',
+  'schedule',
+  'status',
+] as const
+type HostSection = HostPageKind | 'schedule'
 
 function useHostEntries(): Array<{
-  page: HostPageKind
+  page: HostSection
   title: string
   icon: LucideIcon
 }> {
@@ -26,13 +33,14 @@ function useHostEntries(): Array<{
   return [
     { page: 'resources', title: t`Host resources`, icon: Activity },
     { page: 'controls', title: t`Quick controls`, icon: Wrench },
+    { page: 'schedule', title: t`Scheduled tasks`, icon: Clock3 },
     ...(local
       ? [{ page: 'status' as const, title: t`Host status`, icon: Monitor }]
       : []),
   ]
 }
 
-function HostIndex({ active }: { active?: HostPageKind }) {
+function HostIndex({ active }: { active?: HostSection }) {
   const { locale } = useLocale()
   const wide = useIsWide()
   const entries = useHostEntries()
@@ -65,16 +73,17 @@ function HostIndex({ active }: { active?: HostPageKind }) {
   )
 }
 
-function HostDetail({ page }: { page: HostPageKind }) {
+function HostDetail({ page }: { page: HostSection }) {
   const { t } = useLingui()
   const { locale } = useLocale()
   const leave = useGoBack({
     to: '/{-$locale}/console/host',
     params: { locale: locale === 'en' ? undefined : locale },
   })
-  const titles: Record<HostPageKind, string> = {
+  const titles: Record<HostSection, string> = {
     resources: t`Host resources`,
     controls: t`Quick controls`,
+    schedule: t`Scheduled tasks`,
     status: t`Host status`,
   }
   return (
@@ -89,7 +98,7 @@ function HostDetail({ page }: { page: HostPageKind }) {
           {titles[page]}
         </h1>
       </div>
-      <HostPage page={page} />
+      {page === 'schedule' ? <SchedulePage /> : <HostPage page={page} />}
     </div>
   )
 }

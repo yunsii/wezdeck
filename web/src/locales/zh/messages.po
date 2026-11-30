@@ -420,7 +420,7 @@ msgstr "用于生成标题的本地智能体 CLI"
 msgid "Agent concurrency peak"
 msgstr "智能体并发峰值"
 
-#: src/features/console-me.tsx:249
+#: src/features/console-me.tsx:246
 msgid "Agent defaults"
 msgstr "智能体默认值"
 
@@ -452,7 +452,7 @@ msgstr "智能体轮次"
 msgid "Agent unavailable"
 msgstr "Agent 不可用"
 
-#: src/features/console-me.tsx:66
+#: src/features/console-me.tsx:64
 #: src/features/me-agents.tsx:211
 msgid "Agents"
 msgstr "智能体"
@@ -597,16 +597,16 @@ msgstr "API 错误"
 msgid "API Key · {0}"
 msgstr "API Key · {0}"
 
-#: src/features/console-me.tsx:64
+#: src/features/console-me.tsx:62
 #: src/features/me-app.tsx:36
 msgid "App"
 msgstr "应用"
 
-#: src/features/console-me.tsx:63
+#: src/features/console-me.tsx:61
 msgid "Appearance"
 msgstr "外观"
 
-#: src/features/me-scheduled-tasks.tsx:282
+#: src/features/host-scheduled-tasks.tsx:282
 msgid "Application schedules"
 msgstr "应用内计划"
 
@@ -647,7 +647,7 @@ msgstr "请先在「设备权限」批准此设备后再管理自动标题。"
 msgid "Approve this device in Device access to use host controls."
 msgstr "请先在「设备授权」中批准这台设备，再使用主机控制。"
 
-#: src/features/me-schedule.tsx:79
+#: src/features/host-schedule.tsx:79
 msgid "Approve this device to manage scheduled reports."
 msgstr "请先授权此设备以管理定时报表。"
 
@@ -720,7 +720,7 @@ msgstr "已附带截图（随工单永久保存）"
 msgid "Attachments"
 msgstr "附件"
 
-#: src/features/console-me.tsx:194
+#: src/features/console-me.tsx:191
 #: src/features/me-autotitle.tsx:165
 #: src/features/me-autotitle.tsx:337
 #: src/features/session-statusbar.tsx:93
@@ -757,11 +757,11 @@ msgstr "Auto mode 服务端"
 msgid "Auto off"
 msgstr "未开 Auto"
 
-#: src/features/console-me.tsx:200
+#: src/features/console-me.tsx:197
 msgid "Auto sends on desktop and tablet keyboards, and breaks lines on phones. Shift+Enter always breaks lines; Ctrl/⌘+Enter always sends."
 msgstr "自动模式下，桌面与平板外接键盘按回车发送、手机端回车换行。Shift+Enter 始终换行，Ctrl/⌘+Enter 始终发送。"
 
-#: src/features/console-me.tsx:68
+#: src/features/console-me.tsx:66
 msgid "Auto titles"
 msgstr "自动标题"
 
@@ -777,7 +777,7 @@ msgstr "自动标题智能体 CLI"
 msgid "Auto-title settings saved"
 msgstr "自动标题配置已保存"
 
-#: src/features/me-schedule.tsx:128
+#: src/features/host-schedule.tsx:128
 msgid "Automatic refresh"
 msgstr "自动刷新"
 
@@ -802,8 +802,8 @@ msgstr "仅可在本机打开终端"
 
 #: src/components/ui/sheet.tsx:124
 #: src/features/console-collab.tsx:115
-#: src/features/console-host.tsx:87
-#: src/features/console-me.tsx:432
+#: src/features/console-host.tsx:96
+#: src/features/console-me.tsx:421
 #: src/features/public-header.tsx:50
 #: src/features/session-worktree-manager.tsx:460
 #: src/features/ticket-header.tsx:81
@@ -844,7 +844,7 @@ msgstr "后台自动更新标题"
 msgid "Background tasks"
 msgstr "后台任务"
 
-#: src/features/console-me.tsx:178
+#: src/features/console-me.tsx:175
 msgid "Bar"
 msgstr "细线"
 
@@ -864,11 +864,11 @@ msgstr "二进制文件已变更"
 msgid "Blank switch"
 msgstr "空白切换"
 
-#: src/features/console-me.tsx:179
+#: src/features/console-me.tsx:176
 msgid "Block"
 msgstr "方块"
 
-#: src/features/console-me.tsx:184
+#: src/features/console-me.tsx:181
 msgid "Block and underscore need Chrome 144 or later; other browsers keep the bar."
 msgstr "方块和下划线需要 Chrome 144 及以上；其他浏览器仍显示细线。"
 
@@ -1323,7 +1323,7 @@ msgstr "已连接"
 msgid "Connecting…"
 msgstr "连接中…"
 
-#: src/features/console-me.tsx:59
+#: src/features/console-me.tsx:57
 msgid "Connection"
 msgstr "连接"
 
@@ -1700,8 +1700,8 @@ msgstr "常驻后台"
 #~ msgid "Daily activity"
 #~ msgstr "每日活动"
 
-#: src/features/console-me.tsx:166
-#: src/features/console-me.tsx:231
+#: src/features/console-me.tsx:163
+#: src/features/console-me.tsx:228
 #: src/features/console-shared.tsx:394
 msgid "Dark"
 msgstr "深色"
@@ -1808,11 +1808,11 @@ msgstr "桌面"
 msgid "Detached"
 msgstr "游离分支"
 
-#: src/features/me-schedule.tsx:123
+#: src/features/host-schedule.tsx:123
 msgid "Development habit report"
 msgstr "开发习惯报告"
 
-#: src/features/console-me.tsx:69
+#: src/features/console-me.tsx:67
 #: src/features/me-habits.tsx:117
 msgid "Development habits"
 msgstr "开发习惯"
@@ -1825,13 +1825,13 @@ msgstr "暂无法查看开发习惯。"
 msgid "Device"
 msgstr "设备"
 
-#: src/features/console-me.tsx:60
+#: src/features/console-me.tsx:58
 msgid "Device access"
 msgstr "设备授权"
 
 #: src/features/console-diagnostics.tsx:201
 #: src/features/console-diagnostics.tsx:226
-#: src/features/console-me.tsx:368
+#: src/features/console-me.tsx:358
 #: src/features/console-shell.tsx:115
 msgid "Diagnostics"
 msgstr "诊断"
@@ -1976,7 +1976,7 @@ msgstr "推理力度"
 msgid "Elapsed {compactMinutes}m {compactRemainder}s"
 msgstr "已用 {compactMinutes} 分 {compactRemainder} 秒"
 
-#: src/features/me-scheduled-tasks.tsx:177
+#: src/features/host-scheduled-tasks.tsx:177
 msgid "Enable cron task"
 msgstr "启用 cron 任务"
 
@@ -1984,15 +1984,15 @@ msgstr "启用 cron 任务"
 msgid "Enable notifications"
 msgstr "开启推送通知"
 
-#: src/features/me-scheduled-tasks.tsx:116
+#: src/features/host-scheduled-tasks.tsx:116
 msgid "Enable timer"
 msgstr "启用定时器"
 
-#: src/features/console-me.tsx:221
+#: src/features/console-me.tsx:218
 msgid "Enabled"
 msgstr "已启用"
 
-#: src/features/console-me.tsx:220
+#: src/features/console-me.tsx:217
 msgid "Enabled on this computer"
 msgstr "本机，已启用"
 
@@ -2031,8 +2031,8 @@ msgstr "端点"
 msgid "Enter"
 msgstr "回车"
 
-#: src/features/console-me.tsx:188
-#: src/features/console-me.tsx:190
+#: src/features/console-me.tsx:185
+#: src/features/console-me.tsx:187
 msgid "Enter key"
 msgstr "回车键"
 
@@ -2057,7 +2057,7 @@ msgstr "Esc"
 msgid "Estimated from this machine's past runs, not by the planner."
 msgstr "以上按本机历史运行估算，不是规划 agent 说的。"
 
-#: src/features/me-schedule.tsx:100
+#: src/features/host-schedule.tsx:100
 msgid "Evening"
 msgstr "晚间"
 
@@ -2133,7 +2133,7 @@ msgid "failed"
 msgstr "失败"
 
 #: src/features/disk-reclaim-control.tsx:133
-#: src/features/me-schedule.tsx:117
+#: src/features/host-schedule.tsx:117
 #: src/features/session-chat-badges.tsx:55
 #: src/features/session-list.tsx:95
 msgid "Failed"
@@ -2159,7 +2159,7 @@ msgstr "Fast"
 msgid "Fast mode enabled"
 msgstr "已启用 Fast 模式"
 
-#: src/features/me-scheduled-tasks.tsx:314
+#: src/features/host-scheduled-tasks.tsx:314
 msgid "fe1 local schedule is unavailable."
 msgstr "fe1 本机计划暂不可用。"
 
@@ -2298,7 +2298,7 @@ msgstr "完整查看"
 msgid "Generate a fresh report"
 msgstr "重新生成报告"
 
-#: src/features/me-schedule.tsx:212
+#: src/features/host-schedule.tsx:212
 msgid "Generate report now"
 msgstr "立即生成报告"
 
@@ -2397,9 +2397,9 @@ msgstr "历史"
 msgid "hit {hit}%"
 msgstr "命中 {hit}%"
 
-#: src/features/console-host.tsx:109
-#: src/features/console-host.tsx:112
-#: src/features/console-host.tsx:132
+#: src/features/console-host.tsx:118
+#: src/features/console-host.tsx:121
+#: src/features/console-host.tsx:141
 #: src/features/console-shell.tsx:105
 msgid "Host"
 msgstr "主机"
@@ -2432,8 +2432,8 @@ msgstr "主机资源状态"
 msgid "Host resource warning"
 msgstr "主机资源预警"
 
-#: src/features/console-host.tsx:27
-#: src/features/console-host.tsx:76
+#: src/features/console-host.tsx:34
+#: src/features/console-host.tsx:84
 msgid "Host resources"
 msgstr "主机资源"
 
@@ -2441,8 +2441,8 @@ msgstr "主机资源"
 msgid "Host signals"
 msgstr "主机信号"
 
-#: src/features/console-host.tsx:30
-#: src/features/console-host.tsx:78
+#: src/features/console-host.tsx:38
+#: src/features/console-host.tsx:87
 msgid "Host status"
 msgstr "主机状态"
 
@@ -2451,7 +2451,7 @@ msgstr "主机状态"
 msgid "Host unreachable right now"
 msgstr "暂时连不上主机"
 
-#: src/features/console-me.tsx:114
+#: src/features/console-me.tsx:111
 msgid "Host up since"
 msgstr "主机上线于"
 
@@ -2463,7 +2463,7 @@ msgstr "主机上线于"
 msgid "Host volume used"
 msgstr "宿主卷已用"
 
-#: src/features/console-me.tsx:345
+#: src/features/console-me.tsx:335
 #: src/features/landing-page.tsx:70
 #: src/features/landing-page.tsx:154
 #: src/features/public-header.tsx:87
@@ -2573,7 +2573,7 @@ msgstr "安装 WezDeck"
 msgid "Installed"
 msgstr "已安装"
 
-#: src/features/me-scheduled-tasks.tsx:257
+#: src/features/host-scheduled-tasks.tsx:257
 msgid "Installed crontab differs from the machine source file. Editing is paused."
 msgstr "已安装的 crontab 与本机源文件不一致，暂不能在此编辑。"
 
@@ -2601,7 +2601,7 @@ msgstr "集成验收未通过"
 msgid "Integration verification passed and awaits delivery confirmation."
 msgstr "集成验证已通过，等待确认交付。"
 
-#: src/features/console-me.tsx:65
+#: src/features/console-me.tsx:63
 msgid "Interaction debugging"
 msgstr "交互调试"
 
@@ -2675,8 +2675,8 @@ msgstr "局域网"
 msgid "Lands on {where}; nothing is pushed and no MR is opened"
 msgstr "改动落在 {where}；不推送、不提 MR"
 
-#: src/features/console-me.tsx:139
-#: src/features/console-me.tsx:141
+#: src/features/console-me.tsx:136
+#: src/features/console-me.tsx:138
 #: src/features/console-shared.tsx:412
 #: src/features/console-shared.tsx:414
 msgid "Language"
@@ -2686,8 +2686,8 @@ msgstr "语言"
 msgid "Large diff was capped for mobile viewing."
 msgstr "变更较大，已截断以适应移动查看。"
 
-#: src/features/me-scheduled-tasks.tsx:107
-#: src/features/me-scheduled-tasks.tsx:300
+#: src/features/host-scheduled-tasks.tsx:107
+#: src/features/host-scheduled-tasks.tsx:300
 msgid "Last"
 msgstr "上次"
 
@@ -2699,11 +2699,11 @@ msgstr "最近 {lastSeen}"
 msgid "Last 14 days"
 msgstr "最近 14 天"
 
-#: src/features/console-me.tsx:121
+#: src/features/console-me.tsx:118
 msgid "Last direct attempt"
 msgstr "上次直连"
 
-#: src/features/me-schedule.tsx:234
+#: src/features/host-schedule.tsx:234
 msgid "Last result"
 msgstr "上次结果"
 
@@ -2713,7 +2713,7 @@ msgstr "上次结果"
 msgid "Last sample"
 msgstr "最近采样"
 
-#: src/features/me-schedule.tsx:228
+#: src/features/host-schedule.tsx:228
 msgid "Last trigger"
 msgstr "上次触发"
 
@@ -2738,7 +2738,7 @@ msgstr "最近一次 OPPO 连接"
 msgid "Latest output"
 msgstr "最新输出"
 
-#: src/features/me-schedule.tsx:220
+#: src/features/host-schedule.tsx:220
 msgid "Latest run"
 msgstr "最近一次运行"
 
@@ -2767,8 +2767,8 @@ msgstr "级别"
 msgid "Level with upstream."
 msgstr "与上游一致。"
 
-#: src/features/console-me.tsx:165
-#: src/features/console-me.tsx:231
+#: src/features/console-me.tsx:162
+#: src/features/console-me.tsx:228
 #: src/features/console-shared.tsx:393
 msgid "Light"
 msgstr "浅色"
@@ -2840,7 +2840,7 @@ msgstr "正在加载原图…"
 msgid "Loading report…"
 msgstr "正在加载报告…"
 
-#: src/features/me-schedule.tsx:85
+#: src/features/host-schedule.tsx:85
 msgid "Loading scheduled tasks…"
 msgstr "正在加载定时任务…"
 
@@ -2848,7 +2848,7 @@ msgstr "正在加载定时任务…"
 msgid "Loading windows…"
 msgstr "正在加载窗口…"
 
-#: src/features/me-scheduled-tasks.tsx:218
+#: src/features/host-scheduled-tasks.tsx:218
 msgid "Loading WSL tasks…"
 msgstr "正在加载 WSL 任务…"
 
@@ -3046,7 +3046,7 @@ msgstr "消息数"
 msgid "Metrics window"
 msgstr "统计窗口"
 
-#: src/features/me-schedule.tsx:99
+#: src/features/host-schedule.tsx:99
 msgid "Midday"
 msgstr "午间"
 
@@ -3060,7 +3060,7 @@ msgstr "最小时长阈值"
 msgid "Mobile"
 msgstr "手机"
 
-#: src/features/console-me.tsx:84
+#: src/features/console-me.tsx:81
 msgid "Mode"
 msgstr "模式"
 
@@ -3088,7 +3088,7 @@ msgstr "已修改"
 msgid "More files changed than listed here."
 msgstr "改动的文件比这里列出的更多。"
 
-#: src/features/me-schedule.tsx:98
+#: src/features/host-schedule.tsx:98
 msgid "Morning"
 msgstr "早间"
 
@@ -3226,12 +3226,12 @@ msgstr "有新版本"
 msgid "New version ready, reload to use it"
 msgstr "新版本已就绪，刷新后生效"
 
-#: src/features/console-me.tsx:195
+#: src/features/console-me.tsx:192
 msgid "Newline"
 msgstr "换行"
 
-#: src/features/me-scheduled-tasks.tsx:104
-#: src/features/me-scheduled-tasks.tsx:304
+#: src/features/host-scheduled-tasks.tsx:104
+#: src/features/host-scheduled-tasks.tsx:304
 msgid "Next"
 msgstr "下次"
 
@@ -3255,7 +3255,7 @@ msgstr "下一个已完成的会话"
 msgid "Next image"
 msgstr "下一张"
 
-#: src/features/me-schedule.tsx:222
+#: src/features/host-schedule.tsx:222
 msgid "Next scheduled run"
 msgstr "下次定时运行"
 
@@ -3490,7 +3490,7 @@ msgstr "未安装"
 msgid "Not on this Runtime"
 msgstr "当前 Runtime 还没有这条通道"
 
-#: src/features/console-me.tsx:284
+#: src/features/console-me.tsx:274
 msgid "Not paired"
 msgstr "未配对"
 
@@ -3542,7 +3542,7 @@ msgstr "没有匹配项"
 msgid "Notification permission is blocked in browser settings. Re-enable notifications for this site to subscribe."
 msgstr "浏览器已拦截此站点的通知权限，请在浏览器设置中重新允许。"
 
-#: src/features/console-me.tsx:61
+#: src/features/console-me.tsx:59
 msgid "Notifications"
 msgstr "通知"
 
@@ -3582,13 +3582,13 @@ msgstr "观测到状态的日期"
 msgid "Observed VHDX reduction {observedGiB} GiB"
 msgstr "已观察到 VHDX 缩小 {observedGiB} GiB"
 
-#: src/features/console-me.tsx:225
+#: src/features/console-me.tsx:222
+#: src/features/host-schedule.tsx:148
+#: src/features/host-scheduled-tasks.tsx:123
+#: src/features/host-scheduled-tasks.tsx:182
 #: src/features/me-autotitle.tsx:115
 #: src/features/me-autotitle.tsx:370
 #: src/features/me-notifications.tsx:45
-#: src/features/me-schedule.tsx:148
-#: src/features/me-scheduled-tasks.tsx:123
-#: src/features/me-scheduled-tasks.tsx:182
 msgid "Off"
 msgstr "未启用"
 
@@ -3604,12 +3604,12 @@ msgstr "离线"
 msgid "Offline, try again later"
 msgstr "离线中，稍后再试"
 
+#: src/features/host-schedule.tsx:148
+#: src/features/host-scheduled-tasks.tsx:123
+#: src/features/host-scheduled-tasks.tsx:182
 #: src/features/me-autotitle.tsx:117
 #: src/features/me-autotitle.tsx:369
 #: src/features/me-notifications.tsx:44
-#: src/features/me-schedule.tsx:148
-#: src/features/me-scheduled-tasks.tsx:123
-#: src/features/me-scheduled-tasks.tsx:182
 msgid "On"
 msgstr "开启"
 
@@ -3766,7 +3766,7 @@ msgstr "原始描述"
 msgid "Other"
 msgstr "其他"
 
-#: src/features/me-scheduled-tasks.tsx:226
+#: src/features/host-scheduled-tasks.tsx:226
 msgid "Other user timers"
 msgstr "其他用户定时器"
 
@@ -3826,7 +3826,7 @@ msgstr "需先配对"
 msgid "Pair this device with your host first to enable remote push notifications."
 msgstr "请先与宿主机完成配对，再开启远程推送通知。"
 
-#: src/features/console-me.tsx:97
+#: src/features/console-me.tsx:94
 msgid "Pairing command"
 msgstr "配对命令"
 
@@ -3910,7 +3910,7 @@ msgstr "权限审批、提问等你回复与计划待确认。"
 msgid "Phase"
 msgstr "阶段"
 
-#: src/features/console-me.tsx:90
+#: src/features/console-me.tsx:87
 msgid "Phone or tablet"
 msgstr "手机或平板"
 
@@ -4055,8 +4055,8 @@ msgstr "排队中的消息"
 msgid "Quick AI capture"
 msgstr "快速 AI 提单"
 
-#: src/features/console-host.tsx:28
-#: src/features/console-host.tsx:77
+#: src/features/console-host.tsx:35
+#: src/features/console-host.tsx:85
 msgid "Quick controls"
 msgstr "快捷控制"
 
@@ -4181,12 +4181,12 @@ msgstr "刷新失败"
 msgid "Refresh links"
 msgstr "刷新外链"
 
-#: src/features/me-scheduled-tasks.tsx:231
-#: src/features/me-scheduled-tasks.tsx:232
+#: src/features/host-scheduled-tasks.tsx:231
+#: src/features/host-scheduled-tasks.tsx:232
 msgid "Refresh tasks"
 msgstr "刷新任务"
 
-#: src/features/me-schedule.tsx:191
+#: src/features/host-schedule.tsx:191
 msgid "Refresh times saved"
 msgstr "刷新时间已保存"
 
@@ -4348,7 +4348,7 @@ msgstr "本仓工单 (t)"
 msgid "Repo tickets & quick ticket"
 msgstr "本仓工单与快速提单"
 
-#: src/features/me-schedule.tsx:206
+#: src/features/host-schedule.tsx:206
 msgid "Report generation started"
 msgstr "报告生成已启动"
 
@@ -4364,7 +4364,7 @@ msgstr "报告刷新时间超出预期。"
 msgid "Report view"
 msgstr "报告视图"
 
-#: src/features/console-me.tsx:67
+#: src/features/console-me.tsx:65
 msgid "Repositories"
 msgstr "仓库"
 
@@ -4425,7 +4425,7 @@ msgstr "申请授权"
 msgid "Request changes"
 msgstr "请修改"
 
-#: src/features/console-me.tsx:116
+#: src/features/console-me.tsx:113
 msgid "Requests (WebRTC / relay)"
 msgstr "请求数（WebRTC / 中转）"
 
@@ -4656,8 +4656,8 @@ msgstr "原始日志"
 msgid "Run metrics"
 msgstr "运行指标"
 
-#: src/features/me-scheduled-tasks.tsx:129
-#: src/features/me-scheduled-tasks.tsx:130
+#: src/features/host-scheduled-tasks.tsx:129
+#: src/features/host-scheduled-tasks.tsx:130
 #: src/features/ticket-quick-form.tsx:128
 msgid "Run now"
 msgstr "立即后台执行"
@@ -4670,7 +4670,7 @@ msgstr "启动运行"
 msgid "Run the copied command in Windows PowerShell"
 msgstr "在 Windows PowerShell 中运行复制的命令"
 
-#: src/features/console-me.tsx:93
+#: src/features/console-me.tsx:90
 msgid "Run this on the host, then open the link it prints on that device:"
 msgstr "在主机上运行下面的命令，再到那台设备上打开它生成的链接："
 
@@ -4782,7 +4782,7 @@ msgstr "保存"
 msgid "Save availability and note"
 msgstr "保存可用状态与备注"
 
-#: src/features/me-schedule.tsx:197
+#: src/features/host-schedule.tsx:197
 msgid "Save times"
 msgstr "保存时间"
 
@@ -4818,27 +4818,28 @@ msgstr "无法盘点"
 msgid "Scanning…"
 msgstr "正在盘点…"
 
-#: src/features/me-schedule.tsx:69
+#: src/features/host-schedule.tsx:69
 msgid "Schedule change failed"
 msgstr "定时设置更改失败"
 
-#: src/features/me-schedule.tsx:142
+#: src/features/host-schedule.tsx:142
 msgid "Schedule enabled"
 msgstr "定时任务已启用"
 
-#: src/features/me-schedule.tsx:143
+#: src/features/host-schedule.tsx:143
 msgid "Schedule paused"
 msgstr "定时任务已暂停"
 
-#: src/features/me-scheduled-tasks.tsx:206
+#: src/features/host-scheduled-tasks.tsx:206
 msgid "Scheduled task updated"
 msgstr "定时任务已更新"
 
-#: src/features/console-me.tsx:70
+#: src/features/console-host.tsx:36
+#: src/features/console-host.tsx:86
 msgid "Scheduled tasks"
 msgstr "定时任务"
 
-#: src/features/me-schedule.tsx:91
+#: src/features/host-schedule.tsx:91
 msgid "Scheduled tasks are unavailable."
 msgstr "定时任务暂不可用。"
 
@@ -4930,7 +4931,7 @@ msgid "Select sample time"
 msgstr "选择采样时间"
 
 #: src/features/console-keys.tsx:104
-#: src/features/console-me.tsx:196
+#: src/features/console-me.tsx:193
 #: src/features/message-composer.tsx:457
 #: src/features/message-composer.tsx:459
 #: src/features/ticket-manager-panel.tsx:132
@@ -5110,9 +5111,9 @@ msgid "Sessions come over the remote link, and this device is not paired yet. On
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 
 #: src/features/console-diagnostics.tsx:224
-#: src/features/console-me.tsx:468
-#: src/features/console-me.tsx:472
-#: src/features/console-me.tsx:496
+#: src/features/console-me.tsx:456
+#: src/features/console-me.tsx:460
+#: src/features/console-me.tsx:484
 #: src/features/console-shell.tsx:122
 msgid "Settings"
 msgstr "我的"
@@ -5174,7 +5175,7 @@ msgstr "文件较大，仅显示前 256 KB。"
 msgid "showing the last copy"
 msgstr "显示的是上次的数据"
 
-#: src/features/me-schedule.tsx:131
+#: src/features/host-schedule.tsx:131
 msgid "Singapore time"
 msgstr "新加坡时间"
 
@@ -5382,7 +5383,7 @@ msgstr "已提交"
 msgid "Submitting your answer…"
 msgstr "正在提交答案……"
 
-#: src/features/me-schedule.tsx:115
+#: src/features/host-schedule.tsx:115
 msgid "Succeeded"
 msgstr "成功"
 
@@ -5457,8 +5458,8 @@ msgstr "已同步 {time}"
 msgid "Syncing · last synced {time}"
 msgstr "正在同步 · 上次成功 {time}"
 
-#: src/features/console-me.tsx:164
-#: src/features/console-me.tsx:231
+#: src/features/console-me.tsx:161
+#: src/features/console-me.tsx:228
 #: src/features/console-shared.tsx:392
 msgid "System"
 msgstr "跟随系统"
@@ -5467,7 +5468,7 @@ msgstr "跟随系统"
 msgid "System and WSL disk, memory, swap, or sustained CPU load."
 msgstr "系统盘、WSL 磁盘、内存、交换空间或持续的 CPU 高负载。"
 
-#: src/features/console-me.tsx:242
+#: src/features/console-me.tsx:239
 #: src/features/me-agents.tsx:159
 #: src/features/me-agents.tsx:161
 #: src/features/me-repositories.tsx:94
@@ -5489,7 +5490,7 @@ msgstr "系统盘"
 msgid "System disk is low: {gib} GiB free"
 msgstr "系统盘空间不足：剩余 {gib} GiB"
 
-#: src/features/me-scheduled-tasks.tsx:319
+#: src/features/host-scheduled-tasks.tsx:319
 msgid "System timers"
 msgstr "系统定时器"
 
@@ -5534,7 +5535,7 @@ msgstr "任务提示词（{promptCount}）"
 msgid "Task timeline"
 msgstr "任务轨迹"
 
-#: src/features/me-scheduled-tasks.tsx:211
+#: src/features/host-scheduled-tasks.tsx:211
 msgid "Task update failed"
 msgstr "更新定时任务失败"
 
@@ -5593,8 +5594,8 @@ msgstr "终端窗口"
 msgid "Test notification sent"
 msgstr "已发送测试通知"
 
-#: src/features/console-me.tsx:172
-#: src/features/console-me.tsx:174
+#: src/features/console-me.tsx:169
+#: src/features/console-me.tsx:171
 msgid "Text caret"
 msgstr "输入光标"
 
@@ -5637,7 +5638,7 @@ msgstr "期望的契约或行为——目标仓库会优先核对这一项"
 msgid "The foreground app is not WezTerm, so Runtime is holding the last WezTerm sample."
 msgstr "当前前台应用不是 WezTerm，因此 Runtime 保留上一次 WezTerm 样本。"
 
-#: src/features/me-schedule.tsx:153
+#: src/features/host-schedule.tsx:153
 msgid "The habit snapshot timer is not installed on this host."
 msgstr "本机尚未安装开发习惯快照定时器。"
 
@@ -5682,8 +5683,8 @@ msgstr "命令后面的文字会成为新会话的名字（「{name}」），之
 #~ msgid "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
 #~ msgstr "网页默认值用于从控制台新建的会话。跟随工作区设置时，会使用主机为该仓库配置的智能体。"
 
-#: src/features/console-me.tsx:158
-#: src/features/console-me.tsx:160
+#: src/features/console-me.tsx:155
+#: src/features/console-me.tsx:157
 #: src/features/console-shared.tsx:385
 #: src/features/console-shared.tsx:387
 msgid "Theme"
@@ -5706,17 +5707,17 @@ msgstr "当前浏览器"
 msgid "This browser does not support Web Push notifications."
 msgstr "当前浏览器不支持 Web Push 通知。"
 
-#: src/features/console-me.tsx:282
+#: src/features/console-me.tsx:272
 #: src/features/console-shell.tsx:359
 #: src/features/me-input-metrics.tsx:123
 msgid "This computer"
 msgstr "本机"
 
-#: src/features/console-me.tsx:84
+#: src/features/console-me.tsx:81
 msgid "This computer (local Runtime)"
 msgstr "本机（本地运行时）"
 
-#: src/features/console-me.tsx:86
+#: src/features/console-me.tsx:83
 msgid "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
 msgstr "这台电脑直接通过本地 Runtime 读写会话和工单，不需要配对。"
 
@@ -5734,7 +5735,7 @@ msgstr "当前设备"
 msgid "This device is not approved yet (Settings › Device access)."
 msgstr "这台设备还没获批（我的 › 设备授权）。"
 
-#: src/features/console-me.tsx:108
+#: src/features/console-me.tsx:105
 msgid "This device is not paired. On the host run scripts/dev/install-remote-relay.sh --pair and scan the code."
 msgstr "这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair 后扫码。"
 
@@ -6061,7 +6062,7 @@ msgstr "不可用智能体（{disabledCount}）"
 msgid "Unconfirmed ({unsettledCount})"
 msgstr "未确认 ({unsettledCount})"
 
-#: src/features/console-me.tsx:180
+#: src/features/console-me.tsx:177
 msgid "Underscore"
 msgstr "下划线"
 
@@ -6139,7 +6140,7 @@ msgstr "正在上传 {step}/{total}…"
 msgid "Uptime"
 msgstr "运行时长"
 
-#: src/features/console-me.tsx:62
+#: src/features/console-me.tsx:60
 #: src/features/session-info.tsx:57
 msgid "Usage"
 msgstr "用量"
@@ -6161,7 +6162,7 @@ msgstr "用浏览器菜单里的「安装应用」或「添加到主屏幕」。
 msgid "User"
 msgstr "用户级"
 
-#: src/features/me-scheduled-tasks.tsx:254
+#: src/features/host-scheduled-tasks.tsx:254
 msgid "User cron tasks"
 msgstr "用户 cron 任务"
 
@@ -6236,7 +6237,7 @@ msgstr "等待类型"
 msgid "Waiting for approval or reply"
 msgstr "等待确认或回复"
 
-#: src/features/console-me.tsx:223
+#: src/features/console-me.tsx:220
 msgid "Waiting for the host"
 msgstr "等电脑确认"
 
@@ -6669,7 +6670,7 @@ msgstr "已复制 WSL 会话接力命令"
 msgid "WSL swap pressure: {pct}% used"
 msgstr "WSL 交换空间压力：已用 {pct}%"
 
-#: src/features/me-scheduled-tasks.tsx:220
+#: src/features/host-scheduled-tasks.tsx:220
 msgid "WSL tasks are unavailable."
 msgstr "暂无法读取 WSL 任务。"
 

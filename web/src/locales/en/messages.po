@@ -420,7 +420,7 @@ msgstr "Agent CLI used to generate titles"
 msgid "Agent concurrency peak"
 msgstr "Agent concurrency peak"
 
-#: src/features/console-me.tsx:249
+#: src/features/console-me.tsx:246
 msgid "Agent defaults"
 msgstr "Agent defaults"
 
@@ -452,7 +452,7 @@ msgstr "Agent turns"
 msgid "Agent unavailable"
 msgstr "Agent unavailable"
 
-#: src/features/console-me.tsx:66
+#: src/features/console-me.tsx:64
 #: src/features/me-agents.tsx:211
 msgid "Agents"
 msgstr "Agents"
@@ -597,16 +597,16 @@ msgstr "API error"
 msgid "API Key · {0}"
 msgstr "API Key · {0}"
 
-#: src/features/console-me.tsx:64
+#: src/features/console-me.tsx:62
 #: src/features/me-app.tsx:36
 msgid "App"
 msgstr "App"
 
-#: src/features/console-me.tsx:63
+#: src/features/console-me.tsx:61
 msgid "Appearance"
 msgstr "Appearance"
 
-#: src/features/me-scheduled-tasks.tsx:282
+#: src/features/host-scheduled-tasks.tsx:282
 msgid "Application schedules"
 msgstr "Application schedules"
 
@@ -647,7 +647,7 @@ msgstr "Approve this device in Device access to manage auto titles."
 msgid "Approve this device in Device access to use host controls."
 msgstr "Approve this device in Device access to use host controls."
 
-#: src/features/me-schedule.tsx:79
+#: src/features/host-schedule.tsx:79
 msgid "Approve this device to manage scheduled reports."
 msgstr "Approve this device to manage scheduled reports."
 
@@ -720,7 +720,7 @@ msgstr "Attached screenshots (kept with ticket)"
 msgid "Attachments"
 msgstr "Attachments"
 
-#: src/features/console-me.tsx:194
+#: src/features/console-me.tsx:191
 #: src/features/me-autotitle.tsx:165
 #: src/features/me-autotitle.tsx:337
 #: src/features/session-statusbar.tsx:93
@@ -757,11 +757,11 @@ msgstr "Auto mode server"
 msgid "Auto off"
 msgstr "Auto off"
 
-#: src/features/console-me.tsx:200
+#: src/features/console-me.tsx:197
 msgid "Auto sends on desktop and tablet keyboards, and breaks lines on phones. Shift+Enter always breaks lines; Ctrl/⌘+Enter always sends."
 msgstr "Auto sends on desktop and tablet keyboards, and breaks lines on phones. Shift+Enter always breaks lines; Ctrl/⌘+Enter always sends."
 
-#: src/features/console-me.tsx:68
+#: src/features/console-me.tsx:66
 msgid "Auto titles"
 msgstr "Auto titles"
 
@@ -777,7 +777,7 @@ msgstr "Auto-title agent CLI"
 msgid "Auto-title settings saved"
 msgstr "Auto-title settings saved"
 
-#: src/features/me-schedule.tsx:128
+#: src/features/host-schedule.tsx:128
 msgid "Automatic refresh"
 msgstr "Automatic refresh"
 
@@ -802,8 +802,8 @@ msgstr "Available on this computer only"
 
 #: src/components/ui/sheet.tsx:124
 #: src/features/console-collab.tsx:115
-#: src/features/console-host.tsx:87
-#: src/features/console-me.tsx:432
+#: src/features/console-host.tsx:96
+#: src/features/console-me.tsx:421
 #: src/features/public-header.tsx:50
 #: src/features/session-worktree-manager.tsx:460
 #: src/features/ticket-header.tsx:81
@@ -844,7 +844,7 @@ msgstr "Background auto-titling"
 msgid "Background tasks"
 msgstr "Background tasks"
 
-#: src/features/console-me.tsx:178
+#: src/features/console-me.tsx:175
 msgid "Bar"
 msgstr "Bar"
 
@@ -864,11 +864,11 @@ msgstr "Binary file changed"
 msgid "Blank switch"
 msgstr "Blank switch"
 
-#: src/features/console-me.tsx:179
+#: src/features/console-me.tsx:176
 msgid "Block"
 msgstr "Block"
 
-#: src/features/console-me.tsx:184
+#: src/features/console-me.tsx:181
 msgid "Block and underscore need Chrome 144 or later; other browsers keep the bar."
 msgstr "Block and underscore need Chrome 144 or later; other browsers keep the bar."
 
@@ -1323,7 +1323,7 @@ msgstr "Connected"
 msgid "Connecting…"
 msgstr "Connecting…"
 
-#: src/features/console-me.tsx:59
+#: src/features/console-me.tsx:57
 msgid "Connection"
 msgstr "Connection"
 
@@ -1700,8 +1700,8 @@ msgstr "Daemon"
 #~ msgid "Daily activity"
 #~ msgstr "Daily activity"
 
-#: src/features/console-me.tsx:166
-#: src/features/console-me.tsx:231
+#: src/features/console-me.tsx:163
+#: src/features/console-me.tsx:228
 #: src/features/console-shared.tsx:394
 msgid "Dark"
 msgstr "Dark"
@@ -1808,11 +1808,11 @@ msgstr "Desktop"
 msgid "Detached"
 msgstr "Detached"
 
-#: src/features/me-schedule.tsx:123
+#: src/features/host-schedule.tsx:123
 msgid "Development habit report"
 msgstr "Development habit report"
 
-#: src/features/console-me.tsx:69
+#: src/features/console-me.tsx:67
 #: src/features/me-habits.tsx:117
 msgid "Development habits"
 msgstr "Development habits"
@@ -1825,13 +1825,13 @@ msgstr "Development habits are unavailable."
 msgid "Device"
 msgstr "Device"
 
-#: src/features/console-me.tsx:60
+#: src/features/console-me.tsx:58
 msgid "Device access"
 msgstr "Device access"
 
 #: src/features/console-diagnostics.tsx:201
 #: src/features/console-diagnostics.tsx:226
-#: src/features/console-me.tsx:368
+#: src/features/console-me.tsx:358
 #: src/features/console-shell.tsx:115
 msgid "Diagnostics"
 msgstr "Diagnostics"
@@ -1976,7 +1976,7 @@ msgstr "Effort"
 msgid "Elapsed {compactMinutes}m {compactRemainder}s"
 msgstr "Elapsed {compactMinutes}m {compactRemainder}s"
 
-#: src/features/me-scheduled-tasks.tsx:177
+#: src/features/host-scheduled-tasks.tsx:177
 msgid "Enable cron task"
 msgstr "Enable cron task"
 
@@ -1984,15 +1984,15 @@ msgstr "Enable cron task"
 msgid "Enable notifications"
 msgstr "Enable notifications"
 
-#: src/features/me-scheduled-tasks.tsx:116
+#: src/features/host-scheduled-tasks.tsx:116
 msgid "Enable timer"
 msgstr "Enable timer"
 
-#: src/features/console-me.tsx:221
+#: src/features/console-me.tsx:218
 msgid "Enabled"
 msgstr "Enabled"
 
-#: src/features/console-me.tsx:220
+#: src/features/console-me.tsx:217
 msgid "Enabled on this computer"
 msgstr "Enabled on this computer"
 
@@ -2031,8 +2031,8 @@ msgstr "Endpoint"
 msgid "Enter"
 msgstr "Enter"
 
-#: src/features/console-me.tsx:188
-#: src/features/console-me.tsx:190
+#: src/features/console-me.tsx:185
+#: src/features/console-me.tsx:187
 msgid "Enter key"
 msgstr "Enter key"
 
@@ -2057,7 +2057,7 @@ msgstr "Esc"
 msgid "Estimated from this machine's past runs, not by the planner."
 msgstr "Estimated from this machine's past runs, not by the planner."
 
-#: src/features/me-schedule.tsx:100
+#: src/features/host-schedule.tsx:100
 msgid "Evening"
 msgstr "Evening"
 
@@ -2133,7 +2133,7 @@ msgid "failed"
 msgstr "failed"
 
 #: src/features/disk-reclaim-control.tsx:133
-#: src/features/me-schedule.tsx:117
+#: src/features/host-schedule.tsx:117
 #: src/features/session-chat-badges.tsx:55
 #: src/features/session-list.tsx:95
 msgid "Failed"
@@ -2159,7 +2159,7 @@ msgstr "Fast"
 msgid "Fast mode enabled"
 msgstr "Fast mode enabled"
 
-#: src/features/me-scheduled-tasks.tsx:314
+#: src/features/host-scheduled-tasks.tsx:314
 msgid "fe1 local schedule is unavailable."
 msgstr "fe1 local schedule is unavailable."
 
@@ -2298,7 +2298,7 @@ msgstr "Full view"
 msgid "Generate a fresh report"
 msgstr "Generate a fresh report"
 
-#: src/features/me-schedule.tsx:212
+#: src/features/host-schedule.tsx:212
 msgid "Generate report now"
 msgstr "Generate report now"
 
@@ -2397,9 +2397,9 @@ msgstr "History"
 msgid "hit {hit}%"
 msgstr "hit {hit}%"
 
-#: src/features/console-host.tsx:109
-#: src/features/console-host.tsx:112
-#: src/features/console-host.tsx:132
+#: src/features/console-host.tsx:118
+#: src/features/console-host.tsx:121
+#: src/features/console-host.tsx:141
 #: src/features/console-shell.tsx:105
 msgid "Host"
 msgstr "Host"
@@ -2432,8 +2432,8 @@ msgstr "Host resource status"
 msgid "Host resource warning"
 msgstr "Host resource warning"
 
-#: src/features/console-host.tsx:27
-#: src/features/console-host.tsx:76
+#: src/features/console-host.tsx:34
+#: src/features/console-host.tsx:84
 msgid "Host resources"
 msgstr "Host resources"
 
@@ -2441,8 +2441,8 @@ msgstr "Host resources"
 msgid "Host signals"
 msgstr "Host signals"
 
-#: src/features/console-host.tsx:30
-#: src/features/console-host.tsx:78
+#: src/features/console-host.tsx:38
+#: src/features/console-host.tsx:87
 msgid "Host status"
 msgstr "Host status"
 
@@ -2451,7 +2451,7 @@ msgstr "Host status"
 msgid "Host unreachable right now"
 msgstr "Host unreachable right now"
 
-#: src/features/console-me.tsx:114
+#: src/features/console-me.tsx:111
 msgid "Host up since"
 msgstr "Host up since"
 
@@ -2463,7 +2463,7 @@ msgstr "Host up since"
 msgid "Host volume used"
 msgstr "Host volume used"
 
-#: src/features/console-me.tsx:345
+#: src/features/console-me.tsx:335
 #: src/features/landing-page.tsx:70
 #: src/features/landing-page.tsx:154
 #: src/features/public-header.tsx:87
@@ -2573,7 +2573,7 @@ msgstr "Install WezDeck"
 msgid "Installed"
 msgstr "Installed"
 
-#: src/features/me-scheduled-tasks.tsx:257
+#: src/features/host-scheduled-tasks.tsx:257
 msgid "Installed crontab differs from the machine source file. Editing is paused."
 msgstr "Installed crontab differs from the machine source file. Editing is paused."
 
@@ -2601,7 +2601,7 @@ msgstr "Integration verification failed"
 msgid "Integration verification passed and awaits delivery confirmation."
 msgstr "Integration verification passed and awaits delivery confirmation."
 
-#: src/features/console-me.tsx:65
+#: src/features/console-me.tsx:63
 msgid "Interaction debugging"
 msgstr "Interaction debugging"
 
@@ -2675,8 +2675,8 @@ msgstr "LAN"
 msgid "Lands on {where}; nothing is pushed and no MR is opened"
 msgstr "Lands on {where}; nothing is pushed and no MR is opened"
 
-#: src/features/console-me.tsx:139
-#: src/features/console-me.tsx:141
+#: src/features/console-me.tsx:136
+#: src/features/console-me.tsx:138
 #: src/features/console-shared.tsx:412
 #: src/features/console-shared.tsx:414
 msgid "Language"
@@ -2686,8 +2686,8 @@ msgstr "Language"
 msgid "Large diff was capped for mobile viewing."
 msgstr "Large diff was capped for mobile viewing."
 
-#: src/features/me-scheduled-tasks.tsx:107
-#: src/features/me-scheduled-tasks.tsx:300
+#: src/features/host-scheduled-tasks.tsx:107
+#: src/features/host-scheduled-tasks.tsx:300
 msgid "Last"
 msgstr "Last"
 
@@ -2699,11 +2699,11 @@ msgstr "last {lastSeen}"
 msgid "Last 14 days"
 msgstr "Last 14 days"
 
-#: src/features/console-me.tsx:121
+#: src/features/console-me.tsx:118
 msgid "Last direct attempt"
 msgstr "Last direct attempt"
 
-#: src/features/me-schedule.tsx:234
+#: src/features/host-schedule.tsx:234
 msgid "Last result"
 msgstr "Last result"
 
@@ -2713,7 +2713,7 @@ msgstr "Last result"
 msgid "Last sample"
 msgstr "Last sample"
 
-#: src/features/me-schedule.tsx:228
+#: src/features/host-schedule.tsx:228
 msgid "Last trigger"
 msgstr "Last trigger"
 
@@ -2738,7 +2738,7 @@ msgstr "Latest OPPO connection"
 msgid "Latest output"
 msgstr "Latest output"
 
-#: src/features/me-schedule.tsx:220
+#: src/features/host-schedule.tsx:220
 msgid "Latest run"
 msgstr "Latest run"
 
@@ -2767,8 +2767,8 @@ msgstr "Level"
 msgid "Level with upstream."
 msgstr "Level with upstream."
 
-#: src/features/console-me.tsx:165
-#: src/features/console-me.tsx:231
+#: src/features/console-me.tsx:162
+#: src/features/console-me.tsx:228
 #: src/features/console-shared.tsx:393
 msgid "Light"
 msgstr "Light"
@@ -2840,7 +2840,7 @@ msgstr "Loading original…"
 msgid "Loading report…"
 msgstr "Loading report…"
 
-#: src/features/me-schedule.tsx:85
+#: src/features/host-schedule.tsx:85
 msgid "Loading scheduled tasks…"
 msgstr "Loading scheduled tasks…"
 
@@ -2848,7 +2848,7 @@ msgstr "Loading scheduled tasks…"
 msgid "Loading windows…"
 msgstr "Loading windows…"
 
-#: src/features/me-scheduled-tasks.tsx:218
+#: src/features/host-scheduled-tasks.tsx:218
 msgid "Loading WSL tasks…"
 msgstr "Loading WSL tasks…"
 
@@ -3046,7 +3046,7 @@ msgstr "Messages"
 msgid "Metrics window"
 msgstr "Metrics window"
 
-#: src/features/me-schedule.tsx:99
+#: src/features/host-schedule.tsx:99
 msgid "Midday"
 msgstr "Midday"
 
@@ -3060,7 +3060,7 @@ msgstr "Minimum duration"
 msgid "Mobile"
 msgstr "Mobile"
 
-#: src/features/console-me.tsx:84
+#: src/features/console-me.tsx:81
 msgid "Mode"
 msgstr "Mode"
 
@@ -3088,7 +3088,7 @@ msgstr "Modified"
 msgid "More files changed than listed here."
 msgstr "More files changed than listed here."
 
-#: src/features/me-schedule.tsx:98
+#: src/features/host-schedule.tsx:98
 msgid "Morning"
 msgstr "Morning"
 
@@ -3226,12 +3226,12 @@ msgstr "New version available"
 msgid "New version ready, reload to use it"
 msgstr "New version ready, reload to use it"
 
-#: src/features/console-me.tsx:195
+#: src/features/console-me.tsx:192
 msgid "Newline"
 msgstr "Newline"
 
-#: src/features/me-scheduled-tasks.tsx:104
-#: src/features/me-scheduled-tasks.tsx:304
+#: src/features/host-scheduled-tasks.tsx:104
+#: src/features/host-scheduled-tasks.tsx:304
 msgid "Next"
 msgstr "Next"
 
@@ -3255,7 +3255,7 @@ msgstr "Next finished session"
 msgid "Next image"
 msgstr "Next image"
 
-#: src/features/me-schedule.tsx:222
+#: src/features/host-schedule.tsx:222
 msgid "Next scheduled run"
 msgstr "Next scheduled run"
 
@@ -3490,7 +3490,7 @@ msgstr "Not installed"
 msgid "Not on this Runtime"
 msgstr "Not on this Runtime"
 
-#: src/features/console-me.tsx:284
+#: src/features/console-me.tsx:274
 msgid "Not paired"
 msgstr "Not paired"
 
@@ -3542,7 +3542,7 @@ msgstr "Nothing matches"
 msgid "Notification permission is blocked in browser settings. Re-enable notifications for this site to subscribe."
 msgstr "Notification permission is blocked in browser settings. Re-enable notifications for this site to subscribe."
 
-#: src/features/console-me.tsx:61
+#: src/features/console-me.tsx:59
 msgid "Notifications"
 msgstr "Notifications"
 
@@ -3582,13 +3582,13 @@ msgstr "Observed status days"
 msgid "Observed VHDX reduction {observedGiB} GiB"
 msgstr "Observed VHDX reduction {observedGiB} GiB"
 
-#: src/features/console-me.tsx:225
+#: src/features/console-me.tsx:222
+#: src/features/host-schedule.tsx:148
+#: src/features/host-scheduled-tasks.tsx:123
+#: src/features/host-scheduled-tasks.tsx:182
 #: src/features/me-autotitle.tsx:115
 #: src/features/me-autotitle.tsx:370
 #: src/features/me-notifications.tsx:45
-#: src/features/me-schedule.tsx:148
-#: src/features/me-scheduled-tasks.tsx:123
-#: src/features/me-scheduled-tasks.tsx:182
 msgid "Off"
 msgstr "Off"
 
@@ -3604,12 +3604,12 @@ msgstr "Offline"
 msgid "Offline, try again later"
 msgstr "Offline, try again later"
 
+#: src/features/host-schedule.tsx:148
+#: src/features/host-scheduled-tasks.tsx:123
+#: src/features/host-scheduled-tasks.tsx:182
 #: src/features/me-autotitle.tsx:117
 #: src/features/me-autotitle.tsx:369
 #: src/features/me-notifications.tsx:44
-#: src/features/me-schedule.tsx:148
-#: src/features/me-scheduled-tasks.tsx:123
-#: src/features/me-scheduled-tasks.tsx:182
 msgid "On"
 msgstr "On"
 
@@ -3766,7 +3766,7 @@ msgstr "Original request"
 msgid "Other"
 msgstr "Other"
 
-#: src/features/me-scheduled-tasks.tsx:226
+#: src/features/host-scheduled-tasks.tsx:226
 msgid "Other user timers"
 msgstr "Other user timers"
 
@@ -3826,7 +3826,7 @@ msgstr "Pair first"
 msgid "Pair this device with your host first to enable remote push notifications."
 msgstr "Pair this device with your host first to enable remote push notifications."
 
-#: src/features/console-me.tsx:97
+#: src/features/console-me.tsx:94
 msgid "Pairing command"
 msgstr "Pairing command"
 
@@ -3910,7 +3910,7 @@ msgstr "Permission prompts, Ask questions, and plan approvals."
 msgid "Phase"
 msgstr "Phase"
 
-#: src/features/console-me.tsx:90
+#: src/features/console-me.tsx:87
 msgid "Phone or tablet"
 msgstr "Phone or tablet"
 
@@ -4055,8 +4055,8 @@ msgstr "Queued messages"
 msgid "Quick AI capture"
 msgstr "Quick AI capture"
 
-#: src/features/console-host.tsx:28
-#: src/features/console-host.tsx:77
+#: src/features/console-host.tsx:35
+#: src/features/console-host.tsx:85
 msgid "Quick controls"
 msgstr "Quick controls"
 
@@ -4181,12 +4181,12 @@ msgstr "Refresh failed"
 msgid "Refresh links"
 msgstr "Refresh links"
 
-#: src/features/me-scheduled-tasks.tsx:231
-#: src/features/me-scheduled-tasks.tsx:232
+#: src/features/host-scheduled-tasks.tsx:231
+#: src/features/host-scheduled-tasks.tsx:232
 msgid "Refresh tasks"
 msgstr "Refresh tasks"
 
-#: src/features/me-schedule.tsx:191
+#: src/features/host-schedule.tsx:191
 msgid "Refresh times saved"
 msgstr "Refresh times saved"
 
@@ -4348,7 +4348,7 @@ msgstr "Repo tickets (t)"
 msgid "Repo tickets & quick ticket"
 msgstr "Repo tickets & quick ticket"
 
-#: src/features/me-schedule.tsx:206
+#: src/features/host-schedule.tsx:206
 msgid "Report generation started"
 msgstr "Report generation started"
 
@@ -4364,7 +4364,7 @@ msgstr "Report refresh is taking longer than expected."
 msgid "Report view"
 msgstr "Report view"
 
-#: src/features/console-me.tsx:67
+#: src/features/console-me.tsx:65
 msgid "Repositories"
 msgstr "Repositories"
 
@@ -4425,7 +4425,7 @@ msgstr "Request access"
 msgid "Request changes"
 msgstr "Request changes"
 
-#: src/features/console-me.tsx:116
+#: src/features/console-me.tsx:113
 msgid "Requests (WebRTC / relay)"
 msgstr "Requests (WebRTC / relay)"
 
@@ -4656,8 +4656,8 @@ msgstr "Run log"
 msgid "Run metrics"
 msgstr "Run metrics"
 
-#: src/features/me-scheduled-tasks.tsx:129
-#: src/features/me-scheduled-tasks.tsx:130
+#: src/features/host-scheduled-tasks.tsx:129
+#: src/features/host-scheduled-tasks.tsx:130
 #: src/features/ticket-quick-form.tsx:128
 msgid "Run now"
 msgstr "Run now"
@@ -4670,7 +4670,7 @@ msgstr "Run started"
 msgid "Run the copied command in Windows PowerShell"
 msgstr "Run the copied command in Windows PowerShell"
 
-#: src/features/console-me.tsx:93
+#: src/features/console-me.tsx:90
 msgid "Run this on the host, then open the link it prints on that device:"
 msgstr "Run this on the host, then open the link it prints on that device:"
 
@@ -4782,7 +4782,7 @@ msgstr "Save"
 msgid "Save availability and note"
 msgstr "Save availability and note"
 
-#: src/features/me-schedule.tsx:197
+#: src/features/host-schedule.tsx:197
 msgid "Save times"
 msgstr "Save times"
 
@@ -4818,27 +4818,28 @@ msgstr "Scan unavailable"
 msgid "Scanning…"
 msgstr "Scanning…"
 
-#: src/features/me-schedule.tsx:69
+#: src/features/host-schedule.tsx:69
 msgid "Schedule change failed"
 msgstr "Schedule change failed"
 
-#: src/features/me-schedule.tsx:142
+#: src/features/host-schedule.tsx:142
 msgid "Schedule enabled"
 msgstr "Schedule enabled"
 
-#: src/features/me-schedule.tsx:143
+#: src/features/host-schedule.tsx:143
 msgid "Schedule paused"
 msgstr "Schedule paused"
 
-#: src/features/me-scheduled-tasks.tsx:206
+#: src/features/host-scheduled-tasks.tsx:206
 msgid "Scheduled task updated"
 msgstr "Scheduled task updated"
 
-#: src/features/console-me.tsx:70
+#: src/features/console-host.tsx:36
+#: src/features/console-host.tsx:86
 msgid "Scheduled tasks"
 msgstr "Scheduled tasks"
 
-#: src/features/me-schedule.tsx:91
+#: src/features/host-schedule.tsx:91
 msgid "Scheduled tasks are unavailable."
 msgstr "Scheduled tasks are unavailable."
 
@@ -4930,7 +4931,7 @@ msgid "Select sample time"
 msgstr "Select sample time"
 
 #: src/features/console-keys.tsx:104
-#: src/features/console-me.tsx:196
+#: src/features/console-me.tsx:193
 #: src/features/message-composer.tsx:457
 #: src/features/message-composer.tsx:459
 #: src/features/ticket-manager-panel.tsx:132
@@ -5110,9 +5111,9 @@ msgid "Sessions come over the remote link, and this device is not paired yet. On
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 
 #: src/features/console-diagnostics.tsx:224
-#: src/features/console-me.tsx:468
-#: src/features/console-me.tsx:472
-#: src/features/console-me.tsx:496
+#: src/features/console-me.tsx:456
+#: src/features/console-me.tsx:460
+#: src/features/console-me.tsx:484
 #: src/features/console-shell.tsx:122
 msgid "Settings"
 msgstr "Settings"
@@ -5174,7 +5175,7 @@ msgstr "Showing the first 256 KB of this file."
 msgid "showing the last copy"
 msgstr "showing the last copy"
 
-#: src/features/me-schedule.tsx:131
+#: src/features/host-schedule.tsx:131
 msgid "Singapore time"
 msgstr "Singapore time"
 
@@ -5382,7 +5383,7 @@ msgstr "submitted"
 msgid "Submitting your answer…"
 msgstr "Submitting your answer…"
 
-#: src/features/me-schedule.tsx:115
+#: src/features/host-schedule.tsx:115
 msgid "Succeeded"
 msgstr "Succeeded"
 
@@ -5457,8 +5458,8 @@ msgstr "Synced {time}"
 msgid "Syncing · last synced {time}"
 msgstr "Syncing · last synced {time}"
 
-#: src/features/console-me.tsx:164
-#: src/features/console-me.tsx:231
+#: src/features/console-me.tsx:161
+#: src/features/console-me.tsx:228
 #: src/features/console-shared.tsx:392
 msgid "System"
 msgstr "System"
@@ -5467,7 +5468,7 @@ msgstr "System"
 msgid "System and WSL disk, memory, swap, or sustained CPU load."
 msgstr "System and WSL disk, memory, swap, or sustained CPU load."
 
-#: src/features/console-me.tsx:242
+#: src/features/console-me.tsx:239
 #: src/features/me-agents.tsx:159
 #: src/features/me-agents.tsx:161
 #: src/features/me-repositories.tsx:94
@@ -5489,7 +5490,7 @@ msgstr "System disk"
 msgid "System disk is low: {gib} GiB free"
 msgstr "System disk is low: {gib} GiB free"
 
-#: src/features/me-scheduled-tasks.tsx:319
+#: src/features/host-scheduled-tasks.tsx:319
 msgid "System timers"
 msgstr "System timers"
 
@@ -5534,7 +5535,7 @@ msgstr "Task prompt ({promptCount})"
 msgid "Task timeline"
 msgstr "Task timeline"
 
-#: src/features/me-scheduled-tasks.tsx:211
+#: src/features/host-scheduled-tasks.tsx:211
 msgid "Task update failed"
 msgstr "Task update failed"
 
@@ -5593,8 +5594,8 @@ msgstr "Terminal windows"
 msgid "Test notification sent"
 msgstr "Test notification sent"
 
-#: src/features/console-me.tsx:172
-#: src/features/console-me.tsx:174
+#: src/features/console-me.tsx:169
+#: src/features/console-me.tsx:171
 msgid "Text caret"
 msgstr "Text caret"
 
@@ -5637,7 +5638,7 @@ msgstr "The contract or behaviour you expect — the target checks this first"
 msgid "The foreground app is not WezTerm, so Runtime is holding the last WezTerm sample."
 msgstr "The foreground app is not WezTerm, so Runtime is holding the last WezTerm sample."
 
-#: src/features/me-schedule.tsx:153
+#: src/features/host-schedule.tsx:153
 msgid "The habit snapshot timer is not installed on this host."
 msgstr "The habit snapshot timer is not installed on this host."
 
@@ -5682,8 +5683,8 @@ msgstr "The text after the command becomes the new session's name (\"{name}\"), 
 #~ msgid "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
 #~ msgstr "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
 
-#: src/features/console-me.tsx:158
-#: src/features/console-me.tsx:160
+#: src/features/console-me.tsx:155
+#: src/features/console-me.tsx:157
 #: src/features/console-shared.tsx:385
 #: src/features/console-shared.tsx:387
 msgid "Theme"
@@ -5706,17 +5707,17 @@ msgstr "This browser"
 msgid "This browser does not support Web Push notifications."
 msgstr "This browser does not support Web Push notifications."
 
-#: src/features/console-me.tsx:282
+#: src/features/console-me.tsx:272
 #: src/features/console-shell.tsx:359
 #: src/features/me-input-metrics.tsx:123
 msgid "This computer"
 msgstr "This computer"
 
-#: src/features/console-me.tsx:84
+#: src/features/console-me.tsx:81
 msgid "This computer (local Runtime)"
 msgstr "This computer (local Runtime)"
 
-#: src/features/console-me.tsx:86
+#: src/features/console-me.tsx:83
 msgid "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
 msgstr "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
 
@@ -5734,7 +5735,7 @@ msgstr "This device"
 msgid "This device is not approved yet (Settings › Device access)."
 msgstr "This device is not approved yet (Settings › Device access)."
 
-#: src/features/console-me.tsx:108
+#: src/features/console-me.tsx:105
 msgid "This device is not paired. On the host run scripts/dev/install-remote-relay.sh --pair and scan the code."
 msgstr "This device is not paired. On the host run scripts/dev/install-remote-relay.sh --pair and scan the code."
 
@@ -6061,7 +6062,7 @@ msgstr "Unavailable agents ({disabledCount})"
 msgid "Unconfirmed ({unsettledCount})"
 msgstr "Unconfirmed ({unsettledCount})"
 
-#: src/features/console-me.tsx:180
+#: src/features/console-me.tsx:177
 msgid "Underscore"
 msgstr "Underscore"
 
@@ -6139,7 +6140,7 @@ msgstr "Uploading {step}/{total}…"
 msgid "Uptime"
 msgstr "Uptime"
 
-#: src/features/console-me.tsx:62
+#: src/features/console-me.tsx:60
 #: src/features/session-info.tsx:57
 msgid "Usage"
 msgstr "Usage"
@@ -6161,7 +6162,7 @@ msgstr "Use the browser menu: “Install app” / “Add to Home screen”."
 msgid "User"
 msgstr "User"
 
-#: src/features/me-scheduled-tasks.tsx:254
+#: src/features/host-scheduled-tasks.tsx:254
 msgid "User cron tasks"
 msgstr "User cron tasks"
 
@@ -6236,7 +6237,7 @@ msgstr "Waiting for"
 msgid "Waiting for approval or reply"
 msgstr "Waiting for approval or reply"
 
-#: src/features/console-me.tsx:223
+#: src/features/console-me.tsx:220
 msgid "Waiting for the host"
 msgstr "Waiting for the host"
 
@@ -6669,7 +6670,7 @@ msgstr "WSL session relay command copied"
 msgid "WSL swap pressure: {pct}% used"
 msgstr "WSL swap pressure: {pct}% used"
 
-#: src/features/me-scheduled-tasks.tsx:220
+#: src/features/host-scheduled-tasks.tsx:220
 msgid "WSL tasks are unavailable."
 msgstr "WSL tasks are unavailable."
 

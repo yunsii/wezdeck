@@ -13,7 +13,7 @@ import { useLocale } from '#/lib/locale-context'
 import { hostRead, hostWrite } from '#/lib/runtime-client'
 import { useConsoleMode } from './console-mode'
 import { useDeviceState } from './device-state'
-import { ScheduledTasksPanel } from './me-scheduled-tasks'
+import { ScheduledTasksPanel } from './host-scheduled-tasks'
 
 const scheduleSchema = z.object({
   installed: z.boolean(),
