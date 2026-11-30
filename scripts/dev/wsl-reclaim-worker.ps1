@@ -66,6 +66,33 @@ function Invoke-Wsl([string[]]$Arguments) {
     $ErrorActionPreference = $previous
   }
 }
+function Read-WebSessionList {
+  $base = 'http://127.0.0.1:35791/api/v1'
+  $health = Invoke-RestMethod "$base/health" -TimeoutSec 4
+  if ($health.ready -ne $true) { throw 'Windows Runtime not ready' }
+  $list = Invoke-RestMethod "$base/remote/sessions" -TimeoutSec 8
+  if ($list.ok -ne $true -or $null -eq $list.sessions) { throw 'Web session list unavailable' }
+  $ordinary = @($list.sessions | Where-Object { $_ -and -not $_.pinned_at })
+  return $ordinary.Count
+}
+function Test-Recovery {
+  $verify = Invoke-Wsl @('--distribution', $Distro, '--user', $WslUser, '--exec', '/bin/bash', $VerifyScript, $WebOrigin)
+  $status.verify_output = $verify.Output
+  $status.verify_exit = $verify.Exit
+  if ($verify.Exit -ne 0) { return $false }
+  try {
+    $status.web_sessions_ordinary = Read-WebSessionList
+    if ($status.web_sessions_before -gt 0 -and $status.web_sessions_ordinary -eq 0) {
+      throw 'Web session list lost all ordinary sessions'
+    }
+  } catch {
+    $status.verify_output += "`nweb_sessions=failed: $($_.Exception.Message)"
+    $status.verify_exit = 1
+    return $false
+  }
+  $status.verify_output += "`nweb_sessions=ok ordinary=$($status.web_sessions_ordinary)"
+  return $true
+}
 if ($PreflightOnly) {
   Assert-Preflight
   if ($TrimGuest) {
@@ -98,16 +125,18 @@ try {
   }
   if ($Simulate) {
     $status.phase = 'verifying'; Publish
-    $verify = Invoke-Wsl @('--distribution', $Distro, '--user', $WslUser, '--exec', '/bin/bash', $VerifyScript, $WebOrigin)
-    $status.verify_output = $verify.Output
-    $status.verify_exit = $verify.Exit
-    if ($verify.Exit -ne 0) { throw 'smoke verification failed' }
+    if (-not (Test-Recovery)) { throw 'smoke verification failed' }
     $status.after_free_bytes = (Get-PSDrive -Name $drive).Free
     $status.after_vhdx_bytes = (Get-Item -LiteralPath $Vhdx).Length
     $status.reclaimed_bytes = $status.after_free_bytes - $status.before_free_bytes
     $status.vhdx_reduced_bytes = $status.before_vhdx_bytes - $status.after_vhdx_bytes
     $status.phase = 'complete'; Publish
     exit 0
+  }
+  try {
+    $status.web_sessions_before = Read-WebSessionList
+  } catch {
+    $status.web_sessions_before_error = $_.Exception.Message
   }
   # Give the caller time to print the handoff result and exit WSL.
   Start-Sleep -Seconds 5
@@ -158,11 +187,9 @@ try {
   $deadline = (Get-Date).AddMinutes(4)
   do {
     Start-Sleep -Seconds 5
-    $verify = Invoke-Wsl @('--distribution', $Distro, '--user', $WslUser, '--exec', '/bin/bash', $VerifyScript, $WebOrigin)
-  } until ($verify.Exit -eq 0 -or (Get-Date) -ge $deadline)
-  $status.verify_output = $verify.Output
-  $status.verify_exit = $verify.Exit
-  if ($verify.Exit -ne 0) { throw 'WSL services or web relay did not recover within 4 minutes' }
+    $healthy = Test-Recovery
+  } until ($healthy -or (Get-Date) -ge $deadline)
+  if (-not $healthy) { throw 'WSL services or Web session list did not recover within 4 minutes' }
   $status.keepalive_state = (Get-ScheduledTask -TaskName $KeepaliveTask).State.ToString()
   if ($status.keepalive_state -ne 'Running') { throw 'WSL keepalive task did not remain running' }
   $status.phase = 'complete'; Publish

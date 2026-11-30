@@ -11,11 +11,15 @@ install the per-user Runtime startup task after the first runtime sync:
 scripts/dev/install-headless-runtime-startup.sh
 ```
 
-It starts the installed Runtime and keeps the current WSL distribution
-running at user login. The existing `WezDeck WSL Keepalive` task is reused.
-WSL recovery does not relaunch the optional full WezTerm GUI.
-Check both tasks with `Get-ScheduledTask -TaskName 'WezDeck*'` and the
-local Runtime at `http://127.0.0.1:35791/api/v1/health`.
+The Runtime task checks once per minute in the signed-in user's Windows
+session. It starts the existing `WezDeck WSL Keepalive` task when it has
+stopped and repairs an unavailable local Runtime. It pauses during active
+disk compaction and honors the Windows-side
+[`wsl-heal/suppress-until` maintenance window](development-environment-troubleshooting.md#wsl-upgrade-heal-host-runtime).
+Use that window before intentionally leaving WSL stopped.
+Check task state and last result with `Get-ScheduledTask -TaskName 'WezDeck*'`
+and `Get-ScheduledTaskInfo`. Check the local Runtime at
+`http://127.0.0.1:35791/api/v1/health`.
 
 For development-habit snapshots, run `scripts/dev/install-habit-snapshot.sh`
 from WSL. Its user timer refreshes at 09:00, 12:30 and 18:30 Singapore time,

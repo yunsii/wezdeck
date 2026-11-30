@@ -17,10 +17,15 @@ restore_unit() {
 Description=WezDeck: restore managed tmux sessions after WSL startup
 Documentation=file://$REPO_ROOT/docs/workspaces.md
 ConditionVirtualization=wsl
-Before=wezdeck-relay.service
+StartLimitIntervalSec=15min
+StartLimitBurst=3
 
 [Service]
 Type=oneshot
+# Keep the tmux server and its panes alive after the restore command exits.
+RemainAfterExit=yes
+Restart=on-failure
+RestartSec=10s
 Environment=PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin
 ExecStart=/usr/bin/bash $PERSIST restore
 TimeoutStartSec=3min
@@ -36,6 +41,9 @@ save_unit() {
 Description=WezDeck: snapshot managed tmux sessions
 Documentation=file://$REPO_ROOT/docs/workspaces.md
 ConditionVirtualization=wsl
+# Preserve the pre-boot snapshot during a failed or incomplete restore.
+Requisite=$RESTORE_UNIT
+After=$RESTORE_UNIT
 
 [Service]
 Type=oneshot
@@ -76,7 +84,8 @@ case "$MODE" in
     exit 0
     ;;
   --uninstall)
-    systemctl --user disable --now "$TIMER_UNIT" "$RESTORE_UNIT" 2>/dev/null || true
+    systemctl --user disable --now "$TIMER_UNIT" 2>/dev/null || true
+    systemctl --user disable "$RESTORE_UNIT" 2>/dev/null || true
     rm -f "$UNIT_DIR/$RESTORE_UNIT" "$UNIT_DIR/$SAVE_UNIT" "$UNIT_DIR/$TIMER_UNIT"
     systemctl --user daemon-reload
     exit 0
@@ -92,7 +101,6 @@ save_unit > "$UNIT_DIR/$SAVE_UNIT"
 timer_unit > "$UNIT_DIR/$TIMER_UNIT"
 chmod 0644 "$UNIT_DIR/$RESTORE_UNIT" "$UNIT_DIR/$SAVE_UNIT" "$UNIT_DIR/$TIMER_UNIT"
 systemctl --user daemon-reload
-bash "$PERSIST" save
 systemctl --user enable "$RESTORE_UNIT" "$TIMER_UNIT"
-systemctl --user start "$TIMER_UNIT"
-printf 'tmux session persistence installed; next WSL user-manager start restores the snapshot\n'
+systemctl --user start --no-block "$RESTORE_UNIT" "$TIMER_UNIT"
+printf 'tmux session persistence installed; restore and snapshot timer queued\n'

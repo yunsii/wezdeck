@@ -50,7 +50,9 @@ The script clears only the Go build cache, snapshots tmux, runs `sudo fstrim`, a
 hands compaction to a Windows PowerShell worker. The worker checks that the
 VHDX matches the distro's Windows registry path before WSL stops, then
 compacts, starts `WezDeck WSL Keepalive`, and waits for the tmux restore,
-systemd relay and authenticated `/relay/health` host connection. Its progress
+systemd relay, authenticated `/relay/health` host connection, Windows Runtime
+and the Web session-list response. If ordinary sessions were listed before
+compaction, verification also requires at least one ordinary session afterward. Its progress
 and before/after byte counts stay on NTFS at
 `%LOCALAPPDATA%\wezterm-runtime\state\disk-reclaim\status.json`, readable
 after WSL restarts. `scripts/dev/wsl-reclaim-restart.sh --status` reads it:
