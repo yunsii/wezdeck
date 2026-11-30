@@ -91,7 +91,7 @@ selection never changes row height (±4 px before), and `SessionSubRow` computes
 its `compact` mode from the raw saved draft rather than `visibleDraft` so an
 empty idle sub-row with a draft never collapses its second line (±13.5 px
 before). List rows and wide-shell chrome use integer multiple-of-8 dimensions (`72 px`
-left rail, `32 px` bottom status bar, fixed `h-20` 80 px session rows (including the tag slot),
+left rail, `32 px` bottom status bar, fixed `h-20` 80 px session rows (two centered lines without tags; three with tags),
 `h-8` 32 px repo headings, `56 px` inset-shadow split head) so neither `.vt-split-list`
  nor `.list-row` transitions land on half-pixel boundaries at 1.25x or 2.625x DPR
 (e.g. a `68 px` rail sits at `178.5` physical px on a 2.625x tablet and caused

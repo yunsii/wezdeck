@@ -221,9 +221,14 @@ export function SessionTagsInline({ tags }: { tags?: string[] }) {
 }
 
 export function SessionTagsSlot({ tags }: { tags?: string[] }) {
+  if (!tags?.length) return null
   return (
     <span className="flex h-[22px] min-w-0 items-center">
       <SessionTagsInline tags={tags} />
     </span>
   )
+}
+
+export function sessionRowTracks(tags?: ReadonlyArray<string>) {
+  return tags?.length ? 'grid-rows-[24px_20px_22px]' : 'grid-rows-[24px_20px]'
 }

@@ -20,12 +20,36 @@ const tagLayout = (row: Locator, previewTestId: string) =>
     }
   }, previewTestId)
 
+const rowTextBalance = (row: Locator) =>
+  row.evaluate((link) => {
+    const box = link.getBoundingClientRect()
+    const grid = link.querySelector(':scope > span.grid')!
+    const title = grid.children[0].getBoundingClientRect()
+    const preview = grid.children[1].getBoundingClientRect()
+    const avatar = link.querySelector('[data-testid="agent-avatar"]')!
+    return {
+      height: box.height,
+      top: title.top - box.top,
+      bottom: box.bottom - preview.bottom,
+      avatar: avatar.getBoundingClientRect().width,
+    }
+  })
+
 async function checkTagRowStability(
   page: Page,
   row: Locator,
   tags: Map<string, string[]>,
 ) {
   await page.setViewportSize({ width: 320, height: 850 })
+  for (const [id, size] of [
+    ['second', 48],
+    ['other', 56],
+  ] as const) {
+    const balance = await rowTextBalance(page.locator(`[data-session="${id}"]`))
+    expect(balance.height).toBe(80)
+    expect(balance.avatar).toBe(size)
+    expect(Math.abs(balance.top - balance.bottom)).toBeLessThanOrEqual(1)
+  }
   const geometry = () =>
     row.evaluate((link) => {
       const box = link.getBoundingClientRect()
@@ -51,7 +75,7 @@ async function checkTagRowStability(
   }
   const baseline = await geometry()
   expect(baseline.height).toBe(80)
-  expect(baseline.avatarWidth).toBe(40)
+  expect(baseline.avatarWidth).toBe(48)
   await save(['待验证', '阻塞', '已完成'])
   await expect.poll(() => tags.get('first')).toEqual(['待跟进'])
   await row.getByText('待跟进').waitFor()
@@ -63,7 +87,14 @@ async function checkTagRowStability(
   await save(['待跟进'])
   await expect.poll(() => tags.get('first')).toEqual([])
   await expect.poll(() => row.getByTestId('session-user-tags').count()).toBe(0)
-  expect(await geometry()).toEqual(baseline)
+  const withoutTag = await geometry()
+  expect(withoutTag.height).toBe(baseline.height)
+  expect(withoutTag.siblingTop).toBe(baseline.siblingTop)
+  expect(withoutTag.avatarWidth).toBe(baseline.avatarWidth)
+  expect(withoutTag.titleTop).toBeGreaterThan(baseline.titleTop)
+  expect(withoutTag.previewTop).toBeGreaterThan(baseline.previewTop)
+  const balance = await rowTextBalance(row)
+  expect(Math.abs(balance.top - balance.bottom)).toBeLessThanOrEqual(1)
   await save([], '待跟进')
   await expect.poll(() => tags.get('first')).toEqual(['待跟进'])
   await row.getByText('待跟进').waitFor()
@@ -238,7 +269,7 @@ it('pins one grouped session inside its own repository and restores it on unpin'
         .querySelector('[data-testid="agent-avatar"]')
         ?.getBoundingClientRect().width,
     }))
-    expect(pinnedSize).toEqual({ row: 80, avatar: 48 })
+    expect(pinnedSize).toEqual({ row: 80, avatar: 56 })
     expect(await tagLayout(first, 'chat-preview')).toEqual({
       belowPreview: true,
       tagFits: true,
@@ -251,6 +282,14 @@ it('pins one grouped session inside its own repository and restores it on unpin'
       .poll(() => section.getByTestId('chat-group-pinned').textContent())
       .toBe('1')
     await section.getByTestId('chat-group-toggle').click()
+    const groupBalance = await rowTextBalance(
+      section.getByTestId('chat-group-toggle'),
+    )
+    expect(groupBalance.height).toBe(80)
+    expect(groupBalance.avatar).toBe(56)
+    expect(
+      Math.abs(groupBalance.top - groupBalance.bottom),
+    ).toBeLessThanOrEqual(1)
     expect(await section.getByTestId('chat-group-pinned').textContent()).toBe(
       '1',
     )

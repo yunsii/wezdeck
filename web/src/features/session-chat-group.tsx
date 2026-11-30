@@ -22,7 +22,9 @@ import { cn } from '#/lib/utils'
 import { AgentAvatar, agentLabel } from './agent-avatar'
 import {
   DraftPill,
+  SessionSubRowPreview,
   UnreadBadge,
+  statusToneClass,
   useSubRowStatusLabel,
 } from './session-chat-badges'
 import { useUnavailableProfile } from './agent-profiles'
@@ -37,7 +39,7 @@ import { useDeleteSession } from './session-delete'
 import { useSessionDeletePending } from './session-delete-state'
 import { useDeviceState } from './device-state'
 import { clearable, useClearSession } from './session-clear'
-import type { ChatTone, SessionChat } from './session-chats'
+import type { SessionChat } from './session-chats'
 import { chatTone } from './session-chats'
 import { useChatCollapsed } from './session-collapse'
 import { openSessionRowMenu, SessionRowManageItems } from './session-pin'
@@ -46,20 +48,11 @@ import { hasEditableGroupName } from './session-order'
 import { useGroupNameEditor } from './session-purpose'
 import { pinGroupLabel, SessionGroupPinCount } from './session-group-pin-count'
 import { SwipeActions } from './session-row-swipe'
-import { SessionTagsSlot } from './session-tags-editor'
+import { SessionTagsSlot, sessionRowTracks } from './session-tags-editor'
 import { SessionSelection } from './session-row-motion'
 
 const menuItemClass =
   'flex cursor-default items-center gap-2 rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-brand-soft'
-
-const statusToneClass = (tone: ChatTone) =>
-  cn(
-    tone === 'waiting' && 'text-brand-waiting',
-    tone === 'done' && 'text-brand-done',
-    tone === 'error' && 'text-brand-error',
-    tone === 'running' && 'text-brand-running',
-    tone === 'idle' && 'text-brand-muted',
-  )
 
 function startSiblingSession(chat: SessionChat, session: SessionCard) {
   requestNewSession({
@@ -69,6 +62,8 @@ function startSiblingSession(chat: SessionChat, session: SessionCard) {
   })
 }
 
+// The compact title follows the saved draft, not selection, so opening the row
+// cannot change its content layout while other rows stay put.
 function SessionSubRow({
   chat,
   session,
@@ -98,10 +93,11 @@ function SessionSubRow({
       ? session.last_reply
       : '') || humanPrompt(session.last_prompt).trim()
   const rawDraft = session.draft?.trim() ?? ''
-  const activeId = selected ? session.id : undefined
-  const draft = visibleDraft(session.id, activeId, rawDraft)
-  // Keep compact independent of `selected`: toggling selection on an empty
-  // idle row with a draft must not collapse its second line and jump rows below.
+  const draft = visibleDraft(
+    session.id,
+    selected ? session.id : undefined,
+    rawDraft,
+  )
   const compact =
     tone === 'idle' && !(title || prompt || rawDraft || session.restart_pending)
   const statusLabel = useSubRowStatusLabel(session, tone)
@@ -160,7 +156,7 @@ function SessionSubRow({
             onFocus={warm}
             onKeyDown={openSessionRowMenu}
             className={cn(
-              'list-row flex h-20 items-center gap-3 pr-3 pl-7 py-1',
+              'list-row flex h-20 items-center gap-2 pr-3 pl-7 py-1',
               selected && 'row-selected',
             )}
           >
@@ -168,11 +164,16 @@ function SessionSubRow({
             <AgentAvatar
               agent={session.agent}
               profile={session.agent_profile}
-              size={40}
+              size={48}
               tone={tone}
               unavailable={unavailable ? (unavailable.note ?? '') : undefined}
             />
-            <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[24px_20px_22px] gap-0.5">
+            <span
+              className={cn(
+                'grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-0.5',
+                sessionRowTracks(session.tags),
+              )}
+            >
               <span className="flex items-baseline justify-between gap-2">
                 <span
                   data-testid="chat-title"
@@ -195,28 +196,13 @@ function SessionSubRow({
                   </span>
                 )}
               </span>
-              {rawDraft || prompt || statusLabel ? (
-                <span
-                  data-testid="session-preview"
-                  data-tone={tone}
-                  className="flex min-h-5 min-w-0 items-center justify-between gap-2 text-caption leading-5 text-brand-muted"
-                >
-                  <span className="flex min-w-0 items-center gap-1.5">
-                    {statusLabel ? (
-                      <span className={cn('shrink-0', statusToneClass(tone))}>
-                        {statusLabel}
-                      </span>
-                    ) : null}
-                    {draft ? <DraftPill /> : null}
-                    {prompt ? <span className="truncate">{prompt}</span> : null}
-                  </span>
-                  {needsAttention(session) ? (
-                    <UnreadBadge tone={tone} n={1} />
-                  ) : null}
-                </span>
-              ) : (
-                <span aria-hidden className="h-5" />
-              )}
+              <SessionSubRowPreview
+                tone={tone}
+                statusLabel={statusLabel}
+                draft={draft}
+                prompt={prompt}
+                unread={needsAttention(session)}
+              />
               <SessionTagsSlot tags={session.tags} />
             </span>
           </Link>
@@ -341,18 +327,23 @@ export function ChatGroupRow({
       title={t`Expand sessions`}
       aria-label={groupAriaLabel}
       onClick={toggle}
-      className="list-row flex h-20 w-full min-w-0 select-none items-center gap-3 px-3 py-1 text-left"
+      className="list-row flex h-20 w-full min-w-0 select-none items-center gap-2 px-3 py-1 text-left"
     >
       <AgentAvatar
         agent={chat.focus.agent}
         profile={chat.focus.agent_profile}
-        size={48}
+        size={56}
         tone={focusTone}
         unavailable={
           focusUnavailable ? (focusUnavailable.note ?? '') : undefined
         }
       />
-      <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[24px_20px_22px] gap-0.5">
+      <span
+        className={cn(
+          'grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-0.5',
+          sessionRowTracks(chat.focus.tags),
+        )}
+      >
         <span className="flex items-baseline justify-between gap-2">
           <span className="flex min-w-0 items-center gap-1">
             <ChevronRight

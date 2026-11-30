@@ -1,5 +1,5 @@
 // Single-session workstation row in the unified Telegram-style flat IM list:
-// 40 px brand avatar, title + optional named-workstation hint, clock time on
+// 56 px brand avatar, title + optional named-workstation hint, clock time on
 // line 1, draft + tone-coloured preview + unread count on line 2, with swipe
 // actions and desktop/long-press context menu.
 import { ContextMenu } from '@base-ui/react/context-menu'
@@ -25,7 +25,7 @@ import { useSessionDeletePending } from './session-delete-state'
 import { openSessionRowMenu, SessionRowManageItems } from './session-pin'
 import { requestNewSession } from './session-new'
 import { SwipeActions } from './session-row-swipe'
-import { SessionTagsSlot } from './session-tags-editor'
+import { SessionTagsSlot, sessionRowTracks } from './session-tags-editor'
 import { SessionSelection } from './session-row-motion'
 
 const menuItemClass =
@@ -61,7 +61,6 @@ export function ChatRow({
   const { ask: deleteSession, confirmation } = useDeleteSession()
   const deleting = useSessionDeletePending(row.id)
   const canManage = device.state === 'approved' && Boolean(row.tmux_pane)
-  const copy = () => copyReference(row.id)
   return (
     <SwipeActions
       id={row.id}
@@ -71,7 +70,7 @@ export function ChatRow({
         label: t`Copy reference`,
         className: 'bg-brand-soft text-brand-text',
         testId: 'chat-swipe-copy',
-        onAction: copy,
+        onAction: () => copyReference(row.id),
       }}
       right={
         canClear
@@ -107,7 +106,7 @@ export function ChatRow({
             onFocus={warm}
             onKeyDown={openSessionRowMenu}
             className={cn(
-              'list-row flex h-20 items-center gap-3 px-3 py-1',
+              'list-row flex h-20 items-center gap-2 px-3 py-1',
               selected && 'row-selected',
             )}
           >
@@ -115,11 +114,16 @@ export function ChatRow({
             <AgentAvatar
               agent={row.agent}
               profile={row.agent_profile}
-              size={48}
+              size={56}
               tone={tone}
               unavailable={unavailable ? (unavailable.note ?? '') : undefined}
             />
-            <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[24px_20px_22px] gap-0.5">
+            <span
+              className={cn(
+                'grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-0.5',
+                sessionRowTracks(row.tags),
+              )}
+            >
               <span className="flex items-baseline justify-between gap-2">
                 <span
                   data-testid="chat-title"
@@ -193,7 +197,7 @@ export function ChatRow({
             >
               <ContextMenu.Item
                 data-testid="chat-row-copy-reference"
-                onClick={() => void copy()}
+                onClick={() => void copyReference(row.id)}
                 className={menuItemClass}
               >
                 <Hash size={14} aria-hidden />
