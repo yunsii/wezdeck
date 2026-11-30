@@ -16,14 +16,14 @@ The `status` command verifies the bound user every 15 minutes, including
 before returning a cached result. The Host keeps positive query results in
 memory for 24 hours and empty results for 5 minutes, with no disk cache. The
 `suggest` command reads the query from stdin, searches with `lark-cli` as that
-user, then reads the returned IDs in one batch to choose `en_name` before the
-default `name`. This detail read needs `contact:contact.base:readonly`; a
+user, then reads the returned IDs in one batch. It chooses `en_name`, then a
+Latin nickname, then the default `name`. This detail read needs `contact:contact.base:readonly`; a
 missing scope fails the contact group instead of treating a localized Chinese
 name as English. It returns the chosen name, default name, department and
 email for candidate display; selecting a candidate
 inserts only `@name` into the agent message; it never notifies the person.
 
-The CLI currently requires `--query` and `--user-ids` arguments, so search
-terms and fallback lookup IDs are briefly visible to local process inspection.
+The CLI currently requires `--query` and batch `user_ids` arguments, so search
+terms and lookup IDs are briefly visible to local process inspection.
 Neither command prints them to its structured result or logs them. Run
 `tests/run.sh` with a fake CLI to check the redaction contract.
