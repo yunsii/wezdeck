@@ -92,7 +92,7 @@ func searchSessions(args json.RawMessage) (any, error) {
 		worktreeAlive := map[string]bool{}
 		profiles := map[string]bool{}
 		for _, entry := range entries {
-			if sessionWasClosed(entry.ID) {
+			if sessionWasClosed(entry.ID) && !sessionArchiveAvailable(entry.ID, time.Now()) {
 				continue
 			}
 			alive, checked := worktreeAlive[entry.Cwd]

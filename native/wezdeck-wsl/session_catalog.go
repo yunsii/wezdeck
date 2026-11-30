@@ -161,7 +161,8 @@ func buildCatalog(home string, previous map[string]catalogEntry) map[string]cata
 	}
 	worktrees := map[string]struct{ root, label, worktree string }{}
 	add := func(id, agent, profile, cwd, path, prompt string) {
-		if !sessionIDPattern.MatchString(id) || isPendingSessionID(id) || cwd == "" || sessionWasClosed(id) {
+		if !sessionIDPattern.MatchString(id) || isPendingSessionID(id) || cwd == "" ||
+			(sessionWasClosed(id) && !sessionArchiveAvailable(id, time.Now())) {
 			return
 		}
 		info, err := os.Stat(path)
@@ -282,7 +283,7 @@ func catalogTasks(id, path, agent string, titles map[string]autoTitleEntry) ([]h
 }
 
 func catalogEntryValid(entry catalogEntry) error {
-	if !sessionIDPattern.MatchString(entry.ID) || sessionWasClosed(entry.ID) ||
+	if !sessionIDPattern.MatchString(entry.ID) || (sessionWasClosed(entry.ID) && !sessionArchiveAvailable(entry.ID, time.Now())) ||
 		entry.Path == "" || entry.Cwd == "" || entry.Worktree == "" {
 		return errors.New("session catalog entry is unavailable")
 	}

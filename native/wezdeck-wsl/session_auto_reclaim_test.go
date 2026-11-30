@@ -1,0 +1,60 @@
+package main
+
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func TestArchivedWorktreeCandidatesRequireOwnedExpiredAndUnusedTree(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("WEZDECK_ATTENTION_FILE", filepath.Join(home, "attention.json"))
+	t.Setenv("WEZDECK_ACCESS_LEDGER", filepath.Join(home, "ledger.json"))
+	repo := filepath.Join(home, "repo")
+	tree := filepath.Join(home, "session-test")
+	run := func(args ...string) {
+		t.Helper()
+		if out, err := exec.Command("git", args...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v: %s", args, err, out)
+		}
+	}
+	run("init", "-qb", "main", repo)
+	run("-C", repo, "-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "--allow-empty", "-qm", "base")
+	run("-C", repo, "worktree", "add", "-qb", "dev/session-test", tree)
+	if err := rememberSessionRepo(repo); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now()
+	if err := markSessionArchived("test", repo, tree); err != nil {
+		t.Fatal(err)
+	}
+	entry := catalogEntry{ID: "test", Worktree: tree}
+	catalog := map[string]catalogEntry{"test": entry}
+	expired := now.Add(31 * 24 * time.Hour)
+	if candidates := archivedWorktreeCandidates(expired, catalog); len(candidates) != 0 {
+		t.Fatalf("unmarked tree eligible: %+v", candidates)
+	}
+	if err := markAutoCreatedWorktree(tree, "dev/session-test", now); err != nil {
+		t.Fatal(err)
+	}
+	if candidates := archivedWorktreeCandidates(now, catalog); len(candidates) != 0 {
+		t.Fatalf("recent archive eligible: %+v", candidates)
+	}
+	if candidates := archivedWorktreeCandidates(expired, catalog); candidates[tree] != repo {
+		t.Fatalf("expired owned tree missing: %+v", candidates)
+	}
+	catalog["active"] = catalogEntry{ID: "active", Worktree: tree}
+	if candidates := archivedWorktreeCandidates(expired, catalog); len(candidates) != 0 {
+		t.Fatalf("active conversation tree eligible: %+v", candidates)
+	}
+	delete(catalog, "active")
+	if err := os.Remove(closedSessionMarker("test")); err != nil {
+		t.Fatal(err)
+	}
+	if candidates := archivedWorktreeCandidates(expired, catalog); len(candidates) != 0 {
+		t.Fatalf("tree without archive eligible: %+v", candidates)
+	}
+}

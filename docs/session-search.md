@@ -20,7 +20,8 @@ worktree and open/history state. Opening a result fetches
 `session.search.detail {key}` and presents that historical conversation's
 complete recorded task timeline (or bounded recent requests when no title
 history exists). A running result navigates to its existing page. An archived
-result offers Resume; `session.open {key}` returns a short job handle and
+result offers Resume for 30 days after Web archive, while its transcript and
+worktree still exist. Resuming clears the archive marker. `session.open {key}` returns a short job handle and
 `session.open.job {job}` reports starting/done/failed. The job poll stays on
 the same local/remote transport as the initiating write.
 
@@ -49,7 +50,7 @@ The catalog can be rebuilt from original transcripts and attention state.
 The browser sends an index key, never a filesystem path. Before opening a
 historical result the host rechecks the transcript ID and agent/profile
 root, an existing directory registered as the same Git worktree, the
-explicitly-closed marker and agent availability. If the ID already owns a
+archive expiry (legacy closed markers remain unavailable) and agent availability. If the ID already owns a
 live agent pane, open that page instead of starting another process.
 If an old tmux role tag disagrees with the running agent, a matching real
 process family and pane profile still identify that live conversation.

@@ -222,7 +222,7 @@ export function ChatRow({
                       aria-hidden
                       className="text-brand-error"
                     />
-                    {t`Delete session`}
+                    {t`Archive session`}
                   </ContextMenu.Item>
                 </>
               ) : null}

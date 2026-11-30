@@ -26,7 +26,6 @@ import type { RepoLinksTarget } from './repo-links'
 import { chatTone } from './session-chats'
 import { ClearButton } from './session-clear'
 import { useDeleteSession } from './session-delete'
-import { useSessionDeleteReview } from './session-delete-state'
 import { useFocusKey } from './session-focus'
 import { GitStatusButton } from './session-git'
 import { SessionInfoQuickActions } from './session-info-actions'
@@ -267,7 +266,6 @@ export function SessionInfo({
   const card = sessions.data?.sessions.find((row) => row.id === data.id)
   const { ask: deleteSession, confirmation } = useDeleteSession()
   const device = useDeviceState()
-  const reviewRequired = useSessionDeleteReview(data.id)
   const [linksOpen, setLinksOpen] = useState(false)
   const cwd = metaValue(data, 'cwd')
   const linksTarget = sessionLinksTarget(data, card)
@@ -422,7 +420,7 @@ export function SessionInfo({
                   className="flex min-h-12 w-full items-center gap-2.5 px-3 text-left text-body font-medium text-brand-error transition-colors hover:bg-brand-error/10 active:bg-brand-error/10"
                 >
                   <Trash2 size={16} aria-hidden className="shrink-0" />
-                  <span className="flex-1">{t`Delete session`}</span>
+                  <span className="flex-1">{t`Archive session`}</span>
                   <ChevronRight
                     size={16}
                     aria-hidden
@@ -430,21 +428,6 @@ export function SessionInfo({
                   />
                 </Button>
               </div>
-              {reviewRequired && card ? (
-                <div className="grid gap-2 rounded-xl bg-brand-surface p-3">
-                  <p role="status" className="text-caption text-brand-muted">
-                    {t`This is the last session and the worktree has local changes. Inspect Git status above or return to the conversation and ask the agent to review the changes.`}
-                  </p>
-                  <Button
-                    type="button"
-                    variant="plain"
-                    className="min-h-11 text-brand-error"
-                    onClick={() => deleteSession(card, true, { force: true })}
-                  >
-                    {t`Force delete session and worktree`}
-                  </Button>
-                </div>
-              ) : null}
             </section>
           ) : null}
 

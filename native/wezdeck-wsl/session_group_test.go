@@ -237,7 +237,7 @@ func TestGroupedSessionStartsInSameCheckoutAndDeletesOnlyItsPane(t *testing.T) {
 		t.Fatal("delete accepted without confirmation")
 	}
 	res, err := deleteGroupedSession([]byte(`{"id":"s1","confirm":true}`))
-	if err != nil || res.(map[string]any)["worktree_outcome"] != "primary" {
+	if err != nil || res.(map[string]any)["worktree_outcome"] != "archived" {
 		t.Fatalf("delete: %v, %v", res, err)
 	}
 	if got := tmux("list-panes", "-a", "-F", "#{pane_id}"); !strings.Contains(got, pane) || !strings.Contains(got, debugPane) || len(strings.Fields(got)) != 2 {
@@ -287,31 +287,20 @@ func TestGroupReclaimPreservesLocalFilesAndKeepsBranch(t *testing.T) {
 		t.Fatalf("tmux default shell: %v: %s", err, out)
 	}
 	result, err := deleteGroupedSession([]byte(`{"id":"s1","confirm":true}`))
-	if err != nil || result.(map[string]any)["worktree_outcome"] != "review_required" {
+	if err != nil || result.(map[string]any)["worktree_outcome"] != "archived" {
 		t.Fatalf("normal delete: %v, %v", result, err)
 	}
-	if sessionWasClosed("s1") {
-		t.Fatal("normal delete closed the session before review")
+	if !sessionArchiveAvailable("s1", time.Now()) {
+		t.Fatal("session archive marker missing")
 	}
 	if _, err := os.Stat(localFile); err != nil {
 		t.Fatalf("normal delete touched the worktree: %v", err)
 	}
-	git("-C", tree, "add", "local.txt")
-	git("-C", tree, "-c", "user.email=test@example.com", "-c", "user.name=Test", "commit", "-qm", "undelivered")
-	result, err = deleteGroupedSession([]byte(`{"id":"s1","confirm":true}`))
-	if err != nil || result.(map[string]any)["worktree_outcome"] != "review_required" || result.(map[string]any)["review_reason"] != "undelivered" {
-		out, idleErr := exec.Command(filepath.Join(platform, "scripts/runtime/worktree/worktree-task"), "idle", "--cwd", tree, "--fetch").CombinedOutput()
-		t.Fatalf("undelivered delete: %v, %v; idle: %v %s", result, err, idleErr, out)
+	if _, err := deleteGroupedSession([]byte(`{"id":"s1","confirm":true,"force":true}`)); err == nil {
+		t.Fatal("force delete must be rejected")
 	}
-	if sessionWasClosed("s1") {
-		t.Fatal("undelivered delete closed the session before review")
-	}
-	result, err = deleteGroupedSession([]byte(`{"id":"s1","confirm":true,"force":true}`))
-	if err != nil || result.(map[string]any)["worktree_outcome"] != "removed" {
-		t.Fatalf("force delete: %v, %v", result, err)
-	}
-	if _, err := os.Stat(tree); !os.IsNotExist(err) {
-		t.Fatalf("worktree still exists: %v", err)
+	if _, err := os.Stat(tree); err != nil {
+		t.Fatalf("worktree removed: %v", err)
 	}
 	git("-C", repo, "show-ref", "--verify", "refs/heads/dev/group")
 	if repos := knownRepos(); len(repos) != 1 || repos[0].Root != repo {
@@ -372,12 +361,11 @@ func TestGroupReclaimIgnoresGitignoredArtifacts(t *testing.T) {
 		t.Fatalf("tmux default shell: %v: %s", err, out)
 	}
 	result, err := deleteGroupedSession([]byte(`{"id":"s1","confirm":true}`))
-	if err != nil || result.(map[string]any)["worktree_outcome"] != "removed" {
-		out, idleErr := exec.Command(filepath.Join(platform, "scripts/runtime/worktree/worktree-task"), "idle", "--cwd", tree, "--fetch").CombinedOutput()
-		t.Fatalf("delete with gitignored files: %v, %v; idle: %v %s", result, err, idleErr, out)
+	if err != nil || result.(map[string]any)["worktree_outcome"] != "archived" {
+		t.Fatalf("archive with gitignored files: %v, %v", result, err)
 	}
-	if _, err := os.Stat(tree); !os.IsNotExist(err) {
-		t.Fatalf("worktree still exists: %v", err)
+	if _, err := os.Stat(filepath.Join(tree, "node_modules", "pkg", "index.js")); err != nil {
+		t.Fatalf("ignored file removed: %v", err)
 	}
 }
 
@@ -413,7 +401,7 @@ func TestGroupDeleteKeepsSecondaryShellWithChild(t *testing.T) {
 		t.Fatalf("tmux busy shell: %v: %s", err, out)
 	}
 	result, err := deleteGroupedSession([]byte(`{"id":"s1","confirm":true}`))
-	if err != nil || result.(map[string]any)["worktree_outcome"] != "in_use" {
+	if err != nil || result.(map[string]any)["worktree_outcome"] != "archived" {
 		t.Fatalf("delete with busy shell: %v, %v", result, err)
 	}
 	if _, err := os.Stat(tree); err != nil {

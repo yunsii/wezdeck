@@ -17,8 +17,8 @@ import {
   startSessionLifecycleFrames,
 } from './session-lifecycle-frames'
 
-// Delete confirmation sheet button layout: full-width stacked on phones
-// (destructive action above a bordered Cancel key, >= 44px touch targets) and
+// Archive confirmation sheet button layout: full-width stacked on phones
+// (action above a bordered Cancel key, >= 44px touch targets) and
 // right-aligned side-by-side on desktop dialogs.
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 const token = process.env.WEZDECK_REMOTE_TOKEN || 'dev-client-token'
@@ -164,13 +164,22 @@ function deleteFixture() {
     layoutId,
     liveId,
     dirtyId,
+    dirtyTree,
     getBrowser: () => browser,
   }
 }
 
 describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
-  const { setup, cleanup, tmux, layoutId, liveId, dirtyId, getBrowser } =
-    deleteFixture()
+  const {
+    setup,
+    cleanup,
+    tmux,
+    layoutId,
+    liveId,
+    dirtyId,
+    dirtyTree,
+    getBrowser,
+  } = deleteFixture()
   beforeAll(setup)
   afterAll(cleanup)
 
@@ -201,7 +210,7 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
       .getByTestId('session-tech-details')
       .getByRole('button')
     expect(await techTrigger.getAttribute('aria-expanded')).toBe('false')
-    await info.getByRole('button', { name: '删除会话' }).click()
+    await info.getByRole('button', { name: '归档会话' }).click()
     const sheet = page.getByTestId('session-delete-confirm')
     await sheet.waitFor({ timeout: 15_000 })
     await sheet.evaluate((el) =>
@@ -218,7 +227,7 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
     const page = await context.newPage()
     const sheet = await approveAndOpenDeleteSheet(page)
     const cancel = sheet.getByRole('button', { name: '取消' })
-    const confirm = sheet.getByRole('button', { name: '删除会话' })
+    const confirm = sheet.getByRole('button', { name: '归档会话' })
     const [sheetBox, cancelBox, confirmBox] = await Promise.all([
       sheet.boundingBox(),
       cancel.boundingBox(),
@@ -233,7 +242,7 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
     expect(Math.abs(confirmBox!.x - cancelBox!.x)).toBeLessThanOrEqual(2)
     expect(confirmBox!.height).toBeGreaterThanOrEqual(44)
     expect(cancelBox!.height).toBeGreaterThanOrEqual(44)
-    // destructive action above Cancel on mobile bottom sheets
+    // action above Cancel on mobile bottom sheets
     expect(confirmBox!.y + confirmBox!.height).toBeLessThan(cancelBox!.y)
     const cancelBorder = await cancel.evaluate(
       (el) => getComputedStyle(el).borderTopWidth,
@@ -250,7 +259,7 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
     const page = await context.newPage()
     const sheet = await approveAndOpenDeleteSheet(page)
     const cancel = sheet.getByRole('button', { name: '取消' })
-    const confirm = sheet.getByRole('button', { name: '删除会话' })
+    const confirm = sheet.getByRole('button', { name: '归档会话' })
     const [cancelBox, confirmBox] = await Promise.all([
       cancel.boundingBox(),
       confirm.boundingBox(),
@@ -297,7 +306,7 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
     const sheet = await approveAndOpenDeleteSheet(page, liveId)
     const pane = tmux('display-message', '-p', '-t', 'del2', '#{pane_id}')
     await startSessionLifecycleFrames(page)
-    await sheet.getByRole('button', { name: '删除会话' }).click()
+    await sheet.getByRole('button', { name: '归档会话' }).click()
     await page.waitForURL(`**/console/sessions/${layoutId}`, {
       timeout: 20_000,
     })
@@ -314,7 +323,7 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
     await context.close()
   }, 45_000)
 
-  it('keeps the list in order and shows the review on a dirty worktree', async () => {
+  it('archives a dirty session and preserves its worktree', async () => {
     const context = await getBrowser().newContext({
       ...devices['iPhone 13'],
       locale: 'zh-CN',
@@ -339,18 +348,17 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
       await page
         .getByTestId('chat-row-context-menu')
         .getByRole('menuitem', {
-          name: '删除会话',
+          name: '归档会话',
         })
         .click()
       const sheet = page.getByTestId('session-delete-confirm')
-      await sheet.getByRole('button', { name: '删除会话' }).click()
-      const force = sheet.getByRole('button', { name: '强制删除会话和工作树' })
-      await force.waitFor({ timeout: 8_000 })
-      expect(await rowOrder()).toEqual(before)
-      expect(tmux('has-session', '-t', 'del3')).toBe('')
-      await sheet.getByRole('button', { name: '取消' }).click()
-      await sheet.waitFor({ state: 'hidden' })
-      expect(await rowOrder()).toEqual(before)
+      await sheet.getByRole('button', { name: '归档会话' }).click()
+      await expect.poll(() => row.count()).toBe(0)
+      expect(await rowOrder()).toEqual(before.filter((id) => id !== dirtyId))
+      expect(() => tmux('has-session', '-t', 'del3')).toThrow()
+      expect(
+        execFileSync('cat', [join(dirtyTree, 'unsaved.txt')]).toString(),
+      ).toBe('keep me')
     } finally {
       await context.close()
     }

@@ -110,6 +110,26 @@ func TestCatalogSearchMatchesTaskAndHidesClosedOrMissingWorktree(t *testing.T) {
 	if err != nil || result.(map[string]any)["total"] != 1 {
 		t.Fatalf("task search failed: %v %+v", err, result)
 	}
+	if err := markSessionArchived(base.ID, first, first); err != nil {
+		t.Fatal(err)
+	}
+	result, err = searchSessions(json.RawMessage(`{"q":"任务轨迹"}`))
+	if err != nil || result.(map[string]any)["total"] != 1 {
+		t.Fatalf("archived session cannot be recovered: %v %+v", err, result)
+	}
+	marker, ok := readSessionArchive(base.ID)
+	if !ok {
+		t.Fatal("archive marker missing")
+	}
+	marker.ArchivedAt = time.Now().Add(-31 * 24 * time.Hour).UnixMilli()
+	data, _ := json.Marshal(marker)
+	if err := os.WriteFile(closedSessionMarker(base.ID), data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	result, err = searchSessions(json.RawMessage(`{"q":"任务轨迹"}`))
+	if err != nil || result.(map[string]any)["total"] != 0 {
+		t.Fatalf("expired archive remained recoverable: %v %+v", err, result)
+	}
 	if err := markSessionClosed(base.ID); err != nil {
 		t.Fatal(err)
 	}

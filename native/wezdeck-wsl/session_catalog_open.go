@@ -191,6 +191,11 @@ func openCatalogEntry(entry catalogEntry) (string, error) {
 	if err := recordSwitchedConversation(entry.ID, anchor, pane, entry.Profile); err != nil {
 		return "", err
 	}
+	if archived, ok := readSessionArchive(entry.ID); ok && archived.ArchivedAt > 0 {
+		if err := os.Remove(closedSessionMarker(entry.ID)); err != nil {
+			return "", fmt.Errorf("session.open: restore archive marker: %w", err)
+		}
+	}
 	keep = true
 	return pane, nil
 }

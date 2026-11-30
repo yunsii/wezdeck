@@ -53,10 +53,9 @@ export type SessionsReply = {
   redirects?: Array<{ from: string; to: string }>
 }
 
-export type SessionDeleteRequest = { id: string; force?: boolean }
+export type SessionDeleteRequest = { id: string }
 export type SessionDeleteReply = {
   worktree_outcome: string
-  review_reason?: 'dirty' | 'undelivered'
 }
 
 export function nextSessionAfterDelete(
@@ -76,20 +75,6 @@ export function nextSessionAfterDelete(
 export function hideDeletedSessions(data: SessionsReply, ids: Set<string>) {
   if (!data.sessions.some((row) => ids.has(row.id))) return data
   return { ...data, sessions: data.sessions.filter((row) => !ids.has(row.id)) }
-}
-
-export function useSessionDeleteReview(id: string) {
-  const outcomes = useMutationState({
-    filters: {
-      mutationKey: sessionDeleteKey,
-      status: 'success',
-      predicate: (mutation) =>
-        (mutation.state.variables as SessionDeleteRequest).id === id,
-    },
-    select: (mutation) =>
-      (mutation.state.data as SessionDeleteReply).worktree_outcome,
-  })
-  return outcomes.at(-1) === 'review_required'
 }
 
 export function useSessionDeletePending(id: string) {

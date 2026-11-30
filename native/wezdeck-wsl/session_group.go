@@ -214,6 +214,9 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 	if json.Unmarshal(args, &request) != nil || !request.Confirm {
 		return nil, errors.New("session.delete requires confirmation")
 	}
+	if request.Force {
+		return nil, errors.New("force delete is no longer supported; remove the worktree separately")
+	}
 	entry, repo, tree, err := sessionGroupTarget(request.ID)
 	if err != nil {
 		return closeAbandonedSession(request.ID, err)
@@ -242,7 +245,7 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 		return nil, err
 	}
 	if pinned != "" && pinned != request.ID && pinned != entry.ReplacedFrom {
-		if err := markSessionClosed(request.ID); err != nil {
+		if err := markSessionArchived(request.ID, repo, tree); err != nil {
 			return nil, err
 		}
 		forgetClosedAttention(entry)
@@ -257,44 +260,6 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 	if err != nil || checkout != tree || current.TmuxPane != entry.TmuxPane || current.TmuxSocket != entry.TmuxSocket {
 		return nil, errors.New("the pane changed before deletion")
 	}
-	// Check before stopping the last agent so the user can still ask it to
-	// review or preserve local changes. The checkout lock also covers starts.
-	otherPane := false
-	idleShell := ""
-	targetWindow := ""
-	if tree != repo {
-		usage, err := checkoutOtherPanes(entry, tree)
-		if err != nil {
-			return nil, err
-		}
-		otherPane, idleShell, targetWindow = usage.blockingPane, usage.idleShell, usage.targetWindow
-		if !usage.otherAgent {
-			switch state := sessionWorktreeStatus(tree); state {
-			case "dirty":
-				if !request.Force {
-					relayLogf("session_delete", "id=%s worktree=%q outcome=review_required reason=dirty", request.ID, tree)
-					return map[string]any{"v": 1, "ok": true, "worktree_outcome": "review_required", "review_reason": "dirty"}, nil
-				}
-			case "unavailable":
-				return nil, errors.New("cannot verify the worktree changes")
-			}
-			if !request.Force {
-				state, reason := gitIdle(tree, true)
-				if state == "undelivered" {
-					relayLogf("session_delete", "id=%s worktree=%q outcome=review_required reason=undelivered", request.ID, tree)
-					return map[string]any{"v": 1, "ok": true, "worktree_outcome": "review_required", "review_reason": "undelivered"}, nil
-				}
-				if state != "idle" {
-					return nil, fmt.Errorf("cannot verify worktree delivery: %s", reason)
-				}
-			}
-		}
-		if request.Force && !managedSessionBranch(tree) {
-			return nil, errors.New("only a managed development worktree can be forcibly removed")
-		}
-	} else if request.Force {
-		return nil, errors.New("the primary checkout cannot be removed")
-	}
 	pinned, err = sessionPanePin(entry)
 	if err != nil {
 		return nil, err
@@ -302,44 +267,15 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 	if pinned != "" && pinned != request.ID && pinned != entry.ReplacedFrom {
 		return nil, errors.New("the pane is pinned to another session")
 	}
-	if idleShell != "" && !idleCheckoutShell(entry.TmuxSocket, idleShell, targetWindow, tree) {
-		return nil, errors.New("the other pane changed before deletion")
-	}
-	if err := markSessionClosed(request.ID); err != nil {
+	if err := markSessionArchived(request.ID, repo, tree); err != nil {
 		return nil, err
 	}
 	if err := tmuxCmd(entry.TmuxSocket, "kill-pane", "-t", entry.TmuxPane).Run(); err != nil {
 		_ = os.Remove(closedSessionMarker(request.ID))
 		return nil, fmt.Errorf("close session pane: %w", err)
 	}
-	outcome := "primary"
-	reclaimReason := ""
-	processWait := time.Duration(0)
-	if tree != repo {
-		outcome = "in_use"
-		if idleShell != "" {
-			if err := tmuxCmd(entry.TmuxSocket, "kill-pane", "-t", idleShell).Run(); err != nil {
-				otherPane = true
-				reclaimReason = "idle_shell_close_failed"
-			} else {
-				relayLogf("session_delete", "id=%s worktree=%q closed_idle_shell=%s", request.ID, tree, idleShell)
-			}
-		}
-		if !otherPane {
-			processWait = waitForWorktreeRelease(tree, 10*time.Second)
-		}
-		paths, err := tmuxCmd(entry.TmuxSocket, "list-panes", "-a", "-F", "#{pane_start_path}").Output()
-		if !otherPane && (err != nil || !strings.Contains("\n"+string(paths), "\n"+tree+"\n")) {
-			outcome = reclaimSessionWorktree(repo, tree, request.Force)
-			if outcome == "in_use" {
-				reclaimReason = "process_cwd"
-			}
-		} else if reclaimReason == "" {
-			reclaimReason = "other_pane"
-		}
-	}
-	relayLogf("session_delete", "id=%s worktree=%q outcome=%s reason=%s process_wait_ms=%d", request.ID, tree, outcome, reclaimReason, processWait.Milliseconds())
-	return map[string]any{"v": 1, "ok": true, "worktree_outcome": outcome}, nil
+	relayLogf("session_delete", "id=%s worktree=%q outcome=archived", request.ID, tree)
+	return map[string]any{"v": 1, "ok": true, "worktree_outcome": "archived"}, nil
 }
 
 // Crashes can leave a card on a vanished socket; an exited agent can leave a
@@ -352,7 +288,7 @@ func closeAbandonedSession(id string, originalErr error) (any, error) {
 	entry, ok := active[id]
 	if !ok && !isPendingSessionID(id) && sessionPinsForList(nil)[id] > 0 {
 		if _, path, _, _ := pinnedSessionTranscript(id, recent); path != "" {
-			if err := markSessionClosed(id); err != nil {
+			if err := markSessionArchived(id, "", ""); err != nil {
 				return nil, err
 			}
 			relayLogf("session_delete", "id=%s outcome=archive_only reason=pinned_history", id)
@@ -393,7 +329,7 @@ func closeAbandonedSession(id string, originalErr error) (any, error) {
 		}
 		closedReason = "pane_reused"
 	}
-	if err := markSessionClosed(id); err != nil {
+	if err := markSessionArchived(id, "", ""); err != nil {
 		return nil, err
 	}
 	if _, live := active[id]; live {
@@ -430,6 +366,67 @@ func markSessionClosed(id string) error {
 		return err
 	}
 	return os.WriteFile(marker, nil, 0600)
+}
+
+type sessionArchiveMarker struct {
+	Version    int    `json:"version"`
+	ArchivedAt int64  `json:"archived_at_ms"`
+	Repo       string `json:"repo,omitempty"`
+	Worktree   string `json:"worktree,omitempty"`
+}
+
+const sessionArchivePeriod = 30 * 24 * time.Hour
+
+func markSessionArchived(id, repo, tree string) error {
+	if !sessionIDPattern.MatchString(id) {
+		return errors.New("invalid session id")
+	}
+	marker := closedSessionMarker(id)
+	if err := os.MkdirAll(filepath.Dir(marker), 0700); err != nil {
+		return err
+	}
+	body, err := json.Marshal(sessionArchiveMarker{Version: 1, ArchivedAt: time.Now().UnixMilli(), Repo: repo, Worktree: tree})
+	if err != nil {
+		return err
+	}
+	file, err := os.CreateTemp(filepath.Dir(marker), ".archive-*.tmp")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(file.Name())
+	if err := file.Chmod(0600); err != nil {
+		_ = file.Close()
+		return err
+	}
+	if _, err := file.Write(body); err != nil {
+		_ = file.Close()
+		return err
+	}
+	if err := file.Close(); err != nil {
+		return err
+	}
+	return os.Rename(file.Name(), marker)
+}
+
+func readSessionArchive(id string) (sessionArchiveMarker, bool) {
+	if !sessionIDPattern.MatchString(id) {
+		return sessionArchiveMarker{}, false
+	}
+	body, err := os.ReadFile(closedSessionMarker(id))
+	var marker sessionArchiveMarker
+	if err != nil || json.Unmarshal(body, &marker) != nil || marker.Version != 1 || marker.ArchivedAt <= 0 {
+		return sessionArchiveMarker{}, false
+	}
+	return marker, true
+}
+
+func sessionArchiveAvailable(id string, now time.Time) bool {
+	marker, ok := readSessionArchive(id)
+	if !ok {
+		return false
+	}
+	age := now.Sub(time.UnixMilli(marker.ArchivedAt))
+	return age >= 0 && age < sessionArchivePeriod
 }
 
 func closedSessionMarker(id string) string {
