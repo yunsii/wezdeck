@@ -1577,7 +1577,7 @@ msgstr "读不到本机来源：{errorText}"
 msgid "Could not save follow-up note"
 msgstr "无法保存跟进备注"
 
-#: src/features/session-pin.tsx:99
+#: src/features/session-pin.tsx:102
 msgid "Could not save session pin"
 msgstr "无法保存会话置顶状态"
 
@@ -2908,7 +2908,7 @@ msgid "manage MCP servers"
 msgstr "管理 MCP 服务"
 
 #: src/features/session-info.tsx:311
-#: src/features/session-pin.tsx:136
+#: src/features/session-pin.tsx:139
 msgid "Manage tags"
 msgstr "管理标签"
 
@@ -3908,7 +3908,7 @@ msgstr "从左边选一个对话。j / k 在列表里上下切换。"
 msgid "pick an earlier one"
 msgstr "选一个旧会话"
 
-#: src/features/session-pin.tsx:115
+#: src/features/session-pin.tsx:118
 msgid "Pin in this repository"
 msgstr "在此仓库置顶"
 
@@ -6062,7 +6062,7 @@ msgstr "解锁"
 msgid "Unlock to resume auto-titling"
 msgstr "解除锁定并恢复自动更新"
 
-#: src/features/session-pin.tsx:115
+#: src/features/session-pin.tsx:118
 msgid "Unpin session"
 msgstr "取消置顶"
 

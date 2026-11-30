@@ -269,8 +269,12 @@ it('pins one grouped session inside its own repository and restores it on unpin'
     await first.click({ button: 'right' })
     await action.click()
     await expect.poll(() => pins.has('first')).toBe(false)
-    await section.getByTestId('chat-group-toggle').click()
     await section.locator('[data-group] [data-session="first"]').waitFor()
+    expect(
+      await section
+        .getByTestId('chat-group-toggle')
+        .getAttribute('aria-expanded'),
+    ).toBe('true')
     expect(await section.getByTestId('chat-group-pinned').count()).toBe(0)
     await first.click()
     await page.getByTestId('session-title').click()

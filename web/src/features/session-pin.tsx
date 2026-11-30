@@ -14,6 +14,8 @@ import { trace } from '#/lib/client-trace'
 import { hostWrite } from '#/lib/runtime-client'
 import type { SessionCard } from './session-card'
 import type { SessionsReply } from './session-delete-state'
+import { setChatCollapsed } from './session-collapse'
+import { worktreeKey } from './session-order'
 import { useOpenSessionTags } from './session-tags-editor'
 
 const pinAction = 'session.pin'
@@ -75,6 +77,7 @@ export function SessionPinMenuItem({
       }>,
     onSuccess: async (reply, request) => {
       await client.cancelQueries({ queryKey: sessionsKey })
+      if (!request.pinned) setChatCollapsed(worktreeKey(row), false)
       client.setQueryData<SessionsReply>(
         sessionsKey,
         (current) =>

@@ -42,7 +42,7 @@ func TestSessionPinsPersistAndOnlyMigratePendingIDs(t *testing.T) {
 		t.Fatal(err)
 	}
 	pins, err = loadSessionPinsForList(path, redirects)
-	if err != nil || len(pins) != 0 {
+	if err != nil || len(pins) != 1 || pins["real"] != 0 {
 		t.Fatalf("unpin: pins=%v err=%v", pins, err)
 	}
 }

@@ -179,7 +179,8 @@ func setSessionPin(path, id string, pinned bool) (int64, error) {
 		pins[id] = at
 	} else if !pinned && at != 0 {
 		at = 0
-		delete(pins, id)
+		// Keep an unpinned history marker so archived sessions return to the regular list.
+		pins[id] = 0
 	} else {
 		return at, nil
 	}

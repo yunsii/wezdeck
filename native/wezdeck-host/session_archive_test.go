@@ -14,6 +14,8 @@ import (
 func TestArchivedCodexSessionWithNoAgentPane(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("HOME", dir)
+	t.Setenv("WEZDECK_SESSION_PINS", filepath.Join(dir, "session-pins.json"))
+	t.Setenv("WEZDECK_SESSION_ANNOTATIONS", filepath.Join(dir, "session-annotations.json"))
 	state := filepath.Join(dir, "attention.json")
 	t.Setenv("WEZDECK_ATTENTION_FILE", state)
 	transcripts := filepath.Join(dir, ".codex", "sessions", "2026", "11", "26")
@@ -79,6 +81,20 @@ func TestArchivedCodexSessionWithNoAgentPane(t *testing.T) {
 	list, err = listSessionsFor(true)
 	if err != nil || len(list.(map[string]any)["sessions"].([]sessionCard)) != 0 {
 		t.Fatalf("old archive must leave the list: %#v %v", list, err)
+	}
+	if _, err := setSessionPin(sessionPinsPath(), "tracked", true); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := setSessionPin(sessionPinsPath(), "tracked", false); err != nil {
+		t.Fatal(err)
+	}
+	list, err = listSessionsFor(true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	unpinned := list.(map[string]any)["sessions"].([]sessionCard)
+	if len(unpinned) != 1 || unpinned[0].ID != "tracked" || unpinned[0].PinnedAt != 0 {
+		t.Fatalf("unpinned archive must return to the regular list: %#v", unpinned)
 	}
 	if err := saveSessionAnnotations(sessionAnnotationsPath(), map[string]sessionAnnotation{
 		"tracked": {Tags: []string{"待跟进"}, FollowUp: "下周复查"},

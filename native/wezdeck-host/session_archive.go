@@ -102,10 +102,8 @@ func savedSessionTranscript(id string, recent []recentEntry) (recentEntry, strin
 
 func savedSessionIDs(pins map[string]int64, annotations map[string]sessionAnnotation) map[string]bool {
 	ids := map[string]bool{}
-	for id, at := range pins {
-		if at > 0 {
-			ids[id] = true
-		}
+	for id := range pins {
+		ids[id] = true
 	}
 	for id, value := range annotations {
 		if len(value.Tags) > 0 || value.FollowUp != "" {
