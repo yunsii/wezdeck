@@ -142,17 +142,19 @@ export function CopyableBlock({
         type="button"
         aria-label={t`Copy`}
         title={t`Copy`}
-        className="copyable-block-action absolute right-1 top-1 z-10 grid size-9 place-items-center rounded-lg border border-brand-edge bg-brand-deck text-brand-muted shadow-sm backdrop-blur-sm hover:text-brand-text"
+        className="copyable-block-action absolute right-1 top-1 z-10 grid size-11 place-items-center rounded-lg bg-transparent text-brand-muted shadow-none hover:text-brand-text"
         onClick={(event) => {
           event.stopPropagation()
           copy()
         }}
       >
-        {copied ? (
-          <Check size={15} className="text-brand-done" aria-hidden />
-        ) : (
-          <Copy size={15} aria-hidden />
-        )}
+        <span className="grid size-7 place-items-center rounded-lg border border-brand-edge bg-brand-deck shadow-sm">
+          {copied ? (
+            <Check size={15} className="text-brand-done" aria-hidden />
+          ) : (
+            <Copy size={15} aria-hidden />
+          )}
+        </span>
       </Button>
       <div ref={content} className="min-w-0 max-w-full overflow-wrap-anywhere">
         {children}

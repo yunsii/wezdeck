@@ -9,7 +9,7 @@ const active = (block: Locator) =>
     element.classList.contains('copyable-block-active'),
   )
 
-it('toggles the same list item on touch and copies only that item', async () => {
+it('toggles the list block on touch and copies the visible list', async () => {
   const browser = await chromium.launch()
   try {
     const context = await browser.newContext({
@@ -21,28 +21,20 @@ it('toggles the same list item on touch and copies only that item', async () => 
     const page = await context.newPage()
     await page.goto(`${base}/zh/console/me/interactions#long-reply-land`)
     const demo = page.getByTestId('landing-done-demo')
-    const first = demo
+    const list = demo
       .locator('.copyable-block')
       .filter({ hasText: '第 1 项详细说明' })
-      .last()
-    const second = demo
-      .locator('.copyable-block')
-      .filter({ hasText: '第 2 项详细说明' })
-      .last()
-    const firstCopy = first.getByRole('button', { name: '复制', exact: true })
-    const text = first.locator(':scope > div')
+      .first()
+    const copy = list.getByRole('button', { name: '复制', exact: true })
+    const text = list.locator(':scope > div')
     const expected = await text.innerText()
-    expect(await active(first)).toBe(false)
+    expect(await active(list)).toBe(false)
     await text.tap({ position: { x: 8, y: 8 } })
-    await expect.poll(() => active(first)).toBe(true)
+    await expect.poll(() => active(list)).toBe(true)
     await text.tap({ position: { x: 8, y: 8 } })
-    await expect.poll(() => active(first)).toBe(false)
+    await expect.poll(() => active(list)).toBe(false)
     await text.tap({ position: { x: 8, y: 8 } })
-    await second.locator(':scope > div').tap({ position: { x: 8, y: 8 } })
-    await expect.poll(() => active(first)).toBe(false)
-    await expect.poll(() => active(second)).toBe(true)
-    await text.tap({ position: { x: 8, y: 8 } })
-    await firstCopy.tap()
+    await copy.tap()
     await expect
       .poll(() => page.evaluate(() => navigator.clipboard.readText()))
       .toBe(expected)

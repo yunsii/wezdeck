@@ -165,25 +165,11 @@
 }
 
 .message-agent .copyable-block-action {
-  background: color-mix(
-    in srgb,
-    var(--brand-deck) 88%,
-    var(--brand-running) 12%
-  );
-  border-color: color-mix(
-    in srgb,
-    var(--brand-edge) 70%,
-    var(--brand-running) 30%
-  );
+  color: var(--brand-text);
 }
 
 .message-user .copyable-block-action {
-  background: color-mix(
-    in srgb,
-    var(--message-user-bg) 78%,
-    var(--message-user-text) 22%
-  );
-  border-color: color-mix(in srgb, var(--message-user-text) 35%, transparent);
+  color: var(--message-user-text);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -200,11 +186,6 @@
     height: 44px;
     opacity: 1;
     pointer-events: auto;
-  }
-
-  .message-user .copyable-block {
-    inline-size: fit-content;
-    max-inline-size: 100%;
   }
 }
 

@@ -1,4 +1,3 @@
-import { CopyableBlock } from './chat-markdown'
 // A sent message's phone attachments (the host's note, remote_upload.go):
 // what was typed, with each [图片N] as a chip that opens that picture, and
 // the thumbnails below, each labelled 图片N to match.
@@ -133,10 +132,8 @@ export function SentAttachments({
   text,
   tone = 'ink',
   ticketId,
-  copyParagraphs = false,
 }: {
   text: string
-  copyParagraphs?: boolean
   /** ink: dark user bubble; surface: light cards/sheets (sent history, tickets) */
   tone?: 'ink' | 'surface'
   /** Optional ticket id so upload.get reads from _data/<ticket>/attachments/ even after 30d. */
@@ -147,27 +144,14 @@ export function SentAttachments({
   const others = files.filter((file) => !isUploadedImage(file.name))
   const [open, setOpen] = useState<number | null>(null)
   const labels = images.map((file) => file.label)
-  const renderTyped = (paragraph: string) => (
-    <TypedWithTokens
-      text={paragraph}
-      labels={labels}
-      tone={tone}
-      onOpen={setOpen}
-    />
-  )
   return (
     <>
-      {copyParagraphs
-        ? typed.split(/(\n[ \t]*\n(?:[ \t]*\n)*)/).map((part, index) =>
-            index % 2 || !part.trim() ? (
-              <span key={index} aria-hidden>
-                {part.replace(/\n$/, '')}
-              </span>
-            ) : (
-              <CopyableBlock key={index}>{renderTyped(part)}</CopyableBlock>
-            ),
-          )
-        : renderTyped(typed)}
+      <TypedWithTokens
+        text={typed}
+        labels={labels}
+        tone={tone}
+        onOpen={setOpen}
+      />
       <ImageStrip
         sources={images.map((file) => ({
           kind: 'upload',
