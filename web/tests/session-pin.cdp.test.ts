@@ -12,6 +12,7 @@ it('pins one grouped session inside its own repository and restores it on unpin'
     const other = '/fixture/second/shared'
     const pins = new Map<string, number>()
     const tags = new Map<string, string[]>()
+    tags.set('first', ['待跟进', '待验证', '阻塞', '已完成'])
     const notes = new Map<string, string>()
     let reject = false
     const row = (id: string, repo: string, index: number) => ({
@@ -144,10 +145,17 @@ it('pins one grouped session inside its own repository and restores it on unpin'
     }
     await first.press('Shift+F10')
     await page.getByTestId('session-row-tags').click()
-    await page.getByRole('button', { name: '待跟进' }).click()
+    for (const tag of ['待验证', '阻塞', '已完成'])
+      await page.getByRole('button', { name: `移除 ${tag}` }).click()
     await page.getByRole('button', { name: '保存' }).click()
     await expect.poll(() => tags.get('first')).toEqual(['待跟进'])
     await first.getByText('待跟进').waitFor()
+    await first.press('Shift+F10')
+    await page.getByTestId('session-row-tags').click()
+    await page.getByRole('button', { name: '移除 待跟进' }).waitFor()
+    for (const tag of ['待验证', '阻塞', '已完成'])
+      expect(await page.getByText(tag, { exact: true }).count()).toBe(0)
+    await page.keyboard.press('Escape')
     await page.getByTestId('session-tag-filter').click()
     await page
       .getByRole('button', { name: /待跟进/ })

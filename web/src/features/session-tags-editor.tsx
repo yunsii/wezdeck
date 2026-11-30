@@ -96,7 +96,6 @@ export function SessionTagsEditor({
     setTags(withDraft())
     setDraft('')
   }
-  const suggestions = [t`Follow up`, t`Verify`, t`Blocked`, t`Done`]
   return (
     <Sheet
       open={open}
@@ -161,23 +160,6 @@ export function SessionTagsEditor({
           >
             <Plus size={16} aria-hidden />
           </Button>
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {suggestions
-            .filter((tag) => !tags.includes(tag))
-            .map((tag) => (
-              <Button
-                key={tag}
-                type="button"
-                variant="plain"
-                size="none"
-                disabled={mutation.isPending || tags.length >= maxTags}
-                onClick={() => setTags([...tags, tag])}
-                className="rounded-md border border-brand-edge px-2 py-1 text-meta text-brand-muted hover:bg-brand-soft"
-              >
-                {tag}
-              </Button>
-            ))}
         </div>
         <div className="flex justify-end gap-2">
           <Button

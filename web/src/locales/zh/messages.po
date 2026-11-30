@@ -370,10 +370,10 @@ msgstr "活跃会话时长中位数"
 msgid "Actual size"
 msgstr "原尺寸"
 
-#: src/features/session-tags-editor.tsx:139
-#: src/features/session-tags-editor.tsx:141
+#: src/features/session-tags-editor.tsx:138
+#: src/features/session-tags-editor.tsx:140
+#: src/features/session-tags-editor.tsx:157
 #: src/features/session-tags-editor.tsx:158
-#: src/features/session-tags-editor.tsx:159
 msgid "Add a tag"
 msgstr "添加标签"
 
@@ -872,7 +872,6 @@ msgid "Block and underscore need Chrome 144 or later; other browsers keep the ba
 msgstr "方块和下划线需要 Chrome 144 及以上；其他浏览器仍显示细线。"
 
 #: src/features/disk-reclaim-control.tsx:134
-#: src/features/session-tags-editor.tsx:99
 msgid "Blocked"
 msgstr "已阻止"
 
@@ -959,7 +958,7 @@ msgstr "取消"
 #: src/features/session-handoff.tsx:278
 #: src/features/session-purpose.tsx:115
 #: src/features/session-restart.tsx:91
-#: src/features/session-tags-editor.tsx:189
+#: src/features/session-tags-editor.tsx:171
 #: src/features/session-worktree-lifecycle.tsx:87
 #: src/features/ticket-info.tsx:214
 #: src/features/ticket-proposals.tsx:338
@@ -1920,7 +1919,6 @@ msgstr "文档"
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:45
 #: src/features/session-list.tsx:89
-#: src/features/session-tags-editor.tsx:99
 #: src/features/ticket-pipeline.tsx:338
 msgid "Done"
 msgstr "已完成"
@@ -2230,8 +2228,8 @@ msgid "Focus session search or return to list"
 msgstr "聚焦会话搜索或返回列表"
 
 #: src/features/session-tags-editor.tsx:99
-msgid "Follow up"
-msgstr "待跟进"
+#~ msgid "Follow up"
+#~ msgstr "待跟进"
 
 #: src/features/me-repositories.tsx:108
 #~ msgid "Follow workspace setting"
@@ -4220,8 +4218,8 @@ msgstr "远程项目"
 msgid "Remove"
 msgstr "移除"
 
+#: src/features/session-tags-editor.tsx:124
 #: src/features/session-tags-editor.tsx:125
-#: src/features/session-tags-editor.tsx:126
 msgid "Remove {tag}"
 msgstr "移除 {tag}"
 
@@ -4731,7 +4729,7 @@ msgstr "每 30 秒采样"
 #: src/features/me-agent-detail.tsx:231
 #: src/features/session-follow-up.tsx:98
 #: src/features/session-purpose.tsx:118
-#: src/features/session-tags-editor.tsx:197
+#: src/features/session-tags-editor.tsx:179
 #: src/features/session-worktree-detail.tsx:136
 msgid "Save"
 msgstr "保存"
@@ -5035,7 +5033,7 @@ msgstr "会话信息"
 msgid "Session pages"
 msgstr "会话"
 
-#: src/features/session-tags-editor.tsx:104
+#: src/features/session-tags-editor.tsx:103
 msgid "Session tags"
 msgstr "会话标签"
 
@@ -5446,7 +5444,7 @@ msgstr "系统盘空间不足：剩余 {gib} GiB"
 msgid "System timers"
 msgstr "系统定时器"
 
-#: src/features/session-tags-editor.tsx:141
+#: src/features/session-tags-editor.tsx:140
 msgid "Tag limit reached"
 msgstr "已达到标签数量上限"
 
@@ -6127,7 +6125,6 @@ msgstr "Relay Worker 尚未配置 VAPID 推送密钥。"
 msgid "Verification"
 msgstr "核实"
 
-#: src/features/session-tags-editor.tsx:99
 #: src/features/ticket-pipeline.tsx:332
 #: src/features/ticket-timeline.tsx:162
 msgid "Verify"

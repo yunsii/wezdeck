@@ -370,10 +370,10 @@ msgstr "Active session median"
 msgid "Actual size"
 msgstr "Actual size"
 
-#: src/features/session-tags-editor.tsx:139
-#: src/features/session-tags-editor.tsx:141
+#: src/features/session-tags-editor.tsx:138
+#: src/features/session-tags-editor.tsx:140
+#: src/features/session-tags-editor.tsx:157
 #: src/features/session-tags-editor.tsx:158
-#: src/features/session-tags-editor.tsx:159
 msgid "Add a tag"
 msgstr "Add a tag"
 
@@ -872,7 +872,6 @@ msgid "Block and underscore need Chrome 144 or later; other browsers keep the ba
 msgstr "Block and underscore need Chrome 144 or later; other browsers keep the bar."
 
 #: src/features/disk-reclaim-control.tsx:134
-#: src/features/session-tags-editor.tsx:99
 msgid "Blocked"
 msgstr "Blocked"
 
@@ -959,7 +958,7 @@ msgstr "cancel"
 #: src/features/session-handoff.tsx:278
 #: src/features/session-purpose.tsx:115
 #: src/features/session-restart.tsx:91
-#: src/features/session-tags-editor.tsx:189
+#: src/features/session-tags-editor.tsx:171
 #: src/features/session-worktree-lifecycle.tsx:87
 #: src/features/ticket-info.tsx:214
 #: src/features/ticket-proposals.tsx:338
@@ -1920,7 +1919,6 @@ msgstr "Documents"
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:45
 #: src/features/session-list.tsx:89
-#: src/features/session-tags-editor.tsx:99
 #: src/features/ticket-pipeline.tsx:338
 msgid "Done"
 msgstr "Done"
@@ -2230,8 +2228,8 @@ msgid "Focus session search or return to list"
 msgstr "Focus session search or return to list"
 
 #: src/features/session-tags-editor.tsx:99
-msgid "Follow up"
-msgstr "Follow up"
+#~ msgid "Follow up"
+#~ msgstr "Follow up"
 
 #: src/features/me-repositories.tsx:108
 #~ msgid "Follow workspace setting"
@@ -4220,8 +4218,8 @@ msgstr "Remote project"
 msgid "Remove"
 msgstr "Remove"
 
+#: src/features/session-tags-editor.tsx:124
 #: src/features/session-tags-editor.tsx:125
-#: src/features/session-tags-editor.tsx:126
 msgid "Remove {tag}"
 msgstr "Remove {tag}"
 
@@ -4731,7 +4729,7 @@ msgstr "Sampled every 30 seconds"
 #: src/features/me-agent-detail.tsx:231
 #: src/features/session-follow-up.tsx:98
 #: src/features/session-purpose.tsx:118
-#: src/features/session-tags-editor.tsx:197
+#: src/features/session-tags-editor.tsx:179
 #: src/features/session-worktree-detail.tsx:136
 msgid "Save"
 msgstr "Save"
@@ -5035,7 +5033,7 @@ msgstr "Session info"
 msgid "Session pages"
 msgstr "Session pages"
 
-#: src/features/session-tags-editor.tsx:104
+#: src/features/session-tags-editor.tsx:103
 msgid "Session tags"
 msgstr "Session tags"
 
@@ -5446,7 +5444,7 @@ msgstr "System disk is low: {gib} GiB free"
 msgid "System timers"
 msgstr "System timers"
 
-#: src/features/session-tags-editor.tsx:141
+#: src/features/session-tags-editor.tsx:140
 msgid "Tag limit reached"
 msgstr "Tag limit reached"
 
@@ -6127,7 +6125,6 @@ msgstr "VAPID push keys are not configured on the relay Worker yet."
 msgid "Verification"
 msgstr "Verification"
 
-#: src/features/session-tags-editor.tsx:99
 #: src/features/ticket-pipeline.tsx:332
 #: src/features/ticket-timeline.tsx:162
 msgid "Verify"
