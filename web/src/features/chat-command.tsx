@@ -74,43 +74,17 @@ export function ApiErrorRow({
   useEffect(() => {
     onShown?.()
   }, [onShown])
-  const text = message.text || t`API error`
-  const long = text.includes('\n') || text.length > 160
   const label = t`API error`
-  const body = (
-    <pre className="max-h-72 overflow-y-auto font-mono text-meta leading-snug [overflow-wrap:anywhere] whitespace-pre-wrap text-brand-error/90">
-      {text}
-    </pre>
-  )
   return (
     <div
       className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 rounded-xl border border-brand-error/30 bg-brand-error/10 px-3 py-2"
       data-testid="api-error"
       data-role="system"
     >
-      {long ? (
-        <Disclosure
-          title={
-            <span className="grid min-w-0 gap-1">
-              <span>{label}</span>
-              <span className="truncate font-mono font-normal group-data-[panel-open]:hidden">
-                {text.split('\n', 1)[0]}
-              </span>
-            </span>
-          }
-          triggerClassName="min-h-0 text-caption font-medium text-brand-error"
-          panelClassName="pt-1"
-        >
-          {body}
-        </Disclosure>
-      ) : (
-        <>
-          <span className="text-caption font-medium text-brand-error">
-            {label}
-          </span>
-          {body}
-        </>
-      )}
+      <span className="text-caption font-medium text-brand-error">{label}</span>
+      <pre className="font-mono text-meta leading-snug [overflow-wrap:anywhere] whitespace-pre-wrap text-brand-error/90">
+        {message.text || label}
+      </pre>
     </div>
   )
 }

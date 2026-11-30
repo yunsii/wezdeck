@@ -562,7 +562,6 @@ msgid "Anywhere"
 msgstr "全局"
 
 #: src/features/chat-command.tsx:77
-#: src/features/chat-command.tsx:79
 msgid "API error"
 msgstr "API 错误"
 
@@ -5504,8 +5503,8 @@ msgstr "命令后面的文字会成为新会话的名字（「{name}」），之
 msgid "Theme"
 msgstr "主题"
 
-#: src/features/chat-command.tsx:188
-#: src/features/chat-command.tsx:194
+#: src/features/chat-command.tsx:162
+#: src/features/chat-command.tsx:168
 msgid "Thinking"
 msgstr "思考"
 

@@ -562,7 +562,6 @@ msgid "Anywhere"
 msgstr "Anywhere"
 
 #: src/features/chat-command.tsx:77
-#: src/features/chat-command.tsx:79
 msgid "API error"
 msgstr "API error"
 
@@ -5504,8 +5503,8 @@ msgstr "The text after the command becomes the new session's name (\"{name}\"), 
 msgid "Theme"
 msgstr "Theme"
 
-#: src/features/chat-command.tsx:188
-#: src/features/chat-command.tsx:194
+#: src/features/chat-command.tsx:162
+#: src/features/chat-command.tsx:168
 msgid "Thinking"
 msgstr "Thinking"
 
