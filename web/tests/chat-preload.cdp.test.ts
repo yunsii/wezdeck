@@ -1,9 +1,9 @@
 // covers: web/src/features/chat-preload.ts web/src/features/chat-controls.tsx
 // covers: web/src/features/chat-landing.ts web/src/features/console-sessions.tsx
-// covers: web/src/features/chat-thread.tsx web/src/lib/session-cache.ts
+// covers: web/src/features/chat-thread.tsx web/src/features/chat-progressive.ts web/src/lib/session-cache.ts
 // covers: web/src/features/chat-typing-observer.ts web/src/lib/chat-typing-trace.ts
 import { chromium } from '@playwright/test'
-import type { Browser, BrowserContext } from '@playwright/test'
+import type { Browser, BrowserContext, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
@@ -23,7 +23,12 @@ function makeMessages(total: number) {
 
 async function mockSessionRuntime(
   context: BrowserContext,
-  opts: { failFirstBefore?: boolean; total?: number; initialStart?: number },
+  opts: {
+    failFirstBefore?: boolean
+    total?: number
+    initialStart?: number
+    beforeDelayMs?: number
+  },
 ) {
   const total = opts.total ?? 120
   const initialStart = opts.initialStart ?? 60
@@ -73,6 +78,8 @@ async function mockSessionRuntime(
       }
       if (typeof args.before === 'number') {
         beforeCalls.push(args.before)
+        if (opts.beforeDelayMs)
+          await new Promise((r) => setTimeout(r, opts.beforeDelayMs))
         if (opts.failFirstBefore && !failedOnce) {
           failedOnce = true
           return json({ error: 'temporary relay timeout' }, 500)
@@ -120,6 +127,28 @@ async function mockSessionRuntime(
   return { beforeCalls }
 }
 
+async function revealFetchedPage(
+  page: Page,
+  count: number,
+  beforeCalls: Array<number>,
+) {
+  const scroller = page.getByTestId('session-thread-scroll')
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const rendered = await page.locator('[data-msg]').count()
+    if (rendered >= count) return
+    expect(beforeCalls).toEqual([])
+    await scroller.evaluate((el) => {
+      el.dispatchEvent(new WheelEvent('wheel', { deltaY: -120, bubbles: true }))
+      el.scrollTop = 0
+      el.dispatchEvent(new Event('scroll'))
+    })
+    await expect
+      .poll(() => page.locator('[data-msg]').count(), { timeout: 2_000 })
+      .toBeGreaterThan(rendered)
+  }
+  throw new Error(`fetched page did not render ${count} messages`)
+}
+
 describe('Session scroll-up automatic preload and manual fallback', () => {
   let browser: Browser
   beforeAll(async () => {
@@ -137,40 +166,20 @@ describe('Session scroll-up automatic preload and manual fallback', () => {
     const { beforeCalls } = await mockSessionRuntime(context, {
       total: 120,
       initialStart: 60,
+      beforeDelayMs: 800,
     })
     const page = await context.newPage()
     await page.goto(`${base}/zh/console/sessions/preload-s1`)
     await page.locator('[data-msg="119"]').waitFor({ timeout: 15_000 })
-    // Wait for progressive hydration to finish rendering all 60 initial messages.
-    await expect
-      .poll(() => page.locator('[data-msg]').count(), { timeout: 10_000 })
-      .toBe(60)
-    // Never auto-preloads before the user scrolls up.
+    // The fetched page stays at its tail until the reader scrolls upward.
+    expect(await page.locator('[data-msg]').count()).toBeLessThan(60)
     expect(beforeCalls).toEqual([])
-
-    // Scroll up into the top preload zone using real wheel + scroll movement.
-    // First pause just outside the preload zone so content-visibility lays out
-    // the upper messages, then scroll into the preload zone and capture the
-    // visible anchor message.
-    await page.evaluate(() => {
-      const anchor = document.querySelector<HTMLElement>('[data-msg="60"]')!
-      const scroller = anchor.closest<HTMLElement>('.overflow-y-auto')!
-      scroller.dispatchEvent(new WheelEvent('wheel', { deltaY: -120 }))
-      scroller.scrollTop = 900
-    })
-    await page.evaluate(
-      () =>
-        new Promise((r) =>
-          requestAnimationFrame(() => requestAnimationFrame(r)),
-        ),
-    )
-    expect(beforeCalls).toEqual([])
-
+    await revealFetchedPage(page, 60, beforeCalls)
+    await expect.poll(() => beforeCalls.length, { timeout: 10_000 }).toBe(1)
     const beforeScroll = await page.evaluate(() => {
-      const first = document.querySelector<HTMLElement>('[data-msg="60"]')!
-      const scroller = first.closest<HTMLElement>('.overflow-y-auto')!
-      scroller.dispatchEvent(new WheelEvent('wheel', { deltaY: -120 }))
-      scroller.scrollTop = 260
+      const scroller = document.querySelector<HTMLElement>(
+        '[data-testid=session-thread-scroll]',
+      )!
       const sr = scroller.getBoundingClientRect()
       const visible = [
         ...scroller.querySelectorAll<HTMLElement>('[data-msg]'),
@@ -181,7 +190,6 @@ describe('Session scroll-up automatic preload and manual fallback', () => {
       }
     })
 
-    await expect.poll(() => beforeCalls.length, { timeout: 10_000 }).toBe(1)
     expect(beforeCalls[0]).toBe(60)
     await expect
       .poll(() => page.locator('[data-msg]').count(), { timeout: 10_000 })
@@ -217,16 +225,8 @@ describe('Session scroll-up automatic preload and manual fallback', () => {
     })
     const page = await context.newPage()
     await page.goto(`${base}/zh/console/sessions/preload-s1`)
-    await expect
-      .poll(() => page.locator('[data-msg]').count(), { timeout: 10_000 })
-      .toBe(60)
-
-    await page.evaluate(() => {
-      const anchor = document.querySelector<HTMLElement>('[data-msg="60"]')!
-      const scroller = anchor.closest<HTMLElement>('.overflow-y-auto')!
-      scroller.dispatchEvent(new WheelEvent('wheel', { deltaY: -120 }))
-      scroller.scrollTop = 200
-    })
+    await page.locator('[data-msg="119"]').waitFor({ timeout: 15_000 })
+    await revealFetchedPage(page, 60, beforeCalls)
 
     // First automatic attempt fails, switches fallback button to retry, and does not loop.
     await expect
@@ -260,9 +260,8 @@ describe('Session scroll-up automatic preload and manual fallback', () => {
     const page = await context.newPage()
     try {
       await page.goto(`${base}/zh/console/sessions/preload-s1`)
-      await expect
-        .poll(() => page.locator('[data-msg]').count(), { timeout: 20_000 })
-        .toBe(554)
+      await page.locator('[data-msg="597"]').waitFor({ timeout: 20_000 })
+      expect(await page.locator('[data-msg]').count()).toBeLessThan(554)
       const input = page.locator('#session-composer')
       await input.focus()
       await page.waitForTimeout(850)

@@ -153,6 +153,7 @@ export function useAutoPreloadEarlier({
     }
     const check = () => {
       frame = 0
+      if (el.querySelector('[data-chat-backfill-pending]')) return
       const s = stateRef.current
       const curTop = el.scrollTop
       const prevTop = prevScrollTop
@@ -183,6 +184,14 @@ export function useAutoPreloadEarlier({
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(check)
     }
+    const onBackfill = new MutationObserver(() => {
+      if (!el.querySelector('[data-chat-backfill-pending]')) onScroll()
+    })
+    onBackfill.observe(el, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-chat-backfill-pending'],
+    })
 
     el.addEventListener('wheel', markUser, { passive: true })
     el.addEventListener('touchmove', markUser, { passive: true })
@@ -190,6 +199,7 @@ export function useAutoPreloadEarlier({
     el.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('keydown', onKey)
     return () => {
+      onBackfill.disconnect()
       cancelAnimationFrame(frame)
       el.removeEventListener('wheel', markUser)
       el.removeEventListener('touchmove', markUser)

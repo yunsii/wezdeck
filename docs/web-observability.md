@@ -37,7 +37,8 @@ On a phone, focusing the session composer starts a text-free `chat-typing`
 sample. The diagnostics snapshot includes `chatTyping.current` while focused
 and the last eight anomalous focus periods in `chatTyping.recent` (kept in
 browser storage for 24 hours, including across a reload). Each summary holds
-message count, input count, viewport and composer resize counts, unprompted
+fetched message count (including items not yet mounted by progressive history),
+input count, viewport and composer resize counts, unprompted
 scroll and visible-anchor displacement, frame gaps over 50 ms, long tasks over
 80 ms, and thread layout shifts including those after recent input. Gesture
 scrolls, new messages, and keyboard/composer resize settling are excluded from

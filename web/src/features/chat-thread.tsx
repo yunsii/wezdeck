@@ -49,6 +49,23 @@ import { ArtifactCard } from './host-file-context'
 
 export type { Pending }
 
+function chatMarkerProps(
+  ref: React.RefObject<HTMLSpanElement | null>,
+  reveal: number,
+  start: number,
+  end: number,
+  pending: boolean,
+) {
+  return {
+    ref,
+    hidden: true,
+    'data-chat-reveal': reveal,
+    'data-chat-start': start,
+    'data-chat-end': end,
+    'data-chat-backfill-pending': pending ? '' : undefined,
+  }
+}
+
 export type Message = {
   /** system + kind "compact": context compaction marker (text = auto | manual, body = summary) */
   role: 'user' | 'assistant' | 'tool' | 'system'
@@ -374,12 +391,10 @@ export function ChatThread({
   }
   return (
     <SessionIdContext.Provider value={sessionId}>
-      {/* what is on screen, for `wezdeck-wsl diag` (client-trace
-          renderedChat): the reveal cursor, then every drawn item's
-          transcript index and role, to compare with the host transcript
-          when a message seems lost */}
-      <span ref={top} hidden data-chat-reveal={effective} data-chat-end={end} />
-      {/* the thread's own grid inside the easing box (chat-grow.tsx) */}
+      {/* Reveal and page markers for diagnostics and preload coordination. */}
+      <span
+        {...chatMarkerProps(top, effective, start, end, floor !== -Infinity)}
+      />
       <SmoothGrow
         active={busy || effective < end}
         className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2"
@@ -388,9 +403,7 @@ export function ChatThread({
           const at = start + item.index
           if (at > effective || at < floor) return null
           return (
-            // a block, not `contents`: content-visibility lets the browser
-            // skip style / layout / paint of the messages off screen (a
-            // switch laid out the whole conversation: ~120 ms of native work)
+            // A block lets old off-screen messages skip layout and paint.
             <div
               key={`${item.kind}${at}`}
               data-msg={at}

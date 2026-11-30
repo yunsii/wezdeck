@@ -59,11 +59,17 @@ function measureTyping(
 }
 
 function newTypingSummary(scroller: HTMLElement): ChatTypingSummary {
+  const marker = scroller.querySelector<HTMLElement>('[data-chat-end]')
+  const loaded = marker
+    ? Number(marker.dataset.chatEnd) - Number(marker.dataset.chatStart)
+    : NaN
   return {
     at: Date.now(),
     path: location.pathname,
     durationMs: 0,
-    messages: scroller.querySelectorAll('[data-msg]').length,
+    messages: Number.isFinite(loaded)
+      ? loaded
+      : scroller.querySelectorAll('[data-msg]').length,
     inputs: 0,
     viewportResizes: 0,
     composerResizes: 0,

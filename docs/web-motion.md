@@ -180,6 +180,10 @@ Older history loaded manually still skips off-screen layout. The
 zero. A tall cached conversation stays on its initial tail while the reader
 is at the bottom: the reverse Codex switch previously mounted 6 then 14
 messages, doing 130 ms of off-screen Markdown work and repainting the pane.
+`chat-preload` waits for the fetched page's internal backfill before requesting
+the next host page on an upward scroll; it reads the current DOM marker because
+the detail can mount after the preload observer. Its completion signal checks
+again without requiring another gesture.
 
 The turn line (运行中… / 用时) at the thread's end stays mounted: it used to
 render only once every new message was revealed, so each poll of a running
