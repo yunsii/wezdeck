@@ -375,11 +375,11 @@ msgstr "原尺寸"
 #: src/features/session-tags-editor.tsx:158
 #: src/features/session-tags-editor.tsx:159
 msgid "Add a tag"
-msgstr ""
+msgstr "添加标签"
 
 #: src/features/session-follow-up.tsx:128
 msgid "Add follow-up note"
-msgstr ""
+msgstr "添加跟进备注"
 
 #: src/features/landing-page.tsx:239
 msgid "Add stable test ids to the 404 and 500 pages."
@@ -521,7 +521,7 @@ msgstr "所有已发送消息均已确认入录。"
 
 #: src/features/session-tag-filter.tsx:81
 msgid "All sessions"
-msgstr ""
+msgstr "全部会话"
 
 #: src/components/deck/session-tags.tsx:504
 msgid "All tags"
@@ -1576,7 +1576,7 @@ msgstr "读不到本机来源：{errorText}"
 
 #: src/features/session-follow-up.tsx:57
 msgid "Could not save follow-up note"
-msgstr ""
+msgstr "无法保存跟进备注"
 
 #: src/features/session-pin.tsx:99
 msgid "Could not save session pin"
@@ -1584,7 +1584,7 @@ msgstr "无法保存会话置顶状态"
 
 #: src/features/session-tags-editor.tsx:86
 msgid "Could not save session tags"
-msgstr ""
+msgstr "无法保存会话标签"
 
 #: src/features/session-send.ts:440
 #: src/features/session-send.ts:449
@@ -2178,7 +2178,7 @@ msgstr "文件：{list}。"
 #: src/features/session-tag-filter.tsx:62
 #: src/features/session-tag-filter.tsx:72
 msgid "Filter by tag"
-msgstr ""
+msgstr "按标签筛选"
 
 #: src/features/ticket-search.tsx:33
 msgid "Filter by title, repo or id"
@@ -2191,7 +2191,7 @@ msgstr "筛选工单"
 #: src/features/session-tag-filter.tsx:61
 #: src/features/session-tag-filter.tsx:62
 msgid "Filter: {selected}"
-msgstr ""
+msgstr "筛选：{selected}"
 
 #: src/features/console-collab-run.tsx:103
 msgid "Final output"
@@ -2231,7 +2231,7 @@ msgstr "聚焦会话搜索或返回列表"
 
 #: src/features/session-tags-editor.tsx:99
 msgid "Follow up"
-msgstr ""
+msgstr "待跟进"
 
 #: src/features/me-repositories.tsx:108
 #~ msgid "Follow workspace setting"
@@ -2241,7 +2241,7 @@ msgstr ""
 #: src/features/session-follow-up.tsx:73
 #: src/features/session-follow-up.tsx:118
 msgid "Follow-up note"
-msgstr ""
+msgstr "跟进备注"
 
 #: src/features/session-delete.tsx:162
 #~ msgid "Force delete “{title}” and its worktree? This discards uncommitted changes and local files. The branch and conversation history are kept."
@@ -2887,7 +2887,7 @@ msgstr "管理 MCP 服务"
 #: src/features/session-info.tsx:311
 #: src/features/session-pin.tsx:136
 msgid "Manage tags"
-msgstr ""
+msgstr "管理标签"
 
 #: src/features/session-commands.tsx:401
 #: src/features/session-skills.tsx:79
@@ -3368,7 +3368,7 @@ msgstr "没有匹配的会话。"
 
 #: src/features/session-list.tsx:328
 msgid "No sessions with this tag."
-msgstr ""
+msgstr "没有带此标签的会话。"
 
 #: src/features/me-input-metrics.tsx:79
 msgid "No submitted input activity in this period."
@@ -4223,7 +4223,7 @@ msgstr "移除"
 #: src/features/session-tags-editor.tsx:125
 #: src/features/session-tags-editor.tsx:126
 msgid "Remove {tag}"
-msgstr ""
+msgstr "移除 {tag}"
 
 #: src/features/composer-picked.tsx:92
 msgid "Remove image"
@@ -5037,7 +5037,7 @@ msgstr "会话"
 
 #: src/features/session-tags-editor.tsx:104
 msgid "Session tags"
-msgstr ""
+msgstr "会话标签"
 
 #: src/features/me-autotitle.tsx:449
 msgid "Session titles"
@@ -5448,7 +5448,7 @@ msgstr "系统定时器"
 
 #: src/features/session-tags-editor.tsx:141
 msgid "Tag limit reached"
-msgstr ""
+msgstr "已达到标签数量上限"
 
 #: src/features/ticket-info.tsx:166
 msgid "Take over in tmux"
@@ -6398,7 +6398,7 @@ msgstr "要解决什么"
 
 #: src/features/session-follow-up.tsx:78
 msgid "What needs follow-up?"
-msgstr ""
+msgstr "需要跟进什么？"
 
 #: src/features/session-new-composer.tsx:137
 msgid "What should it work on?"
