@@ -2192,8 +2192,8 @@ msgid "Feishu members"
 msgstr "Feishu members"
 
 #: src/features/foreground-sync.tsx:169
-msgid "Fetching latest status…"
-msgstr "Fetching latest status…"
+#~ msgid "Fetching latest status…"
+#~ msgstr "Fetching latest status…"
 
 #: src/features/session-info.tsx:79
 msgid "File"
@@ -5492,12 +5492,12 @@ msgid "Synced"
 msgstr "Synced"
 
 #: src/features/foreground-sync.tsx:174
-msgid "Synced {time}"
-msgstr "Synced {time}"
+#~ msgid "Synced {time}"
+#~ msgstr "Synced {time}"
 
 #: src/features/foreground-sync.tsx:168
-msgid "Syncing · last synced {time}"
-msgstr "Syncing · last synced {time}"
+#~ msgid "Syncing · last synced {time}"
+#~ msgstr "Syncing · last synced {time}"
 
 #: src/features/console-me.tsx:161
 #: src/features/console-me.tsx:228
@@ -6101,11 +6101,11 @@ msgstr "Turns"
 msgid "Type a message to wake and steer the ticket manager…"
 msgstr "Type a message to wake and steer the ticket manager…"
 
-#: src/features/foreground-sync.tsx:173
+#: src/features/foreground-sync.tsx:160
 msgid "Unable to sync"
 msgstr "Unable to sync"
 
-#: src/features/foreground-sync.tsx:172
+#: src/features/foreground-sync.tsx:159
 msgid "Unable to sync · last synced {time}"
 msgstr "Unable to sync · last synced {time}"
 

@@ -19,6 +19,35 @@ async function wake(page: Page) {
   )
 }
 
+/**
+ * Wake and record every notice phase for `ms`. A successful foreground
+ * reconcile is silent by design, so the success path asserts `[]`.
+ */
+async function wakePhases(page: Page, testId: string, ms = 1200) {
+  return page.evaluate(
+    async ({ testId: id, ms: wait }) => {
+      const seen: Array<string> = []
+      const observer = new MutationObserver(() => {
+        const state = document
+          .querySelector(`[data-testid=${id}]`)
+          ?.getAttribute('data-state')
+        if (state && seen.at(-1) !== state) seen.push(state)
+      })
+      observer.observe(document.body, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ['data-state'],
+      })
+      document.dispatchEvent(new Event('visibilitychange'))
+      await new Promise((resolve) => setTimeout(resolve, wait))
+      observer.disconnect()
+      return seen
+    },
+    { testId, ms },
+  )
+}
+
 describe('foreground sync status', () => {
   let browser: Browser
   let savedAttention = ''
@@ -34,7 +63,7 @@ describe('foreground sync status', () => {
     if (attention) writeFileSync(attention, savedAttention)
   })
 
-  it('shows a brief list hint on wake and keeps the last time through failure', async () => {
+  it('stays silent on a successful wake and only hints on failure', async () => {
     const context = await browser.newContext({
       ...devices['iPhone 13'],
       locale: 'zh-CN',
@@ -54,14 +83,10 @@ describe('foreground sync status', () => {
         .count(),
     ).toBe(0)
 
-    await wake(page)
-    const status = page.getByTestId('foreground-sync-list')
-    await expect
-      .poll(() => status.getAttribute('data-state'), { timeout: 20_000 })
-      .toBe('synced')
-    expect(await status.innerText()).toMatch(/已同步 \d{2}:\d{2}/)
-    await expect.poll(() => status.count(), { timeout: 5_000 }).toBe(0)
+    // successful wake: no loading, no synced pill — the cache is the truth
+    expect(await wakePhases(page, 'foreground-sync-list')).toEqual([])
 
+    const status = page.getByTestId('foreground-sync-list')
     await context.setOffline(true)
     await wake(page)
     await expect.poll(() => status.getAttribute('data-state')).toBe('failed')
@@ -70,13 +95,12 @@ describe('foreground sync status', () => {
 
     await context.setOffline(false)
     await page.evaluate(() => window.dispatchEvent(new Event('online')))
-    await expect
-      .poll(() => status.getAttribute('data-state'), { timeout: 20_000 })
-      .toBe('synced')
+    // recovery reconciles silently too: any visible failure hint just clears
+    await expect.poll(() => status.count(), { timeout: 20_000 }).toBe(0)
     await context.close()
   }, 50_000)
 
-  it('shows the list hint below the desktop split header', async () => {
+  it('shows only the failure hint below the desktop split header', async () => {
     const context = await browser.newContext({
       viewport: { width: 1280, height: 720 },
       locale: 'zh-CN',
@@ -87,30 +111,14 @@ describe('foreground sync status', () => {
     await page
       .getByText('现在没有正在运行的 Agent 会话。')
       .waitFor({ timeout: 20_000 })
-    const phases = await page.evaluate(async () => {
-      const seen: Array<string> = []
-      const observer = new MutationObserver(() => {
-        const state = document
-          .querySelector('[data-testid=foreground-sync-list]')
-          ?.getAttribute('data-state')
-        if (state && seen.at(-1) !== state) seen.push(state)
-      })
-      observer.observe(document.body, {
-        subtree: true,
-        childList: true,
-        attributes: true,
-        attributeFilter: ['data-state'],
-      })
-      document.dispatchEvent(new Event('visibilitychange'))
-      await new Promise((resolve) => setTimeout(resolve, 500))
-      observer.disconnect()
-      return seen
-    })
-    expect(phases).toContain('loading')
+    // success stays silent; only the failure pill may appear, below the head
+    expect(await wakePhases(page, 'foreground-sync-list')).toEqual([])
+    await context.setOffline(true)
+    await wake(page)
     const status = page.getByTestId('foreground-sync-list')
     await expect
       .poll(() => status.getAttribute('data-state'), { timeout: 20_000 })
-      .toBe('synced')
+      .toBe('failed')
     const gap = await page.evaluate(() => {
       const head = document.querySelector('[data-testid=split-head]')!
       const hint = document.querySelector('[data-testid=foreground-sync-list]')!
@@ -200,13 +208,16 @@ describe('foreground sync status', () => {
               }
             })
           const before = await measure()
+          expect(await wakePhases(page, 'foreground-sync-detail')).toEqual([])
+          const during = await measure()
+          expect(during).toEqual(before)
+          // only a failed sync shows the pill, below the header
+          await context.setOffline(true)
           await wake(page)
           const status = page.getByTestId('foreground-sync-detail')
           await expect
             .poll(() => status.getAttribute('data-state'), { timeout: 20_000 })
-            .toBe('synced')
-          const during = await measure()
-          expect(during).toEqual(before)
+            .toBe('failed')
           const positions = await page.evaluate(() => {
             const header = document.querySelector(
               '[data-testid=session-header]',

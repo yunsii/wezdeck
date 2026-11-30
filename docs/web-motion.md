@@ -234,6 +234,11 @@ optimistic-updates guide (cancel → snapshot → update → rollback →
 revalidate) and the equivalent SWR `rollbackOnError` model: rollback on
 error is the failure UX, not a loading state.
 
+The same rule covers reads: a foreground reconcile (wake / back online)
+stays silent while it succeeds — the warm cache plus overlays is already
+the visible truth, so `foreground-sync.tsx` shows a notice only when a
+sync fails, and keeps tracing every outcome.
+
 Rules:
 
 - **Apply at 0 ms, roll back on failure.** Snapshot the previous cache (or

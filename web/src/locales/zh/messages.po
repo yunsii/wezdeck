@@ -2192,8 +2192,8 @@ msgid "Feishu members"
 msgstr "飞书成员"
 
 #: src/features/foreground-sync.tsx:169
-msgid "Fetching latest status…"
-msgstr "正在获取最新状态…"
+#~ msgid "Fetching latest status…"
+#~ msgstr "正在获取最新状态…"
 
 #: src/features/session-info.tsx:79
 msgid "File"
@@ -5492,12 +5492,12 @@ msgid "Synced"
 msgstr "已同步"
 
 #: src/features/foreground-sync.tsx:174
-msgid "Synced {time}"
-msgstr "已同步 {time}"
+#~ msgid "Synced {time}"
+#~ msgstr "已同步 {time}"
 
 #: src/features/foreground-sync.tsx:168
-msgid "Syncing · last synced {time}"
-msgstr "正在同步 · 上次成功 {time}"
+#~ msgid "Syncing · last synced {time}"
+#~ msgstr "正在同步 · 上次成功 {time}"
 
 #: src/features/console-me.tsx:161
 #: src/features/console-me.tsx:228
@@ -6101,11 +6101,11 @@ msgstr "轮数"
 msgid "Type a message to wake and steer the ticket manager…"
 msgstr "输入消息以自动唤醒并指导工单管理者…"
 
-#: src/features/foreground-sync.tsx:173
+#: src/features/foreground-sync.tsx:160
 msgid "Unable to sync"
 msgstr "暂时无法同步"
 
-#: src/features/foreground-sync.tsx:172
+#: src/features/foreground-sync.tsx:159
 msgid "Unable to sync · last synced {time}"
 msgstr "暂时无法同步 · 上次成功 {time}"
 

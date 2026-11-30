@@ -18,11 +18,9 @@ const TICKET_KEYS: Array<QueryKey> = [
 ]
 
 type Notice = {
-  phase: 'loading' | 'synced' | 'failed'
+  phase: 'failed'
   round: number
-  at: number
   previousAt: number
-  currentAt?: number
 }
 
 const isFailedEnvelope = (data: unknown) =>
@@ -86,29 +84,25 @@ export function useForegroundSyncNotice(kind: 'list' | 'detail', id?: string) {
     const at = Date.now()
     const previousAt = foregroundSyncState(client, key).lastAt
     if (navigator.onLine === false) {
-      setNotice({ phase: 'failed', round: currentRound, at, previousAt })
+      setNotice({ phase: 'failed', round: currentRound, previousAt })
       trace('foreground-sync', { scope: kind, outcome: 'offline' })
       return
     }
-    setNotice({ phase: 'loading', round: currentRound, at, previousAt })
+    // Optimistic reconcile: the warm cache (plus optimistic overlays) is
+    // already the visible truth, so a successful background refetch stays
+    // silent — only a failed sync earns a notice. Outcomes stay traced.
     const settle = () => {
+      if (round.current !== currentRound) return
       const state = foregroundSyncState(client, key, at)
-      const phase = state.fresh ? 'synced' : 'failed'
       trace('foreground-sync', {
         scope: kind,
-        outcome: phase,
+        outcome: state.fresh ? 'synced' : 'failed',
         ms: Date.now() - at,
       })
-      setNotice((current) =>
-        current?.round === currentRound
-          ? {
-              phase,
-              round: currentRound,
-              at,
-              previousAt,
-              currentAt: state.lastAt,
-            }
-          : current,
+      setNotice(
+        state.fresh
+          ? null
+          : { phase: 'failed', round: currentRound, previousAt },
       )
     }
     void client
@@ -133,13 +127,13 @@ export function useForegroundSyncNotice(kind: 'list' | 'detail', id?: string) {
   }, [refresh])
 
   useEffect(() => {
-    if (!notice || notice.phase === 'loading') return
+    if (!notice) return
     const timer = setTimeout(
       () =>
         setNotice((current) =>
           current?.round === notice.round ? null : current,
         ),
-      notice.phase === 'synced' ? 1_500 : 3_000,
+      3_000,
     )
     return () => clearTimeout(timer)
   }, [notice])
@@ -155,23 +149,15 @@ export function ForegroundSyncNotice({
   notice: Notice | null
 }) {
   const { t } = useLingui()
-  const at = notice?.phase === 'synced' ? notice.currentAt : notice?.previousAt
-  const time = at
-    ? new Date(at).toLocaleTimeString([], {
+  const time = notice?.previousAt
+    ? new Date(notice.previousAt).toLocaleTimeString([], {
         hour: '2-digit',
         minute: '2-digit',
       })
     : ''
-  const text =
-    notice?.phase === 'loading'
-      ? time
-        ? t`Syncing · last synced ${time}`
-        : t`Fetching latest status…`
-      : notice?.phase === 'failed'
-        ? time
-          ? t`Unable to sync · last synced ${time}`
-          : t`Unable to sync`
-        : t`Synced ${time}`
+  const text = time
+    ? t`Unable to sync · last synced ${time}`
+    : t`Unable to sync`
 
   return (
     <AnimatePresence>
@@ -186,15 +172,7 @@ export function ForegroundSyncNotice({
           className="pointer-events-none absolute inset-x-0 top-[calc(100%+0.375rem)] z-40 flex justify-center px-2"
         >
           <span className="deck-notice deck-notice-floating">
-            <NoticeIcon
-              tone={
-                notice.phase === 'loading'
-                  ? 'syncing'
-                  : notice.phase === 'failed'
-                    ? 'warning'
-                    : 'success'
-              }
-            />
+            <NoticeIcon tone="warning" />
             <span className="min-w-0 truncate">{text}</span>
           </span>
         </m.div>

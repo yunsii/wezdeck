@@ -9,8 +9,11 @@ import type { ResourceAlertPreview } from './resource-alert-preview'
 import { SessionStaleNotice } from './session-detail-notices'
 
 const syncStates = [
-  { phase: 'loading', zh: '同步中', en: 'Syncing' },
-  { phase: 'synced', zh: '已同步', en: 'Synced' },
+  {
+    phase: 'silent',
+    zh: '静默（同步中/已同步）',
+    en: 'Silent (syncing/synced)',
+  },
   { phase: 'failed', zh: '同步失败', en: 'Sync failed' },
 ] as const
 
@@ -26,7 +29,7 @@ function memoryPreview(critical: boolean): ResourceAlertPreview {
 export function StatusFeedbackDemo() {
   const { locale } = useLocale()
   const [phase, setPhase] =
-    useState<(typeof syncStates)[number]['phase']>('loading')
+    useState<(typeof syncStates)[number]['phase']>('silent')
   const [critical, setCritical] = useState(false)
   const [renderFailed, setRenderFailed] = useState(true)
   const { setPreview } = useResourceAlertPreview()
@@ -55,13 +58,11 @@ export function StatusFeedbackDemo() {
         <div className="relative mb-10">
           <ForegroundSyncNotice
             kind="detail"
-            notice={{
-              phase,
-              round: 1,
-              at: 0,
-              previousAt: 1_800_000_000_000,
-              currentAt: 1_800_000_060_000,
-            }}
+            notice={
+              phase === 'failed'
+                ? { phase, round: 1, previousAt: 1_800_000_000_000 }
+                : null
+            }
           />
         </div>
       </div>
