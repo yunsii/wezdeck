@@ -1,0 +1,98 @@
+import { ContextMenu } from '@base-ui/react/context-menu'
+import { useLingui } from '@lingui/react/macro'
+import { ExternalLink, FolderGit2, Plus } from 'lucide-react'
+
+import { Button } from '#/components/ui/button'
+import { trace } from '#/lib/client-trace'
+import { useDeviceState } from './device-state'
+import { requestNewSession } from './session-new'
+import type { RepoLinksTarget } from './repo-links'
+
+const menuItemClass =
+  'flex cursor-default items-center gap-2 rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-brand-soft'
+
+export function RepoSectionHeader({
+  label,
+  repoRoot,
+  fallbackCwd,
+  onOpen,
+}: {
+  label: string
+  repoRoot?: string
+  fallbackCwd?: string
+  onOpen: (target: RepoLinksTarget) => void
+}) {
+  const { t } = useLingui()
+  const device = useDeviceState()
+  const canOpen = Boolean(repoRoot || fallbackCwd)
+  const openLinks = () => {
+    trace('repo-links', { open: true, via: 'list', repo: label })
+    onOpen({
+      label,
+      repo: repoRoot,
+      cwd: repoRoot ? undefined : fallbackCwd,
+    })
+  }
+  return (
+    <h2 className="flex h-8 items-center border-y border-brand-edge bg-brand-deck px-3 text-meta font-medium text-brand-label group-first/repo-section:border-t-0">
+      {canOpen ? (
+        <ContextMenu.Root>
+          <ContextMenu.Trigger
+            render={
+              <Button
+                variant="plain"
+                size="none"
+                type="button"
+                data-testid="repo-links-button"
+                data-repo-links={label}
+                aria-haspopup="dialog"
+                title={t`Open repository links`}
+                onClick={openLinks}
+                className="group/repo flex h-7 w-full min-w-0 items-center gap-1.5 rounded-lg text-left text-meta font-medium text-brand-label transition-colors hover:text-brand-text focus-visible:ring-2 focus-visible:ring-brand-running"
+              >
+                <FolderGit2 size={13} aria-hidden className="shrink-0" />
+                <span className="min-w-0 truncate">{label}</span>
+                <ExternalLink
+                  size={12}
+                  aria-hidden
+                  className="ml-auto shrink-0 opacity-60 transition-opacity group-hover/repo:opacity-100"
+                />
+              </Button>
+            }
+          />
+          <ContextMenu.Portal>
+            <ContextMenu.Positioner className="z-[60]">
+              <ContextMenu.Popup
+                data-deck
+                data-testid="repo-context-menu"
+                className="motion-pop min-w-44 rounded-xl border border-brand-edge bg-brand-surface p-1 text-body text-brand-text shadow-lg outline-none"
+              >
+                {repoRoot && device.state === 'approved' ? (
+                  <ContextMenu.Item
+                    className={menuItemClass}
+                    onClick={() => {
+                      trace('session-new', { action: 'repo-menu', repo: label })
+                      requestNewSession(undefined, repoRoot)
+                    }}
+                  >
+                    <Plus size={14} aria-hidden />
+                    {t`New session`}
+                  </ContextMenu.Item>
+                ) : null}
+                <ContextMenu.Item className={menuItemClass} onClick={openLinks}>
+                  <ExternalLink size={14} aria-hidden />
+                  {t`Repository links`}
+                </ContextMenu.Item>
+              </ContextMenu.Popup>
+            </ContextMenu.Positioner>
+          </ContextMenu.Portal>
+        </ContextMenu.Root>
+      ) : (
+        <span className="flex h-7 items-center gap-1.5">
+          <FolderGit2 size={13} aria-hidden className="shrink-0" />
+          {label}
+        </span>
+      )}
+    </h2>
+  )
+}

@@ -1,4 +1,5 @@
 // covers: web/src/features/repo-links.tsx
+// covers: web/src/features/repo-section-header.tsx
 // covers: web/src/features/repo-links-model.ts
 // covers: web/src/features/console-interactions-chrome.tsx
 // covers: web/src/features/session-list.tsx

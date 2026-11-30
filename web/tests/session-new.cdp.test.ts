@@ -4,6 +4,7 @@
 // covers: web/src/features/session-order.ts web/src/features/session-purpose.tsx
 // covers: web/src/features/session-info.tsx
 // covers: web/src/features/session-new-panels.tsx
+// covers: web/src/features/repo-section-header.tsx
 // covers: native/wezdeck-wsl/session_new.go native/wezdeck-wsl/worktree_description.go
 // covers: scripts/runtime/worktree/lib/core-describe.sh
 import { execFileSync } from 'node:child_process'
@@ -269,6 +270,33 @@ describe.runIf(attention && devicesFile && stack)(
         .toBe('从列表改名')
       await context.close()
     }, 90_000)
+
+    it('starts a new session from the repository heading menu', async () => {
+      const { context, page } = await approvedPage({
+        viewport: { width: 1440, height: 900 },
+      })
+      await page.goto(`${base}/zh/console/sessions`)
+      const heading = page.locator('[data-repo="phone-repo"]')
+      const trigger = heading.getByTestId('repo-links-button')
+      await trigger.waitFor({ timeout: 15_000 })
+      const menu = page.getByTestId('repo-context-menu')
+      await trigger.click({ button: 'right' })
+      await menu.waitFor({ timeout: 5_000 })
+      expect(await menu.innerText()).toContain('新会话')
+      await page.keyboard.press('Escape')
+      await trigger.focus()
+      await page.keyboard.press('Shift+F10')
+      await menu.waitFor({ timeout: 5_000 })
+      expect(await menu.innerText()).toContain('新会话')
+      await menu.getByRole('menuitem', { name: '新会话' }).click()
+      await page.waitForURL('**/console/sessions/new')
+      const view = page.getByTestId('new-session-view')
+      await expect
+        .poll(() => view.getByRole('combobox', { name: '仓库' }).textContent())
+        .toContain('phone-repo')
+      expect(await view.getByTestId('new-session-group-name').count()).toBe(0)
+      await context.close()
+    }, 45_000)
 
     it('opens the new session once: switching away stays switched (wide)', async () => {
       // on a wide window the list — and its 新会话 sheet — stays mounted

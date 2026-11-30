@@ -5,15 +5,7 @@
 // click native `<a target="_blank">`, copy URL, and manual refresh.
 import { useLingui } from '@lingui/react/macro'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  Check,
-  Copy,
-  ExternalLink,
-  FolderGit2,
-  RefreshCw,
-  Search,
-  X,
-} from 'lucide-react'
+import { Check, Copy, ExternalLink, RefreshCw, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
@@ -462,58 +454,5 @@ export function RepoLinksButton({
         sample={sample}
       />
     </>
-  )
-}
-
-/** Session list repo group heading: opens `RepoLinksSheet` when a repo/cwd is known. */
-export function RepoSectionHeader({
-  label,
-  repoRoot,
-  fallbackCwd,
-  onOpen,
-}: {
-  label: string
-  repoRoot?: string
-  fallbackCwd?: string
-  onOpen: (target: RepoLinksTarget) => void
-}) {
-  const { t } = useLingui()
-  const canOpen = Boolean(repoRoot || fallbackCwd)
-  return (
-    <h2 className="flex h-8 items-center border-y border-brand-edge bg-brand-deck px-3 text-meta font-medium text-brand-label group-first/repo-section:border-t-0">
-      {canOpen ? (
-        <Button
-          variant="plain"
-          size="none"
-          type="button"
-          data-testid="repo-links-button"
-          data-repo-links={label}
-          aria-haspopup="dialog"
-          title={t`Open repository links`}
-          onClick={() => {
-            trace('repo-links', { open: true, via: 'list', repo: label })
-            onOpen({
-              label,
-              repo: repoRoot,
-              cwd: repoRoot ? undefined : fallbackCwd,
-            })
-          }}
-          className="group/repo flex h-7 w-full min-w-0 items-center gap-1.5 rounded-lg text-left text-meta font-medium text-brand-label transition-colors hover:text-brand-text focus-visible:ring-2 focus-visible:ring-brand-running"
-        >
-          <FolderGit2 size={13} aria-hidden className="shrink-0" />
-          <span className="min-w-0 truncate">{label}</span>
-          <ExternalLink
-            size={12}
-            aria-hidden
-            className="ml-auto shrink-0 opacity-60 transition-opacity group-hover/repo:opacity-100"
-          />
-        </Button>
-      ) : (
-        <span className="flex h-7 items-center gap-1.5">
-          <FolderGit2 size={13} aria-hidden className="shrink-0" />
-          {label}
-        </span>
-      )}
-    </h2>
   )
 }

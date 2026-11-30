@@ -168,7 +168,7 @@ msgstr "已暂存 {staged}，已修改 {unstaged}，未跟踪 {untracked}"
 msgid "{staleCount} subagents silent for a while"
 msgstr "{staleCount} 个子 agent 很久没动静"
 
-#: src/features/repo-links.tsx:264
+#: src/features/repo-links.tsx:256
 msgid "{targetLabel} · Links"
 msgstr "{targetLabel} · 外链"
 
@@ -410,8 +410,8 @@ msgid "Agent name"
 msgstr "Agent 名"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:315
-#: src/features/session-list.tsx:388
+#: src/features/session-list.tsx:316
+#: src/features/session-list.tsx:389
 msgid "Agent sessions"
 msgstr "Agent 会话"
 
@@ -1032,7 +1032,7 @@ msgstr "子工单"
 msgid "Children"
 msgstr "子单"
 
-#: src/features/session-new.tsx:335
+#: src/features/session-new.tsx:339
 msgid "Choose an agent"
 msgstr "选择智能体"
 
@@ -1069,7 +1069,7 @@ msgid "Clear input"
 msgstr "清空输入"
 
 #: src/features/console-diagnostics.tsx:143
-#: src/features/repo-links.tsx:300
+#: src/features/repo-links.tsx:292
 #: src/features/ticket-search.tsx:42
 msgid "Clear search"
 msgstr "清除搜索"
@@ -1381,7 +1381,7 @@ msgid "Copied the raw line"
 msgstr "已复制原始日志"
 
 #: src/components/ui/field.tsx:61
-#: src/features/repo-links.tsx:74
+#: src/features/repo-links.tsx:66
 #: src/features/session-info.tsx:201
 #: src/features/session-title-history.tsx:62
 #: src/features/ticket-info.tsx:271
@@ -1420,8 +1420,8 @@ msgstr "复制错误信息"
 msgid "Copy failed"
 msgstr "复制失败"
 
-#: src/features/repo-links.tsx:126
-#: src/features/repo-links.tsx:127
+#: src/features/repo-links.tsx:118
+#: src/features/repo-links.tsx:119
 msgid "Copy link"
 msgstr "复制链接"
 
@@ -1559,7 +1559,7 @@ msgstr "创建工单"
 msgid "Create workspace"
 msgstr "创建工作区"
 
-#: src/features/session-list.tsx:175
+#: src/features/session-list.tsx:176
 msgid "Creating sessions"
 msgstr "创建中的会话"
 
@@ -1853,7 +1853,7 @@ msgstr "文档"
 #: src/features/chat-turn.tsx:167
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-group.tsx:85
-#: src/features/session-list.tsx:86
+#: src/features/session-list.tsx:87
 #: src/features/ticket-pipeline.tsx:338
 msgid "Done"
 msgstr "已完成"
@@ -2063,7 +2063,7 @@ msgstr "失败"
 #: src/features/disk-reclaim-control.tsx:133
 #: src/features/me-schedule.tsx:117
 #: src/features/session-chat-group.tsx:86
-#: src/features/session-list.tsx:87
+#: src/features/session-list.tsx:88
 msgid "Failed"
 msgstr "失败"
 
@@ -2071,7 +2071,7 @@ msgstr "失败"
 msgid "Failed runs"
 msgstr "失败次数"
 
-#: src/features/repo-links.tsx:231
+#: src/features/repo-links.tsx:223
 msgid "Failed to refresh links"
 msgstr "刷新外链失败"
 
@@ -2728,7 +2728,7 @@ msgstr "正在加载 WSL 任务…"
 #: src/features/me-agents.tsx:209
 #: src/features/me-autotitle.tsx:331
 #: src/features/me-repositories.tsx:252
-#: src/features/repo-links.tsx:146
+#: src/features/repo-links.tsx:138
 #: src/features/session-commands.tsx:228
 #: src/features/session-git.tsx:372
 #: src/features/session-global-search-preview.tsx:28
@@ -2964,7 +2964,7 @@ msgstr "自动命名会话"
 msgid "Native"
 msgstr "原生"
 
-#: src/features/session-list.tsx:85
+#: src/features/session-list.tsx:86
 msgid "Needs a decision"
 msgstr "需要确认"
 
@@ -3011,13 +3011,14 @@ msgstr "新对话已开始"
 msgid "New line"
 msgstr "换行"
 
+#: src/features/repo-section-header.tsx:79
 #: src/features/sent-history-row.tsx:116
 #: src/features/session-chat-group.tsx:213
-#: src/features/session-list.tsx:192
+#: src/features/session-list.tsx:193
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:428
 #: src/features/session-new-job.tsx:428
-#: src/features/session-new.tsx:203
+#: src/features/session-new.tsx:207
 msgid "New session"
 msgstr "新会话"
 
@@ -3025,11 +3026,11 @@ msgstr "新会话"
 msgid "New session (a worktree and an agent)"
 msgstr "新会话（新建工作树并启动 agent）"
 
-#: src/features/session-new.tsx:196
+#: src/features/session-new.tsx:200
 msgid "New session (c)"
 msgstr "新会话（c）"
 
-#: src/features/session-new.tsx:357
+#: src/features/session-new.tsx:361
 msgid "New session group"
 msgstr "新会话组"
 
@@ -3133,7 +3134,7 @@ msgstr "还没有动态"
 msgid "No Agent session in this window"
 msgstr "此窗口没有 Agent 会话"
 
-#: src/features/session-list.tsx:310
+#: src/features/session-list.tsx:311
 msgid "No agent sessions are running."
 msgstr "现在没有正在运行的 Agent 会话。"
 
@@ -3170,7 +3171,7 @@ msgstr "Runtime 采样输入法时没有可用的前台窗口。"
 msgid "No headless runs recorded for this ticket."
 msgstr "这张工单还没有后台运行记录。"
 
-#: src/features/session-list.tsx:89
+#: src/features/session-list.tsx:90
 msgid "No human message yet"
 msgstr "还没有人工消息"
 
@@ -3182,11 +3183,11 @@ msgstr "未发现较大的可重建缓存"
 msgid "No linked worktrees"
 msgstr "没有关联的工作树"
 
-#: src/features/repo-links.tsx:339
+#: src/features/repo-links.tsx:331
 msgid "No links match that search."
 msgstr "没有匹配的外链。"
 
-#: src/features/repo-links.tsx:341
+#: src/features/repo-links.tsx:333
 msgid "No links resolved for this repository."
 msgstr "这个仓库没有解析出外链。"
 
@@ -3509,12 +3510,12 @@ msgstr "在 VS Code 中打开"
 msgid "Open now"
 msgstr "在线"
 
-#: src/features/repo-links.tsx:442
-#: src/features/repo-links.tsx:492
+#: src/features/repo-links.tsx:434
+#: src/features/repo-section-header.tsx:49
 msgid "Open repository links"
 msgstr "打开仓库外链"
 
-#: src/features/repo-links.tsx:441
+#: src/features/repo-links.tsx:433
 #: src/features/session-info-actions.tsx:154
 msgid "Open repository links (key: l)"
 msgstr "打开仓库外链（快捷键：l）"
@@ -3596,7 +3597,7 @@ msgstr "发起会话"
 msgid "Original request"
 msgstr "原始描述"
 
-#: src/features/repo-links.tsx:53
+#: src/features/repo-links.tsx:45
 msgid "Other"
 msgstr "其他"
 
@@ -3821,7 +3822,7 @@ msgstr "进程"
 msgid "Progress"
 msgstr "进展"
 
-#: src/features/repo-links.tsx:50
+#: src/features/repo-links.tsx:42
 msgid "Project config"
 msgstr "项目配置"
 
@@ -4010,8 +4011,8 @@ msgstr "立即刷新活跃会话"
 msgid "Refresh failed"
 msgstr "刷新失败"
 
-#: src/features/repo-links.tsx:314
-#: src/features/repo-links.tsx:315
+#: src/features/repo-links.tsx:306
+#: src/features/repo-links.tsx:307
 msgid "Refresh links"
 msgstr "刷新外链"
 
@@ -4084,7 +4085,7 @@ msgstr "远程"
 msgid "Remote devices"
 msgstr "远程设备"
 
-#: src/features/repo-links.tsx:51
+#: src/features/repo-links.tsx:43
 msgid "Remote project"
 msgstr "远程项目"
 
@@ -4201,7 +4202,7 @@ msgstr "仓库"
 #~ msgid "Repositories scanned"
 #~ msgstr "已扫描仓库"
 
-#: src/features/repo-links.tsx:49
+#: src/features/repo-links.tsx:41
 #: src/features/session-info.tsx:68
 #: src/features/session-new-panels.tsx:258
 #: src/features/session-new-panels.tsx:265
@@ -4218,7 +4219,7 @@ msgstr "无法读取主机上的仓库智能体设置，暂时无法保存。"
 #~ msgid "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
 #~ msgstr "无法读取主机上的仓库智能体设置。这里显示工作区默认值，暂时无法保存。"
 
-#: src/features/session-new.tsx:454
+#: src/features/session-new.tsx:458
 msgid "Repository agent settings could not be read. Select an agent explicitly."
 msgstr "仓库智能体设置无法读取，请明确选择智能体。"
 
@@ -4228,8 +4229,9 @@ msgstr "仓库智能体设置无法读取，请明确选择智能体。"
 msgid "Repository default"
 msgstr "按仓库设置"
 
-#: src/features/repo-links.tsx:264
-#: src/features/repo-links.tsx:456
+#: src/features/repo-links.tsx:256
+#: src/features/repo-links.tsx:448
+#: src/features/repo-section-header.tsx:84
 msgid "Repository links"
 msgstr "仓库外链"
 
@@ -4669,11 +4671,11 @@ msgstr "改动范围"
 msgid "Search"
 msgstr "搜索"
 
-#: src/features/repo-links.tsx:291
+#: src/features/repo-links.tsx:283
 msgid "Search links"
 msgstr "搜索外链"
 
-#: src/features/repo-links.tsx:290
+#: src/features/repo-links.tsx:282
 msgid "Search links…"
 msgstr "搜索外链…"
 
@@ -4692,8 +4694,8 @@ msgstr "搜索结果"
 #: src/features/session-global-search-results.tsx:53
 #: src/features/session-global-search-results.tsx:54
 #: src/features/session-global-search.tsx:189
-#: src/features/session-list.tsx:115
-#: src/features/session-list.tsx:120
+#: src/features/session-list.tsx:116
+#: src/features/session-list.tsx:121
 msgid "Search sessions"
 msgstr "搜索会话"
 
@@ -4891,15 +4893,15 @@ msgstr "会话数"
 #: src/features/console-shell.tsx:93
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:264
-#: src/features/session-list.tsx:151
-#: src/features/session-list.tsx:409
+#: src/features/session-list.tsx:152
+#: src/features/session-list.tsx:410
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:441
 msgctxt "nav"
 msgid "Sessions"
 msgstr "会话"
 
-#: src/features/session-list.tsx:301
+#: src/features/session-list.tsx:302
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 
@@ -4911,7 +4913,7 @@ msgstr "会话通过远程链接读取，这台设备还没配对。在主机上
 msgid "Settings"
 msgstr "我的"
 
-#: src/features/repo-links.tsx:52
+#: src/features/repo-links.tsx:44
 msgid "Shared"
 msgstr "共享"
 
@@ -5372,8 +5374,8 @@ msgid "Terminal settings unavailable"
 msgstr "终端设置暂不可用"
 
 #: src/features/session-info-actions.tsx:183
-#: src/features/session-list.tsx:134
 #: src/features/session-list.tsx:135
+#: src/features/session-list.tsx:136
 #: src/features/terminal-windows.tsx:269
 msgid "Terminal windows"
 msgstr "终端窗口"
@@ -6004,7 +6006,7 @@ msgstr "查看源码"
 msgid "VS Code window focused"
 msgstr "已切到 VS Code 窗口"
 
-#: src/features/repo-links.tsx:342
+#: src/features/repo-links.tsx:334
 msgid "vscode-links is not installed on the host."
 msgstr "主机尚未安装 vscode-links。"
 
@@ -6093,7 +6095,7 @@ msgstr "等你回复"
 
 #: src/features/landing-page.tsx:216
 #: src/features/session-chat-group.tsx:84
-#: src/features/session-list.tsx:84
+#: src/features/session-list.tsx:85
 #: src/features/tickets-view.tsx:391
 #: src/features/tickets-view.tsx:538
 msgid "Waiting on you"
@@ -6347,7 +6349,7 @@ msgstr "运行中"
 #: src/features/chat-turn.tsx:150
 #: src/features/landing-page.tsx:344
 #: src/features/session-chat-group.tsx:83
-#: src/features/session-list.tsx:88
+#: src/features/session-list.tsx:89
 msgid "Working"
 msgstr "运行中"
 
@@ -6452,7 +6454,7 @@ msgid "yes"
 msgstr "是"
 
 #: src/features/console-activity.tsx:170
-#: src/features/session-list.tsx:100
+#: src/features/session-list.tsx:101
 msgid "Yesterday"
 msgstr "昨天"
 

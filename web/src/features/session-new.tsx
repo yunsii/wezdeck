@@ -54,13 +54,17 @@ import { worktreeKey } from './session-order'
 
 export type { NewSessionPreset }
 
-type NewSessionRequest = { round: number; preset?: NewSessionPreset }
+type NewSessionRequest = {
+  round: number
+  preset?: NewSessionPreset
+  repo?: string
+}
 let newSessionReq: NewSessionRequest = { round: 0 }
 const newSessionListeners = new Set<() => void>()
 
 /** Navigate into the guided 新会话 view; optional preset locks the group. */
-export function requestNewSession(preset?: NewSessionPreset) {
-  newSessionReq = { round: newSessionReq.round + 1, preset }
+export function requestNewSession(preset?: NewSessionPreset, repo?: string) {
+  newSessionReq = { round: newSessionReq.round + 1, preset, repo }
   for (const listener of newSessionListeners) listener()
 }
 
@@ -130,8 +134,8 @@ export function NewSessionButton() {
   const req = useNewSessionRequest()
 
   const openNew = useCallback(
-    (preset?: NewSessionPreset) => {
-      setNewSessionDraft({ preset })
+    (preset?: NewSessionPreset, repo?: string) => {
+      setNewSessionDraft({ preset, repo })
       trace('session-new', {
         action: 'enter',
         mode: preset?.anchor ? 'group' : 'new',
@@ -149,7 +153,7 @@ export function NewSessionButton() {
   useEffect(() => {
     if (req.round === 0 || req.round === seenReq.current) return
     seenReq.current = req.round
-    openNew(req.preset)
+    openNew(req.preset, req.repo)
   }, [req, openNew])
 
   // `c` on the list: Ctrl+k g at the desk. Ctrl/⌘+N too, even from the
