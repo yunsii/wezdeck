@@ -102,6 +102,9 @@ func searchSessions(args json.RawMessage) (any, error) {
 				worktreeAlive[entry.Cwd] = alive
 			}
 			if !alive {
+				_, alive = archivedCheckoutBranch(entry)
+			}
+			if !alive {
 				continue
 			}
 			score, matchedTask := catalogMatch(entry, request.Query)

@@ -711,8 +711,23 @@ func runNewSession(id, mode, repo, name, description, prompt, agent, reuse strin
 		cmd.Env = append(os.Environ(), "WEZDECK_WEB_AGENT_PANE=1")
 	}
 	cmd.Dir = repo
+	unlockCreate := func() {}
+	if reuse == "" {
+		var err error
+		unlockCreate, err = lockRepoWorktreeCreation(repo, 30*time.Second)
+		if err != nil {
+			fail(err)
+			return
+		}
+		if err := checkRepoWorktreeLimit(repo); err != nil {
+			unlockCreate()
+			fail(err)
+			return
+		}
+	}
 	wtStart := time.Now()
 	out, err := cmd.Output()
+	unlockCreate()
 	tel.WorktreeMS = time.Since(wtStart).Milliseconds()
 	result := map[string]string{}
 	sc := bufio.NewScanner(strings.NewReader(string(out)))

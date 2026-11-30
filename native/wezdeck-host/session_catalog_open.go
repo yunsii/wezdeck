@@ -130,6 +130,14 @@ func openCatalogEntry(entry catalogEntry) (string, error) {
 	if err := catalogEntryValid(entry); err != nil {
 		return "", err
 	}
+	if _, err := os.Stat(entry.Worktree); os.IsNotExist(err) {
+		if err := restoreArchivedCheckout(entry); err != nil {
+			return "", err
+		}
+		if err := catalogEntryValid(entry); err != nil {
+			return "", err
+		}
+	}
 	live, err := liveSessions()
 	if err != nil {
 		return "", err

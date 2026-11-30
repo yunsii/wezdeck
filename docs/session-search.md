@@ -2,9 +2,10 @@
 
 The session list's search entry and `/` / `Alt+/` open the same search sheet.
 The phone uses a full-screen sheet; the desktop uses a wide dialog. With no
-query it shows recent conversations. Search spans every still-existing Git
-worktree on this host, not just sessions in the current tmux server or the
-current repository. The session list underneath does not reorder or filter.
+query it shows recent conversations. Search spans existing Git worktrees and
+archived, automatically created checkouts that can be restored from their
+retained branches. It is not limited to the current tmux server or repository.
+The session list underneath does not reorder or filter.
 
 ## Scope
 
@@ -20,8 +21,9 @@ worktree and open/history state. Opening a result fetches
 `session.search.detail {key}` and presents that historical conversation's
 complete recorded task timeline (or bounded recent requests when no title
 history exists). A running result navigates to its existing page. An archived
-result offers Resume for 30 days after Web archive, while its transcript and
-worktree still exist. Resuming clears the archive marker. `session.open {key}` returns a short job handle and
+result offers Resume for 30 days after Web archive while its transcript exists
+and its original checkout is present or eligible for restoration. Resuming
+clears the archive marker after the Agent is ready. `session.open {key}` returns a short job handle and
 `session.open.job {job}` reports starting/done/failed. The job poll stays on
 the same local/remote transport as the initiating write.
 
@@ -43,14 +45,21 @@ rollout's structured cwd/source and excludes `source.subagent` records.
 Grok decodes the cwd encoded in its session directory. Agy brain directories
 do not carry cwd: only pane-verified mappings and previously indexed records
 are admitted; older unowned Agy transcripts are not guessed into a worktree.
-The catalog can be rebuilt from original transcripts and attention state.
+For an archived `session-*` checkout, the archive marker and Git branch's
+auto-created timestamp can recover its repository and original path even if
+the checkout was removed before a catalog snapshot. The catalog can be rebuilt
+from original transcripts, archive markers and attention state.
 
 ## Recovery Guards
 
 The browser sends an index key, never a filesystem path. Before opening a
 historical result the host rechecks the transcript ID and agent/profile
-root, an existing directory registered as the same Git worktree, the
-archive expiry (legacy closed markers remain unavailable) and agent availability. If the ID already owns a
+root, the archive expiry (legacy closed markers remain unavailable) and agent
+availability. An existing directory must be registered as the same Git
+worktree. A missing directory is restorable only when a recent archive marker,
+the retained auto-created branch, and the transcript
+all match its original path. Restoration checks the repository's linked-worktree limit, refuses an
+occupied path, then runs `git worktree add` before starting the Agent. If the ID already owns a
 live agent pane, open that page instead of starting another process.
 If an old tmux role tag disagrees with the running agent, a matching real
 process family and pane profile still identify that live conversation.
@@ -61,7 +70,8 @@ none. Codex startup is watched for delayed conversation-lock screens.
 Failure closes only the newly created pane; it never resets a worktree.
 
 `session_catalog` logs refresh count/duration, save failures and slow query
-sizes. `session_open` logs result, profile, pane and startup latency. Neither
+sizes. `session_checkout_restore` logs the restored path. `session_open` logs
+result, profile, pane and startup latency. None of these
 category logs query text or transcript content. Tests cover cross-worktree
-task matches, profile isolation, subagent exclusion, missing/closed worktrees,
+task matches, profile isolation, subagent exclusion, restorable/closed worktrees,
 private index persistence, bridge action routing and no-anchor recovery.

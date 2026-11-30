@@ -120,6 +120,26 @@ func TestNewSessionValidates(t *testing.T) {
 	}
 }
 
+func TestNewSessionStopsAtRepositoryWorktreeLimit(t *testing.T) {
+	repo, _ := newSessionFixture(t)
+	if out, err := exec.Command("git", "-C", repo, "-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "--allow-empty", "-qm", "base").CombinedOutput(); err != nil {
+		t.Fatalf("git commit: %v: %s", err, out)
+	}
+	if out, err := exec.Command("git", "-C", repo, "worktree", "add", "-qb", "dev/existing", filepath.Join(filepath.Dir(repo), "existing")).CombinedOutput(); err != nil {
+		t.Fatalf("git worktree add: %v: %s", err, out)
+	}
+	t.Setenv("WEZDECK_REPO_WORKTREE_LIMIT", "1")
+	request, _ := json.Marshal(map[string]any{"repo": repo, "new_group": true, "prompt": "new task"})
+	result, err := startNewSession(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	job := waitJob(t, result.(map[string]any)["job"].(string))
+	if job.Stage != "failed" || !strings.Contains(job.Error, "1/1") {
+		t.Fatalf("repository limit was not enforced: %+v", job)
+	}
+}
+
 func TestAgyTrustRequiresVisiblePromptAndExplicitConfirmation(t *testing.T) {
 	if !agyTrustPrompt("Do you trust the contents of this project?\n> Yes, I trust this folder\n  No, exit") {
 		t.Fatal("Agy trust screen was not detected")

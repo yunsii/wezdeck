@@ -179,10 +179,24 @@ func buildCatalog(home string, previous map[string]catalogEntry) map[string]cata
 			}
 			worktrees[cwd] = meta
 		}
-		if meta.root == "" {
-			return
-		}
 		key := catalogKey(profile, id)
+		if meta.root == "" {
+			old, ok := previous[key]
+			if !ok {
+				marker, marked := readSessionArchive(id)
+				if !marked {
+					return
+				}
+				old = catalogEntry{ID: id, Cwd: cwd, Worktree: marker.Worktree,
+					RepoRoot: marker.Repo, RepoLabel: repoLabelFor(marker.Repo), Path: path}
+			} else if old.Cwd != cwd || old.Path != path {
+				return
+			}
+			if _, ok := archivedCheckoutBranch(old); !ok {
+				return
+			}
+			meta = struct{ root, label, worktree string }{old.RepoRoot, old.RepoLabel, old.Worktree}
+		}
 		titleRev := catalogTitleRevision(id, agent, path, titles, codexIndexAt)
 		if old, ok := previous[key]; ok && old.Path == path && old.Size == info.Size() &&
 			old.ModTime == info.ModTime().UnixNano() && old.TitleRev == titleRev && old.Cwd == cwd &&
@@ -290,23 +304,26 @@ func catalogEntryValid(entry catalogEntry) error {
 	if _, err := os.Stat(entry.Path); err != nil {
 		return errors.New("conversation transcript is unavailable")
 	}
-	if info, err := os.Stat(entry.Cwd); err != nil || !info.IsDir() {
+	if info, err := os.Stat(entry.Cwd); err == nil && info.IsDir() {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		out, err := exec.CommandContext(ctx, "git", "-C", entry.Cwd,
+			"rev-parse", "--show-toplevel", "--git-common-dir").Output()
+		parts := strings.Split(strings.TrimSpace(string(out)), "\n")
+		if err != nil || len(parts) != 2 {
+			return errors.New("the original worktree is no longer registered")
+		}
+		common := parts[1]
+		if !filepath.IsAbs(common) {
+			common = filepath.Clean(filepath.Join(entry.Cwd, common))
+		}
+		if parts[0] != entry.Worktree || mainWorktreeFromGitCommon(common) != entry.RepoRoot {
+			return errors.New("the original worktree is no longer registered")
+		}
+	} else if !os.IsNotExist(err) || entry.Cwd != entry.Worktree {
 		return errors.New("the original worktree no longer exists")
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
-	defer cancel()
-	out, err := exec.CommandContext(ctx, "git", "-C", entry.Cwd,
-		"rev-parse", "--show-toplevel", "--git-common-dir").Output()
-	parts := strings.Split(strings.TrimSpace(string(out)), "\n")
-	if err != nil || len(parts) != 2 {
-		return errors.New("the original worktree is no longer registered")
-	}
-	common := parts[1]
-	if !filepath.IsAbs(common) {
-		common = filepath.Clean(filepath.Join(entry.Cwd, common))
-	}
-	if parts[0] != entry.Worktree || mainWorktreeFromGitCommon(common) != entry.RepoRoot {
-		return errors.New("the original worktree is no longer registered")
+	} else if _, ok := archivedCheckoutBranch(entry); !ok {
+		return errors.New("the original worktree is unavailable for restoration")
 	}
 	home, _ := os.UserHomeDir()
 	under := func(root string) bool {
