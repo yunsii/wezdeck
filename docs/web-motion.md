@@ -222,6 +222,57 @@ ink + bolt; `--agent-*` per theme), 主 the accent and 副 neutral, a status its
 tone (running / waiting / done), a branch and a repo neutral with their git
 icons. The list rows and the session header share them.
 
+## Optimistic writes
+
+Default: a user-initiated write whose outcome the client can predict renders
+the intended state in the same frame — no spinner, no "Saving…", no disabled
+control group while the request is in flight. Pending UI belongs to first
+reads without cache and to the exceptions below, not to confirming a click.
+The console is a remote control over a relay, so every round trip is visible;
+optimism is what makes a toggle feel local. This follows the TanStack Query
+optimistic-updates guide (cancel → snapshot → update → rollback →
+revalidate) and the equivalent SWR `rollbackOnError` model: rollback on
+error is the failure UX, not a loading state.
+
+Rules:
+
+- **Apply at 0 ms, roll back on failure.** Snapshot the previous cache (or
+  the baseline fields for an overlay), apply the intent, and on error
+  restore the exact snapshot plus a toast naming what failed; offer retry
+  when repeating the action is safe. Never swallow the error silently.
+- **Pick the mechanism by surface count.** One query cache (settings,
+  prefs, device lists): `onMutate` snapshot + `setQueryData`, `onError`
+  rollback, `onSettled` invalidate. Several caches or surfaces at once
+  (session list + detail + tab badges): the read-time overlay store in the
+  next section.
+- **Guard the race.** `cancelQueries` before the optimistic write so an
+  in-flight refetch cannot overwrite it; tag operations with `opId` so a
+  late settle / rollback cannot clobber a newer intent; keep a settling
+  TTL as the last-resort exit.
+- **Block the repeated submit, not the surface.** Disabling the same
+  control against double-submit is fine; disabling a whole segmented
+  group, form, or page while one key is pending is a loading state in
+  disguise.
+- **Keep the observability contract.** `optimistic` trace rows
+  (`apply | settle | rollback | timeout`, `latency_ms`) for overlays,
+  `web-write` (`host-accepted` / `failed`) for single-cache writes. A
+  rollback the user saw but the trace did not record is a blind spot.
+
+Exceptions (confirmation / pending UI stays):
+
+- Destructive or irreversible steps and server-side confirmation flows
+  (`session.delete` check → `needs_confirmation` review, worktree
+  discard): the review UI is the product, not a loading state. Once the
+  user confirms, the list removal itself is optimistic again.
+- Outcomes the client cannot predict (push permission prompts, test push,
+  pairing): in-place toast or inline progress for that action only; never
+  freeze unrelated controls.
+
+Verification: unit-test the rollback path (a forced error restores the
+snapshot), and cover new optimistic interactions in the CDP style of
+`optimistic-ui.cdp.test.ts` — a 0 ms assertion on click plus the
+settlement-window guards below.
+
 ## Optimistic overlay settlement
 
 Web `/new` shows one toast from confirmation through the host write and
