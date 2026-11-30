@@ -104,7 +104,7 @@ export function CopyableBlock({
   return (
     <div
       className={cn(
-        'copyable-block relative',
+        'copyable-block relative min-w-0 max-w-full overflow-wrap-anywhere',
         active && 'copyable-block-active',
         className,
       )}
@@ -135,7 +135,7 @@ export function CopyableBlock({
         type="button"
         aria-label={t`Copy`}
         title={t`Copy`}
-        className="copyable-block-action absolute right-1 top-1 z-10 grid size-9 place-items-center rounded-lg bg-brand-surface/90 text-brand-muted shadow-sm backdrop-blur-sm hover:text-brand-text"
+        className="copyable-block-action absolute right-1 top-1 z-10 grid size-9 place-items-center rounded-lg border border-brand-edge bg-brand-deck text-brand-muted shadow-sm backdrop-blur-sm hover:text-brand-text"
         onClick={(event) => {
           event.stopPropagation()
           copy()
@@ -147,7 +147,9 @@ export function CopyableBlock({
           <Copy size={15} aria-hidden />
         )}
       </Button>
-      <div ref={content}>{children}</div>
+      <div ref={content} className="min-w-0 max-w-full overflow-wrap-anywhere">
+        {children}
+      </div>
     </div>
   )
 }

@@ -131,7 +131,7 @@ const Bubble = memo(function BubbleView({
           'min-w-0 rounded-xl px-3.5 py-2.5',
           mine
             ? 'message-user bg-(--message-user-bg) text-body leading-relaxed break-words whitespace-pre-wrap text-(color:--message-user-text)'
-            : 'bg-(--message-agent-bg) text-(color:--message-agent-text)',
+            : 'message-agent bg-(--message-agent-bg) text-(color:--message-agent-text)',
         )}
       >
         {mine ? (
