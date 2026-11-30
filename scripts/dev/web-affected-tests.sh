@@ -123,7 +123,15 @@ fi
 ((run)) || exit 0
 
 if ((go)); then
-  (cd native/wezdeck-host && PATH="$HOME/.local/go/bin:$PATH" go test ./...)
+  (
+    go_home="$(mktemp -d)"
+    trap 'rm -rf -- "$go_home"' EXIT
+    go_cache="$(go env GOCACHE)"
+    go_mod_cache="$(go env GOMODCACHE)"
+    cd native/wezdeck-host
+    HOME="$go_home" GOCACHE="$go_cache" GOMODCACHE="$go_mod_cache" \
+      PATH="$HOME/.local/go/bin:$PATH" go test ./...
+  )
 fi
 if ((${#unit[@]})); then
   (cd web && corepack pnpm exec vitest related --run --configLoader runner --config vitest.unit.config.ts \
