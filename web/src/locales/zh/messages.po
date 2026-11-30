@@ -677,13 +677,17 @@ msgstr "已获批。这台设备可以查看电脑上的会话和工单、发消
 #~ msgid "Archive “{title}”? This closes its Agent pane. A clean, delivered worktree is removed automatically; otherwise you can choose whether to keep it. The conversation remains searchable for up to 30 days."
 #~ msgstr "归档“{title}”？这会关闭 Agent 窗格。干净且已交付的工作树会自动移除；否则你可以选择是否保留。会话记录最长可搜索恢复 30 天。"
 
-#: src/features/session-delete.tsx:190
+#: src/features/session-delete.tsx:194
 msgid "Archive “{title}”? This closes its Agent pane. An eligible, delivered session worktree is removed automatically. If it has local changes, you may be asked whether to keep it. The conversation remains searchable for up to 30 days."
 msgstr "归档“{title}”？这会关闭 Agent 窗格。符合条件且已交付的会话工作树会自动移除；如果仍有本地改动，可能需要你决定是否保留。会话记录最长可搜索恢复 30 天。"
 
+#: src/features/session-delete.tsx:195
+msgid "Archive “{title}”? This removes it from the session list. The conversation remains searchable for up to 30 days while its transcript exists."
+msgstr "归档“{title}”？这会将它从会话列表移除。只要对话记录仍在，接下来 30 天内可通过搜索找回。"
+
 #: src/features/session-chat-group.tsx:258
-#: src/features/session-chat-row.tsx:233
-#: src/features/session-delete.tsx:153
+#: src/features/session-chat-row.tsx:232
+#: src/features/session-delete.tsx:156
 #: src/features/session-info.tsx:433
 msgid "Archive session"
 msgstr "归档会话"
@@ -962,7 +966,7 @@ msgid "cancel"
 msgstr "取消"
 
 #: src/features/disk-reclaim-control.tsx:219
-#: src/features/session-delete.tsx:205
+#: src/features/session-delete.tsx:210
 #: src/features/session-follow-up.tsx:92
 #: src/features/session-handoff.tsx:278
 #: src/features/session-purpose.tsx:115
@@ -1110,8 +1114,8 @@ msgstr "清空输入"
 msgid "Clear search"
 msgstr "清除搜索"
 
-#: src/features/session-chat-group.tsx:127
-#: src/features/session-chat-row.tsx:79
+#: src/features/session-chat-group.tsx:130
+#: src/features/session-chat-row.tsx:81
 #: src/features/session-clear.tsx:148
 msgid "Clearing…"
 msgstr "处理中…"
@@ -1198,7 +1202,7 @@ msgstr "折叠子工单"
 msgid "Collapse message editor"
 msgstr "收起编辑器"
 
-#: src/features/session-chat-group.tsx:400
+#: src/features/session-chat-group.tsx:399
 msgid "Collapse sessions"
 msgstr "折叠会话列表"
 
@@ -1495,10 +1499,10 @@ msgstr "复制引用"
 #: src/features/me-agent-detail.tsx:351
 #: src/features/me-agents.tsx:90
 #: src/features/me-agents.tsx:91
-#: src/features/session-chat-group.tsx:118
-#: src/features/session-chat-group.tsx:223
-#: src/features/session-chat-row.tsx:70
-#: src/features/session-chat-row.tsx:204
+#: src/features/session-chat-group.tsx:121
+#: src/features/session-chat-group.tsx:226
+#: src/features/session-chat-row.tsx:72
+#: src/features/session-chat-row.tsx:206
 #: src/features/session-info-actions.tsx:121
 #: src/features/ticket-info.tsx:147
 #: src/features/ticket-keys.tsx:327
@@ -1939,7 +1943,7 @@ msgid "done {when}"
 msgstr "{when} 完成"
 
 #: src/features/session-chat-badges.tsx:22
-#: src/features/session-chat-row.tsx:152
+#: src/features/session-chat-row.tsx:154
 #: src/features/ticket-keys.tsx:384
 msgid "Draft"
 msgstr "草稿"
@@ -1964,8 +1968,8 @@ msgstr "回填编辑"
 msgid "Edit and resend"
 msgstr "修改重发"
 
-#: src/features/session-chat-group.tsx:231
-#: src/features/session-chat-group.tsx:434
+#: src/features/session-chat-group.tsx:234
+#: src/features/session-chat-group.tsx:433
 #: src/features/session-purpose.tsx:59
 msgid "Edit group name"
 msgstr "修改组名"
@@ -2123,7 +2127,7 @@ msgstr "展开子工单"
 msgid "Expand message editor"
 msgstr "展开编辑器"
 
-#: src/features/session-chat-group.tsx:327
+#: src/features/session-chat-group.tsx:326
 msgid "Expand sessions"
 msgstr "展开会话列表"
 
@@ -2665,7 +2669,7 @@ msgstr "刚重启"
 msgid "Keep planning"
 msgstr "继续规划"
 
-#: src/features/session-delete.tsx:217
+#: src/features/session-delete.tsx:222
 msgid "Keep worktree"
 msgstr "保留工作树"
 
@@ -2985,10 +2989,10 @@ msgstr "手动 /rename"
 msgid "Manual fields"
 msgstr "手动填写"
 
-#: src/features/session-chat-group.tsx:126
-#: src/features/session-chat-group.tsx:269
-#: src/features/session-chat-row.tsx:78
-#: src/features/session-chat-row.tsx:244
+#: src/features/session-chat-group.tsx:129
+#: src/features/session-chat-group.tsx:268
+#: src/features/session-chat-row.tsx:80
+#: src/features/session-chat-row.tsx:242
 #: src/features/session-clear.tsx:147
 #: src/features/session-clear.tsx:190
 msgid "Mark read"
@@ -3178,7 +3182,7 @@ msgstr "换行"
 
 #: src/features/repo-section-header.tsx:79
 #: src/features/sent-history-row.tsx:116
-#: src/features/session-chat-group.tsx:190
+#: src/features/session-chat-group.tsx:193
 #: src/features/session-list.tsx:209
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:428
@@ -3199,9 +3203,9 @@ msgstr "新会话（c）"
 msgid "New session group"
 msgstr "新会话组"
 
-#: src/features/session-chat-group.tsx:247
-#: src/features/session-chat-group.tsx:449
-#: src/features/session-chat-row.tsx:222
+#: src/features/session-chat-group.tsx:249
+#: src/features/session-chat-group.tsx:448
+#: src/features/session-chat-row.tsx:223
 #: src/features/session-info.tsx:407
 #: src/features/session-new-header.tsx:35
 #: src/features/session-worktree-detail.tsx:172
@@ -3697,7 +3701,7 @@ msgstr "打开仓库外链"
 msgid "Open repository links (key: l)"
 msgstr "打开仓库外链（快捷键：l）"
 
-#: src/features/session-delete.tsx:122
+#: src/features/session-delete.tsx:125
 #: src/features/session-worktree-detail.tsx:157
 msgid "Open session"
 msgstr "打开会话"
@@ -3939,8 +3943,8 @@ msgstr "选一个旧会话"
 msgid "Pin in this repository"
 msgstr "在此仓库置顶"
 
-#: src/features/session-chat-group.tsx:307
-#: src/features/session-chat-row.tsx:140
+#: src/features/session-chat-group.tsx:306
+#: src/features/session-chat-row.tsx:142
 #: src/features/session-group-pin-count.tsx:19
 msgid "Pinned session"
 msgstr "已置顶会话"
@@ -4283,13 +4287,13 @@ msgstr "移除图片"
 msgid "Remove this worktree? Its branch and conversation history stay available. A worktree in use cannot be removed."
 msgstr "移除这个工作树？分支和会话历史会保留。正在使用的工作树不能移除。"
 
-#: src/features/session-delete.tsx:228
+#: src/features/session-delete.tsx:233
 #: src/features/session-worktree-lifecycle.tsx:64
 #: src/features/session-worktree-lifecycle.tsx:134
 msgid "Remove worktree"
 msgstr "移除工作树"
 
-#: src/features/session-delete.tsx:166
+#: src/features/session-delete.tsx:169
 msgid "Remove worktree?"
 msgstr "移除工作树？"
 
@@ -5053,11 +5057,11 @@ msgstr "会话操作"
 msgid "Session active"
 msgstr "远控会话进行中"
 
-#: src/features/session-delete.tsx:96
+#: src/features/session-delete.tsx:99
 msgid "Session archived"
 msgstr "会话已归档"
 
-#: src/features/session-delete.tsx:95
+#: src/features/session-delete.tsx:98
 msgid "Session archived; the worktree could not be removed."
 msgstr "会话已归档；工作树未能移除。"
 
@@ -5708,11 +5712,11 @@ msgstr "命令后面的文字会成为新会话的名字（「{name}」），之
 #~ msgid "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
 #~ msgstr "网页默认值用于从控制台新建的会话。跟随工作区设置时，会使用主机为该仓库配置的智能体。"
 
-#: src/features/session-delete.tsx:177
+#: src/features/session-delete.tsx:180
 msgid "The worktree could not be checked. Archive the session and keep the worktree."
 msgstr "无法检查工作树。归档会话并保留工作树。"
 
-#: src/features/session-delete.tsx:182
+#: src/features/session-delete.tsx:185
 msgid "The worktree could not be confirmed as delivered. Removing it keeps the branch and conversation transcript."
 msgstr "无法确认工作树已交付。移除后仍会保留分支和会话记录。"
 
@@ -5821,11 +5825,11 @@ msgstr "这会停止所有 WSL 会话，包括正在运行的代理。tmux 窗�
 msgid "This week"
 msgstr "本周"
 
-#: src/features/session-delete.tsx:181
+#: src/features/session-delete.tsx:184
 msgid "This worktree has commits not confirmed on the main branch. Removing the checkout keeps the branch and conversation transcript."
 msgstr "工作树中的提交尚未确认进入主分支。移除工作树后，分支和会话记录仍会保留。"
 
-#: src/features/session-delete.tsx:179
+#: src/features/session-delete.tsx:182
 msgid "This worktree has local changes. Removing it discards uncommitted and ignored files. The branch and conversation transcript remain."
 msgstr "工作树还有本地改动。移除后未提交和被 Git 忽略的文件会丢失；分支和会话记录仍会保留。"
 

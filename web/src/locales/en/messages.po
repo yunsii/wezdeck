@@ -677,13 +677,17 @@ msgstr "Approved. This device can read the host's sessions and tickets, send mes
 #~ msgid "Archive “{title}”? This closes its Agent pane. A clean, delivered worktree is removed automatically; otherwise you can choose whether to keep it. The conversation remains searchable for up to 30 days."
 #~ msgstr "Archive “{title}”? This closes its Agent pane. A clean, delivered worktree is removed automatically; otherwise you can choose whether to keep it. The conversation remains searchable for up to 30 days."
 
-#: src/features/session-delete.tsx:190
+#: src/features/session-delete.tsx:194
 msgid "Archive “{title}”? This closes its Agent pane. An eligible, delivered session worktree is removed automatically. If it has local changes, you may be asked whether to keep it. The conversation remains searchable for up to 30 days."
 msgstr "Archive “{title}”? This closes its Agent pane. An eligible, delivered session worktree is removed automatically. If it has local changes, you may be asked whether to keep it. The conversation remains searchable for up to 30 days."
 
+#: src/features/session-delete.tsx:195
+msgid "Archive “{title}”? This removes it from the session list. The conversation remains searchable for up to 30 days while its transcript exists."
+msgstr "Archive “{title}”? This removes it from the session list. The conversation remains searchable for up to 30 days while its transcript exists."
+
 #: src/features/session-chat-group.tsx:258
-#: src/features/session-chat-row.tsx:233
-#: src/features/session-delete.tsx:153
+#: src/features/session-chat-row.tsx:232
+#: src/features/session-delete.tsx:156
 #: src/features/session-info.tsx:433
 msgid "Archive session"
 msgstr "Archive session"
@@ -962,7 +966,7 @@ msgid "cancel"
 msgstr "cancel"
 
 #: src/features/disk-reclaim-control.tsx:219
-#: src/features/session-delete.tsx:205
+#: src/features/session-delete.tsx:210
 #: src/features/session-follow-up.tsx:92
 #: src/features/session-handoff.tsx:278
 #: src/features/session-purpose.tsx:115
@@ -1110,8 +1114,8 @@ msgstr "Clear input"
 msgid "Clear search"
 msgstr "Clear search"
 
-#: src/features/session-chat-group.tsx:127
-#: src/features/session-chat-row.tsx:79
+#: src/features/session-chat-group.tsx:130
+#: src/features/session-chat-row.tsx:81
 #: src/features/session-clear.tsx:148
 msgid "Clearing…"
 msgstr "Clearing…"
@@ -1198,7 +1202,7 @@ msgstr "Collapse child tickets"
 msgid "Collapse message editor"
 msgstr "Collapse message editor"
 
-#: src/features/session-chat-group.tsx:400
+#: src/features/session-chat-group.tsx:399
 msgid "Collapse sessions"
 msgstr "Collapse sessions"
 
@@ -1495,10 +1499,10 @@ msgstr "Copy ref"
 #: src/features/me-agent-detail.tsx:351
 #: src/features/me-agents.tsx:90
 #: src/features/me-agents.tsx:91
-#: src/features/session-chat-group.tsx:118
-#: src/features/session-chat-group.tsx:223
-#: src/features/session-chat-row.tsx:70
-#: src/features/session-chat-row.tsx:204
+#: src/features/session-chat-group.tsx:121
+#: src/features/session-chat-group.tsx:226
+#: src/features/session-chat-row.tsx:72
+#: src/features/session-chat-row.tsx:206
 #: src/features/session-info-actions.tsx:121
 #: src/features/ticket-info.tsx:147
 #: src/features/ticket-keys.tsx:327
@@ -1939,7 +1943,7 @@ msgid "done {when}"
 msgstr "done {when}"
 
 #: src/features/session-chat-badges.tsx:22
-#: src/features/session-chat-row.tsx:152
+#: src/features/session-chat-row.tsx:154
 #: src/features/ticket-keys.tsx:384
 msgid "Draft"
 msgstr "Draft"
@@ -1964,8 +1968,8 @@ msgstr "Edit"
 msgid "Edit and resend"
 msgstr "Edit and resend"
 
-#: src/features/session-chat-group.tsx:231
-#: src/features/session-chat-group.tsx:434
+#: src/features/session-chat-group.tsx:234
+#: src/features/session-chat-group.tsx:433
 #: src/features/session-purpose.tsx:59
 msgid "Edit group name"
 msgstr "Edit group name"
@@ -2123,7 +2127,7 @@ msgstr "Expand child tickets"
 msgid "Expand message editor"
 msgstr "Expand message editor"
 
-#: src/features/session-chat-group.tsx:327
+#: src/features/session-chat-group.tsx:326
 msgid "Expand sessions"
 msgstr "Expand sessions"
 
@@ -2665,7 +2669,7 @@ msgstr "just restarted"
 msgid "Keep planning"
 msgstr "Keep planning"
 
-#: src/features/session-delete.tsx:217
+#: src/features/session-delete.tsx:222
 msgid "Keep worktree"
 msgstr "Keep worktree"
 
@@ -2985,10 +2989,10 @@ msgstr "Manual /rename"
 msgid "Manual fields"
 msgstr "Manual fields"
 
-#: src/features/session-chat-group.tsx:126
-#: src/features/session-chat-group.tsx:269
-#: src/features/session-chat-row.tsx:78
-#: src/features/session-chat-row.tsx:244
+#: src/features/session-chat-group.tsx:129
+#: src/features/session-chat-group.tsx:268
+#: src/features/session-chat-row.tsx:80
+#: src/features/session-chat-row.tsx:242
 #: src/features/session-clear.tsx:147
 #: src/features/session-clear.tsx:190
 msgid "Mark read"
@@ -3178,7 +3182,7 @@ msgstr "New line"
 
 #: src/features/repo-section-header.tsx:79
 #: src/features/sent-history-row.tsx:116
-#: src/features/session-chat-group.tsx:190
+#: src/features/session-chat-group.tsx:193
 #: src/features/session-list.tsx:209
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:428
@@ -3199,9 +3203,9 @@ msgstr "New session (c)"
 msgid "New session group"
 msgstr "New session group"
 
-#: src/features/session-chat-group.tsx:247
-#: src/features/session-chat-group.tsx:449
-#: src/features/session-chat-row.tsx:222
+#: src/features/session-chat-group.tsx:249
+#: src/features/session-chat-group.tsx:448
+#: src/features/session-chat-row.tsx:223
 #: src/features/session-info.tsx:407
 #: src/features/session-new-header.tsx:35
 #: src/features/session-worktree-detail.tsx:172
@@ -3697,7 +3701,7 @@ msgstr "Open repository links"
 msgid "Open repository links (key: l)"
 msgstr "Open repository links (key: l)"
 
-#: src/features/session-delete.tsx:122
+#: src/features/session-delete.tsx:125
 #: src/features/session-worktree-detail.tsx:157
 msgid "Open session"
 msgstr "Open session"
@@ -3939,8 +3943,8 @@ msgstr "pick an earlier one"
 msgid "Pin in this repository"
 msgstr "Pin in this repository"
 
-#: src/features/session-chat-group.tsx:307
-#: src/features/session-chat-row.tsx:140
+#: src/features/session-chat-group.tsx:306
+#: src/features/session-chat-row.tsx:142
 #: src/features/session-group-pin-count.tsx:19
 msgid "Pinned session"
 msgstr "Pinned session"
@@ -4283,13 +4287,13 @@ msgstr "Remove image"
 msgid "Remove this worktree? Its branch and conversation history stay available. A worktree in use cannot be removed."
 msgstr "Remove this worktree? Its branch and conversation history stay available. A worktree in use cannot be removed."
 
-#: src/features/session-delete.tsx:228
+#: src/features/session-delete.tsx:233
 #: src/features/session-worktree-lifecycle.tsx:64
 #: src/features/session-worktree-lifecycle.tsx:134
 msgid "Remove worktree"
 msgstr "Remove worktree"
 
-#: src/features/session-delete.tsx:166
+#: src/features/session-delete.tsx:169
 msgid "Remove worktree?"
 msgstr "Remove worktree?"
 
@@ -5053,11 +5057,11 @@ msgstr "Session actions"
 msgid "Session active"
 msgstr "Session active"
 
-#: src/features/session-delete.tsx:96
+#: src/features/session-delete.tsx:99
 msgid "Session archived"
 msgstr "Session archived"
 
-#: src/features/session-delete.tsx:95
+#: src/features/session-delete.tsx:98
 msgid "Session archived; the worktree could not be removed."
 msgstr "Session archived; the worktree could not be removed."
 
@@ -5708,11 +5712,11 @@ msgstr "The text after the command becomes the new session's name (\"{name}\"), 
 #~ msgid "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
 #~ msgstr "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
 
-#: src/features/session-delete.tsx:177
+#: src/features/session-delete.tsx:180
 msgid "The worktree could not be checked. Archive the session and keep the worktree."
 msgstr "The worktree could not be checked. Archive the session and keep the worktree."
 
-#: src/features/session-delete.tsx:182
+#: src/features/session-delete.tsx:185
 msgid "The worktree could not be confirmed as delivered. Removing it keeps the branch and conversation transcript."
 msgstr "The worktree could not be confirmed as delivered. Removing it keeps the branch and conversation transcript."
 
@@ -5821,11 +5825,11 @@ msgstr "This stops every WSL session, including active agents. Tmux windows will
 msgid "This week"
 msgstr "This week"
 
-#: src/features/session-delete.tsx:181
+#: src/features/session-delete.tsx:184
 msgid "This worktree has commits not confirmed on the main branch. Removing the checkout keeps the branch and conversation transcript."
 msgstr "This worktree has commits not confirmed on the main branch. Removing the checkout keeps the branch and conversation transcript."
 
-#: src/features/session-delete.tsx:179
+#: src/features/session-delete.tsx:182
 msgid "This worktree has local changes. Removing it discards uncommitted and ignored files. The branch and conversation transcript remain."
 msgstr "This worktree has local changes. Removing it discards uncommitted and ignored files. The branch and conversation transcript remain."
 

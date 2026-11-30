@@ -115,6 +115,14 @@ func TestArchivedCodexSessionWithNoAgentPane(t *testing.T) {
 	if reply := dispatch(request{Version: 2, Domain: "remote", Action: "session", Payload: args}); !reply.OK {
 		t.Fatalf("direct read of old archive: %s", reply.Error)
 	}
+	result, err := deleteGroupedSession(json.RawMessage(`{"id":"tracked","confirm":true}`))
+	if err != nil || result.(map[string]any)["worktree_outcome"] != "archive_only" {
+		t.Fatalf("archive saved history: %v, %v", result, err)
+	}
+	list, err = listSessionsFor(true)
+	if err != nil || len(list.(map[string]any)["sessions"].([]sessionCard)) != 0 {
+		t.Fatalf("archived saved history still listed: %#v %v", list, err)
+	}
 }
 
 func TestRestoredShellKeepsClaudeTranscriptReadOnly(t *testing.T) {

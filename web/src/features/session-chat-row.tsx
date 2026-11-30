@@ -60,7 +60,9 @@ export function ChatRow({
     device.state === 'approved' && clearable(row.status, row.waiting_kind)
   const { ask: deleteSession, confirmation } = useDeleteSession()
   const deleting = useSessionDeletePending(row.id)
-  const canManage = device.state === 'approved' && Boolean(row.tmux_pane)
+  const canStart = device.state === 'approved' && Boolean(row.tmux_pane)
+  const canArchive =
+    device.state === 'approved' && (Boolean(row.tmux_pane) || row.transcript)
   return (
     <SwipeActions
       id={row.id}
@@ -206,33 +208,29 @@ export function ChatRow({
               {device.state === 'approved' ? (
                 <SessionRowManageItems row={row} className={menuItemClass} />
               ) : null}
-              {canManage ? (
-                <>
-                  <ContextMenu.Item
-                    className={menuItemClass}
-                    onClick={() =>
-                      requestNewSession({
-                        repo: chat.repoKey,
-                        anchor: row.id,
-                        group: chat.purpose || chat.title,
-                      })
-                    }
-                  >
-                    <Plus size={14} aria-hidden />
-                    {t`New session in this group`}
-                  </ContextMenu.Item>
-                  <ContextMenu.Item
-                    className={menuItemClass}
-                    onClick={() => deleteSession(row, selected)}
-                  >
-                    <Trash2
-                      size={14}
-                      aria-hidden
-                      className="text-brand-error"
-                    />
-                    {t`Archive session`}
-                  </ContextMenu.Item>
-                </>
+              {canStart ? (
+                <ContextMenu.Item
+                  className={menuItemClass}
+                  onClick={() =>
+                    requestNewSession({
+                      repo: chat.repoKey,
+                      anchor: row.id,
+                      group: chat.purpose || chat.title,
+                    })
+                  }
+                >
+                  <Plus size={14} aria-hidden />
+                  {t`New session in this group`}
+                </ContextMenu.Item>
+              ) : null}
+              {canArchive ? (
+                <ContextMenu.Item
+                  className={menuItemClass}
+                  onClick={() => deleteSession(row, selected)}
+                >
+                  <Trash2 size={14} aria-hidden className="text-brand-error" />
+                  {t`Archive session`}
+                </ContextMenu.Item>
               ) : null}
               {canClear ? (
                 <ContextMenu.Item

@@ -24,7 +24,10 @@ import type {
 } from './session-delete-state'
 import type { SessionCard } from './session-card'
 
-type DeleteTarget = Pick<SessionCard, 'id' | 'title' | 'agent'> & {
+type DeleteTarget = Pick<
+  SessionCard,
+  'id' | 'title' | 'agent' | 'tmux_pane'
+> & {
   readOnly?: boolean
   worktree?: string
 }
@@ -187,7 +190,9 @@ export function useDeleteSession() {
             </>
           ) : (
             <p className="text-body text-brand-muted">
-              {t`Archive “${title}”? This closes its Agent pane. An eligible, delivered session worktree is removed automatically. If it has local changes, you may be asked whether to keep it. The conversation remains searchable for up to 30 days.`}
+              {request.session.tmux_pane
+                ? t`Archive “${title}”? This closes its Agent pane. An eligible, delivered session worktree is removed automatically. If it has local changes, you may be asked whether to keep it. The conversation remains searchable for up to 30 days.`
+                : t`Archive “${title}”? This removes it from the session list. The conversation remains searchable for up to 30 days while its transcript exists.`}
             </p>
           )}
           <div

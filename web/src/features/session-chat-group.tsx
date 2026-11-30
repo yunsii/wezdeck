@@ -107,7 +107,10 @@ function SessionSubRow({
     clearable(session.status, session.waiting_kind)
   const { ask: deleteSession, confirmation } = useDeleteSession()
   const deleting = useSessionDeletePending(session.id)
-  const canManage = device.state === 'approved' && Boolean(session.tmux_pane)
+  const canStart = device.state === 'approved' && Boolean(session.tmux_pane)
+  const canArchive =
+    device.state === 'approved' &&
+    (Boolean(session.tmux_pane) || session.transcript)
   const copy = () => copyReference(session.id)
   return (
     <SwipeActions
@@ -237,27 +240,23 @@ function SessionSubRow({
                   className={menuItemClass}
                 />
               ) : null}
-              {canManage ? (
-                <>
-                  <ContextMenu.Item
-                    className={menuItemClass}
-                    onClick={() => startSiblingSession(chat, session)}
-                  >
-                    <Plus size={14} aria-hidden />
-                    {t`New session in this group`}
-                  </ContextMenu.Item>
-                  <ContextMenu.Item
-                    className={menuItemClass}
-                    onClick={() => deleteSession(session, selected)}
-                  >
-                    <Trash2
-                      size={14}
-                      aria-hidden
-                      className="text-brand-error"
-                    />
-                    {t`Archive session`}
-                  </ContextMenu.Item>
-                </>
+              {canStart ? (
+                <ContextMenu.Item
+                  className={menuItemClass}
+                  onClick={() => startSiblingSession(chat, session)}
+                >
+                  <Plus size={14} aria-hidden />
+                  {t`New session in this group`}
+                </ContextMenu.Item>
+              ) : null}
+              {canArchive ? (
+                <ContextMenu.Item
+                  className={menuItemClass}
+                  onClick={() => deleteSession(session, selected)}
+                >
+                  <Trash2 size={14} aria-hidden className="text-brand-error" />
+                  {t`Archive session`}
+                </ContextMenu.Item>
               ) : null}
               {canClear ? (
                 <ContextMenu.Item

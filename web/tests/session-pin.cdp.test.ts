@@ -114,6 +114,25 @@ async function checkTagRowStability(
   await page.setViewportSize({ width: 412, height: 850 })
 }
 
+async function checkArchivedRowMenus(page: Page, first: Locator) {
+  await page.goto(`${base}/zh/console/sessions`)
+  await first.click({ button: 'right' })
+  const archive = page
+    .getByTestId('session-row-context-menu')
+    .getByRole('menuitem', { name: '归档会话' })
+  await archive.click()
+  const confirmation = page.getByTestId('session-delete-confirm')
+  await confirmation.getByText(/从会话列表移除/).waitFor()
+  await confirmation.getByRole('button', { name: '取消' }).click()
+
+  const single = page.locator('[data-session="other"]')
+  await single.click({ button: 'right' })
+  await page
+    .getByTestId('chat-row-context-menu')
+    .getByRole('menuitem', { name: '归档会话' })
+    .waitFor()
+}
+
 it('pins one grouped session inside its own repository and restores it on unpin', async () => {
   const browser = await chromium.launch()
   try {
@@ -317,6 +336,8 @@ it('pins one grouped session inside its own repository and restores it on unpin'
     await page.getByRole('button', { name: '保存' }).click()
     await expect.poll(() => notes.get('first')).toBe('下周复查接口')
     await page.getByText('下周复查接口').waitFor()
+
+    await checkArchivedRowMenus(page, first)
   } finally {
     await browser.close()
   }
