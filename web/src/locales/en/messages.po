@@ -18,7 +18,7 @@ msgctxt "list separator"
 msgid ", "
 msgstr ", "
 
-#: src/features/chat-thread.tsx:496
+#: src/features/chat-thread.tsx:501
 msgid "· summary"
 msgstr "· summary"
 
@@ -1336,11 +1336,11 @@ msgstr "Context"
 msgid "Context {usedTokens} / {limitTokens}"
 msgstr "Context {usedTokens} / {limitTokens}"
 
-#: src/features/chat-thread.tsx:480
+#: src/features/chat-thread.tsx:485
 msgid "Context compacted (/compact)"
 msgstr "Context compacted (/compact)"
 
-#: src/features/chat-thread.tsx:481
+#: src/features/chat-thread.tsx:486
 msgid "Context compacted automatically"
 msgstr "Context compacted automatically"
 
@@ -1365,6 +1365,7 @@ msgstr "Conversation startup is still in progress"
 msgid "Conversation views"
 msgstr "Conversation views"
 
+#: src/features/chat-markdown.tsx:67
 #: src/features/doc-code-block.tsx:103
 #: src/features/sent-history-row.tsx:190
 #: src/features/session-composer.tsx:62
@@ -1403,6 +1404,8 @@ msgstr "Copied the raw line"
 msgid "Copied: {shown}"
 msgstr "Copied: {shown}"
 
+#: src/features/chat-markdown.tsx:97
+#: src/features/chat-markdown.tsx:98
 #: src/features/doc-code-block.tsx:108
 #: src/features/host-file-sheet.tsx:127
 #: src/features/inspector.tsx:87

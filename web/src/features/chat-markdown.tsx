@@ -3,10 +3,15 @@
 // reveal; `variant="document"` renders spacious long-form Markdown with clear
 // heading hierarchy, Shiki code blocks, responsive tables and fit-to-width
 // Mermaid diagrams.
-import { isValidElement } from 'react'
+import { isValidElement, useRef, useState } from 'react'
+import { Check, Copy } from 'lucide-react'
+import { toast } from 'sonner'
+import { useLingui } from '@lingui/react/macro'
 import { Streamdown, defaultRehypePlugins } from 'streamdown'
 import type { Components, StreamdownProps } from 'streamdown'
 
+import { Button } from '#/components/ui/button'
+import { copyText } from '#/lib/clipboard'
 import { decodeHostFileHash, rehypeHostFileLinks } from '#/lib/host-file-link'
 import { cn } from '#/lib/utils'
 import { DocCodeBlock } from './doc-code-block'
@@ -26,6 +31,87 @@ const rehypePlugins = [
   defaultRehypePlugins.sanitize,
   [hardenEntry[0], { ...hardenEntry[1], linkBlockPolicy: 'text-only' }],
 ] as StreamdownProps['rehypePlugins']
+
+export function CopyableBlock({
+  children,
+  className,
+  table = false,
+}: {
+  children: React.ReactNode
+  className?: string
+  table?: boolean
+}) {
+  const { t } = useLingui()
+  const [active, setActive] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+
+  const copy = () => {
+    const element = ref.current
+    if (!element) return
+    let value = element.innerText
+    if (table) {
+      const rows = [...element.querySelectorAll('tr')]
+      value = rows
+        .map((row) =>
+          [...row.querySelectorAll('th,td')]
+            .map((cell) =>
+              (cell as HTMLElement).innerText.replace(/[\t\r\n]+/g, ' ').trim(),
+            )
+            .join('\t'),
+        )
+        .join('\n')
+    }
+    void copyText(value).then(() => {
+      setCopied(true)
+      toast(t`Copied`)
+      window.setTimeout(() => setCopied(false), 1_500)
+    })
+  }
+
+  return (
+    <div
+      ref={ref}
+      className={cn(
+        'copyable-block group/copyable relative',
+        active && 'copyable-block-active',
+        className,
+      )}
+      onClick={(event) => {
+        const target = event.target as HTMLElement
+        if (!target.closest('a,button')) setActive(true)
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setActive(false)
+        }
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') setActive(false)
+      }}
+    >
+      <Button
+        variant="plain"
+        size="none"
+        type="button"
+        aria-label={t`Copy`}
+        title={t`Copy`}
+        className="copyable-block-action absolute right-1 top-1 z-10 grid size-9 place-items-center rounded-lg bg-brand-surface/90 text-brand-muted shadow-sm backdrop-blur-sm hover:text-brand-text focus-visible:opacity-100"
+        onClick={(event) => {
+          event.stopPropagation()
+          copy()
+        }}
+      >
+        {copied ? (
+          <Check size={15} className="text-brand-done" aria-hidden />
+        ) : (
+          <Copy size={15} aria-hidden />
+        )}
+      </Button>
+      {children}
+    </div>
+  )
+}
 
 const renderLink: Components['a'] = ({ children, href }) => {
   const hostFile = decodeHostFileHash(href)
@@ -60,25 +146,37 @@ function extractFenceCode(children: React.ReactNode): {
 
 const chatComponents: Components = {
   p: ({ children }) => (
-    <p className="my-1.5 first:mt-0 last:mb-0">{children}</p>
+    <CopyableBlock>
+      <p className="my-1.5 first:mt-0 last:mb-0">{children}</p>
+    </CopyableBlock>
   ),
   h1: ({ children }) => (
-    <h3 className="mt-3 mb-1 text-title font-semibold first:mt-0">
-      {children}
-    </h3>
+    <CopyableBlock>
+      <h3 className="mt-3 mb-1 text-title font-semibold first:mt-0">
+        {children}
+      </h3>
+    </CopyableBlock>
   ),
   h2: ({ children }) => (
-    <h3 className="mt-3 mb-1 text-title font-semibold first:mt-0">
-      {children}
-    </h3>
+    <CopyableBlock>
+      <h3 className="mt-3 mb-1 text-title font-semibold first:mt-0">
+        {children}
+      </h3>
+    </CopyableBlock>
   ),
   h3: ({ children }) => (
-    <h4 className="mt-2.5 mb-1 text-body font-semibold first:mt-0">
-      {children}
-    </h4>
+    <CopyableBlock>
+      <h4 className="mt-2.5 mb-1 text-body font-semibold first:mt-0">
+        {children}
+      </h4>
+    </CopyableBlock>
   ),
   h4: ({ children }) => (
-    <h4 className="mt-2 mb-1 text-body font-semibold first:mt-0">{children}</h4>
+    <CopyableBlock>
+      <h4 className="mt-2 mb-1 text-body font-semibold first:mt-0">
+        {children}
+      </h4>
+    </CopyableBlock>
   ),
   ul: ({ children }) => (
     <ul className="my-1.5 list-disc space-y-0.5 pl-5">{children}</ul>
@@ -94,9 +192,11 @@ const chatComponents: Components = {
   ),
   a: renderLink,
   blockquote: ({ children }) => (
-    <blockquote className="my-1.5 border-l-2 border-brand-edge pl-3 text-brand-muted">
-      {children}
-    </blockquote>
+    <CopyableBlock>
+      <blockquote className="my-1.5 border-l-2 border-brand-edge pl-3 text-brand-muted">
+        {children}
+      </blockquote>
+    </CopyableBlock>
   ),
   hr: () => <hr className="my-3 border-brand-edge" />,
   code: ({ children, className }) =>
@@ -113,17 +213,21 @@ const chatComponents: Components = {
       return <MermaidBlock code={fence.code} />
     }
     return (
-      <pre className="my-2 overflow-x-auto rounded-xl border border-brand-edge bg-brand-deck p-2.5 font-mono text-meta leading-snug">
-        {children}
-      </pre>
+      <CopyableBlock>
+        <pre className="my-2 overflow-x-auto rounded-xl border border-brand-edge bg-brand-deck p-2.5 font-mono text-meta leading-snug">
+          {children}
+        </pre>
+      </CopyableBlock>
     )
   },
   table: ({ children }) => (
-    <div className="my-2 overflow-x-auto rounded-xl border border-brand-edge">
-      <table className="w-max min-w-full border-collapse text-caption">
-        {children}
-      </table>
-    </div>
+    <CopyableBlock table className="my-2">
+      <div className="overflow-x-auto rounded-xl border border-brand-edge">
+        <table className="w-max min-w-full border-collapse text-caption">
+          {children}
+        </table>
+      </div>
+    </CopyableBlock>
   ),
   // the row draws the rule, in the edge colour, none under the last row:
   // Streamdown's own row border has no colour (currentColor, black), and it

@@ -151,6 +151,29 @@
   animation: chat-settle var(--motion-medium) var(--ease-standard);
 }
 
+/* Message blocks keep the transcript quiet until the reader points at one.
+   On touch screens the wrapper becomes active after a tap. Long press remains
+   available to the browser for native text selection. */
+.copyable-block-action {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .copyable-block:hover .copyable-block-action,
+  .copyable-block:focus-within .copyable-block-action {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (hover: none) {
+  .copyable-block-active .copyable-block-action {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
 /* The original brightens under the summary before the summary fill recedes. */
 .sticky-summary {
   opacity: var(--sticky-summary-opacity, 1);

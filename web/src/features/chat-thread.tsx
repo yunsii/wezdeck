@@ -29,7 +29,7 @@ import { TurnLine, revealingTurnState, turnState } from './chat-turn'
 import type { Activity } from './chat-turn'
 import { cn } from '#/lib/utils'
 import { trace } from '#/lib/client-trace'
-import { ChatMarkdown } from './chat-markdown'
+import { ChatMarkdown, CopyableBlock } from './chat-markdown'
 import { useStream } from './chat-stream'
 import { SmoothGrow } from './chat-grow'
 import { catchUp, useCatchUpSignal } from './chat-catchup'
@@ -138,6 +138,11 @@ const Bubble = memo(function BubbleView({
           <>
             <SentAttachments text={message.text} />
             <TranscriptImages refs={message.images} />
+            {message.text.split(/\n{2,}/).map((paragraph, index) => (
+              <CopyableBlock key={index}>
+                <p className="whitespace-pre-wrap">{paragraph}</p>
+              </CopyableBlock>
+            ))}
           </>
         ) : (
           <ChatMarkdown text={live.text} streaming={live.streaming} />
