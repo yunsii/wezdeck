@@ -1,69 +1,13 @@
 import { useLingui } from '@lingui/react/macro'
-import { useQuery } from '@tanstack/react-query'
 import { Activity, HardDrive, MemoryStick, Search } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button } from '#/components/ui/button'
 import { SectionHeading } from '#/components/ui/section-heading'
-import { hostRead } from '#/lib/runtime-client'
-import { useDeviceState } from './device-state'
-import { useConsoleMode, useRemoteState } from './console-mode'
+import { useHostResourceQueries } from './host-resource-queries'
+import type { Candidate, Resources, Volume } from './host-resource-queries'
 import { WslProcessLoad } from './wsl-process-load'
-
-type Volume = {
-  mount: string
-  level: string
-  avail_bytes: number
-  size_bytes: number
-  warn_avail_gib: number
-  crit_avail_gib: number
-}
-type Resources = {
-  sampled_at: number
-  system: Volume
-  wsl: Volume
-  headroom_pct: number
-  warn_headroom_pct: number
-  crit_headroom_pct: number
-  vhdx_bytes: number
-  guest_used_bytes: number
-  gap_bytes: number
-  memory: {
-    sampled_at: number
-    level: string
-    used_pct: number
-    total_mib: number
-    swap_used_pct: number
-    swap_total_mib: number
-    warn_pct: number
-    crit_pct: number
-    swap_warn_pct: number
-    swap_crit_pct: number
-    pressure_axis: string
-    loadavg_1: number
-    loadavg_5: number
-    load_level: string
-    load_warn: number
-    load_crit: number
-    cpus: number
-    cpu_used_pct?: number
-    psi_cpu_some10?: number
-    psi_io_some10?: number
-    psi_memory_some10?: number
-    sample_duration_ms?: number
-    top_cpu?: Array<{ pid: number; cpu_pct: number; comm: string }>
-    top_memory?: Array<{ pid: number; memory_pct: number; comm: string }>
-  }
-}
-type Candidate = {
-  label: string
-  path: string
-  bytes: number
-  kind: string
-  count?: number
-  volume: 'system' | 'wsl'
-}
-type CandidateReply = { items: Array<Candidate>; partial: boolean }
+import { WslResourceTrend } from './wsl-resource-trend'
 
 const gib = (bytes: number) => `${(bytes / 1024 ** 3).toFixed(1)} GiB`
 const driveLabel = (mount: string) =>
@@ -72,6 +16,8 @@ const pressure = (volume: Volume) =>
   volume.level === 'warn' ||
   volume.level === 'crit' ||
   (volume.size_bytes > 0 && volume.avail_bytes / volume.size_bytes <= 0.2)
+const isFresh = (sampledAt: number | undefined, maxAge: number) =>
+  Boolean(sampledAt && Date.now() - sampledAt < maxAge)
 
 function ThresholdMeter({
   id,
@@ -249,45 +195,13 @@ function DiskVolumeTile({
   )
 }
 
-function useHostResourceQueries(showCandidates: boolean) {
-  const mode = useConsoleMode()
-  const remote = useRemoteState()
-  const device = useDeviceState()
-  const reachable =
-    mode === 'local' ||
-    ((remote.mode === 'websocket' || remote.mode === 'webrtc') &&
-      device.state === 'approved')
-  const resources = useQuery({
-    queryKey: ['host.resources'],
-    queryFn: async () =>
-      (await hostRead('host.resources')) as Partial<Resources>,
-    enabled: reachable,
-    refetchInterval: 15_000,
-    retry: false,
-  })
-  const candidates = useQuery({
-    queryKey: ['host.disk.candidates'],
-    queryFn: async () =>
-      (await hostRead('host.disk.candidates')) as CandidateReply,
-    enabled: reachable && showCandidates,
-    staleTime: 60_000,
-    retry: false,
-  })
-  return { resources, candidates }
-}
-
 export function HostResources() {
   const { t } = useLingui()
   const [showCandidates, setShowCandidates] = useState(false)
   const { resources, candidates } = useHostResourceQueries(showCandidates)
   const data = resources.data
-  const now = Date.now()
-  const diskFresh = Boolean(
-    data?.sampled_at && now - data.sampled_at < 13 * 60_000,
-  )
-  const memoryFresh = Boolean(
-    data?.memory?.sampled_at && now - data.memory.sampled_at < 90_000,
-  )
+  const diskFresh = isFresh(data?.sampled_at, 13 * 60_000)
+  const memoryFresh = isFresh(data?.memory?.sampled_at, 90_000)
   const volumes: Array<{
     id: 'system-disk' | 'wsl-disk'
     label: string
@@ -423,6 +337,12 @@ export function HostResources() {
           ) : null}
         </div>
       </div>
+      {data ? (
+        <WslResourceTrend
+          history={data.history ?? []}
+          cpus={data.memory?.cpus ?? 1}
+        />
+      ) : null}
       {memoryFresh && data?.memory ? (
         <WslProcessLoad sample={data.memory} />
       ) : null}

@@ -473,7 +473,19 @@ func readRPC(action string, args json.RawMessage, timingOpt ...*rpcTiming) (any,
 	case "host.oppo.status":
 		result = oppoStatus()
 	case "host.resources":
-		result = readHostResources()
+		var request struct {
+			IncludeHistory bool `json:"include_history"`
+		}
+		if len(args) > 0 {
+			if err = json.Unmarshal(args, &request); err != nil {
+				return nil, true, fmt.Errorf("host.resources: invalid arguments: %w", err)
+			}
+		}
+		resources := readHostResources()
+		if request.IncludeHistory {
+			resources.History = readResourceHistory()
+		}
+		result = resources
 	case "host.disk.candidates":
 		result = diskCandidates()
 	case "sessions":

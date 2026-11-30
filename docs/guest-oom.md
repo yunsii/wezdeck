@@ -105,8 +105,19 @@ after a recorder restart is 0 because no previous counter exists. Process CPU
 percentages are `ps` lifetime averages, so a very short spike may be absent
 from the list; the aggregate CPU and PSI fields are the better spike signal.
 The page reads the published file through `host.resources` and does not run a
-new process scan on each Web refresh. `sample_duration_ms` exposes the cost of
-each recorder pass. A stale recorder hides the process list.
+new process scan on each Web refresh. `sample_duration_ms` measures the probe
+portion of each recorder pass, before file writes. A stale recorder hides the
+process list.
+
+The recorder keeps at most 240 numeric history rows in
+`/var/lib/wezterm-oom-guard/history.ndjson` (about two hours at the ordinary
+30-second cadence). It writes this WSL-local file only after publishing the
+current status; no process names or command lines enter history. The host's
+`host.resources` read includes those rows only with `include_history=true`,
+which the resource page requests while the global alert keeps its small
+current-only response. The page offers 15-minute, 1-hour, and 2-hour ranges
+with a keyboard-operable sample cursor. An absent or stale history file yields
+an empty history view without affecting the current status or OOM protection.
 
 ##### The `LoadAvg·` badge (CPU load) {#the-loadavg-badge-cpu-load}
 

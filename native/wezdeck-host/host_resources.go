@@ -66,6 +66,7 @@ type hostResourceStatus struct {
 			Command   string  `json:"comm"`
 		} `json:"top_memory"`
 	} `json:"memory"`
+	History []resourceHistorySample `json:"history,omitempty"`
 }
 
 func resourceStateRoot() string {

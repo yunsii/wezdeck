@@ -1,8 +1,8 @@
-// covers: web/src/features/host-resource-alert.tsx web/src/features/host-resources.tsx web/src/features/wsl-process-load.tsx web/src/features/console-shell.tsx
-// covers: web/src/lib/resource-alerts.ts native/wezdeck-host/resource_push.go native/wezdeck-host/host_resources.go
+// covers: web/src/features/host-resource-alert.tsx web/src/features/host-resources.tsx web/src/features/host-resource-queries.ts web/src/features/wsl-process-load.tsx web/src/features/wsl-resource-trend.tsx web/src/features/console-shell.tsx
+// covers: web/src/lib/resource-alerts.ts native/wezdeck-host/resource_push.go native/wezdeck-host/host_resources.go native/wezdeck-host/host_resource_history.go
 // covers: web/src/styles/deck.css
 import { chromium } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import type { BrowserContext, Page } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -64,6 +64,92 @@ async function assertUsedMeters(page: Page) {
   expect(await page.getByTestId('wsl-process-load').innerText()).toContain(
     '83 ms',
   )
+  expect(
+    await page.getByTestId('wsl-trend-cpu').getAttribute('data-points'),
+  ).toBe('2')
+  await page.getByTestId('wsl-range-60').click()
+  expect(
+    await page.getByTestId('wsl-trend-cpu').getAttribute('data-points'),
+  ).toBe('3')
+  const cursor = page.getByTestId('wsl-trend-cursor')
+  await cursor.focus()
+  await page.keyboard.press('Home')
+  expect(await page.getByTestId('wsl-trend-value-cpu').innerText()).toBe(
+    '84.2%',
+  )
+}
+
+function resourceHistory(now: number) {
+  return [
+    {
+      sampled_at: now - 45 * 60_000,
+      loadavg_1: 22,
+      cpu_used_pct: 84.2,
+      psi_cpu_some10: 31,
+      psi_io_some10: 4,
+      mem_used_pct: 50,
+      swap_used_pct: 5,
+      sample_duration_ms: 90,
+    },
+    {
+      sampled_at: now - 10 * 60_000,
+      loadavg_1: 10,
+      cpu_used_pct: 51,
+      psi_cpu_some10: 12,
+      psi_io_some10: 1,
+      mem_used_pct: 43,
+      swap_used_pct: 5,
+      sample_duration_ms: 83,
+    },
+    {
+      sampled_at: now - 60_000,
+      loadavg_1: 4,
+      cpu_used_pct: 18.1,
+      psi_cpu_some10: 2,
+      psi_io_some10: 0.2,
+      mem_used_pct: 42,
+      swap_used_pct: 5,
+      sample_duration_ms: 75,
+    },
+  ]
+}
+
+async function routeResources(
+  context: BrowserContext,
+  resource: Record<string, unknown>,
+  history: ReturnType<typeof resourceHistory>,
+) {
+  await context.route('http://127.0.0.1:35791/**', async (route) => {
+    const url = new URL(route.request().url())
+    const path = url.pathname
+    const args = JSON.parse(url.searchParams.get('args') ?? '{}') as {
+      include_history?: boolean
+    }
+    const body =
+      path === '/api/v1/health'
+        ? {
+            api_version: '1',
+            instance_id: 'resource-alert-test',
+            ready: true,
+            uptime_ms: 60_000,
+            capabilities: ['remote.read', 'wsl.status'],
+            observed_at: new Date().toISOString(),
+          }
+        : path === '/api/v1/remote/host.resources'
+          ? args.include_history
+            ? { ...resource, history }
+            : resource
+          : path === '/api/v1/wsl/status'
+            ? { available: true, socket: '/tmp/test.sock', pid: 42 }
+            : null
+    if (!body) return route.abort()
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify(body),
+    })
+  })
 }
 
 describe.runIf(stack)('Global host resource alert', () => {
@@ -123,31 +209,8 @@ describe.runIf(stack)('Global host resource alert', () => {
         top_memory: [{ pid: 43, memory_pct: 8.7, comm: 'tsgo' }],
       },
     }
-    await context.route('http://127.0.0.1:35791/**', async (route) => {
-      const path = new URL(route.request().url()).pathname
-      const body =
-        path === '/api/v1/health'
-          ? {
-              api_version: '1',
-              instance_id: 'resource-alert-test',
-              ready: true,
-              uptime_ms: 60_000,
-              capabilities: ['remote.read', 'wsl.status'],
-              observed_at: new Date().toISOString(),
-            }
-          : path === '/api/v1/remote/host.resources'
-            ? resource
-            : path === '/api/v1/wsl/status'
-              ? { available: true, socket: '/tmp/test.sock', pid: 42 }
-              : null
-      if (!body) return route.abort()
-      return route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        headers: { 'access-control-allow-origin': '*' },
-        body: JSON.stringify(body),
-      })
-    })
+    const history = resourceHistory(now)
+    await routeResources(context, resource, history)
     const page = await context.newPage()
     const alert = page.getByTestId('global-resource-alert')
     try {

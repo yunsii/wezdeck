@@ -54,6 +54,26 @@ top_processes_json() {
   printf ']'
 }
 
+resource_history_path() {
+  printf '%s\n' "${WEZTERM_OOM_HISTORY_FILE:-/var/lib/wezterm-oom-guard/history.ndjson}"
+}
+
+append_resource_history() {
+  local path tmp
+  path="$(resource_history_path)"
+  mkdir -p "$(dirname "$path")" 2>/dev/null || return 1
+  tmp="${path}.tmp.$$"
+  if [[ -f "$path" ]]; then
+    tail -n 239 "$path" > "$tmp" 2>/dev/null || { rm -f "$tmp" 2>/dev/null; return 1; }
+  else
+    : > "$tmp" 2>/dev/null || return 1
+  fi
+  printf '{"sampled_at":%s,"loadavg_1":%s,"cpu_used_pct":%s,"psi_cpu_some10":%s,"psi_io_some10":%s,"mem_used_pct":%s,"swap_used_pct":%s,"sample_duration_ms":%s}\n' \
+    "$1" "$2" "$3" "$4" "$5" "$6" "$7" "$8" >> "$tmp" || { rm -f "$tmp" 2>/dev/null; return 1; }
+  chmod 0644 "$tmp" 2>/dev/null || true
+  mv -f "$tmp" "$path" 2>/dev/null || { rm -f "$tmp" 2>/dev/null; return 1; }
+}
+
 publish_status() {
   local started_ms="$(now_ms)"
   local level="$1" mem_total="$2" mem_avail="$3" mem_pct="$4"
@@ -61,7 +81,7 @@ publish_status() {
   local path tmp top_comm="" top_rss=""
   local load1=0 load5=0 load15=0 proc_runnable=0 proc_total=0
   local cpu_used_pct=0.0 psi_cpu=0.0 psi_io=0.0 psi_memory=0.0
-  local top_cpu top_memory sample_duration_ms
+  local top_cpu top_memory sample_duration_ms sampled_at_ms
 
   if [[ "$level" != "ok" ]]; then
     read -r top_rss top_comm <<<"$(top_consumer)"
@@ -82,6 +102,7 @@ publish_status() {
   top_cpu="$(top_processes_json pcpu cpu_pct)"
   top_memory="$(top_processes_json pmem memory_pct)"
   sample_duration_ms=$(($(now_ms) - started_ms))
+  sampled_at_ms="$(now_ms)"
   tmp="${path}.tmp.$$"
   cat >"$tmp" 2>/dev/null <<EOF
 {
@@ -116,9 +137,13 @@ publish_status() {
   "frag_min_blocks": $FRAG_MIN_BLOCKS,
   "alloc_failures": $(alloc_fail_count),
   "oom_kill": $(read_oom_kill),
-  "heartbeat_at_ms": $(now_ms),
+  "heartbeat_at_ms": $sampled_at_ms,
   "updated_at": "$(date --iso-8601=seconds)"
 }
 EOF
-  mv -f "$tmp" "$path" 2>/dev/null || rm -f "$tmp" 2>/dev/null || true
+  if mv -f "$tmp" "$path" 2>/dev/null; then
+    append_resource_history "$sampled_at_ms" "$load1" "$cpu_used_pct" "$psi_cpu" "$psi_io" "$mem_pct" "$swap_pct" "$sample_duration_ms" || true
+  else
+    rm -f "$tmp" 2>/dev/null || true
+  fi
 }

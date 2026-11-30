@@ -27,6 +27,7 @@ tmpdir="$(mktemp -d)"
 trap 'rm -rf "$tmpdir"' EXIT
 
 status_file="$tmpdir/status.json"
+export WEZTERM_OOM_HISTORY_FILE="$tmpdir/history.ndjson"
 
 pass=0
 fail=0
@@ -157,6 +158,19 @@ for key, metric in (('top_cpu', 'cpu_pct'), ('top_memory', 'memory_pct')):
 PY
 }
 it 'publishes bounded CPU, pressure, and process samples' resource_sample_is_bounded_json
+
+history_is_bounded() {
+  local i
+  : > "$WEZTERM_OOM_HISTORY_FILE"
+  source "$repo_root/scripts/runtime/wsl-resource-sample.sh"
+  for ((i = 1; i <= 245; i++)); do
+    append_resource_history "$i" 1.2 25.0 0.1 0.2 40 5 80 || return 1
+  done
+  [[ "$(wc -l < "$WEZTERM_OOM_HISTORY_FILE")" == 240 ]] || return 1
+  [[ "$(head -1 "$WEZTERM_OOM_HISTORY_FILE")" == *'"sampled_at":6,'* ]] || return 1
+  [[ "$(tail -1 "$WEZTERM_OOM_HISTORY_FILE")" == *'"sampled_at":245,'* ]]
+}
+it 'retains only the latest 240 numeric history samples' history_is_bounded
 
 top_omitted_while_ok() {
   local meminfo="$tmpdir/meminfo"
