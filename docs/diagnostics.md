@@ -1,6 +1,8 @@
 # Diagnostics
 
 Use this doc when you need logs, smoke tests, or troubleshooting paths.
+The local diagnostics page reads Windows logs directly and asks the WSL bridge
+for the last 500 runtime-log lines; a slow or stopped WSL cannot block host logs.
 
 ## Logging Defaults
 

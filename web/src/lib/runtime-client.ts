@@ -15,10 +15,8 @@ import {
   imeStateSchema,
   rimeStatsSchema,
   runtimeActionResponseSchema,
-  sessionsStateSchema,
   wslBridgeStatusSchema,
   wakatimeStatusSchema,
-  workspaceCatalogSchema,
   worktreeStatusSchema,
   vscodeStateSchema,
 } from './runtime-contract'
@@ -28,10 +26,8 @@ import type {
   RuntimeActionResponse,
   DiagnosticsState,
   RuntimeSnapshot,
-  SessionsState,
   WslBridgeStatus,
   WakatimeStatus,
-  WorkspaceCatalog,
   WorktreeStatus,
   VscodeState,
 } from './runtime-contract'
@@ -193,37 +189,6 @@ export async function getWakatimeStatus(): Promise<WakatimeStatus> {
     wakatimeStatusSchema.parse,
     fallback,
   )
-}
-
-export async function getWorkspaces(): Promise<WorkspaceCatalog> {
-  const { baseUrl, health } = await requireRuntime()
-  if (!health.capabilities.includes('workspaces.read')) {
-    return {
-      available: false,
-      workspaces: [],
-      selection: { workspace: '', repo: '', worktree: '' },
-    }
-  }
-  return readOptional(
-    baseUrl,
-    '/api/v1/workspaces',
-    workspaceCatalogSchema.parse,
-    {
-      available: false,
-      workspaces: [],
-      selection: { workspace: '', repo: '', worktree: '' },
-    },
-    8_000,
-  )
-}
-
-export async function getRuntimeSessions(): Promise<SessionsState> {
-  const { baseUrl } = await requireRuntime()
-  return readOptional(baseUrl, '/api/v1/sessions', sessionsStateSchema.parse, {
-    available: false,
-    entries: {},
-    recent: [],
-  })
 }
 
 export async function getVscodeState(): Promise<VscodeState> {

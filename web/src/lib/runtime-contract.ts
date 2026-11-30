@@ -86,69 +86,6 @@ export const vscodeStateSchema = z.object({
   windows: z.array(vscodeWindowSchema).default([]),
 })
 
-export const worktreeSchema = z.object({
-  path: z.string(),
-  name: z.string(),
-  branch: z.string().default(''),
-  kind: z.string().default('primary'),
-})
-
-export const workspaceCatalogSchema = z.object({
-  available: z.boolean(),
-  workspaces: z
-    .array(
-      z.object({
-        name: z.string(),
-        items: z
-          .array(
-            z.object({
-              cwd: z.string(),
-              name: z.string(),
-              worktrees: z.array(worktreeSchema).default([]),
-            }),
-          )
-          .default([]),
-      }),
-    )
-    .default([]),
-  selection: z
-    .object({
-      workspace: z.string().default(''),
-      repo: z.string().default(''),
-      worktree: z.string().default(''),
-    })
-    .default({ workspace: '', repo: '', worktree: '' }),
-})
-
-export const agentSessionSchema = z
-  .object({
-    session_id: z.string().optional(),
-    repo: z.string().optional(),
-    agent_name: z.string().optional(),
-    status: z.string().optional(),
-    last_status: z.string().optional(),
-    reason: z.string().optional(),
-    last_reason: z.string().optional(),
-    last_user_prompt: z.string().optional(),
-    tmux_session: z.string().optional(),
-    tmux_window: z.string().optional(),
-    tmux_pane: z.string().optional(),
-    tmux_window_name: z.string().optional(),
-    git_branch: z.string().optional(),
-    ts: z.number().optional(),
-    live_ts: z.number().optional(),
-    archived_ts: z.number().optional(),
-  })
-  .passthrough()
-
-export const sessionsStateSchema = z
-  .object({
-    available: z.boolean().default(true),
-    entries: z.record(z.string(), agentSessionSchema).default({}),
-    recent: z.array(agentSessionSchema).default([]),
-  })
-  .passthrough()
-
 export const runtimeActionResponseSchema = z.object({
   ok: z.boolean(),
   status: z.string().optional(),
@@ -192,9 +129,6 @@ export type RimeStats = z.infer<typeof rimeStatsSchema>
 export type ImeState = z.infer<typeof imeStateSchema>
 export type ChromeState = z.infer<typeof chromeStateSchema>
 export type VscodeState = z.infer<typeof vscodeStateSchema>
-export type AgentSession = z.infer<typeof agentSessionSchema>
-export type WorkspaceCatalog = z.infer<typeof workspaceCatalogSchema>
-export type SessionsState = z.infer<typeof sessionsStateSchema>
 export type RuntimeActionResponse = z.infer<typeof runtimeActionResponseSchema>
 export type DiagnosticsState = z.infer<typeof diagnosticsStateSchema>
 

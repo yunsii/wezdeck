@@ -17,6 +17,9 @@ namespace WezDeck.Runtime;
 // log, parsed into one list of entries.
 internal sealed partial class RuntimeWebServer
 {
+    private readonly object runtimeLogGate = new();
+    private Task<JsonElement>? runtimeLogTask;
+
     private object ReadDiagnostics(IQueryCollection query)
     {
         var requestedLimit = 80;
@@ -85,54 +88,38 @@ internal sealed partial class RuntimeWebServer
 
     private IEnumerable<DiagnosticEntry> ReadWslRuntimeLog()
     {
-        var distro = ResolveWslDistro();
-        var user = ResolveWslUser();
-        if (!string.IsNullOrWhiteSpace(distro) && !string.IsNullOrWhiteSpace(user))
+        Task<JsonElement> task;
+        lock (runtimeLogGate)
         {
-            foreach (var prefix in new[] { "\\\\wsl.localhost\\", "\\\\wsl$\\" })
+            runtimeLogTask ??= Task.Run(() => wslBridge.Call("diagnostics", "runtime_log", new { }, 5_000));
+            task = runtimeLogTask;
+        }
+        try
+        {
+            if (!task.Wait(1_000)) return Array.Empty<DiagnosticEntry>();
+            var lines = task.GetAwaiter().GetResult();
+            return lines.EnumerateArray()
+                .Select(line => ParseDiagnosticLine(line.GetString() ?? string.Empty, "wsl:runtime.log"))
+                .ToArray();
+        }
+        catch (Exception exception)
+        {
+            logger.Warn("wezdeck_runtime", "wsl diagnostics unavailable", new Dictionary<string, string?>
             {
-                var uncPath = prefix + distro + "\\home\\" + user + "\\.local\\state\\wezterm-runtime\\logs\\runtime.log";
-                if (File.Exists(uncPath))
+                ["error"] = exception.Message,
+            });
+            return Array.Empty<DiagnosticEntry>();
+        }
+        finally
+        {
+            if (task.IsCompleted)
+            {
+                lock (runtimeLogGate)
                 {
-                    return File.ReadLines(uncPath).TakeLast(500)
-                        .Select(line => ParseDiagnosticLine(line, "wsl:runtime.log"));
+                    if (ReferenceEquals(runtimeLogTask, task)) runtimeLogTask = null;
                 }
             }
         }
-
-        var startInfo = new ProcessStartInfo
-        {
-            FileName = "wsl.exe",
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-        };
-        if (!string.IsNullOrWhiteSpace(distro))
-        {
-            startInfo.ArgumentList.Add("-d");
-            startInfo.ArgumentList.Add(distro);
-        }
-        var wslUser = ResolveWslUser();
-        if (!string.IsNullOrWhiteSpace(wslUser))
-        {
-            startInfo.ArgumentList.Add("--user");
-            startInfo.ArgumentList.Add(wslUser);
-        }
-        startInfo.ArgumentList.Add("--");
-        startInfo.ArgumentList.Add("bash");
-        startInfo.ArgumentList.Add("-lc");
-        startInfo.ArgumentList.Add("tail -n 500 \"$HOME/.local/state/wezterm-runtime/logs/runtime.log\"");
-
-        using var process = Process.Start(startInfo);
-        if (process == null || !process.WaitForExit(5000))
-        {
-            try { process?.Kill(entireProcessTree: true); } catch { }
-            return Array.Empty<DiagnosticEntry>();
-        }
-        var output = process.StandardOutput.ReadToEnd().Replace("\0", string.Empty, StringComparison.Ordinal);
-        return output.Split('\n', StringSplitOptions.RemoveEmptyEntries)
-            .Select(line => ParseDiagnosticLine(line.TrimEnd('\r'), "wsl:runtime.log"));
     }
 
     private string ResolveWslDistro()

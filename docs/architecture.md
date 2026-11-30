@@ -284,6 +284,7 @@ grep: `typed_skip_missing_transcript` · `resume_mode=continue` ·
 ## Windows Host
 
 - In `hybrid-wsl`, WezTerm Lua is only responsible for request generation, helper bootstrap, and request-side diagnostics.
+- Session focus targets, raw attention snapshots and WSL log tails are resolved by `wezdeck-wsl` through the bridge. Windows Runtime launches the selected terminal, merges host diagnostics and enforces the loopback HTTP trust boundary; it no longer parses `attention.json` or starts `wsl.exe` just to tail a log.
 - `%LOCALAPPDATA%\wezterm-runtime\` is the Windows runtime state root. It keeps `logs/`, `state/`, `cache/`, and `bin/` in one place.
 - `%LOCALAPPDATA%\wezterm-runtime\bin\wezdeck-runtime.exe` is the active Windows host control plane.
 - **WezDeck Runtime API** is the loopback read model for the Web Console. The helper listens on `http://127.0.0.1:35791` when the HTTP surface is enabled, while Named Pipe remains the synchronous compatibility transport for WezTerm and shell callers.

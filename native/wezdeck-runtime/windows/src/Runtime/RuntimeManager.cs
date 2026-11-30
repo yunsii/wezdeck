@@ -29,7 +29,13 @@ internal sealed class RuntimeManager : IDisposable
         var windowReuseService = new WindowReuseService(instanceRegistry);
         clipboardService = new ClipboardService(config, logger);
         vscodeHandler = new VscodeRequestHandler(logger, windowReuseService);
-        var sessionHandler = new SessionRequestHandler(config, logger);
+        runtimeWebServer = new RuntimeWebServer(config, () => new RuntimeImeStateResult
+        {
+            Mode = currentImeSample.Mode,
+            Lang = currentImeSample.Lang,
+            Reason = currentImeSample.Reason,
+        }, logger, requestJson => HandleWebRequest(requestJson), vscodeHandler.ReadWindows);
+        var sessionHandler = new SessionRequestHandler(config, logger, runtimeWebServer.ResolveSessionFocusTarget);
         requestRouter = new RequestRouter(
             logger,
             new ClipboardRequestHandler(clipboardService, logger),
@@ -37,12 +43,6 @@ internal sealed class RuntimeManager : IDisposable
             sessionHandler,
             new ChromeRequestHandler(logger, windowReuseService),
             new ImeRequestHandler(logger));
-        runtimeWebServer = new RuntimeWebServer(config, () => new RuntimeImeStateResult
-        {
-            Mode = currentImeSample.Mode,
-            Lang = currentImeSample.Lang,
-            Reason = currentImeSample.Reason,
-        }, logger, requestJson => HandleWebRequest(requestJson), vscodeHandler.ReadWindows);
         foregroundChangeTracker = new ForegroundChangeTracker(logger, config.ForegroundSampling);
         if (config.WslHeal is not null)
         {

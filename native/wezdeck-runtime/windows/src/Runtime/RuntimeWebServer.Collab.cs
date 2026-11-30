@@ -11,14 +11,14 @@ internal sealed partial class RuntimeWebServer
 
     private static readonly Dictionary<string, string[]> CollabQueryKeys = new(StringComparer.Ordinal)
     {
-        ["health"] = Array.Empty<string>(),
+        ["health"] = new[] { "repo" },
         ["list"] = new[] { "status", "repo", "parent", "since", "limit" },
         ["show"] = new[] { "id" },
         ["events"] = new[] { "after", "ticket", "limit" },
         ["run"] = new[] { "run" },
         ["prompt"] = new[] { "sha" },
         ["transcript"] = new[] { "run", "tail" },
-        ["metrics"] = new[] { "window", "ticket", "parent" },
+        ["metrics"] = new[] { "window", "ticket", "parent", "repo" },
     };
 
     private async Task<bool> TryHandleCollabAsync(HttpContext context)

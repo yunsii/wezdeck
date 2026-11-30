@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Text;
 using System.Text.Json;
 
 namespace WezDeck.Runtime;
@@ -8,22 +7,22 @@ internal sealed class SessionRequestHandler
 {
     private readonly RuntimeConfig config;
     private readonly StructuredLogger logger;
+    private readonly Func<JsonElement, JsonElement> resolveTarget;
 
-    public SessionRequestHandler(RuntimeConfig config, StructuredLogger logger)
+    public SessionRequestHandler(RuntimeConfig config, StructuredLogger logger, Func<JsonElement, JsonElement> resolveTarget)
     {
         this.config = config;
         this.logger = logger;
+        this.resolveTarget = resolveTarget;
     }
 
     public RequestOutcome Focus(JsonElement payload, string traceId)
     {
         var sessionId = RequestPayloadReader.RequireString(payload, "session_id");
         var recent = RequestPayloadReader.GetOptionalBool(payload, "recent");
-        var archivedTs = RequestPayloadReader.GetOptionalPositiveLong(payload, "archived_ts");
-        var entry = ReadSessionEntry(sessionId, recent, archivedTs);
         try
         {
-            OpenTerminalClient(entry);
+            OpenTerminalClient(resolveTarget(payload));
             logger.Info("attention", "web terminal client dispatched", new Dictionary<string, string?>
             {
                 ["trace_id"] = traceId,
@@ -114,53 +113,6 @@ internal sealed class SessionRequestHandler
         using var terminal = Process.Start(terminalStart) ?? throw new InvalidOperationException("terminal did not start");
     }
 
-    private JsonElement ReadSessionEntry(string sessionId, bool recent, long? archivedTs)
-    {
-        var stateDir = Path.GetDirectoryName(config.StatePath) ?? string.Empty;
-        var statePath = Path.GetFullPath(Path.Combine(stateDir, "..", "agent-attention", "attention.json"));
-        if (!File.Exists(statePath))
-        {
-            throw new InvalidOperationException("agent session state is unavailable");
-        }
-
-        try
-        {
-            using var document = JsonDocument.Parse(File.ReadAllText(statePath));
-            var root = document.RootElement;
-            if (recent)
-            {
-                if (root.TryGetProperty("recent", out var recentEntries) &&
-                    recentEntries.ValueKind == JsonValueKind.Array)
-                {
-                    foreach (var entry in recentEntries.EnumerateArray())
-                    {
-                        if (GetString(entry, "session_id") != sessionId)
-                        {
-                            continue;
-                        }
-                        if (archivedTs.HasValue && GetLong(entry, "archived_ts") != archivedTs.Value)
-                        {
-                            continue;
-                        }
-                        return entry.Clone();
-                    }
-                }
-            }
-            else if (root.TryGetProperty("entries", out var entries) &&
-                     entries.ValueKind == JsonValueKind.Object &&
-                     entries.TryGetProperty(sessionId, out var active))
-            {
-                return active.Clone();
-            }
-
-            throw new InvalidOperationException("agent session was not found");
-        }
-        catch (JsonException)
-        {
-            throw new InvalidOperationException("agent session state is invalid");
-        }
-    }
-
     private static string GetString(JsonElement element, string propertyName)
     {
         return element.TryGetProperty(propertyName, out var value) &&
@@ -169,11 +121,4 @@ internal sealed class SessionRequestHandler
             : string.Empty;
     }
 
-    private static long? GetLong(JsonElement element, string propertyName)
-    {
-        return element.TryGetProperty(propertyName, out var value) &&
-               value.TryGetInt64(out var number)
-            ? number
-            : null;
-    }
 }

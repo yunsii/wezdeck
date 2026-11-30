@@ -68,6 +68,17 @@ export const bridgeCapabilities: CapabilityGroup = {
     ),
     c('terminal.status', '读取终端设置', 'Read terminal settings'),
     c('terminal.select', '切换终端客户端', 'Switch terminal client'),
+    c(
+      'session.focus_target',
+      '解析会话对应的 tmux 目标',
+      'Resolve the tmux target for a session',
+    ),
+    c('session.snapshot', '读取原始会话状态', 'Read raw session state'),
+    c(
+      'diagnostics.runtime_log',
+      '读取 WSL 运行日志',
+      'Read the WSL runtime log',
+    ),
     c('bridge.status', 'bridge 自身状态', 'The bridge’s own status'),
   ],
 }

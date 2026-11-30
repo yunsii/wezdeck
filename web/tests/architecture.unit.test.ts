@@ -121,6 +121,21 @@ describe('architecture page: capabilities match the source', () => {
       ?.items.find((i) => i.name.startsWith('/api/v1/collab/'))
     for (const command of commands)
       expect(described?.what.en, command).toContain(command)
+    const wslCollab = repo(`${WSL}/collab.go`)
+    const wslKeys = wslCollab.slice(
+      wslCollab.indexOf('var collabFlags ='),
+      wslCollab.indexOf('\n}', wslCollab.indexOf('var collabFlags =')),
+    )
+    const parseKeys = (source: string, pattern: RegExp) =>
+      Object.fromEntries(
+        [...source.matchAll(pattern)].map((match) => [
+          match[1],
+          [...match[2].matchAll(/"([a-z]+)"/g)].map((item) => item[1]),
+        ]),
+      )
+    expect(parseKeys(keys, /\["([a-z]+)"\] = new\[\] \{([^}]*)\}/g)).toEqual(
+      parseKeys(wslKeys, /"([a-z]+)":\s*\{([^}]*)\}/g),
+    )
 
     const remote = repo(`${RUNTIME}/RuntimeWebServer.Remote.cs`)
     const set = (name: string) => {

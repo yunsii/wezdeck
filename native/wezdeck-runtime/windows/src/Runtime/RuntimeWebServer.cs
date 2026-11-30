@@ -54,6 +54,9 @@ internal sealed partial class RuntimeWebServer : IDisposable
 
     public string Endpoint => $"http://127.0.0.1:{config.HttpPort}";
 
+    internal JsonElement ResolveSessionFocusTarget(JsonElement payload) =>
+        wslBridge.Call("session", "focus_target", payload, 8_000);
+
     public void Start()
     {
         logger.Info("wezdeck_runtime", "runtime web builder creating", new Dictionary<string, string?>
@@ -489,54 +492,10 @@ internal sealed partial class RuntimeWebServer : IDisposable
         return File.Exists(path) ? File.ReadAllText(path).Trim() : string.Empty;
     }
 
-    private static bool TryRunWslRaw(
-        IReadOnlyList<string> args,
-        int timeoutMs,
-        out int exitCode,
-        out string stdout,
-        out string stderr)
-    {
-        exitCode = -1;
-        stdout = string.Empty;
-        stderr = string.Empty;
-        var startInfo = new ProcessStartInfo
-        {
-            FileName = "wsl.exe",
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-        };
-        foreach (var arg in args)
-        {
-            startInfo.ArgumentList.Add(arg);
-        }
-
-        using var process = Process.Start(startInfo);
-        if (process == null)
-        {
-            return false;
-        }
-
-        var stdoutTask = process.StandardOutput.ReadToEndAsync();
-        var stderrTask = process.StandardError.ReadToEndAsync();
-        if (!process.WaitForExit(timeoutMs))
-        {
-            try { process.Kill(entireProcessTree: true); } catch { }
-            return false;
-        }
-
-        stdout = stdoutTask.GetAwaiter().GetResult().Replace("\0", string.Empty, StringComparison.Ordinal);
-        stderr = stderrTask.GetAwaiter().GetResult().Replace("\0", string.Empty, StringComparison.Ordinal);
-        exitCode = process.ExitCode;
-        return exitCode == 0;
-    }
-
     private object ReadSessions()
     {
-        var stateDir = Path.GetDirectoryName(config.StatePath) ?? string.Empty;
-        var path = Path.GetFullPath(Path.Combine(stateDir, "..", "agent-attention", "attention.json"));
-        if (!File.Exists(path))
+        var result = ReadBridge("session", "snapshot", new { });
+        if (result is Dictionary<string, object?> failure && failure.TryGetValue("available", out var available) && available is false)
         {
             return new Dictionary<string, object?>
             {
@@ -545,31 +504,7 @@ internal sealed partial class RuntimeWebServer : IDisposable
                 ["recent"] = Array.Empty<object>(),
             };
         }
-
-        try
-        {
-            using var document = JsonDocument.Parse(File.ReadAllText(path));
-            var root = document.RootElement;
-            return new
-            {
-                available = true,
-                entries = root.TryGetProperty("entries", out var entries)
-                    ? entries.Clone()
-                    : JsonSerializer.SerializeToElement(new Dictionary<string, object?>()),
-                recent = root.TryGetProperty("recent", out var recent)
-                    ? recent.Clone()
-                    : JsonSerializer.SerializeToElement(Array.Empty<object>()),
-            };
-        }
-        catch (JsonException)
-        {
-            return new Dictionary<string, object?>
-            {
-                ["available"] = false,
-                ["entries"] = new Dictionary<string, object?>(),
-                ["recent"] = Array.Empty<object>(),
-            };
-        }
+        return result;
     }
 
     private static async Task WriteJsonAsync(HttpContext context, object body)
