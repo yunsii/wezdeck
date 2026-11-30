@@ -416,7 +416,7 @@ msgid "Agent sessions"
 msgstr "Agent sessions"
 
 #: src/features/session-commands.tsx:396
-#: src/features/session-skills.tsx:77
+#: src/features/session-skills.tsx:78
 msgid "agent settings and execution mode"
 msgstr "agent settings and execution mode"
 
@@ -869,7 +869,7 @@ msgstr "Browser push service (FCM/GMS) is unreachable on this device."
 msgid "Browsers and scripts that used the local Runtime since it started. They read and write without a device key, so there is nothing to approve here."
 msgstr "Browsers and scripts that used the local Runtime since it started. They read and write without a device key, so there is nothing to approve here."
 
-#: src/features/session-skills.tsx:49
+#: src/features/session-skills.tsx:50
 msgid "Built in"
 msgstr "Built in"
 
@@ -1166,7 +1166,7 @@ msgid "Collapse sessions"
 msgstr "Collapse sessions"
 
 #: src/features/console-collab-run.tsx:127
-#: src/features/session-skills.tsx:50
+#: src/features/session-skills.tsx:51
 msgid "Command"
 msgstr "Command"
 
@@ -1183,7 +1183,7 @@ msgstr "Command sent: {command}"
 msgid "Commands"
 msgstr "Commands"
 
-#: src/features/session-skills.tsx:111
+#: src/features/session-skills.tsx:114
 msgid "Commands and skills"
 msgstr "Commands and skills"
 
@@ -1333,7 +1333,7 @@ msgid "Context compactions"
 msgstr "Context compactions"
 
 #: src/features/session-commands.tsx:429
-#: src/features/session-skills.tsx:63
+#: src/features/session-skills.tsx:64
 msgid "context usage"
 msgstr "context usage"
 
@@ -1492,7 +1492,7 @@ msgid "Cost"
 msgstr "Cost"
 
 #: src/features/session-commands.tsx:434
-#: src/features/session-skills.tsx:64
+#: src/features/session-skills.tsx:65
 msgid "cost and limits"
 msgstr "cost and limits"
 
@@ -2665,7 +2665,7 @@ msgstr "limits as of {limitsAt}"
 msgid "Links"
 msgstr "Links"
 
-#: src/features/session-skills.tsx:80
+#: src/features/session-skills.tsx:81
 msgid "list available commands"
 msgstr "list available commands"
 
@@ -2747,7 +2747,7 @@ msgstr "Loading WSL tasks…"
 #: src/features/session-global-search-results.tsx:118
 #: src/features/session-header.tsx:291
 #: src/features/session-skeleton.tsx:20
-#: src/features/session-skills.tsx:227
+#: src/features/session-skills.tsx:230
 #: src/features/session-worktree-manager.tsx:382
 #: src/features/tickets-view.tsx:251
 msgid "Loading…"
@@ -2790,12 +2790,12 @@ msgstr "made progress"
 msgid "Main checkout"
 msgstr "Main checkout"
 
-#: src/features/session-skills.tsx:79
+#: src/features/session-skills.tsx:80
 msgid "manage MCP servers"
 msgstr "manage MCP servers"
 
 #: src/features/session-commands.tsx:401
-#: src/features/session-skills.tsx:78
+#: src/features/session-skills.tsx:79
 msgid "manage tool permission rules"
 msgstr "manage tool permission rules"
 
@@ -2962,7 +2962,7 @@ msgstr "Multiple choice: tap to toggle options, then press Enter."
 msgid "Name"
 msgstr "Name"
 
-#: src/features/session-skills.tsx:66
+#: src/features/session-skills.tsx:67
 msgid "name this session"
 msgstr "name this session"
 
@@ -3379,7 +3379,7 @@ msgid "Nothing is waiting on you. Replies and failed runs show up here."
 msgstr "Nothing is waiting on you. Replies and failed runs show up here."
 
 #: src/features/session-new-panels.tsx:172
-#: src/features/session-skills.tsx:230
+#: src/features/session-skills.tsx:233
 #: src/features/session-worktree-manager.tsx:401
 msgid "Nothing matches"
 msgstr "Nothing matches"
@@ -3621,7 +3621,7 @@ msgid "Other worktrees"
 msgstr "Other worktrees"
 
 #: src/features/session-commands.tsx:391
-#: src/features/session-skills.tsx:75
+#: src/features/session-skills.tsx:76
 msgid "outline a plan before editing"
 msgstr "outline a plan before editing"
 
@@ -3765,7 +3765,7 @@ msgid "Pick a chat on the left. j / k move through the list."
 msgstr "Pick a chat on the left. j / k move through the list."
 
 #: src/features/session-commands.tsx:426
-#: src/features/session-skills.tsx:62
+#: src/features/session-skills.tsx:63
 msgid "pick an earlier one"
 msgstr "pick an earlier one"
 
@@ -3796,7 +3796,7 @@ msgstr "Plan ready for review"
 msgid "Plan review"
 msgstr "Plan review"
 
-#: src/features/session-skills.tsx:48
+#: src/features/session-skills.tsx:49
 msgid "Plugin"
 msgstr "Plugin"
 
@@ -3984,7 +3984,7 @@ msgstr "Recent conversations"
 msgid "Recent requests"
 msgstr "Recent requests"
 
-#: src/features/composer-suggest-list.tsx:88
+#: src/features/composer-suggest-list.tsx:93
 msgid "Recent sent messages"
 msgstr "Recent sent messages"
 
@@ -4175,7 +4175,7 @@ msgstr "Reply and continue"
 msgid "Repo filter"
 msgstr "Repo filter"
 
-#: src/features/composer-suggest-list.tsx:36
+#: src/features/composer-suggest-list.tsx:39
 #: src/features/session-header.tsx:324
 #: src/features/session-tickets.tsx:218
 msgid "Repo tickets"
@@ -4702,7 +4702,7 @@ msgstr "Search links"
 msgid "Search links…"
 msgstr "Search links…"
 
-#: src/features/session-skills.tsx:220
+#: src/features/session-skills.tsx:223
 msgid "Search name or description"
 msgstr "Search name or description"
 
@@ -4722,7 +4722,7 @@ msgstr "Search results"
 msgid "Search sessions"
 msgstr "Search sessions"
 
-#: src/features/session-skills.tsx:221
+#: src/features/session-skills.tsx:224
 msgid "Search skills"
 msgstr "Search skills"
 
@@ -5006,15 +5006,15 @@ msgid "Size"
 msgstr "Size"
 
 #: src/features/session-composer-tools.tsx:166
-#: src/features/session-skills.tsx:168
+#: src/features/session-skills.tsx:171
 msgid "Skills"
 msgstr "Skills"
 
-#: src/features/session-skills.tsx:207
+#: src/features/session-skills.tsx:210
 msgid "Skills · {count}"
 msgstr "Skills · {count}"
 
-#: src/features/session-skills.tsx:163
+#: src/features/session-skills.tsx:166
 msgid "Skills this agent was given"
 msgstr "Skills this agent was given"
 
@@ -5097,10 +5097,10 @@ msgstr "Start a blank agent process in this pane"
 
 #: src/features/session-commands.tsx:386
 #: src/features/session-commands.tsx:423
-#: src/features/session-skills.tsx:60
 #: src/features/session-skills.tsx:61
-#: src/features/session-skills.tsx:73
+#: src/features/session-skills.tsx:62
 #: src/features/session-skills.tsx:74
+#: src/features/session-skills.tsx:75
 msgid "start a fresh conversation"
 msgstr "start a fresh conversation"
 
@@ -5206,8 +5206,8 @@ msgstr "Succeeded"
 
 #: src/features/session-commands.tsx:381
 #: src/features/session-commands.tsx:413
-#: src/features/session-skills.tsx:59
-#: src/features/session-skills.tsx:72
+#: src/features/session-skills.tsx:60
+#: src/features/session-skills.tsx:73
 msgid "summarise the context"
 msgstr "summarise the context"
 
@@ -5237,8 +5237,8 @@ msgid "Switch mode"
 msgstr "Switch mode"
 
 #: src/features/session-commands.tsx:406
-#: src/features/session-skills.tsx:65
-#: src/features/session-skills.tsx:76
+#: src/features/session-skills.tsx:66
+#: src/features/session-skills.tsx:77
 msgid "switch the model"
 msgstr "switch the model"
 
@@ -5508,7 +5508,7 @@ msgstr "Theme"
 msgid "Thinking"
 msgstr "Thinking"
 
-#: src/features/session-skills.tsx:230
+#: src/features/session-skills.tsx:233
 msgid "This agent lists no skills yet"
 msgstr "This agent lists no skills yet"
 
@@ -5578,7 +5578,7 @@ msgid "This pane switched sessions"
 msgstr "This pane switched sessions"
 
 #: src/features/sent-history.tsx:224
-#: src/features/session-skills.tsx:46
+#: src/features/session-skills.tsx:47
 msgid "This repo"
 msgstr "This repo"
 
@@ -5968,7 +5968,7 @@ msgstr "Use CLI default"
 msgid "Use the browser menu: “Install app” / “Add to Home screen”."
 msgstr "Use the browser menu: “Install app” / “Add to Home screen”."
 
-#: src/features/session-skills.tsx:47
+#: src/features/session-skills.tsx:48
 msgid "User"
 msgstr "User"
 
@@ -6232,7 +6232,7 @@ msgstr "WebSocket relay"
 #: src/features/console-shell.tsx:354
 #: src/features/console-shell.tsx:355
 #: src/features/console-shell.tsx:506
-#: src/features/session-skills.tsx:45
+#: src/features/session-skills.tsx:46
 msgid "WezDeck"
 msgstr "WezDeck"
 
@@ -6268,7 +6268,7 @@ msgstr "What the target repository should do"
 msgid "What the terminal shows"
 msgstr "What the terminal shows"
 
-#: src/features/session-skills.tsx:214
+#: src/features/session-skills.tsx:217
 msgid "What this session's agent was given, read from its own record. Tap one to put it in the message; type {trigger} in the message to complete."
 msgstr "What this session's agent was given, read from its own record. Tap one to put it in the message; type {trigger} in the message to complete."
 

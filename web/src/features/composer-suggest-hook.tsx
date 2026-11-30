@@ -202,12 +202,14 @@ export function useComposerSuggestions(
       <TicketSuggestList
         items={ticketItems}
         active={selected}
+        query={ticketToken?.query ?? ''}
         onPick={(item) => void pickTicket(item, 'tap')}
       />
     ) : open && mode === 'sent' ? (
       <SentSuggestList
         items={sentItems}
         active={selected}
+        query={composer.text.trim()}
         onPick={(item) => pickSent(item, 'tap')}
       />
     ) : null

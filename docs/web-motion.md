@@ -15,11 +15,11 @@ Material 3 emphasized curves) and JS `lib/motion.tsx` (`DURATION`, `EASE`,
 `LazyMotion features={domAnimation} strict` — use `m.*`, not `motion.*` —
 and `MotionConfig reducedMotion="user"` (opacity only under reduced motion).
 
-| Change | How | Timing |
-| --- | --- | --- |
-| state: hover, press, open, a colour | Paint-only CSS `background-color` / `color` transitions (avoid `opacity` transitions inside split scrollers so Chromium never spawns `ActiveOpacityAnimation` + multi-row `Overlap` layers) | short, standard |
-| an element arrives / leaves (a chip, a hint) | `AnimatePresence` + `m.div` with a preset; the leaving element keeps its last content | enter medium + enter curve; leave exit + exit curve |
-| a page / pane | View Transitions (`lib/view-transition.ts`) for top-level / mobile route changes; within a wide split, switching conversations swaps directly at `opacity: 1` (no `.pane-enter` dip) | 0 ms inside split; 120–240 ms on pushed pages |
+| Change                                       | How                                                                                                                                                                                         | Timing                                              |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| state: hover, press, open, a colour          | Paint-only CSS `background-color` / `color` transitions (avoid `opacity` transitions inside split scrollers so Chromium never spawns `ActiveOpacityAnimation` + multi-row `Overlap` layers) | short, standard                                     |
+| an element arrives / leaves (a chip, a hint) | `AnimatePresence` + `m.div` with a preset; the leaving element keeps its last content                                                                                                       | enter medium + enter curve; leave exit + exit curve |
+| a page / pane                                | View Transitions (`lib/view-transition.ts`) for top-level / mobile route changes; within a wide split, switching conversations swaps directly at `opacity: 1` (no `.pane-enter` dip)        | 0 ms inside split; 120–240 ms on pushed pages       |
 
 Rules: states move one way (a list row is hover 9 % → pressed 12 % → open
 15 % of the accent, `.list-row`, never white → grey → blue); never ease
@@ -49,12 +49,13 @@ shows link-shaped placeholders until the response arrives.
 On fractional-DPR displays (`1.25×` / `2.625×`, Chrome 152 / Android tablet Vulkan + Skia Graphite), Chromium `CompositeAfterPaint` promotes any CSS `opacity` or `transform` animation (`ActiveOpacityAnimation` / `ActiveTransformAnimation`) to a dedicated GPU layer and then overlap-promotes (`Overlap`) adjacent rows, dividers, and scrolling containers into temporary GPU squashing layers. Creating or destroying those layers toggles text between LCD subpixel and grayscale antialiasing and re-snaps fractional coordinates, reading as multi-row or title-bar flicker (2026-11-27).
 
 Enforced rules:
+
 - **Ambient status indicators** (`.led-running`): animate paint-only SVG `fill-opacity` on `.led-running circle`, never CSS `opacity` on the `<svg>` or stacked `animate-[pulse]`.
 - **Split-list row states** (`.list-row` / `::before`): use paint-only `background-color` transitions, never `opacity` transitions on pseudo-elements.
 - **Loading skeletons & file reader handoff** (`components/ui/skeleton.tsx`, `components/ui/content-reveal.tsx`, `host-file-body.tsx`, `host-file-sheet.tsx`, `lib/highlight.ts`): keep individual `<Skeleton>` bars static (`.skeleton-bar`, 13% text tint) and wrap each block in ONE `<SkeletonGroup>` (`.skeleton-pulse`: `0.32 → 1 → 0.32`, `1.7s cubic-bezier(0.4, 0, 0.6, 1)`, 0 delay, `contain: layout paint`) inside a solid `opacity: 1` card matching resolved width/padding, with screen-reader-only `aria-label`. Gate modal skeletons with `useDelayedLoading` (`150 ms` delay, `240 ms` min hold), crossfade exiting skeletons (`110 ms`) against incoming content (`140 ms`, or ±8 px directional glide on nested file stack hops) via `<ContentReveal>`, prefetch host files + Shiki tokens on pointer/focus/touch via `HostFileContext.prefetchFile`, keep header action buttons mounted (`disabled` until data arrives) + `[scrollbar-gutter:stable]` for 0 CLS, and run Shiki syntax highlighting off the main thread in `highlight.worker.ts` with `startTransition` + 60-line `.code-chunk` (`content-visibility: auto`) to eliminate 180–280 ms main-thread stalls.
 - **Headers & sheets** (`host-file-sheet.tsx`, `sheet.tsx`): never mount `animate-spin` (`ActiveTransformAnimation`) inside a persistent title bar; opaque `fullscreen` sheets glide via short pure `translateY` (`200 ms` enter / `130 ms` exit, locked at `opacity: 1`, retaining last stack item across close) sized to `h-full` with an integer `min-h-16` (64 px) header (no hidden `Drawer.Backdrop`, no full-viewport `transition-opacity`, no fractional scroller top). Desktop non-fullscreen dialogs use integer `translate-y-2` + `opacity` (`180 ms` enter / `110 ms` exit) with zero `scale(...)` so HiDPI text never blurs mid-transition.
 - **Glass material** uses a static backdrop on the composer form, pinned headers, mobile navigation and toast. Give the controls a solid surface when the browser cannot blur the backdrop or the device prefers reduced transparency. Keep the text field on its existing compositing layer.
-- **Composer suggestions** float above the input over the thread. Commands, ticket mentions and sent history share the popover surface and scroll their active option into view inside the panel. Arrow keys select, Tab accepts and Esc closes while the input keeps focus.
+- **Composer suggestions** float above the input over the thread. Commands, ticket mentions and sent history share the popover surface and scroll their active option into view inside the panel. A trigger can be completed after earlier text in the same input, and every matching part of a candidate is highlighted. Arrow keys select, Tab accepts and Esc closes while the input keeps focus.
 - **Composer height** grows immediately so the new lines fit on the first
   frame. The measured minimum eases out over 150 ms on shrink and snaps with
   reduced motion. The tools and send buttons center in the single-line field
@@ -249,4 +250,3 @@ layout-shift flashes when the host confirms an action (2026-11-28):
   host state to settled and guard the entire poll handoff with a
   `MutationObserver` + `PerformanceObserver('layout-shift')` asserting zero prompt
   remounts, zero list-tone bounces, and zero statusbar shifts.
-

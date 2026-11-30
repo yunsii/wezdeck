@@ -147,6 +147,7 @@ export function useSkillCompletion(
       <CompletionList
         items={items}
         active={selected}
+        query={token?.query ?? ''}
         onPick={(item) => pick(item, 'tap')}
       />
     ) : null,

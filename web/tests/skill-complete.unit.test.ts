@@ -6,6 +6,17 @@ import {
   completionQuery,
   matchCompletions,
 } from '../src/features/skill-complete'
+import { matchParts } from '../src/features/match-highlight'
+
+describe('matchParts', () => {
+  it('marks every case-insensitive match, including matches in the middle', () => {
+    expect(matchParts('Code review / code', 'code')).toEqual([
+      { text: 'Code', matched: true },
+      { text: ' review / ', matched: false },
+      { text: 'code', matched: true },
+    ])
+  })
+})
 
 describe('completionQuery', () => {
   it('finds the token at the start or after whitespace', () => {

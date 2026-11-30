@@ -55,6 +55,23 @@ describe('Skills and / completion', () => {
     expect(await list.count()).toBe(0)
   })
 
+  it('keeps completing after earlier text and highlights the matching part', async () => {
+    const input = page.getByTestId('skills-demo-input')
+    await input.fill('请检查 ')
+    await input.click()
+    await page.keyboard.type('/review')
+    const list = page.getByTestId('composer-completions')
+    await list.waitFor({ timeout: 5_000 })
+    const first = list.locator('[role=option]').first()
+    expect(await first.innerText()).toContain('/adversarial-review')
+    expect(await first.locator('mark').allInnerTexts()).toEqual([
+      'review',
+      'review',
+    ])
+    await page.keyboard.press('Tab')
+    expect(await input.inputValue()).toBe('请检查 /adversarial-review ')
+  })
+
   it('floats above the input and scrolls the selected option into view', async () => {
     const touch = await browser.newPage({
       viewport: { width: 390, height: 640 },

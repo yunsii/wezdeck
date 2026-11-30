@@ -14,6 +14,7 @@ import { Sheet } from '#/components/ui/sheet'
 import { Button } from '#/components/ui/button'
 import { hostRead } from '#/lib/runtime-client'
 import { ComposerPicker } from './composer-picker'
+import { MatchHighlight } from './match-highlight'
 import {
   AGY_COMMANDS,
   CLAUDE_COMMANDS,
@@ -97,10 +98,12 @@ export function useCompletions(reply: SkillsReply | undefined, agent?: string) {
 export function CompletionList({
   items,
   active,
+  query = '',
   onPick,
 }: {
   items: Array<Completion>
   active: number
+  query?: string
   onPick: (item: Completion) => void
 }) {
   const { t } = useLingui()
@@ -128,7 +131,7 @@ export function CompletionList({
         >
           <span className="flex min-w-0 items-baseline justify-between gap-3">
             <span className="truncate font-mono text-caption">
-              {item.insert}
+              <MatchHighlight text={item.insert} query={query} />
             </span>
             <span className="shrink-0 text-meta text-brand-label">
               {labels[item.kind]}
@@ -136,7 +139,7 @@ export function CompletionList({
           </span>
           {item.description ? (
             <span className="line-clamp-1 text-meta text-brand-muted">
-              {item.description}
+              <MatchHighlight text={item.description} query={query} />
             </span>
           ) : null}
         </Button>
@@ -250,11 +253,14 @@ export function SkillsSheet({
                           className="grid w-full gap-0.5 rounded-xl bg-brand-surface px-3.5 py-2.5 text-left"
                         >
                           <span className="truncate font-mono text-caption">
-                            {item.insert}
+                            <MatchHighlight text={item.insert} query={query} />
                           </span>
                           {item.description ? (
                             <span className="line-clamp-3 text-caption text-brand-muted">
-                              {item.description}
+                              <MatchHighlight
+                                text={item.description}
+                                query={query}
+                              />
                             </span>
                           ) : null}
                         </Button>

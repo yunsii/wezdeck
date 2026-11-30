@@ -6,6 +6,7 @@ import { History, ImageIcon, Ticket } from 'lucide-react'
 import { Button } from '#/components/ui/button'
 import { ComposerPicker } from './composer-picker'
 import type { SentSuggestion, TicketSuggestion } from './composer-suggest'
+import { MatchHighlight } from './match-highlight'
 
 function compactTime(ms: number) {
   const date = new Date(ms)
@@ -23,10 +24,12 @@ function compactTime(ms: number) {
 export function TicketSuggestList({
   items,
   active,
+  query,
   onPick,
 }: {
   items: Array<TicketSuggestion>
   active: number
+  query: string
   onPick: (item: TicketSuggestion) => void
 }) {
   const { t } = useLingui()
@@ -54,10 +57,10 @@ export function TicketSuggestList({
           <Ticket size={14} aria-hidden className="shrink-0 text-brand-muted" />
           <span className="grid min-w-0">
             <span className="truncate text-caption font-medium text-brand-text">
-              {item.title}
+              <MatchHighlight text={item.title} query={query} />
             </span>
             <span className="truncate font-mono text-meta text-brand-label">
-              {item.id}
+              <MatchHighlight text={item.id} query={query} />
             </span>
           </span>
           {item.attachmentsCount > 0 ? (
@@ -75,10 +78,12 @@ export function TicketSuggestList({
 export function SentSuggestList({
   items,
   active,
+  query,
   onPick,
 }: {
   items: Array<SentSuggestion>
   active: number
+  query: string
   onPick: (item: SentSuggestion) => void
 }) {
   const { t } = useLingui()
@@ -112,7 +117,7 @@ export function SentSuggestList({
               className="shrink-0 text-brand-label"
             />
             <span className="truncate text-caption text-brand-text">
-              {oneLine}
+              <MatchHighlight text={oneLine} query={query} />
             </span>
             <span className="flex shrink-0 items-center gap-1.5 text-meta text-brand-label tabular-nums">
               {attCount > 0 ? (
