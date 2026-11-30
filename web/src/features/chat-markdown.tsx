@@ -37,9 +37,9 @@ export function CopyableBlock({
   children,
   className,
   table = false,
-}: {
+  ...props
+}: React.HTMLAttributes<HTMLDivElement> & {
   children: React.ReactNode
-  className?: string
   table?: boolean
 }) {
   const { t } = useLingui()
@@ -89,10 +89,11 @@ export function CopyableBlock({
           format: table ? 'tsv' : 'text',
           outcome: 'copied',
         })
-        setActive(false)
         setCopied(true)
-        toast(t`Copied`)
-        window.setTimeout(() => setCopied(false), 1_500)
+        window.setTimeout(() => {
+          setCopied(false)
+          setActive(false)
+        }, 1_200)
       })
       .catch(() => {
         trace('chat-copy', {
@@ -105,6 +106,7 @@ export function CopyableBlock({
 
   return (
     <div
+      {...props}
       className={cn(
         'copyable-block relative min-w-0 max-w-full overflow-wrap-anywhere',
         active && 'copyable-block-active',

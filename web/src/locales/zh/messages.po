@@ -18,7 +18,7 @@ msgctxt "list separator"
 msgid ", "
 msgstr "，"
 
-#: src/features/chat-thread.tsx:501
+#: src/features/chat-thread.tsx:499
 msgid "· summary"
 msgstr "· 摘要"
 
@@ -1357,11 +1357,11 @@ msgstr "上下文"
 msgid "Context {usedTokens} / {limitTokens}"
 msgstr "上下文 {usedTokens} / {limitTokens}"
 
-#: src/features/chat-thread.tsx:485
+#: src/features/chat-thread.tsx:483
 msgid "Context compacted (/compact)"
 msgstr "上下文已手动压缩"
 
-#: src/features/chat-thread.tsx:486
+#: src/features/chat-thread.tsx:484
 msgid "Context compacted automatically"
 msgstr "上下文已自动压缩"
 
@@ -1386,7 +1386,6 @@ msgstr "会话仍在启动中"
 msgid "Conversation views"
 msgstr "会话视图"
 
-#: src/features/chat-markdown.tsx:94
 #: src/features/doc-code-block.tsx:103
 #: src/features/sent-history-row.tsx:190
 #: src/features/session-composer.tsx:62
@@ -1425,8 +1424,8 @@ msgstr "已复制原始日志"
 msgid "Copied: {shown}"
 msgstr "已复制：{shown}"
 
-#: src/features/chat-markdown.tsx:143
-#: src/features/chat-markdown.tsx:144
+#: src/features/chat-markdown.tsx:145
+#: src/features/chat-markdown.tsx:146
 #: src/features/doc-code-block.tsx:108
 #: src/features/host-file-sheet.tsx:127
 #: src/features/inspector.tsx:87
@@ -1455,7 +1454,7 @@ msgstr "复制文档"
 msgid "Copy error"
 msgstr "复制错误信息"
 
-#: src/features/chat-markdown.tsx:102
+#: src/features/chat-markdown.tsx:103
 #: src/features/sent-history.tsx:201
 msgid "Copy failed"
 msgstr "复制失败"

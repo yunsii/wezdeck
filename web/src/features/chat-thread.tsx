@@ -125,7 +125,7 @@ const Bubble = memo(function BubbleView({
   return (
     <div className={cn('grid min-w-0', entry)}>
       {/* full width; who wrote it is told by the background alone */}
-      <div
+      <CopyableBlock
         data-user-at={mine ? at : undefined}
         className={cn(
           'min-w-0 rounded-xl px-3.5 py-2.5',
@@ -136,15 +136,13 @@ const Bubble = memo(function BubbleView({
       >
         {mine ? (
           <>
-            <CopyableBlock>
-              <SentAttachments text={message.text} />
-              <TranscriptImages refs={message.images} />
-            </CopyableBlock>
+            <SentAttachments text={message.text} />
+            <TranscriptImages refs={message.images} />
           </>
         ) : (
           <ChatMarkdown text={live.text} streaming={live.streaming} />
         )}
-      </div>
+      </CopyableBlock>
     </div>
   )
 })

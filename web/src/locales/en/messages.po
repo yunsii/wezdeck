@@ -18,7 +18,7 @@ msgctxt "list separator"
 msgid ", "
 msgstr ", "
 
-#: src/features/chat-thread.tsx:501
+#: src/features/chat-thread.tsx:499
 msgid "· summary"
 msgstr "· summary"
 
@@ -1357,11 +1357,11 @@ msgstr "Context"
 msgid "Context {usedTokens} / {limitTokens}"
 msgstr "Context {usedTokens} / {limitTokens}"
 
-#: src/features/chat-thread.tsx:485
+#: src/features/chat-thread.tsx:483
 msgid "Context compacted (/compact)"
 msgstr "Context compacted (/compact)"
 
-#: src/features/chat-thread.tsx:486
+#: src/features/chat-thread.tsx:484
 msgid "Context compacted automatically"
 msgstr "Context compacted automatically"
 
@@ -1386,7 +1386,6 @@ msgstr "Conversation startup is still in progress"
 msgid "Conversation views"
 msgstr "Conversation views"
 
-#: src/features/chat-markdown.tsx:94
 #: src/features/doc-code-block.tsx:103
 #: src/features/sent-history-row.tsx:190
 #: src/features/session-composer.tsx:62
@@ -1425,8 +1424,8 @@ msgstr "Copied the raw line"
 msgid "Copied: {shown}"
 msgstr "Copied: {shown}"
 
-#: src/features/chat-markdown.tsx:143
-#: src/features/chat-markdown.tsx:144
+#: src/features/chat-markdown.tsx:145
+#: src/features/chat-markdown.tsx:146
 #: src/features/doc-code-block.tsx:108
 #: src/features/host-file-sheet.tsx:127
 #: src/features/inspector.tsx:87
@@ -1455,7 +1454,7 @@ msgstr "Copy document"
 msgid "Copy error"
 msgstr "Copy error"
 
-#: src/features/chat-markdown.tsx:102
+#: src/features/chat-markdown.tsx:103
 #: src/features/sent-history.tsx:201
 msgid "Copy failed"
 msgstr "Copy failed"
