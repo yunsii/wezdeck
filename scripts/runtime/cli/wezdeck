@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)"
+bin="$repo/native/wezdeck-wsl/bin/wezdeck-wsl"
+export WEZDECK_REPO="$repo"
+
+case "${1:-}" in
+  session)
+    shift
+    [[ -x "$bin" ]] || { printf 'wezdeck: WSL runtime is missing; run sync-runtime.sh\n' >&2; exit 1; }
+    exec "$bin" session "$@"
+    ;;
+  -h|--help|help|'')
+    printf 'Usage: wezdeck session relay SESSION_ID\n'
+    ;;
+  *)
+    printf 'wezdeck: unknown command: %s\n' "$1" >&2
+    exit 2
+    ;;
+esac

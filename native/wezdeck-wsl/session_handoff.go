@@ -293,6 +293,10 @@ func markHandoffCleared(e attentionEntry, newID string) {
 // buildHandoffBrief: deterministic continuation prompt — reference header +
 // recent user intents + last assistant tail + touched files + optional note.
 func buildHandoffBrief(e attentionEntry, transcript, fromAgent, toAgent, note string) string {
+	return buildHandoffBriefWithCwd(e, transcript, fromAgent, toAgent, note, "")
+}
+
+func buildHandoffBriefWithCwd(e attentionEntry, transcript, fromAgent, toAgent, note, cwd string) string {
 	title := e.AgentName
 	if title == "" {
 		title = e.WindowName
@@ -303,7 +307,10 @@ func buildHandoffBrief(e attentionEntry, transcript, fromAgent, toAgent, note st
 	if title == "" {
 		title = e.SessionID
 	}
-	ref := sessionReference(e, transcript, fromAgent)
+	ref := sessionReferenceWithCwd(e, transcript, fromAgent, cwd)
+	if cwd == "" {
+		ref = sessionReference(e, transcript, fromAgent)
+	}
 	var b strings.Builder
 	b.WriteString(fmt.Sprintf("[wezdeck 接力] %s（%s → %s）\n", title, fromAgent, toAgent))
 	// Drop the first line of the plain reference (it duplicates the header).

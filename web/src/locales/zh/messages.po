@@ -1353,7 +1353,8 @@ msgstr "会话视图"
 #: src/features/doc-code-block.tsx:103
 #: src/features/sent-history-row.tsx:190
 #: src/features/session-composer.tsx:62
-#: src/features/session-info-actions.tsx:118
+#: src/features/session-info-actions.tsx:121
+#: src/features/session-info-actions.tsx:144
 #: src/features/session-permission.tsx:346
 #: src/features/ticket-info.tsx:147
 msgid "Copied"
@@ -1404,6 +1405,7 @@ msgid "Copy “{label}: …”"
 msgstr "复制「{label}：…」"
 
 #: src/features/me-device-access.tsx:64
+#: src/features/session-info-actions.tsx:144
 msgid "Copy command"
 msgstr "复制命令"
 
@@ -1452,14 +1454,14 @@ msgstr "复制引用"
 #: src/features/session-chat-group.tsx:258
 #: src/features/session-chat-row.tsx:69
 #: src/features/session-chat-row.tsx:196
-#: src/features/session-info-actions.tsx:118
+#: src/features/session-info-actions.tsx:121
 #: src/features/ticket-info.tsx:147
 #: src/features/ticket-keys.tsx:327
 #: src/features/ticket-keys.tsx:418
 msgid "Copy reference"
 msgstr "复制引用"
 
-#: src/features/session-info-actions.tsx:119
+#: src/features/session-info-actions.tsx:122
 msgid "Copy session reference for an agent"
 msgstr "复制会话引用（给 agent 用）"
 
@@ -1470,6 +1472,10 @@ msgstr "复制当前会话的引用"
 #: src/features/console-keys.tsx:121
 msgid "Copy the open ticket's reference"
 msgstr "复制当前工单的引用"
+
+#: src/features/session-info-actions.tsx:145
+msgid "Copy the PowerShell command to continue this session in WSL"
+msgstr "复制在 WSL 中接力此会话的 PowerShell 命令"
 
 #: src/components/ui/field.tsx:130
 #: src/features/session-info.tsx:221
@@ -2650,7 +2656,7 @@ msgstr "额度"
 msgid "limits as of {limitsAt}"
 msgstr "额度更新于{limitsAt}"
 
-#: src/features/session-info-actions.tsx:153
+#: src/features/session-info-actions.tsx:180
 msgid "Links"
 msgstr "外链"
 
@@ -3043,7 +3049,7 @@ msgstr "新会话组"
 msgid "New session in this group"
 msgstr "在此组新建会话"
 
-#: src/features/session-info-actions.tsx:140
+#: src/features/session-info-actions.tsx:167
 msgid "New session title"
 msgstr "新的会话标题"
 
@@ -3502,7 +3508,7 @@ msgstr "在终端中打开"
 #~ msgid "Open in terminal: switch WezTerm to this session's tmux window"
 #~ msgstr "在终端中打开：把 WezTerm 切到这个会话的 tmux 窗口"
 
-#: src/features/session-info-actions.tsx:195
+#: src/features/session-info-actions.tsx:222
 msgid "Open in VS Code"
 msgstr "在 VS Code 中打开"
 
@@ -3516,7 +3522,7 @@ msgid "Open repository links"
 msgstr "打开仓库外链"
 
 #: src/features/repo-links.tsx:433
-#: src/features/session-info-actions.tsx:154
+#: src/features/session-info-actions.tsx:181
 msgid "Open repository links (key: l)"
 msgstr "打开仓库外链（快捷键：l）"
 
@@ -3531,7 +3537,7 @@ msgstr "打开会话"
 msgid "Open settings"
 msgstr "去设置"
 
-#: src/features/session-info-actions.tsx:171
+#: src/features/session-info-actions.tsx:198
 msgid "Open terminal"
 msgstr "打开终端"
 
@@ -4106,11 +4112,11 @@ msgstr "移除这个工作树？分支和会话历史会保留。正在使用的
 msgid "Remove worktree"
 msgstr "移除工作树"
 
-#: src/features/session-info-actions.tsx:134
+#: src/features/session-info-actions.tsx:161
 msgid "Rename"
 msgstr "重命名"
 
-#: src/features/session-info-actions.tsx:135
+#: src/features/session-info-actions.tsx:162
 msgid "Rename via /rename in the agent pane"
 msgstr "通过 Agent 窗格的 /rename 改标题"
 
@@ -4549,8 +4555,8 @@ msgstr "运行时"
 
 #: src/features/session-focus.tsx:49
 #: src/features/session-focus.tsx:52
-#: src/features/session-info-actions.tsx:98
-#: src/features/session-info-actions.tsx:101
+#: src/features/session-info-actions.tsx:100
+#: src/features/session-info-actions.tsx:103
 msgid "Runtime action failed"
 msgstr "Runtime 操作失败"
 
@@ -4571,7 +4577,7 @@ msgid "Same as Ctrl+X in the Alt+/ picker"
 msgstr "等同于 Alt+/ 面板里的 Ctrl+X"
 
 #: src/features/session-focus.tsx:95
-#: src/features/session-info-actions.tsx:172
+#: src/features/session-info-actions.tsx:199
 msgid "Same as Enter in the Alt+/ picker (key: o)"
 msgstr "等同 Alt+/ 选择器里的 Enter（快捷键 o）"
 
@@ -5373,7 +5379,7 @@ msgstr "终端画面"
 msgid "Terminal settings unavailable"
 msgstr "终端设置暂不可用"
 
-#: src/features/session-info-actions.tsx:183
+#: src/features/session-info-actions.tsx:210
 #: src/features/session-list.tsx:135
 #: src/features/session-list.tsx:136
 #: src/features/terminal-windows.tsx:269
@@ -6002,7 +6008,7 @@ msgstr "查看本机"
 msgid "View the source"
 msgstr "查看源码"
 
-#: src/features/session-info-actions.tsx:99
+#: src/features/session-info-actions.tsx:101
 msgid "VS Code window focused"
 msgstr "已切到 VS Code 窗口"
 

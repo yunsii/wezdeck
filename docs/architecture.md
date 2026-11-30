@@ -188,6 +188,13 @@ Adding a tmux shortcut means a manifest item with `binding.exec`; rerun `wezdeck
 
 ## Entry Points
 
+### Local CLI
+
+`scripts/runtime/cli/wezdeck` is the public POSIX command. It dispatches to
+the existing Go session implementation and managed Agent launcher; the
+`wezdeck-wsl` binary name remains internal to the bridge. Session relay,
+state ownership and verification are specified in [`cli.md`](./cli.md).
+
 - `wezterm.lua`: top-level WezTerm config; default path is the minimal GUI shell in `wezterm-x/lua/minimal_ui.lua`
 - `wezterm-x/lua/minimal_ui.lua`: theme, window layout, terminal defaults and the default tmux program; it deliberately installs no custom keybindings, Agent status or workspace controls
 - `wezterm-x/workspaces.lua`: retained workspace definitions for host-side tooling; no WezTerm workspace renderer loads them

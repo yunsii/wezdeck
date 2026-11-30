@@ -26,6 +26,7 @@ source "$SCRIPT_DIR/attention-state-lib.sh"
 
 SNAPSHOT="${WEZDECK_TMUX_SESSIONS_FILE:-$WSL_TMUX_SESSIONS_FILE}"
 LOCK="${SNAPSHOT}.lock"
+RELAYS_FILE="${WEZDECK_SESSION_RELAYS_FILE:-${XDG_STATE_HOME:-$HOME/.local/state}/wezdeck/session-relays.json}"
 resolve_attention_file() {
   local preferred candidate
   preferred="$(attention_state_path)"
@@ -254,6 +255,11 @@ pane_restore_plan() {
   kind="$(jq -r '.kind' <<< "$pane")"
   profile="$(jq -r '.profile // empty' <<< "$pane")"
   sid="$(jq -r '.sid // empty' <<< "$pane")"
+  if [[ -n "$sid" && -s "$RELAYS_FILE" ]] &&
+    jq -e --arg sid "$sid" '.relays[$sid] != null' "$RELAYS_FILE" >/dev/null 2>&1; then
+    jq -c '.kind="shell" | .profile="" | .sid="" | .history_agent="" | .history_profile=""' <<< "$pane"
+    return
+  fi
   debug_unavailable="$(jq -r '.debug_unavailable // false' <<< "$pane")"
   if [[ "$kind" != agent || -z "$profile" ]] || profile_enabled_for_restore "$profile" "$([[ "$debug_unavailable" == true ]] && printf 1 || printf 0)"; then
     printf '%s' "$pane"

@@ -97,6 +97,7 @@ One line per topic: the trigger words, then the doc. Details live in the doc.
   tab focus stats / top-N slots → [`docs/tab-visibility.md`](docs/tab-visibility.md);
   plugins (`plugin.json`, badges, samplers) → [`docs/plugin-architecture.md`](docs/plugin-architecture.md).
 - Architecture, ownership, entry points → [`docs/architecture.md`](docs/architecture.md);
+  public `wezdeck` CLI and session relay → [`docs/cli.md`](docs/cli.md);
   agent-CLI launch chain (`agent-launcher.sh`, `${WEZDECK_REPO}`) →
   [`#startup-invariants`](docs/architecture.md#startup-invariants).
 - Agent 执行通道调度、`host-agent-invoke` 读写分档、票仓协议 vs 多目录挂载 →

@@ -1,0 +1,351 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"time"
+)
+
+type sessionRelayRecord struct {
+	Target  string `json:"target,omitempty"`
+	Socket  string `json:"socket"`
+	Pane    string `json:"pane"`
+	Profile string `json:"profile"`
+	Cwd     string `json:"cwd"`
+}
+
+type sessionRelayFile struct {
+	Relays map[string]sessionRelayRecord `json:"relays"`
+}
+
+func sessionRelaysPath() string {
+	if path := os.Getenv("WEZDECK_SESSION_RELAYS_FILE"); path != "" {
+		return path
+	}
+	state := os.Getenv("XDG_STATE_HOME")
+	if state == "" {
+		home, _ := os.UserHomeDir()
+		state = filepath.Join(home, ".local", "state")
+	}
+	return filepath.Join(state, "wezdeck", "session-relays.json")
+}
+
+func readSessionRelays() (sessionRelayFile, error) {
+	doc := sessionRelayFile{Relays: map[string]sessionRelayRecord{}}
+	body, err := os.ReadFile(sessionRelaysPath())
+	if errors.Is(err, os.ErrNotExist) {
+		return doc, nil
+	}
+	if err != nil {
+		return doc, err
+	}
+	if err := json.Unmarshal(body, &doc); err != nil || doc.Relays == nil {
+		return doc, errors.New("session relay state is invalid")
+	}
+	return doc, nil
+}
+
+func writeSessionRelays(doc sessionRelayFile) error {
+	path := sessionRelaysPath()
+	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+		return err
+	}
+	body, err := json.Marshal(doc)
+	if err != nil {
+		return err
+	}
+	f, err := os.CreateTemp(filepath.Dir(path), ".session-relays-*.tmp")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(f.Name())
+	if err := f.Chmod(0600); err != nil {
+		_ = f.Close()
+		return err
+	}
+	if _, err := f.Write(body); err != nil {
+		_ = f.Close()
+		return err
+	}
+	if err := f.Close(); err != nil {
+		return err
+	}
+	return os.Rename(f.Name(), path)
+}
+
+func sessionCLIEntry(id string) (catalogEntry, error) {
+	previous := readCatalogDisk(catalogPath()).Entries
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return catalogEntry{}, err
+	}
+	var found catalogEntry
+	for _, entry := range buildCatalog(home, previous) {
+		if entry.ID == id {
+			if found.ID != "" && (found.Profile != entry.Profile || found.Cwd != entry.Cwd) {
+				return catalogEntry{}, errors.New("session ID belongs to multiple conversations")
+			}
+			found = entry
+		}
+	}
+	if found.ID == "" {
+		return catalogEntry{}, errors.New("session transcript was not found")
+	}
+	return found, catalogEntryValid(found)
+}
+
+func sessionCLILive(id, cwd, profile string) (attentionEntry, bool, error) {
+	live, err := liveSessions()
+	if errors.Is(err, os.ErrNotExist) {
+		return attentionEntry{}, false, nil
+	}
+	if err != nil {
+		return attentionEntry{}, false, err
+	}
+	entry, ok := live[id]
+	return entry, ok && historyTargetOpen(id, cwd, profile, live), nil
+}
+
+func sessionCLIExistingRelay(id string, record sessionRelayRecord) (string, string, bool) {
+	if record.Pane == "" || record.Socket == "" {
+		return "", "", false
+	}
+	out, err := tmuxCmd(record.Socket, "display-message", "-p", "-t", record.Pane,
+		"#{pane_current_path}\t#{@wezdeck_relay_from}").Output()
+	if err != nil {
+		return "", "", false
+	}
+	parts := strings.SplitN(strings.TrimSpace(string(out)), "\t", 2)
+	if len(parts) != 2 || parts[0] != record.Cwd || parts[1] != id {
+		return "", "", false
+	}
+	e := attentionEntry{TmuxSocket: record.Socket, TmuxPane: record.Pane}
+	_, _, cmd, _, profile, alive := paneState(e)
+	if !alive || profile != record.Profile || !isAgentPane(cmd, e) {
+		return "", "", false
+	}
+	if record.Target != "" {
+		pinned, err := tmuxCmd(record.Socket, "display-message", "-p", "-t", record.Pane, "#{@wezterm_agent_session_id}").Output()
+		if err != nil || strings.TrimSpace(string(pinned)) != record.Target {
+			return "", "", false
+		}
+	}
+	return record.Socket, record.Pane, true
+}
+
+func sessionCLIStartRelay(entry catalogEntry) (sessionRelayRecord, error) {
+	live, err := liveSessions()
+	if errors.Is(err, os.ErrNotExist) {
+		live = map[string]attentionEntry{}
+	} else if err != nil {
+		return sessionRelayRecord{}, err
+	}
+	anchor, anchored := catalogAnchor(entry, live)
+	socket := catalogDefaultSocket()
+	if anchored {
+		socket = anchor.TmuxSocket
+	}
+	launcher := filepath.Join(repoRoot(), "scripts", "runtime", "agent-launcher.sh")
+	if testLauncher := os.Getenv("WEZDECK_SESSION_RELAY_LAUNCHER"); testLauncher != "" {
+		launcher = testLauncher
+	}
+	if _, err := os.Stat(launcher); err != nil {
+		return sessionRelayRecord{}, fmt.Errorf("managed agent launcher unavailable: %w", err)
+	}
+	name := filepath.Base(entry.Worktree) + "-relay"
+	argv := []string{"new-session", "-d", "-P", "-F", "#{pane_id}", "-s", "wezdeck_recovered_" + newDiagID(),
+		"-n", name, "-c", entry.Cwd, "-e", "WEZDECK_FORCE_FRESH_SESSION=1", "bash", launcher, entry.Profile}
+	if anchored {
+		out, err := tmuxCmd(socket, "display-message", "-p", "-t", anchor.TmuxPane, "#{session_id}").Output()
+		if err != nil {
+			return sessionRelayRecord{}, err
+		}
+		argv = []string{"new-window", "-d", "-P", "-F", "#{pane_id}", "-t", strings.TrimSpace(string(out)) + ":",
+			"-n", name, "-c", entry.Cwd, "-e", "WEZDECK_FORCE_FRESH_SESSION=1", "bash", launcher, entry.Profile}
+	}
+	out, err := tmuxCmd(socket, argv...).CombinedOutput()
+	if err != nil {
+		return sessionRelayRecord{}, fmt.Errorf("start relay pane: %w: %s", err, strings.TrimSpace(string(out)))
+	}
+	record := sessionRelayRecord{Socket: socket, Pane: strings.TrimSpace(string(out)), Profile: entry.Profile, Cwd: entry.Cwd}
+	if !anchored {
+		session, err := tmuxCmd(socket, "display-message", "-p", "-t", record.Pane, "#{session_name}").Output()
+		if err == nil {
+			_ = tmuxCmd(socket, "set-option", "-t", strings.TrimSpace(string(session)), "@wezterm_session_role", "managed").Run()
+			_ = tmuxCmd(socket, "set-option", "-t", strings.TrimSpace(string(session)), "@wezterm_workspace", "work").Run()
+		}
+	}
+	_ = tmuxCmd(socket, "set-window-option", "-t", record.Pane, "@wezterm_window_root", entry.Worktree).Run()
+	_ = tmuxCmd(socket, "set-window-option", "-t", record.Pane, "@wezterm_window_role", "managed_primary").Run()
+	_ = tmuxCmd(socket, "set-window-option", "-t", record.Pane, "@wezterm_window_primary_pane", record.Pane).Run()
+	_ = tmuxCmd(socket, "set-option", "-p", "-t", record.Pane, "@wezdeck_relay_from", entry.ID).Run()
+	_ = tmuxCmd(socket, "set-option", "-p", "-t", record.Pane, "@wezterm_pane_role", "agent-cli:"+entry.Profile).Run()
+	_ = tmuxCmd(socket, "set-window-option", "-t", record.Pane, "@wezterm_window_agent_profile", entry.Profile).Run()
+	return record, nil
+}
+
+func sessionCLIRestoreSnapshot() error {
+	if os.Getenv("WSL_DISTRO_NAME") == "" {
+		return nil
+	}
+	snapshot := os.Getenv("WEZDECK_TMUX_SESSIONS_FILE")
+	if snapshot == "" {
+		state := os.Getenv("XDG_STATE_HOME")
+		if state == "" {
+			home, _ := os.UserHomeDir()
+			state = filepath.Join(home, ".local", "state")
+		}
+		snapshot = filepath.Join(state, "wezterm-runtime", "state", "tmux-sessions.json")
+	}
+	if _, err := os.Stat(snapshot); errors.Is(err, os.ErrNotExist) {
+		return nil
+	} else if err != nil {
+		return err
+	}
+	script := filepath.Join(repoRoot(), "scripts", "runtime", "tmux-session-persist.sh")
+	if _, err := os.Stat(script); err != nil {
+		return err
+	}
+	cmd := exec.Command("bash", script, "restore")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		return fmt.Errorf("restore managed tmux sessions: %w: %s", err, strings.TrimSpace(string(out)))
+	}
+	return nil
+}
+
+func sessionCLIRelay(id string) (string, string, string, error) {
+	entry, err := sessionCLIEntry(id)
+	if err != nil {
+		return "", "", "", err
+	}
+	if err := sessionCLIRestoreSnapshot(); err != nil {
+		return "", "", "", err
+	}
+	unlock, err := lockSessionWorktree(entry.Worktree)
+	if err != nil {
+		return "", "", "", err
+	}
+	defer unlock()
+	doc, err := readSessionRelays()
+	if err != nil {
+		return "", "", "", err
+	}
+	if prior, ok := doc.Relays[id]; ok {
+		if socket, pane, alive := sessionCLIExistingRelay(id, prior); alive {
+			relayLogf("session_cli", "action=relay outcome=prior id=%s target=%s pane=%s", id, prior.Target, pane)
+			return socket, pane, prior.Target, nil
+		}
+		if prior.Target != "" {
+			target, err := sessionCLIEntry(prior.Target)
+			if err != nil || target.Profile != entry.Profile || target.Cwd != entry.Cwd {
+				return "", "", "", errors.New("previous relay is unavailable; original session was left unchanged")
+			}
+			live, liveErr := liveSessions()
+			if errors.Is(liveErr, os.ErrNotExist) {
+				live = map[string]attentionEntry{}
+			} else if liveErr != nil {
+				return "", "", "", liveErr
+			}
+			reopenSocket := catalogDefaultSocket()
+			if anchor, ok := catalogAnchor(target, live); ok {
+				reopenSocket = anchor.TmuxSocket
+			}
+			pane, err := openCatalogEntry(target)
+			if err != nil {
+				return "", "", "", err
+			}
+			_ = tmuxCmd(reopenSocket, "set-option", "-p", "-t", pane, "@wezdeck_relay_from", id).Run()
+			prior.Socket, prior.Pane = reopenSocket, pane
+			doc.Relays[id] = prior
+			if err := writeSessionRelays(doc); err != nil {
+				return "", "", "", err
+			}
+			relayLogf("session_cli", "action=relay outcome=reopened id=%s target=%s pane=%s", id, prior.Target, pane)
+			return reopenSocket, pane, prior.Target, nil
+		}
+		if _, err := tmuxCmd(prior.Socket, "display-message", "-p", "-t", prior.Pane, "#{pane_id}").Output(); err == nil {
+			return "", "", "", errors.New("previous relay is incomplete; inspect its pane before retrying")
+		}
+		delete(doc.Relays, id)
+		if err := writeSessionRelays(doc); err != nil {
+			return "", "", "", err
+		}
+	}
+	if live, ok, err := sessionCLILive(id, entry.Cwd, entry.Profile); err != nil {
+		return "", "", "", err
+	} else if ok {
+		relayLogf("session_cli", "action=relay outcome=existing id=%s pane=%s", id, live.TmuxPane)
+		return live.TmuxSocket, live.TmuxPane, id, nil
+	}
+	if err := validateNewSessionAgent(entry.Profile, false); err != nil {
+		return "", "", "", err
+	}
+	record, err := sessionCLIStartRelay(entry)
+	if err != nil {
+		return "", "", "", err
+	}
+	doc.Relays[id] = record
+	if err := writeSessionRelays(doc); err != nil {
+		return "", "", "", err
+	}
+	if err := waitAgentReady(record.Socket, record.Pane, 90*time.Second); err != nil {
+		return "", "", "", err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
+	defer cancel()
+	if err := clearWorkspaceTrust(ctx, id, record.Socket, record.Pane, false); err != nil {
+		return "", "", "", err
+	}
+	brief := buildHandoffBriefWithCwd(attentionEntry{SessionID: id, AgentName: entry.Title, GitBranch: ""},
+		entry.Path, entry.Agent, entry.Agent, "", entry.Cwd)
+	if err := pasteToPane(record.Socket, record.Pane, brief); err != nil {
+		return "", "", "", err
+	}
+	target := waitHandoffSessionID(attentionEntry{TmuxSocket: record.Socket, TmuxPane: record.Pane}, id, entry.Agent, 60*time.Second)
+	if target == "" {
+		return "", "", "", fmt.Errorf("relay pane %s started, but its new session ID was not observed", record.Pane)
+	}
+	record.Target = target
+	doc.Relays[id] = record
+	if err := writeSessionRelays(doc); err != nil {
+		return "", "", "", err
+	}
+	relayLogf("session_cli", "action=relay outcome=created id=%s target=%s pane=%s", id, target, record.Pane)
+	return record.Socket, record.Pane, target, nil
+}
+
+func runSessionCLI(args []string) error {
+	if len(args) != 2 || args[0] != "relay" || !sessionIDPattern.MatchString(args[1]) {
+		return errors.New("usage: wezdeck session relay SESSION_ID")
+	}
+	started := time.Now()
+	socket, pane, target, err := sessionCLIRelay(args[1])
+	if err != nil {
+		relayLogf("session_cli", "action=relay outcome=failed id=%s ms=%d error=%q", args[1], time.Since(started).Milliseconds(), err)
+		return err
+	}
+	relayLogf("session_cli", "action=relay outcome=ready id=%s target=%s pane=%s ms=%d", args[1], target, pane, time.Since(started).Milliseconds())
+	name, err := tmuxCmd(socket, "display-message", "-p", "-t", pane, "#{session_name}").Output()
+	if err != nil {
+		return err
+	}
+	if out, err := tmuxCmd(socket, "select-window", "-t", pane).CombinedOutput(); err != nil {
+		return fmt.Errorf("select relay window: %w: %s", err, strings.TrimSpace(string(out)))
+	}
+	_ = tmuxCmd(socket, "select-pane", "-t", pane).Run()
+	fmt.Fprintf(os.Stderr, "wezdeck: session %s in %s\n", target, pane)
+	var cmd *exec.Cmd
+	if os.Getenv("TMUX") != "" {
+		cmd = tmuxCmd(socket, "switch-client", "-t", pane)
+	} else {
+		cmd = tmuxCmd(socket, "attach-session", "-t", strings.TrimSpace(string(name)))
+	}
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	return cmd.Run()
+}

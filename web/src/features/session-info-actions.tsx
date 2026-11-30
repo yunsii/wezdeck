@@ -23,6 +23,7 @@ import type { Detail } from './console-sessions'
 import type { RepoLinksTarget } from './repo-links'
 import { useFocusInTerminal } from './session-focus'
 import { openTerminalWindows } from './terminal-windows'
+import { sessionRelayCommand } from './session-relay-command'
 
 const tileClass =
   'flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl bg-brand-surface px-2 py-2 text-center text-meta font-medium text-brand-text transition-colors hover:bg-brand-soft active:bg-brand-soft disabled:opacity-40'
@@ -86,6 +87,7 @@ export function SessionInfoQuickActions({
   const mode = useConsoleMode()
   const focus = useFocusInTerminal(data.focus)
   const [copiedRef, setCopiedRef] = useState(false)
+  const [copiedCommand, setCopiedCommand] = useState(false)
   const [openingCode, setOpeningCode] = useState(false)
   const openVsCode = async () => {
     setOpeningCode(true)
@@ -104,6 +106,7 @@ export function SessionInfoQuickActions({
     }
   }
   const tiles: Array<React.ReactNode> = []
+  const relayCommand = sessionRelayCommand(data.id)
   if (data.reference) {
     tiles.push(
       <QuickActionTile
@@ -121,6 +124,30 @@ export function SessionInfoQuickActions({
           void copyText(data.reference ?? '').then(() => {
             setCopiedRef(true)
             setTimeout(() => setCopiedRef(false), 1_500)
+          })
+        }}
+      />,
+    )
+  }
+  if (relayCommand) {
+    tiles.push(
+      <QuickActionTile
+        key="copy-relay"
+        testId="session-copy-relay-command"
+        icon={
+          copiedCommand ? (
+            <Check size={16} aria-hidden />
+          ) : (
+            <SquareTerminal size={16} aria-hidden />
+          )
+        }
+        label={copiedCommand ? t`Copied` : t`Copy command`}
+        title={t`Copy the PowerShell command to continue this session in WSL`}
+        onClick={() => {
+          void copyText(relayCommand).then(() => {
+            trace('session-relay-command', { id: data.id, copied: true })
+            setCopiedCommand(true)
+            setTimeout(() => setCopiedCommand(false), 1_500)
           })
         }}
       />,

@@ -1353,7 +1353,8 @@ msgstr "Conversation views"
 #: src/features/doc-code-block.tsx:103
 #: src/features/sent-history-row.tsx:190
 #: src/features/session-composer.tsx:62
-#: src/features/session-info-actions.tsx:118
+#: src/features/session-info-actions.tsx:121
+#: src/features/session-info-actions.tsx:144
 #: src/features/session-permission.tsx:346
 #: src/features/ticket-info.tsx:147
 msgid "Copied"
@@ -1404,6 +1405,7 @@ msgid "Copy “{label}: …”"
 msgstr "Copy “{label}: …”"
 
 #: src/features/me-device-access.tsx:64
+#: src/features/session-info-actions.tsx:144
 msgid "Copy command"
 msgstr "Copy command"
 
@@ -1452,14 +1454,14 @@ msgstr "Copy ref"
 #: src/features/session-chat-group.tsx:258
 #: src/features/session-chat-row.tsx:69
 #: src/features/session-chat-row.tsx:196
-#: src/features/session-info-actions.tsx:118
+#: src/features/session-info-actions.tsx:121
 #: src/features/ticket-info.tsx:147
 #: src/features/ticket-keys.tsx:327
 #: src/features/ticket-keys.tsx:418
 msgid "Copy reference"
 msgstr "Copy reference"
 
-#: src/features/session-info-actions.tsx:119
+#: src/features/session-info-actions.tsx:122
 msgid "Copy session reference for an agent"
 msgstr "Copy session reference for an agent"
 
@@ -1470,6 +1472,10 @@ msgstr "Copy the open session's reference"
 #: src/features/console-keys.tsx:121
 msgid "Copy the open ticket's reference"
 msgstr "Copy the open ticket's reference"
+
+#: src/features/session-info-actions.tsx:145
+msgid "Copy the PowerShell command to continue this session in WSL"
+msgstr "Copy the PowerShell command to continue this session in WSL"
 
 #: src/components/ui/field.tsx:130
 #: src/features/session-info.tsx:221
@@ -2650,7 +2656,7 @@ msgstr "Limits"
 msgid "limits as of {limitsAt}"
 msgstr "limits as of {limitsAt}"
 
-#: src/features/session-info-actions.tsx:153
+#: src/features/session-info-actions.tsx:180
 msgid "Links"
 msgstr "Links"
 
@@ -3043,7 +3049,7 @@ msgstr "New session group"
 msgid "New session in this group"
 msgstr "New session in this group"
 
-#: src/features/session-info-actions.tsx:140
+#: src/features/session-info-actions.tsx:167
 msgid "New session title"
 msgstr "New session title"
 
@@ -3502,7 +3508,7 @@ msgstr "Open in terminal"
 #~ msgid "Open in terminal: switch WezTerm to this session's tmux window"
 #~ msgstr "Open in terminal: switch WezTerm to this session's tmux window"
 
-#: src/features/session-info-actions.tsx:195
+#: src/features/session-info-actions.tsx:222
 msgid "Open in VS Code"
 msgstr "Open in VS Code"
 
@@ -3516,7 +3522,7 @@ msgid "Open repository links"
 msgstr "Open repository links"
 
 #: src/features/repo-links.tsx:433
-#: src/features/session-info-actions.tsx:154
+#: src/features/session-info-actions.tsx:181
 msgid "Open repository links (key: l)"
 msgstr "Open repository links (key: l)"
 
@@ -3531,7 +3537,7 @@ msgstr "Open session"
 msgid "Open settings"
 msgstr "Open settings"
 
-#: src/features/session-info-actions.tsx:171
+#: src/features/session-info-actions.tsx:198
 msgid "Open terminal"
 msgstr "Open terminal"
 
@@ -4106,11 +4112,11 @@ msgstr "Remove this worktree? Its branch and conversation history stay available
 msgid "Remove worktree"
 msgstr "Remove worktree"
 
-#: src/features/session-info-actions.tsx:134
+#: src/features/session-info-actions.tsx:161
 msgid "Rename"
 msgstr "Rename"
 
-#: src/features/session-info-actions.tsx:135
+#: src/features/session-info-actions.tsx:162
 msgid "Rename via /rename in the agent pane"
 msgstr "Rename via /rename in the agent pane"
 
@@ -4549,8 +4555,8 @@ msgstr "Runtime"
 
 #: src/features/session-focus.tsx:49
 #: src/features/session-focus.tsx:52
-#: src/features/session-info-actions.tsx:98
-#: src/features/session-info-actions.tsx:101
+#: src/features/session-info-actions.tsx:100
+#: src/features/session-info-actions.tsx:103
 msgid "Runtime action failed"
 msgstr "Runtime action failed"
 
@@ -4571,7 +4577,7 @@ msgid "Same as Ctrl+X in the Alt+/ picker"
 msgstr "Same as Ctrl+X in the Alt+/ picker"
 
 #: src/features/session-focus.tsx:95
-#: src/features/session-info-actions.tsx:172
+#: src/features/session-info-actions.tsx:199
 msgid "Same as Enter in the Alt+/ picker (key: o)"
 msgstr "Same as Enter in the Alt+/ picker (key: o)"
 
@@ -5373,7 +5379,7 @@ msgstr "Terminal screen"
 msgid "Terminal settings unavailable"
 msgstr "Terminal settings unavailable"
 
-#: src/features/session-info-actions.tsx:183
+#: src/features/session-info-actions.tsx:210
 #: src/features/session-list.tsx:135
 #: src/features/session-list.tsx:136
 #: src/features/terminal-windows.tsx:269
@@ -6002,7 +6008,7 @@ msgstr "View host"
 msgid "View the source"
 msgstr "View the source"
 
-#: src/features/session-info-actions.tsx:99
+#: src/features/session-info-actions.tsx:101
 msgid "VS Code window focused"
 msgstr "VS Code window focused"
 
