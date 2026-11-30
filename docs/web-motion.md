@@ -59,6 +59,10 @@ Enforced rules:
   frame. The measured minimum eases out over 150 ms on shrink and snaps with
   reduced motion. The tools and send buttons center in the single-line field
   and keep that bottom inset as it grows.
+- **Claude API errors** (`chat-command.tsx`): a long error previews its first
+  line when collapsed. Enter, Space, or a tap opens the card and replaces the
+  preview with the complete text. Long URLs wrap within the card. Device
+  diagnostics can inspect it with `[data-testid=api-error]`.
 - **Composer caret & bottom status bar** (`message-composer.tsx`, `session-statusbar.tsx`, `session-tags.tsx`, `chat-landing.ts`): isolate the `[data-text-field]` composer pill on its own static `transform-gpu` layer so the textarea's 530 ms blinking caret and focus-ring repaints never leak Skia Graphite dirty-rect strobing into `SessionStatusBar` below; lock single-line statusbar `TagLine` rows to `24 px` (`min-h-6 max-h-6` = `63.0` exact physical px at `2.625×` DPR) with `8 px` multiples on the desktop `<form>` (`md:gap-2 md:pt-2 md:pb-4`); guard `tag.inert` writes; skip wide-split `focusin` rAF `scrollTop` spam and `form.scrollIntoView` when no soft keyboard is open.
 - **Automated guards**: `split-list-stability.cdp.test.ts` queries CDP `LayerTree.compositingReasons` across `idle ↔ running` switches and fails if any `ActiveOpacityAnimation` or `ActiveTransformAnimation` layer appears; `host-file-viewer.cdp.test.ts` verifies integer `scrollerTop >= 64`, zero lingering animated GPU layers after sheet settle, `< 0.001` CLS, and no longtask stall across open → nested code hop → back → close; `session-statusbar.cdp.test.ts` guards `24 px` integer statusbar geometry and zero focus-induced mutations/shifts at `2.625×` DPR. `<ContentReveal>` + `useDelayedLoading` also back `ticket-diff.tsx`, `mermaid-block.tsx`, and `ticket-run-chat.tsx`.
 

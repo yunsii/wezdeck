@@ -76,33 +76,40 @@ export function ApiErrorRow({
   }, [onShown])
   const text = message.text || t`API error`
   const long = text.includes('\n') || text.length > 160
+  const label = t`API error`
+  const body = (
+    <pre className="max-h-72 overflow-y-auto font-mono text-meta leading-snug [overflow-wrap:anywhere] whitespace-pre-wrap text-brand-error/90">
+      {text}
+    </pre>
+  )
   return (
     <div
-      className="grid gap-1 rounded-xl border border-brand-error/30 bg-brand-error/10 px-3 py-2"
+      className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 rounded-xl border border-brand-error/30 bg-brand-error/10 px-3 py-2"
       data-testid="api-error"
       data-role="system"
     >
-      <span className="text-caption font-medium text-brand-error">
-        {t`API error`}
-      </span>
       {long ? (
         <Disclosure
-          chevron={false}
           title={
-            <span className="truncate font-mono text-caption text-brand-error">
-              {text.split('\n')[0]}
+            <span className="grid min-w-0 gap-1">
+              <span>{label}</span>
+              <span className="truncate font-mono font-normal group-data-[panel-open]:hidden">
+                {text.split('\n', 1)[0]}
+              </span>
             </span>
           }
-          triggerClassName="w-auto text-left"
+          triggerClassName="min-h-0 text-caption font-medium text-brand-error"
+          panelClassName="pt-1"
         >
-          <pre className="mt-1 max-h-72 overflow-auto font-mono text-meta leading-snug whitespace-pre-wrap text-brand-error/90">
-            {text}
-          </pre>
+          {body}
         </Disclosure>
       ) : (
-        <pre className="font-mono text-meta leading-snug whitespace-pre-wrap text-brand-error/90">
-          {text}
-        </pre>
+        <>
+          <span className="text-caption font-medium text-brand-error">
+            {label}
+          </span>
+          {body}
+        </>
       )}
     </div>
   )
