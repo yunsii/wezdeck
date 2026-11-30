@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 origin="${1:?missing web origin}"
+if [[ "${2:-}" == --reconcile ]]; then
+  exec bash "$(dirname "$0")/../runtime/tmux-session-persist.sh" reconcile
+fi
 check() {
   local name="$1"
   shift

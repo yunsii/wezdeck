@@ -13,26 +13,32 @@ import type { PersistedClient } from '@tanstack/react-query-persist-client'
 
 import { trimForDisk } from './session-cache'
 
-function trimSessions(client: PersistedClient): PersistedClient {
+export function prepareQueryCacheForDisk(
+  client: PersistedClient,
+): PersistedClient {
   return {
     ...client,
     clientState: {
       ...client.clientState,
-      queries: client.clientState.queries.map((query) =>
-        query.queryKey[0] === 'remote' &&
-        query.queryKey[1] === 'session' &&
-        query.state.data
-          ? {
-              ...query,
-              state: {
-                ...query.state,
-                data: trimForDisk(
-                  query.state.data as { messages?: Array<unknown> },
-                ),
-              },
-            }
-          : query,
-      ),
+      queries: client.clientState.queries.map((query) => {
+        const state = { ...query.state }
+        if (state.status === 'error') {
+          // Persist the last loaded data without replaying a transport error.
+          state.status = 'success'
+          state.error = null
+          state.errorUpdatedAt = 0
+          state.fetchFailureCount = 0
+          state.fetchFailureReason = null
+        }
+        if (
+          query.queryKey[0] === 'remote' &&
+          query.queryKey[1] === 'session' &&
+          state.data
+        ) {
+          state.data = trimForDisk(state.data as { messages?: Array<unknown> })
+        }
+        return { ...query, state }
+      }),
     },
   }
 }
@@ -48,7 +54,7 @@ function createPersister() {
       throttleTime: 1000,
       // a session's conversation grows with every 加载更早: only its newest
       // DISK_KEEP messages go to disk (lib/session-cache)
-      serialize: (client) => JSON.stringify(trimSessions(client)),
+      serialize: (client) => JSON.stringify(prepareQueryCacheForDisk(client)),
       storage: {
         getItem: (key) =>
           get<string>(key, store).then(
@@ -70,8 +76,11 @@ function createPersister() {
  * so a session opens with its last messages at once and only the new ones
  * arrive (and stream in) after the refresh.
  */
-const shouldPersist = (query: Query) =>
-  query.state.status === 'success' &&
+export const shouldPersist = (query: Query) =>
+  (query.state.status === 'success' ||
+    (query.state.data !== undefined &&
+      query.queryKey[0] === 'remote' &&
+      ['sessions', 'session'].includes(String(query.queryKey[1])))) &&
   ((query.queryKey[0] === 'runtime' && query.queryKey[1] === 'collab') ||
     query.queryKey[0] === 'remote')
 

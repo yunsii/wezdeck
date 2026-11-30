@@ -195,7 +195,8 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
   "有新版本 · 刷新"; one reload on chunk preload error.
 - Query cache persisted to IndexedDB (7 d, buster = contract hash): collab
   reads plus the remote session list and conversations, so a session opens
-  from cache at once and new messages stream in after the refresh; a session
+  from cache at once and new messages stream in after the refresh. Failed
+  background reads keep the last loaded list and conversation on disk. A session
   shows 「暂时拿不到最新内容，显示的是 HH:MM 的内容」 above the composer only
   after 3 polls in a row failed (`useFailedPolls`; one flaky poll on a phone
   link stays quiet) or at once when the device is offline.

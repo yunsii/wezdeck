@@ -222,9 +222,17 @@ try {
 
   $status.phase = 'verifying'; Publish
   $deadline = (Get-Date).AddMinutes(4)
+  $reconciled = $false
   do {
     Start-Sleep -Seconds 5
     $healthy = Test-Recovery
+    if (!$healthy -and !$reconciled -and $status.web_sessions_missing.Count) {
+      $reconciled = $true
+      $reconcile = Invoke-Wsl @('--distribution', $Distro, '--user', $WslUser, '--exec', '/bin/bash', $VerifyScript, $WebOrigin, '--reconcile')
+      $status.session_reconcile_exit = $reconcile.Exit
+      $status.session_reconcile_output = $reconcile.Output
+    }
+    Publish
   } until ($healthy -or (Get-Date) -ge $deadline)
   if (-not $healthy) { throw 'WSL services or Web session list did not recover within 4 minutes' }
   $status.keepalive_state = (Get-ScheduledTask -TaskName $KeepaliveTask).State.ToString()
