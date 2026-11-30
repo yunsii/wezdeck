@@ -13,12 +13,10 @@ import { BackButton } from '#/components/deck/back-button'
 import { cn } from '#/lib/utils'
 import { AgentAvatar } from './agent-avatar'
 import { useUnavailableProfile } from './agent-profiles'
-import { chatTone } from './session-chats'
 import type { MessagePayload } from './composer-images'
 import { jumpPending } from './console-jump-keys'
 import type { Detail } from './console-sessions'
 import { useSessions } from './console-sessions'
-import type { SessionCard } from './session-card'
 import { useAgo } from './tickets-view'
 import { SessionInfo } from './session-info'
 import {
@@ -166,22 +164,13 @@ function useTicketsShortcut(enabled: boolean, onOpen: () => void) {
   }, [enabled, onOpen])
 }
 
-function HeaderAvatar({
-  agent,
-  profile,
-  row,
-}: {
-  agent: string
-  profile?: string
-  row?: SessionCard
-}) {
+function HeaderAvatar({ agent, profile }: { agent: string; profile?: string }) {
   const unavailable = useUnavailableProfile(profile)
   return (
     <AgentAvatar
       agent={agent}
       profile={profile}
       size={28}
-      tone={row ? chatTone(row) : 'idle'}
       unavailable={unavailable ? (unavailable.note ?? '') : undefined}
     />
   )
@@ -289,7 +278,7 @@ export function SessionHeader({
             className="flex min-w-0 items-center gap-2 text-left text-title leading-tight font-semibold"
           >
             {agent ? (
-              <HeaderAvatar agent={agent} profile={profile} row={listRow} />
+              <HeaderAvatar agent={agent} profile={profile} />
             ) : (
               <span aria-hidden className="size-7 shrink-0" />
             )}

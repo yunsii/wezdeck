@@ -903,7 +903,7 @@ msgstr "Cache"
 msgid "Cache hit"
 msgstr "Cache hit"
 
-#: src/features/session-header.tsx:132
+#: src/features/session-header.tsx:130
 msgid "cache hit {hit}%"
 msgstr "cache hit {hit}%"
 
@@ -1306,7 +1306,7 @@ msgstr "Contents"
 msgid "Context"
 msgstr "Context"
 
-#: src/features/session-header.tsx:129
+#: src/features/session-header.tsx:127
 msgid "Context {usedTokens} / {limitTokens}"
 msgstr "Context {usedTokens} / {limitTokens}"
 
@@ -2635,7 +2635,7 @@ msgstr "Light"
 msgid "Limits"
 msgstr "Limits"
 
-#: src/features/session-header.tsx:133
+#: src/features/session-header.tsx:131
 msgid "limits as of {limitsAt}"
 msgstr "limits as of {limitsAt}"
 
@@ -2723,7 +2723,7 @@ msgstr "Loading WSL tasks…"
 #: src/features/session-global-search-preview.tsx:28
 #: src/features/session-global-search-results.tsx:61
 #: src/features/session-global-search-results.tsx:118
-#: src/features/session-header.tsx:302
+#: src/features/session-header.tsx:291
 #: src/features/session-skeleton.tsx:20
 #: src/features/session-skills.tsx:227
 #: src/features/session-worktree-manager.tsx:382
@@ -3606,7 +3606,7 @@ msgstr "outline a plan before editing"
 msgid "Output"
 msgstr "Output"
 
-#: src/features/session-header.tsx:131
+#: src/features/session-header.tsx:129
 msgid "output {outputTokens}"
 msgstr "output {outputTokens}"
 
@@ -4153,12 +4153,12 @@ msgid "Repo filter"
 msgstr "Repo filter"
 
 #: src/features/composer-suggest-list.tsx:36
-#: src/features/session-header.tsx:320
+#: src/features/session-header.tsx:309
 #: src/features/session-tickets.tsx:218
 msgid "Repo tickets"
 msgstr "Repo tickets"
 
-#: src/features/session-header.tsx:321
+#: src/features/session-header.tsx:310
 msgid "Repo tickets (t)"
 msgstr "Repo tickets (t)"
 
@@ -4276,7 +4276,7 @@ msgstr "Resend"
 msgid "Reset this worktree to the latest default branch and restart its agent? Undelivered or local changes block the reset."
 msgstr "Reset this worktree to the latest default branch and restart its agent? Undelivered or local changes block the reset."
 
-#: src/features/session-header.tsx:120
+#: src/features/session-header.tsx:118
 msgid "resets {reset}"
 msgstr "resets {reset}"
 
@@ -4814,7 +4814,7 @@ msgid "Session"
 msgstr "Session"
 
 #: src/features/session-actions.tsx:42
-#: src/features/session-header.tsx:344
+#: src/features/session-header.tsx:333
 msgid "Session actions"
 msgstr "Session actions"
 
@@ -4854,8 +4854,8 @@ msgstr "Session id"
 msgid "Session ID, tmux, transcript file and capabilities"
 msgstr "Session ID, tmux, transcript file and capabilities"
 
-#: src/features/session-header.tsx:288
-#: src/features/session-header.tsx:359
+#: src/features/session-header.tsx:277
+#: src/features/session-header.tsx:348
 #: src/features/session-info.tsx:304
 msgid "Session info"
 msgstr "Session info"
@@ -4875,7 +4875,7 @@ msgstr "Sessions"
 
 #: src/features/console-shell.tsx:93
 #: src/features/landing-page.tsx:90
-#: src/features/session-header.tsx:275
+#: src/features/session-header.tsx:264
 #: src/features/session-list.tsx:151
 #: src/features/session-list.tsx:409
 #: src/features/session-new-header.tsx:23
@@ -5860,8 +5860,8 @@ msgstr "Unpin session"
 #: src/features/session-commands.tsx:246
 #: src/features/session-global-search-preview.tsx:44
 #: src/features/session-global-search-results.tsx:95
-#: src/features/session-header.tsx:259
-#: src/features/session-header.tsx:261
+#: src/features/session-header.tsx:248
+#: src/features/session-header.tsx:250
 #: src/features/session-info.tsx:233
 msgid "Untitled session"
 msgstr "Untitled session"
