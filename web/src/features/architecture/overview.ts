@@ -100,8 +100,8 @@ export const overview: Diagram = {
         en: 'The desktop entry: workspaces, tabs, the waiting-on-you badges, and keys such as Alt+j to jump to a session that waits on you.',
       },
       impl: {
-        zh: 'wezterm-x/（Lua 配置）；快捷键唯一来源 wezterm-x/commands/manifest.json。',
-        en: 'wezterm-x/ (Lua config); every key comes from wezterm-x/commands/manifest.json.',
+        zh: 'wezterm-x/（终端主题与启动配置）；会话与工作树快捷键由 Web 管理。',
+        en: 'wezterm-x/ (terminal theme and launch config); Web owns session and worktree shortcuts.',
       },
     },
     {

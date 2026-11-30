@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
-# Structural checks for session.fix-layout wiring.
+# Structural checks for the operator layout repair command.
 set -u
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 script="$repo_root/scripts/runtime/tmux-fix-layout.sh"
-manifest="$repo_root/wezterm-x/commands/manifest.json"
-chords="$repo_root/wezterm-x/tmux/chord-bindings.generated.conf"
 keys_doc="$repo_root/docs/keybindings.md"
 
 pass=0
@@ -45,11 +43,8 @@ grep -q "display-message -p \$'" "$script" && assert_yes "display-message uses \
 grep -q 'Layout heal' "$repo_root/docs/tmux-ui.md" && assert_yes "tmux-ui layout heal section" "yes" || assert_yes "tmux-ui layout heal section" "no"
 grep -q 'layout-heal-fix-layout\|PTY.*client' "$repo_root/docs/diagnostics.md" && assert_yes "diagnostics triage pointer" "yes" || assert_yes "diagnostics triage pointer" "no"
 grep -q 'even-horizontal' "$script" && assert_yes "even-horizontal rebalance" "yes" || assert_yes "even-horizontal rebalance" "no"
-grep -q 'status_now' "$script" && assert_yes "status clamp" "yes" || assert_yes "status clamp" "no"
-grep -q '"id": "session.fix-layout"' "$manifest" && assert_yes "manifest id" "yes" || assert_yes "manifest id" "no"
-grep -qE 'Ctrl\+k.`r`|layout fix' "$keys_doc" && assert_yes "keybindings doc" "yes" || assert_yes "keybindings doc" "no"
-grep -q 'command-chord r' "$chords" && assert_yes "generated chord leaf r" "yes" || assert_yes "generated chord leaf r" "no"
-grep -q 'tmux-fix-layout.sh' "$chords" && assert_yes "chord runs fix-layout" "yes" || assert_yes "chord runs fix-layout" "no"
+! grep -q 'status_now' "$script" && assert_yes "layout does not touch status" "yes" || assert_yes "layout does not touch status" "no"
+grep -q 'tmux-fix-layout.sh' "$keys_doc" && assert_yes "keybindings doc" "yes" || assert_yes "keybindings doc" "no"
 
 printf '\n%d passed, %d failed\n' "$pass" "$fail"
 (( fail == 0 ))

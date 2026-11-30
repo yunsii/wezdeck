@@ -188,19 +188,16 @@ cat "$(wslpath -u "$LOCALAPPDATA")/wezterm-runtime/state/browser-agent/status.js
 
 ## Open links target (`slot` | `system`)
 
-Terminal link opens share one switch — **not** the agent backend, and **not**
-a purge `--target`. See [glossary](#browser-glossary).
+The optional host `link-open.sh` CLI has a browser-target switch, separate
+from the Agent backend and purge target. Web repository links use their own
+browser navigation. See [glossary](#browser-glossary).
 
 | Value | Behavior |
 | --- | --- |
 | `slot` (default) | Ensure the **visible browser slot**, then open the URL there (`cdp` → WezDeck debug Chrome; `ego` → Ego). Alias: legacy `debug`. |
 | `system` | **system handler** (`wezterm.open_with` / `Start-Process`) |
 
-Entry points that honor it:
-
-- `Ctrl+LeftClick` (WezTerm `open-uri` intercepts `OpenLinkAtMouseCursor`)
-- `Ctrl+Shift+P` → **Link: Open URL from viewport** (QuickSelect)
-- `Ctrl+k l` project links picker → `links-dispatch.sh OPEN` → `scripts/runtime/link-open.sh`
+No terminal keybinding is installed for this CLI.
 
 Config (machine-local):
 

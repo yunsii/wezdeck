@@ -1,16 +1,13 @@
 #!/usr/bin/env bash
-# prepare-native-releases.sh — readiness + dry-run packaging for the two
-# native release trains (Go picker + C# wezdeck-runtime).
+# prepare-native-releases.sh — readiness for the C# wezdeck-runtime release.
 #
 # Does NOT push tags or create GitHub releases. Prints the exact cut
 # commands after verifying local state. Docs:
-#   docs/picker-release.md
 #   docs/wezdeck-runtime-release.md
 #
 # Usage:
 #   scripts/dev/prepare-native-releases.sh
 #   scripts/dev/prepare-native-releases.sh --dry-run-package
-#   scripts/dev/prepare-native-releases.sh --targets linux-amd64,linux-arm64
 
 set -euo pipefail
 
@@ -19,12 +16,10 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 cd "$REPO_ROOT"
 
 dry_run_package=0
-picker_targets="linux-amd64"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --dry-run-package) dry_run_package=1; shift ;;
-    --targets) picker_targets="${2:-}"; shift 2 ;;
     -h|--help)
       sed -n '2,20p' "$0"
       exit 0
@@ -34,12 +29,11 @@ while [[ $# -gt 0 ]]; do
 done
 
 today="$(date +%Y.%m.%d)"
-suggest_picker_tag="picker-v${today}.1"
 suggest_helper_tag="wezdeck-runtime-v${today}.1"
 
 # Bump .N if same-day tag already exists on remote/local.
 bump_tag() {
-  local base="$1" # picker-vYYYY.MM.DD or wezdeck-runtime-vYYYY.MM.DD
+  local base="$1"
   local n=1
   local remote_hit=""
   while true; do
@@ -58,7 +52,6 @@ bump_tag() {
   printf '%s.%s\n' "$base" "$n"
 }
 
-suggest_picker_tag="$(bump_tag "picker-v${today}")"
 suggest_helper_tag="$(bump_tag "wezdeck-runtime-v${today}")"
 
 section() { printf '\n==> %s\n' "$1"; }
@@ -90,20 +83,12 @@ fi
 
 section "current manifests (pinned product versions)"
 if command -v jq >/dev/null 2>&1; then
-  info "picker: $(jq -r '"\(.version) enabled=\(.enabled) assets=\(.assets|keys|join(","))"' native/picker/release-manifest.json)"
   info "wezdeck-runtime: $(jq -r '"\(.version) enabled=\(.enabled)"' native/wezdeck-runtime/windows/release-manifest.json)"
 else
   info "jq missing — skip manifest summary"
 fi
 
 section "code since last release tags"
-if git rev-parse -q --verify picker-v2026.04.26.1 >/dev/null 2>&1; then
-  n="$(git rev-list --count picker-v2026.04.26.1..HEAD -- native/picker/ 2>/dev/null || echo 0)"
-  info "native/picker commits since picker-v2026.04.26.1: $n"
-  git log --oneline picker-v2026.04.26.1..HEAD -- native/picker/ 2>/dev/null | head -8 | sed 's/^/      /'
-else
-  info "local tag picker-v2026.04.26.1 not present (ok if shallow)"
-fi
 if git rev-parse -q --verify wezdeck-runtime-v2026.06.02.1 >/dev/null 2>&1; then
   n="$(git rev-list --count wezdeck-runtime-v2026.06.02.1..HEAD -- native/wezdeck-runtime/ 2>/dev/null || echo 0)"
   info "native/wezdeck-runtime commits since wezdeck-runtime-v2026.06.02.1: $n"
@@ -111,13 +96,6 @@ if git rev-parse -q --verify wezdeck-runtime-v2026.06.02.1 >/dev/null 2>&1; then
 fi
 
 section "tooling"
-if command -v go >/dev/null 2>&1 || [[ -x "$HOME/.local/go/bin/go" ]]; then
-  go_bin="$(command -v go 2>/dev/null || true)"
-  [[ -n "$go_bin" ]] || go_bin="$HOME/.local/go/bin/go"
-  ok "go: $($go_bin version 2>/dev/null | head -1)"
-else
-  warn "go missing — local picker dry-run and local install path need it"
-fi
 if command -v gh >/dev/null 2>&1; then
   ok "gh: $(gh --version 2>/dev/null | head -1)"
   if gh auth status >/dev/null 2>&1; then
@@ -135,23 +113,12 @@ else
 fi
 
 if (( dry_run_package )); then
-  section "dry-run package: Go picker ($picker_targets)"
-  out="$("$REPO_ROOT/native/picker/package-release.sh" \
-    --tag "$suggest_picker_tag" \
-    --targets "$picker_targets" 2>&1)" || {
-    warn "picker package-release failed"
-    printf '%s\n' "$out"
-    exit 1
-  }
-  printf '%s\n' "$out" | sed 's/^/  /'
-  ok "picker tarball(s) written under \$TMPDIR/picker-release-$suggest_picker_tag"
   section "dry-run package: C# wezdeck-runtime"
   info "package-release.ps1 requires Windows + dotnet 8 — CI runs it on tag push"
   info "local force path after release: WEZDECK_RUNTIME_INSTALL_SOURCE=release sync-runtime.sh"
 fi
 
 section "suggested tags (today $today)"
-info "picker:      $suggest_picker_tag"
 info "wezdeck-runtime: $suggest_helper_tag"
 
 section "cut commands (after push to origin/$branch)"
@@ -160,15 +127,7 @@ cat <<EOF
   # 0) Push any unpushed commits first
   git push origin $branch
 
-  # 1) Go picker release
-  git tag $suggest_picker_tag
-  git push origin $suggest_picker_tag
-  run_id=\$(gh run list --workflow=picker-release.yml --limit 1 --json databaseId --jq '.[0].databaseId')
-  gh run watch "\$run_id" --exit-status
-  pr_num=\$(gh pr list --head "ci/update-picker-manifest-$suggest_picker_tag" --json number --jq '.[0].number')
-  gh pr view "\$pr_num" && gh pr merge "\$pr_num" --squash --delete-branch
-
-  # 2) C# wezdeck-runtime release
+  # 1) C# wezdeck-runtime release
   git tag $suggest_helper_tag
   git push origin $suggest_helper_tag
   run_id=\$(gh run list --workflow=wezdeck-runtime-release.yml --limit 1 --json databaseId --jq '.[0].databaseId')
@@ -176,13 +135,12 @@ cat <<EOF
   pr_num=\$(gh pr list --head "ci/update-wezdeck-runtime-manifest-$suggest_helper_tag" --json number --jq '.[0].number')
   gh pr view "\$pr_num" && gh pr merge "\$pr_num" --squash --delete-branch
 
-  # 3) Pull manifests + sync runtime
+  # 2) Pull manifests + sync runtime
   git pull --rebase origin $branch
   skills/wezdeck-runtime-ops/scripts/sync-runtime.sh
 
   # Optional: force release-install paths
-  WEZTERM_PICKER_INSTALL_SOURCE=release skills/wezdeck-runtime-ops/scripts/sync-runtime.sh
   WEZDECK_RUNTIME_INSTALL_SOURCE=release skills/wezdeck-runtime-ops/scripts/sync-runtime.sh
 
-Full narrative: docs/picker-release.md · docs/wezdeck-runtime-release.md
+Full narrative: docs/wezdeck-runtime-release.md
 EOF

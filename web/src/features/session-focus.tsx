@@ -92,7 +92,6 @@ export function FocusInTerminal({ focus }: { focus: FocusTarget | undefined }) {
       variant="plain"
       type="button"
       disabled={busy}
-      title={t`Same as Enter in the Alt+/ picker (key: o)`}
       onClick={() => void run()}
       className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-brand-edge px-3 text-body font-medium disabled:opacity-40"
     >

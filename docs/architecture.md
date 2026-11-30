@@ -57,24 +57,22 @@ WezTerm process
 ### Semantic mapping in this repo
 
 - **WezTerm tab** = a terminal tab. Web owns the project / repo-family session grouping.
-- **tmux window** = one git worktree inside that repo family. `Alt+g` / `Alt+Shift+g` create or select tmux windows; see [`workspaces.md`](./workspaces.md).
+- **tmux window** = one git worktree inside that repo family. Web creates or selects these windows; see [`workspaces.md`](./workspaces.md).
 - **tmux pane** = a terminal pane. New worktree windows start with one Agent pane; users can split manually.
 - **WezTerm pane** outside tmux only appears in the `default` workspace or while a managed tab is still bootstrapping.
 
 ### Ownership rule
 
 - Cross-session and workspace navigation lives in Web. WezTerm does not install custom keybindings; its native tab/window controls and tmux remain available for terminal use.
-- `tmux.conf` owns pane splits, copy-mode, mouse handling, worktree-window switching, and a one-line window label. Its chord key tables (`command-chord`, `worktree-chord`) are **generated** from the same `manifest.json` by `scripts/runtime/render-tmux-bindings.sh` into `wezterm-x/tmux/chord-bindings.generated.conf` (gitignored), which `tmux.conf` loads via `source-file -Fq`. The renderer runs during `wezdeck-runtime-ops`.
-- WezTerm keys that mutate tmux state (`Alt+v` / `Alt+g` / `Alt+Shift+g` / `Alt+/` / `Alt+o` / `Ctrl+k` / `Ctrl+Shift+P` / `Ctrl+n` / `Ctrl+Shift+n` / `F5` / `F2`) resolve through the registry on the WezTerm side; they forward into the active tmux-backed pane via short escape sequences (`\x1bv`, `\x1b/`, `\x0b`, `\x0e`, `\e[20102~`, `\e[20105~`, etc.) so tmux owns the execution. The tmux `bind-key -n M-v / M-g / M-/ / C-n / User0-3 / User4 / User5 / User6` lines that receive those bytes are transport infrastructure and stay inline in `tmux.conf`, not user-customizable.
-- Web actions and tmux commands are the supported control paths. The old WezTerm key-to-escape forwarding layer has been removed; tmux bindings remain only where a terminal-side fallback is useful.
-- Agent attention state remains a shared Web/relay signal: provider adapters under `scripts/runtime/agent-attention/adapters/` normalize Claude / Codex hook payloads and `scripts/runtime/agent-attention/emit.sh` writes `attention.json`. WezTerm no longer renders or jumps by that state; Web and relay consume it, while tmux-side fallback scripts remain available. Full pipeline: [`agent-attention.md`](./agent-attention.md).
+- `tmux.conf` owns copy-mode, mouse handling, pane lifecycle and focus signals. It disables its status bar and adds no business keybindings; tmux's native prefix remains available for manual pane operations.
+- Web actions are the supported control path for sessions, worktrees and Agent attention. WezTerm and Windows Terminal supply window rendering and attach to the selected tmux pane.
+- Agent attention state remains a shared Web/relay signal: provider adapters under `scripts/runtime/agent-attention/adapters/` normalize Claude / Codex hook payloads and `scripts/runtime/agent-attention/emit.sh` writes `attention.json`. Web and relay consume it; tmux only supplies lifecycle and focus signals. Full pipeline: [`agent-attention.md`](./agent-attention.md).
 
 ### Naming guidance for code and docs
 
 - "Window" is ambiguous. Use **WezTerm OS window**, **tmux window**, or **workspace** — never bare "window" in a sentence that crosses layers.
 - "Pane" is also overloaded. Use **WezTerm pane** vs **tmux pane** when the layer matters.
 - "Tab" is unambiguous — it only exists in WezTerm.
-- In `wezterm-x/commands/manifest.json`, `context: tmux-backed` implies the command only makes sense when the focused WezTerm pane is running tmux; `layer: wezterm | tmux | tmux-chord` identifies which keymap owns the binding.
 
 ## Session & Interop Overview
 
@@ -93,7 +91,7 @@ flowchart TB
     ATT[("attention.json<br/>running / waiting / done")]
     WS --> TAB --> SESS --> WIN --> PANE --> AGENT
     AGENT -->|"lifecycle hooks"| ATT
-    ATT -->|"OSC / file tick"| BADGE["tab badges + right-status<br/>Alt+j / Alt+k / Alt+l / Alt+/"]
+    ATT -->|"relay read"| BADGE["Web session badges<br/>and navigation"]
   end
 
   subgraph SB["Interop · OpenClaw session-bridge"]
@@ -130,10 +128,10 @@ flowchart TB
 
 The nesting and ownership rules are in [*Interaction Layers*](#interaction-layers) above; the lifecycle detail is in [`workspaces.md`](./workspaces.md). Key facts this repo commits to:
 
-- **Naming / reuse.** A managed WezTerm tab maps to one repo family and attaches to **one tmux session per repo family**, reused across that repo's linked worktrees. Each git worktree is one tmux window; each window splits into a left agent pane and a right shell pane. Managed workspaces are `work` / `config` / `opensource`; `default` is the built-in WezTerm workspace.
-- **Worktree sessions.** `worktree-task` creates workstations — one linked worktree per direction under `.worktrees/<repo>/<name>` on `dev/<name>`, its one-line purpose in the git branch description — and opens them as additional windows in the same session. Created by `Ctrl+k g d` or the web console's 新会话, reset each round by `worktree-task recycle`, reclaimed by `Ctrl+k g r` once the direction is done. Full model + reclaim safety: [`workspaces.md#workstations`](./workspaces.md#workstations).
+- **Naming / reuse.** A repo family attaches to one tmux session reused across its linked worktrees. Each worktree is one tmux window with one Agent pane by default; a user may split it manually.
+- **Worktree sessions.** Web 新会话 or `worktree-task` creates linked worktrees under `.worktrees/<repo>/<name>` on `dev/<name>`, opens a tmux window and launches the Agent. Web manages navigation and reclaim; tmux stays the execution layer.
 - **Agent pane lifecycle.** Every agent-CLI launch terminates at `scripts/runtime/agent-launcher.sh <profile>` (the single env-loading + boot-cue site). Managed resume prefers a **typed session id** (from `WEZDECK_RESUME_SESSION_ID`, same-pane option, cwd-keyed durable pin, `attention.json` gated by `tmux_window_name`, or the window pin `@wezterm_primary_agent_session_id`) via `claude|grok --resume <id>` / `codex resume <id>` / `agy --conversation <id>`; only when no usable id is found does it fall back to cwd-scoped `claude|grok|agy --continue` / `codex resume --last`, then to a fresh CLI on a brand-new worktree. `primary-pane-wrapper.sh` execs the login shell after the agent exits so the pane survives agent death. See [*Startup Invariants*](#startup-invariants).
-- **Attention state.** Provider hooks → `agent-attention/emit.sh` → `attention.json` (`running` / `waiting` / `done`, keyed by session id or `pane:<N>`) → event bus tick → tab badges + right-status counter; jump via `Alt+j` / `Alt+k` / `Alt+l` (Lua `--direct`) and `Alt+/` (tmux popup). This is the same state file the interop layer reads. Full pipeline: [`agent-attention.md`](./agent-attention.md).
+- **Attention state.** Provider hooks → `agent-attention/emit.sh` → `attention.json` (`running` / `waiting` / `done`, keyed by session id or `pane:<N>`) → relay/Web badges and keyboard navigation. The interop layer reads the same state file. Full pipeline: [`agent-attention.md`](./agent-attention.md).
 
 ### Interop (host TUI ↔ session-bridge ↔ Feishu)
 
@@ -149,7 +147,7 @@ The host TUI agents (`claude` / `codex`, plus `grok` when run natively) live ins
 | Area | Component | State |
 |---|---|---|
 | Session | WezTerm ⊃ tmux nesting, repo-family session reuse, agent pane resume + survival | **Built** |
-| Session | Workstations (one per direction, purpose in the branch description, `Ctrl+k g d/r`, recycle per round) | **Built** |
+| Session | Workstations (one per direction, purpose in the branch description, Web create/reclaim, recycle per round) | **Built** |
 | Session | Attention pipeline (hooks → `attention.json` → badges + `Alt+j`/`k`/`l`/`/`) | **Built** |
 | Interop | Read (host + claw), `poke`, `panic`, `audit` (P1) | **Built** |
 | Interop | `lease` + `host-send-keys` + `bot-send` + attention inference + audit receipt (P2) | **Built** |
@@ -158,33 +156,6 @@ The host TUI agents (`claude` / `codex`, plus `grok` when run natively) live ins
 | Host | `posix-local` native WezDeck Runtime (focus/open, clipboard, reuse policy) | **Not built** — Windows-only today; see [*Posix Host*](#posix-host) |
 | Interop | Feishu as a second full TUI / a CRDT session store | **Not built — explicit non-goal** ([`session-bridge.md`](../openclaw/docs/session-bridge.md) §0) |
 
-## Command Manifest
-
-`wezterm-x/commands/manifest.json` is the source of truth for tmux chord leaves and the tmux-owned command palette. WezTerm installs no custom keymap. The chord renderer, palette reader and usage report resolve commands by `id`.
-
-Entry schema:
-
-- `id` string. Stable dotted identifier used as the cross-reference handler registries and codegen keys resolve to.
-- `label` string. Short human-facing title shown in palette and docs.
-- `description` string. One-line explainer reused by the palette popup and docs.
-- `scope` string. Docs/UI grouping. One of: `workspaces`, `project-navigation`, `commands-and-splits`, `window-and-pane-navigation`, `clipboard`, `session-maintenance`.
-- `context` string. Where the command is usable. One of: `any`, `tmux-backed`, `hybrid-wsl`.
-- `binding` object, optional. Declares how the command executes. Two shapes:
-  - tmux-chord layer: `{ "kind": "tmux-chord-leaf", "table": "command-chord" | "worktree-chord", "exec": "<tmux action chain>", "switch_first": <optional bool> }`. `exec` is a raw tmux action string (may embed `#{...}` interpolations); the renderer wraps it with chord-hint clear + usage-bump + a `switch-client -T root` that defaults to running after `exec` (`switch_first: true` moves it before `exec` for modal actions like `command-prompt`).
-- `args_schema` object, optional. For parametrized ids (`tab.select-by-index`): `{ "kind": "integer" | "string" | "object", "range"?, "enum"?, "shape"? }`. Consumed by the override loader to validate user-supplied args.
-- `hotkeys` array on chord leaves. Each item has `keys` (e.g. `Ctrl+k v`) and `layer: "tmux-chord"`.
-- `hotkey_display` string, optional. Render-only override for the palette hotkey column; when present, replaces the comma-joined `hotkeys[].keys` text (e.g. `Alt+1..9` instead of `Alt+1,Alt+2,...,Alt+9`). Does not affect codegen — the real bindings still come from `hotkeys[]`.
-- `palette` object, optional. Present only when the command should appear in the tmux command palette. Either `display_only: true` (the entry is rendered for search/discovery and pressing Enter prints a toast asking the user to use the hotkey — reserved for actions whose execution requires the WezTerm GUI process and cannot be reproduced by a tmux-side command, e.g. `wezterm.action.ActivateTab*`, `SwitchToWorkspace`, `QuickSelectArgs`, or anything that calls `wezterm.background_child_process` with a window handle), or a real entry with `accelerator` (single-char hint), `command` (argv array executed by `tmux-command-run.sh`; elements may contain the `{repo_root}` placeholder, and the command sees `COMMAND_PANEL_SESSION_NAME` / `COMMAND_PANEL_WINDOW_ID` / `COMMAND_PANEL_CWD` / `COMMAND_PANEL_CLIENT_TTY` in the environment), and optional `confirm_message`, `success_message`, `failure_message`. Handlers that only forward a key into the tmux pane (e.g. `pane.rotate_next`, `worktree.picker`) should expose a `command` rather than `display_only` so palette-Enter dispatches the underlying tmux action directly.
-
-Invariants:
-
-- `id` is unique across the manifest.
-- `hotkeys[].keys` is unique across the manifest (for the default key; user overrides may introduce temporary shadows until resolved).
-- Every tmux-chord `binding` must carry `table` + `exec`.
-- `palette.accelerator` is unique within a given runtime-mode visibility set.
-- `context = hybrid-wsl` entries only run when the active runtime mode matches.
-
-Adding a tmux shortcut means a manifest item with `binding.exec`; rerun `wezdeck-runtime-ops` so the chord table regenerates. Product actions should have a Web keyboard path.
 
 ## Entry Points
 
@@ -198,14 +169,12 @@ state ownership and verification are specified in [`cli.md`](./cli.md).
 - `wezterm.lua`: top-level WezTerm config; default path is the minimal GUI shell in `wezterm-x/lua/minimal_ui.lua`
 - `wezterm-x/lua/minimal_ui.lua`: theme, window layout, terminal defaults and the default tmux program; it deliberately installs no custom keybindings, Agent status or workspace controls
 - `wezterm-x/workspaces.lua`: retained workspace definitions for host-side tooling; no WezTerm workspace renderer loads them
-- `wezterm-x/commands/manifest.json`: tmux chord and command-palette definitions (see `Command Manifest`)
 - `wezterm-x/lua/logger.lua`: WezTerm-side structured diagnostics helper
 - Agent-attention pipeline (`scripts/runtime/agent-attention/{emit.sh,adapters/*.sh}`, `scripts/runtime/attention-{state-lib,jump}.sh`, `native/wezdeck-wsl/push_watcher.go`, and the Web session views): see [`agent-attention.md`](./agent-attention.md) for the per-file ownership.
-- `scripts/runtime/tmux-worktree-menu.sh` + Go `picker worktree` (+ bash `tmux-worktree-picker.sh` fallback): **default** `Alt+g` UI is a centered `display-popup` so the agent pane stays visible underneath. Prefetch is shared in `worktree/lib/prefetch-list.sh` (TSV: `label path branch window_id status age reason`, last three from `attention.json` by tmux window id — see [`agent-attention.md`](./agent-attention.md)) so the popup paints on the first frame; Enter dispatches `tmux-worktree-open.sh` via `run-shell -b` and the picker exits so the popup closes before window create finishes. `Ctrl+d` confirms then `tmux-worktree-reclaim.sh` (same gates as `Ctrl+k g r`) and keeps the popup open. Context (`tmux-worktree/context.sh`) falls back pane cwd → window → session peer after reclaim-self. An opt-in float (`WEZTERM_WORKTREE_PICKER_UI=sidebar` → `worktree-sidebar.sh`) is **parked** after dogfood (focus/`Alt+l` glitches, no win vs popup) — see [`tmux-ui.md`](./tmux-ui.md) / [`keybindings.md`](./keybindings.md). Perf: [`performance.md`](./performance.md).
 - `wezterm-x/local/`: gitignored machine-local overrides copied by the sync skill when present
 - `config/worktree-task.env`: tracked repo profile for host-side `worktree-task` and Agent launch/resume commands; the synced copy remains available to `constants.lua`, but the minimal WezTerm GUI does not manage Agent profiles.
 - `skills/wezdeck-runtime-ops/`: runtime sync workflow, prompt rendering, and prompt regression scripts
-- `scripts/runtime/worktree/`: linked worktree task runtime — `worktree-task` CLI, `open-task-window` (Ctrl+k g d / web 新会话 create entry), `create-prompt` (its popup), `reclaim-current-window` (Ctrl+k g r reclaim entry), core libraries under `lib/`, built-in providers under `providers/`
+- `scripts/runtime/worktree/`: linked worktree task runtime — `worktree-task` CLI, `open-task-window` for host automation, core libraries under `lib/`, and built-in providers under `providers/`.
 - `scripts/runtime/open-project-session.sh`: tmux bootstrap for managed project tabs
 - `scripts/runtime/primary-pane-wrapper.sh`: traps INT/HUP/TERM around the managed agent and execs the login shell on exit so the primary pane survives agent death
 - `scripts/runtime/run-managed-command.sh`: managed startup command launcher
@@ -259,7 +228,7 @@ land under the user's home instead of the checkout.
 - The managed command runs under `primary-pane-wrapper.sh`, which traps INT/HUP/TERM and execs the user's login shell after the agent returns. Logs each transition under `category=primary_pane` so pane deaths can be diagnosed post-mortem.
 - `run-managed-command.sh` is a thin wrapper that logs and execs the command.
 - Managed launcher profiles live in `wezterm-x/lua/constants.lua` and resolve to concrete startup commands before tmux session creation.
-- Every agent-CLI launch path — workspace first-open, `Alt+g` on-demand window, `refresh-current-window`, and tab-overflow cold-spawn — terminates at `scripts/runtime/agent-launcher.sh <profile>`. The launcher is the single env-loading site (it sources `scripts/runtime/runtime-env-lib.sh::runtime_env_load_managed`) so secrets reach the agent regardless of whether the chain traverses a zsh rc file, and the single boot-cue site (it prints `Loading <agent> ...` followed by `Mode: <permission_profile>` before exec'ing the agent). Provider adapters map the generic `MANAGED_AGENT_PERMISSION_PROFILE` / workspace `permission_profile` into Claude, Codex, or Grok argv/config. Adding a new entry path means routing it through `agent-launcher.sh`; do not invoke `claude` / `codex` / `grok` directly from a `tmux new-window` / `respawn-pane` call site. Agent selection levels (system / repository): [`workspaces.md#agent-selection-layers`](./workspaces.md#agent-selection-layers). Shell paths that resolve the resume argv (including first-open on the WSL host) share `scripts/runtime/worktree/lib/resume-command.sh::resolve_managed_primary_command`; that resolver propagates workspace/repo permission intent through `env MANAGED_AGENT_PERMISSION_PROFILE=...`. The `${WEZDECK_REPO}` placeholder in `config/worktree-task.env` is expanded there and in `wezterm-x/lua/config/managed_cli.lua::parse_managed_cli_env` — keep those expand sites in lockstep. Disable the banner with `WEZTERM_NO_LOADING_BANNER=1`.
+- Every agent-CLI launch path — workspace first-open, Web session creation, managed restart and cold-spawn — terminates at `scripts/runtime/agent-launcher.sh <profile>`. This is the single managed environment-loading and boot-cue site. Shell resume argv uses `scripts/runtime/worktree/lib/resume-command.sh::resolve_managed_primary_command`; do not invoke Agent CLIs directly from tmux create or respawn sites.
 - Managed Codex passes the pane-bound ID to `codex resume`, or uses `codex resume --last` when the pane has no ID. Codex owns its writer locks. Resume errors stay visible in the original pane.
 - Typed (pane-bound) resume resolution lives in `scripts/runtime/agent-session-resolve.sh`, shared by `agent-resume.sh` (Claude / Grok), the Codex branch of `agent-launcher.sh`, F5 in `tmux-reset/window.sh`, and secondary recreate in `tmux_worktree_ensure_window_panes`. Resolution order: `WEZDECK_RESUME_SESSION_ID` → pane option `@wezterm_agent_session_id` (same pane after F5) → durable pin file `~/.local/state/wezterm-runtime/state/agent-session-pins.json` keyed by `(worktree cwd, primary|secondary)` → `attention.json` live/recent for `(socket, session, pane)` **only when** `tmux_window_name` matches the current window (pane ids recycle inside one tmux server; a bare pane match can otherwise steal another worktree's conversation) → window option `@wezterm_primary_agent_session_id` (**primary slot only**). `WEZDECK_FORCE_FRESH_SESSION=1` (set by `tmux-reset refresh-current-window --fresh-agent`, used by `worktree-task recycle --fresh-agent`) short-circuits that chain and starts a blank agent without typed id or cwd continue. When nothing usable remains, callers fall through to cwd-scoped CLI continue (`claude --continue` / `codex resume --last` / `grok --continue`) — the agent CLI's native project/cwd isolation. Claude transcripts under `~/.claude/projects/` are also age-swept by upstream `cleanupPeriodDays` (default 30); before typed `--resume`, `agent-resume.sh` requires a non-empty `.jsonl` via `agent_session_claude_transcript_exists` and otherwise forgets the stale id (`typed_skip_missing_transcript`) so F5 does not land in a shell — see [Claude transcript retention](#claude-transcript-retention-upstream). Hooks (`emit.sh`) write the durable pin on every status upsert with a real session id. `Ctrl+n` `/new` (via `agent-ctrl-n.sh`) **retargets** the pane onto the new conversation (`agent_session_unpin_pane` + same-pane attention eviction, then best-effort pin of the new Grok session id / Claude `/clear` payload id) so F5 typed-resumes the *current* session rather than the discarded one; later hook upserts keep the pin aligned. Secondary pane **state** is agent vs shell (current process). Exit to shell (`pane-died`, or `primary-pane-wrapper` Ctrl+C/fallback — the common managed path, which does not fire `pane-died`) calls `agent_session_release_secondary_on_exit` and drops secondary typed-resume sources; primary pins stay so F5 remains the bring-back path there. F5 on **primary** injects the id into the managed resume command; F5 on **secondary** typed-resumes only while still in agent state (`typed_secondary`), otherwise stays shell and clears leftovers (`secondary_shell`). After `tmux kill-server`, reopening a managed window recreates the secondary from the durable pin when one still exists. Logs: `resume_mode=typed|typed_secondary|secondary_shell|continue_fallback` on the F5 `workspace` row; `secondary agent exit released typed resume` / `restoring secondary agent from durable pin` under `workspace` / `worktree`.
 
@@ -358,7 +327,7 @@ flowchart LR
 
   W_HOOK -- write --> F_ATT
   W_BASH -- read --> F_ATT
-  W_LUA  -- "tick + Alt+/" --> F_LIVE
+  W_LUA  -- "legacy tick" --> F_LIVE
   W_BASH -- read --> F_LIVE
   W_BASH -- write --> F_FOCUS
   H_WEZ  -- "tick read" --> F_ATT
@@ -467,4 +436,4 @@ The `worktree-task` runtime creates linked worktrees under the repository parent
 - The built-in `tmux-agent` provider executes the agent CLI inside the resolved login shell so PATH and rc files match the user's normal terminal.
 - Runtime launch uses a temporary prompt file only long enough to start the new pane; no prompt archive is kept.
 
-Workstations (one linked worktree per direction, directory `<name>` on `dev/<name>`, purpose in the git branch description), reclaim safety rules, branch-naming policy, base-ref strategy, and `Ctrl+k g {d,r}` wiring: see [`workspaces.md#workstations`](./workspaces.md#workstations).
+Workstations (one linked worktree per direction, directory `<name>` on `dev/<name>`, purpose in the git branch description), reclaim safety rules, branch-naming policy and base-ref strategy: see [`workspaces.md#workstations`](./workspaces.md#workstations).

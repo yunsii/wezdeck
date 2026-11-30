@@ -240,8 +240,8 @@ export function chromeSections(): Array<Omit<Section, 'group'>> {
       tags: ['common'],
       title: { zh: '仓库外链', en: 'Repository links' },
       source: {
-        zh: '会话列表仓库分组标题栏 / 会话信息 / 快捷键 l：调用 repo.links 复用主机 vscode-links（同终端 Ctrl+k l，含仓库主页及 .vscode/settings.json 自定义外链），支持搜索、方向键选择与复制链接',
-        en: 'session list repo headers / Session info / key l: reads repo.links via the host vscode-links CLI (same as terminal Ctrl+k l: repo homepage plus .vscode/settings.json links), with search, arrow-key navigation and copy URL',
+        zh: '会话列表仓库分组标题栏 / 会话信息 / 快捷键 l：调用 repo.links 复用主机 vscode-links（含仓库主页及 .vscode/settings.json 自定义外链），支持搜索、方向键选择与复制链接',
+        en: 'session list repo headers / Session info / key l: reads repo.links via the host vscode-links CLI (repo homepage plus .vscode/settings.json links), with search, arrow-key navigation and copy URL',
       },
       keys: {
         zh: 'l 打开，↑ ↓ 选择，Enter 新标签打开，Esc 清空搜索 / 关闭',

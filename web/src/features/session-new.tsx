@@ -156,7 +156,7 @@ export function NewSessionButton() {
     openNew(req.preset, req.repo)
   }, [req, openNew])
 
-  // `c` on the list: Ctrl+k g at the desk. Ctrl/⌘+N too, even from the
+  // `c` on the list; Ctrl/⌘+N too, even from the
   // composer — where the browser lets the page have it (an installed app
   // window); a plain tab may keep it for a new window, `c` still works.
   useEffect(() => {

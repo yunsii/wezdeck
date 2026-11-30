@@ -1,5 +1,5 @@
 // Repository external links sheet (`repo.links`, powered by `vscode-links` on
-// the host — same link list as the desk's `Ctrl+k l` picker).
+// the host).
 // Opened from the session list's repo headers, 会话信息, or key `l` on a
 // session page. Supports search, ↑/↓ + Enter keyboard open, click / middle-
 // click native `<a target="_blank">`, copy URL, and manual refresh.

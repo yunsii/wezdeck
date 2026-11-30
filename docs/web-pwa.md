@@ -168,14 +168,12 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    and the header's 会话操作 Sheet exposes both same-pane actions on touch
    screens: 新对话 (`/new`, current agent process), 新进程 (fresh process),
    and 切换会话 (open a running session or resume archived history; a just-cleared Codex conversation reuses its blank pane); action rows are contiguous and their dividers span the full action-list width. The history view excludes Codex subagents, while a separate task-timeline view shows the current conversation's title changes.
-   `Alt+J/K/L` jump like the terminal and `Alt+G` / `Alt+X` / `Alt+/` open the
-   picker. Every key is listed in one place, `console-keys.tsx`, shown by
-   `?` or the sidebar's 快捷键 entry with the terminal's key for the same
-   action (from `wezterm-x/commands/manifest.json`); a key added to a page
-   is added there too. Chrome may keep `Ctrl+N` for a new window in a plain
-   tab (an installed app window can hand it to the page), hence `c`. The
-   terminal's `Ctrl+N` is `/new` in the focused agent, not a new worktree: the
-   web's equivalent is 命令 › /new. No command palette yet.
+   `Alt+J/K/L` navigate attention in Web; `Alt+G` / `Alt+X` / `Alt+/` open
+   Web search. Every Web key is listed in `console-keys.tsx`, shown by `?`
+   or the sidebar's 快捷键 entry. Chrome may keep `Ctrl+N` for a new window
+   in a plain tab (an installed app window can hand it to the page), hence
+   `c` for a new worktree session. 命令 › /new starts a new conversation in
+   the current Agent process.
 7. **Writes**: ticket reply (and reply-and-continue) plus session send /
    keys, signed by an approved device key; close / re-run / new ticket still
    deferred.

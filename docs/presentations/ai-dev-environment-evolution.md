@@ -312,7 +312,7 @@ D 节描述的是**分工设想**；要让人愿意一天里反复按 `Ctrl+k g 
 
 [`AGENTS.md`](../../AGENTS.md) 明文规定 —— 每个新增 / 改动的交互**必须**有键盘路径，鼠标绑定只能做 fallback（跨 pane 选文本、快速 pane 聚焦）。仓库里的 `mouse_bindings` 极简到只有两条：`Ctrl+LeftClick` 打开链接、`Ctrl+LeftDown` 为 Nop（避免误点触发文本选择）。**不绑中键粘贴、不绑右键菜单、不绑鼠标拖拽** —— 因为所有这些都要求我把手从键盘挪开。
 
-[`wezterm-x/commands/manifest.json`](../../wezterm-x/commands/manifest.json) 里每个动作既注册 hotkey 又挂在 `Ctrl+Shift+P` palette 上；hotkey 记不住就 fuzzy 搜，整条流不碰鼠标。今日数据佐证：hotkey 计数器前十名**全部是纯键盘动作**（attention overlay / jump-done / workspace close / tab.next / ...）。
+当时的 `wezterm-x/commands/manifest.json`（现已移除）里每个动作既注册 hotkey 又挂在 `Ctrl+Shift+P` palette 上；hotkey 记不住就 fuzzy 搜，整条流不碰鼠标。今日数据佐证：hotkey 计数器前十名**全部是纯键盘动作**（attention overlay / jump-done / workspace close / tab.next / ...）。
 
 ### 原则二 · 无头浏览器验证流程
 

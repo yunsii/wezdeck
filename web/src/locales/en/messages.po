@@ -330,7 +330,7 @@ msgstr "About {minLow}–{minHigh} min each, memory peak about {gb} GB"
 msgid "Accept edits"
 msgstr "Accept edits"
 
-#: src/features/console-keys.tsx:107
+#: src/features/console-keys.tsx:98
 msgid "Accept the top input suggestion"
 msgstr "Accept the top input suggestion"
 
@@ -557,7 +557,7 @@ msgstr "Antigravity commands, sent into the pane"
 msgid "Anything to add (optional)"
 msgstr "Anything to add (optional)"
 
-#: src/features/console-keys.tsx:25
+#: src/features/console-keys.tsx:23
 msgid "Anywhere"
 msgstr "Anywhere"
 
@@ -675,8 +675,8 @@ msgid "assumptions challenged"
 msgstr "assumptions challenged"
 
 #: src/features/console-keys.tsx:205
-msgid "At the desk: {host}"
-msgstr "At the desk: {host}"
+#~ msgid "At the desk: {host}"
+#~ msgstr "At the desk: {host}"
 
 #: src/features/session-new-composer.tsx:144
 #: src/features/session-new-composer.tsx:145
@@ -1093,7 +1093,7 @@ msgstr "CLI selects automatically"
 msgid "Close"
 msgstr "Close"
 
-#: src/features/console-keys.tsx:35
+#: src/features/console-keys.tsx:33
 msgid "Close a sheet, or let go of a focused button"
 msgstr "Close a sheet, or let go of a focused button"
 
@@ -1101,7 +1101,7 @@ msgstr "Close a sheet, or let go of a focused button"
 msgid "Close the Agent session or running command first"
 msgstr "Close the Agent session or running command first"
 
-#: src/features/console-keys.tsx:129
+#: src/features/console-keys.tsx:120
 msgid "Close the viewer"
 msgstr "Close the viewer"
 
@@ -1218,7 +1218,7 @@ msgstr "Compacting VHDX"
 msgid "Completed"
 msgstr "Completed"
 
-#: src/features/console-keys.tsx:103
+#: src/features/console-keys.tsx:94
 msgid "Composer"
 msgstr "Composer"
 
@@ -1463,11 +1463,11 @@ msgstr "Copy reference"
 msgid "Copy session reference for an agent"
 msgstr "Copy session reference for an agent"
 
-#: src/features/console-keys.tsx:43
+#: src/features/console-keys.tsx:41
 msgid "Copy the open session's reference"
 msgstr "Copy the open session's reference"
 
-#: src/features/console-keys.tsx:121
+#: src/features/console-keys.tsx:112
 msgid "Copy the open ticket's reference"
 msgstr "Copy the open ticket's reference"
 
@@ -1482,7 +1482,7 @@ msgstr "Copy the open ticket's reference"
 msgid "Copy value"
 msgstr "Copy value"
 
-#: src/features/session-info-actions.tsx:245
+#: src/features/session-info-actions.tsx:244
 msgid "Copy WSL session relay command"
 msgstr "Copy WSL session relay command"
 
@@ -1949,8 +1949,12 @@ msgstr "Enabling…"
 #~ msgstr "End this agent process and start a blank conversation in the same pane (the desk's Ctrl+Shift+n). The current conversation is kept: Resume a conversation finds it."
 
 #: src/features/session-restart.tsx:80
-msgid "End this agent process and start a blank conversation in the same pane (the desk's Ctrl+Shift+n). The current conversation stays available in Switch conversation."
-msgstr "End this agent process and start a blank conversation in the same pane (the desk's Ctrl+Shift+n). The current conversation stays available in Switch conversation."
+#~ msgid "End this agent process and start a blank conversation in the same pane (the desk's Ctrl+Shift+n). The current conversation stays available in Switch conversation."
+#~ msgstr "End this agent process and start a blank conversation in the same pane (the desk's Ctrl+Shift+n). The current conversation stays available in Switch conversation."
+
+#: src/features/session-restart.tsx:80
+msgid "End this agent process and start a blank conversation in the same pane. The current conversation stays available in Switch conversation."
+msgstr "End this agent process and start a blank conversation in the same pane. The current conversation stays available in Switch conversation."
 
 #: src/features/tickets-view.tsx:189
 msgctxt "filter"
@@ -2151,7 +2155,7 @@ msgstr "Fix request sent"
 msgid "Fix request sent; waiting for the agent…"
 msgstr "Fix request sent; waiting for the agent…"
 
-#: src/features/console-keys.tsx:71
+#: src/features/console-keys.tsx:65
 msgid "Focus session search or return to list"
 msgstr "Focus session search or return to list"
 
@@ -2222,7 +2226,7 @@ msgstr "Git status"
 msgid "Go build cache"
 msgstr "Go build cache"
 
-#: src/features/console-keys.tsx:29
+#: src/features/console-keys.tsx:27
 msgid "Go to a section: s Sessions, c Tickets, a Activity, x Diagnostics, m Me"
 msgstr "Go to a section: s Sessions, c Tickets, a Activity, x Diagnostics, m Me"
 
@@ -2378,7 +2382,7 @@ msgstr "Image"
 msgid "Image preview"
 msgstr "Image preview"
 
-#: src/features/console-keys.tsx:126
+#: src/features/console-keys.tsx:117
 msgid "Image viewer"
 msgstr "Image viewer"
 
@@ -2534,9 +2538,9 @@ msgstr "just restarted"
 msgid "Keep planning"
 msgstr "Keep planning"
 
-#: src/features/console-keys.tsx:223
-#: src/features/console-keys.tsx:282
-#: src/features/console-keys.tsx:283
+#: src/features/console-keys.tsx:198
+#: src/features/console-keys.tsx:256
+#: src/features/console-keys.tsx:257
 msgid "Keyboard shortcuts"
 msgstr "Keyboard shortcuts"
 
@@ -2627,11 +2631,11 @@ msgstr "Launch details"
 msgid "Leave blank to keep current key"
 msgstr "Leave blank to keep current key"
 
-#: src/features/console-keys.tsx:28
+#: src/features/console-keys.tsx:26
 msgid "letter"
 msgstr "letter"
 
-#: src/features/console-keys.tsx:229
+#: src/features/console-keys.tsx:204
 msgid "Letter keys work when the caret is not in a text box. Chrome may keep Ctrl+N for a new window; c does the same."
 msgstr "Letter keys work when the caret is not in a text box. Chrome may keep Ctrl+N for a new window; c does the same."
 
@@ -2846,11 +2850,11 @@ msgstr "Manual fields"
 #: src/features/session-chat-row.tsx:77
 #: src/features/session-chat-row.tsx:236
 #: src/features/session-clear.tsx:147
-#: src/features/session-clear.tsx:191
+#: src/features/session-clear.tsx:190
 msgid "Mark read"
 msgstr "Mark read"
 
-#: src/features/session-clear.tsx:191
+#: src/features/session-clear.tsx:190
 msgid "Marked read"
 msgstr "Marked read"
 
@@ -2866,7 +2870,7 @@ msgstr "May stop to ask you:"
 msgid "Memory used"
 msgstr "Memory used"
 
-#: src/features/console-keys.tsx:108
+#: src/features/console-keys.tsx:99
 msgid "Mention an open repo ticket"
 msgstr "Mention an open repo ticket"
 
@@ -3015,7 +3019,7 @@ msgstr "New conversation (/new)"
 msgid "New conversation started"
 msgstr "New conversation started"
 
-#: src/features/console-keys.tsx:110
+#: src/features/console-keys.tsx:101
 msgid "New line"
 msgstr "New line"
 
@@ -3030,7 +3034,7 @@ msgstr "New line"
 msgid "New session"
 msgstr "New session"
 
-#: src/features/console-keys.tsx:89
+#: src/features/console-keys.tsx:81
 msgid "New session (a worktree and an agent)"
 msgstr "New session (a worktree and an agent)"
 
@@ -3063,7 +3067,7 @@ msgstr "New sessions use each repository's agent, or the system default when non
 msgid "New shell window"
 msgstr "New shell window"
 
-#: src/features/console-keys.tsx:122
+#: src/features/console-keys.tsx:113
 #: src/features/ticket-new.tsx:64
 #: src/features/ticket-quick-form.tsx:377
 msgid "New ticket"
@@ -3090,19 +3094,19 @@ msgstr "Newline"
 msgid "Next"
 msgstr "Next"
 
-#: src/features/console-keys.tsx:66
+#: src/features/console-keys.tsx:61
 msgid "Next / previous running session"
 msgstr "Next / previous running session"
 
-#: src/features/console-keys.tsx:42
+#: src/features/console-keys.tsx:40
 msgid "Next / previous session in the list"
 msgstr "Next / previous session in the list"
 
-#: src/features/console-keys.tsx:120
+#: src/features/console-keys.tsx:111
 msgid "Next / previous ticket"
 msgstr "Next / previous ticket"
 
-#: src/features/console-keys.tsx:63
+#: src/features/console-keys.tsx:58
 msgid "Next finished session"
 msgstr "Next finished session"
 
@@ -3114,7 +3118,7 @@ msgstr "Next image"
 msgid "Next scheduled run"
 msgstr "Next scheduled run"
 
-#: src/features/console-keys.tsx:60
+#: src/features/console-keys.tsx:56
 msgid "Next session waiting on you"
 msgstr "Next session waiting on you"
 
@@ -3501,7 +3505,7 @@ msgstr "Open image"
 msgid "open in a pane"
 msgstr "open in a pane"
 
-#: src/features/session-focus.tsx:100
+#: src/features/session-focus.tsx:99
 #: src/features/terminal-windows.tsx:148
 msgid "Open in terminal"
 msgstr "Open in terminal"
@@ -3510,7 +3514,7 @@ msgstr "Open in terminal"
 #~ msgid "Open in terminal: switch WezTerm to this session's tmux window"
 #~ msgstr "Open in terminal: switch WezTerm to this session's tmux window"
 
-#: src/features/session-info-actions.tsx:198
+#: src/features/session-info-actions.tsx:197
 msgid "Open in VS Code"
 msgstr "Open in VS Code"
 
@@ -3553,7 +3557,7 @@ msgstr "Open the console"
 msgid "Open this page in the system browser first, then install it from there."
 msgstr "Open this page in the system browser first, then install it from there."
 
-#: src/features/console-keys.tsx:53
+#: src/features/console-keys.tsx:50
 msgid "Open this session in the selected terminal"
 msgstr "Open this session in the selected terminal"
 
@@ -3813,7 +3817,7 @@ msgstr "Preparing"
 msgid "Preview {label}"
 msgstr "Preview {label}"
 
-#: src/features/console-keys.tsx:128
+#: src/features/console-keys.tsx:119
 msgid "Previous / next image"
 msgstr "Previous / next image"
 
@@ -3875,7 +3879,7 @@ msgstr "Put [{label}] at the caret"
 msgid "Put in input"
 msgstr "Put in input"
 
-#: src/features/console-keys.tsx:105
+#: src/features/console-keys.tsx:96
 msgid "Put the caret in the composer"
 msgstr "Put the caret in the composer"
 
@@ -3962,7 +3966,7 @@ msgstr "Reason"
 msgid "Reasoning effort: {effort}"
 msgstr "Reasoning effort: {effort}"
 
-#: src/features/console-keys.tsx:106
+#: src/features/console-keys.tsx:97
 msgid "Recall the last sent message (when empty)"
 msgstr "Recall the last sent message (when empty)"
 
@@ -4182,7 +4186,7 @@ msgstr "Repo tickets"
 msgid "Repo tickets (t)"
 msgstr "Repo tickets (t)"
 
-#: src/features/console-keys.tsx:98
+#: src/features/console-keys.tsx:89
 msgid "Repo tickets & quick ticket"
 msgstr "Repo tickets & quick ticket"
 
@@ -4243,7 +4247,7 @@ msgstr "Repository default"
 msgid "Repository links"
 msgstr "Repository links"
 
-#: src/features/console-keys.tsx:46
+#: src/features/console-keys.tsx:44
 msgid "Repository links (GitHub / CNB and project links)"
 msgstr "Repository links (GitHub / CNB and project links)"
 
@@ -4328,17 +4332,25 @@ msgstr "Restart"
 msgid "Restart session"
 msgstr "Restart session"
 
-#: src/features/console-keys.tsx:84
+#: src/features/console-keys.tsx:77
 msgid "Restart the agent and resume this conversation"
 msgstr "Restart the agent and resume this conversation"
 
 #: src/features/session-restart.tsx:159
-msgid "Restart the agent in this pane (Alt+R or Alt+F5 on web, F5 at the desk)"
-msgstr "Restart the agent in this pane (Alt+R or Alt+F5 on web, F5 at the desk)"
+#~ msgid "Restart the agent in this pane (Alt+R or Alt+F5 on web, F5 at the desk)"
+#~ msgstr "Restart the agent in this pane (Alt+R or Alt+F5 on web, F5 at the desk)"
+
+#: src/features/session-restart.tsx:159
+msgid "Restart the agent in this pane (Alt+R or Alt+F5)"
+msgstr "Restart the agent in this pane (Alt+R or Alt+F5)"
 
 #: src/features/session-restart.tsx:81
-msgid "Restart this session's pane on the computer; the agent resumes this conversation (the desk's F5)."
-msgstr "Restart this session's pane on the computer; the agent resumes this conversation (the desk's F5)."
+#~ msgid "Restart this session's pane on the computer; the agent resumes this conversation (the desk's F5)."
+#~ msgstr "Restart this session's pane on the computer; the agent resumes this conversation (the desk's F5)."
+
+#: src/features/session-restart.tsx:81
+msgid "Restart this session's pane on the computer; the agent resumes this conversation."
+msgstr "Restart this session's pane on the computer; the agent resumes this conversation."
 
 #: src/features/session-status-text.ts:13
 msgid "restarting"
@@ -4496,7 +4508,7 @@ msgstr "Run now"
 msgid "Run started"
 msgstr "Run started"
 
-#: src/features/session-info-actions.tsx:227
+#: src/features/session-info-actions.tsx:226
 msgid "Run the copied command in Windows PowerShell"
 msgstr "Run the copied command in Windows PowerShell"
 
@@ -4579,17 +4591,17 @@ msgid "Runtime reported reason:"
 msgstr "Runtime reported reason:"
 
 #: src/features/session-clear.tsx:187
-msgid "Same as Ctrl+X in the Alt+/ picker"
-msgstr "Same as Ctrl+X in the Alt+/ picker"
+#~ msgid "Same as Ctrl+X in the Alt+/ picker"
+#~ msgstr "Same as Ctrl+X in the Alt+/ picker"
 
 #: src/features/session-focus.tsx:95
 #: src/features/session-info-actions.tsx:175
-msgid "Same as Enter in the Alt+/ picker (key: o)"
-msgstr "Same as Enter in the Alt+/ picker (key: o)"
+#~ msgid "Same as Enter in the Alt+/ picker (key: o)"
+#~ msgstr "Same as Enter in the Alt+/ picker (key: o)"
 
 #: src/features/console-keys.tsx:200
-msgid "Same at the desk"
-msgstr "Same at the desk"
+#~ msgid "Same at the desk"
+#~ msgstr "Same at the desk"
 
 #: src/features/me-agent-detail.tsx:172
 #: src/features/me-agent-detail.tsx:231
@@ -4695,7 +4707,7 @@ msgstr "Search links…"
 msgid "Search name or description"
 msgstr "Search name or description"
 
-#: src/features/console-keys.tsx:31
+#: src/features/console-keys.tsx:29
 msgid "Search or filter the list"
 msgstr "Search or filter the list"
 
@@ -4741,7 +4753,7 @@ msgstr "Select all"
 msgid "Select repository"
 msgstr "Select repository"
 
-#: src/features/console-keys.tsx:109
+#: src/features/console-keys.tsx:100
 #: src/features/console-me.tsx:199
 #: src/features/message-composer.tsx:452
 #: src/features/message-composer.tsx:454
@@ -4749,7 +4761,7 @@ msgstr "Select repository"
 msgid "Send"
 msgstr "Send"
 
-#: src/features/console-keys.tsx:113
+#: src/features/console-keys.tsx:104
 msgid "Send (also on a touch screen, where Enter is a new line)"
 msgstr "Send (also on a touch screen, where Enter is a new line)"
 
@@ -4827,7 +4839,7 @@ msgstr "Sensitive tokens were redacted before leaving the host."
 msgid "Sent messages"
 msgstr "Sent messages"
 
-#: src/features/console-keys.tsx:94
+#: src/features/console-keys.tsx:85
 msgid "Sent messages history"
 msgstr "Sent messages history"
 
@@ -4889,7 +4901,7 @@ msgstr "Session ID, tmux, transcript file and capabilities"
 msgid "Session info"
 msgstr "Session info"
 
-#: src/features/console-keys.tsx:40
+#: src/features/console-keys.tsx:38
 msgid "Session pages"
 msgstr "Session pages"
 
@@ -4937,7 +4949,7 @@ msgstr "Shared hardlinks; reclaim may be smaller"
 msgid "shipped"
 msgstr "shipped"
 
-#: src/features/console-keys.tsx:288
+#: src/features/console-keys.tsx:262
 msgid "Shortcuts"
 msgstr "Shortcuts"
 
@@ -5072,7 +5084,7 @@ msgstr "Staged"
 msgid "Start"
 msgstr "Start"
 
-#: src/features/console-keys.tsx:76
+#: src/features/console-keys.tsx:69
 msgid "Start /new in the current agent"
 msgstr "Start /new in the current agent"
 
@@ -5080,7 +5092,7 @@ msgstr "Start /new in the current agent"
 msgid "Start /new in the current agent (Ctrl+N)"
 msgstr "Start /new in the current agent (Ctrl+N)"
 
-#: src/features/console-keys.tsx:80
+#: src/features/console-keys.tsx:73
 msgid "Start a blank agent process in this pane"
 msgstr "Start a blank agent process in this pane"
 
@@ -5385,7 +5397,7 @@ msgstr "Terminal screen"
 msgid "Terminal settings unavailable"
 msgstr "Terminal settings unavailable"
 
-#: src/features/session-info-actions.tsx:186
+#: src/features/session-info-actions.tsx:185
 #: src/features/session-list.tsx:135
 #: src/features/session-list.tsx:136
 #: src/features/terminal-windows.tsx:269
@@ -5554,7 +5566,7 @@ msgstr "This device sees nothing from the host until it is approved — the pair
 #~ msgid "This is the last session and the worktree has local changes. Inspect Git status above or return to the conversation and ask the agent to review the changes."
 #~ msgstr "This is the last session and the worktree has local changes. Inspect Git status above or return to the conversation and ask the agent to review the changes."
 
-#: src/features/console-keys.tsx:32
+#: src/features/console-keys.tsx:30
 msgid "This list of shortcuts"
 msgstr "This list of shortcuts"
 
@@ -5644,7 +5656,7 @@ msgstr "Ticket ID and headless run metrics"
 msgid "Ticket info"
 msgstr "Ticket info"
 
-#: src/features/console-keys.tsx:118
+#: src/features/console-keys.tsx:109
 msgid "Ticket pages"
 msgstr "Ticket pages"
 
@@ -6441,7 +6453,7 @@ msgstr "WSL offline; progress resumes after reconnect"
 #~ msgid "WSL relay"
 #~ msgstr "WSL relay"
 
-#: src/features/session-info-actions.tsx:244
+#: src/features/session-info-actions.tsx:243
 msgid "WSL session relay command copied"
 msgstr "WSL session relay command copied"
 

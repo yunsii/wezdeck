@@ -258,24 +258,12 @@ if [[ "${pane_count:-0}" -ge 2 ]]; then
     "window_id=$window_id" "pane_count=$pane_count" "layout_meta=${layout_meta:-}"
 fi
 
-# ── 3. Restore the one-line status after a stale multi-line setting ──
-status_now="$(tmux show-options -qv -t "$session_name" status 2>/dev/null || true)"
-[[ -n "$status_now" ]] || status_now="$(tmux show -gv status 2>/dev/null || printf 'on')"
-
-if [[ "$status_now" =~ ^[0-9]+$ ]] && (( status_now > 1 )); then
-  runtime_log_warn layout "clamping oversized status" \
-    "session_name=$session_name" "status_was=$status_now"
-  tmux set-option -q -t "$session_name" status on 2>/dev/null || true
-fi
-
-# One more size pass after status line count may have changed.
+# Update attached clients after the pane layout changes.
 refresh_clients
 
 runtime_log_info layout "fix-layout completed" \
   "session_name=$session_name" \
   "window_id=$window_id" \
-  "status_before=$status_now" \
-  "status_after=$(tmux show-options -qv -t "$session_name" status 2>/dev/null || true)" \
   "duration_ms=$(runtime_log_duration_ms "$start_ms")"
 
-toast 'Layout fixed (size · panes · status)'
+toast 'Layout fixed (size · panes)'

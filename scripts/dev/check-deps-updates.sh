@@ -6,11 +6,10 @@ set -euo pipefail
 #
 # Floors:
 #   - tmux:  3.7  (scripts/runtime/tmux-version-lib.sh: tmux_version_at_least 3 7)
-#   - go:    1.21 (native/picker/go.mod)
+#   - go:    1.21 (native/wezdeck-wsl/go.mod)
 #   - wezterm: no declared floor; reports installed vs latest only.
 #
-# go is checked only when a `go` binary is on PATH (matches build-picker's
-# auto-skip behavior).
+# go is checked only when a binary is available.
 
 usage() {
   cat <<EOF
@@ -204,7 +203,7 @@ if command -v tmux >/dev/null 2>&1; then
   tmux_installed="$(tmux -V 2>/dev/null | awk '{print $2}')"
 fi
 
-# Mirror native/picker/build.sh's discovery chain: PATH, then
+# Resolve Go from PATH, then
 # ~/.local/go/bin/go, then /usr/local/go/bin/go. sync-runtime.sh runs in a
 # non-interactive shell that may not inherit a user's PATH additions, and the
 # repo treats `go` as installed if any of these resolve.
@@ -318,7 +317,7 @@ check_tool "tmux"    "$tmux_installed"    "$tmux_latest"    "3.7"
 check_tool "go"      "$go_installed"      "$go_latest"      "1.21"
 
 if (( ANY_FLOOR_VIOLATION )); then
-  emit "$(printf '%sreminder%s tool below repo floor — see scripts/runtime/tmux-version-lib.sh / native/picker/go.mod' \
+  emit "$(printf '%sreminder%s tool below repo floor — see scripts/runtime/tmux-version-lib.sh / native/wezdeck-wsl/go.mod' \
     "$c_red" "$c_reset")"
 elif (( ANY_BEHIND )); then
   emit "$(printf '%sreminder%s update available — bump the host tool to stay current' \

@@ -16,6 +16,7 @@ export MANAGED_AGENT_PROFILE=noresume
 
 ROOT="$TEST_ROOT/pane-exit-keep-root"
 mkdir -p "$ROOT"
+git init -q "$ROOT"
 SESSION_NAME="$(tmux_worktree_session_name_for_path work "$ROOT")"
 WINDOW_ID="$(tmux new-session -d -P -F '#{window_id}' -s "$SESSION_NAME" -c "$ROOT" /bin/sleep 300)"
 tmux rename-window -t "$WINDOW_ID" pane-keep-root
@@ -102,6 +103,7 @@ fi
 # Single-pane window: no sibling path. Empty cwd must still use window_root.
 SINGLE_ROOT="$TEST_ROOT/pane-exit-keep-single"
 mkdir -p "$SINGLE_ROOT"
+git init -q "$SINGLE_ROOT"
 SINGLE_SESSION="$(tmux_worktree_session_name_for_path work "$SINGLE_ROOT")"
 SINGLE_WINDOW="$(tmux new-session -d -P -F '#{window_id}' -s "$SINGLE_SESSION" -c "$SINGLE_ROOT" /bin/sleep 300)"
 tmux rename-window -t "$SINGLE_WINDOW" pane-keep-single

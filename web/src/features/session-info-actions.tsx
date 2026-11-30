@@ -172,7 +172,6 @@ export function SessionInfoQuickActions({
         key="terminal"
         icon={<SquareTerminal size={16} aria-hidden />}
         label={t`Open terminal`}
-        title={t`Same as Enter in the Alt+/ picker (key: o)`}
         disabled={focus.busy}
         onClick={() => void focus.run()}
       />,

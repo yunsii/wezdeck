@@ -367,7 +367,7 @@ describe.runIf(attention && devicesFile && stack)(
       // 取消 sends nothing and brings the pair back
       await page.locator('[data-restart=resume]').click()
       await confirm.waitFor({ timeout: 5_000 })
-      expect(await confirm.innerText()).toContain('F5')
+      expect(await confirm.innerText()).toContain('Agent 将恢复当前对话')
       await page.locator('[data-restart-cancel]').click()
       await page.getByTestId('session-restart').waitFor({ timeout: 5_000 })
       // so does Esc; the focus starts on 确认

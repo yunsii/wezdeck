@@ -105,7 +105,6 @@ wt_core_recycle_fresh_agent_pane() {
 
   pane_info="$(tmux display-message -p -t "$window_id" '#{pane_id} #{@wezterm_pane_role} #{pane_current_command}' 2>/dev/null || true)"
   read -r pane role cmd <<<"$pane_info"
-  wt_tmux_progress "[worktree-task] recycle: fresh-agent respawn…"
   if [[ -f "$restart_bin" && ( "$role" == agent-cli:* || "$cmd" == claude* || "$cmd" == codex* || "$cmd" == grok* || "$cmd" == agy* ) ]]; then
     reset_out="$(bash "$restart_bin" --fresh --agent "${role#agent-cli:}" --pane "$pane" 2>/dev/null)" || ec=$?
     session_id="$(sed -n 's/^session_id=//p' <<<"$reset_out" | head -1)"
@@ -596,7 +595,6 @@ wt_core_recycle() {
     fi
   fi
 
-  wt_tmux_progress "[worktree-task] recycle: fetching origin…"
   if ! wt_delivery_fetch_origin "$WT_MAIN_WORKTREE_ROOT"; then
     runtime_log_warn task "recycle fetch origin failed; using local refs" "worktree=$WT_WORKTREE_PATH"
     printf 'warning: git fetch origin failed; recycle uses local refs only\n' >&2
@@ -606,7 +604,6 @@ wt_core_recycle() {
     if [[ "$is_primary" == "1" ]]; then
       printf 'warning: --require-delivered ignored on primary worktree\n' >&2
     else
-      wt_tmux_progress "[worktree-task] recycle: checking delivery…"
       if ! wt_delivery_check "$WT_WORKTREE_PATH" "$WT_MAIN_WORKTREE_ROOT" "$current_branch"; then
         delivery_blocker="$WT_DELIVERY_REFUSE_REASON"
         if [[ "$dry_run" != "1" ]]; then
@@ -713,21 +710,17 @@ wt_core_recycle() {
   if [[ "$dry_run" == "1" ]]; then
     if [[ -n "$dirty_blocker" || -n "$delivery_blocker" ]]; then
       printf 'dry-run: blocked (no changes made)\n'
-      wt_tmux_progress ""
       return 1
     fi
     printf 'dry-run: no changes made\n'
-    wt_tmux_progress ""
     return 0
   fi
 
   if ! wt_core_recycle_confirm "recycle $WT_TASK_SLUG onto $WT_DELIVERY_BASE_REF_LABEL? (y/N):"; then
     printf 'recycle cancelled\n' >&2
-    wt_tmux_progress ""
     return 0
   fi
 
-  wt_tmux_progress "[worktree-task] recycle: resetting $WT_TASK_SLUG…"
 
   if [[ "$force_mode" == "1" ]]; then
     git -C "$WT_WORKTREE_PATH" reset --hard HEAD >/dev/null
@@ -768,7 +761,6 @@ wt_core_recycle() {
   fi
 
   if [[ "$sync_remote" == "1" ]]; then
-    wt_tmux_progress "[worktree-task] recycle: syncing origin/$branch_name…"
     if ! wt_core_recycle_sync_remote "$WT_WORKTREE_PATH" "$branch_name" "$after_head"; then
       wt_die "recycle local reset ok, but failed to sync origin/$branch_name (result=${WT_RECYCLE_REMOTE_SYNC_RESULT:-failed})"
     fi
@@ -820,6 +812,4 @@ wt_core_recycle() {
     "task_brief=${task_brief:-}" \
     "duration_ms=$(( $(runtime_log_now_ms) - start_ms ))"
 
-  wt_tmux_progress "[worktree-task] $WT_TASK_SLUG recycled"
-  wt_tmux_progress_clear_after 2
 }

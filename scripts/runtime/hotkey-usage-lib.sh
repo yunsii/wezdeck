@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Shared resolver for the hotkey usage counter file.
 #
-# The counter is pure WSL bash (writer = scripts/runtime/hotkey-usage-bump.sh,
-# reader = scripts/dev/hotkey-usage-report.sh) — no Windows-side consumer
+# Historical WSL hotkey counts, retained for habit-report archives.
 # touches it. Per the cross-FS routing rule, files with both writer and
 # reader in WSL belong on WSL ext4, not on /mnt/c, so the resolver prefers
 # `${XDG_STATE_HOME:-$HOME/.local/state}/wezterm-runtime/`.

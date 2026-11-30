@@ -77,7 +77,7 @@ WezDeck 是与本机 AI 编程 Agent 持续对话的**网页工作台**。在电
 
 ### 网页 attention 与主机健康
 
-网页展示 Agent 等待、完成、运行状态和主机健康信息。WezTerm 只提供终端窗口和主题；tmux 保留自己的状态行。
+网页展示 Agent 等待、完成、运行状态和主机健康信息。终端模拟器提供窗口和主题；tmux 保留 pane 与会话，不再显示状态栏或安装业务快捷键。
 
 ### 结构化日志 + latency（为什么手感粘？）
 
@@ -121,8 +121,8 @@ Agent hooks ── attention.json ── 网页状态与通知
 | **tmux** | ≥ 3.7（推荐 **3.8**） | DEC sync 需 3.6+；copy-mode 实时刷新需 3.7+（`refresh-from-pane`）/ 3.8+（`refresh-now`）。系统/brew 包 ≥ 3.7 优先；仅当发行版过旧（如 Ubuntu apt 3.4）才用用户前缀 `~/.local`。升级：`install-tmux-user.sh --force 3.8`。[安装](docs/tmux-install.md) · [原因](docs/ime-flicker-and-sync-output.md) |
 | **lua5.4** | 推荐 | 驱动 sync 预检；缺失则跳过预检并警告 |
 | **jq** | 推荐 | Agent-attention 写入与焦点路径；缺失则标签降级 |
-| **go ≥ 1.21** | 可选 | 仅 `native/picker/` 维护者需要。终端用户经 release fetcher 拿 sha256 钉死的预编译包 |
-| **python3** | Windows Terminal 主题必需 | 也用于 Habit / timeline 投影器与 WakaTime 状态 |
+| **go ≥ 1.21** | 可选 | 供本地构建 WSL relay 的维护者使用 |
+| **python3** | Windows Terminal 主题必需 | 也用于 Habit 与 timeline 投影器 |
 
 支持的运行时模式：`hybrid-wsl`（Windows Runtime + WSL/tmux，WezTerm 或 Windows Terminal 按需打开）与 `posix-local`（Linux / macOS 本地终端）。
 
@@ -162,7 +162,7 @@ scripts/dev/install-remote-relay.sh
 - [Architecture](docs/architecture.md) · [Performance](docs/performance.md) · [IME & sync output](docs/ime-flicker-and-sync-output.md) · [Dev-env troubleshooting](docs/development-environment-troubleshooting.md)
 
 **发布**
-- [WezDeck Runtime](docs/wezdeck-runtime-release.md) · [Picker](docs/picker-release.md)
+- [WezDeck Runtime](docs/wezdeck-runtime-release.md)
 
 文档地图：[`docs/README.md`](docs/README.md)。Agent 规则：[`AGENTS.md`](AGENTS.md)。可复用用户级 profile：[`agent-profiles/`](agent-profiles/)。英文版：[`README.md`](README.md) — 与本文件保持结构同步（repo-hygiene L0 校验标题层级、相对链接、代码块/表格数量与耐久 token）。
 

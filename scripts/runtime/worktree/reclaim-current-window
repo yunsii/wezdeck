@@ -43,8 +43,6 @@ export WEZTERM_RUNTIME_LOG_SOURCE="worktree-task.reclaim-current"
 # "command returned 1" reporting.
 refuse() {
   printf 'reclaim-current-window: %s\n' "$1" >&2
-  wt_tmux_progress "[worktree-task] reclaim refused: $1"
-  wt_tmux_progress_clear_after 4
   exit 0
 }
 
@@ -53,14 +51,11 @@ refuse() {
 # distinguish.
 die() {
   printf 'reclaim-current-window: %s\n' "$1" >&2
-  wt_tmux_progress "[worktree-task] reclaim error: $1"
-  wt_tmux_progress_clear_after 5
   exit 1
 }
 
 inform() {
   printf 'reclaim-current-window: %s\n' "$1" >&2
-  wt_tmux_progress "[worktree-task] $1"
 }
 
 # Inputs:
@@ -126,7 +121,6 @@ if [[ -z "$branch_name" ]]; then
   refuse "$slug is in detached-HEAD state; not safe to auto-reclaim"
 fi
 
-wt_tmux_progress "[worktree-task] checking $slug delivery status…"
 if ! wt_delivery_fetch_origin "$main_root"; then
   inform "warning: 'git fetch origin' failed; delivery check uses local refs only"
 fi
@@ -191,7 +185,6 @@ runtime_log_info worktree "dispatching detached reclaim" \
   "log_file=$log_file" \
   "source_window=${SOURCE_WINDOW_ID:-<none>}"
 
-wt_tmux_progress "[worktree-task] reclaiming $slug…"
 
 (
   cd /tmp
@@ -200,8 +193,6 @@ wt_tmux_progress "[worktree-task] reclaiming $slug…"
     "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$slug" "$main_root"
   if "$WORKTREE_TASK_CLI" reclaim --cwd "$main_root" --task-slug "$slug" "${reclaim_extra_args[@]}"; then
     printf '[%s] reclaim ok\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    wt_tmux_progress "[worktree-task] reclaimed $slug"
-    wt_tmux_progress_clear_after 1.5
     if [[ -n "${TMUX:-}" && -n "$SOURCE_WINDOW_ID" ]]; then
       tmux kill-window -t "$SOURCE_WINDOW_ID" 2>/dev/null || true
     fi
@@ -209,8 +200,6 @@ wt_tmux_progress "[worktree-task] reclaiming $slug…"
     rc=$?
     printf '[%s] reclaim failed rc=%d (window kept open for inspection)\n' \
       "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$rc"
-    wt_tmux_progress "[worktree-task] reclaim $slug failed (rc=$rc); see $log_file"
-    wt_tmux_progress_clear_after 5
   fi
 ) </dev/null >/dev/null 2>&1 &
 disown 2>/dev/null || true

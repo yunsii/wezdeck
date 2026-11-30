@@ -1,51 +1,25 @@
 # Tmux UI
 
-Use this doc when you need visible UI behavior for tabs, panes, or status lines.
+Use this doc when you need terminal pane, copy-mode, or TUI behavior.
 
-## Tab Behavior
+## Terminal Behavior
 
-- The native Windows title bar stays hidden.
-- The tab bar uses the non-fancy style and remains visible at the bottom.
-- The tab bar uses padded labels and stronger background highlighting for hover and active tabs rather than explicit separator characters.
-- The left side of the tab bar shows the current workspace as a tinted badge that sits flush against the tab strip.
-- Managed project tabs use stable project directory names as titles.
-- If a managed tab has multiple panes, the title prefers a short summary such as `project +1`.
-- Unmanaged tabs fall back to working-directory-based title inference.
+WezTerm and Windows Terminal render the terminal window. tmux keeps sessions,
+panes, scrollback and copy-mode; Web owns session and worktree actions.
+`tmux.conf` disables the status bar and installs no business shortcuts.
+tmux's native prefix remains available for manual pane operations.
 
-## Tmux Behavior
-
-- tmux status follows the active pane working directory.
-- `default` stays the built-in WezTerm workspace at the top level, but in `hybrid-wsl` its WSL tabs start inside a lightweight tmux session.
-- Managed workspace creation only requires `default_domain` in `hybrid-wsl` mode.
-- Managed tmux flows do not require shell rc `OSC 7` integration; tmux status and tmux-owned shortcuts resolve cwd from tmux's own `pane_current_path`.
-- In tmux-backed panes, navigation actions such as VS Code open and worktree switching resolve through tmux first, including copy-mode and scrollback.
-- `Ctrl+Shift+P` opens a centered tmux popup command palette whenever the current pane is running tmux.
-- A pane process that exits on its own stays in the layout. `remain-on-exit` is on, and the `pane-died` hook (`scripts/runtime/pane-exit-keep.sh`) respawns a login shell in that same pane — agent Ctrl+C / quit (when the agent owns the pane pid), shell Ctrl+D, and a respawn command that fails immediately. Managed agent panes more often exit through `primary-pane-wrapper.sh` (Ctrl+C trapped → fallback shell without `pane-died`); that path also releases **secondary** typed-resume so the pane's remembered state becomes shell. Primary pins stay. `respawn-pane -k` (F5) and `kill-pane` (`Ctrl+k x`) do not fire `pane-died`, so refresh still replaces the pane and close still removes it. **Floating panes** (tmux 3.8 `new-pane` via `prefix Tab` / `prefix *`; the default `Ctrl`+left-drag `new-pane -M` is unbound in `tmux.conf` because it fired by accident) are transient overlays, so the hook closes them on exit instead of respawning — `exit` / Ctrl+D closes a float (`pane exit keep skipped floating pane`, `outcome=closed_floating`). Dead panes often expand `#{pane_current_path}` to empty; the keep script heals cwd in order `@wezterm_window_root` → live `pane_current_path` → sibling pane path → `$HOME` (logged as `cwd_source=`), so a managed window is not respawned into `~`. Primary F5 (`window_root_for_target`) only adopts a requested cwd when it is inside a git worktree, and heals a HOME-poisoned `@wezterm_window_root` from sibling panes. Outcome rows: `runtime.log` `pane exit keep invoked` / `completed` / `failed`, `exec fallback shell`, plus `secondary agent exit released typed resume` when the secondary release path runs.
-- New worktree windows start with one Agent pane. The manual **layout fix** (`scripts/runtime/tmux-fix-layout.sh`) resyncs attached client sizes to their PTYs, rebalances existing manual splits when invoked, and refreshes status rows. WezTerm no longer auto-heals on resize or font zoom, and status row changes no longer force a left/right layout. Detail: [Layout heal](#layout-heal-fix-layout).
-- `Ctrl+k` is a tmux chord prefix for memorized low-latency actions such as `Ctrl+k v` for vertical split, `Ctrl+k h` for horizontal split, and `Ctrl+k r` for layout fix.
-- After `Ctrl+k`, tmux temporarily replaces one status line with a generic waiting hint.
-- The Go popup pickers share one selected-row treatment: the focused row gets a full-width warm ANSI 255 background bar plus a leading `▶` caret so row focus is visible without overloading any per-row marker. The `Alt+x` cross-workspace session picker additionally bolds the selected session label; the `Alt+g` worktree picker, `Ctrl+Shift+P` command palette, `Alt+/` agent-attention overlay, and links picker use the same background bar. (The `Alt+j` / `Alt+k` / `Alt+l` attention jumps are direct — they cycle panes without opening a picker, so they have no selected-row surface.) Inner per-cell colors are restored with a background-preserving SGR (`\x1b[22;23;24;27;39m`) rather than a full reset so the bar stays continuous to the end of the line. The bash fallback pickers (used only when the Go binary is unavailable) keep the caret-only look.
-- Live TUI popups are a poor fit for mouse text selection (plain drag is unbound; `Shift+drag` enters copy-mode against a redrawing TUI; `Super+drag` is awkward on Windows). Pickers that expose a copyable payload therefore ship a keyboard copy that does **not** rely on OSC/DCS pass-through: tmux `display-popup -E` does not forward those sequences to the parent WezTerm client (same constraint as the attention picker's file event-bus). `Ctrl+y` in the links picker copies the URL via `Set-Clipboard`; in the `Alt+g` worktree picker `Ctrl+y` copies the focused path, `Ctrl+b` copies the branch name via `agent-clipboard.sh` (Windows WezDeck Runtime), `Ctrl+e` edits the focused workstation's purpose, and `Ctrl+d` reclaims the focused linked worktree after an Enter/y confirm (same dirty/delivery gates as `Ctrl+k g r`; see [`keybindings.md`](./keybindings.md)). The worktree picker paints `purpose · path · branch` on a detail line under the title so both copy payloads are visible before copy — the purpose is the workstation's git branch description, when one is set — plus ` · <reason>` when the focused worktree has agent-attention state. Rows show a workstation by its direction (an old `dev-ux` directory reads `ux`).
-- **Worktree picker UI:** default is centered `display-popup` + Go `picker worktree` (agent pane stays visible behind the overlay). An experimental floating cover (`WEZTERM_WORKTREE_PICKER_UI=sidebar`, `worktree-sidebar.sh`) is parked — dogfood found worse focus recovery (`Alt+l` first press) and no clear win over popup.
-- The `Alt+g` worktree picker carries a trailing status column: worktree label + `[branch]` is padded to a common width (measured over every row, not just the visible window, so scrolling does not shift the column) and the cell shows `▲ 2m` / `● 12s` / `✓ 30s` for a live agent entry, a dim age (`3h` / `2d`) when there is no tmux window (last user visit, else directory birth/mtime), and nothing when there is a window with no pending agent state — same "nothing pending" meaning as a tab with no badge. The primary checkout's label is the fixed token `primary` (so the row reads `primary [master]` / `primary [main]`), matching linked rows' `<worktree-slug> [branch]` shape and the catalog/`kind` vocabulary — it is no longer the branch name repeated as the label. The visit/sort clock is user interact + access ledger + dir birth/mtime — **not** agent hooks (hooks only feed the live ▲/●/✓ badges). The old `(new)` window hint and dimmed `last ✓` archive form were dropped; see [`agent-attention.md`](./agent-attention.md). Glyph vocabulary for live attention matches `Alt+/` on purpose; the tab strip is the one surface that drops the glyph for a color block. The dim runs restore with the background-preserving SGR so the selected-row bar stays continuous.
-- Copy and paste are intentionally split by layer: tmux owns pane-local text selection and copy, while WezTerm owns the smart system clipboard paste path.
-- tmux explicitly uses `set-clipboard external`, so copying from tmux copy-mode writes to the system clipboard through OSC 52.
-- Outside tmux copy-mode, plain left clicks always `select-pane`. When `alternate_on` or `mouse_any_flag` is set, the same click is also `send-keys -M` so mouse-aware TUIs (Grok follow ▼, Vim `mouse=a`, …) receive it — stock tmux does this via `mouse_any_flag`; an older select-pane-only bind made Grok's ▼ look dead while a macOS box without that override still worked.
-- Outside tmux copy-mode, plain left drag does not start any selection path. `Shift+drag` starts tmux pane-local selection in normal (non-alternate) panes; when the pane is on the alternate screen (vim and similar), `Shift+drag` is forwarded to the application so selection stays in one layer instead of jumping into copy-mode.
-- Wheel scrolling may move tmux into its copy-mode-backed scrollback state, and tmux selects the pane under the mouse before entering that state.
-- Copy-mode entry and exit via directional inputs follow a single symmetric rule: the first press at a boundary only switches mode without scrolling. Upward keys (`PageUp`, `Shift+Up`, wheel-up) entering from the live prompt do not jump, and downward inputs (`PageDown`, `Shift+Down`, wheel-down) at the live bottom exit copy-mode on a single press rather than auto-exiting mid-scroll.
-- While a pane is in copy-mode, a live PTY flush runs automatically every `@copy_mode_auto_refresh_interval_ms` milliseconds (default `1000`) so streaming agent output is periodically flushed into the backing grid without leaving copy-mode. The command is **dual-track**: tmux 3.7 uses `refresh-from-pane`; tmux 3.8+ uses `refresh-now` (upstream replaced the old name — CHANGES / issue 5165). `tmux.conf` and `tmux-copy-mode-auto-refresh.sh` probe the binary so both versions keep working across the upgrade. The automatic loop refreshes while copy-mode is within `@copy_mode_auto_refresh_prefetch_screens` screens of the live bottom (default `3`), like a bottom-side prefetch window; farther back, it pauses so older viewport positions do not jump forward as new output pushes history past `history-limit`. It also pauses when `history_size` is within `@copy_mode_auto_refresh_history_guard_lines` lines of `history-limit` (default `200`). Because the refresh clears tmux's active selection, automatic refresh pauses while `selection_present=1`; manual `r` also skips refresh during an active selection. The loop also pauses while `@wezterm_popup_active=1` (boolean, set by `scripts/runtime/tmux-display-popup.sh` for the overlay lifetime): refreshing the underlying grid during a popup races tmux's client composite and garbles double-width CJK cells into the overlay. The flag is **server-global** — one reminder popup pauses auto-refresh on every pane for a few seconds (intentional, cheap). Concurrent popups are not refcounted; last closer clears. A hard-killed wrapper can leave the flag stuck (`tmux set -gu @wezterm_popup_active` clears it). Set `@copy_mode_auto_refresh` to `0` to disable the loop.
-- Runtime popup opens must go through `scripts/runtime/tmux-display-popup.sh` (not bare `tmux display-popup`, except `-C` close). That is a cooperative contract enforced by `scripts/dev/check-display-popup-guard.sh`. Separate from this: command palette still uses its own `popup-open.flag` for the WezTerm second-press toggle — different reader, different lifecycle. Legacy popup chrome keeps a solid fill in `tmux.conf`, so empty overlay cells never show the underlying pane through.
-- The `WheelUpPane` guard is `alternate_on || pane_in_mode` and intentionally omits `mouse_any_flag`. TUIs that enable mouse tracking but do not implement wheel scrolling (notably `claude-cli` and similar AI CLIs) would otherwise silently swallow the wheel. The trade-off is that `alternate_on=0` TUIs such as `fzf` or `lazygit` also yield their wheel handling to tmux scrollback inside a tmux pane.
-- Releasing the mouse after a drag does not auto-copy or auto-cancel.
-- `Ctrl+c` is uniform inside tmux copy-mode: when a selection is present it copies without leaving copy-mode; without a selection it cancels copy-mode.
-- This config does not expose a normal WezTerm cross-pane drag-selection path by default; terminal-wide selection is still available when you hold `SUPER`.
-- `Ctrl+c` first checks for a WezTerm terminal selection and copies it if one exists; otherwise it sends a normal terminal `Ctrl+c`.
-- tmux emits terminal focus-in and focus-out events to applications, which helps mouse-aware TUIs recover cleanly when the WezTerm window regains focus.
-- Pane and status backgrounds use `bg=default` in `tmux.conf`, so WezTerm and Windows Terminal each provide their own canvas. The active pane is marked by its border, not a body tint. Explicit `bg=<hex>` would hide terminal transparency. Full model: [`appearance-presets.md`](./appearance-presets.md).
-- ANSI 256-color index 255 is remapped to `#dedcd0` via `colors.indexed` in `wezterm-x/lua/ui.lua` (sourced from `palette.indexed` in `constants.lua`). Claude Code's classic (scrollback) renderer paints user-message backgrounds with `\e[48;5;255m`, and the default xterm value (`#eeeeee`) is too close to the cream pane background to read clearly. The remap stays as a palette safety net; with the standing `tui: fullscreen` setting the `userMessageBackground` theme token also applies. Fullscreen + wheel feel: [Claude Code in tmux](#claude-code-in-tmux).
-- Managed agent panes show a single dim-cyan `Loading <agent> ...` line while the agent boots, printed by `scripts/runtime/agent-launcher.sh` right before it execs the CLI. The agent's first paint clears the screen, so the cue is only visible while it's actually useful — covering the multi-second `claude --continue` / `codex resume --last` session-load window where the pane would otherwise stay blank. The shell-chain forks before the launcher (~130ms, dominated by `zsh -ilc` to inherit the interactive PATH) are intentionally kept: the post-agent fallback shell (Ctrl+D / agent crash) execs the same login shell on the same tty, so it pays the equivalent zshrc cost regardless — splitting the env across `~/.zshrc` and `~/.config/shell-env.d/` to shave that 130ms would desync interactive-shell behavior for no perceptual win. Disable the cue with `WEZTERM_NO_LOADING_BANNER=1`.
-
+- A managed Agent pane exits through its wrapper or the `pane-died` hook.
+  The wrapper releases secondary resume state; `pane-exit-keep.sh` restores a
+  login shell in a manually managed pane. Web-created Agent panes close on exit.
+- tmux copy-mode writes to the system clipboard through OSC 52. Mouse-aware
+  alternate-screen apps receive clicks and scrolls; `Shift+drag` selects
+  inside a normal tmux pane.
+- Copy-mode refresh pauses during a selection or popup and resumes when those
+  surfaces close. The live refresh uses `refresh-from-pane` on tmux 3.7 and
+  `refresh-now` on tmux 3.8+.
+- Pane and window backgrounds use `bg=default`, inheriting the selected
+  terminal emulator's theme. See [Appearance presets](./appearance-presets.md).
 ## Vim in tmux
 
 Terminal Vim inside this stack is a frequent source of “scroll jitter” reports. Most of them are **not** a tmux↔Vim incompatibility; they are Vim display/scroll semantics amplified by long lines and by which layer owns `Shift+drag`. Repo-side mouse policy lives in `tmux.conf`; editor options live in the user’s `~/.vim/vimrc` (template: [`wezterm-x/local.example/vimrc.recommended`](../wezterm-x/local.example/vimrc.recommended)). Install notes for Vim 9.2+: [`setup.md`](./setup.md#vim-92-optional).
@@ -83,21 +57,13 @@ tmux list-keys -T root | grep S-MouseDrag1Pane
 
 ## Agent Attention
 
-The agent-attention pipeline (state file, hook install, transitions, rendering, focus-based auto-ack, Codex integration) remains host infrastructure; terminal attention shortcuts and the `Alt+/` picker are retired in favor of the Web console. Details live in [`agent-attention.md`](./agent-attention.md).
-
-In tmux UI terms what shows up here is: a per-tab badge (an unfocused tab filled amber / blue / green for waiting / running / done; the focused tab keeps its own colors — priority is focused > status > hover > inactive. Focus / waiting / done / running hexes are Tailwind-first (`cyan-500`, `amber-200`, `green-200`, `sky-200`) — see the palette policy in [`agent-attention.md`](./agent-attention.md). Recoloring adds no width, so the strip never re-flows when a status appears or clears) and the right-status `▲ N waiting  ✓ N done  ● N running` counter, both rendered by `wezterm-x/lua/attention.lua` from the shared state file. The tab badge stays color-only because the tab strip is dense and one status per tab needs no shape cue; the right-status counter and the `Alt+/` picker keep a per-status glyph because they list several statuses side by side, where color alone would not separate them. The glyphs are monochrome 1-cell text code points rather than color emoji (swapped 2026-08-19): the rest of the bar is typographic (`CDP·…`, `D·151G`, `M·88%`) and the emoji set read as a foreign body next to it. The counter slot is reserved even at zero so the bar width stays stable.
-
-## Status Lines
-
-- tmux shows one line with the current window name. A worktree command or chord
-  can temporarily replace it with progress or a waiting hint.
-- Web reads Git and worktree state directly. The tmux status line no longer
-  computes Git, Node, or WakaTime summaries.
-- The status foreground and background inherit the selected terminal theme.
-
+Provider hooks write `attention.json`; Web and relay render and act on that
+state. tmux only reports pane focus and lifecycle changes. There is no tmux
+attention picker, status badge, or attention shortcut. See
+[Agent Attention](./agent-attention.md).
 ## Layout heal (fix-layout)
 
-Use this section when a managed tab **looks** wrongly sized (uneven panes, content not filling the WezTerm window, status “eating” height) even after `Ctrl+k r` / palette **Session: Fix layout**. Do not stop at `list-panes` widths alone — the standing failure mode is a **stale tmux client size** behind a correctly resized PTY.
+Use this section when a tmux client looks wrongly sized after terminal resize or reconnect. Run `scripts/runtime/tmux-fix-layout.sh` from the affected client. Do not stop at `list-panes` widths alone: a stale tmux client size can sit behind a correctly resized PTY.
 
 ### What fix-layout does
 
@@ -119,23 +85,22 @@ Script: `scripts/runtime/tmux-fix-layout.sh` (helpers in `tmux-fix-layout-lib.sh
    client yet`. Formats now use `$'...\t...'`.
 2. **Rebalance only existing splits** when invoked; never create a missing
    secondary pane.
-3. **Status clamp** — restore the one-line status if an older session still has more rows.
+3. Refresh attached clients after rebalancing. The status bar stays off.
 
-Triggers: manual `Ctrl+k r` / palette `Session: Fix layout` only.
+Trigger: explicit operator command only.
 
 ### Symptom → check → action
 
 | What you see | First measurement | Likely cause | Action |
 | --- | --- | --- | --- |
-| Left/right look ~40/60 or whole tab smaller than sibling tabs | `stty size < $TTY` (or TIOCGWINSZ) **≠** `tmux list-clients … #{client_width}x#{client_height}` | PTY grew; attach client stale. `refresh-client -S` alone often **no-ops** | `Ctrl+k r` (now SIGWINCHes); or `kill -WINCH $(pgrep -t ${TTY#/dev/} -f 'tmux attach')` then fix-layout |
+| Left/right look ~40/60 or whole tab smaller than sibling tabs | `stty size < $TTY` (or TIOCGWINSZ) **≠** `tmux list-clients … #{client_width}x#{client_height}` | PTY grew; attach client stale | Run `tmux-fix-layout.sh` from that client |
 | `list-panes` already ~equal (`85\|84`) but GUI unchanged | Same PTY vs client mismatch | False “already healthy” read — pane ratios are relative to a **too-small** window | Fix client size first; equal panes on a 170-col grid still look wrong on a 213-col WezTerm |
-| Status feels too tall | `tmux show -t $SESS status` | A session retained a multi-line setting | `Ctrl+k r` restores one line |
 | Uneven panes, PTY == client | `list-panes` widths differ by ≫1 | Split dragged / not rebalanced | `even-horizontal` via fix-layout |
 
 ### Operator triage (copy/paste)
 
 ```bash
-SESS=wezterm_work_<repo>_<hash>   # from status / list-clients
+SESS=wezterm_work_<repo>_<hash>   # from list-sessions / list-clients
 TTY=$(tmux list-clients -t "$SESS" -F '#{client_tty}')
 echo "pty=$(python3 -c "import fcntl,termios,struct; fd=open('$TTY','rb'); r,c,x,y=struct.unpack('HHHH',fcntl.ioctl(fd,termios.TIOCGWINSZ,bytes(8))); print(f'{c}x{r}')")"
 tmux list-clients -t "$SESS" -F 'client=#{client_width}x#{client_height}'
@@ -150,9 +115,7 @@ Regression coverage: `tests/hook-units/test_tmux_fix_layout.sh`, `test_tmux_fix_
 ## Notes
 
 - `default` is not managed by `workspaces.lua`; it remains WezTerm's built-in workspace even though `hybrid-wsl` now boots its WSL tabs through a lightweight tmux session.
-- `Alt+p` uses WezTerm's built-in relative workspace switching, so it includes `default`.
 - Worktree switching stays inside one repo-family tmux session and updates the active tmux window instead of spawning more top-level WezTerm tabs.
-- The one-line tmux status is rendered from tmux window metadata and temporary operation hints. It does not spawn a refresh script on pane changes or on the status draw path.
 
 ## Claude Code in tmux
 
@@ -298,7 +261,7 @@ Upstream feedback: include the “`2J` always fires under multiplexer, but clien
 | Detached `tmux select-pane` as automated bounce | No attached client → FocusIn often never delivered; use CSI inject or interactive WezTerm `Alt+o` |
 | Live process still flashing after installing the wrapper | (1) Wrapper only under `~/.local/bin` while `~/.zshrc` prepends `~/.grok/bin` — run `--install` so `~/.grok/bin/grok` is the wrapper. (2) Already-running process keeps the old stdin path until exit/`--resume`. Confirm tree is `python3 → grok.real`, not `zsh →` ELF `grok`. |
 | Still flashes right after resume | `scripts/runtime/grok-with-focus-filter.sh --check` (or `type -a grok`) — if the first hit is a real ELF / downloads symlink under `~/.grok/bin/grok`, re-run `--install` (almost always after `grok update`). |
-| “I only use Alt+g / agent-launcher, why does a shell `grok` still flash?” | Different entry points. Managed panes call the wrapper by absolute path; a direct interactive `grok` follows login PATH and hits whatever `~/.grok/bin/grok` currently is. Fix PATH install, do not assume launcher health implies shell health. Incident 2026-09-04: update left `~/.grok/bin/grok → downloads/grok-1.0.13-…` while `~/.local/bin/grok` still pointed at the wrapper. |
+| “Managed Grok looks fine, why does a shell `grok` still flash?” | Managed panes call the wrapper by absolute path; a direct interactive `grok` follows login PATH and hits whatever `~/.grok/bin/grok` currently is. Fix PATH install, do not assume launcher health implies shell health. Incident 2026-09-04: update left `~/.grok/bin/grok → downloads/grok-1.0.13-…` while `~/.local/bin/grok` still pointed at the wrapper. |
 
 ### Local fix (focus-filter)
 
@@ -323,7 +286,7 @@ grok --version        # still prints Grok version via grok.real
 - Opt out one run: `GROK_FOCUS_FILTER=0 grok …`
 - Override binary: `GROK_REAL_BIN=/path/to/grok`
 - After install (and after every `grok update`, which overwrites `~/.grok/bin/grok`), **exit and `--resume`** any live Grok. Confirm the new process is `python3 → grok.real`, not `zsh → grok` with exe `~/.grok/bin/grok` as a plain ELF.
-- **Managed launch:** `scripts/runtime/agent-launcher.sh grok` execs the wrapper by absolute path (`$repo/scripts/runtime/grok-with-focus-filter.sh`), so workspace / Alt+g / refresh panes stay filtered even when login PATH is broken. That does **not** replace `--install` for interactive `grok`.
+- **Managed launch:** `scripts/runtime/agent-launcher.sh grok` execs the wrapper by absolute path (`$repo/scripts/runtime/grok-with-focus-filter.sh`), so Web-launched panes stay filtered even when login PATH is broken. That does **not** replace `--install` for interactive `grok`.
 
 ### Standing ops (after `grok update`)
 
@@ -347,7 +310,7 @@ scripts/runtime/grok-with-focus-filter.sh --install   # or --ensure
 hash -r
 scripts/runtime/grok-with-focus-filter.sh --check
 
-# 3) Exit / reopen every live Grok pane (Alt+g / --continue / shell `grok`)
+# 3) Exit / reopen every live Grok pane (Web / --continue / shell `grok`)
 
 # 4) Spot-check process tree in a flashing pane:
 #    expect: python3 …/grok-focus-filter.py -- …/grok.real …

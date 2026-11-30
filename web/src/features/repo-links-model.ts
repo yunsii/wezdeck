@@ -43,8 +43,8 @@ export function isSafeExternalUrl(raw: string): boolean {
 }
 
 /**
- * Filter links by query across title, URL, source and type — mirrors
- * `native/picker/cmd_links.go` refilter. Drops unsafe URLs defensively.
+ * Filter host-provided links by title, URL, source and type while dropping
+ * unsafe URLs.
  */
 export function filterRepoLinks(
   links: Array<RepoLink>,

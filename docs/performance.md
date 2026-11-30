@@ -28,10 +28,11 @@ future regressions surface immediately.
 
 ## File catalogue
 
-### Hot-path production code
+### Retired attention-popup code
 
-The path a single Alt+/ press traverses, in order, with each owner's
-performance contract.
+The historical path a single Alt+/ press traversed, in order, with each
+owner's performance contract. The terminal picker files listed below have
+since been removed.
 
 | File | Role | Perf-relevant property |
 |---|---|---|
@@ -51,7 +52,7 @@ performance contract.
 | `scripts/runtime/tmux-attention/render.sh` | Shared bash frame renderer (used by menu pre-paint + bash attention picker live re-render) | Single ANSI-positioned string, single `printf` flush |
 | `scripts/runtime/tmux-worktree/render.sh` | Shared bash frame renderer for the worktree popup (menu pre-paint + bash picker re-render) | Same single-flush invariant |
 
-### Build / sync infrastructure
+### Retired picker build / sync infrastructure
 
 | File | Role |
 |---|---|
@@ -60,12 +61,10 @@ performance contract.
 | `skills/wezdeck-runtime-ops/scripts/sync-runtime.sh` | Added `step=build-picker` between `render-tmux-bindings` and `copy-source` |
 | `.gitignore` | Excludes `native/picker/bin/` (build artifact) |
 
-### Diagnostic UI (temporary, slated for removal)
+### Retired diagnostic UI
 
-Historical dual-path diagnostics. Product path is Go-only now; bash
-pickers are emergency-only (`WEZTERM_ALLOW_BASH_PICKER=1`). Drop these
-surfaces once no one needs the escape hatch (see
-[`picker-release.md#install-path`](./picker-release.md#install-path)).
+Historical dual-path diagnostics. Neither picker is part of the current
+terminal runtime.
 
 | Surface | Purpose |
 |---|---|

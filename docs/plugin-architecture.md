@@ -34,7 +34,7 @@ Before this, one capability was smeared across layers with no shared shape:
   habit providers, adversarial-review providers, openclaw, session-bridge).
 - Four plugin-ish registries already existed, each with its own convention:
   `host/feature_registry.lua`, `habit_report/providers`,
-  `adversarial-review/lib/providers`, `commands/manifest.json`.
+  `adversarial-review/lib/providers`.
 
 ## Core decision: the contract is files and processes
 
@@ -61,10 +61,8 @@ relative path (`../../../scripts/runtime/wsl-disk-guard.sh`) when the script
 has other callers; a self-contained capability keeps its scripts in
 `bin/` (see `contrib/plugins/oppo-remote`).
 
-The WezTerm status tick runs every 250 ms and must not scan directories or
-parse manifests, so `sync-runtime` **compiles** the enabled plugins into a
-generated registry — the same pattern as `render-tmux-bindings.sh` →
-`chord-bindings.generated.conf`.
+The Web and host runtime use a compiled plugin registry so request paths do
+not scan plugin directories at runtime.
 
 ```text
 wezterm-x/plugins/<id>   contrib/plugins/<id>   ~/.config/wezdeck/plugins/<id>
@@ -169,7 +167,6 @@ would have to be true before it moves. Tracked in
 | **Windows helper request domains** (clipboard, IME sampling, VS Code, Chrome, WSL heal) | Compiled into `wezdeck-runtime.exe` (`*RequestHandler.cs`, `ImeStateSampler.cs`, `WslHealWatcher*.cs`). Runtime-loading C# is costly and the helper lifecycle is the most fragile part of the stack (§26). | A capability needs to ship without a helper release; then add a generic "exec" request domain rather than C# plugins. |
 | **IME badge** (`中` / `英` / `EN`) | Not a standalone producer: `ImeStateSampler` inside the helper writes `ime_mode` into the helper's `state.env`, and Lua reads it through the host feature layer (`host:feature('ime_state')`, rendered in `titles.lua`). It is **not** tied to key handling. A badge-only plugin is possible; the plugin contract just has no "fed by the helper" producer kind yet. | `producer` gains a `helper` kind (badge reads the helper's state via an SDK call), then the badge moves; sampling stays in the helper. |
 | **Browser slot badge** (`Ego·…` / `CDP·…`) | One config block (`constants.browser_agent` / `chrome_debug_browser`) is shared by the badge, the `Alt+b` / `Alt+Shift+b` actions (`ui/actions.lua`, 4 call sites), link-open publishing, and the helper's Chrome auto-start args (`host/runtime_helper.lua`). Moving only the badge would split one capability's config in two. | The whole browser capability (actions, link-open, backend switch, badge) moves together — which first needs plugin-contributed actions (next row). |
-| **Hotkeys** | `wezterm-x/commands/manifest.json` is the single source for every binding (AGENTS.md hard rule); WezTerm keys and tmux chords are generated from it. A plugin cannot declare its own binding today — binding a plugin CLI is a manual manifest edit. | Plugins contribute `commands` that `render-plugins.sh` merges into the manifest render with namespaced ids and a key-conflict check; the manifest stays the one place bindings resolve. |
 | **Agent launch** | Every `claude` / `codex` / `grok` launch terminates at `scripts/runtime/agent-launcher.sh <profile>` (AGENTS.md hard rule: one env-loading site); launch / resume argv lives in `config/worktree-task.env` and `managed_cli.lua`. `agent` plugins only cover provider discovery for review and habit reports, so a new agent CLI still needs a launcher profile edit. | `agent` gains a `launch` contribution that the launcher reads (still the single launch site), replacing the per-CLI `*_RESUME_COMMAND` keys. |
 
 ## Agent providers

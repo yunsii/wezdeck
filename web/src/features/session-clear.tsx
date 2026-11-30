@@ -1,4 +1,4 @@
-// "Mark as read" — wezdeck's Ctrl+X in the Alt+/ picker: archive one live
+// "Mark as read": archive one live
 // attention entry (host `clear`, remote_clear.go → attention-jump.sh
 // --forget) so a stuck ● / ▲ / ✓ stops counting. On the phone: swipe a
 // session row left; with a keyboard / pointer: the button in 会话信息.
@@ -184,7 +184,6 @@ export function ClearButton({
         type="button"
         data-write
         disabled={busy || done}
-        title={t`Same as Ctrl+X in the Alt+/ picker`}
         onClick={() => void clear(id).then(setDone)}
         className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-brand-edge px-3 text-body font-medium disabled:opacity-40"
       >

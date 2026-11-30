@@ -600,7 +600,7 @@ provider_launch() {
 
   # Tag primary pane so Ctrl+n (@agent_pane_match) sees through the
   # resume wrapper's pane_current_command=sh/node leaf. Mirrors
-  # open-project-session / tmux-reset / tmux-worktree-open tagging.
+  # open-project-session / tmux-reset tagging.
   primary_pane_id="$(tmux list-panes -t "$window_id" -F '#{pane_id}' 2>/dev/null | head -n 1 || true)"
   if [[ -n "$primary_pane_id" ]]; then
     if [[ "${WEZDECK_WEB_AGENT_PANE:-0}" == "1" ]]; then

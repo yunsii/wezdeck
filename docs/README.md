@@ -19,9 +19,9 @@ Use this doc when you need the shortest possible map of the repository docs.
   Read [`workspaces.md`](./workspaces.md).
 - Shortcut reference:
   Read [`keybindings.md`](./keybindings.md).
-- Tabs, status lines, and selection behavior:
+- Terminal panes, copy-mode, and TUI behavior:
   Read [`tmux-ui.md`](./tmux-ui.md).
-- Agent-attention pipeline (Claude / Codex hooks, state file, badges, `Alt+j` / `Alt+k` / `Alt+l` / `Alt+/`):
+- Agent-attention pipeline (Claude / Codex hooks, state file, Web badges):
   Read [`agent-attention.md`](./agent-attention.md).
 - Window appearance presets (`opaque` / `frosted`), transparency / frosted-glass:
   Read [`appearance-presets.md`](./appearance-presets.md).
@@ -33,9 +33,7 @@ Use this doc when you need the shortest possible map of the repository docs.
   Read [`mobile-access.md`](./mobile-access.md).
 - Cutting a Windows wezdeck-runtime release, updating `release-manifest.json`, side-loading the release zip:
   Read [`wezdeck-runtime-release.md`](./wezdeck-runtime-release.md).
-- Cutting a Go picker release or install-source toggle (`WEZTERM_PICKER_INSTALL_SOURCE`):
-  Read [`picker-release.md`](./picker-release.md).
-- Logs, diagnostics, smoke tests, latency / hotkey counters:
+- Logs, diagnostics, smoke tests and latency counters:
   Read [`diagnostics.md`](./diagnostics.md).
 - Day-loop reconstruction (`workflow-timeline.sh`) or personal habit /
   intensity metrics (`habit-report.sh` / skill `habit-weekly`):

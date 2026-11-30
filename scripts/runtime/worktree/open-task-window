@@ -162,18 +162,6 @@ runtime_log_info worktree "dispatching to worktree-task launch" \
   "parallel_of=$WT_PLAN_PARALLEL_OF" \
   "described=$([[ -n "$description" ]] && echo 1 || echo 0)" "profile=${selected_profile:-<inherit>}"
 
-# Immediate feedback so the user sees the chord registered before any
-# slow git/fetch work starts. Each downstream stage will replace this
-# message in the same status-line slot. No-op outside tmux.
-if [[ -n "${TMUX:-}" ]]; then
-  tmux_session="$(tmux display-message -p '#{session_name}' 2>/dev/null || true)"
-  if [[ -n "$tmux_session" ]]; then
-    tmux set-option -q -t "$tmux_session" '@tmux_status_override_line_0' \
-      "[worktree-task] preparing $task_slug…" 2>/dev/null || true
-    tmux refresh-client -S 2>/dev/null || true
-  fi
-fi
-
 launch_args=(
   launch
   --title "$WT_PLAN_NAME"

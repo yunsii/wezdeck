@@ -78,8 +78,9 @@ Three layers share one idea: **if you cannot see it, you cannot improve it.**
 
 ### Web attention and host health
 
-Web shows Agent waiting / done / running states and host health. WezTerm only
-provides terminal windows and theme; tmux retains its own status line.
+Web shows Agent waiting / done / running states and host health. Terminal
+emulators provide windows and theme; tmux keeps panes and sessions without a
+status bar or custom business shortcuts.
 
 ### Structured logs + latency (why did it feel sticky?)
 
@@ -123,8 +124,8 @@ Full architecture, ownership boundaries, and the WSL ⇄ Windows channels: [`doc
 | **tmux** | ≥ 3.7 (recommend **3.8**) | DEC sync 3.6+; copy-mode live refresh 3.7+ (`refresh-from-pane`) / 3.8+ (`refresh-now`). Prefer OS/brew when ≥ 3.7; user-prefix `~/.local` only if distro is older (e.g. Ubuntu apt 3.4). Upgrade: `install-tmux-user.sh --force 3.8`. [Install](docs/tmux-install.md) · [Why](docs/ime-flicker-and-sync-output.md) |
 | **lua5.4** | recommended | Powers the sync precheck; missing → precheck skipped with a warning |
 | **jq** | recommended | Agent-attention writer & focus path; missing → degraded labels |
-| **go ≥ 1.21** | optional | For maintainers of `native/picker/`. End users get a sha256-pinned prebuilt tarball via the release fetcher |
-| **python3** | required for Windows Terminal theme | Also used by habit / timeline projectors and WakaTime status |
+| **go ≥ 1.21** | optional | For maintainers building the WSL relay locally |
+| **python3** | required for Windows Terminal theme | Also used by habit and timeline projectors |
 
 Supported runtime modes: `hybrid-wsl` (Windows Runtime + WSL/tmux, with WezTerm or Windows Terminal on demand) and `posix-local` (Linux / macOS local terminal).
 
@@ -164,7 +165,7 @@ Full setup walkthrough: [`docs/setup.md`](docs/setup.md) · [Remote access](docs
 - [Architecture](docs/architecture.md) · [Performance](docs/performance.md) · [IME & sync output](docs/ime-flicker-and-sync-output.md) · [Dev-env troubleshooting](docs/development-environment-troubleshooting.md)
 
 **Releases**
-- [WezDeck Runtime](docs/wezdeck-runtime-release.md) · [Picker](docs/picker-release.md)
+- [WezDeck Runtime](docs/wezdeck-runtime-release.md)
 
 Docs map: [`docs/README.md`](docs/README.md). Agent rules: [`AGENTS.md`](AGENTS.md). Reusable user-level profiles: [`agent-profiles/`](agent-profiles/). Chinese twin: [`README.zh-CN.md`](README.zh-CN.md) — keep in structural sync (repo-hygiene L0 checks heading outline, relative links, fences/tables, and durable tokens).
 

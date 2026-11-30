@@ -1,5 +1,5 @@
-// 重启会话 / 新开会话 in the header's 会话操作 Sheet: the desk's F5 and
-// Ctrl+Shift+n for this session's own pane (relay `session.restart`,
+// 重启会话 / 新开会话 in the header's 会话操作 Sheet for this session's
+// own pane (relay `session.restart`,
 // native/wezdeck-wsl/session_restart.go → scripts/runtime/session-restart.sh).
 // Both ask first, in place — the pair turns into what it will do plus
 // 确认 / 取消 (focus on 确认, Esc cancels); a browser confirm() dialog read
@@ -77,8 +77,8 @@ export function RestartActions({
           {asking === 'new'
             ? t`Start a new conversation in the current agent without restarting its process. The current conversation stays available in Switch conversation.`
             : fresh
-              ? t`End this agent process and start a blank conversation in the same pane (the desk's Ctrl+Shift+n). The current conversation stays available in Switch conversation.`
-              : t`Restart this session's pane on the computer; the agent resumes this conversation (the desk's F5).`}
+              ? t`End this agent process and start a blank conversation in the same pane. The current conversation stays available in Switch conversation.`
+              : t`Restart this session's pane on the computer; the agent resumes this conversation.`}
         </p>
         <div className="grid grid-cols-2 gap-2">
           <Button
@@ -156,7 +156,7 @@ export function RestartActions({
         disabled={disabled}
         data-restart="resume"
         aria-keyshortcuts="Alt+R Alt+F5"
-        title={t`Restart the agent in this pane (Alt+R or Alt+F5 on web, F5 at the desk)`}
+        title={t`Restart the agent in this pane (Alt+R or Alt+F5)`}
         onClick={() => setAsking('resume')}
         className={action}
       >

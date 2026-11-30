@@ -110,9 +110,8 @@ tmux_worktree_find_window() {
 # in $session_name whose panes all live inside the repo identified by
 # $repo_common_dir.
 #
-# Why: callers that need to look up an existing window for many candidate
-# worktree roots (the popup prefetch loop in tmux-worktree-menu.sh) would
-# otherwise call `tmux_worktree_find_window` once per candidate, and each
+# Why: callers looking up windows for many worktree roots would otherwise
+# call `tmux_worktree_find_window` once per candidate, and each
 # call re-walks every window/pane in the session and re-runs git resolution
 # per pane. This helper does the walk + git resolution once per session,
 # deduplicating by pane path so each unique path only spawns git once.

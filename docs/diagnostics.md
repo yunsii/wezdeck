@@ -246,54 +246,12 @@ Three small artifacts under `$WEZTERM_RUNTIME_STATE_DIR` (i.e. `%LOCALAPPDATA%\w
 - The helper installer prints and records its chosen source as `install_source=local|release`, and writes the last installed release metadata to `%LOCALAPPDATA%\wezterm-runtime\bin\helper-install-state.json`.
 - Release installs also report `release_archive_source`, `release_archive_path`, and `release_download_url` so you can distinguish cache hits, manually preloaded archives, URL overrides, and direct manifest downloads.
 
-## Hotkey Usage Counter
+## Historical Hotkey Counts
 
-Aggregate press counts — no event log — for every WezTerm keymap entry and the tmux command-chord actions. The counter is meant for "do I press this often enough to deserve a better key" decisions, not forensics.
-
-- Storage: `~/.local/state/wezterm-runtime/state/hotkey-usage.json` (WSL ext4 via `WSL_HOTKEY_USAGE_FILE` in `wsl-runtime-paths-lib.sh`). Pure WSL bash writer + reader — not under `%LOCALAPPDATA%`. Single JSON file, no rotation.
-- File layout (versioned):
-
-```json
-{
-  "schema_version": 1,
-  "updated_at": "<ISO8601 UTC>",
-  "hotkeys": {
-    "<manifest.id>": {
-      "count": <int>,
-      "first_seen": "<ISO8601 UTC>",
-      "last_seen":  "<ISO8601 UTC>"
-    }
-  }
-}
-```
-
-- Writers (both take the same `<hotkey_id>` argument and share a file lock):
-  - tmux chord side: each `command-chord` binding in `tmux.conf` prefixes the action with `run-shell -b "bash .../hotkey-usage-bump.sh <id>"`.
-- Ids are the manifest entry ids from [`wezterm-x/commands/manifest.json`](../wezterm-x/commands/manifest.json). Every hotkey should be registered there (enforced by the rule in [`AGENTS.md`](../AGENTS.md)); ad-hoc ids that ever slip through render with label `(unregistered)` in the report, which is the signal to add the missing manifest entry.
-- Run [`scripts/dev/hotkey-usage-report.sh`](../scripts/dev/hotkey-usage-report.sh) for a sorted table (count, keys, id, label, first-seen, last-seen ages). `--json` dumps the raw counter, `--path` prints the resolved file path.
-- For **recent-day intensity** (per-day `Alt+l` / peers, group mix, densest hours) prefer [`scripts/dev/habit-report.sh`](../scripts/dev/habit-report.sh) — see [Habit report](#habit-report). The aggregate counter alone understates short-lived high-frequency ids.
-- Deleting the counter file is safe and resets all counts; the bump script recreates it on the next press.
-- The counter is aggregate-only. For **per-press audit** of WezTerm-layer bindings, look at `category="hotkey"` rows in `%LOCALAPPDATA%\wezterm-runtime\logs\wezterm.log` (filtered via `diagnostics.wezterm.categories` — keep `hotkey = true` when using an allowlist):
-
-  | message | Meaning |
-  |---|---|
-  | `pressed` | Keymap wrap entered — the binding fired (or at least reached Lua after any UI-thread queue) |
-  | `dispatched` | `perform_action` returned — `ok="1"` means no Lua error; `duration_ms` is wrap wall time |
-
-  Shared fields: `hotkey_id`, `workspace`, `pane_id`, `domain`. Nested action logs (for example `category="workspace" message="workspace open completed"`) carry the same `hotkey_id` when the open was driven by a hotkey wrap, so one grep correlates press → business logic:
-
-  ```bash
-  grep 'hotkey_id="workspace.switch-work"' \
-    /mnt/c/Users/*/AppData/Local/wezterm-runtime/logs/wezterm.log | tail
-  ```
-
-  How to read a "key did nothing" report:
-  1. **No `pressed`** — binding never reached Lua (IME swallow, wrong layer, focus elsewhere, or UI thread still blocked so the wrap has not run yet).
-  2. **`pressed` but no `dispatched`** — handler still running / crashed before return (`ok="0"` on a later dispatched row).
-  3. **`dispatched ok=1` but no matching action log** — wrap finished but the action was a no-op or lives outside logged code (built-in WezTerm action with no Lua side effect).
-  4. **Both hotkey rows + action log** — logic ran; if the UI still felt stuck, look at preceding `slow status tick` / `phase_*` rows.
-
-  tmux chord bumps do **not** emit these lines (the shell bump path has no pane context); only WezTerm keymap wraps do.
+The old aggregate `hotkey-usage.json` remains under the WSL runtime state for
+historical habit reports. Terminal business bindings and their counter writer
+have been retired; Web records its own interactions. No new terminal shortcut
+counts are expected.
 
 ## Habit report
 
@@ -454,7 +412,7 @@ constants so the helper picks up a new `configHash`.
 - For a repeatable live smoke test of the Windows runtime host, run [`scripts/dev/check-windows-runtime-host.sh`](../scripts/dev/check-windows-runtime-host.sh) from WSL.
 - The Windows host smoke test validates both text and image clipboard IPC, including the tracked [`copy-test.png`](../scripts/dev/windows-runtime-host/cases/fixtures/copy-test.png) fixture.
 - For the repo-local agent clipboard wrapper, run [`scripts/dev/check-agent-clipboard.sh`](../scripts/dev/check-agent-clipboard.sh) from WSL. It writes text through `scripts/runtime/agent-clipboard.sh`, reads it back through `resolve_for_paste`, then repeats the flow for the tracked image asset.
-- For dependency drift (wezterm / tmux / go) against upstream latest and the repo's declared floors (tmux 3.7 in `scripts/runtime/tmux-version-lib.sh`, go 1.21 in `native/picker/go.mod`; wezterm has no floor), run [`scripts/dev/check-deps-updates.sh`](../scripts/dev/check-deps-updates.sh) from WSL. Read-only; skips `go` when no `go` binary is on PATH; degrades to `offline?` when GitHub or `go.dev` are unreachable. Exits non-zero on floor violation or "update available". Also runs automatically as the last `sync-runtime.sh` step in advisory mode (`--advisory --no-color --timeout 4 --prefix '[sync] '`); set `WEZTERM_SYNC_SKIP_DEPS_CHECK=1` to skip it during sync.
+- For dependency drift (wezterm / tmux / go) against upstream latest and the repo's declared floors (tmux 3.7 in `scripts/runtime/tmux-version-lib.sh`, go 1.21 in `native/wezdeck-wsl/go.mod`; wezterm has no floor), run [`scripts/dev/check-deps-updates.sh`](../scripts/dev/check-deps-updates.sh) from WSL. Read-only; skips `go` when no `go` binary is on PATH; degrades to `offline?` when GitHub or `go.dev` are unreachable. Exits non-zero on floor violation or "update available". Also runs automatically during `sync-runtime.sh` in advisory mode (`--advisory --no-color --timeout 4 --prefix '[sync] '`); set `WEZTERM_SYNC_SKIP_DEPS_CHECK=1` to skip it during sync.
 - For a visual flash in the web console's split (switching sessions / tickets), run `scripts/dev/web-frame-probe.sh sessions|tickets` (ego, frame by frame): [`remote-access.md#testing-locally`](./remote-access.md#testing-locally).
 - For tmux reset regressions, prefer the isolated repo test suite:
 

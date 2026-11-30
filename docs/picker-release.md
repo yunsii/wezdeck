@@ -1,4 +1,8 @@
-# Picker Release Rollout
+# Picker Release Rollout (Retired)
+
+The terminal popup picker and its release pipeline were removed after Web
+took over session and worktree interactions. The instructions below are
+historical and must not be run against the current repository.
 
 Use this doc when you are publishing a new `native/picker/` release, updating the version-pinned `release-manifest.json`, or testing the release-install path locally. This is **maintainer flow**, not a daily-workflow path — most contributors never touch it.
 

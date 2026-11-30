@@ -30,7 +30,7 @@ while IFS= read -r line; do
   printf 'unguarded display-popup open: %s:%s:%s\n' "$file" "$lineno" "$text"
   violations=$((violations + 1))
 done < <(
-  grep -rn --include='*.sh' --include='create-prompt-popup' \
+  grep -rn --include='*.sh' \
     -E '^[[:space:]]*(exec[[:space:]]+)?tmux[[:space:]]+display-popup\b' \
     "$repo_root/scripts" 2>/dev/null || true
 )

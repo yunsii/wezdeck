@@ -157,7 +157,7 @@ func isLiveSessionCwd(target string) bool {
 	return false
 }
 
-// resolveVSCodeLinksBin matches scripts/runtime/links-menu.sh precedence:
+// resolveVSCodeLinksBin uses the managed binary before PATH:
 // VSCODE_LINKS_BIN → <repo>/native/vscode-links/bin/vscode-links → PATH.
 func resolveVSCodeLinksBin() string {
 	if envBin, ok := os.LookupEnv("VSCODE_LINKS_BIN"); ok {

@@ -36,7 +36,7 @@ scripts/runtime/worktree/worktree-task recycle -y --fresh-agent --task "describe
 
 `--fresh-agent` unpins typed resume and cold-respawns the worktree’s agent pane (`WEZDECK_FORCE_FRESH_SESSION=1`), so you do not need a manual `Ctrl+Shift+n` after the reset.
 
-Full semantics (fast path, optional `--require-delivered`, temp-branch prune and debug-file allowlist): [`workspaces.md` Workstations / Recycle](./workspaces.md#recycle-primary-or-workstation-round-reset). A workstation whose direction is done ends with `Ctrl+k g r` / `worktree-task reclaim`.
+Full semantics (fast path, optional `--require-delivered`, temp-branch prune and debug-file allowlist): [`workspaces.md` Workstations / Recycle](./workspaces.md#recycle-primary-or-workstation-round-reset). A workstation whose direction is done ends with Web reclaim or `worktree-task reclaim`.
 
 ### Manual / recovery
 
@@ -133,7 +133,6 @@ Most sync steps short-circuit when their inputs haven't changed since the last s
 | `node-runtime-check` | managed runtime resolves a working Node and reports whether it is still supplied by nvm | `WEZTERM_SYNC_SKIP_NODE_RUNTIME_CHECK=1` |
 | `deps-check` | log file mtime is from today's date | `WEZTERM_SYNC_FORCE_DEPS_CHECK=1` (or `WEZTERM_SYNC_SKIP_DEPS_CHECK=1` to skip entirely) |
 | `build-picker` | binary exists; no `.go` / `go.mod` / `go.sum` newer than the binary | (none — Go's own incremental cache covers the unusual case) |
-| `render-tmux-bindings` | rendered output already matches the would-be output byte-for-byte (write goes to a temp + cmp + mv on diff) | (none — content-based, not mtime-based) |
 
 Sync also runs `render-workspace-agent-map.sh` (no skip gate yet) so `wezterm-x/local/workspace-agent-map.tsv` stays aligned with workspace/item permission overrides in `local/workspaces.lua`. Its profile column is retained for compatibility but does not select an agent. Requires `lua5.4` on PATH. See [`workspaces.md`](./workspaces.md#agent-selection-layers).
 
@@ -147,7 +146,7 @@ Cutting a Windows wezdeck-runtime release, updating `release-manifest.json`, for
 
 - Current WezTerm versions watch the loaded config file and `require`-loaded Lua files automatically. Use `Ctrl+Shift+R` only to force a reload when needed.
 - `sync-runtime.sh` opportunistically reloads tmux when an accessible tmux server is already running.
-- During sync, [`scripts/dev/check-deps-updates.sh`](../scripts/dev/check-deps-updates.sh) is launched **detached** (`nohup ... &`) and **rate-limited to once per day** so the foreground sync never blocks on network calls. Output is written to `$WEZTERM_RUNTIME_STATE_DIR/logs/deps-check.log`; each sync prints either `[sync] deps-check running in background, log: <path>` (first run today) or `[sync] deps-check skipped (last run YYYY-MM-DD), log: <path>` (already ran). The script compares `wezterm` / `tmux` / `go` (installed vs upstream latest vs repo floor). For wezterm, hybrid-wsl tracks the **Windows nightly zip**: the row compares the installed build stamp (`YYYYMMDD-HHMMSS` from `wezterm --version`) with the `WezTerm-windows-nightly.zip` asset `updated_at` timestamp. The nightly release tag's `target_commitish` is logged as diagnostic context only because the rolling tag can point at stale commits and must not drive update status. The go row mirrors `native/picker/build.sh`'s discovery chain (PATH → `~/.local/go/bin/go` → `/usr/local/go/bin/go`) so a manual install under `~/.local/go` is recognized even when the sync shell didn't inherit the PATH addition. Offline upstreams degrade to `offline?`. Set `WEZTERM_SYNC_SKIP_DEPS_CHECK=1` to suppress the step entirely; set `WEZTERM_SYNC_FORCE_DEPS_CHECK=1` to bypass the daily gate and force a fresh run.
+- During sync, [`scripts/dev/check-deps-updates.sh`](../scripts/dev/check-deps-updates.sh) runs detached and at most once per day. It compares installed WezTerm, tmux and Go against upstream versions and repo floors; the Go path resolver checks PATH, `~/.local/go/bin/go` and `/usr/local/go/bin/go`. Offline upstreams degrade to `offline?`. Set `WEZTERM_SYNC_SKIP_DEPS_CHECK=1` to suppress it or `WEZTERM_SYNC_FORCE_DEPS_CHECK=1` to force a run.
 - When the table reports `update available`, the script prints a per-tool "what's new" block beneath the reminder. It prefers the project's own changelog — wezterm `docs/changelog.md` (Continuous/Nightly section, starting at the first `#### ` subsection so intro prose is skipped) and tmux `CHANGES` (the `CHANGES FROM <installed> TO ...` section). When the changelog is unreachable or its section is missing, it falls back to the upstream branch's recent commit titles via the GitHub commits API, filtering out routine entries (docs/ci/chore/dep-bumps/merges) so what surfaces is the recent feat/fix/perf signal. The go row stays as URL-only because release notes are too large to summarize meaningfully inline.
 - If you changed tmux styling or startup behavior and auto-reload was unavailable or not sufficient, run:
 

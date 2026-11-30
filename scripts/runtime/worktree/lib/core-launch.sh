@@ -139,7 +139,6 @@ wt_core_launch() {
         # Always branch off the upstream default branch's tip — insulates
         # new worktrees from the primary worktree's current checkout AND
         # from local divergence with origin.
-        wt_tmux_progress "[worktree-task] fetching origin…"
         if ! git -C "$WT_MAIN_WORKTREE_ROOT" fetch origin --quiet 2>/dev/null; then
           wt_die "fetch origin failed (network down or 'origin' remote missing)"
         fi
@@ -203,7 +202,6 @@ wt_core_launch() {
     runtime_log_info task "reusing existing worktree path" "worktree_path=$WT_WORKTREE_PATH" "branch_name=$WT_BRANCH_NAME"
   else
     worktree_created=1
-    wt_tmux_progress "[worktree-task] creating worktree $WT_TASK_SLUG…"
     if wt_git_branch_exists "$WT_MAIN_WORKTREE_ROOT" "$WT_BRANCH_NAME"; then
       git -C "$WT_MAIN_WORKTREE_ROOT" worktree add "$WT_WORKTREE_PATH" "$WT_BRANCH_NAME"
     else
@@ -229,11 +227,9 @@ wt_core_launch() {
       "branch_name=$WT_BRANCH_NAME" "chars=${#description}"
   fi
 
-  wt_tmux_progress "[worktree-task] $WT_TASK_SLUG ready, starting agent…"
   if wt_core_run_launch_provider; then
     :
   else
-    wt_tmux_progress ''
     wt_core_rollback_launch_failure "$worktree_created" "$branch_created"
     wt_die "provider launch failed: $WT_SELECTED_PROVIDER"
   fi
@@ -256,8 +252,6 @@ wt_core_launch() {
     "$WT_PROVIDER_RESULT_SESSION_NAME" \
     "$WT_PROVIDER_RESULT_WINDOW_ID"
 
-  wt_tmux_progress "[worktree-task] $WT_TASK_SLUG launched"
-  wt_tmux_progress_clear_after 1.5
 
   runtime_log_info task "launch completed" \
     "worktree_path=$WT_WORKTREE_PATH" \

@@ -25,6 +25,8 @@ exit 0
 EOF
 chmod +x "$TEST_ROOT/agent-new-into-pane.sh"
 export AGENT_NEW_INTO_PANE_SH="$TEST_ROOT/agent-new-into-pane.sh"
+printf '#!/usr/bin/env bash\nexit 0\n' >"$TEST_ROOT/codex-selector.sh"
+export CODEX_NEW_CURRENT_CHECKOUT_SH="$TEST_ROOT/codex-selector.sh"
 
 # Keep argv visible (no exec).
 keeper="$TEST_ROOT/keeper"

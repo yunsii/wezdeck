@@ -16,6 +16,8 @@ export WINDOWS_LOCALAPPDATA_WSL="$test_root/windows"
 export WINDOWS_USERPROFILE_WSL="$test_root/windows"
 export WEZDECK_WEZTERM_EXE=/bin/true
 export WEZDECK_TERMINAL_CLIENT_STATE="$test_root/selection.json"
+unset WEZDECK_TERMINAL_CLIENT
+printf '{"client":"wezterm"}\n' > "$WEZDECK_TERMINAL_CLIENT_STATE"
 python3 "$root/scripts/runtime/plugins_compile.py" --repo "$root" --external-dir '' \
   --local-config "$test_root/none.json" --out-dir "$test_root/plugins" --quiet
 jq '(.plugins[] | select(.id == "windows-terminal") | .terminal.settings) = null' \

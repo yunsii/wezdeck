@@ -303,12 +303,6 @@ prepare_runtime_subflow() {
     sync_trace "step=terminal-settings status=completed plugin=$TERMINAL_CLIENT"
   fi
 
-  if [[ -x "$REPO_ROOT/scripts/runtime/render-tmux-bindings.sh" ]]; then
-    "$REPO_ROOT/scripts/runtime/render-tmux-bindings.sh"
-    sync_trace "step=render-tmux-bindings status=completed"
-  fi
-
-
   if [[ -x "$REPO_ROOT/scripts/runtime/render-workspace-agent-map.sh" ]]; then
     "$REPO_ROOT/scripts/runtime/render-workspace-agent-map.sh"
     sync_trace "step=render-workspace-agent-map status=completed"
@@ -323,7 +317,9 @@ prepare_runtime_subflow() {
     --exclude=/repo-root.txt \
     --exclude=/repo-main-root.txt \
     --exclude=/repo-worktree-task.env \
+    --exclude=/tmux/chord-bindings.generated.conf \
     "$RUNTIME_SOURCE_DIR"/ "$TARGET_RUNTIME_DIR"/
+  rm -f -- "$TARGET_RUNTIME_DIR/tmux/chord-bindings.generated.conf"
   sync_trace "step=copy-runtime status=completed runtime_source=$RUNTIME_SOURCE_DIR"
 
   printf '%s\n' "$repo_root_path" > "$TARGET_RUNTIME_DIR/repo-root.txt"
@@ -344,27 +340,6 @@ prepare_runtime_subflow() {
 }
 
 prepare_native_subflow() {
-  # Build the static Go picker binary used by tmux popup menus. Popups are
-  # Go-only (bash pickers only behind WEZTERM_ALLOW_BASH_PICKER=1), so a
-  # missing binary is a hard sync failure — not a silent skip.
-  if [[ ! -x "$REPO_ROOT/native/picker/build.sh" ]]; then
-    sync_trace "step=build-picker status=missing-script"
-    printf 'sync: native/picker/build.sh missing or not executable\n' >&2
-    return 1
-  fi
-  if "$REPO_ROOT/native/picker/build.sh"; then
-    sync_trace "step=build-picker status=completed"
-  else
-    sync_trace "step=build-picker status=failed"
-    printf 'sync: build-picker failed — high-frequency popups require native/picker/bin/picker\n' >&2
-    return 1
-  fi
-  if [[ ! -x "$REPO_ROOT/native/picker/bin/picker" ]]; then
-    sync_trace "step=build-picker status=missing-binary"
-    printf 'sync: native/picker/bin/picker missing after build-picker\n' >&2
-    return 1
-  fi
-
   # Build wezdeck-wsl for the Windows Runtime ↔ Linux socket bridge.
   # Without it, GET /api/v1/wsl times out and every Linux-owned console
   # snapshot (workspaces / wakatime / worktree) degrades.
@@ -387,7 +362,11 @@ prepare_native_subflow() {
   fi
 
   if [[ -d "$NATIVE_SOURCE_DIR" ]]; then
-    rsync -a --delete "$NATIVE_SOURCE_DIR"/ "$TARGET_NATIVE_DIR"/
+    rsync -a --delete --exclude=/picker/ "$NATIVE_SOURCE_DIR"/ "$TARGET_NATIVE_DIR"/
+    if [[ -d "$TARGET_NATIVE_DIR/picker" && "$TARGET_NATIVE_DIR" != / ]]; then
+      rm -rf -- "$TARGET_NATIVE_DIR/picker"
+      sync_trace "step=retire-picker status=removed"
+    fi
     sync_trace "step=copy-native status=completed native_source=$NATIVE_SOURCE_DIR"
   fi
 }
@@ -410,9 +389,9 @@ run_runtime_native_flow() {
   fi
 
   # Two independent chains run in parallel:
-  #   runtime: render-tmux-bindings / workspace-agent-map
+  #   runtime: workspace-agent-map
   #            → rsync runtime → write metadata
-  #   native:  picker + wezdeck-wsl build → rsync native
+  #   native:  wezdeck-wsl build → rsync native
   # rsync writes incrementally to TARGET (no temp+rename publish step);
   # subsequent syncs only write changed files.
   prepare_runtime_subflow "$repo_root_path" &

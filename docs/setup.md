@@ -47,8 +47,8 @@ Check it with `scripts/dev/install-habit-snapshot.sh --check` and
 
   Puts the wrapper at `~/.grok/bin/grok` with the real binary at `grok.real` (required because Grok prepends `~/.grok/bin` in `~/.zshrc`). `wezdeck-env.env` sets `WEZDECK_REPO`; `grok()` then always calls the wrapper by absolute path. Each launch also quiet-ensures PATH, promotes newer downloads, and re-applies the GrokDay cream/`Color::Reset` theme patch — so after `grok update`, **new** interactive starts self-heal (no flash + active/inactive pane tint). Still **exit / `--resume` live Grok panes** (old stdin path / old ELF). Managed panes already use the absolute wrapper via `agent-launcher.sh`. Full cause / standing ops / repro: [`tmux-ui.md#grok-build-in-tmux`](./tmux-ui.md#grok-build-in-tmux).
 - `lua5.4` (or `lua5.3` / `lua`) **recommended** in the WSL/Linux side. Used by `wezdeck-runtime-ops`'s `lua-precheck` step (`skills/wezdeck-runtime-ops/scripts/lua-precheck.lua`) to dofile the synced `wezterm-x/lua/constants.lua` under a mocked `wezterm` module and assert that managed-launcher resolution still works (`default_profile` resolves, `default_resume_profile ≠ default_profile`, and the resume command contains a recognized sentinel — `--continue`, `resume`, or `agent-launcher.sh`). Without it, sync skips the precheck with a warning instead of failing — same surface that historically let `<base>-resume` vs `<base>_resume` mis-naming and unreachable WSL-path env files slip through to runtime. Install with `sudo apt install lua5.4` on Ubuntu/Debian.
-- `jq` **recommended** in the WSL/Linux side. Used by the agent-attention state writer (`scripts/runtime/attention-state-lib.sh`), the focus emit path (`scripts/runtime/tmux-focus-emit.sh`), and the hotkey-usage telemetry (`scripts/runtime/hotkey-usage-bump.sh`); also opportunistically by `scripts/runtime/agent-attention/adapters/*.sh` to extract stable session ids and readable reasons from hook payloads. Without it, attention hooks still write entries but key them to `pane:<WEZTERM_PANE>` with canned per-status labels, and the other call sites take their respective degraded paths. Install with `sudo apt install jq` on Ubuntu/Debian.
-- Node.js is used by the status line and several CLI tools. When migrating from nvm to fnm, install the desired version, set a stable default alias (`fnm default <version>`), and put a non-default fnm data root in `FNM_DIR` (under `~/.config/shell-env.d/` or `wezterm-x/local/shared.env`) if needed. Configure the interactive shell with `eval "$(fnm env --use-on-cd --shell zsh)"` (use the matching shell), then remove the old `nvm.sh` initialization after the fnm version and global CLIs are verified. The runtime resolver deliberately ignores fnm's ephemeral `fnm_multishells` paths. Verify with `bash scripts/dev/check-node-runtime.sh` and `bash tests/hook-units/test_tmux_status_node_resolution.sh`, then refresh tmux or run the runtime sync so existing servers repaint.
+- `jq` is recommended for Agent attention state and focus events. Without it, hooks use degraded labels and pane identity. Install with `sudo apt install jq` on Ubuntu/Debian.
+- Node.js is used by the Web build and Agent CLI tools. Use a stable fnm default alias (`fnm default <version>`); verify with `bash scripts/dev/check-node-runtime.sh`.
 - `python3` is required to read repository agent defaults from `~/.config/wezdeck/repo-agents.json` on terminal launch.
 - Repo-local helper wrappers such as `scripts/runtime/agent-clipboard.sh` require `hybrid-wsl`, `cmd.exe`, `powershell.exe`, `wslpath`, and a synced Windows helper runtime.
 - In `hybrid-wsl` mode, `wezterm.exe` runs on Windows and its Lua cannot resolve WSL-native paths like `/home/yuns/...`, so `wezdeck-runtime-ops` mirrors `config/worktree-task.env` into the runtime dir as `repo-worktree-task.env` (Windows-readable NTFS path) on every sync. Skipping a sync after editing `config/worktree-task.env` will leave wezterm.exe on the previous snapshot. Full pickup chain and the `<base>-resume` / `<base>_resume` naming asymmetry: see [`workspaces.md#behavior`](./workspaces.md#behavior).
@@ -197,7 +197,7 @@ User-facing CLI commands belong in `scripts/runtime/cli/` with no `.sh` suffix (
 
 Parent-shell-only helpers — `cd`-ing functions, completion hooks, aliases — belong in the sibling `wezdeck-fn.env` template instead. They cannot survive a subprocess boundary, so the runtime loader silently no-ops on them (defines, returns, drops). Prefix function and alias names with `wezdeck-` so they cannot shadow a real binary a subprocess might rely on.
 
-For agent-CLI launch chains specifically, `scripts/runtime/agent-launcher.sh` is the single env-loading site (it calls `runtime_env_load_managed` before exec'ing the agent). All managed launch paths — workspace first-open, `Alt+g` on-demand window, `refresh-current-window`, and tab-overflow cold-spawn — terminate at this launcher. Shell paths that resolve the resume argv share `scripts/runtime/worktree/lib/resume-command.sh::resolve_managed_primary_command`. See [`architecture.md#startup-invariants`](./architecture.md#startup-invariants) for the invariant statement.
+For agent-CLI launch chains, `scripts/runtime/agent-launcher.sh` is the single env-loading site. Workspace first-open, Web session creation, managed restart and cold-spawn all terminate there. Shell resume argv comes from `scripts/runtime/worktree/lib/resume-command.sh::resolve_managed_primary_command`; see [`architecture.md#startup-invariants`](./architecture.md#startup-invariants).
 
 ### Claude auth profiles
 
@@ -228,7 +228,7 @@ chmod 600 ~/.config/claude-profiles/sub2api.env
 MANAGED_AGENT_PROFILE='claude_sub2api'   # or 'claude' to go back
 ```
 
-Then open a new agent window (`Alt+g`) or refresh the current window so a new process starts. Already-running panes keep the identity they were launched with.
+Then start a new Agent session from Web or use managed restart so a new process reads the setting. Already-running panes retain their launch identity.
 
 **One-shot from an interactive shell** (does not change `MANAGED_AGENT_PROFILE`):
 
@@ -474,19 +474,6 @@ Use this when terminal Vim scroll feels like tearing or page-skips inside tmux, 
 
 This is **not** a hard repo prerequisite (many flows use VS Code via `EDITOR=code --wait`). It is the supported path when you want terminal Vim redraw/scroll to match this stack’s Sync-capable tmux.
 
-## IME State Indicator
-
-In `hybrid-wsl` the WezTerm right status bar renders a compact IME state badge so keyboard-first interactions (chord prefixes, `y/n` confirmations, single-letter shortcuts) do not have to guess which input mode is active.
-
-The badge reflects what the Windows wezdeck-runtime reads from the foreground WezTerm window, not WezTerm's internal `use_ime` flag. When another Windows application is foreground, the helper holds the last WezTerm sample instead of borrowing that application's IME mode:
-
-- `中`: a CJK IME is loaded and currently in native composition mode (about to produce Chinese/Japanese/Korean characters).
-- `英`: a CJK IME is loaded but the user has toggled the IME itself to English mode (typically via `Shift` on Microsoft Pinyin, Sogou, QQ, etc.).
-- `EN`: the active keyboard layout is a non-CJK language (e.g. `en-US`); IMM composition is not in play.
-- `中?` (italic, dim): the helper is unreachable or the IME did not expose a conversion state. Usually transient while the helper is restarting.
-
-The badge is hidden entirely in `posix-local` because no Windows wezdeck-runtime is running to query IMM. On Windows the helper first confirms that `GetForegroundWindow` belongs to `wezterm-gui`, then reads `GetKeyboardLayout` → `ImmGetConversionStatus`; tapping `Shift` (or your IME's own toggle key) updates the badge within the next `update-status` tick. There is no WezTerm-managed override: the OS IME and this badge agree by construction.
-
 ## Windows Script Execution
 
 - For Windows-facing shell automation in this repo, source `scripts/runtime/windows-shell-lib.sh` and run PowerShell through `windows_run_powershell_script_utf8` or `windows_run_powershell_command_utf8`.
@@ -496,7 +483,7 @@ The badge is hidden entirely in `posix-local` because no Windows wezdeck-runtime
 
 ## Maintainer Setup
 
-This section applies **only to maintainers** who cut releases or develop the native components (Windows wezdeck-runtime / Go popup picker). Regular contributors and end users can skip it — the prerequisites above are sufficient for daily use, since native components ship as prebuilt binaries via [`wezdeck-runtime-release.md`](./wezdeck-runtime-release.md) and [`picker-release.md`](./picker-release.md). End users without a Go or .NET toolchain still get the fast Go picker through the release-manifest fetcher in `native/picker/build.sh` (auto mode).
+This section applies to maintainers who cut or develop the Windows wezdeck-runtime. Regular contributors can use the installed Runtime without a local .NET toolchain; see [`wezdeck-runtime-release.md`](./wezdeck-runtime-release.md).
 
 - `gh` (GitHub CLI) **required** for the release flow in [`wezdeck-runtime-release.md`](./wezdeck-runtime-release.md). It pushes tags, watches the release workflow, merges the auto-generated manifest-update PR, and toggles the repo Actions permission described below. Install with `sudo apt install gh` on Ubuntu/Debian, `brew install gh` on macOS, or follow <https://cli.github.com/>. After install, authenticate once with `gh auth login` and verify with `gh auth status`.
 - Repo `Settings → Actions → General → Workflow permissions` must have **Allow GitHub Actions to create and approve pull requests** enabled, otherwise the release workflow's `update-manifest` job fails its final step with `GitHub Actions is not permitted to create or approve pull requests`. The release archive is still published, but the manifest-update PR has to be opened manually. Enable from the CLI (one-time per repo):
@@ -508,7 +495,6 @@ This section applies **only to maintainers** who cut releases or develop the nat
   ```
 
   Verify with `gh api repos/<owner>/<repo>/actions/permissions/workflow` — the response should include `"can_approve_pull_request_reviews": true`. The `default_workflow_permissions` field is unrelated; the release workflow declares its own `permissions:` block, so leave whatever value is already set.
-- `go 1.21+` in the WSL/Linux side. **Required** for maintainers iterating on `native/picker/` source — `native/picker/build.sh` builds the static `native/picker/bin/picker` ELF that powers the high-frequency tmux popups: `Alt+/` (attention), `Alt+g` (worktree), `Ctrl+Shift+P` (command palette), and `Alt+t` (overflow). `wezdeck-runtime-ops`'s `build-picker` step (`native/picker/build.sh`) auto-discovers `go` in `PATH` → `~/.local/go/bin/go` → `/usr/local/go/bin/go`. End users without Go are covered by the release-fetcher in the same script: with the default `WEZTERM_PICKER_INSTALL_SOURCE=auto`, a missing Go toolchain falls through to the prebuilt tarball pinned in `native/picker/release-manifest.json`, sha256-verified and extracted into `native/picker/bin/picker`; cache lives at `${WEZDECK_PICKER_CACHE:-$XDG_CACHE_HOME/wezdeck/picker}/<version>`. Force a specific source with `WEZTERM_PICKER_INSTALL_SOURCE=local|release`. Only direct Go dep is `golang.org/x/term`. Install Go with `sudo apt install golang-go` on Ubuntu 24.04+ (ships ≥ 1.22), or download from <https://go.dev/dl/> into `~/.local/go`. After install, run `wezdeck-runtime-ops` once and confirm `native/picker/bin/picker` exists and the sync trace logs `step=build-picker status=completed`. **Popups are Go-only** — a failed install aborts sync; menus toast and refuse to open when the binary is missing. Emergency only: `WEZTERM_ALLOW_BASH_PICKER=1` re-enables deprecated bash pickers. Full semantics: [`picker-release.md#install-path`](./picker-release.md#install-path).
 - `dotnet 8.0+` SDK on Windows **required** to build `native/wezdeck-runtime/windows/...` locally and to verify the local-build install path with `WEZDECK_RUNTIME_INSTALL_SOURCE=local` ([`wezdeck-runtime-release.md#forcing-the-release-path-locally`](./wezdeck-runtime-release.md#forcing-the-release-path-locally)). Not required for cutting releases — the GitHub Actions runner installs its own SDK via `actions/setup-dotnet@v4`. Install from <https://dotnet.microsoft.com/download/dotnet/8.0>, or with `winget install Microsoft.DotNet.SDK.8`. Verify with `dotnet --list-sdks` from a PowerShell prompt.
 
 ## Read Next

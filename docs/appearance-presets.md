@@ -40,7 +40,7 @@ background regardless of the selected preset:
 | Layer | File | What it sets |
 | --- | --- | --- |
 | WezTerm window | `wezterm-x/lua/config/appearance-presets.lua` | `window_background_opacity`, `win32_system_backdrop`, `front_end`, and the tab-bar `palette` colors. Consumed in `constants.lua` (`base <- preset <- local`), applied in `lua/ui.lua`. |
-| tmux panes/status | `tmux.conf` | Sets `bg=default` for both panes and the status bar, including on reload of an older server. The legacy picker popup keeps a solid fill so its empty cells remain readable. |
+| tmux panes | `tmux.conf` | Keeps `bg=default`; the status bar is disabled and popup/border colors use tmux defaults. |
 
 The Lua side reads `WEZTERM_APPEARANCE_PRESET` via `shared_env`. The preset
 module is a pure table so `lua-precheck` can load it under its mocked wezterm.
@@ -56,12 +56,10 @@ opaque layers can each hide it. All must be transparent at once:
 2. **DWM system backdrop** — `win32_system_backdrop = 'Acrylic'`. Windows draws
    a real blurred material *behind* the window. This is the actual "frosted"
    blur. Requires Windows 11 (build 22621+).
-3. **tmux pane/status background** — tmux paints every cell. An explicit
+3. **tmux pane background** — tmux paints every cell. An explicit
    `window-*-style bg=<hex>` fills the whole pane with an opaque color and hides
-   everything above. `tmux.conf` uses `bg=default` on all of
-   `window-style`, `window-active-style`, `status-style` so every cell inherits
-   the transparent, blurred terminal background. The active pane is distinguished
-   by its *border*, not its background — see *Focus differentiation* below.
+   everything above. `tmux.conf` uses `bg=default` for both pane styles, so
+   cells inherit the terminal background. The status bar is off.
 4. **Tab-bar colors** — the retro tab bar (and this repo's custom
    `titles.lua` segments) paint backgrounds from `palette.tab_bar_background` /
    `tab_inactive_bg` / `tab_active_bg`. The frosted preset sets those to
@@ -91,12 +89,8 @@ constraints kill every *background*-based cue under frost, so do not retry them:
   translucent too. So "app panes frosted" and "inactive panes a solid color"
   cannot both hold — they ride the same knob.
 
-So the focus cue is the **pane border**, set in `tmux.conf` (independent of pane
-background, survives the frost, works no matter what runs in the pane):
-
-- `pane-active-border-style fg=#8c6c3e` — the focused pane gets a bright accent
-  (the palette's cursor gold) frame.
-- `pane-border-style fg=#e6e1d7` — inactive panes get a faint grey frame.
+The focused pane is distinguished by tmux's native border treatment, which
+follows the attached terminal's theme rather than a WezTerm-only hex color.
 
 Caveat: pane borders only render when a window is split into ≥2 panes; a single
 full-window pane has no border (and needs no cue).
@@ -150,5 +144,5 @@ full-window pane has no border (and needs no cue).
 - `sync-runtime.sh` runs `lua-precheck` (dofiles `constants.lua` incl. the
   preset merge) and reloads tmux.
 - Toggle `WEZTERM_APPEARANCE_PRESET` between `opaque`/`frosted`, sync, and
-  confirm tmux pane/status backgrounds remain `default`; restart WezTerm to
+  confirm tmux pane backgrounds remain `default` and status stays off; restart WezTerm to
   see acrylic apply/clear.

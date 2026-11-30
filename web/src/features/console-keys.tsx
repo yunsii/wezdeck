@@ -2,8 +2,7 @@
 // sidebar's 快捷键 entry (desktop). The listeners stay with their pages
 // (console-jump-keys.ts, session-split.tsx, session-switcher.tsx,
 // session-new.tsx, composer-keys.ts, …); a key added there is added here
-// too. `host` names the desk's key for the same thing (wezterm-x/commands/
-// manifest.json), so the two keyboards read as one.
+// too.
 import { useLingui } from '@lingui/react/macro'
 import { Keyboard } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
@@ -12,8 +11,7 @@ import { useConsoleMode } from './console-mode'
 import { Button } from '#/components/ui/button'
 import { Sheet } from '#/components/ui/sheet'
 
-/** host: true when the desk uses the same keys, else the desk's keys */
-type Key = { keys: Array<string>; what: string; host?: true | string }
+type Key = { keys: Array<string>; what: string }
 type Group = { title: string; items: Array<Key> }
 
 function useKeyGroups(): Array<Group> {
@@ -44,32 +42,27 @@ function useKeyGroups(): Array<Group> {
         {
           keys: ['l'],
           what: t`Repository links (GitHub / CNB and project links)`,
-          host: 'Ctrl+K l',
         },
         ...(local
           ? [
               {
                 keys: ['o'],
                 what: t`Open this session in the selected terminal`,
-                host: 'Alt+/ Enter',
               },
             ]
           : []),
         {
           keys: ['Alt+J'],
           what: t`Next session waiting on you`,
-          host: true,
         },
-        { keys: ['Alt+K'], what: t`Next finished session`, host: true },
+        { keys: ['Alt+K'], what: t`Next finished session` },
         {
           keys: ['Alt+L', 'Alt+Shift+L'],
           what: t`Next / previous running session`,
-          host: true,
         },
         {
           keys: ['Alt+G', 'Alt+X', 'Alt+/'],
           what: t`Focus session search or return to list`,
-          host: true,
         },
         {
           keys: ['Ctrl+N'],
@@ -82,12 +75,10 @@ function useKeyGroups(): Array<Group> {
         {
           keys: ['Alt+R', 'Alt+F5'],
           what: t`Restart the agent and resume this conversation`,
-          host: 'F5',
         },
         {
           keys: ['c'],
           what: t`New session (a worktree and an agent)`,
-          host: 'Ctrl+K g d / t',
         },
         {
           keys: ['h'],
@@ -191,22 +182,6 @@ function Keys({ keys }: { keys: Array<string> }) {
   )
 }
 
-/** the desk's keys: a small tag when they are the same, else the keys */
-function HostKey({ host }: { host: true | string }) {
-  const { t } = useLingui()
-  if (host === true)
-    return (
-      <span className="rounded-full bg-brand-soft px-1.5 py-px text-meta whitespace-nowrap text-brand-label">
-        {t`Same at the desk`}
-      </span>
-    )
-  return (
-    <span className="text-meta text-brand-label">
-      {t`At the desk: ${host}`}
-    </span>
-  )
-}
-
 function KeysSheet({
   open,
   onOpenChange,
@@ -247,7 +222,6 @@ function KeysSheet({
                   >
                     <span className="grid min-w-0 flex-1 justify-items-start gap-0.5">
                       <span className="text-body">{item.what}</span>
-                      {item.host ? <HostKey host={item.host} /> : null}
                     </span>
                     <Keys keys={item.keys} />
                   </li>

@@ -7,7 +7,7 @@
 # Usage:
 #   scripts/dev/update-vscode-links-release-manifest.sh --tag cli-v0.1.2
 #
-# Mirrors update-picker-release-manifest.sh in shape; only the asset
+# Updates the pinned vscode-links release asset; only the asset
 # enumeration differs (picker keys by os-arch like linux-amd64;
 # vscode-links keys by Rust target triple).
 
