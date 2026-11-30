@@ -122,11 +122,11 @@ function ChatSearch() {
   )
 }
 
-function SessionListControls({ loading }: { loading: boolean }) {
+function SessionListControls() {
   const { t } = useLingui()
   return (
     <>
-      {loading ? null : <ChatSearch />}
+      <ChatSearch />
       <Button
         variant="plain"
         size="none"
@@ -392,7 +392,7 @@ export function SessionList({
           <>
             <div className="flex min-w-0 items-center gap-2">
               {title}
-              <SessionListControls loading={loading} />
+              <SessionListControls />
             </div>
             <ForegroundSyncNotice
               kind="list"
@@ -409,7 +409,7 @@ export function SessionList({
       <h1 className="sr-only">{t({ message: 'Sessions', context: 'nav' })}</h1>
       <StickyBar className="top-0 mx-0 my-0 border-b border-brand-edge bg-brand-surface/95 px-3 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2">
         <div className="flex min-w-0 items-center gap-2">
-          <SessionListControls loading={loading} />
+          <SessionListControls />
         </div>
         <ForegroundSyncNotice
           kind="list"
