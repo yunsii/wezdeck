@@ -142,24 +142,63 @@ export function CompletionList({
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onPick(item)}
             size="none"
-            className="grid min-h-10 gap-0.5 rounded-lg px-2.5 py-1.5 text-left"
+            className={
+              item.kind === 'contact'
+                ? 'flex min-h-10 w-full flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-lg px-2.5 py-1.5 text-left'
+                : 'grid min-h-10 gap-0.5 rounded-lg px-2.5 py-1.5 text-left'
+            }
           >
-            <span className="flex min-w-0 items-baseline justify-between gap-3">
-              <span className="truncate font-mono text-caption">
-                <MatchHighlight
-                  text={item.display ?? item.insert}
-                  query={query}
-                />
-              </span>
-              <span className="shrink-0 text-meta text-brand-label">
-                {labels[item.kind]}
-              </span>
-            </span>
-            {item.description ? (
-              <span className="line-clamp-1 text-meta text-brand-muted">
-                <MatchHighlight text={item.description} query={query} />
-              </span>
-            ) : null}
+            {item.kind === 'contact' ? (
+              <>
+                <span
+                  data-contact-name
+                  className="min-w-0 max-w-full font-mono text-caption font-medium break-all"
+                >
+                  <MatchHighlight
+                    text={item.display ?? item.insert}
+                    query={query}
+                  />
+                </span>
+                {item.contact?.department ? (
+                  <span
+                    data-contact-department
+                    className="min-w-0 text-meta break-words text-brand-muted"
+                  >
+                    <MatchHighlight
+                      text={item.contact.department}
+                      query={query}
+                    />
+                  </span>
+                ) : null}
+                {item.contact?.email ? (
+                  <span
+                    data-contact-email
+                    className="min-w-0 text-meta break-all text-brand-label"
+                  >
+                    <MatchHighlight text={item.contact.email} query={query} />
+                  </span>
+                ) : null}
+              </>
+            ) : (
+              <>
+                <span className="flex min-w-0 items-baseline justify-between gap-3">
+                  <span className="truncate font-mono text-caption">
+                    <MatchHighlight
+                      text={item.display ?? item.insert}
+                      query={query}
+                    />
+                  </span>
+                  <span className="shrink-0 text-meta text-brand-label">
+                    {labels[item.kind]}
+                  </span>
+                </span>
+                {item.description ? (
+                  <span className="line-clamp-1 text-meta text-brand-muted">
+                    <MatchHighlight text={item.description} query={query} />
+                  </span>
+                ) : null}
+              </>
+            )}
           </Button>
         </div>
       ))}

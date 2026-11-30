@@ -101,6 +101,7 @@ export function useSkillCompletion(
     display: `@${item.name}`,
     name: item.name,
     description: [item.department, item.email].filter(Boolean).join(' · '),
+    contact: { department: item.department, email: item.email },
     kind: 'contact' as const,
   }))
   const tokenId = token

@@ -98,6 +98,44 @@ describe('Skills and / completion', () => {
     expect(await input.inputValue()).not.toContain('alice@example.com')
   })
 
+  it('keeps member details on one line when wide and wraps only when needed', async () => {
+    const wide = await browser.newPage({
+      viewport: { width: 1200, height: 800 },
+    })
+    try {
+      await wide.goto(`${base}/zh/console/me/interactions#skills`)
+      const input = wide.getByTestId('skills-demo-input')
+      await input.fill('@ali')
+      const list = wide.getByTestId('composer-completions')
+      await list.waitFor()
+      const row = list.getByRole('option').first()
+      await list.evaluate((el) => {
+        el.parentElement!.style.width = '600px'
+      })
+      const layout = () =>
+        row.evaluate((el) => {
+          const name = el.querySelector('[data-contact-name]')!
+          const email = el.querySelector('[data-contact-email]')!
+          return {
+            nameY: name.getBoundingClientRect().y,
+            emailY: email.getBoundingClientRect().y,
+            overflow: el.scrollWidth > el.clientWidth + 1,
+          }
+        })
+      const wideLayout = await layout()
+      expect(Math.abs(wideLayout.nameY - wideLayout.emailY)).toBeLessThan(2)
+      expect(wideLayout.overflow).toBe(false)
+      await list.evaluate((el) => {
+        el.parentElement!.style.width = '220px'
+      })
+      const narrowLayout = await layout()
+      expect(narrowLayout.emailY).toBeGreaterThan(narrowLayout.nameY)
+      expect(narrowLayout.overflow).toBe(false)
+    } finally {
+      await wide.close()
+    }
+  })
+
   it('floats above the input and scrolls the selected option into view', async () => {
     const touch = await browser.newPage({
       viewport: { width: 390, height: 640 },
