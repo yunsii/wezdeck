@@ -164,7 +164,7 @@ still real work and is never hidden by an attached blank pane.
 
 Source: agent-attention `attention.json` (active and 50 recent rows), plus live
 tmux `@wezterm_agent_session_id` pins when an older row was evicted. Pin recovery
-requires an agent pane, logs `session_discovery`, and omits local `focus` until
+requires a live agent; duplicate pins prefer debug/profile then stable key; it logs `session_discovery` and omits local `focus` until
 attention exists; detail and sending still work. `wezdeck-wsl relay` answers:
 
 For tracked Codex sessions, detail polls check the pane command with the write guard.

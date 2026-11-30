@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -142,9 +143,22 @@ func snapshotTmuxPanes(sockets map[string]bool) map[string]tmuxPaneSnap {
 
 func agentSessionPinsFromSnap(snap map[string]tmuxPaneSnap) map[string]attentionEntry {
 	out := map[string]attentionEntry{}
-	for key, p := range snap {
+	keys := make([]string, 0, len(snap))
+	for key := range snap {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	for _, key := range keys {
+		p := snap[key]
 		if !sessionIDPattern.MatchString(p.agentSessionID) {
 			continue
+		}
+		if prior, ok := out[p.agentSessionID]; ok {
+			old := snap[prior.TmuxSocket+"|"+prior.TmuxPane]
+			if !p.debugUnavailable && old.debugUnavailable ||
+				p.debugUnavailable == old.debugUnavailable && (p.profile == "" || old.profile != "") {
+				continue
+			}
 		}
 		socket, _, _ := strings.Cut(key, "|")
 		e := attentionEntry{

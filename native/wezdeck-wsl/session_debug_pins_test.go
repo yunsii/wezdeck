@@ -59,8 +59,8 @@ func TestDebugUnavailablePaneWithoutAttentionStaysListed(t *testing.T) {
 	if card, ok := found[debugID]; !ok || card.AgentProfile != "claude_sub2api" || card.TmuxPane != debugPane {
 		t.Fatalf("debug pane missing or misclassified: %+v", card)
 	}
-	if _, ok := found[plainID]; ok {
-		t.Fatal("ordinary pin without attention must stay hidden")
+	if card, ok := found[plainID]; !ok || card.TmuxPane != plainPane {
+		t.Fatalf("running pinned pane without attention must be recovered: %+v", card)
 	}
 	if _, err := sessionDetailFor(json.RawMessage(`{"id":"`+debugID+`"}`), false); err != nil {
 		t.Fatalf("recovered debug session detail is unavailable: %v", err)
@@ -80,9 +80,16 @@ func TestDebugUnavailablePaneWithoutAttentionStaysListed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	foundDebug := false
 	for _, card := range listed.(map[string]any)["sessions"].([]sessionCard) {
 		if card.ID == debugID {
-			t.Fatal("debug pane stayed listed after its explicit marker was removed")
+			foundDebug = true
+			if card.TmuxPane != debugPane {
+				t.Fatalf("debug pane moved to duplicate pin: %+v", card)
+			}
 		}
+	}
+	if !foundDebug {
+		t.Fatal("running pinned pane disappeared after its debug marker was removed")
 	}
 }
