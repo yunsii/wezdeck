@@ -1,6 +1,6 @@
 # Presentations · WezDeck
 
-三篇 long-form 文章，受众和阅读时长各不一样。**三篇互不重叠**：每篇有独占的内核，按你想看的角度选一篇即可。
+四篇 long-form 文章，受众和阅读时长各不一样。前三篇分别覆盖产品现状、演进史和个人视角；第四篇是独立的 Web 性能治理专题。
 
 ## 选哪一篇？
 
@@ -9,8 +9,9 @@
 | WezDeck 现在长什么样 / 5 大特性 / 双 picker + tab 可见性 / 怎么试 | [`ai-workspace-sharing-outline.md`](./ai-workspace-sharing-outline.md) | ~10 分钟 |
 | 为什么会走到这里 / v0 → v6 演进史 / 一天日常循环 / 设计原则 | [`ai-dev-environment-evolution.md`](./ai-dev-environment-evolution.md) | ~30 分钟 |
 | 作者前端视角的 personal reflection（IPC / exe 交付 / 多语言收口 / AI 协作怎么做的） | [`personal-terminal-platform-v1.0.md`](./personal-terminal-platform-v1.0.md) | ~8 分钟 |
+| Web 页面 GPU 渲染与合成层治理：问题定位、实现原则、逐帧验收 | [`web-gpu-compositing-governance.md`](./web-gpu-compositing-governance.md) | ~15 分钟 |
 
-## 三篇的内核分工
+## 前三篇的内核分工
 
 ```
                 outline             evolution            v1.0
