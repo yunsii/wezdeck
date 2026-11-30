@@ -166,8 +166,8 @@ html[data-theme='dark'] .key-press:active {
 
 /* A row of a split list (会话 / 工单 / 诊断) and the open one. States go one
    way, in the accent: hover 9 %, pressed 12 %, open 15 % (dark 12 / 17 / 24).
-   Uses paint-only background-color transitions on the row and its 3 px left
-   accent bar — never CSS `opacity` transitions on pseudo-elements: even at
+   Uses paint-only background-color for hover/press and a motion-owned
+   selection surface; never CSS `opacity` transitions on pseudo-elements: even at
    z-index 1, an ActiveOpacityAnimation inside a scroller promotes sibling
    rows below it into temporary multi-row Overlap GPU layers for 150 ms and
    destroys them on finish, flashing several rows together on HiDPI GPU
@@ -175,7 +175,19 @@ html[data-theme='dark'] .key-press:active {
 .list-row {
   position: relative;
   background-color: transparent;
-  transition: background-color var(--motion-short) var(--ease-standard);
+}
+.list-row > .session-selection {
+  z-index: 0;
+}
+.list-row > :not(.session-selection) {
+  position: relative;
+  z-index: 1;
+}
+.session-selection {
+  background-color: color-mix(in srgb, var(--list-row-accent) 15%, transparent);
+}
+html[data-theme='dark'] .session-selection {
+  background-color: color-mix(in srgb, var(--list-row-accent) 24%, transparent);
 }
 .list-row::before {
   content: '';
@@ -185,7 +197,6 @@ html[data-theme='dark'] .key-press:active {
   width: 3px;
   pointer-events: none;
   background-color: transparent;
-  transition: background-color var(--motion-short) var(--ease-standard);
 }
 @media (hover: hover) {
   .list-row:hover {
@@ -210,10 +221,7 @@ html[data-theme='dark'] .list-row:active {
   background-color: color-mix(in srgb, var(--list-row-accent) 17%, transparent);
 }
 .list-row.row-selected {
-  background-color: color-mix(in srgb, var(--list-row-accent) 15%, transparent);
-}
-html[data-theme='dark'] .list-row.row-selected {
-  background-color: color-mix(in srgb, var(--list-row-accent) 24%, transparent);
+  background-color: transparent;
 }
 .list-row.row-selected::before {
   background-color: var(--list-row-accent);

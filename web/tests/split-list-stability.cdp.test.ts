@@ -290,6 +290,15 @@ async function collectActiveAnimReasons(
   return bad
 }
 
+function expectNoOpacityOrBroadTransform(reasons: Array<string>) {
+  expect(
+    reasons.filter((reason) => reason === 'ActiveOpacityAnimation'),
+  ).toEqual([])
+  expect(
+    reasons.filter((reason) => reason === 'ActiveTransformAnimation').length,
+  ).toBeLessThanOrEqual(1)
+}
+
 describe.runIf(attention)('Wide split: list stability', () => {
   const stack = stabilityStack()
 
@@ -521,12 +530,12 @@ describe.runIf(attention)('Wide split: list stability', () => {
     })
     await page.locator('[data-session=st-g3]').click()
     await page.waitForTimeout(250)
-    expect(await collectActiveAnimReasons(cdp, layers)).toEqual([])
+    expectNoOpacityOrBroadTransform(await collectActiveAnimReasons(cdp, layers))
     await page.locator('[data-session=st-g1]').click()
     await page.waitForTimeout(45)
-    expect(await collectActiveAnimReasons(cdp, layers)).toEqual([])
+    expectNoOpacityOrBroadTransform(await collectActiveAnimReasons(cdp, layers))
     await page.waitForTimeout(250)
-    expect(await collectActiveAnimReasons(cdp, layers)).toEqual([])
+    expectNoOpacityOrBroadTransform(await collectActiveAnimReasons(cdp, layers))
 
     await context.close()
   }, 60_000)

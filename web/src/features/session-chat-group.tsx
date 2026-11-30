@@ -47,6 +47,7 @@ import { useGroupNameEditor } from './session-purpose'
 import { pinGroupLabel, SessionGroupPinCount } from './session-group-pin-count'
 import { SwipeActions } from './session-row-swipe'
 import { SessionTagsSlot } from './session-tags-editor'
+import { SessionSelection } from './session-row-motion'
 
 const menuItemClass =
   'flex cursor-default items-center gap-2 rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-brand-soft'
@@ -163,6 +164,7 @@ function SessionSubRow({
               selected && 'row-selected',
             )}
           >
+            <SessionSelection active={selected} />
             <AgentAvatar
               agent={session.agent}
               profile={session.agent_profile}

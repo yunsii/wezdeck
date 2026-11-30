@@ -9,6 +9,7 @@
 import { useLingui } from '@lingui/react/macro'
 import { Link } from '@tanstack/react-router'
 import { PanelsTopLeft, Search } from 'lucide-react'
+import { m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 
 import { AgentAvatar, agentLabel } from './agent-avatar'
@@ -59,6 +60,10 @@ import { readDraft, sessionDraftKey, useDraftRevision } from '#/lib/use-draft'
 import { openTerminalWindows } from './terminal-windows'
 import { SessionTagsProvider } from './session-tags-editor'
 import { SessionTagFilter, useSessionTagFilter } from './session-tag-filter'
+import {
+  SESSION_ROW_LAYOUT_TRANSITION,
+  SessionSelection,
+} from './session-row-motion'
 
 function useRowsDuringPendingHandoff(
   rows: Array<SessionCard>,
@@ -209,7 +214,12 @@ function CreatingSessionsList({
             mode: job.mode,
           })
           return (
-            <li key={job.job} data-creating-job={job.job}>
+            <m.li
+              key={job.job}
+              layout="position"
+              transition={SESSION_ROW_LAYOUT_TRANSITION}
+              data-creating-job={job.job}
+            >
               <Link
                 to="/{-$locale}/console/sessions/$id"
                 params={{ locale: localeParam, id: virtualId }}
@@ -220,6 +230,7 @@ function CreatingSessionsList({
                   active && 'row-selected',
                 )}
               >
+                <SessionSelection active={active} />
                 <AgentAvatar
                   profile={job.agent_profile}
                   size={48}
@@ -241,7 +252,7 @@ function CreatingSessionsList({
                   </span>
                 </span>
               </Link>
-            </li>
+            </m.li>
           )
         })}
       </ul>
@@ -359,7 +370,9 @@ export function SessionList({
               />
               <ul className="chat-list">
                 {repo.chats.map((chat) => (
-                  <li
+                  <m.li
+                    layout="position"
+                    transition={SESSION_ROW_LAYOUT_TRANSITION}
                     key={
                       chat.grouped || chat.sessions.length > 1
                         ? chat.key
@@ -387,7 +400,7 @@ export function SessionList({
                         timeLabel={timeOf(chat.focus.ts)}
                       />
                     )}
-                  </li>
+                  </m.li>
                 ))}
               </ul>
             </section>

@@ -93,7 +93,7 @@ empty idle sub-row with a draft never collapses its second line (±13.5 px
 before). List rows and wide-shell chrome use integer multiple-of-8 dimensions (`72 px`
 left rail, `32 px` bottom status bar, fixed `h-20` 80 px session rows (including the tag slot),
 `h-8` 32 px repo headings, `56 px` inset-shadow split head) so neither `.vt-split-list`
-nor `.list-row` transitions land on half-pixel boundaries at 1.25x or 2.625x DPR
+ nor `.list-row` transitions land on half-pixel boundaries at 1.25x or 2.625x DPR
 (e.g. a `68 px` rail sits at `178.5` physical px on a 2.625x tablet and caused
 5,752 changed pixels across switches). Wide splits (`session-split.tsx`, `tickets-view.tsx`, `console-me.tsx`,
 `console-diagnostics.tsx`) lock the split grid to `h-[100cqh] overflow-hidden`,
@@ -113,14 +113,15 @@ never flash `Loading…`. In the same pass, `SwipeActions` omits idle
 starts, `motion.css` scopes `view-transition-name` to
 `html:active-view-transition`, `TagLine` keeps its observers stable and caps
 single-line height to prevent statusbar height bounces (paired with stale-on-timeout
-git/worktree caching in `git_status.go` / `session_env.go`). Both `.list-row`
-state tints/accent bar and `.led-running` breathing dots stay paint-only
-(`background-color` on `.list-row` / `::before`, SVG `fill-opacity` on
-`.led-running circle`, no duplicate `animate-[pulse]` on `AgentAvatar`) so
-Chromium spawns zero `ActiveOpacityAnimation` layers and zero multi-row
-`Overlap` squashing layers in the session list or right-pane thread across
-`idle ↔ running` switches (verified via CDP `LayerTree.compositingReasons` in
-`split-list-stability.cdp.test.ts` alongside `split-switch.cdp.test.ts`).
+git/worktree caching in `git_status.go` / `session_env.go`). `.list-row`
+hover/press states remain paint-only (`background-color` on the row / `::before`)
+and the selected surface is one shared `motion/react` `layoutId`, so only that
+small marker may use a transform during a selection swap. `m.li
+layout="position"` animates row reordering with the same 200 ms curve; unrelated
+rows, the detail pane, and the running dots never receive an animation layer.
+The CDP guard in `split-list-stability.cdp.test.ts` rejects opacity layers and
+multi-row `Overlap` squashing, while allowing the one short-lived selection or
+reorder transform.
 
 Live-device list-flicker observability (2026-11-27): `client-trace.ts` records
 `layout-shift` (`PerformanceObserver` CLS ≥ 0.001, ignoring recent input, noting
