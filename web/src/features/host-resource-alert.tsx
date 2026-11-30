@@ -12,8 +12,10 @@ import type { ResourceAlert, ResourceSnapshot } from '#/lib/resource-alerts'
 import { useLocale } from '#/lib/locale-context'
 import { useConsoleMode, useRemoteState } from './console-mode'
 import { useDeviceState } from './device-state'
+import { useResourceAlertPreview } from './resource-alert-preview'
 
 export function HostResourceAlert() {
+  const { preview } = useResourceAlertPreview()
   const mode = useConsoleMode()
   const remote = useRemoteState()
   const device = useDeviceState()
@@ -46,9 +48,10 @@ export function HostResourceAlert() {
   }, [signature, alerts.length])
   return (
     <HostResourceNotice
-      alerts={alerts}
-      offline={offline}
-      signature={signature}
+      alerts={preview?.alerts ?? alerts}
+      offline={preview?.offline ?? offline}
+      signature={preview?.signature ?? signature}
+      preview={preview !== null}
     />
   )
 }
@@ -57,12 +60,12 @@ export function HostResourceNotice({
   alerts,
   offline = false,
   signature,
-  floating = true,
+  preview = false,
 }: {
   alerts: ResourceAlert[]
   offline?: boolean
   signature: string
-  floating?: boolean
+  preview?: boolean
 }) {
   const { t } = useLingui()
   const alertText = (alert: ResourceAlert) => {
@@ -109,7 +112,8 @@ export function HostResourceNotice({
       aria-label={t`Host resource status`}
       data-testid="global-resource-alert"
       data-level={offline ? 'offline' : primary?.level}
-      className={`deck-notice deck-notice-banner${floating ? ' deck-resource-alert-floating' : ''}`}
+      data-preview={preview || undefined}
+      className="deck-notice deck-notice-banner deck-resource-alert-floating"
     >
       <span
         key={signature}

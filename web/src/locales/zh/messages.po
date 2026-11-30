@@ -1359,7 +1359,7 @@ msgstr "控制台"
 msgid "Console ({origin})"
 msgstr "控制台（{origin}）"
 
-#: src/features/console-shell.tsx:370
+#: src/features/console-shell.tsx:373
 msgid "Console navigation"
 msgstr "控制台导航"
 
@@ -1669,7 +1669,7 @@ msgstr "创建未完成，可在上方重试或修改消息后重发。"
 msgid "Critical"
 msgstr "严重"
 
-#: src/features/host-resource-alert.tsx:122
+#: src/features/host-resource-alert.tsx:126
 msgid "Critical host resource pressure"
 msgstr "主机资源严重告警"
 
@@ -1852,7 +1852,7 @@ msgstr "设备授权"
 #: src/features/console-diagnostics.tsx:201
 #: src/features/console-diagnostics.tsx:226
 #: src/features/console-me.tsx:358
-#: src/features/console-shell.tsx:115
+#: src/features/console-shell.tsx:118
 msgid "Diagnostics"
 msgstr "诊断"
 
@@ -2420,12 +2420,12 @@ msgstr "命中 {hit}%"
 #: src/features/console-host.tsx:118
 #: src/features/console-host.tsx:121
 #: src/features/console-host.tsx:141
-#: src/features/console-shell.tsx:105
+#: src/features/console-shell.tsx:108
 msgid "Host"
 msgstr "主机"
 
-#: src/features/host-resource-alert.tsx:120
-#: src/features/host-resource-alert.tsx:130
+#: src/features/host-resource-alert.tsx:124
+#: src/features/host-resource-alert.tsx:134
 #: src/features/me-notifications.tsx:148
 msgid "Host connection interrupted"
 msgstr "主机连接中断"
@@ -2444,11 +2444,11 @@ msgstr "主机健康"
 msgid "Host offline"
 msgstr "主机离线"
 
-#: src/features/host-resource-alert.tsx:109
+#: src/features/host-resource-alert.tsx:112
 msgid "Host resource status"
 msgstr "主机资源状态"
 
-#: src/features/host-resource-alert.tsx:124
+#: src/features/host-resource-alert.tsx:128
 msgid "Host resource warning"
 msgstr "主机资源预警"
 
@@ -4266,7 +4266,7 @@ msgstr "中转请求（Durable Object）"
 msgid "Reload"
 msgstr "刷新"
 
-#: src/features/console-shell.tsx:361
+#: src/features/console-shell.tsx:364
 msgid "Remote"
 msgstr "远程"
 
@@ -4500,8 +4500,8 @@ msgstr "重置时间 {reset}"
 msgid "Resetting the workstation onto the latest main branch…"
 msgstr "正在把工作站重置到最新主分支…"
 
-#: src/features/host-resource-alert.tsx:85
-#: src/features/host-resource-alert.tsx:125
+#: src/features/host-resource-alert.tsx:88
+#: src/features/host-resource-alert.tsx:129
 msgid "Resource monitor is stale"
 msgstr "资源监测已中断"
 
@@ -4934,7 +4934,7 @@ msgstr "搜索工作树"
 msgid "Searching members…"
 msgstr "正在查询成员…"
 
-#: src/features/console-shell.tsx:450
+#: src/features/console-shell.tsx:453
 msgid "Sections"
 msgstr "栏目"
 
@@ -5136,7 +5136,7 @@ msgstr "会话标题列表"
 msgid "Sessions"
 msgstr "会话数"
 
-#: src/features/console-shell.tsx:95
+#: src/features/console-shell.tsx:98
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:264
 #: src/features/session-list.tsx:168
@@ -5155,7 +5155,7 @@ msgstr "会话通过远程链接读取，这台设备还没配对。在主机上
 #: src/features/console-me.tsx:456
 #: src/features/console-me.tsx:460
 #: src/features/console-me.tsx:484
-#: src/features/console-shell.tsx:122
+#: src/features/console-shell.tsx:125
 msgid "Settings"
 msgstr "我的"
 
@@ -5242,7 +5242,7 @@ msgstr "能力 · {count}"
 msgid "Skills this agent was given"
 msgstr "这个 agent 加载的能力"
 
-#: src/features/console-shell.tsx:418
+#: src/features/console-shell.tsx:421
 msgid "Skip to content"
 msgstr "跳到内容"
 
@@ -5527,7 +5527,7 @@ msgstr "系统默认不可用"
 msgid "System disk"
 msgstr "系统盘"
 
-#: src/features/host-resource-alert.tsx:75
+#: src/features/host-resource-alert.tsx:78
 msgid "System disk is low: {gib} GiB free"
 msgstr "系统盘空间不足：剩余 {gib} GiB"
 
@@ -5757,7 +5757,7 @@ msgid "This browser does not support Web Push notifications."
 msgstr "当前浏览器不支持 Web Push 通知。"
 
 #: src/features/console-me.tsx:272
-#: src/features/console-shell.tsx:359
+#: src/features/console-shell.tsx:362
 #: src/features/me-input-metrics.tsx:123
 msgid "This computer"
 msgstr "本机"
@@ -5875,7 +5875,7 @@ msgstr "已创建工单 {ticketId}（AI 正在后台整理）"
 #: src/features/collab-top-bar.tsx:93
 #: src/features/collab-top-bar.tsx:94
 #: src/features/console-activity.tsx:226
-#: src/features/console-shell.tsx:110
+#: src/features/console-shell.tsx:113
 msgid "Ticket activity"
 msgstr "工单动态"
 
@@ -5917,7 +5917,7 @@ msgstr "工单等你回复"
 #: src/features/console-activity.tsx:222
 #: src/features/console-activity.tsx:233
 #: src/features/console-collab.tsx:117
-#: src/features/console-shell.tsx:100
+#: src/features/console-shell.tsx:103
 #: src/features/landing-page.tsx:107
 msgid "Tickets"
 msgstr "工单"
@@ -6263,11 +6263,11 @@ msgstr "经 {handler}"
 msgid "via {handlerRepo}"
 msgstr "经 {handlerRepo}"
 
-#: src/features/host-resource-alert.tsx:100
+#: src/features/host-resource-alert.tsx:103
 msgid "View connection"
 msgstr "查看连接"
 
-#: src/features/host-resource-alert.tsx:100
+#: src/features/host-resource-alert.tsx:103
 msgid "View host"
 msgstr "查看本机"
 
@@ -6478,11 +6478,11 @@ msgstr "WebRTC：{note}"
 msgid "WebSocket relay"
 msgstr "WebSocket 中转"
 
-#: src/features/console-shell.tsx:356
 #: src/features/console-shell.tsx:359
-#: src/features/console-shell.tsx:361
 #: src/features/console-shell.tsx:362
-#: src/features/console-shell.tsx:513
+#: src/features/console-shell.tsx:364
+#: src/features/console-shell.tsx:365
+#: src/features/console-shell.tsx:516
 #: src/features/session-skills.tsx:46
 msgid "WezDeck"
 msgstr "WezDeck"
@@ -6682,7 +6682,7 @@ msgstr "WSL 通道"
 msgid "WSL CPU load"
 msgstr "WSL CPU 负载"
 
-#: src/features/host-resource-alert.tsx:83
+#: src/features/host-resource-alert.tsx:86
 msgid "WSL CPU load: {load} / {cpus}"
 msgstr "WSL CPU 负载：{load} / {cpus}"
 
@@ -6691,7 +6691,7 @@ msgstr "WSL CPU 负载：{load} / {cpus}"
 msgid "WSL disk"
 msgstr "WSL 磁盘"
 
-#: src/features/host-resource-alert.tsx:77
+#: src/features/host-resource-alert.tsx:80
 msgid "WSL disk is low: {gib} GiB free"
 msgstr "WSL 磁盘空间不足：剩余 {gib} GiB"
 
@@ -6699,7 +6699,7 @@ msgstr "WSL 磁盘空间不足：剩余 {gib} GiB"
 msgid "WSL memory"
 msgstr "WSL 内存"
 
-#: src/features/host-resource-alert.tsx:79
+#: src/features/host-resource-alert.tsx:82
 msgid "WSL memory pressure: {pct}% used"
 msgstr "WSL 内存压力：已用 {pct}%"
 
@@ -6727,7 +6727,7 @@ msgstr "已复制 WSL 会话接力命令"
 #~ msgid "WSL swap"
 #~ msgstr "WSL 交换空间"
 
-#: src/features/host-resource-alert.tsx:81
+#: src/features/host-resource-alert.tsx:84
 msgid "WSL swap pressure: {pct}% used"
 msgstr "WSL 交换空间压力：已用 {pct}%"
 

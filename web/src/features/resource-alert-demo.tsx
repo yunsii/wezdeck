@@ -1,58 +1,67 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { Button } from '#/components/ui/button'
 import type { ResourceAlert } from '#/lib/resource-alerts'
-import { HostResourceNotice } from './host-resource-alert'
+import { useLocale } from '#/lib/locale-context'
+import { useResourceAlertPreview } from './resource-alert-preview'
+
+type Scenario = 'ok' | 'warn' | 'crit' | 'offline' | 'many'
+
+const scenarios: Record<Scenario, ResourceAlert[]> = {
+  ok: [],
+  warn: [{ source: 'cpu', level: 'warn', value: 12, cpus: 20 }],
+  crit: [{ source: 'memory', level: 'crit', value: 94 }],
+  offline: [],
+  many: [
+    { source: 'memory', level: 'warn', value: 88 },
+    { source: 'cpu', level: 'warn', value: 12, cpus: 20 },
+  ],
+}
+
+const labels: Record<Scenario, { zh: string; en: string }> = {
+  ok: { zh: '正常', en: 'Healthy' },
+  warn: { zh: 'CPU 警告', en: 'CPU warning' },
+  crit: { zh: '内存严重', en: 'Critical memory' },
+  offline: { zh: '主机离线', en: 'Host offline' },
+  many: { zh: '多告警', en: 'Multiple alerts' },
+}
 
 /** Global host alert states, rendered with the production notice component. */
 export function ResourceAlertDemo() {
-  const [state, setState] = useState<
-    'ok' | 'warn' | 'crit' | 'offline' | 'many'
-  >('warn')
-  const scenarios: Record<typeof state, ResourceAlert[]> = {
-    ok: [],
-    warn: [{ source: 'cpu', level: 'warn', value: 12, cpus: 20 }],
-    crit: [{ source: 'memory', level: 'crit', value: 94 }],
-    offline: [],
-    many: [
-      { source: 'memory', level: 'warn', value: 88 },
-      { source: 'cpu', level: 'warn', value: 12, cpus: 20 },
-    ],
-  }
-  const labels: Record<typeof state, string> = {
-    ok: '正常',
-    warn: 'CPU 警告',
-    crit: '内存严重',
-    offline: '主机离线',
-    many: '多告警',
+  const { locale } = useLocale()
+  const { setPreview } = useResourceAlertPreview()
+  const [state, setState] = useState<Scenario>('ok')
+  useEffect(() => {
+    setPreview({ alerts: [], offline: false, signature: 'demo:ok' })
+    return () => setPreview(null)
+  }, [setPreview])
+  const show = (next: Scenario) => {
+    setState(next)
+    setPreview({
+      alerts: scenarios[next],
+      offline: next === 'offline',
+      signature: `demo:${next}`,
+    })
   }
   return (
     <div className="grid gap-2">
       <div
         className="flex flex-wrap gap-1.5"
         role="group"
-        aria-label="资源告警状态"
+        aria-label={locale === 'zh' ? '资源告警状态' : 'Resource alert states'}
       >
-        {(Object.keys(labels) as Array<typeof state>).map((key) => (
+        {(Object.keys(labels) as Scenario[]).map((key) => (
           <Button
             key={key}
             variant="plain"
             type="button"
             aria-pressed={state === key}
-            onClick={() => setState(key)}
+            onClick={() => show(key)}
             className="rounded-full bg-brand-surface px-3 py-1 text-caption"
           >
-            {labels[key]}
+            {labels[key][locale === 'zh' ? 'zh' : 'en']}
           </Button>
         ))}
-      </div>
-      <div className="relative min-h-14 overflow-hidden rounded-xl border border-brand-edge bg-brand-deck">
-        <HostResourceNotice
-          alerts={scenarios[state]}
-          offline={state === 'offline'}
-          signature={state}
-          floating={false}
-        />
       </div>
     </div>
   )

@@ -42,15 +42,18 @@ import { installWebInputMetricsQueue } from '#/lib/web-input-metrics'
 import { TerminalWindowsSheet } from './terminal-windows'
 import { useSessionListScroll } from './session-list-scroll'
 import { HostResourceAlert } from './host-resource-alert'
+import { ResourceAlertPreviewProvider } from './resource-alert-preview'
 import { GlobalSessionSearch } from './session-global-search'
 import { useForegroundViewportHold } from './console-viewport-return'
 
 export function ConsoleRouteLayout() {
   return (
     <RuntimeDataProvider>
-      <ConsoleShell>
-        <Outlet />
-      </ConsoleShell>
+      <ResourceAlertPreviewProvider>
+        <ConsoleShell>
+          <Outlet />
+        </ConsoleShell>
+      </ResourceAlertPreviewProvider>
       <TerminalWindowsSheet />
     </RuntimeDataProvider>
   )

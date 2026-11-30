@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { Button } from '#/components/ui/button'
 import { useLocale } from '#/lib/locale-context'
 import { PageError } from './console-page-error'
 import { ForegroundSyncNotice } from './foreground-sync'
-import { HostResourceNotice } from './host-resource-alert'
+import { useResourceAlertPreview } from './resource-alert-preview'
+import type { ResourceAlertPreview } from './resource-alert-preview'
 import { SessionStaleNotice } from './session-detail-notices'
 
 const syncStates = [
@@ -13,13 +14,26 @@ const syncStates = [
   { phase: 'failed', zh: '同步失败', en: 'Sync failed' },
 ] as const
 
+function memoryPreview(critical: boolean): ResourceAlertPreview {
+  const level = critical ? 'crit' : 'warn'
+  return {
+    alerts: [{ level, source: 'memory', value: critical ? 96 : 84 }],
+    offline: false,
+    signature: `demo:status-feedback:${level}`,
+  }
+}
+
 export function StatusFeedbackDemo() {
   const { locale } = useLocale()
   const [phase, setPhase] =
     useState<(typeof syncStates)[number]['phase']>('loading')
   const [critical, setCritical] = useState(false)
   const [renderFailed, setRenderFailed] = useState(true)
-  const level = critical ? 'crit' : 'warn'
+  const { setPreview } = useResourceAlertPreview()
+  useEffect(() => {
+    setPreview(memoryPreview(false))
+    return () => setPreview(null)
+  }, [setPreview])
 
   return (
     <div className="grid gap-4">
@@ -58,16 +72,14 @@ export function StatusFeedbackDemo() {
           size="sm"
           variant="outline"
           aria-pressed={critical}
-          onClick={() => setCritical((value) => !value)}
+          onClick={() => {
+            const next = !critical
+            setCritical(next)
+            setPreview(memoryPreview(next))
+          }}
         >
           {locale === 'zh' ? '严重告警' : 'Critical alert'}
         </Button>
-        <div className="w-full overflow-hidden rounded-xl border border-brand-edge">
-          <HostResourceNotice
-            alerts={[{ level, source: 'memory', value: critical ? 96 : 84 }]}
-            signature={level}
-          />
-        </div>
       </div>
       {renderFailed ? (
         <PageError
