@@ -8,8 +8,12 @@ export async function copyText(text: string) {
     area.style.cssText = 'position:fixed;opacity:0'
     document.body.append(area)
     area.select()
-    document.execCommand('copy')
-    area.remove()
+    try {
+      if (!document.execCommand('copy'))
+        throw new Error('Clipboard copy failed')
+    } finally {
+      area.remove()
+    }
   }
 }
 

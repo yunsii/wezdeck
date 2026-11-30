@@ -3,7 +3,7 @@
 // reveal; `variant="document"` renders spacious long-form Markdown with clear
 // heading hierarchy, Shiki code blocks, responsive tables and fit-to-width
 // Mermaid diagrams.
-import { isValidElement, useRef, useState } from 'react'
+import { isValidElement, useEffect, useRef, useState } from 'react'
 import { Check, Copy } from 'lucide-react'
 import { toast } from 'sonner'
 import { useLingui } from '@lingui/react/macro'
@@ -11,6 +11,7 @@ import { Streamdown, defaultRehypePlugins } from 'streamdown'
 import type { Components, StreamdownProps } from 'streamdown'
 
 import { Button } from '#/components/ui/button'
+import { trace } from '#/lib/client-trace'
 import { copyText } from '#/lib/clipboard'
 import { decodeHostFileHash, rehypeHostFileLinks } from '#/lib/host-file-link'
 import { cn } from '#/lib/utils'
@@ -44,10 +45,28 @@ export function CopyableBlock({
   const { t } = useLingui()
   const [active, setActive] = useState(false)
   const [copied, setCopied] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
+  const content = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!active) return
+    const block = content.current?.parentElement
+    const close = () => setActive(false)
+    const outside = (event: PointerEvent) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest('.copyable-block') !== block
+      )
+        close()
+    }
+    document.addEventListener('pointerdown', outside, true)
+    window.addEventListener('scroll', close, { capture: true, passive: true })
+    return () => {
+      document.removeEventListener('pointerdown', outside, true)
+      window.removeEventListener('scroll', close, true)
+    }
+  }, [active])
 
   const copy = () => {
-    const element = ref.current
+    const element = content.current
     if (!element) return
     let value = element.innerText
     if (table) {
@@ -62,24 +81,44 @@ export function CopyableBlock({
         )
         .join('\n')
     }
-    void copyText(value).then(() => {
-      setCopied(true)
-      toast(t`Copied`)
-      window.setTimeout(() => setCopied(false), 1_500)
-    })
+    void copyText(value)
+      .then(() => {
+        trace('chat-copy', {
+          format: table ? 'tsv' : 'text',
+          outcome: 'copied',
+        })
+        setActive(false)
+        setCopied(true)
+        toast(t`Copied`)
+        window.setTimeout(() => setCopied(false), 1_500)
+      })
+      .catch(() => {
+        trace('chat-copy', {
+          format: table ? 'tsv' : 'text',
+          outcome: 'failed',
+        })
+        toast.error(t`Copy failed`)
+      })
   }
 
   return (
     <div
-      ref={ref}
       className={cn(
-        'copyable-block group/copyable relative',
+        'copyable-block relative',
         active && 'copyable-block-active',
         className,
       )}
       onClick={(event) => {
-        const target = event.target as HTMLElement
-        if (!target.closest('a,button')) setActive(true)
+        const target = event.target
+        if (
+          !(target instanceof Element) ||
+          target.closest('.copyable-block') !== event.currentTarget ||
+          target.closest('a,button,input,summary,[role="button"]') ||
+          !window.matchMedia('(hover: none)').matches ||
+          window.getSelection()?.isCollapsed === false
+        )
+          return
+        setActive((open) => !open)
       }}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
@@ -96,7 +135,7 @@ export function CopyableBlock({
         type="button"
         aria-label={t`Copy`}
         title={t`Copy`}
-        className="copyable-block-action absolute right-1 top-1 z-10 grid size-9 place-items-center rounded-lg bg-brand-surface/90 text-brand-muted shadow-sm backdrop-blur-sm hover:text-brand-text focus-visible:opacity-100"
+        className="copyable-block-action absolute right-1 top-1 z-10 grid size-9 place-items-center rounded-lg bg-brand-surface/90 text-brand-muted shadow-sm backdrop-blur-sm hover:text-brand-text"
         onClick={(event) => {
           event.stopPropagation()
           copy()
@@ -108,7 +147,7 @@ export function CopyableBlock({
           <Copy size={15} aria-hidden />
         )}
       </Button>
-      {children}
+      <div ref={content}>{children}</div>
     </div>
   )
 }
@@ -179,10 +218,14 @@ const chatComponents: Components = {
     </CopyableBlock>
   ),
   ul: ({ children }) => (
-    <ul className="my-1.5 list-disc space-y-0.5 pl-5">{children}</ul>
+    <CopyableBlock>
+      <ul className="my-1.5 list-disc space-y-0.5 pl-5">{children}</ul>
+    </CopyableBlock>
   ),
   ol: ({ children }) => (
-    <ol className="my-1.5 list-decimal space-y-0.5 pl-5">{children}</ol>
+    <CopyableBlock>
+      <ol className="my-1.5 list-decimal space-y-0.5 pl-5">{children}</ol>
+    </CopyableBlock>
   ),
   li: ({ children }) => (
     <li className="pl-0.5 marker:text-brand-label">{children}</li>

@@ -159,16 +159,23 @@
   pointer-events: none;
 }
 
-@media (hover: hover) {
-  .copyable-block:hover .copyable-block-action,
-  .copyable-block:focus-within .copyable-block-action {
+.copyable-block-action:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .copyable-block:hover:not(:has(.copyable-block:hover))
+    > .copyable-block-action {
     opacity: 1;
     pointer-events: auto;
   }
 }
 
 @media (hover: none) {
-  .copyable-block-active .copyable-block-action {
+  .copyable-block-active > .copyable-block-action {
+    width: 44px;
+    height: 44px;
     opacity: 1;
     pointer-events: auto;
   }
