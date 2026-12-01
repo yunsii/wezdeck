@@ -56,6 +56,15 @@ export function markLocallyStartedNewConversation(id: string) {
   locallyStartedNew.set(id, Date.now())
 }
 
+/**
+ * This page just started the session's next chat (/new, fresh restart): its
+ * old chat is gone before the new one is listed. Peek, unlike consume.
+ */
+export function startedNewConversationRecently(id: string, within = 30_000) {
+  const started = locallyStartedNew.get(id)
+  return started !== undefined && Date.now() - started < within
+}
+
 export function clearLocallyStartedNewConversation(id: string) {
   locallyStartedNew.delete(id)
 }

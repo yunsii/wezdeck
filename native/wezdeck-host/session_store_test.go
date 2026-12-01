@@ -188,3 +188,24 @@ func TestBindChatResumedEarlierChatIsCurrent(t *testing.T) {
 		t.Fatalf("paneless lookup moved current: %+v", res)
 	}
 }
+
+// A session's current chat answering replaced_by: the replacement joins the
+// session (callWithSession retries on it) unless another session owns it.
+func TestBindReplacementJoinsTheSession(t *testing.T) {
+	useTempSessionStore(t)
+	bindLiveChats([]chatObservation{{AgentID: "p1", Pane: paneA, Worktree: "/wt/a"}})
+	bindLiveChats([]chatObservation{{AgentID: "other", Pane: paneB, Worktree: "/wt/b"}})
+	if !bindReplacement("p1", "real") {
+		t.Fatal("replacement not bound")
+	}
+	s := currentSessionStore()
+	if s.ByAgent["real"] != "p1" || s.Sessions["p1"].current().AgentID != "real" {
+		t.Fatalf("by_agent %v", s.ByAgent)
+	}
+	if bindReplacement("p1", "real") || bindReplacement("p1", "other") {
+		t.Fatal("bound the current chat again or stole another session's chat")
+	}
+	if got := replacedByOf(map[string]any{"replaced_by": "x"}); got != "x" || replacedByOf(nil) != "" {
+		t.Fatalf("replacedByOf %q", got)
+	}
+}

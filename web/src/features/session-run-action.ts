@@ -6,6 +6,7 @@ import {
 } from '#/lib/optimistic-state'
 import { hostWrite } from '#/lib/runtime-client'
 import { trace } from '#/lib/client-trace'
+import { markLocallyStartedNewConversation } from './session-follow'
 import { followSessionReply } from './session-send-helpers'
 import type { buildSessionBaseline } from './session-send-helpers'
 
@@ -39,6 +40,10 @@ export function createRunSessionAction({
     const isInterrupt = action === 'key' && args.interrupt === true
     const isRestart = action === 'session.restart'
     const invalidate = action !== 'key' || resolvingRef.current === 0
+    if (isRestart && args.fresh === true) {
+      // the old chat ends before the new one is listed (session-missing-leave)
+      markLocallyStartedNewConversation(target)
+    }
     if (isInterrupt || isRestart) {
       applySessionOptimistic({
         id: target,

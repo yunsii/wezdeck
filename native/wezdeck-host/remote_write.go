@@ -26,14 +26,14 @@ var deskRetryPattern = regexp.MustCompile(`^(someone typed at the desk [0-9]+s a
 
 func runWrite(action string, args json.RawMessage, via, device string, logf func(event, format string, args ...any)) (any, error) {
 	if action == "upload" {
-		return runWriteAction(action, args, via, device, logf)
+		return runWriteBoundary(action, args, via, device, logf)
 	}
 	var meta struct {
 		ClientOp string `json:"client_op"`
 	}
 	_ = json.Unmarshal(args, &meta)
 	if !clientOpPattern.MatchString(meta.ClientOp) {
-		return runWriteAction(action, args, via, device, logf)
+		return runWriteBoundary(action, args, via, device, logf)
 	}
 	rec, replay, err := beginWriteReceipt(device, meta.ClientOp, action, args)
 	if err != nil {
@@ -53,7 +53,7 @@ func runWrite(action string, args json.RawMessage, via, device string, logf func
 		}
 		return result, nil
 	}
-	result, actionErr := runWriteAction(action, args, via, device, logf)
+	result, actionErr := runWriteBoundary(action, args, via, device, logf)
 	if actionErr != nil && deskRetryPattern.MatchString(actionErr.Error()) {
 		if err := discardWriteReceipt(device, meta.ClientOp); err != nil {
 			return nil, fmt.Errorf("write result pending: %s", meta.ClientOp)
@@ -67,15 +67,15 @@ func runWrite(action string, args json.RawMessage, via, device string, logf func
 	return result, actionErr
 }
 
-// runWriteAction: the RPC boundary for writes; a session id means its
+// runWriteBoundary: the RPC boundary for writes; a session id means its
 // current chat (callWithSession).
-func runWriteAction(action string, args json.RawMessage, via, device string, logf func(event, format string, args ...any)) (any, error) {
+func runWriteBoundary(action string, args json.RawMessage, via, device string, logf func(event, format string, args ...any)) (any, error) {
 	return callWithSession(args, func(a json.RawMessage) (any, error) {
-		return runResolvedWriteAction(action, a, via, device, logf)
+		return runWriteAction(action, a, via, device, logf)
 	})
 }
 
-func runResolvedWriteAction(action string, args json.RawMessage, via, device string, logf func(event, format string, args ...any)) (any, error) {
+func runWriteAction(action string, args json.RawMessage, via, device string, logf func(event, format string, args ...any)) (any, error) {
 	var meta struct {
 		ClientOp string `json:"client_op"`
 	}

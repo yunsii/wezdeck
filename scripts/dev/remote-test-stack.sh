@@ -36,6 +36,7 @@ PORT="${WEZDECK_TEST_STACK_PORT:-3018}"
 print_env() {
   cat <<EOF
 export WEZDECK_TEST_ATTENTION=$STATE/attention.json
+export WEZDECK_TEST_SESSIONS=$STATE/sessions.json
 export WEZDECK_TEST_DEVICES=$STATE/devices.json
 export WEZDECK_TEST_UPLOADS=$STATE/uploads
 export WEZDECK_TEST_CLAUDE_STATUS=$STATE/claude-status

@@ -641,16 +641,50 @@ func isEarlierChat(agentID string) bool {
 // its current chat. A /new, restart or pending → real id can move the pane
 // to its next chat before a list poll binds it; the handler then finds the
 // recorded chat gone. Bind the pane's live chat and retry once.
+// A detail of the recorded chat can also answer replaced_by: the pane moved
+// on, the page must not leave its session URL for the agent id.
 func callWithSession(args json.RawMessage, call func(json.RawMessage) (any, error)) (any, error) {
 	res, err := call(resolveWDSessionArgs(args))
-	if err == nil || !staleChatError(err) {
+	next := replacedByOf(res)
+	if (err == nil || !staleChatError(err)) && next == "" {
 		return res, err
 	}
 	sid := sessionIDInArgs(args)
-	if sid == "" || !rebindSessionFromPane(sid) {
+	if sid == "" {
+		return res, err
+	}
+	if next != "" {
+		if !bindReplacement(sid, next) {
+			return res, err
+		}
+	} else if !rebindSessionFromPane(sid) {
 		return res, err
 	}
 	return call(resolveWDSessionArgs(args))
+}
+
+func replacedByOf(res any) string {
+	if m, ok := res.(map[string]any); ok {
+		if next, ok := m["replaced_by"].(string); ok {
+			return next
+		}
+	}
+	return ""
+}
+
+// bindReplacement appends the chat that replaced the session's current one.
+func bindReplacement(sid, next string) bool {
+	s := currentSessionStore()
+	ws := s.Sessions[sid]
+	if ws == nil || ws.current() == nil || ws.current().AgentID == next {
+		return false
+	}
+	if other := s.ByAgent[next]; other != "" && other != sid {
+		return false
+	}
+	bindLiveChats([]chatObservation{{AgentID: next, Prev: ws.current().AgentID, Pane: ws.Pane}})
+	relayLogf("session_bind", "outcome=refreshed session=%s chat=%s reason=replaced_by", sid, next)
+	return true
 }
 
 func staleChatError(err error) bool {

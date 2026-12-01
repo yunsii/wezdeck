@@ -5,6 +5,8 @@ export default defineConfig({
     include: ['tests/**/*.cdp.test.ts'],
     // refuse a stack built from other sources than the ones under test
     globalSetup: ['tests/version.setup.ts'],
+    // each file starts from an empty WezDeck session store
+    setupFiles: ['tests/session-store.setup.ts'],
     // the files share one test stack (attention file, device approvals):
     // run them one after another so none rewrites another's fixtures
     fileParallelism: false,
