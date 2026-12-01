@@ -148,7 +148,7 @@ export function TicketReading({
             </Button>
           </div>
         ) : null}
-        <TicketPipeline data={data} />
+        <TicketPipeline data={data} poll={livePoll} onOpen={onOpen} />
         <TicketManagerPanel ticket={ticket} poll={livePoll} />
         <TicketProposals
           id={ticket.id}

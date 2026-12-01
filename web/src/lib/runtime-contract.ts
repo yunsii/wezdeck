@@ -4,6 +4,7 @@ import {
   ticketProposalSchema,
   ticketQuestionsSchema,
 } from './ticket-proposal-contract'
+import { collabGraphShape } from './ticket-graph-contract'
 
 export {
   ticketProposalSchema,
@@ -13,6 +14,10 @@ export type {
   TicketProposal,
   TicketQuestions,
 } from './ticket-proposal-contract'
+export type {
+  CollabGraphNode,
+  CollabGraphNodeState,
+} from './ticket-graph-contract'
 
 export const wslBridgeStatusSchema = z.object({
   available: z.boolean().default(false),
@@ -465,6 +470,9 @@ export const collabMetricsSchema = collabEnvelope({
     .default({}),
 })
 
+// ticket flow graph: node/stage shapes live in ticket-graph-contract.ts
+export const collabGraphSchema = collabEnvelope(collabGraphShape)
+
 export type CollabHealth = z.infer<typeof collabHealthSchema>
 export type CollabList = z.infer<typeof collabListSchema>
 export type CollabTicket = z.infer<typeof collabTicketSchema>
@@ -478,3 +486,4 @@ export type CollabRunSummary = z.infer<typeof collabRunSummarySchema>
 export type CollabPrompt = z.infer<typeof collabPromptSchema>
 export type CollabTranscript = z.infer<typeof collabTranscriptSchema>
 export type CollabMetrics = z.infer<typeof collabMetricsSchema>
+export type CollabGraph = z.infer<typeof collabGraphSchema>

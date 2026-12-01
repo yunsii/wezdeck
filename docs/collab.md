@@ -422,7 +422,7 @@ commands that read the rest. The web console's ticket page copies it with
 ([`wezdeck-runtime-release.md`](wezdeck-runtime-release.md)).
 
 1. `native/wezdeck-host/serve.go`: `case "collab.<action>"` for an allowlist of
-   `health, list, show, events, run, prompt, transcript, metrics`. Each runs
+   `health, list, show, events, run, prompt, transcript, metrics, graph`. Each runs
    `$WEZDECK_REPO/skills/agent-collab/ticket api <action> …` with a
    5 s timeout.
 2. `RuntimeWebServer.cs`:
@@ -442,10 +442,9 @@ commands that read the rest. The web console's ticket page copies it with
 4. A new `web/src/features/console-collab.tsx` plus a nav entry:
    - **Board:** columns by status; parents show child progress.
    - **Workflow progress & timeline (`ticket-pipeline.tsx`, `ticket-timeline.tsx`):**
-     top step strip across the full lifecycle (parent: Plan → Approval →
-     Workers → Merge → Verify → Done; child/ticket: Queued → Worktree →
-     Research → Implement → Done; research: Checkout → Research → Done) with
-     live `progress` / `last_milestone` banner and scheduler badge; `Children`
+     stage strip + node panel rendered from `api graph`
+     ([`collab-graph.md`](collab-graph.md); the web no longer derives stages)
+     with live `progress` / `last_milestone` banner and scheduler badge; `Children`
      table surfaces each child's active phase, queue gate (`deps`,
      `path_overlap`, `mem`, `slot`, `repo_cap`, `session`, `blocked`), and
      latest milestone; foldable chronological timeline reads `api events

@@ -1,6 +1,7 @@
 # Ticket flow graph (`ticket graph`)
 
 Status (2026-12-01): **P0 live** — projection + `ticket api graph` + text view.
+**P1 (Web, read-only)** — ticket page stage strip + node panel from `api graph`.
 Dogfood ticket: `req-20261201-131628-1178c5` (this feature is developed and
 then exercised through its own flow). Ticket model, scheduler and read
 contract: [`collab.md`](collab.md).
@@ -64,12 +65,29 @@ Actions by node (`verb` → command):
   `▷` lines give the commands; a final `等你：…` line.
 - `ticket api graph --id ID` — JSON (`schema/graph.schema.json`, capability
   `graph` in `api health`).
+- Web ticket page (`web/src/features/ticket-pipeline.tsx`, contract
+  `web/src/lib/ticket-graph-contract.ts`): reads `graph` through the relay
+  (`collabFlags` in `native/wezdeck-host/collab.go`) or the loopback Runtime
+  (`CollabQueryKeys` in `RuntimeWebServer.Collab.cs`), polled with the
+  ticket page. A stage strip (one light per stage: waiting on you > failed >
+  running > done; `done/total` on the children stage) is a keyboard tablist —
+  ←/→ and Home/End move between stages, ↓ enters the node list, ↑/↓ move
+  between nodes and ↑ from the first node returns to the strip. The panel
+  shows the selected stage's nodes (state, run time or 已等, gate, detail,
+  evidence, findings) and each action's command with a copy button, marked
+  仅你 when `human_only`; child nodes open their ticket. A 等你 line names
+  every waiting node and jumps to its stage; the current node's stage opens
+  first. It replaced the client-side stage derivation (`buildTicketSteps`),
+  so the CLI, the manager session and the page read one projection.
 
 ## Verification
 
 - `skills/agent-collab/test.sh`: Mode 3 stages and edge chain, submitted →
   `run`/`claim`, session claim → waiting (wait time + reply) → closed
   settles, unknown id, schema.
+- `web/tests/ticket-pipeline.unit.test.ts` (stage light / count / default
+  stage) and `web/tests/ticket-proposals.cdp.test.ts` (graph ready, 等你,
+  human-only approve command, ←/→/Home/↓/↑ keyboard path).
 - `skills/agent-collab/test-fanout.sh`: pending draft (human-only approve
   with `--run`), done_unmerged parent, `depends_on` edges, challenged child
   with blocked dependent, merge conflict, verify fail findings, fe1 origin
@@ -81,7 +99,7 @@ Actions by node (`verb` → command):
 
 | Phase | Scope | Exit |
 | --- | --- | --- |
-| P1 | Web graph view (reuse `@xyflow/react` from `features/architecture/flow-canvas.tsx`), node detail reusing run / diff / proposal parts; phone falls back to a vertical node list; keyboard node navigation | CDP keyboard path; device `diag` |
+| P1 | Web stage strip + node panel from `api graph` (landed). A stage-column strip instead of an `@xyflow/react` canvas: the flow is linear per stage, wraps on a phone without a second layout, and keeps a plain keyboard model | `ticket-proposals.cdp.test.ts` keyboard path + graph helpers unit test; device `diag` pending |
 | P2 | Node actions from Web and manager session (same verbs), stale-graph guard via `seq_head`; `category=collab event=node_action` | red-green per verb; one real ticket retried and replied |
 | P3 | Delivery events (`delivery_push`, `mr_opened`, `mr_merged`, `release_*`, `recycled`), MR / release status on view + low-frequency scheduler check | one fe1 flag ticket end to end |
 | P4 | All-ticket overview (one mini pipeline per open ticket) | every open ticket's blocker visible on one screen |

@@ -19,6 +19,7 @@ internal sealed partial class RuntimeWebServer
         ["prompt"] = new[] { "sha" },
         ["transcript"] = new[] { "run", "tail" },
         ["metrics"] = new[] { "window", "ticket", "parent", "repo" },
+        ["graph"] = new[] { "id" },
     };
 
     private async Task<bool> TryHandleCollabAsync(HttpContext context)

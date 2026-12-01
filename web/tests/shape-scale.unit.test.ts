@@ -19,7 +19,7 @@ const SIZE = new RegExp(
   `(?<![\\w-])rounded${SIDE}-(?:sm|md|lg|xl|2xl|3xl)(?![\\w-])`,
   'g',
 )
-const FEATURE_SIZE_STEPS = 283
+const FEATURE_SIZE_STEPS = 280
 
 // class names only: comment lines may say "rounded" or quote an old class
 const code = (file: string) =>

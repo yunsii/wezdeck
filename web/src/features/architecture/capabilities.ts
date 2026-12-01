@@ -74,7 +74,7 @@ export const capabilityGroups: Array<CapabilityGroup> = [
       c(
         '/api/v1/collab/<命令>',
         '工单：health / list / show / events / run / prompt / transcript / metrics',
-        'Tickets: health / list / show / events / run / prompt / transcript / metrics',
+        'Tickets: health / list / show / events / run / prompt / transcript / metrics / graph',
       ),
       c(
         '/api/v1/remote/<读取>',

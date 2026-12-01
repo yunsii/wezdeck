@@ -27,6 +27,7 @@ var collabFlags = map[string][]string{
 	"prompt":     {"sha"},
 	"transcript": {"run", "tail"},
 	"metrics":    {"window", "ticket", "parent", "repo"},
+	"graph":      {"id"},
 }
 
 var collabValue = regexp.MustCompile(`^[A-Za-z0-9_.:,+-]{1,128}$`)

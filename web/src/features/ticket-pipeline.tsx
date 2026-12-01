@@ -1,303 +1,113 @@
-// End-to-end ticket workflow progress stepper + live progress banner.
-// Derives ordered lifecycle stages from `api show` (parent / research /
-// child / standalone) without inventing new backend state files.
+// Ticket flow graph: stage strip + node panel + live progress banner.
+// Stages, node states, wait times and next actions come from `ticket api
+// graph` (skills/agent-collab/lib/graph.py, docs/collab-graph.md) — the web
+// never re-derives them from `api show`. Keyboard: ←/→ (Home/End) move
+// between stages, ↓ enters the node list, ↑/↓ move between nodes.
 import { useLingui } from '@lingui/react/macro'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, Copy, ExternalLink } from 'lucide-react'
+import { useRef, useState } from 'react'
+import type { KeyboardEvent } from 'react'
+import { toast } from 'sonner'
 
 import { Led } from '#/components/deck/led'
+import { Button } from '#/components/ui/button'
 import type { LedTone } from '#/components/deck/led'
-import type { CollabShow } from '#/lib/runtime-contract'
+import { copyText } from '#/lib/clipboard'
+import { useCollab } from '#/lib/collab-query'
+import type {
+  CollabGraph,
+  CollabGraphNode,
+  CollabGraphNodeState,
+  CollabShow,
+} from '#/lib/runtime-contract'
 import { cn } from '#/lib/utils'
+import { formatDuration } from './console-shared'
 import { useAgo } from './tickets-view'
 
-export type PipelineStepId =
-  | 'plan'
-  | 'review'
-  | 'dispatch'
-  | 'merge'
-  | 'verify'
-  | 'checkout'
-  | 'submitted'
-  | 'worktree'
-  | 'research'
-  | 'implement'
-  | 'done'
+type GraphStage = CollabGraph['stages'][number]
 
-export type PipelineStep = {
-  id: PipelineStepId
-  tone: LedTone
-  count?: string
-  current?: boolean
+export function nodeTone(state: CollabGraphNodeState): LedTone {
+  switch (state) {
+    case 'running':
+    case 'queued':
+      return 'running'
+    case 'waiting_human':
+      return 'waiting'
+    case 'done':
+      return 'done'
+    case 'failed':
+      return 'error'
+    default:
+      return 'muted'
+  }
 }
 
-const TERMINAL_DONE = new Set(['shipped', 'closed'])
-const TERMINAL_ERR = new Set(['failed', 'rejected'])
-
-function isParentTicket(data: CollabShow): boolean {
-  return (
-    data.ticket?.kind === 'parent' ||
-    data.collab?.kind === 'parent' ||
-    data.children_detail.length > 0 ||
-    data.proposals.length > 0
+/** One light per stage: whatever needs a human wins, then failures, then work. */
+export function stageTone(nodes: Array<CollabGraphNode>): LedTone {
+  const states = new Set(nodes.map((n) => n.state))
+  if (states.has('waiting_human')) return 'waiting'
+  if (states.has('failed')) return 'error'
+  if (states.has('running') || states.has('queued')) return 'running'
+  if (
+    nodes.length > 0 &&
+    nodes.every((n) => n.state === 'done' || n.state === 'skipped') &&
+    nodes.some((n) => n.state === 'done')
   )
+    return 'done'
+  return 'muted'
 }
 
-function buildParentSteps(data: CollabShow): Array<PipelineStep> {
-  const ticket = data.ticket
-  const status = ticket?.status ?? ''
-  const phase = ticket?.phase ?? ''
-  const kids = data.children_detail
-  const doneKids = kids.filter((c) => TERMINAL_DONE.has(c.status ?? '')).length
-  const runningKids = kids.filter((c) => c.running.length > 0).length
-  const failedKids = kids.filter((c) => TERMINAL_ERR.has(c.status ?? '')).length
-  const waitingKids = kids.filter(
-    (c) => c.status === 'waiting_initiator',
-  ).length
-  const count = kids.length > 0 ? `${doneKids}/${kids.length}` : undefined
-  const schedulerAlive = Boolean(data.collab?.scheduler?.alive)
-
-  const steps: Array<PipelineStep> = [
-    { id: 'plan', tone: 'done' },
-    { id: 'review', tone: 'muted' },
-    { id: 'dispatch', tone: 'muted', count },
-    { id: 'merge', tone: 'muted' },
-    { id: 'verify', tone: 'muted' },
-    { id: 'done', tone: 'muted' },
-  ]
-  const at = (id: PipelineStepId) => steps.find((s) => s.id === id)!
-  const markDone = (...ids: Array<PipelineStepId>) => {
-    for (const id of ids) at(id).tone = 'done'
-  }
-  const focus = (id: PipelineStepId, tone: LedTone) => {
-    const s = at(id)
-    s.tone = tone
-    s.current = true
-  }
-
-  if (
-    phase === 'plan_review' ||
-    data.proposals.some((p) => p.origin === 'draft')
-  ) {
-    focus('review', 'waiting')
-    return steps
-  }
-  if (phase === 'plan_rejected' || status === 'rejected') {
-    focus('review', 'error')
-    return steps
-  }
-  markDone('review')
-
-  if (phase === 'done' || status === 'shipped' || status === 'closed') {
-    if (phase === 'done_unmerged') {
-      markDone('dispatch', 'done')
-      at('merge').tone = 'muted'
-      at('verify').tone = 'muted'
-      at('done').current = true
-    } else {
-      markDone('dispatch', 'merge', 'verify', 'done')
-      at('done').current = true
-    }
-    return steps
-  }
-  if (phase === 'verify_failed') {
-    markDone('dispatch', 'merge')
-    focus('verify', 'error')
-    return steps
-  }
-  if (phase === 'integration_conflict') {
-    markDone('dispatch')
-    focus('merge', 'error')
-    return steps
-  }
-  if (phase === 'integrating') {
-    markDone('dispatch')
-    const hasMerged =
-      data.collab?.integration &&
-      Object.values(data.collab.integration).some((i) => i.merged.length > 0)
-    if (hasMerged && (ticket?.running.length ?? 0) > 0) {
-      markDone('merge')
-      focus('verify', 'running')
-    } else {
-      focus('merge', 'running')
-    }
-    return steps
-  }
-  if (phase === 'children_done') {
-    markDone('dispatch')
-    focus('merge', 'waiting')
-    return steps
-  }
-  if (
-    phase === 'split_review' ||
-    data.proposals.some((p) => p.origin === 'split')
-  ) {
-    focus('dispatch', 'waiting')
-    return steps
-  }
-  if (phase === 'running' || schedulerAlive || runningKids > 0) {
-    if (
-      status === 'failed' ||
-      (failedKids > 0 && !schedulerAlive && runningKids === 0)
-    ) {
-      focus('dispatch', 'error')
-    } else if (
-      status === 'waiting_initiator' ||
-      (waitingKids > 0 && !schedulerAlive && runningKids === 0)
-    ) {
-      focus('dispatch', 'waiting')
-    } else {
-      focus('dispatch', 'running')
-    }
-    return steps
-  }
-  // planning (approved, waiting to start or children created)
-  focus('dispatch', status === 'failed' ? 'error' : 'muted')
-  return steps
+/** `3/5` for multi-node stages (children); nothing for single-node stages. */
+export function stageCount(nodes: Array<CollabGraphNode>): string | undefined {
+  if (nodes.length < 2) return undefined
+  return `${nodes.filter((n) => n.state === 'done').length}/${nodes.length}`
 }
 
-function buildResearchSteps(data: CollabShow): Array<PipelineStep> {
-  const ticket = data.ticket
-  const status = ticket?.status ?? ''
-  const phase = ticket?.phase ?? ''
-  const running = (ticket?.running.length ?? 0) > 0
-  if (
-    status === 'shipped' ||
-    status === 'closed' ||
-    phase === 'research_done'
-  ) {
-    return [
-      { id: 'checkout', tone: 'done' },
-      { id: 'research', tone: 'done' },
-      { id: 'done', tone: 'done', current: true },
-    ]
-  }
-  if (
-    status === 'failed' ||
-    status === 'rejected' ||
-    phase === 'research_failed'
-  ) {
-    return [
-      { id: 'checkout', tone: 'done' },
-      { id: 'research', tone: 'error', current: true },
-      { id: 'done', tone: 'muted' },
-    ]
-  }
-  return [
-    { id: 'checkout', tone: 'done' },
-    {
-      id: 'research',
-      tone: running || status === 'in_progress' ? 'running' : 'muted',
-      current: true,
-    },
-    { id: 'done', tone: 'muted' },
-  ]
+export function stageNodes(
+  graph: CollabGraph,
+  stage: GraphStage,
+): Array<CollabGraphNode> {
+  const byId = new Map(graph.nodes.map((n) => [n.id, n]))
+  return stage.nodes
+    .map((id) => byId.get(id))
+    .filter((n): n is CollabGraphNode => Boolean(n))
 }
 
-function buildTicketWorkSteps(data: CollabShow): Array<PipelineStep> {
-  const ticket = data.ticket
-  const status = ticket?.status ?? ''
-  const phase = ticket?.phase ?? ''
-  const step = ticket?.progress?.step ?? ''
-  const running = (ticket?.running.length ?? 0) > 0
-  const hasWorktree = Boolean(ticket?.worktree || ticket?.branch)
-  const hasResearchRun = data.runs.some((r) => r.phase === 'research')
-  const hasImplRun = data.runs.some((r) => r.phase === 'implement')
-
-  const steps: Array<PipelineStep> = [
-    { id: 'submitted', tone: 'done' },
-    { id: 'worktree', tone: hasWorktree ? 'done' : 'muted' },
-    { id: 'research', tone: 'muted' },
-    { id: 'implement', tone: 'muted' },
-    { id: 'done', tone: 'muted' },
-  ]
-  const at = (id: PipelineStepId) => steps.find((s) => s.id === id)!
-  const focus = (id: PipelineStepId, tone: LedTone) => {
-    const s = at(id)
-    s.tone = tone
-    s.current = true
-  }
-
-  if (TERMINAL_DONE.has(status)) {
-    at('worktree').tone = 'done'
-    at('research').tone = 'done'
-    at('implement').tone = 'done'
-    focus('done', 'done')
-    return steps
-  }
-  if (TERMINAL_ERR.has(status)) {
-    const active: PipelineStepId =
-      hasImplRun || phase === 'implementing' || step.startsWith('implement')
-        ? 'implement'
-        : hasResearchRun ||
-            phase === 'researching' ||
-            step.startsWith('research')
-          ? 'research'
-          : 'submitted'
-    if (active === 'implement') {
-      at('worktree').tone = 'done'
-      at('research').tone = 'done'
-    } else if (active === 'research') {
-      at('worktree').tone = 'done'
-    }
-    focus(active, 'error')
-    return steps
-  }
-  if (
-    phase === 'implementing' ||
-    step === 'implement_start' ||
-    step === 'implement_done' ||
-    hasImplRun
-  ) {
-    at('worktree').tone = 'done'
-    at('research').tone = 'done'
-    focus(
-      'implement',
-      status === 'waiting_initiator'
-        ? 'waiting'
-        : running || status === 'in_progress'
-          ? 'running'
-          : 'muted',
-    )
-    return steps
-  }
-  if (
-    phase === 'researching' ||
-    step === 'research_start' ||
-    step === 'research_done' ||
-    hasResearchRun ||
-    status === 'waiting_initiator'
-  ) {
-    if (hasWorktree || step === 'research_start' || hasResearchRun) {
-      at('worktree').tone = 'done'
-    }
-    focus(
-      'research',
-      status === 'waiting_initiator'
-        ? 'waiting'
-        : running || status === 'in_progress'
-          ? 'running'
-          : 'muted',
-    )
-    return steps
-  }
-  if (step === 'worktree_ready' || hasWorktree) {
-    at('worktree').tone = 'done'
-    focus('research', running ? 'running' : 'muted')
-    return steps
-  }
-  if (step === 'queued') {
-    focus('submitted', 'waiting')
-    return steps
-  }
-  focus('submitted', running || status === 'in_progress' ? 'running' : 'muted')
-  return steps
+/** The stage to open first: where the ball is (current node), else the last one. */
+export function defaultStage(graph: CollabGraph): string | undefined {
+  const current = graph.nodes.find((n) => n.id === graph.current)
+  return current?.stage ?? graph.stages.at(-1)?.key
 }
 
-export function buildTicketSteps(data: CollabShow): Array<PipelineStep> {
-  if (!data.ticket) return []
-  if (isParentTicket(data)) return buildParentSteps(data)
-  if (data.ticket.kind === 'research') return buildResearchSteps(data)
-  return buildTicketWorkSteps(data)
+function useStageLabel() {
+  const { t } = useLingui()
+  const labels: Record<string, string> = {
+    intake: t`Source`,
+    plan: t`Plan`,
+    research: t`Research`,
+    develop: t`Develop`,
+    children: t`Workers`,
+    integrate: t`Merge`,
+    verify: t`Verify`,
+    deliver: t`Ship`,
+    close: t`Close`,
+  }
+  return (stage: GraphStage) => labels[stage.key] ?? stage.label
+}
+
+function useNodeStateLabel() {
+  const { t } = useLingui()
+  const labels: Record<CollabGraphNodeState, string> = {
+    pending: t`not started`,
+    queued: t`queued`,
+    running: t`running`,
+    waiting_human: t`waiting on you`,
+    done: t`done`,
+    failed: t`failed`,
+    skipped: t`skipped`,
+    untracked: t`not recorded`,
+  }
+  return (state: CollabGraphNodeState) => labels[state]
 }
 
 export function useGateLabel() {
@@ -318,25 +128,207 @@ export function useGateLabel() {
   }
 }
 
-export function TicketPipeline({ data }: { data: CollabShow }) {
+function evidenceLines(node: CollabGraphNode): Array<string> {
+  const ev = node.evidence
+  const out: Array<string> = []
+  const runs = Array.isArray(ev.runs) ? ev.runs.length : 0
+  if (runs > 0) out.push(`runs ${runs}`)
+  if (typeof ev.branch === 'string' && ev.branch) out.push(ev.branch)
+  if (Array.isArray(ev.scope) && ev.scope.length > 0)
+    out.push(ev.scope.map(String).join(' '))
+  if (typeof ev.solution_doc === 'string' && ev.solution_doc)
+    out.push(ev.solution_doc)
+  return out
+}
+
+function NodeRow({
+  node,
+  onOpen,
+  onKeyDown,
+}: {
+  node: CollabGraphNode
+  onOpen?: (id: string) => void
+  onKeyDown: (event: KeyboardEvent<HTMLLIElement>) => void
+}) {
+  const { t } = useLingui()
+  const stateLabel = useNodeStateLabel()
+  const gateLabel = useGateLabel()
+  const findings = Array.isArray(node.evidence.findings)
+    ? node.evidence.findings.map(String).slice(0, 3)
+    : []
+  const originUrl =
+    typeof node.evidence.origin_url === 'string'
+      ? node.evidence.origin_url
+      : null
+  const waited =
+    node.waiting_ms != null ? formatDuration(node.waiting_ms) : null
+  const time =
+    waited != null
+      ? t`waited ${waited}`
+      : node.wall_ms != null
+        ? formatDuration(node.wall_ms)
+        : null
+  const evidence = evidenceLines(node)
+  const copy = async (cli: string) => {
+    try {
+      await copyText(cli)
+      toast.success(t`Command copied`)
+    } catch {
+      toast.error(t`Copy failed`)
+    }
+  }
+
+  return (
+    <li
+      tabIndex={-1}
+      data-node={node.id}
+      data-node-state={node.state}
+      onKeyDown={onKeyDown}
+      className="grid gap-1 py-2 outline-none first:pt-0 last:pb-0 focus-visible:bg-brand-deck"
+    >
+      <div className="flex min-w-0 items-center gap-2 text-caption">
+        <Led tone={nodeTone(node.state)} size={9} />
+        <span className="min-w-0 truncate font-medium text-brand-text">
+          {node.label}
+        </span>
+        <span className="shrink-0 text-meta text-brand-muted">
+          {stateLabel(node.state)}
+        </span>
+        {time ? (
+          <span className="shrink-0 font-mono text-meta text-brand-label tabular-nums">
+            {time}
+          </span>
+        ) : null}
+        {node.ticket && onOpen ? (
+          <Button
+            variant="ghost"
+            size="none"
+            type="button"
+            data-testid="graph-node-open"
+            onClick={() => onOpen(node.ticket!)}
+            className="ml-auto shrink-0 rounded-control px-1.5 text-meta text-brand-muted hover:text-brand-text"
+          >
+            {t`Open`}
+          </Button>
+        ) : null}
+        {originUrl ? (
+          <a
+            href={originUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="ml-auto inline-flex shrink-0 items-center gap-1 text-meta text-brand-muted hover:text-brand-text"
+          >
+            <ExternalLink size={12} aria-hidden />
+            {t`Source`}
+          </a>
+        ) : null}
+      </div>
+      {node.gate?.gate ? (
+        <p className="pl-[17px] text-meta text-status-running">
+          {gateLabel(node.gate.gate, node.gate.detail)}
+        </p>
+      ) : null}
+      {node.detail ? (
+        <p
+          className="line-clamp-2 pl-[17px] text-meta text-brand-muted"
+          title={node.detail}
+        >
+          {node.detail}
+        </p>
+      ) : null}
+      {evidence.length > 0 ? (
+        <p className="truncate pl-[17px] font-mono text-meta text-brand-label">
+          {evidence.join(' · ')}
+        </p>
+      ) : null}
+      {findings.length > 0 ? (
+        <ul className="grid gap-0.5 pl-[17px] text-meta text-status-error">
+          {findings.map((f) => (
+            <li key={f} className="truncate" title={f}>
+              {f}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {node.actions.length > 0 ? (
+        <ul className="grid gap-1 pl-[17px]" data-testid="graph-node-actions">
+          {node.actions.map((action) => (
+            <li
+              key={`${action.verb}:${action.cli}`}
+              data-action={action.verb}
+              className="flex min-w-0 items-center gap-2 text-meta"
+            >
+              <span className="shrink-0 text-brand-text">{action.label}</span>
+              {action.human_only ? (
+                <span className="shrink-0 rounded-control bg-status-waiting/10 px-1 text-status-waiting">
+                  {t`you only`}
+                </span>
+              ) : null}
+              <code
+                className="min-w-0 truncate font-mono text-brand-label"
+                title={action.cli}
+              >
+                {action.cli}
+              </code>
+              <Button
+                variant="ghost"
+                size="none"
+                type="button"
+                aria-label={t`Copy command`}
+                onClick={() => void copy(action.cli)}
+                className="ml-auto shrink-0 rounded-control p-1 text-brand-muted hover:text-brand-text"
+              >
+                <Copy size={12} aria-hidden />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </li>
+  )
+}
+
+export function TicketPipeline({
+  data,
+  poll,
+  onOpen,
+}: {
+  data: CollabShow
+  poll?: number
+  onOpen?: (id: string) => void
+}) {
   const { t } = useLingui()
   const ago = useAgo()
+  const stageLabel = useStageLabel()
   const ticket = data.ticket
+  const graphQuery = useCollab(
+    'graph',
+    { id: ticket?.id },
+    {
+      enabled: Boolean(ticket?.id) && typeof window !== 'undefined',
+      refetchInterval: poll,
+      keepPrevious: true,
+    },
+  )
+  const [picked, setPicked] = useState<string | null>(null)
+  const tabsRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLUListElement>(null)
   if (!ticket) return null
-  const steps = buildTicketSteps(data)
-  const labels: Record<PipelineStepId, string> = {
-    plan: t`Plan`,
-    review: t`Approval`,
-    dispatch: t`Workers`,
-    merge: t`Merge`,
-    verify: t`Verify`,
-    checkout: t`Checkout`,
-    submitted: t`Queued`,
-    worktree: t`Worktree`,
-    research: t`Research`,
-    implement: t`Implement`,
-    done: t`Done`,
-  }
+
+  const graph =
+    graphQuery.data?.ok && graphQuery.data.ticket?.id === ticket.id
+      ? graphQuery.data
+      : undefined
+  const stages = graph?.stages ?? []
+  const selected =
+    graph && (stages.find((s) => s.key === picked)?.key ?? defaultStage(graph))
+  const selectedStage = stages.find((s) => s.key === selected)
+  const panelNodes =
+    graph && selectedStage ? stageNodes(graph, selectedStage) : []
+  const waiting = graph
+    ? graph.nodes.filter((n) => graph.waiting_human.includes(n.id))
+    : []
+
   const schedulerAlive = Boolean(data.collab?.scheduler?.alive)
   const progressText = ticket.progress?.message?.trim() ?? ''
   const milestoneText = ticket.last_milestone?.text.trim() ?? ''
@@ -348,50 +340,154 @@ export function TicketPipeline({ data }: { data: CollabShow }) {
       : progressText || milestoneText
   const liveTs = ticket.last_milestone?.ts ?? ticket.progress?.ts
 
+  const focusStage = (key: string) => {
+    setPicked(key)
+    tabsRef.current
+      ?.querySelector<HTMLButtonElement>(`[data-stage="${key}"]`)
+      ?.focus()
+  }
+  const focusNode = (index: number) => {
+    const items =
+      panelRef.current?.querySelectorAll<HTMLLIElement>(':scope > li')
+    if (!items || items.length === 0) return
+    items[Math.max(0, Math.min(index, items.length - 1))].focus()
+  }
+  const onStageKey = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const index = stages.findIndex((s) => s.key === selected)
+    const go = (i: number) => {
+      focusStage(stages[(i + stages.length) % stages.length].key)
+    }
+    if (event.key === 'ArrowRight') go(index + 1)
+    else if (event.key === 'ArrowLeft') go(index - 1)
+    else if (event.key === 'Home') go(0)
+    else if (event.key === 'End') go(stages.length - 1)
+    else if (event.key === 'ArrowDown') focusNode(0)
+    else return
+    event.preventDefault()
+  }
+  const onNodeKey =
+    (index: number) => (event: KeyboardEvent<HTMLLIElement>) => {
+      if (event.target !== event.currentTarget) return
+      if (event.key === 'ArrowDown') focusNode(index + 1)
+      else if (event.key === 'ArrowUp') {
+        if (index === 0 && selected) focusStage(selected)
+        else focusNode(index - 1)
+      } else return
+      event.preventDefault()
+    }
+
   return (
     <section
       aria-label={t`Workflow progress`}
       data-testid="ticket-pipeline"
-      className="grid gap-2 rounded-xl border border-brand-border bg-brand-surface px-3 py-2.5"
+      data-graph={graph ? 'ready' : graphQuery.isPending ? 'loading' : 'none'}
+      className="grid gap-2 rounded-card border border-brand-border bg-brand-surface px-3 py-2.5"
     >
-      <ol className="flex flex-wrap items-center gap-x-1 gap-y-1.5">
-        {steps.map((step, index) => (
-          <li key={step.id} className="flex items-center gap-1">
-            {index > 0 ? (
-              <ChevronRight
-                size={12}
-                aria-hidden
-                className="shrink-0 text-brand-border"
-              />
-            ) : null}
-            <span
-              data-step={step.id}
-              data-step-tone={step.tone}
-              aria-current={step.current ? 'step' : undefined}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-meta tabular-nums',
-                step.current
-                  ? 'bg-brand-deck font-medium text-brand-text ring-1 ring-brand-border'
-                  : step.tone === 'done'
-                    ? 'text-brand-muted'
-                    : 'text-brand-label',
-              )}
+      {waiting.length > 0 ? (
+        <p
+          data-testid="graph-waiting"
+          className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-meta text-status-waiting"
+        >
+          <span className="shrink-0 font-medium">{t`Waiting on you:`}</span>
+          {waiting.map((n) => (
+            <Button
+              key={n.id}
+              variant="ghost"
+              size="none"
+              type="button"
+              onClick={() => focusStage(n.stage)}
+              className="min-w-0 truncate rounded-control px-1 underline-offset-2 hover:underline"
             >
-              <Led tone={step.tone} size={9} />
-              <span>{labels[step.id]}</span>
-              {step.count ? (
-                <span className="font-mono text-brand-label">{step.count}</span>
-              ) : null}
-            </span>
-          </li>
-        ))}
+              {n.label}
+            </Button>
+          ))}
+        </p>
+      ) : null}
+      <div className="flex flex-wrap items-center gap-x-1 gap-y-1.5">
+        <div
+          ref={tabsRef}
+          role="tablist"
+          aria-label={t`Stages`}
+          className="flex flex-wrap items-center gap-x-1 gap-y-1.5"
+        >
+          {graph
+            ? stages.map((stage, index) => {
+                const nodes = stageNodes(graph, stage)
+                const tone = stageTone(nodes)
+                const count = stageCount(nodes)
+                const isSelected = stage.key === selected
+                const isCurrent = nodes.some((n) => n.id === graph.current)
+                return (
+                  <span key={stage.key} className="flex items-center gap-1">
+                    {index > 0 ? (
+                      <ChevronRight
+                        size={12}
+                        aria-hidden
+                        className="shrink-0 text-brand-border"
+                      />
+                    ) : null}
+                    <Button
+                      variant="ghost"
+                      size="none"
+                      type="button"
+                      role="tab"
+                      id={`graph-tab-${stage.key}`}
+                      data-stage={stage.key}
+                      data-step-tone={tone}
+                      aria-selected={isSelected}
+                      aria-controls="graph-panel"
+                      aria-current={isCurrent ? 'step' : undefined}
+                      tabIndex={isSelected ? 0 : -1}
+                      onClick={() => setPicked(stage.key)}
+                      onKeyDown={onStageKey}
+                      className={cn(
+                        'inline-flex items-center gap-1.5 rounded-control px-1.5 py-0.5 text-meta tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-brand-accent',
+                        isSelected
+                          ? 'bg-brand-deck font-medium text-brand-text ring-1 ring-brand-border'
+                          : tone === 'done'
+                            ? 'text-brand-muted hover:text-brand-text'
+                            : 'text-brand-label hover:text-brand-text',
+                      )}
+                    >
+                      <Led tone={tone} size={9} />
+                      <span>{stageLabel(stage)}</span>
+                      {count ? (
+                        <span className="font-mono text-brand-label">
+                          {count}
+                        </span>
+                      ) : null}
+                    </Button>
+                  </span>
+                )
+              })
+            : null}
+        </div>
         {schedulerAlive ? (
-          <li className="ml-auto flex items-center gap-1.5 rounded-md bg-brand-running/10 px-2 py-0.5 text-meta font-medium text-status-running">
+          <span className="ml-auto flex items-center gap-1.5 rounded-control bg-brand-running/10 px-2 py-0.5 text-meta font-medium text-status-running">
             <Led tone="running" size={8} />
             <span>{t`Scheduler active`}</span>
-          </li>
+          </span>
         ) : null}
-      </ol>
+      </div>
+      {graph && selectedStage ? (
+        <ul
+          ref={panelRef}
+          id="graph-panel"
+          role="tabpanel"
+          aria-labelledby={`graph-tab-${selectedStage.key}`}
+          data-testid="graph-panel"
+          className="grid divide-y divide-brand-border/60 border-t border-brand-border/60 pt-2"
+        >
+          {panelNodes.map((node, index) => (
+            <NodeRow
+              key={node.id}
+              node={node}
+              onOpen={onOpen}
+              onKeyDown={onNodeKey(index)}
+            />
+          ))}
+        </ul>
+      ) : null}
       {liveText ? (
         <div
           data-testid="ticket-pipeline-progress"

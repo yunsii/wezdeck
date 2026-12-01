@@ -2,6 +2,7 @@ import type { z } from 'zod'
 
 import {
   collabEventsSchema,
+  collabGraphSchema,
   collabHealthSchema,
   collabListSchema,
   collabMetricsSchema,
@@ -248,6 +249,7 @@ export type CollabCommand =
   | 'prompt'
   | 'transcript'
   | 'metrics'
+  | 'graph'
 
 const collabParsers = {
   health: collabHealthSchema,
@@ -258,6 +260,7 @@ const collabParsers = {
   prompt: collabPromptSchema,
   transcript: collabTranscriptSchema,
   metrics: collabMetricsSchema,
+  graph: collabGraphSchema,
 } as const
 
 type CollabResult<TCommand extends CollabCommand> = z.infer<

@@ -627,8 +627,8 @@ msgid "Apply to selected"
 msgstr "Apply to selected"
 
 #: src/features/ticket-pipeline.tsx:329
-msgid "Approval"
-msgstr "Approval"
+#~ msgid "Approval"
+#~ msgstr "Approval"
 
 #: src/features/me-devices.tsx:192
 msgid "Approve"
@@ -917,7 +917,7 @@ msgstr "Block and underscore need Chrome 144 or later; other browsers keep the b
 msgid "Blocked"
 msgstr "Blocked"
 
-#: src/features/ticket-pipeline.tsx:312
+#: src/features/ticket-pipeline.tsx:122
 msgid "Blocked by dependency"
 msgstr "Blocked by dependency"
 
@@ -1096,8 +1096,8 @@ msgid "Checking…"
 msgstr "Checking…"
 
 #: src/features/ticket-pipeline.tsx:333
-msgid "Checkout"
-msgstr "Checkout"
+#~ msgid "Checkout"
+#~ msgstr "Checkout"
 
 #: src/features/ticket-timeline.tsx:124
 msgid "Child finished"
@@ -1170,6 +1170,7 @@ msgstr "CLI selects automatically"
 
 #: src/components/ui/sheet.tsx:149
 #: src/features/image-viewer.tsx:169
+#: src/features/ticket-pipeline.tsx:93
 msgid "Close"
 msgstr "Close"
 
@@ -1258,6 +1259,10 @@ msgstr "Collector"
 #: src/features/session-skills.tsx:51
 msgid "Command"
 msgstr "Command"
+
+#: src/features/ticket-pipeline.tsx:175
+msgid "Command copied"
+msgstr "Command copied"
 
 #: src/features/chat-command.tsx:25
 msgid "Command output"
@@ -1498,6 +1503,7 @@ msgid "Copy “{label}: …”"
 msgstr "Copy “{label}: …”"
 
 #: src/features/me-device-access.tsx:64
+#: src/features/ticket-pipeline.tsx:277
 msgid "Copy command"
 msgstr "Copy command"
 
@@ -1512,6 +1518,7 @@ msgstr "Copy error"
 
 #: src/features/chat-markdown.tsx:103
 #: src/features/sent-history.tsx:201
+#: src/features/ticket-pipeline.tsx:177
 msgid "Copy failed"
 msgstr "Copy failed"
 
@@ -1868,6 +1875,10 @@ msgstr "Desktop"
 msgid "Detached"
 msgstr "Detached"
 
+#: src/features/ticket-pipeline.tsx:88
+msgid "Develop"
+msgstr "Develop"
+
 #: src/features/host-schedule.tsx:145
 msgid "Development habit report"
 msgstr "Development habit report"
@@ -1977,13 +1988,16 @@ msgstr "Document"
 msgid "Documents"
 msgstr "Documents"
 
+#: src/features/ticket-pipeline.tsx:105
+msgid "done"
+msgstr "done"
+
 #: src/features/chat-tools.tsx:100
 #: src/features/chat-turn.tsx:211
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:54
 #: src/features/session-list.tsx:96
 #: src/features/session-status-strip.tsx:38
-#: src/features/ticket-pipeline.tsx:338
 msgid "Done"
 msgstr "Done"
 
@@ -2188,6 +2202,7 @@ msgstr "Expired"
 msgid "Fable tier"
 msgstr "Fable tier"
 
+#: src/features/ticket-pipeline.tsx:106
 #: src/features/tickets-view.tsx:116
 msgid "failed"
 msgstr "failed"
@@ -2441,7 +2456,7 @@ msgstr "Handoff failed"
 msgid "Headless worker"
 msgstr "Headless worker"
 
-#: src/features/ticket-pipeline.tsx:311
+#: src/features/ticket-pipeline.tsx:121
 msgid "Held by interactive session"
 msgstr "Held by interactive session"
 
@@ -2570,7 +2585,6 @@ msgstr "Images"
 msgid "IME state is unavailable because Runtime is offline."
 msgstr "IME state is unavailable because Runtime is offline."
 
-#: src/features/ticket-pipeline.tsx:337
 #: src/features/ticket-reply.tsx:328
 #: src/features/ticket-timeline.tsx:207
 msgid "Implement"
@@ -3079,7 +3093,7 @@ msgstr "Memory used"
 msgid "Mention an open repo ticket"
 msgstr "Mention an open repo ticket"
 
-#: src/features/ticket-pipeline.tsx:331
+#: src/features/ticket-pipeline.tsx:90
 #: src/features/ticket-timeline.tsx:152
 msgid "Merge"
 msgstr "Merge"
@@ -3579,6 +3593,10 @@ msgstr "Not pulled"
 msgid "Not pushed"
 msgstr "Not pushed"
 
+#: src/features/ticket-pipeline.tsx:108
+msgid "not recorded"
+msgstr "not recorded"
+
 #: src/features/me-habits-output-rules.tsx:36
 #~ msgid "Not recorded in this snapshot"
 #~ msgstr "Not recorded in this snapshot"
@@ -3595,6 +3613,10 @@ msgstr "Not running"
 #: src/features/me-agent-detail.tsx:85
 msgid "Not set"
 msgstr "Not set"
+
+#: src/features/ticket-pipeline.tsx:101
+msgid "not started"
+msgstr "not started"
 
 #: src/features/me-agent-detail.tsx:278
 #: src/features/ticket-diff.tsx:179
@@ -3714,6 +3736,7 @@ msgstr "Only up to {MAX_IMAGES} images fit in one message"
 #: src/features/session-global-search-results.tsx:103
 #: src/features/session-tickets.tsx:132
 #: src/features/session-tickets.tsx:272
+#: src/features/ticket-pipeline.tsx:211
 msgid "Open"
 msgstr "Open"
 
@@ -4027,7 +4050,7 @@ msgid "Pinned session"
 msgstr "Pinned session"
 
 #: src/features/session-statusbar.tsx:111
-#: src/features/ticket-pipeline.tsx:328
+#: src/features/ticket-pipeline.tsx:86
 msgid "Plan"
 msgstr "Plan"
 
@@ -4129,8 +4152,11 @@ msgstr "Put in input"
 msgid "Put the caret in the composer"
 msgstr "Put the caret in the composer"
 
+#: src/features/ticket-pipeline.tsx:102
+msgid "queued"
+msgstr "queued"
+
 #: src/features/disk-reclaim-control.tsx:125
-#: src/features/ticket-pipeline.tsx:334
 #: src/features/ticket-timeline.tsx:101
 msgid "Queued"
 msgstr "Queued"
@@ -4527,7 +4553,7 @@ msgstr "Request changes"
 msgid "Requests (WebRTC / relay)"
 msgstr "Requests (WebRTC / relay)"
 
-#: src/features/ticket-pipeline.tsx:336
+#: src/features/ticket-pipeline.tsx:87
 msgid "Research"
 msgstr "Research"
 
@@ -4774,6 +4800,7 @@ msgstr "Run this on the host, then open the link it prints on that device:"
 
 #: src/features/console-collab.tsx:366
 #: src/features/console-collab.tsx:367
+#: src/features/ticket-pipeline.tsx:103
 #: src/features/tickets-view.tsx:120
 msgid "running"
 msgstr "running"
@@ -4946,7 +4973,7 @@ msgstr "Scheduled tasks are unavailable."
 msgid "Scheduler"
 msgstr "Scheduler"
 
-#: src/features/ticket-pipeline.tsx:391
+#: src/features/ticket-pipeline.tsx:468
 msgid "Scheduler active"
 msgstr "Scheduler active"
 
@@ -5246,6 +5273,10 @@ msgstr "Shared"
 msgid "Shared hardlinks; reclaim may be smaller"
 msgstr "Shared hardlinks; reclaim may be smaller"
 
+#: src/features/ticket-pipeline.tsx:92
+msgid "Ship"
+msgstr "Ship"
+
 #: src/features/tickets-view.tsx:113
 msgid "shipped"
 msgstr "shipped"
@@ -5325,6 +5356,10 @@ msgstr "Skills this agent was given"
 msgid "Skip to content"
 msgstr "Skip to content"
 
+#: src/features/ticket-pipeline.tsx:107
+msgid "skipped"
+msgstr "skipped"
+
 #: src/features/ticket-timeline.tsx:115
 msgid "slot {slot}"
 msgstr "slot {slot}"
@@ -5362,6 +5397,8 @@ msgstr "Sonnet tier"
 #: src/features/console-diagnostics.tsx:350
 #: src/features/mermaid-block.tsx:171
 #: src/features/public-header.tsx:96
+#: src/features/ticket-pipeline.tsx:85
+#: src/features/ticket-pipeline.tsx:222
 msgid "Source"
 msgstr "Source"
 
@@ -5389,6 +5426,10 @@ msgstr "Split proposal ready"
 msgctxt "git"
 msgid "Staged"
 msgstr "Staged"
+
+#: src/features/ticket-pipeline.tsx:410
+msgid "Stages"
+msgstr "Stages"
 
 #: src/features/session-restart.tsx:79
 msgid "Start"
@@ -6348,7 +6389,7 @@ msgstr "VAPID push keys are not configured on the relay Worker yet."
 msgid "Verification"
 msgstr "Verification"
 
-#: src/features/ticket-pipeline.tsx:332
+#: src/features/ticket-pipeline.tsx:91
 #: src/features/ticket-timeline.tsx:162
 msgid "Verify"
 msgstr "Verify"
@@ -6407,6 +6448,10 @@ msgstr "vscode-links is not installed on the host."
 msgid "Wait for my confirmation"
 msgstr "Wait for my confirmation"
 
+#: src/features/ticket-pipeline.tsx:167
+msgid "waited {waited}"
+msgstr "waited {waited}"
+
 #: src/features/session-info.tsx:91
 msgid "Waiting for"
 msgstr "Waiting for"
@@ -6451,7 +6496,7 @@ msgstr "Waiting for your answer"
 msgid "waiting for your confirmation"
 msgstr "waiting for your confirmation"
 
-#: src/features/ticket-pipeline.tsx:306
+#: src/features/ticket-pipeline.tsx:116
 msgid "Waiting on dependencies"
 msgstr "Waiting on dependencies"
 
@@ -6459,19 +6504,19 @@ msgstr "Waiting on dependencies"
 msgid "Waiting on human"
 msgstr "Waiting on human"
 
-#: src/features/ticket-pipeline.tsx:308
+#: src/features/ticket-pipeline.tsx:118
 msgid "Waiting on memory gate"
 msgstr "Waiting on memory gate"
 
-#: src/features/ticket-pipeline.tsx:307
+#: src/features/ticket-pipeline.tsx:117
 msgid "Waiting on overlapping scope"
 msgstr "Waiting on overlapping scope"
 
-#: src/features/ticket-pipeline.tsx:309
+#: src/features/ticket-pipeline.tsx:119
 msgid "Waiting on parallel slot"
 msgstr "Waiting on parallel slot"
 
-#: src/features/ticket-pipeline.tsx:310
+#: src/features/ticket-pipeline.tsx:120
 msgid "Waiting on repo cap"
 msgstr "Waiting on repo cap"
 
@@ -6480,6 +6525,7 @@ msgid "waiting on target"
 msgstr "waiting on target"
 
 #: src/features/landing-page.tsx:119
+#: src/features/ticket-pipeline.tsx:104
 #: src/features/tickets-view.tsx:111
 msgid "waiting on you"
 msgstr "waiting on you"
@@ -6492,6 +6538,10 @@ msgstr "waiting on you"
 #: src/features/tickets-view.tsx:538
 msgid "Waiting on you"
 msgstr "Waiting on you"
+
+#: src/features/ticket-pipeline.tsx:391
+msgid "Waiting on you:"
+msgstr "Waiting on you:"
 
 #: src/features/chat-pending.tsx:143
 msgid "Waiting to retry"
@@ -6729,11 +6779,11 @@ msgstr "Worker question"
 msgid "Worker requests"
 msgstr "Worker requests"
 
-#: src/features/ticket-pipeline.tsx:330
+#: src/features/ticket-pipeline.tsx:89
 msgid "Workers"
 msgstr "Workers"
 
-#: src/features/ticket-pipeline.tsx:353
+#: src/features/ticket-pipeline.tsx:381
 msgid "Workflow progress"
 msgstr "Workflow progress"
 
@@ -6770,7 +6820,6 @@ msgstr "Working tree matches base commit (no diff)."
 
 #: src/features/session-info.tsx:71
 #: src/features/ticket-info.tsx:297
-#: src/features/ticket-pipeline.tsx:335
 #: src/features/ticket-timeline.tsx:185
 msgid "Worktree"
 msgstr "Worktree"
@@ -6877,6 +6926,10 @@ msgstr "You (initiator)"
 #: src/features/session-new-job.tsx:495
 msgid "You can continue chatting here as soon as the session is ready…"
 msgstr "You can continue chatting here as soon as the session is ready…"
+
+#: src/features/ticket-pipeline.tsx:264
+msgid "you only"
+msgstr "you only"
 
 #: src/features/ticket-reply.tsx:239
 msgid "Your decision, extra context, or an answer to the challenge"

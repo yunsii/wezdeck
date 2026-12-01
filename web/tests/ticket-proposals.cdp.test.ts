@@ -175,11 +175,55 @@ describe.runIf(devicesFile && stack)('Split proposals on a parent', () => {
     await page.goto(`${base}/zh/console/collab/${rejectMe}`)
     const pipeline = page.getByTestId('ticket-pipeline')
     await pipeline.waitFor({ timeout: 20_000 })
+    // the flow graph comes from `ticket api graph` (lib/graph.py)
+    await expect
+      .poll(() => pipeline.getAttribute('data-graph'), { timeout: 20_000 })
+      .toBe('ready')
     expect(
       await pipeline
-        .locator('[data-step="review"]')
+        .locator('[data-stage="plan"]')
         .getAttribute('data-step-tone'),
     ).toBe('waiting')
+    // where the ball is: 等你 names the plan node; its stage opens by default
+    await expect
+      .poll(() => page.getByTestId('graph-waiting').textContent())
+      .toContain('拆分提案')
+    const panel = page.getByTestId('graph-panel')
+    const approve = panel.locator('[data-action="approve"]').first()
+    await approve.waitFor({ timeout: 10_000 })
+    expect(await approve.textContent()).toContain('仅你')
+    expect(await approve.locator('code').textContent()).toMatch(
+      new RegExp(
+        `ticket fanout approve --parent ${rejectMe} --proposal p1 --run`,
+      ),
+    )
+    // keyboard: ← / → move between stages, ↓ enters the node list, ↑ returns
+    await pipeline.locator('[data-stage="plan"]').focus()
+    await page.keyboard.press('ArrowRight')
+    await expect
+      .poll(() =>
+        page.evaluate(() => document.activeElement?.getAttribute('data-stage')),
+      )
+      .not.toBe('plan')
+    await page.keyboard.press('Home')
+    expect(
+      await page.evaluate(() =>
+        document.activeElement?.getAttribute('data-stage'),
+      ),
+    ).toBe('intake')
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('ArrowDown')
+    expect(
+      await page.evaluate(() =>
+        document.activeElement?.getAttribute('data-node'),
+      ),
+    ).toBe('plan')
+    await page.keyboard.press('ArrowUp')
+    expect(
+      await page.evaluate(() =>
+        document.activeElement?.getAttribute('data-stage'),
+      ),
+    ).toBe('plan')
     const card = page.getByRole('region', { name: '拆分提案 p1' })
     await card.waitFor({ timeout: 20_000 })
     await expect
@@ -288,7 +332,7 @@ describe.runIf(devicesFile && stack)('Split proposals on a parent', () => {
       .poll(() =>
         page
           .getByTestId('ticket-pipeline')
-          .locator('[data-step="review"]')
+          .locator('[data-stage="plan"]')
           .getAttribute('data-step-tone'),
       )
       .toBe('done')

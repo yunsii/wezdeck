@@ -28,6 +28,10 @@ func TestCollabArgsAllowlist(t *testing.T) {
 			t.Fatalf("%s repo: args=%v err=%v", action, args, err)
 		}
 	}
+	// the ticket flow graph (lib/graph.py) forwards only the ticket id
+	if args, err := collabArgs("graph", json.RawMessage(`{"id":"req-20261201-131628-1178c5","run":"x"}`)); err != nil || len(args) != 3 || args[1] != "--id" {
+		t.Fatalf("graph: args=%v err=%v", args, err)
+	}
 	if _, err := collabArgs("close", nil); err == nil {
 		t.Fatal("write verb must be rejected")
 	}
