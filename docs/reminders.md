@@ -72,6 +72,34 @@ only `TTY=?` process groups are considered. Use `--include-tty` only for manual
 recovery when you explicitly want to include attached tmux panes. Cleanup
 decisions are logged under `category="agent_cleanup"` in the runtime log.
 
+The same run restarts Next.js dev servers that swap themselves out
+([`scripts/runtime/next-dev-recycle.sh`](../scripts/runtime/next-dev-recycle.sh);
+a `next dev` reached ~6 GiB of swap within hours, 2026-07-29). A server whose
+whole process tree holds `NEXT_DEV_SWAP_LIMIT_MB` (4096) of swap or more is
+restarted in place — `Ctrl+C` in its tmux pane, then the same command typed
+again in the same directory (`node …/pnpm.cjs dev` → `pnpm dev`) — only when:
+
+- it is a real Next.js dev process by its argv (`node …/next dev`, `next dev`,
+  or a `next-server (…)` worker) — never by text in a command line, which an
+  agent's `grep "next dev"` would match;
+- it was started from an interactive shell in a tmux pane (anything else is
+  logged and left running: a server we cannot bring back is not ours to stop),
+  and the command typed there is the package runner or node itself
+  (`pnpm` / `npm` / `yarn` / `npx` / `bun` / `node` / `next`) — a server an
+  agent started inside its own pane walks up to `claude`, which must never
+  get the `Ctrl+C`;
+- the window had no output for `NEXT_DEV_IDLE_MIN` (10) minutes (HMR or
+  requests mean you are using it; the next run tries again);
+- it exits within `NEXT_DEV_EXIT_WAIT_S` (20) s of `Ctrl+C` (else left alone).
+
+`--dry-run` prints `would restart …`. Every decision over the limit is a
+`category="next_dev_recycle"` row (`outcome=restarted|skipped`, `reason=`
+`active|no-pane|no-shell|not-direct|no-exit|no-command`, `swap_mb`, `pane`, `command`):
+
+```bash
+grep 'category="next_dev_recycle"' ~/.local/state/wezterm-runtime/logs/runtime.log | tail
+```
+
 ## Why no auto-dismiss
 
 `reminder.sh` deliberately omits `read -t <timeout>`. A reminder that auto-closes while you are away defeats its purpose — the next morning you cannot tell whether you saw it or it timed out unattended. The popup blocks until you press a key, which is the explicit acknowledgement.

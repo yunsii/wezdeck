@@ -24,6 +24,9 @@ Defaults:
 Duration accepts plain seconds or a suffix: s, m, h, d.
 By default only processes with TTY=? are candidates; use --include-tty only
 for manual recovery when you explicitly want to include attached panes.
+
+Each run also restarts a `next dev` whose process tree is over the swap
+limit, in its own tmux pane (next-dev-recycle.sh; same --dry-run / --kill).
 EOF
 }
 
@@ -132,6 +135,10 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
+
+# Next.js dev servers swap out ~6 GiB on their own (docs/reminders.md):
+# restart the ones over the limit; never fails this run
+"$SCRIPT_DIR/next-dev-recycle.sh" "--$mode" || true
 
 case "$agent" in
   all|codex|claude) ;;
