@@ -200,6 +200,38 @@ function DiskVolumeTile({
   )
 }
 
+function VhdxSummary({ resources }: { resources: Partial<Resources> }) {
+  const { t } = useLingui()
+  const capBytes = resources.guest_size_bytes ?? 0
+  const vhdxSize = gib(resources.vhdx_bytes ?? 0)
+  const reusable = gib(resources.gap_bytes ?? 0)
+  const cap = gib(capBytes)
+  // ext4 spreads writes over the whole cap, so a cap above the host volume
+  // lets the vhdx grow until that volume is full (docs/host-disk.md).
+  const capExceedsVolume = capBytes > (resources.wsl?.size_bytes ?? Infinity)
+  return (
+    <p
+      id="resource-vhdx"
+      className="px-1 text-meta text-brand-muted tabular-nums"
+    >
+      {t`VHDX ${vhdxSize} · reusable inside ${reusable}`}
+      {capBytes > 0 ? (
+        <>
+          {' · '}
+          <span
+            data-testid="wsl-disk-cap"
+            className={capExceedsVolume ? 'text-status-waiting' : ''}
+          >
+            {capExceedsVolume
+              ? t`cap ${cap}, above the host volume`
+              : t`cap ${cap}`}
+          </span>
+        </>
+      ) : null}
+    </p>
+  )
+}
+
 export function HostResources() {
   const { t } = useLingui()
   const [showCandidates, setShowCandidates] = useState(false)
@@ -235,8 +267,6 @@ export function HostResources() {
       }[item.label] ?? item.label
     )
   }
-  const vhdxSize = gib(data?.vhdx_bytes ?? 0)
-  const reusable = gib(data?.gap_bytes ?? 0)
   return (
     <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2">
       <SectionHeading
@@ -351,11 +381,7 @@ export function HostResources() {
       {memoryFresh && data?.memory ? (
         <WslProcessLoad sample={data.memory} />
       ) : null}
-      {diskFresh && data ? (
-        <p className="px-1 text-meta text-brand-muted tabular-nums">
-          {t`VHDX ${vhdxSize} · reusable inside ${reusable}`}
-        </p>
-      ) : null}
+      {diskFresh && data ? <VhdxSummary resources={data} /> : null}
       {diskFresh && needsCleanup ? (
         <div className="grid gap-2">
           <Button

@@ -291,6 +291,8 @@ if command -v jq >/dev/null 2>&1; then
   it 'status version is 3' bash -c "jq -e '.version == 3' '$status_file' >/dev/null"
   it 'gap is derived, not echoed' bash -c \
     "jq -e '.gap_bytes == ([.vhdx_bytes - .guest_used_bytes, 0] | max)' '$status_file' >/dev/null"
+  it 'virtual disk cap (guest ext4 size) is published' bash -c \
+    "jq -e '.guest_size_bytes > 0' '$status_file' >/dev/null"
 else
   printf '  (jq missing; skipped JSON assertions)\n'
 fi

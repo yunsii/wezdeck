@@ -33,6 +33,8 @@ export type Resources = {
   crit_headroom_pct: number
   vhdx_bytes: number
   guest_used_bytes: number
+  /** ext4 size inside WSL = virtual disk cap; older hosts omit it. */
+  guest_size_bytes?: number
   gap_bytes: number
   memory: {
     sampled_at: number

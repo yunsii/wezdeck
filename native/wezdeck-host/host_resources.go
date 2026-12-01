@@ -28,6 +28,7 @@ type hostResourceStatus struct {
 	WSL             hostVolume `json:"wsl"`
 	VHDXBytes       int64      `json:"vhdx_bytes"`
 	GuestUsed       int64      `json:"guest_used_bytes"`
+	GuestSize       int64      `json:"guest_size_bytes"`
 	GapBytes        int64      `json:"gap_bytes"`
 	HeadroomPct     float64    `json:"headroom_pct"`
 	WarnHeadroomPct float64    `json:"warn_headroom_pct"`
@@ -126,6 +127,7 @@ func readHostResources() hostResourceStatus {
 		Size         int64   `json:"host_size_bytes"`
 		VHDX         int64   `json:"vhdx_bytes"`
 		Guest        int64   `json:"guest_used_bytes"`
+		GuestSize    int64   `json:"guest_size_bytes"`
 		Gap          int64   `json:"gap_bytes"`
 		HeadroomPct  float64 `json:"headroom_pct"`
 		WarnPct      float64 `json:"warn_pct"`
@@ -143,7 +145,7 @@ func readHostResources() hostResourceStatus {
 		result.SampledAt = disk.Heartbeat
 		result.WSL = hostVolume{Mount: disk.Mount, Level: disk.Level, AvailBytes: disk.Avail, SizeBytes: disk.Size, WarnAvailGiB: disk.AvailWarnGiB, CritAvailGiB: disk.AvailCritGiB}
 		result.System = hostVolume{Mount: disk.System.Mount, Level: disk.System.Level, AvailBytes: disk.System.Avail, SizeBytes: disk.System.Size, WarnAvailGiB: disk.AvailWarnGiB, CritAvailGiB: disk.AvailCritGiB}
-		result.VHDXBytes, result.GuestUsed, result.GapBytes = disk.VHDX, disk.Guest, disk.Gap
+		result.VHDXBytes, result.GuestUsed, result.GuestSize, result.GapBytes = disk.VHDX, disk.Guest, disk.GuestSize, disk.Gap
 		result.HeadroomPct, result.WarnHeadroomPct, result.CritHeadroomPct = disk.HeadroomPct, disk.WarnPct, disk.CritPct
 	}
 	var oom struct {

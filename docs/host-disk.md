@@ -83,8 +83,13 @@ interop; it does not require another WSL shutdown.
 
 The Web **主机 › 资源** section reads the same disk-guard status as
 `SystemDisk·` / `WslDisk·`, plus the OOM guard's WSL memory and load-average
-sample. It shows both physical volume free/total values; WSL's virtual 1 TB
-filesystem size is not used as D: capacity. At 80% disk use or guard warn/crit,
+sample. It shows the free and total space of both physical volumes. WSL's
+virtual 1 TB filesystem size is never treated as D: capacity. Instead, the
+guard reports it as `guest_size_bytes`, and the page shows it on the VHDX line
+as the virtual disk cap. The cap turns to the waiting color when it is larger
+than the volume that holds the vhdx; see
+[why the vhdx keeps growing](#why-the-vhdx-keeps-growing-after-cleanup).
+At 80% disk use or guard warn/crit,
 an on-demand inventory measures known regenerable caches and `.next`/`.turbo`
 build output in project worktrees. The scan is bounded and only offers review
 candidates; it does not delete files. The Web dependency candidate counts real

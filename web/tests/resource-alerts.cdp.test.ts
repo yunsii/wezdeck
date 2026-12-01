@@ -12,6 +12,18 @@ const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 const stack = process.env.WEZDECK_TEST_STACK_DIR || ''
 const shots = process.env.WEZDECK_RESOURCE_SHOTS || ''
 
+async function assertResourceDetails(page: Page) {
+  await assertUsedMeters(page)
+  await assertDiskCap(page)
+}
+
+// 1007 GiB virtual cap above the 300 GiB host volume: shown as a warning.
+async function assertDiskCap(page: Page) {
+  const cap = page.getByTestId('wsl-disk-cap')
+  expect(await cap.innerText()).toBe('虚拟盘上限 1007.0 GiB，超过所在磁盘容量')
+  expect(await cap.getAttribute('class')).toContain('text-status-waiting')
+}
+
 async function assertUsedMeters(page: Page) {
   for (const id of [
     'system-disk',
@@ -183,6 +195,7 @@ describe.runIf(stack)('Global host resource alert', () => {
       warn_headroom_pct: 10,
       crit_headroom_pct: 5,
       vhdx_bytes: 240 * 1024 ** 3,
+      guest_size_bytes: 1007 * 1024 ** 3,
       gap_bytes: 40 * 1024 ** 3,
       memory: {
         sampled_at: now,
@@ -285,7 +298,7 @@ describe.runIf(stack)('Global host resource alert', () => {
           }),
         )
         .toBe(true)
-      await assertUsedMeters(page)
+      await assertResourceDetails(page)
       const previousThreshold = await page
         .getByTestId('resource-meter-system-disk')
         .locator('.relative > span')

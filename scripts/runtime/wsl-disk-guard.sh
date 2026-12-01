@@ -282,6 +282,11 @@ measure() {
   # small to be this distro's own disk.
   GUEST_USED="$(df --output=used -B1 / 2>/dev/null | tail -1 | tr -d ' ')"
   [[ "$GUEST_USED" =~ ^[0-9]+$ ]] || GUEST_USED=""
+  # ext4 size = the virtual disk cap (`wsl --manage --resize` sets it). ext4
+  # spreads writes over all of it, so a cap above the host volume lets the
+  # vhdx grow until that volume is full (docs/host-disk.md).
+  GUEST_SIZE="$(df --output=size -B1 / 2>/dev/null | tail -1 | tr -d ' ')"
+  [[ "$GUEST_SIZE" =~ ^[0-9]+$ ]] || GUEST_SIZE=""
 
   VHDX_PATH="$(resolve_vhdx "${GUEST_USED:-0}")"
 
@@ -538,6 +543,7 @@ publish() {
   "vhdx_path": $( [[ -n "$VHDX_PATH" ]] && printf '"%s"' "$VHDX_PATH" || printf 'null' ),
   "vhdx_bytes": $(json_field "$VHDX_BYTES"),
   "guest_used_bytes": $(json_field "$GUEST_USED"),
+  "guest_size_bytes": $(json_field "$GUEST_SIZE"),
   "gap_bytes": $(json_field "$GAP_BYTES"),
   "headroom_bytes": $(json_field "$HEADROOM_BYTES"),
   "headroom_pct": ${HEADROOM_PCT:-null},

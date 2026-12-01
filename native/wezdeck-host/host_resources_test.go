@@ -11,7 +11,7 @@ func TestReadHostResourcesUsesExistingGuardSnapshots(t *testing.T) {
 	root := t.TempDir()
 	t.Setenv("WEZDECK_HOST_RESOURCE_STATE_DIR", root)
 	for name, body := range map[string]string{
-		"disk-guard/status.json": `{"heartbeat_at_ms":123,"level":"warn","host_mount":"/mnt/d","host_avail_bytes":20,"host_size_bytes":100,"headroom_pct":12,"warn_pct":10,"crit_pct":5,"avail_warn_gb":10,"avail_crit_gb":5,"vhdx_bytes":60,"guest_used_bytes":40,"gap_bytes":20,"system":{"host_mount":"/mnt/c","level":"ok","host_avail_bytes":50,"host_size_bytes":100}}`,
+		"disk-guard/status.json": `{"heartbeat_at_ms":123,"level":"warn","host_mount":"/mnt/d","host_avail_bytes":20,"host_size_bytes":100,"headroom_pct":12,"warn_pct":10,"crit_pct":5,"avail_warn_gb":10,"avail_crit_gb":5,"vhdx_bytes":60,"guest_used_bytes":40,"guest_size_bytes":1000,"gap_bytes":20,"system":{"host_mount":"/mnt/c","level":"ok","host_avail_bytes":50,"host_size_bytes":100}}`,
 		"oom-guard/status.json":  `{"heartbeat_at_ms":456,"level":"ok","mem_used_pct":42,"mem_total_mib":1024,"swap_used_pct":2,"swap_total_mib":2048,"warn_pct":85,"crit_pct":93,"swap_warn_pct":70,"swap_crit_pct":90,"loadavg_1":1.5,"loadavg_5":2.5,"cpu_used_pct":81.2,"psi_cpu_some10":14.5,"psi_io_some10":2.4,"psi_memory_some10":0.8,"sample_duration_ms":83,"top_cpu":[{"pid":42,"cpu_pct":125.3,"comm":"node"}],"top_memory":[{"pid":43,"memory_pct":8.7,"comm":"tsgo"}]}`,
 	} {
 		path := filepath.Join(root, name)
@@ -23,7 +23,7 @@ func TestReadHostResourcesUsesExistingGuardSnapshots(t *testing.T) {
 		}
 	}
 	got := readHostResources()
-	if got.SampledAt != 123 || got.WSL.Mount != "/mnt/d" || got.System.AvailBytes != 50 || got.GapBytes != 20 {
+	if got.SampledAt != 123 || got.WSL.Mount != "/mnt/d" || got.System.AvailBytes != 50 || got.GapBytes != 20 || got.GuestSize != 1000 {
 		t.Fatalf("disk fields: %+v", got)
 	}
 	if got.HeadroomPct != 12 || got.WarnHeadroomPct != 10 || got.CritHeadroomPct != 5 || got.System.WarnAvailGiB != 10 || got.WSL.CritAvailGiB != 5 {
