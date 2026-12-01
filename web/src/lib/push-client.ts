@@ -1,7 +1,7 @@
 // Browser Web Push client for WezDeck PWA:
 // Talks to `/relay/push/*` (authenticated by the paired client token) and
 // manages `ServiceWorkerRegistration.pushManager` subscriptions + device prefs.
-import { loadDeviceKey } from './device-key'
+import { createDeviceKey, signPayload } from './device-key'
 import { remoteLink } from './remote-link'
 import { readPairedToken, relayBase, roomQuery } from './remote-pairing'
 import type { PushPrefs } from '#/relay/web-push'
@@ -18,7 +18,6 @@ export type PushStatusResponse = {
   enabled: boolean
   subscribed: boolean
   prefs: PushPrefs
-  devices: number
 }
 
 export function isPushServiceError(err: unknown): boolean {
@@ -71,23 +70,19 @@ export function base64UrlToUint8Array(
   return bytes
 }
 
+// Push requests are tied to this browser's device key: the relay checks
+// that the caller holds the key its device id names (host-push.ts
+// verifyPushProof), and the host only lets approved devices receive pushes.
+// Creating the key does not register or approve anything.
 async function resolvePushDeviceId(): Promise<string> {
-  try {
-    const key = await loadDeviceKey()
-    if (key?.id) return key.id
-  } catch {
-    // fallback below
-  }
-  const storageKey = 'wezdeck-push-device-id'
-  try {
-    const existing = localStorage.getItem(storageKey)
-    if (existing) return existing
-    const fresh = `web-${crypto.randomUUID().slice(0, 12)}`
-    localStorage.setItem(storageKey, fresh)
-    return fresh
-  } catch {
-    return 'web-ephemeral'
-  }
+  return (await createDeviceKey()).id
+}
+
+async function pushProof(action: string, endpoint = '') {
+  const key = await createDeviceKey()
+  const ts = Date.now()
+  const message = JSON.stringify({ a: action, d: key.id, ts, e: endpoint })
+  return { public_key: key.publicRaw, ts, sig: await signPayload(key, message) }
 }
 
 function pushApiUrl(path: string, extraQuery = ''): string {
@@ -184,6 +179,7 @@ export async function subscribeDevicePush(
         keys: json.keys,
       },
       prefs,
+      proof: await pushProof('subscribe', json.endpoint ?? ''),
     }),
   })
   remoteLink.reportFocus()
@@ -201,7 +197,10 @@ export async function unsubscribeDevicePush(): Promise<void> {
   }
   await pushFetch('unsubscribe', {
     method: 'POST',
-    body: JSON.stringify({ device_id: deviceId }),
+    body: JSON.stringify({
+      device_id: deviceId,
+      proof: await pushProof('unsubscribe'),
+    }),
   })
 }
 
@@ -211,7 +210,11 @@ export async function updatePushPrefs(
   const deviceId = await resolvePushDeviceId()
   return pushFetch('prefs', {
     method: 'POST',
-    body: JSON.stringify({ device_id: deviceId, prefs }),
+    body: JSON.stringify({
+      device_id: deviceId,
+      prefs,
+      proof: await pushProof('prefs'),
+    }),
   })
 }
 
@@ -219,6 +222,9 @@ export async function sendTestPush(): Promise<{ ok: boolean; status: number }> {
   const deviceId = await resolvePushDeviceId()
   return pushFetch('test', {
     method: 'POST',
-    body: JSON.stringify({ device_id: deviceId }),
+    body: JSON.stringify({
+      device_id: deviceId,
+      proof: await pushProof('test'),
+    }),
   })
 }

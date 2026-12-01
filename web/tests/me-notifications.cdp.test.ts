@@ -10,6 +10,32 @@ const stack = process.env.WEZDECK_TEST_STACK_DIR ?? ''
 const room = process.env.WEZDECK_REMOTE_ROOM ?? ''
 const roomQuery = room ? `&room=${room}` : ''
 
+const b64url = (bytes: ArrayBuffer) => Buffer.from(bytes).toString('base64url')
+
+// A device key like web/src/lib/device-key.ts, signing push requests the way
+// push-client.ts pushProof does (the relay checks key ↔ id and the signature).
+async function pushDevice() {
+  const pair = await crypto.subtle.generateKey(
+    { name: 'ECDSA', namedCurve: 'P-256' },
+    true,
+    ['sign', 'verify'],
+  )
+  const raw = await crypto.subtle.exportKey('raw', pair.publicKey)
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', raw))
+  const id = Buffer.from(digest.slice(0, 8)).toString('hex')
+  const proof = async (action: string, endpoint = '') => {
+    const ts = Date.now()
+    const message = JSON.stringify({ a: action, d: id, ts, e: endpoint })
+    const sig = await crypto.subtle.sign(
+      { name: 'ECDSA', hash: 'SHA-256' },
+      pair.privateKey,
+      new TextEncoder().encode(message),
+    )
+    return { public_key: b64url(raw), ts, sig: b64url(sig) }
+  }
+  return { id, proof }
+}
+
 describe.runIf(stack)('Me › Notifications & /relay/push/* endpoints', () => {
   let browser: Browser | undefined
 
@@ -30,7 +56,24 @@ describe.runIf(stack)('Me › Notifications & /relay/push/* endpoints', () => {
       authorization: `Bearer ${token}`,
       'content-type': 'application/json',
     }
-    const devId = `cdp-push-${Date.now().toString(36)}`
+    const device = await pushDevice()
+    const devId = device.id
+    const endpoint = 'https://push.example.com/sub/cdp-test'
+    const subscription = {
+      endpoint,
+      keys: { p256dh: 'BTestPubKey', auth: 'TestAuthSecret' },
+    }
+
+    // a subscription without the device key's proof is refused
+    const unsigned = await fetch(
+      `${base}/relay/push/subscribe${room ? `?room=${room}` : ''}`,
+      {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify({ device_id: devId, subscription }),
+      },
+    )
+    expect(unsigned.status).toBe(403)
 
     // 2. Subscribe → status → update prefs → unsubscribe lifecycle on DO storage
     const subRes = await fetch(
@@ -40,11 +83,9 @@ describe.runIf(stack)('Me › Notifications & /relay/push/* endpoints', () => {
         headers: authHeaders,
         body: JSON.stringify({
           device_id: devId,
-          subscription: {
-            endpoint: 'https://push.example.com/sub/cdp-test',
-            keys: { p256dh: 'BTestPubKey', auth: 'TestAuthSecret' },
-          },
+          subscription,
           prefs: { session_done: true, session_done_min_s: 180 },
+          proof: await device.proof('subscribe', endpoint),
         }),
       },
     )
@@ -68,7 +109,10 @@ describe.runIf(stack)('Me › Notifications & /relay/push/* endpoints', () => {
       {
         method: 'POST',
         headers: authHeaders,
-        body: JSON.stringify({ device_id: devId }),
+        body: JSON.stringify({
+          device_id: devId,
+          proof: await device.proof('unsubscribe'),
+        }),
       },
     )
     expect(unsubRes.status).toBe(200)

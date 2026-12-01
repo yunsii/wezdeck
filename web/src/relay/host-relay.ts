@@ -16,7 +16,11 @@
 // frames are flushed straight to it so active browser actions never fail.
 import { DurableObject } from 'cloudflare:workers'
 import { logRelayEvent, tokenTag } from './auth'
-import { dispatchPushEmit, handlePushHttp } from './host-push'
+import {
+  dispatchPushEmit,
+  handlePushHttp,
+  rememberApprovedDevices,
+} from './host-push'
 import type { PushEnv } from './host-push'
 
 export { relayFetch } from './relay-fetch'
@@ -181,7 +185,12 @@ export class HostRelay extends DurableObject<RelayEnv> {
     if (request.headers.get('upgrade') !== 'websocket') {
       const url = new URL(request.url)
       if (url.pathname.startsWith('/push/')) {
-        return handlePushHttp(request, this.ctx.storage, this.env)
+        return handlePushHttp(
+          request,
+          this.ctx.storage,
+          this.env,
+          await this.clientTag(),
+        )
       }
       return Response.json(await this.presence())
     }
@@ -259,6 +268,7 @@ export class HostRelay extends DurableObject<RelayEnv> {
             // A closing old socket does not invalidate the new active host.
           }
         }
+        await rememberApprovedDevices(frame, this.ctx.storage)
         await this.ctx.storage.deleteAlarm()
         await this.ctx.storage.delete(OFFLINE_GRACE_KEY)
         await this.ctx.storage.delete(OFFLINE_PUSH_DUE_KEY)
@@ -280,6 +290,7 @@ export class HostRelay extends DurableObject<RelayEnv> {
           this.ctx.storage,
           this.env,
           this.focusedByDevice(),
+          await this.clientTag(),
         )
         return
       }
@@ -405,6 +416,7 @@ export class HostRelay extends DurableObject<RelayEnv> {
           this.ctx.storage,
           this.env,
           this.focusedByDevice(),
+          await this.clientTag(),
         )
         await this.ctx.storage.deleteAlarm()
         await this.ctx.storage.delete(OFFLINE_PUSH_DUE_KEY)

@@ -423,3 +423,15 @@ func verifyWrite(frameAction string, args json.RawMessage) (*signedWrite, string
 	saveNonces()
 	return &w, env.Device, nil
 }
+
+// approvedDeviceIDs lists the approved device ids (never nil, so the push
+// frame always carries a list: an empty one delivers to nobody).
+func approvedDeviceIDs() []string {
+	ids := []string{}
+	for _, d := range loadDevices().Approved {
+		if d.ID != "" {
+			ids = append(ids, d.ID)
+		}
+	}
+	return ids
+}

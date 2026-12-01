@@ -45,6 +45,11 @@ type pushEmitFrame struct {
 	Silent       bool   `json:"silent,omitempty"`
 	DeskActive   bool   `json:"desk_active,omitempty"`
 	TurnElapsedS int    `json:"turn_elapsed_s,omitempty"`
+	// Devices: the approved device ids at send time. The relay delivers only
+	// to subscriptions whose device is listed — a push subscription needs
+	// just the shared client token, so this is where revoke and approval
+	// reach notifications (web/src/relay/host-push.ts).
+	Devices []string `json:"devices"`
 }
 
 type seenSessionState struct {
@@ -121,6 +126,7 @@ func (r *relay) sendPush(frame pushEmitFrame) bool {
 	if conn == nil {
 		return false
 	}
+	frame.Devices = approvedDeviceIDs()
 	body, err := json.Marshal(frame)
 	if err != nil {
 		return false
@@ -130,8 +136,8 @@ func (r *relay) sendPush(frame pushEmitFrame) bool {
 	r.wmu.Lock()
 	werr := conn.Write(ctx, websocket.MessageText, body)
 	r.wmu.Unlock()
-	r.logf("push_emit", "kind=%s tag=%s badge=%d silent=%t desk_active=%t err=%q",
-		frame.Kind, frame.Tag, frame.Badge, frame.Silent, frame.DeskActive, errText(werr))
+	r.logf("push_emit", "kind=%s tag=%s badge=%d silent=%t desk_active=%t devices=%d err=%q",
+		frame.Kind, frame.Tag, frame.Badge, frame.Silent, frame.DeskActive, len(frame.Devices), errText(werr))
 	return werr == nil
 }
 

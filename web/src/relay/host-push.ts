@@ -3,6 +3,7 @@
 import { logRelayEvent } from './auth'
 import {
   DEFAULT_PUSH_PREFS,
+  base64UrlDecode,
   evaluatePushDelivery,
   normalizePushPrefs,
   sendWebPush,
@@ -10,7 +11,17 @@ import {
 import type { PushEmitEvent, StoredPushSub, VapidConfig } from './web-push'
 
 const PUSH_PREFIX = 'push_sub:'
-const DEVICE_ID_RE = /^[A-Za-z0-9_.:-]{1,128}$/
+// Who may get a push, as the host last said (push.emit / hello `devices`):
+// a subscription needs only the shared client token, so approval and revoke
+// reach notifications here. The DO's own host_offline push uses this copy.
+const PUSH_DEVICES_KEY = 'push_approved_devices'
+// The client-token tag the stored subscriptions were made under: a rotation
+// drops them all (a leaked token's subscriptions must not outlive it).
+const PUSH_TAG_KEY = 'push_token_tag'
+// A device id is sha256(device public key)[:8] hex (web/src/lib/device-key.ts).
+const DEVICE_ID_RE = /^[0-9a-f]{16}$/
+const MAX_PUSH_SUBS = 16
+const PROOF_SKEW_MS = 2 * 60_000
 
 export type PushEnv = {
   VAPID_PUBLIC_KEY?: string
@@ -29,25 +40,102 @@ function readVapid(env: PushEnv): VapidConfig | null {
   }
 }
 
+/** Drops every subscription made under a client token that was rotated. */
+export async function resetPushOnRotation(
+  storage: DurableObjectStorage,
+  tag: string,
+): Promise<void> {
+  const stored = await storage.get<string>(PUSH_TAG_KEY)
+  if (stored === tag) return
+  if (stored !== undefined) {
+    const entries = await storage.list({ prefix: PUSH_PREFIX })
+    await storage.delete([...entries.keys()])
+    logRelayEvent('push_reset', {
+      reason: 'token_rotated',
+      dropped: entries.size,
+    })
+  }
+  await storage.put(PUSH_TAG_KEY, tag)
+}
+
+/** Stores the host's approved device list when a frame carries one. */
+export async function rememberApprovedDevices(
+  frame: Record<string, unknown>,
+  storage: DurableObjectStorage,
+): Promise<string[] | undefined> {
+  if (!Array.isArray(frame.devices)) return undefined
+  const devices = frame.devices.filter(
+    (id): id is string => typeof id === 'string' && DEVICE_ID_RE.test(id),
+  )
+  await storage.put(PUSH_DEVICES_KEY, devices)
+  return devices
+}
+
+/**
+ * Proof that the caller holds the device key the id names: id ==
+ * sha256(public key)[:8] and an ECDSA P-256 signature over
+ * {a: action, d: device id, ts, e: endpoint} within two minutes. Without it
+ * anyone with the shared token could take over or cancel another device's
+ * notifications by naming its id.
+ */
+export async function verifyPushProof(
+  action: string,
+  deviceId: string,
+  endpoint: string,
+  proof: unknown,
+  now = Date.now(),
+): Promise<boolean> {
+  if (!proof || typeof proof !== 'object') return false
+  const { public_key: publicKey, ts, sig } = proof as Record<string, unknown>
+  if (typeof publicKey !== 'string' || typeof sig !== 'string') return false
+  if (typeof ts !== 'number' || Math.abs(now - ts) > PROOF_SKEW_MS) return false
+  try {
+    const raw = new Uint8Array(base64UrlDecode(publicKey))
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', raw))
+    const id = [...digest.slice(0, 8)]
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('')
+    if (id !== deviceId) return false
+    const key = await crypto.subtle.importKey(
+      'raw',
+      raw,
+      { name: 'ECDSA', namedCurve: 'P-256' },
+      false,
+      ['verify'],
+    )
+    const message = JSON.stringify({ a: action, d: deviceId, ts, e: endpoint })
+    return await crypto.subtle.verify(
+      { name: 'ECDSA', hash: 'SHA-256' },
+      key,
+      new Uint8Array(base64UrlDecode(sig)),
+      new TextEncoder().encode(message),
+    )
+  } catch {
+    return false
+  }
+}
+
 export async function handlePushHttp(
   request: Request,
   storage: DurableObjectStorage,
   env: PushEnv,
+  tokenTag: string,
 ): Promise<Response> {
   const url = new URL(request.url)
   const action = url.pathname.slice('/push/'.length)
   const vapid = readVapid(env)
+  await resetPushOnRotation(storage, tokenTag)
 
   if (action === 'status' && request.method === 'GET') {
     const deviceId = url.searchParams.get('device_id')?.trim() ?? ''
-    const entries = await storage.list<StoredPushSub>({ prefix: PUSH_PREFIX })
-    const mine = deviceId ? entries.get(`${PUSH_PREFIX}${deviceId}`) : undefined
+    const mine = DEVICE_ID_RE.test(deviceId)
+      ? await storage.get<StoredPushSub>(`${PUSH_PREFIX}${deviceId}`)
+      : undefined
     return Response.json({
       ok: true,
       enabled: Boolean(vapid),
       subscribed: Boolean(mine),
       prefs: mine ? normalizePushPrefs(mine.prefs) : DEFAULT_PUSH_PREFS,
-      devices: entries.size,
     })
   }
 
@@ -67,16 +155,29 @@ export async function handlePushHttp(
     )
   }
   const key = `${PUSH_PREFIX}${deviceId}`
+  const subscription = body.subscription as
+    { endpoint?: string; keys?: { p256dh?: string; auth?: string } } | undefined
+  const endpoint =
+    typeof subscription?.endpoint === 'string'
+      ? subscription.endpoint.trim()
+      : ''
+  if (!(await verifyPushProof(action, deviceId, endpoint, body.proof))) {
+    logRelayEvent('push_denied', { device_id: deviceId, action })
+    return Response.json(
+      { ok: false, error: 'device key proof missing or invalid' },
+      { status: 403 },
+    )
+  }
 
   if (action === 'subscribe' && request.method === 'POST') {
-    const sub = body.subscription as
-      | { endpoint?: string; keys?: { p256dh?: string; auth?: string } }
-      | undefined
-    const endpoint =
-      typeof sub?.endpoint === 'string' ? sub.endpoint.trim() : ''
     const p256dh =
-      typeof sub?.keys?.p256dh === 'string' ? sub.keys.p256dh.trim() : ''
-    const auth = typeof sub?.keys?.auth === 'string' ? sub.keys.auth.trim() : ''
+      typeof subscription?.keys?.p256dh === 'string'
+        ? subscription.keys.p256dh.trim()
+        : ''
+    const auth =
+      typeof subscription?.keys?.auth === 'string'
+        ? subscription.keys.auth.trim()
+        : ''
     if (!endpoint.startsWith('https://') || !p256dh || !auth) {
       return Response.json(
         { ok: false, error: 'invalid push subscription' },
@@ -84,6 +185,20 @@ export async function handlePushHttp(
       )
     }
     const existing = await storage.get<StoredPushSub>(key)
+    if (!existing) {
+      const entries = await storage.list({ prefix: PUSH_PREFIX })
+      if (entries.size >= MAX_PUSH_SUBS) {
+        logRelayEvent('push_denied', {
+          device_id: deviceId,
+          action,
+          reason: 'full',
+        })
+        return Response.json(
+          { ok: false, error: 'too many push subscriptions' },
+          { status: 429 },
+        )
+      }
+    }
     const prefs = body.prefs
       ? normalizePushPrefs(body.prefs)
       : (existing?.prefs ?? DEFAULT_PUSH_PREFS)
@@ -173,7 +288,14 @@ export async function dispatchPushEmit(
   storage: DurableObjectStorage,
   env: PushEnv,
   focusedByDevice: Map<string, Set<string>>,
+  tokenTag: string,
 ): Promise<void> {
+  await resetPushOnRotation(storage, tokenTag)
+  const approved = new Set(
+    (await rememberApprovedDevices(frame, storage)) ??
+      (await storage.get<string[]>(PUSH_DEVICES_KEY)) ??
+      [],
+  )
   const vapid = readVapid(env)
   if (!vapid) return
   const kind = String(frame.kind ?? '') as PushEmitEvent['kind']
@@ -203,8 +325,13 @@ export async function dispatchPushEmit(
   let suppressed = 0
   let pruned = 0
 
+  let unapproved = 0
   await Promise.all(
     [...entries.entries()].map(async ([storageKey, sub]) => {
+      if (!approved.has(sub.device_id)) {
+        unapproved++
+        return
+      }
       const focused = focusedByDevice.get(sub.device_id) ?? new Set<string>()
       const decision = evaluatePushDelivery(
         sub,
@@ -264,5 +391,6 @@ export async function dispatchPushEmit(
     sent,
     suppressed,
     pruned,
+    unapproved,
   })
 }

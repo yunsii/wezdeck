@@ -173,3 +173,19 @@ func TestPushWatcher_AttentionEdgeAndDedupAndTicketEvents(t *testing.T) {
 		t.Fatalf("unexpected verify push: %+v", emitted[1])
 	}
 }
+
+func TestPushFrameListsOnlyApprovedDevices(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "remote-devices.json")
+	t.Setenv("WEZDECK_REMOTE_DEVICES", path)
+	if got := approvedDeviceIDs(); got == nil || len(got) != 0 {
+		t.Fatalf("no store must give an empty, non-nil list: %#v", got)
+	}
+	store := `{"approved":[{"id":"aaaaaaaaaaaaaaaa"}],"pending":[{"id":"bbbbbbbbbbbbbbbb"}]}`
+	if err := os.WriteFile(path, []byte(store), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	body, _ := json.Marshal(pushEmitFrame{T: "push.emit", Devices: approvedDeviceIDs()})
+	if !strings.Contains(string(body), `"devices":["aaaaaaaaaaaaaaaa"]`) {
+		t.Fatalf("push frame devices: %s", body)
+	}
+}

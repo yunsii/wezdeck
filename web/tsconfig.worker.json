@@ -3,7 +3,8 @@
   "include": [
     "src/server.ts",
     "src/relay/**/*.ts",
-    "tests/host-relay.unit.test.ts"
+    "tests/host-relay.unit.test.ts",
+    "tests/host-push.unit.test.ts"
   ],
   "exclude": ["node_modules", "dist"],
   "compilerOptions": {

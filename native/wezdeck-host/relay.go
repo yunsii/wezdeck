@@ -60,6 +60,10 @@ type relayFrame struct {
 	HostMS *int64          `json:"host_ms,omitempty"`
 	Host   string          `json:"host,omitempty"`
 	Ver    string          `json:"ver,omitempty"`
+	// Devices (hello only): the approved device ids, so the relay's own
+	// host_offline push reaches only approved devices; a pointer so an empty
+	// list still goes out as [] and clears a stale one.
+	Devices *[]string `json:"devices,omitempty"`
 }
 
 // rpcTiming collects optional per-phase millisecond breakdowns for hot-path
@@ -344,7 +348,8 @@ func (r *relay) session(parent context.Context, url, token string) error {
 		}
 	}()
 	host, _ := os.Hostname()
-	r.send(relayFrame{T: "hello", Host: host, Ver: "1"})
+	devices := approvedDeviceIDs()
+	r.send(relayFrame{T: "hello", Host: host, Ver: "1", Devices: &devices})
 	r.logf("connected", "url=%s version=%s", url, buildVersion)
 	if os.Getenv("WEZDECK_RELAY_STANDBY") == "1" && r.onActive != nil {
 		fallbackDone := make(chan struct{})
