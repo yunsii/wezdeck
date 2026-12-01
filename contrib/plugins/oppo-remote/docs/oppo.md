@@ -34,8 +34,8 @@ ping &lt;1 ms, relay ICMP ~8 ms, P2P `r≈10` / `c≈18–20`.
 
 ## Same-LAN vs cross-net (OPPO Pad)
 
-Login/signaling is always cloud (`PHSRC://<vendor-relay-host>:4118` /
-`:3443` → e.g. `<relay-ip>`). Media tries **P2P hole-punch** afterward.
+Login/signaling is always through the vendor cloud. Media tries **P2P
+hole-punch** afterward.
 Read peer topology from:
 
 `%APPDATA%\O+Connect\devicespace\rc-daemon-sdk*.log`
@@ -65,7 +65,7 @@ Split Tunnel **Include**. DNS on the Ethernet NIC changes while connected.
 |---|---|
 | OPPO already connected, then enable WARP | Session usually **stays up** |
 | WARP already on, then start OPPO | Sometimes fails to establish; **not 100%** — after reboot / same-LAN, connect-with-WARP-on succeeded (2026-11-10) |
-| Include `<private-warp-subnet>` vs Oppo Wintun | Community Oppo TUN conflicts often use `<private-overlap-subnet>`; treat as a **hypothesis** for infra split-tunnel audit, not a proven sole cause |
+| Private Include subnet vs Oppo Wintun | Community Oppo TUN conflicts can overlap private ranges; treat as a **hypothesis** for infra split-tunnel audit, not a proven sole cause |
 | `DisconnectedReason.settingsChanged` | Device profile refresh (seen around 2026-10-23/24) |
 
 Ops tip when establishment is flaky: **connect OPPO first, then WARP**.
@@ -172,7 +172,7 @@ that day happened on the direct P2P path, not during relay↔P2P flapping.
 | `%APPDATA%\O+Connect\devicespace\rc-daemon-sdk*.log` | Login, P2P request / `P2PHolePunch`, `delay r/c` |
 | `%APPDATA%\O+Connect\devicespace\*rc-daemon-service*.log` | `Server Address` / connect address (cloud entry; series recreated **2026-10-15 01:33**) |
 | `%APPDATA%\O+Connect\devicespace\desktop_agent.*.log` | Per-session congestion controller (in-flight bytes, queue delay, drops) + key events — parsed by `oppo-remote-quality.sh` |
-| `oplus_remote_service` TCP | Often `<relay-ip>:3443` (control); peer media may be UDP P2P |
+| `oplus_remote_service` TCP | Vendor cloud control; peer media may be UDP P2P |
 | `warp-cli status` / `warp-cli settings` | One Client state + Include list |
 
 Pre-**2026-10-15** hole-punch history lives in older
