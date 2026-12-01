@@ -7,6 +7,10 @@ Use this doc when you need terminal pane, copy-mode, or TUI behavior.
 WezTerm and Windows Terminal render the terminal window. tmux keeps sessions,
 panes, scrollback and copy-mode; Web owns session and worktree actions.
 `tmux.conf` disables the status bar and installs no business shortcuts.
+Reloading it also clears the retired tab-visibility `client-session-changed`
+and `client-attached` hooks from long-lived tmux servers. If a terminal shows
+`tab-stats-bump.sh ... returned 127` after the tab-stats scripts were removed,
+run `scripts/dev/reload-tmux.sh`; the hooks no longer have a script to invoke.
 tmux's native prefix remains available for manual pane operations.
 
 - A managed Agent pane exits through its wrapper or the `pane-died` hook.

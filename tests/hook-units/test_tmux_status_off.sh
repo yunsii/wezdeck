@@ -17,8 +17,12 @@ done
 
 tmux -S "$socket" set-option -t probe status on
 tmux -S "$socket" set-option -t probe @tmux_status_override_line_0 'creating'
+tmux -S "$socket" set-hook -g client-session-changed 'run-shell "false"'
+tmux -S "$socket" set-hook -g client-attached 'run-shell "false"'
 TMUX="$socket,0,0" bash "$repo_root/scripts/dev/reload-tmux.sh" >/dev/null
 [[ -z "$(tmux -S "$socket" show-options -qv -t probe status)" ]]
 [[ -z "$(tmux -S "$socket" show-options -qv -t probe @tmux_status_override_line_0)" ]]
 [[ "$(tmux -S "$socket" show -gv status)" == off ]]
-printf 'PASS tmux status disabled across reload\n'
+[[ "$(tmux -S "$socket" show-hooks -g client-session-changed)" == client-session-changed ]]
+[[ "$(tmux -S "$socket" show-hooks -g client-attached)" == client-attached ]]
+printf 'PASS tmux status disabled and retired hooks cleared across reload\n'
