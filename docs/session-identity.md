@@ -21,6 +21,38 @@ appeared as a separate untitled row (stopgap `carryClearedSavedState`).
 Titles, the session catalog, deferred messages, drafts, push tags, and
 query caches still do not migrate at all.
 
+## Terms
+
+| Term (UI) | Meaning | Identity |
+|---|---|---|
+| Repository (仓库) | A Git repository WezDeck manages, such as `wezterm-config` (shown as wezdeck). | repo root path |
+| Worktree (工作树) | One checkout of a repository: the primary tree or a linked `session-*` / named workstation. It is where sessions run and where code changes land. | checkout path |
+| Agent pane | The tmux pane running an agent CLI in a worktree. A session is bound to one pane at a time. | tmux socket + session + pane id (reusable, not stable) |
+| Agent | The CLI running in the pane: Claude, Codex, Grok, Agy, Kimi, and others. | profile / family |
+| **Session (会话)** | One row in the Web list and the unit the user works with. It owns order, pin, tags, follow-up note, manual title, outbox, drafts, push tags, unread state and the URL. | WezDeck id `s_<ulid>` |
+| **Chat (聊天)** | One agent conversation inside a session. `/new`, `/clear`, resume, restart, upgrade or switching agent ends the current chat and starts the next one in the same session. | the agent's own session id (Claude transcript uuid, Codex thread id, …, or `pending-<uuid>` until assigned) |
+
+Relationships:
+
+- A repository has one or more worktrees.
+- A worktree has one or more sessions. One is the default; parallel agent
+  panes in one worktree (grouped rows) each hold their own session. A
+  recycled workstation starts new sessions on the same path.
+- A session has one or more chats in time order. Exactly one is current,
+  and the others are read-only history.
+- A chat belongs to exactly one session and maps to exactly one agent
+  session id.
+
+Example: worktree `session-485527415c075e60` holds one session. Its first
+chat `023a0e62` investigated the fe1 tmux selection. `/new` started a second
+chat, `ed19c73e`. The Web row, URL and pin belong to the session and stay
+the same across that `/new`.
+
+In this document **session** always means the WezDeck session. The agent's own
+id is called the **agent session id** or **chat id**. Today's code and
+[`remote-sessions.md`](./remote-sessions.md) use "session" for the agent
+session id; the rename happens as the phases land.
+
 ## Model
 
 - **Session**: one Web row; by default one per worktree (its primary agent
