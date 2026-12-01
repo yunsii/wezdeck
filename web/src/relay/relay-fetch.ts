@@ -8,6 +8,7 @@ import {
   tokenFacts,
   tokenTag,
 } from './auth'
+import { cspReportFetch } from './csp-report'
 import { usageFetch } from './usage'
 
 export interface RelayStub {
@@ -36,6 +37,7 @@ export interface RelayFetchEnv<TId = unknown> {
  * /relay/auth (Bearer client token)
  * /relay/health (Bearer client or host token)
  * /relay/usage (Bearer host token)
+ * /relay/csp-report (no token: browser CSP reports, csp-report.ts)
  *
  * Authentication runs BEFORE resolving `HOST_RELAY.idFromName(room)` so
  * unauthenticated probes cannot leak host presence or wake/allocate DOs.
@@ -53,6 +55,7 @@ export async function relayFetch<TId = unknown>(
   // today's Cloudflare usage (Worker-side; never wakes the relay object)
   if (url.pathname === '/relay/usage')
     return usageFetch(request, env, safeEqual)
+  if (url.pathname === '/relay/csp-report') return cspReportFetch(request)
 
   const auth = request.headers.get('authorization') ?? ''
   if (url.pathname === '/relay/auth') {

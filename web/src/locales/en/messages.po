@@ -250,7 +250,7 @@ msgstr "1-minute load"
 msgid "1-minute load / logical CPUs"
 msgstr "1-minute load / logical CPUs"
 
-#: src/features/mermaid-block.tsx:133
+#: src/features/mermaid-block.tsx:151
 msgid "1:1"
 msgstr "1:1"
 
@@ -1892,11 +1892,11 @@ msgstr "Device access"
 msgid "Diagnostics"
 msgstr "Diagnostics"
 
-#: src/features/mermaid-block.tsx:148
+#: src/features/mermaid-block.tsx:166
 msgid "Diagram"
 msgstr "Diagram"
 
-#: src/features/mermaid-block.tsx:163
+#: src/features/mermaid-block.tsx:181
 msgid "Diagram preview unavailable"
 msgstr "Diagram preview unavailable"
 
@@ -2273,7 +2273,7 @@ msgstr "finished its turn"
 msgid "First turn"
 msgstr "First turn"
 
-#: src/features/mermaid-block.tsx:128
+#: src/features/mermaid-block.tsx:146
 msgid "Fit"
 msgstr "Fit"
 
@@ -5346,7 +5346,7 @@ msgstr "Sonnet tier"
 
 #: src/features/console-collab-run.tsx:173
 #: src/features/console-diagnostics.tsx:350
-#: src/features/mermaid-block.tsx:153
+#: src/features/mermaid-block.tsx:171
 #: src/features/public-header.tsx:96
 msgid "Source"
 msgstr "Source"

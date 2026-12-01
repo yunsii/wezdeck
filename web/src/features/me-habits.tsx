@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { RefreshCw } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { z } from 'zod'
+import { z } from '#/lib/zod'
 
 import { Segmented } from '#/components/deck/segmented'
 import { Button } from '#/components/ui/button'

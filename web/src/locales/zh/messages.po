@@ -250,7 +250,7 @@ msgstr "1 分钟负载"
 msgid "1-minute load / logical CPUs"
 msgstr "1 分钟负载 / 逻辑 CPU 数"
 
-#: src/features/mermaid-block.tsx:133
+#: src/features/mermaid-block.tsx:151
 msgid "1:1"
 msgstr "原尺寸"
 
@@ -1889,11 +1889,11 @@ msgstr "设备授权"
 msgid "Diagnostics"
 msgstr "诊断"
 
-#: src/features/mermaid-block.tsx:148
+#: src/features/mermaid-block.tsx:166
 msgid "Diagram"
 msgstr "图表"
 
-#: src/features/mermaid-block.tsx:163
+#: src/features/mermaid-block.tsx:181
 msgid "Diagram preview unavailable"
 msgstr "图表暂无法渲染"
 
@@ -2270,7 +2270,7 @@ msgstr "这一轮已结束"
 msgid "First turn"
 msgstr "第一轮"
 
-#: src/features/mermaid-block.tsx:128
+#: src/features/mermaid-block.tsx:146
 msgid "Fit"
 msgstr "适应宽度"
 
@@ -5343,7 +5343,7 @@ msgstr "Sonnet 档"
 
 #: src/features/console-collab-run.tsx:173
 #: src/features/console-diagnostics.tsx:350
-#: src/features/mermaid-block.tsx:153
+#: src/features/mermaid-block.tsx:171
 #: src/features/public-header.tsx:96
 msgid "Source"
 msgstr "来源"

@@ -8,7 +8,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from '@playwright/test'
-import type { Browser, Page } from '@playwright/test'
+import type { Browser, Locator, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
@@ -17,6 +17,48 @@ const attention = process.env.WEZDECK_TEST_ATTENTION ?? ''
 const devicesFile = process.env.WEZDECK_TEST_DEVICES ?? ''
 const room = process.env.WEZDECK_REMOTE_ROOM ?? ''
 const roomQuery = room ? `&room=${room}` : ''
+
+// The second diagram in design-plan.md: HTML labels survive mermaid's own
+// sanitizer and sanitizeMermaidSvg (mermaid-block.tsx), and its injection
+// probes (an onerror image, a javascript: link) neither stay nor run.
+async function expectMermaidProbe(page: Page, sheet: Locator) {
+  const probe = sheet.getByTestId('mermaid-svg').nth(1)
+  await probe.waitFor({ timeout: 15_000 })
+  const state = await probe.evaluate((box) => ({
+    labels: box.querySelectorAll('foreignObject').length,
+    bold: box.querySelector('foreignObject b')?.textContent ?? '',
+    lineBreaks: box.querySelectorAll('foreignObject br').length,
+    text: box.textContent,
+    handlers: box.querySelectorAll('[onerror], [onclick], [onload]').length,
+    jsLinks: [...box.querySelectorAll('a')].filter((a) =>
+      /^\s*javascript:/i.test(a.getAttribute('href') ?? ''),
+    ).length,
+    scripts: box.querySelectorAll('script').length,
+  }))
+  expect(state.labels).toBeGreaterThanOrEqual(4)
+  expect(state.bold).toBe('粗体标签')
+  expect(state.lineBreaks).toBeGreaterThanOrEqual(1)
+  for (const text of [
+    '子图标题',
+    '第二行',
+    '中文长标签',
+    '注入探针',
+    '链接探针',
+  ])
+    expect(state.text).toContain(text)
+  expect(state.handlers).toBe(0)
+  expect(state.jsLinks).toBe(0)
+  expect(state.scripts).toBe(0)
+  await probe
+    .getByText('链接探针')
+    .click({ force: true })
+    .catch(() => {})
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { __wdPwned?: number }).__wdPwned,
+    ),
+  ).toBeUndefined()
+}
 
 function createSessionFixture() {
   const sessionId = `cdp-file-${Date.now().toString(36)}`
@@ -65,6 +107,17 @@ function createSessionFixture() {
       '| Column A | Column B | Column C | Column D |',
       '| --- | --- | --- | --- |',
       '| Alpha detail cell with longer descriptive text | Beta detail cell with longer descriptive text | Gamma detail cell | Delta detail cell |',
+      '',
+      // HTML labels must keep rendering through the extra sanitizer pass;
+      // the last two labels are injection probes that must not execute
+      '```mermaid',
+      'flowchart TD',
+      '  subgraph S["子图标题"]',
+      '    P1["<b>粗体标签</b><br/>第二行"] --> P2["这是一个很长很长的中文长标签用于验证换行显示"]',
+      '  end',
+      '  P2 --> P3["<img src=x onerror=window.__wdPwned=1>注入探针"]',
+      '  P3 --> P4["<a href=\'javascript:window.__wdPwned=2\'>链接探针</a>"]',
+      '```',
       '',
       '```ts',
       'export const mode = "fullscreen"',
@@ -304,9 +357,11 @@ describe.runIf(attention && devicesFile)(
       expect(sheetBox!.height).toBeGreaterThanOrEqual(viewport.height - 2)
 
       await sheet.getByTestId('host-file-markdown').waitFor({ timeout: 15_000 })
-      const mermaidBox = sheet.getByTestId('mermaid-svg')
+      const mermaidBox = sheet.getByTestId('mermaid-svg').first()
       await mermaidBox.waitFor({ timeout: 15_000 })
       expect(await mermaidBox.locator('svg').count()).toBe(1)
+
+      await expectMermaidProbe(page, sheet)
 
       // Allow the 200 ms enter glide to settle and assert zero lingering
       // animated GPU layers remain on the viewer or title bar.
@@ -412,7 +467,10 @@ describe.runIf(attention && devicesFile)(
 
       const sheet = page.getByTestId('host-file-sheet')
       await sheet.waitFor({ timeout: 10_000 })
-      await sheet.getByTestId('mermaid-svg').waitFor({ timeout: 15_000 })
+      await sheet
+        .getByTestId('mermaid-svg')
+        .first()
+        .waitFor({ timeout: 15_000 })
 
       const mobileMetrics = await page.evaluate(() => {
         const s = document.querySelector('[data-testid="host-file-sheet"]')!

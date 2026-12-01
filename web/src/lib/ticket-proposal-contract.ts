@@ -1,6 +1,6 @@
 // Fan-out split proposals in `ticket api show` (skills/agent-collab/lib/split.py,
 // schema/show.schema.json `proposals`): split out of runtime-contract.ts.
-import { z } from 'zod'
+import { z } from '#/lib/zod'
 
 const nstr = z.string().nullable().optional()
 

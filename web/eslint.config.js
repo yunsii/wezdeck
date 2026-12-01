@@ -25,6 +25,27 @@ export default [
     },
   },
   {
+    // zod comes from #/lib/zod, configured jitless before any schema exists:
+    // a bare 'zod' import could build schemas first and bring back its
+    // Function('') probe, an eval under the console's CSP.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/lib/zod.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'zod',
+              message: "Import { z } from '#/lib/zod' (jitless, CSP-safe).",
+              allowTypeImports: true,
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // UI rule: controls come from #/components/ui (Base UI underneath), never
     // a bare native element — one look, focus ring, disabled state and
     // touch size everywhere. components/ is where the natives live.

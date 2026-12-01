@@ -24,6 +24,23 @@ function loadMermaid(): Promise<typeof mermaid> {
   return mermaidPromise
 }
 
+/**
+ * A second sanitizer pass over mermaid's SVG, right before it is inserted:
+ * diagram source comes from agent transcripts, and with htmlLabels the
+ * labels are HTML inside <foreignObject> — where past mermaid sanitizer
+ * bypasses lived. Keeps SVG, its <style>, and HTML labels; drops scripts,
+ * event handlers and javascript: URLs (DOMPurify defaults). The CSP
+ * script-src nonce (security-headers.ts) is the layer after this one.
+ */
+async function sanitizeMermaidSvg(svg: string): Promise<string> {
+  const { default: purify } = await import('dompurify')
+  return purify.sanitize(svg, {
+    USE_PROFILES: { svg: true, svgFilters: true, html: true },
+    ADD_TAGS: ['foreignObject', 'style'],
+    HTML_INTEGRATION_POINTS: { foreignobject: true },
+  })
+}
+
 function readIsDarkTheme(): boolean {
   if (typeof document === 'undefined') return false
   const theme = document.documentElement.getAttribute('data-theme')
@@ -88,8 +105,9 @@ export function MermaidBlock({ code }: { code: string }) {
         })
         const renderId = `wd-mmd-${rawId}-${dark ? 'd' : 'l'}`
         const result = await mmd.render(renderId, source)
+        const safe = await sanitizeMermaidSvg(result.svg)
         if (!active) return
-        setRendered(normalizeMermaidSvg(result.svg))
+        setRendered(normalizeMermaidSvg(safe))
         setError('')
       })
       .catch((err: unknown) => {
@@ -204,7 +222,7 @@ export function MermaidBlock({ code }: { code: string }) {
                         }
                       : { width: '100%' }
                 }
-                // Rendered by mermaid with securityLevel: 'strict' (sanitized SVG)
+                // mermaid securityLevel 'strict', then sanitizeMermaidSvg
                 dangerouslySetInnerHTML={{ __html: rendered.svg }}
               />
             </div>
