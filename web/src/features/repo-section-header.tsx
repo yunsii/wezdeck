@@ -35,7 +35,11 @@ export function RepoSectionHeader({
   }
   return (
     <h2 className="section-heading sticky top-[var(--session-list-head,0px)] z-10 flex h-8 items-center border-y border-brand-edge bg-brand-deck px-3 text-meta font-medium text-brand-label group-first/repo-section:border-t-0 md:top-0">
-      <span aria-hidden className="section-cover" />
+      <span
+        aria-hidden
+        className="section-cover"
+        style={{ left: 0, right: 0 }}
+      />
       {canOpen ? (
         <ContextMenu.Root>
           <ContextMenu.Trigger

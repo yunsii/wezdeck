@@ -3191,7 +3191,7 @@ msgstr "新对话已开始"
 msgid "New line"
 msgstr "换行"
 
-#: src/features/repo-section-header.tsx:80
+#: src/features/repo-section-header.tsx:84
 #: src/features/sent-history-row.tsx:116
 #: src/features/session-chat-group.tsx:193
 #: src/features/session-list.tsx:209
@@ -3703,7 +3703,7 @@ msgid "Open now"
 msgstr "在线"
 
 #: src/features/repo-links.tsx:434
-#: src/features/repo-section-header.tsx:50
+#: src/features/repo-section-header.tsx:54
 msgid "Open repository links"
 msgstr "打开仓库外链"
 
@@ -4433,7 +4433,7 @@ msgstr "按仓库设置"
 
 #: src/features/repo-links.tsx:256
 #: src/features/repo-links.tsx:448
-#: src/features/repo-section-header.tsx:85
+#: src/features/repo-section-header.tsx:89
 msgid "Repository links"
 msgstr "仓库外链"
 

@@ -93,6 +93,8 @@ async function geometry(page: Page) {
       : viewportTop
     return {
       scrollTop: scroller.scrollTop,
+      scrollLeft: scroller.scrollLeft,
+      horizontalOverflow: scroller.scrollWidth - scroller.clientWidth,
       scrollerTop: viewportTop,
       headBottom,
       alphaTop: top('alpha'),
@@ -119,6 +121,9 @@ describe('Repository headings keep the scrolled list oriented', () => {
     })
     try {
       await openList(page)
+      const initial = await geometry(page)
+      expect(initial.horizontalOverflow).toBeLessThanOrEqual(1)
+      expect(initial.scrollLeft).toBe(0)
       await scrollList(page, 160)
       await expect
         .poll(async () => (await geometry(page)).alphaTop)
@@ -163,6 +168,9 @@ describe('Repository headings keep the scrolled list oriented', () => {
     })
     try {
       await openList(page)
+      const initial = await geometry(page)
+      expect(initial.horizontalOverflow).toBeLessThanOrEqual(1)
+      expect(initial.scrollLeft).toBe(0)
       await scrollList(page, 160)
       await expect
         .poll(async () => (await geometry(page)).alphaTop)
