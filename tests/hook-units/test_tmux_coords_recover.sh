@@ -4,6 +4,9 @@
 #   - skip Claude fork/bg when recovery fails
 #   - argv-token fork detect (no false positive on script source text)
 set -u
+# Agent panes inherit the live attention path; a direct run must not write
+# fixtures there (a leaked sid-new hid a real session on 2026-12-01).
+unset WEZDECK_ATTENTION_STATE_PATH
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck disable=SC1091

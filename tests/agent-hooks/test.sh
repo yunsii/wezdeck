@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Offline smoke test for scripts/dev/agent-hooks.sh.
 set -euo pipefail
+# Agent panes inherit the live attention path; a direct run must not write
+# fixtures there (a leaked sid-new hid a real session on 2026-12-01).
+unset WEZDECK_ATTENTION_STATE_PATH
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"

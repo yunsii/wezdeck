@@ -436,9 +436,12 @@ Session lifecycle gates and real-driver acceptance are in
 The host also checks an attention entry's tmux session against the pane's
 actual session before listing it or accepting a write. This prevents old
 test entries that reused a live pane number from appearing as real chats.
-Hook tests explicitly bind their attention file to a temporary directory;
-an inherited `WEZDECK_ATTENTION_STATE_PATH` must not redirect fixtures into
-the live Windows runtime state.
+The same rule applies when it decides which chat took over a cleared pane:
+an entry from another tmux session never replaces the session's chat.
+Hook tests explicitly bind their attention file to a temporary directory
+and unset an inherited `WEZDECK_ATTENTION_STATE_PATH` at the top, so a
+direct run from an agent pane cannot write fixtures into the live Windows
+runtime state.
 When deleting the selected session, the page warms a remaining session in
 the same worktree and navigates directly to it. It falls back to another
 worktree only after the group is empty, and to the list when none remain.

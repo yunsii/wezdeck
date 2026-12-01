@@ -155,7 +155,10 @@ func replacementForArchived(id string, recent []recentEntry, entries map[string]
 			}
 		}
 		for next, e := range entries {
-			if next != id && e.TmuxPane == r.TmuxPane && e.TmuxSocket == r.TmuxSocket {
+			// same pane number in another tmux session is not this pane
+			// (a leaked test fixture once took over a live session this way)
+			if next != id && e.TmuxPane == r.TmuxPane && e.TmuxSocket == r.TmuxSocket &&
+				(r.TmuxSession == "" || e.TmuxSession == "" || e.TmuxSession == r.TmuxSession) {
 				return next
 			}
 		}

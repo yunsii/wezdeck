@@ -3,6 +3,9 @@
 #
 # Drive: scripts/dev/test-lua-units.sh (or run this file directly).
 set -u
+# Agent panes inherit the live attention path; a direct run must not write
+# fixtures there (a leaked sid-new hid a real session on 2026-12-01).
+unset WEZDECK_ATTENTION_STATE_PATH
 
 guard_sandbox_paths() {
   local p="$1"

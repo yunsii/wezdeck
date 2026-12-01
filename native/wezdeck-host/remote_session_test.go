@@ -542,6 +542,28 @@ func TestReplacementForArchivedUsesPaneWhenClearedToMissing(t *testing.T) {
 	}
 }
 
+// A test fixture that leaked into the live attention file reused a real pane
+// number under another tmux session (2026-12-01). It must not take over the
+// session that really runs in that pane.
+func TestReplacementForArchivedIgnoresOtherTmuxSession(t *testing.T) {
+	recent := []recentEntry{{attentionEntry: attentionEntry{
+		SessionID:   "real-session",
+		TmuxSocket:  "/tmp/wezdeck.sock",
+		TmuxSession: "wezdeck-history-a",
+		TmuxPane:    "%1",
+	}}}
+	entries := map[string]attentionEntry{
+		"sid-new": {SessionID: "sid-new", TmuxSocket: "/tmp/wezdeck.sock", TmuxSession: "fixture_session", TmuxPane: "%1"},
+	}
+	if got := replacementForArchived("real-session", recent, entries); got != "" {
+		t.Fatalf("entry from another tmux session must not replace, got %q", got)
+	}
+	entries["sid-clear"] = attentionEntry{SessionID: "sid-clear", TmuxSocket: "/tmp/wezdeck.sock", TmuxSession: "wezdeck-history-a", TmuxPane: "%1"}
+	if got := replacementForArchived("real-session", recent, entries); got != "sid-clear" {
+		t.Fatalf("same tmux session /clear must replace, got %q", got)
+	}
+}
+
 func TestPendingFreshSessionFollowsFirstPrompt(t *testing.T) {
 	dir := t.TempDir()
 	attention := filepath.Join(dir, "attention.json")

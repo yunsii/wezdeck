@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# Agent panes inherit the live attention path; a direct run must not write
+# fixtures there (a leaked sid-new hid a real session on 2026-12-01).
+unset WEZDECK_ATTENTION_STATE_PATH
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TEST_ROOT="$(mktemp -d /tmp/wezdeck-attention-coords.XXXXXX)"
