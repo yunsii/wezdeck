@@ -119,6 +119,13 @@ this metadata stays outside action args and the dedup hash. A duplicate returns 
 `write.status` lets the same device query it after a lost reply. A `started` write is never replayed automatically.
 Desk-input hold errors discard the receipt for timed retry; local Runtime has the same read.
 
+### Hardening (2026-12-01 audit)
+
+- **Web Push** took only the shared token (a revoked device kept getting titles; any holder could hijack another id). `subscribe` / `unsubscribe` / `prefs` / `test` now carry a device-key proof (`host-push.ts` `verifyPushProof`: id = sha256(key)[:8], ECDSA over `{a, d, ts, e}`, ±2 min); the host lists approved ids on `hello` and each `push.emit`, the DO delivers only to those (its `host_offline` push uses the last list), a token rotation drops all subscriptions, max 16. Logs: `push_denied`, `push_reset`, `push_sent unapproved=N`.
+- **Pane writes**: `ticket.manager.send` goes through `pasteSafe` (a raw `ESC[201~` typed the rest as keys) and the 20000-char cap; `guardSession` writes only to a pane still running an agent binary (was: refuse bash / zsh / sh only).
+- **`session.file`** refuses `*.env`, `.git/`, `.ssh/`, `.gnupg/`, `.aws/`, `shell-env.d/`, `wezterm-x/local/`, and a cwd / repo root at or above `$HOME`; URL credentials are redacted. `collab.diff` reads regular untracked files only, ≤ 1 MiB.
+- **Headers**: HTML gets `frame-ancestors 'none'`, `X-Frame-Options`, HSTS, `nosniff` (`web/src/security-headers.ts`, `public/_headers`); `script-src` waits for nonces ([open questions](./diagnostics.md#open-questions)).
+
 Hardening (2026-11-23 review): the device store is read-modify-written by
 both the relay (register) and `install-remote-relay.sh` (approve / revoke)
 under one `flock` on `remote-devices.json.lock`, and the relay writes it

@@ -2,3 +2,12 @@
 # forever in browser MemoryCache and HTTP cache without revalidation.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Pages served as static files (the SSR responses get the same set in
+# src/server.ts withSecurityHeaders).
+/*
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000

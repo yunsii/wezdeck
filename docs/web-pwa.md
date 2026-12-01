@@ -178,9 +178,9 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    deferred.
 8. **Notifications: unified Web Push** (sessions + collab tickets) via
    `push_watcher.go` → `HostRelay` DO (`host-push.ts`, `web-push.ts`, `/relay/push/*`)
-   → `sw.js` (`push` + `setAppBadge` + `badge=0` cross-device auto-dismiss);
-   configured under `/console/me/notifications` with cross-device foreground
-   quiet, FCM troubleshooting, and clipped titles (no prompts/diffs).
+   → `sw.js` (`push` + `setAppBadge` + `badge=0` cross-device auto-dismiss); only approved devices get pushes, and
+   subscribing signs with the device key ([remote-access](./remote-access.md#hardening-2026-12-01-audit));
+   configured under `/console/me/notifications` with cross-device foreground quiet, FCM troubleshooting, clipped titles.
 
 ## PWA plumbing (phase 1)
 
