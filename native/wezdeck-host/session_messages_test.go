@@ -111,11 +111,23 @@ func TestSearchGroupsBySession(t *testing.T) {
 		{ID: "c1", Title: "best match", Score: 9},
 		{ID: "solo", Title: "other session", Score: 5},
 		{ID: "c2", Title: "weaker", Score: 3, Open: true},
-	}, s)
+	}, s, nil)
 	if len(got) != 2 || got[0].ID != "c1" || got[0].Session != "c1" || got[0].Chats != 2 || !got[0].Open {
 		t.Fatalf("grouped %+v", got)
 	}
 	if got[1].ID != "solo" || got[1].Session != "solo" || got[1].Chats != 1 {
 		t.Fatalf("unbound chat %+v", got[1])
+	}
+}
+
+// A session whose running chat did not match the query is still open: the
+// matched earlier chat must not be resumed into its pane.
+func TestSearchSessionOpenWhenAnyChatRuns(t *testing.T) {
+	s := newSessionStore()
+	bindChat(s, chatObservation{AgentID: "old", Pane: paneA, Worktree: "/wt/a"}, 1)
+	bindChat(s, chatObservation{AgentID: "now", Prev: "old", Pane: paneA, Worktree: "/wt/a"}, 2)
+	got := groupSearchBySession([]catalogSearchItem{{ID: "old", Score: 4}}, s, map[string]bool{"now": true})
+	if len(got) != 1 || !got[0].Open || got[0].Session != "old" {
+		t.Fatalf("%+v", got)
 	}
 }

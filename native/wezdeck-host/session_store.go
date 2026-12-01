@@ -176,7 +176,15 @@ func newWDSessionID(s *sessionStore, firstChat string) string {
 // rekeySessionsByFirstChat renames version-1 sessions (random ids, never
 // used by the Web) after their first chat.
 func rekeySessionsByFirstChat(s *sessionStore) {
-	for id, ws := range s.Sessions {
+	ids := make([]string, 0, len(s.Sessions))
+	for id := range s.Sessions {
+		if strings.HasPrefix(id, "s_") {
+			ids = append(ids, id)
+		}
+	}
+	sort.Strings(ids)
+	for _, id := range ids {
+		ws := s.Sessions[id]
 		if len(ws.Chats) == 0 || ws.Chats[0].AgentID == id {
 			continue
 		}

@@ -91,8 +91,8 @@ func searchSessions(args json.RawMessage) (any, error) {
 	}
 	entries, indexedAt, scanning := catalogSnapshot()
 	results := make([]catalogSearchItem, 0)
+	live, _ := liveSessions()
 	{
-		live, _ := liveSessions()
 		worktreeAlive := map[string]bool{}
 		profiles := map[string]bool{}
 		for _, entry := range entries {
@@ -138,7 +138,11 @@ func searchSessions(args json.RawMessage) (any, error) {
 			return results[i].At > results[j].At
 		})
 	}
-	results = groupSearchBySession(results, currentSessionStore())
+	liveIDs := make(map[string]bool, len(live))
+	for id := range live {
+		liveIDs[id] = true
+	}
+	results = groupSearchBySession(results, currentSessionStore(), liveIDs)
 	total := len(results)
 	if elapsed := time.Since(started); elapsed >= 150*time.Millisecond {
 		relayLogf("session_catalog", "outcome=search query_chars=%d results=%d ms=%d",
@@ -190,7 +194,9 @@ func searchSessionDetail(args json.RawMessage) (any, error) {
 // its best-matching chat (what the row and preview show, and what Resume
 // reopens), open when any of its chats runs, so a live session opens
 // instead of resuming an earlier chat into its pane.
-func groupSearchBySession(results []catalogSearchItem, store *sessionStore) []catalogSearchItem {
+// live: chats running now; any of them, matched or not, makes its session
+// open.
+func groupSearchBySession(results []catalogSearchItem, store *sessionStore, live map[string]bool) []catalogSearchItem {
 	out := make([]catalogSearchItem, 0, len(results))
 	index := map[string]int{}
 	for _, item := range results {
@@ -206,6 +212,14 @@ func groupSearchBySession(results []catalogSearchItem, store *sessionStore) []ca
 			continue
 		}
 		item.Session, item.Chats = sid, 1
+		if ws := store.Sessions[sid]; ws != nil && !item.Open {
+			for _, c := range ws.Chats {
+				if live[c.AgentID] {
+					item.Open, item.CanResume = true, true
+					break
+				}
+			}
+		}
 		index[sid] = len(out)
 		out = append(out, item)
 	}
