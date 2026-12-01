@@ -128,7 +128,8 @@ func TestBindLiveChatsPersistsOnlyOnChange(t *testing.T) {
 	if again := bindLiveChats(obs); again.ByAgent["c1"] != sid || stat() != before {
 		t.Fatal("unchanged poll rewrote or rebound")
 	}
-	obs = append(obs, chatObservation{AgentID: "c2", Prev: "c1", Pane: paneA, Worktree: "/wt/a"})
+	// /new: the pane now runs c2 only
+	obs = []chatObservation{{AgentID: "c2", Prev: "c1", Pane: paneA, Worktree: "/wt/a"}}
 	if got := bindLiveChats(obs); got.ByAgent["c2"] != sid {
 		t.Fatalf("/new left the session: %v", got.ByAgent)
 	}
@@ -207,5 +208,51 @@ func TestBindReplacementJoinsTheSession(t *testing.T) {
 	}
 	if got := replacedByOf(map[string]any{"replaced_by": "x"}); got != "x" || replacedByOf(nil) != "" {
 		t.Fatalf("replacedByOf %q", got)
+	}
+}
+
+// One session, one live chat: a pane cleared while its chat runs on in
+// another pane starts a session of its own.
+func TestBindChatOccupiedSessionStartsAnother(t *testing.T) {
+	s := newSessionStore()
+	sid := bindChat(s, chatObservation{AgentID: "old", Pane: paneA, Worktree: "/wt/a"}, 1).Session
+	live := map[string]bool{"old": true, "fresh": true}
+	for _, o := range []chatObservation{
+		{AgentID: "fresh", Prev: "old", Pane: paneA, Worktree: "/wt/a"},
+		{AgentID: "old", Pane: paneB, Worktree: "/wt/a"},
+	} {
+		bindChatLive(s, o, 2, live)
+	}
+	if s.ByAgent["fresh"] == sid || s.ByAgent["old"] != sid {
+		t.Fatalf("by_agent %v", s.ByAgent)
+	}
+	if s.Sessions[sid].Pane != paneB || s.Sessions[s.ByAgent["fresh"]].Pane != paneA {
+		t.Fatalf("panes: %+v / %+v", s.Sessions[sid].Pane, s.Sessions[s.ByAgent["fresh"]].Pane)
+	}
+	// The ordinary /new (old chat no longer running) still appends.
+	bindChatLive(s, chatObservation{AgentID: "next", Prev: "fresh", Pane: paneA, Worktree: "/wt/a"}, 3, map[string]bool{"next": true, "old": true})
+	if s.ByAgent["next"] != s.ByAgent["fresh"] {
+		t.Fatalf("/new left the session: %v", s.ByAgent)
+	}
+}
+
+// A migrated chain whose chats both run is split: the earlier keeps the
+// session (and its pin), the later starts its own on its pane.
+func TestSplitLiveCollisions(t *testing.T) {
+	s := migrateSessionStore([]recentEntry{{attentionEntry: attentionEntry{SessionID: "old", TmuxPane: "%1"}, ArchivedTS: 1, ClearedTo: "fresh"}}, 1)
+	sid := s.ByAgent["old"]
+	s.Sessions[sid].PinnedAt = 9
+	obs := []chatObservation{{AgentID: "fresh", Pane: paneA}, {AgentID: "old", Pane: paneB}}
+	if !splitLiveCollisions(s, obs, 2) {
+		t.Fatal("no split")
+	}
+	if s.ByAgent["fresh"] == sid || s.Sessions[sid].PinnedAt != 9 || len(s.Sessions[sid].Chats) != 1 {
+		t.Fatalf("by_agent %v chats %+v", s.ByAgent, s.Sessions[sid].Chats)
+	}
+	if ws := s.Sessions[s.ByAgent["fresh"]]; ws == nil || ws.Pane != paneA || ws.Chats[0].Reason != "split" {
+		t.Fatalf("split session %+v", ws)
+	}
+	if splitLiveCollisions(s, obs, 3) {
+		t.Fatal("split twice")
 	}
 }

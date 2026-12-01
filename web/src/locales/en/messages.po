@@ -1378,7 +1378,7 @@ msgstr "Console"
 msgid "Console ({origin})"
 msgstr "Console ({origin})"
 
-#: src/features/console-shell.tsx:373
+#: src/features/console-shell.tsx:371
 msgid "Console navigation"
 msgstr "Console navigation"
 
@@ -1875,7 +1875,7 @@ msgstr "Device access"
 #: src/features/console-diagnostics.tsx:201
 #: src/features/console-diagnostics.tsx:226
 #: src/features/console-me.tsx:358
-#: src/features/console-shell.tsx:118
+#: src/features/console-shell.tsx:117
 msgid "Diagnostics"
 msgstr "Diagnostics"
 
@@ -2442,7 +2442,7 @@ msgstr "hit {hit}%"
 #: src/features/console-host.tsx:118
 #: src/features/console-host.tsx:121
 #: src/features/console-host.tsx:141
-#: src/features/console-shell.tsx:108
+#: src/features/console-shell.tsx:107
 msgid "Host"
 msgstr "Host"
 
@@ -4312,7 +4312,7 @@ msgstr "Relay requests (Durable Object)"
 msgid "Reload"
 msgstr "Reload"
 
-#: src/features/console-shell.tsx:364
+#: src/features/console-shell.tsx:362
 msgid "Remote"
 msgstr "Remote"
 
@@ -4980,7 +4980,7 @@ msgstr "Search worktrees"
 msgid "Searching members…"
 msgstr "Searching members…"
 
-#: src/features/console-shell.tsx:453
+#: src/features/console-shell.tsx:451
 msgid "Sections"
 msgstr "Sections"
 
@@ -5187,7 +5187,7 @@ msgstr "Session titles"
 msgid "Sessions"
 msgstr "Sessions"
 
-#: src/features/console-shell.tsx:98
+#: src/features/console-shell.tsx:97
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:264
 #: src/features/session-list.tsx:168
@@ -5206,7 +5206,7 @@ msgstr "Sessions come over the remote link, and this device is not paired yet. O
 #: src/features/console-me.tsx:456
 #: src/features/console-me.tsx:460
 #: src/features/console-me.tsx:484
-#: src/features/console-shell.tsx:125
+#: src/features/console-shell.tsx:124
 msgid "Settings"
 msgstr "Settings"
 
@@ -5293,7 +5293,7 @@ msgstr "Skills · {count}"
 msgid "Skills this agent was given"
 msgstr "Skills this agent was given"
 
-#: src/features/console-shell.tsx:421
+#: src/features/console-shell.tsx:419
 msgid "Skip to content"
 msgstr "Skip to content"
 
@@ -5816,7 +5816,7 @@ msgid "This browser does not support Web Push notifications."
 msgstr "This browser does not support Web Push notifications."
 
 #: src/features/console-me.tsx:272
-#: src/features/console-shell.tsx:362
+#: src/features/console-shell.tsx:360
 #: src/features/me-input-metrics.tsx:123
 msgid "This computer"
 msgstr "This computer"
@@ -5867,7 +5867,7 @@ msgstr "This list of shortcuts"
 msgid "This page hit a rendering error. The rest of the console is still available."
 msgstr "This page hit a rendering error. The rest of the console is still available."
 
-#: src/features/session-follow.ts:166
+#: src/features/session-follow.ts:151
 msgid "This pane switched sessions"
 msgstr "This pane switched sessions"
 
@@ -5940,7 +5940,7 @@ msgstr "Ticket {ticketId} created (AI structuring in background)"
 #: src/features/collab-top-bar.tsx:93
 #: src/features/collab-top-bar.tsx:94
 #: src/features/console-activity.tsx:226
-#: src/features/console-shell.tsx:113
+#: src/features/console-shell.tsx:112
 msgid "Ticket activity"
 msgstr "Ticket activity"
 
@@ -5990,7 +5990,7 @@ msgstr "Ticket waiting on you"
 #: src/features/console-activity.tsx:222
 #: src/features/console-activity.tsx:233
 #: src/features/console-collab.tsx:301
-#: src/features/console-shell.tsx:103
+#: src/features/console-shell.tsx:102
 #: src/features/landing-page.tsx:107
 msgid "Tickets"
 msgstr "Tickets"
@@ -6555,11 +6555,11 @@ msgstr "WebRTC: {note}"
 msgid "WebSocket relay"
 msgstr "WebSocket relay"
 
-#: src/features/console-shell.tsx:359
+#: src/features/console-shell.tsx:357
+#: src/features/console-shell.tsx:360
 #: src/features/console-shell.tsx:362
-#: src/features/console-shell.tsx:364
-#: src/features/console-shell.tsx:365
-#: src/features/console-shell.tsx:516
+#: src/features/console-shell.tsx:363
+#: src/features/console-shell.tsx:514
 #: src/features/session-skills.tsx:46
 msgid "WezDeck"
 msgstr "WezDeck"

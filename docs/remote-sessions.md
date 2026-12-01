@@ -65,17 +65,12 @@ show its persisted transcript. The reverse also follows: Grok `/resume`
 same `pane-evict` path, overwrite an earlier `cleared_to` on that pane, and
 leave a stub for any phantom id that only existed as someone's `cleared_to`,
 so a web page still on the fresh session switches back to the resumed one.
-The `sessions` poll also carries `redirects: [{from,to}]` (cleared_to,
-`ReplacedFrom`, and stale `pending-*` pane-owner edges strictly constrained to
-the live `cards` projection: `from` must not be listed and `to` must be listed;
-malformed pane-less `entries` are ignored and logged once per signature as
-`attention_anomaly`, suppressed edges as `session_redirect_suppressed`) so a
-detail URL that missed `replaced_by` still follows on the next list tick
-(`useFollowSessionRedirect`, which mirrors the same list-consistency check and
-traces `source` + `skipped`).
-For Agy’s and Codex’s `/new` and a cold restart, the initiating page follows the
-`session_id` returned by the write as soon as the host acknowledges it.
-Older hosts and changes initiated from another client still use read-side redirects.
+A Web session URL itself never moves: rows and URLs use the WezDeck
+session id, and `/new`, `/clear`, restarts and pending ids only change its
+current chat ([`session-identity.md`](./session-identity.md)). `replaced_by`
+now corrects a legacy agent-id URL to its session; the list no longer carries
+`redirects`. Malformed pane-less `entries` are ignored and logged once per
+signature as `attention_anomaly`.
 If the host reports that a session has ended without a replacement, its
 detail route returns to the sessions list using a history replacement.
 The page breaks redirect cycles: once it has left a session id by following,

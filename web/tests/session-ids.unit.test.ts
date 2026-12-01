@@ -25,28 +25,16 @@ describe('session ids (docs/session-identity.md)', () => {
         creating_jobs: [
           { job: 'j', session_id: 'ed19c73e', anchor_session_id: 'ed19c73e' },
         ],
-        redirects: [
-          { from: '023a0e62', to: 'ed19c73e' },
-          { from: 'ed19c73e', to: 'ed19c73e-next' },
-        ],
       },
     ) as {
       sessions: Array<{ id: string; chat_id?: string }>
       creating_jobs: Array<{ session_id: string; anchor_session_id: string }>
-      redirects: Array<{ from: string; to: string }>
     }
     expect(reply.sessions[0]).toMatchObject({ id: S, chat_id: 'ed19c73e' })
     expect(reply.sessions[1]).toEqual({ id: 'legacy-only' })
     expect(reply.creating_jobs[0]).toMatchObject({
       session_id: S,
       anchor_session_id: S,
-    })
-    // the first chat's id is the session's own URL: no hop; a hop from the
-    // current chat to a chat not listed yet stays for the follow guard
-    expect(reply.redirects).not.toContainEqual({ from: '023a0e62', to: S })
-    expect(reply.redirects).toContainEqual({
-      from: 'ed19c73e',
-      to: 'ed19c73e-next',
     })
     expect(sessionIdFor('ed19c73e')).toBe(S)
   })

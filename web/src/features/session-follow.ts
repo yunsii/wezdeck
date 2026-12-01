@@ -1,7 +1,7 @@
-// Follow a pane's current session when the host says this URL was replaced
-// (/new, /clear, /resume, handoff). Two channels: detail `replaced_by` (fast
-// poll) and sessions `redirects` (list poll — works even if the detail never
-// mounted). Same toast, deduped so both channels do not fire twice.
+// Follow when the host says this URL names a replaced agent id: detail
+// `replaced_by`. A WezDeck session URL never moves (docs/session-identity.md);
+// replaced_by only corrects a legacy agent-id URL (a bookmark, a push link, a
+// copied reference) to its session.
 //
 // Cycle guard: once this page has left a session id by following, never
 // auto-navigate back to it. Mutual cleared_to / replaced_by (A→B and B→A)
@@ -83,22 +83,7 @@ export function sessionIdFromPath(path: string) {
   return /\/console\/sessions\/([^/]+)\/?$/.exec(path)?.[1]
 }
 
-export type FollowSource = 'replaced_by' | 'list-redirect' | 'write'
-
-/**
- * Defense-in-depth guard for list-driven redirects: never redirect away from a
- * session that is still live in the list, and never redirect to an unlisted id.
- */
-export function isConsistentListRedirect(
-  from: string,
-  to: string,
-  listedIds: ReadonlySet<string>,
-): boolean {
-  if (!from || !to || from === to) return false
-  if (listedIds.has(from)) return false
-  if (!listedIds.has(to)) return false
-  return true
-}
+export type FollowSource = 'replaced_by' | 'write'
 
 export function useNavigateToSession() {
   const { t } = useLingui()
@@ -224,39 +209,6 @@ export function useFollowReplacement(replacedBy?: string) {
     }
     void go(id, replacedBy, 'replaced_by')
   }, [replacedBy, id, listed, client, go])
-}
-
-/**
- * Sessions list poll: `redirects: [{from,to}]`. Covers a detail URL that
- * never got replaced_by while the user stayed on `/console/sessions/$from`.
- */
-export function useFollowSessionRedirect() {
-  const sessions = useSessions()
-  const id = useRouterState({
-    select: (s) =>
-      sessionIdFromPath((s.resolvedLocation ?? s.location).pathname),
-  })
-  const go = useNavigateToSession()
-  const redirects = sessions.data?.redirects
-  const list = sessions.data?.sessions
-  useEffect(() => {
-    if (!id || !redirects?.length) return
-    const hit = redirects.find((r) => r.from === id && r.to && r.to !== id)
-    if (!hit) return
-    if (list) {
-      const listedIds = new Set(list.map((s) => s.id))
-      if (!isConsistentListRedirect(hit.from, hit.to, listedIds)) {
-        trace('session-follow', {
-          id: hit.to,
-          action: hit.from,
-          source: 'list-redirect',
-          skipped: 'inconsistent-list',
-        })
-        return
-      }
-    }
-    void go(hit.from, hit.to, 'list-redirect')
-  }, [id, redirects, list, go])
 }
 
 /**

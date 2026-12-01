@@ -393,6 +393,7 @@ func TestCrossAgentTranscriptsDoNotFollowFreshPane(t *testing.T) {
 // one with no entry yet. The list shows the new one in its place, the old id
 // answers replaced_by, and the new one takes input.
 func TestClearedPaneListsTheNewSession(t *testing.T) {
+	useTempSessionStore(t)
 	if _, err := exec.LookPath("tmux"); err != nil {
 		t.Skip("tmux not installed")
 	}
@@ -426,9 +427,10 @@ func TestClearedPaneListsTheNewSession(t *testing.T) {
 	if len(cards) != 1 || cards[0].ID != "new-after-clear" || cards[0].LastPrompt != "" || cards[0].Name != "" {
 		t.Fatalf("want the new session in place of the cleared one, got %+v", cards)
 	}
-	redirects, _ := list.(map[string]any)["redirects"].([]sessionRedirect)
-	if len(redirects) != 1 || redirects[0].From != "before-clear" || redirects[0].To != "new-after-clear" {
-		t.Fatalf("want redirect before-clear→new-after-clear, got %+v", redirects)
+	// /clear starts the next chat of the same session (docs/session-identity.md)
+	if store := currentSessionStore(); store.ByAgent["new-after-clear"] == "" ||
+		store.ByAgent["new-after-clear"] != store.ByAgent["before-clear"] {
+		t.Fatalf("want before-clear and new-after-clear in one session, got %v", store.ByAgent)
 	}
 	old, err := sessionDetail(json.RawMessage(`{"id":"before-clear"}`))
 	if err != nil || old.(map[string]any)["replaced_by"] != "new-after-clear" {
@@ -447,32 +449,8 @@ func TestClearedPaneListsTheNewSession(t *testing.T) {
 	}
 }
 
-func TestSessionRedirectsFromClearedToAndReplacedFrom(t *testing.T) {
-	recent := []recentEntry{
-		{attentionEntry: attentionEntry{SessionID: "old-a"}, ClearedTo: "new-a"},
-		{attentionEntry: attentionEntry{SessionID: "stale"}, ClearedTo: "gone"},
-		{attentionEntry: attentionEntry{SessionID: "same"}, ClearedTo: "same"},
-	}
-	entries := map[string]attentionEntry{
-		"new-a": {SessionID: "new-a", ReplacedFrom: "old-a"},
-		"new-b": {SessionID: "new-b", ReplacedFrom: "ghost-b"},
-	}
-	got := sessionRedirects(recent, entries)
-	want := map[string]string{"old-a": "new-a", "ghost-b": "new-b"}
-	if len(got) != len(want) {
-		t.Fatalf("redirects %+v", got)
-	}
-	for _, r := range got {
-		if want[r.From] != r.To {
-			t.Fatalf("redirect %+v, want map %v", r, want)
-		}
-		delete(want, r.From)
-	}
-}
-
-// A session cleared_to on pane A must stay listed when the same id is still
-// the agent pin on pane B (two windows on one worktree).
 func TestClearedSessionStillListedWhenPinnedElsewhere(t *testing.T) {
+	useTempSessionStore(t)
 	if _, err := exec.LookPath("tmux"); err != nil {
 		t.Skip("tmux not installed")
 	}
@@ -515,11 +493,9 @@ func TestClearedSessionStillListedWhenPinnedElsewhere(t *testing.T) {
 	if !ids["fresh-on-a"] || !ids["old-still-live"] {
 		t.Fatalf("want both fresh-on-a and old-still-live, got %+v", cards)
 	}
-	redirects, _ := list.(map[string]any)["redirects"].([]sessionRedirect)
-	for _, r := range redirects {
-		if r.From == "old-still-live" {
-			t.Fatalf("must not redirect a session still pinned elsewhere: %+v", redirects)
-		}
+	// the id still live on its own pane is not a chat of fresh-on-a's session
+	if store := currentSessionStore(); store.ByAgent["old-still-live"] == store.ByAgent["fresh-on-a"] {
+		t.Fatalf("old-still-live joined fresh-on-a's session: %v", store.ByAgent)
 	}
 }
 

@@ -19,6 +19,7 @@ import (
 //     opening pending-* must redirect to the live session, and unsettled
 //     outbox messages sent under pending-* on that pane must rebind and settle.
 func TestLiveSessionNeverRedirectsToPaneLessZombieAndRebindsOutbox(t *testing.T) {
+	useTempSessionStore(t)
 	if _, err := exec.LookPath("tmux"); err != nil {
 		t.Skip("tmux not installed")
 	}
@@ -93,7 +94,7 @@ func TestLiveSessionNeverRedirectsToPaneLessZombieAndRebindsOutbox(t *testing.T)
 	t.Setenv("WEZDECK_ATTENTION_FILE", attnPath)
 	time.Sleep(150 * time.Millisecond)
 
-	// 1. listSessions lists only the live session and redirects zombieID -> liveID (never liveID -> zombieID).
+	// 1. listSessions lists only the live session.
 	listRaw, err := listSessions()
 	if err != nil {
 		t.Fatal(err)
@@ -103,21 +104,8 @@ func TestLiveSessionNeverRedirectsToPaneLessZombieAndRebindsOutbox(t *testing.T)
 	if len(cards) != 1 || cards[0].ID != liveID {
 		t.Fatalf("want only live session %s, got %+v", liveID, cards)
 	}
-	redirects := list["redirects"].([]sessionRedirect)
-	sawPendingToLive := false
-	for _, r := range redirects {
-		if r.From == liveID {
-			t.Fatalf("must never redirect live session %s: %+v", liveID, redirects)
-		}
-		if r.To == zombieID {
-			t.Fatalf("must never redirect to unlisted zombie %s: %+v", zombieID, redirects)
-		}
-		if r.From == zombieID && r.To == liveID {
-			sawPendingToLive = true
-		}
-	}
-	if !sawPendingToLive {
-		t.Fatalf("want stale pending redirect %s -> %s, got %+v", zombieID, liveID, redirects)
+	if _, ok := list["redirects"]; ok {
+		t.Fatal("the list no longer carries redirects (docs/session-identity.md)")
 	}
 
 	// 2. sessionDetail on zombieID follows to liveID instead of rendering a pane-less shell.

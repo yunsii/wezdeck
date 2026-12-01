@@ -211,6 +211,13 @@ type bindOutcome struct {
 // bindChat is the single binding rule (docs/session-identity.md#binding-rule).
 // It mutates s and reports what changed; "" Outcome means already bound.
 func bindChat(s *sessionStore, o chatObservation, now int64) bindOutcome {
+	return bindChatLive(s, o, now, nil)
+}
+
+// bindChatLive is bindChat knowing which chats this poll saw running: a
+// session whose current chat still runs (another pane kept it) is occupied,
+// so a new chat there starts its own session — one session, one live chat.
+func bindChatLive(s *sessionStore, o chatObservation, now int64, live map[string]bool) bindOutcome {
 	if sid, ok := s.ByAgent[o.AgentID]; ok {
 		if ws := s.Sessions[sid]; ws != nil {
 			if o.Pane.Pane != "" && paneMoved(ws.Pane, o.Pane) {
@@ -234,6 +241,13 @@ func bindChat(s *sessionStore, o chatObservation, now int64) bindOutcome {
 	}
 	if target == "" && o.Pane.Pane != "" {
 		target = sessionBoundToPane(s, o.Pane, o.Worktree)
+	}
+	if ws := s.Sessions[target]; ws != nil {
+		cur := ws.current()
+		resolving := cur != nil && isPendingSessionID(cur.AgentID) && !isPendingSessionID(o.AgentID)
+		if !resolving && cur != nil && cur.AgentID != o.AgentID && live[cur.AgentID] {
+			target = ""
+		}
 	}
 	if ws := s.Sessions[target]; ws != nil {
 		if o.Pane.Pane != "" {
@@ -460,13 +474,22 @@ func bindLiveChats(obs []chatObservation) *sessionStore {
 	}
 	s, err := updateSessionStore(func(s *sessionStore, now int64) bool {
 		changed := false
+		live := make(map[string]bool, len(obs))
 		for _, o := range obs {
-			res := bindChat(s, o, now)
+			if o.Pane.Pane != "" {
+				live[o.AgentID] = true
+			}
+		}
+		for _, o := range obs {
+			res := bindChatLive(s, o, now, live)
 			if res.Outcome != "" {
 				changed = true
 				relayLogf("session_bind", "outcome=%s session=%s chat=%s prev=%s family=%s reason=%s pane=%s",
 					res.Outcome, res.Session, o.AgentID, o.Prev, o.Family, res.Reason, o.Pane.Pane)
 			}
+		}
+		if splitLiveCollisions(s, obs, now) {
+			changed = true
 		}
 		return changed
 	})
@@ -734,4 +757,54 @@ func rebindSessionFromPane(sid string) bool {
 		return true
 	}
 	return false
+}
+
+// splitLiveCollisions keeps one live chat per session. Chats chained before
+// anything was known to run (the first-run migration follows cleared_to) can
+// both be running in different panes; the earliest stays, each later one
+// becomes a session of its own on its pane.
+func splitLiveCollisions(s *sessionStore, obs []chatObservation, now int64) bool {
+	paneOf := map[string]wdPane{}
+	for _, o := range obs {
+		if o.Pane.Pane != "" {
+			paneOf[o.AgentID] = o.Pane
+		}
+	}
+	changed := false
+	ids := make([]string, 0, len(s.Sessions))
+	for id := range s.Sessions {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	for _, id := range ids {
+		ws := s.Sessions[id]
+		kept, moved, liveSeen := ws.Chats[:0:0], []wdChat{}, false
+		for _, c := range ws.Chats {
+			if _, running := paneOf[c.AgentID]; running {
+				if liveSeen {
+					moved = append(moved, c)
+					continue
+				}
+				liveSeen = true
+			}
+			kept = append(kept, c)
+		}
+		if len(moved) == 0 {
+			continue
+		}
+		ws.Chats = kept
+		for _, c := range moved {
+			if ws.Current == c.AgentID {
+				ws.Current = ""
+			}
+			c.Reason = "split"
+			split := &wdSession{ID: newWDSessionID(s, c.AgentID), CreatedAt: now, Worktree: ws.Worktree, Chats: []wdChat{c}}
+			s.Sessions[split.ID] = split
+			s.ByAgent[c.AgentID] = split.ID
+			claimPane(s, split, paneOf[c.AgentID])
+			relayLogf("session_bind", "outcome=split session=%s from=%s chat=%s pane=%s", split.ID, ws.ID, c.AgentID, paneOf[c.AgentID].Pane)
+		}
+		changed = true
+	}
+	return changed
 }

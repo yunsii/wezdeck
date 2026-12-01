@@ -2,8 +2,8 @@ package main
 
 // State-transition-gated observability for attention/redirect projection
 // anomalies (docs/logging-conventions.md): emit once per signature change so
-// 1 s polls never spam relay.log, while malformed entries or suppressed
-// redirects leave an immediately greppable signal.
+// 1 s polls never spam relay.log, while malformed entries leave an
+// immediately greppable signal.
 
 import (
 	"sort"
@@ -12,13 +12,10 @@ import (
 )
 
 var sessionAnomalyObs = struct {
-	mu                     sync.Mutex
-	lastMissingPaneSig     string
-	lastPinnedRecoverySig  string
-	lastSuppressedRedirect map[string]string // "from->to" -> reason
-}{
-	lastSuppressedRedirect: map[string]string{},
-}
+	mu                    sync.Mutex
+	lastMissingPaneSig    string
+	lastPinnedRecoverySig string
+}{}
 
 func observeMissingPaneEntries(ids []string) {
 	sort.Strings(ids)
@@ -47,22 +44,6 @@ func observePinnedSessionRecovery(ids []string) {
 	if changed && len(ids) > 0 {
 		relayLogf("session_discovery", "source=tmux_pin outcome=recovered count=%d", len(ids))
 	}
-}
-
-func observeSuppressedRedirect(from, to, reason string) {
-	key := from + "->" + to
-	sessionAnomalyObs.mu.Lock()
-	prev := sessionAnomalyObs.lastSuppressedRedirect[key]
-	if prev == reason {
-		sessionAnomalyObs.mu.Unlock()
-		return
-	}
-	if len(sessionAnomalyObs.lastSuppressedRedirect) > 256 {
-		clear(sessionAnomalyObs.lastSuppressedRedirect)
-	}
-	sessionAnomalyObs.lastSuppressedRedirect[key] = reason
-	sessionAnomalyObs.mu.Unlock()
-	relayLogf("session_redirect_suppressed", "from=%s to=%s reason=%s", from, to, reason)
 }
 
 func recentPendingIDsForPane(recent []recentEntry, socket, pane string) map[string]bool {

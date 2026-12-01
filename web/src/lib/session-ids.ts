@@ -73,16 +73,6 @@ export function mapSessionIds(
           job.anchor_session_id = sessionIdFor(job.anchor_session_id)
         }
       }
-      // `from` stays the agent id a legacy URL may still show; `to` becomes
-      // the session. A hop inside one session is no hop at all.
-      if (Array.isArray(r.redirects)) {
-        r.redirects = asRecords(r.redirects)
-          .map((hop) => ({
-            from: hop.from as string,
-            to: sessionIdFor(hop.to as string),
-          }))
-          .filter((hop) => hop.to !== sessionIdFor(hop.from))
-      }
       return r
     }
     case 'session': {

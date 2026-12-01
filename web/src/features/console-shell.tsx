@@ -34,7 +34,6 @@ import { KeysEntry } from './console-keys'
 import { useSessions } from './console-sessions'
 import { useAutoSyncAttentionSessions } from './session-autosync'
 import { unreadChatCount } from './session-chats'
-import { useFollowSessionRedirect } from './session-follow'
 import { useAutoSyncTickets } from './ticket-autosync'
 import { installClientTrace } from '#/lib/client-trace'
 import { remoteLink } from '#/lib/remote-link'
@@ -193,7 +192,6 @@ function useShellAutoSync(location: string) {
     ticketList.data?.ok ? ticketList.data.tickets : undefined,
     activeTicketRaw ? decodeURIComponent(activeTicketRaw) : undefined,
   )
-  useFollowSessionRedirect()
   return { health, sessions }
 }
 

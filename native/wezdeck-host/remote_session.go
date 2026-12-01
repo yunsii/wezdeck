@@ -509,7 +509,6 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 	pins, annotations := storePins(store), storeAnnotations(store)
 	cards = appendSavedHistory(cards, pins, annotations, recent, listed, closed, aliases)
 	fillWDSessions(cards, store)
-	redirects := sessionRedirectsFromSnap(recent, entries, paneSnap, listed)
 	for i := range cards {
 		cards[i].PinnedAt = pins[cards[i].ID]
 		cards[i].Tags = annotations[cards[i].ID].Tags
@@ -522,7 +521,6 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 	return map[string]any{
 		"v": 1, "ok": true, "sessions": cards, "host_epoch": sessionCatalogEpoch,
 		"creating_jobs": jobs,
-		"redirects":     redirects,
 	}, nil
 }
 

@@ -53,6 +53,7 @@ func agyNewConvFixture(t *testing.T, procName string) (dir, socket, pane, attent
 }
 
 func TestSendNewToAgyMarksPendingClearedAndFollowsFirstPrompt(t *testing.T) {
+	useTempSessionStore(t)
 	for _, tc := range []struct {
 		name     string
 		archived bool
@@ -107,7 +108,7 @@ func TestSendNewToAgyMarksPendingClearedAndFollowsFirstPrompt(t *testing.T) {
 				t.Fatalf("pane pin still set after Agy /new: %q", opt)
 			}
 
-			// Old session immediately redirects to pending-*; list shows the blank Agy card.
+			// /new starts the pending chat of the same session; list shows the blank Agy card.
 			oldDetail, err := sessionDetail(json.RawMessage(`{"id":"agy-old"}`))
 			if err != nil || oldDetail.(map[string]any)["replaced_by"] != pendingID {
 				t.Fatalf("old session must point at %s immediately, got %v err=%v", pendingID, oldDetail, err)
@@ -120,9 +121,8 @@ func TestSendNewToAgyMarksPendingClearedAndFollowsFirstPrompt(t *testing.T) {
 			if len(cards) != 1 || cards[0].ID != pendingID || cards[0].Agent != "agy" || cards[0].LastPrompt != "" {
 				t.Fatalf("want single blank Agy pending card, got %+v", cards)
 			}
-			redirects := list.(map[string]any)["redirects"].([]sessionRedirect)
-			if len(redirects) == 0 || redirects[0].From != "agy-old" || redirects[0].To != pendingID {
-				t.Fatalf("want redirect agy-old -> %s, got %+v", pendingID, redirects)
+			if store := currentSessionStore(); store.ByAgent[pendingID] == "" || store.ByAgent[pendingID] != store.ByAgent["agy-old"] {
+				t.Fatalf("want agy-old and %s in one session, got %v", pendingID, store.ByAgent)
 			}
 
 			// First prompt on pending-* succeeds and follows to the real Agy session id once SessionStart lands.
