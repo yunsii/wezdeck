@@ -25,7 +25,7 @@ const card = (over: Partial<SessionCard>): SessionCard => ({
 // The strip's counts are the Alt+j / Alt+l / Alt+k jump targets: every
 // session lands in at most one bucket, so the chips never double count.
 describe('countJumpKinds', () => {
-  it('counts waiting, running and unseen done once each', () => {
+  it('counts waiting, running (background too) and unseen done once each', () => {
     const counts = countJumpKinds([
       card({ id: 'w1', status: 'waiting' }),
       card({ id: 'w2', status: 'running', waiting_kind: 'permission_prompt' }),
@@ -34,7 +34,7 @@ describe('countJumpKinds', () => {
       card({ id: 'd1', status: 'done' }),
       card({ id: 'i1', status: 'idle' }),
     ])
-    expect(counts).toEqual({ waiting: 2, running: 1, done: 1 })
+    expect(counts).toEqual({ waiting: 2, running: 2, done: 1 })
   })
 
   it('is all zero for an empty list', () => {

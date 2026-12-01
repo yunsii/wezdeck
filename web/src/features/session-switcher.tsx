@@ -7,9 +7,9 @@ import { useCallback, useEffect } from 'react'
 
 import { useLocale } from '#/lib/locale-context'
 import { recordVisit } from '#/lib/session-visits'
-import { isBusy, needsYou, useSessions } from './console-sessions'
+import { needsYou, useSessions } from './console-sessions'
 import type { SessionCard } from './console-sessions'
-import { buildChatGroups, flattenChats } from './session-chats'
+import { buildChatGroups, chatTone, flattenChats } from './session-chats'
 import { nextInCycle, worktreeKey } from './session-order'
 
 export type JumpKind = 'waiting' | 'done' | 'running'
@@ -17,7 +17,8 @@ export type JumpKind = 'waiting' | 'done' | 'running'
 export const JUMP_KINDS: Record<JumpKind, (row: SessionCard) => boolean> = {
   waiting: (row) => needsYou(row),
   done: (row) => !needsYou(row) && row.status === 'done',
-  running: (row) => !needsYou(row) && isBusy(row),
+  // the list row's ⟳ LED: a turn waiting only on background tasks still runs
+  running: (row) => chatTone(row) === 'running',
 }
 
 /** per-kind session counts — the same rows Alt+j / Alt+k / Alt+l cycle */
