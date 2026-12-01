@@ -123,6 +123,11 @@ function ThresholdMeter({
   )
 }
 
+// Shared by every tile; each tile's id is the jump target of the resource
+// notice action (host-resource-alert.tsx).
+const resourceTileClass =
+  'grid min-w-0 content-start gap-2 bg-brand-surface px-3 py-3'
+
 function DiskVolumeTile({
   id,
   label,
@@ -138,7 +143,7 @@ function DiskVolumeTile({
 }) {
   const { t } = useLingui()
   return (
-    <div className="grid min-w-0 content-start gap-2 bg-brand-surface px-3 py-3">
+    <div id={`resource-${id}`} className={resourceTileClass}>
       <div className="flex items-center justify-between gap-2 text-caption">
         <span className="inline-flex min-w-0 items-center gap-1.5 font-medium">
           <HardDrive size={15} aria-hidden />
@@ -249,7 +254,7 @@ export function HostResources() {
             fresh={diskFresh}
           />
         ))}
-        <div className="grid min-w-0 content-start gap-2 bg-brand-surface px-3 py-3">
+        <div id="resource-cpu" className={resourceTileClass}>
           <div className="inline-flex items-center gap-1.5 text-caption font-medium">
             <Activity size={15} aria-hidden />
             {t`WSL CPU load`}
@@ -301,7 +306,7 @@ export function HostResources() {
             />
           ) : null}
         </div>
-        <div className="grid min-w-0 content-start gap-2 bg-brand-surface px-3 py-3">
+        <div id="resource-memory" className={resourceTileClass}>
           <div className="inline-flex items-center gap-1.5 text-caption font-medium">
             <MemoryStick size={15} aria-hidden />
             {t`WSL memory`}

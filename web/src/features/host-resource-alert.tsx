@@ -56,6 +56,14 @@ export function HostResourceAlert() {
   )
 }
 
+// Jump target on the host resources page (`id` on each tile in
+// host-resources.tsx). Swap pressure lives in the memory tile; a stale
+// monitor has no single tile, so it lands at the top of the page.
+function resourceAnchor(source: ResourceAlert['source']) {
+  if (source === 'monitor') return undefined
+  return `resource-${source === 'swap' ? 'memory' : source}`
+}
+
 export function HostResourceNotice({
   alerts,
   offline = false,
@@ -100,7 +108,7 @@ export function HostResourceNotice({
       : 'info'
   const action = (
     <span className="deck-notice-action inline-flex items-center gap-1 px-2 py-1">
-      {offline ? t`View connection` : t`View host`}
+      {offline ? t`View connection` : t`View details`}
       <ArrowRight size={14} aria-hidden />
     </span>
   )
@@ -149,6 +157,7 @@ export function HostResourceNotice({
         <Link
           to="/{-$locale}/console/host/$page"
           params={{ locale: localeParam, page: 'resources' }}
+          hash={primary ? resourceAnchor(primary.source) : undefined}
           className={actionClass}
         >
           {action}

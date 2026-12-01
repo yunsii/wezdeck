@@ -269,8 +269,16 @@ describe.runIf(stack)('Global host resource alert', () => {
       ).toBe(true)
       await alert.getByRole('link').focus()
       await page.keyboard.press('Enter')
-      await page.waitForURL('**/zh/console/host/resources')
+      await page.waitForURL('**/zh/console/host/resources#resource-cpu')
       await alert.waitFor()
+      await expect
+        .poll(() =>
+          page.locator('#resource-cpu').evaluate((tile) => {
+            const box = tile.getBoundingClientRect()
+            return box.top >= 0 && box.top < innerHeight
+          }),
+        )
+        .toBe(true)
       await assertUsedMeters(page)
       const previousThreshold = await page
         .getByTestId('resource-meter-system-disk')

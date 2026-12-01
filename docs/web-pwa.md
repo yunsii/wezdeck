@@ -533,7 +533,7 @@ per tab (sessionStorage) so in-app navigation keeps the remote path.
 
 ## Web Push (sessions, tickets, host health)
 
-The console shell keeps a fixed global resource alert above the bottom navigation on every page for warnings, critical alerts, stale monitor data, and host outages. It is removed from the shell's document flow so appearing or clearing it cannot move the page; its action keeps a 40 px hit area around a compact visible pill. It reads existing disk/memory guard snapshots; critical resource and two-minute host-offline pushes have separate opt-in switches under 我的 › 通知. In 我的 › 交互调试, the resource alert controls drive this same shell banner and restore live resource state when the demo closes.
+The console shell keeps a fixed global resource alert above the bottom navigation on every page for warnings, critical alerts, stale monitor data, and host outages. It is removed from the shell's document flow so appearing or clearing it cannot move the page; its action keeps a 40 px hit area around a compact visible pill and opens 主机 › 资源 scrolled to the alerting tile (`#resource-cpu` / `-memory` / `-system-disk` / `-wsl-disk`; swap lands on memory, a stale monitor on the page top). It reads existing disk/memory guard snapshots; critical resource and two-minute host-offline pushes have separate opt-in switches under 我的 › 通知. In 我的 › 交互调试, the resource alert controls drive this same shell banner and restore live resource state when the demo closes.
 
 - **Pipeline**: `wezdeck-host` (`push_watcher.go`) watches `attention.json` and
   `~/.agent/tickets/events.jsonl` on state edges → sends `push.emit` to
