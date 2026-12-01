@@ -77,7 +77,7 @@ func resourceStateRoot() string {
 }
 
 func loadGuardThresholds() (float64, float64) {
-	warn, crit := 8.0, 16.0
+	warn, crit := 12.0, 24.0
 	var plugin struct {
 		Badge struct {
 			Config struct {

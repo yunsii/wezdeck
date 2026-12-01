@@ -127,12 +127,12 @@ an empty history view without affecting the current status or OOM protection.
 The same `status.json` already carries `loadavg_1` / `loadavg_5` / `loadavg_15` for latency slow-row enrichment. [`wezterm-x/plugins/load-guard/lua/badge.lua`](../wezterm-x/plugins/load-guard/lua/badge.lua) classifies `loadavg_1` into a right-status badge after `Memory·`, so a **CPU-only** storm (memory still `ok`) is glanceable before typing feels sticky:
 
 ```
-(absent)   loadavg_1 below warn (default 8), or stale / never published
+(absent)   loadavg_1 below warn (default 12), or stale / never published
 LoadAvg·12 warn (amber)
-LoadAvg·23 crit (red; default loadavg_1 >= 16)
+LoadAvg·24 crit (red; default loadavg_1 >= 24)
 ```
 
-Calibrated 2026-10-28 against sticky-typing reports (`loadavg_1≥8` on most slow status ticks; storm ~15–23). Thresholds live in the `load-guard` plugin config (override per machine in `wezterm-x/local/plugins.json`). Stale-recorder signalling stays on `Memory·` only. Detail: [`diagnostics.md`](./diagnostics.md) "Guest load badge".
+The defaults are intentionally conservative for a ~20-logical-CPU guest. Thresholds live in the `load-guard` plugin config (override per machine in `wezterm-x/local/plugins.json`). Stale-recorder signalling stays on `Memory·` only. Detail: [`diagnostics.md`](./diagnostics.md) "Guest load badge".
 
 Publishing is on level change plus a 30 s heartbeat, not every 10 s tick — the status file is on the Windows side of the 9p boundary and belongs nowhere near a hot path (see [`performance.md`](./performance.md)).
 

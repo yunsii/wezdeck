@@ -74,7 +74,7 @@ func TestLoadGuardThresholdsFollowPluginOverride(t *testing.T) {
 	root := t.TempDir()
 	t.Setenv("WEZDECK_REPO", root)
 	for name, body := range map[string]string{
-		"wezterm-x/plugins/load-guard/plugin.json": `{"badge":{"config":{"warn_loadavg_1":8,"crit_loadavg_1":16}}}`,
+		"wezterm-x/plugins/load-guard/plugin.json": `{"badge":{"config":{"warn_loadavg_1":12,"crit_loadavg_1":24}}}`,
 		"wezterm-x/local/plugins.json":             `{"config":{"load-guard":{"warn_loadavg_1":9,"crit_loadavg_1":18}}}`,
 	} {
 		path := filepath.Join(root, name)
@@ -90,11 +90,11 @@ func TestLoadGuardThresholdsFollowPluginOverride(t *testing.T) {
 		t.Fatalf("plugin override: %g/%g", warn, crit)
 	}
 	path := filepath.Join(root, "wezterm-x/local/plugins.json")
-	if err := os.WriteFile(path, []byte(`{"config":{"load-guard":{"warn_loadavg_1":20}}}`), 0600); err != nil {
+	if err := os.WriteFile(path, []byte(`{"config":{"load-guard":{"warn_loadavg_1":30}}}`), 0600); err != nil {
 		t.Fatal(err)
 	}
 	warn, crit = loadGuardThresholds()
-	if warn != 8 || crit != 16 {
+	if warn != 12 || crit != 24 {
 		t.Fatalf("invalid override changed thresholds: %g/%g", warn, crit)
 	}
 }

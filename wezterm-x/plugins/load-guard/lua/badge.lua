@@ -15,7 +15,7 @@
 --
 --   (absent)     loadavg_1 below warn, or never published, or stale
 --   LoadAvg·12   loadavg_1 at/above warn (amber)
---   LoadAvg·23   loadavg_1 at/above crit (red)
+--   LoadAvg·24   loadavg_1 at/above crit (red)
 --
 -- Placement: right-status, after the guest-memory badge.
 
@@ -29,8 +29,8 @@ local state_path = nil
 local heartbeat_timeout_ms = 90000
 -- Absolute loadavg_1 gates. Calibrated on a ~20-logical-CPU WSL guest;
 -- override via configure() / wezterm-x/local/plugins.json (load-guard).
-local warn_loadavg_1 = 8
-local crit_loadavg_1 = 16
+local warn_loadavg_1 = 12
+local crit_loadavg_1 = 24
 local last_known = nil
 
 function M.configure(opts)

@@ -4,6 +4,6 @@
   "enabled": [],
   "config": {
     "session-bridge": { "icon": "◆" },
-    "load-guard": { "warn_loadavg_1": 8, "crit_loadavg_1": 16 }
+    "load-guard": { "warn_loadavg_1": 12, "crit_loadavg_1": 24 }
   }
 }
