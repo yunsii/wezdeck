@@ -303,8 +303,11 @@ export function SessionList({
     const root = listRoot.current
     const bar = listHeadRow.current?.parentElement
     if (!root || !bar || typeof ResizeObserver === 'undefined') return
+    // the exact (fractional) height: offsetHeight rounds, and a 3.5× phone
+    // showed the rounding as a seam under the head
     const syncHeadHeight = () => {
-      root.style.setProperty('--session-list-head', `${bar.offsetHeight}px`)
+      const height = bar.getBoundingClientRect().height
+      root.style.setProperty('--session-list-head', `${height}px`)
     }
     syncHeadHeight()
     const observer = new ResizeObserver(syncHeadHeight)

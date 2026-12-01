@@ -37,7 +37,12 @@ export function RepoSectionHeader({
     // No `.section-cover` here: sections sit edge to edge, so its 8 px reach
     // painted over the previous repository's last row, and its stuck-state
     // jump (scroll-state lags a frame or more) flickered at each handoff.
-    <h2 className="section-heading sticky top-[var(--session-list-head,0px)] z-10 flex h-8 items-center border-y border-brand-edge bg-brand-deck px-3 text-meta font-medium text-brand-label group-first/repo-section:border-t-0 md:top-0">
+    // One hairline at the seam (iOS bar / section header): the heading has
+    // only a bottom border — a top one stacked under the list head's own
+    // line as a 2 px seam from the second repository on, so each handoff
+    // went 1 → 2 lines. On a phone it pins 1 px under the head, its line
+    // covering the fractional-height rounding a 3.5× screen left as a gap.
+    <h2 className="section-heading sticky top-[calc(var(--session-list-head,1px)-1px)] z-10 flex h-8 items-center border-b border-brand-edge bg-brand-deck px-3 text-meta font-medium text-brand-label md:top-0">
       {canOpen ? (
         <ContextMenu.Root>
           <ContextMenu.Trigger

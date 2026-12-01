@@ -91,7 +91,11 @@ async function geometry(page: Page) {
     const headBottom = mobileHead
       ? mobileHead.getBoundingClientRect().bottom
       : viewportTop
+    const borderTops = [
+      ...document.querySelectorAll<HTMLElement>('[data-repo-key] > h2'),
+    ].map((h) => parseFloat(getComputedStyle(h).borderTopWidth))
     return {
+      borderTops,
       scrollTop: scroller.scrollTop,
       scrollLeft: scroller.scrollLeft,
       horizontalOverflow: scroller.scrollWidth - scroller.clientWidth,
@@ -124,10 +128,14 @@ describe('Repository headings keep the scrolled list oriented', () => {
       const initial = await geometry(page)
       expect(initial.horizontalOverflow).toBeLessThanOrEqual(1)
       expect(initial.scrollLeft).toBe(0)
+      // one hairline at the seam: no heading draws a top border, so the
+      // head's line is the only one whichever repository is pinned
+      expect(initial.borderTops.every((width) => width === 0)).toBe(true)
       await scrollList(page, 160)
+      // pinned 1 px under the head: its line covers a fractional-height gap
       await expect
         .poll(async () => (await geometry(page)).alphaTop)
-        .toBe((await geometry(page)).headBottom)
+        .toBe((await geometry(page)).headBottom - 1)
 
       const beforeHandoff = await geometry(page)
       await scrollList(
@@ -152,7 +160,7 @@ describe('Repository headings keep the scrolled list oriented', () => {
       )
       await expect
         .poll(async () => (await geometry(page)).betaTop)
-        .toBe(beforeHandoff.headBottom)
+        .toBe(beforeHandoff.headBottom - 1)
       const beta = page.locator('[data-repo-key="/fixture/beta"] > h2')
       await beta.getByTestId('repo-links-button').click()
       await page.getByTestId('repo-links-sheet').waitFor()
@@ -171,6 +179,7 @@ describe('Repository headings keep the scrolled list oriented', () => {
       const initial = await geometry(page)
       expect(initial.horizontalOverflow).toBeLessThanOrEqual(1)
       expect(initial.scrollLeft).toBe(0)
+      expect(initial.borderTops.every((width) => width === 0)).toBe(true)
       await scrollList(page, 160)
       await expect
         .poll(async () => (await geometry(page)).alphaTop)
