@@ -30,7 +30,7 @@ agy_attention_state_path() {
 # True when attention.json already holds a live turn-running entry for this
 # session on this pane with a fresh ts (and matching prompt when check_prompt=1).
 agy_entry_is_fresh_running() {
-  local sid="$1" pane="$2" prompt="$3" max_age_ms="$4" check_prompt="$5"
+  local sid="$1" pane="$2" prompt="$3" max_age_ms="$4" check_prompt="$5" interrupt="${6:-}"
   local state_file now_ms
   [[ "${WEZDECK_AGY_FASTPATH:-1}" == "0" ]] && return 1
   state_file="$(agy_attention_state_path)"
@@ -40,6 +40,7 @@ agy_entry_is_fresh_running() {
     --arg sid "$sid" \
     --arg pane "$pane" \
     --arg prompt "$prompt" \
+    --arg interrupt "$interrupt" \
     --argjson now "$now_ms" \
     --argjson max_age "$max_age_ms" \
     --argjson check_prompt "$check_prompt" '
@@ -55,6 +56,8 @@ agy_entry_is_fresh_running() {
         or $prompt == ""
         or ($e.last_user_prompt // "") == $prompt
       )
+      and ($interrupt == ""
+           or $interrupt != ($sid + "/" + (($e.turn_started // $e.ts // "") | tostring)))
     ' "$state_file" >/dev/null 2>&1
 }
 
@@ -126,7 +129,14 @@ if [[ "${WEZDECK_AGY_MANAGED:-0}" == 1 && -n "${TMUX_PANE:-}" && -n "$payload" ]
       running)
         raw_event="PreInvocation"
         [[ -n "$prompt_summary" ]] && extra_env+=("AGENT_ATTENTION_PROMPT_SUMMARY=$prompt_summary")
-        if agy_entry_is_fresh_running "$session_id" "$TMUX_PANE" "$prompt_summary" "$refresh_ms" 1; then
+        # A turn the Web console interrupted (@wezdeck_interrupted_turn) is
+        # still "fresh running" in attention.json; the next prompt must reach
+        # emit.sh to start a new turn, or the page keeps showing 已中断.
+        interrupt_marker=""
+        if [[ -n "${TMUX_PANE:-}" ]]; then
+          interrupt_marker="$(tmux display-message -p -t "$TMUX_PANE" -F '#{@wezdeck_interrupted_turn}' 2>/dev/null || true)"
+        fi
+        if agy_entry_is_fresh_running "$session_id" "$TMUX_PANE" "$prompt_summary" "$refresh_ms" 1 "$interrupt_marker"; then
           should_emit=0
         fi
         ;;

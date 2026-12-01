@@ -33,6 +33,7 @@ setup_sandbox() {
   : > "$WEZTERM_RUNTIME_LOG_FILE"
   cat > "$sandbox/bin/tmux" <<'TMUX_EOF'
 #!/usr/bin/env bash
+[[ "${1:-}" != "-S" ]] || shift 2
 case "${1:-}" in
   display-message)
     fmt=""; want_fmt=0
@@ -47,6 +48,7 @@ case "${1:-}" in
     out="${out//#\{window_id\}/${MOCK_TMUX_WINDOW}}"
     out="${out//#\{pane_id\}/${MOCK_TMUX_PANE}}"
     out="${out//#\{pane_current_path\}/${HOME}}"
+    out="${out//#\{@wezdeck_interrupted_turn\}/${MOCK_INTERRUPTED_TURN:-}}"
     printf '%s\n' "$out"
     ;;
   *) exit 0 ;;
@@ -285,6 +287,16 @@ rev_after_start="$(jq -r '.rev // 0' "$(state_file_in "$sandbox")")"
 printf '%s' '{"conversationId":"agy-session-1","hookEventName":"PreInvocation","lastUserInput":"<USER_REQUEST>\nfix agy prompt\nsecond line\n</USER_REQUEST>"}' \
   | "$agy_adapter" running >/dev/null 2>&1 || true
 assert_eq "Agy repeat PreInvocation hits fast-path (no state rewrite)" "$rev_after_start" "$(jq -r '.rev // 0' "$(state_file_in "$sandbox")")"
+# The Web console interrupted this turn: the same prompt sent again is a new
+# turn, so the fast path must let it through to start one (else 已中断 sticks).
+agy_turn="$(field_for "$sandbox" "agy-session-1" "turn_started")"
+sleep 0.05
+printf '%s' '{"conversationId":"agy-session-1","hookEventName":"PreInvocation","lastUserInput":"<USER_REQUEST>\nfix agy prompt\nsecond line\n</USER_REQUEST>"}' \
+  | MOCK_INTERRUPTED_TURN="agy-session-1/$agy_turn" "$agy_adapter" running >/dev/null 2>&1 || true
+agy_new_turn="$(field_for "$sandbox" "agy-session-1" "turn_started")"
+assert_eq "Agy PreInvocation after an interrupt bypasses fast-path and starts a new turn" "new" \
+  "$([[ "$agy_new_turn" -gt "$agy_turn" ]] && echo new)"
+rev_after_start="$(jq -r '.rev // 0' "$(state_file_in "$sandbox")")"
 printf '%s' '{"conversationId":"agy-session-1","hookEventName":"PostToolUse","toolCall":{"name":"run_command"}}' \
   | "$agy_adapter" resolved >/dev/null 2>&1 || true
 assert_eq "Agy PostToolUse resolved while running hits fast-path" "$rev_after_start" "$(jq -r '.rev // 0' "$(state_file_in "$sandbox")")"

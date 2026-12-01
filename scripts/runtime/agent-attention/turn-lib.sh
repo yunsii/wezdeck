@@ -46,8 +46,11 @@ def turn_on_running($ts):
 '
 
 # emit.sh: only a submitted prompt can supersede a confirmed interruption.
+# Agy has no UserPromptSubmit; its PreInvocation is the first hook of the
+# next prompt (an interrupted turn makes no more model calls), so it counts.
 attention_prompt_interrupt_marker() {
-  if [[ "$status" == "running" && "$raw_event" == "UserPromptSubmit" &&
+  if [[ "$status" == "running" &&
+        ( "$raw_event" == "UserPromptSubmit" || "$raw_event" == "PreInvocation" ) &&
         -n "$tmux_socket" && -n "$tmux_pane" ]]; then
     tmux -S "$tmux_socket" display-message -p -t "$tmux_pane" \
       -F '#{@wezdeck_interrupted_turn}' 2>/dev/null || true

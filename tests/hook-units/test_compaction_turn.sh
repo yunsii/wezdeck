@@ -106,6 +106,22 @@ check "the next prompt starts a new turn" \
   "$([[ "$(entry "$sb" '.turn_started')" != "$first" ]] && echo new)" "new"
 rm -rf "$sb"
 
+echo "agy: PreInvocation after a confirmed interrupt starts a new turn"
+sb="$(new_sandbox)"
+hook "$sb" running PreInvocation
+first="$(entry "$sb" '.turn_started')"
+sleep 0.05
+hook "$sb" running PreInvocation
+check "a later model call in the same turn keeps it" "$(entry "$sb" '.turn_started')" "$first"
+sleep 0.05
+TEST_INTERRUPTED_TURN="s1/$first" hook "$sb" running PreInvocation
+after_interrupt="$(entry "$sb" '.turn_started')"
+check "the next prompt after the interrupt starts a new turn" \
+  "$([[ "$after_interrupt" -gt "$first" ]] && echo new)" "new"
+TEST_INTERRUPTED_TURN="s1/$first" hook "$sb" running PostToolUse
+check "a tool call does not reset the turn" "$(entry "$sb" '.turn_started')" "$after_interrupt"
+rm -rf "$sb"
+
 echo "auto compaction mid-turn"
 sb="$(new_sandbox)"
 hook "$sb" running UserPromptSubmit

@@ -238,7 +238,11 @@ The web console's working line (运行中… 4m 39s · ↓ 19.1k tokens / 正在
 A user prompt after a confirmed interrupt (Claude, Codex, Grok, Agy) starts
 a new turn even if the Stop hook was missed. The hook compares the pane's
 interrupt marker with the previous turn under the attention state lock, so
-later prompts queued in the new turn keep its start time.
+later prompts queued in the new turn keep its start time. Agy has no
+`UserPromptSubmit`, so its `PreInvocation` counts as the prompt signal, and
+the Agy adapter's fresh-running fast path does not skip it while the marker
+still names the current turn (before this, Agy showed 已中断 with no running
+line until the next fully idle Stop).
 
 - Attention fields (`scripts/runtime/agent-attention/turn-lib.sh`, hooks in `docs/agent-attention.md`): `turn_started` (ms) is set while an entry is `running` or `waiting`: the first `running` after `done`, after a background-only stretch (`running_kind=background`) or with no entry starts the turn now; later `running` / `waiting` upserts of the same turn (queued prompts, permission prompts) keep it; `done` drops it. `transition_to_running` keeps it from `waiting` and starts it from `done` / no entry; the background → turn-running promote starts it.
 - `PreCompact → compacting` upserts `status=running`, `running_kind=compacting`, `compact_started` (ms) and `compact_from` (the status before: `running` for an auto compaction mid-turn, `done` / empty for a manual `/compact`). `turn_started` follows the rule above (kept mid-turn).
