@@ -12,9 +12,15 @@ source "$REPO_ROOT/scripts/runtime/windows-runtime-paths-lib.sh"
 # shellcheck disable=SC1091
 source "$REPO_ROOT/scripts/runtime/wsl-runtime-paths-lib.sh"
 
-DISTRO="${WEZTERM_WSL_DISTRO:-Ubuntu-24.04}"
-VHDX="${WEZTERM_WSL_VHDX_WIN:-D:\\WSL\\Ubuntu-24.04\\ext4.vhdx}"
-KEEPALIVE="${WEZTERM_WSL_KEEPALIVE_TASK:-WezDeck WSL Keepalive}"
+# shellcheck disable=SC1091
+source "$REPO_ROOT/scripts/runtime/wsl-distro-config-lib.sh"
+
+# Distro, vhdx and keepalive task come from --target (main|lab) through
+# wezterm-x/local/shared.env; the flags below still override each one.
+TARGET="main"
+DISTRO=""
+VHDX=""
+KEEPALIVE=""
 WSL_USER="${WEZTERM_WSL_USER:-$(id -un)}"
 WEB_ORIGIN="${WEZDECK_REMOTE_ORIGIN:-https://wezdeck.yuns.love}"
 FORCE_STOP=0
@@ -26,7 +32,7 @@ NONINTERACTIVE=0
 TASK_ID=""
 TARGET_DEVICE=""
 usage() {
-  printf 'usage: %s [--status|--dry-run|--smoke] [--restart-only] [--force-stop] [--noninteractive] [--distro NAME] [--vhdx WIN_PATH] [--keepalive-task NAME] [--wsl-user NAME] [--web-origin HTTPS_URL]\n' "$0"
+  printf 'usage: %s [--status|--dry-run|--smoke] [--target main|lab] [--restart-only] [--force-stop] [--noninteractive] [--distro NAME] [--vhdx WIN_PATH] [--keepalive-task NAME] [--wsl-user NAME] [--web-origin HTTPS_URL]\n' "$0"
 }
 while (($#)); do
   case "$1" in
@@ -38,6 +44,7 @@ while (($#)); do
     --noninteractive) NONINTERACTIVE=1 ;;
     --task-id) TASK_ID="${2:-}"; shift ;;
     --target-device) TARGET_DEVICE="${2:-}"; shift ;;
+    --target) TARGET="${2:-}"; shift ;;
     --distro) DISTRO="${2:-}"; shift ;;
     --vhdx) VHDX="${2:-}"; shift ;;
     --keepalive-task) KEEPALIVE="${2:-}"; shift ;;
@@ -49,6 +56,10 @@ while (($#)); do
   shift
 done
 (( DRY_RUN + SMOKE + SHOW_STATUS <= 1 )) || { printf 'choose one of --status, --dry-run or --smoke\n' >&2; exit 2; }
+wsl_distro_config "$TARGET" || exit 2
+DISTRO="${DISTRO:-$WSL_TARGET_DISTRO}"
+VHDX="${VHDX:-$WSL_TARGET_VHDX_WIN}"
+KEEPALIVE="${KEEPALIVE:-$WSL_TARGET_KEEPALIVE}"
 
 [[ "$DISTRO" =~ ^[A-Za-z0-9._-]+$ && "$WSL_USER" =~ ^[A-Za-z0-9._-]+$ ]] || {
   printf 'invalid distro or WSL user\n' >&2; exit 2;

@@ -68,7 +68,8 @@ includes its stage, reason, exit code, available before/after measurements
 and any attempted WSL restart result. A preflight refusal is recorded there
 once the Windows runtime state directory has been resolved; malformed CLI
 arguments that cannot reach that directory report only in the terminal.
-Override machine-specific targets with `--distro`,
+The distro, vhdx and keepalive task come from `--target main|lab`; see
+[distro targets](#distro-targets). Override one of them with `--distro`,
 `--vhdx`, `--keepalive-task`, `--wsl-user` or `--web-origin`. The browser
 reconnects through its existing retry path once the host relay is back; the
 worker verifies host connectivity, not each individual browser tab.
@@ -173,6 +174,25 @@ Three things that will mislead you while measuring:
 - **`du` deduplicates hardlinks within a single invocation, not across them.** pnpm's store is hardlinked into every `node_modules`, so `du ~/.local/share/pnpm` and `du ~/work` each claim the same bytes. Deleting `node_modules` therefore frees far less than its apparent size — it is the worst ratio of disruption to reclaimed space on the list, which is why the cleanup above leaves it alone.
 - **Build a delete list as absolute paths.** A list of `./relative/paths` fed to `rm` from a different cwd silently matches nothing and reports success. Verify with `grep -cv '^/expected/prefix/' list.txt` before piping it to `xargs -0 rm -rf`.
 - **`sudo` cannot be driven from an agent's shell or from a `!`-prefixed session command** — no tty, no askpass. `fstrim`, `apt clean`, and journal vacuuming have to be run by hand in a real terminal.
+
+### Distro targets
+
+Disk-maintenance scripts act on a *target*, resolved by
+[`wsl-distro-config-lib.sh`](../scripts/runtime/wsl-distro-config-lib.sh)
+from `wezterm-x/local/shared.env`. Values are taken in this order: explicit
+env, then `shared.env`, then the default. A linked worktree reads the primary
+checkout's file.
+
+| Target | Keys | Default |
+|---|---|---|
+| `main` | `WEZTERM_WSL_DISTRO`, `WEZTERM_WSL_VHDX_WIN`, `WEZTERM_WSL_KEEPALIVE_TASK` | the distro the checkout runs in; its registry `BasePath\ext4.vhdx`; `WezDeck WSL Keepalive` |
+| `lab` | `WEZTERM_WSL_LAB_DISTRO`, `WEZTERM_WSL_LAB_LOCATION`, `WEZTERM_WSL_LAB_VHDX_WIN`, `WEZTERM_WSL_LAB_KEEPALIVE_TASK` | none — unset means no lab; vhdx from the registry, else `<LOCATION>\ext4.vhdx` |
+
+The lab is a throwaway distro for rehearsing reclaim, backup and resize
+without stopping the main one. `--compact` and `--resize` only stop the named
+distro, never the shared utility VM. A lab target is never guessed, and one
+that resolves to the main distro is refused. Test:
+`tests/dev/test_wsl_distro_config.sh`.
 
 ### Guest slimming
 
