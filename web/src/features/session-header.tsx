@@ -230,10 +230,16 @@ export function SessionHeader({
     const root = document.documentElement
     const observer = new ResizeObserver(() => {
       page.style.setProperty('--session-head', `${el.offsetHeight}px`)
-      // toasts drop in under this bar, not over its back button (pwa-boot)
+      // toasts drop in under this bar, not over its back button (pwa-boot).
+      // Measured from the page scroller's top, plus the global banner's
+      // row above it: the banner moves this bar without resizing it, so an
+      // absolute bottom taken here would go stale (global-banner.tsx).
+      const scrollTop =
+        page.closest('[data-scroll-owner]')?.getBoundingClientRect().top ?? 0
+      const below = Math.round(el.getBoundingClientRect().bottom - scrollTop)
       root.style.setProperty(
         '--toast-top',
-        `${Math.round(el.getBoundingClientRect().bottom)}px`,
+        `calc(var(--global-banner-h, 0px) + ${below}px)`,
       )
     })
     observer.observe(el)
@@ -255,7 +261,7 @@ export function SessionHeader({
     <header
       ref={head}
       data-testid="session-header"
-      className="glass-surface glass-dense sticky top-[env(safe-area-inset-top)] z-30 -mx-2.5 -mt-1 grid gap-1.5 border-b border-brand-edge bg-brand-deck px-2.5 py-1.5 md:relative md:mx-0 md:mt-0 md:shrink-0 md:px-[var(--page-x)] md:pt-2 md:pb-[7px]"
+      className="glass-surface glass-dense sticky top-[var(--safe-top)] z-30 -mx-2.5 -mt-1 grid gap-1.5 border-b border-brand-edge bg-brand-deck px-2.5 py-1.5 md:relative md:mx-0 md:mt-0 md:shrink-0 md:px-[var(--page-x)] md:pt-2 md:pb-[7px]"
     >
       <div className="flex min-w-0 items-center gap-1">
         {/* the list sits beside the conversation on a wide screen */}

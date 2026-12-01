@@ -31,7 +31,7 @@ export function FieldList({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-xl bg-brand-surface md:grid md:grid-cols-[max-content_minmax(0,1fr)_auto] md:gap-x-4',
+        'overflow-hidden rounded-card bg-brand-surface md:grid md:grid-cols-[max-content_minmax(0,1fr)_auto] md:gap-x-4',
         className,
       )}
     >
@@ -120,18 +120,18 @@ export function Field({
           <ContextMenu.Popup
             // portalled out of the console: bring its colour tokens along
             data-deck
-            className="motion-pop min-w-40 rounded-xl border border-brand-edge bg-brand-surface p-1 text-body text-brand-text shadow-lg outline-none"
+            className="motion-pop min-w-40 rounded-card border border-brand-edge bg-brand-surface p-1 text-body text-brand-text shadow-lg outline-none"
           >
             <ContextMenu.Item
               onClick={() => copy(value)}
-              className="flex cursor-default items-center gap-2 rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-brand-soft"
+              className="flex cursor-default items-center gap-2 rounded-control px-3 py-2 outline-none data-[highlighted]:bg-brand-soft"
             >
               <Copy size={14} aria-hidden />
               {t`Copy value`}
             </ContextMenu.Item>
             <ContextMenu.Item
               onClick={() => copy(pair)}
-              className="flex cursor-default items-center gap-2 rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-brand-soft"
+              className="flex cursor-default items-center gap-2 rounded-control px-3 py-2 outline-none data-[highlighted]:bg-brand-soft"
             >
               <Copy size={14} aria-hidden />
               {t`Copy “${label}: …”`}

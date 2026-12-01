@@ -219,7 +219,7 @@ export function ConsoleDiagnosticsPage() {
     )
   return (
     <div className="flex min-h-full w-full flex-1 flex-col bg-brand-surface">
-      <StickyBar className="top-0 mx-0 my-0 grid gap-2 border-b border-brand-edge bg-brand-surface/95 px-3 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2">
+      <StickyBar className="top-0 mx-0 my-0 grid gap-2 border-b border-brand-edge bg-brand-surface/95 px-3 pt-[max(var(--safe-top),0.5rem)] pb-2">
         <div className="flex min-h-8 items-center gap-1">
           <BackButton onClick={back} label={t`Settings`} className="-ml-2" />
           <h1 className="min-w-0 flex-1 truncate text-title font-semibold">

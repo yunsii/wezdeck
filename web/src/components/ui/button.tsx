@@ -11,7 +11,7 @@ import { cn } from '#/lib/utils'
 // solid / key / link are only a skin — the caller's classes lay it out, so a
 // grid option card stays left-aligned and wraps. `plain` adds nothing.
 const shape =
-  'inline-flex items-center justify-center gap-2 rounded-lg font-medium whitespace-nowrap'
+  'inline-flex items-center justify-center gap-2 rounded-control font-medium whitespace-nowrap'
 
 const buttonVariants = cva(
   'transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-running disabled:pointer-events-none disabled:opacity-40',
@@ -21,13 +21,13 @@ const buttonVariants = cva(
         default: `${shape} bg-brand-running text-on-running hover:bg-brand-running/85`,
         /** the dark call to action: 发送 / 创建 / 提交答案 */
         solid:
-          'key-press rounded-xl bg-brand-text font-semibold text-brand-deck',
+          'key-press rounded-card bg-brand-text font-semibold text-brand-deck',
         entry:
-          'key-press rounded-xl bg-(--entry-button-bg) shadow-[inset_0_0_0_1px_var(--entry-button-edge)] font-semibold text-(color:--entry-button-text)',
+          'key-press rounded-card bg-(--entry-button-bg) shadow-[inset_0_0_0_1px_var(--entry-button-edge)] font-semibold text-(color:--entry-button-text)',
         submit:
-          'key-press rounded-xl bg-(--submit-button-bg) font-semibold text-(color:--submit-button-text)',
+          'key-press rounded-card bg-(--submit-button-bg) font-semibold text-(color:--submit-button-text)',
         /** a key on the deck surface: options, toolbar chips */
-        key: 'key-press rounded-xl border border-brand-edge bg-brand-deck text-brand-text',
+        key: 'key-press rounded-card border border-brand-edge bg-brand-deck text-brand-text',
         outline: `${shape} border border-brand-border bg-transparent text-brand-text hover:border-brand-running hover:text-status-running`,
         warning: `${shape} border border-brand-waiting bg-brand-waiting/10 text-status-waiting hover:bg-brand-waiting/20`,
         ghost: `${shape} text-brand-muted hover:bg-brand-soft hover:text-brand-text`,

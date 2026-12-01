@@ -27,6 +27,19 @@
   --text-heading--line-height: 1.35;
   --text-display: 1.625rem; /* 26: a page's large title */
   --text-display--line-height: 1.25;
+
+  /* Shape scale (2026-12-01), named by role, not size (Telegram / Discord):
+     docks that touch a screen edge — the tab bar, the composer dock, the
+     global banner, headers — are square and full width (no token: they
+     have no radius); what sits on or inside them is rounded by its role.
+     The values match the Tailwind steps the base components already used,
+     so moving a class onto a role changes no pixels. `rounded-full` stays
+     the pill (avatars, round buttons, chips). A unit test keeps the base
+     components on these names (tests/shape-scale.unit.test.ts). */
+  --radius-control: 0.5rem; /* 8: tooltips, small buttons, segment thumbs */
+  --radius-card: 0.75rem; /* 12: cards, notices, popovers, inputs, CTAs */
+  --radius-panel: 1rem; /* 16: a centred dialog, a large group */
+  --radius-sheet: 1.5rem; /* 24: a bottom sheet's top, the composer field */
 }
 
 @theme inline {
@@ -58,4 +71,15 @@
 :root {
   --tracking-label: 0.12em;
   --tracking-brand: 0.16em;
+  /* Top insets (components/deck/global-banner.tsx). --safe-top is for
+     what sticks inside the page scroller (headers, sticky bars): the notch
+     while nothing sits above the scroller, 0 once the global banner — which
+     takes the notch itself — does. --overlay-top is for fixed layers over
+     the page: the notch, or the banner's measured height. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --overlay-top: env(safe-area-inset-top, 0px);
+}
+:root[data-global-banner] {
+  --safe-top: 0px;
+  --overlay-top: var(--global-banner-h, env(safe-area-inset-top, 0px));
 }

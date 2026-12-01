@@ -381,7 +381,7 @@ export function MessageComposer({
         className={
           expanded
             ? 'relative flex min-h-0 flex-1 flex-col pb-12'
-            : 'composer-field relative flex min-h-12 transform-gpu rounded-3xl bg-brand-surface p-1'
+            : 'composer-field relative flex min-h-12 transform-gpu rounded-sheet bg-brand-surface p-1'
         }
       >
         {picker}

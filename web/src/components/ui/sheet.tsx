@@ -80,7 +80,7 @@ export function Sheet({
               fullscreen
                 ? 'h-full max-h-full max-w-none rounded-none border-0 transition-[translate,transform] duration-[200ms] ease-[var(--ease-enter)] data-[ending-style]:duration-[130ms] data-[ending-style]:ease-[var(--ease-exit)] data-[ending-style]:translate-y-4 data-[starting-style]:translate-y-4 starting:translate-y-4 motion-reduce:transition-none motion-reduce:translate-y-0'
                 : cn(
-                    'max-h-[88dvh] rounded-t-3xl border-t border-brand-edge shadow-[0_-10px_40px_rgba(0,0,0,0.28)] md:max-w-xl',
+                    'max-h-[88dvh] rounded-t-sheet border-t border-brand-edge shadow-[0_-10px_40px_rgba(0,0,0,0.28)] md:max-w-xl',
                     // motion tokens (styles/motion.css): in slower and decelerating, out
                     // faster and accelerating; a finger on it moves it 1:1
                     '[transform:translateY(var(--drawer-swipe-movement-y,0px))] transition-[translate,transform,opacity] duration-[var(--motion-medium)] ease-[var(--ease-enter)] data-[ending-style]:duration-[var(--motion-short)] data-[ending-style]:ease-[var(--ease-exit)] data-[swiping]:duration-0 data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full starting:translate-y-full',
@@ -90,7 +90,7 @@ export function Sheet({
                     'motion-reduce:data-[ending-style]:translate-y-0 motion-reduce:data-[ending-style]:opacity-0 motion-reduce:data-[starting-style]:translate-y-0 motion-reduce:data-[starting-style]:opacity-0 motion-reduce:starting:translate-y-0 motion-reduce:starting:opacity-0',
                     // desktop dialog: integer vertical glide + opacity (no scale,
                     // which blurs text mid-transition on fractional-DPR HiDPI screens)
-                    'md:max-h-[85dvh] md:rounded-2xl md:border md:duration-[180ms] md:data-[ending-style]:duration-[110ms] md:data-[ending-style]:translate-y-2 md:data-[ending-style]:opacity-0 md:data-[starting-style]:translate-y-2 md:data-[starting-style]:opacity-0 md:starting:translate-y-2 md:starting:opacity-0',
+                    'md:max-h-[85dvh] md:rounded-panel md:border md:duration-[180ms] md:data-[ending-style]:duration-[110ms] md:data-[ending-style]:translate-y-2 md:data-[ending-style]:opacity-0 md:data-[starting-style]:translate-y-2 md:data-[starting-style]:opacity-0 md:starting:translate-y-2 md:starting:opacity-0',
                   ),
               className,
             )}

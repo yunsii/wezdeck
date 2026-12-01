@@ -391,7 +391,7 @@ export function TicketsView({
           ? t`Waiting on you`
           : t({ message: 'Tickets', context: 'nav' })}
       </h1>
-      <StickyBar className="top-0 mx-0 my-0 grid gap-2 border-b border-brand-edge bg-brand-surface/95 px-3 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2">
+      <StickyBar className="top-0 mx-0 my-0 grid gap-2 border-b border-brand-edge bg-brand-surface/95 px-3 pt-[max(var(--safe-top),0.5rem)] pb-2">
         {searchInTop ? (
           top
         ) : (

@@ -504,7 +504,7 @@ export function TagLine({
           aria-label={t`All tags`}
           data-testid={testId ? `${testId}-panel` : undefined}
           className={cn(
-            'absolute left-0 z-30 w-full min-w-56 rounded-xl bg-brand-surface p-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.3)]',
+            'absolute left-0 z-30 w-full min-w-56 rounded-card bg-brand-surface p-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.3)]',
             panelSide === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5',
           )}
         >

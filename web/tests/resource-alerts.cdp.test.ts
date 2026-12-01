@@ -260,8 +260,13 @@ describe.runIf(stack)('Global host resource alert', () => {
       const bar = await alert.boundingBox()
       const tabs = await page.locator('.tabbar-vt').boundingBox()
       expect((bar?.y ?? 0) + (bar?.height ?? 0)).toBeLessThanOrEqual(
-        (tabs?.y ?? 0) + 1,
+        tabs?.y ?? 0,
       )
+      const radius = await page
+        .locator('.tabbar-vt')
+        .evaluate((el) => getComputedStyle(el).borderTopLeftRadius)
+      // the shell's top row (global-banner.tsx); the tab bar stays square
+      expect([bar?.y, radius]).toEqual([0, '0px'])
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,

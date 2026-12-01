@@ -260,11 +260,11 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   (12 / 12.5 / 13 / 13.5…: neighbours that read as misalignment, not
   hierarchy); 14 px went to caption when muted, else body; 16 px to title
   when semibold, else body. Weights normal / medium / semibold (no bold);
-  radii Tailwind's `rounded-lg` 8 · `xl` 12 · `2xl` 16 · `3xl` · `full`.
+  radii by role (shape scale, 2026-12-01): `rounded-control` 8 · `card` 12 · `panel` 16 · `sheet` 24 · `full`.
   `cn()` registers the names with tailwind-merge, which otherwise took
   `text-meta` for a colour and dropped it beside `text-brand-*`.
   `web/tests/type-scale.unit.test.ts` rejects `text-[Npx]`, directional or undirected `rounded-[Npx]`, and `font-bold` outside the landing / architecture pages.
-  Phone Sheets use `rounded-t-3xl`; desktop dialogs use `rounded-2xl`.
+  Phone Sheets use `rounded-t-sheet`; desktop dialogs `rounded-panel`; the composer field `rounded-sheet`. Docks — tab bar, composer dock, global banner (`components/deck/dock.tsx`, `global-banner.tsx`) — are square and full width with a hairline (Telegram / Discord; a rounded tab bar left the shell's plate showing in its corners). Flat fills are `Surface`, grouped lists `ListGroup` / `ListRow` (`components/ui`). `web/tests/shape-scale.unit.test.ts` keeps base components on role names and ratchets feature-code size steps (`rounded-xl`…) down, never up.
 - Tokens: `[data-deck]` in `web/src/styles/deck.css` owns every console color (light `#f6f7f9` paper / `#ffffff` surface / `#11151c` ink; dark `#14181f` / `#1e232c` / `#f1f3f6`). `tokens.css` owns type and Tailwind mappings only.
   `web/src/styles.css` imports `web/src/styles/*.css` (tokens, base, deck, glass, chat, motion, scrollbar, architecture, code) in cascade order; add a rule to the file of its domain.
   Glass changes floating material only, never action identity. Tabular numbers only where figures align.
@@ -535,7 +535,7 @@ per tab (sessionStorage) so in-app navigation keeps the remote path.
 
 ## Web Push (sessions, tickets, host health)
 
-The console shell keeps a fixed global resource alert above the bottom navigation on every page for warnings, critical alerts, stale monitor data, and host outages. It is removed from the shell's document flow so appearing or clearing it cannot move the page; its action keeps a 40 px hit area around a compact visible pill and opens 主机 › 资源 scrolled to the alerting tile (`#resource-cpu` / `-memory` / `-system-disk` / `-wsl-disk`; swap lands on memory, a stale monitor on the page top). It reads existing disk/memory guard snapshots; critical resource and two-minute host-offline pushes have separate opt-in switches under 我的 › 通知. In 我的 › 交互调试, the resource alert controls drive this same shell banner and restore live resource state when the demo closes.
+The console shell shows a global resource banner as its top row on every page for warnings, critical alerts, stale monitor data, and host outages (`GlobalBanner`, `components/deck/global-banner.tsx`; Discord's notice bar). As a row it never covers the composer, the tab bar or a header (2026-12-01: the earlier fixed layer above the bottom navigation sat on the composer of full-screen pages and the last rows of lists). It takes the notch itself (pages read `--safe-top`, fixed layers `--overlay-top`, `tokens.css`), and showing or clearing it holds the reader's place: the element at the middle of the page scroller stays where it was (a `banner` trace row with `held` px); at a page's top the page moves down under it, and a pinned chat re-pins. Its action keeps a 40 px hit area around a compact visible pill and opens 主机 › 资源 scrolled to the alerting tile (`#resource-cpu` / `-memory` / `-system-disk` / `-wsl-disk`; swap lands on memory, a stale monitor on the page top). It reads existing disk/memory guard snapshots; critical resource and two-minute host-offline pushes have separate opt-in switches under 我的 › 通知. In 我的 › 交互调试, the resource alert controls drive this same shell banner and restore live resource state when the demo closes.
 
 - **Pipeline**: `wezdeck-host` (`push_watcher.go`) watches `attention.json` and
   `~/.agent/tickets/events.jsonl` on state edges → sends `push.emit` to

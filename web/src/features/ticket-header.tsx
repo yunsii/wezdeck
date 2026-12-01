@@ -75,7 +75,7 @@ export function TicketHeader({
   return (
     <header
       data-testid="ticket-header"
-      className="sticky top-0 z-30 -mx-[var(--page-x)] border-b border-brand-edge bg-brand-deck px-[var(--page-x)] pt-[max(env(safe-area-inset-top),0.375rem)] pb-2 md:pt-2"
+      className="sticky top-0 z-30 -mx-[var(--page-x)] border-b border-brand-edge bg-brand-deck px-[var(--page-x)] pt-[max(var(--safe-top),0.375rem)] pb-2 md:pt-2"
     >
       <div className="flex min-w-0 items-center gap-1.5">
         {onBack ? (

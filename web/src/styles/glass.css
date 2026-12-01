@@ -32,12 +32,14 @@ html:not([data-theme-material='default']) .glass-dense {
   --glass-area-opacity: var(--glass-dense-opacity);
 }
 
-html:not([data-theme-material='default']) .tabbar-vt {
-  border-radius: 1.25rem 1.25rem 0 0;
+/* Docks (components/deck/dock.tsx) stay square under glass too: the
+   surface's rounding would cut the hairline short and leave the shell's
+   plate showing in the corners. */
+html:not([data-theme-material='default']) .deck-dock {
+  border-radius: 0;
 }
 
 html:not([data-theme-material='default']) .glass-composer {
-  border-radius: 0;
   box-shadow:
     inset 0 1px var(--glass-highlight),
     0 -7px 20px -13px var(--glass-shadow);

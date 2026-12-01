@@ -22,6 +22,7 @@ import { Link, Outlet, useRouter, useRouterState } from '@tanstack/react-router'
 import { OverlayScroll } from '#/components/deck/overlay-scroll'
 import { useTicketList, useTicketSync } from '#/lib/ticket-sync'
 import { useGoToTab } from '#/lib/go-to-tab'
+import { NavDock } from '#/components/deck/dock'
 import { cn } from '#/lib/utils'
 import { useLocale } from '#/lib/locale-context'
 import { RuntimeDataProvider } from './console-data'
@@ -345,8 +346,9 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
       // viewport, measured by host diagnostics) and the bottom tab bar sat
       // below the screen until restart. The fixed box follows the real layout
       // viewport, keyboard included (interactive-widget=resizes-content).
-      className="fixed inset-0 grid grid-rows-[minmax(0,1fr)_auto_auto] overflow-hidden bg-brand-deck text-brand-text"
+      className="fixed inset-0 grid grid-rows-[auto_minmax(0,1fr)_auto_auto] overflow-hidden bg-brand-deck text-brand-text"
     >
+      <HostResourceAlert />
       <div className="grid min-h-0 md:grid-cols-[calc(var(--spacing)*18)_minmax(0,1fr)] md:items-stretch">
         <aside className="vt-sidebar hidden min-h-0 flex-col items-stretch overflow-hidden border-r border-brand-edge bg-brand-deck px-1 py-2 md:flex">
           {/* the brand is the way home (the landing page); language and
@@ -426,7 +428,7 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
                 ? 'p-0 [--page-x:0.75rem] md:[--page-x:0.75rem]'
                 : ticketDetail
                   ? 'px-3 pt-0 pb-4 [--page-x:0.75rem] md:[--page-x:1rem]'
-                  : 'pt-[max(env(safe-area-inset-top),0.75rem)] pb-4',
+                  : 'pt-[max(var(--safe-top),0.75rem)] pb-4',
               !flatIndex &&
                 !ticketDetail &&
                 (chat ? 'px-2.5 [--page-x:0.625rem]' : 'px-4 [--page-x:1rem]'),
@@ -439,7 +441,6 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </div>
-      <HostResourceAlert />
       <GlobalSessionSearch />
       {/* bottom: mobile tab bar (<768px) or slim 32px diagnostics strip (≥768px) */}
       {mode === 'local' ? (
@@ -447,10 +448,10 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
           <StatusBand />
         </div>
       ) : null}
-      <nav
+      <NavDock
         aria-label={t`Sections`}
         className={cn(
-          'glass-surface tabbar-vt grid grid-cols-4 border-t border-brand-edge bg-[var(--bar-bg)] pt-1.5 pb-[max(env(safe-area-inset-bottom),0.5rem)] backdrop-blur md:hidden',
+          'tabbar-vt grid grid-cols-4 bg-[var(--bar-bg)] pt-1.5 pb-[max(env(safe-area-inset-bottom),0.5rem)] backdrop-blur md:hidden',
           // detail pages are full screen (like a chat): back bar on top, no tabs
           detail && 'hidden',
         )}
@@ -501,7 +502,7 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
             </Link>
           )
         })}
-      </nav>
+      </NavDock>
     </main>
   )
 }

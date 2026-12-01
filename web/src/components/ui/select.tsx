@@ -45,9 +45,9 @@ export function Select({
         aria-label={ariaLabel}
         data-text-field
         className={cn(
-          'inline-flex w-full items-center justify-between gap-2 rounded-lg bg-brand-soft px-2.5 text-left text-brand-text outline-none transition-colors hover:bg-brand-edge/45',
+          'inline-flex w-full items-center justify-between gap-2 rounded-control bg-brand-soft px-2.5 text-left text-brand-text outline-none transition-colors hover:bg-brand-edge/45',
           lg
-            ? 'min-h-11 rounded-xl bg-brand-surface px-3 text-body'
+            ? 'min-h-11 rounded-card bg-brand-surface px-3 text-body'
             : 'min-h-8 text-meta',
           className,
         )}
@@ -90,7 +90,7 @@ export function Select({
           <BaseSelect.Popup
             data-deck
             className={cn(
-              'origin-[var(--transform-origin)] transition-[opacity,scale] duration-[var(--motion-short)] ease-[var(--ease-enter)] starting:scale-[0.96] starting:opacity-0 motion-reduce:starting:scale-100 z-30 max-h-[min(22rem,calc(100dvh-12rem))] w-full overflow-y-auto rounded-xl border border-brand-edge bg-brand-surface p-1.5 text-brand-text shadow-[0_14px_32px_rgb(0_0_0/0.28)]',
+              'origin-[var(--transform-origin)] transition-[opacity,scale] duration-[var(--motion-short)] ease-[var(--ease-enter)] starting:scale-[0.96] starting:opacity-0 motion-reduce:starting:scale-100 z-30 max-h-[min(22rem,calc(100dvh-12rem))] w-full overflow-y-auto rounded-card border border-brand-edge bg-brand-surface p-1.5 text-brand-text shadow-[0_14px_32px_rgb(0_0_0/0.28)]',
               !lg && 'min-w-40',
             )}
           >
@@ -101,7 +101,7 @@ export function Select({
                   value={option.value}
                   disabled={option.disabled}
                   className={cn(
-                    'flex items-center justify-between gap-3 rounded-lg px-3 text-brand-text outline-none data-disabled:opacity-40 data-highlighted:bg-brand-soft data-highlighted:text-status-running data-selected:bg-brand-soft',
+                    'flex items-center justify-between gap-3 rounded-control px-3 text-brand-text outline-none data-disabled:opacity-40 data-highlighted:bg-brand-soft data-highlighted:text-status-running data-selected:bg-brand-soft',
                     lg ? 'min-h-11 text-body' : 'min-h-8 text-meta',
                   )}
                 >

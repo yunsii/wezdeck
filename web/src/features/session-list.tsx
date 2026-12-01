@@ -467,7 +467,7 @@ export function SessionList({
       <h1 className="sr-only md:hidden">
         {t({ message: 'Sessions', context: 'nav' })}
       </h1>
-      <StickyBar className="session-list-head top-0 mx-0 my-0 border-b border-brand-edge bg-brand-surface/95 px-3 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2 md:static md:border-b-0 md:bg-transparent md:px-3 md:py-2.5 md:shadow-[inset_0_-1px_0_var(--brand-edge)] md:backdrop-blur-none">
+      <StickyBar className="session-list-head top-0 mx-0 my-0 border-b border-brand-edge bg-brand-surface/95 px-3 pt-[max(var(--safe-top),0.5rem)] pb-2 md:static md:border-b-0 md:bg-transparent md:px-3 md:py-2.5 md:shadow-[inset_0_-1px_0_var(--brand-edge)] md:backdrop-blur-none">
         <div ref={listHeadRow} className="flex min-w-0 items-center gap-2">
           {title}
           <SessionListControls

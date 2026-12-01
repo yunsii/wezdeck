@@ -7,6 +7,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 
 import type { LedTone } from '#/components/deck/led'
+import { FormDock } from '#/components/deck/dock'
 import { useLocale } from '#/lib/locale-context'
 import { useGoBack } from '#/lib/go-back'
 import { useIsWidePhoneFirst } from '#/lib/use-media'
@@ -436,9 +437,8 @@ export function SessionDetail({ id }: { id: string }) {
         />
 
         {writes.newConversationStarting && <SessionTransitionNotice />}
-
-        <form
-          className="glass-surface glass-composer sticky bottom-0 z-20 -mx-2.5 -mb-4 grid grid-cols-[minmax(0,1fr)] gap-1.5 border-t border-brand-edge bg-brand-deck px-2.5 pt-2 pb-[max(calc(env(safe-area-inset-bottom)+0.25rem),0.75rem)] shadow-[0_-12px_24px_-16px_rgb(0_0_0/0.22)] md:relative md:z-20 md:mx-0 md:mb-0 md:shrink-0 md:gap-2 md:px-[var(--page-x)] md:pt-2 md:pb-4 md:shadow-none"
+        <FormDock
+          className="glass-composer sticky bottom-0 z-20 -mx-2.5 -mb-4 grid grid-cols-[minmax(0,1fr)] gap-1.5 bg-brand-deck px-2.5 pt-2 pb-[max(calc(env(safe-area-inset-bottom)+0.25rem),0.75rem)] shadow-[0_-12px_24px_-16px_rgb(0_0_0/0.22)] md:relative md:z-20 md:mx-0 md:mb-0 md:shrink-0 md:gap-2 md:px-[var(--page-x)] md:pt-2 md:pb-4 md:shadow-none"
           onSubmit={(event) => {
             event.preventDefault()
             if (!canSendNow) return
@@ -505,7 +505,7 @@ export function SessionDetail({ id }: { id: string }) {
           {!readOnly && resume.element}
           {sentHistory.sheet}
           {sentToTicket.sheet}
-        </form>
+        </FormDock>
       </div>
     </HostFileProvider>
   )

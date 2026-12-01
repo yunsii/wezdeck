@@ -16,7 +16,7 @@ import { useTheme } from '#/lib/theme-provider'
 
 /** top only (a string sets every side): the session bar's bottom, else the
  * safe area, plus a gap */
-const TOAST_TOP = 'calc(var(--toast-top, env(safe-area-inset-top, 0px)) + 12px)'
+const TOAST_TOP = 'calc(var(--toast-top, var(--overlay-top, 0px)) + 12px)'
 
 /** Registers the service worker once and shows the sticky "new version" toast. */
 export function PwaBoot() {

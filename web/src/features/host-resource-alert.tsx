@@ -5,11 +5,13 @@ import { Link } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 
+import { GlobalBanner } from '#/components/deck/global-banner'
 import { trace } from '#/lib/client-trace'
 import { hostRead } from '#/lib/runtime-client'
 import { resourceAlerts } from '#/lib/resource-alerts'
 import type { ResourceAlert, ResourceSnapshot } from '#/lib/resource-alerts'
 import { useLocale } from '#/lib/locale-context'
+import { markOwnScroll } from './chat-jump-trace'
 import { useConsoleMode, useRemoteState } from './console-mode'
 import { useDeviceState } from './device-state'
 import { useResourceAlertPreview } from './resource-alert-preview'
@@ -46,13 +48,23 @@ export function HostResourceAlert() {
     })
     previous.current = signature
   }, [signature, alerts.length])
+  const shown = preview?.alerts ?? alerts
+  const down = preview?.offline ?? offline
+  // the shell's top row (components/deck/global-banner.tsx): it takes room
+  // instead of floating over the composer or the tab bar
   return (
-    <HostResourceNotice
-      alerts={preview?.alerts ?? alerts}
-      offline={preview?.offline ?? offline}
-      signature={preview?.signature ?? signature}
-      preview={preview !== null}
-    />
+    <GlobalBanner
+      name="resource"
+      show={down || shown.length > 0}
+      onOwnScroll={(page) => markOwnScroll(page, 'keep-place')}
+    >
+      <HostResourceNotice
+        alerts={shown}
+        offline={down}
+        signature={preview?.signature ?? signature}
+        preview={preview !== null}
+      />
+    </GlobalBanner>
   )
 }
 
@@ -121,7 +133,7 @@ export function HostResourceNotice({
       data-testid="global-resource-alert"
       data-level={offline ? 'offline' : primary?.level}
       data-preview={preview || undefined}
-      className="deck-notice deck-notice-banner deck-resource-alert-floating"
+      className="deck-notice deck-notice-banner"
     >
       <span
         key={signature}

@@ -35,7 +35,7 @@ export function Segmented<TValue extends string>({
       role="radiogroup"
       aria-label={label}
       className={cn(
-        'flex rounded-xl bg-[var(--segment-track)] p-[3px]',
+        'flex rounded-card bg-[var(--segment-track)] p-[3px]',
         className,
       )}
     >
@@ -54,7 +54,7 @@ export function Segmented<TValue extends string>({
             onClick={() => onChange(option.value)}
             className={cn(
               // never wrap: 「运行中 3」 broke in two on a 320 px phone
-              'min-h-10 min-w-0 truncate rounded-lg whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-brand-running md:min-h-8 md:text-caption',
+              'min-h-10 min-w-0 truncate rounded-control whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-brand-running md:min-h-8 md:text-caption',
               // filters with counts size by their text (「已结束 80」 is wider
               // than 「等你 3」); equal thirds would cut the long one
               counted ? 'flex-auto' : 'flex-1',

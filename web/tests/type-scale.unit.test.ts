@@ -3,8 +3,8 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 // The console speaks one type scale (text-meta / caption / body / title /
-// heading / display in styles/tokens.css), three weights and Tailwind's radius
-// steps. ~20 hand-picked pixel sizes (12 / 12.5 / 13 / 13.5…) and a dozen
+// heading / display in styles/tokens.css), three weights and the shape scale
+// (rounded-control / card / panel / sheet, tests/shape-scale.unit.test.ts). ~20 hand-picked pixel sizes (12 / 12.5 / 13 / 13.5…) and a dozen
 // radii were what made the pages feel slightly off; this keeps them out.
 const src = join(import.meta.dirname, '..', 'src')
 // marketing pages keep their hero sizes
@@ -18,7 +18,7 @@ const RULES: Array<[string, RegExp]> = [
     /(?<![\w-])text-\[\d+(?:\.\d+)?px\]/g,
   ],
   [
-    'arbitrary radius (use rounded-lg / xl / 2xl / 3xl / full)',
+    'arbitrary radius (use rounded-control / card / panel / sheet / full)',
     /(?<![\w-])rounded(?:-[trblxy])?-\[\d+px\]/g,
   ],
   [

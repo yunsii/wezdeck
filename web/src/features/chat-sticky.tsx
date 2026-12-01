@@ -271,7 +271,7 @@ export function StickyPrompt({
       ref={box}
       // the thread's visible top under the header: chat-scroll aligns to it
       data-chat-top
-      className="sticky top-[calc(env(safe-area-inset-top)+var(--session-head,0px))] z-20 -mb-2 h-0 md:top-0"
+      className="sticky top-[calc(var(--safe-top)+var(--session-head,0px))] z-20 -mb-2 h-0 md:top-0"
     >
       {text ? (
         <div
