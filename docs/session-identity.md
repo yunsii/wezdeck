@@ -29,7 +29,7 @@ query caches still do not migrate at all.
 | Worktree (工作树) | One checkout of a repository: the primary tree or a linked `session-*` / named workstation. It is where sessions run and where code changes land. | checkout path |
 | Agent pane | The tmux pane running an agent CLI in a worktree. A session is bound to one pane at a time. | tmux socket + session + pane id (reusable, not stable) |
 | Agent | The CLI running in the pane: Claude, Codex, Grok, Agy, Kimi, and others. | profile / family |
-| **Session (会话)** | One row in the Web list and the unit the user works with. It owns order, pin, tags, follow-up note, manual title, outbox, drafts, push tags, unread state and the URL. | WezDeck id `s_<ulid>` |
+| **Session (会话)** | One row in the Web list and the unit the user works with. It owns order, pin, tags, follow-up note, manual title, outbox, drafts, push tags, unread state and the URL. | its first chat's id (WezDeck-owned from then on) |
 | **Chat (聊天)** | One agent conversation inside a session. `/new`, `/clear`, resume, restart, upgrade or switching agent ends the current chat and starts the next one in the same session. | the agent's own session id (Claude transcript uuid, Codex thread id, …, or `pending-<uuid>` until assigned) |
 
 Relationships:
@@ -57,7 +57,7 @@ session id; the rename happens as the phases land.
 
 - **Session**: one Web row; by default one per worktree (its primary agent
   pane), with parallel sessions only when a worktree runs several agent panes
-  (today's grouped rows). WezDeck assigns its id (`s_<ulid>`). Ordering,
+  (today's grouped rows). WezDeck names it after its first chat (the agent session id that started it; a random `s_…` only when that name is taken), so a single-chat session keeps the id, URL and draft key it always had. Ordering,
   pin, tags, follow-up note, manual title, outbox, deferred messages, drafts,
   push tags, unread state and the Web URL are all keyed by it.
 - **Chat**: one agent conversation inside a session, identified by the agent
@@ -224,7 +224,8 @@ session index.
 |---|---|---|
 | 1. Store and binding, shadow | landed 2026-12-01 | `session_store.go` keeps `sessions.json` (`WEZDECK_SESSIONS_FILE`; beside `WEZDECK_ATTENTION_FILE` for a test stack), migrates once from attention, and binds every listed chat through `bindChat`. Cards carry `wd_session`; nothing on the Web reads it yet. |
 | 2. API on session ids | landed 2026-12-01 | Every read and write RPC accepts `s_…` where it takes an agent id (`resolveWDSessionArgs` in `readRPC`, `runWriteAction` and detail): it means the session's current chat, or `chat` when that chat belongs to the session. Detail adds `wd_session` and `chats[] {id, agent, started_at, reason, current}`, and `{id: s_…, chat}` opens an earlier chat read-only. Pins, the unpin history marker (`kept`), tags and notes moved onto sessions; the legacy files were imported once (`legacy_imported`) and are left in place for a rollback. Cards still use agent ids, so the deployed Web sees the same list. Outbox and deferred records stay on agent ids (step 4). |
-| 3. Web switch | planned | URL, drafts and caches on session ids, follow hooks removed, chat picker |
+| 3a. Web on session ids | landed 2026-12-01 | `web/src/lib/session-ids.ts` maps agent ids to session ids in every `hostRead` reply that carries them (list rows keep `chat_id`, detail, outbox, `sent.list`, new / open / handoff jobs, `creating_jobs`, `redirects.to`); `focus.session_id` stays the agent id for 在终端中打开. Rows, URLs, drafts (moved once from a chat key) and optimistic state key on the session id; the session title carries `data-session-id` and `data-chat-id`. A legacy agent-id URL moves to its session URL; a write reply naming the session's next chat no longer navigates; a detail whose `chat_id` changed is reread whole. Host side: sessions are named after their first chat (store v2 renamed the v1 random ids once); the RPC boundary (`readRPC`, `remote.session`, `runWriteAction` via `callWithSession`) resolves a session id, and when its recorded chat is gone because the pane moved on before a list poll bound the next chat, binds the pane's live chat and retries once (`session_bind outcome=refreshed`). Internal callers pass the chat they mean and are never resolved. An earlier chat live again in its pane (/resume) becomes current (`outcome=resumed`; `current` in the store). |
+| 3b. Chat picker | planned | read earlier chats of a session (`{id, chat}`) from its page |
 | 4. Cleanup and search | planned | redirects / carry / rebind removed, search grouped per session |
 
 Signals: `session_store outcome=migrated|rebuilt|lock_failed|save_failed`

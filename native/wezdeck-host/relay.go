@@ -465,6 +465,7 @@ func firstTiming(list []*rpcTiming) *rpcTiming {
 
 func readRPC(action string, args json.RawMessage, timingOpt ...*rpcTiming) (any, bool, error) {
 	timing := firstTiming(timingOpt)
+	raw := args
 	args = resolveWDSessionArgs(args)
 	var result any
 	var err error
@@ -494,7 +495,9 @@ func readRPC(action string, args json.RawMessage, timingOpt ...*rpcTiming) (any,
 	case "windows":
 		result, err = managedWindows()
 	case "session":
-		result, err = sessionDetailWithTiming(args, false, timing)
+		result, err = callWithSession(raw, func(a json.RawMessage) (any, error) {
+			return sessionDetailWithTiming(a, false, timing)
+		})
 	case "upload.get":
 		result, err = uploadGet(args)
 	case "sent.list":

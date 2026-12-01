@@ -8,7 +8,6 @@ package main
 // while all Web behavior still keys on the agent id.
 
 import (
-	"bytes"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
@@ -22,7 +21,8 @@ import (
 	"time"
 )
 
-const sessionStoreVersion = 1
+// 2: a session is named after its first chat (rekeySessionsByFirstChat).
+const sessionStoreVersion = 2
 
 type wdPane struct {
 	Socket      string `json:"socket,omitempty"`
@@ -44,6 +44,9 @@ type wdSession struct {
 	Worktree   string   `json:"worktree,omitempty"`
 	Pane       wdPane   `json:"pane"`
 	Chats      []wdChat `json:"chats"`
+	// Current: the chat its pane runs when that is not the newest (an
+	// earlier chat resumed with /resume); empty means the newest.
+	Current string `json:"current,omitempty"`
 	// Saved state the Web edits (formerly session-pins.json and
 	// session-annotations.json). Kept is the history marker an unpin leaves,
 	// so an archived session stays listed.
@@ -57,7 +60,22 @@ func (s *wdSession) current() *wdChat {
 	if len(s.Chats) == 0 {
 		return nil
 	}
+	if s.Current != "" {
+		for i := range s.Chats {
+			if s.Chats[i].AgentID == s.Current {
+				return &s.Chats[i]
+			}
+		}
+	}
 	return &s.Chats[len(s.Chats)-1]
+}
+
+// makeCurrent marks agentID as the chat the session's pane runs.
+func (s *wdSession) makeCurrent(agentID string) {
+	s.Current = ""
+	if n := len(s.Chats); n > 0 && s.Chats[n-1].AgentID != agentID {
+		s.Current = agentID
+	}
 }
 
 type sessionStore struct {
@@ -142,10 +160,37 @@ func cachedSessionStore(path string) (*sessionStore, bool) {
 	return s, true
 }
 
-func newWDSessionID() string {
+// newWDSessionID names a session after its first chat, so a session with a
+// single chat keeps the id, URL and draft key it always had; only a /new,
+// /clear or restart shows the difference (the URL stays). A random id covers
+// an unusable or already taken name.
+func newWDSessionID(s *sessionStore, firstChat string) string {
+	if firstChat != "" && sessionIDPattern.MatchString(firstChat) && s.Sessions[firstChat] == nil {
+		return firstChat
+	}
 	var b [6]byte
 	_, _ = rand.Read(b[:])
 	return fmt.Sprintf("s_%011x%s", time.Now().UnixMilli(), hex.EncodeToString(b[:]))
+}
+
+// rekeySessionsByFirstChat renames version-1 sessions (random ids, never
+// used by the Web) after their first chat.
+func rekeySessionsByFirstChat(s *sessionStore) {
+	for id, ws := range s.Sessions {
+		if len(ws.Chats) == 0 || ws.Chats[0].AgentID == id {
+			continue
+		}
+		next := ws.Chats[0].AgentID
+		if s.Sessions[next] != nil || !sessionIDPattern.MatchString(next) {
+			continue
+		}
+		delete(s.Sessions, id)
+		ws.ID = next
+		s.Sessions[next] = ws
+		for _, c := range ws.Chats {
+			s.ByAgent[c.AgentID] = next
+		}
+	}
 }
 
 // chatObservation: one live chat the list saw in a pane.
@@ -170,7 +215,15 @@ func bindChat(s *sessionStore, o chatObservation, now int64) bindOutcome {
 		if ws := s.Sessions[sid]; ws != nil {
 			if o.Pane.Pane != "" && paneMoved(ws.Pane, o.Pane) {
 				claimPane(s, ws, o.Pane)
+				ws.makeCurrent(o.AgentID)
 				return bindOutcome{Session: sid, Outcome: "rebound", Reason: "pane_moved"}
+			}
+			// An earlier chat live again in the pane (/resume): it is current.
+			if o.Pane.Pane != "" {
+				if cur := ws.current(); cur != nil && cur.AgentID != o.AgentID {
+					ws.makeCurrent(o.AgentID)
+					return bindOutcome{Session: sid, Outcome: "resumed", Reason: "chat_live"}
+				}
 			}
 			return bindOutcome{Session: sid}
 		}
@@ -188,6 +241,9 @@ func bindChat(s *sessionStore, o chatObservation, now int64) bindOutcome {
 		}
 		if cur := ws.current(); cur != nil && isPendingSessionID(cur.AgentID) && !isPendingSessionID(o.AgentID) {
 			delete(s.ByAgent, cur.AgentID)
+			if ws.Current == cur.AgentID {
+				ws.Current = o.AgentID
+			}
 			cur.AgentID = o.AgentID
 			if o.Family != "" {
 				cur.Family = o.Family
@@ -202,10 +258,11 @@ func bindChat(s *sessionStore, o chatObservation, now int64) bindOutcome {
 			reason = "clear"
 		}
 		ws.Chats = append(ws.Chats, wdChat{AgentID: o.AgentID, Family: o.Family, StartedAt: now, Reason: reason})
+		ws.Current = ""
 		s.ByAgent[o.AgentID] = ws.ID
 		return bindOutcome{Session: ws.ID, Outcome: "appended", Reason: reason}
 	}
-	ws := &wdSession{ID: newWDSessionID(), CreatedAt: now, Worktree: o.Worktree, Pane: o.Pane,
+	ws := &wdSession{ID: newWDSessionID(s, o.AgentID), CreatedAt: now, Worktree: o.Worktree, Pane: o.Pane,
 		Chats: []wdChat{{AgentID: o.AgentID, Family: o.Family, StartedAt: now, Reason: "start"}}}
 	s.Sessions[ws.ID] = ws
 	s.ByAgent[o.AgentID] = ws.ID
@@ -359,6 +416,12 @@ func loadSessionStoreLocked(path string, recent func() []recentEntry, now int64)
 		importLegacySaved(s, now)
 		changed = true
 	}
+	if s.Version < sessionStoreVersion {
+		rekeySessionsByFirstChat(s)
+		s.Version = sessionStoreVersion
+		changed = true
+		relayLogf("session_store", "outcome=rekeyed sessions=%d", len(s.Sessions))
+	}
 	return s, changed
 }
 
@@ -392,7 +455,7 @@ func updateSessionStore(mutate func(s *sessionStore, now int64) bool) (*sessionS
 // The common poll changes nothing and takes no lock.
 func bindLiveChats(obs []chatObservation) *sessionStore {
 	path := sessionStorePath()
-	if s, ok := cachedSessionStore(path); ok && s.LegacyImported && allBound(s, obs) {
+	if s, ok := cachedSessionStore(path); ok && s.LegacyImported && s.Version >= sessionStoreVersion && allBound(s, obs) {
 		return s
 	}
 	s, err := updateSessionStore(func(s *sessionStore, now int64) bool {
@@ -424,6 +487,9 @@ func allBound(s *sessionStore, obs []chatObservation) bool {
 		}
 		ws := s.Sessions[sid]
 		if ws == nil || (o.Pane.Pane != "" && paneMoved(ws.Pane, o.Pane)) {
+			return false
+		}
+		if cur := ws.current(); o.Pane.Pane != "" && (cur == nil || cur.AgentID != o.AgentID) {
 			return false
 		}
 	}
@@ -482,7 +548,7 @@ func storeAnnotations(s *sessionStore) map[string]sessionAnnotation {
 }
 
 func currentSessionStore() *sessionStore {
-	if s, ok := cachedSessionStore(sessionStorePath()); ok && s.LegacyImported {
+	if s, ok := cachedSessionStore(sessionStorePath()); ok && s.LegacyImported && s.Version >= sessionStoreVersion {
 		return s
 	}
 	s, err := updateSessionStore(func(*sessionStore, int64) bool { return false })
@@ -499,28 +565,30 @@ func fillWDSessions(cards []sessionCard, s *sessionStore) {
 	}
 }
 
-func isWDSessionID(id string) bool { return strings.HasPrefix(id, "s_") }
-
-// resolveWDSessionArgs lets every RPC take a WezDeck session id where it
-// takes an agent session id: a top-level id / session_id / session naming
-// s_… becomes that session's current chat, or `chat` when it belongs to the
-// session (reading an earlier chat).
+// resolveWDSessionArgs lets every RPC name a WezDeck session where it names
+// an agent session id: a top-level id / session_id / session that is a
+// session becomes its current chat, or `chat` when that chat belongs to the
+// session (reading an earlier chat). A session is named after its first
+// chat, so that id means the session, never only its first chat.
 func resolveWDSessionArgs(args json.RawMessage) json.RawMessage {
-	if !bytes.Contains(args, []byte(`"s_`)) {
+	if len(args) == 0 || args[0] != '{' {
 		return args
 	}
 	var m map[string]json.RawMessage
 	if json.Unmarshal(args, &m) != nil {
 		return args
 	}
-	s := currentSessionStore()
+	var s *sessionStore
 	var chat string
 	_ = json.Unmarshal(m["chat"], &chat)
 	changed := false
 	for _, k := range []string{"id", "session_id", "session"} {
 		var v string
-		if json.Unmarshal(m[k], &v) != nil || !isWDSessionID(v) {
+		if json.Unmarshal(m[k], &v) != nil || v == "" {
 			continue
+		}
+		if s == nil {
+			s = currentSessionStore()
 		}
 		ws := s.Sessions[v]
 		if ws == nil || ws.current() == nil {
@@ -529,6 +597,9 @@ func resolveWDSessionArgs(args json.RawMessage) json.RawMessage {
 		target := ws.current().AgentID
 		if chat != "" && s.ByAgent[chat] == v {
 			target = chat
+		}
+		if target == v {
+			continue
 		}
 		m[k], _ = json.Marshal(target)
 		changed = true
@@ -564,4 +635,69 @@ func isEarlierChat(agentID string) bool {
 	s := currentSessionStore()
 	ws := s.Sessions[s.ByAgent[agentID]]
 	return ws != nil && ws.current() != nil && ws.current().AgentID != agentID
+}
+
+// callWithSession runs an RPC handler on args naming a session, resolved to
+// its current chat. A /new, restart or pending → real id can move the pane
+// to its next chat before a list poll binds it; the handler then finds the
+// recorded chat gone. Bind the pane's live chat and retry once.
+func callWithSession(args json.RawMessage, call func(json.RawMessage) (any, error)) (any, error) {
+	res, err := call(resolveWDSessionArgs(args))
+	if err == nil || !staleChatError(err) {
+		return res, err
+	}
+	sid := sessionIDInArgs(args)
+	if sid == "" || !rebindSessionFromPane(sid) {
+		return res, err
+	}
+	return call(resolveWDSessionArgs(args))
+}
+
+func staleChatError(err error) bool {
+	msg := err.Error()
+	return strings.Contains(msg, "session not found") || strings.Contains(msg, "pane is gone") ||
+		strings.Contains(msg, "no longer in the list")
+}
+
+// sessionIDInArgs: the WezDeck session a request names, if any.
+func sessionIDInArgs(args json.RawMessage) string {
+	var m map[string]json.RawMessage
+	if len(args) == 0 || args[0] != '{' || json.Unmarshal(args, &m) != nil {
+		return ""
+	}
+	s := currentSessionStore()
+	for _, k := range []string{"id", "session_id", "session"} {
+		var v string
+		if json.Unmarshal(m[k], &v) == nil && s.Sessions[v] != nil {
+			return v
+		}
+	}
+	return ""
+}
+
+// rebindSessionFromPane binds the chat now live in the session's pane.
+func rebindSessionFromPane(sid string) bool {
+	s := currentSessionStore()
+	ws := s.Sessions[sid]
+	if ws == nil || ws.Pane.Pane == "" {
+		return false
+	}
+	entries, err := liveSessions()
+	if err != nil {
+		return false
+	}
+	cur := ws.current()
+	for id, e := range entries {
+		if e.TmuxPane != ws.Pane.Pane || e.TmuxSocket != ws.Pane.Socket || (cur != nil && id == cur.AgentID) {
+			continue
+		}
+		prev := e.ReplacedFrom
+		if prev == "" && cur != nil {
+			prev = cur.AgentID
+		}
+		bindLiveChats([]chatObservation{{AgentID: id, Prev: prev, Pane: ws.Pane}})
+		relayLogf("session_bind", "outcome=refreshed session=%s chat=%s", sid, id)
+		return true
+	}
+	return false
 }

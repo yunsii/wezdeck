@@ -108,6 +108,10 @@ export type Detail = StatusFields & {
   permission?: PendingCall
   /** cleared in its pane (/new, /clear): the session that took its place */
   replaced_by?: string
+  /** WezDeck session (docs/session-identity.md) and the chat shown */
+  wd_session?: string
+  chat_id?: string
+  chats?: Array<SessionChat>
   /** the local Runtime's sessions/focus payload (在终端中打开, session-focus.tsx) */
   focus?: { session_id: string; recent?: boolean; archived_ts?: number }
   /** host-persisted unsettled sent messages for this session (remote_outbox.go) */
@@ -116,4 +120,13 @@ export type Detail = StatusFields & {
   outboxReadStartedAt?: number
   deferred?: Array<DeferredRecord>
   deferred_error?: string
+}
+
+/** One chat of a WezDeck session, oldest first (host sessionChatsReply). */
+export type SessionChat = {
+  id: string
+  agent?: string
+  started_at: number
+  reason: string
+  current: boolean
 }

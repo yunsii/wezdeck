@@ -59,7 +59,7 @@ msgstr "{by} proposes splitting off a ticket"
 msgid "{count} background still running"
 msgstr "{count} background still running"
 
-#: src/features/console-sessions.tsx:282
+#: src/features/console-sessions.tsx:283
 #: src/features/message-composer.tsx:159
 #: src/features/message-composer.tsx:190
 msgid "{count} images"
@@ -1427,7 +1427,7 @@ msgstr "Conversation views"
 
 #: src/features/doc-code-block.tsx:103
 #: src/features/sent-history-row.tsx:219
-#: src/features/session-composer.tsx:63
+#: src/features/session-composer.tsx:64
 #: src/features/session-info-actions.tsx:121
 #: src/features/session-permission.tsx:346
 #: src/features/ticket-info.tsx:154
@@ -1469,7 +1469,7 @@ msgstr "Copied: {shown}"
 #: src/features/host-file-sheet.tsx:127
 #: src/features/inspector.tsx:87
 #: src/features/sent-history-row.tsx:219
-#: src/features/session-composer.tsx:63
+#: src/features/session-composer.tsx:64
 #: src/features/session-permission.tsx:138
 #: src/features/session-permission.tsx:383
 #: src/features/session-permission.tsx:424
@@ -1489,7 +1489,7 @@ msgstr "Copy command"
 msgid "Copy document"
 msgstr "Copy document"
 
-#: src/features/session-composer.tsx:55
+#: src/features/session-composer.tsx:56
 msgid "Copy error"
 msgstr "Copy error"
 
@@ -1938,7 +1938,7 @@ msgid "Disconnecting…"
 msgstr "Disconnecting…"
 
 #: src/features/sent-history-row.tsx:232
-#: src/features/session-composer.tsx:245
+#: src/features/session-composer.tsx:247
 msgid "Dismiss"
 msgstr "Dismiss"
 
@@ -2857,7 +2857,7 @@ msgstr "Load earlier ({start} more)"
 msgid "Load more"
 msgstr "Load more"
 
-#: src/features/console-sessions.tsx:244
+#: src/features/console-sessions.tsx:245
 msgid "Loaded back into input"
 msgstr "Loaded back into input"
 
@@ -2915,7 +2915,7 @@ msgstr "Loading WSL tasks…"
 #: src/features/session-global-search-preview.tsx:28
 #: src/features/session-global-search-results.tsx:61
 #: src/features/session-global-search-results.tsx:118
-#: src/features/session-header.tsx:291
+#: src/features/session-header.tsx:292
 #: src/features/session-skeleton.tsx:20
 #: src/features/session-skills.tsx:306
 #: src/features/session-worktree-manager.tsx:382
@@ -3066,7 +3066,7 @@ msgstr "Mention an open repo ticket"
 msgid "Merge"
 msgstr "Merge"
 
-#: src/features/session-composer.tsx:262
+#: src/features/session-composer.tsx:264
 msgid "Message"
 msgstr "Message"
 
@@ -3080,7 +3080,7 @@ msgstr "Message actions"
 msgid "Message the ticket manager (Ctrl+Enter to send)…"
 msgstr "Message the ticket manager (Ctrl+Enter to send)…"
 
-#: src/features/session-composer.tsx:261
+#: src/features/session-composer.tsx:263
 msgid "Message to the agent"
 msgstr "Message to the agent"
 
@@ -3752,7 +3752,7 @@ msgstr "Open repository links (key: l)"
 msgid "Open session"
 msgstr "Open session"
 
-#: src/features/session-composer.tsx:367
+#: src/features/session-composer.tsx:369
 #: src/features/session-detail-notices.tsx:71
 #: src/features/session-detail-parts.tsx:134
 msgid "Open settings"
@@ -4410,12 +4410,12 @@ msgid "Repo filter"
 msgstr "Repo filter"
 
 #: src/features/composer-suggest-list.tsx:39
-#: src/features/session-header.tsx:324
+#: src/features/session-header.tsx:325
 #: src/features/session-tickets.tsx:218
 msgid "Repo tickets"
 msgstr "Repo tickets"
 
-#: src/features/session-header.tsx:325
+#: src/features/session-header.tsx:326
 msgid "Repo tickets (t)"
 msgstr "Repo tickets (t)"
 
@@ -4593,7 +4593,7 @@ msgstr "restarting"
 msgid "Restarting WSL"
 msgstr "Restarting WSL"
 
-#: src/features/console-sessions.tsx:152
+#: src/features/console-sessions.tsx:153
 #: src/features/session-chat-badges.tsx:49
 msgid "Restarting…"
 msgstr "Restarting…"
@@ -5017,7 +5017,7 @@ msgstr "Send"
 msgid "Send (also on a touch screen, where Enter is a new line)"
 msgstr "Send (also on a touch screen, where Enter is a new line)"
 
-#: src/features/session-composer.tsx:253
+#: src/features/session-composer.tsx:255
 msgid "Send after this turn"
 msgstr "Send after this turn"
 
@@ -5112,7 +5112,7 @@ msgid "Session"
 msgstr "Session"
 
 #: src/features/session-actions.tsx:44
-#: src/features/session-header.tsx:348
+#: src/features/session-header.tsx:349
 msgid "Session actions"
 msgstr "Session actions"
 
@@ -5164,8 +5164,8 @@ msgstr "Session id"
 msgid "Session ID, tmux, transcript file and capabilities"
 msgstr "Session ID, tmux, transcript file and capabilities"
 
-#: src/features/session-header.tsx:277
-#: src/features/session-header.tsx:302
+#: src/features/session-header.tsx:278
+#: src/features/session-header.tsx:303
 #: src/features/session-info.tsx:295
 msgid "Session info"
 msgstr "Session info"
@@ -5321,7 +5321,7 @@ msgstr "Solution doc"
 msgid "Some numbers are missing: {missing}"
 msgstr "Some numbers are missing: {missing}"
 
-#: src/features/session-composer.tsx:351
+#: src/features/session-composer.tsx:353
 #: src/features/session-detail-parts.tsx:118
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "Someone just used the desk; sending in {retryIn}s…"
@@ -5703,7 +5703,7 @@ msgstr "Text caret"
 msgid "The agent asks:"
 msgstr "The agent asks:"
 
-#: src/features/console-sessions.tsx:158
+#: src/features/console-sessions.tsx:159
 msgid "The agent is asking for a confirmation: answer it with the keys above."
 msgstr "The agent is asking for a confirmation: answer it with the keys above."
 
@@ -5837,7 +5837,7 @@ msgstr "This conversation is read-only."
 msgid "This device"
 msgstr "This device"
 
-#: src/features/console-sessions.tsx:154
+#: src/features/console-sessions.tsx:155
 #: src/features/ticket-proposals.tsx:291
 #: src/features/ticket-reply.tsx:245
 msgid "This device is not approved yet (Settings › Device access)."
@@ -6047,7 +6047,7 @@ msgstr "Title source"
 msgid "Title unlocked; auto-titling will resume."
 msgstr "Title unlocked; auto-titling will resume."
 
-#: src/features/session-composer.tsx:33
+#: src/features/session-composer.tsx:34
 msgid "tmux blocked keyboard input because its client is read-only. If your message is already in the terminal input, check it before retrying."
 msgstr "tmux blocked keyboard input because its client is read-only. If your message is already in the terminal input, check it before retrying."
 
@@ -6149,7 +6149,7 @@ msgstr "Turn finished: review before sending"
 msgid "Turn interrupted"
 msgstr "Turn interrupted"
 
-#: src/features/console-sessions.tsx:201
+#: src/features/console-sessions.tsx:202
 msgid "Turn message into ticket"
 msgstr "Turn message into ticket"
 
@@ -6361,7 +6361,7 @@ msgstr "VS Code window focused"
 msgid "vscode-links is not installed on the host."
 msgstr "vscode-links is not installed on the host."
 
-#: src/features/session-composer.tsx:254
+#: src/features/session-composer.tsx:256
 #: src/features/session-delivery-options.tsx:30
 #: src/features/session-delivery-options.tsx:72
 msgid "Wait for my confirmation"

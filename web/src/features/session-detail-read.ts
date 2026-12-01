@@ -18,11 +18,17 @@ export const detailKey = (id: string) => ['remote', 'session', id] as const
 export async function readDetail(client: QueryClient, id: string) {
   const key = detailKey(id)
   const outboxReadStartedAt = Date.now()
-  const reply = (await hostRead(
+  let reply = (await hostRead(
     'session',
     pollArgs(id, client.getQueryData<Detail>(key)),
   )) as Detail
-  const have = client.getQueryData<Detail>(key)
+  let have = client.getQueryData<Detail>(key)
+  // A session URL outlives its chats (/new, /clear, restart): the cursor of
+  // the previous chat means nothing in the next one, so read it whole.
+  if (have?.chat_id && reply.chat_id && have.chat_id !== reply.chat_id) {
+    reply = (await hostRead('session', pollArgs(id, undefined))) as Detail
+    have = undefined
+  }
   traceSessionSync(have, reply, id)
   return mergeReply(have, { ...reply, outboxReadStartedAt })
 }

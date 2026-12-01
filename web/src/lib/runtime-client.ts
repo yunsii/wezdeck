@@ -27,6 +27,7 @@ import type {
   WslBridgeStatus,
   WakatimeStatus,
 } from './runtime-contract'
+import { mapSessionIds } from './session-ids'
 
 const DEFAULT_RUNTIME_URL = 'http://127.0.0.1:35791'
 
@@ -325,6 +326,13 @@ export async function getCollab<TCommand extends CollabCommand>(
 export async function hostRead(
   action: HostReadAction,
   args: Record<string, unknown> = {},
+): Promise<unknown> {
+  return mapSessionIds(action, args, await hostReadRaw(action, args))
+}
+
+async function hostReadRaw(
+  action: HostReadAction,
+  args: Record<string, unknown>,
 ): Promise<unknown> {
   if (
     (action === 'session.new.job' && sessionNewViaRemote) ||

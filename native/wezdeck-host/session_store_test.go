@@ -17,6 +17,9 @@ func TestBindChatRules(t *testing.T) {
 		t.Fatalf("unbound pane: %+v", first)
 	}
 	sid := first.Session
+	if sid != "c1" {
+		t.Fatalf("session named after its first chat: %s", sid)
+	}
 	steps := []struct {
 		name    string
 		obs     chatObservation
@@ -140,4 +143,48 @@ func join(xs []string) string {
 		out += x
 	}
 	return out
+}
+
+// Version-1 stores used random ids; they are renamed after the first chat
+// once, unless that name is taken.
+func TestRekeySessionsByFirstChat(t *testing.T) {
+	s := newSessionStore()
+	s.Version = 1
+	s.Sessions["s_random1"] = &wdSession{ID: "s_random1", Chats: []wdChat{{AgentID: "023a0e62"}, {AgentID: "ed19c73e"}}}
+	s.Sessions["s_random2"] = &wdSession{ID: "s_random2", Chats: []wdChat{{AgentID: "taken"}}}
+	s.Sessions["taken"] = &wdSession{ID: "taken", Chats: []wdChat{{AgentID: "other"}}}
+	s.ByAgent = map[string]string{"023a0e62": "s_random1", "ed19c73e": "s_random1", "taken": "s_random2", "other": "taken"}
+	rekeySessionsByFirstChat(s)
+	if ws := s.Sessions["023a0e62"]; ws == nil || ws.ID != "023a0e62" || s.ByAgent["ed19c73e"] != "023a0e62" {
+		t.Fatalf("not renamed: %v", s.ByAgent)
+	}
+	if s.Sessions["s_random1"] != nil || s.Sessions["s_random2"] == nil || s.ByAgent["taken"] != "s_random2" {
+		t.Fatalf("collision handling: %v", s.ByAgent)
+	}
+}
+
+// /resume of an earlier chat in the pane makes it current again; history
+// keeps its order, and the next new chat is current as the newest.
+func TestBindChatResumedEarlierChatIsCurrent(t *testing.T) {
+	s := newSessionStore()
+	sid := bindChat(s, chatObservation{AgentID: "a", Pane: paneA, Worktree: "/wt/a"}, 1).Session
+	bindChat(s, chatObservation{AgentID: "b", Prev: "a", Pane: paneA, Worktree: "/wt/a"}, 2)
+	if res := bindChat(s, chatObservation{AgentID: "a", Pane: paneA, Worktree: "/wt/a"}, 3); res.Outcome != "resumed" {
+		t.Fatalf("resume: %+v", res)
+	}
+	ws := s.Sessions[sid]
+	if ws.current().AgentID != "a" || ws.Chats[0].AgentID != "a" || ws.Chats[1].AgentID != "b" {
+		t.Fatalf("current %s chats %+v", ws.current().AgentID, ws.Chats)
+	}
+	if res := bindChat(s, chatObservation{AgentID: "a", Pane: paneA, Worktree: "/wt/a"}, 4); res.Outcome != "" {
+		t.Fatalf("steady: %+v", res)
+	}
+	bindChat(s, chatObservation{AgentID: "c", Prev: "a", Pane: paneA, Worktree: "/wt/a"}, 5)
+	if ws.current().AgentID != "c" || ws.Current != "" {
+		t.Fatalf("new chat not current: %s %q", ws.current().AgentID, ws.Current)
+	}
+	// A saved-history lookup (no pane) never moves the current chat.
+	if res := bindChat(s, chatObservation{AgentID: "a"}, 6); res.Outcome != "" || ws.current().AgentID != "c" {
+		t.Fatalf("paneless lookup moved current: %+v", res)
+	}
 }

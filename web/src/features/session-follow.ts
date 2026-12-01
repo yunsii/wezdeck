@@ -249,3 +249,19 @@ export function useFollowSessionRedirect() {
     void go(hit.from, hit.to, 'list-redirect')
   }, [id, redirects, list, go])
 }
+
+/**
+ * Detail poll: follows replaced_by, and moves a legacy agent-id URL to its
+ * WezDeck session's URL (session-ids.ts).
+ */
+export function useFollowSessionDetail(
+  routeId: string,
+  data?: { id?: string; replaced_by?: string; wd_session?: string },
+) {
+  useFollowReplacement(
+    data?.replaced_by ??
+      (data?.wd_session && data.id && data.id !== routeId
+        ? data.id
+        : undefined),
+  )
+}

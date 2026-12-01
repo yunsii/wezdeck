@@ -59,7 +59,7 @@ msgstr "{by} 提议拆出一张单"
 msgid "{count} background still running"
 msgstr "后台 {count} 个仍在运行"
 
-#: src/features/console-sessions.tsx:282
+#: src/features/console-sessions.tsx:283
 #: src/features/message-composer.tsx:159
 #: src/features/message-composer.tsx:190
 msgid "{count} images"
@@ -1427,7 +1427,7 @@ msgstr "会话视图"
 
 #: src/features/doc-code-block.tsx:103
 #: src/features/sent-history-row.tsx:219
-#: src/features/session-composer.tsx:63
+#: src/features/session-composer.tsx:64
 #: src/features/session-info-actions.tsx:121
 #: src/features/session-permission.tsx:346
 #: src/features/ticket-info.tsx:154
@@ -1469,7 +1469,7 @@ msgstr "已复制：{shown}"
 #: src/features/host-file-sheet.tsx:127
 #: src/features/inspector.tsx:87
 #: src/features/sent-history-row.tsx:219
-#: src/features/session-composer.tsx:63
+#: src/features/session-composer.tsx:64
 #: src/features/session-permission.tsx:138
 #: src/features/session-permission.tsx:383
 #: src/features/session-permission.tsx:424
@@ -1489,7 +1489,7 @@ msgstr "复制命令"
 msgid "Copy document"
 msgstr "复制文档"
 
-#: src/features/session-composer.tsx:55
+#: src/features/session-composer.tsx:56
 msgid "Copy error"
 msgstr "复制错误信息"
 
@@ -1938,7 +1938,7 @@ msgid "Disconnecting…"
 msgstr "正在断开…"
 
 #: src/features/sent-history-row.tsx:232
-#: src/features/session-composer.tsx:245
+#: src/features/session-composer.tsx:247
 msgid "Dismiss"
 msgstr "忽略"
 
@@ -2857,7 +2857,7 @@ msgstr "加载更早（还有 {start} 条）"
 msgid "Load more"
 msgstr "加载更多"
 
-#: src/features/console-sessions.tsx:244
+#: src/features/console-sessions.tsx:245
 msgid "Loaded back into input"
 msgstr "已回填到输入框"
 
@@ -2915,7 +2915,7 @@ msgstr "正在加载 WSL 任务…"
 #: src/features/session-global-search-preview.tsx:28
 #: src/features/session-global-search-results.tsx:61
 #: src/features/session-global-search-results.tsx:118
-#: src/features/session-header.tsx:291
+#: src/features/session-header.tsx:292
 #: src/features/session-skeleton.tsx:20
 #: src/features/session-skills.tsx:306
 #: src/features/session-worktree-manager.tsx:382
@@ -3066,7 +3066,7 @@ msgstr "引用本仓未结工单"
 msgid "Merge"
 msgstr "合并分支"
 
-#: src/features/session-composer.tsx:262
+#: src/features/session-composer.tsx:264
 msgid "Message"
 msgstr "发消息"
 
@@ -3080,7 +3080,7 @@ msgstr "消息操作"
 msgid "Message the ticket manager (Ctrl+Enter to send)…"
 msgstr "给工单管理者发消息（Ctrl+Enter 发送）…"
 
-#: src/features/session-composer.tsx:261
+#: src/features/session-composer.tsx:263
 msgid "Message to the agent"
 msgstr "发给 Agent 的消息"
 
@@ -3752,7 +3752,7 @@ msgstr "打开仓库外链（快捷键：l）"
 msgid "Open session"
 msgstr "打开会话"
 
-#: src/features/session-composer.tsx:367
+#: src/features/session-composer.tsx:369
 #: src/features/session-detail-notices.tsx:71
 #: src/features/session-detail-parts.tsx:134
 msgid "Open settings"
@@ -4410,12 +4410,12 @@ msgid "Repo filter"
 msgstr "仓库筛选"
 
 #: src/features/composer-suggest-list.tsx:39
-#: src/features/session-header.tsx:324
+#: src/features/session-header.tsx:325
 #: src/features/session-tickets.tsx:218
 msgid "Repo tickets"
 msgstr "本仓工单"
 
-#: src/features/session-header.tsx:325
+#: src/features/session-header.tsx:326
 msgid "Repo tickets (t)"
 msgstr "本仓工单 (t)"
 
@@ -4593,7 +4593,7 @@ msgstr "正在重启"
 msgid "Restarting WSL"
 msgstr "重启 WSL"
 
-#: src/features/console-sessions.tsx:152
+#: src/features/console-sessions.tsx:153
 #: src/features/session-chat-badges.tsx:49
 msgid "Restarting…"
 msgstr "正在重启…"
@@ -5017,7 +5017,7 @@ msgstr "发送"
 msgid "Send (also on a touch screen, where Enter is a new line)"
 msgstr "发送（触屏上回车是换行，这个键也能发送）"
 
-#: src/features/session-composer.tsx:253
+#: src/features/session-composer.tsx:255
 msgid "Send after this turn"
 msgstr "本轮完成后发送"
 
@@ -5112,7 +5112,7 @@ msgid "Session"
 msgstr "会话"
 
 #: src/features/session-actions.tsx:44
-#: src/features/session-header.tsx:348
+#: src/features/session-header.tsx:349
 msgid "Session actions"
 msgstr "会话操作"
 
@@ -5164,8 +5164,8 @@ msgstr "会话 ID"
 msgid "Session ID, tmux, transcript file and capabilities"
 msgstr "会话 ID、tmux、记录文件与能力"
 
-#: src/features/session-header.tsx:277
-#: src/features/session-header.tsx:302
+#: src/features/session-header.tsx:278
+#: src/features/session-header.tsx:303
 #: src/features/session-info.tsx:295
 msgid "Session info"
 msgstr "会话信息"
@@ -5321,7 +5321,7 @@ msgstr "方案文档"
 msgid "Some numbers are missing: {missing}"
 msgstr "部分数据没拿到：{missing}"
 
-#: src/features/session-composer.tsx:351
+#: src/features/session-composer.tsx:353
 #: src/features/session-detail-parts.tsx:118
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "终端刚有输入，{retryIn} 秒后自动重发…"
@@ -5703,7 +5703,7 @@ msgstr "输入光标"
 msgid "The agent asks:"
 msgstr "Agent 在问："
 
-#: src/features/console-sessions.tsx:158
+#: src/features/console-sessions.tsx:159
 msgid "The agent is asking for a confirmation: answer it with the keys above."
 msgstr "Agent 正在等你确认，先用上面的按键回答。"
 
@@ -5837,7 +5837,7 @@ msgstr "此会话仅供查看。"
 msgid "This device"
 msgstr "当前设备"
 
-#: src/features/console-sessions.tsx:154
+#: src/features/console-sessions.tsx:155
 #: src/features/ticket-proposals.tsx:291
 #: src/features/ticket-reply.tsx:245
 msgid "This device is not approved yet (Settings › Device access)."
@@ -6047,7 +6047,7 @@ msgstr "标题来源"
 msgid "Title unlocked; auto-titling will resume."
 msgstr "已解除锁定，后续将恢复自动更新标题。"
 
-#: src/features/session-composer.tsx:33
+#: src/features/session-composer.tsx:34
 msgid "tmux blocked keyboard input because its client is read-only. If your message is already in the terminal input, check it before retrying."
 msgstr "tmux 客户端处于只读模式，提交按键被拒绝。重试前请检查终端输入框是否已粘贴这条消息。"
 
@@ -6149,7 +6149,7 @@ msgstr "本轮已完成，请确认后发送"
 msgid "Turn interrupted"
 msgstr "已中断"
 
-#: src/features/console-sessions.tsx:201
+#: src/features/console-sessions.tsx:202
 msgid "Turn message into ticket"
 msgstr "将消息转为工单"
 
@@ -6361,7 +6361,7 @@ msgstr "已切到 VS Code 窗口"
 msgid "vscode-links is not installed on the host."
 msgstr "主机尚未安装 vscode-links。"
 
-#: src/features/session-composer.tsx:254
+#: src/features/session-composer.tsx:256
 #: src/features/session-delivery-options.tsx:30
 #: src/features/session-delivery-options.tsx:72
 msgid "Wait for my confirmation"

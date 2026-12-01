@@ -67,8 +67,15 @@ func runWrite(action string, args json.RawMessage, via, device string, logf func
 	return result, actionErr
 }
 
+// runWriteAction: the RPC boundary for writes; a session id means its
+// current chat (callWithSession).
 func runWriteAction(action string, args json.RawMessage, via, device string, logf func(event, format string, args ...any)) (any, error) {
-	args = resolveWDSessionArgs(args)
+	return callWithSession(args, func(a json.RawMessage) (any, error) {
+		return runResolvedWriteAction(action, a, via, device, logf)
+	})
+}
+
+func runResolvedWriteAction(action string, args json.RawMessage, via, device string, logf func(event, format string, args ...any)) (any, error) {
 	var meta struct {
 		ClientOp string `json:"client_op"`
 	}

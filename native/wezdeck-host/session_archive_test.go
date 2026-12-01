@@ -511,14 +511,15 @@ func TestFreshCodexKeepsPinOnSession(t *testing.T) {
 	if sid == "" || currentSessionStore().ByAgent[old] != sid {
 		t.Fatalf("old and new chats should share one session: %v", currentSessionStore().ByAgent)
 	}
-	detail, err = sessionDetail(json.RawMessage(`{"id":"` + sid + `"}`))
+	// as the RPC boundary does for the Web (serve.go / readRPC)
+	detail, err = sessionDetail(resolveWDSessionArgs(json.RawMessage(`{"id":"` + sid + `"}`)))
 	if err != nil || detail.(map[string]any)["id"] != real || detail.(map[string]any)["wd_session"] != sid {
 		t.Fatalf("session id should open the current chat: %v, %v", detail, err)
 	}
 	if chats, _ := detail.(map[string]any)["chats"].([]map[string]any); len(chats) != 2 || chats[1]["current"] != true {
 		t.Fatalf("chats: %v", detail.(map[string]any)["chats"])
 	}
-	earlier := json.RawMessage(`{"id":"` + sid + `","chat":"` + old + `"}`)
+	earlier := resolveWDSessionArgs(json.RawMessage(`{"id":"` + sid + `","chat":"` + old + `"}`))
 	detail, err = sessionDetail(earlier)
 	if err != nil || detail.(map[string]any)["read_only"] != true || detail.(map[string]any)["id"] != old {
 		t.Fatalf("earlier chat should open read-only: %v, %v", detail, err)

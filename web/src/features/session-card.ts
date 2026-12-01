@@ -5,7 +5,11 @@
 import type { BgTask } from './session-background'
 
 export type SessionCard = {
+  /** WezDeck session id (`s_…`) once hostRead mapped it; else the agent id */
   id: string
+  /** the session's current chat: the agent's own session id */
+  chat_id?: string
+  wd_session?: string
   pinned_at?: number
   tags?: string[]
   follow_up?: string

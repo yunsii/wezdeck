@@ -274,6 +274,7 @@ export function SessionHeader({
             aria-haspopup="dialog"
             data-testid="session-title"
             data-session-id={data?.id}
+            data-chat-id={data?.chat_id ?? data?.id}
             title={t`Session info`}
             className="flex min-w-0 items-center gap-2 text-left text-title leading-tight font-semibold"
           >

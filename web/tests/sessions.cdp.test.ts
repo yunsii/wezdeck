@@ -361,13 +361,21 @@ async function followsNewSession(
       ],
     }),
   )
-  await page.waitForURL('**/console/sessions/demo-next', { timeout: 20_000 })
-  expect(await page.getByText('这个窗格已切换会话，已跟过去').count()).toBe(0)
+  // /new starts the next chat of the same session (docs/session-identity.md):
+  // the URL and the session stay, the page shows the new chat.
   await expect
-    .poll(() =>
-      page.getByTestId('session-title').getAttribute('data-session-id'),
+    .poll(
+      () => page.getByTestId('session-title').getAttribute('data-chat-id'),
+      { timeout: 20_000 },
     )
     .toBe('demo-next')
+  expect(new URL(page.url()).pathname).toMatch(
+    /\/console\/sessions\/demo-session$/,
+  )
+  expect(
+    await page.getByTestId('session-title').getAttribute('data-session-id'),
+  ).toBe('demo-session')
+  expect(await page.getByText('这个窗格已切换会话，已跟过去').count()).toBe(0)
 }
 
 /**

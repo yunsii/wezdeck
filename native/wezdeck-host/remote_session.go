@@ -547,7 +547,6 @@ func sessionDetailFor(args json.RawMessage, includeArchived bool) (any, error) {
 
 func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing *rpcTiming) (any, error) {
 	var a sessionArgs
-	args = resolveWDSessionArgs(args)
 	if json.Unmarshal(args, &a) != nil || !sessionIDPattern.MatchString(a.ID) {
 		return nil, errors.New("invalid session id")
 	}

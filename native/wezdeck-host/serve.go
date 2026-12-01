@@ -135,7 +135,11 @@ func dispatch(req request) response {
 	case "remote.sessions":
 		res.Result, err = listSessionsWithTiming(true, &timing)
 	case "remote.session":
-		res.Result, err = sessionDetailWithTiming(req.Payload, true, &timing)
+		// the RPC boundary: a WezDeck session id means its current chat
+		// (internal callers pass the chat they mean and skip this)
+		res.Result, err = callWithSession(req.Payload, func(a json.RawMessage) (any, error) {
+			return sessionDetailWithTiming(a, true, &timing)
+		})
 	case "remote.write.status":
 		res.Result, err = readWriteReceipt("local", req.Payload)
 	case "remote.windows", "remote.upload.get", "remote.sent.list",

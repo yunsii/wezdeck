@@ -114,19 +114,23 @@ func TestLegacySavedStateImport(t *testing.T) {
 	}
 }
 
-// Every RPC takes a WezDeck session id where it takes an agent id.
+// Every RPC takes a WezDeck session (named after its first chat) where it
+// takes an agent id.
 func TestResolveWDSessionArgs(t *testing.T) {
 	useTempSessionStore(t)
 	bindLiveChats([]chatObservation{{AgentID: "c1", Pane: paneA, Worktree: "/wt/a"}})
 	bindLiveChats([]chatObservation{{AgentID: "c2", Prev: "c1", Pane: paneA, Worktree: "/wt/a"}})
 	sid := currentSessionStore().ByAgent["c2"]
+	if sid != "c1" {
+		t.Fatalf("session named after its first chat: %s", sid)
+	}
 	cases := map[string]string{
-		`{"id":"` + sid + `","text":"hi"}`:      `"id":"c2"`,
-		`{"session_id":"` + sid + `"}`:          `"session_id":"c2"`,
-		`{"id":"` + sid + `","chat":"c1"}`:      `"id":"c1"`,
-		`{"id":"` + sid + `","chat":"foreign"}`: `"id":"c2"`,
-		`{"id":"c1"}`:                           `"id":"c1"`,
-		`{"id":"s_unknown"}`:                    `"id":"s_unknown"`,
+		`{"id":"c1","text":"hi"}`:      `"id":"c2"`,
+		`{"session_id":"c1"}`:          `"session_id":"c2"`,
+		`{"id":"c1","chat":"c1"}`:      `"id":"c1"`,
+		`{"id":"c1","chat":"foreign"}`: `"id":"c2"`,
+		`{"id":"c2"}`:                  `"id":"c2"`,
+		`{"id":"unknown"}`:             `"id":"unknown"`,
 	}
 	for in, want := range cases {
 		if out := string(resolveWDSessionArgs(json.RawMessage(in))); !strings.Contains(out, want) {

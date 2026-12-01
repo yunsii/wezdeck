@@ -19,6 +19,7 @@ import { useSessionInterruptKey } from './session-interrupt-key'
 import { MessageComposer, useRichDraft } from './message-composer'
 import type { Outgoing } from './message-composer'
 import { ComposerTools } from './session-composer-tools'
+import { adoptChatDraft } from '#/lib/session-ids'
 
 export type { Outgoing }
 
@@ -101,6 +102,7 @@ export function useComposer({
       // The selection remains active for this page.
     }
   }
+  adoptChatDraft(id, draftKey)
   const draft = useRichDraft({
     metricsScope: 'session',
     storageKey: draftKey(id),

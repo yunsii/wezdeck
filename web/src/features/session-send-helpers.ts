@@ -10,6 +10,7 @@ import type { Pending } from './chat-thread'
 import type { SentRecord } from './sent-history'
 import type { Detail } from './session-detail-types'
 import type { SessionsReply } from './session-delete-state'
+import { isWDSessionId, sessionIdFor } from '#/lib/session-ids'
 
 /**
  * Merge local optimistic bubbles (sending / just-sent) with host-persisted
@@ -124,10 +125,14 @@ export async function followSessionReply(
     reply &&
     typeof reply === 'object' &&
     'session_id' in reply &&
-    typeof reply.session_id === 'string' &&
-    reply.session_id !== target
+    typeof reply.session_id === 'string'
   ) {
-    await follow(target, reply.session_id)
+    const next = sessionIdFor(reply.session_id)
+    if (next === target) return
+    // A session URL stays put while its chat changes (session-ids.ts); an
+    // agent id the list has not mapped yet is that session's next chat.
+    if (isWDSessionId(target) && !isWDSessionId(next)) return
+    await follow(target, next)
   }
 }
 

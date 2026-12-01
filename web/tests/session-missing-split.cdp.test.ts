@@ -212,9 +212,16 @@ describe.runIf(attention)('Wide split: missing session does not loop', () => {
         ],
       }),
     )
-    await page.waitForURL('**/console/sessions/fresh-real', { timeout: 20_000 })
+    // The real id is the next chat of the pane's session
+    // (docs/session-identity.md): the page lands on that session, showing it.
+    const title = page.getByTestId('session-title')
+    await expect
+      .poll(() => title.getAttribute('data-chat-id'), { timeout: 20_000 })
+      .toBe('fresh-real')
+    const session = await title.getAttribute('data-session-id')
+    expect(new URL(page.url()).pathname).toBe(`/zh/console/sessions/${session}`)
     await page
-      .locator('[data-session="fresh-real"][aria-current=page]')
+      .locator(`[data-session="${session}"][aria-current=page]`)
       .waitFor()
     await context.close()
   }, 45_000)

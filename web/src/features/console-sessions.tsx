@@ -24,7 +24,8 @@ import { HostFileProvider } from './host-file-sheet'
 import { ComposerBox, useComposer } from './session-composer'
 import type { Composer, Outgoing } from './session-composer'
 import { hasPromptPanel } from './session-elicitation'
-import { useFollowReplacement, useSessionWrites } from './session-send'
+import { useFollowSessionDetail } from './session-follow'
+import { useSessionWrites } from './session-send'
 import { useLeaveMissingSession } from './session-missing-leave'
 import { OutboxNotice, useSentHistoryControl } from './sent-history'
 import { QuickTicketSheet } from './ticket-quick-form'
@@ -306,7 +307,7 @@ export function SessionDetail({ id }: { id: string }) {
     resolvePrompt,
     dismiss,
   } = writes
-  useFollowReplacement(data?.replaced_by)
+  useFollowSessionDetail(id, data)
   const end = useRef<HTMLDivElement>(null)
   const messages: Array<Message> = data?.messages ?? []
   const busy = Boolean(data && isBusy(data))

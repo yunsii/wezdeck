@@ -467,6 +467,8 @@ describe.runIf(attention && devicesFile && stack)(
       await expect.poll(handoffCalls, { timeout: 10_000 }).toHaveLength(1)
       expect(handoffCalls()[0]).toContain('--empty')
       expect(handoffCalls()[0]).toContain('--to grok')
+      // The handoff job names a pending id the host has not bound yet; the
+      // page opens it (it joins the pane's session once listed).
       await page.waitForURL(
         '**/console/sessions/pending-00000000-0000-4000-8000-000000000003',
         { timeout: 20_000 },
@@ -499,9 +501,7 @@ describe.runIf(attention && devicesFile && stack)(
           recent: [{ ...entry(), archived_ts: Date.now(), cleared_to: NEW_ID }],
         }),
       )
-      await page.waitForURL(`**/console/sessions/${NEW_ID}`, {
-        timeout: 5_000,
-      })
+      await expectChat(page, NEW_ID, 5_000)
       expect(await finishSessionLifecycleFrames(page)).toEqual([])
       // Codex / Grok cannot name their own fresh id at startup. The host
       // gives the empty pane a pending id, then follows the first prompt's id.
@@ -514,10 +514,11 @@ describe.runIf(attention && devicesFile && stack)(
         }),
       )
       await page.goto(`${base}/zh/console/sessions/restart-s1`)
-      await page.waitForURL(`**/console/sessions/${pending}`, {
-        timeout: 20_000,
-      })
+      await expectChat(page, pending)
       await page.getByTestId('session-header').waitFor()
+      // The route never moves now, so the page's first load is not a
+      // follow: measure the pending → real transition from a listed row.
+      await page.locator('[data-session][aria-current=page]').waitFor()
       await startSessionLifecycleFrames(page)
       writeFileSync(
         attention,
@@ -528,9 +529,7 @@ describe.runIf(attention && devicesFile && stack)(
           recent: [{ ...entry(), status: 'idle', cleared_to: pending }],
         }),
       )
-      await page.waitForURL('**/console/sessions/codex-real', {
-        timeout: 20_000,
-      })
+      await expectChat(page, 'codex-real')
       await page.getByTestId('session-header').waitFor()
       expect(await finishSessionLifecycleFrames(page, true)).toEqual([])
       expect(dialogs).toBe(0)
@@ -538,3 +537,19 @@ describe.runIf(attention && devicesFile && stack)(
     }, 90_000)
   },
 )
+
+/**
+ * A restart, /new or pending → real id is the next chat of the same session
+ * (docs/session-identity.md): wait for the page to show that chat, on its
+ * session's URL.
+ */
+async function expectChat(page: Page, chat: string, timeout = 20_000) {
+  const title = page.getByTestId('session-title')
+  await expect
+    .poll(() => title.getAttribute('data-chat-id'), { timeout })
+    .toBe(chat)
+  const session = await title.getAttribute('data-session-id')
+  expect(new URL(page.url()).pathname).toMatch(
+    new RegExp(`/console/sessions/${session}$`),
+  )
+}
