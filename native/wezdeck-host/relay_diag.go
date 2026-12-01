@@ -273,24 +273,12 @@ func diagSubmit(args json.RawMessage, cid string, r *relay) (any, error) {
 	var a struct {
 		ID     string `json:"id"`
 		Client string `json:"client"`
-		// Phone: the page id's old name (until 2026-11-24). A page still
-		// open from an older build answers with it — the release's own
-		// reload asks those pages — so it is taken, with a warning row;
-		// remove once diag_legacy_field stops appearing in relay.log
-		// (docs/diagnostics.md open questions).
-		Phone string `json:"phone"`
-		Seq   int    `json:"seq"`
-		Total int    `json:"total"`
-		Data  string `json:"data"`
+		Seq    int    `json:"seq"`
+		Total  int    `json:"total"`
+		Data   string `json:"data"`
 	}
 	if json.Unmarshal(args, &a) != nil {
 		return nil, errors.New("bad diagnostics chunk")
-	}
-	if a.Client == "" && a.Phone != "" {
-		if a.Seq == 0 {
-			r.logf("diag_legacy_field", "id=%s field=phone want=client cid=%s", a.ID, cid)
-		}
-		a.Client = a.Phone
 	}
 	if !uploadIDPattern.MatchString(a.Client) {
 		return nil, errors.New("bad diagnostics chunk")

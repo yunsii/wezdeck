@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 	"time"
 )
@@ -85,47 +84,6 @@ func TestDiagRequestRoundTrip(t *testing.T) {
 	body, err := os.ReadFile(results[0].File)
 	if err != nil || string(body) != snap {
 		t.Fatalf("stored %q err=%v", body, err)
-	}
-}
-
-// A page still open from a build before the rename answers with "phone":
-// taken (the release's reload asks those pages), with a warning row naming
-// the old field.
-func TestDiagSubmitLegacyPhoneField(t *testing.T) {
-	t.Setenv("WEZDECK_REMOTE_UPLOADS", t.TempDir())
-	logFile, err := os.CreateTemp(t.TempDir(), "relay.log")
-	if err != nil {
-		t.Fatal(err)
-	}
-	diagMu.Lock()
-	diagRequests = map[string]*diagRequest{} // none left from another test
-	diagMu.Unlock()
-	r := &relay{log: logFile}
-	approveDiagClient(t, r, "cid-old")
-	r.touchClient("cid-old")
-	done := make(chan map[string]any)
-	go func() { done <- r.requestDiagnostics(5*time.Second, "test", nil) }()
-	var id string
-	for deadline := time.Now().Add(2 * time.Second); id == "" && time.Now().Before(deadline); {
-		diagMu.Lock()
-		for k := range diagRequests {
-			id = k
-		}
-		diagMu.Unlock()
-		time.Sleep(10 * time.Millisecond)
-	}
-	old, _ := json.Marshal(map[string]any{"id": id, "phone": "0123456789abcdef", "seq": 0, "total": 1, "data": "{}"})
-	if _, err := diagSubmit(old, "cid-old", r); err != nil {
-		t.Fatalf("an old page's answer must still be taken: %v", err)
-	}
-	out := <-done
-	if results := out["results"].([]diagResult); len(results) != 1 || results[0].Client != "01234567" {
-		t.Fatalf("got %+v", out)
-	}
-	logged, _ := os.ReadFile(logFile.Name())
-	if !strings.Contains(string(logged), "event=diag_legacy_field") ||
-		!strings.Contains(string(logged), "field=phone want=client") {
-		t.Fatalf("no legacy warning in %q", logged)
 	}
 }
 
