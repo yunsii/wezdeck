@@ -49,6 +49,30 @@ agents. It does not replace steps 2–4. Disabled profiles are checked for the
 unavailable label and debug entry; do not count them as successful live runs.
 Do not claim real-driver acceptance from the isolated gate alone.
 
+## Profile availability after debugging
+
+When a profile is marked unavailable, use **在此组新建会话** in the dedicated
+`Web 调试验收` group and select that profile explicitly. This sends
+`debug_unavailable:true` for that grouped launch only; ordinary new sessions
+still honor `disabled`. Use a unique, short prompt that asks for a fixed reply
+and forbids tools or file edits. A CLI login check, an old transcript, a
+created pane, or a queued message is not a live reply. Confirm that the new
+Web session shows the matching profile, the prompt was delivered, and this
+turn produced a non-error reply. Record the session link, result and time.
+
+Present that evidence and the proposed availability/note change to the user.
+After the user confirms the conclusion, the agent updates the profile through
+`agent.profile.settings` (Web 我的 › 智能体), then reads `agent.profiles` back and
+checks the ordinary new-session picker. Clear an obsolete failure note after
+a successful run; keep a current, concrete reason when leaving the profile
+disabled. Do not treat a request to test as approval to change status, and do
+not make the user perform the settings edit after they have confirmed it.
+If the settings changed while testing, recheck the new values before writing.
+
+Clean up only the test session and any undelivered test message. Before
+archiving a grouped session, verify which pane and worktree the archive will
+affect; leave it in place if that cannot be established safely.
+
 ## Observed 2026-11-29
 
 | Profile | Live creation and first reply | Fresh process / cleanup |
@@ -58,6 +82,12 @@ Do not claim real-driver acceptance from the isolated gate alone.
 | Claude Kimi | Initially failed `Not logged in`; passed after API-key approval | PID changed, direct UUID handoff; 158 frames without mismatch; Kimi reply and Web deletion passed |
 | Grok | Passed; first detail frame matched | PID changed, old → pending → real; final 55 frames without mismatch, reply and Web deletion passed |
 | Claude, Claude sub2api | Marked unavailable | No live prompt sent |
+
+On 2026-12-01, a new grouped Web session with the native `claude` profile
+answered `CLAUDE_LIVE_PROBE_OK` in 1 s using `claude-opus-5-5`. This supersedes
+the older native Claude unavailable observation; `claude_sub2api` remains
+untested here. The earlier read-only session's queued prompt was not delivered
+and was removed.
 
 Grok fresh initially fell back to an unrelated last-opened chat. An incomplete
 recent stub claimed its live pane before a valid Grok entry, then the Web page
