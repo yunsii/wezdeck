@@ -69,26 +69,36 @@ func agentProgramOf(family, exe string, argv []string) string {
 	return ""
 }
 
-var procBootTime = sync.OnceValue(func() time.Time {
-	raw, err := os.ReadFile("/proc/stat")
+// procUptime reads /proc/uptime (seconds since boot, on the clock that
+// /proc/<pid>/stat start times use).
+func procUptime() (time.Duration, bool) {
+	raw, err := os.ReadFile("/proc/uptime")
 	if err != nil {
-		return time.Time{}
+		return 0, false
 	}
-	for _, line := range strings.Split(string(raw), "\n") {
-		if rest, ok := strings.CutPrefix(line, "btime "); ok {
-			if sec, err := strconv.ParseInt(strings.TrimSpace(rest), 10, 64); err == nil {
-				return time.Unix(sec, 0)
-			}
-		}
+	fields := strings.Fields(string(raw))
+	if len(fields) == 0 {
+		return 0, false
 	}
-	return time.Time{}
-})
+	sec, err := strconv.ParseFloat(fields[0], 64)
+	if err != nil {
+		return 0, false
+	}
+	return time.Duration(sec * float64(time.Second)), true
+}
 
 // processStart reads /proc/<pid>/stat field 22 (start, in clock ticks since
-// boot; USER_HZ is 100 on Linux).
+// boot; USER_HZ is 100 on Linux) and dates it as now minus the process's age.
+// A boot time cached at relay start goes stale when the wall clock jumps
+// (WSL after the host sleeps): fresh processes then dated minutes too early,
+// looked older than their program file, and were restarted every minute.
 func processStart(pid int) (time.Time, bool) {
 	raw, err := os.ReadFile(fmt.Sprintf("/proc/%d/stat", pid))
-	if err != nil || procBootTime().IsZero() {
+	if err != nil {
+		return time.Time{}, false
+	}
+	uptime, ok := procUptime()
+	if !ok {
 		return time.Time{}, false
 	}
 	s := string(raw)
@@ -105,7 +115,11 @@ func processStart(pid int) (time.Time, bool) {
 	if err != nil {
 		return time.Time{}, false
 	}
-	return procBootTime().Add(time.Duration(ticks) * 10 * time.Millisecond), true
+	age := uptime - time.Duration(ticks)*10*time.Millisecond
+	if age < 0 {
+		age = 0
+	}
+	return time.Now().Add(-age), true
 }
 
 // findAgentProcess walks the pane's process tree for the family's agent.

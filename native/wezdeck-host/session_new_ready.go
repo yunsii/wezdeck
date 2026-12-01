@@ -125,6 +125,11 @@ func waitAgentReadyDetailed(socket, pane string, limit time.Duration) (agentRead
 			last, stable, tuiSince = "", time.Time{}, time.Time{}
 			continue
 		}
+		if kind := detectStartupBlocker(s); kind != "" {
+			info.Reason = kind
+			info.Duration = time.Since(started)
+			return info, errStartupBlocked
+		}
 		if kind, _ := detectWorkspaceTrustPrompt(s); kind != "" {
 			info.Reason = "trust_prompt"
 			info.Duration = time.Since(started)

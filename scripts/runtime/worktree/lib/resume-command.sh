@@ -257,6 +257,12 @@ resume_command_active_permission_profile() {
   local cwd="${2:-}"
   local permission=""
 
+  # session-restart.sh resuming the same conversation: keep the permission
+  # the pane ran with (`base` = no profile, the machine default).
+  if [[ -n "${WEZDECK_PANE_PERMISSION_PROFILE:-}" ]]; then
+    printf '%s\n' "$WEZDECK_PANE_PERMISSION_PROFILE"
+    return 0
+  fi
   if [[ -n "$cwd" ]]; then
     permission="$(resume_command_lookup_workspace_permission "$wezterm_repo" "$cwd" 2>/dev/null || true)"
   fi
@@ -316,7 +322,12 @@ resume_command_apply_permission_profile() {
     return 0
   fi
   local assignment=""
-  printf -v assignment 'MANAGED_AGENT_PERMISSION_PROFILE=%q' "$permission"
+  if [[ "$permission" == base ]]; then
+    # An explicit empty value: the launcher keeps it over shared.env.
+    assignment="MANAGED_AGENT_PERMISSION_PROFILE="
+  else
+    printf -v assignment 'MANAGED_AGENT_PERMISSION_PROFILE=%q' "$permission"
+  fi
   # The resolved command is passed as argv to primary-pane-wrapper.sh. Keep
   # `env` as the executable token; a bare VAR=value token would be mistaken
   # for the command name by the wrapper.

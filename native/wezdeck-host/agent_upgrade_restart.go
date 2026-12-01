@@ -142,8 +142,16 @@ func runAgentUpgrader(ctx context.Context) {
 		return res.(map[string]any)["sessions"].([]sessionCard), nil
 	}
 	restart := func(id string) error {
-		_, err := restartSession(json.RawMessage(fmt.Sprintf(`{"id":%q}`, id)))
-		return err
+		e, err := guardSession(id)
+		if err != nil {
+			return err
+		}
+		if _, err := restartSession(json.RawMessage(fmt.Sprintf(`{"id":%q}`, id))); err != nil {
+			return err
+		}
+		// a respawn that ends at a startup dialog or a closed pane is a
+		// failure: it holds the rollout and shows on the row
+		return waitRestartSettled(e.TmuxSocket, e.TmuxPane, restartSettleWindow)
 	}
 	for {
 		select {

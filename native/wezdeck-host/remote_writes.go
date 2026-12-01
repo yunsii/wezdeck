@@ -105,6 +105,9 @@ func sendToSessionWithMeta(args json.RawMessage, via, device, clientOp string) (
 	if e.WaitingKind != "" {
 		return nil, errors.New("the agent is asking for a confirmation; answer it with the keys first")
 	}
+	if err := refuseStartupBlocked(e, a.ID, "send"); err != nil {
+		return nil, err
+	}
 	trimmed := strings.TrimSpace(a.Text)
 	var sentID string
 	if !isSlashCommand(rawText) {
@@ -347,6 +350,9 @@ func keyToSessionWithOp(args json.RawMessage, clientOp string) (any, error) {
 	}
 	e, err := guardSession(a.ID)
 	if err != nil {
+		return nil, err
+	}
+	if err := refuseStartupBlocked(e, a.ID, "key"); err != nil {
 		return nil, err
 	}
 	if a.Key == "C-c" && a.Interrupt {

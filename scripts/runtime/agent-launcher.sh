@@ -154,6 +154,13 @@ log_resume_boot() {
   local name="$1"
   local permission_profile="${2:-base}"
   local permission_resolution="${3:-base}"
+  # The permission this agent actually runs with. A resume restart of the
+  # same conversation (session-restart.sh) keeps it instead of re-deriving it
+  # from the workspace map, which can differ from how the session started.
+  if [[ -n "${TMUX_PANE:-}" ]]; then
+    tmux set-option -p -t "$TMUX_PANE" @wezdeck_agent_permission_profile \
+      "$permission_profile" 2>/dev/null || true
+  fi
   if declare -F runtime_log_info >/dev/null 2>&1; then
     runtime_log_info primary_pane "agent resume boot" \
       "agent=$name" "mode=resume_attempt" \

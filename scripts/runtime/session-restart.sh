@@ -68,7 +68,59 @@ finish() {
 
 tmux select-pane -t "$pane" 2>/dev/null || true
 
+# The permission the pane's agent runs with: recorded by agent-launcher.sh,
+# else read from a Claude / Codex process's own arguments (panes launched
+# before the launcher recorded it). Empty when unknown.
+pane_permission_profile() {
+  local recorded root pid args
+  recorded="$(tmux show-options -p -v -q -t "$pane" @wezdeck_agent_permission_profile 2>/dev/null || true)"
+  if [[ -n "$recorded" ]]; then
+    printf '%s\n' "$recorded"
+    return 0
+  fi
+  root="$(tmux display-message -p -t "$pane" '#{pane_pid}' 2>/dev/null || true)"
+  [[ "$root" =~ ^[0-9]+$ ]] || return 0
+  local -a queue=("$root")
+  local i=0
+  while ((i < ${#queue[@]} && i < 64)); do
+    pid="${queue[i]}"
+    i=$((i + 1))
+    args="$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null || true)"
+    case "$agent" in
+      claude*)
+        if [[ "$args" == *"/claude/versions/"* || "$args" =~ (^|/)claude[[:space:]] ]]; then
+          if [[ "$args" == *"--permission-mode bypassPermissions"* || "$args" == *"--dangerously-skip-permissions"* ]]; then
+            printf 'full-access\n'
+          else
+            printf 'auto\n'
+          fi
+          return 0
+        fi
+        ;;
+      codex)
+        if [[ "$args" == *"/@openai/codex/"* || "$args" =~ (^|/)codex[[:space:]] ]]; then
+          if [[ "$args" =~ --profile[[:space:]]+(auto|full-access) ]]; then
+            printf '%s\n' "${BASH_REMATCH[1]}"
+          else
+            printf 'base\n'
+          fi
+          return 0
+        fi
+        ;;
+    esac
+    local children
+    children="$(cat "/proc/$pid/task/$pid/children" 2>/dev/null || true)"
+    for pid in $children; do queue+=("$pid"); done
+  done
+  return 0
+}
+
 if ((!fresh)); then
+  # Resuming the same conversation keeps its permission; the workspace map
+  # may name another one (a full-access map entry turned an auto session into
+  # one stopped at Claude's Bypass Permissions confirmation).
+  keep_permission="$(pane_permission_profile)"
+  fields+=("permission=${keep_permission:-unknown}")
   # A tracked Codex session may live in a window whose default profile changed.
   # Pin its actual agent before F5 resolves the primary resume command.
   primary_pane="$(tmux show-window-options -v -t "$window_id" @wezterm_window_primary_pane 2>/dev/null || true)"
@@ -78,7 +130,7 @@ if ((!fresh)); then
   if [[ "$agent" == codex && "$pane" == "$primary_pane" ]]; then
     tmux set-window-option -q -t "$window_id" @wezterm_window_agent_profile codex
   fi
-  out="$(bash "$SCRIPT_DIR/tmux-reset.sh" refresh-current-window \
+  out="$(WEZDECK_PANE_PERMISSION_PROFILE="$keep_permission" bash "$SCRIPT_DIR/tmux-reset.sh" refresh-current-window \
     --session-name "$session_name" --window-id "$window_id" --cwd "${cwd:-}" 2>/dev/null)" || true
   out="${out//$'\r'/}"
   attention_state_clear_restart_pending "${WEZDECK_RESTART_SESSION_ID:-}" 2>/dev/null || true
