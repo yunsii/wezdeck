@@ -39,7 +39,7 @@ func TestReadHostResourcesUsesExistingGuardSnapshots(t *testing.T) {
 		t.Fatalf("guest resource sample: %+v", got.Memory)
 	}
 	pressure := filepath.Join(root, "oom-guard", "status.json")
-	if err := os.WriteFile(pressure, []byte(`{"heartbeat_at_ms":456,"level":"crit","mem_used_pct":50,"swap_used_pct":95,"loadavg_1":17,"warn_pct":85,"crit_pct":93,"swap_warn_pct":70,"swap_crit_pct":90}`), 0600); err != nil {
+	if err := os.WriteFile(pressure, []byte(`{"heartbeat_at_ms":456,"level":"crit","mem_used_pct":50,"swap_used_pct":95,"loadavg_1":25,"warn_pct":85,"crit_pct":93,"swap_warn_pct":70,"swap_crit_pct":90}`), 0600); err != nil {
 		t.Fatal(err)
 	}
 	got = readHostResources()
@@ -62,7 +62,7 @@ func TestReadHostResourcesUsesFiveMinuteLoadForAlertLevel(t *testing.T) {
 	if got.Memory.LoadLevel != "ok" {
 		t.Fatalf("instant load spike triggered alert: %+v", got.Memory)
 	}
-	if err := os.WriteFile(path, []byte(`{"heartbeat_at_ms":456,"level":"ok","loadavg_1":12,"loadavg_5":9,"warn_pct":85,"crit_pct":93,"swap_warn_pct":70,"swap_crit_pct":90}`), 0600); err != nil {
+	if err := os.WriteFile(path, []byte(`{"heartbeat_at_ms":456,"level":"ok","loadavg_1":14,"loadavg_5":13,"warn_pct":85,"crit_pct":93,"swap_warn_pct":70,"swap_crit_pct":90}`), 0600); err != nil {
 		t.Fatal(err)
 	}
 	if got = readHostResources(); got.Memory.LoadLevel != "warn" {
