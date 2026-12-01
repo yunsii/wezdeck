@@ -85,6 +85,7 @@ Full rules live in the routed topic file.
 - Design proposal docs (RFC/ADR/方案): **design review** checklist in-process — not adversarial-review (docs skip), not a full brainstorm by default; brainstorm only when alternatives are still needed. Full rules in [validation.md](./validation.md) `Design proposal review`.
 - Rule promotion: when a constraint recurs or the user states a lasting rule, ask whether to elevate to profile / skill / script (with placement + tradeoffs); never silently rewrite profile.
 - Validation: self-verify with the lightest valid path; do not use the user as the primary tester; when a plan cannot self-validate, say why and propose an alternative.
+- E2E budget: browser / end-to-end tests guard hard cross-cutting cases only; a small core gate within 3–5 min plus scenarios picked per change; counts and time enforced by ratchets and a failing budget, not by doc; fix flakes at the cause. Full rules in [validation.md](./validation.md) `End-to-end test budget`.
 - Refactor: understand before restructuring; keep refactor and behavior change separate.
 - Implementation: prefer simple, explicit, observable, reversible; avoid speculative abstraction.
 - Automation: implement over instruct when consistency matters.

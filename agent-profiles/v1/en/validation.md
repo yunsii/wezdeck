@@ -21,7 +21,11 @@ triggers:
   - output parity
   - 性能优化
   - 产物一致
-tags: [quality, testing, escalation, evidence, adversarial-review, design-review, performance]
+  - e2e test budget
+  - browser tests
+  - 浏览器测试
+  - 测试耗时
+tags: [quality, testing, escalation, evidence, adversarial-review, design-review, performance, e2e-budget]
 ---
 
 # Validation
@@ -91,6 +95,16 @@ If no test exists, do not automatically stop. Choose one of these paths:
 - [validation-17] add the smallest focused test if the repo supports tests
 - [validation-18] run an equivalent script or command if a test would be disproportionate
 - [validation-19] document the exact unverified surface if neither is practical
+
+## End-to-end test budget
+
+End-to-end / browser tests are the slowest and flakiest layer. They exist for the hard cases only, and their size and time are budgeted like any other cost.
+
+- [validation-62] An E2E case guards a hard cross-cutting scenario only — a state machine, timing or geometry that spans modules, processes or the network and that no unit / integration test can hold. Everything else is a unit test. A new E2E case needs a stated reason: which hard case, why nothing cheaper holds it, what it costs in seconds.
+- [validation-63] Keep two tiers: a small **core gate** run on every full check, with a wall-time budget (default 3–5 min), and **scenario** cases selected per change (coverage mapping such as per-file `covers` globs). Agents verify a change with its selected scenarios plus the core gate — not the whole suite by habit.
+- [validation-64] Enforce the budget mechanically, not by doc: ratchet the counts (E2E files, cases, core size) in a pre-commit check, and fail the gate when the core run exceeds its time budget. Raising a limit is an explicit change in the same commit, with its reason in the body.
+- [validation-65] Fix flakiness at its cause, not with retries or longer timeouts: interact only after an explicit readiness signal (for example a hydration marker), reproduce with the environment kept and observability added, and compare against a baseline commit to separate pre-existing failures from regressions ([validation-20]). Retry automatically only for a named external flap (a network change), once.
+- [validation-66] When a long run shows no evidence of a problem in the change and the user is waiting, deliver and record the open items (with how to close them) instead of making the user wait. Never report green for what did not run; a shard or file that ran nothing is a failure.
 
 ## Failure Handling
 
