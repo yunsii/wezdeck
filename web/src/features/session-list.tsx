@@ -50,6 +50,7 @@ import {
 import { retainPendingRouteRow, useStableChatOrder } from './session-stable'
 import { useSessionPinRows } from './session-pin'
 import { useSessionListTrace } from './session-list-trace'
+import { useRevealSelectedRow } from './session-list-reveal'
 import {
   ForegroundSyncNotice,
   useForegroundSyncNotice,
@@ -330,6 +331,7 @@ export function SessionList({
   )
 
   useSessionListTrace(painted, selected)
+  useRevealSelectedRow(selected ?? '', painted)
 
   const visibleCreating = creatingJobs
 

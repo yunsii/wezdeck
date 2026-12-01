@@ -351,6 +351,52 @@ describe.runIf(attention)('Session keys on the phone', () => {
     await page.waitForURL(/\/console\/sessions\/nav-[ab]$/)
     await context.close()
   })
+  it('wide screen: opening a session scrolls its row into the list view', async () => {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 330 },
+      locale: 'zh-CN',
+    })
+    const page = await context.newPage()
+    await openList(page)
+    const column = page.locator('.vt-split-list')
+    await column.waitFor()
+    // the list scroller: the row's nearest scrollable ancestor
+    const placement = (id: string) =>
+      page.locator(`[data-session=${id}]`).evaluate((row) => {
+        let node = row.parentElement
+        while (
+          node &&
+          !(
+            node.scrollHeight > node.clientHeight &&
+            /auto|scroll/.test(getComputedStyle(node).overflowY)
+          )
+        )
+          node = node.parentElement
+        const box = node!.getBoundingClientRect()
+        const rect = row.getBoundingClientRect()
+        return {
+          inView: rect.top >= box.top && rect.bottom <= box.bottom + 1,
+          scrollTop: node!.scrollTop,
+        }
+      })
+    const ids = ['nav-a', 'nav-b', 'nav-c', 'nav-d']
+    const before = await Promise.all(ids.map(placement))
+    const target = ids.find((_, i) => !before[i].inView)
+    expect(target, 'a row starts below the short list').toBeTruthy()
+    const strip = page
+      .getByTestId('split-foot')
+      .getByTestId('session-status-strip')
+    const kind = { 'nav-c': 'running', 'nav-d': 'done' }[target!] ?? 'waiting'
+    // waiting has two rows: jump until the out-of-view one is open
+    for (let i = 0; i < 2 && !page.url().endsWith(`/${target}`); i++)
+      await strip.locator(`[data-status=${kind}]`).click()
+    await page.waitForURL(`**/console/sessions/${target}`)
+    // revealed by scrolling the list, not by the row being moved
+    await expect.poll(() => placement(target!).then((p) => p.inView)).toBe(true)
+    expect((await placement(target!)).scrollTop).toBeGreaterThan(0)
+    await context.close()
+  })
+
   it('wide screen: 会话 opens the last session again, else the top one', async () => {
     const context = await browser.newContext({
       viewport: { width: 1280, height: 800 },
