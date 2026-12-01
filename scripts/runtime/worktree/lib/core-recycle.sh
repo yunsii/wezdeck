@@ -82,7 +82,9 @@ wt_core_recycle_find_tmux_window() {
 wt_core_recycle_fresh_agent_pane() {
   local worktree_path="${1:?missing worktree path}" found="" session_name="" window_id=""
   local repo="${WEZDECK_REPO:-${WR_WEZDECK_REPO:-}}" reset_bin="" restart_bin=""
-  local pane_info="" pane="" role="" cmd="" reset_out="" session_id="" ec=0
+  local pane_info="" pane="" role="" cmd="" socket="" reset_out="" session_id="" ec=0
+
+  WT_RECYCLE_FRESH_AGENT_SELF_SKIPPED=0
 
   found="$(wt_core_recycle_find_tmux_window "$worktree_path" || true)"
   if [[ -z "$found" ]]; then
@@ -103,8 +105,15 @@ wt_core_recycle_fresh_agent_pane() {
     return 0
   fi
 
-  pane_info="$(tmux display-message -p -t "$window_id" '#{pane_id} #{@wezterm_pane_role} #{pane_current_command}' 2>/dev/null || true)"
-  read -r pane role cmd <<<"$pane_info"
+  pane_info="$(tmux display-message -p -t "$window_id" '#{pane_id} #{@wezterm_pane_role} #{pane_current_command} #{socket_path}' 2>/dev/null || true)"
+  read -r pane role cmd socket <<<"$pane_info"
+  if [[ -n "${TMUX_PANE:-}" && "$TMUX_PANE" == "$pane" && -n "${TMUX:-}" && "${TMUX%%,*}" == "$socket" ]]; then
+    WT_RECYCLE_FRESH_AGENT_SELF_SKIPPED=1
+    printf '  fresh-agent: skipped current pane; finish this conversation before starting a blank agent\n'
+    runtime_log_info task "recycle fresh-agent skipped current pane" "worktree=$worktree_path" \
+      "session_name=$session_name" "window_id=$window_id" "pane=$pane" || true
+    return 0
+  fi
   if [[ -f "$restart_bin" && ( "$role" == agent-cli:* || "$cmd" == claude* || "$cmd" == codex* || "$cmd" == grok* || "$cmd" == agy* ) ]]; then
     reset_out="$(bash "$restart_bin" --fresh --agent "${role#agent-cli:}" --pane "$pane" 2>/dev/null)" || ec=$?
     session_id="$(sed -n 's/^session_id=//p' <<<"$reset_out" | head -1)"
@@ -794,9 +803,12 @@ wt_core_recycle() {
     printf '  next task: %s\n' "$task_brief"
   fi
   if [[ "$fresh_agent" == "1" ]]; then
-    # Last step: may kill this process if recycle ran inside the target pane.
     wt_core_recycle_fresh_agent_pane "$WT_WORKTREE_PATH"
-    printf '  next: blank agent session (no Ctrl+Shift+n needed)\n'
+    if [[ "${WT_RECYCLE_FRESH_AGENT_SELF_SKIPPED:-0}" == "1" ]]; then
+      printf '  next: current agent can report results; start a fresh agent after this turn\n'
+    else
+      printf '  next: blank agent session (no Ctrl+Shift+n needed)\n'
+    fi
   else
     printf '  next: ready for the next task (project init left to the follow-up task)\n'
   fi

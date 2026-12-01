@@ -36,6 +36,24 @@ source "$REPO_ROOT/scripts/runtime/worktree/lib/core-recycle.sh"
 wt_tmux_progress() { :; }
 runtime_log_info() { :; }
 runtime_log_warn() { :; }
+self_out="$(TMUX="$socket,0,0" TMUX_PANE="$pane" wt_core_recycle_fresh_agent_pane "$TEST_ROOT/worktree")"
+[[ "$self_out" == *"skipped current pane"* ]] || {
+  printf 'self recycle unexpectedly restarted its pane:\n%s\n' "$self_out" >&2
+  exit 1
+}
+[[ "$(tmux show-options -p -t "$pane" -v -q @wezterm_pane_role)" == agent-cli:agy ]] || {
+  printf 'self recycle changed its pane role\n' >&2
+  exit 1
+}
+[[ "$(python3 - "$WEZDECK_ATTENTION_STATE_PATH" <<'PY'
+import json, sys
+with open(sys.argv[1], encoding='utf-8') as f:
+    print(len(json.load(f)['recent']))
+PY
+)" == 0 ]] || {
+  printf 'self recycle archived the active conversation\n' >&2
+  exit 1
+}
 out="$(wt_core_recycle_fresh_agent_pane "$TEST_ROOT/worktree")"
 new_id="$(sed -n 's/.*session_id=\(pending-[a-f0-9-]*\).*/\1/p' <<<"$out" | head -1)"
 [[ "$new_id" == pending-* ]] || {

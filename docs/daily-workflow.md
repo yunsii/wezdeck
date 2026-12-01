@@ -31,10 +31,13 @@ another drive still pass the same health gate.
 Reset a primary checkout or a workstation in place onto `origin/HEAD` instead of reclaiming it. Fast path: fetch + dirty check + hard-reset + remote sync (delivery gate off by default; branch name forced to the slug mapping). End state: local tip **and** `origin/<same branch>` both match the default tip; project init is left to the follow-up task. A waited `wezdeck-release.sh --land HEAD` records a recycle intent before push; after deployment its guarded close-out runs independently of the releasing process and can resume on the next release. A changed or dirty source is marked skipped and left untouched; `--no-wait` leaves recycling manual. `wezdeck-release.sh status` shows unfinished and skipped close-outs. The default release gates on core smoke and live canary, while `--gate` also waits for the full affected regression before deployment. **Agents:** use the repo's `worktree-task recycle` directly for manual resets or a standalone round with no release script. Run `--dry-run` when the target or effect is uncertain. Do not hand-roll `git reset`.
 
 ```bash
-scripts/runtime/worktree/worktree-task recycle -y --fresh-agent --task "describe the next round"
+scripts/runtime/worktree/worktree-task recycle -y --task "describe the next round"
 ```
 
-`--fresh-agent` unpins typed resume and cold-respawns the worktree’s agent pane (`WEZDECK_FORCE_FRESH_SESSION=1`), so you do not need a manual `Ctrl+Shift+n` after the reset.
+Report the result in the current conversation after recycling. `--fresh-agent`
+cold-respawns the target pane, so an agent running inside that pane must not
+restart itself before its final response. The command skips that respawn when
+called from the target pane; external callers can still use `--fresh-agent`.
 
 Full semantics (fast path, optional `--require-delivered`, temp-branch prune and debug-file allowlist): [`workspaces.md` Workstations / Recycle](./workspaces.md#recycle-primary-or-workstation-round-reset). A workstation whose direction is done ends with Web reclaim or `worktree-task reclaim`.
 
