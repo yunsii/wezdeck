@@ -249,22 +249,6 @@ html[data-theme='dark'] .list-row:active {
   background-color: var(--list-row-accent);
 }
 
-/* Keep a full-width boundary only after a multi-session workstation group. */
-.chat-list > li[data-group] {
-  position: relative;
-}
-.chat-list > li[data-group]:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 1px;
-  background: var(--brand-edge);
-  pointer-events: none;
-  z-index: 1;
-}
-
 /* Telegram-style inset hairlines for the flat ticket / diagnostics rail:
    align with the title column past the status LED. */
 .ticket-list > li,
