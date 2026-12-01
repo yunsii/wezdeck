@@ -595,7 +595,7 @@ def render_poke_frame(card: dict[str, Any]) -> str:
     frames = {
         "take": (
             "【host-watch · take】",
-            "主人用 Ctrl+K w 把本机 tmux agent pane 交给盯梢。",
+            "主人通过 session-bridge CLI 把本机 tmux agent pane 交给盯梢。",
             "默认不推飞书 ack；只有 need_human（要主人决策）才 bot DM 主人。",
             "不要代按 TUI；不要把后文选项当成飞书菜单。",
         ),

@@ -1,5 +1,5 @@
--- Minimal stand-in for the global `wezterm` table that attention.lua /
--- tab_visibility.lua import via `require 'wezterm'`. Tests configure a
+-- Minimal stand-in for the global `wezterm` table imported via
+-- `require 'wezterm'`. Tests configure a
 -- small fake-mux state through M.set_mux, then call into the modules
 -- under test the same way the wezterm runtime would.
 --

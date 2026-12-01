@@ -362,7 +362,7 @@ per the repo convention.
 - **2026-08-18 — Can tmux 3.8 monitors replace hand-rolled polling in the event
   bus?** `set-hook -B` checks a format every second and fires on change, with
   `wait-for -E` / `set-hook -E` / `wait-for -v` around it. Close it by porting
-  one existing poller (candidate: the tab-stats or status refresh path) to a
+  one existing runtime status poller to a
   monitor hook on master and comparing latency and CPU against today's numbers
   in [`performance.md`](./performance.md).
 - **2026-08-18 — `tests/tmux-reset` case 19 fails on master.** Pre-existing and

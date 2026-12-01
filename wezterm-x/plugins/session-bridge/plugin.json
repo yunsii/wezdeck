@@ -1,5 +1,5 @@
 {
-  "$comment": "Ctrl+K w session-bridge watch-loop badge (◆ SessionBridge·N). Absent while the poller is idle/stale. Producer is the watch loop started from the hotkey, not a service.",
+  "$comment": "Session-bridge watch-loop badge (◆ SessionBridge·N). Absent while the poller is idle/stale. Producer is the watch loop started by the CLI/OpenClaw take flow, not a service.",
   "id": "session-bridge",
   "name": "Session-bridge watch",
   "kind": "agent-interop",

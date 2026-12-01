@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Bulk-compute the canonical tmux session name for each cwd in a
 # workspace, so the lua side can join `workspaces.lua` items against
-# `tab_visibility` ranking without forking once per item. Output is
+# Worktree/session-name lookup without forking once per item. Output is
 # `<cwd>\t<session_name>` per line, in input order. Empty session_name
 # is emitted on a per-cwd error so the lua caller still gets a row per
 # input.
@@ -11,7 +11,7 @@
 #
 # Reads from `tmux-worktree-lib.sh` so the session-name shape stays in
 # lockstep with everything else that mints session names
-# (`open-project-session.sh`, `tab-overflow-cold-spawn.sh`,
+# (`open-project-session.sh`, agent-collab attach, and
 # `resolve-vscode-target.sh`, etc.). Editing the formula in one place
 # updates the join everywhere.
 set -u

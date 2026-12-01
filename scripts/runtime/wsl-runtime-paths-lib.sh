@@ -47,10 +47,6 @@ WSL_AGENT_SESSION_PINS_FILE="$WSL_RUNTIME_STATE_DIR/agent-session-pins.json"
 # Managed tmux window inventory for cold WSL startup. Commands are resolved
 # from current launcher configuration at restore time, never stored here.
 WSL_TMUX_SESSIONS_FILE="$WSL_RUNTIME_STATE_DIR/tmux-sessions.json"
-# Alt+x overflow menu base TSV — WSL-only consumer (bash menu + builder).
-# Lives on ext4 so press-time reads avoid /mnt/c (~5× slower). Builder still
-# reads items/stats from the Windows tab-stats dir for Lua co-consumers.
-WSL_OVERFLOW_BASE_TSV="$WSL_RUNTIME_STATE_DIR/overflow-base.tsv"
 # Human-handoff run store: agent propose → human `x` peek/run.
 # WSL-only (ext4); not for agent self-exec. See docs/agent-run.md.
 WSL_AGENT_RUN_DIR="$WSL_RUNTIME_STATE_DIR/agent-run"

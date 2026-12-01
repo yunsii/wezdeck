@@ -1,4 +1,4 @@
--- Session-bridge watch-loop status segment (Ctrl+K w poller).
+-- Session-bridge watch-loop status segment (CLI/OpenClaw take flow).
 --
 -- Reads a small JSON heartbeat written by openclaw session-bridge watch-loop
 -- into the Windows-accessible runtime state dir (same FS as attention.json /

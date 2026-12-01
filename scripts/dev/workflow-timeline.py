@@ -40,23 +40,6 @@ HOTKEY_KIND = {
         "attention.jump",
         {"status": "running", "reverse": "1"},
     ),
-    "attention.overlay": ("attention.overlay", {}),
-    "tab.overflow-picker": ("tab.overflow", {}),
-    "tab.select-by-index": ("tab.select", {}),
-    "tab.next": ("tab.select", {"dir": "next"}),
-    "tab.previous": ("tab.select", {"dir": "prev"}),
-    "worktree.picker": ("worktree.picker_open", {}),
-    "worktree.quick-create": ("worktree.create", {}),
-    # ids from before 2026-11-25 (dev / task / hotfix lifecycles), still in
-    # older hotkey-usage rows
-    "worktree.quick-create-dev": ("worktree.create", {"slug_kind": "dev"}),
-    "worktree.quick-create-task": ("worktree.create", {"slug_kind": "task"}),
-    "worktree.quick-create-hotfix": ("worktree.create", {"slug_kind": "hotfix"}),
-    "worktree.reclaim-current": ("worktree.reclaim", {"via": "hotkey"}),
-    "vscode.open-current-dir": ("host.vscode", {"via": "hotkey"}),
-    "chrome.open-debug-profile": ("host.chrome", {"mode": "H"}),
-    "chrome.open-debug-profile-visible": ("host.chrome", {"mode": "V"}),
-    "session.claw-take": ("interop.take", {"via": "hotkey"}),
 }
 
 WORKSPACE_HOTKEY_PREFIX = "workspace.switch-"
@@ -253,17 +236,6 @@ def project_runtime(path: Path, day: date) -> list[dict[str, Any]]:
                         worktree_root=f.get("worktree_root"),
                         window_id=f.get("window_id"),
                         duration_ms=f.get("duration_ms"),
-                        trace_id=f.get("trace_id"),
-                    )
-                )
-            elif msg == "opening worktree popup picker":
-                out.append(
-                    event(
-                        ts,
-                        "worktree.picker_open",
-                        "runtime",
-                        session_name=f.get("session_name"),
-                        repo_label=f.get("repo_label"),
                         trace_id=f.get("trace_id"),
                     )
                 )
@@ -547,27 +519,12 @@ def dedupe_near_duplicates(events: list[dict[str, Any]]) -> list[dict[str, Any]]
     ]
     ipc_times = [t for t in ipc_times if t is not None]
 
-    # Prefer runtime worktree.picker_open; drop wezterm hotkey twin within 3s.
-    runtime_picker_times = [
-        parse_local_ts(e["ts"])
-        for e in filtered
-        if e["kind"] == "worktree.picker_open" and e.get("source") == "runtime"
-    ]
-    runtime_picker_times = [t for t in runtime_picker_times if t is not None]
-
     out: list[dict[str, Any]] = []
     for e in filtered:
         t = parse_local_ts(e["ts"])
         if e["kind"] == "host.vscode" and e.get("via") in {"forward", "hotkey"}:
             if t is not None and any(abs((t - it).total_seconds()) <= 3 for it in ipc_times):
                 continue
-        if (
-            e["kind"] == "worktree.picker_open"
-            and e.get("source") == "wezterm"
-            and t is not None
-            and any(abs((t - it).total_seconds()) <= 3 for it in runtime_picker_times)
-        ):
-            continue
         out.append(e)
     return out
 

@@ -17,7 +17,7 @@ Author-facing rules — file placement, render-path discipline, category schema,
 ## WezTerm Diagnostics
 
 - When `diagnostics.wezterm.enabled = true`, WezTerm writes structured lines to the configured file and also shows them in the Debug Overlay.
-- Current WezTerm-side diagnostics categories include `workspace`, `vscode`, `chrome`, `clipboard`, `command_panel`, `wezdeck_runtime`, `hotkey`, `latency`, `agent_cli`, `attention`, `tab_visibility`, `event_bus`, `keybindings`, `layout`, and `link`. When `diagnostics.wezterm.categories` is a non-empty allowlist, every category you care to grep later must be listed as `true` — otherwise those rows are filtered at emit time (this is how Ctrl+n / keybinding / layout warnings went missing before).
+- Current WezTerm-side diagnostics are limited to the minimal terminal bootstrap and canary (`canary`, plus categories emitted by enabled runtime plugins). The Web console owns session, worktree, and attention actions; there is no terminal command-panel, picker, or tab-visibility diagnostic surface. When `diagnostics.wezterm.categories` is a non-empty allowlist, every category you care to grep later must be listed as `true`.
 - Set `diagnostics.wezterm.debug_key_events = true` only for keybinding investigations.
 - WezTerm-side diagnostics rotate with `diagnostics.wezterm.max_bytes` and `diagnostics.wezterm.max_files`.
 
@@ -37,7 +37,6 @@ Slow **status** rows also attach a phase breakdown (ms) so a sticky tick can be 
 | Field | Block in `titles.lua` `update-status` |
 |---|---|
 | `phase_left_ms` | focus marker + left-status workspace label |
-| `phase_tabvis_ms` | `tab_visibility.tick` + sample / overflow-collision / hot-reorder |
 | `phase_prefetch_ms` | `refresh_all_items_snapshots` + background overflow-base rebuild |
 | `phase_attention_ms` | per-tick cache reset, TTL prune, focus-ack |
 | `phase_live_snap_ms` | `attention.maybe_refresh_live_snapshot` (1 s throttle) |
@@ -121,7 +120,7 @@ Same "presence is the signal" contract as `WslDisk·` / `Memory·`. Classificati
 - `sync-runtime.sh` also prints `[sync] step=...` milestones for the chosen target, helper install, bootstrap refresh, and tmux reload status. Each gated step (`helper-install`, `helper-ensure`, `lua-precheck`, `deps-check`) emits an explicit `status=skipped reason=...` line when its skip-if-current check passed; full reasons + force-bypass envs are tabulated in [`daily-workflow.md#skip-if-current-and-force-overrides`](./daily-workflow.md#skip-if-current-and-force-overrides).
 - Runtime logs rotate with `WEZTERM_RUNTIME_LOG_ROTATE_BYTES` and `WEZTERM_RUNTIME_LOG_ROTATE_COUNT`.
 - Leave `WEZTERM_RUNTIME_LOG_CATEGORIES` empty to capture all runtime categories, or set a comma-separated list such as `vscode,workspace,worktree`.
-- Current runtime categories include `vscode`, `workspace` (includes F5 `refresh-current-window` invoked/completed/failed), `worktree`, `managed_command`, `command_panel`, `task`, `provider`, `sync`, `agent_cli` (Ctrl+n `/new` vs Ctrl+Shift+n fresh respawn vs `clear` + pane role tag set/clear), `attention` (jump toast / empty / completed), `layout`, and `session_bridge` (`Ctrl+k w` claw take).
+- Current runtime categories include `vscode`, `workspace`, `worktree`, `managed_command`, `task`, `provider`, `sync`, `agent_cli`, `attention`, `layout`, and `session_bridge` (CLI/OpenClaw take and watch).
 
 ### Rime commit counter check
 
@@ -178,7 +177,7 @@ Heal a suspected miss without refresh: `tmux set-option -p -t <pane_id> @wezterm
 |---|---|
 | Alt+j/k/l or User1/User2 “did nothing” | `category="attention"` in `runtime.log` — `attention jump toast` / `attention jump empty` / `attention jump completed` |
 | Alt+j/k/l key reached Lua but pane never moved (spawn backlog) | Pair `wezterm.log` `alt-l jump running` (or j/k) `trace=` with `runtime.log` `attention jump direct completed` same `trace_id`. Completed rows carry `lag_ms` / `queue_ms` / `in_script_ms`. Slow gate: `level="warn" message="attention jump direct slow"` when `lag_ms >= WEZTERM_ATTENTION_JUMP_SLOW_MS` (default 2000). |
-| `Ctrl+k w` claw take failed | `category="session_bridge"` — `session-bridge take failed` (toast alone used to evaporate) |
+| session-bridge take failed | `category="session_bridge"` — `session-bridge take failed` |
 
 Lua-side Alt+j/k/l also writes `attention` rows to `wezterm.log` when allowlisted.
 
@@ -219,7 +218,7 @@ grep 'F5 refresh-current-window' ~/.local/state/wezterm-runtime/logs/runtime.log
 | Symptom | Grep |
 |---|---|
 | `Ctrl+k x` close pane unclear | `category="workspace"` — `pane close-current invoked` / `completed` / `failed` (`outcome=killed`, `closes_window=0\|1`, `toast=`) |
-| Palette Refresh session / workspace / all “did nothing” | `category="workspace"` — `session refresh invoked` / `completed` / `failed` (`action=refresh-current-session\|…`, `outcome=refreshed_*`) plus `command_panel` item completed/failed |
+| Web refresh session “did nothing” | `category="workspace"` — `session refresh invoked` / `completed` / `failed` (`action=refresh-current-session\|…`, `outcome=refreshed_*`) |
 
 ```bash
 grep -E 'pane close-current|session refresh ' ~/.local/state/wezterm-runtime/logs/runtime.log | tail

@@ -87,8 +87,8 @@ next time anyone asks "can Alt+/ be faster?".
 Each panel emits its own perf category — `attention.perf`,
 `command.perf`, or `worktree.perf` — with `message="popup paint timing"`
 (or `"command palette paint timing"` / `"worktree picker paint timing"`)
-on every render. `perf-trend.sh --panel attention|command|worktree`
-switches the category filter; default is `attention`.
+on every render in the historical terminal implementation. The old trend
+script and picker perf path are retired with that implementation.
 
 Common structured fields:
 
@@ -126,7 +126,7 @@ bench.
 | Merge `live_map`'s two jq calls (ts + panes) into one | Saves one cold jq spawn (~5ms) + one /mnt/c page-cache miss | Single jq emits both fields, U+0001 (SOH) delimiter, bash parameter expansion split | `tmux-attention-menu.sh` |
 | Accept one `attention.json` read on the `Alt+g` prefetch | Worktree prep p50 68.7ms → 72.5ms (n=20, `bench-menu-prep.sh --target worktree`): +~4ms for the /mnt/c read + one jq. The alternative (skip the join) costs the whole per-worktree agent-status column | Keep it, single jq, single read, in the `attention_joined` bench stage. Runs on a keypress only — the 4 Hz wezterm tick is untouched, so the cross-FS rule below still holds | `tmux-worktree-menu.sh` |
 | Move `hotkey-usage.json` to WSL ext4 | Pure WSL bash writer + reader; /mnt/c was paying cross-FS penalty for nothing | Default path is now `${XDG_STATE_HOME:-$HOME/.local/state}/wezterm-runtime/state/hotkey-usage.json`; one-time legacy migration in the bump script | `hotkey-usage-lib.sh` |
-| Keep `access-ledger.json` on WSL ext4 | Alt+g / Alt+x / open-project-session are pure WSL bash consumers of user-access MRU | `$WSL_ACCESS_LEDGER_FILE` under `wsl-runtime-paths-lib.sh`; sticky tab *slots* stay next to Windows `tab-stats` as `<slug>.slots.json` because Lua (wezterm.exe) must hydrate them | `access-ledger-lib.sh`, `tab_visibility.lua` |
+| Keep `access-ledger.json` on WSL ext4 | Web/session lifecycle and host worktree helpers are pure WSL bash consumers of user-access MRU | `$WSL_ACCESS_LEDGER_FILE` under `wsl-runtime-paths-lib.sh` | `access-ledger-lib.sh` |
 | **Do NOT** move `attention.json` to WSL ext4 | wezterm.exe reads `/mnt/c/…` at p50 0.02ms; reading `\\wsl$\…` at p50 3.12ms (~150x slower). Lua tick = 4 Hz × ~3ms × N files = tens to hundreds of ms/sec wezterm CPU | Stay on /mnt/c. The bash menu.sh paying ~5ms per Alt+/ is much cheaper than the continuous tick cost | `bench-wezterm-side-fs.ps1` |
 | **Do NOT** move `live-panes.json` to WSL ext4 | Per-Alt+/ tradeoff: Lua write +10ms vs bash read -5ms = net loss | Stay | Same |
 | **Do NOT** move `tmux-focus/*.txt` to WSL ext4 | Same as `attention.json` — Lua reads on every tick × N tmux sessions | Stay | Same |
@@ -345,28 +345,9 @@ grep "trace_id=\"$trace\"" \
 
 ### Trend reporting
 
-`scripts/dev/perf-trend.sh` reads the historical `attention.perf` rows
-and reports trend / diff / live-tail views. Useful for "did this
-change make things slower over the last week?" without re-driving the
-bench harness.
-
-```bash
-# Daily p50/p95/mean for the last 7 days
-scripts/dev/perf-trend.sh
-
-# Side-by-side stage breakdown for two days
-scripts/dev/perf-trend.sh --diff today yesterday
-scripts/dev/perf-trend.sh --diff 2026-04-25 2026-04-18
-
-# Per-event dump (for spotting outliers)
-scripts/dev/perf-trend.sh --raw today | head -20
-
-# Live tail — useful right after a code change to watch new presses land
-scripts/dev/perf-trend.sh --watch
-
-# Filter by code path (Go binary vs bash fallback)
-scripts/dev/perf-trend.sh --picker-kind go
-```
+The historical `attention.perf` trend script was removed with the terminal
+picker. Current Web and Runtime performance checks use the affected test and
+diagnostic flows documented in `daily-workflow.md`.
 
 When investigating a regression, the typical flow is:
 

@@ -2,8 +2,8 @@
 -- pane→session map (`<state>/pane-session/<pane_id>.txt`, written by
 -- open-project-session.sh).
 --
--- tab_visibility resolves that directory from env whenever no stats_dir
--- is configured — and attention.lua reaches tab_visibility through
+-- Runtime state resolves that directory from env whenever no explicit path
+-- is configured.
 -- dofile, i.e. a *different* module instance than the test's `require`,
 -- so calling configure() on the required one cannot redirect it. The
 -- runner (scripts/dev/test-lua-units.sh) therefore points

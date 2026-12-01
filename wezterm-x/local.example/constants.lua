@@ -46,11 +46,9 @@ return {
       categories = {
         vscode = true,
         clipboard = true,
-        command_panel = true,
         chrome = true,
         wezdeck_runtime = true,
         workspace = true,
-        tab_visibility = true,
         -- Alt+j/k/l jumps + sticky/overflow inconsistency warns
         -- (`message` starts with `inconsistent:`). Required when the
         -- allowlist is non-empty.
@@ -113,26 +111,11 @@ return {
   --   -- tab_attention_done_glyph    = '#15803d',
   --   -- tab_attention_running_glyph = '#0369a1',
   -- },
-  -- Right-status glyphs for the agent-attention counters. `''` drops the
-  -- glyph and leaves a bare `2 waiting`. Does NOT move the Alt+/ and
-  -- Alt+g pickers, which carry their own copy of the set.
+  -- Legacy attention icon overrides are retained for older runtime snapshots.
   -- attention = {
   --   icons = { waiting = '▲', done = '✓', running = '●' },
   -- },
   -- Right-status badges (SessionBridge·, WslDisk·, Memory·, LoadAvg·, plus
   -- any machine plugin's) are plugins now: enable / disable / tune them in
   -- wezterm-x/local/plugins.json (template: local.example/plugins.json).
-  -- Frequency-driven tab layout. By default no workspace opts in, so
-  -- existing tab bars behave identically. Enabled workspaces get
-  -- slot-aware tab titles where each tab inside the visible_count window
-  -- shows the top-N session by recent focus frequency, with a sticky
-  -- slot algorithm so positions stay stable when ranks shuffle inside
-  -- the top-N. Schema + algorithm: docs/tab-visibility.md.
-  -- tab_visibility = {
-  --   visible_count = 5,    -- per-machine overrides
-  --   warm_count = 3,
-  --   half_life_days = 7,
-  --   access_weight = 60,   -- visit bonus mixed into sticky rank_score
-  --   spawn_visible_only = true,
-  -- },
 }

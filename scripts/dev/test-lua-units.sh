@@ -3,8 +3,8 @@
 #
 # These tests mock wezterm.* and exercise the modules directly with
 # lua5.4 — no wezterm process required. Use this as the first-line
-# regression net for attention.lua / tab_visibility.lua changes
-# instead of asking the user to manually press Alt+/ each iteration.
+# regression net for the remaining Lua modules without requiring a WezTerm
+# process.
 #
 # Hook suites (tests/hook-units/) run in parallel, output printed in order
 # with per-file wall time. Knobs: WEZTERM_TEST_JOBS (default nproc; 1 =
@@ -19,12 +19,7 @@ if ! command -v lua5.4 >/dev/null 2>&1; then
   exit 2
 fi
 
-# Sandbox the state-file roots the modules under test resolve from
-# env. tab_visibility's pane_session_dir() falls back to
-# LOCALAPPDATA (hybrid-wsl) or XDG_STATE_HOME/HOME, so without this a
-# file-tier test would read and delete entries under the user's REAL
-# wezterm-runtime state (a 2026-05-06 trace corrupted attention.json
-# exactly this way).
+# Sandbox the state-file roots used by the Lua tests.
 lua_state_root="$(mktemp -d)"
 trap 'rm -rf "$lua_state_root"' EXIT
 unset LOCALAPPDATA

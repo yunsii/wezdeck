@@ -353,28 +353,6 @@ local base_constants = {
       running = '●',
     },
   },
-  tab_visibility = {
-    -- Per-workspace stats files written by scripts/runtime/tab-stats-bump.sh.
-    -- The lua module reads <stats_dir>/<workspace_slug>.json on each
-    -- recompute (throttled to recompute_interval_ms).
-    stats_dir = defaults.default_tab_stats_dir(runtime_state_dir, join_path),
-    visible_count = 5,
-    warm_count = 3,
-    half_life_days = 7,
-    -- Decayed access-ledger visit bonus mixed into sticky rank_score.
-    -- Between index(+40) and HEAD(+100); see docs/tab-visibility.md.
-    access_weight = 60,
-    recompute_interval_ms = 5000,
-    activity_sample_interval_ms = 60000,
-    swap_flash_ms = 800,
-    -- Limit startup spawn to visible_count tabs (cold-start fallback to
-    -- the workspaces.lua first-N order). Default false because the
-    -- companion `Alt+t` overflow picker — the only way to reach
-    -- unspawned sessions on demand — has not landed yet. Flipping this
-    -- on without the picker would strand sessions beyond visible_count.
-    -- Schema rationale + roadmap: docs/tab-visibility.md.
-    spawn_visible_only = false,
-  },
   wezterm_event_bus = {
     event_dir = defaults.default_wezterm_event_dir(runtime_state_dir, join_path),
   },

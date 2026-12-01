@@ -62,9 +62,7 @@ Use this doc when you need the shortest possible map of the repository docs.
   Read [`architecture.md#session--interop-overview`](./architecture.md#session--interop-overview).
 - Unified WezTerm event bus (OSC vs file transport, registered events):
   Read [`event-bus.md`](./event-bus.md).
-- Tab visibility / overflow ranking (`tab-stats`, Alt+t):
-  Read [`tab-visibility.md`](./tab-visibility.md).
-- Alt+/ popup hot path, bench harnesses, cross-FS routing rule:
+- Runtime performance and cross-FS routing rule:
   Read [`performance.md`](./performance.md).
 - tmux install (cross-OS: use system if ≥ 3.7; user-prefix only as fallback):
   Read [`tmux-install.md`](./tmux-install.md).

@@ -30,7 +30,7 @@ tmux 版本策略：`docs/tmux-install.md`
 | 查 Dex 会话 | `$SB claw-ls` / `claw-show --id dex` |
 | 机器人通知 | `$SB bot-send --to dex -m '…'`（默认 dry-run） |
 | **本人**飞书说话 | `$SB say-as-me --to dex -m '…'`（P3；默认 dry-run） |
-| **饭点接管聚焦 pane** | 快捷键 **Ctrl+K w**；或 `$SB take --focus --confirm-notify`。默认 **只在 need_human 时 bot→主人**（`owner`），不拿本人身份刷 Dex |
+| **饭点接管聚焦 pane** | `$SB take --focus --confirm-notify`。默认 **只在 need_human 时 bot→主人**（`owner`），不拿本人身份刷 Dex |
 | 查/停盯梢 | `$SB watch-status` / `watch-stop --all` |
 | 紧急停写 | `$SB panic on` |
 

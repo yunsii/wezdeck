@@ -76,7 +76,8 @@ P0–P1：**agent-poke** + panic。P2：+ **lease / host-send-keys / bot-send**�
 
 ### take / 盯梢（饭点收尾）
 
-**快捷键：** tmux chord **Ctrl+K w**（任意聚焦 pane）→ `scripts/runtime/session-bridge-take.sh`。
+**主机入口：** 直接运行 `$SB take --focus --confirm-notify`，或调用
+`scripts/runtime/session-bridge-take.sh`。旧的 tmux `Ctrl+K w` transport 已下线。
 
 ```bash
 # 聚焦 pane（在 tmux 内）或最前台 client

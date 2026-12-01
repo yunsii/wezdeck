@@ -1,6 +1,7 @@
 # session-bridge
 
-`◆ SessionBridge·N` badge for the `Ctrl+K w` session-bridge watch loop
+`◆ SessionBridge·N` badge for the session-bridge watch loop started by the
+CLI/OpenClaw take flow.
 (absent while the poller is idle or stale). `icon` (`''` drops the glyph)
 is configurable in `wezterm-x/local/plugins.json`.
 

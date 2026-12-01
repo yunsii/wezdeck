@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Ctrl+K w chord entry: hand focused (or explicit) tmux pane to session-bridge take.
-# Invoked from tmux chord with optional: target pane_id
+# CLI helper: hand the focused (or explicit) tmux pane to session-bridge take.
+# The old tmux Ctrl+K w transport was retired; callers now invoke this script
+# directly or use the OpenClaw session-bridge CLI.
 #   bash session-bridge-take.sh 'sess:0.1' '%12'
 #
 # tmux run-shell surfaces stdout as a status banner — never dump raw JSON there.
