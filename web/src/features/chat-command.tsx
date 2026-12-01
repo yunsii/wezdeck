@@ -114,7 +114,7 @@ export function TaskEventRow({
       )}
       <span
         className={cn(
-          'truncate',
+          'min-w-0 flex-1 [overflow-wrap:anywhere]',
           ended ? 'text-brand-muted' : 'text-brand-text',
         )}
       >
@@ -125,19 +125,22 @@ export function TaskEventRow({
   const lines = event.split('\n')
   const short = event && lines.length <= 3 && event.length <= 240
   return (
-    <div className="grid gap-1 py-0.5" data-testid="task-event">
+    <div
+      className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 py-0.5"
+      data-testid="task-event"
+    >
       {!event ? (
         head
       ) : short ? (
         <>
           {head}
-          <pre className="pl-5 font-mono text-meta leading-snug whitespace-pre-wrap text-brand-muted">
+          <pre className="min-w-0 max-w-full pl-5 font-mono text-meta leading-snug [overflow-wrap:anywhere] whitespace-pre-wrap text-brand-muted">
             {event}
           </pre>
         </>
       ) : (
         <Disclosure chevron={false} title={head} triggerClassName="w-auto">
-          <pre className="mt-1 max-h-72 overflow-auto rounded-xl bg-brand-surface px-3 py-2 font-mono text-meta leading-snug whitespace-pre-wrap text-brand-muted">
+          <pre className="mt-1 max-h-72 min-w-0 max-w-full overflow-auto rounded-xl bg-brand-surface px-3 py-2 font-mono text-meta leading-snug [overflow-wrap:anywhere] whitespace-pre-wrap text-brand-muted">
             {event}
           </pre>
         </Disclosure>

@@ -5742,8 +5742,8 @@ msgstr "无法确认工作树已交付。移除后仍会保留分支和会话记
 msgid "Theme"
 msgstr "主题"
 
-#: src/features/chat-command.tsx:164
-#: src/features/chat-command.tsx:170
+#: src/features/chat-command.tsx:167
+#: src/features/chat-command.tsx:173
 msgid "Thinking"
 msgstr "思考"
 

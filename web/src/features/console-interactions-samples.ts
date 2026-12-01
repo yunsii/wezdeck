@@ -275,7 +275,7 @@ export const TASK_NOTES: Array<Message> = [
     role: 'system',
     kind: 'task',
     text: 'Monitor event: "test 部署 #13241 阶段进度"',
-    body: '[cmdb deploy] #13241 [5.9m] ✓ 推送镜像 30s',
+    body: '[cmdb deploy] #13241 [5.9m] ✓ 推送镜像 30s\ntrace 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
   },
   {
     role: 'system',
@@ -287,6 +287,11 @@ export const TASK_NOTES: Array<Message> = [
     role: 'system',
     kind: 'task',
     text: 'Monitor "test 部署 #13241 阶段进度" stream ended',
+  },
+  {
+    role: 'system',
+    kind: 'task',
+    text: 'Monitor "等待 4aeee8bf 异步回归成功或失败" script failed (exit code 1)',
   },
   {
     role: 'system',

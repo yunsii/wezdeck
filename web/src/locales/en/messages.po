@@ -5742,8 +5742,8 @@ msgstr "The worktree could not be confirmed as delivered. Removing it keeps the 
 msgid "Theme"
 msgstr "Theme"
 
-#: src/features/chat-command.tsx:164
-#: src/features/chat-command.tsx:170
+#: src/features/chat-command.tsx:167
+#: src/features/chat-command.tsx:173
 msgid "Thinking"
 msgstr "Thinking"
 
