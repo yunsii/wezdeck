@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { QueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
+import { useNavigate, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -18,6 +18,7 @@ import {
   nextSessionAfterDelete,
   sessionDeleteKey,
 } from './session-delete-state'
+import { sessionIdFromPath } from './session-follow'
 import type {
   SessionDeleteReply,
   SessionDeleteRequest,
@@ -69,17 +70,12 @@ async function writeSessionDelete({
   }
 }
 
-export function useDeleteSession() {
-  const { t } = useLingui()
+/** Where to land after an archive settles; reads the route at settle time. */
+function useArchiveNavigation() {
   const { locale } = useLocale()
   const client = useQueryClient()
   const navigate = useNavigate()
-  const [request, setRequest] = useState<{
-    session: DeleteTarget
-    selected: boolean
-  }>()
-  const [open, setOpen] = useState(false)
-  const [review, setReview] = useState<SessionDeleteReply | null>(null)
+  const router = useRouter()
   const nextSession = (session: DeleteTarget) =>
     nextSessionAfterDelete(
       client.getQueryData<SessionsReply>(sessionsKey)?.sessions ?? [],
@@ -96,6 +92,48 @@ export function useDeleteSession() {
       to: '/{-$locale}/console/sessions/$id',
       params: { locale: locale === 'en' ? undefined : locale, id },
     })
+  // Decide on the route at settle time, not at ask time: if the user moved to
+  // another session while the archive ran, stay there.
+  const leaveArchived = ({
+    session,
+    selected,
+  }: {
+    session: DeleteTarget
+    selected: boolean
+  }) => {
+    forgetOpened(LAST_SESSION_KEY, session.id)
+    if (sessionIdFromPath(router.state.location.pathname) !== session.id) {
+      if (selected)
+        trace('session-delete', {
+          id: session.id,
+          event: 'stay',
+          reason: 'moved',
+        })
+      return
+    }
+    const next = nextSession(session)
+    if (next) goToSession(next)
+    else
+      void navigate({
+        to: '/{-$locale}/console/sessions',
+        params: { locale: locale === 'en' ? undefined : locale },
+        replace: true,
+      })
+  }
+  return { nextSession, warmSession, goToSession, leaveArchived }
+}
+
+export function useDeleteSession() {
+  const { t } = useLingui()
+  const client = useQueryClient()
+  const [request, setRequest] = useState<{
+    session: DeleteTarget
+    selected: boolean
+  }>()
+  const [open, setOpen] = useState(false)
+  const [review, setReview] = useState<SessionDeleteReply | null>(null)
+  const { nextSession, warmSession, goToSession, leaveArchived } =
+    useArchiveNavigation()
   const mutation = useMutation({
     mutationKey: sessionDeleteKey,
     retry: false,
@@ -138,19 +176,7 @@ export function useDeleteSession() {
         outcome: reply.worktree_outcome,
         reason: reply.worktree_reason,
       })
-      if (request?.session.id === id) {
-        forgetOpened(LAST_SESSION_KEY, id)
-        if (request.selected) {
-          const next = nextSession(request.session)
-          if (next) goToSession(next)
-          else
-            void navigate({
-              to: '/{-$locale}/console/sessions',
-              params: { locale: locale === 'en' ? undefined : locale },
-              replace: true,
-            })
-        }
-      }
+      if (request?.session.id === id) leaveArchived(request)
     },
     onError: (error, { id }, context) => {
       if (context?.previous) client.setQueryData(sessionsKey, context.previous)

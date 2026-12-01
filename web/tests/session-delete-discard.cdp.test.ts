@@ -288,6 +288,13 @@ describe('Archive with worktree decision', () => {
         1,
       )
       await sheet.getByRole('button', { name: '移除工作树' }).click()
+      // Move away while the archive is still running (the idle check sleeps
+      // 1 s): once it settles, the page must stay where the user went.
+      await page
+        .getByRole('link', { name: '我的', exact: true })
+        .first()
+        .click()
+      await page.waitForURL('**/console/me**')
       try {
         await expect
           .poll(() => existsSync(remove.tree), { timeout: 20_000 })
@@ -328,6 +335,9 @@ describe('Archive with worktree decision', () => {
         git('show-ref', '--verify', 'refs/heads/dev/session-fedcba9876543210'),
       ).toBeTruthy()
       expect(existsSync(remove.transcript)).toBe(true)
+      await page.getByText('会话已归档').first().waitFor({ timeout: 10_000 })
+      await page.waitForTimeout(300)
+      expect(new URL(page.url()).pathname).toMatch(/\/console\/me/)
     } finally {
       await context.close()
     }

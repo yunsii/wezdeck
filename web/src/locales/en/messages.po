@@ -689,17 +689,17 @@ msgstr "Approved. This device can read the host's sessions and tickets, send mes
 #~ msgid "Archive “{title}”? This closes its Agent pane. A clean, delivered worktree is removed automatically; otherwise you can choose whether to keep it. The conversation remains searchable for up to 30 days."
 #~ msgstr "Archive “{title}”? This closes its Agent pane. A clean, delivered worktree is removed automatically; otherwise you can choose whether to keep it. The conversation remains searchable for up to 30 days."
 
-#: src/features/session-delete.tsx:230
+#: src/features/session-delete.tsx:256
 msgid "Archive “{title}”? This closes its Agent pane. An eligible, delivered session worktree is removed automatically. If it has local changes, you may be asked whether to keep it. The conversation remains searchable for up to 30 days."
 msgstr "Archive “{title}”? This closes its Agent pane. An eligible, delivered session worktree is removed automatically. If it has local changes, you may be asked whether to keep it. The conversation remains searchable for up to 30 days."
 
-#: src/features/session-delete.tsx:231
+#: src/features/session-delete.tsx:257
 msgid "Archive “{title}”? This removes it from the session list. The conversation remains searchable for up to 30 days while its transcript exists."
 msgstr "Archive “{title}”? This removes it from the session list. The conversation remains searchable for up to 30 days while its transcript exists."
 
 #: src/features/session-chat-group.tsx:258
 #: src/features/session-chat-row.tsx:208
-#: src/features/session-delete.tsx:192
+#: src/features/session-delete.tsx:218
 #: src/features/session-info.tsx:434
 msgid "Archive session"
 msgstr "Archive session"
@@ -712,7 +712,7 @@ msgstr "Archived"
 msgid "Archived ticket"
 msgstr "Archived ticket"
 
-#: src/features/session-delete.tsx:105
+#: src/features/session-delete.tsx:143
 msgid "Archiving session…"
 msgstr "Archiving session…"
 
@@ -997,7 +997,7 @@ msgstr "cancel"
 #: src/features/chat-pending.tsx:202
 #: src/features/disk-reclaim-control.tsx:222
 #: src/features/sent-history-row.tsx:189
-#: src/features/session-delete.tsx:246
+#: src/features/session-delete.tsx:272
 #: src/features/session-follow-up.tsx:92
 #: src/features/session-handoff.tsx:300
 #: src/features/session-purpose.tsx:115
@@ -1080,7 +1080,7 @@ msgstr "Checking"
 msgid "Checking services"
 msgstr "Checking services"
 
-#: src/features/session-delete.tsx:105
+#: src/features/session-delete.tsx:143
 msgid "Checking session…"
 msgstr "Checking session…"
 
@@ -2717,7 +2717,7 @@ msgstr "just restarted"
 msgid "Keep planning"
 msgstr "Keep planning"
 
-#: src/features/session-delete.tsx:258
+#: src/features/session-delete.tsx:284
 msgid "Keep worktree"
 msgstr "Keep worktree"
 
@@ -3770,7 +3770,7 @@ msgstr "Open repository links"
 msgid "Open repository links (key: l)"
 msgstr "Open repository links (key: l)"
 
-#: src/features/session-delete.tsx:161
+#: src/features/session-delete.tsx:187
 #: src/features/session-worktree-detail.tsx:157
 msgid "Open session"
 msgstr "Open session"
@@ -4364,13 +4364,13 @@ msgstr "Remove image"
 msgid "Remove this worktree? Its branch and conversation history stay available. A worktree in use cannot be removed."
 msgstr "Remove this worktree? Its branch and conversation history stay available. A worktree in use cannot be removed."
 
-#: src/features/session-delete.tsx:269
+#: src/features/session-delete.tsx:295
 #: src/features/session-worktree-lifecycle.tsx:64
 #: src/features/session-worktree-lifecycle.tsx:134
 msgid "Remove worktree"
 msgstr "Remove worktree"
 
-#: src/features/session-delete.tsx:205
+#: src/features/session-delete.tsx:231
 msgid "Remove worktree?"
 msgstr "Remove worktree?"
 
@@ -5144,11 +5144,11 @@ msgstr "Session actions"
 msgid "Session active"
 msgstr "Session active"
 
-#: src/features/session-delete.tsx:134
+#: src/features/session-delete.tsx:172
 msgid "Session archived"
 msgstr "Session archived"
 
-#: src/features/session-delete.tsx:133
+#: src/features/session-delete.tsx:171
 msgid "Session archived; the worktree could not be removed."
 msgstr "Session archived; the worktree could not be removed."
 
@@ -5807,11 +5807,11 @@ msgstr "The text after the command becomes the new session's name (\"{name}\"), 
 #~ msgid "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
 #~ msgstr "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
 
-#: src/features/session-delete.tsx:216
+#: src/features/session-delete.tsx:242
 msgid "The worktree could not be checked. Archive the session and keep the worktree."
 msgstr "The worktree could not be checked. Archive the session and keep the worktree."
 
-#: src/features/session-delete.tsx:221
+#: src/features/session-delete.tsx:247
 msgid "The worktree could not be confirmed as delivered. Removing it keeps the branch and conversation transcript."
 msgstr "The worktree could not be confirmed as delivered. Removing it keeps the branch and conversation transcript."
 
@@ -5924,11 +5924,11 @@ msgstr "This ticket's working files are no longer on this machine; only its arch
 msgid "This week"
 msgstr "This week"
 
-#: src/features/session-delete.tsx:220
+#: src/features/session-delete.tsx:246
 msgid "This worktree has commits not confirmed on the main branch. Removing the checkout keeps the branch and conversation transcript."
 msgstr "This worktree has commits not confirmed on the main branch. Removing the checkout keeps the branch and conversation transcript."
 
-#: src/features/session-delete.tsx:218
+#: src/features/session-delete.tsx:244
 msgid "This worktree has local changes. Removing it discards uncommitted and ignored files. The branch and conversation transcript remain."
 msgstr "This worktree has local changes. Removing it discards uncommitted and ignored files. The branch and conversation transcript remain."
 

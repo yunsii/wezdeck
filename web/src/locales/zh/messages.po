@@ -689,17 +689,17 @@ msgstr "已获批。这台设备可以查看电脑上的会话和工单、发消
 #~ msgid "Archive “{title}”? This closes its Agent pane. A clean, delivered worktree is removed automatically; otherwise you can choose whether to keep it. The conversation remains searchable for up to 30 days."
 #~ msgstr "归档“{title}”？这会关闭 Agent 窗格。干净且已交付的工作树会自动移除；否则你可以选择是否保留。会话记录最长可搜索恢复 30 天。"
 
-#: src/features/session-delete.tsx:230
+#: src/features/session-delete.tsx:256
 msgid "Archive “{title}”? This closes its Agent pane. An eligible, delivered session worktree is removed automatically. If it has local changes, you may be asked whether to keep it. The conversation remains searchable for up to 30 days."
 msgstr "归档“{title}”？这会关闭 Agent 窗格。符合条件且已交付的会话工作树会自动移除；如果仍有本地改动，可能需要你决定是否保留。会话记录最长可搜索恢复 30 天。"
 
-#: src/features/session-delete.tsx:231
+#: src/features/session-delete.tsx:257
 msgid "Archive “{title}”? This removes it from the session list. The conversation remains searchable for up to 30 days while its transcript exists."
 msgstr "归档“{title}”？这会将它从会话列表移除。只要对话记录仍在，接下来 30 天内可通过搜索找回。"
 
 #: src/features/session-chat-group.tsx:258
 #: src/features/session-chat-row.tsx:208
-#: src/features/session-delete.tsx:192
+#: src/features/session-delete.tsx:218
 #: src/features/session-info.tsx:434
 msgid "Archive session"
 msgstr "归档会话"
@@ -712,7 +712,7 @@ msgstr "已归档"
 msgid "Archived ticket"
 msgstr "已归档工单"
 
-#: src/features/session-delete.tsx:105
+#: src/features/session-delete.tsx:143
 msgid "Archiving session…"
 msgstr "正在归档会话…"
 
@@ -994,7 +994,7 @@ msgstr "取消"
 #: src/features/chat-pending.tsx:202
 #: src/features/disk-reclaim-control.tsx:222
 #: src/features/sent-history-row.tsx:189
-#: src/features/session-delete.tsx:246
+#: src/features/session-delete.tsx:272
 #: src/features/session-follow-up.tsx:92
 #: src/features/session-handoff.tsx:300
 #: src/features/session-purpose.tsx:115
@@ -1077,7 +1077,7 @@ msgstr "检查中"
 msgid "Checking services"
 msgstr "检查服务"
 
-#: src/features/session-delete.tsx:105
+#: src/features/session-delete.tsx:143
 msgid "Checking session…"
 msgstr "正在检查会话…"
 
@@ -2714,7 +2714,7 @@ msgstr "刚重启"
 msgid "Keep planning"
 msgstr "继续规划"
 
-#: src/features/session-delete.tsx:258
+#: src/features/session-delete.tsx:284
 msgid "Keep worktree"
 msgstr "保留工作树"
 
@@ -3767,7 +3767,7 @@ msgstr "打开仓库外链"
 msgid "Open repository links (key: l)"
 msgstr "打开仓库外链（快捷键：l）"
 
-#: src/features/session-delete.tsx:161
+#: src/features/session-delete.tsx:187
 #: src/features/session-worktree-detail.tsx:157
 msgid "Open session"
 msgstr "打开会话"
@@ -4361,13 +4361,13 @@ msgstr "移除图片"
 msgid "Remove this worktree? Its branch and conversation history stay available. A worktree in use cannot be removed."
 msgstr "移除这个工作树？分支和会话历史会保留。正在使用的工作树不能移除。"
 
-#: src/features/session-delete.tsx:269
+#: src/features/session-delete.tsx:295
 #: src/features/session-worktree-lifecycle.tsx:64
 #: src/features/session-worktree-lifecycle.tsx:134
 msgid "Remove worktree"
 msgstr "移除工作树"
 
-#: src/features/session-delete.tsx:205
+#: src/features/session-delete.tsx:231
 msgid "Remove worktree?"
 msgstr "移除工作树？"
 
@@ -5141,11 +5141,11 @@ msgstr "会话操作"
 msgid "Session active"
 msgstr "远控会话进行中"
 
-#: src/features/session-delete.tsx:134
+#: src/features/session-delete.tsx:172
 msgid "Session archived"
 msgstr "会话已归档"
 
-#: src/features/session-delete.tsx:133
+#: src/features/session-delete.tsx:171
 msgid "Session archived; the worktree could not be removed."
 msgstr "会话已归档；工作树未能移除。"
 
@@ -5804,11 +5804,11 @@ msgstr "命令后面的文字会成为新会话的名字（「{name}」），之
 #~ msgid "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
 #~ msgstr "网页默认值用于从控制台新建的会话。跟随工作区设置时，会使用主机为该仓库配置的智能体。"
 
-#: src/features/session-delete.tsx:216
+#: src/features/session-delete.tsx:242
 msgid "The worktree could not be checked. Archive the session and keep the worktree."
 msgstr "无法检查工作树。归档会话并保留工作树。"
 
-#: src/features/session-delete.tsx:221
+#: src/features/session-delete.tsx:247
 msgid "The worktree could not be confirmed as delivered. Removing it keeps the branch and conversation transcript."
 msgstr "无法确认工作树已交付。移除后仍会保留分支和会话记录。"
 
@@ -5921,11 +5921,11 @@ msgstr "该工单的工作文件已不在此本机，仅保留归档摘要。"
 msgid "This week"
 msgstr "本周"
 
-#: src/features/session-delete.tsx:220
+#: src/features/session-delete.tsx:246
 msgid "This worktree has commits not confirmed on the main branch. Removing the checkout keeps the branch and conversation transcript."
 msgstr "工作树中的提交尚未确认进入主分支。移除工作树后，分支和会话记录仍会保留。"
 
-#: src/features/session-delete.tsx:218
+#: src/features/session-delete.tsx:244
 msgid "This worktree has local changes. Removing it discards uncommitted and ignored files. The branch and conversation transcript remain."
 msgstr "工作树还有本地改动。移除后未提交和被 Git 忽略的文件会丢失；分支和会话记录仍会保留。"
 
