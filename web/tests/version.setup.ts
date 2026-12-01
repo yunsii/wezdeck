@@ -9,6 +9,14 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import type { TestProject } from 'vitest/node'
+
+declare module 'vitest' {
+  export interface ProvidedContext {
+    /** the web build id served when the run started ('' = not checked) */
+    webBuildId: string
+  }
+}
 
 const repo = join(import.meta.dirname, '..', '..')
 const fingerprint = (dir: string) =>
@@ -19,7 +27,10 @@ const fingerprint = (dir: string) =>
 const restart =
   'restart the stack: scripts/dev/remote-test-stack.sh start (then re-export its env)'
 
-export default async function checkVersions() {
+export default async function checkVersions(project: TestProject) {
+  // stack-health.setup.ts holds every file to this id: a web/dist rebuilt
+  // under a running stack is caught there, file by file
+  project.provide('webBuildId', '')
   if (process.env.WEZDECK_SKIP_VERSION_CHECK === '1') return
   const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
   const wantWeb = fingerprint('web')
@@ -38,6 +49,7 @@ export default async function checkVersions() {
     throw new Error(
       `cdp tests: ${base} serves web build ${served || '?'}, the sources are ${wantWeb}; ${restart}`,
     )
+  project.provide('webBuildId', served)
   // the test relay's own log; only for the local stack
   const stack =
     process.env.WEZDECK_TEST_STACK_DIR || '/tmp/wezdeck-remote-test-stack'

@@ -370,7 +370,7 @@ exports (they include `WEZDECK_REMOTE_URL`). `start` refuses a port that
 already answers `/relay/health` — on 2026-11-25 a second stack's relay
 joined the first one's `HostRelay` and the two kept replacing each other —
 and a state dir over 90 bytes (unix socket paths cap at 108, so
-`relay.sock` failed to bind). The relay runs with `WEZDECK_REPO` = the
+`relay.sock` failed to bind). `start` records the port in the state dir and the exports carry `WEZDECK_TEST_STACK_PORT`: a cdp test's `restart-relay` without it once fell back to 3018 and knocked another session's relay off (2026-12-01). The relay runs with `WEZDECK_REPO` = the
 stack's checkout (its `ticket` CLI is the code under test, not the primary
 tree's) and `TICKET_COLLAB_RUN_CMD` = the run stand-in, so a fan-out
 approved from the page dispatches nothing real. A worktree also needs
@@ -384,7 +384,7 @@ tests excluded): the stack builds the web with it as the build id, and
 version=…`. Before any cdp test, `web/tests/version.setup.ts` compares the
 served `/build.json` and the test relay's version with the working tree and
 stops with "restart the stack" on a mismatch — a stale stack once passed for
-a real bug (`WEZDECK_SKIP_VERSION_CHECK=1` to probe an old build on purpose).
+a real bug (`WEZDECK_SKIP_VERSION_CHECK=1` to probe an old build on purpose). Each file then re-checks in a few ms (`web/tests/stack-health.setup.ts`): the served build id must still be the run's and a console page's entry assets must load, else that file fails at once naming the cause — a `web/dist` rebuilt under a running preview once 500'd its old chunk names and 9 files timed out test by test (2026-12-01).
 `ensure [--home DIR]` does that check first — plus the relay HOME the stack
 was started with (`$STATE/home`: a stack the release gate restarted without
 `--home` once served fixture screenshots from the real HOME) — and keeps a

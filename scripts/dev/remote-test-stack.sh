@@ -30,8 +30,11 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 STATE="${WEZDECK_TEST_STACK_DIR:-${TMPDIR:-/tmp}/wezdeck-remote-test-stack}"
-# a second stack (another worktree / session) needs its own port + state dir
-PORT="${WEZDECK_TEST_STACK_PORT:-3018}"
+# a second stack (another worktree / session) needs its own port + state dir.
+# `start` records the port in the state dir: a later restart-relay called
+# without WEZDECK_TEST_STACK_PORT (a cdp test, 2026-12-01) fell back to 3018
+# and joined another session's HostRelay, knocking its relay off.
+PORT="${WEZDECK_TEST_STACK_PORT:-$(cat "$STATE/port" 2>/dev/null || echo 3018)}"
 
 print_env() {
   cat <<EOF
@@ -44,6 +47,7 @@ export WEZDECK_TEST_HABIT_DIR=$STATE/habit-weekly
 export WEZDECK_TEST_INPUT_METRICS=$STATE/input-metrics.ndjson
 export WEZDECK_RELAY_CONTROL=$STATE/relay.sock
 export WEZDECK_TEST_STACK_DIR=$STATE
+export WEZDECK_TEST_STACK_PORT=$PORT
 export WEZDECK_REMOTE_URL=http://127.0.0.1:$PORT
 EOF
 }
@@ -185,6 +189,7 @@ start() {
     exit 1
   fi
   mkdir -p "$STATE/uploads" "$STATE/claude-status" "$STATE/relaylog"
+  echo "$PORT" >"$STATE/port"
   # Each stack owns fresh send and deferred queues. CDP fixtures must not
   # inherit pending records from an earlier run or a release retry.
   rm -f "$STATE/sent-messages.json" "$STATE/sent-messages.json.lock"
