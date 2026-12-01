@@ -220,7 +220,7 @@ export function SessionHeader({
   const nav = useSessionNav(id)
   const sessions = useSessions()
   const listRow = sessions.data?.sessions.find((row) => row.id === id)
-  const profile = listRow?.agent_profile
+  const profile = data?.agent_profile || listRow?.agent_profile
   useSessionKeys(nav.jump, focusSearchOrList)
   const head = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -377,6 +377,7 @@ export function SessionHeader({
           <SessionActionsSheet
             id={id}
             agent={data.agent}
+            agentProfile={profile}
             running={
               data.status === 'running' &&
               data.running_kind !== 'background' &&

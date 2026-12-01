@@ -112,12 +112,12 @@ func startSessionHandoff(args json.RawMessage) (any, error) {
 	if fromAgent == "" {
 		fromAgent = "agent"
 	}
-	if fromAgent == a.To {
-		return nil, fmt.Errorf("session.handoff: already on %s — use 新开会话 for a blank process of the same agent", a.To)
-	}
-	_, cwd, _, _, _, alive := paneState(e)
+	_, cwd, _, _, fromProfile, alive := paneState(e)
 	if !alive {
 		return nil, errors.New("session.handoff: the pane is gone")
+	}
+	if fromAgent == a.To && (fromProfile == "" || fromProfile == a.To) {
+		return nil, fmt.Errorf("session.handoff: already on %s — use 新开会话 for a blank process of the same agent", a.To)
 	}
 	job := &handoffJob{
 		ID: newDiagID(), Stage: "starting", FromID: a.ID, FromAgent: fromAgent,

@@ -83,6 +83,7 @@ export type Detail = StatusFields & {
   compacted_at?: number
   compactions?: number
   agent?: string
+  agent_profile?: string
   /** execution / permission mode (auto | accept-edits | plan | full-access | default …) */
   mode?: string
   status: string

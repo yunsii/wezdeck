@@ -649,6 +649,9 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 	out := map[string]any{"v": 1, "ok": true, "id": a.ID, "status": e.Status, "ts": e.TS, "waiting_kind": e.WaitingKind, "restart_pending": e.RestartPending,
 		"running_kind": e.RunningKind, "background": enrichBackground(backgroundOf(e), nil, e.SessionID), "agent": "agent",
 		"name": e.AgentName, "window": e.WindowName, "branch": e.GitBranch}
+	if profile != "" {
+		out["agent_profile"] = profile
+	}
 	if interrupted {
 		out["interrupted"] = true
 	}

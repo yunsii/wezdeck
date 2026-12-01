@@ -12,6 +12,7 @@ import { RestartActions } from './session-restart'
 export function SessionActionsSheet({
   id,
   agent,
+  agentProfile,
   running,
   disabled,
   open,
@@ -22,6 +23,7 @@ export function SessionActionsSheet({
 }: {
   id: string
   agent?: string
+  agentProfile?: string
   running: boolean
   disabled: boolean
   open: boolean
@@ -109,6 +111,7 @@ export function SessionActionsSheet({
           <HandoffActions
             id={id}
             agent={agent}
+            agentProfile={agentProfile}
             disabled={disabled}
             onDone={close}
           />

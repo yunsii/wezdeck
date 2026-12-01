@@ -32,6 +32,7 @@ import {
 } from './session-actions-geometry'
 import { confirmNewConversationToastFlow } from './session-new-toast-capture'
 import { checkEscapeInterrupt } from './session-escape-interrupt'
+import { checkKimiSwitchFixture } from './session-kimi-switch'
 
 // 按键 › 重启会话 / 新开会话 (session-restart.tsx → relay session.restart).
 // The test stack's stand-in for session-restart.sh only records each call
@@ -296,6 +297,10 @@ describe.runIf(attention && devicesFile && stack)(
           JSON.stringify({ entries: { 'restart-s1': entry() } }),
         )
       }
+    }, 45_000)
+
+    it('offers OAuth Claude when the current Claude pane uses Kimi', async () => {
+      await checkKimiSwitchFixture(tmux, pane, approvedPage, base)
     }, 45_000)
 
     it('asks first, then restarts the pane or starts fresh and follows', async () => {

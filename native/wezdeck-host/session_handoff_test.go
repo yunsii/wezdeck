@@ -79,6 +79,20 @@ func TestStartSessionHandoffRejectsSameAgent(t *testing.T) {
 	}
 }
 
+func TestStartSessionHandoffAllowsKimiToClaude(t *testing.T) {
+	_, socket, pane, _ := restartFixture(t)
+	if out, err := exec.Command("tmux", "-S", socket, "set-option", "-p", "-t", pane,
+		"@wezterm_agent_profile", "claude_kimi").CombinedOutput(); err != nil {
+		t.Fatalf("set profile: %s: %v", out, err)
+	}
+	stub := filepath.Join(t.TempDir(), "handoff-stub")
+	_ = os.WriteFile(stub, []byte("#!/usr/bin/env bash\necho outcome=failed\n"), 0o755)
+	t.Setenv("WEZDECK_SESSION_HANDOFF_CMD", stub)
+	if _, err := startSessionHandoff([]byte(`{"id":"s1","to":"claude","mode":"switch"}`)); err != nil {
+		t.Fatalf("Kimi to OAuth Claude should be a profile switch: %v", err)
+	}
+}
+
 func TestStartSessionHandoffRunsStubAndPastes(t *testing.T) {
 	dir, socket, pane, _ := restartFixture(t)
 	record := filepath.Join(dir, "argv")

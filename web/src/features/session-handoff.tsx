@@ -41,6 +41,29 @@ type SessionRow = { id: string; tmux_pane?: string; worktree?: string }
 
 type HandoffMode = 'handoff' | 'switch'
 
+function currentAgent(agent?: string): Agent | '' {
+  return (
+    AGENTS.find(
+      (candidate) => candidate === (agent || '').replace(/\.real$/, ''),
+    ) ?? ''
+  )
+}
+
+function handoffTargets(
+  current: Agent | '',
+  profile: string | undefined,
+  enabled: Array<string>,
+) {
+  return AGENTS.filter(
+    (candidate) =>
+      (candidate !== current ||
+        (candidate === 'claude' &&
+          profile?.startsWith('claude_') &&
+          profile !== 'claude')) &&
+      enabled.includes(candidate),
+  )
+}
+
 function ModeSelector({
   mode,
   onChange,
@@ -111,11 +134,13 @@ function followHandoffId(
 export function HandoffActions({
   id,
   agent,
+  agentProfile,
   disabled,
   onDone,
 }: {
   id: string
   agent?: string
+  agentProfile?: string
   disabled: boolean
   onDone: () => void
 }) {
@@ -125,16 +150,13 @@ export function HandoffActions({
   const client = useQueryClient()
   const sessions = useSessions()
   const profiles = useAgentProfiles()
-  const normalized = (agent || '').replace(/\.real$/, '')
-  const current: Agent | '' = AGENTS.includes(normalized as Agent)
-    ? (normalized as Agent)
-    : ''
-  const targets = AGENTS.filter(
-    (candidate) =>
-      candidate !== current &&
-      profiles.data?.profiles.some(
-        (profile) => profile.id === candidate && !profile.disabled,
-      ),
+  const current = currentAgent(agent)
+  const targets = handoffTargets(
+    current,
+    agentProfile,
+    profiles.data?.profiles
+      .filter((row) => !row.disabled)
+      .map((row) => row.id) ?? [],
   )
   const [to, setTo] = useState<Agent | null>(null)
   const [mode, setMode] = useState<HandoffMode>('handoff')

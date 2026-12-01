@@ -880,7 +880,7 @@ msgstr "Base URL"
 msgid "Binary file changed"
 msgstr "二进制文件已变更"
 
-#: src/features/session-handoff.tsx:61
+#: src/features/session-handoff.tsx:84
 msgid "Blank switch"
 msgstr "空白切换"
 
@@ -978,7 +978,7 @@ msgstr "取消"
 #: src/features/sent-history-row.tsx:189
 #: src/features/session-delete.tsx:246
 #: src/features/session-follow-up.tsx:92
-#: src/features/session-handoff.tsx:278
+#: src/features/session-handoff.tsx:300
 #: src/features/session-purpose.tsx:115
 #: src/features/session-restart.tsx:91
 #: src/features/session-tags-editor.tsx:185
@@ -1004,7 +1004,7 @@ msgstr "能力"
 msgid "Capabilities ({capabilityCount})"
 msgstr "能力（{capabilityCount}）"
 
-#: src/features/session-handoff.tsx:60
+#: src/features/session-handoff.tsx:83
 msgid "Carry a brief"
 msgstr "携带简报"
 
@@ -2374,20 +2374,20 @@ msgstr "组名"
 msgid "Haiku tier"
 msgstr "Haiku 档"
 
-#: src/features/session-handoff.tsx:60
-#: src/features/session-handoff.tsx:239
+#: src/features/session-handoff.tsx:83
+#: src/features/session-handoff.tsx:261
 msgid "Hand off"
 msgstr "接力"
 
-#: src/features/session-handoff.tsx:304
+#: src/features/session-handoff.tsx:326
 msgid "Hand off / switch"
 msgstr "交接 / 切换"
 
-#: src/features/session-handoff.tsx:289
+#: src/features/session-handoff.tsx:311
 msgid "Hand off to {to}"
 msgstr "接力给 {to}"
 
-#: src/features/session-handoff.tsx:299
+#: src/features/session-handoff.tsx:321
 msgid "Hand off to another agent"
 msgstr "接力给另一个 agent"
 
@@ -2395,7 +2395,7 @@ msgstr "接力给另一个 agent"
 msgid "Hand work to another repository as a ticket. A headless agent researches and implements, and asks when it needs you."
 msgstr "把活儿以工单的形式交给另一个仓库。后台 Agent 负责调研和实现，需要你拍板时再来问你。"
 
-#: src/features/session-handoff.tsx:180
+#: src/features/session-handoff.tsx:202
 msgid "Handed off to {toAgent}"
 msgstr "已接力给 {toAgent}"
 
@@ -2407,11 +2407,11 @@ msgstr "处理方"
 msgid "Handler changed"
 msgstr "处理方变更"
 
-#: src/features/session-handoff.tsx:171
+#: src/features/session-handoff.tsx:193
 msgid "Handoff brief"
 msgstr "接力 brief"
 
-#: src/features/session-handoff.tsx:190
+#: src/features/session-handoff.tsx:212
 msgid "Handoff failed"
 msgstr "接力失败"
 
@@ -2651,7 +2651,7 @@ msgstr "公网"
 msgid "interrupt"
 msgstr "打断"
 
-#: src/features/session-actions.tsx:60
+#: src/features/session-actions.tsx:62
 msgid "Interrupt"
 msgstr "中断"
 
@@ -3800,7 +3800,7 @@ msgstr "正在打开…"
 msgid "OPPO remote control"
 msgstr "OPPO 远控"
 
-#: src/features/session-handoff.tsx:257
+#: src/features/session-handoff.tsx:279
 msgid "Optional note"
 msgstr "补充说明"
 
@@ -4363,15 +4363,15 @@ msgstr "重命名窗口"
 msgid "Replace API key"
 msgstr "更换 API 密钥"
 
-#: src/features/session-handoff.tsx:317
+#: src/features/session-handoff.tsx:339
 msgid "Replace this pane with {target}; choose a handoff brief or a blank switch"
 msgstr "将此窗格替换为 {target}；选择交接简报或空白切换"
 
-#: src/features/session-handoff.tsx:252
+#: src/features/session-handoff.tsx:274
 msgid "Replace this pane with {to}. The source transcript stays on disk; a short brief is pasted as the first message. Later F5 keeps {to}. Does not recycle the worktree."
 msgstr "用 {to} 替换本格。源会话 transcript 仍在磁盘上；首条消息会粘贴一段接续 brief。之后 F5 仍起 {to}。不会 recycle worktree。"
 
-#: src/features/session-handoff.tsx:253
+#: src/features/session-handoff.tsx:275
 msgid "Replace this pane with a blank {to}. No continuation brief or first message is sent, and the old transcript is not read. The worktree stays unchanged; later F5 keeps {to}."
 msgstr "将此窗格替换为没有上下文的 {to}。不会发送续接简报或首条消息，也不会读取旧记录。工作树保持不变；之后按 F5 仍会使用 {to}。"
 
@@ -5077,7 +5077,7 @@ msgstr "正在中断…"
 msgid "Sending the first message…"
 msgstr "正在发送第一条消息…"
 
-#: src/features/session-handoff.tsx:204
+#: src/features/session-handoff.tsx:226
 msgid "Sending the handoff brief…"
 msgstr "正在发送接续 brief…"
 
@@ -5107,7 +5107,7 @@ msgstr "打开已发送消息记录"
 msgid "Session"
 msgstr "会话"
 
-#: src/features/session-actions.tsx:42
+#: src/features/session-actions.tsx:44
 #: src/features/session-header.tsx:348
 msgid "Session actions"
 msgstr "会话操作"
@@ -5403,7 +5403,7 @@ msgstr "新开"
 msgid "Start manager session"
 msgstr "开启管理会话"
 
-#: src/features/session-handoff.tsx:61
+#: src/features/session-handoff.tsx:84
 msgid "Start without context"
 msgstr "不带上下文启动"
 
@@ -5502,16 +5502,16 @@ msgstr "摘要"
 msgid "Swap used"
 msgstr "交换空间使用率"
 
-#: src/features/session-actions.tsx:103
+#: src/features/session-actions.tsx:105
 msgid "Switch agent"
 msgstr "切换 Agent"
 
-#: src/features/session-actions.tsx:81
+#: src/features/session-actions.tsx:83
 #: src/features/session-commands.tsx:189
 msgid "Switch conversation"
 msgstr "切换会话"
 
-#: src/features/session-handoff.tsx:56
+#: src/features/session-handoff.tsx:79
 msgid "Switch mode"
 msgstr "切换模式"
 
@@ -5525,11 +5525,11 @@ msgstr "切换模型"
 msgid "Switch to {suggested}"
 msgstr "切换为 {suggested}"
 
-#: src/features/session-handoff.tsx:289
+#: src/features/session-handoff.tsx:311
 msgid "Switch to {to}"
 msgstr "切换到 {to}"
 
-#: src/features/session-handoff.tsx:179
+#: src/features/session-handoff.tsx:201
 msgid "Switched to {toAgent}"
 msgstr "已切换到 {toAgent}"
 
@@ -5537,7 +5537,7 @@ msgstr "已切换到 {toAgent}"
 #~ msgid "Switched WezTerm to this session"
 #~ msgstr "已把 WezTerm 切到这个会话"
 
-#: src/features/session-handoff.tsx:205
+#: src/features/session-handoff.tsx:227
 msgid "Switching agent…"
 msgstr "正在切换 agent…"
 
@@ -5667,7 +5667,7 @@ msgstr "已切换终端"
 msgid "Terminal hotkeys observed"
 msgstr "已观测的终端快捷键"
 
-#: src/features/session-actions.tsx:87
+#: src/features/session-actions.tsx:89
 msgid "Terminal keys"
 msgstr "终端按键"
 
@@ -6584,7 +6584,7 @@ msgstr "需要跟进什么？"
 msgid "What should it work on?"
 msgstr "要它做什么？"
 
-#: src/features/session-handoff.tsx:263
+#: src/features/session-handoff.tsx:285
 msgid "What should the next agent do first?"
 msgstr "希望下一个 agent 先做什么？"
 
