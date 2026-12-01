@@ -57,21 +57,31 @@ mkdir -p "$OUT" "$(dirname "$DURATIONS")"
 T0=$SECONDS
 say() { printf '[%3ds] %s\n' $((SECONDS - T0)) "$*"; }
 
-# a port no WSL process listens on and no other test stack serves. Under
-# WSL mirrored networking an unused port times out instead of refusing, and
-# a Windows process can hold one `ss` never lists; the stack's own `start`
-# then refuses a served port and vite's --strictPort a bound one, so a clash
-# fails loudly instead of sharing a HostRelay. Sets $port (no subshell, so
-# $taken keeps what earlier shards took).
-taken=" "
+# A port for one stack, held for the whole run by a lock file: runs side by
+# side (another session, the release's async verify) probed the same free
+# port before either bound it, and one shard then tested the other's build
+# (2026-12-01). The lock fd stays open in this shell (and the stack's
+# children inherit it) until the run ends. Then the usual checks: no WSL
+# process listens there and no other test stack serves it. Under WSL
+# mirrored networking an unused port times out rather than refusing, and a
+# Windows process can hold one `ss` never lists; the stack's own `start`
+# refuses a served port and vite's --strictPort a bound one. Sets $port.
+LOCKS="${XDG_RUNTIME_DIR:-/tmp}/wezdeck-cdp-ports"
+mkdir -p "$LOCKS"
 port=''
 free_port() {
-  local p
+  local p fd
   for ((p = 3100; p < 3990; p += 10)); do
-    [[ "$taken" == *" $p "* ]] && continue
-    ss -ltnH "sport = :$p" 2>/dev/null | grep -q . && continue
-    curl -sf -o /dev/null -m 1 "http://127.0.0.1:$p/build.json" && continue
-    taken+="$p "
+    exec {fd}>"$LOCKS/$p.lock"
+    if ! flock -n "$fd"; then
+      exec {fd}>&-
+      continue
+    fi
+    if ss -ltnH "sport = :$p" 2>/dev/null | grep -q . ||
+      curl -sf -o /dev/null -m 1 "http://127.0.0.1:$p/build.json"; then
+      exec {fd}>&-
+      continue
+    fi
     port="$p"
     return 0
   done
@@ -235,7 +245,11 @@ for i in range(jobs):
         name = 'tests/' + r['name'].split('/tests/', 1)[-1]
         results[name] = r
         files += 1
-    shards.append({'shard': i, 'files': files, 'json': data is not None, 'end_s': end})
+    try:
+        rc = int(open(f"{out}/shard-{i}.exit").read())
+    except Exception:
+        rc = None
+    shards.append({'shard': i, 'files': files, 'json': data is not None, 'end_s': end, 'exit': rc})
 for r in (retry or {}).get('testResults', []):
     results['tests/' + r['name'].split('/tests/', 1)[-1]] = r
 try:
@@ -251,7 +265,10 @@ for name, r in sorted(results.items()):
         bad = [a['fullName'] for a in r.get('assertionResults', []) if a.get('status') == 'failed']
         failed.append({'file': name, 'tests': bad or [r.get('message', '')[:200]]})
 json.dump(durations, open(table, 'w'), indent=0, sort_keys=True)
-missing = [s['shard'] for s in shards if not s['json']]
+# no report, or a non-zero exit that names no failed test (a global setup
+# refused the stack, no file ran): the shard did not test anything
+missing = [s['shard'] for s in shards
+           if not s['json'] or (s['exit'] and not s['files'])]
 summary = {'wall_s': wall, 'jobs': jobs, 'files': len(results), 'failed': failed,
            'shards': shards, 'retried': [r['name'] for r in (retry or {}).get('testResults', [])]}
 json.dump(summary, open(f"{out}/summary.json", 'w'), indent=1, ensure_ascii=False)
@@ -262,7 +279,7 @@ for f in failed:
     for t in f['tests']:
         print(f"  FAIL {f['file']} > {t}")
 for i in missing:
-    print(f"  shard {i} wrote no report — see {out}/shard-{i}.log")
+    print(f"  shard {i} ran no test file — see {out}/shard-{i}.log")
 sys.exit(1 if failed or missing else 0)
 PY
 exit "${status:-0}"

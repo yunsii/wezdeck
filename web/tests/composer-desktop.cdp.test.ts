@@ -18,18 +18,16 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { expectComposerHeightMotion } from './composer-motion-helper'
 import { confirmNewConversationToastFlow } from './session-new-toast-capture'
+import { hydrated } from './hydrated'
+import { approveDevice } from './approve-device'
 
 // The composer and thread on a desktop browser: a new session with no
 // messages yet (only the pane's screen) lands at the bottom; Enter sends,
 // Shift+Enter breaks the line, an IME's Enter does neither; a pasted
 // screenshot joins the picked images. On a touch phone Enter is a new line.
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
-const token = process.env.WEZDECK_REMOTE_TOKEN || 'dev-client-token'
 const attention = process.env.WEZDECK_TEST_ATTENTION ?? ''
 const devicesFile = process.env.WEZDECK_TEST_DEVICES ?? ''
-const repo = join(import.meta.dirname, '..', '..')
-const room = process.env.WEZDECK_REMOTE_ROOM ?? ''
-const roomQuery = room ? `&room=${room}` : ''
 
 const fromBottom = (page: Page) =>
   page.evaluate(() => {
@@ -54,23 +52,7 @@ const threadOverflows = (page: Page) =>
     return s ? s.scrollHeight > s.clientHeight + 100 : false
   })
 
-const approve = async (page: Page) => {
-  await page.goto(
-    `${base}/zh/console/me/writing?remote=1${roomQuery}#pair=${token}`,
-  )
-  await page.locator('main[data-remote-mode]').waitFor({ timeout: 20_000 })
-  await page.getByRole('button', { name: '申请授权' }).click()
-  const command = page.locator('code', { hasText: '--approve' })
-  await command.waitFor({ timeout: 20_000 })
-  const id = ((await command.textContent()) ?? '').trim().split(' ').at(-1)
-  execFileSync(
-    join(repo, 'scripts/dev/install-remote-relay.sh'),
-    ['--approve', id ?? ''],
-    { env: { ...process.env, WEZDECK_REMOTE_DEVICES: devicesFile } },
-  )
-  await page.getByRole('button', { name: '重新检查' }).click()
-  await page.getByText(/^已获批。/).waitFor({ timeout: 15_000 })
-}
+const approve = approveDevice
 
 describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
   let browser: Browser
@@ -130,6 +112,7 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
     const page = await context.newPage()
     await approve(page)
     await page.goto(`${base}/zh/console/sessions/fresh-session`)
+    await hydrated(page)
     await page.getByText('line 70').waitFor({ timeout: 15_000 })
     // the screen is taller than the window: the page must sit at its end
     await expect
@@ -257,6 +240,7 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
     try {
       await approve(page)
       await page.goto(`${base}/zh/console/sessions/fresh-session`)
+      await hydrated(page)
       await expectComposerHeightMotion(page)
     } finally {
       await page.close()
@@ -311,6 +295,7 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
 
 async function assertTabletHardwareEnter(page: Page) {
   await page.goto(`${base}/zh/console/sessions/fresh-session`)
+  await hydrated(page)
   const box = page.getByLabel('发给 Agent 的消息')
   await box.waitFor({ timeout: 15_000 })
   await box.click()
@@ -332,11 +317,13 @@ async function caretFollowsPreference(page: Page) {
     box.evaluate((el) => getComputedStyle(el).getPropertyValue('caret-shape'))
   expect(await caret()).toBe('bar')
   await page.goto(`${base}/zh/console/me/appearance`)
+  await hydrated(page)
   await page
     .getByRole('radiogroup', { name: '输入光标' })
     .getByRole('radio', { name: '方块' })
     .click()
   await page.goto(`${base}/zh/console/sessions/fresh-session`)
+  await hydrated(page)
   await box.waitFor({ timeout: 15_000 })
   expect(await caret()).toBe('block')
 }
@@ -419,6 +406,7 @@ async function shortcutsSheet(page: Page) {
  */
 async function clearThenLeaveMidUpload(page: Page, settle: () => void) {
   await page.goto(`${base}/zh/console/sessions/fresh-session`)
+  await hydrated(page)
   const box = page.getByLabel('发给 Agent 的消息')
   await box.waitFor({ timeout: 15_000 })
   const clear = page.getByTestId('composer-clear')

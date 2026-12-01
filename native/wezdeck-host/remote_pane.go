@@ -72,9 +72,17 @@ func snapshotTmuxPanes(sockets map[string]bool) map[string]tmuxPaneSnap {
 		if isKnownDeadTmuxSocket(socket) {
 			continue
 		}
-		raw, err := tmuxCmd(socket, "list-panes", "-a", "-F",
-			"#{pane_id}\t#{session_name}\t#{pane_current_path}\t#{pane_current_command}\t#{pane_index}\t#{@wezterm_agent_profile}\t#{@wezterm_window_agent_profile}\t#{@wezterm_pane_role}\t#{@wezdeck_interrupted_turn}\t#{@wezterm_agent_session_id}\t#{pane_pid}\t#{session_attached}\t#{window_activity}\t#{window_name}\t#{@wezdeck_debug_unavailable}").Output()
+		cmd := tmuxCmd(socket, "list-panes", "-a", "-F",
+			"#{pane_id}\t#{session_name}\t#{pane_current_path}\t#{pane_current_command}\t#{pane_index}\t#{@wezterm_agent_profile}\t#{@wezterm_window_agent_profile}\t#{@wezterm_pane_role}\t#{@wezdeck_interrupted_turn}\t#{@wezterm_agent_session_id}\t#{pane_pid}\t#{session_attached}\t#{window_activity}\t#{window_name}\t#{@wezdeck_debug_unavailable}")
+		var stderr strings.Builder
+		cmd.Stderr = &stderr
+		raw, err := cmd.Output()
 		if err != nil {
+			// every pane on this socket drops out of the list for
+			// deadSocketTTL: record why (a transient failure is not a
+			// dead server)
+			relayLogf("tmux_socket", "outcome=marked_dead socket=%s err=%q stderr=%q",
+				socket, err.Error(), strings.TrimSpace(stderr.String()))
 			markDeadTmuxSocket(socket)
 			continue
 		}

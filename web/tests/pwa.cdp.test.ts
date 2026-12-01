@@ -8,6 +8,7 @@
 import { chromium, devices } from '@playwright/test'
 import type { Browser, BrowserContext, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { hydrated } from './hydrated'
 
 // PWA shell + phone / desktop interaction (docs/web-pwa.md), against the
 // remote link (same setup as remote.cdp.test.ts: dev server or the deployed
@@ -270,6 +271,7 @@ async function assertHostRouteAndJump(phone: BrowserContext) {
   await page.waitForURL((url) => url.pathname === '/zh/console/host/resources')
   await page.goto(`${base}/zh/console/me?remote=1#pair=${token}`)
   await page.getByRole('navigation', { name: '栏目' }).waitFor()
+  await hydrated(page)
   await page.keyboard.press('g')
   await page.keyboard.press('h')
   await page.waitForURL((url) => url.pathname === '/zh/console/host')

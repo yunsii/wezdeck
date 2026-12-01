@@ -226,6 +226,23 @@ if not wanted:
     sys.exit("usage: --approve|--revoke <device id> (see --devices)")
 if mode == "approve":
     hit = [d for d in store.get("pending") or [] if d["id"] == wanted]
+    # The page shows its id before the relay has written the request (a
+    # cold Worker after a fresh build took seconds; cdp approvals failed with
+    # "no pending device" on the first run after each build, 2026-12-01).
+    # Wait a little for it, lock released so the relay can write.
+    import time
+    deadline = time.monotonic() + float(os.environ.get("WEZDECK_APPROVE_WAIT_S", "10"))
+    if not hit and time.monotonic() < deadline:
+        print(f"waiting for device {safe(wanted)} to request access…", file=sys.stderr)
+    while not hit and time.monotonic() < deadline:
+        fcntl.flock(lock, fcntl.LOCK_UN)
+        time.sleep(0.25)
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            store = json.load(open(path))
+        except (FileNotFoundError, json.JSONDecodeError):
+            store = {"approved": [], "pending": []}
+        hit = [d for d in store.get("pending") or [] if d["id"] == wanted]
     if not hit:
         sys.exit(f"no pending device {wanted}")
     store["pending"] = [d for d in store.get("pending") or [] if d["id"] != wanted]

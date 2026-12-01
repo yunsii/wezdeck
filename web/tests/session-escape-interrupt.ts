@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
 import { expect } from 'vitest'
+import { hydrated } from './hydrated'
 
 export async function checkEscapeInterrupt(
   page: Page,
@@ -44,6 +45,7 @@ export async function checkEscapeInterrupt(
     }),
   )
   await page.goto(`${base}/zh/console/sessions/interrupt-grok`)
+  await hydrated(page)
   await page.getByTestId('session-actions-button').click()
   await page.getByTestId('session-actions-sheet').waitFor()
   await page.keyboard.press('Escape')
@@ -102,6 +104,7 @@ export async function checkEscapeInterrupt(
     }),
   )
   await page.goto(`${base}/zh/console/sessions/interrupt-agy`)
+  await hydrated(page)
   const agyComposer = page.locator('#session-composer')
   await agyComposer.fill('/c')
   await page
@@ -175,6 +178,7 @@ export async function checkEscapeInterrupt(
     }),
   )
   await page.goto(`${base}/zh/console/sessions/interrupt-unconfirmed`)
+  await hydrated(page)
   await page.getByTestId('session-actions-button').click()
   await page.getByRole('button', { name: '中断', exact: true }).waitFor()
   await page.keyboard.press('Escape')

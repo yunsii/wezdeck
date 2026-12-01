@@ -1,8 +1,10 @@
 import type { Page } from '@playwright/test'
 import { expect } from 'vitest'
+import { hydrated } from './hydrated'
 
 export async function expandedComposer(page: Page, url: string) {
   await page.goto(url)
+  await hydrated(page)
   const box = page.getByLabel('发给 Agent 的消息')
   const expand = page.getByRole('button', { name: '展开编辑器' })
   const send = page.getByRole('button', { name: '发送', exact: true })
@@ -82,6 +84,7 @@ export async function expandedComposer(page: Page, url: string) {
 
 export async function assertTouchPhoneEnter(page: Page, url: string) {
   await page.goto(url)
+  await hydrated(page)
   const box = page.getByLabel('发给 Agent 的消息')
   await box.waitFor({ timeout: 15_000 })
   await box.click()

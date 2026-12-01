@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
+import { useEffect } from 'react'
 
 import appCss from '../styles.css?url'
 // the one font file every page needs (Latin, ~48 KB): preloaded so it starts
@@ -93,6 +94,19 @@ export const Route = createRootRoute({
   shellComponent: RootDocument,
 })
 
+/**
+ * `<html data-hydrated>` once React owns the page (the last effect of the
+ * body's tree). Browser tests wait for it before they type or press keys:
+ * a fill or key sent before hydration is lost — the composer never saw `/c`
+ * and offered no completion, `g h` jumped nowhere (2026-12-01).
+ */
+function HydratedMark() {
+  useEffect(() => {
+    document.documentElement.dataset.hydrated = ''
+  }, [])
+  return null
+}
+
 function RootDocument({ children }: { children: React.ReactNode }) {
   const { locale } = useParams({ strict: false })
   const language = locales.includes(locale as (typeof locales)[number])
@@ -113,6 +127,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             <QueryProvider>
               <MotionProvider>{children}</MotionProvider>
               <PwaBoot />
+              <HydratedMark />
             </QueryProvider>
           </AppI18nProvider>
         </ThemeProvider>
