@@ -9,39 +9,41 @@ type sessionCard struct {
 	ID       string   `json:"id"`
 	// WezDeck session id (docs/session-identity.md); shadow field until the
 	// Web keys on it.
-	WDSession           string   `json:"wd_session,omitempty"`
-	Agent               string   `json:"agent"`
-	Name                string   `json:"name"`
-	Title               string   `json:"title,omitempty"`
-	Window              string   `json:"window"`
-	Cwd                 string   `json:"cwd"`
-	Branch              string   `json:"branch"`
-	Status              string   `json:"status"`
-	TurnFailed          bool     `json:"turn_failed,omitempty"`
-	WaitingKind         string   `json:"waiting_kind,omitempty"`
-	LastPrompt          string   `json:"last_prompt"`
-	TS                  int64    `json:"ts"`
-	TimeSource          string   `json:"time_source"`
-	OrderAt             int64    `json:"order_at"`
-	OrderSource         string   `json:"order_source"`
-	Transcript          bool     `json:"transcript"`
-	DeskIdleS           int64    `json:"desk_idle_s"`
-	RunningKind         string   `json:"running_kind,omitempty"`
-	RestartPending      bool     `json:"restart_pending,omitempty"`
-	Background          []bgTask `json:"background"`
-	Repo                string   `json:"repo,omitempty"`
-	RepoLabel           string   `json:"repo_label,omitempty"`
-	RepoRoot            string   `json:"repo_root,omitempty"`
-	Worktree            string   `json:"worktree,omitempty"`
-	WorktreeDescription string   `json:"worktree_description,omitempty"`
-	TmuxSession         string   `json:"tmux_session,omitempty"`
-	TmuxPane            string   `json:"tmux_pane,omitempty"`
-	PaneIndex           int      `json:"pane_index,omitempty"`
-	PaneRole            string   `json:"pane_role,omitempty"`
-	Visited             int64    `json:"visited,omitempty"`
-	AgentProfile        string   `json:"agent_profile,omitempty"`
-	Detached            bool     `json:"detached,omitempty"`
-	TicketID            string   `json:"ticket_id,omitempty"`
+	WDSession string `json:"wd_session,omitempty"`
+	// the agent runs an older program than the installed one (agent_upgrade.go)
+	Upgrade             *agentUpgrade `json:"upgrade,omitempty"`
+	Agent               string        `json:"agent"`
+	Name                string        `json:"name"`
+	Title               string        `json:"title,omitempty"`
+	Window              string        `json:"window"`
+	Cwd                 string        `json:"cwd"`
+	Branch              string        `json:"branch"`
+	Status              string        `json:"status"`
+	TurnFailed          bool          `json:"turn_failed,omitempty"`
+	WaitingKind         string        `json:"waiting_kind,omitempty"`
+	LastPrompt          string        `json:"last_prompt"`
+	TS                  int64         `json:"ts"`
+	TimeSource          string        `json:"time_source"`
+	OrderAt             int64         `json:"order_at"`
+	OrderSource         string        `json:"order_source"`
+	Transcript          bool          `json:"transcript"`
+	DeskIdleS           int64         `json:"desk_idle_s"`
+	RunningKind         string        `json:"running_kind,omitempty"`
+	RestartPending      bool          `json:"restart_pending,omitempty"`
+	Background          []bgTask      `json:"background"`
+	Repo                string        `json:"repo,omitempty"`
+	RepoLabel           string        `json:"repo_label,omitempty"`
+	RepoRoot            string        `json:"repo_root,omitempty"`
+	Worktree            string        `json:"worktree,omitempty"`
+	WorktreeDescription string        `json:"worktree_description,omitempty"`
+	TmuxSession         string        `json:"tmux_session,omitempty"`
+	TmuxPane            string        `json:"tmux_pane,omitempty"`
+	PaneIndex           int           `json:"pane_index,omitempty"`
+	PaneRole            string        `json:"pane_role,omitempty"`
+	Visited             int64         `json:"visited,omitempty"`
+	AgentProfile        string        `json:"agent_profile,omitempty"`
+	Detached            bool          `json:"detached,omitempty"`
+	TicketID            string        `json:"ticket_id,omitempty"`
 }
 
 func sessionOrderAt(e attentionEntry, fallback int64) int64 {
