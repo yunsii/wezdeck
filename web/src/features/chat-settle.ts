@@ -56,6 +56,33 @@ export function collectSettledIndices(
   return out
 }
 
+/**
+ * Bubbles that left the queue (the host dropped them from its outbox in the
+ * poll that brought their transcript line) while that line is not revealed
+ * yet: keep them on screen until it is. Dropping them at once left a frame
+ * with neither — the thread shrank by the bubble and grew back a moment
+ * later, a jolt on every queued → real handoff (phone diag, 2026-12-01:
+ * chat-render pending 0 at shown 258 / 259, layout-shift dh −101).
+ */
+export function holdDeparted(
+  prevShown: Array<Pending>,
+  currentPending: Array<Pending>,
+  messages: Array<Message>,
+  revealed: Array<Message>,
+  start = 0,
+  busy = false,
+  now = Date.now(),
+): Array<Pending> {
+  if (!prevShown.length) return []
+  const currentKeys = new Set(currentPending.map(pendingKey))
+  return prevShown.filter(
+    (item) =>
+      !currentKeys.has(pendingKey(item)) &&
+      settleMatches([item], revealed, start, busy, now).took.size === 0 &&
+      settleMatches([item], messages, start, busy, now).took.size > 0,
+  )
+}
+
 /** settle(), plus the transcript index of each line that settled a bubble */
 export function settleMatches(
   pending: Array<Pending>,

@@ -6,6 +6,7 @@ import {
   settle,
   settleMatches,
 } from '#/features/chat-thread'
+import { holdDeparted } from '#/features/chat-settle'
 import type { Message, Pending } from '#/features/chat-thread'
 import { pendingKey } from '#/features/chat-pending'
 import { mergeOutboxPending } from '#/features/session-send'
@@ -228,5 +229,40 @@ describe('settle (optimistic sends leave once the transcript shows them)', () =>
       NOW,
     )
     expect([...settled]).toEqual([11])
+  })
+})
+
+// The host drops a bubble from its outbox in the poll that brings its line,
+// but the line is revealed one at a time: the bubble stays until then, or
+// the thread shrinks by it for a frame and grows back (phone, 2026-12-01).
+describe('holdDeparted (queued bubble until its line is revealed)', () => {
+  const bubble = sent('ship it', 10)
+  const messages = [say('reply'), ask('ship it')] // indices 10, 11
+
+  it('keeps a departed bubble while its line is not revealed', () => {
+    const revealed = messages.slice(0, 1) // index 10 only
+    expect(
+      holdDeparted([bubble], [], messages, revealed, 10, true, NOW),
+    ).toEqual([bubble])
+  })
+
+  it('lets it go the frame its line is revealed', () => {
+    expect(
+      holdDeparted([bubble], [], messages, messages, 10, true, NOW),
+    ).toEqual([])
+  })
+
+  it('does not hold a bubble with no line (dismissed, cleared)', () => {
+    const noLine = [say('reply')]
+    expect(holdDeparted([bubble], [], noLine, noLine, 10, true, NOW)).toEqual(
+      [],
+    )
+  })
+
+  it('does not duplicate a bubble still in the queue', () => {
+    expect(
+      holdDeparted([bubble], [bubble], messages, messages.slice(0, 1), 10),
+    ).toEqual([])
+    expect(pendingKey(bubble)).toBeTruthy()
   })
 })

@@ -22,6 +22,7 @@ import type { DeliveryPolicy } from './session-delivery-options'
 import {
   LOST_AFTER_MS,
   collectSettledIndices,
+  holdDeparted,
   settle,
   settleMatches,
 } from './chat-settle'
@@ -214,6 +215,49 @@ type ChatTurnStatus = {
   background?: Array<BgTask>
 }
 
+/**
+ * The queued bubbles to draw, and the transcript lines that settle one.
+ * Matches against the previous frame's shown bubbles too: when the host
+ * drops a bubble from its outbox in the poll that adds its line, the line
+ * still plays `chat-settle`, and the bubble stays until the line is
+ * revealed (`holdDeparted`).
+ */
+function useShownPending(
+  queue: { left: Array<Pending>; took: ReadonlySet<number> },
+  pending: Array<Pending>,
+  messages: Array<Message>,
+  revealedMessages: Array<Message>,
+  start: number,
+  busy: boolean,
+) {
+  const prevShownPending = useRef<Array<Pending>>([])
+  const settledAt = collectSettledIndices(
+    queue.took,
+    prevShownPending.current,
+    pending,
+    revealedMessages,
+    start,
+    busy,
+  )
+  const shownPending = [
+    ...queue.left,
+    ...holdDeparted(
+      prevShownPending.current,
+      pending,
+      messages,
+      revealedMessages,
+      start,
+      busy,
+    ),
+  ].sort((a, b) => a.at - b.at)
+  useLayoutEffect(() => {
+    prevShownPending.current = shownPending.filter(
+      (item) => item.state !== 'failed',
+    )
+  })
+  return { settledAt, shownPending }
+}
+
 export function ChatThread({
   messages,
   start,
@@ -296,21 +340,15 @@ export function ChatThread({
   // (0.55 → 1) instead of flashing from opacity 0 with `chat-in`.
   const revealedMessages = messages.slice(0, Math.max(0, effective - start + 1))
   const queue = settleMatches(pending, revealedMessages, start, busy)
-  useChatRenderTrace(sessionId, effective, end, queue.left.length)
-  const prevShownPending = useRef<Array<Pending>>([])
-  const settledAt = collectSettledIndices(
-    queue.took,
-    prevShownPending.current,
+  const { settledAt, shownPending } = useShownPending(
+    queue,
     pending,
+    messages,
     revealedMessages,
     start,
     busy,
   )
-  useLayoutEffect(() => {
-    prevShownPending.current = queue.left.filter(
-      (item) => item.state !== 'failed',
-    )
-  }, [queue.left])
+  useChatRenderTrace(sessionId, effective, end, shownPending.length)
   // items waiting behind the one streaming now: two or more → catch up
   const queued = items.filter((item) => start + item.index > effective).length
   const { floor, initialPageStart, top } = useProgressiveFloor(items, start)
@@ -426,7 +464,7 @@ export function ChatThread({
           )
         })}
         <PendingBubbles
-          pending={queue.left}
+          pending={shownPending}
           onResend={onResend}
           onEdit={onEdit}
           onTicket={onTicket}
