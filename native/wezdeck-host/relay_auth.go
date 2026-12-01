@@ -119,6 +119,13 @@ func openReads() bool {
 	return os.Getenv("WEZDECK_RELAY_OPEN_READS") == "1" && os.Getenv("WEZDECK_ATTENTION_FILE") != ""
 }
 
+// fakeAgentPanes: the test stack's sessions run `cat` / python stand-ins,
+// not agent binaries, so guardSession falls back to refusing only a bare
+// shell there. Honoured only with a private attention file, like openReads.
+func fakeAgentPanes() bool {
+	return os.Getenv("WEZDECK_TEST_FAKE_AGENT_PANES") == "1" && os.Getenv("WEZDECK_ATTENTION_FILE") != ""
+}
+
 func (r *relay) authorize(cid, device string) {
 	r.mu.Lock()
 	if r.authed == nil {

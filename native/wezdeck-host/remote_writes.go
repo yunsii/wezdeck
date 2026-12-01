@@ -54,7 +54,8 @@ func guardSession(id string) (attentionEntry, error) {
 	// python REPL left after the agent exited, fish, ssh, a recycled %N
 	// pane id), text, keys and respawns only go to a pane that still runs
 	// an agent binary (grok's foreground is its python focus filter)
-	if !paneHasAgentProcess(e.TmuxSocket, e.TmuxPane) {
+	if !paneHasAgentProcess(e.TmuxSocket, e.TmuxPane) &&
+		!(fakeAgentPanes() && cmd != "bash" && cmd != "zsh" && cmd != "sh") {
 		return attentionEntry{}, errors.New("the session's agent pane is unavailable")
 	}
 	if act := deskActivity(e); act > 0 && time.Since(time.Unix(act, 0)) < deskIdle {

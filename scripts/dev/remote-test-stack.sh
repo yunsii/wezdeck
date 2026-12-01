@@ -139,6 +139,7 @@ start_relay() {
     TICKET_COLLAB_RUN_CMD="$STATE/fake-ticket-run" \
     WEZDECK_REPO="$REPO" \
     WEZDECK_RELAY_OPEN_READS="$([[ "$(cat "$STATE/gated" 2>/dev/null)" == 1 ]] && echo 0 || echo 1)" \
+    WEZDECK_TEST_FAKE_AGENT_PANES=1 \
     "$REPO/native/wezdeck-host/bin/wezdeck-host" relay) \
     >"$STATE/relay.out" 2>&1 </dev/null &
   echo $! >"$STATE/relay.pid"

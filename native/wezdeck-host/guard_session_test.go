@@ -52,3 +52,17 @@ func TestSendRefusesAPaneWithoutAnAgent(t *testing.T) {
 		t.Fatalf("a pane with no agent process must refuse input, got %v", err)
 	}
 }
+
+// The test stack's stand-in sessions (cat, python) keep taking writes there,
+// and only there: the switch needs a private attention file as well.
+func TestFakeAgentPanesOnlyOnATestStack(t *testing.T) {
+	t.Setenv("WEZDECK_TEST_FAKE_AGENT_PANES", "1")
+	t.Setenv("WEZDECK_ATTENTION_FILE", "")
+	if fakeAgentPanes() {
+		t.Fatal("the switch must not apply without a private attention file")
+	}
+	t.Setenv("WEZDECK_ATTENTION_FILE", filepath.Join(t.TempDir(), "attention.json"))
+	if !fakeAgentPanes() {
+		t.Fatal("a test stack relay should accept stand-in agent panes")
+	}
+}
