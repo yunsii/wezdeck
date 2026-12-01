@@ -28,8 +28,8 @@ the CLI resolves default paths) and the badge SDK `require 'wezdeck.badge'`.
 
 Alongside the generic baseline in core, record the latest sdk
 `receive P2P request` peer `local` + public, `warp-cli status`, and optionally
-ping the peer LAN IP and the relay (`<relay-ip>`). Company good baseline
-sketch: peer `<office-peer-ip>`, same public IP as PC, WARP Connected, gateway
+ping the peer LAN IP and the configured relay. Company good baseline
+sketch: peer on the office LAN, same public IP as PC, WARP Connected, gateway
 ping &lt;1 ms, relay ICMP ~8 ms, P2P `r≈10` / `c≈18–20`.
 
 ## Same-LAN vs cross-net (OPPO Pad)
@@ -46,11 +46,10 @@ receive P2P request (public <peer-wan>:… local <peer-lan>:…), delay r:…/c:
 
 | Scenario | Peer `local` | Public IPs | Feel (typical) |
 |---|---|---|---|
-| Company Wi‑Fi baseline **2026-11-10 09:33** (good) | `<office-peer-ip>` | same as PC (`<public-ip>`) | Same `/22` as PC `<office-host-ip>/22` → snappy |
-| Home / pad on IoT Wi‑Fi | `<home-lan>` | **different** WAN than PC | Cross-NAT punch; can still be OK if host is healthy |
+| Company Wi‑Fi baseline **2026-11-10 09:33** (good) | private office LAN | same WAN as PC | Same subnet as PC → snappy |
+| Home / pad on IoT Wi‑Fi | private home LAN | **different** WAN than PC | Cross-NAT punch; can still be OK if host is healthy |
 
-PC prefix `/22` covers `192.168.0.0`–`192.168.3.255` only — **`<home-lan>`
-is cross-net**.
+The office `/22` and home LAN are separate networks.
 
 `delay r:/c:` is **hole-punch probe RTT**, not keypress→pixels latency.
 For the actual per-session link quality use the
@@ -59,10 +58,8 @@ For the actual per-session link quality use the
 ## Cloudflare One Client (WARP) and OPPO
 
 On this host the tray “One Client” **is** `CloudflareWARP` /
-`warp-cli` (org `pollodev`). Observed profile: `WarpWithDnsOverHttps` +
-Split Tunnel **Include** (includes full `<private-warp-subnet>`, `<private-warp-subnet>`,
-`<private-warp-subnet>`, …). DNS on the Ethernet NIC becomes `127.0.2.2` /
-`127.0.2.3` while connected.
+`warp-cli`. Observed profile: `WarpWithDnsOverHttps` +
+Split Tunnel **Include**. DNS on the Ethernet NIC changes while connected.
 
 | Observation | Note |
 |---|---|
@@ -119,7 +116,7 @@ stickiness shows up instead as sluggish **console** input with in-flight ≈ 0
 (see WezDeck `docs/remote-input-stickiness.md#triage-first-do-not-merge-causes`).
 
 Baseline (2026-11-14 → 11-21, 26 sessions, all **cross-net**: Pad
-`<home-lan>` at home behind a changing WAN, PC `<office-host-ip>` at the
+the home LAN behind a changing WAN, PC on the office LAN at the
 office): long smooth sessions exist (10 h / 4 h at 0 % stall), while BAD
 ones cluster in short reconnect bursts (11-15 08:4x, 11-17 22:50–23:45,
 11-21 08:5x) with 3–11 s worst lag and 40–60 % stall. Root cause for that
@@ -160,7 +157,7 @@ appends one row to `state/oppo-remote/episodes.ndjson`:
 The Pad-side Wi‑Fi (RSSI, band) and the home router are **not visible from
 the PC** — O+ Connect logs nothing about them and the home LAN is not
 reachable from the office. Check them on the Pad (router admin page, e.g.
-`<home-gateway-ip>` on a Xiaomi-style LAN) and compare `episodes` before/after a
+the private gateway address) and compare `episodes` before/after a
 change (router reboot, 5 GHz, moving closer).
 
 Media path note: O+ Connect is built on the Oray SDK (`MPStream`). A session

@@ -162,7 +162,7 @@ Measured 2026-11-21 (same home LAN, production):
 
 | Client | WebRTC | WebSocket relay |
 | --- | --- | --- |
-| Windows Chrome → WSL host | LAN, `host↔host <office-host-ip>`, 1 ms | 85 ms |
+| Windows Chrome → WSL host | LAN, `host↔host <private-host-ip>`, 1 ms | 85 ms |
 | WSL headless Chromium | public IPv6 host candidate, 1 ms | 91 ms |
 
 ## Protocol
@@ -320,7 +320,7 @@ pricing examples do, "seconds * 128 MB / 1 GB": 13,000 GB-s ≈ 28.2 h a day);
 GB-s itself is explained once, in words, under 怎么计费 (zh 「GB-秒」, the
 domestic clouds' rendering; Cloudflare's own zh pages keep "GB-s"), never as
 a bare ratio. Numbers keep to one line (the name wraps instead). The token lives in the account that owns
-the Worker (`you@personal.example's Account`, where `wrangler whoami` points),
+the Worker (the personal Cloudflare account shown by `wrangler whoami`),
 named `wezdeck usage (analytics read)`. It needs two Worker secrets — an
 API token with only **Account › Account Analytics › Read** and the account
 id:

@@ -210,7 +210,7 @@ Shell via `claw-run` when required by exec-risk.
 
 | Rule | Detail |
 | --- | --- |
-| Author | Always repo owner. wezdeck: `Yuns <you@personal.example>`. **Never** bot Author names / `yuns@local`. |
+| Author | Always repo owner. Use the owner's configured Git identity. **Never** bot Author names / `bot@local.example`. |
 | Do not | `git -c user.name=<bot>` or other bot identity overrides. |
 | Trailer | `Assisted-by: OpenClaw (backend=…, model=…)` |
 | C1 Main | `backend=main`, `model=<short model id>` e.g. `grok-4.5` (not `grok-proxy/…` unless debugging) |

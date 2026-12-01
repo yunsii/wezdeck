@@ -71,13 +71,13 @@ Reboot is effective, not the only lever.
 ## Home router (long uptime)
 
 Closed **2026-11-21**: the 11-14 → 11-21 stalls were the home router
-(Xiaomi-style LAN `<home-lan>/24`). Evidence chain:
+(home LAN, private `/24`). Evidence chain:
 
 1. Stall shape = stream backlog on the **direct P2P** path (in-flight up to
    2 MB, acked bytes ~KB), not relay↔P2P flapping.
 2. Office path flat during the stall (`blame=beyond-office`), PC rebooted the
    same night → PC, office LAN and WARP ruled out.
-3. Only the router changed (Pad got a new DHCP lease `.106` → `.99`, home WAN
+3. Only the router changed (Pad got a new DHCP lease, home WAN
    IP unchanged), and the next session went from 78 % to 0 % stalled.
 
 Which router subsystem degraded is **not** known — a reboot clears all of
@@ -90,7 +90,7 @@ recurrence; if it degrades on a stable period, enable the router's scheduled
 reboot.
 
 The router is not reachable from the PC (office LAN; `miwifi.com` resolves to
-Xiaomi's public site from outside). Use the Pad browser (`<home-gateway-ip>`) or
+Xiaomi's public site from outside). Use the Pad browser (the router's private gateway address) or
 the Mi WiFi / Mi Home app.
 
 ## What to capture for a “good” baseline

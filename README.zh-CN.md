@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="assets/brand/readme-console.png" alt="WezDeck 网页控制台中的示例 Agent 会话与对话" width="960">
-</p>
-
 <h1 align="center">WezDeck</h1>
 
 <p align="center">
