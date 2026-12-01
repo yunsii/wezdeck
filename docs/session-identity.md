@@ -1,0 +1,196 @@
+# Session identity (design)
+
+Status: **approved design, not yet implemented** (2026-12-01); [`remote-sessions.md`](./remote-sessions.md) describes the
+current behavior. Tracks [Open question #38](./diagnostics.md#open-questions).
+
+## Problem
+
+Every piece of Web state is keyed by the agent's own session id: the Claude
+transcript uuid, Codex thread id, Grok / Agy id, or a temporary
+`pending-<uuid>`. That id changes on `/new`, `/clear`, a failed resume,
+`session.restart` and the `pending-*` → real handoff. Each change needs its
+own translation: `cleared_to`, `ReplacedFrom`, `replaced_by`, `redirects` (with
+three suppression reasons), pin and annotation carry, outbox rebind, deferred
+`stale` marking, Web `useFollowReplacement` / `useFollowSessionRedirect`,
+`transferPending`, `transferSessionOptimistic`. About 44 non-test files (Go
+≈20, shell ≈9, Web ≈15) take part.
+
+A missing translation makes devices disagree. On 2026-12-01 a pinned Claude
+session cleared with `/new` stayed read-only on the page while its successor
+appeared as a separate untitled row (stopgap `carryClearedSavedState`).
+Titles, the session catalog, deferred messages, drafts, push tags, and
+query caches still do not migrate at all.
+
+## Model
+
+- **Session**: one Web row; by default one per worktree (its primary agent
+  pane), with parallel sessions only when a worktree runs several agent panes
+  (today's grouped rows). WezDeck assigns its id (`s_<ulid>`). Ordering,
+  pin, tags, follow-up note, manual title, outbox, deferred messages, drafts,
+  push tags, unread state and the Web URL are all keyed by it.
+- **Chat**: one agent conversation inside a session, identified by the agent
+  session id. A session holds an ordered chain of chats, and exactly one of them
+  is current (the one its pane runs).
+- `/new`, `/clear`, `/resume`, a resume restart, an upgrade restart,
+  switching the pane to another agent (Claude ↔ Codex ↔ Kimi …), and the
+  `pending-*` → real handoff **append a chat** (or rename the pending one in
+  place). They never create or replace a session. Earlier chats stay readable
+  inside the session; the row and the URL do not move.
+- A new **session** starts from the Web's 新会话 (`session.new`), ticket
+  attach (`接管到 tmux`), or an agent first seen in a pane with no bound
+  session (started at the terminal). It ends when it is archived
+  (`session.delete`) or its pane is gone and it ages out of the archive.
+
+### Binding rule
+
+A chat joins the session bound to its pane: `(tmux socket, tmux session,
+pane id)`, regardless of agent family. One relay function makes this decision
+(`bindChat(agentID, pane, reason)`), and every hook-, restart- and
+discovery-path calls it:
+
+| Event | Result |
+|---|---|
+| New agent id in a bound pane | append chat; reason from the hook (`clear`, `resume`, `restart`, `upgrade`, `handoff`), or `switch` when the family changed |
+| `pending-<uuid>` resolved to the real id | rename that chat in place |
+| Agent id already in some session's chain (resume elsewhere, tmux server restart renumbered panes) | rebind that session to the new pane |
+| Unbound pane | new session |
+
+## Storage and API
+
+- Host file `~/.local/state/wezdeck/sessions.json`, written under the
+  existing `lockPrivateStateFile` (the relay and the local `serve` process
+  both write today). The host does not use SQLite. Each record: `id`,
+  `created_at`, `archived_at`, `repo` / `worktree`, `pane` binding,
+  `chats[] {agent_id, family, started_at, reason}` (the session's agent is
+  the current chat's family), `pinned_at`, `tags`, `follow_up`,
+  `title` (manual only), `order_at`. Also an index from agent id to session
+  id.
+- `session-pins.json` and `session-annotations.json` fold into this file.
+  `session-titles.json` stays keyed by agent id (auto titles describe a
+  chat); the card shows the manual title, else the current chat's auto title.
+- `sessions` cards are keyed by session id and also carry `chat` (current agent
+  id) and `chats` (count). `session {id, chat?}` defaults to the current chat. An
+  earlier chat is read-only history, and writes always go to the current chat.
+- Outbox records gain `session` and keep their agent id, because that id is
+  what confirmation matches against the transcript.
+- Removed after migration: `redirects`, `replaced_by`, `ReplacedFrom` listing,
+  carry and rebind helpers, and the Web follow hooks. `cleared_to` stays only
+  as hook input to `bindChat`.
+
+## Compatibility
+
+Per [`compatibility-policy.md`](./compatibility-policy.md): an agent id
+still resolves through the index. `/console/sessions/<agent-id>` (bookmarks,
+push notifications and `复制引用` blocks already sent) answers with the
+session id and the page replaces its URL. The reference block adds a
+`wezdeck_session:` line. Retire agent-id URLs after 30 days without hits,
+counted with a `session_legacy_id` log row.
+
+## Migration
+
+The migration runs once at relay start, when `sessions.json` is absent:
+
+1. Build sessions from `attention.json` entries and `recent`, and follow
+   `cleared_to` chains into one session per chain.
+2. Add the pinned or annotated transcripts that have no pane as archived
+   sessions.
+3. Move pins and annotations, and rewrite outbox and deferred records to
+   session ids.
+4. Leave the old files in place. Rollback means running the previous
+   binary, which still reads them. Writes made after the migration are lost
+   on rollback, and the release note says so.
+
+The Web clears its persisted query cache once, because of a cache key
+version bump. Drafts under `wezdeck.draft.<agent-id>` are moved on first read
+through the id index.
+
+## Phase 2: automatic upgrade restart
+
+Today 重启会话 (`fresh:false`, resume) is how a session picks up a new
+agent version. 新进程 (`fresh:true`) exists to escape the name Claude
+carries across `/clear`. The relay already drops that inherited title from
+the Web (`inheritedClaudeTitle`), so the button is no longer needed for that.
+**Both buttons are removed from the Web.** Codex `recover` (`can_recover`)
+stays because it is a separate failure path.
+
+- **Running version**: Claude uses the transcript's `version`, and Codex the
+  rollout `session_meta.cli_version`. Grok and Agy record no per-session
+  version, so for them it is the process start time compared with the
+  binary's mtime.
+- **Installed version**: Claude via `readlink -f $(command -v claude)` →
+  `versions/<ver>`, Codex from its npm `package.json`, and Grok / Agy from
+  the binary mtime. Cache per family for 10 minutes.
+- **Policy**: a session is restarted only when it is idle. Idle means no turn
+  running, no background task, no pending permission, no unsettled outbox
+  record, and no desk keyboard activity in its tmux session for 10 minutes.
+  At most one restart runs at a time, through the existing
+  `session-restart.sh` resume path. A failure stops the rollout and shows the
+  error on the row. If resume yields a new agent id, `bindChat` appends it as
+  a chat with reason `upgrade`.
+- **Signals**: an `agent_upgrade` log row (`family`, `from`, `to`,
+  `outcome`, `ms`), a 可升级 tag on rows still behind, and a summary in
+  会话信息.
+
+## Non-goals
+
+- Changing what `/new` or `/clear` means inside the agent.
+- Several panes in one session, or one session across worktrees.
+- Cross-host sessions (OpenClaw `session-bridge` keeps its own ids).
+
+## Rejected alternatives
+
+- **Keep agent ids and add the missing migrations.** This is the status quo.
+  Every new transition or new per-session state adds another migration, and
+  a missed one is a silent multi-device inconsistency, so this does not
+  converge.
+- **Pane id as the session id.** tmux reuses pane ids and renumbers them
+  when the server restarts, and a respawned pane keeps its id across
+  unrelated sessions. Panes therefore work as a binding hint, but they are
+  not stable as an identity.
+- **Worktree path as the session id.** One session per worktree is the
+  default, but a worktree can run several agent panes in parallel (grouped
+  rows), and a recycled workstation reuses its path for unrelated work. The
+  worktree is where a session lives, not what identifies it.
+
+## Failure modes
+
+- **Wrong bind**: any agent started in a bound pane joins its session, by
+  design (one worktree, one session). Work meant to be separate starts from
+  `session.new` or ticket attach, which always create a session and bind it
+  explicitly before the agent starts.
+- **Lost file**: a corrupt `sessions.json` falls back to rebuilding from
+  attention, the same as the migration path, and the relay logs
+  `sessions_rebuilt`.
+- **Concurrent writers**: the relay and `serve` already share the file lock.
+  Any new writer must take the same lock.
+- **Upgrade restart racing a user**: the idle check runs again right before
+  the respawn, and Web send waits on `restart_pending` as it does today.
+
+## Verification
+
+- Go table tests for `bindChat` (each row of the binding table) and for the
+  migration over a fixture built from the 2026-12-01 state.
+- The release lifecycle smoke gains three checks: after `/new` the row and
+  URL stay the same and the pin stays; two clients see the same order and
+  pins; an earlier chat is readable.
+- Exit criteria: no `redirects` or follow code left in Web and host, zero
+  `session_legacy_id` hits for 30 days, and `agent_upgrade` rows present
+  for each family after an upgrade.
+
+## Search
+
+[`session-search.md`](./session-search.md) indexes each transcript (chat) as
+its own result today. In this model a result is a session: a term matching
+any of its chats' titles, task titles or requests hits the session. Opening
+it lists all its chats in time order, and Resume continues the latest chat.
+The catalog keeps indexing per transcript; results group by the agent id →
+session index.
+
+## Decisions
+
+- Upgrade restart runs whenever a session is idle (the policy above); no
+  time-of-day window (2026-12-01).
+- Search results are grouped per session, every chat stays searchable
+  (2026-12-01).
+- Switching the pane to another agent appends a chat; one worktree, one
+  session by default (2026-12-01).
