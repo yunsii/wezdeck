@@ -1,6 +1,6 @@
 # Session identity (design)
 
-Status: **approved design, not yet implemented** (2026-12-01); [`remote-sessions.md`](./remote-sessions.md) describes the
+Status: **approved design, phase 1 in progress** (see [Rollout](#rollout)); [`remote-sessions.md`](./remote-sessions.md) describes the
 current behavior. Tracks [Open question #38](./diagnostics.md#open-questions).
 
 ## Problem
@@ -217,6 +217,20 @@ any of its chats' titles, task titles or requests hits the session. Opening
 it lists all its chats in time order, and Resume continues the latest chat.
 The catalog keeps indexing per transcript; results group by the agent id →
 session index.
+
+## Rollout
+
+| Step | State | What it does |
+|---|---|---|
+| 1. Store and binding, shadow | landed 2026-12-01 | `session_store.go` keeps `sessions.json` (`WEZDECK_SESSIONS_FILE`; beside `WEZDECK_ATTENTION_FILE` for a test stack), migrates once from attention, and binds every listed chat through `bindChat`. Cards carry `wd_session`; nothing on the Web reads it yet. |
+| 2. API on session ids | planned | list and detail keyed by session id, pins / annotations folded in, outbox and deferred on session ids, agent ids resolved through `by_agent` |
+| 3. Web switch | planned | URL, drafts and caches on session ids, follow hooks removed, chat picker |
+| 4. Cleanup and search | planned | redirects / carry / rebind removed, search grouped per session |
+
+Signals: `session_store outcome=migrated|rebuilt|lock_failed|save_failed`
+and one `session_bind` row per change (`outcome=created|appended|renamed|rebound`,
+`session`, `chat`, `prev`, `family`, `reason`, `pane`). A poll that changes
+nothing writes neither the file nor a row.
 
 ## Decisions
 

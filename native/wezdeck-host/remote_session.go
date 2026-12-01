@@ -513,6 +513,7 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 	redirects := sessionRedirectsFromSnap(recent, entries, paneSnap, listed)
 	pins = resolvePendingSessionPins(pins, redirects)
 	annotations = sessionAnnotationsForList(redirects)
+	bindListedChats(cards, entries, recent, pins, annotations)
 	for i := range cards {
 		cards[i].PinnedAt = pins[cards[i].ID]
 		cards[i].Tags = annotations[cards[i].ID].Tags

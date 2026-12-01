@@ -3,10 +3,13 @@ package main
 // sessionCard is the host's flat session-list contract. The web groups these
 // cards by repo and worktree, then orders groups by OrderAt.
 type sessionCard struct {
-	PinnedAt            int64    `json:"pinned_at,omitempty"`
-	Tags                []string `json:"tags,omitempty"`
-	FollowUp            string   `json:"follow_up,omitempty"`
-	ID                  string   `json:"id"`
+	PinnedAt int64    `json:"pinned_at,omitempty"`
+	Tags     []string `json:"tags,omitempty"`
+	FollowUp string   `json:"follow_up,omitempty"`
+	ID       string   `json:"id"`
+	// WezDeck session id (docs/session-identity.md); shadow field until the
+	// Web keys on it.
+	WDSession           string   `json:"wd_session,omitempty"`
 	Agent               string   `json:"agent"`
 	Name                string   `json:"name"`
 	Title               string   `json:"title,omitempty"`
