@@ -169,6 +169,47 @@ Three things that will mislead you while measuring:
 - **Build a delete list as absolute paths.** A list of `./relative/paths` fed to `rm` from a different cwd silently matches nothing and reports success. Verify with `grep -cv '^/expected/prefix/' list.txt` before piping it to `xargs -0 rm -rf`.
 - **`sudo` cannot be driven from an agent's shell or from a `!`-prefixed session command** — no tty, no askpass. `fstrim`, `apt clean`, and journal vacuuming have to be run by hand in a real terminal.
 
+### Guest slimming
+
+[`scripts/dev/wsl-disk-slim.sh`](../scripts/dev/wsl-disk-slim.sh) is the
+repeatable cleanup before a backup or compaction. It is a dry run unless
+`--apply` is passed, and logs one `category=disk` summary row to `runtime.log`.
+It prunes every pnpm store version (`v3` = pnpm 8/9, `v10`, `v11`) with the
+matching pnpm and skips that step while any `pnpm install/add/update` runs. It
+also clears Go/pnpm/npm/node caches and older ms-playwright revisions. Codex and
+Grok transcripts older than `--session-days` (default 30) are removed unless a
+session ID is still in `agent-session-pins.json`; Claude prunes its own
+transcripts through `cleanupPeriodDays`. Worktrees idle for more than
+`--stale-days` with clean trees are listed. They are removed only with
+`--reclaim-stale`, which calls `worktree-task reclaim --keep-branch`, so local
+branches keep their commits. Test: `tests/dev/test_wsl_disk_slim.sh`
+(sandboxed HOME). First run, 2026-12-01: guest 223G → 145G. That included
+deleting `.next` directories by hand and reclaiming six worktrees idle for
+four to five months.
+
+### Why the vhdx keeps growing after cleanup
+
+Measured 2026-12-01; until the cap below is in place, slimming slows growth but
+does not stop it:
+
+- **Freed blocks are reused.** Writing 1 GiB, deleting it with `discard` on,
+  and writing another 1 GiB grew the vhdx once (+1088 MiB, then +0).
+  `discard` is not the problem.
+- **ext4 spreads data over the whole virtual size.** `filefrag -v` showed live
+  files from 0 to 821G on the 1 TB virtual disk while the vhdx was 315G.
+  Writes into a block group that has never been touched add new VHDX blocks.
+  From 2026-11-30 to 12-01, guest usage grew by 16.1G and the vhdx by 16.2G
+  despite about 90G of `gap`.
+- **The fix is a virtual-size cap below the host volume.** WSL's
+  `--manage <distro> --resize <smaller>` shrinks in the current source:
+  `e2fsck -f -y`, `resize2fs <dev> <size>K`, then a VHDX resize with
+  `RESIZE_VIRTUAL_DISK_FLAG_ALLOW_UNSAFE_VIRTUAL_SIZE`
+  ([`LxssUserSession.cpp`](https://github.com/microsoft/WSL/blob/master/src/windows/service/exe/LxssUserSession.cpp),
+  [`init/main.cpp`](https://github.com/microsoft/WSL/blob/master/src/linux/init/main.cpp)).
+  The public docs only describe growth. `resize2fs` has to move every block
+  above the target size, so copy a compacted vhdx to another volume first.
+  Whether WSL 3.0.5 already ships this path is an open question.
+
 ### The guard
 
 Because **neither side's `df` can answer "how much more can I write"**. The
@@ -183,9 +224,11 @@ headroom = host avail + gap - reserve
 ```
 
 `avail` is room for the file to grow; `gap` is room inside the file that the
-guest reuses in place, without the host number moving at all. Observed
-directly: guest usage climbed 94G → 102G in an hour while `ext4.vhdx` stayed at
-exactly 228.4G and host avail never budged.
+guest *can* reuse in place, without the host number moving at all. Observed
+once: guest usage climbed 94G → 102G in an hour while `ext4.vhdx` stayed at
+exactly 228.4G. Do not rely on it: ext4 also allocates into never-touched
+regions of the 1 TB virtual disk, so the vhdx can grow while `gap` is large
+(see [why the vhdx keeps growing](#why-the-vhdx-keeps-growing-after-cleanup)).
 
 `reserve` (`WEZTERM_DISK_RESERVE_GB`, default 5) is host space withheld from
 WSL headroom accounting. Set it to 0 on a volume nothing else uses.
