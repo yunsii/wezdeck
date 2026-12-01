@@ -66,3 +66,16 @@ func TestRunCollabHealth(t *testing.T) {
 		t.Fatalf("not_found must pass through as ok:false, got %v", bad)
 	}
 }
+
+// The loopback Runtime reaches `ticket api` through the bridge's own case
+// list (serve.go), not collabFlags: a read added to one but not the other
+// answered the desktop with unknown_action (collab.graph, 2026-12-01).
+func TestBridgeServesEveryCollabRead(t *testing.T) {
+	t.Setenv("TICKETS_ROOT", t.TempDir())
+	for action := range collabFlags {
+		res := dispatch(request{Version: 2, Domain: "collab", Action: action, Payload: json.RawMessage(`{}`)})
+		if res.Status == "unknown_action" {
+			t.Errorf("bridge does not serve collab.%s (add it to serve.go)", action)
+		}
+	}
+}

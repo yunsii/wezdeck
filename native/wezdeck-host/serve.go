@@ -129,8 +129,10 @@ func dispatch(req request) response {
 		res.Result, err = sessionAttentionSnapshot()
 	case "diagnostics.runtime_log":
 		res.Result, err = runtimeLogTail()
+	// keep in lockstep with collabFlags (collab.go); TestBridgeServesEveryCollabRead
 	case "collab.health", "collab.list", "collab.show", "collab.events",
-		"collab.run", "collab.prompt", "collab.transcript", "collab.metrics":
+		"collab.run", "collab.prompt", "collab.transcript", "collab.metrics",
+		"collab.graph":
 		res.Result, err = runCollab(req.Action, req.Payload)
 	case "remote.sessions":
 		res.Result, err = listSessionsWithTiming(true, &timing)
