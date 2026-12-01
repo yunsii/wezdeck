@@ -53,6 +53,18 @@ def build(
         ),
         f"目录: {_short(data_dir)}/",
     ]
+    origin = mj.get("origin")
+    if isinstance(origin, dict) and origin:
+        origin_text = _join(
+            origin.get("system"),
+            origin.get("label"),
+            f"#{origin['id']}" if origin.get("id") not in (None, "") and not origin.get("label") else None,
+            f"flow {origin['flow']}" if origin.get("flow") not in (None, "") else None,
+            f"step {origin['step']}" if origin.get("step") not in (None, "") else None,
+            origin.get("url"),
+        )
+        if origin_text:
+            lines.append(f"来源: {origin_text}")
     if ticket.get("worktree"):
         lines.append(
             f"工作树: {_short(ticket['worktree'])}"

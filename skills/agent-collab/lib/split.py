@@ -185,8 +185,16 @@ def record(pid: str, prop: dict[str, Any]) -> dict[str, Any]:
 def cmd_draft(argv: list[str]) -> dict[str, Any]:
     src, repos, title = collab.opt(argv, "--from"), collab.opt(argv, "--repos"), collab.opt(argv, "--title")
     goal_file = collab.opt(argv, "--goal-file")
+    origin_raw = collab.opt(argv, "--origin")
     if not (src and repos and title and goal_file and Path(goal_file).is_file()):
         raise collab.CollabError("draft needs --from, --repos, --title and an existing --goal-file")
+    if origin_raw:
+        try:
+            parsed_origin = json.loads(origin_raw)
+        except json.JSONDecodeError as exc:
+            raise collab.CollabError(f"--origin must be valid JSON object: {exc}") from exc
+        if not isinstance(parsed_origin, dict) or not parsed_origin:
+            raise collab.CollabError("--origin must be a non-empty JSON object")
     prompt = (PLAN_PROMPT.read_text(encoding="utf-8")
               .replace("{{GOAL}}", Path(goal_file).read_text(encoding="utf-8").strip())
               .replace("{{REPOS}}", repos).replace("{{MAX_CHILDREN}}", str(MAX_CHILDREN)))
@@ -195,8 +203,11 @@ def cmd_draft(argv: list[str]) -> dict[str, Any]:
     backend = collab.opt(argv, "--backend") or os.environ.get("TICKET_BACKEND") or "claude"
     import research  # noqa: PLC0415 — only draft needs the research substrate
     try:
-        r = research.run(["--from", src, "--repos", repos, "--title", f"plan: {title}", "--prompt-file", fh.name,
-                          "--backend", backend])
+        research_args = ["--from", src, "--repos", repos, "--title", f"plan: {title}", "--prompt-file", fh.name,
+                         "--backend", backend]
+        if origin_raw:
+            research_args += ["--origin", origin_raw]
+        r = research.run(research_args)
     finally:
         os.unlink(fh.name)
     plan = r.get("result") or {}
@@ -210,7 +221,10 @@ def cmd_draft(argv: list[str]) -> dict[str, Any]:
     with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as fh:
         fh.write(str(plan["contract"]))
     try:
-        pid = collab.cmd_plan(["--from", src, "--repos", repos, "--title", title, "--contract", fh.name])["id"]
+        plan_args = ["--from", src, "--repos", repos, "--title", title, "--contract", fh.name]
+        if origin_raw:
+            plan_args += ["--origin", origin_raw]
+        pid = collab.cmd_plan(plan_args)["id"]
     finally:
         os.unlink(fh.name)
     prop = record(pid, {"origin": "draft", "research": r.get("id"), "items": items, "warnings": warnings(items),
@@ -220,7 +234,15 @@ def cmd_draft(argv: list[str]) -> dict[str, Any]:
     collab.set_status(pid, "waiting_initiator", owner="human", phase="plan_review")
     collab.progress(pid, "plan_review", f"draft {prop['id']}: {len(items)} children — confirm with the user, "
                     f"then `ticket fanout approve --parent {pid} --proposal {prop['id']}`")
-    return {"parent": pid, "proposal": prop, "contract": str(ticket_fs.data_dir(pid) / "contract.md")}
+    out: dict[str, Any] = {
+        "parent": pid,
+        "web_path": f"/console/collab/{pid}",
+        "proposal": prop,
+        "contract": str(ticket_fs.data_dir(pid) / "contract.md"),
+    }
+    if origin_raw:
+        out["origin"] = json.loads(origin_raw)
+    return out
 
 
 def cmd_propose(argv: list[str]) -> dict[str, Any]:

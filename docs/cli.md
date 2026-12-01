@@ -20,6 +20,7 @@ flowchart LR
   PS["PowerShell<br/>wsl.exe"] --> CLI["wezdeck<br/>Bash command dispatcher"]
   POSIX["POSIX shell"] --> CLI
   CLI -->|"session relay"| HOST["wezdeck-host<br/>Go host"]
+  CLI -->|"ticket"| TICKET["agent-collab<br/>run.sh"]
   WIN["Windows Runtime"] -->|"attach · bridge socket"| HOST
   HOST -->|"outbound relay"| CLOUD["HostRelay"]
   HOST -->|"session catalog · worktree lock"| STATE[("local state")]
@@ -51,3 +52,11 @@ The Web session-info action copies a PowerShell command. It starts Ubuntu
 through `wsl.exe`, loads the existing `wezdeck-env.env` PATH anchor, then
 runs this CLI. The WSL distro name is currently the same `Ubuntu` default
 used by the VS Code action; POSIX callers run `wezdeck` directly.
+
+## Ticket CLI
+
+`wezdeck ticket <command> [args...]` dispatches directly to
+`skills/agent-collab/run.sh` so external callers (for example `fe1` triage and
+cross-repo handoff) depend only on the public `wezdeck` binary on `PATH` rather
+than internal skill paths. Ticket subcommands (`research`, `create`, `fanout`,
+`api`, …) and their JSON contracts are documented in [`collab.md`](./collab.md).

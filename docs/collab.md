@@ -20,7 +20,7 @@ multi-dir mount), [`workspaces.md`](workspaces.md) (worktrees),
 | Layer | Name |
 | --- | --- |
 | Capability (umbrella: initiator ↔ handler, human or agent) | **collab** — skill `agent-collab` (`skills/agent-collab/`); web / HTTP / log category stay `collab` (`/api/v1/collab/*`, `collab.read`, fe1 `/collab`, `collab.reply`, `category=collab`) |
-| Unit of work | **ticket** (`req-…` ids, store `~/.agent/tickets/`) — CLI `ticket` (`create / claim / reply / close / api / research …`) |
+| Unit of work | **ticket** (`req-…` ids, store `~/.agent/tickets/`) — public CLI `wezdeck ticket …` (short alias `ticket`: `create / claim / reply / close / api / research …`) |
 | Parent / child fan-out | `ticket fanout plan|add|run|status` (`lib/fanout.py`) |
 | Read-only research | `ticket research` (`meta.kind=research`) |
 | Env | `TICKET_*`; store root `TICKETS_ROOT`; fe1 `TICKET_BIN`, `repos.yaml` field `ticket:` |
@@ -389,7 +389,7 @@ nothing is stored twice:
 | --- | --- |
 | `api health` | `{v, store, tickets, running, queued, waiting_human, seq_head, capabilities[]}` |
 | `api list [--status] [--repo] [--parent] [--since] [--limit]` | ticket summaries + last progress + child counts |
-| `api show --id` | meta, sections (sans prompts), children (`children_detail` with live scheduler `gate` and `last_milestone`), `collab` (`scheduler` alive/pid + `integration`), `contract.md` sha, runs (summaries), `questions` (structured challenge options while `waiting_initiator`, else null — see `SKILL.md` D), `reference` (below) |
+| `api show --id` | meta, `origin` (external triage origin `{system,label,id,url}`), sections (sans prompts), children (`children_detail` with live scheduler `gate` and `last_milestone`), `collab` (`scheduler` alive/pid + `integration`), `contract.md` sha, runs (summaries), `questions` (structured challenge options while `waiting_initiator`, else null — see `SKILL.md` D), `reference` (below); when `_data/<id>` is absent but `archive/YYYY-MM/<id>.closed` exists, returns `not_found` with `error.archived` tombstone |
 | `api events --after <seq> [--ticket] [--limit 500]` | `{events[], next}`. This is the poll cursor |
 | `api run --run <run>` | launch record + run record |
 | `api prompt --sha <sha256>` | redacted prompt / continuation body |

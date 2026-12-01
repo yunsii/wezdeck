@@ -779,6 +779,34 @@ g4="$(gid "gate child")"
 "${gate_env[@]}" TICKET_PARENT_SCHEDULER=req-parent "$run" run --id "$g4" --phase research --mock >/dev/null 2>&1
 check "gate: scheduler children skip the standalone gate" bash -c "! grep -q '\"queued\"' '$TICKETS_ROOT/_data/$g4/events.jsonl' && grep -q '\"claimed\"' '$TICKETS_ROOT/_data/$g4/events.jsonl'"
 
+# --- public wezdeck ticket CLI + --origin + web_path + archived tombstone fallback ---
+wezdeck_cli="$here/../../scripts/runtime/cli/wezdeck"
+check "wezdeck ticket CLI dispatches to agent-collab" \
+  jq -e '.ok == true and .command == "health"' <<<"$("$wezdeck_cli" ticket api health)"
+orig_out="$("$wezdeck_cli" ticket create --to wezdeck --from avc --title "origin handoff" \
+  --observed "flag stale" --assumed "remove branch" \
+  --origin '{"system":"fe1","label":"Flag #24","url":"https://fe1.example.com/flags/24"}' 2>/dev/null)"
+orig_id="$(jq -r .id <<<"$orig_out")"
+check "create --origin returns web_path + origin" \
+  jq -e --arg id "$orig_id" '.ok == true and .web_path == ("/console/collab/" + $id) and .origin.system == "fe1" and .origin.label == "Flag #24"' <<<"$orig_out"
+orig_show="$("$run" api show --id "$orig_id")"
+check "api show exposes origin + reference carries 来源" \
+  jq -e '.ok == true and .origin.url == "https://fe1.example.com/flags/24" and (.reference | contains("来源: fe1 · Flag #24 · https://fe1.example.com/flags/24"))' <<<"$orig_show"
+check "api show with origin validates against show.schema.json" \
+  python3 "$here/lib/validate_api.py" show <<<"$orig_show"
+if "$run" create --to wezdeck --from avc --title "bad origin" --observed o --assumed a --origin 'not-json' >/dev/null 2>&1; then
+  bad "invalid --origin must fail"
+else
+  ok "invalid --origin rejected"
+fi
+"$run" close --id "$orig_id" --doc "docs/flag-24.md" >/dev/null 2>&1
+rm -rf "${TICKETS_ROOT:?}/_data/$orig_id"
+arch_show="$("$run" api show --id "$orig_id")"
+check "api show returns archived tombstone after data dir purge" \
+  jq -e --arg id "$orig_id" '.ok == false and .error.code == "not_found" and .error.archived.id == $id and .error.archived.title == "origin handoff" and .error.archived.solution_doc == "docs/flag-24.md" and .error.archived.origin.url == "https://fe1.example.com/flags/24"' <<<"$arch_show"
+check "archived tombstone response validates against show + error schemas" \
+  bash -c "python3 '$here/lib/validate_api.py' show <<<'$arch_show' && python3 '$here/lib/validate_api.py' error <<<'$arch_show'"
+
 echo "---"
 printf 'pass=%d fail=%d\n' "$pass" "$fail"
 echo "isolated root: $TICKETS_ROOT"

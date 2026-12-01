@@ -76,7 +76,7 @@ cmd_init() {
 # --- create ---
 cmd_create() {
   local to="" from="" title="" observed="" assumed="" snippet="" summary="" source_pr=""
-  local original="" origin_session="" enrich_status=""
+  local original="" origin_session="" origin_json="" enrich_status=""
   local -a attachments=()
   local do_run=0 backend="claude" mock=0
   while (($#)); do
@@ -91,6 +91,7 @@ cmd_create() {
       --source-pr) source_pr=$2; shift 2 ;;
       --original) original=$2; shift 2 ;;
       --origin-session) origin_session=$2; shift 2 ;;
+      --origin) origin_json=$2; shift 2 ;;
       --enrich-status) enrich_status=$2; shift 2 ;;
       --attachment) attachments+=("$2"); shift 2 ;;
       --run) do_run=1; shift ;;
@@ -124,7 +125,7 @@ cmd_create() {
       ID="$id" TO="$to_key" FROM="$from_key" TITLE="$title" \
       OBSERVED="$observed" ASSUMED="$assumed" SNIPPET="$snippet" \
       SUMMARY="${summary:-$title}" SOURCE_PR="$source_pr" \
-      ORIGINAL="$original" ORIGIN_SESSION="$origin_session" \
+      ORIGINAL="$original" ORIGIN_SESSION="$origin_session" ORIGIN_JSON="$origin_json" \
       ENRICH_STATUS="$enrich_status" ATTACHMENTS_JSON="$attachments_json" \
       python3 "$TOOL_ROOT/lib/ticket_create.py" create
   )"
@@ -368,19 +369,9 @@ mod.write_ticket(tid, meta, body)
 mod.write_meta_json(tid, mj)
 mod.append_event(tid, {"type": "closed", "solution_doc": meta["solution_doc"]})
 mod.reindex()
-import time
-arch = mod.tickets_root() / "archive" / time.strftime("%Y-%m", time.gmtime())
-arch.mkdir(parents=True, exist_ok=True)
-marker = arch / f"{tid}.closed"
-marker.write_text(
-    json.dumps(
-        {"id": tid, "solution_doc": meta["solution_doc"], "closed_at": mod.now_iso()},
-        ensure_ascii=False,
-        indent=2,
-    )
-    + "\n",
-    encoding="utf-8",
-)
+sys.path.insert(0, os.path.join(os.environ["TOOL_ROOT"], "lib"))
+import ticket_create
+ticket_create.write_archive_marker(tid, meta, mj)
 print(json.dumps({"ok": True, "id": tid, "status": "closed", "solution_doc": meta["solution_doc"]}, ensure_ascii=False))
 PY
   )" || return $?

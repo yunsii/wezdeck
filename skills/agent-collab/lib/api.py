@@ -36,9 +36,10 @@ WINDOWS = {"1h": 3600, "24h": 86400, "7d": 7 * 86400, "30d": 30 * 86400, "all": 
 
 
 class ApiError(Exception):
-    def __init__(self, code: str, message: str):
+    def __init__(self, code: str, message: str, extra: dict[str, Any] | None = None):
         super().__init__(message)
         self.code = code
+        self.extra = extra or {}
 
 
 def root() -> Path:
@@ -332,11 +333,38 @@ def _child_gates(tid: str) -> dict[str, dict[str, Any]]:
     return gates
 
 
+def _find_archived_marker(tid: str) -> dict[str, Any] | None:
+    arch = root() / "archive"
+    if not arch.is_dir():
+        return None
+    for marker in sorted(arch.glob(f"*/{tid}.closed"), reverse=True):
+        try:
+            data = json.loads(marker.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if isinstance(data, dict):
+            out = {
+                "id": str(data.get("id") or tid),
+                "title": data.get("title"),
+                "from": data.get("from"),
+                "to": data.get("to"),
+                "source_pr": data.get("source_pr"),
+                "origin": data.get("origin") if isinstance(data.get("origin"), dict) else None,
+                "solution_doc": data.get("solution_doc"),
+                "closed_at": data.get("closed_at"),
+            }
+            return out
+    return None
+
+
 def cmd_show(argv: list[str]) -> dict[str, Any]:
     tid = check_tid(opt(argv, "--id"))
     if not tid:
         raise ApiError("bad_request", "--id required")
     if not (root() / "_data" / tid / "ticket.md").is_file():
+        archived = _find_archived_marker(tid)
+        if archived:
+            raise ApiError("not_found", f"ticket {tid} was archived", extra={"archived": archived})
         raise ApiError("not_found", f"ticket {tid} not found")
     meta, body, mj = load_meta(tid)
     sections = []
@@ -386,6 +414,7 @@ def cmd_show(argv: list[str]) -> dict[str, Any]:
         "attachments": mj.get("attachments") or [],
         "enrich_status": mj.get("enrich_status"),
         "origin_session": mj.get("origin_session"),
+        "origin": mj.get("origin") if isinstance(mj.get("origin"), dict) else None,
         "sections": sections,
         "children": children,
         "children_detail": children_detail,
@@ -683,7 +712,9 @@ def main(argv: list[str]) -> int:
             raise ApiError("unknown_command", f"unknown api command: {cmd}")
         out = {"v": V, "ok": True, "command": cmd, **fn(rest)}
     except ApiError as exc:
-        out = {"v": V, "ok": False, "command": cmd, "error": {"code": exc.code, "message": str(exc)}}
+        err: dict[str, Any] = {"code": exc.code, "message": str(exc)}
+        err.update(exc.extra)
+        out = {"v": V, "ok": False, "command": cmd, "error": err}
     except Exception as exc:  # noqa: BLE001 - contract: never a traceback on stdout
         out = {"v": V, "ok": False, "command": cmd, "error": {"code": "internal", "message": f"{type(exc).__name__}: {exc}"}}
     json.dump(out, sys.stdout, ensure_ascii=False)

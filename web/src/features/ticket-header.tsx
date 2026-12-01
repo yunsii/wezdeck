@@ -2,7 +2,7 @@
 // button, status LED + tappable ticket title (opens TicketInfo sheet),
 // fullscreen Net Diff trigger (`d` shortcut), and ⓘ.
 import { useLingui } from '@lingui/react/macro'
-import { GitCompareArrows, Info } from 'lucide-react'
+import { ExternalLink, GitCompareArrows, Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { BackButton } from '#/components/deck/back-button'
@@ -12,6 +12,7 @@ import type { CollabShow } from '#/lib/runtime-contract'
 import { ticketTone } from './console-collab'
 import { TicketDiffSheet } from './ticket-diff'
 import { TicketInfo } from './ticket-info'
+import { formatOriginLabel, safeExternalUrl } from './ticket-origin'
 import { formatRepoRoute, useStatusLabel } from './tickets-view'
 
 export function TicketHeader({
@@ -68,6 +69,8 @@ export function TicketHeader({
     Boolean(handlerRepo) &&
     handlerRepo !== ticket.from &&
     !targets.includes(handlerRepo)
+  const originUrl = safeExternalUrl(data.origin?.url)
+  const originLabel = formatOriginLabel(data.origin)
 
   return (
     <header
@@ -109,6 +112,24 @@ export function TicketHeader({
             </span>
           </div>
         </div>
+        {originUrl ? (
+          <a
+            href={originUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="ticket-origin-link"
+            aria-label={
+              originLabel ? t`Open origin: ${originLabel}` : t`Open origin`
+            }
+            title={originLabel || originUrl}
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-caption text-brand-muted transition-colors hover:bg-brand-soft hover:text-brand-text"
+          >
+            <ExternalLink size={16} aria-hidden />
+            <span className="hidden max-w-28 truncate sm:inline">
+              {originLabel || t`Origin`}
+            </span>
+          </a>
+        ) : null}
         {canInspectDiff ? (
           <Button
             variant="ghost"

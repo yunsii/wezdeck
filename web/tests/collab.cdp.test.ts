@@ -7,9 +7,11 @@
 // covers: web/src/features/ticket-thread-view.tsx
 // covers: web/src/features/ticket-reply.tsx native/wezdeck-host/collab.go
 // covers: skills/agent-collab/lib/reference.py
+// covers: web/src/features/ticket-origin.ts
 // covers: web/src/features/ticket-keys.tsx web/src/features/copy-reference.tsx
 // covers: web/src/lib/last-opened.tsx
 import { execFileSync } from 'node:child_process'
+import { rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium, devices } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
@@ -228,5 +230,85 @@ describe.runIf(stack)('工单 over the remote link', () => {
     await page.getByTestId('ticket-title').click()
     await page.getByTestId('ticket-info').waitFor({ timeout: 5_000 })
     await context.close()
+  }, 90_000)
+
+  it('wide: origin back-link, archived tombstone, and not-found fallback', async () => {
+    const cli = join(repo, 'scripts/runtime/cli/wezdeck')
+    const env = { ...process.env, TICKETS_ROOT: join(stack, 'tickets') }
+    const originUrl = 'https://fe1.example.com/flags/24'
+    const created = JSON.parse(
+      execFileSync(
+        cli,
+        [
+          'ticket',
+          'create',
+          '--to',
+          'wezdeck',
+          '--from',
+          'human',
+          '--title',
+          'CDP origin handoff check',
+          '--observed',
+          'flag is stale',
+          '--assumed',
+          'remove flag branch',
+          '--origin',
+          JSON.stringify({
+            system: 'fe1',
+            label: 'Flag #24',
+            url: originUrl,
+          }),
+        ],
+        { env },
+      ).toString(),
+    ) as { id: string; web_path: string }
+    expect(created.web_path).toBe(`/console/collab/${created.id}`)
+
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 1000 },
+    })
+    const page = await context.newPage()
+    try {
+      await open(page, created.web_path)
+      const headerLink = page.getByTestId('ticket-origin-link')
+      await headerLink.waitFor({ timeout: 15_000 })
+      expect(await headerLink.getAttribute('href')).toBe(originUrl)
+      await page.getByTestId('ticket-info-button').click()
+      const infoLink = page.getByTestId('ticket-info-origin-link')
+      await infoLink.waitFor({ timeout: 5_000 })
+      expect(await infoLink.getAttribute('href')).toBe(originUrl)
+      await page.keyboard.press('Escape')
+
+      // Close + purge working dir → archive tombstone renders cleanly
+      execFileSync(
+        cli,
+        ['ticket', 'close', '--id', created.id, '--doc', 'docs/flag-24.md'],
+        { env },
+      )
+      rmSync(join(stack, 'tickets', '_data', created.id), {
+        recursive: true,
+        force: true,
+      })
+      await open(page, created.web_path)
+      const archived = page.getByTestId('ticket-archived')
+      await archived.waitFor({ timeout: 15_000 })
+      expect(await archived.textContent()).toContain('CDP origin handoff check')
+      expect(await archived.textContent()).toContain('docs/flag-24.md')
+      expect(
+        await page
+          .getByTestId('ticket-archived-origin-link')
+          .getAttribute('href'),
+      ).toBe(originUrl)
+
+      // Unknown ticket id → explicit local-only not-found explanation
+      await open(page, '/console/collab/req-20990101-000000-deadbe')
+      const missing = page.getByTestId('ticket-not-found')
+      await missing.waitFor({ timeout: 15_000 })
+      expect(await missing.textContent()).toContain(
+        'Ticket not found on this machine',
+      )
+    } finally {
+      await context.close()
+    }
   }, 90_000)
 })

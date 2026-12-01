@@ -48,7 +48,12 @@ export function useCollab<TCommand extends CollabCommand>(
     queryKey: key,
     queryFn: async () => {
       const result = await getCollab(command, params)
-      if (!result.ok && client.getQueryData(key)) {
+      // Authoritative host replies (e.g. ticket archived/purged → not_found)
+      // must replace a stale cached ticket instead of pretending the host is offline.
+      const authoritative =
+        result.error?.code === 'not_found' ||
+        result.error?.code === 'bad_request'
+      if (!result.ok && !authoritative && client.getQueryData(key)) {
         throw new Error(result.error?.message ?? 'unavailable')
       }
       return result

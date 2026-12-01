@@ -4,7 +4,7 @@
 // integration), and compact flat run rows that open RunDetail in a sheet.
 import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, ChevronRight, Sparkles } from 'lucide-react'
+import { ArrowLeft, ChevronRight, ExternalLink, Sparkles } from 'lucide-react'
 import { useLayoutEffect } from 'react'
 
 import { BackButton } from '#/components/deck/back-button'
@@ -13,7 +13,11 @@ import type { LedTone } from '#/components/deck/led'
 import { Button } from '#/components/ui/button'
 import { collabKey, useCollab } from '#/lib/collab-query'
 import { useTicketOptimistic } from '#/lib/optimistic-tickets'
-import type { CollabShow, CollabTicket } from '#/lib/runtime-contract'
+import type {
+  CollabArchived,
+  CollabShow,
+  CollabTicket,
+} from '#/lib/runtime-contract'
 import { cn } from '#/lib/utils'
 import { CollabMetricsBand } from './collab-metrics'
 import { CollabTopBar } from './collab-top-bar'
@@ -22,6 +26,7 @@ import { Reading } from './inspector'
 import { TicketDeliveryCard } from './ticket-delivery-card'
 import { TicketHeader } from './ticket-header'
 import { TicketManagerPanel } from './ticket-manager-panel'
+import { formatOriginLabel, safeExternalUrl } from './ticket-origin'
 import { TicketPipeline, useGateLabel } from './ticket-pipeline'
 import { TicketProposals } from './ticket-proposals'
 import { TicketReply, TicketSections, openQuestion } from './ticket-reply'
@@ -108,22 +113,7 @@ export function TicketReading({
   }, [id])
   const data = show.data
   if (!data || !data.ok || !data.ticket) {
-    return (
-      <div className="grid content-start gap-3">
-        {onBack ? (
-          <div className="sticky top-0 z-30 -mx-[var(--page-x)] flex items-center gap-1 border-b border-brand-edge bg-brand-deck px-[var(--page-x)] pt-[max(env(safe-area-inset-top),0.375rem)] pb-2 md:hidden">
-            <BackButton onClick={onBack} label={t`Back`} className="-ml-2" />
-            <span className="truncate text-body font-semibold text-brand-text">
-              {t`Tickets`}
-            </span>
-          </div>
-        ) : null}
-        <Reading
-          title={!data ? t`Loading…` : t`Ticket unavailable`}
-          body={data ? (data.error?.message ?? '') : undefined}
-        />
-      </div>
-    )
+    return <UnavailableTicket id={id} data={data} onBack={onBack} />
   }
   const ticket = data.ticket
   const isLive =
@@ -212,6 +202,107 @@ export function TicketReading({
           childTitle={childTitle}
         />
       </div>
+    </div>
+  )
+}
+
+function UnavailableTicket({
+  id,
+  data,
+  onBack,
+}: {
+  id: string
+  data: CollabShow | undefined
+  onBack?: () => void
+}) {
+  const { t } = useLingui()
+  const archived: CollabArchived | null | undefined = data?.error?.archived
+  const notFound = data?.error?.code === 'not_found'
+  const originUrl = safeExternalUrl(archived?.origin?.url)
+  const originLabel = formatOriginLabel(archived?.origin)
+
+  let title = t`Loading…`
+  let kicker: string | undefined
+  let body: string | undefined
+  const facts: Array<{
+    label: string
+    value: React.ReactNode
+    wide?: boolean
+  }> = []
+
+  if (data) {
+    if (archived) {
+      kicker = t`Archived ticket`
+      title = archived.title?.trim() || t`Ticket archived`
+      body = t`This ticket's working files are no longer on this machine; only its archive summary remains.`
+      facts.push({ label: t`Ticket`, value: archived.id })
+      if (archived.closed_at) {
+        facts.push({ label: t`Closed`, value: archived.closed_at })
+      }
+      if (archived.solution_doc) {
+        facts.push({
+          label: t`Solution doc`,
+          value: archived.solution_doc,
+          wide: true,
+        })
+      }
+      if (archived.source_pr) {
+        facts.push({
+          label: t`Source PR`,
+          value: archived.source_pr,
+          wide: true,
+        })
+      }
+      if (originUrl) {
+        facts.push({
+          label: t`Origin`,
+          wide: true,
+          value: (
+            <a
+              href={originUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="ticket-archived-origin-link"
+              className="inline-flex items-center gap-1.5 text-brand-accent underline-offset-2 hover:underline"
+            >
+              <span>{originLabel || originUrl}</span>
+              <ExternalLink size={13} aria-hidden />
+            </a>
+          ),
+        })
+      } else if (originLabel) {
+        facts.push({ label: t`Origin`, value: originLabel, wide: true })
+      }
+    } else if (notFound) {
+      title = t`Ticket not found on this machine`
+      body = t`Tickets live locally on the host that created them. This ticket may belong to another machine or may have been cleaned up.`
+      facts.push({ label: t`Ticket`, value: id, wide: true })
+    } else {
+      title = t`Ticket unavailable`
+      body = data.error?.message ?? ''
+    }
+  }
+
+  return (
+    <div
+      data-testid={
+        archived
+          ? 'ticket-archived'
+          : notFound
+            ? 'ticket-not-found'
+            : 'ticket-unavailable'
+      }
+      className="grid content-start gap-3"
+    >
+      {onBack ? (
+        <div className="sticky top-0 z-30 -mx-[var(--page-x)] flex items-center gap-1 border-b border-brand-edge bg-brand-deck px-[var(--page-x)] pt-[max(env(safe-area-inset-top),0.375rem)] pb-2 md:hidden">
+          <BackButton onClick={onBack} label={t`Back`} className="-ml-2" />
+          <span className="truncate text-body font-semibold text-brand-text">
+            {t`Tickets`}
+          </span>
+        </div>
+      ) : null}
+      <Reading kicker={kicker} title={title} body={body} facts={facts} />
     </div>
   )
 }

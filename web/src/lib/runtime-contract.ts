@@ -223,8 +223,35 @@ export const collabTicketSchema = z
   })
   .passthrough()
 
+export const collabOriginSchema = z
+  .object({
+    system: nstr,
+    label: nstr,
+    id: z.union([z.string(), z.number()]).nullable().optional(),
+    url: nstr,
+  })
+  .passthrough()
+
+export const collabArchivedSchema = z
+  .object({
+    id: z.string(),
+    title: nstr,
+    from: nstr,
+    to: nstr,
+    source_pr: nstr,
+    origin: collabOriginSchema.nullable().optional(),
+    solution_doc: nstr,
+    closed_at: nstr,
+  })
+  .passthrough()
+
 const collabError = z
-  .object({ code: z.string(), message: z.string() })
+  .object({
+    code: z.string(),
+    message: z.string(),
+    archived: collabArchivedSchema.nullable().optional(),
+  })
+  .passthrough()
   .optional()
 
 function collabEnvelope<T extends z.ZodRawShape>(shape: T) {
@@ -265,6 +292,7 @@ export const collabShowSchema = collabEnvelope({
   attachments: z.array(z.string()).optional(),
   enrich_status: nstr,
   origin_session: nstr,
+  origin: collabOriginSchema.nullable().optional(),
   questions: ticketQuestionsSchema.nullable().optional(),
   sections: z
     .array(z.object({ title: z.string(), text: z.string() }))
@@ -440,6 +468,8 @@ export const collabMetricsSchema = collabEnvelope({
 export type CollabHealth = z.infer<typeof collabHealthSchema>
 export type CollabList = z.infer<typeof collabListSchema>
 export type CollabTicket = z.infer<typeof collabTicketSchema>
+export type CollabOrigin = z.infer<typeof collabOriginSchema>
+export type CollabArchived = z.infer<typeof collabArchivedSchema>
 export type CollabShow = z.infer<typeof collabShowSchema>
 export type CollabEvents = z.infer<typeof collabEventsSchema>
 export type CollabEvent = z.infer<typeof collabEventSchema>

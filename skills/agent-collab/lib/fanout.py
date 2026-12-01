@@ -146,17 +146,21 @@ def cmd_plan(argv: list[str]) -> dict[str, Any]:
     src = opt(argv, "--from")
     title = opt(argv, "--title")
     contract = opt(argv, "--contract")
+    origin_raw = opt(argv, "--origin")
     target_repos = list(dict.fromkeys(csv(opt(argv, "--repos"))))
     if not (src and title and contract):
         raise CollabError("plan needs --from, --title, --contract")
     to_repo = target_repos[0] if target_repos else src
     text = Path(contract).read_text(encoding="utf-8")
-    created = run_sh(
+    create_args = [
         "create", "--to", to_repo, "--from", src, "--title", title,
         "--observed", "cross-repo collab parent (children carry the per-repo work)",
         "--assumed", "contract.md is the shared interface; children stay inside their scope",
         "--summary", opt(argv, "--summary") or title,
-    )
+    ]
+    if origin_raw:
+        create_args += ["--origin", origin_raw]
+    created = run_sh(*create_args)
     pid = created["id"]
     (ticket_fs.data_dir(pid) / "contract.md").write_text(text, encoding="utf-8")
     stored = observe.store_text(text)
@@ -166,7 +170,15 @@ def cmd_plan(argv: list[str]) -> dict[str, Any]:
     ticket_fs.record_handler(pid, ticket_fs.detect_handler())
     set_status(pid, "in_progress", owner="initiator", phase="planning")
     event(pid, "contract", sha256=stored["sha256"], bytes=stored["bytes"])
-    return {"id": pid, "contract_sha256": stored["sha256"], "repos": target_repos}
+    out: dict[str, Any] = {
+        "id": pid,
+        "web_path": f"/console/collab/{pid}",
+        "contract_sha256": stored["sha256"],
+        "repos": target_repos,
+    }
+    if isinstance(mj.get("origin"), dict):
+        out["origin"] = mj["origin"]
+    return out
 
 
 def cmd_add(argv: list[str]) -> dict[str, Any]:

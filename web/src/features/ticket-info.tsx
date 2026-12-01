@@ -6,7 +6,13 @@
 //   Tier 3: default-collapsed Technical details (ticket ID, phase, full runs table).
 import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
-import { Check, Copy, SquareTerminal, XCircle } from 'lucide-react'
+import {
+  Check,
+  Copy,
+  ExternalLink,
+  SquareTerminal,
+  XCircle,
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
@@ -23,6 +29,7 @@ import { cn } from '#/lib/utils'
 import { ticketTone } from './console-collab'
 import { useDeviceState } from './device-state'
 import { TERMINAL_TICKET_STATUSES } from './ticket-list-groups'
+import { formatOriginLabel, safeExternalUrl } from './ticket-origin'
 import { RunMetricsTable } from './ticket-runs'
 import { RepoRoute, useOwnerLabel, useStatusLabel } from './tickets-view'
 
@@ -280,12 +287,15 @@ export function TicketInfo({
     ticket.handler?.via,
   ].filter(Boolean)
   const handlerSummary = [...new Set(handlerParts)].join(' · ')
+  const originUrl = safeExternalUrl(data.origin?.url)
+  const originLabel = formatOriginLabel(data.origin)
   const overviewRows: Array<[string, string]> = [
     [t`Status`, statusLabel(ticket)],
     [t`Owner`, ownerLabel(ticket.owner)],
     [t`Handler`, handlerSummary],
     [t`Progress`, ticket.progress?.message ?? ''],
     [t`Worktree`, ticket.branch ?? ticket.worktree ?? ''],
+    ...(!originUrl && originLabel ? [[t`Origin`, originLabel]] : []),
   ].filter(([, value]) => Boolean(value) && value !== '—') as Array<
     [string, string]
   >
@@ -329,7 +339,7 @@ export function TicketInfo({
         {open ? <TicketQuickActions data={data} onClose={onClose} /> : null}
 
         {/* Tier 2: Overview */}
-        {overviewRows.length > 0 ? (
+        {overviewRows.length > 0 || originUrl ? (
           <section className="grid gap-1">
             <SectionHeading className="bg-brand-deck">
               {t`Overview`}
@@ -338,6 +348,28 @@ export function TicketInfo({
               {overviewRows.map(([label, value]) => (
                 <Field key={label} label={label} value={value} />
               ))}
+              {originUrl ? (
+                <a
+                  href={originUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="ticket-info-origin-link"
+                  className="group flex min-h-12 w-full items-center justify-between gap-3 px-3 py-2.5 text-left transition-colors hover:bg-brand-soft active:bg-brand-soft md:col-span-3 md:grid md:min-h-0 md:grid-cols-subgrid md:items-baseline md:py-2 md:pr-4"
+                >
+                  <span className="shrink-0 text-body text-brand-text md:col-start-1 md:row-start-1 md:text-caption md:text-brand-label">
+                    {t`Origin`}
+                  </span>
+                  <span className="min-w-0 truncate text-right text-body text-brand-accent underline-offset-2 group-hover:underline md:col-start-2 md:row-start-1 md:text-left md:text-caption">
+                    {originLabel || originUrl}
+                  </span>
+                  <span
+                    aria-hidden
+                    className="hidden self-center text-brand-label md:col-start-3 md:row-start-1 md:block"
+                  >
+                    <ExternalLink size={13} />
+                  </span>
+                </a>
+              ) : null}
             </FieldList>
           </section>
         ) : null}

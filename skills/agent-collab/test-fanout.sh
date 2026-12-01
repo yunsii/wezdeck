@@ -400,8 +400,8 @@ rs="$(HOST_AGENT_INVOKE_MOCK=1 HOST_AGENT_INVOKE_MOCK_STREAM="$tmp/research.stre
   --allow-tool Read --allow-tool 'Bash(git -C {repo} log:*)' --max-turns 60 --origin '{"system":"fe1-flows","flow":12,"step":3}' \
   --result-file "$tmp/research.json")"
 RID="$(jq -r .id <<<"$rs")"
-check "research returns parsed result + repo bases" \
-  jq -e '.ok and .ok_result and .result.verdict=="done" and (.repos|map(.repo)==["rx","yy"]) and .repos[1].target=="ry" and (.repos[0].head|length==40)' <<<"$rs"
+check "research returns parsed result + repo bases + web_path" \
+  jq -e --arg id "$RID" '.ok and .ok_result and .web_path == ("/console/collab/" + $id) and .result.verdict=="done" and (.repos|map(.repo)==["rx","yy"]) and .repos[1].target=="ry" and (.repos[0].head|length==40)' <<<"$rs"
 check "research ticket: kind research, shipped, origin kept" \
   bash -c "jq -e '.kind==\"research\" and .origin.flow==12 and .repos==[\"rx\",\"ry\"]' '$TICKETS_ROOT/_data/$RID/meta.json' >/dev/null && grep -q '^status: shipped' '$TICKETS_ROOT/_data/$RID/ticket.md'"
 check "research worktrees cleaned up" bash -c "! git -C '$tmp/rx' worktree list | grep -q ticket-research && ! git -C '$tmp/ry' worktree list | grep -q ticket-research"
@@ -456,6 +456,13 @@ check "auto phase after reply skips research and runs implement directly" bash -
   grep -q '^status: shipped' '$TICKETS_ROOT/_data/$R7/ticket.md' &&
   grep -q '^phase: implement_done' '$TICKETS_ROOT/_data/$R7/ticket.md' &&
   jq -e -s 'map(.kind) | index(\"implement_done\")!=null and index(\"research_done\")==null' '$TICKETS_ROOT/_data/$R7/events.jsonl' >/dev/null"
+
+# regression: fanout plan forwards --origin and returns web_path
+p_orig="$(c plan --from src --repos rx,ry --title "origin-parent" --contract "$tmp/contract.md" \
+  --origin '{"system":"fe1","label":"Flag #99","url":"https://fe1.example.com/flags/99"}')"
+P_ORIG="$(jq -r .id <<<"$p_orig")"
+check "fanout plan stores origin and returns web_path" \
+  bash -c "jq -e --arg id '$P_ORIG' '.web_path == (\"/console/collab/\" + \$id) and .origin.label == \"Flag #99\"' <<<'$p_orig' >/dev/null && jq -e '.origin.url == \"https://fe1.example.com/flags/99\"' <<<\"\$('$run' api show --id '$P_ORIG')\" >/dev/null"
 
 echo "---"
 printf 'pass=%d fail=%d\n' "$pass" "$fail"

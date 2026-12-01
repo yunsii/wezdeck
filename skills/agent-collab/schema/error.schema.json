@@ -37,6 +37,12 @@
         },
         "message": {
           "type": "string"
+        },
+        "archived": {
+          "type": [
+            "object",
+            "null"
+          ]
         }
       }
     }

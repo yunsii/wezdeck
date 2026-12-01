@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -20,6 +21,18 @@ def cmd_create() -> int:
     snippet = os.environ.get("SNIPPET") or "_none_"
     original = (os.environ.get("ORIGINAL") or "").strip()
     origin_session = (os.environ.get("ORIGIN_SESSION") or "").strip() or None
+    origin_raw = (os.environ.get("ORIGIN_JSON") or "").strip()
+    origin: dict[str, object] | None = None
+    if origin_raw:
+        try:
+            parsed_origin = json.loads(origin_raw)
+        except json.JSONDecodeError as exc:
+            print(json.dumps({"ok": False, "error": f"--origin must be valid JSON object: {exc}"}), file=sys.stderr)
+            return 1
+        if not isinstance(parsed_origin, dict) or not parsed_origin:
+            print(json.dumps({"ok": False, "error": "--origin must be a non-empty JSON object"}), file=sys.stderr)
+            return 1
+        origin = parsed_origin
     enrich_status = (os.environ.get("ENRICH_STATUS") or "").strip() or None
 
     raw_attachments = json.loads(os.environ.get("ATTACHMENTS_JSON") or "[]")
@@ -111,6 +124,8 @@ _Empty until initiator replies to a challenge._
         mj["attachments"] = saved_attachments
     if origin_session:
         mj["origin_session"] = origin_session
+    if origin:
+        mj["origin"] = origin
     if enrich_status:
         mj["enrich_status"] = enrich_status
     mod.write_ticket(tid, meta, body)
@@ -126,21 +141,20 @@ _Empty until initiator replies to a challenge._
         },
     )
     counts = mod.reindex()
-    print(
-        json.dumps(
-            {
-                "ok": True,
-                "id": tid,
-                "to": meta["to"],
-                "from": meta["from"],
-                "status": "submitted",
-                "attachments": saved_attachments,
-                "path": str(mod.data_dir(tid)),
-                "reindex": counts,
-            },
-            ensure_ascii=False,
-        )
-    )
+    out: dict[str, object] = {
+        "ok": True,
+        "id": tid,
+        "to": meta["to"],
+        "from": meta["from"],
+        "status": "submitted",
+        "web_path": f"/console/collab/{tid}",
+        "attachments": saved_attachments,
+        "path": str(mod.data_dir(tid)),
+        "reindex": counts,
+    }
+    if origin:
+        out["origin"] = origin
+    print(json.dumps(out, ensure_ascii=False))
     return 0
 
 
@@ -208,6 +222,30 @@ def cmd_enrich() -> int:
     mod.reindex()
     print(json.dumps({"ok": True, "id": tid, "enrich_status": mj.get("enrich_status")}, ensure_ascii=False))
     return 0
+
+
+def write_archive_marker(tid: str, meta: dict[str, object], mj: dict[str, object]) -> None:
+    arch = mod.tickets_root() / "archive" / time.strftime("%Y-%m", time.gmtime())
+    arch.mkdir(parents=True, exist_ok=True)
+    marker = arch / f"{tid}.closed"
+    marker.write_text(
+        json.dumps(
+            {
+                "id": tid,
+                "title": meta.get("title"),
+                "from": meta.get("from"),
+                "to": meta.get("to"),
+                "source_pr": meta.get("source_pr"),
+                "origin": mj.get("origin") if isinstance(mj.get("origin"), dict) else None,
+                "solution_doc": meta.get("solution_doc"),
+                "closed_at": mod.now_iso(),
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
 
 
 def main(argv: list[str]) -> int:

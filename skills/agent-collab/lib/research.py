@@ -167,7 +167,8 @@ def run(argv: list[str]) -> dict[str, Any]:
     collab.event(tid, "research_done", ok=ok, exit=rc, parsed=result is not None,
                  wall_ms=int((time.time() - t0) * 1000))
     out = {
-        "id": tid, "run": prep["run_id"], "ok_result": ok, "result": result, "final_text": text,
+        "id": tid, "web_path": f"/console/collab/{tid}", "run": prep["run_id"], "ok_result": ok,
+        "result": result, "final_text": text,
         "repos": [{k: s[k] for k in ("repo", "target", "base", "head", "fetched")} for s in states],
         "record": {k: record.get(k) for k in ("model", "turns", "tokens", "cache_hit_rate", "cost_usd",
                                                "wall_ms", "tool_calls", "denials", "exit", "session")},

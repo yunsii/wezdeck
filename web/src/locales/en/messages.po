@@ -134,7 +134,7 @@ msgstr "{name} is ready, no conversation yet."
 #~ msgid "{off} need attention"
 #~ msgstr "{off} need attention"
 
-#: src/features/console-collab.tsx:252
+#: src/features/console-collab.tsx:343
 msgid "{queuedCount} queued"
 msgstr "{queuedCount} queued"
 
@@ -142,7 +142,7 @@ msgstr "{queuedCount} queued"
 msgid "{requests} requests, {writes} writes"
 msgstr "{requests} requests, {writes} writes"
 
-#: src/features/console-collab.tsx:250
+#: src/features/console-collab.tsx:341
 #: src/features/ticket-keys.tsx:265
 msgid "{runningCount} running"
 msgstr "{runningCount} running"
@@ -217,7 +217,7 @@ msgstr "{untracked} untracked"
 msgid "{usedTokens} / {limitTokens} tokens"
 msgstr "{usedTokens} / {limitTokens} tokens"
 
-#: src/features/console-collab.tsx:255
+#: src/features/console-collab.tsx:346
 #: src/features/ticket-keys.tsx:260
 msgid "{waitingCount} waiting"
 msgstr "{waitingCount} waiting"
@@ -290,7 +290,7 @@ msgstr "A direct WebRTC link skips the relay entirely and costs nothing."
 msgid "A fresh conversation is starting"
 msgstr "A fresh conversation is starting"
 
-#: src/features/ticket-info.tsx:234
+#: src/features/ticket-info.tsx:241
 msgid "A headless run is still going; wait until it finishes."
 msgstr "A headless run is still going; wait until it finishes."
 
@@ -465,7 +465,7 @@ msgstr "Agy is waiting for this worktree to be trusted."
 msgid "AI draft preview"
 msgstr "AI draft preview"
 
-#: src/features/console-collab.tsx:184
+#: src/features/console-collab.tsx:174
 msgid "AI is structuring the title and assumptions in the background…"
 msgstr "AI is structuring the title and assumptions in the background…"
 
@@ -696,6 +696,10 @@ msgstr "Archive session"
 msgid "Archived"
 msgstr "Archived"
 
+#: src/features/console-collab.tsx:235
+msgid "Archived ticket"
+msgstr "Archived ticket"
+
 #: src/features/session-delete.tsx:105
 msgid "Archiving session…"
 msgstr "Archiving session…"
@@ -817,12 +821,12 @@ msgid "Available on this computer only"
 msgstr "Available on this computer only"
 
 #: src/components/ui/sheet.tsx:124
-#: src/features/console-collab.tsx:115
+#: src/features/console-collab.tsx:299
 #: src/features/console-host.tsx:96
 #: src/features/console-me.tsx:421
 #: src/features/public-header.tsx:50
 #: src/features/session-worktree-manager.tsx:460
-#: src/features/ticket-header.tsx:81
+#: src/features/ticket-header.tsx:84
 msgid "Back"
 msgstr "Back"
 
@@ -834,7 +838,7 @@ msgstr "Back to agents"
 msgid "Back to edit"
 msgstr "Back to edit"
 
-#: src/features/console-collab.tsx:157
+#: src/features/console-collab.tsx:147
 msgid "Back to parent ticket"
 msgstr "Back to parent ticket"
 
@@ -951,7 +955,7 @@ msgstr "Cache"
 
 #: src/features/collab-metrics.tsx:157
 #: src/features/collab-metrics.tsx:252
-#: src/features/console-collab.tsx:341
+#: src/features/console-collab.tsx:432
 #: src/features/session-info.tsx:98
 #: src/features/ticket-runs.tsx:135
 msgid "Cache hit"
@@ -979,7 +983,7 @@ msgstr "cancel"
 #: src/features/session-restart.tsx:91
 #: src/features/session-tags-editor.tsx:185
 #: src/features/session-worktree-lifecycle.tsx:87
-#: src/features/ticket-info.tsx:216
+#: src/features/ticket-info.tsx:223
 #: src/features/ticket-proposals.tsx:338
 msgid "Cancel"
 msgstr "Cancel"
@@ -1082,8 +1086,8 @@ msgstr "Child finished"
 msgid "Child tickets"
 msgstr "Child tickets"
 
-#: src/features/console-collab.tsx:247
-#: src/features/console-collab.tsx:260
+#: src/features/console-collab.tsx:338
+#: src/features/console-collab.tsx:351
 msgid "Children"
 msgstr "Children"
 
@@ -1164,11 +1168,11 @@ msgstr "Close the viewer"
 msgid "Close this shell window?"
 msgstr "Close this shell window?"
 
-#: src/features/ticket-info.tsx:206
+#: src/features/ticket-info.tsx:213
 msgid "Close this ticket? It will move to Ended and leave Pending."
 msgstr "Close this ticket? It will move to Ended and leave Pending."
 
-#: src/features/ticket-info.tsx:195
+#: src/features/ticket-info.tsx:202
 msgid "Close ticket"
 msgstr "Close ticket"
 
@@ -1182,8 +1186,12 @@ msgctxt "ticket status"
 msgid "closed"
 msgstr "closed"
 
-#: src/features/ticket-info.tsx:195
-#: src/features/ticket-info.tsx:227
+#: src/features/console-collab.tsx:240
+msgid "Closed"
+msgstr "Closed"
+
+#: src/features/ticket-info.tsx:202
+#: src/features/ticket-info.tsx:234
 msgid "Closing…"
 msgstr "Closing…"
 
@@ -1302,7 +1310,7 @@ msgstr "Confirm & create ticket"
 msgid "Confirm and start"
 msgstr "Confirm and start"
 
-#: src/features/ticket-info.tsx:227
+#: src/features/ticket-info.tsx:234
 msgid "Confirm close"
 msgstr "Confirm close"
 
@@ -1418,7 +1426,7 @@ msgstr "Conversation views"
 #: src/features/session-composer.tsx:63
 #: src/features/session-info-actions.tsx:121
 #: src/features/session-permission.tsx:346
-#: src/features/ticket-info.tsx:147
+#: src/features/ticket-info.tsx:154
 msgid "Copied"
 msgstr "Copied"
 
@@ -1435,7 +1443,7 @@ msgid "Copied path"
 msgstr "Copied path"
 
 #: src/features/copy-reference.tsx:24
-#: src/features/ticket-info.tsx:77
+#: src/features/ticket-info.tsx:84
 msgid "Copied reference"
 msgstr "Copied reference"
 
@@ -1447,7 +1455,7 @@ msgstr "Copied the raw line"
 #: src/features/repo-links.tsx:66
 #: src/features/session-info.tsx:194
 #: src/features/session-title-history.tsx:62
-#: src/features/ticket-info.tsx:273
+#: src/features/ticket-info.tsx:280
 msgid "Copied: {shown}"
 msgstr "Copied: {shown}"
 
@@ -1519,7 +1527,7 @@ msgstr "Copy ref"
 #: src/features/session-chat-row.tsx:73
 #: src/features/session-chat-row.tsx:182
 #: src/features/session-info-actions.tsx:121
-#: src/features/ticket-info.tsx:147
+#: src/features/ticket-info.tsx:154
 #: src/features/ticket-keys.tsx:327
 #: src/features/ticket-keys.tsx:418
 msgid "Copy reference"
@@ -1544,7 +1552,7 @@ msgstr "Copy the open ticket's reference"
 #: src/components/ui/field.tsx:130
 #: src/features/session-info.tsx:213
 #: src/features/session-title-history.tsx:121
-#: src/features/ticket-info.tsx:313
+#: src/features/ticket-info.tsx:323
 msgid "Copy value"
 msgstr "Copy value"
 
@@ -1812,7 +1820,7 @@ msgstr "Delivery policy: business repos push branch and open a draft MR (never a
 msgid "Deny"
 msgstr "Deny"
 
-#: src/features/console-collab.tsx:347
+#: src/features/console-collab.tsx:438
 msgid "Depends on"
 msgstr "Depends on"
 
@@ -1875,7 +1883,7 @@ msgstr "Diagram"
 msgid "Diagram preview unavailable"
 msgstr "Diagram preview unavailable"
 
-#: src/features/ticket-header.tsx:125
+#: src/features/ticket-header.tsx:146
 msgid "Diff"
 msgstr "Diff"
 
@@ -2391,7 +2399,7 @@ msgstr "Hand work to another repository as a ticket. A headless agent researches
 msgid "Handed off to {toAgent}"
 msgstr "Handed off to {toAgent}"
 
-#: src/features/ticket-info.tsx:286
+#: src/features/ticket-info.tsx:295
 msgid "Handler"
 msgstr "Handler"
 
@@ -2889,7 +2897,7 @@ msgstr "Loading WSL tasks…"
 #: src/features/chat-controls.tsx:71
 #: src/features/console-activity.tsx:249
 #: src/features/console-collab-run.tsx:216
-#: src/features/console-collab.tsx:122
+#: src/features/console-collab.tsx:224
 #: src/features/console-diagnostics.tsx:110
 #: src/features/console-shared.tsx:212
 #: src/features/console-usage.tsx:106
@@ -3165,11 +3173,11 @@ msgid "Needs refresh"
 msgstr "Needs refresh"
 
 #: src/features/ticket-diff.tsx:364
-#: src/features/ticket-header.tsx:118
+#: src/features/ticket-header.tsx:139
 msgid "Net diff"
 msgstr "Net diff"
 
-#: src/features/ticket-header.tsx:119
+#: src/features/ticket-header.tsx:140
 msgid "Net diff (d)"
 msgstr "Net diff (d)"
 
@@ -3462,7 +3470,7 @@ msgstr "No text diff available"
 msgid "No ticket selected"
 msgstr "No ticket selected"
 
-#: src/features/console-collab.tsx:61
+#: src/features/console-collab.tsx:66
 msgid "No tickets match this filter."
 msgstr "No tickets match this filter."
 
@@ -3717,6 +3725,14 @@ msgstr "Open in VS Code"
 msgid "Open now"
 msgstr "Open now"
 
+#: src/features/ticket-header.tsx:122
+msgid "Open origin"
+msgstr "Open origin"
+
+#: src/features/ticket-header.tsx:122
+msgid "Open origin: {originLabel}"
+msgstr "Open origin: {originLabel}"
+
 #: src/features/repo-links.tsx:434
 #: src/features/repo-section-header.tsx:54
 msgid "Open repository links"
@@ -3760,7 +3776,7 @@ msgstr "Open this session in the selected terminal"
 msgid "Open window in session group"
 msgstr "Open window in session group"
 
-#: src/features/ticket-info.tsx:92
+#: src/features/ticket-info.tsx:99
 msgid "Opened in tmux: {windowName} ({tmuxSession})"
 msgstr "Opened in tmux: {windowName} ({tmuxSession})"
 
@@ -3776,7 +3792,7 @@ msgstr "opened, {from} → {to}"
 msgid "Opening the connection is one request."
 msgstr "Opening the connection is one request."
 
-#: src/features/ticket-info.tsx:166
+#: src/features/ticket-info.tsx:173
 msgid "Opening…"
 msgstr "Opening…"
 
@@ -3791,6 +3807,14 @@ msgstr "Optional note"
 #: src/features/me-agent-detail.tsx:93
 msgid "Opus tier"
 msgstr "Opus tier"
+
+#: src/features/console-collab.tsx:258
+#: src/features/console-collab.tsx:274
+#: src/features/ticket-header.tsx:129
+#: src/features/ticket-info.tsx:298
+#: src/features/ticket-info.tsx:360
+msgid "Origin"
+msgstr "Origin"
 
 #: src/features/me-habits-output-rules.tsx:93
 #~ msgid "Origin hosts"
@@ -3844,11 +3868,11 @@ msgstr "Output rate"
 #: src/features/me-habits.tsx:292
 #: src/features/public-header.tsx:79
 #: src/features/session-info.tsx:340
-#: src/features/ticket-info.tsx:335
+#: src/features/ticket-info.tsx:345
 msgid "Overview"
 msgstr "Overview"
 
-#: src/features/ticket-info.tsx:285
+#: src/features/ticket-info.tsx:294
 msgid "Owner"
 msgstr "Owner"
 
@@ -3947,7 +3971,7 @@ msgid "Permission prompts, Ask questions, and plan approvals."
 msgstr "Permission prompts, Ask questions, and plan approvals."
 
 #: src/features/collab-metrics.tsx:231
-#: src/features/ticket-info.tsx:364
+#: src/features/ticket-info.tsx:396
 #: src/features/ticket-runs.tsx:132
 msgid "Phase"
 msgstr "Phase"
@@ -4024,7 +4048,7 @@ msgstr "Previous image"
 msgid "Process"
 msgstr "Process"
 
-#: src/features/ticket-info.tsx:287
+#: src/features/ticket-info.tsx:296
 #: src/features/ticket-timeline.tsx:136
 msgid "Progress"
 msgstr "Progress"
@@ -4721,8 +4745,8 @@ msgstr "Run the copied command in Windows PowerShell"
 msgid "Run this on the host, then open the link it prints on that device:"
 msgstr "Run this on the host, then open the link it prints on that device:"
 
-#: src/features/console-collab.tsx:275
-#: src/features/console-collab.tsx:276
+#: src/features/console-collab.tsx:366
+#: src/features/console-collab.tsx:367
 #: src/features/tickets-view.tsx:120
 msgid "running"
 msgstr "running"
@@ -5285,6 +5309,10 @@ msgstr "Socket"
 msgid "Solution"
 msgstr "Solution"
 
+#: src/features/console-collab.tsx:244
+msgid "Solution doc"
+msgstr "Solution doc"
+
 #: src/features/console-usage.tsx:131
 msgid "Some numbers are missing: {missing}"
 msgstr "Some numbers are missing: {missing}"
@@ -5308,6 +5336,10 @@ msgstr "Source"
 #: src/features/ticket-timeline.tsx:219
 msgid "Source changed"
 msgstr "Source changed"
+
+#: src/features/console-collab.tsx:251
+msgid "Source PR"
+msgstr "Source PR"
 
 #: src/features/me-devices.tsx:87
 msgid "Sources on this computer"
@@ -5413,7 +5445,7 @@ msgstr "State"
 #: src/features/host-details.tsx:157
 #: src/features/session-info.tsx:87
 #: src/features/session-worktree-detail.tsx:65
-#: src/features/ticket-info.tsx:284
+#: src/features/ticket-info.tsx:293
 #: src/features/tickets-view.tsx:171
 msgid "Status"
 msgstr "Status"
@@ -5562,7 +5594,7 @@ msgstr "System timers"
 msgid "Tag limit reached"
 msgstr "Tag limit reached"
 
-#: src/features/ticket-info.tsx:166
+#: src/features/ticket-info.tsx:173
 msgid "Take over in tmux"
 msgstr "Take over in tmux"
 
@@ -5604,7 +5636,7 @@ msgid "Task update failed"
 msgstr "Task update failed"
 
 #: src/features/session-info.tsx:133
-#: src/features/ticket-info.tsx:351
+#: src/features/ticket-info.tsx:383
 #: src/features/ticket-proposals.tsx:272
 msgid "Technical details"
 msgstr "Technical details"
@@ -5856,6 +5888,10 @@ msgstr "This session"
 msgid "This stops every WSL session, including active agents. Tmux windows will be recreated, but in-progress agent turns will be interrupted."
 msgstr "This stops every WSL session, including active agents. Tmux windows will be recreated, but in-progress agent turns will be interrupted."
 
+#: src/features/console-collab.tsx:237
+msgid "This ticket's working files are no longer on this machine; only its archive summary remains."
+msgstr "This ticket's working files are no longer on this machine; only its archive summary remains."
+
 #: src/features/me-habits.tsx:233
 msgid "This week"
 msgstr "This week"
@@ -5881,7 +5917,9 @@ msgstr "This worktree has local changes. Removing it discards uncommitted and ig
 msgid "Thread"
 msgstr "Thread"
 
-#: src/features/ticket-info.tsx:362
+#: src/features/console-collab.tsx:238
+#: src/features/console-collab.tsx:279
+#: src/features/ticket-info.tsx:394
 msgid "Ticket"
 msgstr "Ticket"
 
@@ -5902,7 +5940,11 @@ msgstr "Ticket {ticketId} created (AI structuring in background)"
 msgid "Ticket activity"
 msgstr "Ticket activity"
 
-#: src/features/ticket-info.tsx:107
+#: src/features/console-collab.tsx:236
+msgid "Ticket archived"
+msgstr "Ticket archived"
+
+#: src/features/ticket-info.tsx:114
 msgid "Ticket closed"
 msgstr "Ticket closed"
 
@@ -5914,22 +5956,26 @@ msgstr "Ticket created"
 msgid "Ticket created (AI structuring in background)"
 msgstr "Ticket created (AI structuring in background)"
 
-#: src/features/ticket-info.tsx:354
+#: src/features/ticket-info.tsx:386
 msgid "Ticket ID and headless run metrics"
 msgstr "Ticket ID and headless run metrics"
 
-#: src/features/ticket-header.tsx:96
-#: src/features/ticket-header.tsx:133
-#: src/features/ticket-header.tsx:134
-#: src/features/ticket-info.tsx:297
+#: src/features/ticket-header.tsx:99
+#: src/features/ticket-header.tsx:154
+#: src/features/ticket-header.tsx:155
+#: src/features/ticket-info.tsx:307
 msgid "Ticket info"
 msgstr "Ticket info"
+
+#: src/features/console-collab.tsx:277
+msgid "Ticket not found on this machine"
+msgstr "Ticket not found on this machine"
 
 #: src/features/console-keys.tsx:113
 msgid "Ticket pages"
 msgstr "Ticket pages"
 
-#: src/features/console-collab.tsx:122
+#: src/features/console-collab.tsx:281
 msgid "Ticket unavailable"
 msgstr "Ticket unavailable"
 
@@ -5939,7 +5985,7 @@ msgstr "Ticket waiting on you"
 
 #: src/features/console-activity.tsx:222
 #: src/features/console-activity.tsx:233
-#: src/features/console-collab.tsx:117
+#: src/features/console-collab.tsx:301
 #: src/features/console-shell.tsx:103
 #: src/features/landing-page.tsx:107
 msgid "Tickets"
@@ -5954,6 +6000,10 @@ msgstr "Tickets"
 #: src/features/tickets-view.tsx:375
 msgid "Tickets appear here when ticket files or runs cross-repo work."
 msgstr "Tickets appear here when ticket files or runs cross-repo work."
+
+#: src/features/console-collab.tsx:278
+msgid "Tickets live locally on the host that created them. This ticket may belong to another machine or may have been cleaned up."
+msgstr "Tickets live locally on the host that created them. This ticket may belong to another machine or may have been cleaned up."
 
 #: src/features/session-tickets.tsx:218
 msgid "Tickets of {targetKey}"
@@ -6282,7 +6332,7 @@ msgstr "VHDX {vhdxSize} · reusable inside {reusable}"
 msgid "via {handler}"
 msgstr "via {handler}"
 
-#: src/features/ticket-header.tsx:108
+#: src/features/ticket-header.tsx:111
 msgid "via {handlerRepo}"
 msgstr "via {handlerRepo}"
 
@@ -6674,7 +6724,7 @@ msgstr "Working tree matches base commit (no diff)."
 #~ msgstr "Workspace default unavailable"
 
 #: src/features/session-info.tsx:71
-#: src/features/ticket-info.tsx:288
+#: src/features/ticket-info.tsx:297
 #: src/features/ticket-pipeline.tsx:335
 #: src/features/ticket-timeline.tsx:185
 msgid "Worktree"

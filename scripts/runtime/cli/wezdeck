@@ -11,8 +11,12 @@ case "${1:-}" in
     [[ -x "$bin" ]] || { printf 'wezdeck: WSL runtime is missing; run sync-runtime.sh\n' >&2; exit 1; }
     exec "$bin" session "$@"
     ;;
+  ticket)
+    shift
+    exec "$repo/skills/agent-collab/run.sh" "$@"
+    ;;
   -h|--help|help|'')
-    printf 'Usage: wezdeck session relay SESSION_ID\n'
+    printf 'Usage:\n  wezdeck session relay SESSION_ID\n  wezdeck ticket <command> [args...]\n'
     ;;
   *)
     printf 'wezdeck: unknown command: %s\n' "$1" >&2
