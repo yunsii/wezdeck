@@ -419,6 +419,14 @@ describe.runIf(attention)('Session keys on the phone', () => {
     })
     const edge = page.getByTestId('selected-row-edge')
     await expect.poll(() => edge.getAttribute('data-side')).toBe('down')
+    // an opaque surface: rows must not show through the bar
+    expect(
+      await edge.evaluate((el) => {
+        const bg = getComputedStyle(el).backgroundColor
+        const alpha = bg.match(/[\d.]+/g)?.[3]
+        return alpha === undefined ? 1 : Number(alpha)
+      }),
+    ).toBe(1)
     await edge.click()
     await expect.poll(() => placement(target!).then((p) => p.inView)).toBe(true)
     await expect.poll(() => edge.count()).toBe(0)

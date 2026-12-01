@@ -145,7 +145,7 @@ export function SelectedRowEdgeBar({
       title={t`Scroll to the open session`}
       onClick={() => revealRow(selected, 'edge-bar')}
       className={cn(
-        'absolute inset-x-[var(--split-pad)] z-20 flex h-7 cursor-pointer items-center gap-2 rounded-control bg-brand-soft px-2 text-meta text-brand-text shadow-md outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
+        'absolute inset-x-[var(--split-pad)] z-20 flex h-7 cursor-pointer items-center gap-2 rounded-control bg-brand-deck px-2 text-meta text-brand-text shadow-md outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
         side === 'up' ? 'top-9' : 'bottom-1',
       )}
     >
