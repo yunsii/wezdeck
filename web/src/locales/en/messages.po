@@ -1413,11 +1413,11 @@ msgstr "Context compactions"
 msgid "context usage"
 msgstr "context usage"
 
-#: src/features/session-global-search.tsx:189
+#: src/features/session-global-search.tsx:195
 msgid "Conversation"
 msgstr "Conversation"
 
-#: src/features/session-global-search.tsx:155
+#: src/features/session-global-search.tsx:161
 msgid "Conversation startup is still in progress"
 msgstr "Conversation startup is still in progress"
 
@@ -4961,7 +4961,7 @@ msgstr "Search results"
 
 #: src/features/session-global-search-results.tsx:53
 #: src/features/session-global-search-results.tsx:54
-#: src/features/session-global-search.tsx:189
+#: src/features/session-global-search.tsx:195
 #: src/features/session-list.tsx:123
 #: src/features/session-list.tsx:128
 msgid "Search sessions"
@@ -5770,8 +5770,8 @@ msgstr "The previous session request expired. Start a new one."
 
 #: src/features/session-commands.tsx:72
 #: src/features/session-global-search-preview.tsx:31
-#: src/features/session-global-search.tsx:137
-#: src/features/session-global-search.tsx:152
+#: src/features/session-global-search.tsx:142
+#: src/features/session-global-search.tsx:158
 msgid "The requested conversation did not start"
 msgstr "The requested conversation did not start"
 

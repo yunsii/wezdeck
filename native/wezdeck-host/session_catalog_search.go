@@ -23,7 +23,11 @@ type catalogSearchItem struct {
 	At          int64  `json:"at"`
 	Open        bool   `json:"open"`
 	CanResume   bool   `json:"can_resume"`
-	Score       int    `json:"-"`
+	// Session: the WezDeck session this chat belongs to; Chats: how many of
+	// its chats matched (docs/session-identity.md). One result per session.
+	Session string `json:"session,omitempty"`
+	Chats   int    `json:"chats,omitempty"`
+	Score   int    `json:"-"`
 }
 
 func catalogMatch(entry catalogEntry, query string) (int, string) {
@@ -134,6 +138,7 @@ func searchSessions(args json.RawMessage) (any, error) {
 			return results[i].At > results[j].At
 		})
 	}
+	results = groupSearchBySession(results, currentSessionStore())
 	total := len(results)
 	if elapsed := time.Since(started); elapsed >= 150*time.Millisecond {
 		relayLogf("session_catalog", "outcome=search query_chars=%d results=%d ms=%d",
@@ -179,4 +184,30 @@ func searchSessionDetail(args json.RawMessage) (any, error) {
 		"prompt": entry.Prompt, "tasks": entry.Tasks, "task_kind": entry.TaskKind,
 		"at": entry.At, "open": open, "can_resume": open || validateNewSessionAgent(entry.Profile, false) == nil,
 	}}, nil
+}
+
+// groupSearchBySession keeps one result per WezDeck session, in rank order:
+// its best-matching chat (what the row and preview show, and what Resume
+// reopens), open when any of its chats runs, so a live session opens
+// instead of resuming an earlier chat into its pane.
+func groupSearchBySession(results []catalogSearchItem, store *sessionStore) []catalogSearchItem {
+	out := make([]catalogSearchItem, 0, len(results))
+	index := map[string]int{}
+	for _, item := range results {
+		sid := store.ByAgent[item.ID]
+		if sid == "" {
+			sid = item.ID
+		}
+		if at, seen := index[sid]; seen {
+			out[at].Chats++
+			if item.Open {
+				out[at].Open, out[at].CanResume = true, true
+			}
+			continue
+		}
+		item.Session, item.Chats = sid, 1
+		index[sid] = len(out)
+		out = append(out, item)
+	}
+	return out
 }

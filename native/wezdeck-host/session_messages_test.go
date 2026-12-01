@@ -100,3 +100,22 @@ func TestDeferredSnapshotTreatsSessionChatsAsCurrent(t *testing.T) {
 		}
 	}
 }
+
+// Search lists a session once, at its best-ranked chat, open when any of
+// its chats runs.
+func TestSearchGroupsBySession(t *testing.T) {
+	s := newSessionStore()
+	bindChat(s, chatObservation{AgentID: "c1", Pane: paneA, Worktree: "/wt/a"}, 1)
+	bindChat(s, chatObservation{AgentID: "c2", Prev: "c1", Pane: paneA, Worktree: "/wt/a"}, 2)
+	got := groupSearchBySession([]catalogSearchItem{
+		{ID: "c1", Title: "best match", Score: 9},
+		{ID: "solo", Title: "other session", Score: 5},
+		{ID: "c2", Title: "weaker", Score: 3, Open: true},
+	}, s)
+	if len(got) != 2 || got[0].ID != "c1" || got[0].Session != "c1" || got[0].Chats != 2 || !got[0].Open {
+		t.Fatalf("grouped %+v", got)
+	}
+	if got[1].ID != "solo" || got[1].Session != "solo" || got[1].Chats != 1 {
+		t.Fatalf("unbound chat %+v", got[1])
+	}
+}

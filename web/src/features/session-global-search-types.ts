@@ -12,6 +12,9 @@ export type SearchItem = {
   at: number
   open: boolean
   can_resume: boolean
+  /** the WezDeck session (one result per session) and its matched chats */
+  session?: string
+  chats?: number
 }
 
 export type SearchReply = {

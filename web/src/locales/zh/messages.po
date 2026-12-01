@@ -1413,11 +1413,11 @@ msgstr "上下文压缩次数"
 msgid "context usage"
 msgstr "上下文占用"
 
-#: src/features/session-global-search.tsx:189
+#: src/features/session-global-search.tsx:195
 msgid "Conversation"
 msgstr "会话"
 
-#: src/features/session-global-search.tsx:155
+#: src/features/session-global-search.tsx:161
 msgid "Conversation startup is still in progress"
 msgstr "会话仍在启动中"
 
@@ -4961,7 +4961,7 @@ msgstr "搜索结果"
 
 #: src/features/session-global-search-results.tsx:53
 #: src/features/session-global-search-results.tsx:54
-#: src/features/session-global-search.tsx:189
+#: src/features/session-global-search.tsx:195
 #: src/features/session-list.tsx:123
 #: src/features/session-list.tsx:128
 msgid "Search sessions"
@@ -5770,8 +5770,8 @@ msgstr "上一个会话请求已过期，请重新开始。"
 
 #: src/features/session-commands.tsx:72
 #: src/features/session-global-search-preview.tsx:31
-#: src/features/session-global-search.tsx:137
-#: src/features/session-global-search.tsx:152
+#: src/features/session-global-search.tsx:142
+#: src/features/session-global-search.tsx:158
 msgid "The requested conversation did not start"
 msgstr "所选会话未能启动"
 

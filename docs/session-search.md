@@ -16,6 +16,12 @@ one of those fields; title and task hits rank above paths. Transcript message
 bodies, tool output and attachments are not indexed. This is global metadata
 search, not full-text conversation search.
 
+Results are grouped per WezDeck session ([`session-identity.md`](./session-identity.md)):
+one row per session, at its best-matching chat (that chat's title, task and
+preview), with `session` and `chats` (how many of its chats matched). A
+session counts as open when any of its chats runs; opening it lands on the
+session's page instead of resuming an earlier chat into its pane. A closed
+session resumes the matched chat.
 The result row shows the matching task, title, agent/profile, repository,
 worktree and open/history state. Opening a result fetches
 `session.search.detail {key}` and presents that historical conversation's

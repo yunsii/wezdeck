@@ -16,6 +16,7 @@ import { prefetchSession } from './console-sessions'
 import { GlobalSearchPreview } from './session-global-search-preview'
 import { GlobalSearchResults } from './session-global-search-results'
 import type { SearchDetail, SearchReply } from './session-global-search-types'
+import { sessionIdFor } from '#/lib/session-ids'
 
 export function openGlobalSessionSearch() {
   window.dispatchEvent(new Event('wezdeck:session-search'))
@@ -124,6 +125,10 @@ export function GlobalSessionSearch() {
 
   const go = async (item: SearchDetail) => {
     if (opening) return
+    // one result per WezDeck session: land on its page, not on the chat
+    const target = item.session || sessionIdFor(item.id)
+    const isTarget = (id?: string) =>
+      Boolean(id) && sessionIdFor(id) === sessionIdFor(target)
     setOpening(true)
     setError('')
     try {
@@ -132,7 +137,7 @@ export function GlobalSessionSearch() {
           session_id?: string
           job?: string
         }
-        if (reply.session_id !== item.id) {
+        if (!isTarget(reply.session_id) && reply.session_id !== item.id) {
           if (!reply.job)
             throw new Error(t`The requested conversation did not start`)
           const deadline = Date.now() + 35_000
@@ -144,7 +149,8 @@ export function GlobalSessionSearch() {
             }
             if (
               status.job.stage === 'done' &&
-              status.job.session_id === item.id
+              (isTarget(status.job.session_id) ||
+                status.job.session_id === item.id)
             )
               break
             if (status.job.stage === 'failed')
@@ -158,13 +164,13 @@ export function GlobalSessionSearch() {
         }
       }
       await Promise.race([
-        prefetchSession(client, item.id),
+        prefetchSession(client, target),
         new Promise((resolve) => setTimeout(resolve, 1000)),
       ])
       void client.invalidateQueries({ queryKey: ['remote', 'sessions'] })
       await navigate({
         to: '/{-$locale}/console/sessions/$id',
-        params: { locale: locale === 'en' ? undefined : locale, id: item.id },
+        params: { locale: locale === 'en' ? undefined : locale, id: target },
       })
       setOpen(false)
     } catch (cause) {
