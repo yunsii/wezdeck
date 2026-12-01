@@ -339,6 +339,35 @@ async function followsNewSession(
       .catch(() => '')
   const before = await queued()
   await page.getByLabel('发给 Agent 的消息').fill('/new')
+  // optimistic new chat (docs/web-motion.md): from the frame after the click
+  // until the host names the next chat, no read-only notice and no lost
+  // composer. The demo pane has no transcript (the stack's relay reads the
+  // real HOME), so the emptied thread is covered by
+  // session-new-chat-overlay.unit.test.ts, not here.
+  await page.evaluate(() => {
+    const seen = {
+      readOnly: 0,
+      noComposer: 0,
+      frames: 0,
+    }
+    let live = true
+    // each frame from the click on (the capture listener runs before React's)
+    const sample = () => {
+      if (!live) return
+      seen.frames++
+      if (document.body.innerText.includes('此会话仅供查看')) seen.readOnly++
+      if (!document.querySelector('[data-text-field="true"]')) seen.noComposer++
+      requestAnimationFrame(sample)
+    }
+    document.addEventListener('click', () => requestAnimationFrame(sample), {
+      capture: true,
+      once: true,
+    })
+    ;(window as unknown as { __newChat: unknown }).__newChat = {
+      seen,
+      stop: () => (live = false),
+    }
+  })
   await page.getByRole('button', { name: '发送', exact: true }).click()
   await page.getByText('新对话已开始').waitFor({ timeout: 10_000 })
   expect(await page.getByText('已发送命令 /new').count()).toBe(0)
@@ -369,6 +398,17 @@ async function followsNewSession(
       { timeout: 20_000 },
     )
     .toBe('demo-next')
+  const newChat = await page.evaluate(() => {
+    const probe = (
+      window as unknown as {
+        __newChat: { seen: Record<string, number>; stop: () => void }
+      }
+    ).__newChat
+    probe.stop()
+    return probe.seen
+  })
+  expect(newChat.frames).toBeGreaterThan(0)
+  expect(newChat).toMatchObject({ readOnly: 0, noComposer: 0 })
   expect(new URL(page.url()).pathname).toMatch(
     /\/console\/sessions\/demo-session$/,
   )

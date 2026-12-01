@@ -9,9 +9,16 @@ export const SESSION_PROMPT_TTL_MS = 15_000
 export const SESSION_CLEAR_TTL_MS = 10_000
 export const SESSION_INTERRUPT_TTL_MS = 10_000
 export const SESSION_RESTART_TTL_MS = 15_000
+export const SESSION_NEW_CHAT_TTL_MS = 15_000
 
 export type SessionOptimisticKind =
-  'send' | 'prompt-submit' | 'prompt-cancel' | 'clear' | 'interrupt' | 'restart'
+  | 'send'
+  | 'prompt-submit'
+  | 'prompt-cancel'
+  | 'clear'
+  | 'interrupt'
+  | 'restart'
+  | 'new-chat'
 
 export type SessionOptimistic = {
   id: string
@@ -33,6 +40,8 @@ export type SessionOptimistic = {
     waitingKind?: string
     promptKey?: string
     transcriptEnd?: number
+    /** The chat the session ran when the write started (`new-chat`) */
+    chatId?: string
   }
 }
 
@@ -117,6 +126,12 @@ export function isSessionDetailOverlaySettled(
   server: Detail,
   now = Date.now(),
 ): 'active' | 'settled' | 'timeout' {
+  // /new, /clear: the old chat may still answer (even read-only) until the
+  // host binds the next one; only the next chat settles it
+  if (overlay.kind === 'new-chat') {
+    if (isSettlingTimedOut(overlay, now)) return 'timeout'
+    return newChatArrived(overlay, server) ? 'settled' : 'active'
+  }
   if (server.read_only) return 'settled'
   if (isSettlingTimedOut(overlay, now)) return 'timeout'
   const serverPrompt = promptFingerprint(server)
@@ -185,6 +200,14 @@ export function isSessionDetailOverlaySettled(
   }
 }
 
+/** The session's detail now names a chat other than the one /new left. */
+export function newChatArrived(overlay: SessionOptimistic, server: Detail) {
+  const before = overlay.baseline.chatId
+  if (before && server.chat_id) return server.chat_id !== before
+  // no chat ids (an older host): an empty settled transcript is the new chat
+  return overlay.phase === 'settling' && !server.messages?.length
+}
+
 export function isSessionCardOverlaySettled(
   overlay: SessionOptimistic,
   row: SessionCard,
@@ -218,6 +241,9 @@ export function isSessionCardOverlaySettled(
       return !rowBusy ? 'settled' : 'active'
     case 'restart':
       return row.restart_pending ? 'settled' : 'active'
+    case 'new-chat':
+      // a list row cannot tell chats apart: the detail decides
+      return 'settled'
   }
 }
 
@@ -304,6 +330,30 @@ export function applySessionDetailOverlay(
         restart_pending: true,
         status: 'idle',
         running_kind: undefined,
+      }
+    case 'new-chat':
+      // the next chat, empty and writable, at 0 ms
+      return {
+        ...detail,
+        ...clearAllPrompts,
+        plan: undefined,
+        read_only: false,
+        can_recover: undefined,
+        status: 'idle',
+        running_kind: undefined,
+        interrupted: false,
+        interrupt_pending: false,
+        turn_failed: false,
+        turn_started: undefined,
+        turn_output: undefined,
+        token_rate: undefined,
+        compact_started: undefined,
+        messages: [],
+        start: 0,
+        total: 0,
+        compacted_at: undefined,
+        compactions: undefined,
+        subagents: undefined,
       }
   }
 }

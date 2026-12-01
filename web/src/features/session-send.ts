@@ -38,6 +38,7 @@ import {
   currentSessionBaseline,
   followSessionReply,
   mergeOutboxPending as mergeOutboxPendingRaw,
+  applyNewChatOptimistic,
   withDeskRetry,
 } from './session-send-helpers'
 import type { buildSessionBaseline } from './session-send-helpers'
@@ -207,6 +208,7 @@ function createSendMessage({
       })
     }
   }
+  const newChat = applyNewChatOptimistic(target, op_id, command, at, baseline)
   const execute = async () => {
     trace('web-write', {
       id: target,
@@ -284,8 +286,8 @@ function createSendMessage({
       const uncertain = (error as Error).message.startsWith(
         'write result pending:',
       )
-      if (!command && !uncertain) {
-        updateItem(null)
+      if ((!command || newChat) && !uncertain) {
+        if (!command) updateItem(null)
         rollbackSessionOptimistic(target, op_id, (error as Error).message)
       }
       void client.invalidateQueries({ queryKey: ['remote', 'sent'] })
@@ -310,6 +312,7 @@ function createSendMessage({
     void client.invalidateQueries({ queryKey: ['remote', 'sent'] })
     void client.invalidateQueries({ queryKey: ['remote', 'sessions'] })
     if (command) {
+      if (newChat) acceptSessionOptimistic(target, op_id)
       commandSentToast(command)
     } else {
       updateItem({

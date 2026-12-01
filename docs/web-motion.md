@@ -284,7 +284,12 @@ Web `/new` shows one toast from confirmation through the host write and
 session prefetch: it starts as a loading state and updates in place on success
 or failure. A follow initiated by that write does not add another toast;
 cross-device follows still announce the switch. The client traces the
-operation duration under `session-restart` (`action=new`).
+operation duration under `session-restart` (`action=new`). The thread
+itself is optimistic: `/new` / `/clear` apply a `new-chat` overlay at 0 ms
+(empty, writable, no prompt card or busy line — `applyNewChatOptimistic`)
+that only the detail's `chat_id` moving off the baseline chat settles; a
+read-only answer from the old chat meanwhile does not end it, a failed write
+rolls it back, and the 15 s TTL is the last exit.
 
 Read-time optimistic overlays (`optimistic-state.ts`, `optimistic-state-project.ts`,
 `optimistic-tickets.ts`) project state across separate TanStack Query caches (list

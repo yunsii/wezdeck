@@ -11,6 +11,7 @@ import { trace } from './client-trace'
 import {
   SESSION_CLEAR_TTL_MS,
   SESSION_INTERRUPT_TTL_MS,
+  SESSION_NEW_CHAT_TTL_MS,
   SESSION_PROMPT_TTL_MS,
   SESSION_RESTART_TTL_MS,
   SESSION_SEND_TTL_MS,
@@ -29,6 +30,7 @@ import type { Detail } from '#/features/session-detail-types'
 export {
   SESSION_CLEAR_TTL_MS,
   SESSION_INTERRUPT_TTL_MS,
+  SESSION_NEW_CHAT_TTL_MS,
   SESSION_PROMPT_TTL_MS,
   SESSION_RESTART_TTL_MS,
   SESSION_SEND_TTL_MS,
@@ -148,7 +150,9 @@ export function applySessionOptimistic(
           ? SESSION_INTERRUPT_TTL_MS
           : entry.kind === 'restart'
             ? SESSION_RESTART_TTL_MS
-            : SESSION_PROMPT_TTL_MS
+            : entry.kind === 'new-chat'
+              ? SESSION_NEW_CHAT_TTL_MS
+              : SESSION_PROMPT_TTL_MS
   const suppressedPromptKey =
     entry.suppressedPromptKey ??
     entry.baseline.promptKey ??
@@ -232,6 +236,7 @@ export function reconcileSessionDetail(
   if (state === 'active') return
   const serverPrompt = promptFingerprint(server)
   const hardSettle =
+    overlay.kind === 'new-chat' ||
     Boolean(server.read_only) ||
     isDistinctNewPrompt(
       overlay.suppressedPromptKey,

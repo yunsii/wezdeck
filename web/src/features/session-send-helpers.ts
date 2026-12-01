@@ -116,6 +116,29 @@ export async function withDeskRetry<T>(
 export const commandOf = (text: string) =>
   /^\/[a-z][\w:-]*(?=\s|$)/i.exec(text.trim())?.[0] ?? ''
 
+/** A command that ends the session's chat and starts the next one. */
+export const startsNewChat = (command: string) =>
+  command === '/new' || command === '/clear'
+
+/** /new, /clear: show the next chat at 0 ms (`new-chat` overlay). */
+export function applyNewChatOptimistic(
+  target: string,
+  opId: string,
+  command: string,
+  createdAt: number,
+  baseline: ReturnType<typeof buildSessionBaseline>,
+) {
+  if (!startsNewChat(command)) return false
+  applySessionOptimistic({
+    id: target,
+    opId,
+    kind: 'new-chat',
+    createdAt,
+    baseline,
+  })
+  return true
+}
+
 export async function followSessionReply(
   follow: (from: string, to: string) => void | Promise<void>,
   target: string,
@@ -149,6 +172,7 @@ export function buildSessionBaseline(
     waitingKind: snapshot?.waiting_kind,
     promptKey: promptKey ?? promptFingerprint(snapshot),
     transcriptEnd,
+    chatId: snapshot?.chat_id,
   }
 }
 
