@@ -112,6 +112,34 @@ export function SubagentsDemo() {
   )
 }
 
+/**
+ * A turn that ended with background tasks still running, in a session-shaped
+ * scroller: opening 后台仍在运行 › (an overlay) must keep the thread pinned
+ * — it used to count as opening a call and showed 回到最新.
+ */
+export function BackgroundDoneDemo() {
+  return (
+    <SessionFrame
+      testId="background-done-demo"
+      count={THREAD.length}
+      thread={
+        <ChatThread
+          messages={THREAD}
+          start={0}
+          busy={false}
+          status="running"
+          background={BACKGROUND}
+        />
+      }
+      footer={
+        <p className="px-1 text-meta text-brand-label">
+          （输入框位置 / composer）
+        </p>
+      }
+    />
+  )
+}
+
 function SessionAgentsFooter() {
   return <SessionSubagents agents={AGENTS} />
 }

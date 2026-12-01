@@ -9,6 +9,7 @@ import { AskCard } from './session-ask-claude'
 import { SessionPermissionKeys, SessionPlanReview } from './session-elicitation'
 import { PermissionCard } from './session-permission'
 import {
+  BackgroundDoneDemo,
   StreamDemo,
   SubagentsDemo,
   ToggleDemo,
@@ -17,7 +18,6 @@ import {
 import { ResourceAlertDemo } from './resource-alert-demo'
 import { LongReplyLandingDemo } from './console-interactions-landing'
 import { BackgroundTasks } from './session-background'
-import { TurnLine } from './chat-turn'
 import {
   ASK_ONE,
   ASK_MANY,
@@ -361,10 +361,7 @@ function streamSections(
       },
       demo: (
         <div className="grid gap-2">
-          <TurnLine
-            state={{ kind: 'done', took: 28_000 }}
-            background={BACKGROUND}
-          />
+          <BackgroundDoneDemo />
           <BackgroundTasks tasks={BACKGROUND} />
         </div>
       ),

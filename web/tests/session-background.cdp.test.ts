@@ -1,6 +1,7 @@
 // covers: web/src/features/session-background.tsx
 // covers: web/src/features/session-header.tsx
 // covers: web/src/features/chat-turn.tsx
+// covers: web/src/features/chat-scroll.ts
 import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -60,15 +61,25 @@ describe('Background tasks', () => {
     })
     const page = await context.newPage()
     await page.goto(`${base}/zh/console/me/interactions#background`)
-    const link = page.getByTestId('turn-background')
+    const frame = page.getByTestId('background-done-demo')
+    const link = frame.getByTestId('turn-background')
     await link.waitFor({ timeout: 20_000 })
     expect(await link.innerText()).toContain('后台 3 个仍在运行')
-    await link.focus()
-    await page.keyboard.press('Enter') // keyboard path, not only a tap
+    await expect.poll(() => frame.getAttribute('data-pinned')).toBe('true')
+    // a tap: an overlay opens, the thread stays at its bottom (no 回到最新)
+    await link.click()
     const popup = page.locator('[role=dialog] [data-testid=background-tasks]')
     await popup.waitFor({ timeout: 5_000 })
     expect(await popup.locator('[data-bg-task]').count()).toBe(3)
     expect(await popup.innerText()).toContain('Run the web cdp tests')
+    await page.waitForTimeout(800) // past the toggle hold
+    expect(await frame.getAttribute('data-pinned')).toBe('true')
+    await page.keyboard.press('Escape')
+    await popup.waitFor({ state: 'hidden' })
+    // keyboard path, not only a tap
+    await link.focus()
+    await page.keyboard.press('Enter')
+    await popup.waitFor({ timeout: 5_000 })
     await context.close()
   })
 })

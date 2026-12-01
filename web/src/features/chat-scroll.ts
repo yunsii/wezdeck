@@ -489,6 +489,10 @@ export function useChatScroll(
       // the thread's own panels only: holding a footer toggle (subagents)
       // scrolled the whole conversation and lent blank room on close
       if (!trigger || !end.current?.parentElement?.contains(trigger)) return
+      // a popup trigger (aria-haspopup: the turn line's 后台仍在运行 ›)
+      // opens an overlay, nothing in the thread grows: leaving the bottom
+      // for it showed 回到最新 under an unchanged thread
+      if (trigger.hasAttribute('aria-haspopup')) return
       intent()
       if (pinnedRef.current) pin(false)
       toggleUntil = performance.now() + TOGGLE_HOLD_MS + 450
