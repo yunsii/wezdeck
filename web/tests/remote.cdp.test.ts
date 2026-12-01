@@ -1,3 +1,4 @@
+// tier: core — a hard cross-cutting scenario; runs in every full gate (docs/remote-access.md "Testing locally")
 // covers: native/wezdeck-host/remote_activity.go
 // covers: native/wezdeck-host/remote_limits.go native/wezdeck-host/relay_diag.go
 // covers: web/src/features/console-activity.tsx

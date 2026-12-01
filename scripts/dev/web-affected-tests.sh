@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run only the tests a change can break, instead of every suite every time.
 #
-#   scripts/dev/web-affected-tests.sh [--base REF] [--run] [FILE...]
+#   scripts/dev/web-affected-tests.sh [--base REF] [--run] [--all] [FILE...]
 #
 # Changed files: the FILEs given, else the uncommitted edits (tracked and
 # new), plus REF..HEAD with --base (the release passes @{u}: what is about to
@@ -9,28 +9,28 @@
 #   go    `go test ./...` in native/wezdeck-host when its Go sources changed
 #   unit  `vitest related` on the changed web files (the import graph decides)
 #   cdp   the browser tests whose `// covers:` header lines (repo-relative
-#         globs, `*` crosses `/`) match a changed file; ALL of them when a
-#         shared file changed (SHARED below) or a web source / relay file is
-#         covered by no test — an unmapped file is a gap, not a pass. Runs
-#         against the local test stack (remote-test-stack.sh ensure: reused
-#         when it already serves these sources). Files that failed only with
-#         ERR_NETWORK_CHANGED (WSL adapter flaps) are rerun once.
+#         globs, `*` crosses `/`) match a changed file; plus the core tier
+#         (`// tier: core`: the hard cross-cutting scenarios) when a shared
+#         file changed (SHARED below) or a web source / relay file is covered
+#         by no test — an unmapped file is a gap, not a pass. --all takes
+#         every cdp file instead. Runs on isolated parallel stacks
+#         (web-cdp-parallel.sh), which rerun ERR_NETWORK_CHANGED files once.
 # Not a trigger on their own: locales (the source change that moved the
 # text selects its tests), docs, unit test files (unit only), Go tests.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$REPO"
-# shellcheck source=scripts/dev/web-test-failure-lib.sh
-source "$REPO/scripts/dev/web-test-failure-lib.sh"
 
 base=''
 run=0
+all=0
 files=()
 while (($#)); do
   case "$1" in
     --base) base="$2"; shift 2 ;;
     --run) run=1; shift ;;
+    --all) all=1; shift ;;
     -h | --help) sed -n '2,19p' "$0"; exit 0 ;;
     *) files+=("$1"); shift ;;
   esac
@@ -91,7 +91,6 @@ for f in "${files[@]}"; do
   esac
   if matches "$f" "${SHARED[@]}"; then
     cdp_all="${cdp_all:-shared $f}"
-    continue
   fi
   hit=0
   for t in "${!covers[@]}"; do
@@ -99,22 +98,31 @@ for f in "${files[@]}"; do
     if matches "$f" ${covers[$t]}; then cdp[$t]=1; hit=1; fi
   done
   # only sources can be unmapped; assets / config without a test stay quiet
-  if ((hit == 0)) && [[ "$f" == web/src/* || "$f" == native/wezdeck-host/*.go ]]; then
+  if ((hit == 0)) && [[ "$f" == web/src/* || "$f" == native/wezdeck-host/*.go ]] &&
+    ! matches "$f" "${SHARED[@]}"; then
     cdp_all="${cdp_all:-unmapped $f}"
   fi
 done
 
-if [[ -n "$cdp_all" ]]; then
+if ((all)); then
   mapfile -t selected < <(printf '%s\n' web/tests/*.cdp.test.ts)
 else
+  # the core tier stands in for "everything" on a shared / unmapped change:
+  # the rest are single-page scenarios their own `covers` lines select
+  scenario=${#cdp[@]}
+  if [[ -n "$cdp_all" ]]; then
+    for t in $(grep -l '^// tier: core' web/tests/*.cdp.test.ts); do cdp[$t]=1; done
+  fi
   mapfile -t selected < <(printf '%s\n' "${!cdp[@]}" | sed '/^$/d' | sort)
 fi
 
 echo "changed: ${#files[@]} file(s)"
 echo "go:   $( ((go)) && echo 'go test ./... (native/wezdeck-host)' || echo none)"
 echo "unit: $( ((${#unit[@]})) && echo "vitest related (${#unit[@]} file(s))" || echo none)"
-if [[ -n "$cdp_all" ]]; then
-  echo "cdp:  all ${#selected[@]} ($cdp_all)"
+if ((all)); then
+  echo "cdp:  all ${#selected[@]} (--all)"
+elif [[ -n "$cdp_all" ]]; then
+  echo "cdp:  ${#selected[@]}: core tier + $scenario covered ($cdp_all)"
 elif ((${#selected[@]})); then
   echo "cdp:  ${selected[*]#web/}"
 else
@@ -138,23 +146,5 @@ if ((${#unit[@]})); then
     --passWithNoTests "${unit[@]}")
 fi
 if ((${#selected[@]})); then
-  env_lines="$(scripts/dev/remote-test-stack.sh ensure | grep '^export ')"
-  eval "$env_lines"
-  rel=()
-  for t in "${selected[@]}"; do rel+=("${t#web/}"); done
-  log="$(mktemp)"
-  if ! (cd web && corepack pnpm exec vitest run --configLoader runner --config vitest.cdp.config.ts "${rel[@]}") 2>&1 | tee "$log"; then
-    # WSL mirrored networking flaps adapters (docs/diagnostics.md open
-    # question 30): Chromium drops loads with ERR_NETWORK_CHANGED. Only then,
-    # rerun just the failed files once; any other failure stands.
-    mapfile -t failed < <(failed_cdp_files_from_log "$log")
-    if grep -q 'ERR_NETWORK_CHANGED' "$log" && ((${#failed[@]})); then
-      echo "cdp: retrying ${failed[*]} once (ERR_NETWORK_CHANGED: the network flapped)"
-      (cd web && corepack pnpm exec vitest run --configLoader runner --config vitest.cdp.config.ts "${failed[@]}") || { rm -f "$log"; exit 1; }
-    else
-      rm -f "$log"
-      exit 1
-    fi
-  fi
-  rm -f "$log"
+  scripts/dev/web-cdp-parallel.sh "${selected[@]}"
 fi

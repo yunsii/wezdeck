@@ -1,3 +1,4 @@
+// tier: core — a hard cross-cutting scenario; runs in every full gate (docs/remote-access.md "Testing locally")
 // covers: web/src/features/pwa-boot.tsx web/src/features/me-app.tsx web/src/features/console-shell.tsx
 // covers: web/src/features/console-status-band.tsx web/src/features/console-keys.tsx
 // covers: web/src/features/remote-badge.tsx web/src/features/landing-page.tsx web/src/features/public-header.tsx

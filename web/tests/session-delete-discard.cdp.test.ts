@@ -1,3 +1,4 @@
+// tier: core — a hard cross-cutting scenario; runs in every full gate (docs/remote-access.md "Testing locally")
 // covers: web/src/features/session-delete.tsx web/src/features/session-delete-state.ts native/wezdeck-host/session_group.go native/wezdeck-host/session_close_reclaim.go
 import { execFileSync } from 'node:child_process'
 import {

@@ -1,3 +1,4 @@
+// tier: core — a hard cross-cutting scenario; runs in every full gate (docs/remote-access.md "Testing locally")
 // covers: web/src/lib/optimistic-state.ts web/src/features/session-send.ts
 // covers: web/src/features/session-permission.tsx web/src/features/session-elicitation.tsx
 // covers: web/src/features/session-detail-read.ts web/src/features/session-delete-state.ts

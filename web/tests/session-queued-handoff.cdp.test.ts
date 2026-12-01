@@ -1,3 +1,4 @@
+// tier: core — a hard cross-cutting scenario; runs in every full gate (docs/remote-access.md "Testing locally")
 // covers: web/src/features/chat-settle.ts web/src/features/chat-thread.tsx
 // covers: web/src/features/chat-pending.tsx web/src/features/session-send-helpers.ts
 import { execFileSync } from 'node:child_process'

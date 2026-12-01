@@ -147,7 +147,9 @@ start_relay() {
     "$REPO/native/wezdeck-host/bin/wezdeck-host" relay) \
     >"$STATE/relay.out" 2>&1 </dev/null &
   echo $! >"$STATE/relay.pid"
-  for _ in $(seq 1 20); do
+  # 30 s: stacks started side by side (web-cdp-parallel.sh) load the host;
+  # 10 s once timed a relay out that connected a moment later
+  for _ in $(seq 1 60); do
     grep -q 'event=connected' "$STATE/relay.out" 2>/dev/null && break
     sleep 0.5
   done
@@ -353,6 +355,7 @@ FAKE
   # the whole subshell is redirected and backgrounded: an un-redirected
   # backgrounded `cd && cmd` keeps $(…) callers' pipe open forever
   (cd "$REPO/web" && exec env VITE_WEZDECK_RUNTIME_URL=http://127.0.0.1:9 \
+    WEZDECK_WRANGLER_STATE="$STATE/wrangler" \
     RELAY_HOST_TOKEN=dev-host-token RELAY_CLIENT_TOKEN=dev-client-token \
     corepack pnpm exec vite preview --configLoader runner --port "$PORT" --strictPort) \
     >"$STATE/vite.log" 2>&1 </dev/null &

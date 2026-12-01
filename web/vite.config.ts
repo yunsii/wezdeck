@@ -98,6 +98,17 @@ const config = defineConfig({
     cloudflare({
       viteEnvironment: { name: 'ssr' },
       auxiliaryWorkers: [{ configPath: './wrangler.relay.jsonc' }],
+      // a test stack keeps its Durable Object state (HostRelay, pairing) in
+      // its own state dir: stacks run side by side from one checkout
+      // (scripts/dev/web-cdp-parallel.sh) and must not share web/.wrangler
+      // (and no Worker inspector: every preview took 127.0.0.1:9235 and all
+      // but the first failed to start)
+      ...(process.env.WEZDECK_WRANGLER_STATE
+        ? {
+            persistState: { path: process.env.WEZDECK_WRANGLER_STATE },
+            inspectorPort: false as const,
+          }
+        : {}),
     }),
     tailwindcss(),
     tanstackStart(),

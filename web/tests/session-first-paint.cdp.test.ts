@@ -1,3 +1,4 @@
+// tier: core — a hard cross-cutting scenario; runs in every full gate (docs/remote-access.md "Testing locally")
 // covers: web/src/features/session-split.tsx
 import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'

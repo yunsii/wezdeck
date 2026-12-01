@@ -1,3 +1,4 @@
+// tier: core — a hard cross-cutting scenario; runs in every full gate (docs/remote-access.md "Testing locally")
 // covers: web/src/features/composer-expansion.tsx web/src/features/message-composer.tsx web/src/features/message-composer-keys.ts
 // covers: web/src/features/session-composer.tsx web/src/features/composer-enter.ts
 // covers: web/src/features/chat-scroll.ts

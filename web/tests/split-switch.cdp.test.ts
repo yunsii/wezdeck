@@ -1,3 +1,4 @@
+// tier: core — a hard cross-cutting scenario; runs in every full gate (docs/remote-access.md "Testing locally")
 // covers: web/src/features/chat-scroll.ts web/src/features/chat-sticky.tsx
 // covers: web/src/lib/view-transition.ts web/src/router.tsx
 // covers: web/src/features/console-collab.tsx web/src/lib/collab-query.ts

@@ -1,3 +1,4 @@
+// tier: core — a hard cross-cutting scenario; runs in every full gate (docs/remote-access.md "Testing locally")
 // covers: web/src/features/console-sessions.tsx web/src/features/session-*
 // covers: web/src/features/chat-* web/src/features/image-viewer.tsx
 // covers: web/src/features/device-state.ts web/src/features/console-me.tsx

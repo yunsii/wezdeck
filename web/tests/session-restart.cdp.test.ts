@@ -1,3 +1,4 @@
+// tier: core — a hard cross-cutting scenario; runs in every full gate (docs/remote-access.md "Testing locally")
 // covers: web/src/features/session-header.tsx web/src/features/session-restart.tsx web/src/features/session-key-panel.tsx
 // covers: web/src/features/session-commands.tsx web/src/features/session-actions.tsx
 // covers: web/src/features/session-handoff.tsx web/src/features/console-sessions.tsx

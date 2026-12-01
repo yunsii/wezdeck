@@ -1,3 +1,4 @@
+// tier: core — a hard cross-cutting scenario; runs in every full gate (docs/remote-access.md "Testing locally")
 // covers: web/src/features/tickets-view.tsx web/src/lib/turn-progress.ts
 // covers: web/src/features/session-list.tsx web/src/features/console-sessions.tsx
 import { execFileSync } from 'node:child_process'

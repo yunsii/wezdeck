@@ -1,3 +1,4 @@
+// tier: core — a hard cross-cutting scenario; runs in every full gate (docs/remote-access.md "Testing locally")
 // covers: web/src/features/chat-stream.ts web/src/features/chat-thread.tsx
 // covers: web/src/features/chat-scroll.ts web/src/features/chat-markdown.tsx
 // covers: web/src/features/chat-turn.tsx web/src/features/chat-landing.ts

@@ -399,19 +399,19 @@ worktree can reuse the primary checkout's read-only `node_modules` without
 writing `.vite-temp`.
 
 **Run what the change can break, not every suite**:
-`scripts/dev/web-affected-tests.sh [--run] [--base REF] [FILE...]` takes the
-uncommitted files (or the given ones) and plans `go test` (Go sources
-changed), `vitest related` (unit tests the web files' import graph reaches)
-and the cdp files whose `// covers:` header globs (repo-relative) match;
-cdp falls back to every file when a shared file changed (`lib/`,
-`components/`, `routes/`, `styles/`, the Worker relay, build config, the
-relay's transport — `SHARED` in the script) or a web / relay source is
-covered by no test (an unmapped file is a gap, not a pass). Locales, docs
-and unit test files alone select no cdp test. `--run` executes the plan on
-`remote-test-stack.sh ensure`. A new cdp test needs its `// covers:` lines;
-a new source file belongs in some test's header. The full suites stay for
-when the script says `all`. `ERR_NETWORK_CHANGED` retries read failed file
-names after stripping Vitest's optional ANSI color codes.
+`scripts/dev/web-affected-tests.sh [--run] [--all] [--base REF] [FILE...]`
+plans `go test` (Go sources changed), `vitest related` (the web files' import
+graph) and the cdp files whose `// covers:` globs match. Browser tests guard
+the hard cases only: 21 files carry `// tier: core` (lifecycle, scroll
+follow, pairing, optimistic writes, flash-free layout, the PWA shell, the
+composer) and are the full gate; the rest are single-page scenarios a change
+selects through `covers`. A shared file (`SHARED`) or an unmapped source adds
+the core tier, not every file (`--all` for that). `--run` hands the cdp files
+to `scripts/dev/web-cdp-parallel.sh [-j N] [--all] [FILE...]`: N isolated
+stacks (own port, state dir and Durable Object state; one `vite build`),
+files dealt longest first by `~/.cache/wezdeck/cdp-durations.json`,
+`ERR_NETWORK_CHANGED` files rerun once, a run dir with `summary.json`. Core
+gate on 4 stacks: ~130 s (23 s up) vs ~630 s for all files serially (2026-12-01).
 
 **Did a switch flash? Measure it frame by frame**:
 `scripts/dev/web-frame-probe.sh [sessions|tickets]` drives the test stack in

@@ -1,3 +1,4 @@
+// tier: core — a hard cross-cutting scenario; runs in every full gate (docs/remote-access.md "Testing locally")
 // Core pre-deploy availability smoke test (L0 release gate).
 // Covers the minimal invariant that must NEVER break in production:
 //   1. Open Web console with zero uncaught pageerror

@@ -1,3 +1,4 @@
+// tier: core — a hard cross-cutting scenario; runs in every full gate (docs/remote-access.md "Testing locally")
 // covers: web/src/features/foreground-sync.tsx web/src/features/console-shell.tsx
 // covers: web/src/features/session-list.tsx web/src/features/session-header.tsx
 // covers: web/src/features/console-sessions.tsx web/src/features/session-while-shown.ts

@@ -1,3 +1,4 @@
+// tier: core — a hard cross-cutting scenario; runs in every full gate (docs/remote-access.md "Testing locally")
 // covers: web/src/security-headers.ts web/src/server.ts web/src/router.tsx
 // covers: web/src/routes/__root.tsx web/src/lib/theme-provider.tsx
 // The console under the script-src nonce policy: every script SSR emits
