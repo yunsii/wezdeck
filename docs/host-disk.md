@@ -194,6 +194,39 @@ distro, never the shared utility VM. A lab target is never guessed, and one
 that resolves to the main distro is refused. Test:
 `tests/dev/test_wsl_distro_config.sh`.
 
+### Lab distro
+
+[`scripts/dev/wsl-lab.sh`](../scripts/dev/wsl-lab.sh) `create|status|destroy`
+builds the `lab` target from [distro targets](#distro-targets): an Ubuntu
+install with a 300 GB cap, systemd, tmux, a `wezdeck-lab-mock.service`
+loopback HTTP server that stands in for the relay, and a keepalive task with
+no trigger. Rehearsed on 2026-12-02 on the E: HDD while the main distro kept
+running. These results change the main procedure:
+
+- **A stopped distro keeps its disk attached.** After `--terminate`, the VHD
+  stays attached to the shared utility VM. `--resize` and `--set-sparse` then
+  fail with "VHD in use, run `wsl --shutdown`", and that would stop the main
+  distro too. `--compact` ejects the disk when it finishes, even when it fails.
+  Run **compact first, then resize**, and neither step needs a shutdown.
+- **The resize floor is `resize2fs -P`, not used space.** The lab estimate
+  was about twice the used space: 43 GiB for 19 GiB used, and 55 GiB for
+  25 GiB used. A target under that floor is refused (`New size smaller than
+  minimum`, `E_FAIL`) and the disk is left untouched. Read the floor on the
+  live system with `sudo resize2fs -P <root device>`.
+- **Shrinking grows the vhdx while it moves data.** In the lab, compacting took
+  the vhdx from 59G to 26.8G; resizing to 56 GiB then moved data and the vhdx
+  grew to 29.1G. Keep host headroom during the resize, then compact again.
+- **New disks follow `.wslconfig`.** With `[experimental] sparseVhd=true`,
+  `--install` creates a sparse disk, which cannot be compacted manually.
+  `wsl-lab.sh create` converts it with `--compact` (to eject), then
+  `--set-sparse false`. `--import … --vhd` produced a non-sparse copy.
+- **`--unregister` deletes the distro's vhdx.** For a restore drill, use
+  `--import <name> <dir> <backup.vhdx> --vhd`, which copies the file, never
+  `--import-in-place` on the only backup.
+- **Timings on the E: HDD, 20 GiB disk:** compact 3–5 min; copy plus two
+  SHA256 passes 11 min; import 4.6 min; resize with data moves 50 s. Scale
+  them for the main disk.
+
 ### Guest slimming
 
 [`scripts/dev/wsl-disk-slim.sh`](../scripts/dev/wsl-disk-slim.sh) is the
@@ -233,7 +266,8 @@ does not stop it:
   [`init/main.cpp`](https://github.com/microsoft/WSL/blob/master/src/linux/init/main.cpp)).
   The public docs only describe growth. `resize2fs` has to move every block
   above the target size, so copy a compacted vhdx to another volume first.
-  Whether WSL 3.0.5 already ships this path is an open question.
+  WSL 3.0.5 ships the shrink path. The [lab](#lab-distro) verified it on
+  2026-12-02, including moving data off the cut region.
 
 ### The guard
 
