@@ -9,9 +9,12 @@ package main
 //   - only regular UTF-8 text files inside the session's allowed roots
 //     (pane cwd, git repo root, this session's Agy brain dir, this session's
 //     Grok session dir, or ~/.claude/plans/*.md), checked after EvalSymlinks;
-//   - secret-like filenames (.env, *.pem, *.key, shared.env, kimi.env, …) are
-//     refused, and common API tokens / private key blocks in content are
-//     redacted before leaving the host;
+//   - a pane cwd / repo root that is $HOME or above it is not a root;
+//   - secret-like filenames (.env, *.env, *.pem, *.key, shared.env, …) and
+//     credential directories (.git, .ssh, .gnupg, .aws, shell-env.d,
+//     wezterm-x/local) are refused, and common API tokens, URL-embedded
+//     credentials and private key blocks in content are redacted before
+//     leaving the host;
 //   - capped at sessionFileMaxBytes (256 KiB) with clean UTF-8 line truncation.
 
 import (
@@ -70,6 +73,8 @@ var (
 		regexp.MustCompile(`\bgithub_pat_[A-Za-z0-9_]{20,}\b`),
 		regexp.MustCompile(`\bAIza[0-9A-Za-z_-]{30,}\b`),
 		regexp.MustCompile(`\bAKIA[0-9A-Z]{16}\b`),
+		// credentials embedded in a URL (a git remote with a token in it)
+		regexp.MustCompile(`(?i)\b[a-z][a-z0-9+.-]*://[^/\s:@]+:[^/\s@]+@`),
 	}
 	fileLangByExt = map[string]string{
 		"ts": "typescript", "mts": "typescript", "cts": "typescript", "tsx": "tsx",
@@ -131,8 +136,25 @@ func sessionAllowedRoots(id, cwd, repoRoot, home string) []allowedRoot {
 		seen[key] = true
 		roots = append(roots, allowedRoot{path: realPath, mdOnly: mdOnly, labelRel: labelRel})
 	}
-	add(cwd, false, true)
-	add(repoRoot, false, true)
+	// a pane parked in $HOME (or above it) would open the whole home
+	// directory — ~/.ssh, shell history, ~/.config/shell-env.d — to a read
+	realHome := ""
+	if home != "" {
+		realHome, _ = filepath.EvalSymlinks(home)
+	}
+	addWorkDir := func(p string) {
+		if p == "" {
+			return
+		}
+		if realHome != "" {
+			if realPath, err := filepath.EvalSymlinks(p); err == nil && pathWithinRoot(realHome, realPath) {
+				return
+			}
+		}
+		add(p, false, true)
+	}
+	addWorkDir(cwd)
+	addWorkDir(repoRoot)
 	if home != "" && sessionIDPattern.MatchString(id) {
 		add(filepath.Join(home, ".gemini", "antigravity-cli", "brain", id), false, false)
 		add(filepath.Join(home, ".claude", "plans"), true, false)
@@ -180,13 +202,32 @@ func isSecretFileName(path string) bool {
 		}
 	}
 	switch ext {
-	case ".pem", ".key", ".p12", ".pfx", ".kdbx", ".jks":
+	case ".pem", ".key", ".p12", ".pfx", ".kdbx", ".jks", ".env":
 		return true
 	}
 	if strings.Contains(base, "secret") || strings.Contains(base, "credential") {
 		switch ext {
 		case "", ".env", ".json", ".yaml", ".yml", ".toml", ".ini", ".conf", ".txt":
 			return true
+		}
+	}
+	return false
+}
+
+// isSecretPath refuses whole directories whose files hold credentials
+// whatever their names: git internals (.git/config carries remote tokens),
+// ssh / gpg / aws state, the managed env dir, and this repo's private
+// machine overrides (wezterm-x/local, gitignored).
+func isSecretPath(path string) bool {
+	parts := strings.Split(filepath.ToSlash(path), "/")
+	for i, part := range parts {
+		switch part {
+		case ".git", ".ssh", ".gnupg", ".aws", "shell-env.d":
+			return true
+		case "local":
+			if i > 0 && parts[i-1] == "wezterm-x" {
+				return true
+			}
 		}
 	}
 	return false
@@ -264,7 +305,7 @@ func readSessionFile(id, rawPath string, lineStart, lineEnd int, cwd, repoRoot, 
 	if !info.Mode().IsRegular() {
 		return nil, errors.New("not a regular file")
 	}
-	if isSecretFileName(resolved) {
+	if isSecretFileName(resolved) || isSecretPath(resolved) {
 		return nil, errors.New("refused to read a secret or credential file")
 	}
 

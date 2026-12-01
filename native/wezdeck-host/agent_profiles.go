@@ -293,7 +293,9 @@ func agentModelPath(id string) string {
 	return filepath.Join(home, ".config", "wezdeck", "agent-models", id+".env")
 }
 
-var managedModelPattern = regexp.MustCompile(`^[a-zA-Z0-9._:/\[\]-]+$`)
+// first character alphanumeric: the value becomes `--model <value>` on the
+// agent CLI, and a leading "-" could read as another flag
+var managedModelPattern = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._:/\[\]-]*$`)
 var agentProfileIDPattern = regexp.MustCompile(`^[a-z0-9_]+$`)
 
 func editableModelProfile(id string) bool {

@@ -136,7 +136,7 @@ func TestSendPastesIntoTheSessionPaneUnderGuards(t *testing.T) {
 	}
 	dir := t.TempDir()
 	socket := filepath.Join(dir, "tmux.sock")
-	if out, err := exec.Command("tmux", "-S", socket, "new-session", "-d", "-s", "t", "-x", "120", "-y", "20", "cat").CombinedOutput(); err != nil {
+	if out, err := exec.Command("tmux", "-S", socket, "new-session", "-d", "-s", "t", "-x", "120", "-y", "20", fakeAgentBin(t, "claude", "cat")).CombinedOutput(); err != nil {
 		t.Fatalf("tmux: %s", out)
 	}
 	defer exec.Command("tmux", "-S", socket, "kill-server").Run()
@@ -226,7 +226,7 @@ func TestClaudeSessionTakesInputMidTurn(t *testing.T) {
 	_ = os.WriteFile(filepath.Join(home, ".claude", "projects", "p", "claude-1.jsonl"), []byte("{}\n"), 0o600)
 	t.Setenv("HOME", home)
 	socket := filepath.Join(dir, "s")
-	if out, err := exec.Command("tmux", "-S", socket, "new-session", "-d", "-s", "c", "cat").CombinedOutput(); err != nil {
+	if out, err := exec.Command("tmux", "-S", socket, "new-session", "-d", "-s", "c", fakeAgentBin(t, "claude", "cat")).CombinedOutput(); err != nil {
 		t.Fatalf("tmux: %s", out)
 	}
 	defer exec.Command("tmux", "-S", socket, "kill-server").Run()

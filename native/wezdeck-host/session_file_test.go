@@ -123,7 +123,7 @@ func TestReadSessionFileTruncatesLargeFile(t *testing.T) {
 	if err := os.WriteFile(bigPath, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	res, err := readSessionFile("sid-1", bigPath, 0, 0, tmp, tmp, tmp)
+	res, err := readSessionFile("sid-1", bigPath, 0, 0, tmp, tmp, filepath.Join(tmp, "home"))
 	if err != nil {
 		t.Fatalf("big file read failed: %v", err)
 	}
@@ -166,5 +166,46 @@ func TestAgyArtifactMessageEmitted(t *testing.T) {
 	tr.feedAgy(gen)
 	if tr.messages[0].Pending || tr.messages[0].Result != "Created file." {
 		t.Fatalf("expected GENERIC result on tool index 0, got %+v", tr.messages[0])
+	}
+}
+
+func TestReadSessionFileRefusesCredentialPaths(t *testing.T) {
+	tmp := t.TempDir()
+	home := filepath.Join(tmp, "home")
+	repo := filepath.Join(home, "code", "repo")
+	sid := "08ed53cc-be57-4d47-ba24-8031a6d86803"
+	files := map[string]string{
+		filepath.Join(repo, ".git", "config"):                      "[remote \"origin\"]\n\turl = https://cnb:tok3n@cnb.example/x.git\n",
+		filepath.Join(repo, "deploy.env"):                          "TOKEN=abc\n",
+		filepath.Join(repo, "wezterm-x", "local", "constants.lua"): "return {}\n",
+		filepath.Join(repo, "notes.md"):                            "remote https://cnb:tok3n@cnb.example/x.git\n",
+		filepath.Join(home, ".bash_history"):                       "export TOKEN=abc\n",
+	}
+	for p, body := range files {
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, rel := range []string{".git/config", "deploy.env", "wezterm-x/local/constants.lua"} {
+		if _, err := readSessionFile(sid, rel, 0, 0, repo, repo, home); err == nil {
+			t.Fatalf("%s should be refused", rel)
+		}
+	}
+	res, err := readSessionFile(sid, "notes.md", 0, 0, repo, repo, home)
+	if err != nil {
+		t.Fatalf("notes.md should be readable: %v", err)
+	}
+	if strings.Contains(res.Content, "tok3n") || !res.Redacted {
+		t.Fatalf("URL credential not redacted: %q", res.Content)
+	}
+	// a pane parked in $HOME must not open the home directory
+	if _, err := readSessionFile(sid, ".bash_history", 0, 0, home, "", home); err == nil {
+		t.Fatal("a file in $HOME should be refused when the pane cwd is $HOME")
+	}
+	if _, err := readSessionFile(sid, filepath.Join(home, ".bash_history"), 0, 0, tmp, "", home); err == nil {
+		t.Fatal("a cwd above $HOME should not cover it")
 	}
 }

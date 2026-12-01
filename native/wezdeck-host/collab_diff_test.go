@@ -96,3 +96,23 @@ func TestCollabDiff_WorktreeAndSecretRedaction(t *testing.T) {
 		t.Fatal("expected error for invalid ticket id")
 	}
 }
+
+func TestUntrackedFilePatchSkipsSymlinks(t *testing.T) {
+	dir := t.TempDir()
+	outside := filepath.Join(t.TempDir(), "secret.env")
+	if err := os.WriteFile(outside, []byte("TOKEN=abc\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(outside, filepath.Join(dir, "leak")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "new.txt"), []byte("hello\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if patch, n := untrackedFilePatch(dir, "leak"); patch != "" || n != 0 {
+		t.Fatalf("symlink target leaked into the patch: %q", patch)
+	}
+	if patch, n := untrackedFilePatch(dir, "new.txt"); n != 1 || !strings.Contains(patch, "+hello") {
+		t.Fatalf("regular untracked file: %q (%d)", patch, n)
+	}
+}

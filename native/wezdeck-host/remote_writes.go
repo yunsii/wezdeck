@@ -50,7 +50,11 @@ func guardSession(id string) (attentionEntry, error) {
 			return attentionEntry{}, errors.New("the Codex conversation is open in another app")
 		}
 	}
-	if (cmd == "bash" || cmd == "zsh" || cmd == "sh") && !paneHasAgentProcess(e.TmuxSocket, e.TmuxPane) {
+	// allowlist, not a shell denylist: whatever sits in the foreground (a
+	// python REPL left after the agent exited, fish, ssh, a recycled %N
+	// pane id), text, keys and respawns only go to a pane that still runs
+	// an agent binary (grok's foreground is its python focus filter)
+	if !paneHasAgentProcess(e.TmuxSocket, e.TmuxPane) {
 		return attentionEntry{}, errors.New("the session's agent pane is unavailable")
 	}
 	if act := deskActivity(e); act > 0 && time.Since(time.Unix(act, 0)) < deskIdle {
@@ -360,7 +364,9 @@ func sendSessionKey(e attentionEntry, key string) (any, error) {
 	return map[string]any{"v": 1, "ok": true}, nil
 }
 
-var ticketIDPattern = regexp.MustCompile(`^[A-Za-z0-9_.-]{1,96}$`)
+// no leading "." or "-": ".." would name the tickets root in _data/<id>,
+// "-x" an option to the ticket CLI
+var ticketIDPattern = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_.-]{0,95}$`)
 
 var proposalIDPattern = regexp.MustCompile(`^p[0-9]{1,4}$`)
 var proposalKeyPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{1,32}$`)

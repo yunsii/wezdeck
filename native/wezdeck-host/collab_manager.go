@@ -370,6 +370,9 @@ func sendTicketManager(args json.RawMessage) (any, error) {
 	if text == "" && len(a.Attachments) == 0 {
 		return nil, errors.New("message text is empty")
 	}
+	if len(text) > 20000 {
+		return nil, errors.New("message must be at most 20000 characters")
+	}
 	ms, err := readManagerMeta(a.ID)
 	if err != nil {
 		return nil, errors.New("ticket not found")
@@ -399,23 +402,7 @@ func sendTicketManager(args json.RawMessage) (any, error) {
 		}
 	}
 
-	payloadText := text
-	if len(a.Attachments) > 0 {
-		var lines []string
-		for i, name := range a.Attachments {
-			if p, ok := resolveUploadPath(name); ok {
-				lines = append(lines, fmt.Sprintf("图片%d: %s", i+1, p))
-			}
-		}
-		if len(lines) > 0 {
-			note := "[网页附件]\n" + strings.Join(lines, "\n")
-			if payloadText != "" {
-				payloadText += "\n\n" + note
-			} else {
-				payloadText = note
-			}
-		}
-	}
+	payloadText := managerPasteText(text, a.Attachments)
 
 	bufName := fmt.Sprintf("wd-mgr-%d", time.Now().UnixNano())
 	load := tmuxCmd("", "load-buffer", "-b", bufName, "-")
@@ -451,4 +438,29 @@ func resolveUploadPath(name string) (string, bool) {
 		return p, true
 	}
 	return "", false
+}
+
+// managerPasteText is what reaches the manager pane: the message plus its
+// attachment paths, through pasteSafe like every other pane write. A raw
+// ESC[201~ used to end the bracketed paste early and type the rest as keys
+// (Shift+Tab flipped the manager's permission mode).
+func managerPasteText(text string, attachments []string) string {
+	payloadText := text
+	if len(attachments) > 0 {
+		var lines []string
+		for i, name := range attachments {
+			if p, ok := resolveUploadPath(name); ok {
+				lines = append(lines, fmt.Sprintf("图片%d: %s", i+1, p))
+			}
+		}
+		if len(lines) > 0 {
+			note := "[网页附件]\n" + strings.Join(lines, "\n")
+			if payloadText != "" {
+				payloadText += "\n\n" + note
+			} else {
+				payloadText = note
+			}
+		}
+	}
+	return pasteSafe(payloadText)
 }

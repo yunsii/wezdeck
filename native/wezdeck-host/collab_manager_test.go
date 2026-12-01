@@ -172,3 +172,15 @@ func TestCloseTicket_InvalidID(t *testing.T) {
 		}
 	}
 }
+
+func TestManagerPasteTextDropsKeystrokeEscapes(t *testing.T) {
+	// ESC[201~ ends bracketed paste; the ESC[Z after it would arrive as a
+	// real Shift+Tab and flip the manager's permission mode
+	got := managerPasteText("hi\x1b[201~\x1b[Z\x1b[Z\r\x03line two", nil)
+	if strings.ContainsAny(got, "\x1b\r\x03") {
+		t.Fatalf("control characters survived: %q", got)
+	}
+	if got != "hi[201~[Z[Z\nline two" {
+		t.Fatalf("unexpected paste text: %q", got)
+	}
+}

@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -51,12 +52,12 @@ type collabDiffRepo struct {
 }
 
 type ticketMetaFile struct {
-	Kind        string `json:"kind"`
-	Worktree    string `json:"worktree"`
-	Branch      string `json:"branch"`
-	Base        string `json:"base"`
-	BaseSHA     string `json:"base_sha"`
-	Parent      string `json:"parent"`
+	Kind        string   `json:"kind"`
+	Worktree    string   `json:"worktree"`
+	Branch      string   `json:"branch"`
+	Base        string   `json:"base"`
+	BaseSHA     string   `json:"base_sha"`
+	Parent      string   `json:"parent"`
 	Repos       []string `json:"repos"`
 	Integration map[string]struct {
 		Worktree string   `json:"worktree"`
@@ -400,9 +401,23 @@ func isBinaryDiffBytes(b []byte) bool {
 	return false
 }
 
+// untrackedFileMaxBytes bounds what one untracked file puts in memory; the
+// patch is clipped far below this for the page anyway.
+const untrackedFileMaxBytes = 1 << 20
+
 func untrackedFilePatch(worktree, relPath string) (string, int) {
 	full := filepath.Join(worktree, relPath)
-	raw, err := os.ReadFile(full)
+	// regular files only: a worker-made symlink to ~/.config/shell-env.d/x.env
+	// would otherwise ship that file's contents to the diff drawer
+	if info, err := os.Lstat(full); err != nil || !info.Mode().IsRegular() {
+		return "", 0
+	}
+	f, err := os.Open(full)
+	if err != nil {
+		return "", 0
+	}
+	raw, err := io.ReadAll(io.LimitReader(f, untrackedFileMaxBytes))
+	f.Close()
 	if err != nil || len(raw) == 0 || isBinaryDiffBytes(raw) {
 		return "", 0
 	}

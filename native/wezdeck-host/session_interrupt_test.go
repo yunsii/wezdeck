@@ -47,7 +47,7 @@ func TestWebInterruptSettlesOnlyCurrentTurn(t *testing.T) {
 				return strings.TrimSpace(string(out))
 			}
 			tmux("new-session", "-d", "-s", "test", "-x", "120", "-y", "20",
-				"python3", "-u", "-c", `import os, sys, tty
+				fakeAgentBin(t, agent, "python3"), "-u", "-c", `import os, sys, tty
 tty.setcbreak(0)
 import signal
 signal.signal(signal.SIGINT, lambda *_: print(sys.argv[1]))
