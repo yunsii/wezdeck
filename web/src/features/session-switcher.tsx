@@ -14,10 +14,21 @@ import { nextInCycle, worktreeKey } from './session-order'
 
 export type JumpKind = 'waiting' | 'done' | 'running'
 
-const KINDS: Record<JumpKind, (row: SessionCard) => boolean> = {
+export const JUMP_KINDS: Record<JumpKind, (row: SessionCard) => boolean> = {
   waiting: (row) => needsYou(row),
   done: (row) => !needsYou(row) && row.status === 'done',
   running: (row) => !needsYou(row) && isBusy(row),
+}
+
+/** per-kind session counts — the same rows Alt+j / Alt+k / Alt+l cycle */
+export function countJumpKinds(
+  rows: Array<SessionCard>,
+): Record<JumpKind, number> {
+  const counts: Record<JumpKind, number> = { waiting: 0, done: 0, running: 0 }
+  for (const row of rows)
+    for (const kind of Object.keys(JUMP_KINDS) as Array<JumpKind>)
+      if (JUMP_KINDS[kind](row)) counts[kind] += 1
+  return counts
 }
 
 export function useSessionNav(current: string) {
@@ -33,9 +44,9 @@ export function useSessionNav(current: string) {
   const ordered = chats.map((c) => c.focus)
   const allSessions = chats.flatMap((c) => c.sessions)
   const ids = (kind: JumpKind) =>
-    allSessions.filter(KINDS[kind]).map((row) => row.id)
+    allSessions.filter(JUMP_KINDS[kind]).map((row) => row.id)
   const go = useCallback(
-    (row: SessionCard | string) => {
+    (row: SessionCard | string, opts: { replace?: boolean } = {}) => {
       const target =
         typeof row === 'string' ? rows.find((r) => r.id === row) : row
       if (!target) return
@@ -43,16 +54,18 @@ export function useSessionNav(current: string) {
       void navigate({
         to: '/{-$locale}/console/sessions/$id',
         params: { locale: locale === 'en' ? undefined : locale, id: target.id },
-        replace: true,
+        replace: opts.replace ?? true,
       })
     },
     [rows, navigate, locale],
   )
-  const jump = (kind: JumpKind, step = 1) => {
+  const jump = (kind: JumpKind, step = 1, opts: { replace?: boolean } = {}) => {
     const id = nextInCycle(ids(kind), current, step)
-    if (id) go(id)
+    if (id) go(id, opts)
+    return id
   }
-  return { rows, groups, chats, ordered, jump, go }
+  const counts = countJumpKinds(allSessions)
+  return { rows, groups, chats, ordered, jump, go, counts }
 }
 
 /**

@@ -15,11 +15,14 @@ export function SplitColumn({
   label,
   head,
   headClassName,
+  foot,
   className,
   children,
 }: {
   label: string
   head: React.ReactNode
+  /** pinned under the scrolling list (会话's agent status strip) */
+  foot?: React.ReactNode
   headClassName?: string
   className?: string
   children: React.ReactNode
@@ -111,6 +114,14 @@ export function SplitColumn({
           </div>
         </OverlayScroll>
       </div>
+      {foot ? (
+        <div
+          data-testid="split-foot"
+          className="shrink-0 px-[var(--split-pad)] py-1.5 shadow-[inset_0_1px_0_var(--brand-edge)]"
+        >
+          {foot}
+        </div>
+      ) : null}
     </aside>
   )
 }

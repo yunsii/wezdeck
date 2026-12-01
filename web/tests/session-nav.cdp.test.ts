@@ -1,4 +1,4 @@
-// covers: web/src/features/session-switcher.tsx
+// covers: web/src/features/session-switcher.tsx web/src/features/session-status-strip.tsx
 // covers: web/src/features/session-header.tsx web/src/features/session-list.tsx
 // covers: web/src/features/session-split.tsx web/src/features/session-order.ts
 // covers: web/src/features/console-jump-keys.ts
@@ -282,6 +282,73 @@ describe.runIf(attention)('Session keys on the phone', () => {
       .toBe('nav-c')
     await page.keyboard.press('j')
     await expect.poll(() => page.url().split('/').at(-1)).not.toBe('nav-c')
+    await context.close()
+  })
+
+  // the old terminal right-status counter, as chips: same rows as Alt+j/l/k
+  const stripCounts = (page: Page) =>
+    page
+      .getByTestId('session-status-strip')
+      .locator('[data-status]')
+      .evaluateAll((chips) =>
+        chips.map((chip) => [
+          (chip as HTMLElement).dataset.status,
+          (chip as HTMLElement).dataset.count,
+        ]),
+      )
+
+  it('phone: the status strip in the list head counts and jumps (push)', async () => {
+    const context = await browser.newContext({
+      ...devices['iPhone 13'],
+      locale: 'zh-CN',
+    })
+    const page = await context.newPage()
+    await openList(page)
+    const strip = page.getByTestId('session-status-strip')
+    await expect
+      .poll(() =>
+        strip.evaluate((el) => !!el.closest('[data-testid=sticky-bar]')),
+      )
+      .toBe(true)
+    await expect
+      .poll(() => stripCounts(page))
+      .toEqual([
+        ['waiting', '2'],
+        ['running', '1'],
+        ['done', '1'],
+      ])
+    await strip.locator('[data-status=done]').click()
+    await page.waitForURL('**/console/sessions/nav-d')
+    // a phone pushes the detail like a row tap: back returns to the list
+    await page.goBack()
+    await page.waitForURL(/\/console\/sessions(\?[^/]*)?$/)
+    await context.close()
+  })
+
+  it('wide screen: the status strip is pinned under the list column', async () => {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      locale: 'zh-CN',
+    })
+    const page = await context.newPage()
+    await openList(page)
+    const strip = page
+      .getByTestId('split-foot')
+      .getByTestId('session-status-strip')
+    await strip.waitFor()
+    const column = page.locator('.vt-split-list')
+    const [stripBox, columnBox] = await Promise.all([
+      strip.boundingBox(),
+      column.boundingBox(),
+    ])
+    // at the column's bottom edge, not after the last row
+    expect(
+      columnBox!.y + columnBox!.height - (stripBox!.y + stripBox!.height),
+    ).toBeLessThan(16)
+    await strip.locator('[data-status=running]').click()
+    await page.waitForURL('**/console/sessions/nav-c')
+    await strip.locator('[data-status=waiting]').click()
+    await page.waitForURL(/\/console\/sessions\/nav-[ab]$/)
     await context.close()
   })
   it('wide screen: 会话 opens the last session again, else the top one', async () => {

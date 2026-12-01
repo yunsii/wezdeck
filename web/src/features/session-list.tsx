@@ -29,6 +29,7 @@ import { RepoLinksSheet } from './repo-links'
 import type { RepoLinksTarget } from './repo-links'
 import { RepoSectionHeader } from './repo-section-header'
 import { SessionListSkeleton } from './session-skeleton'
+import { SessionStatusStrip } from './session-status-strip'
 import { NewSessionButton } from './session-new'
 import { useStageText } from './session-new-panels'
 import { isVirtualSessionId, jobSessionId } from './session-new-route'
@@ -439,6 +440,7 @@ export function SessionList({
         label={t`Agent sessions`}
         className="bg-brand-surface [--split-pad:0.75rem]"
         headClassName="relative z-20 overflow-visible"
+        foot={<SessionStatusStrip selected={selected} replace />}
         head={
           <>
             <div className="flex min-w-0 items-center gap-2">
@@ -476,6 +478,7 @@ export function SessionList({
             onTag={setTagFilter}
           />
         </div>
+        <SessionStatusStrip selected={selected} replace={replaceSession} head />
         <ForegroundSyncNotice
           kind="list"
           notice={selected ? null : syncNotice}
