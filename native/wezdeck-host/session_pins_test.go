@@ -14,6 +14,10 @@ func TestMain(m *testing.M) {
 	if err := os.Setenv("WEZDECK_SESSION_PINS", filepath.Join(dir, "pins.json")); err != nil {
 		panic(err)
 	}
+	// Tests that list sessions must not read the operator's real tags/notes.
+	if err := os.Setenv("WEZDECK_SESSION_ANNOTATIONS", filepath.Join(dir, "annotations.json")); err != nil {
+		panic(err)
+	}
 	code := m.Run()
 	_ = os.RemoveAll(dir)
 	os.Exit(code)

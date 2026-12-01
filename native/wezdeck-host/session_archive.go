@@ -139,3 +139,30 @@ func savedHistoryDetail(id string, recent []recentEntry) (attentionEntry, string
 	entry.TmuxPane = ""
 	return entry, path, agent, cwd
 }
+
+// carryClearedSavedState follows the conversation the Web list shows. After
+// /new or /clear in a pane, the list shows the new session in that pane's
+// place; a pin, tags or note on the cleared session move to it. Otherwise the
+// old transcript stays listed as saved read-only history, which suppresses
+// the redirect and leaves the page on a conversation it can no longer write
+// to. live holds the ids listed from panes, before saved history is added.
+// Reports whether anything moved, so the caller rereads both files.
+func carryClearedSavedState(recent []recentEntry, live map[string]bool, pins map[string]int64, annotations map[string]sessionAnnotation) bool {
+	moved := false
+	for _, r := range recent {
+		from, to := r.SessionID, r.ClearedTo
+		if from == "" || from == to || live[from] || !live[to] ||
+			isPendingSessionID(to) || !sessionIDPattern.MatchString(to) {
+			continue
+		}
+		if pins[from] > 0 {
+			carrySessionPin(from, to, "clear")
+			moved = true
+		}
+		if a, ok := annotations[from]; ok && (len(a.Tags) > 0 || a.FollowUp != "") {
+			carrySessionAnnotation(from, to, "clear")
+			moved = true
+		}
+	}
+	return moved
+}

@@ -272,7 +272,7 @@ func rebindOutboxSession(fromID, toID string) {
 	s := readOutboxCached()
 	has := false
 	for _, rec := range s.Items {
-		if rec.SessionID == fromID {
+		if rec.SessionID == fromID && isUnsettledOutboxStatus(rec.Status) {
 			has = true
 			break
 		}
@@ -285,7 +285,7 @@ func rebindOutboxSession(fromID, toID string) {
 	s = loadOutboxDisk()
 	changed := 0
 	for i := range s.Items {
-		if s.Items[i].SessionID == fromID {
+		if s.Items[i].SessionID == fromID && isUnsettledOutboxStatus(s.Items[i].Status) {
 			s.Items[i].SessionID = toID
 			s.Items[i].TranscriptEndAtSend = 0
 			changed++

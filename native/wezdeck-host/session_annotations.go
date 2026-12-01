@@ -128,25 +128,27 @@ func loadSessionAnnotationsForList(path string, redirects []sessionRedirect) (ma
 	return annotations, err
 }
 
-func carryRestartAnnotation(from, to string) {
+func carrySessionAnnotation(from, to, reason string) {
 	path := sessionAnnotationsPath()
 	unlock, err := lockPrivateStateFile(path)
 	if err != nil {
-		relayLogf("session_annotation", "outcome=restart_carry_failed err=%q", err)
+		relayLogf("session_annotation", "outcome=carry_failed reason=%s err=%q", reason, err)
 		return
 	}
 	defer unlock()
 	annotations, err := readSessionAnnotations(path)
 	if err != nil {
-		relayLogf("session_annotation", "outcome=restart_carry_failed err=%q", err)
+		relayLogf("session_annotation", "outcome=carry_failed reason=%s err=%q", reason, err)
 		return
 	}
 	if !moveSessionAnnotation(annotations, from, to) {
 		return
 	}
 	if err := saveSessionAnnotations(path, annotations); err != nil {
-		relayLogf("session_annotation", "outcome=restart_carry_failed err=%q", err)
+		relayLogf("session_annotation", "outcome=carry_failed reason=%s err=%q", reason, err)
+		return
 	}
+	relayLogf("session_annotation", "outcome=carried reason=%s from=%s to=%s", reason, from, to)
 }
 
 func writeSessionTags(args json.RawMessage) (any, error) {

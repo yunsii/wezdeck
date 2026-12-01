@@ -505,6 +505,10 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 	}
 	pins := sessionPinsForList(nil)
 	annotations := sessionAnnotationsForList(nil)
+	if carryClearedSavedState(recent, listed, pins, annotations) {
+		pins = sessionPinsForList(nil)
+		annotations = sessionAnnotationsForList(nil)
+	}
 	cards = appendSavedHistory(cards, pins, annotations, recent, listed, closed, aliases)
 	redirects := sessionRedirectsFromSnap(recent, entries, paneSnap, listed)
 	pins = resolvePendingSessionPins(pins, redirects)

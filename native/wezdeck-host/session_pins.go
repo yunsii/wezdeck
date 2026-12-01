@@ -84,7 +84,9 @@ func moveSessionPin(pins map[string]int64, from, to string) bool {
 	return true
 }
 
-func carryRestartPin(from, to string) {
+// carrySessionPin moves a pin onto the conversation that replaced it in the
+// Web list (a fresh restart or a /new, /clear in the same pane).
+func carrySessionPin(from, to, reason string) {
 	path := sessionPinsPath()
 	err := func() error {
 		unlock, err := lockPrivateStateFile(path)
@@ -102,11 +104,11 @@ func carryRestartPin(from, to string) {
 		if err := saveSessionPins(path, pins); err != nil {
 			return err
 		}
-		relayLogf("session_pin", "outcome=restart_carried from=%s to=%s", from, to)
+		relayLogf("session_pin", "outcome=carried reason=%s from=%s to=%s", reason, from, to)
 		return nil
 	}()
 	if err != nil {
-		relayLogf("session_pin", "outcome=restart_carry_failed from=%s to=%s err=%q", from, to, err)
+		relayLogf("session_pin", "outcome=carry_failed reason=%s from=%s to=%s err=%q", reason, from, to, err)
 	}
 }
 
