@@ -3210,7 +3210,7 @@ msgstr "New conversation started"
 msgid "New line"
 msgstr "New line"
 
-#: src/features/repo-section-header.tsx:84
+#: src/features/repo-section-header.tsx:82
 #: src/features/sent-history-row.tsx:119
 #: src/features/session-chat-group.tsx:193
 #: src/features/session-list.tsx:209
@@ -3738,7 +3738,7 @@ msgid "Open origin: {originLabel}"
 msgstr "Open origin: {originLabel}"
 
 #: src/features/repo-links.tsx:434
-#: src/features/repo-section-header.tsx:54
+#: src/features/repo-section-header.tsx:52
 msgid "Open repository links"
 msgstr "Open repository links"
 
@@ -4476,7 +4476,7 @@ msgstr "Repository default"
 
 #: src/features/repo-links.tsx:256
 #: src/features/repo-links.tsx:448
-#: src/features/repo-section-header.tsx:89
+#: src/features/repo-section-header.tsx:87
 msgid "Repository links"
 msgstr "Repository links"
 

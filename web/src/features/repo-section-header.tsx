@@ -34,12 +34,10 @@ export function RepoSectionHeader({
     })
   }
   return (
+    // No `.section-cover` here: sections sit edge to edge, so its 8 px reach
+    // painted over the previous repository's last row, and its stuck-state
+    // jump (scroll-state lags a frame or more) flickered at each handoff.
     <h2 className="section-heading sticky top-[var(--session-list-head,0px)] z-10 flex h-8 items-center border-y border-brand-edge bg-brand-deck px-3 text-meta font-medium text-brand-label group-first/repo-section:border-t-0 md:top-0">
-      <span
-        aria-hidden
-        className="section-cover"
-        style={{ left: 0, right: 0 }}
-      />
       {canOpen ? (
         <ContextMenu.Root>
           <ContextMenu.Trigger
