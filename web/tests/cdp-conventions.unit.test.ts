@@ -3,30 +3,59 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 // Browser (cdp) tests guard the hard cases only (docs/remote-access.md
-// "Testing locally", 2026-12-01). Every file says which tier it is in:
-// `core` runs in every full gate (~2–3 min on 4 stacks, budget 3–5 min),
-// `scenario` runs when a change's `// covers:` lines select it. Interactions
-// wait for hydration (`hydrated(page)`): a fill or key sent before React
-// owns the page is lost — that was most of the gate's flakiness.
+// "Testing locally", 2026-12-01): a full gate that once took ~10 min must
+// stay within 3–5 min, and most checks are unit tests or a scenario a change
+// selects. Every file says its tier — `core` runs in every full gate,
+// `scenario` when a change's `// covers:` lines select it.
+//
+// The counts below are ratchets at today's numbers: lower one when a case
+// moves to a unit test or is dropped; raising one is a decision — do it in
+// the same commit with the reason in its body (which hard case no unit test
+// can hold, and what it costs in seconds). Runs in the pre-commit web check
+// (scripts/dev/check-web.sh).
+const LIMITS = {
+  /** cdp files in all */
+  files: 79,
+  /** cdp test cases in all (it / test calls) */
+  cases: 186,
+  /** files in the core gate */
+  coreFiles: 21,
+  /** test cases in the core gate */
+  coreCases: 67,
+  /** files that type or press keys without waiting for hydration */
+  unhydrated: 42,
+}
+
 const tests = import.meta.dirname
 const files = readdirSync(tests).filter((f) => f.endsWith('.cdp.test.ts'))
 const read = (f: string) => readFileSync(join(tests, f), 'utf8')
 const tier = (f: string) => /^\/\/ tier: (core|scenario)\b/m.exec(read(f))?.[1]
-
-// the core gate stays small; raise only with a reason in the commit
-const CORE_MAX = 24
-// files that type or press keys without waiting for hydration: lower it
-// when one moves onto hydrated(page), never raise it
-const UNHYDRATED_MAX = 42
+const CASE =
+  /^\s*(?:it|test)(?:\.(?:skip|only|each\([^)]*\)|runIf\([^)]*\)|skipIf\([^)]*\)))?\(/gm
+const cases = (f: string) => read(f).match(CASE)?.length ?? 0
+const core = files.filter((f) => tier(f) === 'core')
+const sum = (list: Array<string>) => list.reduce((n, f) => n + cases(f), 0)
+const raise = (what: string) =>
+  `${what}: lower the limit when it shrinks; raising it needs a reason in the commit (cdp-conventions.unit.test.ts)`
 
 describe('cdp test conventions', () => {
   it('every cdp file declares its tier (core | scenario)', () => {
     expect(files.filter((f) => !tier(f))).toEqual([])
   })
 
-  it(`the core tier stays at most ${CORE_MAX} files`, () => {
-    const core = files.filter((f) => tier(f) === 'core')
-    expect(core.length).toBeLessThanOrEqual(CORE_MAX)
+  it('no new cdp files without raising the limit', () => {
+    expect(files.length, raise('cdp files')).toBeLessThanOrEqual(LIMITS.files)
+  })
+
+  it('no new cdp cases without raising the limit', () => {
+    expect(sum(files), raise('cdp cases')).toBeLessThanOrEqual(LIMITS.cases)
+  })
+
+  it('the core gate keeps its size', () => {
+    expect(core.length, raise('core files')).toBeLessThanOrEqual(
+      LIMITS.coreFiles,
+    )
+    expect(sum(core), raise('core cases')).toBeLessThanOrEqual(LIMITS.coreCases)
   })
 
   it('new interactions wait for hydration (ratchet)', () => {
@@ -37,6 +66,8 @@ describe('cdp test conventions', () => {
         !src.includes('hydrated(')
       )
     })
-    expect(unhydrated.length).toBeLessThanOrEqual(UNHYDRATED_MAX)
+    expect(unhydrated.length, raise('unhydrated files')).toBeLessThanOrEqual(
+      LIMITS.unhydrated,
+    )
   })
 })

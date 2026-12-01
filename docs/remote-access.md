@@ -405,7 +405,7 @@ graph) and the cdp files whose `// covers:` globs match. Browser tests guard
 the hard cases only: every file declares `// tier: core` (lifecycle, scroll
 follow, pairing, optimistic writes, flash-free layout, PWA shell, composer —
 the full gate, at most 24 files, budget 3–5 min) or `// tier: scenario` (a
-change selects it through `covers`); `cdp-conventions.unit.test.ts` holds it. A shared file (`SHARED`) or an unmapped source adds
+change selects it through `covers`). Pre-commit (`cdp-conventions.unit.test.ts`) ratchets files / cases / core size — raising one is a commit with its reason — and a core run over 300 s (`WEZDECK_CDP_BUDGET_S`) fails ([validation-62..66]). A shared file (`SHARED`) or an unmapped source adds
 the core tier, not every file (`--all` for that). `--run` hands the cdp files
 to `scripts/dev/web-cdp-parallel.sh [-j N] [--all] [FILE...]`: N isolated
 stacks (own port, state dir and Durable Object state; one `vite build`),

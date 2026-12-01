@@ -45,6 +45,9 @@ declare -A checks=(
   [typecheck]='corepack pnpm exec tsc --noEmit'
   [typecheck-worker]='corepack pnpm exec tsc --noEmit -p tsconfig.worker.json'
   [i18n]='corepack pnpm run -s i18n:check'
+  # static guards on the suites themselves: cdp tier / count / time-saving
+  # rules, the shape and type scales (a second each, beside tsc)
+  [guards]='corepack pnpm exec vitest run --configLoader runner --config vitest.unit.config.ts tests/cdp-conventions.unit.test.ts tests/shape-scale.unit.test.ts tests/type-scale.unit.test.ts'
 )
 declare -A pids
 start=$SECONDS
@@ -54,7 +57,7 @@ for name in "${!checks[@]}"; do
 done
 
 failed=()
-for name in formatting lint typecheck typecheck-worker i18n; do
+for name in formatting lint typecheck typecheck-worker i18n guards; do
   wait "${pids[$name]}" || failed+=("$name")
 done
 if ((${#failed[@]})); then
@@ -64,4 +67,4 @@ if ((${#failed[@]})); then
   done
   exit 1
 fi
-printf '[web-check] formatting, lint, typecheck, i18n ok (%ss, concurrent)\n' "$((SECONDS - start))"
+printf '[web-check] formatting, lint, typecheck, i18n, guards ok (%ss, concurrent)\n' "$((SECONDS - start))"

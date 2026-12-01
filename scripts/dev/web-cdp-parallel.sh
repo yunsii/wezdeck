@@ -16,7 +16,8 @@
 # page scenarios run when a change selects them (web-affected-tests.sh).
 # -j defaults to $WEZDECK_CDP_JOBS or 4.
 # Files that failed on ERR_NETWORK_CHANGED (the network flapped) run once
-# more on the first stack before the stacks stop. Exit 1 when anything failed.
+# more on the first stack before the stacks stop. Exit 1 when anything failed,
+# or when the core gate ran past its budget (WEZDECK_CDP_BUDGET_S, 300 s).
 #
 # Leaves a run dir (~/.local/state/wezdeck/cdp-runs/<id>/) with each shard's
 # log, vitest JSON and summary.json (wall time per shard, failed tests), and
@@ -244,10 +245,11 @@ if ((${#flapped[@]})); then
   ) >"$OUT/shard-retry.log" 2>&1 || true
 fi
 
-python3 - "$OUT" "$DURATIONS" "$JOBS" "$((SECONDS - T0))" "$CORE_GATE" <<'PY' || status=$?
+python3 - "$OUT" "$DURATIONS" "$JOBS" "$((SECONDS - T0))" "$CORE_GATE" "${WEZDECK_CDP_BUDGET_S:-300}" <<'PY' || status=$?
 import glob, json, os, sys
 out, table, jobs, wall = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 core_gate = sys.argv[5] == '1'
+budget = int(sys.argv[6])
 results, shards = {}, []
 def load(path):
     try:
@@ -301,13 +303,18 @@ for f in failed:
         print(f"  FAIL {f['file']} > {t}")
 for i in missing:
     print(f"  shard {i} ran no test file — see {out}/shard-{i}.log")
-# the full gate's budget is 3-5 min (tests/cdp-conventions.unit.test.ts caps
-# the core tier's size): say so when it is spent, before it creeps back to 10
-if core_gate and wall > 300:
+# The full gate's budget (3-5 min, WEZDECK_CDP_BUDGET_S, default 300 s) is a
+# gate, not a hint: an over-budget core run fails like a failed test, so the
+# suite cannot creep back to 10 min (tests/cdp-conventions.unit.test.ts caps
+# its size; this caps its time).
+over = core_gate and wall > budget
+if over:
     slow = sorted(((durations.get(n, 0), n) for n in results), reverse=True)[:5]
-    print(f"  OVER BUDGET: core gate took {wall}s (> 300s). Slowest: " +
+    print(f"  OVER BUDGET: core gate took {wall}s (> {budget}s). Slowest: " +
           ", ".join(f"{n} {round(ms / 1000)}s" for ms, n in slow) +
-          " — move a case to scenario or split the file")
-sys.exit(1 if failed or missing else 0)
+          " — move a case to a unit test or scenario, or split the file")
+summary['over_budget'] = over
+json.dump(summary, open(f"{out}/summary.json", 'w'), indent=1, ensure_ascii=False)
+sys.exit(1 if failed or missing or over else 0)
 PY
 exit "${status:-0}"
