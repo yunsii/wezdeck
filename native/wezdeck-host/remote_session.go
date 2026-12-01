@@ -270,28 +270,6 @@ func liveSessionsWithContext(entries map[string]attentionEntry, recent []recentE
 	return out, snap, closed
 }
 
-// replacementForArchived finds the live session that took over an archived
-// session's pane, including a pending id created for a fresh restart.
-// The pane identity also handles rollouts without a cleared_to marker.
-func replacementForArchived(id string, recent []recentEntry, entries map[string]attentionEntry) string {
-	for _, r := range recent {
-		if (r.SessionID != id && r.ClearedTo != id) || r.TmuxPane == "" {
-			continue
-		}
-		if r.SessionID == id && sessionIDPattern.MatchString(r.ClearedTo) {
-			if _, ok := entries[r.ClearedTo]; ok {
-				return r.ClearedTo
-			}
-		}
-		for next, e := range entries {
-			if next != id && e.TmuxPane == r.TmuxPane && e.TmuxSocket == r.TmuxSocket {
-				return next
-			}
-		}
-	}
-	return ""
-}
-
 // deskActivity: newest keyboard activity of any client attached to the
 // session (unix seconds), 0 when none is attached.
 func deskActivity(e attentionEntry) int64 {
@@ -577,6 +555,14 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 	paneAlive, paneAttached := false, true
 	interrupted := false
 	readOnly := false
+	// cleared in its pane (/new, /clear) and not asked for as history: point
+	// the page at the chat that took its place before replaying a pinned
+	// session's old chat read-only — callWithSession binds and retries on it
+	if !ok && a.Chat != a.ID {
+		if next := clearedReplacement(a.ID, recent, entries); next != "" {
+			return map[string]any{"v": 1, "ok": true, "id": a.ID, "replaced_by": next, "status": "idle"}, nil
+		}
+	}
 	if !ok {
 		e, path, agent, cwd = savedHistoryDetail(a.ID, recent)
 		readOnly = path != ""
@@ -590,15 +576,8 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 		readOnly = path != ""
 	}
 	if !ok && !readOnly {
-		if next := replacementForArchived(a.ID, recent, entries); next != "" {
+		if next := clearedReplacement(a.ID, recent, entries); next != "" {
 			return map[string]any{"v": 1, "ok": true, "id": a.ID, "replaced_by": next, "status": "idle"}, nil
-		}
-		// cleared in its pane (/new, /clear): point the page at the session
-		// that took its place
-		for id, other := range entries {
-			if other.ReplacedFrom == a.ID {
-				return map[string]any{"v": 1, "ok": true, "id": a.ID, "replaced_by": id, "status": "idle"}, nil
-			}
 		}
 		for _, r := range recent {
 			if r.SessionID != a.ID || sessionWasClosed(a.ID) {

@@ -140,3 +140,39 @@ func savedHistoryDetail(id string, recent []recentEntry) (attentionEntry, string
 	entry.TmuxPane = ""
 	return entry, path, agent, cwd
 }
+
+// replacementForArchived finds the live session that took over an archived
+// session's pane, including a pending id created for a fresh restart.
+// The pane identity also handles rollouts without a cleared_to marker.
+func replacementForArchived(id string, recent []recentEntry, entries map[string]attentionEntry) string {
+	for _, r := range recent {
+		if (r.SessionID != id && r.ClearedTo != id) || r.TmuxPane == "" {
+			continue
+		}
+		if r.SessionID == id && sessionIDPattern.MatchString(r.ClearedTo) {
+			if _, ok := entries[r.ClearedTo]; ok {
+				return r.ClearedTo
+			}
+		}
+		for next, e := range entries {
+			if next != id && e.TmuxPane == r.TmuxPane && e.TmuxSocket == r.TmuxSocket {
+				return next
+			}
+		}
+	}
+	return ""
+}
+
+// clearedReplacement: the live chat that took over id's pane (/new, /clear,
+// a fresh restart), or "".
+func clearedReplacement(id string, recent []recentEntry, entries map[string]attentionEntry) string {
+	if next := replacementForArchived(id, recent, entries); next != "" {
+		return next
+	}
+	for next, other := range entries {
+		if other.ReplacedFrom == id {
+			return next
+		}
+	}
+	return ""
+}
