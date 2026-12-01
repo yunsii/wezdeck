@@ -969,7 +969,9 @@ msgstr "暂时拿不到最新内容，显示的是 {staleAt} 的内容："
 msgid "cancel"
 msgstr "取消"
 
+#: src/features/chat-pending.tsx:202
 #: src/features/disk-reclaim-control.tsx:222
+#: src/features/sent-history-row.tsx:189
 #: src/features/session-delete.tsx:246
 #: src/features/session-follow-up.tsx:92
 #: src/features/session-handoff.tsx:278
@@ -1039,6 +1041,11 @@ msgstr "重新检查"
 #: src/features/me-app.tsx:87
 msgid "Check for updates"
 msgstr "检查更新"
+
+#: src/features/chat-pending.tsx:195
+#: src/features/sent-history-row.tsx:181
+msgid "Check the terminal input first; resending may duplicate this message."
+msgstr "请先检查终端输入框；重发可能使消息重复。"
 
 #: src/features/disk-reclaim-control.tsx:127
 msgid "Checking"
@@ -1407,7 +1414,7 @@ msgid "Conversation views"
 msgstr "会话视图"
 
 #: src/features/doc-code-block.tsx:103
-#: src/features/sent-history-row.tsx:190
+#: src/features/sent-history-row.tsx:219
 #: src/features/session-composer.tsx:63
 #: src/features/session-info-actions.tsx:121
 #: src/features/session-permission.tsx:346
@@ -1449,7 +1456,7 @@ msgstr "已复制：{shown}"
 #: src/features/doc-code-block.tsx:108
 #: src/features/host-file-sheet.tsx:127
 #: src/features/inspector.tsx:87
-#: src/features/sent-history-row.tsx:190
+#: src/features/sent-history-row.tsx:219
 #: src/features/session-composer.tsx:63
 #: src/features/session-permission.tsx:138
 #: src/features/session-permission.tsx:383
@@ -1918,7 +1925,7 @@ msgstr "已断开"
 msgid "Disconnecting…"
 msgstr "正在断开…"
 
-#: src/features/sent-history-row.tsx:203
+#: src/features/sent-history-row.tsx:232
 #: src/features/session-composer.tsx:245
 msgid "Dismiss"
 msgstr "忽略"
@@ -1971,7 +1978,7 @@ msgstr "草稿"
 msgid "Earlier messages are left out here; the ticket file has them all."
 msgstr "更早的讨论在这里省略了，工单文件里有完整记录。"
 
-#: src/features/chat-pending.tsx:183
+#: src/features/chat-pending.tsx:213
 msgid "Edit"
 msgstr "回填编辑"
 
@@ -3192,7 +3199,7 @@ msgid "New line"
 msgstr "换行"
 
 #: src/features/repo-section-header.tsx:84
-#: src/features/sent-history-row.tsx:116
+#: src/features/sent-history-row.tsx:119
 #: src/features/session-chat-group.tsx:193
 #: src/features/session-list.tsx:209
 #: src/features/session-new-header.tsx:35
@@ -3493,6 +3500,14 @@ msgstr "降噪策略"
 msgid "Not configured"
 msgstr "未配置"
 
+#: src/features/sent-history-row.tsx:95
+msgid "Not confirmed"
+msgstr "尚未确认"
+
+#: src/features/chat-pending.tsx:153
+msgid "Not confirmed in the conversation; it may still be in the agent input"
+msgstr "会话记录尚未确认，消息可能仍在 Agent 输入框中"
+
 #: src/features/console-usage.tsx:126
 msgid "Not connected yet: the Worker needs a read-only Cloudflare analytics token (secrets CF_ACCOUNT_ID and CF_ANALYTICS_TOKEN, permission \"Account Analytics: Read\")."
 msgstr "还没接入：Worker 需要一个只读的 Cloudflare 分析 Token（密钥 CF_ACCOUNT_ID 和 CF_ANALYTICS_TOKEN，权限「Account Analytics: Read」）。"
@@ -3502,8 +3517,8 @@ msgid "Not delivered"
 msgstr "未交付"
 
 #: src/features/chat-pending.tsx:152
-msgid "Not delivered: the agent went idle without it"
-msgstr "未送达：agent 已空闲，没收到这条"
+#~ msgid "Not delivered: the agent went idle without it"
+#~ msgstr "未送达：agent 已空闲，没收到这条"
 
 #: src/features/ticket-proposals.tsx:435
 msgid "not done"
@@ -4054,7 +4069,7 @@ msgstr "推送仅包含截断标题与状态短语，绝不携带提示词、源
 msgid "Put [{label}] at the caret"
 msgstr "把 [{label}] 插到光标处"
 
-#: src/features/sent-history-row.tsx:149
+#: src/features/sent-history-row.tsx:152
 #: src/features/session-tickets.tsx:121
 msgid "Put in input"
 msgstr "放入输入框"
@@ -4074,7 +4089,7 @@ msgctxt "ticket bucket"
 msgid "Queued"
 msgstr "待接手"
 
-#: src/features/chat-pending.tsx:84
+#: src/features/chat-pending.tsx:85
 msgid "Queued messages"
 msgstr "排队中的消息"
 
@@ -4281,7 +4296,7 @@ msgstr "远程设备"
 msgid "Remote project"
 msgstr "远程项目"
 
-#: src/features/chat-pending.tsx:203
+#: src/features/chat-pending.tsx:233
 msgid "Remove"
 msgstr "移除"
 
@@ -4482,8 +4497,8 @@ msgstr "调研完成"
 msgid "research failed"
 msgstr "调研失败"
 
-#: src/features/chat-pending.tsx:173
-#: src/features/sent-history-row.tsx:161
+#: src/features/chat-pending.tsx:185
+#: src/features/sent-history-row.tsx:171
 msgid "Resend"
 msgstr "重发"
 
@@ -4978,19 +4993,24 @@ msgstr "发送（触屏上回车是换行，这个键也能发送）"
 msgid "Send after this turn"
 msgstr "本轮完成后发送"
 
+#: src/features/chat-pending.tsx:184
+#: src/features/sent-history-row.tsx:171
+msgid "Send again"
+msgstr "仍要重发"
+
 #: src/features/chat-tools.tsx:48
 msgid "Send Ctrl+B: the running command keeps going in the background and the agent carries on"
 msgstr "发送 Ctrl+B：正在跑的命令转到后台继续执行，Agent 接着往下做"
 
-#: src/features/chat-pending.tsx:151
+#: src/features/chat-pending.tsx:152
 msgid "Send failed"
 msgstr "发送失败"
 
-#: src/features/chat-pending.tsx:150
+#: src/features/chat-pending.tsx:151
 msgid "Send failed: {errorText}"
 msgstr "发送失败：{errorText}"
 
-#: src/features/chat-pending.tsx:173
+#: src/features/chat-pending.tsx:182
 #: src/features/session-delivery-options.tsx:27
 #: src/features/session-delivery-options.tsx:68
 msgid "Send now"
@@ -5037,7 +5057,7 @@ msgstr "正在发送第一条消息…"
 msgid "Sending the handoff brief…"
 msgstr "正在发送接续 brief…"
 
-#: src/features/chat-pending.tsx:139
+#: src/features/chat-pending.tsx:140
 #: src/features/me-notifications.tsx:409
 #: src/features/ticket-manager-panel.tsx:132
 msgid "Sending…"
@@ -5994,8 +6014,8 @@ msgstr "tmux 窗口"
 msgid "To"
 msgstr "目标仓库"
 
-#: src/features/chat-pending.tsx:193
-#: src/features/sent-history-row.tsx:174
+#: src/features/chat-pending.tsx:223
+#: src/features/sent-history-row.tsx:203
 msgid "To ticket"
 msgstr "转工单"
 
@@ -6066,7 +6086,7 @@ msgstr "信任此工作树并继续"
 msgid "Turn {turns}"
 msgstr "第 {turns} 轮"
 
-#: src/features/chat-pending.tsx:147
+#: src/features/chat-pending.tsx:148
 msgid "Turn finished: review before sending"
 msgstr "本轮已完成，请确认后发送"
 
@@ -6309,11 +6329,11 @@ msgstr "等电脑确认"
 msgid "Waiting for the host to approve this device. On the host run:"
 msgstr "等待电脑确认这台设备。在电脑上运行："
 
-#: src/features/chat-pending.tsx:145
+#: src/features/chat-pending.tsx:146
 msgid "Waiting for the next turn to finish"
 msgstr "等待下一轮完成"
 
-#: src/features/chat-pending.tsx:144
+#: src/features/chat-pending.tsx:145
 msgid "Waiting for this turn to finish"
 msgstr "等待本轮完成"
 
@@ -6378,7 +6398,7 @@ msgstr "等你回复"
 msgid "Waiting on you"
 msgstr "等你处理"
 
-#: src/features/chat-pending.tsx:142
+#: src/features/chat-pending.tsx:143
 msgid "Waiting to retry"
 msgstr "等待重试"
 

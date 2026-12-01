@@ -1,5 +1,6 @@
 // Presentational row and status formatting for SentHistorySheet.
 import { useLingui } from '@lingui/react/macro'
+import { useState } from 'react'
 import {
   Check,
   Copy,
@@ -19,6 +20,7 @@ import type { SentRecord, SentScope } from './sent-history-data'
 function statusMeta(
   status: SentRecord['status'],
   t: ReturnType<typeof useLingui>['t'],
+  unconfirmedLabel: string,
 ): { tone: LedTone; label: string; highlight?: string } {
   switch (status) {
     case 'confirmed':
@@ -29,7 +31,7 @@ function statusMeta(
     case 'unconfirmed':
       return {
         tone: 'waiting',
-        label: t`Not delivered`,
+        label: unconfirmedLabel,
         highlight: 'text-status-waiting',
       }
     case 'failed':
@@ -89,7 +91,8 @@ export function SentHistoryRow({
   onDismiss: () => void
 }) {
   const { t } = useLingui()
-  const meta = statusMeta(rec.status, t)
+  const [confirmResend, setConfirmResend] = useState(false)
+  const meta = statusMeta(rec.status, t, t`Not confirmed`)
   const unsettled =
     rec.status === 'pending' ||
     rec.status === 'unconfirmed' ||
@@ -154,12 +157,38 @@ export function SentHistoryRow({
             size="none"
             type="button"
             disabled={busy}
-            onClick={onResend}
+            onClick={() => {
+              if (rec.status === 'unconfirmed' && !confirmResend) {
+                setConfirmResend(true)
+                return
+              }
+              setConfirmResend(false)
+              onResend()
+            }}
             className="inline-flex items-center gap-1 text-status-running"
           >
             <RotateCw size={13} aria-hidden />
-            {t`Resend`}
+            {confirmResend ? t`Send again` : t`Resend`}
           </Button>
+        ) : null}
+        {confirmResend ? (
+          <span
+            className="flex flex-wrap items-center gap-2"
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') setConfirmResend(false)
+            }}
+          >
+            <span>{t`Check the terminal input first; resending may duplicate this message.`}</span>
+            <Button
+              variant="link"
+              size="none"
+              type="button"
+              autoFocus
+              onClick={() => setConfirmResend(false)}
+            >
+              {t`Cancel`}
+            </Button>
+          </span>
         ) : null}
         {writable && onCreateTicket ? (
           <Button

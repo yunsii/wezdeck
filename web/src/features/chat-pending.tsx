@@ -1,10 +1,10 @@
 // Optimistic & host-backed outbox bubbles at the end of the thread: messages
 // sent from the web console that the transcript does not show yet (queued),
-// those it never showed once the agent went idle (lost — 未送达), and host
+// those it never showed once the agent went idle (lost — 未确认), and host
 // paste errors (failed). Each unsettled bubble can be resent, loaded back into
 // the composer for editing, or dismissed.
 import { useLingui } from '@lingui/react/macro'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '#/components/ui/button'
 import { trace } from '#/lib/client-trace'
@@ -45,7 +45,7 @@ export type Pending = {
   /**
    * sending: the host has not taken it yet; queued: in the pane, not yet in
    * the transcript; lost: derived by settle() or host outbox — the agent went
-   * idle and the transcript never showed it (未送达); failed: host paste error
+   * idle and the transcript never showed it (未确认); failed: host paste error
    */
   state?:
     'sending' | 'queued' | 'deferred' | 'waiting_review' | 'lost' | 'failed'
@@ -76,6 +76,7 @@ export function PendingBubbles({
   onTimingChange?: (item: Pending, policy: DeliveryPolicy) => void
 }) {
   const { t } = useLingui()
+  const [confirmKey, setConfirmKey] = useState<string | number | null>(null)
   // queued before the conversation opened: shown still, like its messages
   const atMount = useRef(new Set(pending.map(pendingKey)))
   useLostTrace(pending)
@@ -149,7 +150,7 @@ export function PendingBubbles({
                           ? errorText
                             ? t`Send failed: ${errorText}`
                             : t`Send failed`
-                          : t`Not delivered: the agent went idle without it`}
+                          : t`Not confirmed in the conversation; it may still be in the agent input`}
                 </span>
                 {onTimingChange &&
                 item.deferredId &&
@@ -168,10 +169,39 @@ export function PendingBubbles({
                   <Button
                     variant="link"
                     size="none"
-                    onClick={() => onResend(item)}
+                    onClick={() => {
+                      if (lost && confirmKey !== key) {
+                        setConfirmKey(key)
+                        return
+                      }
+                      setConfirmKey(null)
+                      onResend(item)
+                    }}
                   >
-                    {review || deferred ? t`Send now` : t`Resend`}
+                    {review || deferred
+                      ? t`Send now`
+                      : lost && confirmKey === key
+                        ? t`Send again`
+                        : t`Resend`}
                   </Button>
+                ) : null}
+                {lost && confirmKey === key ? (
+                  <span
+                    className="flex flex-wrap items-center gap-2"
+                    onKeyDown={(event) => {
+                      if (event.key === 'Escape') setConfirmKey(null)
+                    }}
+                  >
+                    <span>{t`Check the terminal input first; resending may duplicate this message.`}</span>
+                    <Button
+                      variant="link"
+                      size="none"
+                      autoFocus
+                      onClick={() => setConfirmKey(null)}
+                    >
+                      {t`Cancel`}
+                    </Button>
+                  </span>
                 ) : null}
                 {onEdit && !releasing ? (
                   <Button

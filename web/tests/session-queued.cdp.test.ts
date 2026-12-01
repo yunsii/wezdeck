@@ -119,8 +119,8 @@ describe.runIf(attention && devicesFile)(
 
     // The pane runs `cat` and the entry is idle: no transcript line ever
     // settles the bubble. It used to vanish a minute later, so a message the
-    // TUI swallowed looked delivered; now it stays as 未送达 with 重发 / 移除.
-    it('a message the transcript never shows turns 未送达, resend pastes it again', async () => {
+    // TUI input can hold a pasted message before the transcript shows it.
+    it('an unconfirmed message requires a second action before another paste', async () => {
       const context = await browser.newContext({
         viewport: { width: 1280, height: 720 },
         locale: 'zh-CN',
@@ -140,7 +140,9 @@ describe.runIf(attention && devicesFile)(
       await expect
         .poll(() => bubble.getAttribute('data-pending'), { timeout: 15_000 })
         .toBe('queued')
-      const notice = page.getByText('未送达：agent 已空闲，没收到这条')
+      const notice = page.getByText(
+        '会话记录尚未确认，消息可能仍在 Agent 输入框中',
+      )
       // under a minute: still only queued
       await page.clock.fastForward(45_000)
       await page.waitForTimeout(1_500)
@@ -151,7 +153,7 @@ describe.runIf(attention && devicesFile)(
       await notice.waitFor({ timeout: 10_000 })
       expect(await bubble.getAttribute('data-pending')).toBe('lost')
 
-      // 重发: one more paste into the pane, a fresh queued bubble
+      // A missing transcript line does not prove the agent input is empty.
       const pane = () =>
         tmux('capture-pane', '-p', '-t', 'q-b')
           .split('\n')
@@ -159,6 +161,11 @@ describe.runIf(attention && devicesFile)(
       const before = pane()
       expect(before).toBe(2)
       await page.getByRole('button', { name: '重发' }).click()
+      expect(pane()).toBe(before)
+      await page.getByRole('button', { name: '取消' }).click()
+      expect(pane()).toBe(before)
+      await page.getByRole('button', { name: '重发' }).click()
+      await page.getByRole('button', { name: '仍要重发' }).click()
       await expect.poll(pane, { timeout: 10_000 }).toBe(before + 2)
       await expect
         .poll(() => bubble.getAttribute('data-pending'), { timeout: 10_000 })

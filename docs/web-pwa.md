@@ -429,8 +429,8 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   place, solidifying from the faded opacity (`chat-settle`), never a
   second slide-in — the agent may take queued ones in any order; each transcript
   line after the send settles one bubble (`settle`, `chat-thread.tsx`), and
-  one never shown a minute after the send, agent idle, stays as **未送达** with
-  重发 / 移除 (was dropped silently; `chat-pending.tsx`, trace `send-lost`, no
+  one never shown a minute after the send, agent idle, stays as **未确认** with a two-step 重发 / 移除 action: tmux may have pasted the text into the Agent input even without a transcript line, so the user checks it before another paste
+  (`chat-pending.tsx`, trace `send-lost`, no
   text) — a later line still settles it; motion only for what just arrived (slide-in, a new
   reply unfolds at reading pace, ~60 chars/s, tripled while two or more
   wait; more than two replies behind — the page was hidden, the phone

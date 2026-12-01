@@ -456,7 +456,7 @@ outbox still waits for transcript confirmation.
 After a send is acknowledged, the web console keeps its local message bubble
 while the latest empty outbox comes from a detail request started before that
 acknowledgment. A newer empty outbox can clear stale bubbles after a restart.
-The `chat-render` trace records the number of visible pending bubbles.
+The `chat-render` trace records the number of visible pending bubbles. An idle agent with no matching transcript line leaves a pasted message unconfirmed because Agy can retain it in its input; the unconfirmed bubble and sent-history row require a second confirmation after checking terminal input, while a definite paste failure keeps direct retry.
 
 No 诊断 button: the host pulls what it needs. `wezdeck-host diag [--wait 15]
 [--reason TEXT] [--steps JSON | --steps-file F]` asks the running relay over
