@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ticket-api/graph.schema.json",
+  "title": "ticket api graph (v1)",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["v", "ok", "command", "ticket", "stages", "nodes", "edges", "current", "waiting_human", "seq_head", "observed_at"],
+      "properties": {
+        "v": {"const": 1},
+        "ok": {"const": true},
+        "command": {"const": "graph"},
+        "ticket": {
+          "type": "object",
+          "required": ["id", "title", "kind", "status", "phase"],
+          "properties": {
+            "id": {"type": "string"},
+            "title": {"type": ["string", "null"]},
+            "kind": {"enum": ["ticket", "child", "parent", "research"]},
+            "status": {"type": ["string", "null"]},
+            "phase": {"type": ["string", "null"]},
+            "owner": {"type": ["string", "null"]},
+            "parent": {"type": ["string", "null"]}
+          }
+        },
+        "stages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["key", "label", "nodes"],
+            "properties": {
+              "key": {"enum": ["intake", "plan", "research", "develop", "children", "integrate", "verify", "deliver", "close"]},
+              "label": {"type": "string"},
+              "nodes": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "stage", "label", "state", "detail", "owner", "ticket", "started_at", "ended_at", "wall_ms", "waiting_since", "waiting_ms", "gate", "evidence", "actions"],
+            "properties": {
+              "id": {"type": "string"},
+              "stage": {"type": "string"},
+              "label": {"type": "string"},
+              "state": {"enum": ["pending", "queued", "running", "waiting_human", "done", "failed", "skipped", "untracked"]},
+              "detail": {"type": ["string", "null"]},
+              "owner": {"type": ["string", "null"]},
+              "ticket": {"type": ["string", "null"]},
+              "started_at": {"type": ["string", "null"]},
+              "ended_at": {"type": ["string", "null"]},
+              "wall_ms": {"type": ["integer", "null"]},
+              "waiting_since": {"type": ["string", "null"]},
+              "waiting_ms": {"type": ["integer", "null"]},
+              "gate": {"type": ["object", "null"]},
+              "evidence": {"type": "object"},
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["verb", "label", "cli", "human_only"],
+                  "properties": {
+                    "verb": {"enum": ["reply", "run", "claim", "retry", "attach", "approve", "reject", "rerun", "schedule", "close"]},
+                    "label": {"type": "string"},
+                    "cli": {"type": "string"},
+                    "human_only": {"type": "boolean"}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to"],
+            "properties": {
+              "from": {"type": "string"},
+              "to": {"type": "string"},
+              "kind": {"const": "depends_on"}
+            }
+          }
+        },
+        "current": {"type": ["string", "null"]},
+        "waiting_human": {"type": "array", "items": {"type": "string"}},
+        "seq_head": {"type": "integer"},
+        "observed_at": {"type": "string"}
+      }
+    },
+    {
+      "type": "object",
+      "required": ["v", "ok", "error"],
+      "properties": {
+        "v": {"const": 1},
+        "ok": {"const": false},
+        "command": {"type": ["string", "null"]},
+        "error": {
+          "type": "object",
+          "required": ["code", "message"],
+          "properties": {
+            "code": {"enum": ["bad_request", "not_found", "unknown_command", "internal"]},
+            "message": {"type": "string"}
+          }
+        }
+      }
+    }
+  ]
+}

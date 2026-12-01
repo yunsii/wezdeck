@@ -14,6 +14,7 @@ tmux badge, humans and scripts with jq. Every response carries
   api prompt --sha SHA256
   api transcript --run RUN [--tail N]
   api metrics [--window 1h|24h|7d|30d|all] [--ticket ID] [--parent ID] [--repo R]
+  api graph --id ID          # flow graph projection (lib/graph.py)
 """
 from __future__ import annotations
 
@@ -30,7 +31,7 @@ import ticket_fs  # noqa: E402
 import reference  # noqa: E402
 
 V = 1
-CAPABILITIES = ["health", "list", "show", "events", "run", "prompt", "transcript", "metrics"]
+CAPABILITIES = ["health", "list", "show", "events", "run", "prompt", "transcript", "metrics", "graph"]
 TERMINAL = {"closed", "rejected", "shipped", "failed"}
 WINDOWS = {"1h": 3600, "24h": 86400, "7d": 7 * 86400, "30d": 30 * 86400, "all": None}
 
@@ -697,9 +698,23 @@ def cmd_metrics(argv: list[str]) -> dict[str, Any]:
     }
 
 
+def cmd_graph(argv: list[str]) -> dict[str, Any]:
+    tid = check_tid(opt(argv, "--id"))
+    if not tid:
+        raise ApiError("bad_request", "--id required")
+    if not (root() / "_data" / tid / "ticket.md").is_file():
+        archived = _find_archived_marker(tid)
+        if archived:
+            raise ApiError("not_found", f"ticket {tid} was archived", extra={"archived": archived})
+        raise ApiError("not_found", f"ticket {tid} not found")
+    import graph  # local: graph imports this module
+    return graph.build(tid)
+
+
 COMMANDS = {
     "health": cmd_health, "list": cmd_list, "show": cmd_show, "events": cmd_events,
     "run": cmd_run, "prompt": cmd_prompt, "transcript": cmd_transcript, "metrics": cmd_metrics,
+    "graph": cmd_graph,
 }
 
 

@@ -397,6 +397,7 @@ nothing is stored twice:
 | `api prompt --sha <sha256>` | redacted prompt / continuation body |
 | `api transcript --run <run> [--tail n]` | compressed stream: tool lines, milestones, final text |
 | `api metrics [--window] [--parent]` | §8 metrics |
+| `api graph --id` | flow graph projection: stages, nodes (state, wait time, gate, evidence, `actions` with exact commands), edges — [`collab-graph.md`](collab-graph.md) |
 
 **Ticket reference** (`reference` in `api show`, `lib/reference.py`): a text
 block for another agent, sibling of the session reference

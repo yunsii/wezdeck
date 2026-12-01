@@ -105,7 +105,8 @@ One line per topic: the trigger words, then the doc. Details live in the doc.
   [`#startup-invariants`](docs/architecture.md#startup-invariants).
 - Agent 执行通道调度、`host-agent-invoke` 读写分档、票仓协议 vs 多目录挂载 →
   [`docs/agent-scheduling.md`](docs/agent-scheduling.md); cross-repo tickets
-  (`ticket api`, runs, metrics) → [`docs/collab.md`](docs/collab.md).
+  (`ticket api`, runs, metrics) → [`docs/collab.md`](docs/collab.md); ticket flow
+  graph (`ticket graph`, node states / actions) → [`docs/collab-graph.md`](docs/collab-graph.md).
 - Adversarial review → [`docs/adversarial-review.md`](docs/adversarial-review.md);
   brainstorm → [`docs/brainstorm.md`](docs/brainstorm.md). Host-CLI invoke is
   one-way: single-shot `adversarial-review/lib/provider.sh`, multi-shot

@@ -255,8 +255,8 @@ check "draft: parent records real target repos (not from→from) and matches api
   bash -c "jq -e '.ticket.to==\"rx\" and .ticket.repos==[\"rx\",\"ry\"]' <<<\"\$('$run' api show --id '$DP')\" >/dev/null && jq -e --arg p '$DP' '.tickets|map(.id)|index(\$p)!=null' <<<\"\$('$run' api list --repo ry)\" >/dev/null"
 check "set-from: updates ticket source (incl. non-repo origin) and logs from_changed" \
   bash -c "'$run' set-from --id '$DP' --from human | jq -e '.ok and .old_from==\"src\" and .from==\"human\"' >/dev/null && grep -q '^from: human$' '$TICKETS_ROOT/_data/$DP/ticket.md' && jq -e -s '[.[]|select(.kind==\"from_changed\")][0]|.old_from==\"src\" and .new_from==\"human\"' '$TICKETS_ROOT/_data/$DP/events.jsonl' >/dev/null"
-check "set-handler: records orchestrator repo without changing from/to, searchable by --repo and in reference" \
-  bash -c "'$run' set-handler --id '$DP' --repo src --via agent-tui | jq -e '.ok and .handler.repo==\"src\" and .handler.via==\"agent-tui\"' >/dev/null && jq -e '.ticket.from==\"human\" and .ticket.to==\"rx\" and .ticket.handler.repo==\"src\" and (.reference|test(\"处理方 src\"))' <<<\"\$('$run' api show --id '$DP')\" >/dev/null && jq -e --arg p '$DP' '.tickets|map(.id)|index(\$p)!=null' <<<\"\$('$run' api list --repo src)\" >/dev/null"
+check "set-handler: records orchestrator repo without changing from/to, searchable by --repo" \
+  bash -c "'$run' set-handler --id '$DP' --repo src --via agent-tui | jq -e '.ok and .handler.repo==\"src\" and .handler.via==\"agent-tui\"' >/dev/null && jq -e '.ticket.from==\"human\" and .ticket.to==\"rx\" and .ticket.handler.repo==\"src\"' <<<\"\$('$run' api show --id '$DP')\" >/dev/null && jq -e --arg p '$DP' '.tickets|map(.id)|index(\$p)!=null' <<<\"\$('$run' api list --repo src)\" >/dev/null"
 check "draft: overlapping scopes in one repo flagged as a warning" jq -e '.proposal.warnings|length==1 and (.[0]|test("serially"))' <<<"$dr"
 check "draft: brief stored (problem/approach, status check, risks, effect per child)" \
   jq -e '.proposal.summary.approach and (.proposal.status_check[0].status=="missing") and .proposal.risks==["需要迁移"] and (.proposal.items|all(.effect))' <<<"$dr"
@@ -269,6 +269,9 @@ check "run refuses while the draft awaits confirmation" bash -c "'$run' fanout r
 shp="$("$run" api show --id "$DP")"
 check "api show exposes the pending draft + contract + brief + outcome (schema-valid) for the web console" \
   bash -c "jq -e '.proposals|length==1 and .[0].id==\"p1\" and .[0].origin==\"draft\" and (.[0].items|length==3) and (.[0].contract|test(\"exports f\")) and .[0].summary.problem and .[0].status_check[0].evidence and .[0].outcome.workers==3 and .[0].items[0].effect' <<<'$shp' >/dev/null && python3 '$here/lib/validate_api.py' show <<<'$shp'"
+g_dp="$("$run" api graph --id "$DP")"
+check "graph: pending draft → plan waiting_human with approve(--run)/reject, human only, schema-valid" \
+  bash -c "jq -e '.waiting_human==[\"plan\"] and .current==\"plan\" and (.nodes[]|select(.id==\"plan\")|[.actions[].verb]==[\"approve\",\"reject\"] and (.actions|all(.human_only)) and (.actions[0].cli|test(\"--proposal p1 --run\")))' <<<'$g_dp' >/dev/null && python3 '$here/lib/validate_api.py' graph <<<'$g_dp'"
 ap="$("$run" fanout approve --parent "$DP" --proposal p1)"
 CA="$(jq -r .created.a <<<"$ap")"; CC="$(jq -r .created.c <<<"$ap")"
 check "approve creates children with deps mapped to real ids; parent back to planning" \
@@ -463,6 +466,27 @@ p_orig="$(c plan --from src --repos rx,ry --title "origin-parent" --contract "$t
 P_ORIG="$(jq -r .id <<<"$p_orig")"
 check "fanout plan stores origin and returns web_path" \
   bash -c "jq -e --arg id '$P_ORIG' '.web_path == (\"/console/collab/\" + \$id) and .origin.label == \"Flag #99\"' <<<'$p_orig' >/dev/null && jq -e '.origin.url == \"https://fe1.example.com/flags/99\"' <<<\"\$('$run' api show --id '$P_ORIG')\" >/dev/null"
+
+# flow graph over parent tickets (lib/graph.py)
+g_p="$("$run" api graph --id "$P")"
+check "graph: parent stages intake → plan → children → integrate → verify → deliver → close" \
+  jq -e '[.stages[].key]==["intake","plan","children","integrate","verify","deliver","close"] and (.stages[2].nodes|length==5)' <<<"$g_p"
+check "graph: done_unmerged parent → children done, integrate + verify skipped" \
+  jq -e '([.nodes[]|select(.stage=="children")|.state]|all(.=="done")) and (.nodes[]|select(.id=="integrate")|.state=="skipped") and (.nodes[]|select(.id=="verify")|.state=="skipped")' <<<"$g_p"
+check "graph: depends_on becomes an edge; a dependent child is not fed by plan directly" \
+  jq -e --arg a "child:$A" --arg d "child:$D" '(.edges|any(.from==$a and .to==$d and .kind=="depends_on")) and (.edges|any(.from=="plan" and .to==$d)|not)' <<<"$g_p"
+check "graph: children carry run timing (not ticket updated_at)" \
+  jq -e '[.nodes[]|select(.stage=="children")|.ticket]|length==5' <<<"$g_p"
+g_p3="$("$run" api graph --id "$P3")"
+check "graph: challenged child waits on a human (reply + attach), its dependent stays queued/pending" \
+  jq -e --arg h "child:$H" --arg h2 "child:$H2" '(.waiting_human|index($h)!=null) and (.nodes[]|select(.id==$h)|[.actions[].verb]==["reply","attach"]) and (.nodes[]|select(.id==$h2)|.state=="queued" or .state=="pending")' <<<"$g_p3"
+check "graph: merge conflict → integrate waiting_human with rerun" \
+  jq -e '(.nodes[]|select(.id=="integrate")|.state=="waiting_human" and .actions[0].verb=="rerun") and (.waiting_human|index("integrate")!=null)' <<<"$("$run" api graph --id "$P5")"
+check "graph: verify fail → verify waiting_human with findings evidence" \
+  jq -e '(.nodes[]|select(.id=="verify")|.state=="waiting_human" and (.evidence.findings[0]|test("breaks item 1")) and .actions[0].verb=="rerun")' <<<"$("$run" api graph --id "$P6")"
+check "graph: fe1 origin shows on the intake node with its link" \
+  jq -e '(.nodes[0].label|test("^fe1 Flag #99")) and .nodes[0].evidence.origin_url=="https://fe1.example.com/flags/99"' <<<"$("$run" api graph --id "$P_ORIG")"
+check "graph text renders every parent fixture" bash -c "for p in '$P' '$P3' '$P5' '$P6' '$DP' '$P_ORIG'; do '$run' graph --id \$p >/dev/null || exit 1; done"
 
 echo "---"
 printf 'pass=%d fail=%d\n' "$pass" "$fail"

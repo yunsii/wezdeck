@@ -81,6 +81,7 @@ More visible files are not better cross-repo context for delegation: the target 
 "$D" reply --id <id> --decision "…" --continue   # after challenge (worker-owned only)
 "$D" watch --id <id> [--once] [--interval 20]    # blocked initiator loop (worker-owned)
 "$D" progress --id <id> [--after N]              # one-shot: progress.json + events
+"$D" graph --id <id>                             # flow graph: where it is, who holds the ball, next commands
 ```
 
 **Queueing:** every standalone run (`create --run`, `run`, `reply --continue`, `watch`, the web

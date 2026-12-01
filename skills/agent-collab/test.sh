@@ -646,6 +646,7 @@ run_one="$(jq -r 'select(.phase=="research")|.run' "$runs_dir"/run-*[0-9a-f].jso
 api_ok=1
 for spec in "health" "list --limit 5" "show --id $id_obs" "events --after 0 --limit 50" "events --ticket $id_obs" \
   "run --run $run_one" "prompt --sha $sha" "transcript --run $run_one" "metrics --window all" "metrics --ticket $id_obs" \
+  "graph --id $id_obs" "graph --id req-nope-000" \
   "show --id req-nope-000" "prompt --sha zz" "events --ticket ../x" "bogus"; do
   # shellcheck disable=SC2086
   cmd="${spec%% *}"; [[ "$cmd" == bogus ]] && cmd=health
@@ -656,7 +657,7 @@ for spec in "health" "list --limit 5" "show --id $id_obs" "events --after 0 --li
     api_ok=0; printf 'api %s: %s\n' "$spec" "$(cat "$tmp/val.err")" >&2
   fi
 done
-[[ $api_ok -eq 1 ]] && ok "api outputs (8 commands + errors) validate against schema/"
+[[ $api_ok -eq 1 ]] && ok "api outputs (9 commands + errors) validate against schema/"
 [[ $api_ok -eq 0 ]] && bad "api outputs validate against schema/"
 ref_obs="$("$run" api show --id "$id_obs" | jq -r '.reference')"
 check "api show reference: concise core metadata (id, route, dir, show command)" \
@@ -675,6 +676,34 @@ check "metrics --repo unknown → 0 runs" jq -e '.runs==0 and .scope.repo=="nope
 TICKET_TRIGGER_SOURCE=fe1-web "$run" set-status --id "$id_obs" --status shipped --owner initiator >/dev/null 2>&1
 check "lifecycle events record via (fe1-web)" jq -e -s 'map(select(.kind=="status"))|last|.via=="fe1-web"' "$TICKETS_ROOT/_data/$id_obs/events.jsonl"
 check "runtime.log collab row carries via" grep -q 'via="fe1-web"' "$WEZTERM_RUNTIME_LOG_FILE"
+# flow graph (lib/graph.py): projection of the same store, never a second state machine
+g_obs="$("$run" api graph --id "$id_obs")"
+check "graph: Mode 3 ticket → intake/research/implement done, deliver untracked, close offers the close command" \
+  jq -e '[.stages[].key]==["intake","research","develop","deliver","close"]
+    and ([.nodes[]|select(.id=="research" or .id=="implement")|.state]|all(.=="done"))
+    and (.nodes[]|select(.id=="implement")|.evidence.runs|length==1)
+    and (.nodes[]|select(.id=="deliver")|.state=="untracked")
+    and (.nodes[]|select(.id=="close")|.state=="pending" and (.actions[0].cli|test("ticket close --id")))
+    and .current=="deliver" and .waiting_human==[]' <<<"$g_obs"
+check "graph: edges chain the stages in order" \
+  jq -e '[.edges[]|.from+">"+.to]==["intake>research","research>implement","implement>deliver","deliver>close"]' <<<"$g_obs"
+id_g="$("$run" create --to wezdeck --from avc --title "graph session" --observed o --assumed a 2>/dev/null | jq -r .id)"
+check "graph: submitted ticket offers run / claim on research" \
+  jq -e '(.nodes[]|select(.id=="research")|.state=="pending" and ([.actions[].verb]==["run","claim"]))' <<<"$("$run" api graph --id "$id_g")"
+"$run" claim --id "$id_g" --by graphcheck --any-cwd >/dev/null 2>&1
+check "graph: session claim → one 会话开发 node running" \
+  jq -e '[.stages[].key]==["intake","develop","deliver","close"] and (.nodes[]|select(.id=="develop")|.state=="running" and .owner=="graphcheck")' <<<"$("$run" api graph --id "$id_g")"
+"$run" set-status --id "$id_g" --status waiting_initiator >/dev/null 2>&1
+g_wait="$("$run" api graph --id "$id_g")"
+check "graph: waiting on the initiator → waiting_human with wait time + reply action, listed in waiting_human" \
+  jq -e '.waiting_human==["develop"] and .current=="develop" and (.nodes[]|select(.id=="develop")|(.waiting_ms|type=="number") and .wall_ms==null and .actions[0].verb=="reply" and .actions[0].human_only)' <<<"$g_wait"
+check "graph text: 等你 line + action command" bash -c "'$run' graph --id '$id_g' | grep -q '^等你：会话开发' && '$run' graph --id '$id_g' | grep -q 'ticket reply --id $id_g'"
+"$run" close --id "$id_g" --no-doc "graph test" >/dev/null 2>&1
+check "graph: closed ticket settles in-flight nodes, no current node" \
+  jq -e '.current==null and (.nodes[]|select(.id=="close")|.state=="done") and ([.nodes[]|select(.state=="running" or .state=="waiting_human" or .state=="pending")]|length==0)' <<<"$("$run" api graph --id "$id_g")"
+check "graph: unknown ticket → not_found error envelope" jq -e '.ok==false and .error.code=="not_found"' <<<"$("$run" api graph --id req-nope-000)"
+check "ticket graph exits 2 on an unknown id" bash -c "! '$run' graph --id req-nope-000 2>/dev/null"
+
 cur="$("$run" api events --after 0 --limit 3 | jq '.next')"
 check "events cursor pages forward" jq -e --argjson c "$cur" '.events[0].seq == ($c+1)' <<<"$("$run" api events --after "$cur" --limit 1)"
 
