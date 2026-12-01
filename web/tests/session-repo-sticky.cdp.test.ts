@@ -131,6 +131,11 @@ describe('Repository headings keep the scrolled list oriented', () => {
       // one hairline at the seam: no heading draws a top border, so the
       // head's line is the only one whichever repository is pinned
       expect(initial.borderTops.every((width) => width === 0)).toBe(true)
+      // the first heading already rests where it pins: no 1 px ride on the
+      // first pixel of a scroll (and no drop back at the top)
+      expect(initial.alphaTop).toBe(initial.headBottom - 1)
+      await scrollList(page, 1)
+      expect((await geometry(page)).alphaTop).toBe(initial.headBottom - 1)
       await scrollList(page, 160)
       // pinned 1 px under the head: its line covers a fractional-height gap
       await expect

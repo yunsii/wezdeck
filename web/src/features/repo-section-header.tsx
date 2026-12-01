@@ -42,7 +42,10 @@ export function RepoSectionHeader({
     // line as a 2 px seam from the second repository on, so each handoff
     // went 1 → 2 lines. On a phone it pins 1 px under the head, its line
     // covering the fractional-height rounding a 3.5× screen left as a gap.
-    <h2 className="section-heading sticky top-[calc(var(--session-list-head,1px)-1px)] z-10 flex h-8 items-center border-b border-brand-edge bg-brand-deck px-3 text-meta font-medium text-brand-label md:top-0">
+    // The first heading rests 1 px up as well (-mt-px): resting at the head's
+    // bottom, it rode the first pixel of every scroll and dropped back at the
+    // top — a 1 px jitter.
+    <h2 className="section-heading sticky top-[calc(var(--session-list-head,1px)-1px)] z-10 flex h-8 items-center border-b border-brand-edge bg-brand-deck px-3 text-meta font-medium text-brand-label group-first/repo-section:max-md:-mt-px md:top-0">
       {canOpen ? (
         <ContextMenu.Root>
           <ContextMenu.Trigger
