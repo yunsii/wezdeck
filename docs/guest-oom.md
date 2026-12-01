@@ -417,7 +417,7 @@ Verified on this host:
 
 ⚠️ **uxc's idle reaping is lazy — it needs external traffic to fire.** `MCP_IDLE_TTL_SECS` is 600, but `cleanup_idle` only runs immediately before the daemon handles a request; there is no timer. Measured: a child sat at `idle_for_secs=820`, `expires_in_secs=0`, 701 Mi resident for 750 s untouched, then died instantly when one unrelated endpoint call (`deepwiki-mcp-cli -h`) came in. Any endpoint counts, not just this one — but a quiet stretch leaves expired children resident.
 
-`scripts/runtime/uxc-session-reaper.sh` supplies the missing trigger, on cron every 5 minutes (see `wezterm-x/local.example/crontab`). Confirmed working unattended on 2026-07-29: a session left behind by another agent had grown to ~1.4 Gi, expired, and was reclaimed by the `13:55:01` cron tick — identifiable because its `trace_id` (`20260729T135501-…`) belongs to the cron run rather than to any interactive session. It takes its verdict from uxc's own `expires_in_secs == 0` rather than guessing an RSS threshold, acts only when *every* session is expired so an in-flight workflow is never cut, and calls `uxc daemon stop` rather than signalling `child_pid` behind the daemon's back. Triage entry point:
+`scripts/runtime/uxc-session-reaper.sh` supplies the missing trigger, on cron every 5 minutes (see `wezterm-x/local.example/crontab`). Confirmed working unattended on 2026-07-29: a session left behind by another agent had grown to ~1.4 Gi, expired, and was reclaimed by the `13:55:01` cron tick — identifiable because its `trace_id` (`20260729T135501-…`) belongs to the cron run rather than to any interactive session. It takes its verdict from uxc's own `expires_in_secs == 0` rather than guessing an RSS threshold, acts only when *every* session is expired so an in-flight workflow is never cut, and calls `uxc daemon stop` rather than signalling `child_pid` behind the daemon's back. It can log `reclaimed` a moment before the stdio children have exited (`uxc daemon stop` returns once the daemon is down; the children follow asynchronously) — the outcome is right, only the wording leads; left as is on purpose (2026-07-29) unless an orphan is ever actually seen. Triage entry point:
 
 ```bash
 uxc daemon sessions   # child_pid, idle_for_secs, expires_in_secs, reuse_eligible
@@ -481,7 +481,7 @@ That audit cut `~/.vscode-server/data/Machine/settings.json` from 17 keys to 12.
 | `js/ts.server.goMemLimit` | Go heap ceiling → `GOMEMLIMIT`. Read by the **extension**, not tsgo; verified in `/proc/<pid>/environ` |
 | `typescript.experimental.useTsgo` | master switch; the only key the extension watches for live changes |
 | `{typescript,javascript}.validate.enabled` | type diagnostics — latency confirms it stops the checking |
-| `{typescript,javascript}.suggest.autoImports` | auto-import completions (effect not fully confirmed — see open question 7) |
+| `{typescript,javascript}.suggest.autoImports` | auto-import completions (effect not fully confirmed — see [`development-environment-troubleshooting.md`](./known-external-issues.md#vs-code-tsgo-memory-and-tuning)) |
 | `…suggest.includeCompletionsForImportStatements` | import-statement completions |
 | `{typescript,javascript}.format.enabled` | built-in formatter |
 | `typescript.disableAutomaticTypeAcquisition` + `typescript.tsserver.automaticTypeAcquisition.enabled` | stop fetching `@types` — **both are required**, see below |

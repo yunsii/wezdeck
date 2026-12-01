@@ -32,6 +32,8 @@ source "$HYGIENE_HOME/lib/hook-status.sh"
 source "$HYGIENE_HOME/lib/secrets-heuristics.sh"
 # shellcheck source=lib/readme-parity.sh
 source "$HYGIENE_HOME/lib/readme-parity.sh"
+# shellcheck source=lib/open-questions.sh
+source "$HYGIENE_HOME/lib/open-questions.sh"
 
 SOFT_ANCHORS=0
 STRICT=0
@@ -220,6 +222,9 @@ cmd_pre_commit() {
   hygiene_check_readme_parity "$root" pre-commit "${targets[@]}" || true
   fails=$((fails + HYGIENE_README_FAILS))
 
+  hygiene_check_open_questions "$root" pre-commit "${targets[@]}" || true
+  fails=$((fails + HYGIENE_OPENQ_FAILS))
+
   if (( fails > 0 )); then
     hygiene_err "pre-commit failed ($fails finding(s)). Fix or (emergency) WEZTERM_HYGIENE_SKIP=1"
     exit 1
@@ -303,6 +308,12 @@ cmd_audit() {
   grep -E '^FAIL ' "$tmp/readme.raw" >"$tmp/readme.fail" || true
   grep -E '^ADVISORY ' "$tmp/readme.raw" >"$tmp/readme.adv" || true
 
+  # --- open questions (docs/diagnostics.md) ---
+  hygiene_check_open_questions "$root" audit >"$tmp/openq.raw" 2>&1 || true
+  local openq_fails=$HYGIENE_OPENQ_FAILS
+  grep -E '^FAIL ' "$tmp/openq.raw" >"$tmp/openq.fail" || true
+  grep -E '^ADVISORY ' "$tmp/openq.raw" >"$tmp/openq.adv" || true
+
   local fail_n adv_anchor_n over_n over_allow_n soft_n readme_fail_n readme_adv_n
   fail_n="$(wc -l <"$tmp/links.fail" | tr -d '[:space:]')"
   adv_anchor_n="$(wc -l <"$tmp/links.adv" | tr -d '[:space:]')"
@@ -320,6 +331,8 @@ cmd_audit() {
   printf 'ADVISORY soft budgets:      %s\n' "$soft_n"
   printf 'FAIL README en/zh parity:   %s\n' "$readme_fail_n"
   printf 'ADVISORY README parity:     %s\n' "$readme_adv_n"
+  printf 'FAIL open questions:        %s\n' "$(wc -l <"$tmp/openq.fail" | tr -d '[:space:]')"
+  printf 'ADVISORY open q. overdue:   %s\n' "$(wc -l <"$tmp/openq.adv" | tr -d '[:space:]')"
   if (( BACKTICKS )); then
     printf 'ADVISORY backticks:         %s\n' "$bt_count"
   else
@@ -372,6 +385,12 @@ cmd_audit() {
     echo
   fi
 
+  if [[ -s "$tmp/openq.raw" ]]; then
+    echo "--- open questions (docs/diagnostics.md) ---"
+    hygiene_print_sample 30 "open-question findings" "$tmp/openq.raw"
+    echo
+  fi
+
   echo "--- top markdown by lines ---"
   python3 - "$root" "${md_all[@]}" <<'PY' | tail -n 15
 import sys
@@ -403,7 +422,7 @@ PY
   echo
 
   local fails=$link_fails
-  fails=$((fails + readme_fails))
+  fails=$((fails + readme_fails + openq_fails))
   if (( STRICT )); then
     fails=$((fails + over_n))
     if (( over_n > 0 )); then

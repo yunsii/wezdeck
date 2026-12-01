@@ -511,7 +511,9 @@ ending in `pagehide` only), so the app's own history is correct — first-level
 pages hold entry 0. Same symptom as Mozilla
 [bug 1967825](https://bugzilla.mozilla.org/show_bug.cgi?id=1967825) (fixed
 in 140; back on 162). Chrome closes the app on that back press like any
-Android app. Open question: [`diagnostics.md`](diagnostics.md#open-questions).
+Android app. Re-test after a Firefox update: installed as a PWA, one back
+press from 现在 must leave the app with no blank window; until then Chrome
+is the supported install.
 
 ## As built (2026-11-22)
 

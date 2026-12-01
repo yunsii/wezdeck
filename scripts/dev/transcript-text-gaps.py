@@ -4,7 +4,8 @@
 A reply shaped thinking -> text -> thinking -> tool_use was seen persisted as
 thinking, thinking, tool_use only (Claude Code 2.1.330): the TUI shows the
 text, the .jsonl does not, so the phone (which reads the transcript) never
-can. docs/diagnostics.md open question 32 closes once a new session shows 0.
+can. The known issue (docs/known-external-issues.md, "Claude
+Code drops text between thinking blocks") ends once a new session shows 0.
 
   scripts/dev/transcript-text-gaps.py [TRANSCRIPT.jsonl]   # default: newest in this repo's project dir
 """

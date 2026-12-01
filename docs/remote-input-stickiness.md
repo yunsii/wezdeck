@@ -19,7 +19,7 @@ Contrib plugins are off until a machine enables them:
 Related: [`guest-oom.md#guest-vs-host-memory-meters`](./guest-oom.md#guest-vs-host-memory-meters)
 (`VmmemWSL` / `wsl-host-mem.sh`),
 [`diagnostics.md`](./diagnostics.md) (WezTerm `latency` proxies — not HID
-latency), open-questions §21 (RDP lid-close vs remote-client confounder).
+latency), [`known-external-issues.md#windows-pin-re-login-rdp-auto-reconnect`](./known-external-issues.md#windows-pin-re-login-rdp-auto-reconnect) (RDP lid-close vs remote-client confounder).
 
 ## Triage first (do not merge causes)
 
@@ -31,7 +31,7 @@ Read the layers in this order; each has its own glanceable signal.
 | 2 | Does the **office side** move with the stall? | plugin `episodes` blame `office` (relay / gateway ping degrades with it) | PC uplink / office LAN / VPN (WARP) |
 | 3 | Office flat, link stalling | blame `beyond-office` | **client side**: home router → client Wi‑Fi → home ISP ([Home router](#home-router-long-uptime)) |
 | 4 | Remote badge healthy but typing still sticky | console (Notepad on the PC) also sticky? `Memory·` / `LoadAvg·` | **host** stickiness ([Long uptime](#long-uptime--host-memory-local-input)) |
-| — | Whole desktop “new login / PIN” mid-work | — | RDP auto-reconnect — [`diagnostics.md#open-questions`](./diagnostics.md#open-questions) §21 |
+| — | Whole desktop “new login / PIN” mid-work | — | RDP auto-reconnect — [`development-environment-troubleshooting.md`](./known-external-issues.md#windows-pin-re-login-rdp-auto-reconnect) |
 
 A remote-link badge only proves the stream backed up; it cannot see inside
 the PC (input injection, compositor). `Memory·` / `LoadAvg·` cannot see the

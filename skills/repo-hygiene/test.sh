@@ -408,6 +408,31 @@ assert_exit 1 "hook-status hookspath" env HYGIENE_REPO_ROOT="$fx" "$runner" hook
 assert_grep "hook-status: hookspath" "$tmp/err" "hook-status hookspath message"
 git -C "$fx" config --unset core.hooksPath
 
+# 10) docs/diagnostics.md open questions (lib/open-questions.py)
+openq() {
+  printf '# Diagnostics\n\n## Open questions\n\nIntro.\n\n%s\n\n## Next\n' "$1" >"$fx/docs/diagnostics.md"
+  git -C "$fx" add docs/diagnostics.md
+}
+openq '- **#3** **Live** (2026-12-01). Closes when X. Review by: 2099-01-01.'
+assert_exit 0 "open questions ok" env HYGIENE_REPO_ROOT="$fx" "$runner" pre-commit
+openq '- **#3** ~~**Done**~~ closed. Review by: 2099-01-01.'
+assert_exit 1 "open question struck through" env HYGIENE_REPO_ROOT="$fx" "$runner" pre-commit
+assert_grep "closed means deleted" "$tmp/out" "struck-through message"
+openq '- **#3** **Live** (2026-12-01). Closes when X.'
+assert_exit 1 "open question without review date" env HYGIENE_REPO_ROOT="$fx" "$runner" pre-commit
+assert_grep "has no 'Review by" "$tmp/out" "missing review message"
+openq '3. **Live** (2026-12-01). Review by: 2099-01-01.'
+assert_exit 1 "open question old numbered item" env HYGIENE_REPO_ROOT="$fx" "$runner" pre-commit
+openq "$(printf -- '- **#3** **A**. Review by: 2099-01-01.\n- **#3** **B**. Review by: 2099-01-01.')"
+assert_exit 1 "open question duplicate id" env HYGIENE_REPO_ROOT="$fx" "$runner" pre-commit
+# a passed review date is reported, never blocking a commit
+openq '- **#3** **Live** (2026-12-01). Review by: 2026-12-15.'
+assert_exit 0 "open question overdue does not block" env HYGIENE_REPO_ROOT="$fx" HYGIENE_TODAY=2027-01-10 "$runner" pre-commit
+assert_grep "review was due 2026-12-15" "$tmp/out" "overdue advisory"
+# the real doc passes
+assert_exit 0 "live open questions pass" python3 "$here/lib/open-questions.py" "$root"
+git -C "$fx" rm -q --cached docs/diagnostics.md && rm -f "$fx/docs/diagnostics.md"
+
 if (( fail > 0 )); then
   echo "$fail test(s) failed" >&2
   exit 1

@@ -1,7 +1,7 @@
 # Session identity (design)
 
 Status: **approved design, phase 1 in progress** (see [Rollout](#rollout)); [`remote-sessions.md`](./remote-sessions.md) describes the
-current behavior. Tracks [Open question #38](./diagnostics.md#open-questions).
+current behavior.
 
 ## Problem
 

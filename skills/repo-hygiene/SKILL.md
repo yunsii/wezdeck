@@ -3,7 +3,9 @@ name: repo-hygiene
 description: >
   Repo hygiene audit and pre-commit gate for wezdeck: broken relative markdown
   links, bash -n, mermaid on staged docs, secret heuristics, line budgets,
-  bilingual README.md ↔ README.zh-CN.md structural parity.
+  bilingual README.md ↔ README.zh-CN.md structural parity, open-question
+  rules in docs/diagnostics.md (fixed #N ids, no struck-through entries,
+  a Review by date on each).
   Use when installing commit hooks, running a full-repo size/link audit, or
   when the user asks for 卫生审计 / doc-link check / line-budget review /
   README 中英文同步检查.
