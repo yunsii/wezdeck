@@ -20,7 +20,6 @@ PEER_IDS = (
     "vscode.open-current-dir",
     "workspace.switch-work",
     "workspace.switch-config",
-    "worktree.picker",
 )
 
 
