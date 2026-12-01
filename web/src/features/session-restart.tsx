@@ -1,15 +1,15 @@
-// 重启会话 / 新开会话 in the header's 会话操作 Sheet for this session's
-// own pane (relay `session.restart`,
-// native/wezdeck-host/session_restart.go → scripts/runtime/session-restart.sh).
-// Both ask first, in place — the pair turns into what it will do plus
-// 确认 / 取消 (focus on 确认, Esc cancels); a browser confirm() dialog read
-// as the browser blocking something. After 新开会话 on Claude the host marks
-// the old session cleared_to the new one, and the page follows
-// (useFollowReplacement).
+// 新对话 (/new) in the header's 会话操作 Sheet: asks first, in place — the
+// button turns into what it will do plus 确认 / 取消 (focus on 确认, Esc
+// cancels). /new starts the next chat of the same WezDeck session; the row
+// and URL stay (docs/session-identity.md).
+//
+// 重启会话 and 新进程 are gone: the host resumes an idle session whose agent
+// runs an older program than the installed one (agent_upgrade_restart.go),
+// and a blank process is no longer needed to shed the name Claude carries
+// across /clear (the relay drops that inherited title).
 import { useLingui } from '@lingui/react/macro'
-import { RotateCcw, SquarePlus } from 'lucide-react'
+import { SquarePlus } from 'lucide-react'
 import { useState } from 'react'
-import { toast } from 'sonner'
 
 import { Button } from '#/components/ui/button'
 import { trace } from '#/lib/client-trace'
@@ -20,72 +20,49 @@ export function RestartActions({
   agent,
   disabled,
   onNewConversation,
-  onRestart,
   onDone,
 }: {
   agent?: string
   disabled: boolean
   onNewConversation: () => Promise<boolean>
-  /** send session.restart; true once the host took it */
-  onRestart: (fresh: boolean) => Promise<boolean>
   /** close the panel */
   onDone: () => void
 }) {
   const { t } = useLingui()
-  // which one is waiting for 确认
-  const [asking, setAsking] = useState<'new' | 'resume' | 'fresh' | null>(null)
+  const [asking, setAsking] = useState(false)
   if (!agent || !AGENTS.has(agent)) return null
   const action =
     'flex min-h-11 w-full min-w-0 items-center gap-3 rounded-md px-2 text-left text-body hover:bg-brand-soft disabled:opacity-40'
   if (asking) {
-    const fresh = asking === 'fresh'
     const run = async () => {
-      trace('session-restart', { action: asking, agent })
-      setAsking(null)
+      trace('session-restart', { action: 'new', agent })
+      setAsking(false)
       onDone()
-      if (
-        (await (asking === 'new' ? onNewConversation() : onRestart(fresh))) &&
-        asking !== 'new'
-      )
-        toast(
-          fresh
-            ? t`A fresh conversation is starting`
-            : t`The pane is restarting; the agent resumes in a moment`,
-        )
+      await onNewConversation()
     }
     return (
       <div
         role="group"
-        aria-label={
-          asking === 'new'
-            ? t`New conversation`
-            : fresh
-              ? t`New agent process`
-              : t`Restart session`
-        }
+        aria-label={t`New conversation`}
         data-testid="session-restart-confirm"
-        data-restart-asking={asking}
+        data-restart-asking="new"
         className="grid gap-2 py-2"
         onKeyDown={(event) => {
           if (event.key !== 'Escape') return
           event.preventDefault()
           event.stopPropagation()
-          setAsking(null)
+          setAsking(false)
         }}
       >
         <p className="px-1 text-caption text-brand-muted">
-          {asking === 'new'
-            ? t`Start a new conversation in the current agent without restarting its process. The current conversation stays available in Switch conversation.`
-            : fresh
-              ? t`End this agent process and start a blank conversation in the same pane. The current conversation stays available in Switch conversation.`
-              : t`Restart this session's pane on the computer; the agent resumes this conversation.`}
+          {t`Start a new conversation in the current agent without restarting its process. The current conversation stays available in Switch conversation.`}
         </p>
         <div className="grid grid-cols-2 gap-2">
           <Button
             variant="key"
             type="button"
             data-restart-cancel
-            onClick={() => setAsking(null)}
+            onClick={() => setAsking(false)}
             className="min-h-11 rounded-lg"
           >
             {t`Cancel`}
@@ -99,7 +76,7 @@ export function RestartActions({
             onClick={() => void run()}
             className="min-h-11 rounded-lg"
           >
-            {asking === 'new' ? t`Start` : fresh ? t`Start fresh` : t`Restart`}
+            {t`Start`}
           </Button>
         </div>
       </div>
@@ -108,7 +85,7 @@ export function RestartActions({
   return (
     <div
       role="group"
-      aria-label={t`Restart`}
+      aria-label={t`New conversation`}
       data-testid="session-restart"
       className="grid"
     >
@@ -119,7 +96,7 @@ export function RestartActions({
         data-restart="new"
         aria-keyshortcuts="Control+N Meta+N"
         title={t`Start /new in the current agent (Ctrl+N)`}
-        onClick={() => setAsking('new')}
+        onClick={() => setAsking(true)}
         className={action}
       >
         <SquarePlus size={17} aria-hidden />
@@ -129,44 +106,6 @@ export function RestartActions({
           className="ml-auto hidden shrink-0 font-mono text-meta text-brand-label md:inline"
         >
           Ctrl/⌘+N
-        </kbd>
-      </Button>
-      <Button
-        variant="plain"
-        type="button"
-        disabled={disabled}
-        data-restart="fresh"
-        aria-keyshortcuts="Control+Shift+N Meta+Shift+N"
-        title={t`A blank agent process and conversation (Ctrl+Shift+n)`}
-        onClick={() => setAsking('fresh')}
-        className={action}
-      >
-        <SquarePlus size={17} aria-hidden />
-        {t`New agent process`}
-        <kbd
-          aria-hidden
-          className="ml-auto hidden shrink-0 font-mono text-meta text-brand-label md:inline"
-        >
-          Ctrl/⌘+Shift+N
-        </kbd>
-      </Button>
-      <Button
-        variant="plain"
-        type="button"
-        disabled={disabled}
-        data-restart="resume"
-        aria-keyshortcuts="Alt+R Alt+F5"
-        title={t`Restart the agent in this pane (Alt+R or Alt+F5)`}
-        onClick={() => setAsking('resume')}
-        className={action}
-      >
-        <RotateCcw size={17} aria-hidden />
-        {t`Restart session`}
-        <kbd
-          aria-hidden
-          className="ml-auto hidden shrink-0 font-mono text-meta text-brand-label md:inline"
-        >
-          Alt+R
         </kbd>
       </Button>
     </div>

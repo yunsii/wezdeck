@@ -10,7 +10,7 @@ import { Sheet } from '#/components/ui/sheet'
 import { trace } from '#/lib/client-trace'
 import { hostWrite } from '#/lib/runtime-client'
 import { cn } from '#/lib/utils'
-import type { SessionCard } from './session-card'
+import type { AgentUpgrade, SessionCard } from './session-card'
 import type { SessionsReply } from './session-delete-state'
 
 const sessionsKey = ['remote', 'sessions']
@@ -233,15 +233,56 @@ export function SessionTagsInline({ tags }: { tags?: string[] }) {
   )
 }
 
-export function SessionTagsSlot({ tags }: { tags?: string[] }) {
-  if (!tags?.length) return null
+export function SessionTagsSlot({
+  tags,
+  upgrade,
+}: {
+  tags?: string[]
+  upgrade?: AgentUpgrade
+}) {
+  if (!tags?.length && !upgrade) return null
   return (
-    <span className="flex h-[18px] min-w-0 items-center">
+    <span className="flex h-[18px] min-w-0 items-center gap-1">
+      {upgrade ? <UpgradeTag upgrade={upgrade} /> : null}
       <SessionTagsInline tags={tags} />
     </span>
   )
 }
 
-export function sessionRowTracks(tags?: ReadonlyArray<string>) {
-  return tags?.length ? 'grid-rows-[24px_20px_18px]' : 'grid-rows-[24px_20px]'
+/** 可升级 / 升级失败: the host restarts the agent once the session is idle. */
+function UpgradeTag({ upgrade }: { upgrade: AgentUpgrade }) {
+  const { t } = useLingui()
+  const failed = upgrade.failed
+  const versions =
+    upgrade.running && upgrade.installed
+      ? `${upgrade.running} → ${upgrade.installed}`
+      : upgrade.installed || ''
+  return (
+    <span
+      data-testid="session-upgrade-tag"
+      data-upgrade-state={upgrade.failed ? 'failed' : 'pending'}
+      title={
+        upgrade.failed
+          ? t`Automatic update restart failed: ${failed}`
+          : t`A newer agent is installed (${versions}); the session restarts on it once idle`
+      }
+      className={cn(
+        'shrink-0 rounded px-1.5 py-px text-meta leading-4',
+        upgrade.failed
+          ? 'bg-brand-soft text-brand-danger'
+          : 'bg-brand-soft text-brand-label',
+      )}
+    >
+      {upgrade.failed ? t`Update failed` : t`Update pending`}
+    </span>
+  )
+}
+
+export function sessionRowTracks(
+  tags?: ReadonlyArray<string>,
+  upgrade?: AgentUpgrade,
+) {
+  return tags?.length || upgrade
+    ? 'grid-rows-[24px_20px_18px]'
+    : 'grid-rows-[24px_20px]'
 }

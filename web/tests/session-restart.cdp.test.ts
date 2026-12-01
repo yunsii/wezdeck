@@ -119,29 +119,26 @@ async function checkDesktopShortcuts(page: Page) {
   expect(
     await page.locator('[data-restart=new]').getAttribute('aria-keyshortcuts'),
   ).toBe('Control+N Meta+N')
-  expect(await page.locator('[data-restart=fresh] kbd').innerText()).toContain(
-    'Ctrl/⌘+Shift+N',
-  )
-  expect(await page.locator('[data-restart=resume] kbd').innerText()).toBe(
-    'Alt+R',
-  )
+  // 重启会话 / 新进程 are gone: the host restarts idle sessions on upgrade
+  expect(
+    await page.locator('[data-restart=fresh], [data-restart=resume]').count(),
+  ).toBe(0)
   expect(
     await page.locator('button[aria-label="发送"]').getAttribute('title'),
   ).toContain('Ctrl/⌘+Enter')
 }
 
-async function checkWebRestartKey(
-  page: Page,
-  calls: () => Array<string>,
-  pane: string,
-) {
+async function checkNoWebRestartKeys(page: Page, calls: () => Array<string>) {
   const sheet = page.getByTestId('session-actions-sheet')
   await sheet.getByRole('button', { name: '关闭' }).click()
   await sheet.waitFor({ state: 'hidden' })
   const url = page.url()
-  await page.keyboard.press('Alt+R')
-  await expect.poll(calls, { timeout: 10_000 }).toHaveLength(1)
-  expect(calls()[0]).toBe(`--pane ${pane} --agent claude`)
+  // Alt+R / Alt+F5 / Ctrl+Shift+N restarted the pane; the Web no longer does
+  for (const key of ['Alt+R', 'Alt+F5', 'Control+Shift+N']) {
+    await page.keyboard.press(key)
+  }
+  await page.waitForTimeout(1_000)
+  expect(calls()).toEqual([])
   expect(page.url()).toBe(url)
 }
 
@@ -303,7 +300,7 @@ describe.runIf(attention && devicesFile && stack)(
       await checkKimiSwitchFixture(tmux, pane, approvedPage, base)
     }, 45_000)
 
-    it('asks first, then restarts the pane or starts fresh and follows', async () => {
+    it('asks before /new and follows the session to its next chats', async () => {
       const { context, page } = await approvedPage()
 
       await page.goto(`${base}/zh/console/sessions/restart-s1`)
@@ -375,9 +372,11 @@ describe.runIf(attention && devicesFile && stack)(
       await expect
         .poll(() => actions.locator('[data-restart=new]').textContent())
         .toContain('/new')
-      await expect
-        .poll(() => actions.locator('[data-restart=fresh]').textContent())
-        .toContain('新进程')
+      expect(
+        await actions
+          .locator('[data-restart=fresh], [data-restart=resume]')
+          .count(),
+      ).toBe(0)
       await expect
         .poll(() => actions.evaluate((el) => el.scrollWidth <= el.clientWidth))
         .toBe(true)
@@ -405,14 +404,8 @@ describe.runIf(attention && devicesFile && stack)(
       await openKeys()
       await page.setViewportSize({ width: 1280, height: 800 })
       await checkDesktopShortcuts(page)
-      // 取消 sends nothing and brings the pair back
-      await page.locator('[data-restart=resume]').click()
-      await confirm.waitFor({ timeout: 5_000 })
-      expect(await confirm.innerText()).toContain('Agent 将恢复当前对话')
-      await page.locator('[data-restart-cancel]').click()
-      await page.getByTestId('session-restart').waitFor({ timeout: 5_000 })
-      // so does Esc; the focus starts on 确认
-      await page.locator('[data-restart=fresh]').click()
+      // the focus starts on 确认; Esc cancels and sends nothing
+      await page.locator('[data-restart=new]').click()
       await confirm.waitFor({ timeout: 5_000 })
       expect(
         await page.evaluate(() =>
@@ -424,15 +417,7 @@ describe.runIf(attention && devicesFile && stack)(
       await page.waitForTimeout(500)
       expect(calls()).toEqual([])
 
-      await checkWebRestartKey(page, calls, pane)
-
-      // 重启会话: the pane, its agent, no --fresh
-      await openKeys()
-      await page.locator('[data-restart=resume]').click()
-      await page.locator('[data-restart-confirm]').click()
-      await expect.poll(calls, { timeout: 10_000 }).toHaveLength(2)
-      expect(calls()[1]).toBe(`--pane ${pane} --agent claude`)
-      await page.getByText('窗格正在重启').waitFor({ timeout: 5_000 })
+      await checkNoWebRestartKeys(page, calls)
 
       // 空白切换: same target-agent confirmation, no note or brief. The
       // relay returns its pending id and the page opens the blank session.
@@ -474,26 +459,12 @@ describe.runIf(attention && devicesFile && stack)(
         { timeout: 20_000 },
       )
 
-      // Keep the route through the gap between eviction and the restart reply.
+      // The pane moves to its next chat (as after /new or the host's
+      // upgrade restart): the session URL stays and shows it.
       await page.goto(`${base}/zh/console/sessions/restart-s1`)
-      await openKeys()
-      const hold = join(stack, 'restart-hold')
-      writeFileSync(hold, '')
-      try {
-        await startSessionLifecycleFrames(page)
-        await page.locator('[data-restart=fresh]').click()
-        await page.locator('[data-restart-confirm]').click()
-        await expect.poll(calls, { timeout: 10_000 }).toHaveLength(3)
-        expect(calls()[2]).toBe(`--pane ${pane} --agent claude --fresh`)
-        // The old row is gone while the signed write is still in flight.
-        writeFileSync(attention, JSON.stringify({ entries: {} }))
-        await page.waitForTimeout(3_500)
-        expect(page.url()).toContain('/console/sessions/restart-s1')
-      } finally {
-        rmSync(hold, { force: true })
-      }
-      await page.waitForTimeout(500)
-      expect(page.url()).toContain('/console/sessions/restart-s1')
+      await page.getByTestId('session-header').waitFor()
+      await page.locator('[data-session][aria-current=page]').waitFor()
+      await startSessionLifecycleFrames(page)
       writeFileSync(
         attention,
         JSON.stringify({

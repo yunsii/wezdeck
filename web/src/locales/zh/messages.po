@@ -283,16 +283,16 @@ msgid "7-day limit"
 msgstr "7 天额度"
 
 #: src/features/session-restart.tsx:140
-msgid "A blank agent process and conversation (Ctrl+Shift+n)"
-msgstr "全新的 agent 进程和对话（Ctrl+Shift+n）"
+#~ msgid "A blank agent process and conversation (Ctrl+Shift+n)"
+#~ msgstr "全新的 agent 进程和对话（Ctrl+Shift+n）"
 
 #: src/features/console-usage.tsx:177
 msgid "A direct WebRTC link skips the relay entirely and costs nothing."
 msgstr "WebRTC 直连时完全不经过中转，不产生任何用量。"
 
 #: src/features/session-restart.tsx:52
-msgid "A fresh conversation is starting"
-msgstr "正在新开会话"
+#~ msgid "A fresh conversation is starting"
+#~ msgstr "正在新开会话"
 
 #: src/features/ticket-info.tsx:241
 msgid "A headless run is still going; wait until it finishes."
@@ -322,6 +322,10 @@ msgstr "跨仓拆单提案已生成，等待你的审批。"
 msgid "A new conversation is starting in this agent"
 msgstr "正在当前 agent 中开始新对话"
 
+#: src/features/session-tags-editor.tsx:267
+msgid "A newer agent is installed ({versions}); the session restarts on it once idle"
+msgstr "已安装更新版本的 Agent（{versions}），会话空闲后会自动重启到新版本"
+
 #: src/features/landing-page.tsx:129
 msgid "A paired phone or tablet reaches the host over WebRTC, the relay as fallback. Writing takes a device you approved on the host."
 msgstr "远程网页端（配对过的手机、平板或其他电脑）经 WebRTC 直连主机，连不上时走中转。要写入，必须是你在主机上批准过的设备。"
@@ -346,7 +350,7 @@ msgstr "每个约 {minLow}–{minHigh} 分钟，内存峰值约 {gb} GB"
 msgid "Accept edits"
 msgstr "自动编辑"
 
-#: src/features/console-keys.tsx:102
+#: src/features/console-keys.tsx:94
 msgid "Accept the top input suggestion"
 msgstr "采纳首条输入联想"
 
@@ -805,6 +809,12 @@ msgstr "自动标题配置已保存"
 msgid "Automatic refresh"
 msgstr "自动刷新"
 
+#: src/features/session-tags-editor.tsx:266
+msgid "Automatic update restart failed: {failed}"
+msgstr "自动升级重启失败：{failed}"
+
+#. placeholder {0}: upgrade.failed
+#: src/features/session-tags-editor.tsx:266
 #: src/features/me-habits.tsx:99
 #~ msgid "Automation"
 #~ msgstr "自动化"
@@ -984,7 +994,7 @@ msgstr "取消"
 #: src/features/session-follow-up.tsx:92
 #: src/features/session-handoff.tsx:300
 #: src/features/session-purpose.tsx:115
-#: src/features/session-restart.tsx:91
+#: src/features/session-restart.tsx:68
 #: src/features/session-tags-editor.tsx:185
 #: src/features/session-worktree-lifecycle.tsx:87
 #: src/features/ticket-info.tsx:223
@@ -1164,7 +1174,7 @@ msgstr "关闭面板；或让按钮、链接失去焦点"
 msgid "Close the Agent session or running command first"
 msgstr "请先关闭 Agent 会话或运行中的命令"
 
-#: src/features/console-keys.tsx:124
+#: src/features/console-keys.tsx:116
 msgid "Close the viewer"
 msgstr "关闭图片查看"
 
@@ -1293,7 +1303,7 @@ msgstr "压缩 VHDX"
 msgid "Completed"
 msgstr "已完成"
 
-#: src/features/console-keys.tsx:98
+#: src/features/console-keys.tsx:90
 msgid "Composer"
 msgstr "输入框"
 
@@ -1545,7 +1555,7 @@ msgstr "复制会话引用（给 agent 用）"
 msgid "Copy the open session's reference"
 msgstr "复制当前会话的引用"
 
-#: src/features/console-keys.tsx:116
+#: src/features/console-keys.tsx:108
 msgid "Copy the open ticket's reference"
 msgstr "复制当前工单的引用"
 
@@ -1938,7 +1948,7 @@ msgid "Disconnecting…"
 msgstr "正在断开…"
 
 #: src/features/sent-history-row.tsx:232
-#: src/features/session-composer.tsx:247
+#: src/features/session-composer.tsx:228
 msgid "Dismiss"
 msgstr "忽略"
 
@@ -2055,8 +2065,8 @@ msgstr "开启中…"
 #~ msgstr "结束当前 Agent 进程，在同一窗格启动空白对话（对应终端 Ctrl+Shift+n）。当前对话仍可在「切换会话」中找回。"
 
 #: src/features/session-restart.tsx:80
-msgid "End this agent process and start a blank conversation in the same pane. The current conversation stays available in Switch conversation."
-msgstr "结束当前 Agent 进程，并在同一窗格开始空白对话。当前对话仍可在“切换会话”中找到。"
+#~ msgid "End this agent process and start a blank conversation in the same pane. The current conversation stays available in Switch conversation."
+#~ msgstr "结束当前 Agent 进程，并在同一窗格开始空白对话。当前对话仍可在“切换会话”中找到。"
 
 #: src/features/tickets-view.tsx:189
 msgctxt "filter"
@@ -2539,7 +2549,7 @@ msgstr "图片"
 msgid "Image preview"
 msgstr "图片预览"
 
-#: src/features/console-keys.tsx:121
+#: src/features/console-keys.tsx:113
 msgid "Image viewer"
 msgstr "图片查看"
 
@@ -2703,9 +2713,9 @@ msgstr "继续规划"
 msgid "Keep worktree"
 msgstr "保留工作树"
 
-#: src/features/console-keys.tsx:202
-#: src/features/console-keys.tsx:260
-#: src/features/console-keys.tsx:261
+#: src/features/console-keys.tsx:194
+#: src/features/console-keys.tsx:252
+#: src/features/console-keys.tsx:253
 msgid "Keyboard shortcuts"
 msgstr "键盘快捷键"
 
@@ -2800,7 +2810,7 @@ msgstr "留空以保留当前密钥"
 msgid "letter"
 msgstr "字母"
 
-#: src/features/console-keys.tsx:208
+#: src/features/console-keys.tsx:200
 msgid "Letter keys work when the caret is not in a text box. Chrome may keep Ctrl+N for a new window; c does the same."
 msgstr "字母键只在光标不在输入框里时生效。Chrome 可能把 Ctrl+N 留给「新窗口」，这时按 c 效果相同。"
 
@@ -3057,7 +3067,7 @@ msgstr "内存压力"
 msgid "Memory used"
 msgstr "内存使用率"
 
-#: src/features/console-keys.tsx:103
+#: src/features/console-keys.tsx:95
 msgid "Mention an open repo ticket"
 msgstr "引用本仓未结工单"
 
@@ -3066,7 +3076,7 @@ msgstr "引用本仓未结工单"
 msgid "Merge"
 msgstr "合并分支"
 
-#: src/features/session-composer.tsx:264
+#: src/features/session-composer.tsx:245
 msgid "Message"
 msgstr "发消息"
 
@@ -3080,7 +3090,7 @@ msgstr "消息操作"
 msgid "Message the ticket manager (Ctrl+Enter to send)…"
 msgstr "给工单管理者发消息（Ctrl+Enter 发送）…"
 
-#: src/features/session-composer.tsx:263
+#: src/features/session-composer.tsx:244
 msgid "Message to the agent"
 msgstr "发给 Agent 的消息"
 
@@ -3191,14 +3201,15 @@ msgstr "网络与远控"
 
 #: src/features/session-restart.tsx:63
 #: src/features/session-restart.tsx:145
-msgid "New agent process"
-msgstr "新进程"
+#~ msgid "New agent process"
+#~ msgstr "新进程"
 
-#: src/features/session-restart.tsx:61
+#: src/features/session-restart.tsx:46
+#: src/features/session-restart.tsx:88
 msgid "New conversation"
 msgstr "新开会话"
 
-#: src/features/session-restart.tsx:126
+#: src/features/session-restart.tsx:103
 msgid "New conversation (/new)"
 msgstr "新对话 /new"
 
@@ -3206,7 +3217,7 @@ msgstr "新对话 /new"
 msgid "New conversation started"
 msgstr "新对话已开始"
 
-#: src/features/console-keys.tsx:105
+#: src/features/console-keys.tsx:97
 msgid "New line"
 msgstr "换行"
 
@@ -3221,7 +3232,7 @@ msgstr "换行"
 msgid "New session"
 msgstr "新会话"
 
-#: src/features/console-keys.tsx:85
+#: src/features/console-keys.tsx:77
 msgid "New session (a worktree and an agent)"
 msgstr "新会话（新建工作树并启动 agent）"
 
@@ -3254,7 +3265,7 @@ msgstr "新会话使用仓库默认智能体；未设置时使用系统默认。
 msgid "New shell window"
 msgstr "新建 shell 窗口"
 
-#: src/features/console-keys.tsx:117
+#: src/features/console-keys.tsx:109
 #: src/features/ticket-new.tsx:64
 #: src/features/ticket-quick-form.tsx:380
 msgid "New ticket"
@@ -3289,7 +3300,7 @@ msgstr "下一个 / 上一个运行中的会话"
 msgid "Next / previous session in the list"
 msgstr "列表里的下一个 / 上一个会话"
 
-#: src/features/console-keys.tsx:115
+#: src/features/console-keys.tsx:107
 msgid "Next / previous ticket"
 msgstr "下一张 / 上一张工单"
 
@@ -3752,7 +3763,7 @@ msgstr "打开仓库外链（快捷键：l）"
 msgid "Open session"
 msgstr "打开会话"
 
-#: src/features/session-composer.tsx:369
+#: src/features/session-composer.tsx:350
 #: src/features/session-detail-notices.tsx:71
 #: src/features/session-detail-parts.tsx:134
 msgid "Open settings"
@@ -4040,7 +4051,7 @@ msgstr "准备中"
 msgid "Preview {label}"
 msgstr "预览{label}"
 
-#: src/features/console-keys.tsx:123
+#: src/features/console-keys.tsx:115
 msgid "Previous / next image"
 msgstr "上一张 / 下一张图片"
 
@@ -4102,7 +4113,7 @@ msgstr "把 [{label}] 插到光标处"
 msgid "Put in input"
 msgstr "放入输入框"
 
-#: src/features/console-keys.tsx:100
+#: src/features/console-keys.tsx:92
 msgid "Put the caret in the composer"
 msgstr "把光标放进输入框"
 
@@ -4189,7 +4200,7 @@ msgstr "原因"
 msgid "Reasoning effort: {effort}"
 msgstr "思考深度：{effort}"
 
-#: src/features/console-keys.tsx:101
+#: src/features/console-keys.tsx:93
 msgid "Recall the last sent message (when empty)"
 msgstr "回填上一条已发送消息（输入框为空时）"
 
@@ -4419,7 +4430,7 @@ msgstr "本仓工单"
 msgid "Repo tickets (t)"
 msgstr "本仓工单 (t)"
 
-#: src/features/console-keys.tsx:93
+#: src/features/console-keys.tsx:85
 msgid "Repo tickets & quick ticket"
 msgstr "本仓工单与快速提单"
 
@@ -4557,33 +4568,33 @@ msgstr "资源"
 
 #: src/features/session-restart.tsx:102
 #: src/features/session-restart.tsx:111
-msgid "Restart"
-msgstr "重启"
+#~ msgid "Restart"
+#~ msgstr "重启"
 
 #: src/features/session-restart.tsx:64
 #: src/features/session-restart.tsx:164
-msgid "Restart session"
-msgstr "重启会话"
+#~ msgid "Restart session"
+#~ msgstr "重启会话"
 
 #: src/features/console-keys.tsx:81
-msgid "Restart the agent and resume this conversation"
-msgstr "重启 agent 并恢复当前对话"
+#~ msgid "Restart the agent and resume this conversation"
+#~ msgstr "重启 agent 并恢复当前对话"
 
 #: src/features/session-restart.tsx:159
 #~ msgid "Restart the agent in this pane (Alt+R or Alt+F5 on web, F5 at the desk)"
 #~ msgstr "重启当前窗格中的 agent 并恢复对话（网页 Alt+R 或 Alt+F5，终端 F5）"
 
 #: src/features/session-restart.tsx:159
-msgid "Restart the agent in this pane (Alt+R or Alt+F5)"
-msgstr "重启此窗格中的 Agent（Alt+R 或 Alt+F5）"
+#~ msgid "Restart the agent in this pane (Alt+R or Alt+F5)"
+#~ msgstr "重启此窗格中的 Agent（Alt+R 或 Alt+F5）"
 
 #: src/features/session-restart.tsx:81
 #~ msgid "Restart this session's pane on the computer; the agent resumes this conversation (the desk's F5)."
 #~ msgstr "在电脑上原地重启这个会话的窗格，agent 会恢复当前对话（等同终端 F5）。"
 
 #: src/features/session-restart.tsx:81
-msgid "Restart this session's pane on the computer; the agent resumes this conversation."
-msgstr "重启电脑上的此会话窗格；Agent 将恢复当前对话。"
+#~ msgid "Restart this session's pane on the computer; the agent resumes this conversation."
+#~ msgstr "重启电脑上的此会话窗格；Agent 将恢复当前对话。"
 
 #: src/features/session-status-text.ts:13
 msgid "restarting"
@@ -5005,7 +5016,7 @@ msgstr "选择仓库"
 msgid "Select sample time"
 msgstr "选择采样时间"
 
-#: src/features/console-keys.tsx:104
+#: src/features/console-keys.tsx:96
 #: src/features/console-me.tsx:193
 #: src/features/message-composer.tsx:457
 #: src/features/message-composer.tsx:459
@@ -5013,11 +5024,11 @@ msgstr "选择采样时间"
 msgid "Send"
 msgstr "发送"
 
-#: src/features/console-keys.tsx:108
+#: src/features/console-keys.tsx:100
 msgid "Send (also on a touch screen, where Enter is a new line)"
 msgstr "发送（触屏上回车是换行，这个键也能发送）"
 
-#: src/features/session-composer.tsx:255
+#: src/features/session-composer.tsx:236
 msgid "Send after this turn"
 msgstr "本轮完成后发送"
 
@@ -5100,7 +5111,7 @@ msgstr "敏感令牌已在离开宿主机前自动脱敏。"
 msgid "Sent messages"
 msgstr "已发送记录"
 
-#: src/features/console-keys.tsx:89
+#: src/features/console-keys.tsx:81
 msgid "Sent messages history"
 msgstr "打开已发送消息记录"
 
@@ -5222,7 +5233,7 @@ msgstr "含共享硬链接，实际回收量可能更少"
 msgid "shipped"
 msgstr "已交付"
 
-#: src/features/console-keys.tsx:266
+#: src/features/console-keys.tsx:258
 msgid "Shortcuts"
 msgstr "快捷键"
 
@@ -5321,7 +5332,7 @@ msgstr "方案文档"
 msgid "Some numbers are missing: {missing}"
 msgstr "部分数据没拿到：{missing}"
 
-#: src/features/session-composer.tsx:353
+#: src/features/session-composer.tsx:334
 #: src/features/session-detail-parts.tsx:118
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "终端刚有输入，{retryIn} 秒后自动重发…"
@@ -5362,7 +5373,7 @@ msgctxt "git"
 msgid "Staged"
 msgstr "已暂存"
 
-#: src/features/session-restart.tsx:102
+#: src/features/session-restart.tsx:79
 msgid "Start"
 msgstr "开始"
 
@@ -5370,13 +5381,13 @@ msgstr "开始"
 msgid "Start /new in the current agent"
 msgstr "在当前 agent 中执行 /new"
 
-#: src/features/session-restart.tsx:121
+#: src/features/session-restart.tsx:98
 msgid "Start /new in the current agent (Ctrl+N)"
 msgstr "当前 agent 执行 /new（Ctrl+N）"
 
 #: src/features/console-keys.tsx:77
-msgid "Start a blank agent process in this pane"
-msgstr "在当前窗格启动空白 agent 进程"
+#~ msgid "Start a blank agent process in this pane"
+#~ msgstr "在当前窗格启动空白 agent 进程"
 
 #: src/features/session-commands.tsx:386
 #: src/features/session-commands.tsx:423
@@ -5391,7 +5402,7 @@ msgstr "开一个新会话"
 #~ msgid "Start a new conversation in the current agent without restarting its process. The current conversation stays available in Resume."
 #~ msgstr "在当前 agent 中开始新对话，不重启进程。当前对话仍可在「恢复会话」中找回。"
 
-#: src/features/session-restart.tsx:78
+#: src/features/session-restart.tsx:58
 msgid "Start a new conversation in the current agent without restarting its process. The current conversation stays available in Switch conversation."
 msgstr "在当前 Agent 中开始新对话，不重启进程。当前对话仍可在「切换会话」中找回。"
 
@@ -5400,8 +5411,8 @@ msgid "Start agent"
 msgstr "启动 Agent"
 
 #: src/features/session-restart.tsx:102
-msgid "Start fresh"
-msgstr "新开"
+#~ msgid "Start fresh"
+#~ msgstr "新开"
 
 #: src/features/ticket-manager-panel.tsx:77
 msgid "Start manager session"
@@ -5506,11 +5517,11 @@ msgstr "摘要"
 msgid "Swap used"
 msgstr "交换空间使用率"
 
-#: src/features/session-actions.tsx:105
+#: src/features/session-actions.tsx:104
 msgid "Switch agent"
 msgstr "切换 Agent"
 
-#: src/features/session-actions.tsx:83
+#: src/features/session-actions.tsx:82
 #: src/features/session-commands.tsx:189
 msgid "Switch conversation"
 msgstr "切换会话"
@@ -5671,7 +5682,7 @@ msgstr "已切换终端"
 msgid "Terminal hotkeys observed"
 msgstr "已观测的终端快捷键"
 
-#: src/features/session-actions.tsx:89
+#: src/features/session-actions.tsx:88
 msgid "Terminal keys"
 msgstr "终端按键"
 
@@ -5759,8 +5770,8 @@ msgid "The message was pasted, but tmux could not press Enter. Check the termina
 msgstr "消息已粘贴，但 tmux 未能提交回车。重试前请检查终端输入框。诊断编号 {op_id}"
 
 #: src/features/session-restart.tsx:53
-msgid "The pane is restarting; the agent resumes in a moment"
-msgstr "窗格正在重启，agent 稍后恢复"
+#~ msgid "The pane is restarting; the agent resumes in a moment"
+#~ msgstr "窗格正在重启，agent 稍后恢复"
 
 #: src/features/session-new-job.tsx:149
 #: src/features/session-new-job.tsx:369
@@ -5975,7 +5986,7 @@ msgstr "工单信息"
 msgid "Ticket not found on this machine"
 msgstr "该工单在本机不存在或已被清理"
 
-#: src/features/console-keys.tsx:113
+#: src/features/console-keys.tsx:105
 msgid "Ticket pages"
 msgstr "工单"
 
@@ -6239,6 +6250,14 @@ msgctxt "git"
 msgid "Untracked"
 msgstr "未跟踪"
 
+#: src/features/session-tags-editor.tsx:276
+msgid "Update failed"
+msgstr "升级失败"
+
+#: src/features/session-tags-editor.tsx:276
+msgid "Update pending"
+msgstr "可升级"
+
 #: src/features/me-habits.tsx:283
 msgid "Updated"
 msgstr "已更新"
@@ -6361,7 +6380,7 @@ msgstr "已切到 VS Code 窗口"
 msgid "vscode-links is not installed on the host."
 msgstr "主机尚未安装 vscode-links。"
 
-#: src/features/session-composer.tsx:256
+#: src/features/session-composer.tsx:237
 #: src/features/session-delivery-options.tsx:30
 #: src/features/session-delivery-options.tsx:72
 msgid "Wait for my confirmation"

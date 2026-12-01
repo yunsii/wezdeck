@@ -73,14 +73,6 @@ function useKeyGroups(): Array<Group> {
           what: t`Start /new in the current agent`,
         },
         {
-          keys: ['Ctrl+Shift+N'],
-          what: t`Start a blank agent process in this pane`,
-        },
-        {
-          keys: ['Alt+R', 'Alt+F5'],
-          what: t`Restart the agent and resume this conversation`,
-        },
-        {
           keys: ['c'],
           what: t`New session (a worktree and an agent)`,
         },

@@ -66,7 +66,6 @@ export function SessionActionsSheet({
           agent={agent}
           disabled={disabled}
           onNewConversation={onNewConversation}
-          onRestart={(fresh) => onRun('session.restart', { fresh })}
           onDone={close}
         />
         <Button

@@ -6,8 +6,6 @@ export async function assertCompactSessionActions(page: Page) {
   const actions = page.getByTestId('session-restart')
   const rows = [
     actions.locator('[data-restart=new]'),
-    actions.locator('[data-restart=fresh]'),
-    actions.locator('[data-restart=resume]'),
     page.getByRole('button', { name: '切换会话' }),
     page.getByRole('button', { name: '终端按键' }),
     page.getByRole('button', { name: '切换 Agent' }),
@@ -27,13 +25,13 @@ export async function assertCompactSessionActions(page: Page) {
       }),
     ).toEqual(['0px', '0px'])
   }
-  const restart = await rows[2].boundingBox()
-  const switchRow = await rows[3].boundingBox()
+  const restart = await rows[0].boundingBox()
+  const switchRow = await rows[1].boundingBox()
   expect(restart && switchRow).toBeTruthy()
   expect(Math.abs(switchRow!.x - restart!.x)).toBeLessThanOrEqual(1)
   expect(Math.abs(switchRow!.width - restart!.width)).toBeLessThanOrEqual(1)
   expect(
-    await rows[3].evaluate(
+    await rows[1].evaluate(
       (element) => getComputedStyle(element).borderTopWidth,
     ),
   ).toBe('0px')

@@ -190,33 +190,14 @@ export function ComposerBox({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.repeat) return
-      if (
-        event.altKey &&
-        !event.ctrlKey &&
-        !event.metaKey &&
-        !event.shiftKey &&
-        (event.key === 'F5' ||
-          event.code === 'KeyR' ||
-          event.key.toLowerCase() === 'r')
-      ) {
-        if (
-          keysDisabled ||
-          document.querySelector('[role=dialog], [role=alertdialog]')
-        )
-          return
-        event.preventDefault()
-        void onRun('session.restart', { fresh: false })
-        return
-      }
       if (!(event.ctrlKey || event.metaKey) || event.altKey) return
-      if (event.code !== 'KeyN') return
+      if (event.code !== 'KeyN' || event.shiftKey) return
       event.preventDefault()
-      if (event.shiftKey) void onRun('session.restart', { fresh: true })
-      else void onNewConversation()
+      void onNewConversation()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [keysDisabled, onNewConversation, onRun])
+  }, [onNewConversation])
   return (
     <>
       {commands ? (

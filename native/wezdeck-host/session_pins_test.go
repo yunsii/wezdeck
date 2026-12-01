@@ -19,6 +19,11 @@ func TestMain(m *testing.M) {
 	if err := os.Setenv("WEZDECK_SESSIONS_FILE", filepath.Join(dir, "sessions.json")); err != nil {
 		panic(err)
 	}
+	// Test rows (fixture ids such as "older", "s1") must not land in the
+	// operator's relay.log, where they read as real sessions.
+	if err := os.Setenv("WEZDECK_RELAY_LOG_DIR", dir); err != nil {
+		panic(err)
+	}
 	// Tests that list sessions must not read the operator's real tags/notes.
 	if err := os.Setenv("WEZDECK_SESSION_ANNOTATIONS", filepath.Join(dir, "annotations.json")); err != nil {
 		panic(err)

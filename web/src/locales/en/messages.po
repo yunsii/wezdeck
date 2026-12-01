@@ -283,16 +283,16 @@ msgid "7-day limit"
 msgstr "7-day limit"
 
 #: src/features/session-restart.tsx:140
-msgid "A blank agent process and conversation (Ctrl+Shift+n)"
-msgstr "A blank agent process and conversation (Ctrl+Shift+n)"
+#~ msgid "A blank agent process and conversation (Ctrl+Shift+n)"
+#~ msgstr "A blank agent process and conversation (Ctrl+Shift+n)"
 
 #: src/features/console-usage.tsx:177
 msgid "A direct WebRTC link skips the relay entirely and costs nothing."
 msgstr "A direct WebRTC link skips the relay entirely and costs nothing."
 
 #: src/features/session-restart.tsx:52
-msgid "A fresh conversation is starting"
-msgstr "A fresh conversation is starting"
+#~ msgid "A fresh conversation is starting"
+#~ msgstr "A fresh conversation is starting"
 
 #: src/features/ticket-info.tsx:241
 msgid "A headless run is still going; wait until it finishes."
@@ -322,6 +322,10 @@ msgstr "A multi-repo fanout proposal is waiting for your approval."
 msgid "A new conversation is starting in this agent"
 msgstr "A new conversation is starting in this agent"
 
+#: src/features/session-tags-editor.tsx:267
+msgid "A newer agent is installed ({versions}); the session restarts on it once idle"
+msgstr "A newer agent is installed ({versions}); the session restarts on it once idle"
+
 #: src/features/landing-page.tsx:129
 msgid "A paired phone or tablet reaches the host over WebRTC, the relay as fallback. Writing takes a device you approved on the host."
 msgstr "A paired phone or tablet reaches the host over WebRTC, the relay as fallback. Writing takes a device you approved on the host."
@@ -346,7 +350,7 @@ msgstr "About {minLow}–{minHigh} min each, memory peak about {gb} GB"
 msgid "Accept edits"
 msgstr "Accept edits"
 
-#: src/features/console-keys.tsx:102
+#: src/features/console-keys.tsx:94
 msgid "Accept the top input suggestion"
 msgstr "Accept the top input suggestion"
 
@@ -805,6 +809,15 @@ msgstr "Auto-title settings saved"
 msgid "Automatic refresh"
 msgstr "Automatic refresh"
 
+#. placeholder {0}: upgrade.failed
+#: src/features/session-tags-editor.tsx:266
+#~ msgid "Automatic update restart failed: {0}"
+#~ msgstr "Automatic update restart failed: {0}"
+
+#: src/features/session-tags-editor.tsx:266
+msgid "Automatic update restart failed: {failed}"
+msgstr "Automatic update restart failed: {failed}"
+
 #: src/features/me-habits.tsx:99
 #~ msgid "Automation"
 #~ msgstr "Automation"
@@ -984,7 +997,7 @@ msgstr "cancel"
 #: src/features/session-follow-up.tsx:92
 #: src/features/session-handoff.tsx:300
 #: src/features/session-purpose.tsx:115
-#: src/features/session-restart.tsx:91
+#: src/features/session-restart.tsx:68
 #: src/features/session-tags-editor.tsx:185
 #: src/features/session-worktree-lifecycle.tsx:87
 #: src/features/ticket-info.tsx:223
@@ -1164,7 +1177,7 @@ msgstr "Close a sheet, or let go of a focused button"
 msgid "Close the Agent session or running command first"
 msgstr "Close the Agent session or running command first"
 
-#: src/features/console-keys.tsx:124
+#: src/features/console-keys.tsx:116
 msgid "Close the viewer"
 msgstr "Close the viewer"
 
@@ -1293,7 +1306,7 @@ msgstr "Compacting VHDX"
 msgid "Completed"
 msgstr "Completed"
 
-#: src/features/console-keys.tsx:98
+#: src/features/console-keys.tsx:90
 msgid "Composer"
 msgstr "Composer"
 
@@ -1545,7 +1558,7 @@ msgstr "Copy session reference for an agent"
 msgid "Copy the open session's reference"
 msgstr "Copy the open session's reference"
 
-#: src/features/console-keys.tsx:116
+#: src/features/console-keys.tsx:108
 msgid "Copy the open ticket's reference"
 msgstr "Copy the open ticket's reference"
 
@@ -1938,7 +1951,7 @@ msgid "Disconnecting…"
 msgstr "Disconnecting…"
 
 #: src/features/sent-history-row.tsx:232
-#: src/features/session-composer.tsx:247
+#: src/features/session-composer.tsx:228
 msgid "Dismiss"
 msgstr "Dismiss"
 
@@ -2055,8 +2068,8 @@ msgstr "Enabling…"
 #~ msgstr "End this agent process and start a blank conversation in the same pane (the desk's Ctrl+Shift+n). The current conversation stays available in Switch conversation."
 
 #: src/features/session-restart.tsx:80
-msgid "End this agent process and start a blank conversation in the same pane. The current conversation stays available in Switch conversation."
-msgstr "End this agent process and start a blank conversation in the same pane. The current conversation stays available in Switch conversation."
+#~ msgid "End this agent process and start a blank conversation in the same pane. The current conversation stays available in Switch conversation."
+#~ msgstr "End this agent process and start a blank conversation in the same pane. The current conversation stays available in Switch conversation."
 
 #: src/features/tickets-view.tsx:189
 msgctxt "filter"
@@ -2539,7 +2552,7 @@ msgstr "Image"
 msgid "Image preview"
 msgstr "Image preview"
 
-#: src/features/console-keys.tsx:121
+#: src/features/console-keys.tsx:113
 msgid "Image viewer"
 msgstr "Image viewer"
 
@@ -2703,9 +2716,9 @@ msgstr "Keep planning"
 msgid "Keep worktree"
 msgstr "Keep worktree"
 
-#: src/features/console-keys.tsx:202
-#: src/features/console-keys.tsx:260
-#: src/features/console-keys.tsx:261
+#: src/features/console-keys.tsx:194
+#: src/features/console-keys.tsx:252
+#: src/features/console-keys.tsx:253
 msgid "Keyboard shortcuts"
 msgstr "Keyboard shortcuts"
 
@@ -2800,7 +2813,7 @@ msgstr "Leave blank to keep current key"
 msgid "letter"
 msgstr "letter"
 
-#: src/features/console-keys.tsx:208
+#: src/features/console-keys.tsx:200
 msgid "Letter keys work when the caret is not in a text box. Chrome may keep Ctrl+N for a new window; c does the same."
 msgstr "Letter keys work when the caret is not in a text box. Chrome may keep Ctrl+N for a new window; c does the same."
 
@@ -3057,7 +3070,7 @@ msgstr "Memory PSI"
 msgid "Memory used"
 msgstr "Memory used"
 
-#: src/features/console-keys.tsx:103
+#: src/features/console-keys.tsx:95
 msgid "Mention an open repo ticket"
 msgstr "Mention an open repo ticket"
 
@@ -3066,7 +3079,7 @@ msgstr "Mention an open repo ticket"
 msgid "Merge"
 msgstr "Merge"
 
-#: src/features/session-composer.tsx:264
+#: src/features/session-composer.tsx:245
 msgid "Message"
 msgstr "Message"
 
@@ -3080,7 +3093,7 @@ msgstr "Message actions"
 msgid "Message the ticket manager (Ctrl+Enter to send)…"
 msgstr "Message the ticket manager (Ctrl+Enter to send)…"
 
-#: src/features/session-composer.tsx:263
+#: src/features/session-composer.tsx:244
 msgid "Message to the agent"
 msgstr "Message to the agent"
 
@@ -3191,14 +3204,15 @@ msgstr "Network and remote control"
 
 #: src/features/session-restart.tsx:63
 #: src/features/session-restart.tsx:145
-msgid "New agent process"
-msgstr "New agent process"
+#~ msgid "New agent process"
+#~ msgstr "New agent process"
 
-#: src/features/session-restart.tsx:61
+#: src/features/session-restart.tsx:46
+#: src/features/session-restart.tsx:88
 msgid "New conversation"
 msgstr "New conversation"
 
-#: src/features/session-restart.tsx:126
+#: src/features/session-restart.tsx:103
 msgid "New conversation (/new)"
 msgstr "New conversation (/new)"
 
@@ -3206,7 +3220,7 @@ msgstr "New conversation (/new)"
 msgid "New conversation started"
 msgstr "New conversation started"
 
-#: src/features/console-keys.tsx:105
+#: src/features/console-keys.tsx:97
 msgid "New line"
 msgstr "New line"
 
@@ -3221,7 +3235,7 @@ msgstr "New line"
 msgid "New session"
 msgstr "New session"
 
-#: src/features/console-keys.tsx:85
+#: src/features/console-keys.tsx:77
 msgid "New session (a worktree and an agent)"
 msgstr "New session (a worktree and an agent)"
 
@@ -3254,7 +3268,7 @@ msgstr "New sessions use each repository's agent, or the system default when non
 msgid "New shell window"
 msgstr "New shell window"
 
-#: src/features/console-keys.tsx:117
+#: src/features/console-keys.tsx:109
 #: src/features/ticket-new.tsx:64
 #: src/features/ticket-quick-form.tsx:380
 msgid "New ticket"
@@ -3289,7 +3303,7 @@ msgstr "Next / previous running session"
 msgid "Next / previous session in the list"
 msgstr "Next / previous session in the list"
 
-#: src/features/console-keys.tsx:115
+#: src/features/console-keys.tsx:107
 msgid "Next / previous ticket"
 msgstr "Next / previous ticket"
 
@@ -3752,7 +3766,7 @@ msgstr "Open repository links (key: l)"
 msgid "Open session"
 msgstr "Open session"
 
-#: src/features/session-composer.tsx:369
+#: src/features/session-composer.tsx:350
 #: src/features/session-detail-notices.tsx:71
 #: src/features/session-detail-parts.tsx:134
 msgid "Open settings"
@@ -4040,7 +4054,7 @@ msgstr "Preparing"
 msgid "Preview {label}"
 msgstr "Preview {label}"
 
-#: src/features/console-keys.tsx:123
+#: src/features/console-keys.tsx:115
 msgid "Previous / next image"
 msgstr "Previous / next image"
 
@@ -4102,7 +4116,7 @@ msgstr "Put [{label}] at the caret"
 msgid "Put in input"
 msgstr "Put in input"
 
-#: src/features/console-keys.tsx:100
+#: src/features/console-keys.tsx:92
 msgid "Put the caret in the composer"
 msgstr "Put the caret in the composer"
 
@@ -4189,7 +4203,7 @@ msgstr "Reason"
 msgid "Reasoning effort: {effort}"
 msgstr "Reasoning effort: {effort}"
 
-#: src/features/console-keys.tsx:101
+#: src/features/console-keys.tsx:93
 msgid "Recall the last sent message (when empty)"
 msgstr "Recall the last sent message (when empty)"
 
@@ -4419,7 +4433,7 @@ msgstr "Repo tickets"
 msgid "Repo tickets (t)"
 msgstr "Repo tickets (t)"
 
-#: src/features/console-keys.tsx:93
+#: src/features/console-keys.tsx:85
 msgid "Repo tickets & quick ticket"
 msgstr "Repo tickets & quick ticket"
 
@@ -4557,33 +4571,33 @@ msgstr "Resources"
 
 #: src/features/session-restart.tsx:102
 #: src/features/session-restart.tsx:111
-msgid "Restart"
-msgstr "Restart"
+#~ msgid "Restart"
+#~ msgstr "Restart"
 
 #: src/features/session-restart.tsx:64
 #: src/features/session-restart.tsx:164
-msgid "Restart session"
-msgstr "Restart session"
+#~ msgid "Restart session"
+#~ msgstr "Restart session"
 
 #: src/features/console-keys.tsx:81
-msgid "Restart the agent and resume this conversation"
-msgstr "Restart the agent and resume this conversation"
+#~ msgid "Restart the agent and resume this conversation"
+#~ msgstr "Restart the agent and resume this conversation"
 
 #: src/features/session-restart.tsx:159
 #~ msgid "Restart the agent in this pane (Alt+R or Alt+F5 on web, F5 at the desk)"
 #~ msgstr "Restart the agent in this pane (Alt+R or Alt+F5 on web, F5 at the desk)"
 
 #: src/features/session-restart.tsx:159
-msgid "Restart the agent in this pane (Alt+R or Alt+F5)"
-msgstr "Restart the agent in this pane (Alt+R or Alt+F5)"
+#~ msgid "Restart the agent in this pane (Alt+R or Alt+F5)"
+#~ msgstr "Restart the agent in this pane (Alt+R or Alt+F5)"
 
 #: src/features/session-restart.tsx:81
 #~ msgid "Restart this session's pane on the computer; the agent resumes this conversation (the desk's F5)."
 #~ msgstr "Restart this session's pane on the computer; the agent resumes this conversation (the desk's F5)."
 
 #: src/features/session-restart.tsx:81
-msgid "Restart this session's pane on the computer; the agent resumes this conversation."
-msgstr "Restart this session's pane on the computer; the agent resumes this conversation."
+#~ msgid "Restart this session's pane on the computer; the agent resumes this conversation."
+#~ msgstr "Restart this session's pane on the computer; the agent resumes this conversation."
 
 #: src/features/session-status-text.ts:13
 msgid "restarting"
@@ -5005,7 +5019,7 @@ msgstr "Select repository"
 msgid "Select sample time"
 msgstr "Select sample time"
 
-#: src/features/console-keys.tsx:104
+#: src/features/console-keys.tsx:96
 #: src/features/console-me.tsx:193
 #: src/features/message-composer.tsx:457
 #: src/features/message-composer.tsx:459
@@ -5013,11 +5027,11 @@ msgstr "Select sample time"
 msgid "Send"
 msgstr "Send"
 
-#: src/features/console-keys.tsx:108
+#: src/features/console-keys.tsx:100
 msgid "Send (also on a touch screen, where Enter is a new line)"
 msgstr "Send (also on a touch screen, where Enter is a new line)"
 
-#: src/features/session-composer.tsx:255
+#: src/features/session-composer.tsx:236
 msgid "Send after this turn"
 msgstr "Send after this turn"
 
@@ -5100,7 +5114,7 @@ msgstr "Sensitive tokens were redacted before leaving the host."
 msgid "Sent messages"
 msgstr "Sent messages"
 
-#: src/features/console-keys.tsx:89
+#: src/features/console-keys.tsx:81
 msgid "Sent messages history"
 msgstr "Sent messages history"
 
@@ -5222,7 +5236,7 @@ msgstr "Shared hardlinks; reclaim may be smaller"
 msgid "shipped"
 msgstr "shipped"
 
-#: src/features/console-keys.tsx:266
+#: src/features/console-keys.tsx:258
 msgid "Shortcuts"
 msgstr "Shortcuts"
 
@@ -5321,7 +5335,7 @@ msgstr "Solution doc"
 msgid "Some numbers are missing: {missing}"
 msgstr "Some numbers are missing: {missing}"
 
-#: src/features/session-composer.tsx:353
+#: src/features/session-composer.tsx:334
 #: src/features/session-detail-parts.tsx:118
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "Someone just used the desk; sending in {retryIn}s…"
@@ -5362,7 +5376,7 @@ msgctxt "git"
 msgid "Staged"
 msgstr "Staged"
 
-#: src/features/session-restart.tsx:102
+#: src/features/session-restart.tsx:79
 msgid "Start"
 msgstr "Start"
 
@@ -5370,13 +5384,13 @@ msgstr "Start"
 msgid "Start /new in the current agent"
 msgstr "Start /new in the current agent"
 
-#: src/features/session-restart.tsx:121
+#: src/features/session-restart.tsx:98
 msgid "Start /new in the current agent (Ctrl+N)"
 msgstr "Start /new in the current agent (Ctrl+N)"
 
 #: src/features/console-keys.tsx:77
-msgid "Start a blank agent process in this pane"
-msgstr "Start a blank agent process in this pane"
+#~ msgid "Start a blank agent process in this pane"
+#~ msgstr "Start a blank agent process in this pane"
 
 #: src/features/session-commands.tsx:386
 #: src/features/session-commands.tsx:423
@@ -5391,7 +5405,7 @@ msgstr "start a fresh conversation"
 #~ msgid "Start a new conversation in the current agent without restarting its process. The current conversation stays available in Resume."
 #~ msgstr "Start a new conversation in the current agent without restarting its process. The current conversation stays available in Resume."
 
-#: src/features/session-restart.tsx:78
+#: src/features/session-restart.tsx:58
 msgid "Start a new conversation in the current agent without restarting its process. The current conversation stays available in Switch conversation."
 msgstr "Start a new conversation in the current agent without restarting its process. The current conversation stays available in Switch conversation."
 
@@ -5400,8 +5414,8 @@ msgid "Start agent"
 msgstr "Start agent"
 
 #: src/features/session-restart.tsx:102
-msgid "Start fresh"
-msgstr "Start fresh"
+#~ msgid "Start fresh"
+#~ msgstr "Start fresh"
 
 #: src/features/ticket-manager-panel.tsx:77
 msgid "Start manager session"
@@ -5506,11 +5520,11 @@ msgstr "Summary"
 msgid "Swap used"
 msgstr "Swap used"
 
-#: src/features/session-actions.tsx:105
+#: src/features/session-actions.tsx:104
 msgid "Switch agent"
 msgstr "Switch agent"
 
-#: src/features/session-actions.tsx:83
+#: src/features/session-actions.tsx:82
 #: src/features/session-commands.tsx:189
 msgid "Switch conversation"
 msgstr "Switch conversation"
@@ -5671,7 +5685,7 @@ msgstr "Terminal changed"
 msgid "Terminal hotkeys observed"
 msgstr "Terminal hotkeys observed"
 
-#: src/features/session-actions.tsx:89
+#: src/features/session-actions.tsx:88
 msgid "Terminal keys"
 msgstr "Terminal keys"
 
@@ -5759,8 +5773,8 @@ msgid "The message was pasted, but tmux could not press Enter. Check the termina
 msgstr "The message was pasted, but tmux could not press Enter. Check the terminal input before retrying. Diagnostic ID: {op_id}"
 
 #: src/features/session-restart.tsx:53
-msgid "The pane is restarting; the agent resumes in a moment"
-msgstr "The pane is restarting; the agent resumes in a moment"
+#~ msgid "The pane is restarting; the agent resumes in a moment"
+#~ msgstr "The pane is restarting; the agent resumes in a moment"
 
 #: src/features/session-new-job.tsx:149
 #: src/features/session-new-job.tsx:369
@@ -5975,7 +5989,7 @@ msgstr "Ticket info"
 msgid "Ticket not found on this machine"
 msgstr "Ticket not found on this machine"
 
-#: src/features/console-keys.tsx:113
+#: src/features/console-keys.tsx:105
 msgid "Ticket pages"
 msgstr "Ticket pages"
 
@@ -6239,6 +6253,14 @@ msgctxt "git"
 msgid "Untracked"
 msgstr "Untracked"
 
+#: src/features/session-tags-editor.tsx:276
+msgid "Update failed"
+msgstr "Update failed"
+
+#: src/features/session-tags-editor.tsx:276
+msgid "Update pending"
+msgstr "Update pending"
+
 #: src/features/me-habits.tsx:283
 msgid "Updated"
 msgstr "Updated"
@@ -6361,7 +6383,7 @@ msgstr "VS Code window focused"
 msgid "vscode-links is not installed on the host."
 msgstr "vscode-links is not installed on the host."
 
-#: src/features/session-composer.tsx:256
+#: src/features/session-composer.tsx:237
 #: src/features/session-delivery-options.tsx:30
 #: src/features/session-delivery-options.tsx:72
 msgid "Wait for my confirmation"

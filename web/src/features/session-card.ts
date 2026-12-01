@@ -10,6 +10,9 @@ export type SessionCard = {
   /** the session's current chat: the agent's own session id */
   chat_id?: string
   wd_session?: string
+  /** the agent runs an older program than the installed one; the host
+   * resumes the session once idle (agent_upgrade_restart.go) */
+  upgrade?: AgentUpgrade
   pinned_at?: number
   tags?: string[]
   follow_up?: string
@@ -62,4 +65,11 @@ export type SessionCard = {
   agent_profile?: string
   /** set when this session is a top-level ticket Manager Session (deduped from 会话 list) */
   ticket_id?: string
+}
+
+export type AgentUpgrade = {
+  running?: string
+  installed?: string
+  reason: string
+  failed?: string
 }

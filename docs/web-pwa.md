@@ -160,15 +160,13 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    back to its trigger, which kept Space pressing it), `/` filter,
    `g`+letter section jump; on a session page `Space` puts the caret in the composer
    (`composer-keys.ts`; not while typing, on a button / link, or with a
-   sheet open), `Ctrl/⌘+N` starts `/new` in the current agent and
-   `Ctrl/⌘+Shift+N` starts a blank agent process in the same pane;
-   `Alt+R` restarts the current agent and resumes its conversation without
-   needing Fn on a tablet keyboard (`Alt+F5` also works); browser `F5`
-   still refreshes the page (terminal `F5` restarts the pane).
+   sheet open), `Ctrl/⌘+N` starts `/new` in the current agent. The Web has
+   no restart keys or buttons: the host resumes an idle session whose agent
+   is behind the installed version ([`session-identity.md`](./session-identity.md),
+   7b); browser `F5` refreshes the page (terminal `F5` restarts the pane).
    `c` opens the full 新会话 flow for creating or reusing a worktree,
    and the header's 会话操作 Sheet exposes both same-pane actions on touch
-   screens: 新对话 (`/new`, current agent process), 新进程 (fresh process),
-   and 切换会话 (open a running session or resume archived history; a just-cleared Codex conversation reuses its blank pane); action rows are contiguous, full-width and divider-free, with hover and keyboard focus states. The history view excludes Codex subagents, while a separate task-timeline view shows the current conversation's title changes.
+   screens: 新对话 (`/new`, current agent process) and 切换会话 (open a running session or resume archived history; a just-cleared Codex conversation reuses its blank pane); action rows are contiguous, full-width and divider-free, with hover and keyboard focus states. The history view excludes Codex subagents, while a separate task-timeline view shows the current conversation's title changes.
    `Alt+J/K/L` navigate attention in Web; `Alt+G` / `Alt+X` / `Alt+/` open
    Web search. Every Web key is listed in `console-keys.tsx`, shown by `?`
    or the sidebar's 快捷键 entry. Chrome may keep `Ctrl+N` for a new window
