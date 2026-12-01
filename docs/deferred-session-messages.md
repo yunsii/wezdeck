@@ -50,9 +50,14 @@ changed target becomes `stale`. Desk-input holds honor the returned
 `retry in Ns` deadline; confirmation prompts keep the item queued.
 A release interrupted by a host restart is retried after its claim expires,
 using the same `client_op` against the sent-message outbox.
-After `/new` or `/clear`, the new session shows predecessor items as stale;
-they can be edited into the new composer or removed, but never auto-send
-across the session boundary.
+Open items belong to the WezDeck session ([`session-identity.md`](./session-identity.md)),
+not to the chat that was current when they were queued. After `/new`,
+`/clear` or a fresh restart the host moves them onto the new current chat
+(`deferred_rebind`); a queued item becomes `waiting_review`, so nothing
+auto-sends into a chat that lacks its context, and Send now, edit or cancel
+decides. A pending id resolving to the real one is the same chat: its items
+keep their status. Only an item whose target left the session entirely
+still reads `stale`.
 
 ## Verify And Diagnose
 

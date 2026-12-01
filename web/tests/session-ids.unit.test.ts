@@ -51,6 +51,7 @@ describe('session ids (docs/session-identity.md)', () => {
           { id: 'ed19c73e', reason: 'clear', current: true },
         ],
         outbox: [{ id: 'o1', session_id: 'ed19c73e' }],
+        deferred: [{ id: 'd1', session_id: 'ed19c73e' }],
         focus: { session_id: 'ed19c73e' },
       },
     ) as Record<string, unknown>
@@ -58,6 +59,9 @@ describe('session ids (docs/session-identity.md)', () => {
     expect((detail.outbox as Array<{ session_id: string }>)[0].session_id).toBe(
       S,
     )
+    expect(
+      (detail.deferred as Array<{ session_id: string }>)[0].session_id,
+    ).toBe(S)
     // the local Runtime's focus payload keeps the pane's own agent id
     expect((detail.focus as { session_id: string }).session_id).toBe('ed19c73e')
     expect(sessionIdFor('023a0e62')).toBe(S)

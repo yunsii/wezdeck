@@ -684,11 +684,16 @@ func listSentMessages(args json.RawMessage) (any, error) {
 	items := make([]sentRecord, 0, a.Limit)
 	unsettledCount := 0
 	hasMore := false
+	// a session's history spans its chats (docs/session-identity.md)
+	var chats map[string]bool
+	if a.Scope == "session" && a.Session != "" {
+		chats = sessionChatSet(a.Session)
+	}
 
 	for _, rec := range s.Items {
 		switch a.Scope {
 		case "session":
-			if a.Session != "" && rec.SessionID != a.Session {
+			if a.Session != "" && !chats[rec.SessionID] {
 				continue
 			}
 		case "repo":

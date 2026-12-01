@@ -204,8 +204,9 @@ type chatObservation struct {
 
 type bindOutcome struct {
 	Session string
-	Outcome string // created | appended | renamed | rebound
+	Outcome string // created | appended | renamed | rebound | resumed
 	Reason  string
+	From    string // renamed: the pending id it replaced
 }
 
 // bindChat is the single binding rule (docs/session-identity.md#binding-rule).
@@ -254,6 +255,7 @@ func bindChatLive(s *sessionStore, o chatObservation, now int64, live map[string
 			claimPane(s, ws, o.Pane)
 		}
 		if cur := ws.current(); cur != nil && isPendingSessionID(cur.AgentID) && !isPendingSessionID(o.AgentID) {
+			pendingID := cur.AgentID
 			delete(s.ByAgent, cur.AgentID)
 			if ws.Current == cur.AgentID {
 				ws.Current = o.AgentID
@@ -263,7 +265,7 @@ func bindChatLive(s *sessionStore, o chatObservation, now int64, live map[string
 				cur.Family = o.Family
 			}
 			s.ByAgent[o.AgentID] = ws.ID
-			return bindOutcome{Session: ws.ID, Outcome: "renamed", Reason: "pending_resolved"}
+			return bindOutcome{Session: ws.ID, Outcome: "renamed", Reason: "pending_resolved", From: pendingID}
 		}
 		reason := "new_chat"
 		if cur := ws.current(); cur != nil && o.Family != "" && cur.Family != "" && cur.Family != o.Family {
@@ -472,6 +474,7 @@ func bindLiveChats(obs []chatObservation) *sessionStore {
 	if s, ok := cachedSessionStore(path); ok && s.LegacyImported && s.Version >= sessionStoreVersion && allBound(s, obs) {
 		return s
 	}
+	var moves []chatMove
 	s, err := updateSessionStore(func(s *sessionStore, now int64) bool {
 		changed := false
 		live := make(map[string]bool, len(obs))
@@ -482,6 +485,9 @@ func bindLiveChats(obs []chatObservation) *sessionStore {
 		}
 		for _, o := range obs {
 			res := bindChatLive(s, o, now, live)
+			if move, ok := chatMoveFor(s, res, o.AgentID); ok {
+				moves = append(moves, move)
+			}
 			if res.Outcome != "" {
 				changed = true
 				relayLogf("session_bind", "outcome=%s session=%s chat=%s prev=%s family=%s reason=%s pane=%s",
@@ -496,10 +502,56 @@ func bindLiveChats(obs []chatObservation) *sessionStore {
 	if err != nil {
 		relayLogf("session_store", "outcome=bind_failed err=%q", err)
 	}
+	for _, move := range moves {
+		carryDeferredToChat(move)
+	}
 	if s == nil {
 		s = newSessionStore()
 	}
 	return s
+}
+
+// chatMove: a session's current chat changed; queued messages written to
+// its other chats now belong to the new one (docs/session-identity.md).
+type chatMove struct {
+	Session string
+	To      string
+	From    map[string]bool
+}
+
+func chatMoveFor(s *sessionStore, res bindOutcome, agentID string) (chatMove, bool) {
+	switch res.Outcome {
+	case "appended", "renamed", "resumed":
+	default:
+		return chatMove{}, false
+	}
+	ws := s.Sessions[res.Session]
+	if ws == nil {
+		return chatMove{}, false
+	}
+	from := map[string]bool{}
+	for _, c := range ws.Chats {
+		if c.AgentID != agentID {
+			from[c.AgentID] = true
+		}
+	}
+	if res.From != "" {
+		from[res.From] = true
+	}
+	return chatMove{Session: res.Session, To: agentID, From: from}, len(from) > 0
+}
+
+// sessionChatSet: every chat of the session holding id (the id alone when
+// it belongs to none), for reads that span a session's history.
+func sessionChatSet(id string) map[string]bool {
+	out := map[string]bool{id: true}
+	s := currentSessionStore()
+	if ws := s.Sessions[s.ByAgent[id]]; ws != nil {
+		for _, c := range ws.Chats {
+			out[c.AgentID] = true
+		}
+	}
+	return out
 }
 
 func allBound(s *sessionStore, obs []chatObservation) bool {

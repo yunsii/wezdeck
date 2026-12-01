@@ -150,7 +150,10 @@ func deferredSnapshotForSession(id string) ([]deferredMessage, error) {
 	return out, nil
 }
 
-func deferredSnapshotWithReplaced(id string, previousIDs []string) ([]deferredMessage, error) {
+// sameSession: chats of the session holding id; their open messages are
+// the session's and move to its current chat on the next list poll
+// (carryDeferredToChat), so they never show as stale.
+func deferredSnapshotWithReplaced(id string, previousIDs []string, sameSession map[string]bool) ([]deferredMessage, error) {
 	s, err := readDeferredStore()
 	if err != nil {
 		return nil, err
@@ -162,10 +165,10 @@ func deferredSnapshotWithReplaced(id string, previousIDs []string) ([]deferredMe
 	current := make([]deferredMessage, 0)
 	for _, item := range s.Items {
 		if item.Status == "sent" || item.Status == "canceled" ||
-			(item.SessionID != id && !previous[item.SessionID]) {
+			(item.SessionID != id && !previous[item.SessionID] && !sameSession[item.SessionID]) {
 			continue
 		}
-		if previous[item.SessionID] {
+		if previous[item.SessionID] && !sameSession[item.SessionID] {
 			item.Status = "stale"
 			item.Error = "session was replaced; edit or remove this message"
 		}
@@ -591,5 +594,42 @@ func runDeferredWatcher(ctxDone <-chan struct{}) {
 				processDeferredSession(e)
 			}
 		}
+	}
+}
+
+// carryDeferredToChat moves a session's open deferred messages onto its
+// current chat after /new, /clear, a restart or a pending id resolving: they
+// belong to the session, not to the chat that was current when queued
+// (docs/session-identity.md). A message may depend on the earlier chat's
+// context, so a queued one waits for review instead of sending itself into
+// the new chat (docs/deferred-session-messages.md). A pending id resolving
+// is the same chat: its messages keep their status. A message already
+// releasing stays put.
+func carryDeferredToChat(move chatMove) {
+	moved := 0
+	err := withDeferredStore(func(s *deferredStore) error {
+		for i := range s.Items {
+			item := &s.Items[i]
+			if !move.From[item.SessionID] {
+				continue
+			}
+			switch item.Status {
+			case "queued", "waiting_review", "failed", "stale":
+			default:
+				continue
+			}
+			if item.Status == "queued" && !isPendingSessionID(item.SessionID) {
+				item.Status = "waiting_review"
+			}
+			item.SessionID = move.To
+			item.ArmedAt = 0
+			moved++
+		}
+		return nil
+	})
+	if err != nil {
+		relayLogf("deferred_rebind", "session=%s to=%s err=%q", move.Session, move.To, errText(err))
+	} else if moved > 0 {
+		relayLogf("deferred_rebind", "session=%s to=%s count=%d", move.Session, move.To, moved)
 	}
 }

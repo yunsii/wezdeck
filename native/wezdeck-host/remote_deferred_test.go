@@ -265,7 +265,7 @@ func TestDeferredReplacedSessionRemainsEditable(t *testing.T) {
 	if len(ids) != 1 || ids[0] != "old" {
 		t.Fatalf("replacement chain lost: %v", ids)
 	}
-	items, err := deferredSnapshotWithReplaced("new", ids)
+	items, err := deferredSnapshotWithReplaced("new", ids, map[string]bool{"new": true})
 	if err != nil || len(items) != 1 || items[0].Status != "stale" || items[0].Text != "continue" {
 		t.Fatalf("old deferred message not visible for editing: items=%+v err=%v", items, err)
 	}

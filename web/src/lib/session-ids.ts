@@ -93,6 +93,7 @@ export function mapSessionIds(
         else r.replaced_by = next
       }
       mapRecordSessionIds(r.outbox)
+      mapRecordSessionIds(r.deferred)
       return r
     }
     case 'sent.list':
