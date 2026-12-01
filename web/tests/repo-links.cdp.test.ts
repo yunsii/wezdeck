@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/repo-links.tsx
 // covers: web/src/features/repo-section-header.tsx
 // covers: web/src/features/repo-links-model.ts

@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/session-send.ts web/src/features/chat-pending.tsx web/src/features/chat-thread.tsx
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs'

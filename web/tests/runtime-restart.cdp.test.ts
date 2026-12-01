@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/runtime-restart.ts web/src/features/console-data.tsx
 // covers: web/src/features/console-shell.tsx
 import { chromium } from '@playwright/test'

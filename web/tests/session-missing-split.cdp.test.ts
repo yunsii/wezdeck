@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/console-sessions.tsx web/src/features/session-split.tsx
 // covers: web/src/features/session-missing-leave.ts
 // covers: web/src/features/session-delete-state.ts web/src/lib/last-opened.tsx

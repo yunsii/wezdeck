@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/lib/local-events.ts web/src/lib/client-trace.ts
 // covers: web/src/lib/runtime-client.ts
 import { chromium } from '@playwright/test'

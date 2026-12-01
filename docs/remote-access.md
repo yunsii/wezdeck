@@ -402,10 +402,10 @@ writing `.vite-temp`.
 `scripts/dev/web-affected-tests.sh [--run] [--all] [--base REF] [FILE...]`
 plans `go test` (Go sources changed), `vitest related` (the web files' import
 graph) and the cdp files whose `// covers:` globs match. Browser tests guard
-the hard cases only: 21 files carry `// tier: core` (lifecycle, scroll
-follow, pairing, optimistic writes, flash-free layout, the PWA shell, the
-composer) and are the full gate; the rest are single-page scenarios a change
-selects through `covers`. A shared file (`SHARED`) or an unmapped source adds
+the hard cases only: every file declares `// tier: core` (lifecycle, scroll
+follow, pairing, optimistic writes, flash-free layout, PWA shell, composer —
+the full gate, at most 24 files, budget 3–5 min) or `// tier: scenario` (a
+change selects it through `covers`); `cdp-conventions.unit.test.ts` holds it. A shared file (`SHARED`) or an unmapped source adds
 the core tier, not every file (`--all` for that). `--run` hands the cdp files
 to `scripts/dev/web-cdp-parallel.sh [-j N] [--all] [FILE...]`: N isolated
 stacks (own port, state dir and Durable Object state; one `vite build`),

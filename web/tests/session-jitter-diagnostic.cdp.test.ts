@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/chat-thread.tsx web/src/features/chat-progressive.ts web/src/styles/chat.css
 // Optional real-transcript regression: WEZDECK_JITTER_IDS=id1,id2 on a
 // throwaway remote-test-stack.sh instance, with both sessions marked idle.

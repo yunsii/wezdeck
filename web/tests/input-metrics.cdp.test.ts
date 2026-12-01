@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/lib/input-provenance.ts web/src/lib/web-input-metrics.ts
 // covers: web/src/features/message-composer.tsx web/src/features/me-input-metrics.tsx
 // covers: native/wezdeck-host/web_input_metrics.go

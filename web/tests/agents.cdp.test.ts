@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/me-agents.tsx
 // covers: web/src/features/me-agent-detail.tsx
 // covers: web/src/features/agent-profiles.ts

@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/session-statusbar.tsx web/src/features/session-usage.tsx
 // covers: web/src/features/session-header.tsx web/src/features/console-sessions.tsx
 // covers: web/src/features/session-worktree-manager.tsx

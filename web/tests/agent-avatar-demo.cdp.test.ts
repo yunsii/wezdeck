@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/console-interactions-avatar.tsx
 // covers: web/src/features/console-interactions-chrome.tsx
 import { chromium } from '@playwright/test'

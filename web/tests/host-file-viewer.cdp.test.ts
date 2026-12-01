@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/host-file-sheet.tsx web/src/features/host-file-body.tsx
 // covers: web/src/features/host-file-context.tsx web/src/features/mermaid-block.tsx
 // covers: web/src/features/chat-markdown.tsx web/src/features/doc-code-block.tsx

@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/host-resource-alert.tsx web/src/features/host-resources.tsx web/src/features/host-resource-queries.ts web/src/features/wsl-process-load.tsx web/src/features/wsl-resource-trend.tsx web/src/features/console-shell.tsx
 // covers: web/src/lib/resource-alerts.ts native/wezdeck-host/resource_push.go native/wezdeck-host/host_resources.go native/wezdeck-host/host_resource_history.go
 // covers: web/src/styles/deck.css

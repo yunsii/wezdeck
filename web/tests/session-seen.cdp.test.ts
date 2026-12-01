@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/session-clear.tsx web/src/features/session-while-shown.ts
 // covers: native/wezdeck-host/remote_clear.go
 import { execFileSync } from 'node:child_process'

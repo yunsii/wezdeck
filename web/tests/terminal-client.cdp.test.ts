@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/me-terminal.tsx web/src/lib/terminal-client.ts
 import { chromium } from '@playwright/test'
 import { expect, it } from 'vitest'

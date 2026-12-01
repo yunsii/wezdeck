@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/resource-alert-demo.tsx web/src/features/resource-alert-preview.tsx
 // covers: web/src/features/host-resource-alert.tsx web/src/features/console-shell.tsx
 // covers: web/src/components/deck/global-banner.tsx web/src/components/deck/dock.tsx

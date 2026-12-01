@@ -29,6 +29,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 JOBS="${WEZDECK_CDP_JOBS:-4}"
 KEEP=0
 ALL=0
+CORE_GATE=0
 files=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -45,6 +46,7 @@ if ((${#files[@]} == 0)); then
     mapfile -t files < <(cd "$REPO/web" && printf '%s\n' tests/*.cdp.test.ts)
   else
     mapfile -t files < <(cd "$REPO/web" && grep -l '^// tier: core' tests/*.cdp.test.ts)
+    CORE_GATE=1
   fi
 fi
 ((JOBS < 1)) && JOBS=1
@@ -242,9 +244,10 @@ if ((${#flapped[@]})); then
   ) >"$OUT/shard-retry.log" 2>&1 || true
 fi
 
-python3 - "$OUT" "$DURATIONS" "$JOBS" "$((SECONDS - T0))" <<'PY' || status=$?
+python3 - "$OUT" "$DURATIONS" "$JOBS" "$((SECONDS - T0))" "$CORE_GATE" <<'PY' || status=$?
 import glob, json, os, sys
 out, table, jobs, wall = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
+core_gate = sys.argv[5] == '1'
 results, shards = {}, []
 def load(path):
     try:
@@ -298,6 +301,13 @@ for f in failed:
         print(f"  FAIL {f['file']} > {t}")
 for i in missing:
     print(f"  shard {i} ran no test file — see {out}/shard-{i}.log")
+# the full gate's budget is 3-5 min (tests/cdp-conventions.unit.test.ts caps
+# the core tier's size): say so when it is spent, before it creeps back to 10
+if core_gate and wall > 300:
+    slow = sorted(((durations.get(n, 0), n) for n in results), reverse=True)[:5]
+    print(f"  OVER BUDGET: core gate took {wall}s (> 300s). Slowest: " +
+          ", ".join(f"{n} {round(ms / 1000)}s" for ms, n in slow) +
+          " — move a case to scenario or split the file")
 sys.exit(1 if failed or missing else 0)
 PY
 exit "${status:-0}"

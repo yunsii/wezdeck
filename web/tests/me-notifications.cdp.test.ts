@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/me-notifications.tsx web/src/lib/push-client.ts
 // covers: web/src/relay/relay-fetch.ts web/src/relay/host-push.ts
 import { chromium } from '@playwright/test'

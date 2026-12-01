@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/console-interactions*
 // covers: web/src/features/prompt-action-state.tsx
 // covers: web/src/features/session-permission.tsx

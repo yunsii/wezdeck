@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/session-git.tsx
 // covers: web/src/components/deck/session-tags.tsx
 import { chromium } from '@playwright/test'

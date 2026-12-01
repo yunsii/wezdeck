@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/tickets-view.tsx web/src/features/ticket-keys.tsx
 // covers: web/src/features/ticket-autosync.ts web/src/features/ticket-header.tsx
 // covers: web/src/features/ticket-info.tsx web/src/features/ticket-runs.tsx

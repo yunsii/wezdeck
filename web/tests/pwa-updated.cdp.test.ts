@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/pwa-boot.tsx web/src/lib/host-diag.ts
 import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'

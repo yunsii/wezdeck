@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/session-skills.tsx
 // covers: web/src/features/composer-complete.tsx web/src/features/composer-picker.tsx
 // covers: web/src/features/skill-complete.ts

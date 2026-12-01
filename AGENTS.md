@@ -64,7 +64,14 @@ One line per topic: the trigger words, then the doc. Details live in the doc.
   [`docs/reminders.md`](docs/reminders.md).
 - Phone / Android via OpenClaw, Termux → [`docs/mobile-access.md`](docs/mobile-access.md).
 - Web console PWA (service worker, layouts, navigation, Web Push, theme variables) →
-  [`docs/web-pwa.md`](docs/web-pwa.md); motion spec + optimistic-write policy
+  [`docs/web-pwa.md`](docs/web-pwa.md); design system (role radii
+  `rounded-control` / `card` / `panel` / `sheet`, square docks `Dock` /
+  `GlobalBanner`, `Surface` / `ListGroup` — reuse, do not hand-roll) →
+  [`#visual-language-2026-11-22-revised`](docs/web-pwa.md#visual-language-2026-11-22-revised);
+  browser (cdp) tests guard hard cases only — `// tier: core` gate ~2–3 min
+  via `scripts/dev/web-cdp-parallel.sh`, scenarios picked per change by
+  `web-affected-tests.sh`; `hydrated(page)` before typing →
+  [`docs/remote-access.md#testing-locally`](docs/remote-access.md#testing-locally); motion spec + optimistic-write policy
   (tokens, `.list-row`, sticky prompt, split switches, optimistic writes /
   rollback) → [`docs/web-motion.md`](docs/web-motion.md).
 - Web input source counts (typing, paste, devices) → [`docs/web-input-metrics.md`](docs/web-input-metrics.md).

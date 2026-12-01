@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/copy-reference.tsx web/src/lib/clipboard.ts
 // covers: native/wezdeck-host/remote_reference.go
 import { execFileSync } from 'node:child_process'

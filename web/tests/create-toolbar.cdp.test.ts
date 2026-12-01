@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/session-new.tsx web/src/features/ticket-new.tsx
 // covers: web/src/features/session-list.tsx web/src/features/ticket-search.tsx
 import { execFileSync } from 'node:child_process'

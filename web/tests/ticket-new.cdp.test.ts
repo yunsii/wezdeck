@@ -1,3 +1,4 @@
+// tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/ticket-new.tsx web/src/features/ticket-keys.tsx
 // covers: web/src/features/console-jump-keys.ts
 // covers: native/wezdeck-host/ticket_new.go
