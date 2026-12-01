@@ -57,7 +57,8 @@ mkdir -p "$OUT" "$(dirname "$DURATIONS")"
 T0=$SECONDS
 say() { printf '[%3ds] %s\n' $((SECONDS - T0)) "$*"; }
 
-# A port for one stack, held for the whole run by a lock file: runs side by
+# A port for one stack, in 4100-4990 (copies of this script from before the
+# locks probe 3100-3990 and ignore them), held for the whole run by a lock file: runs side by
 # side (another session, the release's async verify) probed the same free
 # port before either bound it, and one shard then tested the other's build
 # (2026-12-01). The lock fd stays open in this shell (and the stack's
@@ -71,7 +72,7 @@ mkdir -p "$LOCKS"
 port=''
 free_port() {
   local p fd
-  for ((p = 3100; p < 3990; p += 10)); do
+  for ((p = 4100; p < 4990; p += 10)); do
     exec {fd}>"$LOCKS/$p.lock"
     if ! flock -n "$fd"; then
       exec {fd}>&-
@@ -85,7 +86,7 @@ free_port() {
     port="$p"
     return 0
   done
-  echo "no free port in 3100-3990" >&2
+  echo "no free port in 4100-4990" >&2
   return 1
 }
 
@@ -147,6 +148,23 @@ for ((i = 1; i < JOBS; i++)); do
     cat "$OUT/stack-$i.log" >&2
     exit 1
   }
+done
+# each stack must serve this checkout's build: a script or stack that takes
+# ports without the locks (an old copy, a hand-started stack) can still win
+# a port between our probe and our bind — then our tests would run against
+# its build and relay. Restart such a stack once on another port.
+want="$("$REPO/scripts/dev/source-fingerprint.sh" web)"
+served_id() { curl -sf -m 2 "http://127.0.0.1:$1/build.json" 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin).get("buildId",""))' 2>/dev/null || true; }
+for ((i = 0; i < JOBS; i++)); do
+  got="$(served_id "${ports[$i]}")"
+  [[ "$got" == "$want" ]] && continue
+  say "stack $i on :${ports[$i]} serves ${got:-nothing}, not $want (port taken by another stack); moving it"
+  stack "$i" stop >/dev/null 2>&1 || true
+  free_port
+  ports[i]="$port"
+  stack "$i" start >"$OUT/stack-$i.log" 2>&1 || { keep_logs "$i"; cat "$OUT/stack-$i.log" >&2; exit 1; }
+  got="$(served_id "${ports[$i]}")"
+  [[ "$got" == "$want" ]] || { echo "stack $i on :${ports[$i]} still serves ${got:-nothing}" >&2; exit 1; }
 done
 say "$JOBS stacks up: ${ports[*]}"
 
