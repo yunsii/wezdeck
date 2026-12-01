@@ -503,17 +503,13 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 	for _, c := range cards {
 		listed[c.ID] = true
 	}
-	pins := sessionPinsForList(nil)
-	annotations := sessionAnnotationsForList(nil)
-	if carryClearedSavedState(recent, listed, pins, annotations) {
-		pins = sessionPinsForList(nil)
-		annotations = sessionAnnotationsForList(nil)
-	}
+	// Bind live chats to WezDeck sessions first: pins and annotations live
+	// on sessions and are read through each session's current chat.
+	store := bindListedChats(cards, entries)
+	pins, annotations := storePins(store), storeAnnotations(store)
 	cards = appendSavedHistory(cards, pins, annotations, recent, listed, closed, aliases)
+	fillWDSessions(cards, store)
 	redirects := sessionRedirectsFromSnap(recent, entries, paneSnap, listed)
-	pins = resolvePendingSessionPins(pins, redirects)
-	annotations = sessionAnnotationsForList(redirects)
-	bindListedChats(cards, entries, recent, pins, annotations)
 	for i := range cards {
 		cards[i].PinnedAt = pins[cards[i].ID]
 		cards[i].Tags = annotations[cards[i].ID].Tags
@@ -551,6 +547,7 @@ func sessionDetailFor(args json.RawMessage, includeArchived bool) (any, error) {
 
 func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing *rpcTiming) (any, error) {
 	var a sessionArgs
+	args = resolveWDSessionArgs(args)
 	if json.Unmarshal(args, &a) != nil || !sessionIDPattern.MatchString(a.ID) {
 		return nil, errors.New("invalid session id")
 	}
@@ -582,6 +579,14 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 	readOnly := false
 	if !ok {
 		e, path, agent, cwd = savedHistoryDetail(a.ID, recent)
+		readOnly = path != ""
+	}
+	if !ok && !readOnly && a.Chat == a.ID && isEarlierChat(a.ID) {
+		// an earlier chat of a WezDeck session, asked for by name
+		var r recentEntry
+		r, path, agent, cwd = savedSessionTranscript(a.ID, recent)
+		e = r.attentionEntry.asReadOnly()
+		e.TmuxPane = ""
 		readOnly = path != ""
 	}
 	if !ok && !readOnly {
@@ -700,6 +705,9 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 		}
 	}
 	out["reference"] = sessionReferenceWithCwd(e, path, agent, cwd)
+	if sid, chats := sessionChatsReply(a.ID); sid != "" {
+		out["wd_session"], out["chats"] = sid, chats
+	}
 	if readOnly {
 		out["read_only"] = true
 		if p := paneSnap[e.TmuxSocket+"|"+e.TmuxPane]; agent == "codex" && canRecoverCodex(e, p) {

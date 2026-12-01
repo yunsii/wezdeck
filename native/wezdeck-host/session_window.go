@@ -17,7 +17,10 @@ package main
 // message, so the page merges by index (lib/session-cache.ts).
 
 type sessionArgs struct {
-	ID          string `json:"id"`
+	ID string `json:"id"`
+	// Chat: an earlier chat of the WezDeck session named by ID
+	// (docs/session-identity.md); read-only history.
+	Chat        string `json:"chat"`
 	Limit       int    `json:"limit"`
 	Since       *int   `json:"since"`
 	Before      *int   `json:"before"`

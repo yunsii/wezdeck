@@ -1,8 +1,10 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -26,30 +28,109 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
-func TestSessionPinsPersistAndOnlyMigratePendingIDs(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "session-pins.json")
+// useTempSessionStore gives a test its own sessions file and an empty
+// attention fixture, so the first-run migration reads nothing real.
+func useTempSessionStore(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	path := filepath.Join(dir, "sessions.json")
+	t.Setenv("WEZDECK_SESSIONS_FILE", path)
+	t.Setenv("WEZDECK_SESSION_PINS", filepath.Join(dir, "pins.json"))
+	t.Setenv("WEZDECK_SESSION_ANNOTATIONS", filepath.Join(dir, "annotations.json"))
+	if os.Getenv("WEZDECK_ATTENTION_FILE") == "" {
+		attention := filepath.Join(dir, "attention.json")
+		if err := os.WriteFile(attention, []byte("{}"), 0600); err != nil {
+			t.Fatal(err)
+		}
+		t.Setenv("WEZDECK_ATTENTION_FILE", attention)
+		t.Setenv("WEZDECK_SESSIONS_FILE", path)
+	}
+	return path
+}
+
+func TestSessionPinsLiveOnTheSession(t *testing.T) {
+	useTempSessionStore(t)
 	pending := "pending-00000000-0000-4000-8000-000000000001"
-	at, err := setSessionPin(path, pending, true)
+	bindLiveChats([]chatObservation{{AgentID: pending, Pane: paneA, Worktree: "/wt/a"}})
+	at, err := setSessionPin(pending, true)
 	if err != nil || at <= 0 {
 		t.Fatalf("pin: at=%d err=%v", at, err)
 	}
-	retry, err := setSessionPin(path, pending, true)
-	if err != nil || retry != at {
+	if retry, err := setSessionPin(pending, true); err != nil || retry != at {
 		t.Fatalf("repeated pin: at=%d err=%v", retry, err)
 	}
-	redirects := []sessionRedirect{
-		{From: pending, To: "real"},
-		{From: "real", To: "fresh"},
+	bindLiveChats([]chatObservation{{AgentID: "real", Pane: paneA, Worktree: "/wt/a"}})
+	if pins := storePins(currentSessionStore()); len(pins) != 1 || pins["real"] != at {
+		t.Fatalf("pending resolved: %v", pins)
 	}
-	pins, err := loadSessionPinsForList(path, redirects)
-	if err != nil || len(pins) != 1 || pins["real"] != at {
-		t.Fatalf("migration: pins=%v err=%v", pins, err)
-	}
-	if _, err := setSessionPin(path, "real", false); err != nil {
+	if _, err := setSessionPin("real", false); err != nil {
 		t.Fatal(err)
 	}
-	pins, err = loadSessionPinsForList(path, redirects)
-	if err != nil || len(pins) != 1 || pins["real"] != 0 {
-		t.Fatalf("unpin: pins=%v err=%v", pins, err)
+	// The unpin leaves a history marker so an archived session stays listed.
+	if pins := storePins(currentSessionStore()); len(pins) != 1 || pins["real"] != 0 {
+		t.Fatalf("unpin: %v", pins)
+	}
+}
+
+// The legacy files are folded in once, onto the session holding each id,
+// and left in place for a rollback.
+func TestLegacySavedStateImport(t *testing.T) {
+	path := useTempSessionStore(t)
+	writeJSON := func(env string, v any) {
+		t.Helper()
+		body, _ := json.Marshal(v)
+		if err := os.WriteFile(os.Getenv(env), body, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeJSON("WEZDECK_SESSION_PINS", map[string]int64{"023a0e62": 1796096568951, "unpinned": 0})
+	writeJSON("WEZDECK_SESSION_ANNOTATIONS", map[string]sessionAnnotation{"tagged": {Tags: []string{"fe1"}}})
+	attention := os.Getenv("WEZDECK_ATTENTION_FILE")
+	if err := os.WriteFile(attention, []byte(`{"entries":{},"recent":[{"session_id":"023a0e62","tmux_pane":"%73","archived_ts":1,"cleared_to":"ed19c73e"}]}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	s := currentSessionStore()
+	if !s.LegacyImported {
+		t.Fatal("not imported")
+	}
+	pins := storePins(s)
+	if pins["ed19c73e"] != 1796096568951 || pins["unpinned"] != 0 || len(pins) != 2 {
+		t.Fatalf("pins %v", pins)
+	}
+	if a := storeAnnotations(s); len(a["tagged"].Tags) != 1 {
+		t.Fatalf("annotations %v", a)
+	}
+	if _, err := os.Stat(os.Getenv("WEZDECK_SESSION_PINS")); err != nil {
+		t.Fatalf("legacy pins removed: %v", err)
+	}
+	// A second load does not import again.
+	if _, err := os.Stat(path); err != nil {
+		t.Fatal(err)
+	}
+	writeJSON("WEZDECK_SESSION_PINS", map[string]int64{"other": 5})
+	sessionStoreCache.store = nil
+	if pins := storePins(currentSessionStore()); pins["other"] != 0 || len(pins) != 2 {
+		t.Fatalf("imported twice: %v", pins)
+	}
+}
+
+// Every RPC takes a WezDeck session id where it takes an agent id.
+func TestResolveWDSessionArgs(t *testing.T) {
+	useTempSessionStore(t)
+	bindLiveChats([]chatObservation{{AgentID: "c1", Pane: paneA, Worktree: "/wt/a"}})
+	bindLiveChats([]chatObservation{{AgentID: "c2", Prev: "c1", Pane: paneA, Worktree: "/wt/a"}})
+	sid := currentSessionStore().ByAgent["c2"]
+	cases := map[string]string{
+		`{"id":"` + sid + `","text":"hi"}`:      `"id":"c2"`,
+		`{"session_id":"` + sid + `"}`:          `"session_id":"c2"`,
+		`{"id":"` + sid + `","chat":"c1"}`:      `"id":"c1"`,
+		`{"id":"` + sid + `","chat":"foreign"}`: `"id":"c2"`,
+		`{"id":"c1"}`:                           `"id":"c1"`,
+		`{"id":"s_unknown"}`:                    `"id":"s_unknown"`,
+	}
+	for in, want := range cases {
+		if out := string(resolveWDSessionArgs(json.RawMessage(in))); !strings.Contains(out, want) {
+			t.Fatalf("%s → %s, want %s", in, out, want)
+		}
 	}
 }

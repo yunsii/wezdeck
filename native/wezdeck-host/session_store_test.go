@@ -1,8 +1,9 @@
 package main
 
 import (
-	"path/filepath"
+	"os"
 	"testing"
+	"time"
 )
 
 var paneA = wdPane{Socket: "/tmp/tmux-1000/default", TmuxSession: "wt_a", Pane: "%73"}
@@ -85,7 +86,7 @@ func TestMigrateSessionStoreFromAttention(t *testing.T) {
 		{attentionEntry: attentionEntry{SessionID: "to-pending", TmuxPane: "%11"}, ArchivedTS: 60,
 			ClearedTo: "pending-00000000-0000-4000-8000-000000000001"},
 	}
-	s := migrateSessionStore(recent, map[string]bool{"023a0e62": true, "pinned-history": true}, 200)
+	s := migrateSessionStore(recent, 200)
 	sid := s.ByAgent["023a0e62"]
 	if sid == "" || s.ByAgent["ed19c73e"] != sid {
 		t.Fatalf("cleared chain not one session: %v", s.ByAgent)
@@ -99,10 +100,6 @@ func TestMigrateSessionStoreFromAttention(t *testing.T) {
 	if _, ok := s.ByAgent["pending-00000000-0000-4000-8000-000000000001"]; ok {
 		t.Fatal("pending target migrated")
 	}
-	h := s.Sessions[s.ByAgent["pinned-history"]]
-	if h == nil || h.ArchivedAt != 200 {
-		t.Fatalf("saved history: %+v", h)
-	}
 	// Live binding after migration: ed19c73e in %73 is already bound.
 	if res := bindChat(s, chatObservation{AgentID: "ed19c73e", Family: "claude", Prev: "023a0e62", Pane: paneA}, 300); res.Session != sid || res.Outcome != "" {
 		t.Fatalf("live bind after migration: %+v", res)
@@ -110,21 +107,27 @@ func TestMigrateSessionStoreFromAttention(t *testing.T) {
 }
 
 func TestBindLiveChatsPersistsOnlyOnChange(t *testing.T) {
-	t.Setenv("WEZDECK_SESSIONS_FILE", filepath.Join(t.TempDir(), "sessions.json"))
+	path := useTempSessionStore(t)
 	obs := []chatObservation{{AgentID: "c1", Family: "claude", Pane: paneA, Worktree: "/wt/a"}}
-	none := func() map[string]bool { return nil }
-	ids := bindLiveChats(obs, nil, none)
-	if ids["c1"] == "" {
+	sid := bindLiveChats(obs).ByAgent["c1"]
+	if sid == "" {
 		t.Fatal("not bound")
 	}
-	s, _ := cachedSessionStore(sessionStorePath())
-	before := sessionStoreCache.mtime
-	if again := bindLiveChats(obs, nil, none); again["c1"] != ids["c1"] || sessionStoreCache.mtime != before || s == nil {
-		t.Fatalf("unchanged poll rewrote or rebound: %v", again)
+	stat := func() string {
+		info, err := os.Stat(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return info.ModTime().String()
+	}
+	before := stat()
+	time.Sleep(20 * time.Millisecond)
+	if again := bindLiveChats(obs); again.ByAgent["c1"] != sid || stat() != before {
+		t.Fatal("unchanged poll rewrote or rebound")
 	}
 	obs = append(obs, chatObservation{AgentID: "c2", Prev: "c1", Pane: paneA, Worktree: "/wt/a"})
-	if got := bindLiveChats(obs, nil, none); got["c2"] != ids["c1"] {
-		t.Fatalf("/new left the session: %v", got)
+	if got := bindLiveChats(obs); got.ByAgent["c2"] != sid {
+		t.Fatalf("/new left the session: %v", got.ByAgent)
 	}
 }
 

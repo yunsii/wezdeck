@@ -42,14 +42,6 @@ func readSessionAnnotations(path string) (map[string]sessionAnnotation, error) {
 	return annotations, nil
 }
 
-func saveSessionAnnotations(path string, annotations map[string]sessionAnnotation) error {
-	body, err := json.Marshal(annotations)
-	if err != nil {
-		return err
-	}
-	return writePrivateFile(path, append(body, '\n'))
-}
-
 func normalizeSessionTags(tags []string) ([]string, error) {
 	seen := map[string]bool{}
 	out := make([]string, 0, len(tags))
@@ -73,82 +65,6 @@ func normalizeSessionTags(tags []string) ([]string, error) {
 		return nil, fmt.Errorf("session.tags.update: at most %d tags", maxSessionTags)
 	}
 	return out, nil
-}
-
-func sessionAnnotationsForList(redirects []sessionRedirect) map[string]sessionAnnotation {
-	annotations, err := loadSessionAnnotationsForList(sessionAnnotationsPath(), redirects)
-	if err != nil {
-		relayLogf("session_annotation", "outcome=read_failed err=%q", err)
-		return map[string]sessionAnnotation{}
-	}
-	return annotations
-}
-
-func moveSessionAnnotation(annotations map[string]sessionAnnotation, from, to string) bool {
-	value, ok := annotations[from]
-	if !ok || from == to || !sessionIDPattern.MatchString(to) {
-		return false
-	}
-	if _, exists := annotations[to]; !exists {
-		annotations[to] = value
-	}
-	delete(annotations, from)
-	return true
-}
-
-func loadSessionAnnotationsForList(path string, redirects []sessionRedirect) (map[string]sessionAnnotation, error) {
-	needsMigration := false
-	for _, redirect := range redirects {
-		if pendingPinRedirect(redirect) {
-			needsMigration = true
-			break
-		}
-	}
-	if !needsMigration {
-		return readSessionAnnotations(path)
-	}
-	unlock, err := lockPrivateStateFile(path)
-	if err != nil {
-		return nil, err
-	}
-	defer unlock()
-	annotations, err := readSessionAnnotations(path)
-	if err != nil {
-		return nil, err
-	}
-	changed := false
-	for _, redirect := range redirects {
-		if pendingPinRedirect(redirect) && moveSessionAnnotation(annotations, redirect.From, redirect.To) {
-			changed = true
-		}
-	}
-	if changed {
-		err = saveSessionAnnotations(path, annotations)
-	}
-	return annotations, err
-}
-
-func carrySessionAnnotation(from, to, reason string) {
-	path := sessionAnnotationsPath()
-	unlock, err := lockPrivateStateFile(path)
-	if err != nil {
-		relayLogf("session_annotation", "outcome=carry_failed reason=%s err=%q", reason, err)
-		return
-	}
-	defer unlock()
-	annotations, err := readSessionAnnotations(path)
-	if err != nil {
-		relayLogf("session_annotation", "outcome=carry_failed reason=%s err=%q", reason, err)
-		return
-	}
-	if !moveSessionAnnotation(annotations, from, to) {
-		return
-	}
-	if err := saveSessionAnnotations(path, annotations); err != nil {
-		relayLogf("session_annotation", "outcome=carry_failed reason=%s err=%q", reason, err)
-		return
-	}
-	relayLogf("session_annotation", "outcome=carried reason=%s from=%s to=%s", reason, from, to)
 }
 
 func writeSessionTags(args json.RawMessage) (any, error) {
@@ -192,16 +108,9 @@ func writeSessionAnnotation(id string, update func(*sessionAnnotation), event st
 	if err != nil {
 		return nil, err
 	}
-	result := list.(map[string]any)
-	for _, redirect := range result["redirects"].([]sessionRedirect) {
-		if redirect.From == id && pendingPinRedirect(redirect) {
-			id = redirect.To
-			break
-		}
-	}
-	for _, card := range result["sessions"].([]sessionCard) {
+	for _, card := range list.(map[string]any)["sessions"].([]sessionCard) {
 		if card.ID == id && card.TicketID == "" {
-			value, err := updateSessionAnnotationAt(sessionAnnotationsPath(), id, update)
+			value, err := updateSessionAnnotation(id, update)
 			if err != nil {
 				return nil, err
 			}
@@ -212,22 +121,16 @@ func writeSessionAnnotation(id string, update func(*sessionAnnotation), event st
 	return nil, errors.New("session annotation: session is no longer in the list")
 }
 
-func updateSessionAnnotationAt(path, id string, update func(*sessionAnnotation)) (sessionAnnotation, error) {
-	unlock, err := lockPrivateStateFile(path)
-	if err != nil {
-		return sessionAnnotation{}, err
-	}
-	defer unlock()
-	stored, err := readSessionAnnotations(path)
-	if err != nil {
-		return sessionAnnotation{}, err
-	}
-	value := stored[id]
-	update(&value)
-	if len(value.Tags) == 0 && value.FollowUp == "" {
-		delete(stored, id)
-	} else {
-		stored[id] = value
-	}
-	return value, saveSessionAnnotations(path, stored)
+// updateSessionAnnotation edits the tags / note of the session holding chat
+// id (session_store.go).
+func updateSessionAnnotation(id string, update func(*sessionAnnotation)) (sessionAnnotation, error) {
+	var value sessionAnnotation
+	_, err := updateSessionStore(func(s *sessionStore, now int64) bool {
+		ws := sessionForAgent(s, id, now)
+		value = sessionAnnotation{Tags: ws.Tags, FollowUp: ws.FollowUp}
+		update(&value)
+		ws.Tags, ws.FollowUp = value.Tags, value.FollowUp
+		return true
+	})
+	return value, err
 }

@@ -465,6 +465,7 @@ func firstTiming(list []*rpcTiming) *rpcTiming {
 
 func readRPC(action string, args json.RawMessage, timingOpt ...*rpcTiming) (any, bool, error) {
 	timing := firstTiming(timingOpt)
+	args = resolveWDSessionArgs(args)
 	var result any
 	var err error
 	switch action {

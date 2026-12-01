@@ -93,10 +93,6 @@ func restartSession(args json.RawMessage) (any, error) {
 	}
 	reply := map[string]any{"v": 1, "ok": true, "id": a.ID, "fresh": a.Fresh}
 	if id := result["session_id"]; id != "" {
-		if a.Fresh {
-			carrySessionPin(a.ID, id, "restart")
-			carrySessionAnnotation(a.ID, id, "restart")
-		}
 		reply["session_id"] = id
 	}
 	return reply, nil

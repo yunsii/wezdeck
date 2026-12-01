@@ -82,10 +82,11 @@ echo outcome=respawned
 	}
 }
 
-func TestFreshRestartCarriesPinThroughPendingID(t *testing.T) {
+// A fresh restart is the next chat of the same session: the pin stays on
+// the session through the pending id and the first prompt's real id.
+func TestFreshRestartKeepsPinOnSession(t *testing.T) {
 	dir, _, _, _ := restartFixture(t)
-	path := filepath.Join(dir, "session-pins.json")
-	t.Setenv("WEZDECK_SESSION_PINS", path)
+	useTempSessionStore(t)
 	stub := filepath.Join(dir, "restart-stub")
 	const pending = "pending-11111111-2222-3333-4444-555555555555"
 	writeStub := func(body string) {
@@ -95,7 +96,8 @@ func TestFreshRestartCarriesPinThroughPendingID(t *testing.T) {
 		}
 	}
 	t.Setenv("WEZDECK_SESSION_RESTART_CMD", stub)
-	at, err := setSessionPin(path, "s1", true)
+	bindLiveChats([]chatObservation{{AgentID: "s1", Pane: paneA, Worktree: "/wt/a"}})
+	at, err := setSessionPin("s1", true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -104,21 +106,20 @@ func TestFreshRestartCarriesPinThroughPendingID(t *testing.T) {
 	if _, err := restartSession(fresh); err == nil {
 		t.Fatal("expected failed restart")
 	}
-	pins, err := readSessionPins(path)
-	if err != nil || len(pins) != 1 || pins["s1"] != at {
-		t.Fatalf("failed restart changed pin: %v (%v)", pins, err)
+	if pins := storePins(currentSessionStore()); len(pins) != 1 || pins["s1"] != at {
+		t.Fatalf("failed restart changed pin: %v", pins)
 	}
 	writeStub("echo outcome=respawned; echo session_id=" + pending)
 	if _, err := restartSession(fresh); err != nil {
 		t.Fatal(err)
 	}
-	pins, err = readSessionPins(path)
-	if err != nil || len(pins) != 1 || pins[pending] != at {
-		t.Fatalf("fresh restart should move the original pin to the pending id: %v (%v)", pins, err)
+	bindLiveChats([]chatObservation{{AgentID: pending, Prev: "s1", Pane: paneA, Worktree: "/wt/a"}})
+	if pins := storePins(currentSessionStore()); len(pins) != 1 || pins[pending] != at {
+		t.Fatalf("pending chat should carry the session pin: %v", pins)
 	}
-	pins, err = loadSessionPinsForList(path, []sessionRedirect{{From: pending, To: "new-conversation"}})
-	if err != nil || len(pins) != 1 || pins["new-conversation"] != at {
-		t.Fatalf("resolved session should inherit the original pin: %v (%v)", pins, err)
+	bindLiveChats([]chatObservation{{AgentID: "new-conversation", Pane: paneA, Worktree: "/wt/a"}})
+	if pins := storePins(currentSessionStore()); len(pins) != 1 || pins["new-conversation"] != at {
+		t.Fatalf("resolved chat should carry the session pin: %v", pins)
 	}
 }
 

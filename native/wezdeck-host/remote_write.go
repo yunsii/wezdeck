@@ -68,6 +68,7 @@ func runWrite(action string, args json.RawMessage, via, device string, logf func
 }
 
 func runWriteAction(action string, args json.RawMessage, via, device string, logf func(event, format string, args ...any)) (any, error) {
+	args = resolveWDSessionArgs(args)
 	var meta struct {
 		ClientOp string `json:"client_op"`
 	}

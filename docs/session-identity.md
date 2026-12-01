@@ -223,7 +223,7 @@ session index.
 | Step | State | What it does |
 |---|---|---|
 | 1. Store and binding, shadow | landed 2026-12-01 | `session_store.go` keeps `sessions.json` (`WEZDECK_SESSIONS_FILE`; beside `WEZDECK_ATTENTION_FILE` for a test stack), migrates once from attention, and binds every listed chat through `bindChat`. Cards carry `wd_session`; nothing on the Web reads it yet. |
-| 2. API on session ids | planned | list and detail keyed by session id, pins / annotations folded in, outbox and deferred on session ids, agent ids resolved through `by_agent` |
+| 2. API on session ids | landed 2026-12-01 | Every read and write RPC accepts `s_…` where it takes an agent id (`resolveWDSessionArgs` in `readRPC`, `runWriteAction` and detail): it means the session's current chat, or `chat` when that chat belongs to the session. Detail adds `wd_session` and `chats[] {id, agent, started_at, reason, current}`, and `{id: s_…, chat}` opens an earlier chat read-only. Pins, the unpin history marker (`kept`), tags and notes moved onto sessions; the legacy files were imported once (`legacy_imported`) and are left in place for a rollback. Cards still use agent ids, so the deployed Web sees the same list. Outbox and deferred records stay on agent ids (step 4). |
 | 3. Web switch | planned | URL, drafts and caches on session ids, follow hooks removed, chat picker |
 | 4. Cleanup and search | planned | redirects / carry / rebind removed, search grouped per session |
 

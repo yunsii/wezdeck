@@ -355,7 +355,8 @@ func closeAbandonedSession(id string, originalErr error) (any, error) {
 		return nil, originalErr
 	}
 	entry, ok := active[id]
-	if !ok && !isPendingSessionID(id) && savedSessionIDs(sessionPinsForList(nil), sessionAnnotationsForList(nil))[id] {
+	store := currentSessionStore()
+	if !ok && !isPendingSessionID(id) && savedSessionIDs(storePins(store), storeAnnotations(store))[id] {
 		if _, path, _, _ := savedSessionTranscript(id, recent); path != "" {
 			if err := markSessionArchived(id, "", ""); err != nil {
 				return nil, err

@@ -8,6 +8,7 @@ package main
 // while all Web behavior still keys on the agent id.
 
 import (
+	"bytes"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
@@ -16,6 +17,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 )
@@ -42,6 +44,13 @@ type wdSession struct {
 	Worktree   string   `json:"worktree,omitempty"`
 	Pane       wdPane   `json:"pane"`
 	Chats      []wdChat `json:"chats"`
+	// Saved state the Web edits (formerly session-pins.json and
+	// session-annotations.json). Kept is the history marker an unpin leaves,
+	// so an archived session stays listed.
+	PinnedAt int64    `json:"pinned_at,omitempty"`
+	Kept     bool     `json:"kept,omitempty"`
+	Tags     []string `json:"tags,omitempty"`
+	FollowUp string   `json:"follow_up,omitempty"`
 }
 
 func (s *wdSession) current() *wdChat {
@@ -56,6 +65,9 @@ type sessionStore struct {
 	Sessions map[string]*wdSession `json:"sessions"`
 	// agent session id → WezDeck session id
 	ByAgent map[string]string `json:"by_agent"`
+	// pins and annotations imported from the legacy files (left in place
+	// for a rollback)
+	LegacyImported bool `json:"legacy_imported,omitempty"`
 }
 
 func newSessionStore() *sessionStore {
@@ -249,9 +261,8 @@ func sessionBoundToPane(s *sessionStore, pane wdPane, worktree string) string {
 }
 
 // migrateSessionStore builds sessions from the attention archive the first
-// time: each cleared_to chain becomes one session, and a pinned or annotated
-// transcript without one becomes an archived session.
-func migrateSessionStore(recent []recentEntry, saved map[string]bool, now int64) *sessionStore {
+// time: each cleared_to chain becomes one session.
+func migrateSessionStore(recent []recentEntry, now int64) *sessionStore {
 	s := newSessionStore()
 	chain := append([]recentEntry(nil), recent...)
 	sort.SliceStable(chain, func(i, j int) bool { return chain[i].ArchivedTS < chain[j].ArchivedTS })
@@ -274,54 +285,135 @@ func migrateSessionStore(recent []recentEntry, saved map[string]bool, now int64)
 			}
 		}
 	}
-	for id := range saved {
-		if _, ok := s.ByAgent[id]; ok || isPendingSessionID(id) {
-			continue
-		}
-		res := bindChat(s, chatObservation{AgentID: id}, now)
-		s.Sessions[res.Session].ArchivedAt = now
-	}
 	return s
 }
 
-// bindLiveChats binds what the list saw and returns agent id → session id.
-// The common poll changes nothing and takes no lock.
-func bindLiveChats(obs []chatObservation, recent []recentEntry, saved func() map[string]bool) map[string]string {
-	path := sessionStorePath()
-	if s, ok := cachedSessionStore(path); ok && allBound(s, obs) {
-		return sessionIDsFor(s, obs)
+// sessionForAgent returns the session holding a chat, creating an archived
+// one for an agent id seen only in saved state (a pinned transcript whose
+// pane is gone).
+func sessionForAgent(s *sessionStore, agentID string, now int64) *wdSession {
+	if ws := s.Sessions[s.ByAgent[agentID]]; ws != nil {
+		return ws
 	}
-	unlock, err := lockPrivateStateFile(path)
+	res := bindChat(s, chatObservation{AgentID: agentID}, now)
+	ws := s.Sessions[res.Session]
+	ws.ArchivedAt = now
+	return ws
+}
+
+// importLegacySaved folds session-pins.json and session-annotations.json in
+// once, onto the session holding each id.
+func importLegacySaved(s *sessionStore, now int64) {
+	if s.LegacyImported {
+		return
+	}
+	pins, err := readSessionPins(sessionPinsPath())
 	if err != nil {
-		relayLogf("session_store", "outcome=lock_failed err=%q", err)
-		return nil
+		relayLogf("session_store", "outcome=legacy_pins_unreadable err=%q", err)
+		pins = nil
 	}
-	defer unlock()
+	annotations, err := readSessionAnnotations(sessionAnnotationsPath())
+	if err != nil {
+		relayLogf("session_store", "outcome=legacy_annotations_unreadable err=%q", err)
+		annotations = nil
+	}
+	for id, at := range pins {
+		if !sessionIDPattern.MatchString(id) {
+			continue
+		}
+		ws := sessionForAgent(s, id, now)
+		ws.Kept = true
+		ws.PinnedAt = max(ws.PinnedAt, at)
+	}
+	for id, a := range annotations {
+		if !sessionIDPattern.MatchString(id) || (len(a.Tags) == 0 && a.FollowUp == "") {
+			continue
+		}
+		ws := sessionForAgent(s, id, now)
+		if len(ws.Tags) == 0 {
+			ws.Tags = a.Tags
+		}
+		if ws.FollowUp == "" {
+			ws.FollowUp = a.FollowUp
+		}
+	}
+	s.LegacyImported = true
+	relayLogf("session_store", "outcome=legacy_imported pins=%d annotations=%d", len(pins), len(annotations))
+}
+
+// loadSessionStoreLocked reads the store under its lock, migrating from
+// attention and importing legacy saved state the first time. changed reports
+// whether the caller must save.
+func loadSessionStoreLocked(path string, recent func() []recentEntry, now int64) (*sessionStore, bool) {
 	s, existed, err := readSessionStore(path)
-	now := time.Now().UnixMilli()
+	changed := false
 	switch {
 	case err != nil:
 		relayLogf("session_store", "outcome=rebuilt err=%q", err)
-		s = migrateSessionStore(recent, saved(), now)
+		s, changed = migrateSessionStore(recent(), now), true
 	case !existed:
-		s = migrateSessionStore(recent, saved(), now)
+		s, changed = migrateSessionStore(recent(), now), true
 		relayLogf("session_store", "outcome=migrated sessions=%d chats=%d", len(s.Sessions), len(s.ByAgent))
 	}
-	changed := !existed || err != nil
-	for _, o := range obs {
-		res := bindChat(s, o, now)
-		if res.Outcome != "" {
-			changed = true
-			relayLogf("session_bind", "outcome=%s session=%s chat=%s prev=%s family=%s reason=%s pane=%s",
-				res.Outcome, res.Session, o.AgentID, o.Prev, o.Family, res.Reason, o.Pane.Pane)
-		}
+	if !s.LegacyImported {
+		importLegacySaved(s, now)
+		changed = true
+	}
+	return s, changed
+}
+
+func attentionRecent() []recentEntry {
+	_, recent, _ := readAttentionDoc()
+	return recent
+}
+
+// updateSessionStore applies one locked read-modify-write.
+func updateSessionStore(mutate func(s *sessionStore, now int64) bool) (*sessionStore, error) {
+	path := sessionStorePath()
+	unlock, err := lockPrivateStateFile(path)
+	if err != nil {
+		return nil, err
+	}
+	defer unlock()
+	now := time.Now().UnixMilli()
+	s, changed := loadSessionStoreLocked(path, attentionRecent, now)
+	if mutate(s, now) {
+		changed = true
 	}
 	if changed {
 		if err := saveSessionStore(path, s); err != nil {
-			relayLogf("session_store", "outcome=save_failed err=%q", err)
+			return s, err
 		}
 	}
-	return sessionIDsFor(s, obs)
+	return s, nil
+}
+
+// bindLiveChats binds what the list saw and returns the store after it.
+// The common poll changes nothing and takes no lock.
+func bindLiveChats(obs []chatObservation) *sessionStore {
+	path := sessionStorePath()
+	if s, ok := cachedSessionStore(path); ok && s.LegacyImported && allBound(s, obs) {
+		return s
+	}
+	s, err := updateSessionStore(func(s *sessionStore, now int64) bool {
+		changed := false
+		for _, o := range obs {
+			res := bindChat(s, o, now)
+			if res.Outcome != "" {
+				changed = true
+				relayLogf("session_bind", "outcome=%s session=%s chat=%s prev=%s family=%s reason=%s pane=%s",
+					res.Outcome, res.Session, o.AgentID, o.Prev, o.Family, res.Reason, o.Pane.Pane)
+			}
+		}
+		return changed
+	})
+	if err != nil {
+		relayLogf("session_store", "outcome=bind_failed err=%q", err)
+	}
+	if s == nil {
+		s = newSessionStore()
+	}
+	return s
 }
 
 func allBound(s *sessionStore, obs []chatObservation) bool {
@@ -338,18 +430,10 @@ func allBound(s *sessionStore, obs []chatObservation) bool {
 	return true
 }
 
-func sessionIDsFor(s *sessionStore, obs []chatObservation) map[string]string {
-	out := make(map[string]string, len(obs))
-	for _, o := range obs {
-		out[o.AgentID] = s.ByAgent[o.AgentID]
-	}
-	return out
-}
-
-// bindListedChats binds each card that runs in a pane and fills wd_session.
-// Saved-history rows (no pane, no entry) are looked up only; migration
-// already gave them a session.
-func bindListedChats(cards []sessionCard, entries map[string]attentionEntry, recent []recentEntry, pins map[string]int64, annotations map[string]sessionAnnotation) {
+// bindListedChats binds each card that runs in a pane and returns the store.
+// Saved-history rows (no pane, no entry) are looked up only; migration and
+// the legacy import already gave them a session.
+func bindListedChats(cards []sessionCard, entries map[string]attentionEntry) *sessionStore {
 	var obs []chatObservation
 	seen := map[string]bool{}
 	for _, c := range cards {
@@ -371,13 +455,113 @@ func bindListedChats(cards []sessionCard, entries map[string]attentionEntry, rec
 		obs = append(obs, chatObservation{AgentID: c.ID, Family: family, Prev: e.ReplacedFrom,
 			Pane: wdPane{Socket: e.TmuxSocket, TmuxSession: c.TmuxSession, Pane: pane}, Worktree: c.Worktree})
 	}
-	ids := bindLiveChats(obs, recent, func() map[string]bool { return savedSessionIDs(pins, annotations) })
-	s, _ := cachedSessionStore(sessionStorePath())
-	for i := range cards {
-		if sid := ids[cards[i].ID]; sid != "" {
-			cards[i].WDSession = sid
-		} else if s != nil {
-			cards[i].WDSession = s.ByAgent[cards[i].ID]
+	return bindLiveChats(obs)
+}
+
+// storePins / storeAnnotations: saved state keyed by each session's current
+// chat, the id the Web still uses until it switches to session ids. Earlier
+// chats are history inside the session, never rows of their own.
+func storePins(s *sessionStore) map[string]int64 {
+	out := map[string]int64{}
+	for _, ws := range s.Sessions {
+		if cur := ws.current(); cur != nil && (ws.Kept || ws.PinnedAt > 0) {
+			out[cur.AgentID] = ws.PinnedAt
 		}
 	}
+	return out
+}
+
+func storeAnnotations(s *sessionStore) map[string]sessionAnnotation {
+	out := map[string]sessionAnnotation{}
+	for _, ws := range s.Sessions {
+		if cur := ws.current(); cur != nil && (len(ws.Tags) > 0 || ws.FollowUp != "") {
+			out[cur.AgentID] = sessionAnnotation{Tags: ws.Tags, FollowUp: ws.FollowUp}
+		}
+	}
+	return out
+}
+
+func currentSessionStore() *sessionStore {
+	if s, ok := cachedSessionStore(sessionStorePath()); ok && s.LegacyImported {
+		return s
+	}
+	s, err := updateSessionStore(func(*sessionStore, int64) bool { return false })
+	if err != nil || s == nil {
+		relayLogf("session_store", "outcome=read_failed err=%q", err)
+		return newSessionStore()
+	}
+	return s
+}
+
+func fillWDSessions(cards []sessionCard, s *sessionStore) {
+	for i := range cards {
+		cards[i].WDSession = s.ByAgent[cards[i].ID]
+	}
+}
+
+func isWDSessionID(id string) bool { return strings.HasPrefix(id, "s_") }
+
+// resolveWDSessionArgs lets every RPC take a WezDeck session id where it
+// takes an agent session id: a top-level id / session_id / session naming
+// s_… becomes that session's current chat, or `chat` when it belongs to the
+// session (reading an earlier chat).
+func resolveWDSessionArgs(args json.RawMessage) json.RawMessage {
+	if !bytes.Contains(args, []byte(`"s_`)) {
+		return args
+	}
+	var m map[string]json.RawMessage
+	if json.Unmarshal(args, &m) != nil {
+		return args
+	}
+	s := currentSessionStore()
+	var chat string
+	_ = json.Unmarshal(m["chat"], &chat)
+	changed := false
+	for _, k := range []string{"id", "session_id", "session"} {
+		var v string
+		if json.Unmarshal(m[k], &v) != nil || !isWDSessionID(v) {
+			continue
+		}
+		ws := s.Sessions[v]
+		if ws == nil || ws.current() == nil {
+			continue
+		}
+		target := ws.current().AgentID
+		if chat != "" && s.ByAgent[chat] == v {
+			target = chat
+		}
+		m[k], _ = json.Marshal(target)
+		changed = true
+	}
+	if !changed {
+		return args
+	}
+	out, err := json.Marshal(m)
+	if err != nil {
+		return args
+	}
+	return out
+}
+
+// sessionChatsReply: the session and its chats for a detail reply.
+func sessionChatsReply(agentID string) (string, []map[string]any) {
+	s := currentSessionStore()
+	ws := s.Sessions[s.ByAgent[agentID]]
+	if ws == nil {
+		return "", nil
+	}
+	cur := ws.current()
+	chats := make([]map[string]any, 0, len(ws.Chats))
+	for _, c := range ws.Chats {
+		chats = append(chats, map[string]any{"id": c.AgentID, "agent": c.Family, "started_at": c.StartedAt,
+			"reason": c.Reason, "current": cur != nil && c.AgentID == cur.AgentID})
+	}
+	return ws.ID, chats
+}
+
+// isEarlierChat: agentID is a chat of a session but not its current one.
+func isEarlierChat(agentID string) bool {
+	s := currentSessionStore()
+	ws := s.Sessions[s.ByAgent[agentID]]
+	return ws != nil && ws.current() != nil && ws.current().AgentID != agentID
 }

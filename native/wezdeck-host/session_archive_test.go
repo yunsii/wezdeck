@@ -16,6 +16,7 @@ func TestArchivedCodexSessionWithNoAgentPane(t *testing.T) {
 	t.Setenv("HOME", dir)
 	t.Setenv("WEZDECK_SESSION_PINS", filepath.Join(dir, "session-pins.json"))
 	t.Setenv("WEZDECK_SESSION_ANNOTATIONS", filepath.Join(dir, "session-annotations.json"))
+	t.Setenv("WEZDECK_SESSIONS_FILE", filepath.Join(dir, "sessions.json"))
 	state := filepath.Join(dir, "attention.json")
 	t.Setenv("WEZDECK_ATTENTION_FILE", state)
 	transcripts := filepath.Join(dir, ".codex", "sessions", "2026", "11", "26")
@@ -82,10 +83,10 @@ func TestArchivedCodexSessionWithNoAgentPane(t *testing.T) {
 	if err != nil || len(list.(map[string]any)["sessions"].([]sessionCard)) != 0 {
 		t.Fatalf("old archive must leave the list: %#v %v", list, err)
 	}
-	if _, err := setSessionPin(sessionPinsPath(), "tracked", true); err != nil {
+	if _, err := setSessionPin("tracked", true); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := setSessionPin(sessionPinsPath(), "tracked", false); err != nil {
+	if _, err := setSessionPin("tracked", false); err != nil {
 		t.Fatal(err)
 	}
 	list, err = listSessionsFor(true)
@@ -96,8 +97,8 @@ func TestArchivedCodexSessionWithNoAgentPane(t *testing.T) {
 	if len(unpinned) != 1 || unpinned[0].ID != "tracked" || unpinned[0].PinnedAt != 0 {
 		t.Fatalf("unpinned archive must return to the regular list: %#v", unpinned)
 	}
-	if err := saveSessionAnnotations(sessionAnnotationsPath(), map[string]sessionAnnotation{
-		"tracked": {Tags: []string{"待跟进"}, FollowUp: "下周复查"},
+	if _, err := updateSessionAnnotation("tracked", func(value *sessionAnnotation) {
+		value.Tags, value.FollowUp = []string{"待跟进"}, "下周复查"
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -404,10 +405,14 @@ func TestRecoverCodexRejectsProcessThatExitsBeforeTUIReady(t *testing.T) {
 	}
 }
 
-func TestFreshCodexKeepsPendingAndPinnedHistory(t *testing.T) {
+// A fresh Codex start in a pinned session's pane is the next chat of that
+// session (docs/session-identity.md): the pin stays on the session, which
+// lists its current chat, and the earlier chat stays readable by name.
+func TestFreshCodexKeepsPinOnSession(t *testing.T) {
 	dir, socket, pane, attention := restartFixture(t)
 	t.Setenv("HOME", dir)
 	t.Setenv("WEZDECK_SESSION_PINS", filepath.Join(dir, "pins.json"))
+	t.Setenv("WEZDECK_SESSIONS_FILE", filepath.Join(dir, "sessions.json"))
 	const old = "pinned-codex"
 	const pending = "pending-fresh-codex"
 	const real = "first-prompt-codex"
@@ -419,7 +424,7 @@ func TestFreshCodexKeepsPendingAndPinnedHistory(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(transcripts, "rollout-2026-11-26T09-49-10-"+old+".jsonl"), []byte(content), 0600); err != nil {
 		t.Fatal(err)
 	}
-	pinnedAt, err := setSessionPin(sessionPinsPath(), old, true)
+	pinnedAt, err := setSessionPin(old, true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -465,9 +470,9 @@ func TestFreshCodexKeepsPendingAndPinnedHistory(t *testing.T) {
 		for _, card := range list.(map[string]any)["sessions"].([]sessionCard) {
 			cards[card.ID] = card
 		}
-		if cards[old].PinnedAt != pinnedAt || cards[old].TmuxPane != "" || cards[old].Cwd != dir ||
-			cards[want].TmuxPane != pane || cards[want].PinnedAt != 0 {
-			t.Fatalf("expected pinned history alongside active target %s: %#v", want, cards)
+		if _, listed := cards[old]; listed || cards[want].TmuxPane != pane || cards[want].PinnedAt != pinnedAt ||
+			cards[want].WDSession == "" {
+			t.Fatalf("expected the pinned session on its current chat %s: %#v", want, cards)
 		}
 	}
 	assertList(pending)
@@ -502,24 +507,30 @@ func TestFreshCodexKeepsPendingAndPinnedHistory(t *testing.T) {
 	if err != nil || detail.(map[string]any)["replaced_by"] != real {
 		t.Fatalf("pending should follow first prompt: %v, %v", detail, err)
 	}
-	detail, err = sessionDetail(json.RawMessage(`{"id":"` + old + `"}`))
-	if err != nil || detail.(map[string]any)["read_only"] != true || detail.(map[string]any)["replaced_by"] != nil {
-		t.Fatalf("pinned detail should open its own transcript: %v, %v", detail, err)
+	sid := currentSessionStore().ByAgent[real]
+	if sid == "" || currentSessionStore().ByAgent[old] != sid {
+		t.Fatalf("old and new chats should share one session: %v", currentSessionStore().ByAgent)
+	}
+	detail, err = sessionDetail(json.RawMessage(`{"id":"` + sid + `"}`))
+	if err != nil || detail.(map[string]any)["id"] != real || detail.(map[string]any)["wd_session"] != sid {
+		t.Fatalf("session id should open the current chat: %v, %v", detail, err)
+	}
+	if chats, _ := detail.(map[string]any)["chats"].([]map[string]any); len(chats) != 2 || chats[1]["current"] != true {
+		t.Fatalf("chats: %v", detail.(map[string]any)["chats"])
+	}
+	earlier := json.RawMessage(`{"id":"` + sid + `","chat":"` + old + `"}`)
+	detail, err = sessionDetail(earlier)
+	if err != nil || detail.(map[string]any)["read_only"] != true || detail.(map[string]any)["id"] != old {
+		t.Fatalf("earlier chat should open read-only: %v, %v", detail, err)
 	}
 	if _, err := guardSession(old); err == nil {
-		t.Fatal("pinned history must not accept writes to the replacement pane")
+		t.Fatal("an earlier chat must not accept writes to the pane")
 	}
 	if err := os.WriteFile(attention, []byte("{}"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	detail, err = sessionDetail(json.RawMessage(`{"id":"` + old + `"}`))
+	detail, err = sessionDetail(earlier)
 	if err != nil || detail.(map[string]any)["read_only"] != true {
-		t.Fatalf("pinned detail after attention history expires: %v, %v", detail, err)
-	}
-	if _, err := deleteGroupedSession(json.RawMessage(`{"id":"` + old + `","confirm":true}`)); err != nil {
-		t.Fatalf("delete pinned history after attention history expires: %v", err)
-	}
-	if _, err := sessionDetail(json.RawMessage(`{"id":"` + old + `"}`)); err == nil {
-		t.Fatal("closed pinned history should no longer be readable")
+		t.Fatalf("earlier chat after attention history expires: %v, %v", detail, err)
 	}
 }
