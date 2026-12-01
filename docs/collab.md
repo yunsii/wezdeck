@@ -1,15 +1,14 @@
 # Agent collaboration (`agent-collab`, CLI `ticket`)
 
-Status (2026-11-21): **P0–P4 live** — run observability + session reuse +
-`ticket api` (P0), wezdeck Console → Collab via Runtime
-`wezdeck-runtime-v2026.11.21.1` (P1), `ticket collab` parent/child scheduler
-with merge + fresh verify (P2), fe1 local service v7 `collab.read` + fe1
-⚙ › 跨仓协作 (P3). **P4 (re-scoped with the fe1 owner, live)**: wezdeck
-sees everything; fe1 filters to fe1-related (`--repo fe1`, live); fe1 research
-and future code changes run *as tickets*: fe1 flows' check defaults to
-`ticket research` (parity matched on five real flags), "交给 Agent 改" opens a
-collab parent, and fe1 web replies / closes / reruns through local-service jobs
-(`via=fe1-web`). Remaining items: [Open questions](diagnostics.md#open-questions).
+Status (2026-12-01): **WezDeck sole collab control plane** — run observability +
+session reuse + `ticket api` (P0), wezdeck Console → Collab (P1), `ticket
+fanout` parent/child scheduler with merge + fresh verify (P2), public
+`wezdeck ticket …` CLI + `--origin` back-links + archived tombstones (`c85a083a`).
+`fe1` retired its duplicate `/collab` UI and local-service `collab.*` proxy
+(`req-20261201-030036-a61fa1`, `fe1` `80505e95`), keeping only business triage
+(`wezdeck ticket research`) and one-way handoff (`wezdeck ticket fanout plan
+--origin …` → `add` → `run --detach`) with static WezDeck links. Remaining
+items: [Open questions](diagnostics.md#open-questions).
 
 Related: [`agent-scheduling.md`](agent-scheduling.md) (channels, ticket vs
 multi-dir mount), [`workspaces.md`](workspaces.md) (worktrees),
@@ -19,11 +18,11 @@ multi-dir mount), [`workspaces.md`](workspaces.md) (worktrees),
 
 | Layer | Name |
 | --- | --- |
-| Capability (umbrella: initiator ↔ handler, human or agent) | **collab** — skill `agent-collab` (`skills/agent-collab/`); web / HTTP / log category stay `collab` (`/api/v1/collab/*`, `collab.read`, fe1 `/collab`, `collab.reply`, `category=collab`) |
+| Capability (umbrella: initiator ↔ handler, human or agent) | **collab** — skill `agent-collab` (`skills/agent-collab/`); web / HTTP / log category stay `collab` (`/api/v1/collab/*`, `collab.read`, `category=collab`) |
 | Unit of work | **ticket** (`req-…` ids, store `~/.agent/tickets/`) — public CLI `wezdeck ticket …` (short alias `ticket`: `create / claim / reply / close / api / research …`) |
 | Parent / child fan-out | `ticket fanout plan|add|run|status` (`lib/fanout.py`) |
 | Read-only research | `ticket research` (`meta.kind=research`) |
-| Env | `TICKET_*`; store root `TICKETS_ROOT`; fe1 `TICKET_BIN`, `repos.yaml` field `ticket:` |
+| Env | `TICKET_*`; store root `TICKETS_ROOT`; `repos.yaml` field `ticket:` |
 | Git | branch `ticket/<id>`, worktree `ticket-<id>`, scratch `.ticket/`; integration `ticket/<parent>-integration` |
 | Log source | `source=ticket` (category `collab`) |
 
@@ -42,8 +41,8 @@ pre-rename worktree ever shows up again (e.g. on another machine).
 
 - One task fans out to several repos, and to several worktrees of one repo.
 - Agents run concurrently under a scheduler.
-- Every step can be watched live from the wezdeck web console, the fe1 web
-  console, the terminal and the logs.
+- Every step can be watched live from the wezdeck web console, the terminal and
+  the logs.
 
 **What must be observable:**
 
@@ -62,9 +61,9 @@ pre-rename worktree ever shows up again (e.g. on another machine).
 | # | Decision | Why |
 | --- | --- | --- |
 | D1 | Extend the `ticket` CLI; no rename yet | Lowest compat cost ([`compatibility-policy.md`](compatibility-policy.md)) |
-| D2 | One store (`~/.agent/tickets/`). One read contract: `ticket api … --json` | Both web consoles adapt the CLI; neither parses store files ([single store rule](agent-scheduling.md#ticket-vs-multi-dir-mount)) |
-| D3 | fe1 web reads through the fe1 local service (`127.0.0.1:5175`), which runs `ticket api` | Works on Linux and macOS. fe1 already owns the origin allowlist and Private Network Access |
-| D4 | fe1 flag-flows move onto the core in P4. Their write-side `act` becomes a collab ticket | No second checkout / evidence / event stack |
+| D2 | One store (`~/.agent/tickets/`). One read contract: `ticket api … --json` | WezDeck adapts the CLI; nothing parses store files directly ([single store rule](agent-scheduling.md#ticket-vs-multi-dir-mount)) |
+| D3 | WezDeck is the sole collab Web console; external triage apps (`fe1`) call `wezdeck ticket …` one-way only | Retired fe1's duplicate `/collab` UI and local-service proxy on 2026-12-01 (`req-20261201-030036-a61fa1`): team apps own triage records + MR links; personal host owns agent execution |
+| D4 | `fe1` flag-flows persist triage verdicts locally (`wezdeck ticket research`) and hand off code changes one-way (`fanout plan --origin …` → `add` → `run`) with a static WezDeck link | No second checkout / runner stack, and ticket expiration never breaks triage history |
 | D5 | Same-repo parallel branches merge through an **integration child**. A conflict sets the parent to `waiting_human` | Agents never hand-resolve conflicts |
 | D6 | Concurrency is dynamic: the memory gate (measured per-child estimate + reservations) limits; `TICKET_MAX_PARALLEL` 8 / per-repo 4 are ceilings only (was a fixed 3 until 2026-11-25) | Guest OOM history; implement children peak 2–4 GB, research ~0.3 GB |
 | D7 | Sessions are reused inside one role chain and forced fresh for independent verification (§5) | Saves cost without biasing reviewers |
@@ -435,8 +434,7 @@ commands that read the rest. The web console's ticket page copies it with
    failed runs, sessions, turns, tokens, cache hit, resume / fresh hit, cost,
    parallelism, wall p50 / p95 and total, RSS p95 / peak, token split.
    分组明细 (folded): by target repo, backend and session reuse (runs, cache
-   hit, cost), by trigger, and initial-prompt est. tokens per phase. fe1's
-   /collab shows a subset of the same `api metrics` fields.
+   hit, cost), by trigger, and initial-prompt est. tokens per phase.
 4. A new `web/src/features/console-collab.tsx` plus a nav entry:
    - **Board:** columns by status; parents show child progress.
    - **Workflow progress & timeline (`ticket-pipeline.tsx`, `ticket-timeline.tsx`):**
@@ -454,18 +452,6 @@ commands that read the rest. The web console's ticket page copies it with
 5. Refresh. `console-data.tsx` polls `events --after` every 2 s while
    `running > 0`, otherwise every 30 s. A typed `collab.changed` on `/events`
    is a later optimisation.
-
-**fe1 web:**
-
-1. `cloud/packages/local/src/contract.ts`:
-   - `collab.*` routes mirroring §9 (`GET /collab/health|tickets|tickets/{id}|events|runs/{run}|prompts/{sha}|metrics`), with zod generated from the same JSON Schemas.
-   - The capability `collab.read` appears only when `ticket` resolves.
-   - Bump `LOCAL_VERSION`.
-2. `server.ts`: run `execFile` against `ticket api` with a 5 s timeout,
-   behind the existing origin allowlist.
-3. Team app pages `routes/collab.index.tsx` and `collab.$id.tsx`. These reuse
-   the `flow-progress` timeline, since the event kinds are a superset of
-   fe1's.
 
 **Terminal and logs:**
 

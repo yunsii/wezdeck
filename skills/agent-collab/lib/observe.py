@@ -186,7 +186,7 @@ def write_events(tid: str, events: list[dict[str, Any]], *, run: str | None = No
             seq += 1
             ev = _shrink(dict(ev))
             kind = ev.get("type") or ev.get("kind") or "event"
-            # who drove a lifecycle change (terminal vs fe1 web vs scheduler): TICKET_TRIGGER_SOURCE
+            # who drove a lifecycle change (terminal vs web vs scheduler): TICKET_TRIGGER_SOURCE
             if kind in VIA_KINDS and os.environ.get("TICKET_TRIGGER_SOURCE"):
                 ev.setdefault("via", os.environ["TICKET_TRIGGER_SOURCE"])
             ev["type"] = kind

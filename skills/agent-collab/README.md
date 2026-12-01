@@ -69,5 +69,5 @@ not the contract.
 ## Observability
 
 Headless runs leave launch/run records + a global event stream; read them via
-`ticket api …` (read-only JSON, `schema/*.json`). Session reuse, metrics and
-the web/fe1 consumers: [`docs/collab.md`](../../docs/collab.md).
+`wezdeck ticket api …` (read-only JSON, `schema/*.json`). Session reuse, metrics
+and the WezDeck web console: [`docs/collab.md`](../../docs/collab.md).
