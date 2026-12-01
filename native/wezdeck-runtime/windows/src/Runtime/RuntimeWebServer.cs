@@ -392,7 +392,8 @@ internal sealed partial class RuntimeWebServer : IDisposable
         await WriteRawJsonAsync(context, responseJson);
     }
 
-    private object ReadBridge(string domain, string action, object payload, bool write = false)
+    private object ReadBridge(string domain, string action, object payload, bool write = false,
+        string clientOrigin = "", string clientAgent = "")
     {
         var stopwatch = Stopwatch.StartNew();
         var slowThresholdMs = write ? SlowBridgeWriteMs : SlowBridgeReadMs;
@@ -401,7 +402,7 @@ internal sealed partial class RuntimeWebServer : IDisposable
             // writes: longer than the slowest one (the ticket CLI, 60 s), so
             // a still-running write is not reported failed and sent again
             var result = write
-                ? writeBridge.Call(domain, action, payload, 75_000)
+                ? writeBridge.Call(domain, action, payload, 75_000, clientOrigin, clientAgent)
                 : wslBridge.Call(domain, action, payload, 8_000);
             var elapsedMs = stopwatch.ElapsedMilliseconds;
             if (elapsedMs >= slowThresholdMs)

@@ -97,7 +97,10 @@ internal sealed partial class RuntimeWebServer
         }
 
         CountWrite(context);
-        await WriteJsonAsync(context, ReadBridge("remote", remoteAction, remoteArgs, write: true));
+        var clientAgent = context.Request.Headers.UserAgent.ToString();
+        if (clientAgent.Length > ClientUaMax) clientAgent = clientAgent[..ClientUaMax];
+        await WriteJsonAsync(context, ReadBridge("remote", remoteAction, remoteArgs, write: true,
+            clientOrigin: context.Request.Headers.Origin.ToString(), clientAgent: clientAgent));
         return true;
     }
 

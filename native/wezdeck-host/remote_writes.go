@@ -136,7 +136,7 @@ func sendToSessionWithMeta(args json.RawMessage, via, device, clientOp string) (
 		err = pasteToPane(e.TmuxSocket, e.TmuxPane, a.Text)
 		logPaneWrite(e, clientOp, "send", started, err)
 	} else {
-		relayLogf("session_new_conv", "id=%s agent=codex pane=%s outcome=resume_chooser", a.ID, e.TmuxPane)
+		relayLogf("session_new_conv", "id=%s agent=codex pane=%s op_id=%q via=%q device=%q outcome=resume_chooser", a.ID, e.TmuxPane, clientOp, via, device)
 	}
 	if err != nil {
 		if sentID != "" {
@@ -167,14 +167,14 @@ func sendToSessionWithMeta(args json.RawMessage, via, device, clientOp string) (
 	}
 	if strings.EqualFold(trimmed, "/new") && sessionAgentFamily(e) == "codex" {
 		if err := selectCodexCurrentWorktree(e); err != nil {
-			relayLogf("session_new_conv", "id=%s agent=codex pane=%s outcome=selector_failed error=%v", a.ID, e.TmuxPane, err)
+			relayLogf("session_new_conv", "id=%s agent=codex pane=%s op_id=%q via=%q device=%q outcome=selector_failed error=%v", a.ID, e.TmuxPane, clientOp, via, device, err)
 			return nil, fmt.Errorf("Codex /new was sent, but the current worktree could not be selected: %w", err)
 		}
 	}
 	if strings.EqualFold(trimmed, "/new") && (sessionAgentFamily(e) == "agy" || sessionAgentFamily(e) == "codex") {
 		if pendingID := markPendingNewConversation(e); pendingID != "" {
 			reply["session_id"] = pendingID
-			relayLogf("session_new_conv", "id=%s agent=%s pane=%s pending=%s outcome=ready", a.ID, sessionAgentFamily(e), e.TmuxPane, pendingID)
+			relayLogf("session_new_conv", "id=%s agent=%s pane=%s op_id=%q via=%q device=%q pending=%s outcome=ready", a.ID, sessionAgentFamily(e), e.TmuxPane, clientOp, via, device, pendingID)
 		} else {
 			return nil, errors.New("new conversation opened, but its session state could not be recorded")
 		}

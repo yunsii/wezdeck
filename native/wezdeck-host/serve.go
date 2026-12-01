@@ -192,7 +192,8 @@ func dispatch(req request) response {
 		if len(payload) == 0 || string(payload) == "null" {
 			payload = json.RawMessage("{}")
 		}
-		res.Result, err = runWrite(req.Action, payload, "local", "local", relayLogf)
+		res.Result, err = runWriteWithSource(req.Action, payload, "local", "local",
+			writeClient{Origin: req.ClientOrigin, Agent: req.ClientAgent}, relayLogf)
 	case "bridge.status":
 		res.Result = map[string]any{
 			"available": true,

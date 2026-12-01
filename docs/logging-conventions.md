@@ -133,6 +133,8 @@ Pick the name from the dictionary when one exists; coin a new field only when no
 | attention state generation | `rev` (monotonic write counter in `attention.json`) |
 | attention roster fingerprint | `digest` (short hash of sorted `session:status` roster) |
 | attention disk counts (pre focus-filter) | `disk_running` / `disk_waiting` / `disk_done` |
+| client operation correlation | `op_id`; Codex `/new` lifecycle rows repeat `via` and `device` |
+| local browser write source | `client_origin` / `client_agent` (Origin / clipped UA; never message text) |
 
 The dictionary is small on purpose. Before inventing a field, grep existing log lines for an analogous one.
 

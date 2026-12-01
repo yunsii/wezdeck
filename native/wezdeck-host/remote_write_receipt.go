@@ -16,12 +16,14 @@ import (
 )
 
 type writeReceipt struct {
-	Action string          `json:"action"`
-	Hash   string          `json:"hash"`
-	Status string          `json:"status"`
-	Result json.RawMessage `json:"result,omitempty"`
-	Error  string          `json:"error,omitempty"`
-	At     int64           `json:"at"`
+	Action       string          `json:"action"`
+	Hash         string          `json:"hash"`
+	Status       string          `json:"status"`
+	Result       json.RawMessage `json:"result,omitempty"`
+	Error        string          `json:"error,omitempty"`
+	At           int64           `json:"at"`
+	ClientOrigin string          `json:"client_origin,omitempty"`
+	ClientAgent  string          `json:"client_agent,omitempty"`
 }
 
 type writeReceiptStore struct {
@@ -105,6 +107,11 @@ func withWriteReceipts(fn func(*writeReceiptStore) (bool, error)) error {
 func receiptKey(device, op string) string { return device + ":" + op }
 
 func beginWriteReceipt(device, op, action string, args json.RawMessage) (writeReceipt, bool, error) {
+	return beginWriteReceiptWithSource(device, op, action, args, writeClient{})
+}
+
+func beginWriteReceiptWithSource(device, op, action string, args json.RawMessage, client writeClient) (writeReceipt, bool, error) {
+	client = normalizeWriteClient(client)
 	hash := sha256.Sum256(append([]byte(action+":"), args...))
 	wantHash := hex.EncodeToString(hash[:])
 	var found writeReceipt
@@ -118,7 +125,8 @@ func beginWriteReceipt(device, op, action string, args json.RawMessage) (writeRe
 			found, replay = existing, true
 			return false, nil
 		}
-		found = writeReceipt{Action: action, Hash: wantHash, Status: "started", At: time.Now().UnixMilli()}
+		found = writeReceipt{Action: action, Hash: wantHash, Status: "started", At: time.Now().UnixMilli(),
+			ClientOrigin: client.Origin, ClientAgent: client.Agent}
 		s.Items[key] = found
 		return true, nil
 	})
@@ -173,5 +181,12 @@ func readWriteReceipt(device string, args json.RawMessage) (any, error) {
 	if !ok {
 		return map[string]any{"status": "unknown"}, nil
 	}
-	return map[string]any{"status": rec.Status, "action": rec.Action, "result": rec.Result, "error": rec.Error}, nil
+	result := map[string]any{"status": rec.Status, "action": rec.Action, "result": rec.Result, "error": rec.Error}
+	if rec.ClientOrigin != "" {
+		result["client_origin"] = rec.ClientOrigin
+	}
+	if rec.ClientAgent != "" {
+		result["client_agent"] = rec.ClientAgent
+	}
+	return result, nil
 }

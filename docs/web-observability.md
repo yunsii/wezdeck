@@ -19,11 +19,14 @@ scripts/dev/web-events.sh '<op-id>'       # browser + relay write stages
 ```
 
 `web-write` records requested / host-accepted / failed; `relay.log` records
-the same `op_id` on the host write. `session-sync` marks a changed total,
-status or replacement in the host snapshot; `chat-render` marks the reveal
-cursor after the page painted. `session-follow` records an auto-navigation
-from a replaced / redirected session id (`action` = from, `id` = to; with
-`skipped=cycle` when the page refuses a hop that would bounce back).
+the same `op_id` on the host write and Codex `/new` `session_new_conv` rows.
+For local Runtime writes, the browser Origin and clipped UA appear as
+`client_origin` / `client_agent` on that row and its 30-day
+`remote-write-results.json` receipt; they stay outside the action args and
+`client_op` hash, and message text is never logged. `session-sync` marks a
+changed total, status or replacement; `chat-render` marks the reveal cursor.
+`session-follow` records auto-navigation (`action` = from, `id` = to;
+`skipped=cycle` refuses a hop that would bounce back).
 `host-diag` / `host-reload` carry the host's `--reason` (why a snapshot,
 reproduce steps, or page reload was requested). An accepted `send` means
 tmux got the paste and Enter, not that the agent recorded it in the

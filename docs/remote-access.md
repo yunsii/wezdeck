@@ -113,10 +113,11 @@ the pairing token) can read but cannot forge a write. Logs: `event=write` /
 `event=write_denied` rows with device id.
 
 Browser writes carry `client_op`. Except for upload chunks, the host stores
-`started` and the result in `remote-write-results.json` (0600). A duplicate
-returns that result; `write.status` lets the same device query it after a lost
-reply. A `started` write is never replayed automatically. Desk-input hold
-errors discard the receipt for timed retry; local Runtime has the same read.
+`started` and the result in `remote-write-results.json` (0600, 30-day done-receipt prune).
+Local Runtime writes also retain the browser Origin and clipped UA as `client_origin` / `client_agent`;
+this metadata stays outside action args and the dedup hash. A duplicate returns that result;
+`write.status` lets the same device query it after a lost reply. A `started` write is never replayed automatically.
+Desk-input hold errors discard the receipt for timed retry; local Runtime has the same read.
 
 Hardening (2026-11-23 review): the device store is read-modify-written by
 both the relay (register) and `install-remote-relay.sh` (approve / revoke)

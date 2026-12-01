@@ -22,7 +22,8 @@ internal sealed class WslBridge : IDisposable
         this.repoRoot = repoRoot;
     }
 
-    public JsonElement Call(string domain, string action, object payload, int timeoutMs)
+    public JsonElement Call(string domain, string action, object payload, int timeoutMs,
+        string clientOrigin = "", string clientAgent = "")
     {
         var request = JsonSerializer.Serialize(new
         {
@@ -31,6 +32,8 @@ internal sealed class WslBridge : IDisposable
             domain,
             action,
             payload,
+            client_origin = clientOrigin,
+            client_agent = clientAgent,
         });
         var frame = Encode(request);
         lock (gate)

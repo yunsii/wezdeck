@@ -10,11 +10,13 @@ import (
 const maxFrame = 8 << 20
 
 type request struct {
-	Version int             `json:"version"`
-	TraceID string          `json:"trace_id"`
-	Domain  string          `json:"domain"`
-	Action  string          `json:"action"`
-	Payload json.RawMessage `json:"payload"`
+	Version      int             `json:"version"`
+	TraceID      string          `json:"trace_id"`
+	Domain       string          `json:"domain"`
+	Action       string          `json:"action"`
+	Payload      json.RawMessage `json:"payload"`
+	ClientOrigin string          `json:"client_origin"`
+	ClientAgent  string          `json:"client_agent"`
 }
 
 type response struct {

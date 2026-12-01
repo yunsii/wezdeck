@@ -24,18 +24,32 @@ import (
 var clientOpPattern = regexp.MustCompile(`^[0-9a-f-]{36}$`)
 var deskRetryPattern = regexp.MustCompile(`^(someone typed at the desk [0-9]+s ago; )?retry in [0-9]+s$`)
 
+type writeClient struct {
+	Origin string
+	Agent  string
+}
+
+func normalizeWriteClient(client writeClient) writeClient {
+	return writeClient{Origin: clip(printable(client.Origin), 200), Agent: clip(printable(client.Agent), 300)}
+}
+
 func runWrite(action string, args json.RawMessage, via, device string, logf func(event, format string, args ...any)) (any, error) {
+	return runWriteWithSource(action, args, via, device, writeClient{}, logf)
+}
+
+func runWriteWithSource(action string, args json.RawMessage, via, device string, client writeClient, logf func(event, format string, args ...any)) (any, error) {
+	client = normalizeWriteClient(client)
 	if action == "upload" {
-		return runWriteBoundary(action, args, via, device, logf)
+		return runWriteBoundary(action, args, via, device, client, logf)
 	}
 	var meta struct {
 		ClientOp string `json:"client_op"`
 	}
 	_ = json.Unmarshal(args, &meta)
 	if !clientOpPattern.MatchString(meta.ClientOp) {
-		return runWriteBoundary(action, args, via, device, logf)
+		return runWriteBoundary(action, args, via, device, client, logf)
 	}
-	rec, replay, err := beginWriteReceipt(device, meta.ClientOp, action, args)
+	rec, replay, err := beginWriteReceiptWithSource(device, meta.ClientOp, action, args, client)
 	if err != nil {
 		return nil, err
 	}
@@ -53,7 +67,7 @@ func runWrite(action string, args json.RawMessage, via, device string, logf func
 		}
 		return result, nil
 	}
-	result, actionErr := runWriteBoundary(action, args, via, device, logf)
+	result, actionErr := runWriteBoundary(action, args, via, device, client, logf)
 	if actionErr != nil && deskRetryPattern.MatchString(actionErr.Error()) {
 		if err := discardWriteReceipt(device, meta.ClientOp); err != nil {
 			return nil, fmt.Errorf("write result pending: %s", meta.ClientOp)
@@ -69,13 +83,13 @@ func runWrite(action string, args json.RawMessage, via, device string, logf func
 
 // runWriteBoundary: the RPC boundary for writes; a session id means its
 // current chat (callWithSession).
-func runWriteBoundary(action string, args json.RawMessage, via, device string, logf func(event, format string, args ...any)) (any, error) {
+func runWriteBoundary(action string, args json.RawMessage, via, device string, client writeClient, logf func(event, format string, args ...any)) (any, error) {
 	return callWithSession(args, func(a json.RawMessage) (any, error) {
-		return runWriteAction(action, a, via, device, logf)
+		return runWriteAction(action, a, via, device, client, logf)
 	})
 }
 
-func runWriteAction(action string, args json.RawMessage, via, device string, logf func(event, format string, args ...any)) (any, error) {
+func runWriteAction(action string, args json.RawMessage, via, device string, client writeClient, logf func(event, format string, args ...any)) (any, error) {
 	var meta struct {
 		ClientOp string `json:"client_op"`
 	}
@@ -175,10 +189,14 @@ func runWriteAction(action string, args json.RawMessage, via, device string, log
 	default:
 		result, err = replyTicket(args)
 	}
+	source := ""
+	if client.Origin != "" || client.Agent != "" {
+		source = fmt.Sprintf(" client_origin=%q client_agent=%q", client.Origin, client.Agent)
+	}
 	if meta.ClientOp != "" {
-		logf("write", "via=%s action=%q device=%s op_id=%s ok=%t err=%q", via, action, device, meta.ClientOp, err == nil, errText(err))
+		logf("write", "via=%s action=%q device=%s op_id=%s ok=%t err=%q%s", via, action, device, meta.ClientOp, err == nil, errText(err), source)
 	} else {
-		logf("write", "via=%s action=%q device=%s ok=%t err=%q", via, action, device, err == nil, errText(err))
+		logf("write", "via=%s action=%q device=%s ok=%t err=%q%s", via, action, device, err == nil, errText(err), source)
 	}
 	return result, err
 }

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -54,5 +55,33 @@ func TestServeRemoteReads(t *testing.T) {
 		if res.OK || res.Status == "unknown_action" {
 			t.Fatalf("remote.%s should reach its action guard: %+v", action, res)
 		}
+	}
+}
+
+func TestServeRemoteWriteCarriesClientSource(t *testing.T) {
+	t.Setenv("WEZDECK_REMOTE_DEVICES", filepath.Join(t.TempDir(), "devices.json"))
+	logDir := t.TempDir()
+	t.Setenv("WEZDECK_RELAY_LOG_DIR", logDir)
+	const op = "10459572-3407-4cd1-b9ae-223ce3516f9d"
+	args := json.RawMessage(`{"id":"../nope","text":"private message","client_op":"` + op + `"}`)
+	res := dispatch(request{Version: 2, Domain: "remote", Action: "send", Payload: args,
+		ClientOrigin: "https://wezdeck.yuns.love", ClientAgent: "TestBrowser/1.0"})
+	if res.OK {
+		t.Fatalf("invalid session must still be refused: %+v", res)
+	}
+	status, err := readWriteReceipt("local", args)
+	if err != nil {
+		t.Fatal(err)
+	}
+	receipt := status.(map[string]any)
+	if receipt["client_origin"] != "https://wezdeck.yuns.love" || receipt["client_agent"] != "TestBrowser/1.0" {
+		t.Fatalf("bridge client source was not persisted: %#v", receipt)
+	}
+	logBody, err := os.ReadFile(filepath.Join(logDir, "relay.log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(logBody), "op_id="+op) || strings.Contains(string(logBody), "private message") {
+		t.Fatalf("bridge audit must correlate the op without message text: %s", logBody)
 	}
 }

@@ -153,6 +153,7 @@ func TestSendNewToAgyMarksPendingClearedAndFollowsFirstPrompt(t *testing.T) {
 
 func TestSendNewToCodexSelectsCurrentWorktreeAndFollowsPending(t *testing.T) {
 	dir, socket, pane, attention, _ := agyNewConvFixture(t, "codex")
+	t.Setenv("WEZDECK_RELAY_LOG_DIR", filepath.Join(dir, "logs"))
 	codexBin := filepath.Join(dir, "bin", "codex")
 	if err := os.Remove(codexBin); err != nil {
 		t.Fatal(err)
@@ -174,7 +175,8 @@ func TestSendNewToCodexSelectsCurrentWorktreeAndFollowsPending(t *testing.T) {
 		}},
 	})
 	_ = os.WriteFile(attention, doc, 0o600)
-	res, err := sendToSession(json.RawMessage(`{"id":"codex-old","text":"/new"}`))
+	const op = "10459572-3407-4cd1-b9ae-223ce3516f9d"
+	res, err := sendToSessionWithMeta(json.RawMessage(`{"id":"codex-old","text":"/new"}`), "local", "local", op)
 	if err != nil {
 		t.Fatalf("send Codex /new: %v", err)
 	}
@@ -193,6 +195,15 @@ func TestSendNewToCodexSelectsCurrentWorktreeAndFollowsPending(t *testing.T) {
 	opt, _ := exec.Command("tmux", "-S", socket, "show-options", "-pqv", "-t", pane, "@wezterm_agent_session_id").Output()
 	if strings.TrimSpace(string(opt)) != "" {
 		t.Fatalf("old Codex pin remained: %q", opt)
+	}
+	logBody, err := os.ReadFile(filepath.Join(dir, "logs", "relay.log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, field := range []string{"event=session_new_conv", `op_id="` + op + `"`, `via="local"`, `device="local"`} {
+		if !strings.Contains(string(logBody), field) {
+			t.Fatalf("Codex /new audit is missing %s: %s", field, logBody)
+		}
 	}
 }
 
