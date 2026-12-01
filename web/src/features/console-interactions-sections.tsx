@@ -17,6 +17,7 @@ import {
 import { ResourceAlertDemo } from './resource-alert-demo'
 import { LongReplyLandingDemo } from './console-interactions-landing'
 import { BackgroundTasks } from './session-background'
+import { TurnLine } from './chat-turn'
 import {
   ASK_ONE,
   ASK_MANY,
@@ -351,14 +352,22 @@ function streamSections(
       tags: ['claude'],
       title: { zh: '后台任务', en: 'Background tasks' },
       source: {
-        zh: 'attention 的 bg.tasks（hook）+ 转录里发起它的调用（说明、命令、时间）+ 任务输出文件的最后几行（bg_detail.go）',
-        en: 'attention bg.tasks (hook) + the call that started it in the transcript (description, command, time) + the last lines of its output file (bg_detail.go)',
+        zh: 'attention 的 bg.tasks（hook）+ 转录里发起它的调用（说明、命令、时间）+ 任务输出文件的最后几行（bg_detail.go）；回合结束仍有后台任务时，完成行带「后台 N 个仍在运行 ›」，点开同一列表',
+        en: 'attention bg.tasks (hook) + the call that started it in the transcript (description, command, time) + the last lines of its output file (bg_detail.go); a turn that ends with tasks still running says so on its done line, which opens the same list',
       },
       keys: {
         zh: '无（点开看命令与输出，可跳到发起的调用）',
         en: 'None (tap for the command and output, jump to the call)',
       },
-      demo: <BackgroundTasks tasks={BACKGROUND} />,
+      demo: (
+        <div className="grid gap-2">
+          <TurnLine
+            state={{ kind: 'done', took: 28_000 }}
+            background={BACKGROUND}
+          />
+          <BackgroundTasks tasks={BACKGROUND} />
+        </div>
+      ),
     },
     {
       id: 'subagents',

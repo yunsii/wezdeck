@@ -26,6 +26,7 @@ import {
   settleMatches,
 } from './chat-settle'
 import { TurnLine, revealingTurnState, turnState } from './chat-turn'
+import type { BgTask } from './session-background'
 import type { Activity } from './chat-turn'
 import { cn } from '#/lib/utils'
 import { trace } from '#/lib/client-trace'
@@ -209,6 +210,8 @@ type ChatTurnStatus = {
   status?: string
   statusTs?: number
   interrupted?: boolean
+  /** background tasks still running after the turn (session-background.tsx) */
+  background?: Array<BgTask>
 }
 
 export function ChatThread({
@@ -220,6 +223,7 @@ export function ChatThread({
   status,
   statusTs,
   interrupted,
+  background,
   onBackground,
   onResend,
   onEdit,
@@ -434,8 +438,7 @@ export function ChatThread({
           how long the last turn took), below everything in the thread —
           queued messages included. One element in one place, its text
           changing: it used to appear and vanish with each turn */}
-      {/* always mounted (revealingTurnState): it used to drop out while new
-          messages were revealed, then come back with its entrance */}
+      {/* always mounted (revealingTurnState): it dropped out during reveals */}
       <TurnLine
         state={revealingTurnState(
           turnState({
@@ -449,6 +452,7 @@ export function ChatThread({
           }),
           effective < end,
         )}
+        background={background}
       />
     </SessionIdContext.Provider>
   )

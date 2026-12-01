@@ -239,6 +239,7 @@ export function SessionThreadBody({
               status={data?.status}
               statusTs={data?.ts}
               interrupted={data?.interrupted}
+              background={data?.background}
               onBackground={toBackground(data, approved, onRun)}
               sessionId={id}
               syncing={syncing}

@@ -6,10 +6,12 @@
 // so the thread jumped twice per turn (docs/web-pwa.md "Layout stability").
 // Working shows at once after a send (optimistic), timed from the send,
 // until the host's own turn_started takes over.
+import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 import { useLingui } from '@lingui/react/macro'
 import { useRef } from 'react'
 
 import { Led } from '#/components/deck/led'
+import { PopoverContent } from '#/components/ui/popover'
 import {
   formatElapsed,
   formatTokenRate,
@@ -19,6 +21,8 @@ import {
 import { SESSION_SEND_TTL_MS } from '#/lib/optimistic-state-project'
 import { cn } from '#/lib/utils'
 import type { Message, Pending } from './chat-thread'
+import { BackgroundTasks } from './session-background'
+import type { BgTask } from './session-background'
 
 /** The running turn, from hooks (lib/turn-progress.ts). */
 export type Activity = {
@@ -136,7 +140,44 @@ function clock(ms: number) {
     : `${date.toLocaleDateString([], { month: 'numeric', day: 'numeric' })} ${time}`
 }
 
-export function TurnLine({ state }: { state: TurnState | null }) {
+/**
+ * 完成 with work still running: the turn ended but background shells /
+ * monitors it started have not, so the line says how many and opens the same
+ * list as the status bar's shell chip — the done mark alone read as "nothing
+ * is running" while the session stayed 运行中.
+ */
+function StillRunning({ tasks }: { tasks: Array<BgTask> }) {
+  const { t } = useLingui()
+  const count = tasks.length
+  const label = t`${count} background still running`
+  return (
+    <PopoverPrimitive.Root>
+      <PopoverPrimitive.Trigger
+        data-testid="turn-background"
+        aria-label={label}
+        className="ml-1.5 cursor-pointer rounded text-status-running outline-none focus-visible:ring-2 focus-visible:ring-brand-running"
+      >
+        {`· ${label} ›`}
+      </PopoverPrimitive.Trigger>
+      <PopoverContent
+        side="top"
+        sideOffset={6}
+        className="w-[min(26rem,calc(100vw-2rem))] p-0"
+      >
+        <BackgroundTasks tasks={tasks} />
+      </PopoverContent>
+    </PopoverPrimitive.Root>
+  )
+}
+
+export function TurnLine({
+  state,
+  background = [],
+}: {
+  state: TurnState | null
+  /** the session's outstanding background tasks (shown on 完成 only) */
+  background?: Array<BgTask>
+}) {
   const { t } = useLingui()
   const working = state?.kind === 'working' ? state : null
   const activity = working?.activity
@@ -198,6 +239,9 @@ export function TurnLine({ state }: { state: TurnState | null }) {
             <span data-live className="ml-1.5 text-brand-label tabular-nums">
               {working ? detail : `· ${detail}`}
             </span>
+          ) : null}
+          {!working && background.length ? (
+            <StillRunning tasks={background} />
           ) : null}
         </span>
       </div>

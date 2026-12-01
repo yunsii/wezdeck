@@ -320,15 +320,13 @@ on every read and write, so a revoke cuts the device at once.
 
 ## Turn line
 
-The foot of the thread is one row whose text changes (`chat-turn.tsx`):
-运行中… with the elapsed time (and tokens) while the host says running; the
-same at once after a send, timed from the send, before the host's next
-poll (optimistic) and while the prompt is in the transcript but the hook
-has not flipped to running yet (≤ 2 min); 用时 36s · 13:42 完成 once the turn
-is over, from its prompt to its last line (the entry's last change when the
-transcript has no times, Grok); nothing while a question waits on you. It
-used to appear only after the host said running and vanish at the end, so
-the thread jumped twice per turn.
+The foot of the thread is one row whose text changes (`chat-turn.tsx`): 运行中… with the elapsed time (and tokens) while the host says running;
+the same at once after a send, timed from the send, before the host's next poll (optimistic) and while the prompt is in the transcript but
+the hook has not flipped to running yet (≤ 2 min); 用时 36s · 13:42 完成 once the turn is over, from its prompt to its last line (the entry's
+last change when the transcript has no times, Grok); nothing while a question waits on you. A turn that ends with background tasks still
+running (`running_kind=background`, the reply's `background`) adds 「· 后台 N 个仍在运行 ›」 to its 完成 line, opening the same list as the
+status bar's `shell N` (`turn-background`; 交互调试 › 后台任务) — 完成 alone read as "nothing runs" while the session stayed 运行中.
+It used to appear only after the host said running and vanish at the end, so the thread jumped twice per turn.
 
 ## Seen on the web
 

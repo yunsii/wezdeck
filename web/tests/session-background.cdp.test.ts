@@ -1,5 +1,6 @@
 // covers: web/src/features/session-background.tsx
 // covers: web/src/features/session-header.tsx
+// covers: web/src/features/chat-turn.tsx
 import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -26,7 +27,7 @@ describe('Background tasks', () => {
     })
     const page = await context.newPage()
     await page.goto(`${base}/zh/console/me/interactions#background`)
-    const list = page.getByTestId('background-tasks')
+    const list = page.getByTestId('background-tasks').first()
     await list.waitFor({ timeout: 20_000 })
     const rows = list.locator('[data-bg-task]')
     await expect.poll(() => rows.count()).toBe(3)
@@ -49,6 +50,25 @@ describe('Background tasks', () => {
     const monitor = list.locator('[data-bg-task=mon4x1]')
     await monitor.locator('button[aria-expanded]').click()
     await expect.poll(() => monitor.innerText()).toContain('还没有输出')
+    await context.close()
+  })
+
+  it('a done turn with tasks still running says so and opens them', async () => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      locale: 'zh-CN',
+    })
+    const page = await context.newPage()
+    await page.goto(`${base}/zh/console/me/interactions#background`)
+    const link = page.getByTestId('turn-background')
+    await link.waitFor({ timeout: 20_000 })
+    expect(await link.innerText()).toContain('后台 3 个仍在运行')
+    await link.focus()
+    await page.keyboard.press('Enter') // keyboard path, not only a tap
+    const popup = page.locator('[role=dialog] [data-testid=background-tasks]')
+    await popup.waitFor({ timeout: 5_000 })
+    expect(await popup.locator('[data-bg-task]').count()).toBe(3)
+    expect(await popup.innerText()).toContain('Run the web cdp tests')
     await context.close()
   })
 })
