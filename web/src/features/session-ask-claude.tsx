@@ -14,6 +14,7 @@ import {
   promptButtonClass,
   usePromptAction,
 } from './prompt-action-state'
+import { sendClaudeAskPick } from './claude-ask-keys'
 import { SessionElicitation } from './session-elicitation'
 import type { Elicitation, PromptResolveFn } from './session-elicitation'
 
@@ -57,6 +58,10 @@ function useClaudeAskState({
 
   const enqueueKey = (key: string) =>
     claudeAskQueue.enqueue(queueKey, async () => (await onKey(key)) !== false)
+  const enqueuePick = (index: number) =>
+    claudeAskQueue.enqueue(queueKey, () =>
+      sendClaudeAskPick(current, index, onKey),
+    )
 
   const pick = async (index: number, label: string) => {
     const stayWaiting = total <= 1
@@ -65,19 +70,21 @@ function useClaudeAskState({
         await onResolve({
           kind: 'prompt-submit',
           promptKey: hostPromptKey ?? askId,
-          execute: async () => (await enqueueKey(String(index + 1))).ok,
+          execute: async () => (await enqueuePick(index)).ok,
         })
         return
       }
       const prevLabels = labels
       setPicked({ id: askId, labels: [...prevLabels, label] })
-      const res = await enqueueKey(String(index + 1))
+      const res = await enqueuePick(index)
       if (!res.ok && !res.aborted) setPicked({ id: askId, labels: prevLabels })
       return
     }
-    const ok = await run(`opt-${index}`, () => onKey(String(index + 1)), {
-      stayWaiting,
-    })
+    const ok = await run(
+      `opt-${index}`,
+      () => sendClaudeAskPick(current, index, onKey),
+      { stayWaiting },
+    )
     if (ok && !stayWaiting) setPicked({ id: askId, labels: [...labels, label] })
   }
 

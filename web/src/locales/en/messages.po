@@ -507,7 +507,7 @@ msgstr "All"
 msgid "All categories"
 msgstr "All categories"
 
-#: src/features/session-ask-claude.tsx:239
+#: src/features/session-ask-claude.tsx:246
 msgid "All questions answered. The agent waits until you submit."
 msgstr "All questions answered. The agent waits until you submit."
 
@@ -563,8 +563,8 @@ msgstr "Already the latest"
 msgid "Always allow"
 msgstr "Always allow"
 
-#: src/features/session-ask-claude.tsx:335
-#: src/features/session-elicitation.tsx:346
+#: src/features/session-ask-claude.tsx:342
+#: src/features/session-elicitation.tsx:348
 msgid "Answer sent; waiting for the agent to continue…"
 msgstr "Answer sent; waiting for the agent to continue…"
 
@@ -988,7 +988,7 @@ msgstr "cancel"
 msgid "Cancel"
 msgstr "Cancel"
 
-#: src/features/session-ask-claude.tsx:324
+#: src/features/session-ask-claude.tsx:331
 msgid "Cancel (Esc)"
 msgstr "Cancel (Esc)"
 
@@ -1700,7 +1700,7 @@ msgstr "Critical resource pressure"
 msgid "Ctrl/⌘+Enter to send"
 msgstr "Ctrl/⌘+Enter to send"
 
-#: src/features/session-elicitation.tsx:339
+#: src/features/session-elicitation.tsx:341
 #: src/features/session-plan-keys.tsx:66
 msgid "Ctrl+C"
 msgstr "Ctrl+C"
@@ -2063,8 +2063,8 @@ msgstr "Ended"
 msgid "Endpoint"
 msgstr "Endpoint"
 
-#: src/features/session-ask-claude.tsx:308
-#: src/features/session-elicitation.tsx:314
+#: src/features/session-ask-claude.tsx:315
+#: src/features/session-elicitation.tsx:316
 #: src/features/session-plan-keys.tsx:64
 msgid "Enter"
 msgstr "Enter"
@@ -2086,7 +2086,7 @@ msgstr "Error"
 msgid "Errors"
 msgstr "Errors"
 
-#: src/features/session-elicitation.tsx:327
+#: src/features/session-elicitation.tsx:329
 #: src/features/session-plan-keys.tsx:65
 msgid "Esc"
 msgstr "Esc"
@@ -3134,11 +3134,11 @@ msgstr "More files changed than listed here."
 msgid "Morning"
 msgstr "Morning"
 
-#: src/features/session-ask-claude.tsx:262
+#: src/features/session-ask-claude.tsx:269
 msgid "Multiple choice: each tap toggles an option; check the screen below, then press Enter."
 msgstr "Multiple choice: each tap toggles an option; check the screen below, then press Enter."
 
-#: src/features/session-elicitation.tsx:349
+#: src/features/session-elicitation.tsx:351
 msgid "Multiple choice: tap to toggle options, then press Enter."
 msgstr "Multiple choice: tap to toggle options, then press Enter."
 
@@ -5466,7 +5466,7 @@ msgstr "Structuring…"
 msgid "Sub-agent"
 msgstr "Sub-agent"
 
-#: src/features/session-ask-claude.tsx:252
+#: src/features/session-ask-claude.tsx:259
 msgid "Submit answers"
 msgstr "Submit answers"
 
@@ -5474,8 +5474,8 @@ msgstr "Submit answers"
 msgid "submitted"
 msgstr "submitted"
 
-#: src/features/session-ask-claude.tsx:334
-#: src/features/session-elicitation.tsx:345
+#: src/features/session-ask-claude.tsx:341
+#: src/features/session-elicitation.tsx:347
 msgid "Submitting your answer…"
 msgstr "Submitting your answer…"
 
@@ -5602,12 +5602,12 @@ msgstr "Take over in tmux"
 msgid "Tap a row to copy its value; long-press or right-click for more."
 msgstr "Tap a row to copy its value; long-press or right-click for more."
 
-#: src/features/session-elicitation.tsx:352
+#: src/features/session-elicitation.tsx:354
 msgid "Tap an option to send its number and Enter into the agent pane."
 msgstr "Tap an option to send its number and Enter into the agent pane."
 
-#: src/features/session-ask-claude.tsx:331
-#: src/features/session-elicitation.tsx:351
+#: src/features/session-ask-claude.tsx:338
+#: src/features/session-elicitation.tsx:353
 msgid "Tap an option to send its number into the agent pane."
 msgstr "Tap an option to send its number into the agent pane."
 
@@ -5641,7 +5641,7 @@ msgstr "Task update failed"
 msgid "Technical details"
 msgstr "Technical details"
 
-#: src/features/session-elicitation.tsx:358
+#: src/features/session-elicitation.tsx:360
 #: src/features/session-permission.tsx:480
 msgid "Terminal"
 msgstr "Terminal"
@@ -5703,8 +5703,8 @@ msgstr "The agent asks:"
 msgid "The agent is asking for a confirmation: answer it with the keys above."
 msgstr "The agent is asking for a confirmation: answer it with the keys above."
 
-#: src/features/session-ask-claude.tsx:219
-#: src/features/session-elicitation.tsx:263
+#: src/features/session-ask-claude.tsx:226
+#: src/features/session-elicitation.tsx:265
 msgid "The agent is asking you"
 msgstr "The agent is asking you"
 
@@ -5713,8 +5713,8 @@ msgstr "The agent is asking you"
 #~ msgid "The agent is asking you (question {0} of {total})"
 #~ msgstr "The agent is asking you (question {0} of {total})"
 
-#: src/features/session-ask-claude.tsx:218
-#: src/features/session-elicitation.tsx:262
+#: src/features/session-ask-claude.tsx:225
+#: src/features/session-elicitation.tsx:264
 msgid "The agent is asking you (question {number} of {total})"
 msgstr "The agent is asking you (question {number} of {total})"
 
@@ -6592,7 +6592,7 @@ msgstr "What should the next agent do first?"
 msgid "What the target repository should do"
 msgstr "What the target repository should do"
 
-#: src/features/session-ask-claude.tsx:340
+#: src/features/session-ask-claude.tsx:347
 msgid "What the terminal shows"
 msgstr "What the terminal shows"
 

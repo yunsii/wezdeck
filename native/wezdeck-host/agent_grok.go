@@ -43,6 +43,10 @@ type elicitQuestion struct {
 	Question    string         `json:"question"`
 	Options     []elicitOption `json:"options"`
 	MultiSelect bool           `json:"multi_select,omitempty"`
+	// HasPreview: an option carries a preview, so Claude draws the
+	// side-by-side layout where a digit only moves the cursor and Enter picks
+	// (the plain list picks on the digit alone).
+	HasPreview bool `json:"has_preview,omitempty"`
 }
 
 type elicitation struct {
@@ -156,7 +160,7 @@ func pendingGrokElicitation(chatHistoryPath string) *elicitation {
 }
 
 // parseAskQuestions reads an AskUserQuestion input ({questions:[{question,
-// header, multiSelect, options:[{label, description}]}]}), Grok and Claude
+// header, multiSelect, options:[{label, description, preview}]}]}), Grok and Claude
 // alike.
 func parseAskQuestions(id string, input json.RawMessage) *elicitation {
 	var raw struct {
@@ -167,6 +171,7 @@ func parseAskQuestions(id string, input json.RawMessage) *elicitation {
 			Options     []struct {
 				Label       string `json:"label"`
 				Description string `json:"description"`
+				Preview     string `json:"preview"`
 			} `json:"options"`
 		} `json:"questions"`
 	}
@@ -181,6 +186,9 @@ func parseAskQuestions(id string, input json.RawMessage) *elicitation {
 		}
 		for _, o := range q.Options {
 			eq.Options = append(eq.Options, elicitOption{Label: o.Label, Description: o.Description})
+			if strings.TrimSpace(o.Preview) != "" {
+				eq.HasPreview = true
+			}
 		}
 		out.Questions = append(out.Questions, eq)
 	}

@@ -32,6 +32,8 @@ export type ElicitQuestion = {
   question: string
   options: Array<ElicitOption>
   multi_select?: boolean
+  /** Claude: an option has a preview — a digit moves, Enter picks */
+  has_preview?: boolean
 }
 export type Elicitation = {
   tool_call_id?: string

@@ -28,6 +28,22 @@ func TestPendingClaudeElicitation(t *testing.T) {
 	}
 }
 
+func TestPendingClaudeElicitationPreview(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "s.jsonl")
+	ask := `{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_p","name":"AskUserQuestion","input":{"questions":[{"question":"怎么发？","header":"发送","multiSelect":false,"options":[{"label":"直接发","preview":"标题：邀请"},{"label":"先不发"}]},{"question":"节奏？","options":[{"label":"一次"},{"label":"两次","preview":"  "}]}]}}]}}` + "\n"
+	os.WriteFile(path, []byte(ask), 0o600)
+	el := pendingClaudeElicitation(path)
+	if el == nil || len(el.Questions) != 2 {
+		t.Fatalf("pending ask: %+v", el)
+	}
+	if !el.Questions[0].HasPreview {
+		t.Fatal("question with a preview option must say so: the phone has to press Enter after the digit")
+	}
+	if el.Questions[1].HasPreview {
+		t.Fatal("a blank preview is no preview")
+	}
+}
+
 func TestAskReviewing(t *testing.T) {
 	if !askReviewing("Review your answers\n\n● 默认首页？ → 会话\n\nReady to submit your answers?\n❯ 1. Submit answers\n  2. Cancel") {
 		t.Fatal("review page")

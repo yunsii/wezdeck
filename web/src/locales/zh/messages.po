@@ -507,7 +507,7 @@ msgstr "全部"
 msgid "All categories"
 msgstr "全部分类"
 
-#: src/features/session-ask-claude.tsx:239
+#: src/features/session-ask-claude.tsx:246
 msgid "All questions answered. The agent waits until you submit."
 msgstr "都答完了，提交后 agent 才会继续。"
 
@@ -563,8 +563,8 @@ msgstr "已是最新版本"
 msgid "Always allow"
 msgstr "始终允许"
 
-#: src/features/session-ask-claude.tsx:335
-#: src/features/session-elicitation.tsx:346
+#: src/features/session-ask-claude.tsx:342
+#: src/features/session-elicitation.tsx:348
 msgid "Answer sent; waiting for the agent to continue…"
 msgstr "答案已发送，等待 Agent 继续……"
 
@@ -988,7 +988,7 @@ msgstr "取消"
 msgid "Cancel"
 msgstr "取消"
 
-#: src/features/session-ask-claude.tsx:324
+#: src/features/session-ask-claude.tsx:331
 msgid "Cancel (Esc)"
 msgstr "取消（Esc）"
 
@@ -1700,7 +1700,7 @@ msgstr "资源严重告警"
 msgid "Ctrl/⌘+Enter to send"
 msgstr "Ctrl/⌘+Enter 发送"
 
-#: src/features/session-elicitation.tsx:339
+#: src/features/session-elicitation.tsx:341
 #: src/features/session-plan-keys.tsx:66
 msgid "Ctrl+C"
 msgstr "Ctrl+C"
@@ -2063,8 +2063,8 @@ msgstr "已完结"
 msgid "Endpoint"
 msgstr "端点"
 
-#: src/features/session-ask-claude.tsx:308
-#: src/features/session-elicitation.tsx:314
+#: src/features/session-ask-claude.tsx:315
+#: src/features/session-elicitation.tsx:316
 #: src/features/session-plan-keys.tsx:64
 msgid "Enter"
 msgstr "回车"
@@ -2086,7 +2086,7 @@ msgstr "错误"
 msgid "Errors"
 msgstr "错误"
 
-#: src/features/session-elicitation.tsx:327
+#: src/features/session-elicitation.tsx:329
 #: src/features/session-plan-keys.tsx:65
 msgid "Esc"
 msgstr "Esc"
@@ -3134,11 +3134,11 @@ msgstr "改动的文件比这里列出的更多。"
 msgid "Morning"
 msgstr "早间"
 
-#: src/features/session-ask-claude.tsx:262
+#: src/features/session-ask-claude.tsx:269
 msgid "Multiple choice: each tap toggles an option; check the screen below, then press Enter."
 msgstr "多选：每点一次切换一个选项，对照下面的终端画面确认后按回车。"
 
-#: src/features/session-elicitation.tsx:349
+#: src/features/session-elicitation.tsx:351
 msgid "Multiple choice: tap to toggle options, then press Enter."
 msgstr "多选题：点击切换选项，然后按 Enter。"
 
@@ -5466,7 +5466,7 @@ msgstr "整理中…"
 msgid "Sub-agent"
 msgstr "子智能体"
 
-#: src/features/session-ask-claude.tsx:252
+#: src/features/session-ask-claude.tsx:259
 msgid "Submit answers"
 msgstr "提交答案"
 
@@ -5474,8 +5474,8 @@ msgstr "提交答案"
 msgid "submitted"
 msgstr "已提交"
 
-#: src/features/session-ask-claude.tsx:334
-#: src/features/session-elicitation.tsx:345
+#: src/features/session-ask-claude.tsx:341
+#: src/features/session-elicitation.tsx:347
 msgid "Submitting your answer…"
 msgstr "正在提交答案……"
 
@@ -5602,12 +5602,12 @@ msgstr "接管到 tmux"
 msgid "Tap a row to copy its value; long-press or right-click for more."
 msgstr "点一行即可复制它的值；长按或右键有更多选项。"
 
-#: src/features/session-elicitation.tsx:352
+#: src/features/session-elicitation.tsx:354
 msgid "Tap an option to send its number and Enter into the agent pane."
 msgstr "点选项会向 Agent 窗格发送对应数字再回车"
 
-#: src/features/session-ask-claude.tsx:331
-#: src/features/session-elicitation.tsx:351
+#: src/features/session-ask-claude.tsx:338
+#: src/features/session-elicitation.tsx:353
 msgid "Tap an option to send its number into the agent pane."
 msgstr "点选项会向 Agent 窗格发送对应数字"
 
@@ -5641,7 +5641,7 @@ msgstr "更新定时任务失败"
 msgid "Technical details"
 msgstr "技术细节"
 
-#: src/features/session-elicitation.tsx:358
+#: src/features/session-elicitation.tsx:360
 #: src/features/session-permission.tsx:480
 msgid "Terminal"
 msgstr "终端画面"
@@ -5703,8 +5703,8 @@ msgstr "Agent 在问："
 msgid "The agent is asking for a confirmation: answer it with the keys above."
 msgstr "Agent 正在等你确认，先用上面的按键回答。"
 
-#: src/features/session-ask-claude.tsx:219
-#: src/features/session-elicitation.tsx:263
+#: src/features/session-ask-claude.tsx:226
+#: src/features/session-elicitation.tsx:265
 msgid "The agent is asking you"
 msgstr "Agent 在问你"
 
@@ -5713,8 +5713,8 @@ msgstr "Agent 在问你"
 #~ msgid "The agent is asking you (question {0} of {total})"
 #~ msgstr "Agent 正在向你提问（第 {0} / {total} 题）"
 
-#: src/features/session-ask-claude.tsx:218
-#: src/features/session-elicitation.tsx:262
+#: src/features/session-ask-claude.tsx:225
+#: src/features/session-elicitation.tsx:264
 msgid "The agent is asking you (question {number} of {total})"
 msgstr "Agent 在问你（第 {number}/{total} 题）"
 
@@ -6592,7 +6592,7 @@ msgstr "希望下一个 agent 先做什么？"
 msgid "What the target repository should do"
 msgstr "目标仓库需要完成的事情"
 
-#: src/features/session-ask-claude.tsx:340
+#: src/features/session-ask-claude.tsx:347
 msgid "What the terminal shows"
 msgstr "终端画面"
 
