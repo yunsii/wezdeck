@@ -36,7 +36,7 @@ Concrete repo names live only in `~/.agent/tickets/config.yml` (and the user’s
 
 Before any step that starts agents or leaves state — `create`, `create --run` / `run` (starts a
 worker), `fanout draft` (a real model run + a parent ticket), `approve` (starts workers), `close`,
-`gc --execute` — tell the user in one or two plain sentences: **what you will do, what it leaves
+`gc --execute`, `archive --execute` — tell the user in one or two plain sentences: **what you will do, what it leaves
 behind** (which tickets / worktrees / branches), **roughly how long it takes** (`api
 metrics` has this machine's real numbers; no money / quota estimates — the user does not want them) **and what you will not do**. After it, report what it
 actually left (ids, status). For anything with several steps, use "I will 1 / 2 / 3; I will not X;
@@ -318,14 +318,20 @@ headless run is in flight (`--force` overrides) or when the repo has no tmux ses
 "$D" worktrees --to .          # filter by target allowlist key
 ```
 
-### G) GC leftover Mode 3 worktrees
+### G) GC worktrees & archive aged tickets
 
 ```bash
 "$D" gc --dry-run
 "$D" gc --execute --status closed,rejected,failed
 "$D" gc --execute --include-shipped --min-age 7d
 "$D" gc --execute --force --id <id>   # discard non-.ticket dirt
+"$D" archive --dry-run --min-age 60d
+"$D" archive --execute --min-age 60d [--include-shipped] [--id <id>]
 ```
+
+`archive` defaults to `--dry-run` and keeps a `<1KB` tombstone in `archive/YYYY-MM/<id>.closed`
+(so WezDeck Web renders an archived summary instead of a bare 404) while skipping alive worktrees,
+in-flight runs, live leases/managers, and open parent/child chains.
 
 Update/create the **topic solution doc** in the target repo yourself; never commit `~/.agent/tickets/**` into the project.
 

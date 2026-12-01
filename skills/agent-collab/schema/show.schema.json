@@ -986,7 +986,19 @@
                     "null"
                   ]
                 },
+                "status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "closed_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "archived_at": {
                   "type": [
                     "string",
                     "null"

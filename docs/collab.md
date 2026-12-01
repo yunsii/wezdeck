@@ -302,10 +302,13 @@ shell is shown as parked; wake replaces it, and send never pastes into that
 shell. Switching agent families starts a fresh conversation rather than
 passing the previous family's session id to the new CLI.
 
-- **Retention.** `ticket gc` removes the stream, launch and events files
-  after 30 days (`TICKET_KEEP_DAYS`). Prompts that no remaining launch
-  references are removed with them. Ticket `meta` and run records are kept
-  until the ticket is archived.
+- **Retention & Archive.** `observe.py retention` removes run streams, launches
+  and unreferenced prompts after 30 days (`TICKET_KEEP_DAYS`). `wezdeck ticket
+  archive [--dry-run|--execute] [--min-age 60d] [--include-shipped] [--id ID]`
+  (`lib/archive.py`) purges aged terminal `_data/<id>` + `workspaces/<id>` dirs
+  after writing/upgrading `<1KB` tombstones under `archive/YYYY-MM/<id>.closed`
+  (skips in-flight runs, alive worktrees, live leases/managers, and open
+  parent/child chains); `api show` and the Web UI render the tombstone cleanly.
 - **Old tickets.** The existing 83 tickets keep working without migration.
   Their old `type` events are read as envelope `kind`.
 

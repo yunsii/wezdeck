@@ -351,7 +351,9 @@ def _find_archived_marker(tid: str) -> dict[str, Any] | None:
                 "source_pr": data.get("source_pr"),
                 "origin": data.get("origin") if isinstance(data.get("origin"), dict) else None,
                 "solution_doc": data.get("solution_doc"),
+                "status": data.get("status"),
                 "closed_at": data.get("closed_at"),
+                "archived_at": data.get("archived_at"),
             }
             return out
     return None

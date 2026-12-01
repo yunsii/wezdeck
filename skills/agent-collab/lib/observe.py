@@ -118,7 +118,7 @@ LOG_KINDS = {
     "worktree_ready", "run_start", "run_end", "error", "queued", "dispatched", "child_joined", "merge",
     "proposal_created", "proposal_approved", "proposal_rejected",
     "manager_started", "manager_resumed", "manager_parked", "dead_end_recorded",
-    "legacy_compat",
+    "legacy_compat", "archived",
 }
 VIA_KINDS = {"created", "claimed", "released", "reply", "challenge", "status", "closed"}
 LOG_FIELDS = (

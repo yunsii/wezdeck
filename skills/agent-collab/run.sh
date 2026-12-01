@@ -39,7 +39,7 @@
 #       decision table: ticket × worktree (exists/dirty/ahead/age → suggest)
 #   run.sh walkthrough [--seed]
 #   run.sh reindex | selfcheck
-#   run.sh api …(read-only JSON) · fanout plan|add|run|status|draft|propose|approve|reject|proposals · research (read-only multi-repo run) · attach --id (tmux takeover)
+#   run.sh api …(read-only JSON) · fanout plan|add|run|status|draft|propose|approve|reject|proposals · research · attach --id · archive [--dry-run|--execute]
 #
 # Tickets live under ~/.agent/tickets (override: TICKETS_ROOT).
 # Three modes: create | claim(session develop) | create --run (ticket develop).
@@ -1385,6 +1385,6 @@ case "$cmd" in
   walkthrough) cmd_walkthrough "$@" ;;
   reindex) cmd_reindex "$@" ;;
   selfcheck) cmd_selfcheck "$@" ;;
-  api|fanout|research|attach|manager) exec python3 "$TOOL_ROOT/lib/$cmd.py" "$@" ;;
+  api|fanout|research|attach|manager|archive) exec python3 "$TOOL_ROOT/lib/$cmd.py" "$@" ;;
   *) usage; ticket_die "unknown command: $cmd" ;;
 esac
