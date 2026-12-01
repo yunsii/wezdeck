@@ -441,8 +441,8 @@ msgid "Agent name"
 msgstr "Agent 名"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:370
-#: src/features/session-list.tsx:445
+#: src/features/session-list.tsx:369
+#: src/features/session-list.tsx:444
 msgid "Agent sessions"
 msgstr "Agent 会话"
 
@@ -3353,7 +3353,7 @@ msgstr "还没有动态"
 msgid "No Agent session in this window"
 msgstr "此窗口没有 Agent 会话"
 
-#: src/features/session-list.tsx:365
+#: src/features/session-list.tsx:364
 msgid "No agent sessions are running."
 msgstr "现在没有正在运行的 Agent 会话。"
 
@@ -3470,7 +3470,7 @@ msgstr "暂无已记录的会话标题。"
 msgid "No sessions match that search."
 msgstr "没有匹配的会话。"
 
-#: src/features/session-list.tsx:364
+#: src/features/session-list.tsx:363
 msgid "No sessions with this tag."
 msgstr "没有带此标签的会话。"
 
@@ -4955,6 +4955,10 @@ msgstr "调度结束"
 msgid "Scope"
 msgstr "改动范围"
 
+#: src/features/session-list-reveal.tsx:145
+msgid "Scroll to the open session"
+msgstr "滚动到当前会话"
+
 #: src/features/session-new-panels.tsx:138
 #: src/features/session-new-panels.tsx:139
 msgid "Search"
@@ -5219,7 +5223,7 @@ msgctxt "nav"
 msgid "Sessions"
 msgstr "会话"
 
-#: src/features/session-list.tsx:354
+#: src/features/session-list.tsx:353
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 

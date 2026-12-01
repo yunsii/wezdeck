@@ -441,8 +441,8 @@ msgid "Agent name"
 msgstr "Agent name"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:370
-#: src/features/session-list.tsx:445
+#: src/features/session-list.tsx:369
+#: src/features/session-list.tsx:444
 msgid "Agent sessions"
 msgstr "Agent sessions"
 
@@ -3356,7 +3356,7 @@ msgstr "No activity yet"
 msgid "No Agent session in this window"
 msgstr "No Agent session in this window"
 
-#: src/features/session-list.tsx:365
+#: src/features/session-list.tsx:364
 msgid "No agent sessions are running."
 msgstr "No agent sessions are running."
 
@@ -3473,7 +3473,7 @@ msgstr "No session titles recorded yet."
 msgid "No sessions match that search."
 msgstr "No sessions match that search."
 
-#: src/features/session-list.tsx:364
+#: src/features/session-list.tsx:363
 msgid "No sessions with this tag."
 msgstr "No sessions with this tag."
 
@@ -4958,6 +4958,10 @@ msgstr "Scheduler ended"
 msgid "Scope"
 msgstr "Scope"
 
+#: src/features/session-list-reveal.tsx:145
+msgid "Scroll to the open session"
+msgstr "Scroll to the open session"
+
 #: src/features/session-new-panels.tsx:138
 #: src/features/session-new-panels.tsx:139
 msgid "Search"
@@ -5222,7 +5226,7 @@ msgctxt "nav"
 msgid "Sessions"
 msgstr "Sessions"
 
-#: src/features/session-list.tsx:354
+#: src/features/session-list.tsx:353
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 

@@ -50,7 +50,7 @@ import {
 import { retainPendingRouteRow, useStableChatOrder } from './session-stable'
 import { useSessionPinRows } from './session-pin'
 import { useSessionListTrace } from './session-list-trace'
-import { useRevealSelectedRow } from './session-list-reveal'
+import { SelectedRowEdgeBar } from './session-list-reveal'
 import {
   ForegroundSyncNotice,
   useForegroundSyncNotice,
@@ -331,7 +331,6 @@ export function SessionList({
   )
 
   useSessionListTrace(painted, selected)
-  useRevealSelectedRow(selected ?? '', painted)
 
   const visibleCreating = creatingJobs
 
@@ -446,6 +445,7 @@ export function SessionList({
         className="bg-brand-surface [--split-pad:0.75rem]"
         headClassName="relative z-20 overflow-visible"
         foot={<SessionStatusStrip selected={selected} replace />}
+        overlay={<SelectedRowEdgeBar selected={selected} painted={painted} />}
         head={
           <>
             <div className="flex min-w-0 items-center gap-2">

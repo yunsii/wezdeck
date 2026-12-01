@@ -16,6 +16,7 @@ export function SplitColumn({
   head,
   headClassName,
   foot,
+  overlay,
   className,
   children,
 }: {
@@ -23,6 +24,8 @@ export function SplitColumn({
   head: React.ReactNode
   /** pinned under the scrolling list (会话's agent status strip) */
   foot?: React.ReactNode
+  /** absolutely placed over the list scroller (会话's off-screen row bar) */
+  overlay?: React.ReactNode
   headClassName?: string
   className?: string
   children: React.ReactNode
@@ -104,7 +107,7 @@ export function SplitColumn({
       </div>
       {/* overscroll contained: past its top or end the list used to chain
           the wheel into the page, scrolling the pane beside it */}
-      <div className="min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1">
         <OverlayScroll className="overscroll-contain">
           <div
             data-testid="split-body"
@@ -113,6 +116,7 @@ export function SplitColumn({
             {children}
           </div>
         </OverlayScroll>
+        {overlay}
       </div>
       {foot ? (
         <div

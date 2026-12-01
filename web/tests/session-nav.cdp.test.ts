@@ -387,6 +387,15 @@ describe.runIf(attention)('Session keys on the phone', () => {
       .getByTestId('split-foot')
       .getByTestId('session-status-strip')
     const kind = { 'nav-c': 'running', 'nav-d': 'done' }[target!] ?? 'waiting'
+    // the off-screen edge bar must not flash in while the reveal scrolls
+    await page.evaluate(() => {
+      const w = window as unknown as { edgeSeen: boolean }
+      w.edgeSeen = false
+      new MutationObserver(() => {
+        if (document.querySelector('[data-testid=selected-row-edge]'))
+          w.edgeSeen = true
+      }).observe(document.body, { childList: true, subtree: true })
+    })
     // waiting has two rows: jump until the out-of-view one is open
     for (let i = 0; i < 2 && !page.url().endsWith(`/${target}`); i++)
       await strip.locator(`[data-status=${kind}]`).click()
@@ -394,6 +403,25 @@ describe.runIf(attention)('Session keys on the phone', () => {
     // revealed by scrolling the list, not by the row being moved
     await expect.poll(() => placement(target!).then((p) => p.inView)).toBe(true)
     expect((await placement(target!)).scrollTop).toBeGreaterThan(0)
+    await page.waitForTimeout(300)
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { edgeSeen: boolean }).edgeSeen,
+      ),
+    ).toBe(false)
+
+    // browsing it off screen: an edge bar on the side it went, click returns
+    await page.locator(`[data-session=${target}]`).evaluate((row) => {
+      let node = row.parentElement
+      while (node && !/auto|scroll/.test(getComputedStyle(node).overflowY))
+        node = node.parentElement
+      node!.scrollTop = 0
+    })
+    const edge = page.getByTestId('selected-row-edge')
+    await expect.poll(() => edge.getAttribute('data-side')).toBe('down')
+    await edge.click()
+    await expect.poll(() => placement(target!).then((p) => p.inView)).toBe(true)
+    await expect.poll(() => edge.count()).toBe(0)
     await context.close()
   })
 
