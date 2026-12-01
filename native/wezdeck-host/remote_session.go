@@ -392,8 +392,8 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 		if family := paneAgentFamily(e, cmd, profile); family != "" {
 			card.Agent = family
 		}
-		if alive && !readOnly && p.pid > 0 {
-			card.Upgrade = paneAgentUpgrade(id, p.pid, card.Agent)
+		if alive && !readOnly {
+			card.Upgrade = cardUpgrade(id, p.pid, card.Agent)
 		}
 		if e.TmuxSession != "" {
 			card.Detached = !p.attached

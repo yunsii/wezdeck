@@ -250,6 +250,7 @@ func runRelay() error {
 			go runAutoReclaimSessionWorktrees(backgroundCtx)
 			go r.runDiskReclaimWatcher(backgroundCtx)
 			go runDeferredWatcher(backgroundCtx.Done())
+			go runAgentUpgrader(backgroundCtx)
 			r.activated.Store(true)
 			r.logf("active", "version=%s", buildVersion)
 		})

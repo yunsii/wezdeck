@@ -118,3 +118,70 @@ func TestFindAgentProcessDetectsUpgrade(t *testing.T) {
 		t.Fatalf("reinstall: %+v (exe %s)", v, p.Exe)
 	}
 }
+
+func idleUpgradeCard(id string, lastMin int, now time.Time) sessionCard {
+	return sessionCard{ID: id, Agent: "claude", Status: "idle", TmuxPane: "%1", DeskIdleS: -1,
+		OrderAt: now.Add(-time.Duration(lastMin) * time.Minute).UnixMilli(),
+		Upgrade: &agentUpgrade{Running: "2.1.332", Installed: "2.1.333", Reason: "version"}}
+}
+
+func TestUpgradeIdleRules(t *testing.T) {
+	now := time.Now()
+	ok := idleUpgradeCard("a", 30, now)
+	if !upgradeIdle(ok, now, nil) {
+		t.Fatal("idle, behind, untouched for 30 min: should restart")
+	}
+	cases := map[string]func(c *sessionCard){
+		"current":     func(c *sessionCard) { c.Upgrade = nil },
+		"failed":      func(c *sessionCard) { c.Upgrade = &agentUpgrade{Reason: "version", Failed: "boom"} },
+		"running":     func(c *sessionCard) { c.Status = "running" },
+		"waiting":     func(c *sessionCard) { c.Status, c.WaitingKind = "waiting", "permission_prompt" },
+		"background":  func(c *sessionCard) { c.Background = []bgTask{{ID: "t"}} },
+		"recent turn": func(c *sessionCard) { c.OrderAt = now.Add(-2 * time.Minute).UnixMilli() },
+		"desk typing": func(c *sessionCard) { c.DeskIdleS = 60 },
+		"starting":    func(c *sessionCard) { c.RestartPending = true },
+		"no pane":     func(c *sessionCard) { c.TmuxPane = "" },
+	}
+	for name, change := range cases {
+		c := idleUpgradeCard("a", 30, now)
+		change(&c)
+		if upgradeIdle(c, now, nil) {
+			t.Fatalf("%s: should not restart", name)
+		}
+	}
+	if upgradeIdle(ok, now, func(string) bool { return true }) {
+		t.Fatal("unsent messages: should not restart")
+	}
+}
+
+func TestUpgradeOneIdleSessionPicksOldestAndHoldsOnFailure(t *testing.T) {
+	useTempOutbox(t)
+	upgrader.Lock()
+	upgrader.failedAt, upgrader.failed = time.Time{}, map[string]string{}
+	upgrader.Unlock()
+	now := time.Now()
+	cards := []sessionCard{idleUpgradeCard("newer", 20, now), idleUpgradeCard("older", 90, now), idleUpgradeCard("fresh", 1, now)}
+	list := func() ([]sessionCard, error) { return cards, nil }
+	var restarted []string
+	ok := func(id string) error { restarted = append(restarted, id); return nil }
+	upgradeOneIdleSession(now, list, ok)
+	if len(restarted) != 1 || restarted[0] != "older" {
+		t.Fatalf("restarted %v", restarted)
+	}
+	fail := func(id string) error {
+		restarted = append(restarted, id)
+		return errors.New("restart failed: pane gone")
+	}
+	upgradeOneIdleSession(now, list, fail)
+	if upgradeFailure("older") == "" {
+		t.Fatal("failure not recorded")
+	}
+	upgradeOneIdleSession(now.Add(10*time.Minute), list, ok)
+	if len(restarted) != 2 {
+		t.Fatalf("rollout did not hold after a failure: %v", restarted)
+	}
+	upgradeOneIdleSession(now.Add(2*time.Hour), list, ok)
+	if len(restarted) != 3 {
+		t.Fatalf("rollout did not resume after the hold: %v", restarted)
+	}
+}
