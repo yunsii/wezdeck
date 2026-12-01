@@ -10,6 +10,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { trace } from '#/lib/client-trace'
 import { recordChatHoldResult } from '#/lib/chat-typing-trace'
 import { BAR } from './chat-sticky'
+import { markOwnScroll } from './chat-jump-trace'
 
 export const NEAR_BOTTOM = 48
 
@@ -127,7 +128,10 @@ export function useSettleOnCountChange(params: {
     }
     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches
     const go = () => {
-      if (touching.current) return
+      // re-check at run time: the reader may have scrolled up since the
+      // count changed (a wheel or a fling in the next 150 ms), and pulling
+      // them back to the bottom was the 「翻历史时突然到底」 (2026-12-01)
+      if (touching.current || !pinnedRef.current) return
       toBottom(smooth)
     }
     const frame = requestAnimationFrame(() => requestAnimationFrame(go))
@@ -343,6 +347,7 @@ export function useHoldBottomOnResize({
             corrections += 1
             maxDelta = Math.max(maxDelta, delta)
             totalDelta += delta
+            markOwnScroll(el, 'hold')
             el.scrollTop = target
           }
         }
@@ -396,6 +401,7 @@ export function useKeepPlace(
     if (!scroller || !saved) return
     anchor.current = null
     const correct = () => {
+      markOwnScroll(scroller, 'keep-place')
       const node = saved.msg
         ? scroller.querySelector<HTMLElement>(`[data-msg="${saved.msg}"]`)
         : null

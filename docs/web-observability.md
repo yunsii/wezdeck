@@ -122,6 +122,38 @@ the list to become visible; URL change alone precedes the React commit. Ship
 through the usual canary, then check the affected device runs the deployed
 build ([`daily-workflow.md#verification`](./daily-workflow.md#verification)).
 
+## Thread jumps to the bottom
+
+"Scrolling back through the history, it suddenly jumped to the newest
+message." Two rows in the browser ring say who moved it
+(`chat-jump-trace.ts`, `session-detail-read.ts`):
+
+- `chat-jump` — the thread arrived at its bottom from at least 300 px above,
+  in one scroll event or within 1 s (a smooth scroll). `source` is the code
+  that wrote the position just before (`settle` new messages while
+  following, `jump` the 回到最新 button, `landing`, `follow` growth, `hold`
+  keyboard, `keep-place` paging), or `external` when none did: content
+  shrank and the browser clamped, or scroll anchoring. `pinned` is the
+  follow state the jump found (before arriving), `userAgoMs` the time since the reader's last
+  wheel / touch / key, `fromGap` / `travelMs` where it came from and how
+  fast.
+- `chat-history-reset` — a poll replaced history the page had already
+  loaded (merged `start` moved forward): `span` (`full` = the host sent a
+  fresh last window, e.g. the transcript got shorter), `before` / `after`
+  as `[start, shown]`, `total`, `rev` (`messages_rev` before / after).
+
+```bash
+native/wezdeck-host/bin/wezdeck-host diag --wait 15 --reason '翻历史时突然到底'
+snapshot=/absolute/path/from/diag-output
+jq '[.events[] | select(.kind == "chat-jump" or .kind == "chat-history-reset"
+  or .kind == "chat-pin")]' "$snapshot"
+```
+
+`chat-jump source=settle` with a small `userAgoMs` was the follow-up scroll
+racing the reader (fixed 2026-12-01: it re-checks the follow state when it
+runs). `chat-history-reset` right before `chat-jump source=external` is
+[open question #41](./diagnostics.md#open-questions).
+
 ## Local bridge & HTTP slow-request timing
 
 - `wezdeck-host relay` logs `event=rpc_slow` (`>= 300 ms`, override

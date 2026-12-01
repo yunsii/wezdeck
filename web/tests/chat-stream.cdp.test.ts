@@ -1,6 +1,7 @@
 // covers: web/src/features/chat-stream.ts web/src/features/chat-thread.tsx
 // covers: web/src/features/chat-scroll.ts web/src/features/chat-markdown.tsx
-// covers: web/src/features/chat-turn.tsx
+// covers: web/src/features/chat-turn.tsx web/src/features/chat-landing.ts
+// covers: web/src/features/chat-jump-trace.ts
 import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -152,6 +153,83 @@ describe('Streaming reply', () => {
         .join(','),
     )
     expect(spread).toBeLessThan(2)
+    await context.close()
+  })
+
+  // A call arrives while the thread follows the bottom, and the reader
+  // scrolls up in the same moment: the bottom-follow scheduled for that
+  // arrival (two frames / 150 ms later) used to run anyway and pull them
+  // back down — 「翻历史时突然到底」 (2026-12-01). Then the jump trace itself:
+  // content below shrinking clamps the scroll to the bottom, an `external`
+  // chat-jump.
+  it('scrolling up as a call arrives stays up; jumps to the bottom are traced', async () => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 480 },
+      locale: 'zh-CN',
+    })
+    const page = await context.newPage()
+    await page.goto(`${base}/zh/console/me/interactions#tools-arriving`)
+    const demo = page.getByTestId('tools-demo')
+    await demo.waitFor({ timeout: 20_000 })
+    await page.waitForTimeout(2_000) // a few calls in, following the bottom
+    const result = await demo.evaluate(
+      (root) =>
+        new Promise<{ room: number; gap: number } | { error: string }>(
+          (done) => {
+            const el = root.querySelector<HTMLElement>('.overflow-y-auto')!
+            const gap = () => el.scrollHeight - el.clientHeight - el.scrollTop
+            if (gap() > 4) return done({ error: `not at bottom: ${gap()}` })
+            const count = () => root.querySelectorAll('[data-msg]').length
+            const before = count()
+            const observer = new MutationObserver(() => {
+              if (count() === before) return
+              observer.disconnect()
+              // the reader's wheel, in the same task as the arrival
+              el.dispatchEvent(
+                new WheelEvent('wheel', { deltaY: -800, bubbles: true }),
+              )
+              el.scrollTop = 0
+              setTimeout(
+                () =>
+                  done({
+                    room: el.scrollHeight - el.clientHeight,
+                    gap: gap(),
+                  }),
+                500,
+              )
+            })
+            observer.observe(root, { childList: true, subtree: true })
+            setTimeout(() => done({ error: 'no call arrived' }), 3_000)
+          },
+        ),
+    )
+    if ('error' in result) throw new Error(result.error)
+    expect(result.room, 'the thread scrolls far enough').toBeGreaterThan(300)
+    expect(result.gap, 'still up where the reader went').toBeGreaterThan(300)
+    // a block below the reader goes away: the browser clamps to the bottom
+    await demo.evaluate(async (root) => {
+      const el = root.querySelector<HTMLElement>('.overflow-y-auto')!
+      const block = document.createElement('div')
+      block.style.height = '1500px'
+      el.appendChild(block)
+      el.dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true }))
+      el.scrollTop = el.scrollHeight - el.clientHeight - 1000
+      await new Promise((r) => setTimeout(r, 300))
+      block.remove()
+      await new Promise((r) => setTimeout(r, 300))
+    })
+    const jumps = await page.evaluate(() => {
+      window.dispatchEvent(new Event('pagehide'))
+      const saved = JSON.parse(
+        localStorage.getItem('wezdeck-trace-previous') ?? '{}',
+      ) as { events?: Array<{ kind: string; data?: Record<string, unknown> }> }
+      return (saved.events ?? [])
+        .filter((event) => event.kind === 'chat-jump')
+        .map((event) => event.data)
+    })
+    expect(jumps, 'only the clamp jumped to the bottom').toHaveLength(1)
+    expect(jumps[0]).toMatchObject({ source: 'external', pinned: false })
+    expect(Number(jumps[0]?.fromGap)).toBeGreaterThanOrEqual(300)
     await context.close()
   })
 })

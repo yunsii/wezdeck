@@ -20,6 +20,7 @@ import {
 import { trace } from '#/lib/client-trace'
 import { useIsWidePhoneFirst } from '#/lib/use-media'
 import { CATCH_UP_EVENT } from './chat-catchup'
+import { markOwnScroll, watchJumps } from './chat-jump-trace'
 import {
   NEAR_BOTTOM,
   measureLanding,
@@ -297,8 +298,10 @@ function useFollowGrowth({
     const live = () => landed.current || performance.now() < landing.current
     const following = () => pinnedRef.current && live() && !touching.current
     const jumpDown = () => {
-      if (following() && !fitSpacer(el, end.current))
+      if (following() && !fitSpacer(el, end.current)) {
+        markOwnScroll(el, 'follow')
         el.scrollTop = endTop(el, end.current)
+      }
     }
     let glide = 0
     const glideDown = () => {
@@ -309,6 +312,7 @@ function useFollowGrowth({
           glide = 0
           return
         }
+        markOwnScroll(el, 'follow')
         el.scrollTop += Math.max(1, left * 0.2)
         glide = requestAnimationFrame(frame)
       }
@@ -366,6 +370,7 @@ export function useChatScroll(
   const preferRef = useLatchedPreferLatestTop(landingTarget)
   const lastLandMode = useRef<string | null>(null)
   const userUntil = useRef(0)
+  const userAt = useRef(0)
   const touching = useRef(false)
   const holdUntil = useRef(0)
   const holding = useRef(false)
@@ -378,6 +383,7 @@ export function useChatScroll(
   }, [])
   const applyLanding = useCallback(
     (el: HTMLElement) => {
+      markOwnScroll(el, 'landing')
       const decision = measureLanding(
         el,
         end.current,
@@ -402,9 +408,10 @@ export function useChatScroll(
     [end],
   )
   const toBottom = useCallback(
-    (smooth: boolean) => {
+    (smooth: boolean, source: 'settle' | 'jump' = 'settle') => {
       const el = end.current?.closest<HTMLElement>('.overflow-y-auto')
       if (!el) return
+      markOwnScroll(el, source)
       el.scrollTo({
         top: endTop(el, end.current),
         behavior: smooth ? 'smooth' : 'auto',
@@ -420,6 +427,7 @@ export function useChatScroll(
     const el = end.current?.closest<HTMLElement>('.overflow-y-auto') ?? null
     if (!el) return
     const intent = () => {
+      userAt.current = performance.now()
       userInteracted.current = true
       landed.current = true
       userUntil.current = performance.now() + 400
@@ -458,6 +466,7 @@ export function useChatScroll(
     }
     let startY = 0
     const onTouchStart = (event: TouchEvent) => {
+      userAt.current = performance.now()
       touching.current = true
       startY = event.touches.item(0)?.clientY ?? 0
     }
@@ -502,6 +511,13 @@ export function useChatScroll(
         if (nearBottom() || el.scrollTop >= endTop(el, end.current)) pin(true)
       })
     }
+    // before onScroll: `pinned` is the state the jump found, not the one
+    // reaching the bottom sets
+    const unwatch = watchJumps(el, {
+      gap: () => endTop(el, end.current) - el.scrollTop,
+      pinned: () => pinnedRef.current,
+      userAt: () => userAt.current,
+    })
     el.addEventListener('click', onToggle, true)
     el.addEventListener('wheel', intent, { passive: true })
     el.addEventListener('touchstart', onTouchStart, { passive: true })
@@ -511,6 +527,7 @@ export function useChatScroll(
     el.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('keydown', onKey)
     return () => {
+      unwatch()
       el.removeEventListener('click', onToggle, true)
       el.removeEventListener('wheel', intent)
       el.removeEventListener('touchstart', onTouchStart)
@@ -574,7 +591,7 @@ export function useChatScroll(
     userInteracted.current = true
     landed.current = true
     pin(true)
-    toBottom(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    toBottom(!matchMedia('(prefers-reduced-motion: reduce)').matches, 'jump')
   }, [pin, toBottom])
 
   return { pinned, unread, jump }

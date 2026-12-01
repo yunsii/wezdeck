@@ -6,6 +6,7 @@ import {
   reconcileSessionDetail,
   useSessionOptimistic,
 } from '#/lib/optimistic-state'
+import { trace } from '#/lib/client-trace'
 import { hostRead } from '#/lib/runtime-client'
 import { mergeReply, pollArgs } from '#/lib/session-cache'
 import { traceSessionSync } from '#/lib/session-sync-trace'
@@ -30,7 +31,33 @@ export async function readDetail(client: QueryClient, id: string) {
     have = undefined
   }
   traceSessionSync(have, reply, id)
-  return mergeReply(have, { ...reply, outboxReadStartedAt })
+  const merged = mergeReply(have, { ...reply, outboxReadStartedAt })
+  traceHistoryReset(id, have, reply, merged)
+  return merged
+}
+
+/**
+ * A poll that dropped history the page already had (the pages loaded by
+ * scrolling up): content above the reader vanishes and the browser clamps
+ * the scroll, which reads as a jump to the bottom (2026-12-01). A new chat
+ * starts over on purpose and is not traced (have is undefined then).
+ */
+export function traceHistoryReset(
+  id: string,
+  have: Detail | undefined,
+  reply: Detail,
+  merged: Detail,
+) {
+  const before = have?.messages?.length ?? 0
+  if (!have || !before || (merged.start ?? 0) <= (have.start ?? 0)) return
+  trace('chat-history-reset', {
+    id,
+    span: (reply as { span?: string }).span ?? null,
+    before: [have.start ?? 0, before],
+    after: [merged.start ?? 0, merged.messages?.length ?? 0],
+    total: reply.total ?? null,
+    rev: [have.messages_rev ?? 0, reply.messages_rev ?? 0],
+  })
 }
 
 export function useSessionDetail(
