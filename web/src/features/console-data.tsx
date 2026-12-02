@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import type { UseQueryResult } from '@tanstack/react-query'
 import { createContext, useContext, useEffect } from 'react'
 
@@ -32,7 +32,6 @@ export function runtimeQuery<T>(
 const RuntimeDataContext = createContext<RuntimeData | null>(null)
 
 function useRuntimeDataQuery() {
-  const queryClient = useQueryClient()
   const snapshot = useQuery({
     queryKey: ['runtime', 'snapshot'],
     queryFn: getRuntimeSnapshot,
@@ -72,16 +71,13 @@ function useRuntimeDataQuery() {
   useEffect(() => {
     const baseUrl = probe.data?.baseUrl
     if (!baseUrl || typeof window === 'undefined') return
+    // presence only: the Runtime counts open sockets per origin (本机来源
+    // 正在打开). Its only message is an unconditional 2 s tick, so refetching
+    // on it overrode every refetchInterval below (≈4× the reads on both
+    // entries); each query keeps its own interval
     const socket = new WebSocket(runtimeEventsUrl(baseUrl))
-    // a runtime event refreshes the runtime reads, not the ticket ones:
-    // those sync on their own change signal (lib/ticket-sync.ts)
-    socket.onmessage = () =>
-      void queryClient.invalidateQueries({
-        queryKey: ['runtime'],
-        predicate: (query) => query.queryKey[1] !== 'collab',
-      })
     return () => socket.close()
-  }, [probe.data?.baseUrl, queryClient])
+  }, [probe.data?.baseUrl])
 
   const refreshAll = () =>
     Promise.all([

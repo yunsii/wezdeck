@@ -399,8 +399,10 @@ missing capability, HTTP error, or schema mismatch on one snapshot as an empty
 module with its own status line. A page render error stays inside the console
 content area; navigation and the status band keep rendering.
 `/events` is a loopback WebSocket
-that emits invalidation ticks; the Web Console then refetches typed snapshots
-through TanStack Query. The server binds to loopback only and keeps the Named
+for presence only (the 本机来源 list counts open sockets per origin): its
+unconditional 2 s tick no longer triggers refetches, which had overridden every
+query's own interval (2026-12-02); typed snapshots refetch on their TanStack
+Query intervals. The server binds to loopback only and keeps the Named
 Pipe request path unchanged. Browser Origins are checked against the configured
 local-development and `https://wezdeck.yuns.love` allowlist. The first Web API milestone is read-only; action
 routes must add capability checks and audit fields before they are exposed to
