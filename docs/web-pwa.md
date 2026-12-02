@@ -121,8 +121,8 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    (`components/deck/split-column.tsx`): the title, status filter and search
    sit in a fixed head above a divider and only the list below scrolls via
    OverlayScrollbars on fine-pointer desktops (`overlay-scroll.tsx`; touch
-   keeps native overflow); the pane beside is flat with the column divider
-   as its left edge (no card).
+   keeps native overflow; a desktop hides the native bar until the overlay
+   loads, so a reload does not jump the rows); the pane beside is flat with the column divider as its left edge (no card).
    工单's run / cache / cost band opens from the head in a dialog. Session
    groups carry icons: repo `FolderGit2` (tap or Enter opens its `vscode-links` external links sheet via `repo.links`; right-click or Shift+F10 opens a menu for a new session in that repository or its links; the links are also reachable from 会话信息 and key `l` on a session page), worktree `GitFork`.
    On a wide screen 工单 is the same split as 会话 (tickets-view.tsx): zero outer padding, equal head padding, flat status notices, and session bars within pane edges. 工单

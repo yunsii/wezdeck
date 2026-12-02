@@ -8,20 +8,23 @@
  * overflow: overlay); phones use overlay scrollbars and take none. Not
  * ::-webkit-scrollbar: it could be narrower (8 px), but Chrome does not
  * repaint its thumb on :hover, so a hover-only thumb never appeared
- * (measured). `[scrollbar-width:none]` still hides one where needed.
+ * (measured). In `@layer base` so a utility such as `[scrollbar-width:none]`
+ * still hides one where needed (unlayered, `*` beat every utility).
  */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-}
-*:hover,
-*:focus-within {
-  scrollbar-color: color-mix(
-      in oklab,
-      var(--brand-label, #6f7887) 45%,
-      transparent
-    )
-    transparent;
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  *:hover,
+  *:focus-within {
+    scrollbar-color: color-mix(
+        in oklab,
+        var(--brand-label, #6f7887) 45%,
+        transparent
+      )
+      transparent;
+  }
 }
 
 /*

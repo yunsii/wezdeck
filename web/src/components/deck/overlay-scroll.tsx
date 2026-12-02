@@ -26,11 +26,19 @@ const defaults = {
 
 type NativeProps = ComponentPropsWithoutRef<'div'> & { children?: ReactNode }
 
+/**
+ * The plain scroller: for good on touch, and on a desktop for the first
+ * frames — until matchMedia and the lazy OverlayScrollbars chunk land
+ * (~0.3–0.7 s after a reload). There a classic bar took 10 px and the rows
+ * jumped 350 → 360 px when the overlay replaced it (measured 2026-12-02), so
+ * on a fine pointer it shows no bar from the first paint (CSS, no JS wait);
+ * the wheel still scrolls and the overlay brings the hover bar.
+ */
 function NativeScroll({ className, children, ...rest }: NativeProps) {
   return (
     <div
       className={cn(
-        'h-full min-h-0 overflow-y-auto overscroll-contain',
+        'h-full min-h-0 overflow-y-auto overscroll-contain [@media(hover:hover)_and_(pointer:fine)]:[scrollbar-width:none]',
         className,
       )}
       {...rest}
