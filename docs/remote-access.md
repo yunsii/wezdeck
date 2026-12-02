@@ -230,7 +230,7 @@ writing to the DO socket fails, and browser diagnostics snapshots keep an
 independent 80-entry `linkEvents` ring buffer (`remote-link-trace.ts`) so
 high-volume UI traces never evict disconnect / timeout forensics.
 
-WSL disk reclaim started from **我的 → 快捷控制** uses a signed
+WSL disk reclaim started from **主机 → 主机资源 → WSL 磁盘** uses a signed
 `disk.reclaim.start` request. The host records the verified device ID and
 task ID on NTFS before WSL stops. The Windows worker keeps writing phase and
 outcome there while the WSL relay is unavailable. On reconnect,
@@ -240,6 +240,8 @@ refetches `disk.reclaim.status` so a missed frame cannot hide the final
 result. No raw command or transcript enters the push frame; only task ID,
 phase, clipped error and reclaimed byte counts do. The loopback Runtime uses
 the same signed-off UI flow with a browser-local target ID and status polling.
+Any device also gets `last` (latest run of any origin, first error clause)
+and `disk` (disk-guard's gap): a 上次 line, and under 10 GiB 不值得为此重启.
 
 Rotation (`rm` the env file, rerun install + `--push-secrets`) evicts open
 browser sockets: each carries a SHA-256 tag of its token, checked by the DO on

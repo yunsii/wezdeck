@@ -39,6 +39,8 @@ type diskReclaimState struct {
 	VerifyExit            *int    `json:"verify_exit,omitempty"`
 	VerifyOutput          string  `json:"verify_output,omitempty"`
 	KeepaliveState        string  `json:"keepalive_state,omitempty"`
+	ResizeTargetBytes     int64   `json:"resize_target_bytes,omitempty"`
+	DiskFailed            bool    `json:"disk_failed,omitempty"`
 	History               []struct {
 		Phase string `json:"phase"`
 		At    string `json:"at"`
@@ -61,12 +63,61 @@ func readDiskReclaim() diskReclaimState {
 	return state
 }
 
+// diskReclaimLast summarises the latest run whoever started it: a CLI run
+// (wsl-reclaim.sh, no task id) or another device's Web run. It carries no
+// device id and only the first clause of the error.
+type diskReclaimLast struct {
+	Origin            string `json:"origin"`
+	Kind              string `json:"kind"`
+	Phase             string `json:"phase"`
+	FailedStage       string `json:"failed_stage,omitempty"`
+	Error             string `json:"error,omitempty"`
+	UpdatedAt         string `json:"updated_at,omitempty"`
+	ResizeTargetBytes int64  `json:"resize_target_bytes,omitempty"`
+	ReclaimedBytes    int64  `json:"reclaimed_bytes,omitempty"`
+	AfterVhdxBytes    int64  `json:"after_vhdx_bytes,omitempty"`
+}
+
+func diskReclaimShortError(text string) string {
+	text, _, _ = strings.Cut(strings.TrimSpace(text), "\n")
+	text, _, _ = strings.Cut(text, ": ")
+	text = strings.TrimSpace(text)
+	if len(text) > 160 {
+		text = text[:160]
+	}
+	return text
+}
+
 func diskReclaimStatus(device string) map[string]any {
 	state := readDiskReclaim()
-	if state.TaskID == "" || state.TargetDevice != device {
-		return map[string]any{"v": 1, "ok": true, "phase": "none"}
+	reply := map[string]any{"v": 1, "ok": true, "phase": "none"}
+	if state.Phase != "" {
+		last := diskReclaimLast{Origin: "web", Kind: "compact", Phase: state.Phase,
+			FailedStage: state.FailedStage, Error: diskReclaimShortError(state.Error),
+			UpdatedAt: state.UpdatedAt, ResizeTargetBytes: state.ResizeTargetBytes,
+			ReclaimedBytes: state.ReclaimedBytes, AfterVhdxBytes: state.AfterVhdxBytes}
+		if state.TaskID == "" {
+			last.Origin = "cli"
+		}
+		if state.ResizeTargetBytes > 0 {
+			last.Kind = "resize"
+		}
+		reply["last"] = last
 	}
-	return map[string]any{"v": 1, "ok": true, "task": state}
+	// The disk the button would compact: disk-guard's latest sample.
+	var guard struct {
+		Heartbeat int64 `json:"heartbeat_at_ms"`
+		GuestSize int64 `json:"guest_size_bytes"`
+		Gap       int64 `json:"gap_bytes"`
+	}
+	if raw, err := os.ReadFile(filepath.Join(resourceStateRoot(), "disk-guard", "status.json")); err == nil && json.Unmarshal(raw, &guard) == nil {
+		reply["disk"] = guard
+	}
+	if state.TaskID != "" && state.TargetDevice == device {
+		delete(reply, "phase")
+		reply["task"] = state
+	}
+	return reply
 }
 
 func writeDiskReclaimState(state diskReclaimState) error {

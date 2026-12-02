@@ -96,3 +96,54 @@ func TestDiskReclaimProgressFrameOmitsPrivateWorkerOutput(t *testing.T) {
 		t.Fatalf("phase history missing: %s", frame.Data)
 	}
 }
+
+// Every device sees the latest run, even one started from the CLI (no task
+// id), with a one-clause error and the disk the button would compact.
+func TestDiskReclaimStatusShowsLastRunFromAnyOrigin(t *testing.T) {
+	dir := t.TempDir()
+	status := filepath.Join(dir, "disk-reclaim", "status.json")
+	t.Setenv("WEZDECK_DISK_RECLAIM_STATUS_PATH", status)
+	t.Setenv("WEZDECK_HOST_RESOURCE_STATE_DIR", dir)
+	if err := os.MkdirAll(filepath.Join(dir, "disk-guard"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "disk-guard", "status.json"),
+		[]byte(`{"heartbeat_at_ms":1700000000000,"guest_size_bytes":273655013376,"gap_bytes":41875931136,"vhdx_bytes":154450001920}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if got := diskReclaimStatus("browser-1"); got["last"] != nil || got["disk"] == nil {
+		t.Fatalf("no run yet: %v", got)
+	}
+	cli := diskReclaimState{Phase: "failed", FailedStage: "checking_disk", DiskFailed: true,
+		ResizeTargetBytes: 279172874240, UpdatedAt: "2026-12-02T13:11:05+08:00",
+		Error: "the resized disk failed its check and there is no backup; WSL left stopped: wsl.exe : wsl: Failed to start\r\nline two"}
+	if err := writeDiskReclaimState(cli); err != nil {
+		t.Fatal(err)
+	}
+	got := diskReclaimStatus("browser-1")
+	if got["phase"] != "none" || got["task"] != nil {
+		t.Fatalf("a CLI run became this device's task: %v", got)
+	}
+	last := got["last"].(diskReclaimLast)
+	if last.Origin != "cli" || last.Kind != "resize" || last.Phase != "failed" || last.FailedStage != "checking_disk" {
+		t.Fatalf("unexpected last run: %+v", last)
+	}
+	if last.Error != "the resized disk failed its check and there is no backup; WSL left stopped" {
+		t.Fatalf("error not shortened: %q", last.Error)
+	}
+	raw, _ := json.Marshal(got)
+	if !strings.Contains(string(raw), `"gap_bytes":41875931136`) || strings.Contains(string(raw), "target_device") {
+		t.Fatalf("unexpected reply: %s", raw)
+	}
+
+	web := diskReclaimState{TaskID: "task-1", TargetDevice: "device-a", Phase: "complete", ReclaimedBytes: 1 << 30}
+	if err := writeDiskReclaimState(web); err != nil {
+		t.Fatal(err)
+	}
+	if last := diskReclaimStatus("device-b")["last"].(diskReclaimLast); last.Origin != "web" || last.Kind != "compact" {
+		t.Fatalf("another device's run: %+v", last)
+	}
+	if owner := diskReclaimStatus("device-a"); owner["task"] == nil || owner["last"] == nil {
+		t.Fatalf("owner lost its task: %v", owner)
+	}
+}

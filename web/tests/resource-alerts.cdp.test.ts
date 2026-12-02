@@ -1,7 +1,7 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/host-resource-alert.tsx web/src/features/host-resources.tsx web/src/features/host-resource-queries.ts web/src/features/wsl-process-load.tsx web/src/features/wsl-resource-trend.tsx web/src/features/console-shell.tsx
 // covers: web/src/lib/resource-alerts.ts native/wezdeck-host/resource_push.go native/wezdeck-host/host_resources.go native/wezdeck-host/host_resource_history.go
-// covers: web/src/styles/deck.css
+// covers: web/src/styles/deck.css web/src/features/disk-reclaim-control.tsx native/wezdeck-host/disk_reclaim.go
 import { chromium } from '@playwright/test'
 import type { BrowserContext, Page } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
@@ -15,6 +15,43 @@ const shots = process.env.WEZDECK_RESOURCE_SHOTS || ''
 async function assertResourceDetails(page: Page) {
   await assertUsedMeters(page)
   await assertDiskCap(page)
+  await assertLastReclaim(page)
+}
+
+// A CLI shrink whose disk check failed, read fine by disk-guard afterwards:
+// no task for this device, so the module shows the last run instead.
+const lastReclaim = {
+  phase: 'none',
+  last: {
+    origin: 'cli',
+    kind: 'resize',
+    phase: 'failed',
+    failed_stage: 'checking_disk',
+    error: 'the resized disk failed its check',
+    updated_at: '2026-12-02T13:11:05+08:00',
+    resize_target_bytes: 255 * 1024 ** 3,
+  },
+  disk: {
+    heartbeat_at_ms: Date.parse('2026-12-02T13:20:00+08:00'),
+    guest_size_bytes: 255 * 1024 ** 3,
+    gap_bytes: 4 * 1024 ** 3,
+  },
+}
+
+async function assertLastReclaim(page: Page) {
+  const last = page.getByTestId('disk-reclaim-last')
+  await last.waitFor()
+  if (shots)
+    await last
+      .locator('xpath=..')
+      .screenshot({ path: join(shots, 'disk-reclaim.png') })
+  const text = await last.innerText()
+  expect(text).toContain('缩容到 255 GiB · 命令行发起 · 失败于检查磁盘')
+  expect(text).toContain('（之后磁盘读取正常）')
+  expect(text).toContain('the resized disk failed its check')
+  expect(await page.getByTestId('disk-reclaim-gap').innerText()).toBe(
+    '可压缩约 4 GiB，不值得为此重启',
+  )
 }
 
 // 1007 GiB virtual cap above the 300 GiB host volume: shown as a warning.
@@ -152,9 +189,11 @@ async function routeResources(
           ? args.include_history
             ? { ...resource, history }
             : resource
-          : path === '/api/v1/wsl/status'
-            ? { available: true, socket: '/tmp/test.sock', pid: 42 }
-            : null
+          : path === '/api/v1/remote/disk.reclaim.status'
+            ? lastReclaim
+            : path === '/api/v1/wsl/status'
+              ? { available: true, socket: '/tmp/test.sock', pid: 42 }
+              : null
     if (!body) return route.abort()
     return route.fulfill({
       status: 200,

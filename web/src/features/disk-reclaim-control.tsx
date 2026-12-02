@@ -26,7 +26,42 @@ type Progress = {
   error?: string
   history?: Array<{ phase: string; at: string }>
 }
-type Reply = { phase: string; task?: Progress }
+type LastRun = {
+  origin: 'web' | 'cli'
+  kind: 'compact' | 'resize'
+  phase: string
+  failed_stage?: string
+  error?: string
+  updated_at?: string
+  resize_target_bytes?: number
+  reclaimed_bytes?: number
+}
+type DiskSample = {
+  heartbeat_at_ms?: number
+  guest_size_bytes?: number
+  gap_bytes?: number
+}
+type Reply = {
+  phase?: string
+  task?: Progress
+  last?: LastRun
+  disk?: DiskSample
+}
+
+// Below this, compacting frees too little to be worth stopping every session.
+const smallGapBytes = 10 * 1024 ** 3
+const gib = (bytes: number) => `${Math.round(bytes / 1024 ** 3)} GiB`
+
+function lastRunTime(at?: string) {
+  const time = at ? new Date(at) : null
+  if (!time || Number.isNaN(time.getTime())) return ''
+  return time.toLocaleString(undefined, {
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
 
 function localDeviceId() {
   if (typeof window === 'undefined') return 'local'
@@ -92,7 +127,7 @@ export function DiskReclaimControl() {
       client.setQueryData<Reply>(key, (current) => {
         if (!current?.task || current.task.task_id !== next.task_id)
           return current
-        return { phase: next.phase, task: { ...current.task, ...next } }
+        return { ...current, task: { ...current.task, ...next } }
       })
       void client.invalidateQueries({ queryKey: key })
     }
@@ -110,10 +145,10 @@ export function DiskReclaimControl() {
       },
     onSuccess: ({ task_id }) => {
       setConfirmOpen(false)
-      client.setQueryData<Reply>(key, {
-        phase: 'queued',
+      client.setQueryData<Reply>(key, (current) => ({
+        ...current,
         task: { task_id, phase: 'queued' },
-      })
+      }))
       void client.invalidateQueries({ queryKey: key })
     },
     onError: (error) => toast.error(error.message),
@@ -177,6 +212,16 @@ export function DiskReclaimControl() {
           </span>
         ) : null}
       </div>
+      {status.data?.disk && !activePhases.has(progress?.phase ?? '') ? (
+        <GapLine disk={status.data.disk} />
+      ) : null}
+      {status.data?.last && !progress ? (
+        <LastRunLine
+          last={status.data.last}
+          disk={status.data.disk}
+          phaseLabel={phaseLabel}
+        />
+      ) : null}
       {progress?.phase === 'complete' ? (
         <p className="px-1 text-meta text-brand-muted">
           {t`D drive recovered ${reclaimedGiB} GiB`}
@@ -244,5 +289,70 @@ export function DiskReclaimControl() {
         </div>
       </Sheet>
     </section>
+  )
+}
+
+function GapLine({ disk }: { disk: DiskSample }) {
+  const { t } = useLingui()
+  const gap = disk.gap_bytes ?? 0
+  const size = gib(gap)
+  return (
+    <p
+      data-testid="disk-reclaim-gap"
+      className="px-1 text-meta tabular-nums text-brand-muted"
+    >
+      {gap < smallGapBytes
+        ? t`About ${size} reclaimable; too little to be worth a restart`
+        : t`About ${size} reclaimable`}
+    </p>
+  )
+}
+
+// The latest run whoever started it: this device, another one, or the CLI.
+function LastRunLine({
+  last,
+  disk,
+  phaseLabel,
+}: {
+  last: LastRun
+  disk?: DiskSample
+  phaseLabel: Partial<Record<string, string>>
+}) {
+  const { t } = useLingui()
+  const when = lastRunTime(last.updated_at)
+  const target = gib(last.resize_target_bytes ?? 0)
+  const recovered = gib(last.reclaimed_bytes ?? 0)
+  const stage = phaseLabel[last.failed_stage ?? ''] ?? last.failed_stage ?? '?'
+  const failed = last.phase === 'failed'
+  // A failed check can be a false alarm; a later disk-guard sample that read
+  // the guest disk says it is mounted again.
+  const readSince =
+    failed &&
+    (disk?.guest_size_bytes ?? 0) > 0 &&
+    (disk?.heartbeat_at_ms ?? 0) > Date.parse(last.updated_at ?? '')
+  const kind = last.kind === 'resize' ? t`Shrink to ${target}` : t`Compact`
+  const origin = last.origin === 'cli' ? t`from the CLI` : t`from the Web`
+  let result = phaseLabel[last.phase] ?? last.phase
+  if (last.phase === 'complete')
+    result = last.reclaimed_bytes
+      ? t`completed, D drive recovered ${recovered}`
+      : t`completed`
+  if (failed) result = t`failed at ${stage}`
+  return (
+    <div data-testid="disk-reclaim-last" className="grid gap-0.5 px-1">
+      <p className="text-meta tabular-nums text-brand-muted">
+        {t`Last: ${when} ${kind}`}
+        {' · '}
+        {origin}
+        {' · '}
+        <span className={failed && !readSince ? 'text-status-error' : ''}>
+          {result}
+          {readSince ? t` (the disk has read fine since)` : ''}
+        </span>
+      </p>
+      {failed && last.error ? (
+        <p className="break-words text-meta text-brand-muted">{last.error}</p>
+      ) : null}
+    </div>
   )
 }
