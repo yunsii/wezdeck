@@ -100,7 +100,7 @@ func snapshotTmuxPanes(sockets map[string]bool) map[string]tmuxPaneSnap {
 			if line == "" {
 				continue
 			}
-			parts := strings.SplitN(line, "\t", 15)
+			parts := strings.SplitN(line, "\t", 16)
 			if len(parts) < 5 || parts[0] == "" {
 				continue
 			}

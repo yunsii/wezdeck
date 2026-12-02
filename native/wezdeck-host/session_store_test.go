@@ -286,3 +286,21 @@ func TestChatPermissionRecordedOnce(t *testing.T) {
 		t.Fatalf("permission not persisted: %s %v", body, err)
 	}
 }
+
+// The pane snapshot reads every field of its tmux format: the last ones
+// (debug-unavailable, permission) were once cut short by a SplitN limit.
+func TestPaneSnapshotReadsTrailingFields(t *testing.T) {
+	_, socket, pane, _ := restartFixture(t)
+	for _, args := range [][]string{
+		{"set-option", "-p", "-t", pane, "@wezdeck_debug_unavailable", "1"},
+		{"set-option", "-p", "-t", pane, "@wezdeck_agent_permission_profile", "full-access"},
+	} {
+		if out, err := tmuxCmd(socket, args...).CombinedOutput(); err != nil {
+			t.Fatalf("tmux %v: %v: %s", args, err, out)
+		}
+	}
+	snap := snapshotTmuxPanes(map[string]bool{socket: true})[socket+"|"+pane]
+	if !snap.debugUnavailable || snap.permission != "full-access" {
+		t.Fatalf("snapshot = debugUnavailable %t permission %q", snap.debugUnavailable, snap.permission)
+	}
+}
