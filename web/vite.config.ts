@@ -1,5 +1,4 @@
 import { execSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineConfig, searchForWorkspaceRoot } from 'vite'
@@ -33,10 +32,6 @@ function git(command: string, fallback: string) {
 // said "new version". Memoize it in the process env so all agree.
 const buildId =
   (process.env.WEZDECK_BUILD_ID ??= `${git('git rev-parse --short HEAD', 'dev')}-${Date.now().toString(36)}`)
-const cacheBuster = createHash('sha256')
-  .update(readFileSync('src/lib/runtime-contract.ts'))
-  .digest('hex')
-  .slice(0, 12)
 
 /** After the client build: /build.json (update check) and /precache.json (service worker). */
 function pwaBuildInfo(): Plugin {
@@ -89,7 +84,6 @@ const config = defineConfig({
     : {}),
   define: {
     __BUILD_ID__: JSON.stringify(buildId),
-    __CACHE_BUSTER__: JSON.stringify(cacheBuster),
   },
   plugins: [
     devtools(),

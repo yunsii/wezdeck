@@ -2,7 +2,7 @@
 // installed app opens with the last tickets and refreshes in the background;
 // when the host is offline the page shows them "as of" their fetch time.
 // No IndexedDB (some private modes / in-app views) → no persistence, the app
-// still works. Busted when the data contract changes, not on every deploy.
+// still works. Dropped only when CACHE_VERSION (lib/cache-version) changes.
 import { QueryClient } from '@tanstack/react-query'
 import type { Query } from '@tanstack/react-query'
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister'
@@ -11,6 +11,7 @@ import { createStore, del, get, set } from 'idb-keyval'
 import { useState } from 'react'
 import type { PersistedClient } from '@tanstack/react-query-persist-client'
 
+import { CACHE_VERSION } from './cache-version'
 import { trimForDisk } from './session-cache'
 
 export function prepareQueryCacheForDisk(
@@ -110,7 +111,7 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
           ? {
               persister,
               maxAge: MAX_AGE,
-              buster: __CACHE_BUSTER__,
+              buster: CACHE_VERSION,
               dehydrateOptions: { shouldDehydrateQuery: shouldPersist },
             }
           : { persister: noopPersister, maxAge: 0 }
