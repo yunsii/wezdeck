@@ -5,11 +5,11 @@ import { useLingui } from '@lingui/react/macro'
 import { SessionStaleNotice } from './session-detail-notices'
 import { NoticeIcon } from '#/components/ui/notice-icon'
 import { Link } from '@tanstack/react-router'
-import { Check, Copy, Timer, UserRoundCheck } from 'lucide-react'
+import { Check, Copy, Timer, UserRoundCheck, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '#/components/ui/button'
-import { setDiagnosticsPage } from '#/lib/client-trace'
+import { setDiagnosticsPage, trace } from '#/lib/client-trace'
 import { CommandPanel } from './session-commands'
 import { useSkillCompletion } from './composer-complete'
 import { useComposerSuggestions } from './composer-suggest-hook'
@@ -170,7 +170,6 @@ export function ComposerBox({
 }) {
   const { t } = useLingui()
   const [commandsOpen, setCommandsOpen] = useState(false)
-  const [dismissedTiming, setDismissedTiming] = useState<string | null>(null)
   const complete = useSkillCompletion(composer, session)
   const suggest = useComposerSuggestions(composer, Boolean(complete.list))
 
@@ -215,17 +214,25 @@ export function ComposerBox({
         />
       ) : null}
       {complete.sheet}
-      {composer.deliveryPolicy !== 'immediate' &&
-      dismissedTiming !== `${composer.id}:${composer.deliveryPolicy}` ? (
+      {composer.deliveryPolicy !== 'immediate' ? (
+        // turns the timing off (back to 立即发送, remembered per session);
+        // messages already queued keep their own timing
         <Button
           variant="plain"
           size="none"
           type="button"
+          data-testid="send-timing-hint"
+          data-policy={composer.deliveryPolicy}
           className="mb-1 inline-flex min-h-7 items-center gap-1.5 self-start px-1 text-meta text-status-waiting"
-          onClick={() =>
-            setDismissedTiming(`${composer.id}:${composer.deliveryPolicy}`)
-          }
-          title={t`Dismiss`}
+          onClick={() => {
+            trace('send-timing', {
+              action: 'off',
+              via: 'hint',
+              from: composer.deliveryPolicy,
+            })
+            composer.setDeliveryPolicy('immediate')
+          }}
+          title={t`Turn off: send immediately`}
         >
           {composer.deliveryPolicy === 'after_turn' ? (
             <Timer size={14} aria-hidden />
@@ -235,6 +242,7 @@ export function ComposerBox({
           {composer.deliveryPolicy === 'after_turn'
             ? t`Send after this turn`
             : t`Wait for my confirmation`}
+          <X size={13} aria-hidden className="opacity-70" />
         </Button>
       ) : null}
       <MessageComposer
@@ -291,10 +299,7 @@ export function ComposerBox({
             onSentHistory={onOpenSentHistory}
             onClear={() => composer.clear('menu')}
             deliveryPolicy={composer.deliveryPolicy}
-            onDeliveryPolicy={(policy) => {
-              setDismissedTiming(null)
-              composer.setDeliveryPolicy(policy)
-            }}
+            onDeliveryPolicy={composer.setDeliveryPolicy}
           />
         }
       />

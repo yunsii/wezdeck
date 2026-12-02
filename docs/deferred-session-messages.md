@@ -16,8 +16,9 @@ Each choice is a full-width radio row with a selected check; Back returns to
 the actions list, while choosing a value closes the Sheet. Tab and arrow keys
 reach the same choices as touch; Enter and Space activate the focused choice.
 For either deferred mode, a hint above the composer shows the selected timing.
-Clicking or activating the hint dismisses it without changing the selection;
-choosing a timing again shows the hint again.
+Clicking or activating the hint (it ends in ×) turns the timing off — back to
+Send now, remembered per session like any choice (trace `send-timing`
+`action=off`); messages already queued keep their own timing.
 Each queued or review-pending message also has a Send timing control. It can
 switch between automatic delivery and review without removing the message;
 Send now releases it through the existing queue action. A message already

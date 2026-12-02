@@ -2020,7 +2020,6 @@ msgid "Disconnecting…"
 msgstr "正在断开…"
 
 #: src/features/sent-history-row.tsx:232
-#: src/features/session-composer.tsx:228
 msgid "Dismiss"
 msgstr "忽略"
 
@@ -3169,7 +3168,7 @@ msgstr "引用本仓未结工单"
 msgid "Merge"
 msgstr "合并分支"
 
-#: src/features/session-composer.tsx:245
+#: src/features/session-composer.tsx:253
 msgid "Message"
 msgstr "发消息"
 
@@ -3183,7 +3182,7 @@ msgstr "消息操作"
 msgid "Message the ticket manager (Ctrl+Enter to send)…"
 msgstr "给工单管理者发消息（Ctrl+Enter 发送）…"
 
-#: src/features/session-composer.tsx:244
+#: src/features/session-composer.tsx:252
 msgid "Message to the agent"
 msgstr "发给 Agent 的消息"
 
@@ -3869,7 +3868,7 @@ msgstr "打开仓库外链（快捷键：l）"
 msgid "Open session"
 msgstr "打开会话"
 
-#: src/features/session-composer.tsx:350
+#: src/features/session-composer.tsx:355
 #: src/features/session-detail-notices.tsx:71
 #: src/features/session-detail-parts.tsx:135
 msgid "Open settings"
@@ -5160,7 +5159,7 @@ msgstr "发送"
 msgid "Send (also on a touch screen, where Enter is a new line)"
 msgstr "发送（触屏上回车是换行，这个键也能发送）"
 
-#: src/features/session-composer.tsx:236
+#: src/features/session-composer.tsx:243
 msgid "Send after this turn"
 msgstr "本轮完成后发送"
 
@@ -5480,7 +5479,7 @@ msgstr "方案文档"
 msgid "Some numbers are missing: {missing}"
 msgstr "部分数据没拿到：{missing}"
 
-#: src/features/session-composer.tsx:334
+#: src/features/session-composer.tsx:339
 #: src/features/session-detail-parts.tsx:119
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "终端刚有输入，{retryIn} 秒后自动重发…"
@@ -6334,6 +6333,10 @@ msgstr "已中断"
 msgid "Turn message into ticket"
 msgstr "将消息转为工单"
 
+#: src/features/session-composer.tsx:235
+msgid "Turn off: send immediately"
+msgstr "关闭，改为立即发送"
+
 #: src/features/session-worktree-detail.tsx:139
 msgid "Turn on write access in Settings to edit"
 msgstr "在设置中启用写入后可编辑"
@@ -6558,7 +6561,7 @@ msgstr "已切到 VS Code 窗口"
 msgid "vscode-links is not installed on the host."
 msgstr "主机尚未安装 vscode-links。"
 
-#: src/features/session-composer.tsx:237
+#: src/features/session-composer.tsx:244
 #: src/features/session-delivery-options.tsx:30
 #: src/features/session-delivery-options.tsx:72
 msgid "Wait for my confirmation"

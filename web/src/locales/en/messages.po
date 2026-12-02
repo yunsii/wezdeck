@@ -2023,7 +2023,6 @@ msgid "Disconnecting…"
 msgstr "Disconnecting…"
 
 #: src/features/sent-history-row.tsx:232
-#: src/features/session-composer.tsx:228
 msgid "Dismiss"
 msgstr "Dismiss"
 
@@ -3172,7 +3171,7 @@ msgstr "Mention an open repo ticket"
 msgid "Merge"
 msgstr "Merge"
 
-#: src/features/session-composer.tsx:245
+#: src/features/session-composer.tsx:253
 msgid "Message"
 msgstr "Message"
 
@@ -3186,7 +3185,7 @@ msgstr "Message actions"
 msgid "Message the ticket manager (Ctrl+Enter to send)…"
 msgstr "Message the ticket manager (Ctrl+Enter to send)…"
 
-#: src/features/session-composer.tsx:244
+#: src/features/session-composer.tsx:252
 msgid "Message to the agent"
 msgstr "Message to the agent"
 
@@ -3872,7 +3871,7 @@ msgstr "Open repository links (key: l)"
 msgid "Open session"
 msgstr "Open session"
 
-#: src/features/session-composer.tsx:350
+#: src/features/session-composer.tsx:355
 #: src/features/session-detail-notices.tsx:71
 #: src/features/session-detail-parts.tsx:135
 msgid "Open settings"
@@ -5163,7 +5162,7 @@ msgstr "Send"
 msgid "Send (also on a touch screen, where Enter is a new line)"
 msgstr "Send (also on a touch screen, where Enter is a new line)"
 
-#: src/features/session-composer.tsx:236
+#: src/features/session-composer.tsx:243
 msgid "Send after this turn"
 msgstr "Send after this turn"
 
@@ -5483,7 +5482,7 @@ msgstr "Solution doc"
 msgid "Some numbers are missing: {missing}"
 msgstr "Some numbers are missing: {missing}"
 
-#: src/features/session-composer.tsx:334
+#: src/features/session-composer.tsx:339
 #: src/features/session-detail-parts.tsx:119
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "Someone just used the desk; sending in {retryIn}s…"
@@ -6337,6 +6336,10 @@ msgstr "Turn interrupted"
 msgid "Turn message into ticket"
 msgstr "Turn message into ticket"
 
+#: src/features/session-composer.tsx:235
+msgid "Turn off: send immediately"
+msgstr "Turn off: send immediately"
+
 #: src/features/session-worktree-detail.tsx:139
 msgid "Turn on write access in Settings to edit"
 msgstr "Turn on write access in Settings to edit"
@@ -6561,7 +6564,7 @@ msgstr "VS Code window focused"
 msgid "vscode-links is not installed on the host."
 msgstr "vscode-links is not installed on the host."
 
-#: src/features/session-composer.tsx:237
+#: src/features/session-composer.tsx:244
 #: src/features/session-delivery-options.tsx:30
 #: src/features/session-delivery-options.tsx:72
 msgid "Wait for my confirmation"

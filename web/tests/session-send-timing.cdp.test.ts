@@ -16,6 +16,8 @@ const room = process.env.WEZDECK_REMOTE_ROOM ?? ''
 const roomQuery = room ? `&room=${room}` : ''
 const repo = join(import.meta.dirname, '..', '..')
 
+const SEND_NOW = '立即发送'
+
 describe.runIf(attention && devicesFile)('Session send timing hint', () => {
   const socket = join(mkdtempSync(join(tmpdir(), 'wd-tmux-')), 'sock')
   const sessionId = `timing-${randomUUID()}`
@@ -57,7 +59,7 @@ describe.runIf(attention && devicesFile)('Session send timing hint', () => {
     execFileSync('tmux', ['-S', socket, 'kill-server'])
   })
 
-  it('dismisses the hint without changing the selected timing', async () => {
+  it('turns the timing off from the hint above the composer', async () => {
     const page = await browser.newPage({ locale: 'zh-CN' })
     try {
       await page.goto(
@@ -79,14 +81,25 @@ describe.runIf(attention && devicesFile)('Session send timing hint', () => {
       await page.getByTestId('send-timing-button').click()
       await page.getByLabel('发送时机').getByText('本轮完成后自动发送').click()
 
-      const hint = page.getByRole('button', { name: '本轮完成后发送' })
+      const hint = page.getByTestId('send-timing-hint')
+      expect(await hint.getAttribute('data-policy')).toBe('after_turn')
       await hint.click()
       await expect.poll(() => hint.count()).toBe(0)
+      // off for real: back to Send now, and it stays off after a reload
       await page.getByTestId('composer-tools-button').click()
       await expect
         .poll(() => page.getByTestId('send-timing-button').textContent())
-        .toContain('本轮完成后自动发送')
+        .toContain(SEND_NOW)
       await page.keyboard.press('Escape')
+      await page.reload()
+      await page.locator('#session-composer').waitFor()
+      expect(await page.getByTestId('send-timing-hint').count()).toBe(0)
+
+      // the deferred path still works once chosen again
+      await page.getByTestId('composer-tools-button').click()
+      await page.getByTestId('send-timing-button').click()
+      await page.getByLabel('发送时机').getByText('本轮完成后自动发送').click()
+      await hint.waitFor()
 
       await page.locator('#session-composer').fill('queued timing')
       await page.locator('#session-composer').press('Control+Enter')
