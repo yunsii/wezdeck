@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // dotnetEscape mimics System.Text.Json's default encoder, which the Windows
@@ -39,7 +40,7 @@ func TestDiagSubmitAcceptsDotnetEscapedChunk(t *testing.T) {
 	if len(body) <= 48<<10+4096 {
 		t.Fatalf("test body %d bytes does not exceed the old cap", len(body))
 	}
-	_, err := relayControlCall("POST", "/diag/submit", []byte(body))
+	_, err := relayControlCall("POST", "/diag/submit", []byte(body), 10*time.Second)
 	// passes the client check and reaches the request lookup
 	if err == nil || !strings.Contains(err.Error(), "no such diagnostics request") {
 		t.Fatalf("want the request lookup error, got %v", err)
@@ -51,12 +52,12 @@ func TestDiagSubmitReportsTruncatedOrBrokenChunk(t *testing.T) {
 	r := &relay{}
 	defer r.serveControl()()
 
-	_, err := relayControlCall("POST", "/diag/submit", []byte(`{"client":"abcdef0123456789","data":"`))
+	_, err := relayControlCall("POST", "/diag/submit", []byte(`{"client":"abcdef0123456789","data":"`), 10*time.Second)
 	if err == nil || !strings.Contains(err.Error(), "bad diagnostics chunk") {
 		t.Fatalf("want a parse error, got %v", err)
 	}
 	huge := `{"client":"abcdef0123456789","data":"` + strings.Repeat("x", diagSubmitBodyMax) + `"}`
-	_, err = relayControlCall("POST", "/diag/submit", []byte(huge))
+	_, err = relayControlCall("POST", "/diag/submit", []byte(huge), 10*time.Second)
 	if err == nil || !strings.Contains(err.Error(), "over") {
 		t.Fatalf("want an over-size error, got %v", err)
 	}
@@ -75,7 +76,7 @@ func TestControlSocketSurvivesTheReplacedRelaysCleanup(t *testing.T) {
 	stopOld()
 	// a broken chunk: answered by the server without registering a local page
 	// (diag.pending would, and leak a client into TestDiagRequestRoundTrip)
-	_, err := relayControlCall("POST", "/diag/submit", []byte(`{`))
+	_, err := relayControlCall("POST", "/diag/submit", []byte(`{`), 10*time.Second)
 	if err == nil || !strings.Contains(err.Error(), "bad diagnostics chunk") {
 		t.Fatalf("the new relay's control socket is gone after the old one stopped: %v", err)
 	}

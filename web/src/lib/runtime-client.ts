@@ -213,6 +213,24 @@ export function runtimeEventsUrl(baseUrl: string) {
   return url.toString()
 }
 
+/**
+ * The window event a nudge on the local entry's /events socket becomes
+ * (`detail` = its kind, e.g. 'diag': a diagnostics request waits — host-diag.ts
+ * asks now instead of on its next poll). Nudges carry no data.
+ */
+export const LOCAL_NUDGE_EVENT = 'wezdeck:local-nudge'
+
+export function dispatchLocalNudge(raw: unknown) {
+  if (typeof raw !== 'string') return
+  try {
+    const kind = (JSON.parse(raw) as { t?: unknown }).t
+    if (typeof kind === 'string')
+      window.dispatchEvent(new CustomEvent(LOCAL_NUDGE_EVENT, { detail: kind }))
+  } catch {
+    // not a nudge
+  }
+}
+
 // ---------------------------------------------------------------- collab
 // `ticket api` through the local entry's GET /api/v1/collab/<command>. A missing
 // capability, HTTP error, or schema mismatch degrades to {ok:false} so the

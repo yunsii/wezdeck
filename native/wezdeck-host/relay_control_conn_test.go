@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"sync/atomic"
 	"testing"
+	"time"
 )
 
 // The bridge asks the relay over its control socket on every local page's
@@ -35,7 +36,7 @@ func TestRelayControlCallsReuseOneConnection(t *testing.T) {
 	t.Cleanup(func() { _ = srv.Close() })
 
 	for i := 0; i < 20; i++ {
-		if _, err := relayControlCall("GET", "/diag/pending?client=abcdef0123456789", nil); err != nil {
+		if _, err := relayControlCall("GET", "/diag/pending?client=abcdef0123456789", nil, 10*time.Second); err != nil {
 			t.Fatal(err)
 		}
 	}

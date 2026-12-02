@@ -7,6 +7,7 @@ import {
   getWslBridgeStatus,
   getBrowserSlot,
   probePosix,
+  dispatchLocalNudge,
   runtimeEventsUrl,
 } from '#/lib/runtime-client'
 import { useRuntimeRestartNotice } from './runtime-restart'
@@ -68,9 +69,11 @@ function useRuntimeDataQuery() {
   useEffect(() => {
     const baseUrl = eventsBase
     if (!baseUrl || typeof window === 'undefined') return
-    // presence only: nothing is sent on it; each query keeps its own
-    // refetchInterval (refetching on a socket tick once multiplied the reads)
+    // presence, plus nudges (dispatchLocalNudge); never data: each query
+    // keeps its own refetchInterval (refetching on a socket tick once
+    // multiplied the reads)
     const socket = new WebSocket(runtimeEventsUrl(baseUrl))
+    socket.onmessage = (event) => dispatchLocalNudge(event.data)
     return () => socket.close()
   }, [eventsBase])
 

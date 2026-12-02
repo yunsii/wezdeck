@@ -39,7 +39,12 @@ import {
 import { listScrollPosition } from '#/lib/list-scroll-observation'
 import { remoteLink } from '#/lib/remote-link'
 import { applyThemeDebug, applyThemeMaterial } from '#/lib/theme-debug'
-import { hostRead, hostWrite, readsLocally } from '#/lib/runtime-client'
+import {
+  LOCAL_NUDGE_EVENT,
+  hostRead,
+  hostWrite,
+  readsLocally,
+} from '#/lib/runtime-client'
 
 export { UPDATED_KEY, UPDATED_REASON_KEY }
 
@@ -521,35 +526,53 @@ function reloadWhenIdle(reason = '') {
 }
 
 /**
- * The host's own browser (local mode: reads and writes through the Runtime)
- * gets no relay push: while shown it asks every few seconds whether the host
- * wants diagnostics from it (`diag.pending` → relay_diag.go localPending) and
- * answers through the Runtime too. Before this an agent could not reach the
- * page the person was looking at on the desktop (2026-11-25).
+ * The host's own browser (local mode: reads and writes through the local
+ * entry) gets no relay push: while shown it asks whether the host wants
+ * diagnostics from it (`diag.pending` → relay_diag.go localPending) and
+ * answers through the local entry too. Before this an agent could not reach
+ * the page the person was looking at on the desktop (2026-11-25). It asks at
+ * once on a 'diag' nudge from the local entry's /events socket
+ * (local_diag_watch.go), else every 10 s — often enough to stay in the
+ * relay's 15 s window of pages that count as targets. A plain 3 s poll cost
+ * 20 calls a minute per page and up to 3 s per request (2026-12-03).
  */
-const LOCAL_POLL_MS = 3_000
+const LOCAL_POLL_MS = 10_000
 
 function pollLocal(router: AnyRouter, seen: Set<string>) {
+  let busy = false
   const tick = async () => {
-    if (document.visibilityState !== 'visible' || !(await readsLocally()))
+    if (
+      busy ||
+      document.visibilityState !== 'visible' ||
+      !(await readsLocally())
+    )
       return
-    const reply = (await hostRead('diag.pending', { client: pageId() })) as {
-      requests?: Array<{ id: string; reason?: string; steps?: Array<Step> }>
-    }
-    for (const request of reply.requests ?? []) {
-      if (seen.has(request.id)) continue
-      seen.add(request.id)
-      void answer(router, request.id, request, (args) =>
-        hostWrite('diag.submit', args),
-      ).catch((e: unknown) =>
-        trace('host-diag-error', {
-          id: request.id,
-          error: (e as Error).message,
-        }),
-      )
+    busy = true
+    try {
+      const reply = (await hostRead('diag.pending', { client: pageId() })) as {
+        requests?: Array<{ id: string; reason?: string; steps?: Array<Step> }>
+      }
+      for (const request of reply.requests ?? []) {
+        if (seen.has(request.id)) continue
+        seen.add(request.id)
+        void answer(router, request.id, request, (args) =>
+          hostWrite('diag.submit', args),
+        ).catch((e: unknown) =>
+          trace('host-diag-error', {
+            id: request.id,
+            error: (e as Error).message,
+          }),
+        )
+      }
+    } finally {
+      busy = false
     }
   }
-  setInterval(() => void tick().catch(() => undefined), LOCAL_POLL_MS)
+  const run = () => void tick().catch(() => undefined)
+  setInterval(run, LOCAL_POLL_MS)
+  window.addEventListener(LOCAL_NUDGE_EVENT, (event) => {
+    if ((event as CustomEvent<string>).detail === 'diag') run()
+  })
 }
 
 let installed = false

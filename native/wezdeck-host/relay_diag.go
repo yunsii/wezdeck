@@ -208,16 +208,64 @@ type diagRequest struct {
 }
 
 // Local-mode pages (the host's own browser: reads and writes through the
-// Runtime, never the relay) cannot be pushed to: they poll the control
-// socket through the bridge (GET /diag/pending, every ~3 s while shown) and
-// submit their chunks back the same way (POST /diag/submit). A page that
-// polled lately counts as a target, like a relay client seen lately.
-const localSeenFor = 15 * time.Second
+// local entry, never the relay) cannot be pushed to by the relay: they poll
+// the control socket through the bridge (GET /diag/pending, every ~10 s while
+// shown) and submit their chunks back the same way (POST /diag/submit). A
+// page that polled lately counts as a target, like a relay client seen
+// lately. A new request bumps localGen: the local entry long-polls it
+// (GET /diag/wait, local_diag_watch.go) and tells its open pages over
+// /events, so they ask at once instead of on their next poll.
+const (
+	localSeenFor = 15 * time.Second
+	localWaitMax = 25 * time.Second
+)
 
 var (
 	localMu   sync.Mutex
 	localSeen = map[string]time.Time{} // "local-<page id>" → last poll
+	localGen  uint64                   // requests issued since start
+	localWake = make(chan struct{})    // closed and replaced on each one
 )
+
+// wakeLocalPages: a request was issued; the local entry's wait returns
+func wakeLocalPages() {
+	localMu.Lock()
+	localGen++
+	close(localWake)
+	localWake = make(chan struct{})
+	localMu.Unlock()
+}
+
+// localWaitGen: the request count once it differs from `after`, or after
+// `wait` whatever it is. Differs, not exceeds: a restarted relay counts from
+// 0 again, and the caller resyncs instead of waiting for it to catch up.
+func localWaitGen(after uint64, wait time.Duration) uint64 {
+	deadline := time.Now().Add(min(max(wait, 0), localWaitMax))
+	for {
+		localMu.Lock()
+		gen, wake := localGen, localWake
+		localMu.Unlock()
+		left := time.Until(deadline)
+		if gen != after || left <= 0 {
+			return gen
+		}
+		select {
+		case <-wake:
+		case <-time.After(left):
+		}
+	}
+}
+
+// GET /diag/wait?after=<gen> → {"gen":n}
+func serveDiagWait(w http.ResponseWriter, req *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	after, err := strconv.ParseUint(req.URL.Query().Get("after"), 10, 64)
+	wait := localWaitMax
+	if err != nil {
+		wait = 0
+	}
+	_ = json.NewEncoder(w).Encode(map[string]any{"gen": localWaitGen(after, wait)})
+}
 
 func recentLocalPages() []string {
 	localMu.Lock()
@@ -240,6 +288,10 @@ func localPending(client string) []map[string]any {
 	localMu.Lock()
 	localSeen[cid] = time.Now()
 	localMu.Unlock()
+	return pendingFor(cid)
+}
+
+func pendingFor(cid string) []map[string]any {
 	diagMu.Lock()
 	defer diagMu.Unlock()
 	out := []map[string]any{}
@@ -385,6 +437,7 @@ func (r *relay) requestDiagnostics(wait time.Duration, reason string, steps json
 	}
 	diagMu.Unlock()
 	clients = append(clients, locals...)
+	wakeLocalPages()
 	r.logf("diag_request", "id=%s clients=%d local=%d reason=%q", id, len(clients), len(locals), reason)
 	timer := time.NewTimer(wait)
 	defer timer.Stop()
@@ -461,6 +514,9 @@ func (r *relay) serveControl() func() {
 		}
 		_ = json.NewEncoder(w).Encode(map[string]any{"requests": localPending(client)})
 	})
+	// the local entry's long poll for new requests (local_diag_watch.go);
+	// without `after` it answers the current count at once
+	mux.HandleFunc("/diag/wait", serveDiagWait)
 	mux.HandleFunc("/diag/submit", func(w http.ResponseWriter, req *http.Request) {
 		body, _ := io.ReadAll(io.LimitReader(req.Body, diagSubmitBodyMax+1))
 		var head struct {
@@ -608,7 +664,6 @@ func runDiag(args []string) error {
 // pool nobody used again — one socket per 3 s page poll, ~9000 open on each
 // side after 7 h (2026-12-03).
 var relayControlClient = &http.Client{
-	Timeout: 10 * time.Second,
 	Transport: &http.Transport{
 		DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
 			return (&net.Dialer{}).DialContext(ctx, "unix", relayControlPath())
@@ -620,9 +675,11 @@ var relayControlClient = &http.Client{
 
 // relayControlCall: the bridge asking the running relay over its control
 // socket (local-mode diagnostics: serve.go remote.diag.pending / submit).
-func relayControlCall(method, path string, body []byte) (any, error) {
+func relayControlCall(method, path string, body []byte, timeout time.Duration) (any, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
 	client := relayControlClient
-	req, err := http.NewRequest(method, "http://relay"+path, strings.NewReader(string(body)))
+	req, err := http.NewRequestWithContext(ctx, method, "http://relay"+path, strings.NewReader(string(body)))
 	if err != nil {
 		return nil, err
 	}

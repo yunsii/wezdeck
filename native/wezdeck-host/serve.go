@@ -176,10 +176,10 @@ func dispatch(req request) response {
 			Client string `json:"client"`
 		}
 		_ = json.Unmarshal(req.Payload, &a)
-		res.Result, err = relayControlCall("GET", "/diag/pending?client="+url.QueryEscape(a.Client), nil)
+		res.Result, err = relayControlCall("GET", "/diag/pending?client="+url.QueryEscape(a.Client), nil, 10*time.Second)
 	case "remote.diag.submit":
 		// …and handing its snapshot back, chunk by chunk
-		res.Result, err = relayControlCall("POST", "/diag/submit", req.Payload)
+		res.Result, err = relayControlCall("POST", "/diag/submit", req.Payload, 10*time.Second)
 	case "remote.disk.reclaim.status":
 		var reclaimArgs struct {
 			TargetDevice string `json:"target_device"`

@@ -80,6 +80,7 @@ type Server struct {
 	webEvents *rotatingFile
 	eventsMu  sync.Mutex
 	desktop   desktopState
+	nudges    nudges
 }
 
 func New(cfg Config) (*Server, error) {

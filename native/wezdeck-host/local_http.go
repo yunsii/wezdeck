@@ -51,6 +51,7 @@ func runLocal(args []string) error {
 	defer initBridgeLog()()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	go watchLocalDiag(ctx, server.Nudge, logger)
 	return server.ListenAndServe(ctx)
 }
 
