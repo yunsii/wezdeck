@@ -8,6 +8,32 @@ import (
 	"testing"
 )
 
+// isolateHome points HOME at the test dir, keeping the Go and git settings
+// that tests running `go` / `git` still need from the real one.
+func isolateHome(dir string) {
+	real, err := os.UserHomeDir()
+	if err != nil {
+		panic(err)
+	}
+	for _, key := range []string{"GOCACHE", "GOMODCACHE", "GOPATH"} {
+		if os.Getenv(key) == "" {
+			_ = os.Setenv(key, filepath.Join(real, map[string]string{
+				"GOCACHE": ".cache/go-build", "GOMODCACHE": "go/pkg/mod", "GOPATH": "go",
+			}[key]))
+		}
+	}
+	if os.Getenv("GIT_CONFIG_GLOBAL") == "" {
+		_ = os.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(real, ".gitconfig"))
+	}
+	home := filepath.Join(dir, "home")
+	if err := os.MkdirAll(home, 0o700); err != nil {
+		panic(err)
+	}
+	if err := os.Setenv("HOME", home); err != nil {
+		panic(err)
+	}
+}
+
 func TestMain(m *testing.M) {
 	dir, err := os.MkdirTemp("", "wezdeck-test-pins-")
 	if err != nil {
@@ -28,6 +54,21 @@ func TestMain(m *testing.M) {
 	if err := os.Setenv("WEZDECK_SESSION_ANNOTATIONS", filepath.Join(dir, "annotations.json")); err != nil {
 		panic(err)
 	}
+	// Nothing a test writes may land in the operator's ~/.local/state: the
+	// release verify runs these tests on the live host, and session.new tests
+	// had left 408 /tmp/Test… rows in the real sent-messages.json. A test HOME
+	// catches every path derived from it (os.UserHomeDir); the named files are
+	// pinned too, in case a test points HOME elsewhere.
+	for key, name := range map[string]string{
+		"WEZDECK_SENT_MESSAGES":        "sent-messages.json",
+		"WEZDECK_DEFERRED_MESSAGES":    "deferred-messages.json",
+		"WEZDECK_SESSION_CATALOG_FILE": "session-catalog.json",
+	} {
+		if err := os.Setenv(key, filepath.Join(dir, name)); err != nil {
+			panic(err)
+		}
+	}
+	isolateHome(dir)
 	code := m.Run()
 	_ = os.RemoveAll(dir)
 	os.Exit(code)
