@@ -263,6 +263,21 @@ budget the main backup by that write rate. The same run caught two status
 writer bugs (`Move-Item -Force` racing readers, `$null` as the `File.Replace`
 backup path) that a downtime would have hit blind.
 
+### Critical backup
+
+[`scripts/dev/wsl-critical-backup.sh`](../scripts/dev/wsl-critical-backup.sh)
+saves what a fresh distro plus `git clone` cannot bring back, so a cap shrink
+can skip the full vhdx copy and stale work can be discarded: per checkout,
+commits no remote has (bundle), stashes and uncommitted changes (binary
+patches), untracked files, and git-ignored entries outside the slim allowlist
+up to `WEZDECK_CRITICAL_IGNORED_MAX_MB` (bigger ones are listed as skipped);
+plus agent, shell and git config and state under `$HOME`, and
+`WEZDECK_CRITICAL_EXTRA_PATHS`. Dry run by default; `--apply` writes under
+`WEZDECK_CRITICAL_BACKUP_DIR`, hashes and reads back every archive, and
+indexes it (`INDEX.tsv`, `LATEST`). `--list <path>` finds an item in any
+backup and prints its restore command. Test:
+`tests/dev/test_wsl_critical_backup.sh` (backup, find, restore).
+
 ### Guest slimming
 
 [`scripts/dev/wsl-disk-slim.sh`](../scripts/dev/wsl-disk-slim.sh) is the
