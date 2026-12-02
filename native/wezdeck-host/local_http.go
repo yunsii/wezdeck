@@ -10,11 +10,13 @@ import (
 	"encoding/json"
 	"errors"
 	"flag"
+	"net/http"
 	"os"
 	"os/signal"
 	"path/filepath"
 	"strings"
 	"syscall"
+	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/localhttp"
 )
@@ -40,6 +42,7 @@ func runLocal(args []string) error {
 		Version:        buildVersion,
 		WebEventsLog:   filepath.Join(logs, "web-client.log"),
 		DiagnosticLogs: localDiagnosticLogs,
+		Desktop:        localDesktop(),
 		Logger:         logger,
 	})
 	if err != nil {
@@ -78,6 +81,19 @@ func localDispatch(ctx context.Context, domain, action string, payload json.RawM
 		return res.Result, nil
 	case <-ctx.Done():
 		return nil, errors.New("wezdeck-host local: " + ctx.Err().Error())
+	}
+}
+
+// localDesktop: the platform adapter for OS-only reads. Under WSL that is the
+// Windows Runtime (WEZDECK_WINDOWS_RUNTIME_URL overrides its address); other
+// hosts have none yet.
+func localDesktop() localhttp.Desktop {
+	if os.Getenv("WSL_DISTRO_NAME") == "" {
+		return nil
+	}
+	return localhttp.WindowsRuntime{
+		BaseURL: envOr("WEZDECK_WINDOWS_RUNTIME_URL", "http://127.0.0.1:35791"),
+		Client:  &http.Client{Timeout: 3 * time.Second},
 	}
 }
 

@@ -11,6 +11,7 @@
 package localhttp
 
 import (
+	"bufio"
 	"context"
 	"encoding/json"
 	"errors"
@@ -45,14 +46,29 @@ type Config struct {
 	WebEventsLog string
 	// DiagnosticLogs is what GET /api/v1/diagnostics merges, newest first.
 	DiagnosticLogs func() []LogFile
-	Logger         *slog.Logger
+	// Desktop answers the OS-only reads (desktop.go); nil on a host without
+	// a platform adapter, which then declares none of them.
+	Desktop Desktop
+	Logger  *slog.Logger
 }
 
-// Capabilities this entry serves. The page routes each one here when listed,
-// else to the Windows Runtime (web/src/lib/runtime-client.ts).
+// Capabilities this entry always serves. The page routes each one here when
+// listed, else to the Windows Runtime (web/src/lib/local-routes.ts).
 var Capabilities = []string{
 	"remote.read", "remote.write", "collab.read", "wsl.status",
 	"web.events", "clients.read", "diagnostics.logs", "terminal.select",
+	"events",
+}
+
+// capabilities adds the desktop reads when a platform adapter is wired.
+func (s *Server) capabilities() []string {
+	caps := append([]string(nil), Capabilities...)
+	if s.cfg.Desktop != nil {
+		for _, path := range []string{"/api/v1/rime/stats", "/api/v1/ime", "/api/v1/chrome", "/api/v1/browser"} {
+			caps = append(caps, desktopReads[path])
+		}
+	}
+	return caps
 }
 
 type Server struct {
@@ -212,6 +228,9 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request, client *clientRec
 	case path == "/api/v1/web-events" && r.Method == http.MethodPost:
 		s.postWebEvents(w, r)
 		return
+	case path == "/events" && r.Method == http.MethodGet:
+		s.events(w, r, client)
+		return
 	}
 	if r.Method != http.MethodGet {
 		w.WriteHeader(http.StatusMethodNotAllowed)
@@ -223,21 +242,27 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request, client *clientRec
 	case strings.HasPrefix(path, collabPrefix):
 		s.collab(w, r, strings.ToLower(strings.TrimPrefix(path, collabPrefix)))
 	case path == "/api/v1/health":
-		writeJSON(w, http.StatusOK, map[string]any{
+		health := map[string]any{
 			"api_version":  "v1",
 			"instance_id":  fmt.Sprintf("wezdeck-local-%d", os.Getpid()),
 			"ready":        true,
 			"uptime_ms":    time.Since(s.startedAt).Milliseconds(),
-			"capabilities": Capabilities,
+			"capabilities": s.capabilities(),
 			"observed_at":  time.Now().UTC().Format(time.RFC3339Nano),
 			"version":      s.cfg.Version,
-		})
+		}
+		if s.cfg.Desktop != nil {
+			health["desktop"] = s.cfg.Desktop.Platform()
+		}
+		writeJSON(w, http.StatusOK, health)
 	case path == "/api/v1/wsl":
 		s.bridge(w, r, "bridge", "status", nil, readTimeout)
 	case path == "/api/v1/diagnostics":
 		writeJSON(w, http.StatusOK, readDiagnostics(s.cfg.DiagnosticLogs(), r.URL.Query()))
 	case path == "/api/v1/clients":
 		writeJSON(w, http.StatusOK, s.clients.snapshot(s.startedAt))
+	case desktopReads[path] != "" && s.cfg.Desktop != nil:
+		s.desktopRead(w, r, path)
 	default:
 		writeJSON(w, http.StatusNotFound, map[string]any{"error": "not_found"})
 	}
@@ -487,4 +512,17 @@ type statusRecorder struct {
 func (r *statusRecorder) WriteHeader(status int) {
 	r.status = status
 	r.ResponseWriter.WriteHeader(status)
+}
+
+// Unwrap lets http.ResponseController reach the connection (events.go).
+func (r *statusRecorder) Unwrap() http.ResponseWriter { return r.ResponseWriter }
+
+// Hijack: the /events WebSocket upgrade takes over the connection.
+func (r *statusRecorder) Hijack() (net.Conn, *bufio.ReadWriter, error) {
+	hj, ok := r.ResponseWriter.(http.Hijacker)
+	if !ok {
+		return nil, nil, errors.New("connection cannot be hijacked")
+	}
+	r.status = http.StatusSwitchingProtocols
+	return hj.Hijack()
 }

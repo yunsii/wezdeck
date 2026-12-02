@@ -26,10 +26,19 @@ const POSIX_CAPS = [
   'collab.read',
   'clients.read',
 ]
-const RUNTIME_CAPS = [...POSIX_CAPS, 'rime.stats']
+const RUNTIME_CAPS = [
+  ...POSIX_CAPS,
+  'rime.stats',
+  'ime.state',
+  'chrome.state',
+  'browser.slot',
+]
+
+const DESKTOP_CAPS = ['rime.stats', 'ime.state', 'chrome.state', 'browser.slot']
 
 let up: Record<string, boolean>
 let calls: Array<string>
+let posixCaps: Array<string>
 
 function health(caps: Array<string>) {
   return {
@@ -49,7 +58,7 @@ function stubFetch() {
     calls.push(`${request.method} ${base}${url.pathname}`)
     const json = (body: unknown) => new Response(JSON.stringify(body))
     if (url.pathname === '/api/v1/health')
-      return json(health(base === POSIX ? POSIX_CAPS : RUNTIME_CAPS))
+      return json(health(base === POSIX ? posixCaps : RUNTIME_CAPS))
     if (url.pathname === '/api/v1/clients')
       return json({
         since_ms: base === POSIX ? 200 : 100,
@@ -76,6 +85,7 @@ async function client() {
 
 beforeEach(() => {
   up = { [POSIX]: true, [RUNTIME]: true }
+  posixCaps = POSIX_CAPS
   calls = []
   events.length = 0
   remote.rpc.mockClear()
@@ -141,6 +151,28 @@ describe('local capability routing', () => {
     invalidateLocalRoutes()
     await hostRead('session.new.job', { job: 'j1' })
     expect(remote.rpc).toHaveBeenCalledWith('session.new.job', { job: 'j1' })
+  })
+
+  it('reads desktop state through the POSIX entry when it declares it', async () => {
+    posixCaps = [...POSIX_CAPS, ...DESKTOP_CAPS]
+    const { getRuntimeSnapshot, getBrowserSlot } = await client()
+    await getRuntimeSnapshot()
+    await getBrowserSlot()
+    for (const path of ['rime/stats', 'ime', 'chrome', 'browser'])
+      expect(calls).toContain(`GET ${POSIX}/api/v1/${path}`)
+    expect(
+      calls.filter(
+        (c) => c.startsWith(`GET ${RUNTIME}/api/v1/`) && !c.endsWith('/health'),
+      ),
+    ).toEqual([])
+  })
+
+  it('reads desktop state from the Runtime when the POSIX entry has no adapter', async () => {
+    const { getRuntimeSnapshot, getBrowserSlot } = await client()
+    await getRuntimeSnapshot()
+    await getBrowserSlot()
+    for (const path of ['rime/stats', 'ime', 'chrome', 'browser'])
+      expect(calls).toContain(`GET ${RUNTIME}/api/v1/${path}`)
   })
 
   it('merges the client tables of both entries', async () => {

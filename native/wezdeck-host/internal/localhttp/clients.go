@@ -22,6 +22,13 @@ type clientRecord struct {
 	lastSeen  time.Time
 	requests  int64
 	writes    int64
+	live      int64 // open /events sockets (events.go)
+}
+
+func (c *clientRecord) addLive(delta int64) {
+	c.mu.Lock()
+	c.live += delta
+	c.mu.Unlock()
 }
 
 func (c *clientRecord) countWrite() {
@@ -90,8 +97,7 @@ func (t *clientTable) snapshot(since time.Time) map[string]any {
 			"last_seen":  row.lastSeen.UTC().Format(time.RFC3339Nano),
 			"requests":   row.requests,
 			"writes":     row.writes,
-			// no /events socket here: open tabs show on the Windows entry
-			"live": 0,
+			"live":       row.live,
 		})
 		row.mu.Unlock()
 	}

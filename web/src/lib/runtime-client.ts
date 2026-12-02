@@ -62,19 +62,25 @@ let sessionOpenVia: string | undefined
 const VIA_REMOTE = 'remote'
 
 export async function getRuntimeSnapshot(): Promise<RuntimeSnapshot> {
-  const connection = await requireRuntime()
-
-  const { baseUrl, health } = connection
+  const { health } = await requireRuntime()
+  // desktop reads go by capability: the POSIX entry forwards them to its
+  // platform adapter (internal/localhttp/desktop.go), else the Runtime
   const [rime, ime, chrome] = await Promise.all([
-    requestJson(baseUrl, '/api/v1/rime/stats', rimeStatsSchema.parse).catch(
-      () => null,
-    ),
-    requestJson(baseUrl, '/api/v1/ime', imeStateSchema.parse).catch(() => null),
-    requestJson(baseUrl, '/api/v1/chrome', chromeStateSchema.parse).catch(
-      () => null,
-    ),
+    desktopRead('rime.stats', '/api/v1/rime/stats', rimeStatsSchema.parse),
+    desktopRead('ime.state', '/api/v1/ime', imeStateSchema.parse),
+    desktopRead('chrome.state', '/api/v1/chrome', chromeStateSchema.parse),
   ])
   return { health, rime, ime, chrome }
+}
+
+async function desktopRead<T>(
+  capability: string,
+  path: string,
+  parse: (value: unknown) => T,
+): Promise<T | null> {
+  return readVia(await routesFor(capability, false), (entry) =>
+    requestJson(entry.baseUrl, path, parse),
+  ).catch(() => null)
 }
 
 export async function getWslBridgeStatus(): Promise<WslBridgeStatus> {
@@ -100,10 +106,10 @@ export type BrowserSlot = {
 /** the browser slot, from the status file the Runtime reads (/api/v1/browser) */
 export async function getBrowserSlot(): Promise<BrowserSlot> {
   const fallback: BrowserSlot = { backend: null }
-  const { baseUrl, health } = await requireRuntime()
-  if (!health.capabilities.includes('browser.slot')) return fallback
+  const entry = await requireLocalEntry('browser.slot')
+  if (!entry) return fallback
   return readOptional(
-    baseUrl,
+    entry.baseUrl,
     '/api/v1/browser',
     (value) => value as BrowserSlot,
     fallback,

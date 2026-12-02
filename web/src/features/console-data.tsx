@@ -68,8 +68,12 @@ function useRuntimeDataQuery() {
     throwOnError: false,
   })
 
+  // the POSIX entry counts open pages itself; an older one leaves it to the Runtime
+  const eventsBase = posix.data?.health.capabilities.includes('events')
+    ? posix.data.baseUrl
+    : probe.data?.baseUrl
   useEffect(() => {
-    const baseUrl = probe.data?.baseUrl
+    const baseUrl = eventsBase
     if (!baseUrl || typeof window === 'undefined') return
     // presence only: the Runtime counts open sockets per origin (本机来源
     // 正在打开). Its only message is an unconditional 2 s tick, so refetching
@@ -77,7 +81,7 @@ function useRuntimeDataQuery() {
     // entries); each query keeps its own interval
     const socket = new WebSocket(runtimeEventsUrl(baseUrl))
     return () => socket.close()
-  }, [probe.data?.baseUrl])
+  }, [eventsBase])
 
   const refreshAll = () =>
     Promise.all([
