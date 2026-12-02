@@ -3,6 +3,20 @@
 import { useEffect } from 'react'
 
 /**
+ * The "new" chord: Alt+N (by physical key, so macOS Option+N's dead key does
+ * not matter), or Ctrl/⌘+N where the browser lets the page have it — a plain
+ * Chrome tab keeps Ctrl+N for a new window, which is why Alt+N leads. Works
+ * with the caret in the composer. On a session page it starts /new in the
+ * agent, elsewhere it opens 新会话.
+ */
+export function isNewKey(event: KeyboardEvent) {
+  if (event.code !== 'KeyN' || event.shiftKey) return false
+  const alt = event.altKey && !event.ctrlKey && !event.metaKey
+  const ctrl = (event.ctrlKey || event.metaKey) && !event.altKey
+  return alt || ctrl
+}
+
+/**
  * Space anywhere on the session page puts the caret in the composer (the
  * page is for talking to the agent; Space scrolling it was never wanted).
  * Not while typing, nor on a control Space already presses (button, link,

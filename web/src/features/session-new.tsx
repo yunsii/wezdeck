@@ -1,7 +1,8 @@
 // Guided in-session creation (/console/sessions/new): clicking + / pressing c
-// or Ctrl+N enters the session view immediately without a blocking modal.
+// or Alt+N enters the session view immediately without a blocking modal.
 // Picking repo + agent and sending the first message starts the async host job
 // and replaces the URL with /console/sessions/job-<id> right away.
+import { isNewKey } from './composer-keys'
 import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from '@tanstack/react-router'
@@ -161,19 +162,13 @@ export function NewSessionButton() {
     openNew(req.preset, req.repo)
   }, [req, openNew])
 
-  // `c` on the list; Ctrl/⌘+N too, even from the
-  // composer — where the browser lets the page have it (an installed app
-  // window); a plain tab may keep it for a new window, `c` still works.
+  // `c` on the list; Alt+N (or Ctrl/⌘+N where the browser lets the page
+  // have it) too, even from the composer — isNewKey.
   useEffect(() => {
     if (!canCreate) return
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null
-      if (
-        (event.ctrlKey || event.metaKey) &&
-        !event.shiftKey &&
-        !event.altKey &&
-        event.code === 'KeyN'
-      ) {
+      if (!event.isComposing && !event.repeat && isNewKey(event)) {
         if (/\/console\/sessions\/[^/]+$/.test(window.location.pathname)) return
         event.preventDefault()
         openNew()

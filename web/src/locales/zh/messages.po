@@ -1150,7 +1150,7 @@ msgstr "子工单"
 msgid "Children"
 msgstr "子单"
 
-#: src/features/session-new.tsx:344
+#: src/features/session-new.tsx:339
 msgid "Choose an agent"
 msgstr "选择智能体"
 
@@ -2903,8 +2903,12 @@ msgid "letter"
 msgstr "字母"
 
 #: src/features/console-keys.tsx:200
-msgid "Letter keys work when the caret is not in a text box. Chrome may keep Ctrl+N for a new window; c does the same."
-msgstr "字母键只在光标不在输入框里时生效。Chrome 可能把 Ctrl+N 留给「新窗口」，这时按 c 效果相同。"
+msgid "Letter keys work when the caret is not in a text box. Alt+N works from the composer too; Ctrl+N does the same where the browser does not keep it for a new window."
+msgstr "字母键只在光标不在输入框里时生效。Alt+N 在输入框里也能用；浏览器不占用 Ctrl+N（不拿去开新窗口）时，Ctrl+N 效果相同。"
+
+#: src/features/console-keys.tsx:200
+#~ msgid "Letter keys work when the caret is not in a text box. Chrome may keep Ctrl+N for a new window; c does the same."
+#~ msgstr "字母键只在光标不在输入框里时生效。Chrome 可能把 Ctrl+N 留给「新窗口」，这时按 c 效果相同。"
 
 #: src/features/console-diagnostics.tsx:153
 #: src/features/console-diagnostics.tsx:348
@@ -3168,7 +3172,7 @@ msgstr "引用本仓未结工单"
 msgid "Merge"
 msgstr "合并分支"
 
-#: src/features/session-composer.tsx:253
+#: src/features/session-composer.tsx:252
 msgid "Message"
 msgstr "发消息"
 
@@ -3182,7 +3186,7 @@ msgstr "消息操作"
 msgid "Message the ticket manager (Ctrl+Enter to send)…"
 msgstr "给工单管理者发消息（Ctrl+Enter 发送）…"
 
-#: src/features/session-composer.tsx:252
+#: src/features/session-composer.tsx:251
 msgid "Message to the agent"
 msgstr "发给 Agent 的消息"
 
@@ -3320,7 +3324,7 @@ msgstr "换行"
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:432
 #: src/features/session-new-job.tsx:432
-#: src/features/session-new.tsx:212
+#: src/features/session-new.tsx:207
 msgid "New session"
 msgstr "新会话"
 
@@ -3328,11 +3332,11 @@ msgstr "新会话"
 msgid "New session (a worktree and an agent)"
 msgstr "新会话（新建工作树并启动 agent）"
 
-#: src/features/session-new.tsx:205
+#: src/features/session-new.tsx:200
 msgid "New session (c)"
 msgstr "新会话（c）"
 
-#: src/features/session-new.tsx:366
+#: src/features/session-new.tsx:361
 msgid "New session group"
 msgstr "新会话组"
 
@@ -3868,7 +3872,7 @@ msgstr "打开仓库外链（快捷键：l）"
 msgid "Open session"
 msgstr "打开会话"
 
-#: src/features/session-composer.tsx:355
+#: src/features/session-composer.tsx:354
 #: src/features/session-detail-notices.tsx:71
 #: src/features/session-detail-parts.tsx:135
 msgid "Open settings"
@@ -4592,7 +4596,7 @@ msgstr "无法读取主机上的仓库智能体设置，暂时无法保存。"
 #~ msgid "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
 #~ msgstr "无法读取主机上的仓库智能体设置。这里显示工作区默认值，暂时无法保存。"
 
-#: src/features/session-new.tsx:499
+#: src/features/session-new.tsx:494
 msgid "Repository agent settings could not be read. Select an agent explicitly."
 msgstr "仓库智能体设置无法读取，请明确选择智能体。"
 
@@ -5159,7 +5163,7 @@ msgstr "发送"
 msgid "Send (also on a touch screen, where Enter is a new line)"
 msgstr "发送（触屏上回车是换行，这个键也能发送）"
 
-#: src/features/session-composer.tsx:243
+#: src/features/session-composer.tsx:242
 msgid "Send after this turn"
 msgstr "本轮完成后发送"
 
@@ -5479,7 +5483,7 @@ msgstr "方案文档"
 msgid "Some numbers are missing: {missing}"
 msgstr "部分数据没拿到：{missing}"
 
-#: src/features/session-composer.tsx:339
+#: src/features/session-composer.tsx:338
 #: src/features/session-detail-parts.tsx:119
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "终端刚有输入，{retryIn} 秒后自动重发…"
@@ -5531,12 +5535,20 @@ msgid "Start"
 msgstr "开始"
 
 #: src/features/console-keys.tsx:73
-msgid "Start /new in the current agent"
-msgstr "在当前 agent 中执行 /new"
+#~ msgid "Start /new in the current agent"
+#~ msgstr "在当前 agent 中执行 /new"
+
+#: src/features/console-keys.tsx:73
+msgid "Start /new in the current agent (also in the composer)"
+msgstr "当前 agent 执行 /new（输入框里也可用）"
 
 #: src/features/session-restart.tsx:98
-msgid "Start /new in the current agent (Ctrl+N)"
-msgstr "当前 agent 执行 /new（Ctrl+N）"
+msgid "Start /new in the current agent (Alt+N)"
+msgstr "当前 agent 执行 /new（Alt+N）"
+
+#: src/features/session-restart.tsx:98
+#~ msgid "Start /new in the current agent (Ctrl+N)"
+#~ msgstr "当前 agent 执行 /new（Ctrl+N）"
 
 #: src/features/console-keys.tsx:77
 #~ msgid "Start a blank agent process in this pane"
@@ -6333,7 +6345,7 @@ msgstr "已中断"
 msgid "Turn message into ticket"
 msgstr "将消息转为工单"
 
-#: src/features/session-composer.tsx:235
+#: src/features/session-composer.tsx:234
 msgid "Turn off: send immediately"
 msgstr "关闭，改为立即发送"
 
@@ -6561,7 +6573,7 @@ msgstr "已切到 VS Code 窗口"
 msgid "vscode-links is not installed on the host."
 msgstr "主机尚未安装 vscode-links。"
 
-#: src/features/session-composer.tsx:244
+#: src/features/session-composer.tsx:243
 #: src/features/session-delivery-options.tsx:30
 #: src/features/session-delivery-options.tsx:72
 msgid "Wait for my confirmation"

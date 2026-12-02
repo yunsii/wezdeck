@@ -69,8 +69,8 @@ function useKeyGroups(): Array<Group> {
           what: t`Focus session search or return to list`,
         },
         {
-          keys: ['Ctrl+N'],
-          what: t`Start /new in the current agent`,
+          keys: ['Alt+N'],
+          what: t`Start /new in the current agent (also in the composer)`,
         },
         {
           keys: ['c'],
@@ -197,7 +197,7 @@ function KeysSheet({
     >
       <div className="grid gap-4 px-4">
         <p className="text-meta text-brand-label">
-          {t`Letter keys work when the caret is not in a text box. Chrome may keep Ctrl+N for a new window; c does the same.`}
+          {t`Letter keys work when the caret is not in a text box. Alt+N works from the composer too; Ctrl+N does the same where the browser does not keep it for a new window.`}
         </p>
         {/* two columns on a desk-sized window: the whole list without scrolling */}
         <div className="gap-4 md:columns-2">

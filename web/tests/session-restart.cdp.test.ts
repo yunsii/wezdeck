@@ -119,7 +119,7 @@ async function checkDesktopShortcuts(page: Page) {
   expect(await page.locator('[data-restart=new] kbd').isVisible()).toBe(true)
   expect(
     await page.locator('[data-restart=new]').getAttribute('aria-keyshortcuts'),
-  ).toBe('Control+N Meta+N')
+  ).toBe('Alt+N')
   // 重启会话 / 新进程 are gone: the host restarts idle sessions on upgrade
   expect(
     await page.locator('[data-restart=fresh], [data-restart=resume]').count(),

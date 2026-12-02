@@ -14,7 +14,7 @@ import { CommandPanel } from './session-commands'
 import { useSkillCompletion } from './composer-complete'
 import { useComposerSuggestions } from './composer-suggest-hook'
 import { MAX_IMAGES } from './composer-images'
-import { useSpaceToFocus } from './composer-keys'
+import { isNewKey, useSpaceToFocus } from './composer-keys'
 import { useSessionInterruptKey } from './session-interrupt-key'
 import { MessageComposer, useRichDraft } from './message-composer'
 import type { Outgoing } from './message-composer'
@@ -189,8 +189,7 @@ export function ComposerBox({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.repeat) return
-      if (!(event.ctrlKey || event.metaKey) || event.altKey) return
-      if (event.code !== 'KeyN' || event.shiftKey) return
+      if (!isNewKey(event)) return
       event.preventDefault()
       void onNewConversation()
     }

@@ -55,7 +55,7 @@ export async function confirmNewConversationToastFlow(
   })
   if (trigger === 'shortcut') {
     await page.locator('#session-composer').click()
-    await page.keyboard.press('Control+KeyN')
+    await page.keyboard.press('Alt+KeyN')
   } else {
     await page.locator('[data-restart-confirm]').click()
   }

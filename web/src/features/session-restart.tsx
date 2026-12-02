@@ -94,8 +94,8 @@ export function RestartActions({
         type="button"
         disabled={disabled}
         data-restart="new"
-        aria-keyshortcuts="Control+N Meta+N"
-        title={t`Start /new in the current agent (Ctrl+N)`}
+        aria-keyshortcuts="Alt+N"
+        title={t`Start /new in the current agent (Alt+N)`}
         onClick={() => setAsking(true)}
         className={action}
       >
@@ -105,7 +105,7 @@ export function RestartActions({
           aria-hidden
           className="ml-auto hidden shrink-0 font-mono text-meta text-brand-label md:inline"
         >
-          Ctrl/⌘+N
+          Alt+N
         </kbd>
       </Button>
     </div>

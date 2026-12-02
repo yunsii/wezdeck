@@ -69,7 +69,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    Icon-prefixed row menu (right-click / long-press): 复制引用 / 新一轮 / 标为已读;
    the same menu and 会话信息 manage host-synced user tags (up to eight per session; first two visible below the preview). Every session row stays 72 px high with an 18 px tag line; its two text lines center vertically without tags and shift within the row when tags appear, so neighboring rows do not move. 会话信息 also stores a follow-up note, and the list top bar filters by tag. Tags do not affect pin order.
    phone swipe left → 标为已读, right → 新一轮 or 复制引用. The + beside the
-   filter (`c` / `Ctrl+N`) enters `/console/sessions/new` (centered `max-w-2xl` workbench: side-by-side repo & agent above a unified prompt box; searchable picker sheet on phones, trigger-width selects when wide);
+   filter (`c` / `Alt+N`) enters `/console/sessions/new` (centered `max-w-2xl` workbench: side-by-side repo & agent above a unified prompt box; searchable picker sheet on phones, trigger-width selects when wide);
    sending starts the async job and replaces the URL with `/console/sessions/job-<id>`
    at once, showing the first message, live steps, optional trust confirmation,
    and retry/edit recovery before replacing into the real session id (while
@@ -169,10 +169,10 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    screens: 新对话 (`/new`, current agent process) and 切换会话 (open a running session or resume archived history; a just-cleared Codex conversation reuses its blank pane); action rows are contiguous, full-width and divider-free, with hover and keyboard focus states. The history view excludes Codex subagents, while a separate task-timeline view shows the current conversation's title changes.
    `Alt+J/K/L` navigate attention in Web; `Alt+G` / `Alt+X` / `Alt+/` open
    Web search. Every Web key is listed in `console-keys.tsx`, shown by `?`
-   or the sidebar's 快捷键 entry. Chrome may keep `Ctrl+N` for a new window
-   in a plain tab (an installed app window can hand it to the page), hence
-   `c` for a new worktree session. 命令 › /new starts a new conversation in
-   the current Agent process.
+   or the sidebar's 快捷键 entry. `Alt+N` (`isNewKey`; also in the composer) runs
+   /new on a session page and opens 新会话 elsewhere — Chrome keeps `Ctrl+N`
+   for a new window, so `Ctrl/⌘+N` is only an alias where the page gets it;
+   `c` opens 新会话 too. 命令 › /new starts a new conversation in the agent.
 7. **Writes**: ticket reply (and reply-and-continue) plus session send /
    keys, signed by an approved device key; close / re-run / new ticket still
    deferred.

@@ -468,10 +468,8 @@ export function CommandPanel({
               key={command.label}
               type="button"
               disabled={disabled}
-              title={command.label === '/new' ? 'Ctrl/⌘+N' : undefined}
-              aria-keyshortcuts={
-                command.label === '/new' ? 'Control+N Meta+N' : undefined
-              }
+              title={command.label === '/new' ? 'Alt+N' : undefined}
+              aria-keyshortcuts={command.label === '/new' ? 'Alt+N' : undefined}
               onClick={() => {
                 command.run()
                 onClose()

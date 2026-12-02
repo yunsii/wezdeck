@@ -212,7 +212,7 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
     await page.locator('[data-activity=working]').waitFor({ state: 'hidden' })
     await shortcutsSheet(page)
 
-    // Ctrl+N from inside the composer runs /new in this pane.
+    // Alt+N from inside the composer runs /new in this pane.
     await confirmNewConversationToastFlow(page, 'shortcut')
     await expect
       .poll(() => tmux('capture-pane', '-p', '-t', 'fresh'))

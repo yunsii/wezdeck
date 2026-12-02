@@ -1153,7 +1153,7 @@ msgstr "Child tickets"
 msgid "Children"
 msgstr "Children"
 
-#: src/features/session-new.tsx:344
+#: src/features/session-new.tsx:339
 msgid "Choose an agent"
 msgstr "Choose an agent"
 
@@ -2906,8 +2906,12 @@ msgid "letter"
 msgstr "letter"
 
 #: src/features/console-keys.tsx:200
-msgid "Letter keys work when the caret is not in a text box. Chrome may keep Ctrl+N for a new window; c does the same."
-msgstr "Letter keys work when the caret is not in a text box. Chrome may keep Ctrl+N for a new window; c does the same."
+msgid "Letter keys work when the caret is not in a text box. Alt+N works from the composer too; Ctrl+N does the same where the browser does not keep it for a new window."
+msgstr "Letter keys work when the caret is not in a text box. Alt+N works from the composer too; Ctrl+N does the same where the browser does not keep it for a new window."
+
+#: src/features/console-keys.tsx:200
+#~ msgid "Letter keys work when the caret is not in a text box. Chrome may keep Ctrl+N for a new window; c does the same."
+#~ msgstr "Letter keys work when the caret is not in a text box. Chrome may keep Ctrl+N for a new window; c does the same."
 
 #: src/features/console-diagnostics.tsx:153
 #: src/features/console-diagnostics.tsx:348
@@ -3171,7 +3175,7 @@ msgstr "Mention an open repo ticket"
 msgid "Merge"
 msgstr "Merge"
 
-#: src/features/session-composer.tsx:253
+#: src/features/session-composer.tsx:252
 msgid "Message"
 msgstr "Message"
 
@@ -3185,7 +3189,7 @@ msgstr "Message actions"
 msgid "Message the ticket manager (Ctrl+Enter to send)…"
 msgstr "Message the ticket manager (Ctrl+Enter to send)…"
 
-#: src/features/session-composer.tsx:252
+#: src/features/session-composer.tsx:251
 msgid "Message to the agent"
 msgstr "Message to the agent"
 
@@ -3323,7 +3327,7 @@ msgstr "New line"
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:432
 #: src/features/session-new-job.tsx:432
-#: src/features/session-new.tsx:212
+#: src/features/session-new.tsx:207
 msgid "New session"
 msgstr "New session"
 
@@ -3331,11 +3335,11 @@ msgstr "New session"
 msgid "New session (a worktree and an agent)"
 msgstr "New session (a worktree and an agent)"
 
-#: src/features/session-new.tsx:205
+#: src/features/session-new.tsx:200
 msgid "New session (c)"
 msgstr "New session (c)"
 
-#: src/features/session-new.tsx:366
+#: src/features/session-new.tsx:361
 msgid "New session group"
 msgstr "New session group"
 
@@ -3871,7 +3875,7 @@ msgstr "Open repository links (key: l)"
 msgid "Open session"
 msgstr "Open session"
 
-#: src/features/session-composer.tsx:355
+#: src/features/session-composer.tsx:354
 #: src/features/session-detail-notices.tsx:71
 #: src/features/session-detail-parts.tsx:135
 msgid "Open settings"
@@ -4595,7 +4599,7 @@ msgstr "Repository agent settings could not be read on the host. Saving is unava
 #~ msgid "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
 #~ msgstr "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
 
-#: src/features/session-new.tsx:499
+#: src/features/session-new.tsx:494
 msgid "Repository agent settings could not be read. Select an agent explicitly."
 msgstr "Repository agent settings could not be read. Select an agent explicitly."
 
@@ -5162,7 +5166,7 @@ msgstr "Send"
 msgid "Send (also on a touch screen, where Enter is a new line)"
 msgstr "Send (also on a touch screen, where Enter is a new line)"
 
-#: src/features/session-composer.tsx:243
+#: src/features/session-composer.tsx:242
 msgid "Send after this turn"
 msgstr "Send after this turn"
 
@@ -5482,7 +5486,7 @@ msgstr "Solution doc"
 msgid "Some numbers are missing: {missing}"
 msgstr "Some numbers are missing: {missing}"
 
-#: src/features/session-composer.tsx:339
+#: src/features/session-composer.tsx:338
 #: src/features/session-detail-parts.tsx:119
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "Someone just used the desk; sending in {retryIn}s…"
@@ -5534,12 +5538,20 @@ msgid "Start"
 msgstr "Start"
 
 #: src/features/console-keys.tsx:73
-msgid "Start /new in the current agent"
-msgstr "Start /new in the current agent"
+#~ msgid "Start /new in the current agent"
+#~ msgstr "Start /new in the current agent"
+
+#: src/features/console-keys.tsx:73
+msgid "Start /new in the current agent (also in the composer)"
+msgstr "Start /new in the current agent (also in the composer)"
 
 #: src/features/session-restart.tsx:98
-msgid "Start /new in the current agent (Ctrl+N)"
-msgstr "Start /new in the current agent (Ctrl+N)"
+msgid "Start /new in the current agent (Alt+N)"
+msgstr "Start /new in the current agent (Alt+N)"
+
+#: src/features/session-restart.tsx:98
+#~ msgid "Start /new in the current agent (Ctrl+N)"
+#~ msgstr "Start /new in the current agent (Ctrl+N)"
 
 #: src/features/console-keys.tsx:77
 #~ msgid "Start a blank agent process in this pane"
@@ -6336,7 +6348,7 @@ msgstr "Turn interrupted"
 msgid "Turn message into ticket"
 msgstr "Turn message into ticket"
 
-#: src/features/session-composer.tsx:235
+#: src/features/session-composer.tsx:234
 msgid "Turn off: send immediately"
 msgstr "Turn off: send immediately"
 
@@ -6564,7 +6576,7 @@ msgstr "VS Code window focused"
 msgid "vscode-links is not installed on the host."
 msgstr "vscode-links is not installed on the host."
 
-#: src/features/session-composer.tsx:244
+#: src/features/session-composer.tsx:243
 #: src/features/session-delivery-options.tsx:30
 #: src/features/session-delivery-options.tsx:72
 msgid "Wait for my confirmation"
