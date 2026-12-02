@@ -82,12 +82,12 @@ func decodeOTLPLogs(data []byte, contentType string) ([]otelLogRecord, error) {
 // --- OTLP JSON ---
 
 type otlpJSONAnyValue struct {
-	StringValue *string           `json:"stringValue,omitempty"`
-	BoolValue   *bool             `json:"boolValue,omitempty"`
-	IntValue    json.RawMessage   `json:"intValue,omitempty"`
-	DoubleValue *float64          `json:"doubleValue,omitempty"`
-	ArrayValue  *otlpJSONArray    `json:"arrayValue,omitempty"`
-	KvlistValue *otlpJSONKvlist   `json:"kvlistValue,omitempty"`
+	StringValue *string         `json:"stringValue,omitempty"`
+	BoolValue   *bool           `json:"boolValue,omitempty"`
+	IntValue    json.RawMessage `json:"intValue,omitempty"`
+	DoubleValue *float64        `json:"doubleValue,omitempty"`
+	ArrayValue  *otlpJSONArray  `json:"arrayValue,omitempty"`
+	KvlistValue *otlpJSONKvlist `json:"kvlistValue,omitempty"`
 }
 
 type otlpJSONArray struct {

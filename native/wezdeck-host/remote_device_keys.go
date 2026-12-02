@@ -93,7 +93,7 @@ type deviceStore struct {
 const maxStoredInvites = 20
 
 var (
-	errPairingAlreadyBound = errors.New("pairing link already bound: run install-remote-relay.sh --pair on the host for a new link")
+	errPairingAlreadyBound  = errors.New("pairing link already bound: run install-remote-relay.sh --pair on the host for a new link")
 	errPairingInviteInvalid = errors.New("pairing link invalid or expired: run install-remote-relay.sh --pair on the host for a new link")
 )
 
@@ -172,12 +172,11 @@ func parsePublicKey(b64 string) (*ecdsa.PublicKey, []byte, error) {
 	if err != nil || len(raw) != 65 || raw[0] != 4 {
 		return nil, nil, errors.New("public key must be an uncompressed P-256 point")
 	}
-	x := new(big.Int).SetBytes(raw[1:33])
-	y := new(big.Int).SetBytes(raw[33:])
-	if !elliptic.P256().IsOnCurve(x, y) {
+	pub, err := ecdsa.ParseUncompressedPublicKey(elliptic.P256(), raw)
+	if err != nil {
 		return nil, nil, errors.New("public key is not on P-256")
 	}
-	return &ecdsa.PublicKey{Curve: elliptic.P256(), X: x, Y: y}, raw, nil
+	return pub, raw, nil
 }
 
 func inviteHash(raw string) string {

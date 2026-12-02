@@ -211,18 +211,6 @@ func paneHasAgentProcess(socket, pane string) bool {
 	return paneHasDescendant(socket, pane, func(comm string) bool { return agentCommands[comm] })
 }
 
-// paneHasLauncherProcess reports whether a pane is still booting a managed
-// agent through primary-pane-wrapper / agent-launcher / agent-resume (before
-// the agent binary execs). Keeps a fresh pending-* card alive during respawn.
-func paneHasLauncherProcess(e attentionEntry) bool {
-	if e.TmuxPane == "" {
-		return false
-	}
-	return paneDescendantArgs(e.TmuxSocket, e.TmuxPane, func(comm string) bool {
-		return comm == "bash" || comm == "sh"
-	}) != nil && paneHasLauncherArg(e.TmuxSocket, e.TmuxPane)
-}
-
 func paneHasLauncherProcessSnap(p tmuxPaneSnap) bool {
 	if p.pid <= 0 {
 		return false
@@ -230,18 +218,6 @@ func paneHasLauncherProcessSnap(p tmuxPaneSnap) bool {
 	return paneDescendantArgsFromPID(p.pid, func(comm string) bool {
 		return comm == "bash" || comm == "sh"
 	}) != nil && paneHasLauncherArgFromPID(p.pid)
-}
-
-func paneHasLauncherArg(socket, pane string) bool {
-	out, err := tmuxCmd(socket, "display-message", "-p", "-t", pane, "#{pane_pid}").Output()
-	if err != nil {
-		return false
-	}
-	root, err := strconv.Atoi(strings.TrimSpace(string(out)))
-	if err != nil || root <= 0 {
-		return false
-	}
-	return paneHasLauncherArgFromPID(root)
 }
 
 func paneHasLauncherArgFromPID(root int) bool {

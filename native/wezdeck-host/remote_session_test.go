@@ -69,7 +69,7 @@ func newDevice(t *testing.T) (*ecdsa.PrivateKey, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw := elliptic.Marshal(elliptic.P256(), key.X, key.Y) //nolint:staticcheck // uncompressed point, same as WebCrypto "raw"
+	raw := publicRaw(t, key)
 	return key, base64.RawURLEncoding.EncodeToString(raw)
 }
 

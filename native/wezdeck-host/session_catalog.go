@@ -9,7 +9,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -371,13 +370,4 @@ func catalogEntryValid(entry catalogEntry) error {
 		return fmt.Errorf("unsupported agent %q", entry.Agent)
 	}
 	return nil
-}
-
-func sortedCatalogEntries(entries map[string]catalogEntry) []catalogEntry {
-	out := make([]catalogEntry, 0, len(entries))
-	for _, entry := range entries {
-		out = append(out, entry)
-	}
-	sort.Slice(out, func(i, j int) bool { return out[i].At > out[j].At })
-	return out
 }

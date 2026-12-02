@@ -113,8 +113,8 @@ func TestPendingPermissionFullWriteEditMcpAndCap(t *testing.T) {
 
 	// 2. Unknown / MCP tool pretty-prints full structured JSON args.
 	mcpArgs, _ := json.Marshal(map[string]any{
-		"cluster": "prod-hk",
-		"service": "wezdeck-web",
+		"cluster":  "prod-hk",
+		"service":  "wezdeck-web",
 		"replicas": 3,
 	})
 	trMcp := &transcript{format: "agy", tools: map[string]int{}}

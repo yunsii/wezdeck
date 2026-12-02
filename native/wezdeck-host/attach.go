@@ -47,15 +47,3 @@ func dial(path string) (net.Conn, error) {
 	}
 	return nil, last
 }
-
-func copyFrames(dst io.Writer, src io.Reader) {
-	for {
-		body, err := readFrame(src)
-		if err != nil {
-			return
-		}
-		if err := writeFrame(dst, body); err != nil {
-			return
-		}
-	}
-}

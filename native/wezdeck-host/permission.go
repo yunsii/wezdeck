@@ -28,10 +28,10 @@ type permissionOption struct {
 
 type pendingCall struct {
 	Tool      string             `json:"tool"`
-	Text      string             `json:"text"`                // "<tool> <target>" (compat)
-	Summary   string             `json:"summary,omitempty"`   // full human summary / target (wraps in UI)
-	Flags     []string           `json:"flags,omitempty"`     // e.g. bypass-sandbox, daemon, background
-	Body      string             `json:"body,omitempty"`      // full command / diff / file / JSON args
+	Text      string             `json:"text"`              // "<tool> <target>" (compat)
+	Summary   string             `json:"summary,omitempty"` // full human summary / target (wraps in UI)
+	Flags     []string           `json:"flags,omitempty"`   // e.g. bypass-sandbox, daemon, background
+	Body      string             `json:"body,omitempty"`    // full command / diff / file / JSON args
 	File      string             `json:"file,omitempty"`
 	Plan      bool               `json:"plan,omitempty"`      // ExitPlanMode: the body is the plan
 	Truncated bool               `json:"truncated,omitempty"` // true only when body exceeded permissionBodyCap

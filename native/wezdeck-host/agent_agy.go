@@ -44,7 +44,7 @@ var agyToolKinds = map[string]string{
 	"write_file": toolKindWrite, "write_to_file": toolKindWrite,
 	"edit_file": toolKindEdit, "replace_file_content": toolKindEdit,
 	"multi_replace_file_content": toolKindEdit,
-	"grep_search": toolKindSearch, "find_by_name": toolKindSearch, "list_dir": toolKindSearch,
+	"grep_search":                toolKindSearch, "find_by_name": toolKindSearch, "list_dir": toolKindSearch,
 	"search_web": toolKindWeb, "read_url_content": toolKindWeb,
 	"invoke_subagent": toolKindTask, "define_subagent": toolKindTask,
 	"manage_subagents": toolKindTask, "send_message": toolKindTask,
@@ -54,10 +54,10 @@ var agyToolKinds = map[string]string{
 }
 
 var (
-	agyUserRequestRe  = regexp.MustCompile(`(?s)<USER_REQUEST>\s*(.*?)\s*</USER_REQUEST>`)
-	agySettingsRe     = regexp.MustCompile(`(?s)<USER_SETTINGS_CHANGE>\s*(.*?)\s*</USER_SETTINGS_CHANGE>`)
-	agyMetaBlocksRe   = regexp.MustCompile(`(?s)<(?:ADDITIONAL_METADATA|USER_SETTINGS_CHANGE|SYSTEM_MESSAGE|MEMORY)>.*?</(?:ADDITIONAL_METADATA|USER_SETTINGS_CHANGE|SYSTEM_MESSAGE|MEMORY)>`)
-	agyModeChangeRe   = regexp.MustCompile("(?i)`(?:Agent Mode|Execution Mode|Permission Mode|Mode)`\\s+from\\s+.+?\\s+to\\s+([^.\\n]+)")
+	agyUserRequestRe = regexp.MustCompile(`(?s)<USER_REQUEST>\s*(.*?)\s*</USER_REQUEST>`)
+	agySettingsRe    = regexp.MustCompile(`(?s)<USER_SETTINGS_CHANGE>\s*(.*?)\s*</USER_SETTINGS_CHANGE>`)
+	agyMetaBlocksRe  = regexp.MustCompile(`(?s)<(?:ADDITIONAL_METADATA|USER_SETTINGS_CHANGE|SYSTEM_MESSAGE|MEMORY)>.*?</(?:ADDITIONAL_METADATA|USER_SETTINGS_CHANGE|SYSTEM_MESSAGE|MEMORY)>`)
+	agyModeChangeRe  = regexp.MustCompile("(?i)`(?:Agent Mode|Execution Mode|Permission Mode|Mode)`\\s+from\\s+.+?\\s+to\\s+([^.\\n]+)")
 )
 
 // unwrapAgyUserInput extracts the human prompt from Agy's <USER_REQUEST> wrapper

@@ -262,18 +262,3 @@ func gitConfig(repo, key string) string {
 	out, _ := exec.CommandContext(ctx, "git", "-C", repo, "config", "--get", key).Output()
 	return strings.TrimSpace(string(out))
 }
-
-// idleSlot: the slot of `direction` to reuse — idle, most recently visited.
-func idleSlot(dirs []workstationDirection, direction string) (workstationSlot, bool) {
-	for _, d := range dirs {
-		if d.Name != direction {
-			continue
-		}
-		for _, s := range d.Slots { // sorted by visit
-			if s.State == "idle" {
-				return s, true
-			}
-		}
-	}
-	return workstationSlot{}, false
-}

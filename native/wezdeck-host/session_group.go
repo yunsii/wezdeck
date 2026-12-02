@@ -152,11 +152,6 @@ func releaseSessionWorktree(tree string) {
 	newJobsMu.Unlock()
 }
 
-func runGroupedSession(jobID, anchorID string, anchor attentionEntry, repo, tree, agent, prompt, groupName string) error {
-	var tel newSessionTelemetry
-	return runGroupedSessionWithTelemetry(jobID, anchorID, anchor, repo, tree, agent, prompt, groupName, false, &tel)
-}
-
 func runGroupedSessionWithTelemetry(jobID, anchorID string, anchor attentionEntry, repo, tree, agent, prompt, groupName string, debugUnavailable bool, tel *newSessionTelemetry) error {
 	current, _, checkout, err := sessionGroupTarget(anchorID)
 	if err != nil || checkout != tree || current.TmuxPane != anchor.TmuxPane || current.TmuxSocket != anchor.TmuxSocket {

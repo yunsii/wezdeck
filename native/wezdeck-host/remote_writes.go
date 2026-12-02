@@ -315,13 +315,6 @@ func pasteToPane(socket, pane, text string) error {
 	return nil
 }
 
-func socketArgs(e attentionEntry) []string {
-	if e.TmuxSocket == "" {
-		return nil
-	}
-	return []string{"-S", e.TmuxSocket}
-}
-
 // Keys a phone may press: dialog digits (Grok has up to nine, plus Space to
 // toggle options beyond those shortcuts), nav, interrupt (C-c — Grok and many
 // TUIs only stop on Ctrl+C), Claude Code's C-b (move the running command to

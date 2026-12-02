@@ -24,12 +24,23 @@ type testDevice struct {
 	id  string
 }
 
+// publicRaw is the uncompressed P-256 point, the form WebCrypto exports as
+// "raw" and the page sends as its device key.
+func publicRaw(t *testing.T, key *ecdsa.PrivateKey) []byte {
+	t.Helper()
+	raw, err := key.PublicKey.Bytes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return raw
+}
+
 func newTestDevice(t *testing.T) testDevice {
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw := elliptic.Marshal(elliptic.P256(), key.X, key.Y) //nolint:staticcheck // the page sends this exact form
+	raw := publicRaw(t, key)
 	return testDevice{key: key, pub: base64.RawURLEncoding.EncodeToString(raw), id: deviceID(raw)}
 }
 

@@ -613,19 +613,6 @@ func paneAttentionIDs(socket, pane string) map[string]bool {
 	return out
 }
 
-func waitNewSessionID(socket, pane string, before map[string]bool, limit time.Duration) string {
-	deadline := time.Now().Add(limit)
-	for time.Now().Before(deadline) {
-		for id := range paneAttentionIDs(socket, pane) {
-			if !before[id] {
-				return id
-			}
-		}
-		time.Sleep(300 * time.Millisecond)
-	}
-	return ""
-}
-
 // directionSlug: the direction a typed name stands for, as the host names
 // it (open-task-window → wt_workstation_plan; web workstationSlug).
 func directionSlug(name string) string {
@@ -774,11 +761,6 @@ func runNewSession(id, mode, repo, name, description, prompt, agent, reuse strin
 		id, mode, agent, reuse != "", tel.Pane, tel.Command, tel.SessionID,
 		worktreePath, branchName, tel.WorktreeMS, tel.ReadyMS, tel.ReadyReason, tel.BannerSeen,
 		tel.TrustMS, tel.PasteMS, tel.WaitIDMS, tel.Nudges, tel.TotalMS)
-}
-
-func sendNewSessionPrompt(ctx context.Context, id, socket, target, prompt string, afterSend func() string) error {
-	var tel newSessionTelemetry
-	return sendNewSessionPromptWithTelemetry(ctx, id, socket, target, prompt, afterSend, &tel)
 }
 
 func sendNewSessionPromptWithTelemetry(ctx context.Context, id, socket, target, prompt string, afterSend func() string, tel *newSessionTelemetry) error {

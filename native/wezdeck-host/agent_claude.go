@@ -166,13 +166,13 @@ func claudeAPIErrorText(isAPIError bool, model, contentText string) string {
 
 func (t *transcript) feedLine(raw []byte) {
 	var line struct {
-		Type             string          `json:"type"`
-		Subtype          string          `json:"subtype"`
-		Timestamp        string          `json:"timestamp"`
-		Content          json.RawMessage `json:"content"` // system lines (local_command)
-		IsMeta           bool            `json:"isMeta"`
-		IsCompactSummary bool            `json:"isCompactSummary"`
-		IsAPIErrorMessage bool           `json:"isApiErrorMessage"`
+		Type              string          `json:"type"`
+		Subtype           string          `json:"subtype"`
+		Timestamp         string          `json:"timestamp"`
+		Content           json.RawMessage `json:"content"` // system lines (local_command)
+		IsMeta            bool            `json:"isMeta"`
+		IsCompactSummary  bool            `json:"isCompactSummary"`
+		IsAPIErrorMessage bool            `json:"isApiErrorMessage"`
 		// on each user line: auto | plan | bypassPermissions | default …
 		PermissionMode  string `json:"permissionMode"`
 		CompactMetadata struct {
