@@ -17,6 +17,7 @@ import { Checkbox } from '#/components/ui/checkbox'
 import { Input } from '#/components/ui/input'
 import { Select } from '#/components/ui/select'
 import { Sheet } from '#/components/ui/sheet'
+import { useBackLayer } from '#/lib/back-layer'
 import { MAX_IMAGES } from './composer-images'
 import type { MessagePayload } from './composer-images'
 import { MessageComposer } from './message-composer'
@@ -212,6 +213,17 @@ export function QuickTicketForm({
     onSubmitted,
     onCreated,
   })
+  const backToEdit = () => {
+    if (!preview) return
+    draft.replacePayload({
+      text: preview.originalText,
+      attachments: preview.attachments,
+    })
+    setPreview(null)
+  }
+  // the preview is a step inside the sheet: the system back returns to the
+  // edit view before it closes the sheet (lib/back-layer.ts)
+  useBackLayer(Boolean(preview), backToEdit)
 
   if (preview) {
     return (
@@ -231,13 +243,7 @@ export function QuickTicketForm({
         }}
         onRunChange={setRun}
         onManagerChange={setWithManager}
-        onBack={() => {
-          draft.replacePayload({
-            text: preview.originalText,
-            attachments: preview.attachments,
-          })
-          setPreview(null)
-        }}
+        onBack={backToEdit}
         onConfirm={() =>
           void submitStructured(
             {

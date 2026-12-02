@@ -3,6 +3,7 @@ import { useLingui } from '@lingui/react/macro'
 import { ArrowLeft, X } from 'lucide-react'
 
 import { Button } from './button'
+import { useBackLayer } from '#/lib/back-layer'
 import { cn } from '#/lib/utils'
 
 /**
@@ -44,6 +45,9 @@ export function Sheet({
   children: React.ReactNode
 }) {
   const { t } = useLingui()
+  // the system back closes it (or steps back through onBack) instead of
+  // leaving the page under it (lib/back-layer.ts)
+  useBackLayer(open, () => onOpenChange(false), onBack)
   return (
     <Drawer.Root
       open={open}

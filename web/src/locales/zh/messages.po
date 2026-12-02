@@ -410,7 +410,7 @@ msgstr "当前生效 CLI"
 msgid "Active session median"
 msgstr "活跃会话时长中位数"
 
-#: src/features/image-viewer.tsx:152
+#: src/features/image-viewer.tsx:134
 msgid "Actual size"
 msgstr "原尺寸"
 
@@ -464,7 +464,7 @@ msgstr "用于生成标题的本地智能体 CLI"
 msgid "Agent concurrency peak"
 msgstr "智能体并发峰值"
 
-#: src/features/console-me.tsx:246
+#: src/features/console-me.tsx:247
 msgid "Agent defaults"
 msgstr "智能体默认值"
 
@@ -500,8 +500,8 @@ msgstr "智能体轮次"
 msgid "Agent unavailable"
 msgstr "Agent 不可用"
 
-#: src/features/console-me.tsx:64
-#: src/features/me-agents.tsx:248
+#: src/features/console-me.tsx:65
+#: src/features/me-agents.tsx:246
 msgid "Agents"
 msgstr "智能体"
 
@@ -517,11 +517,11 @@ msgstr "AI 草稿预览"
 msgid "AI is structuring the title and assumptions in the background…"
 msgstr "AI 正在后台整理标题与前提假设…"
 
-#: src/features/ticket-quick-form.tsx:143
+#: src/features/ticket-quick-form.tsx:144
 msgid "AI preview"
 msgstr "AI 预览"
 
-#: src/features/ticket-quick-form.tsx:78
+#: src/features/ticket-quick-form.tsx:79
 msgid "AI preview & run"
 msgstr "AI 预览并执行"
 
@@ -650,12 +650,12 @@ msgstr "API 错误"
 msgid "API Key · {masked}"
 msgstr "API Key · {masked}"
 
-#: src/features/console-me.tsx:62
+#: src/features/console-me.tsx:63
 #: src/features/me-app.tsx:36
 msgid "App"
 msgstr "应用"
 
-#: src/features/console-me.tsx:61
+#: src/features/console-me.tsx:62
 msgid "Appearance"
 msgstr "外观"
 
@@ -787,8 +787,8 @@ msgstr "对前提提出了质疑"
 
 #: src/features/session-new-composer.tsx:144
 #: src/features/session-new-composer.tsx:145
-#: src/features/ticket-quick-form.tsx:89
 #: src/features/ticket-quick-form.tsx:90
+#: src/features/ticket-quick-form.tsx:91
 msgid "Attach images"
 msgstr "添加图片"
 
@@ -801,9 +801,9 @@ msgstr "已附带截图（随工单永久保存）"
 msgid "Attachments"
 msgstr "附件"
 
-#: src/features/console-me.tsx:191
+#: src/features/console-me.tsx:192
 #: src/features/me-agent-detail.tsx:268
-#: src/features/me-agents.tsx:46
+#: src/features/me-agents.tsx:49
 #: src/features/me-autotitle.tsx:165
 #: src/features/me-autotitle.tsx:372
 #: src/features/session-statusbar.tsx:93
@@ -840,11 +840,11 @@ msgstr "Auto mode 服务端"
 msgid "Auto off"
 msgstr "未开 Auto"
 
-#: src/features/console-me.tsx:197
+#: src/features/console-me.tsx:198
 msgid "Auto sends on desktop and tablet keyboards, and breaks lines on phones. Shift+Enter always breaks lines; Ctrl/⌘+Enter always sends."
 msgstr "自动模式下，桌面与平板外接键盘按回车发送、手机端回车换行。Shift+Enter 始终换行，Ctrl/⌘+Enter 始终发送。"
 
-#: src/features/console-me.tsx:66
+#: src/features/console-me.tsx:67
 msgid "Auto titles"
 msgstr "自动标题"
 
@@ -893,10 +893,10 @@ msgstr "剩余"
 msgid "Available on this computer only"
 msgstr "仅可在本机打开终端"
 
-#: src/components/ui/sheet.tsx:124
+#: src/components/ui/sheet.tsx:128
 #: src/features/console-collab.tsx:299
 #: src/features/console-host.tsx:96
-#: src/features/console-me.tsx:421
+#: src/features/console-me.tsx:425
 #: src/features/public-header.tsx:50
 #: src/features/session-worktree-manager.tsx:460
 #: src/features/ticket-header.tsx:84
@@ -904,8 +904,8 @@ msgid "Back"
 msgstr "返回"
 
 #: src/features/me-agents.tsx:286
-msgid "Back to agents"
-msgstr "返回智能体列表"
+#~ msgid "Back to agents"
+#~ msgstr "返回智能体列表"
 
 #: src/features/ticket-quick-manual.tsx:70
 msgid "Back to edit"
@@ -941,7 +941,7 @@ msgstr "后台任务"
 msgid "Backing up VHDX"
 msgstr "备份 VHDX"
 
-#: src/features/console-me.tsx:175
+#: src/features/console-me.tsx:176
 msgid "Bar"
 msgstr "细线"
 
@@ -965,11 +965,11 @@ msgstr "二进制文件已变更"
 msgid "Blank switch"
 msgstr "空白切换"
 
-#: src/features/console-me.tsx:176
+#: src/features/console-me.tsx:177
 msgid "Block"
 msgstr "方块"
 
-#: src/features/console-me.tsx:181
+#: src/features/console-me.tsx:182
 msgid "Block and underscore need Chrome 144 or later; other browsers keep the bar."
 msgstr "方块和下划线需要 Chrome 144 及以上；其他浏览器仍显示细线。"
 
@@ -1241,7 +1241,7 @@ msgid "Clearing…"
 msgstr "处理中…"
 
 #: src/features/me-agent-detail.tsx:214
-#: src/features/me-agents.tsx:44
+#: src/features/me-agents.tsx:47
 msgid "CLI default"
 msgstr "CLI 默认模型"
 
@@ -1249,8 +1249,8 @@ msgstr "CLI 默认模型"
 msgid "CLI selects automatically"
 msgstr "由 CLI 自动选择"
 
-#: src/components/ui/sheet.tsx:149
-#: src/features/image-viewer.tsx:169
+#: src/components/ui/sheet.tsx:153
+#: src/features/image-viewer.tsx:151
 #: src/features/ticket-pipeline.tsx:93
 msgid "Close"
 msgstr "关闭"
@@ -1324,7 +1324,7 @@ msgstr "协作工单"
 msgid "Collapse child tickets"
 msgstr "折叠子工单"
 
-#: src/features/composer-expansion.tsx:77
+#: src/features/composer-expansion.tsx:54
 msgid "Collapse message editor"
 msgstr "收起编辑器"
 
@@ -1477,7 +1477,7 @@ msgstr "已连接"
 msgid "Connecting…"
 msgstr "连接中…"
 
-#: src/features/console-me.tsx:57
+#: src/features/console-me.tsx:58
 msgid "Connection"
 msgstr "连接"
 
@@ -1714,7 +1714,7 @@ msgstr "无法复制到剪贴板"
 msgid "Could not create it: {reason}"
 msgstr "创建失败：{reason}"
 
-#: src/features/me-agents.tsx:175
+#: src/features/me-agents.tsx:173
 msgid "Could not read agent profiles."
 msgstr "无法读取智能体配置。"
 
@@ -1762,7 +1762,7 @@ msgstr "顺序没能保存"
 msgid "Could not save the permission mode"
 msgstr "权限模式没有保存成功"
 
-#: src/features/me-agents.tsx:201
+#: src/features/me-agents.tsx:199
 msgid "Could not save the system default"
 msgstr "系统默认没有保存成功"
 
@@ -1796,7 +1796,7 @@ msgstr "创建并后台执行"
 msgid "Create session"
 msgstr "创建会话"
 
-#: src/features/ticket-quick-form.tsx:78
+#: src/features/ticket-quick-form.tsx:79
 #: src/features/ticket-quick-manual.tsx:314
 msgid "Create ticket"
 msgstr "创建工单"
@@ -1886,8 +1886,8 @@ msgstr "常驻后台"
 msgid "Daily limit"
 msgstr "每日额度"
 
-#: src/features/console-me.tsx:163
-#: src/features/console-me.tsx:228
+#: src/features/console-me.tsx:164
+#: src/features/console-me.tsx:229
 #: src/features/console-shared.tsx:394
 msgid "Dark"
 msgstr "深色"
@@ -1900,7 +1900,7 @@ msgstr "数据截至 {time}"
 msgid "Decision"
 msgstr "决定"
 
-#: src/features/me-agents.tsx:96
+#: src/features/me-agents.tsx:99
 msgid "Default"
 msgstr "默认"
 
@@ -1975,11 +1975,11 @@ msgstr "拒绝"
 msgid "Depends on"
 msgstr "依赖"
 
-#: src/features/ticket-quick-form.tsx:75
+#: src/features/ticket-quick-form.tsx:76
 msgid "Describe the issue or paste screenshots (AI structures in background)…"
 msgstr "描述问题或粘贴截图（AI 后台整理为工单）…"
 
-#: src/features/ticket-quick-form.tsx:76
+#: src/features/ticket-quick-form.tsx:77
 msgid "Describe what you saw, paste screenshots, or drop notes — AI will structure it into a ticket…"
 msgstr "描述现象、粘贴截图或随手记录，AI 会整理为结构化工单…"
 
@@ -2006,7 +2006,7 @@ msgstr "开发"
 msgid "Development habit report"
 msgstr "开发习惯报告"
 
-#: src/features/console-me.tsx:67
+#: src/features/console-me.tsx:68
 #: src/features/me-habits.tsx:117
 msgid "Development habits"
 msgstr "开发习惯"
@@ -2019,13 +2019,13 @@ msgstr "暂无法查看开发习惯。"
 msgid "Device"
 msgstr "设备"
 
-#: src/features/console-me.tsx:58
+#: src/features/console-me.tsx:59
 msgid "Device access"
 msgstr "设备授权"
 
 #: src/features/console-diagnostics.tsx:201
 #: src/features/console-diagnostics.tsx:226
-#: src/features/console-me.tsx:358
+#: src/features/console-me.tsx:359
 #: src/features/console-shell.tsx:118
 msgid "Diagnostics"
 msgstr "诊断"
@@ -2069,8 +2069,8 @@ msgid "Disable this agent"
 msgstr "停用此 Agent"
 
 #: src/features/me-agent-detail.tsx:390
-#: src/features/me-agents.tsx:37
-#: src/features/me-agents.tsx:224
+#: src/features/me-agents.tsx:40
+#: src/features/me-agents.tsx:222
 #: src/features/me-autotitle.tsx:432
 #: src/features/me-repositories.tsx:40
 msgid "Disabled"
@@ -2192,11 +2192,11 @@ msgstr "开启推送通知"
 msgid "Enable timer"
 msgstr "启用定时器"
 
-#: src/features/console-me.tsx:218
+#: src/features/console-me.tsx:219
 msgid "Enabled"
 msgstr "已启用"
 
-#: src/features/console-me.tsx:217
+#: src/features/console-me.tsx:218
 msgid "Enabled on this computer"
 msgstr "本机，已启用"
 
@@ -2235,8 +2235,8 @@ msgstr "端点"
 msgid "Enter"
 msgstr "回车"
 
-#: src/features/console-me.tsx:185
-#: src/features/console-me.tsx:187
+#: src/features/console-me.tsx:186
+#: src/features/console-me.tsx:188
 msgid "Enter key"
 msgstr "回车键"
 
@@ -2435,7 +2435,7 @@ msgstr "第一轮"
 msgid "Fit"
 msgstr "适应宽度"
 
-#: src/features/image-viewer.tsx:152
+#: src/features/image-viewer.tsx:134
 msgid "Fit to screen"
 msgstr "适应屏幕"
 
@@ -2507,7 +2507,7 @@ msgid "from the Web"
 msgstr "网页发起"
 
 #: src/features/me-agent-detail.tsx:269
-#: src/features/me-agents.tsx:46
+#: src/features/me-agents.tsx:49
 #: src/features/session-statusbar.tsx:99
 msgid "Full access"
 msgstr "完全访问"
@@ -2686,7 +2686,7 @@ msgstr "主机状态"
 msgid "Host unreachable right now"
 msgstr "暂时连不上主机"
 
-#: src/features/console-me.tsx:111
+#: src/features/console-me.tsx:112
 msgid "Host up since"
 msgstr "主机上线于"
 
@@ -2698,7 +2698,7 @@ msgstr "主机上线于"
 msgid "Host volume used"
 msgstr "宿主卷已用"
 
-#: src/features/console-me.tsx:335
+#: src/features/console-me.tsx:336
 #: src/features/landing-page.tsx:70
 #: src/features/landing-page.tsx:154
 #: src/features/public-header.tsx:87
@@ -2728,7 +2728,7 @@ msgstr "空闲"
 msgid "Image"
 msgstr "图片"
 
-#: src/features/image-viewer.tsx:118
+#: src/features/image-viewer.tsx:100
 msgid "Image preview"
 msgstr "图片预览"
 
@@ -2774,7 +2774,7 @@ msgstr "仍在使用"
 msgid "Inbox"
 msgstr "收件箱"
 
-#: src/features/ticket-quick-form.tsx:119
+#: src/features/ticket-quick-form.tsx:120
 msgid "Include session context"
 msgstr "附带当前会话上下文"
 
@@ -2843,7 +2843,7 @@ msgstr "集成验收未通过"
 msgid "Integration verification passed and awaits delivery confirmation."
 msgstr "集成验证已通过，等待确认交付。"
 
-#: src/features/console-me.tsx:63
+#: src/features/console-me.tsx:64
 msgid "Interaction debugging"
 msgstr "交互调试"
 
@@ -2921,8 +2921,8 @@ msgstr "局域网"
 msgid "Lands on {where}; nothing is pushed and no MR is opened"
 msgstr "改动落在 {where}；不推送、不提 MR"
 
-#: src/features/console-me.tsx:136
-#: src/features/console-me.tsx:138
+#: src/features/console-me.tsx:137
+#: src/features/console-me.tsx:139
 #: src/features/console-shared.tsx:412
 #: src/features/console-shared.tsx:414
 msgid "Language"
@@ -2949,7 +2949,7 @@ msgstr "最近 14 天"
 msgid "Last call failed"
 msgstr "最近一次调用失败"
 
-#: src/features/console-me.tsx:118
+#: src/features/console-me.tsx:119
 msgid "Last direct attempt"
 msgstr "上次直连"
 
@@ -3025,8 +3025,8 @@ msgstr "级别"
 msgid "Level with upstream."
 msgstr "与上游一致。"
 
-#: src/features/console-me.tsx:162
-#: src/features/console-me.tsx:228
+#: src/features/console-me.tsx:163
+#: src/features/console-me.tsx:229
 #: src/features/console-shared.tsx:393
 msgid "Light"
 msgstr "浅色"
@@ -3089,7 +3089,7 @@ msgstr "加载变更中…"
 msgid "Loading input activity…"
 msgstr "正在加载输入活动…"
 
-#: src/features/image-viewer.tsx:144
+#: src/features/image-viewer.tsx:126
 msgid "Loading original…"
 msgstr "正在加载原图…"
 
@@ -3119,7 +3119,7 @@ msgstr "正在加载 WSL 任务…"
 #: src/features/console-usage.tsx:106
 #: src/features/host-file-body.tsx:43
 #: src/features/me-agent-detail.tsx:412
-#: src/features/me-agents.tsx:242
+#: src/features/me-agents.tsx:240
 #: src/features/me-autotitle.tsx:366
 #: src/features/me-repositories.tsx:252
 #: src/features/repo-links.tsx:149
@@ -3166,7 +3166,7 @@ msgstr "登录"
 msgid "Long turn completed"
 msgstr "长任务完成"
 
-#: src/features/me-agents.tsx:207
+#: src/features/me-agents.tsx:205
 msgid "Machine setting"
 msgstr "机器配置"
 
@@ -3233,7 +3233,7 @@ msgstr "手动"
 msgid "Manual /rename"
 msgstr "手动 /rename"
 
-#: src/features/ticket-quick-form.tsx:286
+#: src/features/ticket-quick-form.tsx:292
 msgid "Manual fields"
 msgstr "手动填写"
 
@@ -3328,7 +3328,7 @@ msgstr "最小时长阈值"
 msgid "Mobile"
 msgstr "手机"
 
-#: src/features/console-me.tsx:81
+#: src/features/console-me.tsx:82
 msgid "Mode"
 msgstr "模式"
 
@@ -3497,7 +3497,7 @@ msgstr "新建 shell 窗口"
 
 #: src/features/console-keys.tsx:109
 #: src/features/ticket-new.tsx:64
-#: src/features/ticket-quick-form.tsx:380
+#: src/features/ticket-quick-form.tsx:386
 msgid "New ticket"
 msgstr "新工单"
 
@@ -3513,7 +3513,7 @@ msgstr "有新版本"
 msgid "New version ready, reload to use it"
 msgstr "新版本已就绪，刷新后生效"
 
-#: src/features/console-me.tsx:192
+#: src/features/console-me.tsx:193
 msgid "Newline"
 msgstr "换行"
 
@@ -3542,7 +3542,7 @@ msgstr "下一张 / 上一张工单"
 msgid "Next finished session"
 msgstr "下一个已完成的会话"
 
-#: src/features/image-viewer.tsx:191
+#: src/features/image-viewer.tsx:173
 msgid "Next image"
 msgstr "下一张"
 
@@ -3715,7 +3715,7 @@ msgstr "没有带此标签的会话。"
 msgid "No submitted input activity in this period."
 msgstr "本时段暂无已发送的输入活动。"
 
-#: src/features/ticket-quick-form.tsx:293
+#: src/features/ticket-quick-form.tsx:299
 msgid "No target repositories configured in ~/.agent/tickets/config.yml."
 msgstr "~/.agent/tickets/config.yml 尚未配置目标仓库。"
 
@@ -3764,7 +3764,7 @@ msgstr "降噪策略"
 #: src/features/me-agent-detail.tsx:80
 #: src/features/me-agent-detail.tsx:222
 #: src/features/me-agent-detail.tsx:393
-#: src/features/me-agents.tsx:39
+#: src/features/me-agents.tsx:42
 #: src/features/session-new-panels.tsx:102
 msgid "Not configured"
 msgstr "未配置"
@@ -3801,7 +3801,7 @@ msgstr "未安装"
 msgid "Not on this Runtime"
 msgstr "当前 Runtime 还没有这条通道"
 
-#: src/features/console-me.tsx:274
+#: src/features/console-me.tsx:275
 msgid "Not paired"
 msgstr "未配对"
 
@@ -3865,7 +3865,7 @@ msgstr "现在没有需要你处理的。"
 msgid "Notification permission is blocked in browser settings. Re-enable notifications for this site to subscribe."
 msgstr "浏览器已拦截此站点的通知权限，请在浏览器设置中重新允许。"
 
-#: src/features/console-me.tsx:59
+#: src/features/console-me.tsx:60
 msgid "Notifications"
 msgstr "通知"
 
@@ -3905,7 +3905,7 @@ msgstr "观测到状态的日期"
 msgid "Observed VHDX reduction {observedGiB} GiB"
 msgstr "已观察到 VHDX 缩小 {observedGiB} GiB"
 
-#: src/features/console-me.tsx:222
+#: src/features/console-me.tsx:223
 #: src/features/host-schedule.tsx:170
 #: src/features/host-scheduled-tasks.tsx:123
 #: src/features/host-scheduled-tasks.tsx:182
@@ -4166,7 +4166,7 @@ msgstr "需先配对"
 msgid "Pair this device with your host first to enable remote push notifications."
 msgstr "请先与宿主机完成配对，再开启远程推送通知。"
 
-#: src/features/console-me.tsx:94
+#: src/features/console-me.tsx:95
 msgid "Pairing command"
 msgstr "配对命令"
 
@@ -4255,7 +4255,7 @@ msgstr "权限审批、提问等你回复与计划待确认。"
 msgid "Phase"
 msgstr "阶段"
 
-#: src/features/console-me.tsx:87
+#: src/features/console-me.tsx:88
 msgid "Phone or tablet"
 msgstr "手机或平板"
 
@@ -4319,7 +4319,7 @@ msgstr "预览{label}"
 msgid "Previous / next image"
 msgstr "上一张 / 下一张图片"
 
-#: src/features/image-viewer.tsx:180
+#: src/features/image-viewer.tsx:162
 msgid "Previous image"
 msgstr "上一张"
 
@@ -4399,7 +4399,7 @@ msgstr "待接手"
 msgid "Queued messages"
 msgstr "排队中的消息"
 
-#: src/features/ticket-quick-form.tsx:286
+#: src/features/ticket-quick-form.tsx:292
 msgid "Quick AI capture"
 msgstr "快速 AI 提单"
 
@@ -4412,7 +4412,7 @@ msgstr "快捷控制"
 msgid "Quick keys"
 msgstr "快捷键"
 
-#: src/features/ticket-quick-form.tsx:72
+#: src/features/ticket-quick-form.tsx:73
 msgid "Quick ticket description"
 msgstr "快速提单描述"
 
@@ -4516,7 +4516,7 @@ msgstr "恢复失败"
 msgid "Recycle worktree"
 msgstr "回收工作树"
 
-#: src/features/composer-expansion.tsx:97
+#: src/features/composer-expansion.tsx:74
 msgid "Redo"
 msgstr "重做"
 
@@ -4742,7 +4742,7 @@ msgstr "报告刷新时间超出预期。"
 msgid "Report view"
 msgstr "报告视图"
 
-#: src/features/console-me.tsx:65
+#: src/features/console-me.tsx:66
 msgid "Repositories"
 msgstr "仓库"
 
@@ -4803,7 +4803,7 @@ msgstr "申请授权"
 msgid "Request changes"
 msgstr "请修改"
 
-#: src/features/console-me.tsx:113
+#: src/features/console-me.tsx:114
 msgid "Requests (WebRTC / relay)"
 msgstr "请求数（WebRTC / 中转）"
 
@@ -5048,7 +5048,7 @@ msgstr "运行指标"
 
 #: src/features/host-scheduled-tasks.tsx:129
 #: src/features/host-scheduled-tasks.tsx:130
-#: src/features/ticket-quick-form.tsx:128
+#: src/features/ticket-quick-form.tsx:129
 msgid "Run now"
 msgstr "立即后台执行"
 
@@ -5060,7 +5060,7 @@ msgstr "启动运行"
 msgid "Run the copied command in Windows PowerShell"
 msgstr "在 Windows PowerShell 中运行复制的命令"
 
-#: src/features/console-me.tsx:90
+#: src/features/console-me.tsx:91
 msgid "Run this on the host, then open the link it prints on that device:"
 msgstr "在主机上运行下面的命令，再到那台设备上打开它生成的链接："
 
@@ -5328,7 +5328,7 @@ msgid "Select sample time"
 msgstr "选择采样时间"
 
 #: src/features/console-keys.tsx:96
-#: src/features/console-me.tsx:193
+#: src/features/console-me.tsx:194
 #: src/features/message-composer.tsx:457
 #: src/features/message-composer.tsx:459
 #: src/features/ticket-manager-panel.tsx:132
@@ -5529,9 +5529,9 @@ msgid "Sessions come over the remote link, and this device is not paired yet. On
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 
 #: src/features/console-diagnostics.tsx:224
-#: src/features/console-me.tsx:456
-#: src/features/console-me.tsx:460
-#: src/features/console-me.tsx:484
+#: src/features/console-me.tsx:464
+#: src/features/console-me.tsx:468
+#: src/features/console-me.tsx:492
 #: src/features/console-shell.tsx:125
 msgid "Settings"
 msgstr "我的"
@@ -5818,7 +5818,7 @@ msgstr "状态更新于"
 msgid "Structured by {provider}"
 msgstr "由 {provider} 整理"
 
-#: src/features/ticket-quick-form.tsx:143
+#: src/features/ticket-quick-form.tsx:144
 msgid "Structuring…"
 msgstr "整理中…"
 
@@ -5914,8 +5914,8 @@ msgstr "已同步"
 #~ msgid "Syncing · last synced {time}"
 #~ msgstr "正在同步 · 上次成功 {time}"
 
-#: src/features/console-me.tsx:161
-#: src/features/console-me.tsx:228
+#: src/features/console-me.tsx:162
+#: src/features/console-me.tsx:229
 #: src/features/console-shared.tsx:392
 msgid "System"
 msgstr "跟随系统"
@@ -5924,9 +5924,9 @@ msgstr "跟随系统"
 msgid "System and WSL disk, memory, swap, or sustained CPU load."
 msgstr "系统盘、WSL 磁盘、内存、交换空间或持续的 CPU 高负载。"
 
-#: src/features/console-me.tsx:239
+#: src/features/console-me.tsx:240
+#: src/features/me-agents.tsx:187
 #: src/features/me-agents.tsx:189
-#: src/features/me-agents.tsx:191
 #: src/features/me-repositories.tsx:94
 #: src/features/me-repositories.tsx:110
 #: src/features/me-repositories.tsx:209
@@ -6050,8 +6050,8 @@ msgstr "终端窗口"
 msgid "Test notification sent"
 msgstr "已发送测试通知"
 
-#: src/features/console-me.tsx:169
-#: src/features/console-me.tsx:171
+#: src/features/console-me.tsx:170
+#: src/features/console-me.tsx:172
 msgid "Text caret"
 msgstr "输入光标"
 
@@ -6163,8 +6163,8 @@ msgstr "无法检查工作树。归档会话并保留工作树。"
 msgid "The worktree could not be confirmed as delivered. Removing it keeps the branch and conversation transcript."
 msgstr "无法确认工作树已交付。移除后仍会保留分支和会话记录。"
 
-#: src/features/console-me.tsx:155
-#: src/features/console-me.tsx:157
+#: src/features/console-me.tsx:156
+#: src/features/console-me.tsx:158
 #: src/features/console-shared.tsx:385
 #: src/features/console-shared.tsx:387
 msgid "Theme"
@@ -6191,17 +6191,17 @@ msgstr "当前浏览器"
 msgid "This browser does not support Web Push notifications."
 msgstr "当前浏览器不支持 Web Push 通知。"
 
-#: src/features/console-me.tsx:272
+#: src/features/console-me.tsx:273
 #: src/features/console-shell.tsx:362
 #: src/features/me-input-metrics.tsx:123
 msgid "This computer"
 msgstr "本机"
 
-#: src/features/console-me.tsx:81
+#: src/features/console-me.tsx:82
 msgid "This computer (local Runtime)"
 msgstr "本机（本地运行时）"
 
-#: src/features/console-me.tsx:83
+#: src/features/console-me.tsx:84
 msgid "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
 msgstr "这台电脑直接通过本地 Runtime 读写会话和工单，不需要配对。"
 
@@ -6219,7 +6219,7 @@ msgstr "当前设备"
 msgid "This device is not approved yet (Settings › Device access)."
 msgstr "这台设备还没获批（我的 › 设备授权）。"
 
-#: src/features/console-me.tsx:105
+#: src/features/console-me.tsx:106
 msgid "This device is not paired. On the host run scripts/dev/install-remote-relay.sh --pair and scan the code."
 msgstr "这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair 后扫码。"
 
@@ -6340,11 +6340,11 @@ msgstr "工单已归档"
 msgid "Ticket closed"
 msgstr "工单已关闭"
 
-#: src/features/ticket-quick-form.tsx:396
+#: src/features/ticket-quick-form.tsx:402
 msgid "Ticket created"
 msgstr "已创建工单"
 
-#: src/features/ticket-quick-form.tsx:394
+#: src/features/ticket-quick-form.tsx:400
 msgid "Ticket created (AI structuring in background)"
 msgstr "已创建工单（AI 正在后台整理）"
 
@@ -6451,7 +6451,7 @@ msgstr "tmux 会话"
 msgid "tmux window"
 msgstr "tmux 窗口"
 
-#: src/features/ticket-quick-form.tsx:267
+#: src/features/ticket-quick-form.tsx:273
 #: src/features/ticket-quick-manual.tsx:243
 msgid "To"
 msgstr "目标仓库"
@@ -6593,11 +6593,11 @@ msgstr "暂时无法同步 · 上次成功 {time}"
 msgid "Unavailable"
 msgstr "不可用"
 
-#: src/features/me-agents.tsx:263
+#: src/features/me-agents.tsx:261
 msgid "Unavailable agents"
 msgstr "不可用智能体"
 
-#: src/features/me-agents.tsx:258
+#: src/features/me-agents.tsx:256
 msgid "Unavailable agents ({disabledCount})"
 msgstr "不可用智能体（{disabledCount}）"
 
@@ -6605,11 +6605,11 @@ msgstr "不可用智能体（{disabledCount}）"
 msgid "Unconfirmed ({unsettledCount})"
 msgstr "未确认 ({unsettledCount})"
 
-#: src/features/console-me.tsx:177
+#: src/features/console-me.tsx:178
 msgid "Underscore"
 msgstr "下划线"
 
-#: src/features/composer-expansion.tsx:87
+#: src/features/composer-expansion.tsx:64
 #: src/features/message-composer.tsx:208
 msgid "Undo"
 msgstr "撤销"
@@ -6691,7 +6691,7 @@ msgstr "正在上传 {step}/{total}…"
 msgid "Uptime"
 msgstr "运行时长"
 
-#: src/features/console-me.tsx:60
+#: src/features/console-me.tsx:61
 #: src/features/session-info.tsx:57
 msgid "Usage"
 msgstr "用量"
@@ -6800,7 +6800,7 @@ msgstr "等待类型"
 msgid "Waiting for approval or reply"
 msgstr "等待确认或回复"
 
-#: src/features/console-me.tsx:220
+#: src/features/console-me.tsx:221
 msgid "Waiting for the host"
 msgstr "等电脑确认"
 

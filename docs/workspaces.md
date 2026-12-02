@@ -142,7 +142,9 @@ the note when there is one. The row's right edge shows the remaining quota of
 the tightest window (`7d 剩 18%`, amber from 75 % used, red from 90 %),
 `额度受限` when the latest call failed on a limit, plan or balance error, else
 nothing. The detail repeats each window with its reset time, then model,
-permission mode and availability. j / k walk the list on a wide screen, `y`
+permission mode and availability. The open agent is the URL hash, so the
+system back returns from a phone detail to the list (no in-page back button;
+[`web-pwa.md`](web-pwa.md) "Back"). j / k walk the list on a wide screen, `y`
 copies the open agent's reference (the per-row `#` button is gone). Every
 setting is an optimistic write (`useProfileWrite`, `web-write` trace):
 shown at once, rolled back with a toast on failure; only Kimi's key write
@@ -157,7 +159,7 @@ every minute while the page is open:
 | `agy` | its statusLine quota buckets |
 | `claude_sub2api` | the gateway's `GET <ANTHROPIC_BASE_URL>/v1/usage` with the same key (sub2api's CC Switch endpoint): windows and remaining USD for a key with limits; a subscription-group key often answers only plan and today's spend. Cached 60 s in `~/.local/state/wezdeck/agent-quota/sub2api.json` (masked key only) |
 | every Claude-family profile | fallback: the newest transcript under its config root — when its latest turn ended on an API error (`You've hit your 5-hour limit`, `403 No active subscription`), that error and its time; hidden once a newer limits snapshot exists |
-| `claude_kimi`, `codex`, `grok` | none yet (Codex rollouts carry plan limits only with ChatGPT login) |
+| `claude_kimi`, `codex`, `grok` | no usage endpoint (Codex rollouts carry plan limits only with ChatGPT login); like a sub2api subscription key, they rely on the transcript-error fallback by choice — no retry, no probe call |
 
 ### Permission Profiles
 

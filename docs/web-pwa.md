@@ -249,10 +249,6 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   Use `SectionHeading` in scrolling groups; intervening `overflow: hidden` stops sticky. Session-list repository headings reuse its sticky layer (not `.section-cover`) while keeping their link and context-menu actions.
   A `ResizeObserver` publishes the phone toolbar's exact (fractional, not `offsetHeight`) height as `--session-list-head`; headings pin 1 px under it on phones and at the wide split's `top: 0`, each repository section pushing out the previous heading. Repository sections sit edge to edge, so the cover's 8 px reach painted over the previous section's last row (extra height on every heading but the first) and its `scroll-state(stuck)` jump, a frame or more late, flickered at each handoff (2026-12-01): they carry no cover. One hairline at the seam (iOS bar / section header): headings draw only a bottom border — a top one stacked under the head's line as a 2 px seam from the second repository on, so each handoff went 1 → 2 lines — and the 1 px tuck lets the head's line cover the rounding gap a 3.5× Android screen showed; the first heading also rests 1 px up (`-mt-px`, phone), else it rode the first pixel of each scroll and dropped back at the top. The glass head stays translucent, so a pushed-out heading still shows through it while it leaves (an opaque phone head was weighed and declined, 2026-12-01).
   Host headings have opaque fill and aligned text; the timer refresh row sticks with its heading.
-- Back (2026-11-23): every pushed page (a session, a 我的 group, a ticket)
-  backs out with `components/deck/back-button.tsx` — a bare ‹ on a 44 px
-  target, then the page name (or the session title); the ticket page had a
-  lone 「‹ 返回」 line of its own.
 - Scale (2026-11-23): six named sizes with their line heights in
   `web/src/styles/tokens.css` — `text-meta` 12 · `caption` 13 · `body` 15 ·
   `title` 17 · `heading` 20 · `display` 26 — replaced ~20 pixel sizes
@@ -318,13 +314,17 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   reset times, and the conversation info keeps the full usage details.
   The header height is
   `--session-head`, which the sticky prompt sits under.
-- Page back controls (`lib/go-back.ts` `useGoBack`) navigate to their declared
-  parent with `replace`: sessions → 会话; tickets → their list; 我的 → 我的.
-  Direct loads and sibling visits obey the same rule. Interaction debugging
-  clears its selected hash first. The full-width message editor owns one
-  history entry, so device Back closes it before leaving the session.
-  架构解析 from 我的 returns there; otherwise it returns to the public home.
-  `nav-parent` client traces record the source and target.
+- Back, one convention (2026-12-03): (1) list → detail is a route — 我的 ›
+  交互调试 / 智能体 keep the open item in the URL hash (`me-selection.ts`; a phone
+  pick pushes, a wide-split pick replaces), never an in-page 「返回 X」 button;
+  (2) every overlay — each `Sheet`, the image viewer, the full-width editor —
+  owns one same-URL history entry (`lib/back-layer.ts`, chain `__wdLayers`), so
+  device Back closes the top one and × / Esc pops its entry; (3) a step sheet
+  (`Sheet` `onBack`) steps back first. Popovers and menus stay Esc-only. Pushed
+  pages back out with `back-button.tsx` (‹ + page name), going to the declared
+  parent with `replace` (`lib/go-back.ts`): sessions → 会话, tickets → list,
+  我的 → 我的 (an open item first pops its pick); 架构解析 from 我的 returns
+  there. Traces: `nav-parent`, `back-layer`.
 - First-level pages (the bottom tabs; on a wide screen also the sidebar's
   工单动态 / 待处理 / 诊断 — on a phone those are pages pushed from a tab, and
   collapsing them dropped the tab page so back left the PWA,

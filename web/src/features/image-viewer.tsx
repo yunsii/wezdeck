@@ -16,6 +16,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { cn } from '#/lib/utils'
+import { useBackLayer } from '#/lib/back-layer'
 import { Button } from '#/components/ui/button'
 
 export type ViewerImage = {
@@ -73,27 +74,8 @@ export function ImageViewer({
     }
   }, [key, have, load])
 
-  // back closes the preview, not the page: open = one history entry (same
-  // URL); back pops it and closes; closing any other way pops it too
-  const closeRef = useRef(onClose)
-  closeRef.current = onClose
-  useEffect(() => {
-    window.history.pushState(
-      { ...(window.history.state as object | null), imageViewer: true },
-      '',
-    )
-    let popped = false
-    const onPop = () => {
-      popped = true
-      closeRef.current()
-    }
-    window.addEventListener('popstate', onPop)
-    return () => {
-      window.removeEventListener('popstate', onPop)
-      const state = window.history.state as { imageViewer?: boolean } | null
-      if (!popped && state?.imageViewer) window.history.back()
-    }
-  }, [])
+  // back closes the preview, not the page (lib/back-layer.ts)
+  useBackLayer(true, onClose)
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

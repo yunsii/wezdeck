@@ -1,9 +1,11 @@
 // 我的 › 智能体: the system default on top, then a split — each agent's
 // summary (name · 默认, model · permission, note, remaining quota) on the
-// left, its settings on the right (a pushed view on a phone). j / k walk the
-// list on a wide screen, y copies the open agent's reference (CopyKey).
+// left, its settings on the right. The open agent is the URL hash
+// (me-selection.ts): below the split it is a pushed view, so the system back
+// and the 我的 header's back return to the list. j / k walk the list on a
+// wide screen, y copies the open agent's reference (CopyKey).
 import { useLingui } from '@lingui/react/macro'
-import { ArrowLeft, ChevronRight } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 
 import { OverlayScroll } from '#/components/deck/overlay-scroll'
@@ -25,6 +27,7 @@ import { QuotaChip } from './agent-quota-view'
 import { CopyKey, useCopyAgentReference } from './copy-reference'
 import { useDeviceState } from './device-state'
 import { AgentDetail } from './me-agent-detail'
+import { useMeSelection } from './me-selection'
 import { useListKeys } from './use-list-keys'
 
 // hairlines start at the text column: 12 px pad + 36 px avatar + 12 px gap
@@ -128,42 +131,37 @@ export function AgentsPage() {
   const quotas = useAgentQuotas()
   const device = useDeviceState()
   const write = useProfileWrite()
-  const [picked, setPicked] = useState('')
-  const [mobileDetail, setMobileDetail] = useState(false)
   const [showDisabled, setShowDisabled] = useState(false)
   const desktop = useMediaQuery('(min-width: 1280px)', false)
+  const selection = useMeSelection('agents', desktop)
   const rows = profiles.data?.profiles ?? []
   const quotaOf = new Map(
     (quotas.data?.profiles ?? []).map((profile) => [profile.id, profile.quota]),
   )
   const enabledRows = rows.filter((profile) => !profile.disabled)
   const disabledRows = rows.filter((profile) => profile.disabled)
+  const picked = rows.find((profile) => profile.id === selection.selected)
+  // a wide split always shows one; below it the list shows until one is open
   const selected =
-    rows.find((profile) => profile.id === picked) ??
-    enabledRows.at(0) ??
-    rows.at(0)
-  const disabledExpanded =
-    showDisabled || Boolean(selected?.disabled && picked === selected.id)
+    picked ?? (desktop ? (enabledRows.at(0) ?? rows.at(0)) : undefined)
+  const mobileDetail = !desktop && Boolean(picked)
+  const disabledExpanded = showDisabled || Boolean(picked?.disabled)
   const disabledCount = disabledRows.length
   const copyReference = useCopyAgentReference(rows)
   const visible = [...enabledRows, ...(disabledExpanded ? disabledRows : [])]
   useListKeys(
     desktop ? visible.map((profile) => profile.id) : [],
     selected?.id ?? '',
-    setPicked,
+    selection.pick,
     'data-agent-profile',
   )
-  const open = (id: string) => {
-    setPicked(id)
-    setMobileDetail(true)
-  }
   const row = (profile: AgentProfile) => (
     <AgentProfileRow
       key={profile.id}
       profile={profile}
       quota={quotaOf.get(profile.id)}
       selected={selected?.id === profile.id}
-      onSelect={() => open(profile.id)}
+      onSelect={() => selection.pick(profile.id)}
     />
   )
 
@@ -183,7 +181,7 @@ export function AgentsPage() {
       <div
         className={cn(
           'mb-4 grid max-w-lg gap-1.5 md:ml-[var(--page-x)]',
-          mobileDetail && !desktop && 'hidden',
+          mobileDetail && 'hidden',
         )}
       >
         <span className="text-caption text-brand-muted">{t`System default`}</span>
@@ -235,7 +233,7 @@ export function AgentsPage() {
         <OverlayScroll
           className={cn(
             'min-w-0 xl:border-r xl:border-brand-edge',
-            mobileDetail && !desktop && 'hidden',
+            mobileDetail && 'hidden',
           )}
         >
           {profiles.isLoading ? (
@@ -275,17 +273,6 @@ export function AgentsPage() {
             !desktop && !mobileDetail && 'hidden',
           )}
         >
-          {!desktop ? (
-            <Button
-              type="button"
-              variant="plain"
-              onClick={() => setMobileDetail(false)}
-              className="mb-2 inline-flex min-h-11 items-center gap-1.5 px-1 text-caption text-brand-muted"
-            >
-              <ArrowLeft size={16} aria-hidden />
-              {t`Back to agents`}
-            </Button>
-          ) : null}
           {selected ? (
             <AgentDetail
               key={selected.id}

@@ -4,7 +4,6 @@
 // tap sends; here the keys only go to the log at the top, nothing reaches a
 // pane. Debug copy is bilingual inline (like the architecture page), not in
 // the message catalogs.
-import { useLocation, useNavigate } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
@@ -13,6 +12,7 @@ import { OverlayScroll } from '#/components/deck/overlay-scroll'
 import { Button } from '#/components/ui/button'
 import { SectionHeading } from '#/components/ui/section-heading'
 import { useLocale } from '#/lib/locale-context'
+import { useMeSelection } from './me-selection'
 import { useMediaQuery } from '#/lib/use-media'
 import { cn } from '#/lib/utils'
 import { GROUPS, TAGS, buildSections } from './console-interactions-sections'
@@ -50,30 +50,17 @@ export function InteractionsPage() {
         {p(TAGS.find((tag) => tag.id === id)?.label ?? { zh: id, en: id })}
       </SessionTag>
     ))
-  // the selection is the URL hash, through the router: on a phone opening
-  // one pushes a history entry, so the header's back (and the system back)
-  // returns to the list instead of leaving 我的 › 交互调试
-  const navigate = useNavigate()
-  const hash = useLocation({ select: (location) => location.hash })
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-  // SSR cannot see the URL hash; apply it only after the matching first render.
-  const selected = mounted && IDS.has(hash) ? hash : null
+  // the selection is the URL hash (me-selection.ts): a phone pushes it, so
+  // the system back and the header's back return to the list
+  const selection = useMeSelection('interactions', wide)
+  const selected =
+    selection.selected && IDS.has(selection.selected)
+      ? selection.selected
+      : null
   useEffect(() => {
     setLog([])
   }, [selected])
-  const pick = (id: string) =>
-    void navigate({
-      to: '/{-$locale}/console/me/$page',
-      params: {
-        locale: locale === 'en' ? undefined : locale,
-        page: 'interactions',
-      },
-      hash: id,
-      replace: wide,
-    })
+  const pick = selection.pick
   // a wide screen always shows one; a phone starts on the list
   const current =
     sections.find((s) => s.id === selected) ?? (wide ? sections[0] : undefined)
@@ -267,24 +254,3 @@ function useFillWindow(on: boolean) {
 const IDS = new Set(
   buildSections(() => () => Promise.resolve(), 0).map((s) => s.id),
 )
-
-/**
- * The 我的 page header's back: an open interaction (#id, pushed from its
- * list) returns to the list; otherwise `leave` (back to 我的).
- */
-export function useInteractionsBack(active: boolean, leave: () => void) {
-  const navigate = useNavigate()
-  const { locale } = useLocale()
-  const hash = useLocation({ select: (location) => location.hash })
-  if (!active || !hash) return leave
-  return () =>
-    void navigate({
-      to: '/{-$locale}/console/me/$page',
-      params: {
-        locale: locale === 'en' ? undefined : locale,
-        page: 'interactions',
-      },
-      hash: '',
-      replace: true,
-    })
-}

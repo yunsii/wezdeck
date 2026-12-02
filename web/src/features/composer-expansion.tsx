@@ -1,9 +1,10 @@
 import { useLingui } from '@lingui/react/macro'
 import { ArrowLeft, Redo2, Undo2 } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import type { RefObject } from 'react'
 
 import { Button } from '#/components/ui/button'
+import { useBackLayer } from '#/lib/back-layer'
 import { trace } from '#/lib/client-trace'
 
 export function useComposerExpansion(
@@ -24,35 +25,11 @@ export function useComposerExpansion(
     textarea.current?.focus({ preventScroll: true })
     trace('composer-editor', { expanded: open })
   }
-  useEffect(() => {
-    if (!expanded) return
-    const marker = crypto.randomUUID()
-    window.history.pushState(
-      { ...(window.history.state as object | null), composerEditor: marker },
-      '',
-    )
-    let popped = false
-    const onPop = () => {
-      if (
-        (window.history.state as { composerEditor?: string } | null)
-          ?.composerEditor === marker
-      )
-        return
-      popped = true
-      setExpanded(false)
-      trace('composer-editor', { expanded: false, source: 'history' })
-    }
-    window.addEventListener('popstate', onPop)
-    return () => {
-      window.removeEventListener('popstate', onPop)
-      if (
-        !popped &&
-        (window.history.state as { composerEditor?: string } | null)
-          ?.composerEditor === marker
-      )
-        window.history.back()
-    }
-  }, [expanded])
+  // one history entry while open: the device back closes the editor first
+  useBackLayer(expanded, () => {
+    setExpanded(false)
+    trace('composer-editor', { expanded: false, source: 'history' })
+  })
   return { expanded, multiline, measure, toggle }
 }
 

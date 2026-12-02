@@ -8,6 +8,7 @@
 import { useRouter } from '@tanstack/react-router'
 import type { AnyRouter } from '@tanstack/react-router'
 
+import { layerChain } from './back-layer'
 import { trace } from './client-trace'
 import { isFirstLevel } from './view-transition'
 
@@ -50,7 +51,9 @@ export function keepTabsFirst(router: AnyRouter) {
     if (
       collapsing ||
       !isFirstLevel(toLocation.pathname) ||
-      historyIndex(router) <= 0
+      historyIndex(router) <= 0 ||
+      // an open sheet's entry on the same page (back-layer.ts), not a stray
+      layerChain(router.history.location.state).length > 0
     )
       return
     collapsing = true

@@ -441,6 +441,7 @@ async function commandsAndResume(
   page: Page,
   tmux: (...args: Array<string>) => string,
 ) {
+  const entry = await sheetsCloseOnBack(page)
   await page.getByTestId('composer-tools-button').click()
   await page
     .getByTestId('composer-tools')
@@ -464,6 +465,45 @@ async function commandsAndResume(
   await page
     .getByTestId('resume-sheet')
     .waitFor({ state: 'detached', timeout: 5_000 })
+  // closed by Esc / a pick: the entries the sheets pushed are gone too
+  await expect.poll(() => historyIndex(page)).toBe(entry)
+}
+
+const historyIndex = (page: Page) =>
+  page.evaluate(
+    () =>
+      (window.history.state as { __TSR_index?: number } | null)?.__TSR_index ??
+      0,
+  )
+
+/**
+ * The system back closes the top sheet on the same URL (docs/web-pwa.md
+ * "Back"): a step sheet steps back first; a sheet that opened another in
+ * its place (消息操作 → 命令) closes alone, the first one stays closed.
+ */
+async function sheetsCloseOnBack(page: Page) {
+  const here = page.url()
+  const start = await historyIndex(page)
+  const tools = page.getByTestId('composer-tools')
+  await page.getByTestId('composer-tools-button').click()
+  await page.getByTestId('send-timing-button').click()
+  await tools.getByRole('group', { name: '发送时机' }).waitFor()
+  await page.goBack()
+  await page.getByTestId('send-timing-button').waitFor()
+  await page.goBack()
+  await expect.poll(() => tools.count()).toBe(0)
+  expect(page.url()).toBe(here)
+  await expect.poll(() => historyIndex(page)).toBe(start)
+
+  await page.getByTestId('composer-tools-button').click()
+  await tools.getByRole('button', { name: '命令' }).click()
+  await page.getByTestId('session-commands').waitFor()
+  await page.goBack()
+  await expect.poll(() => page.getByTestId('session-commands').count()).toBe(0)
+  await expect.poll(() => tools.count()).toBe(0)
+  expect(page.url()).toBe(here)
+  await expect.poll(() => historyIndex(page)).toBe(start)
+  return start
 }
 
 async function followsCodexPaneAvailability(

@@ -410,7 +410,7 @@ msgstr "Active CLI"
 msgid "Active session median"
 msgstr "Active session median"
 
-#: src/features/image-viewer.tsx:152
+#: src/features/image-viewer.tsx:134
 msgid "Actual size"
 msgstr "Actual size"
 
@@ -464,7 +464,7 @@ msgstr "Agent CLI used to generate titles"
 msgid "Agent concurrency peak"
 msgstr "Agent concurrency peak"
 
-#: src/features/console-me.tsx:246
+#: src/features/console-me.tsx:247
 msgid "Agent defaults"
 msgstr "Agent defaults"
 
@@ -500,8 +500,8 @@ msgstr "Agent turns"
 msgid "Agent unavailable"
 msgstr "Agent unavailable"
 
-#: src/features/console-me.tsx:64
-#: src/features/me-agents.tsx:248
+#: src/features/console-me.tsx:65
+#: src/features/me-agents.tsx:246
 msgid "Agents"
 msgstr "Agents"
 
@@ -517,11 +517,11 @@ msgstr "AI draft preview"
 msgid "AI is structuring the title and assumptions in the background…"
 msgstr "AI is structuring the title and assumptions in the background…"
 
-#: src/features/ticket-quick-form.tsx:143
+#: src/features/ticket-quick-form.tsx:144
 msgid "AI preview"
 msgstr "AI preview"
 
-#: src/features/ticket-quick-form.tsx:78
+#: src/features/ticket-quick-form.tsx:79
 msgid "AI preview & run"
 msgstr "AI preview & run"
 
@@ -650,12 +650,12 @@ msgstr "API error"
 msgid "API Key · {masked}"
 msgstr "API Key · {masked}"
 
-#: src/features/console-me.tsx:62
+#: src/features/console-me.tsx:63
 #: src/features/me-app.tsx:36
 msgid "App"
 msgstr "App"
 
-#: src/features/console-me.tsx:61
+#: src/features/console-me.tsx:62
 msgid "Appearance"
 msgstr "Appearance"
 
@@ -787,8 +787,8 @@ msgstr "assumptions challenged"
 
 #: src/features/session-new-composer.tsx:144
 #: src/features/session-new-composer.tsx:145
-#: src/features/ticket-quick-form.tsx:89
 #: src/features/ticket-quick-form.tsx:90
+#: src/features/ticket-quick-form.tsx:91
 msgid "Attach images"
 msgstr "Attach images"
 
@@ -801,9 +801,9 @@ msgstr "Attached screenshots (kept with ticket)"
 msgid "Attachments"
 msgstr "Attachments"
 
-#: src/features/console-me.tsx:191
+#: src/features/console-me.tsx:192
 #: src/features/me-agent-detail.tsx:268
-#: src/features/me-agents.tsx:46
+#: src/features/me-agents.tsx:49
 #: src/features/me-autotitle.tsx:165
 #: src/features/me-autotitle.tsx:372
 #: src/features/session-statusbar.tsx:93
@@ -840,11 +840,11 @@ msgstr "Auto mode server"
 msgid "Auto off"
 msgstr "Auto off"
 
-#: src/features/console-me.tsx:197
+#: src/features/console-me.tsx:198
 msgid "Auto sends on desktop and tablet keyboards, and breaks lines on phones. Shift+Enter always breaks lines; Ctrl/⌘+Enter always sends."
 msgstr "Auto sends on desktop and tablet keyboards, and breaks lines on phones. Shift+Enter always breaks lines; Ctrl/⌘+Enter always sends."
 
-#: src/features/console-me.tsx:66
+#: src/features/console-me.tsx:67
 msgid "Auto titles"
 msgstr "Auto titles"
 
@@ -896,10 +896,10 @@ msgstr "Available"
 msgid "Available on this computer only"
 msgstr "Available on this computer only"
 
-#: src/components/ui/sheet.tsx:124
+#: src/components/ui/sheet.tsx:128
 #: src/features/console-collab.tsx:299
 #: src/features/console-host.tsx:96
-#: src/features/console-me.tsx:421
+#: src/features/console-me.tsx:425
 #: src/features/public-header.tsx:50
 #: src/features/session-worktree-manager.tsx:460
 #: src/features/ticket-header.tsx:84
@@ -907,8 +907,8 @@ msgid "Back"
 msgstr "Back"
 
 #: src/features/me-agents.tsx:286
-msgid "Back to agents"
-msgstr "Back to agents"
+#~ msgid "Back to agents"
+#~ msgstr "Back to agents"
 
 #: src/features/ticket-quick-manual.tsx:70
 msgid "Back to edit"
@@ -944,7 +944,7 @@ msgstr "Background tasks"
 msgid "Backing up VHDX"
 msgstr "Backing up VHDX"
 
-#: src/features/console-me.tsx:175
+#: src/features/console-me.tsx:176
 msgid "Bar"
 msgstr "Bar"
 
@@ -968,11 +968,11 @@ msgstr "Binary file changed"
 msgid "Blank switch"
 msgstr "Blank switch"
 
-#: src/features/console-me.tsx:176
+#: src/features/console-me.tsx:177
 msgid "Block"
 msgstr "Block"
 
-#: src/features/console-me.tsx:181
+#: src/features/console-me.tsx:182
 msgid "Block and underscore need Chrome 144 or later; other browsers keep the bar."
 msgstr "Block and underscore need Chrome 144 or later; other browsers keep the bar."
 
@@ -1244,7 +1244,7 @@ msgid "Clearing…"
 msgstr "Clearing…"
 
 #: src/features/me-agent-detail.tsx:214
-#: src/features/me-agents.tsx:44
+#: src/features/me-agents.tsx:47
 msgid "CLI default"
 msgstr "CLI default"
 
@@ -1252,8 +1252,8 @@ msgstr "CLI default"
 msgid "CLI selects automatically"
 msgstr "CLI selects automatically"
 
-#: src/components/ui/sheet.tsx:149
-#: src/features/image-viewer.tsx:169
+#: src/components/ui/sheet.tsx:153
+#: src/features/image-viewer.tsx:151
 #: src/features/ticket-pipeline.tsx:93
 msgid "Close"
 msgstr "Close"
@@ -1327,7 +1327,7 @@ msgstr "Collab tickets"
 msgid "Collapse child tickets"
 msgstr "Collapse child tickets"
 
-#: src/features/composer-expansion.tsx:77
+#: src/features/composer-expansion.tsx:54
 msgid "Collapse message editor"
 msgstr "Collapse message editor"
 
@@ -1480,7 +1480,7 @@ msgstr "Connected"
 msgid "Connecting…"
 msgstr "Connecting…"
 
-#: src/features/console-me.tsx:57
+#: src/features/console-me.tsx:58
 msgid "Connection"
 msgstr "Connection"
 
@@ -1717,7 +1717,7 @@ msgstr "Could not copy to clipboard"
 msgid "Could not create it: {reason}"
 msgstr "Could not create it: {reason}"
 
-#: src/features/me-agents.tsx:175
+#: src/features/me-agents.tsx:173
 msgid "Could not read agent profiles."
 msgstr "Could not read agent profiles."
 
@@ -1765,7 +1765,7 @@ msgstr "Could not save the order"
 msgid "Could not save the permission mode"
 msgstr "Could not save the permission mode"
 
-#: src/features/me-agents.tsx:201
+#: src/features/me-agents.tsx:199
 msgid "Could not save the system default"
 msgstr "Could not save the system default"
 
@@ -1799,7 +1799,7 @@ msgstr "Create & start headless run"
 msgid "Create session"
 msgstr "Create session"
 
-#: src/features/ticket-quick-form.tsx:78
+#: src/features/ticket-quick-form.tsx:79
 #: src/features/ticket-quick-manual.tsx:314
 msgid "Create ticket"
 msgstr "Create ticket"
@@ -1889,8 +1889,8 @@ msgstr "Daemon"
 msgid "Daily limit"
 msgstr "Daily limit"
 
-#: src/features/console-me.tsx:163
-#: src/features/console-me.tsx:228
+#: src/features/console-me.tsx:164
+#: src/features/console-me.tsx:229
 #: src/features/console-shared.tsx:394
 msgid "Dark"
 msgstr "Dark"
@@ -1903,7 +1903,7 @@ msgstr "data as of {time}"
 msgid "Decision"
 msgstr "Decision"
 
-#: src/features/me-agents.tsx:96
+#: src/features/me-agents.tsx:99
 msgid "Default"
 msgstr "Default"
 
@@ -1978,11 +1978,11 @@ msgstr "Deny"
 msgid "Depends on"
 msgstr "Depends on"
 
-#: src/features/ticket-quick-form.tsx:75
+#: src/features/ticket-quick-form.tsx:76
 msgid "Describe the issue or paste screenshots (AI structures in background)…"
 msgstr "Describe the issue or paste screenshots (AI structures in background)…"
 
-#: src/features/ticket-quick-form.tsx:76
+#: src/features/ticket-quick-form.tsx:77
 msgid "Describe what you saw, paste screenshots, or drop notes — AI will structure it into a ticket…"
 msgstr "Describe what you saw, paste screenshots, or drop notes — AI will structure it into a ticket…"
 
@@ -2009,7 +2009,7 @@ msgstr "Develop"
 msgid "Development habit report"
 msgstr "Development habit report"
 
-#: src/features/console-me.tsx:67
+#: src/features/console-me.tsx:68
 #: src/features/me-habits.tsx:117
 msgid "Development habits"
 msgstr "Development habits"
@@ -2022,13 +2022,13 @@ msgstr "Development habits are unavailable."
 msgid "Device"
 msgstr "Device"
 
-#: src/features/console-me.tsx:58
+#: src/features/console-me.tsx:59
 msgid "Device access"
 msgstr "Device access"
 
 #: src/features/console-diagnostics.tsx:201
 #: src/features/console-diagnostics.tsx:226
-#: src/features/console-me.tsx:358
+#: src/features/console-me.tsx:359
 #: src/features/console-shell.tsx:118
 msgid "Diagnostics"
 msgstr "Diagnostics"
@@ -2072,8 +2072,8 @@ msgid "Disable this agent"
 msgstr "Disable this agent"
 
 #: src/features/me-agent-detail.tsx:390
-#: src/features/me-agents.tsx:37
-#: src/features/me-agents.tsx:224
+#: src/features/me-agents.tsx:40
+#: src/features/me-agents.tsx:222
 #: src/features/me-autotitle.tsx:432
 #: src/features/me-repositories.tsx:40
 msgid "Disabled"
@@ -2195,11 +2195,11 @@ msgstr "Enable notifications"
 msgid "Enable timer"
 msgstr "Enable timer"
 
-#: src/features/console-me.tsx:218
+#: src/features/console-me.tsx:219
 msgid "Enabled"
 msgstr "Enabled"
 
-#: src/features/console-me.tsx:217
+#: src/features/console-me.tsx:218
 msgid "Enabled on this computer"
 msgstr "Enabled on this computer"
 
@@ -2238,8 +2238,8 @@ msgstr "Endpoint"
 msgid "Enter"
 msgstr "Enter"
 
-#: src/features/console-me.tsx:185
-#: src/features/console-me.tsx:187
+#: src/features/console-me.tsx:186
+#: src/features/console-me.tsx:188
 msgid "Enter key"
 msgstr "Enter key"
 
@@ -2438,7 +2438,7 @@ msgstr "First turn"
 msgid "Fit"
 msgstr "Fit"
 
-#: src/features/image-viewer.tsx:152
+#: src/features/image-viewer.tsx:134
 msgid "Fit to screen"
 msgstr "Fit to screen"
 
@@ -2510,7 +2510,7 @@ msgid "from the Web"
 msgstr "from the Web"
 
 #: src/features/me-agent-detail.tsx:269
-#: src/features/me-agents.tsx:46
+#: src/features/me-agents.tsx:49
 #: src/features/session-statusbar.tsx:99
 msgid "Full access"
 msgstr "Full access"
@@ -2689,7 +2689,7 @@ msgstr "Host status"
 msgid "Host unreachable right now"
 msgstr "Host unreachable right now"
 
-#: src/features/console-me.tsx:111
+#: src/features/console-me.tsx:112
 msgid "Host up since"
 msgstr "Host up since"
 
@@ -2701,7 +2701,7 @@ msgstr "Host up since"
 msgid "Host volume used"
 msgstr "Host volume used"
 
-#: src/features/console-me.tsx:335
+#: src/features/console-me.tsx:336
 #: src/features/landing-page.tsx:70
 #: src/features/landing-page.tsx:154
 #: src/features/public-header.tsx:87
@@ -2731,7 +2731,7 @@ msgstr "Idle"
 msgid "Image"
 msgstr "Image"
 
-#: src/features/image-viewer.tsx:118
+#: src/features/image-viewer.tsx:100
 msgid "Image preview"
 msgstr "Image preview"
 
@@ -2777,7 +2777,7 @@ msgstr "In use"
 msgid "Inbox"
 msgstr "Inbox"
 
-#: src/features/ticket-quick-form.tsx:119
+#: src/features/ticket-quick-form.tsx:120
 msgid "Include session context"
 msgstr "Include session context"
 
@@ -2846,7 +2846,7 @@ msgstr "Integration verification failed"
 msgid "Integration verification passed and awaits delivery confirmation."
 msgstr "Integration verification passed and awaits delivery confirmation."
 
-#: src/features/console-me.tsx:63
+#: src/features/console-me.tsx:64
 msgid "Interaction debugging"
 msgstr "Interaction debugging"
 
@@ -2924,8 +2924,8 @@ msgstr "LAN"
 msgid "Lands on {where}; nothing is pushed and no MR is opened"
 msgstr "Lands on {where}; nothing is pushed and no MR is opened"
 
-#: src/features/console-me.tsx:136
-#: src/features/console-me.tsx:138
+#: src/features/console-me.tsx:137
+#: src/features/console-me.tsx:139
 #: src/features/console-shared.tsx:412
 #: src/features/console-shared.tsx:414
 msgid "Language"
@@ -2952,7 +2952,7 @@ msgstr "Last 14 days"
 msgid "Last call failed"
 msgstr "Last call failed"
 
-#: src/features/console-me.tsx:118
+#: src/features/console-me.tsx:119
 msgid "Last direct attempt"
 msgstr "Last direct attempt"
 
@@ -3028,8 +3028,8 @@ msgstr "Level"
 msgid "Level with upstream."
 msgstr "Level with upstream."
 
-#: src/features/console-me.tsx:162
-#: src/features/console-me.tsx:228
+#: src/features/console-me.tsx:163
+#: src/features/console-me.tsx:229
 #: src/features/console-shared.tsx:393
 msgid "Light"
 msgstr "Light"
@@ -3092,7 +3092,7 @@ msgstr "Loading diff…"
 msgid "Loading input activity…"
 msgstr "Loading input activity…"
 
-#: src/features/image-viewer.tsx:144
+#: src/features/image-viewer.tsx:126
 msgid "Loading original…"
 msgstr "Loading original…"
 
@@ -3122,7 +3122,7 @@ msgstr "Loading WSL tasks…"
 #: src/features/console-usage.tsx:106
 #: src/features/host-file-body.tsx:43
 #: src/features/me-agent-detail.tsx:412
-#: src/features/me-agents.tsx:242
+#: src/features/me-agents.tsx:240
 #: src/features/me-autotitle.tsx:366
 #: src/features/me-repositories.tsx:252
 #: src/features/repo-links.tsx:149
@@ -3169,7 +3169,7 @@ msgstr "Login"
 msgid "Long turn completed"
 msgstr "Long turn completed"
 
-#: src/features/me-agents.tsx:207
+#: src/features/me-agents.tsx:205
 msgid "Machine setting"
 msgstr "Machine setting"
 
@@ -3236,7 +3236,7 @@ msgstr "Manual"
 msgid "Manual /rename"
 msgstr "Manual /rename"
 
-#: src/features/ticket-quick-form.tsx:286
+#: src/features/ticket-quick-form.tsx:292
 msgid "Manual fields"
 msgstr "Manual fields"
 
@@ -3331,7 +3331,7 @@ msgstr "Minimum duration"
 msgid "Mobile"
 msgstr "Mobile"
 
-#: src/features/console-me.tsx:81
+#: src/features/console-me.tsx:82
 msgid "Mode"
 msgstr "Mode"
 
@@ -3500,7 +3500,7 @@ msgstr "New shell window"
 
 #: src/features/console-keys.tsx:109
 #: src/features/ticket-new.tsx:64
-#: src/features/ticket-quick-form.tsx:380
+#: src/features/ticket-quick-form.tsx:386
 msgid "New ticket"
 msgstr "New ticket"
 
@@ -3516,7 +3516,7 @@ msgstr "New version available"
 msgid "New version ready, reload to use it"
 msgstr "New version ready, reload to use it"
 
-#: src/features/console-me.tsx:192
+#: src/features/console-me.tsx:193
 msgid "Newline"
 msgstr "Newline"
 
@@ -3545,7 +3545,7 @@ msgstr "Next / previous ticket"
 msgid "Next finished session"
 msgstr "Next finished session"
 
-#: src/features/image-viewer.tsx:191
+#: src/features/image-viewer.tsx:173
 msgid "Next image"
 msgstr "Next image"
 
@@ -3718,7 +3718,7 @@ msgstr "No sessions with this tag."
 msgid "No submitted input activity in this period."
 msgstr "No submitted input activity in this period."
 
-#: src/features/ticket-quick-form.tsx:293
+#: src/features/ticket-quick-form.tsx:299
 msgid "No target repositories configured in ~/.agent/tickets/config.yml."
 msgstr "No target repositories configured in ~/.agent/tickets/config.yml."
 
@@ -3767,7 +3767,7 @@ msgstr "Noise control"
 #: src/features/me-agent-detail.tsx:80
 #: src/features/me-agent-detail.tsx:222
 #: src/features/me-agent-detail.tsx:393
-#: src/features/me-agents.tsx:39
+#: src/features/me-agents.tsx:42
 #: src/features/session-new-panels.tsx:102
 msgid "Not configured"
 msgstr "Not configured"
@@ -3804,7 +3804,7 @@ msgstr "Not installed"
 msgid "Not on this Runtime"
 msgstr "Not on this Runtime"
 
-#: src/features/console-me.tsx:274
+#: src/features/console-me.tsx:275
 msgid "Not paired"
 msgstr "Not paired"
 
@@ -3868,7 +3868,7 @@ msgstr "Nothing needs you right now."
 msgid "Notification permission is blocked in browser settings. Re-enable notifications for this site to subscribe."
 msgstr "Notification permission is blocked in browser settings. Re-enable notifications for this site to subscribe."
 
-#: src/features/console-me.tsx:59
+#: src/features/console-me.tsx:60
 msgid "Notifications"
 msgstr "Notifications"
 
@@ -3908,7 +3908,7 @@ msgstr "Observed status days"
 msgid "Observed VHDX reduction {observedGiB} GiB"
 msgstr "Observed VHDX reduction {observedGiB} GiB"
 
-#: src/features/console-me.tsx:222
+#: src/features/console-me.tsx:223
 #: src/features/host-schedule.tsx:170
 #: src/features/host-scheduled-tasks.tsx:123
 #: src/features/host-scheduled-tasks.tsx:182
@@ -4169,7 +4169,7 @@ msgstr "Pair first"
 msgid "Pair this device with your host first to enable remote push notifications."
 msgstr "Pair this device with your host first to enable remote push notifications."
 
-#: src/features/console-me.tsx:94
+#: src/features/console-me.tsx:95
 msgid "Pairing command"
 msgstr "Pairing command"
 
@@ -4258,7 +4258,7 @@ msgstr "Permission prompts, Ask questions, and plan approvals."
 msgid "Phase"
 msgstr "Phase"
 
-#: src/features/console-me.tsx:87
+#: src/features/console-me.tsx:88
 msgid "Phone or tablet"
 msgstr "Phone or tablet"
 
@@ -4322,7 +4322,7 @@ msgstr "Preview {label}"
 msgid "Previous / next image"
 msgstr "Previous / next image"
 
-#: src/features/image-viewer.tsx:180
+#: src/features/image-viewer.tsx:162
 msgid "Previous image"
 msgstr "Previous image"
 
@@ -4402,7 +4402,7 @@ msgstr "Queued"
 msgid "Queued messages"
 msgstr "Queued messages"
 
-#: src/features/ticket-quick-form.tsx:286
+#: src/features/ticket-quick-form.tsx:292
 msgid "Quick AI capture"
 msgstr "Quick AI capture"
 
@@ -4415,7 +4415,7 @@ msgstr "Quick controls"
 msgid "Quick keys"
 msgstr "Quick keys"
 
-#: src/features/ticket-quick-form.tsx:72
+#: src/features/ticket-quick-form.tsx:73
 msgid "Quick ticket description"
 msgstr "Quick ticket description"
 
@@ -4519,7 +4519,7 @@ msgstr "Recovery failed"
 msgid "Recycle worktree"
 msgstr "Recycle worktree"
 
-#: src/features/composer-expansion.tsx:97
+#: src/features/composer-expansion.tsx:74
 msgid "Redo"
 msgstr "Redo"
 
@@ -4745,7 +4745,7 @@ msgstr "Report refresh is taking longer than expected."
 msgid "Report view"
 msgstr "Report view"
 
-#: src/features/console-me.tsx:65
+#: src/features/console-me.tsx:66
 msgid "Repositories"
 msgstr "Repositories"
 
@@ -4806,7 +4806,7 @@ msgstr "Request access"
 msgid "Request changes"
 msgstr "Request changes"
 
-#: src/features/console-me.tsx:113
+#: src/features/console-me.tsx:114
 msgid "Requests (WebRTC / relay)"
 msgstr "Requests (WebRTC / relay)"
 
@@ -5051,7 +5051,7 @@ msgstr "Run metrics"
 
 #: src/features/host-scheduled-tasks.tsx:129
 #: src/features/host-scheduled-tasks.tsx:130
-#: src/features/ticket-quick-form.tsx:128
+#: src/features/ticket-quick-form.tsx:129
 msgid "Run now"
 msgstr "Run now"
 
@@ -5063,7 +5063,7 @@ msgstr "Run started"
 msgid "Run the copied command in Windows PowerShell"
 msgstr "Run the copied command in Windows PowerShell"
 
-#: src/features/console-me.tsx:90
+#: src/features/console-me.tsx:91
 msgid "Run this on the host, then open the link it prints on that device:"
 msgstr "Run this on the host, then open the link it prints on that device:"
 
@@ -5331,7 +5331,7 @@ msgid "Select sample time"
 msgstr "Select sample time"
 
 #: src/features/console-keys.tsx:96
-#: src/features/console-me.tsx:193
+#: src/features/console-me.tsx:194
 #: src/features/message-composer.tsx:457
 #: src/features/message-composer.tsx:459
 #: src/features/ticket-manager-panel.tsx:132
@@ -5532,9 +5532,9 @@ msgid "Sessions come over the remote link, and this device is not paired yet. On
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 
 #: src/features/console-diagnostics.tsx:224
-#: src/features/console-me.tsx:456
-#: src/features/console-me.tsx:460
-#: src/features/console-me.tsx:484
+#: src/features/console-me.tsx:464
+#: src/features/console-me.tsx:468
+#: src/features/console-me.tsx:492
 #: src/features/console-shell.tsx:125
 msgid "Settings"
 msgstr "Settings"
@@ -5821,7 +5821,7 @@ msgstr "Status updated"
 msgid "Structured by {provider}"
 msgstr "Structured by {provider}"
 
-#: src/features/ticket-quick-form.tsx:143
+#: src/features/ticket-quick-form.tsx:144
 msgid "Structuring…"
 msgstr "Structuring…"
 
@@ -5917,8 +5917,8 @@ msgstr "Synced"
 #~ msgid "Syncing · last synced {time}"
 #~ msgstr "Syncing · last synced {time}"
 
-#: src/features/console-me.tsx:161
-#: src/features/console-me.tsx:228
+#: src/features/console-me.tsx:162
+#: src/features/console-me.tsx:229
 #: src/features/console-shared.tsx:392
 msgid "System"
 msgstr "System"
@@ -5927,9 +5927,9 @@ msgstr "System"
 msgid "System and WSL disk, memory, swap, or sustained CPU load."
 msgstr "System and WSL disk, memory, swap, or sustained CPU load."
 
-#: src/features/console-me.tsx:239
+#: src/features/console-me.tsx:240
+#: src/features/me-agents.tsx:187
 #: src/features/me-agents.tsx:189
-#: src/features/me-agents.tsx:191
 #: src/features/me-repositories.tsx:94
 #: src/features/me-repositories.tsx:110
 #: src/features/me-repositories.tsx:209
@@ -6053,8 +6053,8 @@ msgstr "Terminal windows"
 msgid "Test notification sent"
 msgstr "Test notification sent"
 
-#: src/features/console-me.tsx:169
-#: src/features/console-me.tsx:171
+#: src/features/console-me.tsx:170
+#: src/features/console-me.tsx:172
 msgid "Text caret"
 msgstr "Text caret"
 
@@ -6166,8 +6166,8 @@ msgstr "The worktree could not be checked. Archive the session and keep the work
 msgid "The worktree could not be confirmed as delivered. Removing it keeps the branch and conversation transcript."
 msgstr "The worktree could not be confirmed as delivered. Removing it keeps the branch and conversation transcript."
 
-#: src/features/console-me.tsx:155
-#: src/features/console-me.tsx:157
+#: src/features/console-me.tsx:156
+#: src/features/console-me.tsx:158
 #: src/features/console-shared.tsx:385
 #: src/features/console-shared.tsx:387
 msgid "Theme"
@@ -6194,17 +6194,17 @@ msgstr "This browser"
 msgid "This browser does not support Web Push notifications."
 msgstr "This browser does not support Web Push notifications."
 
-#: src/features/console-me.tsx:272
+#: src/features/console-me.tsx:273
 #: src/features/console-shell.tsx:362
 #: src/features/me-input-metrics.tsx:123
 msgid "This computer"
 msgstr "This computer"
 
-#: src/features/console-me.tsx:81
+#: src/features/console-me.tsx:82
 msgid "This computer (local Runtime)"
 msgstr "This computer (local Runtime)"
 
-#: src/features/console-me.tsx:83
+#: src/features/console-me.tsx:84
 msgid "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
 msgstr "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
 
@@ -6222,7 +6222,7 @@ msgstr "This device"
 msgid "This device is not approved yet (Settings › Device access)."
 msgstr "This device is not approved yet (Settings › Device access)."
 
-#: src/features/console-me.tsx:105
+#: src/features/console-me.tsx:106
 msgid "This device is not paired. On the host run scripts/dev/install-remote-relay.sh --pair and scan the code."
 msgstr "This device is not paired. On the host run scripts/dev/install-remote-relay.sh --pair and scan the code."
 
@@ -6343,11 +6343,11 @@ msgstr "Ticket archived"
 msgid "Ticket closed"
 msgstr "Ticket closed"
 
-#: src/features/ticket-quick-form.tsx:396
+#: src/features/ticket-quick-form.tsx:402
 msgid "Ticket created"
 msgstr "Ticket created"
 
-#: src/features/ticket-quick-form.tsx:394
+#: src/features/ticket-quick-form.tsx:400
 msgid "Ticket created (AI structuring in background)"
 msgstr "Ticket created (AI structuring in background)"
 
@@ -6454,7 +6454,7 @@ msgstr "tmux session"
 msgid "tmux window"
 msgstr "tmux window"
 
-#: src/features/ticket-quick-form.tsx:267
+#: src/features/ticket-quick-form.tsx:273
 #: src/features/ticket-quick-manual.tsx:243
 msgid "To"
 msgstr "To"
@@ -6596,11 +6596,11 @@ msgstr "Unable to sync · last synced {time}"
 msgid "Unavailable"
 msgstr "Unavailable"
 
-#: src/features/me-agents.tsx:263
+#: src/features/me-agents.tsx:261
 msgid "Unavailable agents"
 msgstr "Unavailable agents"
 
-#: src/features/me-agents.tsx:258
+#: src/features/me-agents.tsx:256
 msgid "Unavailable agents ({disabledCount})"
 msgstr "Unavailable agents ({disabledCount})"
 
@@ -6608,11 +6608,11 @@ msgstr "Unavailable agents ({disabledCount})"
 msgid "Unconfirmed ({unsettledCount})"
 msgstr "Unconfirmed ({unsettledCount})"
 
-#: src/features/console-me.tsx:177
+#: src/features/console-me.tsx:178
 msgid "Underscore"
 msgstr "Underscore"
 
-#: src/features/composer-expansion.tsx:87
+#: src/features/composer-expansion.tsx:64
 #: src/features/message-composer.tsx:208
 msgid "Undo"
 msgstr "Undo"
@@ -6694,7 +6694,7 @@ msgstr "Uploading {step}/{total}…"
 msgid "Uptime"
 msgstr "Uptime"
 
-#: src/features/console-me.tsx:60
+#: src/features/console-me.tsx:61
 #: src/features/session-info.tsx:57
 msgid "Usage"
 msgstr "Usage"
@@ -6803,7 +6803,7 @@ msgstr "Waiting for"
 msgid "Waiting for approval or reply"
 msgstr "Waiting for approval or reply"
 
-#: src/features/console-me.tsx:220
+#: src/features/console-me.tsx:221
 msgid "Waiting for the host"
 msgstr "Waiting for the host"
 

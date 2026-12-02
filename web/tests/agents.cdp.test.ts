@@ -386,21 +386,27 @@ describe('Agent settings layout', () => {
         .getByLabel('Kimi API 密钥')
         .count(),
     ).toBe(1)
-    await page
-      .getByTestId('agents-page')
-      .getByRole('button', { name: '返回智能体列表' })
-      .click()
-    expect(await page.locator('[data-agent-profile=codex]').isVisible()).toBe(
-      true,
-    )
+    // the open agent is the URL hash: the system back returns to the list
+    expect(new URL(page.url()).hash).toBe('#claude_kimi')
+    await page.goBack()
+    await page.locator('[data-agent-profile=codex]').waitFor()
+    expect(await page.getByTestId('agent-detail').isVisible()).toBe(false)
+    expect(new URL(page.url()).hash).toBe('')
     await context.close()
   })
 
   it('tablet opens one agent detail at a time and returns to its list', async () => {
     const { context, page } = await pageWithProfiles(browser, 900)
+    const index = () => page.evaluate<number>('history.state.__TSR_index')
+    const before = await index()
     await page.locator('[data-agent-profile=codex]').click()
-    await page.getByRole('button', { name: '返回智能体列表' }).click()
+    await page.getByTestId('agent-detail').waitFor()
+    expect(await index()).toBe(before + 1)
+    // header back pops the pick's entry (a replace left a dead back press)
+    await page.getByRole('button', { name: '返回', exact: true }).click()
     await page.locator('[data-agent-profile=codex]').waitFor()
+    expect(new URL(page.url()).hash).toBe('')
+    expect(await index()).toBe(before)
     await context.close()
   })
 

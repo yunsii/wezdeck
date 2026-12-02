@@ -2,6 +2,7 @@ import { createRouter as createTanStackRouter } from '@tanstack/react-router'
 import { createIsomorphicFn } from '@tanstack/react-start'
 import { getRequestHeader } from '@tanstack/react-start/server'
 
+import { installBackLayers } from './lib/back-layer'
 import { keepTabsFirst } from './lib/go-to-tab'
 import { installHostDiag } from './lib/host-diag'
 import { restoresScroll, transitionTypes } from './lib/view-transition'
@@ -29,6 +30,7 @@ export function getRouter() {
     ssr: { nonce: cspNonce() },
   })
   keepTabsFirst(router)
+  installBackLayers(router)
   installHostDiag(router)
 
   return router

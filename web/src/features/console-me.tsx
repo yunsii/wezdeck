@@ -25,7 +25,8 @@ import { DeviceAccess } from './me-device-access'
 import { RemoteBadge } from './remote-badge'
 import { UsageCard } from './console-usage'
 import { InstallEntry, Row, UpdateCheck } from './me-app'
-import { InteractionsPage, useInteractionsBack } from './console-interactions'
+import { InteractionsPage } from './console-interactions'
+import { useMeSelectionBack } from './me-selection'
 import { useAgentProfiles } from './agent-profiles'
 import { AgentsPage } from './me-agents'
 import { RepositoriesPage } from './me-repositories'
@@ -378,7 +379,10 @@ function MeSubPage({ page }: { page: MePage }) {
     to: '/{-$locale}/console/me',
     params: { locale: locale === 'en' ? undefined : locale },
   })
-  const back = useInteractionsBack(page === 'interactions', leave)
+  const back = useMeSelectionBack(
+    page === 'interactions' || page === 'agents' ? page : null,
+    leave,
+  )
   const body = {
     connection: <ConnectionPage />,
     writing: <DeviceAccess />,
@@ -419,7 +423,11 @@ function MeSubPage({ page }: { page: MePage }) {
         <BackButton
           onClick={back}
           label={t`Back`}
-          className={page === 'interactions' ? 'xl:hidden' : 'md:hidden'}
+          className={
+            page === 'interactions' || page === 'agents'
+              ? 'xl:hidden'
+              : 'md:hidden'
+          }
         />
         <h1 className="min-w-0 flex-1 truncate text-heading font-semibold">
           {titles[page]}
