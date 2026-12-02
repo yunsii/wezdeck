@@ -412,7 +412,8 @@ the core tier, not every file (`--all` for that). `--run` hands the cdp files
 to `scripts/dev/web-cdp-parallel.sh [-j N] [--all] [FILE...]`: N isolated
 stacks (own port, state dir and Durable Object state; one `vite build`),
 files dealt longest first by `~/.cache/wezdeck/cdp-durations.json`,
-`ERR_NETWORK_CHANGED` files rerun once, a run dir with `summary.json`. Core
+`ERR_NETWORK_CHANGED` files rerun once (skipped, and said so, when product
+sources changed during the run), a run dir with `summary.json`. Core
 gate on 4 stacks: ~130 s (23 s up) vs ~630 s for all files serially (2026-12-01).
 
 **Did a switch flash? Measure it frame by frame**:

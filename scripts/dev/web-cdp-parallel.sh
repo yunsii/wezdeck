@@ -16,7 +16,8 @@
 # page scenarios run when a change selects them (web-affected-tests.sh).
 # -j defaults to $WEZDECK_CDP_JOBS or 4.
 # Files that failed on ERR_NETWORK_CHANGED (the network flapped) run once
-# more on the first stack before the stacks stop. Exit 1 when anything failed,
+# more on the first stack before the stacks stop (not when the sources
+# changed during the run: those stacks serve the old build). Exit 1 when anything failed,
 # or when the core gate ran past its budget (WEZDECK_CDP_BUDGET_S, 300 s).
 #
 # Leaves a run dir (~/.local/state/wezdeck/cdp-runs/<id>/) with each shard's
@@ -157,6 +158,7 @@ done
 # a port between our probe and our bind — then our tests would run against
 # its build and relay. Restart such a stack once on another port.
 want="$("$REPO/scripts/dev/source-fingerprint.sh" web)"
+want_relay="$("$REPO/scripts/dev/source-fingerprint.sh" native/wezdeck-host)"
 served_id() { curl -sf -m 2 "http://127.0.0.1:$1/build.json" 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin).get("buildId",""))' 2>/dev/null || true; }
 for ((i = 0; i < JOBS; i++)); do
   got="$(served_id "${ports[$i]}")"
@@ -234,6 +236,15 @@ for path in glob.glob(f"{sys.argv[1]}/shard-*.json"):
             print('tests/' + r['name'].split('/tests/', 1)[-1])
 PY
 )
+# sources edited during the run: the stacks still serve the old build, and
+# version.setup.ts stops the retry with a stale-stack error that reads like a
+# broken test. Say what happened instead; the files stay failed.
+if ((${#flapped[@]})) &&
+  { [[ "$("$REPO/scripts/dev/source-fingerprint.sh" web)" != "$want" ]] ||
+    [[ "$("$REPO/scripts/dev/source-fingerprint.sh" native/wezdeck-host)" != "$want_relay" ]]; }; then
+  say "not retrying ${flapped[*]} after ERR_NETWORK_CHANGED: the sources changed during the run; run again"
+  flapped=()
+fi
 if ((${#flapped[@]})); then
   say "retrying ${#flapped[@]} file(s) after ERR_NETWORK_CHANGED: ${flapped[*]}"
   (
