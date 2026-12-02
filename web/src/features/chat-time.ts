@@ -25,20 +25,36 @@ export function chatTimeBucket(
   return 'date'
 }
 
+// One Intl.DateTimeFormat per locale and shape: toLocale*String with
+// options builds a new formatter on every call, and the session list formats
+// one per row — 89 ms of a 4x-throttled switch to 会话 (2026-12-03).
+const formatters = new Map<string, Intl.DateTimeFormat>()
+
+function formatter(locale: string, shape: 'clock' | 'weekday' | 'date') {
+  const key = `${locale}|${shape}`
+  let format = formatters.get(key)
+  if (!format) {
+    format = new Intl.DateTimeFormat(
+      locale,
+      shape === 'clock'
+        ? { hour: '2-digit', minute: '2-digit' }
+        : shape === 'weekday'
+          ? { weekday: 'short' }
+          : { month: 'numeric', day: 'numeric' },
+    )
+    formatters.set(key, format)
+  }
+  return format
+}
+
 export function formatChatClock(ms: number, locale: string) {
-  return new Date(ms).toLocaleTimeString(locale, {
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+  return formatter(locale, 'clock').format(ms)
 }
 
 export function formatChatWeekday(ms: number, locale: string) {
-  return new Date(ms).toLocaleDateString(locale, { weekday: 'short' })
+  return formatter(locale, 'weekday').format(ms)
 }
 
 export function formatChatDate(ms: number, locale: string) {
-  return new Date(ms).toLocaleDateString(locale, {
-    month: 'numeric',
-    day: 'numeric',
-  })
+  return formatter(locale, 'date').format(ms)
 }

@@ -12,6 +12,11 @@ const isWideViewport = () =>
 
 type ReturnSource = 'saved' | 'fallback'
 
+// Called as the scroller's ref with the page Outlet renders (console-shell
+// passes its matches' path), so the list is in the DOM when its offset is
+// set: set from the router's early location it landed on the previous page,
+// clamped (64 px on 我的), and was corrected a frame later on every return.
+//
 // Android can close the detail's keyboard after the list renders; keep the
 // saved list position through that viewport resize.
 function settleAfterReturn(

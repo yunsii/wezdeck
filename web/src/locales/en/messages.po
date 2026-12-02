@@ -1500,7 +1500,7 @@ msgstr "Console"
 msgid "Console ({origin})"
 msgstr "Console ({origin})"
 
-#: src/features/console-shell.tsx:373
+#: src/features/console-shell.tsx:376
 msgid "Console navigation"
 msgstr "Console navigation"
 
@@ -4617,7 +4617,7 @@ msgstr "Reload"
 msgid "Remaining"
 msgstr "Remaining"
 
-#: src/features/console-shell.tsx:364
+#: src/features/console-shell.tsx:367
 msgid "Remote"
 msgstr "Remote"
 
@@ -5312,7 +5312,7 @@ msgstr "Search worktrees"
 msgid "Searching members…"
 msgstr "Searching members…"
 
-#: src/features/console-shell.tsx:452
+#: src/features/console-shell.tsx:455
 msgid "Sections"
 msgstr "Sections"
 
@@ -5641,7 +5641,7 @@ msgstr "Skills · {count}"
 msgid "Skills this agent was given"
 msgstr "Skills this agent was given"
 
-#: src/features/console-shell.tsx:421
+#: src/features/console-shell.tsx:424
 msgid "Skip to content"
 msgstr "Skip to content"
 
@@ -6206,7 +6206,7 @@ msgid "This browser does not support Web Push notifications."
 msgstr "This browser does not support Web Push notifications."
 
 #: src/features/console-me.tsx:273
-#: src/features/console-shell.tsx:362
+#: src/features/console-shell.tsx:365
 #: src/features/me-input-metrics.tsx:123
 msgid "This computer"
 msgstr "This computer"
@@ -7006,11 +7006,11 @@ msgstr "WebSocket relay"
 msgid "Weekly limit"
 msgstr "Weekly limit"
 
-#: src/features/console-shell.tsx:359
 #: src/features/console-shell.tsx:362
-#: src/features/console-shell.tsx:364
 #: src/features/console-shell.tsx:365
-#: src/features/console-shell.tsx:515
+#: src/features/console-shell.tsx:367
+#: src/features/console-shell.tsx:368
+#: src/features/console-shell.tsx:521
 #: src/features/session-skills.tsx:46
 msgid "WezDeck"
 msgstr "WezDeck"

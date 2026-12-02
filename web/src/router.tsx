@@ -24,6 +24,11 @@ export function getRouter() {
   const router = createTanStackRouter({
     routeTree,
     scrollRestoration: ({ location }) => restoresScroll(location.pathname),
+    // the console column scrolls every page but a chat: a new page starts at
+    // its top. Without this the router copied the previous page's offset
+    // onto a location it had no entry for — 我的 opened at its foot after a
+    // scrolled session list. Back still restores the entry's own offset.
+    scrollToTopSelectors: ['.vt-page'],
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
     defaultViewTransition: { types: transitionTypes },

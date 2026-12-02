@@ -1497,7 +1497,7 @@ msgstr "控制台"
 msgid "Console ({origin})"
 msgstr "控制台（{origin}）"
 
-#: src/features/console-shell.tsx:373
+#: src/features/console-shell.tsx:376
 msgid "Console navigation"
 msgstr "控制台导航"
 
@@ -4614,7 +4614,7 @@ msgstr "刷新"
 msgid "Remaining"
 msgstr "剩余"
 
-#: src/features/console-shell.tsx:364
+#: src/features/console-shell.tsx:367
 msgid "Remote"
 msgstr "远程"
 
@@ -5309,7 +5309,7 @@ msgstr "搜索工作树"
 msgid "Searching members…"
 msgstr "正在查询成员…"
 
-#: src/features/console-shell.tsx:452
+#: src/features/console-shell.tsx:455
 msgid "Sections"
 msgstr "栏目"
 
@@ -5638,7 +5638,7 @@ msgstr "能力 · {count}"
 msgid "Skills this agent was given"
 msgstr "这个 agent 加载的能力"
 
-#: src/features/console-shell.tsx:421
+#: src/features/console-shell.tsx:424
 msgid "Skip to content"
 msgstr "跳到内容"
 
@@ -6203,7 +6203,7 @@ msgid "This browser does not support Web Push notifications."
 msgstr "当前浏览器不支持 Web Push 通知。"
 
 #: src/features/console-me.tsx:273
-#: src/features/console-shell.tsx:362
+#: src/features/console-shell.tsx:365
 #: src/features/me-input-metrics.tsx:123
 msgid "This computer"
 msgstr "本机"
@@ -7003,11 +7003,11 @@ msgstr "WebSocket 中转"
 msgid "Weekly limit"
 msgstr "每周额度"
 
-#: src/features/console-shell.tsx:359
 #: src/features/console-shell.tsx:362
-#: src/features/console-shell.tsx:364
 #: src/features/console-shell.tsx:365
-#: src/features/console-shell.tsx:515
+#: src/features/console-shell.tsx:367
+#: src/features/console-shell.tsx:368
+#: src/features/console-shell.tsx:521
 #: src/features/session-skills.tsx:46
 msgid "WezDeck"
 msgstr "WezDeck"

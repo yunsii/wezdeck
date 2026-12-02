@@ -264,10 +264,14 @@ function RailLink({
 function ConsoleShell({ children }: { children: React.ReactNode }) {
   const { t } = useLingui()
   const { locale } = useLocale()
+  // the page Outlet renders now (its matches), not state.location (set
+  // before the page renders: the header leaked into the leaving page's
+  // transition snapshot, and the list's scroll restored into the old page)
+  // nor resolvedLocation (a commit after the page: the tab bar lit the old
+  // tab for a frame, and a quick second entry kept the old scroller)
   const location = useRouterState({
-    select: (state) => (state.resolvedLocation ?? state.location).pathname,
+    select: (state) => (state.matches.at(-1) ?? state.location).pathname,
   })
-  const scrollPath = useRouterState({ select: (s) => s.location.pathname })
   const client = useQueryClient()
   const current = sectionOf(location)
   const localeParam = locale === 'en' ? undefined : locale
@@ -280,7 +284,6 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
   const subPage = /\/console\/(me|host)\/[^/]+$/.test(location)
   // a session chat runs closer to the edges (bubbles, like a messenger)
   const chat = /\/console\/sessions\/[^/]+$/.test(location)
-  const chatScroll = /\/console\/sessions\/[^/]+$/.test(scrollPath)
   // ticket detail pins its own sticky header flush against the top edge
   const ticketDetail = /\/console\/(collab|inbox)\/[^/]+$/.test(location)
   // Every index / list view shares the Telegram-style full-bleed surface + compact sticky bar
@@ -291,7 +294,7 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
   }
   const scroller = useRef<HTMLDivElement>(null)
   const shell = useForegroundViewportHold()
-  const scrollerRef = useSessionListScroll(scroller, scrollPath)
+  const scrollerRef = useSessionListScroll(scroller, location)
   const router = useRouter()
   const goToTab = useGoToTab()
   // sections are first-level pages: they hold the first history entry only
@@ -402,9 +405,9 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
           </nav>
         </aside>
         <div
-          key={chatScroll ? 'session-detail' : 'console'}
+          key={chat ? 'session-detail' : 'console'}
           ref={scrollerRef}
-          data-scroll-owner={chatScroll ? 'session-detail' : 'console'}
+          data-scroll-owner={chat ? 'session-detail' : 'console'}
           // a size container: the split pages size their list and pane in
           // cqh, this column's real height — 100dvh could run taller in the
           // installed app (see the shell's fixed inset-0 note) and cut the
@@ -485,8 +488,11 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
                 })
                 void client.invalidateQueries({ queryKey: ['remote'] })
               }}
+              // no color transition: the page swaps at once (a section
+              // switch is instant), so a 150 ms fade left the old tab lit
+              // over the new page
               className={cn(
-                'relative flex min-h-12 flex-col items-center justify-center gap-0.5 text-meta transition-colors',
+                'relative flex min-h-12 flex-col items-center justify-center gap-0.5 text-meta',
                 active
                   ? 'font-semibold text-status-running'
                   : 'text-brand-label',

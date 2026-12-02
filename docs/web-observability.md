@@ -147,6 +147,17 @@ starts **after** a diagnostic step, so it can miss the first return frames;
 pair it with `nav-frames` or an
 isolated CDP/Ego painted-frame capture.
 
+A tab switch back to 会话 (from 我的 / 工单) used to show `corrections: 2`
+with `firstFrameBefore` = the leaving page's height (64 on a 347 × 714
+phone's 我的) on every return (2026-12-03): the shell keyed the scroller and
+the restore off `state.location`, set before the page renders, while the tab
+bar followed `resolvedLocation`, a commit after it. Both now follow the
+rendered matches (`console-shell.tsx`), so a healthy tab return reads
+`corrections: 0` with `firstFrameBefore = target`. The router copied the
+list's offset onto a page it had no entry for (我的 opened at its foot);
+`.vt-page` is in `scrollToTopSelectors` (`router.tsx`), so a new page starts
+at its top and back restores its own entry.
+
 Before shipping a return fix, require a red/green case for the actual path:
 list offset 0 and nonzero, detail reload/direct open before back, keyboard
 height change, first visible frames, and position after at least 1 s. Wait for

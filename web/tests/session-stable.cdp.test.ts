@@ -194,6 +194,7 @@ describe.runIf(attention)('A session list that holds still', () => {
     expect(await tree()).toEqual(before)
     await page.getByRole('link', { name: '会话' }).last().click()
     await expect.poll(tree).not.toEqual([])
+    await tabSwitchKeepsListAndTopsOthers(page)
     await context.close()
   }, 60_000)
 
@@ -484,3 +485,46 @@ describe.runIf(attention)('A session list that holds still', () => {
     await context.close()
   }, 60_000)
 })
+
+/**
+ * A tab away and back: the other page starts at its top (the router copied
+ * the list's offset onto it), and every frame the list shows is at its saved
+ * offset with 会话 lit (the offset used to land on the leaving page, clamped,
+ * and the tab bar followed a commit late).
+ */
+async function tabSwitchKeepsListAndTopsOthers(page: Page) {
+  // short enough that 我的 scrolls too (it did on a 347 × 714 phone)
+  await page.setViewportSize({ width: 347, height: 560 })
+  await page.addStyleTag({
+    content: '[data-testid=session-chats] { padding-bottom: 3000px; }',
+  })
+  const top = () =>
+    page.evaluate(() => document.querySelector('.vt-page')?.scrollTop ?? -1)
+  await page.evaluate(() => {
+    document.querySelector('.vt-page')!.scrollTop = 400
+  })
+  await expect.poll(top).toBe(400)
+  await page.getByRole('link', { name: '我的' }).last().click()
+  await page.waitForURL('**/console/me')
+  expect(await top()).toBe(0)
+  await page.evaluate(() => {
+    const frames: Array<string> = []
+    Object.assign(window, { __tabFrames: frames })
+    const started = performance.now()
+    const sample = () => {
+      if (document.querySelector('[data-testid=session-chats]'))
+        frames.push(
+          `${document.querySelector('.vt-page')?.scrollTop} ${document.querySelector('nav a[aria-current=page]')?.getAttribute('href')?.split('/').pop()}`,
+        )
+      if (performance.now() - started < 1_500) requestAnimationFrame(sample)
+    }
+    requestAnimationFrame(sample)
+  })
+  await page.getByRole('link', { name: '会话' }).last().click()
+  await page.waitForTimeout(1_600)
+  const frames = await page.evaluate(
+    () => (window as unknown as { __tabFrames: Array<string> }).__tabFrames,
+  )
+  expect(frames.length).toBeGreaterThan(3)
+  expect([...new Set(frames)]).toEqual(['400 sessions'])
+}
