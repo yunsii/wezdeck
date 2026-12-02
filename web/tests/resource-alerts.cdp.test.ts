@@ -29,7 +29,6 @@ const lastReclaim = {
     failed_stage: 'checking_disk',
     error: 'the resized disk failed its check',
     updated_at: '2026-12-02T13:11:05+08:00',
-    resize_target_bytes: 255 * 1024 ** 3,
   },
   disk: {
     heartbeat_at_ms: Date.parse('2026-12-02T13:20:00+08:00'),
@@ -46,9 +45,10 @@ async function assertLastReclaim(page: Page) {
       .locator('xpath=..')
       .screenshot({ path: join(shots, 'disk-reclaim.png') })
   const text = await last.innerText()
-  expect(text).toContain('缩容到 255 GiB · 命令行发起 · 失败于检查磁盘')
+  expect(text).toContain('缩容 · 命令行发起 · 失败于检查磁盘')
   expect(text).toContain('（之后磁盘读取正常）')
-  expect(text).toContain('the resized disk failed its check')
+  // the disk read fine since, so the stale error is not repeated
+  expect(text).not.toContain('the resized disk failed its check')
   expect(await page.getByTestId('disk-reclaim-gap').innerText()).toBe(
     '可压缩约 4 GiB，不值得为此重启',
   )

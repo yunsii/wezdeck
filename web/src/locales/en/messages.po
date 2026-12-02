@@ -13,7 +13,7 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/features/disk-reclaim-control.tsx:350
+#: src/features/disk-reclaim-control.tsx:348
 msgid " (the disk has read fine since)"
 msgstr " (the disk has read fine since)"
 
@@ -350,11 +350,11 @@ msgstr "A worker raised a question or challenge needing your decision."
 msgid "About {minLow}–{minHigh} min each, memory peak about {gb} GB"
 msgstr "About {minLow}–{minHigh} min each, memory peak about {gb} GB"
 
-#: src/features/disk-reclaim-control.tsx:306
+#: src/features/disk-reclaim-control.tsx:305
 msgid "About {size} reclaimable"
 msgstr "About {size} reclaimable"
 
-#: src/features/disk-reclaim-control.tsx:305
+#: src/features/disk-reclaim-control.tsx:304
 msgid "About {size} reclaimable; too little to be worth a restart"
 msgstr "About {size} reclaimable; too little to be worth a restart"
 
@@ -906,7 +906,7 @@ msgstr "Background auto-titling"
 msgid "Background tasks"
 msgstr "Background tasks"
 
-#: src/features/disk-reclaim-control.tsx:170
+#: src/features/disk-reclaim-control.tsx:169
 msgid "Backing up VHDX"
 msgstr "Backing up VHDX"
 
@@ -938,7 +938,7 @@ msgstr "Block"
 msgid "Block and underscore need Chrome 144 or later; other browsers keep the bar."
 msgstr "Block and underscore need Chrome 144 or later; other browsers keep the bar."
 
-#: src/features/disk-reclaim-control.tsx:179
+#: src/features/disk-reclaim-control.tsx:178
 msgid "Blocked"
 msgstr "Blocked"
 
@@ -1020,7 +1020,7 @@ msgid "cancel"
 msgstr "cancel"
 
 #: src/features/chat-pending.tsx:202
-#: src/features/disk-reclaim-control.tsx:277
+#: src/features/disk-reclaim-control.tsx:276
 #: src/features/sent-history-row.tsx:189
 #: src/features/session-delete.tsx:272
 #: src/features/session-follow-up.tsx:92
@@ -1105,11 +1105,11 @@ msgstr "Check for updates"
 msgid "Check the terminal input first; resending may duplicate this message."
 msgstr "Check the terminal input first; resending may duplicate this message."
 
-#: src/features/disk-reclaim-control.tsx:167
+#: src/features/disk-reclaim-control.tsx:166
 msgid "Checking"
 msgstr "Checking"
 
-#: src/features/disk-reclaim-control.tsx:176
+#: src/features/disk-reclaim-control.tsx:175
 msgid "Checking services"
 msgstr "Checking services"
 
@@ -1121,7 +1121,7 @@ msgstr "Checking session…"
 msgid "Checking terminals…"
 msgstr "Checking terminals…"
 
-#: src/features/disk-reclaim-control.tsx:174
+#: src/features/disk-reclaim-control.tsx:173
 msgid "Checking the disk"
 msgstr "Checking the disk"
 
@@ -1335,12 +1335,12 @@ msgctxt "git"
 msgid "Commits"
 msgstr "Commits"
 
-#: src/features/disk-reclaim-control.tsx:333
+#: src/features/disk-reclaim-control.tsx:331
 msgid "Compact"
 msgstr "Compact"
 
-#: src/features/disk-reclaim-control.tsx:201
-#: src/features/disk-reclaim-control.tsx:264
+#: src/features/disk-reclaim-control.tsx:200
+#: src/features/disk-reclaim-control.tsx:263
 msgid "Compact and restart WSL"
 msgstr "Compact and restart WSL"
 
@@ -1352,19 +1352,19 @@ msgstr "Compacting conversation"
 msgid "compacting the context"
 msgstr "compacting the context"
 
-#: src/features/disk-reclaim-control.tsx:169
+#: src/features/disk-reclaim-control.tsx:168
 msgid "Compacting VHDX"
 msgstr "Compacting VHDX"
 
-#: src/features/disk-reclaim-control.tsx:339
+#: src/features/disk-reclaim-control.tsx:337
 msgid "completed"
 msgstr "completed"
 
-#: src/features/disk-reclaim-control.tsx:177
+#: src/features/disk-reclaim-control.tsx:176
 msgid "Completed"
 msgstr "Completed"
 
-#: src/features/disk-reclaim-control.tsx:338
+#: src/features/disk-reclaim-control.tsx:336
 msgid "completed, D drive recovered {recovered}"
 msgstr "completed, D drive recovered {recovered}"
 
@@ -1384,7 +1384,7 @@ msgstr "confirm"
 msgid "Confirm & create ticket"
 msgstr "Confirm & create ticket"
 
-#: src/features/disk-reclaim-control.tsx:286
+#: src/features/disk-reclaim-control.tsx:285
 #: src/features/ticket-proposals.tsx:368
 msgid "Confirm and start"
 msgstr "Confirm and start"
@@ -1808,7 +1808,7 @@ msgstr "Current sample is from the foreground WezTerm window."
 #~ msgid "D drive recovered {0} GiB"
 #~ msgstr "D drive recovered {0} GiB"
 
-#: src/features/disk-reclaim-control.tsx:227
+#: src/features/disk-reclaim-control.tsx:226
 msgid "D drive recovered {reclaimedGiB} GiB"
 msgstr "D drive recovered {reclaimedGiB} GiB"
 
@@ -2099,7 +2099,7 @@ msgstr "Effort"
 #~ msgid "Elapsed {0}m {1}s"
 #~ msgstr "Elapsed {0}m {1}s"
 
-#: src/features/disk-reclaim-control.tsx:232
+#: src/features/disk-reclaim-control.tsx:231
 msgid "Elapsed {compactMinutes}m {compactRemainder}s"
 msgstr "Elapsed {compactMinutes}m {compactRemainder}s"
 
@@ -2260,14 +2260,14 @@ msgstr "Fable tier"
 msgid "failed"
 msgstr "failed"
 
-#: src/features/disk-reclaim-control.tsx:178
+#: src/features/disk-reclaim-control.tsx:177
 #: src/features/host-schedule.tsx:139
 #: src/features/session-chat-badges.tsx:55
 #: src/features/session-list.tsx:98
 msgid "Failed"
 msgstr "Failed"
 
-#: src/features/disk-reclaim-control.tsx:340
+#: src/features/disk-reclaim-control.tsx:338
 msgid "failed at {stage}"
 msgstr "failed at {stage}"
 
@@ -2405,11 +2405,11 @@ msgstr "From"
 msgid "From anywhere"
 msgstr "From anywhere"
 
-#: src/features/disk-reclaim-control.tsx:334
+#: src/features/disk-reclaim-control.tsx:332
 msgid "from the CLI"
 msgstr "from the CLI"
 
-#: src/features/disk-reclaim-control.tsx:334
+#: src/features/disk-reclaim-control.tsx:332
 msgid "from the Web"
 msgstr "from the Web"
 
@@ -2869,7 +2869,7 @@ msgstr "Last turn"
 msgid "Last week"
 msgstr "Last week"
 
-#: src/features/disk-reclaim-control.tsx:344
+#: src/features/disk-reclaim-control.tsx:342
 msgid "Last: {when} {kind}"
 msgstr "Last: {when} {kind}"
 
@@ -3747,7 +3747,7 @@ msgstr "npm cache"
 msgid "Observed status days"
 msgstr "Observed status days"
 
-#: src/features/disk-reclaim-control.tsx:234
+#: src/features/disk-reclaim-control.tsx:233
 msgid "Observed VHDX reduction {observedGiB} GiB"
 msgstr "Observed VHDX reduction {observedGiB} GiB"
 
@@ -4153,7 +4153,7 @@ msgstr "pnpm metadata cache"
 msgid "Prepare workstation"
 msgstr "Prepare workstation"
 
-#: src/features/disk-reclaim-control.tsx:166
+#: src/features/disk-reclaim-control.tsx:165
 msgid "Preparing"
 msgstr "Preparing"
 
@@ -4231,7 +4231,7 @@ msgstr "Put the caret in the composer"
 msgid "queued"
 msgstr "queued"
 
-#: src/features/disk-reclaim-control.tsx:165
+#: src/features/disk-reclaim-control.tsx:164
 #: src/features/ticket-timeline.tsx:101
 msgid "Queued"
 msgstr "Queued"
@@ -4336,11 +4336,11 @@ msgstr "Recent requests"
 msgid "Recent sent messages"
 msgstr "Recent sent messages"
 
-#: src/features/disk-reclaim-control.tsx:168
+#: src/features/disk-reclaim-control.tsx:167
 msgid "Reclaiming guest blocks"
 msgstr "Reclaiming guest blocks"
 
-#: src/features/disk-reclaim-control.tsx:248
+#: src/features/disk-reclaim-control.tsx:247
 msgid "Recovery failed"
 msgstr "Recovery failed"
 
@@ -4717,7 +4717,7 @@ msgstr "Resources"
 msgid "restarting"
 msgstr "restarting"
 
-#: src/features/disk-reclaim-control.tsx:173
+#: src/features/disk-reclaim-control.tsx:172
 msgid "Restarting WSL"
 msgstr "Restarting WSL"
 
@@ -4726,7 +4726,7 @@ msgstr "Restarting WSL"
 msgid "Restarting…"
 msgstr "Restarting…"
 
-#: src/features/disk-reclaim-control.tsx:175
+#: src/features/disk-reclaim-control.tsx:174
 msgid "Restoring the backup"
 msgstr "Restoring the backup"
 
@@ -5409,11 +5409,11 @@ msgstr "Showing the first 256 KB of this file."
 msgid "showing the last copy"
 msgstr "showing the last copy"
 
-#: src/features/disk-reclaim-control.tsx:333
-msgid "Shrink to {target}"
-msgstr "Shrink to {target}"
+#: src/features/disk-reclaim-control.tsx:331
+msgid "Shrink the cap"
+msgstr "Shrink the cap"
 
-#: src/features/disk-reclaim-control.tsx:172
+#: src/features/disk-reclaim-control.tsx:171
 msgid "Shrinking the virtual disk cap"
 msgstr "Shrinking the virtual disk cap"
 
@@ -6060,7 +6060,7 @@ msgstr "This session"
 #~ msgid "This session's tmux session ({name}) is not shown in any WezTerm tab, so there is nowhere to switch to"
 #~ msgstr "This session's tmux session ({name}) is not shown in any WezTerm tab, so there is nowhere to switch to"
 
-#: src/features/disk-reclaim-control.tsx:269
+#: src/features/disk-reclaim-control.tsx:268
 msgid "This stops every WSL session, including active agents. Tmux windows will be recreated, but in-progress agent turns will be interrupted."
 msgstr "This stops every WSL session, including active agents. Tmux windows will be recreated, but in-progress agent turns will be interrupted."
 
@@ -6497,7 +6497,7 @@ msgstr "Verification"
 msgid "Verify"
 msgstr "Verify"
 
-#: src/features/disk-reclaim-control.tsx:171
+#: src/features/disk-reclaim-control.tsx:170
 msgid "Verifying backup"
 msgstr "Verifying backup"
 
@@ -6982,7 +6982,7 @@ msgstr "WSL CPU load"
 msgid "WSL CPU load: {load} / {cpus}"
 msgstr "WSL CPU load: {load} / {cpus}"
 
-#: src/features/disk-reclaim-control.tsx:187
+#: src/features/disk-reclaim-control.tsx:186
 #: src/features/host-resources.tsx:248
 msgid "WSL disk"
 msgstr "WSL disk"
@@ -6999,7 +6999,7 @@ msgstr "WSL memory"
 msgid "WSL memory pressure: {pct}% used"
 msgstr "WSL memory pressure: {pct}% used"
 
-#: src/features/disk-reclaim-control.tsx:239
+#: src/features/disk-reclaim-control.tsx:238
 msgid "WSL offline; progress resumes after reconnect"
 msgstr "WSL offline; progress resumes after reconnect"
 

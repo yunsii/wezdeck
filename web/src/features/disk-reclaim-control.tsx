@@ -33,7 +33,6 @@ type LastRun = {
   failed_stage?: string
   error?: string
   updated_at?: string
-  resize_target_bytes?: number
   reclaimed_bytes?: number
 }
 type DiskSample = {
@@ -320,7 +319,6 @@ function LastRunLine({
 }) {
   const { t } = useLingui()
   const when = lastRunTime(last.updated_at)
-  const target = gib(last.resize_target_bytes ?? 0)
   const recovered = gib(last.reclaimed_bytes ?? 0)
   const stage = phaseLabel[last.failed_stage ?? ''] ?? last.failed_stage ?? '?'
   const failed = last.phase === 'failed'
@@ -330,7 +328,7 @@ function LastRunLine({
     failed &&
     (disk?.guest_size_bytes ?? 0) > 0 &&
     (disk?.heartbeat_at_ms ?? 0) > Date.parse(last.updated_at ?? '')
-  const kind = last.kind === 'resize' ? t`Shrink to ${target}` : t`Compact`
+  const kind = last.kind === 'resize' ? t`Shrink the cap` : t`Compact`
   const origin = last.origin === 'cli' ? t`from the CLI` : t`from the Web`
   let result = phaseLabel[last.phase] ?? last.phase
   if (last.phase === 'complete')
@@ -350,7 +348,7 @@ function LastRunLine({
           {readSince ? t` (the disk has read fine since)` : ''}
         </span>
       </p>
-      {failed && last.error ? (
+      {failed && !readSince && last.error ? (
         <p className="break-words text-meta text-brand-muted">{last.error}</p>
       ) : null}
     </div>
