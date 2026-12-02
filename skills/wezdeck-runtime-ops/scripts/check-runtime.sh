@@ -237,7 +237,7 @@ run_check agent-launcher bash "$repo_root/tests/agent-launcher/test.sh"
 run_check sync-lock-install-wait bash "$repo_root/tests/sync-runtime/test.sh"
 run_check agent-resume-lockstep bash \
   "$repo_root/tests/tmux-reset/cases/21-managed-primary-command-lockstep.sh"
-run_check workspace-agent-map bash \
+run_check repo-agent-resolution bash \
   "$repo_root/tests/tmux-reset/cases/22-resume-command-respects-workspace-agent-map.sh"
 run_check lua-source-syntax check_lua_source_syntax
 run_check lua-precheck check_lua_precheck

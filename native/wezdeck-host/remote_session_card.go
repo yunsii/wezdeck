@@ -10,6 +10,9 @@ type sessionCard struct {
 	// WezDeck session id (docs/session-identity.md); shadow field until the
 	// Web keys on it.
 	WDSession string `json:"wd_session,omitempty"`
+	// permission the pane's agent launched with; recorded on the chat
+	// (sessions.json) so any later resume of it keeps that mode
+	Permission string `json:"-"`
 	// the agent runs an older program than the installed one (agent_upgrade.go)
 	Upgrade             *agentUpgrade `json:"upgrade,omitempty"`
 	Agent               string        `json:"agent"`

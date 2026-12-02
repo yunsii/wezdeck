@@ -433,7 +433,14 @@ describe('Agent settings layout', () => {
     const detail2 = page.getByTestId('agent-detail')
     await page.locator('[data-agent-profile=grok]').click()
     const permission = detail2.getByTestId('agent-permission')
-    await permission.getByText('本机默认：auto', { exact: false }).waitFor()
+    await permission.waitFor()
+    // unset is auto: no machine-level default any more
+    expect(
+      await permission
+        .getByRole('radio', { name: 'Auto' })
+        .getAttribute('aria-checked'),
+    ).toBe('true')
+    expect(await permission.getByRole('radio').count()).toBe(2)
     await permission.getByRole('radio', { name: '完全访问' }).click()
     await expect.poll(() => settingsWrites.length).toBe(2)
     expect(settingsWrites[1]).toEqual(

@@ -30,6 +30,15 @@ type tmuxPaneSnap struct {
 	windowActivity   int64 // unix ms
 	windowName       string
 	debugUnavailable bool
+	permission       string // @wezdeck_agent_permission_profile (agent-launcher.sh)
+}
+
+// paneField: a trimmed tab-separated field, "" when absent.
+func paneField(parts []string, i int) string {
+	if len(parts) > i {
+		return strings.TrimSpace(parts[i])
+	}
+	return ""
 }
 
 const attentionPathCacheTTL = 60 * time.Second
@@ -73,7 +82,7 @@ func snapshotTmuxPanes(sockets map[string]bool) map[string]tmuxPaneSnap {
 			continue
 		}
 		cmd := tmuxCmd(socket, "list-panes", "-a", "-F",
-			"#{pane_id}\t#{session_name}\t#{pane_current_path}\t#{pane_current_command}\t#{pane_index}\t#{@wezterm_agent_profile}\t#{@wezterm_window_agent_profile}\t#{@wezterm_pane_role}\t#{@wezdeck_interrupted_turn}\t#{@wezterm_agent_session_id}\t#{pane_pid}\t#{session_attached}\t#{window_activity}\t#{window_name}\t#{@wezdeck_debug_unavailable}")
+			"#{pane_id}\t#{session_name}\t#{pane_current_path}\t#{pane_current_command}\t#{pane_index}\t#{@wezterm_agent_profile}\t#{@wezterm_window_agent_profile}\t#{@wezterm_pane_role}\t#{@wezdeck_interrupted_turn}\t#{@wezterm_agent_session_id}\t#{pane_pid}\t#{session_attached}\t#{window_activity}\t#{window_name}\t#{@wezdeck_debug_unavailable}\t#{@wezdeck_agent_permission_profile}")
 		var stderr strings.Builder
 		cmd.Stderr = &stderr
 		raw, err := cmd.Output()
@@ -143,6 +152,7 @@ func snapshotTmuxPanes(sockets map[string]bool) map[string]tmuxPaneSnap {
 				windowActivity:   winAct,
 				windowName:       windowName,
 				debugUnavailable: len(parts) > 14 && parts[14] == "1",
+				permission:       paneField(parts, 15),
 			}
 		}
 	}

@@ -539,7 +539,7 @@ msgstr "All sessions"
 msgid "All tags"
 msgstr "All tags"
 
-#: src/features/me-agent-detail.tsx:91
+#: src/features/me-agent-detail.tsx:90
 msgid "All tiers"
 msgstr "All tiers"
 
@@ -605,7 +605,7 @@ msgid "API error"
 msgstr "API error"
 
 #. placeholder {0}: profile.masked_key
-#: src/features/me-agent-detail.tsx:68
+#: src/features/me-agent-detail.tsx:67
 msgid "API Key · {0}"
 msgstr "API Key · {0}"
 
@@ -621,6 +621,10 @@ msgstr "Appearance"
 #: src/features/host-scheduled-tasks.tsx:283
 msgid "Application schedules"
 msgstr "Application schedules"
+
+#: src/features/me-agent-detail.tsx:297
+msgid "Applies to new conversations. Resuming a conversation keeps the mode it started with."
+msgstr "Applies to new conversations. Resuming a conversation keeps the mode it started with."
 
 #: src/features/me-repositories.tsx:221
 msgid "Apply to selected"
@@ -753,7 +757,7 @@ msgid "Attachments"
 msgstr "Attachments"
 
 #: src/features/console-me.tsx:191
-#: src/features/me-agent-detail.tsx:283
+#: src/features/me-agent-detail.tsx:278
 #: src/features/me-autotitle.tsx:165
 #: src/features/me-autotitle.tsx:372
 #: src/features/session-statusbar.tsx:93
@@ -774,7 +778,7 @@ msgstr "Auto · {provider}"
 msgid "Auto ({autoChain})"
 msgstr "Auto ({autoChain})"
 
-#: src/features/me-agent-detail.tsx:75
+#: src/features/me-agent-detail.tsx:74
 msgid "Auto compact"
 msgstr "Auto compact"
 
@@ -782,7 +786,7 @@ msgstr "Auto compact"
 msgid "Auto mode enabled"
 msgstr "Auto mode enabled"
 
-#: src/features/me-agent-detail.tsx:83
+#: src/features/me-agent-detail.tsx:82
 msgid "Auto mode server"
 msgstr "Auto mode server"
 
@@ -827,7 +831,7 @@ msgstr "Automatic update restart failed: {failed}"
 #~ msgid "Automation"
 #~ msgstr "Automation"
 
-#: src/features/me-agent-detail.tsx:340
+#: src/features/me-agent-detail.tsx:336
 msgid "Availability and note"
 msgstr "Availability and note"
 
@@ -894,7 +898,7 @@ msgstr "Bar"
 msgid "Base commit"
 msgstr "Base commit"
 
-#: src/features/me-agent-detail.tsx:63
+#: src/features/me-agent-detail.tsx:62
 msgid "Base URL"
 msgstr "Base URL"
 
@@ -1137,7 +1141,7 @@ msgstr "Chrome Web Push requires mtalk.google.com:5228 (and Google Play Services
 msgid "claimed"
 msgstr "claimed"
 
-#: src/features/me-agent-detail.tsx:308
+#: src/features/me-agent-detail.tsx:304
 msgid "Claude asks to accept Bypass Permissions mode once at the terminal. Until it is accepted, the web console cannot send to that session."
 msgstr "Claude asks to accept Bypass Permissions mode once at the terminal. Until it is accepted, the web console cannot send to that session."
 
@@ -1173,15 +1177,11 @@ msgstr "Clear search"
 msgid "Clearing…"
 msgstr "Clearing…"
 
-#: src/features/me-agent-detail.tsx:269
-msgid "CLI base settings"
-msgstr "CLI base settings"
-
-#: src/features/me-agent-detail.tsx:211
+#: src/features/me-agent-detail.tsx:210
 msgid "CLI default"
 msgstr "CLI default"
 
-#: src/features/me-agent-detail.tsx:212
+#: src/features/me-agent-detail.tsx:211
 msgid "CLI selects automatically"
 msgstr "CLI selects automatically"
 
@@ -1336,7 +1336,7 @@ msgstr "Completed"
 msgid "Composer"
 msgstr "Composer"
 
-#: src/features/me-agent-detail.tsx:407
+#: src/features/me-agent-detail.tsx:403
 msgid "Configured"
 msgstr "Configured"
 
@@ -1563,8 +1563,8 @@ msgstr "Copy ref"
 
 #: src/features/copy-reference.tsx:126
 #: src/features/copy-reference.tsx:127
-#: src/features/me-agent-detail.tsx:414
-#: src/features/me-agent-detail.tsx:415
+#: src/features/me-agent-detail.tsx:410
+#: src/features/me-agent-detail.tsx:411
 #: src/features/me-agents.tsx:90
 #: src/features/me-agents.tsx:91
 #: src/features/session-chat-group.tsx:121
@@ -1755,7 +1755,7 @@ msgstr "Ctrl+C"
 msgid "Current"
 msgstr "Current"
 
-#: src/features/me-agent-detail.tsx:216
+#: src/features/me-agent-detail.tsx:215
 msgid "Current API key"
 msgstr "Current API key"
 
@@ -1958,11 +1958,11 @@ msgstr "Directory"
 msgid "Disable on this device"
 msgstr "Disable on this device"
 
-#: src/features/me-agent-detail.tsx:357
+#: src/features/me-agent-detail.tsx:353
 msgid "Disable this agent"
 msgstr "Disable this agent"
 
-#: src/features/me-agent-detail.tsx:404
+#: src/features/me-agent-detail.tsx:400
 #: src/features/me-agents.tsx:66
 #: src/features/me-agents.tsx:186
 #: src/features/me-autotitle.tsx:432
@@ -2053,7 +2053,7 @@ msgstr "Edit and resend"
 msgid "Edit group name"
 msgstr "Edit group name"
 
-#: src/features/me-agent-detail.tsx:73
+#: src/features/me-agent-detail.tsx:72
 msgid "Effort"
 msgstr "Effort"
 
@@ -2215,7 +2215,7 @@ msgstr "Expand sessions"
 msgid "Expired"
 msgstr "Expired"
 
-#: src/features/me-agent-detail.tsx:104
+#: src/features/me-agent-detail.tsx:103
 msgid "Fable tier"
 msgstr "Fable tier"
 
@@ -2365,7 +2365,7 @@ msgstr "From"
 msgid "From anywhere"
 msgstr "From anywhere"
 
-#: src/features/me-agent-detail.tsx:284
+#: src/features/me-agent-detail.tsx:279
 #: src/features/session-statusbar.tsx:99
 msgid "Full access"
 msgstr "Full access"
@@ -2425,7 +2425,7 @@ msgstr "Grant failed ({micError}) — retry"
 msgid "Group name"
 msgstr "Group name"
 
-#: src/features/me-agent-detail.tsx:101
+#: src/features/me-agent-detail.tsx:100
 msgid "Haiku tier"
 msgstr "Haiku tier"
 
@@ -2759,7 +2759,7 @@ msgstr "Keep worktree"
 msgid "Keyboard shortcuts"
 msgstr "Keyboard shortcuts"
 
-#: src/features/me-agent-detail.tsx:133
+#: src/features/me-agent-detail.tsx:132
 msgid "Kimi API key"
 msgstr "Kimi API key"
 
@@ -2842,7 +2842,7 @@ msgstr "Latest run"
 msgid "Launch details"
 msgstr "Launch details"
 
-#: src/features/me-agent-detail.tsx:143
+#: src/features/me-agent-detail.tsx:142
 msgid "Leave blank to keep current key"
 msgstr "Leave blank to keep current key"
 
@@ -2990,21 +2990,13 @@ msgstr "Log entry"
 msgid "Log stream"
 msgstr "Log stream"
 
-#: src/features/me-agent-detail.tsx:65
+#: src/features/me-agent-detail.tsx:64
 msgid "Login"
 msgstr "Login"
 
 #: src/features/me-notifications.tsx:107
 msgid "Long turn completed"
 msgstr "Long turn completed"
-
-#: src/features/me-agent-detail.tsx:282
-msgid "Machine default"
-msgstr "Machine default"
-
-#: src/features/me-agent-detail.tsx:301
-msgid "Machine default: {machineLabel}. Applies to new agent processes; a restarted session keeps the mode it started with."
-msgstr "Machine default: {machineLabel}. Applies to new agent processes; a restarted session keeps the mode it started with."
 
 #: src/features/me-agents.tsx:169
 msgid "Machine setting"
@@ -3036,11 +3028,11 @@ msgstr "manage tool permission rules"
 msgid "Manage worktree"
 msgstr "Manage worktree"
 
-#: src/features/me-agent-detail.tsx:431
+#: src/features/me-agent-detail.tsx:427
 msgid "Managed in host configuration"
 msgstr "Managed in host configuration"
 
-#: src/features/me-agent-detail.tsx:209
+#: src/features/me-agent-detail.tsx:208
 msgid "Managed override"
 msgstr "Managed override"
 
@@ -3090,7 +3082,7 @@ msgstr "Mark read"
 msgid "Marked read"
 msgstr "Marked read"
 
-#: src/features/me-agent-detail.tsx:79
+#: src/features/me-agent-detail.tsx:78
 msgid "Max context"
 msgstr "Max context"
 
@@ -3168,14 +3160,14 @@ msgstr "Mobile"
 msgid "Mode"
 msgstr "Mode"
 
-#: src/features/me-agent-detail.tsx:72
+#: src/features/me-agent-detail.tsx:71
 #: src/features/session-empty.tsx:47
 #: src/features/session-info.tsx:67
 msgid "Model"
 msgstr "Model"
 
-#: src/features/me-agent-detail.tsx:148
-#: src/features/me-agent-detail.tsx:199
+#: src/features/me-agent-detail.tsx:147
+#: src/features/me-agent-detail.tsx:198
 msgid "Model ID"
 msgstr "Model ID"
 
@@ -3567,9 +3559,9 @@ msgstr "Noise control"
 #~ msgid "None"
 #~ msgstr "None"
 
-#: src/features/me-agent-detail.tsx:69
-#: src/features/me-agent-detail.tsx:218
-#: src/features/me-agent-detail.tsx:407
+#: src/features/me-agent-detail.tsx:68
+#: src/features/me-agent-detail.tsx:217
+#: src/features/me-agent-detail.tsx:403
 #: src/features/me-agents.tsx:78
 #: src/features/session-new-panels.tsx:102
 msgid "Not configured"
@@ -3631,12 +3623,12 @@ msgstr "not recorded"
 msgid "Not running"
 msgstr "Not running"
 
-#: src/features/me-agent-detail.tsx:63
+#: src/features/me-agent-detail.tsx:62
+#: src/features/me-agent-detail.tsx:71
 #: src/features/me-agent-detail.tsx:72
-#: src/features/me-agent-detail.tsx:73
-#: src/features/me-agent-detail.tsx:76
-#: src/features/me-agent-detail.tsx:80
-#: src/features/me-agent-detail.tsx:87
+#: src/features/me-agent-detail.tsx:75
+#: src/features/me-agent-detail.tsx:79
+#: src/features/me-agent-detail.tsx:86
 msgid "Not set"
 msgstr "Not set"
 
@@ -3644,7 +3636,7 @@ msgstr "Not set"
 msgid "not started"
 msgstr "not started"
 
-#: src/features/me-agent-detail.tsx:342
+#: src/features/me-agent-detail.tsx:338
 #: src/features/ticket-diff.tsx:179
 msgid "Note"
 msgstr "Note"
@@ -3717,7 +3709,7 @@ msgstr "Observed VHDX reduction {observedGiB} GiB"
 msgid "Off"
 msgstr "Off"
 
-#: src/features/me-agent-detail.tsx:86
+#: src/features/me-agent-detail.tsx:85
 msgid "Off (client classifier)"
 msgstr "Off (client classifier)"
 
@@ -3880,7 +3872,7 @@ msgstr "OPPO remote control"
 msgid "Optional note"
 msgstr "Optional note"
 
-#: src/features/me-agent-detail.tsx:95
+#: src/features/me-agent-detail.tsx:94
 msgid "Opus tier"
 msgstr "Opus tier"
 
@@ -4042,8 +4034,8 @@ msgstr "Pending messages"
 msgid "Pending messages unavailable: {deferredError}"
 msgstr "Pending messages unavailable: {deferredError}"
 
-#: src/features/me-agent-detail.tsx:277
-#: src/features/me-agent-detail.tsx:279
+#: src/features/me-agent-detail.tsx:273
+#: src/features/me-agent-detail.tsx:275
 msgid "Permission mode"
 msgstr "Permission mode"
 
@@ -4443,7 +4435,7 @@ msgstr "Rename via /rename in the agent pane"
 msgid "Rename window"
 msgstr "Rename window"
 
-#: src/features/me-agent-detail.tsx:133
+#: src/features/me-agent-detail.tsx:132
 msgid "Replace API key"
 msgstr "Replace API key"
 
@@ -4926,8 +4918,8 @@ msgstr "Runtime status is available on this computer only"
 msgid "Sampled every 30 seconds"
 msgstr "Sampled every 30 seconds"
 
-#: src/features/me-agent-detail.tsx:174
-#: src/features/me-agent-detail.tsx:233
+#: src/features/me-agent-detail.tsx:173
+#: src/features/me-agent-detail.tsx:232
 #: src/features/session-follow-up.tsx:98
 #: src/features/session-purpose.tsx:118
 #: src/features/session-tags-editor.tsx:192
@@ -4935,7 +4927,7 @@ msgstr "Sampled every 30 seconds"
 msgid "Save"
 msgstr "Save"
 
-#: src/features/me-agent-detail.tsx:370
+#: src/features/me-agent-detail.tsx:366
 msgid "Save availability and note"
 msgstr "Save availability and note"
 
@@ -4943,18 +4935,18 @@ msgstr "Save availability and note"
 msgid "Save times"
 msgstr "Save times"
 
-#: src/features/me-agent-detail.tsx:25
+#: src/features/me-agent-detail.tsx:24
 #: src/features/session-worktree-detail.tsx:50
 msgid "Saved"
 msgstr "Saved"
 
-#: src/features/me-agent-detail.tsx:158
+#: src/features/me-agent-detail.tsx:157
 msgid "Saving writes api.kimi.ai/coding/, ANTHROPIC_API_KEY, all Claude tiers, effort=high, and compact/max-context (262144 or 1048576 for [1m]). Restart the Kimi pane for /status to refresh."
 msgstr "Saving writes api.kimi.ai/coding/, ANTHROPIC_API_KEY, all Claude tiers, effort=high, and compact/max-context (262144 or 1048576 for [1m]). Restart the Kimi pane for /status to refresh."
 
-#: src/features/me-agent-detail.tsx:174
-#: src/features/me-agent-detail.tsx:233
-#: src/features/me-agent-detail.tsx:370
+#: src/features/me-agent-detail.tsx:173
+#: src/features/me-agent-detail.tsx:232
+#: src/features/me-agent-detail.tsx:366
 msgid "Saving…"
 msgstr "Saving…"
 
@@ -5420,7 +5412,7 @@ msgstr "Some numbers are missing: {missing}"
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "Someone just used the desk; sending in {retryIn}s…"
 
-#: src/features/me-agent-detail.tsx:98
+#: src/features/me-agent-detail.tsx:97
 msgid "Sonnet tier"
 msgstr "Sonnet tier"
 
@@ -5566,7 +5558,7 @@ msgstr "Structured by {provider}"
 msgid "Structuring…"
 msgstr "Structuring…"
 
-#: src/features/me-agent-detail.tsx:107
+#: src/features/me-agent-detail.tsx:106
 msgid "Sub-agent"
 msgstr "Sub-agent"
 
@@ -6395,8 +6387,8 @@ msgstr "Usage"
 msgid "Usage from"
 msgstr "Usage from"
 
-#: src/features/me-agent-detail.tsx:203
-#: src/features/me-agent-detail.tsx:250
+#: src/features/me-agent-detail.tsx:202
+#: src/features/me-agent-detail.tsx:249
 msgid "Use CLI default"
 msgstr "Use CLI default"
 

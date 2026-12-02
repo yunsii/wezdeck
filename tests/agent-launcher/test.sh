@@ -25,11 +25,13 @@ chmod +x "$FAKE_CLAUDE"
 printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" > "${AGY_TEST_LOG:?}"\nprintf "managed=%%s\\n" "${WEZDECK_AGY_MANAGED:-}" >> "${AGY_TEST_LOG:?}"\n' > "$FAKE_AGY"
 chmod +x "$FAKE_AGY"
 
-# Tracked default in wezterm-x/local.example/shared.env is auto; local/shared.env
-# (loaded by runtime_env_load_managed) should match on this machine.
-grep -Eq "^MANAGED_AGENT_PERMISSION_PROFILE=['\"]?auto['\"]?$" \
-  "$REPO_ROOT/wezterm-x/local.example/shared.env"
-printf 'PASS tracked shared.env default permission profile is auto\n'
+# Permission is managed per agent in the Web console; the tracked shared.env
+# template no longer carries a machine default.
+if grep -Eq '^MANAGED_AGENT_PERMISSION_PROFILE=' "$REPO_ROOT/wezterm-x/local.example/shared.env"; then
+  echo 'FAIL tracked shared.env still sets MANAGED_AGENT_PERMISSION_PROFILE' >&2
+  exit 1
+fi
+printf 'PASS tracked shared.env carries no permission default\n'
 
 env -i \
   HOME="$TEST_ROOT/home" \
@@ -78,14 +80,33 @@ test -f "$TEST_ROOT/codex-home/auto.config.toml"
 test ! -L "$TEST_ROOT/codex-home/auto.config.toml"
 printf 'PASS agent-launcher converts Codex overlay symlink to a regular file\n'
 
+# Permission precedence: inline (a restart keeping the pane's mode) >
+# the resumed chat's record (sessions.json) > the agent's Web setting
+# (agent-profiles/<id>.json) > auto. shared.env / shell-env no longer decide.
+SETTINGS_DIR="$TEST_ROOT/home/.config/wezdeck/agent-profiles"
+mkdir -p "$SETTINGS_DIR"
 printf 'MANAGED_AGENT_PERMISSION_PROFILE=full-access\n' \
   > "$TEST_ROOT/shell-env/99-test.env"
+run_claude_with_settings() {
+  env -i HOME="$TEST_ROOT/home" NVM_DIR="$NVM_DIR" SHELL_ENV_DIR="$TEST_ROOT/shell-env" \
+    CLAUDE_TEST_LOG="$CLAUDE_LOG" PATH=/usr/bin:/bin WEZTERM_NO_LOADING_BANNER=1 \
+    WEZTERM_RUNTIME_LOG_FILE="$TEST_ROOT/permission.log" "$@" \
+    bash "$REPO_ROOT/scripts/runtime/agent-launcher.sh" claude
+}
+run_claude_with_settings
+grep -Fxq -- '--continue' "$CLAUDE_LOG"
+grep -q 'permission_source="\?default' "$TEST_ROOT/permission.log"
+printf 'PASS a shell-env permission is ignored; unset is auto\n'
+printf '{"permission":"full-access"}\n' > "$SETTINGS_DIR/grok.json"
+run_claude_with_settings
+grep -Fxq -- '--continue' "$CLAUDE_LOG"
+printf 'PASS a Grok full-access setting does not reach Claude\n'
 
+printf '{"permission":"full-access"}\n' > "$SETTINGS_DIR/codex.json"
 env -i \
   HOME="$TEST_ROOT/home" \
   NVM_DIR="$NVM_DIR" \
   CODEX_HOME="$TEST_ROOT/codex-home" \
-  SHELL_ENV_DIR="$TEST_ROOT/shell-env" \
   CODEX_TEST_LOG="$LOG" \
   PATH=/usr/bin:/bin \
   WEZTERM_NO_LOADING_BANNER=1 \
@@ -95,52 +116,35 @@ grep -Fxq -- '--no-daemon --profile full-access resume --last' "$LOG"
 test -f "$TEST_ROOT/codex-home/full-access.config.toml"
 test ! -L "$TEST_ROOT/codex-home/full-access.config.toml"
 grep -Eq '^approval_policy = "never"$' "$TEST_ROOT/codex-home/full-access.config.toml"
-printf 'PASS agent-launcher applies full-access overlay when requested\n'
+printf 'PASS agent setting full-access applies the Codex overlay\n'
 
-env -i \
-  HOME="$TEST_ROOT/home" \
-  NVM_DIR="$NVM_DIR" \
-  CODEX_HOME="$TEST_ROOT/codex-home" \
-  SHELL_ENV_DIR="$TEST_ROOT/shell-env" \
-  CLAUDE_TEST_LOG="$CLAUDE_LOG" \
-  PATH=/usr/bin:/bin \
-  WEZTERM_NO_LOADING_BANNER=1 \
-  bash "$REPO_ROOT/scripts/runtime/agent-launcher.sh" claude
-
-grep -Fxq -- '--permission-mode bypassPermissions --continue' "$CLAUDE_LOG"
-printf 'PASS agent-launcher maps full-access to Claude permission mode\n'
-
-# Per-agent permission (Web 我的 › 智能体, agent-profiles/<id>.json): over the
-# shared env, under an inline value (a resume restart keeping the pane's own
-# mode); another agent's setting never applies.
-SETTINGS_DIR="$TEST_ROOT/home/.config/wezdeck/agent-profiles"
-mkdir -p "$SETTINGS_DIR"
-printf '{"permission":"auto"}\n' > "$SETTINGS_DIR/claude.json"
-printf '{"permission":"full-access"}\n' > "$SETTINGS_DIR/grok.json"
-run_claude_with_settings() {
-  env -i HOME="$TEST_ROOT/home" NVM_DIR="$NVM_DIR" SHELL_ENV_DIR="$TEST_ROOT/shell-env" \
-    CLAUDE_TEST_LOG="$CLAUDE_LOG" PATH=/usr/bin:/bin WEZTERM_NO_LOADING_BANNER=1 \
-    WEZTERM_RUNTIME_LOG_FILE="$TEST_ROOT/permission.log" "$@" \
-    bash "$REPO_ROOT/scripts/runtime/agent-launcher.sh" claude
-}
-run_claude_with_settings
-grep -Fxq -- '--continue' "$CLAUDE_LOG"
-printf 'PASS agent setting auto overrides the shared full-access default\n'
-run_claude_with_settings MANAGED_AGENT_PERMISSION_PROFILE=full-access
-grep -Fxq -- '--permission-mode bypassPermissions --continue' "$CLAUDE_LOG"
-printf 'PASS an inline permission (restart keep) overrides the agent setting\n'
-rm -f "$SETTINGS_DIR/claude.json"
-printf 'MANAGED_AGENT_PERMISSION_PROFILE=auto\n' > "$TEST_ROOT/shell-env/99-test.env"
-run_claude_with_settings
-grep -Fxq -- '--continue' "$CLAUDE_LOG"
-printf 'PASS a Grok full-access setting does not reach Claude\n'
 printf '{"permission":"full-access"}\n' > "$SETTINGS_DIR/claude.json"
 run_claude_with_settings
 grep -Fxq -- '--permission-mode bypassPermissions --continue' "$CLAUDE_LOG"
 grep -q 'permission_source="\?agent_setting' "$TEST_ROOT/permission.log"
-printf 'PASS agent setting full-access applies and logs its source\n'
-rm -f "$SETTINGS_DIR/claude.json" "$SETTINGS_DIR/grok.json"
-printf 'MANAGED_AGENT_PERMISSION_PROFILE=full-access\n' > "$TEST_ROOT/shell-env/99-test.env"
+printf 'PASS agent setting full-access maps to Claude permission mode\n'
+printf '{"permission":"auto"}\n' > "$SETTINGS_DIR/claude.json"
+run_claude_with_settings MANAGED_AGENT_PERMISSION_PROFILE=full-access
+grep -Fxq -- '--permission-mode bypassPermissions --continue' "$CLAUDE_LOG"
+printf 'PASS an inline permission (restart keep) overrides the agent setting\n'
+
+# Resuming a known chat keeps the mode it started with, whatever the agent
+# setting says now; `base` (recorded before auto became the default) = none.
+mkdir -p "$TEST_ROOT/home/.local/state/wezdeck"
+cat > "$TEST_ROOT/home/.local/state/wezdeck/sessions.json" <<'JSON'
+{"version":2,"by_agent":{"rec-full":"S1","rec-base":"S1"},
+ "sessions":{"S1":{"id":"S1","chats":[
+   {"agent_id":"rec-full","permission":"full-access"},
+   {"agent_id":"rec-base","permission":"base"}]}}}
+JSON
+run_claude_with_settings WEZDECK_RESUME_SESSION_ID=rec-full
+grep -q 'permission_profile="\?full-access.*permission_source="\?session_record' "$TEST_ROOT/permission.log"
+printf '{"permission":"full-access"}\n' > "$SETTINGS_DIR/claude.json"
+run_claude_with_settings WEZDECK_RESUME_SESSION_ID=rec-base
+tail -n 3 "$TEST_ROOT/permission.log" | grep -q 'permission_profile="\?base.*permission_source="\?session_record'
+printf 'PASS a resumed chat keeps its recorded permission over the agent setting\n'
+rm -f "$TEST_ROOT/home/.local/state/wezdeck/sessions.json" "$SETTINGS_DIR/grok.json"
+printf '{"permission":"full-access"}\n' > "$SETTINGS_DIR/agy.json"
 
 env -i \
   HOME="$TEST_ROOT/home" \
@@ -215,6 +219,7 @@ grep -Fxq -- '--permission-mode bypassPermissions' "$CLAUDE_LOG"
 printf 'PASS agent-launcher FORCE_FRESH skips Claude continue/resume\n'
 
 mkdir -p "$TEST_ROOT/home/.config/wezdeck/agent-models"
+rm -f "$SETTINGS_DIR/codex.json" "$SETTINGS_DIR/claude.json"
 printf "MODEL='gpt-6.2-sol'\n" > "$TEST_ROOT/home/.config/wezdeck/agent-models/codex.env"
 printf "MODEL='sonnet'\n" > "$TEST_ROOT/home/.config/wezdeck/agent-models/claude.env"
 env -i HOME="$TEST_ROOT/home" NVM_DIR="$NVM_DIR" CODEX_HOME="$TEST_ROOT/codex-home" \

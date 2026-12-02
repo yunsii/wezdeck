@@ -92,17 +92,13 @@ func TestAgentProfilePermissionSetting(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("WEZDECK_REPO", home)
-	for _, dir := range []string{"config", "wezterm-x/local"} {
+	for _, dir := range []string{"config"} {
 		if err := os.MkdirAll(filepath.Join(home, dir), 0o755); err != nil {
 			t.Fatal(err)
 		}
 	}
 	if err := os.WriteFile(filepath.Join(home, "config", "worktree-task.env"),
 		[]byte("WT_PROVIDER_AGENT_PROFILE_GROK_RESUME_COMMAND=grok\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(home, "wezterm-x", "local", "shared.env"),
-		[]byte("MANAGED_AGENT_PERMISSION_PROFILE='auto'\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	set := func(args string) error {
@@ -127,13 +123,10 @@ func TestAgentProfilePermissionSetting(t *testing.T) {
 		t.Fatal(err)
 	}
 	out := listed.(map[string]any)
-	if out["permission_default"] != "auto" {
-		t.Fatalf("permission_default = %v", out["permission_default"])
-	}
 	if p := out["profiles"].([]agentProfile)[0]; p.ID != "grok" || p.Permission != "full-access" {
 		t.Fatalf("listed profile %+v", p)
 	}
-	// clearing everything removes the file: the launcher falls back to shared.env
+	// clearing everything removes the file: the launcher falls back to auto
 	if err := set(`{"profile":"grok","note":"","disabled":false,"permission":""}`); err != nil {
 		t.Fatal(err)
 	}

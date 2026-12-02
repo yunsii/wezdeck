@@ -61,9 +61,10 @@ if [[ "${1:-}" == codex && "${2:-}" == --interactive ]]; then
   exec codex --no-daemon "$@"
 fi
 
-# An item/workspace override is injected as an inline environment assignment
-# by Lua or resume-command.sh. Preserve it across the shared env load so the
-# more specific launch context wins over the machine default.
+# An inline MANAGED_AGENT_PERMISSION_PROFILE comes only from a resume restart
+# keeping the pane's own mode (session-restart.sh → resume-command.sh). Keep
+# it across the env load; a value from shared.env or shell-env is retired
+# (permission is managed per agent in the Web console) and dropped below.
 permission_override_set=0
 permission_override=""
 if [[ -n "${MANAGED_AGENT_PERMISSION_PROFILE+x}" ]]; then
@@ -76,6 +77,8 @@ runtime_env_load_managed
 if (( permission_override_set )); then
   MANAGED_AGENT_PERMISSION_PROFILE="$permission_override"
   export MANAGED_AGENT_PERMISSION_PROFILE
+else
+  unset MANAGED_AGENT_PERMISSION_PROFILE
 fi
 runtime_env_add_user_cli_paths
 # shellcheck disable=SC1091
@@ -142,29 +145,61 @@ print_loading_banner() {
 # shellcheck disable=SC1091
 . "$script_dir/agent-otel-lib.sh"
 
-# Permission precedence: an inline MANAGED_AGENT_PERMISSION_PROFILE (a resume
-# restart keeping the pane's own mode) > the agent's Web setting
-# (agent-profiles/<id>.json "permission", 我的 › 智能体) > shared.env.
-# Workspace items no longer carry permission: a repo-scoped full-access meant
-# for one agent reached every agent launched there.
-PERMISSION_SOURCE=shared_env
+# Permission precedence (docs/workspaces.md#permission-profiles):
+#   1. inline — a resume restart keeping the pane's own mode;
+#   2. session_record — resuming a known conversation: the mode it first ran
+#      with (sessions.json chat "permission", recorded by the relay);
+#   3. agent_setting — the agent's Web setting (agent-profiles/<id>.json
+#      "permission", 我的 › 智能体);
+#   4. default — auto.
+# `base` (a chat recorded before auto became the default) means no profile.
+PERMISSION_SOURCE=default
+session_record_permission() {
+  local id="$1"
+  local store="${WEZDECK_SESSIONS_FILE:-$HOME/.local/state/wezdeck/sessions.json}"
+  [[ -n "$id" && -r "$store" ]] && command -v jq >/dev/null 2>&1 || return 0
+  jq -r --arg id "$id" '
+    (.by_agent[$id] // "") as $s
+    | if $s == "" then empty else ((.sessions[$s].chats // [])[]
+      | select(.agent_id == $id) | .permission // empty) end' "$store" 2>/dev/null | head -n 1
+}
+
+resumed_session_id() {
+  [[ "${WEZDECK_FORCE_FRESH_SESSION:-0}" == "1" ]] && return 0
+  # shellcheck disable=SC1091
+  . "$script_dir/agent-session-resolve.sh" 2>/dev/null || return 0
+  agent_session_resolve_current 2>/dev/null || true
+}
+
 apply_profile_permission() {
   local profile="${1//-/_}"
   local path="$HOME/.config/wezdeck/agent-profiles/${profile}.json"
-  local value=""
+  local value="" id=""
   if (( permission_override_set )); then
     PERMISSION_SOURCE=inline
     return 0
   fi
-  [[ -r "$path" ]] && command -v jq >/dev/null 2>&1 || return 0
-  value="$(jq -r 'if type == "object" then (.permission // "") else "" end' "$path" 2>/dev/null || true)"
+  id="$(resumed_session_id)"
+  value="$(session_record_permission "$id")"
   case "$value" in
-    auto|full-access)
+    auto|full-access|base)
+      [[ "$value" == base ]] && value=""
       MANAGED_AGENT_PERMISSION_PROFILE="$value"
       export MANAGED_AGENT_PERMISSION_PROFILE
-      PERMISSION_SOURCE=agent_setting
+      PERMISSION_SOURCE=session_record
+      return 0
       ;;
   esac
+  value=""
+  if [[ -r "$path" ]] && command -v jq >/dev/null 2>&1; then
+    value="$(jq -r 'if type == "object" then (.permission // "") else "" end' "$path" 2>/dev/null || true)"
+  fi
+  case "$value" in
+    auto|full-access) PERMISSION_SOURCE=agent_setting ;;
+    *) value=auto; PERMISSION_SOURCE=default ;;
+  esac
+  MANAGED_AGENT_PERMISSION_PROFILE="$value"
+  export MANAGED_AGENT_PERMISSION_PROFILE
 }
 
 apply_profile_permission "$agent"
@@ -193,7 +228,7 @@ log_resume_boot() {
       "agent=$name" "mode=resume_attempt" \
       "permission_profile=$permission_profile" \
       "permission_resolution=$permission_resolution" \
-      "permission_source=${PERMISSION_SOURCE:-shared_env}" "cwd=$PWD" || true
+      "permission_source=${PERMISSION_SOURCE:-default}" "cwd=$PWD" || true
   fi
 }
 

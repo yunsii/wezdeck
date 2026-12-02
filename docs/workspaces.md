@@ -36,7 +36,7 @@ Web 新会话 checks a per-repository limit before allocating another linked wor
 - Managed Agent launches and restarts resolve through `agent-launcher.sh` and the shared typed-resume chain (pane option, durable pin, verified attention entry, then cwd-scoped CLI continue). Web and `worktree-task` select the target worktree; terminal shortcut menus no longer create or refresh Agent panes.
 - `session.refresh-current-window` (hotkey `F5`, also palette accelerator `r`) only respawns the focused pane: focus the agent pane to bring the agent back under the resume profile, focus a secondary pane to respawn just that shell. The "primary pane" of a managed window is identified by pane id (the first entry from `tmux list-panes`), not pane index — under this repo's `tmux.conf` (`pane-base-index 1`) the agent pane's index is `1`. Use `refresh-current-session` if you want the whole window rebuilt regardless of focus.
 - The pane's `@wezterm_pane_role=agent-cli:<base>` tag is written by managed Agent creation and refresh paths. `@agent_pane_match` remains available to `agent-ctrl-n.sh`, which Web session restart uses; removing terminal `Ctrl+n` does not remove that process-state guard.
-- Managed Codex panes pass the generic `MANAGED_AGENT_PERMISSION_PROFILE` from `wezterm-x/local/shared.env` to `codex --profile <name> resume --last`; the obsolete `MANAGED_CODEX_PROFILE` field is ignored with a warning. Before launch, the managed launcher applies the tracked `auto.config.toml` / `full-access.config.toml` permission templates into `CODEX_HOME` as regular files (managed keys only; Codex runtime keys on the host copy are preserved; leftover symlinks into the checkout are converted). Failure to apply the selected overlay stops the launch with an actionable error. The base `~/.codex/config.toml` remains the shared configuration and the profile overlays only change permission behavior. Set `full-access` only for an explicitly trusted personal workstation.
+- Managed Codex panes pass the resolved permission mode ([Permission Profiles](#permission-profiles)) to `codex --profile <name> resume --last`; the obsolete `MANAGED_CODEX_PROFILE` field is ignored with a warning. Before launch, the managed launcher applies the tracked `auto.config.toml` / `full-access.config.toml` permission templates into `CODEX_HOME` as regular files (managed keys only; Codex runtime keys on the host copy are preserved; leftover symlinks into the checkout are converted). Failure to apply the selected overlay stops the launch with an actionable error. The base `~/.codex/config.toml` remains the shared configuration and the profile overlays only change permission behavior. Set `full-access` only for an explicitly trusted personal workstation.
 - Profile command strings are sourced from `config/worktree-task.env` (repo-level) and `~/.config/worktree-task/config.env` (user-level). The Lua baseline in `wezterm-x/lua/constants.lua` only carries bare fallbacks used when no env file populates them, so both WezTerm workspace panes and worktree-task quick-create windows read the same single source of truth; edit the env file to change every surface at once.
 - Naming convention asymmetry: shell-side reads use the literal `<base>-resume` form (hyphen) to derive `WT_PROVIDER_AGENT_PROFILE_<UPPER>_RESUME_COMMAND` env keys, while the Lua env parser in `wezterm-x/lua/config/managed_cli.lua` normalizes the captured profile name with `[^a-z0-9]+ → _`, so the registered Lua key is `<base>_resume` (underscore). The workspace-open resolver in `wezterm-x/lua/constants.lua` looks up `<base>_resume`. If you add a new managed agent profile, update both sides or `default_resume_profile` will silently fall back to the bare profile.
 
@@ -130,32 +130,36 @@ config = {
   on the WSL host at startup. No runtime sync is needed after changing them.
 - **Managed entry points** (Web, `worktree-task`, restart and cold-spawn)
   resolve the same repository and system defaults. Linked worktrees inherit the
-  main checkout's repository setting. The generated `workspace-agent-map.tsv`
-  is no longer read by launch paths (both columns retired).
+  main checkout's repository setting. `workspace-agent-map.tsv` is no longer
+  generated or read.
 - Registered profiles today: `claude`, `claude_sub2api`, `claude_kimi`, `codex`, `grok`, `agy` (each with a `_resume` Lua key / `-resume` shell form). Add new ones in `config/worktree-task.env` + `scripts/runtime/agent-launcher.sh`.
 
 ### Permission Profiles
 
-Agent family and permission mode are separate fields. `MANAGED_AGENT_PROFILE`
-selects the CLI family; the permission mode is set per agent in
-`我的 › 智能体` › 权限模式 (`agent-profiles/<id>.json` `permission`, saved
-through `agent.profile.settings`). `agent-launcher.sh`, where every launch
-path ends, resolves it in this order:
+Agent family and permission mode are separate fields, both managed in the
+Web console like the repository agent: the permission mode is set per agent
+in `我的 › 智能体` › 权限模式 (Auto / 完全访问; `agent-profiles/<id>.json`
+`permission`, saved through `agent.profile.settings`; unset is Auto). There
+is no machine or workspace default any more: `MANAGED_AGENT_PERMISSION_PROFILE`
+in `shared.env` / `shell-env.d` and item `permission_profile` are ignored.
+`agent-launcher.sh`, where every launch path ends, resolves the mode:
 
-1. an inline `MANAGED_AGENT_PERMISSION_PROFILE` — only a resume restart of the
-   same conversation (`session-restart.sh`) passes one: the mode the pane ran
-   with (`@wezdeck_agent_permission_profile`), so an upgrade restart never
-   changes it;
-2. the agent's own setting (`auto` | `full-access`);
-3. `MANAGED_AGENT_PERMISSION_PROFILE` in `shared.env` (本机默认; empty = each
-   CLI's base config).
+1. `inline` — a resume restart of the same conversation
+   (`session-restart.sh`) passes the mode the pane ran with
+   (`@wezdeck_agent_permission_profile`);
+2. `session_record` — resuming a known conversation (history open, cold
+   restore, F5, typed resume) uses the mode it first ran with: the relay
+   records the pane's mode on the chat in `sessions.json` (`permission`,
+   first value kept); `base` there means no profile;
+3. `agent_setting` — the agent's Web setting, for new conversations;
+4. `default` — Auto.
 
-The boot row in `category=primary_pane` logs `permission_profile`,
-`permission_resolution` and `permission_source`
-(`inline` | `agent_setting` | `shared_env`). A Claude full-access launch asks
-once at the terminal to accept Bypass Permissions mode; until then the relay
-refuses Web sends and keys to that pane (its preselected "No, exit" would end
-it). The current adapters are:
+So a conversation keeps its mode for life; changing an agent's setting only
+affects new conversations. The boot row in `category=primary_pane` logs
+`permission_profile`, `permission_resolution` and `permission_source`. A
+Claude full-access launch asks once at the terminal to accept Bypass
+Permissions mode; until then the relay refuses Web sends and keys to that
+pane (its preselected "No, exit" would end it). The current adapters are:
 
 | Agent | `auto` | `full-access` |
 |---|---|---|
@@ -331,7 +335,6 @@ Edit `wezterm-x/local/workspaces.lua` when you need to change:
 
 - your private project directories
 - machine-specific workspace overrides
-- per-project permission overrides that should not be committed (sync regenerates `workspace-agent-map.tsv` for shell launch paths)
 - raw per-project command overrides that should bypass the managed launcher
 - optional per-item `title` for the WezTerm tab display name (defaults to the cwd basename; does not rename the checkout dir or the tmux session id)
 

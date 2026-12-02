@@ -303,11 +303,6 @@ prepare_runtime_subflow() {
     sync_trace "step=terminal-settings status=completed plugin=$TERMINAL_CLIENT"
   fi
 
-  if [[ -x "$REPO_ROOT/scripts/runtime/render-workspace-agent-map.sh" ]]; then
-    "$REPO_ROOT/scripts/runtime/render-workspace-agent-map.sh"
-    sync_trace "step=render-workspace-agent-map status=completed"
-  fi
-
   # Mirror source → target directly. --delete removes stale files; the
   # --exclude flags protect per-target metadata files (written below)
   # from being deleted as "unknown to source" on subsequent syncs.
@@ -389,8 +384,7 @@ run_runtime_native_flow() {
   fi
 
   # Two independent chains run in parallel:
-  #   runtime: workspace-agent-map
-  #            → rsync runtime → write metadata
+  #   runtime: rsync runtime → write metadata
   #   native:  wezdeck-host build → rsync native
   # rsync writes incrementally to TARGET (no temp+rename publish step);
   # subsequent syncs only write changed files.

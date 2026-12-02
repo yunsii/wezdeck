@@ -156,9 +156,8 @@ resume_command_active_profile() {
 resume_command_active_permission_profile() {
   # Only session-restart.sh resuming the same conversation passes a
   # permission inline: the one the pane ran with (`base` = no profile).
-  # Everything else leaves it to agent-launcher.sh, which applies the agent's
-  # Web setting, then shared.env. The workspace map's permission column is
-  # retired (it applied a repo-scoped mode to whichever agent ran there).
+  # Everything else leaves it to agent-launcher.sh (session record, then the
+  # agent's Web setting, then auto).
   if [[ -n "${WEZDECK_PANE_PERMISSION_PROFILE:-}" ]]; then
     printf '%s\n' "$WEZDECK_PANE_PERMISSION_PROFILE"
   fi
@@ -227,7 +226,7 @@ resume_command_apply_permission_profile() {
 
 # resolve_profile_resume_command <wezterm_config_repo> <profile> [cwd]
 # Resume argv for an explicit agent profile (session handoff sticky window
-# agent), independent of MANAGED_AGENT_PROFILE / workspace-agent-map.
+# agent), independent of the repository and system defaults.
 resolve_profile_resume_command() {
   local wezterm_repo="${1:-}"
   local profile="${2:-}"

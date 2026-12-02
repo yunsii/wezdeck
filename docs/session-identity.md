@@ -93,8 +93,10 @@ discovery-path calls it:
   existing `lockPrivateStateFile` (the relay and the local `serve` process
   both write today). The host does not use SQLite. Each record: `id`,
   `created_at`, `archived_at`, `repo` / `worktree`, `pane` binding,
-  `chats[] {agent_id, family, started_at, reason}` (the session's agent is
-  the current chat's family), `pinned_at`, `tags`, `follow_up`,
+  `chats[] {agent_id, family, started_at, reason, permission}` (the
+  session's agent is the current chat's family; `permission` is the mode the
+  chat first ran with, which every resume keeps —
+  [workspaces.md](./workspaces.md#permission-profiles)), `pinned_at`, `tags`, `follow_up`,
   `title` (manual only), `order_at`. Also an index from agent id to session
   id.
 - `session-pins.json` and `session-annotations.json` fold into this file.

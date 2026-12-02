@@ -161,14 +161,7 @@ func listAgentProfiles() (any, error) {
 	if body, err := os.ReadFile(systemAgentSettingsPath()); err == nil {
 		systemOverride = strings.TrimSpace(string(body))
 	}
-	return map[string]any{"v": 1, "ok": true, "profiles": profiles, "default": active, "machine_default": machineAgentProfile(), "system_override": systemOverride,
-		"permission_default": machinePermissionProfile()}, nil
-}
-
-// machinePermissionProfile: the shared.env permission every agent without
-// its own setting launches with ("" = each CLI's base config).
-func machinePermissionProfile() string {
-	return readEnvAssignment(filepath.Join(repoRoot(), "wezterm-x", "local", "shared.env"), "MANAGED_AGENT_PERMISSION_PROFILE")
+	return map[string]any{"v": 1, "ok": true, "profiles": profiles, "default": active, "machine_default": machineAgentProfile(), "system_override": systemOverride}, nil
 }
 
 func maskKey(key string) string {

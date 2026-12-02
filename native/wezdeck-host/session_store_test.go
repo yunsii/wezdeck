@@ -1,7 +1,9 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
+	"strings"
 	"testing"
 	"time"
 )
@@ -254,5 +256,33 @@ func TestSplitLiveCollisions(t *testing.T) {
 	}
 	if splitLiveCollisions(s, obs, 3) {
 		t.Fatal("split twice")
+	}
+}
+
+func TestChatPermissionRecordedOnce(t *testing.T) {
+	s := newSessionStore()
+	pane := wdPane{Socket: "/s", TmuxSession: "t", Pane: "%1"}
+	o := chatObservation{AgentID: "11111111-1111-1111-1111-111111111111", Family: "claude", Pane: pane, Permission: "auto"}
+	bindChat(s, o, 1)
+	if allBound(s, []chatObservation{o}) {
+		t.Fatal("a chat without its permission must not count as bound")
+	}
+	if !recordChatPermission(s, o) {
+		t.Fatal("permission not recorded")
+	}
+	if !allBound(s, []chatObservation{o}) {
+		t.Fatal("recorded chat should be bound")
+	}
+	// resumed later under other defaults: the first mode stays
+	o.Permission = "full-access"
+	if recordChatPermission(s, o) {
+		t.Fatal("a later mode overwrote the recorded one")
+	}
+	if got := s.Sessions[s.ByAgent[o.AgentID]].chat(o.AgentID).Permission; got != "auto" {
+		t.Fatalf("permission = %q", got)
+	}
+	body, err := json.Marshal(s)
+	if err != nil || !strings.Contains(string(body), `"permission":"auto"`) {
+		t.Fatalf("permission not persisted: %s %v", body, err)
 	}
 }

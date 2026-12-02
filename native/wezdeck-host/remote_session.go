@@ -372,6 +372,7 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 		}
 		if alive && !readOnly {
 			card.Upgrade = cardUpgrade(id, p.pid, card.Agent)
+			card.Permission = p.permission
 		}
 		if e.TmuxSession != "" {
 			card.Detached = !p.attached

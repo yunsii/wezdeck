@@ -65,7 +65,6 @@ export async function pageWithProfiles(
         default: systemOverride || 'codex',
         machine_default: 'codex',
         system_override: systemOverride,
-        permission_default: 'auto',
         profiles: [
           { id: 'claude', label: 'Claude', ...settings.claude },
           {

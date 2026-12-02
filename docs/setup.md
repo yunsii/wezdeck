@@ -59,7 +59,7 @@ Check it with `scripts/dev/install-habit-snapshot.sh --check` and
 
 1. Copy `wezterm-x/local.example/` to `wezterm-x/local/`.
 2. Edit `wezterm-x/local/constants.lua` for `runtime_mode`, runtime shell, UI variant, and OS-specific integrations such as `default_domain` or Chrome debug profile path.
-3. Edit `wezterm-x/local/shared.env` for repo-machine config values consumed by both Lua and shell — `MANAGED_AGENT_PROFILE` (machine fallback; Web 我的 › 智能体 can set the system default), `MANAGED_AGENT_PERMISSION_PROFILE`, `WEZTERM_VSCODE_PROFILE`, `WEZTERM_VSCODE_MAX_WINDOWS`, and so on. For user-level secrets that should not be tied to a specific repo clone (CNB tokens, third-party API keys), prefer `~/.config/shell-env.d/<name>.env` instead — see [Env Loading Model](#env-loading-model) for the contract.
+3. Edit `wezterm-x/local/shared.env` for repo-machine config values consumed by both Lua and shell — `MANAGED_AGENT_PROFILE` (machine fallback; Web 我的 › 智能体 can set the system default), `WEZTERM_VSCODE_PROFILE`, `WEZTERM_VSCODE_MAX_WINDOWS`, and so on. For user-level secrets that should not be tied to a specific repo clone (CNB tokens, third-party API keys), prefer `~/.config/shell-env.d/<name>.env` instead — see [Env Loading Model](#env-loading-model) for the contract.
 4. Edit `wezterm-x/local/workspaces.lua` for your private project directories.
 5. Optionally create `~/.config/worktree-task/config.env` when you need to point globally installed `worktree-task` back at this checkout with `WEZDECK_REPO=/absolute/path` (legacy `WEZTERM_CONFIG_REPO=...` still accepted).
 6. Optionally edit `wezterm-x/local/command-panel.sh` for machine-local tmux command palette entries exposed through `Ctrl+Shift+P`.
@@ -125,7 +125,7 @@ Re-run `skills/wezdeck-runtime-ops/scripts/sync-runtime.sh` and reload for chang
 
 There is one unified env loader for managed-runtime shell scripts: `scripts/runtime/runtime-env-lib.sh`. Any agent / status / hook entry point that needs env should source it and call `runtime_env_load_managed`, which sources two layers in this order (later wins):
 
-1. `wezterm-x/local/shared.env` — repo-machine config (synced to Windows runtime; consumed by both Lua and shell). Use for non-secret machine choices like `MANAGED_AGENT_PROFILE`, `MANAGED_AGENT_PERMISSION_PROFILE`, `WEZTERM_VSCODE_PROFILE`, `WEZTERM_VSCODE_MAX_WINDOWS`, `WEZTERM_DISK_VOLUME` / `WEZTERM_DISK_RESERVE_GB` (see [host-disk.md](./host-disk.md)), and VS Code launch overrides.
+1. `wezterm-x/local/shared.env` — repo-machine config (synced to Windows runtime; consumed by both Lua and shell). Use for non-secret machine choices like `MANAGED_AGENT_PROFILE`, `WEZTERM_VSCODE_PROFILE`, `WEZTERM_VSCODE_MAX_WINDOWS`, `WEZTERM_DISK_VOLUME` / `WEZTERM_DISK_RESERVE_GB` (see [host-disk.md](./host-disk.md)), and VS Code launch overrides.
 2. `${SHELL_ENV_DIR:-~/.config/shell-env.d}/*.env` in lex order — user-level secrets and interactive shell functions. Drop a new file there to add a secret; no loader edits. Interactive zsh sees the same directory only after the one-time [snippet](#interactive-zsh-shell-envd) is in `~/.zshrc` (place it after installer PATH blocks). Managed agents do not need that snippet.
 
 ### Interactive zsh (`shell-env.d`)
@@ -442,7 +442,7 @@ scripts/dev/agent-hooks.sh install --provider codex
 
 The install command preserves existing hook entries and creates a timestamped backup. Runtime sync only checks and warns; it never edits `~/.codex` or `~/.claude` automatically.
 
-For the complete WezDeck environment check, run [`skills/wezdeck-runtime-ops/scripts/check-runtime.sh`](../skills/wezdeck-runtime-ops/scripts/check-runtime.sh). It covers Lua syntax and managed config precheck, the configured agent CLI binary, agent hooks, the `agent-tools.env` marker, launcher permission overlays, resume/workspace-agent-map wiring, Node/fnm state, interactive `shell-env.d` injection (`scripts/dev/check-shell-env.sh`), the WSL bridge (`scripts/dev/check-wezdeck-host.sh`), and dependency floors; use `--advisory --skip-deps` when upstream access is unavailable. A missing `wezdeck-env.env` or `wezdeck:shell-env.d` snippet fails this check and is only a warning during sync. A missing `native/wezdeck-host/bin/wezdeck-host` fails the wezdeck-host gate (rebuild via `native/wezdeck-host/build.sh` or sync).
+For the complete WezDeck environment check, run [`skills/wezdeck-runtime-ops/scripts/check-runtime.sh`](../skills/wezdeck-runtime-ops/scripts/check-runtime.sh). It covers Lua syntax and managed config precheck, the configured agent CLI binary, agent hooks, the `agent-tools.env` marker, launcher permission overlays, resume/repository-agent wiring, Node/fnm state, interactive `shell-env.d` injection (`scripts/dev/check-shell-env.sh`), the WSL bridge (`scripts/dev/check-wezdeck-host.sh`), and dependency floors; use `--advisory --skip-deps` when upstream access is unavailable. A missing `wezdeck-env.env` or `wezdeck:shell-env.d` snippet fails this check and is only a warning during sync. A missing `native/wezdeck-host/bin/wezdeck-host` fails the wezdeck-host gate (rebuild via `native/wezdeck-host/build.sh` or sync).
 
 ## Retired Tmux Status Prompt Hook
 

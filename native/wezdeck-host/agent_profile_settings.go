@@ -13,9 +13,9 @@ import (
 type agentProfileSettings struct {
 	Note     string `json:"note,omitempty"`
 	Disabled bool   `json:"disabled,omitempty"`
-	// Permission mode for every managed launch of this agent ("auto" |
-	// "full-access"; empty follows shared.env MANAGED_AGENT_PERMISSION_PROFILE).
-	// agent-launcher.sh reads it; a resume restart keeps the pane's own mode.
+	// Permission mode for new launches of this agent ("full-access"; "" or
+	// "auto" = auto). agent-launcher.sh reads it; resuming a conversation keeps
+	// the mode it started with (sessions.json chat "permission").
 	Permission string `json:"permission,omitempty"`
 }
 

@@ -31,10 +31,13 @@ type wdPane struct {
 }
 
 type wdChat struct {
-	AgentID   string `json:"agent_id"`
-	Family    string `json:"family,omitempty"`
-	StartedAt int64  `json:"started_at"`
-	Reason    string `json:"reason"`
+	AgentID string `json:"agent_id"`
+	Family  string `json:"family,omitempty"`
+	// Permission the chat's agent first ran with (auto | full-access | base);
+	// agent-launcher.sh resumes the chat with it, whatever the defaults now say.
+	Permission string `json:"permission,omitempty"`
+	StartedAt  int64  `json:"started_at"`
+	Reason     string `json:"reason"`
 }
 
 type wdSession struct {
@@ -54,6 +57,15 @@ type wdSession struct {
 	Kept     bool     `json:"kept,omitempty"`
 	Tags     []string `json:"tags,omitempty"`
 	FollowUp string   `json:"follow_up,omitempty"`
+}
+
+func (s *wdSession) chat(agentID string) *wdChat {
+	for i := range s.Chats {
+		if s.Chats[i].AgentID == agentID {
+			return &s.Chats[i]
+		}
+	}
+	return nil
 }
 
 func (s *wdSession) current() *wdChat {
@@ -203,11 +215,12 @@ func rekeySessionsByFirstChat(s *sessionStore) {
 
 // chatObservation: one live chat the list saw in a pane.
 type chatObservation struct {
-	AgentID  string
-	Family   string
-	Prev     string // agent id this one replaced in the pane (ReplacedFrom)
-	Pane     wdPane
-	Worktree string
+	AgentID    string
+	Family     string
+	Prev       string // agent id this one replaced in the pane (ReplacedFrom)
+	Pane       wdPane
+	Worktree   string
+	Permission string
 }
 
 type bindOutcome struct {
@@ -496,6 +509,10 @@ func bindLiveChats(obs []chatObservation) *sessionStore {
 			if move, ok := chatMoveFor(s, res, o.AgentID); ok {
 				moves = append(moves, move)
 			}
+			if recordChatPermission(s, o) {
+				changed = true
+				relayLogf("session_bind", "outcome=permission chat=%s permission=%s", o.AgentID, o.Permission)
+			}
 			if res.Outcome != "" {
 				changed = true
 				relayLogf("session_bind", "outcome=%s session=%s chat=%s prev=%s family=%s reason=%s pane=%s",
@@ -575,7 +592,28 @@ func allBound(s *sessionStore, obs []chatObservation) bool {
 		if cur := ws.current(); o.Pane.Pane != "" && (cur == nil || cur.AgentID != o.AgentID) {
 			return false
 		}
+		if c := ws.chat(o.AgentID); o.Permission != "" && (c == nil || c.Permission == "") {
+			return false
+		}
 	}
+	return true
+}
+
+// recordChatPermission keeps the first permission seen for a chat: a later
+// resume under other defaults must not rewrite what the chat started with.
+func recordChatPermission(s *sessionStore, o chatObservation) bool {
+	if o.Permission == "" {
+		return false
+	}
+	ws := s.Sessions[s.ByAgent[o.AgentID]]
+	if ws == nil {
+		return false
+	}
+	c := ws.chat(o.AgentID)
+	if c == nil || c.Permission != "" {
+		return false
+	}
+	c.Permission = o.Permission
 	return true
 }
 
@@ -602,7 +640,8 @@ func bindListedChats(cards []sessionCard, entries map[string]attentionEntry) *se
 			family = ""
 		}
 		obs = append(obs, chatObservation{AgentID: c.ID, Family: family, Prev: e.ReplacedFrom,
-			Pane: wdPane{Socket: e.TmuxSocket, TmuxSession: c.TmuxSession, Pane: pane}, Worktree: c.Worktree})
+			Pane: wdPane{Socket: e.TmuxSocket, TmuxSession: c.TmuxSession, Pane: pane}, Worktree: c.Worktree,
+			Permission: c.Permission})
 	}
 	return bindLiveChats(obs)
 }
