@@ -19,6 +19,7 @@ import {
   finishSessionLifecycleFrames,
   startSessionLifecycleFrames,
 } from './session-lifecycle-frames'
+import { hydrated } from './hydrated'
 
 // 新会话 accepts a question and a group name. The host allocates the checkout
 // through open-task-window.
@@ -154,6 +155,7 @@ describe.runIf(attention && devicesFile && stack)(
      */
     const createSession = async (page: Page, id: string) => {
       await page.goto(`${base}/zh/console/sessions`)
+      await hydrated(page)
       await page.getByTestId('new-session').filter({ visible: true }).click()
       await page.waitForURL('**/console/sessions/new', { timeout: 10_000 })
       const view = page.getByTestId('new-session-view')
