@@ -4,7 +4,7 @@
 // covers: web/src/features/chat-turn.tsx web/src/features/chat-landing.ts
 // covers: web/src/features/chat-jump-trace.ts web/src/features/chat-grow.tsx
 import { chromium } from '@playwright/test'
-import type { Browser } from '@playwright/test'
+import type { Browser, Locator } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // A long reply streaming in (交互调试 › 长回复流式写出), measured every
@@ -42,34 +42,13 @@ describe('Streaming reply', () => {
       )
       .toBe('visible')
     // every frame for 3.5 s from the reply's arrival: where the turn line
-    // sits in the scroller, and how much of the reply is laid out
-    const frames = await demo.evaluate(
-      (root) =>
-        new Promise<Array<{ line: number; reply: number }>>((done) => {
-          const el = root.querySelector<HTMLElement>('.overflow-y-auto')!
-          const out: Array<{ line: number; reply: number }> = []
-          let start = 0
-          const tick = (now: number) => {
-            const line = root.querySelector('[data-activity]')
-            const reply = root.querySelector('[data-msg="5"]')
-            if (line && reply) {
-              start ||= now
-              out.push({
-                line:
-                  line.getBoundingClientRect().top -
-                  el.getBoundingClientRect().top,
-                // what shows: the easing box around the thread's items
-                reply: (
-                  reply.parentElement?.parentElement ?? reply
-                ).getBoundingClientRect().height,
-              })
-            }
-            if (!start || now - start < 3_500) requestAnimationFrame(tick)
-            else done(out)
-          }
-          requestAnimationFrame(tick)
-        }),
-    )
+    // sits in the scroller, and how much of the reply is laid out. Read
+    // after the frame is painted (a task posted from rAF): read inside rAF,
+    // a busy frame could run the box's own easing step first, and that read
+    // the box grown but the scroller not yet held (its ResizeObserver runs
+    // later in the frame) — a turn line off by that frame's growth (6–11 px
+    // in a loaded gate) that was never on screen (≤1 px painted, CPU ×6).
+    const frames = await paintedFrames(demo)
     // once the reply has started growing past a screen's worth of motion
     const settled = frames.slice(20)
     const lines = settled.map((f) => f.line)
@@ -80,10 +59,13 @@ describe('Streaming reply', () => {
     )
     expect(grew).toBeGreaterThan(100)
     expect(spread).toBeLessThan(2)
-    // the reply's height steps: no single frame jumps a whole line
-    const steps = settled
-      .slice(1)
-      .map((f, i) => f.reply - (settled[i]?.reply ?? 0))
+    // the reply's height steps: no single 60 Hz frame jumps a whole line
+    // (a dropped frame catches up two frames' easing at once)
+    const steps = settled.slice(1).map((f, i) => {
+      const prev = settled[i]
+      const frames60 = Math.max(1, Math.round((f.at - prev.at) / 16.7))
+      return (f.reply - prev.reply) / frames60
+    })
     expect(Math.max(...steps)).toBeLessThan(14)
     // 重放 streams it again (a remounted thread used to show it whole)
     await page.getByTestId('stream-replay').click()
@@ -260,3 +242,43 @@ describe('Streaming reply', () => {
     await context.close()
   })
 })
+
+type Frame = { at: number; line: number; reply: number }
+
+/** the turn line's place and the reply's height, each frame once painted */
+function paintedFrames(demo: Locator) {
+  return demo.evaluate(
+    (root) =>
+      new Promise<Array<Frame>>((done) => {
+        const el = root.querySelector<HTMLElement>('.overflow-y-auto')!
+        const out: Array<Frame> = []
+        const painted = new MessageChannel()
+        let start = 0
+        let at = 0
+        painted.port1.onmessage = () => {
+          const line = root.querySelector('[data-activity]')
+          const reply = root.querySelector('[data-msg="5"]')
+          if (line && reply) {
+            start ||= at
+            out.push({
+              at,
+              line:
+                line.getBoundingClientRect().top -
+                el.getBoundingClientRect().top,
+              // what shows: the easing box around the thread's items
+              reply: (
+                reply.parentElement?.parentElement ?? reply
+              ).getBoundingClientRect().height,
+            })
+          }
+          if (!start || at - start < 3_500) requestAnimationFrame(tick)
+          else done(out)
+        }
+        const tick = (now: number) => {
+          at = now
+          painted.port2.postMessage(0)
+        }
+        requestAnimationFrame(tick)
+      }),
+  )
+}
