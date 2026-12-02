@@ -260,6 +260,11 @@ relay, and `--rehearse-restore` (lab only) forces the restore branch.
 check, the worker stops the keepalive, leaves the distro stopped, holds the
 watchdog off for 24 h and ends `failed` with `disk_failed`; recover by hand.
 `--rehearse-disk-failure` (lab, with `--no-backup`) forces that branch.
+The probe prints `mount=` / `size=` lines and only those are read: on the
+first main run (2026-12-02, 227→144 GiB vhdx, 255 GiB cap, 32 min) wsl.exe
+put a `Failed to start the systemd user session for 'root'` warning ahead of
+the result, the old line-position parse failed a healthy disk, and the
+distro stayed down until started by hand.
 
 Lab rehearsal, 2026-12-02 (25 GiB used, 80→64 GB, backup on another NVMe
 volume): compact 2.7 min, backup 3.6 min, backup re-read 0.5 min, resize 4 s

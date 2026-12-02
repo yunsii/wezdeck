@@ -177,6 +177,19 @@ function Invoke-Wsl([string[]]$Arguments) {
     $ErrorActionPreference = $previous
   }
 }
+# Read-DiskProbe: the mount= / size= lines of the post-resize probe. wsl.exe
+# mixes its own warnings into the output (2026-12-02: "Failed to start the
+# systemd user session for 'root'" came first and a line-position parse
+# failed a healthy disk), so only the marked lines count.
+function Read-DiskProbe([string]$Text) {
+  $mount = ''
+  $size = [int64]0
+  foreach ($line in ($Text -split "`r?`n")) {
+    if ($line.Trim() -match '^mount=(\S+)$') { $mount = $Matches[1] }
+    elseif ($line.Trim() -match '^size=([0-9]+)$') { $size = [int64]$Matches[1] }
+  }
+  return [pscustomobject]@{ Mount = $mount; Size = $size }
+}
 # Streams Source through SHA256 (and into Destination when given), publishing
 # progress. The source is opened share-read only, so a WSL relaunch cannot
 # attach the disk mid-copy; the attach fails instead of changing the bytes.
@@ -427,11 +440,11 @@ try {
   if ($ResizeTo) {
     $status.phase = 'checking_disk'; Publish
     $probe = Invoke-Wsl @('--distribution', $Distro, '--user', 'root', '--exec', '/bin/sh', '-c',
-      'findmnt -no OPTIONS / | cut -d, -f1; df -B1 --output=size / | tail -1')
-    $lines = @($probe.Output -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+      'printf ''mount=%s\nsize=%s\n'' $(findmnt -no OPTIONS / | cut -d, -f1) $(df -B1 --output=size / | tail -1)')
     $status.disk_probe = $probe.Output
-    $diskOk = $probe.Exit -eq 0 -and $lines.Count -ge 2 -and $lines[0] -eq 'rw'
-    if ($diskOk) { $status.guest_size_bytes = [int64]$lines[1] }
+    $disk = Read-DiskProbe $probe.Output
+    $diskOk = $probe.Exit -eq 0 -and $disk.Mount -eq 'rw' -and $disk.Size -gt 0
+    if ($diskOk) { $status.guest_size_bytes = $disk.Size }
     if ($RehearseDiskFailure) { $diskOk = $false }
     if (-not $diskOk -and $NoBackup) {
       # Nothing to restore. Keep WSL down for hands-on repair (e2fsck from
