@@ -513,7 +513,7 @@ func readRPC(action string, args json.RawMessage, timingOpt ...*rpcTiming) (any,
 	case "repo.links":
 		result, err = repoLinks(args)
 	case "agent.profiles":
-		result, err = listAgentProfiles()
+		result, err = listAgentProfilesRPC(args)
 	case "workstations":
 		result, err = listWorkstations(args)
 	case "ticket.targets":

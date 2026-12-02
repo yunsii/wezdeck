@@ -2,6 +2,9 @@ import type { Browser, BrowserContext, Page } from '@playwright/test'
 
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 
+/** how late the mocked host answers a settings write */
+export const WRITE_DELAY_MS = 600
+
 export async function pageWithProfiles(
   browser: Browser,
   width: number,
@@ -41,6 +44,7 @@ export async function pageWithProfiles(
     },
   }
   let codexModel = ''
+  let quotaReads = 0
   await context.route('**/api/v1/**', async (route) => {
     const url = new URL(route.request().url())
     const json = (body: unknown) =>
@@ -58,7 +62,12 @@ export async function pageWithProfiles(
         capabilities: ['remote.read', 'remote.write'],
         observed_at: new Date().toISOString(),
       })
-    if (url.pathname === '/api/v1/remote/agent.profiles')
+    if (url.pathname === '/api/v1/remote/agent.profiles') {
+      const args = JSON.parse(url.searchParams.get('args') || '{}') as {
+        quota?: boolean
+      }
+      quotaReads += args.quota ? 1 : 0
+      const quota = args.quota ? mockQuotas() : {}
       return json({
         v: 1,
         ok: true,
@@ -98,8 +107,13 @@ export async function pageWithProfiles(
             default: systemOverride === 'grok',
           },
           { id: 'agy', label: 'Antigravity' },
-        ],
+        ].map((profile) =>
+          profile.id in quota
+            ? { ...profile, quota: quota[profile.id] }
+            : profile,
+        ),
       })
+    }
     if (url.pathname === '/api/v1/remote/repos')
       return json({
         v: 1,
@@ -133,7 +147,12 @@ export async function pageWithProfiles(
         }
       return json({ v: 1, ok: true })
     }
+    // the host answers writes late, so a state seen sooner is the page's own
+    // optimistic one; a note of "__fail__" is refused to exercise rollback
+    const slowly = () =>
+      new Promise((resolve) => setTimeout(resolve, WRITE_DELAY_MS))
     if (url.pathname === '/api/v1/remote/agent.profile.model') {
+      await slowly()
       const body = route.request().postDataJSON() as {
         profile: string
         model: string
@@ -149,7 +168,15 @@ export async function pageWithProfiles(
         disabled: boolean
         permission?: string
       }
+      await slowly()
       settingsWrites.push(body)
+      if (body.note === '__fail__')
+        return route.fulfill({
+          status: 500,
+          contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify({ ok: false, error: 'disk full' }),
+        })
       const previous =
         body.profile in settings ? settings[body.profile].permission : undefined
       settings[body.profile] = {
@@ -173,5 +200,37 @@ export async function pageWithProfiles(
       if (attempt === 2) throw error
     }
   }
-  return { context, page, writes, settingsWrites, repoWrites }
+  return {
+    context,
+    page,
+    writes,
+    settingsWrites,
+    repoWrites,
+    quotaReads: () => quotaReads,
+  }
+}
+
+/** what agent_quota.go answers for {quota: true} */
+function mockQuotas(): Record<string, unknown> {
+  const now = Math.floor(Date.now() / 1000)
+  return {
+    codex: {
+      source: 'statusline',
+      at: now,
+      windows: [
+        { window: '5h', used_percent: 20, resets_at: now + 3600 },
+        { window: '7d', used_percent: 82, resets_at: now + 86_400 },
+      ],
+    },
+    claude_sub2api: {
+      source: 'gateway',
+      at: now,
+      plan: 'team',
+      today_requests: 3,
+      today_usd: 0.2,
+      last_error: 'API Error: 403 No active subscription found for this group',
+      last_error_at: now - 3600,
+      last_error_quota: true,
+    },
+  }
 }

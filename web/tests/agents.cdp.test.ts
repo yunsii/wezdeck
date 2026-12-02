@@ -7,7 +7,10 @@
 import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { pageWithProfiles } from './agents.fixture'
+import { WRITE_DELAY_MS, pageWithProfiles } from './agents.fixture'
+
+// sooner than the mocked host answers: what shows by then is optimistic
+const OPTIMISTIC = { timeout: WRITE_DELAY_MS / 2 }
 
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 
@@ -205,11 +208,32 @@ describe('Agent settings layout', () => {
     expect(gap).toBeLessThanOrEqual(1)
     // Disabled agents are folded behind a toggle by default; enabled first row is selected.
     expect(await page.locator('[data-agent-profile=claude]').count()).toBe(0)
-    const disabledToggle = page.getByTestId('agents-disabled-toggle')
+    const disabledToggle = page.getByRole('button', {
+      name: '不可用智能体（2）',
+    })
     await disabledToggle.waitFor()
     expect(await disabledToggle.getAttribute('aria-expanded')).toBe('false')
-    expect(await disabledToggle.textContent()).toContain('不可用智能体（2）')
     expect(await detail.locator('h2').textContent()).toBe('Claude · Kimi')
+    // the row summary: name · 默认, model · permission, remaining quota
+    const codexRow = page.locator('[data-agent-profile=codex]')
+    expect(await codexRow.getByTestId('agent-default-badge').count()).toBe(1)
+    expect(await codexRow.getByTestId('agent-summary').textContent()).toBe(
+      'gpt-6.2-sol · Auto',
+    )
+    await expect
+      .poll(() =>
+        codexRow
+          .getByTestId('agent-quota-chip')
+          .textContent()
+          .catch(() => ''),
+      )
+      .toBe('7d 剩 18%')
+    expect(
+      await page
+        .locator('[data-agent-profile=grok]')
+        .getByTestId('agent-quota-chip')
+        .count(),
+    ).toBe(0)
     await disabledToggle.click()
     expect(await disabledToggle.getAttribute('aria-expanded')).toBe('true')
     expect(
@@ -218,16 +242,21 @@ describe('Agent settings layout', () => {
         .first()
         .evaluate((label) => label.scrollWidth <= label.clientWidth),
     ).toBe(true)
-    await page
-      .locator('[data-agent-profile=claude_kimi]')
-      .locator('..')
-      .getByTestId('agent-copy-reference')
-      .click()
+    // a quota error outranks everything else in the row
+    expect(
+      await page
+        .locator('[data-agent-profile=claude_sub2api]')
+        .getByTestId('agent-quota-chip')
+        .textContent(),
+    ).toBe('额度受限')
+    await page.locator('[data-agent-profile=claude_kimi]').click()
+    await detail.getByTestId('agent-detail-copy-reference').click()
     await expect
       .poll(() => page.evaluate(() => navigator.clipboard.readText()))
       .toBe(
         '[wezdeck 智能体] Claude · Kimi\nagent_profile: claude_kimi\nmodel: kimi-k3[1m]',
       )
+    expect(await detail.getByTestId('agent-quota-none').count()).toBe(1)
     expect(
       await page
         .locator('[data-agent-profile=agy]')
@@ -251,6 +280,10 @@ describe('Agent settings layout', () => {
     expect(
       await detail.getByRole('textbox', { name: '模型 ID' }).inputValue(),
     ).toBe('gateway-model')
+    const quota = detail.getByTestId('agent-quota')
+    expect(await quota.textContent()).toContain('3 次请求 · $0.20')
+    expect(await quota.textContent()).toContain('No active subscription')
+    expect(await quota.textContent()).toContain('来自网关用量接口')
     expect(await detail.getByText('••••••••1234').count()).toBe(1)
     await page.locator('[data-agent-profile=grok]').click()
     expect(
@@ -269,6 +302,10 @@ describe('Agent settings layout', () => {
     ).toBe('gpt-6.2-sol')
     await detail.getByRole('textbox', { name: '模型 ID' }).fill('gpt-6.2-astra')
     await detail.getByRole('button', { name: '保存', exact: true }).click()
+    // optimistic: the override shows without waiting for the host
+    await expect
+      .poll(() => detail.getByText('受管模型覆盖').count(), OPTIMISTIC)
+      .toBe(1)
     await expect.poll(() => writes.length).toBe(1)
     expect(writes[0]).toEqual(
       expect.objectContaining({
@@ -286,6 +323,13 @@ describe('Agent settings layout', () => {
     await expect
       .poll(() => page.evaluate(() => navigator.clipboard.readText()))
       .toContain('agent_profile: codex\nmodel: gpt-6.2-astra')
+    // j / k walk the visible rows (disabled ones are expanded here)
+    await page.keyboard.press('j')
+    await expect
+      .poll(() => detail.locator('h2').textContent())
+      .not.toBe('Codex')
+    await page.keyboard.press('k')
+    await expect.poll(() => detail.locator('h2').textContent()).toBe('Codex')
     await context.close()
   })
 
@@ -294,14 +338,6 @@ describe('Agent settings layout', () => {
       browser,
       390,
     )
-    await page
-      .locator('[data-agent-profile=agy]')
-      .locator('..')
-      .getByTestId('agent-copy-reference')
-      .click()
-    await expect
-      .poll(() => page.evaluate(() => navigator.clipboard.readText()))
-      .toBe('[wezdeck 智能体] Antigravity\nagent_profile: agy')
     if (process.env.WEZDECK_VISUAL_SHOTS)
       await page.screenshot({ path: '/tmp/wezdeck-agents-mobile-list.png' })
     expect(
@@ -372,7 +408,7 @@ describe('Agent settings layout', () => {
     const { context, page, settingsWrites, repoWrites } =
       await pageWithProfiles(browser, 1280, true)
     const detail = page.getByTestId('agent-detail')
-    await page.getByTestId('agents-disabled-toggle').click()
+    await page.getByRole('button', { name: '不可用智能体（2）' }).click()
     await page.locator('[data-agent-profile=claude]').click()
     expect(await detail.getByTestId('agent-profile-note').inputValue()).toBe(
       '当前不可用',
@@ -385,26 +421,50 @@ describe('Agent settings layout', () => {
       await detail.getByTestId('agent-profile-note').inputValue(),
     ).toContain('不能自动处理用户消息队列')
     await page.locator('[data-agent-profile=codex]').click()
-    await detail.getByTestId('agent-profile-note').fill('用于交互和队列')
-    await detail.getByRole('checkbox', { name: '停用此 Agent' }).check()
-    await detail.getByTestId('agent-profile-settings-save').click()
+    // the checkbox writes on its own, applied at once
+    await detail.getByRole('checkbox', { name: '停用此 Agent' }).click()
+    await expect
+      .poll(
+        () =>
+          page
+            .locator('[data-agent-profile=codex]')
+            .getByTestId('agent-summary')
+            .textContent(),
+        OPTIMISTIC,
+      )
+      .toBe('已停用')
     await expect.poll(() => settingsWrites.length).toBe(1)
     expect(settingsWrites[0]).toEqual(
       expect.objectContaining({
         profile: 'codex',
-        note: '用于交互和队列',
+        note: '',
         disabled: true,
         client_op: expect.any(String),
       }),
     )
+    // a refused write shows at once, then rolls back with a toast
+    const codexRow = page.locator('[data-agent-profile=codex]')
+    await detail.getByTestId('agent-profile-note').fill('__fail__')
+    await detail.getByTestId('agent-profile-settings-save').click()
+    await expect
+      .poll(() => codexRow.textContent(), OPTIMISTIC)
+      .toContain('__fail__')
+    await page.getByText(/可用性和备注没有保存成功/).waitFor()
+    await expect.poll(() => codexRow.textContent()).not.toContain('__fail__')
+    await detail.getByTestId('agent-profile-note').fill('用于交互和队列')
+    await detail.getByTestId('agent-profile-settings-save').click()
+    await expect.poll(() => settingsWrites.length).toBe(3)
+    expect(settingsWrites[2]).toEqual(
+      expect.objectContaining({
+        profile: 'codex',
+        note: '用于交互和队列',
+        disabled: true,
+      }),
+    )
     await expect
       .poll(() => page.locator('[data-agent-profile=codex]').textContent())
-      .toContain('已停用 · 用于交互和队列')
-    await page
-      .locator('[data-agent-profile=codex]')
-      .locator('..')
-      .getByTestId('agent-copy-reference')
-      .click()
+      .toContain('用于交互和队列')
+    await detail.getByTestId('agent-detail-copy-reference').click()
     await expect
       .poll(() => page.evaluate(() => navigator.clipboard.readText()))
       .toContain(
@@ -442,8 +502,8 @@ describe('Agent settings layout', () => {
     ).toBe('true')
     expect(await permission.getByRole('radio').count()).toBe(2)
     await permission.getByRole('radio', { name: '完全访问' }).click()
-    await expect.poll(() => settingsWrites.length).toBe(2)
-    expect(settingsWrites[1]).toEqual(
+    await expect.poll(() => settingsWrites.length).toBe(4)
+    expect(settingsWrites[3]).toEqual(
       expect.objectContaining({
         profile: 'grok',
         permission: 'full-access',

@@ -42,6 +42,8 @@ type agentProfile struct {
 	HaikuModel        string `json:"haiku_model,omitempty"`
 	FableModel        string `json:"fable_model,omitempty"`
 	SubagentModel     string `json:"subagent_model,omitempty"`
+	// only with agent.profiles {"quota": true} (agent_quota.go)
+	Quota *agentQuota `json:"quota,omitempty"`
 }
 
 var agentProfileKey = regexp.MustCompile(`^WT_PROVIDER_AGENT_PROFILE_([A-Z0-9_]+)_RESUME_COMMAND=(.+)$`)
@@ -105,6 +107,25 @@ func machineAgentProfile() string {
 		return "claude"
 	}
 	return strings.ToLower(strings.ReplaceAll(value, "-", "_"))
+}
+
+// listAgentProfilesRPC: agent.profiles; {"quota": true} adds each profile's
+// remaining quota (may call the sub2api gateway, cached 60 s), which only
+// 我的 › 智能体 asks for so every other caller stays a file read.
+func listAgentProfilesRPC(args json.RawMessage) (any, error) {
+	var request struct {
+		Quota bool `json:"quota"`
+	}
+	if len(args) > 0 {
+		_ = json.Unmarshal(args, &request)
+	}
+	result, err := listAgentProfiles()
+	if err != nil || !request.Quota {
+		return result, err
+	}
+	profiles := result.(map[string]any)["profiles"].([]agentProfile)
+	fillAgentQuotas(profiles)
+	return result, nil
 }
 
 func listAgentProfiles() (any, error) {

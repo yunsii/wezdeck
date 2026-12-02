@@ -12,6 +12,8 @@ type claudeTurnEnd struct {
 	size     int64
 	at       int64
 	apiError bool
+	// errorText: the API error's text when apiError (agent_quota.go reads it)
+	errorText string
 }
 
 var (
@@ -96,7 +98,10 @@ func scanClaudeTurnEnd(path string, size int64) claudeTurnEnd {
 			continue
 		}
 		result.at = at
-		result.apiError = row.Type == "assistant" && claudeAPIErrorText(row.IsAPIErrorMessage, row.Message.Model, claudeMessageText(row.Message.Content)) != ""
+		if row.Type == "assistant" {
+			result.errorText = claudeAPIErrorText(row.IsAPIErrorMessage, row.Message.Model, claudeMessageText(row.Message.Content))
+		}
+		result.apiError = result.errorText != ""
 		return result
 	}
 	return result

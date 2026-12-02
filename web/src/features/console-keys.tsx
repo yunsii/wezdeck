@@ -110,6 +110,13 @@ function useKeyGroups(): Array<Group> {
       ],
     },
     {
+      title: t`Me › Agents`,
+      items: [
+        { keys: ['j', 'k'], what: t`Next / previous agent` },
+        { keys: ['y'], what: t`Copy the open agent's reference` },
+      ],
+    },
+    {
       title: t`Image viewer`,
       items: [
         { keys: ['←', '→'], what: t`Previous / next image` },

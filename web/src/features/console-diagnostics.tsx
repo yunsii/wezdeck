@@ -7,7 +7,7 @@
 import { useLingui } from '@lingui/react/macro'
 import { useQuery } from '@tanstack/react-query'
 import { Copy, Search, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { toast } from 'sonner'
 
 import { BackButton } from '#/components/deck/back-button'
@@ -29,7 +29,7 @@ import type { DiagnosticsState } from '#/lib/runtime-contract'
 import { useIsWidePhoneFirst } from '#/lib/use-media'
 import { cn } from '#/lib/utils'
 import { useRuntimeData } from './console-data'
-import { nextInCycle } from './session-order'
+import { useListKeys } from './use-list-keys'
 
 type Raw = DiagnosticsState['entries'][number]
 type Level = 'all' | 'warn' | 'error'
@@ -239,43 +239,6 @@ export function ConsoleDiagnosticsPage() {
       </Sheet>
     </div>
   )
-}
-
-/** j / k through the list (wide), like 会话 and 工单 */
-function useListKeys(
-  ids: Array<string>,
-  current: string,
-  onGo: (id: string) => void,
-) {
-  const key = ids.join('\n')
-  useEffect(() => {
-    if (!key) return
-    const onKey = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null
-      if (
-        (event.key !== 'j' && event.key !== 'k') ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.altKey ||
-        target?.closest('input, textarea, select, [contenteditable="true"]') ||
-        document.querySelector('[role="dialog"]')
-      )
-        return
-      const next = nextInCycle(
-        key.split('\n'),
-        current,
-        event.key === 'j' ? 1 : -1,
-      )
-      if (!next) return
-      event.preventDefault()
-      onGo(next)
-      document
-        .querySelector(`[data-entry="${CSS.escape(next)}"]`)
-        ?.scrollIntoView({ block: 'nearest' })
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [key, current, onGo])
 }
 
 function EntryList({

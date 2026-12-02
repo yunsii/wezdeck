@@ -93,6 +93,10 @@ msgstr "{days} d ago"
 msgid "{earlier} earlier calls"
 msgstr "{earlier} earlier calls"
 
+#: src/features/agent-profiles.ts:173
+msgid "{failure}: {reason}"
+msgstr "{failure}: {reason}"
+
 #: src/features/ticket-diff.tsx:349
 msgid "{fileCount} files"
 msgstr "{fileCount} files"
@@ -145,6 +149,10 @@ msgstr "{name} is ready, no conversation yet."
 #: src/features/console-collab.tsx:343
 msgid "{queuedCount} queued"
 msgstr "{queuedCount} queued"
+
+#: src/features/agent-quota-view.tsx:118
+msgid "{requests} requests · {spend}"
+msgstr "{requests} requests · {spend}"
 
 #: src/features/me-devices.tsx:133
 msgid "{requests} requests, {writes} writes"
@@ -221,6 +229,14 @@ msgstr "{unstaged} modified"
 msgid "{untracked} untracked"
 msgstr "{untracked} untracked"
 
+#: src/features/agent-quota-view.tsx:107
+msgid "{used}% used"
+msgstr "{used}% used"
+
+#: src/features/agent-quota-view.tsx:106
+msgid "{used}% used · resets {when}"
+msgstr "{used}% used · resets {when}"
+
 #: src/features/session-usage.tsx:91
 msgid "{usedTokens} / {limitTokens} tokens"
 msgstr "{usedTokens} / {limitTokens} tokens"
@@ -229,6 +245,10 @@ msgstr "{usedTokens} / {limitTokens} tokens"
 #: src/features/ticket-keys.tsx:260
 msgid "{waitingCount} waiting"
 msgstr "{waitingCount} waiting"
+
+#: src/features/agent-quota-view.tsx:54
+msgid "{window} {left}% left"
+msgstr "{window} {left}% left"
 
 #: src/features/ticket-proposals.tsx:412
 msgid "{workers} background worker(s), at most {parallel} at once, in {stages} stage(s)"
@@ -277,6 +297,10 @@ msgstr "5 h"
 #: src/features/session-info.tsx:100
 msgid "5-hour limit"
 msgstr "5-hour limit"
+
+#: src/features/agent-quota-view.tsx:25
+msgid "5-hour window"
+msgstr "5-hour window"
 
 #: src/features/session-usage.tsx:46
 msgid "7 d"
@@ -477,7 +501,7 @@ msgid "Agent unavailable"
 msgstr "Agent unavailable"
 
 #: src/features/console-me.tsx:64
-#: src/features/me-agents.tsx:211
+#: src/features/me-agents.tsx:248
 msgid "Agents"
 msgstr "Agents"
 
@@ -552,7 +576,7 @@ msgstr "All sessions"
 msgid "All tags"
 msgstr "All tags"
 
-#: src/features/me-agent-detail.tsx:90
+#: src/features/me-agent-detail.tsx:92
 msgid "All tiers"
 msgstr "All tiers"
 
@@ -619,8 +643,12 @@ msgstr "API error"
 
 #. placeholder {0}: profile.masked_key
 #: src/features/me-agent-detail.tsx:67
-msgid "API Key · {0}"
-msgstr "API Key · {0}"
+#~ msgid "API Key · {0}"
+#~ msgstr "API Key · {0}"
+
+#: src/features/me-agent-detail.tsx:80
+msgid "API Key · {masked}"
+msgstr "API Key · {masked}"
 
 #: src/features/console-me.tsx:62
 #: src/features/me-app.tsx:36
@@ -635,7 +663,7 @@ msgstr "Appearance"
 msgid "Application schedules"
 msgstr "Application schedules"
 
-#: src/features/me-agent-detail.tsx:297
+#: src/features/me-agent-detail.tsx:289
 msgid "Applies to new conversations. Resuming a conversation keeps the mode it started with."
 msgstr "Applies to new conversations. Resuming a conversation keeps the mode it started with."
 
@@ -774,7 +802,8 @@ msgid "Attachments"
 msgstr "Attachments"
 
 #: src/features/console-me.tsx:191
-#: src/features/me-agent-detail.tsx:278
+#: src/features/me-agent-detail.tsx:268
+#: src/features/me-agents.tsx:46
 #: src/features/me-autotitle.tsx:165
 #: src/features/me-autotitle.tsx:372
 #: src/features/session-statusbar.tsx:93
@@ -795,7 +824,7 @@ msgstr "Auto · {provider}"
 msgid "Auto ({autoChain})"
 msgstr "Auto ({autoChain})"
 
-#: src/features/me-agent-detail.tsx:74
+#: src/features/me-agent-detail.tsx:83
 msgid "Auto compact"
 msgstr "Auto compact"
 
@@ -803,7 +832,7 @@ msgstr "Auto compact"
 msgid "Auto mode enabled"
 msgstr "Auto mode enabled"
 
-#: src/features/me-agent-detail.tsx:82
+#: src/features/me-agent-detail.tsx:86
 msgid "Auto mode server"
 msgstr "Auto mode server"
 
@@ -852,7 +881,7 @@ msgstr "Automatic update restart failed: {failed}"
 #~ msgid "Automation"
 #~ msgstr "Automation"
 
-#: src/features/me-agent-detail.tsx:336
+#: src/features/me-agent-detail.tsx:431
 msgid "Availability and note"
 msgstr "Availability and note"
 
@@ -877,7 +906,7 @@ msgstr "Available on this computer only"
 msgid "Back"
 msgstr "Back"
 
-#: src/features/me-agents.tsx:275
+#: src/features/me-agents.tsx:286
 msgid "Back to agents"
 msgstr "Back to agents"
 
@@ -923,9 +952,13 @@ msgstr "Bar"
 msgid "Base commit"
 msgstr "Base commit"
 
-#: src/features/me-agent-detail.tsx:62
+#: src/features/me-agent-detail.tsx:79
 msgid "Base URL"
 msgstr "Base URL"
+
+#: src/features/agent-quota-view.tsx:120
+msgid "Billing plan"
+msgstr "Billing plan"
 
 #: src/features/ticket-diff.tsx:199
 msgid "Binary file changed"
@@ -1016,6 +1049,10 @@ msgstr "Cache hit"
 msgid "cache hit {hit}%"
 msgstr "cache hit {hit}%"
 
+#: src/features/agent-quota-view.tsx:61
+msgid "Call failed"
+msgstr "Call failed"
+
 #: src/features/session-detail-notices.tsx:18
 msgid "Can't get the latest from the host, showing {staleAt}:"
 msgstr "Can't get the latest from the host, showing {staleAt}:"
@@ -1068,7 +1105,7 @@ msgid "Carry a brief"
 msgstr "Carry a brief"
 
 #: src/features/console-diagnostics.tsx:168
-#: src/features/console-diagnostics.tsx:349
+#: src/features/console-diagnostics.tsx:312
 msgid "Category"
 msgstr "Category"
 
@@ -1170,7 +1207,7 @@ msgstr "Chrome Web Push requires mtalk.google.com:5228 (and Google Play Services
 msgid "claimed"
 msgstr "claimed"
 
-#: src/features/me-agent-detail.tsx:304
+#: src/features/me-agent-detail.tsx:296
 msgid "Claude asks to accept Bypass Permissions mode once at the terminal. Until it is accepted, the web console cannot send to that session."
 msgstr "Claude asks to accept Bypass Permissions mode once at the terminal. Until it is accepted, the web console cannot send to that session."
 
@@ -1206,11 +1243,12 @@ msgstr "Clear search"
 msgid "Clearing…"
 msgstr "Clearing…"
 
-#: src/features/me-agent-detail.tsx:210
+#: src/features/me-agent-detail.tsx:214
+#: src/features/me-agents.tsx:44
 msgid "CLI default"
 msgstr "CLI default"
 
-#: src/features/me-agent-detail.tsx:211
+#: src/features/me-agent-detail.tsx:215
 msgid "CLI selects automatically"
 msgstr "CLI selects automatically"
 
@@ -1228,7 +1266,7 @@ msgstr "Close a sheet, or let go of a focused button"
 msgid "Close the Agent session or running command first"
 msgstr "Close the Agent session or running command first"
 
-#: src/features/console-keys.tsx:116
+#: src/features/console-keys.tsx:123
 msgid "Close the viewer"
 msgstr "Close the viewer"
 
@@ -1377,7 +1415,7 @@ msgstr "completed, D drive recovered {recovered}"
 msgid "Composer"
 msgstr "Composer"
 
-#: src/features/me-agent-detail.tsx:403
+#: src/features/me-agent-detail.tsx:393
 msgid "Configured"
 msgstr "Configured"
 
@@ -1531,7 +1569,7 @@ msgstr "Copied path"
 msgid "Copied reference"
 msgstr "Copied reference"
 
-#: src/features/console-diagnostics.tsx:376
+#: src/features/console-diagnostics.tsx:339
 msgid "Copied the raw line"
 msgstr "Copied the raw line"
 
@@ -1594,7 +1632,7 @@ msgstr "Copy link"
 msgid "Copy path"
 msgstr "Copy path"
 
-#: src/features/console-diagnostics.tsx:380
+#: src/features/console-diagnostics.tsx:343
 msgid "Copy raw line"
 msgstr "Copy raw line"
 
@@ -1604,10 +1642,8 @@ msgstr "Copy ref"
 
 #: src/features/copy-reference.tsx:126
 #: src/features/copy-reference.tsx:127
-#: src/features/me-agent-detail.tsx:410
-#: src/features/me-agent-detail.tsx:411
-#: src/features/me-agents.tsx:90
-#: src/features/me-agents.tsx:91
+#: src/features/me-agent-detail.tsx:400
+#: src/features/me-agent-detail.tsx:401
 #: src/features/session-chat-group.tsx:123
 #: src/features/session-chat-group.tsx:229
 #: src/features/session-chat-row.tsx:81
@@ -1622,6 +1658,10 @@ msgstr "Copy reference"
 #: src/features/session-info-actions.tsx:122
 msgid "Copy session reference for an agent"
 msgstr "Copy session reference for an agent"
+
+#: src/features/console-keys.tsx:116
+msgid "Copy the open agent's reference"
+msgstr "Copy the open agent's reference"
 
 #: src/features/console-keys.tsx:45
 msgid "Copy the open session's reference"
@@ -1677,7 +1717,7 @@ msgstr "Could not copy to clipboard"
 msgid "Could not create it: {reason}"
 msgstr "Could not create it: {reason}"
 
-#: src/features/me-agents.tsx:145
+#: src/features/me-agents.tsx:175
 msgid "Could not read agent profiles."
 msgstr "Could not read agent profiles."
 
@@ -1697,6 +1737,10 @@ msgstr "Could not read the device list: {errorText}"
 msgid "Could not read the sources: {errorText}"
 msgstr "Could not read the sources: {errorText}"
 
+#: src/features/me-agent-detail.tsx:316
+msgid "Could not save availability and note"
+msgstr "Could not save availability and note"
+
 #: src/features/session-follow-up.tsx:57
 msgid "Could not save follow-up note"
 msgstr "Could not save follow-up note"
@@ -1709,9 +1753,21 @@ msgstr "Could not save session pin"
 msgid "Could not save session tags"
 msgstr "Could not save session tags"
 
+#: src/features/me-agent-detail.tsx:189
+msgid "Could not save the model"
+msgstr "Could not save the model"
+
 #: src/features/session-reorder.tsx:133
 msgid "Could not save the order"
 msgstr "Could not save the order"
+
+#: src/features/me-agent-detail.tsx:284
+msgid "Could not save the permission mode"
+msgstr "Could not save the permission mode"
+
+#: src/features/me-agents.tsx:201
+msgid "Could not save the system default"
+msgstr "Could not save the system default"
 
 #: src/features/session-send.ts:443
 #: src/features/session-send.ts:452
@@ -1800,7 +1856,7 @@ msgstr "Ctrl+C"
 msgid "Current"
 msgstr "Current"
 
-#: src/features/me-agent-detail.tsx:215
+#: src/features/me-agent-detail.tsx:221
 msgid "Current API key"
 msgstr "Current API key"
 
@@ -1829,6 +1885,10 @@ msgstr "Daemon"
 #~ msgid "Daily activity"
 #~ msgstr "Daily activity"
 
+#: src/features/agent-quota-view.tsx:27
+msgid "Daily limit"
+msgstr "Daily limit"
+
 #: src/features/console-me.tsx:163
 #: src/features/console-me.tsx:228
 #: src/features/console-shared.tsx:394
@@ -1842,6 +1902,10 @@ msgstr "data as of {time}"
 #: src/features/ticket-reply.tsx:330
 msgid "Decision"
 msgstr "Decision"
+
+#: src/features/me-agents.tsx:96
+msgid "Default"
+msgstr "Default"
 
 #: src/features/ticket-proposals.tsx:45
 msgid "Default ({defaultBackend})"
@@ -2003,13 +2067,13 @@ msgstr "Directory"
 msgid "Disable on this device"
 msgstr "Disable on this device"
 
-#: src/features/me-agent-detail.tsx:353
+#: src/features/me-agent-detail.tsx:334
 msgid "Disable this agent"
 msgstr "Disable this agent"
 
-#: src/features/me-agent-detail.tsx:400
-#: src/features/me-agents.tsx:66
-#: src/features/me-agents.tsx:186
+#: src/features/me-agent-detail.tsx:390
+#: src/features/me-agents.tsx:37
+#: src/features/me-agents.tsx:224
 #: src/features/me-autotitle.tsx:432
 #: src/features/me-repositories.tsx:40
 msgid "Disabled"
@@ -2106,7 +2170,7 @@ msgstr "Edit and resend"
 msgid "Edit group name"
 msgstr "Edit group name"
 
-#: src/features/me-agent-detail.tsx:72
+#: src/features/me-agent-detail.tsx:82
 msgid "Effort"
 msgstr "Effort"
 
@@ -2268,7 +2332,7 @@ msgstr "Expand sessions"
 msgid "Expired"
 msgstr "Expired"
 
-#: src/features/me-agent-detail.tsx:103
+#: src/features/me-agent-detail.tsx:98
 msgid "Fable tier"
 msgstr "Fable tier"
 
@@ -2295,6 +2359,10 @@ msgstr "Failed runs"
 #: src/features/repo-links.tsx:234
 msgid "Failed to refresh links"
 msgstr "Failed to refresh links"
+
+#: src/features/agent-quota-view.tsx:123
+msgid "Failed: {reason}"
+msgstr "Failed: {reason}"
 
 #: src/features/me-notifications.tsx:177
 msgid "Failure or merge conflict"
@@ -2426,11 +2494,24 @@ msgstr "From anywhere"
 msgid "from the CLI"
 msgstr "from the CLI"
 
+#: src/features/agent-quota-view.tsx:137
+msgid "From the CLI status line"
+msgstr "From the CLI status line"
+
+#: src/features/agent-quota-view.tsx:135
+msgid "From the gateway's usage API"
+msgstr "From the gateway's usage API"
+
+#: src/features/agent-quota-view.tsx:138
+msgid "From the latest conversation"
+msgstr "From the latest conversation"
+
 #: src/features/disk-reclaim-control.tsx:332
 msgid "from the Web"
 msgstr "from the Web"
 
-#: src/features/me-agent-detail.tsx:279
+#: src/features/me-agent-detail.tsx:269
+#: src/features/me-agents.tsx:46
 #: src/features/session-statusbar.tsx:99
 msgid "Full access"
 msgstr "Full access"
@@ -2490,7 +2571,7 @@ msgstr "Grant failed ({micError}) — retry"
 msgid "Group name"
 msgstr "Group name"
 
-#: src/features/me-agent-detail.tsx:100
+#: src/features/me-agent-detail.tsx:97
 msgid "Haiku tier"
 msgstr "Haiku tier"
 
@@ -2655,7 +2736,7 @@ msgstr "Image"
 msgid "Image preview"
 msgstr "Image preview"
 
-#: src/features/console-keys.tsx:113
+#: src/features/console-keys.tsx:120
 msgid "Image viewer"
 msgstr "Image viewer"
 
@@ -2827,13 +2908,13 @@ msgstr "Keep planning"
 msgid "Keep worktree"
 msgstr "Keep worktree"
 
-#: src/features/console-keys.tsx:194
-#: src/features/console-keys.tsx:252
-#: src/features/console-keys.tsx:253
+#: src/features/console-keys.tsx:201
+#: src/features/console-keys.tsx:259
+#: src/features/console-keys.tsx:260
 msgid "Keyboard shortcuts"
 msgstr "Keyboard shortcuts"
 
-#: src/features/me-agent-detail.tsx:132
+#: src/features/me-agent-detail.tsx:131
 msgid "Kimi API key"
 msgstr "Kimi API key"
 
@@ -2868,6 +2949,10 @@ msgstr "last {lastSeen}"
 #: src/features/me-habits.tsx:235
 msgid "Last 14 days"
 msgstr "Last 14 days"
+
+#: src/features/agent-quota-view.tsx:129
+msgid "Last call failed"
+msgstr "Last call failed"
 
 #: src/features/console-me.tsx:118
 msgid "Last direct attempt"
@@ -2920,7 +3005,7 @@ msgstr "Latest run"
 msgid "Launch details"
 msgstr "Launch details"
 
-#: src/features/me-agent-detail.tsx:142
+#: src/features/me-agent-detail.tsx:141
 msgid "Leave blank to keep current key"
 msgstr "Leave blank to keep current key"
 
@@ -2928,7 +3013,7 @@ msgstr "Leave blank to keep current key"
 msgid "letter"
 msgstr "letter"
 
-#: src/features/console-keys.tsx:200
+#: src/features/console-keys.tsx:207
 msgid "Letter keys work when the caret is not in a text box. Alt+N works from the composer too; Ctrl+N does the same where the browser does not keep it for a new window."
 msgstr "Letter keys work when the caret is not in a text box. Alt+N works from the composer too; Ctrl+N does the same where the browser does not keep it for a new window."
 
@@ -2937,7 +3022,7 @@ msgstr "Letter keys work when the caret is not in a text box. Alt+N works from t
 #~ msgstr "Letter keys work when the caret is not in a text box. Chrome may keep Ctrl+N for a new window; c does the same."
 
 #: src/features/console-diagnostics.tsx:153
-#: src/features/console-diagnostics.tsx:348
+#: src/features/console-diagnostics.tsx:311
 msgid "Level"
 msgstr "Level"
 
@@ -3038,7 +3123,8 @@ msgstr "Loading WSL tasks…"
 #: src/features/console-shared.tsx:212
 #: src/features/console-usage.tsx:106
 #: src/features/host-file-body.tsx:43
-#: src/features/me-agents.tsx:209
+#: src/features/me-agent-detail.tsx:412
+#: src/features/me-agents.tsx:242
 #: src/features/me-autotitle.tsx:366
 #: src/features/me-repositories.tsx:252
 #: src/features/repo-links.tsx:149
@@ -3073,11 +3159,11 @@ msgid "Log entry"
 msgstr "Log entry"
 
 #: src/features/console-diagnostics.tsx:197
-#: src/features/console-diagnostics.tsx:300
+#: src/features/console-diagnostics.tsx:263
 msgid "Log stream"
 msgstr "Log stream"
 
-#: src/features/me-agent-detail.tsx:64
+#: src/features/me-agent-detail.tsx:80
 msgid "Login"
 msgstr "Login"
 
@@ -3085,7 +3171,7 @@ msgstr "Login"
 msgid "Long turn completed"
 msgstr "Long turn completed"
 
-#: src/features/me-agents.tsx:169
+#: src/features/me-agents.tsx:207
 msgid "Machine setting"
 msgstr "Machine setting"
 
@@ -3115,11 +3201,11 @@ msgstr "manage tool permission rules"
 msgid "Manage worktree"
 msgstr "Manage worktree"
 
-#: src/features/me-agent-detail.tsx:427
+#: src/features/me-agent-detail.tsx:425
 msgid "Managed in host configuration"
 msgstr "Managed in host configuration"
 
-#: src/features/me-agent-detail.tsx:208
+#: src/features/me-agent-detail.tsx:212
 msgid "Managed override"
 msgstr "Managed override"
 
@@ -3169,13 +3255,17 @@ msgstr "Mark read"
 msgid "Marked read"
 msgstr "Marked read"
 
-#: src/features/me-agent-detail.tsx:78
+#: src/features/me-agent-detail.tsx:84
 msgid "Max context"
 msgstr "Max context"
 
 #: src/features/ticket-proposals.tsx:417
 msgid "May stop to ask you:"
 msgstr "May stop to ask you:"
+
+#: src/features/console-keys.tsx:113
+msgid "Me › Agents"
+msgstr "Me › Agents"
 
 #: src/features/session-skills.tsx:219
 msgid "Members unavailable"
@@ -3247,14 +3337,15 @@ msgstr "Mobile"
 msgid "Mode"
 msgstr "Mode"
 
-#: src/features/me-agent-detail.tsx:71
+#: src/features/me-agent-detail.tsx:81
+#: src/features/me-agent-detail.tsx:417
 #: src/features/session-empty.tsx:47
 #: src/features/session-info.tsx:67
 msgid "Model"
 msgstr "Model"
 
-#: src/features/me-agent-detail.tsx:147
-#: src/features/me-agent-detail.tsx:198
+#: src/features/me-agent-detail.tsx:146
+#: src/features/me-agent-detail.tsx:202
 msgid "Model ID"
 msgstr "Model ID"
 
@@ -3266,6 +3357,10 @@ msgstr "Modified"
 msgctxt "git"
 msgid "Modified"
 msgstr "Modified"
+
+#: src/features/agent-quota-view.tsx:31
+msgid "Monthly limit"
+msgstr "Monthly limit"
 
 #: src/features/session-git.tsx:289
 msgid "More files changed than listed here."
@@ -3432,6 +3527,10 @@ msgstr "Newline"
 msgid "Next"
 msgstr "Next"
 
+#: src/features/console-keys.tsx:115
+msgid "Next / previous agent"
+msgstr "Next / previous agent"
+
 #: src/features/console-keys.tsx:65
 msgid "Next / previous running session"
 msgstr "Next / previous running session"
@@ -3581,6 +3680,10 @@ msgstr "No plan written yet"
 msgid "No process sample"
 msgstr "No process sample"
 
+#: src/features/agent-quota-view.tsx:94
+msgid "No quota reported yet. It appears after this agent's next turn."
+msgstr "No quota reported yet. It appears after this agent's next turn."
+
 #: src/features/host-quick-controls.tsx:90
 msgid "No recent result"
 msgstr "No recent result"
@@ -3663,10 +3766,10 @@ msgstr "Noise control"
 #~ msgid "None"
 #~ msgstr "None"
 
-#: src/features/me-agent-detail.tsx:68
-#: src/features/me-agent-detail.tsx:217
-#: src/features/me-agent-detail.tsx:403
-#: src/features/me-agents.tsx:78
+#: src/features/me-agent-detail.tsx:80
+#: src/features/me-agent-detail.tsx:222
+#: src/features/me-agent-detail.tsx:393
+#: src/features/me-agents.tsx:39
 #: src/features/session-new-panels.tsx:102
 msgid "Not configured"
 msgstr "Not configured"
@@ -3727,12 +3830,12 @@ msgstr "not recorded"
 msgid "Not running"
 msgstr "Not running"
 
-#: src/features/me-agent-detail.tsx:62
-#: src/features/me-agent-detail.tsx:71
-#: src/features/me-agent-detail.tsx:72
-#: src/features/me-agent-detail.tsx:75
 #: src/features/me-agent-detail.tsx:79
-#: src/features/me-agent-detail.tsx:86
+#: src/features/me-agent-detail.tsx:81
+#: src/features/me-agent-detail.tsx:82
+#: src/features/me-agent-detail.tsx:83
+#: src/features/me-agent-detail.tsx:84
+#: src/features/me-agent-detail.tsx:89
 msgid "Not set"
 msgstr "Not set"
 
@@ -3740,7 +3843,7 @@ msgstr "Not set"
 msgid "not started"
 msgstr "not started"
 
-#: src/features/me-agent-detail.tsx:338
+#: src/features/me-agent-detail.tsx:337
 #: src/features/ticket-diff.tsx:179
 msgid "Note"
 msgstr "Note"
@@ -3817,7 +3920,7 @@ msgstr "Observed VHDX reduction {observedGiB} GiB"
 msgid "Off"
 msgstr "Off"
 
-#: src/features/me-agent-detail.tsx:85
+#: src/features/me-agent-detail.tsx:88
 msgid "Off (client classifier)"
 msgstr "Off (client classifier)"
 
@@ -3851,7 +3954,7 @@ msgstr "Only lets the browser reveal its LAN address so the host can connect dir
 msgid "Only reusable worktrees can be managed here"
 msgstr "Only reusable worktrees can be managed here"
 
-#: src/features/console-diagnostics.tsx:390
+#: src/features/console-diagnostics.tsx:353
 msgid "Only this trace"
 msgstr "Only this trace"
 
@@ -3980,7 +4083,7 @@ msgstr "OPPO remote control"
 msgid "Optional note"
 msgstr "Optional note"
 
-#: src/features/me-agent-detail.tsx:94
+#: src/features/me-agent-detail.tsx:95
 msgid "Opus tier"
 msgstr "Opus tier"
 
@@ -4142,8 +4245,8 @@ msgstr "Pending messages"
 msgid "Pending messages unavailable: {deferredError}"
 msgstr "Pending messages unavailable: {deferredError}"
 
-#: src/features/me-agent-detail.tsx:273
-#: src/features/me-agent-detail.tsx:275
+#: src/features/me-agent-detail.tsx:265
+#: src/features/me-agent-detail.tsx:428
 msgid "Permission mode"
 msgstr "Permission mode"
 
@@ -4217,7 +4320,7 @@ msgstr "Preparing"
 msgid "Preview {label}"
 msgstr "Preview {label}"
 
-#: src/features/console-keys.tsx:115
+#: src/features/console-keys.tsx:122
 msgid "Previous / next image"
 msgstr "Previous / next image"
 
@@ -4333,6 +4436,19 @@ msgstr "Quiet while active on another device"
 #: src/features/session-plan-keys.tsx:178
 msgid "Quit plan"
 msgstr "Quit plan"
+
+#: src/features/me-agent-detail.tsx:410
+msgid "Quota"
+msgstr "Quota"
+
+#: src/features/agent-quota-view.tsx:49
+#: src/features/agent-quota-view.tsx:129
+msgid "Quota hit"
+msgstr "Quota hit"
+
+#: src/features/agent-quota-view.tsx:123
+msgid "Quota query"
+msgstr "Quota query"
 
 #: src/features/chat-tools.tsx:264
 msgid "ran {commands} commands"
@@ -4492,6 +4608,10 @@ msgstr "Relay requests (Durable Object)"
 msgid "Reload"
 msgstr "Reload"
 
+#: src/features/agent-quota-view.tsx:111
+msgid "Remaining"
+msgstr "Remaining"
+
 #: src/features/console-shell.tsx:364
 msgid "Remote"
 msgstr "Remote"
@@ -4551,7 +4671,7 @@ msgstr "Rename window"
 msgid "Reorder sessions"
 msgstr "Reorder sessions"
 
-#: src/features/me-agent-detail.tsx:132
+#: src/features/me-agent-detail.tsx:131
 msgid "Replace API key"
 msgstr "Replace API key"
 
@@ -4717,6 +4837,10 @@ msgstr "research failed"
 #: src/features/sent-history-row.tsx:171
 msgid "Resend"
 msgstr "Resend"
+
+#: src/features/agent-quota-view.tsx:104
+msgid "Reset · 0% used"
+msgstr "Reset · 0% used"
 
 #: src/features/session-worktree-lifecycle.tsx:70
 msgid "Reset this worktree to the latest default branch and restart its agent? Undelivered or local changes block the reset."
@@ -5041,7 +5165,7 @@ msgstr "Runtime status is available on this computer only"
 msgid "Sampled every 30 seconds"
 msgstr "Sampled every 30 seconds"
 
-#: src/features/me-agent-detail.tsx:173
+#: src/features/me-agent-detail.tsx:172
 #: src/features/me-agent-detail.tsx:232
 #: src/features/session-follow-up.tsx:98
 #: src/features/session-purpose.tsx:118
@@ -5051,25 +5175,27 @@ msgid "Save"
 msgstr "Save"
 
 #: src/features/me-agent-detail.tsx:366
-msgid "Save availability and note"
-msgstr "Save availability and note"
+#~ msgid "Save availability and note"
+#~ msgstr "Save availability and note"
+
+#: src/features/me-agent-detail.tsx:352
+msgid "Save note"
+msgstr "Save note"
 
 #: src/features/host-schedule.tsx:219
 msgid "Save times"
 msgstr "Save times"
 
-#: src/features/me-agent-detail.tsx:24
+#: src/features/me-agent-detail.tsx:35
 #: src/features/session-worktree-detail.tsx:50
 msgid "Saved"
 msgstr "Saved"
 
-#: src/features/me-agent-detail.tsx:157
+#: src/features/me-agent-detail.tsx:156
 msgid "Saving writes api.kimi.ai/coding/, ANTHROPIC_API_KEY, all Claude tiers, effort=high, and compact/max-context (262144 or 1048576 for [1m]). Restart the Kimi pane for /status to refresh."
 msgstr "Saving writes api.kimi.ai/coding/, ANTHROPIC_API_KEY, all Claude tiers, effort=high, and compact/max-context (262144 or 1048576 for [1m]). Restart the Kimi pane for /status to refresh."
 
-#: src/features/me-agent-detail.tsx:173
-#: src/features/me-agent-detail.tsx:232
-#: src/features/me-agent-detail.tsx:366
+#: src/features/me-agent-detail.tsx:172
 msgid "Saving…"
 msgstr "Saving…"
 
@@ -5431,7 +5557,7 @@ msgstr "Ship"
 msgid "shipped"
 msgstr "shipped"
 
-#: src/features/console-keys.tsx:258
+#: src/features/console-keys.tsx:265
 msgid "Shortcuts"
 msgstr "Shortcuts"
 
@@ -5547,12 +5673,12 @@ msgstr "Some numbers are missing: {missing}"
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "Someone just used the desk; sending in {retryIn}s…"
 
-#: src/features/me-agent-detail.tsx:97
+#: src/features/me-agent-detail.tsx:96
 msgid "Sonnet tier"
 msgstr "Sonnet tier"
 
 #: src/features/console-collab-run.tsx:173
-#: src/features/console-diagnostics.tsx:350
+#: src/features/console-diagnostics.tsx:313
 #: src/features/mermaid-block.tsx:171
 #: src/features/public-header.tsx:96
 #: src/features/ticket-pipeline.tsx:85
@@ -5701,7 +5827,7 @@ msgstr "Structured by {provider}"
 msgid "Structuring…"
 msgstr "Structuring…"
 
-#: src/features/me-agent-detail.tsx:106
+#: src/features/me-agent-detail.tsx:99
 msgid "Sub-agent"
 msgstr "Sub-agent"
 
@@ -5804,8 +5930,8 @@ msgid "System and WSL disk, memory, swap, or sustained CPU load."
 msgstr "System and WSL disk, memory, swap, or sustained CPU load."
 
 #: src/features/console-me.tsx:239
-#: src/features/me-agents.tsx:159
-#: src/features/me-agents.tsx:161
+#: src/features/me-agents.tsx:189
+#: src/features/me-agents.tsx:191
 #: src/features/me-repositories.tsx:94
 #: src/features/me-repositories.tsx:110
 #: src/features/me-repositories.tsx:209
@@ -6058,6 +6184,10 @@ msgstr "Thinking"
 msgid "This agent lists no skills yet"
 msgstr "This agent lists no skills yet"
 
+#: src/features/agent-quota-view.tsx:93
+msgid "This agent reports no quota. A call that fails on a limit shows here."
+msgstr "This agent reports no quota. A call that fails on a limit shows here."
+
 #: src/features/me-devices.tsx:120
 msgid "This browser"
 msgstr "This browser"
@@ -6280,7 +6410,7 @@ msgstr "Tickets of {targetKey}"
 msgid "Tidy up the phone interactions"
 msgstr "Tidy up the phone interactions"
 
-#: src/features/console-diagnostics.tsx:347
+#: src/features/console-diagnostics.tsx:310
 msgid "Time"
 msgstr "Time"
 
@@ -6336,6 +6466,7 @@ msgstr "To"
 msgid "To ticket"
 msgstr "To ticket"
 
+#: src/features/agent-quota-view.tsx:118
 #: src/features/console-activity.tsx:169
 #: src/features/host-details.tsx:144
 msgid "Today"
@@ -6366,7 +6497,15 @@ msgstr "Tokens in / cache r / cache w / out"
 msgid "Took {took}"
 msgstr "Took {took}"
 
-#: src/features/console-diagnostics.tsx:351
+#: src/features/agent-quota-view.tsx:22
+msgid "Total"
+msgstr "Total"
+
+#: src/features/agent-quota-view.tsx:33
+msgid "Total quota"
+msgstr "Total quota"
+
+#: src/features/console-diagnostics.tsx:314
 msgid "Trace"
 msgstr "Trace"
 
@@ -6459,7 +6598,11 @@ msgstr "Unable to sync · last synced {time}"
 msgid "Unavailable"
 msgstr "Unavailable"
 
-#: src/features/me-agents.tsx:235
+#: src/features/me-agents.tsx:263
+msgid "Unavailable agents"
+msgstr "Unavailable agents"
+
+#: src/features/me-agents.tsx:258
 msgid "Unavailable agents ({disabledCount})"
 msgstr "Unavailable agents ({disabledCount})"
 
@@ -6562,8 +6705,8 @@ msgstr "Usage"
 msgid "Usage from"
 msgstr "Usage from"
 
-#: src/features/me-agent-detail.tsx:202
-#: src/features/me-agent-detail.tsx:249
+#: src/features/me-agent-detail.tsx:206
+#: src/features/me-agent-detail.tsx:244
 msgid "Use CLI default"
 msgstr "Use CLI default"
 
@@ -6845,6 +6988,10 @@ msgstr "WebRTC: {note}"
 #: src/features/remote-badge.tsx:97
 msgid "WebSocket relay"
 msgstr "WebSocket relay"
+
+#: src/features/agent-quota-view.tsx:29
+msgid "Weekly limit"
+msgstr "Weekly limit"
 
 #: src/features/console-shell.tsx:359
 #: src/features/console-shell.tsx:362

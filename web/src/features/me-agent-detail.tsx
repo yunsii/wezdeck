@@ -1,3 +1,7 @@
+// 我的 › 智能体 › one agent: quota, model, permission mode, availability.
+// Every setting is an optimistic write (useProfileWrite): it shows at once
+// and rolls back with a toast if the host refuses. Kimi's key is the one
+// exception (useSaveState below).
 import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
 import { Hash } from 'lucide-react'
@@ -6,11 +10,18 @@ import { useState } from 'react'
 import { Segmented } from '#/components/deck/segmented'
 import { Button } from '#/components/ui/button'
 import { Checkbox } from '#/components/ui/checkbox'
+import { Field, FieldList } from '#/components/ui/field'
 import { Input } from '#/components/ui/input'
+import { SectionHeading } from '#/components/ui/section-heading'
 import { hostWrite } from '#/lib/runtime-client'
 import { AgentAvatar } from './agent-avatar'
-import type { AgentProfile } from './agent-profiles'
+import type { AgentProfile, AgentQuota } from './agent-profiles'
+import { patchProfile, useProfileWrite } from './agent-profiles'
+import { QuotaFields } from './agent-quota-view'
 
+/** Kimi's key write only: the host derives the masked key, tiers and
+ * context budget, so its outcome is not predictable (docs/web-motion.md
+ * "Optimistic writes", exceptions) and this one button shows progress. */
 function useSaveState() {
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
@@ -34,14 +45,20 @@ function useSaveState() {
   return { saving, message, save }
 }
 
-function StatusRow({ label, value }: { label: string; value: string }) {
+function Section({
+  title,
+  testId,
+  children,
+}: {
+  title: string
+  testId?: string
+  children: React.ReactNode
+}) {
   return (
-    <div className="flex min-h-11 min-w-0 items-center justify-between gap-3 border-b border-brand-edge text-caption">
-      <span className="shrink-0 text-brand-muted">{label}</span>
-      <code className="min-w-0 break-all text-right font-mono text-brand-text">
-        {value}
-      </code>
-    </div>
+    <section className="mt-6 grid max-w-lg gap-2" data-testid={testId}>
+      <SectionHeading className="bg-brand-deck">{title}</SectionHeading>
+      {children}
+    </section>
   )
 }
 
@@ -57,56 +74,38 @@ function KimiStatus({ profile }: { profile: AgentProfile }) {
   ].filter(Boolean)
   const sameTier =
     tiers.length > 0 && tiers.every((value) => value === tiers[0])
+  const masked = profile.masked_key
+  const rows: Array<[string, string]> = [
+    [t`Base URL`, profile.base_url || t`Not set`],
+    [t`Login`, masked ? t`API Key · ${masked}` : t`Not configured`],
+    [t`Model`, profile.model || t`Not set`],
+    [t`Effort`, profile.effort_level || t`Not set`],
+    [t`Auto compact`, profile.auto_compact_window || t`Not set`],
+    [t`Max context`, profile.max_context_tokens || t`Not set`],
+    [
+      t`Auto mode server`,
+      profile.auto_mode_server === '0'
+        ? t`Off (client classifier)`
+        : profile.auto_mode_server || t`Not set`,
+    ],
+  ]
+  if (sameTier) rows.push([t`All tiers`, tiers[0] || ''])
+  else
+    for (const [label, value] of [
+      [t`Opus tier`, profile.opus_model],
+      [t`Sonnet tier`, profile.sonnet_model],
+      [t`Haiku tier`, profile.haiku_model],
+      [t`Fable tier`, profile.fable_model],
+      [t`Sub-agent`, profile.subagent_model],
+    ] as const)
+      if (value) rows.push([label, value])
   return (
-    <div className="grid max-w-lg gap-0" data-testid="kimi-status">
-      <StatusRow label={t`Base URL`} value={profile.base_url || t`Not set`} />
-      <StatusRow
-        label={t`Login`}
-        value={
-          profile.masked_key
-            ? t`API Key · ${profile.masked_key}`
-            : t`Not configured`
-        }
-      />
-      <StatusRow label={t`Model`} value={profile.model || t`Not set`} />
-      <StatusRow label={t`Effort`} value={profile.effort_level || t`Not set`} />
-      <StatusRow
-        label={t`Auto compact`}
-        value={profile.auto_compact_window || t`Not set`}
-      />
-      <StatusRow
-        label={t`Max context`}
-        value={profile.max_context_tokens || t`Not set`}
-      />
-      <StatusRow
-        label={t`Auto mode server`}
-        value={
-          profile.auto_mode_server === '0'
-            ? t`Off (client classifier)`
-            : profile.auto_mode_server || t`Not set`
-        }
-      />
-      {sameTier ? (
-        <StatusRow label={t`All tiers`} value={tiers[0] || ''} />
-      ) : (
-        <>
-          {profile.opus_model ? (
-            <StatusRow label={t`Opus tier`} value={profile.opus_model} />
-          ) : null}
-          {profile.sonnet_model ? (
-            <StatusRow label={t`Sonnet tier`} value={profile.sonnet_model} />
-          ) : null}
-          {profile.haiku_model ? (
-            <StatusRow label={t`Haiku tier`} value={profile.haiku_model} />
-          ) : null}
-          {profile.fable_model ? (
-            <StatusRow label={t`Fable tier`} value={profile.fable_model} />
-          ) : null}
-          {profile.subagent_model ? (
-            <StatusRow label={t`Sub-agent`} value={profile.subagent_model} />
-          ) : null}
-        </>
-      )}
+    <div data-testid="kimi-status">
+      <FieldList>
+        {rows.map(([label, value]) => (
+          <Field key={label} mono label={label} value={value} />
+        ))}
+      </FieldList>
     </div>
   )
 }
@@ -117,7 +116,7 @@ function KimiSettings({ profile }: { profile: AgentProfile }) {
   const [model, setModel] = useState(profile.model || 'k3.1-pro')
   const { saving, message, save } = useSaveState()
   return (
-    <div className="grid max-w-lg gap-6">
+    <div className="grid gap-6">
       <KimiStatus profile={profile} />
       <form
         className="grid gap-4"
@@ -179,19 +178,24 @@ function KimiSettings({ profile }: { profile: AgentProfile }) {
 
 function ModelSettings({ profile }: { profile: AgentProfile }) {
   const { t } = useLingui()
+  const write = useProfileWrite()
   const currentModel = profile.model_override || profile.default_model || ''
   const [model, setModel] = useState(currentModel)
-  const { saving, message, save } = useSaveState()
+  const saveModel = (next: string) =>
+    write.mutate({
+      action: 'agent.profile.model',
+      args: { profile: profile.id, model: next },
+      patch: patchProfile(profile.id, { model_override: next }),
+      failure: t`Could not save the model`,
+    })
   return (
     <form
-      className="grid max-w-lg gap-4"
+      className="grid gap-4"
       onSubmit={(event) => {
         event.preventDefault()
-        void save('agent.profile.model', { profile: profile.id, model }).then(
-          (ok) => {
-            if (ok && !model.trim()) setModel(profile.default_model || '')
-          },
-        )
+        const next = model.trim()
+        saveModel(next)
+        if (!next) setModel(profile.default_model || '')
       }}
     >
       <label className="grid gap-1 text-caption text-brand-muted">
@@ -211,39 +215,30 @@ function ModelSettings({ profile }: { profile: AgentProfile }) {
             : t`CLI selects automatically`}
       </p>
       {profile.id === 'claude_sub2api' ? (
-        <div className="flex min-h-11 min-w-0 items-center justify-between gap-3 border-b border-brand-edge text-caption">
-          <span className="text-brand-muted">{t`Current API key`}</span>
-          <code className="min-w-0 break-all text-right font-mono text-brand-text">
-            {profile.masked_key || t`Not configured`}
-          </code>
-        </div>
-      ) : null}
-      {message ? (
-        <p role="status" className="text-meta text-brand-muted">
-          {message}
-        </p>
+        <FieldList>
+          <Field
+            mono
+            label={t`Current API key`}
+            value={profile.masked_key || t`Not configured`}
+          />
+        </FieldList>
       ) : null}
       <div className="flex flex-wrap gap-2">
         <Button
           type="submit"
-          disabled={saving || model === currentModel}
+          disabled={model.trim() === currentModel}
           className="min-h-11 px-4"
         >
-          {saving ? t`Saving…` : t`Save`}
+          {t`Save`}
         </Button>
         {profile.model_override ? (
           <Button
             type="button"
             variant="outline"
-            disabled={saving}
             className="min-h-11 px-4"
             onClick={() => {
-              void save('agent.profile.model', {
-                profile: profile.id,
-                model: '',
-              }).then((ok) => {
-                if (ok) setModel(profile.default_model || '')
-              })
+              saveModel('')
+              setModel(profile.default_model || '')
             }}
           >
             {t`Use CLI default`}
@@ -260,17 +255,12 @@ type PermissionChoice = 'auto' | 'full-access'
  * by agent-launcher.sh for new launches of this agent; unset is auto. */
 function PermissionSettings({ profile }: { profile: AgentProfile }) {
   const { t } = useLingui()
-  const { saving, message, save } = useSaveState()
-  const stored: PermissionChoice =
+  const write = useProfileWrite()
+  const value: PermissionChoice =
     profile.permission === 'full-access' ? 'full-access' : 'auto'
-  const [value, setValue] = useState<PermissionChoice>(stored)
   const claude = profile.id.startsWith('claude')
   return (
-    <div
-      className="mt-8 grid max-w-lg gap-3 border-t border-brand-edge pt-5"
-      data-testid="agent-permission"
-    >
-      <h3 className="text-body font-semibold text-brand-text">{t`Permission mode`}</h3>
+    <div className="grid gap-3" data-testid="agent-permission">
       <Segmented<PermissionChoice>
         label={t`Permission mode`}
         value={value}
@@ -279,17 +269,19 @@ function PermissionSettings({ profile }: { profile: AgentProfile }) {
           { value: 'full-access', label: t`Full access` },
         ]}
         onChange={(next) => {
-          if (saving || next === value) return
-          const previous = value
-          setValue(next)
-          void save('agent.profile.settings', {
-            profile: profile.id,
-            note: profile.note || '',
-            disabled: Boolean(profile.disabled),
-            // auto is the default: stored as unset
-            permission: next === 'auto' ? '' : next,
-          }).then((ok) => {
-            if (!ok) setValue(previous)
+          if (next === value) return
+          // auto is the default: stored as unset
+          const permission = next === 'auto' ? '' : next
+          write.mutate({
+            action: 'agent.profile.settings',
+            args: {
+              profile: profile.id,
+              note: profile.note || '',
+              disabled: Boolean(profile.disabled),
+              permission,
+            },
+            patch: patchProfile(profile.id, { permission }),
+            failure: t`Could not save the permission mode`,
           })
         }}
       />
@@ -304,36 +296,43 @@ function PermissionSettings({ profile }: { profile: AgentProfile }) {
           {t`Claude asks to accept Bypass Permissions mode once at the terminal. Until it is accepted, the web console cannot send to that session.`}
         </p>
       ) : null}
-      {message ? (
-        <p role="status" className="text-meta text-brand-muted">
-          {message}
-        </p>
-      ) : null}
     </div>
   )
 }
 
 function ProfileManagement({ profile }: { profile: AgentProfile }) {
   const { t } = useLingui()
+  const write = useProfileWrite()
   const [note, setNote] = useState(profile.note || '')
-  const [disabled, setDisabled] = useState(Boolean(profile.disabled))
-  const { saving, message, save } = useSaveState()
-  const changed =
-    note.trim() !== (profile.note || '') ||
-    disabled !== Boolean(profile.disabled)
+  const save = (fields: { note: string; disabled: boolean }) =>
+    write.mutate({
+      action: 'agent.profile.settings',
+      args: {
+        profile: profile.id,
+        ...fields,
+        permission: profile.permission || '',
+      },
+      patch: patchProfile(profile.id, fields),
+      failure: t`Could not save availability and note`,
+    })
   return (
     <form
-      className="mt-8 grid max-w-lg gap-4 border-t border-brand-edge pt-5"
+      className="grid gap-4"
       onSubmit={(event) => {
         event.preventDefault()
-        void save('agent.profile.settings', {
-          profile: profile.id,
-          note: note.trim(),
-          disabled,
-        })
+        save({ note: note.trim(), disabled: Boolean(profile.disabled) })
       }}
     >
-      <h3 className="text-body font-semibold text-brand-text">{t`Availability and note`}</h3>
+      <label className="flex min-h-11 items-center gap-2 text-caption text-brand-text">
+        <Checkbox
+          checked={Boolean(profile.disabled)}
+          onCheckedChange={(checked) =>
+            save({ note: profile.note || '', disabled: checked === true })
+          }
+          data-testid="agent-profile-disabled"
+        />
+        {t`Disable this agent`}
+      </label>
       <label className="grid gap-1 text-caption text-brand-muted">
         {t`Note`}
         <Input
@@ -344,26 +343,13 @@ function ProfileManagement({ profile }: { profile: AgentProfile }) {
           data-testid="agent-profile-note"
         />
       </label>
-      <label className="flex min-h-11 items-center gap-2 text-caption text-brand-text">
-        <Checkbox
-          checked={disabled}
-          onCheckedChange={setDisabled}
-          data-testid="agent-profile-disabled"
-        />
-        {t`Disable this agent`}
-      </label>
-      {message ? (
-        <p role="status" className="text-meta text-brand-muted">
-          {message}
-        </p>
-      ) : null}
       <Button
         type="submit"
-        disabled={saving || !changed}
+        disabled={note.trim() === (profile.note || '')}
         data-testid="agent-profile-settings-save"
         className="min-h-11 justify-self-start px-4"
       >
-        {saving ? t`Saving…` : t`Save availability and note`}
+        {t`Save note`}
       </Button>
     </form>
   )
@@ -371,15 +357,19 @@ function ProfileManagement({ profile }: { profile: AgentProfile }) {
 
 export function AgentDetail({
   profile,
+  quota,
+  quotaLoading,
   onCopy,
 }: {
   profile: AgentProfile
+  quota?: AgentQuota
+  quotaLoading?: boolean
   onCopy: () => void
 }) {
   const { t } = useLingui()
   return (
     <section className="min-h-[24rem] min-w-0 pb-6" data-testid="agent-detail">
-      <div className="mb-5 flex min-h-14 min-w-0 items-center justify-between gap-3 border-b border-brand-edge pb-3">
+      <div className="flex min-h-14 min-w-0 items-center justify-between gap-3 border-b border-brand-edge pb-3">
         <div className="flex min-w-0 items-center gap-3">
           <AgentAvatar
             profile={profile.id}
@@ -408,29 +398,39 @@ export function AgentDetail({
             size="none"
             type="button"
             aria-label={`${t`Copy reference`}: ${profile.label}`}
-            title={t`Copy reference`}
+            title={`${t`Copy reference`} (y)`}
             data-testid="agent-detail-copy-reference"
             onClick={onCopy}
-            className="grid size-10 place-items-center rounded-lg text-brand-label outline-none hover:text-brand-text focus-visible:ring-2 focus-visible:ring-brand-running"
+            className="grid size-10 place-items-center rounded-control text-brand-label outline-none hover:text-brand-text focus-visible:ring-2 focus-visible:ring-brand-running"
           >
             <Hash size={18} aria-hidden />
           </Button>
         </div>
       </div>
-      {profile.id === 'claude_kimi' ? (
-        <KimiSettings profile={profile} />
-      ) : ['claude', 'claude_sub2api', 'codex', 'grok', 'agy'].includes(
-          profile.id,
-        ) ? (
-        <ModelSettings profile={profile} />
-      ) : (
-        <p className="text-caption text-brand-muted">{t`Managed in host configuration`}</p>
-      )}
-      <PermissionSettings
-        key={`${profile.id}:${profile.permission || ''}`}
-        profile={profile}
-      />
-      <ProfileManagement profile={profile} />
+      <Section title={t`Quota`}>
+        {quotaLoading ? (
+          <p className="px-1 text-caption text-brand-muted">{t`Loading…`}</p>
+        ) : (
+          <QuotaFields id={profile.id} quota={quota} />
+        )}
+      </Section>
+      <Section title={t`Model`}>
+        {profile.id === 'claude_kimi' ? (
+          <KimiSettings profile={profile} />
+        ) : ['claude', 'claude_sub2api', 'codex', 'grok', 'agy'].includes(
+            profile.id,
+          ) ? (
+          <ModelSettings profile={profile} />
+        ) : (
+          <p className="px-1 text-caption text-brand-muted">{t`Managed in host configuration`}</p>
+        )}
+      </Section>
+      <Section title={t`Permission mode`}>
+        <PermissionSettings profile={profile} />
+      </Section>
+      <Section title={t`Availability and note`}>
+        <ProfileManagement profile={profile} />
+      </Section>
     </section>
   )
 }

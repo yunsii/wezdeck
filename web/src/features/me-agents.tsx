@@ -1,47 +1,68 @@
+// 我的 › 智能体: the system default on top, then a split — each agent's
+// summary (name · 默认, model · permission, note, remaining quota) on the
+// left, its settings on the right (a pushed view on a phone). j / k walk the
+// list on a wide screen, y copies the open agent's reference (CopyKey).
 import { useLingui } from '@lingui/react/macro'
-import { useQueryClient } from '@tanstack/react-query'
-import {
-  ArrowLeft,
-  ChevronDown,
-  ChevronRight,
-  ChevronUp,
-  Hash,
-} from 'lucide-react'
+import { ArrowLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 
-import { Button } from '#/components/ui/button'
 import { OverlayScroll } from '#/components/deck/overlay-scroll'
+import { Badge } from '#/components/ui/badge'
+import { Button } from '#/components/ui/button'
+import { Disclosure } from '#/components/ui/disclosure'
 import { Select } from '#/components/ui/select'
-import { hostWrite } from '#/lib/runtime-client'
 import { useMediaQuery } from '#/lib/use-media'
 import { cn } from '#/lib/utils'
 import { AgentAvatar } from './agent-avatar'
-import type { AgentProfile } from './agent-profiles'
-import { useAgentProfiles } from './agent-profiles'
-import { AgentDetail } from './me-agent-detail'
+import type { AgentProfile, AgentQuota } from './agent-profiles'
+import {
+  patchSystemDefault,
+  useAgentProfiles,
+  useAgentQuotas,
+  useProfileWrite,
+} from './agent-profiles'
+import { QuotaChip } from './agent-quota-view'
 import { CopyKey, useCopyAgentReference } from './copy-reference'
 import { useDeviceState } from './device-state'
+import { AgentDetail } from './me-agent-detail'
+import { useListKeys } from './use-list-keys'
+
+// hairlines start at the text column: 12 px pad + 36 px avatar + 12 px gap
+const LIST_INSET = { ['--list-inset' as string]: '3.75rem' }
+
+/** model · permission, or why the agent cannot run */
+function useProfileSummary() {
+  const { t } = useLingui()
+  return (profile: AgentProfile) => {
+    if (profile.disabled) return t`Disabled`
+    if (profile.id === 'claude_kimi' && !profile.configured)
+      return t`Not configured`
+    const model =
+      profile.model_override ||
+      profile.model ||
+      profile.default_model ||
+      t`CLI default`
+    const permission =
+      profile.permission === 'full-access' ? t`Full access` : t`Auto`
+    return `${model} · ${permission}`
+  }
+}
 
 function AgentProfileRow({
   profile,
+  quota,
   selected,
   onSelect,
-  onCopy,
 }: {
   profile: AgentProfile
+  quota?: AgentQuota
   selected: boolean
   onSelect: () => void
-  onCopy: () => void
 }) {
   const { t } = useLingui()
+  const summary = useProfileSummary()
   return (
-    <div
-      className={cn(
-        'list-row flex min-w-0 items-center border-b border-brand-edge',
-        profile.disabled && 'opacity-75',
-        selected && 'row-selected opacity-100',
-      )}
-    >
+    <li>
       <Button
         variant="plain"
         size="none"
@@ -50,8 +71,9 @@ function AgentProfileRow({
         data-agent-profile={profile.id}
         onClick={onSelect}
         className={cn(
-          'flex min-h-14 min-w-0 flex-1 items-center gap-2.5 px-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
-          selected ? 'text-brand-text' : 'text-brand-muted',
+          'list-row grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 px-3 py-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-inset',
+          selected && 'row-selected',
+          profile.disabled && !selected && 'opacity-75',
         )}
       >
         <AgentAvatar
@@ -59,58 +81,61 @@ function AgentProfileRow({
           size={36}
           unavailable={profile.disabled ? (profile.note ?? '') : undefined}
         />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-body">{profile.label}</span>
-          {profile.disabled ? (
-            <span className="block truncate text-meta text-brand-label">
-              {t`Disabled`}
-              {profile.note ? ` · ${profile.note}` : ''}
+        <span className="grid min-w-0 gap-0.5">
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span className="truncate text-body text-brand-text">
+              {profile.label}
             </span>
-          ) : profile.note ? (
-            <span className="block truncate text-meta text-brand-label">
+            {profile.default ? (
+              <Badge
+                size="sm"
+                variant="outline"
+                className="h-5 px-1.5"
+                data-testid="agent-default-badge"
+              >
+                {t`Default`}
+              </Badge>
+            ) : null}
+          </span>
+          <span
+            className="truncate text-caption text-brand-muted"
+            data-testid="agent-summary"
+          >
+            {summary(profile)}
+          </span>
+          {profile.note ? (
+            <span className="truncate text-meta text-brand-label">
               {profile.note}
             </span>
           ) : null}
         </span>
-        {!profile.disabled &&
-        profile.id === 'claude_kimi' &&
-        !profile.configured ? (
-          <span className="shrink-0 text-meta text-brand-label">{t`Not configured`}</span>
-        ) : null}
-        <ChevronRight
-          size={16}
-          aria-hidden
-          className="shrink-0 text-brand-label xl:hidden"
-        />
+        <span className="flex items-center gap-1 pt-0.5">
+          <QuotaChip quota={quota} />
+          <ChevronRight
+            size={16}
+            aria-hidden
+            className="shrink-0 text-brand-label xl:hidden"
+          />
+        </span>
       </Button>
-      <Button
-        variant="plain"
-        size="none"
-        type="button"
-        aria-label={`${t`Copy reference`}: ${profile.label}`}
-        title={t`Copy reference`}
-        data-testid="agent-copy-reference"
-        onClick={onCopy}
-        className="mr-1 grid size-10 shrink-0 place-items-center rounded-lg text-brand-label outline-none hover:text-brand-text focus-visible:ring-2 focus-visible:ring-brand-running xl:size-8"
-      >
-        <Hash size={16} aria-hidden />
-      </Button>
-    </div>
+    </li>
   )
 }
 
 export function AgentsPage() {
   const { t } = useLingui()
   const profiles = useAgentProfiles()
+  const quotas = useAgentQuotas()
   const device = useDeviceState()
-  const client = useQueryClient()
-  const [savingDefault, setSavingDefault] = useState(false)
-  const [defaultError, setDefaultError] = useState('')
+  const write = useProfileWrite()
   const [picked, setPicked] = useState('')
   const [mobileDetail, setMobileDetail] = useState(false)
   const [showDisabled, setShowDisabled] = useState(false)
   const desktop = useMediaQuery('(min-width: 1280px)', false)
   const rows = profiles.data?.profiles ?? []
+  const quotaOf = new Map(
+    (quotas.data?.profiles ?? []).map((profile) => [profile.id, profile.quota]),
+  )
   const enabledRows = rows.filter((profile) => !profile.disabled)
   const disabledRows = rows.filter((profile) => profile.disabled)
   const selected =
@@ -121,21 +146,26 @@ export function AgentsPage() {
     showDisabled || Boolean(selected?.disabled && picked === selected.id)
   const disabledCount = disabledRows.length
   const copyReference = useCopyAgentReference(rows)
-  const saveDefault = async (profile: string) => {
-    setSavingDefault(true)
-    setDefaultError('')
-    try {
-      await hostWrite('repo.agent.set', { scope: 'system', profile })
-      await Promise.all([
-        client.invalidateQueries({ queryKey: ['remote', 'agent.profiles'] }),
-        client.invalidateQueries({ queryKey: ['remote', 'repos'] }),
-      ])
-    } catch (cause) {
-      setDefaultError(cause instanceof Error ? cause.message : String(cause))
-    } finally {
-      setSavingDefault(false)
-    }
+  const visible = [...enabledRows, ...(disabledExpanded ? disabledRows : [])]
+  useListKeys(
+    desktop ? visible.map((profile) => profile.id) : [],
+    selected?.id ?? '',
+    setPicked,
+    'data-agent-profile',
+  )
+  const open = (id: string) => {
+    setPicked(id)
+    setMobileDetail(true)
   }
+  const row = (profile: AgentProfile) => (
+    <AgentProfileRow
+      key={profile.id}
+      profile={profile}
+      quota={quotaOf.get(profile.id)}
+      selected={selected?.id === profile.id}
+      onSelect={() => open(profile.id)}
+    />
+  )
 
   if (profiles.isError)
     return (
@@ -161,8 +191,16 @@ export function AgentsPage() {
           aria-label={t`System default`}
           size="lg"
           value={profiles.data?.system_override || ''}
-          disabled={savingDefault || device.state !== 'approved'}
-          onValueChange={(value) => void saveDefault(value)}
+          disabled={device.state !== 'approved'}
+          onValueChange={(value) => {
+            if (value === (profiles.data?.system_override || '')) return
+            write.mutate({
+              action: 'repo.agent.set',
+              args: { scope: 'system', profile: value },
+              patch: patchSystemDefault(value),
+              failure: t`Could not save the system default`,
+            })
+          }}
           options={[
             {
               value: '',
@@ -192,13 +230,8 @@ export function AgentsPage() {
               })),
           ]}
         />
-        {defaultError ? (
-          <p role="alert" className="text-meta text-status-error">
-            {defaultError}
-          </p>
-        ) : null}
       </div>
-      <div className="grid min-h-[26rem] min-w-0 xl:grid-cols-[15rem_minmax(0,1fr)] xl:border-t xl:border-brand-edge">
+      <div className="grid min-h-[26rem] min-w-0 xl:grid-cols-[19rem_minmax(0,1fr)] xl:border-t xl:border-brand-edge">
         <OverlayScroll
           className={cn(
             'min-w-0 xl:border-r xl:border-brand-edge',
@@ -208,52 +241,30 @@ export function AgentsPage() {
           {profiles.isLoading ? (
             <p className="py-4 text-caption text-brand-muted">{t`Loading…`}</p>
           ) : (
-            <div className="grid content-start" aria-label={t`Agents`}>
-              {enabledRows.map((profile) => (
-                <AgentProfileRow
-                  key={profile.id}
-                  profile={profile}
-                  selected={selected?.id === profile.id}
-                  onSelect={() => {
-                    setPicked(profile.id)
-                    setMobileDetail(true)
-                  }}
-                  onCopy={() => void copyReference(profile.id)}
-                />
-              ))}
+            <div className="grid content-start">
+              <ul
+                className="list-group"
+                style={LIST_INSET}
+                aria-label={t`Agents`}
+              >
+                {enabledRows.map(row)}
+              </ul>
               {disabledCount > 0 ? (
-                <>
-                  <Button
-                    type="button"
-                    variant="plain"
-                    size="none"
-                    data-testid="agents-disabled-toggle"
-                    aria-expanded={disabledExpanded}
-                    onClick={() => setShowDisabled((prev) => !prev)}
-                    className="flex min-h-11 w-full items-center justify-between gap-2 border-b border-brand-edge px-3 text-left text-caption text-brand-label transition-colors hover:bg-brand-soft hover:text-brand-text"
+                <Disclosure
+                  className="border-t border-brand-edge"
+                  open={disabledExpanded}
+                  onOpenChange={setShowDisabled}
+                  triggerClassName="list-row px-3 text-caption font-normal text-brand-label focus-visible:ring-inset"
+                  title={t`Unavailable agents (${disabledCount})`}
+                >
+                  <ul
+                    className="list-group"
+                    style={LIST_INSET}
+                    aria-label={t`Unavailable agents`}
                   >
-                    <span>{t`Unavailable agents (${disabledCount})`}</span>
-                    {disabledExpanded ? (
-                      <ChevronUp size={15} aria-hidden className="shrink-0" />
-                    ) : (
-                      <ChevronDown size={15} aria-hidden className="shrink-0" />
-                    )}
-                  </Button>
-                  {disabledExpanded
-                    ? disabledRows.map((profile) => (
-                        <AgentProfileRow
-                          key={profile.id}
-                          profile={profile}
-                          selected={selected?.id === profile.id}
-                          onSelect={() => {
-                            setPicked(profile.id)
-                            setMobileDetail(true)
-                          }}
-                          onCopy={() => void copyReference(profile.id)}
-                        />
-                      ))
-                    : null}
-                </>
+                    {disabledRows.map(row)}
+                  </ul>
+                </Disclosure>
               ) : null}
             </div>
           )}
@@ -279,6 +290,8 @@ export function AgentsPage() {
             <AgentDetail
               key={selected.id}
               profile={selected}
+              quota={quotaOf.get(selected.id)}
+              quotaLoading={quotas.isPending}
               onCopy={() => void copyReference(selected.id)}
             />
           ) : (

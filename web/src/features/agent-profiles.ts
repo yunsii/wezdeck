@@ -1,7 +1,36 @@
-import { useQuery } from '@tanstack/react-query'
+import { useLingui } from '@lingui/react/macro'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
 
-import { hostRead } from '#/lib/runtime-client'
+import { trace } from '#/lib/client-trace'
+import { hostRead, hostWrite } from '#/lib/runtime-client'
 import { agentLabel } from './agent-avatar'
+
+/** one usage window (native/wezdeck-host/agent_quota.go) */
+export type AgentQuotaWindow = {
+  /** 5h · 1d · 7d · 30d · total */
+  window: string
+  used_percent: number
+  /** unix seconds */
+  resets_at?: number
+}
+
+/** remaining quota, only on agent.profiles {quota: true} */
+export type AgentQuota = {
+  source: 'statusline' | 'gateway' | 'transcript'
+  at?: number
+  windows?: Array<AgentQuotaWindow>
+  remaining_usd?: number
+  today_usd?: number
+  today_requests?: number
+  plan?: string
+  /** the gateway's usage query failed */
+  error?: string
+  /** the newest turn ended on this API error */
+  last_error?: string
+  last_error_at?: number
+  last_error_quota?: boolean
+}
 
 export type AgentProfile = {
   id: string
@@ -27,7 +56,17 @@ export type AgentProfile = {
   haiku_model?: string
   fable_model?: string
   subagent_model?: string
+  quota?: AgentQuota
 }
+
+export type AgentProfilesData = {
+  profiles: Array<AgentProfile>
+  default: string
+  machine_default: string
+  system_override: string
+}
+
+const profilesKey = ['remote', 'agent.profiles'] as const
 
 export function agentProfileLabel(profiles: Array<AgentProfile>, id: string) {
   return (
@@ -37,15 +76,107 @@ export function agentProfileLabel(profiles: Array<AgentProfile>, id: string) {
 
 export function useAgentProfiles() {
   return useQuery({
-    queryKey: ['remote', 'agent.profiles'],
+    queryKey: profilesKey,
     queryFn: async () =>
-      (await hostRead('agent.profiles', {})) as {
-        profiles: Array<AgentProfile>
-        default: string
-        machine_default: string
-        system_override: string
-      },
+      (await hostRead('agent.profiles', {})) as AgentProfilesData,
     staleTime: 30_000,
+  })
+}
+
+/**
+ * The same list with each profile's remaining quota (我的 › 智能体 only: the
+ * host may ask the sub2api gateway, cached 60 s there). Its key sits under
+ * the plain list's, so a settings write refreshes both.
+ */
+export function useAgentQuotas() {
+  return useQuery({
+    queryKey: [...profilesKey, 'quota'],
+    queryFn: async () =>
+      (await hostRead('agent.profiles', { quota: true })) as AgentProfilesData,
+    staleTime: 60_000,
+    refetchInterval: 60_000,
+  })
+}
+
+type ProfileWrite = {
+  action: 'agent.profile.model' | 'agent.profile.settings' | 'repo.agent.set'
+  args: Record<string, unknown>
+  /** the intended state, applied to every cached profile list at once */
+  patch: (data: AgentProfilesData) => AgentProfilesData
+  /** what failed, for the rollback toast */
+  failure: string
+}
+
+/** patch one profile's fields */
+export function patchProfile(id: string, fields: Partial<AgentProfile>) {
+  return (data: AgentProfilesData): AgentProfilesData => ({
+    ...data,
+    profiles: data.profiles.map((profile) =>
+      profile.id === id ? { ...profile, ...fields } : profile,
+    ),
+  })
+}
+
+/** the system default: '' falls back to the machine setting */
+export function patchSystemDefault(override: string) {
+  return (data: AgentProfilesData): AgentProfilesData => {
+    const active = override || data.machine_default
+    return {
+      ...data,
+      system_override: override,
+      default: active,
+      profiles: data.profiles.map((profile) => ({
+        ...profile,
+        default: profile.id === active,
+      })),
+    }
+  }
+}
+
+/**
+ * Agent settings writes, optimistic (docs/web-motion.md "Optimistic writes"):
+ * the intent lands in the cached lists at once, a failure restores them and
+ * toasts, `web-write` traces both outcomes, the lists revalidate after.
+ */
+export function useProfileWrite() {
+  const client = useQueryClient()
+  const { t } = useLingui()
+  return useMutation({
+    mutationFn: ({ action, args }: ProfileWrite) => hostWrite(action, args),
+    onMutate: async ({ patch }) => {
+      await client.cancelQueries({ queryKey: profilesKey })
+      const previous = client.getQueriesData<AgentProfilesData>({
+        queryKey: profilesKey,
+      })
+      client.setQueriesData<AgentProfilesData>(
+        { queryKey: profilesKey },
+        (data) => (data ? patch(data) : data),
+      )
+      return { previous }
+    },
+    onSuccess: (_, { action, args }) => {
+      trace('web-write', {
+        action,
+        profile: args.profile ?? '',
+        stage: 'host-accepted',
+      })
+    },
+    onError: (error, { action, args, failure }, context) => {
+      for (const [key, data] of context?.previous ?? [])
+        client.setQueryData(key, data)
+      trace('web-write', {
+        action,
+        profile: args.profile ?? '',
+        stage: 'failed',
+      })
+      const reason = error instanceof Error ? error.message : String(error)
+      toast.error(t`${failure}: ${reason}`)
+    },
+    onSettled: (_, __, { action }) => {
+      void client.invalidateQueries({ queryKey: profilesKey })
+      if (action === 'repo.agent.set')
+        void client.invalidateQueries({ queryKey: ['remote', 'repos'] })
+    },
   })
 }
 
