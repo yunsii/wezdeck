@@ -231,23 +231,72 @@ running. These results change the main procedure:
   SHA256 passes 11 min; import 4.6 min; resize with data moves 50 s. Scale
   them for the main disk.
 
+### Shrink the virtual cap
+
+One downtime puts the cap below the host volume, which ends the growth
+described in [why the vhdx keeps growing](#why-the-vhdx-keeps-growing-after-cleanup):
+
+```bash
+scripts/dev/wsl-reclaim-restart.sh --force-stop --noninteractive \
+  --resize-to 260GB --backup-dir 'E:\wsl-backup\Ubuntu-24.04'
+```
+
+Preflight (WSL still running) refuses a target under the `resize2fs -P`
+floor plus 5%, a backup directory on the vhdx's volume, or too little free
+space on either volume. The worker then trims and compacts as usual, copies
+the vhdx to `ext4-<time>.vhdx` while hashing what it reads, re-reads the copy
+to confirm the hash (`.sha256` beside it), runs `wsl --manage --resize`, and
+compacts again. After the restart it checks that `/` is mounted `rw` and no
+larger than the target; if the disk does not come up, it copies the backup
+back over the vhdx and restarts. During the backup and resize it holds
+`wsl-heal\suppress-until` so the watchdog does not relaunch the distro. A
+refused resize leaves the disk untouched and the run ends `failed` with the
+WSL output. The backup stays for you to delete. `--target lab` runs the same
+path against the [lab](#lab-distro), checking its mock service instead of the
+relay, and `--rehearse-restore` (lab only) forces the restore branch.
+
+Lab rehearsal, 2026-12-02 (25 GiB used, 80→64 GB, backup on another NVMe
+volume): compact 2.7 min, backup 3.6 min, backup re-read 0.5 min, resize 4 s
+(no blocks above the cut), second compact 2.7 min, restart and checks 16 s.
+The forced restore wrote 25 GiB back to an SMR HDD in 5.2 min (~86 MB/s);
+budget the main backup by that write rate. The same run caught two status
+writer bugs (`Move-Item -Force` racing readers, `$null` as the `File.Replace`
+backup path) that a downtime would have hit blind.
+
 ### Guest slimming
 
 [`scripts/dev/wsl-disk-slim.sh`](../scripts/dev/wsl-disk-slim.sh) is the
 repeatable cleanup before a backup or compaction. It is a dry run unless
-`--apply` is passed, and logs one `category=disk` summary row to `runtime.log`.
-It prunes every pnpm store version (`v3` = pnpm 8/9, `v10`, `v11`) with the
-matching pnpm and skips that step while any `pnpm install/add/update` runs. It
-also clears Go/pnpm/npm/node caches and older ms-playwright revisions. Codex and
-Grok transcripts older than `--session-days` (default 30) are removed unless a
-session ID is still in `agent-session-pins.json`; Claude prunes its own
-transcripts through `cleanupPeriodDays`. Worktrees idle for more than
-`--stale-days` with clean trees are listed. They are removed only with
-`--reclaim-stale`, which calls `worktree-task reclaim --keep-branch`, so local
-branches keep their commits. Test: `tests/dev/test_wsl_disk_slim.sh`
-(sandboxed HOME). First run, 2026-12-01: guest 223G → 145G. That included
-deleting `.next` directories by hand and reclaiming six worktrees idle for
-four to five months.
+`--apply` is passed, and logs one `category=disk` summary row to `runtime.log`
+(sizes and thresholds only, no paths or repository names). Where checkouts
+live and how long "idle" is are machine-local: `WEZDECK_SLIM_REPO_ROOTS`,
+`WEZDECK_SLIM_DEPS_DAYS` and `WEZDECK_SLIM_STALE_DAYS` come from the
+environment or `wezterm-x/local/shared.env`, and linked worktrees are found
+under each root's `.worktrees/<repo>/`. Without roots, the two checkout steps
+below are skipped.
+
+- **deps** (first): in checkouts idle beyond the deps threshold (default 14
+  days), it removes git-ignored directories named on an allowlist
+  (`node_modules`, `.next`, `.turbo`, `dist`, `coverage`, …). Other ignored
+  files (`.env*`, `wezterm-x/local/`, data) stay, and a tree with any process
+  cwd inside is skipped. Only single-link files count as freed: pnpm
+  `node_modules` link into the store, and the prune that follows frees a
+  package only when no remaining tree links it.
+- **pnpm**: prunes every store version (`v3` = pnpm 8/9, `v10`, `v11`) with
+  the matching pnpm; skipped while any `pnpm install/add/update` runs.
+- **caches**: Go/pnpm/npm/node caches and older ms-playwright revisions.
+- **sessions**: Codex and Grok transcripts older than `--session-days`
+  (default 30), unless the session ID is still in `agent-session-pins.json`;
+  Claude prunes its own through `cleanupPeriodDays`.
+- **worktrees**: linked worktrees idle beyond the stale threshold (default 90
+  days) with a clean tree and no commit missing from every remote are listed,
+  and removed only with `--reclaim-stale` (`worktree-task reclaim
+  --keep-branch`). Primary checkouts are never removed.
+
+Slimming does not shrink a backup much by itself: a compacted vhdx still
+carries blocks ext4 only partly uses, which is what [the cap](#shrink-the-virtual-cap)
+and an export/import address. Test: `tests/dev/test_wsl_disk_slim.sh`
+(sandboxed HOME and `shared.env`).
 
 ### Why the vhdx keeps growing after cleanup
 

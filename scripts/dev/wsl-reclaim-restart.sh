@@ -31,8 +31,11 @@ SHOW_STATUS=0
 NONINTERACTIVE=0
 TASK_ID=""
 TARGET_DEVICE=""
+RESIZE_TO=""
+BACKUP_DIR=""
+REHEARSE_RESTORE=0
 usage() {
-  printf 'usage: %s [--status|--dry-run|--smoke] [--target main|lab] [--restart-only] [--force-stop] [--noninteractive] [--distro NAME] [--vhdx WIN_PATH] [--keepalive-task NAME] [--wsl-user NAME] [--web-origin HTTPS_URL]\n' "$0"
+  printf 'usage: %s [--status|--dry-run|--smoke] [--target main|lab] [--restart-only] [--force-stop] [--noninteractive] [--resize-to NGB --backup-dir WIN_DIR [--rehearse-restore]] [--distro NAME] [--vhdx WIN_PATH] [--keepalive-task NAME] [--wsl-user NAME] [--web-origin HTTPS_URL]\n' "$0"
 }
 while (($#)); do
   case "$1" in
@@ -45,6 +48,9 @@ while (($#)); do
     --task-id) TASK_ID="${2:-}"; shift ;;
     --target-device) TARGET_DEVICE="${2:-}"; shift ;;
     --target) TARGET="${2:-}"; shift ;;
+    --resize-to) RESIZE_TO="${2:-}"; shift ;;
+    --backup-dir) BACKUP_DIR="${2:-}"; shift ;;
+    --rehearse-restore) REHEARSE_RESTORE=1 ;;
     --distro) DISTRO="${2:-}"; shift ;;
     --vhdx) VHDX="${2:-}"; shift ;;
     --keepalive-task) KEEPALIVE="${2:-}"; shift ;;
@@ -68,6 +74,12 @@ KEEPALIVE="${KEEPALIVE:-$WSL_TARGET_KEEPALIVE}"
 [[ -z "$TARGET_DEVICE" || "$TARGET_DEVICE" =~ ^[A-Za-z0-9_.:-]{1,128}$ ]] || { printf 'invalid target device\n' >&2; exit 2; }
 [[ "$VHDX" =~ ^[A-Za-z]:\\.+\.vhdx$ ]] || { printf 'invalid Windows VHDX path\n' >&2; exit 2; }
 [[ "$WEB_ORIGIN" == https://* ]] || { printf 'web origin must use HTTPS\n' >&2; exit 2; }
+if [[ -n "$RESIZE_TO" || -n "$BACKUP_DIR" || "$REHEARSE_RESTORE" == 1 ]]; then
+  [[ "$RESIZE_TO" =~ ^[1-9][0-9]{0,4}GB$ ]] || { printf -- '--resize-to takes a size like 260GB\n' >&2; exit 2; }
+  [[ "$BACKUP_DIR" =~ ^[A-Za-z]:\\[^\'\"]+$ ]] || { printf -- '--resize-to needs --backup-dir on a Windows drive\n' >&2; exit 2; }
+  (( ! RESTART_ONLY )) || { printf -- '--resize-to needs compaction; drop --restart-only\n' >&2; exit 2; }
+  [[ "$REHEARSE_RESTORE" == 0 || "$TARGET" == lab ]] || { printf -- '--rehearse-restore is for --target lab\n' >&2; exit 2; }
+fi
 windows_runtime_detect_paths || { printf 'Windows runtime paths unavailable\n' >&2; exit 1; }
 [[ -f "$WINDOWS_RUNTIME_STATE_WSL/state/agent-attention/attention.json" ]] || {
   printf 'live attention state unavailable\n' >&2; exit 1;
@@ -94,7 +106,7 @@ if (( SHOW_STATUS )); then
     compact_output,verify_output,web_sessions_before,web_sessions_missing,web_sessions_missing_in_snapshot,keepalive_state,restart_attempt_exit,restart_error}' "$STATUS_WSL"
   exit 0
 fi
-if [[ -f "$STATUS_WSL" ]] && jq -e '.phase | IN("queued","preparing","preflight","trimming","compacting","restarting","verifying")' "$STATUS_WSL" >/dev/null 2>&1; then
+if [[ -f "$STATUS_WSL" ]] && jq -e '.phase | IN("queued","preparing","preflight","trimming","compacting","backing_up","verifying_backup","resizing","restarting","checking_disk","restoring","verifying")' "$STATUS_WSL" >/dev/null 2>&1; then
   queued_for_self=0
   if [[ -n "$TASK_ID" ]] && jq -e --arg id "$TASK_ID" '.phase == "queued" and .task_id == $id' "$STATUS_WSL" >/dev/null 2>&1; then
     queued_for_self=1
@@ -138,6 +150,8 @@ printf 'distro=%s\nvhdx=%s\nwindows_user=%s\nwsl_user=%s\nkeepalive=%s\nweb=%s\n
   "$WSL_USER" "$KEEPALIVE" "$WEB_ORIGIN" "$STATUS_WIN"
 
 active="$(jq -r '.entries // {} | to_entries[] | select(.value.status == "running" or .value.status == "waiting") | [.key,.value.status,.value.tmux_session,.value.tmux_pane] | @tsv' "$ATTENTION")"
+# The lab shares nothing with the main distro's agents.
+[[ "$TARGET" != lab ]] || active=""
 if [[ -n "$active" ]]; then
   active_count="$(wc -l <<< "$active" | tr -d ' ')"
 fi
@@ -193,8 +207,17 @@ fi
 if (( RESTART_ONLY )); then
   worker_call+=" -RestartOnly"
 fi
-if (( NONINTERACTIVE && ! RESTART_ONLY )); then
+# The lab is trimmed from Windows as root, like a noninteractive run:
+# `sudo fstrim` here would trim the caller's (main) disk instead.
+if { (( NONINTERACTIVE )) || [[ "$TARGET" == lab ]]; } && (( ! RESTART_ONLY )); then
   worker_call+=' -TrimGuest'
+fi
+if [[ "$TARGET" == lab ]]; then
+  worker_call+=' -VerifyProfile lab'
+fi
+if [[ -n "$RESIZE_TO" ]]; then
+  worker_call+=" -ResizeTo $RESIZE_TO -BackupDir $(windows_powershell_quote "$BACKUP_DIR")"
+  (( ! REHEARSE_RESTORE )) || worker_call+=' -ForceRestore'
 fi
 if ! preflight_output="$(windows_run_powershell_command_utf8 "$worker_call -PreflightOnly" 2>&1)"; then
   write_prepare_status failed "Windows preflight failed: ${preflight_output:0:500}"
@@ -204,13 +227,13 @@ fi
 printf '%s\n' "$preflight_output"
 
 stage=cache_cleanup
-if (( ! SMOKE && ! RESTART_ONLY )) && [[ "${WEZTERM_WSL_RECLAIM_SKIP_GO_CACHE:-0}" != 1 ]] && command -v go >/dev/null 2>&1; then
+if [[ "$TARGET" == main ]] && (( ! SMOKE && ! RESTART_ONLY )) && [[ "${WEZTERM_WSL_RECLAIM_SKIP_GO_CACHE:-0}" != 1 ]] && command -v go >/dev/null 2>&1; then
   go clean -cache
 fi
 stage=tmux_snapshot
-"$REPO_ROOT/scripts/runtime/tmux-session-persist.sh" save
+[[ "$TARGET" != main ]] || "$REPO_ROOT/scripts/runtime/tmux-session-persist.sh" save
 stage=fstrim
-if (( ! SMOKE && ! RESTART_ONLY && ! NONINTERACTIVE )); then
+if [[ "$TARGET" == main ]] && (( ! SMOKE && ! RESTART_ONLY && ! NONINTERACTIVE )); then
   if ! trim_output="$(sudo fstrim -av 2>&1)"; then
     write_prepare_status failed "fstrim failed: ${trim_output:0:500}"
     printf '%s\n' "$trim_output" >&2
@@ -221,8 +244,12 @@ fi
 
 rm -f "$SIGNAL_WSL"
 stage=worker_launch
-snapshot_windows="$(jq '[.sessions[].windows[]] | length' "$WSL_RUNTIME_STATE_DIR/tmux-sessions.json")"
-snapshot_ids="$(jq -c '[.sessions[].windows[].panes[].sid | select(type == "string" and length > 0)] | unique' "$WSL_RUNTIME_STATE_DIR/tmux-sessions.json")"
+snapshot_windows=0
+snapshot_ids='[]'
+if [[ "$TARGET" == main ]]; then
+  snapshot_windows="$(jq '[.sessions[].windows[]] | length' "$WSL_RUNTIME_STATE_DIR/tmux-sessions.json")"
+  snapshot_ids="$(jq -c '[.sessions[].windows[].panes[].sid | select(type == "string" and length > 0)] | unique' "$WSL_RUNTIME_STATE_DIR/tmux-sessions.json")"
+fi
 worker_call+=" -ActiveAttention $active_count -SnapshotWindows $snapshot_windows -SnapshotIds $(windows_powershell_quote "$snapshot_ids")"
 
 # The child is a Windows process and writes only to NTFS after WSL stops.

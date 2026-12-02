@@ -114,7 +114,8 @@ func startDiskReclaim(args json.RawMessage, via, device string) (any, error) {
 	defer syscall.Flock(int(lock.Fd()), syscall.LOCK_UN)
 	current := readDiskReclaim()
 	switch current.Phase {
-	case "queued", "preparing", "preflight", "trimming", "compacting", "restarting", "verifying":
+	case "queued", "preparing", "preflight", "trimming", "compacting", "backing_up", "verifying_backup",
+		"resizing", "restarting", "checking_disk", "restoring", "verifying":
 		return nil, errors.New("disk reclaim already in progress")
 	}
 	id := newDiagID()

@@ -22,6 +22,24 @@ export WEZTERM_WSL_TEST_REGISTRY_BASE='D:\WSL\Ubuntu-24.04'
 attention="$TEST_ROOT/windows/state/agent-attention/attention.json"
 printf '%s\n' '{"entries":{"active":{"status":"running","tmux_session":"work","tmux_pane":"%1"}}}' > "$attention"
 
+# Cap-shrink arguments are validated before anything else runs.
+resize_rejects() { # resize_rejects <expected stderr fragment> <args...>
+  local want="$1" out rc
+  shift
+  set +e
+  out="$(bash "$SCRIPT" --dry-run "$@" 2>&1)"
+  rc=$?
+  set -e
+  [[ "$rc" == 2 && "$out" == *"$want"* ]] || {
+    printf 'resize gate %s failed: rc=%s\n%s\n' "$*" "$rc" "$out" >&2
+    exit 1
+  }
+}
+resize_rejects 'size like 260GB' --resize-to 260G --backup-dir 'E:\\b'
+resize_rejects 'needs --backup-dir' --resize-to 260GB
+resize_rejects 'drop --restart-only' --resize-to 260GB --backup-dir 'E:\\b' --restart-only
+resize_rejects 'for --target lab' --resize-to 260GB --backup-dir 'E:\\b' --rehearse-restore
+
 set +e
 output="$(bash "$SCRIPT" --dry-run 2>&1)"
 rc=$?

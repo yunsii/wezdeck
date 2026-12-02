@@ -887,6 +887,10 @@ msgstr "后台自动更新标题"
 msgid "Background tasks"
 msgstr "后台任务"
 
+#: src/features/disk-reclaim-control.tsx:135
+msgid "Backing up VHDX"
+msgstr "备份 VHDX"
+
 #: src/features/console-me.tsx:175
 msgid "Bar"
 msgstr "细线"
@@ -915,7 +919,7 @@ msgstr "方块"
 msgid "Block and underscore need Chrome 144 or later; other browsers keep the bar."
 msgstr "方块和下划线需要 Chrome 144 及以上；其他浏览器仍显示细线。"
 
-#: src/features/disk-reclaim-control.tsx:134
+#: src/features/disk-reclaim-control.tsx:144
 msgid "Blocked"
 msgstr "已阻止"
 
@@ -997,7 +1001,7 @@ msgid "cancel"
 msgstr "取消"
 
 #: src/features/chat-pending.tsx:202
-#: src/features/disk-reclaim-control.tsx:222
+#: src/features/disk-reclaim-control.tsx:232
 #: src/features/sent-history-row.tsx:189
 #: src/features/session-delete.tsx:272
 #: src/features/session-follow-up.tsx:92
@@ -1082,11 +1086,11 @@ msgstr "检查更新"
 msgid "Check the terminal input first; resending may duplicate this message."
 msgstr "请先检查终端输入框；重发可能使消息重复。"
 
-#: src/features/disk-reclaim-control.tsx:127
+#: src/features/disk-reclaim-control.tsx:132
 msgid "Checking"
 msgstr "检查中"
 
-#: src/features/disk-reclaim-control.tsx:131
+#: src/features/disk-reclaim-control.tsx:141
 msgid "Checking services"
 msgstr "检查服务"
 
@@ -1097,6 +1101,10 @@ msgstr "正在检查会话…"
 #: src/features/me-terminal.tsx:80
 msgid "Checking terminals…"
 msgstr "正在检查终端…"
+
+#: src/features/disk-reclaim-control.tsx:139
+msgid "Checking the disk"
+msgstr "检查磁盘"
 
 #: src/features/me-app.tsx:87
 #: src/features/me-device-access.tsx:13
@@ -1308,8 +1316,8 @@ msgctxt "git"
 msgid "Commits"
 msgstr "提交"
 
-#: src/features/disk-reclaim-control.tsx:156
-#: src/features/disk-reclaim-control.tsx:209
+#: src/features/disk-reclaim-control.tsx:166
+#: src/features/disk-reclaim-control.tsx:219
 msgid "Compact and restart WSL"
 msgstr "压缩磁盘并重启 WSL"
 
@@ -1321,11 +1329,11 @@ msgstr "正在压缩上下文"
 msgid "compacting the context"
 msgstr "正在压缩上下文"
 
-#: src/features/disk-reclaim-control.tsx:129
+#: src/features/disk-reclaim-control.tsx:134
 msgid "Compacting VHDX"
 msgstr "压缩 VHDX"
 
-#: src/features/disk-reclaim-control.tsx:132
+#: src/features/disk-reclaim-control.tsx:142
 msgid "Completed"
 msgstr "已完成"
 
@@ -1345,7 +1353,7 @@ msgstr "确认"
 msgid "Confirm & create ticket"
 msgstr "确认并创建工单"
 
-#: src/features/disk-reclaim-control.tsx:231
+#: src/features/disk-reclaim-control.tsx:241
 #: src/features/ticket-proposals.tsx:368
 msgid "Confirm and start"
 msgstr "确认并开始"
@@ -1769,7 +1777,7 @@ msgstr "当前样本来自前台 WezTerm 窗口。"
 #~ msgid "D drive recovered {0} GiB"
 #~ msgstr "D 盘已回收 {0} GiB"
 
-#: src/features/disk-reclaim-control.tsx:172
+#: src/features/disk-reclaim-control.tsx:182
 msgid "D drive recovered {reclaimedGiB} GiB"
 msgstr "D 盘已回收 {reclaimedGiB} GiB"
 
@@ -2060,7 +2068,7 @@ msgstr "推理力度"
 #~ msgid "Elapsed {0}m {1}s"
 #~ msgstr ""
 
-#: src/features/disk-reclaim-control.tsx:177
+#: src/features/disk-reclaim-control.tsx:187
 msgid "Elapsed {compactMinutes}m {compactRemainder}s"
 msgstr "已用 {compactMinutes} 分 {compactRemainder} 秒"
 
@@ -2221,7 +2229,7 @@ msgstr "Fable 档"
 msgid "failed"
 msgstr "失败"
 
-#: src/features/disk-reclaim-control.tsx:133
+#: src/features/disk-reclaim-control.tsx:143
 #: src/features/host-schedule.tsx:139
 #: src/features/session-chat-badges.tsx:55
 #: src/features/session-list.tsx:97
@@ -3692,7 +3700,7 @@ msgstr "npm 缓存"
 msgid "Observed status days"
 msgstr "观测到状态的日期"
 
-#: src/features/disk-reclaim-control.tsx:179
+#: src/features/disk-reclaim-control.tsx:189
 msgid "Observed VHDX reduction {observedGiB} GiB"
 msgstr "已观察到 VHDX 缩小 {observedGiB} GiB"
 
@@ -4098,7 +4106,7 @@ msgstr "pnpm 元数据缓存"
 msgid "Prepare workstation"
 msgstr "准备工作站"
 
-#: src/features/disk-reclaim-control.tsx:126
+#: src/features/disk-reclaim-control.tsx:131
 msgid "Preparing"
 msgstr "准备中"
 
@@ -4176,7 +4184,7 @@ msgstr "把光标放进输入框"
 msgid "queued"
 msgstr "排队"
 
-#: src/features/disk-reclaim-control.tsx:125
+#: src/features/disk-reclaim-control.tsx:130
 #: src/features/ticket-timeline.tsx:101
 msgid "Queued"
 msgstr "排队"
@@ -4281,11 +4289,11 @@ msgstr "最近提问"
 msgid "Recent sent messages"
 msgstr "最近已发消息"
 
-#: src/features/disk-reclaim-control.tsx:128
+#: src/features/disk-reclaim-control.tsx:133
 msgid "Reclaiming guest blocks"
 msgstr "回收 WSL 空闲块"
 
-#: src/features/disk-reclaim-control.tsx:193
+#: src/features/disk-reclaim-control.tsx:203
 msgid "Recovery failed"
 msgstr "恢复失败"
 
@@ -4658,7 +4666,7 @@ msgstr "资源"
 msgid "restarting"
 msgstr "正在重启"
 
-#: src/features/disk-reclaim-control.tsx:130
+#: src/features/disk-reclaim-control.tsx:138
 msgid "Restarting WSL"
 msgstr "重启 WSL"
 
@@ -4666,6 +4674,10 @@ msgstr "重启 WSL"
 #: src/features/session-chat-badges.tsx:49
 msgid "Restarting…"
 msgstr "正在重启…"
+
+#: src/features/disk-reclaim-control.tsx:140
+msgid "Restoring the backup"
+msgstr "恢复备份"
 
 #: src/features/chat-tools.tsx:162
 msgid "Result"
@@ -5346,6 +5358,10 @@ msgstr "文件较大，仅显示前 256 KB。"
 msgid "showing the last copy"
 msgstr "显示的是上次的数据"
 
+#: src/features/disk-reclaim-control.tsx:137
+msgid "Shrinking the virtual disk cap"
+msgstr "缩小虚拟盘上限"
+
 #: src/features/host-schedule.tsx:153
 msgid "Singapore time"
 msgstr "新加坡时间"
@@ -5977,7 +5993,7 @@ msgstr "当前会话"
 #~ msgid "This session's tmux session ({name}) is not shown in any WezTerm tab, so there is nowhere to switch to"
 #~ msgstr "这个会话所在的 tmux 会话（{name}）没有显示在任何 WezTerm 标签里，无处可切"
 
-#: src/features/disk-reclaim-control.tsx:214
+#: src/features/disk-reclaim-control.tsx:224
 msgid "This stops every WSL session, including active agents. Tmux windows will be recreated, but in-progress agent turns will be interrupted."
 msgstr "这会停止所有 WSL 会话，包括正在运行的代理。tmux 窗口会重建，但进行中的代理回合会中断。"
 
@@ -6413,6 +6429,10 @@ msgstr "核实"
 #: src/features/ticket-timeline.tsx:162
 msgid "Verify"
 msgstr "独立验收"
+
+#: src/features/disk-reclaim-control.tsx:136
+msgid "Verifying backup"
+msgstr "校验备份"
 
 #: src/features/console-collab-run.tsx:174
 #: src/features/me-app.tsx:74
@@ -6873,7 +6893,7 @@ msgstr "WSL CPU 负载"
 msgid "WSL CPU load: {load} / {cpus}"
 msgstr "WSL CPU 负载：{load} / {cpus}"
 
-#: src/features/disk-reclaim-control.tsx:142
+#: src/features/disk-reclaim-control.tsx:152
 #: src/features/host-resources.tsx:248
 msgid "WSL disk"
 msgstr "WSL 磁盘"
@@ -6890,7 +6910,7 @@ msgstr "WSL 内存"
 msgid "WSL memory pressure: {pct}% used"
 msgstr "WSL 内存压力：已用 {pct}%"
 
-#: src/features/disk-reclaim-control.tsx:184
+#: src/features/disk-reclaim-control.tsx:194
 msgid "WSL offline; progress resumes after reconnect"
 msgstr "WSL 已离线，重连后继续更新进度"
 
