@@ -27,6 +27,7 @@ const activityOf = (data?: Detail) => ({
   compactSince: data?.compact_started,
   tokens: data?.turn_output,
   rate: data?.token_rate?.tok_per_s,
+  rateEstimated: data?.token_rate?.source === 'transcript',
 })
 
 export function SessionTransitionNotice() {

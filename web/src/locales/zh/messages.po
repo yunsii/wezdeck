@@ -55,7 +55,7 @@ msgstr "{bg} 个后台任务在跑"
 msgid "{by} proposes splitting off a ticket"
 msgstr "{by} 提议拆出一张单"
 
-#: src/features/chat-turn.tsx:152
+#: src/features/chat-turn.tsx:154
 msgid "{count} background still running"
 msgstr "后台 {count} 个仍在运行"
 
@@ -230,7 +230,7 @@ msgstr "{waitingCount} 待处理"
 msgid "{workers} background worker(s), at most {parallel} at once, in {stages} stage(s)"
 msgstr "起 {workers} 个后台工人，最多同时 {parallel} 个，分 {stages} 批"
 
-#: src/features/chat-turn.tsx:201
+#: src/features/chat-turn.tsx:205
 msgid "↓ {tokens} tokens"
 msgstr "↓ {tokens} tokens"
 
@@ -318,7 +318,7 @@ msgstr "运行中发来的消息"
 msgid "A multi-repo fanout proposal is waiting for your approval."
 msgstr "跨仓拆单提案已生成，等待你的审批。"
 
-#: src/features/session-detail-parts.tsx:42
+#: src/features/session-detail-parts.tsx:43
 msgid "A new conversation is starting in this agent"
 msgstr "正在当前 agent 中开始新对话"
 
@@ -1321,7 +1321,7 @@ msgstr "提交"
 msgid "Compact and restart WSL"
 msgstr "压缩磁盘并重启 WSL"
 
-#: src/features/chat-turn.tsx:194
+#: src/features/chat-turn.tsx:196
 msgid "Compacting conversation"
 msgstr "正在压缩上下文"
 
@@ -2015,7 +2015,7 @@ msgid "done"
 msgstr "完成"
 
 #: src/features/chat-tools.tsx:100
-#: src/features/chat-turn.tsx:211
+#: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:54
 #: src/features/session-list.tsx:96
@@ -2023,7 +2023,7 @@ msgstr "完成"
 msgid "Done"
 msgstr "已完成"
 
-#: src/features/chat-turn.tsx:212
+#: src/features/chat-turn.tsx:216
 msgid "done {when}"
 msgstr "{when} 完成"
 
@@ -3823,7 +3823,7 @@ msgstr "打开会话"
 
 #: src/features/session-composer.tsx:350
 #: src/features/session-detail-notices.tsx:71
-#: src/features/session-detail-parts.tsx:134
+#: src/features/session-detail-parts.tsx:135
 msgid "Open settings"
 msgstr "去设置"
 
@@ -4035,7 +4035,7 @@ msgstr "待处理"
 msgid "Pending messages"
 msgstr "待发送消息"
 
-#: src/features/session-detail-parts.tsx:94
+#: src/features/session-detail-parts.tsx:95
 msgid "Pending messages unavailable: {deferredError}"
 msgstr "暂时无法读取待发送消息：{deferredError}"
 
@@ -5160,7 +5160,7 @@ msgstr "本轮完成后自动发送"
 msgid "Sending action…"
 msgstr "正在发送操作……"
 
-#: src/features/session-detail-parts.tsx:109
+#: src/features/session-detail-parts.tsx:110
 msgid "Sending interrupt…"
 msgstr "正在中断…"
 
@@ -5421,7 +5421,7 @@ msgid "Some numbers are missing: {missing}"
 msgstr "部分数据没拿到：{missing}"
 
 #: src/features/session-composer.tsx:334
-#: src/features/session-detail-parts.tsx:118
+#: src/features/session-detail-parts.tsx:119
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "终端刚有输入，{retryIn} 秒后自动重发…"
 
@@ -6204,7 +6204,7 @@ msgstr "token 总量"
 msgid "Tokens in / cache r / cache w / out"
 msgstr "输入 / 缓存读 / 缓存写 / 输出 token"
 
-#: src/features/chat-turn.tsx:211
+#: src/features/chat-turn.tsx:215
 msgid "Took {took}"
 msgstr "用时 {took}"
 
@@ -6249,7 +6249,7 @@ msgstr "第 {turns} 轮"
 msgid "Turn finished: review before sending"
 msgstr "本轮已完成，请确认后发送"
 
-#: src/features/session-detail-parts.tsx:113
+#: src/features/session-detail-parts.tsx:114
 #: src/features/session-send.ts:397
 msgid "Turn interrupted"
 msgstr "已中断"
@@ -6836,7 +6836,7 @@ msgstr "流程时间线"
 msgid "working"
 msgstr "运行中"
 
-#: src/features/chat-turn.tsx:194
+#: src/features/chat-turn.tsx:196
 #: src/features/landing-page.tsx:344
 #: src/features/session-chat-badges.tsx:52
 #: src/features/session-list.tsx:98

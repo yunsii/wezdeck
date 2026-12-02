@@ -55,7 +55,7 @@ msgstr "{bg} background tasks running"
 msgid "{by} proposes splitting off a ticket"
 msgstr "{by} proposes splitting off a ticket"
 
-#: src/features/chat-turn.tsx:152
+#: src/features/chat-turn.tsx:154
 msgid "{count} background still running"
 msgstr "{count} background still running"
 
@@ -230,7 +230,7 @@ msgstr "{waitingCount} waiting"
 msgid "{workers} background worker(s), at most {parallel} at once, in {stages} stage(s)"
 msgstr "{workers} background worker(s), at most {parallel} at once, in {stages} stage(s)"
 
-#: src/features/chat-turn.tsx:201
+#: src/features/chat-turn.tsx:205
 msgid "↓ {tokens} tokens"
 msgstr "↓ {tokens} tokens"
 
@@ -318,7 +318,7 @@ msgstr "A message sent mid-turn"
 msgid "A multi-repo fanout proposal is waiting for your approval."
 msgstr "A multi-repo fanout proposal is waiting for your approval."
 
-#: src/features/session-detail-parts.tsx:42
+#: src/features/session-detail-parts.tsx:43
 msgid "A new conversation is starting in this agent"
 msgstr "A new conversation is starting in this agent"
 
@@ -1324,7 +1324,7 @@ msgstr "Commits"
 msgid "Compact and restart WSL"
 msgstr "Compact and restart WSL"
 
-#: src/features/chat-turn.tsx:194
+#: src/features/chat-turn.tsx:196
 msgid "Compacting conversation"
 msgstr "Compacting conversation"
 
@@ -2018,7 +2018,7 @@ msgid "done"
 msgstr "done"
 
 #: src/features/chat-tools.tsx:100
-#: src/features/chat-turn.tsx:211
+#: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:54
 #: src/features/session-list.tsx:96
@@ -2026,7 +2026,7 @@ msgstr "done"
 msgid "Done"
 msgstr "Done"
 
-#: src/features/chat-turn.tsx:212
+#: src/features/chat-turn.tsx:216
 msgid "done {when}"
 msgstr "done {when}"
 
@@ -3826,7 +3826,7 @@ msgstr "Open session"
 
 #: src/features/session-composer.tsx:350
 #: src/features/session-detail-notices.tsx:71
-#: src/features/session-detail-parts.tsx:134
+#: src/features/session-detail-parts.tsx:135
 msgid "Open settings"
 msgstr "Open settings"
 
@@ -4038,7 +4038,7 @@ msgstr "Pending"
 msgid "Pending messages"
 msgstr "Pending messages"
 
-#: src/features/session-detail-parts.tsx:94
+#: src/features/session-detail-parts.tsx:95
 msgid "Pending messages unavailable: {deferredError}"
 msgstr "Pending messages unavailable: {deferredError}"
 
@@ -5163,7 +5163,7 @@ msgstr "Send when this turn ends"
 msgid "Sending action…"
 msgstr "Sending action…"
 
-#: src/features/session-detail-parts.tsx:109
+#: src/features/session-detail-parts.tsx:110
 msgid "Sending interrupt…"
 msgstr "Sending interrupt…"
 
@@ -5424,7 +5424,7 @@ msgid "Some numbers are missing: {missing}"
 msgstr "Some numbers are missing: {missing}"
 
 #: src/features/session-composer.tsx:334
-#: src/features/session-detail-parts.tsx:118
+#: src/features/session-detail-parts.tsx:119
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "Someone just used the desk; sending in {retryIn}s…"
 
@@ -6207,7 +6207,7 @@ msgstr "Tokens"
 msgid "Tokens in / cache r / cache w / out"
 msgstr "Tokens in / cache r / cache w / out"
 
-#: src/features/chat-turn.tsx:211
+#: src/features/chat-turn.tsx:215
 msgid "Took {took}"
 msgstr "Took {took}"
 
@@ -6252,7 +6252,7 @@ msgstr "Turn {turns}"
 msgid "Turn finished: review before sending"
 msgstr "Turn finished: review before sending"
 
-#: src/features/session-detail-parts.tsx:113
+#: src/features/session-detail-parts.tsx:114
 #: src/features/session-send.ts:397
 msgid "Turn interrupted"
 msgstr "Turn interrupted"
@@ -6839,7 +6839,7 @@ msgstr "Workflow timeline"
 msgid "working"
 msgstr "working"
 
-#: src/features/chat-turn.tsx:194
+#: src/features/chat-turn.tsx:196
 #: src/features/landing-page.tsx:344
 #: src/features/session-chat-badges.tsx:52
 #: src/features/session-list.tsx:98

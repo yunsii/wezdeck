@@ -72,7 +72,12 @@ export function buildUsageSummaryRows(
   const outputParts: Array<string> = []
   if (u?.output) outputParts.push(u.output.toLocaleString())
   if (data.token_rate && data.token_rate.tok_per_s > 0) {
-    outputParts.push(formatTokenRate(data.token_rate.tok_per_s))
+    outputParts.push(
+      formatTokenRate(
+        data.token_rate.tok_per_s,
+        data.token_rate.source === 'transcript',
+      ),
+    )
   }
   if (u && u.input + u.cache_read > 0) {
     const pct = Math.round((u.cache_read / (u.input + u.cache_read)) * 100)

@@ -38,14 +38,17 @@ export type TokenRate = {
   updated_at_ms?: number
 }
 
-/** 56.1 tok/s · 120 tok/s */
-export function formatTokenRate(tokPerS: number) {
+/**
+ * 56.1 tok/s · 120 tok/s; `estimated` (transcript fallback, no OTel sample)
+ * prefixes `~` so the coarser source is visible at a glance.
+ */
+export function formatTokenRate(tokPerS: number, estimated = false) {
   if (!Number.isFinite(tokPerS) || tokPerS <= 0) return ''
   const num =
     tokPerS >= 100
       ? String(Math.round(tokPerS))
       : tokPerS.toFixed(1).replace(/\.0$/, '')
-  return `${num} tok/s`
+  return `${estimated ? '~' : ''}${num} tok/s`
 }
 
 /** 420ms · 2.6s */

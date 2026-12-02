@@ -94,6 +94,13 @@ describe('session info projection', () => {
     expect(rows[2].value).toBe('5h 32% · 7d 18%')
   })
 
+  it('marks a transcript-fallback output rate as an estimate', () => {
+    const d = sampleDetail()
+    d.token_rate = { ...d.token_rate!, source: 'transcript' }
+    const rows = buildUsageSummaryRows(d, { compacted: 'x', cache: 'cache' })
+    expect(rows[1].value).toContain('~88.6 tok/s')
+  })
+
   it('preserves every diagnostic group and loaded count in technical details', () => {
     const groups = buildTechnicalGroups(sampleDetail(), {
       yes: '是',

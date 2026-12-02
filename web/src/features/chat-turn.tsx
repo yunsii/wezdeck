@@ -34,6 +34,8 @@ export type Activity = {
   tokens?: number
   /** effective output rate in tok/s (OTel primary, transcript fallback) */
   rate?: number
+  /** rate comes from the transcript fallback (shown as `~N tok/s`) */
+  rateEstimated?: boolean
 }
 
 export type TurnState =
@@ -195,7 +197,9 @@ export function TurnLine({
     const tokens =
       !compacting && activity?.tokens ? formatTokens(activity.tokens) : ''
     const rate =
-      !compacting && activity?.rate ? formatTokenRate(activity.rate) : ''
+      !compacting && activity?.rate
+        ? formatTokenRate(activity.rate, activity.rateEstimated)
+        : ''
     detail = [
       from !== undefined ? formatElapsed(Math.max(0, now - from)) : '',
       tokens ? t`↓ ${tokens} tokens` : '',

@@ -203,6 +203,9 @@ describe('token rate formatting', () => {
     expect(formatTokenRate(56.1)).toBe('56.1 tok/s')
     expect(formatTokenRate(80.0)).toBe('80 tok/s')
     expect(formatTokenRate(120.4)).toBe('120 tok/s')
+    // transcript fallback is marked as an estimate
+    expect(formatTokenRate(92.6, true)).toBe('~92.6 tok/s')
+    expect(formatTokenRate(0, true)).toBe('')
     expect(formatTtft(0)).toBe('')
     expect(formatTtft(420)).toBe('420ms')
     expect(formatTtft(2637)).toBe('2.6s')
