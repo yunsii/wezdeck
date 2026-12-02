@@ -13,6 +13,8 @@ import { chromium, devices } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { queueIds, tabCounts, tabWidths } from './session-views-probe'
+
 // wezdeck's session keys on the phone (session-switcher.tsx): the header's
 // Alt+j jumps between sessions waiting on you; the title opens the switcher
 // sheet, and switching replaces the history entry
@@ -32,6 +34,11 @@ describe.runIf(attention)('Session keys on the phone', () => {
       .toString()
       .trim()
 
+  // the attention entries as written, so a case can flip one and restore it
+  let fixture: Record<string, Record<string, unknown>> = {}
+  const writeEntries = (entries: typeof fixture) =>
+    writeFileSync(attention, JSON.stringify({ entries }))
+
   beforeAll(async () => {
     const sessions: Record<string, [string, string?]> = {
       'nav-a': ['waiting', 'permission'],
@@ -39,7 +46,7 @@ describe.runIf(attention)('Session keys on the phone', () => {
       'nav-c': ['running'],
       'nav-d': ['done'],
     }
-    const entries: Record<string, unknown> = {}
+    const entries: typeof fixture = {}
     for (const [id, [status, waiting]] of Object.entries(sessions)) {
       const cwd = join(dirname(socket), id)
       mkdirSync(cwd)
@@ -69,7 +76,8 @@ describe.runIf(attention)('Session keys on the phone', () => {
         ts: Date.now(),
       }
     }
-    writeFileSync(attention, JSON.stringify({ entries }))
+    fixture = entries
+    writeEntries(entries)
     browser = await chromium.launch()
   })
 
@@ -288,26 +296,6 @@ describe.runIf(attention)('Session keys on the phone', () => {
   })
 
   // 收件箱 · 进行中 · 全部 over the list: counts are the queues' live rows
-  const tabCounts = (page: Page) =>
-    page
-      .getByTestId('session-view-tabs')
-      .locator('[data-view]')
-      .evaluateAll((tabs) =>
-        tabs.map((tab) => [
-          (tab as HTMLElement).dataset.view,
-          (tab as HTMLElement).dataset.count ?? '',
-        ]),
-      )
-  const queueIds = (page: Page) =>
-    page
-      .locator('[data-queue] [data-queue-row]')
-      .evaluateAll((rows) =>
-        rows.map((row) => [
-          row.closest('[data-queue]')?.getAttribute('data-queue'),
-          (row as HTMLElement).dataset.queueRow,
-        ]),
-      )
-
   it('phone: 收件箱 lists 需要你 above 已完成; 进行中 the running one', async () => {
     const context = await browser.newContext({
       ...devices['iPhone 13'],
@@ -328,6 +316,26 @@ describe.runIf(attention)('Session keys on the phone', () => {
         ['running', '1'],
         ['all', ''],
       ])
+    // a count going to 0 keeps the tab's width (dot and slot stay, hidden)
+    const running = (n: string) =>
+      expect
+        .poll(
+          () => tabs.locator('[data-view=running]').getAttribute('data-count'),
+          { timeout: 15_000 },
+        )
+        .toBe(n)
+    const widths = await tabWidths(page)
+    writeEntries({
+      ...fixture,
+      'nav-c': { ...fixture['nav-c'], status: 'idle' },
+    })
+    try {
+      await running('0')
+      expect(await tabWidths(page)).toEqual(widths)
+    } finally {
+      writeEntries(fixture)
+    }
+    await running('1')
     await tabs.locator('[data-view=inbox]').click()
     const inbox = await (async () => {
       await expect.poll(() => queueIds(page).then((r) => r.length)).toBe(3)
@@ -353,6 +361,12 @@ describe.runIf(attention)('Session keys on the phone', () => {
       .toBe('true')
     await tabs.locator('[data-view=running]').click()
     await expect.poll(() => queueIds(page)).toEqual([['running', 'nav-c']])
+    // the view says 进行中: the row says only where it is and what it does
+    const navC = page.locator('[data-queue-row=nav-c]')
+    expect(await navC.getByTestId('chat-preview').innerText()).toBe(
+      'prompt nav-c',
+    )
+    expect(await navC.getByTestId('chat-context').innerText()).toBe('nav-c ·')
     // a row opens as in 全部; back returns to the view, last one marked
     await page.locator('[data-queue-row=nav-c] [data-session=nav-c]').click()
     await page.waitForURL('**/console/sessions/nav-c')

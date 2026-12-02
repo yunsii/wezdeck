@@ -76,12 +76,23 @@ export function SessionViewTabs({ selected }: { selected?: string }) {
                 : 'text-brand-muted hover:bg-brand-edge/40',
             )}
           >
-            {tab.tone && tab.count ? (
-              <StatusDot tone={tab.tone} size={8} />
+            {/* counted tabs keep their dot and a two-digit slot even at 0, so
+                a count coming, going or gaining a digit never shifts the row */}
+            {tab.tone ? (
+              <StatusDot
+                tone={tab.tone}
+                size={8}
+                className={tab.count ? undefined : 'invisible'}
+              />
             ) : null}
             <span className="truncate">{tab.label}</span>
-            {tab.count ? (
-              <span className="font-mono tabular-nums">{tab.count}</span>
+            {tab.tone ? (
+              <span
+                data-count-slot
+                className="min-w-[2ch] text-left font-mono tabular-nums"
+              >
+                {tab.count || ''}
+              </span>
             ) : null}
           </Button>
         )

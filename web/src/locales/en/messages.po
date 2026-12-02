@@ -2058,7 +2058,7 @@ msgstr "done"
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:54
 #: src/features/session-list.tsx:106
-#: src/features/session-queue-list.tsx:48
+#: src/features/session-queue-list.tsx:66
 #: src/features/session-reorder.tsx:291
 msgid "Done"
 msgstr "Done"
@@ -2681,7 +2681,7 @@ msgstr "Implement done"
 msgid "in progress"
 msgstr "in progress"
 
-#: src/features/session-queue-list.tsx:49
+#: src/features/session-queue-list.tsx:67
 #: src/features/session-view-tabs.tsx:40
 msgid "In progress"
 msgstr "In progress"
@@ -3322,7 +3322,7 @@ msgstr "Needs attention"
 msgid "Needs refresh"
 msgstr "Needs refresh"
 
-#: src/features/session-queue-list.tsx:47
+#: src/features/session-queue-list.tsx:65
 msgid "Needs you"
 msgstr "Needs you"
 
@@ -3597,7 +3597,7 @@ msgstr "No repositories yet"
 msgid "No sent messages recorded yet."
 msgstr "No sent messages recorded yet."
 
-#: src/features/session-queue-list.tsx:67
+#: src/features/session-queue-list.tsx:85
 msgid "No session is running."
 msgstr "No session is running."
 
@@ -3759,7 +3759,7 @@ msgstr "Nothing is waiting on you. Replies and failed runs show up here."
 msgid "Nothing matches"
 msgstr "Nothing matches"
 
-#: src/features/session-queue-list.tsx:66
+#: src/features/session-queue-list.tsx:84
 msgid "Nothing needs you right now."
 msgstr "Nothing needs you right now."
 

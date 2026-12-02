@@ -380,7 +380,7 @@ export function SessionList({
           shown={new Set(tagged.map((row) => row.id))}
           selected={selected}
           replace={replaceSession}
-          previewOf={previewOf}
+          labels={previewLabels}
           timeOf={timeOf}
         />
       ) : (

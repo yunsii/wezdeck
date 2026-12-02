@@ -2055,7 +2055,7 @@ msgstr "完成"
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:54
 #: src/features/session-list.tsx:106
-#: src/features/session-queue-list.tsx:48
+#: src/features/session-queue-list.tsx:66
 #: src/features/session-reorder.tsx:291
 msgid "Done"
 msgstr "已完成"
@@ -2678,7 +2678,7 @@ msgstr "实施完成"
 msgid "in progress"
 msgstr "进行中"
 
-#: src/features/session-queue-list.tsx:49
+#: src/features/session-queue-list.tsx:67
 #: src/features/session-view-tabs.tsx:40
 msgid "In progress"
 msgstr "进行中"
@@ -3319,7 +3319,7 @@ msgstr "需你处理"
 msgid "Needs refresh"
 msgstr "需要刷新"
 
-#: src/features/session-queue-list.tsx:47
+#: src/features/session-queue-list.tsx:65
 msgid "Needs you"
 msgstr "需要你"
 
@@ -3594,7 +3594,7 @@ msgstr "暂无仓库"
 msgid "No sent messages recorded yet."
 msgstr "暂无已发送消息记录。"
 
-#: src/features/session-queue-list.tsx:67
+#: src/features/session-queue-list.tsx:85
 msgid "No session is running."
 msgstr "没有进行中的会话。"
 
@@ -3756,7 +3756,7 @@ msgstr "现在没有等你处理的工单。需要你回复或运行失败的会
 msgid "Nothing matches"
 msgstr "没有匹配项"
 
-#: src/features/session-queue-list.tsx:66
+#: src/features/session-queue-list.tsx:84
 msgid "Nothing needs you right now."
 msgstr "现在没有需要你处理的。"
 

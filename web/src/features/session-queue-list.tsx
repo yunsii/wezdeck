@@ -1,16 +1,34 @@
 // The 收件箱 / 进行中 views of the 会话 list: one flat row per session in queue
 // order (session-views), sectioned 需要你 / 已完成 in the inbox. Each row
-// carries its repo / worktree (the 全部 view shows those as headings); a row
+// carries its repo (the 全部 view shows it as a heading) and no status word
+// (the view says it); a row
 // handled since the queue was read stays in place, dimmed.
 import { useLingui } from '@lingui/react/macro'
 
 import type { SessionCard } from './session-card'
 import { ChatRow } from './session-chat-row'
-import { buildChatGroups } from './session-chats'
+import { buildChatGroups, chatPreview } from './session-chats'
 import type { SessionChat } from './session-chats'
 import { repoName } from './session-order'
 import { queueRows, useHeldQueue } from './session-views'
 import type { QueueSection } from './session-views'
+
+type PreviewLabels = Parameters<typeof chatPreview>[1]
+
+/**
+ * The view and its section already say 等你 / 已完成 / 工作中: the row's
+ * preview drops that word (失败 stays — 需要你 mixes both); a row with
+ * nothing else to say keeps the full preview.
+ */
+export function queuePreview(row: SessionCard, labels: PreviewLabels) {
+  const bare = chatPreview(row, {
+    ...labels,
+    waiting: '',
+    done: '',
+    working: '',
+  }).replace(/^\s*·\s*/, '')
+  return bare || chatPreview(row, labels)
+}
 
 const SECTIONS: Record<'inbox' | 'running', Array<QueueSection>> = {
   inbox: ['problem', 'done'],
@@ -23,7 +41,7 @@ export function SessionQueueList({
   shown,
   selected,
   replace,
-  previewOf,
+  labels,
   timeOf,
 }: {
   view: 'inbox' | 'running'
@@ -33,7 +51,7 @@ export function SessionQueueList({
   shown: Set<string>
   selected?: string
   replace: boolean
-  previewOf: (chat: SessionChat) => string
+  labels: PreviewLabels
   timeOf: (ms?: number) => string
 }) {
   const { t } = useLingui()
@@ -95,16 +113,16 @@ export function SessionQueueList({
                 unread: 0,
                 activity: row.order_at ?? row.ts,
               }
-              const context = [chat.repoLabel, chat.title]
-                .filter((part, i, all) => part && all.indexOf(part) === i)
-                .join(' / ')
+              // the repo alone: the row's title already names the session, and
+              // workstation names (session-<hash>) only add noise
+              const context = chat.repoLabel
               return (
                 <li key={row.id} data-queue-row={row.id}>
                   <ChatRow
                     chat={chat}
                     selectedId={selected}
                     replace={replace}
-                    preview={previewOf(chat)}
+                    preview={queuePreview(row, labels)}
                     timeLabel={timeOf(row.ts)}
                     context={context}
                     dimmed={!active}
