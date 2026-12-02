@@ -13,6 +13,7 @@ import { Led } from '#/components/deck/led'
 import { Button } from '#/components/ui/button'
 import { trace } from '#/lib/client-trace'
 import { cn } from '#/lib/utils'
+import { agentLabel } from './agent-avatar'
 import { sessionTone } from './console-sessions'
 import type { SessionChat } from './session-chats'
 
@@ -135,6 +136,12 @@ export function SelectedRowEdgeBar({
     }
   }, [selected, !!found, order])
   if (!found || !side) return null
+  // the session's own title exactly as its row shows it (agent name when
+  // untitled) — not the worktree name (chat.title), which a long-running
+  // checkout keeps
+  const { session } = found
+  const title =
+    session.title?.trim() || agentLabel(session.agent, session.agent_profile)
   const Arrow = side === 'up' ? ArrowUp : ArrowDown
   return (
     <Button
@@ -153,8 +160,11 @@ export function SelectedRowEdgeBar({
         tone={sessionTone(found.session.status, found.session.waiting_kind)}
         size={10}
       />
-      <span className="min-w-0 flex-1 truncate text-left">
-        {found.chat.title}
+      <span
+        data-testid="selected-row-edge-title"
+        className="min-w-0 flex-1 truncate text-left"
+      >
+        {title}
       </span>
       <Arrow className="size-3.5 shrink-0 text-brand-muted" aria-hidden />
     </Button>
