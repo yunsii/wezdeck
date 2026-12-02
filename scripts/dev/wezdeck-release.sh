@@ -860,9 +860,9 @@ run_coordinator_loop() {
       return 1
     fi
 
-    # 6. Non-disruptive client update notification.
+    # 6. OTel collector shares the relay binary: restart when it lags (fail-open); notify clients.
+    wanted relay && say '·' otel "$("$REPO/scripts/dev/install-otel-collector.sh" --refresh "$relay_fp" 2>&1 | tail -1)"
     notify_clients "$head" "$batch_count"
-
     # 7. Record deployed SHA & kick off Stage 3 async regression OUTSIDE locks.
     release_state_update deployed "sha=$target_sha" "web_fp=$web_fp" "relay_fp=$relay_fp" "relay_do_fp=$relay_do_fp" "run_dir=$RUN"
     start_recycle_watch

@@ -12,6 +12,12 @@
 #   ./scripts/dev/install-otel-collector.sh --check       # unit + health check, no writes
 #   ./scripts/dev/install-otel-collector.sh --status      # print /health JSON
 #   ./scripts/dev/install-otel-collector.sh --uninstall
+#   ./scripts/dev/install-otel-collector.sh --refresh VER  # restart when /health version != VER
+#
+# --refresh is called by wezdeck-release.sh after a successful deploy: the collector
+# runs the same native/wezdeck-host/bin/wezdeck-host, and replacing that file
+# leaves the running process on the old inode. Fail-open: always exits 0 and
+# only warns when the unit points at another binary (re-run install then).
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -34,6 +40,7 @@ while (( $# )); do
     --check)       MODE=check; shift ;;
     --status)      MODE=status; shift ;;
     --uninstall)   MODE=uninstall; shift ;;
+    --refresh)     MODE=refresh; REFRESH_VERSION="${2:?missing version}"; shift 2 ;;
     --port)        PORT="${2:?missing port}"; LISTEN="127.0.0.1:${PORT}"; shift 2 ;;
     -h|--help)     sed -n '2,/^set -/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
     *) printf 'unknown option: %s\n' "$1" >&2; exit 2 ;;
@@ -69,6 +76,32 @@ EOF
 
 check_health() {
   curl -fsS --max-time 2 "http://${LISTEN}/health" 2>/dev/null
+}
+
+health_version() {
+  check_health | sed -n 's/.*"version":"\([^"]*\)".*/\1/p'
+}
+
+refresh_collector() {
+  local want="$1" exec_bin running seen i
+  systemctl --user is-active -q "$UNIT" || { echo "otel: $UNIT not active; skip"; return 0; }
+  exec_bin="$(systemctl --user cat "$UNIT" 2>/dev/null | sed -n 's/^ExecStart=\([^ ]*\).*/\1/p' | tail -1)"
+  if [[ "$exec_bin" != "$BIN" ]]; then
+    echo "otel: WARN $UNIT runs ${exec_bin:-?}, not $BIN; run scripts/dev/install-otel-collector.sh"
+    return 0
+  fi
+  running="$(health_version)"
+  if [[ "$running" == "$want" ]]; then
+    echo "otel: collector already runs $want"
+    return 0
+  fi
+  systemctl --user try-restart "$UNIT" || { echo "otel: WARN restart failed"; return 0; }
+  for ((i = 0; i < 20; i++)); do
+    seen="$(health_version)"
+    [[ "$seen" == "$want" ]] && { echo "otel: restarted collector at $want (was ${running:-?})"; return 0; }
+    sleep 0.25
+  done
+  echo "otel: WARN collector did not report $want after restart (observed ${seen:-none})"
 }
 
 case "$MODE" in
@@ -110,6 +143,10 @@ case "$MODE" in
       printf 'otel-collector: not running and no status file at %s\n' "$WSL_AGENT_TOKEN_RATE_STATUS_FILE" >&2
       exit 1
     fi
+    ;;
+  refresh)
+    refresh_collector "$REFRESH_VERSION" || true
+    exit 0
     ;;
   uninstall)
     systemctl --user disable --now "$UNIT" >/dev/null 2>&1 || true
