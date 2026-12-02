@@ -67,7 +67,8 @@ cat >"$CLAUDE_DIR/s-otel-1.jsonl" <<EOF
 EOF
 cat >"$CLAUDE_DIR/s-fallback-only.jsonl" <<EOF
 {"type":"user","timestamp":"${TODAY}T10:06:00Z","message":{"role":"user","content":"hi"}}
-{"type":"assistant","timestamp":"${TODAY}T10:06:10Z","message":{"id":"m2","model":"claude-opus-4-6","content":"ok","usage":{"output_tokens":500}}}
+{"type":"assistant","timestamp":"${TODAY}T10:06:05Z","message":{"id":"m2","model":"claude-opus-4-6","content":[{"type":"thinking"}],"usage":{"output_tokens":500}}}
+{"type":"assistant","timestamp":"${TODAY}T10:06:10Z","message":{"id":"m2","model":"claude-opus-4-6","content":[{"type":"tool_use"}],"usage":{"output_tokens":500}}}
 EOF
 
 # Route A Codex transcript fixture
@@ -102,7 +103,8 @@ assert cx["n"] == 1 and cx["p50_tok_s"] == 80.0 and cx["p50_ttft_ms"] == 1000, c
 ag = by_key[("agy", "gemini-4-neon-high", "transcript")]
 assert ag["n"] == 1 and ag["p50_tok_s"] == 80.0, ag
 
-# Claude transcript fallback only counted uncovered session (500 / 10s = 50.0)
+# Claude transcript fallback only counted uncovered session; the reply spans
+# two lines and ends at the last one (500 / 10s = 50.0, not 500 / 5s)
 cf = by_key[("claude", "claude-opus-4-6", "transcript")]
 assert cf["n"] == 1 and cf["p50_tok_s"] == 50.0, cf
 assert ("claude", "k3.1-pro", "transcript") not in by_key, by_key

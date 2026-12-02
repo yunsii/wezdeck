@@ -24,9 +24,44 @@ func TestTurnOutputCountsRepliesSinceTheTurn(t *testing.T) {
 		t.Fatalf("all output %d, want 3828", got)
 	}
 	last, ewma, n := tr.latestTranscriptRate()
-	// m1: 100/5s = 20.0; m2: 3520/3s = 1173.3; m3 has no preceding user step.
-	if n != 2 || last != 1173.3 || ewma <= 20.0 {
+	// m1: 100/5s = 20.0; m2 ends at its last line: 3520/3.5s = 1005.7; m3 has
+	// no preceding user step.
+	if n != 2 || last != 1005.7 || ewma <= 20.0 {
 		t.Fatalf("claude step rate got last=%v ewma=%v n=%d", last, ewma, n)
+	}
+}
+
+// Real shape from 2026-12-02 (msg_011Chc6FRjTmWrYvVt697CMh): one reply over
+// thinking / text / tool_use lines, each with the final output_tokens. The step
+// must end at the tool_use line, not the thinking line (182.6 vs ~91 tok/s,
+// OTel saw ~90 for this model).
+func TestClaudeStepRateEndsAtLastBlockOfTheMessage(t *testing.T) {
+	lines := []string{
+		`{"type":"user","timestamp":"2026-12-02T02:13:57.445Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"t0","content":"ok"}]}}`,
+		`{"type":"assistant","timestamp":"2026-12-02T02:14:00.199Z","message":{"id":"m1","role":"assistant","content":[{"type":"thinking","thinking":"x"}],"usage":{"output_tokens":503}}}`,
+		`{"type":"assistant","timestamp":"2026-12-02T02:14:00.212Z","message":{"id":"m1","role":"assistant","content":[{"type":"text","text":"y"}],"usage":{"output_tokens":503}}}`,
+		`{"type":"assistant","timestamp":"2026-12-02T02:14:02.955Z","message":{"id":"m1","role":"assistant","content":[{"type":"tool_use","id":"t1","name":"Bash","input":{}}],"usage":{"output_tokens":503}}}`,
+		// tool result then a single-line reply: the earlier step stays closed
+		`{"type":"user","timestamp":"2026-12-02T02:14:10.000Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"t1","content":"ok"}]}}`,
+		`{"type":"assistant","timestamp":"2026-12-02T02:14:14.000Z","message":{"id":"m2","role":"assistant","content":[{"type":"text","text":"z"}],"usage":{"output_tokens":400}}}`,
+	}
+	tr := &transcript{tools: map[string]int{}}
+	for _, l := range lines {
+		tr.feedLine([]byte(l))
+	}
+	if len(tr.stepRates) != 2 {
+		t.Fatalf("steps %+v", tr.stepRates)
+	}
+	if got := tr.stepRates[0].durationMS; got != 5510 {
+		t.Fatalf("m1 window %dms, want 5510 (user → tool_use line)", got)
+	}
+	last, ewma, n := tr.latestTranscriptRate()
+	// m1: 503/5.51s = 91.3; m2: 400/4s = 100.0 → EWMA 0.4*100 + 0.6*91.3 = 94.8
+	if n != 2 || last != 100.0 || ewma != 94.8 {
+		t.Fatalf("got last=%v ewma=%v n=%d, want 100/94.8/2", last, ewma, n)
+	}
+	if got := tr.turnOutput(0); got != 903 {
+		t.Fatalf("output counted once per message: %d, want 903", got)
 	}
 }
 

@@ -52,11 +52,12 @@ func (t *transcript) markStepStart(ts string) {
 	if at, ok := parseTranscriptMS(ts); ok {
 		t.stepStartMS = at
 	}
+	t.stepOpen = false
 }
 
-func (t *transcript) recordStepRate(at int64, outputTokens int, durationMS int64) {
+func (t *transcript) recordStepRate(at int64, outputTokens int, durationMS int64) bool {
 	if outputTokens <= 0 || durationMS <= 0 || durationMS > maxStepDurationMS {
-		return
+		return false
 	}
 	t.stepRates = append(t.stepRates, stepRateMark{
 		at:           at,
@@ -66,6 +67,28 @@ func (t *transcript) recordStepRate(at int64, outputTokens int, durationMS int64
 	if len(t.stepRates) > stepRatesKept {
 		t.stepRates = t.stepRates[len(t.stepRates)-stepRatesKept:]
 	}
+	return true
+}
+
+// extendStep moves the open step's end to ts. Claude writes one transcript
+// line per content block (thinking, text, tool_use) of the same message, each
+// carrying the message's final output_tokens; the first line lands when the
+// first block ends, so ending the window there drops the remaining blocks'
+// streaming time and overstates tok/s (2026-12-02: ~154 vs OTel ~90).
+func (t *transcript) extendStep(ts string) {
+	if !t.stepOpen || len(t.stepRates) == 0 {
+		return
+	}
+	at, ok := parseTranscriptMS(ts)
+	last := &t.stepRates[len(t.stepRates)-1]
+	if !ok || at <= last.at {
+		return
+	}
+	if last.durationMS+(at-last.at) > maxStepDurationMS {
+		return
+	}
+	last.durationMS += at - last.at
+	last.at = at
 }
 
 func (t *transcript) markOutput(ts string, n int) {
@@ -77,8 +100,9 @@ func (t *transcript) markOutput(ts string, n int) {
 	if len(t.outputs) > outputMarksKept {
 		t.outputs = t.outputs[len(t.outputs)-outputMarksKept:]
 	}
+	t.stepOpen = false
 	if t.stepStartMS > 0 && at > t.stepStartMS {
-		t.recordStepRate(at, n, at-t.stepStartMS)
+		t.stepOpen = t.recordStepRate(at, n, at-t.stepStartMS)
 		t.stepStartMS = 0
 	}
 }

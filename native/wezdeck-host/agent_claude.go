@@ -305,6 +305,9 @@ func (t *transcript) feedLine(raw []byte) {
 	if line.Type == "user" {
 		t.markStepStart(line.Timestamp)
 	}
+	if line.Type == "assistant" && line.Message.ID != "" && line.Message.ID == t.lastMsg {
+		t.extendStep(line.Timestamp)
+	}
 	if u := line.Message.Usage; line.Type == "assistant" && u != nil && line.Message.ID != t.lastMsg {
 		t.lastMsg = line.Message.ID
 		if line.Message.Model != "" && !strings.HasPrefix(line.Message.Model, "<") {

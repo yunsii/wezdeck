@@ -238,6 +238,7 @@ type transcript struct {
 	lastMsg     string             // message id whose usage was counted (one reply spans several lines)
 	outputs     []outputMark       // per reply: when, how many output tokens (turnOutput)
 	stepStartMS int64              // trigger timestamp for next reply's step-rate window
+	stepOpen    bool               // newest stepRates entry may still grow (later lines of the same Claude message)
 	pendingAgy  *pendingStepOutput // open Agy PLANNER_RESPONSE waiting on next step's created_at
 	agyPending  []int              // FIFO indices of Agy tool calls awaiting GENERIC results
 	stepRates   []stepRateMark     // per-step (outputTokens, durationMS) fallback rates

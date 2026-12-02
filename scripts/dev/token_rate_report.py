@@ -213,6 +213,7 @@ def scan_claude_transcripts(
             continue
         step_start_ms: int | None = None
         last_msg_id = ""
+        open_sample: dict[str, Any] | None = None
         for row in iter_jsonl(path):
             rtype = row.get("type")
             ts_str = str(row.get("timestamp") or "")
@@ -227,9 +228,25 @@ def scan_claude_transcripts(
                 continue
             mid = str(msg.get("id") or "")
             usage = msg.get("usage")
-            if not isinstance(usage, dict) or (mid and mid == last_msg_id):
+            if mid and mid == last_msg_id:
+                # One reply spans a line per content block (thinking / text /
+                # tool_use), each with the final output_tokens: the step ends
+                # at the last block's line, not the first (matches
+                # turn_output.go extendStep).
+                if open_sample is not None and ts_ms > open_sample["ts_ms"]:
+                    dur_ms = open_sample["duration_ms"] + (ts_ms - open_sample["ts_ms"])
+                    if dur_ms <= MAX_STEP_DURATION_MS:
+                        open_sample["duration_ms"] = dur_ms
+                        open_sample["ts_ms"] = ts_ms
+                        open_sample["ts"] = ts_str
+                        open_sample["tok_per_s"] = round1(
+                            open_sample["output_tokens"] / (dur_ms / 1000.0)
+                        )
+                continue
+            if not isinstance(usage, dict):
                 continue
             last_msg_id = mid
+            open_sample = None
             out_tok = int(usage.get("output_tokens") or 0)
             model = str(msg.get("model") or "")
             if (
@@ -244,23 +261,22 @@ def scan_claude_transcripts(
                     and ts_ms >= since_ms
                     and (until_ms is None or ts_ms < until_ms)
                 ):
-                    samples.append(
-                        {
-                            "ts": ts_str,
-                            "ts_ms": ts_ms,
-                            "source": "transcript",
-                            "provider": "claude",
-                            "profile": "claude",
-                            "model": model or "unknown",
-                            "session_id": sid,
-                            "output_tokens": out_tok,
-                            "reasoning_tokens": 0,
-                            "duration_ms": dur_ms,
-                            "ttft_ms": 0,
-                            "tok_per_s": round1(out_tok / (dur_ms / 1000.0)),
-                            "decode_tok_per_s": 0.0,
-                        }
-                    )
+                    open_sample = {
+                        "ts": ts_str,
+                        "ts_ms": ts_ms,
+                        "source": "transcript",
+                        "provider": "claude",
+                        "profile": "claude",
+                        "model": model or "unknown",
+                        "session_id": sid,
+                        "output_tokens": out_tok,
+                        "reasoning_tokens": 0,
+                        "duration_ms": dur_ms,
+                        "ttft_ms": 0,
+                        "tok_per_s": round1(out_tok / (dur_ms / 1000.0)),
+                        "decode_tok_per_s": 0.0,
+                    }
+                    samples.append(open_sample)
             step_start_ms = None
     return samples
 
