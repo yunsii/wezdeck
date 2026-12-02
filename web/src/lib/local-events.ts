@@ -37,6 +37,7 @@ const KINDS = new Set([
   'chat-render',
   'error',
   'rejection',
+  'local-route',
 ])
 const FIELDS = new Set([
   'id',

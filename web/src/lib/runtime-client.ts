@@ -12,14 +12,24 @@ import {
   collabTranscriptSchema,
   chromeStateSchema,
   diagnosticsStateSchema,
-  healthSchema,
   imeStateSchema,
   rimeStatsSchema,
   runtimeActionResponseSchema,
   wslBridgeStatusSchema,
   wakatimeStatusSchema,
 } from './runtime-contract'
-import { forcedRemote, remoteLink } from './remote-link'
+import {
+  anyLocalEntry,
+  invalidateLocalRoutes,
+  localEntryFor,
+  probeEntriesCached,
+  probeRuntime,
+  readVia,
+  requestJson,
+  routesFor,
+  unreachable,
+} from './local-routes'
+import { remoteLink } from './remote-link'
 import type { HostReadAction } from './host-read-actions'
 import type {
   RuntimeActionResponse,
@@ -30,37 +40,13 @@ import type {
 } from './runtime-contract'
 import { mapSessionIds } from './session-ids'
 
-const DEFAULT_RUNTIME_URL = 'http://127.0.0.1:35791'
-
-function runtimeCandidates() {
-  const configured = import.meta.env.VITE_WEZDECK_RUNTIME_URL?.trim()
-  return configured ? [configured.replace(/\/$/, '')] : [DEFAULT_RUNTIME_URL]
-}
-
-function withLoopbackAddress(url: string, init: RequestInit = {}) {
-  return new Request(url, {
-    ...init,
-    targetAddressSpace: 'loopback',
-  } as RequestInit & { targetAddressSpace: 'loopback' })
-}
-
-async function requestJson<T>(
-  baseUrl: string,
-  path: string,
-  parse: (value: unknown) => T,
-  init: RequestInit = {},
-  timeoutMs = 900,
-) {
-  const response = await fetch(
-    withLoopbackAddress(`${baseUrl}${path}`, {
-      ...init,
-      signal: AbortSignal.timeout(timeoutMs),
-      headers: { accept: 'application/json', ...init.headers },
-    }),
-  )
-  if (!response.ok) throw new Error(`runtime returned HTTP ${response.status}`)
-  return parse(await response.json())
-}
+export {
+  invalidateLocalRoutes,
+  localEntryFor,
+  probeRuntime,
+  readsLocally,
+} from './local-routes'
+export type { LocalEntry } from './local-routes'
 
 async function requireRuntime() {
   const connection = await probeRuntime()
@@ -68,46 +54,13 @@ async function requireRuntime() {
   return connection
 }
 
-// A paired remote device would otherwise re-probe loopback (and wait for its
-// timeout) before every collab request.
-let lastProbe:
-  { at: number; value: Awaited<ReturnType<typeof probeRuntime>> } | undefined
-// A new-session write and its job polls must stay on one transport. During a
-// Runtime restart the initial write can fall back to the paired relay while a
-// later probe succeeds locally, which makes the local bridge report an
-// unknown in-memory job forever.
-let sessionNewViaRemote = false
-let sessionOpenViaRemote = false
-async function probeRuntimeCached() {
-  // `?remote=1` forces the remote link even where loopback works (acceptance
-  // on the host itself).
-  if (forcedRemote()) return null
-  if (lastProbe && Date.now() - lastProbe.at < 15_000) return lastProbe.value
-  const value = await probeRuntime()
-  lastProbe = { at: Date.now(), value }
-  return value
-}
-
-export async function readsLocally() {
-  const local = await probeRuntimeCached()
-  return Boolean(local?.health.capabilities.includes('remote.read'))
-}
-
-export async function probeRuntime() {
-  for (const baseUrl of runtimeCandidates()) {
-    try {
-      const health = await requestJson(
-        baseUrl,
-        '/api/v1/health',
-        healthSchema.parse,
-      )
-      return { baseUrl, health }
-    } catch {
-      // Continue through configured endpoints and return one aggregated state.
-    }
-  }
-  return null
-}
+// A new-session write and its job polls must stay on one transport: jobs live
+// in the memory of the process that took the write (the POSIX entry, the
+// Runtime's bridge, or the relay), and asking another one reports an unknown
+// job forever.
+let sessionNewVia: string | undefined
+let sessionOpenVia: string | undefined
+const VIA_REMOTE = 'remote'
 
 export async function getRuntimeSnapshot(): Promise<RuntimeSnapshot> {
   const connection = await requireRuntime()
@@ -127,10 +80,10 @@ export async function getRuntimeSnapshot(): Promise<RuntimeSnapshot> {
 
 export async function getWslBridgeStatus(): Promise<WslBridgeStatus> {
   const fallback = { available: false, socket: '' }
-  const { baseUrl, health } = await requireRuntime()
-  if (!health.capabilities.includes('wsl.status')) return fallback
+  const entry = await requireLocalEntry('wsl.status')
+  if (!entry) return fallback
   return readOptional(
-    baseUrl,
+    entry.baseUrl,
     '/api/v1/wsl',
     wslBridgeStatusSchema.parse,
     fallback,
@@ -160,14 +113,26 @@ export async function getBrowserSlot(): Promise<BrowserSlot> {
 
 export async function getWakatimeStatus(): Promise<WakatimeStatus> {
   const fallback = { available: false, ai: '', code: '' }
-  const { baseUrl, health } = await requireRuntime()
-  if (!health.capabilities.includes('wakatime.read')) return fallback
+  const entry = await requireLocalEntry('wakatime.read')
+  if (!entry) return fallback
   return readOptional(
-    baseUrl,
+    entry.baseUrl,
     '/api/v1/wakatime',
     wakatimeStatusSchema.parse,
     fallback,
   )
+}
+
+/**
+ * The entry for a host-only read (no remote equivalent): null when no entry
+ * declares it, an error when neither entry answers at all.
+ */
+async function requireLocalEntry(capability: string) {
+  const entry = await localEntryFor(capability, false)
+  if (entry) return entry
+  const { posix, runtime } = await probeEntriesCached()
+  if (!posix && !runtime) throw new Error('WezDeck Runtime is not reachable')
+  return null
 }
 
 async function readOptional<T>(
@@ -194,7 +159,8 @@ export async function getDiagnostics(
     query?: string
   } = {},
 ): Promise<DiagnosticsState> {
-  const { baseUrl } = await requireRuntime()
+  const routes = await routesFor('diagnostics.logs', false)
+  if (!routes.length) routes.push(await requireRuntime())
   const params = new URLSearchParams()
   if (options.limit) params.set('limit', String(options.limit))
   if (options.category) params.set('category', options.category)
@@ -203,10 +169,14 @@ export async function getDiagnostics(
   if (options.trace) params.set('trace', options.trace)
   if (options.query) params.set('q', options.query)
   const suffix = params.toString()
-  return requestJson(
-    baseUrl,
-    `/api/v1/diagnostics${suffix ? `?${suffix}` : ''}`,
-    diagnosticsStateSchema.parse,
+  return readVia(routes, (entry) =>
+    requestJson(
+      entry.baseUrl,
+      `/api/v1/diagnostics${suffix ? `?${suffix}` : ''}`,
+      diagnosticsStateSchema.parse,
+      {},
+      3_000,
+    ),
   )
 }
 
@@ -278,9 +248,8 @@ export async function getCollab<TCommand extends CollabCommand>(
       ok: false,
       error: { code: 'unavailable', message },
     }) as CollabResult<TCommand>
-  const local = await probeRuntimeCached()
-  if (!local) {
-    // No loopback Runtime (phone / tablet): go through the paired remote
+  if (!(await anyLocalEntry())) {
+    // No loopback entry (phone / tablet): go through the paired remote
     // link (WebRTC DataChannel, else the Cloudflare relay socket).
     remoteLink.start()
     if (!remoteLink.token()) {
@@ -297,8 +266,8 @@ export async function getCollab<TCommand extends CollabCommand>(
       return unavailable(error instanceof Error ? error.message : String(error))
     }
   }
-  const { baseUrl, health } = local
-  if (!health.capabilities.includes('collab.read')) {
+  const routes = await routesFor('collab.read')
+  if (!routes.length) {
     return unavailable('Runtime does not expose collab.read yet')
   }
   const query = new URLSearchParams()
@@ -307,12 +276,14 @@ export async function getCollab<TCommand extends CollabCommand>(
   }
   const suffix = query.toString()
   try {
-    return (await requestJson(
-      baseUrl,
-      `/api/v1/collab/${command}${suffix ? `?${suffix}` : ''}`,
-      (value) => schema.parse(value),
-      {},
-      6_000,
+    return (await readVia(routes, (entry) =>
+      requestJson(
+        entry.baseUrl,
+        `/api/v1/collab/${command}${suffix ? `?${suffix}` : ''}`,
+        (value) => schema.parse(value),
+        {},
+        6_000,
+      ),
     )) as CollabResult<TCommand>
   } catch (error) {
     return unavailable(error instanceof Error ? error.message : String(error))
@@ -321,10 +292,9 @@ export async function getCollab<TCommand extends CollabCommand>(
 
 /**
  * Session reads, the same way collab reads go: a browser on the host asks
- * the loopback Runtime (GET /api/v1/remote/<action>, which bridges to the
- * same readRPC the relay runs), so it sees sessions without pairing; other
- * devices go over the paired remote link. Writes always take the remote
- * link: they need an approved device's signature.
+ * a loopback entry (GET /api/v1/remote/<action>, the same readRPC the relay
+ * runs), so it sees sessions without pairing; other devices go over the
+ * paired remote link.
  */
 export async function hostRead(
   action: HostReadAction,
@@ -337,22 +307,23 @@ async function hostReadRaw(
   action: HostReadAction,
   args: Record<string, unknown>,
 ): Promise<unknown> {
-  if (
-    (action === 'session.new.job' && sessionNewViaRemote) ||
-    (action === 'session.open.job' && sessionOpenViaRemote)
-  ) {
-    return remoteLink.rpc(action, args)
-  }
-  const local = await probeRuntimeCached()
-  if (!local?.health.capabilities.includes('remote.read')) {
-    return remoteLink.rpc(action, args)
-  }
-  const result = await requestJson(
-    local.baseUrl,
-    `/api/v1/remote/${action}?args=${encodeURIComponent(JSON.stringify(args))}`,
-    (value) => value,
-    {},
-    9_000,
+  const pinned =
+    action === 'session.new.job'
+      ? sessionNewVia
+      : action === 'session.open.job'
+        ? sessionOpenVia
+        : undefined
+  if (pinned === VIA_REMOTE) return remoteLink.rpc(action, args)
+  const routes = pinned ? [{ baseUrl: pinned }] : await routesFor('remote.read')
+  if (!routes.length) return remoteLink.rpc(action, args)
+  const result = await readVia(routes, (entry) =>
+    requestJson(
+      entry.baseUrl,
+      `/api/v1/remote/${action}?args=${encodeURIComponent(JSON.stringify(args))}`,
+      (value) => value,
+      {},
+      9_000,
+    ),
   )
   if (
     result &&
@@ -366,14 +337,13 @@ async function hostReadRaw(
 }
 
 export async function hasLocalWrite() {
-  const local = await probeRuntimeCached()
-  return Boolean(local?.health.capabilities.includes('remote.write'))
+  return (await routesFor('remote.write')).length > 0
 }
 
 /** Best-effort, bounded diagnostics from a page using the loopback Runtime. */
 export async function postLocalEvents(events: Array<unknown>, dropped: number) {
-  const local = await probeRuntimeCached()
-  if (!local?.health.capabilities.includes('web.events')) return false
+  const local = await localEntryFor('web.events')
+  if (!local) return false
   await requestJson(
     local.baseUrl,
     '/api/v1/web-events',
@@ -389,8 +359,8 @@ export async function postLocalEvents(events: Array<unknown>, dropped: number) {
 }
 
 /**
- * Writes into sessions and tickets. On this computer, through the local
- * Runtime (POST /api/v1/remote/<action>): loopback, origin-checked, no device
+ * Writes into sessions and tickets. On this computer, through a loopback
+ * entry (POST /api/v1/remote/<action>): loopback, origin-checked, no device
  * key to pair and approve. Elsewhere, over the remote link, signed by this
  * device's approved key. The host runs the same action and guards either way.
  */
@@ -403,19 +373,18 @@ export async function hostWrite(
     client_op:
       typeof args.client_op === 'string' ? args.client_op : crypto.randomUUID(),
   }
-  if (action === 'session.new.trust' && sessionNewViaRemote) {
-    return remoteLink.write(action, args)
+  // the trust answer goes where the session.new it answers went
+  const pinned = action === 'session.new.trust' ? sessionNewVia : undefined
+  if (pinned === VIA_REMOTE) return remoteLink.write(action, args)
+  const local = pinned
+    ? { baseUrl: pinned }
+    : await localEntryFor('remote.write')
+  const via = local?.baseUrl ?? VIA_REMOTE
+  if (action === 'session.new' || action === 'session.new.trust') {
+    sessionNewVia = via
   }
-  const local = await probeRuntimeCached()
-  if (!local?.health.capabilities.includes('remote.write')) {
-    if (action === 'session.new' || action === 'session.new.trust') {
-      sessionNewViaRemote = true
-    }
-    if (action === 'session.open') sessionOpenViaRemote = true
-    return remoteLink.write(action, args)
-  }
-  if (action === 'session.new') sessionNewViaRemote = false
-  if (action === 'session.open') sessionOpenViaRemote = false
+  if (action === 'session.open') sessionOpenVia = via
+  if (!local) return remoteLink.write(action, args)
   let result: unknown
   try {
     result = await requestJson(
@@ -440,6 +409,7 @@ export async function hostWrite(
         9_000,
       )
     } catch {
+      if (unreachable(error)) invalidateLocalRoutes()
       throw error
     }
     if (receipt.status === 'done') {
@@ -472,20 +442,64 @@ export type LocalClient = {
   live: number
 }
 
+type LocalClients = { since_ms: number; clients: Array<LocalClient> }
+
 /**
- * Every source on the host that used the local Runtime (Origin + browser),
- * kept in the Runtime's memory since it started (RuntimeWebServer.Clients.cs).
- * Local only: there is no relay equivalent.
+ * Every source on the host that used a loopback entry (Origin + browser),
+ * kept in each entry's memory since it started (RuntimeWebServer.Clients.cs,
+ * localhttp/clients.go), merged: a tab talks to both. Local only: there is
+ * no relay equivalent.
  */
-export async function readLocalClients() {
-  const local = await probeRuntimeCached()
-  if (!local?.health.capabilities.includes('clients.read'))
+export async function readLocalClients(): Promise<LocalClients> {
+  const routes = await routesFor('clients.read', false)
+  if (!routes.length)
     throw new Error('the local Runtime does not list clients yet (sync it)')
-  return requestJson(
-    local.baseUrl,
-    '/api/v1/clients',
-    (value) => value as { since_ms: number; clients: Array<LocalClient> },
-    {},
-    5_000,
+  const lists = await Promise.all(
+    routes.map((entry) =>
+      requestJson(
+        entry.baseUrl,
+        '/api/v1/clients',
+        (value) => value as LocalClients,
+        {},
+        5_000,
+      ).catch(() => null),
+    ),
   )
+  return mergeLocalClients(lists.filter((list) => list !== null))
+}
+
+export function mergeLocalClients(lists: Array<LocalClients>): LocalClients {
+  if (!lists.length) throw new Error('no loopback entry listed its clients')
+  const merged = new Map<string, LocalClient>()
+  for (const list of lists) {
+    for (const client of list.clients) {
+      const key = `${client.origin}\n${client.user_agent}`
+      const seen = merged.get(key)
+      merged.set(
+        key,
+        seen
+          ? {
+              ...seen,
+              first_seen:
+                seen.first_seen < client.first_seen
+                  ? seen.first_seen
+                  : client.first_seen,
+              last_seen:
+                seen.last_seen > client.last_seen
+                  ? seen.last_seen
+                  : client.last_seen,
+              requests: seen.requests + client.requests,
+              writes: seen.writes + client.writes,
+              live: seen.live + client.live,
+            }
+          : client,
+      )
+    }
+  }
+  return {
+    since_ms: Math.min(...lists.map((list) => list.since_ms)),
+    clients: [...merged.values()].sort((a, b) =>
+      b.last_seen.localeCompare(a.last_seen),
+    ),
+  }
 }

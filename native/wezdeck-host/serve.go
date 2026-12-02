@@ -95,15 +95,19 @@ func dispatch(req request) response {
 		Action:       req.Action,
 		DecisionPath: "wsl_socket",
 	}
+	via := req.Via
+	if via == "" {
+		via = "local"
+	}
 	defer func() {
 		ms := time.Since(started).Milliseconds()
 		slowMS := slowThresholdMS("WEZDECK_BRIDGE_SLOW_RPC_MS", bridgeSlowRPCDefaultMS)
 		isSlow := slowMS > 0 && ms >= slowMS
 		if !bridgeQuietActions[fullAction] || !res.OK || isSlow {
-			relayLogf("bridge_rpc", "via=local action=%q ok=%t ms=%d err=%q", fullAction, res.OK, ms, res.Error)
+			relayLogf("bridge_rpc", "via=%s action=%q ok=%t ms=%d err=%q", via, fullAction, res.OK, ms, res.Error)
 		}
 		if isSlow {
-			relayLogf("bridge_rpc_slow", "via=local action=%q ok=%t ms=%d threshold_ms=%d%s err=%q", fullAction, res.OK, ms, slowMS, timing.suffix(), res.Error)
+			relayLogf("bridge_rpc_slow", "via=%s action=%q ok=%t ms=%d threshold_ms=%d%s err=%q", via, fullAction, res.OK, ms, slowMS, timing.suffix(), res.Error)
 		}
 	}()
 	if req.Version != 2 {

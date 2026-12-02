@@ -71,7 +71,7 @@ func ensureServe() error {
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: wezdeck-host serve|attach|relay|diag|otel|session")
+		fmt.Fprintln(os.Stderr, "usage: wezdeck-host serve|attach|relay|diag|otel|local|session")
 		os.Exit(2)
 	}
 	var err error
@@ -86,6 +86,8 @@ func main() {
 		err = runDiag(os.Args[2:])
 	case "otel":
 		err = runOTel(os.Args[2:])
+	case "local":
+		err = runLocal(os.Args[2:])
 	case "session":
 		err = runSessionCLI(os.Args[2:])
 	default:

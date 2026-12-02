@@ -226,8 +226,8 @@ Sandbox test: `tests/hook-units/test_compaction_turn.sh` (in `scripts/dev/test-l
 
 ## Local reads and writes
 
-A browser on the host itself reads and writes sessions without pairing, the
-way it already reads tickets: the loopback Runtime answers
+A browser on the host itself reads and writes sessions without pairing, like
+tickets: a loopback entry ([POSIX first](./architecture.md#posix-host)) answers
 `GET /api/v1/remote/<action>?args=<json object>` (health capability
 `remote.read`; `RuntimeWebServer.Remote.cs`, fixed allowlist, args ≤ 4 KB)
 through the WSL bridge `remote.<action>`, which runs the relay's own read set

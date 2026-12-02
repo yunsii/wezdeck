@@ -17,6 +17,9 @@ type request struct {
 	Payload      json.RawMessage `json:"payload"`
 	ClientOrigin string          `json:"client_origin"`
 	ClientAgent  string          `json:"client_agent"`
+	// Via names the entry in relay.log rows: "local" for the framed socket
+	// (the Windows Runtime bridge), "http" for `wezdeck-host local`.
+	Via string `json:"-"`
 }
 
 type response struct {

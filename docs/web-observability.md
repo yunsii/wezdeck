@@ -1,7 +1,9 @@
 # Local Web observability
 
-The host browser batches selected `client-trace` events to the loopback Runtime
-(`POST /api/v1/web-events`, capability `web.events`). Only the production
+The host browser batches selected `client-trace` events to a loopback entry
+(`POST /api/v1/web-events`, capability `web.events`): the POSIX entry
+(`wezdeck-host local`) writes `~/.local/state/wezterm-runtime/logs/web-client.log`
+in WSL, the Windows Runtime (when the POSIX entry is down) the file below. Only the production
 console's allowed write origin can submit them; a remote-mode browser sends
 none. The Runtime accepts at most 20 events / 64 KiB per batch, keeps only
 allowlisted scalar fields (route pathname only; no message text, token,

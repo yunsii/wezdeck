@@ -347,7 +347,11 @@ FAKE
   local web_id
   web_id="$("$REPO/scripts/dev/source-fingerprint.sh" web)"
   if [[ "$(built_web_id)" != "$web_id" ]]; then
+    # VITE_WEZDECK_LOCAL_URL = the Runtime's address: the test page has no
+    # POSIX entry (runtime-client dedupes it), so it never reaches the live
+    # wezdeck-local.service on 35793
     (cd "$REPO/web" && WEZDECK_BUILD_ID="$web_id" \
+      VITE_WEZDECK_LOCAL_URL=http://127.0.0.1:35791 \
       corepack pnpm exec vite build --configLoader runner >"$STATE/build.log" 2>&1)
   fi
   for d in "$REPO/web/dist/server" "$REPO/web/dist/wezdeck_relay_do"; do
