@@ -52,8 +52,15 @@ import (
 const (
 	clientSeenWindow = 3 * time.Minute
 	diagChunkMax     = 48 << 10
-	diagChunksMax    = 64
-	diagWaitMax      = 60 * time.Second
+	// diagSubmitBodyMax: one chunk as it reaches the control socket. The
+	// Windows Runtime re-encodes the page's body with .NET's default JSON
+	// encoder (`"` → `\u0022`, non-ASCII → `\uXXXX`), so a 36K-char chunk of
+	// snapshot JSON arrives as ~66 KB — up to 6× its size. A tighter cap cut
+	// the body, the parse failed and the page's answer read as "bad client"
+	// (2026-12-02: `diag` reported a foreground page as unanswered).
+	diagSubmitBodyMax = 6*diagChunkMax + 16<<10
+	diagChunksMax     = 64
+	diagWaitMax       = 60 * time.Second
 )
 
 // clientChan: one connected page (cid = its relay client id; the same id names
@@ -450,12 +457,21 @@ func (r *relay) serveControl() func() {
 		_ = json.NewEncoder(w).Encode(map[string]any{"requests": localPending(client)})
 	})
 	mux.HandleFunc("/diag/submit", func(w http.ResponseWriter, req *http.Request) {
-		body, _ := io.ReadAll(io.LimitReader(req.Body, diagChunkMax+4096))
+		body, _ := io.ReadAll(io.LimitReader(req.Body, diagSubmitBodyMax+1))
 		var head struct {
 			Client string `json:"client"`
 		}
-		_ = json.Unmarshal(body, &head)
 		w.Header().Set("Content-Type", "application/json")
+		if len(body) > diagSubmitBodyMax {
+			w.WriteHeader(http.StatusRequestEntityTooLarge)
+			_ = json.NewEncoder(w).Encode(map[string]any{"error": fmt.Sprintf("diagnostics chunk over %d bytes", diagSubmitBodyMax)})
+			return
+		}
+		if err := json.Unmarshal(body, &head); err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			_ = json.NewEncoder(w).Encode(map[string]any{"error": "bad diagnostics chunk: " + err.Error()})
+			return
+		}
 		if !uploadIDPattern.MatchString(head.Client) {
 			w.WriteHeader(http.StatusBadRequest)
 			_ = json.NewEncoder(w).Encode(map[string]any{"error": "bad client"})
