@@ -10,6 +10,9 @@
 #   running_kind    "compacting" while a compaction runs (or "background")
 #   compact_started ms, while compacting
 #   compact_from    status before the compaction (where `compacted` returns)
+#   compact_bg      the background tasks ({tasks}) a bg-running entry had when
+#                   it started compacting: an idle compaction while a shell
+#                   runs must come back to bg-running, not to a plain turn
 
 # jq, appended to the upsert's entry object:
 #   + turn_fields($prev; $st; $rk; $ts; $sid; $interrupt)
@@ -28,9 +31,12 @@ def turn_fields($prev; $st; $rk; $ts; $sid; $interrupt):
          then {running_kind: "compacting",
                compact_started: $prev.compact_started,
                compact_from: ($prev.compact_from // "")}
+              + (if $prev.compact_bg != null then {compact_bg: $prev.compact_bg} else {} end)
          else {running_kind: "compacting",
                compact_started: $ts,
                compact_from: ($prev.status // "")}
+              + (if ($prev.running_kind // "") == "background"
+                 then {compact_bg: ($prev.bg // {tasks: []})} else {} end)
          end)
    else {} end)
   + (if ($st == "running" or $st == "waiting") and ($rk != "background")
@@ -63,13 +69,17 @@ attention_prompt_interrupt_marker() {
 # compact_from: an auto compaction mid-turn stays running (the turn goes
 # on), a manual /compact after a finished turn returns to done, one with no
 # entry before clears again; without a matching compacting it is a no-op.
+# One that began bg-running (compact_bg: an idle compaction while a shell
+# runs, no turn and so no Stop to follow) goes back through the Stop gate
+# as `done`: still-open tasks keep it bg-running, finished ones end it.
 # Reads / sets emit.sh's globals: status, session_id, entry_ts_ms.
 attention_compaction_translate() {
   [[ "$status" == "compacting" || "$status" == "compacted" ]] || return 0
-  local rk="" from=""
+  local rk="" from="" from_bg=""
   if [[ -f "$(attention_state_path)" ]]; then
-    IFS=$'\x1f' read -r rk from < <(jq -r --arg sid "$session_id" \
-      '.entries[$sid] // {} | [.running_kind, .compact_from] | map(. // "" | tostring) | join("\u001f")' \
+    IFS=$'\x1f' read -r rk from from_bg < <(jq -r --arg sid "$session_id" \
+      '.entries[$sid] // {} | [.running_kind, .compact_from, (if .compact_bg != null then "1" else "" end)]
+       | map(. // "" | tostring) | join("\u001f")' \
       "$(attention_state_path)" 2>/dev/null || true) || true
   fi
   if [[ "$status" == "compacting" ]]; then
@@ -79,13 +89,14 @@ attention_compaction_translate() {
     [[ "$rk" == "compacting" ]] || exit 0
     unset AGENT_ATTENTION_RUNNING_KIND || true
     case "$from" in
-      running|waiting) status="running" ;;
+      running) [[ -n "$from_bg" ]] && status="done" || status="running" ;;
+      waiting) status="running" ;;
       done) status="done" ;;
       *) status="cleared" ;;
     esac
   fi
   runtime_log_info attention "compaction ${status}" \
-    "session_id=${session_id:-}" "from=${from:-}" \
+    "session_id=${session_id:-}" "from=${from:-}" "from_bg=${from_bg:-0}" \
     "running_kind=${AGENT_ATTENTION_RUNNING_KIND:-}" \
     "entry_ts_ms=${entry_ts_ms:-}" 2>/dev/null || true
 }
@@ -111,7 +122,8 @@ attention_promote_to_turn() {
         | .entries[$sid].ts = $ts
         | .entries[$sid].reason = "running…"
         | del(.entries[$sid].running_kind, .entries[$sid].bg,
-              .entries[$sid].compact_started, .entries[$sid].compact_from)
+              .entries[$sid].compact_started, .entries[$sid].compact_from,
+              .entries[$sid].compact_bg)
       end
     ' <<<"$cur")"
     attention_audit_prepare "upsert" "running" "running" "bg_promote" 0

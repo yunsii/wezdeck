@@ -470,7 +470,7 @@ fi
 # with running_kind=background instead of done.
 if [[ "$status" == "done" ]]; then
   _bg_entry_tasks="$(jq -r --arg sid "$session_id" \
-    '.entries[$sid].bg.tasks // []' "$(attention_state_path)" 2>/dev/null || printf '%s' '[]')"
+    '.entries[$sid] | .bg.tasks // .compact_bg.tasks // []' "$(attention_state_path)" 2>/dev/null || printf '%s' '[]')"
   _bg_outstanding="$(bg_collect_outstanding_rich "$session_id" "${stdin_payload:-}" \
     "${_bg_entry_tasks:-[]}" 2>/dev/null || printf '%s' '[]')"
   _bg_n="$(jq -r 'length // 0' <<<"${_bg_outstanding:-[]}" 2>/dev/null || printf '0')"

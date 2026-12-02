@@ -170,6 +170,46 @@ hook "$sb" compacted SessionStart
 check "cleared again" "$(entry "$sb" '.status // "none"')" "none"
 rm -rf "$sb"
 
+# hook_bg <sandbox> <status> <event>: a payload naming one background shell
+# (t1, the Stop payload's backgroundTasks); Claude task outputs live under
+# the sandbox, not the real /tmp.
+hook_bg() {
+  local sandbox="$1" status="$2" event="$3"
+  env HOME="$HOME" USER="${USER:-}" LANG="${LANG:-C}" \
+    PATH="$sandbox/bin:$PATH" TMUX="dummy" \
+    WINDOWS_RUNTIME_STATE_WSL="$sandbox/wezterm-runtime" \
+    WINDOWS_LOCALAPPDATA_WSL="$sandbox" WINDOWS_USERPROFILE_WSL="$sandbox" \
+    WEZTERM_ATTENTION_CLAUDE_TASKS_ROOT="$sandbox/tmp" \
+    WEZTERM_NO_PATH_CACHE=1 WEZTERM_PANE="7" TMUX_PANE="%7" \
+    bash "$hook" "$status" \
+    <<<"{\"session_id\":\"s1\",\"hook_event_name\":\"$event\",\"backgroundTasks\":[{\"id\":\"t1\",\"type\":\"shell\",\"command\":\"poll\"}]}" \
+    >/dev/null 2>&1 || true
+}
+
+echo "idle compaction while a background shell runs"
+sb="$(new_sandbox)"
+hook "$sb" running UserPromptSubmit
+hook_bg "$sb" done Stop
+check "before: bg-running" "$(entry "$sb" '.status')/$(entry "$sb" '.running_kind')" "running/background"
+hook "$sb" compacting PreCompact
+check "compacting keeps the tasks" "$(entry "$sb" '.compact_bg.tasks[0].id // ""')" "t1"
+hook "$sb" compacted SessionStart
+check "after: bg-running again" "$(entry "$sb" '.status')/$(entry "$sb" '.running_kind // "none"')" "running/background"
+check "after: the task is listed" "$(entry "$sb" '.bg.tasks[0].id // ""')" "t1"
+check "after: compact marks gone" "$(entry "$sb" 'has("compact_bg") or has("compact_from")')" "false"
+rm -rf "$sb"
+
+echo "idle compaction: the shell finished meanwhile"
+sb="$(new_sandbox)"
+hook "$sb" running UserPromptSubmit
+hook_bg "$sb" done Stop
+hook "$sb" compacting PreCompact
+mkdir -p "$sb/tmp/claude-1000/proj/s1/tasks"
+printf 'ok\n[exited with code 0]\n' > "$sb/tmp/claude-1000/proj/s1/tasks/t1.output"
+WEZTERM_ATTENTION_CLAUDE_TASKS_ROOT="$sb/tmp" hook "$sb" compacted SessionStart
+check "after: done" "$(entry "$sb" '.status')/$(entry "$sb" '.running_kind // "none"')" "done/none"
+rm -rf "$sb"
+
 echo "compacted without compacting"
 sb="$(new_sandbox)"
 hook "$sb" running UserPromptSubmit
