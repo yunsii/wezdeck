@@ -10,6 +10,7 @@ import { dirname, join } from 'node:path'
 import { chromium, devices } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { hydrated } from './hydrated'
 
 // IM chat list holds still: opening a chat does not lift its row; j / k walk
 // every chat; an answered unread chat stays
@@ -360,6 +361,8 @@ describe.runIf(attention)('A session list that holds still', () => {
     await page.locator('[data-session=st-c]').first().click()
     await page.waitForURL('**/console/sessions/st-c')
     await page.reload()
+    // scrolling before the page takes over gets reset by hydration
+    await hydrated(page)
     await page.addStyleTag({
       content: '#console-main { min-height: 3000px !important; }',
     })

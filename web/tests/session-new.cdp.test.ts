@@ -110,6 +110,9 @@ describe.runIf(attention && devicesFile && stack)(
     it('uses the device Enter mode and shows a matching hint on a touch tablet', async () => {
       const { context, page } = await approvedPage(devices['iPad Pro 11'])
       await page.goto(`${base}/zh/console/sessions/new`)
+      // the hint is server-rendered: wait for the page to take over before
+      // dispatching keys, or Enter lands before the handler is attached
+      await hydrated(page)
       const composer = page.getByTestId('new-session-composer')
       const input = composer.getByPlaceholder('要它做什么？')
       await expect
@@ -136,6 +139,7 @@ describe.runIf(attention && devicesFile && stack)(
         localStorage.setItem('wezdeck-enter-mode', 'send'),
       )
       await page.reload()
+      await hydrated(page)
       await composer.getByText('Enter 发送 · Shift+Enter 换行').waitFor()
       expect(await softEnterPrevented()).toBe(true)
       expect(await input.inputValue()).toBe('')
@@ -143,6 +147,7 @@ describe.runIf(attention && devicesFile && stack)(
         localStorage.setItem('wezdeck-enter-mode', 'newline'),
       )
       await page.reload()
+      await hydrated(page)
       await composer.getByText('Ctrl/⌘+Enter 发送').waitFor()
       expect(await softEnterPrevented()).toBe(false)
       await context.close()
