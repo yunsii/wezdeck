@@ -348,6 +348,20 @@ function streamSections(
       demo: <StreamDemo />,
     },
     {
+      id: 'stream-blocks',
+      tags: ['common'],
+      title: {
+        zh: '回复逐块扫出（试用）',
+        en: 'Reply wiping in block by block (trial)',
+      },
+      source: {
+        zh: '新到的回复按块铺开：段落、列表项、代码块依次从上到下、从左到右扫出，整条约 1.5 秒内铺完（chat-stream.ts reveal=blocks，chat.css block-wipe）；试用中，正式聊天仍按阅读速度逐批显示',
+        en: 'a new reply lays out block by block — paragraphs, list items, code blocks each wipe in top to bottom, left to right — the whole reply within ~1.5 s (chat-stream.ts reveal=blocks, chat.css block-wipe); on trial, chats still use reading-pace batches',
+      },
+      keys: { zh: '无（重放可再看一次）', en: 'None (Replay runs it again)' },
+      demo: <StreamDemo reveal="blocks" />,
+    },
+    {
       id: 'tools-arriving',
       tags: ['common'],
       title: { zh: '工具调用陆续插入', en: 'Tool calls arriving' },

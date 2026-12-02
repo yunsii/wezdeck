@@ -1,5 +1,6 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/chat-scroll.ts web/src/features/chat-tools.tsx web/src/features/chat-thread.tsx
+// covers: web/src/features/chat-stream.ts web/src/styles/chat.css
 import { chromium } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -107,4 +108,78 @@ describe('Opening and closing a call', () => {
     )
     await context.close()
   })
+})
+
+// The block reveal (交互调试 › 回复逐块扫出): a new reply lays out block by
+// block — each block wiping in — and is whole within ~1.5 s however long,
+// where the reading-pace reveal took tens of seconds for a long reply.
+
+it('lays a reply out block by block, whole within the cap', async () => {
+  const browser = await chromium.launch()
+  try {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      locale: 'zh-CN',
+    })
+    const page = await context.newPage()
+    await page.goto(`${base}/zh/console/me/interactions#stream-blocks`)
+    const demo = page.getByTestId('blocks-demo')
+    await demo.waitFor({ timeout: 20_000 })
+    // every frame from the reply's first block: how many blocks show, and
+    // whether they wipe (mask animation) while the reply streams
+    const frames = await demo.evaluate(
+      (root) =>
+        new Promise<
+          Array<{ t: number; blocks: number; wiping: boolean; live: boolean }>
+        >((done) => {
+          const out: Array<{
+            t: number
+            blocks: number
+            wiping: boolean
+            live: boolean
+          }> = []
+          let start = 0
+          const tick = (now: number) => {
+            const reply = root.querySelector('[data-msg="5"] .markdown-prose')
+            if (reply) {
+              start ||= now
+              const blocks = reply.querySelectorAll(
+                ':scope > div > *, :scope > div > * > div > :is(ul, ol) > li',
+              )
+              out.push({
+                t: now - start,
+                blocks: blocks.length,
+                wiping:
+                  blocks.length > 0 &&
+                  /^block-(wipe|item-in)$/.test(
+                    getComputedStyle(blocks[blocks.length - 1]).animationName,
+                  ),
+                live: reply.hasAttribute('data-reveal'),
+              })
+            }
+            if (!start || now - start < 4_000) requestAnimationFrame(tick)
+            else done(out)
+          }
+          requestAnimationFrame(tick)
+        }),
+    )
+    const first = frames[0]
+    const whole = frames.at(-1)!.blocks
+    const wholeAt = frames.find((f) => f.blocks === whole)!.t
+    const counts = new Set(frames.map((f) => f.blocks))
+    console.log(
+      `blocks: first=${first.blocks} whole=${whole} at ${wholeAt.toFixed(0)}ms steps=${counts.size}`,
+    )
+    // it starts with one block, not the whole reply, and steps through many
+    expect(first.blocks).toBeLessThanOrEqual(2)
+    expect(counts.size).toBeGreaterThan(10)
+    // whole within the cap (1.5 s) plus slack for a loaded machine
+    expect(wholeAt).toBeLessThan(2_500)
+    // the blocks wipe in while it streams; the wipe is gone once settled
+    expect(frames.some((f) => f.live && f.wiping)).toBe(true)
+    expect(frames.at(-1)!.live).toBe(false)
+    await context.close()
+  } finally {
+    await browser.close()
+  }
 })

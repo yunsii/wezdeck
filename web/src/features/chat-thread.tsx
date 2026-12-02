@@ -33,6 +33,7 @@ import { cn } from '#/lib/utils'
 import { trace } from '#/lib/client-trace'
 import { ChatMarkdown, CopyableBlock } from './chat-markdown'
 import { useStream } from './chat-stream'
+import type { RevealMode } from './chat-stream'
 import { SmoothGrow } from './chat-grow'
 import { catchUp, useCatchUpSignal } from './chat-catchup'
 import { estimateItemHeight } from './chat-height'
@@ -101,6 +102,7 @@ const Bubble = memo(function BubbleView({
   stream,
   rush = false,
   settles = false,
+  reveal = 'phrases',
   onShown,
 }: {
   message: Message
@@ -113,10 +115,11 @@ const Bubble = memo(function BubbleView({
   stream: boolean
   /** messages are queued behind this one: stream faster to catch up */
   rush?: boolean
+  reveal?: RevealMode
   onShown?: () => void
 }) {
   const mine = message.role === 'user'
-  const live = useStream(message.text, stream && !mine, onShown, rush)
+  const live = useStream(message.text, stream && !mine, onShown, rush, reveal)
   // decided once at mount: a later render (the queued bubble gone from the
   // list, a poll) must not swap the class and replay an entrance
   const [entry] = useState(() =>
@@ -143,7 +146,11 @@ const Bubble = memo(function BubbleView({
             <TranscriptImages refs={message.images} />
           </>
         ) : (
-          <ChatMarkdown text={live.text} streaming={live.streaming} />
+          <ChatMarkdown
+            text={live.text}
+            streaming={live.streaming}
+            reveal={reveal}
+          />
         )}
       </CopyableBlock>
     </div>
@@ -277,7 +284,10 @@ export function ChatThread({
   onTimingChange,
   sessionId = '',
   syncing = false,
+  reveal = 'phrases',
 }: {
+  /** how a new reply writes itself in (chat-stream.ts) */
+  reveal?: RevealMode
   /** a lost / failed bubble: send it again / edit in composer / turn into ticket / drop it */
   onResend?: (item: Pending) => void
   onEdit?: (item: Pending) => void
@@ -429,6 +439,7 @@ export function ChatThread({
         fresh={isFresh(item.index) && !skipped(at)}
         stream={stream}
         rush={queued >= 2}
+        reveal={reveal}
         settles={settledAt.has(at)}
         onShown={stream ? () => advance(at + 1) : undefined}
       />

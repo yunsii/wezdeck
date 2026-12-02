@@ -1,6 +1,11 @@
-// A new agent reply writing itself in: phrase-sized batches at reading pace,
-// so a long reply is readable as it arrives and the next messages wait their
-// turn (chat-thread.tsx reveals them one at a time).
+// A new agent reply writing itself in, and the next messages wait their
+// turn (chat-thread.tsx reveals them one at a time). Two ways:
+// - 'phrases': phrase-sized batches at reading pace (~60 chars a second);
+// - 'blocks': block by block — a paragraph, a list item, a code block —
+//   each wiping in top to bottom, left to right (chat.css `block-wipe`), the
+//   whole reply laid out within ~1.5 s however long it is, so the eye reads
+//   at its own pace instead of waiting for the animation (2026-12-03, the
+//   Google AI search feel; on trial in 交互调试 before it replaces phrases).
 import { useEffect, useRef, useState } from 'react'
 
 const reducedMotion = () =>
@@ -36,6 +41,55 @@ function batchEnd(text: string, from: number, step: number) {
   return end
 }
 
+export type RevealMode = 'phrases' | 'blocks'
+
+/** the whole reply is laid out within this, however many blocks */
+const BLOCKS_CAP_MS = 1_500
+/** gap between two blocks: calm for a few, quick for many */
+const BLOCK_MIN_MS = 90
+const BLOCK_MAX_MS = 320
+const RUSH_BLOCK_MS = 60
+/** one block's wipe (chat.css `block-wipe`) */
+export const WIPE_MS = 420
+
+const FENCE = /^\s*(```|~~~)/
+/** a line that starts a block of its own (list item, heading, quote, fence, rule, table) */
+const BLOCK_START =
+  /^\s*([-*+]\s|\d+[.)]\s|#{1,6}\s|>|```|~~~|([-*_]\s*){3,}$|\|)/
+
+/**
+ * Where each block of a Markdown reply ends (exclusive offsets, ascending;
+ * the last is always text.length): after a paragraph, a list item, a
+ * heading, a whole code fence. Cut there, the shown text never holds half
+ * a paragraph or an open fence.
+ */
+export function blockEnds(text: string): Array<number> {
+  const lines = text.split('\n')
+  const ends: Array<number> = []
+  let offset = 0
+  let fenced = false
+  lines.forEach((line, i) => {
+    const end = offset + line.length
+    offset = end + 1
+    const fence = FENCE.test(line)
+    if (fence) fenced = !fenced
+    if (fenced || !line.trim()) return
+    let next = i + 1
+    while (next < lines.length && !lines[next]?.trim()) next++
+    if (next >= lines.length) return
+    const tableRow = /^\s*\|/.test(line) && /^\s*\|/.test(lines[next] ?? '')
+    if (
+      // a fence that closes here (an opening one returned above)
+      fence ||
+      next > i + 1 ||
+      (!tableRow && BLOCK_START.test(lines[next] ?? ''))
+    )
+      ends.push(end)
+  })
+  if (ends.at(-1) !== text.length) ends.push(text.length)
+  return ends
+}
+
 /**
  * Stream a just-arrived reply in the way Gemini's feels: a phrase-sized
  * batch every 120 ms at reading pace (READ_CPS; at least 0.6 s), each
@@ -48,6 +102,7 @@ export function useStream(
   active: boolean,
   onDone?: () => void,
   rush = false,
+  mode: RevealMode = 'phrases',
 ) {
   const [shown, setShown] = useState(active ? 0 : text.length)
   // the last words are still blurring in when the text is complete
@@ -62,28 +117,62 @@ export function useStream(
       done.current?.()
       return
     }
+    let tail: ReturnType<typeof setTimeout> | undefined
+    const settle = () => {
+      setSettling(true)
+      tail = setTimeout(
+        () => {
+          setSettling(false)
+          done.current?.()
+        },
+        mode === 'blocks' ? WIPE_MS : SETTLE_MS,
+      )
+    }
+    if (mode === 'blocks') {
+      const ends = blockEnds(text).filter((end) => end > at.current)
+      if (!ends.length) {
+        settle()
+        return () => clearTimeout(tail)
+      }
+      const gap = rush
+        ? RUSH_BLOCK_MS
+        : Math.min(
+            BLOCK_MAX_MS,
+            Math.max(BLOCK_MIN_MS, BLOCKS_CAP_MS / ends.length),
+          )
+      let next = 0
+      const step = () => {
+        at.current = ends[next++] ?? text.length
+        setShown(at.current)
+        if (next < ends.length) return
+        clearInterval(timer)
+        settle()
+      }
+      // the first block goes in at once; the rest follow `gap` apart
+      const timer = setInterval(step, gap)
+      step()
+      return () => {
+        clearInterval(timer)
+        clearTimeout(tail)
+      }
+    }
     const cps = rush ? RUSH_CPS : READ_CPS
     // short replies still take ~0.6 s, so they don't pop
     const total = Math.max(600, (text.length / cps) * 1000)
     const step = Math.max(2, Math.ceil(text.length / (total / TICK_MS)))
-    let tail: ReturnType<typeof setTimeout> | undefined
     const timer = setInterval(() => {
       at.current = batchEnd(text, at.current, step)
       setShown(at.current)
       if (at.current >= text.length) {
         clearInterval(timer)
-        setSettling(true)
-        tail = setTimeout(() => {
-          setSettling(false)
-          done.current?.()
-        }, SETTLE_MS)
+        settle()
       }
     }, TICK_MS)
     return () => {
       clearInterval(timer)
       clearTimeout(tail)
     }
-  }, [text, active, rush])
+  }, [text, active, rush, mode])
   return {
     text: text.slice(0, shown),
     streaming: active && (shown < text.length || settling),

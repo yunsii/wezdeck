@@ -411,7 +411,7 @@ const documentComponents: Components = {
  * to read as one calm motion, with a tiny stagger so a batch sweeps in from
  * the left, capped so it never trails the text.
  */
-const reveal = {
+const wordFade = {
   animation: 'fadeIn',
   duration: 650,
   easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)',
@@ -424,16 +424,22 @@ export function ChatMarkdown({
   text,
   streaming = false,
   variant = 'chat',
+  reveal = 'phrases',
   className,
 }: {
   text: string
   streaming?: boolean
   variant?: 'chat' | 'document'
+  /** 'blocks': each new block wipes in (chat.css `block-wipe`), no per-word fade */
+  reveal?: 'phrases' | 'blocks'
   className?: string
 }) {
   const isDoc = variant === 'document'
+  const blocks = !isDoc && reveal === 'blocks'
   return (
     <div
+      // set while it streams, so only blocks inserted meanwhile wipe in
+      data-reveal={blocks && streaming ? 'blocks' : undefined}
       className={cn(
         'markdown-prose min-w-0 max-w-full text-body break-words',
         isDoc ? 'leading-7' : 'leading-relaxed',
@@ -443,7 +449,7 @@ export function ChatMarkdown({
       <Streamdown
         components={isDoc ? documentComponents : chatComponents}
         rehypePlugins={rehypePlugins}
-        animated={isDoc ? false : reveal}
+        animated={isDoc || blocks ? false : wordFade}
         isAnimating={isDoc ? false : streaming}
       >
         {text}

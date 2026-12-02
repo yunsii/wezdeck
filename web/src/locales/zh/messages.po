@@ -22,7 +22,7 @@ msgctxt "list separator"
 msgid ", "
 msgstr "，"
 
-#: src/features/chat-thread.tsx:546
+#: src/features/chat-thread.tsx:557
 msgid "· summary"
 msgstr "· 摘要"
 
@@ -1511,11 +1511,11 @@ msgstr "上下文"
 msgid "Context {usedTokens} / {limitTokens}"
 msgstr "上下文 {usedTokens} / {limitTokens}"
 
-#: src/features/chat-thread.tsx:530
+#: src/features/chat-thread.tsx:541
 msgid "Context compacted (/compact)"
 msgstr "上下文已手动压缩"
 
-#: src/features/chat-thread.tsx:531
+#: src/features/chat-thread.tsx:542
 msgid "Context compacted automatically"
 msgstr "上下文已自动压缩"
 

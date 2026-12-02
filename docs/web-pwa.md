@@ -390,7 +390,7 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   it, still jumping once 8 behind (`web/src/features/chat-stream.ts`) — each batch ending at punctuation or a space and fading in by
   opacity alone (Streamdown `animated` fadeIn 650 ms, stagger 6 ms capped at
   260 ms; a per-word blur + lift made the leading edge shimmer), kept
-  animating 700 ms after the last batch so the tail never pops; a backlog
+  animating 700 ms after the last batch so the tail never pops (trial, 交互调试 › 回复逐块扫出: `reveal="blocks"` lays a reply out block by block within ~1.5 s, each block wiping in, list items fading — `blockEnds`, `block-wipe`); a backlog
   over 8 jumps to the newest; the page stays pinned to the bottom while a reply grows
   (`chat-scroll.ts`: growth glides a fifth of what is left per frame, a
   keyboard resize jumps, a live thread eases its items' box (`chat-grow.tsx`,

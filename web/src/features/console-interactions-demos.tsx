@@ -16,16 +16,19 @@ import { Button } from '#/components/ui/button'
 import { useChatScroll } from './chat-scroll'
 import { ChatThread } from './chat-thread'
 import type { Message } from './chat-thread'
+import type { RevealMode } from './chat-stream'
+import {
+  LONG_REPLY,
+  MIXED_REPLY,
+  BACKGROUND,
+  STATUS_WORKTREE_PATHS,
+  STATUS_WORKSTATIONS,
+} from './console-interactions-samples'
 import { SessionSubagents } from './session-subagents'
 import { SessionUsageAlerts } from './session-header'
 import { SessionStatusBar } from './session-statusbar'
 import { WorktreeManager } from './session-worktree-manager'
 import type { Detail } from './console-sessions'
-import {
-  BACKGROUND,
-  STATUS_WORKTREE_PATHS,
-  STATUS_WORKSTATIONS,
-} from './console-interactions-samples'
 import type { Subagent } from './session-subagents'
 
 const THREAD: Array<Message> = Array.from({ length: 8 }, (_, i) => ({
@@ -144,24 +147,19 @@ function SessionAgentsFooter() {
   return <SessionSubagents agents={AGENTS} />
 }
 
-const LONG_REPLY = Array.from(
-  { length: 14 },
-  (_, i) =>
-    `${i + 1}. 这是一段很长的回复，按阅读速度逐段写出：每一批文字换行时，回复的容器应当平滑长高，下面的运行中状态行停在原处不跟着跳。`,
-).join('\n\n')
-
 /**
  * A long reply streaming in while the agent works: the reply grows, the turn
  * line under it (运行中) stays put on screen. 重放 streams it again.
+ * `reveal="blocks"` shows the block-by-block wipe on a mixed reply.
  */
-export function StreamDemo() {
+export function StreamDemo({ reveal = 'phrases' }: { reveal?: RevealMode }) {
   const [round, setRound] = useState(0)
   return (
     <div className="grid gap-2">
       <Button
         variant="plain"
         type="button"
-        data-testid="stream-replay"
+        data-testid={reveal === 'blocks' ? 'blocks-replay' : 'stream-replay'}
         onClick={() => setRound((n) => n + 1)}
         className="justify-self-start rounded-full bg-brand-surface px-3 py-1 text-caption"
       >
@@ -169,12 +167,12 @@ export function StreamDemo() {
       </Button>
       {/* a fresh thread each round: one that already held the full reply
           treats it as there when the page opened and shows it still */}
-      <StreamRound key={round} round={round} />
+      <StreamRound key={round} round={round} reveal={reveal} />
     </div>
   )
 }
 
-function StreamRound({ round }: { round: number }) {
+function StreamRound({ round, reveal }: { round: number; reveal: RevealMode }) {
   const [messages, setMessages] = useState<Array<Message>>(() =>
     THREAD.slice(0, 4),
   )
@@ -186,21 +184,25 @@ function StreamRound({ round }: { round: number }) {
         setMessages((list) => [
           ...list,
           { role: 'user', text: `重放 ${round + 1}` },
-          { role: 'assistant', text: LONG_REPLY },
+          {
+            role: 'assistant',
+            text: reveal === 'blocks' ? MIXED_REPLY : LONG_REPLY,
+          },
         ]),
       1_800,
     )
     return () => clearTimeout(timer)
-  }, [round])
+  }, [round, reveal])
   return (
     <SessionFrame
-      testId="stream-demo"
+      testId={reveal === 'blocks' ? 'blocks-demo' : 'stream-demo'}
       count={messages.length}
       thread={
         <ChatThread
           messages={messages}
           start={0}
           busy
+          reveal={reveal}
           activity={{ since: Date.now() - 42_000, tokens: 1_830 }}
         />
       }
