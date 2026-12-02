@@ -413,6 +413,36 @@ try {
     -or $PSBoundParameters.ContainsKey('ChromeDebugRemoteDebuggingPort')
   $fgArgsBound = $PSBoundParameters.ContainsKey('ForegroundSamplingMode') `
     -or $PSBoundParameters.ContainsKey('ForegroundAllowlist')
+  # Diagnostics inherit like chrome / foreground: the watchdog (watch.ps1) and
+  # the headless startup task run this script with no arguments, and the
+  # defaults below are "logging off". On 2026-12-02 a watchdog restart wrote
+  # diagnostics.enabled=false, so helper.log went silent and web-client.log
+  # moved to <RuntimeDir>\logs until the next sync.
+  $diagArgsBound = @($PSBoundParameters.Keys | Where-Object { $_ -like 'Diagnostics*' }).Count -gt 0
+  if (-not $diagArgsBound -and (Test-Path -LiteralPath $managerPaths.Config)) {
+    try {
+      $previousDiag = (Get-Content -LiteralPath $managerPaths.Config -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop).diagnostics
+      if ($previousDiag) {
+        $DiagnosticsEnabled = if ([bool]$previousDiag.enabled) { '1' } else { '0' }
+        $DiagnosticsCategoryEnabled = if ([bool]$previousDiag.categoryEnabled) { '1' } else { '0' }
+        if ($previousDiag.level) { $DiagnosticsLevel = [string]$previousDiag.level }
+        $DiagnosticsFile = [string]$previousDiag.filePath
+        $DiagnosticsMaxBytes = [int]$previousDiag.maxBytes
+        $DiagnosticsMaxFiles = [int]$previousDiag.maxFiles
+        Initialize-StructuredLog `
+          -FilePath $DiagnosticsFile `
+          -Enabled $DiagnosticsEnabled `
+          -CategoryEnabled $DiagnosticsCategoryEnabled `
+          -Level $DiagnosticsLevel `
+          -Source 'windows-helper-launcher' `
+          -TraceId '' `
+          -MaxBytes $DiagnosticsMaxBytes `
+          -MaxFiles $DiagnosticsMaxFiles
+      }
+    } catch {
+      # unreadable previous config: keep the defaults, as on a first ensure
+    }
+  }
   $configHash = Write-ManagerConfig `
     -RuntimeDir $runtimeDir `
     -ManagerPaths $managerPaths `

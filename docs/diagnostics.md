@@ -402,6 +402,15 @@ Written into `manager-config.json` as `foregroundSampling.{mode,allowlist}` when
 the helper is ensured. Reload WezTerm (or re-run ensure) after changing local
 constants so the helper picks up a new `configHash`.
 
+An ensure that passes none of a group's arguments keeps that group from the
+previous `manager-config.json`: chrome-debug, `foregroundSampling`, and
+`diagnostics`. The watchdog (`watch.ps1`) and the headless startup task call
+ensure with no arguments; before 2026-12-02 their restart wrote
+`diagnostics.enabled=false`, so `helper.log` went silent and `web-client.log`
+moved to `%USERPROFILE%\.wezterm-x\logs\` until the next sync. If either log
+stops while the Runtime still answers, check `diagnostics` in
+`%LOCALAPPDATA%\wezterm-runtime\state\helper\manager-config.json`.
+
 ## Smoke Tests
 
 - Browser backend (`ego` \| `cdp`): `apply-browser-backend --set ego|cdp` writes
