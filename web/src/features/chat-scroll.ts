@@ -215,6 +215,15 @@ function useStopAtUnread(
   }, [end, pinnedRef, pin, wide])
 }
 
+/**
+ * Tell the thread's grow box (chat-grow.tsx) whether we follow the bottom:
+ * it holds its height only then. Held while the reader is up in the history,
+ * earlier messages mounting above could not grow the page, and the browser's
+ * scroll anchoring clamped the reader to the bottom (2026-12-02).
+ */
+const markFollow = (el: HTMLElement | null | undefined, value: boolean) =>
+  el?.toggleAttribute('data-unpinned', !value)
+
 /** a streaming reply easing its height (chat-grow.tsx) */
 const easing = (el: HTMLElement) => el.querySelector('[data-growing]') !== null
 
@@ -375,12 +384,16 @@ export function useChatScroll(
   const holdUntil = useRef(0)
   const holding = useRef(false)
   const [unread, setUnread] = useState(0)
-  const pin = useCallback((value: boolean) => {
-    if (pinnedRef.current !== value) trace('chat-pin', { pinned: value })
-    pinnedRef.current = value
-    setPinned(value)
-    if (value) setUnread(0)
-  }, [])
+  const pin = useCallback(
+    (value: boolean) => {
+      if (pinnedRef.current !== value) trace('chat-pin', { pinned: value })
+      pinnedRef.current = value
+      markFollow(end.current?.closest<HTMLElement>('.overflow-y-auto'), value)
+      setPinned(value)
+      if (value) setUnread(0)
+    },
+    [end],
+  )
   const applyLanding = useCallback(
     (el: HTMLElement) => {
       markOwnScroll(el, 'landing')
@@ -391,6 +404,7 @@ export function useChatScroll(
         preferRef.current,
       )
       el.scrollTop = decision.top
+      markFollow(el, decision.pinned)
       if (pinnedRef.current !== decision.pinned) {
         pinnedRef.current = decision.pinned
         setPinned(decision.pinned)

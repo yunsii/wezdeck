@@ -5,7 +5,10 @@
 // left — and marks itself `data-growing` meanwhile; a pinned thread then
 // holds its end each frame instead of gliding after it (chat-scroll.ts), so
 // the turn line under it stays put while everything above moves up smoothly.
-// Shrinking is immediate.
+// Shrinking is immediate. The box holds only while the thread follows its
+// bottom (no `data-unpinned` on the scroller, chat-scroll.ts): a held box
+// cannot grow from above, so mounting earlier messages while the reader was
+// up in the history clamped them to the bottom (2026-12-02).
 import { useLayoutEffect, useRef, useState } from 'react'
 
 /**
@@ -73,14 +76,36 @@ export function SmoothGrow({
       box.style.overflowY = 'clip'
       box.style.height = `${shown}px`
     }
+    const scroller = box.closest<HTMLElement>('.overflow-y-auto')
+    const following = () => !scroller?.hasAttribute('data-unpinned')
+    let armed = false
+    const arm = () => {
+      armed = true
+      if (following()) hold()
+    }
     const wait = armedAt - performance.now()
-    const timer = wait > 0 ? setTimeout(hold, wait) : 0
-    if (wait <= 0) hold()
+    const timer = wait > 0 ? setTimeout(arm, wait) : 0
+    if (wait <= 0) arm()
     const observer = new ResizeObserver(() => {
       if (held && !frame) frame = requestAnimationFrame(step)
     })
     observer.observe(content)
+    const follow = new MutationObserver(() => {
+      if (!armed || following() === held) return
+      if (held) {
+        held = false
+        cancelAnimationFrame(frame)
+        frame = 0
+        release()
+      } else hold()
+    })
+    if (scroller)
+      follow.observe(scroller, {
+        attributes: true,
+        attributeFilter: ['data-unpinned'],
+      })
     return () => {
+      follow.disconnect()
       observer.disconnect()
       clearTimeout(timer)
       cancelAnimationFrame(frame)

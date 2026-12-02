@@ -212,7 +212,14 @@ Switching to a running session also jittered: the thread's easing box
 (`SmoothGrow`, `chat-grow.tsx`) held its height from mount and caught up a
 frame later, so every growth while the conversation landed painted a frame
 cut off at the old height — blank, content, blank. Until `LANDING_MS` it now
-follows its content (no height) and holds from then on. Check it with
+follows its content (no height) and holds from then on — but only while the
+thread follows its bottom: `chat-scroll.ts` marks the scroller
+`data-unpinned` when the reader leaves it, and the box lets go. Held while
+the reader was up in the history, earlier messages mounting above could not
+grow the page, so the browser's scroll anchoring clamped the reader to the
+bottom (phone `chat-jump source=external` right after `chat-backfill`,
+2026-12-02; reproduced in ego, not in headless Chromium, which did not anchor
+that mount — `chat-stream.cdp` checks the release instead). Check it with
 `web-frame-probe.sh sessions --ids A,B --status running` (20 changed pane
 frames per run → 8, the swap plus the list row's tint). The probe's `blank`
 finding flags a painted frame with the pane flat (no conversation): that

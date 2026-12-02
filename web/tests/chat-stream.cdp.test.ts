@@ -2,7 +2,7 @@
 // covers: web/src/features/chat-stream.ts web/src/features/chat-thread.tsx
 // covers: web/src/features/chat-scroll.ts web/src/features/chat-markdown.tsx
 // covers: web/src/features/chat-turn.tsx web/src/features/chat-landing.ts
-// covers: web/src/features/chat-jump-trace.ts
+// covers: web/src/features/chat-jump-trace.ts web/src/features/chat-grow.tsx
 import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -207,6 +207,21 @@ describe('Streaming reply', () => {
     if ('error' in result) throw new Error(result.error)
     expect(result.room, 'the thread scrolls far enough').toBeGreaterThan(300)
     expect(result.gap, 'still up where the reader went').toBeGreaterThan(300)
+    // Off the bottom, the live thread's grow box (chat-grow.tsx: SmoothGrow
+    // outer > inner > item) lets go of its held height. Held, earlier
+    // messages mounting above could not grow the page and the browser's
+    // scroll anchoring clamped the reader to the bottom (phone, 2026-12-02;
+    // reproduced in ego, gap 1308 → 1 — headless Chromium does not anchor
+    // that mount, so this checks the release itself).
+    await expect
+      .poll(() =>
+        demo.evaluate(
+          (root) =>
+            root.querySelector<HTMLElement>('[data-msg]')!.parentElement!
+              .parentElement!.style.height,
+        ),
+      )
+      .toBe('')
     // a block below the reader goes away: the browser clamps to the bottom
     await demo.evaluate(async (root) => {
       const el = root.querySelector<HTMLElement>('.overflow-y-auto')!

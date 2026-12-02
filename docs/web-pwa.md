@@ -395,7 +395,7 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   over 8 jumps to the newest; the page stays pinned to the bottom while a reply grows
   (`chat-scroll.ts`: growth glides a fifth of what is left per frame, a
   keyboard resize jumps, a live thread eases its items' box (`chat-grow.tsx`,
-  `data-growing`; not in the first 1.5 s) while the end is held so the turn
+  `data-growing`; not in the first 1.5 s, only while following the bottom) while the end is held so the turn
   line stays put — 交互调试 › 长回复 / 工具调用, `chat-stream.cdp`; only a
   finger, wheel or key can unpin it, never the
   page's own scrolling; a finger dragging the history down unpins at once
