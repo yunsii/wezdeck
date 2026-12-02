@@ -22,7 +22,7 @@ msgctxt "list separator"
 msgid ", "
 msgstr "，"
 
-#: src/features/chat-thread.tsx:545
+#: src/features/chat-thread.tsx:546
 msgid "· summary"
 msgstr "· 摘要"
 
@@ -81,7 +81,7 @@ msgstr "{count} 个会话"
 msgid "{count} shells running"
 msgstr "{count} 个 Shell 运行中"
 
-#: src/features/chat-tools.tsx:205
+#: src/features/chat-tools.tsx:266
 msgid "{count} tool calls"
 msgstr "共 {count} 次工具调用"
 
@@ -89,7 +89,7 @@ msgstr "共 {count} 次工具调用"
 msgid "{days} d ago"
 msgstr "{days} 天前"
 
-#: src/features/chat-tools.tsx:258
+#: src/features/chat-tools.tsx:319
 msgid "{earlier} earlier calls"
 msgstr "还有 {earlier} 个更早的调用"
 
@@ -1080,7 +1080,7 @@ msgstr "提出异议"
 #~ msgid "Change send timing"
 #~ msgstr "更改发送时机"
 
-#: src/features/chat-tools.tsx:202
+#: src/features/chat-tools.tsx:263
 msgid "changed {edited} files +{added} −{removed}"
 msgstr "改了 {edited} 个文件 +{added} −{removed}"
 
@@ -1472,11 +1472,11 @@ msgstr "上下文"
 msgid "Context {usedTokens} / {limitTokens}"
 msgstr "上下文 {usedTokens} / {limitTokens}"
 
-#: src/features/chat-thread.tsx:529
+#: src/features/chat-thread.tsx:530
 msgid "Context compacted (/compact)"
 msgstr "上下文已手动压缩"
 
-#: src/features/chat-thread.tsx:530
+#: src/features/chat-thread.tsx:531
 msgid "Context compacted automatically"
 msgstr "上下文已自动压缩"
 
@@ -2045,7 +2045,7 @@ msgstr "文档"
 msgid "done"
 msgstr "完成"
 
-#: src/features/chat-tools.tsx:100
+#: src/features/chat-tools.tsx:148
 #: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:54
@@ -3244,6 +3244,11 @@ msgstr "改动的文件比这里列出的更多。"
 msgid "Morning"
 msgstr "早间"
 
+#: src/features/chat-tools.tsx:86
+#: src/features/chat-tools.tsx:114
+msgid "Moved to background"
+msgstr "已转到后台"
+
 #: src/features/session-ask-claude.tsx:269
 msgid "Multiple choice: each tap toggles an option; check the screen below, then press Enter."
 msgstr "多选：每点一次切换一个选项，对照下面的终端画面确认后按回车。"
@@ -4282,7 +4287,7 @@ msgstr "任意端活跃时静默弹窗"
 msgid "Quit plan"
 msgstr "退出计划"
 
-#: src/features/chat-tools.tsx:203
+#: src/features/chat-tools.tsx:264
 msgid "ran {commands} commands"
 msgstr "运行 {commands} 条命令"
 
@@ -4290,7 +4295,7 @@ msgstr "运行 {commands} 条命令"
 msgid "Range"
 msgstr "范围"
 
-#: src/features/chat-tools.tsx:204
+#: src/features/chat-tools.tsx:265
 msgid "read {reads} files"
 msgstr "读了 {reads} 个文件"
 
@@ -4738,7 +4743,7 @@ msgstr "恢复自动标题"
 msgid "Restoring the backup"
 msgstr "恢复备份"
 
-#: src/features/chat-tools.tsx:162
+#: src/features/chat-tools.tsx:223
 msgid "Result"
 msgstr "结果"
 
@@ -4858,8 +4863,8 @@ msgstr "运行失败"
 msgid "run finished"
 msgstr "运行结束"
 
-#: src/features/chat-tools.tsx:52
-#: src/features/chat-tools.tsx:70
+#: src/features/chat-tools.tsx:89
+#: src/features/chat-tools.tsx:117
 msgid "Run in background"
 msgstr "转到后台"
 
@@ -4896,7 +4901,7 @@ msgstr "在主机上运行下面的命令，再到那台设备上打开它生成
 msgid "running"
 msgstr "运行中"
 
-#: src/features/chat-tools.tsx:97
+#: src/features/chat-tools.tsx:145
 #: src/features/collab-metrics.tsx:150
 #: src/features/console-status-band.tsx:27
 #: src/features/session-status-strip.tsx:37
@@ -5172,7 +5177,7 @@ msgstr "本轮完成后发送"
 msgid "Send again"
 msgstr "仍要重发"
 
-#: src/features/chat-tools.tsx:48
+#: src/features/chat-tools.tsx:66
 msgid "Send Ctrl+B: the running command keeps going in the background and the agent carries on"
 msgstr "发送 Ctrl+B：正在跑的命令转到后台继续执行，Agent 接着往下做"
 

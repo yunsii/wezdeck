@@ -418,10 +418,31 @@ describe('Interaction debugging page', () => {
     expect(longRow.spacerMatches).toBe(true)
     expect(longRow.clear).toBe(true)
     expect(longRow.flowsUnder).toBe(true)
-    await buttons.first().click()
+    // the click answers at once (optimistic): 已转到后台, not clickable again
+    const first = buttons.first()
+    expect(await first.textContent()).toBe('转到后台')
+    const flipped = await first.evaluate(
+      (b) =>
+        new Promise<string | null>((resolve) => {
+          ;(b as HTMLButtonElement).click()
+          // before the next paint: React commits the discrete update in a microtask
+          requestAnimationFrame(() => resolve(b.textContent))
+        }),
+    )
+    expect(flipped).toBe('已转到后台')
+    expect(await first.isDisabled()).toBe(true)
     await expect
       .poll(() => page.getByTestId('interaction-log').textContent())
       .toContain('to-background → C-b')
+    // the reserved space under the corner widened with the label
+    const gap = await first.evaluate((b) => {
+      const row = b.parentElement!.parentElement!
+      const spacer = row.querySelector('button[aria-expanded] .float-right')!
+      return (
+        spacer.getBoundingClientRect().width - b.getBoundingClientRect().width
+      )
+    })
+    expect(Math.abs(gap)).toBeLessThan(1)
     await context.close()
   })
 

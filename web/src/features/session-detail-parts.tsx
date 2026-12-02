@@ -52,7 +52,7 @@ const toBackground = (
   run: (action: 'key', args: Record<string, unknown>) => Promise<boolean>,
 ) =>
   data?.agent === 'claude' && approved
-    ? () => void run('key', { key: 'C-b' })
+    ? () => run('key', { key: 'C-b' })
     : undefined
 
 export function SessionComposerNotices({

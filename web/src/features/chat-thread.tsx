@@ -40,6 +40,7 @@ import { nextBaseline } from './chat-landing'
 import { useProgressiveFloor } from './chat-progressive'
 import { SessionIdContext, TranscriptImages } from './chat-images'
 import { ToolGroup, canBackground } from './chat-tools'
+import type { BackgroundAction } from './chat-tools'
 import { Disclosure } from '#/components/ui/disclosure'
 import {
   ApiErrorRow,
@@ -284,7 +285,7 @@ export function ChatThread({
   onDismiss?: (item: Pending) => void
   onTimingChange?: (item: Pending, policy: DeliveryPolicy) => void
   /** Claude, writable: Ctrl+B into the pane (shown while a foreground call runs) */
-  onBackground?: () => void
+  onBackground?: BackgroundAction
   messages: Array<Message>
   /** sent from the phone (unsettled): settled here against what is shown */
   pending?: Array<Pending>

@@ -22,7 +22,7 @@ msgctxt "list separator"
 msgid ", "
 msgstr ", "
 
-#: src/features/chat-thread.tsx:545
+#: src/features/chat-thread.tsx:546
 msgid "· summary"
 msgstr "· summary"
 
@@ -81,7 +81,7 @@ msgstr "{count} sessions"
 msgid "{count} shells running"
 msgstr "{count} shells running"
 
-#: src/features/chat-tools.tsx:205
+#: src/features/chat-tools.tsx:266
 msgid "{count} tool calls"
 msgstr "{count} tool calls"
 
@@ -89,7 +89,7 @@ msgstr "{count} tool calls"
 msgid "{days} d ago"
 msgstr "{days} d ago"
 
-#: src/features/chat-tools.tsx:258
+#: src/features/chat-tools.tsx:319
 msgid "{earlier} earlier calls"
 msgstr "{earlier} earlier calls"
 
@@ -1083,7 +1083,7 @@ msgstr "Challenge"
 #~ msgid "Change send timing"
 #~ msgstr "Change send timing"
 
-#: src/features/chat-tools.tsx:202
+#: src/features/chat-tools.tsx:263
 msgid "changed {edited} files +{added} −{removed}"
 msgstr "changed {edited} files +{added} −{removed}"
 
@@ -1475,11 +1475,11 @@ msgstr "Context"
 msgid "Context {usedTokens} / {limitTokens}"
 msgstr "Context {usedTokens} / {limitTokens}"
 
-#: src/features/chat-thread.tsx:529
+#: src/features/chat-thread.tsx:530
 msgid "Context compacted (/compact)"
 msgstr "Context compacted (/compact)"
 
-#: src/features/chat-thread.tsx:530
+#: src/features/chat-thread.tsx:531
 msgid "Context compacted automatically"
 msgstr "Context compacted automatically"
 
@@ -2048,7 +2048,7 @@ msgstr "Documents"
 msgid "done"
 msgstr "done"
 
-#: src/features/chat-tools.tsx:100
+#: src/features/chat-tools.tsx:148
 #: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:54
@@ -3247,6 +3247,11 @@ msgstr "More files changed than listed here."
 msgid "Morning"
 msgstr "Morning"
 
+#: src/features/chat-tools.tsx:86
+#: src/features/chat-tools.tsx:114
+msgid "Moved to background"
+msgstr "Moved to background"
+
 #: src/features/session-ask-claude.tsx:269
 msgid "Multiple choice: each tap toggles an option; check the screen below, then press Enter."
 msgstr "Multiple choice: each tap toggles an option; check the screen below, then press Enter."
@@ -4285,7 +4290,7 @@ msgstr "Quiet while active on another device"
 msgid "Quit plan"
 msgstr "Quit plan"
 
-#: src/features/chat-tools.tsx:203
+#: src/features/chat-tools.tsx:264
 msgid "ran {commands} commands"
 msgstr "ran {commands} commands"
 
@@ -4293,7 +4298,7 @@ msgstr "ran {commands} commands"
 msgid "Range"
 msgstr "Range"
 
-#: src/features/chat-tools.tsx:204
+#: src/features/chat-tools.tsx:265
 msgid "read {reads} files"
 msgstr "read {reads} files"
 
@@ -4741,7 +4746,7 @@ msgstr "Restore auto title"
 msgid "Restoring the backup"
 msgstr "Restoring the backup"
 
-#: src/features/chat-tools.tsx:162
+#: src/features/chat-tools.tsx:223
 msgid "Result"
 msgstr "Result"
 
@@ -4861,8 +4866,8 @@ msgstr "run failed"
 msgid "run finished"
 msgstr "run finished"
 
-#: src/features/chat-tools.tsx:52
-#: src/features/chat-tools.tsx:70
+#: src/features/chat-tools.tsx:89
+#: src/features/chat-tools.tsx:117
 msgid "Run in background"
 msgstr "Run in background"
 
@@ -4899,7 +4904,7 @@ msgstr "Run this on the host, then open the link it prints on that device:"
 msgid "running"
 msgstr "running"
 
-#: src/features/chat-tools.tsx:97
+#: src/features/chat-tools.tsx:145
 #: src/features/collab-metrics.tsx:150
 #: src/features/console-status-band.tsx:27
 #: src/features/session-status-strip.tsx:37
@@ -5175,7 +5180,7 @@ msgstr "Send after this turn"
 msgid "Send again"
 msgstr "Send again"
 
-#: src/features/chat-tools.tsx:48
+#: src/features/chat-tools.tsx:66
 msgid "Send Ctrl+B: the running command keeps going in the background and the agent carries on"
 msgstr "Send Ctrl+B: the running command keeps going in the background and the agent carries on"
 

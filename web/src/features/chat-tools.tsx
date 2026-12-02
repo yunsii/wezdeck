@@ -4,6 +4,7 @@
 // the agent works is open, shows its last calls and a light per call.
 import { useLingui } from '@lingui/react/macro'
 import { memo, useEffect, useRef, useState } from 'react'
+import { Check } from 'lucide-react'
 
 import { Led } from '#/components/deck/led'
 import { cn } from '#/lib/utils'
@@ -12,6 +13,7 @@ import type { Message } from './chat-thread'
 import { Disclosure } from '#/components/ui/disclosure'
 import { ToolBody } from './chat-diff'
 import { Button } from '#/components/ui/button'
+import { trace } from '#/lib/client-trace'
 
 /** While a run is live: a breathing light for the call in flight, a check once it returned. */
 /**
@@ -33,11 +35,25 @@ export const canBackground = (tool: Message) =>
   !tool.background &&
   BACKGROUNDABLE.has(tool.tool ?? '')
 
+/** Ctrl+B for the running call; resolves false when the key did not reach the host */
+export type BackgroundAction = () => Promise<boolean> | void
+
 /**
  * 转到后台 on the running call itself: Claude Code's Ctrl+B — the command or
  * subagent keeps going in the background and the agent carries on.
+ * Optimistic: the pill reads 已转到后台 at 0 ms and stays until the call
+ * returns (the row then drops it); a failed send restores it — the write
+ * runner already toasts the error.
  */
-function ToBackground({ onClick }: { onClick: () => void }) {
+function ToBackground({
+  onClick,
+  sent,
+  onSent,
+}: {
+  onClick: BackgroundAction
+  sent: boolean
+  onSent: (sent: boolean) => void
+}) {
   const { t } = useLingui()
   return (
     <Button
@@ -45,11 +61,33 @@ function ToBackground({ onClick }: { onClick: () => void }) {
       type="button"
       data-write
       data-testid="to-background"
+      data-sent={sent ? '' : undefined}
+      disabled={sent}
       title={t`Send Ctrl+B: the running command keeps going in the background and the agent carries on`}
-      onClick={onClick}
-      className={BG_PILL}
+      onClick={() => {
+        onSent(true)
+        trace('session-controls', { action: 'to-background' })
+        void Promise.resolve(onClick()).then(
+          (ok) => {
+            if (ok === false) onSent(false)
+          },
+          () => onSent(false),
+        )
+      }}
+      // stays at full strength while sent: disabled here means done, not unavailable
+      className={cn(
+        BG_PILL,
+        sent && 'gap-1 text-brand-muted disabled:opacity-100',
+      )}
     >
-      {t`Run in background`}
+      {sent ? (
+        <>
+          <Check size={11} aria-hidden />
+          {t`Moved to background`}
+        </>
+      ) : (
+        t`Run in background`
+      )}
     </Button>
   )
 }
@@ -63,11 +101,21 @@ const BG_PILL =
  * float of the same size inside the command text, so the first line stops
  * short of it and later lines run the full width.
  */
-function BackgroundSpace() {
+function BackgroundSpace({ sent }: { sent: boolean }) {
   const { t } = useLingui()
   return (
-    <span aria-hidden className={cn(BG_PILL, 'invisible float-right ml-2')}>
-      {t`Run in background`}
+    <span
+      aria-hidden
+      className={cn(BG_PILL, 'invisible float-right ml-2', sent && 'gap-1')}
+    >
+      {sent ? (
+        <>
+          <Check size={11} />
+          {t`Moved to background`}
+        </>
+      ) : (
+        t`Run in background`
+      )}
     </span>
   )
 }
@@ -111,9 +159,14 @@ function ToolRow({
   tool: Message
   status?: 'running' | 'done'
   /** this running call can go to the background: 转到后台 at the row's end */
-  onBackground?: () => void
+  onBackground?: BackgroundAction
 }) {
   const { t } = useLingui()
+  // which call 转到后台 was sent for: rows are keyed by position, so a newer
+  // call landing in this row must not inherit the sent state
+  const [sentFor, setSentFor] = useState<string | null>(null)
+  const callKey = `${tool.ts ?? ''}\u0000${tool.text}`
+  const sent = sentFor === callKey
   const details = Boolean(tool.body || tool.result || tool.images?.length)
   const { name, target } = splitTool(tool)
   // images load only once the call is opened (a run can hold many screenshots)
@@ -124,7 +177,15 @@ function ToolRow({
       onOpenChange={setOpened}
       chevron={false}
       // 转到后台 pinned top-right; the command text flows around it
-      aside={onBackground ? <ToBackground onClick={onBackground} /> : undefined}
+      aside={
+        onBackground ? (
+          <ToBackground
+            onClick={onBackground}
+            sent={sent}
+            onSent={(next) => setSentFor(next ? callKey : null)}
+          />
+        ) : undefined
+      }
       triggerClassName="flex min-w-0 items-start gap-1 px-1 font-mono text-meta leading-5 text-brand-muted"
       title={
         <>
@@ -141,13 +202,13 @@ function ToolRow({
                 <span className="h-3.5 w-px bg-brand-label/50" />
               </span>
               <span className="min-w-0 flex-1 truncate text-brand-text group-data-[panel-open]:break-all group-data-[panel-open]:whitespace-pre-wrap">
-                {onBackground ? <BackgroundSpace /> : null}
+                {onBackground ? <BackgroundSpace sent={sent} /> : null}
                 {target}
               </span>
             </>
           ) : (
             <span className="min-w-0 flex-1 truncate group-data-[panel-open]:break-all group-data-[panel-open]:whitespace-pre-wrap">
-              {onBackground ? <BackgroundSpace /> : null}
+              {onBackground ? <BackgroundSpace sent={sent} /> : null}
               {tool.text}
             </span>
           )}
@@ -187,7 +248,7 @@ function ToolGroupView({
   /** the newest run while the agent works: open, newest calls, status lights */
   live: boolean
   /** Claude, writable, this run live: Ctrl+B for its running foreground call */
-  onBackground?: () => void
+  onBackground?: BackgroundAction
   onShown?: () => void
 }) {
   const { t } = useLingui()
