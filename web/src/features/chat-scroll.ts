@@ -183,8 +183,7 @@ function panelToggled(
 }
 
 /**
- * A backlog was shown at once (chat-catchup.ts), or a long reply arrived
- * whole (chat-thread.tsx useStopAtLongReply): a reader following the
+ * A backlog was shown at once (chat-catchup.ts): a reader following the
  * bottom stops at the first message they have not seen, not past it, and
  * leaves the bottom — the jump button then counts what is below.
  */
@@ -198,23 +197,17 @@ function useStopAtUnread(
     const el = end.current?.closest<HTMLElement>('.overflow-y-auto')
     if (!el) return
     const onCatchUp = (event: Event) => {
-      const target = event.target
-      if (!pinnedRef.current || !(target instanceof HTMLElement)) return
+      if (!pinnedRef.current || !(event.target instanceof HTMLElement)) return
       pin(false)
-      // a frame on: no longer following, the grow box (chat-grow.tsx) lets
-      // go of its held height — scrolled now, a just-mounted long reply was
-      // clamped above the old bottom and stayed off screen
-      requestAnimationFrame(() => {
-        // below the header and the sticky prompt that will show over it
-        const anchor = el.querySelector('[data-chat-top]')
-        const line = anchor
-          ? anchor.getBoundingClientRect().top + BAR + 8
-          : el.getBoundingClientRect().top + 8
-        el.scrollTop += target.getBoundingClientRect().top - line
-        trace('chat-catch-up', {
-          from: (event as CustomEvent<{ from: number }>).detail.from,
-          scrollTop: Math.round(el.scrollTop),
-        })
+      // below the header and the sticky prompt that will show over it
+      const anchor = el.querySelector('[data-chat-top]')
+      const line = anchor
+        ? anchor.getBoundingClientRect().top + BAR + 8
+        : el.getBoundingClientRect().top + 8
+      el.scrollTop += event.target.getBoundingClientRect().top - line
+      trace('chat-catch-up', {
+        from: (event as CustomEvent<{ from: number }>).detail.from,
+        scrollTop: Math.round(el.scrollTop),
       })
     }
     el.addEventListener(CATCH_UP_EVENT, onCatchUp)

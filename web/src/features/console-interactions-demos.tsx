@@ -16,18 +16,16 @@ import { Button } from '#/components/ui/button'
 import { useChatScroll } from './chat-scroll'
 import { ChatThread } from './chat-thread'
 import type { Message } from './chat-thread'
-import {
-  LONG_REPLY,
-  MIXED_REPLY,
-  BACKGROUND,
-  STATUS_WORKTREE_PATHS,
-  STATUS_WORKSTATIONS,
-} from './console-interactions-samples'
 import { SessionSubagents } from './session-subagents'
 import { SessionUsageAlerts } from './session-header'
 import { SessionStatusBar } from './session-statusbar'
 import { WorktreeManager } from './session-worktree-manager'
 import type { Detail } from './console-sessions'
+import {
+  BACKGROUND,
+  STATUS_WORKTREE_PATHS,
+  STATUS_WORKSTATIONS,
+} from './console-interactions-samples'
 import type { Subagent } from './session-subagents'
 
 const THREAD: Array<Message> = Array.from({ length: 8 }, (_, i) => ({
@@ -146,6 +144,12 @@ function SessionAgentsFooter() {
   return <SessionSubagents agents={AGENTS} />
 }
 
+const LONG_REPLY = Array.from(
+  { length: 14 },
+  (_, i) =>
+    `${i + 1}. 这是一段很长的回复，按阅读速度逐段写出：每一批文字换行时，回复的容器应当平滑长高，下面的运行中状态行停在原处不跟着跳。`,
+).join('\n\n')
+
 /**
  * A long reply streaming in while the agent works: the reply grows, the turn
  * line under it (运行中) stays put on screen. 重放 streams it again.
@@ -182,10 +186,7 @@ function StreamRound({ round }: { round: number }) {
         setMessages((list) => [
           ...list,
           { role: 'user', text: `重放 ${round + 1}` },
-          {
-            role: 'assistant',
-            text: `${MIXED_REPLY}\n\n${LONG_REPLY}`,
-          },
+          { role: 'assistant', text: LONG_REPLY },
         ]),
       1_800,
     )

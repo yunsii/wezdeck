@@ -228,13 +228,11 @@ describe('Queued message → real message', () => {
           { timeout: 10_000 },
         )
         .toContain(text)
-      // as on the phone: the agent's reply is still inking in when the line
-      // arrives, so the line waits behind it (revealed one at a time) while
-      // the host already dropped the bubble from its outbox. Shorter than the
-      // screen: a longer one stops the reader at its top, the bubble moving
-      // below with the bottom (chat-stream.cdp covers that)
+      // as on the phone: the agent's long reply is still unfolding when the
+      // line arrives, so the line waits behind it (revealed one at a time)
+      // while the host already dropped the bubble from its outbox
       const reply = Array.from(
-        { length: 4 },
+        { length: 40 },
         (_, n) => `第 ${n + 1} 段：回复还在逐字展开，用户消息排在它后面。`,
       ).join('\n\n')
       appendFileSync(transcript, line('assistant', reply))

@@ -25,7 +25,6 @@ import { cn } from '#/lib/utils'
 import { DocCodeBlock } from './doc-code-block'
 import { HostFileLink } from './host-file-context'
 import { MermaidBlock } from './mermaid-block'
-import { SWEEP_FADE_MS, SWEEP_MS } from './chat-stream'
 
 const hardenEntry = defaultRehypePlugins.harden as [
   unknown,
@@ -414,81 +413,89 @@ const documentComponents: Components = {
 }
 
 /**
- * A new reply (chat-stream.ts): the reply is rendered once and each
- * character comes in pale — a quarter of its own colour — then darkens to
- * it (`sd-ink`, chat.css), staggered in reading order so a pale front runs
- * down the reply, each line left to right, within `sweepMs` however long
- * the reply is (2026-12-03, the Google AI search feel the user picked over
- * a plain fade). Han splits per character either way; `char` does the same
- * for Latin words.
+ * New text inks in (2026-12-03, the Google AI search feel the user picked):
+ * each character shows pale — a quarter of its own colour — and darkens to
+ * it over INK_MS, a batch's characters staggered over one batch interval so
+ * a pale front runs on, each line left to right, top to bottom.
+ *
+ * Streamdown only wraps the characters (`sep: 'char'`); its own animation is
+ * off (chat.css `[data-ink]`) because it marks every earlier character shown
+ * (duration 0) whenever the text grows: a batch every 120 ms cut each fade
+ * short, at most ~11 characters were ever mid-fade and batches just popped
+ * in. Here each character's birth time is kept by its index and its Web
+ * Animation started at that time, so a re-render — new span nodes —
+ * continues the same fade instead of ending or restarting it.
  */
-/** characters that get a span: no code fences, no Markdown punctuation */
-function inkedLength(text: string) {
-  return text.replace(/```[\s\S]*?(```|$)/g, '').replace(/[\s#*_`>|-]/g, '')
-    .length
-}
+const wrapChars = {
+  animation: 'fadeIn',
+  duration: 0,
+  sep: 'char',
+  stagger: 0,
+} as const
 
-function sweepInk(text: string, sweepMs: number) {
-  return {
-    animation: 'ink',
-    duration: SWEEP_FADE_MS,
-    easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)',
-    sep: 'char',
-    // the last character starts by sweepMs: never compressed by the cap
-    stagger: Math.min(
-      40,
-      Math.max(0.5, sweepMs / Math.max(1, inkedLength(text))),
-    ),
-    maxBacklogMs: sweepMs + 200,
-  } as const
-}
+export const INK_MS = 600
+/** a batch's characters start across this (one batch interval, chat-stream.ts) */
+const INK_SPREAD_MS = 120
+const PALE = 'color-mix(in oklab, currentColor 25%, transparent)'
 
-/**
- * Code blocks and tables get no character spans: each wipes in top to
- * bottom when the front reaches it (chat.css `block-wipe`) — the delay of
- * the last character before it (Streamdown's `--sd-delay`).
- */
-function useSweepDelays(
+const reducedMotion = () =>
+  typeof matchMedia !== 'undefined' &&
+  matchMedia('(prefers-reduced-motion: reduce)').matches
+
+function useInk(
   root: React.RefObject<HTMLDivElement | null>,
   on: boolean,
+  text: string,
 ) {
+  // birth time of the character at each index (document timeline, ms)
+  const born = useRef<Array<number>>([])
+  const inked = useRef(new WeakSet<Element>())
   useLayoutEffect(() => {
-    const blocks = root.current?.firstElementChild?.children
-    if (!on || !blocks) return
-    let front = '0ms'
-    for (const block of blocks) {
-      if (!(block instanceof HTMLElement)) continue
-      if (block.querySelector('pre, table'))
-        block.style.setProperty('--sweep-delay', front)
-      const chars = block.querySelectorAll<HTMLElement>('[data-sd-animate]')
-      const last = chars.item(chars.length - 1) as HTMLElement | null
-      front = last?.style.getPropertyValue('--sd-delay') || front
+    const el = root.current
+    if (!on || !el || reducedMotion()) {
+      born.current = []
+      return
     }
-  }, [root, on])
+    const chars = el.querySelectorAll<HTMLElement>('[data-sd-animate]')
+    const now = Number(document.timeline.currentTime ?? performance.now())
+    if (chars.length < born.current.length) born.current = []
+    const first = born.current.length
+    const step = INK_SPREAD_MS / Math.max(1, chars.length - first)
+    for (let k = first; k < chars.length; k++)
+      born.current.push(now + (k - first) * step)
+    chars.forEach((char, k) => {
+      const at = born.current[k] ?? now
+      if (now - at >= INK_MS || inked.current.has(char)) return
+      inked.current.add(char)
+      const ink = char.animate([{ color: PALE, offset: 0 }], {
+        duration: INK_MS,
+        easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)',
+        fill: 'backwards',
+      })
+      ink.startTime = at
+    })
+  }, [root, on, text])
 }
 
 export function ChatMarkdown({
   text,
   streaming = false,
   variant = 'chat',
-  sweepMs = SWEEP_MS,
   className,
 }: {
   text: string
   streaming?: boolean
   variant?: 'chat' | 'document'
-  /** how long the sweep's front takes over the whole reply */
-  sweepMs?: number
   className?: string
 }) {
   const isDoc = variant === 'document'
-  const sweep = !isDoc
   const root = useRef<HTMLDivElement>(null)
-  useSweepDelays(root, sweep && streaming)
+  const ink = !isDoc && streaming
+  useInk(root, ink, text)
   return (
     <div
       ref={root}
-      data-reveal={sweep && streaming ? 'sweep' : undefined}
+      data-ink={ink ? '' : undefined}
       className={cn(
         'markdown-prose min-w-0 max-w-full text-body break-words',
         isDoc ? 'leading-7' : 'leading-relaxed',
@@ -498,7 +505,7 @@ export function ChatMarkdown({
       <Streamdown
         components={isDoc ? documentComponents : chatComponents}
         rehypePlugins={rehypePlugins}
-        animated={isDoc ? false : sweepInk(text, sweepMs)}
+        animated={isDoc ? false : wrapChars}
         isAnimating={isDoc ? false : streaming}
       >
         {text}

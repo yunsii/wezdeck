@@ -115,52 +115,11 @@
   animation: chat-in var(--motion-medium) var(--ease-enter);
 }
 
-/* Reveal 'sweep' (chat-stream.ts, Google AI search feel): while a reply
-   comes in, each character shows pale — a quarter of its own colour — and
-   darkens to it, staggered in reading order (chat-markdown.tsx `sweepInk`;
-   Streamdown names the animation sd-<name>), so a pale front runs down the
-   reply. currentColor in a color keyframe is the inherited colour, so bold,
-   links and headings start pale in their own colour. Code blocks and tables
-   get no character spans: they wait pale (25%, like the characters) and
-   darken top to bottom when the front reaches them (`--sweep-delay`, set
-   by useSweepDelays) — a 24%-wide soft edge
-   moving down over 640 ms (`--block-wipe`, a registered property so the
-   gradient stop animates; without @property it jumps once, midway). */
-@keyframes sd-ink {
-  from {
-    color: color-mix(in oklab, currentColor 25%, transparent);
-  }
-}
-
-@property --block-wipe {
-  syntax: '<percentage>';
-  inherits: false;
-  initial-value: 124%;
-}
-
-@keyframes block-wipe {
-  from {
-    --block-wipe: 0%;
-  }
-  to {
-    --block-wipe: 124%;
-  }
-}
-
-.markdown-prose[data-reveal='sweep'] > div > :has(pre, table) {
-  mask-image: linear-gradient(
-    to bottom,
-    #000 calc(var(--block-wipe) - 24%),
-    rgb(0 0 0 / 25%) var(--block-wipe)
-  );
-  animation: block-wipe 640ms linear var(--sweep-delay, 0ms) both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .markdown-prose[data-reveal='sweep'] > div > * {
-    mask-image: none;
-    animation: none;
-  }
+/* Streaming text inks in through Web Animations (chat-markdown.tsx useInk):
+   Streamdown only wraps the characters, its own fade is off — it cut every
+   pending fade short each time the text grew. */
+.markdown-prose[data-ink] [data-sd-animate] {
+  animation: none;
 }
 
 /* One thread item (chat-thread.tsx). Off screen the browser skips its style,

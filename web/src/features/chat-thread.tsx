@@ -32,9 +32,9 @@ import type { Activity } from './chat-turn'
 import { cn } from '#/lib/utils'
 import { trace } from '#/lib/client-trace'
 import { ChatMarkdown, CopyableBlock } from './chat-markdown'
-import { RUSH_SWEEP_MS, SWEEP_MS, useStream } from './chat-stream'
+import { useStream } from './chat-stream'
 import { SmoothGrow } from './chat-grow'
-import { catchUp, useCatchUpSignal, useStopAtLongReply } from './chat-catchup'
+import { catchUp, useCatchUpSignal } from './chat-catchup'
 import { estimateItemHeight } from './chat-height'
 import { nextBaseline } from './chat-landing'
 import { useProgressiveFloor } from './chat-progressive'
@@ -125,10 +125,8 @@ const Bubble = memo(function BubbleView({
   useEffect(() => {
     if (stream && mine) onShown?.()
   }, [stream, mine, onShown])
-  const box = useRef<HTMLDivElement>(null)
-  useStopAtLongReply(box, stream && !mine, at)
   return (
-    <div ref={box} className={cn('grid min-w-0', entry)}>
+    <div className={cn('grid min-w-0', entry)}>
       {/* full width; who wrote it is told by the background alone */}
       <CopyableBlock
         data-user-at={mine ? at : undefined}
@@ -145,11 +143,7 @@ const Bubble = memo(function BubbleView({
             <TranscriptImages refs={message.images} />
           </>
         ) : (
-          <ChatMarkdown
-            text={live.text}
-            streaming={live.streaming}
-            sweepMs={rush ? RUSH_SWEEP_MS : SWEEP_MS}
-          />
+          <ChatMarkdown text={live.text} streaming={live.streaming} />
         )}
       </CopyableBlock>
     </div>

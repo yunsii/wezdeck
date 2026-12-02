@@ -325,25 +325,3 @@ export const TASK_NOTES: Array<Message> = [
     text: 'Background command "推送 test 分支并部署 test" completed (exit code 0)',
   },
 ]
-
-export const LONG_REPLY = Array.from(
-  { length: 14 },
-  (_, i) =>
-    `${i + 1}. 这是一段很长的回复，按阅读速度逐段写出：每一批文字换行时，回复的容器应当平滑长高，下面的运行中状态行停在原处不跟着跳。`,
-).join('\n\n')
-
-/** a mixed reply for the block reveal: headings, a list, code, a table */
-export const MIXED_REPLY = [
-  '## 结论',
-  '现在一条回复要经过三段延迟才出现在网页上：Claude 写完整块、网页轮询、前端放字。',
-  '- **写入**：transcript 每写完一个内容块才追加一行，长回复要等十几秒。',
-  '- **轮询**：忙时每 1 秒拉一次，平均多等半秒。',
-  '- **放字**：数据到了还按每秒 60 字播放，2000 字要 33 秒。',
-  '## 改法',
-  '1. 逐块扫出：段落、列表项、代码块一块块铺开，总时长封顶约 1.5 秒。',
-  '2. 轮询换推送：文件一变就推给网页。',
-  '3. 接 MessageDisplay hook：按行实时流式。',
-  '```ts\nconst gap = Math.min(320, Math.max(90, 1500 / blocks))\nsetInterval(step, gap)\n```',
-  '| 段 | 现在 | 改后 |\n| --- | --- | --- |\n| 放字 | 33 s | 1.5 s |\n| 轮询 | 0.5 s | 约 0.05 s |',
-  '视线自己往下读，不用再等动画一个字一个字地放。',
-].join('\n\n')
