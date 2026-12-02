@@ -397,7 +397,32 @@ activate_snapshot_shells() {
   printf 'activated=%s skipped=%s duplicate=%s\n' "$started" "$skipped" "$duplicate"
 }
 
+# A systemd unit gets no WSL interop PATH, and the tmux server a cold
+# restore starts hands its PATH to every restored pane, so wsl.exe, code and
+# explorer.exe went missing there (2026-12-02). A wsl.exe child gets the
+# PATH an interactive login would; borrow its Windows entries.
+restore_interop_path() {
+  local wsl=/mnt/c/Windows/System32/wsl.exe distro="${WSL_DISTRO_NAME:-}" unc="" interop="" entry added=0
+  local -a entries=()
+  [[ ":$PATH:" != *:/mnt/c/Windows/System32:* && -x "$wsl" ]] || return 0
+  if [[ -z "$distro" ]]; then
+    unc="$(wslpath -w / 2>/dev/null || true)"
+    unc="${unc#\\\\*\\}"
+    distro="${unc%%\\*}"
+  fi
+  interop="$(cd / && timeout 15 "$wsl" ${distro:+-d "$distro"} --cd / --exec printenv PATH 2>/dev/null | tr -d '\r' || true)"
+  IFS=: read -ra entries <<< "$interop"
+  for entry in "${entries[@]}"; do
+    [[ "$entry" == /mnt/* && ":$PATH:" != *":$entry:"* ]] || continue
+    PATH="$PATH:$entry"
+    added=$((added + 1))
+  done
+  export PATH
+  runtime_log_info tmux_persist 'restore interop path' "added=$added" "distro=$distro"
+}
+
 restore_snapshot() {
+  restore_interop_path
   [[ -s "$SNAPSHOT" ]] || { runtime_log_info tmux_persist 'restore skipped: no snapshot'; return 0; }
   jq -e '.version == 1 and (.sessions | type == "array")' "$SNAPSHOT" >/dev/null || {
     runtime_log_error tmux_persist 'restore refused invalid snapshot' "file=$SNAPSHOT"
