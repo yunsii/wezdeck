@@ -38,6 +38,8 @@ resize_rejects() { # resize_rejects <expected stderr fragment> <args...>
 resize_rejects 'size like 260GB' --resize-to 260G --backup-dir 'E:\\b'
 resize_rejects 'needs --backup-dir' --resize-to 260GB
 resize_rejects 'drop --restart-only' --resize-to 260GB --backup-dir 'E:\\b' --restart-only
+resize_rejects 'excludes --backup-dir' --resize-to 260GB --backup-dir 'E:\\b' --no-backup
+resize_rejects 'for --target lab --no-backup' --resize-to 260GB --no-backup --rehearse-disk-failure
 resize_rejects 'for --target lab' --resize-to 260GB --backup-dir 'E:\\b' --rehearse-restore
 
 set +e

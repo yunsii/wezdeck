@@ -255,6 +255,12 @@ WSL output. The backup stays for you to delete. `--target lab` runs the same
 path against the [lab](#lab-distro), checking its mock service instead of the
 relay, and `--rehearse-restore` (lab only) forces the restore branch.
 
+`--no-backup` (instead of `--backup-dir`) skips the copy and relies on a
+[critical backup](#critical-backup) taken first. If the disk then fails its
+check, the worker stops the keepalive, leaves the distro stopped, holds the
+watchdog off for 24 h and ends `failed` with `disk_failed`; recover by hand.
+`--rehearse-disk-failure` (lab, with `--no-backup`) forces that branch.
+
 Lab rehearsal, 2026-12-02 (25 GiB used, 80→64 GB, backup on another NVMe
 volume): compact 2.7 min, backup 3.6 min, backup re-read 0.5 min, resize 4 s
 (no blocks above the cut), second compact 2.7 min, restart and checks 16 s.

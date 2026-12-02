@@ -21,10 +21,15 @@ param(
   # compact -> verified backup -> wsl --manage --resize -> compact again.
   [string]$ResizeTo = '',
   [string]$BackupDir = '',
+  # Shrink without the full vhdx copy (a critical-file backup is the safety
+  # net instead). A disk that fails its check is then left stopped.
+  [switch]$NoBackup,
   # main: relay + Web session list; lab: the lab's mock service only.
   [ValidateSet('main', 'lab')][string]$VerifyProfile = 'main',
   # Lab rehearsal only: restore the backup even when the resized disk is fine.
-  [switch]$ForceRestore
+  [switch]$ForceRestore,
+  # Lab rehearsal only: treat the resized disk as failed under NoBackup.
+  [switch]$RehearseDiskFailure
 )
 $ErrorActionPreference = 'Stop'
 # Start-Process inherits the WSL caller's \\wsl.localhost cwd. That path
@@ -63,13 +68,17 @@ function Assert-ResizePlan {
   $status.resize_target_bytes = $script:resizeBytes
   if ($RestartOnly) { throw 'ResizeTo needs the compaction path, not RestartOnly' }
   if ($ForceRestore -and $VerifyProfile -ne 'lab') { throw 'ForceRestore is a lab rehearsal switch' }
-  if (-not $BackupDir) { throw 'ResizeTo needs BackupDir' }
+  if ($NoBackup -and ($BackupDir -or $ForceRestore)) { throw 'NoBackup excludes BackupDir and ForceRestore' }
+  if ($RehearseDiskFailure -and ($VerifyProfile -ne 'lab' -or -not $NoBackup)) { throw 'RehearseDiskFailure is a lab NoBackup switch' }
+  if (-not $NoBackup -and -not $BackupDir) { throw 'ResizeTo needs BackupDir or NoBackup' }
   $vhdxDrive = (Split-Path -Qualifier $Vhdx).TrimEnd(':')
-  $backupDrive = (Split-Path -Qualifier $BackupDir).TrimEnd(':')
-  if ($vhdxDrive -eq $backupDrive) { throw 'BackupDir must be on another volume than the VHDX' }
   $length = (Get-Item -LiteralPath $Vhdx).Length
-  $backupFree = (Get-PSDrive -Name $backupDrive).Free
-  if ($backupFree -lt $length + 2 * $GiB) { throw "Backup volume ${backupDrive}: has $backupFree bytes free, needs $($length + 2 * $GiB)" }
+  if (-not $NoBackup) {
+    $backupDrive = (Split-Path -Qualifier $BackupDir).TrimEnd(':')
+    if ($vhdxDrive -eq $backupDrive) { throw 'BackupDir must be on another volume than the VHDX' }
+    $backupFree = (Get-PSDrive -Name $backupDrive).Free
+    if ($backupFree -lt $length + 2 * $GiB) { throw "Backup volume ${backupDrive}: has $backupFree bytes free, needs $($length + 2 * $GiB)" }
+  }
   # Moving blocks below the cut grows the vhdx before the second compact.
   $need = [math]::Max([int64]0, $script:resizeBytes - $length) + 5 * $GiB
   $vhdxFree = (Get-PSDrive -Name $vhdxDrive).Free
@@ -380,7 +389,7 @@ try {
     if ($compact.ExitCode -ne 0) { throw "WSL compact failed: $($compact.ExitCode)" }
   }
   $resizeFailed = $false
-  if ($ResizeTo) {
+  if ($ResizeTo -and -not $NoBackup) {
     New-Item -ItemType Directory -Force -Path $BackupDir | Out-Null
     $stamp = Get-Date -Format 'yyyyMMddTHHmmss'
     $status.backup_path = Join-Path $BackupDir "ext4-$stamp.vhdx"
@@ -391,6 +400,8 @@ try {
     if ($status.backup_sha256 -ne $status.backup_source_sha256) { throw 'backup hash mismatch; the disk was not resized' }
     $status.backup_complete = $true
     [System.IO.File]::WriteAllText("$($status.backup_path).sha256", "$($status.backup_sha256)  ext4-$stamp.vhdx`n")
+  }
+  if ($ResizeTo) {
     $status.phase = 'resizing'; Publish
     $resize = Invoke-WslLong "--manage $Distro --resize $ResizeTo" 'resize_elapsed_seconds'
     $status.resize_exit = $resize.Exit
@@ -421,6 +432,20 @@ try {
     $status.disk_probe = $probe.Output
     $diskOk = $probe.Exit -eq 0 -and $lines.Count -ge 2 -and $lines[0] -eq 'rw'
     if ($diskOk) { $status.guest_size_bytes = [int64]$lines[1] }
+    if ($RehearseDiskFailure) { $diskOk = $false }
+    if (-not $diskOk -and $NoBackup) {
+      # Nothing to restore. Keep WSL down for hands-on repair (e2fsck from
+      # `wsl --mount --vhd`) instead of letting keepalive and the watchdog
+      # relaunch a damaged disk.
+      $status.disk_failed = $true
+      Stop-ScheduledTask -TaskName $KeepaliveTask -ErrorAction SilentlyContinue
+      [void](Invoke-Wsl @('--terminate', $Distro))
+      New-Item -ItemType Directory -Force -Path (Split-Path -Parent $suppressPath) | Out-Null
+      [System.IO.File]::WriteAllText($suppressPath, "$([DateTimeOffset]::Now.AddHours(24).ToUnixTimeMilliseconds())")
+      $script:suppressOn = $false
+      $script:suppressValue = ''
+      throw "the resized disk failed its check and there is no backup; WSL left stopped, watchdog suppressed 24h: $($probe.Output)"
+    }
     if ($ForceRestore -or -not $diskOk) { Restore-Backup }
   }
   $status.phase = 'verifying'; Publish
@@ -453,7 +478,7 @@ try {
   $status.phase = 'complete'; Publish
 } catch {
   $originalError = $_.Exception.Message
-  if ($stopAttempted) {
+  if ($stopAttempted -and -not $status.disk_failed) {
     try {
       $task = Get-ScheduledTask -TaskName $KeepaliveTask -ErrorAction SilentlyContinue
       if ($task -and $task.State -ne 'Running') { Start-ScheduledTask -TaskName $KeepaliveTask }

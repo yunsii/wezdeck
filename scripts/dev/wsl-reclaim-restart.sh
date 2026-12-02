@@ -34,8 +34,10 @@ TARGET_DEVICE=""
 RESIZE_TO=""
 BACKUP_DIR=""
 REHEARSE_RESTORE=0
+NO_BACKUP=0
+REHEARSE_DISK_FAILURE=0
 usage() {
-  printf 'usage: %s [--status|--dry-run|--smoke] [--target main|lab] [--restart-only] [--force-stop] [--noninteractive] [--resize-to NGB --backup-dir WIN_DIR [--rehearse-restore]] [--distro NAME] [--vhdx WIN_PATH] [--keepalive-task NAME] [--wsl-user NAME] [--web-origin HTTPS_URL]\n' "$0"
+  printf 'usage: %s [--status|--dry-run|--smoke] [--target main|lab] [--restart-only] [--force-stop] [--noninteractive] [--resize-to NGB (--backup-dir WIN_DIR [--rehearse-restore] | --no-backup [--rehearse-disk-failure])] [--distro NAME] [--vhdx WIN_PATH] [--keepalive-task NAME] [--wsl-user NAME] [--web-origin HTTPS_URL]\n' "$0"
 }
 while (($#)); do
   case "$1" in
@@ -51,6 +53,8 @@ while (($#)); do
     --resize-to) RESIZE_TO="${2:-}"; shift ;;
     --backup-dir) BACKUP_DIR="${2:-}"; shift ;;
     --rehearse-restore) REHEARSE_RESTORE=1 ;;
+    --no-backup) NO_BACKUP=1 ;;
+    --rehearse-disk-failure) REHEARSE_DISK_FAILURE=1 ;;
     --distro) DISTRO="${2:-}"; shift ;;
     --vhdx) VHDX="${2:-}"; shift ;;
     --keepalive-task) KEEPALIVE="${2:-}"; shift ;;
@@ -74,11 +78,16 @@ KEEPALIVE="${KEEPALIVE:-$WSL_TARGET_KEEPALIVE}"
 [[ -z "$TARGET_DEVICE" || "$TARGET_DEVICE" =~ ^[A-Za-z0-9_.:-]{1,128}$ ]] || { printf 'invalid target device\n' >&2; exit 2; }
 [[ "$VHDX" =~ ^[A-Za-z]:\\.+\.vhdx$ ]] || { printf 'invalid Windows VHDX path\n' >&2; exit 2; }
 [[ "$WEB_ORIGIN" == https://* ]] || { printf 'web origin must use HTTPS\n' >&2; exit 2; }
-if [[ -n "$RESIZE_TO" || -n "$BACKUP_DIR" || "$REHEARSE_RESTORE" == 1 ]]; then
+if [[ -n "$RESIZE_TO" || -n "$BACKUP_DIR" || "$REHEARSE_RESTORE" == 1 || "$NO_BACKUP" == 1 ]]; then
   [[ "$RESIZE_TO" =~ ^[1-9][0-9]{0,4}GB$ ]] || { printf -- '--resize-to takes a size like 260GB\n' >&2; exit 2; }
-  [[ "$BACKUP_DIR" =~ ^[A-Za-z]:\\[^\'\"]+$ ]] || { printf -- '--resize-to needs --backup-dir on a Windows drive\n' >&2; exit 2; }
+  if (( NO_BACKUP )); then
+    [[ -z "$BACKUP_DIR" && "$REHEARSE_RESTORE" == 0 ]] || { printf -- '--no-backup excludes --backup-dir and --rehearse-restore\n' >&2; exit 2; }
+  else
+    [[ "$BACKUP_DIR" =~ ^[A-Za-z]:\\[^\'\"]+$ ]] || { printf -- '--resize-to needs --backup-dir on a Windows drive, or --no-backup\n' >&2; exit 2; }
+  fi
   (( ! RESTART_ONLY )) || { printf -- '--resize-to needs compaction; drop --restart-only\n' >&2; exit 2; }
   [[ "$REHEARSE_RESTORE" == 0 || "$TARGET" == lab ]] || { printf -- '--rehearse-restore is for --target lab\n' >&2; exit 2; }
+  [[ "$REHEARSE_DISK_FAILURE" == 0 || ( "$TARGET" == lab && "$NO_BACKUP" == 1 ) ]] || { printf -- '--rehearse-disk-failure is for --target lab --no-backup\n' >&2; exit 2; }
 fi
 windows_runtime_detect_paths || { printf 'Windows runtime paths unavailable\n' >&2; exit 1; }
 [[ -f "$WINDOWS_RUNTIME_STATE_WSL/state/agent-attention/attention.json" ]] || {
@@ -216,7 +225,12 @@ if [[ "$TARGET" == lab ]]; then
   worker_call+=' -VerifyProfile lab'
 fi
 if [[ -n "$RESIZE_TO" ]]; then
-  worker_call+=" -ResizeTo $RESIZE_TO -BackupDir $(windows_powershell_quote "$BACKUP_DIR")"
+  if (( NO_BACKUP )); then
+    worker_call+=" -ResizeTo $RESIZE_TO -NoBackup"
+    (( ! REHEARSE_DISK_FAILURE )) || worker_call+=' -RehearseDiskFailure'
+  else
+    worker_call+=" -ResizeTo $RESIZE_TO -BackupDir $(windows_powershell_quote "$BACKUP_DIR")"
+  fi
   (( ! REHEARSE_RESTORE )) || worker_call+=' -ForceRestore'
 fi
 if ! preflight_output="$(windows_run_powershell_command_utf8 "$worker_call -PreflightOnly" 2>&1)"; then
