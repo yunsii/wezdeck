@@ -57,10 +57,12 @@
 #     matching → watcher flips to running on the very next poll. Slightly
 #     premature but not catastrophic — Stop will overwrite to done if no
 #     tool actually ran.
-#   - User picks "No" / Esc-cancels (Claude) → prompt vanishes, watcher
-#     flips to running, Stop fires moments later with done. One transient
-#     running blip. Grok Ctrl+C → turn_completed cancelled; watcher flips
-#     to done directly when that is the newest updates signal.
+#   - User picks "No" / Esc-cancels (Claude) → prompt vanishes but Stop
+#     never fires (only a "[Request interrupted by user…]" transcript row).
+#     When that row is the newest transcript signal the watcher upserts
+#     done (lib/claude-interrupt.sh); otherwise it flips to running. Grok
+#     Ctrl+C → turn_completed cancelled; watcher flips to done directly
+#     when that is the newest updates signal.
 #   - Tool runs synchronously and PostToolUse beats the watcher to the
 #     state file → attention_state_transition_to_running sees `running`
 #     under the lock and short-circuits. No-op.
@@ -87,6 +89,8 @@ repo_root="$(cd "$script_dir/../.." && pwd)"
 . "$repo_root/scripts/runtime/attention-state-lib.sh"
 # shellcheck disable=SC1091
 . "$repo_root/scripts/runtime/runtime-log-lib.sh"
+# shellcheck disable=SC1091
+. "$repo_root/scripts/runtime/agent-attention/lib/claude-interrupt.sh"
 WEZTERM_RUNTIME_LOG_SOURCE="attention-prompt-watcher.sh"
 
 # Per-pane single-watcher lock. Held for the entire watcher lifetime;
@@ -301,9 +305,15 @@ while :; do
   fi
 
   # Prompt anchor stably gone.
-  # Grok Ctrl+C: dialog left + turn_completed cancelled, but Stop may never
-  # fire — prefer done so the web console drops Working… immediately.
+  # Grok Ctrl+C / Claude Esc: dialog left + the turn was cancelled, but Stop
+  # never fires — prefer done so the web console drops Working… immediately.
+  cancel_reason=""
   if grok_mid_turn_cancelled "$session_id"; then
+    cancel_reason="grok_turn_cancelled"
+  elif claude_turn_interrupted "$session_id"; then
+    cancel_reason="claude_user_interrupt"
+  fi
+  if [[ -n "$cancel_reason" ]]; then
     if attention_state_upsert \
          "$session_id" \
          "$wezterm_pane" \
@@ -312,12 +322,12 @@ while :; do
          "$tmux_window" \
          "$tmux_pane" \
          "done" \
-         "turn cancelled (ctrl_c)" \
+         "turn cancelled by user" \
          "$git_branch" \
          2>/dev/null; then
       runtime_log_info attention "watcher flipped waiting to done" \
         "session_id=$session_id" "tmux_pane=$tmux_pane" \
-        "reason=grok_turn_cancelled" \
+        "reason=$cancel_reason" \
         "elapsed_s=$((now_ts - start_ts))" \
         "consecutive_misses=$consecutive_misses" 2>/dev/null || true
     else
