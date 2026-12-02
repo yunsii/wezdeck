@@ -54,6 +54,7 @@ const threadOverflows = (page: Page) =>
 
 const approve = approveDevice
 
+// each case pairs a device first: ~7 s alone, past 15 s in a loaded gate
 describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
   let browser: Browser
   const socket = join(mkdtempSync(join(tmpdir(), 'wd-tmux-')), 'sock')
@@ -100,7 +101,11 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
 
   afterAll(async () => {
     await browser.close()
-    tmux('kill-server')
+    try {
+      tmux('kill-server')
+    } catch {
+      // already gone: a failed case must not also fail the cleanup
+    }
   })
 
   it('lands at the bottom, Enter sends, Shift+Enter breaks, paste adds an image', async () => {
@@ -238,7 +243,7 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
 
     await caretFollowsPreference(page)
     await context.close()
-  })
+  }, 45_000)
 
   it('animates composer height and keeps its buttons level at the bottom', async () => {
     seed('running')
@@ -254,7 +259,7 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
     } finally {
       await page.close()
     }
-  })
+  }, 45_000)
 
   it('clear: × with undo, Esc blurs; a send left mid-upload keeps no draft', async () => {
     const context = await browser.newContext({
@@ -286,7 +291,7 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
     )
     await expandedComposer(page, `${base}/zh/console/sessions/fresh-session`)
     await context.close()
-  })
+  }, 45_000)
 
   it('on a touch tablet with a hardware keyboard Enter sends and Shift+Enter breaks', async () => {
     const context = await browser.newContext({
@@ -299,7 +304,7 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
     await approve(page)
     await assertTabletHardwareEnter(page)
     await context.close()
-  })
+  }, 45_000)
 })
 
 async function assertTabletHardwareEnter(page: Page) {
@@ -480,7 +485,9 @@ async function clearThenLeaveMidUpload(page: Page, settle: () => void) {
   await expect.poll(() => box.inputValue()).toBe('要清掉的草稿')
   // Once idle, Esc blurs the composer (IM); draft stays until × clears it.
   settle()
-  await page.locator('[data-activity=working]').waitFor({ state: 'hidden' })
+  // the composer's own reading, not the turn line's: a working line not
+  // drawn yet also counts as hidden, and Esc then interrupted instead
+  await expect.poll(() => box.getAttribute('data-esc')).toBe('blur')
   await box.press('Escape')
   expect(await box.evaluate((el) => el !== document.activeElement)).toBe(true)
   expect(await box.inputValue()).toBe('要清掉的草稿')

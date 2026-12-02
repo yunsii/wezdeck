@@ -69,6 +69,7 @@ built_web_id() {
   sed -n 's/.*"buildId":"\([^"]*\)".*/\1/p' "$REPO/web/dist/client/build.json" 2>/dev/null
 }
 
+stack_script_id() { sha1sum "$REPO/scripts/dev/remote-test-stack.sh" | cut -c1-12; }
 alive() { [[ -f "$STATE/$1.pid" ]] && kill -0 "$(cat "$STATE/$1.pid")" 2>/dev/null; }
 
 # a running stack serving these sources, with the relay HOME asked for
@@ -78,6 +79,9 @@ current() {
   local want_home="${1:-}"
   alive vite && alive relay || return 1
   [[ "$(cat "$STATE/home" 2>/dev/null)" == "$want_home" ]] || return 1
+  # the relay's env comes from this script: a stack started by an older copy
+  # keeps the old env (WEZDECK_AUTOTITLE=0 came in on 2026-12-03)
+  [[ "$(cat "$STATE/stack-script" 2>/dev/null)" == "$(stack_script_id)" ]] || return 1
   local served running
   served="$(curl -sf -m 3 "http://127.0.0.1:$PORT/build.json?t=$(date +%s%N)" |
     sed -n 's/.*"buildId":"\([^"]*\)".*/\1/p')"
@@ -107,6 +111,9 @@ ensure() {
 
 # the relay alone (start, restart-relay): HOME for fixture transcripts, and
 # gated or open reads as `start` recorded them
+# WEZDECK_AUTOTITLE=0: auto-titling runs the real agent CLIs (codex cloned
+# its plugins from GitHub into the fixture HOME, outliving `stop` and failing
+# the fixture cleanup with ENOTEMPTY); tests mock the autotitle API instead
 start_relay() {
   local home="${1:-}"
   (exec env ${home:+HOME="$home"} \
@@ -127,6 +134,7 @@ start_relay() {
     WEZDECK_SESSION_TITLES_FILE="$STATE/session-titles.json" \
     WEZDECK_AUTOTITLE_CONFIG_FILE="$STATE/autotitle-config.json" \
     WEZDECK_AGENT_UPGRADE=0 \
+    WEZDECK_AUTOTITLE=0 \
     WEZDECK_SENT_MESSAGES="$STATE/sent-messages.json" \
     WEZDECK_DEFERRED_MESSAGES="$STATE/deferred-messages.json" \
     WEZDECK_HABIT_SNAPSHOT_DIR="$STATE/habit-weekly" \
@@ -200,6 +208,7 @@ start() {
   rm -f "$STATE/sent-messages.json" "$STATE/sent-messages.json.lock"
   rm -f "$STATE/deferred-messages.json" "$STATE/deferred-messages.json.lock"
   printf '%s' "$home" >"$STATE/home"
+  stack_script_id >"$STATE/stack-script"
   printf '%s' "${WEZDECK_TEST_GATED_READS:-}" >"$STATE/gated"
   [[ -f "$STATE/attention.json" ]] || echo '{"entries":{}}' >"$STATE/attention.json"
   # stand-in for open-task-window (phone 新会话, session_new.go): a real

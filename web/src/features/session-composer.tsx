@@ -255,6 +255,9 @@ export function ComposerBox({
         picker={complete.list ?? suggest.list}
         inputProps={{
           ...complete.inputProps,
+          // what Esc does here now: interrupt the running turn (the window
+          // listener above) or blur the composer — for tests and debugging
+          'data-esc': running ? 'interrupt' : 'blur',
           role: complete.list || suggest.open ? 'combobox' : undefined,
           'aria-expanded': complete.list || suggest.open ? true : undefined,
           'aria-controls': complete.list
