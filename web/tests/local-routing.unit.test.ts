@@ -92,7 +92,7 @@ describe('local capability routing', () => {
     await expect(hostWrite('session.send', {})).resolves.toMatchObject({
       via: POSIX,
     })
-    expect(events).toEqual([['local-route', { state: 'posix+runtime' }]])
+    expect(events).toEqual([['local-route', { state: 'posix-runtime' }]])
   })
 
   it('falls back to the Runtime when the POSIX entry is down', async () => {

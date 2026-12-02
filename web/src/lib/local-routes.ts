@@ -97,7 +97,7 @@ export async function probeEntriesCached(): Promise<LocalEntries> {
   const value = { posix, runtime }
   lastProbe = { at: Date.now(), value }
   const state =
-    [posix && 'posix', runtime && 'runtime'].filter(Boolean).join('+') || 'none'
+    [posix && 'posix', runtime && 'runtime'].filter(Boolean).join('-') || 'none'
   if (state !== lastRouteState) {
     lastRouteState = state
     void import('./local-events').then(({ recordLocalEvent }) =>
