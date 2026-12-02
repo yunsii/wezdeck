@@ -27,14 +27,17 @@ type Check = { name: string; tone: LedTone }
 export function useHostChecks(): Array<Check> {
   const { t } = useLingui()
   const runtime = useRuntimeData()
-  const { data, connected, eventReady, loading } = runtime
+  const { data, connected, desktopReady, eventReady, loading } = runtime
   const wsl = runtimeQuery(runtime.wsl)
   const wslAdvertised =
     data?.health.capabilities.includes('wsl.status') ?? false
   const tone = (ok: boolean, bad: LedTone = 'waiting'): LedTone =>
     loading ? 'running' : ok ? 'done' : bad
   return [
-    { name: t`Runtime API`, tone: tone(connected, 'error') },
+    { name: t`Local entry`, tone: tone(connected, 'error') },
+    ...(data?.health.desktop || data?.entry === 'runtime'
+      ? [{ name: t`Windows capabilities`, tone: tone(desktopReady, 'error') }]
+      : []),
     { name: t`Event stream`, tone: tone(eventReady) },
     { name: t`Rime collector`, tone: tone(Boolean(data?.rime)) },
     { name: t`Host signals`, tone: tone(Boolean(data?.ime)) },
@@ -127,9 +130,9 @@ function LocalHostDetails() {
           </li>
         ))}
       </ul>
-      {group(t`Runtime`, [
+      {group(t`Local entry`, [
         [t`Instance`, data?.health.instance_id ?? none],
-        [t`Endpoint`, runtime.probe.data?.baseUrl ?? 'http://127.0.0.1:35791'],
+        [t`Endpoint`, runtime.endpoint ?? 'http://127.0.0.1:35793'],
         [t`Uptime`, formatDuration(data?.health.uptime_ms)],
         [t`Last sample`, formatTime(data?.health.observed_at)],
       ])}

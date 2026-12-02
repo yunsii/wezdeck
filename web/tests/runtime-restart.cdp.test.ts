@@ -11,7 +11,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 // afterwards nothing said it happened. Now a missed Runtime reads 离线, a
 // new instance_id brings a toast with how long it was gone, and a Runtime
 // younger than 5 minutes is marked 刚重启. The Runtime is a stand-in
-// (page.route answers 127.0.0.1:35791 health; everything else is refused).
+// (page.route answers 127.0.0.1:35791 health; everything else is refused);
+// the test stack has no POSIX entry, so the page's local entry is the Runtime.
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 
 describe('Local Runtime restart in the status band', () => {
@@ -73,7 +74,7 @@ describe('Local Runtime restart in the status band', () => {
     // a new one: a toast with how long it was gone, and 刚重启
     runtime = { instance: 'second', uptime: 2_000 }
     await page
-      .getByText(/本地运行时刚重启过（断开约 \d+ 秒）/)
+      .getByText(/本机入口重启了（中断约 \d+ 秒）/)
       .waitFor({ timeout: 30_000 })
     await recent.waitFor({ timeout: 5_000 })
     expect(await recent.innerText()).toBe('刚重启')

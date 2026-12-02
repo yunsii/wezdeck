@@ -34,6 +34,8 @@ export const healthSchema = z.object({
   uptime_ms: z.number().nonnegative().optional(),
   capabilities: z.array(z.string()).default([]),
   observed_at: z.string(),
+  /** the POSIX entry's platform adapter (internal/localhttp/desktop.go) */
+  desktop: z.object({ platform: z.string(), ready: z.boolean() }).optional(),
 })
 
 export const rimeStatsSchema = z.object({
@@ -104,6 +106,9 @@ export type RuntimeActionResponse = z.infer<typeof runtimeActionResponseSchema>
 export type DiagnosticsState = z.infer<typeof diagnosticsStateSchema>
 
 export type RuntimeSnapshot = {
+  /** which loopback entry answered: the POSIX one, or the Runtime when it is down */
+  entry: 'posix' | 'runtime'
+  baseUrl: string
   health: Health
   rime: RimeStats | null
   ime: ImeState | null

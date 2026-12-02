@@ -16,7 +16,6 @@ import (
 	"path/filepath"
 	"strings"
 	"syscall"
-	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/localhttp"
 )
@@ -93,7 +92,8 @@ func localDesktop() localhttp.Desktop {
 	}
 	return localhttp.WindowsRuntime{
 		BaseURL: envOr("WEZDECK_WINDOWS_RUNTIME_URL", "http://127.0.0.1:35791"),
-		Client:  &http.Client{Timeout: 3 * time.Second},
+		// each call carries its own deadline (reads 3 s, actions 15 s)
+		Client: &http.Client{},
 	}
 }
 

@@ -88,8 +88,18 @@ async function probeFirst(
   return null
 }
 
+// reads that start together (a snapshot's three) share one probe
+let probing: Promise<LocalEntries> | undefined
+
 export async function probeEntriesCached(): Promise<LocalEntries> {
   if (lastProbe && Date.now() - lastProbe.at < 15_000) return lastProbe.value
+  probing ??= probeEntries().finally(() => {
+    probing = undefined
+  })
+  return probing
+}
+
+async function probeEntries(): Promise<LocalEntries> {
   const [posix, runtime] = await Promise.all([
     probeFirst(localCandidates()),
     probeFirst(runtimeCandidates()),
@@ -110,6 +120,7 @@ export async function probeEntriesCached(): Promise<LocalEntries> {
 /** Forget the probe: an entry went away or came back. */
 export function invalidateLocalRoutes() {
   lastProbe = undefined
+  probing = undefined
 }
 
 /**

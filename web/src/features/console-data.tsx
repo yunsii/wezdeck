@@ -38,20 +38,22 @@ function useRuntimeDataQuery() {
     enabled: typeof window !== 'undefined',
     refetchInterval: 5_000,
   })
-  const probe = useQuery({
-    queryKey: ['runtime', 'probe'],
-    queryFn: probeRuntime,
-    enabled: typeof window !== 'undefined',
-    refetchInterval: 5_000,
-  })
-  // the POSIX entry serves sessions, tickets, host and diagnostics on its
-  // own: with the Windows Runtime stopped this is still the host
+  // the POSIX entry is the page's host: sessions, tickets, diagnostics, and
+  // the Windows capabilities through its desktop adapter
   const posix = useQuery({
     queryKey: ['runtime', 'posix'],
     queryFn: probePosix,
     enabled: typeof window !== 'undefined',
     refetchInterval: 5_000,
   })
+  // the Windows Runtime directly: only while the POSIX entry does not answer
+  const probe = useQuery({
+    queryKey: ['runtime', 'probe'],
+    queryFn: probeRuntime,
+    enabled: typeof window !== 'undefined' && posix.isFetched && !posix.data,
+    refetchInterval: 5_000,
+  })
+  const viaRuntime = posix.isFetched && !posix.data
   const wsl = useQuery({
     queryKey: ['runtime', 'wsl'],
     queryFn: getWslBridgeStatus,
@@ -71,7 +73,9 @@ function useRuntimeDataQuery() {
   // the POSIX entry counts open pages itself; an older one leaves it to the Runtime
   const eventsBase = posix.data?.health.capabilities.includes('events')
     ? posix.data.baseUrl
-    : probe.data?.baseUrl
+    : viaRuntime
+      ? probe.data?.baseUrl
+      : undefined
   useEffect(() => {
     const baseUrl = eventsBase
     if (!baseUrl || typeof window === 'undefined') return
@@ -92,9 +96,9 @@ function useRuntimeDataQuery() {
       browser.refetch(),
     ]).then(() => undefined)
   const data = snapshot.data
-  // a failed read keeps the last sample: past a couple of missed polls a
-  // Runtime that went away reads as 离线, not as the old 就绪 (one slow
-  // read alone must not flash it — queries do not retry)
+  // a failed read keeps the last sample: past a couple of missed polls an
+  // entry that went away reads as 离线, not as the old 就绪 (one slow read
+  // alone must not flash it — queries do not retry)
   const connected =
     Boolean(data?.health.ready) &&
     !(snapshot.isError && Date.now() - snapshot.dataUpdatedAt > 12_000)
@@ -106,11 +110,17 @@ function useRuntimeDataQuery() {
     probe,
     wsl,
     browser,
-    /** the Windows Runtime answers (snapshot, /events, Windows-only actions) */
+    /** the page's loopback entry answers (the POSIX one, else the Runtime) */
     connected,
     /** a loopback entry answers — the Windows Runtime or the POSIX one */
     localReachable: connected || Boolean(posix.data),
-    eventReady: Boolean(probe.data),
+    /** the Windows capabilities (input method, focus, VS Code) answer */
+    desktopReady:
+      data?.entry === 'runtime'
+        ? connected
+        : Boolean(connected && data?.health.desktop?.ready),
+    endpoint: data?.baseUrl ?? posix.data?.baseUrl ?? probe.data?.baseUrl,
+    eventReady: Boolean(eventsBase),
     // Only true before the initial Runtime check has ever settled: a failed
     // remote poll retries every 5 s and must never flip useConsoleMode() back
     // to 'checking' (which flashed pages keyed by mode, 2026-11-27).
@@ -118,7 +128,10 @@ function useRuntimeDataQuery() {
       (snapshot.isPending &&
         snapshot.failureCount === 0 &&
         !snapshot.isFetched) ||
-      (probe.isPending && probe.failureCount === 0 && !probe.isFetched) ||
+      (viaRuntime &&
+        probe.isPending &&
+        probe.failureCount === 0 &&
+        !probe.isFetched) ||
       (posix.isPending && posix.failureCount === 0 && !posix.isFetched),
     error: snapshot.error instanceof Error ? snapshot.error.message : undefined,
     refreshAll,

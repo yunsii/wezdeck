@@ -175,6 +175,50 @@ describe('local capability routing', () => {
       expect(calls).toContain(`GET ${RUNTIME}/api/v1/${path}`)
   })
 
+  it('takes the page health from the POSIX entry, the Runtime only when it is down', async () => {
+    posixCaps = [...POSIX_CAPS, ...DESKTOP_CAPS]
+    const { getRuntimeSnapshot } = await client()
+    await expect(getRuntimeSnapshot()).resolves.toMatchObject({
+      entry: 'posix',
+      baseUrl: POSIX,
+    })
+    // the Runtime is only probed once, to keep it as the fallback route
+    expect(calls.filter((c) => c.startsWith(`GET ${RUNTIME}`))).toEqual([
+      `GET ${RUNTIME}/api/v1/health`,
+    ])
+    up[POSIX] = false
+    const again = await client()
+    await expect(again.getRuntimeSnapshot()).resolves.toMatchObject({
+      entry: 'runtime',
+      baseUrl: RUNTIME,
+    })
+  })
+
+  it('sends Windows actions through the POSIX entry when it declares them', async () => {
+    posixCaps = [
+      ...POSIX_CAPS,
+      ...DESKTOP_CAPS,
+      'sessions.focus',
+      'vscode.focus_or_open',
+    ]
+    const { postRuntimeAction } = await client()
+    await postRuntimeAction('vscode', 'focus_or_open', { path: '/x' }).catch(
+      () => null,
+    )
+    await postRuntimeAction('sessions', 'focus_window', {}).catch(() => null)
+    expect(calls).toContain(`POST ${POSIX}/api/v1/actions/vscode/focus_or_open`)
+    expect(calls).toContain(
+      `POST ${POSIX}/api/v1/actions/sessions/focus_window`,
+    )
+    expect(calls.filter((c) => c.startsWith(`POST ${RUNTIME}`))).toEqual([])
+  })
+
+  it('sends Windows actions to the Runtime when the POSIX entry has no adapter', async () => {
+    const { postRuntimeAction } = await client()
+    await postRuntimeAction('sessions', 'focus', {}).catch(() => null)
+    expect(calls).toContain(`POST ${RUNTIME}/api/v1/actions/sessions/focus`)
+  })
+
   it('merges the client tables of both entries', async () => {
     const { readLocalClients } = await client()
     const merged = await readLocalClients()

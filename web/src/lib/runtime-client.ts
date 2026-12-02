@@ -22,6 +22,7 @@ import {
   invalidateLocalRoutes,
   localEntryFor,
   probeEntriesCached,
+  probePosix,
   probeRuntime,
   readVia,
   requestJson,
@@ -62,7 +63,9 @@ let sessionOpenVia: string | undefined
 const VIA_REMOTE = 'remote'
 
 export async function getRuntimeSnapshot(): Promise<RuntimeSnapshot> {
-  const { health } = await requireRuntime()
+  // the POSIX entry is the page's host; the Runtime only stands in when it is down
+  const posix = await probePosix()
+  const { baseUrl, health } = posix ?? (await requireRuntime())
   // desktop reads go by capability: the POSIX entry forwards them to its
   // platform adapter (internal/localhttp/desktop.go), else the Runtime
   const [rime, ime, chrome] = await Promise.all([
@@ -70,7 +73,14 @@ export async function getRuntimeSnapshot(): Promise<RuntimeSnapshot> {
     desktopRead('ime.state', '/api/v1/ime', imeStateSchema.parse),
     desktopRead('chrome.state', '/api/v1/chrome', chromeStateSchema.parse),
   ])
-  return { health, rime, ime, chrome }
+  return {
+    entry: posix ? 'posix' : 'runtime',
+    baseUrl,
+    health,
+    rime,
+    ime,
+    chrome,
+  }
 }
 
 async function desktopRead<T>(
@@ -173,15 +183,27 @@ export async function getDiagnostics(
   )
 }
 
+// the Windows actions the page may call, by the capability that declares them
+const actionCapability: Record<string, string | undefined> = {
+  'sessions/focus': 'sessions.focus',
+  'sessions/focus_window': 'sessions.focus',
+  'vscode/focus_or_open': 'vscode.focus_or_open',
+}
+
 export async function postRuntimeAction(
   domain: string,
   action: string,
   payload: Record<string, unknown>,
   timeoutMs?: number,
 ): Promise<RuntimeActionResponse> {
-  const { baseUrl } = await requireRuntime()
+  // the POSIX entry forwards it to its desktop adapter; a write is never
+  // replayed on the other entry
+  const capability = actionCapability[`${domain}/${action}`]
+  const entry =
+    (capability ? await localEntryFor(capability, false) : null) ??
+    (await requireRuntime())
   return requestJson(
-    baseUrl,
+    entry.baseUrl,
     `/api/v1/actions/${encodeURIComponent(domain)}/${encodeURIComponent(action)}`,
     runtimeActionResponseSchema.parse,
     {

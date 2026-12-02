@@ -1,5 +1,5 @@
-// Desktop diagnostics strip for the console shell (local Runtime health
-// and browser slot).
+// Desktop diagnostics strip for the console shell (the local entry's health,
+// the Windows capabilities behind it, and the browser slot).
 import { useLingui } from '@lingui/react/macro'
 
 import { runtimeQuery, useRuntimeData } from './console-data'
@@ -44,7 +44,7 @@ function BrowserSlotStatus() {
 
 export function StatusBand() {
   const { t } = useLingui()
-  const { data, connected } = useRuntimeData()
+  const { data, connected, desktopReady } = useRuntimeData()
   return (
     <div className="flex h-full flex-nowrap items-center gap-x-4 overflow-hidden px-3 text-meta whitespace-nowrap">
       <span className="text-brand-label">
@@ -63,13 +63,22 @@ export function StatusBand() {
         data.health.uptime_ms < RECENT_START_MS ? (
           <span
             data-testid="runtime-recent-start"
-            title={t`The local Runtime started a few minutes ago (a runtime sync restarts it)`}
+            title={t`The local entry started a few minutes ago (a release or a runtime sync restarts it)`}
             className="ml-1.5 text-status-waiting"
           >
             {t`just restarted`}
           </span>
         ) : null}
       </span>
+      {connected && !desktopReady ? (
+        <span
+          data-testid="desktop-unavailable"
+          title={t`The Windows Runtime does not answer: input method, focusing a terminal and opening VS Code wait for it; sessions and tickets keep working`}
+          className="text-status-waiting"
+        >
+          {t`Windows capabilities unavailable`}
+        </span>
+      ) : null}
       <BrowserSlotStatus />
     </div>
   )

@@ -555,7 +555,7 @@ msgstr "All tags"
 msgid "All tiers"
 msgstr "All tiers"
 
-#: src/features/host-details.tsx:148
+#: src/features/host-details.tsx:151
 msgid "All time"
 msgstr "All time"
 
@@ -670,7 +670,7 @@ msgstr "Approve the plan"
 msgid "Approve this device in Device access to manage auto titles."
 msgstr "Approve this device in Device access to manage auto titles."
 
-#: src/features/host-details.tsx:62
+#: src/features/host-details.tsx:65
 #: src/features/host-quick-controls.tsx:96
 msgid "Approve this device in Device access to use host controls."
 msgstr "Approve this device in Device access to use host controls."
@@ -1058,7 +1058,7 @@ msgstr "cap {cap}, above the host volume"
 msgid "Capabilities"
 msgstr "Capabilities"
 
-#: src/features/host-details.tsx:170
+#: src/features/host-details.tsx:173
 msgid "Capabilities ({capabilityCount})"
 msgstr "Capabilities ({capabilityCount})"
 
@@ -2151,7 +2151,7 @@ msgctxt "filter"
 msgid "Ended"
 msgstr "Ended"
 
-#: src/features/host-details.tsx:132
+#: src/features/host-details.tsx:135
 msgid "Endpoint"
 msgstr "Endpoint"
 
@@ -2191,7 +2191,7 @@ msgstr "Estimated from this machine's past runs, not by the planner."
 msgid "Evening"
 msgstr "Evening"
 
-#: src/features/host-details.tsx:38
+#: src/features/host-details.tsx:41
 msgid "Event stream"
 msgstr "Event stream"
 
@@ -2581,7 +2581,7 @@ msgstr "Host resource warning"
 msgid "Host resources"
 msgstr "Host resources"
 
-#: src/features/host-details.tsx:40
+#: src/features/host-details.tsx:43
 msgid "Host signals"
 msgstr "Host signals"
 
@@ -2699,8 +2699,8 @@ msgstr "Input activity is unavailable."
 msgid "Input cleared"
 msgstr "Input cleared"
 
-#: src/features/host-details.tsx:137
-#: src/features/host-details.tsx:139
+#: src/features/host-details.tsx:140
+#: src/features/host-details.tsx:142
 msgid "Input method"
 msgstr "Input method"
 
@@ -2720,7 +2720,7 @@ msgstr "Installed"
 msgid "Installed crontab differs from the machine source file. Editing is paused."
 msgstr "Installed crontab differs from the machine source file. Editing is paused."
 
-#: src/features/host-details.tsx:131
+#: src/features/host-details.tsx:134
 msgid "Instance"
 msgstr "Instance"
 
@@ -2856,7 +2856,7 @@ msgstr "Last result"
 
 #: src/features/console-shared.tsx:106
 #: src/features/console-status-band.tsx:51
-#: src/features/host-details.tsx:134
+#: src/features/host-details.tsx:137
 msgid "Last sample"
 msgstr "Last sample"
 
@@ -2877,7 +2877,7 @@ msgid "Last: {when} {kind}"
 msgstr "Last: {when} {kind}"
 
 #: src/features/chat-controls.tsx:31
-#: src/features/host-details.tsx:149
+#: src/features/host-details.tsx:152
 msgid "Latest"
 msgstr "Latest"
 
@@ -3039,6 +3039,11 @@ msgstr "Local changes"
 #: src/features/me-habits-output-rules.tsx:78
 #~ msgid "Local configuration"
 #~ msgstr "Local configuration"
+
+#: src/features/host-details.tsx:37
+#: src/features/host-details.tsx:133
+msgid "Local entry"
+msgstr "Local entry"
 
 #: src/features/console-diagnostics.tsx:235
 msgid "Log entry"
@@ -3659,7 +3664,7 @@ msgstr "not done"
 msgid "Not installed"
 msgstr "Not installed"
 
-#: src/features/host-details.tsx:159
+#: src/features/host-details.tsx:162
 msgid "Not on this Runtime"
 msgstr "Not on this Runtime"
 
@@ -4181,7 +4186,7 @@ msgstr "Previous / next image"
 msgid "Previous image"
 msgstr "Previous image"
 
-#: src/features/host-details.tsx:165
+#: src/features/host-details.tsx:168
 msgid "Process"
 msgstr "Process"
 
@@ -4308,7 +4313,7 @@ msgstr "Read document"
 
 #: src/features/console-shared.tsx:213
 #: src/features/console-status-band.tsx:40
-#: src/features/host-details.tsx:161
+#: src/features/host-details.tsx:164
 msgid "Ready"
 msgstr "Ready"
 
@@ -4772,7 +4777,7 @@ msgstr "Resuming conversation…"
 #: src/features/chat-images.tsx:60
 #: src/features/composer-picked.tsx:34
 #: src/features/console-page-error.tsx:16
-#: src/features/host-details.tsx:118
+#: src/features/host-details.tsx:121
 #: src/features/host-file-sheet.tsx:359
 #: src/features/me-terminal.tsx:88
 #: src/features/me-terminal.tsx:89
@@ -4826,7 +4831,7 @@ msgstr "Revoke"
 msgid "Revoking takes effect at once: the device's next read or write is refused. The host CLI does the same: scripts/dev/install-remote-relay.sh --approve / --revoke <id>."
 msgstr "Revoking takes effect at once: the device's next read or write is refused. The host CLI does the same: scripts/dev/install-remote-relay.sh --approve / --revoke <id>."
 
-#: src/features/host-details.tsx:39
+#: src/features/host-details.tsx:42
 msgid "Rime collector"
 msgstr "Rime collector"
 
@@ -4951,8 +4956,8 @@ msgid "Runs, cache hit and cost"
 msgstr "Runs, cache hit and cost"
 
 #: src/features/host-details.tsx:130
-msgid "Runtime"
-msgstr "Runtime"
+#~ msgid "Runtime"
+#~ msgstr "Runtime"
 
 #: src/features/session-focus.tsx:49
 #: src/features/session-focus.tsx:52
@@ -4962,8 +4967,8 @@ msgid "Runtime action failed"
 msgstr "Runtime action failed"
 
 #: src/features/host-details.tsx:37
-msgid "Runtime API"
-msgstr "Runtime API"
+#~ msgid "Runtime API"
+#~ msgstr "Runtime API"
 
 #: src/features/console-diagnostics.tsx:113
 msgid "Runtime diagnostics are unavailable while Runtime is offline."
@@ -4973,7 +4978,7 @@ msgstr "Runtime diagnostics are unavailable while Runtime is offline."
 msgid "Runtime reported reason:"
 msgstr "Runtime reported reason:"
 
-#: src/features/host-details.tsx:67
+#: src/features/host-details.tsx:70
 msgid "Runtime status is available on this computer only"
 msgstr "Runtime status is available on this computer only"
 
@@ -5475,7 +5480,7 @@ msgstr "slot {slot}"
 msgid "Snapshot"
 msgstr "Snapshot"
 
-#: src/features/host-details.tsx:164
+#: src/features/host-details.tsx:167
 msgid "Socket"
 msgstr "Socket"
 
@@ -5630,7 +5635,7 @@ msgstr "Starting…"
 msgid "State"
 msgstr "State"
 
-#: src/features/host-details.tsx:157
+#: src/features/host-details.tsx:160
 #: src/features/session-info.tsx:87
 #: src/features/session-worktree-detail.tsx:65
 #: src/features/ticket-info.tsx:293
@@ -5934,13 +5939,21 @@ msgstr "The habit snapshot timer is not installed on this host."
 msgid "The host did not confirm the action; please check and retry."
 msgstr "The host did not confirm the action; please check and retry."
 
-#: src/features/runtime-restart.ts:37
-msgid "The local Runtime restarted (about {gone} s without it)"
-msgstr "The local Runtime restarted (about {gone} s without it)"
+#: src/features/runtime-restart.ts:38
+msgid "The local entry restarted (about {gone} s without it)"
+msgstr "The local entry restarted (about {gone} s without it)"
 
 #: src/features/console-status-band.tsx:66
-msgid "The local Runtime started a few minutes ago (a runtime sync restarts it)"
-msgstr "The local Runtime started a few minutes ago (a runtime sync restarts it)"
+msgid "The local entry started a few minutes ago (a release or a runtime sync restarts it)"
+msgstr "The local entry started a few minutes ago (a release or a runtime sync restarts it)"
+
+#: src/features/runtime-restart.ts:37
+#~ msgid "The local Runtime restarted (about {gone} s without it)"
+#~ msgstr "The local Runtime restarted (about {gone} s without it)"
+
+#: src/features/console-status-band.tsx:66
+#~ msgid "The local Runtime started a few minutes ago (a runtime sync restarts it)"
+#~ msgstr "The local Runtime started a few minutes ago (a runtime sync restarts it)"
 
 #: src/features/session-send.ts:437
 msgid "The message was pasted, but tmux could not press Enter. Check the terminal input before retrying. Diagnostic ID: {op_id}"
@@ -5970,6 +5983,10 @@ msgstr "The text after the command becomes the new session's name (\"{name}\"), 
 #: src/features/me-repositories.tsx:147
 #~ msgid "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
 #~ msgstr "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
+
+#: src/features/console-status-band.tsx:76
+msgid "The Windows Runtime does not answer: input method, focusing a terminal and opening VS Code wait for it; sessions and tickets keep working"
+msgstr "The Windows Runtime does not answer: input method, focusing a terminal and opening VS Code wait for it; sessions and tickets keep working"
 
 #: src/features/session-delete.tsx:242
 msgid "The worktree could not be checked. Archive the session and keep the worktree."
@@ -6274,7 +6291,7 @@ msgid "To ticket"
 msgstr "To ticket"
 
 #: src/features/console-activity.tsx:169
-#: src/features/host-details.tsx:141
+#: src/features/host-details.tsx:144
 msgid "Today"
 msgstr "Today"
 
@@ -6282,7 +6299,7 @@ msgstr "Today"
 msgid "Today (UTC) {day}, updated {at}. Limits reset at 08:00 Beijing time; going over only fails that kind of call until then, nothing is billed."
 msgstr "Today (UTC) {day}, updated {at}. Limits reset at 08:00 Beijing time; going over only fails that kind of call until then, nothing is billed."
 
-#: src/features/host-details.tsx:145
+#: src/features/host-details.tsx:148
 msgid "Today events"
 msgstr "Today events"
 
@@ -6390,7 +6407,7 @@ msgstr "Unable to sync"
 msgid "Unable to sync · last synced {time}"
 msgstr "Unable to sync · last synced {time}"
 
-#: src/features/host-details.tsx:94
+#: src/features/host-details.tsx:97
 #: src/features/me-autotitle.tsx:435
 #: src/features/session-new-panels.tsx:106
 msgid "Unavailable"
@@ -6486,7 +6503,7 @@ msgstr "Uploading {step}/{total}…"
 
 #: src/features/console-shared.tsx:112
 #: src/features/console-status-band.tsx:57
-#: src/features/host-details.tsx:133
+#: src/features/host-details.tsx:136
 msgid "Uptime"
 msgstr "Uptime"
 
@@ -6885,6 +6902,14 @@ msgstr "Window name"
 msgid "Windows are unavailable."
 msgstr "Windows are unavailable."
 
+#: src/features/host-details.tsx:39
+msgid "Windows capabilities"
+msgstr "Windows capabilities"
+
+#: src/features/console-status-band.tsx:79
+msgid "Windows capabilities unavailable"
+msgstr "Windows capabilities unavailable"
+
 #: src/features/me-habits.tsx:97
 #~ msgid "Windows Runtime"
 #~ msgstr "Windows Runtime"
@@ -7000,8 +7025,8 @@ msgstr "Worktrees full: {count} / {limit}"
 msgid "Worktrees nearly full: {count} / {limit}"
 msgstr "Worktrees nearly full: {count} / {limit}"
 
-#: src/features/host-details.tsx:42
-#: src/features/host-details.tsx:155
+#: src/features/host-details.tsx:45
+#: src/features/host-details.tsx:158
 msgid "WSL bridge"
 msgstr "WSL bridge"
 

@@ -555,7 +555,7 @@ msgstr "全部标签"
 msgid "All tiers"
 msgstr "全部档位"
 
-#: src/features/host-details.tsx:148
+#: src/features/host-details.tsx:151
 msgid "All time"
 msgstr "累计"
 
@@ -670,7 +670,7 @@ msgstr "批准计划"
 msgid "Approve this device in Device access to manage auto titles."
 msgstr "请先在「设备权限」批准此设备后再管理自动标题。"
 
-#: src/features/host-details.tsx:62
+#: src/features/host-details.tsx:65
 #: src/features/host-quick-controls.tsx:96
 msgid "Approve this device in Device access to use host controls."
 msgstr "请先在「设备授权」中批准这台设备，再使用主机控制。"
@@ -1055,7 +1055,7 @@ msgstr "虚拟盘上限 {cap}，超过所在磁盘容量"
 msgid "Capabilities"
 msgstr "能力"
 
-#: src/features/host-details.tsx:170
+#: src/features/host-details.tsx:173
 msgid "Capabilities ({capabilityCount})"
 msgstr "能力（{capabilityCount}）"
 
@@ -2148,7 +2148,7 @@ msgctxt "filter"
 msgid "Ended"
 msgstr "已完结"
 
-#: src/features/host-details.tsx:132
+#: src/features/host-details.tsx:135
 msgid "Endpoint"
 msgstr "端点"
 
@@ -2188,7 +2188,7 @@ msgstr "以上按本机历史运行估算，不是规划 agent 说的。"
 msgid "Evening"
 msgstr "晚间"
 
-#: src/features/host-details.tsx:38
+#: src/features/host-details.tsx:41
 msgid "Event stream"
 msgstr "事件流"
 
@@ -2578,7 +2578,7 @@ msgstr "主机资源预警"
 msgid "Host resources"
 msgstr "主机资源"
 
-#: src/features/host-details.tsx:40
+#: src/features/host-details.tsx:43
 msgid "Host signals"
 msgstr "主机信号"
 
@@ -2696,8 +2696,8 @@ msgstr "输入活动暂不可用。"
 msgid "Input cleared"
 msgstr "已清空输入"
 
-#: src/features/host-details.tsx:137
-#: src/features/host-details.tsx:139
+#: src/features/host-details.tsx:140
+#: src/features/host-details.tsx:142
 msgid "Input method"
 msgstr "输入法"
 
@@ -2717,7 +2717,7 @@ msgstr "已安装"
 msgid "Installed crontab differs from the machine source file. Editing is paused."
 msgstr "已安装的 crontab 与本机源文件不一致，暂不能在此编辑。"
 
-#: src/features/host-details.tsx:131
+#: src/features/host-details.tsx:134
 msgid "Instance"
 msgstr "实例"
 
@@ -2853,7 +2853,7 @@ msgstr "上次结果"
 
 #: src/features/console-shared.tsx:106
 #: src/features/console-status-band.tsx:51
-#: src/features/host-details.tsx:134
+#: src/features/host-details.tsx:137
 msgid "Last sample"
 msgstr "最近采样"
 
@@ -2874,7 +2874,7 @@ msgid "Last: {when} {kind}"
 msgstr "上次：{when} {kind}"
 
 #: src/features/chat-controls.tsx:31
-#: src/features/host-details.tsx:149
+#: src/features/host-details.tsx:152
 msgid "Latest"
 msgstr "回到最新"
 
@@ -3036,6 +3036,11 @@ msgstr "有本地改动"
 #: src/features/me-habits-output-rules.tsx:78
 #~ msgid "Local configuration"
 #~ msgstr "本机配置"
+
+#: src/features/host-details.tsx:37
+#: src/features/host-details.tsx:133
+msgid "Local entry"
+msgstr "本机入口"
 
 #: src/features/console-diagnostics.tsx:235
 msgid "Log entry"
@@ -3656,7 +3661,7 @@ msgstr "未实现"
 msgid "Not installed"
 msgstr "未安装"
 
-#: src/features/host-details.tsx:159
+#: src/features/host-details.tsx:162
 msgid "Not on this Runtime"
 msgstr "当前 Runtime 还没有这条通道"
 
@@ -4178,7 +4183,7 @@ msgstr "上一张 / 下一张图片"
 msgid "Previous image"
 msgstr "上一张"
 
-#: src/features/host-details.tsx:165
+#: src/features/host-details.tsx:168
 msgid "Process"
 msgstr "进程"
 
@@ -4305,7 +4310,7 @@ msgstr "阅读文档"
 
 #: src/features/console-shared.tsx:213
 #: src/features/console-status-band.tsx:40
-#: src/features/host-details.tsx:161
+#: src/features/host-details.tsx:164
 msgid "Ready"
 msgstr "就绪"
 
@@ -4769,7 +4774,7 @@ msgstr "正在恢复会话…"
 #: src/features/chat-images.tsx:60
 #: src/features/composer-picked.tsx:34
 #: src/features/console-page-error.tsx:16
-#: src/features/host-details.tsx:118
+#: src/features/host-details.tsx:121
 #: src/features/host-file-sheet.tsx:359
 #: src/features/me-terminal.tsx:88
 #: src/features/me-terminal.tsx:89
@@ -4823,7 +4828,7 @@ msgstr "撤销"
 msgid "Revoking takes effect at once: the device's next read or write is refused. The host CLI does the same: scripts/dev/install-remote-relay.sh --approve / --revoke <id>."
 msgstr "撤销立即生效：该设备的下一次读取或写入就会被拒绝。主机命令行也能做同样的事：scripts/dev/install-remote-relay.sh --approve / --revoke <id>。"
 
-#: src/features/host-details.tsx:39
+#: src/features/host-details.tsx:42
 msgid "Rime collector"
 msgstr "Rime 采集器"
 
@@ -4948,8 +4953,8 @@ msgid "Runs, cache hit and cost"
 msgstr "运行、缓存命中与花费"
 
 #: src/features/host-details.tsx:130
-msgid "Runtime"
-msgstr "运行时"
+#~ msgid "Runtime"
+#~ msgstr "运行时"
 
 #: src/features/session-focus.tsx:49
 #: src/features/session-focus.tsx:52
@@ -4959,8 +4964,8 @@ msgid "Runtime action failed"
 msgstr "Runtime 操作失败"
 
 #: src/features/host-details.tsx:37
-msgid "Runtime API"
-msgstr "Runtime API"
+#~ msgid "Runtime API"
+#~ msgstr "Runtime API"
 
 #: src/features/console-diagnostics.tsx:113
 msgid "Runtime diagnostics are unavailable while Runtime is offline."
@@ -4970,7 +4975,7 @@ msgstr "Runtime 离线时无法获取诊断数据。"
 msgid "Runtime reported reason:"
 msgstr "Runtime 报告的原因："
 
-#: src/features/host-details.tsx:67
+#: src/features/host-details.tsx:70
 msgid "Runtime status is available on this computer only"
 msgstr "运行状态仅在本机可用"
 
@@ -5472,7 +5477,7 @@ msgstr "槽位 #{slot}"
 msgid "Snapshot"
 msgstr "分支快照"
 
-#: src/features/host-details.tsx:164
+#: src/features/host-details.tsx:167
 msgid "Socket"
 msgstr "套接字"
 
@@ -5627,7 +5632,7 @@ msgstr "正在启动…"
 msgid "State"
 msgstr "状态"
 
-#: src/features/host-details.tsx:157
+#: src/features/host-details.tsx:160
 #: src/features/session-info.tsx:87
 #: src/features/session-worktree-detail.tsx:65
 #: src/features/ticket-info.tsx:293
@@ -5931,13 +5936,21 @@ msgstr "本机尚未安装开发习惯快照定时器。"
 msgid "The host did not confirm the action; please check and retry."
 msgstr "主机未确认该操作，请检查后重试。"
 
-#: src/features/runtime-restart.ts:37
-msgid "The local Runtime restarted (about {gone} s without it)"
-msgstr "本地运行时刚重启过（断开约 {gone} 秒）"
+#: src/features/runtime-restart.ts:38
+msgid "The local entry restarted (about {gone} s without it)"
+msgstr "本机入口重启了（中断约 {gone} 秒）"
 
 #: src/features/console-status-band.tsx:66
-msgid "The local Runtime started a few minutes ago (a runtime sync restarts it)"
-msgstr "本地运行时几分钟前刚启动（运行时同步会重启它）"
+msgid "The local entry started a few minutes ago (a release or a runtime sync restarts it)"
+msgstr "本机入口几分钟前刚启动（发布或运行时同步会重启它）"
+
+#: src/features/runtime-restart.ts:37
+#~ msgid "The local Runtime restarted (about {gone} s without it)"
+#~ msgstr "本地运行时刚重启过（断开约 {gone} 秒）"
+
+#: src/features/console-status-band.tsx:66
+#~ msgid "The local Runtime started a few minutes ago (a runtime sync restarts it)"
+#~ msgstr "本地运行时几分钟前刚启动（运行时同步会重启它）"
 
 #: src/features/session-send.ts:437
 msgid "The message was pasted, but tmux could not press Enter. Check the terminal input before retrying. Diagnostic ID: {op_id}"
@@ -5967,6 +5980,10 @@ msgstr "命令后面的文字会成为新会话的名字（「{name}」），之
 #: src/features/me-repositories.tsx:147
 #~ msgid "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
 #~ msgstr "网页默认值用于从控制台新建的会话。跟随工作区设置时，会使用主机为该仓库配置的智能体。"
+
+#: src/features/console-status-band.tsx:76
+msgid "The Windows Runtime does not answer: input method, focusing a terminal and opening VS Code wait for it; sessions and tickets keep working"
+msgstr "Windows Runtime 没有响应：输入法、在终端中打开、用 VS Code 打开要等它恢复；会话和工单照常可用"
 
 #: src/features/session-delete.tsx:242
 msgid "The worktree could not be checked. Archive the session and keep the worktree."
@@ -6271,7 +6288,7 @@ msgid "To ticket"
 msgstr "转工单"
 
 #: src/features/console-activity.tsx:169
-#: src/features/host-details.tsx:141
+#: src/features/host-details.tsx:144
 msgid "Today"
 msgstr "今日"
 
@@ -6279,7 +6296,7 @@ msgstr "今日"
 msgid "Today (UTC) {day}, updated {at}. Limits reset at 08:00 Beijing time; going over only fails that kind of call until then, nothing is billed."
 msgstr "今天（UTC）{day}，{at}更新。额度每天北京时间 8 点重置；超出只会让这类调用失败到重置为止，不会扣费。"
 
-#: src/features/host-details.tsx:145
+#: src/features/host-details.tsx:148
 msgid "Today events"
 msgstr "今日事件"
 
@@ -6387,7 +6404,7 @@ msgstr "暂时无法同步"
 msgid "Unable to sync · last synced {time}"
 msgstr "暂时无法同步 · 上次成功 {time}"
 
-#: src/features/host-details.tsx:94
+#: src/features/host-details.tsx:97
 #: src/features/me-autotitle.tsx:435
 #: src/features/session-new-panels.tsx:106
 msgid "Unavailable"
@@ -6483,7 +6500,7 @@ msgstr "正在上传 {step}/{total}…"
 
 #: src/features/console-shared.tsx:112
 #: src/features/console-status-band.tsx:57
-#: src/features/host-details.tsx:133
+#: src/features/host-details.tsx:136
 msgid "Uptime"
 msgstr "运行时长"
 
@@ -6882,6 +6899,14 @@ msgstr "窗口名称"
 msgid "Windows are unavailable."
 msgstr "终端窗口暂不可用。"
 
+#: src/features/host-details.tsx:39
+msgid "Windows capabilities"
+msgstr "Windows 能力"
+
+#: src/features/console-status-band.tsx:79
+msgid "Windows capabilities unavailable"
+msgstr "Windows 能力不可用"
+
 #: src/features/me-habits.tsx:97
 #~ msgid "Windows Runtime"
 #~ msgstr "Windows 运行时"
@@ -6997,8 +7022,8 @@ msgstr "工作树已满：{count} / {limit}"
 msgid "Worktrees nearly full: {count} / {limit}"
 msgstr "工作树快满了：{count} / {limit}"
 
-#: src/features/host-details.tsx:42
-#: src/features/host-details.tsx:155
+#: src/features/host-details.tsx:45
+#: src/features/host-details.tsx:158
 msgid "WSL bridge"
 msgstr "WSL 通道"
 

@@ -67,6 +67,7 @@ func (s *Server) capabilities() []string {
 		for _, path := range []string{"/api/v1/rime/stats", "/api/v1/ime", "/api/v1/chrome", "/api/v1/browser"} {
 			caps = append(caps, desktopReads[path])
 		}
+		caps = append(caps, "sessions.focus", "vscode.focus_or_open")
 	}
 	return caps
 }
@@ -78,6 +79,7 @@ type Server struct {
 	clients   *clientTable
 	webEvents *rotatingFile
 	eventsMu  sync.Mutex
+	desktop   desktopState
 }
 
 func New(cfg Config) (*Server, error) {
@@ -131,16 +133,17 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 }
 
 const (
-	slowRequest      = 500 * time.Millisecond
-	remoteArgsMax    = 4096
-	remoteWriteMax   = 256 << 10 // an upload chunk is ≤ 64 KB decoded
-	webEventsMax     = 64 << 10
-	webEventsBatch   = 20
-	terminalBodyMax  = 1024
-	remotePrefix     = "/api/v1/remote/"
-	collabPrefix     = "/api/v1/collab/"
-	readTimeout      = 9 * time.Second
-	writeTimeoutLong = 85 * time.Second
+	slowRequest         = 500 * time.Millisecond
+	remoteArgsMax       = 4096
+	remoteWriteMax      = 256 << 10 // an upload chunk is ≤ 64 KB decoded
+	webEventsMax        = 64 << 10
+	webEventsBatch      = 20
+	terminalBodyMax     = 1024
+	remotePrefix        = "/api/v1/remote/"
+	collabPrefix        = "/api/v1/collab/"
+	desktopActionPrefix = "/api/v1/actions/"
+	readTimeout         = 9 * time.Second
+	writeTimeoutLong    = 85 * time.Second
 )
 
 // Kept in lockstep with RuntimeWebServer.Remote.cs while both entries serve.
@@ -231,6 +234,9 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request, client *clientRec
 	case path == "/events" && r.Method == http.MethodGet:
 		s.events(w, r, client)
 		return
+	case strings.HasPrefix(path, desktopActionPrefix) && r.Method == http.MethodPost:
+		s.desktopAction(w, r, client, strings.ToLower(strings.TrimPrefix(path, desktopActionPrefix)))
+		return
 	}
 	if r.Method != http.MethodGet {
 		w.WriteHeader(http.StatusMethodNotAllowed)
@@ -252,7 +258,10 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request, client *clientRec
 			"version":      s.cfg.Version,
 		}
 		if s.cfg.Desktop != nil {
-			health["desktop"] = s.cfg.Desktop.Platform()
+			health["desktop"] = map[string]any{
+				"platform": s.cfg.Desktop.Platform(),
+				"ready":    s.desktopReady(r.Context()),
+			}
 		}
 		writeJSON(w, http.StatusOK, health)
 	case path == "/api/v1/wsl":
