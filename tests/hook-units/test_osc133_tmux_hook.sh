@@ -19,6 +19,13 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# Run from an agent pane, inherited TMUX/state paths once wrote this test's
+# fake sid onto the live server's %0 and its durable pin (2026-12-02: a grok
+# session lost on restart). Keep every write inside TEST_ROOT.
+unset TMUX TMUX_PANE
+export XDG_STATE_HOME="$TEST_ROOT/state"
+export WEZDECK_AGENT_SESSION_PINS_PATH="$TEST_ROOT/pins.json"
+export WEZTERM_ATTENTION_JOURNAL=0
 export WEZDECK_ATTENTION_STATE_PATH="$TEST_ROOT/attention.json"
 export WEZTERM_RUNTIME_LOG_FILE="$TEST_ROOT/runtime.log"
 export WEZTERM_RUNTIME_LOG_ENABLED=1

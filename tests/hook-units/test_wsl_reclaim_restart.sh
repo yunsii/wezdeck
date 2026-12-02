@@ -13,6 +13,12 @@ export WINDOWS_RUNTIME_STATE_WSL="$TEST_ROOT/windows"
 export WINDOWS_RUNTIME_STATE_WIN='C:\Test\wezterm-runtime'
 export WINDOWS_LOCALAPPDATA_WSL="$TEST_ROOT/windows"
 export WINDOWS_USERPROFILE_WSL="$TEST_ROOT/windows"
+# Distro targets come from wsl-distro-config-lib: pin them so neither the
+# machine's shared.env nor the (stubbed) Windows registry decides the run.
+: > "$TEST_ROOT/shared.env"
+export WEZTERM_WSL_SHARED_ENV="$TEST_ROOT/shared.env"
+export WSL_DISTRO_NAME=Ubuntu-24.04
+export WEZTERM_WSL_TEST_REGISTRY_BASE='D:\WSL\Ubuntu-24.04'
 attention="$TEST_ROOT/windows/state/agent-attention/attention.json"
 printf '%s\n' '{"entries":{"active":{"status":"running","tmux_session":"work","tmux_pane":"%1"}}}' > "$attention"
 

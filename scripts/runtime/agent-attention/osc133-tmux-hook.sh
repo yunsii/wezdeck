@@ -70,9 +70,10 @@ esac
 [[ -n "$status" ]] || exit 0
 
 export TMUX_PANE="$pane_id"
-# run-shell usually inherits TMUX; if not, still pass socket via env for
-# nested tmux calls inside emit (display-message uses default client).
-if [[ -n "$socket_path" && -z "${TMUX:-}" ]]; then
+# The socket argument names the server that owns $pane_id; an inherited
+# TMUX can point at another server (a test run from an agent pane), where
+# emit's unqualified `tmux set-option -t %N` would retag a stranger's pane.
+if [[ -n "$socket_path" ]]; then
   export TMUX="${socket_path},,"
 fi
 

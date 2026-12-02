@@ -60,7 +60,9 @@ done
 run_suite() {
   local t="$1" out="$out_dir/$(basename "$t").out" rc=0 start
   start="$(date +%s%N)"
-  timeout -k 5 "$suite_timeout" bash "$t" >"$out" 2>&1 || rc=$?
+  # Suites own private tmux servers; an inherited TMUX would send their
+  # unqualified tmux calls to the caller's live server.
+  env -u TMUX -u TMUX_PANE timeout -k 5 "$suite_timeout" bash "$t" >"$out" 2>&1 || rc=$?
   (( rc == 124 || rc == 137 )) && printf 'TIMEOUT after %ss\n' "$suite_timeout" >>"$out"
   printf '%s %s\n' "$rc" "$(( ($(date +%s%N) - start) / 1000000 ))" >"$out.rc"
 }
