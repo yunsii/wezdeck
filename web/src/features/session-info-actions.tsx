@@ -94,7 +94,7 @@ export function SessionInfoQuickActions({
     try {
       const response = await postRuntimeAction('vscode', 'focus_or_open', {
         requested_dir: cwd,
-        distro: 'Ubuntu',
+        distro: data.wsl_distro ?? 'Ubuntu',
       })
       if (!response.ok)
         throw new Error(response.error?.message || t`Runtime action failed`)
@@ -106,7 +106,7 @@ export function SessionInfoQuickActions({
     }
   }
   const tiles: Array<React.ReactNode> = []
-  const relayCommand = sessionRelayCommand(data.id)
+  const relayCommand = sessionRelayCommand(data.id, data.wsl_distro)
   if (data.reference) {
     tiles.push(
       <QuickActionTile

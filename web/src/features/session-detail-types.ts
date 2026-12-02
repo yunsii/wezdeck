@@ -114,6 +114,8 @@ export type Detail = StatusFields & {
   chats?: Array<SessionChat>
   /** the local Runtime's sessions/focus payload (在终端中打开, session-focus.tsx) */
   focus?: { session_id: string; recent?: boolean; archived_ts?: number }
+  /** the host's WSL distro, for Windows-side commands (host wsl_distro.go) */
+  wsl_distro?: string
   /** host-persisted unsettled sent messages for this session (remote_outbox.go) */
   outbox?: Array<SentRecord>
   /** Browser time when the detail request carrying this outbox began. */

@@ -48,10 +48,13 @@ reopen that successor. The tmux snapshot restorer leaves source IDs with a
 relay record as shells, preventing an old snapshot from starting a competing
 Agent. `session_cli` logs the outcome and duration without prompt content.
 
-The Web session-info action copies a PowerShell command. It starts Ubuntu
-through `wsl.exe`, loads the existing `wezdeck-env.env` PATH anchor, then
-runs this CLI. The WSL distro name is currently the same `Ubuntu` default
-used by the VS Code action; POSIX callers run `wezdeck` directly.
+The Web session-info action copies a PowerShell command that reaches the
+same pane as Web `o`: `wsl.exe -d <distro>` loads the existing
+`wezdeck-env.env` PATH anchor, then runs this CLI. The host reports its distro
+as `wsl_distro` in the session detail (`WSL_DISTRO_NAME`, or `wslpath -w /`
+under systemd); the VS Code action uses the same name. Without it the command
+omits `-d` and WSL picks its default distro. POSIX callers run `wezdeck`
+directly.
 
 ## Ticket CLI
 

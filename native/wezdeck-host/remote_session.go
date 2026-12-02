@@ -684,6 +684,9 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 		}
 	}
 	out["reference"] = sessionReferenceWithCwd(e, path, agent, cwd)
+	if distro := wslDistroName(); distro != "" {
+		out["wsl_distro"] = distro
+	}
 	if sid, chats := sessionChatsReply(a.ID); sid != "" {
 		out["wd_session"], out["chats"] = sid, chats
 	}
