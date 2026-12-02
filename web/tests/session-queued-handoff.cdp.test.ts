@@ -1,6 +1,7 @@
 // tier: core — a hard cross-cutting scenario; runs in every full gate (docs/remote-access.md "Testing locally")
 // covers: web/src/features/chat-settle.ts web/src/features/chat-thread.tsx
 // covers: web/src/features/chat-pending.tsx web/src/features/session-send-helpers.ts
+// covers: web/src/features/chat-grow.tsx
 import { execFileSync } from 'node:child_process'
 import {
   appendFileSync,
@@ -195,6 +196,23 @@ describe('Queued message → real message', () => {
           attributes: true,
         })
         ;(window as unknown as { __handoff: Array<string> }).__handoff = states
+        // where each painted frame shows the bubble (q) or its message (r):
+        // read in a task posted from rAF, after that frame's layout,
+        // ResizeObserver corrections and paint
+        const tops: Array<{ q?: number; r?: number }> = []
+        const top = (selector: string) => {
+          const el = [...document.querySelectorAll(selector)].find((node) =>
+            node.textContent.includes(probe),
+          )
+          return el ? Math.round(el.getBoundingClientRect().top) : undefined
+        }
+        const channel = new MessageChannel()
+        channel.port1.onmessage = () => {
+          tops.push({ q: top('[data-pending]'), r: top('[data-role=user]') })
+          requestAnimationFrame(() => channel.port2.postMessage(0))
+        }
+        requestAnimationFrame(() => channel.port2.postMessage(0))
+        ;(window as unknown as { __tops: typeof tops }).__tops = tops
       }, text)
       // the host has it (the bubble shows at once, before the write): only
       // then does the agent take it, its line landing in the transcript
@@ -231,6 +249,26 @@ describe('Queued message → real message', () => {
       )
       // Q- (queued) straight to -R (real), never -- (neither) in between
       expect(states).toEqual(['Q-', '-R'])
+      // and on screen it holds still: the reply growing above the bubble
+      // pushed it under the easing box's clip and carried it back (24 px for
+      // 730 ms per tool call, phone + ego, 2026-12-02); the message then
+      // takes the bubble's place, not a spot 77 px lower to slide up from
+      const tops = await page.evaluate(
+        () =>
+          (window as unknown as { __tops: Array<{ q?: number; r?: number }> })
+            .__tops,
+      )
+      const queued = tops.filter((f) => f.q !== undefined).map((f) => f.q!)
+      const settled = tops.find((f) => f.q === undefined && f.r !== undefined)
+      const detail = JSON.stringify({ queued, settled })
+      expect(
+        Math.max(...queued) - Math.min(...queued),
+        detail,
+      ).toBeLessThanOrEqual(8)
+      expect(
+        Math.abs(settled!.r! - queued.at(-1)!),
+        detail,
+      ).toBeLessThanOrEqual(8)
       expect(await bubble.count()).toBe(0)
     } finally {
       await context.close()

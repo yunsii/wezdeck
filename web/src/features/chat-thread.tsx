@@ -463,15 +463,19 @@ export function ChatThread({
             </div>
           )
         })}
-        <PendingBubbles
-          pending={shownPending}
-          onResend={onResend}
-          onEdit={onEdit}
-          onTicket={onTicket}
-          onDismiss={onDismiss}
-          onTimingChange={onTimingChange}
-        />
       </SmoothGrow>
+      {/* below the easing box, like the turn line: a message landing above
+          a queued bubble grows the box while the bubble stays put. Inside
+          it, the bubble was pushed under the box's clip and carried back
+          (+29 px and back over 220 ms per tool call, 2026-12-02) */}
+      <PendingBubbles
+        pending={shownPending}
+        onResend={onResend}
+        onEdit={onEdit}
+        onTicket={onTicket}
+        onDismiss={onDismiss}
+        onTimingChange={onTimingChange}
+      />
       {/* last: the turn line says what the agent does now (working, or
           how long the last turn took), below everything in the thread —
           queued messages included. One element in one place, its text

@@ -225,6 +225,18 @@ frames per run → 8, the swap plus the list row's tint). The probe's `blank`
 finding flags a painted frame with the pane flat (no conversation): that
 jitter, or the fade first tried from opacity 0.
 
+Queued bubbles sit below the easing box, like the turn line: inside it, a
+tool call landing above a queued message grew the box from its clip and
+carried the bubble down and back (+29 px over 220 ms per call). A queued
+message settling in as a real one (`.chat-settle`) snaps the box in the
+ResizeObserver callback, before paint, and keeps the reader's distance to
+the end: the bubble leaves in that frame, and easing the message in slid it
+77 px up over five frames. `session-queued-handoff.cdp` samples after paint
+(a task posted from rAF; rAF itself reads before the frame's ResizeObserver
+fixes) and holds the queued bubble within 8 px and the settled message
+within 8 px of it. Found by replaying the moment with
+`repro-session.sh --from … --to …` ([`daily-workflow.md#verification`](./daily-workflow.md#verification)).
+
 Session tags (`components/deck/session-tags.tsx`, `.session-tag` in
 `deck.css`) are coloured by meaning, a translucent fill of their tone (so an
 accent tag still shows on the open row's accent tint): an agent wears its

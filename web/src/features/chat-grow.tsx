@@ -5,11 +5,16 @@
 // left — and marks itself `data-growing` meanwhile; a pinned thread then
 // holds its end each frame instead of gliding after it (chat-scroll.ts), so
 // the turn line under it stays put while everything above moves up smoothly.
-// Shrinking is immediate. The box holds only while the thread follows its
-// bottom (no `data-unpinned` on the scroller, chat-scroll.ts): a held box
+// Shrinking is immediate. A queued message settling in (`.chat-settle`)
+// snaps too, in the ResizeObserver callback before paint: its bubble sits
+// below the box (chat-thread.tsx) and goes in the same frame, and easing the
+// message in from the clip slid it 77 px up over five frames. The box holds
+// only while the thread follows its bottom (no `data-unpinned` on the scroller, chat-scroll.ts): a held box
 // cannot grow from above, so mounting earlier messages while the reader was
 // up in the history clamped them to the bottom (2026-12-02).
 import { useLayoutEffect, useRef, useState } from 'react'
+
+import { markOwnScroll } from './chat-jump-trace'
 
 /**
  * The first screen does not ease: the conversation lays out its earlier
@@ -86,8 +91,45 @@ export function SmoothGrow({
     const wait = armedAt - performance.now()
     const timer = wait > 0 ? setTimeout(arm, wait) : 0
     if (wait <= 0) arm()
+    const settled = new WeakSet<Element>()
+    const settling = () => {
+      let fresh = false
+      for (const row of content.querySelectorAll('.chat-settle'))
+        if (!settled.has(row)) {
+          settled.add(row)
+          fresh = true
+        }
+      return fresh
+    }
+    // set the height now, this frame, and keep the reader's distance to the
+    // end: chat-scroll.ts observes a shallower element, so its follow comes a
+    // frame later and glided (the settled message slid 77 px up). The
+    // `data-growing` frame still makes that late follow a hold, not a glide.
+    const snap = (target: number) => {
+      cancelAnimationFrame(frame)
+      const gap = scroller
+        ? scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop
+        : 0
+      shown = target
+      box.style.height = `${shown}px`
+      if (scroller && following()) {
+        markOwnScroll(scroller, 'hold')
+        scroller.scrollTop = scroller.scrollHeight - scroller.clientHeight - gap
+      }
+      box.setAttribute('data-growing', '')
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        box.removeAttribute('data-growing')
+        // it grew again meanwhile: that observation found `frame` taken
+        if (Math.abs(content.getBoundingClientRect().height - shown) > 0.5)
+          frame = requestAnimationFrame(step)
+      })
+    }
     const observer = new ResizeObserver(() => {
-      if (held && !frame) frame = requestAnimationFrame(step)
+      if (!held) return
+      const target = content.getBoundingClientRect().height
+      if (settling()) snap(target)
+      else if (!frame) frame = requestAnimationFrame(step)
     })
     observer.observe(content)
     const follow = new MutationObserver(() => {
