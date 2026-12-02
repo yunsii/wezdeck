@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -339,8 +340,12 @@ func sessionCLIRelay(id string) (string, string, string, error) {
 }
 
 func runSessionCLI(args []string) error {
+	here := len(args) == 3 && args[1] == "--here"
+	if here {
+		args = []string{args[0], args[2]}
+	}
 	if len(args) != 2 || args[0] != "relay" || !sessionIDPattern.MatchString(args[1]) {
-		return errors.New("usage: wezdeck session relay SESSION_ID")
+		return errors.New("usage: wezdeck session relay [--here] SESSION_ID")
 	}
 	started := time.Now()
 	socket, pane, target, err := sessionCLIRelay(args[1])
@@ -357,6 +362,18 @@ func runSessionCLI(args []string) error {
 		return fmt.Errorf("select relay window: %w: %s", err, strings.TrimSpace(string(out)))
 	}
 	_ = tmuxCmd(socket, "select-pane", "-t", pane).Run()
+	if os.Getenv("TMUX") == "" && !here {
+		// Like Web `o`: the selected terminal app shows the pane, whatever
+		// terminal ran this command; --here attaches in place instead.
+		client, err := sessionCLIOpenTerminal(socket, pane)
+		if err == nil {
+			relayLogf("session_cli", "action=open outcome=dispatched client=%s pane=%s", client, pane)
+			fmt.Fprintf(os.Stderr, "wezdeck: session %s opened in %s\n", target, client)
+			return nil
+		}
+		relayLogf("session_cli", "action=open outcome=failed pane=%s error=%q", pane, err)
+		fmt.Fprintf(os.Stderr, "wezdeck: could not open the selected terminal (%v); attaching here\n", err)
+	}
 	fmt.Fprintf(os.Stderr, "wezdeck: session %s in %s\n", target, pane)
 	var cmd *exec.Cmd
 	if os.Getenv("TMUX") != "" {
@@ -366,4 +383,45 @@ func runSessionCLI(args []string) error {
 	}
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
 	return cmd.Run()
+}
+
+// sessionCLIOpenTerminal starts the selected terminal app on the pane the
+// way the Windows Runtime does for Web `o`: wezdeck-terminal describes the
+// launch, and the app starts detached so this command can return.
+func sessionCLIOpenTerminal(socket, pane string) (string, error) {
+	script := os.Getenv("WEZDECK_SESSION_TERMINAL")
+	if script == "" {
+		script = filepath.Join(repoRoot(), "scripts", "runtime", "cli", "wezdeck-terminal")
+	}
+	argv := []string{"--describe-launch", pane}
+	if socket != "" {
+		argv = append(argv, socket)
+	}
+	var stderr strings.Builder
+	describe := exec.Command(script, argv...)
+	describe.Stderr = &stderr
+	out, err := describe.Output()
+	if err != nil {
+		return "", fmt.Errorf("%s", firstNonEmpty(strings.TrimSpace(stderr.String()), err.Error()))
+	}
+	var launch struct {
+		Exe  string   `json:"exe"`
+		Args []string `json:"args"`
+	}
+	if err := json.Unmarshal(out, &launch); err != nil || launch.Exe == "" {
+		return "", errors.New("terminal launcher returned no command")
+	}
+	exe := launch.Exe
+	if strings.Contains(exe, `\`) {
+		if unix, err := exec.Command("wslpath", "-u", exe).Output(); err == nil {
+			exe = strings.TrimSpace(string(unix))
+		}
+	}
+	cmd := exec.Command(exe, launch.Args...)
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	if err := cmd.Start(); err != nil {
+		return "", err
+	}
+	_ = cmd.Process.Release()
+	return strings.TrimSuffix(filepath.Base(exe), filepath.Ext(exe)), nil
 }

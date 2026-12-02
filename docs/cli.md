@@ -51,6 +51,13 @@ reopen that successor. The tmux snapshot restorer leaves source IDs with a
 relay record as shells, preventing an old snapshot from starting a competing
 Agent. `session_cli` logs the outcome and duration without prompt content.
 
+Inside tmux the command switches the current client to the pane. Elsewhere
+(the copied PowerShell command) it opens the pane in the selected terminal
+app, the same way Web `o` does: `wezdeck-terminal --describe-launch` gives the
+command, the app starts detached and the command returns (`session_cli
+action=open`). If the app cannot start, or with `--here`, it attaches the
+terminal that ran the command.
+
 The Web session-info action copies a PowerShell command that reaches the
 same pane as Web `o`: `wsl.exe -d <distro>` loads the existing
 `wezdeck-env.env` PATH anchor, then runs this CLI. The host reports its distro

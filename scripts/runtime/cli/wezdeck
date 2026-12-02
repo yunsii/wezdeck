@@ -16,7 +16,7 @@ case "${1:-}" in
     exec "$repo/skills/agent-collab/run.sh" "$@"
     ;;
   -h|--help|help|'')
-    printf 'Usage:\n  wezdeck session relay SESSION_ID\n  wezdeck ticket <command> [args...]\n'
+    printf 'Usage:\n  wezdeck session relay [--here] SESSION_ID\n  wezdeck ticket <command> [args...]\n'
     ;;
   *)
     printf 'wezdeck: unknown command: %s\n' "$1" >&2

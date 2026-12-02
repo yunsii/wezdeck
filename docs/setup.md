@@ -72,7 +72,9 @@ computer, choose the installed terminal under Web `Me > Appearance > Terminal
 app`; the choice takes effect on the next open and survives page reloads.
 It is stored in the Runtime state directory. `WEZDECK_TERMINAL_CLIENT` in the
 primary checkout's `wezterm-x/local/shared.env` is the fallback when no Web
-choice exists; an explicit process environment variable overrides both.
+choice exists; a process environment variable with another value overrides
+both. Managed panes export `shared.env`, so the variable equal to the
+fallback does not override the Web choice.
 Run `skills/wezdeck-runtime-ops/scripts/sync-runtime.sh` after changing the
 fallback or installing a new plugin. The Web control is not offered remotely.
 The terminal opens a new window and attaches to the selected tmux pane; closing

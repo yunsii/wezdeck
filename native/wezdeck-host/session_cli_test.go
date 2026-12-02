@@ -231,3 +231,44 @@ func TestSessionCLIRelayCreatesOneSuccessor(t *testing.T) {
 		t.Fatalf("repeat relay created another pane: %v: %q", err, out)
 	}
 }
+
+// Outside tmux the relay opens the pane in the selected terminal app, as Web
+// `o` does, and returns without waiting for that window.
+func TestSessionCLIOpenTerminalStartsDetached(t *testing.T) {
+	dir := t.TempDir()
+	marker := filepath.Join(dir, "args")
+	app := filepath.Join(dir, "terminal-app")
+	if err := os.WriteFile(app, []byte("#!/usr/bin/env bash\nprintf '%s\\n' \"$*\" >"+marker+"\nsleep 30\n"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	describe := filepath.Join(dir, "wezdeck-terminal")
+	script := "#!/usr/bin/env bash\n[[ \"$1\" == --describe-launch && \"$2\" == %9 && \"$3\" == /tmp/sock ]] || exit 3\n" +
+		"printf '{\"exe\":\"" + app + "\",\"args\":[\"attach-session\",\"-t\",\"%s\"]}' \"$2\"\n"
+	if err := os.WriteFile(describe, []byte(script), 0755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("WEZDECK_SESSION_TERMINAL", describe)
+	started := time.Now()
+	client, err := sessionCLIOpenTerminal("/tmp/sock", "%9")
+	if err != nil || client != "terminal-app" {
+		t.Fatalf("open: client=%q err=%v", client, err)
+	}
+	if time.Since(started) > 5*time.Second {
+		t.Fatalf("waited for the terminal window: %v", time.Since(started))
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		got, _ := os.ReadFile(marker)
+		if strings.TrimSpace(string(got)) == "attach-session -t %9" {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("terminal app args: %q", got)
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	t.Setenv("WEZDECK_SESSION_TERMINAL", filepath.Join(dir, "missing"))
+	if _, err := sessionCLIOpenTerminal("/tmp/sock", "%9"); err == nil {
+		t.Fatal("a missing launcher was reported as opened")
+	}
+}

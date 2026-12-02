@@ -16,12 +16,17 @@ terminal_client_state_file() {
 }
 
 terminal_client_selected() {
-  local repo_root="${1:?missing repo root}" state selected
-  if [[ -n "${WEZDECK_TERMINAL_CLIENT:-}" ]]; then
+  local repo_root="${1:?missing repo root}" state selected fallback
+  fallback="$(runtime_env_read_key "${WEZTERM_WSL_SHARED_ENV:-$repo_root/wezterm-x/local/shared.env}" WEZDECK_TERMINAL_CLIENT 2>/dev/null || true)"
+  state="$(terminal_client_state_file)"
+  # Managed panes export shared.env, so the fallback arrives as a process
+  # variable too; only a value other than the fallback is an explicit
+  # override of the Web choice.
+  if [[ -n "${WEZDECK_TERMINAL_CLIENT:-}" ]] &&
+    [[ "$WEZDECK_TERMINAL_CLIENT" != "$fallback" || ! -f "$state" ]]; then
     printf '%s\n' "$WEZDECK_TERMINAL_CLIENT"
     return
   fi
-  state="$(terminal_client_state_file)"
   if [[ -f "$state" ]]; then
     selected="$(jq -er '.client | select(type == "string" and test("^[a-z0-9][a-z0-9-]*$"))' "$state")" || {
       printf 'Invalid terminal selection: %s\n' "$state" >&2
@@ -30,6 +35,5 @@ terminal_client_selected() {
     printf '%s\n' "$selected"
     return
   fi
-  selected="$(runtime_env_read_key "$repo_root/wezterm-x/local/shared.env" WEZDECK_TERMINAL_CLIENT 2>/dev/null || true)"
-  printf '%s\n' "${selected:-wezterm}"
+  printf '%s\n' "${fallback:-wezterm}"
 }
