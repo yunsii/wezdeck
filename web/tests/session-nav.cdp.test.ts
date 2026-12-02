@@ -1,6 +1,6 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/session-list-reveal.tsx
-// covers: web/src/features/session-switcher.tsx web/src/features/session-status-strip.tsx
+// covers: web/src/features/session-switcher.tsx web/src/features/session-view-tabs.tsx web/src/features/session-views.ts web/src/features/session-queue-list.tsx
 // covers: web/src/features/session-header.tsx web/src/features/session-list.tsx
 // covers: web/src/features/session-split.tsx web/src/features/session-order.ts
 // covers: web/src/features/console-jump-keys.ts
@@ -287,57 +287,77 @@ describe.runIf(attention)('Session keys on the phone', () => {
     await context.close()
   })
 
-  // the old terminal right-status counter, as chips: same rows as Alt+j/l/k
-  const stripCounts = (page: Page) =>
+  // 收件箱 · 进行中 · 全部 over the list: counts are the queues' live rows
+  const tabCounts = (page: Page) =>
     page
-      .getByTestId('session-status-strip')
-      .locator('[data-status]')
-      .evaluateAll((chips) =>
-        chips.map((chip) => [
-          (chip as HTMLElement).dataset.status,
-          (chip as HTMLElement).dataset.count,
+      .getByTestId('session-view-tabs')
+      .locator('[data-view]')
+      .evaluateAll((tabs) =>
+        tabs.map((tab) => [
+          (tab as HTMLElement).dataset.view,
+          (tab as HTMLElement).dataset.count ?? '',
+        ]),
+      )
+  const queueIds = (page: Page) =>
+    page
+      .locator('[data-queue] [data-queue-row]')
+      .evaluateAll((rows) =>
+        rows.map((row) => [
+          row.closest('[data-queue]')?.getAttribute('data-queue'),
+          (row as HTMLElement).dataset.queueRow,
         ]),
       )
 
-  it('phone: the status strip in the list head counts and cycles in the list', async () => {
+  it('phone: 收件箱 lists 需要你 above 已完成; 进行中 the running one', async () => {
     const context = await browser.newContext({
       ...devices['iPhone 13'],
       locale: 'zh-CN',
     })
     const page = await context.newPage()
     await openList(page)
-    const strip = page.getByTestId('session-status-strip')
+    const tabs = page.getByTestId('session-view-tabs')
     await expect
       .poll(() =>
-        strip.evaluate((el) => !!el.closest('[data-testid=sticky-bar]')),
+        tabs.evaluate((el) => !!el.closest('[data-testid=sticky-bar]')),
       )
       .toBe(true)
     await expect
-      .poll(() => stripCounts(page))
+      .poll(() => tabCounts(page))
       .toEqual([
-        ['waiting', '2'],
+        ['inbox', '3'],
         ['running', '1'],
-        ['done', '1'],
+        ['all', ''],
       ])
-    const cycled = () =>
-      page
-        .locator('[data-testid=session-chats] .row-cycled')
-        .evaluateAll((rows) =>
-          rows.map((row) => (row as HTMLElement).dataset.session),
-        )
-    // 运行中 highlights the next one in the list; it does not open it
-    await strip.locator('[data-status=running]').click()
-    await expect.poll(cycled).toEqual(['nav-c'])
-    expect(page.url()).toMatch(/\/console\/sessions(\?[^/]*)?$/)
-    // one running: the next tap stays on it
-    await strip.locator('[data-status=running]').click()
-    await expect.poll(cycled).toEqual(['nav-c'])
-    // 已完成 / 等你 want an action: they open (push, back returns)
-    await strip.locator('[data-status=done]').click()
-    await page.waitForURL('**/console/sessions/nav-d')
+    await tabs.locator('[data-view=inbox]').click()
+    const inbox = await (async () => {
+      await expect.poll(() => queueIds(page).then((r) => r.length)).toBe(3)
+      return queueIds(page)
+    })()
+    expect(inbox.slice(0, 2).map(([section]) => section)).toEqual([
+      'problem',
+      'problem',
+    ])
+    expect(inbox[2]).toEqual(['done', 'nav-d'])
+    // each row says where it lives (the 全部 view's headings)
+    expect(
+      await page
+        .locator('[data-queue-row=nav-d] [data-testid=chat-context]')
+        .count(),
+    ).toBe(1)
+    // the view is remembered: a reload opens on 收件箱
+    await page.reload()
+    await expect
+      .poll(() =>
+        tabs.locator('[data-view=inbox]').getAttribute('aria-selected'),
+      )
+      .toBe('true')
+    await tabs.locator('[data-view=running]').click()
+    await expect.poll(() => queueIds(page)).toEqual([['running', 'nav-c']])
+    // a row opens as in 全部; back returns to the view, last one marked
+    await page.locator('[data-queue-row=nav-c] [data-session=nav-c]').click()
+    await page.waitForURL('**/console/sessions/nav-c')
     await page.goBack()
     await page.waitForURL(/\/console\/sessions(\?[^/]*)?$/)
-    // back on the list, the one just left keeps the selected bar
     await expect
       .poll(() =>
         page
@@ -349,58 +369,47 @@ describe.runIf(attention)('Session keys on the phone', () => {
             ]),
           ),
       )
-      .toEqual([['nav-d', true]])
-    await strip.locator('[data-status=waiting]').click()
-    await page.waitForURL(/\/console\/sessions\/nav-[ab]$/)
-    await page.goBack()
-    await page.waitForURL(/\/console\/sessions(\?[^/]*)?$/)
-    // a stop on the last-opened row keeps its bar and still shows the tint
-    await page.locator('[data-session=nav-c]').click()
-    await page.waitForURL('**/console/sessions/nav-c')
-    await page.goBack()
-    await page.waitForURL(/\/console\/sessions(\?[^/]*)?$/)
-    await strip.locator('[data-status=running]').click()
-    const navC = page.locator(
-      '[data-testid=session-chats] [data-session=nav-c]',
-    )
-    await expect
-      .poll(() =>
-        navC.evaluate((row) => ({
-          bar: row.classList.contains('row-selected'),
-          cycled: row.classList.contains('row-cycled'),
-          tinted: getComputedStyle(row).backgroundColor !== 'rgba(0, 0, 0, 0)',
-        })),
-      )
-      .toEqual({ bar: true, cycled: true, tinted: true })
+      .toEqual([['nav-c', true]])
     await context.close()
   })
 
-  it('wide screen: the status strip is pinned under the list column', async () => {
+  it('wide screen: view tabs at the list foot; Alt+l from 收件箱 shows 进行中', async () => {
     const context = await browser.newContext({
       viewport: { width: 1280, height: 800 },
       locale: 'zh-CN',
     })
     const page = await context.newPage()
     await openList(page)
-    const strip = page
-      .getByTestId('split-foot')
-      .getByTestId('session-status-strip')
-    await strip.waitFor()
-    const column = page.locator('.vt-split-list')
-    const [stripBox, columnBox] = await Promise.all([
-      strip.boundingBox(),
-      column.boundingBox(),
-    ])
-    // at the column's bottom edge, not after the last row
-    expect(
-      columnBox!.y + columnBox!.height - (stripBox!.y + stripBox!.height),
-    ).toBeLessThan(16)
-    await strip.locator('[data-status=running]').click()
+    const tabs = page.locator('.vt-split-list').getByTestId('session-view-tabs')
+    await tabs.waitFor()
+    // start outside the inbox: the walk begins at its top
+    await page.locator('[data-session=nav-c]').click()
     await page.waitForURL('**/console/sessions/nav-c')
-    await strip.locator('[data-status=waiting]').click()
-    await page.waitForURL(/\/console\/sessions\/nav-[ab]$/)
+    await tabs.locator('[data-view=inbox]').click()
+    await expect.poll(() => queueIds(page).then((r) => r.length)).toBe(3)
+    // Alt+j walks the inbox: 需要你 first, oldest first, then 已完成
+    const inbox = (await queueIds(page)).map(([, id]) => id)
+    for (const id of inbox) {
+      await page.keyboard.press('Alt+j')
+      await page.waitForURL(`**/console/sessions/${id}`)
+    }
+    // Alt+l: the running one is not in 收件箱, so the list shows 进行中
+    await page.keyboard.press('Alt+l')
+    await page.waitForURL('**/console/sessions/nav-c')
+    await expect
+      .poll(() =>
+        tabs.locator('[data-view=running]').getAttribute('aria-selected'),
+      )
+      .toBe('true')
+    // 全部 holds every row: a jump from there never switches the view
+    await tabs.locator('[data-view=all]').click()
+    await page.keyboard.press('Alt+k')
+    await page.waitForURL('**/console/sessions/nav-d')
+    expect(
+      await tabs.locator('[data-view=all]').getAttribute('aria-selected'),
+    ).toBe('true')
     await context.close()
-  })
+  }, 30_000)
   it('wide screen: opening a session scrolls its row into the list view', async () => {
     const context = await browser.newContext({
       viewport: { width: 1280, height: 330 },
@@ -433,10 +442,7 @@ describe.runIf(attention)('Session keys on the phone', () => {
     const before = await Promise.all(ids.map(placement))
     const target = ids.find((_, i) => !before[i].inView)
     expect(target, 'a row starts below the short list').toBeTruthy()
-    const strip = page
-      .getByTestId('split-foot')
-      .getByTestId('session-status-strip')
-    const kind = { 'nav-c': 'running', 'nav-d': 'done' }[target!] ?? 'waiting'
+    const key = { 'nav-c': 'Alt+l', 'nav-d': 'Alt+k' }[target!] ?? 'Alt+j'
     // the off-screen edge bar must not flash in while the reveal scrolls
     await page.evaluate(() => {
       const w = window as unknown as { edgeSeen: boolean }
@@ -447,8 +453,10 @@ describe.runIf(attention)('Session keys on the phone', () => {
       }).observe(document.body, { childList: true, subtree: true })
     })
     // waiting has two rows: jump until the out-of-view one is open
-    for (let i = 0; i < 2 && !page.url().endsWith(`/${target}`); i++)
-      await strip.locator(`[data-status=${kind}]`).click()
+    for (let i = 0; i < 3 && !page.url().endsWith(`/${target}`); i++) {
+      await page.keyboard.press(key)
+      await page.waitForTimeout(250)
+    }
     await page.waitForURL(`**/console/sessions/${target}`)
     // revealed by scrolling the list, not by the row being moved
     await expect.poll(() => placement(target!).then((p) => p.inView)).toBe(true)

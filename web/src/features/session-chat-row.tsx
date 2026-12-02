@@ -11,7 +11,7 @@ import { CheckCheck, Hash, Pin, Plus, Trash2 } from 'lucide-react'
 import { useLocale } from '#/lib/locale-context'
 import { recordVisit } from '#/lib/session-visits'
 import { visibleDraft } from '#/lib/use-draft'
-import { useCycledSession, useRecentSession } from '#/features/session-cycle'
+import { useRecentSession } from '#/features/session-cycle'
 import { cn } from '#/lib/utils'
 import { AgentAvatar, agentLabel } from './agent-avatar'
 import { useUnavailableProfile } from './agent-profiles'
@@ -39,15 +39,20 @@ export function ChatRow({
   replace,
   preview,
   timeLabel,
+  context,
+  dimmed = false,
 }: {
   chat: SessionChat
   selectedId?: string
   replace: boolean
   preview: string
   timeLabel: string
+  /** a queue row's repo / worktree (the 全部 view shows it as headings) */
+  context?: string
+  /** handled since the queue was read: stays in place, dimmed */
+  dimmed?: boolean
 }) {
   const { t } = useLingui()
-  const cycled = useCycledSession()
   const recent = useRecentSession()
   const { locale } = useLocale()
   const localeParam = locale === 'en' ? undefined : locale
@@ -115,8 +120,9 @@ export function ChatRow({
             className={cn(
               'list-row flex h-18 items-center gap-3 px-3 py-0.5',
               (selected || recent === row.id) && 'row-selected',
-              cycled === row.id && 'row-cycled',
+              dimmed && 'opacity-55',
             )}
+            data-handled={dimmed ? true : undefined}
           >
             <SessionSelection active={selected} />
             <AgentAvatar
@@ -154,6 +160,14 @@ export function ChatRow({
                 <span className="flex min-w-0 items-center gap-1.5">
                   {visibleDraft(row.id, selectedId, row.draft ?? '') ? (
                     <DraftPill />
+                  ) : null}
+                  {context ? (
+                    <span
+                      data-testid="chat-context"
+                      className="max-w-[45%] shrink-0 truncate text-brand-label"
+                    >
+                      {context} ·
+                    </span>
                   ) : null}
                   <span
                     data-testid="chat-preview"

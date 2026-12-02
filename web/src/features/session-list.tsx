@@ -28,7 +28,9 @@ import { RepoLinksSheet } from './repo-links'
 import type { RepoLinksTarget } from './repo-links'
 import { RepoSectionHeader } from './repo-section-header'
 import { SessionListSkeleton } from './session-skeleton'
-import { SessionStatusStrip } from './session-status-strip'
+import { SessionViewTabs } from './session-view-tabs'
+import { SessionQueueList } from './session-queue-list'
+import { useSessionView } from './session-views'
 import { useRecentRowMark } from './session-recent'
 import {
   ReorderBar,
@@ -294,12 +296,11 @@ export function SessionList({
   const savedOrder = sessions.data?.chat_order
   const chatOrder = useChatOrder(savedOrder)
   const reorderRepo = useReorderRepo()
-  const groups = buildChatGroups(
-    tagFilter
-      ? rowsWithDrafts.filter((row) => row.tags?.includes(tagFilter))
-      : rowsWithDrafts,
-    chatOrder,
-  )
+  const view = useSessionView()
+  const tagged = tagFilter
+    ? rowsWithDrafts.filter((row) => row.tags?.includes(tagFilter))
+    : rowsWithDrafts
+  const groups = buildChatGroups(tagged, chatOrder)
   const previewLabels = useChatPreviewLabels()
   const timeOf = useChatTimeLabel()
   const [linksTarget, setLinksTarget] = useState<RepoLinksTarget | null>(null)
@@ -372,6 +373,16 @@ export function SessionList({
               : t`No agent sessions are running.`}
           </p>
         )
+      ) : view !== 'all' ? (
+        <SessionQueueList
+          view={view}
+          rows={rowsWithDrafts}
+          shown={new Set(tagged.map((row) => row.id))}
+          selected={selected}
+          replace={replaceSession}
+          previewOf={previewOf}
+          timeOf={timeOf}
+        />
       ) : (
         <div
           aria-label={t`Agent sessions`}
@@ -438,7 +449,7 @@ export function SessionList({
         label={t`Agent sessions`}
         className="bg-brand-surface [--split-pad:0.75rem]"
         headClassName="relative z-20 overflow-visible"
-        foot={<SessionStatusStrip selected={selected} replace />}
+        foot={<SessionViewTabs selected={selected} />}
         overlay={<SelectedRowEdgeBar selected={selected} painted={painted} />}
         head={
           <>
@@ -477,7 +488,7 @@ export function SessionList({
             onTag={setTagFilter}
           />
         </div>
-        <SessionStatusStrip selected={selected} replace={replaceSession} head />
+        <SessionViewTabs selected={selected} />
         <ForegroundSyncNotice
           kind="list"
           notice={selected ? null : syncNotice}

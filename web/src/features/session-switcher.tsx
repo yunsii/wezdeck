@@ -1,7 +1,9 @@
-// Session keyboard navigation: Alt+j / Alt+k / Alt+l / Alt+Shift+l jump to the
-// next session waiting on you / finished / running below the open one in the
-// list's fixed order (wrapping), replacing
-// the history entry so back returns to the list. Alt+g / Alt+x / Alt+/ focus the
+// Session keyboard navigation: Alt+j / Alt+k / Alt+l / Alt+Shift+l walk the
+// views' queues (session-views): Alt+j the 收件箱 (需要你, then 已完成),
+// Alt+k its 已完成 alone, Alt+l / Alt+Shift+l 进行中 — the next stop after the
+// open one, wrapping. A target outside the view on screen switches to its
+// view (全部 holds every row, so it never switches). Jumps replace the
+// history entry so back returns to the list. Alt+g / Alt+x / Alt+/ focus the
 // list search box (or return to the list on narrow screens).
 import { useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect } from 'react'
@@ -19,8 +21,23 @@ import {
 import { nextAfter, worktreeKey } from './session-order'
 import { useSessionPinRows } from './session-pin'
 import { useChatOrder } from './session-reorder'
+import {
+  currentView,
+  queueRows,
+  setSessionView,
+  useHeldQueue,
+} from './session-views'
+import type { QueueSection } from './session-views'
+import { trace } from '#/lib/client-trace'
 
 export type JumpKind = 'waiting' | 'done' | 'running'
+
+/** the queue sections each jump walks: Alt+J the whole 收件箱, Alt+K its 已完成 */
+const JUMP_SECTIONS: Record<JumpKind, Array<QueueSection>> = {
+  waiting: ['problem', 'done'],
+  done: ['done'],
+  running: ['running'],
+}
 
 export const JUMP_KINDS: Record<JumpKind, (row: SessionCard) => boolean> = {
   waiting: (row) => needsYou(row),
@@ -63,6 +80,22 @@ export function useSessionNav(current: string) {
   /** the next `kind` session down the list from `from` (wrapping) */
   const nextOf = (kind: JumpKind, from: string, step = 1, inclusive = false) =>
     nextAfter(listOrder, matches(kind), from, step, inclusive)
+  // Alt+J / Alt+K / Alt+L walk the views' queues (session-views), not the
+  // list: 收件箱 (需要你 then 已完成, oldest first), 已完成 alone, 进行中
+  const queue = useHeldQueue(allSessions)
+  const queueOf = (kind: JumpKind) => {
+    const items = queueRows(queue, allSessions, JUMP_SECTIONS[kind])
+    return {
+      order: items.map((item) => item.row.id),
+      stops: items.filter((item) => item.active).map((item) => item.row.id),
+    }
+  }
+  /** the next stop of `kind` after `from` in its queue (wrapping) */
+  const nextInQueue = (kind: JumpKind, from: string, step = 1) => {
+    const walk = queueOf(kind)
+    const active = new Set(walk.stops)
+    return nextAfter(walk.order, (id) => active.has(id), from, step)
+  }
   const go = useCallback(
     (row: SessionCard | string, opts: { replace?: boolean } = {}) => {
       const target =
@@ -78,8 +111,22 @@ export function useSessionNav(current: string) {
     [rows, navigate, locale],
   )
   const jump = (kind: JumpKind, step = 1, opts: { replace?: boolean } = {}) => {
-    const id = nextOf(kind, current, step)
-    if (id) go(id, opts)
+    const id = nextInQueue(kind, current, step)
+    if (!id) return id
+    // the target is not in the view on screen: show its own (全部 holds all)
+    const view = currentView()
+    const target = kind === 'running' ? 'running' : 'inbox'
+    const switched = view !== 'all' && view !== target
+    if (switched) setSessionView(target)
+    trace('session-follow', {
+      action: 'queue-jump',
+      kind,
+      view,
+      switched,
+      from: current,
+      to: id,
+    })
+    go(id, opts)
     return id
   }
   const counts = countJumpKinds(allSessions)
@@ -90,6 +137,8 @@ export function useSessionNav(current: string) {
     ordered,
     order: listOrder,
     nextOf,
+    queueOf,
+    nextInQueue,
     jump,
     go,
     counts,

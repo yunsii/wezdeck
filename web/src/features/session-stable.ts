@@ -4,6 +4,7 @@
 import { useSyncExternalStore } from 'react'
 
 import type { SessionCard } from './session-card'
+import { resetQueue } from './session-views'
 
 export function retainPendingRouteRow(
   rows: Array<SessionCard>,
@@ -56,6 +57,7 @@ const useVersion = () =>
 
 /** re-read membership now (an explicit refresh) */
 export function resetSessionOrder() {
+  resetQueue()
   shown = { filter: '', ids: new Set() }
   version += 1
   for (const listener of listeners) listener()
