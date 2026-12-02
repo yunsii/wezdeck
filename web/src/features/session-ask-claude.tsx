@@ -3,7 +3,7 @@
 // dismisses the card at 0ms while queuing keys serially; standalone demos keep
 // usePromptAction's loading → waiting flow.
 import { useLingui } from '@lingui/react/macro'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 
 import { Button } from '#/components/ui/button'
 import { Disclosure } from '#/components/ui/disclosure'
@@ -271,34 +271,46 @@ export function ClaudeAsk({
           ) : null}
           {current.options.slice(0, KEY_DIGITS).map((opt, oi) => {
             const isChecked = current.multi_select && multiChecked.includes(oi)
+            const preview = opt.preview?.trim()
             return (
-              <Button
-                variant="key"
-                key={`${oi}-${opt.label}`}
-                type="button"
-                disabled={disabled || Boolean(pending)}
-                aria-pressed={current.multi_select ? isChecked : undefined}
-                onClick={() =>
-                  current.multi_select
-                    ? void toggleMulti(oi)
-                    : void pick(oi, opt.label)
-                }
-                className={cn(
-                  'grid min-h-12 gap-0.5 px-3 py-2.5 text-left disabled:opacity-40',
-                  isChecked && 'border-brand-running bg-brand-running/10',
-                  promptButtonClass(pending, `opt-${oi}`),
-                )}
-              >
-                <span className="text-body font-medium">
-                  {isChecked ? '✓ ' : ''}
-                  {oi + 1}. {opt.label}
-                </span>
-                {opt.description ? (
-                  <span className="text-caption text-brand-muted">
-                    {opt.description}
+              <Fragment key={`${oi}-${opt.label}`}>
+                <Button
+                  variant="key"
+                  type="button"
+                  disabled={disabled || Boolean(pending)}
+                  aria-pressed={current.multi_select ? isChecked : undefined}
+                  onClick={() =>
+                    current.multi_select
+                      ? void toggleMulti(oi)
+                      : void pick(oi, opt.label)
+                  }
+                  className={cn(
+                    'grid min-h-12 gap-0.5 px-3 py-2.5 text-left disabled:opacity-40',
+                    isChecked && 'border-brand-running bg-brand-running/10',
+                    promptButtonClass(pending, `opt-${oi}`),
+                  )}
+                >
+                  <span className="text-body font-medium">
+                    {isChecked ? '✓ ' : ''}
+                    {oi + 1}. {opt.label}
                   </span>
+                  {opt.description ? (
+                    <span className="text-caption text-brand-muted">
+                      {opt.description}
+                    </span>
+                  ) : null}
+                </Button>
+                {preview ? (
+                  // the TUI draws this on the right of the list; on a phone
+                  // it sits under its option (questions say "the version on the right")
+                  <pre
+                    data-testid="ask-option-preview"
+                    className="-mt-1 max-h-48 min-w-0 max-w-full overflow-auto rounded-control bg-brand-surface px-3 py-2 font-mono text-meta leading-snug [overflow-wrap:anywhere] whitespace-pre-wrap text-brand-muted"
+                  >
+                    {preview}
+                  </pre>
                 ) : null}
-              </Button>
+              </Fragment>
             )
           })}
           {current.multi_select ? (

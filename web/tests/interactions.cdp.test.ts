@@ -32,6 +32,7 @@ describe('Interaction debugging page', () => {
 
   const IDS = [
     'claude-ask',
+    'claude-ask-preview',
     'claude-ask-review',
     'grok-ask',
     'permission-bash',

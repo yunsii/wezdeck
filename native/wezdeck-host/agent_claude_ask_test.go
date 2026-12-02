@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
@@ -41,6 +42,31 @@ func TestPendingClaudeElicitationPreview(t *testing.T) {
 	}
 	if el.Questions[1].HasPreview {
 		t.Fatal("a blank preview is no preview")
+	}
+	if got := el.Questions[0].Options[0].Preview; got != "标题：邀请" {
+		t.Fatalf("the preview itself reaches the phone (the question says \"the version on the right\"): %q", got)
+	}
+}
+
+// The timeline row of an AskUserQuestion call expands to the questions,
+// options and previews — it used to expand to nothing.
+func TestAskToolTimelineBody(t *testing.T) {
+	input := map[string]any{}
+	_ = json.Unmarshal([]byte(`{"questions":[{"question":"给 Gavin 的消息用右边这版？","header":"发送","options":[{"label":"就发这版","description":"以你的身份发","preview":"Hi Gavin\n第二行"},{"label":"先不发"}]}]}`), &input)
+	if got := toolSummary("AskUserQuestion", input); got != "AskUserQuestion 给 Gavin 的消息用右边这版？" {
+		t.Fatalf("summary: %q", got)
+	}
+	want := "[发送] 给 Gavin 的消息用右边这版？\n  1. 就发这版\n     以你的身份发\n     │ Hi Gavin\n     │ 第二行\n  2. 先不发"
+	if got := toolBody("AskUserQuestion", input); got != want {
+		t.Fatalf("body:\n%s\nwant:\n%s", got, want)
+	}
+	agy := map[string]any{}
+	_ = json.Unmarshal([]byte(`{"questions":[{"question":"Which mode?","options":["Auto","Manual"]}]}`), &agy)
+	if got := toolBody("ask_question", agy); got != "Which mode?\n  1. Auto\n  2. Manual" {
+		t.Fatalf("agy body: %q", got)
+	}
+	if got := toolSummary("ask_question", agy); got != "ask_question Which mode?" {
+		t.Fatalf("agy summary: %q", got)
 	}
 }
 

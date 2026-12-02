@@ -20,6 +20,7 @@ import { LongReplyLandingDemo } from './console-interactions-landing'
 import { BackgroundTasks } from './session-background'
 import {
   ASK_ONE,
+  ASK_PREVIEW,
   ASK_MANY,
   GROK_ASK_MANY,
   BASH,
@@ -120,6 +121,27 @@ function promptSections(
           elicitation={ASK_ONE}
           disabled={false}
           sendKey={keyFor('claude-ask')}
+        />
+      ),
+    },
+    {
+      id: 'claude-ask-preview',
+      tags: ['claude'],
+      title: { zh: 'Claude 问答（带预览）', en: 'Claude question (preview)' },
+      source: {
+        zh: 'AskUserQuestion 选项带 preview：TUI 画在右侧，手机放在对应选项下方（agent_grok.go parseAskQuestions）',
+        en: 'AskUserQuestion options with a preview: the TUI draws it on the right, the phone under its option (agent_grok.go parseAskQuestions)',
+      },
+      keys: {
+        zh: '序号只移动光标，再 Enter 选中',
+        en: 'A digit moves the cursor, then Enter picks',
+      },
+      demo: (
+        <AskCard
+          agent="claude"
+          elicitation={ASK_PREVIEW}
+          disabled={false}
+          sendKey={keyFor('claude-ask-preview')}
         />
       ),
     },

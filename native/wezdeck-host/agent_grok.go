@@ -36,6 +36,9 @@ func grokSessionTitle(chatHistoryPath string) string {
 type elicitOption struct {
 	Label       string `json:"label"`
 	Description string `json:"description,omitempty"`
+	// Preview: the option's side panel in Claude's TUI (a draft, a mockup) —
+	// the question often says "the version on the right", so the phone shows it.
+	Preview string `json:"preview,omitempty"`
 }
 
 type elicitQuestion struct {
@@ -185,7 +188,8 @@ func parseAskQuestions(id string, input json.RawMessage) *elicitation {
 			eq.MultiSelect = *q.MultiSelect
 		}
 		for _, o := range q.Options {
-			eq.Options = append(eq.Options, elicitOption{Label: o.Label, Description: o.Description})
+			eq.Options = append(eq.Options, elicitOption{Label: o.Label, Description: o.Description,
+				Preview: clip(o.Preview, askPreviewLimit)})
 			if strings.TrimSpace(o.Preview) != "" {
 				eq.HasPreview = true
 			}

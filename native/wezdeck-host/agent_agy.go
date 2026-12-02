@@ -336,14 +336,6 @@ func agyToolSummary(name string, input map[string]any) string {
 			}
 			return clip(name+" "+action, 160)
 		}
-	case "ask_question":
-		if qs, _ := input["questions"].([]any); len(qs) > 0 {
-			if m, _ := qs[0].(map[string]any); m != nil {
-				if q := firstLine(inputString(m, "question")); q != "" {
-					return clip(name+" "+q, 160)
-				}
-			}
-		}
 	}
 	return ""
 }
@@ -410,26 +402,6 @@ func agyToolBody(name string, input map[string]any) string {
 		if b := inputString(input, "brief"); b != "" {
 			return clip(b, 2000)
 		}
-	case "ask_question":
-		qs, _ := input["questions"].([]any)
-		if len(qs) == 0 {
-			return ""
-		}
-		var lines []string
-		for _, raw := range qs {
-			m, _ := raw.(map[string]any)
-			if q := inputString(m, "question"); q != "" {
-				lines = append(lines, q)
-			}
-			if opts, _ := m["options"].([]any); len(opts) > 0 {
-				for i, o := range opts {
-					if s, ok := o.(string); ok && s != "" {
-						lines = append(lines, fmt.Sprintf("  %d. %s", i+1, s))
-					}
-				}
-			}
-		}
-		return clipLines(strings.Join(lines, "\n"), 40)
 	}
 	return ""
 }

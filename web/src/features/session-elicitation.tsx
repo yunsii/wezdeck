@@ -26,7 +26,12 @@ export type PromptResolveFn = (opts: {
   execute: () => Promise<boolean>
 }) => Promise<boolean>
 
-export type ElicitOption = { label: string; description?: string }
+export type ElicitOption = {
+  label: string
+  description?: string
+  /** Claude: the option's side panel (a draft, a mockup) */
+  preview?: string
+}
 export type ElicitQuestion = {
   header?: string
   question: string

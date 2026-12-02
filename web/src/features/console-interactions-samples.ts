@@ -71,6 +71,26 @@ export const ASK_ONE: Elicitation = {
     },
   ],
 }
+// an option with a preview: the TUI draws it on the right, the phone under
+// the option; a digit only moves there, so a tap sends digit + Enter
+export const ASK_PREVIEW: Elicitation = {
+  questions: [
+    {
+      header: '发送',
+      question: '给 Gavin 的消息用右边这版，确认就以你的身份发出？',
+      has_preview: true,
+      options: [
+        {
+          label: '就发这版',
+          preview:
+            'Hi Gavin，确认两件事：\n1. 生产是否开着 mock？\n2. 这是预期的吗？',
+        },
+        { label: '只问前一点', preview: 'Hi Gavin，生产是否开着 mock？' },
+        { label: '先不发' },
+      ],
+    },
+  ],
+}
 export const ASK_MANY: Elicitation = {
   questions: [
     ...ASK_ONE.questions,

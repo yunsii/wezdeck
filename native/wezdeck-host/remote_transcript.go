@@ -151,6 +151,9 @@ func toolBody(name string, input map[string]any) string {
 		}
 		return clipLines(strings.Join(parts, "\n…\n"), 120)
 	}
+	if askTools[name] {
+		return askToolBody(input)
+	}
 	// the plan Claude asks to leave plan mode with (permission.go)
 	if name == "ExitPlanMode" {
 		if plan := inputString(input, "plan"); plan != "" {
@@ -208,7 +211,75 @@ func firstLine(s string) string {
 	return s
 }
 
+// askTools: the agents' question tools (Claude AskUserQuestion, Grok
+// ask_user_question, Agy ask_question).
+var askTools = map[string]bool{"AskUserQuestion": true, "ask_user_question": true, "ask_question": true}
+
+// askPreviewLimit caps one option's preview (a drafted message, a mockup).
+const askPreviewLimit = 4000
+
+func askFirstQuestion(input map[string]any) string {
+	qs, _ := input["questions"].([]any)
+	if len(qs) == 0 {
+		return ""
+	}
+	m, _ := qs[0].(map[string]any)
+	return firstLine(inputString(m, "question"))
+}
+
+// askToolBody: every question with its options, each option's description
+// and preview indented under it. Options are strings (Agy) or
+// {label, description, preview} (Claude, Grok).
+func askToolBody(input map[string]any) string {
+	qs, _ := input["questions"].([]any)
+	var lines []string
+	indent := func(text, pad string) {
+		for _, l := range strings.Split(strings.TrimRight(text, "\n"), "\n") {
+			lines = append(lines, pad+l)
+		}
+	}
+	for qi, raw := range qs {
+		m, _ := raw.(map[string]any)
+		if m == nil {
+			continue
+		}
+		if qi > 0 {
+			lines = append(lines, "")
+		}
+		q := inputString(m, "question")
+		if h := inputString(m, "header"); h != "" {
+			q = "[" + h + "] " + q
+		}
+		if q != "" {
+			lines = append(lines, q)
+		}
+		opts, _ := m["options"].([]any)
+		for i, o := range opts {
+			switch v := o.(type) {
+			case string:
+				if v != "" {
+					lines = append(lines, fmt.Sprintf("  %d. %s", i+1, v))
+				}
+			case map[string]any:
+				lines = append(lines, fmt.Sprintf("  %d. %s", i+1, inputString(v, "label")))
+				if d := inputString(v, "description"); d != "" {
+					indent(d, "     ")
+				}
+				if p := strings.TrimSpace(inputString(v, "preview")); p != "" {
+					indent(clip(p, askPreviewLimit), "     │ ")
+				}
+			}
+		}
+	}
+	return clipLines(strings.Join(lines, "\n"), 160)
+}
+
 func toolSummary(name string, input map[string]any) string {
+	if askTools[name] {
+		if q := askFirstQuestion(input); q != "" {
+			return clip(name+" "+q, 160)
+		}
+	}
 	if s := agyToolSummary(name, input); s != "" {
 		return s
 	}
