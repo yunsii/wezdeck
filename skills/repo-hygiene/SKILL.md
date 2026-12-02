@@ -2,7 +2,8 @@
 name: repo-hygiene
 description: >
   Repo hygiene audit and pre-commit gate for wezdeck: broken relative markdown
-  links, bash -n, mermaid on staged docs, secret heuristics, line budgets,
+  links, bash -n, mermaid on staged docs, Go checks (gofmt / vet /
+  staticcheck / govulncheck), secret heuristics, line budgets,
   bilingual README.md ↔ README.zh-CN.md structural parity, open-question
   rules in docs/diagnostics.md (fixed #N ids, no struck-through entries,
   a Review by date on each).

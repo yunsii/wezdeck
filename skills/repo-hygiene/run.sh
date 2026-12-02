@@ -159,6 +159,29 @@ run_web_check_if_needed() {
   return 0
 }
 
+run_go_check_if_needed() {
+  local root="$1"
+  shift
+  local target go_staged=0 deps_staged=0
+  for target in "$@"; do
+    case "$target" in
+      native/wezdeck-host/go.mod|native/wezdeck-host/go.sum) go_staged=1; deps_staged=1 ;;
+      native/wezdeck-host/*.go|native/wezdeck-host/staticcheck.conf) go_staged=1 ;;
+    esac
+  done
+  (( go_staged )) || return 0
+  local checker="$root/scripts/dev/check-go.sh"
+  if [[ ! -x "$checker" ]]; then
+    hygiene_err "Go staged but check-go.sh is missing"
+    return 1
+  fi
+  if (( deps_staged )); then
+    "$checker" --vuln
+  else
+    "$checker"
+  fi
+}
+
 cmd_pre_commit() {
   local root="$HYGIENE_REPO_ROOT"
   if [[ "${WEZTERM_HYGIENE_SKIP:-}" == "1" ]]; then
@@ -216,6 +239,10 @@ cmd_pre_commit() {
   fi
 
   if ! run_web_check_if_needed "$root" "${targets[@]}"; then
+    fails=$((fails + 1))
+  fi
+
+  if ! run_go_check_if_needed "$root" "${targets[@]}"; then
     fails=$((fails + 1))
   fi
 
@@ -423,6 +450,15 @@ PY
 
   local fails=$link_fails
   fails=$((fails + readme_fails + openq_fails))
+
+  # Go: format / vet / staticcheck / govulncheck (new advisories land without
+  # any code change, so the audit is where they surface)
+  echo "--- Go (native/wezdeck-host) ---"
+  if [[ -x "$root/scripts/dev/check-go.sh" ]] && ! "$root/scripts/dev/check-go.sh" --vuln; then
+    fails=$((fails + 1))
+  fi
+  echo
+
   if (( STRICT )); then
     fails=$((fails + over_n))
     if (( over_n > 0 )); then
