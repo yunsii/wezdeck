@@ -73,7 +73,10 @@ func TestControlSocketSurvivesTheReplacedRelaysCleanup(t *testing.T) {
 	stopNew := (&relay{}).serveControl()
 	defer stopNew()
 	stopOld()
-	if _, err := relayControlCall("GET", "/diag/pending?client=abcdef0123456789", nil); err != nil {
+	// a broken chunk: answered by the server without registering a local page
+	// (diag.pending would, and leak a client into TestDiagRequestRoundTrip)
+	_, err := relayControlCall("POST", "/diag/submit", []byte(`{`))
+	if err == nil || !strings.Contains(err.Error(), "bad diagnostics chunk") {
 		t.Fatalf("the new relay's control socket is gone after the old one stopped: %v", err)
 	}
 }
