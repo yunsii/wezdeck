@@ -435,7 +435,7 @@ The `chat-render` trace records the number of visible pending bubbles. An idle a
 No 诊断 button: the host pulls what it needs. `wezdeck-host diag [--wait 15]
 [--reason TEXT] [--steps JSON | --steps-file F]` asks the running relay over
 its control socket (`~/.local/state/wezdeck/relay.sock`, 0600;
-`WEZDECK_RELAY_CONTROL` overrides) to push `{t:"diag.request"}` to every
+`WEZDECK_RELAY_CONTROL` overrides; the active relay listens there again within 5 s if the path vanishes — `relay.log` `control_restored`) to push `{t:"diag.request"}` to every
 web console seen in the last 3 min (DataChannel when open, else the DO by cid;
 `relay_diag.go`). With `--steps` the web console first drives its own UI
 (`lib/host-diag.ts`: `navigate` in-app paths, `back`, `click` by `text` or

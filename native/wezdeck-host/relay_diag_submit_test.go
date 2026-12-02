@@ -82,6 +82,55 @@ func TestControlSocketSurvivesTheReplacedRelaysCleanup(t *testing.T) {
 	}
 }
 
+// The handoff runs both at once: the old relay's check-then-remove and the
+// new one's replace-then-listen ~1 ms apart (2026-12-03 07:36:54). Without
+// the shared lock the old remove sometimes lands after the new listen.
+func TestControlSocketSurvivesAConcurrentHandoff(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "relay.sock")
+	t.Setenv("WEZDECK_RELAY_CONTROL", path)
+	stop := (&relay{}).serveControl()
+	for i := 0; i < 300; i++ {
+		next := make(chan func(), 1)
+		go func() { next <- (&relay{}).serveControl() }()
+		stop()
+		stop = <-next
+		if _, err := os.Stat(path); err != nil {
+			stop()
+			t.Fatalf("handoff %d: the new relay's socket is gone: %v", i, err)
+		}
+	}
+	stop()
+}
+
+// whoever removes the active relay's socket path, it listens there again
+func TestControlSocketRestoredWhenItsPathIsRemoved(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "relay.sock")
+	t.Setenv("WEZDECK_RELAY_CONTROL", path)
+	old := controlWatchEvery
+	controlWatchEvery = 20 * time.Millisecond
+	t.Cleanup(func() { controlWatchEvery = old })
+	stop := (&relay{}).serveControl()
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		_, err := relayControlCall("POST", "/diag/submit", []byte(`{`), time.Second)
+		if err != nil && strings.Contains(err.Error(), "bad diagnostics chunk") {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("the control socket was not restored: %v", err)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	stop()
+	// the restored socket is this relay's own: removed when it stops
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Fatalf("a stopped relay left its restored socket behind: %v", err)
+	}
+}
+
 func TestControlSocketRemovedWhenItsRelayStops(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "relay.sock")
 	t.Setenv("WEZDECK_RELAY_CONTROL", path)

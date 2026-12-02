@@ -44,6 +44,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/pion/webrtc/v4"
@@ -486,22 +487,25 @@ func relayControlPath() string {
 // Returns a cleanup callback that removes the socket only if its inode still
 // matches this instance and nobody answers on it (preventing a draining
 // process from unlinking a newer relay's socket; inode numbers get reused).
+//
+// Both sides hold controlSocketLock: replace-then-listen here and
+// check-then-remove in the cleanup run concurrently during a release handoff
+// (the old relay drains while the new one activates, ~1 ms apart), and the old
+// one's remove landed after the new one's listen — the path gone, every local
+// page's diagnostics failing until the next release (2026-12-02, 2026-12-03).
+// The race was never reproduced in a test, so the active relay also checks
+// its path every controlWatchEvery and listens again when it is gone
+// (control_restored), whoever removed it.
 func (r *relay) serveControl() func() {
 	path := relayControlPath()
 	_ = os.MkdirAll(filepath.Dir(path), 0o700)
-	_ = os.Remove(path)
-	ln, err := net.Listen("unix", path)
+	ln, info, err := listenControl(path)
 	if err != nil {
 		r.logf("control_error", "path=%s err=%q", path, err)
 		return func() {}
 	}
-	// Go unlinks a Listen-created socket path on Close whatever is there now;
-	// the cleanup below decides instead
-	if unix, ok := ln.(*net.UnixListener); ok {
-		unix.SetUnlinkOnClose(false)
-	}
-	_ = os.Chmod(path, 0o600)
-	ownInfo, _ := os.Stat(path)
+	var ownMu sync.Mutex
+	ownInfo := info
 	mux := http.NewServeMux()
 	// local-mode pages, through the bridge (serve.go remote.diag.*)
 	mux.HandleFunc("/diag/pending", func(w http.ResponseWriter, req *http.Request) {
@@ -564,20 +568,97 @@ func (r *relay) serveControl() func() {
 	// own (the bridge did, 2026-12-03) cannot pile them up here
 	srv := &http.Server{Handler: mux, IdleTimeout: time.Minute, ReadHeaderTimeout: 5 * time.Second}
 	go func() { _ = srv.Serve(ln) }()
+	listeners := []net.Listener{ln}
+	stopWatch := make(chan struct{})
+	watchDone := make(chan struct{})
+	go func() {
+		defer close(watchDone)
+		ticker := time.NewTicker(controlWatchEvery)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-stopWatch:
+				return
+			case <-ticker.C:
+			}
+			if _, err := os.Stat(path); !os.IsNotExist(err) {
+				continue
+			}
+			again, info, err := listenControl(path)
+			if err != nil {
+				r.logf("control_error", "path=%s err=%q", path, err)
+				continue
+			}
+			ownMu.Lock()
+			ownInfo = info
+			listeners = append(listeners, again)
+			ownMu.Unlock()
+			go func() { _ = srv.Serve(again) }()
+			r.logf("control_restored", "path=%s", path)
+		}
+	}()
 	return func() {
+		close(stopWatch)
+		<-watchDone
 		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 		_ = srv.Shutdown(ctx)
 		cancel()
-		_ = ln.Close() // Shutdown misses it when Serve has not started yet
+		ownMu.Lock()
+		defer ownMu.Unlock()
+		for _, ln := range listeners {
+			_ = ln.Close() // Shutdown misses one whose Serve has not started yet
+		}
 		if ownInfo != nil {
+			defer controlSocketLock(path)()
 			if curInfo, err := os.Stat(path); err == nil && os.SameFile(ownInfo, curInfo) {
 				if conn, err := net.DialTimeout("unix", path, 200*time.Millisecond); err == nil {
 					_ = conn.Close() // a newer relay listens there
 					return
 				}
 				_ = os.Remove(path)
+				r.logf("control_removed", "path=%s", path)
 			}
 		}
+	}
+}
+
+// controlWatchEvery: how soon an active relay notices its control socket's
+// path is gone and listens again
+var controlWatchEvery = 5 * time.Second
+
+// listenControl: replace whatever is at path with a fresh socket (0600).
+// Go unlinks a Listen-created socket path on Close whatever is there now; the
+// cleanup decides instead (SetUnlinkOnClose false).
+func listenControl(path string) (net.Listener, os.FileInfo, error) {
+	defer controlSocketLock(path)()
+	_ = os.Remove(path)
+	ln, err := net.Listen("unix", path)
+	if err != nil {
+		return nil, nil, err
+	}
+	if unix, ok := ln.(*net.UnixListener); ok {
+		unix.SetUnlinkOnClose(false)
+	}
+	_ = os.Chmod(path, 0o600)
+	info, _ := os.Stat(path)
+	return ln, info, nil
+}
+
+// controlSocketLock: an exclusive flock on <path>.lock, held across a
+// change to the control socket's path; returns the release. Without the lock
+// file it proceeds unlocked rather than block the relay.
+func controlSocketLock(path string) func() {
+	f, err := os.OpenFile(path+".lock", os.O_CREATE|os.O_RDWR, 0o600)
+	if err != nil {
+		return func() {}
+	}
+	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX); err != nil {
+		_ = f.Close()
+		return func() {}
+	}
+	return func() {
+		_ = syscall.Flock(int(f.Fd()), syscall.LOCK_UN)
+		_ = f.Close()
 	}
 }
 
