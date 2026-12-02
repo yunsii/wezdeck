@@ -1,7 +1,7 @@
 // Package localhttp is the loopback HTTP entry for a browser on the host
 // (`wezdeck-host local`, docs/architecture.md "Posix Host"). It answers the
 // same routes the Windows Runtime used to forward to WSL — session reads and
-// writes, ticket reads, wakatime, web events, diagnostics — by calling the
+// writes, ticket reads, web events, diagnostics — by calling the
 // bridge dispatcher in-process, so a page on the host no longer depends on
 // the Windows Runtime for anything but Windows-only actions.
 //
@@ -51,7 +51,7 @@ type Config struct {
 // Capabilities this entry serves. The page routes each one here when listed,
 // else to the Windows Runtime (web/src/lib/runtime-client.ts).
 var Capabilities = []string{
-	"remote.read", "remote.write", "collab.read", "wakatime.read", "wsl.status",
+	"remote.read", "remote.write", "collab.read", "wsl.status",
 	"web.events", "clients.read", "diagnostics.logs", "terminal.select",
 }
 
@@ -232,8 +232,6 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request, client *clientRec
 			"observed_at":  time.Now().UTC().Format(time.RFC3339Nano),
 			"version":      s.cfg.Version,
 		})
-	case path == "/api/v1/wakatime":
-		s.bridge(w, r, "status", "wakatime", nil, readTimeout)
 	case path == "/api/v1/wsl":
 		s.bridge(w, r, "bridge", "status", nil, readTimeout)
 	case path == "/api/v1/diagnostics":

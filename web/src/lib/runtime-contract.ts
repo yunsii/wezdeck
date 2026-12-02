@@ -25,13 +25,6 @@ export const wslBridgeStatusSchema = z.object({
   pid: z.number().optional(),
 })
 
-export const wakatimeStatusSchema = z.object({
-  available: z.boolean().default(false),
-  ai: z.string().default(''),
-  code: z.string().default(''),
-})
-
-export type WakatimeStatus = z.infer<typeof wakatimeStatusSchema>
 export type WslBridgeStatus = z.infer<typeof wslBridgeStatusSchema>
 
 export const healthSchema = z.object({

@@ -2789,7 +2789,7 @@ msgstr "刚压缩，下一次回复后更新"
 msgid "just now"
 msgstr "刚刚"
 
-#: src/features/console-status-band.tsx:90
+#: src/features/console-status-band.tsx:69
 msgid "just restarted"
 msgstr "刚重启"
 
@@ -2852,7 +2852,7 @@ msgid "Last result"
 msgstr "上次结果"
 
 #: src/features/console-shared.tsx:106
-#: src/features/console-status-band.tsx:72
+#: src/features/console-status-band.tsx:51
 #: src/features/host-details.tsx:134
 msgid "Last sample"
 msgstr "最近采样"
@@ -5918,7 +5918,7 @@ msgstr "主机未确认该操作，请检查后重试。"
 msgid "The local Runtime restarted (about {gone} s without it)"
 msgstr "本地运行时刚重启过（断开约 {gone} 秒）"
 
-#: src/features/console-status-band.tsx:87
+#: src/features/console-status-band.tsx:66
 msgid "The local Runtime started a few minutes ago (a runtime sync restarts it)"
 msgstr "本地运行时几分钟前刚启动（运行时同步会重启它）"
 
@@ -6465,7 +6465,7 @@ msgid "Uploading {step}/{total}…"
 msgstr "正在上传 {step}/{total}…"
 
 #: src/features/console-shared.tsx:112
-#: src/features/console-status-band.tsx:78
+#: src/features/console-status-band.tsx:57
 #: src/features/host-details.tsx:133
 msgid "Uptime"
 msgstr "运行时长"
@@ -6666,7 +6666,6 @@ msgstr "等你："
 msgid "Waiting to retry"
 msgstr "等待重试"
 
-#: src/features/console-status-band.tsx:51
 #: src/features/me-habits.tsx:136
 msgid "WakaTime"
 msgstr "WakaTime"

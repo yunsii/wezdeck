@@ -2792,7 +2792,7 @@ msgstr "Just compacted; updates after the next reply"
 msgid "just now"
 msgstr "just now"
 
-#: src/features/console-status-band.tsx:90
+#: src/features/console-status-band.tsx:69
 msgid "just restarted"
 msgstr "just restarted"
 
@@ -2855,7 +2855,7 @@ msgid "Last result"
 msgstr "Last result"
 
 #: src/features/console-shared.tsx:106
-#: src/features/console-status-band.tsx:72
+#: src/features/console-status-band.tsx:51
 #: src/features/host-details.tsx:134
 msgid "Last sample"
 msgstr "Last sample"
@@ -5921,7 +5921,7 @@ msgstr "The host did not confirm the action; please check and retry."
 msgid "The local Runtime restarted (about {gone} s without it)"
 msgstr "The local Runtime restarted (about {gone} s without it)"
 
-#: src/features/console-status-band.tsx:87
+#: src/features/console-status-band.tsx:66
 msgid "The local Runtime started a few minutes ago (a runtime sync restarts it)"
 msgstr "The local Runtime started a few minutes ago (a runtime sync restarts it)"
 
@@ -6468,7 +6468,7 @@ msgid "Uploading {step}/{total}…"
 msgstr "Uploading {step}/{total}…"
 
 #: src/features/console-shared.tsx:112
-#: src/features/console-status-band.tsx:78
+#: src/features/console-status-band.tsx:57
 #: src/features/host-details.tsx:133
 msgid "Uptime"
 msgstr "Uptime"
@@ -6669,7 +6669,6 @@ msgstr "Waiting on you:"
 msgid "Waiting to retry"
 msgstr "Waiting to retry"
 
-#: src/features/console-status-band.tsx:51
 #: src/features/me-habits.tsx:136
 msgid "WakaTime"
 msgstr "WakaTime"

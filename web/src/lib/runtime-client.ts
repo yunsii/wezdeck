@@ -16,7 +16,6 @@ import {
   rimeStatsSchema,
   runtimeActionResponseSchema,
   wslBridgeStatusSchema,
-  wakatimeStatusSchema,
 } from './runtime-contract'
 import {
   anyLocalEntry,
@@ -36,7 +35,6 @@ import type {
   DiagnosticsState,
   RuntimeSnapshot,
   WslBridgeStatus,
-  WakatimeStatus,
 } from './runtime-contract'
 import { mapSessionIds } from './session-ids'
 
@@ -107,18 +105,6 @@ export async function getBrowserSlot(): Promise<BrowserSlot> {
     baseUrl,
     '/api/v1/browser',
     (value) => value as BrowserSlot,
-    fallback,
-  )
-}
-
-export async function getWakatimeStatus(): Promise<WakatimeStatus> {
-  const fallback = { available: false, ai: '', code: '' }
-  const entry = await requireLocalEntry('wakatime.read')
-  if (!entry) return fallback
-  return readOptional(
-    entry.baseUrl,
-    '/api/v1/wakatime',
-    wakatimeStatusSchema.parse,
     fallback,
   )
 }

@@ -1,5 +1,5 @@
-// Desktop diagnostics strip for the console shell (local Runtime health,
-// WakaTime and browser slot).
+// Desktop diagnostics strip for the console shell (local Runtime health
+// and browser slot).
 import { useLingui } from '@lingui/react/macro'
 
 import { runtimeQuery, useRuntimeData } from './console-data'
@@ -42,27 +42,6 @@ function BrowserSlotStatus() {
   )
 }
 
-function WakatimeStatus() {
-  const { t } = useLingui()
-  const wakatime = runtimeQuery(useRuntimeData().wakatime)
-  if (!wakatime.data?.available) return null
-  return (
-    <span className="font-mono text-brand-label">
-      {t`WakaTime`}
-      {wakatime.data.ai ? (
-        <strong className="ml-2 font-medium text-brand-text">
-          AI {wakatime.data.ai}
-        </strong>
-      ) : null}
-      {wakatime.data.code ? (
-        <strong className="ml-2 font-medium text-brand-text">
-          Code {wakatime.data.code}
-        </strong>
-      ) : null}
-    </span>
-  )
-}
-
 export function StatusBand() {
   const { t } = useLingui()
   const { data, connected } = useRuntimeData()
@@ -91,7 +70,6 @@ export function StatusBand() {
           </span>
         ) : null}
       </span>
-      <WakatimeStatus />
       <BrowserSlotStatus />
     </div>
   )

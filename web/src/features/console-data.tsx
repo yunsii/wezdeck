@@ -6,7 +6,6 @@ import {
   getRuntimeSnapshot,
   getWslBridgeStatus,
   getBrowserSlot,
-  getWakatimeStatus,
   probeRuntime,
   runtimeEventsUrl,
 } from '#/lib/runtime-client'
@@ -60,13 +59,6 @@ function useRuntimeDataQuery() {
     refetchInterval: 15_000,
     throwOnError: false,
   })
-  const wakatime = useQuery({
-    queryKey: ['runtime', 'wakatime'],
-    queryFn: getWakatimeStatus,
-    enabled: typeof window !== 'undefined',
-    refetchInterval: 60_000,
-    throwOnError: false,
-  })
 
   useEffect(() => {
     const baseUrl = probe.data?.baseUrl
@@ -87,7 +79,6 @@ function useRuntimeDataQuery() {
       snapshot.refetch(),
       probe.refetch(),
       wsl.refetch(),
-      wakatime.refetch(),
       browser.refetch(),
     ]).then(() => undefined)
   const data = snapshot.data
@@ -98,7 +89,6 @@ function useRuntimeDataQuery() {
     snapshot,
     probe,
     wsl,
-    wakatime,
     browser,
     // a failed read keeps the last sample: past a couple of missed polls a
     // Runtime that went away reads as 离线, not as the old 就绪 (one slow
