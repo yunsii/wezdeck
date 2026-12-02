@@ -281,8 +281,11 @@ it('pins one grouped session inside its own repository and restores it on unpin'
     await first.press('Shift+F10')
     await page.getByTestId('session-row-tags').click()
     await page.getByRole('button', { name: '移除 待跟进' }).waitFor()
+    // the editor holds only the kept tag (已完成 is also a status chip label)
     for (const tag of ['待验证', '阻塞', '已完成'])
-      expect(await page.getByText(tag, { exact: true }).count()).toBe(0)
+      expect(
+        await page.getByRole('button', { name: `移除 ${tag}` }).count(),
+      ).toBe(0)
     await page.keyboard.press('Escape')
     await page.getByTestId('session-tag-filter').click()
     await page

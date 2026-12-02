@@ -248,6 +248,14 @@ html[data-theme='dark'] .list-row:active {
 .list-row.row-selected::before {
   background-color: var(--list-row-accent);
 }
+/* phone status-strip cycle stop (session-cycle.ts): a tint, no bar — the
+   bar means "open"; this means "next to look at" */
+.list-row.row-cycled:not(.row-selected) {
+  background-color: color-mix(in srgb, var(--list-row-accent) 14%, transparent);
+}
+html[data-theme='dark'] .list-row.row-cycled:not(.row-selected) {
+  background-color: color-mix(in srgb, var(--list-row-accent) 20%, transparent);
+}
 
 /* Telegram-style inset hairlines for the flat ticket / diagnostics rail and
    every ListGroup (components/ui/list-group.tsx): align with the title

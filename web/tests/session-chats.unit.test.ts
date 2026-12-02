@@ -6,7 +6,6 @@ import {
   chatPreview,
   chatTone,
   resolveChatFocus,
-  stabilizeChatGroups,
   unreadChatCount,
 } from '#/features/session-chats'
 import {
@@ -147,44 +146,50 @@ describe('buildChatGroups', () => {
     expect(groups[0].chats[0].title).toBe('wezdeck')
   })
 
-  it('does not reorder chats when attention refresh timestamps change', () => {
+  it('fixed order: main checkout first, then workstations by name', () => {
     const rows = [
       card({
-        id: 'a',
-        worktree: '/r/a/.worktrees/a',
-        cwd: '/r/a/.worktrees/a',
-        ts: 100,
-        order_at: 100,
-        visited: 900,
+        id: 'z',
+        worktree: '/r/a/.worktrees/zeta',
+        cwd: '/r/a/.worktrees/zeta',
+        order_at: 900,
+        status: 'waiting',
+        waiting_kind: 'permission',
       }),
       card({
         id: 'b',
-        worktree: '/r/a/.worktrees/b',
-        cwd: '/r/a/.worktrees/b',
-        ts: 200,
-        order_at: 200,
-        visited: 0,
+        worktree: '/r/a/.worktrees/beta',
+        cwd: '/r/a/.worktrees/beta',
+        order_at: 100,
       }),
+      card({ id: 'm', worktree: '/r/a', cwd: '/r/a', order_at: 50 }),
     ]
-    const refreshed = rows.map((row, index) => ({
-      ...row,
-      ts: 1_000_000 + index,
-      visited: index === 0 ? 2_000_000 : 0,
-    }))
     const order = (items: Array<SessionCard>) =>
       buildChatGroups(items).flatMap((repo) =>
         repo.chats.map((chat) => chat.key),
       )
-    expect(order(rows)).toEqual(['/r/a/.worktrees/b', '/r/a/.worktrees/a'])
-    expect(order(refreshed)).toEqual(order(rows))
+    const expected = ['/r/a', '/r/a/.worktrees/beta', '/r/a/.worktrees/zeta']
+    expect(order(rows)).toEqual(expected)
+    // turns, attention and visits never move a row
+    const churned = rows.map((row, index) => ({
+      ...row,
+      ts: 1_000_000 - index,
+      order_at: 1_000_000 + index * 7,
+      visited: index * 3,
+      status: 'running',
+      waiting_kind: undefined,
+    }))
+    expect(order(churned)).toEqual(expected)
+    expect(order([...rows].reverse())).toEqual(expected)
   })
 
-  it('orders repo groups by turn events instead of opening them', () => {
+  it('orders repo groups by name, never by activity', () => {
     const alpha = card({
       id: 'a',
       repo_root: '/alpha',
       repo: 'alpha',
       repo_label: 'alpha',
+      worktree: '/alpha',
       order_at: 100,
     })
     const beta = card({
@@ -192,40 +197,20 @@ describe('buildChatGroups', () => {
       repo_root: '/beta',
       repo: 'beta',
       repo_label: 'beta',
+      worktree: '/beta',
       order_at: 200,
     })
     const order = (rows: Array<SessionCard>) =>
       buildChatGroups(rows).map((repo) => repo.label)
-    expect(order([alpha, beta])).toEqual(['beta', 'alpha'])
-    expect(order([{ ...alpha, visited: 10_000 }, beta])).toEqual([
-      'beta',
-      'alpha',
-    ])
+    expect(order([beta, alpha])).toEqual(['alpha', 'beta'])
     expect(order([{ ...alpha, order_at: 300 }, beta])).toEqual([
       'alpha',
       'beta',
     ])
-  })
-})
-
-describe('stabilizeChatGroups', () => {
-  it('keeps cached rows in their painted order while a fresh snapshot reorders them', () => {
-    const old = buildChatGroups([
-      card({ id: 'a', worktree: '/r/a/.worktrees/a', order_at: 100 }),
-      card({ id: 'b', worktree: '/r/a/.worktrees/b', order_at: 200 }),
+    expect(order([alpha, { ...beta, order_at: 9_000 }])).toEqual([
+      'alpha',
+      'beta',
     ])
-    const fresh = buildChatGroups([
-      card({ id: 'a', worktree: '/r/a/.worktrees/a', order_at: 300 }),
-      card({ id: 'b', worktree: '/r/a/.worktrees/b', order_at: 200 }),
-    ])
-    const keys = old.flatMap((repo) =>
-      repo.chats.map((chat) => `${chat.repoKey}\u0000${chat.key}`),
-    )
-    expect(
-      stabilizeChatGroups(fresh, keys).flatMap((repo) =>
-        repo.chats.map((chat) => chat.key),
-      ),
-    ).toEqual(old.flatMap((repo) => repo.chats.map((chat) => chat.key)))
   })
 })
 

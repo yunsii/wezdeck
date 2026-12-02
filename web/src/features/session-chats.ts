@@ -198,9 +198,10 @@ export function resolveChatFocus(
 }
 
 /**
- * Aggregate flat sessions into repo → chat rows. Unread chats float to the
- * top of each repo; the rest follow stable turn events. Opening a chat does
- * not change order, and transcript output does not move an active turn.
+ * Aggregate flat sessions into repo → chat rows in a fixed order (Discord
+ * style): repos by name, the main checkout then workstations by name, panes
+ * in tmux order. Status, turns and visits never reorder — a reload, another
+ * device or a host restart paints the same list.
  */
 export function buildChatGroups(
   rows: Array<SessionCard>,
@@ -267,12 +268,15 @@ export function buildChatGroups(
         activity,
       })
     }
-    chats.sort((a, b) => {
-      const au = a.unread > 0 ? 1 : 0
-      const bu = b.unread > 0 ? 1 : 0
-      if (au !== bu) return bu - au
-      return b.activity - a.activity || a.title.localeCompare(b.title)
-    })
+    // fixed: the main checkout first, then workstations by name — status
+    // and turns never move a row (the status strip finds them instead)
+    const primary = (chat: SessionChat) => (chat.key === repo.repoRoot ? 0 : 1)
+    chats.sort(
+      (a, b) =>
+        primary(a) - primary(b) ||
+        a.title.localeCompare(b.title) ||
+        a.key.localeCompare(b.key),
+    )
     groups.push({
       key: repoKey,
       label: repo.label,
@@ -282,7 +286,7 @@ export function buildChatGroups(
     })
   }
   return groups.sort(
-    (a, b) => b.activity - a.activity || a.label.localeCompare(b.label),
+    (a, b) => a.label.localeCompare(b.label) || a.key.localeCompare(b.key),
   )
 }
 
@@ -335,29 +339,14 @@ export function flattenChats(groups: Array<ChatRepoGroup>): Array<SessionChat> {
   return groups.flatMap((repo) => repo.chats)
 }
 
-/** Keep existing rows stable while newly listed chats lead their repo. */
-export function stabilizeChatGroups(
+/** the list as painted: fixed groups, pinned sessions first in each repo */
+export function paintChatGroups(
   groups: Array<ChatRepoGroup>,
-  previousKeys: ReadonlyArray<string>,
 ): Array<ChatRepoGroup> {
-  if (previousKeys.length === 0) return groups
-  const rank = new Map(previousKeys.map((key, index) => [key, index]))
-  const keyOf = (repo: ChatRepoGroup, chat: SessionChat) =>
-    `${repo.key}\u0000${chat.key}`
-  const rowRank = (repo: ChatRepoGroup, chat: SessionChat) =>
-    rank.get(keyOf(repo, chat)) ?? -1
-  return groups
-    .map((repo) => ({
-      ...repo,
-      chats: [...repo.chats].sort(
-        (a, b) => rowRank(repo, a) - rowRank(repo, b),
-      ),
-    }))
-    .sort((a, b) => {
-      const ar = Math.min(...a.chats.map((chat) => rowRank(a, chat)))
-      const br = Math.min(...b.chats.map((chat) => rowRank(b, chat)))
-      return ar - br
-    })
+  return groups.map((repo) => ({
+    ...repo,
+    chats: promoteSessionPins(repo.chats),
+  }))
 }
 
 /** tab badge: how many chats actually wait on your input */

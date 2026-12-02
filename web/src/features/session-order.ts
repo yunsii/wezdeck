@@ -147,6 +147,33 @@ export function nextInCycle(
   return ids[(at + step + ids.length) % ids.length]
 }
 
+/**
+ * The next id matching `match` walking `order` from `current` (wrapping):
+ * the fixed list order, so a stop's successor never depends on its kind.
+ * `current` outside the list starts from the top (step > 0) or the bottom.
+ * `inclusive` lets `current` itself answer — the first pass of a phone
+ * cycle starts at the first row on screen.
+ */
+export function nextAfter(
+  order: Array<string>,
+  match: (id: string) => boolean,
+  current: string,
+  step = 1,
+  inclusive = false,
+): string | undefined {
+  const n = order.length
+  if (!n) return undefined
+  const at = order.indexOf(current)
+  const start = at < 0 ? (step > 0 ? -1 : n) : inclusive ? at - step : at
+  for (let i = 1; i <= n; i += 1) {
+    const id = order[(((start + i * step) % n) + n) % n]
+    if (id !== current || inclusive) {
+      if (match(id)) return id
+    }
+  }
+  return undefined
+}
+
 /** how long a just-ended turn may still count as 运行中 for legacy filters */
 export const RECENT_MS = 3 * 60_000
 

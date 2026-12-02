@@ -3,9 +3,7 @@
 // Re-tapping 会话 (the tab, or the sidebar entry while on it) re-reads membership.
 import { useSyncExternalStore } from 'react'
 
-import type { ChatRepoGroup } from './session-chats'
 import type { SessionCard } from './session-card'
-import { flattenChats, stabilizeChatGroups } from './session-chats'
 
 export function retainPendingRouteRow(
   rows: Array<SessionCard>,
@@ -40,8 +38,6 @@ export function retainPendingRouteRow(
 }
 
 let shown = { filter: '', ids: new Set<string>() }
-let chatOrder: Array<string> = []
-let hostEpoch: string | undefined
 
 // a reset must re-render the list itself: a refetch that returns the same
 // sessions keeps the same data object, so nothing else would
@@ -61,45 +57,8 @@ const useVersion = () =>
 /** re-read membership now (an explicit refresh) */
 export function resetSessionOrder() {
   shown = { filter: '', ids: new Set() }
-  chatOrder = []
   version += 1
   for (const listener of listeners) listener()
-}
-
-export function stableGroupsForEpoch(
-  groups: Array<ChatRepoGroup>,
-  previousKeys: ReadonlyArray<string>,
-  previousEpoch: string | undefined,
-  nextEpoch: string | undefined,
-) {
-  return previousEpoch === nextEpoch
-    ? stabilizeChatGroups(groups, previousKeys)
-    : groups
-}
-
-/** Hold order during ordinary refreshes; rebuild it after a host restart. */
-export function useStableChatOrder(
-  groups: Array<ChatRepoGroup>,
-  epoch?: string,
-) {
-  useVersion()
-  const previousEpoch = hostEpoch
-  if (previousEpoch !== epoch) {
-    chatOrder = []
-    hostEpoch = epoch
-  }
-  const keys = flattenChats(groups).map(
-    (chat) => `${chat.repoKey}\u0000${chat.key}`,
-  )
-  if (chatOrder.length === 0) {
-    chatOrder = keys
-    return groups
-  }
-  const ordered = stableGroupsForEpoch(groups, chatOrder, previousEpoch, epoch)
-  chatOrder = flattenChats(ordered).map(
-    (chat) => `${chat.repoKey}\u0000${chat.key}`,
-  )
-  return ordered
 }
 
 /** ids to list under `filter`: the matching ones plus those already shown */

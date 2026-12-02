@@ -1,6 +1,7 @@
 // Unified circular agent avatar used across the chat list (40-48 px),
 // agent settings (36-44 px) and form selectors (24 px).
-// Icon badges are 10-12px; the solid status dot is 1px smaller optically.
+// Icon badges are 10-12px; the solid status dot matches them (it was 1px
+// smaller until 2026-12-02 and read too faint at list distance).
 //   · top-left  — agent turn status (solid color); idle = empty
 //   · top-right — unavailable profile warning
 //   · bottom-right — backend / profile badge (kimi, gateway, …), scaled cleanly
@@ -21,6 +22,33 @@ const statusColor = {
   waiting: 'bg-brand-waiting',
   done: 'bg-brand-done',
   error: 'bg-brand-error',
+}
+
+/**
+ * The avatar's top-left turn-status dot on its own: the status strip's chips
+ * use it so a count and the rows it counts carry the same mark.
+ */
+export function StatusDot({
+  tone,
+  size = 10,
+  className,
+}: {
+  tone: keyof typeof statusColor
+  size?: number
+  className?: string
+}) {
+  return (
+    <span
+      aria-hidden
+      data-status-dot={tone}
+      className={cn(
+        'inline-block shrink-0 rounded-full',
+        statusColor[tone],
+        className,
+      )}
+      style={{ width: size, height: size }}
+    />
+  )
 }
 
 const cornerBadgeClass =
@@ -291,7 +319,8 @@ export function AgentAvatar({
   const badge = agentProfileBadge(profile, family)
   const label = title || LABEL[family]
   const badgePx = Math.min(12, Math.max(10, Math.round(size * 0.25) + 2))
-  const statusPx = badgePx - 1
+  // the turn status is the row's main signal: as large as the badge scale
+  const statusPx = badgePx
   // Identity markers need one extra pixel at compact sizes to keep their
   // symbol legible; the turn status dot stays on its tighter scale.
   // Even dimensions keep the 1px inset border and the centered mark on the

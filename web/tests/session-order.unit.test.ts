@@ -5,6 +5,7 @@ import {
   buildSessionTree,
   inRunning,
   isWorkstation,
+  nextAfter,
   nextInCycle,
   workstationLabel,
 } from '#/features/session-order'
@@ -219,5 +220,40 @@ describe('which groups can carry a purpose', () => {
     expect(isWorkstation(at('/g/wt/repo/ticket-req-1'))).toBe(false)
     expect(isWorkstation(at('/g/wt/repo/claw-task-x'))).toBe(false)
     expect(isWorkstation(card({ cwd: '/tmp/x' }))).toBe(false)
+  })
+})
+
+describe('nextAfter', () => {
+  const order = ['a', 'b', 'c', 'd', 'e']
+  const running = (id: string) => id === 'b' || id === 'd'
+
+  it('walks down the fixed order from the focus, even when the focus is another kind', () => {
+    expect(nextAfter(order, running, 'c')).toBe('d')
+    expect(nextAfter(order, running, 'a')).toBe('b')
+    expect(nextAfter(order, running, 'd')).toBe('b')
+    expect(nextAfter(order, running, 'e')).toBe('b')
+  })
+
+  it('walks up with a negative step', () => {
+    expect(nextAfter(order, running, 'c', -1)).toBe('b')
+    expect(nextAfter(order, running, 'b', -1)).toBe('d')
+  })
+
+  it('starts at the top (or bottom) when the focus is not in the list', () => {
+    expect(nextAfter(order, running, '')).toBe('b')
+    expect(nextAfter(order, running, 'zz', -1)).toBe('d')
+  })
+
+  it('inclusive lets the focus answer (a phone cycle starting on screen)', () => {
+    expect(nextAfter(order, running, 'b', 1, true)).toBe('b')
+    expect(nextAfter(order, running, 'c', 1, true)).toBe('d')
+  })
+
+  it('a lone match returns to itself only when inclusive, nothing on an empty match', () => {
+    const only = (id: string) => id === 'c'
+    expect(nextAfter(order, only, 'c')).toBeUndefined()
+    expect(nextAfter(order, only, 'c', 1, true)).toBe('c')
+    expect(nextAfter(order, () => false, 'a')).toBeUndefined()
+    expect(nextAfter([], running, 'a')).toBeUndefined()
   })
 })

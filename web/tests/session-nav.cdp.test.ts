@@ -299,7 +299,7 @@ describe.runIf(attention)('Session keys on the phone', () => {
         ]),
       )
 
-  it('phone: the status strip in the list head counts and jumps (push)', async () => {
+  it('phone: the status strip in the list head counts and cycles in the list', async () => {
     const context = await browser.newContext({
       ...devices['iPhone 13'],
       locale: 'zh-CN',
@@ -319,11 +319,27 @@ describe.runIf(attention)('Session keys on the phone', () => {
         ['running', '1'],
         ['done', '1'],
       ])
+    const cycled = () =>
+      page
+        .locator('[data-testid=session-chats] .row-cycled')
+        .evaluateAll((rows) =>
+          rows.map((row) => (row as HTMLElement).dataset.session),
+        )
+    // a chip highlights the next one in the list; it does not open it
     await strip.locator('[data-status=done]').click()
+    await expect.poll(cycled).toEqual(['nav-d'])
+    expect(page.url()).toMatch(/\/console\/sessions(\?[^/]*)?$/)
+    // two waiting: taps walk down from the highlight and wrap
+    await strip.locator('[data-status=waiting]').click()
+    await expect.poll(cycled).toHaveLength(1)
+    const first = (await cycled())[0]
+    expect(['nav-a', 'nav-b']).toContain(first)
+    await strip.locator('[data-status=waiting]').click()
+    await expect.poll(cycled).toEqual([first === 'nav-a' ? 'nav-b' : 'nav-a'])
+    expect(page.url()).toMatch(/\/console\/sessions(\?[^/]*)?$/)
+    // opening is still a tap on the row
+    await page.locator('[data-session=nav-d]').click()
     await page.waitForURL('**/console/sessions/nav-d')
-    // a phone pushes the detail like a row tap: back returns to the list
-    await page.goBack()
-    await page.waitForURL(/\/console\/sessions(\?[^/]*)?$/)
     await context.close()
   })
 

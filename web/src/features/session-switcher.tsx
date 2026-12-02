@@ -1,5 +1,6 @@
 // Session keyboard navigation: Alt+j / Alt+k / Alt+l / Alt+Shift+l jump to the
-// next session waiting on you / finished / running in the list's order, replacing
+// next session waiting on you / finished / running below the open one in the
+// list's fixed order (wrapping), replacing
 // the history entry so back returns to the list. Alt+g / Alt+x / Alt+/ focus the
 // list search box (or return to the list on narrow screens).
 import { useNavigate } from '@tanstack/react-router'
@@ -9,8 +10,14 @@ import { useLocale } from '#/lib/locale-context'
 import { recordVisit } from '#/lib/session-visits'
 import { needsYou, useSessions } from './console-sessions'
 import type { SessionCard } from './console-sessions'
-import { buildChatGroups, chatTone, flattenChats } from './session-chats'
-import { nextInCycle, worktreeKey } from './session-order'
+import {
+  buildChatGroups,
+  chatTone,
+  flattenChats,
+  paintChatGroups,
+} from './session-chats'
+import { nextAfter, worktreeKey } from './session-order'
+import { useSessionPinRows } from './session-pin'
 
 export type JumpKind = 'waiting' | 'done' | 'running'
 
@@ -36,16 +43,24 @@ export function useSessionNav(current: string) {
   const sessions = useSessions()
   const navigate = useNavigate()
   const { locale } = useLocale()
-  const rows = sessions.data?.sessions ?? []
-  const groups = buildChatGroups(rows)
+  const rows = useSessionPinRows(sessions.data?.sessions ?? [])
+  // the list as painted (pins first), so a jump walks what you see
+  const groups = paintChatGroups(buildChatGroups(rows))
   const chats = flattenChats(groups)
   // jump targets: every session, not just each worktree's focus — two agents
   // in one worktree each get their own stop (Alt+l cycles both). `ordered`
   // keeps one focus id per worktree for the split's default pick.
   const ordered = chats.map((c) => c.focus)
   const allSessions = chats.flatMap((c) => c.sessions)
-  const ids = (kind: JumpKind) =>
-    allSessions.filter(JUMP_KINDS[kind]).map((row) => row.id)
+  const order = allSessions.map((row) => row.id)
+  const byId = new Map(allSessions.map((row) => [row.id, row]))
+  const matches = (kind: JumpKind) => (id: string) => {
+    const row = byId.get(id)
+    return Boolean(row && JUMP_KINDS[kind](row))
+  }
+  /** the next `kind` session down the list from `from` (wrapping) */
+  const nextOf = (kind: JumpKind, from: string, step = 1, inclusive = false) =>
+    nextAfter(order, matches(kind), from, step, inclusive)
   const go = useCallback(
     (row: SessionCard | string, opts: { replace?: boolean } = {}) => {
       const target =
@@ -61,12 +76,12 @@ export function useSessionNav(current: string) {
     [rows, navigate, locale],
   )
   const jump = (kind: JumpKind, step = 1, opts: { replace?: boolean } = {}) => {
-    const id = nextInCycle(ids(kind), current, step)
+    const id = nextOf(kind, current, step)
     if (id) go(id, opts)
     return id
   }
   const counts = countJumpKinds(allSessions)
-  return { rows, groups, chats, ordered, jump, go, counts }
+  return { rows, groups, chats, ordered, order, nextOf, jump, go, counts }
 }
 
 /**

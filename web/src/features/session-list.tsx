@@ -4,8 +4,8 @@
 // stable sub-row per session (session-chat-group) — no focus repaint, every
 // session directly reachable. No status Segmented. Opening a single-session
 // row resolves the focus session (session-chats) and navigates to
-// /sessions/$id. Order: unread first within a repo, then activity time —
-// frozen while you work (session-stable).
+// /sessions/$id. Order is fixed (session-chats buildChatGroups): repos and
+// workstations by name, so the status strip's cycle walks a list that holds.
 import { useLingui } from '@lingui/react/macro'
 import { Link } from '@tanstack/react-router'
 import { PanelsTopLeft, Search } from 'lucide-react'
@@ -37,7 +37,7 @@ import type { NewSessionJob } from './session-new-route'
 import {
   buildChatGroups,
   chatPreview,
-  promoteSessionPins,
+  paintChatGroups,
   repoHeaderOf,
 } from './session-chats'
 import { openGlobalSessionSearch } from './session-global-search'
@@ -48,7 +48,7 @@ import {
   formatChatDate,
   formatChatWeekday,
 } from './chat-time'
-import { retainPendingRouteRow, useStableChatOrder } from './session-stable'
+import { retainPendingRouteRow } from './session-stable'
 import { useSessionPinRows } from './session-pin'
 import { useSessionListTrace } from './session-list-trace'
 import { SelectedRowEdgeBar } from './session-list-reveal'
@@ -284,13 +284,10 @@ export function SessionList({
     ...row,
     draft: readDraft(sessionDraftKey(row.id)).trim(),
   }))
-  const groups = useStableChatOrder(
-    buildChatGroups(
-      tagFilter
-        ? rowsWithDrafts.filter((row) => row.tags?.includes(tagFilter))
-        : rowsWithDrafts,
-    ),
-    sessions.data?.host_epoch,
+  const groups = buildChatGroups(
+    tagFilter
+      ? rowsWithDrafts.filter((row) => row.tags?.includes(tagFilter))
+      : rowsWithDrafts,
   )
   const previewLabels = useChatPreviewLabels()
   const timeOf = useChatTimeLabel()
@@ -323,10 +320,7 @@ export function SessionList({
   const previewOf = (chat: SessionChat) =>
     chatPreview(chat.focus, previewLabels)
 
-  const painted = groups.map((repo) => ({
-    ...repo,
-    chats: promoteSessionPins(repo.chats),
-  }))
+  const painted = paintChatGroups(groups)
   useOpenRecentOnSpace(
     painted.flatMap((repo) => repo.chats.map((chat) => chat.focus.id)),
   )
