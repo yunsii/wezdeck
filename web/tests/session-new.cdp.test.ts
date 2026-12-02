@@ -282,6 +282,9 @@ describe.runIf(attention && devicesFile && stack)(
       const heading = page.locator('[data-repo="phone-repo"]')
       const trigger = heading.getByTestId('repo-links-button')
       await trigger.waitFor({ timeout: 15_000 })
+      // the heading is server-rendered: a right-click before hydration gets
+      // the browser's own menu (flaked under 4 parallel stacks)
+      await hydrated(page)
       const menu = page.getByTestId('repo-context-menu')
       await trigger.click({ button: 'right' })
       await menu.waitFor({ timeout: 5_000 })

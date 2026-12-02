@@ -23,7 +23,7 @@ const LIMITS = {
   /** test cases in the core gate */
   coreCases: 67,
   /** files that type or press keys without waiting for hydration */
-  unhydrated: 42,
+  unhydrated: 38,
 }
 
 const tests = import.meta.dirname
@@ -56,6 +56,23 @@ describe('cdp test conventions', () => {
       LIMITS.coreFiles,
     )
     expect(sum(core), raise('core cases')).toBeLessThanOrEqual(LIMITS.coreCases)
+  })
+
+  // A server-rendered control is visible before React attaches its handlers;
+  // a right-click in that gap opens the browser's own menu and the test
+  // times out on ours (session-new flaked so under 4 parallel stacks,
+  // 2026-12-02). Per click, not per file: the file had hydrated() elsewhere.
+  it('right-clicks after a page load wait for hydration', () => {
+    const early = files.flatMap((f) => {
+      const src = read(f)
+      return [...src.matchAll(/button: 'right'/g)].flatMap((match) => {
+        const before = src.slice(0, match.index)
+        const load = before.lastIndexOf('.goto(')
+        if (load < 0 || before.slice(load).includes('hydrated(')) return []
+        return [`${f}:${before.split('\n').length}`]
+      })
+    })
+    expect(early).toEqual([])
   })
 
   it('new interactions wait for hydration (ratchet)', () => {

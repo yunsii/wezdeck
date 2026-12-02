@@ -4,6 +4,7 @@
 import { chromium } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 import { expect, it } from 'vitest'
+import { hydrated } from './hydrated'
 
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 
@@ -136,6 +137,7 @@ async function checkTagRowStability(
 
 async function checkArchivedRowMenus(page: Page, first: Locator) {
   await page.goto(`${base}/zh/console/sessions`)
+  await hydrated(page)
   await first.click({ button: 'right' })
   const archive = page
     .getByTestId('session-row-context-menu')
@@ -251,6 +253,7 @@ it('pins one grouped session inside its own repository and restores it on unpin'
         return reply({})
       })
       await page.goto(`${base}/zh/console/sessions`)
+      await hydrated(page)
       return page
     }
     const page = await open()

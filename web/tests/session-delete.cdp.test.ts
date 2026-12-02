@@ -17,6 +17,7 @@ import {
   finishSessionLifecycleFrames,
   startSessionLifecycleFrames,
 } from './session-lifecycle-frames'
+import { hydrated } from './hydrated'
 
 // Archive confirmation sheet button layout: full-width stacked on phones
 // (action above a bordered Cancel key, >= 44px touch targets) and
@@ -283,6 +284,7 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
     await sheet.getByRole('button', { name: '取消' }).click()
     await page.goto(`${base}/zh/console/sessions`)
     await page.locator(`[data-session="${layoutId}"]`).waitFor()
+    await hydrated(page)
     await page
       .getByTestId('chat-row-menu')
       .filter({ has: page.locator(`[data-session="${layoutId}"]`) })
@@ -335,6 +337,7 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
       await page.goto(`${base}/zh/console/sessions`)
       const row = page.locator(`[data-session="${dirtyId}"]`)
       await row.waitFor()
+      await hydrated(page)
       const rowOrder = () =>
         page
           .locator('[data-session]')

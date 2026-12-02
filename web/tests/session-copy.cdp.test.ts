@@ -8,6 +8,7 @@ import { dirname, join } from 'node:path'
 import { chromium, devices } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { hydrated } from './hydrated'
 
 // 复制引用 from the session list: long-press / right-click opens the row
 // context menu (session-list.tsx) — for a session never opened here, so the
@@ -69,6 +70,7 @@ describe.runIf(attention)('Session references from the list', () => {
   const openList = async (page: Page) => {
     await page.goto(`${base}/zh/console/sessions?remote=1#pair=${token}`)
     await page.locator('[data-session=nav-c]').waitFor({ timeout: 20_000 })
+    await hydrated(page)
   }
 
   it('复制引用 from the list (phone) and y beside the open one (wide)', async () => {

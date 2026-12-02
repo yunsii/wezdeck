@@ -3,6 +3,8 @@
 import { chromium } from '@playwright/test'
 import { expect, it } from 'vitest'
 
+import { hydrated } from './hydrated'
+
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 
 it('keeps the chosen session and does not replay a handled new-session request', async () => {
@@ -78,6 +80,7 @@ it('keeps the chosen session and does not replay a handled new-session request',
     })
     const page = await context.newPage()
     await page.goto(`${base}/zh/console/sessions/new`)
+    await hydrated(page)
     const view = page.getByTestId('new-session-view')
     await view.getByPlaceholder('要它做什么？').fill('创建新会话')
     await view.getByRole('button', { name: '创建会话' }).click()
