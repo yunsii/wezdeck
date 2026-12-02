@@ -5,7 +5,9 @@
 import type { MouseEvent } from 'react'
 
 import { useLocale } from '#/lib/locale-context'
-import type { SessionCard } from './session-card'
+import { useEffect, useState } from 'react'
+
+import type { SessionActivity, SessionCard } from './session-card'
 import type { ChatRepoGroup, SessionChat } from './session-chats'
 import { chatPreview } from './session-chats'
 import { ChatListItem } from './session-list-item'
@@ -26,8 +28,14 @@ const minute = 60_000
 const SAMPLES: Array<Sample> = [
   {
     id: 'running',
-    zh: '运行中',
-    en: 'Running',
+    zh: '运行中（还没有动作：显示提示词）',
+    en: 'Running (no step yet: the prompt)',
+    rows: [{ status: 'running', last_prompt: '把会话列表改成按仓库分组' }],
+  },
+  {
+    id: 'running-progress',
+    zh: '运行中 · 最新动作滚动（每 2 秒换一条）',
+    en: 'Running · newest step rolls in (a new one every 2 s)',
     rows: [{ status: 'running', last_prompt: '把会话列表改成按仓库分组' }],
   },
   {
@@ -112,6 +120,28 @@ const SAMPLES: Array<Sample> = [
   },
 ]
 
+/** the steps the progress sample cycles through */
+const STEPS: Array<SessionActivity> = [
+  { role: 'assistant', text: '先看列表现在怎么按视图过滤' },
+  { role: 'tool', tool: 'Read', text: 'Read session-list.tsx' },
+  { role: 'tool', tool: 'Edit', text: 'Edit session-view-groups.ts' },
+  { role: 'tool', tool: 'Bash', text: 'Bash pnpm -s test:unit', pending: true },
+  { role: 'assistant', text: '单测都过了，接着跑浏览器用例' },
+]
+
+/** one step after another, so the roll can be watched */
+function useCycledStep() {
+  const [index, setIndex] = useState(0)
+  useEffect(() => {
+    const timer = setInterval(
+      () => setIndex((i) => (i + 1) % STEPS.length),
+      2000,
+    )
+    return () => clearInterval(timer)
+  }, [])
+  return STEPS[index]
+}
+
 const card = (
   id: string,
   index: number,
@@ -159,7 +189,12 @@ export function SessionRowStatesDemo() {
   const { locale } = useLocale()
   const labels = useChatPreviewLabels()
   const timeOf = useChatTimeLabel()
-  const chats = SAMPLES.map(chatOf)
+  const step = useCycledStep()
+  const chats = SAMPLES.map((sample) =>
+    sample.id === 'running-progress'
+      ? chatOf({ ...sample, rows: [{ ...sample.rows[0], activity: step }] })
+      : chatOf(sample),
+  )
   const repo: ChatRepoGroup = {
     key: '/demo/wezdeck',
     label: 'wezdeck',

@@ -224,6 +224,17 @@ line until the next fully idle Stop).
 
 Sandbox test: `tests/hook-units/test_compaction_turn.sh` (in `scripts/dev/test-lua-units.sh`).
 
+In the 会话 list a running row's second line is the agent's newest step, not
+its prompt: the `sessions` reply carries `activity` (`role` assistant | tool,
+one-line `text`, `tool`, `pending`) for running, writable sessions only
+(`remote_session_activity.go`, the tail of the parsed transcript shared with
+the detail page; a command's leading `cd … &&` is dropped). Until the turn has
+a step the prompt stands. The web rolls a changed step in (`session-activity-line.tsx`:
+the old line scrolls up out of a one-line box, transform only, swapped at once
+under reduced motion); a tool call reads as on the detail page, its name quiet.
+交互调试 › 会话行状态 cycles a sample every 2 s. A first read of a long
+transcript costs tens of ms (9 MB: 66 ms), then it is incremental.
+
 ## Local reads and writes
 
 A browser on the host itself reads and writes sessions without pairing, like

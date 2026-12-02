@@ -50,6 +50,7 @@ export function chatPreview(
     | 'last_reply'
     | 'restart_pending'
     | 'turn_failed'
+    | 'activity'
   >,
   labels: {
     waiting: string
@@ -66,7 +67,9 @@ export function chatPreview(
   if (focus.restart_pending) return 'Restarting…'
   const tone = chatTone(focus, _now)
   if (tone === 'waiting') return prompt || labels.needsConfirm
-  if (tone === 'running') return prompt || labels.working
+  // what the agent is doing now, else what it was asked
+  if (tone === 'running')
+    return focus.activity?.text || prompt || labels.working
   const finishedText = focus.last_reply || prompt
   if (tone === 'error') return finishedText || (labels.failed ?? '')
   if (tone === 'done') return finishedText || (labels.done ?? '')

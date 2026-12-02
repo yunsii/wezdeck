@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro'
 import { cn } from '#/lib/utils'
-import type { SessionCard } from './session-card'
+import type { SessionActivity, SessionCard } from './session-card'
+import { ActivityLine } from './session-activity-line'
 import type { ChatTone } from './session-chats'
 
 export const statusToneClass = (tone: ChatTone) =>
@@ -62,12 +63,15 @@ export function SessionSubRowPreview({
   draft,
   prompt,
   unread,
+  activity,
 }: {
   tone: ChatTone
   statusLabel: string
   draft: string
   prompt: string
   unread: boolean
+  /** a running session's newest step: `prompt` is its text, rolled in */
+  activity?: SessionActivity
 }) {
   if (!statusLabel && !draft && !prompt)
     return <span aria-hidden className="h-5" />
@@ -77,14 +81,23 @@ export function SessionSubRowPreview({
       data-tone={tone}
       className="flex min-h-5 min-w-0 items-center justify-between gap-2 text-caption leading-5 text-brand-muted"
     >
-      <span className="flex min-w-0 items-center gap-1.5">
+      <span className="flex min-w-0 flex-1 items-center gap-1.5">
         {statusLabel ? (
           <span className={cn('shrink-0', statusToneClass(tone))}>
             {statusLabel}
           </span>
         ) : null}
         {draft ? <DraftPill /> : null}
-        {prompt ? <span className="truncate">{prompt}</span> : null}
+        {prompt && tone === 'running' ? (
+          <ActivityLine
+            testId="session-activity"
+            tone={tone}
+            text={prompt}
+            activity={activity}
+          />
+        ) : prompt ? (
+          <span className="truncate">{prompt}</span>
+        ) : null}
       </span>
       {unread ? <UnreadBadge tone={tone} n={1} /> : null}
     </span>

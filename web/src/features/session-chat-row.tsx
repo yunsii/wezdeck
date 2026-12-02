@@ -14,6 +14,7 @@ import { visibleDraft } from '#/lib/use-draft'
 import { useRecentSession } from '#/features/session-cycle'
 import { cn } from '#/lib/utils'
 import { AgentAvatar, agentLabel } from './agent-avatar'
+import { ActivityLine } from './session-activity-line'
 import { useUnavailableProfile } from './agent-profiles'
 import { DraftPill, UnreadBadge } from './session-chat-badges'
 import { prefetchSession } from './console-sessions'
@@ -149,17 +150,27 @@ export function ChatRow({
                 </span>
               </span>
               <span className="flex min-w-0 items-center justify-between gap-2 text-caption leading-5">
-                <span className="flex min-w-0 items-center gap-1.5">
+                <span className="flex min-w-0 flex-1 items-center gap-1.5">
                   {visibleDraft(row.id, selectedId, row.draft ?? '') ? (
                     <DraftPill />
                   ) : null}
-                  <span
-                    data-testid="chat-preview"
-                    data-tone={tone}
-                    className="min-w-0 truncate text-brand-muted"
-                  >
-                    {preview}
-                  </span>
+                  {tone === 'running' ? (
+                    <ActivityLine
+                      testId="chat-preview"
+                      tone={tone}
+                      text={preview}
+                      activity={row.activity}
+                      className="text-brand-muted"
+                    />
+                  ) : (
+                    <span
+                      data-testid="chat-preview"
+                      data-tone={tone}
+                      className="min-w-0 truncate text-brand-muted"
+                    >
+                      {preview}
+                    </span>
+                  )}
                 </span>
                 {chat.unread > 0 ? (
                   <UnreadBadge tone={tone} n={chat.unread} />

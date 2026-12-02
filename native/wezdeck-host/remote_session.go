@@ -419,6 +419,10 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 				card.Status = "waiting"
 				card.WaitingKind = "permission_prompt"
 			}
+			// the list's 进行中 row shows the agent's newest step
+			if card.Status == "running" && !readOnly {
+				card.Activity = latestActivity(path, agent)
+			}
 		} else {
 			windowAt := int64(0)
 			if card.TS <= 0 {

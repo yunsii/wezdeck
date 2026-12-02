@@ -65,6 +65,18 @@ export type SessionCard = {
   agent_profile?: string
   /** set when this session is a top-level ticket Manager Session (deduped from 会话 list) */
   ticket_id?: string
+  /** a running agent's newest step (remote_session_activity.go): the list's
+   * 进行中 row shows it in place of the prompt */
+  activity?: SessionActivity
+}
+
+export type SessionActivity = {
+  role: 'assistant' | 'tool'
+  /** one line; a tool call reads "<tool> <target>" as on the detail page */
+  text: string
+  tool?: string
+  pending?: boolean
+  ts?: string
 }
 
 export type AgentUpgrade = {

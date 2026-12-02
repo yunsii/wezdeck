@@ -1,7 +1,7 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/console-interactions-avatar.tsx
 // covers: web/src/features/console-interactions-chrome.tsx
-// covers: web/src/features/console-interactions-session-rows.tsx web/src/features/session-list-item.tsx web/src/features/session-chat-row.tsx
+// covers: web/src/features/console-interactions-session-rows.tsx web/src/features/session-list-item.tsx web/src/features/session-chat-row.tsx web/src/features/session-activity-line.tsx
 import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -77,7 +77,7 @@ describe('Agent avatar and session row demos', () => {
             .locator(`[data-row-state="${state}"] [data-testid=chat-preview]`)
             .first()
             .getAttribute('data-tone')
-        expect(await rows.locator('[data-row-state]').count()).toBe(12)
+        expect(await rows.locator('[data-row-state]').count()).toBe(13)
         expect(await tone('running')).toBe('running')
         expect(await tone('waiting-permission')).toBe('waiting')
         expect(await tone('done-unread')).toBe('done')
@@ -93,6 +93,22 @@ describe('Agent avatar and session row demos', () => {
         expect(
           await rows.evaluate((el) => el.scrollWidth - el.clientWidth),
         ).toBeLessThanOrEqual(1)
+        // 进行中 progress: the newest step rolls in, the row keeps its size
+        const progress = rows.locator(
+          '[data-row-state=running-progress] [data-testid=chat-preview]',
+        )
+        const box = async () => {
+          const rect = await progress.boundingBox()
+          return [Math.round(rect?.width ?? 0), Math.round(rect?.height ?? 0)]
+        }
+        const first = await progress.innerText()
+        const size = await box()
+        expect(size[0]).toBeGreaterThan(100)
+        expect(size[1]).toBe(20)
+        await expect
+          .poll(() => progress.innerText(), { timeout: 6_000 })
+          .not.toBe(first)
+        expect(await box()).toEqual(size)
         // a sample row does not open anything
         await rows.locator('[data-row-state=running] [data-session]').click()
         expect(page.url()).toContain('#session-row-states')

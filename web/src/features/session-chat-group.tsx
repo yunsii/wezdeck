@@ -93,7 +93,9 @@ function SessionSubRow({
   const prompt =
     (tone === 'done' || tone === 'error' || tone === 'idle'
       ? session.last_reply
-      : '') || humanPrompt(session.last_prompt).trim()
+      : tone === 'running'
+        ? session.activity?.text
+        : '') || humanPrompt(session.last_prompt).trim()
   const rawDraft = session.draft?.trim() ?? ''
   const draft = visibleDraft(
     session.id,
@@ -210,6 +212,7 @@ function SessionSubRow({
                 statusLabel={statusLabel}
                 draft={draft}
                 prompt={prompt}
+                activity={session.activity}
                 unread={needsAttention(session)}
               />
               <SessionTagsSlot tags={session.tags} upgrade={session.upgrade} />

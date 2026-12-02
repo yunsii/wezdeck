@@ -47,6 +47,8 @@ type sessionCard struct {
 	AgentProfile        string        `json:"agent_profile,omitempty"`
 	Detached            bool          `json:"detached,omitempty"`
 	TicketID            string        `json:"ticket_id,omitempty"`
+	// Activity: a running agent's newest step (remote_session_activity.go)
+	Activity *sessionActivity `json:"activity,omitempty"`
 }
 
 func sessionOrderAt(e attentionEntry, fallback int64) int64 {
