@@ -269,10 +269,8 @@ func buildCatalog(home string, previous map[string]catalogEntry) map[string]cata
 }
 
 func catalogTitle(id, path, agent string, titles map[string]autoTitleEntry) string {
-	if agent == "claude" {
-		if manual := claudeCustomTitle(path); manual != "" {
-			return manual
-		}
+	if manual := manualSessionTitle(id, path, agent); manual != "" {
+		return manual
 	}
 	if title := strings.TrimSpace(titles[id].Title); title != "" {
 		return title

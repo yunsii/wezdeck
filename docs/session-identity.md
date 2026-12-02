@@ -142,8 +142,9 @@ through the id index.
 
 Today 重启会话 (`fresh:false`, resume) is how a session picks up a new
 agent version. 新进程 (`fresh:true`) exists to escape the name Claude
-carries across `/clear`. The relay already drops that inherited title from
-the Web (`inheritedClaudeTitle`), so the button is no longer needed for that.
+carries across `/clear`. That inherited name now counts as manual, and
+会话信息 › 恢复自动标题 hands it back to auto-titling, so the button is no
+longer needed for that.
 **Both buttons are removed from the Web.** Codex `recover` (`can_recover`)
 stays because it is a separate failure path.
 

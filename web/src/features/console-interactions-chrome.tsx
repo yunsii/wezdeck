@@ -23,6 +23,7 @@ import { RepoLinksButton, RepoLinksSheet } from './repo-links'
 import type { RepoLinksTarget } from './repo-links'
 import type { RepoLinksReply } from './repo-links-model'
 import { RepoSectionHeader } from './repo-section-header'
+import { SessionTitleHistorySection } from './session-title-history'
 
 const TOASTS: Array<{ id: string; label: string; show: () => void }> = [
   { id: 'plain', label: '普通', show: () => toast('已复制引用') },
@@ -275,6 +276,29 @@ export function chromeSections(): Array<Omit<Section, 'group'>> {
         en: 'Tab to the header, Enter opens',
       },
       demo: <RepoCapacityDemo />,
+    },
+    {
+      id: 'restore-auto-title',
+      tags: ['common'],
+      title: { zh: '恢复自动标题', en: 'Restore auto title' },
+      source: {
+        zh: '会话信息 › 任务轨迹：当前标题是手动名（Claude /rename、/clear 继承来的名字或网页改名）时出现；点了调 session.autotitle.update unlock，宿主记下交还的名字（released）并立刻重新生成一次',
+        en: 'Session info › Task history: shown while the title is a manual name (Claude /rename, one inherited across /clear, or a web rename); it calls session.autotitle.update unlock, the host records the released name and regenerates at once',
+      },
+      keys: {
+        zh: 'Tab 聚焦按钮，Enter 恢复',
+        en: 'Tab to the button, Enter restores',
+      },
+      demo: (
+        <SessionTitleHistorySection
+          sessionId="sample"
+          manual
+          sample
+          history={[
+            { title: '组织管理', at: Date.now() - 3_600_000, source: 'manual' },
+          ]}
+        />
+      ),
     },
     {
       id: 'git-status',

@@ -1,14 +1,18 @@
 // 会话任务轨迹: chronological history of title changes recorded by the host's
 // background auto-titler and manual /rename, shown newest-first in SessionInfo
-// and expandable in 我的 › 自动标题.
+// and expandable in 我的 › 自动标题. A manual name (Claude /rename, one
+// inherited across /clear, or a web rename) offers 恢复自动标题 here.
 import { useLingui } from '@lingui/react/macro'
-import { ChevronDown, ChevronUp } from 'lucide-react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { ChevronDown, ChevronUp, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
 import { Button } from '#/components/ui/button'
 import { SectionHeading } from '#/components/ui/section-heading'
 import { copyText } from '#/lib/clipboard'
+import { trace } from '#/lib/client-trace'
+import { hostWrite } from '#/lib/runtime-client'
 import type { TitleHistoryItem } from './console-sessions'
 
 const PROVIDER_LABELS: Record<string, string> = {
@@ -160,20 +164,89 @@ export function TitleHistoryTimeline({
   )
 }
 
-export function SessionTitleHistorySection({
-  history,
+/** Hands a manual name back to the host's auto-titler, which regenerates now. */
+export function RestoreAutoTitle({
+  sessionId,
+  sample = false,
 }: {
-  history?: Array<TitleHistoryItem>
+  sessionId: string
+  /** 交互调试: no host write */
+  sample?: boolean
 }) {
   const { t } = useLingui()
-  if (!history || history.length === 0) return null
-  const count = history.length
+  const client = useQueryClient()
+  const restore = useMutation({
+    mutationFn: async () => {
+      trace('session-title', { action: 'restore-auto', sample })
+      if (sample) return
+      await hostWrite('session.autotitle.update', {
+        op: 'unlock',
+        session_id: sessionId,
+      })
+    },
+    onSuccess: () => {
+      toast(t`Auto-titling restored; generating a title…`)
+      void client.invalidateQueries({ queryKey: ['remote'] })
+      // the new title lands after one CLI call (a few seconds)
+      window.setTimeout(() => {
+        void client.invalidateQueries({ queryKey: ['remote'] })
+      }, 6_000)
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : String(err))
+    },
+  })
+  return (
+    <div
+      data-testid="restore-auto-title"
+      className="flex items-center gap-3 rounded-card bg-brand-surface px-3 py-2.5"
+    >
+      <p className="min-w-0 flex-1 text-meta text-brand-label">
+        {t`This title was set by hand, so auto-titling leaves it alone.`}
+      </p>
+      <Button
+        type="button"
+        variant="link"
+        size="none"
+        data-testid="restore-auto-title-button"
+        disabled={restore.isPending}
+        onClick={() => restore.mutate()}
+        className="inline-flex min-h-8 shrink-0 items-center gap-1 text-meta disabled:opacity-50"
+      >
+        <Sparkles size={14} aria-hidden />
+        {t`Restore auto title`}
+      </Button>
+    </div>
+  )
+}
+
+export function SessionTitleHistorySection({
+  history,
+  sessionId,
+  manual = false,
+  sample = false,
+}: {
+  history?: Array<TitleHistoryItem>
+  sessionId?: string
+  /** the current title is a manual name (meta `title_source`) */
+  manual?: boolean
+  sample?: boolean
+}) {
+  const { t } = useLingui()
+  const count = history?.length ?? 0
+  const restore = manual && sessionId
+  if (count === 0 && !restore) return null
   return (
     <section className="grid gap-1">
       <SectionHeading className="bg-brand-deck">
         {t`Task history (${count})`}
       </SectionHeading>
-      <TitleHistoryTimeline history={history} defaultLimit={4} />
+      {restore ? (
+        <RestoreAutoTitle sessionId={sessionId} sample={sample} />
+      ) : null}
+      {history && count > 0 ? (
+        <TitleHistoryTimeline history={history} defaultLimit={4} />
+      ) : null}
     </section>
   )
 }

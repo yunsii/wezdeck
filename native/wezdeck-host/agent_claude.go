@@ -19,34 +19,45 @@ import (
 // lastClaudeAITitle: the session's display title. A /rename (`custom-title`,
 // re-appended every turn) wins over the generated `ai-title`; Claude stops
 // generating ai-title once a custom title exists, so reading ai-title alone
-// left such sessions untitled. Unlike Claude, the web drops a custom title
-// inherited across /clear (/new): Claude writes it as the new transcript's
-// first line, and on a page that shows titles a previous conversation's name
-// misleads — the card falls back to the worktree / cwd basename until the
-// session is renamed to something else (the terminal keeps the old name).
+// left such sessions untitled. A custom title inherited across /clear (/new),
+// which Claude writes as the new transcript's first line, is still the user's
+// manual name: it holds, and auto-titling stays off, until the user hands it
+// back with 恢复自动标题 (autoTitleEntry.Released) or renames again.
 func lastClaudeAITitle(path string) string {
-	title, _ := readClaudeTitle(path)
-	return title
-}
-
-// claudeCustomTitle returns a session's explicit /rename title (excluding one
-// inherited across /clear on line 1), or "" if the session was never manually renamed.
-func claudeCustomTitle(path string) string {
-	if title, manual := readClaudeTitle(path); manual {
-		return title
+	custom, ai := scanClaudeTitles(path)
+	if custom != "" {
+		return custom
 	}
-	return ""
+	return ai
 }
 
-func readClaudeTitle(path string) (title string, manual bool) {
+// claudeAITitle: the newest generated ai-title only, ignoring custom titles
+// (a released manual name must not come back as the native title).
+func claudeAITitle(path string) string {
+	_, ai := scanClaudeTitles(path)
+	return ai
+}
+
+// claudeCustomTitle returns a session's manual /rename title (including one
+// inherited across /clear), or "" if the session was never manually renamed.
+// Callers outside this file go through manualSessionTitle, which honours a
+// title the user released back to auto-titling.
+func claudeCustomTitle(path string) string {
+	custom, _ := scanClaudeTitles(path)
+	return custom
+}
+
+// scanClaudeTitles reads the transcript tail for the newest custom-title and
+// the newest ai-title.
+func scanClaudeTitles(path string) (custom, ai string) {
 	f, err := os.Open(path)
 	if err != nil {
-		return "", false
+		return "", ""
 	}
 	defer f.Close()
 	info, err := f.Stat()
 	if err != nil {
-		return "", false
+		return "", ""
 	}
 	const window = 512 << 10
 	start := info.Size() - window
@@ -54,11 +65,11 @@ func readClaudeTitle(path string) (title string, manual bool) {
 		start = 0
 	}
 	if _, err := f.Seek(start, io.SeekStart); err != nil {
-		return "", false
+		return "", ""
 	}
 	data, err := io.ReadAll(f)
 	if err != nil {
-		return "", false
+		return "", ""
 	}
 	text := string(data)
 	if start > 0 {
@@ -67,8 +78,6 @@ func readClaudeTitle(path string) (title string, manual bool) {
 		}
 	}
 	lines := strings.Split(text, "\n")
-	inherited := inheritedClaudeTitle(f)
-	aiTitle := ""
 	for i := len(lines) - 1; i >= 0; i-- {
 		line := strings.TrimSpace(lines[i])
 		if line == "" || !strings.Contains(line, "-title\"") {
@@ -82,37 +91,17 @@ func readClaudeTitle(path string) (title string, manual bool) {
 		if json.Unmarshal([]byte(line), &row) != nil {
 			continue
 		}
-		if row.Type == "custom-title" && row.CustomTitle != "" {
-			if row.CustomTitle == inherited {
-				continue
-			}
-			return row.CustomTitle, true
+		if row.Type == "custom-title" && row.CustomTitle != "" && custom == "" {
+			custom = row.CustomTitle
 		}
-		if row.Type == "ai-title" && row.AITitle != "" && aiTitle == "" {
-			aiTitle = row.AITitle
+		if row.Type == "ai-title" && row.AITitle != "" && ai == "" {
+			ai = row.AITitle
+		}
+		if custom != "" && ai != "" {
+			break
 		}
 	}
-	return aiTitle, false
-}
-
-// inheritedClaudeTitle: the custom title carried in from the previous
-// conversation by /clear — the transcript's first line when it is a
-// custom-title row (a session renamed later never starts with one).
-func inheritedClaudeTitle(f *os.File) string {
-	head := make([]byte, 64<<10)
-	n, _ := f.ReadAt(head, 0)
-	line := head[:n]
-	if i := strings.IndexByte(string(line), '\n'); i >= 0 {
-		line = line[:i]
-	}
-	var row struct {
-		Type        string `json:"type"`
-		CustomTitle string `json:"customTitle"`
-	}
-	if json.Unmarshal(line, &row) != nil || row.Type != "custom-title" {
-		return ""
-	}
-	return row.CustomTitle
+	return custom, ai
 }
 
 // pastedTag: Claude Code wraps a multi-line paste — every phone message with

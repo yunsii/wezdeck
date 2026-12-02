@@ -357,7 +357,11 @@ export function SessionInfo({
             onSelect={onClose}
           />
 
-          <SessionTitleHistorySection history={data.title_history} />
+          <SessionTitleHistorySection
+            history={data.title_history}
+            sessionId={data.id}
+            manual={metaValue(data, 'title_source') === 'manual'}
+          />
 
           {usageRows.length ? (
             <section className="grid gap-1">

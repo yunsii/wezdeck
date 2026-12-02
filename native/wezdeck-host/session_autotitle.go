@@ -17,8 +17,6 @@ package main
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -63,14 +61,21 @@ type autoTitleHistoryItem struct {
 }
 
 type autoTitleEntry struct {
-	Title      string                 `json:"title"`
-	Agent      string                 `json:"agent,omitempty"`
-	UpdatedAt  int64                  `json:"updated_at"` // unix ms
-	UserTurns  int                    `json:"user_turns"` // substantive user turns seen when generated
-	LastDigest string                 `json:"last_digest,omitempty"`
-	Locked     bool                   `json:"locked,omitempty"` // explicit manual /rename
-	Provider   string                 `json:"provider,omitempty"`
-	History    []autoTitleHistoryItem `json:"history,omitempty"`
+	Title      string `json:"title"`
+	Agent      string `json:"agent,omitempty"`
+	UpdatedAt  int64  `json:"updated_at"` // unix ms
+	UserTurns  int    `json:"user_turns"` // substantive user turns seen when generated
+	LastDigest string `json:"last_digest,omitempty"`
+	Locked     bool   `json:"locked,omitempty"` // explicit manual /rename
+	// Released: the Claude custom title the user handed back to auto-titling
+	// (会话信息 › 恢复自动标题). The transcript keeps re-appending it, so while it
+	// is still the newest custom title it no longer counts as manual.
+	Released string `json:"released,omitempty"`
+	// Pending: a topic shift proposed once; applied only when the next
+	// evaluation proposes a shift again (one-off sub-steps do not rename).
+	Pending  string                 `json:"pending,omitempty"`
+	Provider string                 `json:"provider,omitempty"`
+	History  []autoTitleHistoryItem `json:"history,omitempty"`
 }
 
 type autoTitleFile struct {
@@ -293,6 +298,11 @@ func saveAutoTitleEntryWithAction(sessionID string, entry autoTitleEntry, action
 	if hasExisting && existing.Locked && !entry.Locked {
 		return nil
 	}
+	// An automatic update keeps the released manual name; a new manual
+	// rename (Locked) starts over.
+	if !entry.Locked && entry.Released == "" {
+		entry.Released = existing.Released
+	}
 	history := seedHistoryFromEntry(existing)
 	if action == autoTitleUnchanged {
 		if len(history) == 0 && strings.TrimSpace(entry.Title) != "" {
@@ -326,7 +336,7 @@ func saveAutoTitleEntryWithAction(sessionID string, entry autoTitleEntry, action
 
 	cutoff := time.Now().Add(-autoTitlePruneAfter).UnixMilli()
 	for id, e := range entries {
-		if id != sessionID && !e.Locked && e.UpdatedAt > 0 && e.UpdatedAt < cutoff {
+		if id != sessionID && !e.Locked && e.Released == "" && e.UpdatedAt > 0 && e.UpdatedAt < cutoff {
 			delete(entries, id)
 		}
 	}
@@ -381,16 +391,36 @@ func lockSessionTitle(sessionID, agent, title string) {
 	})
 }
 
+// manualSessionTitle: the session's manual name — Claude's custom title (a
+// /rename, or one inherited across /clear) unless the user released it, else a
+// locked web rename. "" when the title is left to auto-titling.
+func manualSessionTitle(sessionID, path, agent string) string {
+	var rec autoTitleEntry
+	if sessionID != "" {
+		if entries := loadAutoTitles(); entries != nil {
+			rec = entries[sessionID]
+		}
+	}
+	if agent == "claude" && path != "" {
+		if custom := claudeCustomTitle(path); custom != "" &&
+			normalizeTitleForCompare(custom) != normalizeTitleForCompare(rec.Released) {
+			return custom
+		}
+	}
+	if rec.Locked && strings.TrimSpace(rec.Title) != "" {
+		return rec.Title
+	}
+	return ""
+}
+
 // resolveSessionTitle applies the unified title precedence:
 // 1. Claude manual `/rename` (non-inherited custom-title)
 // 2. Locked manual rename in session-titles.json (web `/rename` for any agent)
 // 3. Background auto-generated title in session-titles.json
 // 4. Agent native title (Claude ai-title, Grok summary, Codex index, Agy first turn)
 func resolveSessionTitle(sessionID, path, agent string) string {
-	if agent == "claude" && path != "" {
-		if manual := claudeCustomTitle(path); manual != "" {
-			return manual
-		}
+	if manual := manualSessionTitle(sessionID, path, agent); manual != "" {
+		return manual
 	}
 	if sessionID != "" {
 		if entries := loadAutoTitles(); entries != nil {
@@ -399,110 +429,11 @@ func resolveSessionTitle(sessionID, path, agent string) string {
 			}
 		}
 	}
+	if agent == "claude" {
+		// a released custom title must not come back through the native read
+		return claudeAITitle(path)
+	}
 	return readSessionTitle(path, agent)
-}
-
-var trivialAckWords = map[string]bool{
-	"ok": true, "okay": true, "yes": true, "y": true, "no": true, "n": true,
-	"go": true, "do it": true, "continue": true, "fix": true, "fix it": true,
-	"ship": true, "ship it": true, "lgtm": true, "done": true, "thanks": true,
-	"thx": true, "ty": true, "proceed": true, "sure": true, "yep": true,
-	"可以": true, "好": true, "好的": true, "嗯": true, "行": true, "继续": true,
-	"修复": true, "修吧": true, "改吧": true, "上线": true, "发布": true, "落地": true,
-	"继续优化": true, "提交": true, "收到": true, "明白": true, "确认": true, "对": true,
-	"是的": true, "没错": true, "同意": true, "开始": true, "开始吧": true, "弄吧": true,
-}
-
-func isSubstantivePrompt(text string) bool {
-	s := strings.TrimSpace(text)
-	if s == "" || strings.HasPrefix(s, "<") || strings.HasPrefix(s, "/") {
-		return false
-	}
-	norm := strings.ToLower(strings.TrimRight(s, "。！!？?.，,~ "))
-	if norm == "" || trivialAckWords[norm] {
-		return false
-	}
-	return len([]rune(norm)) >= 4
-}
-
-type autoTitleContext struct {
-	promptText       string
-	substantiveUsers int
-	digest           string
-}
-
-func buildAutoTitleContext(e attentionEntry, path, agent, currentTitle string) autoTitleContext {
-	t, err := loadTranscript(path, agent)
-	if err != nil || t == nil || len(t.messages) == 0 {
-		return autoTitleContext{}
-	}
-	var allUsers []string
-	substantive := 0
-	lastAssistant := ""
-	for _, m := range t.messages {
-		switch m.Role {
-		case "user":
-			s := strings.TrimSpace(m.Text)
-			if s == "" || strings.HasPrefix(s, "<") {
-				continue
-			}
-			allUsers = append(allUsers, s)
-			if isSubstantivePrompt(s) {
-				substantive++
-			}
-		case "assistant":
-			if s := strings.TrimSpace(m.Text); s != "" {
-				lastAssistant = s
-			}
-		}
-	}
-	if substantive == 0 {
-		return autoTitleContext{}
-	}
-
-	// Keep the last 5 user turns (preferring recent context so pivots dominate).
-	const maxUsers = 5
-	recentUsers := allUsers
-	if len(recentUsers) > maxUsers {
-		recentUsers = recentUsers[len(recentUsers)-maxUsers:]
-	}
-
-	var b strings.Builder
-	if currentTitle != "" {
-		fmt.Fprintf(&b, "Current title: %s\n", clip(currentTitle, 80))
-	} else {
-		b.WriteString("Current title: (none)\n")
-	}
-	if e.WindowName != "" && e.GitBranch != "" {
-		fmt.Fprintf(&b, "Workspace: %s (%s)\n", e.WindowName, e.GitBranch)
-	} else if e.GitBranch != "" {
-		fmt.Fprintf(&b, "Branch: %s\n", e.GitBranch)
-	} else if e.WindowName != "" {
-		fmt.Fprintf(&b, "Window: %s\n", e.WindowName)
-	}
-	b.WriteString("\nRecent user messages (oldest to newest):\n")
-	for i, u := range recentUsers {
-		fmt.Fprintf(&b, "%d. %s\n", i+1, clip(strings.ReplaceAll(u, "\n", " "), 220))
-	}
-	if lastAssistant != "" {
-		fmt.Fprintf(&b, "\nLatest assistant reply:\n%s\n", clip(strings.ReplaceAll(lastAssistant, "\n", " "), 300))
-	}
-
-	// Digest tracks substantive count + recent window so identical state never re-runs.
-	h := sha256.New()
-	fmt.Fprintf(h, "u=%d\n", substantive)
-	for _, u := range recentUsers {
-		h.Write([]byte(clip(u, 220)))
-		h.Write([]byte{'\n'})
-	}
-	h.Write([]byte(clip(lastAssistant, 300)))
-	digest := hex.EncodeToString(h.Sum(nil))[:16]
-
-	return autoTitleContext{
-		promptText:       b.String(),
-		substantiveUsers: substantive,
-		digest:           digest,
-	}
 }
 
 func shouldAutoTitle(e attentionEntry, prev autoTitleEntry, hasPrev bool, ctx autoTitleContext, now time.Time) (string, bool) {
@@ -548,7 +479,7 @@ func resolveSessionTitleHistory(sessionID, path, agent string) []autoTitleHistor
 		}
 	}
 	if agent == "claude" && path != "" {
-		if manual := claudeCustomTitle(path); manual != "" {
+		if manual := manualSessionTitle(sessionID, path, agent); manual != "" {
 			if len(hist) == 0 || normalizeTitleForCompare(hist[len(hist)-1].Title) != normalizeTitleForCompare(manual) {
 				hist = appendTitleHistory(hist, autoTitleHistoryItem{
 					Title:  manual,
@@ -739,19 +670,16 @@ func (a *autoTitler) sweep(ctx context.Context, entries map[string]attentionEntr
 		if path == "" || agent == "" {
 			continue
 		}
-		// Never override Claude's manual /rename.
-		if agent == "claude" && claudeCustomTitle(path) != "" {
+		// Never override a manual name (Claude /rename, inherited or web lock).
+		if manualSessionTitle(id, path, agent) != "" {
 			continue
 		}
 		prev, hasPrev := saved[id]
-		if hasPrev && prev.Locked {
-			continue
-		}
 		currentTitle := prev.Title
-		if currentTitle == "" {
+		if currentTitle == "" && agent != "claude" {
 			currentTitle = readSessionTitle(path, agent)
 		}
-		tctx := buildAutoTitleContext(e, path, agent, currentTitle)
+		tctx := buildAutoTitleContext(e, path, agent, currentTitle, prev.History)
 		trigger, ok := shouldAutoTitle(e, prev, hasPrev, tctx, now)
 		if !ok {
 			continue
@@ -824,6 +752,25 @@ func (a *autoTitler) runCandidate(parent context.Context, c autoTitleCandidate) 
 		}, autoTitleUnchanged)
 		relayLogf("session_title_auto", "session_id=%s agent=%s provider=%s trigger=%s outcome=unchanged latency_ms=%d",
 			c.id, c.agent, provider, c.trigger, elapsed)
+		return
+	}
+
+	// Hysteresis: a topic shift away from an existing title must be proposed
+	// by two evaluations in a row; one sub-step (verify, ship, a reply to a
+	// colleague) no longer renames a long session. First titles and a manual
+	// refresh apply at once.
+	if action == autoTitleShift && c.trigger == "topic_shift" && c.prev.Title != "" && c.prev.Pending == "" {
+		_ = saveAutoTitleEntryWithAction(c.id, autoTitleEntry{
+			Title:      c.prev.Title,
+			Agent:      c.agent,
+			UpdatedAt:  c.prev.UpdatedAt,
+			UserTurns:  c.ctx.substantiveUsers,
+			LastDigest: c.ctx.digest,
+			Provider:   c.prev.Provider,
+			Pending:    title,
+		}, autoTitleUnchanged)
+		relayLogf("session_title_auto", "session_id=%s agent=%s provider=%s trigger=%s outcome=pending len=%d latency_ms=%d",
+			c.id, c.agent, provider, c.trigger, len([]rune(title)), elapsed)
 		return
 	}
 

@@ -14,6 +14,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"time"
 )
 
 type autoTitleConfig struct {
@@ -234,7 +235,7 @@ func resolveEffectiveAutoTitleProvider(cfgProvider string, providers []autoTitle
 // surfaced in 会话信息 (remote_meta.go) so users can see whether a title is
 // automatic (and which CLI wrote it), manually locked, or native.
 func resolveSessionTitleSource(sessionID, path, agent string) string {
-	if agent == "claude" && path != "" && claudeCustomTitle(path) != "" {
+	if manualSessionTitle(sessionID, path, agent) != "" {
 		return "manual"
 	}
 	if sessionID != "" {
@@ -278,17 +279,13 @@ func autoTitleStatus() (any, error) {
 		locked := false
 		var updatedAt int64
 		userTurns := 0
-		if agent == "claude" && path != "" && claudeCustomTitle(path) != "" {
+		if manualSessionTitle(id, path, agent) != "" {
 			source = "locked"
 			locked = true
+			updatedAt = rec.UpdatedAt
 		} else if hasRec && rec.Title != "" {
-			if rec.Locked {
-				source = "locked"
-				locked = true
-			} else {
-				source = "auto"
-				provider = rec.Provider
-			}
+			source = "auto"
+			provider = rec.Provider
 			updatedAt = rec.UpdatedAt
 			userTurns = rec.UserTurns
 		}
@@ -356,28 +353,43 @@ func autoTitleStatus() (any, error) {
 	}, nil
 }
 
+// unlockSessionTitle hands a manual name back to auto-titling (会话信息 ›
+// 恢复自动标题, 我的 › 自动标题): drops a web lock and records the Claude custom
+// title the transcript keeps re-appending as Released, so it stops counting as
+// manual. Works without a stored entry (a name inherited across /clear).
 func unlockSessionTitle(sessionID string) error {
 	path := autoTitleStorePath()
 	if path == "" || sessionID == "" {
 		return nil
 	}
+	released := ""
+	if tpath, agent := findTranscript(sessionID); agent == "claude" && tpath != "" {
+		released = claudeCustomTitle(tpath)
+	}
 	autoTitleCache.mu.Lock()
 	defer autoTitleCache.mu.Unlock()
-	data, err := os.ReadFile(path)
-	if err != nil {
-		return nil
-	}
-	var doc autoTitleFile
-	if json.Unmarshal(data, &doc) != nil || doc.Entries == nil {
-		return nil
+	doc := autoTitleFile{Version: 1, Entries: map[string]autoTitleEntry{}}
+	if data, err := os.ReadFile(path); err == nil {
+		var cur autoTitleFile
+		if json.Unmarshal(data, &cur) == nil && cur.Entries != nil {
+			doc = cur
+		}
 	}
 	rec, ok := doc.Entries[sessionID]
-	if !ok {
+	if !ok && released == "" {
 		return nil
 	}
 	rec.Locked = false
 	rec.LastDigest = ""
+	rec.Pending = ""
+	rec.Released = released
+	if rec.UpdatedAt == 0 {
+		rec.UpdatedAt = time.Now().UnixMilli()
+	}
 	doc.Entries[sessionID] = rec
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
 	body, err := json.MarshalIndent(doc, "", "  ")
 	if err != nil {
 		return err
@@ -406,6 +418,40 @@ func unlockSessionTitle(sessionID string) error {
 		autoTitleCache.info = info
 		autoTitleCache.entries = cloneAutoTitles(doc.Entries)
 	}
+	return nil
+}
+
+// queueSessionAutoTitle runs one auto-title evaluation for a live session now.
+func queueSessionAutoTitle(sessionID string) error {
+	entries, err := liveSessions()
+	if err != nil {
+		return err
+	}
+	e, ok := entries[sessionID]
+	if !ok {
+		return errors.New("session is not active")
+	}
+	path, agent := findTranscript(sessionID)
+	if path == "" || agent == "" {
+		return errors.New("session has no transcript yet")
+	}
+	if manualSessionTitle(sessionID, path, agent) != "" {
+		return errors.New("session title is manual; restore auto-titling first")
+	}
+	prev, hasPrev := loadAutoTitles()[sessionID]
+	currentTitle := prev.Title
+	if currentTitle == "" && agent != "claude" {
+		currentTitle = readSessionTitle(path, agent)
+	}
+	tctx := buildAutoTitleContext(e, path, agent, currentTitle, prev.History)
+	if tctx.substantiveUsers == 0 {
+		return errors.New("session has no substantive user message yet")
+	}
+	go getActiveTitler().runCandidate(context.Background(), autoTitleCandidate{
+		id: sessionID, entry: e, path: path, agent: agent,
+		currentTitle: currentTitle, prev: prev, hasPrev: hasPrev,
+		ctx: tctx, trigger: "manual",
+	})
 	return nil
 }
 
@@ -453,7 +499,10 @@ func updateAutoTitle(args json.RawMessage) (any, error) {
 		if err := unlockSessionTitle(req.SessionID); err != nil {
 			return nil, err
 		}
-		relayLogf("session_title_auto", "session_id=%s outcome=unlocked", req.SessionID)
+		// regenerate now rather than on the next sweep; an archived session
+		// simply keeps its last title
+		queued := queueSessionAutoTitle(req.SessionID) == nil
+		relayLogf("session_title_auto", "session_id=%s outcome=unlocked queued=%t", req.SessionID, queued)
 		return autoTitleStatus()
 
 	case "refresh":
@@ -462,39 +511,9 @@ func updateAutoTitle(args json.RawMessage) (any, error) {
 			if !sessionIDPattern.MatchString(req.SessionID) {
 				return nil, errors.New("invalid session_id")
 			}
-			entries, err := liveSessions()
-			if err != nil {
+			if err := queueSessionAutoTitle(req.SessionID); err != nil {
 				return nil, err
 			}
-			e, ok := entries[req.SessionID]
-			if !ok {
-				return nil, errors.New("session is not active")
-			}
-			path, agent := findTranscript(req.SessionID)
-			if path == "" || agent == "" {
-				return nil, errors.New("session has no transcript yet")
-			}
-			if agent == "claude" && claudeCustomTitle(path) != "" {
-				return nil, errors.New("session has a manual /rename title")
-			}
-			saved := loadAutoTitles()
-			prev, hasPrev := saved[req.SessionID]
-			if hasPrev && prev.Locked {
-				return nil, errors.New("session title is locked; unlock it first")
-			}
-			currentTitle := prev.Title
-			if currentTitle == "" {
-				currentTitle = readSessionTitle(path, agent)
-			}
-			tctx := buildAutoTitleContext(e, path, agent, currentTitle)
-			if tctx.substantiveUsers == 0 {
-				return nil, errors.New("session has no substantive user message yet")
-			}
-			go titler.runCandidate(context.Background(), autoTitleCandidate{
-				id: req.SessionID, entry: e, path: path, agent: agent,
-				currentTitle: currentTitle, prev: prev, hasPrev: hasPrev,
-				ctx: tctx, trigger: "manual",
-			})
 			return map[string]any{"ok": true, "queued": 1}, nil
 		}
 		go func() {

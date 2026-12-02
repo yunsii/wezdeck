@@ -80,6 +80,8 @@ One line per topic: the trigger words, then the doc. Details live in the doc.
   [`docs/remote-access.md`](docs/remote-access.md); what it sees and does in
   sessions, repo to-dos → [`docs/remote-sessions.md`](docs/remote-sessions.md);
   agent lifecycle acceptance → [`docs/session-lifecycle-testing.md`](docs/session-lifecycle-testing.md).
+- Session titles (auto-titling, manual names, 恢复自动标题, `session_title_auto`) →
+  [`docs/session-titles.md`](docs/session-titles.md).
 - Laggy Pad / phone remote control (link → office → router → host; OPPO 互联
   is a contrib plugin, `contrib/plugins/oppo-remote`, its own `docs/oppo.md`) → [`docs/remote-input-stickiness.md`](docs/remote-input-stickiness.md).
 - Browsers (slot / backend / everyday, debug Chrome, `Alt+b`, profiles,
