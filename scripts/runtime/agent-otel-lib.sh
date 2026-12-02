@@ -10,6 +10,13 @@
 #   3. The caller has not already set OTEL_EXPORTER_OTLP_ENDPOINT (or
 #      OTEL_EXPORTER_OTLP_LOGS_ENDPOINT).
 #
+# When the collector is not listening yet but its systemd unit is starting
+# (WSL / user-manager boot restores tmux sessions alongside it), the launcher
+# waits up to WEZDECK_OTEL_WAIT_MS (default 3000) for the port. Every decision
+# is logged once per launch (category primary_pane, message "agent otel
+# injection", outcome=injected|skipped + reason) so a session silently running
+# on the transcript fallback is visible in the runtime log.
+#
 # Privacy: never enables prompt/body logging; only timing + token counters.
 
 WEZDECK_OTEL_DEFAULT_PORT=43180
@@ -23,6 +30,10 @@ wezdeck_otel_port() {
   printf '%s\n' "$WEZDECK_OTEL_DEFAULT_PORT"
 }
 
+wezdeck_otel_status_file() {
+  printf '%s\n' "${WEZDECK_TOKEN_RATE_STATUS:-${XDG_STATE_HOME:-$HOME/.local/state}/wezterm-runtime/state/agent-token-rate/status.json}"
+}
+
 # Fast (<1 ms) check whether this user's loopback collector is installed and in
 # TCP LISTEN state (0A) on 127.0.0.1:$port. Requiring the user's status.json
 # keeps isolated test HOMEs from picking up a live host daemon.
@@ -31,8 +42,7 @@ wezdeck_otel_collector_listening() {
   if [[ "${WEZDECK_OTEL_FORCE:-0}" == "1" ]]; then
     return 0
   fi
-  local status_file="${WEZDECK_TOKEN_RATE_STATUS:-${XDG_STATE_HOME:-$HOME/.local/state}/wezterm-runtime/state/agent-token-rate/status.json}"
-  [[ -f "$status_file" ]] || return 1
+  [[ -f "$(wezdeck_otel_status_file)" ]] || return 1
   local hex_port
   hex_port="$(printf '%04X' "$port")"
   # 0100007F = 127.0.0.1 in little-endian hex; state 0A = TCP_LISTEN.
@@ -44,6 +54,40 @@ wezdeck_otel_collector_listening() {
     return 1
   fi
   return 1
+}
+
+# True when the collector's user unit is coming up: active (forked but maybe
+# not bound yet) or activating (start / auto-restart). Only called on the
+# not-listening path, so the systemctl subprocess never runs in steady state.
+wezdeck_otel_collector_starting() {
+  [[ "${WEZDECK_OTEL_FORCE:-0}" == "1" ]] && return 1
+  # Never installed for this HOME (isolated tests): nothing to wait for.
+  [[ -f "$(wezdeck_otel_status_file)" ]] || return 1
+  command -v systemctl >/dev/null 2>&1 || return 1
+  local state
+  state="$(systemctl --user is-active wezdeck-otel.service 2>/dev/null)"
+  [[ "$state" == "active" || "$state" == "activating" || "$state" == "reloading" ]]
+}
+
+# Waits (bounded) for a starting collector. Sets WEZDECK_OTEL_WAITED_MS.
+wezdeck_otel_wait_collector() {
+  local port="$1"
+  WEZDECK_OTEL_WAITED_MS=0
+  local budget="${WEZDECK_OTEL_WAIT_MS:-3000}"
+  [[ "$budget" =~ ^[0-9]+$ ]] || budget=3000
+  (( budget > 0 )) || return 1
+  wezdeck_otel_collector_starting || return 1
+  while (( WEZDECK_OTEL_WAITED_MS < budget )); do
+    sleep 0.1
+    WEZDECK_OTEL_WAITED_MS=$(( WEZDECK_OTEL_WAITED_MS + 100 ))
+    wezdeck_otel_collector_listening "$port" && return 0
+  done
+  return 1
+}
+
+wezdeck_otel_log() {
+  declare -F runtime_log_info >/dev/null 2>&1 || return 0
+  runtime_log_info primary_pane "agent otel injection" "$@" || true
 }
 
 wezdeck_otel_append_resource_attr() {
@@ -63,24 +107,37 @@ wezdeck_otel_configure_agent() {
   local profile="$1"
   WEZDECK_OTEL_CODEX_ARGS=()
 
+  case "$profile" in
+    claude|claude-sub2api|claude-kimi|codex|grok) ;;
+    *) return 0 ;;
+  esac
+
   if [[ "${WEZDECK_OTEL_ENABLED:-1}" == "0" ]]; then
+    wezdeck_otel_log "profile=$profile" "outcome=skipped" "reason=disabled"
+    return 0
+  fi
+  if [[ -n "${OTEL_EXPORTER_OTLP_ENDPOINT:-}" || -n "${OTEL_EXPORTER_OTLP_LOGS_ENDPOINT:-}" ]]; then
+    wezdeck_otel_log "profile=$profile" "outcome=skipped" "reason=endpoint_preset"
     return 0
   fi
 
   local port
   port="$(wezdeck_otel_port)"
+  WEZDECK_OTEL_WAITED_MS=0
   if ! wezdeck_otel_collector_listening "$port"; then
-    return 0
+    if ! wezdeck_otel_wait_collector "$port"; then
+      wezdeck_otel_log "profile=$profile" "outcome=skipped" "reason=collector_down" \
+        "port=$port" "waited_ms=$WEZDECK_OTEL_WAITED_MS"
+      return 0
+    fi
   fi
+  wezdeck_otel_log "profile=$profile" "outcome=injected" "port=$port" "waited_ms=$WEZDECK_OTEL_WAITED_MS"
 
   local base_url="http://127.0.0.1:${port}"
   local logs_url="${base_url}/v1/logs"
 
   case "$profile" in
     claude|claude-sub2api|claude-kimi)
-      if [[ -n "${OTEL_EXPORTER_OTLP_ENDPOINT:-}" || -n "${OTEL_EXPORTER_OTLP_LOGS_ENDPOINT:-}" ]]; then
-        return 0
-      fi
       export CLAUDE_CODE_ENABLE_TELEMETRY=1
       export OTEL_LOGS_EXPORTER=otlp
       export OTEL_EXPORTER_OTLP_LOGS_PROTOCOL=http/json
@@ -92,9 +149,6 @@ wezdeck_otel_configure_agent() {
       fi
       ;;
     grok)
-      if [[ -n "${OTEL_EXPORTER_OTLP_ENDPOINT:-}" || -n "${OTEL_EXPORTER_OTLP_LOGS_ENDPOINT:-}" ]]; then
-        return 0
-      fi
       export GROK_EXTERNAL_OTEL=1
       export OTEL_LOGS_EXPORTER=otlp
       export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
@@ -106,9 +160,6 @@ wezdeck_otel_configure_agent() {
       fi
       ;;
     codex)
-      if [[ -n "${OTEL_EXPORTER_OTLP_ENDPOINT:-}" || -n "${OTEL_EXPORTER_OTLP_LOGS_ENDPOINT:-}" ]]; then
-        return 0
-      fi
       WEZDECK_OTEL_CODEX_ARGS=(
         -c 'otel.log_user_prompt=false'
         -c "otel.exporter={otlp-http={endpoint=\"${logs_url}\",protocol=\"json\"}}"

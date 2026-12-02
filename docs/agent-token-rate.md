@@ -31,11 +31,25 @@ windows) fallback**. No network proxy or TLS interception is required.
      not already set `OTEL_EXPORTER_OTLP_*ENDPOINT`, and the local collector's
      `status.json` exists while `127.0.0.1:<port>` is `TCP_LISTEN` in
      `/proc/net/tcp` (<1 ms check; zero impact when stopped).
+   - Startup race: when the port is not listening yet but
+     `wezdeck-otel.service` is `active`/`activating`, the launcher waits up to
+     `WEZDECK_OTEL_WAIT_MS` (default 3000) for it. The unit is ordered
+     `Before=wezdeck-tmux-restore.service` so agents relaunched by the restore
+     find it bound (2026-12-02: `After=default.target` started it 12 s after
+     the restored panes, leaving them on the transcript fallback until restart).
+   - Every launch of an OTel-capable profile logs one `primary_pane` row
+     `agent otel injection` with `outcome=injected|skipped`,
+     `reason=collector_down|disabled|endpoint_preset` and `waited_ms`.
+     Re-run `scripts/dev/install-otel-collector.sh` to pick up unit changes.
 3. **Transcript fallback (Route A)**
    - [`native/wezdeck-host/turn_output.go`](../native/wezdeck-host/turn_output.go)
      computes per-LLM-step windows (excluding local tool execution time) from
      each agent's transcript so Agy and non-OTel sessions still report effective
-     `tok/s`.
+     `tok/s`. A Claude reply is written as one line per content block
+     (thinking / text / tool_use), each with the final `output_tokens`; the step
+     ends at the **last** line of that `message.id`. Ending at the first line
+     dropped the later blocks' streaming time and read ~1.7× high (2026-12-02:
+     154–175 vs OTel ~90 tok/s on the same session).
    - [`native/wezdeck-host/token_rate.go`](../native/wezdeck-host/token_rate.go)
      serves `token_rate` on the `session` RPC: OTel `status.json` first (1 s
      mtime/size cache), then `transcript.latestTranscriptRate()`.
@@ -77,7 +91,9 @@ scripts/dev/probe-agent-otel.sh --providers claude-kimi,codex,grok
 ## Web Console Surface
 
 - **Working turn line** (`chat-turn.tsx`): appends smoothed effective rate
-  (`运行中… 42s · ↓ 1.8k tokens · 88.6 tok/s`) when available. A Claude API
+  (`运行中… 42s · ↓ 1.8k tokens · 88.6 tok/s`) when available; a
+  transcript-fallback rate is shown as an estimate (`~92.6 tok/s`), as is the
+  session-info Output summary. A Claude API
   error ends the web turn even if its `Stop` hook is absent, so this historical
   rate is no longer presented as current activity. The relay derives `done`
   from the newest transcript conversation event after `turn_started`, cached
@@ -90,6 +106,6 @@ scripts/dev/probe-agent-otel.sh --providers claude-kimi,codex,grok
 ## Tests
 
 - Go unit tests: `cd native/wezdeck-host && go test -run 'TestOTel|TestSessionTokenRate|TestTurnOutput|TestTranscriptStepRate'`
-- Launcher OTel wiring: `bash tests/agent-launcher/test.sh`
+- Launcher OTel wiring: `bash tests/agent-launcher/test.sh`, startup wait + injection log: `bash tests/agent-launcher/test-otel-wait.sh`
 - CLI report unit test: `bash tests/hook-units/test_token_rate_report.sh`
 - Web unit tests: `cd web && corepack pnpm test:unit tests/chat-turn.unit.test.ts`

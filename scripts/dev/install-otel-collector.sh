@@ -49,7 +49,10 @@ unit_text() {
 [Unit]
 Description=WezDeck: local loopback OTLP collector for agent token output rate (wezdeck-host otel)
 Documentation=file://$REPO_ROOT/docs/diagnostics.md
-After=default.target
+# Start ahead of the tmux restore so relaunched agents find the collector
+# listening and get OTel injected (agent-otel-lib.sh); default.target would
+# order it after the restore oneshot.
+Before=wezdeck-tmux-restore.service
 
 [Service]
 Type=simple
