@@ -20,13 +20,13 @@ export const tabWidths = (page: Page) =>
     .locator('[data-view]')
     .evaluateAll((tabs) => tabs.map((t) => t.getBoundingClientRect().width))
 
-/** the queue's rows as [section, id], top to bottom */
+/** a view's rows as [section, session id], top to bottom */
 export const queueIds = (page: Page) =>
   page
-    .locator('[data-queue] [data-queue-row]')
+    .locator('[data-testid=session-chats] li[data-section]')
     .evaluateAll((rows) =>
       rows.map((row) => [
-        row.closest('[data-queue]')?.getAttribute('data-queue'),
-        (row as HTMLElement).dataset.queueRow,
+        (row as HTMLElement).dataset.section,
+        row.querySelector<HTMLElement>('[data-session]')?.dataset.session,
       ]),
     )

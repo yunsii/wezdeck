@@ -100,3 +100,18 @@ export function SessionViewTabs({ selected }: { selected?: string }) {
     </div>
   )
 }
+
+/** a view with no rows (收件箱 / 进行中) */
+export function ViewEmpty({ view }: { view: 'inbox' | 'running' }) {
+  const { t } = useLingui()
+  return (
+    <p
+      data-testid="queue-empty"
+      className="px-4 py-12 text-center text-caption text-brand-muted"
+    >
+      {view === 'inbox'
+        ? t`Nothing needs you right now.`
+        : t`No session is running.`}
+    </p>
+  )
+}

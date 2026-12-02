@@ -37,27 +37,30 @@ describe('sectionOf', () => {
   })
 })
 
-describe('foldQueue', () => {
-  it('orders a fresh queue oldest first per section, then appends arrivals', () => {
+describe('foldQueue / queueRows', () => {
+  it('lists each section in the list order, 需要你 before 已完成', () => {
+    // list order (repository, then dragged order) — not when rows arrived
     const rows = [
-      waiting('w2', 20),
       done('d1', 5),
-      waiting('w1', 10),
+      waiting('w2', 20),
+      running('r', 3),
       failed('f', 15),
+      waiting('w1', 10),
     ]
     let held = foldQueue([], rows)
-    const ids = (sections: Array<'problem' | 'done' | 'running'>) =>
-      queueRows(held, rows, sections).map((item) => item.row.id)
-    expect(ids(['problem', 'done'])).toEqual(['w1', 'f', 'w2', 'd1'])
-    // a newer arrival lands last even with an older timestamp churned in
-    const later = [...rows, waiting('w0', 1)]
+    const ids = (
+      list: Array<Row>,
+      sections: Array<'problem' | 'done' | 'running'>,
+    ) => queueRows(held, list, sections).map((item) => item.row.id)
+    expect(ids(rows, ['problem', 'done'])).toEqual(['w2', 'f', 'w1', 'd1'])
+    expect(ids(rows, ['running'])).toEqual(['r'])
+    // an arrival takes its list place, not the end
+    const later = [waiting('w0', 1), ...rows]
     held = foldQueue(held, later)
-    expect(
-      queueRows(held, later, ['problem']).map((item) => item.row.id),
-    ).toEqual(['w1', 'f', 'w2', 'w0'])
+    expect(ids(later, ['problem'])).toEqual(['w0', 'w2', 'f', 'w1'])
   })
 
-  it('keeps a handled row in place, dimmed; a section change moves it to the new end', () => {
+  it('keeps a handled row in place, dimmed; a section change re-holds it', () => {
     const before = [waiting('a', 1), waiting('b', 2), done('c', 3)]
     let held = foldQueue([], before)
     // a answered and still idle: stays, inactive
@@ -68,11 +71,11 @@ describe('foldQueue', () => {
       { row: answered[1], active: true },
     ])
     expect(queueStops(held, answered, ['problem', 'done'])).toEqual(['b', 'c'])
-    // b's turn finished: it leaves 需要你 for the end of 已完成
+    // b's turn finished: it leaves 需要你 for 已完成, in its list place
     const finished = [row('a', {}), done('b', 9), done('c', 3)]
     held = foldQueue(held, finished)
     expect(
       queueRows(held, finished, ['problem', 'done']).map((item) => item.row.id),
-    ).toEqual(['a', 'c', 'b'])
+    ).toEqual(['a', 'b', 'c'])
   })
 })

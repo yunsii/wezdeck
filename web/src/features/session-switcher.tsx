@@ -80,8 +80,8 @@ export function useSessionNav(current: string) {
   /** the next `kind` session down the list from `from` (wrapping) */
   const nextOf = (kind: JumpKind, from: string, step = 1, inclusive = false) =>
     nextAfter(listOrder, matches(kind), from, step, inclusive)
-  // Alt+J / Alt+K / Alt+L walk the views' queues (session-views), not the
-  // list: 收件箱 (需要你 then 已完成, oldest first), 已完成 alone, 进行中
+  // Alt+J / Alt+K / Alt+L walk the views' rows (session-views): 收件箱
+  // (需要你 then 已完成, each in list order), 已完成 alone, 进行中
   const queue = useHeldQueue(allSessions)
   const queueOf = (kind: JumpKind) => {
     const items = queueRows(queue, allSessions, JUMP_SECTIONS[kind])

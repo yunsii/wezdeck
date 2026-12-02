@@ -1,6 +1,6 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/session-list-reveal.tsx
-// covers: web/src/features/session-switcher.tsx web/src/features/session-view-tabs.tsx web/src/features/session-views.ts web/src/features/session-queue-list.tsx
+// covers: web/src/features/session-switcher.tsx web/src/features/session-view-tabs.tsx web/src/features/session-views.ts web/src/features/session-view-groups.ts web/src/features/session-list-item.tsx
 // covers: web/src/features/session-header.tsx web/src/features/session-list.tsx
 // covers: web/src/features/session-split.tsx web/src/features/session-order.ts
 // covers: web/src/features/console-jump-keys.ts
@@ -346,12 +346,10 @@ describe.runIf(attention)('Session keys on the phone', () => {
       'problem',
     ])
     expect(inbox[2]).toEqual(['done', 'nav-d'])
-    // each row says where it lives (the 全部 view's headings)
+    // the same repository sections as 全部 (one row renderer for all views)
     expect(
-      await page
-        .locator('[data-queue-row=nav-d] [data-testid=chat-context]')
-        .count(),
-    ).toBe(1)
+      await page.locator('section[data-repo-key] li[data-section]').count(),
+    ).toBe(3)
     // the view is remembered: a reload opens on 收件箱
     await page.reload()
     await expect
@@ -361,14 +359,13 @@ describe.runIf(attention)('Session keys on the phone', () => {
       .toBe('true')
     await tabs.locator('[data-view=running]').click()
     await expect.poll(() => queueIds(page)).toEqual([['running', 'nav-c']])
-    // the view says 进行中: the row says only where it is and what it does
-    const navC = page.locator('[data-queue-row=nav-c]')
-    expect(await navC.getByTestId('chat-preview').innerText()).toBe(
+    // the row reads as in 全部: its repository above it, state · message
+    const navC = page.locator('section[data-repo=nav-c] li[data-section]')
+    expect(await navC.getByTestId('chat-preview').innerText()).toContain(
       'prompt nav-c',
     )
-    expect(await navC.getByTestId('chat-context').innerText()).toBe('nav-c ·')
     // a row opens as in 全部; back returns to the view, last one marked
-    await page.locator('[data-queue-row=nav-c] [data-session=nav-c]').click()
+    await navC.locator('[data-session=nav-c]').click()
     await page.waitForURL('**/console/sessions/nav-c')
     await page.goBack()
     await page.waitForURL(/\/console\/sessions(\?[^/]*)?$/)
@@ -401,7 +398,7 @@ describe.runIf(attention)('Session keys on the phone', () => {
     await page.waitForURL('**/console/sessions/nav-c')
     await tabs.locator('[data-view=inbox]').click()
     await expect.poll(() => queueIds(page).then((r) => r.length)).toBe(3)
-    // Alt+j walks the inbox: 需要你 first, oldest first, then 已完成
+    // Alt+j walks the inbox: 需要你 first, then 已完成, each in list order
     const inbox = (await queueIds(page)).map(([, id]) => id)
     for (const id of inbox) {
       await page.keyboard.press('Alt+j')

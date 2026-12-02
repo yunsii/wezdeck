@@ -1,13 +1,15 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/console-interactions-avatar.tsx
 // covers: web/src/features/console-interactions-chrome.tsx
+// covers: web/src/features/console-interactions-session-rows.tsx web/src/features/session-list-item.tsx web/src/features/session-chat-row.tsx
 import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 
-describe('Agent avatar interaction demo', () => {
+// the list-row demos of 交互调试: avatar badges, then every session row state
+describe('Agent avatar and session row demos', () => {
   let browser: Browser
   beforeAll(async () => {
     browser = await chromium.launch()
@@ -65,6 +67,35 @@ describe('Agent avatar interaction demo', () => {
             (element) => element.scrollWidth - element.clientWidth,
           ),
         ).toBeLessThanOrEqual(1)
+
+        // 会话行状态: the real row in each state, inert, inside a repo section
+        await page.goto(`${base}/zh/console/me/interactions#session-row-states`)
+        const rows = page.getByTestId('session-row-states')
+        await rows.waitFor({ timeout: 8_000 })
+        const tone = (state: string) =>
+          rows
+            .locator(`[data-row-state="${state}"] [data-testid=chat-preview]`)
+            .first()
+            .getAttribute('data-tone')
+        expect(await rows.locator('[data-row-state]').count()).toBe(12)
+        expect(await tone('running')).toBe('running')
+        expect(await tone('waiting-permission')).toBe('waiting')
+        expect(await tone('done-unread')).toBe('done')
+        expect(await tone('failed')).toBe('error')
+        expect(
+          await rows
+            .locator('[data-row-state=handled] li[data-handled]')
+            .count(),
+        ).toBe(1)
+        expect(
+          await rows.locator('[data-row-state=selected] .row-selected').count(),
+        ).toBe(1)
+        expect(
+          await rows.evaluate((el) => el.scrollWidth - el.clientWidth),
+        ).toBeLessThanOrEqual(1)
+        // a sample row does not open anything
+        await rows.locator('[data-row-state=running] [data-session]').click()
+        expect(page.url()).toContain('#session-row-states')
       } finally {
         await context.close()
       }

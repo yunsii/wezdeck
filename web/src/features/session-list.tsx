@@ -28,9 +28,9 @@ import { RepoLinksSheet } from './repo-links'
 import type { RepoLinksTarget } from './repo-links'
 import { RepoSectionHeader } from './repo-section-header'
 import { SessionListSkeleton } from './session-skeleton'
-import { SessionViewTabs } from './session-view-tabs'
-import { SessionQueueList } from './session-queue-list'
-import { useSessionView } from './session-views'
+import { SessionViewTabs, ViewEmpty } from './session-view-tabs'
+import { viewGroups } from './session-view-groups'
+import { useHeldQueue, useSessionView } from './session-views'
 import { useRecentRowMark } from './session-recent'
 import {
   ReorderBar,
@@ -98,7 +98,7 @@ function useRowsDuringPendingHandoff(
   return result
 }
 
-function useChatPreviewLabels() {
+export function useChatPreviewLabels() {
   const { t } = useLingui()
   return {
     waiting: t`Waiting on you`,
@@ -110,7 +110,7 @@ function useChatPreviewLabels() {
   }
 }
 
-function useChatTimeLabel() {
+export function useChatTimeLabel() {
   const { t } = useLingui()
   const { locale } = useLocale()
   return (ms?: number) => {
@@ -333,13 +333,17 @@ export function SessionList({
     chatPreview(chat.focus, previewLabels)
 
   const painted = paintChatGroups(groups)
+  // 收件箱 / 进行中 filter the same sections and rows (session-view-groups)
+  const held = useHeldQueue(rowsWithDrafts)
+  const shown = viewGroups(painted, held, view)
   useOpenRecentOnSpace(
-    painted.flatMap((repo) => repo.chats.map((chat) => chat.focus.id)),
+    shown.flatMap((repo) => repo.chats.map((chat) => chat.focus.id)),
   )
 
-  useSessionListTrace(painted, selected)
-  useRecentRowMark(!split, painted)
-  useReorderKeys(painted, savedOrder)
+  useSessionListTrace(shown, selected)
+  useRecentRowMark(!split, shown)
+  // order is the 全部 map's: a view sorts by state, so it does not drag
+  useReorderKeys(view === 'all' ? painted : [], savedOrder)
 
   const visibleCreating = creatingJobs
 
@@ -373,29 +377,22 @@ export function SessionList({
               : t`No agent sessions are running.`}
           </p>
         )
-      ) : view !== 'all' ? (
-        <SessionQueueList
-          view={view}
-          rows={rowsWithDrafts}
-          shown={new Set(tagged.map((row) => row.id))}
-          selected={selected}
-          replace={replaceSession}
-          labels={previewLabels}
-          timeOf={timeOf}
-        />
+      ) : view !== 'all' && shown.length === 0 ? (
+        <ViewEmpty view={view} />
       ) : (
         <div
           aria-label={t`Agent sessions`}
           className="grid grid-cols-[minmax(0,1fr)] bg-brand-surface"
           data-testid="session-chats"
+          data-view={view}
         >
           <CreatingSessionsList
-            jobs={visibleCreating}
+            jobs={view === 'all' ? visibleCreating : []}
             selected={selected}
             replace={replaceSession}
             timeOf={timeOf}
           />
-          {painted.map((repo) => (
+          {shown.map((repo) => (
             <section
               key={repo.key}
               className="group/repo-section bg-brand-surface"
@@ -409,10 +406,14 @@ export function SessionList({
                   setLinksOpen(true)
                 }}
               />
-              {reorderRepo === repo.key ? <ReorderBar /> : null}
+              {view === 'all' && reorderRepo === repo.key ? (
+                <ReorderBar />
+              ) : null}
               <ul
                 className="chat-list"
-                {...reorderListProps(reorderRepo === repo.key)}
+                {...reorderListProps(
+                  view === 'all' && reorderRepo === repo.key,
+                )}
               >
                 {repo.chats.map((chat) => (
                   <ChatListItem
@@ -423,7 +424,9 @@ export function SessionList({
                     }
                     repo={repo}
                     chat={chat}
-                    reordering={reorderRepo === repo.key}
+                    reordering={view === 'all' && reorderRepo === repo.key}
+                    section={chat.section}
+                    dimmed={chat.handled}
                     saved={savedOrder?.[repo.key]}
                     selected={selected}
                     replace={replaceSession}
@@ -450,7 +453,7 @@ export function SessionList({
         className="bg-brand-surface [--split-pad:0.75rem]"
         headClassName="relative z-20 overflow-visible"
         foot={<SessionViewTabs selected={selected} />}
-        overlay={<SelectedRowEdgeBar selected={selected} painted={painted} />}
+        overlay={<SelectedRowEdgeBar selected={selected} painted={shown} />}
         head={
           <>
             <div className="flex min-w-0 items-center gap-2">

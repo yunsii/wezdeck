@@ -24,6 +24,7 @@ import { hostWrite } from '#/lib/runtime-client'
 import { cn } from '#/lib/utils'
 import type { ChatRepoGroup, SessionChat } from './session-chats'
 import type { SessionsReply } from './session-delete-state'
+import { currentView, setSessionView } from './session-views'
 
 const orderAction = 'session.order'
 const sessionsKey = ['remote', 'sessions']
@@ -264,7 +265,11 @@ export function ReorderMenuItem({
     <ContextMenu.Item
       className={className}
       data-testid="session-row-reorder"
-      onClick={() => setReorderRepo(repoKey)}
+      onClick={() => {
+        // order is the 全部 map's (a view sorts by state): show it there
+        if (currentView() !== 'all') setSessionView('all')
+        setReorderRepo(repoKey)
+      }}
     >
       <ArrowUpDown size={14} aria-hidden />
       {t`Reorder sessions`}

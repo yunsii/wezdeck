@@ -18,6 +18,7 @@ import {
 import { GIT, TASK_NOTES } from './console-interactions-samples'
 import { StatusFeedbackDemo } from './console-interactions-status-feedback'
 import { AgentAvatarDemo } from './console-interactions-avatar'
+import { SessionRowStatesDemo } from './console-interactions-session-rows'
 import { SkillsDemo } from './console-interactions-skills'
 import { RepoLinksButton, RepoLinksSheet } from './repo-links'
 import type { RepoLinksTarget } from './repo-links'
@@ -227,6 +228,17 @@ export function chromeSections(): Array<Omit<Section, 'group'>> {
       },
       keys: { zh: '无', en: 'None' },
       demo: <TagsDemo />,
+    },
+    {
+      id: 'session-row-states',
+      tags: ['common'],
+      title: { zh: '会话行状态', en: 'Session row states' },
+      source: {
+        zh: '会话列表三个视图（收件箱 / 进行中 / 全部）共用同一种仓库分组和会话行（ChatListItem）；这里用真实组件逐个渲染每种状态，改会话行先在这里核对',
+        en: 'The three list views (inbox / in progress / all) share one repository grouping and one row (ChatListItem); every state renders here from the real component, so a row change is checked here first',
+      },
+      keys: { zh: '无（示例行不可点）', en: 'None (sample rows are inert)' },
+      demo: <SessionRowStatesDemo />,
     },
     {
       id: 'agent-avatar',

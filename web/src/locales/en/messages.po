@@ -477,8 +477,8 @@ msgid "Agent name"
 msgstr "Agent name"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:388
-#: src/features/session-list.tsx:449
+#: src/features/session-list.tsx:384
+#: src/features/session-list.tsx:452
 msgid "Agent sessions"
 msgstr "Agent sessions"
 
@@ -747,7 +747,7 @@ msgstr "Archive “{title}”? This removes it from the session list. The conver
 #~ msgstr "Archive and remove checkouts you no longer use to free slots. The limit is set by WEZDECK_REPO_WORKTREE_LIMIT on the host."
 
 #: src/features/session-chat-group.tsx:261
-#: src/features/session-chat-row.tsx:227
+#: src/features/session-chat-row.tsx:211
 #: src/features/session-delete.tsx:218
 #: src/features/session-info.tsx:438
 msgid "Archive session"
@@ -1238,7 +1238,7 @@ msgid "Clear search"
 msgstr "Clear search"
 
 #: src/features/session-chat-group.tsx:132
-#: src/features/session-chat-row.tsx:90
+#: src/features/session-chat-row.tsx:84
 #: src/features/session-clear.tsx:148
 msgid "Clearing…"
 msgstr "Clearing…"
@@ -1646,8 +1646,8 @@ msgstr "Copy ref"
 #: src/features/me-agent-detail.tsx:401
 #: src/features/session-chat-group.tsx:123
 #: src/features/session-chat-group.tsx:229
-#: src/features/session-chat-row.tsx:81
-#: src/features/session-chat-row.tsx:201
+#: src/features/session-chat-row.tsx:75
+#: src/features/session-chat-row.tsx:185
 #: src/features/session-info-actions.tsx:121
 #: src/features/ticket-info.tsx:154
 #: src/features/ticket-keys.tsx:327
@@ -1757,7 +1757,7 @@ msgstr "Could not save session tags"
 msgid "Could not save the model"
 msgstr "Could not save the model"
 
-#: src/features/session-reorder.tsx:133
+#: src/features/session-reorder.tsx:134
 msgid "Could not save the order"
 msgstr "Could not save the order"
 
@@ -2122,8 +2122,7 @@ msgstr "done"
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:54
 #: src/features/session-list.tsx:106
-#: src/features/session-queue-list.tsx:66
-#: src/features/session-reorder.tsx:291
+#: src/features/session-reorder.tsx:296
 msgid "Done"
 msgstr "Done"
 
@@ -2136,11 +2135,11 @@ msgstr "done {when}"
 msgid "Draft"
 msgstr "Draft"
 
-#: src/features/session-reorder.tsx:283
+#: src/features/session-reorder.tsx:288
 msgid "Drag ⠿ or press ↑ / ↓ to reorder"
 msgstr "Drag ⠿ or press ↑ / ↓ to reorder"
 
-#: src/features/session-reorder.tsx:238
+#: src/features/session-reorder.tsx:239
 msgid "Drag to reorder, or ↑ / ↓"
 msgstr "Drag to reorder, or ↑ / ↓"
 
@@ -2762,7 +2761,6 @@ msgstr "Implement done"
 msgid "in progress"
 msgstr "in progress"
 
-#: src/features/session-queue-list.tsx:67
 #: src/features/session-view-tabs.tsx:40
 msgid "In progress"
 msgstr "In progress"
@@ -3244,8 +3242,8 @@ msgstr "Manual fields"
 
 #: src/features/session-chat-group.tsx:131
 #: src/features/session-chat-group.tsx:271
-#: src/features/session-chat-row.tsx:89
-#: src/features/session-chat-row.tsx:237
+#: src/features/session-chat-row.tsx:83
+#: src/features/session-chat-row.tsx:221
 #: src/features/session-clear.tsx:147
 #: src/features/session-clear.tsx:190
 msgid "Mark read"
@@ -3370,7 +3368,7 @@ msgstr "More files changed than listed here."
 msgid "Morning"
 msgstr "Morning"
 
-#: src/features/session-reorder.tsx:237
+#: src/features/session-reorder.tsx:238
 msgid "Move {title} (↑ / ↓)"
 msgstr "Move {title} (↑ / ↓)"
 
@@ -3418,8 +3416,8 @@ msgid "Needs refresh"
 msgstr "Needs refresh"
 
 #: src/features/session-queue-list.tsx:65
-msgid "Needs you"
-msgstr "Needs you"
+#~ msgid "Needs you"
+#~ msgstr "Needs you"
 
 #: src/features/ticket-diff.tsx:364
 #: src/features/ticket-header.tsx:139
@@ -3481,7 +3479,7 @@ msgstr "New session group"
 
 #: src/features/session-chat-group.tsx:252
 #: src/features/session-chat-group.tsx:451
-#: src/features/session-chat-row.tsx:218
+#: src/features/session-chat-row.tsx:202
 #: src/features/session-info.tsx:411
 #: src/features/session-new-header.tsx:35
 #: src/features/session-worktree-detail.tsx:172
@@ -3587,7 +3585,7 @@ msgstr "No activity yet"
 msgid "No Agent session in this window"
 msgstr "No Agent session in this window"
 
-#: src/features/session-list.tsx:373
+#: src/features/session-list.tsx:377
 msgid "No agent sessions are running."
 msgstr "No agent sessions are running."
 
@@ -3700,7 +3698,7 @@ msgstr "No repositories yet"
 msgid "No sent messages recorded yet."
 msgstr "No sent messages recorded yet."
 
-#: src/features/session-queue-list.tsx:85
+#: src/features/session-view-tabs.tsx:114
 msgid "No session is running."
 msgstr "No session is running."
 
@@ -3712,7 +3710,7 @@ msgstr "No session titles recorded yet."
 msgid "No sessions match that search."
 msgstr "No sessions match that search."
 
-#: src/features/session-list.tsx:372
+#: src/features/session-list.tsx:376
 msgid "No sessions with this tag."
 msgstr "No sessions with this tag."
 
@@ -3862,7 +3860,7 @@ msgstr "Nothing is waiting on you. Replies and failed runs show up here."
 msgid "Nothing matches"
 msgstr "Nothing matches"
 
-#: src/features/session-queue-list.tsx:84
+#: src/features/session-view-tabs.tsx:113
 msgid "Nothing needs you right now."
 msgstr "Nothing needs you right now."
 
@@ -4278,7 +4276,7 @@ msgid "Pin in this repository"
 msgstr "Pin in this repository"
 
 #: src/features/session-chat-group.tsx:309
-#: src/features/session-chat-row.tsx:154
+#: src/features/session-chat-row.tsx:146
 #: src/features/session-group-pin-count.tsx:19
 msgid "Pinned session"
 msgstr "Pinned session"
@@ -4667,7 +4665,7 @@ msgstr "Rename via /rename in the agent pane"
 msgid "Rename window"
 msgstr "Rename window"
 
-#: src/features/session-reorder.tsx:270
+#: src/features/session-reorder.tsx:275
 msgid "Reorder sessions"
 msgstr "Reorder sessions"
 
@@ -5522,14 +5520,14 @@ msgstr "Sessions"
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:270
 #: src/features/session-list.tsx:180
-#: src/features/session-list.tsx:480
+#: src/features/session-list.tsx:483
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:445
 msgctxt "nav"
 msgid "Sessions"
 msgstr "Sessions"
 
-#: src/features/session-list.tsx:362
+#: src/features/session-list.tsx:366
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 
