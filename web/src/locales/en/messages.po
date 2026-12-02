@@ -5079,7 +5079,7 @@ msgstr "Scheduler ended"
 msgid "Scope"
 msgstr "Scope"
 
-#: src/features/session-list-reveal.tsx:152
+#: src/features/session-list-reveal.tsx:187
 msgid "Scroll to the open session"
 msgstr "Scroll to the open session"
 

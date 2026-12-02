@@ -24,6 +24,24 @@ const defaults = {
   },
 }
 
+/**
+ * Fired (bubbling) on the viewport once OverlayScrollbars took over. A reload
+ * swaps the scroller then — the native fallback's rows remount and the
+ * deferred init moves them into a new viewport at scrollTop 0 — so whoever
+ * holds the old scroller (an IntersectionObserver root, a reveal) re-arms.
+ */
+export const OVERLAY_SCROLL_READY = 'overlay-scroll:ready'
+
+const events = {
+  initialized: (instance: { elements: () => { viewport: HTMLElement } }) => {
+    instance
+      .elements()
+      .viewport.dispatchEvent(
+        new Event(OVERLAY_SCROLL_READY, { bubbles: true }),
+      )
+  },
+}
+
 type NativeProps = ComponentPropsWithoutRef<'div'> & { children?: ReactNode }
 
 /**
@@ -80,6 +98,7 @@ export function OverlayScroll({ className, children, ...rest }: NativeProps) {
         defer
         data-overlayscrollbars-initialize=""
         options={defaults}
+        events={events}
         className={cn('h-full min-h-0', className)}
       >
         {children}

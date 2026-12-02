@@ -7,9 +7,10 @@
 // `max-md:hidden`) has no layout and is left to the shell's scroll restore.
 import { useLingui } from '@lingui/react/macro'
 import { ArrowDown, ArrowUp } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { Led } from '#/components/deck/led'
+import { OVERLAY_SCROLL_READY } from '#/components/deck/overlay-scroll'
 import { Button } from '#/components/ui/button'
 import { trace } from '#/lib/client-trace'
 import { cn } from '#/lib/utils'
@@ -37,7 +38,7 @@ const headingInset = (row: HTMLElement) =>
     ?.getBoundingClientRect().height ?? 0
 
 /** scroll the open session's row into the list's view; returns the delta */
-function revealRow(id: string, via: 'select' | 'edge-bar') {
+function revealRow(id: string, via: 'select' | 'edge-bar' | 'rearm') {
   const row = selectedRow(id)
   if (!row || !row.getClientRects().length) return 0
   const scroller = scrollParent(row)
@@ -52,7 +53,9 @@ function revealRow(id: string, via: 'select' | 'edge-bar') {
         ? rect.bottom - box.bottom
         : 0
   if (!delta) return 0
-  const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const smooth =
+    via !== 'rearm' &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   revealing = true
   revealListeners.forEach((fn) => fn())
   const done = () => {
@@ -82,11 +85,18 @@ const findChat = (painted: Painted, id: string) => {
   return undefined
 }
 
-function useRevealSelectedRow(selected: string, painted: Painted) {
+function useRevealSelectedRow(
+  selected: string,
+  painted: Painted,
+  epoch: number,
+) {
   const present = !!selected && !!findChat(painted, selected)
+  const seen = useRef(epoch)
   useEffect(() => {
-    if (present) revealRow(selected, 'select')
-  }, [selected, present])
+    const via = seen.current !== epoch ? 'rearm' : 'select'
+    seen.current = epoch
+    if (present) revealRow(selected, via)
+  }, [selected, present, epoch])
 }
 
 /**
@@ -103,7 +113,29 @@ export function SelectedRowEdgeBar({
   painted: Painted
 }) {
   const { t } = useLingui()
-  useRevealSelectedRow(selected, painted)
+  // bumped when the list's scroller was swapped under the row (a reload:
+  // native fallback → OverlayScrollbars, see OVERLAY_SCROLL_READY): an
+  // observer on the old pair stayed silent or reported the visible row as
+  // off screen (↓) for good, and the reveal's scroll was lost
+  const [epoch, setEpoch] = useState(0)
+  useEffect(() => {
+    const rearm = (event: Event) => {
+      // only the list holding this row — another OverlayScroll (a dialog)
+      // initializing later must not yank a browsed list back
+      const row = selected && selectedRow(selected)
+      if (
+        !row ||
+        !(event.target instanceof Node) ||
+        !event.target.contains(row)
+      )
+        return
+      trace('session-follow', { action: 'edge-rearm', id: selected })
+      setEpoch((n) => n + 1)
+    }
+    document.addEventListener(OVERLAY_SCROLL_READY, rearm)
+    return () => document.removeEventListener(OVERLAY_SCROLL_READY, rearm)
+  }, [selected])
+  useRevealSelectedRow(selected, painted, epoch)
   const [side, setSide] = useState<'up' | 'down' | null>(null)
   const found = selected ? findChat(painted, selected) : undefined
   // re-observe when the row may have remounted (reorder / regroup)
@@ -119,6 +151,9 @@ export function SelectedRowEdgeBar({
     const inset = Math.round(headingInset(row))
     const observer = new IntersectionObserver(
       ([entry]) => {
+        // a row unmounted by the scroller swap reads as off screen for the
+        // frames until OVERLAY_SCROLL_READY re-arms: not a real side
+        if (!entry.target.isConnected) return
         if (revealing || entry.isIntersecting || !entry.rootBounds)
           return setSide(null)
         setSide(
@@ -134,7 +169,7 @@ export function SelectedRowEdgeBar({
       observer.disconnect()
       revealListeners.delete(hide)
     }
-  }, [selected, !!found, order])
+  }, [selected, !!found, order, epoch])
   if (!found || !side) return null
   // the session's own title exactly as its row shows it (agent name when
   // untitled) — not the worktree name (chat.title), which a long-running
