@@ -16,8 +16,12 @@ const pressure = (volume: Volume) =>
   volume.level === 'warn' ||
   volume.level === 'crit' ||
   (volume.size_bytes > 0 && volume.avail_bytes / volume.size_bytes <= 0.2)
-const isFresh = (sampledAt: number | undefined, maxAge: number) =>
-  Boolean(sampledAt && Date.now() - sampledAt < maxAge)
+// aged against the fetch time, not now (see host-resource-alert.tsx)
+const isFresh = (
+  sampledAt: number | undefined,
+  maxAge: number,
+  fetchedAt: number,
+) => Boolean(sampledAt && fetchedAt - sampledAt < maxAge)
 
 function ThresholdMeter({
   id,
@@ -237,8 +241,16 @@ export function HostResources() {
   const [showCandidates, setShowCandidates] = useState(false)
   const { resources, candidates } = useHostResourceQueries(showCandidates)
   const data = resources.data
-  const diskFresh = isFresh(data?.sampled_at, 13 * 60_000)
-  const memoryFresh = isFresh(data?.memory?.sampled_at, 90_000)
+  const diskFresh = isFresh(
+    data?.sampled_at,
+    13 * 60_000,
+    resources.dataUpdatedAt,
+  )
+  const memoryFresh = isFresh(
+    data?.memory?.sampled_at,
+    90_000,
+    resources.dataUpdatedAt,
+  )
   const volumes: Array<{
     id: 'system-disk' | 'wsl-disk'
     label: string

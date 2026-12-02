@@ -33,7 +33,12 @@ export function HostResourceAlert() {
     refetchInterval: 30_000,
     retry: false,
   })
-  const alerts = resourceAlerts(query.data, Date.now())
+  // Judge the samples' age at the moment they were fetched, not now: a page
+  // back from the background still holds the copy it fetched before, and
+  // aging that against the current clock flashed "monitor stale" on every
+  // open until the refetch landed (~2.5 s). A monitor that really stopped
+  // still shows within one 30 s refetch.
+  const alerts = resourceAlerts(query.data, query.dataUpdatedAt)
   const offline = mode === 'remote' && remote.mode === 'host-offline'
   const signature = offline
     ? 'offline'
