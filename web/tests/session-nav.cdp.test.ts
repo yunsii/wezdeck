@@ -337,6 +337,19 @@ describe.runIf(attention)('Session keys on the phone', () => {
     await page.waitForURL('**/console/sessions/nav-d')
     await page.goBack()
     await page.waitForURL(/\/console\/sessions(\?[^/]*)?$/)
+    // back on the list, the one just left keeps the selected bar
+    await expect
+      .poll(() =>
+        page
+          .locator('[data-testid=session-chats] [data-recent]')
+          .evaluateAll((rows) =>
+            rows.map((row) => [
+              (row as HTMLElement).dataset.session,
+              row.classList.contains('row-selected'),
+            ]),
+          ),
+      )
+      .toEqual([['nav-d', true]])
     await strip.locator('[data-status=waiting]').click()
     await page.waitForURL(/\/console\/sessions\/nav-[ab]$/)
     await context.close()

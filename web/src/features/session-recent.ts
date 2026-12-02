@@ -1,0 +1,45 @@
+// Phone 会话 list: the session last opened keeps the selected bar (the desk's
+// split reopens it instead), and a list painted without it on screen — a cold
+// launch, not a back from the detail, which the shell's scroll restore
+// already keeps in view — scrolls it to the middle once.
+import { useEffect, useRef } from 'react'
+
+import { trace } from '#/lib/client-trace'
+import { lastOpened } from '#/lib/last-opened'
+import { LAST_SESSION_KEY } from './session-delete-state'
+import type { SessionChat } from './session-chats'
+import { setRecentSession } from './session-cycle'
+
+export function useRecentRowMark(
+  phone: boolean,
+  painted: Array<{ chats: Array<SessionChat> }>,
+) {
+  const listed = painted.some((repo) =>
+    repo.chats.some((chat) =>
+      chat.sessions.some((row) => row.id === lastOpened(LAST_SESSION_KEY)),
+    ),
+  )
+  const id = phone && listed ? lastOpened(LAST_SESSION_KEY) : ''
+  const revealed = useRef(false)
+  useEffect(() => {
+    setRecentSession(id)
+    if (!id || revealed.current) return
+    const raf = requestAnimationFrame(() => {
+      const row = document.querySelector<HTMLElement>(
+        `[data-testid="session-chats"] [data-session="${CSS.escape(id)}"]`,
+      )
+      if (!row) return
+      revealed.current = true
+      const head =
+        document
+          .querySelector<HTMLElement>('.session-list-head')
+          ?.getBoundingClientRect().bottom ?? 0
+      const rect = row.getBoundingClientRect()
+      const inView = rect.top >= head && rect.bottom <= window.innerHeight
+      trace('session-follow', { action: 'recent-mark', id, in_view: inView })
+      if (!inView) row.scrollIntoView({ block: 'center' })
+    })
+    return () => cancelAnimationFrame(raf)
+  }, [id])
+  useEffect(() => () => setRecentSession(''), [])
+}

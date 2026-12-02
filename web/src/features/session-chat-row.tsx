@@ -11,7 +11,7 @@ import { CheckCheck, Hash, Pin, Plus, Trash2 } from 'lucide-react'
 import { useLocale } from '#/lib/locale-context'
 import { recordVisit } from '#/lib/session-visits'
 import { visibleDraft } from '#/lib/use-draft'
-import { useCycledSession } from '#/features/session-cycle'
+import { useCycledSession, useRecentSession } from '#/features/session-cycle'
 import { cn } from '#/lib/utils'
 import { AgentAvatar, agentLabel } from './agent-avatar'
 import { useUnavailableProfile } from './agent-profiles'
@@ -48,6 +48,7 @@ export function ChatRow({
 }) {
   const { t } = useLingui()
   const cycled = useCycledSession()
+  const recent = useRecentSession()
   const { locale } = useLocale()
   const localeParam = locale === 'en' ? undefined : locale
   const device = useDeviceState()
@@ -105,6 +106,7 @@ export function ChatRow({
             data-chat={chat.key}
             replace={replace}
             aria-current={selected ? 'page' : undefined}
+            data-recent={recent === row.id ? true : undefined}
             onClick={() => recordVisit(chat.key)}
             onPointerEnter={warm}
             onPointerDown={warm}
@@ -112,7 +114,7 @@ export function ChatRow({
             onKeyDown={openSessionRowMenu}
             className={cn(
               'list-row flex h-18 items-center gap-3 px-3 py-0.5',
-              selected && 'row-selected',
+              (selected || recent === row.id) && 'row-selected',
               cycled === row.id && 'row-cycled',
             )}
           >

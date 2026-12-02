@@ -453,8 +453,8 @@ msgid "Agent name"
 msgstr "Agent 名"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:364
-#: src/features/session-list.tsx:437
+#: src/features/session-list.tsx:366
+#: src/features/session-list.tsx:439
 msgid "Agent sessions"
 msgstr "Agent 会话"
 
@@ -717,8 +717,8 @@ msgstr "归档“{title}”？这会将它从会话列表移除。只要对话�
 #~ msgid "Archive and remove checkouts you no longer use to free slots. The limit is set by WEZDECK_REPO_WORKTREE_LIMIT on the host."
 #~ msgstr ""
 
-#: src/features/session-chat-group.tsx:261
-#: src/features/session-chat-row.tsx:211
+#: src/features/session-chat-group.tsx:263
+#: src/features/session-chat-row.tsx:213
 #: src/features/session-delete.tsx:218
 #: src/features/session-info.tsx:438
 msgid "Archive session"
@@ -1196,8 +1196,8 @@ msgstr "清空输入"
 msgid "Clear search"
 msgstr "清除搜索"
 
-#: src/features/session-chat-group.tsx:132
-#: src/features/session-chat-row.tsx:84
+#: src/features/session-chat-group.tsx:133
+#: src/features/session-chat-row.tsx:85
 #: src/features/session-clear.tsx:148
 msgid "Clearing…"
 msgstr "处理中…"
@@ -1289,7 +1289,7 @@ msgstr "折叠子工单"
 msgid "Collapse message editor"
 msgstr "收起编辑器"
 
-#: src/features/session-chat-group.tsx:402
+#: src/features/session-chat-group.tsx:404
 msgid "Collapse sessions"
 msgstr "折叠会话列表"
 
@@ -1604,10 +1604,10 @@ msgstr "复制引用"
 #: src/features/me-agent-detail.tsx:411
 #: src/features/me-agents.tsx:90
 #: src/features/me-agents.tsx:91
-#: src/features/session-chat-group.tsx:123
-#: src/features/session-chat-group.tsx:229
-#: src/features/session-chat-row.tsx:75
-#: src/features/session-chat-row.tsx:185
+#: src/features/session-chat-group.tsx:124
+#: src/features/session-chat-group.tsx:231
+#: src/features/session-chat-row.tsx:76
+#: src/features/session-chat-row.tsx:187
 #: src/features/session-info-actions.tsx:121
 #: src/features/ticket-info.tsx:154
 #: src/features/ticket-keys.tsx:327
@@ -1744,7 +1744,7 @@ msgstr "创建工单"
 msgid "Create workspace"
 msgstr "创建工作区"
 
-#: src/features/session-list.tsx:195
+#: src/features/session-list.tsx:196
 msgid "Creating sessions"
 msgstr "创建中的会话"
 
@@ -2049,7 +2049,7 @@ msgstr "完成"
 #: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:54
-#: src/features/session-list.tsx:97
+#: src/features/session-list.tsx:98
 #: src/features/session-status-strip.tsx:49
 msgid "Done"
 msgstr "已完成"
@@ -2083,8 +2083,8 @@ msgstr "回填编辑"
 msgid "Edit and resend"
 msgstr "修改重发"
 
-#: src/features/session-chat-group.tsx:237
-#: src/features/session-chat-group.tsx:436
+#: src/features/session-chat-group.tsx:239
+#: src/features/session-chat-group.tsx:438
 #: src/features/session-purpose.tsx:59
 msgid "Edit group name"
 msgstr "修改组名"
@@ -2242,7 +2242,7 @@ msgstr "展开子工单"
 msgid "Expand message editor"
 msgstr "展开编辑器"
 
-#: src/features/session-chat-group.tsx:329
+#: src/features/session-chat-group.tsx:331
 msgid "Expand sessions"
 msgstr "展开会话列表"
 
@@ -2263,7 +2263,7 @@ msgstr "失败"
 #: src/features/disk-reclaim-control.tsx:177
 #: src/features/host-schedule.tsx:139
 #: src/features/session-chat-badges.tsx:55
-#: src/features/session-list.tsx:98
+#: src/features/session-list.tsx:99
 msgid "Failed"
 msgstr "失败"
 
@@ -3130,10 +3130,10 @@ msgstr "手动 /rename"
 msgid "Manual fields"
 msgstr "手动填写"
 
-#: src/features/session-chat-group.tsx:131
-#: src/features/session-chat-group.tsx:271
-#: src/features/session-chat-row.tsx:83
-#: src/features/session-chat-row.tsx:221
+#: src/features/session-chat-group.tsx:132
+#: src/features/session-chat-group.tsx:273
+#: src/features/session-chat-row.tsx:84
+#: src/features/session-chat-row.tsx:223
 #: src/features/session-clear.tsx:147
 #: src/features/session-clear.tsx:190
 msgid "Mark read"
@@ -3279,7 +3279,7 @@ msgstr "自动命名会话"
 msgid "Native"
 msgstr "原生"
 
-#: src/features/session-list.tsx:96
+#: src/features/session-list.tsx:97
 msgid "Needs a decision"
 msgstr "需要确认"
 
@@ -3329,8 +3329,8 @@ msgstr "换行"
 
 #: src/features/repo-section-header.tsx:124
 #: src/features/sent-history-row.tsx:119
-#: src/features/session-chat-group.tsx:196
-#: src/features/session-list.tsx:212
+#: src/features/session-chat-group.tsx:198
+#: src/features/session-list.tsx:213
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:432
 #: src/features/session-new-job.tsx:432
@@ -3350,9 +3350,9 @@ msgstr "新会话（c）"
 msgid "New session group"
 msgstr "新会话组"
 
-#: src/features/session-chat-group.tsx:252
-#: src/features/session-chat-group.tsx:451
-#: src/features/session-chat-row.tsx:202
+#: src/features/session-chat-group.tsx:254
+#: src/features/session-chat-group.tsx:453
+#: src/features/session-chat-row.tsx:204
 #: src/features/session-info.tsx:411
 #: src/features/session-new-header.tsx:35
 #: src/features/session-worktree-detail.tsx:172
@@ -3454,7 +3454,7 @@ msgstr "还没有动态"
 msgid "No Agent session in this window"
 msgstr "此窗口没有 Agent 会话"
 
-#: src/features/session-list.tsx:359
+#: src/features/session-list.tsx:361
 msgid "No agent sessions are running."
 msgstr "现在没有正在运行的 Agent 会话。"
 
@@ -3495,7 +3495,7 @@ msgstr "这张工单还没有后台运行记录。"
 msgid "No history samples"
 msgstr "暂无历史样本"
 
-#: src/features/session-list.tsx:100
+#: src/features/session-list.tsx:101
 msgid "No human message yet"
 msgstr "还没有人工消息"
 
@@ -3571,7 +3571,7 @@ msgstr "暂无已记录的会话标题。"
 msgid "No sessions match that search."
 msgstr "没有匹配的会话。"
 
-#: src/features/session-list.tsx:358
+#: src/features/session-list.tsx:360
 msgid "No sessions with this tag."
 msgstr "没有带此标签的会话。"
 
@@ -4132,8 +4132,8 @@ msgstr "选一个旧会话"
 msgid "Pin in this repository"
 msgstr "在此仓库置顶"
 
-#: src/features/session-chat-group.tsx:309
-#: src/features/session-chat-row.tsx:146
+#: src/features/session-chat-group.tsx:311
+#: src/features/session-chat-row.tsx:148
 #: src/features/session-group-pin-count.tsx:19
 msgid "Pinned session"
 msgstr "已置顶会话"
@@ -5118,8 +5118,8 @@ msgstr "搜索结果"
 #: src/features/session-global-search-results.tsx:53
 #: src/features/session-global-search-results.tsx:54
 #: src/features/session-global-search.tsx:195
-#: src/features/session-list.tsx:126
-#: src/features/session-list.tsx:131
+#: src/features/session-list.tsx:127
+#: src/features/session-list.tsx:132
 msgid "Search sessions"
 msgstr "搜索会话"
 
@@ -5346,15 +5346,15 @@ msgstr "会话数"
 #: src/features/console-shell.tsx:98
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:270
-#: src/features/session-list.tsx:171
-#: src/features/session-list.tsx:468
+#: src/features/session-list.tsx:172
+#: src/features/session-list.tsx:470
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:445
 msgctxt "nav"
 msgid "Sessions"
 msgstr "会话"
 
-#: src/features/session-list.tsx:348
+#: src/features/session-list.tsx:350
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 
@@ -5870,8 +5870,8 @@ msgid "Terminal settings unavailable"
 msgstr "终端设置暂不可用"
 
 #: src/features/session-info-actions.tsx:185
-#: src/features/session-list.tsx:154
 #: src/features/session-list.tsx:155
+#: src/features/session-list.tsx:156
 #: src/features/terminal-windows.tsx:269
 msgid "Terminal windows"
 msgstr "终端窗口"
@@ -6685,7 +6685,7 @@ msgstr "等你回复"
 
 #: src/features/landing-page.tsx:216
 #: src/features/session-chat-badges.tsx:53
-#: src/features/session-list.tsx:95
+#: src/features/session-list.tsx:96
 #: src/features/session-status-strip.tsx:47
 #: src/features/tickets-view.tsx:391
 #: src/features/tickets-view.tsx:538
@@ -6959,7 +6959,7 @@ msgstr "运行中"
 #: src/features/chat-turn.tsx:196
 #: src/features/landing-page.tsx:344
 #: src/features/session-chat-badges.tsx:52
-#: src/features/session-list.tsx:99
+#: src/features/session-list.tsx:100
 msgid "Working"
 msgstr "运行中"
 
@@ -7097,7 +7097,7 @@ msgid "yes"
 msgstr "是"
 
 #: src/features/console-activity.tsx:170
-#: src/features/session-list.tsx:111
+#: src/features/session-list.tsx:112
 msgid "Yesterday"
 msgstr "昨天"
 

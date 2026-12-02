@@ -1,9 +1,12 @@
-// Phone status-strip cycle: a chip tap walks the 会话 list in place instead
-// of opening a session. The stop is highlighted (`.row-cycled`) and scrolled
-// to; the next tap continues below it. Opening a row is still a tap on it.
+// Phone list marks (no session is open beside the list there):
+//   · cycle  — the 运行中 chip walks the list in place; the stop gets
+//              `.row-cycled` and the next tap continues below it
+//   · recent — the session last opened keeps the desk's selected bar, so the
+//              way back is one tap (the desk's split simply reopens it)
 import { useSyncExternalStore } from 'react'
 
 let cycled = ''
+let recent = ''
 const listeners = new Set<() => void>()
 const subscribe = (listener: () => void) => {
   listeners.add(listener)
@@ -17,6 +20,21 @@ export function setCycledSession(id: string) {
 }
 
 export const cycledSession = () => cycled
+
+/** the phone list's last-opened row ('' on the wide split, which opens it) */
+export function setRecentSession(id: string) {
+  if (id === recent) return
+  recent = id
+  for (const listener of listeners) listener()
+}
+
+export function useRecentSession() {
+  return useSyncExternalStore(
+    subscribe,
+    () => recent,
+    () => '',
+  )
+}
 
 export function useCycledSession() {
   return useSyncExternalStore(

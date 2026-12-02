@@ -453,8 +453,8 @@ msgid "Agent name"
 msgstr "Agent name"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:364
-#: src/features/session-list.tsx:437
+#: src/features/session-list.tsx:366
+#: src/features/session-list.tsx:439
 msgid "Agent sessions"
 msgstr "Agent sessions"
 
@@ -717,8 +717,8 @@ msgstr "Archive “{title}”? This removes it from the session list. The conver
 #~ msgid "Archive and remove checkouts you no longer use to free slots. The limit is set by WEZDECK_REPO_WORKTREE_LIMIT on the host."
 #~ msgstr "Archive and remove checkouts you no longer use to free slots. The limit is set by WEZDECK_REPO_WORKTREE_LIMIT on the host."
 
-#: src/features/session-chat-group.tsx:261
-#: src/features/session-chat-row.tsx:211
+#: src/features/session-chat-group.tsx:263
+#: src/features/session-chat-row.tsx:213
 #: src/features/session-delete.tsx:218
 #: src/features/session-info.tsx:438
 msgid "Archive session"
@@ -1199,8 +1199,8 @@ msgstr "Clear input"
 msgid "Clear search"
 msgstr "Clear search"
 
-#: src/features/session-chat-group.tsx:132
-#: src/features/session-chat-row.tsx:84
+#: src/features/session-chat-group.tsx:133
+#: src/features/session-chat-row.tsx:85
 #: src/features/session-clear.tsx:148
 msgid "Clearing…"
 msgstr "Clearing…"
@@ -1292,7 +1292,7 @@ msgstr "Collapse child tickets"
 msgid "Collapse message editor"
 msgstr "Collapse message editor"
 
-#: src/features/session-chat-group.tsx:402
+#: src/features/session-chat-group.tsx:404
 msgid "Collapse sessions"
 msgstr "Collapse sessions"
 
@@ -1607,10 +1607,10 @@ msgstr "Copy ref"
 #: src/features/me-agent-detail.tsx:411
 #: src/features/me-agents.tsx:90
 #: src/features/me-agents.tsx:91
-#: src/features/session-chat-group.tsx:123
-#: src/features/session-chat-group.tsx:229
-#: src/features/session-chat-row.tsx:75
-#: src/features/session-chat-row.tsx:185
+#: src/features/session-chat-group.tsx:124
+#: src/features/session-chat-group.tsx:231
+#: src/features/session-chat-row.tsx:76
+#: src/features/session-chat-row.tsx:187
 #: src/features/session-info-actions.tsx:121
 #: src/features/ticket-info.tsx:154
 #: src/features/ticket-keys.tsx:327
@@ -1747,7 +1747,7 @@ msgstr "Create ticket"
 msgid "Create workspace"
 msgstr "Create workspace"
 
-#: src/features/session-list.tsx:195
+#: src/features/session-list.tsx:196
 msgid "Creating sessions"
 msgstr "Creating sessions"
 
@@ -2052,7 +2052,7 @@ msgstr "done"
 #: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:54
-#: src/features/session-list.tsx:97
+#: src/features/session-list.tsx:98
 #: src/features/session-status-strip.tsx:49
 msgid "Done"
 msgstr "Done"
@@ -2086,8 +2086,8 @@ msgstr "Edit"
 msgid "Edit and resend"
 msgstr "Edit and resend"
 
-#: src/features/session-chat-group.tsx:237
-#: src/features/session-chat-group.tsx:436
+#: src/features/session-chat-group.tsx:239
+#: src/features/session-chat-group.tsx:438
 #: src/features/session-purpose.tsx:59
 msgid "Edit group name"
 msgstr "Edit group name"
@@ -2245,7 +2245,7 @@ msgstr "Expand child tickets"
 msgid "Expand message editor"
 msgstr "Expand message editor"
 
-#: src/features/session-chat-group.tsx:329
+#: src/features/session-chat-group.tsx:331
 msgid "Expand sessions"
 msgstr "Expand sessions"
 
@@ -2266,7 +2266,7 @@ msgstr "failed"
 #: src/features/disk-reclaim-control.tsx:177
 #: src/features/host-schedule.tsx:139
 #: src/features/session-chat-badges.tsx:55
-#: src/features/session-list.tsx:98
+#: src/features/session-list.tsx:99
 msgid "Failed"
 msgstr "Failed"
 
@@ -3133,10 +3133,10 @@ msgstr "Manual /rename"
 msgid "Manual fields"
 msgstr "Manual fields"
 
-#: src/features/session-chat-group.tsx:131
-#: src/features/session-chat-group.tsx:271
-#: src/features/session-chat-row.tsx:83
-#: src/features/session-chat-row.tsx:221
+#: src/features/session-chat-group.tsx:132
+#: src/features/session-chat-group.tsx:273
+#: src/features/session-chat-row.tsx:84
+#: src/features/session-chat-row.tsx:223
 #: src/features/session-clear.tsx:147
 #: src/features/session-clear.tsx:190
 msgid "Mark read"
@@ -3282,7 +3282,7 @@ msgstr "Names sessions"
 msgid "Native"
 msgstr "Native"
 
-#: src/features/session-list.tsx:96
+#: src/features/session-list.tsx:97
 msgid "Needs a decision"
 msgstr "Needs a decision"
 
@@ -3332,8 +3332,8 @@ msgstr "New line"
 
 #: src/features/repo-section-header.tsx:124
 #: src/features/sent-history-row.tsx:119
-#: src/features/session-chat-group.tsx:196
-#: src/features/session-list.tsx:212
+#: src/features/session-chat-group.tsx:198
+#: src/features/session-list.tsx:213
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:432
 #: src/features/session-new-job.tsx:432
@@ -3353,9 +3353,9 @@ msgstr "New session (c)"
 msgid "New session group"
 msgstr "New session group"
 
-#: src/features/session-chat-group.tsx:252
-#: src/features/session-chat-group.tsx:451
-#: src/features/session-chat-row.tsx:202
+#: src/features/session-chat-group.tsx:254
+#: src/features/session-chat-group.tsx:453
+#: src/features/session-chat-row.tsx:204
 #: src/features/session-info.tsx:411
 #: src/features/session-new-header.tsx:35
 #: src/features/session-worktree-detail.tsx:172
@@ -3457,7 +3457,7 @@ msgstr "No activity yet"
 msgid "No Agent session in this window"
 msgstr "No Agent session in this window"
 
-#: src/features/session-list.tsx:359
+#: src/features/session-list.tsx:361
 msgid "No agent sessions are running."
 msgstr "No agent sessions are running."
 
@@ -3498,7 +3498,7 @@ msgstr "No headless runs recorded for this ticket."
 msgid "No history samples"
 msgstr "No history samples"
 
-#: src/features/session-list.tsx:100
+#: src/features/session-list.tsx:101
 msgid "No human message yet"
 msgstr "No human message yet"
 
@@ -3574,7 +3574,7 @@ msgstr "No session titles recorded yet."
 msgid "No sessions match that search."
 msgstr "No sessions match that search."
 
-#: src/features/session-list.tsx:358
+#: src/features/session-list.tsx:360
 msgid "No sessions with this tag."
 msgstr "No sessions with this tag."
 
@@ -4135,8 +4135,8 @@ msgstr "pick an earlier one"
 msgid "Pin in this repository"
 msgstr "Pin in this repository"
 
-#: src/features/session-chat-group.tsx:309
-#: src/features/session-chat-row.tsx:146
+#: src/features/session-chat-group.tsx:311
+#: src/features/session-chat-row.tsx:148
 #: src/features/session-group-pin-count.tsx:19
 msgid "Pinned session"
 msgstr "Pinned session"
@@ -5121,8 +5121,8 @@ msgstr "Search results"
 #: src/features/session-global-search-results.tsx:53
 #: src/features/session-global-search-results.tsx:54
 #: src/features/session-global-search.tsx:195
-#: src/features/session-list.tsx:126
-#: src/features/session-list.tsx:131
+#: src/features/session-list.tsx:127
+#: src/features/session-list.tsx:132
 msgid "Search sessions"
 msgstr "Search sessions"
 
@@ -5349,15 +5349,15 @@ msgstr "Sessions"
 #: src/features/console-shell.tsx:98
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:270
-#: src/features/session-list.tsx:171
-#: src/features/session-list.tsx:468
+#: src/features/session-list.tsx:172
+#: src/features/session-list.tsx:470
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:445
 msgctxt "nav"
 msgid "Sessions"
 msgstr "Sessions"
 
-#: src/features/session-list.tsx:348
+#: src/features/session-list.tsx:350
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 
@@ -5873,8 +5873,8 @@ msgid "Terminal settings unavailable"
 msgstr "Terminal settings unavailable"
 
 #: src/features/session-info-actions.tsx:185
-#: src/features/session-list.tsx:154
 #: src/features/session-list.tsx:155
+#: src/features/session-list.tsx:156
 #: src/features/terminal-windows.tsx:269
 msgid "Terminal windows"
 msgstr "Terminal windows"
@@ -6688,7 +6688,7 @@ msgstr "waiting on you"
 
 #: src/features/landing-page.tsx:216
 #: src/features/session-chat-badges.tsx:53
-#: src/features/session-list.tsx:95
+#: src/features/session-list.tsx:96
 #: src/features/session-status-strip.tsx:47
 #: src/features/tickets-view.tsx:391
 #: src/features/tickets-view.tsx:538
@@ -6962,7 +6962,7 @@ msgstr "working"
 #: src/features/chat-turn.tsx:196
 #: src/features/landing-page.tsx:344
 #: src/features/session-chat-badges.tsx:52
-#: src/features/session-list.tsx:99
+#: src/features/session-list.tsx:100
 msgid "Working"
 msgstr "Working"
 
@@ -7100,7 +7100,7 @@ msgid "yes"
 msgstr "yes"
 
 #: src/features/console-activity.tsx:170
-#: src/features/session-list.tsx:111
+#: src/features/session-list.tsx:112
 msgid "Yesterday"
 msgstr "Yesterday"
 

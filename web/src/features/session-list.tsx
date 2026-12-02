@@ -30,6 +30,7 @@ import type { RepoLinksTarget } from './repo-links'
 import { RepoSectionHeader } from './repo-section-header'
 import { SessionListSkeleton } from './session-skeleton'
 import { SessionStatusStrip } from './session-status-strip'
+import { useRecentRowMark } from './session-recent'
 import { NewSessionButton } from './session-new'
 import { useStageText } from './session-new-panels'
 import { isVirtualSessionId, jobSessionId } from './session-new-route'
@@ -326,6 +327,7 @@ export function SessionList({
   )
 
   useSessionListTrace(painted, selected)
+  useRecentRowMark(!split, painted)
 
   const visibleCreating = creatingJobs
 

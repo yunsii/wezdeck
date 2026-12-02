@@ -18,7 +18,7 @@ import { Button } from '#/components/ui/button'
 import { useLocale } from '#/lib/locale-context'
 import { recordVisit } from '#/lib/session-visits'
 import { visibleDraft } from '#/lib/use-draft'
-import { useCycledSession } from '#/features/session-cycle'
+import { useCycledSession, useRecentSession } from '#/features/session-cycle'
 import { cn } from '#/lib/utils'
 import { AgentAvatar, agentLabel } from './agent-avatar'
 import {
@@ -82,6 +82,7 @@ function SessionSubRow({
 }) {
   const { t } = useLingui()
   const cycled = useCycledSession()
+  const recent = useRecentSession()
   const { locale } = useLocale()
   const device = useDeviceState()
   const copyReference = useCopySessionReference()
@@ -155,6 +156,7 @@ function SessionSubRow({
             data-chat={chat.key}
             replace={replace}
             aria-current={selected ? 'page' : undefined}
+            data-recent={recent === session.id ? true : undefined}
             onClick={() => recordVisit(chat.key)}
             onPointerEnter={warm}
             onPointerDown={warm}
@@ -162,7 +164,7 @@ function SessionSubRow({
             onKeyDown={openSessionRowMenu}
             className={cn(
               'list-row flex h-18 items-center gap-3 pr-3 pl-7 py-0.5',
-              selected && 'row-selected',
+              (selected || recent === session.id) && 'row-selected',
               cycled === session.id && 'row-cycled',
             )}
           >
