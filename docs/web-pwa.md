@@ -191,7 +191,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
   `/relay/*`, `/api/*`, non-GET and `no-store` bypass.
 - Update: compare build id on `visibilitychange` (≤ every 10 min) → toast
   "有新版本 · 刷新"; one reload on chunk preload error.
-- Query cache persisted to IndexedDB (7 d; dropped only when `CACHE_VERSION` in `lib/cache-version.ts` changes — `tests/cache-version.unit.test.ts` asks on every edit to the session shapes): collab
+- Query cache persisted to IndexedDB, one record per query (`lib/query-persister.ts`: a flush rewrites only changed queries, an unreadable record is dropped alone, a hidden page flushes at once; signals `query-cache` in [`web-observability.md`](./web-observability.md#offline-cache)) (7 d; dropped only when `CACHE_VERSION` in `lib/cache-version.ts` changes — `tests/cache-version.unit.test.ts` asks on every edit to the session shapes; the browser is asked to keep it, `lib/durable-storage.ts`): collab
   reads plus the remote session list and conversations, so a session opens
   from cache at once and new messages stream in after the refresh. Failed
   background reads keep the last loaded list and conversation on disk. A session

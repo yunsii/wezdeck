@@ -1,6 +1,6 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/session-chat-group.tsx web/src/features/agent-avatar.tsx
-// covers: web/src/features/session-collapse.ts
+// covers: web/src/features/session-collapse.ts web/src/lib/query-persister.ts web/src/lib/query-provider.tsx
 // covers: web/src/features/session-list.tsx web/src/features/session-switcher.tsx
 // A worktree with two agent sessions (grok + codex): a foldable header and
 // one stable sub-row per session, each directly reachable — the focus no
@@ -153,32 +153,21 @@ describe.runIf(attention)('Multi-session worktree rows', () => {
               req.onerror = () => reject(req.error)
             })
             if (!db.objectStoreNames.contains('query-cache')) return false
+            // one record per query (lib/query-persister)
             const raw = await new Promise<string | undefined>(
               (resolve, reject) => {
                 const tx = db.transaction('query-cache', 'readonly')
                 const req = tx
                   .objectStore('query-cache')
-                  .get('wezdeck-query-cache')
+                  .get('q:["remote","session","grp-codex"]')
                 req.onsuccess = () => resolve(req.result as string | undefined)
                 req.onerror = () => reject(req.error)
               },
             )
             db.close()
             if (!raw) return false
-            const parsed = JSON.parse(raw) as {
-              clientState?: { queries?: Array<{ queryKey?: Array<unknown> }> }
-            }
-            return Boolean(
-              parsed.clientState?.queries?.some((q) => {
-                const key = q.queryKey
-                return (
-                  Array.isArray(key) &&
-                  key[0] === 'remote' &&
-                  key[1] === 'session' &&
-                  key[2] === 'grp-codex'
-                )
-              }),
-            )
+            const query = JSON.parse(raw) as { state?: { data?: unknown } }
+            return Boolean(query.state?.data)
           }),
         { timeout: 10_000 },
       )

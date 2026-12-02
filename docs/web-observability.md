@@ -46,6 +46,18 @@ The query cache on disk (IndexedDB, `lib/query-provider.tsx`, docs/web-pwa.md
   `failed`), with `length` = bytes used and `total` = quota. `denied` means
   the cache may be evicted under storage pressure (or after a week unused on
   Safari outside the home screen).
+- `action=restore` — once per load: `outcome` = `restored` | `migrated` (the
+  pre-2026-12-03 single blob, rewritten as records) | `version` (written under
+  another `CACHE_VERSION`, dropped) | `empty` | `unreadable` | `failed`;
+  `count` queries restored, `skipped` unreadable records dropped, `total`
+  records past 7 days dropped, `length` bytes read, `ms` taken. A cache that
+  "keeps getting lost" shows here as `version` / `empty` rows, or as
+  `denied` above.
+- `action=write` — only when a flush fails (`outcome=failed`, `reason` = the
+  error name, e.g. `QuotaExceededError`) or writes more than 1 MB
+  (`outcome=large`); `count` records, `length` bytes.
+- `action=remove` — TanStack could not hydrate the restored cache and dropped
+  it.
 
 A remote-mode browser (the phone) posts no events; its ring buffer still
 carries them — read them from a `wezdeck-host diag` snapshot:
