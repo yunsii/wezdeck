@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  DISK_KEEP,
+  DISK_BUDGET,
+  PAGE,
   mergeReply,
   pollArgs,
   trimForDisk,
@@ -68,25 +69,53 @@ describe('session cache', () => {
     })
     expect(mergeReply(have, page(0, 2, 'before'))).toBe(have)
   })
-  it('disk copy keeps the newest messages with the right start', () => {
-    const big = page(0, DISK_KEEP + 50, 'since')
-    const disk = trimForDisk(big)
-    expect(disk.messages).toHaveLength(DISK_KEEP)
-    expect(disk.start).toBe(50)
-    expect(trimForDisk(page(0, 10, 'full')).messages).toHaveLength(10)
+  // ~1.6 KB each, like a real tool-heavy turn (tool input + output)
+  const msg = (i: number, role = 'tool') => ({
+    role,
+    text: `m${i}`,
+    result: 'x'.repeat(1600),
   })
-  it('disk copy extends back to keep the latest user message when a turn exceeds DISK_KEEP', () => {
-    const longTurn = {
+  const turn = (n: number, userAt = -1) => ({
+    start: 0,
+    span: 'since',
+    messages: Array.from({ length: n }, (_, i) =>
+      msg(i, i === userAt ? 'user' : 'tool'),
+    ),
+  })
+  const bytes = (m: Array<unknown>) =>
+    m.reduce<number>((sum, x) => sum + JSON.stringify(x).length, 0)
+
+  it('disk copy keeps the newest messages within the byte budget, start kept right', () => {
+    const big = turn(400, 399)
+    const disk = trimForDisk(big)
+    expect(bytes(disk.messages)).toBeLessThanOrEqual(DISK_BUDGET)
+    expect(disk.messages.length).toBeGreaterThanOrEqual(PAGE)
+    expect(disk.start).toBe(400 - disk.messages.length)
+    expect(disk.messages.at(-1)).toEqual(big.messages[399])
+    // a short conversation goes whole
+    expect(trimForDisk(turn(10)).messages).toHaveLength(10)
+  })
+
+  it('disk copy keeps at least a page even when messages are large', () => {
+    const fat = {
       start: 0,
-      span: 'since',
-      messages: Array.from({ length: DISK_KEEP + 40 }, (_, i) => ({
-        role: i === 15 ? 'user' : 'tool',
-        text: `m${i}`,
+      messages: Array.from({ length: 200 }, (_, i) => ({
+        role: i === 199 ? 'user' : 'tool',
+        result: 'x'.repeat(5000),
       })),
     }
-    const disk = trimForDisk(longTurn)
-    expect(disk.start).toBe(15)
-    expect(disk.messages[0]).toEqual({ role: 'user', text: 'm15' })
-    expect(disk.messages).toHaveLength(DISK_KEEP + 25)
+    expect(trimForDisk(fat).messages).toHaveLength(PAGE)
+  })
+
+  it('disk copy stretches back to a nearby user prompt, not a far one', () => {
+    const kept = trimForDisk(turn(400)).messages.length
+    // the prompt lies just before the budget: kept, with the turn after it
+    const near = trimForDisk(turn(400, 400 - kept - 5))
+    expect(near.messages[0].role).toBe('user')
+    expect(near.start).toBe(400 - kept - 5)
+    // the prompt lies more than a budget further back: not stretched to
+    const far = trimForDisk(turn(600, 10))
+    expect(far.messages).toHaveLength(kept)
+    expect(far.messages.some((m) => m.role === 'user')).toBe(false)
   })
 })

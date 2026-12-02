@@ -92,6 +92,28 @@ describe('query persister (one record per query)', () => {
     })
   })
 
+  it('skips a query whose data did not change (a poll with nothing new)', async () => {
+    const mem = memoryStore()
+    const persister = make(mem.store)
+    const client = new QueryClient()
+    client.setQueryData(sessionKey('a'), { messages: ['a1'] })
+    await persister.persistClient(persisted(client))
+    await persister.flush()
+    const before = mem.writes.length
+    // the poll sets equal data: a new update time, nothing to write
+    await new Promise((resolve) => setTimeout(resolve, 2))
+    client.setQueryData(sessionKey('a'), { messages: ['a1'] })
+    await persister.persistClient(persisted(client))
+    await persister.flush()
+    expect(mem.writes.length).toBe(before)
+    // a restored record is known too: no rewrite after reopening
+    const reopened = make(mem.store)
+    const restored = await reopened.restoreClient()
+    await reopened.persistClient(restored!)
+    await reopened.flush()
+    expect(mem.writes.length).toBe(before)
+  })
+
   it('drops an unreadable or expired record alone, keeping the rest', async () => {
     const mem = memoryStore()
     const persister = make(mem.store)

@@ -16,8 +16,14 @@ type Indexed = {
 }
 
 export const PAGE = 60
-/** messages kept per session when the cache is written to disk */
-export const DISK_KEEP = 300
+/**
+ * Conversation bytes kept per session when the cache goes to disk: what a
+ * reopened page shows at once, at least a page of messages. Older messages
+ * load from the host on scroll, as they always did. Until 2026-12-03 it kept
+ * 300 messages (600 when a long turn hid the prompt) — mostly tool calls the
+ * page shows folded, near 1 MB per busy session, rewritten on every change.
+ */
+export const DISK_BUDGET = 128 * 1024
 
 /** what to ask for next: the tail we lack, or a first page */
 export function pollArgs(id: string, have?: Indexed) {
@@ -63,25 +69,39 @@ export function mergeReply<T extends Indexed>(
   return reply
 }
 
-/** a copy small enough for IndexedDB: the newest DISK_KEEP messages, keeping
- * the latest user prompt when a single turn exceeds DISK_KEEP */
+const isUser = (m: unknown) =>
+  typeof m === 'object' &&
+  m !== null &&
+  (m as { role?: unknown }).role === 'user'
+const sizeOf = (m: unknown) => JSON.stringify(m).length
+
+/**
+ * A copy small enough for IndexedDB: the newest messages within DISK_BUDGET
+ * (at least PAGE of them), stretched back to the latest user prompt when it
+ * lies within one more budget — so a reopened turn still shows what was asked.
+ */
 export function trimForDisk<T extends Indexed>(detail: T): T {
   const messages = detail.messages ?? []
-  if (messages.length <= DISK_KEEP) return detail
-  let cut = messages.length - DISK_KEEP
-  const isUser = (m: unknown) =>
-    typeof m === 'object' &&
-    m !== null &&
-    (m as { role?: unknown }).role === 'user'
-  if (!messages.slice(cut).some(isUser)) {
-    const floor = Math.max(0, cut - DISK_KEEP)
-    for (let i = cut - 1; i >= floor; i--) {
+  let cut = messages.length
+  let bytes = 0
+  while (cut > 0) {
+    const next = bytes + sizeOf(messages[cut - 1])
+    if (messages.length - cut >= PAGE && next > DISK_BUDGET) break
+    bytes = next
+    cut -= 1
+  }
+  if (cut > 0 && !messages.slice(cut).some(isUser)) {
+    let extra = 0
+    for (let i = cut - 1; i >= 0; i--) {
+      extra += sizeOf(messages[i])
+      if (extra > DISK_BUDGET) break
       if (isUser(messages[i])) {
         cut = i
         break
       }
     }
   }
+  if (cut === 0) return detail
   return {
     ...detail,
     start: (detail.start ?? 0) + cut,

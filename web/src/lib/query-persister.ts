@@ -1,8 +1,8 @@
 // The TanStack query cache on disk, one record per query (docs/web-pwa.md
 // "Offline data"). Records: `q:<queryHash>` → that query, `meta` → the cache
 // version, write time and paused mutations. A flush writes only the queries
-// whose data changed since the last one and deletes the ones the cache let
-// go, so a streaming conversation rewrites itself, not every session; a
+// whose data changed since the last one (a poll that only moved the update
+// time writes nothing; see signatureOf) and deletes the ones the cache let go, so a streaming conversation rewrites itself, not every session; a
 // record that cannot be read is dropped alone, not the whole cache.
 // Replaces the single `wezdeck-query-cache` blob (before 2026-12-03), which
 // the first restore migrates. Every restore, failed write, large write and
@@ -35,6 +35,32 @@ export const queryRecordKey = (query: Pick<Query, 'queryHash'>) =>
   PREFIX + query.queryHash
 const stampOf = (query: Query) =>
   `${query.state.dataUpdatedAt}:${query.state.status}`
+/** cyrb53: a fast 53-bit string hash, to tell an unchanged record */
+function hashOf(text: string) {
+  let h1 = 0xdeadbeef
+  let h2 = 0x41c6ce57
+  for (let i = 0; i < text.length; i++) {
+    const ch = text.charCodeAt(i)
+    h1 = Math.imul(h1 ^ ch, 2654435761)
+    h2 = Math.imul(h2 ^ ch, 1597334677)
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507)
+  h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909)
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507)
+  h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909)
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0)
+}
+const HOUR = 3600 * 1000
+/**
+ * What makes a record worth rewriting: its data and status, and its update
+ * time to the hour (so an unchanged one still refreshes its 7-day age). The
+ * export's own times (`dehydratedAt`, update count, exact update time) move
+ * on every poll and are left out.
+ */
+const signatureOf = (query: Query) =>
+  hashOf(
+    `${query.state.status}|${Math.floor(query.state.dataUpdatedAt / HOUR)}|${JSON.stringify(query.state.data)}`,
+  )
 const errorName = (error: unknown) =>
   error instanceof Error ? error.name : 'unknown'
 
@@ -56,6 +82,8 @@ export function createQueryPersister({
 }): Persister & { flush: () => Promise<void> } {
   /** record key → stamp of what is on disk */
   const written = new Map<string, string>()
+  /** record key → signature of what is on disk */
+  const hashes = new Map<string, number>()
   let pending: PersistedClient | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
   let running: Promise<void> | undefined
@@ -63,6 +91,7 @@ export function createQueryPersister({
   async function write(client: PersistedClient) {
     const rows: Array<[string, string]> = []
     const stamps: Array<[string, string]> = []
+    const sums: Array<[string, number]> = []
     const keep = new Set<string>()
     let bytes = 0
     for (const query of client.clientState.queries) {
@@ -70,10 +99,18 @@ export function createQueryPersister({
       keep.add(key)
       const stamp = stampOf(query)
       if (written.get(key) === stamp) continue
-      const raw = JSON.stringify(prepare(query))
+      const disk = prepare(query)
+      const sum = signatureOf(disk)
+      if (hashes.get(key) === sum) {
+        // same data as on disk: only the export's times moved
+        written.set(key, stamp)
+        continue
+      }
+      const raw = JSON.stringify(disk)
       bytes += raw.length
       rows.push([key, raw])
       stamps.push([key, stamp])
+      sums.push([key, sum])
     }
     const gone = [...written.keys()].filter((key) => !keep.has(key))
     if (!rows.length && !gone.length) return
@@ -97,7 +134,11 @@ export function createQueryPersister({
       return
     }
     for (const [key, stamp] of stamps) written.set(key, stamp)
-    for (const key of gone) written.delete(key)
+    for (const [key, sum] of sums) hashes.set(key, sum)
+    for (const key of gone) {
+      written.delete(key)
+      hashes.delete(key)
+    }
     if (bytes > LARGE_WRITE)
       trace('query-cache', {
         action: 'write',
@@ -168,6 +209,7 @@ export function createQueryPersister({
         else {
           queries.push(query)
           written.set(key, stampOf(query))
+          hashes.set(key, signatureOf(query))
         }
       }
     } else if (meta) {
@@ -227,6 +269,7 @@ export function createQueryPersister({
       // TanStack drops a cache it could not hydrate
       trace('query-cache', { action: 'remove' })
       written.clear()
+      hashes.clear()
       pending = undefined
       try {
         const rows = await store.entries()

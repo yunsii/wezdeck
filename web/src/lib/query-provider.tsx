@@ -19,7 +19,7 @@ import { trimForDisk } from './session-cache'
 type PersistedQuery = PersistedClient['clientState']['queries'][number]
 
 /** a query as it goes to disk: its last data without a transport error, a
- * conversation trimmed to its newest DISK_KEEP messages */
+ * conversation trimmed to its newest DISK_BUDGET bytes of messages */
 export function prepareQueryForDisk(query: PersistedQuery): PersistedQuery {
   const state = { ...query.state }
   if (state.status === 'error') {

@@ -26,8 +26,8 @@ export const openSession: Diagram = {
         en: 'The last copy appears at once',
       },
       body: {
-        zh: '每个会话在本机存一份合并好的对话（落盘最多 300 条），打开时直接渲染，同时去取新内容。',
-        en: 'Each session keeps one merged copy locally (up to 300 messages on disk); opening renders it at once while new content is fetched.',
+        zh: '每个会话在本机存一份合并好的对话（落盘只留最近约 128 KB，至少一屏；更早的往上翻时再从主机取），打开时直接渲染，同时去取新内容。',
+        en: 'Each session keeps one merged copy locally (the newest ~128 KB on disk, at least a page; older ones load from the host on scroll); opening renders it at once while new content is fetched.',
       },
       impl: {
         zh: 'lib/session-cache.ts（trimForDisk）、query-provider.tsx。',
