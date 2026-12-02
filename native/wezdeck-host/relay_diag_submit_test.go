@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -58,5 +59,30 @@ func TestDiagSubmitReportsTruncatedOrBrokenChunk(t *testing.T) {
 	_, err = relayControlCall("POST", "/diag/submit", []byte(huge))
 	if err == nil || !strings.Contains(err.Error(), "over") {
 		t.Fatalf("want an over-size error, got %v", err)
+	}
+}
+
+// A relay replaced by a newer one (blue/green release) must not take the new
+// relay's control socket with it when it stops: on 2026-12-02 the outgoing
+// relay closed its listener 0.6 ms after the new one bound the path, Go's
+// unlink-on-close removed the new socket, and every local diag.pending failed
+// with "no such file" until the next restart.
+func TestControlSocketSurvivesTheReplacedRelaysCleanup(t *testing.T) {
+	t.Setenv("WEZDECK_RELAY_CONTROL", filepath.Join(t.TempDir(), "relay.sock"))
+	stopOld := (&relay{}).serveControl()
+	stopNew := (&relay{}).serveControl()
+	defer stopNew()
+	stopOld()
+	if _, err := relayControlCall("GET", "/diag/pending?client=abcdef0123456789", nil); err != nil {
+		t.Fatalf("the new relay's control socket is gone after the old one stopped: %v", err)
+	}
+}
+
+func TestControlSocketRemovedWhenItsRelayStops(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "relay.sock")
+	t.Setenv("WEZDECK_RELAY_CONTROL", path)
+	(&relay{}).serveControl()()
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Fatalf("a stopped relay left its control socket behind: %v", err)
 	}
 }

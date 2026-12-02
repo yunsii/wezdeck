@@ -431,8 +431,8 @@ func relayControlPath() string {
 
 // serveControl: the relay's local control socket (0600, this user only).
 // Returns a cleanup callback that removes the socket only if its inode still
-// matches this instance (preventing a draining process from unlinking a newer
-// relay's socket).
+// matches this instance and nobody answers on it (preventing a draining
+// process from unlinking a newer relay's socket; inode numbers get reused).
 func (r *relay) serveControl() func() {
 	path := relayControlPath()
 	_ = os.MkdirAll(filepath.Dir(path), 0o700)
@@ -441,6 +441,11 @@ func (r *relay) serveControl() func() {
 	if err != nil {
 		r.logf("control_error", "path=%s err=%q", path, err)
 		return func() {}
+	}
+	// Go unlinks a Listen-created socket path on Close whatever is there now;
+	// the cleanup below decides instead
+	if unix, ok := ln.(*net.UnixListener); ok {
+		unix.SetUnlinkOnClose(false)
 	}
 	_ = os.Chmod(path, 0o600)
 	ownInfo, _ := os.Stat(path)
@@ -505,8 +510,13 @@ func (r *relay) serveControl() func() {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 		_ = srv.Shutdown(ctx)
 		cancel()
+		_ = ln.Close() // Shutdown misses it when Serve has not started yet
 		if ownInfo != nil {
 			if curInfo, err := os.Stat(path); err == nil && os.SameFile(ownInfo, curInfo) {
+				if conn, err := net.DialTimeout("unix", path, 200*time.Millisecond); err == nil {
+					_ = conn.Close() // a newer relay listens there
+					return
+				}
 				_ = os.Remove(path)
 			}
 		}
