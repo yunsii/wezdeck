@@ -57,7 +57,11 @@ restore, the worker runs one reconciliation pass and records its outcome. Blank 
 and restarting just the selected distro, with no cache cleanup, TRIM or
 compaction. Before terminating it, the worker checks that the snapshot
 contains the IDs of Web sessions that have panes. `--smoke` reports this
-comparison as `web_sessions_missing_in_snapshot` while leaving WSL running. Its progress
+comparison as `web_sessions_missing_in_snapshot` while leaving WSL running. A
+compaction run still proceeds when that list is non-empty, and the recovery
+check skips those IDs (they cannot return by themselves) and counts them as
+`not_in_snapshot=N` in `verify_output`; reopen them with the Web relay
+command. Its progress
 and before/after byte counts stay on NTFS at
 `%LOCALAPPDATA%\wezterm-runtime\state\disk-reclaim\status.json`, readable
 after WSL restarts. `scripts/dev/wsl-reclaim-restart.sh --status` reads it:

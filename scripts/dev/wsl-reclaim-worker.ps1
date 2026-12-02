@@ -86,7 +86,12 @@ function Test-Recovery {
     $status.web_sessions_ordinary = @($sessions | Where-Object { -not $_.pinned_at }).Count
     $present = @{}
     foreach ($session in $sessions) { $present[[string]$session.id] = $session }
-    $status.web_sessions_missing = @($status.web_sessions_before | Where-Object {
+    # A live session the tmux snapshot already lacked cannot come back by
+    # itself; preflight records it (web_sessions_missing_in_snapshot) and
+    # restart-only refuses to start. Waiting for it here only turns a
+    # healthy recovery into a 4-minute timeout, so report it instead.
+    $unrestorable = @($status.web_sessions_missing_in_snapshot | Where-Object { $_ })
+    $status.web_sessions_missing = @($status.web_sessions_before | Where-Object { $_ -notin $unrestorable } | Where-Object {
       $current = $present[[string]$_]
       !$current -or ($liveSessionIds.ContainsKey([string]$_) -and !$current.tmux_pane)
     } | Where-Object { $_ })
@@ -98,7 +103,7 @@ function Test-Recovery {
     $status.verify_exit = 1
     return $false
   }
-  $status.verify_output += "`nweb_sessions=ok ordinary=$($status.web_sessions_ordinary)"
+  $status.verify_output += "`nweb_sessions=ok ordinary=$($status.web_sessions_ordinary) not_in_snapshot=$($unrestorable.Count)"
   return $true
 }
 if ($PreflightOnly) {
