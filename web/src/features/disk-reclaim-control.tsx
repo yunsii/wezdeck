@@ -224,6 +224,7 @@ export function DiskReclaimControl() {
               type="button"
               variant="solid"
               size="md"
+              className="inline-flex items-center justify-center gap-2"
               disabled={start.isPending}
               onClick={() => start.mutate()}
             >

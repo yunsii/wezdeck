@@ -1345,7 +1345,7 @@ msgstr "确认"
 msgid "Confirm & create ticket"
 msgstr "确认并创建工单"
 
-#: src/features/disk-reclaim-control.tsx:230
+#: src/features/disk-reclaim-control.tsx:231
 #: src/features/ticket-proposals.tsx:368
 msgid "Confirm and start"
 msgstr "确认并开始"
