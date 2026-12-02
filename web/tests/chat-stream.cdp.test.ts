@@ -108,21 +108,32 @@ describe('Streaming reply', () => {
     await page.goto(`${base}/zh/console/me/interactions#tools-arriving`)
     const demo = page.getByTestId('tools-demo')
     await demo.waitFor({ timeout: 20_000 })
-    // the first screen lands without easing (a call arrives 0.7 s in): the
-    // open used to reveal the bottom of a running session like a scroll
-    const easedEarly = await demo.evaluate(
+    // the first screen lands without easing (calls arrive from 0.7 s in):
+    // the open used to reveal the bottom of a running session like a scroll.
+    // Judged on the component's own clock (data-landing-until), not from
+    // when this test began to watch: under load it begins late and saw the
+    // calls after landing ease, as they should.
+    const landing = await demo.evaluate(
       (root) =>
-        new Promise<boolean>((done) => {
-          const begin = performance.now()
+        new Promise<{ until: number; firstEase: number | null }>((done) => {
           const tick = (now: number) => {
-            if (root.querySelector('[data-growing]')) return done(true)
-            if (now - begin < 1_200) requestAnimationFrame(tick)
-            else done(false)
+            const box = root.querySelector<HTMLElement>('[data-landing-until]')
+            const until = Number(box?.dataset.landingUntil ?? NaN)
+            if (box?.hasAttribute('data-growing'))
+              return done({ until, firstEase: now })
+            if (Number.isFinite(until) && now > until + 300)
+              return done({ until, firstEase: null })
+            requestAnimationFrame(tick)
           }
           requestAnimationFrame(tick)
         }),
     )
-    expect(easedEarly, 'no easing while the first screen lands').toBe(false)
+    expect(Number.isFinite(landing.until), 'landing window exposed').toBe(true)
+    if (landing.firstEase !== null)
+      expect(
+        landing.firstEase,
+        'no easing while the first screen lands',
+      ).toBeGreaterThanOrEqual(landing.until)
     // every frame while the calls arrive (8 × 700 ms)
     const lines = await demo.evaluate(
       (root) =>

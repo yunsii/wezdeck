@@ -46,7 +46,11 @@ async function assertDraftInSecondLine(page: Page) {
   const titleBox = await row.getByTestId('chat-title').boundingBox()
   const badgeBox = await badge.boundingBox()
   expect(titleBox && badgeBox && badgeBox.y > titleBox.y).toBe(true)
-  expect(await row.innerText()).toContain('运行中')
+  // the list paints the cached rows first (still 已完成) and the fresh read
+  // lands after it: a busy machine made a single read see the cache
+  await expect
+    .poll(() => row.innerText(), { timeout: 10_000 })
+    .toContain('运行中')
   expect(await row.innerText()).not.toContain('还没发的草稿')
 }
 

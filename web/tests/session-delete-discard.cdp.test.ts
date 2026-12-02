@@ -217,10 +217,19 @@ describe('Archive with worktree decision', () => {
     } catch {
       /* cleanup */
     }
-    rmSync(state, { recursive: true, force: true })
-    rmSync(home, { recursive: true, force: true })
-    rmSync(repo, { recursive: true, force: true })
-    rmSync(treesRoot, { recursive: true, force: true })
+    // an agent started under this HOME can still be writing (Codex clones
+    // its plugins into .codex/.tmp) while the tree goes: ENOTEMPTY failed
+    // the whole suite after its tests had passed. rmSync retries those.
+    const gone = {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 200,
+    }
+    rmSync(state, gone)
+    rmSync(home, gone)
+    rmSync(repo, gone)
+    rmSync(treesRoot, gone)
   })
 
   it('keeps the Agent alive until the second choice and preserves a retained checkout', async () => {

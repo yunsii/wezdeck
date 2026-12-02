@@ -414,7 +414,9 @@ describe.runIf(attention)('Wide split: list stability', () => {
       await page.waitForTimeout(350)
       await afterPaint(page)
       const afterState = await scrolledRowState(page, 'st-g3')
-      expect(afterState).toEqual(beforeState)
+      // the row stays put on screen; scrollTop may move when scroll anchoring
+      // absorbs a late refresh above the viewport (128 → 55 under load)
+      expect(afterState.box).toEqual(beforeState.box)
       const sAfter = await page.screenshot({ clip: beforeState.box })
       expect(await countPixelDiff(page, sBefore, sAfter)).toBe(0)
 

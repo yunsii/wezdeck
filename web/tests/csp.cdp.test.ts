@@ -4,7 +4,9 @@
 // The console under the script-src nonce policy: every script SSR emits
 // carries the response's nonce, and the main pages load with no CSP
 // violation (report-only fires securitypolicyviolation too, so this holds
-// before the policy is enforced) and no hydration error.
+// before the policy is enforced) and no hydration error — with a stored
+// dark theme, which the server cannot see: the mode labels on 我的 failed
+// hydration (React #418) on every load until 2026-12-02.
 import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -17,6 +19,7 @@ const roomQuery = room ? `&room=${room}` : ''
 
 const PAGES = [
   '/zh/console/sessions',
+  '/zh/console/me',
   '/zh/console/me/notifications',
   '/zh/console/host/resources',
   '/zh/console/collab',
@@ -66,6 +69,8 @@ describe.runIf(stack)('script-src nonce policy', () => {
       locale: 'zh-CN',
     })
     await context.addInitScript(() => {
+      if (!localStorage.getItem('wezdeck-theme'))
+        localStorage.setItem('wezdeck-theme', 'dark')
       const seen: Array<string> = []
       ;(window as unknown as { __wdCsp: Array<string> }).__wdCsp = seen
       document.addEventListener('securitypolicyviolation', (e) => {
@@ -91,6 +96,10 @@ describe.runIf(stack)('script-src nonce policy', () => {
         expect(violations, path).toEqual([])
       }
       expect(errors).toEqual([])
+      // the stored mode survives hydration (not written back as 'system')
+      expect(
+        await page.evaluate(() => localStorage.getItem('wezdeck-theme')),
+      ).toBe('dark')
     } finally {
       await context.close()
     }

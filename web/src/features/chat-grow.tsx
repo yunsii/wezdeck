@@ -43,6 +43,11 @@ export function SmoothGrow({
     const content = inner.current
     if (!active || !box || !content || typeof ResizeObserver === 'undefined')
       return
+    // when easing may start, on the page's performance.now() clock: tests
+    // judge "no easing while landing" against this, not against when they
+    // began to watch (a busy machine starts them late). Set here, not in
+    // the JSX, so server and client render the same markup.
+    box.dataset.landingUntil = String(Math.round(armedAt))
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let shown = content.getBoundingClientRect().height
     let frame = 0
