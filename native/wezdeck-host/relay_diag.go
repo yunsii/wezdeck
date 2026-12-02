@@ -504,7 +504,9 @@ func (r *relay) serveControl() func() {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(r.requestDiagnostics(wait, body.Reason, body.Steps))
 	})
-	srv := &http.Server{Handler: mux}
+	// idle connections close after a minute: a client that never closes its
+	// own (the bridge did, 2026-12-03) cannot pile them up here
+	srv := &http.Server{Handler: mux, IdleTimeout: time.Minute, ReadHeaderTimeout: 5 * time.Second}
 	go func() { _ = srv.Serve(ln) }()
 	return func() {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
@@ -601,15 +603,25 @@ func runDiag(args []string) error {
 	return err
 }
 
+// relayControlClient: one client for the bridge's calls, so they reuse one
+// connection. A Transport per call left each keep-alive connection idle in a
+// pool nobody used again — one socket per 3 s page poll, ~9000 open on each
+// side after 7 h (2026-12-03).
+var relayControlClient = &http.Client{
+	Timeout: 10 * time.Second,
+	Transport: &http.Transport{
+		DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+			return (&net.Dialer{}).DialContext(ctx, "unix", relayControlPath())
+		},
+		MaxIdleConns:    2,
+		IdleConnTimeout: 30 * time.Second,
+	},
+}
+
 // relayControlCall: the bridge asking the running relay over its control
 // socket (local-mode diagnostics: serve.go remote.diag.pending / submit).
 func relayControlCall(method, path string, body []byte) (any, error) {
-	client := &http.Client{
-		Timeout: 10 * time.Second,
-		Transport: &http.Transport{DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
-			return (&net.Dialer{}).DialContext(ctx, "unix", relayControlPath())
-		}},
-	}
+	client := relayControlClient
 	req, err := http.NewRequest(method, "http://relay"+path, strings.NewReader(string(body)))
 	if err != nil {
 		return nil, err
