@@ -53,6 +53,8 @@ export type SessionsReply = {
   creating_jobs?: Array<NewSessionJob>
   /** repo_root → linked worktrees vs the host limit, only when near it */
   repo_capacity?: Record<string, RepoCapacity>
+  /** repo key → row keys in list order (host chat_order.go) */
+  chat_order?: Record<string, Array<string>>
 }
 
 export type SessionDeleteRequest = {

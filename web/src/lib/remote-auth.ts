@@ -26,6 +26,7 @@ export const OPEN_ACTIONS = new Set([
   'session.restart',
   'session.delete',
   'session.pin',
+  'session.order',
   'session.tags.update',
   'session.follow_up.update',
   'session.handoff',

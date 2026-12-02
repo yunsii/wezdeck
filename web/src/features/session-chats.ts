@@ -126,6 +126,8 @@ export type SessionChat = {
   sessions: Array<SessionCard>
   /** Keep the workspace group when some members are pinned above it. */
   grouped?: boolean
+  /** a pinned session promoted above its worktree (not draggable) */
+  pinned?: boolean
   pinnedCount?: number
   /** the session the row preview / open target uses */
   focus: SessionCard
@@ -199,12 +201,15 @@ export function resolveChatFocus(
 
 /**
  * Aggregate flat sessions into repo → chat rows in a fixed order (Discord
- * style): repos by name, the main checkout then workstations by name, panes
- * in tmux order. Status, turns and visits never reorder — a reload, another
- * device or a host restart paints the same list.
+ * style): repos by name; rows by the host's `chat_order` (first seen in name
+ * order, later ones last, then however they were dragged); panes in tmux
+ * order. Status, turns and visits never reorder — a reload, another device
+ * or a host restart paints the same list.
  */
 export function buildChatGroups(
   rows: Array<SessionCard>,
+  /** `chat_order` on the sessions reply: repo key → row keys (dragged / first seen) */
+  chatOrder: Record<string, Array<string>> = {},
 ): Array<ChatRepoGroup> {
   const repos = new Map<
     string,
@@ -268,11 +273,17 @@ export function buildChatGroups(
         activity,
       })
     }
-    // fixed: the main checkout first, then workstations by name — status
-    // and turns never move a row (the status strip finds them instead)
+    // fixed: the host's order (seeded by name, new rows last, dragged by
+    // hand); rows it has not answered for yet: the main checkout first, then
+    // workstations by name. Status and turns never move a row.
+    const saved = new Map(
+      (chatOrder[repoKey] ?? []).map((key, index) => [key, index]),
+    )
+    const rank = (chat: SessionChat) => saved.get(chat.key) ?? saved.size
     const primary = (chat: SessionChat) => (chat.key === repo.repoRoot ? 0 : 1)
     chats.sort(
       (a, b) =>
+        rank(a) - rank(b) ||
         primary(a) - primary(b) ||
         a.title.localeCompare(b.title) ||
         a.key.localeCompare(b.key),
@@ -304,6 +315,7 @@ export function promoteSessionPins(
           ...chat,
           sessions: [row],
           focus: row,
+          pinned: true,
           unread: Number(needsYou(row)),
         })
       } else {

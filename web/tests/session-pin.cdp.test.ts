@@ -1,6 +1,7 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/session-pin.tsx web/src/features/session-list.tsx
 // covers: web/src/features/session-chat-row.tsx web/src/features/session-chat-group.tsx web/src/features/session-chats.ts
+// covers: web/src/features/session-reorder.tsx web/src/features/session-list-item.tsx
 import { chromium } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 import { expect, it } from 'vitest'
@@ -347,6 +348,122 @@ it('pins one grouped session inside its own repository and restores it on unpin'
     await page.getByText('下周复查接口').waitFor()
 
     await checkArchivedRowMenus(page, first)
+  } finally {
+    await browser.close()
+  }
+}, 35_000)
+
+// Drag order is the host's (chat_order.go, Go-tested); here the browser side:
+// the menu mode, the handle by keys and by pointer, Alt+Shift+arrows on a row,
+// the optimistic write and a reload reading the saved order back.
+it('reorders rows in a repository by handle, pointer and row keys', async () => {
+  const browser = await chromium.launch()
+  try {
+    const root = '/fixture/order/app'
+    const tree = (name: string) => `${root}/.worktrees/${name}`
+    const rows = ['alpha', 'beta', 'gamma'].map((name, index) => ({
+      ...sessionRow(name, tree(name), index + 1),
+      repo_root: root,
+      repo: 'app',
+    }))
+    let saved = rows.map((row) => row.worktree)
+    const writes: Array<Array<string>> = []
+    const page = await browser.newPage({
+      locale: 'zh-CN',
+      viewport: { width: 412, height: 850 },
+    })
+    await page.route('http://127.0.0.1:35791/**', async (route) => {
+      const request = route.request()
+      const path = new URL(request.url()).pathname
+      const headers = {
+        'access-control-allow-origin': base,
+        'access-control-allow-methods': 'GET, POST, OPTIONS',
+        'access-control-allow-headers': 'content-type',
+        'access-control-allow-private-network': 'true',
+      }
+      const reply = (json: unknown) => route.fulfill({ headers, json })
+      if (request.method() === 'OPTIONS')
+        return route.fulfill({ status: 204, headers })
+      if (path === '/api/v1/health')
+        return reply({
+          api_version: 'v1',
+          instance_id: 'test',
+          ready: true,
+          capabilities: ['remote.read', 'remote.write'],
+          observed_at: new Date().toISOString(),
+        })
+      if (path === '/api/v1/remote/sessions')
+        return reply({ sessions: rows, chat_order: { [root]: saved } })
+      if (path === '/api/v1/remote/session.order') {
+        const { keys } = request.postDataJSON() as { keys: Array<string> }
+        writes.push(keys)
+        saved = keys
+        return reply({ ok: true, keys })
+      }
+      return reply({})
+    })
+    await page.goto(`${base}/zh/console/sessions`)
+    await hydrated(page)
+    const painted = () =>
+      page
+        .locator('[data-testid=session-chats] li[data-reorder]')
+        .evaluateAll((items) =>
+          items.map((li) =>
+            (li as HTMLElement).dataset.reorder?.split('/').pop(),
+          ),
+        )
+    await expect.poll(painted).toEqual(['alpha', 'beta', 'gamma'])
+
+    // the row menu puts the repository in reorder mode
+    await page.locator('[data-session="beta"]').click({ button: 'right' })
+    await page.getByTestId('session-row-reorder').click()
+    await page.getByTestId('reorder-bar').waitFor()
+    const handles = page.getByTestId('reorder-handle')
+    await expect.poll(() => handles.count()).toBe(3)
+    // a tap on a row does not open it in this mode
+    await page.locator('[data-session="alpha"]').click()
+    expect(page.url()).toMatch(/\/console\/sessions$/)
+
+    // handle + ↑: beta first, saved at once
+    await handles.nth(1).focus()
+    await page.keyboard.press('ArrowUp')
+    await expect.poll(painted).toEqual(['beta', 'alpha', 'gamma'])
+    await expect
+      .poll(() => writes.at(-1)?.map((k) => k.split('/').pop()))
+      .toEqual(['beta', 'alpha', 'gamma'])
+
+    // pointer drag: gamma's handle up past alpha's middle
+    const gamma = await handles.nth(2).boundingBox()
+    const alpha = await page.locator('li[data-reorder$="/alpha"]').boundingBox()
+    await page.mouse.move(
+      gamma!.x + gamma!.width / 2,
+      gamma!.y + gamma!.height / 2,
+    )
+    await page.mouse.down()
+    await page.mouse.move(gamma!.x + gamma!.width / 2, alpha!.y + 8, {
+      steps: 6,
+    })
+    await expect.poll(painted).toEqual(['beta', 'gamma', 'alpha'])
+    await page.mouse.up()
+    await expect
+      .poll(() => writes.at(-1)?.map((k) => k.split('/').pop()))
+      .toEqual(['beta', 'gamma', 'alpha'])
+
+    // 完成 leaves the mode; Alt+Shift+↓ on a focused row still moves it
+    await page.getByTestId('reorder-done').click()
+    await expect.poll(() => handles.count()).toBe(0)
+    await page.locator('[data-session="beta"]').focus()
+    await page.keyboard.press('Alt+Shift+ArrowDown')
+    await expect.poll(painted).toEqual(['gamma', 'beta', 'alpha'])
+
+    // a reload paints the saved order (once the last move reached the host;
+    // the first paint may be the persisted cache, the refetch settles it)
+    await expect.poll(() => writes.length).toBe(3)
+    await page.reload()
+    await hydrated(page)
+    await expect
+      .poll(painted, { timeout: 15_000 })
+      .toEqual(['gamma', 'beta', 'alpha'])
   } finally {
     await browser.close()
   }

@@ -16,6 +16,7 @@ import type { SessionCard } from './session-card'
 import type { SessionsReply } from './session-delete-state'
 import { setChatCollapsed } from './session-collapse'
 import { worktreeKey } from './session-order'
+import { ReorderMenuItem } from './session-reorder'
 import { useOpenSessionTags } from './session-tags-editor'
 
 const pinAction = 'session.pin'
@@ -152,6 +153,10 @@ export function SessionRowManageItems({
     <>
       <SessionPinMenuItem row={row} className={className} />
       <SessionTagsMenuItem row={row} className={className} />
+      <ReorderMenuItem
+        repoKey={row.repo_root || row.repo || row.cwd || row.id}
+        className={className}
+      />
     </>
   )
 }

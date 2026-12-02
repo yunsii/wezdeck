@@ -18,6 +18,7 @@ import {
 } from './session-chats'
 import { nextAfter, worktreeKey } from './session-order'
 import { useSessionPinRows } from './session-pin'
+import { useChatOrder } from './session-reorder'
 
 export type JumpKind = 'waiting' | 'done' | 'running'
 
@@ -45,14 +46,15 @@ export function useSessionNav(current: string) {
   const { locale } = useLocale()
   const rows = useSessionPinRows(sessions.data?.sessions ?? [])
   // the list as painted (pins first), so a jump walks what you see
-  const groups = paintChatGroups(buildChatGroups(rows))
+  const order = useChatOrder(sessions.data?.chat_order)
+  const groups = paintChatGroups(buildChatGroups(rows, order))
   const chats = flattenChats(groups)
   // jump targets: every session, not just each worktree's focus — two agents
   // in one worktree each get their own stop (Alt+l cycles both). `ordered`
   // keeps one focus id per worktree for the split's default pick.
   const ordered = chats.map((c) => c.focus)
   const allSessions = chats.flatMap((c) => c.sessions)
-  const order = allSessions.map((row) => row.id)
+  const listOrder = allSessions.map((row) => row.id)
   const byId = new Map(allSessions.map((row) => [row.id, row]))
   const matches = (kind: JumpKind) => (id: string) => {
     const row = byId.get(id)
@@ -60,7 +62,7 @@ export function useSessionNav(current: string) {
   }
   /** the next `kind` session down the list from `from` (wrapping) */
   const nextOf = (kind: JumpKind, from: string, step = 1, inclusive = false) =>
-    nextAfter(order, matches(kind), from, step, inclusive)
+    nextAfter(listOrder, matches(kind), from, step, inclusive)
   const go = useCallback(
     (row: SessionCard | string, opts: { replace?: boolean } = {}) => {
       const target =
@@ -81,7 +83,17 @@ export function useSessionNav(current: string) {
     return id
   }
   const counts = countJumpKinds(allSessions)
-  return { rows, groups, chats, ordered, order, nextOf, jump, go, counts }
+  return {
+    rows,
+    groups,
+    chats,
+    ordered,
+    order: listOrder,
+    nextOf,
+    jump,
+    go,
+    counts,
+  }
 }
 
 /**

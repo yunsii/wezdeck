@@ -352,6 +352,26 @@ describe.runIf(attention)('Session keys on the phone', () => {
       .toEqual([['nav-d', true]])
     await strip.locator('[data-status=waiting]').click()
     await page.waitForURL(/\/console\/sessions\/nav-[ab]$/)
+    await page.goBack()
+    await page.waitForURL(/\/console\/sessions(\?[^/]*)?$/)
+    // a stop on the last-opened row keeps its bar and still shows the tint
+    await page.locator('[data-session=nav-c]').click()
+    await page.waitForURL('**/console/sessions/nav-c')
+    await page.goBack()
+    await page.waitForURL(/\/console\/sessions(\?[^/]*)?$/)
+    await strip.locator('[data-status=running]').click()
+    const navC = page.locator(
+      '[data-testid=session-chats] [data-session=nav-c]',
+    )
+    await expect
+      .poll(() =>
+        navC.evaluate((row) => ({
+          bar: row.classList.contains('row-selected'),
+          cycled: row.classList.contains('row-cycled'),
+          tinted: getComputedStyle(row).backgroundColor !== 'rgba(0, 0, 0, 0)',
+        })),
+      )
+      .toEqual({ bar: true, cycled: true, tinted: true })
     await context.close()
   })
 

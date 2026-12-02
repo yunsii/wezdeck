@@ -21,8 +21,7 @@ import { useLoadingDebug } from '#/lib/loading-debug'
 import { useOpenRecentOnSpace } from './session-space'
 import { useLocale } from '#/lib/locale-context'
 import { trace } from '#/lib/client-trace'
-import { ChatGroupRow } from './session-chat-group'
-import { ChatRow } from './session-chat-row'
+import { ChatListItem } from './session-list-item'
 import { useIsWide } from '#/lib/use-media'
 import { NOT_PAIRED } from '#/lib/remote-link'
 import { RepoLinksSheet } from './repo-links'
@@ -31,6 +30,13 @@ import { RepoSectionHeader } from './repo-section-header'
 import { SessionListSkeleton } from './session-skeleton'
 import { SessionStatusStrip } from './session-status-strip'
 import { useRecentRowMark } from './session-recent'
+import {
+  ReorderBar,
+  reorderListProps,
+  useChatOrder,
+  useReorderKeys,
+  useReorderRepo,
+} from './session-reorder'
 import { NewSessionButton } from './session-new'
 import { useStageText } from './session-new-panels'
 import { isVirtualSessionId, jobSessionId } from './session-new-route'
@@ -285,10 +291,14 @@ export function SessionList({
     ...row,
     draft: readDraft(sessionDraftKey(row.id)).trim(),
   }))
+  const savedOrder = sessions.data?.chat_order
+  const chatOrder = useChatOrder(savedOrder)
+  const reorderRepo = useReorderRepo()
   const groups = buildChatGroups(
     tagFilter
       ? rowsWithDrafts.filter((row) => row.tags?.includes(tagFilter))
       : rowsWithDrafts,
+    chatOrder,
   )
   const previewLabels = useChatPreviewLabels()
   const timeOf = useChatTimeLabel()
@@ -328,6 +338,7 @@ export function SessionList({
 
   useSessionListTrace(painted, selected)
   useRecentRowMark(!split, painted)
+  useReorderKeys(painted, savedOrder)
 
   const visibleCreating = creatingJobs
 
@@ -387,39 +398,27 @@ export function SessionList({
                   setLinksOpen(true)
                 }}
               />
-              <ul className="chat-list">
+              {reorderRepo === repo.key ? <ReorderBar /> : null}
+              <ul
+                className="chat-list"
+                {...reorderListProps(reorderRepo === repo.key)}
+              >
                 {repo.chats.map((chat) => (
-                  <m.li
-                    layout="position"
-                    transition={SESSION_ROW_LAYOUT_TRANSITION}
+                  <ChatListItem
                     key={
                       chat.grouped || chat.sessions.length > 1
                         ? chat.key
                         : `session:${chat.focus.id}`
                     }
-                    data-worktree={chat.title}
-                    data-group={
-                      chat.grouped || chat.sessions.length > 1 ? '' : undefined
-                    }
-                  >
-                    {chat.grouped || chat.sessions.length > 1 ? (
-                      <ChatGroupRow
-                        chat={chat}
-                        selectedId={selected}
-                        replace={replaceSession}
-                        preview={previewOf(chat)}
-                        timeOf={timeOf}
-                      />
-                    ) : (
-                      <ChatRow
-                        chat={chat}
-                        selectedId={selected}
-                        replace={replaceSession}
-                        preview={previewOf(chat)}
-                        timeLabel={timeOf(chat.focus.ts)}
-                      />
-                    )}
-                  </m.li>
+                    repo={repo}
+                    chat={chat}
+                    reordering={reorderRepo === repo.key}
+                    saved={savedOrder?.[repo.key]}
+                    selected={selected}
+                    replace={replaceSession}
+                    preview={previewOf(chat)}
+                    timeOf={timeOf}
+                  />
                 ))}
               </ul>
             </section>

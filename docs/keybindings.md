@@ -48,3 +48,8 @@ the Web page is closed.
 - Background shell tasks are separate from the Agent turn. An unconfirmed
   interrupt leaves the running state intact; background work may continue and
   needs the Agent's own task controls to stop it.
+- In the 会话 list, `Alt+Shift+↑` / `Alt+Shift+↓` on a focused row moves it
+  inside its repository (saved for every device). 调整顺序 in a row's menu
+  (`Shift+F10`, right-click, long press) shows a ⠿ handle per row: drag it, or
+  focus it and press `↑` / `↓`; `Esc` or 完成 leaves. Repositories stay in
+  name order. See [`web-pwa.md`](./web-pwa.md).
