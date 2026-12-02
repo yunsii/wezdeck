@@ -36,6 +36,9 @@ func isolateHome(dir string) {
 }
 
 func TestMain(m *testing.M) {
+	if code, ok := runSharded(); ok {
+		os.Exit(code)
+	}
 	dir, err := os.MkdirTemp("", "wezdeck-test-pins-")
 	if err != nil {
 		panic(err)
