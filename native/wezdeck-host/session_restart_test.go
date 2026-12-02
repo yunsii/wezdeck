@@ -26,6 +26,11 @@ func restartFixture(t *testing.T) (dir, socket, pane, attention string) {
 		t.Setenv(v, p)
 	}
 	t.Setenv("XDG_STATE_HOME", filepath.Join(dir, "state"))
+	// An agent pane exports the live attention path; anything started in
+	// the test tmux server would inherit it and write the operator's
+	// attention.json (2026-12-02: a relay test's agent left a row there).
+	t.Setenv("WEZDECK_ATTENTION_STATE_PATH", "")
+	_ = os.Unsetenv("WEZDECK_ATTENTION_STATE_PATH")
 	socket = filepath.Join("/tmp", "wd-restart-"+newDiagID())
 	t.Cleanup(func() { _ = exec.Command("tmux", "-S", socket, "kill-server").Run() })
 	// a process named claude: the relay lists an archived entry only while

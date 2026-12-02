@@ -92,6 +92,14 @@ func TestSessionCLIRelayResolvesSessionToCurrentChat(t *testing.T) {
 	t.Setenv("WEZDECK_SESSION_CATALOG_FILE", filepath.Join(dir, "catalog.json"))
 	t.Setenv("WEZDECK_SESSION_RELAYS_FILE", filepath.Join(dir, "relays.json"))
 	t.Setenv("WEZDECK_SESSIONS_FILE", filepath.Join(dir, "sessions.json"))
+	// Attaching must not start anything: a stub launcher records a call
+	// instead of starting a real agent when the resolution regresses.
+	launched := filepath.Join(dir, "launched")
+	launcher := filepath.Join(dir, "launcher")
+	if err := os.WriteFile(launcher, []byte("#!/usr/bin/env bash\ntouch "+launched+"\nexit 1\n"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("WEZDECK_SESSION_RELAY_LAUNCHER", launcher)
 	repo := filepath.Join(dir, "repo")
 	catalogTestRepo(t, repo)
 	const first = "11111111-2222-4333-8444-555555555555"
@@ -124,6 +132,9 @@ func TestSessionCLIRelayResolvesSessionToCurrentChat(t *testing.T) {
 	gotSocket, gotPane, target, err := sessionCLIRelay(first)
 	if err != nil || gotSocket != socket || gotPane != pane || target != current {
 		t.Fatalf("session relay: socket=%q pane=%q target=%q err=%v", gotSocket, gotPane, target, err)
+	}
+	if _, err := os.Stat(launched); !os.IsNotExist(err) {
+		t.Fatalf("attaching the current chat started an agent: %v", err)
 	}
 	if _, err := os.Stat(sessionRelaysPath()); !os.IsNotExist(err) {
 		t.Fatalf("attaching the current chat created a relay record: %v", err)
