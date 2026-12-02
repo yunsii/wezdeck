@@ -444,7 +444,9 @@ bubbles (`PendingBubbles`) also offer 1-tap `To ticket` with zero re-upload.
 
 Use the diagnostic ID (`op_id`) to join browser `web-write` traces to
 `event=write` and `event=pane_write` in `relay.log`. The pane row records
-the target, tmux step, and elapsed time. On failure it includes a bounded
+the target, tmux step, and elapsed time; `action=key` rows also name the key
+(`key="Escape"`, `key="1"`, …) so a dialog a client dismissed is told apart
+from one that closed on its own. On failure it includes a bounded
 snapshot of attached client flags taken after the error.
 At `stage=submit` the paste succeeded and Enter failed. The composer keeps
 the draft and skips automatic retry. Check the terminal input before a

@@ -360,7 +360,7 @@ func keyToSessionWithOp(args json.RawMessage, clientOp string) (any, error) {
 	}
 	started := time.Now()
 	reply, err := sendSessionKey(e, a.Key)
-	logPaneWrite(e, clientOp, "key", started, err)
+	logPaneWriteKey(e, clientOp, "key", a.Key, started, err)
 	return reply, err
 }
 

@@ -85,3 +85,25 @@ func TestReadOnlyTmuxWriteStages(t *testing.T) {
 		t.Fatalf("pane did not retain the partial input: %s", screen)
 	}
 }
+
+func TestPaneWriteLogNamesKey(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("WEZDECK_RELAY_LOG_DIR", dir)
+	e := attentionEntry{SessionID: "session-key", TmuxPane: "%7"}
+	logPaneWriteKey(e, "op-key", "key", "Escape", time.Now(), nil)
+	logPaneWrite(e, "op-send", "send", time.Now(), nil)
+	raw, err := os.ReadFile(filepath.Join(dir, "relay.log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.TrimSpace(string(raw)), "\n")
+	if len(lines) != 2 {
+		t.Fatalf("want 2 rows, got %q", raw)
+	}
+	if !strings.Contains(lines[0], `op_id="op-key" action="key" key="Escape" session="session-key"`) {
+		t.Fatalf("key row: %s", lines[0])
+	}
+	if strings.Contains(lines[1], "key=") {
+		t.Fatalf("send row must not carry key=: %s", lines[1])
+	}
+}

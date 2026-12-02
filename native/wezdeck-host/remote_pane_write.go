@@ -31,6 +31,13 @@ func (e *paneWriteError) Error() string {
 }
 
 func logPaneWrite(e attentionEntry, op, action string, started time.Time, err error) {
+	logPaneWriteKey(e, op, action, "", started, err)
+}
+
+// logPaneWriteKey also names the key for action=key, so a dialog that closed
+// on its own can be told apart from an Escape / C-c sent by a client. Keys
+// come from allowedKeys only; message text never reaches this row.
+func logPaneWriteKey(e attentionEntry, op, action, key string, started time.Time, err error) {
 	elapsed := time.Since(started).Milliseconds()
 	stage := "dispatched"
 	snapshot := ""
@@ -43,8 +50,12 @@ func logPaneWrite(e attentionEntry, op, action string, started time.Time, err er
 		}
 		snapshot = paneWriteClientSnapshot(e.TmuxSocket)
 	}
-	relayLogf("pane_write", "op_id=%q action=%q session=%q pane=%q stage=%q ok=%t ms=%d clients=%q",
-		op, action, e.SessionID, e.TmuxPane, stage, err == nil, elapsed, snapshot)
+	keyField := ""
+	if key != "" {
+		keyField = fmt.Sprintf(" key=%q", key)
+	}
+	relayLogf("pane_write", "op_id=%q action=%q%s session=%q pane=%q stage=%q ok=%t ms=%d clients=%q",
+		op, action, keyField, e.SessionID, e.TmuxPane, stage, err == nil, elapsed, snapshot)
 }
 
 // Capture flags from the whole server: tmux may select a client attached
