@@ -177,6 +177,12 @@ function useClaudeAskState({
   }
 }
 
+// box-drawing (U+2500–257F) or block elements (U+2580–259F)
+const DIAGRAM_CHARS = /[\u2500-\u259f]/
+function isDiagram(text: string) {
+  return DIAGRAM_CHARS.test(text)
+}
+
 export function ClaudeAsk({
   elicitation,
   screen,
@@ -305,7 +311,14 @@ export function ClaudeAsk({
                   // it sits under its option (questions say "the version on the right")
                   <pre
                     data-testid="ask-option-preview"
-                    className="-mt-1 max-h-48 min-w-0 max-w-full overflow-auto rounded-control bg-brand-surface px-3 py-2 font-mono text-meta leading-snug [overflow-wrap:anywhere] whitespace-pre-wrap text-brand-muted"
+                    className={cn(
+                      '-mt-1 max-h-48 min-w-0 max-w-full overflow-auto rounded-control bg-brand-surface px-3 py-2 font-mono text-meta leading-snug text-brand-muted',
+                      // a box-drawn mockup only reads with its lines intact:
+                      // scroll sideways; a prose draft wraps
+                      isDiagram(preview)
+                        ? 'whitespace-pre'
+                        : '[overflow-wrap:anywhere] whitespace-pre-wrap',
+                    )}
                   >
                     {preview}
                   </pre>

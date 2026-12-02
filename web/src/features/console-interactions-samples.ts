@@ -86,6 +86,12 @@ export const ASK_PREVIEW: Elicitation = {
             'Hi Gavin，确认两件事：\n1. 生产是否开着 mock？\n2. 这是预期的吗？',
         },
         { label: '只问前一点', preview: 'Hi Gavin，生产是否开着 mock？' },
+        {
+          // a box-drawn mockup: its lines must not wrap on a phone
+          label: '附一张示意',
+          preview:
+            '┌──────────────────────────┐   ┌──────────────────────────┐\n│ ◉ 会话列表分组     07:41 │ → │ ◉ 会话列表分组     07:42 │\n│ ▸ 运行 pnpm test         │   │ ↑ 编辑 session-list.tsx  │\n└──────────────────────────┘   └──────────────────────────┘',
+        },
         { label: '先不发' },
       ],
     },
