@@ -22,7 +22,7 @@ msgctxt "list separator"
 msgid ", "
 msgstr "，"
 
-#: src/features/chat-thread.tsx:557
+#: src/features/chat-thread.tsx:558
 msgid "· summary"
 msgstr "· 摘要"
 
@@ -1511,11 +1511,11 @@ msgstr "上下文"
 msgid "Context {usedTokens} / {limitTokens}"
 msgstr "上下文 {usedTokens} / {limitTokens}"
 
-#: src/features/chat-thread.tsx:541
+#: src/features/chat-thread.tsx:542
 msgid "Context compacted (/compact)"
 msgstr "上下文已手动压缩"
 
-#: src/features/chat-thread.tsx:542
+#: src/features/chat-thread.tsx:543
 msgid "Context compacted automatically"
 msgstr "上下文已自动压缩"
 
@@ -1578,8 +1578,8 @@ msgstr "已复制原始日志"
 msgid "Copied: {shown}"
 msgstr "已复制：{shown}"
 
-#: src/features/chat-markdown.tsx:145
-#: src/features/chat-markdown.tsx:146
+#: src/features/chat-markdown.tsx:154
+#: src/features/chat-markdown.tsx:155
 #: src/features/doc-code-block.tsx:108
 #: src/features/host-file-sheet.tsx:127
 #: src/features/inspector.tsx:87
@@ -1609,7 +1609,7 @@ msgstr "复制文档"
 msgid "Copy error"
 msgstr "复制错误信息"
 
-#: src/features/chat-markdown.tsx:103
+#: src/features/chat-markdown.tsx:112
 #: src/features/sent-history.tsx:201
 #: src/features/ticket-pipeline.tsx:177
 msgid "Copy failed"

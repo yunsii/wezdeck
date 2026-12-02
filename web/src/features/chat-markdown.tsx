@@ -3,7 +3,14 @@
 // reveal; `variant="document"` renders spacious long-form Markdown with clear
 // heading hierarchy, Shiki code blocks, responsive tables and fit-to-width
 // Mermaid diagrams.
-import { isValidElement, useEffect, useRef, useState } from 'react'
+import {
+  isValidElement,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
+import type React from 'react'
 import { Check, Copy } from 'lucide-react'
 import { toast } from 'sonner'
 import { useLingui } from '@lingui/react/macro'
@@ -18,6 +25,8 @@ import { cn } from '#/lib/utils'
 import { DocCodeBlock } from './doc-code-block'
 import { HostFileLink } from './host-file-context'
 import { MermaidBlock } from './mermaid-block'
+import { SWEEP_FADE_MS, SWEEP_MS } from './chat-stream'
+import type { RevealMode } from './chat-stream'
 
 const hardenEntry = defaultRehypePlugins.harden as [
   unknown,
@@ -420,26 +429,85 @@ const wordFade = {
   maxBacklogMs: 260,
 } as const
 
+/**
+ * Reveal 'sweep' (chat-stream.ts): the reply is rendered once and each
+ * character comes in pale — a quarter of its own colour — then darkens to
+ * it (`sd-ink`, chat.css), staggered in reading order so a pale front runs
+ * down the reply, each line left to right, within `sweepMs` however long
+ * the reply is (2026-12-03, the Google AI search feel the user picked over
+ * a plain fade). Han splits per character either way; `char` does the same
+ * for Latin words.
+ */
+/** characters that get a span: no code fences, no Markdown punctuation */
+function inkedLength(text: string) {
+  return text.replace(/```[\s\S]*?(```|$)/g, '').replace(/[\s#*_`>|-]/g, '')
+    .length
+}
+
+function sweepInk(text: string, sweepMs: number) {
+  return {
+    animation: 'ink',
+    duration: SWEEP_FADE_MS,
+    easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)',
+    sep: 'char',
+    // the last character starts by sweepMs: never compressed by the cap
+    stagger: Math.min(
+      40,
+      Math.max(0.5, sweepMs / Math.max(1, inkedLength(text))),
+    ),
+    maxBacklogMs: sweepMs + 200,
+  } as const
+}
+
+/**
+ * Code blocks and tables get no character spans: each wipes in top to
+ * bottom when the front reaches it (chat.css `block-wipe`) — the delay of
+ * the last character before it (Streamdown's `--sd-delay`).
+ */
+function useSweepDelays(
+  root: React.RefObject<HTMLDivElement | null>,
+  on: boolean,
+) {
+  useLayoutEffect(() => {
+    const blocks = root.current?.firstElementChild?.children
+    if (!on || !blocks) return
+    let front = '0ms'
+    for (const block of blocks) {
+      if (!(block instanceof HTMLElement)) continue
+      if (block.querySelector('pre, table'))
+        block.style.setProperty('--sweep-delay', front)
+      const chars = block.querySelectorAll<HTMLElement>('[data-sd-animate]')
+      const last = chars.item(chars.length - 1) as HTMLElement | null
+      front = last?.style.getPropertyValue('--sd-delay') || front
+    }
+  }, [root, on])
+}
+
 export function ChatMarkdown({
   text,
   streaming = false,
   variant = 'chat',
   reveal = 'phrases',
+  sweepMs = SWEEP_MS,
   className,
 }: {
   text: string
   streaming?: boolean
   variant?: 'chat' | 'document'
-  /** 'blocks': each new block wipes in (chat.css `block-wipe`), no per-word fade */
-  reveal?: 'phrases' | 'blocks'
+  /** 'sweep': pale characters darken in reading order (`sweepInk`) */
+  reveal?: RevealMode
+  /** how long the sweep's front takes over the whole reply */
+  sweepMs?: number
   className?: string
 }) {
   const isDoc = variant === 'document'
-  const blocks = !isDoc && reveal === 'blocks'
+  const sweep = !isDoc && reveal === 'sweep'
+  const root = useRef<HTMLDivElement>(null)
+  useSweepDelays(root, sweep && streaming)
   return (
     <div
-      // set while it streams, so only blocks inserted meanwhile wipe in
-      data-reveal={blocks && streaming ? 'blocks' : undefined}
+      ref={root}
+      data-reveal={sweep && streaming ? 'sweep' : undefined}
       className={cn(
         'markdown-prose min-w-0 max-w-full text-body break-words',
         isDoc ? 'leading-7' : 'leading-relaxed',
@@ -449,7 +517,7 @@ export function ChatMarkdown({
       <Streamdown
         components={isDoc ? documentComponents : chatComponents}
         rehypePlugins={rehypePlugins}
-        animated={isDoc || blocks ? false : wordFade}
+        animated={isDoc ? false : sweep ? sweepInk(text, sweepMs) : wordFade}
         isAnimating={isDoc ? false : streaming}
       >
         {text}

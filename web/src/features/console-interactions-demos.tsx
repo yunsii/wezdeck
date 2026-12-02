@@ -150,7 +150,7 @@ function SessionAgentsFooter() {
 /**
  * A long reply streaming in while the agent works: the reply grows, the turn
  * line under it (运行中) stays put on screen. 重放 streams it again.
- * `reveal="blocks"` shows the block-by-block wipe on a mixed reply.
+ * `reveal="sweep"` shows the pale-to-ink sweep on a mixed reply.
  */
 export function StreamDemo({ reveal = 'phrases' }: { reveal?: RevealMode }) {
   const [round, setRound] = useState(0)
@@ -159,7 +159,7 @@ export function StreamDemo({ reveal = 'phrases' }: { reveal?: RevealMode }) {
       <Button
         variant="plain"
         type="button"
-        data-testid={reveal === 'blocks' ? 'blocks-replay' : 'stream-replay'}
+        data-testid={reveal === 'sweep' ? 'sweep-replay' : 'stream-replay'}
         onClick={() => setRound((n) => n + 1)}
         className="justify-self-start rounded-full bg-brand-surface px-3 py-1 text-caption"
       >
@@ -186,7 +186,7 @@ function StreamRound({ round, reveal }: { round: number; reveal: RevealMode }) {
           { role: 'user', text: `重放 ${round + 1}` },
           {
             role: 'assistant',
-            text: reveal === 'blocks' ? MIXED_REPLY : LONG_REPLY,
+            text: reveal === 'sweep' ? MIXED_REPLY : LONG_REPLY,
           },
         ]),
       1_800,
@@ -195,7 +195,7 @@ function StreamRound({ round, reveal }: { round: number; reveal: RevealMode }) {
   }, [round, reveal])
   return (
     <SessionFrame
-      testId={reveal === 'blocks' ? 'blocks-demo' : 'stream-demo'}
+      testId={reveal === 'sweep' ? 'sweep-demo' : 'stream-demo'}
       count={messages.length}
       thread={
         <ChatThread

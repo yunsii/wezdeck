@@ -1,11 +1,14 @@
 // A new agent reply writing itself in, and the next messages wait their
 // turn (chat-thread.tsx reveals them one at a time). Two ways:
 // - 'phrases': phrase-sized batches at reading pace (~60 chars a second);
-// - 'blocks': block by block — a paragraph, a list item, a code block —
-//   each wiping in top to bottom, left to right (chat.css `block-wipe`), the
-//   whole reply laid out within ~1.5 s however long it is, so the eye reads
-//   at its own pace instead of waiting for the animation (2026-12-03, the
-//   Google AI search feel; on trial in 交互调试 before it replaces phrases).
+// - 'sweep': the whole reply at once, its characters fading in reading
+//   order — top to bottom, each line left to right — within ~1.5 s however
+//   long it is (chat-markdown.tsx `sweepFade`), so the eye reads at its own
+//   pace instead of waiting for the animation (2026-12-03, the Google AI
+//   search feel; on trial in 交互调试 before it replaces phrases). The text
+//   is rendered once: Streamdown restarts every pending fade as shown when
+//   the text changes, so feeding it block by block every ~0.1 s cut each
+//   fade short and the blocks just popped in.
 import { useEffect, useRef, useState } from 'react'
 
 const reducedMotion = () =>
@@ -41,54 +44,14 @@ function batchEnd(text: string, from: number, step: number) {
   return end
 }
 
-export type RevealMode = 'phrases' | 'blocks'
+export type RevealMode = 'phrases' | 'sweep'
 
-/** the whole reply is laid out within this, however many blocks */
-const BLOCKS_CAP_MS = 1_500
-/** gap between two blocks: calm for a few, quick for many */
-const BLOCK_MIN_MS = 90
-const BLOCK_MAX_MS = 320
-const RUSH_BLOCK_MS = 60
-/** one block's wipe (chat.css `block-wipe`) */
-export const WIPE_MS = 420
-
-const FENCE = /^\s*(```|~~~)/
-/** a line that starts a block of its own (list item, heading, quote, fence, rule, table) */
-const BLOCK_START =
-  /^\s*([-*+]\s|\d+[.)]\s|#{1,6}\s|>|```|~~~|([-*_]\s*){3,}$|\|)/
-
-/**
- * Where each block of a Markdown reply ends (exclusive offsets, ascending;
- * the last is always text.length): after a paragraph, a list item, a
- * heading, a whole code fence. Cut there, the shown text never holds half
- * a paragraph or an open fence.
- */
-export function blockEnds(text: string): Array<number> {
-  const lines = text.split('\n')
-  const ends: Array<number> = []
-  let offset = 0
-  let fenced = false
-  lines.forEach((line, i) => {
-    const end = offset + line.length
-    offset = end + 1
-    const fence = FENCE.test(line)
-    if (fence) fenced = !fenced
-    if (fenced || !line.trim()) return
-    let next = i + 1
-    while (next < lines.length && !lines[next]?.trim()) next++
-    if (next >= lines.length) return
-    const tableRow = /^\s*\|/.test(line) && /^\s*\|/.test(lines[next] ?? '')
-    if (
-      // a fence that closes here (an opening one returned above)
-      fence ||
-      next > i + 1 ||
-      (!tableRow && BLOCK_START.test(lines[next] ?? ''))
-    )
-      ends.push(end)
-  })
-  if (ends.at(-1) !== text.length) ends.push(text.length)
-  return ends
-}
+/** the whole reply has started fading in within this */
+export const SWEEP_MS = 1_500
+/** with messages waiting behind it */
+export const RUSH_SWEEP_MS = 500
+/** one character's fade */
+export const SWEEP_FADE_MS = 480
 
 /**
  * Stream a just-arrived reply in the way Gemini's feels: a phrase-sized
@@ -104,9 +67,11 @@ export function useStream(
   rush = false,
   mode: RevealMode = 'phrases',
 ) {
-  const [shown, setShown] = useState(active ? 0 : text.length)
-  // the last words are still blurring in when the text is complete
-  const [settling, setSettling] = useState(false)
+  const sweep = mode === 'sweep'
+  const [shown, setShown] = useState(active && !sweep ? 0 : text.length)
+  // the last words are still blurring in when the text is complete; a
+  // sweep is all fading from its first frame
+  const [settling, setSettling] = useState(active && sweep)
   const at = useRef(shown)
   const done = useRef(onDone)
   done.current = onDone
@@ -118,43 +83,18 @@ export function useStream(
       return
     }
     let tail: ReturnType<typeof setTimeout> | undefined
-    const settle = () => {
+    const settle = (ms: number) => {
       setSettling(true)
-      tail = setTimeout(
-        () => {
-          setSettling(false)
-          done.current?.()
-        },
-        mode === 'blocks' ? WIPE_MS : SETTLE_MS,
-      )
+      tail = setTimeout(() => {
+        setSettling(false)
+        done.current?.()
+      }, ms)
     }
-    if (mode === 'blocks') {
-      const ends = blockEnds(text).filter((end) => end > at.current)
-      if (!ends.length) {
-        settle()
-        return () => clearTimeout(tail)
-      }
-      const gap = rush
-        ? RUSH_BLOCK_MS
-        : Math.min(
-            BLOCK_MAX_MS,
-            Math.max(BLOCK_MIN_MS, BLOCKS_CAP_MS / ends.length),
-          )
-      let next = 0
-      const step = () => {
-        at.current = ends[next++] ?? text.length
-        setShown(at.current)
-        if (next < ends.length) return
-        clearInterval(timer)
-        settle()
-      }
-      // the first block goes in at once; the rest follow `gap` apart
-      const timer = setInterval(step, gap)
-      step()
-      return () => {
-        clearInterval(timer)
-        clearTimeout(tail)
-      }
+    if (sweep) {
+      at.current = text.length
+      setShown(text.length)
+      settle((rush ? RUSH_SWEEP_MS : SWEEP_MS) + SWEEP_FADE_MS)
+      return () => clearTimeout(tail)
     }
     const cps = rush ? RUSH_CPS : READ_CPS
     // short replies still take ~0.6 s, so they don't pop
@@ -165,14 +105,14 @@ export function useStream(
       setShown(at.current)
       if (at.current >= text.length) {
         clearInterval(timer)
-        settle()
+        settle(SETTLE_MS)
       }
     }, TICK_MS)
     return () => {
       clearInterval(timer)
       clearTimeout(tail)
     }
-  }, [text, active, rush, mode])
+  }, [text, active, rush, sweep])
   return {
     text: text.slice(0, shown),
     streaming: active && (shown < text.length || settling),

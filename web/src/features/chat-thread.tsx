@@ -32,7 +32,7 @@ import type { Activity } from './chat-turn'
 import { cn } from '#/lib/utils'
 import { trace } from '#/lib/client-trace'
 import { ChatMarkdown, CopyableBlock } from './chat-markdown'
-import { useStream } from './chat-stream'
+import { RUSH_SWEEP_MS, SWEEP_MS, useStream } from './chat-stream'
 import type { RevealMode } from './chat-stream'
 import { SmoothGrow } from './chat-grow'
 import { catchUp, useCatchUpSignal } from './chat-catchup'
@@ -150,6 +150,7 @@ const Bubble = memo(function BubbleView({
             text={live.text}
             streaming={live.streaming}
             reveal={reveal}
+            sweepMs={rush ? RUSH_SWEEP_MS : SWEEP_MS}
           />
         )}
       </CopyableBlock>

@@ -351,15 +351,15 @@ function streamSections(
       id: 'stream-blocks',
       tags: ['common'],
       title: {
-        zh: '回复逐块扫出（试用）',
-        en: 'Reply wiping in block by block (trial)',
+        zh: '回复浅色先出再变深（试用）',
+        en: 'Reply inking in, pale to dark (trial)',
       },
       source: {
-        zh: '新到的回复按块铺开：段落、列表项、代码块依次从上到下、从左到右扫出，整条约 1.5 秒内铺完（chat-stream.ts reveal=blocks，chat.css block-wipe）；试用中，正式聊天仍按阅读速度逐批显示',
-        en: 'a new reply lays out block by block — paragraphs, list items, code blocks each wipe in top to bottom, left to right — the whole reply within ~1.5 s (chat-stream.ts reveal=blocks, chat.css block-wipe); on trial, chats still use reading-pace batches',
+        zh: '新到的回复整条一次给出，每个字先以浅色出现、再变成正文色，按阅读顺序从上到下、每行从左到右推进，整条约 1.5 秒推完；代码块和表格在前沿到达时从上往下扫出（chat-stream.ts reveal=sweep，chat.css sd-ink / block-wipe）；试用中，正式聊天仍按阅读速度逐批显示',
+        en: 'a new reply arrives whole; each character shows pale then darkens, in reading order — top to bottom, each line left to right — the whole reply within ~1.5 s; code blocks and tables wipe in as the front reaches them (chat-stream.ts reveal=sweep, chat.css sd-ink / block-wipe); on trial, chats still use reading-pace batches',
       },
       keys: { zh: '无（重放可再看一次）', en: 'None (Replay runs it again)' },
-      demo: <StreamDemo reveal="blocks" />,
+      demo: <StreamDemo reveal="sweep" />,
     },
     {
       id: 'tools-arriving',

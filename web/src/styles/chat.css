@@ -115,45 +115,49 @@
   animation: chat-in var(--motion-medium) var(--ease-enter);
 }
 
-/* Reveal 'blocks' (chat-stream.ts, Google AI search feel): while a reply
-   streams, each block inserted — a paragraph, a heading, a code block —
-   wipes in top to bottom, left to right: a soft-edged mask three times its
-   size slides from its bottom-right third (clear) to its top-left third
-   (solid). A mask clips to the box, and list markers hang outside it (they
-   popped in only once the reply settled): a list is not masked, its items
-   fade in one by one instead, marker and all. Each block sits in a
-   .copyable-block (chat-markdown.tsx), so an item is two levels down. The
-   attribute goes when the reply settles, and the animations with it. */
+/* Reveal 'sweep' (chat-stream.ts, Google AI search feel): while a reply
+   comes in, each character shows pale — a quarter of its own colour — and
+   darkens to it, staggered in reading order (chat-markdown.tsx `sweepInk`;
+   Streamdown names the animation sd-<name>), so a pale front runs down the
+   reply. currentColor in a color keyframe is the inherited colour, so bold,
+   links and headings start pale in their own colour. Code blocks and tables
+   get no character spans: they wait pale (25%, like the characters) and
+   darken top to bottom when the front reaches them (`--sweep-delay`, set
+   by useSweepDelays) — a 24%-wide soft edge
+   moving down over 640 ms (`--block-wipe`, a registered property so the
+   gradient stop animates; without @property it jumps once, midway). */
+@keyframes sd-ink {
+  from {
+    color: color-mix(in oklab, currentColor 25%, transparent);
+  }
+}
+
+@property --block-wipe {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 124%;
+}
+
 @keyframes block-wipe {
   from {
-    mask-position: 100% 100%;
+    --block-wipe: 0%;
   }
   to {
-    mask-position: 0 0;
+    --block-wipe: 124%;
   }
 }
 
-@keyframes block-item-in {
-  from {
-    opacity: 0;
-    transform: translateX(-4px);
-  }
-}
-
-.markdown-prose[data-reveal='blocks'] > div > :not(:has(> div > :is(ul, ol))) {
-  mask-image: linear-gradient(160deg, #000 40%, transparent 60%);
-  mask-size: 300% 300%;
-  mask-repeat: no-repeat;
-  animation: block-wipe 420ms var(--ease-standard) both;
-}
-
-.markdown-prose[data-reveal='blocks'] > div > * > div > :is(ul, ol) > li {
-  animation: block-item-in 420ms var(--ease-standard) both;
+.markdown-prose[data-reveal='sweep'] > div > :has(pre, table) {
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc(var(--block-wipe) - 24%),
+    rgb(0 0 0 / 25%) var(--block-wipe)
+  );
+  animation: block-wipe 640ms linear var(--sweep-delay, 0ms) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .markdown-prose[data-reveal='blocks'] > div > *,
-  .markdown-prose[data-reveal='blocks'] > div > * > div > :is(ul, ol) > li {
+  .markdown-prose[data-reveal='sweep'] > div > * {
     mask-image: none;
     animation: none;
   }

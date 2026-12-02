@@ -110,11 +110,11 @@ describe('Opening and closing a call', () => {
   })
 })
 
-// The block reveal (交互调试 › 回复逐块扫出): a new reply lays out block by
-// block — each block wiping in — and is whole within ~1.5 s however long,
-// where the reading-pace reveal took tens of seconds for a long reply.
-
-it('lays a reply out block by block, whole within the cap', async () => {
+// The sweep reveal (交互调试 › 回复浅色先出再变深): a new reply arrives
+// whole and its characters show pale, then darken, in reading order — a
+// pale front running down the reply within ~1.5 s however long it is, where
+// the reading-pace reveal took tens of seconds for a long reply.
+it('a reply inks in pale to dark, its front moving down in reading order', async () => {
   const browser = await chromium.launch()
   try {
     const context = await browser.newContext({
@@ -123,60 +123,63 @@ it('lays a reply out block by block, whole within the cap', async () => {
     })
     const page = await context.newPage()
     await page.goto(`${base}/zh/console/me/interactions#stream-blocks`)
-    const demo = page.getByTestId('blocks-demo')
+    const demo = page.getByTestId('sweep-demo')
     await demo.waitFor({ timeout: 20_000 })
-    // every frame from the reply's first block: how many blocks show, and
-    // whether they wipe (mask animation) while the reply streams
-    const frames = await demo.evaluate(
+    // every frame from the reply's arrival: where the pale front is (the
+    // first character still pale, of all characters), and the code block's delay
+    type Frame = { t: number; front: number; total: number; live: boolean }
+    const { frames, codeDelay } = await demo.evaluate(
       (root) =>
-        new Promise<
-          Array<{ t: number; blocks: number; wiping: boolean; live: boolean }>
-        >((done) => {
-          const out: Array<{
-            t: number
-            blocks: number
-            wiping: boolean
-            live: boolean
-          }> = []
+        new Promise<{ frames: Array<Frame>; codeDelay: string }>((done) => {
+          const out: Array<Frame> = []
+          let delay = ''
           let start = 0
+          // rgba(r, g, b, a) or oklab(l a b / alpha), as color-mix computes
+          const alpha = (el: Element) => {
+            const c = getComputedStyle(el).color
+            const m = /rgba\([^)]*,\s*([\d.]+)\)|\/\s*([\d.]+)\s*\)/.exec(c)
+            return m ? Number(m[1] || m[2]) : 1
+          }
           const tick = (now: number) => {
             const reply = root.querySelector('[data-msg="5"] .markdown-prose')
             if (reply) {
               start ||= now
-              const blocks = reply.querySelectorAll(
-                ':scope > div > *, :scope > div > * > div > :is(ul, ol) > li',
-              )
+              const chars = [...reply.querySelectorAll('[data-sd-animate]')]
+              const front = chars.findIndex((c) => alpha(c) < 0.9)
               out.push({
                 t: now - start,
-                blocks: blocks.length,
-                wiping:
-                  blocks.length > 0 &&
-                  /^block-(wipe|item-in)$/.test(
-                    getComputedStyle(blocks[blocks.length - 1]).animationName,
-                  ),
+                front: front < 0 ? chars.length : front,
+                total: chars.length,
                 live: reply.hasAttribute('data-reveal'),
               })
+              const code = reply.querySelector<HTMLElement>(
+                ':scope > div > :has(pre)',
+              )
+              delay ||= code?.style.getPropertyValue('--sweep-delay') ?? ''
             }
-            if (!start || now - start < 4_000) requestAnimationFrame(tick)
-            else done(out)
+            if (!start || now - start < 3_500) requestAnimationFrame(tick)
+            else done({ frames: out, codeDelay: delay })
           }
           requestAnimationFrame(tick)
         }),
     )
-    const first = frames[0]
-    const whole = frames.at(-1)!.blocks
-    const wholeAt = frames.find((f) => f.blocks === whole)!.t
-    const counts = new Set(frames.map((f) => f.blocks))
+    const sweeping = frames.filter((f) => f.live && f.total > 0)
+    const fronts = sweeping.map((f) => f.front / f.total)
+    const mid = sweeping.find((f) => f.front > 0 && f.front < f.total)
+    const done = sweeping.find((f) => f.front >= f.total)
     console.log(
-      `blocks: first=${first.blocks} whole=${whole} at ${wholeAt.toFixed(0)}ms steps=${counts.size}`,
+      `sweep: chars=${sweeping[0]?.total} mid at ${mid?.t.toFixed(0)}ms done at ${done?.t.toFixed(0)}ms code delay ${codeDelay}`,
     )
-    // it starts with one block, not the whole reply, and steps through many
-    expect(first.blocks).toBeLessThanOrEqual(2)
-    expect(counts.size).toBeGreaterThan(10)
-    // whole within the cap (1.5 s) plus slack for a loaded machine
-    expect(wholeAt).toBeLessThan(2_500)
-    // the blocks wipe in while it streams; the wipe is gone once settled
-    expect(frames.some((f) => f.live && f.wiping)).toBe(true)
+    // the whole reply at once, characters pale behind a front that moves on
+    expect(sweeping[0]?.total ?? 0).toBeGreaterThan(200)
+    expect(mid).toBeDefined()
+    // reading order: the front never moves back
+    for (let i = 1; i < fronts.length; i++)
+      expect(fronts[i]).toBeGreaterThanOrEqual((fronts[i - 1] ?? 0) - 0.01)
+    // all inked within the sweep (1.5 s) plus the fade, with slack for load
+    expect(done?.t ?? Infinity).toBeLessThan(2_800)
+    // the code block waits for the front: its delay is its share of the text
+    expect(Number.parseInt(codeDelay, 10)).toBeGreaterThan(300)
     expect(frames.at(-1)!.live).toBe(false)
     await context.close()
   } finally {
