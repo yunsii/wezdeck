@@ -5,8 +5,9 @@
 // places: a zero kind shows 0 dimmed, only all-zero hides the strip. A chip
 // walks the fixed list order down from the focus (wrapping).
 // Wide split (under the list column): opens the next one in place.
-// Phone (inside the sticky list head): highlights and scrolls to it in the
-// list (session-cycle) — tapping the row opens it.
+// Phone (inside the sticky list head): 运行中 highlights and scrolls to the
+// next one in the list (session-cycle) — tapping the row opens it; 等你 and
+// 已完成 need an action, so they open the next one (push, back returns).
 import { useLingui } from '@lingui/react/macro'
 
 import { Button } from '#/components/ui/button'
@@ -53,8 +54,10 @@ export function SessionStatusStrip({
   /** phone: the next stop below the highlight (or the first row on screen) */
   const cycle = (kind: JumpKind) => {
     const from = cycledSession()
+    // a lone stop answers itself again: the tap scrolls back to it
     const to = from
-      ? nav.nextOf(kind, from)
+      ? (nav.nextOf(kind, from) ??
+        (nav.nextOf(kind, from, 1, true) === from ? from : undefined))
       : nav.nextOf(
           kind,
           firstVisibleRow(
@@ -95,7 +98,9 @@ export function SessionStatusStrip({
             disabled={empty}
             title={t`Next session: ${label} (${key})`}
             onClick={() => {
-              if (head) {
+              // phone: 运行中 only needs a look, so it walks the list in
+              // place; 等你 / 已完成 want an action, so they open
+              if (head && kind === 'running') {
                 const from = cycledSession()
                 const { to, via } = cycle(kind)
                 trace('session-follow', {

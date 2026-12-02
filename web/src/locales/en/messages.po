@@ -463,7 +463,7 @@ msgstr "Agent sessions"
 msgid "agent settings and execution mode"
 msgstr "agent settings and execution mode"
 
-#: src/features/session-status-strip.tsx:80
+#: src/features/session-status-strip.tsx:83
 msgid "Agent status"
 msgstr "Agent status"
 
@@ -2053,7 +2053,7 @@ msgstr "done"
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:54
 #: src/features/session-list.tsx:97
-#: src/features/session-status-strip.tsx:48
+#: src/features/session-status-strip.tsx:49
 msgid "Done"
 msgstr "Done"
 
@@ -3429,7 +3429,7 @@ msgstr "Next scheduled run"
 msgid "Next session waiting on you"
 msgstr "Next session waiting on you"
 
-#: src/features/session-status-strip.tsx:96
+#: src/features/session-status-strip.tsx:99
 msgid "Next session: {label} ({key})"
 msgstr "Next session: {label} ({key})"
 
@@ -4912,7 +4912,7 @@ msgstr "running"
 #: src/features/chat-tools.tsx:145
 #: src/features/collab-metrics.tsx:150
 #: src/features/console-status-band.tsx:27
-#: src/features/session-status-strip.tsx:47
+#: src/features/session-status-strip.tsx:48
 #: src/features/session-worktree-manager.tsx:119
 msgid "Running"
 msgstr "Running"
@@ -6689,7 +6689,7 @@ msgstr "waiting on you"
 #: src/features/landing-page.tsx:216
 #: src/features/session-chat-badges.tsx:53
 #: src/features/session-list.tsx:95
-#: src/features/session-status-strip.tsx:46
+#: src/features/session-status-strip.tsx:47
 #: src/features/tickets-view.tsx:391
 #: src/features/tickets-view.tsx:538
 msgid "Waiting on you"

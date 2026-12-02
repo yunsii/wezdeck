@@ -463,7 +463,7 @@ msgstr "Agent 会话"
 msgid "agent settings and execution mode"
 msgstr "查看设置与执行模式"
 
-#: src/features/session-status-strip.tsx:80
+#: src/features/session-status-strip.tsx:83
 msgid "Agent status"
 msgstr "Agent 状态"
 
@@ -2050,7 +2050,7 @@ msgstr "完成"
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:54
 #: src/features/session-list.tsx:97
-#: src/features/session-status-strip.tsx:48
+#: src/features/session-status-strip.tsx:49
 msgid "Done"
 msgstr "已完成"
 
@@ -3426,7 +3426,7 @@ msgstr "下次定时运行"
 msgid "Next session waiting on you"
 msgstr "下一个等你处理的会话"
 
-#: src/features/session-status-strip.tsx:96
+#: src/features/session-status-strip.tsx:99
 msgid "Next session: {label} ({key})"
 msgstr "下一个{label}的会话（{key}）"
 
@@ -4909,7 +4909,7 @@ msgstr "运行中"
 #: src/features/chat-tools.tsx:145
 #: src/features/collab-metrics.tsx:150
 #: src/features/console-status-band.tsx:27
-#: src/features/session-status-strip.tsx:47
+#: src/features/session-status-strip.tsx:48
 #: src/features/session-worktree-manager.tsx:119
 msgid "Running"
 msgstr "运行中"
@@ -6686,7 +6686,7 @@ msgstr "等你回复"
 #: src/features/landing-page.tsx:216
 #: src/features/session-chat-badges.tsx:53
 #: src/features/session-list.tsx:95
-#: src/features/session-status-strip.tsx:46
+#: src/features/session-status-strip.tsx:47
 #: src/features/tickets-view.tsx:391
 #: src/features/tickets-view.tsx:538
 msgid "Waiting on you"
