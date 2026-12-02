@@ -18,8 +18,9 @@ export function useRemoteState() {
 }
 
 /**
- * local  — loopback Runtime answers: every console section.
- * remote — no Runtime (phone / tablet, or ?remote=1): collab sections only.
+ * local  — a loopback entry answers (Windows Runtime or the POSIX one):
+ *          every console section.
+ * remote — none does (phone / tablet, or ?remote=1): collab sections only.
  * checking — first probe still running.
  */
 const noop = () => () => undefined
@@ -35,7 +36,7 @@ export function useConsoleMode(): 'local' | 'remote' | 'checking' {
   )
   if (!hydrated) return 'checking'
   if (forcedRemote()) return 'remote'
-  if (runtime.connected) return 'local'
+  if (runtime.localReachable) return 'local'
   if (runtime.loading) return 'checking'
   return 'remote'
 }

@@ -108,7 +108,7 @@ export function ConsoleDiagnosticsPage() {
     (wide ? entries.at(0) : undefined)
   const empty = logs.isPending
     ? t`Loading…`
-    : runtime.connected
+    : runtime.localReachable
       ? t`No matching log entries`
       : t`Runtime diagnostics are unavailable while Runtime is offline.`
   useListKeys(

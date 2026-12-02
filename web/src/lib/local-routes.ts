@@ -171,6 +171,11 @@ export async function readsLocally() {
   return (await routesFor('remote.read')).length > 0
 }
 
+/** The POSIX entry (`wezdeck-host local`), uncached. */
+export async function probePosix() {
+  return probeFirst(localCandidates())
+}
+
 /** The Windows Runtime (snapshot, /events, Windows-only actions). */
 export async function probeRuntime() {
   return probeFirst(runtimeCandidates())

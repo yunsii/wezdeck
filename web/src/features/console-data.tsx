@@ -6,6 +6,7 @@ import {
   getRuntimeSnapshot,
   getWslBridgeStatus,
   getBrowserSlot,
+  probePosix,
   probeRuntime,
   runtimeEventsUrl,
 } from '#/lib/runtime-client'
@@ -44,6 +45,14 @@ function useRuntimeDataQuery() {
     enabled: typeof window !== 'undefined',
     refetchInterval: 5_000,
   })
+  // the POSIX entry serves sessions, tickets, host and diagnostics on its
+  // own: with the Windows Runtime stopped this is still the host
+  const posix = useQuery({
+    queryKey: ['runtime', 'posix'],
+    queryFn: probePosix,
+    enabled: typeof window !== 'undefined',
+    refetchInterval: 5_000,
+  })
   const wsl = useQuery({
     queryKey: ['runtime', 'wsl'],
     queryFn: getWslBridgeStatus,
@@ -78,10 +87,17 @@ function useRuntimeDataQuery() {
     Promise.all([
       snapshot.refetch(),
       probe.refetch(),
+      posix.refetch(),
       wsl.refetch(),
       browser.refetch(),
     ]).then(() => undefined)
   const data = snapshot.data
+  // a failed read keeps the last sample: past a couple of missed polls a
+  // Runtime that went away reads as 离线, not as the old 就绪 (one slow
+  // read alone must not flash it — queries do not retry)
+  const connected =
+    Boolean(data?.health.ready) &&
+    !(snapshot.isError && Date.now() - snapshot.dataUpdatedAt > 12_000)
   useRuntimeRestartNotice(data?.health.instance_id, snapshot.dataUpdatedAt)
 
   return {
@@ -90,12 +106,10 @@ function useRuntimeDataQuery() {
     probe,
     wsl,
     browser,
-    // a failed read keeps the last sample: past a couple of missed polls a
-    // Runtime that went away reads as 离线, not as the old 就绪 (one slow
-    // read alone must not flash it — queries do not retry)
-    connected:
-      Boolean(data?.health.ready) &&
-      !(snapshot.isError && Date.now() - snapshot.dataUpdatedAt > 12_000),
+    /** the Windows Runtime answers (snapshot, /events, Windows-only actions) */
+    connected,
+    /** a loopback entry answers — the Windows Runtime or the POSIX one */
+    localReachable: connected || Boolean(posix.data),
     eventReady: Boolean(probe.data),
     // Only true before the initial Runtime check has ever settled: a failed
     // remote poll retries every 5 s and must never flip useConsoleMode() back
@@ -104,7 +118,8 @@ function useRuntimeDataQuery() {
       (snapshot.isPending &&
         snapshot.failureCount === 0 &&
         !snapshot.isFetched) ||
-      (probe.isPending && probe.failureCount === 0 && !probe.isFetched),
+      (probe.isPending && probe.failureCount === 0 && !probe.isFetched) ||
+      (posix.isPending && posix.failureCount === 0 && !posix.isFetched),
     error: snapshot.error instanceof Error ? snapshot.error.message : undefined,
     refreshAll,
   }

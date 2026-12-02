@@ -41,6 +41,7 @@ import { mapSessionIds } from './session-ids'
 export {
   invalidateLocalRoutes,
   localEntryFor,
+  probePosix,
   probeRuntime,
   readsLocally,
 } from './local-routes'
