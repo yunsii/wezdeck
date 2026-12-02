@@ -14,6 +14,8 @@ export type AgentProfile = {
   masked_key?: string
   note?: string
   disabled?: boolean
+  /** auto | full-access; absent follows the machine default */
+  permission?: string
   /** Kimi / Claude Code /status parity (from kimi.env; never raw secrets). */
   base_url?: string
   effort_level?: string
@@ -42,6 +44,8 @@ export function useAgentProfiles() {
         default: string
         machine_default: string
         system_override: string
+        /** shared.env MANAGED_AGENT_PERMISSION_PROFILE ('' = CLI base config) */
+        permission_default?: string
       },
     staleTime: 30_000,
   })

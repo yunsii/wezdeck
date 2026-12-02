@@ -137,7 +137,7 @@ Most sync steps short-circuit when their inputs haven't changed since the last s
 | `deps-check` | log file mtime is from today's date | `WEZTERM_SYNC_FORCE_DEPS_CHECK=1` (or `WEZTERM_SYNC_SKIP_DEPS_CHECK=1` to skip entirely) |
 | `build-picker` | binary exists; no `.go` / `go.mod` / `go.sum` newer than the binary | (none — Go's own incremental cache covers the unusual case) |
 
-Sync also runs `render-workspace-agent-map.sh` (no skip gate yet) so `wezterm-x/local/workspace-agent-map.tsv` stays aligned with workspace/item permission overrides in `local/workspaces.lua`. Its profile column is retained for compatibility but does not select an agent. Requires `lua5.4` on PATH. See [`workspaces.md`](./workspaces.md#agent-selection-layers).
+Sync also runs `render-workspace-agent-map.sh` (no skip gate yet) to `wezterm-x/local/workspace-agent-map.tsv`; launch paths no longer read it (agent from 我的 › 仓库, permission mode per agent from 我的 › 智能体), so the step is slated for removal. Requires `lua5.4` on PATH. See [`workspaces.md`](./workspaces.md#agent-selection-layers).
 
 Each gate emits its decision to the `[sync] step=...` traces and to the runtime log (`category="sync"`). When something feels wrong ("I edited X and the helper still acts old"), grep for `step=helper-install\|step=helper-ensure\|step=lua-precheck` in the traces — the `status=skipped reason=...` line names the exact gate, and you can either set the matching `_FORCE_` var or `touch` the source so its mtime updates.
 

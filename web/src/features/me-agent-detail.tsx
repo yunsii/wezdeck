@@ -3,11 +3,13 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Hash } from 'lucide-react'
 import { useState } from 'react'
 
+import { Segmented } from '#/components/deck/segmented'
 import { Button } from '#/components/ui/button'
 import { Checkbox } from '#/components/ui/checkbox'
 import { Input } from '#/components/ui/input'
 import { hostWrite } from '#/lib/runtime-client'
 import { AgentAvatar } from './agent-avatar'
+import { useAgentProfiles } from './agent-profiles'
 import type { AgentProfile } from './agent-profiles'
 
 function useSaveState() {
@@ -253,6 +255,68 @@ function ModelSettings({ profile }: { profile: AgentProfile }) {
   )
 }
 
+type PermissionChoice = '' | 'auto' | 'full-access'
+
+/** Per-agent permission mode (agent-profiles/<id>.json "permission"), read
+ * by agent-launcher.sh for every managed launch of this agent. */
+function PermissionSettings({ profile }: { profile: AgentProfile }) {
+  const { t } = useLingui()
+  const { data } = useAgentProfiles()
+  const { saving, message, save } = useSaveState()
+  const stored = (profile.permission || '') as PermissionChoice
+  const [value, setValue] = useState<PermissionChoice>(stored)
+  const machine = data?.permission_default || ''
+  const machineLabel = machine || t`CLI base settings`
+  const effective = value || machine
+  const claude = profile.id.startsWith('claude')
+  return (
+    <div
+      className="mt-8 grid max-w-lg gap-3 border-t border-brand-edge pt-5"
+      data-testid="agent-permission"
+    >
+      <h3 className="text-body font-semibold text-brand-text">{t`Permission mode`}</h3>
+      <Segmented<PermissionChoice>
+        label={t`Permission mode`}
+        value={value}
+        options={[
+          { value: '', label: t`Machine default` },
+          { value: 'auto', label: t`Auto` },
+          { value: 'full-access', label: t`Full access` },
+        ]}
+        onChange={(next) => {
+          if (saving || next === value) return
+          const previous = value
+          setValue(next)
+          void save('agent.profile.settings', {
+            profile: profile.id,
+            note: profile.note || '',
+            disabled: Boolean(profile.disabled),
+            permission: next,
+          }).then((ok) => {
+            if (!ok) setValue(previous)
+          })
+        }}
+      />
+      <p className="text-meta text-brand-label">
+        {t`Machine default: ${machineLabel}. Applies to new agent processes; a restarted session keeps the mode it started with.`}
+      </p>
+      {claude && effective === 'full-access' ? (
+        <p
+          className="text-meta text-brand-muted"
+          data-testid="agent-permission-claude-note"
+        >
+          {t`Claude asks to accept Bypass Permissions mode once at the terminal. Until it is accepted, the web console cannot send to that session.`}
+        </p>
+      ) : null}
+      {message ? (
+        <p role="status" className="text-meta text-brand-muted">
+          {message}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
 function ProfileManagement({ profile }: { profile: AgentProfile }) {
   const { t } = useLingui()
   const [note, setNote] = useState(profile.note || '')
@@ -366,6 +430,10 @@ export function AgentDetail({
       ) : (
         <p className="text-caption text-brand-muted">{t`Managed in host configuration`}</p>
       )}
+      <PermissionSettings
+        key={`${profile.id}:${profile.permission || ''}`}
+        profile={profile}
+      />
       <ProfileManagement profile={profile} />
     </section>
   )

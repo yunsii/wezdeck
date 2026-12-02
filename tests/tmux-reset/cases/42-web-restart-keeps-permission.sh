@@ -16,7 +16,7 @@ source "$REAL_REPO/scripts/runtime/tmux-worktree-lib.sh"
 tmux_test_setup
 trap tmux_test_teardown EXIT
 
-# --- 1. resume-command: the pane's permission wins over the map ---
+# --- 1. resume-command: only the pane's permission is passed inline ---
 STAGED_REPO="$TEST_ROOT/staged-repo"
 MAPPED_ROOT="$TEST_ROOT/mapped"
 mkdir -p "$STAGED_REPO/wezterm-x/local" "$STAGED_REPO/config" "$MAPPED_ROOT"
@@ -33,8 +33,8 @@ export WEZDECK_SYSTEM_AGENT_SETTINGS_FILE="$TEST_ROOT/system-agent"
   unset MANAGED_AGENT_PROFILE WEZDECK_PANE_PERMISSION_PROFILE
   launcher="$STAGED_REPO/scripts/runtime/agent-launcher.sh claude"
   got="$(resolve_resume_primary_command "$STAGED_REPO" "$MAPPED_ROOT")"
-  tmux_test_assert_eq "env MANAGED_AGENT_PERMISSION_PROFILE=full-access $launcher" "$got" \
-    "without a pane permission the map still decides"
+  tmux_test_assert_eq "$launcher" "$got" \
+    "the retired map permission is not passed inline (the launcher applies the agent setting)"
   got="$(WEZDECK_PANE_PERMISSION_PROFILE=auto resolve_resume_primary_command "$STAGED_REPO" "$MAPPED_ROOT")"
   tmux_test_assert_eq "env MANAGED_AGENT_PERMISSION_PROFILE=auto $launcher" "$got" \
     "a resume restart keeps the pane's auto permission"

@@ -428,6 +428,30 @@ describe('Agent settings layout', () => {
         client_op: expect.any(String),
       }),
     )
+    // per-agent permission mode: saved with the stored note, Claude warns
+    // about its one-time terminal confirmation
+    const detail2 = page.getByTestId('agent-detail')
+    await page.locator('[data-agent-profile=grok]').click()
+    const permission = detail2.getByTestId('agent-permission')
+    await permission.getByText('本机默认：auto', { exact: false }).waitFor()
+    await permission.getByRole('radio', { name: '完全访问' }).click()
+    await expect.poll(() => settingsWrites.length).toBe(2)
+    expect(settingsWrites[1]).toEqual(
+      expect.objectContaining({
+        profile: 'grok',
+        permission: 'full-access',
+        note: expect.stringContaining('不能自动处理用户消息队列'),
+      }),
+    )
+    expect(
+      await detail2.getByTestId('agent-permission-claude-note').count(),
+    ).toBe(0)
+    await page.locator('[data-agent-profile=claude]').click()
+    await detail2
+      .getByTestId('agent-permission')
+      .getByRole('radio', { name: '完全访问' })
+      .click()
+    await detail2.getByTestId('agent-permission-claude-note').waitFor()
     await context.close()
   })
 })

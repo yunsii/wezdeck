@@ -110,6 +110,38 @@ env -i \
 grep -Fxq -- '--permission-mode bypassPermissions --continue' "$CLAUDE_LOG"
 printf 'PASS agent-launcher maps full-access to Claude permission mode\n'
 
+# Per-agent permission (Web 我的 › 智能体, agent-profiles/<id>.json): over the
+# shared env, under an inline value (a resume restart keeping the pane's own
+# mode); another agent's setting never applies.
+SETTINGS_DIR="$TEST_ROOT/home/.config/wezdeck/agent-profiles"
+mkdir -p "$SETTINGS_DIR"
+printf '{"permission":"auto"}\n' > "$SETTINGS_DIR/claude.json"
+printf '{"permission":"full-access"}\n' > "$SETTINGS_DIR/grok.json"
+run_claude_with_settings() {
+  env -i HOME="$TEST_ROOT/home" NVM_DIR="$NVM_DIR" SHELL_ENV_DIR="$TEST_ROOT/shell-env" \
+    CLAUDE_TEST_LOG="$CLAUDE_LOG" PATH=/usr/bin:/bin WEZTERM_NO_LOADING_BANNER=1 \
+    WEZTERM_RUNTIME_LOG_FILE="$TEST_ROOT/permission.log" "$@" \
+    bash "$REPO_ROOT/scripts/runtime/agent-launcher.sh" claude
+}
+run_claude_with_settings
+grep -Fxq -- '--continue' "$CLAUDE_LOG"
+printf 'PASS agent setting auto overrides the shared full-access default\n'
+run_claude_with_settings MANAGED_AGENT_PERMISSION_PROFILE=full-access
+grep -Fxq -- '--permission-mode bypassPermissions --continue' "$CLAUDE_LOG"
+printf 'PASS an inline permission (restart keep) overrides the agent setting\n'
+rm -f "$SETTINGS_DIR/claude.json"
+printf 'MANAGED_AGENT_PERMISSION_PROFILE=auto\n' > "$TEST_ROOT/shell-env/99-test.env"
+run_claude_with_settings
+grep -Fxq -- '--continue' "$CLAUDE_LOG"
+printf 'PASS a Grok full-access setting does not reach Claude\n'
+printf '{"permission":"full-access"}\n' > "$SETTINGS_DIR/claude.json"
+run_claude_with_settings
+grep -Fxq -- '--permission-mode bypassPermissions --continue' "$CLAUDE_LOG"
+grep -q 'permission_source="\?agent_setting' "$TEST_ROOT/permission.log"
+printf 'PASS agent setting full-access applies and logs its source\n'
+rm -f "$SETTINGS_DIR/claude.json" "$SETTINGS_DIR/grok.json"
+printf 'MANAGED_AGENT_PERMISSION_PROFILE=full-access\n' > "$TEST_ROOT/shell-env/99-test.env"
+
 env -i \
   HOME="$TEST_ROOT/home" \
   NVM_DIR="$NVM_DIR" \

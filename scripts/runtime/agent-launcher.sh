@@ -142,6 +142,33 @@ print_loading_banner() {
 # shellcheck disable=SC1091
 . "$script_dir/agent-otel-lib.sh"
 
+# Permission precedence: an inline MANAGED_AGENT_PERMISSION_PROFILE (a resume
+# restart keeping the pane's own mode) > the agent's Web setting
+# (agent-profiles/<id>.json "permission", 我的 › 智能体) > shared.env.
+# Workspace items no longer carry permission: a repo-scoped full-access meant
+# for one agent reached every agent launched there.
+PERMISSION_SOURCE=shared_env
+apply_profile_permission() {
+  local profile="${1//-/_}"
+  local path="$HOME/.config/wezdeck/agent-profiles/${profile}.json"
+  local value=""
+  if (( permission_override_set )); then
+    PERMISSION_SOURCE=inline
+    return 0
+  fi
+  [[ -r "$path" ]] && command -v jq >/dev/null 2>&1 || return 0
+  value="$(jq -r 'if type == "object" then (.permission // "") else "" end' "$path" 2>/dev/null || true)"
+  case "$value" in
+    auto|full-access)
+      MANAGED_AGENT_PERMISSION_PROFILE="$value"
+      export MANAGED_AGENT_PERMISSION_PROFILE
+      PERMISSION_SOURCE=agent_setting
+      ;;
+  esac
+}
+
+apply_profile_permission "$agent"
+
 loading_mode="base"
 if [[ -n "${MANAGED_AGENT_PERMISSION_PROFILE:-}" ]]; then
   loading_mode="$MANAGED_AGENT_PERMISSION_PROFILE"
@@ -165,7 +192,8 @@ log_resume_boot() {
     runtime_log_info primary_pane "agent resume boot" \
       "agent=$name" "mode=resume_attempt" \
       "permission_profile=$permission_profile" \
-      "permission_resolution=$permission_resolution" "cwd=$PWD" || true
+      "permission_resolution=$permission_resolution" \
+      "permission_source=${PERMISSION_SOURCE:-shared_env}" "cwd=$PWD" || true
   fi
 }
 

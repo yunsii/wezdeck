@@ -87,3 +87,57 @@ func TestAgentProfileSettingsArePrivateAndBlockNewLaunches(t *testing.T) {
 		t.Fatalf("cleared profile settings remain: %v", err)
 	}
 }
+
+func TestAgentProfilePermissionSetting(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("WEZDECK_REPO", home)
+	for _, dir := range []string{"config", "wezterm-x/local"} {
+		if err := os.MkdirAll(filepath.Join(home, dir), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(home, "config", "worktree-task.env"),
+		[]byte("WT_PROVIDER_AGENT_PROFILE_GROK_RESUME_COMMAND=grok\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(home, "wezterm-x", "local", "shared.env"),
+		[]byte("MANAGED_AGENT_PERMISSION_PROFILE='auto'\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	set := func(args string) error {
+		_, err := configureAgentProfileSettings(json.RawMessage(args))
+		return err
+	}
+	if err := set(`{"profile":"grok","note":"n","disabled":false,"permission":"full-access"}`); err != nil {
+		t.Fatal(err)
+	}
+	// an older client saving note/disabled only keeps the stored permission
+	if err := set(`{"profile":"grok","note":"m","disabled":false}`); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := readAgentProfileSettings("grok"); got.Permission != "full-access" || got.Note != "m" {
+		t.Fatalf("permission lost on a note save: %+v", got)
+	}
+	if err := set(`{"profile":"grok","note":"","disabled":false,"permission":"yolo"}`); err == nil {
+		t.Fatal("unknown permission accepted")
+	}
+	listed, err := listAgentProfiles()
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := listed.(map[string]any)
+	if out["permission_default"] != "auto" {
+		t.Fatalf("permission_default = %v", out["permission_default"])
+	}
+	if p := out["profiles"].([]agentProfile)[0]; p.ID != "grok" || p.Permission != "full-access" {
+		t.Fatalf("listed profile %+v", p)
+	}
+	// clearing everything removes the file: the launcher falls back to shared.env
+	if err := set(`{"profile":"grok","note":"","disabled":false,"permission":""}`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(agentProfileSettingsPath("grok")); !os.IsNotExist(err) {
+		t.Fatalf("settings file kept: %v", err)
+	}
+}

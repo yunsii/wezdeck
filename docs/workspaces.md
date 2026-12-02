@@ -107,17 +107,19 @@ once. Writes log `event=repo_agent` with scope, count, and profile.
 The old `items[].launcher` profile value is ignored by managed terminal
 launches. Move any intentional per-repository choices into `我的 › 仓库` and
 remove those launcher overrides from `wezterm-x/local/workspaces.lua`.
-`permission_profile` remains a separate workspace/item setting.
+Workspace/item `permission_profile` is retired the same way (2026-12-02): set
+the permission mode per agent in `我的 › 智能体` instead (see
+[Permission Profiles](#permission-profiles)). A repo-scoped full-access meant
+for one agent reached whichever agent the repository setting launched there.
 
 ```lua
 config = {
   defaults = {
     launcher = managed_launcher,
-    -- permission_profile = 'auto' | 'full-access', -- optional workspace default
   },
   items = {
     { cwd = '/home/you/github/wezterm-config' },                 -- inherits system default
-    { cwd = '/home/you/github/special', permission_profile = 'full-access' },
+    { cwd = '/home/you/github/special' },
     { cwd = '/home/you/github/legacy', command = { 'bash' } },   -- no managed agent
   },
 }
@@ -126,23 +128,34 @@ config = {
 - **WezTerm first-open** passes a managed launcher through
   `open-project-session.sh`, which resolves the repository and system defaults
   on the WSL host at startup. No runtime sync is needed after changing them.
-- Permission intent follows the same item-over-defaults layering through
-  `permission_profile`; managed launch commands export it as
-  `MANAGED_AGENT_PERMISSION_PROFILE` before entering `agent-launcher.sh`.
 - **Managed entry points** (Web, `worktree-task`, restart and cold-spawn)
   resolve the same repository and system defaults. Linked worktrees inherit the
   main checkout's repository setting. The generated `workspace-agent-map.tsv`
-  retains workspace/item permission intent; its profile column is ignored.
-- Within one repo family, permission intent follows the most specific mapped
-  cwd; a primary worktree entry is preferred for sibling worktrees.
+  is no longer read by launch paths (both columns retired).
 - Registered profiles today: `claude`, `claude_sub2api`, `claude_kimi`, `codex`, `grok`, `agy` (each with a `_resume` Lua key / `-resume` shell form). Add new ones in `config/worktree-task.env` + `scripts/runtime/agent-launcher.sh`.
 
 ### Permission Profiles
 
-Agent family and permission intent are separate fields. `MANAGED_AGENT_PROFILE`
-selects the CLI family; `permission_profile` on a workspace/item (or the
-global `MANAGED_AGENT_PERMISSION_PROFILE`) selects the provider adapter mode.
-The current adapters are:
+Agent family and permission mode are separate fields. `MANAGED_AGENT_PROFILE`
+selects the CLI family; the permission mode is set per agent in
+`我的 › 智能体` › 权限模式 (`agent-profiles/<id>.json` `permission`, saved
+through `agent.profile.settings`). `agent-launcher.sh`, where every launch
+path ends, resolves it in this order:
+
+1. an inline `MANAGED_AGENT_PERMISSION_PROFILE` — only a resume restart of the
+   same conversation (`session-restart.sh`) passes one: the mode the pane ran
+   with (`@wezdeck_agent_permission_profile`), so an upgrade restart never
+   changes it;
+2. the agent's own setting (`auto` | `full-access`);
+3. `MANAGED_AGENT_PERMISSION_PROFILE` in `shared.env` (本机默认; empty = each
+   CLI's base config).
+
+The boot row in `category=primary_pane` logs `permission_profile`,
+`permission_resolution` and `permission_source`
+(`inline` | `agent_setting` | `shared_env`). A Claude full-access launch asks
+once at the terminal to accept Bypass Permissions mode; until then the relay
+refuses Web sends and keys to that pane (its preselected "No, exit" would end
+it). The current adapters are:
 
 | Agent | `auto` | `full-access` |
 |---|---|---|

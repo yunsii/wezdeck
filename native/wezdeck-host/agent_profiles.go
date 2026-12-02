@@ -30,6 +30,7 @@ type agentProfile struct {
 	MaskedKey     string `json:"masked_key,omitempty"`
 	Note          string `json:"note,omitempty"`
 	Disabled      bool   `json:"disabled,omitempty"`
+	Permission    string `json:"permission,omitempty"`
 	// Kimi / gateway status (Claude Code /status parity). Never include raw keys.
 	BaseURL           string `json:"base_url,omitempty"`
 	EffortLevel       string `json:"effort_level,omitempty"`
@@ -130,7 +131,7 @@ func listAgentProfiles() (any, error) {
 		if err != nil {
 			return nil, fmt.Errorf("agent profiles: cannot read %s settings: %w", id, err)
 		}
-		profile.Note, profile.Disabled = settings.Note, settings.Disabled
+		profile.Note, profile.Disabled, profile.Permission = settings.Note, settings.Disabled, settings.Permission
 		if id != "claude_kimi" {
 			profile.ModelOverride = readEnvAssignment(agentModelPath(id), "MODEL")
 		}
@@ -160,7 +161,14 @@ func listAgentProfiles() (any, error) {
 	if body, err := os.ReadFile(systemAgentSettingsPath()); err == nil {
 		systemOverride = strings.TrimSpace(string(body))
 	}
-	return map[string]any{"v": 1, "ok": true, "profiles": profiles, "default": active, "machine_default": machineAgentProfile(), "system_override": systemOverride}, nil
+	return map[string]any{"v": 1, "ok": true, "profiles": profiles, "default": active, "machine_default": machineAgentProfile(), "system_override": systemOverride,
+		"permission_default": machinePermissionProfile()}, nil
+}
+
+// machinePermissionProfile: the shared.env permission every agent without
+// its own setting launches with ("" = each CLI's base config).
+func machinePermissionProfile() string {
+	return readEnvAssignment(filepath.Join(repoRoot(), "wezterm-x", "local", "shared.env"), "MANAGED_AGENT_PERMISSION_PROFILE")
 }
 
 func maskKey(key string) string {

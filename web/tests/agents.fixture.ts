@@ -19,6 +19,7 @@ export async function pageWithProfiles(
     profile: string
     note: string
     disabled: boolean
+    permission?: string
   }> = []
   const repoWrites: Array<{
     scope?: string
@@ -28,7 +29,10 @@ export async function pageWithProfiles(
   }> = []
   const repoProfiles: Record<string, string> = {}
   let systemOverride = ''
-  const settings: Record<string, { note: string; disabled: boolean }> = {
+  const settings: Record<
+    string,
+    { note: string; disabled: boolean; permission?: string }
+  > = {
     claude: { note: '当前不可用', disabled: true },
     claude_sub2api: { note: '当前不可用', disabled: true },
     grok: {
@@ -61,6 +65,7 @@ export async function pageWithProfiles(
         default: systemOverride || 'codex',
         machine_default: 'codex',
         system_override: systemOverride,
+        permission_default: 'auto',
         profiles: [
           { id: 'claude', label: 'Claude', ...settings.claude },
           {
@@ -143,9 +148,16 @@ export async function pageWithProfiles(
         profile: string
         note: string
         disabled: boolean
+        permission?: string
       }
       settingsWrites.push(body)
-      settings[body.profile] = { note: body.note, disabled: body.disabled }
+      const previous =
+        body.profile in settings ? settings[body.profile].permission : undefined
+      settings[body.profile] = {
+        note: body.note,
+        disabled: body.disabled,
+        permission: body.permission ?? previous,
+      }
       return json({ v: 1, ok: true })
     }
     return route.abort()

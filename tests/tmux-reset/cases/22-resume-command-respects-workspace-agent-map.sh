@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Repository settings select the agent across main, subdir and linked worktree;
-# the workspace map remains responsible only for permission intent.
+# the workspace map no longer decides agent or permission (permission is per
+# agent: agent-profiles/<id>.json, applied by agent-launcher.sh).
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

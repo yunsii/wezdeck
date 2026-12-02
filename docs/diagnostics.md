@@ -480,6 +480,9 @@ WSL MSI/Store auto-upgrade that kills the guest (and often WezTerm): host-runtim
   `full-access` records the resolved permission intent. The companion
   `permission_resolution=profile` field confirms that the tracked overlay was
   ensured before the provider adapter built its CLI argv.
+  `permission_source` says where the mode came from: `inline` (a resume
+  restart keeping the pane's own mode), `agent_setting` (我的 › 智能体) or
+  `shared_env`; the pane option `@wezdeck_agent_permission_profile` holds it.
 
   ```bash
   LOG="${XDG_STATE_HOME:-$HOME/.local/state}/wezterm-runtime/logs/runtime.log"

@@ -71,14 +71,6 @@ resume_command_canonicalize_cwd() {
   printf '%s\n' "$cwd"
 }
 
-# True when $1 is $2 or a path under $2 (slash-boundary).
-resume_command_path_under() {
-  local path="${1:-}"
-  local root="${2:-}"
-  [[ -n "$path" && -n "$root" ]] || return 1
-  [[ "$path" == "$root" || "$path" == "$root"/* ]]
-}
-
 resume_command_git_common_dir() {
   local cwd="${1:-}"
   local value=""
@@ -104,97 +96,6 @@ resume_command_git_main_root() {
   main_root="$(dirname "$common_dir")"
   [[ -n "$main_root" && -d "$main_root" ]] || return 1
   printf '%s\n' "$main_root"
-}
-
-# resume_command_lookup_workspace_selection <wezterm_repo> <cwd>
-# Prints base profile and optional permission profile separated by a tab.
-# Older two-column maps remain valid and produce an empty permission field.
-resume_command_lookup_workspace_selection() {
-  local wezterm_repo="${1:-}"
-  local cwd="${2:-}"
-  local map_file=""
-  local needle=""
-  local map_cwd="" map_profile="" map_permission=""
-  local best_prefix_cwd="" best_prefix_profile="" best_prefix_permission=""
-  local cwd_common="" map_common="" main_root=""
-  local family_profile="" family_permission="" family_cwd=""
-
-  [[ -n "$wezterm_repo" && -n "$cwd" ]] || return 1
-  map_file="$wezterm_repo/wezterm-x/local/workspace-agent-map.tsv"
-  [[ -f "$map_file" ]] || return 1
-
-  needle="$(resume_command_canonicalize_cwd "$cwd")" || return 1
-
-  while IFS=$'\t' read -r map_cwd map_profile map_permission || [[ -n "$map_cwd" ]]; do
-    [[ -n "$map_cwd" ]] || continue
-    [[ "$map_cwd" =~ ^[[:space:]]*# ]] && continue
-    [[ -n "$map_profile" ]] || continue
-    map_profile="$(resume_command_strip_resume_suffix "$map_profile")"
-    [[ -n "$map_profile" ]] || continue
-
-    if [[ "$map_cwd" == "$needle" ]]; then
-      printf '%s\t%s\n' "$map_profile" "$map_permission"
-      return 0
-    fi
-
-    # Longest map cwd that is a prefix of the needle (slash-bounded), so
-    # `.worktrees/<repo>/ux` inherits the item configured at the
-    # primary checkout or another workstation tab path.
-    if resume_command_path_under "$needle" "$map_cwd"; then
-      if [[ -z "$best_prefix_cwd" || ${#map_cwd} -gt ${#best_prefix_cwd} ]]; then
-        best_prefix_cwd="$map_cwd"
-        best_prefix_profile="$map_profile"
-        best_prefix_permission="$map_permission"
-      fi
-    fi
-  done < "$map_file"
-
-  if [[ -n "$best_prefix_profile" ]]; then
-    printf '%s\t%s\n' "$best_prefix_profile" "$best_prefix_permission"
-    return 0
-  fi
-
-  # Same repo-family via git common-dir: prefer the map entry whose cwd
-  # equals the primary worktree; otherwise the longest map cwd that
-  # shares the common-dir.
-  cwd_common="$(resume_command_git_common_dir "$needle" 2>/dev/null || true)"
-  main_root="$(resume_command_git_main_root "$needle" 2>/dev/null || true)"
-  if [[ -n "$cwd_common" ]]; then
-    while IFS=$'\t' read -r map_cwd map_profile map_permission || [[ -n "$map_cwd" ]]; do
-      [[ -n "$map_cwd" ]] || continue
-      [[ "$map_cwd" =~ ^[[:space:]]*# ]] && continue
-      [[ -n "$map_profile" ]] || continue
-      [[ -d "$map_cwd" ]] || continue
-      map_common="$(resume_command_git_common_dir "$map_cwd" 2>/dev/null || true)"
-      [[ "$map_common" == "$cwd_common" ]] || continue
-      map_profile="$(resume_command_strip_resume_suffix "$map_profile")"
-      [[ -n "$map_profile" ]] || continue
-
-      if [[ -n "$main_root" && "$map_cwd" == "$main_root" ]]; then
-        printf '%s\t%s\n' "$map_profile" "$map_permission"
-        return 0
-      fi
-      if [[ -z "$family_cwd" || ${#map_cwd} -gt ${#family_cwd} ]]; then
-        family_cwd="$map_cwd"
-        family_profile="$map_profile"
-        family_permission="$map_permission"
-      fi
-    done < "$map_file"
-
-    if [[ -n "$family_profile" ]]; then
-      printf '%s\t%s\n' "$family_profile" "$family_permission"
-      return 0
-    fi
-  fi
-
-  return 1
-}
-
-resume_command_lookup_workspace_permission() {
-  local selection=""
-  selection="$(resume_command_lookup_workspace_selection "$@" 2>/dev/null)" || return 1
-  [[ "$selection" == *$'\t'* ]] || return 1
-  printf '%s\n' "${selection#*$'\t'}"
 }
 
 # The host's repository setting is shared by Web-created and terminal sessions.
@@ -253,25 +154,15 @@ resume_command_active_profile() {
 }
 
 resume_command_active_permission_profile() {
-  local wezterm_repo="${1:-}"
-  local cwd="${2:-}"
-  local permission=""
-
-  # session-restart.sh resuming the same conversation: keep the permission
-  # the pane ran with (`base` = no profile, the machine default).
+  # Only session-restart.sh resuming the same conversation passes a
+  # permission inline: the one the pane ran with (`base` = no profile).
+  # Everything else leaves it to agent-launcher.sh, which applies the agent's
+  # Web setting, then shared.env. The workspace map's permission column is
+  # retired (it applied a repo-scoped mode to whichever agent ran there).
   if [[ -n "${WEZDECK_PANE_PERMISSION_PROFILE:-}" ]]; then
     printf '%s\n' "$WEZDECK_PANE_PERMISSION_PROFILE"
-    return 0
   fi
-  if [[ -n "$cwd" ]]; then
-    permission="$(resume_command_lookup_workspace_permission "$wezterm_repo" "$cwd" 2>/dev/null || true)"
-  fi
-  if [[ -z "$permission" && -n "$wezterm_repo" ]]; then
-    permission="$(resume_command_extract_value \
-      "$wezterm_repo/wezterm-x/local/shared.env" \
-      MANAGED_AGENT_PERMISSION_PROFILE 2>/dev/null || true)"
-  fi
-  printf '%s\n' "$permission"
+  return 0
 }
 
 resume_command_expand_placeholders() {
