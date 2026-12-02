@@ -26,7 +26,6 @@ import { DocCodeBlock } from './doc-code-block'
 import { HostFileLink } from './host-file-context'
 import { MermaidBlock } from './mermaid-block'
 import { SWEEP_FADE_MS, SWEEP_MS } from './chat-stream'
-import type { RevealMode } from './chat-stream'
 
 const hardenEntry = defaultRehypePlugins.harden as [
   unknown,
@@ -415,22 +414,7 @@ const documentComponents: Components = {
 }
 
 /**
- * New text fades in softly, batch by batch (Gemini-like): opacity only — a
- * blur or a lift on every word made the leading edge shimmer — long enough
- * to read as one calm motion, with a tiny stagger so a batch sweeps in from
- * the left, capped so it never trails the text.
- */
-const wordFade = {
-  animation: 'fadeIn',
-  duration: 650,
-  easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)',
-  sep: 'word',
-  stagger: 6,
-  maxBacklogMs: 260,
-} as const
-
-/**
- * Reveal 'sweep' (chat-stream.ts): the reply is rendered once and each
+ * A new reply (chat-stream.ts): the reply is rendered once and each
  * character comes in pale — a quarter of its own colour — then darkens to
  * it (`sd-ink`, chat.css), staggered in reading order so a pale front runs
  * down the reply, each line left to right, within `sweepMs` however long
@@ -487,21 +471,18 @@ export function ChatMarkdown({
   text,
   streaming = false,
   variant = 'chat',
-  reveal = 'phrases',
   sweepMs = SWEEP_MS,
   className,
 }: {
   text: string
   streaming?: boolean
   variant?: 'chat' | 'document'
-  /** 'sweep': pale characters darken in reading order (`sweepInk`) */
-  reveal?: RevealMode
   /** how long the sweep's front takes over the whole reply */
   sweepMs?: number
   className?: string
 }) {
   const isDoc = variant === 'document'
-  const sweep = !isDoc && reveal === 'sweep'
+  const sweep = !isDoc
   const root = useRef<HTMLDivElement>(null)
   useSweepDelays(root, sweep && streaming)
   return (
@@ -517,7 +498,7 @@ export function ChatMarkdown({
       <Streamdown
         components={isDoc ? documentComponents : chatComponents}
         rehypePlugins={rehypePlugins}
-        animated={isDoc ? false : sweep ? sweepInk(text, sweepMs) : wordFade}
+        animated={isDoc ? false : sweepInk(text, sweepMs)}
         isAnimating={isDoc ? false : streaming}
       >
         {text}

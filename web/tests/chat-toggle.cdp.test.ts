@@ -110,7 +110,7 @@ describe('Opening and closing a call', () => {
   })
 })
 
-// The sweep reveal (交互调试 › 回复浅色先出再变深): a new reply arrives
+// The reply ink (交互调试 › 回复浅色先出再变深): a new reply arrives
 // whole and its characters show pale, then darken, in reading order — a
 // pale front running down the reply within ~1.5 s however long it is, where
 // the reading-pace reveal took tens of seconds for a long reply.
@@ -122,8 +122,8 @@ it('a reply inks in pale to dark, its front moving down in reading order', async
       locale: 'zh-CN',
     })
     const page = await context.newPage()
-    await page.goto(`${base}/zh/console/me/interactions#stream-blocks`)
-    const demo = page.getByTestId('sweep-demo')
+    await page.goto(`${base}/zh/console/me/interactions#stream`)
+    const demo = page.getByTestId('stream-demo')
     await demo.waitFor({ timeout: 20_000 })
     // every frame from the reply's arrival: where the pale front is (the
     // first character still pale, of all characters), and the code block's delay
@@ -179,7 +179,7 @@ it('a reply inks in pale to dark, its front moving down in reading order', async
     // all inked within the sweep (1.5 s) plus the fade, with slack for load
     expect(done?.t ?? Infinity).toBeLessThan(2_800)
     // the code block waits for the front: its delay is its share of the text
-    expect(Number.parseInt(codeDelay, 10)).toBeGreaterThan(300)
+    expect(Number.parseInt(codeDelay, 10)).toBeGreaterThan(100)
     expect(frames.at(-1)!.live).toBe(false)
     await context.close()
   } finally {

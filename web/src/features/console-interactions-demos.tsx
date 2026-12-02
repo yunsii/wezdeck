@@ -16,7 +16,6 @@ import { Button } from '#/components/ui/button'
 import { useChatScroll } from './chat-scroll'
 import { ChatThread } from './chat-thread'
 import type { Message } from './chat-thread'
-import type { RevealMode } from './chat-stream'
 import {
   LONG_REPLY,
   MIXED_REPLY,
@@ -150,16 +149,15 @@ function SessionAgentsFooter() {
 /**
  * A long reply streaming in while the agent works: the reply grows, the turn
  * line under it (运行中) stays put on screen. 重放 streams it again.
- * `reveal="sweep"` shows the pale-to-ink sweep on a mixed reply.
  */
-export function StreamDemo({ reveal = 'phrases' }: { reveal?: RevealMode }) {
+export function StreamDemo() {
   const [round, setRound] = useState(0)
   return (
     <div className="grid gap-2">
       <Button
         variant="plain"
         type="button"
-        data-testid={reveal === 'sweep' ? 'sweep-replay' : 'stream-replay'}
+        data-testid="stream-replay"
         onClick={() => setRound((n) => n + 1)}
         className="justify-self-start rounded-full bg-brand-surface px-3 py-1 text-caption"
       >
@@ -167,12 +165,12 @@ export function StreamDemo({ reveal = 'phrases' }: { reveal?: RevealMode }) {
       </Button>
       {/* a fresh thread each round: one that already held the full reply
           treats it as there when the page opened and shows it still */}
-      <StreamRound key={round} round={round} reveal={reveal} />
+      <StreamRound key={round} round={round} />
     </div>
   )
 }
 
-function StreamRound({ round, reveal }: { round: number; reveal: RevealMode }) {
+function StreamRound({ round }: { round: number }) {
   const [messages, setMessages] = useState<Array<Message>>(() =>
     THREAD.slice(0, 4),
   )
@@ -186,23 +184,22 @@ function StreamRound({ round, reveal }: { round: number; reveal: RevealMode }) {
           { role: 'user', text: `重放 ${round + 1}` },
           {
             role: 'assistant',
-            text: reveal === 'sweep' ? MIXED_REPLY : LONG_REPLY,
+            text: `${MIXED_REPLY}\n\n${LONG_REPLY}`,
           },
         ]),
       1_800,
     )
     return () => clearTimeout(timer)
-  }, [round, reveal])
+  }, [round])
   return (
     <SessionFrame
-      testId={reveal === 'sweep' ? 'sweep-demo' : 'stream-demo'}
+      testId="stream-demo"
       count={messages.length}
       thread={
         <ChatThread
           messages={messages}
           start={0}
           busy
-          reveal={reveal}
           activity={{ since: Date.now() - 42_000, tokens: 1_830 }}
         />
       }

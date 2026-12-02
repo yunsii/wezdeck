@@ -339,27 +339,13 @@ function streamSections(
     {
       id: 'stream',
       tags: ['common'],
-      title: { zh: '长回复流式写出', en: 'Long reply streaming in' },
+      title: { zh: '回复浅色先出再变深', en: 'Reply inking in, pale to dark' },
       source: {
-        zh: '新到的回复按阅读速度逐批显示（chat-stream.ts）；回复容器平滑长高，运行中状态行不动（chat-scroll.ts）',
-        en: 'a new reply is revealed in reading-pace batches (chat-stream.ts); its box grows smoothly while the turn line stays put (chat-scroll.ts)',
+        zh: '新到的回复整条一次给出，每个字先以浅色出现、再变成正文色，按阅读顺序从上到下、每行从左到右推进，整条约 1.5 秒推完；代码块和表格在前沿到达时从上往下变实（chat-stream.ts，chat.css sd-ink / block-wipe）；回复容器平滑长高，运行中状态行不动（chat-scroll.ts）',
+        en: 'a new reply arrives whole; each character shows pale then darkens, in reading order — top to bottom, each line left to right — the whole reply within ~1.5 s; code blocks and tables darken as the front reaches them (chat-stream.ts, chat.css sd-ink / block-wipe); its box grows smoothly while the turn line stays put (chat-scroll.ts)',
       },
       keys: { zh: '无（重放可再看一次）', en: 'None (Replay runs it again)' },
       demo: <StreamDemo />,
-    },
-    {
-      id: 'stream-blocks',
-      tags: ['common'],
-      title: {
-        zh: '回复浅色先出再变深（试用）',
-        en: 'Reply inking in, pale to dark (trial)',
-      },
-      source: {
-        zh: '新到的回复整条一次给出，每个字先以浅色出现、再变成正文色，按阅读顺序从上到下、每行从左到右推进，整条约 1.5 秒推完；代码块和表格在前沿到达时从上往下扫出（chat-stream.ts reveal=sweep，chat.css sd-ink / block-wipe）；试用中，正式聊天仍按阅读速度逐批显示',
-        en: 'a new reply arrives whole; each character shows pale then darkens, in reading order — top to bottom, each line left to right — the whole reply within ~1.5 s; code blocks and tables wipe in as the front reaches them (chat-stream.ts reveal=sweep, chat.css sd-ink / block-wipe); on trial, chats still use reading-pace batches',
-      },
-      keys: { zh: '无（重放可再看一次）', en: 'None (Replay runs it again)' },
-      demo: <StreamDemo reveal="sweep" />,
     },
     {
       id: 'tools-arriving',

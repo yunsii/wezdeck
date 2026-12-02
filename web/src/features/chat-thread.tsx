@@ -33,9 +33,8 @@ import { cn } from '#/lib/utils'
 import { trace } from '#/lib/client-trace'
 import { ChatMarkdown, CopyableBlock } from './chat-markdown'
 import { RUSH_SWEEP_MS, SWEEP_MS, useStream } from './chat-stream'
-import type { RevealMode } from './chat-stream'
 import { SmoothGrow } from './chat-grow'
-import { catchUp, useCatchUpSignal } from './chat-catchup'
+import { catchUp, useCatchUpSignal, useStopAtLongReply } from './chat-catchup'
 import { estimateItemHeight } from './chat-height'
 import { nextBaseline } from './chat-landing'
 import { useProgressiveFloor } from './chat-progressive'
@@ -102,7 +101,6 @@ const Bubble = memo(function BubbleView({
   stream,
   rush = false,
   settles = false,
-  reveal = 'phrases',
   onShown,
 }: {
   message: Message
@@ -115,11 +113,10 @@ const Bubble = memo(function BubbleView({
   stream: boolean
   /** messages are queued behind this one: stream faster to catch up */
   rush?: boolean
-  reveal?: RevealMode
   onShown?: () => void
 }) {
   const mine = message.role === 'user'
-  const live = useStream(message.text, stream && !mine, onShown, rush, reveal)
+  const live = useStream(message.text, stream && !mine, onShown, rush)
   // decided once at mount: a later render (the queued bubble gone from the
   // list, a poll) must not swap the class and replay an entrance
   const [entry] = useState(() =>
@@ -128,8 +125,10 @@ const Bubble = memo(function BubbleView({
   useEffect(() => {
     if (stream && mine) onShown?.()
   }, [stream, mine, onShown])
+  const box = useRef<HTMLDivElement>(null)
+  useStopAtLongReply(box, stream && !mine, at)
   return (
-    <div className={cn('grid min-w-0', entry)}>
+    <div ref={box} className={cn('grid min-w-0', entry)}>
       {/* full width; who wrote it is told by the background alone */}
       <CopyableBlock
         data-user-at={mine ? at : undefined}
@@ -149,7 +148,6 @@ const Bubble = memo(function BubbleView({
           <ChatMarkdown
             text={live.text}
             streaming={live.streaming}
-            reveal={reveal}
             sweepMs={rush ? RUSH_SWEEP_MS : SWEEP_MS}
           />
         )}
@@ -285,10 +283,7 @@ export function ChatThread({
   onTimingChange,
   sessionId = '',
   syncing = false,
-  reveal = 'phrases',
 }: {
-  /** how a new reply writes itself in (chat-stream.ts) */
-  reveal?: RevealMode
   /** a lost / failed bubble: send it again / edit in composer / turn into ticket / drop it */
   onResend?: (item: Pending) => void
   onEdit?: (item: Pending) => void
@@ -440,7 +435,6 @@ export function ChatThread({
         fresh={isFresh(item.index) && !skipped(at)}
         stream={stream}
         rush={queued >= 2}
-        reveal={reveal}
         settles={settledAt.has(at)}
         onShown={stream ? () => advance(at + 1) : undefined}
       />

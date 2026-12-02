@@ -7,9 +7,9 @@ import { chromium } from '@playwright/test'
 import type { Browser, Locator } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-// A long reply streaming in (交互调试 › 长回复流式写出), measured every
-// frame: the reply's box grows smoothly and the turn line under it (运行中)
-// stays where it is — it used to drop a line and glide back on every wrap.
+// A long reply arriving (交互调试 › 回复浅色先出再变深), measured every
+// frame: it arrives whole (chat-stream.ts), so a reader following the bottom
+// stops at its top instead of being carried past its start to its end.
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 
 describe('Streaming reply', () => {
@@ -21,7 +21,7 @@ describe('Streaming reply', () => {
     await browser.close()
   })
 
-  it('a long reply grows smoothly while the turn line stays put', async () => {
+  it('a long reply stops the reader at its top, and stays there', async () => {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
       locale: 'zh-CN',
@@ -30,54 +30,41 @@ describe('Streaming reply', () => {
     await page.goto(`${base}/zh/console/me/interactions#stream`)
     const demo = page.getByTestId('stream-demo')
     await demo.waitFor({ timeout: 20_000 })
-    // the growing box clips only its bottom: list markers hang to its left
-    await expect
-      .poll(
-        () =>
-          demo.evaluate((root) => {
-            const box = root.querySelector<HTMLElement>('[data-growing]')
-            return box ? getComputedStyle(box).overflowX : 'none yet'
-          }),
-        { timeout: 5_000 }, // the reply arrives 1.8 s in, after the landing
-      )
-      .toBe('visible')
-    // every frame for 3.5 s from the reply's arrival: where the turn line
-    // sits in the scroller, and how much of the reply is laid out. Read
-    // after the frame is painted (a task posted from rAF): read inside rAF,
-    // a busy frame could run the box's own easing step first, and that read
-    // the box grown but the scroller not yet held (its ResizeObserver runs
-    // later in the frame) — a turn line off by that frame's growth (6–11 px
-    // in a loaded gate) that was never on screen (≤1 px painted, CPU ×6).
+    expect(await demo.getAttribute('data-pinned'), 'following').toBe('true')
+    // every painted frame for 2 s from the reply's arrival (it arrives 1.8 s
+    // in, after the landing): where its top is in the scroller
     const frames = await paintedFrames(demo)
-    // once the reply has started growing past a screen's worth of motion
-    const settled = frames.slice(20)
-    const lines = settled.map((f) => f.line)
-    const spread = Math.max(...lines) - Math.min(...lines)
-    const grew = (settled.at(-1)?.reply ?? 0) - (settled[0]?.reply ?? 0)
+    const tops = frames.map((f) => f.top)
+    const late = frames.filter((f) => f.at - frames[0].at > 600)
+    const lateTops = late.map((f) => f.top)
     console.log(
-      `stream: frames=${frames.length} turn-line spread=${spread.toFixed(1)}px reply grew=${grew.toFixed(0)}px`,
+      `stream: frames=${frames.length} first top=${tops[0]?.toFixed(0)} late tops ${Math.min(...lateTops).toFixed(0)}..${Math.max(...lateTops).toFixed(0)} height=${frames[0]?.height.toFixed(0)}`,
     )
-    expect(grew).toBeGreaterThan(100)
-    expect(spread).toBeLessThan(2)
-    // the reply's height steps: no single 60 Hz frame jumps a whole line
-    // (a dropped frame catches up two frames' easing at once)
-    const steps = settled.slice(1).map((f, i) => {
-      const prev = settled[i]
-      const frames60 = Math.max(1, Math.round((f.at - prev.at) / 16.7))
-      return (f.reply - prev.reply) / frames60
-    })
-    expect(Math.max(...steps)).toBeLessThan(14)
-    // 重放 streams it again (a remounted thread used to show it whole)
+    // taller than the screen: followed at the bottom it would carry the
+    // reader past its start; instead its top lands under the header
+    expect(frames[0].height).toBeGreaterThan(frames[0].screen)
+    expect(Math.min(...lateTops)).toBeGreaterThanOrEqual(-2)
+    expect(Math.max(...lateTops)).toBeLessThan(40)
+    // and stays: it no longer follows the bottom (回到最新 counts below)
+    expect(Math.max(...lateTops) - Math.min(...lateTops)).toBeLessThan(8)
+    expect(await demo.getAttribute('data-pinned')).toBe('false')
+    // 重放 stops at the new reply's top again
     await page.getByTestId('stream-replay').click()
     await expect
       .poll(
         () =>
-          page
-            .getByTestId('stream-demo')
-            .evaluate((root) => root.querySelector('[data-growing]') !== null),
-        { timeout: 5_000 },
+          page.getByTestId('stream-demo').evaluate((root) => {
+            const el = root.querySelector<HTMLElement>('.overflow-y-auto')
+            const reply = root.querySelector('[data-msg="5"]')
+            if (!el || !reply?.firstElementChild) return null
+            return Math.round(
+              reply.firstElementChild.getBoundingClientRect().top -
+                el.getBoundingClientRect().top,
+            )
+          }),
+        { timeout: 6_000 },
       )
-      .toBe(true)
+      .toBeLessThan(40)
     await context.close()
   })
 
@@ -243,9 +230,9 @@ describe('Streaming reply', () => {
   })
 })
 
-type Frame = { at: number; line: number; reply: number }
+type Frame = { at: number; top: number; height: number; screen: number }
 
-/** the turn line's place and the reply's height, each frame once painted */
+/** the new reply's top in the scroller and its height, each frame once painted */
 function paintedFrames(demo: Locator) {
   return demo.evaluate(
     (root) =>
@@ -256,22 +243,18 @@ function paintedFrames(demo: Locator) {
         let start = 0
         let at = 0
         painted.port1.onmessage = () => {
-          const line = root.querySelector('[data-activity]')
-          const reply = root.querySelector('[data-msg="5"]')
-          if (line && reply) {
+          const reply = root.querySelector('[data-msg="5"]')?.firstElementChild
+          if (reply) {
             start ||= at
+            const box = reply.getBoundingClientRect()
             out.push({
               at,
-              line:
-                line.getBoundingClientRect().top -
-                el.getBoundingClientRect().top,
-              // what shows: the easing box around the thread's items
-              reply: (
-                reply.parentElement?.parentElement ?? reply
-              ).getBoundingClientRect().height,
+              top: box.top - el.getBoundingClientRect().top,
+              height: box.height,
+              screen: el.clientHeight,
             })
           }
-          if (!start || at - start < 3_500) requestAnimationFrame(tick)
+          if (!start || at - start < 2_000) requestAnimationFrame(tick)
           else done(out)
         }
         const tick = (now: number) => {

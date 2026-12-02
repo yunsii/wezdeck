@@ -7,6 +7,7 @@
 // that reply unfolds; a reader at the bottom is taken to the first message
 // they have not seen (useChatScroll listens for CATCH_UP_EVENT).
 import { useLayoutEffect, useRef } from 'react'
+import type { RefObject } from 'react'
 
 import type { Item } from './chat-thread'
 
@@ -48,4 +49,33 @@ export function useCatchUpSignal(from: number | null) {
       new CustomEvent(CATCH_UP_EVENT, { bubbles: true, detail: { from } }),
     )
   }, [from])
+}
+
+/** a new reply taller than this share of the thread stops at its top */
+const LONG_REPLY = 0.6
+
+/**
+ * A reply arrives whole and inks in (chat-stream.ts): a long one, followed
+ * at the bottom, would carry the reader past its start to its end. Like a
+ * caught-up backlog (chat-catchup.ts), the reader stops at its top instead
+ * (useStopAtUnread in chat-scroll.ts leaves the bottom only when following
+ * it; 回到最新 then counts what is below).
+ */
+export function useStopAtLongReply(
+  box: RefObject<HTMLDivElement | null>,
+  arriving: boolean,
+  at: number,
+) {
+  useLayoutEffect(() => {
+    const node = box.current
+    const scroller = node?.closest('.overflow-y-auto')
+    if (!arriving || !node || !scroller) return
+    if (node.offsetHeight > scroller.clientHeight * LONG_REPLY)
+      node.dispatchEvent(
+        new CustomEvent(CATCH_UP_EVENT, {
+          bubbles: true,
+          detail: { from: at },
+        }),
+      )
+  }, [box, arriving, at])
 }

@@ -384,13 +384,15 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
 - Session chat (`chat-thread.tsx`, `chat-markdown.tsx`): replies rendered
   with Vercel's Streamdown (react-markdown replacement that renders
   half-written Markdown); new messages are revealed one at a time and a new
-  reply writes itself in phrase-sized batches every 120 ms at reading pace —
-  ~60 chars/s with no time cap (it used to squeeze any reply into 3 s, so a
-  long one flashed past), ~180 chars/s while two or more messages wait behind
-  it, still jumping once 8 behind (`web/src/features/chat-stream.ts`) — each batch ending at punctuation or a space and fading in by
-  opacity alone (Streamdown `animated` fadeIn 650 ms, stagger 6 ms capped at
-  260 ms; a per-word blur + lift made the leading edge shimmer), kept
-  animating 700 ms after the last batch so the tail never pops (trial, 交互调试 › 回复浅色先出再变深: `reveal="sweep"` renders the reply once, each character pale then darkening in reading order within ~1.5 s, code and tables darkening as the front reaches them — `sweepInk`, `sd-ink`, `block-wipe`; feeding Streamdown block by block cut every pending fade short); a backlog
+  reply arrives whole and inks in (`web/src/features/chat-stream.ts`): each
+  character shows pale (25% of its colour) and darkens in reading order,
+  the front reaching the end within 1.5 s (0.5 s with two or more waiting)
+  however long the reply (`sweepInk`, chat.css `sd-ink`); code and tables
+  darken as the front reaches them (`block-wipe`). It replaced reading-pace
+  batches (60 chars/s, 33 s for 2000 chars) whose fades never showed:
+  Streamdown marks the earlier text shown whenever the text grows, so never
+  feed it piecemeal while it animates. A reply taller than 60% of the
+  thread stops a reader following the bottom at its top (`useStopAtLongReply`); a backlog
   over 8 jumps to the newest; the page stays pinned to the bottom while a reply grows
   (`chat-scroll.ts`: growth glides a fifth of what is left per frame, a
   keyboard resize jumps, a live thread eases its items' box (`chat-grow.tsx`,
