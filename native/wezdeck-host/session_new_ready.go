@@ -21,6 +21,9 @@ var (
 	sessionNudgeFirstAfter = 2500 * time.Millisecond
 	sessionNudgeRetryGap   = 3 * time.Second
 	sessionNudgeMaxCount   = 2
+	// after a switched Codex pane is ready, how long to watch for its
+	// "open in another app" lock screen (waitSwitchedAgentReady)
+	codexLockWatch = 3 * time.Second
 )
 
 type agentReadyInfo struct {
@@ -96,12 +99,16 @@ func waitAgentReadyDetailed(socket, pane string, limit time.Duration) (agentRead
 	last, stable, tuiSince := "", time.Time{}, time.Time{}
 	for time.Now().Before(deadline) {
 		time.Sleep(agentReadyPollInterval)
-		cmd, err := tmuxCmd(socket, "display-message", "-p", "-t", pane, "#{pane_current_command}").Output()
-		if err != nil {
+		// tmux answers display-message for a pane that is gone with exit 0 and
+		// an empty line, so the pane id is what tells a closed pane apart (a
+		// launcher that exited at once used to wait out the whole limit)
+		out, err := tmuxCmd(socket, "display-message", "-p", "-t", pane, "#{pane_id}\t#{pane_current_command}").Output()
+		id, command, _ := strings.Cut(strings.TrimRight(string(out), "\n"), "\t")
+		if err != nil || (strings.HasPrefix(pane, "%") && id != pane) {
 			info.Duration = time.Since(started)
 			return info, errors.New("the agent pane closed while starting")
 		}
-		command := strings.TrimSpace(string(cmd))
+		command = strings.TrimSpace(command)
 		hasAgent := agentCommands[command] || paneHasAgentProcess(socket, pane)
 		info.Command = command
 		info.HasAgent = hasAgent

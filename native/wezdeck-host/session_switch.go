@@ -184,7 +184,7 @@ func waitSwitchedAgentReady(socket, pane, profile string) (agentReadyInfo, error
 	if err != nil || profileFamily(profile) != "codex" {
 		return ready, err
 	}
-	deadline := time.Now().Add(3 * time.Second)
+	deadline := time.Now().Add(codexLockWatch)
 	for time.Now().Before(deadline) {
 		screen, captureErr := tmuxCmd(socket, "capture-pane", "-p", "-t", pane).Output()
 		if captureErr != nil {

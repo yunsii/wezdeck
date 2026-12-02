@@ -181,7 +181,7 @@ func TestSwitchConversationReplacesIdleSourceAfterTargetReady(t *testing.T) {
 		t.Fatalf("failed resume changed source pane: %q", count)
 	}
 	lateLock := filepath.Join(home, "late-lock-launcher.sh")
-	writeHistoryFixture(t, lateLock, "#!/bin/sh\nexec "+bin+" -c 'printf \"Ask Codex to do anything\\n\"; sleep 2; printf \"\\033[2J\\033[HThis conversation is open in another app\\n\"; cat'\n")
+	writeHistoryFixture(t, lateLock, "#!/bin/sh\nexec "+bin+" -c 'printf \"Ask Codex to do anything\\n\"; sleep 0.7; printf \"\\033[2J\\033[HThis conversation is open in another app\\n\"; cat'\n")
 	t.Setenv("WEZDECK_SESSION_SWITCH_LAUNCHER", lateLock)
 	if _, err := switchConversation(json.RawMessage(`{"id":"` + sourceID + `","target":"` + targetID + `"}`)); err == nil {
 		t.Fatal("late Codex lock screen was accepted as a ready conversation")
@@ -274,7 +274,7 @@ func TestSwitchCodexClearedConversationReusesBlankSourcePane(t *testing.T) {
 	launcher := filepath.Join(dir, "switch-launcher.sh")
 	writeHistoryFixture(t, launcher, "#!/bin/sh\nexec "+bin+" -c 'printf \"Ask Codex to do anything\\n\"; cat'\n")
 	lateLock := filepath.Join(dir, "late-lock-switch.sh")
-	writeHistoryFixture(t, lateLock, "#!/bin/sh\nif [ \"${WEZDECK_FORCE_FRESH_SESSION:-0}\" = 1 ]; then exec "+bin+" -c 'printf \"Ask Codex to do anything\\n\"; cat'; fi\nexec "+bin+" -c 'printf \"Ask Codex to do anything\\n\"; sleep 2; printf \"\\033[2J\\033[HThis conversation is open in another app\\n\"; cat'\n")
+	writeHistoryFixture(t, lateLock, "#!/bin/sh\nif [ \"${WEZDECK_FORCE_FRESH_SESSION:-0}\" = 1 ]; then exec "+bin+" -c 'printf \"Ask Codex to do anything\\n\"; cat'; fi\nexec "+bin+" -c 'printf \"Ask Codex to do anything\\n\"; sleep 0.7; printf \"\\033[2J\\033[HThis conversation is open in another app\\n\"; cat'\n")
 	t.Setenv("WEZDECK_SESSION_SWITCH_LAUNCHER", lateLock)
 	if _, err := switchConversation(json.RawMessage(`{"id":"` + pendingID + `","target":"` + oldID + `"}`)); err == nil {
 		screen, _ := exec.Command("tmux", "-S", socket, "capture-pane", "-p", "-t", pane).Output()

@@ -414,7 +414,7 @@ func TestGroupDeleteKeepsSecondaryShellWithChild(t *testing.T) {
 
 func TestWaitForWorktreeReleaseAllowsAgentExit(t *testing.T) {
 	tree := t.TempDir()
-	process := exec.Command("sleep", "2")
+	process := exec.Command("sleep", "0.8")
 	process.Dir = tree
 	if err := process.Start(); err != nil {
 		t.Fatal(err)
@@ -426,7 +426,7 @@ func TestWaitForWorktreeReleaseAllowsAgentExit(t *testing.T) {
 	if !worktreeProcessInUse(tree) {
 		t.Fatal("fixture process is not using the worktree")
 	}
-	if waited := waitForWorktreeRelease(tree, 4*time.Second); waited < time.Second {
+	if waited := waitForWorktreeRelease(tree, 4*time.Second); waited < 400*time.Millisecond {
 		t.Fatalf("returned before the agent exited: %v", waited)
 	}
 	if worktreeProcessInUse(tree) {

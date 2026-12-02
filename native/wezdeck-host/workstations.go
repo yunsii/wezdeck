@@ -89,6 +89,13 @@ func isKnownRepo(root string) bool {
 
 // repoWorkstations: directions newest visit first, slots likewise.
 func repoWorkstations(repo string) ([]workstationDirection, error) {
+	return scanWorkstations(repo, true)
+}
+
+// scanWorkstations lists a repository's workstations. checkIdle runs
+// `worktree-task idle` (~0.5 s) on every slot the agent is not busy in; a
+// caller about to recheck one slot itself (manageWorktree) skips it.
+func scanWorkstations(repo string, checkIdle bool) ([]workstationDirection, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	out, err := exec.CommandContext(ctx, "git", "-C", repo, "worktree", "list", "--porcelain").Output()
@@ -146,6 +153,9 @@ func repoWorkstations(repo string) ([]workstationDirection, error) {
 		}
 		if s.Branch == "" {
 			s.State, s.Reason = "detached", "detached HEAD"
+			continue
+		}
+		if !checkIdle {
 			continue
 		}
 		wg.Add(1)

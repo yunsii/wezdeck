@@ -192,7 +192,7 @@ func TestSessionCLIRelayCreatesOneSuccessor(t *testing.T) {
 			out, err := tmuxCmd(socket, "list-panes", "-a", "-F", "#{pane_id}").Output()
 			if err == nil && strings.TrimSpace(string(out)) != "" {
 				pane := strings.TrimSpace(string(out))
-				time.Sleep(2 * time.Second)
+				time.Sleep(time.Second)
 				if err := tmuxCmd(socket, "set-option", "-p", "-t", pane, "@wezterm_agent_session_id", successor).Run(); err != nil {
 					ready <- err
 					return

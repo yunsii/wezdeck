@@ -44,7 +44,9 @@ func manageWorktree(action string, args json.RawMessage) (any, error) {
 	newJobsMu.Unlock()
 	defer releaseSessionWorktree(tree)
 
-	directions, err := repoWorkstations(repo)
+	// the slot's idle state is checked below, after the fetch, for this
+	// slot alone
+	directions, err := scanWorkstations(repo, false)
 	if err != nil {
 		return nil, err
 	}

@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // isolateHome points HOME at the test dir, keeping the Go and git settings
@@ -69,9 +70,32 @@ func TestMain(m *testing.M) {
 		}
 	}
 	isolateHome(dir)
+	fastAgentTimings()
+	// the "chooser never showed" cases wait out every poll (60 × 50 ms)
+	if err := os.Setenv("CODEX_CURRENT_CHECKOUT_MAX_POLLS", "16"); err != nil {
+		panic(err)
+	}
 	code := m.Run()
 	_ = os.RemoveAll(dir)
 	os.Exit(code)
+}
+
+// fastAgentTimings shortens the agent-readiness waits for the whole run. The
+// production values (session_new_ready.go) are sized for real TUIs that take
+// seconds to paint; the fixtures here are sh / cat panes that settle at once,
+// and at production pace every switch or new session cost ~5 s of sleeping
+// (a 137 s package, 2026-12-02). A test that needs other values sets and
+// restores them itself.
+func fastAgentTimings() {
+	agentReadyPollInterval = 50 * time.Millisecond
+	agentTUISettleDuration = 120 * time.Millisecond
+	agentStaticScreenWait = 300 * time.Millisecond
+	sessionIDPollInterval = 100 * time.Millisecond
+	sessionIDStubWait = 150 * time.Millisecond
+	sessionNudgeFirstAfter = 500 * time.Millisecond
+	sessionNudgeRetryGap = 600 * time.Millisecond
+	// the late-lock fixtures (session_switch_test.go) paint their lock at 0.7 s
+	codexLockWatch = time.Second
 }
 
 // useTempSessionStore gives a test its own sessions file and an empty
