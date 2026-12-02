@@ -1,18 +1,25 @@
-// 收件箱 · 进行中 · 全部 over the 会话 list (session-views). Replaces the
-// status strip: the counts are the queues' active rows; 收件箱 shows ▲ while
-// anything waits on you, ✓ when only results are left. Tapping the open tab
-// re-reads its queue (handled rows drop out). Wide: the list column's foot
+// 收件箱 · 进行中 · 全部 over the 会话 list (session-views), in equal thirds.
+// Each count is a corner badge on its label (the views' active rows; 收件箱
+// is amber while anything waits on you, green when only results are left;
+// none at 0). The badge hangs off the label and takes no room, so a count
+// coming, going or gaining a digit never moves a label. Tapping the open tab
+// re-reads its view (handled rows drop out). Wide: the list column's foot
 // (the head stays level with the detail header); phone: the sticky list head.
 import { useLingui } from '@lingui/react/macro'
 
 import { Button } from '#/components/ui/button'
 import { trace } from '#/lib/client-trace'
 import { cn } from '#/lib/utils'
-import { StatusDot } from './agent-avatar'
 import { useSessions } from './console-sessions'
 import { useSessionNav } from './session-switcher'
 import { resetQueue, setSessionView, useSessionView } from './session-views'
 import type { SessionView } from './session-views'
+
+const BADGE = {
+  waiting: 'bg-brand-waiting text-on-waiting',
+  done: 'bg-brand-done text-on-done',
+  running: 'bg-brand-running text-on-running',
+} as const
 
 export function SessionViewTabs({ selected }: { selected?: string }) {
   const { t } = useLingui()
@@ -46,7 +53,7 @@ export function SessionViewTabs({ selected }: { selected?: string }) {
       role="tablist"
       aria-label={t`Session views`}
       data-testid="session-view-tabs"
-      className="flex min-w-0 items-center gap-1"
+      className="grid w-full min-w-0 grid-cols-3 gap-1"
     >
       {tabs.map((tab) => {
         const active = tab.view === view
@@ -70,30 +77,27 @@ export function SessionViewTabs({ selected }: { selected?: string }) {
               })
             }}
             className={cn(
-              'flex h-7 min-w-0 cursor-pointer items-center gap-1.5 rounded-control px-2.5 text-meta outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
+              'flex h-8 min-w-0 cursor-pointer items-center justify-center rounded-control px-4 text-caption outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
               active
                 ? 'bg-brand-soft font-semibold text-brand-text'
                 : 'text-brand-muted hover:bg-brand-edge/40',
             )}
           >
-            {/* counted tabs keep their dot and a two-digit slot even at 0, so
-                a count coming, going or gaining a digit never shifts the row */}
-            {tab.tone ? (
-              <StatusDot
-                tone={tab.tone}
-                size={8}
-                className={tab.count ? undefined : 'invisible'}
-              />
-            ) : null}
-            <span className="truncate">{tab.label}</span>
-            {tab.tone ? (
-              <span
-                data-count-slot
-                className="min-w-[2ch] text-left font-mono tabular-nums"
-              >
-                {tab.count || ''}
-              </span>
-            ) : null}
+            <span className="relative inline-flex min-w-0">
+              <span className="truncate">{tab.label}</span>
+              {tab.tone && tab.count ? (
+                <span
+                  data-count-badge
+                  data-tone={tab.tone}
+                  className={cn(
+                    'absolute top-0 left-full ml-0.5 inline-flex h-4 min-w-4 -translate-y-1/2 items-center justify-center rounded-full px-1 text-meta leading-none font-semibold tabular-nums',
+                    BADGE[tab.tone],
+                  )}
+                >
+                  {tab.count}
+                </span>
+              ) : null}
+            </span>
           </Button>
         )
       })}

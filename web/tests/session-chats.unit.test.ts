@@ -251,11 +251,10 @@ describe('chatTone / chatPreview', () => {
     expect(chatTone(run)).toBe('running')
     expect(chatTone(idle)).toBe('idle')
     expect(chatTone(justAcked)).toBe('idle')
-    expect(chatPreview(wait, previewLabels)).toBe(
-      'Waiting on you · allow bash?',
-    )
-    expect(chatPreview(done, previewLabels)).toBe('Done · ship it')
-    expect(chatPreview(run, previewLabels)).toBe('Working · hello')
+    // the avatar's dot says the state: the line is the message alone
+    expect(chatPreview(wait, previewLabels)).toBe('allow bash?')
+    expect(chatPreview(done, previewLabels)).toBe('ship it')
+    expect(chatPreview(run, previewLabels)).toBe('hello')
     expect(chatPreview(idle, previewLabels)).toBe('done turn')
     expect(chatPreview(justAcked, previewLabels)).toBe('ship it')
     expect(
@@ -269,7 +268,7 @@ describe('chatTone / chatPreview', () => {
         card({ status: 'waiting', waiting_kind: 'ask', last_prompt: '' }),
         previewLabels,
       ),
-    ).toBe('Waiting on you · Needs a decision')
+    ).toBe('Needs a decision')
   })
 
   it('does not call a freshly created empty session a running reply', () => {
@@ -296,7 +295,7 @@ describe('chatTone / chatPreview', () => {
         card({ status: 'running', last_prompt: 'sent', draft: 'unsent reply' }),
         previewLabels,
       ),
-    ).toBe('Working · sent')
+    ).toBe('sent')
   })
 
   it('shows the latest agent reply after completion or read acknowledgement', () => {
@@ -305,19 +304,19 @@ describe('chatTone / chatPreview', () => {
       last_prompt: 'ship it',
       last_reply: 'Shipped.',
     })
-    expect(chatPreview(done, previewLabels)).toBe('Done · Shipped.')
+    expect(chatPreview(done, previewLabels)).toBe('Shipped.')
     expect(chatPreview({ ...done, status: 'idle' }, previewLabels)).toBe(
       'Shipped.',
     )
     expect(chatPreview({ ...done, status: 'running' }, previewLabels)).toBe(
-      'Working · ship it',
+      'ship it',
     )
     expect(
       chatPreview(
         { ...done, status: 'waiting', waiting_kind: 'ask' },
         previewLabels,
       ),
-    ).toBe('Waiting on you · ship it')
+    ).toBe('ship it')
   })
 })
 

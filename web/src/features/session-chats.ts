@@ -34,7 +34,9 @@ export function chatTone(
 }
 
 /**
- * Last-line preview for the IM list. Labels are caller-supplied so this
+ * Last-line preview for the IM list: the message alone — the avatar's corner
+ * dot already says running / waiting / done / failed, so a state word shows
+ * only when there is nothing else to say. Labels are caller-supplied so this
  * stays free of React / lingui (unit-tested).
  */
 export function chatPreview(
@@ -60,25 +62,14 @@ export function chatPreview(
   _now = Date.now(),
 ): string {
   const prompt = humanPrompt(focus.last_prompt)
+  // the dot shows idle while a restart is pending: the words say it
   if (focus.restart_pending) return 'Restarting…'
   const tone = chatTone(focus, _now)
-  if (tone === 'waiting') {
-    return prompt
-      ? `${labels.waiting} · ${prompt}`
-      : `${labels.waiting} · ${labels.needsConfirm}`
-  }
+  if (tone === 'waiting') return prompt || labels.needsConfirm
+  if (tone === 'running') return prompt || labels.working
   const finishedText = focus.last_reply || prompt
-  if (tone === 'error')
-    return finishedText
-      ? `${labels.failed ?? ''} · ${finishedText}`.trim()
-      : (labels.failed ?? '')
-  if (tone === 'done')
-    return finishedText
-      ? `${labels.done ?? ''} · ${finishedText}`.trim()
-      : (labels.done ?? '')
-  if (tone === 'running') {
-    return prompt ? `${labels.working} · ${prompt}` : labels.working
-  }
+  if (tone === 'error') return finishedText || (labels.failed ?? '')
+  if (tone === 'done') return finishedText || (labels.done ?? '')
   return finishedText || labels.empty
 }
 

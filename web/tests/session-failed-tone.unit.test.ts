@@ -16,7 +16,7 @@ describe('failed session tone', () => {
     expect(chatTone({ ...card, status: 'idle' })).toBe('idle')
   })
 
-  it('names the failure in the preview', () => {
+  it('leaves the failure to the red dot; the word fills an empty line', () => {
     expect(
       chatPreview(card, {
         waiting: 'Waiting',
@@ -25,6 +25,18 @@ describe('failed session tone', () => {
         working: 'Working',
         empty: 'Empty',
       }),
-    ).toBe('Failed · API Error: unavailable')
+    ).toBe('API Error: unavailable')
+    expect(
+      chatPreview(
+        { ...card, last_prompt: '', last_reply: '' },
+        {
+          waiting: 'Waiting',
+          needsConfirm: 'Confirm',
+          failed: 'Failed',
+          working: 'Working',
+          empty: 'Empty',
+        },
+      ),
+    ).toBe('Failed')
   })
 })

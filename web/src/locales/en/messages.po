@@ -543,7 +543,7 @@ msgstr "Align the navigation rail and intro pages with the chat list."
 
 #: src/features/console-diagnostics.tsx:159
 #: src/features/sent-history.tsx:225
-#: src/features/session-view-tabs.tsx:41
+#: src/features/session-view-tabs.tsx:48
 msgid "All"
 msgstr "All"
 
@@ -746,7 +746,7 @@ msgstr "Archive “{title}”? This removes it from the session list. The conver
 #~ msgid "Archive and remove checkouts you no longer use to free slots. The limit is set by WEZDECK_REPO_WORKTREE_LIMIT on the host."
 #~ msgstr "Archive and remove checkouts you no longer use to free slots. The limit is set by WEZDECK_REPO_WORKTREE_LIMIT on the host."
 
-#: src/features/session-chat-group.tsx:261
+#: src/features/session-chat-group.tsx:264
 #: src/features/session-chat-row.tsx:211
 #: src/features/session-delete.tsx:218
 #: src/features/session-info.tsx:438
@@ -1237,7 +1237,7 @@ msgstr "Clear input"
 msgid "Clear search"
 msgstr "Clear search"
 
-#: src/features/session-chat-group.tsx:132
+#: src/features/session-chat-group.tsx:135
 #: src/features/session-chat-row.tsx:84
 #: src/features/session-clear.tsx:148
 msgid "Clearing…"
@@ -1331,7 +1331,7 @@ msgstr "Collapse child tickets"
 msgid "Collapse message editor"
 msgstr "Collapse message editor"
 
-#: src/features/session-chat-group.tsx:402
+#: src/features/session-chat-group.tsx:405
 msgid "Collapse sessions"
 msgstr "Collapse sessions"
 
@@ -1644,8 +1644,8 @@ msgstr "Copy ref"
 #: src/features/copy-reference.tsx:127
 #: src/features/me-agent-detail.tsx:400
 #: src/features/me-agent-detail.tsx:401
-#: src/features/session-chat-group.tsx:123
-#: src/features/session-chat-group.tsx:229
+#: src/features/session-chat-group.tsx:126
+#: src/features/session-chat-group.tsx:232
 #: src/features/session-chat-row.tsx:75
 #: src/features/session-chat-row.tsx:185
 #: src/features/session-info-actions.tsx:121
@@ -2163,8 +2163,8 @@ msgstr "Edit"
 msgid "Edit and resend"
 msgstr "Edit and resend"
 
-#: src/features/session-chat-group.tsx:237
-#: src/features/session-chat-group.tsx:436
+#: src/features/session-chat-group.tsx:240
+#: src/features/session-chat-group.tsx:439
 #: src/features/session-purpose.tsx:59
 msgid "Edit group name"
 msgstr "Edit group name"
@@ -2322,7 +2322,7 @@ msgstr "Expand child tickets"
 msgid "Expand message editor"
 msgstr "Expand message editor"
 
-#: src/features/session-chat-group.tsx:329
+#: src/features/session-chat-group.tsx:332
 msgid "Expand sessions"
 msgstr "Expand sessions"
 
@@ -2761,7 +2761,7 @@ msgstr "Implement done"
 msgid "in progress"
 msgstr "in progress"
 
-#: src/features/session-view-tabs.tsx:40
+#: src/features/session-view-tabs.tsx:47
 msgid "In progress"
 msgstr "In progress"
 
@@ -2773,7 +2773,7 @@ msgstr "In Safari tap Share, then “Add to Home Screen”."
 msgid "In use"
 msgstr "In use"
 
-#: src/features/session-view-tabs.tsx:36
+#: src/features/session-view-tabs.tsx:43
 msgid "Inbox"
 msgstr "Inbox"
 
@@ -3240,8 +3240,8 @@ msgstr "Manual /rename"
 msgid "Manual fields"
 msgstr "Manual fields"
 
-#: src/features/session-chat-group.tsx:131
-#: src/features/session-chat-group.tsx:271
+#: src/features/session-chat-group.tsx:134
+#: src/features/session-chat-group.tsx:274
 #: src/features/session-chat-row.tsx:83
 #: src/features/session-chat-row.tsx:221
 #: src/features/session-clear.tsx:147
@@ -3456,7 +3456,7 @@ msgstr "New line"
 
 #: src/features/repo-section-header.tsx:124
 #: src/features/sent-history-row.tsx:119
-#: src/features/session-chat-group.tsx:196
+#: src/features/session-chat-group.tsx:199
 #: src/features/session-list.tsx:221
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:432
@@ -3477,8 +3477,8 @@ msgstr "New session (c)"
 msgid "New session group"
 msgstr "New session group"
 
-#: src/features/session-chat-group.tsx:252
-#: src/features/session-chat-group.tsx:451
+#: src/features/session-chat-group.tsx:255
+#: src/features/session-chat-group.tsx:454
 #: src/features/session-chat-row.tsx:202
 #: src/features/session-info.tsx:411
 #: src/features/session-new-header.tsx:35
@@ -3698,7 +3698,7 @@ msgstr "No repositories yet"
 msgid "No sent messages recorded yet."
 msgstr "No sent messages recorded yet."
 
-#: src/features/session-view-tabs.tsx:114
+#: src/features/session-view-tabs.tsx:118
 msgid "No session is running."
 msgstr "No session is running."
 
@@ -3860,7 +3860,7 @@ msgstr "Nothing is waiting on you. Replies and failed runs show up here."
 msgid "Nothing matches"
 msgstr "Nothing matches"
 
-#: src/features/session-view-tabs.tsx:113
+#: src/features/session-view-tabs.tsx:117
 msgid "Nothing needs you right now."
 msgstr "Nothing needs you right now."
 
@@ -4275,7 +4275,7 @@ msgstr "pick an earlier one"
 msgid "Pin in this repository"
 msgstr "Pin in this repository"
 
-#: src/features/session-chat-group.tsx:309
+#: src/features/session-chat-group.tsx:312
 #: src/features/session-chat-row.tsx:146
 #: src/features/session-group-pin-count.tsx:19
 msgid "Pinned session"
@@ -5507,7 +5507,7 @@ msgstr "Session tags"
 msgid "Session titles"
 msgstr "Session titles"
 
-#: src/features/session-view-tabs.tsx:47
+#: src/features/session-view-tabs.tsx:54
 msgid "Session views"
 msgstr "Session views"
 

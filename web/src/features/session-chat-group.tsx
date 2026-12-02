@@ -102,7 +102,10 @@ function SessionSubRow({
   )
   const compact =
     tone === 'idle' && !(title || prompt || rawDraft || session.restart_pending)
-  const statusLabel = useSubRowStatusLabel(session, tone)
+  // the avatar's dot says the state: the word only stands in for an empty
+  // line, or says a restart the dot cannot show
+  const stateWord = useSubRowStatusLabel(session, tone)
+  const statusLabel = !prompt || session.restart_pending ? stateWord : ''
   const warm = () => prefetchSession(client, session.id)
   const canClear =
     device.state === 'approved' &&

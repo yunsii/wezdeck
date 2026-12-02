@@ -48,9 +48,17 @@ async function assertDraftInSecondLine(page: Page) {
   expect(titleBox && badgeBox && badgeBox.y > titleBox.y).toBe(true)
   // the list paints the cached rows first (still 已完成) and the fresh read
   // lands after it: a busy machine made a single read see the cache
+  // (the state is the avatar's dot and the preview's tone, not a word; a
+  // row or a group's sub-row)
   await expect
-    .poll(() => row.innerText(), { timeout: 10_000 })
-    .toContain('运行中')
+    .poll(
+      () =>
+        row
+          .locator('[data-testid=chat-preview], [data-testid=session-preview]')
+          .evaluateAll((els) => els.map((el) => el.getAttribute('data-tone'))),
+      { timeout: 10_000 },
+    )
+    .toEqual(['running'])
   expect(await row.innerText()).not.toContain('还没发的草稿')
 }
 
