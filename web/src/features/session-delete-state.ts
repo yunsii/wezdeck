@@ -15,6 +15,7 @@ import { hostRead } from '#/lib/runtime-client'
 import type { SessionCard } from './session-card'
 import type { Detail } from './session-detail-types'
 import type { NewSessionJob } from './session-new-route'
+import type { RepoCapacity } from './repo-links-model'
 
 export const sessionDeleteKey = ['session.delete'] as const
 export const LAST_SESSION_KEY = 'wezdeck-last-session'
@@ -50,6 +51,8 @@ export type SessionsReply = {
   sessions: Array<SessionCard>
   host_epoch?: string
   creating_jobs?: Array<NewSessionJob>
+  /** repo_root → linked worktrees vs the host limit, only when near it */
+  repo_capacity?: Record<string, RepoCapacity>
 }
 
 export type SessionDeleteRequest = {

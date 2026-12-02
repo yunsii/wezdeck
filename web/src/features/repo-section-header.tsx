@@ -1,12 +1,14 @@
 import { ContextMenu } from '@base-ui/react/context-menu'
 import { useLingui } from '@lingui/react/macro'
-import { ExternalLink, FolderGit2, Plus } from 'lucide-react'
+import { ExternalLink, FolderGit2, Plus, TriangleAlert } from 'lucide-react'
 
 import { Button } from '#/components/ui/button'
 import { trace } from '#/lib/client-trace'
+import { cn } from '#/lib/utils'
 import { useDeviceState } from './device-state'
 import { requestNewSession } from './session-new'
 import type { RepoLinksTarget } from './repo-links'
+import type { RepoCapacity } from './repo-links-model'
 
 const menuItemClass =
   'flex cursor-default items-center gap-2 rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-brand-soft'
@@ -15,22 +17,33 @@ export function RepoSectionHeader({
   label,
   repoRoot,
   fallbackCwd,
+  capacity,
   onOpen,
 }: {
   label: string
   repoRoot?: string
   fallbackCwd?: string
+  /** worktrees near the host limit: warn here, explain in the sheet */
+  capacity?: RepoCapacity
   onOpen: (target: RepoLinksTarget) => void
 }) {
   const { t } = useLingui()
   const device = useDeviceState()
   const canOpen = Boolean(repoRoot || fallbackCwd)
+  const count = capacity?.count ?? 0
+  const limit = capacity?.limit ?? 0
   const openLinks = () => {
-    trace('repo-links', { open: true, via: 'list', repo: label })
+    trace('repo-links', {
+      open: true,
+      via: 'list',
+      repo: label,
+      ...(capacity ? { capacity: capacity.level } : {}),
+    })
     onOpen({
       label,
       repo: repoRoot,
       cwd: repoRoot ? undefined : fallbackCwd,
+      capacity,
     })
   }
   return (
@@ -57,12 +70,33 @@ export function RepoSectionHeader({
                 data-testid="repo-links-button"
                 data-repo-links={label}
                 aria-haspopup="dialog"
-                title={t`Open repository links`}
+                title={
+                  capacity
+                    ? capacity.level === 'full'
+                      ? t`Worktrees full: ${count} / ${limit}`
+                      : t`Worktrees nearly full: ${count} / ${limit}`
+                    : t`Open repository links`
+                }
                 onClick={openLinks}
                 className="group/repo flex h-7 w-full min-w-0 items-center gap-1.5 rounded-lg text-left text-meta font-medium text-brand-label transition-colors hover:text-brand-text focus-visible:ring-2 focus-visible:ring-brand-running"
               >
                 <FolderGit2 size={13} aria-hidden className="shrink-0" />
                 <span className="min-w-0 truncate">{label}</span>
+                {capacity ? (
+                  <span
+                    data-testid="repo-capacity-badge"
+                    data-level={capacity.level}
+                    className={cn(
+                      'flex shrink-0 items-center gap-1 tabular-nums',
+                      capacity.level === 'full'
+                        ? 'text-status-error'
+                        : 'text-status-waiting',
+                    )}
+                  >
+                    <TriangleAlert size={12} aria-hidden />
+                    {capacity.count}/{capacity.limit}
+                  </span>
+                ) : null}
                 <ExternalLink
                   size={12}
                   aria-hidden

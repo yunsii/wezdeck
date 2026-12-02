@@ -176,7 +176,7 @@ msgstr "{staged} staged, {unstaged} modified, {untracked} untracked"
 msgid "{staleCount} subagents silent for a while"
 msgstr "{staleCount} subagents silent for a while"
 
-#: src/features/repo-links.tsx:256
+#: src/features/repo-links.tsx:267
 msgid "{targetLabel} · Links"
 msgstr "{targetLabel} · Links"
 
@@ -453,8 +453,8 @@ msgid "Agent name"
 msgstr "Agent name"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:369
-#: src/features/session-list.tsx:444
+#: src/features/session-list.tsx:370
+#: src/features/session-list.tsx:443
 msgid "Agent sessions"
 msgstr "Agent sessions"
 
@@ -712,6 +712,10 @@ msgstr "Archive “{title}”? This closes its Agent pane. An eligible, delivere
 #: src/features/session-delete.tsx:257
 msgid "Archive “{title}”? This removes it from the session list. The conversation remains searchable for up to 30 days while its transcript exists."
 msgstr "Archive “{title}”? This removes it from the session list. The conversation remains searchable for up to 30 days while its transcript exists."
+
+#: src/features/repo-links.tsx:424
+#~ msgid "Archive and remove checkouts you no longer use to free slots. The limit is set by WEZDECK_REPO_WORKTREE_LIMIT on the host."
+#~ msgstr "Archive and remove checkouts you no longer use to free slots. The limit is set by WEZDECK_REPO_WORKTREE_LIMIT on the host."
 
 #: src/features/session-chat-group.tsx:258
 #: src/features/session-chat-row.tsx:208
@@ -1186,7 +1190,7 @@ msgid "Clear input"
 msgstr "Clear input"
 
 #: src/features/console-diagnostics.tsx:143
-#: src/features/repo-links.tsx:292
+#: src/features/repo-links.tsx:306
 #: src/features/ticket-search.tsx:42
 msgid "Clear search"
 msgstr "Clear search"
@@ -1527,7 +1531,7 @@ msgid "Copied the raw line"
 msgstr "Copied the raw line"
 
 #: src/components/ui/field.tsx:61
-#: src/features/repo-links.tsx:66
+#: src/features/repo-links.tsx:77
 #: src/features/session-info.tsx:194
 #: src/features/session-title-history.tsx:62
 #: src/features/ticket-info.tsx:280
@@ -1571,8 +1575,8 @@ msgstr "Copy error"
 msgid "Copy failed"
 msgstr "Copy failed"
 
-#: src/features/repo-links.tsx:118
-#: src/features/repo-links.tsx:119
+#: src/features/repo-links.tsx:129
+#: src/features/repo-links.tsx:130
 msgid "Copy link"
 msgstr "Copy link"
 
@@ -1739,7 +1743,7 @@ msgstr "Create ticket"
 msgid "Create workspace"
 msgstr "Create workspace"
 
-#: src/features/session-list.tsx:194
+#: src/features/session-list.tsx:195
 msgid "Creating sessions"
 msgstr "Creating sessions"
 
@@ -2045,7 +2049,7 @@ msgstr "done"
 #: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:54
-#: src/features/session-list.tsx:96
+#: src/features/session-list.tsx:97
 #: src/features/session-status-strip.tsx:38
 msgid "Done"
 msgstr "Done"
@@ -2259,7 +2263,7 @@ msgstr "failed"
 #: src/features/disk-reclaim-control.tsx:178
 #: src/features/host-schedule.tsx:139
 #: src/features/session-chat-badges.tsx:55
-#: src/features/session-list.tsx:97
+#: src/features/session-list.tsx:98
 msgid "Failed"
 msgstr "Failed"
 
@@ -2271,7 +2275,7 @@ msgstr "failed at {stage}"
 msgid "Failed runs"
 msgstr "Failed runs"
 
-#: src/features/repo-links.tsx:223
+#: src/features/repo-links.tsx:234
 msgid "Failed to refresh links"
 msgstr "Failed to refresh links"
 
@@ -3007,7 +3011,7 @@ msgstr "Loading WSL tasks…"
 #: src/features/me-agents.tsx:209
 #: src/features/me-autotitle.tsx:366
 #: src/features/me-repositories.tsx:252
-#: src/features/repo-links.tsx:138
+#: src/features/repo-links.tsx:149
 #: src/features/session-commands.tsx:228
 #: src/features/session-git.tsx:372
 #: src/features/session-global-search-preview.tsx:28
@@ -3261,7 +3265,7 @@ msgstr "Names sessions"
 msgid "Native"
 msgstr "Native"
 
-#: src/features/session-list.tsx:95
+#: src/features/session-list.tsx:96
 msgid "Needs a decision"
 msgstr "Needs a decision"
 
@@ -3309,10 +3313,10 @@ msgstr "New conversation started"
 msgid "New line"
 msgstr "New line"
 
-#: src/features/repo-section-header.tsx:90
+#: src/features/repo-section-header.tsx:124
 #: src/features/sent-history-row.tsx:119
 #: src/features/session-chat-group.tsx:193
-#: src/features/session-list.tsx:211
+#: src/features/session-list.tsx:212
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:432
 #: src/features/session-new-job.tsx:432
@@ -3436,7 +3440,7 @@ msgstr "No activity yet"
 msgid "No Agent session in this window"
 msgstr "No Agent session in this window"
 
-#: src/features/session-list.tsx:364
+#: src/features/session-list.tsx:365
 msgid "No agent sessions are running."
 msgstr "No agent sessions are running."
 
@@ -3477,7 +3481,7 @@ msgstr "No headless runs recorded for this ticket."
 msgid "No history samples"
 msgstr "No history samples"
 
-#: src/features/session-list.tsx:99
+#: src/features/session-list.tsx:100
 msgid "No human message yet"
 msgstr "No human message yet"
 
@@ -3489,11 +3493,11 @@ msgstr "No large rebuildable cache found"
 msgid "No linked worktrees"
 msgstr "No linked worktrees"
 
-#: src/features/repo-links.tsx:331
+#: src/features/repo-links.tsx:345
 msgid "No links match that search."
 msgstr "No links match that search."
 
-#: src/features/repo-links.tsx:333
+#: src/features/repo-links.tsx:347
 msgid "No links resolved for this repository."
 msgstr "No links resolved for this repository."
 
@@ -3553,7 +3557,7 @@ msgstr "No session titles recorded yet."
 msgid "No sessions match that search."
 msgstr "No sessions match that search."
 
-#: src/features/session-list.tsx:363
+#: src/features/session-list.tsx:364
 msgid "No sessions with this tag."
 msgstr "No sessions with this tag."
 
@@ -3849,12 +3853,12 @@ msgstr "Open origin"
 msgid "Open origin: {originLabel}"
 msgstr "Open origin: {originLabel}"
 
-#: src/features/repo-links.tsx:434
-#: src/features/repo-section-header.tsx:60
+#: src/features/repo-links.tsx:485
+#: src/features/repo-section-header.tsx:78
 msgid "Open repository links"
 msgstr "Open repository links"
 
-#: src/features/repo-links.tsx:433
+#: src/features/repo-links.tsx:484
 #: src/features/session-info-actions.tsx:157
 msgid "Open repository links (key: l)"
 msgstr "Open repository links (key: l)"
@@ -3944,7 +3948,7 @@ msgstr "Origin session"
 msgid "Original request"
 msgstr "Original request"
 
-#: src/features/repo-links.tsx:45
+#: src/features/repo-links.tsx:56
 msgid "Other"
 msgstr "Other"
 
@@ -4174,7 +4178,7 @@ msgstr "Process"
 msgid "Progress"
 msgstr "Progress"
 
-#: src/features/repo-links.tsx:42
+#: src/features/repo-links.tsx:53
 msgid "Project config"
 msgstr "Project config"
 
@@ -4366,8 +4370,8 @@ msgstr "Refresh active sessions now"
 msgid "Refresh failed"
 msgstr "Refresh failed"
 
-#: src/features/repo-links.tsx:306
-#: src/features/repo-links.tsx:307
+#: src/features/repo-links.tsx:320
+#: src/features/repo-links.tsx:321
 msgid "Refresh links"
 msgstr "Refresh links"
 
@@ -4440,7 +4444,7 @@ msgstr "Remote"
 msgid "Remote devices"
 msgstr "Remote devices"
 
-#: src/features/repo-links.tsx:43
+#: src/features/repo-links.tsx:54
 msgid "Remote project"
 msgstr "Remote project"
 
@@ -4452,6 +4456,10 @@ msgstr "Remove"
 #: src/features/session-tags-editor.tsx:142
 msgid "Remove {tag}"
 msgstr "Remove {tag}"
+
+#: src/features/repo-links.tsx:424
+msgid "Remove checkouts you no longer use (Session info › Worktrees) to free slots. The limit is set by WEZDECK_REPO_WORKTREE_LIMIT on the host."
+msgstr "Remove checkouts you no longer use (Session info › Worktrees) to free slots. The limit is set by WEZDECK_REPO_WORKTREE_LIMIT on the host."
 
 #: src/features/composer-picked.tsx:92
 msgid "Remove image"
@@ -4567,7 +4575,7 @@ msgstr "Repositories"
 #~ msgid "Repositories scanned"
 #~ msgstr "Repositories scanned"
 
-#: src/features/repo-links.tsx:41
+#: src/features/repo-links.tsx:52
 #: src/features/session-info.tsx:69
 #: src/features/session-new-panels.tsx:258
 #: src/features/session-new-panels.tsx:265
@@ -4594,9 +4602,9 @@ msgstr "Repository agent settings could not be read. Select an agent explicitly.
 msgid "Repository default"
 msgstr "Repository default"
 
-#: src/features/repo-links.tsx:256
-#: src/features/repo-links.tsx:448
-#: src/features/repo-section-header.tsx:95
+#: src/features/repo-links.tsx:267
+#: src/features/repo-links.tsx:499
+#: src/features/repo-section-header.tsx:129
 msgid "Repository links"
 msgstr "Repository links"
 
@@ -5069,11 +5077,11 @@ msgstr "Scroll to the open session"
 msgid "Search"
 msgstr "Search"
 
-#: src/features/repo-links.tsx:283
+#: src/features/repo-links.tsx:297
 msgid "Search links"
 msgstr "Search links"
 
-#: src/features/repo-links.tsx:282
+#: src/features/repo-links.tsx:296
 msgid "Search links…"
 msgstr "Search links…"
 
@@ -5092,8 +5100,8 @@ msgstr "Search results"
 #: src/features/session-global-search-results.tsx:53
 #: src/features/session-global-search-results.tsx:54
 #: src/features/session-global-search.tsx:195
-#: src/features/session-list.tsx:125
-#: src/features/session-list.tsx:130
+#: src/features/session-list.tsx:126
+#: src/features/session-list.tsx:131
 msgid "Search sessions"
 msgstr "Search sessions"
 
@@ -5320,15 +5328,15 @@ msgstr "Sessions"
 #: src/features/console-shell.tsx:98
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:270
-#: src/features/session-list.tsx:170
-#: src/features/session-list.tsx:475
+#: src/features/session-list.tsx:171
+#: src/features/session-list.tsx:474
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:445
 msgctxt "nav"
 msgid "Sessions"
 msgstr "Sessions"
 
-#: src/features/session-list.tsx:353
+#: src/features/session-list.tsx:354
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 
@@ -5340,7 +5348,7 @@ msgstr "Sessions come over the remote link, and this device is not paired yet. O
 msgid "Settings"
 msgstr "Settings"
 
-#: src/features/repo-links.tsx:44
+#: src/features/repo-links.tsx:55
 msgid "Shared"
 msgstr "Shared"
 
@@ -5836,8 +5844,8 @@ msgid "Terminal settings unavailable"
 msgstr "Terminal settings unavailable"
 
 #: src/features/session-info-actions.tsx:185
-#: src/features/session-list.tsx:153
 #: src/features/session-list.tsx:154
+#: src/features/session-list.tsx:155
 #: src/features/terminal-windows.tsx:269
 msgid "Terminal windows"
 msgstr "Terminal windows"
@@ -6035,6 +6043,14 @@ msgstr "This repo"
 #: src/features/session-tickets.tsx:237
 msgid "This repo is not in ticket targets yet — you can still file a ticket to any configured repo below."
 msgstr "This repo is not in ticket targets yet — you can still file a ticket to any configured repo below."
+
+#: src/features/repo-links.tsx:420
+msgid "This repository has reached its linked-checkout limit. New sessions and resuming archived sessions are refused until a slot frees up."
+msgstr "This repository has reached its linked-checkout limit. New sessions and resuming archived sessions are refused until a slot frees up."
+
+#: src/features/repo-links.tsx:421
+msgid "This repository is close to its linked-checkout limit. Once it is reached, new sessions and resuming archived sessions are refused."
+msgstr "This repository is close to its linked-checkout limit. Once it is reached, new sessions and resuming archived sessions are refused."
 
 #: src/features/sent-history.tsx:223
 msgid "This session"
@@ -6529,7 +6545,7 @@ msgstr "View the source"
 msgid "VS Code window focused"
 msgstr "VS Code window focused"
 
-#: src/features/repo-links.tsx:334
+#: src/features/repo-links.tsx:348
 msgid "vscode-links is not installed on the host."
 msgstr "vscode-links is not installed on the host."
 
@@ -6623,7 +6639,7 @@ msgstr "waiting on you"
 
 #: src/features/landing-page.tsx:216
 #: src/features/session-chat-badges.tsx:53
-#: src/features/session-list.tsx:94
+#: src/features/session-list.tsx:95
 #: src/features/session-status-strip.tsx:36
 #: src/features/tickets-view.tsx:391
 #: src/features/tickets-view.tsx:538
@@ -6890,7 +6906,7 @@ msgstr "working"
 #: src/features/chat-turn.tsx:196
 #: src/features/landing-page.tsx:344
 #: src/features/session-chat-badges.tsx:52
-#: src/features/session-list.tsx:98
+#: src/features/session-list.tsx:99
 msgid "Working"
 msgstr "Working"
 
@@ -6930,6 +6946,28 @@ msgstr "Worktree removed"
 #: src/features/session-worktree-manager.tsx:468
 msgid "Worktrees"
 msgstr "Worktrees"
+
+#. placeholder {0}: capacity.count
+#. placeholder {1}: capacity.limit
+#: src/features/repo-section-header.tsx:74
+#~ msgid "Worktrees full: {0} / {1}"
+#~ msgstr "Worktrees full: {0} / {1}"
+
+#: src/features/repo-links.tsx:415
+#: src/features/repo-section-header.tsx:76
+msgid "Worktrees full: {count} / {limit}"
+msgstr "Worktrees full: {count} / {limit}"
+
+#. placeholder {0}: capacity.count
+#. placeholder {1}: capacity.limit
+#: src/features/repo-section-header.tsx:75
+#~ msgid "Worktrees nearly full: {0} / {1}"
+#~ msgstr "Worktrees nearly full: {0} / {1}"
+
+#: src/features/repo-links.tsx:416
+#: src/features/repo-section-header.tsx:77
+msgid "Worktrees nearly full: {count} / {limit}"
+msgstr "Worktrees nearly full: {count} / {limit}"
 
 #: src/features/host-details.tsx:42
 #: src/features/host-details.tsx:155
@@ -7006,7 +7044,7 @@ msgid "yes"
 msgstr "yes"
 
 #: src/features/console-activity.tsx:170
-#: src/features/session-list.tsx:110
+#: src/features/session-list.tsx:111
 msgid "Yesterday"
 msgstr "Yesterday"
 

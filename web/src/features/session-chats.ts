@@ -8,6 +8,7 @@ import {
   workstationLabel,
   worktreeKey,
 } from './session-order'
+import type { RepoCapacity } from './repo-links-model'
 import type { SessionCard } from './session-card'
 
 /** Row tone for preview colour / status LED. */
@@ -141,6 +142,17 @@ export type ChatRepoGroup = {
   activity: number
   chats: Array<SessionChat>
 }
+
+/** Props for a repository header: links target plus its worktree capacity. */
+export const repoHeaderOf = (
+  repo: Pick<ChatRepoGroup, 'label' | 'repoRoot' | 'chats'>,
+  capacities?: Record<string, RepoCapacity>,
+) => ({
+  label: repo.label,
+  repoRoot: repo.repoRoot,
+  fallbackCwd: repo.chats[0]?.focus.cwd,
+  capacity: repo.repoRoot ? capacities?.[repo.repoRoot] : undefined,
+})
 
 const chatTitle = (row: SessionCard, wtKey: string) => {
   const base = (row.worktree || row.cwd).split('/').filter(Boolean).at(-1) ?? ''

@@ -2,6 +2,7 @@
 // the git panel and churn, the status bar, session tags and toasts (split
 // from console-interactions-sections.tsx, which keeps the prompts and the
 // stream).
+import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '#/components/ui/button'
 import type { Section } from './console-interactions-sections'
@@ -18,8 +19,10 @@ import { GIT, TASK_NOTES } from './console-interactions-samples'
 import { StatusFeedbackDemo } from './console-interactions-status-feedback'
 import { AgentAvatarDemo } from './console-interactions-avatar'
 import { SkillsDemo } from './console-interactions-skills'
-import { RepoLinksButton } from './repo-links'
+import { RepoLinksButton, RepoLinksSheet } from './repo-links'
+import type { RepoLinksTarget } from './repo-links'
 import type { RepoLinksReply } from './repo-links-model'
+import { RepoSectionHeader } from './repo-section-header'
 
 const TOASTS: Array<{ id: string; label: string; show: () => void }> = [
   { id: 'plain', label: '普通', show: () => toast('已复制引用') },
@@ -260,6 +263,20 @@ export function chromeSections(): Array<Omit<Section, 'group'>> {
       ),
     },
     {
+      id: 'repo-capacity',
+      tags: ['common'],
+      title: { zh: '仓库工作树容量告警', en: 'Repository worktree capacity' },
+      source: {
+        zh: 'sessions 回复的 repo_capacity（repo_capacity.go，复用 30 秒工作树缓存）：已用到上限 80% 时分组栏显示黄色 N/上限，到上限变红；点分组栏在仓库面板顶部说明原因和释放办法',
+        en: 'repo_capacity on the sessions reply (repo_capacity.go, reusing the 30 s worktree cache): the repo header shows N/limit in amber from 80 % and red at the limit; tapping it explains why and how to free slots at the top of the repository sheet',
+      },
+      keys: {
+        zh: 'Tab 聚焦分组栏，Enter 打开',
+        en: 'Tab to the header, Enter opens',
+      },
+      demo: <RepoCapacityDemo />,
+    },
+    {
       id: 'git-status',
       tags: ['common'],
       title: { zh: 'git 状态面板', en: 'Git status panel' },
@@ -287,4 +304,32 @@ export function chromeSections(): Array<Omit<Section, 'group'>> {
       ),
     },
   ]
+}
+
+function RepoCapacityDemo() {
+  const [target, setTarget] = useState<RepoLinksTarget | null>(null)
+  return (
+    <div data-testid="repo-capacity-demo" className="grid">
+      <RepoSectionHeader
+        label="wezdeck"
+        repoRoot="/home/yuns/github/wezterm-config"
+        capacity={{ count: 54, limit: 64, level: 'warn' }}
+        onOpen={setTarget}
+      />
+      <RepoSectionHeader
+        label="pollo"
+        repoRoot="/home/yuns/github/pollo"
+        capacity={{ count: 64, limit: 64, level: 'full' }}
+        onOpen={setTarget}
+      />
+      <RepoLinksSheet
+        open={target !== null}
+        onOpenChange={(open) => {
+          if (!open) setTarget(null)
+        }}
+        target={target}
+        sample={SAMPLE_REPO_LINKS}
+      />
+    </div>
+  )
 }

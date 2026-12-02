@@ -500,9 +500,12 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 	sort.Slice(cards, func(i, j int) bool { return cards[i].TS > cards[j].TS })
 	jobs := activeNewSessionJobsFor(cards)
 	timing.add("post_ms", time.Since(tPost))
+	tCap := time.Now()
+	capacity := repoCapacities(cards)
+	timing.add("capacity_ms", time.Since(tCap))
 	return map[string]any{
 		"v": 1, "ok": true, "sessions": cards, "host_epoch": sessionCatalogEpoch,
-		"creating_jobs": jobs,
+		"creating_jobs": jobs, "repo_capacity": capacity,
 	}, nil
 }
 

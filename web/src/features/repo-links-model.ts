@@ -13,6 +13,13 @@ export type RepoLink = {
   description?: string
 }
 
+/** `repo_capacity` on the `sessions` reply (host repo_capacity.go). */
+export type RepoCapacity = {
+  count: number
+  limit: number
+  level: 'warn' | 'full'
+}
+
 export type RepoLinksReply = {
   cli_available: boolean
   cwd?: string

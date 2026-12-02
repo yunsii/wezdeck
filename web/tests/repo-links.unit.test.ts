@@ -7,6 +7,7 @@ import {
   isSafeExternalUrl,
 } from '#/features/repo-links-model'
 import type { RepoLink } from '#/features/repo-links-model'
+import { repoHeaderOf } from '#/features/session-chats'
 
 const LINKS: Array<RepoLink> = [
   {
@@ -87,5 +88,29 @@ describe('repo-links-model', () => {
       'github.com/yunsii/wezterm-config',
     )
     expect(compactUrl('http://localhost:3000///')).toBe('localhost:3000')
+  })
+})
+
+describe('repoHeaderOf', () => {
+  const repo = {
+    label: 'wezdeck',
+    repoRoot: '/r/wezdeck',
+    chats: [{ focus: { cwd: '/r/wezdeck/sub' } }],
+  } as unknown as Parameters<typeof repoHeaderOf>[0]
+
+  it('attaches the capacity of its own repository only', () => {
+    const capacity = { count: 54, limit: 64, level: 'warn' as const }
+    expect(repoHeaderOf(repo, { '/r/wezdeck': capacity })).toEqual({
+      label: 'wezdeck',
+      repoRoot: '/r/wezdeck',
+      fallbackCwd: '/r/wezdeck/sub',
+      capacity,
+    })
+    expect(repoHeaderOf(repo, { '/r/other': capacity }).capacity).toBe(
+      undefined,
+    )
+    expect(
+      repoHeaderOf({ ...repo, repoRoot: undefined }, { '': capacity }).capacity,
+    ).toBe(undefined)
   })
 })

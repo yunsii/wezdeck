@@ -38,6 +38,7 @@ import {
   buildChatGroups,
   chatPreview,
   promoteSessionPins,
+  repoHeaderOf,
 } from './session-chats'
 import { openGlobalSessionSearch } from './session-global-search'
 import type { SessionChat } from './session-chats'
@@ -384,9 +385,7 @@ export function SessionList({
               data-repo-key={repo.key}
             >
               <RepoSectionHeader
-                label={repo.label}
-                repoRoot={repo.repoRoot}
-                fallbackCwd={repo.chats[0]?.focus.cwd}
+                {...repoHeaderOf(repo, sessions.data?.repo_capacity)}
                 onOpen={(target) => {
                   setLinksTarget(target)
                   setLinksOpen(true)

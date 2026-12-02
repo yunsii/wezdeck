@@ -5,7 +5,15 @@
 // click native `<a target="_blank">`, copy URL, and manual refresh.
 import { useLingui } from '@lingui/react/macro'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check, Copy, ExternalLink, RefreshCw, Search, X } from 'lucide-react'
+import {
+  Check,
+  Copy,
+  ExternalLink,
+  RefreshCw,
+  Search,
+  TriangleAlert,
+  X,
+} from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
@@ -20,6 +28,7 @@ import { cn } from '#/lib/utils'
 import { jumpPending } from './console-jump-keys'
 import { compactUrl, filterRepoLinks, groupRepoLinks } from './repo-links-model'
 import type {
+  RepoCapacity,
   RepoLink,
   RepoLinkGroup,
   RepoLinksReply,
@@ -29,6 +38,8 @@ export type RepoLinksTarget = {
   label: string
   repo?: string
   cwd?: string
+  /** near the worktree limit: the sheet explains why the header warns */
+  capacity?: RepoCapacity
 }
 
 function repoLinksQueryKey(repo?: string, cwd?: string) {
@@ -265,6 +276,9 @@ export function RepoLinksSheet({
       className="h-[min(30rem,80dvh)]"
     >
       <div data-testid="repo-links-body" className="grid gap-3 px-4">
+        {target?.capacity ? (
+          <RepoCapacityNotice capacity={target.capacity} />
+        ) : null}
         <div className="flex items-center gap-2">
           <label className="relative min-w-0 flex-1">
             <Search
@@ -373,6 +387,43 @@ export function RepoLinksSheet({
         )}
       </div>
     </Sheet>
+  )
+}
+
+function RepoCapacityNotice({ capacity }: { capacity: RepoCapacity }) {
+  const { t } = useLingui()
+  const { count, limit } = capacity
+  const full = capacity.level === 'full'
+  return (
+    <div
+      role="status"
+      data-testid="repo-capacity-notice"
+      data-level={capacity.level}
+      className={cn(
+        'grid gap-1 rounded-card px-3 py-2.5 text-caption',
+        full ? 'bg-status-error/10' : 'bg-brand-waiting/10',
+      )}
+    >
+      <p
+        className={cn(
+          'flex items-center gap-1.5 font-medium',
+          full ? 'text-status-error' : 'text-status-waiting',
+        )}
+      >
+        <TriangleAlert size={14} aria-hidden className="shrink-0" />
+        {full
+          ? t`Worktrees full: ${count} / ${limit}`
+          : t`Worktrees nearly full: ${count} / ${limit}`}
+      </p>
+      <p className="text-brand-label">
+        {full
+          ? t`This repository has reached its linked-checkout limit. New sessions and resuming archived sessions are refused until a slot frees up.`
+          : t`This repository is close to its linked-checkout limit. Once it is reached, new sessions and resuming archived sessions are refused.`}
+      </p>
+      <p className="text-brand-label">
+        {t`Remove checkouts you no longer use (Session info › Worktrees) to free slots. The limit is set by WEZDECK_REPO_WORKTREE_LIMIT on the host.`}
+      </p>
+    </div>
   )
 }
 
