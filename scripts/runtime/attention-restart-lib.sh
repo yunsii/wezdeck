@@ -21,9 +21,38 @@ attention_state_mark_restart_pending() {
       fi
       return 0
     fi
-    next="$(jq -c --arg sid "$session_id" '.entries[$sid].restart_pending = true' <<<"$current")" || return 0
+    # restart_ts outlives restart_pending: the replaced agent's exit Stop can
+    # land after the restart script clears the pending flag (upsert ignores
+    # it, see attention_state_restart_exit_stop).
+    next="$(jq -c --arg sid "$session_id" --argjson now "$(attention_state_now_ms)" \
+      '.entries[$sid].restart_pending = true | .entries[$sid].restart_ts = $now' <<<"$current")" || return 0
     attention_state_write "$next"
   ) 9>"$lock"
+}
+
+# attention_state_restart_exit_stop <doc> <sid> <status> <ts_ms> [pane]
+# A managed restart (session-restart.sh) kills the agent; its exit Stop is
+# not the end of a turn. Within ATTENTION_RESTART_EXIT_MS of restart_ts, a
+# `done` for an entry that was not running or waiting is that exit: true
+# tells attention_state_upsert to leave the entry as it is, so the row
+# neither turns 完成 nor jumps to the top. A real turn goes through running
+# first, and that upsert rebuilds the entry without restart_ts.
+attention_state_restart_exit_stop() {
+  local doc="$1" session_id="$2" status="$3" ts="$4" pane="${5:-}"
+  [[ "$status" == "done" ]] || return 1
+  jq -e --arg sid "$session_id" --argjson ts "$ts" \
+    --argjson win "${ATTENTION_RESTART_EXIT_MS:-60000}" '
+      .entries[$sid] as $e
+      | ($e | type) == "object"
+        and (($e.restart_ts // 0) > 0)
+        and ($ts - $e.restart_ts) < $win
+        and (($e.status // "") as $s | $s == "idle" or $s == "done")
+    ' <<<"$doc" >/dev/null 2>&1 || return 1
+  if declare -F runtime_log_info >/dev/null 2>&1; then
+    runtime_log_info attention "ignored restart exit stop" \
+      "session_id=$session_id" "tmux_pane=$pane" 2>/dev/null || true
+  fi
+  return 0
 }
 
 attention_state_clear_restart_pending() {

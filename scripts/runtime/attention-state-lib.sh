@@ -689,7 +689,6 @@ attention_state_upsert() {
     # so the picker can surface them later; same-session_id replacement
     # (status transition for the same agent) is not an eviction and
     # does not archive.
-    #
     # Waiting is sticky: once a session's entry is `waiting`, a subsequent
     # `waiting` event (typically another permission_prompt in the same
     # turn) is a no-op — the original ts, reason, and waiting_kind are
@@ -705,6 +704,7 @@ attention_state_upsert() {
     #
     # running_kind/bg: only attached when status=running and
     # running_kind=background; otherwise omitted so turn-running stays clean.
+    attention_state_restart_exit_stop "$current" "$session_id" "$status" "$ts" "$tmux_pane" && return 0 # attention-restart-lib.sh
     local bg_argjson='[]'
     if [[ "$status" == "running" && "$running_kind" == "background" ]]; then
       if [[ -n "$bg_json" ]] && printf '%s' "$bg_json" | jq -e . >/dev/null 2>&1; then

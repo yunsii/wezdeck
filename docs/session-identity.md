@@ -161,6 +161,15 @@ stays because it is a separate failure path.
   `session-restart.sh` resume path. A failure stops the rollout and shows the
   error on the row. If resume yields a new agent id, `bindChat` appends it as
   a chat with reason `upgrade`.
+- **Invisible to the list**: a background restart must not change a row's
+  status or order. The killed agent's exit Stop can land after
+  `session-restart.sh` clears `restart_pending` (2026-12-02: three idle Grok
+  rows turned 完成 and jumped to the top, the Stop 0.4 s late). The restart
+  therefore also records `restart_ts`, and `attention_state_upsert` drops a
+  `done` for an idle or done entry within 60 s of it
+  (`ATTENTION_RESTART_EXIT_MS`; runtime.log `ignored restart exit stop`).
+  A real turn passes through running, which rebuilds the entry without
+  `restart_ts`. Test: `tests/hook-units/test_attention_restart_exit_stop.sh`.
 - **Signals**: an `agent_upgrade` log row (`family`, `from`, `to`,
   `outcome`, `ms`), a 可升级 tag on rows still behind, and a summary in
   会话信息.
