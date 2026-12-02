@@ -1,12 +1,14 @@
 // tier: core — a hard cross-cutting scenario; runs in every full gate (docs/remote-access.md "Testing locally")
 // covers: web/src/security-headers.ts web/src/server.ts web/src/router.tsx
 // covers: web/src/routes/__root.tsx web/src/lib/theme-provider.tsx
+// covers: web/src/lib/use-hydrated.ts
 // The console under the script-src nonce policy: every script SSR emits
 // carries the response's nonce, and the main pages load with no CSP
 // violation (report-only fires securitypolicyviolation too, so this holds
-// before the policy is enforced) and no hydration error — with a stored
-// dark theme, which the server cannot see: the mode labels on 我的 failed
-// hydration (React #418) on every load until 2026-12-02.
+// before the policy is enforced) and no hydration error — with every
+// remembered preference stored (STORED), which the server cannot see: a
+// stored dark theme failed hydration (React #418) on 我的 on every load until
+// 2026-12-02. A new remembered preference belongs in STORED.
 import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -24,6 +26,17 @@ const PAGES = [
   '/zh/console/host/resources',
   '/zh/console/collab',
 ]
+
+// non-default values, so a first render that reads them differs from SSR
+const STORED: Record<string, string> = {
+  'wezdeck-theme': 'dark',
+  'wezdeck-caret': 'block',
+  'wezdeck-enter-mode': 'send',
+  'wezdeck.console-mode': 'remote',
+  'wezdeck.session-view': 'inbox',
+  'wezdeck-chat-collapse-v1': JSON.stringify({ smoke: true }),
+  'wezdeck-session-visits': JSON.stringify({ smoke: 1 }),
+}
 
 function reportOnlyNonce(policy: string | null): string {
   return /'nonce-([^']+)'/.exec(policy ?? '')?.[1] ?? ''
@@ -68,15 +81,17 @@ describe.runIf(stack)('script-src nonce policy', () => {
       viewport: { width: 1280, height: 800 },
       locale: 'zh-CN',
     })
-    await context.addInitScript(() => {
+    await context.addInitScript((stored) => {
+      // first load only: later pages see what the app itself wrote back
       if (!localStorage.getItem('wezdeck-theme'))
-        localStorage.setItem('wezdeck-theme', 'dark')
+        for (const [key, value] of Object.entries(stored))
+          localStorage.setItem(key, value)
       const seen: Array<string> = []
       ;(window as unknown as { __wdCsp: Array<string> }).__wdCsp = seen
       document.addEventListener('securitypolicyviolation', (e) => {
         seen.push(`${e.effectiveDirective} ${e.blockedURI} ${e.sourceFile}`)
       })
-    })
+    }, STORED)
     const page = await context.newPage()
     const errors: Array<string> = []
     page.on('pageerror', (err) => errors.push(err.message))

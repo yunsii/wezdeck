@@ -4,6 +4,8 @@
 // (private mode, unit tests) it lives in memory for the page's life.
 import { useSyncExternalStore } from 'react'
 
+import { useHydrated } from '#/lib/use-hydrated'
+
 const STORAGE_KEY = 'wezdeck-chat-collapse-v1'
 
 /** stored shape: { [worktreeKey]: true } — only folded rows are recorded */
@@ -62,6 +64,8 @@ export function setChatCollapsed(key: string, value: boolean) {
 /** folded state of one worktree row + its toggle (expanded by default) */
 export function useChatCollapsed(key: string): [boolean, () => void] {
   useSyncExternalStore(subscribe, getVersion, getVersion)
-  const collapsed = Boolean(load()[key])
+  // the server renders every row expanded: the stored fold waits for hydration
+  const hydrated = useHydrated()
+  const collapsed = hydrated && Boolean(load()[key])
   return [collapsed, () => setChatCollapsed(key, !collapsed)]
 }

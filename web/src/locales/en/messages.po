@@ -4025,7 +4025,7 @@ msgstr "Open repository links (key: l)"
 msgid "Open session"
 msgstr "Open session"
 
-#: src/features/session-composer.tsx:354
+#: src/features/session-composer.tsx:357
 #: src/features/session-detail-notices.tsx:71
 #: src/features/session-detail-parts.tsx:135
 msgid "Open settings"
@@ -5666,7 +5666,7 @@ msgstr "Solution doc"
 msgid "Some numbers are missing: {missing}"
 msgstr "Some numbers are missing: {missing}"
 
-#: src/features/session-composer.tsx:338
+#: src/features/session-composer.tsx:341
 #: src/features/session-detail-parts.tsx:119
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "Someone just used the desk; sending in {retryIn}s…"

@@ -4022,7 +4022,7 @@ msgstr "打开仓库外链（快捷键：l）"
 msgid "Open session"
 msgstr "打开会话"
 
-#: src/features/session-composer.tsx:354
+#: src/features/session-composer.tsx:357
 #: src/features/session-detail-notices.tsx:71
 #: src/features/session-detail-parts.tsx:135
 msgid "Open settings"
@@ -5663,7 +5663,7 @@ msgstr "方案文档"
 msgid "Some numbers are missing: {missing}"
 msgstr "部分数据没拿到：{missing}"
 
-#: src/features/session-composer.tsx:338
+#: src/features/session-composer.tsx:341
 #: src/features/session-detail-parts.tsx:119
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "终端刚有输入，{retryIn} 秒后自动重发…"

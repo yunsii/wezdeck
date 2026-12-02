@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react'
 
 import { forcedRemote, remoteLink } from '#/lib/remote-link'
 import type { RemoteState } from '#/lib/remote-link'
+import { useHydrated } from '#/lib/use-hydrated'
 import { useRuntimeData } from './console-data'
 
 const SERVER_REMOTE: RemoteState = {
@@ -23,17 +24,11 @@ export function useRemoteState() {
  * remote — none does (phone / tablet, or ?remote=1): collab sections only.
  * checking — first probe still running.
  */
-const noop = () => () => undefined
-
 export function useConsoleMode(): 'local' | 'remote' | 'checking' {
   const runtime = useRuntimeData()
   // location / sessionStorage are client-only: stay "checking" until hydrated
   // so the server HTML and the first client render agree.
-  const hydrated = useSyncExternalStore(
-    noop,
-    () => true,
-    () => false,
-  )
+  const hydrated = useHydrated()
   if (!hydrated) return 'checking'
   if (forcedRemote()) return 'remote'
   if (runtime.localReachable) return 'local'
@@ -53,11 +48,7 @@ const LAST_MODE = 'wezdeck.console-mode'
  */
 export function useLayoutMode(): 'local' | 'remote' | 'checking' {
   const mode = useConsoleMode()
-  const hydrated = useSyncExternalStore(
-    noop,
-    () => true,
-    () => false,
-  )
+  const hydrated = useHydrated()
   useEffect(() => {
     if (mode === 'checking') return
     try {

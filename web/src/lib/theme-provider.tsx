@@ -1,12 +1,7 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-} from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 
 import { caretBootstrap } from './caret-pref'
+import { useHydrated } from './use-hydrated'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
 
@@ -23,8 +18,6 @@ function applyTheme(mode: ThemeMode) {
   document.documentElement.dataset.theme = resolveTheme(mode)
   document.documentElement.dataset.themeMode = mode
 }
-
-const noopSubscribe = () => () => undefined
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mode, setMode] = useState<ThemeMode>(() => {
@@ -55,11 +48,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   // never writes 'system' back) is exposed only after hydration, or every
   // load with a stored light/dark theme failed hydration (React #418) on the
   // mode labels.
-  const hydrated = useSyncExternalStore(
-    noopSubscribe,
-    () => true,
-    () => false,
-  )
+  const hydrated = useHydrated()
 
   return (
     <ThemeContext.Provider
