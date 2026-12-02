@@ -260,7 +260,7 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request, client *clientRec
 		if s.cfg.Desktop != nil {
 			health["desktop"] = map[string]any{
 				"platform": s.cfg.Desktop.Platform(),
-				"ready":    s.desktopReady(r.Context()),
+				"ready":    s.desktopReady(),
 			}
 		}
 		writeJSON(w, http.StatusOK, health)

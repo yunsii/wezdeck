@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -19,7 +20,9 @@ type fakeDesktop struct {
 	down    bool
 	acts    []string
 	origins []string
+	mu      sync.Mutex
 	readies int
+	hang    time.Duration
 }
 
 func (f *fakeDesktop) Act(_ context.Context, route string, body []byte, origin string) ([]byte, int, error) {
@@ -32,8 +35,32 @@ func (f *fakeDesktop) Act(_ context.Context, route string, body []byte, origin s
 }
 
 func (f *fakeDesktop) Ready(context.Context) bool {
+	time.Sleep(f.hang)
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	f.readies++
 	return !f.down
+}
+
+func (f *fakeDesktop) readyCalls() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.readies
+}
+
+// waitDesktopReady polls health until the background check has landed.
+func waitDesktopReady(t *testing.T, srv *Server, want bool) {
+	t.Helper()
+	deadline := time.Now().Add(3 * time.Second)
+	for {
+		if _, d := healthCaps(t, srv); d != nil && d.Ready == want {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("desktop.ready never became %v", want)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
 }
 
 func (f *fakeDesktop) Platform() string { return "windows" }
@@ -87,9 +114,10 @@ func TestDesktopReadsForwardOnlyTheirRoutes(t *testing.T) {
 			t.Fatalf("capabilities %v lack %s", caps, want)
 		}
 	}
-	if desktop == nil || desktop.Platform != "windows" || !desktop.Ready {
+	if desktop == nil || desktop.Platform != "windows" {
 		t.Fatalf("desktop = %+v", desktop)
 	}
+	waitDesktopReady(t, srv, true)
 	for path := range desktopReads {
 		rec := do(srv, http.MethodGet, path+"?x=1", prodOrigin, "")
 		if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"from":"`+path+`"`) {
@@ -227,11 +255,29 @@ func TestDesktopReadyIsCached(t *testing.T) {
 	srv, _ := newTestServer(t, nil)
 	fake := &fakeDesktop{}
 	srv.cfg.Desktop = fake
+	waitDesktopReady(t, srv, true)
 	for i := 0; i < 5; i++ {
 		healthCaps(t, srv)
 	}
-	if fake.readies != 1 {
-		t.Fatalf("Ready probed %d times for 5 health reads", fake.readies)
+	if n := fake.readyCalls(); n != 1 {
+		t.Fatalf("Ready probed %d times within its TTL", n)
+	}
+}
+
+// A stopped Windows Runtime hangs instead of refusing: health must not wait
+// for it, or the page's probe times out and takes the whole entry for down.
+func TestHealthNeverWaitsOnAHangingAdapter(t *testing.T) {
+	srv, _ := newTestServer(t, nil)
+	srv.cfg.Desktop = &fakeDesktop{down: true, hang: 2 * time.Second}
+	for i := 0; i < 3; i++ {
+		started := time.Now()
+		_, desktop := healthCaps(t, srv)
+		if elapsed := time.Since(started); elapsed > 200*time.Millisecond {
+			t.Fatalf("health took %v behind a hanging adapter", elapsed)
+		}
+		if desktop == nil || desktop.Ready {
+			t.Fatalf("desktop = %+v, want not ready", desktop)
+		}
 	}
 }
 

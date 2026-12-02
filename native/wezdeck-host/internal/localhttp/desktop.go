@@ -54,28 +54,40 @@ const (
 	desktopReadyTTL      = 3 * time.Second
 )
 
-// desktopState caches Ready: /api/v1/health is polled every 5 s per page.
+// desktopState caches Ready for /api/v1/health, which a page polls every 5 s
+// and must never wait on the adapter: a stopped Windows Runtime does not
+// refuse the connection, it hangs until the timeout — health then outlasted
+// the page's own probe timeout and the page took the whole entry for down
+// (2026-12-02). Health answers with the last result and refreshes it in the
+// background, one check at a time.
 type desktopState struct {
-	mu      sync.Mutex
-	ready   bool
-	checked time.Time
+	mu       sync.Mutex
+	ready    bool
+	checked  time.Time
+	checking bool
 }
 
-func (s *Server) desktopReady(ctx context.Context) bool {
+func (s *Server) desktopReady() bool {
 	s.desktop.mu.Lock()
 	defer s.desktop.mu.Unlock()
-	if time.Since(s.desktop.checked) < desktopReadyTTL {
-		return s.desktop.ready
+	if !s.desktop.checking && time.Since(s.desktop.checked) >= desktopReadyTTL {
+		s.desktop.checking = true
+		go s.refreshDesktopReady()
 	}
-	ctx, cancel := context.WithTimeout(ctx, time.Second)
+	return s.desktop.ready
+}
+
+func (s *Server) refreshDesktopReady() {
+	ctx, cancel := context.WithTimeout(context.Background(), desktopTimeout)
 	defer cancel()
 	ready := s.cfg.Desktop.Ready(ctx)
+	s.desktop.mu.Lock()
+	defer s.desktop.mu.Unlock()
 	if ready != s.desktop.ready || s.desktop.checked.IsZero() {
 		s.cfg.Logger.Info("desktop adapter state", "category", "local_http",
 			"platform", s.cfg.Desktop.Platform(), "ready", ready)
 	}
-	s.desktop.ready, s.desktop.checked = ready, time.Now()
-	return ready
+	s.desktop.ready, s.desktop.checked, s.desktop.checking = ready, time.Now(), false
 }
 
 func (s *Server) desktopAction(w http.ResponseWriter, r *http.Request, client *clientRecord, route string) {
