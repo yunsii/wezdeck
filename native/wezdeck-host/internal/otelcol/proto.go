@@ -1,4 +1,4 @@
-package main
+package otelcol
 
 // Minimal zero-dependency OpenTelemetry OTLP/HTTP log decoder.
 //

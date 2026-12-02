@@ -7,8 +7,8 @@ windows) fallback**. No network proxy or TLS interception is required.
 ## Architecture
 
 1. **Loopback OTLP collector (`wezdeck-host otel`)**
-   - Code: [`native/wezdeck-host/otel_collector.go`](../native/wezdeck-host/otel_collector.go),
-     [`native/wezdeck-host/otel_proto.go`](../native/wezdeck-host/otel_proto.go).
+   - Code: [`native/wezdeck-host/internal/otelcol/collector.go`](../native/wezdeck-host/internal/otelcol/collector.go),
+     [`native/wezdeck-host/internal/otelcol/proto.go`](../native/wezdeck-host/internal/otelcol/proto.go).
    - Listens strictly on loopback (default `127.0.0.1:43180`, overridable via
      `WEZDECK_OTEL_PORT` / `WEZDECK_OTEL_LISTEN`). Non-loopback bindings are
      refused.

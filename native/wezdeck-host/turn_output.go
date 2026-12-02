@@ -11,7 +11,11 @@ package main
 // or from PLANNER_RESPONSE.created_at to the following step's created_at (Agy)
 // — so local tool execution time is excluded from token-rate estimates.
 
-import "time"
+import (
+	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/otelcol"
+)
 
 type outputMark struct {
 	at int64 // ms
@@ -166,14 +170,14 @@ func (t *transcript) turnOutput(since int64) int {
 // windows (matching the OTel collector's noise filter and EWMA alpha=0.4).
 func (t *transcript) latestTranscriptRate() (lastTokPerS, ewmaTokPerS float64, samples int) {
 	for _, s := range t.stepRates {
-		if s.outputTokens < otelRateMinTokens || s.durationMS < otelRateMinDurationMS {
+		if s.outputTokens < otelcol.RateMinTokens || s.durationMS < otelcol.RateMinDurationMS {
 			continue
 		}
-		rate := round1(float64(s.outputTokens) / (float64(s.durationMS) / 1000.0))
+		rate := otelcol.Round1(float64(s.outputTokens) / (float64(s.durationMS) / 1000.0))
 		if samples == 0 {
 			ewmaTokPerS = rate
 		} else {
-			ewmaTokPerS = round1(0.4*rate + 0.6*ewmaTokPerS)
+			ewmaTokPerS = otelcol.Round1(0.4*rate + 0.6*ewmaTokPerS)
 		}
 		lastTokPerS = rate
 		samples++

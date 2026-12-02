@@ -1,4 +1,4 @@
-package main
+package otelcol
 
 import (
 	"bytes"
@@ -285,7 +285,7 @@ func TestOTelCollectorIngestsClaudeCodexJSONAndGrokProtobuf(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read status: %v", err)
 	}
-	var snap otelStatusSnapshot
+	var snap StatusSnapshot
 	if err := json.Unmarshal(statusBytes, &snap); err != nil {
 		t.Fatalf("unmarshal status: %v", err)
 	}

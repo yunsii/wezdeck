@@ -11,6 +11,8 @@ import (
 	"os"
 	"path/filepath"
 	"syscall"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/otelcol"
 )
 
 func note(step string, err error) {
@@ -85,7 +87,7 @@ func main() {
 	case "diag":
 		err = runDiag(os.Args[2:])
 	case "otel":
-		err = runOTel(os.Args[2:])
+		err = otelcol.Run(os.Args[2:], buildVersion)
 	case "local":
 		err = runLocal(os.Args[2:])
 	case "session":

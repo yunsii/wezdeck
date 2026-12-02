@@ -11,6 +11,8 @@ import (
 	"os"
 	"sync"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/otelcol"
 )
 
 type sessionTokenRate struct {
@@ -30,11 +32,11 @@ var (
 	otelStatusCacheChecked time.Time
 	otelStatusCacheMod     time.Time
 	otelStatusCacheSize    int64
-	otelStatusCacheSnap    *otelStatusSnapshot
+	otelStatusCacheSnap    *otelcol.StatusSnapshot
 )
 
-func cachedOTelStatus() *otelStatusSnapshot {
-	_, statusPath := defaultOTelPaths()
+func cachedOTelStatus() *otelcol.StatusSnapshot {
+	_, statusPath := otelcol.DefaultPaths()
 	if statusPath == "" {
 		return nil
 	}
@@ -59,7 +61,7 @@ func cachedOTelStatus() *otelStatusSnapshot {
 		otelStatusCacheSnap = nil
 		return nil
 	}
-	var snap otelStatusSnapshot
+	var snap otelcol.StatusSnapshot
 	if json.Unmarshal(raw, &snap) != nil {
 		return otelStatusCacheSnap
 	}

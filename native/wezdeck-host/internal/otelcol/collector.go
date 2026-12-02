@@ -1,4 +1,4 @@
-package main
+package otelcol
 
 // Local loopback OTLP/HTTP collector (`wezdeck-host otel`) for host-side agent
 // token output-rate observability.
@@ -34,8 +34,8 @@ const (
 	otelLogRotateBackups    = 3
 	otelStatusSessionMaxAge = 2 * time.Hour
 	otelStatusSessionCap    = 64
-	otelRateMinTokens       = 20
-	otelRateMinDurationMS   = 200
+	RateMinTokens           = 20
+	RateMinDurationMS       = 200
 )
 
 type tokenRateSample struct {
@@ -61,7 +61,7 @@ type tokenRateSample struct {
 	Noisy           bool    `json:"noisy,omitempty"`
 }
 
-type otelSessionRate struct {
+type SessionRate struct {
 	Provider          string  `json:"provider"`
 	Profile           string  `json:"profile"`
 	Model             string  `json:"model"`
@@ -75,16 +75,16 @@ type otelSessionRate struct {
 	Samples           int     `json:"samples"`
 }
 
-type otelStatusSnapshot struct {
-	SchemaVersion   int                         `json:"schema_version"`
-	HeartbeatAtMS   int64                       `json:"heartbeat_at_ms"`
-	StartedAtMS     int64                       `json:"started_at_ms"`
-	PID             int                         `json:"pid"`
-	Listen          string                      `json:"listen"`
-	Version         string                      `json:"version"`
-	ReceivedRecords int64                       `json:"received_records"`
-	AcceptedSamples int64                       `json:"accepted_samples"`
-	RecentSessions  map[string]*otelSessionRate `json:"recent_sessions"`
+type StatusSnapshot struct {
+	SchemaVersion   int                     `json:"schema_version"`
+	HeartbeatAtMS   int64                   `json:"heartbeat_at_ms"`
+	StartedAtMS     int64                   `json:"started_at_ms"`
+	PID             int                     `json:"pid"`
+	Listen          string                  `json:"listen"`
+	Version         string                  `json:"version"`
+	ReceivedRecords int64                   `json:"received_records"`
+	AcceptedSamples int64                   `json:"accepted_samples"`
+	RecentSessions  map[string]*SessionRate `json:"recent_sessions"`
 }
 
 type codexStreamAcc struct {
@@ -104,13 +104,13 @@ type otelCollector struct {
 	startedAtMS     int64
 	receivedRecords int64
 	acceptedSamples int64
-	sessions        map[string]*otelSessionRate
+	sessions        map[string]*SessionRate
 	codexStreams    map[string]*codexStreamAcc
 	lastStatusWrite time.Time
 	nowFunc         func() time.Time
 }
 
-func defaultOTelPaths() (logPath, statusPath string) {
+func DefaultPaths() (logPath, statusPath string) {
 	stateRoot := os.Getenv("XDG_STATE_HOME")
 	if strings.TrimSpace(stateRoot) == "" {
 		home, _ := os.UserHomeDir()
@@ -136,7 +136,7 @@ func newOTelCollector(listen, logPath, statusPath, captureRawPath string) *otelC
 		statusPath:     statusPath,
 		captureRawPath: captureRawPath,
 		startedAtMS:    now.UnixMilli(),
-		sessions:       map[string]*otelSessionRate{},
+		sessions:       map[string]*SessionRate{},
 		codexStreams:   map[string]*codexStreamAcc{},
 		nowFunc:        time.Now,
 	}
@@ -149,7 +149,7 @@ func (c *otelCollector) now() time.Time {
 	return time.Now()
 }
 
-func round1(v float64) float64 {
+func Round1(v float64) float64 {
 	if math.IsNaN(v) || math.IsInf(v, 0) {
 		return 0
 	}
@@ -425,14 +425,14 @@ func extractTokenRateSample(rec otelLogRecord, fallbackNow time.Time, codexStrea
 	paneID := attrString(merged, "wezdeck.pane")
 	querySource := attrString(merged, "query_source")
 
-	tokPerS := round1(float64(outputTokens) / (float64(durationMS) / 1000.0))
+	tokPerS := Round1(float64(outputTokens) / (float64(durationMS) / 1000.0))
 	var decodeTokPerS float64
 	if pureStreamMS > 0 {
-		decodeTokPerS = round1(float64(outputTokens) / (float64(pureStreamMS) / 1000.0))
+		decodeTokPerS = Round1(float64(outputTokens) / (float64(pureStreamMS) / 1000.0))
 	} else if ttftMS > 0 && durationMS > ttftMS {
-		decodeTokPerS = round1(float64(outputTokens) / (float64(durationMS-ttftMS) / 1000.0))
+		decodeTokPerS = Round1(float64(outputTokens) / (float64(durationMS-ttftMS) / 1000.0))
 	}
-	noisy := outputTokens < otelRateMinTokens || durationMS < otelRateMinDurationMS
+	noisy := outputTokens < RateMinTokens || durationMS < RateMinDurationMS
 
 	return tokenRateSample{
 		TS:              ts.Format(time.RFC3339Nano),
@@ -565,7 +565,7 @@ func (c *otelCollector) ingestRecords(records []otelLogRecord, contentType strin
 func (c *otelCollector) updateSessionLocked(s tokenRateSample) {
 	prev, ok := c.sessions[s.SessionID]
 	if !ok {
-		c.sessions[s.SessionID] = &otelSessionRate{
+		c.sessions[s.SessionID] = &SessionRate{
 			Provider:          s.Provider,
 			Profile:           s.Profile,
 			Model:             s.Model,
@@ -587,7 +587,7 @@ func (c *otelCollector) updateSessionLocked(s tokenRateSample) {
 		prev.TSMS = s.TSMS
 		prev.LastTokPerS = s.TokPerS
 		// EWMA alpha=0.4 favors recent steps while damping single-step jitter.
-		prev.EWMATokPerS = round1(0.4*s.TokPerS + 0.6*prev.EWMATokPerS)
+		prev.EWMATokPerS = Round1(0.4*s.TokPerS + 0.6*prev.EWMATokPerS)
 		if s.DecodeTokPerS > 0 {
 			prev.LastDecodeTokPerS = s.DecodeTokPerS
 		}
@@ -630,17 +630,17 @@ func (c *otelCollector) pruneSessionsLocked(nowMS int64) {
 	}
 }
 
-func (c *otelCollector) snapshot() otelStatusSnapshot {
+func (c *otelCollector) snapshot() StatusSnapshot {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	nowMS := c.now().UnixMilli()
 	c.pruneSessionsLocked(nowMS)
-	sessions := make(map[string]*otelSessionRate, len(c.sessions))
+	sessions := make(map[string]*SessionRate, len(c.sessions))
 	for k, v := range c.sessions {
 		cp := *v
 		sessions[k] = &cp
 	}
-	return otelStatusSnapshot{
+	return StatusSnapshot{
 		SchemaVersion:   1,
 		HeartbeatAtMS:   nowMS,
 		StartedAtMS:     c.startedAtMS,
@@ -782,8 +782,13 @@ func isLoopbackListen(addr string) bool {
 	return ip != nil && ip.IsLoopback()
 }
 
-func runOTel(args []string) error {
-	defaultLog, defaultStatus := defaultOTelPaths()
+// buildVersion: the binary's version, stamped into status.json (Run sets it)
+var buildVersion = "dev"
+
+// Run is `wezdeck-host otel`.
+func Run(args []string, version string) error {
+	buildVersion = version
+	defaultLog, defaultStatus := DefaultPaths()
 	defaultListen := os.Getenv("WEZDECK_OTEL_LISTEN")
 	if strings.TrimSpace(defaultListen) == "" {
 		defaultListen = defaultOTelListen
