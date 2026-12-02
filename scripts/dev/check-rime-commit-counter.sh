@@ -67,13 +67,13 @@ if ((${#missing[@]} > 0)); then
 fi
 
 if [[ -n "${WEZDECK_RIME_STATE_DIR:-}" ]]; then
-  log_file="$WEZDECK_RIME_STATE_DIR/rime-commits.jsonl"
+  log_file="$WEZDECK_RIME_STATE_DIR/rime-commits"
 else
   windows_profile="${rime_user%/AppData/Roaming/Rime}"
   if [[ "$windows_profile" != "$rime_user" ]]; then
-    log_file="$windows_profile/AppData/Local/wezterm-runtime/state/rime-commits.jsonl"
+    log_file="$windows_profile/AppData/Local/wezterm-runtime/state/rime-commits"
   else
-    log_file="${WINDOWS_RUNTIME_STATE_WSL:-$HOME/.local/state/wezterm-runtime}/state/rime-commits.jsonl"
+    log_file="${WINDOWS_RUNTIME_STATE_WSL:-$HOME/.local/state/wezterm-runtime}/state/rime-commits"
   fi
 fi
 printf '[rime-check] status=healthy rime_user=%s log=%s\n' "$rime_user" "$log_file"

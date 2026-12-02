@@ -19,9 +19,9 @@ def _lua_installed() -> bool:
 
 
 def detect() -> bool:
-    """Enable when counter is installed or a commit log file already exists."""
+    """Enable when counter is installed or a commit log already exists."""
     commit_log, _helper = resolve_default_paths()
-    if commit_log is not None and commit_log.is_file():
+    if commit_log is not None and commit_log.exists():
         return True
     return _lua_installed()
 

@@ -18,9 +18,9 @@ from __future__ import annotations
 import re
 from collections import Counter
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 from .common import day_bounds_utc, in_window, iter_jsonl, parse_iso_ts, parse_local_ts
 
@@ -203,6 +203,23 @@ def resolve_pane_focus_log(commit_log: Path | None) -> Path | None:
     return next((p for p in candidates if p.is_file()), candidates[0] if candidates else None)
 
 
+def iter_commit_rows(commit_log: Path, start: date, end: date) -> Iterator[dict[str, Any]]:
+    """Rows from a per-day directory (YYYY-MM-DD.jsonl, local day) or one file.
+
+    The directory read takes only the window's days plus one on each side:
+    the window is in UTC days and the files in local days.
+    """
+    if not commit_log.is_dir():
+        yield from iter_jsonl(commit_log)
+        return
+    day = start - timedelta(days=1)
+    while day <= end + timedelta(days=1):
+        path = commit_log / f"{day.isoformat()}.jsonl"
+        if path.is_file():
+            yield from iter_jsonl(path)
+        day += timedelta(days=1)
+
+
 def collect_rime_commits(
     *,
     start: date,
@@ -236,7 +253,7 @@ def collect_rime_commits(
         "helper_log_files": [str(p) for p in helper_paths],
         "pane_focus_log": str(pane_log) if pane_log else "",
     }
-    if not commit_log.is_file():
+    if not commit_log.exists():
         out["notes"].append(f"missing commit log: {commit_log}")
         return out
 
@@ -265,7 +282,7 @@ def collect_rime_commits(
     total_chars = 0
     events = 0
 
-    for row in iter_jsonl(commit_log):
+    for row in iter_commit_rows(commit_log, start, end):
         if row.get("source") not in {None, "rime_commit"}:
             if row.get("source") and row.get("source") != "rime_commit":
                 continue
@@ -291,7 +308,7 @@ def collect_rime_commits(
         by_proc[proc_label] += chars
         by_proc_events[proc_label] += 1
 
-    out["available"] = events > 0 or commit_log.is_file()
+    out["available"] = events > 0 or commit_log.exists()
     out["commit_events"] = events
     out["commit_chars"] = total_chars
     out["by_foreground"] = {
@@ -309,7 +326,7 @@ def collect_rime_commits(
             "WezTerm bucket refined via tmux focus timeline "
             "(wezterm.agent.* / wezterm.shell); OS FG still gates non-WezTerm apps"
         )
-    if events == 0 and commit_log.is_file():
+    if events == 0 and commit_log.exists():
         out["notes"].append("commit log exists but no events in window")
     return out
 
@@ -318,7 +335,11 @@ def resolve_default_paths() -> tuple[Path | None, Path | None]:
     """Best-effort paths via env or common WSL mounts (no cmd.exe here)."""
     import os
 
-    commit = os.environ.get("WEZDECK_RIME_COMMIT_LOG", "").strip()
+    # a per-day directory (current writer) or one file (older installs)
+    commit = (
+        os.environ.get("WEZDECK_RIME_COMMIT_DIR", "").strip()
+        or os.environ.get("WEZDECK_RIME_COMMIT_LOG", "").strip()
+    )
     helper = os.environ.get("WEZDECK_HELPER_LOG", "").strip()
     candidates_commit: list[Path] = []
     candidates_helper: list[Path] = []
@@ -329,13 +350,12 @@ def resolve_default_paths() -> tuple[Path | None, Path | None]:
 
     home = Path.home()
     for base in windows_runtime_bases():
+        candidates_commit.append(base / "state" / "rime-commits")
         candidates_commit.append(base / "state" / "rime-commits.jsonl")
         candidates_helper.append(base / "logs" / "helper.log")
-    candidates_commit.append(
-        home / ".local/state/wezterm-runtime/state/rime-commits.jsonl"
-    )
+    candidates_commit.append(home / ".local/state/wezterm-runtime/state/rime-commits")
 
-    commit_path = next((p for p in candidates_commit if p.is_file()), None)
+    commit_path = next((p for p in candidates_commit if p.exists()), None)
     if commit_path is None:
         for p in candidates_commit:
             if "wezterm-runtime" in str(p):

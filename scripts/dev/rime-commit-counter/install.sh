@@ -2,8 +2,8 @@
 # Install WezDeck Rime commit counter into the Windows Weasel user dir.
 #
 # Copies lua module + patches double_pinyin_flypy.custom.yaml, ensures the
-# JSONL state directory exists. Does NOT auto-run WeaselDeployer (user must
-# 重新部署 once).
+# per-day JSONL directory exists, restarts WeaselServer, and splits an old
+# single-file log into day files. Does NOT run WeaselDeployer.
 set -euo pipefail
 
 TOOL_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -41,7 +41,7 @@ fi
 SCHEMA_CUSTOM="${WEZDECK_RIME_SCHEMA_CUSTOM:-$RIME_USER/double_pinyin_flypy.custom.yaml}"
 LUA_DST="$RIME_USER/lua/wezdeck_commit_counter.lua"
 LUA_SRC="$TOOL_HOME/wezdeck_commit_counter.lua"
-LOG_FILE="$STATE_DIR/rime-commits.jsonl"
+LOG_DIR="$STATE_DIR/rime-commits"
 PATCH_LINE='  engine/processors/@before 0: lua_processor@*wezdeck_commit_counter'
 
 [[ -d "$RIME_USER" ]] || {
@@ -53,9 +53,8 @@ PATCH_LINE='  engine/processors/@before 0: lua_processor@*wezdeck_commit_counter
   exit 1
 }
 
-mkdir -p "$RIME_USER/lua" "$STATE_DIR"
+mkdir -p "$RIME_USER/lua" "$LOG_DIR"
 cp -f "$LUA_SRC" "$LUA_DST"
-touch "$LOG_FILE"
 
 if [[ ! -f "$SCHEMA_CUSTOM" ]]; then
   cat >"$SCHEMA_CUSTOM" <<EOF
@@ -153,14 +152,16 @@ Start-Sleep -Seconds 1
 if (-not (Get-Process WeaselServer -ErrorAction SilentlyContinue)) { throw "WeaselServer failed to start" }
 Write-Output ("server_restarted dir=" + $dir)
 '
+# the per-day writer is live now: fold the old single file into day files
+python3 "$TOOL_HOME/migrate-daily.py" "$STATE_DIR"
 
 cat <<EOF
 install: ok
   lua:    $LUA_DST
   custom: $SCHEMA_CUSTOM
   build:  $BUILD_SCHEMA
-  log:    $LOG_FILE
+  logs:   $LOG_DIR/YYYY-MM-DD.jsonl (local day)
 
-Type Chinese in WezTerm; lines should append to the log.
+Type Chinese in WezTerm; lines should append to today's file.
 Join with: python3 scripts/dev/habit-report.py --days 7
 EOF

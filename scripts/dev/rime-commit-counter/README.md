@@ -16,11 +16,20 @@ full `WeaselDeployer /deploy` (雾凇全量部署很慢且常挂起 / 返回 -1)
 
 Path lookup uses Uninstall registry `DisplayIcon` (seconds), not a disk walk.
 
-Log file (Windows):
+Log files (Windows), one per local day:
 
-`%LOCALAPPDATA%\wezterm-runtime\state\rime-commits.jsonl`
+`%LOCALAPPDATA%\wezterm-runtime\state\rime-commits\YYYY-MM-DD.jsonl`
 
-Each line: `{"ts":"…Z","chars":N,"source":"rime_commit"}`.
+Each line: `{"ts":"…Z","chars":N,"source":"rime_commit"}`. Readers open only
+the days they need (the habit report reads its window ±1 day). The Windows
+Runtime's `/api/v1/rime/stats` sums each past day once and re-reads only the
+file that grew; it deletes days older than 365 days once a day (runtime.log
+`rime commit days pruned`). `WEZDECK_RIME_COMMIT_DIR` overrides the directory.
+
+Until 2026-12-02 the counter appended to a single `state\rime-commits.jsonl`
+(7.4 MB after 76 days, re-parsed in full on every 5 s poll). `install.sh`
+splits it with `migrate-daily.py` after WeaselServer restarts on the new
+writer, then keeps it as `rime-commits.jsonl.migrated`.
 
 ## Report (optional plugin)
 

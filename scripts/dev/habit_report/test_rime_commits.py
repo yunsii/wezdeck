@@ -139,5 +139,64 @@ class CollectJoinTest(unittest.TestCase):
             self.assertGreaterEqual(out["pane_focus_edges"], 2)
 
 
+class PerDayLogTest(unittest.TestCase):
+    def _row(self, ts: str, chars: int) -> str:
+        return f'{{"ts":"{ts}","chars":{chars},"source":"rime_commit"}}\n'
+
+    def test_directory_reads_only_the_window_days(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            days = Path(tmp) / "rime-commits"
+            days.mkdir()
+            (days / "2026-09-22.jsonl").write_text(self._row("2026-09-22T03:00:00Z", 4), encoding="utf-8")
+            (days / "2026-09-23.jsonl").write_text(self._row("2026-09-23T03:00:00Z", 6), encoding="utf-8")
+            # a row filed under a far day: counted only if that file were read
+            (days / "2026-07-01.jsonl").write_text(self._row("2026-09-22T05:00:00Z", 50), encoding="utf-8")
+            helper = Path(tmp) / "helper.log"
+            helper.write_text("", encoding="utf-8")
+            out = collect_rime_commits(
+                start=date(2026, 9, 22),
+                end=date(2026, 9, 22),
+                commit_log=days,
+                helper_log=helper,
+                pane_log=Path(tmp) / "none.jsonl",
+            )
+            self.assertEqual(out["commit_events"], 1)
+            self.assertEqual(out["commit_chars"], 4)
+
+
+class MigrateDailyTest(unittest.TestCase):
+    def test_split_by_local_day_and_keep_new_rows(self) -> None:
+        import os
+        import subprocess
+        import sys
+
+        script = Path(__file__).resolve().parents[1] / "rime-commit-counter" / "migrate-daily.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp)
+            (state / "rime-commits.jsonl").write_text(
+                '{"ts":"2026-09-21T15:59:59Z","chars":1,"source":"rime_commit"}\n'
+                '{"ts":"2026-09-21T16:00:00Z","chars":2,"source":"rime_commit"}\n'
+                "partial\n",
+                encoding="utf-8",
+            )
+            days = state / "rime-commits"
+            days.mkdir()
+            # the new writer already wrote today's first row
+            (days / "2026-09-22.jsonl").write_text(
+                '{"ts":"2026-09-22T01:00:00Z","chars":3,"source":"rime_commit"}\n', encoding="utf-8"
+            )
+            env = {**os.environ, "TZ": "Asia/Shanghai"}
+            run = subprocess.run([sys.executable, str(script), str(state)], env=env, capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertIn("rows=2 days=2 skipped=1", run.stdout)
+            self.assertEqual((days / "2026-09-21.jsonl").read_text().count("\n"), 1)
+            self.assertEqual((days / "2026-09-22.jsonl").read_text().count("\n"), 2)
+            self.assertFalse((state / "rime-commits.jsonl").exists())
+            self.assertTrue((state / "rime-commits.jsonl.migrated").is_file())
+            again = subprocess.run([sys.executable, str(script), str(state)], env=env, capture_output=True, text=True)
+            self.assertEqual(again.returncode, 0)
+            self.assertIn("nothing to split", again.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
