@@ -16,7 +16,7 @@ export WINDOWS_LOCALAPPDATA_WSL="$test_root/windows"
 export WINDOWS_USERPROFILE_WSL="$test_root/windows"
 export WEZDECK_WEZTERM_EXE=/bin/true
 export WEZDECK_TERMINAL_CLIENT_STATE="$test_root/selection.json"
-unset WEZDECK_TERMINAL_CLIENT
+unset WEZDECK_TERMINAL_CLIENT WEZDECK_TERMINAL_CLIENT_OVERRIDE
 printf '{"client":"wezterm"}\n' > "$WEZDECK_TERMINAL_CLIENT_STATE"
 python3 "$root/scripts/runtime/plugins_compile.py" --repo "$root" --external-dir '' \
   --local-config "$test_root/none.json" --out-dir "$test_root/plugins" --quiet
@@ -42,19 +42,21 @@ WEZDECK_PLUGIN_REGISTRY="$test_root/disabled.json" "$client" select wezterm >/de
 }
 [[ "$(jq -r '.client' "$WEZDECK_TERMINAL_CLIENT_STATE")" == windows-terminal ]]
 [[ "$("$client" select wezterm | jq -r '.selected')" == wezterm ]]
-# Managed panes export shared.env: the fallback arrives as a process variable
-# and must not override the Web choice; a different value still does.
+# Managed panes export shared.env, so a pane's WEZDECK_TERMINAL_CLIENT is the
+# file's value when the pane started. Selection reads the configuration
+# instead; only WEZDECK_TERMINAL_CLIENT_OVERRIDE forces a client.
 source "$root/scripts/runtime/runtime-env-lib.sh"
 source "$root/scripts/runtime/terminal-client-selection-lib.sh"
-printf "WEZDECK_TERMINAL_CLIENT='windows-terminal'\n" > "$test_root/shared.env"
 export WEZTERM_WSL_SHARED_ENV="$test_root/shared.env"
+printf "WEZDECK_TERMINAL_CLIENT='windows-terminal'\n" > "$WEZTERM_WSL_SHARED_ENV"
 printf '{"client":"wezterm"}\n' > "$WEZDECK_TERMINAL_CLIENT_STATE"
 [[ "$(WEZDECK_TERMINAL_CLIENT=windows-terminal terminal_client_selected "$root")" == wezterm ]] ||
-  { printf 'exported fallback overrode the Web choice\n' >&2; exit 1; }
-printf '{"client":"windows-terminal"}\n' > "$WEZDECK_TERMINAL_CLIENT_STATE"
-[[ "$(WEZDECK_TERMINAL_CLIENT=wezterm terminal_client_selected "$root")" == wezterm ]] ||
-  { printf 'explicit variable did not override\n' >&2; exit 1; }
+  { printf 'an exported shared.env value overrode the Web choice\n' >&2; exit 1; }
 rm -f "$WEZDECK_TERMINAL_CLIENT_STATE"
-[[ "$(WEZDECK_TERMINAL_CLIENT=windows-terminal terminal_client_selected "$root")" == windows-terminal ]] ||
-  { printf 'fallback ignored without a Web choice\n' >&2; exit 1; }
+printf "WEZDECK_TERMINAL_CLIENT='wezterm'\n" > "$WEZTERM_WSL_SHARED_ENV"
+[[ "$(WEZDECK_TERMINAL_CLIENT=windows-terminal terminal_client_selected "$root")" == wezterm ]] ||
+  { printf 'a stale pane value beat the edited shared.env\n' >&2; exit 1; }
+printf '{"client":"wezterm"}\n' > "$WEZDECK_TERMINAL_CLIENT_STATE"
+[[ "$(WEZDECK_TERMINAL_CLIENT_OVERRIDE=windows-terminal terminal_client_selected "$root")" == windows-terminal ]] ||
+  { printf 'the override was ignored\n' >&2; exit 1; }
 printf 'PASS terminal-selection\n'

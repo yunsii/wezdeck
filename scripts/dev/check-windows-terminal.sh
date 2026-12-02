@@ -12,10 +12,10 @@ trap 'tmux -S "$socket" kill-server 2>/dev/null || true; rm -rf "$test_root"' EX
 
 tmux -S "$socket" new-session -d -s wezdeck-wt-smoke -n agent 'sleep 45'
 pane="$(tmux -S "$socket" display-message -p -t wezdeck-wt-smoke '#{pane_id}')"
-launch="$(WEZDECK_TERMINAL_CLIENT=windows-terminal \
+launch="$(WEZDECK_TERMINAL_CLIENT_OVERRIDE=windows-terminal \
   "$repo_root/scripts/runtime/cli/wezdeck-terminal" --describe-launch "$pane" "$socket")"
 if [[ "$mode" == --direct ]]; then
-  WEZDECK_TERMINAL_CLIENT=windows-terminal \
+  WEZDECK_TERMINAL_CLIENT_OVERRIDE=windows-terminal \
     "$repo_root/scripts/runtime/cli/wezdeck-terminal" "$pane" "$socket"
 else
   exe="$(jq -r '.exe' <<< "$launch")"

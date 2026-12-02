@@ -22,7 +22,7 @@ tmux -S "$socket" new-session -d -s terminal-test -n agent 'sleep 120'
 pane="$(tmux -S "$socket" display-message -p -t terminal-test '#{pane_id}')"
 target="$(tmux -S "$socket" display-message -p -t "$pane" '#{session_id}:#{window_id}.#{pane_id}')"
 
-windows_launch="$(WEZDECK_TERMINAL_CLIENT=windows-terminal \
+windows_launch="$(WEZDECK_TERMINAL_CLIENT_OVERRIDE=windows-terminal \
   "$ROOT/scripts/runtime/cli/wezdeck-terminal" --describe-launch "$pane" "$socket")"
 jq -e --arg target "$target" --arg socket "$socket" '
   .exe | endswith("wt.exe")
@@ -37,7 +37,7 @@ jq -e --arg target "$target" --arg socket "$socket" '
   and .args[-1] == $target
 ' <<< "$windows_launch" >/dev/null
 
-wezterm_launch="$(WEZDECK_TERMINAL_CLIENT=wezterm WEZDECK_WEZTERM_EXE=/bin/true \
+wezterm_launch="$(WEZDECK_TERMINAL_CLIENT_OVERRIDE=wezterm WEZDECK_WEZTERM_EXE=/bin/true \
   "$ROOT/scripts/runtime/cli/wezdeck-terminal" --describe-launch "$pane" "$socket")"
 jq -e --arg target "$target" '
   (.args | index("--config-file")) != null
@@ -45,19 +45,19 @@ jq -e --arg target "$target" '
   and .args[-1] == $target
 ' <<< "$wezterm_launch" >/dev/null
 
-if WEZDECK_TERMINAL_CLIENT=invalid \
+if WEZDECK_TERMINAL_CLIENT_OVERRIDE=invalid \
   "$ROOT/scripts/runtime/cli/wezdeck-terminal" --describe-launch "$pane" "$socket" >/dev/null 2>&1; then
   printf 'invalid terminal client was accepted\n' >&2
   exit 1
 fi
-if WEZDECK_TERMINAL_CLIENT=windows-terminal \
+if WEZDECK_TERMINAL_CLIENT_OVERRIDE=windows-terminal \
   "$ROOT/scripts/runtime/cli/wezdeck-terminal" --describe-launch '%999999' "$socket" >/dev/null 2>&1; then
   printf 'stale tmux target was accepted\n' >&2
   exit 1
 fi
 jq '(.plugins[] | select(.id == "windows-terminal") | .enabled) = false' \
   "$WEZDECK_PLUGIN_REGISTRY" > "$TEST_ROOT/disabled-registry.json"
-if WEZDECK_TERMINAL_CLIENT=windows-terminal WEZDECK_PLUGIN_REGISTRY="$TEST_ROOT/disabled-registry.json" \
+if WEZDECK_TERMINAL_CLIENT_OVERRIDE=windows-terminal WEZDECK_PLUGIN_REGISTRY="$TEST_ROOT/disabled-registry.json" \
   "$ROOT/scripts/runtime/cli/wezdeck-terminal" --describe-launch "$pane" "$socket" >/dev/null 2>&1; then
   printf 'disabled terminal plugin was accepted\n' >&2
   exit 1
