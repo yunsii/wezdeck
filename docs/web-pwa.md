@@ -159,8 +159,9 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    open, lets go of a focused button / link (closing a sheet hands focus
    back to its trigger, which kept Space pressing it), `/` filter,
    `g`+letter section jump; on a session page `Space` puts the caret in the composer
-   (`composer-keys.ts`; not while typing, on a button / link, or with a
-   sheet open), `Ctrl/⌘+N` starts `/new` in the current agent. The Web has
+   (`composer-keys.ts`; not while typing, on a button, or with a sheet
+   open — a focused link such as a session row does take it, Space would
+   only page-scroll the list), `Ctrl/⌘+N` starts `/new` in the current agent. The Web has
    no restart keys or buttons: the host resumes an idle session whose agent
    is behind the installed version ([`session-identity.md`](./session-identity.md),
    7b); browser `F5` refreshes the page (terminal `F5` restarts the pane).

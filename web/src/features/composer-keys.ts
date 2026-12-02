@@ -19,8 +19,9 @@ export function isNewKey(event: KeyboardEvent) {
 /**
  * Space anywhere on the session page puts the caret in the composer (the
  * page is for talking to the agent; Space scrolling it was never wanted).
- * Not while typing, nor on a control Space already presses (button, link,
- * checkbox), nor with a sheet or dialog open.
+ * Not while typing, nor on a control Space already presses (button,
+ * checkbox), nor with a sheet or dialog open. A link is not such a control:
+ * Space on a focused session row would otherwise page-scroll the list.
  */
 export function useSpaceToFocus() {
   useEffect(() => {
@@ -38,7 +39,7 @@ export function useSpaceToFocus() {
       const target = event.target as HTMLElement | null
       if (
         target?.closest(
-          'input, textarea, select, button, a[href], summary, [role=button], [role=checkbox], [role=switch], [role=option], [role=tab], [role=menuitem], [contenteditable="true"]',
+          'input, textarea, select, button, summary, [role=button], [role=checkbox], [role=switch], [role=option], [role=tab], [role=menuitem], [contenteditable="true"]',
         ) ||
         document.querySelector('[role=dialog], [role=alertdialog]')
       )

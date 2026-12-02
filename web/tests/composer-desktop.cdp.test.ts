@@ -137,6 +137,15 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
       false,
     )
     await page.keyboard.press('Escape')
+    // a focused session row is a link, not a control Space presses: Space
+    // reaches the composer instead of page-scrolling the list
+    await page
+      .getByTestId('session-actions-sheet')
+      .waitFor({ state: 'detached', timeout: 2_000 })
+    const row = page.locator('[data-session="fresh-session"]').first()
+    await row.focus()
+    await page.keyboard.press('Space')
+    expect(await box.evaluate((el) => el === document.activeElement)).toBe(true)
     await box.click()
     await box.pressSequentially('第一行')
     await page.keyboard.press('Shift+Enter')
