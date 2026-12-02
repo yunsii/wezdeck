@@ -347,9 +347,9 @@ FAKE
   local web_id
   web_id="$("$REPO/scripts/dev/source-fingerprint.sh" web)"
   if [[ "$(built_web_id)" != "$web_id" ]]; then
-    # VITE_WEZDECK_LOCAL_URL = the Runtime's address: the test page has no
-    # POSIX entry (runtime-client dedupes it), so it never reaches the live
-    # wezdeck-local.service on 35793
+    # VITE_WEZDECK_LOCAL_URL = the tests' stand-in entry (page.route or
+    # web/scripts/mock-runtime.mjs on 35791), so the test page never reaches
+    # the live wezdeck-local.service on 35793
     (cd "$REPO/web" && WEZDECK_BUILD_ID="$web_id" \
       VITE_WEZDECK_LOCAL_URL=http://127.0.0.1:35791 \
       corepack pnpm exec vite build --configLoader runner >"$STATE/build.log" 2>&1)
@@ -360,8 +360,7 @@ FAKE
   done
   # the whole subshell is redirected and backgrounded: an un-redirected
   # backgrounded `cd && cmd` keeps $(…) callers' pipe open forever
-  (cd "$REPO/web" && exec env VITE_WEZDECK_RUNTIME_URL=http://127.0.0.1:9 \
-    WEZDECK_WRANGLER_STATE="$STATE/wrangler" \
+  (cd "$REPO/web" && exec env WEZDECK_WRANGLER_STATE="$STATE/wrangler" \
     RELAY_HOST_TOKEN=dev-host-token RELAY_CLIENT_TOKEN=dev-client-token \
     corepack pnpm exec vite preview --configLoader runner --port "$PORT" --strictPort) \
     >"$STATE/vite.log" 2>&1 </dev/null &

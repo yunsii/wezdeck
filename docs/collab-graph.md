@@ -67,8 +67,8 @@ Actions by node (`verb` → command):
   `graph` in `api health`).
 - Web ticket page (`web/src/features/ticket-pipeline.tsx`, contract
   `web/src/lib/ticket-graph-contract.ts`): reads `graph` through the relay
-  (`collabFlags` in `native/wezdeck-host/collab.go`) or the loopback Runtime
-  (`CollabQueryKeys` in `RuntimeWebServer.Collab.cs`), polled with the
+  (`collabFlags` in `native/wezdeck-host/collab.go`) or the loopback entry
+  (`collabQueryKeys` in `internal/localhttp/server.go`), polled with the
   ticket page. A stage strip (one light per stage: waiting on you > failed >
   running > done; `done/total` on the children stage) is a keyboard tablist —
   ←/→ and Home/End move between stages, ↓ enters the node list, ↑/↓ move

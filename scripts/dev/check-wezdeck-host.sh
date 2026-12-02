@@ -4,8 +4,8 @@
 # Healthy means:
 #   - native/wezdeck-host/bin/wezdeck-host exists and is executable
 #   - a local framed bridge.status round-trip against a temp socket succeeds
-#   - when the Windows Runtime HTTP surface is already up, GET /api/v1/wsl
-#     reports available=true
+#   - when the local entry (wezdeck-host local, :35793) is up, its GET
+#     /api/v1/wsl reports available=true
 #
 # Exit 1 with a fix line per failure. --advisory always exits 0.
 set -euo pipefail
@@ -121,38 +121,26 @@ PY
   note "local socket ok"
 }
 
-# When the Windows Runtime HTTP surface is already up, also require the live
-# /api/v1/wsl snapshot. Skip quietly when the helper is not running.
+# When the local entry (wezdeck-host local) is up, also require its live
+# /api/v1/wsl snapshot. Skip quietly when it is not running (the Windows
+# Runtime no longer serves this route: it only answers that entry).
 check_live_http() {
-  local paths_lib="$repo_root/scripts/runtime/windows-runtime-paths-lib.sh"
-  local state_file="" http_ready="" endpoint="" payload=""
+  local endpoint="${WEZDECK_LOCAL_URL:-http://127.0.0.1:35793}" payload=""
 
-  [[ -r "$paths_lib" ]] || return 0
-  # shellcheck disable=SC1090
-  source "$paths_lib"
-  windows_runtime_detect_paths >/dev/null 2>&1 || return 0
-  state_file="${WINDOWS_HELPER_STATE_WSL:-}"
-  [[ -n "$state_file" && -f "$state_file" ]] || {
-    note "live http skipped reason=helper_state_missing"
-    return 0
-  }
-
-  http_ready="$(windows_runtime_state_value http_ready "$state_file")"
-  endpoint="$(windows_runtime_state_value http_endpoint "$state_file")"
-  if [[ "$http_ready" != "1" || -z "$endpoint" ]]; then
-    note "live http skipped reason=http_not_ready"
+  if ! curl -fsS -m 2 "${endpoint%/}/api/v1/health" >/dev/null 2>&1; then
+    note "live http skipped reason=local_entry_down endpoint=$endpoint"
     return 0
   fi
 
-  if ! payload="$(curl -fsS -m 3 "${endpoint%/}/api/v1/wsl" 2>/dev/null)"; then
-    fail_line "live GET ${endpoint%/}/api/v1/wsl failed while helper http_ready=1"
-    note "fix: ensure wezdeck-runtime is running and native/wezdeck-host/bin/wezdeck-host exists"
+  if ! payload="$(curl -fsS -m 5 "${endpoint%/}/api/v1/wsl" 2>/dev/null)"; then
+    fail_line "live GET ${endpoint%/}/api/v1/wsl failed while the local entry answers health"
+    note "fix: systemctl --user restart wezdeck-local.service"
     return 0
   fi
 
   if ! printf '%s' "$payload" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("available") is True' 2>/dev/null; then
     fail_line "live /api/v1/wsl available!=true payload=$payload"
-    note "fix: $repo_root/native/wezdeck-host/build.sh && skills/wezdeck-runtime-ops/scripts/sync-runtime.sh"
+    note "fix: $repo_root/native/wezdeck-host/build.sh && systemctl --user restart wezdeck-local.service"
     return 0
   fi
 
@@ -164,7 +152,7 @@ check_local_socket
 check_live_http
 
 if (( fail == 0 )); then
-  note "healthy: wezdeck-host binary + local socket (+ live http when Runtime is up)"
+  note "healthy: wezdeck-host binary + local socket (+ live http when the local entry is up)"
   exit 0
 fi
 if (( advisory )); then

@@ -167,8 +167,8 @@ runs). `chat-history-reset` right before `chat-jump source=external` is
   `event=bridge_rpc_slow` (`>= 300 ms`, override `WEZDECK_BRIDGE_SLOW_RPC_MS`,
   with `read_ms` / `live_ms` / `cards_ms` / `meta_ms` / `transcript_ms` phase
   breakdowns on `remote.sessions` / `remote.session`) into `relay.log`.
-- `RuntimeWebServer` logs `slow http request` (`>= 500 ms` or HTTP 5xx) and
-  `slow wsl bridge call` (`>= 300 ms` read / `>= 1000 ms` write, plus
-  `elapsed_ms` on bridge failures) into `helper.log` under `wezdeck_runtime`.
+- `RuntimeWebServer` logs `slow http request` (`>= 500 ms` or HTTP 5xx) into
+  `helper.log` under `wezdeck_runtime`; the local entry logs the same as
+  `slow http request` rows (`category=local_http`) in the WSL `runtime.log`.
 - Summarise both local bridge and remote relay RPC timings together via
   `scripts/dev/relay-latency-report.sh` (`--via local` for loopback only).

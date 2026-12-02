@@ -258,9 +258,10 @@ function Restore-Backup {
   Start-ScheduledTask -TaskName $KeepaliveTask
 }
 function Read-WebSessionList {
-  $base = 'http://127.0.0.1:35791/api/v1'
+  # the local entry (wezdeck-host local in WSL), reached over mirrored loopback
+  $base = 'http://127.0.0.1:35793/api/v1'
   $health = Invoke-RestMethod "$base/health" -TimeoutSec 4
-  if ($health.ready -ne $true) { throw 'Windows Runtime not ready' }
+  if ($health.ready -ne $true) { throw 'local entry (wezdeck-host local) not ready' }
   $list = Invoke-RestMethod "$base/remote/sessions" -TimeoutSec 8
   if ($list.ok -ne $true -or $null -eq $list.sessions) { throw 'Web session list unavailable' }
   return @($list.sessions | Where-Object { $_.id })

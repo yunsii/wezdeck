@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Read-only check of the six-driver debug group against Runtime and tmux.
+# Read-only check of the six-driver debug group against the local entry
+# (wezdeck-host local) and tmux.
 set -euo pipefail
 
 worktree=''
-runtime="${WEZDECK_RUNTIME_URL:-http://127.0.0.1:35791}"
+runtime="${WEZDECK_LOCAL_URL:-http://127.0.0.1:35793}"
 socket="${WEZDECK_TMUX_SOCKET:-${TMUX:-}}"
 socket="${socket%%,*}"
 socket="${socket:-/tmp/tmux-$(id -u)/default}"
@@ -19,7 +20,7 @@ done
   printf 'an absolute existing --worktree is required\n' >&2; exit 2;
 }
 [[ "$runtime" == http://127.0.0.1:* || "$runtime" == http://localhost:* ]] || {
-  printf 'Runtime must be a loopback URL\n' >&2; exit 2;
+  printf 'the local entry must be a loopback URL\n' >&2; exit 2;
 }
 
 tmp="$(mktemp -d /tmp/wdlive.XXXXXX)"

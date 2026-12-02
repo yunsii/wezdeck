@@ -226,10 +226,10 @@ Sandbox test: `tests/hook-units/test_compaction_turn.sh` (in `scripts/dev/test-l
 ## Local reads and writes
 
 A browser on the host itself reads and writes sessions without pairing, like
-tickets: a loopback entry ([POSIX first](./architecture.md#posix-host)) answers
+tickets: the loopback entry ([`wezdeck-host local`](./architecture.md#posix-host)) answers
 `GET /api/v1/remote/<action>?args=<json object>` (health capability
-`remote.read`; `RuntimeWebServer.Remote.cs`, fixed allowlist, args ≤ 4 KB)
-through the WSL bridge `remote.<action>`, which runs the relay's own read set
+`remote.read`; `internal/localhttp/server.go`, fixed allowlist, args ≤ 4 KB)
+through `dispatch` `remote.<action>`, which runs the relay's own read set
 (`readRPC` in `relay.go`): `sessions`, `session`, `upload.get`, `sent.list`,
 `repos`, `repo.links`, `ticket.targets`, `session.new.job`, `session.image`, `session.file`. Writes go the
 same way as `POST /api/v1/remote/<action>` with a JSON object body
@@ -237,21 +237,23 @@ same way as `POST /api/v1/remote/<action>` with a JSON object body
 `sent.action`, `clear`, `session.new`, `ticket.draft`, `ticket.new`) into `runWrite`
 (`remote_write.go`) — the very function the relay calls after
 `verifyWrite`, so every guard inside the actions applies — with no device
-key: the Runtime listens on loopback and answers only a loopback `Host`
+key: the entry listens on loopback and answers only a loopback `Host`
 (`127.0.0.1` / `localhost` / `[::1]` on its port; anything else 421 — a DNS
 rebinding page sends no Origin on its same-origin GETs), 403 to an origin
 outside its allowlist, and takes writes only with an `Origin` that is
 allowlisted **and not loopback**: the production console writes, a local dev
 server (`localhost:35790`, dedicated port away from common `3000`/`3001`) only
-reads (`IsWriteOriginAllowed`).
+reads (`writeOriginAllowed`).
 415 to a non-JSON body (a form post cannot write), 413/400 past the size cap
 before the body is read (`256 KB` for `/api/v1/remote/*`, `64 KB` for
 `/api/v1/actions/*`). HTTP `/api/v1/actions/*` enforces the same
-`IsWriteOriginAllowed` + JSON guards, exposes only `sessions/focus` and
-`vscode/focus_or_open`, and rejects `code_command` over HTTP (clipboard, Chrome
-control, and window close remain named-pipe-only for WezTerm). Writes use their own bridge connection with a 75 s timeout
-(the page waits 80 s), so a slow `ticket.new` neither blocks reads nor is
-reported failed and retried into a duplicate.
+`writeOriginAllowed` + JSON guards, exposes only `sessions/focus`,
+`sessions/focus_window` and `vscode/focus_or_open`, rejects `code_command`, and
+forwards to the Windows Runtime through the desktop adapter, which checks the
+Origin again (clipboard, Chrome control, and window close remain
+named-pipe-only for WezTerm). Writes run with an 85 s timeout (the page waits
+80 s), so a slow `ticket.new` is not reported failed and retried into a
+duplicate.
 On the host, 会话信息 offers 在终端中打开 (key `o`): `POST
 /api/v1/actions/sessions/focus` (capability `sessions.focus`). Runtime resolves
 the live or archived `focus` row (`sessionFocus`) and starts the minimal
@@ -261,24 +263,23 @@ tmux joins the repo's attached `wezterm_<workspace>_<label>_<hash>` session
 (`provider_attached_family_session`, `tmux-agent.sh`) before falling back
 to a detached `worktree_task_*` one. The 快捷键 list shows `o` only on this
 computer. Over the remote link it is not offered. Trail: client trace
-`session-focus`, then Runtime dispatch and any fallback warning share the
-Runtime's `http-…` trace id.
+`session-focus`, then the entry's `desktop action` row (WSL `runtime.log`) and
+the Runtime's dispatch and any fallback warning.
 
-After syncing, Local Runtime advertises `sessions.terminal_client`; the Web
-shortcut opens an existing pane. Launcher errors reach the Web console, and
+The Web shortcut opens an existing pane. Launcher errors reach the Web console, and
 closing the terminal leaves tmux running. Terminal selection and rollback:
 [`setup.md#on-demand-terminal-client`](./setup.md#on-demand-terminal-client).
 
-Each write leaves `event=write via=local device=local` in `relay.log` (the
-bridge process appends there; `relayLogf`). The web's `hostRead` /
-`hostWrite` try the Runtime first and fall back to the remote link
+Each write leaves `event=write via=local device=local` in `relay.log`
+(`relayLogf`). The web's `hostRead` / `hostWrite` try the local entry first
+and fall back to the remote link
 (`?remote=1` forces it); on the host 写入权限 reads 本机，已启用. Device
 registration stays relay-only. Below it (`me-devices.tsx`) the host shows
-two lists. 本机来源: every browser or script that used the Runtime since it
+two lists. 本机来源: every browser or script that used the entry since it
 started, one row per Origin + User-Agent with last seen, requests, writes
 that passed the checks (a refused one is not counted) and open `/events`
 sockets — `GET /api/v1/clients` (capability `clients.read`,
-`RuntimeWebServer.Clients.cs`, in memory, at most 50, the longest unseen
+`internal/localhttp/clients.go`, in memory, at most 50, the longest unseen
 dropped); this browser is marked. 远程设备: the device store, read action
 `devices`, with 批准 / 撤销 as writes `device.approve` / `device.revoke`
 (撤销 takes a second tap). All three are local only: the bridge answers

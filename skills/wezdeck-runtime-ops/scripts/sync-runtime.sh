@@ -335,9 +335,8 @@ prepare_runtime_subflow() {
 }
 
 prepare_native_subflow() {
-  # Build wezdeck-host for the Windows Runtime ↔ Linux socket bridge.
-  # Without it, GET /api/v1/wsl times out and every Linux-owned console
-  # snapshot (workspaces / wakatime / worktree) degrades.
+  # Build wezdeck-host for the Windows Runtime ↔ Linux socket bridge (the
+  # Runtime resolves a session's pane through it before focusing it).
   if [[ ! -x "$REPO_ROOT/native/wezdeck-host/build.sh" ]]; then
     sync_trace "step=build-wezdeck-host status=missing-script"
     printf 'sync: native/wezdeck-host/build.sh missing or not executable\n' >&2

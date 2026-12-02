@@ -35,7 +35,7 @@ export function useHostChecks(): Array<Check> {
     loading ? 'running' : ok ? 'done' : bad
   return [
     { name: t`Local entry`, tone: tone(connected, 'error') },
-    ...(data?.health.desktop || data?.entry === 'runtime'
+    ...(data?.health.desktop
       ? [{ name: t`Windows capabilities`, tone: tone(desktopReady, 'error') }]
       : []),
     { name: t`Event stream`, tone: tone(eventReady) },

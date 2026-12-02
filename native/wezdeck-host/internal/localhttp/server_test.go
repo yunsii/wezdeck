@@ -9,7 +9,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"sort"
 	"strings"
 	"testing"
 )
@@ -240,43 +239,6 @@ func TestDiagnosticsMergeNewestFirst(t *testing.T) {
 	filtered := readDiagnostics(files, map[string][]string{"level": {"info"}})["entries"].([]diagnosticEntry)
 	if len(filtered) != 1 || filtered[0].Message != "old" {
 		t.Fatalf("filtered %+v", filtered)
-	}
-}
-
-// While both entries serve, the read / write allowlists must match the
-// Windows Runtime's, or a page would see an action work on one and 404 on
-// the other depending on which entry it reached.
-func TestAllowlistsMatchTheWindowsRuntime(t *testing.T) {
-	src, err := os.ReadFile("../../../wezdeck-runtime/windows/src/Runtime/RuntimeWebServer.Remote.cs")
-	if err != nil {
-		t.Skip("Windows Runtime source not present:", err)
-	}
-	block := func(name string) []string {
-		re := regexp.MustCompile(`(?s)` + name + ` = new\(StringComparer\.Ordinal\)\s*\{(.*?)\};`)
-		m := re.FindSubmatch(src)
-		if m == nil {
-			t.Fatalf("%s not found", name)
-		}
-		var out []string
-		for _, q := range regexp.MustCompile(`"([^"]+)"`).FindAllSubmatch(m[1], -1) {
-			out = append(out, string(q[1]))
-		}
-		sort.Strings(out)
-		return out
-	}
-	keys := func(set map[string]bool) []string {
-		var out []string
-		for k := range set {
-			out = append(out, k)
-		}
-		sort.Strings(out)
-		return out
-	}
-	if got, want := keys(remoteReads), block("RemoteReadActions"); strings.Join(got, ",") != strings.Join(want, ",") {
-		t.Errorf("reads differ\n go: %v\n cs: %v", got, want)
-	}
-	if got, want := keys(remoteWrites), block("RemoteWriteActions"); strings.Join(got, ",") != strings.Join(want, ",") {
-		t.Errorf("writes differ\n go: %v\n cs: %v", got, want)
 	}
 }
 

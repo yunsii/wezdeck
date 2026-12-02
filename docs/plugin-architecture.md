@@ -148,11 +148,11 @@ selected plugin has no GUI canary.
 The host Web control queries `wezdeck-terminal-client status` and selects an
 enabled, installed plugin with `select <id>`. Selection is atomic under the
 Windows Runtime state directory and takes precedence over the machine's
-`shared.env` fallback. Only the local Runtime accepts this write; it never
-accepts an executable path from Web. Both selection attempts and outcomes
-leave Runtime logs and a client trace.
-The Runtime forwards terminal status and selection through its persistent
-`WslBridge` connection to `wezdeck-host`; the Go bridge invokes the plugin CLI.
+`shared.env` fallback. Only the local entry (`wezdeck-host local`,
+`/api/v1/terminal-client`) accepts this write; it never accepts an executable
+path from Web. Both selection attempts and outcomes leave a `local_http` row in
+the WSL `runtime.log` and a client trace. The entry calls the plugin CLI
+through the same `dispatch` the bridge uses.
 The HTTP origin check stays on Windows, and a Web read or write no longer
 starts a separate `wsl.exe` process.
 

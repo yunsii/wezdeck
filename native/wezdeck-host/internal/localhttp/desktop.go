@@ -14,8 +14,8 @@ import (
 // Desktop is what only the GUI host's operating system knows: the input
 // method, the debug browser, the browser slot. The page asks this entry by
 // capability; a platform adapter answers. On Windows (WSL) the adapter is
-// the Windows Runtime, reached over its loopback API — the same reads it
-// serves the page directly today. Another platform plugs in its own adapter;
+// the Windows Runtime, reached over its loopback API, which serves nothing
+// else to a browser. Another platform plugs in its own adapter;
 // a platform without one declares none of these capabilities.
 type Desktop interface {
 	// Platform names the adapter in /api/v1/health ("windows").
@@ -162,7 +162,7 @@ func (s *Server) desktopRead(w http.ResponseWriter, r *http.Request, path string
 
 // WindowsRuntime is the Windows adapter: GET <BaseURL><path> on the Windows
 // Runtime's loopback API (mirrored WSL networking reaches it at 127.0.0.1).
-// Reads send no Origin — the Runtime serves origin-less reads to local tools.
+// Reads send no Origin — the Runtime refuses any read that carries one.
 type WindowsRuntime struct {
 	BaseURL string
 	Client  *http.Client

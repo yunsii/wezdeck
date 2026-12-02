@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-// Capability routing between the two loopback entries (runtime-client.ts):
-// POSIX (wezdeck-host local, :35793) first, the Windows Runtime (:35791) for
-// what only it declares, the paired remote link when neither answers.
+// Capability routing (runtime-client.ts): the page's one loopback entry
+// (wezdeck-host local, :35793) for everything on this host — Windows reads and
+// actions included, through its desktop adapter — and the paired remote link
+// when it does not answer. The Windows Runtime (:35791) is never called.
 
 const remote = vi.hoisted(() => ({
   rpc: vi.fn(async (action: string) => ({ via: 'remote', action })),
@@ -18,62 +19,39 @@ vi.mock('#/lib/local-events', () => ({
   recordLocalEvent: (kind: string, data: unknown) => events.push([kind, data]),
 }))
 
-const POSIX = 'http://127.0.0.1:35793'
+const LOCAL = 'http://127.0.0.1:35793'
 const RUNTIME = 'http://127.0.0.1:35791'
-const POSIX_CAPS = [
-  'remote.read',
-  'remote.write',
-  'collab.read',
-  'clients.read',
-]
-const RUNTIME_CAPS = [
-  ...POSIX_CAPS,
+const BASE_CAPS = ['remote.read', 'remote.write', 'collab.read', 'clients.read']
+const DESKTOP_CAPS = [
   'rime.stats',
   'ime.state',
   'chrome.state',
   'browser.slot',
+  'sessions.focus',
+  'vscode.focus_or_open',
 ]
 
-const DESKTOP_CAPS = ['rime.stats', 'ime.state', 'chrome.state', 'browser.slot']
-
-let up: Record<string, boolean>
+let up: boolean
 let calls: Array<string>
-let posixCaps: Array<string>
-
-function health(caps: Array<string>) {
-  return {
-    api_version: 'v1',
-    instance_id: 'test',
-    ready: true,
-    capabilities: caps,
-    observed_at: '2026-12-02T00:00:00Z',
-  }
-}
+let caps: Array<string>
 
 function stubFetch() {
   vi.stubGlobal('fetch', async (request: Request) => {
     const url = new URL(request.url)
     const base = url.origin
-    if (!up[base]) throw new TypeError('fetch failed')
     calls.push(`${request.method} ${base}${url.pathname}`)
+    if (base !== LOCAL || !up) throw new TypeError('fetch failed')
     const json = (body: unknown) => new Response(JSON.stringify(body))
     if (url.pathname === '/api/v1/health')
-      return json(health(base === POSIX ? posixCaps : RUNTIME_CAPS))
-    if (url.pathname === '/api/v1/clients')
       return json({
-        since_ms: base === POSIX ? 200 : 100,
-        clients: [
-          {
-            origin: 'https://wezdeck.yuns.love',
-            user_agent: 'ua',
-            first_seen: base === POSIX ? '2026-12-02T02' : '2026-12-02T01',
-            last_seen: base === POSIX ? '2026-12-02T09' : '2026-12-02T08',
-            requests: base === POSIX ? 5 : 3,
-            writes: 1,
-            live: base === POSIX ? 0 : 1,
-          },
-        ],
+        api_version: 'v1',
+        instance_id: 'test',
+        ready: true,
+        capabilities: caps,
+        observed_at: '2026-12-02T00:00:00Z',
       })
+    if (url.pathname === '/api/v1/clients')
+      return json({ since_ms: 200, clients: [] })
     return json({ via: base, path: url.pathname })
   })
 }
@@ -83,9 +61,11 @@ async function client() {
   return import('#/lib/runtime-client')
 }
 
+const runtimeCalls = () => calls.filter((c) => c.includes(RUNTIME))
+
 beforeEach(() => {
-  up = { [POSIX]: true, [RUNTIME]: true }
-  posixCaps = POSIX_CAPS
+  up = true
+  caps = [...BASE_CAPS, ...DESKTOP_CAPS]
   calls = []
   events.length = 0
   remote.rpc.mockClear()
@@ -94,143 +74,118 @@ beforeEach(() => {
 })
 
 describe('local capability routing', () => {
-  it('sends session reads and writes to the POSIX entry first', async () => {
+  it('sends session reads and writes to the local entry', async () => {
     const { hostRead, hostWrite } = await client()
     await expect(hostRead('remote.repos' as never)).resolves.toMatchObject({
-      via: POSIX,
+      via: LOCAL,
     })
     await expect(hostWrite('session.send', {})).resolves.toMatchObject({
-      via: POSIX,
+      via: LOCAL,
     })
-    expect(events).toEqual([['local-route', { state: 'posix-runtime' }]])
+    expect(events).toEqual([['local-route', { state: 'posix' }]])
   })
 
-  it('falls back to the Runtime when the POSIX entry is down', async () => {
-    up[POSIX] = false
-    const { hostRead, getCollab } = await client()
-    await expect(hostRead('remote.repos' as never)).resolves.toMatchObject({
-      via: RUNTIME,
-    })
-    expect(await getCollab('health')).toBeDefined()
-    expect(calls).toContain(`GET ${RUNTIME}/api/v1/collab/health`)
-    expect(events).toEqual([['local-route', { state: 'runtime' }]])
-  })
-
-  it('retries a read on the next entry when the first stops answering', async () => {
+  it('goes remote when the local entry is down, never to the Runtime', async () => {
+    up = false
     const { hostRead } = await client()
-    await hostRead('remote.repos' as never) // probe: both up
-    up[POSIX] = false
     await expect(hostRead('remote.repos' as never)).resolves.toMatchObject({
-      via: RUNTIME,
+      via: 'remote',
     })
+    expect(events).toEqual([['local-route', { state: 'none' }]])
+    expect(runtimeCalls()).toEqual([])
   })
 
-  it('never replays a write on another entry', async () => {
+  it('forgets the probe when the local entry stops answering, then goes remote', async () => {
+    const { hostRead } = await client()
+    await hostRead('remote.repos' as never) // probe: up
+    up = false
+    await expect(hostRead('remote.repos' as never)).rejects.toThrow()
+    await expect(hostRead('remote.repos' as never)).resolves.toMatchObject({
+      via: 'remote',
+    })
+    expect(runtimeCalls()).toEqual([])
+  })
+
+  it('never replays a write elsewhere', async () => {
     const { hostWrite } = await client()
-    await hostWrite('session.send', {}) // probe: both up
-    up[POSIX] = false
+    await hostWrite('session.send', {}) // probe: up
+    up = false
     await expect(hostWrite('session.send', {})).rejects.toThrow()
-    expect(calls.filter((c) => c.startsWith(`POST ${RUNTIME}`))).toEqual([])
+    expect(remote.write).not.toHaveBeenCalled()
   })
 
   it('keeps session.new job polls on the entry that took the write', async () => {
     const { hostRead, hostWrite, invalidateLocalRoutes } = await client()
     await hostWrite('session.new', {})
     invalidateLocalRoutes()
-    up[RUNTIME] = true
     await hostRead('session.new.job', { job: 'j1' })
-    expect(calls.at(-1)).toBe(`GET ${POSIX}/api/v1/remote/session.new.job`)
+    expect(calls.at(-1)).toBe(`GET ${LOCAL}/api/v1/remote/session.new.job`)
   })
 
   it('keeps job polls on the remote link when the write went there', async () => {
-    up[POSIX] = false
-    up[RUNTIME] = false
+    up = false
     const { hostRead, hostWrite, invalidateLocalRoutes } = await client()
     await hostWrite('session.new', {})
-    up[POSIX] = true
+    up = true
     invalidateLocalRoutes()
     await hostRead('session.new.job', { job: 'j1' })
     expect(remote.rpc).toHaveBeenCalledWith('session.new.job', { job: 'j1' })
   })
 
-  it('reads desktop state through the POSIX entry when it declares it', async () => {
-    posixCaps = [...POSIX_CAPS, ...DESKTOP_CAPS]
+  it('reads desktop state through the local entry', async () => {
     const { getRuntimeSnapshot, getBrowserSlot } = await client()
-    await getRuntimeSnapshot()
+    await expect(getRuntimeSnapshot()).resolves.toMatchObject({
+      baseUrl: LOCAL,
+    })
     await getBrowserSlot()
     for (const path of ['rime/stats', 'ime', 'chrome', 'browser'])
-      expect(calls).toContain(`GET ${POSIX}/api/v1/${path}`)
-    expect(
-      calls.filter(
-        (c) => c.startsWith(`GET ${RUNTIME}/api/v1/`) && !c.endsWith('/health'),
-      ),
-    ).toEqual([])
+      expect(calls).toContain(`GET ${LOCAL}/api/v1/${path}`)
+    expect(runtimeCalls()).toEqual([])
   })
 
-  it('reads desktop state from the Runtime when the POSIX entry has no adapter', async () => {
-    const { getRuntimeSnapshot, getBrowserSlot } = await client()
-    await getRuntimeSnapshot()
-    await getBrowserSlot()
-    for (const path of ['rime/stats', 'ime', 'chrome', 'browser'])
-      expect(calls).toContain(`GET ${RUNTIME}/api/v1/${path}`)
-  })
-
-  it('takes the page health from the POSIX entry, the Runtime only when it is down', async () => {
-    posixCaps = [...POSIX_CAPS, ...DESKTOP_CAPS]
+  it('leaves desktop state empty when the entry has no adapter', async () => {
+    caps = BASE_CAPS
     const { getRuntimeSnapshot } = await client()
     await expect(getRuntimeSnapshot()).resolves.toMatchObject({
-      entry: 'posix',
-      baseUrl: POSIX,
+      rime: null,
+      ime: null,
     })
-    // the Runtime is only probed once, to keep it as the fallback route
-    expect(calls.filter((c) => c.startsWith(`GET ${RUNTIME}`))).toEqual([
-      `GET ${RUNTIME}/api/v1/health`,
-    ])
-    up[POSIX] = false
-    const again = await client()
-    await expect(again.getRuntimeSnapshot()).resolves.toMatchObject({
-      entry: 'runtime',
-      baseUrl: RUNTIME,
-    })
+    expect(runtimeCalls()).toEqual([])
   })
 
-  it('sends Windows actions through the POSIX entry when it declares them', async () => {
-    posixCaps = [
-      ...POSIX_CAPS,
-      ...DESKTOP_CAPS,
-      'sessions.focus',
-      'vscode.focus_or_open',
-    ]
+  it('fails the snapshot when the local entry does not answer', async () => {
+    up = false
+    const { getRuntimeSnapshot } = await client()
+    await expect(getRuntimeSnapshot()).rejects.toThrow(/not reachable/)
+    expect(runtimeCalls()).toEqual([])
+  })
+
+  it('sends Windows actions through the local entry', async () => {
     const { postRuntimeAction } = await client()
+    // the stub's body is not an action result; only the route matters here
     await postRuntimeAction('vscode', 'focus_or_open', { path: '/x' }).catch(
       () => null,
     )
     await postRuntimeAction('sessions', 'focus_window', {}).catch(() => null)
-    expect(calls).toContain(`POST ${POSIX}/api/v1/actions/vscode/focus_or_open`)
+    expect(calls).toContain(`POST ${LOCAL}/api/v1/actions/vscode/focus_or_open`)
     expect(calls).toContain(
-      `POST ${POSIX}/api/v1/actions/sessions/focus_window`,
+      `POST ${LOCAL}/api/v1/actions/sessions/focus_window`,
     )
-    expect(calls.filter((c) => c.startsWith(`POST ${RUNTIME}`))).toEqual([])
+    expect(runtimeCalls()).toEqual([])
   })
 
-  it('sends Windows actions to the Runtime when the POSIX entry has no adapter', async () => {
+  it('refuses a Windows action the entry does not declare', async () => {
+    caps = BASE_CAPS
     const { postRuntimeAction } = await client()
-    await postRuntimeAction('sessions', 'focus', {}).catch(() => null)
-    expect(calls).toContain(`POST ${RUNTIME}/api/v1/actions/sessions/focus`)
+    await expect(postRuntimeAction('sessions', 'focus', {})).rejects.toThrow(
+      /desktop adapter/,
+    )
+    expect(calls.filter((c) => c.startsWith('POST'))).toEqual([])
   })
 
-  it('merges the client tables of both entries', async () => {
+  it('reads the client table from the local entry', async () => {
     const { readLocalClients } = await client()
-    const merged = await readLocalClients()
-    expect(merged.since_ms).toBe(100)
-    expect(merged.clients).toEqual([
-      expect.objectContaining({
-        first_seen: '2026-12-02T01',
-        last_seen: '2026-12-02T09',
-        requests: 8,
-        writes: 2,
-        live: 1,
-      }),
-    ])
+    await expect(readLocalClients()).resolves.toMatchObject({ since_ms: 200 })
+    expect(calls).toContain(`GET ${LOCAL}/api/v1/clients`)
   })
 })

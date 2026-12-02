@@ -21,9 +21,8 @@ import {
   anyLocalEntry,
   invalidateLocalRoutes,
   localEntryFor,
-  probeEntriesCached,
+  probeLocalCached,
   probePosix,
-  probeRuntime,
   readVia,
   requestJson,
   routesFor,
@@ -43,38 +42,31 @@ export {
   invalidateLocalRoutes,
   localEntryFor,
   probePosix,
-  probeRuntime,
   readsLocally,
 } from './local-routes'
 export type { LocalEntry } from './local-routes'
 
-async function requireRuntime() {
-  const connection = await probeRuntime()
-  if (!connection) throw new Error('WezDeck Runtime is not reachable')
-  return connection
-}
+const NOT_REACHABLE = 'the local entry (wezdeck-host local) is not reachable'
 
 // A new-session write and its job polls must stay on one transport: jobs live
-// in the memory of the process that took the write (the POSIX entry, the
-// Runtime's bridge, or the relay), and asking another one reports an unknown
-// job forever.
+// in the memory of the process that took the write (the local entry or the
+// relay), and asking the other one reports an unknown job forever.
 let sessionNewVia: string | undefined
 let sessionOpenVia: string | undefined
 const VIA_REMOTE = 'remote'
 
 export async function getRuntimeSnapshot(): Promise<RuntimeSnapshot> {
-  // the POSIX entry is the page's host; the Runtime only stands in when it is down
-  const posix = await probePosix()
-  const { baseUrl, health } = posix ?? (await requireRuntime())
-  // desktop reads go by capability: the POSIX entry forwards them to its
-  // platform adapter (internal/localhttp/desktop.go), else the Runtime
+  const entry = await probePosix()
+  if (!entry) throw new Error(NOT_REACHABLE)
+  const { baseUrl, health } = entry
+  // desktop reads: the entry forwards them to its platform adapter
+  // (internal/localhttp/desktop.go); none declared → null
   const [rime, ime, chrome] = await Promise.all([
     desktopRead('rime.stats', '/api/v1/rime/stats', rimeStatsSchema.parse),
     desktopRead('ime.state', '/api/v1/ime', imeStateSchema.parse),
     desktopRead('chrome.state', '/api/v1/chrome', chromeStateSchema.parse),
   ])
   return {
-    entry: posix ? 'posix' : 'runtime',
     baseUrl,
     health,
     rime,
@@ -113,7 +105,7 @@ export type BrowserSlot = {
   ego_updated_at_ms?: number
 }
 
-/** the browser slot, from the status file the Runtime reads (/api/v1/browser) */
+/** the browser slot, through the entry's desktop adapter (/api/v1/browser) */
 export async function getBrowserSlot(): Promise<BrowserSlot> {
   const fallback: BrowserSlot = { backend: null }
   const entry = await requireLocalEntry('browser.slot')
@@ -127,14 +119,13 @@ export async function getBrowserSlot(): Promise<BrowserSlot> {
 }
 
 /**
- * The entry for a host-only read (no remote equivalent): null when no entry
- * declares it, an error when neither entry answers at all.
+ * The entry for a host-only read (no remote equivalent): null when it does
+ * not declare it, an error when it does not answer at all.
  */
 async function requireLocalEntry(capability: string) {
   const entry = await localEntryFor(capability, false)
   if (entry) return entry
-  const { posix, runtime } = await probeEntriesCached()
-  if (!posix && !runtime) throw new Error('WezDeck Runtime is not reachable')
+  if (!(await probeLocalCached())) throw new Error(NOT_REACHABLE)
   return null
 }
 
@@ -163,7 +154,7 @@ export async function getDiagnostics(
   } = {},
 ): Promise<DiagnosticsState> {
   const routes = await routesFor('diagnostics.logs', false)
-  if (!routes.length) routes.push(await requireRuntime())
+  if (!routes.length) throw new Error(NOT_REACHABLE)
   const params = new URLSearchParams()
   if (options.limit) params.set('limit', String(options.limit))
   if (options.category) params.set('category', options.category)
@@ -196,12 +187,13 @@ export async function postRuntimeAction(
   payload: Record<string, unknown>,
   timeoutMs?: number,
 ): Promise<RuntimeActionResponse> {
-  // the POSIX entry forwards it to its desktop adapter; a write is never
-  // replayed on the other entry
+  // the entry forwards it to its desktop adapter (on Windows, the Runtime)
   const capability = actionCapability[`${domain}/${action}`]
-  const entry =
-    (capability ? await localEntryFor(capability, false) : null) ??
-    (await requireRuntime())
+  const entry = capability ? await localEntryFor(capability, false) : null
+  if (!entry)
+    throw new Error(
+      `${domain}/${action} needs the local entry with a desktop adapter`,
+    )
   return requestJson(
     entry.baseUrl,
     `/api/v1/actions/${encodeURIComponent(domain)}/${encodeURIComponent(action)}`,
@@ -222,7 +214,7 @@ export function runtimeEventsUrl(baseUrl: string) {
 }
 
 // ---------------------------------------------------------------- collab
-// `ticket api` through Runtime GET /api/v1/collab/<command>. A missing
+// `ticket api` through the local entry's GET /api/v1/collab/<command>. A missing
 // capability, HTTP error, or schema mismatch degrades to {ok:false} so the
 // page renders "unavailable" instead of an error screen.
 export type CollabCommand =
@@ -268,7 +260,7 @@ export async function getCollab<TCommand extends CollabCommand>(
     // link (WebRTC DataChannel, else the Cloudflare relay socket).
     remoteLink.start()
     if (!remoteLink.token()) {
-      return unavailable('WezDeck Runtime is not reachable')
+      return unavailable(NOT_REACHABLE)
     }
     try {
       const args = Object.fromEntries(
@@ -283,7 +275,7 @@ export async function getCollab<TCommand extends CollabCommand>(
   }
   const routes = await routesFor('collab.read')
   if (!routes.length) {
-    return unavailable('Runtime does not expose collab.read yet')
+    return unavailable('the local entry does not expose collab.read')
   }
   const query = new URLSearchParams()
   for (const [key, value] of Object.entries(params)) {
@@ -355,7 +347,7 @@ export async function hasLocalWrite() {
   return (await routesFor('remote.write')).length > 0
 }
 
-/** Best-effort, bounded diagnostics from a page using the loopback Runtime. */
+/** Best-effort, bounded diagnostics from a page using the local entry. */
 export async function postLocalEvents(events: Array<unknown>, dropped: number) {
   const local = await localEntryFor('web.events')
   if (!local) return false
@@ -460,61 +452,18 @@ export type LocalClient = {
 type LocalClients = { since_ms: number; clients: Array<LocalClient> }
 
 /**
- * Every source on the host that used a loopback entry (Origin + browser),
- * kept in each entry's memory since it started (RuntimeWebServer.Clients.cs,
- * localhttp/clients.go), merged: a tab talks to both. Local only: there is
+ * Every source on the host that used the local entry (Origin + browser), kept
+ * in its memory since it started (localhttp/clients.go). Local only: there is
  * no relay equivalent.
  */
 export async function readLocalClients(): Promise<LocalClients> {
-  const routes = await routesFor('clients.read', false)
-  if (!routes.length)
-    throw new Error('the local Runtime does not list clients yet (sync it)')
-  const lists = await Promise.all(
-    routes.map((entry) =>
-      requestJson(
-        entry.baseUrl,
-        '/api/v1/clients',
-        (value) => value as LocalClients,
-        {},
-        5_000,
-      ).catch(() => null),
-    ),
+  const entry = await localEntryFor('clients.read', false)
+  if (!entry) throw new Error(NOT_REACHABLE)
+  return requestJson(
+    entry.baseUrl,
+    '/api/v1/clients',
+    (value) => value as LocalClients,
+    {},
+    5_000,
   )
-  return mergeLocalClients(lists.filter((list) => list !== null))
-}
-
-export function mergeLocalClients(lists: Array<LocalClients>): LocalClients {
-  if (!lists.length) throw new Error('no loopback entry listed its clients')
-  const merged = new Map<string, LocalClient>()
-  for (const list of lists) {
-    for (const client of list.clients) {
-      const key = `${client.origin}\n${client.user_agent}`
-      const seen = merged.get(key)
-      merged.set(
-        key,
-        seen
-          ? {
-              ...seen,
-              first_seen:
-                seen.first_seen < client.first_seen
-                  ? seen.first_seen
-                  : client.first_seen,
-              last_seen:
-                seen.last_seen > client.last_seen
-                  ? seen.last_seen
-                  : client.last_seen,
-              requests: seen.requests + client.requests,
-              writes: seen.writes + client.writes,
-              live: seen.live + client.live,
-            }
-          : client,
-      )
-    }
-  }
-  return {
-    since_ms: Math.min(...lists.map((list) => list.since_ms)),
-    clients: [...merged.values()].sort((a, b) =>
-      b.last_seen.localeCompare(a.last_seen),
-    ),
-  }
 }

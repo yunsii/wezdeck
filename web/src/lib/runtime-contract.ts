@@ -106,8 +106,6 @@ export type RuntimeActionResponse = z.infer<typeof runtimeActionResponseSchema>
 export type DiagnosticsState = z.infer<typeof diagnosticsStateSchema>
 
 export type RuntimeSnapshot = {
-  /** which loopback entry answered: the POSIX one, or the Runtime when it is down */
-  entry: 'posix' | 'runtime'
   baseUrl: string
   health: Health
   rime: RimeStats | null

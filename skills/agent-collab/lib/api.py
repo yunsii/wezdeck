@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ticket api — read-only JSON contract for collab observers (stdlib only).
 
-Consumers: wezdeck web (wezdeck-host bridge → Runtime /api/v1/collab/*), the
+Consumers: wezdeck web (wezdeck-host local /api/v1/collab/*, or the relay), the
 tmux badge, humans and scripts with jq. Every response carries
 ``"v": 1`` and is described by ``schema/<command>.schema.json``. Errors are
 ``{"v":1,"ok":false,"error":{"code","message"}}`` with exit 0.

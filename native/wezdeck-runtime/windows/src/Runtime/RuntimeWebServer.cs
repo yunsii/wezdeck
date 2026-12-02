@@ -21,15 +21,10 @@ internal sealed partial class RuntimeWebServer : IDisposable
     private readonly Func<RuntimeImeStateResult> imeProvider;
     private readonly Func<string, string> actionDispatcher;
     private readonly long startedAtMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-    private readonly ConcurrentDictionary<Guid, WebSocket> sockets = new();
     private readonly CancellationTokenSource stopSource = new();
     private IWebHost? host;
-    private Task? heartbeatTask;
+    // resolves a session's pane for sessions/focus (session.focus_target)
     private readonly WslBridge wslBridge;
-    // writes on their own connection: a ticket.new running its CLI for up
-    // to 60 s held the one bridge lock, and every read (session polls,
-    // worktree, workspaces) waited behind it
-    private readonly WslBridge writeBridge;
 
     public RuntimeWebServer(
         RuntimeConfig config,
@@ -42,7 +37,6 @@ internal sealed partial class RuntimeWebServer : IDisposable
         this.logger = logger;
         this.actionDispatcher = actionDispatcher;
         wslBridge = new WslBridge(ResolveWslDistro, ResolveWslUser, () => Path.GetDirectoryName(config.RuntimeDir) ?? config.RuntimeDir, ReadRepoRoot);
-        writeBridge = new WslBridge(ResolveWslDistro, ResolveWslUser, () => Path.GetDirectoryName(config.RuntimeDir) ?? config.RuntimeDir, ReadRepoRoot);
     }
 
     public bool IsReady { get; private set; }
@@ -63,21 +57,12 @@ internal sealed partial class RuntimeWebServer : IDisposable
             .UseKestrel()
             .UseUrls(Endpoint)
             .ConfigureLogging(logging => logging.ClearProviders())
-            .Configure(app =>
-            {
-                app.UseWebSockets(new WebSocketOptions
-                {
-                    KeepAliveInterval = TimeSpan.FromSeconds(20),
-                    AllowedOrigins = { "*" },
-                });
-                app.Run(HandleHttpAsync);
-            })
+            .Configure(app => app.Run(HandleHttpAsync))
             .Build();
 
         logger.Info("wezdeck_runtime", "runtime web host built");
         host.Start();
         IsReady = true;
-        heartbeatTask = Task.Run(BroadcastHeartbeatAsync);
         logger.Info("wezdeck_runtime", "runtime web task started", new Dictionary<string, string?>
         {
             ["http_endpoint"] = Endpoint,
@@ -93,22 +78,15 @@ internal sealed partial class RuntimeWebServer : IDisposable
 
         IsReady = false;
         wslBridge.Dispose();
-        writeBridge.Dispose();
         stopSource.Cancel();
         try
         {
             host?.StopAsync().GetAwaiter().GetResult();
-            heartbeatTask?.GetAwaiter().GetResult();
         }
         catch
         {
             // Shutdown must not hide the helper's primary exit path.
         }
-        foreach (var socket in sockets.Values)
-        {
-            socket.Dispose();
-        }
-        sockets.Clear();
         host?.Dispose();
         stopSource.Dispose();
     }
@@ -124,50 +102,17 @@ internal sealed partial class RuntimeWebServer : IDisposable
             context.Response.StatusCode = StatusCodes.Status421MisdirectedRequest;
             return;
         }
+        // The API serves the POSIX entry (`wezdeck-host local`, its desktop
+        // adapter) and local tools — never a browser page directly: no CORS
+        // answer, and a read that carries an Origin is a page, so it is
+        // refused. Actions carry the page's Origin, forwarded by the entry
+        // after its own checks, and HandleActionAsync checks it again.
         var origin = context.Request.Headers.Origin.ToString();
-        if (!string.IsNullOrWhiteSpace(origin) && !IsOriginAllowed(origin))
+        var isAction = HttpMethods.IsPost(context.Request.Method) &&
+            context.Request.Path.StartsWithSegments("/api/v1/actions");
+        if (!string.IsNullOrWhiteSpace(origin) && !isAction)
         {
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
-            return;
-        }
-        if (!string.IsNullOrWhiteSpace(origin))
-        {
-            context.Response.Headers.AccessControlAllowOrigin = origin;
-            context.Response.Headers.Vary = "Origin";
-            context.Response.Headers.AccessControlAllowHeaders = "content-type, authorization";
-            context.Response.Headers.AccessControlAllowMethods = "GET, POST, OPTIONS";
-            // Public HTTPS console (Vercel) → loopback Runtime needs Chrome's
-            // Private Network Access preflight grant. Without this header the
-            // browser blocks the request and the overview shows Runtime API offline.
-            if (string.Equals(
-                    context.Request.Headers["Access-Control-Request-Private-Network"].ToString(),
-                    "true",
-                    StringComparison.OrdinalIgnoreCase))
-            {
-                context.Response.Headers["Access-Control-Allow-Private-Network"] = "true";
-            }
-        }
-        if (HttpMethods.IsOptions(context.Request.Method))
-        {
-            context.Response.StatusCode = StatusCodes.Status204NoContent;
-            return;
-        }
-
-        // every source that got past the host / origin checks (设备授权 › 本机来源)
-        var client = TrackClient(context);
-        context.Items[ClientItem] = client;
-
-        if (context.Request.Path.Equals("/events", StringComparison.OrdinalIgnoreCase))
-        {
-            Interlocked.Increment(ref client.Live);
-            try
-            {
-                await HandleWebSocketAsync(context);
-            }
-            finally
-            {
-                Interlocked.Decrement(ref client.Live);
-            }
             return;
         }
 
@@ -195,23 +140,9 @@ internal sealed partial class RuntimeWebServer : IDisposable
     }
 
     private const int SlowHttpRequestMs = 500;
-    private const int SlowBridgeReadMs = 300;
-    private const int SlowBridgeWriteMs = 1000;
 
     private async Task HandleApiHttpAsync(HttpContext context)
     {
-        if (await TryHandleTerminalClientAsync(context)) return;
-
-        if (HttpMethods.IsPost(context.Request.Method) && await TryHandleRemoteWriteAsync(context))
-        {
-            return;
-        }
-
-        if (HttpMethods.IsPost(context.Request.Method) && await TryHandleWebEventsAsync(context))
-        {
-            return;
-        }
-
         if (HttpMethods.IsPost(context.Request.Method) &&
             context.Request.Path.StartsWithSegments("/api/v1/actions"))
         {
@@ -225,8 +156,6 @@ internal sealed partial class RuntimeWebServer : IDisposable
             return;
         }
 
-        if (await TryHandleCollabAsync(context)) return;
-        if (await TryHandleRemoteAsync(context)) return;
         var body = context.Request.Path.Value?.ToLowerInvariant() switch
         {
             "/api/v1/health" => new Dictionary<string, object?>
@@ -235,12 +164,11 @@ internal sealed partial class RuntimeWebServer : IDisposable
                 ["instance_id"] = $"wezdeck-runtime-{Environment.ProcessId}",
                 ["ready"] = IsReady,
                 ["uptime_ms"] = Math.Max(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - startedAtMs, 0),
+                // what the POSIX entry's Windows desktop adapter forwards
                 ["capabilities"] = new[]
                 {
-                    "rime.stats", "ime.state", "chrome.state", "sessions.focus", "diagnostics.logs",
-                    "vscode.focus_or_open",
-                    "wakatime.read", "wsl.status", "events", "collab.read", "remote.read", "remote.write", "browser.slot", "clients.read", "web.events",
-                    "sessions.terminal_client", "terminal.select",
+                    "rime.stats", "ime.state", "chrome.state", "browser.slot",
+                    "sessions.focus", "vscode.focus_or_open",
                 },
                 ["observed_at"] = DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture),
             },
@@ -253,10 +181,6 @@ internal sealed partial class RuntimeWebServer : IDisposable
             },
             "/api/v1/chrome" => ReadChromeState(),
             "/api/v1/browser" => ReadBrowserSlot(),
-            "/api/v1/wakatime" => ReadBridge("status", "wakatime", new { }),
-            "/api/v1/wsl" => ReadBridge("bridge", "status", new { }),
-            "/api/v1/diagnostics" => ReadDiagnostics(context.Request.Query),
-            "/api/v1/clients" => ReadClients(),
             _ => null,
         };
 
@@ -380,7 +304,6 @@ internal sealed partial class RuntimeWebServer : IDisposable
             }
         }
 
-        CountWrite(context);
         var requestJson = JsonSerializer.Serialize(new RuntimeRequest
         {
             TraceId = $"http-{Guid.NewGuid():N}",
@@ -392,48 +315,49 @@ internal sealed partial class RuntimeWebServer : IDisposable
         await WriteRawJsonAsync(context, responseJson);
     }
 
-    private object ReadBridge(string domain, string action, object payload, bool write = false,
-        string clientOrigin = "", string clientAgent = "")
+    // the WSL bridge's target (session.focus_target for sessions/focus)
+    private string ResolveWslDistro()
     {
-        var stopwatch = Stopwatch.StartNew();
-        var slowThresholdMs = write ? SlowBridgeWriteMs : SlowBridgeReadMs;
-        try
+        if (!string.IsNullOrWhiteSpace(config.ClipboardWslDistro))
         {
-            // writes: longer than the slowest one (the ticket CLI, 60 s), so
-            // a still-running write is not reported failed and sent again
-            var result = write
-                ? writeBridge.Call(domain, action, payload, 75_000, clientOrigin, clientAgent)
-                : wslBridge.Call(domain, action, payload, 8_000);
-            var elapsedMs = stopwatch.ElapsedMilliseconds;
-            if (elapsedMs >= slowThresholdMs)
-            {
-                logger.Warn("wezdeck_runtime", "slow wsl bridge call", new Dictionary<string, string?>
-                {
-                    ["domain"] = domain,
-                    ["action"] = action,
-                    ["write"] = write ? "1" : "0",
-                    ["elapsed_ms"] = elapsedMs.ToString(CultureInfo.InvariantCulture),
-                    ["threshold_ms"] = slowThresholdMs.ToString(CultureInfo.InvariantCulture),
-                });
-            }
-            return result;
+            return config.ClipboardWslDistro;
         }
-        catch (Exception exception)
+
+        var startInfo = new ProcessStartInfo
         {
-            logger.Warn("wezdeck_runtime", "wsl bridge call failed", new Dictionary<string, string?>
-            {
-                ["domain"] = domain,
-                ["action"] = action,
-                ["write"] = write ? "1" : "0",
-                ["elapsed_ms"] = stopwatch.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture),
-                ["error"] = exception.Message,
-            });
-            return new Dictionary<string, object?>
-            {
-                ["available"] = false,
-                ["error"] = exception.Message,
-            };
+            FileName = "wsl.exe",
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+        startInfo.ArgumentList.Add("--list");
+        startInfo.ArgumentList.Add("--quiet");
+        using var process = Process.Start(startInfo);
+        if (process == null || !process.WaitForExit(2000))
+        {
+            try { process?.Kill(entireProcessTree: true); } catch { }
+            return string.Empty;
         }
+
+        return process.StandardOutput.ReadToEnd().Replace("\0", string.Empty, StringComparison.Ordinal)
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries)
+            .Select(item => item.Trim().Trim('\0'))
+            .FirstOrDefault(item => item.Length > 0) ?? string.Empty;
+    }
+
+    private string ResolveWslUser()
+    {
+        var repoRootPath = Path.Combine(config.RuntimeDir, "repo-root.txt");
+        var repoRoot = File.Exists(repoRootPath) ? File.ReadAllText(repoRootPath).Trim() : string.Empty;
+        if (!repoRoot.StartsWith("/home/", StringComparison.Ordinal))
+        {
+            return string.Empty;
+        }
+
+        var remainder = repoRoot[6..];
+        var slash = remainder.IndexOf('/');
+        return slash > 0 ? remainder[..slash] : string.Empty;
     }
 
     private string ReadRepoRoot() => ReadRuntimeText("repo-root.txt");

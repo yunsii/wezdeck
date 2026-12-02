@@ -7,7 +7,6 @@ import {
   getWslBridgeStatus,
   getBrowserSlot,
   probePosix,
-  probeRuntime,
   runtimeEventsUrl,
 } from '#/lib/runtime-client'
 import { useRuntimeRestartNotice } from './runtime-restart'
@@ -38,22 +37,14 @@ function useRuntimeDataQuery() {
     enabled: typeof window !== 'undefined',
     refetchInterval: 5_000,
   })
-  // the POSIX entry is the page's host: sessions, tickets, diagnostics, and
-  // the Windows capabilities through its desktop adapter
+  // the page's one loopback entry (wezdeck-host local): sessions, tickets,
+  // diagnostics, and the Windows capabilities through its desktop adapter
   const posix = useQuery({
     queryKey: ['runtime', 'posix'],
     queryFn: probePosix,
     enabled: typeof window !== 'undefined',
     refetchInterval: 5_000,
   })
-  // the Windows Runtime directly: only while the POSIX entry does not answer
-  const probe = useQuery({
-    queryKey: ['runtime', 'probe'],
-    queryFn: probeRuntime,
-    enabled: typeof window !== 'undefined' && posix.isFetched && !posix.data,
-    refetchInterval: 5_000,
-  })
-  const viaRuntime = posix.isFetched && !posix.data
   const wsl = useQuery({
     queryKey: ['runtime', 'wsl'],
     queryFn: getWslBridgeStatus,
@@ -70,19 +61,15 @@ function useRuntimeDataQuery() {
     throwOnError: false,
   })
 
-  // the POSIX entry counts open pages itself; an older one leaves it to the Runtime
+  // the entry counts open pages (本机来源 正在打开)
   const eventsBase = posix.data?.health.capabilities.includes('events')
     ? posix.data.baseUrl
-    : viaRuntime
-      ? probe.data?.baseUrl
-      : undefined
+    : undefined
   useEffect(() => {
     const baseUrl = eventsBase
     if (!baseUrl || typeof window === 'undefined') return
-    // presence only: the Runtime counts open sockets per origin (本机来源
-    // 正在打开). Its only message is an unconditional 2 s tick, so refetching
-    // on it overrode every refetchInterval below (≈4× the reads on both
-    // entries); each query keeps its own interval
+    // presence only: nothing is sent on it; each query keeps its own
+    // refetchInterval (refetching on a socket tick once multiplied the reads)
     const socket = new WebSocket(runtimeEventsUrl(baseUrl))
     return () => socket.close()
   }, [eventsBase])
@@ -90,7 +77,6 @@ function useRuntimeDataQuery() {
   const refreshAll = () =>
     Promise.all([
       snapshot.refetch(),
-      probe.refetch(),
       posix.refetch(),
       wsl.refetch(),
       browser.refetch(),
@@ -107,19 +93,15 @@ function useRuntimeDataQuery() {
   return {
     data,
     snapshot,
-    probe,
     wsl,
     browser,
-    /** the page's loopback entry answers (the POSIX one, else the Runtime) */
+    /** the page's loopback entry answers and is ready */
     connected,
-    /** a loopback entry answers — the Windows Runtime or the POSIX one */
+    /** the loopback entry answers at all */
     localReachable: connected || Boolean(posix.data),
     /** the Windows capabilities (input method, focus, VS Code) answer */
-    desktopReady:
-      data?.entry === 'runtime'
-        ? connected
-        : Boolean(connected && data?.health.desktop?.ready),
-    endpoint: data?.baseUrl ?? posix.data?.baseUrl ?? probe.data?.baseUrl,
+    desktopReady: Boolean(connected && data?.health.desktop?.ready),
+    endpoint: data?.baseUrl ?? posix.data?.baseUrl,
     eventReady: Boolean(eventsBase),
     // Only true before the initial Runtime check has ever settled: a failed
     // remote poll retries every 5 s and must never flip useConsoleMode() back
@@ -128,10 +110,6 @@ function useRuntimeDataQuery() {
       (snapshot.isPending &&
         snapshot.failureCount === 0 &&
         !snapshot.isFetched) ||
-      (viaRuntime &&
-        probe.isPending &&
-        probe.failureCount === 0 &&
-        !probe.isFetched) ||
       (posix.isPending && posix.failureCount === 0 && !posix.isFetched),
     error: snapshot.error instanceof Error ? snapshot.error.message : undefined,
     refreshAll,

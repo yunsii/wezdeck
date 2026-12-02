@@ -52,8 +52,8 @@ type Config struct {
 	Logger  *slog.Logger
 }
 
-// Capabilities this entry always serves. The page routes each one here when
-// listed, else to the Windows Runtime (web/src/lib/local-routes.ts).
+// Capabilities this entry always serves; the page sends each one here when
+// listed, else over the remote link (web/src/lib/local-routes.ts).
 var Capabilities = []string{
 	"remote.read", "remote.write", "collab.read", "wsl.status",
 	"web.events", "clients.read", "diagnostics.logs", "terminal.select",
@@ -146,7 +146,8 @@ const (
 	writeTimeoutLong    = 85 * time.Second
 )
 
-// Kept in lockstep with RuntimeWebServer.Remote.cs while both entries serve.
+// The page's sessions / tickets surface on this host (web/tests/architecture.unit.test.ts
+// checks the architecture page lists every action).
 var remoteReads = setOf(
 	"sessions", "session", "windows", "upload.get", "sent.list", "write.status", "repos", "repo.links", "agent.profiles", "workstations", "ticket.targets",
 	"session.new.job", "session.handoff.job", "session.autotitle.status", "session.image", "session.file", "session.history", "session.search", "session.search.detail", "session.open.job", "session.git",

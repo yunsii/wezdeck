@@ -74,6 +74,8 @@ const server = http.createServer((req, res) => {
         'rime.stats',
         'ime.state',
         'chrome.state',
+        'browser.slot',
+        'sessions.focus',
         'vscode.focus',
         'vscode.focus_or_open',
         'vscode.close',
@@ -81,6 +83,7 @@ const server = http.createServer((req, res) => {
         'events',
         'collab.read',
       ],
+      desktop: { platform: 'windows', ready: true },
       observed_at: new Date().toISOString(),
     })
   } else if (path === '/api/v1/rime/stats') {

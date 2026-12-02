@@ -1,6 +1,6 @@
 import { z } from '#/lib/zod'
 
-import { localEntryFor, probeRuntime } from './runtime-client'
+import { localEntryFor } from './runtime-client'
 
 const terminalClientSchema = z.object({
   selected: z.string(),
@@ -13,9 +13,9 @@ export type TerminalClientState = z.infer<typeof terminalClientSchema>
 async function requestTerminalClient(
   id?: string,
 ): Promise<TerminalClientState> {
-  const connection =
-    (await localEntryFor('terminal.select', false)) ?? (await probeRuntime())
-  if (!connection) throw new Error('WezDeck Runtime is not reachable')
+  const connection = await localEntryFor('terminal.select', false)
+  if (!connection)
+    throw new Error('the local entry (wezdeck-host local) is not reachable')
   const response = await fetch(
     new Request(`${connection.baseUrl}/api/v1/terminal-client`, {
       targetAddressSpace: 'loopback',

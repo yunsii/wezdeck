@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // Remote access (docs/remote-access.md): the connection page with no loopback
 // Runtime reaches the host through the HostRelay Durable Object. Needs
-//   vite preview with VITE_WEZDECK_RUNTIME_URL pointing at a dead port (the
+//   vite preview with VITE_WEZDECK_LOCAL_URL pointing at a dead port (the
 //   test stack provides RELAY_HOST_TOKEN / RELAY_CLIENT_TOKEN), and
 //   `wezdeck-host relay` connected to it (WEZDECK_RELAY_URL=ws://…/relay/host).
 // Launches its own headless Chromium so WebRTC host candidates are local.

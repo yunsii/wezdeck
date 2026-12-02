@@ -9,8 +9,8 @@ export const securityDiagram: Diagram = {
   id: 'security',
   title: { zh: '信任边界', en: 'Trust boundaries' },
   summary: {
-    zh: '配对令牌只负责连上中转；读和写都要主机批准过的设备：每条连接先用设备密钥签名报到，每次写入再单独签名，撤销设备后读写立即失效。本机的正式控制台直连本地 Runtime；写入到窗格前还有一组统一的保护。',
-    en: 'The pairing token only reaches the relay; reading and writing both need a device the host approved — each connection signs in with the device key, each write is signed again, and a revoke cuts both at once. The production console on the host goes straight to the local Runtime; every write passes the same guards before it reaches a pane.',
+    zh: '配对令牌只负责连上中转；读和写都要主机批准过的设备：每条连接先用设备密钥签名报到，每次写入再单独签名，撤销设备后读写立即失效。本机的正式控制台只连本机入口 wezdeck-host local，Runtime 只回应这个入口；写入到窗格前还有一组统一的保护。',
+    en: 'The pairing token only reaches the relay; reading and writing both need a device the host approved — each connection signs in with the device key, each write is signed again, and a revoke cuts both at once. The production console on the host talks only to the local entry, wezdeck-host local, and the Runtime answers only that entry; every write passes the same guards before it reaches a pane.',
   },
   lanes: [DEVICE, CLOUD, WINDOWS, WSL],
   cards: [
@@ -53,12 +53,12 @@ export const securityDiagram: Diagram = {
       row: 3,
       title: { zh: '本机控制台', en: 'Console on the host' },
       sub: {
-        zh: '正式站点，直连本地 Runtime',
-        en: 'The production site, to the local Runtime',
+        zh: '正式站点，直连本机入口',
+        en: 'The production site, to the local entry',
       },
       body: {
-        zh: '在主机上打开的正式控制台不需要配对，读写都走 127.0.0.1 上的 Runtime。',
-        en: 'The production console opened on the host needs no pairing; it reads and writes through the Runtime on 127.0.0.1.',
+        zh: '在主机上打开的正式控制台不需要配对，读写都走 127.0.0.1:35793 上的本机入口；它从不直接访问 Runtime。',
+        en: 'The production console opened on the host needs no pairing; it reads and writes through the local entry on 127.0.0.1:35793 and never calls the Runtime itself.',
       },
     },
     {
@@ -92,39 +92,24 @@ export const securityDiagram: Diagram = {
       },
     },
     {
-      id: 'loopback',
-      lane: 'windows',
-      row: 3,
-      title: { zh: 'Runtime 门禁', en: 'Runtime gate' },
-      sub: {
-        zh: '只听回环，校验 Host 与来源',
-        en: 'Loopback, Host and origin checked',
-      },
-      body: {
-        zh: '只监听 127.0.0.1；Host 不是本机回环名就返回 421，防 DNS rebinding；来源不在白名单就返回 403。',
-        en: 'Listens on 127.0.0.1 only; a Host that is not a loopback name gets 421 (DNS rebinding); an origin off the allowlist gets 403.',
-      },
-      impl: {
-        zh: 'RuntimeWebServer.cs IsLoopbackHost、IsOriginAllowed。',
-        en: 'RuntimeWebServer.cs IsLoopbackHost, IsOriginAllowed.',
-      },
-    },
-    {
-      id: 'writeorigin',
+      id: 'runtime',
       lane: 'windows',
       row: 4,
-      title: { zh: '本机写入', en: 'Local writes' },
+      title: {
+        zh: 'Runtime 只服务本机入口',
+        en: 'The Runtime serves the entry only',
+      },
       sub: {
-        zh: '只认正式站点，开发环境只读',
-        en: 'Production only; dev servers read',
+        zh: '四项读取与三个动作，带 Origin 的读取拒绝',
+        en: 'Four reads, three actions; reads with an Origin refused',
       },
       body: {
-        zh: '写入与 HTTP 主机动作（只开放 sessions/focus 和 vscode/focus_or_open，且禁用 code_command；剪贴板与 Chrome 仅走命名管道）必须带白名单里的非回环来源：本地开发端口（默认 35790）只能读。只收 JSON，请求体限额防大包。',
-        en: 'Writes and HTTP host actions (only sessions/focus and vscode/focus_or_open, rejecting code_command; clipboard and Chrome stay named-pipe-only) require an allowlisted non-loopback origin: local dev servers (default port 35790) read only. JSON only, with bounded request bodies.',
+        zh: '只监听 127.0.0.1，Host 不是本机回环名返回 421；HTTP 只剩 health、输入法与浏览器的四项读取和 sessions/focus、vscode/focus_or_open（禁用 code_command）。浏览器发来的读取（带 Origin）一律 403，动作再按白名单来源校验一次；剪贴板与 Chrome 仅走命名管道。',
+        en: 'Listens on 127.0.0.1 only; a Host that is not a loopback name gets 421. HTTP is down to health, the four input-method and browser reads, and sessions/focus and vscode/focus_or_open (rejecting code_command). A read from a browser (with an Origin) gets 403, and actions check the allowlisted origin once more; clipboard and Chrome stay named-pipe-only.',
       },
       impl: {
-        zh: 'RuntimeWebServer.Remote.cs IsWriteOriginAllowed；RuntimeWebServer.cs HandleActionAsync。',
-        en: 'RuntimeWebServer.Remote.cs IsWriteOriginAllowed; RuntimeWebServer.cs HandleActionAsync.',
+        zh: 'RuntimeWebServer.cs IsLoopbackHost、HandleHttpAsync、HandleActionAsync。',
+        en: 'RuntimeWebServer.cs IsLoopbackHost, HandleHttpAsync, HandleActionAsync.',
       },
     },
     {
@@ -161,16 +146,40 @@ export const securityDiagram: Diagram = {
       },
     },
     {
-      id: 'bridge',
+      id: 'loopback',
+      lane: 'wsl',
+      row: 3,
+      title: { zh: '本机入口门禁', en: 'Local entry gate' },
+      sub: {
+        zh: '只听回环，校验 Host 与来源',
+        en: 'Loopback, Host and origin checked',
+      },
+      body: {
+        zh: '只监听 127.0.0.1；Host 不是本机回环名就返回 421，防 DNS rebinding；跨源请求的来源不在白名单就返回 403。',
+        en: 'Listens on 127.0.0.1 only; a Host that is not a loopback name gets 421 (DNS rebinding); a cross-origin request from an origin off the allowlist gets 403.',
+      },
+      impl: {
+        zh: 'internal/localhttp/server.go ServeHTTP（loopbackHost、originAllowed）。',
+        en: 'internal/localhttp/server.go ServeHTTP (loopbackHost, originAllowed).',
+      },
+    },
+    {
+      id: 'writeorigin',
       lane: 'wsl',
       row: 4,
-      title: { zh: 'bridge 白名单', en: 'Bridge allowlist' },
-      sub: { zh: 'Runtime 只能问固定的事', en: 'The Runtime asks a fixed set' },
-      body: {
-        zh: 'Runtime 进 WSL 只能调用白名单里的动作，写入复用 relay 的同一个写入函数。',
-        en: 'The Runtime can only call allowlisted actions in WSL; writes reuse the relay’s own write function.',
+      title: { zh: '本机写入', en: 'Local writes' },
+      sub: {
+        zh: '只认正式站点，开发环境只读',
+        en: 'Production only; dev servers read',
       },
-      impl: { zh: 'serve.go dispatch。', en: 'serve.go dispatch.' },
+      body: {
+        zh: '会话写入与 Windows 动作都必须带白名单里的非回环来源：本地开发端口（默认 35790）只能读。只收 JSON，请求体限额防大包；Windows 动作检查后再连同来源转给 Runtime。',
+        en: 'Session writes and Windows actions both require an allowlisted non-loopback origin: local dev servers (default port 35790) read only. JSON only, with bounded request bodies; a Windows action is checked here, then forwarded to the Runtime with its origin.',
+      },
+      impl: {
+        zh: 'internal/localhttp/server.go writeOriginAllowed；desktop.go desktopAction。',
+        en: 'internal/localhttp/server.go writeOriginAllowed; desktop.go desktopAction.',
+      },
     },
     {
       id: 'files',
@@ -211,9 +220,13 @@ export const securityDiagram: Diagram = {
       label: { zh: '127.0.0.1', en: '127.0.0.1' },
     },
     { from: 'loopback', to: 'writeorigin' },
-    { from: 'writeorigin', to: 'bridge' },
-    { from: 'bridge', to: 'guards' },
-    { from: 'bridge', to: 'files', kind: 'data' },
+    { from: 'writeorigin', to: 'guards' },
+    {
+      from: 'writeorigin',
+      to: 'runtime',
+      label: { zh: 'Windows 动作', en: 'Windows actions' },
+    },
+    { from: 'loopback', to: 'files', kind: 'data' },
   ],
 }
 
@@ -279,12 +292,12 @@ export const threats: Array<Threat> = [
       en: 'A web page reads the host through DNS rebinding',
     },
     guard: {
-      zh: 'Runtime 只回应 Host 为本机回环名的请求，其余 421。',
-      en: 'The Runtime answers only a loopback Host; anything else gets 421.',
+      zh: '本机入口与 Runtime 都只回应 Host 为本机回环名的请求，其余 421。',
+      en: 'The local entry and the Runtime answer only a loopback Host; anything else gets 421.',
     },
     impl: {
-      zh: 'RuntimeWebServer.cs IsLoopbackHost。',
-      en: 'RuntimeWebServer.cs IsLoopbackHost.',
+      zh: 'localhttp/server.go loopbackHost；RuntimeWebServer.cs IsLoopbackHost。',
+      en: 'localhttp/server.go loopbackHost; RuntimeWebServer.cs IsLoopbackHost.',
     },
   },
   {
@@ -297,8 +310,8 @@ export const threats: Array<Threat> = [
       en: 'Local writes accept the production origin only; localhost dev servers read; JSON only, so a form post cannot write.',
     },
     impl: {
-      zh: 'RuntimeWebServer.Remote.cs IsWriteOriginAllowed。',
-      en: 'RuntimeWebServer.Remote.cs IsWriteOriginAllowed.',
+      zh: 'localhttp/server.go writeOriginAllowed。',
+      en: 'localhttp/server.go writeOriginAllowed.',
     },
   },
   {
@@ -356,16 +369,16 @@ export const threats: Array<Threat> = [
   },
   {
     threat: {
-      zh: '超大或很慢的请求拖住 Runtime',
-      en: 'Huge or slow requests stall the Runtime',
+      zh: '超大或很慢的请求拖住本机入口',
+      en: 'Huge or slow requests stall the local entry',
     },
     guard: {
-      zh: '写入请求体读之前限制 256 KB；bridge 超时真正生效，写入走独立连接，不阻塞读取。',
-      en: 'Write bodies are capped at 256 KB before reading; bridge timeouts hold, and writes have their own connection so reads never wait.',
+      zh: '写入请求体读之前限制 256 KB（Windows 动作 64 KB）；每个请求有超时，Runtime 挂起时健康检查不等它，只用后台缓存的结果。',
+      en: 'Write bodies are capped at 256 KB before reading (Windows actions 64 KB); every request has a timeout, and health never waits on a hanging Runtime, answering from a result cached in the background.',
     },
     impl: {
-      zh: 'RuntimeWebServer.Remote.cs；WslBridge.cs。',
-      en: 'RuntimeWebServer.Remote.cs; WslBridge.cs.',
+      zh: 'localhttp/server.go readCapped；desktop.go desktopReady。',
+      en: 'localhttp/server.go readCapped; desktop.go desktopReady.',
     },
   },
   {

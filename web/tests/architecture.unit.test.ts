@@ -50,31 +50,44 @@ describe('architecture page: diagrams', () => {
 })
 
 describe('architecture page: capabilities match the source', () => {
-  it('Runtime HTTP endpoints', () => {
-    const source = repo(`${RUNTIME}/RuntimeWebServer.cs`)
+  it('local entry HTTP endpoints', () => {
+    const source = repo(`${WSL}/internal/localhttp/server.go`)
     const routes = new Set(
-      [...source.matchAll(/^\s*"(\/api\/v1\/[a-z/]+)" =>/gm)].map((m) => m[1]),
+      [...source.matchAll(/path == "(\/[a-z0-9/-]+)"/g)].map((m) => m[1]),
     )
-    const webEvents = repo(`${RUNTIME}/RuntimeWebServer.WebEvents.cs`)
-    for (const match of webEvents.matchAll(
-      /Request\.Path\.Equals\("(\/api\/v1\/[a-z-]+)"/g,
-    ))
-      routes.add(match[1])
-    routes.add('/events') // the WebSocket, matched before the switch
-    const page = names('runtime-http')
-    // prefixes are separate handlers (collab / remote), listed with a placeholder
+    const desktop = repo(`${WSL}/internal/localhttp/desktop.go`)
+    const reads = desktop.slice(desktop.indexOf('var desktopReads'))
+    for (const m of reads
+      .slice(0, reads.indexOf('\n}'))
+      .matchAll(/"(\/api\/v1\/[a-z/]+)":/g))
+      routes.add(m[1])
+    const page = names('local-http')
+    // prefixes are separate handlers (collab / remote / actions), listed with a placeholder
     const listed = new Set([...page].filter((name) => !name.includes('<')))
     expect(sorted(listed)).toEqual(sorted(routes))
-    expect([...page].some((name) => name.startsWith('/api/v1/collab/'))).toBe(
-      true,
-    )
-    expect([...page].some((name) => name.startsWith('/api/v1/remote/'))).toBe(
-      true,
-    )
+    for (const prefix of ['collab', 'remote', 'actions'])
+      expect(
+        [...page].some((name) => name.startsWith(`/api/v1/${prefix}/`)),
+        prefix,
+      ).toBe(true)
   })
 
-  it('Runtime capability list is covered by the endpoints described', () => {
+  it('the Runtime serves the local entry only what it forwards', () => {
     const source = repo(`${RUNTIME}/RuntimeWebServer.cs`)
+    const routes = [...source.matchAll(/^\s*"(\/api\/v1\/[a-z/]+)" =>/gm)].map(
+      (m) => m[1],
+    )
+    const desktop = repo(`${WSL}/internal/localhttp/desktop.go`)
+    const reads = desktop.slice(
+      desktop.indexOf('var desktopReads'),
+      desktop.indexOf('var desktopActions'),
+    )
+    const forwarded = [...reads.matchAll(/"(\/api\/v1\/[a-z/]+)":/g)].map(
+      (m) => m[1],
+    )
+    expect(sorted(new Set(routes))).toEqual(
+      sorted(new Set(['/api/v1/health', ...forwarded])),
+    )
     const block = source.slice(
       source.indexOf('["capabilities"]'),
       source.indexOf('["observed_at"]', source.indexOf('["capabilities"]')),
@@ -82,20 +95,12 @@ describe('architecture page: capabilities match the source', () => {
     const caps = [...block.matchAll(/"([a-z_.]+)"/g)]
       .map((m) => m[1])
       .filter((c) => c !== 'capabilities')
-    expect(caps.length).toBeGreaterThan(10)
-    // each capability's domain shows up somewhere on the page
-    const text = JSON.stringify(capabilityGroups).toLowerCase()
-    for (const cap of caps) {
-      const domain = cap.split('.')[0] ?? ''
-      const alias: Record<string, string> = {
-        workspaces: 'workspace',
-        diagnostics: 'diagnostics',
-        wsl: 'wsl',
-        events: '/events',
-        rime: 'rime',
-      }
-      expect(text, cap).toContain(alias[domain] ?? domain)
-    }
+    const actions = desktop.slice(desktop.indexOf('var desktopActions'))
+    const goCaps = [
+      ...reads.matchAll(/: +"([a-z_.]+)"/g),
+      ...actions.slice(0, actions.indexOf('\n}')).matchAll(/: +"([a-z_.]+)"/g),
+    ].map((m) => m[1])
+    expect(sorted(new Set(caps))).toEqual(sorted(new Set(goCaps)))
   })
 
   it('Runtime host actions', () => {
@@ -108,16 +113,26 @@ describe('architecture page: capabilities match the source', () => {
     expect(sorted(names('runtime-actions'))).toEqual(sorted(actions))
   })
 
-  it('Runtime collab and remote allowlists', () => {
-    const collab = repo(`${RUNTIME}/RuntimeWebServer.Collab.cs`)
-    const keys = collab.slice(
-      collab.indexOf('CollabQueryKeys'),
-      collab.indexOf('};', collab.indexOf('CollabQueryKeys')),
-    )
-    const commands = [...keys.matchAll(/\["([a-z]+)"\] = /g)].map((m) => m[1])
+  it('local entry collab and remote allowlists', () => {
+    const server = repo(`${WSL}/internal/localhttp/server.go`)
+    const block = (name: string) => {
+      const start = server.indexOf(`var ${name} =`)
+      expect(start, name).toBeGreaterThanOrEqual(0)
+      return server.slice(start, server.indexOf('\n)\n', start))
+    }
+    const keysStart = server.indexOf('var collabQueryKeys =')
+    const keys = server.slice(keysStart, server.indexOf('\n}', keysStart))
+    const parseKeys = (source: string) =>
+      Object.fromEntries(
+        [...source.matchAll(/"([a-z]+)":\s*\{([^}]*)\}/g)].map((match) => [
+          match[1],
+          [...match[2].matchAll(/"([a-z]+)"/g)].map((item) => item[1]),
+        ]),
+      )
+    const commands = Object.keys(parseKeys(keys))
     expect(commands.length).toBeGreaterThan(5)
     const described = capabilityGroups
-      .find((g) => g.id === 'runtime-http')
+      .find((g) => g.id === 'local-http')
       ?.items.find((i) => i.name.startsWith('/api/v1/collab/'))
     for (const command of commands)
       expect(described?.what.en, command).toContain(command)
@@ -126,33 +141,17 @@ describe('architecture page: capabilities match the source', () => {
       wslCollab.indexOf('var collabFlags ='),
       wslCollab.indexOf('\n}', wslCollab.indexOf('var collabFlags =')),
     )
-    const parseKeys = (source: string, pattern: RegExp) =>
-      Object.fromEntries(
-        [...source.matchAll(pattern)].map((match) => [
-          match[1],
-          [...match[2].matchAll(/"([a-z]+)"/g)].map((item) => item[1]),
-        ]),
-      )
-    expect(parseKeys(keys, /\["([a-z]+)"\] = new\[\] \{([^}]*)\}/g)).toEqual(
-      parseKeys(wslKeys, /"([a-z]+)":\s*\{([^}]*)\}/g),
-    )
+    expect(parseKeys(keys)).toEqual(parseKeys(wslKeys))
 
-    const remote = repo(`${RUNTIME}/RuntimeWebServer.Remote.cs`)
-    const set = (name: string) => {
-      const start = remote.indexOf(name)
-      const block = remote.slice(
-        remote.indexOf('{', start),
-        remote.indexOf('};', start),
-      )
-      return new Set([...block.matchAll(/"([a-z._]+)"/g)].map((m) => m[1]))
-    }
+    const set = (name: string) =>
+      new Set([...block(name).matchAll(/"([a-z._]+)"/g)].map((m) => m[1]))
     // plus the bridge's local-only actions (remote.devices,
     // remote.device.approve / revoke): neither relay reads nor writes
     const localOnly = [...names('bridge')]
       .filter((n) => /^remote\.[a-z.]+$/.test(n))
       .map((n) => n.slice('remote.'.length))
-    const reads = set('RemoteReadActions')
-    const writes = set('RemoteWriteActions')
+    const reads = set('remoteReads')
+    const writes = set('remoteWrites')
     for (const action of names('relay-reads'))
       expect(reads.has(action), action).toBe(true)
     for (const action of names('relay-writes'))

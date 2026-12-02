@@ -5,7 +5,7 @@ import { deferredWriteCapabilities } from './deferred-capabilities'
 export type Capability = { name: string; what: Text }
 export type CapabilityGroup = {
   id:
-    | 'runtime-http'
+    | 'local-http'
     | 'runtime-actions'
     | 'relay-reads'
     | 'relay-writes'
@@ -25,36 +25,35 @@ const c = (name: string, zh: string, en: string): Capability => ({
 
 export const capabilityGroups: Array<CapabilityGroup> = [
   {
-    id: 'runtime-http',
-    title: { zh: 'Runtime：读取接口', en: 'Runtime: read endpoints' },
+    id: 'local-http',
+    title: { zh: '本机入口：HTTP 接口', en: 'Local entry: HTTP endpoints' },
     summary: {
-      zh: '本机控制台和 WezTerm 用的只读接口，GET，只听 127.0.0.1。需要 WSL 数据的经 bridge 转一手。',
-      en: 'Read-only GETs for the console on the host and for WezTerm, loopback only. Anything from WSL goes through the bridge.',
+      zh: '网页唯一的本机入口 wezdeck-host local（127.0.0.1:35793）。只有 Windows 能办的读取与动作，由它转给桌面适配器（Windows 上是 Runtime）；网页从不直接访问 Runtime。',
+      en: 'The page’s one loopback entry, wezdeck-host local (127.0.0.1:35793). What only Windows can do it forwards to its desktop adapter (on Windows, the Runtime); the page never calls the Runtime itself.',
     },
-    source: 'native/wezdeck-runtime/windows/src/Runtime/RuntimeWebServer.cs',
+    source: 'native/wezdeck-host/internal/localhttp/server.go',
     items: [
       c(
         '/api/v1/health',
-        '是否就绪、运行时长、支持的能力清单（控制台据此决定显示什么）',
-        'Readiness, uptime and the capability list the console decides by',
+        '是否就绪、运行时长、能力清单，以及桌面适配器是否可用（desktop.ready）',
+        'Readiness, uptime, the capability list, and whether the desktop adapter answers (desktop.ready)',
       ),
       c(
         '/api/v1/rime/stats',
-        'Rime 输入法的输入统计',
-        'Typing statistics from the Rime input method',
+        'Rime 输入法的输入统计（经桌面适配器）',
+        'Typing statistics from the Rime input method (desktop adapter)',
       ),
-      c('/api/v1/ime', '输入法中英状态', 'IME language state'),
+      c('/api/v1/ime', '输入法中英状态（经适配器）', 'IME state (adapter)'),
       c(
         '/api/v1/chrome',
-        '调试 Chrome 是否在跑、端口与标签页',
-        'Whether the debug Chrome runs, its port and tabs',
+        '调试 Chrome 是否在跑、端口与标签页（经桌面适配器）',
+        'Whether the debug Chrome runs, its port and tabs (desktop adapter)',
       ),
       c(
         '/api/v1/browser',
-        '浏览器槽：当前后端（ego / cdp）与是否在运行',
-        'The browser slot: backend (ego / cdp) and whether it runs',
+        '浏览器槽：当前后端（ego / cdp）与是否在运行（经桌面适配器）',
+        'The browser slot: backend (ego / cdp) and whether it runs (desktop adapter)',
       ),
-      c('/api/v1/wakatime', '今日编码时长', 'Today’s coding time'),
       c('/api/v1/wsl', 'bridge 是否可用', 'Whether the bridge is available'),
       c(
         '/api/v1/diagnostics',
@@ -63,8 +62,8 @@ export const capabilityGroups: Array<CapabilityGroup> = [
       ),
       c(
         '/api/v1/clients',
-        '本机访问过 Runtime 的来源（Origin + 浏览器，请求 / 写入次数，实时连接），存在内存里',
-        'Sources on the host that used the Runtime (Origin + browser, requests / writes, live sockets), kept in memory',
+        '本机访问过入口的来源（Origin + 浏览器，请求 / 写入次数，实时连接），存在内存里',
+        'Sources on the host that used the entry (Origin + browser, requests / writes, live sockets), kept in memory',
       ),
       c(
         '/api/v1/web-events',
@@ -72,19 +71,29 @@ export const capabilityGroups: Array<CapabilityGroup> = [
         'Bounded local console events, written to a separate rotating diagnostic log',
       ),
       c(
+        '/api/v1/terminal-client',
+        '读取或切换打开会话用的终端客户端',
+        'Read or switch the terminal client sessions open in',
+      ),
+      c(
         '/api/v1/collab/<命令>',
-        '工单：health / list / show / events / run / prompt / transcript / metrics',
+        '工单：health / list / show / events / run / prompt / transcript / metrics / graph',
         'Tickets: health / list / show / events / run / prompt / transcript / metrics / graph',
       ),
       c(
         '/api/v1/remote/<读取>',
-        '与 relay 相同的会话读取（见下方 relay 读取）',
-        'The relay’s session reads (see relay reads below)',
+        '与 relay 相同的会话读取与写入（见下方 relay 读取 / 写入）',
+        'The relay’s session reads and writes (see relay reads / writes below)',
+      ),
+      c(
+        '/api/v1/actions/<域>/<动作>',
+        'Windows 动作 sessions/focus、sessions/focus_window、vscode/focus_or_open：校验来源、JSON 与体积后转给桌面适配器',
+        'The Windows actions sessions/focus, sessions/focus_window, vscode/focus_or_open: origin, JSON and size checked, then forwarded to the desktop adapter',
       ),
       c(
         '/events',
-        'WebSocket：心跳与状态变化推送',
-        'WebSocket: heartbeat and change notifications',
+        'WebSocket：只用来统计正在打开的页面，不推送内容',
+        'WebSocket: counts the pages open now, sends nothing',
       ),
     ],
   },
@@ -92,8 +101,8 @@ export const capabilityGroups: Array<CapabilityGroup> = [
     id: 'runtime-actions',
     title: { zh: 'Runtime：主机操作', en: 'Runtime: host actions' },
     summary: {
-      zh: 'WezTerm 经命名管道调用全部主机动作；控制台经 POST /api/v1/actions/<域>/<动作> 只开放白名单动作（sessions/focus、vscode/focus_or_open，且禁用 code_command），并执行与本机写入相同的正式站点来源、JSON 与体积校验。另有 POST /api/v1/remote/<写入> 给本机浏览器写会话。',
-      en: 'WezTerm calls every host action over the named pipe; the console at POST /api/v1/actions/<domain>/<action> only allows sessions/focus and vscode/focus_or_open (rejecting code_command) under the same production-origin, JSON and size guards as local writes. POST /api/v1/remote/<write> also lets the host browser write to sessions.',
+      zh: 'WezTerm 经命名管道调用全部主机动作。Runtime 的 HTTP 只服务本机入口：health、四项桌面读取与 POST /api/v1/actions 下的白名单动作（sessions/focus、vscode/focus_or_open，禁用 code_command）；带 Origin 的读取一律拒绝。',
+      en: 'WezTerm calls every host action over the named pipe. The Runtime’s HTTP serves only the local entry: health, the four desktop reads and the allowlisted POST /api/v1/actions (sessions/focus, vscode/focus_or_open, rejecting code_command); any read carrying an Origin is refused.',
     },
     source: 'native/wezdeck-runtime/windows/src/Runtime/RequestRouter.cs',
     items: [

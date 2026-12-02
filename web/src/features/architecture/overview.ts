@@ -9,8 +9,8 @@ export const overview: Diagram = {
   id: 'overview',
   title: { zh: '全景', en: 'At a glance' },
   summary: {
-    zh: 'Agent 跑在 WSL 的 tmux 里，终端由 WezTerm 承载。网页端在别的设备上打开时经 Cloudflare 找到主机，再尽量直连；在主机上打开时直接问本地 Runtime。',
-    en: 'Agents run in tmux inside WSL, hosted by WezTerm on the desktop. The web console on another device finds the host through Cloudflare, then connects directly when it can; on the host it asks the local Runtime.',
+    zh: 'Agent 跑在 WSL 的 tmux 里，终端由 WezTerm 承载。网页端在别的设备上打开时经 Cloudflare 找到主机，再尽量直连；在主机上打开时直接问本机入口 wezdeck-host local。',
+    en: 'Agents run in tmux inside WSL, hosted by WezTerm on the desktop. The web console on another device finds the host through Cloudflare, then connects directly when it can; on the host it asks the local entry, wezdeck-host local.',
   },
   lanes: [DEVICE, CLOUD, WINDOWS, WSL],
   cards: [
@@ -38,16 +38,16 @@ export const overview: Diagram = {
       row: 2,
       title: { zh: '本机网页端', en: 'Local web console' },
       sub: {
-        zh: '同一个控制台，走本地 Runtime',
-        en: 'The same console, through the local Runtime',
+        zh: '同一个控制台，走本机入口',
+        en: 'The same console, through the local entry',
       },
       body: {
-        zh: '在主机上打开控制台时，读写都直接走 127.0.0.1 上的 Runtime，不需要配对；还多出「本机」「诊断」两页。',
-        en: 'On the host itself the console reads and writes through the Runtime on 127.0.0.1, with nothing to pair, and gains the This computer and Diagnostics pages.',
+        zh: '在主机上打开控制台时，读写都直接走 127.0.0.1 上的本机入口，不需要配对；还多出「本机」「诊断」两页。',
+        en: 'On the host itself the console reads and writes through the local entry on 127.0.0.1, with nothing to pair, and gains the This computer and Diagnostics pages.',
       },
       impl: {
-        zh: 'lib/runtime-client.ts：hostRead / hostWrite 先探测本地 Runtime 的能力（remote.read / remote.write），不支持时回落远程链接。',
-        en: 'lib/runtime-client.ts: hostRead / hostWrite probe the local Runtime for remote.read / remote.write and fall back to the remote link.',
+        zh: 'lib/local-routes.ts、lib/runtime-client.ts：hostRead / hostWrite 先探测本机入口的能力（remote.read / remote.write），它不答时回落远程链接。',
+        en: 'lib/local-routes.ts, lib/runtime-client.ts: hostRead / hostWrite probe the local entry for remote.read / remote.write and fall back to the remote link when it does not answer.',
       },
     },
     {
@@ -114,12 +114,12 @@ export const overview: Diagram = {
         en: 'The local service, loopback only',
       },
       body: {
-        zh: 'Windows 上的常驻服务：给本机控制台提供读写接口与事件推送，替 WezTerm 做剪贴板、窗口焦点、VS Code、浏览器等主机操作，并采样输入法与日志。',
-        en: 'A resident Windows service: read and write APIs plus an event stream for the console on the host, host actions for WezTerm (clipboard, window focus, VS Code, browser), and samples of the input method and logs.',
+        zh: 'Windows 上的常驻服务：替 WezTerm 做剪贴板、窗口焦点、VS Code、浏览器等主机操作，采样输入法与日志；作为本机入口的 Windows 桌面适配器，回答输入法、调试浏览器的读取和聚焦、VS Code 动作。',
+        en: 'A resident Windows service: host actions for WezTerm (clipboard, window focus, VS Code, browser) and samples of the input method and logs; as the local entry’s Windows desktop adapter it answers the input-method and debug-browser reads and the focus / VS Code actions.',
       },
       impl: {
-        zh: 'native/wezdeck-runtime/windows（C#，ASP.NET）。HTTP 127.0.0.1:35791，WezTerm 走命名管道；只放行白名单来源。',
-        en: 'native/wezdeck-runtime/windows (C#, ASP.NET). HTTP 127.0.0.1:35791; WezTerm uses a named pipe; only allowlisted origins.',
+        zh: 'native/wezdeck-runtime/windows（C#，ASP.NET）。HTTP 127.0.0.1:35791 只服务本机入口（带 Origin 的读取一律拒绝），WezTerm 走命名管道。',
+        en: 'native/wezdeck-runtime/windows (C#, ASP.NET). HTTP 127.0.0.1:35791 serves the local entry only (any read with an Origin is refused); WezTerm uses a named pipe.',
       },
     },
     {
@@ -177,17 +177,35 @@ export const overview: Diagram = {
       },
     },
     {
-      id: 'bridge',
+      id: 'local',
       lane: 'wsl',
       row: 2,
+      title: { zh: '本机入口', en: 'Local entry' },
+      sub: {
+        zh: 'wezdeck-host local：本机网页端唯一的入口',
+        en: 'wezdeck-host local: the local console’s one entry',
+      },
+      body: {
+        zh: '在 WSL 里随系统启动，直接回答会话、工单、诊断；只有 Windows 能办的（输入法、调试浏览器、聚焦终端、打开 VS Code）转给 Runtime，Runtime 停了就只有这几项不可用。',
+        en: 'Starts with WSL and answers sessions, tickets and diagnostics itself; what only Windows can do (input method, debug browser, focusing a terminal, opening VS Code) it forwards to the Runtime, so a stopped Runtime takes out only those.',
+      },
+      impl: {
+        zh: 'native/wezdeck-host/internal/localhttp（Go），HTTP 127.0.0.1:35793，wezdeck-local.service；桌面适配器 desktop.go。',
+        en: 'native/wezdeck-host/internal/localhttp (Go), HTTP 127.0.0.1:35793, wezdeck-local.service; desktop adapter desktop.go.',
+      },
+    },
+    {
+      id: 'bridge',
+      lane: 'wsl',
+      row: 6,
       title: { zh: 'bridge', en: 'bridge' },
       sub: {
         zh: 'wezdeck-host：Runtime 进 WSL 的通道',
         en: 'wezdeck-host: the Runtime’s way into WSL',
       },
       body: {
-        zh: 'Runtime 需要 WSL 里的东西（会话、工单、git 状态）时，经它转一手；它跑的是与 relay 相同的读写函数。',
-        en: 'When the Runtime needs something from WSL (sessions, tickets, git status) it asks through the bridge, which runs the same read and write functions as the relay.',
+        zh: 'Runtime 要在 Windows 上聚焦某个会话的终端时，经它问 WSL 那个会话在哪个窗格。',
+        en: 'When the Runtime focuses a session’s terminal on Windows, it asks WSL through the bridge which pane the session is in.',
       },
       impl: {
         zh: 'wezdeck-host serve（unix socket），Runtime 经 wsl.exe 上的 attach 进程连接；serve.go 按白名单分发。',
@@ -270,8 +288,13 @@ export const overview: Diagram = {
     },
     {
       from: 'localweb',
-      to: 'runtime',
+      to: 'local',
       label: { zh: '127.0.0.1', en: '127.0.0.1' },
+    },
+    {
+      from: 'local',
+      to: 'runtime',
+      label: { zh: '桌面适配器', en: 'desktop adapter' },
     },
     { from: 'runtime', to: 'bridge', label: { zh: 'wsl.exe', en: 'wsl.exe' } },
     {
@@ -295,7 +318,8 @@ export const overview: Diagram = {
       label: { zh: 'hook', en: 'hooks' },
     },
     { from: 'relay', to: 'attention', kind: 'data' },
+    { from: 'local', to: 'attention', kind: 'data' },
+    { from: 'local', to: 'tickets', kind: 'data' },
     { from: 'bridge', to: 'attention', kind: 'data' },
-    { from: 'bridge', to: 'tickets', kind: 'data' },
   ],
 }
