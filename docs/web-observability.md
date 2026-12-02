@@ -36,6 +36,24 @@ transcript. Compare these stages with `wezdeck-host diag` when a message is
 missing. The local diagnostics page also reads the current `web-client.log`
 alongside the Windows and WSL logs.
 
+## Offline cache
+
+The query cache on disk (IndexedDB, `lib/query-provider.tsx`, docs/web-pwa.md
+"Offline data") reports as `query-cache`:
+
+- `action=durable` — once per load: whether the browser keeps this origin's
+  storage (`state` = `already` | `granted` | `denied` | `unsupported` |
+  `failed`), with `length` = bytes used and `total` = quota. `denied` means
+  the cache may be evicted under storage pressure (or after a week unused on
+  Safari outside the home screen).
+
+A remote-mode browser (the phone) posts no events; its ring buffer still
+carries them — read them from a `wezdeck-host diag` snapshot:
+
+```bash
+jq '[.events[] | select(.kind == "query-cache")]' "$snapshot"
+```
+
 ## Mobile typing stability
 
 On a phone, focusing the session composer starts a text-free `chat-typing`

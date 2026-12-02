@@ -38,6 +38,7 @@ const KINDS = new Set([
   'error',
   'rejection',
   'local-route',
+  'query-cache',
 ])
 const FIELDS = new Set([
   'id',

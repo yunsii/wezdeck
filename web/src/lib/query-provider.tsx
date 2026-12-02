@@ -8,10 +8,11 @@ import type { Query } from '@tanstack/react-query'
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister'
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import { createStore, del, get, set } from 'idb-keyval'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { PersistedClient } from '@tanstack/react-query-persist-client'
 
 import { CACHE_VERSION } from './cache-version'
+import { requestDurableStorage } from './durable-storage'
 import { trimForDisk } from './session-cache'
 
 export function prepareQueryCacheForDisk(
@@ -103,6 +104,10 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
       }),
   )
   const [persister] = useState(createPersister)
+  // keep the cache from being evicted (lib/durable-storage)
+  useEffect(() => {
+    if (persister) void requestDurableStorage()
+  }, [persister])
   return (
     <PersistQueryClientProvider
       client={queryClient}

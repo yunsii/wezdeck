@@ -23,6 +23,7 @@ var webEventKinds = setOf(
 	"host-diag", "host-reload", "composer-clear", "web-write", "session-sync",
 	"session-autosync", "ticket-autosync", "session-new-picker",
 	"session-controls", "chat-render", "error", "rejection", "local-route",
+	"query-cache",
 )
 
 var webEventFields = setOf(
