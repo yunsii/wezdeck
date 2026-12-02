@@ -322,7 +322,7 @@ msgstr "A multi-repo fanout proposal is waiting for your approval."
 msgid "A new conversation is starting in this agent"
 msgstr "A new conversation is starting in this agent"
 
-#: src/features/session-tags-editor.tsx:267
+#: src/features/session-tags-editor.tsx:269
 msgid "A newer agent is installed ({versions}); the session restarts on it once idle"
 msgstr "A newer agent is installed ({versions}); the session restarts on it once idle"
 
@@ -5834,6 +5834,10 @@ msgstr "The agent is asking you (question {number} of {total})"
 msgid "The agent is waiting for your answer"
 msgstr "The agent is waiting for your answer"
 
+#: src/features/session-tags-editor.tsx:268
+msgid "The agent started without output-rate telemetry; the session restarts with it once idle"
+msgstr "The agent started without output-rate telemetry; the session restarts with it once idle"
+
 #: src/features/ticket-quick-manual.tsx:271
 msgid "The behaviour, error or data you actually observed"
 msgstr "The behaviour, error or data you actually observed"
@@ -6347,11 +6351,11 @@ msgctxt "git"
 msgid "Untracked"
 msgstr "Untracked"
 
-#: src/features/session-tags-editor.tsx:276
+#: src/features/session-tags-editor.tsx:278
 msgid "Update failed"
 msgstr "Update failed"
 
-#: src/features/session-tags-editor.tsx:276
+#: src/features/session-tags-editor.tsx:278
 msgid "Update pending"
 msgstr "Update pending"
 

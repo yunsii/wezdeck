@@ -22,7 +22,7 @@ import (
 type agentUpgrade struct {
 	Running   string `json:"running,omitempty"`
 	Installed string `json:"installed,omitempty"`
-	Reason    string `json:"reason"` // deleted | replaced | version
+	Reason    string `json:"reason"` // deleted | replaced | version | otel (agent_otel_missing.go)
 	Failed    string `json:"failed,omitempty"`
 }
 
@@ -236,6 +236,9 @@ func paneAgentUpgrade(sessionID string, pid int, family string) *agentUpgrade {
 			installed = claudeInstalled()
 		}
 		res = upgradeVerdict(family, p, mod, err, installed)
+		if res == nil {
+			res = paneOTelMissing(sessionID, family, p)
+		}
 	}
 	c.Lock()
 	c.at[key], c.result[key] = time.Now(), res

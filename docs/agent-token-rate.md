@@ -41,6 +41,16 @@ windows) fallback**. No network proxy or TLS interception is required.
      `agent otel injection` with `outcome=injected|skipped`,
      `reason=collector_down|disabled|endpoint_preset` and `waited_ms`.
      Re-run `scripts/dev/install-otel-collector.sh` to pick up unit changes.
+   - Agents started while the collector was down are caught up: when the
+     collector is up (fresh `status.json` heartbeat + port listening) and a
+     live Claude / Codex / Grok process lacks the launcher's
+     `OTEL_RESOURCE_ATTRIBUTES=…wezdeck.provider=…` marker (and has no
+     `WEZDECK_OTEL_ENABLED=0` or caller-owned endpoint), its card carries
+     `upgrade {reason: "otel"}` and the idle upgrade restart resumes it through
+     the launcher ([`agent_otel_missing.go`](../native/wezdeck-host/agent_otel_missing.go);
+     same idle gate and failure hold as a version upgrade; one such restart
+     per session per relay process; `WEZDECK_AGENT_OTEL_RESTART=0` disables).
+     Rows: `agent_upgrade outcome=detected|restarted reason=otel`.
 3. **Transcript fallback (Route A)**
    - [`native/wezdeck-host/turn_output.go`](../native/wezdeck-host/turn_output.go)
      computes per-LLM-step windows (excluding local tool execution time) from
@@ -53,6 +63,16 @@ windows) fallback**. No network proxy or TLS interception is required.
    - [`native/wezdeck-host/token_rate.go`](../native/wezdeck-host/token_rate.go)
      serves `token_rate` on the `session` RPC: OTel `status.json` first (1 s
      mtime/size cache), then `transcript.latestTranscriptRate()`.
+4. **Collector upgrades with releases**
+   - The collector runs the relay's `native/wezdeck-host/bin/wezdeck-host`.
+     After a successful deploy, `scripts/dev/wezdeck-release.sh` runs
+     `install-otel-collector.sh --refresh <relay version>`: it restarts
+     `wezdeck-otel.service` when its `/health` `version` lags, and warns
+     (always exit 0, never failing the release) when the unit still points at
+     another binary — re-run `install-otel-collector.sh` then. The outcome is
+     the release's `otel` line. Before 2026-12-02 nothing
+     restarted it, and the live unit still ran the pre-rename
+     `native/wezdeck-wsl/bin/wezdeck-wsl`.
 
 ## Provider Matrix (calibrated 2026-11-26)
 
@@ -74,6 +94,7 @@ EWMA and summary percentiles by default (`--all-samples` includes them).
 scripts/dev/install-otel-collector.sh
 scripts/dev/install-otel-collector.sh --check
 scripts/dev/install-otel-collector.sh --status
+scripts/dev/install-otel-collector.sh --refresh <ver> # restart if /health version != ver (release does this)
 
 # Diagnostic CLI report (Route B OTel + Route A Agy fallback)
 scripts/dev/token-rate-report.sh                  # last 7 days, by profile & model

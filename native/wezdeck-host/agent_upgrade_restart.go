@@ -119,6 +119,9 @@ func upgradeOneIdleSession(now time.Time, list func() ([]sessionCard, error), re
 			c.ID, c.Agent, c.Upgrade.Running, c.Upgrade.Installed, ms, clip(err.Error(), 200))
 		return
 	}
+	if c.Upgrade.Reason == "otel" {
+		markOTelRestart(c.ID)
+	}
 	relayLogf("agent_upgrade", "outcome=restarted session=%s family=%s running=%s installed=%s reason=%s ms=%d candidates=%d",
 		c.ID, c.Agent, c.Upgrade.Running, c.Upgrade.Installed, c.Upgrade.Reason, ms, len(candidates))
 }

@@ -322,7 +322,7 @@ msgstr "跨仓拆单提案已生成，等待你的审批。"
 msgid "A new conversation is starting in this agent"
 msgstr "正在当前 agent 中开始新对话"
 
-#: src/features/session-tags-editor.tsx:267
+#: src/features/session-tags-editor.tsx:269
 msgid "A newer agent is installed ({versions}); the session restarts on it once idle"
 msgstr "已安装更新版本的 Agent（{versions}），会话空闲后会自动重启到新版本"
 
@@ -5831,6 +5831,10 @@ msgstr "Agent 在问你（第 {number}/{total} 题）"
 msgid "The agent is waiting for your answer"
 msgstr "Agent 在等你回答"
 
+#: src/features/session-tags-editor.tsx:268
+msgid "The agent started without output-rate telemetry; the session restarts with it once idle"
+msgstr "Agent 启动时没接上输出速率采集，会话空闲后会自动重启补上"
+
 #: src/features/ticket-quick-manual.tsx:271
 msgid "The behaviour, error or data you actually observed"
 msgstr "实际观察到的行为、报错或数据"
@@ -6344,11 +6348,11 @@ msgctxt "git"
 msgid "Untracked"
 msgstr "未跟踪"
 
-#: src/features/session-tags-editor.tsx:276
+#: src/features/session-tags-editor.tsx:278
 msgid "Update failed"
 msgstr "升级失败"
 
-#: src/features/session-tags-editor.tsx:276
+#: src/features/session-tags-editor.tsx:278
 msgid "Update pending"
 msgstr "可升级"
 

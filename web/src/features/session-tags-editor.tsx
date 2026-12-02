@@ -264,7 +264,9 @@ function UpgradeTag({ upgrade }: { upgrade: AgentUpgrade }) {
       title={
         upgrade.failed
           ? t`Automatic update restart failed: ${failed}`
-          : t`A newer agent is installed (${versions}); the session restarts on it once idle`
+          : upgrade.reason === 'otel'
+            ? t`The agent started without output-rate telemetry; the session restarts with it once idle`
+            : t`A newer agent is installed (${versions}); the session restarts on it once idle`
       }
       className={cn(
         'shrink-0 rounded px-1.5 py-px text-meta leading-4',
