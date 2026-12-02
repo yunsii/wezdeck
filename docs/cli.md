@@ -31,7 +31,10 @@ flowchart LR
 ## Session Relay
 
 `wezdeck session relay <session-id>` selects a live original Agent pane when
-one exists. After a WSL restart it first runs the idempotent tmux snapshot
+one exists. A WezDeck session id (the Web row and URL, named after its first
+chat) first resolves to the chat its pane runs now, as Web `o` does, so a
+session past `/new` attaches its pane instead of relaying its first chat
+(`session_cli action=resolve`). After a WSL restart it first runs the idempotent tmux snapshot
 restore, so an already recovered conversation is attached as-is. If the
 original pane is gone, it validates the transcript and registered Git
 worktree, takes the shared worktree lock, and starts a fresh conversation via

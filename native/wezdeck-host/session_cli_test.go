@@ -81,6 +81,58 @@ func TestSessionCLIRelayAttachesLiveConversation(t *testing.T) {
 	}
 }
 
+// The Web copies the relay command with the WezDeck session id, which is
+// its first chat. After /new the pane runs a later chat: the relay must
+// attach it, as Web `o` does, instead of starting a second Agent from the
+// first chat's transcript.
+func TestSessionCLIRelayResolvesSessionToCurrentChat(t *testing.T) {
+	dir, socket, pane, attention := restartFixture(t)
+	t.Setenv("HOME", dir)
+	t.Setenv("WSL_DISTRO_NAME", "")
+	t.Setenv("WEZDECK_SESSION_CATALOG_FILE", filepath.Join(dir, "catalog.json"))
+	t.Setenv("WEZDECK_SESSION_RELAYS_FILE", filepath.Join(dir, "relays.json"))
+	t.Setenv("WEZDECK_SESSIONS_FILE", filepath.Join(dir, "sessions.json"))
+	repo := filepath.Join(dir, "repo")
+	catalogTestRepo(t, repo)
+	const first = "11111111-2222-4333-8444-555555555555"
+	const current = "66666666-7777-4888-9999-aaaaaaaaaaaa"
+	for _, id := range []string{first, current} {
+		path := filepath.Join(dir, ".claude", "projects", nonAlnum.ReplaceAllString(repo, "-"), id+".jsonl")
+		writeHistoryFixture(t, path, `{"type":"user","cwd":"`+repo+`","message":{"content":"继续任务"}}`+"\n")
+	}
+	if out, err := tmuxCmd(socket, "respawn-pane", "-k", "-t", pane, "-c", repo,
+		filepath.Join(dir, "pane-bin", "claude")+" 600").CombinedOutput(); err != nil {
+		t.Fatalf("move agent pane: %v: %s", err, out)
+	}
+	if err := tmuxCmd(socket, "set-option", "-p", "-t", pane, "@wezterm_pane_role", "agent-cli:claude").Run(); err != nil {
+		t.Fatal(err)
+	}
+	doc, _ := json.Marshal(map[string]any{"entries": map[string]any{current: map[string]any{
+		"session_id": current, "status": "done", "ts": 100, "tmux_socket": socket,
+		"tmux_session": "work", "tmux_pane": pane, "agent_name": "claude"}}})
+	if err := os.WriteFile(attention, doc, 0600); err != nil {
+		t.Fatal(err)
+	}
+	store, _ := json.Marshal(map[string]any{"version": sessionStoreVersion, "legacy_imported": true,
+		"sessions": map[string]any{first: map[string]any{"id": first, "worktree": repo,
+			"pane":  map[string]any{"socket": socket, "pane": pane},
+			"chats": []map[string]any{{"agent_id": first, "reason": "start"}, {"agent_id": current, "reason": "clear"}}}},
+		"by_agent": map[string]string{first: first, current: first}})
+	if err := os.WriteFile(filepath.Join(dir, "sessions.json"), store, 0600); err != nil {
+		t.Fatal(err)
+	}
+	gotSocket, gotPane, target, err := sessionCLIRelay(first)
+	if err != nil || gotSocket != socket || gotPane != pane || target != current {
+		t.Fatalf("session relay: socket=%q pane=%q target=%q err=%v", gotSocket, gotPane, target, err)
+	}
+	if _, err := os.Stat(sessionRelaysPath()); !os.IsNotExist(err) {
+		t.Fatalf("attaching the current chat created a relay record: %v", err)
+	}
+	if out, err := exec.Command("tmux", "-S", socket, "list-panes", "-a", "-F", "#{pane_id}").Output(); err != nil || strings.TrimSpace(string(out)) != pane {
+		t.Fatalf("attaching the current chat created another pane: %v: %q", err, out)
+	}
+}
+
 func TestSessionCLIRelayCreatesOneSuccessor(t *testing.T) {
 	if _, err := exec.LookPath("tmux"); err != nil {
 		t.Skip("tmux missing")

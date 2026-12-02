@@ -219,7 +219,25 @@ func sessionCLIRestoreSnapshot() error {
 	return nil
 }
 
+// sessionCLIChat: the Web row, its URL and the copied relay command name a
+// WezDeck session after its first chat; like Web `o` (resolveWDSessionArgs),
+// that stands for the chat its pane runs now. Without this, a session past
+// /new looked like a lost chat and the relay started a second Agent.
+func sessionCLIChat(id string) string {
+	s, _, err := readSessionStore(sessionStorePath())
+	if err != nil || s == nil {
+		return id
+	}
+	ws := s.Sessions[id]
+	if ws == nil || ws.current() == nil || ws.current().AgentID == id {
+		return id
+	}
+	relayLogf("session_cli", "action=resolve id=%s chat=%s", id, ws.current().AgentID)
+	return ws.current().AgentID
+}
+
 func sessionCLIRelay(id string) (string, string, string, error) {
+	id = sessionCLIChat(id)
 	entry, err := sessionCLIEntry(id)
 	if err != nil {
 		return "", "", "", err
