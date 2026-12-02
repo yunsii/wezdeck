@@ -55,6 +55,9 @@ func resourcePushLevels(data hostResourceStatus, now time.Time) map[string]strin
 		levels["system-disk"] = data.System.Level
 		levels["wsl-disk"] = data.WSL.Level
 	}
+	if data.Processes.SampledAt > 0 {
+		levels["wezdeck-process"] = data.Processes.Level
+	}
 	if data.Memory.SampledAt > 0 && now.Sub(time.UnixMilli(data.Memory.SampledAt)) < 90*time.Second {
 		levels["memory"] = data.Memory.Level
 		levels["cpu"] = data.Memory.LoadLevel
@@ -123,6 +126,9 @@ func resourcePushBody(source string, data hostResourceStatus) string {
 		return fmt.Sprintf("WSL 磁盘可用 %.1f GiB", float64(data.WSL.AvailBytes)/(1<<30))
 	case "memory":
 		return fmt.Sprintf("WSL 内存使用 %.0f%%，交换空间使用 %.0f%%", data.Memory.UsedPct, data.Memory.SwapPct)
+	case "wezdeck-process":
+		item, _ := worstWezdeckProcess(data.Processes)
+		return fmt.Sprintf("WezDeck %s 打开了 %d 个文件，占用内存 %d MiB", item.Role, item.FDs, item.RSSMiB)
 	default:
 		return fmt.Sprintf("WSL 负载 %.1f / %d 核，持续超过两分钟", data.Memory.Load1, data.Memory.CPUs)
 	}

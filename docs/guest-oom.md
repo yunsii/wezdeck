@@ -112,6 +112,15 @@ new process scan on each Web refresh. `sample_duration_ms` measures the probe
 portion of each recorder pass, before file writes. A stale recorder hides the
 process list.
 
+WezDeck's own long-running processes (relay, local entry, otel collector of
+this install's `bin/`) are sampled by the host itself on every
+`host.resources` read (`wezdeck_processes.go`): open files, resident memory and
+threads per role, `warn` at 1000 files or 512 MiB, `crit` at 4000 or 1024 MiB
+(healthy: 10–60 files, 40–60 MiB). The level rides the same path as disk and
+memory — a `resource_alert source=wezdeck-process` row on each change, the
+global banner, a push on `crit` — so a leak like the local entry's ~9000
+control-socket connections (2026-12-03) shows within one poll.
+
 The recorder keeps at most 240 numeric history rows in
 `/var/lib/wezterm-oom-guard/history.ndjson` (about two hours at the ordinary
 30-second cadence). It writes this WSL-local file only after publishing the

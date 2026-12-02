@@ -69,4 +69,37 @@ describe('global resource alerts', () => {
       value: 95,
     })
   })
+
+  it('raises the worst WezDeck process', () => {
+    const data = snapshot()
+    expect(resourceAlerts(data, now)).toEqual([])
+    const item = (role: string, fds: number, level: string) => ({
+      role,
+      pid: fds,
+      fds,
+      rss_mib: 44,
+      threads: 27,
+      level,
+    })
+    data.processes = {
+      sampled_at: now,
+      level: 'warn',
+      warn_fds: 1000,
+      crit_fds: 4000,
+      warn_rss_mib: 512,
+      crit_rss_mib: 1024,
+      items: [item('relay', 9, 'ok'), item('local', 1200, 'warn')],
+    }
+    expect(resourceAlerts(data, now)).toEqual([
+      {
+        source: 'wezdeck',
+        level: 'warn',
+        value: 1200,
+        role: 'local',
+        rssMiB: 44,
+      },
+    ])
+    data.processes.level = 'ok'
+    expect(resourceAlerts(data, now)).toEqual([])
+  })
 })

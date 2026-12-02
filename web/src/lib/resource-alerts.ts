@@ -1,3 +1,21 @@
+/** WezDeck's own long-running processes (wezdeck_processes.go) */
+export type WezdeckProcesses = {
+  sampled_at: number
+  level: string
+  warn_fds: number
+  crit_fds: number
+  warn_rss_mib: number
+  crit_rss_mib: number
+  items: Array<{
+    role: string
+    pid: number
+    fds: number
+    rss_mib: number
+    threads: number
+    level: string
+  }>
+}
+
 export type ResourceSnapshot = {
   sampled_at: number
   system: { level: string; avail_bytes: number }
@@ -13,13 +31,25 @@ export type ResourceSnapshot = {
     load_level: string
     cpus: number
   }
+  /** older hosts omit it */
+  processes?: WezdeckProcesses
 }
 
 export type ResourceAlert = {
-  source: 'system-disk' | 'wsl-disk' | 'memory' | 'swap' | 'cpu' | 'monitor'
+  source:
+    | 'system-disk'
+    | 'wsl-disk'
+    | 'memory'
+    | 'swap'
+    | 'cpu'
+    | 'wezdeck'
+    | 'monitor'
   level: 'warn' | 'crit' | 'unknown'
   value?: number
   cpus?: number
+  /** wezdeck: the worst process's role and memory (value = its open files) */
+  role?: string
+  rssMiB?: number
 }
 
 const diskFreshMs = 13 * 60_000
@@ -68,6 +98,23 @@ export function resourceAlerts(
       })
   } else if (data.memory?.sampled_at) {
     alerts.push({ source: 'monitor', level: 'unknown' })
+  }
+
+  // sampled with the snapshot itself: fresh whenever the snapshot is
+  const processes = data.processes
+  if (processes?.level === 'warn' || processes?.level === 'crit') {
+    const rankOf = (level: string) =>
+      level === 'crit' ? 2 : level === 'warn' ? 1 : 0
+    const worst = [...processes.items]
+      .sort((a, b) => rankOf(b.level) - rankOf(a.level) || b.fds - a.fds)
+      .at(0)
+    alerts.push({
+      source: 'wezdeck',
+      level: processes.level,
+      value: worst?.fds,
+      role: worst?.role,
+      rssMiB: worst?.rss_mib,
+    })
   }
 
   const rank = { crit: 2, warn: 1, unknown: 0 }

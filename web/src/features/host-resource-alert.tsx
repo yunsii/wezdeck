@@ -15,6 +15,7 @@ import { markOwnScroll } from './chat-jump-trace'
 import { useConsoleMode, useRemoteState } from './console-mode'
 import { useDeviceState } from './device-state'
 import { useResourceAlertPreview } from './resource-alert-preview'
+import { useWezdeckRole } from './wezdeck-processes'
 
 export function HostResourceAlert() {
   const { preview } = useResourceAlertPreview()
@@ -93,6 +94,7 @@ export function HostResourceNotice({
   preview?: boolean
 }) {
   const { t } = useLingui()
+  const roleName = useWezdeckRole()
   const alertText = (alert: ResourceAlert) => {
     const gib = ((alert.value ?? 0) / 1024 ** 3).toFixed(1)
     const pct = Math.round(alert.value ?? 0)
@@ -109,6 +111,12 @@ export function HostResourceNotice({
         return t`WSL swap pressure: ${pct}% used`
       case 'cpu':
         return t`WSL CPU load: ${load} / ${cpus}`
+      case 'wezdeck': {
+        const role = roleName(alert.role ?? '')
+        const files = alert.value ?? 0
+        const rss = alert.rssMiB ?? 0
+        return t`WezDeck ${role}: ${files} open files, ${rss} MiB`
+      }
       case 'monitor':
         return t`Resource monitor is stale`
     }

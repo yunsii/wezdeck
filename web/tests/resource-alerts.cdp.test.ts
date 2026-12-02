@@ -1,6 +1,7 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/host-resource-alert.tsx web/src/features/host-resources.tsx web/src/features/host-resource-queries.ts web/src/features/wsl-process-load.tsx web/src/features/wsl-resource-trend.tsx web/src/features/console-shell.tsx
 // covers: web/src/lib/resource-alerts.ts native/wezdeck-host/resource_push.go native/wezdeck-host/host_resources.go native/wezdeck-host/host_resource_history.go
+// covers: web/src/features/wezdeck-processes.tsx native/wezdeck-host/wezdeck_processes.go
 // covers: web/src/styles/deck.css web/src/features/disk-reclaim-control.tsx native/wezdeck-host/disk_reclaim.go
 import { chromium } from '@playwright/test'
 import type { BrowserContext, Page } from '@playwright/test'
@@ -127,6 +128,70 @@ async function assertUsedMeters(page: Page) {
   expect(await page.getByTestId('wsl-trend-value-cpu').innerText()).toBe(
     '84.2%',
   )
+}
+
+// nothing on the resources page sticks out past its scroller
+async function assertNoOverflow(page: Page) {
+  const overflow = await page.evaluate(() => {
+    const scroller = document.querySelector<HTMLElement>('.vt-page')!
+    const right = scroller.getBoundingClientRect().right
+    return {
+      width: scroller.clientWidth,
+      scrollWidth: scroller.scrollWidth,
+      elements: [...scroller.querySelectorAll<HTMLElement>('*')]
+        .filter((element) => element.getBoundingClientRect().right > right + 1)
+        .slice(0, 6)
+        .map((element) =>
+          `${element.tagName}.${element.className}`.slice(0, 100),
+        ),
+    }
+  })
+  expect(overflow.scrollWidth, JSON.stringify(overflow)).toBeLessThanOrEqual(
+    overflow.width,
+  )
+}
+
+function ownProcesses(now: number) {
+  const item = (role: string, pid: number, rss: number) => ({
+    role,
+    pid,
+    fds: 12,
+    rss_mib: rss,
+    threads: 27,
+    level: 'ok',
+  })
+  return {
+    sampled_at: now,
+    level: 'ok',
+    warn_fds: 1000,
+    crit_fds: 4000,
+    warn_rss_mib: 512,
+    crit_rss_mib: 1024,
+    items: [item('relay', 51, 55), item('local', 52, 44)],
+  }
+}
+
+// WezDeck's own process past its line (the local entry's socket leak,
+// 2026-12-03): the banner names it, the resources page marks it; back to
+// ok afterwards
+async function assertOwnProcessAlert(
+  page: Page,
+  processes: ReturnType<typeof ownProcesses>,
+) {
+  const local = processes.items[1]
+  processes.level = 'warn'
+  Object.assign(local, { fds: 1200, level: 'warn' })
+  await page.reload()
+  const alert = page.getByTestId('global-resource-alert')
+  await alert.waitFor()
+  expect(await alert.innerText()).toContain(
+    'WezDeck 本机入口：打开 1200 个文件，占用 44 MiB',
+  )
+  const own = page.getByTestId('wezdeck-processes')
+  expect(await own.getAttribute('data-level')).toBe('warn')
+  expect(await own.innerText()).toContain('1200 个文件')
+  processes.level = 'ok'
+  Object.assign(local, { fds: 12, level: 'ok' })
 }
 
 function resourceHistory(now: number) {
@@ -261,6 +326,7 @@ describe.runIf(stack)('Global host resource alert', () => {
         top_cpu: [{ pid: 42, cpu_pct: 125.3, comm: 'node' }],
         top_memory: [{ pid: 43, memory_pct: 8.7, comm: 'tsgo' }],
       },
+      processes: ownProcesses(now),
     }
     const history = resourceHistory(now)
     await routeResources(context, resource, history)
@@ -382,26 +448,7 @@ describe.runIf(stack)('Global host resource alert', () => {
         await page.screenshot({
           path: join(shots, 'resource-thresholds-mobile-bottom.png'),
         })
-      const overflow = await page.evaluate(() => {
-        const scroller = document.querySelector<HTMLElement>('.vt-page')!
-        const right = scroller.getBoundingClientRect().right
-        return {
-          width: scroller.clientWidth,
-          scrollWidth: scroller.scrollWidth,
-          elements: [...scroller.querySelectorAll<HTMLElement>('*')]
-            .filter(
-              (element) => element.getBoundingClientRect().right > right + 1,
-            )
-            .slice(0, 6)
-            .map((element) =>
-              `${element.tagName}.${element.className}`.slice(0, 100),
-            ),
-        }
-      })
-      expect(
-        overflow.scrollWidth,
-        JSON.stringify(overflow),
-      ).toBeLessThanOrEqual(overflow.width)
+      await assertNoOverflow(page)
 
       resource.memory.level = 'ok'
       resource.memory.load_level = 'ok'
@@ -418,6 +465,9 @@ describe.runIf(stack)('Global host resource alert', () => {
       await page.reload()
       await alert.waitFor()
       expect(await alert.innerText()).toContain('WSL 交换空间')
+
+      resource.memory.level = 'ok'
+      await assertOwnProcessAlert(page, resource.processes)
 
       resource.sampled_at = now - 14 * 60_000
       resource.memory.sampled_at = now - 91_000

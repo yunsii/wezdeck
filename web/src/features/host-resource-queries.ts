@@ -1,3 +1,4 @@
+import type { WezdeckProcesses } from '#/lib/resource-alerts'
 import { useQuery } from '@tanstack/react-query'
 
 import { hostRead } from '#/lib/runtime-client'
@@ -63,6 +64,8 @@ export type Resources = {
     top_memory?: Array<{ pid: number; memory_pct: number; comm: string }>
   }
   history?: ResourceHistorySample[]
+  /** older hosts omit it */
+  processes?: WezdeckProcesses
 }
 
 export type Candidate = {

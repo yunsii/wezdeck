@@ -6,6 +6,7 @@ import { Button } from '#/components/ui/button'
 import { SectionHeading } from '#/components/ui/section-heading'
 import { useHostResourceQueries } from './host-resource-queries'
 import type { Candidate, Resources, Volume } from './host-resource-queries'
+import { WezdeckProcesses } from './wezdeck-processes'
 import { WslProcessLoad } from './wsl-process-load'
 import { WslResourceTrend } from './wsl-resource-trend'
 
@@ -393,6 +394,7 @@ export function HostResources() {
       {memoryFresh && data?.memory ? (
         <WslProcessLoad sample={data.memory} />
       ) : null}
+      {data?.processes ? <WezdeckProcesses sample={data.processes} /> : null}
       {diskFresh && data ? <VhdxSummary resources={data} /> : null}
       {diskFresh && needsCleanup ? (
         <div className="grid gap-2">

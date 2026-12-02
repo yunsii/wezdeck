@@ -67,7 +67,8 @@ type hostResourceStatus struct {
 			Command   string  `json:"comm"`
 		} `json:"top_memory"`
 	} `json:"memory"`
-	History []resourceHistorySample `json:"history,omitempty"`
+	Processes wezdeckProcessStatus    `json:"processes"`
+	History   []resourceHistorySample `json:"history,omitempty"`
 }
 
 func resourceStateRoot() string {
@@ -118,6 +119,7 @@ func loadGuardThresholds() (float64, float64) {
 func readHostResources() hostResourceStatus {
 	var result hostResourceStatus
 	result.Memory.CPUs = runtime.NumCPU()
+	result.Processes = readWezdeckProcesses()
 	root := resourceStateRoot()
 	var disk struct {
 		Heartbeat    int64   `json:"heartbeat_at_ms"`
