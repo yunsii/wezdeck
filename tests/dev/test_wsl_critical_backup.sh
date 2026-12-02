@@ -29,6 +29,8 @@ echo changed >>"$R/file.txt"
 echo new >"$R/untracked.txt"
 echo SECRET=1 >"$R/.env.local"
 mkdir -p "$R/node_modules/x" && echo m >"$R/node_modules/x/i.js"
+# a repository without any commit
+git init -q "$H/code/empty" && echo draft >"$H/code/empty/draft.md"
 
 : >"$SANDBOX/shared.env"
 run() {
@@ -62,9 +64,20 @@ check "bundle brings back the unpushed commit" bash -c "git -C '$SANDBOX/restore
 g -C "$SANDBOX/restored" checkout -q "$(git -C "$SANDBOX/restored" for-each-ref --format='%(refname:short)' refs/remotes/backup | head -1)"
 g -C "$SANDBOX/restored" apply --binary "$(ls "$dir"/code/*.diff.patch)"
 check "changes patch re-applies" grep -q changed "$SANDBOX/restored/file.txt"
-tar -C "$SANDBOX/restored" -xzf "$(ls "$dir"/code/*untracked*)"
+tar -C "$SANDBOX/restored" -xzf "$dir/code/code_proj.untracked.tar.gz"
 check "untracked files come back" test -f "$SANDBOX/restored/untracked.txt"
 check "stash patch has the stashed line" grep -q '+stashed' "$(ls "$dir"/code/*stash0.patch)"
+check "a repository without commits keeps its files" bash -c "tar -tzf \"\$(ls '$dir'/code/*empty.untracked*)\" | grep -q draft.md"
 check "home config archived" bash -c "tar -tzf '$dir/home/config.tar.gz' | grep -q app/settings"
+
+# tar exits 1 when a file changes while it is read (a live session log);
+# the archive is still whole, so the backup must go on instead of dying.
+mkdir -p "$SANDBOX/bin"
+printf '#!/bin/sh\n/usr/bin/tar "$@" || exit $?\ncase " $* " in *" -cf "*) exit 1;; esac\n' >"$SANDBOX/bin/tar"
+chmod +x "$SANDBOX/bin/tar"
+sleep 1 # a new backup directory name
+PATH="$SANDBOX/bin:$PATH" run --apply >"$SANDBOX/apply2.out" 2>&1 || true
+check "a file changing during tar does not abort the backup" grep -q 'verify=ok' "$SANDBOX/apply2.out"
+check "and it says so" grep -q 'note: files changed' "$SANDBOX/apply2.out"
 
 exit "$fail"

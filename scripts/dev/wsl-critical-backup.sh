@@ -29,6 +29,7 @@
 #   scripts/dev/wsl-critical-backup.sh --list coco-oa
 # Docs: docs/host-disk.md#critical-backup
 set -euo pipefail
+trap 'rc=$?; ((rc == 141)) || echo "wsl-critical-backup: failed at line $LINENO" >&2' ERR # 141: reader closed the pipe
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
@@ -109,7 +110,16 @@ row() { # row <item> <kind> <bytes> [file]
 }
 # tar a NUL-separated list of paths relative to <dir> into <file>
 pack() { # pack <dir> <file>  (paths on stdin)
+  local s
+  set +e
   tar -C "$1" --null -T - -cf - 2>/dev/null | "${COMPRESS[@]}" >"$2"
+  s=("${PIPESTATUS[@]}")
+  set -e
+  ((s[1] == 0)) || return 1
+  # GNU tar exits 1 when a file changed while it was read (a live session
+  # log, say): the archive is complete, with that file as it was read.
+  ((s[0] == 1)) && echo "  note: files changed while packing ${2##*/}; kept as read" >&2
+  ((s[0] <= 1))
 }
 size_of() { # size_of <dir>  (NUL paths on stdin) -> bytes
   (cd "$1" && du -scb --files0-from=- 2>/dev/null | tail -1 | cut -f1) || echo 0
@@ -164,7 +174,8 @@ backup_checkout() {
     done
   fi
 
-  if ! git -C "$w" diff --quiet HEAD 2>/dev/null; then
+  # A repository with no commit yet has only untracked files (packed below).
+  if [[ -n "$CUR_HEAD" ]] && ! git -C "$w" diff --quiet HEAD 2>/dev/null; then
     if ((APPLY)); then
       git -C "$w" diff --binary HEAD >"$f.diff.patch"
       row "$w" changes "$(stat -c %s "$f.diff.patch")" "$f.diff.patch"
