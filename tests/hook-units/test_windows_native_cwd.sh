@@ -23,6 +23,6 @@ cd "$TEST_ROOT/guest"
 [[ "$(windows_run_powershell_command_utf8 'Write-Output probe')" == interop-ok ]]
 windows_runtime_detect_paths
 [[ "$PWD" == "$TEST_ROOT/guest" ]]
-[[ "$(rg -c "^powershell:$TEST_ROOT/windows$" "$WINDOWS_CWD_PROBE")" == 1 ]]
-[[ "$(rg -c "^cmd:$TEST_ROOT/windows$" "$WINDOWS_CWD_PROBE")" == 2 ]]
+[[ "$(grep -cxF "powershell:$TEST_ROOT/windows" "$WINDOWS_CWD_PROBE")" == 1 ]]
+[[ "$(grep -cxF "cmd:$TEST_ROOT/windows" "$WINDOWS_CWD_PROBE")" == 2 ]]
 printf 'PASS windows-native-cwd\n'

@@ -21,7 +21,7 @@ if env -i HOME="$HOME_DIR" NVM_DIR="$NVM_DIR" CLAUDE_TEST_LOG="$LOG" \
   exit 1
 fi
 [[ ! -e "$LOG" ]]
-rg -q 'profile claude is disabled' "$TEST_ROOT/blocked.out"
+grep -qF 'profile claude is disabled' "$TEST_ROOT/blocked.out"
 
 env -i HOME="$HOME_DIR" NVM_DIR="$NVM_DIR" CLAUDE_TEST_LOG="$LOG" \
   PATH=/usr/bin:/bin WEZTERM_NO_LOADING_BANNER=1 WEZDECK_DEBUG_UNAVAILABLE_AGENT=1 \
