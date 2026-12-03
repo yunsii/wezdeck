@@ -26,6 +26,8 @@ to external consumers, not to the habit report or Web console.
 One line per topic: the trigger words, then the doc. Details live in the doc.
 
 - Setup, prerequisites, machine-local config → [`docs/setup.md`](docs/setup.md);
+  Linux / macOS support, `compat-check.sh`, launchd, `scripts/runtime/compat/` →
+  [`#platform-support`](docs/setup.md#platform-support);
   env loading / secrets (`~/.config/shell-env.d/`, `runtime_env_load_managed`,
   `shared.env`) → [`docs/setup.md#env-loading-model`](docs/setup.md#env-loading-model).
 - Human-only script handoff (`wd-run` / `x`, propose → ready → wait, no

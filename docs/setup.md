@@ -32,7 +32,7 @@ Check it with `scripts/dev/install-habit-snapshot.sh --check` and
 `journalctl --user -u wezdeck-habit-snapshot.service`.
 
 - `hybrid-wsl` uses Windows Runtime and WSL/tmux. Install Windows Terminal for its selected client; the WezTerm nightly build and WSL domain in `wezterm-x/local/constants.lua` are only needed for the optional WezTerm client or full GUI mode. The WezTerm config itself only supplies window layout and theme.
-- `posix-local` runs directly on Linux or macOS without a WSL domain.
+- `posix-local` runs directly on Linux or macOS without a WSL domain. How far each OS is verified: [Platform support](#platform-support).
 - `tmux 3.7+` must be available in the runtime environment that will host managed project tabs (DEC mode 2026 / sync needs 3.6+; copy-mode auto-refresh needs 3.7 `refresh-from-pane`). **If the OS/package-manager `tmux` already meets ≥ 3.7, use it — do not compile a user copy.** Only when the distro package is too old (e.g. Ubuntu 24.04 apt 3.4) install a user-prefix build to `~/.local/bin/tmux` and put that dir first on PATH. Cross-OS decision tree, package options, and fallback script: [`tmux-install.md`](./tmux-install.md). Why the floor: [`ime-flicker-and-sync-output.md`](./ime-flicker-and-sync-output.md).
 - **Vim 9.2+ (optional, recommended if you edit in terminal Vim).** `'termsync'` (DEC 2026 synchronized redraw) exists only on 9.2+. Ubuntu 24.04 apt stays on 9.1 — `apt upgrade` cannot get it. Prefer a user-prefix build to `~/.local/bin/vim` (same PATH pattern as the tmux fallback). Merge [`wezterm-x/local.example/vimrc.recommended`](../wezterm-x/local.example/vimrc.recommended) into `~/.vim/vimrc` for `lastline` / `smoothscroll` / tmux DECRPM inject. Scroll/`@`-line / `Shift+drag` behavior: [`tmux-ui.md#vim-in-tmux`](./tmux-ui.md#vim-in-tmux). Details: [Vim 9.2 (optional)](#vim-92-optional).
 - **Claude Code fullscreen + wheel speed + reply language (machine-local `~/.claude/settings.json`).** Standing values: `"tui": "fullscreen"`, `"language": "简体中文"`, and `"env": { "CLAUDE_CODE_SCROLL_SPEED": "5" }`. `language` is Claude-specific (system-prompt pin); profile `[preferences-06]` alone does not stop mid-session English drift after English tool output / compact. **Trial guard:** `scripts/claude-hooks/reply-language-guard.py` on `Stop` / `PostToolUse` (appended beside attention hooks) binds enforcement to that `language`, and writes NDJSON under `~/.local/state/reply-language-guard/` (`--report` / `REPLY_LANGUAGE_GUARD_MODE=collect`). Wheel `5` matches this host’s tmux `Wheel* -N 5` / Grok `scroll_lines = 5`. Tune live with `/scroll-speed`; leave `wheelScrollAccelerationEnabled` on for fast-spin boost. Not synced by `wezdeck-runtime-ops`. Operator + next-session commit scope: [`tmux-ui.md#reply-language-guard-trial`](./tmux-ui.md#reply-language-guard-trial). Open follow-ups: [`diagnostics.md#open-questions`](./diagnostics.md#open-questions) §23.
@@ -54,6 +54,52 @@ Check it with `scripts/dev/install-habit-snapshot.sh --check` and
 - `python3` is required to read repository agent defaults from `~/.config/wezdeck/repo-agents.json` on terminal launch.
 - Repo-local helper wrappers such as `scripts/runtime/agent-clipboard.sh` require `hybrid-wsl`, `cmd.exe`, `powershell.exe`, `wslpath`, and a synced Windows helper runtime.
 - In `hybrid-wsl` mode, `wezterm.exe` runs on Windows and its Lua cannot resolve WSL-native paths like `/home/yuns/...`, so `wezdeck-runtime-ops` mirrors `config/worktree-task.env` into the runtime dir as `repo-worktree-task.env` (Windows-readable NTFS path) on every sync. Skipping a sync after editing `config/worktree-task.env` will leave wezterm.exe on the previous snapshot. Full pickup chain and the `<base>-resume` / `<base>_resume` naming asymmetry: see [`workspaces.md#behavior`](./workspaces.md#behavior).
+
+## Platform support
+
+WSL (`hybrid-wsl`) is the only platform in daily use. Linux and macOS are
+covered by an automated gate, not by daily use on real hardware:
+`scripts/dev/compat-check.sh` runs in the `compat` workflow on
+`ubuntu-latest` and `macos-latest` (vet, portable Go tests, linux/darwin
+cross builds, `bash -n` on every script, the core hook suites, and
+`plutil -lint` on the LaunchAgents). On Linux it also reruns the core suites
+inside `scripts/dev/bsd-userland-sandbox.sh`, a PATH without util-linux and
+with macOS-style `date`, so the macOS fallbacks regress on every run. Run it
+locally before claiming a platform works.
+
+| | Status |
+|---|---|
+| WSL 2 | Daily driver. |
+| Linux | Core path CI-verified. Same scripts as WSL minus the Windows Runtime; systemd user units. |
+| macOS | Core path CI-verified, never run on a real Mac. Gaps below. |
+
+macOS specifics:
+
+- **bash ≥ 4 first on PATH** (`brew install bash tmux jq`). `/bin/bash` is
+  3.2; runtime scripts use bash 4 features.
+- **No util-linux needed.** `scripts/runtime/posix-compat-lib.sh` (loaded by
+  `wsl-runtime-paths-lib.sh`) appends `scripts/runtime/compat/` to the end of
+  PATH: perl `flock` / `setsid`, `shasum`-backed `sha1sum` / `sha256sum`; a
+  real tool on PATH always wins. It also stands in for `date +%3N` (macOS
+  `date` drops the width) and provides `proc_cmdline` / `proc_children` /
+  `new_uuid` for scripts that used to read `/proc`.
+- **Services:** `scripts/dev/install-launchd.sh` installs `com.wezdeck.local`,
+  `.otel`, `.relay` (after `install-remote-relay.sh --tokens`) and `.habit`
+  LaunchAgents; logs go to
+  `~/.local/state/wezterm-runtime/logs/launchd-<service>.log`. The systemd
+  installers exit with a pointer to it on macOS.
+- **wezdeck-host** builds for the host OS (`native/wezdeck-host/build.sh`);
+  `internal/proc` reads the process table through `ps` / `lsof`.
+
+Known gaps on macOS:
+
+- Relay runs a single slot: no A/B zero-downtime handoff on release.
+- No launchd job for tmux session persistence
+  (`install-tmux-session-persist.sh` is systemd-only).
+- Host diagnostics that read `/proc` (agent binary upgrade detection, OTel
+  missing-agent check, wezdeck process list) report nothing.
+- Main-package Go tests and the WSL / browser / lua-plugin hook suites
+  assume this dev machine and are not part of the gate on either OS.
 
 ## Local Setup
 

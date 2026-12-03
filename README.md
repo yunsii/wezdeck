@@ -122,8 +122,10 @@ Full architecture, ownership boundaries, and the WSL ⇄ Windows channels: [`doc
 | **jq** | recommended | Agent-attention writer & focus path; missing → degraded labels |
 | **go ≥ 1.21** | optional | For maintainers building the WSL relay locally |
 | **python3** | required for Windows Terminal theme | Also used by habit and timeline projectors |
+| **bash** | ≥ 4 | macOS `/bin/bash` is 3.2: `brew install bash` and put it first on PATH |
+| **flock / setsid** | util-linux on Linux | macOS needs nothing: perl fallbacks ship in `scripts/runtime/compat/` |
 
-Supported runtime modes: `hybrid-wsl` (Windows Runtime + WSL/tmux, with WezTerm or Windows Terminal on demand) and `posix-local` (Linux / macOS local terminal).
+Supported runtime modes: `hybrid-wsl` (Windows Runtime + WSL/tmux, with WezTerm or Windows Terminal on demand) and `posix-local` (Linux / macOS local terminal). WSL is the daily driver; Linux and macOS core paths are verified by the `compat` CI workflow, not by daily use, and macOS has known gaps — see [Platform support](docs/setup.md#platform-support).
 
 ## 🚀 Quick Start
 

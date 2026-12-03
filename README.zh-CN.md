@@ -119,8 +119,10 @@ Agent hooks ── attention.json ── 网页状态与通知
 | **jq** | 推荐 | Agent-attention 写入与焦点路径；缺失则标签降级 |
 | **go ≥ 1.21** | 可选 | 供本地构建 WSL relay 的维护者使用 |
 | **python3** | Windows Terminal 主题必需 | 也用于 Habit 与 timeline 投影器 |
+| **bash** | ≥ 4 | macOS 的 `/bin/bash` 是 3.2：`brew install bash` 并放到 PATH 最前 |
+| **flock / setsid** | Linux 用 util-linux | macOS 无需安装：`scripts/runtime/compat/` 自带 perl 兜底 |
 
-支持的运行时模式：`hybrid-wsl`（Windows Runtime + WSL/tmux，WezTerm 或 Windows Terminal 按需打开）与 `posix-local`（Linux / macOS 本地终端）。
+支持的运行时模式：`hybrid-wsl`（Windows Runtime + WSL/tmux，WezTerm 或 Windows Terminal 按需打开）与 `posix-local`（Linux / macOS 本地终端）。日常使用的只有 WSL；Linux 与 macOS 的核心链路由 `compat` CI 验证，没有在真机上日常使用，macOS 还有已知缺口——见 [Platform support](docs/setup.md#platform-support)。
 
 ## 🚀 快速开始
 
