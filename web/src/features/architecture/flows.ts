@@ -192,7 +192,7 @@ export const sendMessage: Diagram = {
     {
       id: 'sign',
       lane: 'device',
-      row: 1,
+      row: 2,
       title: { zh: '设备签名', en: 'Device signature' },
       sub: { zh: '远程网页端', en: 'Remote web console' },
       body: {
@@ -207,7 +207,7 @@ export const sendMessage: Diagram = {
     {
       id: 'local',
       lane: 'entry',
-      row: 2,
+      row: 1,
       title: { zh: '本机写入', en: 'Local write' },
       sub: {
         zh: '本机浏览器，无需配对',
@@ -225,7 +225,7 @@ export const sendMessage: Diagram = {
     {
       id: 'verify',
       lane: 'wsl',
-      row: 1,
+      row: 2,
       title: { zh: '验签', en: 'Verify' },
       sub: {
         zh: '已批准的设备 + 时间戳 + nonce',
@@ -243,7 +243,7 @@ export const sendMessage: Diagram = {
     {
       id: 'guards',
       lane: 'wsl',
-      row: 2,
+      row: 3,
       title: { zh: '同一组保护', en: 'The same guards' },
       sub: {
         zh: '一个写者、终端有人就等',
@@ -261,7 +261,7 @@ export const sendMessage: Diagram = {
     {
       id: 'paste',
       lane: 'wsl',
-      row: 3,
+      row: 4,
       title: { zh: '粘贴进 TUI', en: 'Paste into the TUI' },
       sub: { zh: 'tmux paste-buffer + Enter', en: 'tmux paste-buffer + Enter' },
       body: {
@@ -272,7 +272,7 @@ export const sendMessage: Diagram = {
     {
       id: 'agent',
       lane: 'wsl',
-      row: 4,
+      row: 5,
       title: { zh: 'Agent 接着干', en: 'The agent goes on' },
       sub: { zh: '运行中也能发', en: 'Works mid-turn too' },
       body: {
@@ -283,7 +283,7 @@ export const sendMessage: Diagram = {
     {
       id: 'see',
       lane: 'device',
-      row: 5,
+      row: 6,
       title: { zh: '看到结果', en: 'See the reply' },
       sub: { zh: '下一次增量轮询带回', en: 'The next incremental poll' },
       body: {

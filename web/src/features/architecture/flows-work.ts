@@ -171,26 +171,6 @@ export const waitingSignal: Diagram = {
       },
     },
     {
-      id: 'list',
-      lane: 'wsl',
-      title: { zh: '会话列表', en: 'Session list' },
-      sub: { zh: '等你的排最前', en: 'Waiting ones first' },
-      body: {
-        zh: 'relay（远程网页端）和本机入口（本机网页端）读同一份状态，会话列表把等你的会话放在最上面。',
-        en: 'The relay (remote consoles) and the local entry (the host browser) read the same record; the session list puts sessions that wait on you first.',
-      },
-    },
-    {
-      id: 'webseen',
-      lane: 'device',
-      title: { zh: '网页端看到', en: 'Seen in the web console' },
-      sub: { zh: '会话标签计数', en: 'A count on the Sessions tab' },
-      body: {
-        zh: '会话标签上出现计数，打开就是那条会话；可以直接回答选项或按键。',
-        en: 'The Sessions tab shows a count; open it and answer the options or keys right there.',
-      },
-    },
-    {
       id: 'push',
       lane: 'cloud',
       title: { zh: '发推送', en: 'Send a push' },
@@ -221,17 +201,32 @@ export const waitingSignal: Diagram = {
         en: 'public/sw.js (push, setAppBadge, notificationclick); see docs/web-pwa.md#web-push-sessions-tickets-host-health.',
       },
     },
+    {
+      id: 'list',
+      lane: 'wsl',
+      title: { zh: '会话列表', en: 'Session list' },
+      sub: { zh: '等你的排最前', en: 'Waiting ones first' },
+      body: {
+        zh: 'relay（远程网页端）和本机入口（本机网页端）读同一份状态，会话列表把等你的会话放在最上面。',
+        en: 'The relay (remote consoles) and the local entry (the host browser) read the same record; the session list puts sessions that wait on you first.',
+      },
+    },
+    {
+      id: 'webseen',
+      lane: 'device',
+      title: { zh: '网页端看到', en: 'Seen in the web console' },
+      sub: { zh: '会话标签计数', en: 'A count on the Sessions tab' },
+      body: {
+        zh: '会话标签上出现计数，打开就是那条会话；可以直接回答选项或按键。',
+        en: 'The Sessions tab shows a count; open it and answer the options or keys right there.',
+      },
+    },
   ],
   links: [
     { from: 'hook', to: 'state' },
     { from: 'state', to: 'list', kind: 'data' },
     { from: 'list', to: 'webseen' },
-    {
-      from: 'state',
-      to: 'push',
-      kind: 'trigger',
-      label: { zh: '状态变化', en: 'on change' },
-    },
+    { from: 'state', to: 'push', kind: 'trigger' },
     { from: 'push', to: 'notify' },
   ],
 }

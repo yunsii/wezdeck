@@ -50,7 +50,7 @@ export const securityDiagram: Diagram = {
     {
       id: 'hostpage',
       lane: 'device',
-      row: 3,
+      row: 4,
       title: { zh: '本机控制台', en: 'Console on the host' },
       sub: {
         zh: '正式站点，直连本机入口',
@@ -94,7 +94,7 @@ export const securityDiagram: Diagram = {
     {
       id: 'runtime',
       lane: 'windows',
-      row: 4,
+      row: 3,
       title: {
         zh: 'Runtime 只服务本机入口',
         en: 'The Runtime serves the entry only',
@@ -148,7 +148,7 @@ export const securityDiagram: Diagram = {
     {
       id: 'loopback',
       lane: 'wsl',
-      row: 3,
+      row: 4,
       title: { zh: '本机入口门禁', en: 'Local entry gate' },
       sub: {
         zh: '只听回环，校验 Host 与来源',
@@ -166,7 +166,7 @@ export const securityDiagram: Diagram = {
     {
       id: 'writeorigin',
       lane: 'wsl',
-      row: 4,
+      row: 3,
       title: { zh: '本机写入', en: 'Local writes' },
       sub: {
         zh: '只认正式站点，开发环境只读',
