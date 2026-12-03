@@ -36,6 +36,7 @@ import {
 } from './console-interactions-samples'
 import { agySections } from './console-interactions-agy'
 import { chromeSections } from './console-interactions-chrome'
+import { uxSections } from './console-interactions-ux'
 
 export type Text = { zh: string; en: string }
 
@@ -53,11 +54,12 @@ const rank = (tags: ReadonlyArray<Tag>) =>
 export const GROUPS: Array<{ id: Section['group']; title: Text }> = [
   { id: 'prompt', title: { zh: '等待你处理的', en: 'Waiting on you' } },
   { id: 'stream', title: { zh: '对话里显示的', en: 'In the conversation' } },
+  { id: 'kit', title: { zh: '界面规范', en: 'Interface patterns' } },
 ]
 
 export type Section = {
   id: string
-  group: 'prompt' | 'stream'
+  group: 'prompt' | 'stream' | 'kit'
   tags: ReadonlyArray<Tag>
   title: Text
   source: Text
@@ -78,6 +80,7 @@ export function buildSections(
     })),
     ...agySections(keyFor),
     ...chromeSections().map((s) => ({ ...s, group: 'stream' as const })),
+    ...uxSections().map((s) => ({ ...s, group: 'kit' as const })),
     {
       id: 'resource-alert',
       tags: ['common'],

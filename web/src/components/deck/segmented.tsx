@@ -1,3 +1,4 @@
+import { CountBadge } from '#/components/ui/count-badge'
 import { SlideIndicator } from '#/lib/slide-indicator'
 import { cn } from '#/lib/utils'
 
@@ -5,7 +6,10 @@ import { cn } from '#/lib/utils'
  * Phone-first segmented control (iOS-style track + thumb): one tap, the
  * whole width, 44 px tall on touch. Used for filters and settings instead of
  * popover menus. The thumb slides to the chosen segment (SlideIndicator,
- * docs/web-motion.md); the labels stay put.
+ * docs/web-motion.md); the labels stay put. A count is a corner badge
+ * (docs/web-ux.md §5): every counted label reserves the same small room
+ * after its text, so a count changing, appearing or leaving never moves a
+ * label or the thumb.
  */
 export function Segmented<TValue extends string>({
   label,
@@ -17,11 +21,13 @@ export function Segmented<TValue extends string>({
 }: {
   label: string
   value: TValue
-  /** count: a number shown beside the label, smaller (filters) */
+  /** count: a corner badge on the label (filters); countTone: `action`
+   * when the count asks for something (等你), else a neutral total */
   options: Array<{
     value: TValue
     label: React.ReactNode
     count?: number
+    countTone?: 'action' | 'neutral'
     disabled?: boolean
     title?: string
     ariaLabel?: string
@@ -31,7 +37,6 @@ export function Segmented<TValue extends string>({
   /** four segments beside a button on a 320 px phone */
   dense?: boolean
 }) {
-  const counted = options.some((option) => option.count !== undefined)
   return (
     <div
       role="radiogroup"
@@ -62,22 +67,25 @@ export function Segmented<TValue extends string>({
             className={cn(
               // never wrap: 「运行中 3」 broke in two on a 320 px phone
               'relative min-h-10 min-w-0 truncate rounded-control whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-brand-running md:min-h-8 md:text-caption',
-              // filters with counts size by their text (「已结束 80」 is wider
-              // than 「等你 3」); equal thirds would cut the long one
-              counted ? 'flex-auto' : 'flex-1',
+              'flex-1',
               dense ? 'px-1 text-caption' : 'px-2 text-body',
               active ? 'font-semibold text-brand-text' : 'text-brand-muted',
               option.disabled && 'cursor-not-allowed opacity-40',
             )}
           >
-            <span className="relative block truncate">
-              {option.label}
-              {option.count !== undefined ? (
-                <span className="ml-1 text-[0.85em] tabular-nums opacity-70">
-                  {option.count}
-                </span>
-              ) : null}
-            </span>
+            {option.count !== undefined ? (
+              <span className="relative inline-flex max-w-full pr-3 align-middle">
+                <span className="truncate">{option.label}</span>
+                <CountBadge
+                  n={option.count}
+                  tone={option.countTone ?? 'neutral'}
+                  corner
+                  className="left-[calc(100%-0.75rem)] ml-0.5"
+                />
+              </span>
+            ) : (
+              <span className="relative block truncate">{option.label}</span>
+            )}
           </button>
         )
       })}

@@ -140,6 +140,13 @@ html:active-view-transition .toast-layer {
 ::view-transition-new(toasts) {
   animation: none;
 }
+/* Switch (components/ui/switch.tsx): the thumb glides across, decelerating
+   (docs/web-ux.md §9); reduced motion jumps. */
+@media (prefers-reduced-motion: no-preference) {
+  .switch-thumb {
+    transition: translate var(--motion-medium) var(--ease-enter);
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   /* same-depth hop (one session to another): fade through */
   ::view-transition-old(page),

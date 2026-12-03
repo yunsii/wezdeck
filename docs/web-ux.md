@@ -63,9 +63,10 @@ Kinds by role, not by page:
 | Segmented filter | one sliding thumb (§5) |
 
 The selected row owns its colours: title and time `--on-row-selected`,
-secondary text the same at reduced opacity, status dots keep their fill with
-a 2 px ring of the row fill (Telegram's online dot), the unread badge
-inverts (light fill, selection-coloured number). The fill is
+secondary text `--on-row-selected-muted`, status marks (● ▲ ✓ ✕) keep
+their shape in the row's ink (the waiting ink on the light fill measured
+under 2:1), avatar status dots keep their fill with a 2 px ring of
+`--row-fill` (Telegram's online dot), count badges keep their fill. The fill is
 `--row-selected` — **not** the running blue, so a running session's marks
 stay readable on it; tuned with the `theme-colors` diagnostics step, held to
 4.5:1 by `theme-contrast.unit.test.ts` like every selected surface. Hover and
@@ -170,7 +171,7 @@ Tokens and rules are [`web-motion.md`](web-motion.md). What moves:
 | Step | Scope | Status |
 |---|---|---|
 | P0 | this spec | done 2026-12-03 |
-| P1 | components: `ListHeader`, `SearchField`, `PrimaryAction`, `DetailHeader`, `SettingRow` + `Switch`, `CountBadge`, one `Segmented`, `--row-selected`; a 交互调试 page showing them | |
+| P1 | components: `ListHeader` / `SearchField` / `SearchTrigger` / `HeaderIconButton` / `PrimaryAction` (`components/deck/list-header.tsx`), `DetailHeader`, `SettingRow` + `Switch`, `CountBadge`; `Segmented` counts as corner badges; `.list-row[data-selected]` + `--row-selected`; 交互调试 › 界面规范 › 界面规范组件 | done 2026-12-03 |
 | P2 | pages: 会话 list, 工单 list, 主机 quick controls, ticket detail cards, 我的 / 主机 / 交互调试 lists | |
 | P3 | cache tiers and skeletons; `Loading…` ratchet | |
 | P4 | motion pass, checked with `web-frame-probe.sh` | |

@@ -1238,6 +1238,7 @@ msgstr "Claude wants to leave plan mode and start on this plan"
 msgid "Clear input"
 msgstr "Clear input"
 
+#: src/components/deck/list-header.tsx:109
 #: src/features/console-diagnostics.tsx:143
 #: src/features/repo-links.tsx:306
 #: src/features/ticket-search.tsx:42

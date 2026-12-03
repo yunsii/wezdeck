@@ -36,6 +36,12 @@
   --segment-thumb: #ffffff;
   --bar-bg: rgba(255, 255, 255, 0.92);
   --list-row-accent: var(--brand-running);
+  /* the open row of a split list, Telegram solid (docs/web-ux.md §3): its
+     own fill, not the running blue, so a running row's marks stay legible */
+  --row-selected: #4653c7;
+  --on-row-selected: #ffffff;
+  --on-row-selected-muted: #dfe2f6;
+  --count-neutral-bg: color-mix(in srgb, var(--brand-muted) 16%, transparent);
   --message-user-bg: var(--brand-text);
   --message-user-text: var(--brand-deck);
   --message-user-edge: transparent;
@@ -105,6 +111,9 @@ html[data-theme='dark'] [data-deck] {
   --on-error: #06121b;
   --segment-track: #232933;
   --segment-thumb: #3a4250;
+  --row-selected: #2f5079;
+  --on-row-selected: #f1f3f6;
+  --on-row-selected-muted: #c9d3e1;
   --bar-bg: rgba(30, 35, 44, 0.92);
   --message-user-bg: #363747;
   --message-user-text: #ebecf7;
@@ -267,6 +276,39 @@ html[data-theme='dark'] .list-row:active {
 }
 .list-row.row-selected::before {
   background-color: var(--list-row-accent);
+}
+
+/* The open row, Telegram solid (docs/web-ux.md §3): the whole row in
+   --row-selected, its text in --on-row-selected (secondary text the muted
+   one), hover and press keeping the fill; dots ring themselves in
+   --row-fill. Rows opt in with data-selected (pages move over from the
+   tinted row-selected bar one by one). */
+.list-row {
+  --row-fill: var(--brand-surface);
+}
+html[data-theme] .list-row[data-selected],
+html[data-theme] .list-row[data-selected]:hover,
+html[data-theme] .list-row[data-selected]:active {
+  --row-fill: var(--row-selected);
+  background-color: var(--row-selected);
+  color: var(--on-row-selected);
+}
+.list-row[data-selected] .text-brand-text {
+  color: var(--on-row-selected);
+}
+.list-row[data-selected] :is(.text-brand-muted, .text-brand-label) {
+  color: var(--on-row-selected-muted);
+}
+/* status marks keep their shape (● ▲ ✓ ✕) and take the row's ink: the
+   waiting ink on the light fill measured under 2:1 (2026-12-03) */
+.list-row[data-selected]
+  :is(
+    .text-status-running,
+    .text-status-waiting,
+    .text-status-done,
+    .text-status-error
+  ) {
+  color: var(--on-row-selected);
 }
 
 /* Telegram-style inset hairlines for the flat ticket / diagnostics rail and

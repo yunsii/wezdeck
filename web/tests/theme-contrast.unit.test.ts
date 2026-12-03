@@ -112,6 +112,18 @@ describe('theme contrast', () => {
       }
     })
 
+    it(`keeps text readable on the ${name} solid selected row`, () => {
+      // docs/web-ux.md §3: the open row is --row-selected, its text the
+      // on-row-selected pair
+      const fill = hex(theme, '--row-selected')
+      for (const token of ['--on-row-selected', '--on-row-selected-muted']) {
+        expect(
+          contrast(hex(theme, token), fill),
+          `${token} on --row-selected`,
+        ).toBeGreaterThanOrEqual(4.5)
+      }
+    })
+
     for (const status of statuses) {
       it(`keeps ${status} ink readable on ${name} surfaces`, () => {
         const ink = hex(theme, `--status-${status}-ink`)
