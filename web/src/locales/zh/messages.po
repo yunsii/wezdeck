@@ -1002,8 +1002,12 @@ msgid "Browser push service (FCM/GMS) is unreachable on this device."
 msgstr "当前设备无法连接浏览器推送服务（FCM/GMS）。"
 
 #: src/features/me-devices.tsx:92
-msgid "Browsers and scripts that used the local Runtime since it started. They read and write without a device key, so there is nothing to approve here."
-msgstr "本次 Runtime 启动以来访问过它的浏览器和脚本。它们读写都不需要设备密钥，这里没有需要批准的。"
+msgid "Browsers and scripts that used the local entry since it started. They read and write without a device key, so there is nothing to approve here."
+msgstr "本机入口本次启动以来访问过它的浏览器和脚本。它们读写都不需要设备密钥，这里没有需要批准的。"
+
+#: src/features/me-devices.tsx:92
+#~ msgid "Browsers and scripts that used the local Runtime since it started. They read and write without a device key, so there is nothing to approve here."
+#~ msgstr "本次 Runtime 启动以来访问过它的浏览器和脚本。它们读写都不需要设备密钥，这里没有需要批准的。"
 
 #: src/features/session-skills.tsx:51
 msgid "Built in"
@@ -2035,6 +2039,10 @@ msgstr "设备授权"
 msgid "Diagnostics"
 msgstr "诊断"
 
+#: src/features/console-diagnostics.tsx:115
+msgid "Diagnostics are unavailable while the local entry is offline."
+msgstr "本机入口离线时无法获取诊断数据。"
+
 #: src/features/mermaid-block.tsx:166
 msgid "Diagram"
 msgstr "图表"
@@ -2206,8 +2214,12 @@ msgid "Enabled on this computer"
 msgstr "本机，已启用"
 
 #: src/features/me-device-access.tsx:18
-msgid "Enabled on this computer: writes go through the local Runtime, with no device key to create or approve. Phones, tablets and other computers are enabled on their own."
-msgstr "本机已启用：写入直接走本地 Runtime，不需要生成设备密钥，也不需要批准。手机、平板和其他电脑需要各自单独启用。"
+msgid "Enabled on this computer: writes go through the local entry, with no device key to create or approve. Phones, tablets and other computers are enabled on their own."
+msgstr "本机已启用：写入直接走本机入口，不需要生成设备密钥，也不需要批准。手机、平板和其他电脑需要各自单独启用。"
+
+#: src/features/me-device-access.tsx:18
+#~ msgid "Enabled on this computer: writes go through the local Runtime, with no device key to create or approve. Phones, tablets and other computers are enabled on their own."
+#~ msgstr "本机已启用：写入直接走本地 Runtime，不需要生成设备密钥，也不需要批准。手机、平板和其他电脑需要各自单独启用。"
 
 #: src/features/me-notifications.tsx:436
 msgid "Enabling…"
@@ -5131,8 +5143,8 @@ msgstr "Runtime 操作失败"
 #~ msgstr "Runtime API"
 
 #: src/features/console-diagnostics.tsx:115
-msgid "Runtime diagnostics are unavailable while Runtime is offline."
-msgstr "Runtime 离线时无法获取诊断数据。"
+#~ msgid "Runtime diagnostics are unavailable while Runtime is offline."
+#~ msgstr "Runtime 离线时无法获取诊断数据。"
 
 #: src/features/console-shared.tsx:242
 msgid "Runtime reported reason:"
@@ -6207,12 +6219,20 @@ msgid "This computer"
 msgstr "本机"
 
 #: src/features/console-me.tsx:83
-msgid "This computer (local Runtime)"
-msgstr "本机（本地运行时）"
+msgid "This computer (local entry)"
+msgstr "本机（经本机入口）"
+
+#: src/features/console-me.tsx:83
+#~ msgid "This computer (local Runtime)"
+#~ msgstr "本机（本地运行时）"
 
 #: src/features/console-me.tsx:85
-msgid "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
-msgstr "这台电脑直接通过本地 Runtime 读写会话和工单，不需要配对。"
+msgid "This computer reads and writes sessions and tickets through the local entry directly; there is nothing to pair here."
+msgstr "这台电脑直接通过本机入口读写会话和工单，不需要配对。"
+
+#: src/features/console-me.tsx:85
+#~ msgid "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
+#~ msgstr "这台电脑直接通过本地 Runtime 读写会话和工单，不需要配对。"
 
 #: src/features/session-detail-notices.tsx:38
 msgid "This conversation is read-only."

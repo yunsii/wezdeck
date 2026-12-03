@@ -80,9 +80,9 @@ function ConnectionPage() {
   if (consoleMode === 'local' && remote.mode === 'unpaired')
     return (
       <div className="grid gap-4">
-        <Row label={t`Mode`} value={t`This computer (local Runtime)`} />
+        <Row label={t`Mode`} value={t`This computer (local entry)`} />
         <p className="text-caption text-brand-muted">
-          {t`This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here.`}
+          {t`This computer reads and writes sessions and tickets through the local entry directly; there is nothing to pair here.`}
         </p>
         <section className="grid gap-1.5">
           <h2 className="text-caption font-semibold text-brand-muted">

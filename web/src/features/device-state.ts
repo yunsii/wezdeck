@@ -1,6 +1,6 @@
 // Whether this device may write: none → (enable) → pending → (host runs
 // install-remote-relay.sh --approve <id>) → approved. A browser on the host
-// itself is approved at once: it writes through the local Runtime. The host is the
+// itself is approved at once: it writes through the local entry. The host is the
 // source of truth; asking it again is how the phone learns about approval.
 import Bowser from 'bowser'
 import { useEffect, useSyncExternalStore } from 'react'
@@ -26,7 +26,7 @@ const set = (next: typeof state) => {
 }
 
 async function ask(create: boolean) {
-  // on this computer the local Runtime takes writes: nothing to pair or approve
+  // on this computer the local entry takes writes: nothing to pair or approve
   if (await hasLocalWrite().catch(() => false)) {
     set({ state: 'approved', id: 'local' })
     return
@@ -170,10 +170,10 @@ export function useDeviceState() {
     started = true
     void ask(false)
   }, [])
-  // A page that asked while the local Runtime was down (it restarts on a
+  // A page that asked while the local entry was down (it restarts on a
   // runtime sync) took the remote path and showed 这台设备还没获批 on the
   // host itself until reloaded (2026-11-25): while not approved, look for
-  // the Runtime again — every 10 s and when the page comes back to the front.
+  // the local entry again — every 10 s and when the page comes back to the front.
   const approved = snapshot.state === 'approved'
   useEffect(() => {
     if (approved) return

@@ -1005,8 +1005,12 @@ msgid "Browser push service (FCM/GMS) is unreachable on this device."
 msgstr "Browser push service (FCM/GMS) is unreachable on this device."
 
 #: src/features/me-devices.tsx:92
-msgid "Browsers and scripts that used the local Runtime since it started. They read and write without a device key, so there is nothing to approve here."
-msgstr "Browsers and scripts that used the local Runtime since it started. They read and write without a device key, so there is nothing to approve here."
+msgid "Browsers and scripts that used the local entry since it started. They read and write without a device key, so there is nothing to approve here."
+msgstr "Browsers and scripts that used the local entry since it started. They read and write without a device key, so there is nothing to approve here."
+
+#: src/features/me-devices.tsx:92
+#~ msgid "Browsers and scripts that used the local Runtime since it started. They read and write without a device key, so there is nothing to approve here."
+#~ msgstr "Browsers and scripts that used the local Runtime since it started. They read and write without a device key, so there is nothing to approve here."
 
 #: src/features/session-skills.tsx:51
 msgid "Built in"
@@ -2038,6 +2042,10 @@ msgstr "Device access"
 msgid "Diagnostics"
 msgstr "Diagnostics"
 
+#: src/features/console-diagnostics.tsx:115
+msgid "Diagnostics are unavailable while the local entry is offline."
+msgstr "Diagnostics are unavailable while the local entry is offline."
+
 #: src/features/mermaid-block.tsx:166
 msgid "Diagram"
 msgstr "Diagram"
@@ -2209,8 +2217,12 @@ msgid "Enabled on this computer"
 msgstr "Enabled on this computer"
 
 #: src/features/me-device-access.tsx:18
-msgid "Enabled on this computer: writes go through the local Runtime, with no device key to create or approve. Phones, tablets and other computers are enabled on their own."
-msgstr "Enabled on this computer: writes go through the local Runtime, with no device key to create or approve. Phones, tablets and other computers are enabled on their own."
+msgid "Enabled on this computer: writes go through the local entry, with no device key to create or approve. Phones, tablets and other computers are enabled on their own."
+msgstr "Enabled on this computer: writes go through the local entry, with no device key to create or approve. Phones, tablets and other computers are enabled on their own."
+
+#: src/features/me-device-access.tsx:18
+#~ msgid "Enabled on this computer: writes go through the local Runtime, with no device key to create or approve. Phones, tablets and other computers are enabled on their own."
+#~ msgstr "Enabled on this computer: writes go through the local Runtime, with no device key to create or approve. Phones, tablets and other computers are enabled on their own."
 
 #: src/features/me-notifications.tsx:436
 msgid "Enabling…"
@@ -5134,8 +5146,8 @@ msgstr "Runtime action failed"
 #~ msgstr "Runtime API"
 
 #: src/features/console-diagnostics.tsx:115
-msgid "Runtime diagnostics are unavailable while Runtime is offline."
-msgstr "Runtime diagnostics are unavailable while Runtime is offline."
+#~ msgid "Runtime diagnostics are unavailable while Runtime is offline."
+#~ msgstr "Runtime diagnostics are unavailable while Runtime is offline."
 
 #: src/features/console-shared.tsx:242
 msgid "Runtime reported reason:"
@@ -6210,12 +6222,20 @@ msgid "This computer"
 msgstr "This computer"
 
 #: src/features/console-me.tsx:83
-msgid "This computer (local Runtime)"
-msgstr "This computer (local Runtime)"
+msgid "This computer (local entry)"
+msgstr "This computer (local entry)"
+
+#: src/features/console-me.tsx:83
+#~ msgid "This computer (local Runtime)"
+#~ msgstr "This computer (local Runtime)"
 
 #: src/features/console-me.tsx:85
-msgid "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
-msgstr "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
+msgid "This computer reads and writes sessions and tickets through the local entry directly; there is nothing to pair here."
+msgstr "This computer reads and writes sessions and tickets through the local entry directly; there is nothing to pair here."
+
+#: src/features/console-me.tsx:85
+#~ msgid "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
+#~ msgstr "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
 
 #: src/features/session-detail-notices.tsx:38
 msgid "This conversation is read-only."

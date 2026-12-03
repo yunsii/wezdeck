@@ -89,7 +89,7 @@ function LocalSources() {
         <RefreshButton onRefresh={() => sources.refetch()} />
       </div>
       <p className="px-3 text-meta text-brand-label">
-        {t`Browsers and scripts that used the local Runtime since it started. They read and write without a device key, so there is nothing to approve here.`}
+        {t`Browsers and scripts that used the local entry since it started. They read and write without a device key, so there is nothing to approve here.`}
       </p>
       {sources.isPending ? (
         <p className="text-caption text-brand-muted">{t`Checking…`}</p>

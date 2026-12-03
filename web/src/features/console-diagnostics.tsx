@@ -112,7 +112,7 @@ export function ConsoleDiagnosticsPage() {
   ) : runtime.localReachable ? (
     t`No matching log entries`
   ) : (
-    t`Runtime diagnostics are unavailable while Runtime is offline.`
+    t`Diagnostics are unavailable while the local entry is offline.`
   )
   useListKeys(
     wide ? entries.map((entry) => entry.id) : [],

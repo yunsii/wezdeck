@@ -15,7 +15,7 @@ export function DeviceAccess() {
     return (
       <div className="grid gap-4">
         <p className="text-body">
-          {t`Enabled on this computer: writes go through the local Runtime, with no device key to create or approve. Phones, tablets and other computers are enabled on their own.`}
+          {t`Enabled on this computer: writes go through the local entry, with no device key to create or approve. Phones, tablets and other computers are enabled on their own.`}
         </p>
         <DeviceList />
       </div>
