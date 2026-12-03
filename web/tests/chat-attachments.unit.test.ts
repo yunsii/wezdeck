@@ -37,6 +37,15 @@ describe('sent attachments', () => {
     )
   })
 
+  it('adds no second note to text that already carries one', () => {
+    // a new session's first message: the outbox stores the host's full text
+    const full = '看 [图片1]\n\n[网页附件]\n- 图片1: /x/img-1-a.jpg'
+    expect(withAttachmentNote(full, ['img-1-a.jpg'])).toBe(full)
+    expect(withAttachmentNote('看 [图片1]', ['img-1-a.jpg'])).toBe(
+      '看 [图片1]\n\n[网页附件]\n- 图片1: img-1-a.jpg',
+    )
+  })
+
   it('drops the host note from the typed text', () => {
     expect(typedText('看 [图片1]\n\n[手机附件]\n- 图片1: /x/img-1-a.jpg')).toBe(
       '看 [图片1]',

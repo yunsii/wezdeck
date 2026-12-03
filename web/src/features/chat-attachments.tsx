@@ -38,7 +38,10 @@ export const endsWithNote = (text: string, typed: string) => {
  * queued bubble renders it, so it looks like the message it becomes.
  */
 export function withAttachmentNote(typed: string, names: Array<string> = []) {
-  if (!names.length) return typed
+  // A new session's first message reaches the outbox with the host's note
+  // already in its text (session_new.go): a second note drew every image
+  // twice in the queued bubble until the transcript line replaced it.
+  if (!names.length || noteAt(typed)) return typed
   let image = 0
   const lines = names.map((name) => {
     const label = name.startsWith('diagnostics-')
