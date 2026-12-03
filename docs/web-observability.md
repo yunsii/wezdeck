@@ -158,6 +158,13 @@ list's offset onto a page it had no entry for (我的 opened at its foot);
 `.vt-page` is in `scrollToTopSelectors` (`router.tsx`), so a new page starts
 at its top and back restores its own entry.
 
+In 全部, a tab return still read `firstCorrection: scroll` with
+`maxDeviationPx` 766 / 502 whenever the last-opened row was off screen, each
+paired with `session-follow` `recent-mark` `in_view: false`: the cold-launch
+reveal (`session-recent.ts`) was armed per mount, so every remounted list
+scrolled that row to the middle and the restore pulled it back. It now runs
+once per page load; a healthy return shows no `recent-mark` after the first.
+
 Opening a session from the phone list still read as a flicker after that:
 `nav-frames` showed one 55–93 ms gap on every push (2026-12-03). Two causes.
 The tab bar has no `view-transition-name`, so it lived in the root snapshot,

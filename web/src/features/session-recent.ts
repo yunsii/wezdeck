@@ -2,13 +2,20 @@
 // split reopens it instead), and a list painted without it on screen — a cold
 // launch, not a back from the detail, which the shell's scroll restore
 // already keeps in view — scrolls it to the middle once.
-import { useEffect, useRef } from 'react'
+//
+// Once per page load, not per mount: a tab away and back remounts the list,
+// and a reveal there fought the restore (the row scrolled to the middle and
+// was pulled back to the saved offset — the 全部 view's return flash,
+// 2026-12-03).
+import { useEffect } from 'react'
 
 import { trace } from '#/lib/client-trace'
 import { lastOpened } from '#/lib/last-opened'
 import { LAST_SESSION_KEY } from './session-delete-state'
 import type { SessionChat } from './session-chats'
 import { setRecentSession } from './session-cycle'
+
+let revealed = false
 
 export function useRecentRowMark(
   phone: boolean,
@@ -20,16 +27,15 @@ export function useRecentRowMark(
     ),
   )
   const id = phone && listed ? lastOpened(LAST_SESSION_KEY) : ''
-  const revealed = useRef(false)
   useEffect(() => {
     setRecentSession(id)
-    if (!id || revealed.current) return
+    if (!id || revealed) return
     const raf = requestAnimationFrame(() => {
       const row = document.querySelector<HTMLElement>(
         `[data-testid="session-chats"] [data-session="${CSS.escape(id)}"]`,
       )
       if (!row) return
-      revealed.current = true
+      revealed = true
       const head =
         document
           .querySelector<HTMLElement>('.session-list-head')
