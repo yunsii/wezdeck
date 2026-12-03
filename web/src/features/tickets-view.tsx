@@ -8,7 +8,7 @@
 import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from '@tanstack/react-router'
-import { useDeferredValue, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { Led } from '#/components/deck/led'
 import { Segmented } from '#/components/deck/segmented'
@@ -239,17 +239,11 @@ export function TicketsView({
     'open',
     (value) => TICKET_FILTERS.has(value as TicketFilter) && value !== 'inbox',
   )
-  // the list follows a beat later, in a render that yields: refiltering it
-  // in the tap's own render held the first frames, so the key's selected
-  // block jumped most of its way (2026-12-03)
-  const shown = useDeferredValue(chosen)
-  const filter = fixedFilter ?? shown
+  const filter = fixedFilter ?? chosen
   const [query, setQuery] = useState('')
-  const needle = query.trim().toLowerCase()
   const expandedMap = useTicketExpandedMap()
   const all: Array<CollabTicket> = list.data?.ok ? list.data.tickets : []
   const allGroups = buildTicketGroups(all)
-  const matchedGroups = filterTicketGroups(allGroups, filter, query)
   const unavailable =
     list.data && !list.data.ok ? list.data.error?.message : undefined
   const emptyText = list.isPending
@@ -282,25 +276,26 @@ export function TicketsView({
   const keys = fixedFilter ? null : (
     <StatusSegments groups={allGroups} value={chosen} onChange={chooseFilter} />
   )
-  const swipeArea = (children: React.ReactNode) => (
+  // the pager renders the key shown and, mid-swipe, the one beside it; the
+  // list re-filters there, in a render that yields on a key tap: in the tap's
+  // own render it held the key's selected block for ~120 ms (2026-12-03)
+  const listArea = (selectedId?: string) => (
     <TicketViewSwipe
       enabled={!fixedFilter}
-      current={chosen}
+      slide={!wide}
+      current={filter}
       onChoose={chooseFilter}
-    >
-      {children}
-    </TicketViewSwipe>
+      render={(next) => (
+        <TicketKeys
+          {...ticketLists(allGroups, next, query)}
+          empty={emptyText}
+          base={base}
+          selected={selectedId}
+        />
+      )}
+    />
   )
-
-  let buckets: Array<TicketBucket> | undefined
-  let recent: Array<TicketGroup> = matchedGroups
-  let older: Array<TicketGroup> = []
-  if (filter === 'open' && !needle) {
-    const split = bucketOpenGroups(matchedGroups)
-    buckets = split.buckets
-    recent = split.buckets.flatMap((bucket) => bucket.groups)
-    older = split.older
-  }
+  const { groups: recent, older } = ticketLists(allGroups, filter, query)
 
   // no ticket in the URL (wide): the one last opened under this filter, else
   // the one last opened at all if it still exists (switching to 全部 — ONLY on
@@ -367,16 +362,7 @@ export function TicketsView({
             </>
           }
         >
-          {swipeArea(
-            <TicketKeys
-              groups={recent}
-              buckets={buckets}
-              older={older}
-              empty={emptyText}
-              base={base}
-              selected={current}
-            />,
-          )}
+          {listArea(current)}
         </SplitColumn>
         {/* flat like 会话's pane: independent scroller beside the list */}
         <div
@@ -419,17 +405,29 @@ export function TicketsView({
       {list.isError ? (
         <div className="border-b border-brand-edge">{freshness}</div>
       ) : null}
-      {swipeArea(
-        <TicketKeys
-          groups={recent}
-          buckets={buckets}
-          older={older}
-          empty={emptyText}
-          base={base}
-        />,
-      )}
+      {listArea()}
     </div>
   )
+}
+
+/** one key's list: 待处理 (no search) in its age buckets, the rest flat */
+function ticketLists(
+  groups: Array<TicketGroup>,
+  filter: TicketFilter,
+  query: string,
+): {
+  groups: Array<TicketGroup>
+  buckets?: Array<TicketBucket>
+  older: Array<TicketGroup>
+} {
+  const matched = filterTicketGroups(groups, filter, query)
+  if (filter !== 'open' || query.trim()) return { groups: matched, older: [] }
+  const split = bucketOpenGroups(matched)
+  return {
+    groups: split.buckets.flatMap((bucket) => bucket.groups),
+    buckets: split.buckets,
+    older: split.older,
+  }
 }
 
 /** j / k: the next / previous ticket in the list (wide split), like 会话 */

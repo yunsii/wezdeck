@@ -370,7 +370,7 @@ msgstr "远程网页端（配对过的手机、平板或其他电脑）经 WebRT
 msgid "A person"
 msgstr "人工"
 
-#: src/features/tickets-view.tsx:490
+#: src/features/tickets-view.tsx:488
 msgid "A person (taken over)"
 msgstr "已由人接管"
 
@@ -485,8 +485,8 @@ msgid "Agent name"
 msgstr "Agent 名"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:371
-#: src/features/session-list.tsx:443
+#: src/features/session-list.tsx:361
+#: src/features/session-list.tsx:446
 msgid "Agent sessions"
 msgstr "Agent 会话"
 
@@ -1311,7 +1311,7 @@ msgstr "Cloudflare 用「GB-秒」计时长：占用内存（GB）× 运行秒�
 msgid "Codex is no longer running in this terminal."
 msgstr "此终端中的 Codex 已退出。"
 
-#: src/features/tickets-view.tsx:258
+#: src/features/tickets-view.tsx:252
 msgid "Collab data unavailable: {unavailable}"
 msgstr "协作数据不可用：{unavailable}"
 
@@ -1321,7 +1321,7 @@ msgstr "协作指标"
 
 #: src/features/me-notifications.tsx:159
 #: src/features/ticket-keys.tsx:147
-#: src/features/tickets-view.tsx:359
+#: src/features/tickets-view.tsx:354
 msgid "Collab tickets"
 msgstr "协作工单"
 
@@ -1809,7 +1809,7 @@ msgstr "创建工单"
 msgid "Create workspace"
 msgstr "创建工作区"
 
-#: src/features/session-list.tsx:197
+#: src/features/session-list.tsx:198
 msgid "Creating sessions"
 msgstr "创建中的会话"
 
@@ -2123,7 +2123,7 @@ msgstr "完成"
 #: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:55
-#: src/features/session-list.tsx:99
+#: src/features/session-list.tsx:100
 #: src/features/session-reorder.tsx:295
 msgid "Done"
 msgstr "已完成"
@@ -2345,7 +2345,7 @@ msgstr "失败"
 #: src/features/disk-reclaim-control.tsx:177
 #: src/features/host-schedule.tsx:139
 #: src/features/session-chat-badges.tsx:56
-#: src/features/session-list.tsx:100
+#: src/features/session-list.tsx:101
 msgid "Failed"
 msgstr "失败"
 
@@ -2617,7 +2617,7 @@ msgstr "接力 brief"
 msgid "Handoff failed"
 msgstr "接力失败"
 
-#: src/features/tickets-view.tsx:489
+#: src/features/tickets-view.tsx:487
 msgid "Headless worker"
 msgstr "后台执行"
 
@@ -2791,7 +2791,7 @@ msgstr "初始消息"
 msgid "Initial prompt by phase (est. tokens)"
 msgstr "各阶段初始消息（估算 token）"
 
-#: src/features/tickets-view.tsx:488
+#: src/features/tickets-view.tsx:486
 msgid "Initiator"
 msgstr "发起方"
 
@@ -3136,7 +3136,7 @@ msgstr "正在加载 WSL 任务…"
 #: src/features/session-skeleton.tsx:20
 #: src/features/session-skills.tsx:306
 #: src/features/session-worktree-manager.tsx:382
-#: src/features/tickets-view.tsx:256
+#: src/features/tickets-view.tsx:250
 msgid "Loading…"
 msgstr "加载中…"
 
@@ -3400,7 +3400,7 @@ msgstr "自动命名会话"
 msgid "Native"
 msgstr "原生"
 
-#: src/features/session-list.tsx:98
+#: src/features/session-list.tsx:99
 msgid "Needs a decision"
 msgstr "需要确认"
 
@@ -3455,7 +3455,7 @@ msgstr "换行"
 #: src/features/repo-section-header.tsx:124
 #: src/features/sent-history-row.tsx:119
 #: src/features/session-chat-group.tsx:163
-#: src/features/session-list.tsx:214
+#: src/features/session-list.tsx:215
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:432
 #: src/features/session-new-job.tsx:432
@@ -3590,7 +3590,7 @@ msgstr "还没有动态"
 msgid "No Agent session in this window"
 msgstr "此窗口没有 Agent 会话"
 
-#: src/features/session-list.tsx:363
+#: src/features/session-list.tsx:353
 msgid "No agent sessions are running."
 msgstr "现在没有正在运行的 Agent 会话。"
 
@@ -3631,7 +3631,7 @@ msgstr "这张工单还没有后台运行记录。"
 msgid "No history samples"
 msgstr "暂无历史样本"
 
-#: src/features/session-list.tsx:102
+#: src/features/session-list.tsx:103
 msgid "No human message yet"
 msgstr "还没有人工消息"
 
@@ -3716,7 +3716,7 @@ msgstr "暂无已记录的会话标题。"
 msgid "No sessions match that search."
 msgstr "没有匹配的会话。"
 
-#: src/features/session-list.tsx:362
+#: src/features/session-list.tsx:352
 msgid "No sessions with this tag."
 msgstr "没有带此标签的会话。"
 
@@ -3736,7 +3736,7 @@ msgstr "暂无终端窗口。"
 msgid "No text diff available"
 msgstr "无文本差异内容"
 
-#: src/features/tickets-view.tsx:390
+#: src/features/tickets-view.tsx:376
 msgid "No ticket selected"
 msgstr "未选中工单"
 
@@ -3856,7 +3856,7 @@ msgstr "备注"
 msgid "Nothing is created until you confirm."
 msgstr "确认之前不会建任何单。"
 
-#: src/features/tickets-view.tsx:553
+#: src/features/tickets-view.tsx:551
 msgid "Nothing is waiting on you. Replies and failed runs show up here."
 msgstr "现在没有等你处理的工单。需要你回复或运行失败的会出现在这里。"
 
@@ -5294,8 +5294,8 @@ msgstr "搜索结果"
 #: src/features/session-global-search-results.tsx:53
 #: src/features/session-global-search-results.tsx:54
 #: src/features/session-global-search.tsx:195
-#: src/features/session-list.tsx:128
-#: src/features/session-list.tsx:133
+#: src/features/session-list.tsx:129
+#: src/features/session-list.tsx:134
 msgid "Search sessions"
 msgstr "搜索会话"
 
@@ -5526,15 +5526,15 @@ msgstr "会话数"
 #: src/features/console-shell.tsx:89
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:288
-#: src/features/session-list.tsx:173
-#: src/features/session-list.tsx:474
+#: src/features/session-list.tsx:174
+#: src/features/session-list.tsx:477
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:445
 msgctxt "nav"
 msgid "Sessions"
 msgstr "会话"
 
-#: src/features/session-list.tsx:352
+#: src/features/session-list.tsx:425
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 
@@ -6058,8 +6058,8 @@ msgid "Terminal settings unavailable"
 msgstr "终端设置暂不可用"
 
 #: src/features/session-info-actions.tsx:185
-#: src/features/session-list.tsx:156
 #: src/features/session-list.tsx:157
+#: src/features/session-list.tsx:158
 #: src/features/terminal-windows.tsx:269
 msgid "Terminal windows"
 msgstr "终端窗口"
@@ -6402,12 +6402,12 @@ msgid "Tickets"
 msgstr "工单"
 
 #: src/features/collab-top-bar.tsx:36
-#: src/features/tickets-view.tsx:408
+#: src/features/tickets-view.tsx:394
 msgctxt "nav"
 msgid "Tickets"
 msgstr "工单"
 
-#: src/features/tickets-view.tsx:391
+#: src/features/tickets-view.tsx:377
 msgid "Tickets appear here when ticket files or runs cross-repo work."
 msgstr "ticket 提单或运行跨仓任务后，工单会出现在这里。"
 
@@ -6766,7 +6766,7 @@ msgstr "版本"
 msgid "VHDX {vhdxSize} · reusable inside {reusable}"
 msgstr "VHDX {vhdxSize} · 内部可复用 {reusable}"
 
-#: src/features/tickets-view.tsx:539
+#: src/features/tickets-view.tsx:537
 msgid "via {handler}"
 msgstr "经 {handler}"
 
@@ -6889,9 +6889,9 @@ msgstr "等你回复"
 
 #: src/features/landing-page.tsx:216
 #: src/features/session-chat-badges.tsx:54
-#: src/features/session-list.tsx:97
-#: src/features/tickets-view.tsx:407
-#: src/features/tickets-view.tsx:556
+#: src/features/session-list.tsx:98
+#: src/features/tickets-view.tsx:393
+#: src/features/tickets-view.tsx:554
 msgid "Waiting on you"
 msgstr "等你处理"
 
@@ -7178,7 +7178,7 @@ msgstr "运行中"
 #: src/features/chat-turn.tsx:196
 #: src/features/landing-page.tsx:344
 #: src/features/session-chat-badges.tsx:53
-#: src/features/session-list.tsx:101
+#: src/features/session-list.tsx:102
 msgid "Working"
 msgstr "运行中"
 
@@ -7316,7 +7316,7 @@ msgid "yes"
 msgstr "是"
 
 #: src/features/console-activity.tsx:170
-#: src/features/session-list.tsx:113
+#: src/features/session-list.tsx:114
 msgid "Yesterday"
 msgstr "昨天"
 
