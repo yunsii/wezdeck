@@ -66,7 +66,7 @@ export function ViewSwipeArea({
       })
       if (!to) return
       setSessionView(to)
-      nudge(el, dx < 0 ? 1 : -1)
+      nudge(el, dx < 0 ? 'next' : 'prev')
     }
     const onCancel = () => {
       start = null
@@ -95,18 +95,17 @@ export function ViewSwipeArea({
   )
 }
 
-/** the new view slides in from the side the finger came from (motion tokens) */
-function nudge(el: HTMLElement, side: 1 | -1) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const style = getComputedStyle(el)
-  el.animate(
-    [
-      { transform: `translateX(${side * 16}px)`, opacity: 0 },
-      { transform: 'none', opacity: 1 },
-    ],
-    {
-      duration: parseFloat(style.getPropertyValue('--motion-short')) || 150,
-      easing: style.getPropertyValue('--ease-enter').trim() || 'ease-out',
-    },
-  )
+/** the new view slides in from the side the finger came from (motion.css) */
+function nudge(el: HTMLElement, side: 'next' | 'prev') {
+  // restart: a swipe during the last nudge plays it again from the start
+  delete el.dataset.viewNudge
+  void el.offsetWidth
+  el.dataset.viewNudge = side
+  // rows' own animations bubble here too: only the list's own end clears it
+  const done = (event: AnimationEvent) => {
+    if (event.target !== el) return
+    el.removeEventListener('animationend', done)
+    delete el.dataset.viewNudge
+  }
+  el.addEventListener('animationend', done)
 }
