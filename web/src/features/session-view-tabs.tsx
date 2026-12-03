@@ -5,10 +5,12 @@
 // coming, going or gaining a digit never moves a label. Tapping the open tab
 // re-reads its view (handled rows drop out). Wide: the list column's foot
 // (the head stays level with the detail header); phone: the sticky list head.
+// The selected block slides to the new tab (ActiveIndicator); the list swaps.
 import { useLingui } from '@lingui/react/macro'
 
 import { Button } from '#/components/ui/button'
 import { trace } from '#/lib/client-trace'
+import { ActiveIndicator } from '#/lib/motion'
 import { cn } from '#/lib/utils'
 import { useSessions } from './console-sessions'
 import { useSessionNav } from './session-switcher'
@@ -77,12 +79,18 @@ export function SessionViewTabs({ selected }: { selected?: string }) {
               })
             }}
             className={cn(
-              'flex h-8 min-w-0 cursor-pointer items-center justify-center rounded-control px-4 text-caption outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
+              'relative flex h-8 min-w-0 cursor-pointer items-center justify-center rounded-control px-4 text-caption outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
               active
-                ? 'bg-brand-soft font-semibold text-brand-text'
+                ? 'font-semibold text-brand-text'
                 : 'text-brand-muted hover:bg-brand-edge/40',
             )}
           >
+            {active ? (
+              <ActiveIndicator
+                layoutId="session-view-active"
+                className="absolute inset-0 rounded-control bg-brand-soft"
+              />
+            ) : null}
             <span className="relative inline-flex min-w-0">
               <span className="truncate">{tab.label}</span>
               {tab.tone && tab.count ? (

@@ -8,7 +8,7 @@
 import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from '@tanstack/react-router'
-import { useEffect, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useRef, useState } from 'react'
 
 import { Led } from '#/components/deck/led'
 import { Segmented } from '#/components/deck/segmented'
@@ -239,7 +239,11 @@ export function TicketsView({
     'open',
     (value) => TICKET_FILTERS.has(value as TicketFilter) && value !== 'inbox',
   )
-  const filter = fixedFilter ?? chosen
+  // the list follows a beat later, in a render that yields: refiltering it
+  // in the tap's own render held the first frames, so the key's selected
+  // block jumped most of its way (2026-12-03)
+  const shown = useDeferredValue(chosen)
+  const filter = fixedFilter ?? shown
   const [query, setQuery] = useState('')
   const needle = query.trim().toLowerCase()
   const expandedMap = useTicketExpandedMap()

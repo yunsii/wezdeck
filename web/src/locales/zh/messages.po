@@ -370,7 +370,7 @@ msgstr "远程网页端（配对过的手机、平板或其他电脑）经 WebRT
 msgid "A person"
 msgstr "人工"
 
-#: src/features/tickets-view.tsx:486
+#: src/features/tickets-view.tsx:490
 msgid "A person (taken over)"
 msgstr "已由人接管"
 
@@ -551,7 +551,7 @@ msgstr "把全站导航栏和介绍页统一到会话列表的风格。"
 
 #: src/features/console-diagnostics.tsx:159
 #: src/features/sent-history.tsx:225
-#: src/features/session-view-tabs.tsx:48
+#: src/features/session-view-tabs.tsx:50
 msgid "All"
 msgstr "全部"
 
@@ -1311,7 +1311,7 @@ msgstr "Cloudflare 用「GB-秒」计时长：占用内存（GB）× 运行秒�
 msgid "Codex is no longer running in this terminal."
 msgstr "此终端中的 Codex 已退出。"
 
-#: src/features/tickets-view.tsx:254
+#: src/features/tickets-view.tsx:258
 msgid "Collab data unavailable: {unavailable}"
 msgstr "协作数据不可用：{unavailable}"
 
@@ -1321,7 +1321,7 @@ msgstr "协作指标"
 
 #: src/features/me-notifications.tsx:159
 #: src/features/ticket-keys.tsx:147
-#: src/features/tickets-view.tsx:355
+#: src/features/tickets-view.tsx:359
 msgid "Collab tickets"
 msgstr "协作工单"
 
@@ -2617,7 +2617,7 @@ msgstr "接力 brief"
 msgid "Handoff failed"
 msgstr "接力失败"
 
-#: src/features/tickets-view.tsx:485
+#: src/features/tickets-view.tsx:489
 msgid "Headless worker"
 msgstr "后台执行"
 
@@ -2763,7 +2763,7 @@ msgstr "实施完成"
 msgid "in progress"
 msgstr "进行中"
 
-#: src/features/session-view-tabs.tsx:47
+#: src/features/session-view-tabs.tsx:49
 msgid "In progress"
 msgstr "进行中"
 
@@ -2775,7 +2775,7 @@ msgstr "在 Safari 里点「分享」，再选「添加到主屏幕」。"
 msgid "In use"
 msgstr "仍在使用"
 
-#: src/features/session-view-tabs.tsx:43
+#: src/features/session-view-tabs.tsx:45
 msgid "Inbox"
 msgstr "收件箱"
 
@@ -2791,7 +2791,7 @@ msgstr "初始消息"
 msgid "Initial prompt by phase (est. tokens)"
 msgstr "各阶段初始消息（估算 token）"
 
-#: src/features/tickets-view.tsx:484
+#: src/features/tickets-view.tsx:488
 msgid "Initiator"
 msgstr "发起方"
 
@@ -3136,7 +3136,7 @@ msgstr "正在加载 WSL 任务…"
 #: src/features/session-skeleton.tsx:20
 #: src/features/session-skills.tsx:306
 #: src/features/session-worktree-manager.tsx:382
-#: src/features/tickets-view.tsx:252
+#: src/features/tickets-view.tsx:256
 msgid "Loading…"
 msgstr "加载中…"
 
@@ -3704,7 +3704,7 @@ msgstr "暂无仓库"
 msgid "No sent messages recorded yet."
 msgstr "暂无已发送消息记录。"
 
-#: src/features/session-view-tabs.tsx:118
+#: src/features/session-view-tabs.tsx:126
 msgid "No session is running."
 msgstr "没有进行中的会话。"
 
@@ -3736,7 +3736,7 @@ msgstr "暂无终端窗口。"
 msgid "No text diff available"
 msgstr "无文本差异内容"
 
-#: src/features/tickets-view.tsx:386
+#: src/features/tickets-view.tsx:390
 msgid "No ticket selected"
 msgstr "未选中工单"
 
@@ -3856,7 +3856,7 @@ msgstr "备注"
 msgid "Nothing is created until you confirm."
 msgstr "确认之前不会建任何单。"
 
-#: src/features/tickets-view.tsx:549
+#: src/features/tickets-view.tsx:553
 msgid "Nothing is waiting on you. Replies and failed runs show up here."
 msgstr "现在没有等你处理的工单。需要你回复或运行失败的会出现在这里。"
 
@@ -3866,7 +3866,7 @@ msgstr "现在没有等你处理的工单。需要你回复或运行失败的会
 msgid "Nothing matches"
 msgstr "没有匹配项"
 
-#: src/features/session-view-tabs.tsx:117
+#: src/features/session-view-tabs.tsx:125
 msgid "Nothing needs you right now."
 msgstr "现在没有需要你处理的。"
 
@@ -5514,7 +5514,7 @@ msgstr "会话标签"
 msgid "Session titles"
 msgstr "会话标题列表"
 
-#: src/features/session-view-tabs.tsx:54
+#: src/features/session-view-tabs.tsx:56
 msgid "Session views"
 msgstr "会话视图"
 
@@ -6402,12 +6402,12 @@ msgid "Tickets"
 msgstr "工单"
 
 #: src/features/collab-top-bar.tsx:36
-#: src/features/tickets-view.tsx:404
+#: src/features/tickets-view.tsx:408
 msgctxt "nav"
 msgid "Tickets"
 msgstr "工单"
 
-#: src/features/tickets-view.tsx:387
+#: src/features/tickets-view.tsx:391
 msgid "Tickets appear here when ticket files or runs cross-repo work."
 msgstr "ticket 提单或运行跨仓任务后，工单会出现在这里。"
 
@@ -6766,7 +6766,7 @@ msgstr "版本"
 msgid "VHDX {vhdxSize} · reusable inside {reusable}"
 msgstr "VHDX {vhdxSize} · 内部可复用 {reusable}"
 
-#: src/features/tickets-view.tsx:535
+#: src/features/tickets-view.tsx:539
 msgid "via {handler}"
 msgstr "经 {handler}"
 
@@ -6890,8 +6890,8 @@ msgstr "等你回复"
 #: src/features/landing-page.tsx:216
 #: src/features/session-chat-badges.tsx:54
 #: src/features/session-list.tsx:97
-#: src/features/tickets-view.tsx:403
-#: src/features/tickets-view.tsx:552
+#: src/features/tickets-view.tsx:407
+#: src/features/tickets-view.tsx:556
 msgid "Waiting on you"
 msgstr "等你处理"
 

@@ -24,6 +24,7 @@ reduced motion).
 | an element arrives / leaves (a chip, a hint) | `AnimatePresence` + `m.div` with a preset; the leaving element keeps its last content                                                                                                       | enter medium + enter curve; leave exit + exit curve |
 | a page / pane                                | View Transitions (`lib/view-transition.ts`) for top-level / mobile route changes; within a wide split, switching conversations swaps directly at `opacity: 1` (no `.pane-enter` dip)        | 0 ms inside split; 120–240 ms on pushed pages       |
 | a section (会话 / 工单 / 主机 / 我的)         | The page swaps at once; only the nav's selected block slides (`ActiveIndicator`, a shared `layoutId`: `rail-active` on the wide rail, `tab-active` pill on the phone tab bar)              | short, standard (`SLIDE`)                           |
+| a category (收件箱 / 进行中 / 全部, 工单 status keys, any `Segmented`) | The selected block slides (`ActiveIndicator`: `session-view-active`; one `useId` thumb per `Segmented`); the list swaps at once. A list that is costly to refilter takes the new value through `useDeferredValue` (`tickets-view.tsx`) so the slide gets its first frames; a long task can still make it skip a step, since layout animation runs on the main thread | short, standard (`SLIDE`) |
 
 Rules: states move one way (a list row is hover 9 % → pressed 12 % → open
 15 % of the accent, `.list-row`, never white → grey → blue); never ease
