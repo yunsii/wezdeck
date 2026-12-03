@@ -12,20 +12,36 @@ export function claudeAskPickKeys(
   return [digit]
 }
 
+// Keys that finish a multi-select question. On a checkbox row Enter only
+// toggles that row (2026-12-03: two rounds of "Enter, Enter" un-ticked and
+// re-ticked option 1 and never submitted); Tab moves to the next question or
+// the Submit tab. With one question the card has no review step of its own,
+// so Enter on "Submit answers" follows.
+export function claudeAskMultiDoneKeys(total: number): Array<string> {
+  return total > 1 ? ['Tab'] : ['Tab', 'Enter']
+}
+
 // Claude reads the focused index on its next render: Enter in the same tick
 // as the digit would pick the old row.
 const SETTLE_MS = 150
 
-/** Send the tap's keys in order; a failed write stops before Enter. */
-export async function sendClaudeAskPick(
-  question: ElicitQuestion | undefined,
-  index: number,
+/** Send keys in order with a settle gap; a failed write stops the rest. */
+export async function sendClaudeAskKeys(
+  keys: Array<string>,
   onKey: (key: string) => Promise<unknown> | void,
 ): Promise<boolean> {
-  const keys = claudeAskPickKeys(question, index)
   for (const [i, key] of keys.entries()) {
     if (i > 0) await new Promise((resolve) => setTimeout(resolve, SETTLE_MS))
     if ((await onKey(key)) === false) return false
   }
   return true
+}
+
+/** Send the tap's keys in order; a failed write stops before Enter. */
+export function sendClaudeAskPick(
+  question: ElicitQuestion | undefined,
+  index: number,
+  onKey: (key: string) => Promise<unknown> | void,
+): Promise<boolean> {
+  return sendClaudeAskKeys(claudeAskPickKeys(question, index), onKey)
 }

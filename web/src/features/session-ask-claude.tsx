@@ -14,7 +14,11 @@ import {
   promptButtonClass,
   usePromptAction,
 } from './prompt-action-state'
-import { sendClaudeAskPick } from './claude-ask-keys'
+import {
+  claudeAskMultiDoneKeys,
+  sendClaudeAskKeys,
+  sendClaudeAskPick,
+} from './claude-ask-keys'
 import { SessionElicitation } from './session-elicitation'
 import type { Elicitation, PromptResolveFn } from './session-elicitation'
 
@@ -62,6 +66,10 @@ function useClaudeAskState({
     claudeAskQueue.enqueue(queueKey, () =>
       sendClaudeAskPick(current, index, onKey),
     )
+
+  const sendMultiDone = () =>
+    sendClaudeAskKeys(claudeAskMultiDoneKeys(total), onKey)
+  const enqueueMultiDone = () => claudeAskQueue.enqueue(queueKey, sendMultiDone)
 
   const pick = async (index: number, label: string) => {
     const stayWaiting = total <= 1
@@ -117,17 +125,17 @@ function useClaudeAskState({
         await onResolve({
           kind: 'prompt-submit',
           promptKey: hostPromptKey ?? askId,
-          execute: async () => (await enqueueKey('Enter')).ok,
+          execute: async () => (await enqueueMultiDone()).ok,
         })
         return
       }
       const prevLabels = labels
       setPicked({ id: askId, labels: [...prevLabels, '✓'] })
-      const res = await enqueueKey('Enter')
+      const res = await enqueueMultiDone()
       if (!res.ok && !res.aborted) setPicked({ id: askId, labels: prevLabels })
       return
     }
-    const ok = await run('enter', () => onKey('Enter'), { stayWaiting })
+    const ok = await run('enter', () => sendMultiDone(), { stayWaiting })
     if (ok && !stayWaiting) setPicked({ id: askId, labels: [...labels, '✓'] })
   }
 

@@ -569,7 +569,7 @@ knows, grouped `session` / `location` / `transcript` / `state` as
 
 | Field | Meaning | claude / grok / codex / agy |
 |---|---|---|
-| `ask_options` | structured questions with tappable options (derived: `askReader`); a question whose option carries a `preview` gets `has_preview`, because Claude then draws its side-by-side layout where a digit only moves the cursor — the card sends the digit, waits 150 ms, then Enter (`claude-ask-keys.ts`); the plain list still picks on the digit alone | ✓ / ✓ / – / ✓ |
+| `ask_options` | structured questions with tappable options (derived: `askReader`); a question whose option carries a `preview` gets `has_preview`, because Claude then draws its side-by-side layout where a digit only moves the cursor — the card sends the digit, waits 150 ms, then Enter (`claude-ask-keys.ts`); the plain list still picks on the digit alone; on a multi-select question Enter only toggles the focused row, so the card's Enter button sends Tab (next question or the Submit tab), plus Enter on 「Submit answers」 when it is the only question (`claudeAskMultiDoneKeys`) | ✓ / ✓ / – / ✓ |
 | `plan_review` | a plan waiting for approve / revise / exit (derived: `planReader`) | ✓ / ✓ / – / – |
 | `usage` | where context / spend comes from | `transcript` / `none` / `token_count` / `transcript` |
 | `account_limits` | 5 h / 7 d limits from the status line (derived: `limitsReader`) | ✓ / – / – / ✓ |

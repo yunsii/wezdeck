@@ -1,7 +1,9 @@
 // covers: web/src/features/claude-ask-keys.ts
 import { describe, expect, it } from 'vitest'
 import {
+  claudeAskMultiDoneKeys,
   claudeAskPickKeys,
+  sendClaudeAskKeys,
   sendClaudeAskPick,
 } from '#/features/claude-ask-keys'
 
@@ -45,5 +47,35 @@ describe('sendClaudeAskPick', () => {
     })
     expect(ok).toBe(false)
     expect(sent).toEqual(['1'])
+  })
+})
+
+// Measured on Claude Code 2026-12-03 (two-question ask, Q2 multi-select):
+// Enter on a checkbox row toggles it — "1, Enter, Enter" left the question
+// open with option 1 flipped twice; Tab opened the Submit tab, Enter there
+// submitted. A lone multi-select question also gets a Submit tab.
+describe('claudeAskMultiDoneKeys', () => {
+  it('never finishes a multi-select question with Enter alone', () => {
+    expect(claudeAskMultiDoneKeys(2)[0]).toBe('Tab')
+    expect(claudeAskMultiDoneKeys(1)[0]).toBe('Tab')
+  })
+  it('several questions: Tab only, the card then shows its own Submit step', () => {
+    expect(claudeAskMultiDoneKeys(2)).toEqual(['Tab'])
+    expect(claudeAskMultiDoneKeys(4)).toEqual(['Tab'])
+  })
+  it('one question: Tab to the Submit tab, then Enter submits', () => {
+    expect(claudeAskMultiDoneKeys(1)).toEqual(['Tab', 'Enter'])
+  })
+})
+
+describe('sendClaudeAskKeys', () => {
+  it('a failed Tab never presses Enter', async () => {
+    const sent: Array<string> = []
+    const ok = await sendClaudeAskKeys(['Tab', 'Enter'], (k) => {
+      sent.push(k)
+      return Promise.resolve(false)
+    })
+    expect(ok).toBe(false)
+    expect(sent).toEqual(['Tab'])
   })
 })
