@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { Detail } from '#/features/session-detail-types'
-import { jumpState, stepJump } from '#/features/chat-jump-trace'
+import { jumpSource, jumpState, stepJump } from '#/features/chat-jump-trace'
 import { traceHistoryReset } from '#/features/session-detail-read'
 
 const traced = vi.hoisted(
@@ -122,5 +122,16 @@ describe('chat-history-reset', () => {
     traceHistoryReset('s1', undefined, have, have)
     traceHistoryReset('s1', { ...have, messages: [] }, have, have)
     expect(traced).toEqual([])
+  })
+})
+
+describe('jump source', () => {
+  it('a mark names our own write', () => {
+    expect(jumpSource('settle', 0)).toBe('settle')
+    expect(jumpSource('jump', 400)).toBe('jump')
+  })
+  it('an unmarked glide is the reader; an unmarked instant pull is not', () => {
+    expect(jumpSource(undefined, 54)).toBe('reader')
+    expect(jumpSource(undefined, 0)).toBe('external')
   })
 })

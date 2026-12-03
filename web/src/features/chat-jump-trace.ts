@@ -4,6 +4,11 @@
 // itself here first; a scroll that lands at the bottom from far above is
 // traced as `chat-jump` with that source, or `external` when no code of ours
 // wrote it (content above shrank and the browser clamped, scroll anchoring).
+// An unmarked arrival that glided there (travelMs > 0) is the reader's own
+// fling or smooth wheel: a clamp and scroll anchoring land in one event, and
+// every smooth scroll of ours is marked. Those are traced as `reader`, so
+// `external` keeps only the instant pulls — 1086 snapshots to 2026-12-03 held
+// dozens of 300 → 40 px "external" jumps, all flings with userAgoMs ≈ travelMs.
 import { trace } from '#/lib/client-trace'
 
 export type OwnScrollSource =
@@ -74,6 +79,14 @@ export function stepJump(
   return { state: next }
 }
 
+/** who moved it: our mark, else a glide is the reader's, an instant pull not */
+export function jumpSource(
+  own: OwnScrollSource | undefined,
+  travelMs: number,
+): OwnScrollSource | 'reader' | 'external' {
+  return own ?? (travelMs > 0 ? 'reader' : 'external')
+}
+
 /** Watch `el` and trace each jump to its bottom; returns the cleanup. */
 export function watchJumps(el: HTMLElement, ctx: JumpContext) {
   let state = jumpState(ctx.gap(), performance.now())
@@ -86,7 +99,7 @@ export function watchJumps(el: HTMLElement, ctx: JumpContext) {
     const mark = marks.get(el)
     const own = mark && now - mark.at < MARK_MS ? mark : undefined
     trace('chat-jump', {
-      source: own?.source ?? 'external',
+      source: jumpSource(own?.source, step.jump.travelMs),
       fromGap: Math.round(step.jump.fromGap),
       toGap: Math.round(gap),
       travelMs: Math.round(step.jump.travelMs),

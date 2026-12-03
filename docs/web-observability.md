@@ -204,8 +204,11 @@ message." Two rows in the browser ring say who moved it
   in one scroll event or within 1 s (a smooth scroll). `source` is the code
   that wrote the position just before (`settle` new messages while
   following, `jump` the 回到最新 button, `landing`, `follow` growth, `hold`
-  keyboard, `keep-place` paging), or `external` when none did: content
-  shrank and the browser clamped, or scroll anchoring. `pinned` is the
+  keyboard, `keep-place` paging); with no mark, `reader` when it glided
+  there (`travelMs` > 0: the reader's own fling or smooth wheel — a clamp
+  lands in one event and our smooth scrolls are marked) and `external` when
+  it arrived in one event: content shrank and the browser clamped, or scroll
+  anchoring. `pinned` is the
   follow state the jump found (before arriving), `userAgoMs` the time since the reader's last
   wheel / touch / key, `fromGap` / `travelMs` where it came from and how
   fast.
