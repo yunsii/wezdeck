@@ -52,6 +52,7 @@ import type {
 } from './ticket-list-groups'
 import { SearchBox } from './ticket-search'
 import { ListSkeleton } from '#/components/deck/list-skeleton'
+import { useStaleRefresh } from '#/lib/use-stale-refresh'
 
 export type { TicketFilter } from './ticket-list-groups'
 
@@ -236,6 +237,7 @@ export function TicketsView({
   const health = useTicketHealth()
   const poll = (health.data?.running ?? 0) > 0 ? ACTIVE_POLL_MS : IDLE_POLL_MS
   const list = useTicketList()
+  const refreshing = useStaleRefresh(['runtime', 'collab', 'list'])
   const copyReference = useCopyTicketReference()
   // kept per browser like 会话's (lib/last-opened.ts); legacy `active`/`mine` fall back to `open`
   const [chosen, setChosen] = useStoredChoice<TicketFilter>(
@@ -355,6 +357,7 @@ export function TicketsView({
         <RememberOpened storageKey={lastKey} id={current} filter={filter} />
         <SplitColumn
           label={t`Collab tickets`}
+          refreshing={refreshing}
           className="bg-brand-surface [--split-pad:0.75rem]"
           bar={top}
           head={
@@ -396,7 +399,7 @@ export function TicketsView({
           ? t`Waiting on you`
           : t({ message: 'Tickets', context: 'nav' })}
       </h1>
-      <StickyBar bar={top}>
+      <StickyBar bar={top} refreshing={refreshing}>
         {searchInTop ? null : (
           <div className="flex min-w-0 items-center gap-1.5">{searchBox}</div>
         )}

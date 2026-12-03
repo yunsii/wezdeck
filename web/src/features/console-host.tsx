@@ -132,7 +132,11 @@ export function ConsoleHostPage() {
       data-testid="host-page"
       className="flex min-h-full w-full flex-1 flex-col bg-brand-deck"
     >
-      <StickyBar bar={<BarTitle>{t`Host`}</BarTitle>} />
+      <StickyBar
+        // opaque: no section headings slide under it here (web-ux.md §1)
+        className="bg-brand-surface"
+        bar={<BarTitle>{t`Host`}</BarTitle>}
+      />
       <HostIndex />
     </div>
   )

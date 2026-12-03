@@ -15,6 +15,7 @@ const USER_SCROLL_WINDOW_MS = 600
 export function SplitColumn({
   label,
   bar,
+  refreshing,
   head,
   headClassName,
   foot,
@@ -25,6 +26,8 @@ export function SplitColumn({
   label: string
   /** the title bar (bar.tsx ListBar): title, search, actions */
   bar: React.ReactNode
+  /** the list shows its cached answer while it refreshes (RefreshLine) */
+  refreshing?: boolean
   /** the tool bar under it (filter, notices); none = no tool bar */
   head?: React.ReactNode
   /** pinned under the scrolling list (会话's agent status strip) */
@@ -101,7 +104,9 @@ export function SplitColumn({
         className,
       )}
     >
-      <ListBar className="px-[var(--split-pad)]">{bar}</ListBar>
+      <ListBar refreshing={refreshing} className="px-[var(--split-pad)]">
+        {bar}
+      </ListBar>
       {head ? (
         <div
           data-testid="split-head"

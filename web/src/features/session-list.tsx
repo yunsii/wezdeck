@@ -70,6 +70,7 @@ import { openTerminalWindows } from './terminal-windows'
 import { SessionTagsProvider } from './session-tags-editor'
 import { SessionTagFilter, useSessionTagFilter } from './session-tag-filter'
 import { ROW_PRESENCE } from './session-row-motion'
+import { useStaleRefresh } from '#/lib/use-stale-refresh'
 
 function useRowsDuringPendingHandoff(
   rows: Array<SessionCard>,
@@ -319,6 +320,8 @@ export function SessionList({
   const wide = useIsWide()
   const listRoot = useRef<HTMLDivElement>(null)
   const listHeadRow = useRef<HTMLDivElement>(null)
+  // the list on screen is a cached copy being refreshed (web-ux.md §7)
+  const refreshing = useStaleRefresh(['remote', 'sessions'])
 
   useListHeadHeight(split, listRoot, listHeadRow)
 
@@ -454,6 +457,7 @@ export function SessionList({
     return (
       <SplitColumn
         label={t`Agent sessions`}
+        refreshing={refreshing}
         className="bg-brand-surface [--split-pad:0.75rem]"
         headClassName="relative z-20 overflow-visible"
         overlay={<SelectedRowEdgeBar selected={selected} painted={shown} />}
@@ -491,6 +495,7 @@ export function SessionList({
       <StickyBar
         className="session-list-head md:static md:bg-transparent md:backdrop-blur-none"
         barRef={listHeadRow}
+        refreshing={refreshing}
         bar={
           <>
             {title}

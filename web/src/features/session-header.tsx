@@ -42,6 +42,8 @@ import {
   useForegroundSyncNotice,
 } from './foreground-sync'
 import { RepoTicketsSheet, useRepoTickets } from './session-tickets'
+import { useStaleRefresh } from '#/lib/use-stale-refresh'
+import { RefreshLine } from '#/components/deck/bar'
 
 const tokens = (n: number) =>
   n >= 10_000 ? `${(n / 10_000).toFixed(n >= 100_000 ? 0 : 1)} 万` : String(n)
@@ -271,6 +273,8 @@ export function SessionHeader({
   const profile = data?.agent_profile || listRow?.agent_profile
   useSessionKeys(nav.jump, focusSearchOrList)
   const head = useRef<HTMLElement>(null)
+  // the conversation on screen is a cached copy being refreshed
+  const refreshing = useStaleRefresh(['remote', 'session', id])
   useHeadMetrics(head)
   const agent = data?.agent ?? listRow?.agent
   const title = data
@@ -395,6 +399,8 @@ export function SessionHeader({
         >
           <MoreHorizontal size={20} aria-hidden />
         </Button>
+        {/* inside the row: a header child would trip its has-[>:nth-child(2)] padding */}
+        <RefreshLine on={refreshing} />
       </div>
       <SessionUsageAlerts data={data} visibleUsage={visibleUsage} />
       <ForegroundSyncNotice kind="detail" notice={syncNotice} />

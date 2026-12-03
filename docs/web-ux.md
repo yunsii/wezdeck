@@ -157,9 +157,15 @@ Every read shows the last answer at once and refreshes behind it
 | None | one-shot or secret answers (pairing, tokens) | never cached |
 
 While a cached page refreshes, a thin progress line runs along the bottom
-of its header (Telegram's 更新中…); the content does not dim, blank or move.
-A refresh that fails keeps the cached content and says so in that header
-line, with the age of what is shown.
+of its bar (Telegram's 更新中…; `RefreshLine` in `components/deck/bar.tsx`);
+the content does not dim, blank or move. It shows only when the answer on
+screen is older than 30 s (`useStaleRefresh`, `lib/use-stale-refresh.ts`):
+a cold open from disk, a return after the host was unreachable — a 5 s poll
+over fresh data never draws it — and only after 150 ms, so a quick refresh
+never flashes it. Wired into the 会话 and 工单 list bars, the session and
+ticket headers, and every `PageBar` (主机 / 我的 subpages). A refresh that
+fails keeps the cached content; the existing notices say so with the age
+of what is shown (工单's `Freshness`, 会话's foreground-sync notice).
 
 ### 8. Loading — skeletons with the final geometry
 
@@ -206,7 +212,7 @@ Tokens and rules are [`web-motion.md`](web-motion.md). What moves:
 | P3a | cache tiers: `persistedKey` (`lib/query-provider.tsx`) adds host snapshots (`runtime/*` but `diagnostics`), `host.*` status, habit report and schedule, scheduled tasks, push status and terminal client to the persisted tier; `persist-tiers.unit.test.ts` pins the list | done 2026-12-03 |
 | P3b | `ListSkeleton` (`components/deck/list-skeleton.tsx`, 150 ms delay, real row height and lead) replaces 15 page / section `Loading…` lines (智能体, 仓库, 搜索, 技能, 自动标题, 命令, 用量, Git, 工作树, 输入统计, 工单列表, 动态, 诊断, run prompt); `loading-text-ratchet.unit.test.ts` lists the 8 left (buttons, labels) | done 2026-12-03 |
 | P2.2 | bars: every list column's title bar and tool bar (`bar.tsx`), 56 px title bar lines aligned with the detail headers on wide; 主机 / 我的 subpages get `PageBar`; ticket bucket headings use `sectionBar` | done 2026-12-03 |
-| P3c | refresh line and failed-refresh age in the header (§7) | |
+| P3c | `RefreshLine` + `useStaleRefresh` on the list bars, detail headers and `PageBar`; 主机 / 我的 phone heads opaque (no section headings slide under them) | done 2026-12-04 |
 | P4 | motion pass, checked with `web-frame-probe.sh` | |
 
 Each step lands and releases on its own.

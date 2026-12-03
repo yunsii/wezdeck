@@ -9,7 +9,8 @@ import { Button } from '#/components/ui/button'
 import { cn } from '#/lib/utils'
 
 import { BackButton } from './back-button'
-import { BAR_ROW, barTone } from './bar'
+import { BAR_ROW, RefreshLine, barTone } from './bar'
+import { useStaleRefresh } from '#/lib/use-stale-refresh'
 
 /** the bar's tone and edge (bar.tsx): surface over the paper body */
 export const detailBar = barTone
@@ -137,6 +138,8 @@ export function PageBar({
   actions?: React.ReactNode
   className?: string
 }) {
+  // the page's own reads (host snapshots, settings) under this bar
+  const refreshing = useStaleRefresh()
   return (
     <header
       data-testid="page-bar"
@@ -159,6 +162,7 @@ export function PageBar({
         </h1>
         {actions}
       </div>
+      <RefreshLine on={refreshing} />
     </header>
   )
 }

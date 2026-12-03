@@ -10,12 +10,14 @@ import { ListBar, ToolBar } from './bar'
 export function StickyBar({
   bar,
   barRef,
+  refreshing,
   className,
   children,
 }: {
   /** the title bar's content */
   bar: React.ReactNode
   barRef?: React.Ref<HTMLDivElement>
+  refreshing?: boolean
   className?: string
   /** the tool bar's content (search, filter); none = no tool bar */
   children?: React.ReactNode
@@ -28,7 +30,7 @@ export function StickyBar({
         className,
       )}
     >
-      <ListBar ref={barRef} className="bg-transparent">
+      <ListBar ref={barRef} refreshing={refreshing} className="bg-transparent">
         {bar}
       </ListBar>
       {children ? (

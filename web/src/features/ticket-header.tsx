@@ -20,6 +20,8 @@ import { TicketDiffSheet } from './ticket-diff'
 import { TicketInfo } from './ticket-info'
 import { formatOriginLabel, safeExternalUrl } from './ticket-origin'
 import { formatRepoRoute, useStatusLabel } from './tickets-view'
+import { useStaleRefresh } from '#/lib/use-stale-refresh'
+import { RefreshLine } from '#/components/deck/bar'
 
 export function TicketHeader({
   data,
@@ -32,6 +34,7 @@ export function TicketHeader({
   const statusLabel = useStatusLabel()
   const [infoOpen, setInfoOpen] = useState(false)
   const [diffOpen, setDiffOpen] = useState(false)
+  const refreshing = useStaleRefresh(['runtime', 'collab', 'show'])
   const ticket = data.ticket
   const canInspectDiff = Boolean(
     ticket &&
@@ -166,6 +169,7 @@ export function TicketHeader({
           <Info size={18} aria-hidden />
         </Button>
       </div>
+      <RefreshLine on={refreshing} />
       <TicketInfo
         data={data}
         open={infoOpen}

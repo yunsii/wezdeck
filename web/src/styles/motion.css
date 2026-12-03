@@ -319,3 +319,41 @@ html:active-view-transition .toast-layer {
 .motion-collapse[data-ending-style] {
   height: 0;
 }
+
+/* RefreshLine (components/deck/bar.tsx, web-ux.md §7): a short accent
+   segment sliding along a bar's bottom edge while cached data refreshes;
+   held back 150 ms so a quick refresh never shows it. */
+.refresh-line {
+  opacity: 0;
+  animation: refresh-show 0s 150ms forwards;
+}
+.refresh-line::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 35%;
+  border-radius: 9999px;
+  background: var(--brand-running);
+  animation: refresh-slide 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes refresh-show {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes refresh-slide {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 300% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .refresh-line::before {
+    width: 100%;
+    opacity: 0.45;
+    animation: none;
+  }
+}

@@ -5,6 +5,8 @@
 // the detail header's line run as one; the tool bar (search, filter) sits
 // under it. Section headings inside a list (repository, ticket bucket) are
 // the one lower tier: 32 px, paper, a bottom hairline only.
+import { useLingui } from '@lingui/react/macro'
+
 import { cn } from '#/lib/utils'
 
 /** a bar's tone and edge */
@@ -23,14 +25,36 @@ export const sectionBar =
 export const groupEdge =
   'border-y border-brand-edge bg-brand-surface first-of-type:border-t-0'
 
+/**
+ * The refresh line along a bar's bottom edge (web-ux.md §7): shown while
+ * the cached answer on screen is refreshed (lib/use-stale-refresh), after
+ * 150 ms so a quick refresh never flashes it. The bar must be `relative`.
+ */
+export function RefreshLine({ on }: { on: boolean }) {
+  const { t } = useLingui()
+  if (!on) return null
+  return (
+    <span
+      role="status"
+      data-testid="refresh-line"
+      className="refresh-line pointer-events-none absolute inset-x-0 -bottom-px h-0.5 overflow-hidden"
+    >
+      <span className="sr-only">{t`Updating…`}</span>
+    </span>
+  )
+}
+
 /** a list column's title bar: title, search, icon actions, the create action */
 export function ListBar({
   className,
   children,
+  refreshing = false,
   ref,
 }: {
   className?: string
   children: React.ReactNode
+  /** the list shows its cached answer while it refreshes */
+  refreshing?: boolean
   ref?: React.Ref<HTMLDivElement>
 }) {
   return (
@@ -39,9 +63,15 @@ export function ListBar({
       data-testid="list-bar"
       // h-14: border-box, so the hairline is inside — 56 px, level with a
       // detail header's 55 px row under its own hairline
-      className={cn(BAR_ROW, barTone, 'h-14 shrink-0 gap-1.5 px-3', className)}
+      className={cn(
+        BAR_ROW,
+        barTone,
+        'relative h-14 shrink-0 gap-1.5 px-3',
+        className,
+      )}
     >
       {children}
+      <RefreshLine on={refreshing} />
     </div>
   )
 }

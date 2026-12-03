@@ -370,7 +370,7 @@ msgstr "A paired phone or tablet reaches the host over WebRTC, the relay as fall
 msgid "A person"
 msgstr "A person"
 
-#: src/features/tickets-view.tsx:489
+#: src/features/tickets-view.tsx:492
 msgid "A person (taken over)"
 msgstr "A person (taken over)"
 
@@ -485,8 +485,8 @@ msgid "Agent name"
 msgstr "Agent name"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:367
-#: src/features/session-list.tsx:456
+#: src/features/session-list.tsx:370
+#: src/features/session-list.tsx:459
 msgid "Agent sessions"
 msgstr "Agent sessions"
 
@@ -555,7 +555,7 @@ msgstr "Align the navigation rail and intro pages with the chat list."
 msgid "All"
 msgstr "All"
 
-#: src/features/tickets-view.tsx:199
+#: src/features/tickets-view.tsx:200
 msgctxt "filter"
 msgid "All"
 msgstr "All"
@@ -909,7 +909,7 @@ msgstr "Available on this computer only"
 #: src/features/console-me.tsx:413
 #: src/features/public-header.tsx:50
 #: src/features/session-worktree-manager.tsx:456
-#: src/features/ticket-header.tsx:93
+#: src/features/ticket-header.tsx:96
 msgid "Back"
 msgstr "Back"
 
@@ -1052,7 +1052,7 @@ msgstr "Cache"
 msgid "Cache hit"
 msgstr "Cache hit"
 
-#: src/features/session-header.tsx:137
+#: src/features/session-header.tsx:139
 msgid "cache hit {hit}%"
 msgstr "cache hit {hit}%"
 
@@ -1292,7 +1292,7 @@ msgid "Close window"
 msgstr "Close window"
 
 #: src/features/console-activity.tsx:116
-#: src/features/tickets-view.tsx:118
+#: src/features/tickets-view.tsx:119
 msgctxt "ticket status"
 msgid "closed"
 msgstr "closed"
@@ -1314,7 +1314,7 @@ msgstr "Cloudflare measures that time in GB-s: memory in GB × seconds running. 
 msgid "Codex is no longer running in this terminal."
 msgstr "Codex is no longer running in this terminal."
 
-#: src/features/tickets-view.tsx:256
+#: src/features/tickets-view.tsx:258
 msgid "Collab data unavailable: {unavailable}"
 msgstr "Collab data unavailable: {unavailable}"
 
@@ -1324,7 +1324,7 @@ msgstr "Collab metrics"
 
 #: src/features/me-notifications.tsx:159
 #: src/features/ticket-keys.tsx:150
-#: src/features/tickets-view.tsx:357
+#: src/features/tickets-view.tsx:359
 msgid "Collab tickets"
 msgstr "Collab tickets"
 
@@ -1515,7 +1515,7 @@ msgstr "Contents"
 msgid "Context"
 msgstr "Context"
 
-#: src/features/session-header.tsx:134
+#: src/features/session-header.tsx:136
 msgid "Context {usedTokens} / {limitTokens}"
 msgstr "Context {usedTokens} / {limitTokens}"
 
@@ -1812,7 +1812,7 @@ msgstr "Create ticket"
 msgid "Create workspace"
 msgstr "Create workspace"
 
-#: src/features/session-list.tsx:188
+#: src/features/session-list.tsx:189
 msgid "Creating sessions"
 msgstr "Creating sessions"
 
@@ -1900,7 +1900,7 @@ msgstr "Daily limit"
 msgid "Dark"
 msgstr "Dark"
 
-#: src/features/tickets-view.tsx:157
+#: src/features/tickets-view.tsx:158
 msgid "data as of {time}"
 msgstr "data as of {time}"
 
@@ -2046,7 +2046,7 @@ msgstr "Diagram"
 msgid "Diagram preview unavailable"
 msgstr "Diagram preview unavailable"
 
-#: src/features/ticket-header.tsx:152
+#: src/features/ticket-header.tsx:155
 msgid "Diff"
 msgstr "Diff"
 
@@ -2126,7 +2126,7 @@ msgstr "done"
 #: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:55
-#: src/features/session-list.tsx:100
+#: src/features/session-list.tsx:101
 #: src/features/session-reorder.tsx:295
 msgid "Done"
 msgstr "Done"
@@ -2228,7 +2228,7 @@ msgstr "Enabling…"
 #~ msgid "End this agent process and start a blank conversation in the same pane. The current conversation stays available in Switch conversation."
 #~ msgstr "End this agent process and start a blank conversation in the same pane. The current conversation stays available in Switch conversation."
 
-#: src/features/tickets-view.tsx:194
+#: src/features/tickets-view.tsx:195
 msgctxt "filter"
 msgid "Ended"
 msgstr "Ended"
@@ -2341,14 +2341,14 @@ msgid "Fable tier"
 msgstr "Fable tier"
 
 #: src/features/ticket-pipeline.tsx:106
-#: src/features/tickets-view.tsx:120
+#: src/features/tickets-view.tsx:121
 msgid "failed"
 msgstr "failed"
 
 #: src/features/disk-reclaim-control.tsx:177
 #: src/features/host-schedule.tsx:139
 #: src/features/session-chat-badges.tsx:56
-#: src/features/session-list.tsx:101
+#: src/features/session-list.tsx:102
 msgid "Failed"
 msgstr "Failed"
 
@@ -2620,7 +2620,7 @@ msgstr "Handoff brief"
 msgid "Handoff failed"
 msgstr "Handoff failed"
 
-#: src/features/tickets-view.tsx:488
+#: src/features/tickets-view.tsx:491
 msgid "Headless worker"
 msgstr "Headless worker"
 
@@ -2642,7 +2642,7 @@ msgstr "hit {hit}%"
 
 #: src/features/console-host.tsx:115
 #: src/features/console-host.tsx:117
-#: src/features/console-host.tsx:135
+#: src/features/console-host.tsx:138
 #: src/features/console-shell.tsx:106
 msgid "Host"
 msgstr "Host"
@@ -2663,7 +2663,7 @@ msgstr "Host health"
 
 #: src/features/remote-badge.tsx:88
 #: src/features/remote-badge.tsx:95
-#: src/features/tickets-view.tsx:142
+#: src/features/tickets-view.tsx:143
 msgid "Host offline"
 msgstr "Host offline"
 
@@ -2690,7 +2690,7 @@ msgid "Host status"
 msgstr "Host status"
 
 #: src/features/console-activity.tsx:247
-#: src/features/tickets-view.tsx:143
+#: src/features/tickets-view.tsx:144
 msgid "Host unreachable right now"
 msgstr "Host unreachable right now"
 
@@ -2762,7 +2762,7 @@ msgstr "Implement"
 msgid "Implement done"
 msgstr "Implement done"
 
-#: src/features/tickets-view.tsx:114
+#: src/features/tickets-view.tsx:115
 msgid "in progress"
 msgstr "in progress"
 
@@ -2794,7 +2794,7 @@ msgstr "Initial prompt"
 msgid "Initial prompt by phase (est. tokens)"
 msgstr "Initial prompt by phase (est. tokens)"
 
-#: src/features/tickets-view.tsx:487
+#: src/features/tickets-view.tsx:490
 msgid "Initiator"
 msgstr "Initiator"
 
@@ -3042,7 +3042,7 @@ msgstr "Light"
 msgid "Limits"
 msgstr "Limits"
 
-#: src/features/session-header.tsx:138
+#: src/features/session-header.tsx:140
 msgid "limits as of {limitsAt}"
 msgstr "limits as of {limitsAt}"
 
@@ -3124,7 +3124,7 @@ msgstr "Loading WSL tasks…"
 #: src/features/host-file-body.tsx:43
 #: src/features/repo-links.tsx:149
 #: src/features/session-global-search-results.tsx:124
-#: src/features/session-header.tsx:322
+#: src/features/session-header.tsx:326
 #: src/features/session-skeleton.tsx:20
 msgid "Loading…"
 msgstr "Loading…"
@@ -3389,7 +3389,7 @@ msgstr "Names sessions"
 msgid "Native"
 msgstr "Native"
 
-#: src/features/session-list.tsx:99
+#: src/features/session-list.tsx:100
 msgid "Needs a decision"
 msgstr "Needs a decision"
 
@@ -3407,11 +3407,11 @@ msgstr "Needs refresh"
 #~ msgstr "Needs you"
 
 #: src/features/ticket-diff.tsx:364
-#: src/features/ticket-header.tsx:145
+#: src/features/ticket-header.tsx:148
 msgid "Net diff"
 msgstr "Net diff"
 
-#: src/features/ticket-header.tsx:146
+#: src/features/ticket-header.tsx:149
 msgid "Net diff (d)"
 msgstr "Net diff (d)"
 
@@ -3444,7 +3444,7 @@ msgstr "New line"
 #: src/features/repo-section-header.tsx:124
 #: src/features/sent-history-row.tsx:119
 #: src/features/session-chat-group.tsx:165
-#: src/features/session-list.tsx:206
+#: src/features/session-list.tsx:207
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:432
 #: src/features/session-new-job.tsx:432
@@ -3579,7 +3579,7 @@ msgstr "No activity yet"
 msgid "No Agent session in this window"
 msgstr "No Agent session in this window"
 
-#: src/features/session-list.tsx:357
+#: src/features/session-list.tsx:360
 msgid "No agent sessions are running."
 msgstr "No agent sessions are running."
 
@@ -3620,7 +3620,7 @@ msgstr "No headless runs recorded for this ticket."
 msgid "No history samples"
 msgstr "No history samples"
 
-#: src/features/session-list.tsx:103
+#: src/features/session-list.tsx:104
 msgid "No human message yet"
 msgstr "No human message yet"
 
@@ -3709,7 +3709,7 @@ msgstr "No session titles recorded yet."
 msgid "No sessions match that search."
 msgstr "No sessions match that search."
 
-#: src/features/session-list.tsx:356
+#: src/features/session-list.tsx:359
 msgid "No sessions with this tag."
 msgstr "No sessions with this tag."
 
@@ -3729,7 +3729,7 @@ msgstr "No terminal windows."
 msgid "No text diff available"
 msgstr "No text diff available"
 
-#: src/features/tickets-view.tsx:379
+#: src/features/tickets-view.tsx:382
 msgid "No ticket selected"
 msgstr "No ticket selected"
 
@@ -3849,7 +3849,7 @@ msgstr "Note"
 msgid "Nothing is created until you confirm."
 msgstr "Nothing is created until you confirm."
 
-#: src/features/tickets-view.tsx:552
+#: src/features/tickets-view.tsx:555
 msgid "Nothing is waiting on you. Replies and failed runs show up here."
 msgstr "Nothing is waiting on you. Replies and failed runs show up here."
 
@@ -4001,11 +4001,11 @@ msgstr "Open in VS Code"
 msgid "Open now"
 msgstr "Open now"
 
-#: src/features/ticket-header.tsx:128
+#: src/features/ticket-header.tsx:131
 msgid "Open origin"
 msgstr "Open origin"
 
-#: src/features/ticket-header.tsx:128
+#: src/features/ticket-header.tsx:131
 msgid "Open origin: {originLabel}"
 msgstr "Open origin: {originLabel}"
 
@@ -4086,7 +4086,7 @@ msgstr "Opus tier"
 
 #: src/features/console-collab.tsx:259
 #: src/features/console-collab.tsx:275
-#: src/features/ticket-header.tsx:135
+#: src/features/ticket-header.tsx:138
 #: src/features/ticket-info.tsx:298
 #: src/features/ticket-info.tsx:360
 msgid "Origin"
@@ -4125,7 +4125,7 @@ msgstr "outline a plan before editing"
 msgid "Output"
 msgstr "Output"
 
-#: src/features/session-header.tsx:136
+#: src/features/session-header.tsx:138
 msgid "output {outputTokens}"
 msgstr "output {outputTokens}"
 
@@ -4229,7 +4229,7 @@ msgstr "Path"
 msgid "Pending"
 msgstr "Pending"
 
-#: src/features/tickets-view.tsx:184
+#: src/features/tickets-view.tsx:185
 msgctxt "filter"
 msgid "Pending"
 msgstr "Pending"
@@ -4581,7 +4581,7 @@ msgstr "Reject"
 msgid "Reject…"
 msgstr "Reject…"
 
-#: src/features/tickets-view.tsx:119
+#: src/features/tickets-view.tsx:120
 msgid "rejected"
 msgstr "rejected"
 
@@ -4716,12 +4716,12 @@ msgid "Repo filter"
 msgstr "Repo filter"
 
 #: src/features/composer-suggest-list.tsx:39
-#: src/features/session-header.tsx:363
+#: src/features/session-header.tsx:367
 #: src/features/session-tickets.tsx:218
 msgid "Repo tickets"
 msgstr "Repo tickets"
 
-#: src/features/session-header.tsx:364
+#: src/features/session-header.tsx:368
 msgid "Repo tickets (t)"
 msgstr "Repo tickets (t)"
 
@@ -4814,7 +4814,7 @@ msgstr "Requests (WebRTC / relay)"
 msgid "Research"
 msgstr "Research"
 
-#: src/features/tickets-view.tsx:189
+#: src/features/tickets-view.tsx:190
 msgctxt "filter"
 msgid "Research"
 msgstr "Research"
@@ -4844,7 +4844,7 @@ msgstr "Reset · 0% used"
 msgid "Reset this worktree to the latest default branch and restart its agent? Undelivered or local changes block the reset."
 msgstr "Reset this worktree to the latest default branch and restart its agent? Undelivered or local changes block the reset."
 
-#: src/features/session-header.tsx:125
+#: src/features/session-header.tsx:127
 msgid "resets {reset}"
 msgstr "resets {reset}"
 
@@ -5070,7 +5070,7 @@ msgstr "Run this on the host, then open the link it prints on that device:"
 #: src/features/console-collab.tsx:374
 #: src/features/console-collab.tsx:375
 #: src/features/ticket-pipeline.tsx:103
-#: src/features/tickets-view.tsx:124
+#: src/features/tickets-view.tsx:125
 msgid "running"
 msgstr "running"
 
@@ -5286,7 +5286,7 @@ msgstr "Search results"
 #: src/features/session-global-search-results.tsx:54
 #: src/features/session-global-search-results.tsx:55
 #: src/features/session-global-search.tsx:195
-#: src/features/session-list.tsx:125
+#: src/features/session-list.tsx:126
 msgid "Search sessions"
 msgstr "Search sessions"
 
@@ -5439,7 +5439,7 @@ msgid "Session"
 msgstr "Session"
 
 #: src/features/session-actions.tsx:44
-#: src/features/session-header.tsx:388
+#: src/features/session-header.tsx:392
 msgid "Session actions"
 msgstr "Session actions"
 
@@ -5491,8 +5491,8 @@ msgstr "Session id"
 msgid "Session ID, tmux, transcript file and capabilities"
 msgstr "Session ID, tmux, transcript file and capabilities"
 
-#: src/features/session-header.tsx:311
-#: src/features/session-header.tsx:340
+#: src/features/session-header.tsx:315
+#: src/features/session-header.tsx:344
 #: src/features/session-info.tsx:352
 msgid "Session info"
 msgstr "Session info"
@@ -5520,23 +5520,23 @@ msgstr "Sessions"
 
 #: src/features/console-shell.tsx:96
 #: src/features/landing-page.tsx:90
-#: src/features/session-header.tsx:297
-#: src/features/session-list.tsx:161
-#: src/features/session-list.tsx:489
+#: src/features/session-header.tsx:301
+#: src/features/session-list.tsx:162
+#: src/features/session-list.tsx:493
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:445
 msgctxt "nav"
 msgid "Sessions"
 msgstr "Sessions"
 
-#: src/features/session-list.tsx:436
+#: src/features/session-list.tsx:439
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 
 #: src/features/console-diagnostics.tsx:225
 #: src/features/console-me.tsx:464
 #: src/features/console-me.tsx:466
-#: src/features/console-me.tsx:486
+#: src/features/console-me.tsx:489
 #: src/features/console-shell.tsx:123
 msgid "Settings"
 msgstr "Settings"
@@ -5553,7 +5553,7 @@ msgstr "Shared hardlinks; reclaim may be smaller"
 msgid "Ship"
 msgstr "Ship"
 
-#: src/features/tickets-view.tsx:117
+#: src/features/tickets-view.tsx:118
 msgid "shipped"
 msgstr "shipped"
 
@@ -5815,7 +5815,7 @@ msgstr "State"
 #: src/features/session-info.tsx:87
 #: src/features/session-worktree-detail.tsx:65
 #: src/features/ticket-info.tsx:293
-#: src/features/tickets-view.tsx:175
+#: src/features/tickets-view.tsx:176
 msgid "Status"
 msgstr "Status"
 
@@ -5839,7 +5839,7 @@ msgstr "Sub-agent"
 msgid "Submit answers"
 msgstr "Submit answers"
 
-#: src/features/tickets-view.tsx:113
+#: src/features/tickets-view.tsx:114
 msgid "submitted"
 msgstr "submitted"
 
@@ -6053,7 +6053,7 @@ msgid "Terminal settings unavailable"
 msgstr "Terminal settings unavailable"
 
 #: src/features/session-info-actions.tsx:185
-#: src/features/session-list.tsx:146
+#: src/features/session-list.tsx:147
 #: src/features/terminal-windows.tsx:269
 msgid "Terminal windows"
 msgstr "Terminal windows"
@@ -6363,9 +6363,9 @@ msgstr "Ticket created (AI structuring in background)"
 msgid "Ticket ID and headless run metrics"
 msgstr "Ticket ID and headless run metrics"
 
-#: src/features/ticket-header.tsx:105
-#: src/features/ticket-header.tsx:160
-#: src/features/ticket-header.tsx:161
+#: src/features/ticket-header.tsx:108
+#: src/features/ticket-header.tsx:163
+#: src/features/ticket-header.tsx:164
 #: src/features/ticket-info.tsx:307
 msgid "Ticket info"
 msgstr "Ticket info"
@@ -6395,12 +6395,12 @@ msgid "Tickets"
 msgstr "Tickets"
 
 #: src/features/collab-top-bar.tsx:34
-#: src/features/tickets-view.tsx:397
+#: src/features/tickets-view.tsx:400
 msgctxt "nav"
 msgid "Tickets"
 msgstr "Tickets"
 
-#: src/features/tickets-view.tsx:380
+#: src/features/tickets-view.tsx:383
 msgid "Tickets appear here when ticket files or runs cross-repo work."
 msgstr "Tickets appear here when ticket files or runs cross-repo work."
 
@@ -6644,8 +6644,8 @@ msgstr "Unlock to resume auto-titling"
 #: src/features/session-commands.tsx:249
 #: src/features/session-global-search-preview.tsx:45
 #: src/features/session-global-search-results.tsx:101
-#: src/features/session-header.tsx:277
-#: src/features/session-header.tsx:279
+#: src/features/session-header.tsx:281
+#: src/features/session-header.tsx:283
 #: src/features/session-info.tsx:224
 msgid "Untitled session"
 msgstr "Untitled session"
@@ -6667,7 +6667,7 @@ msgstr "Update pending"
 msgid "Updated"
 msgstr "Updated"
 
-#: src/features/tickets-view.tsx:157
+#: src/features/tickets-view.tsx:158
 msgid "Updated {time}"
 msgstr "Updated {time}"
 
@@ -6687,6 +6687,7 @@ msgstr "Updating shell rail, sticky public header and architecture TOC…"
 msgid "Updating your selection…"
 msgstr "Updating your selection…"
 
+#: src/components/deck/bar.tsx:42
 #: src/features/session-global-search-results.tsx:76
 msgid "Updating…"
 msgstr "Updating…"
@@ -6759,11 +6760,11 @@ msgstr "Version"
 msgid "VHDX {vhdxSize} · reusable inside {reusable}"
 msgstr "VHDX {vhdxSize} · reusable inside {reusable}"
 
-#: src/features/tickets-view.tsx:538
+#: src/features/tickets-view.tsx:541
 msgid "via {handler}"
 msgstr "via {handler}"
 
-#: src/features/ticket-header.tsx:115
+#: src/features/ticket-header.tsx:118
 msgid "via {handlerRepo}"
 msgstr "via {handlerRepo}"
 
@@ -6870,21 +6871,21 @@ msgstr "Waiting on parallel slot"
 msgid "Waiting on repo cap"
 msgstr "Waiting on repo cap"
 
-#: src/features/tickets-view.tsx:116
+#: src/features/tickets-view.tsx:117
 msgid "waiting on target"
 msgstr "waiting on target"
 
 #: src/features/landing-page.tsx:119
 #: src/features/ticket-pipeline.tsx:104
-#: src/features/tickets-view.tsx:115
+#: src/features/tickets-view.tsx:116
 msgid "waiting on you"
 msgstr "waiting on you"
 
 #: src/features/landing-page.tsx:216
 #: src/features/session-chat-badges.tsx:54
-#: src/features/session-list.tsx:98
-#: src/features/tickets-view.tsx:396
-#: src/features/tickets-view.tsx:553
+#: src/features/session-list.tsx:99
+#: src/features/tickets-view.tsx:399
+#: src/features/tickets-view.tsx:556
 msgid "Waiting on you"
 msgstr "Waiting on you"
 
@@ -7171,7 +7172,7 @@ msgstr "working"
 #: src/features/chat-turn.tsx:196
 #: src/features/landing-page.tsx:344
 #: src/features/session-chat-badges.tsx:53
-#: src/features/session-list.tsx:102
+#: src/features/session-list.tsx:103
 msgid "Working"
 msgstr "Working"
 
@@ -7309,7 +7310,7 @@ msgid "yes"
 msgstr "yes"
 
 #: src/features/console-activity.tsx:172
-#: src/features/session-list.tsx:114
+#: src/features/session-list.tsx:115
 msgid "Yesterday"
 msgstr "Yesterday"
 
