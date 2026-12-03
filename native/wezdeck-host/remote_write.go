@@ -148,8 +148,6 @@ func runWriteAction(action string, args json.RawMessage, via, device string, cli
 		result, err = configureAgentProfileSettings(args)
 	case "repo.agent.set":
 		result, err = setRepoAgentProfile(args)
-	case "session.pin":
-		result, err = writeSessionPin(args)
 	case "session.order":
 		result, err = writeChatOrder(args)
 	case "session.tags.update":

@@ -33,11 +33,10 @@ import { clearable, useClearSession } from './session-clear'
 import type { SessionChat } from './session-chats'
 import { chatTone } from './session-chats'
 import { useChatCollapsed } from './session-collapse'
-import { openSessionRowMenu } from './session-pin'
+import { openSessionRowMenu } from './session-row-manage'
 import { requestNewSession } from './session-new'
 import { hasEditableGroupName } from './session-order'
 import { useGroupNameEditor } from './session-purpose'
-import { pinGroupLabel, SessionGroupPinCount } from './session-group-pin-count'
 import { useArmRowMenu } from './session-row-menu'
 import { SwipeActions } from './session-row-swipe'
 import { SessionTagsSlot, sessionRowTracks } from './session-tags-editor'
@@ -240,11 +239,7 @@ export function ChatGroupRow({
   const anchor = chat.sessions.find((session) => session.tmux_pane)
   const [collapsed, toggle] = useChatCollapsed(chat.key)
   const groupLabel = chat.purpose || chat.title
-  const groupAriaLabel = pinGroupLabel(
-    groupLabel,
-    chat.pinnedCount,
-    t`Pinned session`,
-  )
+  const groupAriaLabel = groupLabel
   const focusTone = chatTone(chat.focus)
   const focusUnavailable = useUnavailableProfile(chat.focus.agent_profile)
   const tone = chat.sessions.some((session) => chatTone(session) === 'waiting')
@@ -306,7 +301,6 @@ export function ChatGroupRow({
             <span className="shrink-0 text-meta text-brand-label tabular-nums">
               · {chat.sessions.length}
             </span>
-            <SessionGroupPinCount count={chat.pinnedCount} />
           </span>
           <span className="shrink-0 text-meta text-brand-label tabular-nums">
             {timeOf(chat.focus.ts || chat.activity)}
@@ -351,7 +345,6 @@ export function ChatGroupRow({
       <span className="shrink-0 text-meta text-brand-label tabular-nums">
         {chat.sessions.length}
       </span>
-      <SessionGroupPinCount count={chat.pinnedCount} />
     </Button>
   )
   const canStart = Boolean(anchor) && device.state === 'approved'

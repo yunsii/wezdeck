@@ -121,30 +121,6 @@ func useTempSessionStore(t *testing.T) string {
 	return path
 }
 
-func TestSessionPinsLiveOnTheSession(t *testing.T) {
-	useTempSessionStore(t)
-	pending := "pending-00000000-0000-4000-8000-000000000001"
-	bindLiveChats([]chatObservation{{AgentID: pending, Pane: paneA, Worktree: "/wt/a"}})
-	at, err := setSessionPin(pending, true)
-	if err != nil || at <= 0 {
-		t.Fatalf("pin: at=%d err=%v", at, err)
-	}
-	if retry, err := setSessionPin(pending, true); err != nil || retry != at {
-		t.Fatalf("repeated pin: at=%d err=%v", retry, err)
-	}
-	bindLiveChats([]chatObservation{{AgentID: "real", Pane: paneA, Worktree: "/wt/a"}})
-	if pins := storePins(currentSessionStore()); len(pins) != 1 || pins["real"] != at {
-		t.Fatalf("pending resolved: %v", pins)
-	}
-	if _, err := setSessionPin("real", false); err != nil {
-		t.Fatal(err)
-	}
-	// The unpin leaves a history marker so an archived session stays listed.
-	if pins := storePins(currentSessionStore()); len(pins) != 1 || pins["real"] != 0 {
-		t.Fatalf("unpin: %v", pins)
-	}
-}
-
 // The legacy files are folded in once, onto the session holding each id,
 // and left in place for a rollback.
 func TestLegacySavedStateImport(t *testing.T) {

@@ -157,7 +157,7 @@ var remoteReads = setOf(
 )
 
 var remoteWrites = setOf(
-	"send", "input.metrics.record", "window.manage", "deferred.enqueue", "deferred.policy", "deferred.release", "deferred.cancel", "key", "reply", "attach", "upload", "sent.action", "clear", "session.new", "session.new.trust", "agent.profile.configure", "agent.profile.model", "agent.profile.settings", "repo.agent.set", "session.restart", "session.switch", "session.open", "session.pin", "session.order", "session.tags.update", "session.follow_up.update", "session.delete",
+	"send", "input.metrics.record", "window.manage", "deferred.enqueue", "deferred.policy", "deferred.release", "deferred.cancel", "key", "reply", "attach", "upload", "sent.action", "clear", "session.new", "session.new.trust", "agent.profile.configure", "agent.profile.model", "agent.profile.settings", "repo.agent.set", "session.restart", "session.switch", "session.open", "session.order", "session.tags.update", "session.follow_up.update", "session.delete",
 	"session.handoff", "session.autotitle.update", "habit.refresh", "habit.schedule.update", "schedule.control", "ticket.draft", "ticket.new", "ticket.close", "ticket.manager.start", "ticket.manager.park", "ticket.manager.send", "worktree.describe", "worktree.recycle", "worktree.remove", "host.warp.set", "disk.reclaim.start",
 	"device.approve", "device.revoke",
 	"diag.submit",

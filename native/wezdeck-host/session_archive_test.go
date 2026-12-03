@@ -85,19 +85,20 @@ func TestArchivedCodexSessionWithNoAgentPane(t *testing.T) {
 	if err != nil || len(list.(map[string]any)["sessions"].([]sessionCard)) != 0 {
 		t.Fatalf("old archive must leave the list: %#v %v", list, err)
 	}
-	if _, err := setSessionPin("tracked", true); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := setSessionPin("tracked", false); err != nil {
+	// a pin saved before pinning was removed keeps the archive listed
+	if _, err := updateSessionStore(func(s *sessionStore, now int64) bool {
+		sessionForAgent(s, "tracked", now).PinnedAt = now
+		return true
+	}); err != nil {
 		t.Fatal(err)
 	}
 	list, err = listSessionsFor(true)
 	if err != nil {
 		t.Fatal(err)
 	}
-	unpinned := list.(map[string]any)["sessions"].([]sessionCard)
-	if len(unpinned) != 1 || unpinned[0].ID != "tracked" || unpinned[0].PinnedAt != 0 {
-		t.Fatalf("unpinned archive must return to the regular list: %#v", unpinned)
+	kept := list.(map[string]any)["sessions"].([]sessionCard)
+	if len(kept) != 1 || kept[0].ID != "tracked" {
+		t.Fatalf("an old pin must keep the archive listed: %#v", kept)
 	}
 	if _, err := updateSessionAnnotation("tracked", func(value *sessionAnnotation) {
 		value.Tags, value.FollowUp = []string{"待跟进"}, "下周复查"
@@ -407,10 +408,11 @@ func TestRecoverCodexRejectsProcessThatExitsBeforeTUIReady(t *testing.T) {
 	}
 }
 
-// A fresh Codex start in a pinned session's pane is the next chat of that
-// session (docs/session-identity.md): the pin stays on the session, which
-// lists its current chat, and the earlier chat stays readable by name.
-func TestFreshCodexKeepsPinOnSession(t *testing.T) {
+// A fresh Codex start in a saved session's pane is the next chat of that
+// session (docs/session-identity.md): its saved state (a tag) stays on the
+// session, which lists its current chat, and the earlier chat stays
+// readable by name.
+func TestFreshCodexKeepsSavedStateOnSession(t *testing.T) {
 	dir, socket, pane, attention := restartFixture(t)
 	t.Setenv("HOME", dir)
 	t.Setenv("WEZDECK_SESSION_PINS", filepath.Join(dir, "pins.json"))
@@ -426,8 +428,7 @@ func TestFreshCodexKeepsPinOnSession(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(transcripts, "rollout-2026-11-26T09-49-10-"+old+".jsonl"), []byte(content), 0600); err != nil {
 		t.Fatal(err)
 	}
-	pinnedAt, err := setSessionPin(old, true)
-	if err != nil {
+	if _, err := updateSessionAnnotation(old, func(v *sessionAnnotation) { v.Tags = []string{"saved"} }); err != nil {
 		t.Fatal(err)
 	}
 	// Start with a managed launcher before the Codex process appears.
@@ -472,9 +473,9 @@ func TestFreshCodexKeepsPinOnSession(t *testing.T) {
 		for _, card := range list.(map[string]any)["sessions"].([]sessionCard) {
 			cards[card.ID] = card
 		}
-		if _, listed := cards[old]; listed || cards[want].TmuxPane != pane || cards[want].PinnedAt != pinnedAt ||
+		if _, listed := cards[old]; listed || cards[want].TmuxPane != pane || len(cards[want].Tags) != 1 ||
 			cards[want].WDSession == "" {
-			t.Fatalf("expected the pinned session on its current chat %s: %#v", want, cards)
+			t.Fatalf("expected the saved session on its current chat %s: %#v", want, cards)
 		}
 	}
 	assertList(pending)

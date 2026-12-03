@@ -1,5 +1,5 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
-// covers: web/src/features/session-pin.tsx web/src/features/session-list.tsx
+// covers: web/src/features/session-row-manage.tsx web/src/features/session-row-menu.tsx web/src/features/session-list.tsx
 // covers: web/src/features/session-chat-row.tsx web/src/features/session-chat-group.tsx web/src/features/session-chats.ts
 // covers: web/src/features/session-reorder.tsx web/src/features/session-list-item.tsx
 import { chromium } from '@playwright/test'
@@ -155,18 +155,16 @@ async function checkArchivedRowMenus(page: Page, first: Locator) {
     .getByRole('menuitem', { name: '归档会话' })
     .waitFor()
 }
-// One end-to-end scenario intentionally keeps the full pin/unpin lifecycle together.
-// eslint-disable-next-line max-lines-per-function
-it('pins one grouped session inside its own repository and restores it on unpin', async () => {
+// One scenario keeps the row menu's lifecycle together: tags (and the row
+// holding still as they change), the tag filter, the follow-up note, archive.
+it('edits tags, filters by tag, notes a follow-up and offers archive from row menus', async () => {
   const browser = await chromium.launch()
   try {
     const root = '/fixture/first/shared'
     const other = '/fixture/second/shared'
-    const pins = new Map<string, number>()
     const tags = new Map<string, string[]>()
     tags.set('first', ['待跟进', '待验证', '阻塞', '已完成'])
     const notes = new Map<string, string>()
-    let reject = false
     const rows = [
       sessionRow('first', root, 1),
       sessionRow('second', root, 2),
@@ -202,21 +200,10 @@ it('pins one grouped session inside its own repository and restores it on unpin'
           return reply({
             sessions: rows.map((session) => ({
               ...session,
-              pinned_at: pins.get(session.id),
               tags: tags.get(session.id),
               follow_up: notes.get(session.id),
             })),
           })
-        if (path === '/api/v1/remote/session.pin') {
-          if (reject) return reply({ error: 'fixture' }, 500)
-          const { id, pinned } = request.postDataJSON() as {
-            id: string
-            pinned: boolean
-          }
-          if (pinned) pins.set(id, Date.now())
-          else pins.delete(id)
-          return reply({ id, pinned_at: pins.get(id) ?? 0 })
-        }
         if (path === '/api/v1/remote/session.tags.update') {
           const { id, tags: next } = request.postDataJSON() as {
             id: string
@@ -297,48 +284,6 @@ it('pins one grouped session inside its own repository and restores it on unpin'
     await page.getByTestId('session-tag-filter').click()
     await page.getByRole('button', { name: '全部会话' }).click()
     await expect.poll(() => page.locator('[data-session]').count()).toBe(3)
-    await first.press('Shift+F10')
-    const action = page.getByTestId('session-row-pin')
-    await action.waitFor({ timeout: 5_000 })
-    await action.focus()
-    await page.keyboard.press('Enter')
-    const section = page.locator(`[data-repo-key="${root}"]`)
-    await section.locator('[data-session="first"][data-pinned]').waitFor()
-    await expectRowLayout(first, 48, 'chat-preview')
-    expect(await page.locator('[data-session="first"]').count()).toBe(1)
-    expect(
-      await page.locator(`[data-repo-key="${other}"] [data-pinned]`).count(),
-    ).toBe(0)
-    await expect
-      .poll(() => section.getByTestId('chat-group-pinned').textContent())
-      .toBe('1')
-    await section.getByTestId('chat-group-toggle').click()
-    await expectRowLayout(section.getByTestId('chat-group-toggle'), 48)
-    expect(await section.getByTestId('chat-group-pinned').textContent()).toBe(
-      '1',
-    )
-    expect(await section.locator('[data-session="second"]').count()).toBe(0)
-    expect(await first.isVisible()).toBe(true)
-    await expect.poll(() => pins.has('first')).toBe(true)
-
-    const otherDevice = await open()
-    await otherDevice.locator('[data-session="first"][data-pinned]').waitFor()
-    reject = true
-    await first.click({ button: 'right' })
-    await action.click()
-    await first.and(page.locator('[data-pinned]')).waitFor()
-    await page.locator('[data-sonner-toast][data-type="error"]').waitFor()
-    reject = false
-    await first.click({ button: 'right' })
-    await action.click()
-    await expect.poll(() => pins.has('first')).toBe(false)
-    await section.locator('[data-group] [data-session="first"]').waitFor()
-    expect(
-      await section
-        .getByTestId('chat-group-toggle')
-        .getAttribute('aria-expanded'),
-    ).toBe('true')
-    expect(await section.getByTestId('chat-group-pinned').count()).toBe(0)
     await first.click()
     await page.getByTestId('session-title').click()
     await page.getByRole('button', { name: '添加跟进备注' }).click()

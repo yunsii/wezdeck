@@ -173,7 +173,6 @@ const chatOf = (sample: Sample): SessionChat => {
     repoKey: '/demo/wezdeck',
     repoLabel: 'wezdeck',
     sessions,
-    grouped: sessions.length > 1,
     focus: sessions[0],
     unread: sample.unread ?? 0,
     activity: sessions[0].ts,

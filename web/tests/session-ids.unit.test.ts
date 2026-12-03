@@ -18,10 +18,7 @@ describe('session ids (docs/session-identity.md)', () => {
       'sessions',
       {},
       {
-        sessions: [
-          { id: 'ed19c73e', wd_session: S, pinned_at: 1 },
-          { id: 'legacy-only' },
-        ],
+        sessions: [{ id: 'ed19c73e', wd_session: S }, { id: 'legacy-only' }],
         creating_jobs: [
           { job: 'j', session_id: 'ed19c73e', anchor_session_id: 'ed19c73e' },
         ],

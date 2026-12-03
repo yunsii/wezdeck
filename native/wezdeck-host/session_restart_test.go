@@ -104,29 +104,33 @@ func TestFreshRestartKeepsPinOnSession(t *testing.T) {
 	}
 	t.Setenv("WEZDECK_SESSION_RESTART_CMD", stub)
 	bindLiveChats([]chatObservation{{AgentID: "s1", Pane: paneA, Worktree: "/wt/a"}})
-	at, err := setSessionPin("s1", true)
-	if err != nil {
+	// saved state (a tag) lives on the session and follows it to the new chat
+	if _, err := updateSessionAnnotation("s1", func(v *sessionAnnotation) { v.Tags = []string{"saved"} }); err != nil {
 		t.Fatal(err)
+	}
+	saved := func(id string) bool {
+		got := storeAnnotations(currentSessionStore())
+		return len(got) == 1 && len(got[id].Tags) == 1
 	}
 	fresh := json.RawMessage(`{"id":"s1","fresh":true}`)
 	writeStub("echo outcome=failed; exit 1")
 	if _, err := restartSession(fresh); err == nil {
 		t.Fatal("expected failed restart")
 	}
-	if pins := storePins(currentSessionStore()); len(pins) != 1 || pins["s1"] != at {
-		t.Fatalf("failed restart changed pin: %v", pins)
+	if !saved("s1") {
+		t.Fatalf("failed restart changed saved state: %v", storeAnnotations(currentSessionStore()))
 	}
 	writeStub("echo outcome=respawned; echo session_id=" + pending)
 	if _, err := restartSession(fresh); err != nil {
 		t.Fatal(err)
 	}
 	bindLiveChats([]chatObservation{{AgentID: pending, Prev: "s1", Pane: paneA, Worktree: "/wt/a"}})
-	if pins := storePins(currentSessionStore()); len(pins) != 1 || pins[pending] != at {
-		t.Fatalf("pending chat should carry the session pin: %v", pins)
+	if !saved(pending) {
+		t.Fatalf("pending chat should carry the saved state: %v", storeAnnotations(currentSessionStore()))
 	}
 	bindLiveChats([]chatObservation{{AgentID: "new-conversation", Pane: paneA, Worktree: "/wt/a"}})
-	if pins := storePins(currentSessionStore()); len(pins) != 1 || pins["new-conversation"] != at {
-		t.Fatalf("resolved chat should carry the session pin: %v", pins)
+	if !saved("new-conversation") {
+		t.Fatalf("resolved chat should carry the saved state: %v", storeAnnotations(currentSessionStore()))
 	}
 }
 

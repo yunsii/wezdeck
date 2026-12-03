@@ -96,7 +96,7 @@ discovery-path calls it:
   `chats[] {agent_id, family, started_at, reason, permission}` (the
   session's agent is the current chat's family; `permission` is the mode the
   chat first ran with, which every resume keeps —
-  [workspaces.md](./workspaces.md#permission-profiles)), `pinned_at`, `tags`, `follow_up`,
+  [workspaces.md](./workspaces.md#permission-profiles)), `pinned_at` (a pin from before 2026-12-03, read only to keep its session listed), `tags`, `follow_up`,
   `title` (manual only), `order_at`. Also an index from agent id to session
   id.
 - `session-pins.json` and `session-annotations.json` fold into this file.

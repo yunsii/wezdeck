@@ -22,7 +22,7 @@ import { useCopySessionReference } from './copy-reference'
 import { useDeviceState } from './device-state'
 import { clearable, useClearSession } from './session-clear'
 import { useDeleteSession } from './session-delete'
-import { SessionRowManageItems } from './session-pin'
+import { SessionRowManageItems } from './session-row-manage'
 
 const menuItemClass =
   'flex cursor-default items-center gap-2 rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-brand-soft'

@@ -13,7 +13,6 @@ export type SessionCard = {
   /** the agent runs an older program than the installed one; the host
    * resumes the session once idle (agent_upgrade_restart.go) */
   upgrade?: AgentUpgrade
-  pinned_at?: number
   tags?: string[]
   follow_up?: string
   agent: string

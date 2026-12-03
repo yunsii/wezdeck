@@ -36,19 +36,19 @@ export function ChatListItem({
   section?: QueueSection
   dimmed?: boolean
 }) {
-  const grouped = Boolean(chat.grouped) || chat.sessions.length > 1
+  const grouped = chat.sessions.length > 1
   return (
     <m.li
       layout="position"
       transition={SESSION_ROW_LAYOUT_TRANSITION}
       data-worktree={chat.title}
       data-group={grouped ? '' : undefined}
-      data-reorder={chat.pinned ? undefined : chat.key}
+      data-reorder={chat.key}
       data-section={section}
       data-handled={dimmed ? true : undefined}
       className={cn('relative', dimmed && 'opacity-55')}
     >
-      {reordering && !chat.pinned ? (
+      {reordering ? (
         <ReorderHandle
           repo={repo}
           chat={chat}

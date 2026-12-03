@@ -5,7 +5,6 @@
 import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Pin } from 'lucide-react'
 
 import { useLocale } from '#/lib/locale-context'
 import { recordVisit } from '#/lib/session-visits'
@@ -23,7 +22,7 @@ import type { SessionChat } from './session-chats'
 import { chatTone } from './session-chats'
 import { clearable, useClearSession } from './session-clear'
 import { useSessionDeletePending } from './session-delete-state'
-import { openSessionRowMenu } from './session-pin'
+import { openSessionRowMenu } from './session-row-manage'
 import { requestNewSession } from './session-new'
 import { useArmRowMenu } from './session-row-menu'
 import { SwipeActions } from './session-row-swipe'
@@ -105,7 +104,6 @@ export function ChatRow({
           to="/{-$locale}/console/sessions/$id"
           params={{ locale: localeParam, id: row.id }}
           data-session={row.id}
-          data-pinned={row.pinned_at ? true : undefined}
           data-chat={chat.key}
           replace={replace}
           aria-current={selected ? 'page' : undefined}
@@ -145,9 +143,6 @@ export function ChatRow({
                 {row.title?.trim() || agentLabel(row.agent, row.agent_profile)}
               </span>
               <span className="flex shrink-0 items-center gap-1.5 text-meta text-brand-label tabular-nums">
-                {row.pinned_at ? (
-                  <Pin size={12} aria-label={t`Pinned session`} />
-                ) : null}
                 {timeLabel}
               </span>
             </span>

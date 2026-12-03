@@ -437,7 +437,6 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 	cards = appendSavedHistory(cards, pins, annotations, recent, listed, closed, aliases)
 	fillWDSessions(cards, store)
 	for i := range cards {
-		cards[i].PinnedAt = pins[cards[i].ID]
 		cards[i].Tags = annotations[cards[i].ID].Tags
 		cards[i].FollowUp = annotations[cards[i].ID].FollowUp
 	}

@@ -68,7 +68,7 @@ cases=(
 if ((!quick)); then
   cases+=(
     'stable-navigation:session-stable.cdp.test.ts'
-    'pin-and-redirect:session-pin.cdp.test.ts'
+    'row-menu:session-row-menu.cdp.test.ts'
     'send-settlement:session-send-visibility.cdp.test.ts'
     'optimistic-settlement:optimistic-ui.cdp.test.ts'
   )

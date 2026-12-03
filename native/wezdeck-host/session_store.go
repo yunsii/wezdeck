@@ -54,9 +54,9 @@ type wdSession struct {
 	// Current: the chat its pane runs when that is not the newest (an
 	// earlier chat resumed with /resume); empty means the newest.
 	Current string `json:"current,omitempty"`
-	// Saved state the Web edits (formerly session-pins.json and
-	// session-annotations.json). Kept is the history marker an unpin leaves,
-	// so an archived session stays listed.
+	// Saved state (formerly session-pins.json and session-annotations.json).
+	// Kept keeps an archived session listed; PinnedAt is a pin from before
+	// pinning was removed (2026-12-03), read only for that same purpose.
 	PinnedAt int64    `json:"pinned_at,omitempty"`
 	Kept     bool     `json:"kept,omitempty"`
 	Tags     []string `json:"tags,omitempty"`
@@ -651,6 +651,7 @@ func bindListedChats(cards []sessionCard, entries map[string]attention.Entry) *s
 }
 
 // storePins / storeAnnotations: saved state keyed by each session's current
+// chat (storePins: the sessions kept listed — Kept, or an old pin)
 // chat, the id the Web still uses until it switches to session ids. Earlier
 // chats are history inside the session, never rows of their own.
 func storePins(s *sessionStore) map[string]int64 {

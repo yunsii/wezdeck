@@ -118,11 +118,6 @@ export type SessionChat = {
   repoLabel: string
   /** sessions in this worktree (pane order kept for switcher) */
   sessions: Array<SessionCard>
-  /** Keep the workspace group when some members are pinned above it. */
-  grouped?: boolean
-  /** a pinned session promoted above its worktree (not draggable) */
-  pinned?: boolean
-  pinnedCount?: number
   /** the session the row preview / open target uses */
   focus: SessionCard
   unread: number
@@ -295,64 +290,9 @@ export function buildChatGroups(
   )
 }
 
-/** Promote individual sessions inside their repository, keeping their worktree identity. */
-export function promoteSessionPins(
-  chats: Array<SessionChat>,
-): Array<SessionChat> {
-  const pinned: Array<SessionChat> = []
-  const ordinary: Array<SessionChat> = []
-  for (const chat of chats) {
-    const remaining: Array<SessionCard> = []
-    for (const row of chat.sessions) {
-      if (row.pinned_at) {
-        pinned.push({
-          ...chat,
-          sessions: [row],
-          focus: row,
-          pinned: true,
-          unread: Number(needsYou(row)),
-        })
-      } else {
-        remaining.push(row)
-      }
-    }
-    if (remaining.length === chat.sessions.length) {
-      ordinary.push(chat)
-      continue
-    }
-    const focus = resolveChatFocus(remaining)
-    if (focus) {
-      ordinary.push({
-        ...chat,
-        sessions: remaining,
-        focus,
-        unread: remaining.filter(needsYou).length,
-        grouped: chat.sessions.length > 1,
-        pinnedCount: chat.sessions.length - remaining.length,
-      })
-    }
-  }
-  pinned.sort(
-    (a, b) =>
-      (b.focus.pinned_at ?? 0) - (a.focus.pinned_at ?? 0) ||
-      a.focus.id.localeCompare(b.focus.id),
-  )
-  return [...pinned, ...ordinary]
-}
-
 /** flat chat order as the list paints them (j / k, default pick) */
 export function flattenChats(groups: Array<ChatRepoGroup>): Array<SessionChat> {
   return groups.flatMap((repo) => repo.chats)
-}
-
-/** the list as painted: fixed groups, pinned sessions first in each repo */
-export function paintChatGroups(
-  groups: Array<ChatRepoGroup>,
-): Array<ChatRepoGroup> {
-  return groups.map((repo) => ({
-    ...repo,
-    chats: promoteSessionPins(repo.chats),
-  }))
 }
 
 /** tab badge: how many chats actually wait on your input */

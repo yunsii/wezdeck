@@ -43,7 +43,7 @@ func TestPinnedSessionDetailFollowsClearBeforeListPoll(t *testing.T) {
 	bindLiveChats([]chatObservation{{AgentID: "before-clear", Family: "claude",
 		Pane: wdPane{Socket: socket, TmuxSession: "agent", Pane: pane}, Worktree: dir}})
 	sid := currentSessionStore().ByAgent["before-clear"]
-	if _, err := setSessionPin(sid, true); err != nil {
+	if _, err := updateSessionAnnotation(sid, func(v *sessionAnnotation) { v.Tags = []string{"saved"} }); err != nil {
 		t.Fatal(err)
 	}
 	doc, _ := json.Marshal(map[string]any{"entries": map[string]any{}, "recent": []map[string]any{

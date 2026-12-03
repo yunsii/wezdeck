@@ -12,14 +12,8 @@ import { useLocale } from '#/lib/locale-context'
 import { recordVisit } from '#/lib/session-visits'
 import { needsYou, useSessions } from './console-sessions'
 import type { SessionCard } from './console-sessions'
-import {
-  buildChatGroups,
-  chatTone,
-  flattenChats,
-  paintChatGroups,
-} from './session-chats'
+import { buildChatGroups, chatTone, flattenChats } from './session-chats'
 import { nextAfter, worktreeKey } from './session-order'
-import { useSessionPinRows } from './session-pin'
 import { useChatOrder } from './session-reorder'
 import {
   currentView,
@@ -61,10 +55,10 @@ export function useSessionNav(current: string) {
   const sessions = useSessions()
   const navigate = useNavigate()
   const { locale } = useLocale()
-  const rows = useSessionPinRows(sessions.data?.sessions ?? [])
-  // the list as painted (pins first), so a jump walks what you see
+  const rows = sessions.data?.sessions ?? []
+  // the list as painted, so a jump walks what you see
   const order = useChatOrder(sessions.data?.chat_order)
-  const groups = paintChatGroups(buildChatGroups(rows, order))
+  const groups = buildChatGroups(rows, order)
   const chats = flattenChats(groups)
   // jump targets: every session, not just each worktree's focus — two agents
   // in one worktree each get their own stop (Alt+l cycles both). `ordered`

@@ -70,8 +70,7 @@ export function useChatOrder(
   return live ? { ...base, [live.repo]: live.keys } : base
 }
 
-const draggable = (repo: ChatRepoGroup) =>
-  repo.chats.filter((chat) => !chat.pinned)
+const draggable = (repo: ChatRepoGroup) => repo.chats
 
 /**
  * The repository's full order after moving `key` to `to` among the visible

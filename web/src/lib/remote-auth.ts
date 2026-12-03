@@ -25,7 +25,6 @@ export const OPEN_ACTIONS = new Set([
   'repo.agent.set',
   'session.restart',
   'session.delete',
-  'session.pin',
   'session.order',
   'session.tags.update',
   'session.follow_up.update',

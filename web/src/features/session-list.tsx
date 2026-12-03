@@ -45,12 +45,7 @@ import { NewSessionButton } from './session-new'
 import { useStageText } from './session-new-panels'
 import { isVirtualSessionId, jobSessionId } from './session-new-route'
 import type { NewSessionJob } from './session-new-route'
-import {
-  buildChatGroups,
-  chatPreview,
-  paintChatGroups,
-  repoHeaderOf,
-} from './session-chats'
+import { buildChatGroups, chatPreview, repoHeaderOf } from './session-chats'
 import { openGlobalSessionSearch } from './session-global-search'
 import type { SessionChat } from './session-chats'
 import {
@@ -60,7 +55,6 @@ import {
   formatChatWeekday,
 } from './chat-time'
 import { retainPendingRouteRow } from './session-stable'
-import { useSessionPinRows } from './session-pin'
 import { useSessionListTrace } from './session-list-trace'
 import { SelectedRowEdgeBar } from './session-list-reveal'
 import {
@@ -282,7 +276,7 @@ export function SessionList({
   const sessions = useSessions()
   const forceLoading = useLoadingDebug('sessions')
   const syncNotice = useForegroundSyncNotice('list')
-  const rows = useSessionPinRows(sessions.data?.sessions ?? [])
+  const rows = sessions.data?.sessions ?? []
   const { selected: tagFilter, select: setTagFilter } = useSessionTagFilter()
   const stableRows = useRowsDuringPendingHandoff(rows, selected)
   const rowsWithReplies = useReplyPreviews(stableRows)
@@ -334,7 +328,7 @@ export function SessionList({
   const previewOf = (chat: SessionChat) =>
     chatPreview(chat.focus, previewLabels)
 
-  const painted = paintChatGroups(groups)
+  const painted = groups
   // 收件箱 / 进行中 filter the same sections and rows (session-view-groups)
   const held = useHeldQueue(rowsWithDrafts)
   const shown = viewGroups(painted, held, view)
@@ -421,7 +415,7 @@ export function SessionList({
                   {repo.chats.map((chat) => (
                     <ChatListItem
                       key={
-                        chat.grouped || chat.sessions.length > 1
+                        chat.sessions.length > 1
                           ? chat.key
                           : `session:${chat.focus.id}`
                       }
