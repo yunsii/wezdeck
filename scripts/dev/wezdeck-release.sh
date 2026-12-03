@@ -84,7 +84,7 @@ while (($#)); do
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
-wanted() { ((${#only[@]} == 0)) || [[ " ${only[*]} " == *" $1 "* ]]; }
+wanted() { ((${#only[@]} == 0)) || [[ " ${only[*]} ${batch_need[*]} " == *" $1 "* ]]; }
 
 cd "$REPO" || exit 1
 mkdir -p "$STATE/release" || exit 1
@@ -755,7 +755,7 @@ run_coordinator_loop() {
       return 0
     fi
 
-    batch_base="${prev_deployed:-$target_sha~1}"
+    batch_base="${prev_deployed:-$target_sha~1}"; mapfile -t batch_need < <(release_batch_need "$batch_base" "$target_sha")
     if [[ -n "$prev_deployed" ]] && git cat-file -e "$prev_deployed^{commit}" 2>/dev/null; then
       batch_count="$(git rev-list --count "$prev_deployed..$target_sha" 2>/dev/null || echo 1)"
     else
@@ -864,7 +864,7 @@ run_coordinator_loop() {
     for svc in otel:install-otel-collector local:install-local-api; do wanted relay && say '·' "${svc%%:*}" "$("$REPO/scripts/dev/${svc#*:}.sh" --refresh "$relay_fp" 2>&1 | tail -1)"; done
     notify_clients "$head" "$batch_count"
     # 7. Record deployed SHA & kick off Stage 3 async regression OUTSIDE locks.
-    release_state_update deployed "sha=$target_sha" "web_fp=$web_fp" "relay_fp=$relay_fp" "relay_do_fp=$relay_do_fp" "run_dir=$RUN"
+    release_state_update deployed "sha=$target_sha" "web_fp=$( ((web_changed)) && echo "$web_fp" || echo "${live_web:-$web_fp}")" "relay_fp=$relay_fp" "relay_do_fp=$relay_do_fp" "run_dir=$RUN"
     start_recycle_watch
     printf '%s event=batch_deployed batch=%d head=%s commits=%d %s logs=%s\n' \
       "$(date -Iseconds)" "$batch_num" "$head" "$batch_count" "${summary[*]}" "$RUN" >>"$STATE/release.log"

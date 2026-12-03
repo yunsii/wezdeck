@@ -542,7 +542,7 @@ build check.
 The script builds once per candidate and verifies that the exact commit is
 on `origin/master` before deploying either Web or relay. The two deploy jobs
 can run together once the push is confirmed. Each skips an already-current
-source fingerprint. Use `--only push|relay|web` to select jobs. Deploy-only
+source fingerprint. `--only push|relay|web` selects jobs (a coalesced batch still ships others' web / relay commits, `batch_need`). Deploy-only
 runs can fast-forward a clean primary checkout and require it to match the
 remote tip. `--force` redeploys current parts. Logs live under
 `~/.local/state/wezdeck/release/`, with a separate directory for the retry.

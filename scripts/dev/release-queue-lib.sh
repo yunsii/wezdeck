@@ -344,3 +344,12 @@ release_rollback_relay() {
   systemctl --user disable --now "$active" >/dev/null || return 1
   systemctl --user enable "$next" >/dev/null || return 1
 }
+
+# Jobs a coalesced batch must run whatever --only says: --only narrows the
+# lander's own release, but the batch BASE..TARGET can carry other landers'
+# web or relay commits, which must still ship (wanted() reads batch_need).
+batch_need=()
+release_batch_need() {
+  git diff --quiet "$1" "$2" -- web ':(exclude)web/tests' ':(exclude)web/vitest.*' 2>/dev/null || echo web
+  git diff --quiet "$1" "$2" -- native/wezdeck-host 2>/dev/null || echo relay
+}
