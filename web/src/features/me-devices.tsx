@@ -110,7 +110,7 @@ function LocalSources() {
                 key={`${client.origin}\n${client.user_agent}`}
                 data-testid="local-source"
                 title={client.user_agent}
-                className="grid gap-1 rounded-xl bg-brand-surface px-3 py-2"
+                className="grid gap-1 rounded-card bg-brand-surface px-3 py-2"
               >
                 <div className="flex items-center gap-2">
                   <span className="min-w-0 flex-1 truncate text-body">
@@ -270,7 +270,7 @@ function RemoteDevices() {
             key={device.id}
             data-testid="device-row"
             data-device={device.id}
-            className="flex items-center gap-3 rounded-xl bg-brand-surface px-3 py-2.5"
+            className="flex items-center gap-3 rounded-card bg-brand-surface px-3 py-2.5"
           >
             {/* what it is, then its state and facts on one quiet line; the
                 one action sits on the right, centred on both lines */}

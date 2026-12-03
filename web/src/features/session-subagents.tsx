@@ -107,7 +107,7 @@ export function SessionSubagents({ agents }: { agents?: Array<Subagent> }) {
   return (
     <section
       data-testid="session-subagents"
-      className="overflow-hidden rounded-xl bg-brand-surface"
+      className="overflow-hidden rounded-card bg-brand-surface"
     >
       <Button
         variant="plain"

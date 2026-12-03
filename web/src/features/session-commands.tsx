@@ -439,7 +439,7 @@ export function CommandPanel({
         ]
   const models = isAgy ? [] : ['opus', 'sonnet', 'haiku', 'default']
   const key =
-    'grid h-12 place-content-center gap-0.5 rounded-xl px-1 disabled:opacity-40'
+    'grid h-12 place-content-center gap-0.5 rounded-card px-1 disabled:opacity-40'
   return (
     <Sheet
       open={open}

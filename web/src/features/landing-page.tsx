@@ -57,7 +57,7 @@ export function LandingPage() {
             <Link
               to="/{-$locale}/console"
               params={{ locale: localeParam }}
-              className="key-press inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-text px-5 text-body font-semibold text-brand-deck outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-offset-2 focus-visible:ring-offset-brand-deck"
+              className="key-press inline-flex min-h-11 items-center gap-2 rounded-card bg-brand-text px-5 text-body font-semibold text-brand-deck outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-offset-2 focus-visible:ring-offset-brand-deck"
             >
               {t`Open the console`}
               <ArrowRight size={16} aria-hidden />
@@ -65,7 +65,7 @@ export function LandingPage() {
             <Link
               to="/{-$locale}/architecture"
               params={{ locale: localeParam }}
-              className="key-press inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-surface px-4 text-body font-medium text-brand-text outline-none hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-brand-running"
+              className="key-press inline-flex min-h-11 items-center gap-2 rounded-card bg-brand-surface px-4 text-body font-medium text-brand-text outline-none hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-brand-running"
             >
               {t`How it fits together`}
             </Link>
@@ -107,7 +107,7 @@ export function LandingPage() {
             title={t`Tickets`}
             body={t`Hand work to another repository as a ticket. A headless agent researches and implements, and asks when it needs you.`}
             preview={
-              <div className="grid gap-1 rounded-xl bg-brand-surface px-3 py-2">
+              <div className="grid gap-1 rounded-card bg-brand-surface px-3 py-2">
                 <div className="flex items-center gap-2">
                   <Led tone="waiting" size={10} />
                   <span className="truncate text-caption font-medium text-brand-text">
@@ -128,7 +128,7 @@ export function LandingPage() {
             title={t`From anywhere`}
             body={t`A paired phone or tablet reaches the host over WebRTC, the relay as fallback. Writing takes a device you approved on the host.`}
             preview={
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-brand-surface px-3 py-2 text-meta">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-card bg-brand-surface px-3 py-2 text-meta">
                 <span className="inline-flex items-center gap-1.5 text-brand-text">
                   <Led tone="running" size={9} />
                   {t`WebRTC direct`}
@@ -184,7 +184,7 @@ function FeatureSlice({
   preview: React.ReactNode
 }) {
   return (
-    <article className="flex flex-col justify-between gap-4 rounded-2xl bg-brand-deck p-5">
+    <article className="flex flex-col justify-between gap-4 rounded-panel bg-brand-deck p-5">
       <div className="grid content-start gap-2">
         <h2 className="text-title font-semibold text-brand-text">{title}</h2>
         <p className="text-body leading-relaxed text-brand-muted">{body}</p>
@@ -246,7 +246,7 @@ function SessionStill() {
   return (
     <figure
       aria-label={t`Agent sessions`}
-      className="overflow-hidden rounded-2xl border border-brand-edge bg-brand-surface shadow-[0_18px_50px_-24px_rgb(0_0_0/0.3)]"
+      className="overflow-hidden rounded-panel border border-brand-edge bg-brand-surface shadow-[0_18px_50px_-24px_rgb(0_0_0/0.3)]"
     >
       {/* Flat Telegram-style session list */}
       <div>
@@ -350,10 +350,10 @@ function SessionStill() {
             </span>
           )}
         </div>
-        <div className="rounded-xl bg-brand-text px-3 py-2 text-caption leading-snug text-brand-deck">
+        <div className="rounded-card bg-brand-text px-3 py-2 text-caption leading-snug text-brand-deck">
           {active.userLine}
         </div>
-        <div className="rounded-xl bg-brand-surface px-3 py-2 text-caption leading-snug text-brand-text">
+        <div className="rounded-card bg-brand-surface px-3 py-2 text-caption leading-snug text-brand-text">
           {active.agentReply}
         </div>
       </div>

@@ -122,7 +122,7 @@ export function TicketHeader({
               originLabel ? t`Open origin: ${originLabel}` : t`Open origin`
             }
             title={originLabel || originUrl}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-caption text-brand-muted transition-colors hover:bg-brand-soft hover:text-brand-text"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-card px-2.5 text-caption text-brand-muted transition-colors hover:bg-brand-soft hover:text-brand-text"
           >
             <ExternalLink size={16} aria-hidden />
             <span className="hidden max-w-28 truncate sm:inline">
@@ -140,7 +140,7 @@ export function TicketHeader({
             title={t`Net diff (d)`}
             data-testid="ticket-diff-button"
             onClick={() => setDiffOpen(true)}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-caption text-brand-muted"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-card px-2.5 text-caption text-brand-muted"
           >
             <GitCompareArrows size={16} aria-hidden />
             <span className="hidden sm:inline">{t`Diff`}</span>
@@ -155,7 +155,7 @@ export function TicketHeader({
           title={t`Ticket info`}
           data-testid="ticket-info-button"
           onClick={() => setInfoOpen(true)}
-          className="size-9 shrink-0 rounded-xl text-brand-muted"
+          className="size-9 shrink-0 rounded-card text-brand-muted"
         >
           <Info size={18} aria-hidden />
         </Button>

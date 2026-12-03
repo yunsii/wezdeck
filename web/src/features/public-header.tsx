@@ -30,7 +30,7 @@ export function PublicHeader({
   const localeParam = locale === 'en' ? undefined : locale
   const navLink = (current: boolean) =>
     cn(
-      'inline-flex min-h-9 items-center rounded-xl px-3 text-caption transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
+      'inline-flex min-h-9 items-center rounded-card px-3 text-caption transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
       current
         ? 'bg-brand-soft font-semibold text-brand-text'
         : 'text-brand-muted hover:bg-brand-soft hover:text-brand-text',
@@ -55,7 +55,7 @@ export function PublicHeader({
             to="/{-$locale}"
             params={{ locale: localeParam }}
             data-testid="public-brand"
-            className="inline-flex min-w-0 items-center gap-2 rounded-xl px-1 py-1 text-title font-semibold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-brand-running sm:px-1.5"
+            className="inline-flex min-w-0 items-center gap-2 rounded-card px-1 py-1 text-title font-semibold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-brand-running sm:px-1.5"
           >
             <img
               src="/brand-icon.svg"
@@ -90,7 +90,7 @@ export function PublicHeader({
               href={SOURCE_URL}
               target="_blank"
               rel="noreferrer"
-              className="hidden min-h-9 items-center gap-1.5 rounded-xl px-3 text-caption text-brand-muted transition-colors outline-none hover:bg-brand-soft hover:text-brand-text focus-visible:ring-2 focus-visible:ring-brand-running md:inline-flex"
+              className="hidden min-h-9 items-center gap-1.5 rounded-card px-3 text-caption text-brand-muted transition-colors outline-none hover:bg-brand-soft hover:text-brand-text focus-visible:ring-2 focus-visible:ring-brand-running md:inline-flex"
             >
               <GitBranch size={14} aria-hidden />
               {t`Source`}
@@ -108,7 +108,7 @@ export function PublicHeader({
             to="/{-$locale}/console"
             params={{ locale: localeParam }}
             className={cn(
-              'key-press ml-0.5 inline-flex min-h-9 items-center gap-1 rounded-xl bg-brand-text px-2.5 text-caption font-semibold text-brand-deck outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-offset-2 focus-visible:ring-offset-brand-deck sm:ml-1 sm:gap-1.5 sm:px-3.5',
+              'key-press ml-0.5 inline-flex min-h-9 items-center gap-1 rounded-card bg-brand-text px-2.5 text-caption font-semibold text-brand-deck outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-offset-2 focus-visible:ring-offset-brand-deck sm:ml-1 sm:gap-1.5 sm:px-3.5',
               onBack && 'hidden sm:inline-flex',
             )}
           >

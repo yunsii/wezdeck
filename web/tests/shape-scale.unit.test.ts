@@ -3,6 +3,8 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import { cn } from '#/lib/utils'
+
 // The shape scale (styles/tokens.css, 2026-12-01): corners are named by
 // role — rounded-control / card / panel / sheet, plus full (pills) and none
 // (docks). Size steps (rounded-lg / xl / 2xl / 3xl) chosen per call site
@@ -19,7 +21,7 @@ const SIZE = new RegExp(
   `(?<![\\w-])rounded${SIDE}-(?:sm|md|lg|xl|2xl|3xl)(?![\\w-])`,
   'g',
 )
-const FEATURE_SIZE_STEPS = 280
+const FEATURE_SIZE_STEPS = 31
 
 // class names only: comment lines may say "rounded" or quote an old class
 const code = (file: string) =>
@@ -60,6 +62,15 @@ describe('shape scale', () => {
       0,
     )
     expect(count).toBeLessThanOrEqual(FEATURE_SIZE_STEPS)
+  })
+
+  it('cn lets a later radius override a role radius', () => {
+    expect(cn('rounded-card', 'rounded-none')).toBe('rounded-none')
+    expect(cn('rounded-control', 'rounded-full')).toBe('rounded-full')
+    expect(cn('rounded-xl', 'rounded-panel')).toBe('rounded-panel')
+    expect(cn('rounded-sheet', 'rounded-t-none')).toBe(
+      'rounded-sheet rounded-t-none',
+    )
   })
 
   it('docks are square: no glass rule rounds the tab bar or composer', () => {

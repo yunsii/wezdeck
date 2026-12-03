@@ -57,7 +57,7 @@ function LandingFrame({
     <div
       data-testid={testId}
       data-pinned={follow.pinned}
-      className="grid h-[26rem] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-xl border border-brand-edge"
+      className="grid h-[26rem] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-card border border-brand-edge"
     >
       <div className="grid min-h-0 grid-cols-[minmax(0,1fr)] content-start overflow-y-auto px-2.5">
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-end gap-2 py-2">

@@ -102,7 +102,7 @@ export function RunDetail({
           className="grid gap-2"
           title={t`Final output`}
         >
-          <div className="max-h-96 overflow-auto rounded-xl border border-brand-border bg-brand-deck p-3 text-brand-text">
+          <div className="max-h-96 overflow-auto rounded-card border border-brand-border bg-brand-deck p-3 text-brand-text">
             <ChatMarkdown
               text={record.final_text_tail}
               className="text-caption"
@@ -204,7 +204,7 @@ export function RunDetail({
             {showPrompt ? t`Hide initial prompt` : t`Show initial prompt`}
           </Button>
           {showPrompt ? (
-            <div className="max-h-96 overflow-auto rounded-xl border border-brand-border bg-brand-deck p-3 text-brand-text">
+            <div className="max-h-96 overflow-auto rounded-card border border-brand-border bg-brand-deck p-3 text-brand-text">
               {prompt.data?.ok ? (
                 <ChatMarkdown
                   text={prompt.data.text}

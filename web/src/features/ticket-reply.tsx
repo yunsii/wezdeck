@@ -71,7 +71,7 @@ function QuestionOptions({
     <fieldset className="grid gap-2" disabled={disabled}>
       <legend className="mb-2 text-body leading-snug font-semibold">
         {question.header ? (
-          <span className="mr-1.5 rounded-lg bg-brand-deck px-1.5 py-0.5 text-meta font-medium text-brand-muted">
+          <span className="mr-1.5 rounded-control bg-brand-deck px-1.5 py-0.5 text-meta font-medium text-brand-muted">
             {question.header}
           </span>
         ) : null}
@@ -92,7 +92,7 @@ function QuestionOptions({
             aria-pressed={on}
             onClick={() => onToggle(oi)}
             className={cn(
-              'key-press grid min-h-12 grid-cols-[minmax(0,1fr)_1.25rem] items-center gap-2 rounded-xl border px-3 py-2.5 text-left disabled:opacity-40',
+              'key-press grid min-h-12 grid-cols-[minmax(0,1fr)_1.25rem] items-center gap-2 rounded-card border px-3 py-2.5 text-left disabled:opacity-40',
               on
                 ? 'border-brand-text bg-brand-text/[0.06]'
                 : 'border-brand-edge bg-brand-deck',
@@ -195,7 +195,10 @@ export function TicketReply({
     }
   }
   return (
-    <section data-write className="grid gap-2 rounded-2xl bg-brand-surface p-4">
+    <section
+      data-write
+      className="grid gap-2 rounded-panel bg-brand-surface p-4"
+    >
       <h2 className="text-title font-semibold">{t`The agent is waiting for your answer`}</h2>
       {asked.length ? (
         <div className="grid gap-4" data-testid="ticket-questions">
@@ -238,7 +241,7 @@ export function TicketReply({
             ? t`Anything to add (optional)`
             : t`Your decision, extra context, or an answer to the challenge`
         }
-        className="min-h-24 rounded-xl bg-brand-deck text-body"
+        className="min-h-24 rounded-card bg-brand-deck text-body"
       />
       {device.state !== 'approved' ? (
         <p className="text-meta text-brand-muted">
@@ -261,7 +264,7 @@ export function TicketReply({
           type="button"
           disabled={busy || !answer.trim() || device.state !== 'approved'}
           onClick={() => void send(false)}
-          className="key-press min-h-11 rounded-xl border border-brand-edge text-body disabled:opacity-40"
+          className="key-press min-h-11 rounded-card border border-brand-edge text-body disabled:opacity-40"
         >
           {t`Reply`}
         </Button>
@@ -338,7 +341,7 @@ export function TicketSections({
   )
   if (shown.length === 0 && attachments.length === 0) return null
   return (
-    <div className="overflow-hidden rounded-2xl bg-brand-surface">
+    <div className="overflow-hidden rounded-panel bg-brand-surface">
       {shown.map((section) => {
         const body = cleanSectionBody(section.text)
         return (

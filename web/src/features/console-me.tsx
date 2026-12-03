@@ -442,7 +442,7 @@ function MeSubPage({ page }: { page: MePage }) {
       page === 'notifications' ? (
         body
       ) : (
-        <section className="grid min-w-0 grid-cols-1 gap-3 rounded-2xl bg-brand-surface p-4 md:rounded-none md:bg-transparent md:p-0">
+        <section className="grid min-w-0 grid-cols-1 gap-3 rounded-panel bg-brand-surface p-4 md:rounded-none md:bg-transparent md:p-0">
           {body}
         </section>
       )}

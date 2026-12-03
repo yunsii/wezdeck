@@ -217,7 +217,7 @@ function KeysSheet({
               <h3 className="sticky top-0 z-10 bg-brand-deck px-1 py-1 text-caption font-semibold text-brand-muted">
                 {group.title}
               </h3>
-              <ul className="overflow-hidden rounded-xl bg-brand-surface">
+              <ul className="overflow-hidden rounded-card bg-brand-surface">
                 {group.items.map((item) => (
                   <li
                     key={item.what}
@@ -258,7 +258,7 @@ export function KeysEntry() {
         data-testid="keys-entry"
         title={`${t`Keyboard shortcuts`} (?)`}
         aria-label={t`Keyboard shortcuts`}
-        className="flex min-h-11 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-center text-brand-muted transition-colors outline-none hover:bg-brand-soft hover:text-brand-text focus-visible:ring-2 focus-visible:ring-brand-running"
+        className="flex min-h-11 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-card px-0.5 py-1.5 text-center text-brand-muted transition-colors outline-none hover:bg-brand-soft hover:text-brand-text focus-visible:ring-2 focus-visible:ring-brand-running"
       >
         <Keyboard size={18} aria-hidden />
         <span className="max-w-full truncate text-meta leading-tight">

@@ -141,7 +141,7 @@ export function TicketReading({
               type="button"
               data-testid="ticket-parent-back"
               onClick={() => onOpen(ticket.parent!)}
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-caption text-brand-muted hover:text-brand-text"
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-control px-2.5 text-caption text-brand-muted hover:text-brand-text"
             >
               <ArrowLeft size={14} aria-hidden />
               <span>{t`Back to parent ticket`}</span>
@@ -168,7 +168,7 @@ export function TicketReading({
           <p
             role="status"
             data-testid="ticket-enriching-banner"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-running/10 px-3 py-2 text-meta text-status-running"
+            className="inline-flex items-center gap-1.5 rounded-card bg-brand-running/10 px-3 py-2 text-meta text-status-running"
           >
             <Sparkles size={14} aria-hidden />
             {t`AI is structuring the title and assumptions in the background…`}
@@ -350,7 +350,7 @@ function ChildrenTable({
       <ul
         aria-label={t`Children`}
         data-testid="ticket-children-list"
-        className="ticket-list overflow-hidden rounded-xl border border-brand-edge bg-brand-surface"
+        className="ticket-list overflow-hidden rounded-card border border-brand-edge bg-brand-surface"
       >
         {children.map((child) => {
           const tone = ticketTone(child)

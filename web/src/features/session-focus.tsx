@@ -93,7 +93,7 @@ export function FocusInTerminal({ focus }: { focus: FocusTarget | undefined }) {
       type="button"
       disabled={busy}
       onClick={() => void run()}
-      className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-brand-edge px-3 text-body font-medium disabled:opacity-40"
+      className="flex min-h-11 items-center justify-center gap-2 rounded-card border border-brand-edge px-3 text-body font-medium disabled:opacity-40"
     >
       <SquareTerminal size={15} aria-hidden />
       {t`Open in terminal`}

@@ -133,7 +133,7 @@ const Bubble = memo(function BubbleView({
         range={!mine}
         data-user-at={mine ? at : undefined}
         className={cn(
-          'min-w-0 rounded-xl px-3.5 py-2.5',
+          'min-w-0 rounded-card px-3.5 py-2.5',
           mine
             ? 'message-user bg-(--message-user-bg) text-body leading-relaxed break-words whitespace-pre-wrap text-(color:--message-user-text)'
             : 'message-agent bg-(--message-agent-bg) text-(color:--message-agent-text)',
@@ -554,7 +554,7 @@ function CompactDivider({
       }
     >
       {message.body ? (
-        <p className="mt-2 max-h-72 overflow-y-auto rounded-xl bg-brand-surface px-3 py-2 text-caption leading-relaxed whitespace-pre-wrap text-brand-muted">
+        <p className="mt-2 max-h-72 overflow-y-auto rounded-card bg-brand-surface px-3 py-2 text-caption leading-relaxed whitespace-pre-wrap text-brand-muted">
           {message.body}
         </p>
       ) : null}

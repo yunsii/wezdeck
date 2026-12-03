@@ -45,7 +45,7 @@ export function TicketRuns({
       </div>
       <ul
         aria-label={t`Runs`}
-        className="ticket-list overflow-hidden rounded-xl bg-brand-surface"
+        className="ticket-list overflow-hidden rounded-card bg-brand-surface"
       >
         {runs.map((item) => {
           const tone =
@@ -120,7 +120,7 @@ export function TicketRuns({
 export function RunMetricsTable({ runs }: { runs: Array<CollabRunSummary> }) {
   const { t } = useLingui()
   return (
-    <div className="overflow-x-auto rounded-xl border border-brand-edge bg-brand-surface">
+    <div className="overflow-x-auto rounded-card border border-brand-edge bg-brand-surface">
       <table
         className="w-full text-left font-mono text-meta"
         aria-label={t`Run metrics`}

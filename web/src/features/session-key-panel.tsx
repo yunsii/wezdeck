@@ -51,7 +51,7 @@ export function KeyPanel({
             onKey(key)
             onClose()
           }}
-          className="grid h-11 place-content-center gap-0.5 rounded-lg px-1 disabled:opacity-40"
+          className="grid h-11 place-content-center gap-0.5 rounded-control px-1 disabled:opacity-40"
         >
           <span className="text-body leading-none font-medium">{label}</span>
           <span className="text-meta leading-none text-brand-label">

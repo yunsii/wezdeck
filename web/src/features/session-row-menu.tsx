@@ -25,7 +25,7 @@ import { useDeleteSession } from './session-delete'
 import { SessionRowManageItems } from './session-row-manage'
 
 const menuItemClass =
-  'flex cursor-default items-center gap-2 rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-brand-soft'
+  'flex cursor-default items-center gap-2 rounded-control px-3 py-2 outline-none data-[highlighted]:bg-brand-soft'
 
 export type RowMenuSpec = {
   session: SessionCard
@@ -149,7 +149,7 @@ function RowMenuItems({
         <ContextMenu.Popup
           data-deck
           data-testid={`${prefix}-context-menu`}
-          className="motion-pop min-w-44 rounded-xl border border-brand-edge bg-brand-surface p-1 text-body text-brand-text shadow-lg outline-none"
+          className="motion-pop min-w-44 rounded-card border border-brand-edge bg-brand-surface p-1 text-body text-brand-text shadow-lg outline-none"
         >
           <ContextMenu.Item
             data-testid={`${prefix}-copy-reference`}

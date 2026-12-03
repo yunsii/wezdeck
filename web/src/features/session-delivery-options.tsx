@@ -82,7 +82,7 @@ export function SessionDeliveryOptions({
         return (
           <label
             key={option.value}
-            className="flex min-h-12 cursor-pointer items-center gap-3 border-b border-brand-edge px-2 text-body text-brand-text last:border-b-0 has-[:focus-visible]:rounded-lg has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-running"
+            className="flex min-h-12 cursor-pointer items-center gap-3 border-b border-brand-edge px-2 text-body text-brand-text last:border-b-0 has-[:focus-visible]:rounded-control has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-running"
           >
             <Input
               variant="bare"

@@ -122,12 +122,12 @@ export function UsageCard() {
   return (
     <div className="grid gap-3">
       {u.analytics === 'unconfigured' ? (
-        <p className="rounded-xl bg-brand-waiting/10 px-3 py-2 text-caption">
+        <p className="rounded-card bg-brand-waiting/10 px-3 py-2 text-caption">
           {t`Not connected yet: the Worker needs a read-only Cloudflare analytics token (secrets CF_ACCOUNT_ID and CF_ANALYTICS_TOKEN, permission "Account Analytics: Read").`}
         </p>
       ) : null}
       {u.errors.length ? (
-        <p className="rounded-xl bg-brand-waiting/10 px-3 py-2 text-meta break-all">
+        <p className="rounded-card bg-brand-waiting/10 px-3 py-2 text-meta break-all">
           {t`Some numbers are missing: ${missing}`}
         </p>
       ) : null}

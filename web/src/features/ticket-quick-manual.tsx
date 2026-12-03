@@ -76,7 +76,7 @@ export function AiDraftPreview({
       </div>
 
       {suggested && suggested !== toKey ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-brand-waiting/10 px-3 py-2 text-meta text-brand-text">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-card bg-brand-waiting/10 px-3 py-2 text-meta text-brand-text">
           <span>
             {t`AI suggests filing this to ${suggested} instead of ${toKey}.`}
           </span>
@@ -125,7 +125,7 @@ export function AiDraftPreview({
       </label>
 
       {draft.attachments.length > 0 ? (
-        <div className="grid gap-1 rounded-xl bg-brand-surface p-2.5 text-meta text-brand-muted">
+        <div className="grid gap-1 rounded-card bg-brand-surface p-2.5 text-meta text-brand-muted">
           <span>{t`Attached screenshots (kept with ticket)`}</span>
           <MessagePayloadView
             text=""

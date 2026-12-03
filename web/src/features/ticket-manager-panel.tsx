@@ -58,7 +58,7 @@ function ManagerUpgradeCard({
   return (
     <section
       data-testid="ticket-manager-upgrade"
-      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-edge bg-brand-surface px-3.5 py-2.5"
+      className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-brand-edge bg-brand-surface px-3.5 py-2.5"
     >
       <div className="flex min-w-0 items-center gap-2">
         <Bot size={16} aria-hidden className="shrink-0 text-brand-muted" />
@@ -380,7 +380,7 @@ export function TicketManagerPanel({
     <section
       data-testid="ticket-manager-panel"
       aria-label={t`Manager session`}
-      className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2.5 rounded-2xl border border-brand-edge bg-brand-surface/70 p-3"
+      className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2.5 rounded-panel border border-brand-edge bg-brand-surface/70 p-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
@@ -407,7 +407,7 @@ export function TicketManagerPanel({
                 data-testid="ticket-manager-park-button"
                 disabled={parkMutation.isPending}
                 onClick={() => parkMutation.mutate()}
-                className="inline-flex min-h-7 items-center gap-1 rounded-lg px-2 text-meta text-brand-muted"
+                className="inline-flex min-h-7 items-center gap-1 rounded-control px-2 text-meta text-brand-muted"
               >
                 <Moon size={13} aria-hidden />
                 <span>{t`Park`}</span>
@@ -420,7 +420,7 @@ export function TicketManagerPanel({
                 data-testid="ticket-manager-resume-button"
                 disabled={startMutation.isPending}
                 onClick={() => startMutation.mutate()}
-                className="inline-flex min-h-7 items-center gap-1 rounded-lg px-2 text-meta text-status-running"
+                className="inline-flex min-h-7 items-center gap-1 rounded-control px-2 text-meta text-status-running"
               >
                 <Play size={13} aria-hidden />
                 <span>{t`Wake`}</span>
@@ -448,7 +448,7 @@ export function TicketManagerPanel({
       {chatQuery.isPending ? (
         <div className="grid gap-2 py-2">
           <Skeleton className="h-4 w-2/3 rounded" />
-          <Skeleton className="h-12 w-full rounded-xl" />
+          <Skeleton className="h-12 w-full rounded-card" />
         </div>
       ) : messages.length === 0 && activePending.length === 0 ? (
         <p className="px-1 py-3 text-caption text-brand-muted">

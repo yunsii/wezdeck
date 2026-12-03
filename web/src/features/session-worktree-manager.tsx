@@ -171,7 +171,7 @@ function WorktreeRows({
                   type="button"
                   aria-label={`${t`Manage worktree`}: ${row.name}`}
                   onClick={() => onSelect(row)}
-                  className="absolute inset-y-0 left-0 right-12 rounded-lg focus-visible:ring-2 focus-visible:ring-brand-running md:right-9"
+                  className="absolute inset-y-0 left-0 right-12 rounded-control focus-visible:ring-2 focus-visible:ring-brand-running md:right-9"
                 />
                 <div className="pointer-events-none min-w-0 flex-1 py-2.5">
                   <div className="flex min-w-0 items-center gap-1.5">
@@ -224,7 +224,7 @@ function WorktreeRows({
                   aria-label={t`Copy path`}
                   title={`${t`Copy path`}: ${row.path}`}
                   onClick={() => onCopy(row.path)}
-                  className="relative z-10 inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-brand-muted hover:bg-brand-soft md:size-8"
+                  className="relative z-10 inline-flex size-11 shrink-0 items-center justify-center rounded-control text-brand-muted hover:bg-brand-soft md:size-8"
                 >
                   {copied === row.path ? (
                     <Check size={16} aria-hidden />
@@ -459,7 +459,7 @@ export function WorktreeManager({
               type="button"
               aria-label={t`Back`}
               onClick={() => setSelectedPath(null)}
-              className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-brand-muted"
+              className="inline-flex size-8 shrink-0 items-center justify-center rounded-control text-brand-muted"
             >
               <ArrowLeft size={17} aria-hidden />
             </Button>

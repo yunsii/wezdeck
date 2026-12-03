@@ -48,7 +48,7 @@ export function SessionPermissionKeys({
       data-testid="session-permission-keys"
       aria-busy={Boolean(pending)}
       className={cn(
-        'grid gap-2 rounded-2xl bg-brand-surface p-3',
+        'grid gap-2 rounded-panel bg-brand-surface p-3',
         pending && 'pointer-events-none',
       )}
     >
@@ -125,7 +125,7 @@ export function SessionPlanReview({
   return (
     <div
       className={cn(
-        'grid gap-3 rounded-2xl border border-brand-running/40 bg-brand-running/10 p-3',
+        'grid gap-3 rounded-panel border border-brand-running/40 bg-brand-running/10 p-3',
         pending && 'pointer-events-none',
       )}
       data-testid="session-plan-review"
@@ -134,7 +134,7 @@ export function SessionPlanReview({
     >
       <p className="text-body font-medium">{t`Plan ready for review`}</p>
       {excerpt ? (
-        <div className="max-h-96 overflow-y-auto rounded-xl bg-brand-deck px-3 py-2">
+        <div className="max-h-96 overflow-y-auto rounded-card bg-brand-deck px-3 py-2">
           <ChatMarkdown text={excerpt} />
         </div>
       ) : (

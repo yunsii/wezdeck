@@ -71,7 +71,7 @@ function WorkerPromptDisclosure({ prompts }: { prompts: Array<Message> }) {
     <Disclosure
       data-testid="ticket-run-prompt-disclosure"
       defaultOpen={false}
-      className="overflow-hidden rounded-xl border border-brand-edge bg-brand-surface"
+      className="overflow-hidden rounded-card border border-brand-edge bg-brand-surface"
       triggerClassName="min-h-10 px-3 text-caption font-medium text-brand-muted"
       title={t`Task prompt (${promptCount})`}
     >
@@ -155,7 +155,7 @@ export function TicketRunChat({
       aria-label={t`Execution conversation`}
       className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2.5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-edge bg-brand-surface px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-brand-edge bg-brand-surface px-3 py-2">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           {runIds.length > 1 ? (
             runIds.map((rid) => {
@@ -182,7 +182,7 @@ export function TicketRunChat({
                     setLimit(80)
                   }}
                   className={cn(
-                    'inline-flex min-h-7 items-center gap-1.5 rounded-lg px-2 py-0.5 text-meta',
+                    'inline-flex min-h-7 items-center gap-1.5 rounded-control px-2 py-0.5 text-meta',
                     !active && 'text-brand-muted',
                   )}
                 >
@@ -227,7 +227,7 @@ export function TicketRunChat({
             type="button"
             data-testid="ticket-run-details-button"
             onClick={() => setDetailsOpen(true)}
-            className="inline-flex min-h-7 items-center gap-1 rounded-lg px-2 text-meta text-brand-muted"
+            className="inline-flex min-h-7 items-center gap-1 rounded-control px-2 text-meta text-brand-muted"
           >
             <Terminal size={13} aria-hidden />
             <span>{t`Run log`}</span>
@@ -257,11 +257,11 @@ export function TicketRunChat({
         skeleton={
           <div
             data-testid="ticket-run-chat-loading"
-            className="rounded-xl border border-brand-edge bg-brand-surface p-4"
+            className="rounded-card border border-brand-edge bg-brand-surface p-4"
           >
             <SkeletonGroup className="grid gap-2.5">
               <Skeleton className="h-4 w-2/3 rounded" />
-              <Skeleton className="h-16 w-full rounded-xl" />
+              <Skeleton className="h-16 w-full rounded-card" />
               <Skeleton className="h-4 w-1/2 rounded" />
             </SkeletonGroup>
           </div>
@@ -270,14 +270,14 @@ export function TicketRunChat({
         {chat.isError ? (
           <p
             role="alert"
-            className="rounded-xl bg-brand-error/10 px-3 py-2 text-caption text-status-error"
+            className="rounded-card bg-brand-error/10 px-3 py-2 text-caption text-status-error"
           >
             {chat.error instanceof Error
               ? chat.error.message
               : String(chat.error)}
           </p>
         ) : messages.length === 0 ? (
-          <p className="rounded-xl border border-brand-edge bg-brand-surface px-4 py-6 text-center text-caption text-brand-muted">
+          <p className="rounded-card border border-brand-edge bg-brand-surface px-4 py-6 text-center text-caption text-brand-muted">
             {isLive
               ? t`Waiting for worker output…`
               : t`No conversation messages recorded for this run.`}

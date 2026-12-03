@@ -91,7 +91,7 @@ function ModeSelector({
           role="radio"
           aria-checked={mode === value}
           onClick={() => onChange(value)}
-          className={`grid min-h-12 cursor-pointer content-center justify-start rounded-xl border px-2 py-1.5 text-left ${
+          className={`grid min-h-12 cursor-pointer content-center justify-start rounded-card border px-2 py-1.5 text-left ${
             mode === value
               ? 'border-brand-running bg-brand-running/10'
               : 'border-brand-border'
@@ -217,7 +217,7 @@ export function HandoffActions({
   }
 
   const action =
-    'flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 text-caption disabled:opacity-40'
+    'flex min-h-11 items-center justify-center gap-1.5 rounded-card px-2 text-caption disabled:opacity-40'
   const busy = Boolean(jobId) && currentJob?.stage !== 'failed'
 
   if (busy) {
@@ -228,7 +228,7 @@ export function HandoffActions({
     return (
       <div
         data-testid="session-handoff-progress"
-        className="grid gap-1.5 rounded-xl bg-brand-deck p-2"
+        className="grid gap-1.5 rounded-card bg-brand-deck p-2"
       >
         <p className="px-1 text-caption text-brand-muted">{progress}</p>
       </div>
@@ -260,7 +260,7 @@ export function HandoffActions({
         role="group"
         aria-label={t`Hand off`}
         data-testid="session-handoff-confirm"
-        className="grid gap-1.5 rounded-xl bg-brand-deck p-2"
+        className="grid gap-1.5 rounded-card bg-brand-deck p-2"
         onKeyDown={(event) => {
           if (event.key !== 'Escape') return
           event.preventDefault()

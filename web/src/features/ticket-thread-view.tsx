@@ -80,7 +80,7 @@ export function TicketThread({
               data-asking={asking ? '' : undefined}
               className={cn(
                 // anywhere, not break-word: long paths / ids must not widen the bubble
-                'rounded-xl px-3.5 py-2.5 text-body leading-relaxed [overflow-wrap:anywhere]',
+                'rounded-card px-3.5 py-2.5 text-body leading-relaxed [overflow-wrap:anywhere]',
                 mine
                   ? 'bg-brand-text text-brand-deck'
                   : 'bg-brand-deck text-brand-text',

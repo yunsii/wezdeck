@@ -45,7 +45,7 @@ export function CollabTopBar({
             title={`${t`Runs, cache hit and cost`} · ${summary}`}
             aria-label={t`Runs, cache hit and cost`}
             data-testid="collab-metrics-button"
-            className="size-9 shrink-0 rounded-xl text-brand-muted"
+            className="size-9 shrink-0 rounded-card text-brand-muted"
           >
             <ChartColumn size={18} aria-hidden />
           </Button>
@@ -54,7 +54,7 @@ export function CollabTopBar({
             params={{ locale: locale === 'en' ? undefined : locale }}
             aria-label={t`Ticket activity`}
             title={`${t`Ticket activity`} (g a)`}
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl text-brand-muted outline-none transition-colors hover:bg-brand-soft hover:text-brand-text focus-visible:ring-2 focus-visible:ring-brand-running"
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-card text-brand-muted outline-none transition-colors hover:bg-brand-soft hover:text-brand-text focus-visible:ring-2 focus-visible:ring-brand-running"
           >
             <ListTree size={18} aria-hidden />
           </Link>
@@ -83,7 +83,7 @@ export function CollabTopBar({
         aria-label={t`Runs and cost`}
         title={t`Runs and cost`}
         onClick={() => setOpen(true)}
-        className="size-9 shrink-0 rounded-xl text-brand-muted"
+        className="size-9 shrink-0 rounded-card text-brand-muted"
       >
         <ChartColumn size={18} aria-hidden />
       </Button>
@@ -92,7 +92,7 @@ export function CollabTopBar({
         params={{ locale: locale === 'en' ? undefined : locale }}
         aria-label={t`Ticket activity`}
         title={t`Ticket activity`}
-        className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl text-brand-muted outline-none hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-brand-running"
+        className="inline-flex size-9 shrink-0 items-center justify-center rounded-card text-brand-muted outline-none hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-brand-running"
       >
         <ListTree size={18} aria-hidden />
       </Link>

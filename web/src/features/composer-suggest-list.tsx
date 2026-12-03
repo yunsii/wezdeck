@@ -52,7 +52,7 @@ export function TicketSuggestList({
           tabIndex={-1}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => onPick(item)}
-          className="grid min-h-10 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-lg px-2.5 py-1.5 text-left"
+          className="grid min-h-10 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-control px-2.5 py-1.5 text-left"
         >
           <Ticket size={14} aria-hidden className="shrink-0 text-brand-muted" />
           <span className="grid min-w-0">
@@ -109,7 +109,7 @@ export function SentSuggestList({
             tabIndex={-1}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onPick(item)}
-            className="grid min-h-10 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-lg px-2.5 py-1.5 text-left"
+            className="grid min-h-10 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-control px-2.5 py-1.5 text-left"
           >
             <History
               size={13}

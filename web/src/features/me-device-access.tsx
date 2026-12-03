@@ -50,7 +50,7 @@ export function DeviceAccess() {
       <p className="text-body">
         {t`Waiting for the host to approve this device. On the host run:`}
       </p>
-      <code className="block rounded-xl bg-brand-deck px-3 py-2 font-mono text-meta break-all select-all">
+      <code className="block rounded-card bg-brand-deck px-3 py-2 font-mono text-meta break-all select-all">
         {command}
       </code>
       <div className="flex flex-wrap gap-2">

@@ -57,7 +57,7 @@ const CardNode = memo(function CardView({ data }: NodeProps<Node<CardData>>) {
       onPointerLeave={() => setHover(null)}
       style={{ width: CARD_W, height: CARD_H }}
       className={cn(
-        'grid cursor-pointer content-start gap-1 rounded-xl border bg-brand-surface px-3.5 py-3 text-left shadow-[0_1px_0_var(--brand-border)] transition-[opacity,border-color,box-shadow] duration-[var(--motion-short)]',
+        'grid cursor-pointer content-start gap-1 rounded-card border bg-brand-surface px-3.5 py-3 text-left shadow-[0_1px_0_var(--brand-border)] transition-[opacity,border-color,box-shadow] duration-[var(--motion-short)]',
         state === 'selected'
           ? 'border-brand-running shadow-[0_0_0_3px_color-mix(in_srgb,var(--brand-running)_22%,transparent)]'
           : state === 'lit'
@@ -113,7 +113,7 @@ const LaneNode = memo(function LaneView({ data }: NodeProps<Node<LaneData>>) {
     <div
       style={{ width: data.w, height: data.h }}
       className={cn(
-        'rounded-2xl border border-brand-border',
+        'rounded-panel border border-brand-border',
         data.tone % 2 ? 'bg-brand-soft' : 'bg-transparent',
       )}
     >

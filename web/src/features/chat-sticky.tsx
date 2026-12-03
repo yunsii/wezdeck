@@ -287,7 +287,7 @@ export function StickyPrompt({
             // the user's own bubble, folded to one line (same fill, ink,
             // radius and size): it used to be a dark bordered strip that
             // read as a different thing from the message it points back to
-            className="flex h-10 w-full items-center rounded-xl message-user bg-(--message-user-bg) px-3.5 text-left text-body text-(color:--message-user-text) shadow-[0_8px_20px_-12px_rgb(0_0_0/0.45)]"
+            className="flex h-10 w-full items-center rounded-card message-user bg-(--message-user-bg) px-3.5 text-left text-body text-(color:--message-user-text) shadow-[0_8px_20px_-12px_rgb(0_0_0/0.45)]"
           >
             <span className="sticky-summary-text min-w-0 flex-1 truncate">
               {text}

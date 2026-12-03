@@ -296,7 +296,7 @@ function CopyButton({
       aria-label={label}
       title={label}
       className={cn(
-        'copyable-block-action absolute right-1 top-1 z-10 grid h-11 place-items-center rounded-lg bg-transparent text-brand-muted shadow-none hover:text-brand-text',
+        'copyable-block-action absolute right-1 top-1 z-10 grid h-11 place-items-center rounded-control bg-transparent text-brand-muted shadow-none hover:text-brand-text',
         count > 1 ? 'w-auto min-w-11' : 'w-11',
       )}
       onClick={(event) => {
@@ -309,7 +309,7 @@ function CopyButton({
       <span
         data-label={count > 1 ? label : undefined}
         className={cn(
-          'copy-run-label flex h-7 items-center justify-center gap-1 rounded-lg border border-brand-edge bg-brand-deck shadow-sm',
+          'copy-run-label flex h-7 items-center justify-center gap-1 rounded-control border border-brand-edge bg-brand-deck shadow-sm',
           count > 1 ? 'px-2 text-meta whitespace-nowrap' : 'w-7',
         )}
       >

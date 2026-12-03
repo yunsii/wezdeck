@@ -83,7 +83,7 @@ function RepoLinkRow({
       data-active={active ? '' : undefined}
       onMouseEnter={onHover}
       className={cn(
-        'flex min-w-0 items-center gap-1 rounded-xl bg-brand-surface pr-1.5 transition-colors',
+        'flex min-w-0 items-center gap-1 rounded-card bg-brand-surface pr-1.5 transition-colors',
         active && 'bg-brand-soft',
       )}
     >
@@ -100,7 +100,7 @@ function RepoLinkRow({
             via: 'click',
           })
         }
-        className="grid min-h-12 min-w-0 flex-1 content-center gap-0.5 rounded-xl px-3.5 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-running"
+        className="grid min-h-12 min-w-0 flex-1 content-center gap-0.5 rounded-card px-3.5 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-running"
       >
         <span className="flex min-w-0 items-center gap-1.5">
           <span className="min-w-0 truncate text-body font-medium text-brand-text">
@@ -154,7 +154,7 @@ function RepoLinksSkeleton() {
         {[0, 1, 2, 3].map((row) => (
           <div
             key={row}
-            className="grid min-h-12 content-center gap-1.5 rounded-xl bg-brand-surface px-3.5 py-2"
+            className="grid min-h-12 content-center gap-1.5 rounded-card bg-brand-surface px-3.5 py-2"
           >
             <Skeleton className="h-3 w-2/5" />
             <Skeleton className="h-2.5 w-3/5" />
@@ -348,7 +348,7 @@ export function RepoLinksSheet({
                   : t`vscode-links is not installed on the host.`}
             </p>
             {diagnostics.length && !links.length ? (
-              <ul className="grid gap-1 rounded-xl bg-brand-surface p-3 text-left font-mono text-meta text-brand-label">
+              <ul className="grid gap-1 rounded-card bg-brand-surface p-3 text-left font-mono text-meta text-brand-label">
                 {diagnostics.map((line) => (
                   <li key={line} className="break-words">
                     {line}
@@ -493,7 +493,7 @@ export function RepoLinksButton({
           onBeforeOpen?.()
           setOpen(true)
         }}
-        className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-brand-edge px-3 text-body font-medium"
+        className="flex min-h-11 items-center justify-center gap-2 rounded-card border border-brand-edge px-3 text-body font-medium"
       >
         <ExternalLink size={15} aria-hidden />
         {t`Repository links`}

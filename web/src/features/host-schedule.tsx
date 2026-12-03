@@ -197,7 +197,7 @@ export function SchedulePage() {
                       setTimes(next)
                       setEditing(true)
                     }}
-                    className="min-h-10 rounded-lg border border-brand-edge bg-brand-surface px-3 text-body text-brand-text outline-none focus-visible:ring-2 focus-visible:ring-brand-running"
+                    className="min-h-10 rounded-control border border-brand-edge bg-brand-surface px-3 text-body text-brand-text outline-none focus-visible:ring-2 focus-visible:ring-brand-running"
                   />
                 </label>
               ))}

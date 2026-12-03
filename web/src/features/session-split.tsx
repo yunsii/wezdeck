@@ -194,7 +194,7 @@ function SessionsLayout({ id, wide }: { id?: string; wide: boolean }) {
             )}
           </div>
         ) : (
-          <p className="rounded-2xl bg-brand-surface px-6 py-16 text-center text-caption text-brand-muted">
+          <p className="rounded-panel bg-brand-surface px-6 py-16 text-center text-caption text-brand-muted">
             {t`Pick a chat on the left. j / k move through the list.`}
           </p>
         )}

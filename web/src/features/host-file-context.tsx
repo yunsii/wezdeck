@@ -64,7 +64,7 @@ export function HostFileLink({
       onFocus={warm}
       onTouchStart={warm}
       onClick={() => viewer.openFile(openArgs)}
-      className="inline-flex max-w-full items-center gap-1 rounded-lg bg-brand-soft/80 px-1.5 py-px align-baseline text-status-running underline decoration-brand-running/40 underline-offset-2 transition-colors hover:bg-brand-soft"
+      className="inline-flex max-w-full items-center gap-1 rounded-control bg-brand-soft/80 px-1.5 py-px align-baseline text-status-running underline decoration-brand-running/40 underline-offset-2 transition-colors hover:bg-brand-soft"
     >
       <FileText size={13} aria-hidden className="shrink-0" />
       <span className="truncate">{children}</span>
@@ -101,10 +101,10 @@ export function ArtifactCard({
     <div
       data-testid="artifact-card"
       data-artifact-path={path}
-      className="grid gap-2 rounded-xl bg-brand-surface px-3.5 py-2.5"
+      className="grid gap-2 rounded-card bg-brand-surface px-3.5 py-2.5"
     >
       <div className="flex items-start gap-2.5">
-        <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-running/12 text-status-running">
+        <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-control bg-brand-running/12 text-status-running">
           <FileText size={16} aria-hidden />
         </span>
         <div className="grid min-w-0 flex-1 gap-0.5">
@@ -173,7 +173,7 @@ export function SessionDocumentsSection({
   return (
     <section className="grid gap-1" data-testid="session-documents">
       <SectionHeading className="bg-brand-deck">{t`Documents`}</SectionHeading>
-      <div className="divide-y divide-brand-edge overflow-hidden rounded-xl bg-brand-surface">
+      <div className="divide-y divide-brand-edge overflow-hidden rounded-card bg-brand-surface">
         {docs.map((doc) => (
           <Button
             key={doc.path}

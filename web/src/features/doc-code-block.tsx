@@ -87,7 +87,7 @@ export function DocCodeBlock({ code, lang }: { code: string; lang?: string }) {
   }
 
   return (
-    <div className="my-4 min-w-0 max-w-full overflow-hidden rounded-xl border border-brand-edge bg-brand-deck">
+    <div className="my-4 min-w-0 max-w-full overflow-hidden rounded-card border border-brand-edge bg-brand-deck">
       <div className="flex items-center justify-between gap-2 border-b border-brand-edge px-3 py-1.5 text-meta text-brand-label">
         <span className="truncate font-mono">{label}</span>
         <Button
@@ -95,7 +95,7 @@ export function DocCodeBlock({ code, lang }: { code: string; lang?: string }) {
           size="none"
           type="button"
           onClick={handleCopy}
-          className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-0.5 text-meta text-brand-muted hover:bg-brand-soft hover:text-brand-text"
+          className="inline-flex shrink-0 items-center gap-1 rounded-control px-2 py-0.5 text-meta text-brand-muted hover:bg-brand-soft hover:text-brand-text"
         >
           {copied ? (
             <>

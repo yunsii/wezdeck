@@ -121,7 +121,7 @@ const chatComponents: Components = {
     className ? (
       <code className={className}>{children}</code>
     ) : (
-      <code className="rounded-lg bg-brand-soft px-1 py-px font-mono text-caption">
+      <code className="rounded-control bg-brand-soft px-1 py-px font-mono text-caption">
         {children}
       </code>
     ),
@@ -132,7 +132,7 @@ const chatComponents: Components = {
     }
     return (
       <CopyableBlock>
-        <pre className="my-2 overflow-x-auto rounded-xl border border-brand-edge bg-brand-deck p-2.5 font-mono text-meta leading-snug">
+        <pre className="my-2 overflow-x-auto rounded-card border border-brand-edge bg-brand-deck p-2.5 font-mono text-meta leading-snug">
           {children}
         </pre>
       </CopyableBlock>
@@ -140,7 +140,7 @@ const chatComponents: Components = {
   },
   table: ({ children }) => (
     <CopyableBlock table className="my-2">
-      <div className="overflow-x-auto rounded-xl border border-brand-edge">
+      <div className="overflow-x-auto rounded-card border border-brand-edge">
         <table className="w-max min-w-full border-collapse text-caption">
           {children}
         </table>
@@ -218,7 +218,7 @@ const documentComponents: Components = {
   ),
   a: renderLink,
   blockquote: ({ children }) => (
-    <blockquote className="my-4 rounded-r-xl border-l-4 border-brand-running/55 bg-brand-deck/80 px-4 py-3 text-caption leading-relaxed text-brand-muted [&>p]:my-1.5 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0">
+    <blockquote className="my-4 rounded-r-card border-l-4 border-brand-running/55 bg-brand-deck/80 px-4 py-3 text-caption leading-relaxed text-brand-muted [&>p]:my-1.5 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0">
       {children}
     </blockquote>
   ),
@@ -240,13 +240,13 @@ const documentComponents: Components = {
       return <DocCodeBlock code={fence.code} lang={fence.lang} />
     }
     return (
-      <pre className="my-4 min-w-0 max-w-full overflow-x-auto rounded-xl border border-brand-edge bg-brand-deck p-3.5 font-mono text-meta leading-relaxed">
+      <pre className="my-4 min-w-0 max-w-full overflow-x-auto rounded-card border border-brand-edge bg-brand-deck p-3.5 font-mono text-meta leading-relaxed">
         {children}
       </pre>
     )
   },
   table: ({ children }) => (
-    <div className="my-4 w-full min-w-0 max-w-full overflow-x-auto rounded-xl border border-brand-edge bg-brand-surface">
+    <div className="my-4 w-full min-w-0 max-w-full overflow-x-auto rounded-card border border-brand-edge bg-brand-surface">
       <table className="w-full min-w-[30rem] border-collapse text-caption leading-relaxed">
         {children}
       </table>

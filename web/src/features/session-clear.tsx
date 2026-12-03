@@ -185,7 +185,7 @@ export function ClearButton({
         data-write
         disabled={busy || done}
         onClick={() => void clear(id).then(setDone)}
-        className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-brand-edge px-3 text-body font-medium disabled:opacity-40"
+        className="flex min-h-11 items-center justify-center gap-2 rounded-card border border-brand-edge px-3 text-body font-medium disabled:opacity-40"
       >
         {done ? t`Marked read` : t`Mark read`}
       </Button>

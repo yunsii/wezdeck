@@ -148,7 +148,7 @@ export function NewSessionPicker({
             key={option.value || '__default'}
             disabled={option.disabled}
             onClick={() => onPick(option.value)}
-            className="flex min-h-12 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-body text-brand-text hover:bg-brand-surface disabled:opacity-40 aria-selected:bg-brand-surface"
+            className="flex min-h-12 w-full items-center justify-between gap-3 rounded-control px-3 text-left text-body text-brand-text hover:bg-brand-surface disabled:opacity-40 aria-selected:bg-brand-surface"
           >
             <span className="flex min-w-0 items-center gap-2.5">
               {option.icon ? (
@@ -267,7 +267,7 @@ export function NewSessionSetupCard({
               aria-expanded={picker === 'repo'}
               disabled={sending || Boolean(group) || repositories.length < 2}
               onClick={() => onOpenPicker('repo')}
-              className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl bg-brand-surface px-3 text-left text-body text-brand-text disabled:opacity-60"
+              className="flex min-h-11 w-full items-center justify-between gap-2 rounded-card bg-brand-surface px-3 text-left text-body text-brand-text disabled:opacity-60"
             >
               <span className="flex min-w-0 items-center gap-2">
                 <FolderGit2
@@ -327,7 +327,7 @@ export function NewSessionSetupCard({
                 aria-expanded={picker === 'agent'}
                 disabled={sending}
                 onClick={() => onOpenPicker('agent')}
-                className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl bg-brand-surface px-3 text-left text-body text-brand-text disabled:opacity-60"
+                className="flex min-h-11 w-full items-center justify-between gap-2 rounded-card bg-brand-surface px-3 text-left text-body text-brand-text disabled:opacity-60"
               >
                 <span className="flex min-w-0 items-center gap-2">
                   {selectedAgent?.icon ? (

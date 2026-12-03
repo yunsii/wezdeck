@@ -74,7 +74,7 @@ function RepoTicketRow({
   return (
     <li
       data-testid="repo-ticket-row"
-      className="grid min-w-0 gap-1.5 rounded-xl bg-brand-surface p-3"
+      className="grid min-w-0 gap-1.5 rounded-card bg-brand-surface p-3"
     >
       <div className="flex min-w-0 items-start gap-2">
         <span className="mt-1 shrink-0">

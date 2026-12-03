@@ -137,7 +137,7 @@ function TechnicalDetailsSection({
           </span>
         </span>
       }
-      triggerClassName="rounded-xl bg-brand-surface px-3 py-2.5 transition-colors hover:bg-brand-soft"
+      triggerClassName="rounded-card bg-brand-surface px-3 py-2.5 transition-colors hover:bg-brand-soft"
       panelClassName="grid gap-3 pt-2"
     >
       <p className="px-1 text-meta text-brand-label">
@@ -438,7 +438,7 @@ function SessionInfoSheet({
 
         {(card?.tmux_pane || data.read_only) && approved ? (
           <section className="grid gap-2">
-            <div className="divide-y divide-brand-edge overflow-hidden rounded-xl bg-brand-surface">
+            <div className="divide-y divide-brand-edge overflow-hidden rounded-card bg-brand-surface">
               {card?.tmux_pane ? (
                 <Button
                   type="button"

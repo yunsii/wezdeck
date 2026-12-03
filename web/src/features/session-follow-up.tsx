@@ -122,7 +122,7 @@ export function SessionFollowUp({
           variant="plain"
           size="none"
           onClick={() => setEditing(true)}
-          className="flex min-h-11 w-full items-start gap-2 rounded-lg bg-brand-surface px-3 py-2 text-left text-caption text-brand-text hover:bg-brand-soft"
+          className="flex min-h-11 w-full items-start gap-2 rounded-control bg-brand-surface px-3 py-2 text-left text-caption text-brand-text hover:bg-brand-soft"
         >
           <span className="min-w-0 flex-1 whitespace-pre-wrap break-words">
             {row.follow_up || t`Add follow-up note`}

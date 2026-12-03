@@ -127,7 +127,7 @@ export function MermaidBlock({ code }: { code: string }) {
   return (
     <div
       data-testid="mermaid-block"
-      className="my-4 w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-brand-edge bg-brand-deck"
+      className="my-4 w-full min-w-0 max-w-full overflow-hidden rounded-card border border-brand-edge bg-brand-deck"
     >
       <div className="flex items-center justify-between gap-2 border-b border-brand-edge px-3 py-1.5 text-meta text-brand-label">
         <span className="font-mono">mermaid</span>
@@ -138,7 +138,7 @@ export function MermaidBlock({ code }: { code: string }) {
               size="none"
               type="button"
               onClick={() => setActualSize((prev) => !prev)}
-              className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-meta text-brand-muted hover:bg-brand-soft hover:text-brand-text"
+              className="inline-flex items-center gap-1 rounded-control px-2 py-0.5 text-meta text-brand-muted hover:bg-brand-soft hover:text-brand-text"
             >
               {actualSize ? (
                 <>
@@ -158,7 +158,7 @@ export function MermaidBlock({ code }: { code: string }) {
             size="none"
             type="button"
             onClick={() => setShowSource((prev) => !prev)}
-            className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-meta text-brand-muted hover:bg-brand-soft hover:text-brand-text"
+            className="inline-flex items-center gap-1 rounded-control px-2 py-0.5 text-meta text-brand-muted hover:bg-brand-soft hover:text-brand-text"
           >
             {showSource ? (
               <>
@@ -193,9 +193,9 @@ export function MermaidBlock({ code }: { code: string }) {
               data-testid="mermaid-loading"
               className="flex min-h-40 w-full flex-col justify-center gap-2.5 p-4"
             >
-              <Skeleton className="mx-auto h-5 w-2/5 rounded-lg" />
-              <Skeleton className="h-24 w-full rounded-xl" />
-              <Skeleton className="mx-auto h-4 w-3/5 rounded-lg" />
+              <Skeleton className="mx-auto h-5 w-2/5 rounded-control" />
+              <Skeleton className="h-24 w-full rounded-card" />
+              <Skeleton className="mx-auto h-4 w-3/5 rounded-control" />
             </SkeletonGroup>
           }
         >

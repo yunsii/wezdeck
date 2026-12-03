@@ -106,7 +106,7 @@ export function ArchitecturePage() {
                 href={`#${item.id}`}
                 aria-current={current ? 'location' : undefined}
                 className={cn(
-                  'shrink-0 rounded-xl px-2.5 py-1 text-caption transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
+                  'shrink-0 rounded-card px-2.5 py-1 text-caption transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
                   current
                     ? 'bg-brand-running/12 font-semibold text-status-running'
                     : 'text-brand-muted hover:bg-brand-soft hover:text-brand-text',
@@ -168,7 +168,7 @@ export function ArchitecturePage() {
             className="grid scroll-mt-28 gap-4 xl:scroll-mt-20"
           >
             <h2 className="text-display font-semibold">{p(COPY.concepts)}</h2>
-            <dl className="grid overflow-hidden rounded-2xl bg-brand-surface md:grid-cols-2">
+            <dl className="grid overflow-hidden rounded-panel bg-brand-surface md:grid-cols-2">
               {CONCEPTS.map((concept) => (
                 <div
                   key={concept.term.en}
@@ -215,7 +215,7 @@ export function ArchitecturePage() {
             className="grid scroll-mt-28 gap-4 xl:scroll-mt-20"
           >
             <h2 className="text-display font-semibold">{p(COPY.decisions)}</h2>
-            <div className="grid overflow-hidden rounded-2xl bg-brand-surface md:grid-cols-2">
+            <div className="grid overflow-hidden rounded-panel bg-brand-surface md:grid-cols-2">
               {decisions.map((decision) => (
                 <div
                   key={decision.title.en}
@@ -236,7 +236,7 @@ export function ArchitecturePage() {
             <Link
               to="/{-$locale}/console"
               params={{ locale: localeParam }}
-              className="key-press inline-flex min-h-11 items-center rounded-xl bg-brand-text px-5 text-body font-semibold text-brand-deck"
+              className="key-press inline-flex min-h-11 items-center rounded-card bg-brand-text px-5 text-body font-semibold text-brand-deck"
             >
               {p(COPY.console)}
             </Link>
@@ -244,7 +244,7 @@ export function ArchitecturePage() {
               href={SOURCE}
               target="_blank"
               rel="noreferrer"
-              className="key-press inline-flex min-h-11 items-center rounded-xl bg-brand-surface px-4 text-body font-medium hover:bg-brand-soft"
+              className="key-press inline-flex min-h-11 items-center rounded-card bg-brand-surface px-4 text-body font-medium hover:bg-brand-soft"
             >
               {p(COPY.source)}
             </a>
@@ -339,7 +339,7 @@ function CanvasFrame({
               }
         }
         className={cn(
-          'relative min-h-80 overflow-hidden rounded-2xl border border-brand-edge bg-brand-surface',
+          'relative min-h-80 overflow-hidden rounded-panel border border-brand-edge bg-brand-surface',
         )}
       >
         {/* isolate: React Flow lifts nodes with z-index; keep that inside */}
@@ -374,7 +374,7 @@ function CanvasFrame({
               ? void document.exitFullscreen()
               : void frame.current?.requestFullscreen()
           }
-          className="key-press absolute top-2.5 right-2.5 z-10 grid size-9 place-items-center rounded-xl border border-brand-edge bg-brand-deck text-brand-muted hover:text-brand-text"
+          className="key-press absolute top-2.5 right-2.5 z-10 grid size-9 place-items-center rounded-card border border-brand-edge bg-brand-deck text-brand-muted hover:text-brand-text"
         >
           {full ? (
             <Minimize2 size={16} aria-hidden />

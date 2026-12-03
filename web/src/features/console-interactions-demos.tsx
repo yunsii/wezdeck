@@ -81,7 +81,7 @@ function SessionFrame({
     <div
       data-testid={testId}
       data-pinned={pinned}
-      className="grid h-[26rem] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-xl border border-brand-edge"
+      className="grid h-[26rem] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-card border border-brand-edge"
     >
       <div className="grid min-h-0 grid-cols-[minmax(0,1fr)] content-start overflow-y-auto px-2.5">
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-end gap-2 py-2">
@@ -400,7 +400,7 @@ function TagPlaceFrame({
       <div
         className={
           surface
-            ? 'grid gap-1 rounded-2xl bg-brand-surface px-3.5 py-3'
+            ? 'grid gap-1 rounded-panel bg-brand-surface px-3.5 py-3'
             : 'grid gap-1 border-b border-brand-edge px-1 pb-2'
         }
       >
@@ -496,9 +496,9 @@ const STATUS_SAMPLE: Detail = {
 export function StatusBarDemo() {
   const [visibleUsage, setVisibleUsage] = useState('')
   return (
-    <div className="grid gap-1.5 rounded-2xl border-t border-brand-edge px-1 pt-2 pb-3">
+    <div className="grid gap-1.5 rounded-panel border-t border-brand-edge px-1 pt-2 pb-3">
       <SessionUsageAlerts data={STATUS_SAMPLE} visibleUsage={visibleUsage} />
-      <div className="flex items-end gap-2 rounded-3xl bg-brand-surface p-1.5">
+      <div className="flex items-end gap-2 rounded-sheet bg-brand-surface p-1.5">
         <span className="min-h-10 flex-1 px-3 py-2 text-body text-brand-label">
           发消息
         </span>
@@ -547,11 +547,11 @@ export function GitChurnDemo() {
   return (
     <div
       data-testid="git-churn"
-      className="flex h-56 flex-col justify-end rounded-2xl border-t border-brand-edge px-1 pb-3"
+      className="flex h-56 flex-col justify-end rounded-panel border-t border-brand-edge px-1 pb-3"
     >
       <div
         data-testid="git-churn-field"
-        className="flex items-end gap-2 rounded-3xl bg-brand-surface p-1.5"
+        className="flex items-end gap-2 rounded-sheet bg-brand-surface p-1.5"
       >
         <span className="min-h-10 flex-1 px-3 py-2 text-body text-brand-label">
           发消息

@@ -69,7 +69,7 @@ export function EmptySession({ data }: { data: Detail }) {
       {screen ? (
         <pre
           aria-label={t`Terminal screen`}
-          className="overflow-x-auto rounded-xl bg-brand-surface p-3 font-mono text-meta leading-snug text-brand-muted"
+          className="overflow-x-auto rounded-card bg-brand-surface p-3 font-mono text-meta leading-snug text-brand-muted"
         >
           {screen}
         </pre>

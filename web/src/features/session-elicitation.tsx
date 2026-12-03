@@ -257,7 +257,7 @@ export function SessionElicitation({
   return (
     <div
       className={cn(
-        'grid gap-3 rounded-2xl border border-brand-waiting/40 bg-brand-waiting/10 p-3',
+        'grid gap-3 rounded-panel border border-brand-waiting/40 bg-brand-waiting/10 p-3',
         pending && 'pointer-events-none',
       )}
       data-testid="session-elicitation"

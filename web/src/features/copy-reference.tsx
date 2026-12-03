@@ -135,7 +135,7 @@ export function RowCopyButton({
       }}
       className={cn(
         // centred on the dot's column (px-4 + half a 12 px dot ≈ 22 px)
-        'absolute bottom-1 left-0.5 grid size-10 place-items-center rounded-lg text-brand-label outline-none hover:text-brand-text focus-visible:ring-2 focus-visible:ring-brand-running md:bottom-1.5 md:left-2.5 md:size-6',
+        'absolute bottom-1 left-0.5 grid size-10 place-items-center rounded-control text-brand-label outline-none hover:text-brand-text focus-visible:ring-2 focus-visible:ring-brand-running md:bottom-1.5 md:left-2.5 md:size-6',
         !copied &&
           'md:opacity-0 md:group-hover/row:opacity-100 md:focus-visible:opacity-100',
         className,

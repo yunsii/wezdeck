@@ -173,7 +173,7 @@ function ToolRow({
   const [opened, setOpened] = useState(false)
   return (
     <Disclosure
-      className="min-w-0 rounded-lg"
+      className="min-w-0 rounded-control"
       onOpenChange={setOpened}
       chevron={false}
       // 转到后台 pinned top-right; the command text flows around it

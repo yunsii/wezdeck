@@ -16,39 +16,14 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '#/components/ui/popover'
-import { Card, CardContent, CardHeader, CardTitle } from '#/components/ui/card'
 import { Skeleton, SkeletonGroup } from '#/components/ui/skeleton'
 import { Tooltip } from '#/components/ui/tooltip'
 import type { ImeState } from '#/lib/runtime-contract'
 import type { ThemeMode } from '#/lib/theme-provider'
 import { rememberLocale } from '#/lib/locale-pref'
 import { cn } from '#/lib/utils'
-import { useRuntimeData } from './console-data'
 
 export type CheckStatus = 'loading' | 'ready' | 'warning' | 'offline'
-
-export function Panel({
-  title,
-  icon,
-  info,
-  children,
-}: {
-  title: string
-  icon: React.ReactNode
-  info?: string
-  children: React.ReactNode
-}) {
-  return (
-    <Card className="border-t-brand-running/50">
-      <CardHeader className="border-b border-brand-border pb-3">
-        <span className="text-status-running">{icon}</span>
-        <CardTitle className="font-medium tracking-tight">{title}</CardTitle>
-        {info ? <InfoTip text={info} /> : null}
-      </CardHeader>
-      <CardContent>{children}</CardContent>
-    </Card>
-  )
-}
 
 export function CategoryHeading({
   title,
@@ -67,107 +42,6 @@ export function CategoryHeading({
         </p>
       ) : null}
     </div>
-  )
-}
-
-export function ConsolePageHeader({
-  title,
-  description,
-}: {
-  title: string
-  description: string
-}) {
-  const { t } = useLingui()
-  const { data, connected, loading } = useRuntimeData()
-  return (
-    <Card
-      className={cn(
-        'grid items-center gap-7 border-t-2 border-t-brand-running px-6 py-5 max-md:grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto]',
-      )}
-    >
-      <div className="min-w-0">
-        <div className="mb-2 flex items-center gap-3">
-          <StatusPill
-            status={loading ? 'loading' : connected ? 'ready' : 'offline'}
-          />
-          <span className="text-meta text-brand-label">
-            {data?.health.api_version ?? 'v1'}
-          </span>
-        </div>
-        <h1 className="text-display font-semibold tracking-tight text-brand-text sm:text-3xl">
-          {title}
-        </h1>
-        <p className="mt-2 max-w-3xl text-caption leading-6 text-brand-muted">
-          {description}
-        </p>
-      </div>
-      <div className="flex flex-wrap gap-x-6 gap-y-3 text-caption text-brand-text">
-        <div className="grid gap-1">
-          <span className="text-meta text-brand-label">{t`Last sample`}</span>
-          <strong className="font-mono text-body font-medium tabular-nums">
-            {formatTime(data?.health.observed_at)}
-          </strong>
-        </div>
-        <div className="grid gap-1">
-          <span className="text-meta text-brand-label">{t`Uptime`}</span>
-          <strong className="font-mono text-body font-medium tabular-nums">
-            {formatDuration(data?.health.uptime_ms)}
-          </strong>
-        </div>
-      </div>
-    </Card>
-  )
-}
-
-export function MetricPanel({
-  icon,
-  label,
-  value,
-  detail,
-  info,
-  accent,
-  loading = false,
-}: {
-  icon: React.ReactNode
-  label: string
-  value: string
-  detail: string
-  info?: string
-  accent: 'lime' | 'cyan' | 'amber' | 'red' | 'violet'
-  loading?: boolean
-}) {
-  const tone = {
-    lime: 'text-status-done',
-    cyan: 'text-status-running',
-    amber: 'text-status-waiting',
-    red: 'text-status-error',
-    violet: 'text-brand-violet',
-  }[accent]
-  return (
-    <Card className="min-h-36">
-      <div
-        className={`mb-4 flex items-center gap-2 text-body font-medium ${tone}`}
-      >
-        {icon}
-        {label}
-        {info ? <InfoTip text={info} /> : null}
-      </div>
-      {loading ? (
-        <SkeletonGroup>
-          <Skeleton className="h-7 w-24" />
-          <Skeleton className="mt-2 h-4 w-36" />
-        </SkeletonGroup>
-      ) : (
-        <>
-          <p className="text-display font-semibold tracking-tight tabular-nums">
-            {value}
-          </p>
-          <p className="mt-1 truncate text-caption text-brand-muted">
-            {detail}
-          </p>
-        </>
-      )}
-    </Card>
   )
 }
 

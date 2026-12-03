@@ -39,7 +39,7 @@ export function Reading({
         </p>
       ) : null}
       {shownFacts.length ? (
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-brand-edge bg-brand-edge">
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-brand-edge bg-brand-edge">
           {shownFacts.map((fact) => (
             <FactCell
               key={fact.label}

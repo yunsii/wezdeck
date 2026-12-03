@@ -136,7 +136,7 @@ function JobProgressCard({
           ? 'done'
           : 'running'
   return (
-    <section className="grid gap-3 rounded-2xl bg-brand-surface p-4">
+    <section className="grid gap-3 rounded-panel bg-brand-surface p-4">
       <div
         role="status"
         data-testid="new-session-stage"
@@ -464,7 +464,7 @@ export function NewSessionJobView({ jobId }: { jobId: string }) {
             <div className="flex justify-end">
               <div
                 data-testid="new-session-first-prompt"
-                className="max-w-[88%] rounded-2xl message-user bg-(--message-user-bg) px-3.5 py-2.5 text-body whitespace-pre-wrap break-words text-(color:--message-user-text)"
+                className="max-w-[88%] rounded-panel message-user bg-(--message-user-bg) px-3.5 py-2.5 text-body whitespace-pre-wrap break-words text-(color:--message-user-text)"
               >
                 {prompt}
               </div>
@@ -489,7 +489,7 @@ export function NewSessionJobView({ jobId }: { jobId: string }) {
       </div>
 
       <div className="sticky bottom-0 -mx-2.5 -mb-4 border-t border-brand-edge bg-brand-deck px-3 pt-2.5 pb-[max(calc(env(safe-area-inset-bottom)+0.5rem),0.75rem)] md:static md:mx-0 md:mb-0 md:shrink-0 md:px-6 md:py-3">
-        <p className="mx-auto w-full max-w-2xl rounded-xl bg-brand-surface px-3 py-2.5 text-caption text-brand-label">
+        <p className="mx-auto w-full max-w-2xl rounded-card bg-brand-surface px-3 py-2.5 text-caption text-brand-label">
           {failed
             ? t`Creation did not finish. Retry or edit your message above.`
             : t`You can continue chatting here as soon as the session is ready…`}

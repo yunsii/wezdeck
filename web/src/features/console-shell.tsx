@@ -242,7 +242,7 @@ function RailLink({
         onSelect(item, active)
       }}
       className={cn(
-        'relative flex min-h-13 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
+        'relative flex min-h-13 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-card px-0.5 py-1.5 text-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
         active
           ? 'bg-brand-running/12 font-semibold text-status-running'
           : 'text-brand-muted hover:bg-brand-soft hover:text-brand-text',
@@ -367,7 +367,7 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
                   ? `${t`WezDeck`} · ${t`Remote`}`
                   : t`WezDeck`
             }
-            className="mb-2 flex size-11 shrink-0 items-center justify-center self-center rounded-xl outline-none transition-colors hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-brand-running"
+            className="mb-2 flex size-11 shrink-0 items-center justify-center self-center rounded-card outline-none transition-colors hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-brand-running"
           >
             <img src="/brand-icon.svg" alt="" width="28" height="28" />
           </Link>

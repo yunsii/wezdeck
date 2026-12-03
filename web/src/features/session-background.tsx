@@ -86,7 +86,7 @@ function TaskRow({ task, now }: { task: BgTask; now: number }) {
       >
         <div className="grid min-w-0 gap-1.5 pb-1.5 pl-5">
           {task.command && task.command !== label ? (
-            <pre className="overflow-x-auto rounded-lg bg-brand-deck px-2 py-1.5 font-mono text-meta whitespace-pre-wrap text-brand-text">
+            <pre className="overflow-x-auto rounded-control bg-brand-deck px-2 py-1.5 font-mono text-meta whitespace-pre-wrap text-brand-text">
               {task.command}
             </pre>
           ) : null}
@@ -132,7 +132,7 @@ export function BackgroundTasks({ tasks }: { tasks: Array<BgTask> }) {
     <ul
       aria-label={t`Background tasks`}
       data-testid="background-tasks"
-      className="grid gap-0.5 rounded-xl bg-brand-surface px-3 py-1.5"
+      className="grid gap-0.5 rounded-card bg-brand-surface px-3 py-1.5"
     >
       {tasks.map((task) => (
         <TaskRow key={task.id} task={task} now={now} />

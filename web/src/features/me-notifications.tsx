@@ -89,7 +89,7 @@ function NotificationPrefsSections({
   const { t } = useLingui()
   return (
     <>
-      <section className="grid divide-y divide-brand-edge rounded-2xl bg-brand-surface px-4 py-1">
+      <section className="grid divide-y divide-brand-edge rounded-panel bg-brand-surface px-4 py-1">
         <div className="py-2.5">
           <h3 className="text-caption font-semibold text-brand-label">
             {t`Sessions`}
@@ -131,7 +131,7 @@ function NotificationPrefsSections({
         </div>
       </section>
 
-      <section className="grid divide-y divide-brand-edge rounded-2xl bg-brand-surface px-4 py-1">
+      <section className="grid divide-y divide-brand-edge rounded-panel bg-brand-surface px-4 py-1">
         <div className="py-2.5">
           <h3 className="text-caption font-semibold text-brand-label">
             {t`Host health`}
@@ -153,7 +153,7 @@ function NotificationPrefsSections({
         />
       </section>
 
-      <section className="grid divide-y divide-brand-edge rounded-2xl bg-brand-surface px-4 py-1">
+      <section className="grid divide-y divide-brand-edge rounded-panel bg-brand-surface px-4 py-1">
         <div className="py-2.5">
           <h3 className="text-caption font-semibold text-brand-label">
             {t`Collab tickets`}
@@ -189,7 +189,7 @@ function NotificationPrefsSections({
         />
       </section>
 
-      <section className="grid divide-y divide-brand-edge rounded-2xl bg-brand-surface px-4 py-1">
+      <section className="grid divide-y divide-brand-edge rounded-panel bg-brand-surface px-4 py-1">
         <div className="py-2.5">
           <h3 className="text-caption font-semibold text-brand-label">
             {t`Noise control`}
@@ -221,7 +221,7 @@ function PushErrorCallout({ errorText }: { errorText: string }) {
     <div
       role="alert"
       data-testid="push-service-error-guide"
-      className="grid gap-1.5 rounded-xl border border-brand-waiting/40 bg-brand-waiting/10 p-3 text-caption text-brand-text"
+      className="grid gap-1.5 rounded-card border border-brand-waiting/40 bg-brand-waiting/10 p-3 text-caption text-brand-text"
     >
       <p className="font-medium">
         {t`Browser push service (FCM/GMS) is unreachable on this device.`}
@@ -237,27 +237,27 @@ function PushSupportBanner({ support }: { support: string }) {
   const { t } = useLingui()
   if (support === 'unpaired') {
     return (
-      <p className="rounded-xl bg-brand-deck px-3 py-2.5 text-caption text-brand-muted">
+      <p className="rounded-card bg-brand-deck px-3 py-2.5 text-caption text-brand-muted">
         {t`Pair this device with your host first to enable remote push notifications.`}
       </p>
     )
   }
   if (support === 'ios-install-required') {
     return (
-      <p className="rounded-xl bg-brand-waiting/10 px-3 py-2.5 text-caption text-brand-text">
+      <p className="rounded-card bg-brand-waiting/10 px-3 py-2.5 text-caption text-brand-text">
         {t`On iOS 16.4+, tap Share → “Add to Home Screen”, then open WezDeck from the Home Screen to enable push notifications.`}
       </p>
     )
   }
   if (support === 'unsupported') {
     return (
-      <p className="rounded-xl bg-brand-deck px-3 py-2.5 text-caption text-brand-muted">
+      <p className="rounded-card bg-brand-deck px-3 py-2.5 text-caption text-brand-muted">
         {t`This browser does not support Web Push notifications.`}
       </p>
     )
   }
   return (
-    <p className="rounded-xl bg-brand-error/10 px-3 py-2.5 text-caption text-status-error">
+    <p className="rounded-card bg-brand-error/10 px-3 py-2.5 text-caption text-status-error">
       {t`Notification permission is blocked in browser settings. Re-enable notifications for this site to subscribe.`}
     </p>
   )
@@ -360,7 +360,7 @@ export function NotificationsPage() {
 
   return (
     <div data-testid="notifications-page" className="grid gap-4">
-      <section className="grid gap-3 rounded-2xl bg-brand-surface p-4">
+      <section className="grid gap-3 rounded-panel bg-brand-surface p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="grid gap-1">
             <h2 className="text-body font-semibold text-brand-text">
@@ -388,7 +388,7 @@ export function NotificationsPage() {
         {support !== 'ready' ? (
           <PushSupportBanner support={support} />
         ) : !relayEnabled ? (
-          <p className="rounded-xl bg-brand-waiting/10 px-3 py-2.5 text-caption text-brand-text">
+          <p className="rounded-card bg-brand-waiting/10 px-3 py-2.5 text-caption text-brand-text">
             {t`VAPID push keys are not configured on the relay Worker yet.`}
           </p>
         ) : (

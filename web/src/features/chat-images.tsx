@@ -51,7 +51,7 @@ function ImageThumb({
         onOpen()
       }}
       aria-label={label ?? t`Open image`}
-      className="relative size-16 overflow-hidden rounded-xl bg-brand-deck/15"
+      className="relative size-16 overflow-hidden rounded-card bg-brand-deck/15"
     >
       {url ? (
         <img src={url} alt="" className="size-full object-cover" />

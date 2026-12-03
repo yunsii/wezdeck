@@ -46,19 +46,19 @@ export function FileLoadingSkeleton({ isCode = false }: { isCode?: boolean }) {
         isCode ? 'max-w-6xl' : 'max-w-4xl',
       )}
     >
-      <div className="rounded-2xl border border-brand-edge/70 bg-brand-surface px-4 py-5 sm:px-7 sm:py-7 md:px-9 md:py-8">
+      <div className="rounded-panel border border-brand-edge/70 bg-brand-surface px-4 py-5 sm:px-7 sm:py-7 md:px-9 md:py-8">
         <SkeletonGroup className="flex flex-col gap-5">
           <div className="border-b border-brand-edge pb-4">
-            <Skeleton className="h-7 w-2/3 rounded-lg" />
+            <Skeleton className="h-7 w-2/3 rounded-control" />
           </div>
           <div className="grid gap-2.5">
             <Skeleton className="h-4 w-full rounded" />
             <Skeleton className="h-4 w-11/12 rounded" />
             <Skeleton className="h-4 w-4/5 rounded" />
           </div>
-          <Skeleton className="h-44 w-full rounded-xl" />
+          <Skeleton className="h-44 w-full rounded-card" />
           <div className="grid gap-2.5">
-            <Skeleton className="h-5 w-1/3 rounded-lg" />
+            <Skeleton className="h-5 w-1/3 rounded-control" />
             <Skeleton className="h-4 w-full rounded" />
             <Skeleton className="h-4 w-10/12 rounded" />
             <Skeleton className="h-4 w-3/4 rounded" />
@@ -112,7 +112,7 @@ export function CodeFileBody({
       <pre
         data-testid="host-file-code"
         data-lang={lang ?? undefined}
-        className="min-w-0 max-w-full overflow-x-auto rounded-2xl border border-brand-edge bg-brand-surface py-3 font-mono text-meta leading-relaxed"
+        className="min-w-0 max-w-full overflow-x-auto rounded-panel border border-brand-edge bg-brand-surface py-3 font-mono text-meta leading-relaxed"
       >
         <div>
           {chunks.map((chunk) => {
@@ -198,7 +198,7 @@ function TocList({
             type="button"
             onClick={() => onJump(h.text)}
             className={cn(
-              'block w-full truncate rounded-lg px-2 py-1.5 text-left text-caption text-brand-muted hover:bg-brand-soft hover:text-brand-text',
+              'block w-full truncate rounded-control px-2 py-1.5 text-left text-caption text-brand-muted hover:bg-brand-soft hover:text-brand-text',
               h.level === 3 && 'pl-5 text-meta',
             )}
           >
@@ -248,7 +248,7 @@ export function MarkdownFileBody({
         <div className="mb-3 lg:hidden">
           <Disclosure
             defaultOpen={false}
-            triggerClassName="rounded-xl border border-brand-edge bg-brand-surface px-3.5 py-2.5 text-caption font-medium text-brand-text"
+            triggerClassName="rounded-card border border-brand-edge bg-brand-surface px-3.5 py-2.5 text-caption font-medium text-brand-text"
             panelClassName="pt-1.5"
             title={
               <span className="inline-flex items-center gap-1.5">
@@ -260,7 +260,7 @@ export function MarkdownFileBody({
               </span>
             }
           >
-            <div className="rounded-xl border border-brand-edge bg-brand-surface p-2">
+            <div className="rounded-card border border-brand-edge bg-brand-surface p-2">
               <TocList headings={headings} onJump={jumpTo} />
             </div>
           </Disclosure>
@@ -275,7 +275,7 @@ export function MarkdownFileBody({
       >
         <article
           className={cn(
-            'min-w-0 max-w-full rounded-2xl border border-brand-edge/70 bg-brand-surface px-4 py-5 text-brand-text sm:px-7 sm:py-7 md:px-9 md:py-8',
+            'min-w-0 max-w-full rounded-panel border border-brand-edge/70 bg-brand-surface px-4 py-5 text-brand-text sm:px-7 sm:py-7 md:px-9 md:py-8',
             compact && 'px-3 sm:px-4 md:px-5',
           )}
         >
@@ -283,7 +283,7 @@ export function MarkdownFileBody({
         </article>
 
         {hasToc ? (
-          <aside className="sticky top-6 hidden min-w-0 rounded-2xl border border-brand-edge/70 bg-brand-surface p-3 lg:block">
+          <aside className="sticky top-6 hidden min-w-0 rounded-panel border border-brand-edge/70 bg-brand-surface p-3 lg:block">
             <div className="mb-2 flex items-center gap-1.5 px-2 text-meta font-semibold text-brand-label">
               <List size={13} aria-hidden />
               <span>{t`Contents`}</span>

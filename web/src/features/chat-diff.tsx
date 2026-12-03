@@ -121,7 +121,7 @@ export function ToolBody({
     <pre
       data-testid={testId}
       className={cn(
-        'max-h-80 max-w-full min-w-0 rounded-lg bg-brand-deck py-1.5 font-mono text-meta leading-snug',
+        'max-h-80 max-w-full min-w-0 rounded-control bg-brand-deck py-1.5 font-mono text-meta leading-snug',
         scrollable ? 'overflow-auto' : 'overflow-hidden',
         className,
       )}

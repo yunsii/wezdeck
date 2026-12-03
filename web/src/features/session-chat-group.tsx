@@ -43,7 +43,7 @@ import { SessionTagsSlot, sessionRowTracks } from './session-tags-editor'
 import { SessionSelection } from './session-row-motion'
 
 const menuItemClass =
-  'flex cursor-default items-center gap-2 rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-brand-soft'
+  'flex cursor-default items-center gap-2 rounded-control px-3 py-2 outline-none data-[highlighted]:bg-brand-soft'
 
 function startSiblingSession(chat: SessionChat, session: SessionCard) {
   requestNewSession({
@@ -358,7 +358,7 @@ export function ChatGroupRow({
               <ContextMenu.Popup
                 data-deck
                 data-testid="chat-group-menu"
-                className="motion-pop min-w-44 rounded-xl border border-brand-edge bg-brand-surface p-1 text-body text-brand-text shadow-lg outline-none"
+                className="motion-pop min-w-44 rounded-card border border-brand-edge bg-brand-surface p-1 text-body text-brand-text shadow-lg outline-none"
               >
                 {canEditGroup ? (
                   <ContextMenu.Item className={menuItemClass} onClick={edit}>

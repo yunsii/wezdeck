@@ -63,7 +63,7 @@ export function RestartActions({
             type="button"
             data-restart-cancel
             onClick={() => setAsking(false)}
-            className="min-h-11 rounded-lg"
+            className="min-h-11 rounded-control"
           >
             {t`Cancel`}
           </Button>
@@ -74,7 +74,7 @@ export function RestartActions({
             autoFocus
             disabled={disabled}
             onClick={() => void run()}
-            className="min-h-11 rounded-lg"
+            className="min-h-11 rounded-control"
           >
             {t`Start`}
           </Button>

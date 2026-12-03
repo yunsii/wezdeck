@@ -221,7 +221,7 @@ msgstr "{total} 条已发送消息尚未确认入录"
 msgid "{turns} turns"
 msgstr "{turns} 轮"
 
-#: src/features/ticket-reply.tsx:250
+#: src/features/ticket-reply.tsx:253
 msgid "{unanswered} question(s) still unanswered; the agent sees only what you picked."
 msgstr "还有 {unanswered} 个问题没选，agent 只会看到你选了的。"
 
@@ -637,7 +637,7 @@ msgstr "Antigravity 命令"
 msgid "Antigravity commands, sent into the pane"
 msgstr "Antigravity 命令，直接发到终端窗格"
 
-#: src/features/ticket-reply.tsx:238
+#: src/features/ticket-reply.tsx:241
 msgid "Anything to add (optional)"
 msgstr "补充说明（可选）"
 
@@ -780,7 +780,7 @@ msgstr "通知管理会话修复验收"
 msgid "Ask manager to resolve conflict"
 msgstr "通知管理会话解决冲突"
 
-#: src/features/ticket-reply.tsx:326
+#: src/features/ticket-reply.tsx:329
 msgid "Assumptions"
 msgstr "假设"
 
@@ -803,8 +803,8 @@ msgstr "添加图片"
 msgid "Attached screenshots (kept with ticket)"
 msgstr "已附带截图（随工单永久保存）"
 
-#: src/features/ticket-reply.tsx:325
-#: src/features/ticket-reply.tsx:403
+#: src/features/ticket-reply.tsx:328
+#: src/features/ticket-reply.tsx:406
 msgid "Attachments"
 msgstr "附件"
 
@@ -1871,7 +1871,7 @@ msgstr "当前 API 密钥"
 msgid "Current runner"
 msgstr "当前运行状态"
 
-#: src/features/console-shared.tsx:357
+#: src/features/console-shared.tsx:231
 msgid "Current sample is from the foreground WezTerm window."
 msgstr "当前样本来自前台 WezTerm 窗口。"
 
@@ -1898,7 +1898,7 @@ msgstr "每日额度"
 
 #: src/features/console-me.tsx:164
 #: src/features/console-me.tsx:229
-#: src/features/console-shared.tsx:394
+#: src/features/console-shared.tsx:268
 msgid "Dark"
 msgstr "深色"
 
@@ -1906,7 +1906,7 @@ msgstr "深色"
 msgid "data as of {time}"
 msgstr "数据截至 {time}"
 
-#: src/features/ticket-reply.tsx:330
+#: src/features/ticket-reply.tsx:333
 msgid "Decision"
 msgstr "决定"
 
@@ -1930,7 +1930,7 @@ msgstr "默认智能体"
 msgid "Default mode: auto mode is off"
 msgstr "默认模式：未开启 Auto 模式"
 
-#: src/features/console-shared.tsx:214
+#: src/features/console-shared.tsx:88
 msgid "Degraded"
 msgstr "受限"
 
@@ -2751,11 +2751,11 @@ msgstr "图片查看"
 msgid "Images"
 msgstr "图片"
 
-#: src/features/console-shared.tsx:355
+#: src/features/console-shared.tsx:229
 msgid "IME state is unavailable because Runtime is offline."
 msgstr "Runtime 离线，暂时没有输入法状态。"
 
-#: src/features/ticket-reply.tsx:328
+#: src/features/ticket-reply.tsx:331
 #: src/features/ticket-timeline.tsx:207
 msgid "Implement"
 msgstr "实施"
@@ -2933,8 +2933,8 @@ msgstr "改动落在 {where}；不推送、不提 MR"
 
 #: src/features/console-me.tsx:137
 #: src/features/console-me.tsx:139
-#: src/features/console-shared.tsx:412
-#: src/features/console-shared.tsx:414
+#: src/features/console-shared.tsx:286
+#: src/features/console-shared.tsx:288
 msgid "Language"
 msgstr "语言"
 
@@ -2967,7 +2967,6 @@ msgstr "上次直连"
 msgid "Last result"
 msgstr "上次结果"
 
-#: src/features/console-shared.tsx:106
 #: src/features/console-status-band.tsx:51
 #: src/features/host-details.tsx:137
 msgid "Last sample"
@@ -3037,7 +3036,7 @@ msgstr "与上游一致。"
 
 #: src/features/console-me.tsx:163
 #: src/features/console-me.tsx:229
-#: src/features/console-shared.tsx:393
+#: src/features/console-shared.tsx:267
 msgid "Light"
 msgstr "浅色"
 
@@ -3125,7 +3124,7 @@ msgstr "正在加载 WSL 任务…"
 #: src/features/console-collab-run.tsx:216
 #: src/features/console-collab.tsx:224
 #: src/features/console-diagnostics.tsx:110
-#: src/features/console-shared.tsx:212
+#: src/features/console-shared.tsx:86
 #: src/features/console-usage.tsx:106
 #: src/features/host-file-body.tsx:43
 #: src/features/me-agent-detail.tsx:412
@@ -3628,7 +3627,7 @@ msgstr "还没有设备申请授权。"
 msgid "No earlier conversations in this worktree"
 msgstr "此工作目录中没有更早的会话"
 
-#: src/features/console-shared.tsx:364
+#: src/features/console-shared.tsx:238
 msgid "No foreground window was available when Runtime sampled the IME."
 msgstr "Runtime 采样输入法时没有可用的前台窗口。"
 
@@ -3937,7 +3936,7 @@ msgstr "未启用"
 msgid "Off (client classifier)"
 msgstr "关闭（客户端分类器）"
 
-#: src/features/console-shared.tsx:215
+#: src/features/console-shared.tsx:89
 msgid "Offline"
 msgstr "离线"
 
@@ -4116,7 +4115,7 @@ msgstr "来源"
 msgid "Origin session"
 msgstr "发起会话"
 
-#: src/features/ticket-reply.tsx:324
+#: src/features/ticket-reply.tsx:327
 msgid "Original request"
 msgstr "原始描述"
 
@@ -4479,7 +4478,7 @@ msgstr "读了 {reads} 个文件"
 msgid "Read document"
 msgstr "阅读文档"
 
-#: src/features/console-shared.tsx:213
+#: src/features/console-shared.tsx:87
 #: src/features/console-status-band.tsx:40
 #: src/features/host-details.tsx:164
 msgid "Ready"
@@ -4718,12 +4717,12 @@ msgid "replied: {body}"
 msgstr "回复：{body}"
 
 #: src/features/host-file-sheet.tsx:147
-#: src/features/ticket-reply.tsx:266
+#: src/features/ticket-reply.tsx:269
 #: src/features/ticket-timeline.tsx:216
 msgid "Reply"
 msgstr "回复"
 
-#: src/features/ticket-reply.tsx:275
+#: src/features/ticket-reply.tsx:278
 msgid "Reply and continue"
 msgstr "回复并继续"
 
@@ -5154,7 +5153,7 @@ msgstr "Runtime 操作失败"
 msgid "Runtime diagnostics are unavailable while Runtime is offline."
 msgstr "Runtime 离线时无法获取诊断数据。"
 
-#: src/features/console-shared.tsx:368
+#: src/features/console-shared.tsx:242
 msgid "Runtime reported reason:"
 msgstr "Runtime 报告的原因："
 
@@ -5674,7 +5673,7 @@ msgstr "分支快照"
 msgid "Socket"
 msgstr "套接字"
 
-#: src/features/ticket-reply.tsx:331
+#: src/features/ticket-reply.tsx:334
 msgid "Solution"
 msgstr "方案"
 
@@ -5873,7 +5872,7 @@ msgstr "成功"
 msgid "summarise the context"
 msgstr "压缩上下文"
 
-#: src/features/ticket-reply.tsx:323
+#: src/features/ticket-reply.tsx:326
 msgid "Summary"
 msgstr "摘要"
 
@@ -5939,7 +5938,7 @@ msgstr "已同步"
 
 #: src/features/console-me.tsx:162
 #: src/features/console-me.tsx:229
-#: src/features/console-shared.tsx:392
+#: src/features/console-shared.tsx:266
 msgid "System"
 msgstr "跟随系统"
 
@@ -6105,7 +6104,7 @@ msgstr "Agent 在问你"
 msgid "The agent is asking you (question {number} of {total})"
 msgstr "Agent 在问你（第 {number}/{total} 题）"
 
-#: src/features/ticket-reply.tsx:199
+#: src/features/ticket-reply.tsx:202
 msgid "The agent is waiting for your answer"
 msgstr "Agent 在等你回答"
 
@@ -6121,7 +6120,7 @@ msgstr "实际观察到的行为、报错或数据"
 msgid "The contract or behaviour you expect — the target checks this first"
 msgstr "期望的契约或行为——目标仓库会优先核对这一项"
 
-#: src/features/console-shared.tsx:360
+#: src/features/console-shared.tsx:234
 msgid "The foreground app is not WezTerm, so Runtime is holding the last WezTerm sample."
 msgstr "当前前台应用不是 WezTerm，因此 Runtime 保留上一次 WezTerm 样本。"
 
@@ -6192,8 +6191,8 @@ msgstr "无法确认工作树已交付。移除后仍会保留分支和会话记
 
 #: src/features/console-me.tsx:156
 #: src/features/console-me.tsx:158
-#: src/features/console-shared.tsx:385
-#: src/features/console-shared.tsx:387
+#: src/features/console-shared.tsx:259
+#: src/features/console-shared.tsx:261
 msgid "Theme"
 msgstr "主题"
 
@@ -6242,7 +6241,7 @@ msgstr "当前设备"
 
 #: src/features/console-sessions.tsx:156
 #: src/features/ticket-proposals.tsx:291
-#: src/features/ticket-reply.tsx:245
+#: src/features/ticket-reply.tsx:248
 msgid "This device is not approved yet (Settings › Device access)."
 msgstr "这台设备还没获批（我的 › 设备授权）。"
 
@@ -6331,7 +6330,7 @@ msgstr "工作树还有本地改动。移除后未提交和被 Git 忽略的文�
 #~ msgid "This worktree has uncommitted changes. Removing it discards those files. The branch and conversation transcript remain."
 #~ msgstr "工作树还有未提交改动。移除后这些改动会丢失；分支和会话记录仍会保留。"
 
-#: src/features/ticket-reply.tsx:329
+#: src/features/ticket-reply.tsx:332
 #: src/features/ticket-thread-view.tsx:54
 msgid "Thread"
 msgstr "讨论"
@@ -6712,7 +6711,6 @@ msgstr "更新中…"
 msgid "Uploading {step}/{total}…"
 msgstr "正在上传 {step}/{total}…"
 
-#: src/features/console-shared.tsx:112
 #: src/features/console-status-band.tsx:57
 #: src/features/host-details.tsx:136
 msgid "Uptime"
@@ -6748,7 +6746,7 @@ msgstr "用户 cron 任务"
 msgid "VAPID push keys are not configured on the relay Worker yet."
 msgstr "Relay Worker 尚未配置 VAPID 推送密钥。"
 
-#: src/features/ticket-reply.tsx:327
+#: src/features/ticket-reply.tsx:330
 msgid "Verification"
 msgstr "核实"
 
@@ -7342,10 +7340,10 @@ msgstr "会话就绪后即可在此继续对话…"
 msgid "you only"
 msgstr "仅你"
 
-#: src/features/ticket-reply.tsx:239
+#: src/features/ticket-reply.tsx:242
 msgid "Your decision, extra context, or an answer to the challenge"
 msgstr "你的决定、补充信息，或对质疑的答复"
 
-#: src/features/ticket-reply.tsx:216
+#: src/features/ticket-reply.tsx:219
 msgid "Your reply"
 msgstr "你的回复"

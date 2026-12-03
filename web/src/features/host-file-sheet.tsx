@@ -81,7 +81,7 @@ function FileViewerActions({
         title={t`Refresh`}
         disabled={isFetching}
         onClick={onRefresh}
-        className="inline-flex size-8 items-center justify-center rounded-lg text-brand-muted"
+        className="inline-flex size-8 items-center justify-center rounded-control text-brand-muted"
       >
         {/* Static icon while fetching: animate-spin creates an ActiveTransformAnimation
             GPU layer right inside the modal title bar, causing the header text to
@@ -98,7 +98,7 @@ function FileViewerActions({
         onClick={() => {
           if (data) onCopy('path', data.path)
         }}
-        className="hidden min-h-8 items-center gap-1 rounded-lg px-2 text-meta text-brand-muted disabled:opacity-40 sm:inline-flex"
+        className="hidden min-h-8 items-center gap-1 rounded-control px-2 text-meta text-brand-muted disabled:opacity-40 sm:inline-flex"
       >
         {copied === 'path' ? (
           <Check size={13} className="text-status-done" aria-hidden />
@@ -117,7 +117,7 @@ function FileViewerActions({
         onClick={() => {
           if (data) onCopy('content', data.content)
         }}
-        className="inline-flex min-h-8 items-center gap-1 rounded-lg px-2 text-meta text-brand-muted disabled:opacity-40"
+        className="inline-flex min-h-8 items-center gap-1 rounded-control px-2 text-meta text-brand-muted disabled:opacity-40"
       >
         {copied === 'content' ? (
           <Check size={13} className="text-status-done" aria-hidden />
@@ -141,7 +141,7 @@ function FileViewerActions({
             onQuote(t`Regarding ${ref}: `)
             onClose()
           }}
-          className="inline-flex min-h-8 items-center gap-1 rounded-lg px-2.5 text-meta disabled:opacity-40"
+          className="inline-flex min-h-8 items-center gap-1 rounded-control px-2.5 text-meta disabled:opacity-40"
         >
           <MessageSquarePlus size={13} aria-hidden />
           <span>{t`Reply`}</span>
@@ -317,7 +317,7 @@ function FileViewerSheet({
           <div className="mx-auto w-full max-w-6xl px-3 pt-3 sm:px-6">
             <p
               role="status"
-              className="rounded-xl bg-brand-waiting/10 px-3.5 py-2 text-meta text-brand-text"
+              className="rounded-card bg-brand-waiting/10 px-3.5 py-2 text-meta text-brand-text"
             >
               {data.truncated
                 ? t`Showing the first 256 KB of this file.`
@@ -342,7 +342,7 @@ function FileViewerSheet({
               <div
                 role="alert"
                 data-testid="host-file-error"
-                className="grid w-full gap-3 rounded-2xl border border-brand-error/30 bg-brand-error/10 p-5 text-caption text-status-error"
+                className="grid w-full gap-3 rounded-panel border border-brand-error/30 bg-brand-error/10 p-5 text-caption text-status-error"
               >
                 <p>
                   {fileQuery.error instanceof Error

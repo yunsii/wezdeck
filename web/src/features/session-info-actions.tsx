@@ -26,7 +26,7 @@ import { openTerminalWindows } from './terminal-windows'
 import { sessionRelayCommand } from './session-relay-command'
 
 const tileClass =
-  'flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl bg-brand-surface px-2 py-2 text-center text-meta font-medium text-brand-text transition-colors hover:bg-brand-soft active:bg-brand-soft disabled:opacity-40'
+  'flex min-h-14 flex-col items-center justify-center gap-1 rounded-card bg-brand-surface px-2 py-2 text-center text-meta font-medium text-brand-text transition-colors hover:bg-brand-soft active:bg-brand-soft disabled:opacity-40'
 
 function QuickActionTile({
   icon,
@@ -231,7 +231,7 @@ export function SessionInfoQuickActions({
               setTimeout(() => setCopiedCommand(false), 1_500)
             })
           }}
-          className="flex min-h-11 w-full items-center gap-2 rounded-lg bg-brand-surface px-3 text-left text-caption font-medium text-brand-text transition-colors hover:bg-brand-soft active:bg-brand-soft"
+          className="flex min-h-11 w-full items-center gap-2 rounded-control bg-brand-surface px-3 text-left text-caption font-medium text-brand-text transition-colors hover:bg-brand-soft active:bg-brand-soft"
         >
           {copiedCommand ? (
             <Check

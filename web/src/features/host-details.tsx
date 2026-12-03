@@ -115,14 +115,14 @@ function LocalHostDetails() {
   return (
     <div className="grid min-w-0 grid-cols-1 gap-5">
       {error && !loading ? (
-        <div className="flex items-center justify-between gap-3 rounded-xl bg-brand-waiting/10 px-3 py-2 text-body">
+        <div className="flex items-center justify-between gap-3 rounded-card bg-brand-waiting/10 px-3 py-2 text-body">
           <span>{error}</span>
           <Button size="sm" variant="warning" onClick={() => void refreshAll()}>
             {t`Retry`}
           </Button>
         </div>
       ) : null}
-      <ul className="flex flex-wrap gap-x-4 gap-y-2 rounded-xl bg-brand-surface px-3.5 py-2.5 text-caption text-brand-muted">
+      <ul className="flex flex-wrap gap-x-4 gap-y-2 rounded-card bg-brand-surface px-3.5 py-2.5 text-caption text-brand-muted">
         {checks.map((check) => (
           <li key={check.name} className="inline-flex items-center gap-1.5">
             <Led tone={check.tone} size={9} />
@@ -168,7 +168,7 @@ function LocalHostDetails() {
         [t`Process`, wsl.data?.pid ? String(wsl.data.pid) : none],
       ])}
       <Disclosure
-        className="overflow-hidden rounded-xl bg-brand-surface"
+        className="overflow-hidden rounded-card bg-brand-surface"
         triggerClassName="min-h-11 px-3 text-body font-medium"
         title={t`Capabilities (${capabilityCount})`}
       >

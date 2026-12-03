@@ -150,7 +150,7 @@ function PermissionDetailSheet({
           </p>
         ) : null}
         {call.plan ? (
-          <div className="rounded-xl bg-brand-surface px-3 py-2">
+          <div className="rounded-card bg-brand-surface px-3 py-2">
             <ChatMarkdown text={call.body ?? ''} />
           </div>
         ) : call.body ? (
@@ -353,7 +353,7 @@ export function PermissionCard({
       data-testid="permission-card"
       aria-busy={Boolean(pending)}
       className={cn(
-        'grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2.5 rounded-2xl bg-brand-surface p-3',
+        'grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2.5 rounded-panel bg-brand-surface p-3',
         pending && 'pointer-events-none',
       )}
     >
@@ -397,7 +397,7 @@ export function PermissionCard({
           </div>
           <div
             data-testid="permission-body"
-            className="max-h-[45dvh] overflow-hidden rounded-xl bg-brand-deck px-3 py-2"
+            className="max-h-[45dvh] overflow-hidden rounded-card bg-brand-deck px-3 py-2"
           >
             <ChatMarkdown text={call.body ?? ''} />
           </div>

@@ -59,7 +59,7 @@ export function CardDetail({
   return (
     <aside
       aria-label={p(card.title)}
-      className="absolute top-14 right-2.5 z-10 grid max-h-[calc(100%-4.5rem)] w-80 content-start gap-2 overflow-y-auto rounded-2xl border border-brand-edge bg-brand-surface p-4 shadow-[0_8px_30px_rgba(0,0,0,0.18)]"
+      className="absolute top-14 right-2.5 z-10 grid max-h-[calc(100%-4.5rem)] w-80 content-start gap-2 overflow-y-auto rounded-panel border border-brand-edge bg-brand-surface p-4 shadow-[0_8px_30px_rgba(0,0,0,0.18)]"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="grid gap-0.5">
@@ -139,7 +139,7 @@ export function StepList({
             <li
               key={card.id}
               className={cn(
-                'overflow-hidden rounded-xl bg-brand-surface',
+                'overflow-hidden rounded-card bg-brand-surface',
                 card.planned && 'border border-dashed border-brand-edge',
               )}
             >
@@ -267,11 +267,11 @@ export function Capabilities({ lang }: { lang: Lang }) {
         ) : null}
       </label>
       {filtered.length === 0 ? (
-        <p className="rounded-2xl bg-brand-surface px-4 py-8 text-center text-caption text-brand-muted">
+        <p className="rounded-panel bg-brand-surface px-4 py-8 text-center text-caption text-brand-muted">
           {p(COPY.noCapabilitiesMatch)}
         </p>
       ) : (
-        <div className="overflow-hidden rounded-2xl bg-brand-surface">
+        <div className="overflow-hidden rounded-panel bg-brand-surface">
           {filtered.map((group) => (
             <Disclosure
               key={`${group.id}-${searching ? 'search' : 'idle'}`}
@@ -332,7 +332,7 @@ export function Threats({ lang }: { lang: Lang }) {
       <h3 className="text-caption font-semibold text-brand-label">
         {p(COPY.threats)}
       </h3>
-      <ul className="grid overflow-hidden rounded-2xl bg-brand-surface md:grid-cols-2">
+      <ul className="grid overflow-hidden rounded-panel bg-brand-surface md:grid-cols-2">
         {threats.map((item) => (
           <li
             key={item.threat.en}

@@ -99,7 +99,7 @@ export function PendingBubbles({
             <div
               data-pending={item.state ?? 'queued'}
               className={cn(
-                'min-w-0 rounded-xl message-user bg-(--message-user-bg) px-3.5 py-2.5 text-body leading-relaxed break-words whitespace-pre-wrap text-(color:--message-user-text)',
+                'min-w-0 rounded-card message-user bg-(--message-user-bg) px-3.5 py-2.5 text-body leading-relaxed break-words whitespace-pre-wrap text-(color:--message-user-text)',
                 lost || failed ? 'opacity-80' : 'opacity-55',
                 !atMount.current.has(key) && 'chat-pending-in',
               )}
@@ -114,7 +114,7 @@ export function PendingBubbles({
                       key={`${idx}-${url}`}
                       src={url}
                       alt=""
-                      className="size-16 rounded-lg object-cover opacity-90"
+                      className="size-16 rounded-control object-cover opacity-90"
                     />
                   ))}
                 </div>

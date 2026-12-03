@@ -34,7 +34,7 @@ import { RunMetricsTable } from './ticket-runs'
 import { RepoRoute, useOwnerLabel, useStatusLabel } from './tickets-view'
 
 const tileClass =
-  'flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl bg-brand-surface px-2 py-2 text-center text-meta font-medium text-brand-text transition-colors hover:bg-brand-soft active:bg-brand-soft disabled:opacity-40'
+  'flex min-h-14 flex-col items-center justify-center gap-1 rounded-card bg-brand-surface px-2 py-2 text-center text-meta font-medium text-brand-text transition-colors hover:bg-brand-soft active:bg-brand-soft disabled:opacity-40'
 
 function hasResumableSession(sessions: Record<string, unknown>) {
   return Object.values(sessions).some(
@@ -207,7 +207,7 @@ function TicketQuickActions({
       {confirmClose && canClose ? (
         <div
           data-testid="ticket-close-confirm"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-error/30 bg-brand-error/5 px-3 py-2"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-brand-error/30 bg-brand-error/5 px-3 py-2"
         >
           <p className="text-meta text-brand-text">
             {t`Close this ticket? It will move to Ended and leave Pending.`}
@@ -387,7 +387,7 @@ export function TicketInfo({
               </span>
             </span>
           }
-          triggerClassName="rounded-xl bg-brand-surface px-3 py-2.5 transition-colors hover:bg-brand-soft"
+          triggerClassName="rounded-card bg-brand-surface px-3 py-2.5 transition-colors hover:bg-brand-soft"
           panelClassName="grid gap-3 pt-2"
         >
           <FieldList>

@@ -145,7 +145,7 @@ export function InteractionsPage() {
         {p(current.title)}
         {tagChips(current.tags)}
       </h2>
-      <dl className="grid gap-2 rounded-2xl bg-brand-surface px-3.5 py-3 text-caption md:rounded-none md:border-y md:border-brand-edge md:bg-transparent md:px-0">
+      <dl className="grid gap-2 rounded-panel bg-brand-surface px-3.5 py-3 text-caption md:rounded-none md:border-y md:border-brand-edge md:bg-transparent md:px-0">
         <div className="grid gap-0.5">
           <dt className="text-meta text-brand-label">
             {p({ zh: '怎么识别', en: 'Where it comes from' })}
@@ -192,7 +192,7 @@ export function InteractionsPage() {
     return detail ? (
       <div className="md:max-xl:px-[var(--page-x)]">{detail}</div>
     ) : (
-      <div className="rounded-2xl bg-brand-surface px-2 py-3 md:rounded-none md:bg-transparent md:px-0 md:py-0">
+      <div className="rounded-panel bg-brand-surface px-2 py-3 md:rounded-none md:bg-transparent md:px-0 md:py-0">
         {list}
       </div>
     )

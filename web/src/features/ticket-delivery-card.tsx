@@ -145,7 +145,7 @@ export function TicketDeliveryCard({
         aria-label={t`Integration delivery`}
         data-testid="ticket-delivery-card"
         className={cn(
-          'grid gap-3 rounded-2xl border p-4',
+          'grid gap-3 rounded-panel border p-4',
           hasConflict || verifyFailed
             ? 'border-brand-error/40 bg-brand-error/5'
             : readyToDeliver && !isClosed
@@ -197,7 +197,7 @@ export function TicketDeliveryCard({
             return (
               <li
                 key={repo}
-                className="flex flex-wrap items-center gap-2 rounded-xl border border-brand-edge/80 bg-brand-surface px-3 py-2 font-mono text-meta"
+                className="flex flex-wrap items-center gap-2 rounded-card border border-brand-edge/80 bg-brand-surface px-3 py-2 font-mono text-meta"
               >
                 <span className="font-semibold text-brand-text">{repo}</span>
                 {info.conflict ? (

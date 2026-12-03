@@ -72,7 +72,7 @@ export function NewSessionComposer({
       />
       <div
         data-text-field
-        className="grid min-w-0 rounded-2xl bg-brand-surface"
+        className="grid min-w-0 rounded-panel bg-brand-surface"
       >
         <Textarea
           variant="bare"

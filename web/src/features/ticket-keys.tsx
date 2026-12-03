@@ -43,7 +43,7 @@ const toneText: Record<LedTone, string> = {
 }
 
 const menuItemClass =
-  'flex cursor-default items-center gap-2 rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-brand-soft'
+  'flex cursor-default items-center gap-2 rounded-control px-3 py-2 outline-none data-[highlighted]:bg-brand-soft'
 
 function effectiveGroupTone(group: TicketGroup): LedTone {
   if (group.summary.waiting > 0 || group.root.status === 'waiting_initiator') {
@@ -407,7 +407,7 @@ function TicketRow({
             <ContextMenu.Popup
               data-deck
               data-testid="ticket-row-context-menu"
-              className="motion-pop min-w-44 rounded-xl border border-brand-edge bg-brand-surface p-1 text-body text-brand-text shadow-lg outline-none"
+              className="motion-pop min-w-44 rounded-card border border-brand-edge bg-brand-surface p-1 text-body text-brand-text shadow-lg outline-none"
             >
               <ContextMenu.Item
                 data-testid="ticket-row-copy-reference"

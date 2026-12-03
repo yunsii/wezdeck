@@ -82,7 +82,7 @@ export function TitleHistoryTimeline({
       className={
         compact
           ? 'grid gap-1.5 pt-2'
-          : 'grid gap-1.5 rounded-xl bg-brand-surface px-3 py-2.5'
+          : 'grid gap-1.5 rounded-card bg-brand-surface px-3 py-2.5'
       }
     >
       <ol className="relative grid gap-2.5 pl-4">

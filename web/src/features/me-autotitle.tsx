@@ -149,7 +149,7 @@ function AutoTitleEntryList({
     )
   }
   return (
-    <ul className="min-w-0 divide-y divide-brand-edge overflow-hidden rounded-xl bg-brand-surface">
+    <ul className="min-w-0 divide-y divide-brand-edge overflow-hidden rounded-card bg-brand-surface">
       {entries.map((item) => {
         const eff = providerLabel(item.provider)
         const turns = item.user_turns
@@ -389,7 +389,7 @@ export function AutoTitlePage() {
       className="grid min-w-0 grid-cols-1 gap-5"
       data-testid="autotitle-page"
     >
-      <div className="grid min-w-0 grid-cols-1 gap-4 rounded-xl bg-brand-surface p-4">
+      <div className="grid min-w-0 grid-cols-1 gap-4 rounded-card bg-brand-surface p-4">
         <p className="text-caption text-brand-muted">
           {t`Runs in the host relay using a local agent CLI to keep active session titles aligned with your latest task. Manual /rename titles are never overwritten.`}
         </p>

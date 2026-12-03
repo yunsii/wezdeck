@@ -141,7 +141,7 @@ function AgyModeBarDemo() {
       {AGY_MODES.map(({ label, mode }) => (
         <div
           key={mode}
-          className="grid gap-1 rounded-2xl border border-brand-edge px-2.5 py-2"
+          className="grid gap-1 rounded-panel border border-brand-edge px-2.5 py-2"
         >
           <span className="text-meta text-brand-label">{label}</span>
           <SessionStatusBar data={{ ...AGY_STATUS_BASE, mode }} />

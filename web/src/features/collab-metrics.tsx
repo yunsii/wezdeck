@@ -86,7 +86,7 @@ export function CollabMetricsBand() {
   return (
     <section
       aria-label={t`Collab metrics`}
-      className="grid gap-2 rounded-2xl border border-brand-edge bg-brand-surface p-3"
+      className="grid gap-2 rounded-panel border border-brand-edge bg-brand-surface p-3"
     >
       {/* no title of its own: the page / the dialog around it names it */}
       <div className="flex flex-wrap items-center justify-end gap-2">
@@ -186,7 +186,7 @@ function Headline({
     },
   ]
   return (
-    <dl className="grid grid-cols-2 overflow-hidden rounded-xl border-t border-l border-brand-edge sm:grid-cols-5">
+    <dl className="grid grid-cols-2 overflow-hidden rounded-card border-t border-l border-brand-edge sm:grid-cols-5">
       {facts.map((fact) => (
         <div
           key={fact.label}

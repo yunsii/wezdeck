@@ -354,7 +354,7 @@ function EntryDetail({
           </Button>
         ) : null}
       </div>
-      <pre className="overflow-auto rounded-xl bg-brand-deck p-3 font-mono text-meta leading-relaxed whitespace-pre-wrap text-brand-muted [overflow-wrap:anywhere]">
+      <pre className="overflow-auto rounded-card bg-brand-deck p-3 font-mono text-meta leading-relaxed whitespace-pre-wrap text-brand-muted [overflow-wrap:anywhere]">
         {entry.raw}
       </pre>
     </div>

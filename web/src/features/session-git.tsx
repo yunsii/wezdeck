@@ -111,7 +111,7 @@ function CommitRow({ commit, when }: { commit: GitCommit; when: string }) {
           type="button"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className="grid w-full min-w-0 gap-0.5 rounded-lg px-1 py-1.5 text-left"
+          className="grid w-full min-w-0 gap-0.5 rounded-control px-1 py-1.5 text-left"
         >
           {lines}
         </Button>
@@ -119,7 +119,7 @@ function CommitRow({ commit, when }: { commit: GitCommit; when: string }) {
         <div className="grid min-w-0 gap-0.5 px-1 py-1.5">{lines}</div>
       )}
       {open && commit.body ? (
-        <p className="mx-1 mb-1.5 rounded-lg bg-brand-surface px-2.5 py-2 text-meta leading-relaxed whitespace-pre-wrap text-brand-muted">
+        <p className="mx-1 mb-1.5 rounded-control bg-brand-surface px-2.5 py-2 text-meta leading-relaxed whitespace-pre-wrap text-brand-muted">
           {commit.body}
         </p>
       ) : null}

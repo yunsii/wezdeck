@@ -215,7 +215,7 @@ function ProposalCard({
   return (
     <section
       aria-label={t`Split proposal ${pid}`}
-      className="grid gap-3 rounded-2xl bg-brand-surface p-4"
+      className="grid gap-3 rounded-panel bg-brand-surface p-4"
     >
       <header className="grid gap-1">
         <h2 className="text-body font-semibold">
@@ -316,7 +316,7 @@ function ProposalCard({
             }}
             rows={2}
             placeholder={t`Why — the planner reads this (required)`}
-            className="min-h-20 rounded-xl bg-brand-deck text-body"
+            className="min-h-20 rounded-card bg-brand-deck text-body"
           />
         </>
       ) : null}
@@ -333,7 +333,7 @@ function ProposalCard({
               type="button"
               disabled={busy}
               onClick={() => setRejecting(false)}
-              className="key-press min-h-11 rounded-xl text-body"
+              className="key-press min-h-11 rounded-card text-body"
             >
               {t`Cancel`}
             </Button>
@@ -354,7 +354,7 @@ function ProposalCard({
               type="button"
               disabled={busy || !approved}
               onClick={() => setRejecting(true)}
-              className="key-press min-h-11 rounded-xl text-body disabled:opacity-40"
+              className="key-press min-h-11 rounded-card text-body disabled:opacity-40"
             >
               {t`Reject…`}
             </Button>

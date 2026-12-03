@@ -127,7 +127,7 @@ export function SessionTagsEditor({
           add()
         }}
       >
-        <div className="flex min-h-11 flex-wrap items-center gap-1.5 rounded-xl bg-brand-surface p-2">
+        <div className="flex min-h-11 flex-wrap items-center gap-1.5 rounded-card bg-brand-surface p-2">
           {tags.map((tag) => (
             <span
               key={tag}

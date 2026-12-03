@@ -42,7 +42,7 @@ export function SlashCommandRow({
         </span>
       ) : (
         <Disclosure chevron={false} title={head} triggerClassName="w-auto">
-          <pre className="mt-1 max-h-72 overflow-auto rounded-xl bg-brand-surface px-3 py-2 font-mono text-meta leading-snug whitespace-pre-wrap text-brand-muted">
+          <pre className="mt-1 max-h-72 overflow-auto rounded-card bg-brand-surface px-3 py-2 font-mono text-meta leading-snug whitespace-pre-wrap text-brand-muted">
             {output}
           </pre>
         </Disclosure>
@@ -77,7 +77,7 @@ export function ApiErrorRow({
   const label = t`API error`
   return (
     <div
-      className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 rounded-xl border border-brand-error/30 bg-brand-error/10 px-3 py-2"
+      className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 rounded-card border border-brand-error/30 bg-brand-error/10 px-3 py-2"
       data-testid="api-error"
       data-role="system"
     >
@@ -140,7 +140,7 @@ export function TaskEventRow({
         </>
       ) : (
         <Disclosure chevron={false} title={head} triggerClassName="w-auto">
-          <pre className="mt-1 max-h-72 min-w-0 max-w-full overflow-auto rounded-xl bg-brand-surface px-3 py-2 font-mono text-meta leading-snug [overflow-wrap:anywhere] whitespace-pre-wrap text-brand-muted">
+          <pre className="mt-1 max-h-72 min-w-0 max-w-full overflow-auto rounded-card bg-brand-surface px-3 py-2 font-mono text-meta leading-snug [overflow-wrap:anywhere] whitespace-pre-wrap text-brand-muted">
             {event}
           </pre>
         </Disclosure>
@@ -178,7 +178,7 @@ export function ThoughtRow({
     <div className="grid gap-1 py-0.5" data-testid="thought-row">
       {expandable ? (
         <Disclosure chevron={false} title={head} triggerClassName="w-auto">
-          <p className="mt-1 max-h-64 overflow-y-auto rounded-xl bg-brand-surface px-3 py-2 text-caption leading-relaxed whitespace-pre-wrap text-brand-muted">
+          <p className="mt-1 max-h-64 overflow-y-auto rounded-card bg-brand-surface px-3 py-2 text-caption leading-relaxed whitespace-pre-wrap text-brand-muted">
             {full}
           </p>
         </Disclosure>

@@ -25,12 +25,12 @@ function UploadedPreview({ name }: { name: string }) {
       <img
         src={thumb.data.url}
         alt=""
-        className="size-16 rounded-xl object-cover"
+        className="size-16 rounded-card object-cover"
       />
     )
   }
   return (
-    <span className="flex size-16 items-center justify-center rounded-xl bg-brand-soft text-meta text-brand-muted">
+    <span className="flex size-16 items-center justify-center rounded-card bg-brand-soft text-meta text-brand-muted">
       {gone ? t`Expired` : thumb.isError ? t`Retry` : t`Image`}
     </span>
   )
@@ -69,7 +69,7 @@ export function PickedImages({
                 <img
                   src={image.url}
                   alt=""
-                  className="size-16 rounded-xl object-cover"
+                  className="size-16 rounded-card object-cover"
                 />
               ) : (
                 <UploadedPreview name={image.name} />

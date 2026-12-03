@@ -11,7 +11,7 @@ import type { RepoLinksTarget } from './repo-links'
 import type { RepoCapacity } from './repo-links-model'
 
 const menuItemClass =
-  'flex cursor-default items-center gap-2 rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-brand-soft'
+  'flex cursor-default items-center gap-2 rounded-control px-3 py-2 outline-none data-[highlighted]:bg-brand-soft'
 
 export function RepoSectionHeader({
   label,
@@ -78,7 +78,7 @@ export function RepoSectionHeader({
                     : t`Open repository links`
                 }
                 onClick={openLinks}
-                className="group/repo flex h-7 w-full min-w-0 items-center gap-1.5 rounded-lg text-left text-meta font-medium text-brand-label transition-colors hover:text-brand-text focus-visible:ring-2 focus-visible:ring-brand-running"
+                className="group/repo flex h-7 w-full min-w-0 items-center gap-1.5 rounded-control text-left text-meta font-medium text-brand-label transition-colors hover:text-brand-text focus-visible:ring-2 focus-visible:ring-brand-running"
               >
                 <FolderGit2 size={13} aria-hidden className="shrink-0" />
                 <span className="min-w-0 truncate">{label}</span>
@@ -110,7 +110,7 @@ export function RepoSectionHeader({
               <ContextMenu.Popup
                 data-deck
                 data-testid="repo-context-menu"
-                className="motion-pop min-w-44 rounded-xl border border-brand-edge bg-brand-surface p-1 text-body text-brand-text shadow-lg outline-none"
+                className="motion-pop min-w-44 rounded-card border border-brand-edge bg-brand-surface p-1 text-body text-brand-text shadow-lg outline-none"
               >
                 {repoRoot && device.state === 'approved' ? (
                   <ContextMenu.Item

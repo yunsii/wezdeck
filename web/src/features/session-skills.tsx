@@ -144,8 +144,8 @@ export function CompletionList({
             size="none"
             className={
               item.kind === 'contact'
-                ? 'flex min-h-10 w-full flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg px-2.5 py-1.5 text-left'
-                : 'grid min-h-10 gap-0.5 rounded-lg px-2.5 py-1.5 text-left'
+                ? 'flex min-h-10 w-full flex-wrap items-center gap-x-2 gap-y-0.5 rounded-control px-2.5 py-1.5 text-left'
+                : 'grid min-h-10 gap-0.5 rounded-control px-2.5 py-1.5 text-left'
             }
           >
             {item.kind === 'contact' ? (
@@ -240,7 +240,7 @@ export function SkillsChip({
       aria-haspopup="dialog"
       title={t`Skills this agent was given`}
       onClick={onOpen}
-      className="composer-tool inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-caption text-brand-muted"
+      className="composer-tool inline-flex h-9 shrink-0 items-center gap-1.5 rounded-control px-2.5 text-caption text-brand-muted"
     >
       <Sparkles size={14} aria-hidden />
       {t`Skills`}
@@ -326,7 +326,7 @@ export function SkillsSheet({
                           type="button"
                           data-skill={item.name}
                           onClick={() => onPick(item.insert)}
-                          className="grid w-full gap-0.5 rounded-xl bg-brand-surface px-3.5 py-2.5 text-left"
+                          className="grid w-full gap-0.5 rounded-card bg-brand-surface px-3.5 py-2.5 text-left"
                         >
                           <span className="truncate font-mono text-caption">
                             <MatchHighlight
