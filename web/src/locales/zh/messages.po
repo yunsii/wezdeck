@@ -354,7 +354,7 @@ msgstr "运行中发来的消息"
 msgid "A multi-repo fanout proposal is waiting for your approval."
 msgstr "跨仓拆单提案已生成，等待你的审批。"
 
-#: src/features/session-detail-parts.tsx:43
+#: src/features/session-detail-parts.tsx:44
 msgid "A new conversation is starting in this agent"
 msgstr "正在当前 agent 中开始新对话"
 
@@ -3552,9 +3552,17 @@ msgstr "下一个已完成的会话"
 msgid "Next image"
 msgstr "下一张"
 
+#: src/features/session-next-stop.tsx:48
+msgid "Next in the inbox (Alt+J)"
+msgstr "收件箱下一个（Alt+J）"
+
 #: src/features/host-schedule.tsx:244
 msgid "Next scheduled run"
 msgstr "下次定时运行"
+
+#: src/features/session-next-stop.tsx:52
+msgid "Next session"
+msgstr "下一个"
 
 #: src/features/console-keys.tsx:60
 msgid "Next session waiting on you"
@@ -4031,7 +4039,7 @@ msgstr "打开会话"
 
 #: src/features/session-composer.tsx:357
 #: src/features/session-detail-notices.tsx:71
-#: src/features/session-detail-parts.tsx:135
+#: src/features/session-detail-parts.tsx:137
 msgid "Open settings"
 msgstr "去设置"
 
@@ -4243,7 +4251,7 @@ msgstr "待处理"
 msgid "Pending messages"
 msgstr "待发送消息"
 
-#: src/features/session-detail-parts.tsx:95
+#: src/features/session-detail-parts.tsx:97
 msgid "Pending messages unavailable: {deferredError}"
 msgstr "暂时无法读取待发送消息：{deferredError}"
 
@@ -5403,7 +5411,7 @@ msgstr "本轮完成后自动发送"
 msgid "Sending action…"
 msgstr "正在发送操作……"
 
-#: src/features/session-detail-parts.tsx:110
+#: src/features/session-detail-parts.tsx:112
 msgid "Sending interrupt…"
 msgstr "正在中断…"
 
@@ -5676,7 +5684,7 @@ msgid "Some numbers are missing: {missing}"
 msgstr "部分数据没拿到：{missing}"
 
 #: src/features/session-composer.tsx:341
-#: src/features/session-detail-parts.tsx:119
+#: src/features/session-detail-parts.tsx:121
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "终端刚有输入，{retryIn} 秒后自动重发…"
 
@@ -6557,7 +6565,7 @@ msgstr "第 {turns} 轮"
 msgid "Turn finished: review before sending"
 msgstr "本轮已完成，请确认后发送"
 
-#: src/features/session-detail-parts.tsx:114
+#: src/features/session-detail-parts.tsx:116
 #: src/features/session-send.ts:397
 msgid "Turn interrupted"
 msgstr "已中断"
@@ -6652,6 +6660,7 @@ msgstr "取消置顶"
 #: src/features/session-header.tsx:254
 #: src/features/session-header.tsx:256
 #: src/features/session-info.tsx:224
+#: src/features/session-next-stop.tsx:40
 msgid "Untitled session"
 msgstr "未命名会话"
 

@@ -354,7 +354,7 @@ msgstr "A message sent mid-turn"
 msgid "A multi-repo fanout proposal is waiting for your approval."
 msgstr "A multi-repo fanout proposal is waiting for your approval."
 
-#: src/features/session-detail-parts.tsx:43
+#: src/features/session-detail-parts.tsx:44
 msgid "A new conversation is starting in this agent"
 msgstr "A new conversation is starting in this agent"
 
@@ -3555,9 +3555,17 @@ msgstr "Next finished session"
 msgid "Next image"
 msgstr "Next image"
 
+#: src/features/session-next-stop.tsx:48
+msgid "Next in the inbox (Alt+J)"
+msgstr "Next in the inbox (Alt+J)"
+
 #: src/features/host-schedule.tsx:244
 msgid "Next scheduled run"
 msgstr "Next scheduled run"
+
+#: src/features/session-next-stop.tsx:52
+msgid "Next session"
+msgstr "Next session"
 
 #: src/features/console-keys.tsx:60
 msgid "Next session waiting on you"
@@ -4034,7 +4042,7 @@ msgstr "Open session"
 
 #: src/features/session-composer.tsx:357
 #: src/features/session-detail-notices.tsx:71
-#: src/features/session-detail-parts.tsx:135
+#: src/features/session-detail-parts.tsx:137
 msgid "Open settings"
 msgstr "Open settings"
 
@@ -4246,7 +4254,7 @@ msgstr "Pending"
 msgid "Pending messages"
 msgstr "Pending messages"
 
-#: src/features/session-detail-parts.tsx:95
+#: src/features/session-detail-parts.tsx:97
 msgid "Pending messages unavailable: {deferredError}"
 msgstr "Pending messages unavailable: {deferredError}"
 
@@ -5406,7 +5414,7 @@ msgstr "Send when this turn ends"
 msgid "Sending action…"
 msgstr "Sending action…"
 
-#: src/features/session-detail-parts.tsx:110
+#: src/features/session-detail-parts.tsx:112
 msgid "Sending interrupt…"
 msgstr "Sending interrupt…"
 
@@ -5679,7 +5687,7 @@ msgid "Some numbers are missing: {missing}"
 msgstr "Some numbers are missing: {missing}"
 
 #: src/features/session-composer.tsx:341
-#: src/features/session-detail-parts.tsx:119
+#: src/features/session-detail-parts.tsx:121
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "Someone just used the desk; sending in {retryIn}s…"
 
@@ -6560,7 +6568,7 @@ msgstr "Turn {turns}"
 msgid "Turn finished: review before sending"
 msgstr "Turn finished: review before sending"
 
-#: src/features/session-detail-parts.tsx:114
+#: src/features/session-detail-parts.tsx:116
 #: src/features/session-send.ts:397
 msgid "Turn interrupted"
 msgstr "Turn interrupted"
@@ -6655,6 +6663,7 @@ msgstr "Unpin session"
 #: src/features/session-header.tsx:254
 #: src/features/session-header.tsx:256
 #: src/features/session-info.tsx:224
+#: src/features/session-next-stop.tsx:40
 msgid "Untitled session"
 msgstr "Untitled session"
 

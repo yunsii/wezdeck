@@ -20,6 +20,7 @@ import { PromptPanels } from './session-elicitation'
 import type { PromptResolveFn } from './session-elicitation'
 import { EmptySession } from './session-empty'
 import type { mergeOutboxPending, useSessionWrites } from './session-send'
+import { SessionNextStop } from './session-next-stop'
 import { SessionSubagents } from './session-subagents'
 
 const activityOf = (data?: Detail) => ({
@@ -86,6 +87,7 @@ export function SessionComposerNotices({
   const deferredError = data?.deferred_error
   return (
     <>
+      {data ? <SessionNextStop id={data.id} /> : null}
       {stale && data ? (
         <SessionStaleNotice staleAt={staleAt} message={detailError?.message} />
       ) : null}
