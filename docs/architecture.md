@@ -169,6 +169,32 @@ The host TUI agents (`claude` / `codex`, plus `grok` when run natively) live ins
 Windows Runtime bridge and the remote relay. Session relay, state ownership
 and the process-mode diagram are specified in [`cli.md`](./cli.md).
 
+### wezdeck-host packages
+
+`native/wezdeck-host` keeps the session logic in `package main` and moves out
+only what stands on its own (split 2026-12-03, by a file-level dependency
+graph; every move was rename-only):
+
+| Package (`internal/…`) | What |
+| --- | --- |
+| `hostlog` | `relay.log` rows (`Logf`, `ErrText`) and their rotation |
+| `strutil`, `tmux`, `wezrepo` | `Clip` / `MapString`…, `tmux.Command`, `wezrepo.Root` |
+| `attention` | the `attention.json` model: `Entry`, `Recent`, `File`, `Read`, `SessionIDPattern` |
+| `otelcol`, `habit`, `collab`, `contact`, `localhttp` | self-contained features: OTLP collector, habit report + scheduled tasks, `ticket api`, contact suggestions, the loopback entry |
+
+The session logic (`liveSessions`, `listSessions`, the session store, pane
+snapshots, autotitle, tickets) stays in `main` on purpose: it shares global
+caches and locks, its parts depend on each other for real, and it is the
+code most sessions edit at once — a package split there is a redesign, not a
+move, and buys nothing a user sees. Split further only when (1) a file nears
+the 900-line hard budget: split it into files within `main` by
+responsibility (as `relay_diag.go` → `relay_control.go`), or (2) a rewrite of
+one area (e.g. the session store) is under way anyway: draw its package
+boundary then. A move must also update every path outside Go — `web/tests`
+`// covers:` headers, `architecture.unit.test.ts`, `tests/hook-units`, docs —
+and run `go vet ./...` on a freshly fetched `origin/master` right before
+landing: a parallel session's new file may still use an old name.
+
 - `wezterm.lua`: top-level WezTerm config; default path is the minimal GUI shell in `wezterm-x/lua/minimal_ui.lua`
 - `wezterm-x/lua/minimal_ui.lua`: theme, window layout, terminal defaults and the default tmux program; it deliberately installs no custom keybindings, Agent status or workspace controls
 - `wezterm-x/workspaces.lua`: retained workspace definitions for host-side tooling; no WezTerm workspace renderer loads them
@@ -427,7 +453,7 @@ the public Web UI (remote access goes through `wezdeck-host relay` instead, [`re
 
 ## Posix Host
 
-- **POSIX local entry.** `wezdeck-host local` (`wezdeck-local.service`, installed by `scripts/dev/install-local-api.sh`, restarted by `wezdeck-release.sh` after a relay deploy) serves the Web console's host-side API on `127.0.0.1:35793` and calls `dispatch` in-process — the function the Windows Runtime reaches through `wsl.exe … attach`. Mirrored WSL networking makes it the Windows browser's loopback. Source: `native/wezdeck-host/internal/localhttp` (loopback `Host`, Origin allowlist, writes only from the allowlisted non-loopback origin; `web/tests/architecture.unit.test.ts` fails when the read / write / collab allowlists drift from the architecture page or `collab.go`).
+- **POSIX local entry.** `wezdeck-host local` (`wezdeck-local.service`, installed by `scripts/dev/install-local-api.sh`, restarted by `wezdeck-release.sh` after a relay deploy) serves the Web console's host-side API on `127.0.0.1:35793` and calls `dispatch` in-process — the function the Windows Runtime reaches through `wsl.exe … attach`. Mirrored WSL networking makes it the Windows browser's loopback. Source: `native/wezdeck-host/internal/localhttp` (loopback `Host`, Origin allowlist, writes only from the allowlisted non-loopback origin; `web/tests/architecture.unit.test.ts` fails when the read / write / collab allowlists drift from the architecture page or `internal/collab/collab.go`).
 - **Capability routing.** It declares `remote.read`, `remote.write`, `collab.read`, `wsl.status`, `web.events`, `clients.read`, `diagnostics.logs`, `terminal.select`, `events` (a presence-only WebSocket that feeds the clients table's `live`), plus the desktop reads below when a platform adapter is wired. It is the page's only loopback entry: `web/src/lib/local-routes.ts` probes it (15 s cache, shared by reads that start together) and sends each capability it declares there; a read that gets no answer forgets the probe so the next call goes to the remote link, a write is never replayed elsewhere, and `session.new` / `session.open` job polls stay where the write went (jobs live in that process). The page never calls the Windows Runtime; it keeps what only Windows can do — `sessions.focus`, `vscode.focus_or_open`, and the data behind the desktop reads — behind the adapter below.
 - **Desktop adapter.** What only the GUI host's OS can do is declared by the POSIX entry when it has a platform adapter (`internal/localhttp/desktop.go`, `Desktop` interface): the reads `rime.stats`, `ime.state`, `chrome.state`, `browser.slot` and the actions `sessions.focus` (`sessions/focus`, `sessions/focus_window`) and `vscode.focus_or_open`. `/api/v1/health` reports it as `desktop: {platform, ready}` (`ready` cached 3 s; runtime.log `desktop adapter state` on each change). Under WSL (`WSL_DISTRO_NAME` set) the adapter is the Windows Runtime at `WEZDECK_WINDOWS_RUNTIME_URL` (default `http://127.0.0.1:35791`): exactly those four GET routes (no Origin, 3 s) and three `POST /api/v1/actions/…` (15 s), which the entry checks like any write first — allowlisted non-loopback Origin, JSON object ≤ 64 KiB, `code_command` refused — and then forwards with the page's Origin so the Runtime checks it again (runtime.log `desktop action` with status and elapsed). A down Runtime answers 503 `windows desktop adapter unavailable`. Another platform plugs in its own adapter; one without an adapter declares none of them.
 - **The page's entry.** The page takes its health, 就绪 / 离线, uptime, 刚重启 and the restart toast from this entry (`getRuntimeSnapshot`). The status band says Windows 能力不可用 when the entry is up but its adapter is not; 主机 › 状态 lists 本机入口 and Windows 能力 separately. With the entry down the page runs over the remote link like any paired device. The Runtime's own HTTP API (`RuntimeWebServer.cs`) now serves only this entry: `/api/v1/health`, the four desktop reads and `POST /api/v1/actions/*`, no CORS, and 403 to any other request that carries an `Origin` (a browser); local tools without an Origin (`install-headless-runtime-startup.ps1`, `curl`) still read health. Its session / ticket / diagnostics forwarding and `/events` were deleted on 2026-12-02.
