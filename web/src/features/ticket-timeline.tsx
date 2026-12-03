@@ -278,7 +278,7 @@ export function TicketTimeline({
     <Disclosure
       data-testid="ticket-timeline"
       defaultOpen={false}
-      triggerClassName="rounded-card border border-brand-border bg-brand-surface px-3 py-2.5 transition-colors hover:bg-brand-soft"
+      triggerClassName="rounded-card bg-brand-surface px-3 py-2.5 transition-colors hover:bg-brand-soft"
       panelClassName="pt-2"
       title={
         <span className="grid min-w-0 flex-1 gap-0.5 text-left">
@@ -302,7 +302,7 @@ export function TicketTimeline({
     >
       <ol
         aria-label={t`Workflow timeline`}
-        className="grid max-h-80 gap-px overflow-auto rounded-card border border-brand-border bg-brand-border font-mono text-meta"
+        className="grid max-h-80 gap-px overflow-auto rounded-card bg-brand-border font-mono text-meta"
       >
         {events.map((event, index) => {
           const item = describe(event)

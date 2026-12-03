@@ -350,7 +350,7 @@ function ChildrenTable({
       <ul
         aria-label={t`Children`}
         data-testid="ticket-children-list"
-        className="ticket-list overflow-hidden rounded-card border border-brand-edge bg-brand-surface"
+        className="ticket-list overflow-hidden rounded-card bg-brand-surface"
       >
         {children.map((child) => {
           const tone = ticketTone(child)

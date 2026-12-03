@@ -99,7 +99,8 @@ export function SearchField({
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         aria-label={label}
-        className={cn(searchLook, 'pr-8 pl-8')}
+        // the clear button's room only once there is text to clear
+        className={cn(searchLook, 'pl-8', value ? 'pr-8' : 'pr-2.5')}
       />
       {value ? (
         <Button

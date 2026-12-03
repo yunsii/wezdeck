@@ -71,7 +71,7 @@ function WorkerPromptDisclosure({ prompts }: { prompts: Array<Message> }) {
     <Disclosure
       data-testid="ticket-run-prompt-disclosure"
       defaultOpen={false}
-      className="overflow-hidden rounded-card border border-brand-edge bg-brand-surface"
+      className="overflow-hidden rounded-card bg-brand-surface"
       triggerClassName="min-h-10 px-3 text-caption font-medium text-brand-muted"
       title={t`Task prompt (${promptCount})`}
     >
@@ -155,7 +155,7 @@ export function TicketRunChat({
       aria-label={t`Execution conversation`}
       className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2.5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-brand-edge bg-brand-surface px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-card bg-brand-surface px-3 py-2">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           {runIds.length > 1 ? (
             runIds.map((rid) => {

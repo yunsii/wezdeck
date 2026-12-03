@@ -197,7 +197,7 @@ export function TicketDeliveryCard({
             return (
               <li
                 key={repo}
-                className="flex flex-wrap items-center gap-2 rounded-card border border-brand-edge/80 bg-brand-surface px-3 py-2 font-mono text-meta"
+                className="flex flex-wrap items-center gap-2 rounded-card bg-brand-surface px-3 py-2 font-mono text-meta"
               >
                 <span className="font-semibold text-brand-text">{repo}</span>
                 {info.conflict ? (

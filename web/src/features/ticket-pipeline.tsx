@@ -381,7 +381,7 @@ export function TicketPipeline({
       aria-label={t`Workflow progress`}
       data-testid="ticket-pipeline"
       data-graph={graph ? 'ready' : graphQuery.isPending ? 'loading' : 'none'}
-      className="grid gap-2 rounded-card border border-brand-border bg-brand-surface px-3 py-2.5"
+      className="grid gap-2 rounded-card bg-brand-surface px-3 py-2.5"
     >
       {waiting.length > 0 ? (
         <p
@@ -443,7 +443,7 @@ export function TicketPipeline({
                       className={cn(
                         'inline-flex items-center gap-1.5 rounded-control px-1.5 py-0.5 text-meta tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-brand-accent',
                         isSelected
-                          ? 'bg-brand-deck font-medium text-brand-text ring-1 ring-brand-border'
+                          ? 'bg-brand-deck font-medium text-brand-text'
                           : tone === 'done'
                             ? 'text-brand-muted hover:text-brand-text'
                             : 'text-brand-label hover:text-brand-text',

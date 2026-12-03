@@ -1235,7 +1235,7 @@ msgstr "Claude 想退出计划模式，按这个计划开始执行"
 msgid "Clear input"
 msgstr "清空输入"
 
-#: src/components/deck/list-header.tsx:109
+#: src/components/deck/list-header.tsx:110
 #: src/features/console-diagnostics.tsx:142
 #: src/features/repo-links.tsx:306
 msgid "Clear search"
