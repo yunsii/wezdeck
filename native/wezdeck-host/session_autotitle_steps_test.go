@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 func TestParseAutoTitleStep(t *testing.T) {
@@ -122,7 +124,7 @@ func TestAutoTitleContextListsSteps(t *testing.T) {
 	path := writeClaudeTranscript(t, home, id,
 		`{"type":"user","message":{"role":"user","content":"把 sqlite3 迁移到 Node 内置模块"}}`)
 	hist := []autoTitleHistoryItem{{Title: "sqlite3 迁移到 Node 内置模块", Steps: []autoTitleStep{{Title: "替换 sqlite3 调用"}, {Title: "修复套件超时失败"}}}}
-	p := buildAutoTitleContext(attentionEntry{}, path, "claude", "sqlite3 迁移到 Node 内置模块", hist).promptText
+	p := buildAutoTitleContext(attention.Entry{}, path, "claude", "sqlite3 迁移到 Node 内置模块", hist).promptText
 	if !strings.Contains(p, "Steps under the current title (oldest to newest): 替换 sqlite3 调用 → 修复套件超时失败") {
 		t.Fatalf("prompt missing steps:\n%s", p)
 	}
