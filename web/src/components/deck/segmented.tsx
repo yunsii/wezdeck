@@ -1,12 +1,10 @@
-import { useId } from 'react'
-
-import { ActiveIndicator } from '#/lib/motion'
+import { SlideIndicator } from '#/lib/slide-indicator'
 import { cn } from '#/lib/utils'
 
 /**
  * Phone-first segmented control (iOS-style track + thumb): one tap, the
  * whole width, 44 px tall on touch. Used for filters and settings instead of
- * popover menus. The thumb slides to the chosen segment (ActiveIndicator,
+ * popover menus. The thumb slides to the chosen segment (SlideIndicator,
  * docs/web-motion.md); the labels stay put.
  */
 export function Segmented<TValue extends string>({
@@ -33,18 +31,20 @@ export function Segmented<TValue extends string>({
   /** four segments beside a button on a 320 px phone */
   dense?: boolean
 }) {
-  // one thumb per control: several can share a page
-  const thumb = `segment-${useId()}`
   const counted = options.some((option) => option.count !== undefined)
   return (
     <div
       role="radiogroup"
       aria-label={label}
       className={cn(
-        'flex rounded-card bg-[var(--segment-track)] p-[3px]',
+        'relative flex rounded-card bg-[var(--segment-track)] p-[3px]',
         className,
       )}
     >
+      <SlideIndicator
+        value={value}
+        className="rounded-control bg-[var(--segment-thumb)] shadow-[0_1px_2px_rgba(17,21,28,0.12)]"
+      />
       {options.map((option) => {
         const active = option.value === value
         return (
@@ -54,6 +54,7 @@ export function Segmented<TValue extends string>({
             role="radio"
             aria-checked={active}
             data-value={option.value}
+            data-slide-key={option.value}
             disabled={option.disabled}
             title={option.title}
             aria-label={option.ariaLabel}
@@ -69,12 +70,6 @@ export function Segmented<TValue extends string>({
               option.disabled && 'cursor-not-allowed opacity-40',
             )}
           >
-            {active ? (
-              <ActiveIndicator
-                layoutId={thumb}
-                className="absolute inset-0 rounded-control bg-[var(--segment-thumb)] shadow-[0_1px_2px_rgba(17,21,28,0.12)]"
-              />
-            ) : null}
             <span className="relative block truncate">
               {option.label}
               {option.count !== undefined ? (

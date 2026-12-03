@@ -11,20 +11,26 @@ transitions, `motion` 12 (`motion/react`) for elements entering and leaving.
 Tokens live twice and must agree: CSS `styles/motion.css` (`--motion-exit
 90ms / short 150 / medium 240 / long 340`, `--ease-enter / exit / standard`,
 Material 3 emphasized curves) and JS `lib/motion.tsx` (`DURATION`, `EASE`,
-`ENTER`, `EXIT`, presets such as `dropIn`, `SLIDE`). `MotionProvider` (root)
-wraps `LazyMotion strict` with `domMax` loaded as its own chunk after first
-paint (`lib/motion-features.ts`; `domAnimation` has no layout animation, so
-every `layoutId` had jumped in one frame until 2026-12-03) — use `m.*`, not
-`motion.*` — and `MotionConfig reducedMotion="user"` (opacity only under
-reduced motion).
+`ENTER`, `EXIT`, presets such as `dropIn`). `MotionProvider` (root) wraps
+`LazyMotion strict` with `domAnimation` loaded as its own chunk after first
+paint (`lib/motion-features.ts`) — use `m.*`, not `motion.*`, and no
+`layout` / `layoutId`: motion runs those per frame in JS, so a list
+re-rendering on the main thread stalled them (2026-12-03) — and
+`MotionConfig reducedMotion="user"` (opacity only under reduced motion).
+A selected block moving between items is `SlideIndicator`
+(`lib/slide-indicator.tsx`): one element per group, a CSS transform
+transition (FLIP) the compositor runs, started on the click itself; the
+heavy switch it causes runs `afterPaint` (a frame later), so it is already
+on the compositor. Measured at 4x CPU: it starts 3–5 ms after the click and
+advances every frame through 90–380 ms list renders (screencast frames).
 
 | Change                                       | How                                                                                                                                                                                         | Timing                                              |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
 | state: hover, press, open, a colour          | Paint-only CSS `background-color` / `color` transitions (avoid `opacity` transitions inside split scrollers so Chromium never spawns `ActiveOpacityAnimation` + multi-row `Overlap` layers) | short, standard                                     |
 | an element arrives / leaves (a chip, a hint) | `AnimatePresence` + `m.div` with a preset; the leaving element keeps its last content                                                                                                       | enter medium + enter curve; leave exit + exit curve |
 | a page / pane                                | View Transitions (`lib/view-transition.ts`) for top-level / mobile route changes; within a wide split, switching conversations swaps directly at `opacity: 1` (no `.pane-enter` dip)        | 0 ms inside split; 120–240 ms on pushed pages       |
-| a section (会话 / 工单 / 主机 / 我的)         | The page swaps at once; only the nav's selected block slides (`ActiveIndicator`, a shared `layoutId`: `rail-active` on the wide rail, `tab-active` pill on the phone tab bar)              | short, standard (`SLIDE`)                           |
-| a category (收件箱 / 进行中 / 全部, 工单 status keys, any `Segmented`) | The selected block slides (`ActiveIndicator`: `session-view-active`; one `useId` thumb per `Segmented`); the list pages (`view-swipe.tsx`): a sideways drag on a phone moves the list with the finger and shows the view beside it, both opaque; let go past 30 % of the width (or flick) and it slides over, short of it it springs back, past either end it moves a quarter of the finger and springs back. A tap renders the new view in a transition, then slides it in (short; at once inside the wide split). One transform on the track, a CSS transition; the swap commits with `flushSync` in the frame the transform resets. The tapped view renders in a transition so the block gets its first frames (re-filtering 工单 in the tap's own render had held it ~120 ms); a long task can still make it skip a step, since layout animation runs on the main thread | block short; page follows the finger, release medium; tap short |
+| a section (会话 / 工单 / 主机 / 我的)         | The page swaps a frame after the click (`afterPaint`); only the nav's selected block slides (`SlideIndicator`: the rail's block, the phone tab bar's pill) | short, standard |
+| a category (收件箱 / 进行中 / 全部, 工单 status keys, any `Segmented`) | A tap: the selected block slides (`SlideIndicator`) and the list swaps a frame later, at once — a page slide-in after the tap read as lag (2026-12-03). A sideways drag on a phone pages (`view-swipe.tsx`): the list follows the finger with the view beside it, both opaque; let go past 30 % of the width (or flick) and it slides over, short of it it springs back, past either end it moves a quarter of the finger and springs back. One transform on the track, a CSS transition; the swap commits with `flushSync` in the frame the transform resets | block short; page follows the finger, release medium |
 | a session row / repo section comes or goes  | Its height opens from 0 / closes to 0 (`ROW_PRESENCE`, `session-row-motion.tsx`) — no opacity, no transform, so it is allowed in the wide split; `AnimatePresence initial={false}` under a list keyed by view and tag, so a view switch, tag filter or page swap animates nothing; rows keyed by worktree, so a row gaining a second session stays one row | enter medium + enter curve; leave exit + exit curve |
 | the global banner shows / clears            | `GlobalBanner` slides its row's height between the notch and its own (the page gives the notch up in the same frame), its text sliding down from under the top edge; closing keeps the last text and leaves in the frame the page takes the notch back; every frame scrolls the page by however far the reader's middle element moved. No opacity; `data-sliding` while it moves | open medium + enter curve; close exit + exit curve |
 
@@ -130,7 +136,7 @@ and the selected surface (`SessionSelection`) swaps at once with the
 selection; rows carry no `layout` (position) animation, only the height
 enter / leave above. Both were written as a shared
 `layoutId` and `m.li layout="position"` but never ran under `domAnimation`;
-once `domMax` came in (2026-12-03) the selection glide crossed the rows
+under `domMax` (briefly, 2026-12-03) the selection glide crossed the rows
 between and failed the pixel guard below, so they were made static. Unrelated
 rows, the detail pane, and the running dots never receive an animation layer.
 The CDP guard in `split-list-stability.cdp.test.ts` rejects opacity layers and

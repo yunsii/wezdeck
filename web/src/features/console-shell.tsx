@@ -31,7 +31,14 @@ import { useForegroundCoreRefresh } from './foreground-sync'
 import { resetSessionOrder } from './session-stable'
 import { useLayoutMode } from './console-mode'
 import { useJumpKeys } from './console-jump-keys'
-import { RailLink, SECTION_PATH, TabLink } from './console-nav'
+import { SlideIndicator, afterPaint } from '#/lib/slide-indicator'
+import {
+  RailLink,
+  SECTION_PATH,
+  TabLink,
+  railKeyOf,
+  tabKeyOf,
+} from './console-nav'
 import type { RailItem, Section } from './console-nav'
 import { KeysEntry } from './console-keys'
 import { useSessions } from './console-sessions'
@@ -254,7 +261,9 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
   }, [])
   const onRailSelect = useCallback(
     (item: RailItem, active: boolean) => {
-      if (!active) go(item.id)
+      // a frame after the click: the selected block's slide is on the
+      // compositor before the next page renders (slide-indicator.tsx)
+      if (!active) afterPaint(() => go(item.id))
       // clicking 会话 while on it: re-read the held order
       else if (item.id === 'sessions') {
         resetSessionOrder()
@@ -298,9 +307,13 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
             <img src="/brand-icon.svg" alt="" width="28" height="28" />
           </Link>
           <nav
-            className="flex min-h-0 flex-1 flex-col"
+            className="relative flex min-h-0 flex-1 flex-col"
             aria-label={t`Console navigation`}
           >
+            <SlideIndicator
+              value={railKeyOf(current)}
+              className="rounded-card bg-brand-running/12"
+            />
             <OverlayScroll>
               <div className="grid grid-cols-1 content-start gap-1">
                 {railPrimary.map((item) => (
@@ -380,11 +393,15 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
       <NavDock
         aria-label={t`Sections`}
         className={cn(
-          'tabbar-vt grid grid-cols-4 bg-[var(--bar-bg)] pt-1.5 pb-[max(env(safe-area-inset-bottom),0.5rem)] backdrop-blur md:hidden',
+          'tabbar-vt relative grid grid-cols-4 bg-[var(--bar-bg)] pt-1.5 pb-[max(env(safe-area-inset-bottom),0.5rem)] backdrop-blur md:hidden',
           // detail pages are full screen (like a chat): back bar on top, no tabs
           detail && 'hidden',
         )}
       >
+        <SlideIndicator
+          value={tabKeyOf(current)}
+          className="rounded-full bg-brand-running/12"
+        />
         {tabs.map((item) => {
           const active =
             current === item.id ||
@@ -401,7 +418,8 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
               onPress={() => {
                 // a pushed page of this tab (我的 › 连接, 工单 › 动态): back to its index
                 if (!active || subPage || current !== item.id) {
-                  go(item.id)
+                  // the pill's slide first, then the page (slide-indicator.tsx)
+                  afterPaint(() => go(item.id))
                   return
                 }
                 // Re-tap the current tab: back to top + refresh (no pull-to-refresh);

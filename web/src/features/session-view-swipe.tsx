@@ -9,12 +9,9 @@ import { ViewSwipeArea as SwipeArea } from './view-swipe'
 /** the list body: takes the rest of the column so an empty view swipes too */
 export function ViewSwipeArea({
   enabled,
-  slide,
   render,
 }: {
   enabled: boolean
-  /** a tab tap slides the list in (not inside the wide split) */
-  slide: boolean
   render: (view: SessionView) => React.ReactNode
 }) {
   const view = useSessionView()
@@ -31,7 +28,6 @@ export function ViewSwipeArea({
   return (
     <SwipeArea<SessionView>
       enabled={enabled}
-      slide={slide}
       order={VIEW_ORDER}
       current={view}
       onSwitch={onSwitch}

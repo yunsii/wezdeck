@@ -1,10 +1,9 @@
 // The console's section nav: the wide rail (RailLink) and the phone tab bar
 // (TabLink). The page swaps at once on a section switch; only the selected
-// block slides (ActiveIndicator, docs/web-motion.md).
+// block slides (SlideIndicator in console-shell, docs/web-motion.md).
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 
-import { ActiveIndicator } from '#/lib/motion'
 import { cn } from '#/lib/utils'
 import { JUMP_KEYS } from './console-jump-keys'
 
@@ -53,6 +52,7 @@ export function RailLink({
       to={SECTION_PATH[item.id]}
       params={{ locale: localeParam }}
       aria-current={active ? 'page' : undefined}
+      data-slide-key={item.id}
       title={jump ? `${item.label} (g ${jump})` : item.label}
       onClick={(event) => {
         // a modified click still opens a new tab / window
@@ -73,13 +73,6 @@ export function RailLink({
           : 'text-brand-muted hover:bg-brand-soft hover:text-brand-text',
       )}
     >
-      {/* the selected block slides between sections; the page swaps at once */}
-      {active ? (
-        <ActiveIndicator
-          layoutId="rail-active"
-          className="absolute inset-0 rounded-card bg-brand-running/12"
-        />
-      ) : null}
       <span className="relative shrink-0">{item.icon}</span>
       <span className="relative max-w-full truncate text-meta leading-tight">
         {item.label}
@@ -92,6 +85,14 @@ export function RailLink({
     </Link>
   )
 }
+
+/** the rail item a section lights: 工单's other pages light 工单 */
+export const railKeyOf = (section: Section) =>
+  section === 'activity' || section === 'inbox' ? 'collab' : section
+
+/** the phone tab a section lights: 诊断 sits under 我的 */
+export const tabKeyOf = (section: Section) =>
+  section === 'diagnostics' ? 'me' : railKeyOf(section)
 
 export function TabLink({
   item,
@@ -124,14 +125,11 @@ export function TabLink({
         active ? 'font-semibold text-status-running' : 'text-brand-label',
       )}
     >
-      {/* the selected pill (Material 3 nav bar) slides between tabs */}
-      <span className="relative flex h-7 w-14 items-center justify-center [&>svg]:relative [&>svg]:size-5.5">
-        {active ? (
-          <ActiveIndicator
-            layoutId="tab-active"
-            className="absolute inset-0 rounded-full bg-brand-running/12"
-          />
-        ) : null}
+      {/* the selected pill (Material 3 nav bar) slides to it: SlideIndicator */}
+      <span
+        data-slide-key={item.id}
+        className="flex h-7 w-14 items-center justify-center [&>svg]:size-5.5"
+      >
         {item.icon}
       </span>
       <span>{item.label}</span>

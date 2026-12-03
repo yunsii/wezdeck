@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { Led } from '#/components/deck/led'
 import { Segmented } from '#/components/deck/segmented'
+import { afterPaint } from '#/lib/slide-indicator'
 import { SplitColumn } from '#/components/deck/split-column'
 import { StickyBar } from '#/components/deck/sticky-bar'
 import { useGoBack } from '#/lib/go-back'
@@ -171,7 +172,8 @@ function StatusSegments({
     <Segmented
       label={t`Status`}
       value={value}
-      onChange={onChange}
+      // the key's block slides first, then the list (slide-indicator.tsx)
+      onChange={(next) => afterPaint(() => onChange(next))}
       className="md:max-w-md"
       dense
       options={[
@@ -276,13 +278,10 @@ export function TicketsView({
   const keys = fixedFilter ? null : (
     <StatusSegments groups={allGroups} value={chosen} onChange={chooseFilter} />
   )
-  // the pager renders the key shown and, mid-swipe, the one beside it; the
-  // list re-filters there, in a render that yields on a key tap: in the tap's
-  // own render it held the key's selected block for ~120 ms (2026-12-03)
+  // the pager renders the key shown and, mid-swipe, the one beside it
   const listArea = (selectedId?: string) => (
     <TicketViewSwipe
       enabled={!fixedFilter}
-      slide={!wide}
       current={filter}
       onChoose={chooseFilter}
       render={(next) => (

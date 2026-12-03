@@ -5,12 +5,13 @@
 // coming, going or gaining a digit never moves a label. Tapping the open tab
 // re-reads its view (handled rows drop out). Wide: the list column's foot
 // (the head stays level with the detail header); phone: the sticky list head.
-// The selected block slides to the new tab (ActiveIndicator); the list swaps.
+// The selected block slides to the new tab (SlideIndicator, on the
+// compositor); the list swaps a frame later, so its render cannot stall it.
 import { useLingui } from '@lingui/react/macro'
 
 import { Button } from '#/components/ui/button'
 import { trace } from '#/lib/client-trace'
-import { ActiveIndicator } from '#/lib/motion'
+import { SlideIndicator, afterPaint } from '#/lib/slide-indicator'
 import { cn } from '#/lib/utils'
 import { useSessions } from './console-sessions'
 import { useSessionNav } from './session-switcher'
@@ -55,8 +56,9 @@ export function SessionViewTabs({ selected }: { selected?: string }) {
       role="tablist"
       aria-label={t`Session views`}
       data-testid="session-view-tabs"
-      className="grid w-full min-w-0 grid-cols-3 gap-1"
+      className="relative grid w-full min-w-0 grid-cols-3 gap-1"
     >
+      <SlideIndicator value={view} className="rounded-control bg-brand-soft" />
       {tabs.map((tab) => {
         const active = tab.view === view
         return (
@@ -67,10 +69,11 @@ export function SessionViewTabs({ selected }: { selected?: string }) {
             role="tab"
             aria-selected={active}
             data-view={tab.view}
+            data-slide-key={tab.view}
             data-count={tab.count}
             onClick={() => {
               if (active) resetQueue()
-              else setSessionView(tab.view)
+              else afterPaint(() => setSessionView(tab.view))
               trace('session-follow', {
                 action: active ? 'view-reread' : 'view-switch',
                 view: tab.view,
@@ -85,12 +88,6 @@ export function SessionViewTabs({ selected }: { selected?: string }) {
                 : 'text-brand-muted hover:bg-brand-edge/40',
             )}
           >
-            {active ? (
-              <ActiveIndicator
-                layoutId="session-view-active"
-                className="absolute inset-0 rounded-control bg-brand-soft"
-              />
-            ) : null}
             <span className="relative inline-flex min-w-0">
               <span className="truncate">{tab.label}</span>
               {tab.tone && tab.count ? (

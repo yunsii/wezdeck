@@ -4,9 +4,9 @@
 // both opaque. Let go past COMMIT of the width (or flick) and the page slides
 // over (medium); short of it, it springs back; past either end it moves only
 // RESIST of the finger and springs back (`onSwitch` gets `to` undefined
-// there). A view picked elsewhere (its tab) renders in a transition, so the
-// tab's selected block keeps its frames, then slides in (short) where
-// `slide`; inside a wide split it swaps at once (docs/web-motion.md).
+// there). A view picked elsewhere (its tab) swaps at once: only the tab's
+// selected block slides (lib/slide-indicator.tsx) — a page slide-in after
+// the tap read as lag (2026-12-03, docs/web-motion.md).
 // Vertical drags still scroll; a touch starting within EDGE px of the screen
 // edge belongs to the system back gesture. The follow and the slides move one
 // transform on the track (a CSS transition, compositor-run); the swap at the
@@ -14,13 +14,7 @@
 // shows the old view at rest or a blank. Rows carry no swipe actions; their
 // right-click / long-press menus hold what the row swipes used to.
 // Used by 会话 (session-view-swipe.tsx) and 工单 (ticket-view-swipe.tsx).
-import {
-  startTransition,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
 import { DURATION } from '#/lib/motion'
@@ -44,8 +38,6 @@ type Peek<T> = {
   side: 1 | -1
   /** px down the area: the peek starts at the visible top, not the list's */
   top: number
-  /** a tab tap: the old view, sliding out */
-  tap?: boolean
 }
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -101,7 +93,6 @@ function move(
 
 export function ViewSwipeArea<T extends string>({
   enabled,
-  slide,
   order,
   current,
   onSwitch,
@@ -109,8 +100,6 @@ export function ViewSwipeArea<T extends string>({
   render,
 }: {
   enabled: boolean
-  /** a tab tap slides the view in (phone); false: swaps at once (wide split) */
-  slide: boolean
   order: ReadonlyArray<T>
   current: T
   /** `to` undefined: swiped past either end (nothing to switch to) */
@@ -121,46 +110,13 @@ export function ViewSwipeArea<T extends string>({
 }) {
   const area = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
-  const [shown, setShown] = useState(current)
   const [peek, setPeek] = useState<Peek<T> | null>(null)
   // read in the listeners: they stay put across renders
-  const now = useRef({ order, shown, onSwitch })
-  now.current = { order, shown, onSwitch }
+  const now = useRef({ order, shown: current, onSwitch })
+  now.current = { order, shown: current, onSwitch }
   // the slide under way: a touch landing mid-slide ends it first, so a quick
   // second swipe pages on from the view it was landing on
   const settle = useRef<(() => void) | null>(null)
-
-  // picked elsewhere (a tab): render the new view in a transition
-  useEffect(() => {
-    const from = now.current.shown
-    const el = area.current
-    if (current === from || !el) return
-    const side = order.indexOf(current) > order.indexOf(from) ? 1 : -1
-    const tap = slide && enabled && !still()
-    startTransition(() => {
-      setShown(current)
-      setPeek(
-        tap
-          ? { view: from, side: -side as 1 | -1, top: hiddenAbove(el), tap }
-          : null,
-      )
-    })
-    // order / slide / enabled are read as of the tap
-  }, [current])
-
-  // …and slide it in: the old view starts where it was, the new one beside
-  useLayoutEffect(() => {
-    const el = area.current
-    const t = track.current
-    if (!peek?.tap || !el || !t) return
-    if (peek.top) scrollerOf(el).scrollTop -= peek.top
-    move(t, -peek.side * el.clientWidth, 0)
-    t.getBoundingClientRect()
-    settle.current = move(t, 0, DURATION.short * 1000, () => {
-      settle.current = null
-      setPeek(null)
-    })
-  }, [peek])
 
   useEffect(() => {
     const el = area.current
@@ -272,7 +228,6 @@ export function ViewSwipeArea<T extends string>({
         () => {
           // the new view lands where the peek stood, in this same frame
           flushSync(() => {
-            setShown(to)
             setPeek(null)
             now.current.onSwitch(to, from)
           })
@@ -298,7 +253,7 @@ export function ViewSwipeArea<T extends string>({
       className="flex min-h-0 flex-1 flex-col overflow-x-clip"
     >
       <div ref={track} className="relative flex min-h-0 flex-1 flex-col">
-        {render(shown)}
+        {render(current)}
         {peek ? (
           <div
             aria-hidden

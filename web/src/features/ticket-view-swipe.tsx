@@ -10,14 +10,11 @@ const ORDER: ReadonlyArray<TicketFilter> = ['open', 'research', 'ended', 'all']
 
 export function TicketViewSwipe({
   enabled,
-  slide,
   current,
   onChoose,
   render,
 }: {
   enabled: boolean
-  /** a key tap slides the list in (not inside the wide split) */
-  slide: boolean
   current: TicketFilter
   onChoose: (next: TicketFilter) => void
   render: (filter: TicketFilter) => React.ReactNode
@@ -25,7 +22,6 @@ export function TicketViewSwipe({
   return (
     <ViewSwipeArea<TicketFilter>
       enabled={enabled}
-      slide={slide}
       order={ORDER}
       current={current}
       onSwitch={(to, from) => {

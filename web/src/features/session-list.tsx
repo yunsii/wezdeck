@@ -456,7 +456,6 @@ export function SessionList({
       ) : null}
       <ViewSwipeArea
         enabled={!loading && !empty && !reorderRepo}
-        slide={!split}
         render={renderView}
       />
       <MountOnOpen open={linksOpen}>

@@ -440,11 +440,11 @@ describe.runIf(attention)('Session keys on the phone', () => {
       .toBe('true')
     // 全部 holds every row: a jump from there never switches the view
     await tabs.locator('[data-view=all]').click()
+    // the list follows the tab a frame later (slide-indicator.tsx afterPaint)
+    await tabs.locator('[data-view=all][aria-selected=true]').waitFor()
     await page.keyboard.press('Alt+k')
     await page.waitForURL('**/console/sessions/nav-d')
-    expect(
-      await tabs.locator('[data-view=all]').getAttribute('aria-selected'),
-    ).toBe('true')
+    await tabs.locator('[data-view=all][aria-selected=true]').waitFor()
     await context.close()
   }, 30_000)
   it('wide screen: opening a session scrolls its row into the list view', async () => {
