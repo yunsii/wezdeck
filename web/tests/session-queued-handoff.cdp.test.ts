@@ -170,7 +170,10 @@ describe('Queued message → real message', () => {
       const page = await context.newPage()
       await approve(page)
       await page.goto(`${base}/zh/console/sessions/${id}`)
-      await page.getByText('好的，在做').waitFor({ timeout: 20_000 })
+      // in the thread: the session row's preview (chat-preview) shows the
+      // agent's newest line too
+      const thread = page.getByTestId('session-thread-scroll')
+      await thread.getByText('好的，在做').waitFor({ timeout: 20_000 })
       await page.getByLabel('发给 Agent 的消息').fill(text)
       await page.getByRole('button', { name: '发送', exact: true }).click()
       const bubble = page.locator('[data-pending]', { hasText: text })
@@ -236,13 +239,13 @@ describe('Queued message → real message', () => {
         (_, n) => `第 ${n + 1} 段：回复还在逐字展开，用户消息排在它后面。`,
       ).join('\n\n')
       appendFileSync(transcript, line('assistant', reply))
-      await page.getByText('第 1 段').waitFor({ timeout: 15_000 })
+      await thread.getByText('第 1 段').waitFor({ timeout: 15_000 })
       appendFileSync(transcript, line('user', text))
       await page
         .locator('[data-role=user]', { hasText: text })
         .waitFor({ timeout: 30_000 })
       appendFileSync(transcript, line('assistant', '收到'))
-      await page.getByText('收到').waitFor({ timeout: 15_000 })
+      await thread.getByText('收到').waitFor({ timeout: 15_000 })
       await page.waitForTimeout(1_500)
       const states = await page.evaluate(
         () => (window as unknown as { __handoff: Array<string> }).__handoff,

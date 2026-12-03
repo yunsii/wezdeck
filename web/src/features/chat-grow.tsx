@@ -1,8 +1,10 @@
 // The live thread grows smoothly: a streaming reply lays out a line at a
 // time, a new run of tool calls adds its whole block at once (measured: the
 // turn line dropped 128 px and glided back). The box around the thread's
-// items eases its height toward theirs every frame — a quarter of what is
-// left — and marks itself `data-growing` meanwhile; a pinned thread then
+// items eases its height toward theirs on a critically damped spring — a
+// new line changes its acceleration, never its speed (a quarter of what was
+// left each frame lurched at every line of a streaming reply, 2026-12-03) —
+// and marks itself `data-growing` meanwhile; a pinned thread then
 // holds its end each frame instead of gliding after it (chat-scroll.ts), so
 // the turn line under it stays put while everything above moves up smoothly.
 // Shrinking is immediate. A queued message settling in (`.chat-settle`)
@@ -23,6 +25,27 @@ import { markOwnScroll } from './chat-jump-trace'
  * like a scroll down). Growth snaps until then.
  */
 const LANDING_MS = 1500
+
+/** the spring's natural frequency (rad/s): most of a line in ~0.25 s, no overshoot */
+const OMEGA = 14
+
+/**
+ * While it clips, the box rounds its bottom like the bubbles (rounded-xl):
+ * the clip edge cut the reply's rounded bottom straight, and it turned
+ * round again each time the box caught up — every batch (2026-12-03). Only
+ * while growing: clip-path clips sideways too (focus rings).
+ */
+const CLIP = 'inset(0 round 0 0 0.75rem 0.75rem)'
+
+const markGrowing = (box: HTMLElement, on: boolean) => {
+  if (on) {
+    box.setAttribute('data-growing', '')
+    box.style.clipPath = CLIP
+  } else {
+    box.removeAttribute('data-growing')
+    box.style.removeProperty('clip-path')
+  }
+}
 
 export function SmoothGrow({
   active,
@@ -50,26 +73,40 @@ export function SmoothGrow({
     box.dataset.landingUntil = String(Math.round(armedAt))
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let shown = content.getBoundingClientRect().height
+    let speed = 0 // px/s
+    let last = 0
     let frame = 0
     let held = false
     const release = () => {
       box.style.removeProperty('height')
       box.style.removeProperty('overflow-y')
-      box.removeAttribute('data-growing')
+      markGrowing(box, false)
     }
-    const step = () => {
+    const step = (now: number) => {
       const target = content.getBoundingClientRect().height
       const left = target - shown
-      if (Math.abs(left) <= 0.5) {
+      const dt = Math.min(0.05, Math.max(0, (now - (last || now)) / 1000))
+      last = now
+      if (left < 0 || (Math.abs(left) <= 0.5 && Math.abs(speed) < 8)) {
+        // shrinking is immediate; at rest within half a pixel
         shown = target
+        speed = 0
         frame = 0
         box.style.height = `${shown}px`
-        box.removeAttribute('data-growing')
+        markGrowing(box, false)
         return
       }
-      shown += left > 0 ? Math.max(0.5, left * 0.25) : left
+      speed += (OMEGA * OMEGA * left - 2 * OMEGA * speed) * dt
+      shown = Math.min(target, shown + speed * dt)
+      if (shown === target) speed = 0
       box.style.height = `${shown}px`
-      box.setAttribute('data-growing', '')
+      markGrowing(box, true)
+      frame = requestAnimationFrame(step)
+    }
+    /** start easing from rest timing (speed carries over a running ease) */
+    const ease = () => {
+      if (frame) return
+      last = 0
       frame = requestAnimationFrame(step)
     }
     // Until landing ends the box follows its content (no height): it used
@@ -81,6 +118,7 @@ export function SmoothGrow({
     const hold = () => {
       held = true
       shown = content.getBoundingClientRect().height
+      speed = 0
       // clip the bottom only: a list's two-digit marker (11.) hangs left of
       // the box, and overflow: hidden cut its first digit down to a dot
       box.style.overflowY = 'clip'
@@ -116,25 +154,26 @@ export function SmoothGrow({
         ? scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop
         : 0
       shown = target
+      speed = 0
       box.style.height = `${shown}px`
       if (scroller && following()) {
         markOwnScroll(scroller, 'hold')
         scroller.scrollTop = scroller.scrollHeight - scroller.clientHeight - gap
       }
-      box.setAttribute('data-growing', '')
+      markGrowing(box, true)
       frame = requestAnimationFrame(() => {
         frame = 0
-        box.removeAttribute('data-growing')
+        markGrowing(box, false)
         // it grew again meanwhile: that observation found `frame` taken
         if (Math.abs(content.getBoundingClientRect().height - shown) > 0.5)
-          frame = requestAnimationFrame(step)
+          ease()
       })
     }
     const observer = new ResizeObserver(() => {
       if (!held) return
       const target = content.getBoundingClientRect().height
       if (settling()) snap(target)
-      else if (!frame) frame = requestAnimationFrame(step)
+      else ease()
     })
     observer.observe(content)
     const follow = new MutationObserver(() => {
@@ -143,6 +182,7 @@ export function SmoothGrow({
         held = false
         cancelAnimationFrame(frame)
         frame = 0
+        speed = 0
         release()
       } else hold()
     })
