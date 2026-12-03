@@ -1,6 +1,6 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/session-list-reveal.tsx
-// covers: web/src/features/session-switcher.tsx web/src/features/session-view-tabs.tsx web/src/features/session-views.ts web/src/features/session-view-groups.ts web/src/features/session-list-item.tsx
+// covers: web/src/features/session-switcher.tsx web/src/features/session-view-tabs.tsx web/src/features/session-views.ts web/src/features/session-view-groups.ts web/src/features/session-list-item.tsx web/src/features/session-view-swipe.tsx
 // covers: web/src/features/session-header.tsx web/src/features/session-list.tsx
 // covers: web/src/features/session-split.tsx web/src/features/session-order.ts
 // covers: web/src/features/console-jump-keys.ts
@@ -13,7 +13,12 @@ import { chromium, devices } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { queueIds, tabCounts, tabWidths } from './session-views-probe'
+import {
+  queueIds,
+  swipeList,
+  tabCounts,
+  tabWidths,
+} from './session-views-probe'
 
 // wezdeck's session keys on the phone (session-switcher.tsx): the header's
 // Alt+j jumps between sessions waiting on you; the title opens the switcher
@@ -336,7 +341,20 @@ describe.runIf(attention)('Session keys on the phone', () => {
       writeEntries(fixture)
     }
     await running('1')
-    await tabs.locator('[data-view=inbox]').click()
+    // a sideways swipe walks the tabs: finger right → the one to the left,
+    // no wrap; short, vertical or screen-edge drags stay (rows: no swipes)
+    const view = () =>
+      tabs.locator('[aria-selected=true]').getAttribute('data-view')
+    await swipeList(page, [100, 160])
+    await expect.poll(view).toBe('running')
+    await swipeList(page, [290, -160])
+    await expect.poll(view).toBe('all')
+    await swipeList(page, [100, 160], [100, 160])
+    await expect.poll(view).toBe('inbox')
+    await swipeList(page, [100, 160], [100, 30], [100, 80, 200], [8, 160])
+    await page.waitForTimeout(200)
+    expect(await view()).toBe('inbox')
+    expect(await page.locator('[data-swipe]').count()).toBe(0)
     const inbox = await (async () => {
       await expect.poll(() => queueIds(page).then((r) => r.length)).toBe(3)
       return queueIds(page)

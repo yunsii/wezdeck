@@ -1,5 +1,5 @@
 // tier: core — a hard cross-cutting scenario; runs in every full gate (docs/remote-access.md "Testing locally")
-// covers: web/src/features/session-chat-row.tsx web/src/features/session-chat-group.tsx web/src/features/session-row-swipe.tsx
+// covers: web/src/features/session-chat-row.tsx web/src/features/session-chat-group.tsx
 // covers: web/src/features/session-list.tsx web/src/features/session-list-trace.ts web/src/features/session-split.tsx web/src/components/deck/split-column.tsx
 // covers: web/src/features/repo-links.tsx web/src/styles/motion.css web/src/styles/deck.css
 import { execFileSync } from 'node:child_process'
@@ -461,9 +461,6 @@ describe.runIf(attention)('Wide split: list stability', () => {
         .querySelector('#session-composer')
         ?.closest<HTMLElement>('form')
       const list = document.querySelector<HTMLElement>('.vt-split-list')!
-      const swipeRow = document.querySelector<HTMLElement>(
-        '.vt-split-list [data-swipe] > div',
-      )
       return {
         pageScrollTop: vtPage.scrollTop,
         pageRoom: vtPage.scrollHeight - vtPage.clientHeight,
@@ -477,12 +474,6 @@ describe.runIf(attention)('Wide split: list stability', () => {
         listWillChange: getComputedStyle(list).willChange,
         listContain: getComputedStyle(list).contain,
         paneContain: getComputedStyle(pane).contain,
-        idleSwipeTransform: swipeRow
-          ? getComputedStyle(swipeRow).transform
-          : 'none',
-        idleSwipeButtons: document.querySelectorAll(
-          '.vt-split-list [data-testid=chat-swipe-copy], .vt-split-list [data-testid=chat-swipe-mark-read]',
-        ).length,
       }
     })
     expect(state.pageScrollTop).toBe(0)
@@ -497,8 +488,6 @@ describe.runIf(attention)('Wide split: list stability', () => {
     expect(state.listWillChange).toBe('auto')
     expect(state.listContain).toBe('strict')
     expect(state.paneContain).toBe('strict')
-    expect(state.idleSwipeTransform).toBe('none')
-    expect(state.idleSwipeButtons).toBe(0)
 
     await context.close()
   }, 45_000)

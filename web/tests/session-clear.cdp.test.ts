@@ -1,5 +1,5 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
-// covers: web/src/features/session-clear.tsx web/src/features/session-list.tsx
+// covers: web/src/features/session-clear.tsx web/src/features/session-list.tsx web/src/features/session-row-menu.tsx
 // covers: native/wezdeck-host/remote_clear.go
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
@@ -9,7 +9,7 @@ import { chromium, devices } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-// Swipe a session row left → 标为已读 (session-clear.tsx): the host archives
+// Long-press a session row → 标为已读 (session-clear.tsx, session-row-menu.tsx): the host archives
 // that attention entry like Ctrl+X in Alt+/ (remote_clear.go →
 // attention-jump.sh --forget). The test relay must point at the stack's
 // throwaway attention file, which is also where the clear has to land.
@@ -61,7 +61,7 @@ describe.runIf(attention && devicesFile)('Mark a session read', () => {
     tmux('kill-server')
   })
 
-  it('swipe left, tap 标为已读: the entry is archived', async () => {
+  it('long press, tap 标为已读: the entry is archived', async () => {
     const context = await browser.newContext({
       ...devices['iPhone 13'],
       locale: 'zh-CN',
@@ -82,22 +82,24 @@ describe.runIf(attention && devicesFile)('Mark a session read', () => {
     await page.getByText(/^已获批。/).waitFor({ timeout: 15_000 })
 
     await page.goto(`${base}/zh/console/sessions`)
-    const row = page.locator('[data-swipe=clear-me]')
+    const row = page.locator('[data-session=clear-me]')
     await row.waitFor({ timeout: 15_000 })
     const box = await row.boundingBox()
     if (!box) throw new Error('row has no box')
-    const y = box.y + box.height / 2
+    const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
     const cdp = await context.newCDPSession(page)
-    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number) =>
-      cdp.send('Input.dispatchTouchEvent', {
-        type,
-        touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
-      })
-    await touch('touchStart', box.x + box.width - 60)
-    for (let step = 1; step <= 8; step++)
-      await touch('touchMove', box.x + box.width - 60 - step * 20)
-    await touch('touchEnd', 0)
-    await row.getByRole('button', { name: '标为已读' }).click()
+    // a held touch: the row arms the list's menu, which opens after 500 ms
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [point],
+    })
+    const item = page.getByTestId('chat-row-mark-read')
+    await item.waitFor({ timeout: 5_000 })
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    })
+    await item.click()
     await expect
       .poll(
         () => {

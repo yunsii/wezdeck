@@ -2,7 +2,6 @@
 // 48 px brand avatar, title + optional named-workstation hint, clock time on
 // line 1, draft + neutral preview + unread count on line 2, with swipe
 // actions; its right-click / long-press menu is the list's (session-row-menu).
-import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 
@@ -16,16 +15,12 @@ import { ActivityLine } from './session-activity-line'
 import { useUnavailableProfile } from './agent-profiles'
 import { DraftPill, UnreadBadge } from './session-chat-badges'
 import { prefetchSession } from './console-sessions'
-import { useCopySessionReference } from './copy-reference'
-import { useDeviceState } from './device-state'
 import type { SessionChat } from './session-chats'
 import { chatTone } from './session-chats'
-import { clearable, useClearSession } from './session-clear'
 import { useSessionDeletePending } from './session-delete-state'
 import { openSessionRowMenu } from './session-row-manage'
 import { requestNewSession } from './session-new'
 import { useArmRowMenu } from './session-row-menu'
-import { SwipeActions } from './session-row-swipe'
 import { SessionTagsSlot, sessionRowTracks } from './session-tags-editor'
 import { SessionSelection } from './session-row-motion'
 
@@ -42,21 +37,15 @@ export function ChatRow({
   preview: string
   timeLabel: string
 }) {
-  const { t } = useLingui()
   const recent = useRecentSession()
   const { locale } = useLocale()
   const localeParam = locale === 'en' ? undefined : locale
-  const device = useDeviceState()
-  const copyReference = useCopySessionReference()
-  const { clear } = useClearSession()
   const client = useQueryClient()
   const row = chat.focus
   const tone = chatTone(row)
   const unavailable = useUnavailableProfile(row.agent_profile)
   const warm = () => prefetchSession(client, row.id)
   const selected = row.id === selectedId
-  const canClear =
-    device.state === 'approved' && clearable(row.status, row.waiting_kind)
   const deleting = useSessionDeletePending(row.id)
   const { menuOpen, armProps } = useArmRowMenu(() => ({
     session: row,
@@ -70,27 +59,7 @@ export function ChatRow({
       }),
   }))
   return (
-    <SwipeActions
-      id={row.id}
-      hidden={deleting}
-      left={{
-        label: t`Copy reference`,
-        className: 'bg-brand-soft text-brand-text',
-        testId: 'chat-swipe-copy',
-        onAction: () => copyReference(row.id),
-      }}
-      right={
-        canClear
-          ? {
-              label: t`Mark read`,
-              busyLabel: t`Clearing…`,
-              className: 'bg-brand-done text-on-done',
-              testId: 'chat-swipe-mark-read',
-              onAction: () => clear(row.id),
-            }
-          : undefined
-      }
-    >
+    <div hidden={deleting}>
       <div
         data-testid="chat-row-menu"
         data-popup-open={menuOpen ? '' : undefined}
@@ -177,6 +146,6 @@ export function ChatRow({
           </span>
         </Link>
       </div>
-    </SwipeActions>
+    </div>
   )
 }

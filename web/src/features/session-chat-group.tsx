@@ -6,6 +6,7 @@ import { Link } from '@tanstack/react-router'
 import { ChevronDown, ChevronRight, GitFork, Pencil, Plus } from 'lucide-react'
 
 import { Button } from '#/components/ui/button'
+import { useDeviceState } from './device-state'
 import { useLocale } from '#/lib/locale-context'
 import { recordVisit } from '#/lib/session-visits'
 import { visibleDraft } from '#/lib/use-draft'
@@ -26,10 +27,7 @@ import {
   prefetchSession,
 } from './console-sessions'
 import type { SessionCard } from './console-sessions'
-import { useCopySessionReference } from './copy-reference'
 import { useSessionDeletePending } from './session-delete-state'
-import { useDeviceState } from './device-state'
-import { clearable, useClearSession } from './session-clear'
 import type { SessionChat } from './session-chats'
 import { chatTone } from './session-chats'
 import { useChatCollapsed } from './session-collapse'
@@ -38,7 +36,6 @@ import { requestNewSession } from './session-new'
 import { hasEditableGroupName } from './session-order'
 import { useGroupNameEditor } from './session-purpose'
 import { useArmRowMenu } from './session-row-menu'
-import { SwipeActions } from './session-row-swipe'
 import { SessionTagsSlot, sessionRowTracks } from './session-tags-editor'
 import { SessionSelection } from './session-row-motion'
 
@@ -73,9 +70,6 @@ function SessionSubRow({
   const { t } = useLingui()
   const recent = useRecentSession()
   const { locale } = useLocale()
-  const device = useDeviceState()
-  const copyReference = useCopySessionReference()
-  const { clear } = useClearSession()
   const client = useQueryClient()
   const unavailable = useUnavailableProfile(session.agent_profile)
   const tone = chatTone(session)
@@ -99,9 +93,6 @@ function SessionSubRow({
   const stateWord = useSubRowStatusLabel(session, tone)
   const statusLabel = !prompt || session.restart_pending ? stateWord : ''
   const warm = () => prefetchSession(client, session.id)
-  const canClear =
-    device.state === 'approved' &&
-    clearable(session.status, session.waiting_kind)
   const deleting = useSessionDeletePending(session.id)
   const { menuOpen, armProps } = useArmRowMenu(() => ({
     session,
@@ -110,29 +101,8 @@ function SessionSubRow({
     startSibling: () => startSiblingSession(chat, session),
     onEditGroupName,
   }))
-  const copy = () => copyReference(session.id)
   return (
-    <SwipeActions
-      id={session.id}
-      hidden={deleting}
-      left={{
-        label: t`Copy reference`,
-        className: 'bg-brand-soft text-brand-text',
-        testId: 'chat-swipe-copy',
-        onAction: copy,
-      }}
-      right={
-        canClear
-          ? {
-              label: t`Mark read`,
-              busyLabel: t`Clearing…`,
-              className: 'bg-brand-done text-on-done',
-              testId: 'chat-swipe-mark-read',
-              onAction: () => clear(session.id),
-            }
-          : undefined
-      }
-    >
+    <div hidden={deleting}>
       <div
         data-testid="session-row-menu"
         data-popup-open={menuOpen ? '' : undefined}
@@ -211,7 +181,7 @@ function SessionSubRow({
           </span>
         </Link>
       </div>
-    </SwipeActions>
+    </div>
   )
 }
 

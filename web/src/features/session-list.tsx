@@ -33,6 +33,7 @@ import { SessionListSkeleton } from './session-skeleton'
 import { SessionViewTabs, ViewEmpty } from './session-view-tabs'
 import { viewGroups } from './session-view-groups'
 import { useHeldQueue, useSessionView } from './session-views'
+import { ViewSwipeArea } from './session-view-swipe'
 import { useRecentRowMark } from './session-recent'
 import {
   ReorderBar,
@@ -328,10 +329,9 @@ export function SessionList({
   const previewOf = (chat: SessionChat) =>
     chatPreview(chat.focus, previewLabels)
 
-  const painted = groups
   // 收件箱 / 进行中 filter the same sections and rows (session-view-groups)
   const held = useHeldQueue(rowsWithDrafts)
-  const shown = viewGroups(painted, held, view)
+  const shown = viewGroups(groups, held, view)
   useOpenRecentOnSpace(
     shown.flatMap((repo) => repo.chats.map((chat) => chat.focus.id)),
   )
@@ -339,112 +339,112 @@ export function SessionList({
   useSessionListTrace(shown, selected)
   useRecentRowMark(!split, shown)
   // order is the 全部 map's: a view sorts by state, so it does not drag
-  useReorderKeys(view === 'all' ? painted : [], savedOrder)
-
-  const visibleCreating = creatingJobs
+  useReorderKeys(view === 'all' ? groups : [], savedOrder)
 
   const replaceSession =
     wide &&
     (rows.some((row) => row.id === selected) || isVirtualSessionId(selected))
   const loading = forceLoading || sessions.isPending
   const empty =
-    painted.every((repo) => repo.chats.length === 0) &&
-    visibleCreating.length === 0
+    groups.every((repo) => repo.chats.length === 0) && creatingJobs.length === 0
   const title = <SessionTitle />
+  // a sideways swipe walks 收件箱 / 进行中 / 全部 (not while dragging order)
   const body = (
-    <SessionTagsProvider>
-      {sessions.isError ? (
-        <p
-          role="status"
-          className="border-b border-l-[3px] border-b-brand-edge border-l-brand-waiting bg-brand-waiting/10 px-3 py-2.5 text-caption break-words"
-        >
-          {sessions.error.message === NOT_PAIRED
-            ? t`Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here.`
-            : String(sessions.error.message)}
-        </p>
-      ) : null}
-      {empty ? (
-        sessions.isError && !forceLoading ? null : loading ? (
-          <SessionListSkeleton />
-        ) : (
-          <p className="px-4 py-12 text-center text-caption text-brand-muted">
-            {tagFilter
-              ? t`No sessions with this tag.`
-              : t`No agent sessions are running.`}
-          </p>
-        )
-      ) : view !== 'all' && shown.length === 0 ? (
-        <ViewEmpty view={view} />
-      ) : (
-        <SessionRowMenu>
-          <div
-            aria-label={t`Agent sessions`}
-            className="grid grid-cols-[minmax(0,1fr)] bg-brand-surface"
-            data-testid="session-chats"
-            data-view={view}
+    <ViewSwipeArea enabled={!loading && !empty && !reorderRepo}>
+      <SessionTagsProvider>
+        {sessions.isError ? (
+          <p
+            role="status"
+            className="border-b border-l-[3px] border-b-brand-edge border-l-brand-waiting bg-brand-waiting/10 px-3 py-2.5 text-caption break-words"
           >
-            <CreatingSessionsList
-              jobs={view === 'all' ? visibleCreating : []}
-              selected={selected}
-              replace={replaceSession}
-              timeOf={timeOf}
-            />
-            {shown.map((repo) => (
-              <section
-                key={repo.key}
-                className="group/repo-section bg-brand-surface"
-                data-repo={repo.label}
-                data-repo-key={repo.key}
-              >
-                <RepoSectionHeader
-                  {...repoHeaderOf(repo, sessions.data?.repo_capacity)}
-                  onOpen={(target) => {
-                    setLinksTarget(target)
-                    setLinksOpen(true)
-                  }}
-                />
-                {view === 'all' && reorderRepo === repo.key ? (
-                  <ReorderBar />
-                ) : null}
-                <ul
-                  className="chat-list"
-                  {...reorderListProps(
-                    view === 'all' && reorderRepo === repo.key,
-                  )}
+            {sessions.error.message === NOT_PAIRED
+              ? t`Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here.`
+              : String(sessions.error.message)}
+          </p>
+        ) : null}
+        {empty ? (
+          sessions.isError && !forceLoading ? null : loading ? (
+            <SessionListSkeleton />
+          ) : (
+            <p className="px-4 py-12 text-center text-caption text-brand-muted">
+              {tagFilter
+                ? t`No sessions with this tag.`
+                : t`No agent sessions are running.`}
+            </p>
+          )
+        ) : view !== 'all' && shown.length === 0 ? (
+          <ViewEmpty view={view} />
+        ) : (
+          <SessionRowMenu>
+            <div
+              aria-label={t`Agent sessions`}
+              className="grid grid-cols-[minmax(0,1fr)] bg-brand-surface"
+              data-testid="session-chats"
+              data-view={view}
+            >
+              <CreatingSessionsList
+                jobs={view === 'all' ? creatingJobs : []}
+                selected={selected}
+                replace={replaceSession}
+                timeOf={timeOf}
+              />
+              {shown.map((repo) => (
+                <section
+                  key={repo.key}
+                  className="group/repo-section bg-brand-surface"
+                  data-repo={repo.label}
+                  data-repo-key={repo.key}
                 >
-                  {repo.chats.map((chat) => (
-                    <ChatListItem
-                      key={
-                        chat.sessions.length > 1
-                          ? chat.key
-                          : `session:${chat.focus.id}`
-                      }
-                      repo={repo}
-                      chat={chat}
-                      reordering={view === 'all' && reorderRepo === repo.key}
-                      section={chat.section}
-                      dimmed={chat.handled}
-                      saved={savedOrder?.[repo.key]}
-                      selected={selected}
-                      replace={replaceSession}
-                      preview={previewOf(chat)}
-                      timeOf={timeOf}
-                    />
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
-        </SessionRowMenu>
-      )}
-      <MountOnOpen open={linksOpen}>
-        <RepoLinksSheet
-          open={linksOpen}
-          onOpenChange={setLinksOpen}
-          target={linksTarget}
-        />
-      </MountOnOpen>
-    </SessionTagsProvider>
+                  <RepoSectionHeader
+                    {...repoHeaderOf(repo, sessions.data?.repo_capacity)}
+                    onOpen={(target) => {
+                      setLinksTarget(target)
+                      setLinksOpen(true)
+                    }}
+                  />
+                  {view === 'all' && reorderRepo === repo.key ? (
+                    <ReorderBar />
+                  ) : null}
+                  <ul
+                    className="chat-list"
+                    {...reorderListProps(
+                      view === 'all' && reorderRepo === repo.key,
+                    )}
+                  >
+                    {repo.chats.map((chat) => (
+                      <ChatListItem
+                        key={
+                          chat.sessions.length > 1
+                            ? chat.key
+                            : `session:${chat.focus.id}`
+                        }
+                        repo={repo}
+                        chat={chat}
+                        reordering={view === 'all' && reorderRepo === repo.key}
+                        section={chat.section}
+                        dimmed={chat.handled}
+                        saved={savedOrder?.[repo.key]}
+                        selected={selected}
+                        replace={replaceSession}
+                        preview={previewOf(chat)}
+                        timeOf={timeOf}
+                      />
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          </SessionRowMenu>
+        )}
+        <MountOnOpen open={linksOpen}>
+          <RepoLinksSheet
+            open={linksOpen}
+            onOpenChange={setLinksOpen}
+            target={linksTarget}
+          />
+        </MountOnOpen>
+      </SessionTagsProvider>
+    </ViewSwipeArea>
   )
   if (split)
     return (

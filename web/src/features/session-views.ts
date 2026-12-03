@@ -17,6 +17,8 @@ import type { SessionCard } from './session-card'
 import { chatTone } from './session-chats'
 
 export type SessionView = 'inbox' | 'running' | 'all'
+/** the tabs' order, left to right (a sideways swipe on the list walks it) */
+export const VIEW_ORDER: Array<SessionView> = ['inbox', 'running', 'all']
 export type QueueSection = 'problem' | 'done' | 'running'
 
 type Row = Pick<

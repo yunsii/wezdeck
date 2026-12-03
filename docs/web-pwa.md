@@ -66,7 +66,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    suppresses scroll anchoring during return; touch ends the correction. On phone entry, the outgoing list snapshot keeps its captured size at the top-left: hiding the bottom tab bar makes the detail page taller, and stretching the snapshot made rows dip before the push.
    Icon-prefixed row menu (right-click / long-press): 复制引用 / 新一轮 / 标为已读;
    the same menu and 会话信息 manage host-synced user tags (up to eight per session; first two visible below the preview). Every session row stays 72 px high with an 18 px tag line; its two text lines center vertically without tags and shift within the row when tags appear, so neighboring rows do not move. 会话信息 also stores a follow-up note, and the list top bar filters by tag. Tags do not affect pin order.
-   phone swipe left → 标为已读, right → 新一轮 or 复制引用. The + beside the
+   rows have no swipe actions: a sideways swipe on the phone list walks the views instead (finger left → the next tab 收件箱 → 进行中 → 全部, right → the previous; no wrap; vertical drags scroll; a touch starting within 24 px of the screen edge is left to system back; off while reordering; `session-view-swipe.tsx`, traced `session-follow` `action=view-switch via=swipe` with `edge` at either end). The + beside the
    filter (`c` / `Alt+N`) enters `/console/sessions/new` (centered `max-w-2xl` workbench: side-by-side repo & agent above a unified prompt box; searchable picker sheet on phones, trigger-width selects when wide);
    sending starts the async job and replaces the URL with `/console/sessions/job-<id>`
    at once, showing the first message, live steps, optional trust confirmation,
