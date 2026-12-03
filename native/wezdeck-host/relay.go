@@ -32,6 +32,8 @@ import (
 	"github.com/pion/webrtc/v4"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/habit"
 )
 
 const relayDrainTimeout = 5 * time.Second
@@ -447,13 +449,13 @@ func readRPC(action string, args json.RawMessage, timingOpt ...*rpcTiming) (any,
 	case "session.autotitle.status":
 		result, err = autoTitleStatus()
 	case "habit.weekly":
-		result, err = habitReport(args)
+		result, err = habit.Report(args)
 	case "input.metrics":
 		result, err = readWebInputMetrics(args)
 	case "habit.schedule.status":
-		result, err = habitScheduleStatus()
+		result, err = habit.ScheduleStatus()
 	case "schedule.list":
-		result, err = scheduledTasks()
+		result, err = habit.ScheduledTasks()
 	case "session.history":
 		result, err = sessionHistory(args)
 	case "session.search":

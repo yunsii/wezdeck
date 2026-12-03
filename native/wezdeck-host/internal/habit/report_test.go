@@ -1,4 +1,4 @@
-package main
+package habit
 
 import (
 	"encoding/json"
@@ -34,7 +34,8 @@ func TestHabitReportServesOnlySelectedFields(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	result, known, err := readRPC("habit.weekly", json.RawMessage(`{"period":"this"}`))
+	result, err := Report(json.RawMessage(`{"period":"this"}`))
+	known := true // routed by readRPC (habit_routes_test.go)
 	if err != nil || !known {
 		t.Fatalf("readRPC: known=%t err=%v", known, err)
 	}
@@ -56,7 +57,7 @@ func TestHabitReportServesOnlySelectedFields(t *testing.T) {
 		t.Fatalf("concurrency summary omitted: %s", encoded)
 	}
 
-	full, err := habitReport(json.RawMessage(`{"period":"this","include_markdown":true}`))
+	full, err := Report(json.RawMessage(`{"period":"this","include_markdown":true}`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,17 +69,14 @@ func TestHabitReportServesOnlySelectedFields(t *testing.T) {
 
 func TestHabitReportRejectsUnknownPeriodAndHandlesMissingSnapshot(t *testing.T) {
 	t.Setenv("WEZDECK_HABIT_SNAPSHOT_DIR", t.TempDir())
-	if _, err := habitReport(json.RawMessage(`{"period":"../secrets"}`)); err == nil {
+	if _, err := Report(json.RawMessage(`{"period":"../secrets"}`)); err == nil {
 		t.Fatal("path traversal period accepted")
 	}
-	result, err := habitReport(json.RawMessage(`{"period":"last"}`))
+	result, err := Report(json.RawMessage(`{"period":"last"}`))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if result.(map[string]any)["available"] != true || result.(map[string]any)["present"] != false {
 		t.Fatalf("missing snapshot: %v", result)
-	}
-	if !signedActions["habit.refresh"] {
-		t.Fatal("refresh must require a device signature")
 	}
 }

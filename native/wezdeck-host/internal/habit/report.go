@@ -1,4 +1,4 @@
-package main
+package habit
 
 import (
 	"encoding/json"
@@ -64,7 +64,7 @@ func habitSnapshotDir() string {
 	return filepath.Join(state, "wezterm-runtime", "state", "workflow", "habit-weekly")
 }
 
-func habitReport(args json.RawMessage) (any, error) {
+func Report(args json.RawMessage) (any, error) {
 	var request struct {
 		Period          string `json:"period"`
 		IncludeMarkdown bool   `json:"include_markdown"`
@@ -133,7 +133,7 @@ func habitReport(args json.RawMessage) (any, error) {
 	return result, nil
 }
 
-func habitRefresh() (any, error) {
+func Refresh() (any, error) {
 	if _, err := habitSystemctl("start", "--no-block", habitService); err != nil {
 		hostlog.Logf("habit_refresh", "outcome=failed")
 		return nil, errors.New("habit snapshot service is unavailable")

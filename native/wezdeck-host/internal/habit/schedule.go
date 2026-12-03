@@ -1,4 +1,4 @@
-package main
+package habit
 
 import (
 	"context"
@@ -85,7 +85,7 @@ func habitTimes() ([]string, error) {
 	return times, nil
 }
 
-func habitScheduleStatus() (any, error) {
+func ScheduleStatus() (any, error) {
 	times, err := habitTimes()
 	if err != nil {
 		return nil, err
@@ -180,7 +180,7 @@ func writeHabitOverride(path string, data []byte) error {
 	return os.Rename(file.Name(), path)
 }
 
-func habitScheduleUpdate(args json.RawMessage) (any, error) {
+func ScheduleUpdate(args json.RawMessage) (any, error) {
 	var request struct {
 		Op      string   `json:"op"`
 		Times   []string `json:"times"`
@@ -219,12 +219,12 @@ func habitScheduleUpdate(args json.RawMessage) (any, error) {
 			return nil, errors.New("habit timer state change failed")
 		}
 	case "run_now":
-		if _, err := habitRefresh(); err != nil {
+		if _, err := Refresh(); err != nil {
 			return nil, err
 		}
 	default:
 		return nil, errors.New("unknown habit timer operation")
 	}
 	hostlog.Logf("habit_schedule", "op=%s outcome=ok", request.Op)
-	return habitScheduleStatus()
+	return ScheduleStatus()
 }

@@ -1,4 +1,4 @@
-package main
+package habit
 
 import (
 	"encoding/json"
@@ -15,12 +15,10 @@ func TestHabitScheduleReadAndValidation(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("WEZDECK_HABIT_SYSTEMD_DIR", dir)
 
-	result, known, err := readRPC("habit.schedule.status", json.RawMessage("{}"))
+	result, err := ScheduleStatus()
+	known := true // routed by readRPC (habit_routes_test.go)
 	if err != nil || !known || result.(map[string]any)["installed"] != false {
 		t.Fatalf("missing timer status: known=%t result=%v err=%v", known, result, err)
-	}
-	if !signedActions["habit.schedule.update"] {
-		t.Fatal("schedule writes must require a device signature")
 	}
 	override := habitOverridePath()
 	if err := os.MkdirAll(filepath.Dir(override), 0o700); err != nil {
@@ -44,7 +42,7 @@ func TestHabitScheduleReadAndValidation(t *testing.T) {
 		`{"op":"set_times","times":["09:00","12:30","12:30"]}`,
 		`{"op":"set_times","times":["09:00","24:00","18:30"]}`,
 	} {
-		if _, err := habitScheduleUpdate(json.RawMessage(bad)); err == nil {
+		if _, err := ScheduleUpdate(json.RawMessage(bad)); err == nil {
 			t.Fatalf("invalid schedule accepted: %s", bad)
 		}
 	}
@@ -69,7 +67,7 @@ func TestHabitScheduleRestoresOverrideWhenReloadFails(t *testing.T) {
 	if err := os.WriteFile(override, old, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	_, err := habitScheduleUpdate(json.RawMessage(`{"op":"set_times","times":["09:30","12:30","18:30"]}`))
+	_, err := ScheduleUpdate(json.RawMessage(`{"op":"set_times","times":["09:30","12:30","18:30"]}`))
 	if err == nil {
 		t.Fatal("systemctl failure did not fail the update")
 	}

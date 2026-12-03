@@ -1,4 +1,4 @@
-package main
+package habit
 
 import (
 	"context"
@@ -298,7 +298,7 @@ func readFe1Schedule() ([]scheduledExternal, bool) {
 	return items, true
 }
 
-func scheduledTasks() (any, error) {
+func ScheduledTasks() (any, error) {
 	user, err := listScheduledTimers("user")
 	if err != nil {
 		return nil, err
@@ -382,7 +382,7 @@ func changeCronJob(id string, enabled bool) error {
 	return nil
 }
 
-func controlScheduledTask(args json.RawMessage) (any, error) {
+func ControlScheduledTask(args json.RawMessage) (any, error) {
 	var request struct {
 		Kind    string `json:"kind"`
 		ID      string `json:"id"`
@@ -444,5 +444,5 @@ func controlScheduledTask(args json.RawMessage) (any, error) {
 		return nil, errors.New("unknown scheduled task kind")
 	}
 	hostlog.Logf("scheduled_task", "kind=%s op=%s outcome=ok", request.Kind, request.Op)
-	return scheduledTasks()
+	return ScheduledTasks()
 }

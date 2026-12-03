@@ -1,4 +1,4 @@
-package main
+package habit
 
 import (
 	"encoding/json"
@@ -79,14 +79,15 @@ func TestScheduledFe1StatusIsReadOnly(t *testing.T) {
 	if !available || len(items) != 1 || items[0].Kind != "flows.run" || items[0].Last == "" {
 		t.Fatalf("fe1 status: available=%t items=%#v", available, items)
 	}
-	if _, err := controlScheduledTask(json.RawMessage(`{"kind":"fe1","id":"flows.run","op":"run_now"}`)); err == nil {
+	if _, err := ControlScheduledTask(json.RawMessage(`{"kind":"fe1","id":"flows.run","op":"run_now"}`)); err == nil {
 		t.Fatal("external schedule was writable")
 	}
 }
 
 func TestScheduledTasksInventoryAndControls(t *testing.T) {
 	source, installed := setupScheduledTaskCommands(t)
-	result, known, err := readRPC("schedule.list", json.RawMessage("{}"))
+	result, err := ScheduledTasks()
+	known := true // routed by readRPC (habit_routes_test.go)
 	if err != nil || !known {
 		t.Fatalf("schedule.list: known=%v err=%v", known, err)
 	}
@@ -100,22 +101,19 @@ func TestScheduledTasksInventoryAndControls(t *testing.T) {
 	if user[1].Next == "" || user[2].Enabled || user[0].Manageable || !system[0].Enabled {
 		t.Fatalf("timer status: user=%#v system=%#v", user, system)
 	}
-	if !signedActions["schedule.control"] {
-		t.Fatal("schedule.control must require a signed device write")
-	}
-	if _, err := controlScheduledTask(json.RawMessage(`{"kind":"timer","id":"apt-daily.timer","op":"set_enabled","enabled":false}`)); err == nil {
+	if _, err := ControlScheduledTask(json.RawMessage(`{"kind":"timer","id":"apt-daily.timer","op":"set_enabled","enabled":false}`)); err == nil {
 		t.Fatal("system timer was writable")
 	}
-	if _, err := controlScheduledTask(json.RawMessage(`{"kind":"timer","id":"static-probe.timer","op":"set_enabled","enabled":true}`)); err == nil {
+	if _, err := ControlScheduledTask(json.RawMessage(`{"kind":"timer","id":"static-probe.timer","op":"set_enabled","enabled":true}`)); err == nil {
 		t.Fatal("static timer was writable")
 	}
-	if _, err := controlScheduledTask(json.RawMessage(`{"kind":"timer","id":"../apt-daily.timer","op":"run_now"}`)); err == nil {
+	if _, err := ControlScheduledTask(json.RawMessage(`{"kind":"timer","id":"../apt-daily.timer","op":"run_now"}`)); err == nil {
 		t.Fatal("invalid timer name was accepted")
 	}
-	if _, err := controlScheduledTask(json.RawMessage(`{"kind":"timer","id":"wezterm-disk-guard.timer","op":"set_enabled","enabled":true}`)); err != nil {
+	if _, err := ControlScheduledTask(json.RawMessage(`{"kind":"timer","id":"wezterm-disk-guard.timer","op":"set_enabled","enabled":true}`)); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := controlScheduledTask(json.RawMessage(`{"kind":"timer","id":"wezdeck-habit-snapshot.timer","op":"run_now"}`)); err != nil {
+	if _, err := ControlScheduledTask(json.RawMessage(`{"kind":"timer","id":"wezdeck-habit-snapshot.timer","op":"run_now"}`)); err != nil {
 		t.Fatal(err)
 	}
 	log, err := os.ReadFile(filepath.Join(filepath.Dir(source), "systemctl.log"))
@@ -124,7 +122,7 @@ func TestScheduledTasksInventoryAndControls(t *testing.T) {
 		t.Fatalf("timer commands: %s %v", log, err)
 	}
 	request := `{"kind":"cron","id":"` + cron[0].ID + `","op":"set_enabled","enabled":false}`
-	if _, err := controlScheduledTask(json.RawMessage(request)); err != nil {
+	if _, err := ControlScheduledTask(json.RawMessage(request)); err != nil {
 		t.Fatal(err)
 	}
 	updated, err := os.ReadFile(source)

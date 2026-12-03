@@ -23,6 +23,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/habit"
 )
 
 var clientOpPattern = regexp.MustCompile(`^[0-9a-f-]{36}$`)
@@ -167,11 +169,11 @@ func runWriteAction(action string, args json.RawMessage, via, device string, cli
 	case "session.autotitle.update":
 		result, err = updateAutoTitle(args)
 	case "habit.refresh":
-		result, err = habitRefresh()
+		result, err = habit.Refresh()
 	case "habit.schedule.update":
-		result, err = habitScheduleUpdate(args)
+		result, err = habit.ScheduleUpdate(args)
 	case "schedule.control":
-		result, err = controlScheduledTask(args)
+		result, err = habit.ControlScheduledTask(args)
 	case "ticket.draft":
 		result, err = draftTicket(args)
 	case "ticket.new":
