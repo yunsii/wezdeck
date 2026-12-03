@@ -40,6 +40,13 @@ const rehypePlugins = [
   [hardenEntry[0], { ...hardenEntry[1], linkBlockPolicy: 'text-only' }],
 ] as StreamdownProps['rehypePlugins']
 
+// A reply made of one block (a single paragraph, list, heading or quote)
+// would offer two copy buttons for the same text: the bubble's and the
+// block's. The block yields to the bubble; tables keep their own TSV copy.
+// chat.css hides the yielding block's button with the same selector.
+const OWNING_BLOCK =
+  '.copyable-block:not(.copyable-block .markdown-prose > div > .copyable-block-text:only-child)'
+
 export function CopyableBlock({
   children,
   className,
@@ -64,7 +71,7 @@ export function CopyableBlock({
           : event.target instanceof Node
             ? event.target.parentElement
             : null
-      if (target?.closest('.copyable-block') !== block) close()
+      if (target?.closest(OWNING_BLOCK) !== block) close()
     }
     document.addEventListener('pointerdown', outside, true)
     window.addEventListener('scroll', close, { capture: true, passive: true })
@@ -116,6 +123,7 @@ export function CopyableBlock({
       {...props}
       className={cn(
         'copyable-block relative min-w-0 max-w-full overflow-wrap-anywhere',
+        !table && 'copyable-block-text',
         active && 'copyable-block-active',
         className,
       )}
@@ -128,7 +136,7 @@ export function CopyableBlock({
               : null
         if (
           !target ||
-          target.closest('.copyable-block') !== event.currentTarget ||
+          target.closest(OWNING_BLOCK) !== event.currentTarget ||
           target.closest('a,button,input,summary,[role="button"]') ||
           !window.matchMedia('(hover: none)').matches ||
           window.getSelection()?.isCollapsed === false

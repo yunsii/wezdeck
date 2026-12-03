@@ -244,8 +244,28 @@
   transform: translateY(-50%);
 }
 
+/* A one-block reply copies through the bubble (OWNING_BLOCK in
+   chat-markdown.tsx): the lone block shows no button of its own and does not
+   take the hover from the bubble. */
+.copyable-block
+  .markdown-prose
+  > div
+  > .copyable-block-text:only-child
+  > .copyable-block-action {
+  display: none;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .copyable-block:hover:not(:has(.copyable-block:hover))
+  .copyable-block:hover:not(
+      :has(
+        .copyable-block:not(
+            .copyable-block
+              .markdown-prose
+              > div
+              > .copyable-block-text:only-child
+          ):hover
+      )
+    )
     > .copyable-block-action {
     opacity: 1;
     pointer-events: auto;

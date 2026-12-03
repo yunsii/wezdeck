@@ -53,3 +53,76 @@ it('toggles the list block on touch and copies the visible list', async () => {
     await browser.close()
   }
 })
+
+// A one-paragraph reply showed two copy buttons for the same text: the
+// paragraph's, hanging below the line, and the bubble's, centred on it
+// (2026-12-03). The lone block yields to the bubble. The demo frame scrolls
+// itself into place after load, so a real pointer would rest on whatever
+// moved under it: force :hover on the bubble and its block instead.
+it('gives a one-block reply a single copy button, the bubble’s', async () => {
+  const browser = await chromium.launch()
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1200, height: 900 },
+    })
+    await page.goto(`${base}/zh/console/me/interactions#long-reply-land`)
+    const demo = page.getByTestId('landing-done-demo')
+    await demo.locator('.message-agent').first().waitFor()
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('DOM.enable')
+    await cdp.send('CSS.enable')
+    const { root } = await cdp.send('DOM.getDocument', { depth: 0 })
+    // hover the bubble and its first block, as a pointer on that block does
+    const hover = async (bubble: string) => {
+      const { nodeIds } = await cdp.send('DOM.querySelectorAll', {
+        nodeId: root.nodeId,
+        selector: `${bubble}, ${bubble} .markdown-prose > div > .copyable-block:first-child`,
+      })
+      for (const nodeId of nodeIds) {
+        await cdp.send('CSS.forcePseudoState', {
+          nodeId,
+          forcedPseudoClasses: ['hover'],
+        })
+      }
+    }
+    const shown = (bubble: string) =>
+      page.evaluate(
+        (selector) =>
+          [
+            ...(document
+              .querySelector(selector)
+              ?.querySelectorAll('.copyable-block-action') ?? []),
+          ]
+            .map((button) =>
+              button.parentElement?.classList.contains('message-agent')
+                ? button.checkVisibility({ opacityProperty: true })
+                  ? 'bubble'
+                  : ''
+                : button.checkVisibility({ opacityProperty: true })
+                  ? 'block'
+                  : '',
+            )
+            .filter(Boolean),
+        bubble,
+      )
+    await page.evaluate(() => {
+      const mark = (text: string, id: string) =>
+        [
+          ...document.querySelectorAll(
+            '[data-testid="landing-done-demo"] .message-agent',
+          ),
+        ]
+          .find((bubble) => bubble.textContent.includes(text))
+          ?.setAttribute('data-copy-probe', id)
+      mark('历史回复 #7', 'lone')
+      mark('【最新回复开头】', 'long')
+    })
+    await hover('[data-copy-probe="lone"]')
+    expect(await shown('[data-copy-probe="lone"]')).toEqual(['bubble'])
+    // a reply of several blocks keeps one button per block
+    await hover('[data-copy-probe="long"]')
+    expect(await shown('[data-copy-probe="long"]')).toEqual(['block'])
+  } finally {
+    await browser.close()
+  }
+})

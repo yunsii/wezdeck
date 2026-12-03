@@ -1585,8 +1585,8 @@ msgstr "已复制原始日志"
 msgid "Copied: {shown}"
 msgstr "已复制：{shown}"
 
-#: src/features/chat-markdown.tsx:152
-#: src/features/chat-markdown.tsx:153
+#: src/features/chat-markdown.tsx:160
+#: src/features/chat-markdown.tsx:161
 #: src/features/doc-code-block.tsx:108
 #: src/features/host-file-sheet.tsx:127
 #: src/features/inspector.tsx:87
@@ -1616,7 +1616,7 @@ msgstr "复制文档"
 msgid "Copy error"
 msgstr "复制错误信息"
 
-#: src/features/chat-markdown.tsx:110
+#: src/features/chat-markdown.tsx:117
 #: src/features/sent-history.tsx:201
 #: src/features/ticket-pipeline.tsx:177
 msgid "Copy failed"
