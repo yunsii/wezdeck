@@ -1,27 +1,21 @@
 // Line 2 of a running session row (docs/remote-sessions.md 进行中 progress):
-// the agent's newest step, rolled in when it changes — the old line scrolls
-// up out of the one-line box, the new one up into it (transform only, no
-// opacity: docs/web-motion.md keeps opacity animations out of the split
-// scroller; under reduced motion it simply swaps). A tool call reads
+// the agent's newest step, rolled in when it changes. The old and new lines
+// stand in one column that moves up a line as a whole, so they stay exactly a
+// line apart on every frame — two lines animated apart (an exit and an entry)
+// drifted by a frame or overlapped and read as a jolt (2026-12-03). Transform
+// only, no opacity (docs/web-motion.md keeps opacity animations out of the
+// split scroller); under reduced motion it simply swaps. A tool call reads
 // "<tool> <target>" as on the detail page: the name quiet, the target in
 // text colour. The first paint does not animate.
-import { AnimatePresence, m } from 'motion/react'
+import { useState } from 'react'
+import { m } from 'motion/react'
 
 import { DURATION, EASE } from '#/lib/motion'
 import { cn } from '#/lib/utils'
 import type { SessionActivity } from './session-card'
 
-const ROLL = {
-  initial: { y: '100%' },
-  animate: {
-    y: 0,
-    transition: { duration: DURATION.medium, ease: EASE.enter },
-  },
-  exit: {
-    y: '-100%',
-    transition: { duration: DURATION.short, ease: EASE.exit },
-  },
-} as const
+const REEL = { duration: DURATION.medium, ease: EASE.standard }
+type Line = { text: string; activity?: SessionActivity }
 
 function Parts({
   text,
@@ -54,6 +48,18 @@ export function ActivityLine({
   testId: string
   className?: string
 }) {
+  // the reel: the line rolling out (none on first paint) and the one in view
+  const [reel, setReel] = useState<{ from?: Line; to: Line; turn: number }>({
+    to: { text, activity },
+    turn: 0,
+  })
+  if (reel.to.text !== text)
+    setReel({ from: reel.to, to: { text, activity }, turn: reel.turn + 1 })
+  const line = (item: Line, role: string) => (
+    <span data-line={role} className="block h-5 truncate">
+      <Parts text={item.text} activity={item.activity} />
+    </span>
+  )
   return (
     <span
       data-testid={testId}
@@ -64,13 +70,20 @@ export function ActivityLine({
         className,
       )}
     >
-      {/* popLayout: the leaving line steps out of the flow, so the box keeps
-          the new line's width and never collapses */}
-      <AnimatePresence initial={false} mode="popLayout">
-        <m.span key={text} {...ROLL} className="block truncate">
-          <Parts text={text} activity={activity} />
+      {reel.from ? (
+        <m.span
+          key={reel.turn}
+          className="block"
+          initial={{ y: 0 }}
+          animate={{ y: '-50%' }}
+          transition={REEL}
+        >
+          {line(reel.from, 'out')}
+          {line(reel.to, 'in')}
         </m.span>
-      </AnimatePresence>
+      ) : (
+        line(reel.to, 'in')
+      )}
     </span>
   )
 }

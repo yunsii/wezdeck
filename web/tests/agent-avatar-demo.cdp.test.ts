@@ -105,9 +105,38 @@ describe('Agent avatar and session row demos', () => {
         const size = await box()
         expect(size[0]).toBeGreaterThan(100)
         expect(size[1]).toBe(20)
-        await expect
-          .poll(() => progress.innerText(), { timeout: 6_000 })
-          .not.toBe(first)
+        // every frame of a roll: the incoming line only moves up, a line
+        // below the outgoing one, and lands flush (no overlap, no step back)
+        const frames = await progress.evaluate(
+          (el) =>
+            new Promise<Array<[string, number, number]>>((resolve) => {
+              const seen: Array<[string, number, number]> = []
+              const end = performance.now() + 4_500
+              const tick = () => {
+                const origin = el.getBoundingClientRect().top
+                const incoming = el.querySelector('[data-line=in]')
+                const outgoing = el.querySelector('[data-line=out]')
+                if (incoming) {
+                  const top = incoming.getBoundingClientRect().top
+                  const gap = outgoing
+                    ? top - outgoing.getBoundingClientRect().top
+                    : 20
+                  seen.push([incoming.textContent, top - origin, gap])
+                }
+                if (performance.now() < end) requestAnimationFrame(tick)
+                else resolve(seen)
+              }
+              requestAnimationFrame(tick)
+            }),
+        )
+        expect(new Set(frames.map(([line]) => line)).size).toBeGreaterThan(1)
+        for (const [, , gap] of frames)
+          expect(Math.abs(gap - 20)).toBeLessThan(0.5)
+        for (let i = 1; i < frames.length; i++)
+          if (frames[i][0] === frames[i - 1][0])
+            expect(frames[i][1]).toBeLessThanOrEqual(frames[i - 1][1] + 0.01)
+        expect(Math.abs(frames.at(-1)?.[1] ?? 1)).toBeLessThan(0.5)
+        expect(await progress.innerText()).not.toBe(first)
         expect(await box()).toEqual(size)
         // a sample row does not open anything
         await rows.locator('[data-row-state=running] [data-session]').click()

@@ -230,8 +230,9 @@ one-line `text`, `tool`, `pending`) for running, writable sessions only
 (`remote_session_activity.go`, the tail of the parsed transcript shared with
 the detail page; a command's leading `cd … &&` is dropped). Until the turn has
 a step the prompt stands. The web rolls a changed step in (`session-activity-line.tsx`:
-the old line scrolls up out of a one-line box, transform only, swapped at once
-under reduced motion); a tool call reads as on the detail page, its name quiet.
+old and new line stand in one column that moves up a line as a whole, so
+they never overlap or drift apart — two separately animated lines did, read as
+a jolt; transform only, swapped at once under reduced motion); a tool call reads as on the detail page, its name quiet.
 交互调试 › 会话行状态 cycles a sample every 2 s. A first read of a long
 transcript costs tens of ms (9 MB: 66 ms), then it is incremental.
 
