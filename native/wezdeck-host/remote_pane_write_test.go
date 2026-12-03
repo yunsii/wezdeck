@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 func TestReadOnlyTmuxWriteStages(t *testing.T) {
@@ -19,22 +21,22 @@ func TestReadOnlyTmuxWriteStages(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("WEZDECK_RELAY_LOG_DIR", dir)
 	socket := filepath.Join(dir, "tmux.sock")
-	tmux := func(args ...string) string {
+	runTmux := func(args ...string) string {
 		t.Helper()
-		out, err := tmuxCmd(socket, args...).CombinedOutput()
+		out, err := tmux.Command(socket, args...).CombinedOutput()
 		if err != nil {
 			t.Fatalf("tmux %v: %v: %s", args, err, out)
 		}
 		return strings.TrimSpace(string(out))
 	}
-	tmux("-f", "/dev/null", "new-session", "-ds", "probe", "cat")
-	t.Cleanup(func() { _ = tmuxCmd(socket, "kill-server").Run() })
+	runTmux("-f", "/dev/null", "new-session", "-ds", "probe", "cat")
+	t.Cleanup(func() { _ = tmux.Command(socket, "kill-server").Run() })
 	e := attentionEntry{SessionID: "session-test", TmuxSocket: socket, TmuxPane: "%0"}
 	if err := pasteToPane(socket, e.TmuxPane, "detached"); err != nil {
 		t.Fatalf("detached write: %v", err)
 	}
 
-	observer := tmuxCmd(socket, "-C", "attach-session", "-r", "-f", "ignore-size", "-t", "probe")
+	observer := tmux.Command(socket, "-C", "attach-session", "-r", "-f", "ignore-size", "-t", "probe")
 	stdin, err := observer.StdinPipe()
 	if err != nil {
 		t.Fatal(err)
@@ -48,7 +50,7 @@ func TestReadOnlyTmuxWriteStages(t *testing.T) {
 		_ = observer.Wait()
 	}()
 	deadline := time.Now().Add(3 * time.Second)
-	for !strings.Contains(tmux("list-clients", "-F", "#{client_flags}"), "read-only") {
+	for !strings.Contains(runTmux("list-clients", "-F", "#{client_flags}"), "read-only") {
 		if time.Now().After(deadline) {
 			t.Fatal("read-only control client did not attach")
 		}
@@ -78,9 +80,9 @@ func TestReadOnlyTmuxWriteStages(t *testing.T) {
 		t.Fatal("message body leaked into pane diagnostics")
 	}
 
-	tmux("detach-client", "-s", "probe")
-	tmux("send-keys", "-t", e.TmuxPane, "Enter")
-	screen := tmux("capture-pane", "-p", "-t", e.TmuxPane)
+	runTmux("detach-client", "-s", "probe")
+	runTmux("send-keys", "-t", e.TmuxPane, "Enter")
+	screen := runTmux("capture-pane", "-p", "-t", e.TmuxPane)
 	if !strings.Contains(screen, "detached") || !strings.Contains(screen, "test-private-message") {
 		t.Fatalf("pane did not retain the partial input: %s", screen)
 	}

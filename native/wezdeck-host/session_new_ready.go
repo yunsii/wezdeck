@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 var (
@@ -104,7 +106,7 @@ func waitAgentReadyDetailed(socket, pane string, limit time.Duration) (agentRead
 		// tmux answers display-message for a pane that is gone with exit 0 and
 		// an empty line, so the pane id is what tells a closed pane apart (a
 		// launcher that exited at once used to wait out the whole limit)
-		out, err := tmuxCmd(socket, "display-message", "-p", "-t", pane, "#{pane_id}\t#{pane_current_command}").Output()
+		out, err := tmux.Command(socket, "display-message", "-p", "-t", pane, "#{pane_id}\t#{pane_current_command}").Output()
 		id, command, _ := strings.Cut(strings.TrimRight(string(out), "\n"), "\t")
 		if err != nil || (strings.HasPrefix(pane, "%") && id != pane) {
 			info.Duration = time.Since(started)
@@ -118,7 +120,7 @@ func waitAgentReadyDetailed(socket, pane string, limit time.Duration) (agentRead
 			last, stable, tuiSince = "", time.Time{}, time.Time{}
 			continue
 		}
-		screen, _ := tmuxCmd(socket, "capture-pane", "-p", "-t", pane).Output()
+		screen, _ := tmux.Command(socket, "capture-pane", "-p", "-t", pane).Output()
 		s := strings.TrimSpace(string(screen))
 		if s == "" {
 			last, stable, tuiSince = "", time.Time{}, time.Time{}
@@ -233,7 +235,7 @@ func promptStillUnsubmitted(screen, prompt string) bool {
 }
 
 func paneCommandAlive(socket, pane string) (string, bool) {
-	out, err := tmuxCmd(socket, "display-message", "-p", "-t", pane, "#{pane_current_command}").Output()
+	out, err := tmux.Command(socket, "display-message", "-p", "-t", pane, "#{pane_current_command}").Output()
 	if err != nil {
 		return "", false
 	}
@@ -274,11 +276,11 @@ func waitNewSessionIDWithNudge(ctx context.Context, jobID, socket, pane, prompt 
 		if nudges < sessionNudgeMaxCount &&
 			time.Since(started) >= sessionNudgeFirstAfter &&
 			(lastNudge.IsZero() || time.Since(lastNudge) >= sessionNudgeRetryGap) {
-			if screen, err := tmuxCmd(socket, "capture-pane", "-p", "-t", pane).Output(); err == nil {
+			if screen, err := tmux.Command(socket, "capture-pane", "-p", "-t", pane).Output(); err == nil {
 				if promptStillUnsubmitted(string(screen), prompt) {
 					nudges++
 					lastNudge = time.Now()
-					if out, err := tmuxCmd(socket, "send-keys", "-t", pane, "Enter").CombinedOutput(); err != nil {
+					if out, err := tmux.Command(socket, "send-keys", "-t", pane, "Enter").CombinedOutput(); err != nil {
 						hostlog.Logf("session_new_nudge", "job=%s pane=%s attempt=%d ok=false err=%q",
 							jobID, pane, nudges, strings.TrimSpace(string(out)))
 					} else {

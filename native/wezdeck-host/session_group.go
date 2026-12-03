@@ -17,6 +17,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 // Resolve the checkout from a live session. The browser never supplies a
@@ -162,7 +164,7 @@ func runGroupedSessionWithTelemetry(jobID, anchorID string, anchor attentionEntr
 		return errors.New("the source session changed before launch")
 	}
 	// A detached sibling window preserves the existing window layout and focus.
-	session, err := tmuxCmd(anchor.TmuxSocket, "display-message", "-p", "-t", anchor.TmuxPane, "#{session_id}").Output()
+	session, err := tmux.Command(anchor.TmuxSocket, "display-message", "-p", "-t", anchor.TmuxPane, "#{session_id}").Output()
 	if err != nil {
 		return fmt.Errorf("resolve the source tmux session: %w", err)
 	}
@@ -176,17 +178,17 @@ func runGroupedSessionWithTelemetry(jobID, anchorID string, anchor attentionEntr
 	}
 	argv = append(argv, launchEnv...)
 	argv = append(argv, "bash", launcher, agent)
-	out, err := tmuxCmd(anchor.TmuxSocket, argv...).Output()
+	out, err := tmux.Command(anchor.TmuxSocket, argv...).Output()
 	if err != nil {
 		return fmt.Errorf("start an agent in the worktree: %w", err)
 	}
 	pane := strings.TrimSpace(string(out))
-	_ = tmuxCmd(anchor.TmuxSocket, "set-option", "-p", "-t", pane, "@wezterm_pane_role", "agent-cli:"+agent).Run()
-	_ = tmuxCmd(anchor.TmuxSocket, "set-option", "-p", "-t", pane, "@wezdeck_web_agent_pane", "1").Run()
-	_ = tmuxCmd(anchor.TmuxSocket, "set-window-option", "-t", pane, "@wezterm_window_agent_profile", agent).Run()
+	_ = tmux.Command(anchor.TmuxSocket, "set-option", "-p", "-t", pane, "@wezterm_pane_role", "agent-cli:"+agent).Run()
+	_ = tmux.Command(anchor.TmuxSocket, "set-option", "-p", "-t", pane, "@wezdeck_web_agent_pane", "1").Run()
+	_ = tmux.Command(anchor.TmuxSocket, "set-window-option", "-t", pane, "@wezterm_window_agent_profile", agent).Run()
 	if debugUnavailable {
-		_ = tmuxCmd(anchor.TmuxSocket, "set-option", "-p", "-t", pane, "@wezdeck_debug_unavailable", "1").Run()
-		_ = tmuxCmd(anchor.TmuxSocket, "set-window-option", "-t", pane, "@wezdeck_debug_unavailable", "1").Run()
+		_ = tmux.Command(anchor.TmuxSocket, "set-option", "-p", "-t", pane, "@wezdeck_debug_unavailable", "1").Run()
+		_ = tmux.Command(anchor.TmuxSocket, "set-window-option", "-t", pane, "@wezdeck_debug_unavailable", "1").Run()
 	}
 	tel.Pane = pane
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
@@ -318,7 +320,7 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 	if err := markSessionArchived(request.ID, repo, tree); err != nil {
 		return nil, err
 	}
-	if err := tmuxCmd(entry.TmuxSocket, "kill-pane", "-t", entry.TmuxPane).Run(); err != nil {
+	if err := tmux.Command(entry.TmuxSocket, "kill-pane", "-t", entry.TmuxPane).Run(); err != nil {
 		_ = os.Remove(closedSessionMarker(request.ID))
 		return nil, fmt.Errorf("close session pane: %w", err)
 	}
@@ -422,7 +424,7 @@ func forgetClosedAttention(entry attentionEntry) {
 }
 
 func sessionPanePin(entry attentionEntry) (string, error) {
-	pin, err := tmuxCmd(entry.TmuxSocket, "display-message", "-p", "-t", entry.TmuxPane, "#{@wezterm_agent_session_id}").Output()
+	pin, err := tmux.Command(entry.TmuxSocket, "display-message", "-p", "-t", entry.TmuxPane, "#{@wezterm_agent_session_id}").Output()
 	if err != nil {
 		return "", errors.New("cannot verify the session pane")
 	}
@@ -535,7 +537,7 @@ func checkoutOtherPanes(target attentionEntry, tree string) (checkoutPaneUsage, 
 	if err != nil {
 		return usage, err
 	}
-	window, err := tmuxCmd(target.TmuxSocket, "display-message", "-p", "-t", target.TmuxPane, "#{window_id}").Output()
+	window, err := tmux.Command(target.TmuxSocket, "display-message", "-p", "-t", target.TmuxPane, "#{window_id}").Output()
 	if err != nil {
 		return usage, errors.New("cannot verify the session window")
 	}
@@ -547,7 +549,7 @@ func checkoutOtherPanes(target attentionEntry, tree string) (checkoutPaneUsage, 
 	inTree := func(path string) bool { return path == tree || strings.HasPrefix(path, tree+"/") }
 	otherCount := 0
 	for socket := range sockets {
-		out, err := tmuxCmd(socket, "list-panes", "-a", "-F",
+		out, err := tmux.Command(socket, "list-panes", "-a", "-F",
 			"#{pane_id}\t#{pane_start_path}\t#{pane_current_path}\t#{pane_current_command}").Output()
 		if err != nil {
 			if socket == target.TmuxSocket {
@@ -576,7 +578,7 @@ func checkoutOtherPanes(target attentionEntry, tree string) (checkoutPaneUsage, 
 }
 
 func idleCheckoutShell(socket, pane, window, tree string) bool {
-	out, err := tmuxCmd(socket, "display-message", "-p", "-t", pane,
+	out, err := tmux.Command(socket, "display-message", "-p", "-t", pane,
 		"#{window_id}\t#{pane_start_path}\t#{pane_current_path}\t#{pane_current_command}\t#{pane_pid}\t#{@wezterm_pane_role}\t#{@wezterm_agent_session_id}").Output()
 	if err != nil {
 		return false

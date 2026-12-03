@@ -6,24 +6,26 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 func TestManagedWindowsShellLifecycleAndAgentGuard(t *testing.T) {
 	root := t.TempDir()
 	socket := filepath.Join(root, "tmux.sock")
-	if out, err := tmuxCmd(socket, "new-session", "-d", "-s", "managed", "-c", root, "bash", "-l").CombinedOutput(); err != nil {
+	if out, err := tmux.Command(socket, "new-session", "-d", "-s", "managed", "-c", root, "bash", "-l").CombinedOutput(); err != nil {
 		t.Fatalf("start tmux: %v %s", err, out)
 	}
-	t.Cleanup(func() { _ = tmuxCmd(socket, "kill-server").Run() })
-	if err := tmuxCmd(socket, "set-option", "-t", "managed", "@wezterm_session_role", "managed").Run(); err != nil {
+	t.Cleanup(func() { _ = tmux.Command(socket, "kill-server").Run() })
+	if err := tmux.Command(socket, "set-option", "-t", "managed", "@wezterm_session_role", "managed").Run(); err != nil {
 		t.Fatal(err)
 	}
-	id, err := tmuxCmd(socket, "display-message", "-p", "-t", "managed", "#{window_id}").Output()
+	id, err := tmux.Command(socket, "display-message", "-p", "-t", "managed", "#{window_id}").Output()
 	if err != nil {
 		t.Fatal(err)
 	}
 	windowID := strings.TrimSpace(string(id))
-	pane, err := tmuxCmd(socket, "display-message", "-p", "-t", windowID, "#{pane_id}").Output()
+	pane, err := tmux.Command(socket, "display-message", "-p", "-t", windowID, "#{pane_id}").Output()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +70,7 @@ func TestManagedWindowsShellLifecycleAndAgentGuard(t *testing.T) {
 	if err := os.WriteFile(attention, other, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := tmuxCmd(socket, "set-option", "-p", "-t", paneID, "@wezterm_pane_role", "agent-cli:claude").Run(); err != nil {
+	if err := tmux.Command(socket, "set-option", "-p", "-t", paneID, "@wezterm_pane_role", "agent-cli:claude").Run(); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := manageWindow(request("close", windowID, "", true)); err == nil {

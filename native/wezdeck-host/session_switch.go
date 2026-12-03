@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 // switchConversation starts the target before replacing an idle source pane,
@@ -74,12 +76,12 @@ func switchConversation(args json.RawMessage) (any, error) {
 	if testLauncher := os.Getenv("WEZDECK_SESSION_SWITCH_LAUNCHER"); testLauncher != "" {
 		launcher = testLauncher
 	}
-	session, err := tmuxCmd(source.TmuxSocket, "display-message", "-p", "-t", source.TmuxPane, "#{session_id}").Output()
+	session, err := tmux.Command(source.TmuxSocket, "display-message", "-p", "-t", source.TmuxPane, "#{session_id}").Output()
 	if err != nil {
 		return nil, fmt.Errorf("session.switch: resolve tmux session: %w", err)
 	}
 	name := filepath.Base(cwd) + "-" + profile + "-resume"
-	out, err := tmuxCmd(source.TmuxSocket, "new-window", "-d", "-P", "-F", "#{pane_id}",
+	out, err := tmux.Command(source.TmuxSocket, "new-window", "-d", "-P", "-F", "#{pane_id}",
 		"-t", strings.TrimSpace(string(session))+":", "-n", name, "-c", cwd,
 		"-e", "WEZDECK_RESUME_SESSION_ID="+request.Target,
 		"bash", launcher, profile).CombinedOutput()
@@ -91,12 +93,12 @@ func switchConversation(args json.RawMessage) (any, error) {
 	keep := false
 	defer func() {
 		if !keep {
-			_ = tmuxCmd(source.TmuxSocket, "kill-window", "-t", pane).Run()
+			_ = tmux.Command(source.TmuxSocket, "kill-window", "-t", pane).Run()
 		}
 	}()
-	_ = tmuxCmd(source.TmuxSocket, "set-option", "-p", "-t", pane, "@wezterm_pane_role", "agent-cli:"+profile).Run()
-	_ = tmuxCmd(source.TmuxSocket, "set-option", "-p", "-t", pane, "@wezterm_agent_profile", profile).Run()
-	_ = tmuxCmd(source.TmuxSocket, "set-window-option", "-t", pane, "@wezterm_window_agent_profile", profile).Run()
+	_ = tmux.Command(source.TmuxSocket, "set-option", "-p", "-t", pane, "@wezterm_pane_role", "agent-cli:"+profile).Run()
+	_ = tmux.Command(source.TmuxSocket, "set-option", "-p", "-t", pane, "@wezterm_agent_profile", profile).Run()
+	_ = tmux.Command(source.TmuxSocket, "set-window-option", "-t", pane, "@wezterm_window_agent_profile", profile).Run()
 	ready, readyErr := waitSwitchedAgentReady(source.TmuxSocket, pane, profile)
 	resumed := source
 	resumed.TmuxPane = pane
@@ -188,7 +190,7 @@ func waitSwitchedAgentReady(socket, pane, profile string) (agentReadyInfo, error
 	}
 	deadline := time.Now().Add(codexLockWatch)
 	for time.Now().Before(deadline) {
-		screen, captureErr := tmuxCmd(socket, "capture-pane", "-p", "-t", pane).Output()
+		screen, captureErr := tmux.Command(socket, "capture-pane", "-p", "-t", pane).Output()
 		if captureErr != nil {
 			return ready, errors.New("Codex pane closed after startup")
 		}
@@ -206,7 +208,7 @@ func switchCodexInSourcePane(source attentionEntry, target, cwd, profile string)
 	if testLauncher := os.Getenv("WEZDECK_SESSION_SWITCH_LAUNCHER"); testLauncher != "" {
 		launcher = testLauncher
 	}
-	if out, err := tmuxCmd(source.TmuxSocket, "respawn-pane", "-k", "-t", source.TmuxPane, "-c", cwd,
+	if out, err := tmux.Command(source.TmuxSocket, "respawn-pane", "-k", "-t", source.TmuxPane, "-c", cwd,
 		"-e", "WEZDECK_RESUME_SESSION_ID="+target, "bash", launcher, profile).CombinedOutput(); err != nil {
 		return nil, fmt.Errorf("session.switch: resume in source pane: %w: %s", err, strings.TrimSpace(string(out)))
 	}
@@ -240,7 +242,7 @@ func restoreBlankCodexPane(source attentionEntry, target, cwd, profile, launcher
 	cmd := exec.Command("bash", "-c", `source "$1"; agent_session_unpin_pane "$2" "$3"`, "switch-rollback", resolve, source.TmuxPane, cwd)
 	cmd.Env = append(os.Environ(), "TMUX="+source.TmuxSocket+",0,0")
 	_ = cmd.Run()
-	if err := tmuxCmd(source.TmuxSocket, "respawn-pane", "-k", "-t", source.TmuxPane, "-c", cwd,
+	if err := tmux.Command(source.TmuxSocket, "respawn-pane", "-k", "-t", source.TmuxPane, "-c", cwd,
 		"-e", "WEZDECK_FORCE_FRESH_SESSION=1", "bash", launcher, profile).Run(); err != nil {
 		return err
 	}
@@ -277,7 +279,7 @@ func markInPlaceConversationReplaced(source attentionEntry, target string) error
 }
 
 func recordSwitchedConversation(target string, source attentionEntry, pane, profile string) error {
-	out, err := tmuxCmd(source.TmuxSocket, "display-message", "-p", "-t", pane,
+	out, err := tmux.Command(source.TmuxSocket, "display-message", "-p", "-t", pane,
 		"#{window_id}\t#{window_name}").Output()
 	if err != nil {
 		return fmt.Errorf("session.switch: new pane disappeared: %w", err)

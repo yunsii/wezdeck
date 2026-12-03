@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 func liveGeneratedSessionFixture(t *testing.T) (home, socket, pane, repo, tree, transcript string) {
@@ -38,7 +40,7 @@ func liveGeneratedSessionFixture(t *testing.T) (home, socket, pane, repo, tree, 
 	}
 	transcript = filepath.Join(home, ".claude", "projects", nonAlnum.ReplaceAllString(tree, "-"), "s1.jsonl")
 	writeHistoryFixture(t, transcript, fmt.Sprintf("{\"type\":\"user\",\"cwd\":%q,\"message\":{\"content\":\"test\"}}\n", tree))
-	if out, err := tmuxCmd(socket, "respawn-pane", "-k", "-t", pane, "-c", tree,
+	if out, err := tmux.Command(socket, "respawn-pane", "-k", "-t", pane, "-c", tree,
 		filepath.Join(home, "pane-bin", "claude"), "600").CombinedOutput(); err != nil {
 		t.Fatalf("tmux respawn: %v: %s", err, out)
 	}
@@ -76,7 +78,7 @@ func TestDeleteDirtySessionNeedsSecondDecision(t *testing.T) {
 	if sessionWasClosed("s1") {
 		t.Fatal("first confirmation archived the session")
 	}
-	if out, err := tmuxCmd(socket, "display-message", "-p", "-t", pane, "#{pane_id}").Output(); err != nil || string(out) == "" {
+	if out, err := tmux.Command(socket, "display-message", "-p", "-t", pane, "#{pane_id}").Output(); err != nil || string(out) == "" {
 		t.Fatalf("first confirmation closed the pane: %v", err)
 	}
 	result, err = deleteGroupedSession(json.RawMessage(`{"id":"s1","confirm":true,"keep_worktree":true}`))

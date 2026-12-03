@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 var paneA = wdPane{Socket: "/tmp/tmux-1000/default", TmuxSession: "wt_a", Pane: "%73"}
@@ -295,7 +297,7 @@ func TestPaneSnapshotReadsTrailingFields(t *testing.T) {
 		{"set-option", "-p", "-t", pane, "@wezdeck_debug_unavailable", "1"},
 		{"set-option", "-p", "-t", pane, "@wezdeck_agent_permission_profile", "full-access"},
 	} {
-		if out, err := tmuxCmd(socket, args...).CombinedOutput(); err != nil {
+		if out, err := tmux.Command(socket, args...).CombinedOutput(); err != nil {
 			t.Fatalf("tmux %v: %v: %s", args, err, out)
 		}
 	}

@@ -13,6 +13,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 var agyAskStepRe = regexp.MustCompile(`Question\s+(\d+)/(\d+)`)
@@ -306,7 +308,7 @@ func agyListCardWaiting(e attentionEntry, path string) bool {
 	if pending == nil {
 		return false
 	}
-	screen, err := tmuxCmd(e.TmuxSocket, "capture-pane", "-p", "-J", "-t", e.TmuxPane, "-S", "-30").Output()
+	screen, err := tmux.Command(e.TmuxSocket, "capture-pane", "-p", "-J", "-t", e.TmuxPane, "-S", "-30").Output()
 	if err != nil {
 		return false
 	}

@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 func TestArchivedCodexSessionWithNoAgentPane(t *testing.T) {
@@ -132,10 +134,10 @@ func TestRestoredShellKeepsClaudeTranscriptReadOnly(t *testing.T) {
 	if out, err := exec.Command("git", "init", "-q", dir).CombinedOutput(); err != nil {
 		t.Fatalf("git init: %v: %s", err, out)
 	}
-	if out, err := tmuxCmd(socket, "rename-window", "-t", pane, "web-cmdb-primary").CombinedOutput(); err != nil {
+	if out, err := tmux.Command(socket, "rename-window", "-t", pane, "web-cmdb-primary").CombinedOutput(); err != nil {
 		t.Fatalf("rename window: %v: %s", err, out)
 	}
-	if out, err := tmuxCmd(socket, "respawn-pane", "-k", "-t", pane, "-c", dir,
+	if out, err := tmux.Command(socket, "respawn-pane", "-k", "-t", pane, "-c", dir,
 		"bash --noprofile --norc -i").CombinedOutput(); err != nil {
 		t.Fatalf("respawn shell: %v: %s", err, out)
 	}
@@ -196,7 +198,7 @@ func TestTrackedCodexDetailFollowsPaneAvailability(t *testing.T) {
 	socket := filepath.Join(dir, "sock")
 	run := func(args ...string) string {
 		t.Helper()
-		out, err := tmuxCmd(socket, args...).CombinedOutput()
+		out, err := tmux.Command(socket, args...).CombinedOutput()
 		if err != nil {
 			t.Fatalf("tmux %v: %v: %s", args, err, out)
 		}
@@ -211,7 +213,7 @@ func TestTrackedCodexDetailFollowsPaneAvailability(t *testing.T) {
 		t.Fatal(err)
 	}
 	pane := run("new-session", "-d", "-P", "-F", "#{pane_id}", "exec "+codex)
-	t.Cleanup(func() { _ = tmuxCmd(socket, "kill-server").Run() })
+	t.Cleanup(func() { _ = tmux.Command(socket, "kill-server").Run() })
 	transcripts := filepath.Join(dir, ".codex", "sessions", "2026", "11", "26")
 	if err := os.MkdirAll(transcripts, 0700); err != nil {
 		t.Fatal(err)
@@ -363,7 +365,7 @@ func TestRecoverCodexRejectsProcessThatExitsBeforeTUIReady(t *testing.T) {
 	}
 	run := func(args ...string) {
 		t.Helper()
-		if out, err := tmuxCmd(socket, args...).CombinedOutput(); err != nil {
+		if out, err := tmux.Command(socket, args...).CombinedOutput(); err != nil {
 			t.Fatalf("tmux %v: %v: %s", args, err, out)
 		}
 	}
@@ -437,7 +439,7 @@ func TestFreshCodexKeepsPinOnSession(t *testing.T) {
 		{"set-window-option", "-t", pane, "@wezterm_window_agent_profile", "codex"},
 		{"respawn-pane", "-k", "-t", pane, "exec bash " + launcher},
 	} {
-		if out, err := tmuxCmd(socket, args...).CombinedOutput(); err != nil {
+		if out, err := tmux.Command(socket, args...).CombinedOutput(); err != nil {
 			t.Fatalf("tmux %v: %v: %s", args, err, out)
 		}
 	}
@@ -491,7 +493,7 @@ func TestFreshCodexKeepsPinOnSession(t *testing.T) {
 	if err := os.Symlink(sleep, codex); err != nil {
 		t.Fatal(err)
 	}
-	if out, err := tmuxCmd(socket, "respawn-pane", "-k", "-t", pane, "exec "+codex+" 60").CombinedOutput(); err != nil {
+	if out, err := tmux.Command(socket, "respawn-pane", "-k", "-t", pane, "exec "+codex+" 60").CombinedOutput(); err != nil {
 		t.Fatalf("respawn Codex: %v: %s", err, out)
 	}
 	deadline = time.Now().Add(2 * time.Second)

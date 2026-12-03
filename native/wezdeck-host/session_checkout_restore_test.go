@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 func TestArchivedCheckoutCanBeIndexedAndRestoredAtOriginalPath(t *testing.T) {
@@ -122,7 +124,7 @@ func TestCatalogOpenRestoresArchivedCheckoutBeforeAgentLaunch(t *testing.T) {
 	t.Setenv("WEZDECK_REPO", repoSource)
 	socket := filepath.Join("/tmp", "wd-restore-"+newDiagID())
 	t.Setenv("WEZDECK_TMUX_SOCKET", socket)
-	t.Cleanup(func() { _ = tmuxCmd(socket, "kill-server").Run() })
+	t.Cleanup(func() { _ = tmux.Command(socket, "kill-server").Run() })
 	entry := catalogEntry{Key: catalogKey("codex", id), ID: id, Agent: "codex", Profile: "codex",
 		Cwd: tree, Worktree: tree, RepoRoot: repo, Path: path}
 	pane, err := openCatalogEntry(entry)

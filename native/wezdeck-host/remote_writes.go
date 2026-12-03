@@ -22,6 +22,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 func guardSession(id string) (attentionEntry, error) {
@@ -48,7 +50,7 @@ func guardSession(id string) (attentionEntry, error) {
 		return attentionEntry{}, errors.New("the session's Codex pane is unavailable")
 	}
 	if strings.EqualFold(e.AgentName, "codex") && cmd == "codex" {
-		screen, _ := tmuxCmd(e.TmuxSocket, "capture-pane", "-p", "-t", e.TmuxPane).Output()
+		screen, _ := tmux.Command(e.TmuxSocket, "capture-pane", "-p", "-t", e.TmuxPane).Output()
 		if isCodexConversationLocked(string(screen)) {
 			hostlog.Logf("codex_pane", "outcome=conversation_locked id=%s pane=%s", id, e.TmuxPane)
 			return attentionEntry{}, errors.New("the Codex conversation is open in another app")
@@ -191,7 +193,7 @@ func sendToSessionWithMeta(args json.RawMessage, via, device, clientOp string) (
 			return nil, errors.New("new conversation opened, but its session state could not be recorded")
 		}
 	}
-	_ = tmuxCmd(e.TmuxSocket, "display-message", "-d", "4000", "-t", e.TmuxPane, "网页端发来一条消息").Run()
+	_ = tmux.Command(e.TmuxSocket, "display-message", "-d", "4000", "-t", e.TmuxPane, "网页端发来一条消息").Run()
 	return reply, nil
 }
 
@@ -266,7 +268,7 @@ func selectCodexCurrentWorktree(e attentionEntry) error {
 	}
 	deadline := time.Now().Add(2 * time.Second)
 	for time.Now().Before(deadline) {
-		screen, err := tmuxCmd(e.TmuxSocket, "capture-pane", "-p", "-t", e.TmuxPane).Output()
+		screen, err := tmux.Command(e.TmuxSocket, "capture-pane", "-p", "-t", e.TmuxPane).Output()
 		if err != nil {
 			return errors.New("pane closed after selecting the worktree")
 		}
@@ -279,7 +281,7 @@ func selectCodexCurrentWorktree(e attentionEntry) error {
 }
 
 func codexNewChooserVisible(e attentionEntry) bool {
-	screen, err := tmuxCmd(e.TmuxSocket, "capture-pane", "-p", "-t", e.TmuxPane).Output()
+	screen, err := tmux.Command(e.TmuxSocket, "capture-pane", "-p", "-t", e.TmuxPane).Output()
 	return err == nil && codexNewChooserText(string(screen))
 }
 
@@ -309,11 +311,11 @@ func pasteToPane(socket, pane, text string) error {
 	if out, err := load.CombinedOutput(); err != nil {
 		return &paneWriteError{stage: "load_buffer", detail: strings.TrimSpace(string(out))}
 	}
-	if out, err := tmuxCmd(socket, "paste-buffer", "-p", "-d", "-b", buffer, "-t", pane).CombinedOutput(); err != nil {
+	if out, err := tmux.Command(socket, "paste-buffer", "-p", "-d", "-b", buffer, "-t", pane).CombinedOutput(); err != nil {
 		return &paneWriteError{stage: "paste", detail: strings.TrimSpace(string(out))}
 	}
 	time.Sleep(150 * time.Millisecond)
-	if out, err := tmuxCmd(socket, "send-keys", "-t", pane, "Enter").CombinedOutput(); err != nil {
+	if out, err := tmux.Command(socket, "send-keys", "-t", pane, "Enter").CombinedOutput(); err != nil {
 		return &paneWriteError{stage: "submit", detail: strings.TrimSpace(string(out))}
 	}
 	return nil
@@ -362,7 +364,7 @@ func keyToSessionWithOp(args json.RawMessage, clientOp string) (any, error) {
 }
 
 func sendSessionKey(e attentionEntry, key string) (any, error) {
-	if out, err := tmuxCmd(e.TmuxSocket, "send-keys", "-t", e.TmuxPane, key).CombinedOutput(); err != nil {
+	if out, err := tmux.Command(e.TmuxSocket, "send-keys", "-t", e.TmuxPane, key).CombinedOutput(); err != nil {
 		return nil, &paneWriteError{stage: "key", detail: strings.TrimSpace(string(out))}
 	}
 	return map[string]any{"v": 1, "ok": true}, nil

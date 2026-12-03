@@ -26,6 +26,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 // deskIdle: a phone write waits this long after the last input at the desk
@@ -135,7 +137,7 @@ func sessionFocusWithAttached(id string, e attentionEntry, attached, known bool)
 // tmuxSessionAttached: a client shows the session; unknown (tmux failed)
 // counts as attached so a hiccup never blocks the jump.
 func tmuxSessionAttached(socket, session string) bool {
-	out, err := tmuxCmd(socket, "display-message", "-p", "-t", "="+session+":", "#{session_attached}").Output()
+	out, err := tmux.Command(socket, "display-message", "-p", "-t", "="+session+":", "#{session_attached}").Output()
 	if err != nil {
 		return true
 	}
@@ -277,7 +279,7 @@ func liveSessionsWithContext(entries map[string]attentionEntry, recent []recentE
 // deskActivity: newest keyboard activity of any client attached to the
 // session (unix seconds), 0 when none is attached.
 func deskActivity(e attentionEntry) int64 {
-	out, err := tmuxCmd(e.TmuxSocket, "list-clients", "-t", e.TmuxSession, "-F", "#{client_activity}").Output()
+	out, err := tmux.Command(e.TmuxSocket, "list-clients", "-t", e.TmuxSession, "-F", "#{client_activity}").Output()
 	if err != nil {
 		return 0
 	}
@@ -868,7 +870,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 		return out, nil
 	}
 	tScreen := time.Now()
-	screen, err := tmuxCmd(e.TmuxSocket, "capture-pane", "-p", "-J", "-t", e.TmuxPane, "-S", "-60").Output()
+	screen, err := tmux.Command(e.TmuxSocket, "capture-pane", "-p", "-J", "-t", e.TmuxPane, "-S", "-60").Output()
 	timing.add("screen_ms", time.Since(tScreen))
 	if err == nil {
 		trimmed := strings.TrimRight(string(screen), "\n ")

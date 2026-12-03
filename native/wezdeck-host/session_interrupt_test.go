@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 func TestRestoredIdleTurnStillReportsInterruption(t *testing.T) {
@@ -38,15 +40,15 @@ func TestWebInterruptSettlesOnlyCurrentTurn(t *testing.T) {
 		t.Run(agent, func(t *testing.T) {
 			dir := t.TempDir()
 			socket := filepath.Join(dir, "tmux.sock")
-			tmux := func(args ...string) string {
+			runTmux := func(args ...string) string {
 				t.Helper()
-				out, err := tmuxCmd(socket, args...).CombinedOutput()
+				out, err := tmux.Command(socket, args...).CombinedOutput()
 				if err != nil {
 					t.Fatalf("tmux %v: %s: %v", args, out, err)
 				}
 				return strings.TrimSpace(string(out))
 			}
-			tmux("new-session", "-d", "-s", "test", "-x", "120", "-y", "20",
+			runTmux("new-session", "-d", "-s", "test", "-x", "120", "-y", "20",
 				fakeAgentBin(t, agent, "python3"), "-u", "-c", `import os, sys, tty
 tty.setcbreak(0)
 import signal
@@ -56,11 +58,11 @@ print("ready")
 while os.read(0, 1):
     pass
 `, notice)
-			defer tmuxCmd(socket, "kill-server").Run()
-			pane := tmux("display-message", "-p", "-t", "test", "#{pane_id}")
-			tmux("set-option", "-p", "-t", pane, "@wezterm_agent_profile", agent)
+			defer tmux.Command(socket, "kill-server").Run()
+			pane := runTmux("display-message", "-p", "-t", "test", "#{pane_id}")
+			runTmux("set-option", "-p", "-t", pane, "@wezterm_agent_profile", agent)
 			deadline := time.Now().Add(2 * time.Second)
-			for !strings.Contains(tmux("capture-pane", "-p", "-t", pane), "ready") {
+			for !strings.Contains(runTmux("capture-pane", "-p", "-t", pane), "ready") {
 				if time.Now().After(deadline) {
 					t.Fatal("fixture never became ready")
 				}
@@ -93,7 +95,7 @@ while os.read(0, 1):
 					t.Fatalf("interrupt: %v %v", reply, err)
 				}
 			}
-			if screen := tmux("capture-pane", "-p", "-t", pane); strings.Count(screen, strings.TrimSpace(notice)) != 2 {
+			if screen := runTmux("capture-pane", "-p", "-t", pane); strings.Count(screen, strings.TrimSpace(notice)) != 2 {
 				t.Fatalf("interrupt retry sent another key: %q", screen)
 			}
 			detail, err = sessionDetail(args)

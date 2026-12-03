@@ -16,6 +16,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 type tmuxPaneSnap struct {
@@ -83,7 +85,7 @@ func snapshotTmuxPanes(sockets map[string]bool) map[string]tmuxPaneSnap {
 		if isKnownDeadTmuxSocket(socket) {
 			continue
 		}
-		cmd := tmuxCmd(socket, "list-panes", "-a", "-F",
+		cmd := tmux.Command(socket, "list-panes", "-a", "-F",
 			"#{pane_id}\t#{session_name}\t#{pane_current_path}\t#{pane_current_command}\t#{pane_index}\t#{@wezterm_agent_profile}\t#{@wezterm_window_agent_profile}\t#{@wezterm_pane_role}\t#{@wezdeck_interrupted_turn}\t#{@wezterm_agent_session_id}\t#{pane_pid}\t#{session_attached}\t#{window_activity}\t#{window_name}\t#{@wezdeck_debug_unavailable}\t#{@wezdeck_agent_permission_profile}")
 		var stderr strings.Builder
 		cmd.Stderr = &stderr
@@ -194,14 +196,6 @@ func agentSessionPinsFromSnap(snap map[string]tmuxPaneSnap) map[string]attention
 		out[p.agentSessionID] = e
 	}
 	return out
-}
-
-func tmuxCmd(socket string, args ...string) *exec.Cmd {
-	full := args
-	if socket != "" {
-		full = append([]string{"-S", socket}, args...)
-	}
-	return exec.Command("tmux", full...)
 }
 
 // A managed Agy pane may report its launcher shell while agy runs below it.
@@ -368,7 +362,7 @@ func paneHasDescendant(socket, pane string, match func(string) bool) bool {
 // paneDescendantArgs walks processes inside pane and returns the argv of the
 // first matching process (from /proc/<pid>/cmdline), or nil if none matched.
 func paneDescendantArgs(socket, pane string, match func(string) bool) []string {
-	out, err := tmuxCmd(socket, "display-message", "-p", "-t", pane, "#{pane_pid}").Output()
+	out, err := tmux.Command(socket, "display-message", "-p", "-t", pane, "#{pane_pid}").Output()
 	if err != nil {
 		return nil
 	}
@@ -435,7 +429,7 @@ func paneStateWithInterrupt(e attentionEntry) (id, cwd, cmd string, index int, p
 	if e.TmuxPane == "" {
 		return "", "", "", 0, "", "", false
 	}
-	out, err := tmuxCmd(e.TmuxSocket, "display-message", "-p", "-t", e.TmuxPane,
+	out, err := tmux.Command(e.TmuxSocket, "display-message", "-p", "-t", e.TmuxPane,
 		"#{pane_id}\t#{session_name}\t#{pane_current_path}\t#{pane_current_command}\t#{pane_index}\t#{@wezterm_agent_profile}\t#{@wezterm_window_agent_profile}\t#{@wezterm_pane_role}\t#{@wezdeck_interrupted_turn}").Output()
 	if err != nil {
 		return "", "", "", 0, "", "", false
@@ -499,7 +493,7 @@ func codexPaneUnavailable(agent, cmd string) bool {
 // attachedTmuxSessions reads all attachment states with one call per socket.
 // A nil map means unknown; callers must not mark those sessions detached.
 func attachedTmuxSessions(socket string) map[string]bool {
-	out, err := tmuxCmd(socket, "list-sessions", "-F", "#{session_name}\t#{session_attached}").Output()
+	out, err := tmux.Command(socket, "list-sessions", "-F", "#{session_name}\t#{session_attached}").Output()
 	if err != nil {
 		return nil
 	}
@@ -516,7 +510,7 @@ func attachedTmuxSessions(socket string) map[string]bool {
 // deskActivityBySession reads newest client_activity per tmux session with one
 // `tmux list-clients` call per socket instead of one fork per session card.
 func deskActivityBySession(socket string) map[string]int64 {
-	out, err := tmuxCmd(socket, "list-clients", "-F", "#{session_name}\t#{client_activity}").Output()
+	out, err := tmux.Command(socket, "list-clients", "-F", "#{session_name}\t#{client_activity}").Output()
 	if err != nil {
 		return nil
 	}
@@ -561,7 +555,7 @@ func pickManagedAgentProfile(paneProfile, windowProfile, paneRole string) string
 
 // windowActivity: last output in the session's tmux window (unix ms), 0 if unknown.
 func windowActivity(e attentionEntry) int64 {
-	out, err := tmuxCmd(e.TmuxSocket, "display-message", "-p", "-t", e.TmuxPane, "#{window_activity}").Output()
+	out, err := tmux.Command(e.TmuxSocket, "display-message", "-p", "-t", e.TmuxPane, "#{window_activity}").Output()
 	if err != nil {
 		return 0
 	}

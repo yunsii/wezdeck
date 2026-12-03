@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 // a repo the access ledger knows, an empty attention file, and a fake
@@ -240,7 +242,7 @@ func TestAgyTrustConfirmationTargetsPendingPane(t *testing.T) {
 		t.Fatalf("tmux: %v: %s", err, out)
 	}
 	t.Cleanup(func() { _ = exec.Command("tmux", "-S", socket, "kill-server").Run() })
-	pane, err := tmuxCmd(socket, "display-message", "-p", "-t", "trust", "#{pane_id}").Output()
+	pane, err := tmux.Command(socket, "display-message", "-p", "-t", "trust", "#{pane_id}").Output()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -252,7 +254,7 @@ func TestAgyTrustConfirmationTargetsPendingPane(t *testing.T) {
 	t.Cleanup(func() { newJobsMu.Lock(); delete(newJobs, id); newJobsMu.Unlock() })
 	deadline := time.Now().Add(2 * time.Second)
 	for {
-		screen, _ := tmuxCmd(socket, "capture-pane", "-p", "-t", strings.TrimSpace(string(pane))).Output()
+		screen, _ := tmux.Command(socket, "capture-pane", "-p", "-t", strings.TrimSpace(string(pane))).Output()
 		if agyTrustPrompt(string(screen)) {
 			break
 		}

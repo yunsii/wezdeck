@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 // Both relay transports already carry error strings. Keep a stable prefix for
@@ -63,7 +65,7 @@ func logPaneWriteKey(e attentionEntry, op, action, key string, started time.Time
 // Capture flags from the whole server: tmux may select a client attached
 // to a different session than the target pane.
 func paneWriteClientSnapshot(socket string) string {
-	out, err := tmuxCmd(socket, "list-clients", "-F", "#{client_pid}:#{session_id}:#{client_flags}").Output()
+	out, err := tmux.Command(socket, "list-clients", "-F", "#{client_pid}:#{session_id}:#{client_flags}").Output()
 	if err != nil {
 		return "unavailable"
 	}

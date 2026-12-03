@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 func catalogTestRepo(t *testing.T, path string) {
@@ -205,14 +207,14 @@ func TestCatalogOpenWithoutSourceCreatesManagedPane(t *testing.T) {
 	if job.Stage != "done" || job.SessionID != id || job.Pane == "" {
 		t.Fatalf("global resume did not finish: %+v", job)
 	}
-	if out, err := tmuxCmd(socket, "display-message", "-p", "-t", job.Pane, "#{pane_current_path}").Output(); err != nil || strings.TrimSpace(string(out)) != cwd {
+	if out, err := tmux.Command(socket, "display-message", "-p", "-t", job.Pane, "#{pane_current_path}").Output(); err != nil || strings.TrimSpace(string(out)) != cwd {
 		t.Fatalf("resumed pane did not stay in worktree: %q %v", out, err)
 	}
 	detail, err := sessionDetail(json.RawMessage(`{"id":"` + id + `"}`))
 	if err != nil || detail.(map[string]any)["read_only"] == true {
 		t.Fatalf("globally resumed session is not writable: %v %v", detail, err)
 	}
-	if err := tmuxCmd(socket, "set-option", "-p", "-t", job.Pane, "@wezterm_pane_role", "agent-cli:grok").Run(); err != nil {
+	if err := tmux.Command(socket, "set-option", "-p", "-t", job.Pane, "@wezterm_pane_role", "agent-cli:grok").Run(); err != nil {
 		t.Fatal(err)
 	}
 	live, err := liveSessions()
@@ -248,7 +250,7 @@ func TestCatalogOpenWithoutSourceCreatesManagedPane(t *testing.T) {
 	if failedStage != "failed" {
 		t.Fatalf("failed launcher did not report failure: %s", failedStage)
 	}
-	panes, _ := tmuxCmd(socket, "list-panes", "-a", "-F", "#{pane_id}").Output()
+	panes, _ := tmux.Command(socket, "list-panes", "-a", "-F", "#{pane_id}").Output()
 	if strings.TrimSpace(string(panes)) != job.Pane {
 		t.Fatalf("failed global resume left another pane: %q", panes)
 	}

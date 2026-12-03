@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 func TestDeleteOrphanedSessionKeepsTranscript(t *testing.T) {
@@ -110,11 +112,11 @@ func TestDeleteSessionAfterAgentExitsToShell(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("WEZDECK_REPO", repo)
-	if out, err := tmuxCmd(socket, "respawn-pane", "-k", "-t", pane, "-c", dir,
+	if out, err := tmux.Command(socket, "respawn-pane", "-k", "-t", pane, "-c", dir,
 		"bash --noprofile --norc -i").CombinedOutput(); err != nil {
 		t.Fatalf("respawn shell: %v: %s", err, out)
 	}
-	if out, err := tmuxCmd(socket, "set-option", "-p", "-t", pane,
+	if out, err := tmux.Command(socket, "set-option", "-p", "-t", pane,
 		"@wezterm_agent_session_id", "s1").CombinedOutput(); err != nil {
 		t.Fatalf("set stale pin: %v: %s", err, out)
 	}
@@ -136,7 +138,7 @@ func TestDeleteSessionAfterAgentExitsToShell(t *testing.T) {
 	if !sessionWasClosed("s1") {
 		t.Fatal("exited agent record was not closed")
 	}
-	if out, err := tmuxCmd(socket, "display-message", "-p", "-t", pane,
+	if out, err := tmux.Command(socket, "display-message", "-p", "-t", pane,
 		"#{pane_current_command}|#{@wezterm_agent_session_id}").Output(); err != nil || strings.TrimSpace(string(out)) != "bash|" {
 		t.Fatalf("shell must survive without the old pin: %v, %q", err, out)
 	}
@@ -155,7 +157,7 @@ func TestDeleteOldSessionAfterPaneStartsAnotherAgent(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("WEZDECK_REPO", repo)
-	if out, err := tmuxCmd(socket, "set-option", "-p", "-t", pane,
+	if out, err := tmux.Command(socket, "set-option", "-p", "-t", pane,
 		"@wezterm_agent_session_id", "new-session").CombinedOutput(); err != nil {
 		t.Fatalf("set new conversation pin: %v: %s", err, out)
 	}
@@ -166,7 +168,7 @@ func TestDeleteOldSessionAfterPaneStartsAnotherAgent(t *testing.T) {
 	if !sessionWasClosed("s1") {
 		t.Fatal("old session was not closed")
 	}
-	if out, err := tmuxCmd(socket, "display-message", "-p", "-t", pane,
+	if out, err := tmux.Command(socket, "display-message", "-p", "-t", pane,
 		"#{pane_current_command}|#{@wezterm_agent_session_id}").Output(); err != nil || strings.TrimSpace(string(out)) != "claude|new-session" {
 		t.Fatalf("new agent must keep its pane and pin: %v, %q", err, out)
 	}
@@ -188,10 +190,10 @@ func TestGroupedSessionStartsInSameCheckoutAndDeletesOnlyItsPane(t *testing.T) {
 		return strings.TrimSpace(string(out))
 	}
 	run("git", "init", "-q", dir)
-	tmux := func(args ...string) string {
+	runTmux := func(args ...string) string {
 		return run("tmux", append([]string{"-S", socket}, args...)...)
 	}
-	tmux("respawn-pane", "-k", "-t", original, "-c", dir, filepath.Join(dir, "pane-bin", "claude"), "600")
+	runTmux("respawn-pane", "-k", "-t", original, "-c", dir, filepath.Join(dir, "pane-bin", "claude"), "600")
 	launcher := filepath.Join(dir, "scripts", "runtime", "agent-launcher.sh")
 	run("mkdir", "-p", filepath.Dir(launcher))
 	if err := os.WriteFile(launcher, []byte("#!/bin/bash\n[[ $WEZDECK_FORCE_FRESH_SESSION == 1 ]] || exit 1\necho ready\nexec cat\n"), 0700); err != nil {
@@ -211,11 +213,11 @@ func TestGroupedSessionStartsInSameCheckoutAndDeletesOnlyItsPane(t *testing.T) {
 	if got := worktreeDescription(dir, branch); got != "会话列表答疑" {
 		t.Fatalf("unexpected group name: %q", got)
 	}
-	pane := tmux("display-message", "-p", "-t", "work:"+filepath.Base(dir)+"-grok", "#{pane_id}")
-	if pane == original || tmux("display-message", "-p", "-t", pane, "#{pane_current_path}") != dir {
+	pane := runTmux("display-message", "-p", "-t", "work:"+filepath.Base(dir)+"-grok", "#{pane_id}")
+	if pane == original || runTmux("display-message", "-p", "-t", pane, "#{pane_current_path}") != dir {
 		t.Fatalf("new pane %q did not start independently in %s", pane, dir)
 	}
-	if got := tmux("capture-pane", "-p", "-t", pane); !strings.Contains(got, "answer in a separate conversation") {
+	if got := runTmux("capture-pane", "-p", "-t", pane); !strings.Contains(got, "answer in a separate conversation") {
 		t.Fatalf("first prompt missing: %s", got)
 	}
 	debugResult, err := startGroupedSessionWithDebug("s1", "claude", "probe unavailable profile", "", true)
@@ -226,11 +228,11 @@ func TestGroupedSessionStartsInSameCheckoutAndDeletesOnlyItsPane(t *testing.T) {
 	if debugJob.Stage != "done" {
 		t.Fatalf("debug job: %+v", debugJob)
 	}
-	debugPane := tmux("display-message", "-p", "-t", "work:"+filepath.Base(dir)+"-claude", "#{pane_id}")
-	if got := tmux("show-window-options", "-v", "-t", debugPane, "@wezdeck_debug_unavailable"); got != "1" {
+	debugPane := runTmux("display-message", "-p", "-t", "work:"+filepath.Base(dir)+"-claude", "#{pane_id}")
+	if got := runTmux("show-window-options", "-v", "-t", debugPane, "@wezdeck_debug_unavailable"); got != "1" {
 		t.Fatalf("debug override missing from new window: %q", got)
 	}
-	if got := tmux("show-window-options", "-v", "-t", debugPane, "@wezterm_window_agent_profile"); got != "claude" {
+	if got := runTmux("show-window-options", "-v", "-t", debugPane, "@wezterm_window_agent_profile"); got != "claude" {
 		t.Fatalf("debug window lost its agent profile: %q", got)
 	}
 	if _, err := deleteGroupedSession([]byte(`{"id":"s1"}`)); err == nil {
@@ -240,7 +242,7 @@ func TestGroupedSessionStartsInSameCheckoutAndDeletesOnlyItsPane(t *testing.T) {
 	if err != nil || res.(map[string]any)["worktree_outcome"] != "archived" {
 		t.Fatalf("delete: %v, %v", res, err)
 	}
-	if got := tmux("list-panes", "-a", "-F", "#{pane_id}"); !strings.Contains(got, pane) || !strings.Contains(got, debugPane) || len(strings.Fields(got)) != 2 {
+	if got := runTmux("list-panes", "-a", "-F", "#{pane_id}"); !strings.Contains(got, pane) || !strings.Contains(got, debugPane) || len(strings.Fields(got)) != 2 {
 		t.Fatalf("delete affected the sibling pane: %q", got)
 	}
 	if !sessionWasClosed("s1") {
@@ -278,11 +280,11 @@ func TestGroupReclaimPreservesLocalFilesAndKeepsBranch(t *testing.T) {
 	if got := reclaimEmptySessionWorktree(repo, tree); got != "dirty" {
 		t.Fatalf("dirty worktree outcome: %s", got)
 	}
-	if out, err := tmuxCmd(socket, "respawn-pane", "-k", "-t", pane, "-c", tree,
+	if out, err := tmux.Command(socket, "respawn-pane", "-k", "-t", pane, "-c", tree,
 		filepath.Join(dir, "pane-bin", "claude"), "600").CombinedOutput(); err != nil {
 		t.Fatalf("tmux respawn: %v: %s", err, out)
 	}
-	if out, err := tmuxCmd(socket, "split-window", "-d", "-h", "-t", pane, "-c", tree,
+	if out, err := tmux.Command(socket, "split-window", "-d", "-h", "-t", pane, "-c", tree,
 		"bash --noprofile --norc -i").CombinedOutput(); err != nil {
 		t.Fatalf("tmux default shell: %v: %s", err, out)
 	}
@@ -352,11 +354,11 @@ func TestGroupReclaimIgnoresGitignoredArtifacts(t *testing.T) {
 	if got := sessionWorktreeStatus(tree); got != "clean" {
 		t.Fatalf("gitignored files marked worktree %q", got)
 	}
-	if out, err := tmuxCmd(socket, "respawn-pane", "-k", "-t", pane, "-c", tree,
+	if out, err := tmux.Command(socket, "respawn-pane", "-k", "-t", pane, "-c", tree,
 		filepath.Join(dir, "pane-bin", "claude"), "600").CombinedOutput(); err != nil {
 		t.Fatalf("tmux respawn: %v: %s", err, out)
 	}
-	if out, err := tmuxCmd(socket, "split-window", "-d", "-h", "-t", pane, "-c", tree,
+	if out, err := tmux.Command(socket, "split-window", "-d", "-h", "-t", pane, "-c", tree,
 		"bash --noprofile --norc -i").CombinedOutput(); err != nil {
 		t.Fatalf("tmux default shell: %v: %s", err, out)
 	}
@@ -392,11 +394,11 @@ func TestGroupDeleteKeepsSecondaryShellWithChild(t *testing.T) {
 	git("-C", repo, "update-ref", "refs/remotes/origin/main", "HEAD")
 	git("-C", repo, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main")
 	git("-C", repo, "worktree", "add", "-qb", "dev/group", tree)
-	if out, err := tmuxCmd(socket, "respawn-pane", "-k", "-t", pane, "-c", tree,
+	if out, err := tmux.Command(socket, "respawn-pane", "-k", "-t", pane, "-c", tree,
 		filepath.Join(dir, "pane-bin", "claude"), "600").CombinedOutput(); err != nil {
 		t.Fatalf("tmux respawn: %v: %s", err, out)
 	}
-	if out, err := tmuxCmd(socket, "split-window", "-d", "-h", "-t", pane, "-c", tree,
+	if out, err := tmux.Command(socket, "split-window", "-d", "-h", "-t", pane, "-c", tree,
 		"bash -c 'sleep 600 & wait'").CombinedOutput(); err != nil {
 		t.Fatalf("tmux busy shell: %v: %s", err, out)
 	}
@@ -407,7 +409,7 @@ func TestGroupDeleteKeepsSecondaryShellWithChild(t *testing.T) {
 	if _, err := os.Stat(tree); err != nil {
 		t.Fatalf("busy shell worktree removed: %v", err)
 	}
-	if out, err := tmuxCmd(socket, "list-panes", "-a", "-F", "#{pane_current_command}").Output(); err != nil || !strings.Contains(string(out), "bash") {
+	if out, err := tmux.Command(socket, "list-panes", "-a", "-F", "#{pane_current_command}").Output(); err != nil || !strings.Contains(string(out), "bash") {
 		t.Fatalf("busy shell pane removed: %v %s", err, out)
 	}
 }

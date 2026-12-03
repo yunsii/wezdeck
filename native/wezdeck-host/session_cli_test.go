@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 func TestSessionRelayRecordRoundTrip(t *testing.T) {
@@ -56,11 +58,11 @@ func TestSessionCLIRelayAttachesLiveConversation(t *testing.T) {
 	const id = "11111111-2222-4333-8444-555555555555"
 	path := filepath.Join(dir, ".claude", "projects", nonAlnum.ReplaceAllString(repo, "-"), id+".jsonl")
 	writeHistoryFixture(t, path, `{"type":"user","cwd":"`+repo+`","message":{"content":"继续任务"}}`+"\n")
-	if out, err := tmuxCmd(socket, "respawn-pane", "-k", "-t", pane, "-c", repo,
+	if out, err := tmux.Command(socket, "respawn-pane", "-k", "-t", pane, "-c", repo,
 		filepath.Join(dir, "pane-bin", "claude")+" 600").CombinedOutput(); err != nil {
 		t.Fatalf("move agent pane: %v: %s", err, out)
 	}
-	if err := tmuxCmd(socket, "set-option", "-p", "-t", pane, "@wezterm_pane_role", "agent-cli:claude").Run(); err != nil {
+	if err := tmux.Command(socket, "set-option", "-p", "-t", pane, "@wezterm_pane_role", "agent-cli:claude").Run(); err != nil {
 		t.Fatal(err)
 	}
 	doc, _ := json.Marshal(map[string]any{"entries": map[string]any{id: map[string]any{
@@ -108,11 +110,11 @@ func TestSessionCLIRelayResolvesSessionToCurrentChat(t *testing.T) {
 		path := filepath.Join(dir, ".claude", "projects", nonAlnum.ReplaceAllString(repo, "-"), id+".jsonl")
 		writeHistoryFixture(t, path, `{"type":"user","cwd":"`+repo+`","message":{"content":"继续任务"}}`+"\n")
 	}
-	if out, err := tmuxCmd(socket, "respawn-pane", "-k", "-t", pane, "-c", repo,
+	if out, err := tmux.Command(socket, "respawn-pane", "-k", "-t", pane, "-c", repo,
 		filepath.Join(dir, "pane-bin", "claude")+" 600").CombinedOutput(); err != nil {
 		t.Fatalf("move agent pane: %v: %s", err, out)
 	}
-	if err := tmuxCmd(socket, "set-option", "-p", "-t", pane, "@wezterm_pane_role", "agent-cli:claude").Run(); err != nil {
+	if err := tmux.Command(socket, "set-option", "-p", "-t", pane, "@wezterm_pane_role", "agent-cli:claude").Run(); err != nil {
 		t.Fatal(err)
 	}
 	doc, _ := json.Marshal(map[string]any{"entries": map[string]any{current: map[string]any{
@@ -189,11 +191,11 @@ func TestSessionCLIRelayCreatesOneSuccessor(t *testing.T) {
 	go func() {
 		deadline := time.Now().Add(10 * time.Second)
 		for time.Now().Before(deadline) {
-			out, err := tmuxCmd(socket, "list-panes", "-a", "-F", "#{pane_id}").Output()
+			out, err := tmux.Command(socket, "list-panes", "-a", "-F", "#{pane_id}").Output()
 			if err == nil && strings.TrimSpace(string(out)) != "" {
 				pane := strings.TrimSpace(string(out))
 				time.Sleep(time.Second)
-				if err := tmuxCmd(socket, "set-option", "-p", "-t", pane, "@wezterm_agent_session_id", successor).Run(); err != nil {
+				if err := tmux.Command(socket, "set-option", "-p", "-t", pane, "@wezterm_agent_session_id", successor).Run(); err != nil {
 					ready <- err
 					return
 				}
@@ -226,7 +228,7 @@ func TestSessionCLIRelayCreatesOneSuccessor(t *testing.T) {
 	if err != nil || gotSocket != socket || gotPane != pane || target != successor {
 		t.Fatalf("repeat relay created another target: %q %q %q %v", gotSocket, gotPane, target, err)
 	}
-	out, err := tmuxCmd(socket, "list-panes", "-a", "-F", "#{pane_id}").Output()
+	out, err := tmux.Command(socket, "list-panes", "-a", "-F", "#{pane_id}").Output()
 	if err != nil || strings.TrimSpace(string(out)) != pane {
 		t.Fatalf("repeat relay created another pane: %v: %q", err, out)
 	}

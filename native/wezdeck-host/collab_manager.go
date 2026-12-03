@@ -26,6 +26,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 type managerSessionMeta struct {
@@ -62,7 +64,7 @@ func ticketIDForSession(e attentionEntry, cwd string) string {
 		return id
 	}
 	if e.TmuxPane != "" && e.TmuxSession == "wezterm_collab_tickets" {
-		if out, err := tmuxCmd(e.TmuxSocket, "display-message", "-p", "-t", e.TmuxPane, "#{@wezdeck_ticket_id}").Output(); err == nil {
+		if out, err := tmux.Command(e.TmuxSocket, "display-message", "-p", "-t", e.TmuxPane, "#{@wezdeck_ticket_id}").Output(); err == nil {
 			val := strings.TrimSpace(string(out))
 			if collabTicketIDRe.MatchString(val) {
 				return val
@@ -265,7 +267,7 @@ func managerPaneActive(id string, ms *managerSessionMeta) bool {
 	if ms == nil || ms.State != "live" || ms.TmuxPane == "" {
 		return false
 	}
-	out, err := tmuxCmd("", "display-message", "-p", "-t", ms.TmuxPane,
+	out, err := tmux.Command("", "display-message", "-p", "-t", ms.TmuxPane,
 		"#{@wezdeck_ticket_id}\t#{pane_current_command}").Output()
 	if err != nil {
 		return false
@@ -407,19 +409,19 @@ func sendTicketManager(args json.RawMessage) (any, error) {
 	payloadText := managerPasteText(text, a.Attachments)
 
 	bufName := fmt.Sprintf("wd-mgr-%d", time.Now().UnixNano())
-	load := tmuxCmd("", "load-buffer", "-b", bufName, "-")
+	load := tmux.Command("", "load-buffer", "-b", bufName, "-")
 	load.Stdin = strings.NewReader(payloadText)
 	if out, err := load.CombinedOutput(); err != nil {
 		return nil, fmt.Errorf("tmux load-buffer: %s", strings.TrimSpace(string(out)))
 	}
-	defer func() { _ = tmuxCmd("", "delete-buffer", "-b", bufName).Run() }()
+	defer func() { _ = tmux.Command("", "delete-buffer", "-b", bufName).Run() }()
 	if !managerPaneActive(a.ID, ms) {
 		return nil, errors.New("manager agent exited before the message was sent")
 	}
-	if out, err := tmuxCmd("", "paste-buffer", "-p", "-b", bufName, "-t", ms.TmuxPane).CombinedOutput(); err != nil {
+	if out, err := tmux.Command("", "paste-buffer", "-p", "-b", bufName, "-t", ms.TmuxPane).CombinedOutput(); err != nil {
 		return nil, fmt.Errorf("tmux paste-buffer: %s", strings.TrimSpace(string(out)))
 	}
-	if out, err := tmuxCmd("", "send-keys", "-t", ms.TmuxPane, "Enter").CombinedOutput(); err != nil {
+	if out, err := tmux.Command("", "send-keys", "-t", ms.TmuxPane, "Enter").CombinedOutput(); err != nil {
 		return nil, fmt.Errorf("tmux send-keys: %s", strings.TrimSpace(string(out)))
 	}
 

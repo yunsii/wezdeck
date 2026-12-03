@@ -13,6 +13,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 type sessionRelayRecord struct {
@@ -119,7 +121,7 @@ func sessionCLIExistingRelay(id string, record sessionRelayRecord) (string, stri
 	if record.Pane == "" || record.Socket == "" {
 		return "", "", false
 	}
-	out, err := tmuxCmd(record.Socket, "display-message", "-p", "-t", record.Pane,
+	out, err := tmux.Command(record.Socket, "display-message", "-p", "-t", record.Pane,
 		"#{pane_current_path}\t#{@wezdeck_relay_from}").Output()
 	if err != nil {
 		return "", "", false
@@ -134,7 +136,7 @@ func sessionCLIExistingRelay(id string, record sessionRelayRecord) (string, stri
 		return "", "", false
 	}
 	if record.Target != "" {
-		pinned, err := tmuxCmd(record.Socket, "display-message", "-p", "-t", record.Pane, "#{@wezterm_agent_session_id}").Output()
+		pinned, err := tmux.Command(record.Socket, "display-message", "-p", "-t", record.Pane, "#{@wezterm_agent_session_id}").Output()
 		if err != nil || strings.TrimSpace(string(pinned)) != record.Target {
 			return "", "", false
 		}
@@ -165,31 +167,31 @@ func sessionCLIStartRelay(entry catalogEntry) (sessionRelayRecord, error) {
 	argv := []string{"new-session", "-d", "-P", "-F", "#{pane_id}", "-s", "wezdeck_recovered_" + newDiagID(),
 		"-n", name, "-c", entry.Cwd, "-e", "WEZDECK_FORCE_FRESH_SESSION=1", "bash", launcher, entry.Profile}
 	if anchored {
-		out, err := tmuxCmd(socket, "display-message", "-p", "-t", anchor.TmuxPane, "#{session_id}").Output()
+		out, err := tmux.Command(socket, "display-message", "-p", "-t", anchor.TmuxPane, "#{session_id}").Output()
 		if err != nil {
 			return sessionRelayRecord{}, err
 		}
 		argv = []string{"new-window", "-d", "-P", "-F", "#{pane_id}", "-t", strings.TrimSpace(string(out)) + ":",
 			"-n", name, "-c", entry.Cwd, "-e", "WEZDECK_FORCE_FRESH_SESSION=1", "bash", launcher, entry.Profile}
 	}
-	out, err := tmuxCmd(socket, argv...).CombinedOutput()
+	out, err := tmux.Command(socket, argv...).CombinedOutput()
 	if err != nil {
 		return sessionRelayRecord{}, fmt.Errorf("start relay pane: %w: %s", err, strings.TrimSpace(string(out)))
 	}
 	record := sessionRelayRecord{Socket: socket, Pane: strings.TrimSpace(string(out)), Profile: entry.Profile, Cwd: entry.Cwd}
 	if !anchored {
-		session, err := tmuxCmd(socket, "display-message", "-p", "-t", record.Pane, "#{session_name}").Output()
+		session, err := tmux.Command(socket, "display-message", "-p", "-t", record.Pane, "#{session_name}").Output()
 		if err == nil {
-			_ = tmuxCmd(socket, "set-option", "-t", strings.TrimSpace(string(session)), "@wezterm_session_role", "managed").Run()
-			_ = tmuxCmd(socket, "set-option", "-t", strings.TrimSpace(string(session)), "@wezterm_workspace", "work").Run()
+			_ = tmux.Command(socket, "set-option", "-t", strings.TrimSpace(string(session)), "@wezterm_session_role", "managed").Run()
+			_ = tmux.Command(socket, "set-option", "-t", strings.TrimSpace(string(session)), "@wezterm_workspace", "work").Run()
 		}
 	}
-	_ = tmuxCmd(socket, "set-window-option", "-t", record.Pane, "@wezterm_window_root", entry.Worktree).Run()
-	_ = tmuxCmd(socket, "set-window-option", "-t", record.Pane, "@wezterm_window_role", "managed_primary").Run()
-	_ = tmuxCmd(socket, "set-window-option", "-t", record.Pane, "@wezterm_window_primary_pane", record.Pane).Run()
-	_ = tmuxCmd(socket, "set-option", "-p", "-t", record.Pane, "@wezdeck_relay_from", entry.ID).Run()
-	_ = tmuxCmd(socket, "set-option", "-p", "-t", record.Pane, "@wezterm_pane_role", "agent-cli:"+entry.Profile).Run()
-	_ = tmuxCmd(socket, "set-window-option", "-t", record.Pane, "@wezterm_window_agent_profile", entry.Profile).Run()
+	_ = tmux.Command(socket, "set-window-option", "-t", record.Pane, "@wezterm_window_root", entry.Worktree).Run()
+	_ = tmux.Command(socket, "set-window-option", "-t", record.Pane, "@wezterm_window_role", "managed_primary").Run()
+	_ = tmux.Command(socket, "set-window-option", "-t", record.Pane, "@wezterm_window_primary_pane", record.Pane).Run()
+	_ = tmux.Command(socket, "set-option", "-p", "-t", record.Pane, "@wezdeck_relay_from", entry.ID).Run()
+	_ = tmux.Command(socket, "set-option", "-p", "-t", record.Pane, "@wezterm_pane_role", "agent-cli:"+entry.Profile).Run()
+	_ = tmux.Command(socket, "set-window-option", "-t", record.Pane, "@wezterm_window_agent_profile", entry.Profile).Run()
 	return record, nil
 }
 
@@ -281,7 +283,7 @@ func sessionCLIRelay(id string) (string, string, string, error) {
 			if err != nil {
 				return "", "", "", err
 			}
-			_ = tmuxCmd(reopenSocket, "set-option", "-p", "-t", pane, "@wezdeck_relay_from", id).Run()
+			_ = tmux.Command(reopenSocket, "set-option", "-p", "-t", pane, "@wezdeck_relay_from", id).Run()
 			prior.Socket, prior.Pane = reopenSocket, pane
 			doc.Relays[id] = prior
 			if err := writeSessionRelays(doc); err != nil {
@@ -290,7 +292,7 @@ func sessionCLIRelay(id string) (string, string, string, error) {
 			hostlog.Logf("session_cli", "action=relay outcome=reopened id=%s target=%s pane=%s", id, prior.Target, pane)
 			return reopenSocket, pane, prior.Target, nil
 		}
-		if _, err := tmuxCmd(prior.Socket, "display-message", "-p", "-t", prior.Pane, "#{pane_id}").Output(); err == nil {
+		if _, err := tmux.Command(prior.Socket, "display-message", "-p", "-t", prior.Pane, "#{pane_id}").Output(); err == nil {
 			return "", "", "", errors.New("previous relay is incomplete; inspect its pane before retrying")
 		}
 		delete(doc.Relays, id)
@@ -356,14 +358,14 @@ func runSessionCLI(args []string) error {
 		return err
 	}
 	hostlog.Logf("session_cli", "action=relay outcome=ready id=%s target=%s pane=%s ms=%d", args[1], target, pane, time.Since(started).Milliseconds())
-	name, err := tmuxCmd(socket, "display-message", "-p", "-t", pane, "#{session_name}").Output()
+	name, err := tmux.Command(socket, "display-message", "-p", "-t", pane, "#{session_name}").Output()
 	if err != nil {
 		return err
 	}
-	if out, err := tmuxCmd(socket, "select-window", "-t", pane).CombinedOutput(); err != nil {
+	if out, err := tmux.Command(socket, "select-window", "-t", pane).CombinedOutput(); err != nil {
 		return fmt.Errorf("select relay window: %w: %s", err, strings.TrimSpace(string(out)))
 	}
-	_ = tmuxCmd(socket, "select-pane", "-t", pane).Run()
+	_ = tmux.Command(socket, "select-pane", "-t", pane).Run()
 	if os.Getenv("TMUX") == "" && !here {
 		// Like Web `o`: the selected terminal app shows the pane, whatever
 		// terminal ran this command; --here attaches in place instead.
@@ -379,9 +381,9 @@ func runSessionCLI(args []string) error {
 	fmt.Fprintf(os.Stderr, "wezdeck: session %s in %s\n", target, pane)
 	var cmd *exec.Cmd
 	if os.Getenv("TMUX") != "" {
-		cmd = tmuxCmd(socket, "switch-client", "-t", pane)
+		cmd = tmux.Command(socket, "switch-client", "-t", pane)
 	} else {
-		cmd = tmuxCmd(socket, "attach-session", "-t", strings.TrimSpace(string(name)))
+		cmd = tmux.Command(socket, "attach-session", "-t", strings.TrimSpace(string(name)))
 	}
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
 	return cmd.Run()

@@ -13,6 +13,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 type catalogOpenJob struct {
@@ -163,7 +165,7 @@ func openCatalogEntry(entry catalogEntry) (string, error) {
 		"-s", "wezdeck-history-" + newDiagID(), "-n", name, "-c", entry.Cwd,
 		"-e", "WEZDECK_RESUME_SESSION_ID=" + entry.ID, "bash", launcher, entry.Profile}
 	if anchored {
-		out, err := tmuxCmd(socket, "display-message", "-p", "-t", anchor.TmuxPane, "#{session_id}").Output()
+		out, err := tmux.Command(socket, "display-message", "-p", "-t", anchor.TmuxPane, "#{session_id}").Output()
 		if err != nil {
 			return "", fmt.Errorf("session.open: source tmux session disappeared: %w", err)
 		}
@@ -171,7 +173,7 @@ func openCatalogEntry(entry catalogEntry) (string, error) {
 			"-t", strings.TrimSpace(string(out)) + ":", "-n", name, "-c", entry.Cwd,
 			"-e", "WEZDECK_RESUME_SESSION_ID=" + entry.ID, "bash", launcher, entry.Profile}
 	}
-	out, err := tmuxCmd(socket, argv...).CombinedOutput()
+	out, err := tmux.Command(socket, argv...).CombinedOutput()
 	if err != nil {
 		return "", fmt.Errorf("session.open: launch failed: %w: %s", err, strings.TrimSpace(string(out)))
 	}
@@ -179,18 +181,18 @@ func openCatalogEntry(entry catalogEntry) (string, error) {
 	keep := false
 	defer func() {
 		if !keep {
-			_ = tmuxCmd(socket, "kill-window", "-t", pane).Run()
+			_ = tmux.Command(socket, "kill-window", "-t", pane).Run()
 		}
 	}()
-	sessionName, err := tmuxCmd(socket, "display-message", "-p", "-t", pane, "#{session_name}").Output()
+	sessionName, err := tmux.Command(socket, "display-message", "-p", "-t", pane, "#{session_name}").Output()
 	if err != nil {
 		return "", errors.New("session.open: new tmux pane disappeared")
 	}
 	anchor.TmuxSocket, anchor.TmuxSession = socket, strings.TrimSpace(string(sessionName))
 	anchor.TmuxPane, anchor.AgentName = pane, entry.Agent
-	_ = tmuxCmd(socket, "set-option", "-p", "-t", pane, "@wezterm_pane_role", "agent-cli:"+entry.Profile).Run()
-	_ = tmuxCmd(socket, "set-option", "-p", "-t", pane, "@wezterm_agent_profile", entry.Profile).Run()
-	_ = tmuxCmd(socket, "set-window-option", "-t", pane, "@wezterm_window_agent_profile", entry.Profile).Run()
+	_ = tmux.Command(socket, "set-option", "-p", "-t", pane, "@wezterm_pane_role", "agent-cli:"+entry.Profile).Run()
+	_ = tmux.Command(socket, "set-option", "-p", "-t", pane, "@wezterm_agent_profile", entry.Profile).Run()
+	_ = tmux.Command(socket, "set-window-option", "-t", pane, "@wezterm_window_agent_profile", entry.Profile).Run()
 	ready, readyErr := waitSwitchedAgentReady(socket, pane, entry.Profile)
 	_, cwd, cmd, _, profile, alive := paneState(anchor)
 	if readyErr != nil || !alive || !ready.HasAgent || cwd != entry.Cwd ||

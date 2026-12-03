@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 // Match the terminal's own cancellation notices. Compare with a capture
@@ -55,7 +57,7 @@ func interruptSession(e attentionEntry) (any, error) {
 		return reply, nil
 	}
 	capture := func() ([]byte, error) {
-		return tmuxCmd(e.TmuxSocket, "capture-pane", "-p", "-J", "-S", "-120", "-t", e.TmuxPane).Output()
+		return tmux.Command(e.TmuxSocket, "capture-pane", "-p", "-J", "-S", "-120", "-t", e.TmuxPane).Output()
 	}
 	before, err := capture()
 	if err != nil {
@@ -70,7 +72,7 @@ func interruptSession(e attentionEntry) (any, error) {
 	for {
 		screen, err := capture()
 		if err == nil && len(notice.FindAllIndex(screen, -1)) > seen {
-			if out, err := tmuxCmd(e.TmuxSocket, "set-option", "-p", "-t", e.TmuxPane,
+			if out, err := tmux.Command(e.TmuxSocket, "set-option", "-p", "-t", e.TmuxPane,
 				"@wezdeck_interrupted_turn", e.interruptTurn()).CombinedOutput(); err != nil {
 				return nil, fmt.Errorf("record interrupt: %s", strings.TrimSpace(string(out)))
 			}

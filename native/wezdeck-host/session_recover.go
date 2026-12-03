@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 func canRecoverCodex(e attentionEntry, p tmuxPaneSnap) bool {
@@ -48,7 +50,7 @@ func recoverCodexSession(id string) (any, error) {
 		pane.id, strconv.Quote("WEZDECK_RESUME_SESSION_ID="+id),
 		strconv.Quote(filepath.Join(runtime, "primary-pane-wrapper.sh")),
 		strconv.Quote(filepath.Join(runtime, "agent-launcher.sh")))
-	out, err := tmuxCmd(e.TmuxSocket, "if-shell", "-F", "-t", pane.id, condition,
+	out, err := tmux.Command(e.TmuxSocket, "if-shell", "-F", "-t", pane.id, condition,
 		command, "display-message -p recovery_target_changed").CombinedOutput()
 	if err != nil || strings.Contains(string(out), "recovery_target_changed") {
 		hostlog.Logf("session_recover", "id=%s pane=%s outcome=target_unavailable", id, pane.id)

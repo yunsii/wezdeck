@@ -40,6 +40,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 type repoChoice struct {
@@ -479,14 +481,14 @@ func approveNewSessionTrust(args json.RawMessage) (any, error) {
 	j.trusting = true
 	socket, pane, ready := j.socket, j.pane, j.trustCh
 	newJobsMu.Unlock()
-	screen, err := tmuxCmd(socket, "capture-pane", "-p", "-t", pane).Output()
+	screen, err := tmux.Command(socket, "capture-pane", "-p", "-t", pane).Output()
 	kind, keys := detectWorkspaceTrustPrompt(string(screen))
 	if err != nil || kind == "" {
 		setJob(a.Job, func(j *newSessionJob) { j.trusting = false })
 		return nil, errors.New("session.new.trust: the workspace trust prompt is no longer shown")
 	}
 	sendArgs := append([]string{"send-keys", "-t", pane}, keys...)
-	if err := tmuxCmd(socket, sendArgs...).Run(); err != nil {
+	if err := tmux.Command(socket, sendArgs...).Run(); err != nil {
 		setJob(a.Job, func(j *newSessionJob) { j.trusting = false })
 		return nil, errors.New("session.new.trust: the agent pane is no longer available")
 	}
@@ -549,7 +551,7 @@ func waitTrustPromptClear(ctx context.Context, socket, pane string) error {
 		case <-ctx.Done():
 			return errors.New("workspace trust did not finish in time")
 		case <-ticker.C:
-			screen, err := tmuxCmd(socket, "capture-pane", "-p", "-t", pane).Output()
+			screen, err := tmux.Command(socket, "capture-pane", "-p", "-t", pane).Output()
 			if err != nil {
 				return errors.New("the agent pane closed during workspace trust")
 			}
@@ -565,7 +567,7 @@ func waitTrustPromptClear(ctx context.Context, socket, pane string) error {
 // clear the prompt in time, it falls back to waiting_trust for manual Web
 // confirmation instead of pasting the user's message into the dialog.
 func clearWorkspaceTrust(ctx context.Context, id, socket, pane string, allowManualFallback bool) error {
-	screen, err := tmuxCmd(socket, "capture-pane", "-p", "-t", pane).Output()
+	screen, err := tmux.Command(socket, "capture-pane", "-p", "-t", pane).Output()
 	if err != nil {
 		return errors.New("the agent pane closed before trust could be checked")
 	}
@@ -574,7 +576,7 @@ func clearWorkspaceTrust(ctx context.Context, id, socket, pane string, allowManu
 		return nil
 	}
 	sendArgs := append([]string{"send-keys", "-t", pane}, keys...)
-	if err := tmuxCmd(socket, sendArgs...).Run(); err != nil {
+	if err := tmux.Command(socket, sendArgs...).Run(); err != nil {
 		return errors.New("the agent pane closed while confirming workspace trust")
 	}
 	autoCtx, cancel := context.WithTimeout(ctx, 8*time.Second)
@@ -748,7 +750,7 @@ func runNewSession(id, mode, repo, name, description, prompt, agent, reuse strin
 		j.Stage, j.Worktree, j.Branch = "starting", worktreePath, branchName
 	})
 	tel.Stage = "pane"
-	pane, err := tmuxCmd(socket, "display-message", "-p", "-t", result["window_id"], "#{pane_id}").Output()
+	pane, err := tmux.Command(socket, "display-message", "-p", "-t", result["window_id"], "#{pane_id}").Output()
 	if err != nil {
 		fail(fmt.Errorf("the new window is gone: %v", err))
 		return

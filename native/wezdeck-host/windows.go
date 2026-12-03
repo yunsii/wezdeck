@@ -8,6 +8,8 @@ import (
 	"sort"
 	"strings"
 	"unicode"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 type windowPane struct {
@@ -32,7 +34,7 @@ type managedWindow struct {
 func managedWindows() ([]managedWindow, error) {
 	sockets := map[string]bool{}
 	if os.Getenv("WEZDECK_TEST_STACK_DIR") == "" {
-		if out, err := tmuxCmd("", "display-message", "-p", "#{socket_path}").Output(); err == nil {
+		if out, err := tmux.Command("", "display-message", "-p", "#{socket_path}").Output(); err == nil {
 			sockets[strings.TrimSpace(string(out))] = true
 		}
 	}
@@ -50,12 +52,12 @@ func managedWindows() ([]managedWindow, error) {
 		if socket == "" {
 			continue
 		}
-		out, err := tmuxCmd(socket, "list-windows", "-a", "-F",
+		out, err := tmux.Command(socket, "list-windows", "-a", "-F",
 			"#{session_name}\t#{@wezterm_session_role}\t#{window_id}\t#{window_name}\t#{window_active}\t#{@wezterm_window_root}\t#{pane_current_path}").Output()
 		if err != nil {
 			continue
 		}
-		paneOut, err := tmuxCmd(socket, "list-panes", "-a", "-F",
+		paneOut, err := tmux.Command(socket, "list-panes", "-a", "-F",
 			"#{window_id}\t#{pane_id}\t#{pane_current_command}\t#{@wezterm_pane_role}\t#{@wezdeck_web_agent_pane}").Output()
 		if err != nil {
 			continue
@@ -139,20 +141,20 @@ func manageWindow(args json.RawMessage) (any, error) {
 		if shell == "" || !filepath.IsAbs(shell) {
 			shell = "/bin/bash"
 		}
-		out, err := tmuxCmd(target.Socket, "new-window", "-d", "-P", "-F", "#{window_id}", "-t", target.Session+":", "-c", target.Root, shell, "-l").Output()
+		out, err := tmux.Command(target.Socket, "new-window", "-d", "-P", "-F", "#{window_id}", "-t", target.Session+":", "-c", target.Root, shell, "-l").Output()
 		if err != nil {
 			return nil, err
 		}
 		id := strings.TrimSpace(string(out))
-		_ = tmuxCmd(target.Socket, "set-window-option", "-t", id, "@wezterm_window_root", target.Root).Run()
-		_ = tmuxCmd(target.Socket, "set-window-option", "-t", id, "@wezterm_window_role", "shell").Run()
+		_ = tmux.Command(target.Socket, "set-window-option", "-t", id, "@wezterm_window_root", target.Root).Run()
+		_ = tmux.Command(target.Socket, "set-window-option", "-t", id, "@wezterm_window_role", "shell").Run()
 		return map[string]any{"window": id}, nil
 	case "rename":
 		name := strings.TrimSpace(request.Name)
 		if len([]rune(name)) == 0 || len([]rune(name)) > 60 || strings.IndexFunc(name, unicode.IsControl) >= 0 {
 			return nil, errors.New("invalid window name")
 		}
-		if err := tmuxCmd(target.Socket, "rename-window", "-t", target.ID, name).Run(); err != nil {
+		if err := tmux.Command(target.Socket, "rename-window", "-t", target.ID, name).Run(); err != nil {
 			return nil, err
 		}
 		return map[string]any{"window": target.ID}, nil
@@ -165,7 +167,7 @@ func manageWindow(args json.RawMessage) (any, error) {
 				return nil, errors.New("window has an Agent or running command; close its session first")
 			}
 		}
-		if err := tmuxCmd(target.Socket, "kill-window", "-t", target.ID).Run(); err != nil {
+		if err := tmux.Command(target.Socket, "kill-window", "-t", target.ID).Run(); err != nil {
 			return nil, err
 		}
 		return map[string]any{"closed": true}, nil

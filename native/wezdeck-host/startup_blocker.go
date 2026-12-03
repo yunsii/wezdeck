@@ -13,6 +13,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 var errStartupBlocked = errors.New("the agent is waiting at its Bypass Permissions confirmation; answer it at the terminal")
@@ -29,7 +31,7 @@ func detectStartupBlocker(screen string) string {
 
 // paneStartupBlocker reads the pane's screen; "" when it cannot be read.
 func paneStartupBlocker(socket, pane string) string {
-	screen, err := tmuxCmd(socket, "capture-pane", "-p", "-t", pane).Output()
+	screen, err := tmux.Command(socket, "capture-pane", "-p", "-t", pane).Output()
 	if err != nil {
 		return ""
 	}
@@ -53,7 +55,7 @@ var restartSettleWindow = 15 * time.Second
 func waitRestartSettled(socket, pane string, limit time.Duration) error {
 	deadline := time.Now().Add(limit)
 	for {
-		screen, err := tmuxCmd(socket, "capture-pane", "-p", "-t", pane).Output()
+		screen, err := tmux.Command(socket, "capture-pane", "-p", "-t", pane).Output()
 		if err != nil {
 			return errors.New("the agent pane closed after the restart")
 		}
