@@ -79,20 +79,45 @@ function createPersister() {
 }
 
 /**
- * Kept offline: collab reads and the remote session list / conversations,
- * so a session opens with its last messages at once and only the new ones
- * arrive (and stream in) after the refresh.
+ * The persisted tier (docs/web-ux.md §7): what a cold open shows at once and
+ * refreshes behind. Collab reads and every `remote/*` read (the session list
+ * and conversations, so a session opens with its last messages and only the
+ * new ones stream in), plus the host snapshots, settings and reports that
+ * used to start blank. Not listed = memory tier (live log polls such as
+ * `runtime/diagnostics`, transient jobs of other roots).
  */
+const PERSISTED_RUNTIME = new Set([
+  'collab',
+  'snapshot',
+  'clients',
+  'wsl',
+  'browser',
+  'posix',
+])
+const PERSISTED_ROOTS = new Set([
+  'host.resources',
+  'host.warp.status',
+  'host.oppo.status',
+  'habit-report',
+  'habit-schedule',
+  'scheduled-tasks',
+  'push',
+  'terminal-client',
+])
+
+export const persistedKey = (key: ReadonlyArray<unknown>) => {
+  const [root, sub] = key
+  if (root === 'remote') return sub !== 'contact-suggest'
+  if (root === 'runtime') return PERSISTED_RUNTIME.has(String(sub))
+  return PERSISTED_ROOTS.has(String(root))
+}
+
 export const shouldPersist = (query: Query) =>
-  !(
-    query.queryKey[0] === 'remote' && query.queryKey[1] === 'contact-suggest'
-  ) &&
+  persistedKey(query.queryKey) &&
   (query.state.status === 'success' ||
     (query.state.data !== undefined &&
       query.queryKey[0] === 'remote' &&
-      ['sessions', 'session'].includes(String(query.queryKey[1])))) &&
-  ((query.queryKey[0] === 'runtime' && query.queryKey[1] === 'collab') ||
-    query.queryKey[0] === 'remote')
+      ['sessions', 'session'].includes(String(query.queryKey[1]))))
 
 export function QueryProvider({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(

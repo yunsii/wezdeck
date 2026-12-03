@@ -141,8 +141,8 @@ Every read shows the last answer at once and refreshes behind it
 
 | Tier | What | Where |
 |---|---|---|
-| Persisted | lists and details (sessions, tickets), host snapshots (resources, clients, WSL, browser, One Client), settings, agents and quota, habit reports | IndexedDB, as `shouldPersist` does for `remote/*` today |
-| Memory | search results, job polls, suggestions | TanStack cache only |
+| Persisted | lists and details (sessions, tickets), host snapshots (resources, clients, WSL, browser, One Client), settings, agents and quota, habit reports | IndexedDB; the allowlist is `persistedKey` (`lib/query-provider.tsx`) |
+| Memory | live log polls (`runtime/diagnostics`), suggestions, disk candidates | TanStack cache only |
 | None | one-shot or secret answers (pairing, tokens) | never cached |
 
 While a cached page refreshes, a thin progress line runs along the bottom
@@ -192,7 +192,9 @@ Tokens and rules are [`web-motion.md`](web-motion.md). What moves:
 | P1 | components: `ListHeader` / `SearchField` / `SearchTrigger` / `HeaderIconButton` / `PrimaryAction` (`components/deck/list-header.tsx`), `DetailHeader`, `SettingRow` + `Switch`, `CountBadge`; `Segmented` counts as corner badges; `.list-row[data-selected]` + `--row-selected`; 交互调试 › 界面规范 › 界面规范组件 | done 2026-12-03 |
 | P2 | pages: 会话 list (filter on top, solid rows), 工单 list, 主机 › 快捷控制 (One Client `Switch`, `warpReason`), ticket detail cards flat, 我的 / 主机 / 诊断 / 智能体 / 交互调试 lists solid. `.row-selected` remains only on the public landing / 架构解析 pages | done 2026-12-03 |
 | P2.1 | background levels (§1): session and ticket headers on one `DetailTitle` row; header, list heads, composer and tab bar flat surface (glass only on toasts); composer field filled | done 2026-12-03 |
-| P3 | cache tiers and skeletons; `Loading…` ratchet | |
+| P3a | cache tiers: `persistedKey` (`lib/query-provider.tsx`) adds host snapshots (`runtime/*` but `diagnostics`), `host.*` status, habit report and schedule, scheduled tasks, push status and terminal client to the persisted tier; `persist-tiers.unit.test.ts` pins the list | done 2026-12-03 |
+| P3b | skeletons replace page-level `Loading…`; ratchet | |
+| P3c | refresh line and failed-refresh age in the header (§7) | |
 | P4 | motion pass, checked with `web-frame-probe.sh` | |
 
 Each step lands and releases on its own.
