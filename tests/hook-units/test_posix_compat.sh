@@ -80,6 +80,11 @@ for root in /proc "$tmp/no-proc"; do
   check "new_uuid ($label)" bash -c "[[ \"\$(WEZDECK_PROC_ROOT='$root'; . '$repo_root/scripts/runtime/posix-compat-lib.sh'; new_uuid)\" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\$ ]]"
 done
 kill "$kid" 2>/dev/null; wait "$kid" 2>/dev/null
+touch -t 202001020304 "$tmp/old.jsonl"
+touch "$tmp/new.jsonl"
+check "file_stat %Y" bash -c ". '$repo_root/scripts/runtime/posix-compat-lib.sh'; [[ \"\$(file_stat %Y '$tmp/old.jsonl')\" == \"\$(perl -e 'print +(stat shift)[9]' '$tmp/old.jsonl')\" ]]"
+check "file_stat %s" bash -c ". '$repo_root/scripts/runtime/posix-compat-lib.sh'; printf abc >'$tmp/three'; [[ \"\$(file_stat %s '$tmp/three')\" == 3 ]]"
+check "find_by_mtime lists newest first after sort" bash -c ". '$repo_root/scripts/runtime/posix-compat-lib.sh'; [[ \"\$(find_by_mtime '$tmp' '*.jsonl' | sort -nr | head -1 | cut -d' ' -f2-)\" == '$tmp/new.jsonl' ]]"
 check "date without %N passes through" test "$(sed -n 3p <<<"$forced")" = "$(command date -u +%Y)"
 
 before="$PATH"

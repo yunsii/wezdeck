@@ -236,7 +236,7 @@ access_ledger_visit_ts_s() {
   fi
 
   if (( best == 0 )) && [[ -d "$path" ]]; then
-    created_s="$(stat -c '%W %Y' "$path" 2>/dev/null || true)"
+    created_s="$(file_stat '%W %Y' "$path")"
     birth_s="${created_s%% *}"
     mtime_s="${created_s##* }"
     if [[ "$birth_s" =~ ^[0-9]+$ ]] && (( birth_s > 0 )); then

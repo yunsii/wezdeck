@@ -73,3 +73,27 @@ new_uuid() {
     uuidgen | tr '[:upper:]' '[:lower:]'
   fi
 }
+
+# file_stat FORMAT PATH: GNU stat -c with the few fields we use translated
+# for BSD stat -f (%Y mtime, %W birth, %s size). Empty on failure.
+file_stat() {
+  local fmt="$1" path="$2" bsd
+  if stat -c '%Y' / >/dev/null 2>&1; then
+    stat -c "$fmt" "$path" 2>/dev/null || true
+    return 0
+  fi
+  bsd="${fmt//%Y/%m}"
+  bsd="${bsd//%W/%B}"
+  bsd="${bsd//%s/%z}"
+  stat -f "$bsd" "$path" 2>/dev/null || true
+}
+
+# find_by_mtime ROOT NAME_GLOB: "<mtime-epoch> <path>" per matching file
+# (GNU find -printf '%T@ %p\n'; BSD: one batched stat per find chunk).
+find_by_mtime() {
+  if find / -maxdepth 0 -printf '' >/dev/null 2>&1; then
+    find "$1" -type f -name "$2" -printf '%T@ %p\n' 2>/dev/null
+  else
+    find "$1" -type f -name "$2" -exec stat -f '%m %N' {} + 2>/dev/null
+  fi
+}

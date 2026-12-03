@@ -421,7 +421,7 @@ agent_session_discover_latest_grok() {
     case "$entry" in
       [0-9a-fA-F]*-*-*-*-*)
         if agent_session_id_usable "$entry"; then
-          mtime_s="$(stat -c %Y "$root/$entry" 2>/dev/null || true)"
+          mtime_s="$(file_stat %Y "$root/$entry")"
           [[ "$mtime_s" =~ ^[0-9]+$ ]] || continue
           if (( now_s - mtime_s <= max_age_s )); then
             printf '%s\n' "$entry"
@@ -439,11 +439,11 @@ agent_session_discover_latest_grok() {
 agent_session_discover_latest_codex() {
   local cwd="${1:-}" prev_sid="${2:-}" root="${CODEX_HOME:-$HOME/.codex}/sessions" path="" sid=""
   [[ -n "$cwd" && -d "$root" ]] || return 0
-  path="$(/usr/bin/find "$root" -type f -name 'rollout-*.jsonl' -printf '%T@ %p\n' 2>/dev/null \
+  path="$(find_by_mtime "$root" 'rollout-*.jsonl' \
     | /usr/bin/sort -nr | /usr/bin/head -n 40 | /usr/bin/cut -d' ' -f2- \
     | while IFS= read -r candidate; do
         [[ -n "$candidate" ]] || continue
-        /usr/bin/jq -e --arg cwd "$cwd" 'select(.type == "session_meta" and (.payload.cwd // "") == $cwd)' "$candidate" >/dev/null 2>&1 && { printf '%s\n' "$candidate"; break; }
+        jq -e --arg cwd "$cwd" 'select(.type == "session_meta" and (.payload.cwd // "") == $cwd)' "$candidate" >/dev/null 2>&1 && { printf '%s\n' "$candidate"; break; }
       done)"
   [[ -n "$path" ]] || return 0
   sid="$(/usr/bin/basename "$path" .jsonl | /usr/bin/sed -n 's/^rollout-[0-9T:-]*-\([0-9a-f-]\{36\}\)$/\1/p')"
