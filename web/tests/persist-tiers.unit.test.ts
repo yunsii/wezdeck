@@ -15,7 +15,6 @@ describe('persisted query tier', () => {
     [['runtime', 'wsl']],
     [['runtime', 'browser']],
     [['runtime', 'posix']],
-    [['host.resources']],
     [['host.resources', 'history']],
     [['host.warp.status', 'remote', 'dev1']],
     [['habit-report', 'week']],
@@ -32,6 +31,8 @@ describe('persisted query tier', () => {
     [['runtime', 'diagnostics', '']],
     [['web-input-metrics', 'week']],
     [['host.disk.candidates']],
+    // the alert strip: an old alert must not slide in from disk
+    [['host.resources']],
     [['session.delete']],
   ])('keeps %j in memory only', (key) => {
     expect(persistedKey(key)).toBe(false)

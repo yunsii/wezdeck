@@ -109,6 +109,10 @@ export const persistedKey = (key: ReadonlyArray<unknown>) => {
   const [root, sub] = key
   if (root === 'remote') return sub !== 'contact-suggest'
   if (root === 'runtime') return PERSISTED_RUNTIME.has(String(sub))
+  // the resources page, not the shell's alert strip (['host.resources']):
+  // a copy from disk slid an old alert in on every cold open, then out
+  // when the refetch landed (2026-12-04)
+  if (root === 'host.resources') return sub === 'history'
   return PERSISTED_ROOTS.has(String(root))
 }
 

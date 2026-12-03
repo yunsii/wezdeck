@@ -171,6 +171,15 @@ function ownProcesses(now: number) {
   }
 }
 
+// The data changed on the host: reload once the persisted copy is past
+// staleTime (2 s, query-provider.tsx) — a younger one is kept until the
+// 30 s poll — and read the page with polls, since it paints that copy
+// first and the refetch on mount lands a moment later (web-ux.md §7)
+async function reloadFresh(page: Page) {
+  await page.waitForTimeout(2_100)
+  await page.reload()
+}
+
 // WezDeck's own process past its line (the local entry's socket leak,
 // 2026-12-03): the banner names it, the resources page marks it; back to
 // ok afterwards
@@ -181,15 +190,15 @@ async function assertOwnProcessAlert(
   const local = processes.items[1]
   processes.level = 'warn'
   Object.assign(local, { fds: 1200, level: 'warn' })
-  await page.reload()
+  await reloadFresh(page)
   const alert = page.getByTestId('global-resource-alert')
   await alert.waitFor()
-  expect(await alert.innerText()).toContain(
-    'WezDeck 本机入口：打开 1200 个文件，占用 44 MiB',
-  )
+  await expect
+    .poll(() => alert.innerText())
+    .toContain('WezDeck 本机入口：打开 1200 个文件，占用 44 MiB')
   const own = page.getByTestId('wezdeck-processes')
-  expect(await own.getAttribute('data-level')).toBe('warn')
-  expect(await own.innerText()).toContain('1200 个文件')
+  await expect.poll(() => own.getAttribute('data-level')).toBe('warn')
+  await expect.poll(() => own.innerText()).toContain('1200 个文件')
   processes.level = 'ok'
   Object.assign(local, { fds: 12, level: 'ok' })
 }
@@ -340,10 +349,10 @@ describe.runIf(stack)('Global host resource alert', () => {
 
       resource.memory.level = 'crit'
       resource.memory.used_pct = 94
-      await page.reload()
+      await reloadFresh(page)
       await alert.waitFor({ timeout: 15_000 })
-      expect(await alert.getAttribute('data-level')).toBe('crit')
-      expect(await alert.innerText()).toContain('WSL 内存')
+      await expect.poll(() => alert.getAttribute('data-level')).toBe('crit')
+      await expect.poll(() => alert.innerText()).toContain('WSL 内存')
       if (shots)
         await page.screenshot({ path: join(shots, 'resource-desktop.png') })
 
@@ -351,6 +360,7 @@ describe.runIf(stack)('Global host resource alert', () => {
       resource.memory.load_level = 'warn'
       resource.memory.loadavg_1 = 12
       await page.setViewportSize({ width: 390, height: 844 })
+      await page.waitForTimeout(2_100) // past staleTime, see reloadFresh
       await page.goto(`${base}/zh/console/collab`)
       await alert.waitFor({ timeout: 15_000 })
       // measured at rest: the strip slides open (global-banner.tsx)
@@ -359,7 +369,7 @@ describe.runIf(stack)('Global host resource alert', () => {
         .waitFor()
       if (shots)
         await page.screenshot({ path: join(shots, 'resource-mobile.png') })
-      expect(await alert.innerText()).toContain('WSL CPU 负载')
+      await expect.poll(() => alert.innerText()).toContain('WSL CPU 负载')
       const actionInsets = await alert.getByRole('link').evaluate((link) => {
         const banner = link.closest('[data-testid="global-resource-alert"]')!
         const button = link.getBoundingClientRect()
@@ -414,19 +424,26 @@ describe.runIf(stack)('Global host resource alert', () => {
         .first()
         .getAttribute('style')
       resource.system.warn_avail_gib = 12
-      await page.reload()
+      await reloadFresh(page)
       await page.getByTestId('resource-meter-system-disk').waitFor()
-      const nextThreshold = await page
-        .getByTestId('resource-meter-system-disk')
-        .locator('.relative > span')
-        .first()
-        .getAttribute('style')
-      expect(nextThreshold).not.toBe(previousThreshold)
-      expect(
-        await page
-          .getByTestId('resource-meter-system-disk')
-          .getAttribute('aria-label'),
-      ).toContain('预警 剩余 <12.0 GiB')
+      // a reload paints the persisted copy first (web-ux.md §7 cache
+      // tiers), then the refetch on mount brings the new threshold
+      await expect
+        .poll(() =>
+          page
+            .getByTestId('resource-meter-system-disk')
+            .locator('.relative > span')
+            .first()
+            .getAttribute('style'),
+        )
+        .not.toBe(previousThreshold)
+      await expect
+        .poll(() =>
+          page
+            .getByTestId('resource-meter-system-disk')
+            .getAttribute('aria-label'),
+        )
+        .toContain('预警 剩余 <12.0 GiB')
       await page.setViewportSize({ width: 1280, height: 800 })
       if (shots)
         await page.screenshot({
@@ -457,27 +474,27 @@ describe.runIf(stack)('Global host resource alert', () => {
       resource.memory.level = 'ok'
       resource.memory.load_level = 'ok'
       resource.system.level = 'warn'
-      await page.reload()
+      await reloadFresh(page)
       await alert.waitFor()
-      expect(await alert.getAttribute('data-level')).toBe('warn')
+      await expect.poll(() => alert.getAttribute('data-level')).toBe('warn')
 
       resource.system.level = 'ok'
       resource.memory.level = 'crit'
       resource.memory.used_pct = 50
       resource.memory.swap_used_pct = 95
       resource.memory.pressure_axis = 'swap'
-      await page.reload()
+      await reloadFresh(page)
       await alert.waitFor()
-      expect(await alert.innerText()).toContain('WSL 交换空间')
+      await expect.poll(() => alert.innerText()).toContain('WSL 交换空间')
 
       resource.memory.level = 'ok'
       await assertOwnProcessAlert(page, resource.processes)
 
       resource.sampled_at = now - 14 * 60_000
       resource.memory.sampled_at = now - 91_000
-      await page.reload()
+      await reloadFresh(page)
       await alert.waitFor()
-      expect(await alert.getAttribute('data-level')).toBe('unknown')
+      await expect.poll(() => alert.getAttribute('data-level')).toBe('unknown')
     } finally {
       await context.close()
       await browser.close()

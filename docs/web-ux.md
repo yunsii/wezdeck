@@ -158,7 +158,7 @@ Every read shows the last answer at once and refreshes behind it
 | Tier | What | Where |
 |---|---|---|
 | Persisted | lists and details (sessions, tickets), host snapshots (resources, clients, WSL, browser, One Client), settings, agents and quota, habit reports | IndexedDB; the allowlist is `persistedKey` (`lib/query-provider.tsx`) |
-| Memory | live log polls (`runtime/diagnostics`), suggestions, disk candidates | TanStack cache only |
+| Memory | live log polls (`runtime/diagnostics`), suggestions, disk candidates, the shell's resource alert strip (`['host.resources']`: a copy from disk slid an old alert in on a cold open and out again, 2026-12-04) | TanStack cache only |
 | None | one-shot or secret answers (pairing, tokens) | never cached |
 
 While a cached page refreshes, a thin progress line runs along the bottom
