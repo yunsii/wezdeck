@@ -313,7 +313,16 @@ function ToolGroupView({
         </>
       }
     >
-      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 pt-1">
+      <div
+        className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 pt-1"
+        // a call opened while the run is live keeps the run open once it
+        // ends: collapsing took the reader's open output away under their
+        // finger, and the held row (unmounted) dragged the thread up ~2000 px
+        // (phone, 2026-12-04)
+        onClickCapture={() => {
+          if (live) setOpened(true)
+        }}
+      >
         {earlier ? (
           <p className="px-1 text-meta text-brand-label">
             {t`${earlier} earlier calls`}

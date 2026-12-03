@@ -403,7 +403,7 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   room the panel gives up, so the thread is never pulled down to a shorter
   end, and "the bottom" means the real end, not that borrowed room, which
   goes once off screen; a run scrolled past closes onto its row at the top).
-  Each toggle traces `panel-toggle` (row drift, scrollTop) — headless touch
+  Each toggle traces `panel-toggle` (row drift, scrollTop, `lost`: the row unmounted, the hold stops — its box read 0 and dragged the thread up) — headless touch
   emulation moved the row 24 px on close where mouse and scripted clicks
   moved it 0, so the phone's numbers decide); only thread toggles count (交互调试 › 子 agent 面板); growth is watched on the scroller's children; a close keeps at most half a screen of lent room and stays pinned (no 回到最新), more glides away with the row on screen, and growth fills that room first (`fitSpacer`, 交互调试 › 展开收起工具调用, `chat-toggle.cdp`))
   (tables and code scroll in their own box); messages run full width and
@@ -417,7 +417,7 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   showing its last 3 calls ("N earlier calls" above)
   with a breathing light on the call in flight (host `pending`: sent, no
   result yet) and a check on finished ones, and collapses once the run is
-  over (a tap still opens it in full); initial `full` window extends back past the 60-message tail when needed so a tool-heavy turn never hides the latest user message (up to +400 messages; `trimForDisk` keeps the same invariant, and stale caches without a user prompt backfill automatically); scrolling up near the top automatically preloads earlier messages while anchoring the visible `[data-msg]` right before merge (stopping at compaction boundaries and on error, traced as `chat-preload`), with "N messages, showing M" and manual `加载更早` kept as fallback; a message sent from the web console shows at once at the end of the
+  over (a tap still opens it in full; a call the reader opened while it was live keeps it open — collapsing unmounted that call under their finger, 2026-12-04, `chat-toggle.cdp`); initial `full` window extends back past the 60-message tail when needed so a tool-heavy turn never hides the latest user message (up to +400 messages; `trimForDisk` keeps the same invariant, and stale caches without a user prompt backfill automatically); scrolling up near the top automatically preloads earlier messages while anchoring the visible `[data-msg]` right before merge (stopping at compaction boundaries and on error, traced as `chat-preload`), with "N messages, showing M" and manual `加载更早` kept as fallback; a message sent from the web console shows at once at the end of the
   thread as the user bubble faded (like Claude Code's queued input) and
   becomes a normal user bubble only when the transcript shows it — in
   place, solidifying from the faded opacity (`chat-settle`), never a

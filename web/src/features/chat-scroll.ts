@@ -108,6 +108,9 @@ function holdRow(
   const top = trigger.getBoundingClientRect().top
   const until = performance.now() + TOGGLE_HOLD_MS
   const keep = () => {
+    // unmounted under the hold (its panel closed): its box reads 0, and
+    // "keeping" it scrolled the thread up by the row's offset every frame
+    if (!trigger.isConnected) return
     const drift = trigger.getBoundingClientRect().top - top
     if (Math.abs(drift) >= 0.5) {
       const short = el.scrollTop + drift - (el.scrollHeight - el.clientHeight)
@@ -179,6 +182,7 @@ function panelToggled(
       drift: Math.round(trigger.getBoundingClientRect().top) - before.row,
       scrollTop: [before.scrollTop, Math.round(el.scrollTop)],
       borrowed: Math.round(borrowed(spacer)),
+      lost: !trigger.isConnected,
     })
   }, TOGGLE_HOLD_MS + 100)
 }

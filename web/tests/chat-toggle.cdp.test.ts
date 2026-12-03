@@ -2,7 +2,7 @@
 // covers: web/src/features/chat-scroll.ts web/src/features/chat-tools.tsx web/src/features/chat-thread.tsx
 // covers: web/src/features/chat-jump-trace.ts
 import { chromium } from '@playwright/test'
-import type { Browser, Page } from '@playwright/test'
+import type { Browser, BrowserContext, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // Opening and closing a call at the bottom of a live thread (交互调试 ›
@@ -172,4 +172,130 @@ describe('Trackpad scroll', () => {
     expect(intents).toEqual([{ via: 'scroll' }])
     await context.close()
   })
+})
+
+// A running session whose newest run is open (live): the reader opens one
+// call's output, then the run's last call returns. The run used to collapse
+// as it stopped being live, unmounting the opened call under the reader's
+// finger; the row hold then read the gone row at 0 and dragged the thread up
+// ~2000 px (phone diag 2026-12-04: panel-toggle drift −494).
+async function mockLiveRun(context: BrowserContext) {
+  const cors = { 'access-control-allow-origin': '*' }
+  const output = Array.from({ length: 30 }, (_, i) => `line ${i}`).join('\n')
+  const filler = Array.from({ length: 12 }, (_, i) => ({
+    role: 'assistant',
+    text: `第 ${i} 条回复，撑出可以滚动的会话高度。`.repeat(4),
+  }))
+  const state = { done: false }
+  const messages = () => [
+    { role: 'user', text: '查一下线上产品清单' },
+    ...filler,
+    {
+      role: 'tool',
+      tool: 'Bash',
+      kind: 'command',
+      text: 'Bash coco-cli products list',
+      result: output,
+    },
+    state.done
+      ? {
+          role: 'tool',
+          tool: 'Bash',
+          kind: 'command',
+          text: 'Bash coco-cli products get',
+          result: 'ok',
+        }
+      : {
+          role: 'tool',
+          tool: 'Bash',
+          kind: 'command',
+          text: 'Bash coco-cli products get',
+          pending: true,
+        },
+  ]
+  await context.route('http://127.0.0.1:35791/**', async (route) => {
+    const url = new URL(route.request().url())
+    const json = (body: unknown) =>
+      route.fulfill({
+        contentType: 'application/json',
+        headers: cors,
+        body: JSON.stringify(body),
+      })
+    if (url.pathname === '/api/v1/health')
+      return json({
+        api_version: '1',
+        instance_id: 'live-run-test',
+        ready: true,
+        uptime_ms: 60_000,
+        capabilities: ['remote.read'],
+        observed_at: new Date().toISOString(),
+      })
+    const row = {
+      id: 'live-run',
+      agent: 'claude',
+      status: 'running',
+      title: '运行中展开工具',
+      cwd: '/tmp/repo',
+      repo_root: '/tmp/repo',
+      ts: Date.now(),
+    }
+    if (url.pathname === '/api/v1/remote/sessions')
+      return json({ sessions: [row] })
+    if (url.pathname === '/api/v1/remote/session') {
+      const all = messages()
+      return json({
+        ...row,
+        total: all.length,
+        start: 0,
+        span: 'full',
+        messages: all,
+      })
+    }
+    return route.abort()
+  })
+  return state
+}
+
+describe('A call opened in a live run', () => {
+  let browser: Browser
+  beforeAll(async () => {
+    browser = await chromium.launch()
+  })
+  afterAll(async () => {
+    await browser.close()
+  })
+
+  it('stays open, and in place, when the run finishes', async () => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      locale: 'zh-CN',
+      hasTouch: true,
+    })
+    const state = await mockLiveRun(context)
+    const page = await context.newPage()
+    await page.goto(`${base}/zh/console/sessions/live-run`)
+    const call = page.locator('[data-role=tool] button[aria-expanded]', {
+      hasText: 'products list',
+    })
+    await call.waitFor({ timeout: 20_000 })
+    await page.waitForTimeout(800)
+    await call.click()
+    await expect.poll(() => call.getAttribute('aria-expanded')).toBe('true')
+    await page.waitForTimeout(600)
+    const top = () =>
+      call.evaluate((node) => Math.round(node.getBoundingClientRect().top))
+    const before = await top()
+    state.done = true
+    // the run is no longer live once the result is in: its lights go
+    await expect
+      .poll(() => page.locator('[data-role=tool] .led-running').count(), {
+        timeout: 10_000,
+      })
+      .toBe(0)
+    await page.waitForTimeout(800)
+    expect(await call.count(), 'the opened call is still there').toBe(1)
+    expect(await call.getAttribute('aria-expanded')).toBe('true')
+    expect(Math.abs((await top()) - before), 'the row stays').toBeLessThan(4)
+    await context.close()
+  }, 60_000)
 })

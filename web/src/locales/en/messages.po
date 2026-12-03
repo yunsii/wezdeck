@@ -89,7 +89,7 @@ msgstr "{count} tool calls"
 msgid "{days} d ago"
 msgstr "{days} d ago"
 
-#: src/features/chat-tools.tsx:319
+#: src/features/chat-tools.tsx:328
 msgid "{earlier} earlier calls"
 msgstr "{earlier} earlier calls"
 
