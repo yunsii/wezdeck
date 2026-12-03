@@ -2,8 +2,19 @@
 // endpoints and fields go to `impl` (folded on the page). Keep it true to the
 // code — docs/remote-access.md, docs/remote-sessions.md and docs/collab.md
 // are the sources.
-import type { Diagram } from './model'
-import { CLOUD, DEVICE, WINDOWS, WSL } from './lanes'
+import type { Diagram, Lane } from './model'
+import { CLOUD, DEVICE, WINDOWS } from './lanes'
+
+// WSL is split in two columns so links between the wezdeck-host processes
+// and what they read run between columns instead of through cards
+const HOST: Lane = {
+  key: 'wsl',
+  label: { zh: 'WSL · wezdeck-host', en: 'WSL · wezdeck-host' },
+}
+const WORK: Lane = {
+  key: 'work',
+  label: { zh: 'WSL · 会话与工单', en: 'WSL · sessions and tickets' },
+}
 
 export const overview: Diagram = {
   id: 'overview',
@@ -12,12 +23,12 @@ export const overview: Diagram = {
     zh: 'Agent 跑在 WSL 的 tmux 里，需要完整 TUI 时再用所选终端（WezTerm 或 Windows Terminal）接入。网页端在别的设备上打开时经 Cloudflare 找到主机，再尽量直连；在主机上打开时直接问本机入口 wezdeck-host local。',
     en: 'Agents run in tmux inside WSL; the selected terminal (WezTerm or Windows Terminal) attaches when the full TUI is needed. The web console on another device finds the host through Cloudflare, then connects directly when it can; on the host it asks the local entry, wezdeck-host local.',
   },
-  lanes: [DEVICE, CLOUD, WSL, WINDOWS],
+  lanes: [DEVICE, CLOUD, HOST, WORK, WINDOWS],
   cards: [
     {
       id: 'remoteweb',
       lane: 'device',
-      row: 0,
+      row: 1,
       title: { zh: '远程网页端', en: 'Remote web console' },
       sub: {
         zh: '手机、平板或其他电脑上的同一个控制台，经 relay',
@@ -35,7 +46,7 @@ export const overview: Diagram = {
     {
       id: 'localweb',
       lane: 'device',
-      row: 2,
+      row: 3,
       title: { zh: '本机网页端', en: 'Local web console' },
       sub: {
         zh: '同一个控制台，走本机入口',
@@ -71,7 +82,7 @@ export const overview: Diagram = {
     {
       id: 'do',
       lane: 'cloud',
-      row: 1,
+      row: 2,
       title: { zh: 'HostRelay', en: 'HostRelay' },
       sub: {
         zh: '配对校验、信令、兜底中转',
@@ -89,7 +100,7 @@ export const overview: Diagram = {
     {
       id: 'wezterm',
       lane: 'windows',
-      row: 0,
+      row: 1,
       title: { zh: '终端', en: 'Terminal' },
       sub: {
         zh: 'WezTerm 或 Windows Terminal，按需打开',
@@ -107,7 +118,7 @@ export const overview: Diagram = {
     {
       id: 'runtime',
       lane: 'windows',
-      row: 1,
+      row: 3,
       title: { zh: 'WezDeck Runtime', en: 'WezDeck Runtime' },
       sub: {
         zh: '本地服务，只听 127.0.0.1',
@@ -125,7 +136,7 @@ export const overview: Diagram = {
     {
       id: 'slot',
       lane: 'windows',
-      row: 2,
+      row: 4,
       title: { zh: '浏览器槽', en: 'Browser slot' },
       sub: {
         zh: 'Ego 或调试 Chrome，二选一',
@@ -142,8 +153,8 @@ export const overview: Diagram = {
     },
     {
       id: 'tmux',
-      lane: 'wsl',
-      row: 0,
+      lane: 'work',
+      row: 1,
       title: { zh: 'tmux 与 Agent', en: 'tmux and agents' },
       sub: {
         zh: 'Claude / Codex / Grok / Agy，各在自己的窗格',
@@ -179,7 +190,7 @@ export const overview: Diagram = {
     {
       id: 'local',
       lane: 'wsl',
-      row: 2,
+      row: 3,
       title: { zh: '本机入口', en: 'Local entry' },
       sub: {
         zh: 'wezdeck-host local：本机网页端唯一的入口',
@@ -197,7 +208,7 @@ export const overview: Diagram = {
     {
       id: 'bridge',
       lane: 'wsl',
-      row: 6,
+      row: 4,
       title: { zh: 'bridge', en: 'bridge' },
       sub: {
         zh: 'wezdeck-host：Runtime 进 WSL 的通道',
@@ -214,8 +225,8 @@ export const overview: Diagram = {
     },
     {
       id: 'attention',
-      lane: 'wsl',
-      row: 3,
+      lane: 'work',
+      row: 2,
       title: { zh: '会话状态', en: 'Session state' },
       sub: {
         zh: 'attention.json：谁在跑、谁在等你',
@@ -232,8 +243,8 @@ export const overview: Diagram = {
     },
     {
       id: 'cli',
-      lane: 'wsl',
-      row: 5,
+      lane: 'work',
+      row: 0,
       title: { zh: 'WezDeck CLI', en: 'WezDeck CLI' },
       sub: {
         zh: 'wezdeck 命令，wezdeck-host 执行',
@@ -250,8 +261,8 @@ export const overview: Diagram = {
     },
     {
       id: 'tickets',
-      lane: 'wsl',
-      row: 4,
+      lane: 'work',
+      row: 5,
       title: { zh: '工单库', en: 'Ticket store' },
       sub: {
         zh: '跨仓库委托，后台 Agent 执行',

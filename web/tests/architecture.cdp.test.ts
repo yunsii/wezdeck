@@ -4,6 +4,10 @@ import { chromium } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { flows } from '../src/features/architecture/flows'
+import { overview } from '../src/features/architecture/overview'
+import { securityDiagram } from '../src/features/architecture/security'
+
 // 架构解析 (/architecture, features/architecture): public, no pairing. A desk
 // window draws each diagram on a React Flow canvas and a card opens its
 // notes; a phone gets the step lists only and never loads the canvas.
@@ -25,6 +29,59 @@ async function open(page: Page, url: string, ready: string) {
       await page.waitForTimeout(1_000)
     }
   }
+}
+
+/**
+ * Links that run through a card other than their two ends. Walks each drawn
+ * link (React Flow edge e<i> = diagram.links[i]) in 4 px steps. Layout is
+ * rows and lanes by hand (layout.ts); a link that skips a lane or a row
+ * crosses whatever sits there, which the unit tests cannot see because the
+ * route is React Flow's smoothstep.
+ */
+async function crossings(page: Page) {
+  const diagrams = [overview, ...flows, securityDiagram].map((d) => ({
+    id: d.id,
+    links: d.links.map((l) => [l.from, l.to]),
+  }))
+  return page.evaluate((list) => {
+    const out: Array<string> = []
+    for (const diagram of list) {
+      const root = document.querySelector(`#${diagram.id} .react-flow`)
+      if (!root) {
+        out.push(`${diagram.id}: no canvas`)
+        continue
+      }
+      const cards = [
+        ...root.querySelectorAll<HTMLElement>('.react-flow__node-card'),
+      ].map((n) => ({ id: n.dataset.id ?? '', r: n.getBoundingClientRect() }))
+      diagram.links.forEach(([from, to], i) => {
+        const path = root.querySelector<SVGPathElement>(
+          `.react-flow__edge[data-id="e${i}"] .react-flow__edge-path`,
+        )
+        const m = path?.getScreenCTM()
+        if (!path || !m) return out.push(`${diagram.id}: e${i} not drawn`)
+        const hit = new Set<string>()
+        for (let l = 0; l <= path.getTotalLength(); l += 4) {
+          const p = path.getPointAtLength(l)
+          const x = m.a * p.x + m.c * p.y + m.e
+          const y = m.b * p.x + m.d * p.y + m.f
+          for (const c of cards)
+            if (
+              c.id !== from &&
+              c.id !== to &&
+              x > c.r.left + 2 &&
+              x < c.r.right - 2 &&
+              y > c.r.top + 2 &&
+              y < c.r.bottom - 2
+            )
+              hit.add(c.id)
+        }
+        for (const id of hit)
+          out.push(`${diagram.id}: ${from} → ${to} crosses ${id}`)
+      })
+    }
+    return out
+  }, diagrams)
 }
 
 describe('Architecture page', () => {
@@ -63,6 +120,8 @@ describe('Architecture page', () => {
     await step.focus()
     await page.keyboard.press('Enter')
     await expect.poll(() => panel.textContent()).toContain('先显示缓存')
+    // no link runs through a card it does not connect, on any canvas
+    expect(await crossings(page)).toEqual([])
     await context.close()
   })
 

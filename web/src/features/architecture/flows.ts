@@ -74,6 +74,8 @@ export const openSession: Diagram = {
     {
       id: 'answer',
       lane: 'wsl',
+      // one row down: its link to `direct` would cross `signal` otherwise
+      row: 2,
       title: { zh: 'relay 应答', en: 'relay answers' },
       sub: { zh: '打开 DataChannel', en: 'Opens a DataChannel' },
       body: {
