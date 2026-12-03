@@ -6,7 +6,8 @@
 // All three render the same repository sections and rows; a view filters
 // them. Inside a repository the inbox puts 需要你 rows above 已完成 rows,
 // each keeping the list's own (dragged) order, so the only thing that moves
-// a row is its state. A view holds its rows: a handled one stays, dimmed,
+// a row is its state. A view holds its rows: a handled one — or one whose
+// state left the view, like a 进行中 row that finished — stays, dimmed,
 // until the view is re-read (leaving it, re-tapping its tab, re-tapping 会话),
 // so nothing drops out under a finger while you work down the list.
 // Alt+J / Alt+K / Alt+L walk these same rows.
@@ -56,13 +57,23 @@ export function sectionOf(row: Row): QueueSection | undefined {
   return undefined
 }
 
-export type Held = { id: string; section: QueueSection }
+/**
+ * `section` is the row's latest section (the jumps walk it); `seen` every
+ * section it was held in since the read, so a view keeps a row whose state
+ * moved out of it (a 进行中 row that finished stays there, dimmed).
+ */
+export type Held = {
+  id: string
+  section: QueueSection
+  seen: Array<QueueSection>
+}
 
 /**
  * Fold the current rows into the held set: a row entering a section is held
- * in it (a section change re-holds it in the new one); a row in no section
- * stays held where it was (dimmed by the caller). Order lives in the list,
- * not here. Pure — the store below keeps the result.
+ * in it (a section change re-holds it in the new one, remembering the old in
+ * `seen`); a row in no section stays held where it was (dimmed by the
+ * caller). Order lives in the list, not here. Pure — the store below keeps
+ * the result.
  */
 export function foldQueue(held: Array<Held>, rows: Array<Row>): Array<Held> {
   const next = [...held]
@@ -71,9 +82,15 @@ export function foldQueue(held: Array<Held>, rows: Array<Row>): Array<Held> {
     const section = sectionOf(row)
     if (!section) continue
     const index = at.get(row.id)
-    if (index === undefined) next.push({ id: row.id, section })
-    else if (next[index].section !== section)
-      next[index] = { id: row.id, section }
+    if (index === undefined) next.push({ id: row.id, section, seen: [section] })
+    else if (next[index].section !== section) {
+      const { seen } = next[index]
+      next[index] = {
+        id: row.id,
+        section,
+        seen: seen.includes(section) ? seen : [...seen, section],
+      }
+    }
   }
   return next
 }

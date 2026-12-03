@@ -6,6 +6,9 @@ import {
   queueStops,
   sectionOf,
 } from '#/features/session-views'
+import { viewGroups } from '#/features/session-view-groups'
+import type { ChatRepoGroup } from '#/features/session-chats'
+import type { SessionCard } from '#/features/session-card'
 
 type Row = Parameters<typeof sectionOf>[0]
 const row = (id: string, over: Partial<Row>): Row => ({
@@ -77,5 +80,64 @@ describe('foldQueue / queueRows', () => {
     expect(
       queueRows(held, finished, ['problem', 'done']).map((item) => item.row.id),
     ).toEqual(['a', 'b', 'c'])
+  })
+})
+
+describe('viewGroups', () => {
+  const group = (rows: Array<Row>): Array<ChatRepoGroup> => [
+    {
+      key: 'repo',
+      label: 'repo',
+      activity: 0,
+      chats: rows.map((r) => ({
+        key: r.id,
+        title: r.id,
+        purpose: '',
+        editable: false,
+        repoKey: 'repo',
+        repoLabel: 'repo',
+        sessions: [r as SessionCard],
+        focus: r as SessionCard,
+      })) as Array<ChatRepoGroup['chats'][number]>,
+    },
+  ]
+  const shown = (
+    held: ReturnType<typeof foldQueue>,
+    rows: Array<Row>,
+    view: 'inbox' | 'running',
+  ) =>
+    viewGroups(group(rows), held, view).flatMap((repo) =>
+      repo.chats.map((chat) => [chat.key, chat.section, chat.handled]),
+    )
+
+  it('keeps a 进行中 row that finished there, dimmed, until re-read', () => {
+    const before = [running('a', 1), running('b', 2)]
+    let held = foldQueue([], before)
+    const after = [done('a', 3), running('b', 2)]
+    held = foldQueue(held, after)
+    expect(shown(held, after, 'running')).toEqual([
+      ['a', 'running', true],
+      ['b', 'running', false],
+    ])
+    // the jumps still see it as 已完成
+    expect(queueStops(held, after, ['done'])).toEqual(['a'])
+    // re-read (held reset): it is gone from 进行中, in 收件箱
+    const reread = foldQueue([], after)
+    expect(shown(reread, after, 'running')).toEqual([['b', 'running', false]])
+    expect(shown(reread, after, 'inbox')).toEqual([['a', 'done', false]])
+  })
+
+  it('keeps a 已完成 row that started a new turn in 收件箱, dimmed', () => {
+    let held = foldQueue([], [done('a', 1)])
+    const after = [running('a', 2)]
+    held = foldQueue(held, after)
+    expect(shown(held, after, 'inbox')).toEqual([['a', 'done', true]])
+  })
+
+  it('moves a 需要你 row to 已完成 inside 收件箱, live', () => {
+    let held = foldQueue([], [waiting('a', 1)])
+    const after = [done('a', 2)]
+    held = foldQueue(held, after)
+    expect(shown(held, after, 'inbox')).toEqual([['a', 'done', false]])
   })
 })

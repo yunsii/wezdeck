@@ -1,7 +1,9 @@
 // A view (session-views) applied to the painted 会话 list: the same
 // repository sections, only the rows the view holds. Inside a repository the
 // inbox puts 需要你 above 已完成; each keeps the list's (dragged) order. A row
-// whose sessions all left the view since it was read stays, `handled`.
+// whose sessions all left the view since it was read stays, `handled` — also
+// when their state moved to another view's section (进行中 → 已完成): it stays
+// in the section it was held in here until the view is re-read.
 import type { ChatRepoGroup, SessionChat } from './session-chats'
 import { sectionOf, VIEW_SECTIONS } from './session-views'
 import type { Held, SessionView } from './session-views'
@@ -23,7 +25,7 @@ export function viewGroups(
 ): Array<ViewRepoGroup> {
   if (view === 'all') return painted
   const sections = VIEW_SECTIONS[view]
-  const sectionById = new Map(held.map((item) => [item.id, item.section]))
+  const heldById = new Map(held.map((item) => [item.id, item]))
   return painted
     .map((repo) => {
       const chats: Array<ViewChat & { rank: number }> = []
@@ -31,11 +33,22 @@ export function viewGroups(
         let rank = sections.length
         let active = false
         for (const row of chat.sessions) {
-          const section = sectionById.get(row.id)
-          const index = section ? sections.indexOf(section) : -1
-          if (index < 0) continue
+          const item = heldById.get(row.id)
+          if (!item) continue
+          // its latest section when this view has it, else where it was
+          // held here before its state moved out of the view
+          const current = sections.indexOf(item.section)
+          const index =
+            current >= 0
+              ? current
+              : Math.min(
+                  ...item.seen
+                    .map((section) => sections.indexOf(section))
+                    .filter((i) => i >= 0),
+                )
+          if (!Number.isFinite(index)) continue
           rank = Math.min(rank, index)
-          if (sectionOf(row) === section) active = true
+          if (current >= 0 && sectionOf(row) === item.section) active = true
         }
         if (rank < sections.length)
           chats.push({
