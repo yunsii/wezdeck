@@ -7,7 +7,7 @@ import { ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button } from '#/components/ui/button'
-import { Sheet } from '#/components/ui/sheet'
+import { MountOnOpen, Sheet } from '#/components/ui/sheet'
 import { Segmented } from '#/components/deck/segmented'
 import { useLocale } from '#/lib/locale-context'
 import { hostRead, hostWrite } from '#/lib/runtime-client'
@@ -113,15 +113,17 @@ export function useResumeSheet(
     onSend,
     open: () => setOpen(true),
     element: (
-      <ResumeSheet
-        id={id}
-        open={open}
-        onOpenChange={setOpen}
-        onPick={(item) => void onPick(item)}
-        switching={switching}
-        error={error}
-        currentTasks={currentTasks ?? []}
-      />
+      <MountOnOpen open={open}>
+        <ResumeSheet
+          id={id}
+          open={open}
+          onOpenChange={setOpen}
+          onPick={(item) => void onPick(item)}
+          switching={switching}
+          error={error}
+          currentTasks={currentTasks ?? []}
+        />
+      </MountOnOpen>
     ),
   }
 }

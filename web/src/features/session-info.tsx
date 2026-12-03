@@ -14,11 +14,11 @@ import { Button } from '#/components/ui/button'
 import { Disclosure } from '#/components/ui/disclosure'
 import { Field, FieldList } from '#/components/ui/field'
 import { SectionHeading } from '#/components/ui/section-heading'
-import { Sheet } from '#/components/ui/sheet'
+import { MountOnOpen, Sheet } from '#/components/ui/sheet'
 import { copyText } from '#/lib/clipboard'
 import { AgentAvatar } from './agent-avatar'
 import { useUnavailableProfile } from './agent-profiles'
-import type { Detail } from './console-sessions'
+import type { Detail, SessionCard } from './console-sessions'
 import { useSessions } from './console-sessions'
 import { useDeviceState } from './device-state'
 import { RepoLinksSheet, useRepoLinksKey } from './repo-links'
@@ -251,20 +251,78 @@ export function SessionInfo({
   onRename?: (title: string) => void
   renameDisabled?: boolean
 }) {
-  const { t } = useLingui()
-  const { groups: groupLabels, keys, yes, no } = useLabels()
-  const statusText = useStatusText()
   const sessions = useSessions()
   const card = sessions.data?.sessions.find((row) => row.id === data.id)
   const { ask: deleteSession, confirmation } = useDeleteSession()
   const device = useDeviceState()
   const [linksOpen, setLinksOpen] = useState(false)
   const [tagsOpen, setTagsOpen] = useState(false)
-  const cwd = metaValue(data, 'cwd')
   const linksTarget = sessionLinksTarget(data, card)
+  // keys stay live while closed; the rows wait for the first open (push cost)
   useFocusKey(data.focus)
   useRepoLinksKey(Boolean(linksTarget), () => setLinksOpen(true))
   if (typeof document === 'undefined') return null
+  return (
+    <>
+      <MountOnOpen open={open}>
+        <SessionInfoSheet
+          data={data}
+          card={card}
+          open={open}
+          onClose={onClose}
+          onRename={onRename}
+          renameDisabled={renameDisabled}
+          approved={device.state === 'approved'}
+          linksTarget={linksTarget}
+          onOpenLinks={() => setLinksOpen(true)}
+          onManageTags={() => setTagsOpen(true)}
+          onArchive={deleteSession}
+        />
+      </MountOnOpen>
+      {confirmation}
+      <MountOnOpen open={linksOpen}>
+        <RepoLinksSheet
+          open={linksOpen}
+          onOpenChange={setLinksOpen}
+          target={linksTarget}
+        />
+      </MountOnOpen>
+      {card && tagsOpen ? (
+        <SessionTagsEditor row={card} open onOpenChange={setTagsOpen} />
+      ) : null}
+    </>
+  )
+}
+
+function SessionInfoSheet({
+  data,
+  card,
+  open,
+  onClose,
+  onRename,
+  renameDisabled,
+  approved,
+  linksTarget,
+  onOpenLinks,
+  onManageTags,
+  onArchive,
+}: {
+  data: Detail
+  card: SessionCard | undefined
+  open: boolean
+  onClose: () => void
+  onRename?: (title: string) => void
+  renameDisabled?: boolean
+  approved: boolean
+  linksTarget: RepoLinksTarget | null
+  onOpenLinks: () => void
+  onManageTags: () => void
+  onArchive: ReturnType<typeof useDeleteSession>['ask']
+}) {
+  const { t } = useLingui()
+  const { groups: groupLabels, keys, yes, no } = useLabels()
+  const statusText = useStatusText()
+  const cwd = metaValue(data, 'cwd')
 
   const humanStatus = statusText(
     data.status,
@@ -286,194 +344,177 @@ export function SessionInfo({
   })
 
   return (
-    <>
-      <Sheet
-        open={open}
-        onOpenChange={(next) => {
-          if (!next) onClose()
-        }}
-        title={t`Session info`}
-        testId="session-info"
-      >
-        <div className="grid gap-3 px-3 pb-2">
-          <SessionInfoHeader data={data} profile={card?.agent_profile} />
+    <Sheet
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose()
+      }}
+      title={t`Session info`}
+      testId="session-info"
+    >
+      <div className="grid gap-3 px-3 pb-2">
+        <SessionInfoHeader data={data} profile={card?.agent_profile} />
 
-          <div className="flex min-h-9 items-center justify-between gap-2">
-            <SessionTagsInline tags={card?.tags} />
-            {card && device.state === 'approved' ? (
-              <Button
-                type="button"
-                variant="plain"
-                size="none"
-                onClick={() => setTagsOpen(true)}
-                className="shrink-0 rounded-md px-2 py-1 text-meta font-medium text-brand-muted hover:bg-brand-soft"
-              >
-                {t`Manage tags`}
-              </Button>
-            ) : null}
-          </div>
-
-          <SessionInfoQuickActions
-            pane={card?.tmux_pane}
-            data={data}
-            cwd={cwd}
-            linksTarget={linksTarget}
-            onRename={onRename}
-            renameDisabled={renameDisabled}
-            onOpenLinks={() => {
-              onClose()
-              setLinksOpen(true)
-            }}
-          />
-
-          <ClearButton
-            id={data.id}
-            status={data.status}
-            waitingKind={data.waiting_kind}
-          />
-
-          <SessionFollowUp row={card} canEdit={device.state === 'approved'} />
-
-          {overviewRows.length ? (
-            <section className="grid gap-1">
-              <SectionHeading className="bg-brand-deck">
-                {t`Overview`}
-              </SectionHeading>
-              <FieldList>
-                {overviewRows.map((row) => (
-                  <Field
-                    key={row.key}
-                    label={keys[row.key] ?? row.key}
-                    value={row.value}
-                    mono={row.key === 'cwd'}
-                  />
-                ))}
-              </FieldList>
-            </section>
+        <div className="flex min-h-9 items-center justify-between gap-2">
+          <SessionTagsInline tags={card?.tags} />
+          {card && approved ? (
+            <Button
+              type="button"
+              variant="plain"
+              size="none"
+              onClick={onManageTags}
+              className="shrink-0 rounded-md px-2 py-1 text-meta font-medium text-brand-muted hover:bg-brand-soft"
+            >
+              {t`Manage tags`}
+            </Button>
           ) : null}
+        </div>
 
-          <SessionDocumentsSection
-            messages={data.messages}
-            onSelect={onClose}
-          />
+        <SessionInfoQuickActions
+          pane={card?.tmux_pane}
+          data={data}
+          cwd={cwd}
+          linksTarget={linksTarget}
+          onRename={onRename}
+          renameDisabled={renameDisabled}
+          onOpenLinks={() => {
+            onClose()
+            onOpenLinks()
+          }}
+        />
 
-          <SessionTitleHistorySection
-            history={data.title_history}
-            subtitle={data.subtitle}
-            sessionId={data.id}
-            manual={metaValue(data, 'title_source') === 'manual'}
-          />
+        <ClearButton
+          id={data.id}
+          status={data.status}
+          waitingKind={data.waiting_kind}
+        />
 
-          {usageRows.length ? (
-            <section className="grid gap-1">
-              <SectionHeading className="bg-brand-deck">
-                {groupLabels.usage}
-              </SectionHeading>
-              <FieldList>
-                {usageRows.map((row) => (
-                  <Field
-                    key={row.key}
-                    label={keys[row.key] ?? row.key}
-                    value={row.value}
-                    mono
-                  />
-                ))}
-              </FieldList>
-            </section>
-          ) : null}
+        <SessionFollowUp row={card} canEdit={approved} />
 
-          {(card?.tmux_pane || data.read_only) &&
-          device.state === 'approved' ? (
-            <section className="grid gap-2">
-              <div className="divide-y divide-brand-edge overflow-hidden rounded-xl bg-brand-surface">
-                {card?.tmux_pane ? (
-                  <Button
-                    type="button"
-                    variant="plain"
-                    size="none"
-                    onClick={() => {
-                      onClose()
-                      requestNewSession({
-                        repo: card.repo_root || card.cwd,
-                        anchor: card.id,
-                        group:
-                          card.worktree_description ||
-                          worktreeKey(card).split('/').at(-1) ||
-                          card.cwd,
-                      })
-                    }}
-                    className="flex min-h-12 w-full items-center gap-2.5 px-3 text-left text-body font-medium text-brand-text transition-colors hover:bg-brand-soft active:bg-brand-soft"
-                  >
-                    <Plus
-                      size={16}
-                      aria-hidden
-                      className="shrink-0 text-brand-muted"
-                    />
-                    <span className="flex-1">{t`New session in this group`}</span>
-                    <ChevronRight
-                      size={16}
-                      aria-hidden
-                      className="shrink-0 text-brand-label"
-                    />
-                  </Button>
-                ) : null}
+        {overviewRows.length ? (
+          <section className="grid gap-1">
+            <SectionHeading className="bg-brand-deck">
+              {t`Overview`}
+            </SectionHeading>
+            <FieldList>
+              {overviewRows.map((row) => (
+                <Field
+                  key={row.key}
+                  label={keys[row.key] ?? row.key}
+                  value={row.value}
+                  mono={row.key === 'cwd'}
+                />
+              ))}
+            </FieldList>
+          </section>
+        ) : null}
+
+        <SessionDocumentsSection messages={data.messages} onSelect={onClose} />
+
+        <SessionTitleHistorySection
+          history={data.title_history}
+          subtitle={data.subtitle}
+          sessionId={data.id}
+          manual={metaValue(data, 'title_source') === 'manual'}
+        />
+
+        {usageRows.length ? (
+          <section className="grid gap-1">
+            <SectionHeading className="bg-brand-deck">
+              {groupLabels.usage}
+            </SectionHeading>
+            <FieldList>
+              {usageRows.map((row) => (
+                <Field
+                  key={row.key}
+                  label={keys[row.key] ?? row.key}
+                  value={row.value}
+                  mono
+                />
+              ))}
+            </FieldList>
+          </section>
+        ) : null}
+
+        {(card?.tmux_pane || data.read_only) && approved ? (
+          <section className="grid gap-2">
+            <div className="divide-y divide-brand-edge overflow-hidden rounded-xl bg-brand-surface">
+              {card?.tmux_pane ? (
                 <Button
                   type="button"
                   variant="plain"
                   size="none"
                   onClick={() => {
                     onClose()
-                    deleteSession(
-                      card ?? {
-                        id: data.id,
-                        title: data.title || data.name || data.id,
-                        agent: data.agent || 'agent',
-                        readOnly: true,
-                      },
-                      true,
-                    )
+                    requestNewSession({
+                      repo: card.repo_root || card.cwd,
+                      anchor: card.id,
+                      group:
+                        card.worktree_description ||
+                        worktreeKey(card).split('/').at(-1) ||
+                        card.cwd,
+                    })
                   }}
-                  className="flex min-h-12 w-full items-center gap-2.5 px-3 text-left text-body font-medium text-status-error transition-colors hover:bg-brand-error/10 active:bg-brand-error/10"
+                  className="flex min-h-12 w-full items-center gap-2.5 px-3 text-left text-body font-medium text-brand-text transition-colors hover:bg-brand-soft active:bg-brand-soft"
                 >
-                  <Trash2 size={16} aria-hidden className="shrink-0" />
-                  <span className="flex-1">{t`Archive session`}</span>
+                  <Plus
+                    size={16}
+                    aria-hidden
+                    className="shrink-0 text-brand-muted"
+                  />
+                  <span className="flex-1">{t`New session in this group`}</span>
                   <ChevronRight
                     size={16}
                     aria-hidden
-                    className="shrink-0 opacity-60"
+                    className="shrink-0 text-brand-label"
                   />
                 </Button>
-              </div>
-            </section>
-          ) : null}
+              ) : null}
+              <Button
+                type="button"
+                variant="plain"
+                size="none"
+                onClick={() => {
+                  onClose()
+                  onArchive(
+                    card ?? {
+                      id: data.id,
+                      title: data.title || data.name || data.id,
+                      agent: data.agent || 'agent',
+                      readOnly: true,
+                    },
+                    true,
+                  )
+                }}
+                className="flex min-h-12 w-full items-center gap-2.5 px-3 text-left text-body font-medium text-status-error transition-colors hover:bg-brand-error/10 active:bg-brand-error/10"
+              >
+                <Trash2 size={16} aria-hidden className="shrink-0" />
+                <span className="flex-1">{t`Archive session`}</span>
+                <ChevronRight
+                  size={16}
+                  aria-hidden
+                  className="shrink-0 opacity-60"
+                />
+              </Button>
+            </div>
+          </section>
+        ) : null}
 
-          <TechnicalDetailsSection
-            groups={technicalGroups}
-            worktrees={data.worktrees ?? []}
-            groupLabels={groupLabels}
-            keys={keys}
-            humanStatus={humanStatus}
-          />
-        </div>
-      </Sheet>
-      {confirmation}
-      <RepoLinksSheet
-        open={linksOpen}
-        onOpenChange={setLinksOpen}
-        target={linksTarget}
-      />
-      {card && tagsOpen ? (
-        <SessionTagsEditor row={card} open onOpenChange={setTagsOpen} />
-      ) : null}
-    </>
+        <TechnicalDetailsSection
+          groups={technicalGroups}
+          worktrees={data.worktrees ?? []}
+          groupLabels={groupLabels}
+          keys={keys}
+          humanStatus={humanStatus}
+        />
+      </div>
+    </Sheet>
   )
 }
 
 function sessionLinksTarget(
   data: Detail,
-  card:
-    | { repo_root?: string; cwd?: string; repo_label?: string; repo?: string }
-    | undefined,
+  card: SessionCard | undefined,
 ): RepoLinksTarget | null {
   const repoRoot = card?.repo_root || metaValue(data, 'repo_root')
   const cwd = metaValue(data, 'cwd') || card?.cwd || ''

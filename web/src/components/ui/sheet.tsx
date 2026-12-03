@@ -53,8 +53,7 @@ export function Sheet({
   // sheets, and their roots were ~20 ms of the 4x-throttled render that holds
   // the push (2026-12-03). Once opened it stays, so closing still animates
   // (the reason sheets are kept mounted); opening animates by @starting-style.
-  const [opened, setOpened] = useState(open)
-  if (open && !opened) setOpened(true)
+  const opened = useOpenedOnce(open)
   if (!opened) return null
   return (
     <Drawer.Root
@@ -182,4 +181,28 @@ export function Sheet({
       </Drawer.Portal>
     </Drawer.Root>
   )
+}
+
+/** true from the first time `open` is, for good: mount an overlay's body on
+ * its first open and keep it, so closing still animates */
+export function useOpenedOnce(open: boolean) {
+  const [opened, setOpened] = useState(open)
+  if (open && !opened) setOpened(true)
+  return opened || open
+}
+
+/**
+ * Renders `children` only once `open` has been true. For a sheet whose own
+ * component does work while closed (hooks, derived rows): the element is
+ * cheap, its function is not called until then. Not for a component that
+ * must run closed (a keyboard shortcut that opens it).
+ */
+export function MountOnOpen({
+  open,
+  children,
+}: {
+  open: boolean
+  children: React.ReactNode
+}) {
+  return useOpenedOnce(open) ? children : null
 }

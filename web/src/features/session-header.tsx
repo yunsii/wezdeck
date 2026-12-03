@@ -5,6 +5,7 @@
 // meters shows the spend (model, output, cache hit), how fresh the limits
 // are. The header's height is shared
 // as --session-head so the sticky prompt (chat-sticky.tsx) sits under it.
+import { MountOnOpen } from '#/components/ui/sheet'
 import { useLingui } from '@lingui/react/macro'
 import { Info, MoreHorizontal, Ticket } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -371,29 +372,33 @@ export function SessionHeader({
             onRename={onRename}
             renameDisabled={renameDisabled}
           />
-          <RepoTicketsSheet
-            session={id}
-            writable={canWrite}
-            open={ticketsOpen}
-            onOpenChange={setTicketsOpen}
-            onUsePayload={onTicketUse}
-          />
-          <SessionActionsSheet
-            id={id}
-            agent={data.agent}
-            agentProfile={profile}
-            running={
-              data.status === 'running' &&
-              data.running_kind !== 'background' &&
-              !data.interrupt_pending
-            }
-            disabled={!canWrite}
-            open={actionsOpen}
-            onOpenChange={setActionsOpen}
-            onRun={onRun}
-            onNewConversation={onNewConversation}
-            onSwitchConversation={onSwitchConversation}
-          />
+          <MountOnOpen open={ticketsOpen}>
+            <RepoTicketsSheet
+              session={id}
+              writable={canWrite}
+              open={ticketsOpen}
+              onOpenChange={setTicketsOpen}
+              onUsePayload={onTicketUse}
+            />
+          </MountOnOpen>
+          <MountOnOpen open={actionsOpen}>
+            <SessionActionsSheet
+              id={id}
+              agent={data.agent}
+              agentProfile={profile}
+              running={
+                data.status === 'running' &&
+                data.running_kind !== 'background' &&
+                !data.interrupt_pending
+              }
+              disabled={!canWrite}
+              open={actionsOpen}
+              onOpenChange={setActionsOpen}
+              onRun={onRun}
+              onNewConversation={onNewConversation}
+              onSwitchConversation={onSwitchConversation}
+            />
+          </MountOnOpen>
         </>
       ) : null}
     </header>

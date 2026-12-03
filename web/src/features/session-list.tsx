@@ -26,6 +26,7 @@ import { SessionRowMenu } from './session-row-menu'
 import { useIsWide } from '#/lib/use-media'
 import { NOT_PAIRED } from '#/lib/remote-link'
 import { RepoLinksSheet } from './repo-links'
+import { MountOnOpen } from '#/components/ui/sheet'
 import type { RepoLinksTarget } from './repo-links'
 import { RepoSectionHeader } from './repo-section-header'
 import { SessionListSkeleton } from './session-skeleton'
@@ -442,11 +443,13 @@ export function SessionList({
           </div>
         </SessionRowMenu>
       )}
-      <RepoLinksSheet
-        open={linksOpen}
-        onOpenChange={setLinksOpen}
-        target={linksTarget}
-      />
+      <MountOnOpen open={linksOpen}>
+        <RepoLinksSheet
+          open={linksOpen}
+          onOpenChange={setLinksOpen}
+          target={linksTarget}
+        />
+      </MountOnOpen>
     </SessionTagsProvider>
   )
   if (split)

@@ -176,6 +176,13 @@ every `Sheet` mounted a Base UI drawer root while closed, and every list row
 mounted its own context menu root. A `Sheet` now mounts on first open
 (`components/ui/sheet.tsx`), and one `SessionRowMenu` serves the whole list
 (`session-row-menu.tsx`; a row arms it on contextmenu / touchstart).
+Sheet-wrapping components did work while closed too (session info built its
+overview / usage / technical rows on every render; tickets, links, skills,
+resume, actions and the command panel ran their hooks): they now sit in
+`MountOnOpen` (`components/ui/sheet.tsx`), and `SessionInfo` keeps only its
+`o` / `l` keys live until the first open. On device the push still read one
+66–77 ms gap after the row-menu change; this cut the 4x-throttled thread time
+of the push task by ~17 % (median ~340 → ~285 ms, 20 opens each).
 On a 4x-throttled Pixel 7 profile the longest task of a push fell from a
 median ~300 ms to ~220 ms (20 opens each, interleaved A/B on a loaded host;
 noisy, so compare on the device's `nav-frames` `maxGapMs`).

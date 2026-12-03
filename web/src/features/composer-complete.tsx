@@ -2,6 +2,7 @@
 // session-composer.tsx: the hook hands back ready elements and the props the
 // textarea needs. Matching and text edits are skill-complete.ts; the list,
 // chip and sheet are session-skills.tsx.
+import { MountOnOpen } from '#/components/ui/sheet'
 import { useEffect, useState } from 'react'
 
 import { trace } from '#/lib/client-trace'
@@ -245,14 +246,16 @@ export function useSkillCompletion(
     openSkills: () => setSheet(true),
     hasSkills: Boolean(agent),
     sheet: agent ? (
-      <SkillsSheet
-        open={sheet}
-        onOpenChange={setSheet}
-        reply={reply}
-        error={query.error?.message}
-        agent={agent}
-        onPick={draft}
-      />
+      <MountOnOpen open={sheet}>
+        <SkillsSheet
+          open={sheet}
+          onOpenChange={setSheet}
+          reply={reply}
+          error={query.error?.message}
+          agent={agent}
+          onPick={draft}
+        />
+      </MountOnOpen>
     ) : null,
   }
 }

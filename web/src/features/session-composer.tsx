@@ -1,6 +1,7 @@
 // The session composer: wraps the shared MessageComposer primitive with
 // session-specific slash commands, skill completion, diagnostics registration,
 // and the ＋ tools sheet (images, commands, skills, sent history, clear).
+import { MountOnOpen } from '#/components/ui/sheet'
 import { useLingui } from '@lingui/react/macro'
 import { SessionStaleNotice } from './session-detail-notices'
 import { NoticeIcon } from '#/components/ui/notice-icon'
@@ -199,18 +200,20 @@ export function ComposerBox({
   return (
     <>
       {commands ? (
-        <CommandPanel
-          open={commandsOpen}
-          agent={session?.agent}
-          disabled={keysDisabled}
-          onCommand={commands.send}
-          onResume={commands.resume}
-          onDraft={(text) => {
-            composer.setText(text)
-            composer.textareaRef.current?.focus()
-          }}
-          onClose={() => setCommandsOpen(false)}
-        />
+        <MountOnOpen open={commandsOpen}>
+          <CommandPanel
+            open={commandsOpen}
+            agent={session?.agent}
+            disabled={keysDisabled}
+            onCommand={commands.send}
+            onResume={commands.resume}
+            onDraft={(text) => {
+              composer.setText(text)
+              composer.textareaRef.current?.focus()
+            }}
+            onClose={() => setCommandsOpen(false)}
+          />
+        </MountOnOpen>
       ) : null}
       {complete.sheet}
       {composer.deliveryPolicy !== 'immediate' ? (
