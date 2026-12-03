@@ -59,7 +59,7 @@ case "${1:-}" in
     printf '%s\n' "$out"
     ;;
   list-panes) printf '%%5\n' ;;
-  capture-pane) cat "$MOCK_SCREEN" 2>/dev/null ;;
+  capture-pane) cat "$MOCK_SCREEN" 2>/dev/null; : >"$MOCK_SCREEN.seen" ;;
   *) exit 0 ;;
 esac
 TMUX_EOF
@@ -92,9 +92,16 @@ run_case() {
   WEZTERM_ATTENTION_WATCHER_DISABLED=1 "$claude_adapter" waiting >/dev/null 2>&1 \
     <<<"{\"session_id\":\"$sid\",\"hook_event_name\":\"Notification\",\"notification_type\":\"elicitation_dialog\",\"message\":\"Claude needs your input\"}" || true
   printf 'Which version?\n  Enter to select · Esc to cancel\n' > "$MOCK_SCREEN"
+  rm -f "$MOCK_SCREEN.seen"
   "$watcher" "$sid" "42" "$socket" "wezterm_test_x_aaaaaaaaaa" "@1" "%5" "" "key-$sid" &
-  local pid=$!
-  sleep 0.5
+  local pid=$! i
+  # swap the screen only after the watcher has read the prompt once; a fixed
+  # sleep raced its first poll on a cold macOS runner
+  for ((i = 0; i < 100; i++)); do
+    [[ -e "$MOCK_SCREEN.seen" ]] && break
+    sleep 0.1
+  done
+  sleep 0.2
   printf '> \n' > "$MOCK_SCREEN"
   wait "$pid"
 }
