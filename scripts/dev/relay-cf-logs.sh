@@ -117,6 +117,11 @@ for svc in services:
     ]
     if not all_telemetry:
         filters.append({"key": "$metadata.type", "operation": "eq", "type": "string", "value": "cf-worker"})
+    if event_filter:
+        # filter on the server: picking the newest `limit` rows first and
+        # matching here missed every Web Worker event behind its request
+        # rows (csp_violation looked absent for days, 2026-12-03)
+        filters.append({"key": "event", "operation": "eq", "type": "string", "value": event_filter})
     payload = {
         "queryId": f"wezdeck-{svc}-{now_ms}",
         "timeframe": {"from": from_ms, "to": now_ms},
