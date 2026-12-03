@@ -232,7 +232,7 @@ the detail page; a command's leading `cd … &&` is dropped, a path under the se
 a step the prompt stands. The web rolls a changed step in (`session-activity-line.tsx`:
 old and new line stand in one column that moves up a line as a whole, so
 they never overlap or drift apart — two separately animated lines did, read as
-a jolt; transform only, swapped at once under reduced motion); a tool call reads as on the detail page, its name quiet.
+a jolt; transform only, swapped at once under reduced motion); the reel opts out of its row's `AnimatePresence initial={false}` (rows on screen at the list's first render kept it for good and the reel started at its end, so the real list never rolled — only the demo did, 2026-12-03; `session-push.cdp` measures the slide frame by frame); a tool call reads as on the detail page, its name quiet.
 交互调试 › 会话行状态 cycles a sample every 2 s. A first read of a long
 transcript costs tens of ms (9 MB: 66 ms), then it is incremental.
 

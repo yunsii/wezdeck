@@ -2,7 +2,7 @@
 // covers: native/wezdeck-host/session_watch.go web/src/lib/session-push.ts
 // covers: web/src/features/session-detail-read.ts
 // covers: native/wezdeck-host/claude_stream.go web/src/features/chat-stream.ts
-// covers: web/src/features/chat-streaming-reply.ts
+// covers: web/src/features/chat-streaming-reply.ts web/src/features/session-activity-line.tsx
 import { execFileSync } from 'node:child_process'
 import {
   appendFileSync,
@@ -90,6 +90,10 @@ function seed(status: 'idle' | 'running') {
 /** what scripts/claude-hooks/message-stream.sh keeps of one MessageDisplay batch */
 const batch = (index: number, delta: string) =>
   `${JSON.stringify({ session_id: id, hook_event_name: 'MessageDisplay', turn_id: 't', message_id: 'm', index, final: false, delta })}\n`
+
+/** a Bash call in Claude's transcript format */
+const toolLine = (n: number) =>
+  `${JSON.stringify({ type: 'assistant', cwd: tree, timestamp: new Date().toISOString(), message: { role: 'assistant', content: [{ type: 'tool_use', id: `tu${n}`, name: 'Bash', input: { command: `echo ${n}`, description: `第 ${n} 条探针命令` } }] } })}\n`
 
 async function freePort() {
   const server = createServer()
@@ -266,6 +270,56 @@ describe('Session change push', () => {
       await expect
         .poll(() => thread.locator('[data-probe] >> text=第三行收尾').count())
         .toBe(1)
+    } finally {
+      seed('idle')
+      await context.close()
+    }
+  }, 90_000)
+
+  // A running row's second line rolls up to the agent's newest step. Rows on
+  // screen at the list's first render sit in AnimatePresence initial={false}
+  // for good, and the reel mounted inside them used to start at its end: in
+  // the real list it never rolled, only in the demo (2026-12-03).
+  it('a running row rolls its step line in the real list', async () => {
+    const context = await browser.newContext({
+      viewport: { width: 1400, height: 900 },
+      locale: 'zh-CN',
+    })
+    try {
+      seed('running')
+      const page = await context.newPage()
+      await approve(page)
+      await page.goto(`${base}/zh/console/sessions`)
+      const preview = page.locator('[data-testid=chat-preview]').first()
+      await preview.waitFor({ timeout: 20_000 })
+      // the new line's offset in its row, every frame: 20 → 0 when it rolls
+      await page.evaluate(() => {
+        const w = window as unknown as { offsets: Array<number> }
+        w.offsets = []
+        const tick = () => {
+          const box = document.querySelector('[data-testid=chat-preview]')
+          const fresh = box?.querySelector('[data-line=in]')
+          if (box && fresh) {
+            const at = Math.round(
+              fresh.getBoundingClientRect().y - box.getBoundingClientRect().y,
+            )
+            if (w.offsets.at(-1) !== at) w.offsets.push(at)
+          }
+          requestAnimationFrame(tick)
+        }
+        requestAnimationFrame(tick)
+      })
+      appendFileSync(transcript, toolLine(1))
+      await expect
+        .poll(() => preview.textContent(), { timeout: 10_000 })
+        .toContain('第 1 条探针命令')
+      await page.waitForTimeout(600)
+      const offsets = await page.evaluate(
+        () => (window as unknown as { offsets: Array<number> }).offsets,
+      )
+      console.log('activity roll offsets:', offsets.join(' '))
+      // in between: it slid, not jumped
+      expect(offsets.some((at) => at > 2 && at < 18)).toBe(true)
     } finally {
       seed('idle')
       await context.close()

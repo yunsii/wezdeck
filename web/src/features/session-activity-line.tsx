@@ -7,8 +7,14 @@
 // split scroller); under reduced motion it simply swaps. A tool call reads
 // "<tool> <target>" as on the detail page: the name quiet, the target in
 // text colour. The first paint does not animate.
+//
+// The reel sits outside its row's presence: rows on screen when the list
+// first rendered carry `AnimatePresence initial={false}` for good (motion
+// memoises the context without `initial`), and every m.* mounted inside them
+// later starts at its end — the reel never rolled in the real list, only in
+// the demo (2026-12-03).
 import { useState } from 'react'
-import { m } from 'motion/react'
+import { PresenceContext, m } from 'motion/react'
 
 import { DURATION, EASE } from '#/lib/motion'
 import { cn } from '#/lib/utils'
@@ -71,16 +77,18 @@ export function ActivityLine({
       )}
     >
       {reel.from ? (
-        <m.span
-          key={reel.turn}
-          className="block"
-          initial={{ y: 0 }}
-          animate={{ y: '-50%' }}
-          transition={REEL}
-        >
-          {line(reel.from, 'out')}
-          {line(reel.to, 'in')}
-        </m.span>
+        <PresenceContext.Provider value={null}>
+          <m.span
+            key={reel.turn}
+            className="block"
+            initial={{ y: 0 }}
+            animate={{ y: '-50%' }}
+            transition={REEL}
+          >
+            {line(reel.from, 'out')}
+            {line(reel.to, 'in')}
+          </m.span>
+        </PresenceContext.Provider>
       ) : (
         line(reel.to, 'in')
       )}
