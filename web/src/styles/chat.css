@@ -122,6 +122,27 @@
   animation: none;
 }
 
+/* A reply still writing in a growing box (chat-grow.tsx clips it at its
+   eased height): the clip edge keeps the bubble's bottom padding — a strip
+   of the bubble's own background as tall as its py-2.5, the newest line
+   coming out from under it — instead of the text touching the edge. When the
+   box catches up the strip goes and the real padding shows in its place. */
+[data-growing]:has(> div > [data-role='assistant']:last-child .message-agent) {
+  position: relative;
+}
+
+[data-growing]:has(
+    > div > [data-role='assistant']:last-child .message-agent
+  )::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 0.625rem;
+  background: var(--message-agent-bg);
+  pointer-events: none;
+}
+
 /* One thread item (chat-thread.tsx). Off screen the browser skips its style,
    layout and paint (content-visibility), sized by its last rendered height
    (auto) or a guess until then: opening a conversation laid out every
