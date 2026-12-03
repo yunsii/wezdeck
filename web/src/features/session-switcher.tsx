@@ -104,11 +104,7 @@ export function useSessionNav(current: string) {
     },
     [rows, navigate, locale],
   )
-  const jump = (
-    kind: JumpKind,
-    step = 1,
-    opts: { replace?: boolean; via?: 'key' | 'next-bar' } = {},
-  ) => {
+  const jump = (kind: JumpKind, step = 1, opts: { replace?: boolean } = {}) => {
     const id = nextInQueue(kind, current, step)
     if (!id) return id
     // the target is not in the view on screen: show its own (全部 holds all)
@@ -118,14 +114,13 @@ export function useSessionNav(current: string) {
     if (switched) setSessionView(target)
     trace('session-follow', {
       action: 'queue-jump',
-      mode: opts.via ?? 'key',
       kind,
       view,
       switched,
       from: current,
       to: id,
     })
-    go(id, { replace: opts.replace })
+    go(id, opts)
     return id
   }
   const counts = countJumpKinds(allSessions)

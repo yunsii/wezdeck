@@ -3,7 +3,7 @@
 // covers: web/src/features/session-switcher.tsx web/src/features/session-view-tabs.tsx web/src/features/session-views.ts web/src/features/session-view-groups.ts web/src/features/session-list-item.tsx
 // covers: web/src/features/session-header.tsx web/src/features/session-list.tsx
 // covers: web/src/features/session-split.tsx web/src/features/session-order.ts
-// covers: web/src/features/console-jump-keys.ts web/src/features/session-next-stop.tsx web/src/features/session-detail-parts.tsx
+// covers: web/src/features/console-jump-keys.ts
 // covers: native/wezdeck-host/session_visits.go
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
@@ -121,28 +121,9 @@ describe.runIf(attention)('Session keys on the phone', () => {
       '需要你处理',
     )
     await page.keyboard.press('Alt+j')
-    const second = first === 'nav-a' ? 'nav-b' : 'nav-a'
-    await expect.poll(() => page.url().split('/').at(-1)).toBe(second)
-    // 下一个 above the composer: not while this one still needs you; once
-    // it is handled, the next inbox stop, and a tap goes there like Alt+j
-    const next = page.getByTestId('session-next-stop')
-    expect(await next.count()).toBe(0)
-    writeEntries({
-      ...fixture,
-      [second]: { ...fixture[second], status: 'idle', waiting_kind: '' },
-    })
-    try {
-      await next.waitFor({ timeout: 15_000 })
-      // the stop Alt+j would take: down the inbox (需要你, then 已完成)
-      const target = await next.getAttribute('data-next')
-      expect(['nav-a', 'nav-b', 'nav-d']).toContain(target)
-      expect(target).not.toBe(second)
-      expect(await next.innerText()).toMatch(/下一个[\s\S]*\d\/3/)
-      await next.click()
-      await expect.poll(() => page.url().split('/').at(-1)).toBe(target)
-    } finally {
-      writeEntries(fixture)
-    }
+    await expect
+      .poll(() => page.url().split('/').at(-1))
+      .toBe(first === 'nav-a' ? 'nav-b' : 'nav-a')
     // the jumps replaced history: back goes to the list, not nav-c
     await page.goBack()
     await page.waitForURL(/\/console\/sessions(\?[^/]*)?$/)

@@ -9,7 +9,7 @@
 // a row is its state. A view holds its rows: a handled one stays, dimmed,
 // until the view is re-read (leaving it, re-tapping its tab, re-tapping 会话),
 // so nothing drops out under a finger while you work down the list.
-// Alt+J / Alt+K / Alt+L and the detail's 下一个 walk these same rows.
+// Alt+J / Alt+K / Alt+L walk these same rows.
 import { useSyncExternalStore } from 'react'
 
 import { needsYou } from './console-sessions'
