@@ -212,6 +212,12 @@ message." Two rows in the browser ring say who moved it
   follow state the jump found (before arriving), `userAgoMs` the time since the reader's last
   wheel / touch / key, `fromGap` / `travelMs` where it came from and how
   fast.
+- `session-push` — reads the host's change pushes started (`session-push.ts`
+  via `session-detail-read.ts`): one row per 30 s while pushes arrive
+  (`id`, `pushes`, `reads`) and one when the page leaves the session. A
+  session that streamed with no such row got no pushes: the page fell back
+  to its 1 s / 2.5 s poll (check `session_watch.go` is running in the
+  process that answered — relay or local entry).
 - `chat-history-reset` — a poll replaced history the page had already
   loaded (merged `start` moved forward): `span` (`full` = the host sent a
   fresh last window, e.g. the transcript got shorter), `before` / `after`

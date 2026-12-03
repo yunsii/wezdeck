@@ -54,6 +54,7 @@ func runLocal(args []string) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	go watchLocalDiag(ctx, server.Nudge, logger)
+	go sessionWatch.run(ctx, func(string) { server.Nudge("session") })
 	return server.ListenAndServe(ctx)
 }
 

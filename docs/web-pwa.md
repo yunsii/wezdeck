@@ -437,7 +437,7 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   at the bottom stops at the first unseen message with the jump button
   counting the rest (`chat-catchup.ts`, trace `chat-catch-up`), one working line (running light + 运行中… elapsed · tokens) while the agent works, the same shape whether or not a tool call is out, smooth
   follow at the bottom), all off under reduced motion; polling 1 s while the
-  agent works. Keyboard: `interactive-widget=resizes-content` keeps the
+  agent works, at once on a host push (`session-push.ts`). Keyboard: `interactive-widget=resizes-content` keeps the
   composer above it, and a pinned thread follows the shrinking scroller
   (ResizeObserver on the scroller + `visualViewport` resize) so the newest
   message stays in view; composer focus / blur and viewport resizes also

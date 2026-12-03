@@ -13,16 +13,20 @@ import (
 // /events: a page holds this socket open while it is loaded, so 设备授权 ›
 // 本机来源 can mark the tabs that are open now (clients "live"). The server
 // sends only nudges — {"t":"diag"}: a diagnostics request waits, ask now
-// (host-diag.ts) — never data; each query keeps its own refetch interval
+// (host-diag.ts); {"t":"session"}: a session a page reads changed, read it
+// now (session_watch.go) — never data; each query keeps its own refetch interval
 // (console-data.tsx). A ping every 30 s drops a peer that vanished.
 const eventsPing = 30 * time.Second
 
 // nudges: Nudge closes the current channel and leaves a fresh one, so every
-// open socket wakes once per call and sends the latest kind.
+// open socket wakes once per call; each socket then sends every kind nudged
+// since it last sent (a "session" nudge right after a "diag" one must not
+// swallow it — kinds are few, so a map of kind → generation is enough).
 type nudges struct {
-	mu   sync.Mutex
-	kind string
-	wake chan struct{}
+	mu    sync.Mutex
+	gen   uint64
+	kinds map[string]uint64
+	wake  chan struct{}
 }
 
 func (n *nudges) wait() <-chan struct{} {
@@ -34,10 +38,17 @@ func (n *nudges) wait() <-chan struct{} {
 	return n.wake
 }
 
-func (n *nudges) last() string {
+// since: the kinds nudged after generation `seen`, and the generation now.
+func (n *nudges) since(seen uint64) ([]string, uint64) {
 	n.mu.Lock()
 	defer n.mu.Unlock()
-	return n.kind
+	var out []string
+	for kind, gen := range n.kinds {
+		if gen > seen {
+			out = append(out, kind)
+		}
+	}
+	return out, n.gen
 }
 
 // Nudge tells every page open now to act on `kind` (one word, see above).
@@ -45,7 +56,11 @@ func (s *Server) Nudge(kind string) {
 	n := &s.nudges
 	n.mu.Lock()
 	defer n.mu.Unlock()
-	n.kind = kind
+	n.gen++
+	if n.kinds == nil {
+		n.kinds = map[string]uint64{}
+	}
+	n.kinds[kind] = n.gen
 	if n.wake != nil {
 		close(n.wake)
 	}
@@ -68,17 +83,22 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request, client *clientRe
 	ticker := time.NewTicker(eventsPing)
 	defer ticker.Stop()
 	nudged := s.nudges.wait()
+	_, seen := s.nudges.since(0)
 	for {
 		select {
 		case <-nudged:
 			nudged = s.nudges.wait()
-			frame, _ := json.Marshal(map[string]string{"t": s.nudges.last()})
-			write, cancel := context.WithTimeout(ctx, 10*time.Second)
-			err := conn.Write(write, websocket.MessageText, frame)
-			cancel()
-			if err != nil {
-				conn.Close(websocket.StatusGoingAway, "write failed")
-				return
+			var kinds []string
+			kinds, seen = s.nudges.since(seen)
+			for _, kind := range kinds {
+				frame, _ := json.Marshal(map[string]string{"t": kind})
+				write, cancel := context.WithTimeout(ctx, 10*time.Second)
+				err := conn.Write(write, websocket.MessageText, frame)
+				cancel()
+				if err != nil {
+					conn.Close(websocket.StatusGoingAway, "write failed")
+					return
+				}
 			}
 		case <-ctx.Done():
 			conn.Close(websocket.StatusNormalClosure, "")

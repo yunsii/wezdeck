@@ -588,6 +588,10 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 			cwd = recordedCwd
 		}
 	}
+	if !readOnly {
+		// the page reading it hears of a change at once (session_watch.go)
+		sessionWatch.touch(a.ID, path, time.Now())
+	}
 	// ts: the entry's last change, so the page's seen-ack (clear with ts)
 	// clears this state only, not a newer one
 	out := map[string]any{"v": 1, "ok": true, "id": a.ID, "status": e.Status, "ts": e.TS, "waiting_kind": e.WaitingKind, "restart_pending": e.RestartPending,

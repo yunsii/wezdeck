@@ -1,4 +1,5 @@
 import type { UsageReply } from '#/lib/usage-contract'
+import { dispatchSessionChanged } from './session-push'
 import {
   OPEN_ACTIONS,
   isTransientReconnectError,
@@ -307,6 +308,11 @@ class RemoteLink {
       }
       case 'diag.request':
         this.hostRequest?.(frame)
+        return
+      case 'session.changed':
+        dispatchSessionChanged(
+          String((frame.data as { id?: unknown } | undefined)?.id ?? ''),
+        )
         return
       case 'disk.reclaim.progress':
         window.dispatchEvent(

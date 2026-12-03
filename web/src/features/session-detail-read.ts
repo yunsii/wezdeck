@@ -9,6 +9,7 @@ import {
 import { trace } from '#/lib/client-trace'
 import { hostRead } from '#/lib/runtime-client'
 import { mergeReply, pollArgs } from '#/lib/session-cache'
+import { onSessionChanged } from '#/lib/session-push'
 import { traceSessionSync } from '#/lib/session-sync-trace'
 import type { Detail } from './console-sessions'
 import type { SessionsReply } from './session-delete-state'
@@ -60,6 +61,56 @@ export function traceHistoryReset(
   })
 }
 
+/** pushes counted between traces: one summary row a while, not one a push */
+const PUSH_TRACE_MS = 30_000
+
+/**
+ * Read the session at once when the host says it changed (session-push.ts)
+ * instead of on the next poll. One read at a time: a push during a read
+ * reads once more after it, so a change landing mid-read is not lost.
+ * Traced as `session-push` (pushes, reads) at most every 30 s while pushes
+ * arrive, so a dead push path shows as the absence of these rows.
+ */
+function usePushedReads(id: string, refetch: () => Promise<unknown>) {
+  const refetchRef = useRef(refetch)
+  refetchRef.current = refetch
+  useEffect(() => {
+    let running = false
+    let again = false
+    let pushes = 0
+    let reads = 0
+    let since = performance.now()
+    const read = () => {
+      if (running) {
+        again = true
+        return
+      }
+      running = true
+      reads++
+      void refetchRef.current().finally(() => {
+        running = false
+        if (!again) return
+        again = false
+        read()
+      })
+    }
+    const off = onSessionChanged((changed) => {
+      if (changed && changed !== id) return
+      pushes++
+      read()
+      if (performance.now() - since < PUSH_TRACE_MS) return
+      trace('session-push', { id, pushes, reads })
+      pushes = 0
+      reads = 0
+      since = performance.now()
+    })
+    return () => {
+      off()
+      if (pushes) trace('session-push', { id, pushes, reads })
+    }
+  }, [id])
+}
+
 export function useSessionDetail(
   id: string,
   busyOf: (data: Detail) => boolean,
@@ -79,6 +130,7 @@ export function useSessionDetail(
     },
     queryFn: () => readDetail(client, id),
   })
+  usePushedReads(id, detail.refetch)
   useEffect(() => {
     if (!detail.data || !overlay) return
     const listRow = client

@@ -186,6 +186,7 @@ func runRelay() error {
 			cleanupControl = r.serveControl()
 			go startAutoTitler(backgroundCtx)
 			go r.runPushWatcher(backgroundCtx)
+			go sessionWatch.run(backgroundCtx, r.pushSessionChanged)
 			go runAutoReclaimSessionWorktrees(backgroundCtx)
 			go r.runDiskReclaimWatcher(backgroundCtx)
 			go runDeferredWatcher(backgroundCtx.Done())
