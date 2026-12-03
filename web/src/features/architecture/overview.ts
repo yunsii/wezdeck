@@ -12,7 +12,7 @@ export const overview: Diagram = {
     zh: 'Agent 跑在 WSL 的 tmux 里，终端由 WezTerm 承载。网页端在别的设备上打开时经 Cloudflare 找到主机，再尽量直连；在主机上打开时直接问本机入口 wezdeck-host local。',
     en: 'Agents run in tmux inside WSL, hosted by WezTerm on the desktop. The web console on another device finds the host through Cloudflare, then connects directly when it can; on the host it asks the local entry, wezdeck-host local.',
   },
-  lanes: [DEVICE, CLOUD, WINDOWS, WSL],
+  lanes: [DEVICE, CLOUD, WSL, WINDOWS],
   cards: [
     {
       id: 'remoteweb',

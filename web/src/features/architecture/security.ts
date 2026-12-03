@@ -12,7 +12,7 @@ export const securityDiagram: Diagram = {
     zh: '配对令牌只负责连上中转；读和写都要主机批准过的设备：每条连接先用设备密钥签名报到，每次写入再单独签名，撤销设备后读写立即失效。本机的正式控制台只连本机入口 wezdeck-host local，Runtime 只回应这个入口；写入到窗格前还有一组统一的保护。',
     en: 'The pairing token only reaches the relay; reading and writing both need a device the host approved — each connection signs in with the device key, each write is signed again, and a revoke cuts both at once. The production console on the host talks only to the local entry, wezdeck-host local, and the Runtime answers only that entry; every write passes the same guards before it reaches a pane.',
   },
-  lanes: [DEVICE, CLOUD, WINDOWS, WSL],
+  lanes: [DEVICE, CLOUD, WSL, WINDOWS],
   cards: [
     {
       id: 'token',
