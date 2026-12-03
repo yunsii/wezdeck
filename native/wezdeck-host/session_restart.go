@@ -27,6 +27,7 @@ import (
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
@@ -69,14 +70,11 @@ func restartSession(args json.RawMessage) (any, error) {
 	defer cancel()
 	start := time.Now()
 	cmd := exec.CommandContext(ctx, "bash", argv...)
-	cmd.Env = os.Environ()
+	cmd.Env = attention.ScriptEnv(os.Environ())
 	cmd.Env = append(cmd.Env, "WEZDECK_RESTART_SESSION_ID="+a.ID)
 	if e.TmuxSocket != "" {
 		// tmux without -S follows $TMUX: the session's own server
 		cmd.Env = append(cmd.Env, "TMUX="+e.TmuxSocket+",0,0")
-	}
-	if p := os.Getenv("WEZDECK_ATTENTION_FILE"); p != "" {
-		cmd.Env = append(cmd.Env, "WEZDECK_ATTENTION_STATE_PATH="+p, "WEZTERM_ATTENTION_LOCK_FILE="+p+".lock")
 	}
 	out, err := cmd.Output()
 	result := map[string]string{}

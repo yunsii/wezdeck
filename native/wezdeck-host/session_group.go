@@ -418,13 +418,12 @@ func closeAbandonedSession(id string, originalErr error) (any, error) {
 func forgetClosedAttention(entry attention.Entry) {
 	cmd := exec.Command("bash", filepath.Join(wezrepo.Root(), "scripts/runtime/attention-jump.sh"),
 		"--forget", entry.SessionID, "--only-if-ts", strconv.FormatInt(entry.TS, 10))
-	cmd.Env = os.Environ()
-	if path := os.Getenv("WEZDECK_ATTENTION_FILE"); path != "" {
-		cmd.Env = append(cmd.Env, "WEZDECK_ATTENTION_STATE_PATH="+path,
-			"WEZTERM_ATTENTION_LOCK_FILE="+path+".lock")
-	}
-	if out, err := cmd.CombinedOutput(); err != nil {
+	cmd.Env = attention.ScriptEnv(os.Environ())
+	out, err := cmd.CombinedOutput()
+	if err != nil {
 		hostlog.Logf("session_delete", "id=%s outcome=archive_only attention_forget_error=%q", entry.SessionID, strutil.Clip(strings.TrimSpace(string(out)), 160))
+	} else if outcome, detail := forgetOutcome(string(out)); outcome != "removed" {
+		hostlog.Logf("session_delete", "id=%s outcome=archive_only attention_forget=%s %s", entry.SessionID, outcome, detail)
 	}
 }
 

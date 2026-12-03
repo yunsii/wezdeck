@@ -22,8 +22,10 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
@@ -56,14 +58,34 @@ func clearAttention(args json.RawMessage) (any, error) {
 	cmd := exec.CommandContext(ctx, "bash",
 		filepath.Join(wezrepo.Root(), "scripts", "runtime", "attention-jump.sh"),
 		"--forget", a.ID, "--only-if-ts", strconv.FormatInt(e.TS, 10))
-	cmd.Env = os.Environ()
-	// a relay pointed at another attention file (the test stack) clears there,
-	// never in the live state
-	if p := os.Getenv("WEZDECK_ATTENTION_FILE"); p != "" {
-		cmd.Env = append(cmd.Env, "WEZDECK_ATTENTION_STATE_PATH="+p, "WEZTERM_ATTENTION_LOCK_FILE="+p+".lock")
-	}
-	if out, err := cmd.CombinedOutput(); err != nil {
+	// the file this process read (a test stack's fixture, never the live state)
+	cmd.Env = attention.ScriptEnv(os.Environ())
+	out, err := cmd.CombinedOutput()
+	outcome, detail := forgetOutcome(string(out))
+	hostlog.Logf("attention_clear", "id=%s ts=%d outcome=%s %s", a.ID, e.TS, outcome, detail)
+	if err != nil {
 		return nil, fmt.Errorf("clear: %v %s", err, strutil.Clip(string(out), 200))
 	}
-	return map[string]any{"v": 1, "ok": true, "id": a.ID}, nil
+	switch outcome {
+	case "removed":
+		return map[string]any{"v": 1, "ok": true, "id": a.ID}, nil
+	case "skipped":
+		// the script saw another ts than this read: the entry moved on in
+		// between, or the script read another file — the page rolls back
+		return map[string]any{"v": 1, "ok": true, "id": a.ID, "skipped": "changed"}, nil
+	default:
+		return nil, fmt.Errorf("clear: attention entry not removed (%s) %s", outcome, strutil.Clip(string(out), 200))
+	}
+}
+
+// forgetOutcome: the `forget=` line attention-jump.sh --forget prints
+// (removed / skipped / failed; unknown when there is none) and the rest of it.
+func forgetOutcome(out string) (string, string) {
+	for _, line := range strings.Split(out, "\n") {
+		if rest, ok := strings.CutPrefix(strings.TrimSpace(line), "forget="); ok {
+			outcome, detail, _ := strings.Cut(rest, " ")
+			return outcome, detail
+		}
+	}
+	return "unknown", ""
 }

@@ -329,11 +329,18 @@ if (( forget )); then
       current_ts="$(jq -r --arg sid "$explicit_session" \
         '.entries[$sid].ts // empty' <"$state_path" 2>/dev/null || true)"
     fi
+    # Say so on stdout: a skip that answers like a remove is how the web's
+    # "mark read" kept answering ok while reading the wrong file (2026-12-03).
     if [[ "$current_ts" != "$forget_if_ts" ]]; then
+      printf 'forget=skipped current_ts=%s state=%s\n' "${current_ts:-none}" "$state_path"
       exit 0
     fi
   fi
-  attention_state_remove "$explicit_session" 2>/dev/null || true
+  if attention_state_remove "$explicit_session" 2>/dev/null; then
+    printf 'forget=removed\n'
+  else
+    printf 'forget=failed\n'
+  fi
   exit 0
 fi
 

@@ -77,6 +77,20 @@ func File() string {
 	return defaultFile()
 }
 
+// ScriptEnv: env for a child that writes attention.json through the shell lib
+// (attention-state-lib.sh, attention-jump.sh), so it writes the file File()
+// reads. Left alone, the shell finds the file itself through Windows interop,
+// which the systemd host services lack: once its 24 h path cache expired it
+// fell back to the WSL-local file, and every web "mark read" answered ok
+// while the live entry stayed done (2026-12-03). A test fixture also gets its
+// own lock; the live file keeps the WSL lock the hooks share.
+func ScriptEnv(env []string) []string {
+	if p := os.Getenv("WEZDECK_ATTENTION_FILE"); p != "" {
+		return append(env, "WEZDECK_ATTENTION_STATE_PATH="+p, "WEZTERM_ATTENTION_LOCK_FILE="+p+".lock")
+	}
+	return append(env, "WEZDECK_ATTENTION_STATE_PATH="+defaultFile())
+}
+
 const pathCacheTTL = 60 * time.Second
 
 var (

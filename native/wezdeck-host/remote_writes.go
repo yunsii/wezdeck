@@ -245,12 +245,9 @@ func markPendingNewConversation(e attention.Entry) string {
 		attention_state_evict_session "$sock" "$sess" "$pending" "$pane" 2>/dev/null || true
 		attention_mark_cleared "$sock" "$pane" "$pending" "$old_sid" "$sess" 2>/dev/null || true
 	`, "pending-new-conv", resolveScript, stateScript, e.TmuxSocket, e.TmuxSession, e.TmuxPane, pendingID, e.SessionID)
-	cmd.Env = os.Environ()
+	cmd.Env = attention.ScriptEnv(os.Environ())
 	if e.TmuxSocket != "" {
 		cmd.Env = append(cmd.Env, "TMUX="+e.TmuxSocket+",0,0")
-	}
-	if p := os.Getenv("WEZDECK_ATTENTION_FILE"); p != "" {
-		cmd.Env = append(cmd.Env, "WEZDECK_ATTENTION_STATE_PATH="+p, "WEZTERM_ATTENTION_LOCK_FILE="+p+".lock")
 	}
 	if err := cmd.Run(); err != nil {
 		return ""

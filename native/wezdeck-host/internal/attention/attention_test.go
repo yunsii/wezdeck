@@ -67,3 +67,46 @@ func TestRead(t *testing.T) {
 		t.Fatal("session id pattern")
 	}
 }
+
+// ScriptEnv: a shell child writes the file File() reads. In live mode it is
+// the path the host resolved, not the shell's own guess (which fell back to
+// the WSL-local file under systemd, 2026-12-03), and the shared WSL lock stays.
+func TestScriptEnvNamesTheFileTheHostReads(t *testing.T) {
+	t.Setenv("WEZDECK_ATTENTION_FILE", "")
+	pathMu.Lock()
+	origCached, origChecked, origGlob := pathCached, pathChecked, globFunc
+	pathCached, pathChecked = "", time.Time{}
+	live := "/mnt/c/Users/test/AppData/Local/wezterm-runtime/state/agent-attention/attention.json"
+	globFunc = func(string) ([]string, error) { return []string{live}, nil }
+	pathMu.Unlock()
+	defer func() {
+		pathMu.Lock()
+		pathCached, pathChecked, globFunc = origCached, origChecked, origGlob
+		pathMu.Unlock()
+	}()
+
+	env := ScriptEnv([]string{"A=1"})
+	if got := lastEnv(env, "WEZDECK_ATTENTION_STATE_PATH"); got != live || got != File() {
+		t.Fatalf("live state path = %q, want %q", got, live)
+	}
+	if got := lastEnv(env, "WEZTERM_ATTENTION_LOCK_FILE"); got != "" {
+		t.Fatalf("live mode must keep the shared lock, got %q", got)
+	}
+
+	fixture := filepath.Join(t.TempDir(), "attention.json")
+	t.Setenv("WEZDECK_ATTENTION_FILE", fixture)
+	env = ScriptEnv(nil)
+	if lastEnv(env, "WEZDECK_ATTENTION_STATE_PATH") != fixture || lastEnv(env, "WEZTERM_ATTENTION_LOCK_FILE") != fixture+".lock" {
+		t.Fatalf("fixture env = %v", env)
+	}
+}
+
+func lastEnv(env []string, key string) string {
+	got := ""
+	for _, kv := range env {
+		if v, ok := strings.CutPrefix(kv, key+"="); ok {
+			got = v
+		}
+	}
+	return got
+}

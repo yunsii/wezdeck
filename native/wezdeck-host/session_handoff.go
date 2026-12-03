@@ -178,12 +178,9 @@ func runSessionHandoff(id string, e attention.Entry, transcript, fromAgent, toAg
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "bash", argv...)
-	cmd.Env = os.Environ()
+	cmd.Env = attention.ScriptEnv(os.Environ())
 	if e.TmuxSocket != "" {
 		cmd.Env = append(cmd.Env, "TMUX="+e.TmuxSocket+",0,0")
-	}
-	if p := os.Getenv("WEZDECK_ATTENTION_FILE"); p != "" {
-		cmd.Env = append(cmd.Env, "WEZDECK_ATTENTION_STATE_PATH="+p, "WEZTERM_ATTENTION_LOCK_FILE="+p+".lock")
 	}
 	out, err := cmd.Output()
 	result := map[string]string{}
@@ -291,10 +288,7 @@ func markHandoffCleared(e attention.Entry, newID string) {
 	cmd := exec.Command("bash", "-c",
 		`source "$1" && attention_mark_cleared "$2" "$3" "$4"`,
 		"handoff-cleared", script, e.TmuxSocket, e.TmuxPane, newID)
-	cmd.Env = os.Environ()
-	if p := os.Getenv("WEZDECK_ATTENTION_FILE"); p != "" {
-		cmd.Env = append(cmd.Env, "WEZDECK_ATTENTION_STATE_PATH="+p, "WEZTERM_ATTENTION_LOCK_FILE="+p+".lock")
-	}
+	cmd.Env = attention.ScriptEnv(os.Environ())
 	_ = cmd.Run()
 }
 

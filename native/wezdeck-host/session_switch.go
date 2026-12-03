@@ -162,10 +162,7 @@ func archiveSwitchedSource(source attention.Entry, target string) error {
 		attention_mark_cleared "$2" "$6" "$4" "$5" "$3"
 	`, "session-switch", stateScript, source.TmuxSocket, source.TmuxSession,
 		target, source.SessionID, source.TmuxPane)
-	cmd.Env = os.Environ()
-	if path := os.Getenv("WEZDECK_ATTENTION_FILE"); path != "" {
-		cmd.Env = append(cmd.Env, "WEZDECK_ATTENTION_STATE_PATH="+path, "WEZTERM_ATTENTION_LOCK_FILE="+path+".lock")
-	}
+	cmd.Env = attention.ScriptEnv(os.Environ())
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("session.switch: archive source: %w: %s", err, strings.TrimSpace(string(out)))
 	}
@@ -259,10 +256,7 @@ func restoreBlankCodexPane(source attention.Entry, target, cwd, profile, launche
 		attention_mark_cleared "$2" "$5" "$4" "$6" "$3"
 	`, "switch-rollback", stateScript, source.TmuxSocket, source.TmuxSession, source.SessionID,
 		source.TmuxPane, target)
-	state.Env = os.Environ()
-	if path := os.Getenv("WEZDECK_ATTENTION_FILE"); path != "" {
-		state.Env = append(state.Env, "WEZDECK_ATTENTION_STATE_PATH="+path, "WEZTERM_ATTENTION_LOCK_FILE="+path+".lock")
-	}
+	state.Env = attention.ScriptEnv(os.Environ())
 	return state.Run()
 }
 
@@ -272,10 +266,7 @@ func markInPlaceConversationReplaced(source attention.Entry, target string) erro
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "bash", "-c", `source "$1"; attention_mark_cleared "$2" "$3" "$4" "$5" "$6"`,
 		"switch-in-place", stateScript, source.TmuxSocket, source.TmuxPane, target, source.SessionID, source.TmuxSession)
-	cmd.Env = os.Environ()
-	if path := os.Getenv("WEZDECK_ATTENTION_FILE"); path != "" {
-		cmd.Env = append(cmd.Env, "WEZDECK_ATTENTION_STATE_PATH="+path, "WEZTERM_ATTENTION_LOCK_FILE="+path+".lock")
-	}
+	cmd.Env = attention.ScriptEnv(os.Environ())
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("session.switch: record in-place replacement: %w: %s", err, strings.TrimSpace(string(out)))
 	}
@@ -300,10 +291,7 @@ func recordSwitchedConversation(target string, source attention.Entry, pane, pro
 		attention_state_upsert "$2" "" "$3" "$4" "$5" "$6" done resumed "$7" "" "" "$8" "$9"
 	`, "session-switch", stateScript, target, source.TmuxSocket, source.TmuxSession,
 		parts[0], pane, source.GitBranch, profileFamily(profile), parts[1])
-	cmd.Env = os.Environ()
-	if path := os.Getenv("WEZDECK_ATTENTION_FILE"); path != "" {
-		cmd.Env = append(cmd.Env, "WEZDECK_ATTENTION_STATE_PATH="+path, "WEZTERM_ATTENTION_LOCK_FILE="+path+".lock")
-	}
+	cmd.Env = attention.ScriptEnv(os.Environ())
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("session.switch: record resumed session: %w: %s", err, strings.TrimSpace(string(out)))
 	}

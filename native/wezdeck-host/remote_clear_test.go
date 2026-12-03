@@ -49,3 +49,65 @@ func TestClearAttentionSkipsChangedEntry(t *testing.T) {
 		t.Fatalf("attention file changed: %s", after)
 	}
 }
+
+// the real script against the fixture: a matching ts archives the entry
+func TestClearAttentionRemovesThroughScript(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "attention.json")
+	t.Setenv("WEZDECK_ATTENTION_FILE", path)
+	root, _ := filepath.Abs(filepath.Join("..", ".."))
+	t.Setenv("WEZDECK_REPO", root)
+	doc := `{"version":1,"entries":{"s1":{"session_id":"s1","status":"done","ts":200,"tmux_socket":"/x","tmux_session":"a","tmux_pane":"%1"}},"recent":[]}`
+	os.WriteFile(path, []byte(doc), 0o600)
+	got, err := clearAttention([]byte(`{"id":"s1","ts":200,"status":"done"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m := got.(map[string]any); m["skipped"] != nil {
+		t.Fatalf("want removed, got %v", m)
+	}
+	after, _ := os.ReadFile(path)
+	if strings.Contains(string(after), `"s1":{`) {
+		t.Fatalf("entry still live: %s", after)
+	}
+}
+
+// the script reading another ts than the host (another file, or the entry
+// moved on in between) is a skip the page sees, not an ok (2026-12-03)
+func TestClearAttentionReportsScriptSkip(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "attention.json")
+	t.Setenv("WEZDECK_ATTENTION_FILE", path)
+	root := filepath.Join(dir, "repo")
+	scripts := filepath.Join(root, "scripts", "runtime")
+	os.MkdirAll(scripts, 0o700)
+	os.WriteFile(filepath.Join(scripts, "attention-jump.sh"), []byte("echo 'forget=skipped current_ts=none state=/elsewhere'\n"), 0o700)
+	t.Setenv("WEZDECK_REPO", root)
+	doc := `{"entries":{"s1":{"session_id":"s1","status":"done","ts":200,"tmux_socket":"/x","tmux_session":"a","tmux_pane":"%1"}}}`
+	os.WriteFile(path, []byte(doc), 0o600)
+	got, err := clearAttention([]byte(`{"id":"s1","ts":200,"status":"done"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m := got.(map[string]any); m["skipped"] != "changed" {
+		t.Fatalf("want skipped, got %v", m)
+	}
+	// no forget= line at all (an old script): an error, never a silent ok
+	os.WriteFile(filepath.Join(scripts, "attention-jump.sh"), []byte("true\n"), 0o700)
+	if _, err := clearAttention([]byte(`{"id":"s1","ts":200,"status":"done"}`)); err == nil {
+		t.Fatal("want an error when the script reports no outcome")
+	}
+}
+
+func TestForgetOutcome(t *testing.T) {
+	for out, want := range map[string]string{
+		"forget=removed\n": "removed",
+		"noise\nforget=skipped current_ts=none state=/x\n": "skipped",
+		"forget=failed": "failed",
+		"":              "unknown",
+	} {
+		if got, _ := forgetOutcome(out); got != want {
+			t.Fatalf("%q: got %s want %s", out, got, want)
+		}
+	}
+}

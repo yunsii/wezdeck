@@ -325,7 +325,18 @@ badge and counter drop. An entry that moved on meanwhile (the next turn, a
 question) answers `skipped: "changed"` and stays; `waiting` is never
 seen-acked, as at the terminal. One send per `id:ts`; a failed one is retried
 the next time the session is on screen. Signals: `event=write
-action="clear"` in `relay.log`, `session-seen-ack` in the client trace.
+action="clear"` and `event=attention_clear outcome=removed|skipped|failed`
+(with the `state=` file the script read) in `relay.log`, `session-seen-ack`
+in the client trace.
+
+Every shell child that writes attention state (clear, delete, restart,
+handoff, switch) gets `WEZDECK_ATTENTION_STATE_PATH` = the file the host
+reads (`attention.ScriptEnv`). The shell's own lookup goes through Windows
+interop, which the systemd host services lack: once its 24 h path cache
+expired it fell back to the WSL-local file, `--only-if-ts` never matched, and
+every clear answered ok while the entry stayed `done` (2026-12-03). The
+script now prints `forget=removed|skipped|failed`; the host answers a skip
+as `skipped` and a missing outcome as an error, never as ok.
 
 ## Deferred Session Messages
 
