@@ -163,6 +163,9 @@ func buildAutoTitleContext(e attentionEntry, path, agent, currentTitle string, h
 		fmt.Fprintf(&b, "Window: %s\n", e.WindowName)
 	}
 	fmt.Fprintf(&b, "User turns so far: %d\n", substantive)
+	if steps := currentGoalSteps(history, 4); len(steps) > 0 {
+		fmt.Fprintf(&b, "Steps under the current title (oldest to newest): %s\n", strings.Join(steps, " → "))
+	}
 	if len(history) > 1 {
 		from := len(history) - 4
 		if from < 0 {

@@ -50,6 +50,14 @@ export type TitleHistoryItem = {
   user_turns?: number
   source?: 'auto' | 'manual' | 'native'
   provider?: string
+  /** sub-tasks worked on under this goal, oldest first */
+  steps?: Array<TitleHistoryStep>
+}
+
+export type TitleHistoryStep = {
+  title: string
+  at: number
+  user_turns?: number
 }
 
 export type Detail = StatusFields & {
@@ -62,6 +70,8 @@ export type Detail = StatusFields & {
   id: string
   name?: string
   title?: string
+  /** 二级标题: the current step under an auto title (session_autotitle_steps.go) */
+  subtitle?: string
   /** chronological task titles recorded for this session (session_autotitle.go) */
   title_history?: Array<TitleHistoryItem>
   window?: string

@@ -30,7 +30,17 @@ or a new title (`SHIFT: <title>` or plain line) only for an unrelated goal. A
 shift away from an existing title is held as `pending` until the next
 evaluation proposes a shift again (log `outcome=pending`); first titles and a
 manual refresh apply at once. Replaying a 15-turn hotfix session (2026-12-02)
-went from 10 titles to 1. Otherwise it writes the title and a
+went from 10 titles to 1. Because the title now holds still, the CLI also
+answers a second line, `STEP: <step>` (or `STEP: UNCHANGED`): the sub-task of
+that goal being worked on now (二级标题, `session_autotitle_steps.go`). It is
+stored as `subtitle` / `subtitle_at`, shown under the title in the session
+header (the `session` RPC carries `subtitle`, omitted while the title is
+manual), and each new step is appended to the current goal's
+`history[].steps` (up to 20; a rewording updates the latest in place), so
+会话信息 › 任务轨迹 lists goals with their steps underneath (last 3 per goal
+until expanded). A step-less reply keeps the current step; a goal shift
+starts with none. The prompt lists the current goal's recent steps; the log
+row carries `step=true|false`. Otherwise it writes the title and a
 capped chronological `history[]` (up to 50 entries, recording `title`, `at`,
 `ended_at`, `user_turns`, `source`, `provider`, with bigram-similarity and
 short-window refinement dedup so minor rewordings update the latest task in

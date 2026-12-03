@@ -64,6 +64,8 @@ type autoTitleHistoryItem struct {
 	UserTurns int    `json:"user_turns,omitempty"` // substantive user turns at the time
 	Source    string `json:"source,omitempty"`     // "auto" | "manual" | "native"
 	Provider  string `json:"provider,omitempty"`
+	// Steps: sub-tasks worked on under this goal (session_autotitle_steps.go).
+	Steps []autoTitleStep `json:"steps,omitempty"`
 }
 
 type autoTitleEntry struct {
@@ -79,9 +81,13 @@ type autoTitleEntry struct {
 	Released string `json:"released,omitempty"`
 	// Pending: a topic shift proposed once; applied only when the next
 	// evaluation proposes a shift again (one-off sub-steps do not rename).
-	Pending  string                 `json:"pending,omitempty"`
-	Provider string                 `json:"provider,omitempty"`
-	History  []autoTitleHistoryItem `json:"history,omitempty"`
+	Pending string `json:"pending,omitempty"`
+	// Subtitle: the current step under the goal title (二级标题); SubtitleAt
+	// is when it was named. Kept across evaluations that answer UNCHANGED.
+	Subtitle   string                 `json:"subtitle,omitempty"`
+	SubtitleAt int64                  `json:"subtitle_at,omitempty"`
+	Provider   string                 `json:"provider,omitempty"`
+	History    []autoTitleHistoryItem `json:"history,omitempty"`
 }
 
 type autoTitleFile struct {
@@ -309,6 +315,18 @@ func saveAutoTitleEntryWithAction(sessionID string, entry autoTitleEntry, action
 	if !entry.Locked && entry.Released == "" {
 		entry.Released = existing.Released
 	}
+	if normalizeTitleForCompare(entry.Subtitle) == normalizeTitleForCompare(entry.Title) {
+		entry.Subtitle, entry.SubtitleAt = "", 0
+	}
+	// A save without a new step keeps the current one, unless the goal moved
+	// on (the old step belongs to the previous title) or a manual rename.
+	newStep := entry.Subtitle != "" &&
+		normalizeTitleForCompare(entry.Subtitle) != normalizeTitleForCompare(existing.Subtitle)
+	sameGoal := normalizeTitleForCompare(entry.Title) == normalizeTitleForCompare(existing.Title) ||
+		action != autoTitleShift
+	if entry.Subtitle == "" && !entry.Locked && sameGoal {
+		entry.Subtitle, entry.SubtitleAt = existing.Subtitle, existing.SubtitleAt
+	}
 	history := seedHistoryFromEntry(existing)
 	if action == autoTitleUnchanged {
 		if len(history) == 0 && strings.TrimSpace(entry.Title) != "" {
@@ -336,6 +354,14 @@ func saveAutoTitleEntryWithAction(sessionID string, entry autoTitleEntry, action
 			Source:    src,
 			Provider:  entry.Provider,
 		}, action)
+	}
+	if newStep && !entry.Locked {
+		if entry.SubtitleAt == 0 {
+			entry.SubtitleAt = entry.UpdatedAt
+		}
+		history = appendTitleStep(history, autoTitleStep{
+			Title: entry.Subtitle, At: entry.SubtitleAt, UserTurns: entry.UserTurns,
+		})
 	}
 	entry.History = history
 	entries[sessionID] = entry
@@ -507,6 +533,9 @@ func parseAutoTitleOutput(raw string) (string, autoTitleAction, bool) {
 		if s == "" || strings.HasPrefix(s, "```") {
 			continue
 		}
+		if _, isStep := cutStepPrefix(s); isStep {
+			continue
+		}
 		line = s
 		break
 	}
@@ -529,16 +558,7 @@ func parseAutoTitleOutput(raw string) (string, autoTitleAction, bool) {
 			}
 		}
 	}
-	// Strip common bullet / prefix / quote wrappers.
-	for _, prefix := range []string{"标题：", "标题:", "Title:", "title:", "- ", "* "} {
-		if strings.HasPrefix(line, prefix) {
-			line = strings.TrimSpace(strings.TrimPrefix(line, prefix))
-		}
-	}
-	line = strings.Trim(line, "\"'`“”‘’《》【】「」")
-	line = strings.TrimRight(line, "。.;；")
-	line = strings.Trim(line, "\"'`“”‘’《》【】「」")
-	line = strings.TrimSpace(line)
+	line = cleanAutoTitleLine(line)
 	if line == "" {
 		return "", autoTitleShift, false
 	}
@@ -567,6 +587,20 @@ func parseAutoTitleOutput(raw string) (string, autoTitleAction, bool) {
 // runAutoTitleFunc is injectable for tests; production routes through
 // scripts/runtime/session-autotitle.sh → adversarial-review/lib/provider.sh.
 var runAutoTitleFunc = runAutoTitleCLI
+
+// cleanAutoTitleLine strips bullet / prefix / quote wrappers and a trailing
+// period from one line of title CLI output.
+func cleanAutoTitleLine(line string) string {
+	for _, prefix := range []string{"标题：", "标题:", "Title:", "title:", "- ", "* "} {
+		if strings.HasPrefix(line, prefix) {
+			line = strings.TrimSpace(strings.TrimPrefix(line, prefix))
+		}
+	}
+	line = strings.Trim(line, "\"'`“”‘’《》【】「」")
+	line = strings.TrimRight(line, "。.;；")
+	line = strings.Trim(line, "\"'`“”‘’《》【】「」")
+	return strings.TrimSpace(line)
+}
 
 func runAutoTitleCLI(ctx context.Context, promptInput string) (output string, provider string, err error) {
 	script := filepath.Join(wezrepo.Root(), "scripts", "runtime", "session-autotitle.sh")
@@ -735,6 +769,11 @@ func (a *autoTitler) runCandidate(parent context.Context, c autoTitleCandidate) 
 	}
 
 	title, action, valid := parseAutoTitleOutput(raw)
+	step := parseAutoTitleStep(raw)
+	stepAt := int64(0)
+	if step != "" {
+		stepAt = a.now().UnixMilli()
+	}
 	if !valid {
 		a.recordFailure(c.id)
 		hostlog.Logf("session_title_auto", "session_id=%s agent=%s provider=%s trigger=%s outcome=invalid latency_ms=%d",
@@ -755,9 +794,11 @@ func (a *autoTitler) runCandidate(parent context.Context, c autoTitleCandidate) 
 			UserTurns:  c.ctx.substantiveUsers,
 			LastDigest: c.ctx.digest,
 			Provider:   provider,
+			Subtitle:   step,
+			SubtitleAt: stepAt,
 		}, autoTitleUnchanged)
-		hostlog.Logf("session_title_auto", "session_id=%s agent=%s provider=%s trigger=%s outcome=unchanged latency_ms=%d",
-			c.id, c.agent, provider, c.trigger, elapsed)
+		hostlog.Logf("session_title_auto", "session_id=%s agent=%s provider=%s trigger=%s outcome=unchanged step=%t latency_ms=%d",
+			c.id, c.agent, provider, c.trigger, step != "", elapsed)
 		return
 	}
 
@@ -774,6 +815,8 @@ func (a *autoTitler) runCandidate(parent context.Context, c autoTitleCandidate) 
 			LastDigest: c.ctx.digest,
 			Provider:   c.prev.Provider,
 			Pending:    title,
+			Subtitle:   step,
+			SubtitleAt: stepAt,
 		}, autoTitleUnchanged)
 		hostlog.Logf("session_title_auto", "session_id=%s agent=%s provider=%s trigger=%s outcome=pending len=%d latency_ms=%d",
 			c.id, c.agent, provider, c.trigger, len([]rune(title)), elapsed)
@@ -787,13 +830,15 @@ func (a *autoTitler) runCandidate(parent context.Context, c autoTitleCandidate) 
 		UserTurns:  c.ctx.substantiveUsers,
 		LastDigest: c.ctx.digest,
 		Provider:   provider,
+		Subtitle:   step,
+		SubtitleAt: stepAt,
 	}, action)
 	outcome := "updated"
 	if action == autoTitleRefine {
 		outcome = "refined"
 	}
-	hostlog.Logf("session_title_auto", "session_id=%s agent=%s provider=%s trigger=%s outcome=%s len=%d latency_ms=%d",
-		c.id, c.agent, provider, c.trigger, outcome, len([]rune(title)), elapsed)
+	hostlog.Logf("session_title_auto", "session_id=%s agent=%s provider=%s trigger=%s outcome=%s len=%d step=%t latency_ms=%d",
+		c.id, c.agent, provider, c.trigger, outcome, len([]rune(title)), step != "", elapsed)
 }
 
 func autoTitleInterval() time.Duration {

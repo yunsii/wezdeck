@@ -733,6 +733,9 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 		if title := resolveSessionTitle(a.ID, path, agent); title != "" {
 			out["title"] = title
 		}
+		if sub := resolveSessionSubtitle(a.ID, path, agent); sub != "" {
+			out["subtitle"] = sub
+		}
 		if hist := resolveSessionTitleHistory(a.ID, path, agent); len(hist) > 0 {
 			out["title_history"] = hist
 		}

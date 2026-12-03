@@ -289,14 +289,11 @@ export function SessionHeader({
             ) : (
               <span aria-hidden className="size-7 shrink-0" />
             )}
-            <span
-              className={cn(
-                'truncate',
-                data && !data.title && 'text-brand-label',
-              )}
-            >
-              {title || t`Loading…`}
-            </span>
+            <HeaderTitleText
+              title={title || t`Loading…`}
+              untitled={Boolean(data && !data.title)}
+              subtitle={data?.subtitle}
+            />
           </Button>
           {/* agent, branch, git, node, worktrees and background tasks
               live in the status bar under the composer (session-statusbar) */}
@@ -400,5 +397,33 @@ export function SessionHeader({
         </>
       ) : null}
     </header>
+  )
+}
+
+/** title, and under an auto title the current step (二级标题,
+ *  session_autotitle_steps.go) */
+function HeaderTitleText({
+  title,
+  untitled,
+  subtitle,
+}: {
+  title: string
+  untitled: boolean
+  subtitle?: string
+}) {
+  return (
+    <span className="grid min-w-0">
+      <span className={cn('truncate', untitled && 'text-brand-label')}>
+        {title}
+      </span>
+      {subtitle ? (
+        <span
+          data-testid="session-subtitle"
+          className="truncate text-meta leading-tight font-normal text-brand-muted"
+        >
+          {subtitle}
+        </span>
+      ) : null}
+    </span>
   )
 }

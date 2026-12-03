@@ -130,6 +130,10 @@ msgstr "已合入 {mergedCount} 个子单"
 msgid "{minutes} min ago"
 msgstr "{minutes} 分钟前"
 
+#: src/features/session-title-history.tsx:230
+msgid "{more} earlier steps"
+msgstr "更早的 {more} 步"
+
 #: src/features/console-usage.tsx:90
 msgid "{n} h"
 msgstr "{n} 小时"
@@ -810,7 +814,7 @@ msgstr "附件"
 #: src/features/me-autotitle.tsx:165
 #: src/features/me-autotitle.tsx:372
 #: src/features/session-statusbar.tsx:93
-#: src/features/session-title-history.tsx:93
+#: src/features/session-title-history.tsx:99
 msgid "Auto"
 msgstr "Auto"
 
@@ -819,7 +823,7 @@ msgstr "Auto"
 msgid "Auto · {eff}"
 msgstr "自动 · {eff}"
 
-#: src/features/session-title-history.tsx:92
+#: src/features/session-title-history.tsx:98
 msgid "Auto · {provider}"
 msgstr "自动 · {provider}"
 
@@ -863,7 +867,7 @@ msgstr "自动标题智能体 CLI"
 msgid "Auto-title settings saved"
 msgstr "自动标题配置已保存"
 
-#: src/features/session-title-history.tsx:188
+#: src/features/session-title-history.tsx:258
 msgid "Auto-titling restored; generating a title…"
 msgstr "已恢复自动标题，正在生成…"
 
@@ -1576,7 +1580,7 @@ msgstr "已复制原始日志"
 #: src/components/ui/field.tsx:61
 #: src/features/repo-links.tsx:77
 #: src/features/session-info.tsx:194
-#: src/features/session-title-history.tsx:66
+#: src/features/session-title-history.tsx:72
 #: src/features/ticket-info.tsx:280
 msgid "Copied: {shown}"
 msgstr "已复制：{shown}"
@@ -1676,7 +1680,7 @@ msgstr "复制当前工单的引用"
 
 #: src/components/ui/field.tsx:130
 #: src/features/session-info.tsx:213
-#: src/features/session-title-history.tsx:125
+#: src/features/session-title-history.tsx:131
 #: src/features/ticket-info.tsx:323
 msgid "Copy value"
 msgstr "复制值"
@@ -1850,7 +1854,8 @@ msgstr "Ctrl/⌘+Enter 发送"
 msgid "Ctrl+C"
 msgstr "Ctrl+C"
 
-#: src/features/session-title-history.tsx:97
+#: src/features/session-title-history.tsx:103
+#: src/features/session-title-history.tsx:220
 #: src/features/session-worktree-manager.tsx:185
 msgid "Current"
 msgstr "当前"
@@ -3130,7 +3135,7 @@ msgstr "正在加载 WSL 任务…"
 #: src/features/session-global-search-preview.tsx:28
 #: src/features/session-global-search-results.tsx:61
 #: src/features/session-global-search-results.tsx:118
-#: src/features/session-header.tsx:298
+#: src/features/session-header.tsx:293
 #: src/features/session-skeleton.tsx:20
 #: src/features/session-skills.tsx:306
 #: src/features/session-worktree-manager.tsx:382
@@ -3228,7 +3233,7 @@ msgstr "管理会话已休眠"
 msgid "Manager session started"
 msgstr "管理会话已启动"
 
-#: src/features/session-title-history.tsx:88
+#: src/features/session-title-history.tsx:94
 msgid "Manual"
 msgstr "手动"
 
@@ -3397,7 +3402,7 @@ msgid "Names sessions"
 msgstr "自动命名会话"
 
 #: src/features/me-autotitle.tsx:166
-#: src/features/session-title-history.tsx:90
+#: src/features/session-title-history.tsx:96
 msgid "Native"
 msgstr "原生"
 
@@ -4716,12 +4721,12 @@ msgid "Repo filter"
 msgstr "仓库筛选"
 
 #: src/features/composer-suggest-list.tsx:39
-#: src/features/session-header.tsx:331
+#: src/features/session-header.tsx:328
 #: src/features/session-tickets.tsx:218
 msgid "Repo tickets"
 msgstr "本仓工单"
 
-#: src/features/session-header.tsx:332
+#: src/features/session-header.tsx:329
 msgid "Repo tickets (t)"
 msgstr "本仓工单 (t)"
 
@@ -4908,7 +4913,7 @@ msgstr "重启 WSL"
 msgid "Restarting…"
 msgstr "正在重启…"
 
-#: src/features/session-title-history.tsx:217
+#: src/features/session-title-history.tsx:287
 msgid "Restore auto title"
 msgstr "恢复自动标题"
 
@@ -5437,7 +5442,7 @@ msgid "Session"
 msgstr "会话"
 
 #: src/features/session-actions.tsx:44
-#: src/features/session-header.tsx:355
+#: src/features/session-header.tsx:352
 msgid "Session actions"
 msgstr "会话操作"
 
@@ -5490,7 +5495,7 @@ msgid "Session ID, tmux, transcript file and capabilities"
 msgstr "会话 ID、tmux、记录文件与能力"
 
 #: src/features/session-header.tsx:284
-#: src/features/session-header.tsx:309
+#: src/features/session-header.tsx:306
 #: src/features/session-info.tsx:295
 msgid "Session info"
 msgstr "会话信息"
@@ -5559,15 +5564,19 @@ msgstr "已交付"
 msgid "Shortcuts"
 msgstr "快捷键"
 
-#: src/features/session-title-history.tsx:158
+#: src/features/session-title-history.tsx:169
 msgid "Show all {total} tasks"
 msgstr "展开全部 {total} 项任务"
+
+#: src/features/session-title-history.tsx:174
+msgid "Show all steps"
+msgstr "显示全部步骤"
 
 #: src/components/deck/session-tags.tsx:492
 msgid "Show all tags"
 msgstr "显示全部标签"
 
-#: src/features/session-title-history.tsx:153
+#: src/features/session-title-history.tsx:164
 msgid "Show fewer"
 msgstr "收起"
 
@@ -5978,7 +5987,7 @@ msgstr "点选项会向 Agent 窗格发送对应数字"
 msgid "Tappable Ask options"
 msgstr "问答可点选项"
 
-#: src/features/session-title-history.tsx:242
+#: src/features/session-title-history.tsx:312
 msgid "Task history ({count})"
 msgstr "任务轨迹（{count}）"
 
@@ -6287,7 +6296,7 @@ msgstr "这会停止所有 WSL 会话，包括正在运行的代理。tmux 窗�
 msgid "This ticket's working files are no longer on this machine; only its archive summary remains."
 msgstr "该工单的工作文件已不在此本机，仅保留归档摘要。"
 
-#: src/features/session-title-history.tsx:205
+#: src/features/session-title-history.tsx:275
 msgid "This title was set by hand, so auto-titling leaves it alone."
 msgstr "当前标题是手动设置的，自动标题不会改动它。"
 
@@ -6540,7 +6549,7 @@ msgstr "内容超过 64 KB 已截断，完整内容请在终端查看。"
 msgid "Trust this worktree and continue"
 msgstr "信任此工作树并继续"
 
-#: src/features/session-title-history.tsx:98
+#: src/features/session-title-history.tsx:104
 msgid "Turn {turns}"
 msgstr "第 {turns} 轮"
 

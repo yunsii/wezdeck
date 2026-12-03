@@ -134,6 +134,38 @@ const CLEAN = {
   behind: 0,
 }
 
+/** 任务轨迹 with steps (二级标题) under each goal */
+function TitleStepsDemo() {
+  return (
+    <SessionTitleHistorySection
+      sessionId="sample"
+      sample
+      history={[
+        {
+          title: 'sqlite3 迁移到 Node 内置模块',
+          at: Date.now() - 7_200_000,
+          ended_at: Date.now() - 1_800_000,
+          source: 'auto',
+          provider: 'grok',
+          steps: [
+            { title: '替换 sqlite3 调用', at: Date.now() - 7_000_000 },
+            { title: '修复套件超时失败', at: Date.now() - 5_400_000 },
+            { title: '核实 PFB 环境实测', at: Date.now() - 4_000_000 },
+            { title: '起草上线反馈', at: Date.now() - 2_400_000 },
+          ],
+        },
+        {
+          title: '更新 lark-cli 技能包',
+          at: Date.now() - 1_800_000,
+          source: 'auto',
+          provider: 'grok',
+          steps: [{ title: '核对技能包版本', at: Date.now() - 1_500_000 }],
+        },
+      ]}
+    />
+  )
+}
+
 /** around the conversation: tags, the status bar, git, toasts */
 export function chromeSections(): Array<Omit<Section, 'group'>> {
   return [
@@ -311,6 +343,20 @@ export function chromeSections(): Array<Omit<Section, 'group'>> {
           ]}
         />
       ),
+    },
+    {
+      id: 'title-steps',
+      tags: ['common'],
+      title: { zh: '二级标题与任务轨迹', en: 'Title steps in task history' },
+      source: {
+        zh: '自动标题第二行 STEP:（session_autotitle_steps.go）：主标题写整个会话的目标，当前子任务显示在会话页头标题下方，并记进任务轨迹对应目标下；收起时每个目标只显示最近 3 步',
+        en: 'the auto-titler’s STEP: line (session_autotitle_steps.go): the title names the session goal, the current step shows under it in the session header and is recorded under that goal in Task history; collapsed, each goal shows its last 3 steps',
+      },
+      keys: {
+        zh: 'Tab 聚焦「显示全部」，Enter 展开',
+        en: 'Tab to “Show all”, Enter expands',
+      },
+      demo: <TitleStepsDemo />,
     },
     {
       id: 'git-status',

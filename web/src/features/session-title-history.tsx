@@ -1,6 +1,7 @@
 // 会话任务轨迹: chronological history of title changes recorded by the host's
 // background auto-titler and manual /rename, shown newest-first in SessionInfo
-// and expandable in 我的 › 自动标题. A manual name (Claude /rename, one
+// and expandable in 我的 › 自动标题. Each goal lists the steps (二级标题)
+// worked on under it, newest first; collapsed, a goal shows its last few. A manual name (Claude /rename, one
 // inherited across /clear, or a web rename) offers 恢复自动标题 here.
 import { useLingui } from '@lingui/react/macro'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -14,6 +15,8 @@ import { copyText } from '#/lib/clipboard'
 import { trace } from '#/lib/client-trace'
 import { hostWrite } from '#/lib/runtime-client'
 import type { TitleHistoryItem } from './console-sessions'
+
+const STEP_LIMIT = 3
 
 const PROVIDER_LABELS: Record<string, string> = {
   grok: 'Grok',
@@ -57,8 +60,11 @@ export function TitleHistoryTimeline({
 
   const ordered = [...history].reverse()
   const total = ordered.length
-  const hasMore = total > defaultLimit
   const visible = expanded ? ordered : ordered.slice(0, defaultLimit)
+  const stepsHidden = visible.some(
+    (item) => (item.steps?.length ?? 0) > STEP_LIMIT,
+  )
+  const hasMore = total > defaultLimit || stepsHidden
 
   const copyTitle = (title: string) => {
     void copyText(title).then(() => {
@@ -135,6 +141,11 @@ export function TitleHistoryTimeline({
               <span className="text-meta text-brand-label tabular-nums">
                 {metaParts.join(' · ')}
               </span>
+              <TitleSteps
+                steps={item.steps}
+                current={isCurrent}
+                expanded={expanded}
+              />
             </li>
           )
         })}
@@ -152,15 +163,74 @@ export function TitleHistoryTimeline({
               <ChevronUp size={13} aria-hidden />
               {t`Show fewer`}
             </>
-          ) : (
+          ) : total > defaultLimit ? (
             <>
               <ChevronDown size={13} aria-hidden />
               {t`Show all ${total} tasks`}
+            </>
+          ) : (
+            <>
+              <ChevronDown size={13} aria-hidden />
+              {t`Show all steps`}
             </>
           )}
         </Button>
       ) : null}
     </div>
+  )
+}
+
+/** the steps (二级标题) recorded under one goal, newest first */
+function TitleSteps({
+  steps,
+  current,
+  expanded,
+}: {
+  steps?: TitleHistoryItem['steps']
+  current: boolean
+  expanded: boolean
+}) {
+  const { t } = useLingui()
+  if (!steps?.length) return null
+  const ordered = [...steps].reverse()
+  const shown = expanded ? ordered : ordered.slice(0, STEP_LIMIT)
+  const more = ordered.length - shown.length
+  return (
+    <ol data-testid="title-history-steps" className="mt-0.5 grid gap-0.5">
+      {shown.map((step, idx) => {
+        const now = current && idx === 0
+        return (
+          <li
+            key={`${step.at}-${idx}`}
+            className="flex min-w-0 items-baseline gap-1.5 text-meta leading-snug"
+          >
+            <span aria-hidden className="shrink-0 text-brand-label">
+              {idx === shown.length - 1 && more === 0 ? '└' : '├'}
+            </span>
+            <span
+              className={
+                now
+                  ? 'min-w-0 break-words text-brand-text'
+                  : 'min-w-0 break-words text-brand-muted'
+              }
+            >
+              {step.title}
+            </span>
+            <span className="shrink-0 text-brand-label tabular-nums">
+              {[formatHistoryTime(step.at), now ? t`Current` : '']
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
+          </li>
+        )
+      })}
+      {more > 0 ? (
+        <li className="flex gap-1.5 text-meta text-brand-label">
+          <span aria-hidden>└</span>
+          {t`${more} earlier steps`}
+        </li>
+      ) : null}
+    </ol>
   )
 }
 
