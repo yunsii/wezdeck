@@ -18,6 +18,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 const (
@@ -167,7 +169,7 @@ func collabDiff(args json.RawMessage) (any, error) {
 		totalDel += r.Deletions
 	}
 
-	relayLogf("collab_diff", "id=%s child=%s repos=%d files=%d +%d -%d truncated=%t ms=%d",
+	hostlog.Logf("collab_diff", "id=%s child=%s repos=%d files=%d +%d -%d truncated=%t ms=%d",
 		a.ID, a.Child, len(repos), totalFiles, totalAdd, totalDel, anyTruncated, time.Since(started).Milliseconds())
 
 	return map[string]any{

@@ -10,6 +10,8 @@ import (
 	"os"
 	"strings"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 var (
@@ -277,10 +279,10 @@ func waitNewSessionIDWithNudge(ctx context.Context, jobID, socket, pane, prompt 
 					nudges++
 					lastNudge = time.Now()
 					if out, err := tmuxCmd(socket, "send-keys", "-t", pane, "Enter").CombinedOutput(); err != nil {
-						relayLogf("session_new_nudge", "job=%s pane=%s attempt=%d ok=false err=%q",
+						hostlog.Logf("session_new_nudge", "job=%s pane=%s attempt=%d ok=false err=%q",
 							jobID, pane, nudges, strings.TrimSpace(string(out)))
 					} else {
-						relayLogf("session_new_nudge", "job=%s pane=%s attempt=%d ok=true",
+						hostlog.Logf("session_new_nudge", "job=%s pane=%s attempt=%d ok=true",
 							jobID, pane, nudges)
 					}
 				}

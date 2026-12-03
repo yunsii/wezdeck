@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 // A closed conversation may outlive its checkout. Only a marked, automatically
@@ -64,6 +66,6 @@ func restoreArchivedCheckout(entry catalogEntry) error {
 	if err != nil {
 		return fmt.Errorf("restore archived checkout: %w: %s", err, strings.TrimSpace(string(out)))
 	}
-	relayLogf("session_checkout_restore", "outcome=restored session_id=%s worktree=%q", entry.ID, entry.Worktree)
+	hostlog.Logf("session_checkout_restore", "outcome=restored session_id=%s worktree=%q", entry.ID, entry.Worktree)
 	return nil
 }

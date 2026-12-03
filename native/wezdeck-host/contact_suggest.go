@@ -11,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 type contactSuggestion struct {
@@ -145,7 +147,7 @@ func contactSuggest(args json.RawMessage) (any, error) {
 	if cached, ok := contactSuggestCache.items[key]; ok && now.Sub(cached.At) < contactCacheTTL(cached.Items) {
 		items := append([]contactSuggestion(nil), cached.Items...)
 		contactSuggestCache.Unlock()
-		relayLogf("contact_suggest", "outcome=cache_hit n=%d ms=%d", len(items), time.Since(started).Milliseconds())
+		hostlog.Logf("contact_suggest", "outcome=cache_hit n=%d ms=%d", len(items), time.Since(started).Milliseconds())
 		return map[string]any{"v": 1, "ok": true, "enabled": true, "cached": true, "items": items}, nil
 	}
 	if flight := contactSuggestCache.flights[key]; flight != nil {
@@ -173,10 +175,10 @@ func contactSuggest(args json.RawMessage) (any, error) {
 	close(flight.Done)
 	contactSuggestCache.Unlock()
 	if err != nil {
-		relayLogf("contact_suggest", "outcome=failed ms=%d", time.Since(started).Milliseconds())
+		hostlog.Logf("contact_suggest", "outcome=failed ms=%d", time.Since(started).Milliseconds())
 		return nil, err
 	}
-	relayLogf("contact_suggest", "outcome=queried n=%d ms=%d", len(items), time.Since(started).Milliseconds())
+	hostlog.Logf("contact_suggest", "outcome=queried n=%d ms=%d", len(items), time.Since(started).Milliseconds())
 	return map[string]any{"v": 1, "ok": true, "enabled": true, "cached": false, "items": items}, nil
 }
 

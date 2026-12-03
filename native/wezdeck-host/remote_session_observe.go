@@ -9,6 +9,8 @@ import (
 	"sort"
 	"strings"
 	"sync"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 var sessionAnomalyObs = struct {
@@ -31,7 +33,7 @@ func observeMissingPaneEntries(ids []string) {
 	if len(sample) > 5 {
 		sample = sample[:5]
 	}
-	relayLogf("attention_anomaly", "kind=entry_missing_pane count=%d ids=%s", len(ids), strings.Join(sample, ","))
+	hostlog.Logf("attention_anomaly", "kind=entry_missing_pane count=%d ids=%s", len(ids), strings.Join(sample, ","))
 }
 
 func observePinnedSessionRecovery(ids []string) {
@@ -42,7 +44,7 @@ func observePinnedSessionRecovery(ids []string) {
 	sessionAnomalyObs.lastPinnedRecoverySig = sig
 	sessionAnomalyObs.mu.Unlock()
 	if changed && len(ids) > 0 {
-		relayLogf("session_discovery", "source=tmux_pin outcome=recovered count=%d", len(ids))
+		hostlog.Logf("session_discovery", "source=tmux_pin outcome=recovered count=%d", len(ids))
 	}
 }
 

@@ -8,6 +8,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 // Match the terminal's own cancellation notices. Compare with a capture
@@ -72,7 +74,7 @@ func interruptSession(e attentionEntry) (any, error) {
 				"@wezdeck_interrupted_turn", e.interruptTurn()).CombinedOutput(); err != nil {
 				return nil, fmt.Errorf("record interrupt: %s", strings.TrimSpace(string(out)))
 			}
-			relayLogf("session_interrupt", "id=%s agent=%s outcome=confirmed ms=%d", e.SessionID, agent, time.Since(start).Milliseconds())
+			hostlog.Logf("session_interrupt", "id=%s agent=%s outcome=confirmed ms=%d", e.SessionID, agent, time.Since(start).Milliseconds())
 			return reply, nil
 		}
 		if time.Now().After(deadline) {
@@ -80,7 +82,7 @@ func interruptSession(e attentionEntry) (any, error) {
 		}
 		time.Sleep(50 * time.Millisecond)
 	}
-	relayLogf("session_interrupt", "id=%s agent=%s outcome=unconfirmed ms=%d", e.SessionID, agent, time.Since(start).Milliseconds())
+	hostlog.Logf("session_interrupt", "id=%s agent=%s outcome=unconfirmed ms=%d", e.SessionID, agent, time.Since(start).Milliseconds())
 	reply["interrupted"] = false
 	return reply, nil
 }

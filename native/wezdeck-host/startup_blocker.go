@@ -11,6 +11,8 @@ import (
 	"errors"
 	"strings"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 var errStartupBlocked = errors.New("the agent is waiting at its Bypass Permissions confirmation; answer it at the terminal")
@@ -40,7 +42,7 @@ func refuseStartupBlocked(e attentionEntry, id, action string) error {
 	if kind == "" {
 		return nil
 	}
-	relayLogf("startup_blocker", "outcome=refused id=%s pane=%s action=%s kind=%s", id, e.TmuxPane, action, kind)
+	hostlog.Logf("startup_blocker", "outcome=refused id=%s pane=%s action=%s kind=%s", id, e.TmuxPane, action, kind)
 	return errStartupBlocked
 }
 

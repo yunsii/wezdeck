@@ -13,6 +13,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 const (
@@ -79,7 +81,7 @@ func sessionGit(args json.RawMessage) (any, error) {
 		d.Behind = gitLog(cwd, "HEAD..@{u}", gitCommitsMax)
 	}
 	d.Recent = gitLog(cwd, "HEAD", gitRecentMax)
-	relayLogf("session_git", "files=%d ahead=%d behind=%d ms=%d", len(d.Files), len(d.Ahead), len(d.Behind), time.Since(start).Milliseconds())
+	hostlog.Logf("session_git", "files=%d ahead=%d behind=%d ms=%d", len(d.Files), len(d.Ahead), len(d.Behind), time.Since(start).Milliseconds())
 	return d, nil
 }
 

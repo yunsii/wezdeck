@@ -4,6 +4,8 @@ import (
 	"sort"
 	"strings"
 	"sync"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 // A failed first turn may never emit an attention entry. Keep only explicitly
@@ -47,6 +49,6 @@ func observeDebugUnavailablePins(ids []string) {
 	debugPinsObserved.last = signature
 	debugPinsObserved.Unlock()
 	if changed && len(ids) > 0 {
-		relayLogf("session_debug_pin", "outcome=recovered count=%d ids=%s", len(ids), signature)
+		hostlog.Logf("session_debug_pin", "outcome=recovered count=%d ids=%s", len(ids), signature)
 	}
 }

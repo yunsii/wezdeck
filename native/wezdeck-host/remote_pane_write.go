@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 // Both relay transports already carry error strings. Keep a stable prefix for
@@ -54,7 +56,7 @@ func logPaneWriteKey(e attentionEntry, op, action, key string, started time.Time
 	if key != "" {
 		keyField = fmt.Sprintf(" key=%q", key)
 	}
-	relayLogf("pane_write", "op_id=%q action=%q%s session=%q pane=%q stage=%q ok=%t ms=%d clients=%q",
+	hostlog.Logf("pane_write", "op_id=%q action=%q%s session=%q pane=%q stage=%q ok=%t ms=%d clients=%q",
 		op, action, keyField, e.SessionID, e.TmuxPane, stage, err == nil, elapsed, snapshot)
 }
 

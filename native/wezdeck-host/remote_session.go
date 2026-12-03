@@ -22,6 +22,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 // deskIdle: a phone write waits this long after the last input at the desk
@@ -738,7 +740,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 				if e.Status != "waiting" {
 					if _, ok := plan["awaiting_approval"]; ok {
 						delete(plan, "awaiting_approval")
-						relayLogf("session_prompt", "suppressed=plan_approval id=%s status=%s", a.ID, e.Status)
+						hostlog.Logf("session_prompt", "suppressed=plan_approval id=%s status=%s", a.ID, e.Status)
 					}
 				}
 				if len(plan) > 0 {
@@ -768,7 +770,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 			windowArgs = a.forMessagesRev(rev)
 			out["messages_rev"] = rev
 			if (a.Since != nil || a.Before != nil) && windowArgs.Since == nil && windowArgs.Before == nil {
-				relayLogf("session_cursor", "id=%s agent=%s outcome=revision_reset", a.ID, agent)
+				hostlog.Logf("session_cursor", "id=%s agent=%s outcome=revision_reset", a.ID, agent)
 			}
 		}
 		start, end, span := sessionWindowLogged(a.ID, agent, t.messages, windowArgs)
@@ -882,7 +884,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 			if e.Status == "waiting" {
 				out["elicitation"] = el
 			} else {
-				relayLogf("session_prompt", "suppressed=elicitation id=%s status=%s", a.ID, e.Status)
+				hostlog.Logf("session_prompt", "suppressed=elicitation id=%s status=%s", a.ID, e.Status)
 			}
 		}
 	}

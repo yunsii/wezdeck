@@ -9,6 +9,8 @@ import (
 	"os"
 	"path/filepath"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 // High-frequency loopback heartbeats stay silent on the happy fast path;
@@ -46,7 +48,7 @@ func serve() error {
 	if err := os.Chmod(path, 0o600); err != nil {
 		return err
 	}
-	defer initBridgeLog()()
+	defer hostlog.Init()()
 	go exitWhenReplaced(listener)
 	for {
 		conn, err := listener.Accept()
@@ -104,10 +106,10 @@ func dispatch(req request) response {
 		slowMS := slowThresholdMS("WEZDECK_BRIDGE_SLOW_RPC_MS", bridgeSlowRPCDefaultMS)
 		isSlow := slowMS > 0 && ms >= slowMS
 		if !bridgeQuietActions[fullAction] || !res.OK || isSlow {
-			relayLogf("bridge_rpc", "via=%s action=%q ok=%t ms=%d err=%q", via, fullAction, res.OK, ms, res.Error)
+			hostlog.Logf("bridge_rpc", "via=%s action=%q ok=%t ms=%d err=%q", via, fullAction, res.OK, ms, res.Error)
 		}
 		if isSlow {
-			relayLogf("bridge_rpc_slow", "via=%s action=%q ok=%t ms=%d threshold_ms=%d%s err=%q", via, fullAction, res.OK, ms, slowMS, timing.suffix(), res.Error)
+			hostlog.Logf("bridge_rpc_slow", "via=%s action=%q ok=%t ms=%d threshold_ms=%d%s err=%q", via, fullAction, res.OK, ms, slowMS, timing.suffix(), res.Error)
 		}
 	}()
 	if req.Version != 2 {
@@ -199,7 +201,7 @@ func dispatch(req request) response {
 			payload = json.RawMessage("{}")
 		}
 		res.Result, err = runWriteWithSource(req.Action, payload, "local", "local",
-			writeClient{Origin: req.ClientOrigin, Agent: req.ClientAgent}, relayLogf)
+			writeClient{Origin: req.ClientOrigin, Agent: req.ClientAgent}, hostlog.Logf)
 	case "bridge.status":
 		res.Result = map[string]any{
 			"available": true,

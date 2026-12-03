@@ -26,6 +26,8 @@ import (
 	"time"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 const (
@@ -152,7 +154,7 @@ func handoffJobStatus(args json.RawMessage) (any, error) {
 func runSessionHandoff(id string, e attentionEntry, transcript, fromAgent, toAgent, note, mode string) {
 	fail := func(err error) {
 		setHandoffJob(id, func(j *handoffJob) { j.Stage, j.Error = "failed", clip(err.Error(), 300) })
-		relayLogf("session_handoff", "job=%s mode=%s ok=false err=%q", id, mode, err)
+		hostlog.Logf("session_handoff", "job=%s mode=%s ok=false err=%q", id, mode, err)
 	}
 	brief := ""
 	if mode == "handoff" {
@@ -209,7 +211,7 @@ func runSessionHandoff(id string, e attentionEntry, transcript, fromAgent, toAge
 	}
 	if mode == "switch" {
 		setHandoffJob(id, func(j *handoffJob) { j.Stage = "done" })
-		relayLogf("session_handoff", "job=%s mode=switch ok=true from=%s to=%s pane=%s new=%s",
+		hostlog.Logf("session_handoff", "job=%s mode=switch ok=true from=%s to=%s pane=%s new=%s",
 			id, fromAgent, toAgent, e.TmuxPane, newID)
 		return
 	}
@@ -234,7 +236,7 @@ func runSessionHandoff(id string, e attentionEntry, transcript, fromAgent, toAge
 		}
 	}
 	setHandoffJob(id, func(j *handoffJob) { j.Stage = "done" })
-	relayLogf("session_handoff", "job=%s ok=true from=%s to=%s pane=%s new=%s",
+	hostlog.Logf("session_handoff", "job=%s ok=true from=%s to=%s pane=%s new=%s",
 		id, fromAgent, toAgent, e.TmuxPane, newID)
 }
 

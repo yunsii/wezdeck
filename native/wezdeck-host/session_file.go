@@ -30,6 +30,8 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 const (
@@ -416,10 +418,10 @@ func sessionFile(args json.RawMessage) (any, error) {
 	home, _ := os.UserHomeDir()
 	reply, err := readSessionFile(a.ID, a.Path, a.LineStart, a.LineEnd, cwd, repoRoot, home)
 	if err != nil {
-		relayLogf("session_file", "id=%s err=%q ms=%d", a.ID, err.Error(), time.Since(start).Milliseconds())
+		hostlog.Logf("session_file", "id=%s err=%q ms=%d", a.ID, err.Error(), time.Since(start).Milliseconds())
 		return nil, err
 	}
-	relayLogf("session_file", "id=%s kind=%s bytes=%d truncated=%v redacted=%v ms=%d",
+	hostlog.Logf("session_file", "id=%s kind=%s bytes=%d truncated=%v redacted=%v ms=%d",
 		a.ID, reply.Kind, len(reply.Content), reply.Truncated, reply.Redacted, time.Since(start).Milliseconds())
 	return reply, nil
 }

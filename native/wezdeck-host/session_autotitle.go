@@ -28,6 +28,8 @@ import (
 	"sync"
 	"syscall"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 const (
@@ -723,7 +725,7 @@ func (a *autoTitler) runCandidate(parent context.Context, c autoTitleCandidate) 
 		if runCtx.Err() == context.DeadlineExceeded {
 			outcome = "timeout"
 		}
-		relayLogf("session_title_auto", "session_id=%s agent=%s provider=%s trigger=%s outcome=%s latency_ms=%d",
+		hostlog.Logf("session_title_auto", "session_id=%s agent=%s provider=%s trigger=%s outcome=%s latency_ms=%d",
 			c.id, c.agent, provider, c.trigger, outcome, elapsed)
 		return
 	}
@@ -731,7 +733,7 @@ func (a *autoTitler) runCandidate(parent context.Context, c autoTitleCandidate) 
 	title, action, valid := parseAutoTitleOutput(raw)
 	if !valid {
 		a.recordFailure(c.id)
-		relayLogf("session_title_auto", "session_id=%s agent=%s provider=%s trigger=%s outcome=invalid latency_ms=%d",
+		hostlog.Logf("session_title_auto", "session_id=%s agent=%s provider=%s trigger=%s outcome=invalid latency_ms=%d",
 			c.id, c.agent, provider, c.trigger, elapsed)
 		return
 	}
@@ -750,7 +752,7 @@ func (a *autoTitler) runCandidate(parent context.Context, c autoTitleCandidate) 
 			LastDigest: c.ctx.digest,
 			Provider:   provider,
 		}, autoTitleUnchanged)
-		relayLogf("session_title_auto", "session_id=%s agent=%s provider=%s trigger=%s outcome=unchanged latency_ms=%d",
+		hostlog.Logf("session_title_auto", "session_id=%s agent=%s provider=%s trigger=%s outcome=unchanged latency_ms=%d",
 			c.id, c.agent, provider, c.trigger, elapsed)
 		return
 	}
@@ -769,7 +771,7 @@ func (a *autoTitler) runCandidate(parent context.Context, c autoTitleCandidate) 
 			Provider:   c.prev.Provider,
 			Pending:    title,
 		}, autoTitleUnchanged)
-		relayLogf("session_title_auto", "session_id=%s agent=%s provider=%s trigger=%s outcome=pending len=%d latency_ms=%d",
+		hostlog.Logf("session_title_auto", "session_id=%s agent=%s provider=%s trigger=%s outcome=pending len=%d latency_ms=%d",
 			c.id, c.agent, provider, c.trigger, len([]rune(title)), elapsed)
 		return
 	}
@@ -786,7 +788,7 @@ func (a *autoTitler) runCandidate(parent context.Context, c autoTitleCandidate) 
 	if action == autoTitleRefine {
 		outcome = "refined"
 	}
-	relayLogf("session_title_auto", "session_id=%s agent=%s provider=%s trigger=%s outcome=%s len=%d latency_ms=%d",
+	hostlog.Logf("session_title_auto", "session_id=%s agent=%s provider=%s trigger=%s outcome=%s len=%d latency_ms=%d",
 		c.id, c.agent, provider, c.trigger, outcome, len([]rune(title)), elapsed)
 }
 
@@ -803,7 +805,7 @@ func startAutoTitler(ctx context.Context) {
 	titler := newAutoTitler()
 	setActiveTitler(titler)
 	cfg := loadAutoTitleConfig()
-	relayLogf("session_title_auto", "outcome=started enabled=%t provider=%q interval_s=%d",
+	hostlog.Logf("session_title_auto", "outcome=started enabled=%t provider=%q interval_s=%d",
 		cfg.Enabled, cfg.Provider, cfg.IntervalS)
 
 	// Initial short delay so relay startup / websocket connect finishes first.

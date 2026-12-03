@@ -15,6 +15,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 type autoTitleConfig struct {
@@ -488,7 +490,7 @@ func updateAutoTitle(args json.RawMessage) (any, error) {
 		if err := saveAutoTitleConfig(cfg); err != nil {
 			return nil, err
 		}
-		relayLogf("session_title_auto", "outcome=configured enabled=%t provider=%q interval_s=%d",
+		hostlog.Logf("session_title_auto", "outcome=configured enabled=%t provider=%q interval_s=%d",
 			cfg.Enabled, cfg.Provider, cfg.IntervalS)
 		return autoTitleStatus()
 
@@ -502,7 +504,7 @@ func updateAutoTitle(args json.RawMessage) (any, error) {
 		// regenerate now rather than on the next sweep; an archived session
 		// simply keeps its last title
 		queued := queueSessionAutoTitle(req.SessionID) == nil
-		relayLogf("session_title_auto", "session_id=%s outcome=unlocked queued=%t", req.SessionID, queued)
+		hostlog.Logf("session_title_auto", "session_id=%s outcome=unlocked queued=%t", req.SessionID, queued)
 		return autoTitleStatus()
 
 	case "refresh":

@@ -16,6 +16,8 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 const (
@@ -159,9 +161,9 @@ func chatOrderFor(cards []sessionCard) map[string][]string {
 			file = readChatOrder(path)
 			if appendNewChats(&file, rows, roots) {
 				if err := saveChatOrder(path, file); err != nil {
-					relayLogf("chat_order", "outcome=save_failed err=%q", err.Error())
+					hostlog.Logf("chat_order", "outcome=save_failed err=%q", err.Error())
 				} else {
-					relayLogf("chat_order", "outcome=appended repos=%d", len(rows))
+					hostlog.Logf("chat_order", "outcome=appended repos=%d", len(rows))
 				}
 			}
 			unlock()
@@ -224,6 +226,6 @@ func writeChatOrder(args json.RawMessage) (any, error) {
 	if err := saveChatOrder(path, file); err != nil {
 		return nil, err
 	}
-	relayLogf("chat_order", "outcome=updated count=%d", len(input.Keys))
+	hostlog.Logf("chat_order", "outcome=updated count=%d", len(input.Keys))
 	return map[string]any{"ok": true, "repo": input.Repo, "keys": list}, nil
 }

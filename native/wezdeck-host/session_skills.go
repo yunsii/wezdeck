@@ -32,6 +32,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 type skillInfo struct {
@@ -82,11 +84,11 @@ func sessionSkills(args json.RawMessage) (any, error) {
 	start := time.Now()
 	list, err := lister.Skills(path, cwd)
 	if err != nil {
-		relayLogf("session_skills", "agent=%s err=%q ms=%d", agent, err, time.Since(start).Milliseconds())
+		hostlog.Logf("session_skills", "agent=%s err=%q ms=%d", agent, err, time.Since(start).Milliseconds())
 		return nil, err
 	}
 	list = classifySkills(list, cwd)
-	relayLogf("session_skills", "agent=%s n=%d ms=%d", agent, len(list), time.Since(start).Milliseconds())
+	hostlog.Logf("session_skills", "agent=%s n=%d ms=%d", agent, len(list), time.Since(start).Milliseconds())
 	return map[string]any{"v": 1, "ok": true, "agent": agent, "trigger": lister.SkillTrigger(),
 		"skills": list, "rev": skillsRev(list)}, nil
 }

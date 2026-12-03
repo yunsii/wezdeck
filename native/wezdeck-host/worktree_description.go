@@ -19,6 +19,8 @@ import (
 	"sync"
 	"time"
 	"unicode/utf8"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 const worktreeDescriptionTTL = 30 * time.Second
@@ -139,7 +141,7 @@ func describeWorktree(args json.RawMessage) (any, error) {
 	worktreeDescMu.Lock()
 	delete(worktreeDescCache, root) // the next sessions poll reads it fresh
 	worktreeDescMu.Unlock()
-	relayLogf("worktree_describe", "worktree=%q chars=%d", wt, utf8.RuneCountInString(a.Text))
+	hostlog.Logf("worktree_describe", "worktree=%q chars=%d", wt, utf8.RuneCountInString(a.Text))
 	return map[string]any{"v": 1, "ok": true, "description": a.Text}, nil
 }
 
@@ -161,7 +163,7 @@ func describePrimaryCheckout(repo, name string) error {
 		!(name == "" && errors.As(err, &exitErr) && exitErr.ExitCode() == 5) {
 		return fmt.Errorf("save group name: %w", err)
 	}
-	relayLogf("worktree_describe", "worktree=%q chars=%d", repo, utf8.RuneCountInString(name))
+	hostlog.Logf("worktree_describe", "worktree=%q chars=%d", repo, utf8.RuneCountInString(name))
 	worktreeDescMu.Lock()
 	delete(worktreeDescCache, repo)
 	worktreeDescMu.Unlock()

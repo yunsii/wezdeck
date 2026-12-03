@@ -7,6 +7,8 @@ import (
 	"os"
 	"path/filepath"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 type habitWindow struct {
@@ -78,7 +80,7 @@ func habitReport(args json.RawMessage) (any, error) {
 	path := filepath.Join(habitSnapshotDir(), request.Period+".json")
 	info, err := os.Stat(path)
 	if errors.Is(err, os.ErrNotExist) {
-		relayLogf("habit_report_read", "period=%s outcome=missing", request.Period)
+		hostlog.Logf("habit_report_read", "period=%s outcome=missing", request.Period)
 		return map[string]any{"available": true, "present": false, "period": request.Period}, nil
 	}
 	if err != nil {
@@ -126,16 +128,16 @@ func habitReport(args json.RawMessage) (any, error) {
 	if request.IncludeMarkdown {
 		result["markdown"] = source.Markdown
 	}
-	relayLogf("habit_report_read", "period=%s outcome=ok age_ms=%d markdown=%t",
+	hostlog.Logf("habit_report_read", "period=%s outcome=ok age_ms=%d markdown=%t",
 		request.Period, time.Since(info.ModTime()).Milliseconds(), request.IncludeMarkdown)
 	return result, nil
 }
 
 func habitRefresh() (any, error) {
 	if _, err := habitSystemctl("start", "--no-block", habitService); err != nil {
-		relayLogf("habit_refresh", "outcome=failed")
+		hostlog.Logf("habit_refresh", "outcome=failed")
 		return nil, errors.New("habit snapshot service is unavailable")
 	}
-	relayLogf("habit_refresh", "outcome=started")
+	hostlog.Logf("habit_refresh", "outcome=started")
 	return map[string]any{"started": true}, nil
 }

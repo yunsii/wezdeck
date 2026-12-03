@@ -12,6 +12,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 type catalogEntry struct {
@@ -139,7 +141,7 @@ func refreshCatalog(path string, previous map[string]catalogEntry) {
 	entries := buildCatalog(home, previous)
 	doc := catalogDisk{Version: 1, IndexedAt: time.Now().UnixMilli(), Entries: entries}
 	if err := writeCatalogDisk(path, doc); err != nil {
-		relayLogf("session_catalog", "outcome=save_failed count=%d ms=%d error=%q", len(entries), time.Since(started).Milliseconds(), err.Error())
+		hostlog.Logf("session_catalog", "outcome=save_failed count=%d ms=%d error=%q", len(entries), time.Since(started).Milliseconds(), err.Error())
 	}
 	catalogState.Lock()
 	if catalogState.path == path {
@@ -148,7 +150,7 @@ func refreshCatalog(path string, previous map[string]catalogEntry) {
 		catalogState.scanning = false
 	}
 	catalogState.Unlock()
-	relayLogf("session_catalog", "outcome=refreshed count=%d ms=%d", len(entries), time.Since(started).Milliseconds())
+	hostlog.Logf("session_catalog", "outcome=refreshed count=%d ms=%d", len(entries), time.Since(started).Milliseconds())
 }
 
 func buildCatalog(home string, previous map[string]catalogEntry) map[string]catalogEntry {

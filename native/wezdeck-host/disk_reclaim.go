@@ -13,6 +13,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 type diskReclaimState struct {
@@ -207,12 +209,12 @@ func startDiskReclaim(args json.RawMessage, via, device string) (any, error) {
 				state.Phase, state.Error = "failed", err.Error()
 				_ = writeDiskReclaimState(state)
 			}
-			relayLogf("disk_reclaim", "task=%s device=%s outcome=launch_failed err=%q", id, device, err)
+			hostlog.Logf("disk_reclaim", "task=%s device=%s outcome=launch_failed err=%q", id, device, err)
 			return
 		}
-		relayLogf("disk_reclaim", "task=%s device=%s outcome=worker_queued", id, device)
+		hostlog.Logf("disk_reclaim", "task=%s device=%s outcome=worker_queued", id, device)
 	}()
-	relayLogf("disk_reclaim", "task=%s device=%s outcome=accepted", id, device)
+	hostlog.Logf("disk_reclaim", "task=%s device=%s outcome=accepted", id, device)
 	return map[string]any{"v": 1, "ok": true, "task_id": id, "phase": "queued"}, nil
 }
 

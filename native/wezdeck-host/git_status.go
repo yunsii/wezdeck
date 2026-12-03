@@ -12,6 +12,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 type gitStatus struct {
@@ -69,7 +71,7 @@ func worktreeGitStatus(cwd string) *gitStatus {
 		status = prev
 	}
 	if took >= gitStatusSlow || ctx.Err() != nil {
-		relayLogf("git_status", "cwd=%q ms=%d ok=%t stale=%t", cwd, took.Milliseconds(), err == nil, err != nil && status != nil)
+		hostlog.Logf("git_status", "cwd=%q ms=%d ok=%t stale=%t", cwd, took.Milliseconds(), err == nil, err != nil && status != nil)
 	}
 	gitStatusMu.Lock()
 	gitStatusCache[cwd] = gitStatusEntry{at: time.Now(), status: status}

@@ -9,6 +9,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 type catalogOpenJob struct {
@@ -49,7 +51,7 @@ func startCatalogOpen(args json.RawMessage) (any, error) {
 		return nil, err
 	}
 	if historyTargetOpen(entry.ID, entry.Cwd, entry.Profile, live) {
-		relayLogf("session_open", "id=%s outcome=already_open", entry.ID)
+		hostlog.Logf("session_open", "id=%s outcome=already_open", entry.ID)
 		return map[string]any{"v": 1, "ok": true, "session_id": entry.ID, "open": true}, nil
 	}
 	if err := validateNewSessionAgent(entry.Profile, false); err != nil {
@@ -82,9 +84,9 @@ func startCatalogOpen(args json.RawMessage) (any, error) {
 				j.Stage, j.SessionID, j.Pane = "done", entry.ID, pane
 			}
 		})
-		relayLogf("session_open", "id=%s profile=%s outcome=%s pane=%s ms=%d error=%q",
+		hostlog.Logf("session_open", "id=%s profile=%s outcome=%s pane=%s ms=%d error=%q",
 			entry.ID, entry.Profile, map[bool]string{true: "failed", false: "ready"}[err != nil],
-			pane, time.Since(started).Milliseconds(), errText(err))
+			pane, time.Since(started).Milliseconds(), hostlog.ErrText(err))
 	}()
 	return map[string]any{"v": 1, "ok": true, "job": job.Job}, nil
 }

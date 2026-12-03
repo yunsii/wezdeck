@@ -22,6 +22,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 func restartSession(args json.RawMessage) (any, error) {
@@ -80,7 +82,7 @@ func restartSession(args json.RawMessage) (any, error) {
 			result[k] = v
 		}
 	}
-	relayLogf("session_restart", "id=%s fresh=%t agent=%s outcome=%q new=%s ms=%d",
+	hostlog.Logf("session_restart", "id=%s fresh=%t agent=%s outcome=%q new=%s ms=%d",
 		a.ID, a.Fresh, agent, result["outcome"], result["session_id"], time.Since(start).Milliseconds())
 	if err != nil || result["outcome"] != "respawned" {
 		msg := result["outcome"]

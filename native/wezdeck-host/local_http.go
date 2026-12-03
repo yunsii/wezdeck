@@ -18,6 +18,8 @@ import (
 	"syscall"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/localhttp"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 const defaultLocalListen = "127.0.0.1:35793"
@@ -48,7 +50,7 @@ func runLocal(args []string) error {
 		return err
 	}
 	// bridge_rpc rows (via=http) go to relay.log next to the Runtime bridge's
-	defer initBridgeLog()()
+	defer hostlog.Init()()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	go watchLocalDiag(ctx, server.Nudge, logger)

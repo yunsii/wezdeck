@@ -21,6 +21,8 @@ import (
 	"syscall"
 	"time"
 	"unicode/utf8"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 const (
@@ -293,7 +295,7 @@ func rebindOutboxSession(fromID, toID string) {
 	}
 	if changed > 0 {
 		_ = saveOutboxLocked(s)
-		relayLogf("outbox_rebind", "reason=replaced_from from=%s to=%s count=%d", fromID, toID, changed)
+		hostlog.Logf("outbox_rebind", "reason=replaced_from from=%s to=%s count=%d", fromID, toID, changed)
 	}
 }
 
@@ -333,7 +335,7 @@ func rebindPendingOutboxForPane(pane string, pendingIDs map[string]bool, toID st
 	}
 	if changed > 0 {
 		_ = saveOutboxLocked(s)
-		relayLogf("outbox_rebind", "reason=pane_pending pane=%s from=%s to=%s count=%d", pane, sampleFrom, toID, changed)
+		hostlog.Logf("outbox_rebind", "reason=pane_pending pane=%s from=%s to=%s count=%d", pane, sampleFrom, toID, changed)
 	}
 }
 
@@ -365,7 +367,7 @@ func dismissSessionOutbox(sessionID, reason string) int {
 	}
 	if changed > 0 {
 		_ = saveOutboxLocked(s)
-		relayLogf("outbox_boundary", "session=%s action=dismiss count=%d reason=%q", sessionID, changed, reason)
+		hostlog.Logf("outbox_boundary", "session=%s action=dismiss count=%d reason=%q", sessionID, changed, reason)
 	}
 	return changed
 }
@@ -550,7 +552,7 @@ func reconcileSessionOutbox(sessionID string, messages []chatMessage, busy bool,
 			if tr.matchedIdx != nil {
 				idxVal = *tr.matchedIdx
 			}
-			relayLogf("outbox_reconcile", "id=%s op_id=%s session=%s from=%s to=%s matched_idx=%d age_ms=%d",
+			hostlog.Logf("outbox_reconcile", "id=%s op_id=%s session=%s from=%s to=%s matched_idx=%d age_ms=%d",
 				tr.id, tr.clientOp, sessionID, tr.from, tr.to, idxVal, tr.ageMs)
 		}
 	}
@@ -755,7 +757,7 @@ func writeSentAction(args json.RawMessage) (any, error) {
 		if !ok {
 			return nil, errors.New("sent.action: record not found")
 		}
-		relayLogf("outbox_action", "op=dismiss id=%s session=%s", rec.ID, rec.SessionID)
+		hostlog.Logf("outbox_action", "op=dismiss id=%s session=%s", rec.ID, rec.SessionID)
 		return map[string]any{"v": 1, "ok": true, "item": rec}, nil
 	case "confirm":
 		nowMs := time.Now().UnixMilli()
@@ -766,7 +768,7 @@ func writeSentAction(args json.RawMessage) (any, error) {
 		if !ok {
 			return nil, errors.New("sent.action: record not found")
 		}
-		relayLogf("outbox_action", "op=confirm id=%s session=%s", rec.ID, rec.SessionID)
+		hostlog.Logf("outbox_action", "op=confirm id=%s session=%s", rec.ID, rec.SessionID)
 		return map[string]any{"v": 1, "ok": true, "item": rec}, nil
 	case "delete":
 		unlock := lockOutbox()
@@ -781,7 +783,7 @@ func writeSentAction(args json.RawMessage) (any, error) {
 		if err := saveOutboxLocked(s); err != nil {
 			return nil, err
 		}
-		relayLogf("outbox_action", "op=delete id=%s session=%s", removed.ID, removed.SessionID)
+		hostlog.Logf("outbox_action", "op=delete id=%s session=%s", removed.ID, removed.SessionID)
 		return map[string]any{"v": 1, "ok": true, "deleted": removed.ID}, nil
 	default:
 		return nil, fmt.Errorf("sent.action: unknown op %q", a.Op)

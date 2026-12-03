@@ -11,6 +11,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 type sessionRelayRecord struct {
@@ -233,7 +235,7 @@ func sessionCLIChat(id string) string {
 	if ws == nil || ws.current() == nil || ws.current().AgentID == id {
 		return id
 	}
-	relayLogf("session_cli", "action=resolve id=%s chat=%s", id, ws.current().AgentID)
+	hostlog.Logf("session_cli", "action=resolve id=%s chat=%s", id, ws.current().AgentID)
 	return ws.current().AgentID
 }
 
@@ -257,7 +259,7 @@ func sessionCLIRelay(id string) (string, string, string, error) {
 	}
 	if prior, ok := doc.Relays[id]; ok {
 		if socket, pane, alive := sessionCLIExistingRelay(id, prior); alive {
-			relayLogf("session_cli", "action=relay outcome=prior id=%s target=%s pane=%s", id, prior.Target, pane)
+			hostlog.Logf("session_cli", "action=relay outcome=prior id=%s target=%s pane=%s", id, prior.Target, pane)
 			return socket, pane, prior.Target, nil
 		}
 		if prior.Target != "" {
@@ -285,7 +287,7 @@ func sessionCLIRelay(id string) (string, string, string, error) {
 			if err := writeSessionRelays(doc); err != nil {
 				return "", "", "", err
 			}
-			relayLogf("session_cli", "action=relay outcome=reopened id=%s target=%s pane=%s", id, prior.Target, pane)
+			hostlog.Logf("session_cli", "action=relay outcome=reopened id=%s target=%s pane=%s", id, prior.Target, pane)
 			return reopenSocket, pane, prior.Target, nil
 		}
 		if _, err := tmuxCmd(prior.Socket, "display-message", "-p", "-t", prior.Pane, "#{pane_id}").Output(); err == nil {
@@ -299,7 +301,7 @@ func sessionCLIRelay(id string) (string, string, string, error) {
 	if live, ok, err := sessionCLILive(id, entry.Cwd, entry.Profile); err != nil {
 		return "", "", "", err
 	} else if ok {
-		relayLogf("session_cli", "action=relay outcome=existing id=%s pane=%s", id, live.TmuxPane)
+		hostlog.Logf("session_cli", "action=relay outcome=existing id=%s pane=%s", id, live.TmuxPane)
 		return live.TmuxSocket, live.TmuxPane, id, nil
 	}
 	if err := validateNewSessionAgent(entry.Profile, false); err != nil {
@@ -335,7 +337,7 @@ func sessionCLIRelay(id string) (string, string, string, error) {
 	if err := writeSessionRelays(doc); err != nil {
 		return "", "", "", err
 	}
-	relayLogf("session_cli", "action=relay outcome=created id=%s target=%s pane=%s", id, target, record.Pane)
+	hostlog.Logf("session_cli", "action=relay outcome=created id=%s target=%s pane=%s", id, target, record.Pane)
 	return record.Socket, record.Pane, target, nil
 }
 
@@ -350,10 +352,10 @@ func runSessionCLI(args []string) error {
 	started := time.Now()
 	socket, pane, target, err := sessionCLIRelay(args[1])
 	if err != nil {
-		relayLogf("session_cli", "action=relay outcome=failed id=%s ms=%d error=%q", args[1], time.Since(started).Milliseconds(), err)
+		hostlog.Logf("session_cli", "action=relay outcome=failed id=%s ms=%d error=%q", args[1], time.Since(started).Milliseconds(), err)
 		return err
 	}
-	relayLogf("session_cli", "action=relay outcome=ready id=%s target=%s pane=%s ms=%d", args[1], target, pane, time.Since(started).Milliseconds())
+	hostlog.Logf("session_cli", "action=relay outcome=ready id=%s target=%s pane=%s ms=%d", args[1], target, pane, time.Since(started).Milliseconds())
 	name, err := tmuxCmd(socket, "display-message", "-p", "-t", pane, "#{session_name}").Output()
 	if err != nil {
 		return err
@@ -367,11 +369,11 @@ func runSessionCLI(args []string) error {
 		// terminal ran this command; --here attaches in place instead.
 		client, err := sessionCLIOpenTerminal(socket, pane)
 		if err == nil {
-			relayLogf("session_cli", "action=open outcome=dispatched client=%s pane=%s", client, pane)
+			hostlog.Logf("session_cli", "action=open outcome=dispatched client=%s pane=%s", client, pane)
 			fmt.Fprintf(os.Stderr, "wezdeck: session %s opened in %s\n", target, client)
 			return nil
 		}
-		relayLogf("session_cli", "action=open outcome=failed pane=%s error=%q", pane, err)
+		hostlog.Logf("session_cli", "action=open outcome=failed pane=%s error=%q", pane, err)
 		fmt.Fprintf(os.Stderr, "wezdeck: could not open the selected terminal (%v); attaching here\n", err)
 	}
 	fmt.Fprintf(os.Stderr, "wezdeck: session %s in %s\n", target, pane)

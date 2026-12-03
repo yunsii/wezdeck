@@ -18,6 +18,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 func guardSession(id string) (attentionEntry, error) {
@@ -40,13 +42,13 @@ func guardSession(id string) (attentionEntry, error) {
 		return attentionEntry{}, errors.New("the session's tmux pane is gone")
 	}
 	if codexPaneUnavailable(e.AgentName, cmd) {
-		relayLogf("codex_pane", "outcome=unavailable id=%s pane=%s", id, e.TmuxPane)
+		hostlog.Logf("codex_pane", "outcome=unavailable id=%s pane=%s", id, e.TmuxPane)
 		return attentionEntry{}, errors.New("the session's Codex pane is unavailable")
 	}
 	if strings.EqualFold(e.AgentName, "codex") && cmd == "codex" {
 		screen, _ := tmuxCmd(e.TmuxSocket, "capture-pane", "-p", "-t", e.TmuxPane).Output()
 		if isCodexConversationLocked(string(screen)) {
-			relayLogf("codex_pane", "outcome=conversation_locked id=%s pane=%s", id, e.TmuxPane)
+			hostlog.Logf("codex_pane", "outcome=conversation_locked id=%s pane=%s", id, e.TmuxPane)
 			return attentionEntry{}, errors.New("the Codex conversation is open in another app")
 		}
 	}
@@ -129,7 +131,7 @@ func sendToSessionWithMeta(args json.RawMessage, via, device, clientOp string) (
 			TranscriptEndAtSend: sessionTranscriptLen(e),
 		})
 		if deduped {
-			relayLogf("outbox_record", "id=%s op_id=%s session=%s kind=message chars=%d attachments=%d status=%s deduped=true",
+			hostlog.Logf("outbox_record", "id=%s op_id=%s session=%s kind=message chars=%d attachments=%d status=%s deduped=true",
 				rec.ID, clientOp, a.ID, len([]rune(rawText)), len(rawAttachments), rec.Status)
 			if rec.Status == "failed" {
 				return nil, errors.New(rec.Error)
@@ -144,7 +146,7 @@ func sendToSessionWithMeta(args json.RawMessage, via, device, clientOp string) (
 		err = pasteToPane(e.TmuxSocket, e.TmuxPane, a.Text)
 		logPaneWrite(e, clientOp, "send", started, err)
 	} else {
-		relayLogf("session_new_conv", "id=%s agent=codex pane=%s op_id=%q via=%q device=%q outcome=resume_chooser", a.ID, e.TmuxPane, clientOp, via, device)
+		hostlog.Logf("session_new_conv", "id=%s agent=codex pane=%s op_id=%q via=%q device=%q outcome=resume_chooser", a.ID, e.TmuxPane, clientOp, via, device)
 	}
 	if err != nil {
 		if sentID != "" {
@@ -152,7 +154,7 @@ func sendToSessionWithMeta(args json.RawMessage, via, device, clientOp string) (
 				r.Status = "failed"
 				r.Error = clip(err.Error(), 300)
 			})
-			relayLogf("outbox_record", "id=%s op_id=%s session=%s kind=message chars=%d attachments=%d status=failed deduped=false",
+			hostlog.Logf("outbox_record", "id=%s op_id=%s session=%s kind=message chars=%d attachments=%d status=failed deduped=false",
 				sentID, clientOp, a.ID, len([]rune(rawText)), len(rawAttachments))
 		}
 		return nil, err
@@ -161,7 +163,7 @@ func sendToSessionWithMeta(args json.RawMessage, via, device, clientOp string) (
 		_, _ = outboxUpdate(sentID, func(r *sentRecord) {
 			r.Status = "pending"
 		})
-		relayLogf("outbox_record", "id=%s op_id=%s session=%s kind=message chars=%d attachments=%d status=pending deduped=false",
+		hostlog.Logf("outbox_record", "id=%s op_id=%s session=%s kind=message chars=%d attachments=%d status=pending deduped=false",
 			sentID, clientOp, a.ID, len([]rune(rawText)), len(rawAttachments))
 	}
 	if renamed, ok := strings.CutPrefix(trimmed, "/rename "); ok {
@@ -175,14 +177,14 @@ func sendToSessionWithMeta(args json.RawMessage, via, device, clientOp string) (
 	}
 	if strings.EqualFold(trimmed, "/new") && sessionAgentFamily(e) == "codex" {
 		if err := selectCodexCurrentWorktree(e); err != nil {
-			relayLogf("session_new_conv", "id=%s agent=codex pane=%s op_id=%q via=%q device=%q outcome=selector_failed error=%v", a.ID, e.TmuxPane, clientOp, via, device, err)
+			hostlog.Logf("session_new_conv", "id=%s agent=codex pane=%s op_id=%q via=%q device=%q outcome=selector_failed error=%v", a.ID, e.TmuxPane, clientOp, via, device, err)
 			return nil, fmt.Errorf("Codex /new was sent, but the current worktree could not be selected: %w", err)
 		}
 	}
 	if strings.EqualFold(trimmed, "/new") && (sessionAgentFamily(e) == "agy" || sessionAgentFamily(e) == "codex") {
 		if pendingID := markPendingNewConversation(e); pendingID != "" {
 			reply["session_id"] = pendingID
-			relayLogf("session_new_conv", "id=%s agent=%s pane=%s op_id=%q via=%q device=%q pending=%s outcome=ready", a.ID, sessionAgentFamily(e), e.TmuxPane, clientOp, via, device, pendingID)
+			hostlog.Logf("session_new_conv", "id=%s agent=%s pane=%s op_id=%q via=%q device=%q pending=%s outcome=ready", a.ID, sessionAgentFamily(e), e.TmuxPane, clientOp, via, device, pendingID)
 		} else {
 			return nil, errors.New("new conversation opened, but its session state could not be recorded")
 		}

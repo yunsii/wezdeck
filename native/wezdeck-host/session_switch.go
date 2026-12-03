@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 // switchConversation starts the target before replacing an idle source pane,
@@ -57,11 +59,11 @@ func switchConversation(args json.RawMessage) (any, error) {
 		}
 	}
 	if selected == nil || !selected.CanSwitch {
-		relayLogf("session_switch", "from=%s to=%s outcome=target_unavailable", request.ID, request.Target)
+		hostlog.Logf("session_switch", "from=%s to=%s outcome=target_unavailable", request.ID, request.Target)
 		return nil, errors.New("session.switch: target is not available in this worktree and agent profile")
 	}
 	if selected.Open {
-		relayLogf("session_switch", "from=%s to=%s outcome=already_open", request.ID, request.Target)
+		hostlog.Logf("session_switch", "from=%s to=%s outcome=already_open", request.ID, request.Target)
 		return map[string]any{"v": 1, "ok": true, "session_id": request.Target, "open": true}, nil
 	}
 	if codexClearedInSourcePane(source, request.Target, recent) {
@@ -82,7 +84,7 @@ func switchConversation(args json.RawMessage) (any, error) {
 		"-e", "WEZDECK_RESUME_SESSION_ID="+request.Target,
 		"bash", launcher, profile).CombinedOutput()
 	if err != nil {
-		relayLogf("session_switch", "from=%s to=%s outcome=launch_failed ms=%d", request.ID, request.Target, time.Since(started).Milliseconds())
+		hostlog.Logf("session_switch", "from=%s to=%s outcome=launch_failed ms=%d", request.ID, request.Target, time.Since(started).Milliseconds())
 		return nil, fmt.Errorf("session.switch: start agent: %s", strings.TrimSpace(string(out)))
 	}
 	pane := strings.TrimSpace(string(out))
@@ -101,26 +103,26 @@ func switchConversation(args json.RawMessage) (any, error) {
 	_, resumedCwd, command, _, resumedProfile, paneAlive := paneState(resumed)
 	if readyErr != nil || !paneAlive || !ready.HasAgent || resumedCwd != cwd ||
 		profileFamily(resumedProfile) != profileFamily(profile) || !isAgentPane(command, resumed) {
-		relayLogf("session_switch", "from=%s to=%s pane=%s outcome=not_ready reason=%s ms=%d", request.ID, request.Target, pane, ready.Reason, time.Since(started).Milliseconds())
+		hostlog.Logf("session_switch", "from=%s to=%s pane=%s outcome=not_ready reason=%s ms=%d", request.ID, request.Target, pane, ready.Reason, time.Since(started).Milliseconds())
 		return nil, errors.New("session.switch: the resumed agent did not become ready")
 	}
 	if err := recordSwitchedConversation(request.Target, source, pane, profile); err != nil {
-		relayLogf("session_switch", "from=%s to=%s pane=%s outcome=record_failed ms=%d", request.ID, request.Target, pane, time.Since(started).Milliseconds())
+		hostlog.Logf("session_switch", "from=%s to=%s pane=%s outcome=record_failed ms=%d", request.ID, request.Target, pane, time.Since(started).Milliseconds())
 		return nil, err
 	}
 	keep = true
 	outcome := "ready_parallel"
 	if source.Status != "running" && source.WaitingKind == "" {
 		if err := closeSwitchedSourcePane(source, cwd, profile); err != nil {
-			relayLogf("session_switch", "from=%s to=%s pane=%s outcome=source_close_failed error=%q", request.ID, request.Target, source.TmuxPane, err.Error())
+			hostlog.Logf("session_switch", "from=%s to=%s pane=%s outcome=source_close_failed error=%q", request.ID, request.Target, source.TmuxPane, err.Error())
 		} else {
 			outcome = "ready_replaced"
 			if err := archiveSwitchedSource(source, request.Target); err != nil {
-				relayLogf("session_switch", "from=%s to=%s outcome=archive_warning error=%q", request.ID, request.Target, err.Error())
+				hostlog.Logf("session_switch", "from=%s to=%s outcome=archive_warning error=%q", request.ID, request.Target, err.Error())
 			}
 		}
 	}
-	relayLogf("session_switch", "from=%s to=%s pane=%s profile=%s outcome=%s ready_ms=%d total_ms=%d",
+	hostlog.Logf("session_switch", "from=%s to=%s pane=%s profile=%s outcome=%s ready_ms=%d total_ms=%d",
 		request.ID, request.Target, pane, profile, outcome, ready.Duration.Milliseconds(), time.Since(started).Milliseconds())
 	return map[string]any{"v": 1, "ok": true, "session_id": request.Target, "pane": pane}, nil
 }
@@ -213,8 +215,8 @@ func switchCodexInSourcePane(source attentionEntry, target, cwd, profile string)
 	if err != nil || !alive || !ready.HasAgent || resumedCwd != cwd ||
 		profileFamily(resumedProfile) != "codex" || !isAgentPane(command, source) {
 		rollbackErr := restoreBlankCodexPane(source, target, cwd, profile, launcher)
-		relayLogf("session_switch", "from=%s to=%s pane=%s outcome=in_place_failed reason=%q ms=%d",
-			source.SessionID, target, source.TmuxPane, errText(err), time.Since(started).Milliseconds())
+		hostlog.Logf("session_switch", "from=%s to=%s pane=%s outcome=in_place_failed reason=%q ms=%d",
+			source.SessionID, target, source.TmuxPane, hostlog.ErrText(err), time.Since(started).Milliseconds())
 		if rollbackErr != nil {
 			return nil, fmt.Errorf("session.switch: Codex resume and blank-pane rollback failed: %w", rollbackErr)
 		}
@@ -225,10 +227,10 @@ func switchCodexInSourcePane(source attentionEntry, target, cwd, profile string)
 		return nil, err
 	}
 	if err := markInPlaceConversationReplaced(source, target); err != nil {
-		relayLogf("session_switch", "from=%s to=%s pane=%s outcome=redirect_warning error=%q",
+		hostlog.Logf("session_switch", "from=%s to=%s pane=%s outcome=redirect_warning error=%q",
 			source.SessionID, target, source.TmuxPane, err.Error())
 	}
-	relayLogf("session_switch", "from=%s to=%s pane=%s profile=%s outcome=ready_in_place ready_ms=%d total_ms=%d",
+	hostlog.Logf("session_switch", "from=%s to=%s pane=%s profile=%s outcome=ready_in_place ready_ms=%d total_ms=%d",
 		source.SessionID, target, source.TmuxPane, profile, ready.Duration.Milliseconds(), time.Since(started).Milliseconds())
 	return map[string]any{"v": 1, "ok": true, "session_id": target, "pane": source.TmuxPane}, nil
 }

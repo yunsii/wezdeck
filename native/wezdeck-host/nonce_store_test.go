@@ -6,6 +6,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 // a nonce seen before a restart is still a replay after it; stale ones go
@@ -43,7 +45,7 @@ func TestRelayLogIsOwnerOnly(t *testing.T) {
 	if err := os.WriteFile(path, []byte("old\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	f, err := openRelayLog(path)
+	f, err := hostlog.Open(path)
 	if err != nil {
 		t.Fatal(err)
 	}

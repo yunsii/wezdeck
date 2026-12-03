@@ -17,6 +17,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 type agentProfile struct {
@@ -356,7 +358,7 @@ func configureAgentModel(args json.RawMessage) (any, error) {
 			return nil, errors.New("agent.profile.model: cannot save model override")
 		}
 	}
-	relayLogf("agent_profile", "profile=%s model_override=%q", input.Profile, input.Model)
+	hostlog.Logf("agent_profile", "profile=%s model_override=%q", input.Profile, input.Model)
 	return map[string]any{"v": 1, "ok": true}, nil
 }
 
@@ -512,6 +514,6 @@ func configureKimiProfile(args json.RawMessage) (any, error) {
 	if err := os.Rename(tmp.Name(), path); err != nil {
 		return nil, errors.New("agent.profile.configure: cannot install credential file")
 	}
-	relayLogf("agent_profile", "profile=claude_kimi configured=true model=%q", input.Model)
+	hostlog.Logf("agent_profile", "profile=claude_kimi configured=true model=%q", input.Model)
 	return map[string]any{"v": 1, "ok": true, "configured": true}, nil
 }

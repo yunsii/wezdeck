@@ -23,6 +23,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 const (
@@ -83,7 +85,7 @@ func repoLinks(args json.RawMessage) (any, error) {
 				"vscode-links is not installed on the host (run scripts/runtime/setup-vscode-links.sh --install)",
 			},
 		}
-		relayLogf("repo_links", "dir=%q n=0 diags=1 cli_available=false cached=false ms=%d", dir, time.Since(start).Milliseconds())
+		hostlog.Logf("repo_links", "dir=%q n=0 diags=1 cli_available=false cached=false ms=%d", dir, time.Since(start).Milliseconds())
 		return reply, nil
 	}
 
@@ -93,7 +95,7 @@ func repoLinks(args json.RawMessage) (any, error) {
 		entry, ok := repoLinksCache[cacheKey]
 		repoLinksMu.Unlock()
 		if ok && time.Since(entry.at) < repoLinksCacheTTL {
-			relayLogf("repo_links", "dir=%q n=%d diags=%d cli_available=true cached=true ms=%d",
+			hostlog.Logf("repo_links", "dir=%q n=%d diags=%d cli_available=true cached=true ms=%d",
 				dir, len(entry.reply.Links), len(entry.reply.Diagnostics), time.Since(start).Milliseconds())
 			return entry.reply, nil
 		}
@@ -111,7 +113,7 @@ func repoLinks(args json.RawMessage) (any, error) {
 	repoLinksMu.Lock()
 	repoLinksCache[cacheKey] = cachedRepoLinks{reply: reply, at: time.Now()}
 	repoLinksMu.Unlock()
-	relayLogf("repo_links", "dir=%q n=%d diags=%d cli_available=true cached=false ms=%d",
+	hostlog.Logf("repo_links", "dir=%q n=%d diags=%d cli_available=true cached=false ms=%d",
 		dir, len(reply.Links), len(reply.Diagnostics), time.Since(start).Milliseconds())
 	return reply, nil
 }

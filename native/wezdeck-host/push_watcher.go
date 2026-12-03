@@ -23,6 +23,8 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 const (
@@ -115,7 +117,7 @@ func pruneAttentionState(ctx context.Context) {
 	defer cancel()
 	script := filepath.Join(repoRoot(), "scripts", "runtime", "attention-jump.sh")
 	if output, err := exec.CommandContext(probeCtx, "bash", script, "--prune").CombinedOutput(); err != nil {
-		relayLogf("attention_prune", "outcome=failed err=%q output=%q", err, strings.TrimSpace(string(output)))
+		hostlog.Logf("attention_prune", "outcome=failed err=%q output=%q", err, strings.TrimSpace(string(output)))
 	}
 }
 
@@ -137,7 +139,7 @@ func (r *relay) sendPush(frame pushEmitFrame) bool {
 	werr := conn.Write(ctx, websocket.MessageText, body)
 	r.wmu.Unlock()
 	r.logf("push_emit", "kind=%s tag=%s badge=%d silent=%t desk_active=%t devices=%d err=%q",
-		frame.Kind, frame.Tag, frame.Badge, frame.Silent, frame.DeskActive, len(frame.Devices), errText(werr))
+		frame.Kind, frame.Tag, frame.Badge, frame.Silent, frame.DeskActive, len(frame.Devices), hostlog.ErrText(werr))
 	return werr == nil
 }
 

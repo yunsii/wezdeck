@@ -10,6 +10,8 @@ package main
 import (
 	"path/filepath"
 	"sync"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 type repoCapacity struct {
@@ -83,5 +85,5 @@ func noteRepoCapacity(root, level string, count, limit int) {
 	if known && prev == level || !known && level == "" {
 		return
 	}
-	relayLogf("repo_capacity", "repo=%q level=%q prev=%q count=%d limit=%d", root, level, prev, count, limit)
+	hostlog.Logf("repo_capacity", "repo=%q level=%q prev=%q count=%d limit=%d", root, level, prev, count, limit)
 }

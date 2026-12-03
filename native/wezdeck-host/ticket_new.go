@@ -24,6 +24,8 @@ import (
 	"regexp"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 type ticketTarget struct {
@@ -245,7 +247,7 @@ func createTicket(args json.RawMessage) (any, error) {
 	if isQuick {
 		modeTag = "quick"
 	}
-	relayLogf("ticket_new", "id=%s mode=%s from=%s to=%s attachments=%d enriching=%t run=%v",
+	hostlog.Logf("ticket_new", "id=%s mode=%s from=%s to=%s attachments=%d enriching=%t run=%v",
 		id, modeTag, a.From, a.To, len(attPaths), shouldEnrich, out["run"])
 	return out, nil
 }

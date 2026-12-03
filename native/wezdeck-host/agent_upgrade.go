@@ -16,6 +16,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 // agentUpgrade: a card's agent runs an older program than the one installed.
@@ -253,7 +255,7 @@ func paneAgentUpgrade(sessionID string, pid int, family string) *agentUpgrade {
 	c.logged[sessionID] = sig
 	c.Unlock()
 	if res != nil && (!seen || prev != sig) {
-		relayLogf("agent_upgrade", "outcome=detected session=%s family=%s reason=%s running=%s installed=%s",
+		hostlog.Logf("agent_upgrade", "outcome=detected session=%s family=%s reason=%s running=%s installed=%s",
 			sessionID, family, res.Reason, res.Running, res.Installed)
 	}
 	return res

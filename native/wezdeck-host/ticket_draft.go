@@ -18,6 +18,8 @@ import (
 	"syscall"
 	"time"
 	"unicode/utf8"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 const ticketDraftTimeout = 45 * time.Second
@@ -376,18 +378,18 @@ func draftTicket(args json.RawMessage) (any, error) {
 	raw, provider, err := runTicketDraftFunc(ctx, prompt)
 	elapsed := time.Since(started).Milliseconds()
 	if err != nil {
-		relayLogf("ticket_draft", "to=%s provider=%s ok=false latency_ms=%d attachments=%d err=%q",
+		hostlog.Logf("ticket_draft", "to=%s provider=%s ok=false latency_ms=%d attachments=%d err=%q",
 			a.To, provider, elapsed, len(a.Attachments), clip(err.Error(), 160))
 		return nil, fmt.Errorf("ticket.draft: %w", err)
 	}
 	parsed, err := parseTicketDraftOutput(raw, known, a.To)
 	if err != nil {
-		relayLogf("ticket_draft", "to=%s provider=%s ok=false latency_ms=%d attachments=%d err=%q",
+		hostlog.Logf("ticket_draft", "to=%s provider=%s ok=false latency_ms=%d attachments=%d err=%q",
 			a.To, provider, elapsed, len(a.Attachments), clip(err.Error(), 160))
 		return nil, fmt.Errorf("ticket.draft: %w", err)
 	}
 	parsed.Provider = provider
-	relayLogf("ticket_draft", "to=%s provider=%s ok=true latency_ms=%d attachments=%d suggested_to=%q",
+	hostlog.Logf("ticket_draft", "to=%s provider=%s ok=true latency_ms=%d attachments=%d suggested_to=%q",
 		a.To, provider, elapsed, len(a.Attachments), parsed.SuggestedTo)
 	return map[string]any{
 		"v":            1,
@@ -424,7 +426,7 @@ func enrichTicketAsync(id, to, text string, attachments []string, sessionID stri
 		_, _ = runTicketCLI("ticket enrich", []string{
 			"enrich", "--id", id, "--status", "failed", "--provider", provider, "--error", clip(err.Error(), 240),
 		})
-		relayLogf("ticket_enrich", "id=%s to=%s provider=%s ok=false latency_ms=%d err=%q",
+		hostlog.Logf("ticket_enrich", "id=%s to=%s provider=%s ok=false latency_ms=%d err=%q",
 			id, to, provider, elapsed, clip(err.Error(), 160))
 		if ticketEnrichDoneHook != nil {
 			ticketEnrichDoneHook(id, false)
@@ -441,7 +443,7 @@ func enrichTicketAsync(id, to, text string, attachments []string, sessionID stri
 		"--status", "done",
 		"--provider", provider,
 	})
-	relayLogf("ticket_enrich", "id=%s to=%s provider=%s ok=%t latency_ms=%d",
+	hostlog.Logf("ticket_enrich", "id=%s to=%s provider=%s ok=%t latency_ms=%d",
 		id, to, provider, enrichErr == nil, elapsed)
 	if ticketEnrichDoneHook != nil {
 		ticketEnrichDoneHook(id, enrichErr == nil)

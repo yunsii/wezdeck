@@ -10,6 +10,8 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 type deviceView struct {
@@ -72,6 +74,6 @@ func setDeviceState(action string, args json.RawMessage) (any, error) {
 	if err := saveDevices(store); err != nil {
 		return nil, err
 	}
-	relayLogf("device_"+strings.TrimPrefix(action, "device."), "via=local device=%s", printable(a.ID))
+	hostlog.Logf("device_"+strings.TrimPrefix(action, "device."), "via=local device=%s", printable(a.ID))
 	return listDevices()
 }

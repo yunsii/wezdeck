@@ -19,6 +19,8 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 var clientOpPattern = regexp.MustCompile(`^[0-9a-f-]{36}$`)
@@ -75,7 +77,7 @@ func runWriteWithSource(action string, args json.RawMessage, via, device string,
 		return result, actionErr
 	}
 	if err := finishWriteReceipt(device, meta.ClientOp, result, actionErr); err != nil {
-		logf("write_receipt_error", "via=%s action=%q device=%s op_id=%s err=%q", via, action, device, meta.ClientOp, errText(err))
+		logf("write_receipt_error", "via=%s action=%q device=%s op_id=%s err=%q", via, action, device, meta.ClientOp, hostlog.ErrText(err))
 		return nil, fmt.Errorf("write result pending: %s", meta.ClientOp)
 	}
 	return result, actionErr
@@ -196,9 +198,9 @@ func runWriteAction(action string, args json.RawMessage, via, device string, cli
 		source = fmt.Sprintf(" client_origin=%q client_agent=%q", client.Origin, client.Agent)
 	}
 	if meta.ClientOp != "" {
-		logf("write", "via=%s action=%q device=%s op_id=%s ok=%t err=%q%s", via, action, device, meta.ClientOp, err == nil, errText(err), source)
+		logf("write", "via=%s action=%q device=%s op_id=%s ok=%t err=%q%s", via, action, device, meta.ClientOp, err == nil, hostlog.ErrText(err), source)
 	} else {
-		logf("write", "via=%s action=%q device=%s ok=%t err=%q%s", via, action, device, err == nil, errText(err), source)
+		logf("write", "via=%s action=%q device=%s ok=%t err=%q%s", via, action, device, err == nil, hostlog.ErrText(err), source)
 	}
 	return result, err
 }

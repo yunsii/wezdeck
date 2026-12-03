@@ -1,6 +1,10 @@
 package main
 
-import "sync"
+import (
+	"sync"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+)
 
 type sessionOrderObservation struct {
 	timeAt      int64
@@ -31,7 +35,7 @@ func observeSessionOrder(card sessionCard, attentionTS int64) {
 	if !sessionOrderChanged(old, seen, current) {
 		return
 	}
-	relayLogf("session_order", "id=%s pane=%s status=%s old_time_at_ms=%d time_at_ms=%d old_time_source=%s time_source=%s old_order_at_ms=%d order_at_ms=%d old_order_source=%s order_source=%s attention_ts_ms=%d",
+	hostlog.Logf("session_order", "id=%s pane=%s status=%s old_time_at_ms=%d time_at_ms=%d old_time_source=%s time_source=%s old_order_at_ms=%d order_at_ms=%d old_order_source=%s order_source=%s attention_ts_ms=%d",
 		card.ID, card.TmuxPane, card.Status, old.timeAt, current.timeAt, old.timeSource, current.timeSource,
 		old.orderAt, current.orderAt, old.orderSource, current.orderSource, attentionTS)
 }

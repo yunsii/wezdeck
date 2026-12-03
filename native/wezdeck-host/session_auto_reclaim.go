@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 const autoReclaimInterval = 24 * time.Hour
@@ -135,7 +137,7 @@ func autoReclaimArchivedWorktrees(ctx context.Context, now time.Time) {
 		}
 		unlock, err := lockSessionWorktree(tree)
 		if err != nil {
-			relayLogf("worktree_auto_reclaim", "outcome=skipped reason=lock worktree=%q", tree)
+			hostlog.Logf("worktree_auto_reclaim", "outcome=skipped reason=lock worktree=%q", tree)
 			continue
 		}
 		newJobsMu.Lock()
@@ -146,7 +148,7 @@ func autoReclaimArchivedWorktrees(ctx context.Context, now time.Time) {
 			outcome = reclaimSessionWorktree(repo, tree, false)
 		}
 		unlock()
-		relayLogf("worktree_auto_reclaim", "outcome=%s worktree=%q", outcome, tree)
+		hostlog.Logf("worktree_auto_reclaim", "outcome=%s worktree=%q", outcome, tree)
 	}
 }
 

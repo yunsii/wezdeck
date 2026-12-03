@@ -7,6 +7,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 type catalogSearchItem struct {
@@ -145,7 +147,7 @@ func searchSessions(args json.RawMessage) (any, error) {
 	results = groupSearchBySession(results, currentSessionStore(), liveIDs)
 	total := len(results)
 	if elapsed := time.Since(started); elapsed >= 150*time.Millisecond {
-		relayLogf("session_catalog", "outcome=search query_chars=%d results=%d ms=%d",
+		hostlog.Logf("session_catalog", "outcome=search query_chars=%d results=%d ms=%d",
 			len([]rune(request.Query)), total, elapsed.Milliseconds())
 	}
 	if request.Offset >= total {

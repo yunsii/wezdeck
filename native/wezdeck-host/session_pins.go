@@ -8,6 +8,8 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 func sessionPinsPath() string {
@@ -75,7 +77,7 @@ func setSessionPin(id string, pinned bool) (int64, error) {
 		return true
 	})
 	if err == nil {
-		relayLogf("session_pin", "outcome=updated id=%s pinned=%t", id, pinned)
+		hostlog.Logf("session_pin", "outcome=updated id=%s pinned=%t", id, pinned)
 	}
 	return at, err
 }

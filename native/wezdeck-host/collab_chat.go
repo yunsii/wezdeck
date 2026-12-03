@@ -25,6 +25,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 var (
@@ -226,7 +228,7 @@ func collabRunChat(args json.RawMessage) (any, error) {
 		page = []chatMessage{}
 	}
 
-	relayLogf("collab_run_chat", "run=%s ticket=%s backend=%s source=%s total=%d running=%t ms=%d",
+	hostlog.Logf("collab_run_chat", "run=%s ticket=%s backend=%s source=%s total=%d running=%t ms=%d",
 		a.Run, ticketID, backend, source, len(msgs), running, time.Since(started).Milliseconds())
 
 	return map[string]any{

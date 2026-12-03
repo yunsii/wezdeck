@@ -12,6 +12,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 const habitTimer = "wezdeck-habit-snapshot.timer"
@@ -223,6 +225,6 @@ func habitScheduleUpdate(args json.RawMessage) (any, error) {
 	default:
 		return nil, errors.New("unknown habit timer operation")
 	}
-	relayLogf("habit_schedule", "op=%s outcome=ok", request.Op)
+	hostlog.Logf("habit_schedule", "op=%s outcome=ok", request.Op)
 	return habitScheduleStatus()
 }

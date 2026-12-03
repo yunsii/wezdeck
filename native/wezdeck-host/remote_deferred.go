@@ -16,6 +16,8 @@ import (
 	"sync"
 	"syscall"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 type deferredMessage struct {
@@ -207,7 +209,7 @@ func deferredPredecessors(id string, e attentionEntry, recent []recentEntry) []s
 func openDeferredForSession(id string) []deferredMessage {
 	items, err := deferredSnapshotForSession(id)
 	if err != nil {
-		relayLogf("deferred_read", "session=%s err=%q", id, errText(err))
+		hostlog.Logf("deferred_read", "session=%s err=%q", id, hostlog.ErrText(err))
 		return []deferredMessage{}
 	}
 	return items
@@ -277,7 +279,7 @@ func enqueueDeferredMessage(args json.RawMessage, via, device, clientOp string) 
 	if err != nil {
 		return nil, err
 	}
-	relayLogf("deferred_enqueue", "id=%s session=%s op_id=%s policy=%s chars=%d attachments=%d via=%s device=%s", item.ID, item.SessionID, clientOp, item.Policy, len([]rune(item.Text)), len(item.Attachments), via, device)
+	hostlog.Logf("deferred_enqueue", "id=%s session=%s op_id=%s policy=%s chars=%d attachments=%d via=%s device=%s", item.ID, item.SessionID, clientOp, item.Policy, len([]rune(item.Text)), len(item.Attachments), via, device)
 	return map[string]any{"v": 1, "ok": true, "item": item}, nil
 }
 
@@ -316,7 +318,7 @@ func updateDeferredPolicy(args json.RawMessage) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	relayLogf("deferred_policy", "id=%s session=%s from=%s to=%s status=%s", item.ID, item.SessionID, previous, item.Policy, item.Status)
+	hostlog.Logf("deferred_policy", "id=%s session=%s from=%s to=%s status=%s", item.ID, item.SessionID, previous, item.Policy, item.Status)
 	return map[string]any{"v": 1, "ok": true, "item": item}, nil
 }
 
@@ -382,7 +384,7 @@ func changeDeferredMessage(args json.RawMessage, action string) (any, error) {
 		return map[string]any{"v": 1, "ok": true, "deduped": true}, nil
 	}
 	if action == "cancel" {
-		relayLogf("deferred_cancel", "id=%s session=%s", item.ID, item.SessionID)
+		hostlog.Logf("deferred_cancel", "id=%s session=%s", item.ID, item.SessionID)
 		return map[string]any{"v": 1, "ok": true}, nil
 	}
 	return deliverDeferredMessage(item)
@@ -426,10 +428,10 @@ func setDeferredResult(id, status string, cause error) error {
 		for i := range s.Items {
 			if s.Items[i].ID == id && s.Items[i].Status == "releasing" {
 				s.Items[i].Status = status
-				s.Items[i].Error = clip(errText(cause), 300)
+				s.Items[i].Error = clip(hostlog.ErrText(cause), 300)
 				if status == "queued" {
 					retrySeconds := 5
-					if match := deferredRetryPattern.FindStringSubmatch(errText(cause)); len(match) == 2 {
+					if match := deferredRetryPattern.FindStringSubmatch(hostlog.ErrText(cause)); len(match) == 2 {
 						if n, err := strconv.Atoi(match[1]); err == nil {
 							retrySeconds = n
 						}
@@ -444,7 +446,7 @@ func setDeferredResult(id, status string, cause error) error {
 		}
 		return nil
 	})
-	relayLogf("deferred_release", "id=%s status=%s err=%q persist_err=%q", id, status, errText(cause), errText(err))
+	hostlog.Logf("deferred_release", "id=%s status=%s err=%q persist_err=%q", id, status, hostlog.ErrText(cause), hostlog.ErrText(err))
 	return err
 }
 
@@ -475,7 +477,7 @@ func processDeferredSessionWith(e attentionEntry, release func(deferredMessage))
 			}
 			return nil
 		}); err != nil {
-			relayLogf("deferred_arm", "session=%s err=%q", e.SessionID, errText(err))
+			hostlog.Logf("deferred_arm", "session=%s err=%q", e.SessionID, hostlog.ErrText(err))
 		}
 		return
 	}
@@ -499,7 +501,7 @@ func processDeferredSessionWith(e attentionEntry, release func(deferredMessage))
 			}
 			return nil
 		}); err != nil {
-			relayLogf("deferred_arm", "session=%s err=%q", e.SessionID, errText(err))
+			hostlog.Logf("deferred_arm", "session=%s err=%q", e.SessionID, hostlog.ErrText(err))
 			return
 		}
 	}
@@ -521,10 +523,10 @@ func processDeferredSessionWith(e attentionEntry, release func(deferredMessage))
 			}
 			return nil
 		}); err != nil {
-			relayLogf("deferred_review", "session=%s err=%q", e.SessionID, errText(err))
+			hostlog.Logf("deferred_review", "session=%s err=%q", e.SessionID, hostlog.ErrText(err))
 			return
 		}
-		relayLogf("deferred_review", "id=%s session=%s", first.ID, e.SessionID)
+		hostlog.Logf("deferred_review", "id=%s session=%s", first.ID, e.SessionID)
 		return
 	}
 	if first.Status == "queued" || first.Status == "releasing" {
@@ -536,7 +538,7 @@ func processDeferredSessionWith(e attentionEntry, release func(deferredMessage))
 			}
 			return nil
 		}); err != nil {
-			relayLogf("deferred_release", "session=%s err=%q", e.SessionID, errText(err))
+			hostlog.Logf("deferred_release", "session=%s err=%q", e.SessionID, hostlog.ErrText(err))
 			return
 		}
 		release(first)
@@ -628,8 +630,8 @@ func carryDeferredToChat(move chatMove) {
 		return nil
 	})
 	if err != nil {
-		relayLogf("deferred_rebind", "session=%s to=%s err=%q", move.Session, move.To, errText(err))
+		hostlog.Logf("deferred_rebind", "session=%s to=%s err=%q", move.Session, move.To, hostlog.ErrText(err))
 	} else if moved > 0 {
-		relayLogf("deferred_rebind", "session=%s to=%s count=%d", move.Session, move.To, moved)
+		hostlog.Logf("deferred_rebind", "session=%s to=%s count=%d", move.Session, move.To, moved)
 	}
 }

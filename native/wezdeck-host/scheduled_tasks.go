@@ -17,6 +17,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 type scheduledTimer struct {
@@ -439,6 +441,6 @@ func controlScheduledTask(args json.RawMessage) (any, error) {
 	default:
 		return nil, errors.New("unknown scheduled task kind")
 	}
-	relayLogf("scheduled_task", "kind=%s op=%s outcome=ok", request.Kind, request.Op)
+	hostlog.Logf("scheduled_task", "kind=%s op=%s outcome=ok", request.Kind, request.Op)
 	return scheduledTasks()
 }

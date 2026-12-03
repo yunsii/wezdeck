@@ -8,6 +8,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 var codexTitleIndex struct {
@@ -42,7 +44,7 @@ func codexSessionTitle(rollout string) string {
 	started := time.Now()
 	data, err := os.ReadFile(index)
 	if err != nil {
-		relayLogf("session_title_index", "agent=codex outcome=read_error")
+		hostlog.Logf("session_title_index", "agent=codex outcome=read_error")
 		return ""
 	}
 	titles := make(map[string]string)
@@ -58,6 +60,6 @@ func codexSessionTitle(rollout string) string {
 		}
 	}
 	codexTitleIndex.path, codexTitleIndex.info, codexTitleIndex.titles = index, info, titles
-	relayLogf("session_title_index", "agent=codex outcome=refreshed entries=%d ms=%d", len(titles), time.Since(started).Milliseconds())
+	hostlog.Logf("session_title_index", "agent=codex outcome=refreshed entries=%d ms=%d", len(titles), time.Since(started).Milliseconds())
 	return titles[id]
 }

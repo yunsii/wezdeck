@@ -19,6 +19,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 const (
@@ -180,7 +182,7 @@ func pruneUploads(dir string) {
 		}
 	}
 	if pruned > 0 || kept > 0 {
-		relayLogf("upload_prune", "pruned=%d pinned_kept=%d", pruned, kept)
+		hostlog.Logf("upload_prune", "pruned=%d pinned_kept=%d", pruned, kept)
 	}
 }
 

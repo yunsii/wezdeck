@@ -15,6 +15,8 @@ import (
 	"strconv"
 	"sync"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 const (
@@ -115,20 +117,20 @@ func upgradeOneIdleSession(now time.Time, list func() ([]sessionCard, error), re
 		upgrader.failedAt = now
 		upgrader.failed[c.ID] = clip(err.Error(), 200)
 		upgrader.Unlock()
-		relayLogf("agent_upgrade", "outcome=restart_failed session=%s family=%s running=%s installed=%s ms=%d err=%q",
+		hostlog.Logf("agent_upgrade", "outcome=restart_failed session=%s family=%s running=%s installed=%s ms=%d err=%q",
 			c.ID, c.Agent, c.Upgrade.Running, c.Upgrade.Installed, ms, clip(err.Error(), 200))
 		return
 	}
 	if c.Upgrade.Reason == "otel" {
 		markOTelRestart(c.ID)
 	}
-	relayLogf("agent_upgrade", "outcome=restarted session=%s family=%s running=%s installed=%s reason=%s ms=%d candidates=%d",
+	hostlog.Logf("agent_upgrade", "outcome=restarted session=%s family=%s running=%s installed=%s reason=%s ms=%d candidates=%d",
 		c.ID, c.Agent, c.Upgrade.Running, c.Upgrade.Installed, c.Upgrade.Reason, ms, len(candidates))
 }
 
 func runAgentUpgrader(ctx context.Context) {
 	if os.Getenv("WEZDECK_AGENT_UPGRADE") == "0" {
-		relayLogf("agent_upgrade", "outcome=disabled")
+		hostlog.Logf("agent_upgrade", "outcome=disabled")
 		return
 	}
 	every := upgradeDefaultEvery

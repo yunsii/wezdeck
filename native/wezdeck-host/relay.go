@@ -30,6 +30,8 @@ import (
 
 	"github.com/coder/websocket"
 	"github.com/pion/webrtc/v4"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 const relayDrainTimeout = 5 * time.Second
@@ -147,80 +149,15 @@ func relayLogPath() string {
 	return ""
 }
 
+func init() { hostlog.Path = relayLogPath }
+
 // logf writes one `ts category=relay event=… key=value` row (docs/logging-conventions.md).
 func (r *relay) logf(event string, format string, args ...any) {
-	line := fmt.Sprintf("%s category=relay event=%s %s\n", time.Now().Format(time.RFC3339Nano), event, fmt.Sprintf(format, args...))
+	line := hostlog.Line(event, format, args...)
 	fmt.Fprint(os.Stderr, line)
 	if r.log != nil {
 		_, _ = r.log.WriteString(line)
 	}
-}
-
-// activeRelay: the running relay, for background work (session_new.go) that
-// logs after its RPC has returned
-var activeRelay *relay
-
-var (
-	bridgeLogMu   sync.Mutex
-	bridgeLogFile *os.File
-)
-
-func initBridgeLog() func() {
-	path := relayLogPath()
-	if path == "" {
-		return func() {}
-	}
-	f, err := openRelayLog(path)
-	if err != nil {
-		return func() {}
-	}
-	bridgeLogMu.Lock()
-	bridgeLogFile = f
-	bridgeLogMu.Unlock()
-	return func() {
-		bridgeLogMu.Lock()
-		if bridgeLogFile == f {
-			bridgeLogFile = nil
-		}
-		bridgeLogMu.Unlock()
-		_ = f.Close()
-	}
-}
-
-func relayLogf(event, format string, args ...any) {
-	if r := activeRelay; r != nil {
-		r.logf(event, format, args...)
-		return
-	}
-	// no relay in this process (the Runtime bridge, `serve`): the same row
-	// goes to relay.log, so local writes and timings are on record next to remote ones
-	line := fmt.Sprintf("%s category=relay event=%s %s\n", time.Now().Format(time.RFC3339Nano), event, fmt.Sprintf(format, args...))
-	fmt.Fprint(os.Stderr, line)
-	bridgeLogMu.Lock()
-	f := bridgeLogFile
-	bridgeLogMu.Unlock()
-	if f != nil {
-		_, _ = f.WriteString(line)
-		return
-	}
-	if path := relayLogPath(); path != "" {
-		if opened, err := openRelayLog(path); err == nil {
-			_, _ = opened.WriteString(line)
-			_ = opened.Close()
-		}
-	}
-}
-
-// openRelayLog: owner-only. The rows name devices, attachments, worktree
-// paths and ticket ids, and carry CLI error text; a file made 0644 before
-// is tightened when opened.
-func openRelayLog(path string) (*os.File, error) {
-	_ = os.MkdirAll(filepath.Dir(path), 0o700)
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
-	if err == nil {
-		_ = f.Chmod(0o600)
-	}
-	return f, err
 }
 
 func runRelay() error {
@@ -231,9 +168,9 @@ func runRelay() error {
 	url := relayURL()
 	r := &relay{peers: map[string]*webrtc.PeerConnection{}, clients: map[string]*clientChan{}}
 	r.loadAuthed()
-	activeRelay = r
+	hostlog.SetRelay(r.logf)
 	if path := relayLogPath(); path != "" {
-		if f, err := openRelayLog(path); err == nil {
+		if f, err := hostlog.Open(path); err == nil {
 			r.log = f
 			defer f.Close()
 		}
@@ -289,7 +226,7 @@ func runRelay() error {
 			backoff = 250 * time.Millisecond
 		}
 		wait := backoff + time.Duration(rand.Int63n(int64(backoff/2)+1))
-		r.logf("disconnected", "err=%q retry_in_ms=%d", errText(err), wait.Milliseconds())
+		r.logf("disconnected", "err=%q retry_in_ms=%d", hostlog.ErrText(err), wait.Milliseconds())
 		select {
 		case <-rootCtx.Done():
 		case <-time.After(wait):
@@ -306,13 +243,6 @@ func runRelay() error {
 	r.closePeers()
 	r.logf("shutdown", "drained=%t", drained)
 	return nil
-}
-
-func errText(err error) string {
-	if err == nil {
-		return ""
-	}
-	return err.Error()
 }
 
 func (r *relay) session(parent context.Context, url, token string) error {
@@ -393,7 +323,7 @@ func (r *relay) session(parent context.Context, url, token string) error {
 				r.wmu.Unlock()
 				wcancel()
 				if werr != nil && ctx.Err() == nil {
-					r.logf("ping_error", "err=%q", errText(werr))
+					r.logf("ping_error", "err=%q", hostlog.ErrText(werr))
 				}
 			}
 		}
@@ -454,7 +384,7 @@ func (r *relay) send(f relayFrame) {
 	err := conn.Write(ctx, websocket.MessageText, body)
 	r.wmu.Unlock()
 	if err != nil {
-		r.logf("send_error", "t=%s cid=%s action=%q err=%q", f.T, f.Cid, f.Action, errText(err))
+		r.logf("send_error", "t=%s cid=%s action=%q err=%q", f.T, f.Cid, f.Action, hostlog.ErrText(err))
 	}
 }
 
@@ -574,7 +504,7 @@ func dispatchRPC(f relayFrame, via string, r *relay, timingOpt ...*rpcTiming) (a
 		out, err := registerDeviceOutcome(f.Args)
 		if err != nil {
 			r.logf("device_register_denied", "via=%s cid=%s device=%s reason=%s approved=%d pending=%d err=%q",
-				via, f.Cid, out.DeviceID, out.DeniedReason, out.ApprovedCount, out.PendingCount, errText(err))
+				via, f.Cid, out.DeviceID, out.DeniedReason, out.ApprovedCount, out.PendingCount, hostlog.ErrText(err))
 			return nil, err
 		}
 		r.logf("device_register", "via=%s cid=%s device=%s state=%s invite_bound=%t",
@@ -647,9 +577,9 @@ func handleRPC(f relayFrame, via string, r *relay) relayFrame {
 	result, err := dispatchRPC(f, via, r, &timing)
 	ok := err == nil
 	ms := time.Since(started).Milliseconds()
-	r.logf("rpc", "via=%s action=%q ok=%t ms=%d err=%q", via, f.Action, ok, ms, errText(err))
+	r.logf("rpc", "via=%s action=%q ok=%t ms=%d err=%q", via, f.Action, ok, ms, hostlog.ErrText(err))
 	if slowMS := slowThresholdMS("WEZDECK_RELAY_SLOW_RPC_MS", relaySlowRPCDefaultMS); slowMS > 0 && ms >= slowMS {
-		r.logf("rpc_slow", "via=%s action=%q ok=%t ms=%d threshold_ms=%d%s err=%q", via, f.Action, ok, ms, slowMS, timing.suffix(), errText(err))
+		r.logf("rpc_slow", "via=%s action=%q ok=%t ms=%d threshold_ms=%d%s err=%q", via, f.Action, ok, ms, slowMS, timing.suffix(), hostlog.ErrText(err))
 	}
 	if err != nil {
 		return relayFrame{T: "res", ID: f.ID, OK: &ok, Error: err.Error(), HostMS: &ms}

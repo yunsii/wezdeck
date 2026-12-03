@@ -8,6 +8,8 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 type agentProfileSettings struct {
@@ -107,6 +109,6 @@ func configureAgentProfileSettings(args json.RawMessage) (any, error) {
 			return nil, errors.New("agent.profile.settings: cannot save settings")
 		}
 	}
-	relayLogf("agent_profile", "profile=%s disabled=%t note_present=%t permission=%q", input.Profile, *input.Disabled, note != "", permission)
+	hostlog.Logf("agent_profile", "profile=%s disabled=%t note_present=%t permission=%q", input.Profile, *input.Disabled, note != "", permission)
 	return map[string]any{"v": 1, "ok": true}, nil
 }

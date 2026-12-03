@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 func TestAttentionFileCacheAvoidsRepeatedGlob(t *testing.T) {
@@ -52,7 +54,7 @@ func TestHandleRPCAttachesHostMSAndLogsSlowRPC(t *testing.T) {
 	t.Setenv("WEZDECK_RELAY_SLOW_RPC_MS", "0")
 
 	logPath := filepath.Join(dir, "relay.log")
-	f, err := openRelayLog(logPath)
+	f, err := hostlog.Open(logPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -80,7 +82,7 @@ func TestHandleRPCAttachesHostMSAndLogsSlowRPC(t *testing.T) {
 
 	// Re-run with threshold 1ms and verify slow row formatting works when triggered.
 	t.Setenv("WEZDECK_RELAY_SLOW_RPC_MS", "1")
-	f2, err := openRelayLog(logPath)
+	f2, err := hostlog.Open(logPath)
 	if err != nil {
 		t.Fatal(err)
 	}

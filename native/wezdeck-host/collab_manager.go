@@ -24,6 +24,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 type managerSessionMeta struct {
@@ -201,7 +203,7 @@ func collabManagerChat(args json.RawMessage) (any, error) {
 		page = []chatMessage{}
 	}
 
-	relayLogf("collab_manager_chat", "id=%s state=%s status=%s total=%d ms=%d",
+	hostlog.Logf("collab_manager_chat", "id=%s state=%s status=%s total=%d ms=%d",
 		a.ID, state, status, len(msgs), time.Since(started).Milliseconds())
 
 	return map[string]any{

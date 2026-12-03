@@ -1,6 +1,10 @@
 package main
 
-import "encoding/json"
+import (
+	"encoding/json"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+)
 
 // callWithSession runs an RPC handler on args naming a session, resolved to
 // its current chat. A /new, restart or pending → real id can move the pane
@@ -22,7 +26,7 @@ func callWithSession(args json.RawMessage, call func(json.RawMessage) (any, erro
 	}
 	if next != "" {
 		if !bindReplacement(sid, next) {
-			relayLogf("session_detail", "outcome=replacement_unbound session=%s chat=%s replaced_by=%s",
+			hostlog.Logf("session_detail", "outcome=replacement_unbound session=%s chat=%s replaced_by=%s",
 				sid, rawIDInArgs(resolved), next)
 			return res, err
 		}
@@ -34,11 +38,11 @@ func callWithSession(args json.RawMessage, call func(json.RawMessage) (any, erro
 		// old chat for ~20 s of retries (session-restart cdp, 2026-12-01).
 		again := resolveWDSessionArgs(args)
 		if rawIDInArgs(again) == rawIDInArgs(resolved) {
-			relayLogf("session_detail", "outcome=stale_unbound session=%s chat=%s err=%q",
+			hostlog.Logf("session_detail", "outcome=stale_unbound session=%s chat=%s err=%q",
 				sid, rawIDInArgs(resolved), err.Error())
 			return res, err
 		}
-		relayLogf("session_detail", "outcome=raced session=%s chat=%s now=%s",
+		hostlog.Logf("session_detail", "outcome=raced session=%s chat=%s now=%s",
 			sid, rawIDInArgs(resolved), rawIDInArgs(again))
 	}
 	resolved = resolveWDSessionArgs(args)
@@ -60,7 +64,7 @@ func logOtherChat(args, resolved json.RawMessage, res any) {
 	if answered == "" || asked == "" || answered == asked {
 		return
 	}
-	relayLogf("session_detail", "outcome=other_chat session=%s chat=%s answered=%s",
+	hostlog.Logf("session_detail", "outcome=other_chat session=%s chat=%s answered=%s",
 		sessionIDInArgs(args), asked, answered)
 }
 
@@ -84,7 +88,7 @@ func bindReplacement(sid, next string) bool {
 		return false
 	}
 	bindLiveChats([]chatObservation{{AgentID: next, Prev: ws.current().AgentID, Pane: ws.Pane}})
-	relayLogf("session_bind", "outcome=refreshed session=%s chat=%s reason=replaced_by", sid, next)
+	hostlog.Logf("session_bind", "outcome=refreshed session=%s chat=%s reason=replaced_by", sid, next)
 	return true
 }
 

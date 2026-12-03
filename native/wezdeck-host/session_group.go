@@ -13,6 +13,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 // Resolve the checkout from a live session. The browser never supplies a
@@ -118,11 +120,11 @@ func startGroupedSessionWithAttachments(id, agent, prompt, groupName string, att
 				})
 			}
 		}
-		relayLogf("session_group_new",
+		hostlog.Logf("session_group_new",
 			"job=%s agent=%q ok=%t stage=%s pane=%q cmd=%q session_id=%q worktree=%q ready_ms=%d ready_reason=%q banner_seen=%t trust_ms=%d paste_ms=%d wait_id_ms=%d nudges=%d total_ms=%d err=%q",
 			job.ID, agent, err == nil, tel.Stage, tel.Pane, tel.Command, tel.SessionID, tree,
 			tel.ReadyMS, tel.ReadyReason, tel.BannerSeen, tel.TrustMS, tel.PasteMS, tel.WaitIDMS,
-			tel.Nudges, tel.TotalMS, errText(err))
+			tel.Nudges, tel.TotalMS, hostlog.ErrText(err))
 	}()
 	return map[string]any{"v": 1, "ok": true, "job": job.ID}, nil
 }
@@ -193,7 +195,7 @@ func runGroupedSessionWithTelemetry(jobID, anchorID string, anchor attentionEntr
 			return ""
 		}
 		if err := saveSessionGroupName(repo, tree, groupName); err != nil {
-			relayLogf("session_group_name", "job=%s outcome=failed err=%q", jobID, err)
+			hostlog.Logf("session_group_name", "job=%s outcome=failed err=%q", jobID, err)
 			return clip(err.Error(), 300)
 		}
 		return ""
@@ -242,7 +244,7 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 	defer releaseSessionWorktree(tree)
 
 	if err := rememberSessionRepo(repo); err != nil {
-		relayLogf("session_repo_remember", "repo=%q outcome=failed err=%q", repo, err)
+		hostlog.Logf("session_repo_remember", "repo=%q outcome=failed err=%q", repo, err)
 	}
 	// A pane can now host a different conversation even while the old row
 	// remains active in attention.json. Never kill the new conversation.
@@ -255,7 +257,7 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 			return nil, err
 		}
 		forgetClosedAttention(entry)
-		relayLogf("session_delete", "id=%s worktree=%q outcome=archive_only reason=pane_reused", request.ID, tree)
+		hostlog.Logf("session_delete", "id=%s worktree=%q outcome=archive_only reason=pane_reused", request.ID, tree)
 		return map[string]any{"v": 1, "ok": true, "worktree_outcome": "archive_only"}, nil
 	}
 
@@ -282,7 +284,7 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 				if request.DiscardTree {
 					return nil, err
 				}
-				relayLogf("session_delete", "id=%s worktree=%q outcome=needs_confirmation reason=unverified can_discard=false check_ms=%d",
+				hostlog.Logf("session_delete", "id=%s worktree=%q outcome=needs_confirmation reason=unverified can_discard=false check_ms=%d",
 					request.ID, tree, time.Since(checkStarted).Milliseconds())
 				return map[string]any{"v": 1, "ok": true, "needs_confirmation": true,
 					"worktree": tree, "reason": "unverified", "can_discard": false}, nil
@@ -296,7 +298,7 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 				if reason != "dirty" && reason != "undelivered" {
 					reason = "unverified"
 				}
-				relayLogf("session_delete", "id=%s worktree=%q outcome=needs_confirmation reason=%s can_discard=true check_ms=%d",
+				hostlog.Logf("session_delete", "id=%s worktree=%q outcome=needs_confirmation reason=%s can_discard=true check_ms=%d",
 					request.ID, tree, reason, time.Since(checkStarted).Milliseconds())
 				return map[string]any{"v": 1, "ok": true, "needs_confirmation": true,
 					"worktree": tree, "reason": reason, "can_discard": true,
@@ -337,7 +339,7 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 	if reclaim == "removed" {
 		outcome = "removed"
 	}
-	relayLogf("session_delete", "id=%s worktree=%q outcome=%s reclaim=%s reclaim_ms=%d",
+	hostlog.Logf("session_delete", "id=%s worktree=%q outcome=%s reclaim=%s reclaim_ms=%d",
 		request.ID, tree, outcome, reclaim, time.Since(started).Milliseconds())
 	return map[string]any{"v": 1, "ok": true, "worktree_outcome": outcome, "worktree_reason": reclaim}, nil
 }
@@ -356,7 +358,7 @@ func closeAbandonedSession(id string, originalErr error) (any, error) {
 			if err := markSessionArchived(id, "", ""); err != nil {
 				return nil, err
 			}
-			relayLogf("session_delete", "id=%s outcome=archive_only reason=saved_history", id)
+			hostlog.Logf("session_delete", "id=%s outcome=archive_only reason=saved_history", id)
 			return map[string]any{"v": 1, "ok": true, "worktree_outcome": "archive_only"}, nil
 		}
 	}
@@ -400,7 +402,7 @@ func closeAbandonedSession(id string, originalErr error) (any, error) {
 	if _, live := active[id]; live {
 		forgetClosedAttention(entry)
 	}
-	relayLogf("session_delete", "id=%s outcome=archive_only reason=%s", id, closedReason)
+	hostlog.Logf("session_delete", "id=%s outcome=archive_only reason=%s", id, closedReason)
 	return map[string]any{"v": 1, "ok": true, "worktree_outcome": "archive_only"}, nil
 }
 
@@ -413,7 +415,7 @@ func forgetClosedAttention(entry attentionEntry) {
 			"WEZTERM_ATTENTION_LOCK_FILE="+path+".lock")
 	}
 	if out, err := cmd.CombinedOutput(); err != nil {
-		relayLogf("session_delete", "id=%s outcome=archive_only attention_forget_error=%q", entry.SessionID, clip(strings.TrimSpace(string(out)), 160))
+		hostlog.Logf("session_delete", "id=%s outcome=archive_only attention_forget_error=%q", entry.SessionID, clip(strings.TrimSpace(string(out)), 160))
 	}
 }
 

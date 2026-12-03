@@ -1,5 +1,9 @@
 package main
 
+import (
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+)
+
 // Which messages a `session` reply carries. The page keeps the conversation
 // in its own cache and asks only for what it lacks, instead of the last
 // `limit` messages on every 1–2.5 s poll (100–500 KB each):
@@ -116,7 +120,7 @@ func sessionWindowLogged(id, agent string, msgs []chatMessage, a sessionArgs) (s
 		}
 		baseStart := max(len(msgs)-limit, 0)
 		if start < baseStart {
-			relayLogf("session_window", "id=%s agent=%s event=extend_latest_user base_start=%d start=%d total=%d", id, agent, baseStart, start, len(msgs))
+			hostlog.Logf("session_window", "id=%s agent=%s event=extend_latest_user base_start=%d start=%d total=%d", id, agent, baseStart, start, len(msgs))
 		}
 	}
 	return start, end, window

@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"unicode"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 const maxSessionTags = 8
@@ -114,7 +116,7 @@ func writeSessionAnnotation(id string, update func(*sessionAnnotation), event st
 			if err != nil {
 				return nil, err
 			}
-			relayLogf(event, "outcome=updated id=%s size=%d", id, size)
+			hostlog.Logf(event, "outcome=updated id=%s size=%d", id, size)
 			return map[string]any{"ok": true, "id": id, "tags": value.Tags, "follow_up": value.FollowUp}, nil
 		}
 	}

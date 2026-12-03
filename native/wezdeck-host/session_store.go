@@ -19,6 +19,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 // 2: a session is named after its first chat (rekeySessionsByFirstChat).
@@ -403,12 +405,12 @@ func importLegacySaved(s *sessionStore, now int64) {
 	}
 	pins, err := readSessionPins(sessionPinsPath())
 	if err != nil {
-		relayLogf("session_store", "outcome=legacy_pins_unreadable err=%q", err)
+		hostlog.Logf("session_store", "outcome=legacy_pins_unreadable err=%q", err)
 		pins = nil
 	}
 	annotations, err := readSessionAnnotations(sessionAnnotationsPath())
 	if err != nil {
-		relayLogf("session_store", "outcome=legacy_annotations_unreadable err=%q", err)
+		hostlog.Logf("session_store", "outcome=legacy_annotations_unreadable err=%q", err)
 		annotations = nil
 	}
 	for id, at := range pins {
@@ -432,7 +434,7 @@ func importLegacySaved(s *sessionStore, now int64) {
 		}
 	}
 	s.LegacyImported = true
-	relayLogf("session_store", "outcome=legacy_imported pins=%d annotations=%d", len(pins), len(annotations))
+	hostlog.Logf("session_store", "outcome=legacy_imported pins=%d annotations=%d", len(pins), len(annotations))
 }
 
 // loadSessionStoreLocked reads the store under its lock, migrating from
@@ -443,11 +445,11 @@ func loadSessionStoreLocked(path string, recent func() []recentEntry, now int64)
 	changed := false
 	switch {
 	case err != nil:
-		relayLogf("session_store", "outcome=rebuilt err=%q", err)
+		hostlog.Logf("session_store", "outcome=rebuilt err=%q", err)
 		s, changed = migrateSessionStore(recent(), now), true
 	case !existed:
 		s, changed = migrateSessionStore(recent(), now), true
-		relayLogf("session_store", "outcome=migrated sessions=%d chats=%d", len(s.Sessions), len(s.ByAgent))
+		hostlog.Logf("session_store", "outcome=migrated sessions=%d chats=%d", len(s.Sessions), len(s.ByAgent))
 	}
 	if !s.LegacyImported {
 		importLegacySaved(s, now)
@@ -457,7 +459,7 @@ func loadSessionStoreLocked(path string, recent func() []recentEntry, now int64)
 		rekeySessionsByFirstChat(s)
 		s.Version = sessionStoreVersion
 		changed = true
-		relayLogf("session_store", "outcome=rekeyed sessions=%d", len(s.Sessions))
+		hostlog.Logf("session_store", "outcome=rekeyed sessions=%d", len(s.Sessions))
 	}
 	return s, changed
 }
@@ -511,11 +513,11 @@ func bindLiveChats(obs []chatObservation) *sessionStore {
 			}
 			if recordChatPermission(s, o) {
 				changed = true
-				relayLogf("session_bind", "outcome=permission chat=%s permission=%s", o.AgentID, o.Permission)
+				hostlog.Logf("session_bind", "outcome=permission chat=%s permission=%s", o.AgentID, o.Permission)
 			}
 			if res.Outcome != "" {
 				changed = true
-				relayLogf("session_bind", "outcome=%s session=%s chat=%s prev=%s family=%s reason=%s pane=%s",
+				hostlog.Logf("session_bind", "outcome=%s session=%s chat=%s prev=%s family=%s reason=%s pane=%s",
 					res.Outcome, res.Session, o.AgentID, o.Prev, o.Family, res.Reason, o.Pane.Pane)
 			}
 		}
@@ -525,7 +527,7 @@ func bindLiveChats(obs []chatObservation) *sessionStore {
 		return changed
 	})
 	if err != nil {
-		relayLogf("session_store", "outcome=bind_failed err=%q", err)
+		hostlog.Logf("session_store", "outcome=bind_failed err=%q", err)
 	}
 	for _, move := range moves {
 		carryDeferredToChat(move)
@@ -675,7 +677,7 @@ func currentSessionStore() *sessionStore {
 	}
 	s, err := updateSessionStore(func(*sessionStore, int64) bool { return false })
 	if err != nil || s == nil {
-		relayLogf("session_store", "outcome=read_failed err=%q", err)
+		hostlog.Logf("session_store", "outcome=read_failed err=%q", err)
 		return newSessionStore()
 	}
 	return s
@@ -802,7 +804,7 @@ func rebindSessionFromPane(sid string) bool {
 			prev = cur.AgentID
 		}
 		bindLiveChats([]chatObservation{{AgentID: id, Prev: prev, Pane: ws.Pane}})
-		relayLogf("session_bind", "outcome=refreshed session=%s chat=%s", sid, id)
+		hostlog.Logf("session_bind", "outcome=refreshed session=%s chat=%s", sid, id)
 		return true
 	}
 	return false
@@ -851,7 +853,7 @@ func splitLiveCollisions(s *sessionStore, obs []chatObservation, now int64) bool
 			s.Sessions[split.ID] = split
 			s.ByAgent[c.AgentID] = split.ID
 			claimPane(s, split, paneOf[c.AgentID])
-			relayLogf("session_bind", "outcome=split session=%s from=%s chat=%s pane=%s", split.ID, ws.ID, c.AgentID, paneOf[c.AgentID].Pane)
+			hostlog.Logf("session_bind", "outcome=split session=%s from=%s chat=%s pane=%s", split.ID, ws.ID, c.AgentID, paneOf[c.AgentID].Pane)
 		}
 		changed = true
 	}

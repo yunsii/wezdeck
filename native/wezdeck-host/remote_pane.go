@@ -14,6 +14,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 type tmuxPaneSnap struct {
@@ -90,7 +92,7 @@ func snapshotTmuxPanes(sockets map[string]bool) map[string]tmuxPaneSnap {
 			// every pane on this socket drops out of the list for
 			// deadSocketTTL: record why (a transient failure is not a
 			// dead server)
-			relayLogf("tmux_socket", "outcome=marked_dead socket=%s err=%q stderr=%q",
+			hostlog.Logf("tmux_socket", "outcome=marked_dead socket=%s err=%q stderr=%q",
 				socket, err.Error(), strings.TrimSpace(stderr.String()))
 			markDeadTmuxSocket(socket)
 			continue

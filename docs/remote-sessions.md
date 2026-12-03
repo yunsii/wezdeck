@@ -283,7 +283,7 @@ closing the terminal leaves tmux running. Terminal selection and rollback:
 [`setup.md#on-demand-terminal-client`](./setup.md#on-demand-terminal-client).
 
 Each write leaves `event=write via=local device=local` in `relay.log`
-(`relayLogf`). The web's `hostRead` / `hostWrite` try the local entry first
+(`hostlog.Logf`). The web's `hostRead` / `hostWrite` try the local entry first
 and fall back to the remote link
 (`?remote=1` forces it); on the host 写入权限 reads 本机，已启用. Device
 registration stays relay-only. Below it (`me-devices.tsx`) the host shows

@@ -6,6 +6,8 @@ import (
 	"os"
 	"path/filepath"
 	"syscall"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 type repoAgentSettings map[string]string
@@ -141,7 +143,7 @@ func setRepoAgentProfile(args json.RawMessage) (any, error) {
 		} else if err := writePrivateFile(systemAgentSettingsPath(), []byte(input.Profile+"\n")); err != nil {
 			return nil, errors.New("repo.agent.set: cannot save system default")
 		}
-		relayLogf("repo_agent", "scope=system repos=0 profile=%q", input.Profile)
+		hostlog.Logf("repo_agent", "scope=system repos=0 profile=%q", input.Profile)
 		return map[string]any{"v": 1, "ok": true, "updated": 1}, nil
 	}
 	unlock, err := lockPrivateStateFile(repoAgentSettingsPath())
@@ -164,6 +166,6 @@ func setRepoAgentProfile(args json.RawMessage) (any, error) {
 	if err := writePrivateFile(repoAgentSettingsPath(), append(body, '\n')); err != nil {
 		return nil, errors.New("repo.agent.set: cannot save settings")
 	}
-	relayLogf("repo_agent", "scope=repository repos=%d profile=%q source=%s", len(input.Repos), input.Profile, map[bool]string{true: "system", false: "repo"}[input.Profile == ""])
+	hostlog.Logf("repo_agent", "scope=repository repos=%d profile=%q source=%s", len(input.Repos), input.Profile, map[bool]string{true: "system", false: "repo"}[input.Profile == ""])
 	return map[string]any{"v": 1, "ok": true, "updated": len(input.Repos)}, nil
 }

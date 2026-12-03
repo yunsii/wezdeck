@@ -6,6 +6,8 @@ import (
 	"os"
 	"path/filepath"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 const resourcePushRepeat = 6 * time.Hour
@@ -71,7 +73,7 @@ func (w *resourcePushWatcher) observe(data hostResourceStatus, now time.Time) {
 		previous := w.entries[source]
 		current := previous
 		if level != previous.Level {
-			relayLogf("resource_alert", "source=%s from=%s to=%s outcome=state", source, previous.Level, level)
+			hostlog.Logf("resource_alert", "source=%s from=%s to=%s outcome=state", source, previous.Level, level)
 			current.Level = level
 			changed = true
 		}
@@ -107,7 +109,7 @@ func (w *resourcePushWatcher) observe(data hostResourceStatus, now time.Time) {
 				}) {
 					current.LastSent = now.UnixMilli()
 					changed = true
-					relayLogf("resource_alert", "source=%s level=crit outcome=emit", source)
+					hostlog.Logf("resource_alert", "source=%s level=crit outcome=emit", source)
 				}
 			}
 		}
@@ -136,12 +138,12 @@ func resourcePushBody(source string, data hostResourceStatus) string {
 
 func (w *resourcePushWatcher) save() {
 	if err := os.MkdirAll(filepath.Dir(w.path), 0o700); err != nil {
-		relayLogf("resource_alert", "outcome=state_failed err=%q", err)
+		hostlog.Logf("resource_alert", "outcome=state_failed err=%q", err)
 		return
 	}
 	file, err := os.CreateTemp(filepath.Dir(w.path), ".resource-push-")
 	if err != nil {
-		relayLogf("resource_alert", "outcome=state_failed err=%q", err)
+		hostlog.Logf("resource_alert", "outcome=state_failed err=%q", err)
 		return
 	}
 	defer os.Remove(file.Name())
@@ -153,6 +155,6 @@ func (w *resourcePushWatcher) save() {
 		return
 	}
 	if err := os.Rename(file.Name(), w.path); err != nil {
-		relayLogf("resource_alert", "outcome=state_failed err=%q", err)
+		hostlog.Logf("resource_alert", "outcome=state_failed err=%q", err)
 	}
 }
