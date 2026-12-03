@@ -34,6 +34,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/habit"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/collab"
 )
 
 const relayDrainTimeout = 5 * time.Second
@@ -547,7 +549,7 @@ func dispatchRPC(f relayFrame, via string, r *relay, timingOpt ...*rpcTiming) (a
 		}
 		return runWrite(w.Action, w.Args, via, device, r.logf)
 	}
-	return runCollab(f.Action, f.Args)
+	return collab.Run(f.Action, f.Args)
 }
 
 // signedActions carry a per-request device signature (verifyWrite), so

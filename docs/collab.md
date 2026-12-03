@@ -482,7 +482,7 @@ streams in `scripts/dev/host-agent-invoke/tests/fixtures/` drive
 `tickets/test.sh` (schema validation of every `api` command,
 reuse reasons, redaction, cursor paging, resume fallback).
 
-**P1 (code landed 2026-11-21): wezdeck web, read-only.** `native/wezdeck-host/collab.go`
+**P1 (code landed 2026-11-21): wezdeck web, read-only.** `native/wezdeck-host/internal/collab/collab.go`
 (allowlisted `ticket api` exec, 5 s timeout, Go tests), `RuntimeWebServer`
 `/api/v1/collab/<command>` + `collab.read`, `web/src/features/console-collab.tsx`
 (metrics band, keyboard listbox of tickets, run table, launch record with

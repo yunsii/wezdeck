@@ -386,7 +386,7 @@ alone does not prove the executable contains the current bridge actions.
 `collab.<command>` (`GET /api/v1/collab/<command>`, capability `collab.read`)
 runs the read-only `ticket api` (`skills/agent-collab/lib/api.py`);
 commands and forwarded query keys are allowlisted on both sides
-(`native/wezdeck-host/collab.go`, `collabQueryKeys` in `internal/localhttp/server.go`) — see
+(`native/wezdeck-host/internal/collab/collab.go`, `collabQueryKeys` in `internal/localhttp/server.go`) — see
 [`collab.md`](./collab.md).
 `bridge.status` (`GET /api/v1/wsl`, capability `wsl.status`) reports whether
 that socket process is answering, plus its socket path and pid. The Web

@@ -11,6 +11,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/collab"
 )
 
 // High-frequency loopback heartbeats stay silent on the happy fast path;
@@ -135,11 +137,11 @@ func dispatch(req request) response {
 		res.Result, err = sessionAttentionSnapshot()
 	case "diagnostics.runtime_log":
 		res.Result, err = runtimeLogTail()
-	// keep in lockstep with collabFlags (collab.go); TestBridgeServesEveryCollabRead
+	// keep in lockstep with collab.Flags (internal/collab); TestBridgeServesEveryCollabRead
 	case "collab.health", "collab.list", "collab.show", "collab.events",
 		"collab.run", "collab.prompt", "collab.transcript", "collab.metrics",
 		"collab.graph":
-		res.Result, err = runCollab(req.Action, req.Payload)
+		res.Result, err = collab.Run(req.Action, req.Payload)
 	case "remote.sessions":
 		res.Result, err = listSessionsWithTiming(true, &timing)
 	case "remote.session":

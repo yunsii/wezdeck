@@ -30,6 +30,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/collab"
 )
 
 type managerSessionMeta struct {
@@ -284,7 +286,7 @@ func resolveManagerProfile(requested string) (string, error) {
 	if profile == "" {
 		profile = activeAgentProfile()
 	}
-	if !collabValue.MatchString(profile) || !registeredAgentProfile(profile) {
+	if !collab.Value.MatchString(profile) || !registeredAgentProfile(profile) {
 		return "", errors.New("invalid manager agent profile")
 	}
 	disabled, err := agentProfileDisabled(profile)

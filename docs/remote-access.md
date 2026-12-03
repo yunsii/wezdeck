@@ -35,7 +35,7 @@ flowchart LR
 
 - The host only dials **out**; no port is opened and NAT does not matter.
 - The DO only forwards frames. What can run is decided on the host by the same
-  allowlist as the Runtime bridge (`collabFlags` in `collab.go`): read actions
+  allowlist as the Runtime bridge (`collab.Flags` in `internal/collab/collab.go`): read actions
   only, values regex-checked.
 - On the host itself the page keeps using the loopback Runtime; the remote
   link starts only when loopback is unreachable (or with `?remote=1`).

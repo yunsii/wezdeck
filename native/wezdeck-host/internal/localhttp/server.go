@@ -163,7 +163,7 @@ var remoteWrites = setOf(
 	"diag.submit",
 )
 
-// mirrors collabFlags (collab.go) — never a generic bridge proxy
+// mirrors collab.Flags (internal/collab) — never a generic bridge proxy
 var collabQueryKeys = map[string][]string{
 	"health":     {"repo"},
 	"list":       {"status", "repo", "parent", "since", "limit"},

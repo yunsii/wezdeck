@@ -1,4 +1,4 @@
-package main
+package collab
 
 import (
 	"bytes"
@@ -16,11 +16,11 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
-// collabFlags is the allowlist of `ticket api <action>` commands the bridge
+// Flags is the allowlist of `ticket api <action>` commands the bridge
 // exposes, with the payload keys each one may forward as `--<key> <value>`.
 // Read-only by construction: api.py has no write verbs. Keep in lockstep with
 // skills/agent-collab/schema/.
-var collabFlags = map[string][]string{
+var Flags = map[string][]string{
 	"health":     {"repo"},
 	"list":       {"status", "repo", "parent", "since", "limit"},
 	"show":       {"id"},
@@ -32,10 +32,10 @@ var collabFlags = map[string][]string{
 	"graph":      {"id"},
 }
 
-var collabValue = regexp.MustCompile(`^[A-Za-z0-9_.:,+-]{1,128}$`)
+var Value = regexp.MustCompile(`^[A-Za-z0-9_.:,+-]{1,128}$`)
 
 func collabArgs(action string, payload json.RawMessage) ([]string, error) {
-	keys, ok := collabFlags[action]
+	keys, ok := Flags[action]
 	if !ok {
 		return nil, fmt.Errorf("unknown collab action %q", action)
 	}
@@ -63,7 +63,7 @@ func collabArgs(action string, payload json.RawMessage) ([]string, error) {
 		if text == "" {
 			continue
 		}
-		if !collabValue.MatchString(text) {
+		if !Value.MatchString(text) {
 			return nil, fmt.Errorf("payload %s: invalid value", key)
 		}
 		args = append(args, "--"+key, text)
@@ -74,7 +74,7 @@ func collabArgs(action string, payload json.RawMessage) ([]string, error) {
 // runCollab executes `python3 <repo>/skills/agent-collab/lib/api.py`.
 // api.py always prints one JSON envelope ({"v":1,"ok":…}); a non-ok envelope
 // is passed through as the result so the console can show the reason.
-func runCollab(action string, payload json.RawMessage) (any, error) {
+func Run(action string, payload json.RawMessage) (any, error) {
 	args, err := collabArgs(action, payload)
 	if err != nil {
 		return nil, err
