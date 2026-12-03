@@ -416,6 +416,16 @@ html[data-theme] .list-row[data-selected]:active {
   will-change: transform;
 }
 
+/* under a PageBar the bar's SectionStrip pins the section instead
+   (components/deck/section-strip.tsx): the heading stays in the flow */
+.section-heading[data-strip] {
+  position: relative;
+  top: auto;
+}
+.section-heading[data-strip] > .section-cover {
+  display: none;
+}
+
 .section-cover {
   position: absolute;
   /* above only: a heading spans its scroller (section-heading.tsx), the

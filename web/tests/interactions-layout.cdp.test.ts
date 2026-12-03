@@ -1,5 +1,5 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
-// covers: web/src/features/console-interactions.tsx web/src/components/ui/section-heading.tsx
+// covers: web/src/features/console-interactions.tsx web/src/components/ui/section-heading.tsx web/src/components/deck/section-strip.tsx
 import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -82,10 +82,11 @@ describe('Interaction debugging layout', () => {
     expect(stuck).toBeLessThan(2)
     await context.close()
 
-    // a phone (2026-12-04): the page scrolls under the sticky PageBar, so a
-    // group heading sticks right under it (at top: 0 it stuck behind the
-    // bar and vanished), the full width of the screen (inside the card its
-    // fill poked out at both sides), each group's rows a 12 px-gutter card
+    // a phone (2026-12-04): the page scrolls under the sticky PageBar; the
+    // bar's section strip pins the group it is in, right under the bar's
+    // hairline and the full width of the screen (a heading stuck on its own
+    // hid behind the bar, and drifted from it for a frame on a fling), its
+    // title in the heading's place; each group's rows a 12 px-gutter card
     const phone = await browser.newContext({
       viewport: { width: 347, height: 714 },
       locale: 'zh-CN',
@@ -97,26 +98,44 @@ describe('Interaction debugging layout', () => {
     await small.locator('[data-interaction]').first().waitFor({
       timeout: 20_000,
     })
+    const scrollTo = (to: 'half' | 'second') =>
+      small.evaluate((where) => {
+        const scroller = document.querySelector<HTMLElement>('.vt-page')!
+        const [first, second] =
+          document.querySelectorAll<HTMLElement>('.section-heading')
+        const bar = document
+          .querySelector('[data-testid=page-bar]')!
+          .getBoundingClientRect().bottom
+        const target = where === 'half' ? first.nextElementSibling! : second
+        scroller.scrollTop +=
+          target.getBoundingClientRect().top -
+          bar +
+          (where === 'half' ? target.getBoundingClientRect().height / 2 : 4)
+      }, to)
+    const strip = small.getByTestId('section-strip')
+    const title = small.getByTestId('section-strip-title')
+    const headings = small.locator('.section-heading')
+    await scrollTo('half')
+    await strip.waitFor()
+    expect(await title.textContent()).toBe(
+      (await headings.nth(0).textContent())?.trim(),
+    )
     const pinned = await small.evaluate(() => {
-      const box = (el: Element) => el.getBoundingClientRect()
-      const scroller = document.querySelector<HTMLElement>('.vt-page')!
-      const heading = document.querySelector('.section-heading')!
-      const rows = heading.nextElementSibling!
-      scroller.scrollTop = Math.floor(box(rows).height / 2)
-      const bar = [...document.querySelectorAll('main *')].find(
-        (el) => getComputedStyle(el).position === 'sticky' && el !== heading,
-      )!
+      const box = (selector: string) =>
+        document.querySelector(selector)!.getBoundingClientRect()
+      const pin = box('[data-testid=section-strip]')
       return {
-        under: box(heading).top - box(bar).bottom,
-        left: box(heading).left,
-        right: innerWidth - box(heading).right,
-        gutter: box(rows).left,
+        under: pin.top - box('[data-testid=page-bar]').bottom,
+        left: pin.left,
+        right: innerWidth - pin.right,
+        gutter: box('nav ul').left,
       }
     })
-    expect(pinned.under).toBe(-1)
-    expect(pinned.left).toBe(0)
-    expect(pinned.right).toBe(0)
-    expect(pinned.gutter).toBe(12)
+    expect(pinned).toEqual({ under: 0, left: 0, right: 0, gutter: 12 })
+    await scrollTo('second')
+    await expect
+      .poll(() => title.textContent())
+      .toBe((await headings.nth(1).textContent())?.trim())
     await phone.close()
   })
 })

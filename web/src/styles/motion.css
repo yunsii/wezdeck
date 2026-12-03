@@ -357,3 +357,51 @@ html:active-view-transition .toast-layer {
     animation: none;
   }
 }
+
+/* SectionStrip (components/deck/section-strip.tsx): one section title gives
+   way to the next — scrolling down the old one rises out and the new one
+   rises in from below, the way the page moves; up, the reverse. */
+.section-strip-in {
+  /* one curve for both: they move in lockstep, a strip's height apart,
+     so the two titles never overlap */
+  animation: section-strip-in var(--motion-short) var(--ease-standard) both;
+}
+.section-strip-out {
+  animation: section-strip-out var(--motion-short) var(--ease-standard) both;
+}
+.section-strip-in[data-dir='up'] {
+  animation-name: section-strip-in-up;
+}
+.section-strip-out[data-dir='up'] {
+  animation-name: section-strip-out-up;
+}
+@keyframes section-strip-in {
+  from {
+    opacity: 0;
+    translate: 0 100%;
+  }
+}
+@keyframes section-strip-out {
+  to {
+    opacity: 0;
+    translate: 0 -100%;
+  }
+}
+@keyframes section-strip-in-up {
+  from {
+    opacity: 0;
+    translate: 0 -100%;
+  }
+}
+@keyframes section-strip-out-up {
+  to {
+    opacity: 0;
+    translate: 0 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section-strip-in,
+  .section-strip-out {
+    animation-duration: 1ms;
+  }
+}

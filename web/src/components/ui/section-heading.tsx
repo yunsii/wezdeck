@@ -2,7 +2,7 @@ import { trace } from '#/lib/client-trace'
 import { cn } from '#/lib/utils'
 
 /** the nearest ancestor that scrolls (the sheet body, the page) */
-function scrollerOf(el: HTMLElement) {
+export function scrollerOf(el: HTMLElement) {
   for (let node = el.parentElement; node; node = node.parentElement)
     if (/auto|scroll/.test(getComputedStyle(node).overflowY)) return node
   return document.scrollingElement as HTMLElement | null
