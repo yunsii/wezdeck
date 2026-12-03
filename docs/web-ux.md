@@ -172,7 +172,7 @@ Tokens and rules are [`web-motion.md`](web-motion.md). What moves:
 |---|---|---|
 | P0 | this spec | done 2026-12-03 |
 | P1 | components: `ListHeader` / `SearchField` / `SearchTrigger` / `HeaderIconButton` / `PrimaryAction` (`components/deck/list-header.tsx`), `DetailHeader`, `SettingRow` + `Switch`, `CountBadge`; `Segmented` counts as corner badges; `.list-row[data-selected]` + `--row-selected`; 交互调试 › 界面规范 › 界面规范组件 | done 2026-12-03 |
-| P2 | pages: 会话 list, 工单 list, 主机 quick controls, ticket detail cards, 我的 / 主机 / 交互调试 lists | |
+| P2 | pages: 会话 list (filter on top, solid rows), 工单 list, 主机 › 快捷控制 (One Client `Switch`, `warpReason`), ticket detail cards flat, 我的 / 主机 / 诊断 / 智能体 / 交互调试 lists solid. Left: the ticket header stays its own (it already matches §4); `.row-selected` remains only on the public landing / 架构解析 pages | done 2026-12-03 |
 | P3 | cache tiers and skeletons; `Loading…` ratchet | |
 | P4 | motion pass, checked with `web-frame-probe.sh` | |
 
