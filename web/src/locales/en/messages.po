@@ -708,7 +708,7 @@ msgid "Approve this device in Device access to manage auto titles."
 msgstr "Approve this device in Device access to manage auto titles."
 
 #: src/features/host-details.tsx:65
-#: src/features/host-quick-controls.tsx:96
+#: src/features/host-quick-controls.tsx:107
 msgid "Approve this device in Device access to use host controls."
 msgstr "Approve this device in Device access to use host controls."
 
@@ -1471,15 +1471,15 @@ msgid "Conflicts"
 msgstr "Conflicts"
 
 #: src/features/host-quick-controls.tsx:130
-msgid "Connect One Client"
-msgstr "Connect One Client"
+#~ msgid "Connect One Client"
+#~ msgstr "Connect One Client"
 
-#: src/features/host-quick-controls.tsx:78
-#: src/features/host-quick-controls.tsx:87
+#: src/features/host-quick-controls.tsx:79
+#: src/features/host-quick-controls.tsx:99
 msgid "Connected"
 msgstr "Connected"
 
-#: src/features/host-quick-controls.tsx:80
+#: src/features/host-quick-controls.tsx:81
 #: src/features/remote-badge.tsx:87
 #: src/features/remote-badge.tsx:94
 msgid "Connecting…"
@@ -1489,7 +1489,7 @@ msgstr "Connecting…"
 msgid "Connection"
 msgstr "Connection"
 
-#: src/features/host-quick-controls.tsx:89
+#: src/features/host-quick-controls.tsx:101
 msgid "Connection failed"
 msgstr "Connection failed"
 
@@ -2085,14 +2085,14 @@ msgid "Disabled"
 msgstr "Disabled"
 
 #: src/features/host-quick-controls.tsx:130
-msgid "Disconnect One Client"
-msgstr "Disconnect One Client"
+#~ msgid "Disconnect One Client"
+#~ msgstr "Disconnect One Client"
 
-#: src/features/host-quick-controls.tsx:79
+#: src/features/host-quick-controls.tsx:80
 msgid "Disconnected"
 msgstr "Disconnected"
 
-#: src/features/host-quick-controls.tsx:81
+#: src/features/host-quick-controls.tsx:82
 msgid "Disconnecting…"
 msgstr "Disconnecting…"
 
@@ -2991,7 +2991,7 @@ msgstr "Last: {when} {kind}"
 msgid "Latest"
 msgstr "Latest"
 
-#: src/features/host-quick-controls.tsx:117
+#: src/features/host-quick-controls.tsx:153
 msgid "Latest OPPO connection"
 msgstr "Latest OPPO connection"
 
@@ -3429,7 +3429,7 @@ msgstr "Net diff"
 msgid "Net diff (d)"
 msgstr "Net diff (d)"
 
-#: src/features/host-quick-controls.tsx:102
+#: src/features/host-quick-controls.tsx:113
 msgid "Network and remote control"
 msgstr "Network and remote control"
 
@@ -3573,7 +3573,7 @@ msgstr "Next session waiting on you"
 msgid "no"
 msgstr "no"
 
-#: src/features/host-quick-controls.tsx:112
+#: src/features/host-quick-controls.tsx:148
 msgid "No active session"
 msgstr "No active session"
 
@@ -3662,6 +3662,10 @@ msgstr "No local CLI available"
 msgid "No matching log entries"
 msgstr "No matching log entries"
 
+#: src/features/host-quick-controls.tsx:92
+msgid "No network"
+msgstr "No network"
+
 #: src/features/session-tickets.tsx:236
 msgid "No open tickets for {targetKey}."
 msgstr "No open tickets for {targetKey}."
@@ -3691,7 +3695,7 @@ msgstr "No process sample"
 msgid "No quota reported yet. It appears after this agent's next turn."
 msgstr "No quota reported yet. It appears after this agent's next turn."
 
-#: src/features/host-quick-controls.tsx:90
+#: src/features/host-quick-controls.tsx:102
 msgid "No recent result"
 msgstr "No recent result"
 
@@ -4082,7 +4086,7 @@ msgstr "Opening the connection is one request."
 msgid "Opening…"
 msgstr "Opening…"
 
-#: src/features/host-quick-controls.tsx:107
+#: src/features/host-quick-controls.tsx:143
 msgid "OPPO remote control"
 msgstr "OPPO remote control"
 
@@ -5453,7 +5457,7 @@ msgstr "Session"
 msgid "Session actions"
 msgstr "Session actions"
 
-#: src/features/host-quick-controls.tsx:110
+#: src/features/host-quick-controls.tsx:146
 msgid "Session active"
 msgstr "Session active"
 
@@ -6635,7 +6639,7 @@ msgstr "Underscore"
 msgid "Undo"
 msgstr "Undo"
 
-#: src/features/host-quick-controls.tsx:76
+#: src/features/host-quick-controls.tsx:77
 msgid "Unknown"
 msgstr "Unknown"
 

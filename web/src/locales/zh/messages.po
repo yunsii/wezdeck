@@ -708,7 +708,7 @@ msgid "Approve this device in Device access to manage auto titles."
 msgstr "请先在「设备权限」批准此设备后再管理自动标题。"
 
 #: src/features/host-details.tsx:65
-#: src/features/host-quick-controls.tsx:96
+#: src/features/host-quick-controls.tsx:107
 msgid "Approve this device in Device access to use host controls."
 msgstr "请先在「设备授权」中批准这台设备，再使用主机控制。"
 
@@ -1468,15 +1468,15 @@ msgid "Conflicts"
 msgstr "冲突"
 
 #: src/features/host-quick-controls.tsx:130
-msgid "Connect One Client"
-msgstr "连接 One Client"
+#~ msgid "Connect One Client"
+#~ msgstr "连接 One Client"
 
-#: src/features/host-quick-controls.tsx:78
-#: src/features/host-quick-controls.tsx:87
+#: src/features/host-quick-controls.tsx:79
+#: src/features/host-quick-controls.tsx:99
 msgid "Connected"
 msgstr "已连接"
 
-#: src/features/host-quick-controls.tsx:80
+#: src/features/host-quick-controls.tsx:81
 #: src/features/remote-badge.tsx:87
 #: src/features/remote-badge.tsx:94
 msgid "Connecting…"
@@ -1486,7 +1486,7 @@ msgstr "连接中…"
 msgid "Connection"
 msgstr "连接"
 
-#: src/features/host-quick-controls.tsx:89
+#: src/features/host-quick-controls.tsx:101
 msgid "Connection failed"
 msgstr "连接失败"
 
@@ -2082,14 +2082,14 @@ msgid "Disabled"
 msgstr "已停用"
 
 #: src/features/host-quick-controls.tsx:130
-msgid "Disconnect One Client"
-msgstr "断开 One Client"
+#~ msgid "Disconnect One Client"
+#~ msgstr "断开 One Client"
 
-#: src/features/host-quick-controls.tsx:79
+#: src/features/host-quick-controls.tsx:80
 msgid "Disconnected"
 msgstr "已断开"
 
-#: src/features/host-quick-controls.tsx:81
+#: src/features/host-quick-controls.tsx:82
 msgid "Disconnecting…"
 msgstr "正在断开…"
 
@@ -2988,7 +2988,7 @@ msgstr "上次：{when} {kind}"
 msgid "Latest"
 msgstr "回到最新"
 
-#: src/features/host-quick-controls.tsx:117
+#: src/features/host-quick-controls.tsx:153
 msgid "Latest OPPO connection"
 msgstr "最近一次 OPPO 连接"
 
@@ -3426,7 +3426,7 @@ msgstr "变更 Diff"
 msgid "Net diff (d)"
 msgstr "变更 Diff (d)"
 
-#: src/features/host-quick-controls.tsx:102
+#: src/features/host-quick-controls.tsx:113
 msgid "Network and remote control"
 msgstr "网络与远控"
 
@@ -3570,7 +3570,7 @@ msgstr "下一个等你处理的会话"
 msgid "no"
 msgstr "否"
 
-#: src/features/host-quick-controls.tsx:112
+#: src/features/host-quick-controls.tsx:148
 msgid "No active session"
 msgstr "当前没有远控会话"
 
@@ -3659,6 +3659,10 @@ msgstr "无可用本地 CLI"
 msgid "No matching log entries"
 msgstr "没有匹配的日志条目"
 
+#: src/features/host-quick-controls.tsx:92
+msgid "No network"
+msgstr "无网络"
+
 #: src/features/session-tickets.tsx:236
 msgid "No open tickets for {targetKey}."
 msgstr "{targetKey} 暂无未结工单。"
@@ -3688,7 +3692,7 @@ msgstr "暂无进程样本"
 msgid "No quota reported yet. It appears after this agent's next turn."
 msgstr "还没有额度数据，这个智能体下一轮对话后会出现。"
 
-#: src/features/host-quick-controls.tsx:90
+#: src/features/host-quick-controls.tsx:102
 msgid "No recent result"
 msgstr "暂无最近的连接结果"
 
@@ -4079,7 +4083,7 @@ msgstr "建立连接算 1 次请求。"
 msgid "Opening…"
 msgstr "正在打开…"
 
-#: src/features/host-quick-controls.tsx:107
+#: src/features/host-quick-controls.tsx:143
 msgid "OPPO remote control"
 msgstr "OPPO 远控"
 
@@ -5450,7 +5454,7 @@ msgstr "会话"
 msgid "Session actions"
 msgstr "会话操作"
 
-#: src/features/host-quick-controls.tsx:110
+#: src/features/host-quick-controls.tsx:146
 msgid "Session active"
 msgstr "远控会话进行中"
 
@@ -6632,7 +6636,7 @@ msgstr "下划线"
 msgid "Undo"
 msgstr "撤销"
 
-#: src/features/host-quick-controls.tsx:76
+#: src/features/host-quick-controls.tsx:77
 msgid "Unknown"
 msgstr "未知"
 

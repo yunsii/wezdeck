@@ -1,9 +1,10 @@
 import { useLingui } from '@lingui/react/macro'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { Button } from '#/components/ui/button'
 import { Field, FieldList } from '#/components/ui/field'
 import { SectionHeading } from '#/components/ui/section-heading'
+import { SettingRow } from '#/components/ui/setting-row'
+import { Switch } from '#/components/ui/switch'
 import { hostRead, hostWrite } from '#/lib/runtime-client'
 import { useDeviceState } from './device-state'
 import { useConsoleMode, useRemoteState } from './console-mode'
@@ -72,7 +73,7 @@ export function HostQuickControls() {
 
   const state = reachable && !warp.isError ? warp.data?.state : undefined
   const connected = state === 'connected'
-  const stable = connected || state === 'disconnected'
+  const transitioning = state === 'connecting' || state === 'disconnecting'
   const unknown = t`Unknown`
   const warpLabel = {
     connected: t`Connected`,
@@ -81,6 +82,17 @@ export function HostQuickControls() {
     disconnecting: t`Disconnecting…`,
     unknown,
   }[state ?? 'unknown']
+  // warp-cli's reason, said plainly (docs/web-ux.md §6): one that only
+  // restates the change (Settings Changed — the switch itself) shows
+  // nothing; an unknown one stays in the row's technical line
+  const rawReason = reachable && !warp.isError ? (warp.data?.reason ?? '') : ''
+  const reasonKind = warpReason(rawReason)
+  const reasonText =
+    reasonKind === 'no-network'
+      ? t`No network`
+      : reasonKind === 'unknown'
+        ? null
+        : ''
   const session = reachable && !oppo.isError ? oppo.data : undefined
   const lastResult =
     session?.last_result === 'connected'
@@ -88,9 +100,8 @@ export function HostQuickControls() {
       : session?.last_result === 'failed'
         ? t`Connection failed`
         : t`No recent result`
-  const warpError = change.error ?? warp.error
   const statusMessage =
-    warpError?.message ??
+    warp.error?.message ??
     oppo.error?.message ??
     (mode === 'remote' && device.state !== 'approved'
       ? t`Approve this device in Device access to use host controls.`
@@ -101,8 +112,33 @@ export function HostQuickControls() {
       <SectionHeading as="h2" className="bg-brand-deck">
         {t`Network and remote control`}
       </SectionHeading>
+      <div className="overflow-hidden rounded-card bg-brand-surface">
+        <SettingRow
+          id="host-warp"
+          label="One Client (WARP)"
+          hint={reasonText ? `${warpLabel} · ${reasonText}` : warpLabel}
+          details={reasonText === null ? rawReason : undefined}
+          error={change.error?.message}
+          control={
+            <Switch
+              id="host-warp"
+              data-testid="host-warp-switch"
+              aria-label="One Client (WARP)"
+              checked={connected || state === 'connecting'}
+              pending={transitioning || change.isPending}
+              disabled={
+                !reachable ||
+                !state ||
+                state === 'unknown' ||
+                transitioning ||
+                change.isPending
+              }
+              onCheckedChange={(next) => change.mutate(next)}
+            />
+          }
+        />
+      </div>
       <FieldList>
-        <Field label="One Client (WARP)" value={warpLabel} />
         <Field
           label={t`OPPO remote control`}
           value={
@@ -120,19 +156,6 @@ export function HostQuickControls() {
             .join(' · ')}
         />
       </FieldList>
-      <div className="flex flex-wrap items-center gap-2 px-1 pt-1">
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={!stable || !reachable}
-          onClick={() => change.mutate(!connected)}
-        >
-          {connected ? t`Disconnect One Client` : t`Connect One Client`}
-        </Button>
-        {reachable && !warp.isError && warp.data?.reason ? (
-          <span className="text-meta text-brand-muted">{warp.data.reason}</span>
-        ) : null}
-      </div>
       {statusMessage ? (
         <div role="status" className="px-1 text-meta text-brand-muted">
           {statusMessage}
@@ -140,4 +163,23 @@ export function HostQuickControls() {
       ) : null}
     </section>
   )
+}
+
+/**
+ * warp-cli's `Reason:` sorted for the row: `quiet` when there is none or it
+ * only restates the change the switch made (Settings Changed), `unknown`
+ * for one we have no words for (shown raw, quietly, as the row's details).
+ */
+export function warpReason(raw: string): 'quiet' | 'no-network' | 'unknown' {
+  switch (raw.trim()) {
+    case '':
+    case 'Settings Changed':
+    case 'Manual Disconnection':
+    case 'Manually Disconnected':
+      return 'quiet'
+    case 'No Network':
+      return 'no-network'
+    default:
+      return 'unknown'
+  }
 }
