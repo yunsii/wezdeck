@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Install the personal habit snapshot timer for this WSL user.
 set -euo pipefail
+if [[ "$(uname -s)" == Darwin ]]; then
+  echo "install-habit-snapshot.sh: systemd user units only; on macOS use scripts/dev/install-launchd.sh" >&2
+  exit 2
+fi
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 unit_dir="${SYSTEMD_USER_UNIT_DIR:-$HOME/.config/systemd/user}"

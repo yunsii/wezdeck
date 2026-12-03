@@ -57,6 +57,9 @@ check "setsid passes argv through" bash -c "[[ \"\$('$SETSID' printf '%s|' a 'b 
 want="$(printf abc | shasum -a 1)"
 check "sha1sum shim matches shasum" bash -c "[[ \"\$(printf abc | '$compat/sha1sum')\" == '$want' ]]"
 
+want="$(printf abc | shasum -a 256)"
+check "sha256sum shim matches shasum" bash -c "[[ \"\$(printf abc | '$compat/sha256sum')\" == '$want' ]]"
+
 before="$PATH"
 # shellcheck source=/dev/null
 . "$repo_root/scripts/runtime/posix-compat-lib.sh"

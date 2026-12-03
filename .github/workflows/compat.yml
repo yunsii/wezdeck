@@ -1,0 +1,36 @@
+name: compat
+
+# Linux / macOS compatibility gate (scripts/dev/compat-check.sh). The macOS
+# runner installs only what docs/setup.md lists for macOS — no GNU coreutils
+# or util-linux — so missing-tool regressions surface here.
+on:
+  push:
+    branches: [master, 'ci/**']
+    paths:
+      - 'native/wezdeck-host/**'
+      - 'scripts/**'
+      - 'tests/hook-units/**'
+      - '.github/workflows/compat.yml'
+  workflow_dispatch:
+
+jobs:
+  compat:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: native/wezdeck-host/go.mod
+          cache-dependency-path: native/wezdeck-host/go.sum
+      - name: macOS prerequisites
+        if: runner.os == 'macOS'
+        run: brew install bash tmux jq
+      - name: Linux prerequisites
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq tmux jq
+      - name: compat-check
+        run: bash scripts/dev/compat-check.sh

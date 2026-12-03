@@ -16,6 +16,7 @@
 #   ./scripts/dev/install-remote-relay.sh --approve <id>  # let that device read and write
 #   ./scripts/dev/install-remote-relay.sh --revoke <id>   # cut its reads and writes at once
 #   ./scripts/dev/install-remote-relay.sh --uninstall
+#   ./scripts/dev/install-remote-relay.sh --tokens      # only create the token file (macOS: then install-launchd.sh relay)
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -40,6 +41,7 @@ case "${1:-}" in
   --approve) MODE=approve; DEVICE_ID="${2:-}" ;;
   --revoke) MODE=revoke; DEVICE_ID="${2:-}" ;;
   --uninstall) MODE=uninstall ;;
+  --tokens) MODE=tokens ;;
   -h|--help) sed -n '2,/^set -/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
   *) printf 'unknown option: %s\n' "$1" >&2; exit 2 ;;
 esac
@@ -94,6 +96,18 @@ write_units() {
 }
 
 case "$MODE" in
+  install|prepare|check|uninstall)
+    if [[ "$(uname -s)" == Darwin ]]; then
+      echo "install-remote-relay.sh: systemd user units only; on macOS run --tokens, then scripts/dev/install-launchd.sh relay" >&2
+      exit 2
+    fi
+    ;;
+esac
+
+case "$MODE" in
+  tokens)
+    ensure_tokens
+    ;;
   install)
     ensure_tokens
     if [[ "${WEZDECK_RELAY_SKIP_BUILD:-}" != 1 ]]; then

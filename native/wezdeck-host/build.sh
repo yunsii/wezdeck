@@ -3,8 +3,9 @@
 # WSL bridge (`wsl.exe … wezdeck-host attach`) at
 # native/wezdeck-host/bin/wezdeck-host.
 #
-# Local Go build only (no release tarball yet). CGO_ENABLED=0 + GOOS=linux
-# for a fully static ELF. Skip-if-current when the source fingerprint
+# Local Go build only (no release tarball yet). CGO_ENABLED=0 for a static
+# binary for the host OS (Linux / WSL → ELF, macOS → Mach-O); GOOS is pinned
+# to the host so a stray GOOS in the environment cannot ship a foreign build. Skip-if-current when the source fingerprint
 # (scripts/dev/source-fingerprint.sh) equals the one stamped in bin/.version.
 #
 # A missing binary makes GET /api/v1/wsl time out and degrades every
@@ -15,6 +16,9 @@
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# sha256sum on macOS comes from the shasum shim
+# shellcheck source=../../scripts/runtime/posix-compat-lib.sh
+. "$script_dir/../../scripts/runtime/posix-compat-lib.sh"
 out_path="$script_dir/bin/wezdeck-host"
 
 resolve_go() {
@@ -62,7 +66,7 @@ fi
 
 (
   cd "$script_dir"
-  CGO_ENABLED=0 GOOS=linux "$go_bin" build -buildvcs=false -trimpath \
+  CGO_ENABLED=0 GOOS="$("$go_bin" env GOHOSTOS)" GOARCH="$("$go_bin" env GOHOSTARCH)" "$go_bin" build -buildvcs=false -trimpath \
     -ldflags="-s -w -X main.buildVersion=$version" -o "$out_path" .
 )
 printf '%s\n' "$version" >"$stamp_path"
@@ -70,5 +74,5 @@ printf '%s\n' "$source_hash" >"$source_stamp"
 sha256sum "$out_path" | cut -d' ' -f1 >"$binary_stamp"
 printf 'build-wezdeck-host: wrote %s (%s) via local go build using %s\n' \
   "$out_path" \
-  "$(stat -c '%s bytes' "$out_path" 2>/dev/null || echo 'unknown size')" \
+  "$(wc -c <"$out_path" | tr -d ' ') bytes" \
   "$go_bin"

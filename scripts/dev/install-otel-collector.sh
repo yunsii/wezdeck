@@ -19,6 +19,10 @@
 # leaves the running process on the old inode. Fail-open: always exits 0 and
 # only warns when the unit points at another binary (re-run install then).
 set -euo pipefail
+if [[ "$(uname -s)" == Darwin ]]; then
+  echo "install-otel-collector.sh: systemd user units only; on macOS use scripts/dev/install-launchd.sh" >&2
+  exit 2
+fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"

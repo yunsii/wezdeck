@@ -20,6 +20,10 @@
 # WEZDECK_WINDOWS_HOME and WSL_DISTRO_NAME (the Windows Terminal probe needs it).
 # --refresh is called by wezdeck-release.sh after a deploy; fail-open, exits 0.
 set -euo pipefail
+if [[ "$(uname -s)" == Darwin ]]; then
+  echo "install-local-api.sh: systemd user units only; on macOS use scripts/dev/install-launchd.sh" >&2
+  exit 2
+fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"

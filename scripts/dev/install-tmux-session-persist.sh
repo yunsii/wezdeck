@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Install user units for cold WSL tmux restoration and periodic snapshots.
 set -euo pipefail
+if [[ "$(uname -s)" == Darwin ]]; then
+  echo "install-tmux-session-persist.sh: systemd user units only; on macOS use scripts/dev/install-launchd.sh (tmux session persistence has no launchd job yet)" >&2
+  exit 2
+fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="${WEZDECK_REPO:-$(cd "$SCRIPT_DIR/../.." && pwd)}"

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Fallback sha256sum for macOS, which ships shasum instead. Appended to the
+# end of PATH by posix-compat-lib.sh, so a real sha256sum always wins.
+exec shasum -a 256 "$@"
