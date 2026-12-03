@@ -4,8 +4,9 @@
 import { useLingui } from '@lingui/react/macro'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { Activity, ChevronRight, Network } from 'lucide-react'
-import { BackButton } from '#/components/deck/back-button'
 import { SplitColumn } from '#/components/deck/split-column'
+import { PageBar } from '#/components/deck/detail-header'
+import { BarTitle } from '#/components/deck/bar'
 import { StickyBar } from '#/components/deck/sticky-bar'
 
 import { Field, FieldList } from '#/components/ui/field'
@@ -403,49 +404,48 @@ function MeSubPage({ page }: { page: MePage }) {
   }[page]
   return (
     <div
-      // 交互调试 lays out a list beside its detail: give it the room
-      className={cn(
-        'grid min-w-0 grid-cols-1 content-start gap-3',
-        page === 'interactions' || page === 'agents' || page === 'habits'
-          ? 'max-w-none'
-          : 'max-w-2xl',
-      )}
+      className="grid min-w-0 grid-cols-1 content-start gap-3"
       data-me-page={page}
     >
+      {/* beside the list on a wide screen there is nothing to go back to */}
+      <PageBar
+        title={titles[page]}
+        back={{ label: t`Back`, onClick: back }}
+        backClassName={
+          page === 'interactions' || page === 'agents'
+            ? 'xl:hidden'
+            : 'md:hidden'
+        }
+        className={
+          page === 'interactions' || page === 'agents'
+            ? 'md:mx-0 md:-mr-[var(--page-x)]'
+            : undefined
+        }
+      />
+      {/* the bar spans the pane; the body keeps its reading width —
+          交互调试 lays out a list beside its detail: give it the room */}
       <div
         className={cn(
-          '-ml-2 flex items-center gap-1 pt-1 md:ml-0 md:min-h-11',
-          (page === 'interactions' || page === 'agents') &&
-            'md:px-[var(--page-x)]',
+          'grid min-w-0 grid-cols-1 content-start gap-3',
+          page === 'interactions' || page === 'agents' || page === 'habits'
+            ? 'max-w-none'
+            : 'max-w-2xl',
         )}
       >
-        {/* beside the list on a wide screen there is nothing to go back to */}
-        <BackButton
-          onClick={back}
-          label={t`Back`}
-          className={
-            page === 'interactions' || page === 'agents'
-              ? 'xl:hidden'
-              : 'md:hidden'
-          }
-        />
-        <h1 className="min-w-0 flex-1 truncate text-heading font-semibold">
-          {titles[page]}
-        </h1>
-      </div>
-      {/* Sectioned pages (交互调试, Agents, 自动标题) bring their own
+        {/* Sectioned pages (交互调试, Agents, 自动标题) bring their own
           surface cards on bg-brand-deck — no redundant outer surface card */}
-      {page === 'interactions' ||
-      page === 'agents' ||
-      page === 'autotitle' ||
-      page === 'habits' ||
-      page === 'notifications' ? (
-        body
-      ) : (
-        <section className="grid min-w-0 grid-cols-1 gap-3 rounded-panel bg-brand-surface p-4 md:rounded-none md:bg-transparent md:p-0">
-          {body}
-        </section>
-      )}
+        {page === 'interactions' ||
+        page === 'agents' ||
+        page === 'autotitle' ||
+        page === 'habits' ||
+        page === 'notifications' ? (
+          body
+        ) : (
+          <section className="grid min-w-0 grid-cols-1 gap-3 rounded-panel bg-brand-surface p-4 md:rounded-none md:bg-transparent md:p-0">
+            {body}
+          </section>
+        )}
+      </div>
     </div>
   )
 }
@@ -463,11 +463,7 @@ export function ConsoleMePage() {
         <SplitColumn
           label={t`Settings`}
           className="bg-brand-deck [--split-pad:0.75rem]"
-          head={
-            <div className="flex min-h-9 items-center">
-              <h1 className="text-body font-semibold">{t`Settings`}</h1>
-            </div>
-          }
+          bar={<BarTitle>{t`Settings`}</BarTitle>}
         >
           <MeIndex active={known ?? 'connection'} />
         </SplitColumn>
@@ -476,8 +472,8 @@ export function ConsoleMePage() {
           className={cn(
             'vt-split-pane h-full min-h-0 min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain border-l border-brand-edge',
             known === 'interactions' || known === 'agents'
-              ? 'py-[var(--page-x)] pr-[var(--page-x)]'
-              : 'p-[var(--page-x)] md:px-6 md:py-5',
+              ? 'pr-[var(--page-x)] pb-[var(--page-x)]'
+              : 'px-[var(--page-x)] pb-5 md:px-6',
           )}
         >
           <MeSubPage page={known ?? 'connection'} />
@@ -487,11 +483,7 @@ export function ConsoleMePage() {
   if (known) return <MeSubPage page={known} />
   return (
     <div className="flex min-h-full w-full flex-1 flex-col bg-brand-deck">
-      <StickyBar className="top-0 mx-0 my-0 border-b border-brand-edge px-4 pt-[max(var(--safe-top),0.5rem)] pb-2.5">
-        <div className="flex min-h-8 items-center justify-between gap-2">
-          <h1 className="truncate text-title font-semibold">{t`Settings`}</h1>
-        </div>
-      </StickyBar>
+      <StickyBar bar={<BarTitle>{t`Settings`}</BarTitle>} />
       <MeIndex />
     </div>
   )

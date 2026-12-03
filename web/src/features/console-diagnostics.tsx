@@ -15,6 +15,7 @@ import { Led } from '#/components/deck/led'
 import type { LedTone } from '#/components/deck/led'
 import { Segmented } from '#/components/deck/segmented'
 import { SplitColumn } from '#/components/deck/split-column'
+import { BarTitle } from '#/components/deck/bar'
 import { StickyBar } from '#/components/deck/sticky-bar'
 import { Button } from '#/components/ui/button'
 import { Field, FieldList } from '#/components/ui/field'
@@ -198,12 +199,8 @@ export function ConsoleDiagnosticsPage() {
         <SplitColumn
           label={t`Log stream`}
           className="bg-brand-surface [--split-pad:0.75rem]"
-          head={
-            <>
-              <h1 className="text-body font-semibold">{t`Diagnostics`}</h1>
-              {filters}
-            </>
-          }
+          bar={<BarTitle>{t`Diagnostics`}</BarTitle>}
+          head={filters}
         >
           {list}
         </SplitColumn>
@@ -222,13 +219,14 @@ export function ConsoleDiagnosticsPage() {
     )
   return (
     <div className="flex min-h-full w-full flex-1 flex-col bg-brand-surface">
-      <StickyBar className="top-0 mx-0 my-0 grid gap-2 border-b border-brand-edge px-3 pt-[max(var(--safe-top),0.5rem)] pb-2">
-        <div className="flex min-h-8 items-center gap-1">
-          <BackButton onClick={back} label={t`Settings`} className="-ml-2" />
-          <h1 className="min-w-0 flex-1 truncate text-title font-semibold">
-            {t`Diagnostics`}
-          </h1>
-        </div>
+      <StickyBar
+        bar={
+          <>
+            <BackButton onClick={back} label={t`Settings`} className="-ml-2" />
+            <BarTitle>{t`Diagnostics`}</BarTitle>
+          </>
+        }
+      >
         {filters}
       </StickyBar>
       {list}

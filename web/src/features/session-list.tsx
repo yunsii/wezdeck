@@ -457,16 +457,18 @@ export function SessionList({
         className="bg-brand-surface [--split-pad:0.75rem]"
         headClassName="relative z-20 overflow-visible"
         overlay={<SelectedRowEdgeBar selected={selected} painted={shown} />}
+        bar={
+          <>
+            {title}
+            <SessionListControls
+              rows={rows}
+              tag={tagFilter}
+              onTag={setTagFilter}
+            />
+          </>
+        }
         head={
           <>
-            <div className="flex min-w-0 items-center gap-2">
-              {title}
-              <SessionListControls
-                rows={rows}
-                tag={tagFilter}
-                onTag={setTagFilter}
-              />
-            </div>
             <SessionViewTabs selected={selected} />
             <ForegroundSyncNotice
               kind="list"
@@ -486,15 +488,20 @@ export function SessionList({
       <h1 className="sr-only md:hidden">
         {t({ message: 'Sessions', context: 'nav' })}
       </h1>
-      <StickyBar className="session-list-head top-0 mx-0 my-0 border-b border-brand-edge px-3 pt-[max(var(--safe-top),0.5rem)] pb-2 md:static md:border-b-0 md:bg-transparent md:px-3 md:py-2.5 md:shadow-[inset_0_-1px_0_var(--brand-edge)] md:backdrop-blur-none">
-        <div ref={listHeadRow} className="flex min-w-0 items-center gap-2">
-          {title}
-          <SessionListControls
-            rows={rows}
-            tag={tagFilter}
-            onTag={setTagFilter}
-          />
-        </div>
+      <StickyBar
+        className="session-list-head md:static md:bg-transparent md:backdrop-blur-none"
+        barRef={listHeadRow}
+        bar={
+          <>
+            {title}
+            <SessionListControls
+              rows={rows}
+              tag={tagFilter}
+              onTag={setTagFilter}
+            />
+          </>
+        }
+      >
         <SessionViewTabs selected={selected} />
         <ForegroundSyncNotice
           kind="list"

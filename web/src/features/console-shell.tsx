@@ -370,7 +370,10 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
                 ? 'p-0 [--page-x:0.75rem] md:[--page-x:0.75rem]'
                 : ticketDetail
                   ? 'px-3 pt-0 pb-4 [--page-x:0.75rem] md:[--page-x:1rem]'
-                  : 'pt-[max(var(--safe-top),0.75rem)] pb-4',
+                  : // 主机 / 我的 subpages pin their PageBar flush at the top
+                    subPage
+                    ? 'pt-0 pb-4'
+                    : 'pt-[max(var(--safe-top),0.75rem)] pb-4',
               !flatIndex &&
                 !ticketDetail &&
                 (chat ? 'px-2.5 [--page-x:0.625rem]' : 'px-4 [--page-x:1rem]'),

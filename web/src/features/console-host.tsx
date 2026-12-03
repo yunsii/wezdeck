@@ -3,8 +3,9 @@ import { Link, useParams } from '@tanstack/react-router'
 import { Activity, ChevronRight, Clock3, Monitor, Wrench } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
-import { BackButton } from '#/components/deck/back-button'
 import { SplitColumn } from '#/components/deck/split-column'
+import { PageBar } from '#/components/deck/detail-header'
+import { BarTitle } from '#/components/deck/bar'
 import { StickyBar } from '#/components/deck/sticky-bar'
 import { useGoBack } from '#/lib/go-back'
 import { useLocale } from '#/lib/locale-context'
@@ -87,15 +88,13 @@ function HostDetail({ page }: { page: HostSection }) {
     <div
       data-testid="host-detail"
       data-host-detail={page}
-      className="mx-auto grid w-full max-w-5xl min-w-0 content-start gap-3 pb-6 [&_.section-heading]:bg-brand-deck [&_.section-heading>button]:px-0"
+      className="grid w-full min-w-0 content-start gap-3 pb-6 [&_.section-heading]:bg-brand-deck [&_.section-heading>button]:px-0"
     >
-      <div className="-ml-2 flex items-center gap-1 pt-1 md:ml-0 md:min-h-11">
-        <BackButton onClick={leave} label={t`Back`} className="md:hidden" />
-        <h1 className="min-w-0 flex-1 truncate text-heading font-semibold">
-          {titles[page]}
-        </h1>
+      <PageBar title={titles[page]} back={{ label: t`Back`, onClick: leave }} />
+      {/* the bar spans the pane; the body keeps its reading width */}
+      <div className="mx-auto grid w-full max-w-5xl min-w-0 content-start gap-3">
+        {page === 'schedule' ? <SchedulePage /> : <HostPage page={page} />}
       </div>
-      {page === 'schedule' ? <SchedulePage /> : <HostPage page={page} />}
     </div>
   )
 }
@@ -114,15 +113,13 @@ export function ConsoleHostPage() {
         <SplitColumn
           label={t`Host`}
           className="bg-brand-deck [--split-pad:0.75rem]"
-          head={
-            <h1 className="flex min-h-9 items-center text-body font-semibold">{t`Host`}</h1>
-          }
+          bar={<BarTitle>{t`Host`}</BarTitle>}
         >
           <HostIndex active={known ?? 'resources'} />
         </SplitColumn>
         <div
           data-testid="host-pane"
-          className="vt-split-pane h-full min-h-0 min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain border-l border-brand-edge p-[var(--page-x)] md:px-6 md:py-5"
+          className="vt-split-pane h-full min-h-0 min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain border-l border-brand-edge px-[var(--page-x)] pb-5 md:px-6"
         >
           <HostDetail page={known ?? 'resources'} />
         </div>
@@ -134,9 +131,7 @@ export function ConsoleHostPage() {
       data-testid="host-page"
       className="flex min-h-full w-full flex-1 flex-col bg-brand-deck"
     >
-      <StickyBar className="top-0 mx-0 my-0 border-b border-brand-edge px-4 pt-[max(var(--safe-top),0.5rem)] pb-2.5">
-        <h1 className="flex min-h-8 items-center text-title font-semibold">{t`Host`}</h1>
-      </StickyBar>
+      <StickyBar bar={<BarTitle>{t`Host`}</BarTitle>} />
       <HostIndex />
     </div>
   )

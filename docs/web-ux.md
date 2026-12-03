@@ -48,18 +48,25 @@ list heads glass over white rows):
 Fields on a bar are filled `bg-brand-soft` (search, composer), never a
 second white. Glass stays only on what floats over the page (toasts).
 
-### 2. List column header — `ListHeader`
+### 2. List column header — title bar + tool bar
 
-Every list column (会话, 工单, 主机, 我的, 诊断, nested lists such as
-交互调试) opens with the same header, top to bottom:
+Every list column (会话, 工单, 主机, 我的, 诊断, 工单动态) opens with the
+same two bars (`components/deck/bar.tsx`; 2026-12-03, after the heads had
+ended at 105, 56 and 68 px with different fills):
 
-1. Title row (wide only; a phone shows the page title in the shell): title
-   left, actions right.
-2. Search: one `SearchField` — filled, borderless, `rounded-control`, 36 px,
-   focus shows the accent halo (Edges). Phone: the search sits on the title
-   row's line with the actions.
-3. Filter: one `Segmented` (§5), **on top under the search on every width**
-   — 会话 moves its filter up from the wide list's foot.
+1. **Title bar** (`ListBar`), 56 px with its hairline on every page and
+   width, so on a wide screen its line and the detail header's line (§4)
+   run as one: title (wide; `BarTitle`, also on a phone where the page has
+   no search), the search field, icon actions, the create action.
+2. **Tool bar** (`ToolBar`), only when there is a filter: the `Segmented`
+   (§5), a sync notice; the same tone and hairline.
+
+A wide column renders them through `SplitColumn` (`bar` / `head`), a phone
+page through `StickyBar` (`bar` / children, 92 % + blur). Search: one
+`SearchField` — filled, borderless, `rounded-control`, 36 px, focus shows
+the accent halo (Edges). Section headings inside a list (会话's repository,
+工单's 执行中 / 静默超过 14 天) share `sectionBar`: 32 px, paper, a bottom
+hairline only.
 
 Actions: icon buttons are `ghost`, 36 px square, no border. The list's one
 create action is `PrimaryAction`: solid accent, 36 px high, `＋ 新会话` /
@@ -96,8 +103,9 @@ status LED in a 28 px box · title (`text-body` semibold) over a one-line
 `text-meta` subtitle (`DetailTitle`; a tap opens the item's info) · ghost
 36 px icon actions right (ⓘ last). Set off from the body by the tone step
 and one hairline — no frame, no extra rule, no coloured strip.
-SessionHeader, TicketHeader and the ticket-unavailable bar share these
-pieces (`components/deck/detail-header.tsx`). Body cards are
+SessionHeader, TicketHeader, the ticket-unavailable bar and the 主机 / 我的
+subpages (`PageBar`, spanning the pane while the body keeps its reading
+width) share these pieces (`components/deck/detail-header.tsx`). Body cards are
 flat `Surface`s (Edges): the ticket flow and timeline cards lose their
 outline. The session header keeps its rule of no status chip (the thread
 shows the state).
@@ -176,7 +184,7 @@ Tokens and rules are [`web-motion.md`](web-motion.md). What moves:
 ## Guards (to add with the migration)
 
 - `web/tests/ux-conventions.unit.test.ts`: feature code passes no `border*`
-  class to `Button`; every list column renders `ListHeader`; `Loading…`
+  class to `Button`; every list column renders `ListBar`; `Loading…`
   occurrences in `features/` ratchet down, never up; selection only through
   the shared selected-row class.
 - `layout-stable.cdp`: changing a filter count leaves every label and the
@@ -194,6 +202,7 @@ Tokens and rules are [`web-motion.md`](web-motion.md). What moves:
 | P2.1 | background levels (§1): session and ticket headers on one `DetailTitle` row; header, list heads, composer and tab bar flat surface (glass only on toasts); composer field filled | done 2026-12-03 |
 | P3a | cache tiers: `persistedKey` (`lib/query-provider.tsx`) adds host snapshots (`runtime/*` but `diagnostics`), `host.*` status, habit report and schedule, scheduled tasks, push status and terminal client to the persisted tier; `persist-tiers.unit.test.ts` pins the list | done 2026-12-03 |
 | P3b | `ListSkeleton` (`components/deck/list-skeleton.tsx`, 150 ms delay, real row height and lead) replaces 15 page / section `Loading…` lines (智能体, 仓库, 搜索, 技能, 自动标题, 命令, 用量, Git, 工作树, 输入统计, 工单列表, 动态, 诊断, run prompt); `loading-text-ratchet.unit.test.ts` lists the 8 left (buttons, labels) | done 2026-12-03 |
+| P2.2 | bars: every list column's title bar and tool bar (`bar.tsx`), 56 px title bar lines aligned with the detail headers on wide; 主机 / 我的 subpages get `PageBar`; ticket bucket headings use `sectionBar` | done 2026-12-03 |
 | P3c | refresh line and failed-refresh age in the header (§7) | |
 | P4 | motion pass, checked with `web-frame-probe.sh` | |
 

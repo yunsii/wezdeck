@@ -167,7 +167,7 @@ msgid "{requests} requests, {writes} writes"
 msgstr "{requests} requests, {writes} writes"
 
 #: src/features/console-collab.tsx:349
-#: src/features/ticket-keys.tsx:266
+#: src/features/ticket-keys.tsx:270
 msgid "{runningCount} running"
 msgstr "{runningCount} running"
 
@@ -250,7 +250,7 @@ msgid "{usedTokens} / {limitTokens} tokens"
 msgstr "{usedTokens} / {limitTokens} tokens"
 
 #: src/features/console-collab.tsx:354
-#: src/features/ticket-keys.tsx:261
+#: src/features/ticket-keys.tsx:265
 msgid "{waitingCount} waiting"
 msgstr "{waitingCount} waiting"
 
@@ -370,7 +370,7 @@ msgstr "A paired phone or tablet reaches the host over WebRTC, the relay as fall
 msgid "A person"
 msgstr "A person"
 
-#: src/features/tickets-view.tsx:490
+#: src/features/tickets-view.tsx:489
 msgid "A person (taken over)"
 msgstr "A person (taken over)"
 
@@ -472,7 +472,7 @@ msgstr "Agent CLI used to generate titles"
 msgid "Agent concurrency peak"
 msgstr "Agent concurrency peak"
 
-#: src/features/console-me.tsx:247
+#: src/features/console-me.tsx:248
 msgid "Agent defaults"
 msgstr "Agent defaults"
 
@@ -508,7 +508,7 @@ msgstr "Agent turns"
 msgid "Agent unavailable"
 msgstr "Agent unavailable"
 
-#: src/features/console-me.tsx:65
+#: src/features/console-me.tsx:66
 #: src/features/me-agents.tsx:252
 msgid "Agents"
 msgstr "Agents"
@@ -549,18 +549,18 @@ msgstr "Align API schema before release"
 msgid "Align the navigation rail and intro pages with the chat list."
 msgstr "Align the navigation rail and intro pages with the chat list."
 
-#: src/features/console-diagnostics.tsx:161
+#: src/features/console-diagnostics.tsx:162
 #: src/features/sent-history.tsx:225
 #: src/features/session-view-tabs.tsx:49
 msgid "All"
 msgstr "All"
 
-#: src/features/tickets-view.tsx:198
+#: src/features/tickets-view.tsx:199
 msgctxt "filter"
 msgid "All"
 msgstr "All"
 
-#: src/features/console-diagnostics.tsx:172
+#: src/features/console-diagnostics.tsx:173
 msgid "All categories"
 msgstr "All categories"
 
@@ -658,12 +658,12 @@ msgstr "API error"
 msgid "API Key · {masked}"
 msgstr "API Key · {masked}"
 
-#: src/features/console-me.tsx:63
+#: src/features/console-me.tsx:64
 #: src/features/me-app.tsx:36
 msgid "App"
 msgstr "App"
 
-#: src/features/console-me.tsx:62
+#: src/features/console-me.tsx:63
 msgid "Appearance"
 msgstr "Appearance"
 
@@ -784,7 +784,7 @@ msgstr "Ask manager to resolve conflict"
 msgid "Assumptions"
 msgstr "Assumptions"
 
-#: src/features/console-activity.tsx:113
+#: src/features/console-activity.tsx:114
 msgid "assumptions challenged"
 msgstr "assumptions challenged"
 
@@ -808,7 +808,7 @@ msgstr "Attached screenshots (kept with ticket)"
 msgid "Attachments"
 msgstr "Attachments"
 
-#: src/features/console-me.tsx:192
+#: src/features/console-me.tsx:193
 #: src/features/me-agent-detail.tsx:269
 #: src/features/me-agents.tsx:50
 #: src/features/me-autotitle.tsx:166
@@ -847,11 +847,11 @@ msgstr "Auto mode server"
 msgid "Auto off"
 msgstr "Auto off"
 
-#: src/features/console-me.tsx:198
+#: src/features/console-me.tsx:199
 msgid "Auto sends on desktop and tablet keyboards, and breaks lines on phones. Shift+Enter always breaks lines; Ctrl/⌘+Enter always sends."
 msgstr "Auto sends on desktop and tablet keyboards, and breaks lines on phones. Shift+Enter always breaks lines; Ctrl/⌘+Enter always sends."
 
-#: src/features/console-me.tsx:67
+#: src/features/console-me.tsx:68
 msgid "Auto titles"
 msgstr "Auto titles"
 
@@ -906,7 +906,7 @@ msgstr "Available on this computer only"
 #: src/components/ui/sheet.tsx:135
 #: src/features/console-collab.tsx:306
 #: src/features/console-host.tsx:93
-#: src/features/console-me.tsx:425
+#: src/features/console-me.tsx:413
 #: src/features/public-header.tsx:50
 #: src/features/session-worktree-manager.tsx:456
 #: src/features/ticket-header.tsx:93
@@ -951,7 +951,7 @@ msgstr "Background tasks"
 msgid "Backing up VHDX"
 msgstr "Backing up VHDX"
 
-#: src/features/console-me.tsx:176
+#: src/features/console-me.tsx:177
 msgid "Bar"
 msgstr "Bar"
 
@@ -975,11 +975,11 @@ msgstr "Binary file changed"
 msgid "Blank switch"
 msgstr "Blank switch"
 
-#: src/features/console-me.tsx:177
+#: src/features/console-me.tsx:178
 msgid "Block"
 msgstr "Block"
 
-#: src/features/console-me.tsx:182
+#: src/features/console-me.tsx:183
 msgid "Block and underscore need Chrome 144 or later; other browsers keep the bar."
 msgstr "Block and underscore need Chrome 144 or later; other browsers keep the bar."
 
@@ -1111,8 +1111,8 @@ msgstr "Capabilities ({capabilityCount})"
 msgid "Carry a brief"
 msgstr "Carry a brief"
 
-#: src/features/console-diagnostics.tsx:170
-#: src/features/console-diagnostics.tsx:315
+#: src/features/console-diagnostics.tsx:171
+#: src/features/console-diagnostics.tsx:313
 msgid "Category"
 msgstr "Category"
 
@@ -1189,7 +1189,7 @@ msgstr "Checking…"
 msgid "Child finished"
 msgstr "Child finished"
 
-#: src/features/ticket-keys.tsx:276
+#: src/features/ticket-keys.tsx:280
 msgid "Child tickets"
 msgstr "Child tickets"
 
@@ -1210,7 +1210,7 @@ msgstr "Chrome Service Worker cache"
 msgid "Chrome Web Push requires mtalk.google.com:5228 (and Google Play Services on Android). Check chrome://gcm-internals, route FCM/GMS through your proxy, or try Firefox/Edge."
 msgstr "Chrome Web Push requires mtalk.google.com:5228 (and Google Play Services on Android). Check chrome://gcm-internals, route FCM/GMS through your proxy, or try Firefox/Edge."
 
-#: src/features/console-activity.tsx:111
+#: src/features/console-activity.tsx:112
 msgid "claimed"
 msgstr "claimed"
 
@@ -1239,7 +1239,7 @@ msgid "Clear input"
 msgstr "Clear input"
 
 #: src/components/deck/list-header.tsx:110
-#: src/features/console-diagnostics.tsx:145
+#: src/features/console-diagnostics.tsx:146
 #: src/features/repo-links.tsx:306
 msgid "Clear search"
 msgstr "Clear search"
@@ -1291,8 +1291,8 @@ msgstr "Close ticket"
 msgid "Close window"
 msgstr "Close window"
 
-#: src/features/console-activity.tsx:115
-#: src/features/tickets-view.tsx:117
+#: src/features/console-activity.tsx:116
+#: src/features/tickets-view.tsx:118
 msgctxt "ticket status"
 msgid "closed"
 msgstr "closed"
@@ -1314,7 +1314,7 @@ msgstr "Cloudflare measures that time in GB-s: memory in GB × seconds running. 
 msgid "Codex is no longer running in this terminal."
 msgstr "Codex is no longer running in this terminal."
 
-#: src/features/tickets-view.tsx:255
+#: src/features/tickets-view.tsx:256
 msgid "Collab data unavailable: {unavailable}"
 msgstr "Collab data unavailable: {unavailable}"
 
@@ -1323,12 +1323,12 @@ msgid "Collab metrics"
 msgstr "Collab metrics"
 
 #: src/features/me-notifications.tsx:159
-#: src/features/ticket-keys.tsx:149
-#: src/features/tickets-view.tsx:356
+#: src/features/ticket-keys.tsx:150
+#: src/features/tickets-view.tsx:357
 msgid "Collab tickets"
 msgstr "Collab tickets"
 
-#: src/features/ticket-keys.tsx:236
+#: src/features/ticket-keys.tsx:240
 msgid "Collapse child tickets"
 msgstr "Collapse child tickets"
 
@@ -1485,7 +1485,7 @@ msgstr "Connected"
 msgid "Connecting…"
 msgstr "Connecting…"
 
-#: src/features/console-me.tsx:58
+#: src/features/console-me.tsx:59
 msgid "Connection"
 msgstr "Connection"
 
@@ -1574,7 +1574,7 @@ msgstr "Copied path"
 msgid "Copied reference"
 msgstr "Copied reference"
 
-#: src/features/console-diagnostics.tsx:342
+#: src/features/console-diagnostics.tsx:340
 msgid "Copied the raw line"
 msgstr "Copied the raw line"
 
@@ -1640,7 +1640,7 @@ msgstr "Copy link"
 msgid "Copy path"
 msgstr "Copy path"
 
-#: src/features/console-diagnostics.tsx:346
+#: src/features/console-diagnostics.tsx:344
 msgid "Copy raw line"
 msgstr "Copy raw line"
 
@@ -1655,7 +1655,7 @@ msgstr "Copy ref"
 #: src/features/session-info-actions.tsx:121
 #: src/features/session-row-menu.tsx:160
 #: src/features/ticket-info.tsx:154
-#: src/features/ticket-keys.tsx:411
+#: src/features/ticket-keys.tsx:415
 msgid "Copy reference"
 msgstr "Copy reference"
 
@@ -1894,13 +1894,13 @@ msgstr "Daemon"
 msgid "Daily limit"
 msgstr "Daily limit"
 
-#: src/features/console-me.tsx:164
-#: src/features/console-me.tsx:229
+#: src/features/console-me.tsx:165
+#: src/features/console-me.tsx:230
 #: src/features/console-shared.tsx:268
 msgid "Dark"
 msgstr "Dark"
 
-#: src/features/tickets-view.tsx:156
+#: src/features/tickets-view.tsx:157
 msgid "data as of {time}"
 msgstr "data as of {time}"
 
@@ -2014,7 +2014,7 @@ msgstr "Develop"
 msgid "Development habit report"
 msgstr "Development habit report"
 
-#: src/features/console-me.tsx:68
+#: src/features/console-me.tsx:69
 #: src/features/me-habits.tsx:117
 msgid "Development habits"
 msgstr "Development habits"
@@ -2027,13 +2027,13 @@ msgstr "Development habits are unavailable."
 msgid "Device"
 msgstr "Device"
 
-#: src/features/console-me.tsx:59
+#: src/features/console-me.tsx:60
 msgid "Device access"
 msgstr "Device access"
 
-#: src/features/console-diagnostics.tsx:203
-#: src/features/console-diagnostics.tsx:229
-#: src/features/console-me.tsx:359
+#: src/features/console-diagnostics.tsx:202
+#: src/features/console-diagnostics.tsx:226
+#: src/features/console-me.tsx:360
 #: src/features/console-shell.tsx:116
 msgid "Diagnostics"
 msgstr "Diagnostics"
@@ -2136,7 +2136,7 @@ msgid "done {when}"
 msgstr "done {when}"
 
 #: src/features/session-chat-badges.tsx:23
-#: src/features/ticket-keys.tsx:377
+#: src/features/ticket-keys.tsx:381
 msgid "Draft"
 msgstr "Draft"
 
@@ -2200,11 +2200,11 @@ msgstr "Enable notifications"
 msgid "Enable timer"
 msgstr "Enable timer"
 
-#: src/features/console-me.tsx:219
+#: src/features/console-me.tsx:220
 msgid "Enabled"
 msgstr "Enabled"
 
-#: src/features/console-me.tsx:218
+#: src/features/console-me.tsx:219
 msgid "Enabled on this computer"
 msgstr "Enabled on this computer"
 
@@ -2228,7 +2228,7 @@ msgstr "Enabling…"
 #~ msgid "End this agent process and start a blank conversation in the same pane. The current conversation stays available in Switch conversation."
 #~ msgstr "End this agent process and start a blank conversation in the same pane. The current conversation stays available in Switch conversation."
 
-#: src/features/tickets-view.tsx:193
+#: src/features/tickets-view.tsx:194
 msgctxt "filter"
 msgid "Ended"
 msgstr "Ended"
@@ -2243,8 +2243,8 @@ msgstr "Endpoint"
 msgid "Enter"
 msgstr "Enter"
 
-#: src/features/console-me.tsx:186
-#: src/features/console-me.tsx:188
+#: src/features/console-me.tsx:187
+#: src/features/console-me.tsx:189
 msgid "Enter key"
 msgstr "Enter key"
 
@@ -2256,7 +2256,7 @@ msgstr "Enter to send · Shift+Enter for newline"
 msgid "Error"
 msgstr "Error"
 
-#: src/features/console-diagnostics.tsx:163
+#: src/features/console-diagnostics.tsx:164
 msgid "Errors"
 msgstr "Errors"
 
@@ -2318,7 +2318,7 @@ msgstr "Execution mode: {mode}"
 msgid "Exit"
 msgstr "Exit"
 
-#: src/features/ticket-keys.tsx:236
+#: src/features/ticket-keys.tsx:240
 msgid "Expand child tickets"
 msgstr "Expand child tickets"
 
@@ -2341,7 +2341,7 @@ msgid "Fable tier"
 msgstr "Fable tier"
 
 #: src/features/ticket-pipeline.tsx:106
-#: src/features/tickets-view.tsx:119
+#: src/features/tickets-view.tsx:120
 msgid "failed"
 msgstr "failed"
 
@@ -2620,7 +2620,7 @@ msgstr "Handoff brief"
 msgid "Handoff failed"
 msgstr "Handoff failed"
 
-#: src/features/tickets-view.tsx:489
+#: src/features/tickets-view.tsx:488
 msgid "Headless worker"
 msgstr "Headless worker"
 
@@ -2640,9 +2640,9 @@ msgstr "History"
 msgid "hit {hit}%"
 msgstr "hit {hit}%"
 
-#: src/features/console-host.tsx:115
-#: src/features/console-host.tsx:118
-#: src/features/console-host.tsx:138
+#: src/features/console-host.tsx:114
+#: src/features/console-host.tsx:116
+#: src/features/console-host.tsx:134
 #: src/features/console-shell.tsx:106
 msgid "Host"
 msgstr "Host"
@@ -2663,7 +2663,7 @@ msgstr "Host health"
 
 #: src/features/remote-badge.tsx:88
 #: src/features/remote-badge.tsx:95
-#: src/features/tickets-view.tsx:141
+#: src/features/tickets-view.tsx:142
 msgid "Host offline"
 msgstr "Host offline"
 
@@ -2675,8 +2675,8 @@ msgstr "Host resource status"
 msgid "Host resource warning"
 msgstr "Host resource warning"
 
-#: src/features/console-host.tsx:33
-#: src/features/console-host.tsx:81
+#: src/features/console-host.tsx:34
+#: src/features/console-host.tsx:82
 msgid "Host resources"
 msgstr "Host resources"
 
@@ -2684,17 +2684,17 @@ msgstr "Host resources"
 msgid "Host signals"
 msgstr "Host signals"
 
-#: src/features/console-host.tsx:37
-#: src/features/console-host.tsx:84
+#: src/features/console-host.tsx:38
+#: src/features/console-host.tsx:85
 msgid "Host status"
 msgstr "Host status"
 
-#: src/features/console-activity.tsx:244
-#: src/features/tickets-view.tsx:142
+#: src/features/console-activity.tsx:247
+#: src/features/tickets-view.tsx:143
 msgid "Host unreachable right now"
 msgstr "Host unreachable right now"
 
-#: src/features/console-me.tsx:112
+#: src/features/console-me.tsx:113
 msgid "Host up since"
 msgstr "Host up since"
 
@@ -2706,7 +2706,7 @@ msgstr "Host up since"
 msgid "Host volume used"
 msgstr "Host volume used"
 
-#: src/features/console-me.tsx:336
+#: src/features/console-me.tsx:337
 #: src/features/landing-page.tsx:70
 #: src/features/landing-page.tsx:154
 #: src/features/public-header.tsx:87
@@ -2762,7 +2762,7 @@ msgstr "Implement"
 msgid "Implement done"
 msgstr "Implement done"
 
-#: src/features/tickets-view.tsx:113
+#: src/features/tickets-view.tsx:114
 msgid "in progress"
 msgstr "in progress"
 
@@ -2794,7 +2794,7 @@ msgstr "Initial prompt"
 msgid "Initial prompt by phase (est. tokens)"
 msgstr "Initial prompt by phase (est. tokens)"
 
-#: src/features/tickets-view.tsx:488
+#: src/features/tickets-view.tsx:487
 msgid "Initiator"
 msgstr "Initiator"
 
@@ -2851,7 +2851,7 @@ msgstr "Integration verification failed"
 msgid "Integration verification passed and awaits delivery confirmation."
 msgstr "Integration verification passed and awaits delivery confirmation."
 
-#: src/features/console-me.tsx:64
+#: src/features/console-me.tsx:65
 msgid "Interaction debugging"
 msgstr "Interaction debugging"
 
@@ -2929,8 +2929,8 @@ msgstr "LAN"
 msgid "Lands on {where}; nothing is pushed and no MR is opened"
 msgstr "Lands on {where}; nothing is pushed and no MR is opened"
 
-#: src/features/console-me.tsx:137
-#: src/features/console-me.tsx:139
+#: src/features/console-me.tsx:138
+#: src/features/console-me.tsx:140
 #: src/features/console-shared.tsx:286
 #: src/features/console-shared.tsx:288
 msgid "Language"
@@ -2957,7 +2957,7 @@ msgstr "Last 14 days"
 msgid "Last call failed"
 msgstr "Last call failed"
 
-#: src/features/console-me.tsx:119
+#: src/features/console-me.tsx:120
 msgid "Last direct attempt"
 msgstr "Last direct attempt"
 
@@ -3023,8 +3023,8 @@ msgstr "Letter keys work when the caret is not in a text box. Alt+N works from t
 #~ msgid "Letter keys work when the caret is not in a text box. Chrome may keep Ctrl+N for a new window; c does the same."
 #~ msgstr "Letter keys work when the caret is not in a text box. Chrome may keep Ctrl+N for a new window; c does the same."
 
-#: src/features/console-diagnostics.tsx:155
-#: src/features/console-diagnostics.tsx:314
+#: src/features/console-diagnostics.tsx:156
+#: src/features/console-diagnostics.tsx:312
 msgid "Level"
 msgstr "Level"
 
@@ -3032,8 +3032,8 @@ msgstr "Level"
 msgid "Level with upstream."
 msgstr "Level with upstream."
 
-#: src/features/console-me.tsx:163
-#: src/features/console-me.tsx:229
+#: src/features/console-me.tsx:164
+#: src/features/console-me.tsx:230
 #: src/features/console-shared.tsx:267
 msgid "Light"
 msgstr "Light"
@@ -3143,12 +3143,12 @@ msgstr "Local changes"
 msgid "Local entry"
 msgstr "Local entry"
 
-#: src/features/console-diagnostics.tsx:238
+#: src/features/console-diagnostics.tsx:236
 msgid "Log entry"
 msgstr "Log entry"
 
-#: src/features/console-diagnostics.tsx:199
-#: src/features/console-diagnostics.tsx:268
+#: src/features/console-diagnostics.tsx:200
+#: src/features/console-diagnostics.tsx:266
 msgid "Log stream"
 msgstr "Log stream"
 
@@ -3164,7 +3164,7 @@ msgstr "Long turn completed"
 msgid "Machine setting"
 msgstr "Machine setting"
 
-#: src/features/console-activity.tsx:105
+#: src/features/console-activity.tsx:106
 msgid "made progress"
 msgstr "made progress"
 
@@ -3318,7 +3318,7 @@ msgstr "Minimum duration"
 msgid "Mobile"
 msgstr "Mobile"
 
-#: src/features/console-me.tsx:82
+#: src/features/console-me.tsx:83
 msgid "Mode"
 msgstr "Mode"
 
@@ -3393,7 +3393,7 @@ msgstr "Native"
 msgid "Needs a decision"
 msgstr "Needs a decision"
 
-#: src/features/ticket-keys.tsx:64
+#: src/features/ticket-keys.tsx:65
 msgctxt "ticket bucket"
 msgid "Needs attention"
 msgstr "Needs attention"
@@ -3502,7 +3502,7 @@ msgstr "New version available"
 msgid "New version ready, reload to use it"
 msgstr "New version ready, reload to use it"
 
-#: src/features/console-me.tsx:193
+#: src/features/console-me.tsx:194
 msgid "Newline"
 msgstr "Newline"
 
@@ -3571,7 +3571,7 @@ msgstr "No active worktree diff is available for this ticket."
 msgid "No activity for a while"
 msgstr "No activity for a while"
 
-#: src/features/console-activity.tsx:251
+#: src/features/console-activity.tsx:254
 msgid "No activity yet"
 msgstr "No activity yet"
 
@@ -3644,7 +3644,7 @@ msgstr "No links resolved for this repository."
 msgid "No local CLI available"
 msgstr "No local CLI available"
 
-#: src/features/console-diagnostics.tsx:112
+#: src/features/console-diagnostics.tsx:113
 msgid "No matching log entries"
 msgstr "No matching log entries"
 
@@ -3729,7 +3729,7 @@ msgstr "No terminal windows."
 msgid "No text diff available"
 msgstr "No text diff available"
 
-#: src/features/tickets-view.tsx:378
+#: src/features/tickets-view.tsx:379
 msgid "No ticket selected"
 msgstr "No ticket selected"
 
@@ -3803,7 +3803,7 @@ msgstr "Not installed"
 msgid "Not on this Runtime"
 msgstr "Not on this Runtime"
 
-#: src/features/console-me.tsx:275
+#: src/features/console-me.tsx:276
 msgid "Not paired"
 msgstr "Not paired"
 
@@ -3849,7 +3849,7 @@ msgstr "Note"
 msgid "Nothing is created until you confirm."
 msgstr "Nothing is created until you confirm."
 
-#: src/features/tickets-view.tsx:553
+#: src/features/tickets-view.tsx:552
 msgid "Nothing is waiting on you. Replies and failed runs show up here."
 msgstr "Nothing is waiting on you. Replies and failed runs show up here."
 
@@ -3867,7 +3867,7 @@ msgstr "Nothing needs you right now."
 msgid "Notification permission is blocked in browser settings. Re-enable notifications for this site to subscribe."
 msgstr "Notification permission is blocked in browser settings. Re-enable notifications for this site to subscribe."
 
-#: src/features/console-me.tsx:60
+#: src/features/console-me.tsx:61
 msgid "Notifications"
 msgstr "Notifications"
 
@@ -3891,7 +3891,7 @@ msgstr "Notify when a long agent turn finishes (off by default)."
 msgid "Now"
 msgstr "Now"
 
-#: src/features/console-activity.tsx:92
+#: src/features/console-activity.tsx:93
 msgid "now {label}"
 msgstr "now {label}"
 
@@ -3907,7 +3907,7 @@ msgstr "Observed status days"
 msgid "Observed VHDX reduction {observedGiB} GiB"
 msgstr "Observed VHDX reduction {observedGiB} GiB"
 
-#: src/features/console-me.tsx:223
+#: src/features/console-me.tsx:224
 #: src/features/host-schedule.tsx:170
 #: src/features/host-scheduled-tasks.tsx:123
 #: src/features/host-scheduled-tasks.tsx:182
@@ -3951,7 +3951,7 @@ msgstr "Only lets the browser reveal its LAN address so the host can connect dir
 msgid "Only reusable worktrees can be managed here"
 msgstr "Only reusable worktrees can be managed here"
 
-#: src/features/console-diagnostics.tsx:356
+#: src/features/console-diagnostics.tsx:354
 msgid "Only this trace"
 msgstr "Only this trace"
 
@@ -4060,7 +4060,7 @@ msgstr "Opened in tmux: {windowName} ({tmuxSession})"
 msgid "Opened this session in the terminal"
 msgstr "Opened this session in the terminal"
 
-#: src/features/console-activity.tsx:85
+#: src/features/console-activity.tsx:86
 msgid "opened, {from} → {to}"
 msgstr "opened, {from} → {to}"
 
@@ -4168,7 +4168,7 @@ msgstr "Pair first"
 msgid "Pair this device with your host first to enable remote push notifications."
 msgstr "Pair this device with your host first to enable remote push notifications."
 
-#: src/features/console-me.tsx:95
+#: src/features/console-me.tsx:96
 msgid "Pairing command"
 msgstr "Pairing command"
 
@@ -4229,7 +4229,7 @@ msgstr "Path"
 msgid "Pending"
 msgstr "Pending"
 
-#: src/features/tickets-view.tsx:183
+#: src/features/tickets-view.tsx:184
 msgctxt "filter"
 msgid "Pending"
 msgstr "Pending"
@@ -4257,7 +4257,7 @@ msgstr "Permission prompts, Ask questions, and plan approvals."
 msgid "Phase"
 msgstr "Phase"
 
-#: src/features/console-me.tsx:88
+#: src/features/console-me.tsx:89
 msgid "Phone or tablet"
 msgstr "Phone or tablet"
 
@@ -4392,7 +4392,7 @@ msgstr "queued"
 msgid "Queued"
 msgstr "Queued"
 
-#: src/features/ticket-keys.tsx:74
+#: src/features/ticket-keys.tsx:75
 msgctxt "ticket bucket"
 msgid "Queued"
 msgstr "Queued"
@@ -4405,8 +4405,8 @@ msgstr "Queued messages"
 msgid "Quick AI capture"
 msgstr "Quick AI capture"
 
-#: src/features/console-host.tsx:34
-#: src/features/console-host.tsx:82
+#: src/features/console-host.tsx:35
+#: src/features/console-host.tsx:83
 msgid "Quick controls"
 msgstr "Quick controls"
 
@@ -4418,7 +4418,7 @@ msgstr "Quick keys"
 msgid "Quick ticket description"
 msgstr "Quick ticket description"
 
-#: src/features/ticket-keys.tsx:171
+#: src/features/ticket-keys.tsx:175
 msgid "Quiet for over 14 days ({count})"
 msgstr "Quiet for over 14 days ({count})"
 
@@ -4581,7 +4581,7 @@ msgstr "Reject"
 msgid "Reject…"
 msgstr "Reject…"
 
-#: src/features/tickets-view.tsx:118
+#: src/features/tickets-view.tsx:119
 msgid "rejected"
 msgstr "rejected"
 
@@ -4685,7 +4685,7 @@ msgstr "Replace this pane with {to}. The source transcript stays on disk; a shor
 msgid "Replace this pane with a blank {to}. No continuation brief or first message is sent, and the old transcript is not read. The worktree stays unchanged; later F5 keeps {to}."
 msgstr "Replace this pane with a blank {to}. No continuation brief or first message is sent, and the old transcript is not read. The worktree stays unchanged; later F5 keeps {to}."
 
-#: src/features/console-activity.tsx:108
+#: src/features/console-activity.tsx:109
 msgid "replied"
 msgstr "replied"
 
@@ -4697,7 +4697,7 @@ msgstr "Replied"
 msgid "Replied, the agent continues"
 msgstr "Replied, the agent continues"
 
-#: src/features/console-activity.tsx:108
+#: src/features/console-activity.tsx:109
 msgid "replied: {body}"
 msgstr "replied: {body}"
 
@@ -4745,7 +4745,7 @@ msgstr "Report refresh is taking longer than expected."
 msgid "Report view"
 msgstr "Report view"
 
-#: src/features/console-me.tsx:66
+#: src/features/console-me.tsx:67
 msgid "Repositories"
 msgstr "Repositories"
 
@@ -4806,7 +4806,7 @@ msgstr "Request access"
 msgid "Request changes"
 msgstr "Request changes"
 
-#: src/features/console-me.tsx:114
+#: src/features/console-me.tsx:115
 msgid "Requests (WebRTC / relay)"
 msgstr "Requests (WebRTC / relay)"
 
@@ -4814,12 +4814,12 @@ msgstr "Requests (WebRTC / relay)"
 msgid "Research"
 msgstr "Research"
 
-#: src/features/tickets-view.tsx:188
+#: src/features/tickets-view.tsx:189
 msgctxt "filter"
 msgid "Research"
 msgstr "Research"
 
-#: src/features/console-activity.tsx:103
+#: src/features/console-activity.tsx:104
 msgid "research done"
 msgstr "research done"
 
@@ -4827,7 +4827,7 @@ msgstr "research done"
 msgid "Research done"
 msgstr "Research done"
 
-#: src/features/console-activity.tsx:103
+#: src/features/console-activity.tsx:104
 msgid "research failed"
 msgstr "research failed"
 
@@ -5028,11 +5028,11 @@ msgstr "Run detail"
 msgid "Run ended"
 msgstr "Run ended"
 
-#: src/features/console-activity.tsx:101
+#: src/features/console-activity.tsx:102
 msgid "run failed"
 msgstr "run failed"
 
-#: src/features/console-activity.tsx:100
+#: src/features/console-activity.tsx:101
 msgid "run finished"
 msgstr "run finished"
 
@@ -5063,14 +5063,14 @@ msgstr "Run started"
 msgid "Run the copied command in Windows PowerShell"
 msgstr "Run the copied command in Windows PowerShell"
 
-#: src/features/console-me.tsx:91
+#: src/features/console-me.tsx:92
 msgid "Run this on the host, then open the link it prints on that device:"
 msgstr "Run this on the host, then open the link it prints on that device:"
 
 #: src/features/console-collab.tsx:374
 #: src/features/console-collab.tsx:375
 #: src/features/ticket-pipeline.tsx:103
-#: src/features/tickets-view.tsx:123
+#: src/features/tickets-view.tsx:124
 msgid "running"
 msgstr "running"
 
@@ -5081,7 +5081,7 @@ msgstr "running"
 msgid "Running"
 msgstr "Running"
 
-#: src/features/ticket-keys.tsx:69
+#: src/features/ticket-keys.tsx:70
 msgctxt "ticket bucket"
 msgid "Running"
 msgstr "Running"
@@ -5133,7 +5133,7 @@ msgstr "Runtime action failed"
 #~ msgid "Runtime API"
 #~ msgstr "Runtime API"
 
-#: src/features/console-diagnostics.tsx:114
+#: src/features/console-diagnostics.tsx:115
 msgid "Runtime diagnostics are unavailable while Runtime is offline."
 msgstr "Runtime diagnostics are unavailable while Runtime is offline."
 
@@ -5229,8 +5229,8 @@ msgstr "Schedule paused"
 msgid "Scheduled task updated"
 msgstr "Scheduled task updated"
 
-#: src/features/console-host.tsx:35
-#: src/features/console-host.tsx:83
+#: src/features/console-host.tsx:36
+#: src/features/console-host.tsx:84
 msgid "Scheduled tasks"
 msgstr "Scheduled tasks"
 
@@ -5307,7 +5307,7 @@ msgstr "Search worktrees"
 msgid "Searching members…"
 msgstr "Searching members…"
 
-#: src/features/console-shell.tsx:394
+#: src/features/console-shell.tsx:397
 msgid "Sections"
 msgstr "Sections"
 
@@ -5333,7 +5333,7 @@ msgid "Select sample time"
 msgstr "Select sample time"
 
 #: src/features/console-keys.tsx:96
-#: src/features/console-me.tsx:194
+#: src/features/console-me.tsx:195
 #: src/features/message-composer.tsx:462
 #: src/features/message-composer.tsx:464
 #: src/features/ticket-manager-panel.tsx:132
@@ -5522,7 +5522,7 @@ msgstr "Sessions"
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:297
 #: src/features/session-list.tsx:161
-#: src/features/session-list.tsx:487
+#: src/features/session-list.tsx:489
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:445
 msgctxt "nav"
@@ -5533,10 +5533,10 @@ msgstr "Sessions"
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 
-#: src/features/console-diagnostics.tsx:227
+#: src/features/console-diagnostics.tsx:225
 #: src/features/console-me.tsx:464
-#: src/features/console-me.tsx:468
-#: src/features/console-me.tsx:492
+#: src/features/console-me.tsx:466
+#: src/features/console-me.tsx:486
 #: src/features/console-shell.tsx:123
 msgid "Settings"
 msgstr "Settings"
@@ -5553,7 +5553,7 @@ msgstr "Shared hardlinks; reclaim may be smaller"
 msgid "Ship"
 msgstr "Ship"
 
-#: src/features/tickets-view.tsx:116
+#: src/features/tickets-view.tsx:117
 msgid "shipped"
 msgstr "shipped"
 
@@ -5602,7 +5602,7 @@ msgstr "Showing {shownCount} of {total} items"
 msgid "Showing the first 256 KB of this file."
 msgstr "Showing the first 256 KB of this file."
 
-#: src/features/console-activity.tsx:244
+#: src/features/console-activity.tsx:247
 msgid "showing the last copy"
 msgstr "showing the last copy"
 
@@ -5682,7 +5682,7 @@ msgid "Sonnet tier"
 msgstr "Sonnet tier"
 
 #: src/features/console-collab-run.tsx:174
-#: src/features/console-diagnostics.tsx:316
+#: src/features/console-diagnostics.tsx:314
 #: src/features/mermaid-block.tsx:171
 #: src/features/public-header.tsx:96
 #: src/features/ticket-pipeline.tsx:85
@@ -5785,11 +5785,11 @@ msgstr "Start working on it now (a headless run on the host)"
 msgid "started ({kids} children, cap {cap})"
 msgstr "started ({kids} children, cap {cap})"
 
-#: src/features/console-activity.tsx:96
+#: src/features/console-activity.tsx:97
 msgid "started researching"
 msgstr "started researching"
 
-#: src/features/console-activity.tsx:97
+#: src/features/console-activity.tsx:98
 msgid "started working on it"
 msgstr "started working on it"
 
@@ -5815,7 +5815,7 @@ msgstr "State"
 #: src/features/session-info.tsx:87
 #: src/features/session-worktree-detail.tsx:65
 #: src/features/ticket-info.tsx:293
-#: src/features/tickets-view.tsx:174
+#: src/features/tickets-view.tsx:175
 msgid "Status"
 msgstr "Status"
 
@@ -5839,7 +5839,7 @@ msgstr "Sub-agent"
 msgid "Submit answers"
 msgstr "Submit answers"
 
-#: src/features/tickets-view.tsx:112
+#: src/features/tickets-view.tsx:113
 msgid "submitted"
 msgstr "submitted"
 
@@ -5923,8 +5923,8 @@ msgstr "Synced"
 #~ msgid "Syncing · last synced {time}"
 #~ msgstr "Syncing · last synced {time}"
 
-#: src/features/console-me.tsx:162
-#: src/features/console-me.tsx:229
+#: src/features/console-me.tsx:163
+#: src/features/console-me.tsx:230
 #: src/features/console-shared.tsx:266
 msgid "System"
 msgstr "System"
@@ -5933,7 +5933,7 @@ msgstr "System"
 msgid "System and WSL disk, memory, swap, or sustained CPU load."
 msgstr "System and WSL disk, memory, swap, or sustained CPU load."
 
-#: src/features/console-me.tsx:240
+#: src/features/console-me.tsx:241
 #: src/features/me-agents.tsx:188
 #: src/features/me-agents.tsx:190
 #: src/features/me-repositories.tsx:95
@@ -6062,8 +6062,8 @@ msgstr "Terminal windows"
 msgid "Test notification sent"
 msgstr "Test notification sent"
 
-#: src/features/console-me.tsx:170
-#: src/features/console-me.tsx:172
+#: src/features/console-me.tsx:171
+#: src/features/console-me.tsx:173
 msgid "Text caret"
 msgstr "Text caret"
 
@@ -6175,8 +6175,8 @@ msgstr "The worktree could not be checked. Archive the session and keep the work
 msgid "The worktree could not be confirmed as delivered. Removing it keeps the branch and conversation transcript."
 msgstr "The worktree could not be confirmed as delivered. Removing it keeps the branch and conversation transcript."
 
-#: src/features/console-me.tsx:156
-#: src/features/console-me.tsx:158
+#: src/features/console-me.tsx:157
+#: src/features/console-me.tsx:159
 #: src/features/console-shared.tsx:259
 #: src/features/console-shared.tsx:261
 msgid "Theme"
@@ -6203,17 +6203,17 @@ msgstr "This browser"
 msgid "This browser does not support Web Push notifications."
 msgstr "This browser does not support Web Push notifications."
 
-#: src/features/console-me.tsx:273
+#: src/features/console-me.tsx:274
 #: src/features/console-shell.tsx:300
 #: src/features/me-input-metrics.tsx:121
 msgid "This computer"
 msgstr "This computer"
 
-#: src/features/console-me.tsx:82
+#: src/features/console-me.tsx:83
 msgid "This computer (local Runtime)"
 msgstr "This computer (local Runtime)"
 
-#: src/features/console-me.tsx:84
+#: src/features/console-me.tsx:85
 msgid "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
 msgstr "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
 
@@ -6231,7 +6231,7 @@ msgstr "This device"
 msgid "This device is not approved yet (Settings › Device access)."
 msgstr "This device is not approved yet (Settings › Device access)."
 
-#: src/features/console-me.tsx:106
+#: src/features/console-me.tsx:107
 msgid "This device is not paired. On the host run scripts/dev/install-remote-relay.sh --pair and scan the code."
 msgstr "This device is not paired. On the host run scripts/dev/install-remote-relay.sh --pair and scan the code."
 
@@ -6338,7 +6338,7 @@ msgstr "Ticket {ticketId} created (AI structuring in background)"
 #: src/features/collab-top-bar.tsx:53
 #: src/features/collab-top-bar.tsx:54
 #: src/features/collab-top-bar.tsx:54
-#: src/features/console-activity.tsx:227
+#: src/features/console-activity.tsx:229
 #: src/features/console-shell.tsx:111
 msgid "Ticket activity"
 msgstr "Ticket activity"
@@ -6386,8 +6386,8 @@ msgstr "Ticket unavailable"
 msgid "Ticket waiting on you"
 msgstr "Ticket waiting on you"
 
-#: src/features/console-activity.tsx:223
-#: src/features/console-activity.tsx:234
+#: src/features/console-activity.tsx:225
+#: src/features/console-activity.tsx:236
 #: src/features/console-collab.tsx:308
 #: src/features/console-shell.tsx:101
 #: src/features/landing-page.tsx:107
@@ -6395,12 +6395,12 @@ msgid "Tickets"
 msgstr "Tickets"
 
 #: src/features/collab-top-bar.tsx:34
-#: src/features/tickets-view.tsx:396
+#: src/features/tickets-view.tsx:397
 msgctxt "nav"
 msgid "Tickets"
 msgstr "Tickets"
 
-#: src/features/tickets-view.tsx:379
+#: src/features/tickets-view.tsx:380
 msgid "Tickets appear here when ticket files or runs cross-repo work."
 msgstr "Tickets appear here when ticket files or runs cross-repo work."
 
@@ -6416,7 +6416,7 @@ msgstr "Tickets of {targetKey}"
 msgid "Tidy up the phone interactions"
 msgstr "Tidy up the phone interactions"
 
-#: src/features/console-diagnostics.tsx:313
+#: src/features/console-diagnostics.tsx:311
 msgid "Time"
 msgstr "Time"
 
@@ -6473,7 +6473,7 @@ msgid "To ticket"
 msgstr "To ticket"
 
 #: src/features/agent-quota-view.tsx:118
-#: src/features/console-activity.tsx:170
+#: src/features/console-activity.tsx:171
 #: src/features/host-details.tsx:144
 msgid "Today"
 msgstr "Today"
@@ -6511,12 +6511,12 @@ msgstr "Total"
 msgid "Total quota"
 msgstr "Total quota"
 
-#: src/features/console-diagnostics.tsx:317
+#: src/features/console-diagnostics.tsx:315
 msgid "Trace"
 msgstr "Trace"
 
-#: src/features/console-diagnostics.tsx:135
 #: src/features/console-diagnostics.tsx:136
+#: src/features/console-diagnostics.tsx:137
 msgid "Trace ID or text"
 msgstr "Trace ID or text"
 
@@ -6616,7 +6616,7 @@ msgstr "Unavailable agents ({disabledCount})"
 msgid "Unconfirmed ({unsettledCount})"
 msgstr "Unconfirmed ({unsettledCount})"
 
-#: src/features/console-me.tsx:178
+#: src/features/console-me.tsx:179
 msgid "Underscore"
 msgstr "Underscore"
 
@@ -6667,7 +6667,7 @@ msgstr "Update pending"
 msgid "Updated"
 msgstr "Updated"
 
-#: src/features/tickets-view.tsx:156
+#: src/features/tickets-view.tsx:157
 msgid "Updated {time}"
 msgstr "Updated {time}"
 
@@ -6701,7 +6701,7 @@ msgstr "Uploading {step}/{total}…"
 msgid "Uptime"
 msgstr "Uptime"
 
-#: src/features/console-me.tsx:61
+#: src/features/console-me.tsx:62
 #: src/features/session-info.tsx:57
 msgid "Usage"
 msgstr "Usage"
@@ -6759,7 +6759,7 @@ msgstr "Version"
 msgid "VHDX {vhdxSize} · reusable inside {reusable}"
 msgstr "VHDX {vhdxSize} · reusable inside {reusable}"
 
-#: src/features/tickets-view.tsx:539
+#: src/features/tickets-view.tsx:538
 msgid "via {handler}"
 msgstr "via {handler}"
 
@@ -6810,7 +6810,7 @@ msgstr "Waiting for"
 msgid "Waiting for approval or reply"
 msgstr "Waiting for approval or reply"
 
-#: src/features/console-me.tsx:221
+#: src/features/console-me.tsx:222
 msgid "Waiting for the host"
 msgstr "Waiting for the host"
 
@@ -6870,21 +6870,21 @@ msgstr "Waiting on parallel slot"
 msgid "Waiting on repo cap"
 msgstr "Waiting on repo cap"
 
-#: src/features/tickets-view.tsx:115
+#: src/features/tickets-view.tsx:116
 msgid "waiting on target"
 msgstr "waiting on target"
 
 #: src/features/landing-page.tsx:119
 #: src/features/ticket-pipeline.tsx:104
-#: src/features/tickets-view.tsx:114
+#: src/features/tickets-view.tsx:115
 msgid "waiting on you"
 msgstr "waiting on you"
 
 #: src/features/landing-page.tsx:216
 #: src/features/session-chat-badges.tsx:54
 #: src/features/session-list.tsx:98
-#: src/features/tickets-view.tsx:395
-#: src/features/tickets-view.tsx:556
+#: src/features/tickets-view.tsx:396
+#: src/features/tickets-view.tsx:553
 msgid "Waiting on you"
 msgstr "Waiting on you"
 
@@ -6929,7 +6929,7 @@ msgctxt "resource-threshold"
 msgid "Warning"
 msgstr "Warning"
 
-#: src/features/console-diagnostics.tsx:162
+#: src/features/console-diagnostics.tsx:163
 msgid "Warnings"
 msgstr "Warnings"
 
@@ -7006,7 +7006,7 @@ msgstr "Weekly limit"
 #: src/features/console-shell.tsx:300
 #: src/features/console-shell.tsx:302
 #: src/features/console-shell.tsx:303
-#: src/features/console-shell.tsx:447
+#: src/features/console-shell.tsx:450
 #: src/features/session-skills.tsx:47
 msgid "WezDeck"
 msgstr "WezDeck"
@@ -7308,7 +7308,7 @@ msgstr "WSL write budget used"
 msgid "yes"
 msgstr "yes"
 
-#: src/features/console-activity.tsx:171
+#: src/features/console-activity.tsx:172
 #: src/features/session-list.tsx:114
 msgid "Yesterday"
 msgstr "Yesterday"

@@ -14,6 +14,7 @@ import { Led } from '#/components/deck/led'
 import { Segmented } from '#/components/deck/segmented'
 import { afterPaint } from '#/lib/slide-indicator'
 import { SplitColumn } from '#/components/deck/split-column'
+import { BarTitle } from '#/components/deck/bar'
 import { StickyBar } from '#/components/deck/sticky-bar'
 import { useGoBack } from '#/lib/go-back'
 import {
@@ -355,9 +356,9 @@ export function TicketsView({
         <SplitColumn
           label={t`Collab tickets`}
           className="bg-brand-surface [--split-pad:0.75rem]"
+          bar={top}
           head={
             <>
-              {top}
               {list.isError ? freshness : null}
               {searchInTop ? null : searchBox}
               {keys}
@@ -395,10 +396,8 @@ export function TicketsView({
           ? t`Waiting on you`
           : t({ message: 'Tickets', context: 'nav' })}
       </h1>
-      <StickyBar className="top-0 mx-0 my-0 grid gap-2 border-b border-brand-edge px-3 pt-[max(var(--safe-top),0.5rem)] pb-2">
-        {searchInTop ? (
-          top
-        ) : (
+      <StickyBar bar={top}>
+        {searchInTop ? null : (
           <div className="flex min-w-0 items-center gap-1.5">{searchBox}</div>
         )}
         {keys}
@@ -551,11 +550,7 @@ export function ConsoleInboxPage() {
       base="inbox"
       filter="inbox"
       empty={t`Nothing is waiting on you. Replies and failed runs show up here.`}
-      top={
-        <h1 className="hidden text-body font-semibold md:block">
-          {t`Waiting on you`}
-        </h1>
-      }
+      top={<BarTitle>{t`Waiting on you`}</BarTitle>}
     />
   )
 }

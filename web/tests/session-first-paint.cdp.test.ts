@@ -71,26 +71,22 @@ describe('Session page first paint', () => {
       })
       const page = await context.newPage()
       await page.goto(`${base}/zh/console/sessions/some-session`)
-      await page
-        .locator(
-          javaScriptEnabled
-            ? '[data-testid=split-head]'
-            : '[data-testid=sticky-bar]',
-        )
-        .waitFor()
+      await page.locator('[data-testid=list-bar]').waitFor()
       await page.evaluate(() => document.fonts.ready.then(() => undefined))
-      const result = await page.evaluate((scriptsEnabled) => {
-        const head = document.querySelector(
-          scriptsEnabled
-            ? '[data-testid=split-head]'
-            : '[data-testid=sticky-bar]',
+      const result = await page.evaluate(() => {
+        const head = document.querySelector('[data-testid=list-bar]')
+        // the bar's painted tone: its own fill, else the first filled
+        // ancestor's (the SSR bar is see-through over the white column)
+        let tone = head
+        while (
+          tone &&
+          getComputedStyle(tone).backgroundColor === 'rgba(0, 0, 0, 0)'
         )
-        const style = getComputedStyle(head!)
+          tone = tone.parentElement
         return {
           surface: [
-            style.backgroundColor,
-            style.backdropFilter,
-            getComputedStyle(head!.parentElement!).backgroundColor,
+            tone ? getComputedStyle(tone).backgroundColor : '',
+            getComputedStyle(head!).borderBottomWidth,
           ],
           controls: [
             'h1:not(.sr-only)',
@@ -106,16 +102,12 @@ describe('Session page first paint', () => {
               : null
           }),
         }
-      }, javaScriptEnabled)
+      })
       await context.close()
       return result
     }
     const initial = await bounds(false)
-    expect(initial.surface).toEqual([
-      'rgba(0, 0, 0, 0)',
-      'none',
-      'rgb(255, 255, 255)',
-    ])
+    expect(initial.surface).toEqual(['rgb(255, 255, 255)', '1px'])
     expect(initial).toEqual(await bounds(true))
   })
 
@@ -129,11 +121,7 @@ describe('Session page first paint', () => {
       })
       const page = await context.newPage()
       await page.goto(`${base}/zh/console/sessions/some-session`)
-      const list = page.locator(
-        javaScriptEnabled
-          ? '[data-testid=split-head]'
-          : '[data-testid=sticky-bar]',
-      )
+      const list = page.locator('[data-testid=list-bar]')
       await list.waitFor()
       const listBox = await list.boundingBox()
       const detailBox = await page.getByTestId('session-header').boundingBox()

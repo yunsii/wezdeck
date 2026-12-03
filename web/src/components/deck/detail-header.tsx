@@ -9,13 +9,14 @@ import { Button } from '#/components/ui/button'
 import { cn } from '#/lib/utils'
 
 import { BackButton } from './back-button'
+import { BAR_ROW, barTone } from './bar'
 
-/** the bar's tone and edge: surface over the paper body, one hairline */
-export const detailBar = 'border-b border-brand-edge bg-brand-surface'
+/** the bar's tone and edge (bar.tsx): surface over the paper body */
+export const detailBar = barTone
 
-/** the row every detail header lays its controls on: 55 px, so with the
- *  hairline the bar is 56 px, level with the list column's head */
-export const DETAIL_ROW = 'flex h-[calc(3.5rem-1px)] min-w-0 items-center gap-1'
+/** the 55 px row; with the hairline the bar is 56 px, level with the
+ *  list column's title bar */
+export const DETAIL_ROW = BAR_ROW
 
 /** lead (avatar / LED in a 28 px box) · title over one line of subtitle */
 export function DetailTitle({
@@ -112,6 +113,52 @@ export function DetailHeader({
       {actions ? (
         <div className="flex shrink-0 items-center gap-0.5">{actions}</div>
       ) : null}
+    </header>
+  )
+}
+
+/**
+ * A settings-style detail page's bar (主机 / 我的 subpages): back (phone)
+ * and the page title on the same 56 px bar as SessionHeader and
+ * TicketHeader, bled over the page gutter so its hairline runs edge to
+ * edge. Sticky in the page (phone) or the pane (wide) scroller.
+ */
+export function PageBar({
+  title,
+  back,
+  backClassName = 'md:hidden',
+  actions,
+  className,
+}: {
+  title: React.ReactNode
+  back?: { label: string; onClick: () => void }
+  /** where the back button shows (beside a nested list it hides later) */
+  backClassName?: string
+  actions?: React.ReactNode
+  className?: string
+}) {
+  return (
+    <header
+      data-testid="page-bar"
+      className={cn(
+        detailBar,
+        'sticky top-0 z-30 -mx-[var(--page-x)] px-[var(--page-x)] pt-[var(--safe-top)] md:-mx-6 md:px-6 md:pt-0',
+        className,
+      )}
+    >
+      <div className={DETAIL_ROW}>
+        {back ? (
+          <BackButton
+            label={back.label}
+            onClick={back.onClick}
+            className={cn('-ml-2', backClassName)}
+          />
+        ) : null}
+        <h1 className="min-w-0 flex-1 truncate text-body font-semibold text-brand-text">
+          {title}
+        </h1>
+        {actions}
+      </div>
     </header>
   )
 }

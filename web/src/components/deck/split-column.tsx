@@ -1,10 +1,11 @@
-// The list column of a wide split (会话 / 工单): its head — the page title,
-// the status filter, search — holds still above a divider, and only the list
-// under it scrolls. OverlayScrollbars paint over the content edge (no classic
+// The list column of a wide split (会话 / 工单 / 主机 / 我的 / 诊断): its
+// title bar and tool bar (bar.tsx) hold still, and only the list under them
+// scrolls. OverlayScrollbars paint over the content edge (no classic
 // gutter), so hover-show never shifts card width; left/right use the same
 // --split-pad.
 import { useEffect, useRef } from 'react'
 
+import { ListBar, barTone } from '#/components/deck/bar'
 import { OverlayScroll } from '#/components/deck/overlay-scroll'
 import { trace } from '#/lib/client-trace'
 import { cn } from '#/lib/utils'
@@ -13,6 +14,7 @@ const USER_SCROLL_WINDOW_MS = 600
 
 export function SplitColumn({
   label,
+  bar,
   head,
   headClassName,
   foot,
@@ -21,7 +23,10 @@ export function SplitColumn({
   children,
 }: {
   label: string
-  head: React.ReactNode
+  /** the title bar (bar.tsx ListBar): title, search, actions */
+  bar: React.ReactNode
+  /** the tool bar under it (filter, notices); none = no tool bar */
+  head?: React.ReactNode
   /** pinned under the scrolling list (会话's agent status strip) */
   foot?: React.ReactNode
   /** absolutely placed over the list scroller (会话's off-screen row bar) */
@@ -96,15 +101,19 @@ export function SplitColumn({
         className,
       )}
     >
-      <div
-        data-testid="split-head"
-        className={cn(
-          'grid shrink-0 gap-3 overflow-hidden px-[var(--split-pad)] py-2.5 shadow-[inset_0_-1px_0_var(--brand-edge)]',
-          headClassName,
-        )}
-      >
-        {head}
-      </div>
+      <ListBar className="px-[var(--split-pad)]">{bar}</ListBar>
+      {head ? (
+        <div
+          data-testid="split-head"
+          className={cn(
+            'grid shrink-0 gap-2 overflow-hidden px-[var(--split-pad)] py-2',
+            barTone,
+            headClassName,
+          )}
+        >
+          {head}
+        </div>
+      ) : null}
       {/* overscroll contained: past its top or end the list used to chain
           the wheel into the page, scrolling the pane beside it */}
       <div className="relative min-h-0 flex-1">

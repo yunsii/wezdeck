@@ -20,6 +20,7 @@ import {
   useDraftRevision,
   visibleDraft,
 } from '#/lib/use-draft'
+import { sectionBar } from '#/components/deck/bar'
 import { cn } from '#/lib/utils'
 import { ticketTone } from './console-collab'
 import { RowCopyButton, useCopyTicketReference } from './copy-reference'
@@ -122,7 +123,7 @@ export function TicketKeys({
           const meta = bucketMeta(bucket.key)
           return (
             <section key={bucket.key} data-ticket-bucket={bucket.key}>
-              <div className="flex items-center justify-between border-y border-brand-edge/70 bg-brand-deck/80 px-3 py-1 text-meta font-semibold text-brand-label">
+              <div className={cn(sectionBar, 'justify-between')}>
                 <span className="inline-flex items-center gap-1.5">
                   <Led tone={meta.tone} size={8} />
                   <span>{meta.label}</span>
@@ -166,7 +167,10 @@ export function TicketKeys({
             aria-expanded={olderExpanded}
             onClick={() => setShowOlder(!olderExpanded)}
             data-testid="tickets-older"
-            className="flex min-h-9 w-full items-center justify-between border-y border-brand-edge bg-brand-deck px-3 py-1.5 text-left text-meta font-semibold text-brand-label transition-colors hover:text-brand-text"
+            className={cn(
+              sectionBar,
+              'w-full justify-between text-left transition-colors hover:text-brand-text',
+            )}
           >
             {t`Quiet for over 14 days (${count})`}
             <span

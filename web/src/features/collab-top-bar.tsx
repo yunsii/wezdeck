@@ -29,7 +29,7 @@ export function CollabTopBar({
   // one row on every width, as 会话: title (wide), search, ghost icons, the
   // solid 新工单; the 24 h summary sits in the metrics icon's tooltip
   return (
-    <div className="flex min-w-0 items-center gap-1.5">
+    <div className="flex min-w-0 flex-1 items-center gap-1.5">
       <h1 className="mr-1 hidden shrink-0 text-body font-semibold md:block">
         {t({ message: 'Tickets', context: 'nav' })}
       </h1>

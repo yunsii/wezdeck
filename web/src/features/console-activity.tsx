@@ -10,6 +10,7 @@ import { Link } from '@tanstack/react-router'
 import { BackButton } from '#/components/deck/back-button'
 import { Led } from '#/components/deck/led'
 import type { LedTone } from '#/components/deck/led'
+import { BarTitle } from '#/components/deck/bar'
 import { StickyBar } from '#/components/deck/sticky-bar'
 import { SectionHeading } from '#/components/ui/section-heading'
 
@@ -216,25 +217,27 @@ export function ConsoleActivityPage() {
   }
   return (
     <div className="flex min-h-full w-full flex-1 flex-col bg-brand-surface">
-      <StickyBar className="top-0 mx-0 my-0 border-b border-brand-edge px-3 pt-[max(var(--safe-top),0.5rem)] pb-2 md:px-4 md:py-2.5">
-        <div className="flex min-h-9 items-center gap-1">
-          <BackButton
-            onClick={back}
-            label={t`Tickets`}
-            className="-ml-2 md:hidden"
-          />
-          <h1 className="min-w-0 flex-1 truncate text-title font-semibold md:text-body">
-            {t`Ticket activity`}
-          </h1>
-          <Link
-            to="/{-$locale}/console/collab"
-            params={{ locale: localeParam }}
-            className="hidden rounded-card px-2.5 py-1 text-caption text-brand-muted transition-colors hover:bg-brand-soft hover:text-brand-text md:inline-flex"
-          >
-            {t`Tickets`}
-          </Link>
-        </div>
-      </StickyBar>
+      <StickyBar
+        bar={
+          <>
+            <BackButton
+              onClick={back}
+              label={t`Tickets`}
+              className="-ml-2 md:hidden"
+            />
+            <span className="flex min-w-0 flex-1">
+              <BarTitle>{t`Ticket activity`}</BarTitle>
+            </span>
+            <Link
+              to="/{-$locale}/console/collab"
+              params={{ locale: localeParam }}
+              className="hidden rounded-card px-2.5 py-1 text-caption text-brand-muted transition-colors hover:bg-brand-soft hover:text-brand-text md:inline-flex"
+            >
+              {t`Tickets`}
+            </Link>
+          </>
+        }
+      />
       <div className="grid max-w-3xl content-start">
         {events.isError ? (
           <p
