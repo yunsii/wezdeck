@@ -129,7 +129,10 @@ section_units() {
       echo "  ok   $name"
     else
       echo "  FAIL $name (exit $?)"
-      tail -n 40 "$log/$name.log" | sed 's/^/       | /'
+      # every failing assertion first (they can sit far above the tail),
+      # then the tail for context
+      grep -nE '✗|FAIL|[Ee]rror|not found|illegal|invalid' "$log/$name.log" | head -n 30 | sed 's/^/       ! /'
+      tail -n 15 "$log/$name.log" | sed 's/^/       | /'
       bad+=("$name")
     fi
   done

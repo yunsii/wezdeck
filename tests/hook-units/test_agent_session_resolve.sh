@@ -249,7 +249,7 @@ NEW_SID="01bbbbbbbb-1111-2222-3333-555555555555"
 SIBLING_SID="01cccccccc-1111-2222-3333-666666666666"
 mkdir -p "$GSESS/$OLD_SID" "$GSESS/$NEW_SID" "$GSESS/$SIBLING_SID"
 # OLD/SIBLING are stale; NEW is fresh (within max_age default 8s).
-touch -d '2020-01-01' "$GSESS/$OLD_SID" "$GSESS/$SIBLING_SID"
+touch -t 202001010000 "$GSESS/$OLD_SID" "$GSESS/$SIBLING_SID"
 touch "$GSESS/$NEW_SID"
 got="$(agent_session_discover_latest_grok "$WT" "")"
 [[ "$got" == "$NEW_SID" ]] \
