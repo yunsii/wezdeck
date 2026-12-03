@@ -605,9 +605,18 @@ func idleCheckoutShell(socket, pane, window, tree string) bool {
 	return err == nil && len(strings.TrimSpace(string(children))) == 0
 }
 
+// procRoot is a var so tests can point it at a fake proc tree.
+var procRoot = "/proc"
+
+// worktreeProcessInUse fails closed: when the process table cannot be read
+// (no /proc, as on macOS, or a restricted mount) the tree counts as in use,
+// so reclaim never deletes a checkout an agent may still be running in.
 func worktreeProcessInUse(tree string) bool {
-	processes, err := filepath.Glob("/proc/[0-9]*/cwd")
-	if err != nil {
+	if _, err := os.Readlink(filepath.Join(procRoot, "self", "cwd")); err != nil {
+		return true
+	}
+	processes, err := filepath.Glob(filepath.Join(procRoot, "[0-9]*", "cwd"))
+	if err != nil || len(processes) == 0 {
 		return true
 	}
 	for _, process := range processes {

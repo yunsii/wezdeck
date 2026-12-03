@@ -438,6 +438,47 @@ func TestWaitForWorktreeReleaseAllowsAgentExit(t *testing.T) {
 	}
 }
 
+func TestWorktreeProcessInUseFailsClosedWithoutProc(t *testing.T) {
+	tree := t.TempDir()
+	old := procRoot
+	t.Cleanup(func() { procRoot = old })
+	procRoot = filepath.Join(t.TempDir(), "missing")
+	if !worktreeProcessInUse(tree) {
+		t.Fatal("unreadable process table must count as in use")
+	}
+	empty := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(empty, "self"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("/", filepath.Join(empty, "self", "cwd")); err != nil {
+		t.Fatal(err)
+	}
+	procRoot = empty
+	if !worktreeProcessInUse(tree) {
+		t.Fatal("empty process table must count as in use")
+	}
+	other := filepath.Join(empty, "42")
+	if err := os.MkdirAll(other, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("/", filepath.Join(other, "cwd")); err != nil {
+		t.Fatal(err)
+	}
+	if worktreeProcessInUse(tree) {
+		t.Fatal("readable process table without the tree must count as free")
+	}
+	inside := filepath.Join(empty, "43")
+	if err := os.MkdirAll(inside, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(tree, "sub"), filepath.Join(inside, "cwd")); err != nil {
+		t.Fatal(err)
+	}
+	if !worktreeProcessInUse(tree) {
+		t.Fatal("process under the tree must count as in use")
+	}
+}
+
 func TestDeleteArchivedSessionPreservesReusedPane(t *testing.T) {
 	dir, socket, pane, attPath := restartFixture(t)
 	t.Setenv("WEZDECK_ACCESS_LEDGER", filepath.Join(dir, "ledger.json"))
