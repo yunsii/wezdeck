@@ -12,6 +12,10 @@ windows) fallback**. No network proxy or TLS interception is required.
    - Listens strictly on loopback (default `127.0.0.1:43180`, overridable via
      `WEZDECK_OTEL_PORT` / `WEZDECK_OTEL_LISTEN`). Non-loopback bindings are
      refused.
+   - Browsers are refused (`browserGuard`): any web page can reach loopback,
+     so a request whose `Host` is not a loopback name (DNS rebinding) gets 421
+     and any request with an `Origin` header (a no-cors POST planting fake
+     rows) gets 403. Exporters are agent CLIs and send neither.
    - Accepts both OTLP/HTTP JSON (`application/json`) and OTLP/HTTP Protobuf
      (`application/x-protobuf`, with optional `gzip`) on `/v1/logs`; acknowledges
      `/v1/metrics` and `/v1/traces` with HTTP 200 so multi-signal exporters do

@@ -756,7 +756,37 @@ func (c *otelCollector) handler() http.Handler {
 	}
 	mux.HandleFunc("/v1/metrics", ackOnly)
 	mux.HandleFunc("/v1/traces", ackOnly)
-	return mux
+	return browserGuard(mux)
+}
+
+// browserGuard: the exporters are agent CLIs, never a browser. Any web page
+// can still reach 127.0.0.1 — a no-cors POST to plant fake usage rows, or a
+// DNS-rebound name to read /health — so a non-loopback Host (rebinding) is
+// 421 and any Origin header (only browsers send one) is 403.
+func browserGuard(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !loopbackHostHeader(r.Host) {
+			w.WriteHeader(http.StatusMisdirectedRequest)
+			return
+		}
+		if r.Header.Get("Origin") != "" {
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func loopbackHostHeader(host string) bool {
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		host = h
+	}
+	host = strings.Trim(host, "[]")
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
 }
 
 func writeOTLPAck(w http.ResponseWriter, reqContentType string) {

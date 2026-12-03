@@ -305,3 +305,34 @@ func TestIsLoopbackListen(t *testing.T) {
 		t.Fatal("expected non-loopback addresses to fail")
 	}
 }
+
+func TestBrowserGuardRejectsWebPages(t *testing.T) {
+	dir := t.TempDir()
+	c := newOTelCollector("127.0.0.1:43180", filepath.Join(dir, "log.jsonl"), filepath.Join(dir, "status.json"), "")
+	h := c.handler()
+	cases := []struct {
+		name, method, path, host, origin string
+		want                             int
+	}{
+		{"exporter post", http.MethodPost, "/v1/metrics", "127.0.0.1:43180", "", http.StatusOK},
+		{"health via localhost", http.MethodGet, "/health", "localhost:43180", "", http.StatusOK},
+		{"health via ::1", http.MethodGet, "/health", "[::1]:43180", "", http.StatusOK},
+		{"no-cors post from a page", http.MethodPost, "/v1/logs", "127.0.0.1:43180", "https://evil.example", http.StatusForbidden},
+		{"opaque origin", http.MethodPost, "/v1/logs", "127.0.0.1:43180", "null", http.StatusForbidden},
+		{"dns rebinding read", http.MethodGet, "/health", "evil.example:43180", "", http.StatusMisdirectedRequest},
+		{"lan address", http.MethodGet, "/health", "192.168.1.5:43180", "", http.StatusMisdirectedRequest},
+	}
+	for _, tc := range cases {
+		req := httptest.NewRequest(tc.method, tc.path, strings.NewReader(`{}`))
+		req.Host = tc.host
+		req.Header.Set("Content-Type", "application/json")
+		if tc.origin != "" {
+			req.Header.Set("Origin", tc.origin)
+		}
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != tc.want {
+			t.Errorf("%s: status %d, want %d", tc.name, rec.Code, tc.want)
+		}
+	}
+}
