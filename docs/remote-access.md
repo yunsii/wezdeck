@@ -505,8 +505,8 @@ primary `master`. The pipeline splits into three stages:
    changes). The frontend Worker has no local DO migration after the split;
    its old `HostRelay` namespace remains dormant. A bound class cannot also
    have a delete migration, which the release smoke gate checks.
-   Each deploy carries the unpruned hashed asset archive at
-   `~/.local/state/wezdeck/release/web-assets/`; copy errors block deployment.
+   Each deploy carries the hashed asset archive at `~/.local/state/wezdeck/release/web-assets/` (old chunks for pages still open; copy errors block deployment),
+   pruned before each deploy to files current within `WEZDECK_RELEASE_ASSET_KEEP_DAYS` (default 2; `web assets: pruned N` in the web log) — see `scripts/dev/release-web-assets-lib.sh`.
    Host relay switches between two systemd slots: the DO routes to the new
    host after `hello`, then the old host drains RPCs for up to 5 s before exit.
    The new host starts watchers and its control socket on activation; a DO

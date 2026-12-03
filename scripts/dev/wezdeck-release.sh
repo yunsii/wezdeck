@@ -33,6 +33,8 @@ RECYCLE="$REPO/scripts/dev/release-recycle.py"
 source "$REPO/scripts/dev/release-queue-lib.sh"
 # shellcheck source=scripts/dev/release-snapshot.sh
 source "$REPO/scripts/dev/release-snapshot.sh"
+# shellcheck source=scripts/dev/release-web-assets-lib.sh
+source "$REPO/scripts/dev/release-web-assets-lib.sh"
 # shellcheck source=scripts/dev/session-lifecycle-gate-lib.sh
 source "$REPO/scripts/dev/session-lifecycle-gate-lib.sh"
 
@@ -424,9 +426,8 @@ job_build() {
     want="$("$BATCH_TREE/scripts/dev/source-fingerprint.sh" web)" || return 1
     [[ -n "$want" ]] || return 1
     built="$(sed -n 's/.*"buildId":"\([^"]*\)".*/\1/p' "$BATCH_TREE/web/dist/client/build.json" 2>/dev/null)"
-    if [[ "$built" != "$want" || $force == 1 ]]; then
-      phase "vite build $want"
-      (cd "$BATCH_TREE/web" && WEZDECK_BUILD_ID="$want" corepack pnpm exec vite build) || return 1
+    if [[ "$built" != "$want" || $force == 1 || ! -f "$BATCH_TREE/web/dist/current-assets" ]]; then
+      build_web "$want" || return 1
     else
       phase "web/dist already at $want"
     fi
@@ -561,7 +562,7 @@ job_relay_do() {
 }
 
 job_web() {
-  local deployed want built reused='' archive old_tree file relative asset_count
+  local deployed want
   want="$("$BATCH_TREE/scripts/dev/source-fingerprint.sh" web)" || return 1
   [[ -n "$want" ]] || return 1
   deployed="${live_web:-$(deployed_build)}"
@@ -569,42 +570,8 @@ job_web() {
     echo "skip: $SITE already serves $want"
     return 0
   fi
-  built="$(sed -n 's/.*"buildId":"\([^"]*\)".*/\1/p' "$BATCH_TREE/web/dist/client/build.json" 2>/dev/null)"
-  if [[ "$built" == "$want" ]]; then
-    reused=' (reused dist)'
-  else
-    phase "vite build $want"
-    (cd "$BATCH_TREE/web" && WEZDECK_BUILD_ID="$want" corepack pnpm exec vite build) || return 1
-  fi
-  archive="$STATE/release/web-assets"
-  mkdir -p "$archive" "$BATCH_TREE/web/dist/client/assets" || return 1
-  if [[ ! -f "$archive/.bootstrapped" && -n "${prev_deployed:-}" ]]; then
-    old_tree="$RUN/previous-web"
-    phase "archive assets from deployed web ${prev_deployed:0:8}"
-    git clone -q --shared --no-checkout "$REPO" "$old_tree" || return 1
-    git -C "$old_tree" checkout --detach -q "$prev_deployed" || return 1
-    ln -s "$REPO/web/node_modules" "$old_tree/web/node_modules" || return 1
-    (cd "$old_tree/web" && WEZDECK_BUILD_ID="${deployed:-$prev_deployed}" corepack pnpm exec vite build) || return 1
-    cp -an "$old_tree/web/dist/client/assets/." "$archive/" || return 1
-    touch "$archive/.bootstrapped"
-  fi
-  while IFS= read -r -d '' file; do
-    relative="${file#"$archive"/}"
-    [[ "$relative" == .bootstrapped ]] && continue
-    if [[ -e "$BATCH_TREE/web/dist/client/assets/$relative" ]]; then
-      cmp -s "$file" "$BATCH_TREE/web/dist/client/assets/$relative" || {
-        echo "web asset hash collision: $relative" >&2; return 1;
-      }
-    else
-      install -m 644 "$file" "$BATCH_TREE/web/dist/client/assets/$relative" || return 1
-    fi
-  done < <(find "$archive" -maxdepth 1 -type f -print0)
-  asset_count="$(find "$BATCH_TREE/web/dist/client/assets" -maxdepth 1 -type f | wc -l)"
-  if ((asset_count > 19000)); then
-    echo "web assets: $asset_count files exceed the release guard (19000)" >&2
-    return 1
-  fi
-  echo "web assets: $asset_count current and archived files"
+  # dist + the pruned asset archive (release-web-assets-lib.sh)
+  web_assets_stage "$want" "$deployed" || return 1
   phase "wrangler deploy wezdeck (assets + worker; HostRelay DO untouched)"
   ensure_web_deploy_auth || return 1
   (cd "$BATCH_TREE/web" && corepack pnpm exec wrangler deploy -c dist/server/wrangler.json) || return 1
@@ -615,18 +582,8 @@ job_web() {
     echo "FAIL: live canary failed for $want (rolled back)"
     return 1
   fi
-  while IFS= read -r -d '' file; do
-    relative="${file##*/}"
-    if [[ -e "$archive/$relative" ]]; then
-      cmp -s "$file" "$archive/$relative" || {
-        echo "web asset archive collision: $relative" >&2; return 1;
-      }
-    else
-      install -m 644 "$file" "$archive/$relative" || return 1
-    fi
-  done < <(find "$BATCH_TREE/web/dist/client/assets" -maxdepth 1 -type f -print0)
-  touch "$archive/.bootstrapped"
-  echo "ok: deployed web $want$reused (was ${deployed:-?})"
+  web_assets_archive || return 1
+  echo "ok: deployed web $want$WEB_REUSED (was ${deployed:-?})"
 }
 
 notify_clients() {
