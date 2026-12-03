@@ -89,7 +89,7 @@ function NotificationPrefsSections({
   const { t } = useLingui()
   return (
     <>
-      <section className="grid divide-y divide-brand-edge rounded-panel bg-brand-surface px-4 py-1">
+      <section className="grid divide-y divide-brand-edge rounded-panel bg-brand-surface px-3 py-1">
         <div className="py-2.5">
           <h3 className="text-caption font-semibold text-brand-label">
             {t`Sessions`}
@@ -131,7 +131,7 @@ function NotificationPrefsSections({
         </div>
       </section>
 
-      <section className="grid divide-y divide-brand-edge rounded-panel bg-brand-surface px-4 py-1">
+      <section className="grid divide-y divide-brand-edge rounded-panel bg-brand-surface px-3 py-1">
         <div className="py-2.5">
           <h3 className="text-caption font-semibold text-brand-label">
             {t`Host health`}
@@ -153,7 +153,7 @@ function NotificationPrefsSections({
         />
       </section>
 
-      <section className="grid divide-y divide-brand-edge rounded-panel bg-brand-surface px-4 py-1">
+      <section className="grid divide-y divide-brand-edge rounded-panel bg-brand-surface px-3 py-1">
         <div className="py-2.5">
           <h3 className="text-caption font-semibold text-brand-label">
             {t`Collab tickets`}
@@ -189,7 +189,7 @@ function NotificationPrefsSections({
         />
       </section>
 
-      <section className="grid divide-y divide-brand-edge rounded-panel bg-brand-surface px-4 py-1">
+      <section className="grid divide-y divide-brand-edge rounded-panel bg-brand-surface px-3 py-1">
         <div className="py-2.5">
           <h3 className="text-caption font-semibold text-brand-label">
             {t`Noise control`}
@@ -359,8 +359,8 @@ export function NotificationsPage() {
   }
 
   return (
-    <div data-testid="notifications-page" className="grid gap-4">
-      <section className="grid gap-3 rounded-panel bg-brand-surface p-4">
+    <div data-testid="notifications-page" className="grid gap-3">
+      <section className="grid gap-3 rounded-panel bg-brand-surface p-3">
         <div className="flex items-start justify-between gap-3">
           <div className="grid gap-1">
             <h2 className="text-body font-semibold text-brand-text">

@@ -48,6 +48,14 @@ list heads glass over white rows):
 Fields on a bar are filled `bg-brand-soft` (search, composer), never a
 second white. Glass stays only on what floats over the page (toasts).
 
+Cards on a 主机 / 我的 subpage keep one spacing, 12 px, on a phone: the
+page gutter (`--page-x: 0.75rem`), the gap under the title bar, the gap
+between cards and the card's own padding (`p-3`) — 2026-12-04, after the
+gutter was 16, the gap under the bar 12 and 交互调试's card 8 by 12. A
+section heading over a group lies on the paper, the full width of the
+scroller, its rows a card below it ([`web-pwa.md`](web-pwa.md) "Sticky
+context").
+
 ### 2. List column header — title bar + tool bar
 
 Every list column (会话, 工单, 主机, 我的, 诊断, 工单动态) opens with the

@@ -404,7 +404,9 @@ function MeSubPage({ page }: { page: MePage }) {
   }[page]
   return (
     <div
-      className="grid min-w-0 grid-cols-1 content-start gap-3"
+      // section headings stick under the PageBar (56 px, its hairline
+      // overlapped: section-heading.tsx)
+      className="grid min-w-0 grid-cols-1 content-start gap-3 [--sticky-top:calc(3.5rem-1px)]"
       data-me-page={page}
     >
       {/* beside the list on a wide screen there is nothing to go back to */}
@@ -441,7 +443,7 @@ function MeSubPage({ page }: { page: MePage }) {
         page === 'notifications' ? (
           body
         ) : (
-          <section className="grid min-w-0 grid-cols-1 gap-3 rounded-panel bg-brand-surface p-4 md:rounded-none md:bg-transparent md:p-0">
+          <section className="grid min-w-0 grid-cols-1 gap-3 rounded-panel bg-brand-surface p-3 md:rounded-none md:bg-transparent md:p-0">
             {body}
           </section>
         )}

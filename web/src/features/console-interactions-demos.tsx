@@ -400,7 +400,7 @@ function TagPlaceFrame({
       <div
         className={
           surface
-            ? 'grid gap-1 rounded-panel bg-brand-surface px-3.5 py-3'
+            ? 'grid gap-1 rounded-panel bg-brand-surface p-3'
             : 'grid gap-1 border-b border-brand-edge px-1 pb-2'
         }
       >

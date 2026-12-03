@@ -69,23 +69,36 @@ export function InteractionsPage() {
       aria-label={p({ zh: '交互列表', en: 'Interactions' })}
       // minmax(0,1fr) all the way down: a long title truncates instead of
       // widening the sidebar over the detail (the tags pushed it there)
-      className="grid grid-cols-[minmax(0,1fr)] content-start gap-4"
+      className={cn(
+        'grid grid-cols-[minmax(0,1fr)] content-start',
+        wide ? 'gap-4' : 'gap-3',
+      )}
     >
       {GROUPS.map((group) => (
         <div key={group.id} className="grid grid-cols-[minmax(0,1fr)] gap-1">
-          {/* the phone list sits on a .key card, the wide sidebar on the page */}
+          {/* on the page's ground, the full width of the scroller (a phone:
+              out over the page gutters, its text in line with the rows) —
+              each group's rows are their own card below it, so nothing
+              scrolls past the heading's sides (section-heading.tsx) */}
           <SectionHeading
             as="h2"
             className={cn(
-              'px-2 text-brand-label',
-              wide ? 'bg-brand-deck' : 'bg-brand-key',
+              'bg-brand-deck text-brand-label',
+              wide
+                ? 'px-2'
+                : '-mx-[var(--page-x)] px-[calc(var(--page-x)+0.5rem)]',
             )}
           >
             {p(group.title)}
           </SectionHeading>
           {/* a phone gets the 我的 list row (ink, a rule between rows); a
               wide screen keeps the sidebar look beside the detail */}
-          <ul className="grid grid-cols-[minmax(0,1fr)]">
+          <ul
+            className={cn(
+              'grid grid-cols-[minmax(0,1fr)]',
+              !wide && 'overflow-clip rounded-panel bg-brand-surface',
+            )}
+          >
             {sections
               .filter((s) => s.group === group.id)
               .map((s) => (
@@ -103,7 +116,8 @@ export function InteractionsPage() {
                     }
                     onClick={() => pick(s.id)}
                     className={cn(
-                      'flex w-full min-w-0 items-center justify-between gap-2 overflow-hidden px-2.5 text-left text-body',
+                      'flex w-full min-w-0 items-center justify-between gap-2 overflow-hidden text-left text-body',
+                      wide ? 'px-2.5' : 'px-3',
                       !wide
                         ? 'key-press min-h-13 text-brand-text'
                         : // unpicked items read as items, not disabled
@@ -145,11 +159,11 @@ export function InteractionsPage() {
       data-interaction={current.id}
       className="grid min-w-0 content-start gap-4"
     >
-      <h2 className="sticky top-0 z-10 flex flex-wrap items-center gap-2 bg-brand-deck py-1 text-title font-semibold">
+      <h2 className="sticky top-[var(--sticky-top,0px)] z-10 flex flex-wrap items-center gap-2 bg-brand-deck py-1 text-title font-semibold">
         {p(current.title)}
         {tagChips(current.tags)}
       </h2>
-      <dl className="grid gap-2 rounded-panel bg-brand-surface px-3.5 py-3 text-caption md:rounded-none md:border-y md:border-brand-edge md:bg-transparent md:px-0">
+      <dl className="grid gap-2 rounded-panel bg-brand-surface p-3 text-caption md:rounded-none md:border-y md:border-brand-edge md:bg-transparent md:px-0">
         <div className="grid gap-0.5">
           <dt className="text-meta text-brand-label">
             {p({ zh: '怎么识别', en: 'Where it comes from' })}
@@ -196,9 +210,7 @@ export function InteractionsPage() {
     return detail ? (
       <div className="md:max-xl:px-[var(--page-x)]">{detail}</div>
     ) : (
-      <div className="rounded-panel bg-brand-surface px-2 py-3 md:rounded-none md:bg-transparent md:px-0 md:py-0">
-        {list}
-      </div>
+      list
     )
   return (
     // each column scrolls on its own and together they fill the rest of
@@ -207,7 +219,9 @@ export function InteractionsPage() {
     <div
       ref={fill.box}
       style={fill.height ? { height: fill.height } : undefined}
-      className="grid grid-cols-[15rem_minmax(0,1fr)] gap-0 border-t border-brand-edge"
+      // both columns scroll on their own, below the PageBar: nothing to
+      // stick under there
+      className="grid grid-cols-[15rem_minmax(0,1fr)] gap-0 border-t border-brand-edge [--sticky-top:0px]"
     >
       <OverlayScroll
         data-testid="interaction-list-scroll"

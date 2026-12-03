@@ -903,7 +903,7 @@ msgstr "仅可在本机打开终端"
 #: src/components/ui/sheet.tsx:135
 #: src/features/console-collab.tsx:320
 #: src/features/console-host.tsx:94
-#: src/features/console-me.tsx:413
+#: src/features/console-me.tsx:415
 #: src/features/public-header.tsx:50
 #: src/features/session-worktree-manager.tsx:456
 #: src/features/ticket-header.tsx:96
@@ -5316,7 +5316,7 @@ msgstr "搜索工作树"
 msgid "Searching members…"
 msgstr "正在查询成员…"
 
-#: src/features/console-shell.tsx:391
+#: src/features/console-shell.tsx:397
 msgid "Sections"
 msgstr "栏目"
 
@@ -5543,9 +5543,9 @@ msgid "Sessions come over the remote link, and this device is not paired yet. On
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 
 #: src/features/console-diagnostics.tsx:225
-#: src/features/console-me.tsx:464
 #: src/features/console-me.tsx:466
-#: src/features/console-me.tsx:489
+#: src/features/console-me.tsx:468
+#: src/features/console-me.tsx:491
 #: src/features/console-shell.tsx:117
 msgid "Settings"
 msgstr "我的"
@@ -7024,7 +7024,7 @@ msgstr "每周额度"
 #: src/features/console-shell.tsx:294
 #: src/features/console-shell.tsx:296
 #: src/features/console-shell.tsx:297
-#: src/features/console-shell.tsx:441
+#: src/features/console-shell.tsx:447
 #: src/features/session-skills.tsx:47
 msgid "WezDeck"
 msgstr "WezDeck"

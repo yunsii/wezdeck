@@ -236,13 +236,8 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   to. A conversation pins the user's message that owns it (`chat-sticky.tsx`,
   the user bubble folded to one line); sectioned content — 会话信息, 本机,
   交互调试 (tagged Claude / Grok / 通用, sorted by tag — `TAGS`), any new page of titled groups — pins the nearest section heading
-  with `components/ui/section-heading.tsx` (`position: sticky; top: 0` inside
-  its section, so the next heading pushes it off; `className` carries the
-  surface's fill, which `.section-cover` (`styles/deck.css`) repeats past
-  the box — to the sides, 8 px up in place, 32 px up once stuck via
-  `@container scroll-state(stuck: top)` — on its own layer: on a mobile screen's
-  fast fling the sticky box can trail the content by a frame and rows
-  flashed through the gaps). A tap on either brings what it names into view:
+  with `components/ui/section-heading.tsx` (`position: sticky` inside its section, so the next heading pushes it off), stuck at `--sticky-top`: 0 by default, `calc(3.5rem - 1px)` on 主机 / 我的 subpages, tucked under their sticky `PageBar`'s hairline so no sub-pixel seam opens (2026-12-04: at `top: 0` it hid behind the bar).
+  A heading lies on its ground, the full width of its scroller, its rows a card below it (iOS / Telegram grouped lists), never inside a card with gutters beside it; `className` carries that ground's fill, which `.section-cover` (`styles/deck.css`) repeats above the box only — 8 px in place, 32 px once stuck via `@container scroll-state(stuck: top)` — on its own layer (on a mobile fling the sticky box can trail a frame; its old 12 px side reach poked out of 交互调试's card as bumps). A tap on either brings what it names into view:
   the user's message, or the heading's section — `scrollBy` on the heading's
   own scroller (not `scrollIntoView`, which may move an outer ancestor such
   as the sheet's), traced as `section-jump` (scroller, offset before / after).

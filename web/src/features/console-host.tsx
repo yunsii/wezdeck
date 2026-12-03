@@ -89,7 +89,7 @@ function HostDetail({ page }: { page: HostSection }) {
     <div
       data-testid="host-detail"
       data-host-detail={page}
-      className="grid w-full min-w-0 content-start gap-3 pb-6 [&_.section-heading]:bg-brand-deck [&_.section-heading>button]:px-0"
+      className="grid w-full min-w-0 content-start gap-3 pb-6 [--sticky-top:calc(3.5rem-1px)] [&_.section-heading]:bg-brand-deck [&_.section-heading>button]:px-0"
     >
       <PageBar title={titles[page]} back={{ label: t`Back`, onClick: leave }} />
       {/* the bar spans the pane; the body keeps its reading width */}

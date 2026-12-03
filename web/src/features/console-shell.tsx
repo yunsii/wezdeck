@@ -370,7 +370,13 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
                     : 'pt-[max(var(--safe-top),0.75rem)] pb-4',
               !flatIndex &&
                 !ticketDetail &&
-                (chat ? 'px-2.5 [--page-x:0.625rem]' : 'px-4 [--page-x:1rem]'),
+                (chat
+                  ? 'px-2.5 [--page-x:0.625rem]'
+                  : // 主机 / 我的 subpages: 12 px gutters, the same as the
+                    // gap under the bar and between cards (web-ux.md §1)
+                    subPage
+                    ? 'px-3 [--page-x:0.75rem] md:px-4 md:[--page-x:1rem]'
+                    : 'px-4 [--page-x:1rem]'),
             )}
           >
             {detail || subPage || flatIndex ? null : (

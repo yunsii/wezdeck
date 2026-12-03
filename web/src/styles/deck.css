@@ -418,7 +418,9 @@ html[data-theme] .list-row[data-selected]:active {
 
 .section-cover {
   position: absolute;
-  inset: -8px -12px 0;
+  /* above only: a heading spans its scroller (section-heading.tsx), the
+     sides once stuck out of a card and read as bumps (2026-12-04) */
+  inset: -8px 0 0;
   z-index: -1;
   background: inherit;
   pointer-events: none;

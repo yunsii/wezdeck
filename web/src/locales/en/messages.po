@@ -906,7 +906,7 @@ msgstr "Available on this computer only"
 #: src/components/ui/sheet.tsx:135
 #: src/features/console-collab.tsx:320
 #: src/features/console-host.tsx:94
-#: src/features/console-me.tsx:413
+#: src/features/console-me.tsx:415
 #: src/features/public-header.tsx:50
 #: src/features/session-worktree-manager.tsx:456
 #: src/features/ticket-header.tsx:96
@@ -5319,7 +5319,7 @@ msgstr "Search worktrees"
 msgid "Searching members…"
 msgstr "Searching members…"
 
-#: src/features/console-shell.tsx:391
+#: src/features/console-shell.tsx:397
 msgid "Sections"
 msgstr "Sections"
 
@@ -5546,9 +5546,9 @@ msgid "Sessions come over the remote link, and this device is not paired yet. On
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 
 #: src/features/console-diagnostics.tsx:225
-#: src/features/console-me.tsx:464
 #: src/features/console-me.tsx:466
-#: src/features/console-me.tsx:489
+#: src/features/console-me.tsx:468
+#: src/features/console-me.tsx:491
 #: src/features/console-shell.tsx:117
 msgid "Settings"
 msgstr "Settings"
@@ -7027,7 +7027,7 @@ msgstr "Weekly limit"
 #: src/features/console-shell.tsx:294
 #: src/features/console-shell.tsx:296
 #: src/features/console-shell.tsx:297
-#: src/features/console-shell.tsx:441
+#: src/features/console-shell.tsx:447
 #: src/features/session-skills.tsx:47
 msgid "WezDeck"
 msgstr "WezDeck"
