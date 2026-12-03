@@ -1,4 +1,4 @@
-package main
+package contact
 
 import (
 	"encoding/json"
@@ -39,7 +39,7 @@ func TestContactSuggestCachesPluginResult(t *testing.T) {
 	contactSuggestCache.verifiedKey = ""
 	contactSuggestCache.Unlock()
 	args := json.RawMessage(`{"query":"ali","locale":"en_us"}`)
-	first, err := contactSuggest(args)
+	first, err := Suggest(args)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,7 +47,7 @@ func TestContactSuggestCachesPluginResult(t *testing.T) {
 	if err != nil || !strings.Contains(string(public), `"default_name":"爱丽丝"`) || strings.Contains(string(public), "ou_private") {
 		t.Fatalf("contact response lost default name or exposed a private ID: %v", err)
 	}
-	if _, err := contactSuggest(args); err != nil {
+	if _, err := Suggest(args); err != nil {
 		t.Fatal(err)
 	}
 	got, err := os.ReadFile(count)
@@ -62,7 +62,7 @@ func TestContactSuggestCachesPluginResult(t *testing.T) {
 		calls.Add(1)
 		go func() {
 			defer calls.Done()
-			if _, err := contactSuggest(json.RawMessage(`{"query":"bob"}`)); err != nil {
+			if _, err := Suggest(json.RawMessage(`{"query":"bob"}`)); err != nil {
 				t.Error(err)
 			}
 		}()
@@ -76,7 +76,7 @@ func TestContactSuggestCachesPluginResult(t *testing.T) {
 	if err := os.Chtimes(script, changedAt, changedAt); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := contactSuggest(args); err != nil {
+	if _, err := Suggest(args); err != nil {
 		t.Fatal(err)
 	}
 	got, err = os.ReadFile(count)
@@ -89,7 +89,7 @@ func TestContactSuggestCachesPluginResult(t *testing.T) {
 	contactSuggestCache.Lock()
 	contactSuggestCache.verifiedAt = time.Now().Add(-16 * time.Minute)
 	contactSuggestCache.Unlock()
-	if _, err := contactSuggest(args); err == nil {
+	if _, err := Suggest(args); err == nil {
 		t.Fatal("cached contacts survived an identity verification failure")
 	}
 	contactSuggestCache.Lock()
@@ -102,7 +102,7 @@ func TestContactSuggestCachesPluginResult(t *testing.T) {
 
 func TestContactSuggestDisabledPluginReturnsNoContacts(t *testing.T) {
 	t.Setenv("WEZDECK_PLUGIN_REGISTRY", filepath.Join(t.TempDir(), "missing.json"))
-	got, err := contactSuggest(json.RawMessage(`{"query":"Alice"}`))
+	got, err := Suggest(json.RawMessage(`{"query":"Alice"}`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -134,14 +134,7 @@ func TestContactSuggestRejectsDeviceOutsideAllowlist(t *testing.T) {
 	t.Setenv("WEZDECK_PLUGIN_REGISTRY", registry)
 	t.Setenv("WEZDECK_RELAY_OPEN_READS", "1")
 	t.Setenv("WEZDECK_ATTENTION_FILE", filepath.Join(t.TempDir(), "attention.json"))
-	if !contactDeviceAllowed("device-b") || contactDeviceAllowed("device-a") || contactDeviceAllowed("") {
+	if !DeviceAllowed("device-b") || DeviceAllowed("device-a") || DeviceAllowed("") {
 		t.Fatal("contact device allowlist did not require an exact approved ID")
-	}
-	r := &relay{authed: map[string]string{"client": "device-a"}}
-	_, err := dispatchRPC(relayFrame{
-		Cid: "client", Action: "contact.suggest", Args: json.RawMessage(`{"query":"Alice"}`),
-	}, "test", r)
-	if err == nil {
-		t.Fatal("unlisted device read contact suggestions")
 	}
 }

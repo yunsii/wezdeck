@@ -36,6 +36,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/habit"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/collab"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/contact"
 )
 
 const relayDrainTimeout = 5 * time.Second
@@ -471,7 +473,7 @@ func readRPC(action string, args json.RawMessage, timingOpt ...*rpcTiming) (any,
 	case "session.skills":
 		result, err = sessionSkills(args)
 	case "contact.suggest":
-		result, err = contactSuggest(args)
+		result, err = contact.Suggest(args)
 	case "session.image":
 		result, err = sessionImage(args)
 	case "session.file":
@@ -521,7 +523,7 @@ func dispatchRPC(f relayFrame, via string, r *relay, timingOpt ...*rpcTiming) (a
 			return nil, err
 		}
 	}
-	if f.Action == "contact.suggest" && !contactDeviceAllowed(r.deviceOf(f.Cid)) {
+	if f.Action == "contact.suggest" && !contact.DeviceAllowed(r.deviceOf(f.Cid)) {
 		return nil, errors.New("contact.suggest: device is not allowed")
 	}
 	if f.Action == "disk.reclaim.status" {

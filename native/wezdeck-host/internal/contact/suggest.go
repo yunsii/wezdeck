@@ -1,4 +1,4 @@
-package main
+package contact
 
 import (
 	"context"
@@ -43,7 +43,7 @@ var contactSuggestCache = struct {
 	verifiedAt  time.Time
 }{items: map[string]contactCacheEntry{}, flights: map[string]*contactFlight{}}
 
-func contactDeviceAllowed(device string) bool {
+func DeviceAllowed(device string) bool {
 	if device == "" {
 		return false
 	}
@@ -105,7 +105,7 @@ func contactPluginPaths() (string, string, string) {
 	return "", "", ""
 }
 
-func contactSuggest(args json.RawMessage) (any, error) {
+func Suggest(args json.RawMessage) (any, error) {
 	started := time.Now()
 	plugin, status, _ := contactPluginPaths()
 	if plugin == "" || status == "" {
