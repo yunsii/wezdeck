@@ -20,6 +20,24 @@ import type { SessionChat } from './session-chats'
 
 type Painted = Array<{ chats: Array<SessionChat> }>
 
+/**
+ * Run `fn` once the frame that is being built has painted. A selection change
+ * comes with a whole new detail pane: geometry read in its effects forced
+ * that pane's layout early, and again after every later style write (~7 ms
+ * of the switch's long task, 2026-12-03). After the paint the layout is
+ * clean and reading it costs nothing; the reveal starts a frame later.
+ */
+function afterPaint(fn: () => void) {
+  let timer = 0
+  const frame = requestAnimationFrame(() => {
+    timer = window.setTimeout(fn, 0)
+  })
+  return () => {
+    cancelAnimationFrame(frame)
+    window.clearTimeout(timer)
+  }
+}
+
 // true while a reveal's smooth scroll runs: the row is still off screen
 // then, and the edge bar must not flash in for those frames
 let revealing = false
@@ -95,7 +113,8 @@ function useRevealSelectedRow(
   useEffect(() => {
     const via = seen.current !== epoch ? 'rearm' : 'select'
     seen.current = epoch
-    if (present) revealRow(selected, via)
+    if (!present) return
+    return afterPaint(() => revealRow(selected, via))
   }, [selected, present, epoch])
 }
 
@@ -145,28 +164,32 @@ export function SelectedRowEdgeBar({
   useEffect(() => {
     setSide(null)
     if (!found || typeof IntersectionObserver === 'undefined') return
-    const row = selectedRow(selected)
-    const scroller = row && scrollParent(row, false)
-    if (!row || !scroller) return
-    const inset = Math.round(headingInset(row))
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        // a row unmounted by the scroller swap reads as off screen for the
-        // frames until OVERLAY_SCROLL_READY re-arms: not a real side
-        if (!entry.target.isConnected) return
-        if (revealing || entry.isIntersecting || !entry.rootBounds)
-          return setSide(null)
-        setSide(
-          entry.boundingClientRect.top < entry.rootBounds.top ? 'up' : 'down',
-        )
-      },
-      { root: scroller, rootMargin: `-${inset}px 0px 0px 0px` },
-    )
-    observer.observe(row)
+    let observer: IntersectionObserver | undefined
+    const cancel = afterPaint(() => {
+      const row = selectedRow(selected)
+      const scroller = row && scrollParent(row, false)
+      if (!row || !scroller) return
+      const inset = Math.round(headingInset(row))
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          // a row unmounted by the scroller swap reads as off screen for the
+          // frames until OVERLAY_SCROLL_READY re-arms: not a real side
+          if (!entry.target.isConnected) return
+          if (revealing || entry.isIntersecting || !entry.rootBounds)
+            return setSide(null)
+          setSide(
+            entry.boundingClientRect.top < entry.rootBounds.top ? 'up' : 'down',
+          )
+        },
+        { root: scroller, rootMargin: `-${inset}px 0px 0px 0px` },
+      )
+      observer.observe(row)
+    })
     const hide = () => setSide(null)
     revealListeners.add(hide)
     return () => {
-      observer.disconnect()
+      cancel()
+      observer?.disconnect()
       revealListeners.delete(hide)
     }
   }, [selected, !!found, order, epoch])

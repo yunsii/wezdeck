@@ -386,6 +386,13 @@ describe.runIf(attention)('Session keys on the phone', () => {
     // a row opens as in 全部; back returns to the view, last one marked
     await navC.locator('[data-session=nav-c]').click()
     await page.waitForURL('**/console/sessions/nav-c')
+    // the detail open, not only the URL: a back within the same frame left
+    // before the page recorded nav-c as last opened (flaky, 2026-12-03)
+    await expect
+      .poll(() =>
+        page.getByTestId('session-title').getAttribute('data-session-id'),
+      )
+      .toBe('nav-c')
     await page.goBack()
     await page.waitForURL(/\/console\/sessions(\?[^/]*)?$/)
     await expect
