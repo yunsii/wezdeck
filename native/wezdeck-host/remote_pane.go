@@ -5,8 +5,6 @@ package main
 
 import (
 	"context"
-	"fmt"
-	"os"
 	"os/exec"
 	"path/filepath"
 	"sort"
@@ -14,11 +12,12 @@ import (
 	"strings"
 	"time"
 
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
+
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/proc"
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
-
-	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 type tmuxPaneSnap struct {
@@ -185,31 +184,19 @@ func paneHasLauncherProcessSnap(p tmuxPaneSnap) bool {
 }
 
 func paneHasLauncherArgFromPID(root int) bool {
-	if root <= 0 {
-		return false
-	}
-	pids := []int{root}
-	for i := 0; i < len(pids) && i < 64; i++ {
-		pid := pids[i]
-		if raw, err := os.ReadFile(fmt.Sprintf("/proc/%d/cmdline", pid)); err == nil {
-			cmd := strings.ReplaceAll(string(raw), "\x00", " ")
-			if strings.Contains(cmd, "agent-launcher.sh") ||
-				strings.Contains(cmd, "agent-resume.sh") ||
-				strings.Contains(cmd, "primary-pane-wrapper.sh") {
-				return true
-			}
-		}
-		children, err := os.ReadFile(fmt.Sprintf("/proc/%d/task/%d/children", pid, pid))
+	found := false
+	proc.Descendants(root, 64, func(pid int) bool {
+		args, err := proc.Argv(pid)
 		if err != nil {
-			continue
+			return false
 		}
-		for _, child := range strings.Fields(string(children)) {
-			if next, err := strconv.Atoi(child); err == nil && next > 0 {
-				pids = append(pids, next)
-			}
-		}
-	}
-	return false
+		cmd := strings.Join(args, " ")
+		found = strings.Contains(cmd, "agent-launcher.sh") ||
+			strings.Contains(cmd, "agent-resume.sh") ||
+			strings.Contains(cmd, "primary-pane-wrapper.sh")
+		return found
+	})
+	return found
 }
 
 // isAgentPane: true when the pane still hosts an agent TUI. Grok is started
@@ -342,37 +329,20 @@ func paneDescendantArgs(socket, pane string, match func(string) bool) []string {
 }
 
 func paneDescendantArgsFromPID(root int, match func(string) bool) []string {
-	if root <= 0 {
-		return nil
-	}
-	pids := []int{root}
-	for i := 0; i < len(pids) && i < 64; i++ {
-		pid := pids[i]
-		comm, err := os.ReadFile(fmt.Sprintf("/proc/%d/comm", pid))
-		if err == nil && match(strings.TrimSpace(string(comm))) {
-			raw, err := os.ReadFile(fmt.Sprintf("/proc/%d/cmdline", pid))
-			if err != nil {
-				return []string{}
-			}
-			var argv []string
-			for _, part := range strings.Split(string(raw), "\x00") {
-				if part != "" {
-					argv = append(argv, part)
-				}
-			}
-			return argv
+	var found []string
+	proc.Descendants(root, 64, func(pid int) bool {
+		name, err := proc.Comm(pid)
+		if err != nil || !match(name) {
+			return false
 		}
-		children, err := os.ReadFile(fmt.Sprintf("/proc/%d/task/%d/children", pid, pid))
+		args, err := proc.Argv(pid)
 		if err != nil {
-			continue
+			args = []string{}
 		}
-		for _, child := range strings.Fields(string(children)) {
-			if next, err := strconv.Atoi(child); err == nil && next > 0 {
-				pids = append(pids, next)
-			}
-		}
-	}
-	return nil
+		found = args
+		return true
+	})
+	return found
 }
 
 func paneRole(index int) string {

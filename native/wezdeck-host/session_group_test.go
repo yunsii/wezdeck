@@ -10,9 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
-
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/proc"
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
 func TestDeleteOrphanedSessionKeepsTranscript(t *testing.T) {
@@ -438,42 +439,19 @@ func TestWaitForWorktreeReleaseAllowsAgentExit(t *testing.T) {
 	}
 }
 
-func TestWorktreeProcessInUseFailsClosedWithoutProc(t *testing.T) {
+func TestWorktreeProcessInUseFailsClosed(t *testing.T) {
 	tree := t.TempDir()
-	old := procRoot
-	t.Cleanup(func() { procRoot = old })
-	procRoot = filepath.Join(t.TempDir(), "missing")
+	old := processCwds
+	t.Cleanup(func() { processCwds = old })
+	processCwds = func() ([]string, error) { return nil, proc.ErrUnsupported }
 	if !worktreeProcessInUse(tree) {
 		t.Fatal("unreadable process table must count as in use")
 	}
-	empty := t.TempDir()
-	if err := os.MkdirAll(filepath.Join(empty, "self"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Symlink("/", filepath.Join(empty, "self", "cwd")); err != nil {
-		t.Fatal(err)
-	}
-	procRoot = empty
-	if !worktreeProcessInUse(tree) {
-		t.Fatal("empty process table must count as in use")
-	}
-	other := filepath.Join(empty, "42")
-	if err := os.MkdirAll(other, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Symlink("/", filepath.Join(other, "cwd")); err != nil {
-		t.Fatal(err)
-	}
+	processCwds = func() ([]string, error) { return []string{"/", tree + "-other"}, nil }
 	if worktreeProcessInUse(tree) {
-		t.Fatal("readable process table without the tree must count as free")
+		t.Fatal("unrelated cwds must count as free")
 	}
-	inside := filepath.Join(empty, "43")
-	if err := os.MkdirAll(inside, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Symlink(filepath.Join(tree, "sub"), filepath.Join(inside, "cwd")); err != nil {
-		t.Fatal(err)
-	}
+	processCwds = func() ([]string, error) { return []string{"/", tree + "/sub"}, nil }
 	if !worktreeProcessInUse(tree) {
 		t.Fatal("process under the tree must count as in use")
 	}

@@ -30,6 +30,9 @@
 #   2. Add a `WSL_<NAME>_FILE` constant here.
 #   3. Consumer sources this lib + uses the constant.
 
+# shellcheck source=posix-compat-lib.sh
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/posix-compat-lib.sh"
+
 WSL_RUNTIME_STATE_ROOT="${XDG_STATE_HOME:-$HOME/.local/state}/wezterm-runtime"
 WSL_RUNTIME_STATE_DIR="$WSL_RUNTIME_STATE_ROOT/state"
 WSL_RUNTIME_LOGS_DIR="$WSL_RUNTIME_STATE_ROOT/logs"

@@ -1,0 +1,17 @@
+#!/usr/bin/env perl
+# Fallback setsid(1) for hosts without util-linux (macOS). Appended to the end
+# of PATH by posix-compat-lib.sh, so a real setsid always wins. Like setsid(1)
+# it forks only when the caller already leads its process group.
+use strict;
+use warnings;
+use POSIX ();
+
+die "usage: setsid COMMAND [ARGS...]\n" unless @ARGV;
+if (!defined POSIX::setsid()) {
+  my $pid = fork;
+  die "setsid (compat): fork failed: $!\n" unless defined $pid;
+  exit 0 if $pid;
+  defined POSIX::setsid() or die "setsid (compat): $!\n";
+}
+{ exec { $ARGV[0] } @ARGV }
+die "setsid (compat): $ARGV[0]: $!\n";

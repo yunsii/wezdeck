@@ -1,0 +1,81 @@
+#!/usr/bin/env perl
+# Fallback flock(1) for hosts without util-linux (macOS ships perl, not
+# flock). posix-compat-lib.sh appends this directory to the END of PATH, so a
+# real flock always wins. Covers the forms this repo uses:
+#   flock [-x|-s|-u] [-n] [-w SECS] FD
+#   flock [-x|-s] [-n] [-w SECS] [-o] FILE COMMAND [ARGS...]
+# In the FD form the lock lives on the open file description the calling
+# shell still holds, so it outlasts this process exactly like flock(1).
+# Exit 1 when the lock is not taken, matching flock(1).
+use strict;
+use warnings;
+use Fcntl qw(:flock F_GETFD F_SETFD FD_CLOEXEC);
+use Time::HiRes qw(sleep time);
+
+my ($mode, $nonblock, $wait, $close) = (LOCK_EX, 0, undef, 0);
+while (@ARGV && $ARGV[0] =~ /^-/) {
+  my $arg = shift @ARGV;
+  if    ($arg eq '-x' || $arg eq '-e' || $arg eq '--exclusive') { $mode = LOCK_EX }
+  elsif ($arg eq '-s' || $arg eq '--shared')                    { $mode = LOCK_SH }
+  elsif ($arg eq '-u' || $arg eq '--unlock')                    { $mode = LOCK_UN }
+  elsif ($arg eq '-n' || $arg eq '--nb' || $arg eq '--nonblock') { $nonblock = 1 }
+  elsif ($arg eq '-o' || $arg eq '--close')                     { $close = 1 }
+  elsif ($arg eq '-w' || $arg eq '--wait' || $arg eq '--timeout') {
+    $wait = shift @ARGV;
+    die "flock (compat): -w needs seconds\n" unless defined $wait && $wait =~ /^\d+(\.\d+)?$/;
+  }
+  elsif ($arg eq '--') { last }
+  else { die "flock (compat): unsupported option $arg\n" }
+}
+my $target = shift @ARGV;
+die "flock (compat): missing fd or file\n" unless defined $target;
+
+my $fh;
+if ($target =~ /^\d+$/ && !@ARGV) {
+  # Reuse the caller's descriptor; try each access mode because BSD fdopen
+  # rejects a mode the descriptor was not opened with.
+  for my $how ('>&=', '<&=', '+<&=') {
+    last if open($fh, $how, $target);
+    undef $fh;
+  }
+  die "flock (compat): bad file descriptor $target\n" unless $fh;
+} else {
+  die "flock (compat): missing command for $target\n" unless @ARGV;
+  open($fh, '>>', $target) or open($fh, '<', $target)
+    or die "flock (compat): cannot open $target: $!\n";
+}
+
+if ($mode == LOCK_UN) {
+  exit(flock($fh, LOCK_UN) ? 0 : 1);
+}
+my $ok;
+if ($nonblock) {
+  $ok = flock($fh, $mode | LOCK_NB);
+} elsif (defined $wait) {
+  my $deadline = time + $wait;
+  until ($ok = flock($fh, $mode | LOCK_NB)) {
+    last if time >= $deadline;
+    sleep 0.05;
+  }
+} else {
+  $ok = flock($fh, $mode);
+}
+exit 1 unless $ok;
+exit 0 unless @ARGV;
+
+# Command form: hold the lock while the command runs.
+my $pid = fork;
+die "flock (compat): fork failed: $!\n" unless defined $pid;
+if ($pid == 0) {
+  if ($close) {
+    close $fh;
+  } else {
+    my $flags = fcntl($fh, F_GETFD, 0);
+    fcntl($fh, F_SETFD, $flags & ~FD_CLOEXEC) if defined $flags;
+  }
+  { exec { $ARGV[0] } @ARGV }
+  print STDERR "flock (compat): $ARGV[0]: $!\n";
+  exit 127;
+}
+waitpid($pid, 0);
+exit($? & 127 ? 128 + ($? & 127) : $? >> 8);

@@ -14,15 +14,16 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
+
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/proc"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
-
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
-
-	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 // Resolve the checkout from a live session. The browser never supplies a
@@ -601,27 +602,23 @@ func idleCheckoutShell(socket, pane, window, tree string) bool {
 	if err != nil || pid <= 0 {
 		return false
 	}
-	children, err := os.ReadFile(fmt.Sprintf("/proc/%d/task/%d/children", pid, pid))
-	return err == nil && len(strings.TrimSpace(string(children))) == 0
+	children, err := proc.Children(pid)
+	return err == nil && len(children) == 0
 }
 
-// procRoot is a var so tests can point it at a fake proc tree.
-var procRoot = "/proc"
+// processCwds is a var so tests can simulate an unreadable process table.
+var processCwds = proc.Cwds
 
 // worktreeProcessInUse fails closed: when the process table cannot be read
-// (no /proc, as on macOS, or a restricted mount) the tree counts as in use,
-// so reclaim never deletes a checkout an agent may still be running in.
+// the tree counts as in use, so reclaim never deletes a checkout an agent
+// may still be running in.
 func worktreeProcessInUse(tree string) bool {
-	if _, err := os.Readlink(filepath.Join(procRoot, "self", "cwd")); err != nil {
+	cwds, err := processCwds()
+	if err != nil {
 		return true
 	}
-	processes, err := filepath.Glob(filepath.Join(procRoot, "[0-9]*", "cwd"))
-	if err != nil || len(processes) == 0 {
-		return true
-	}
-	for _, process := range processes {
-		cwd, err := os.Readlink(process)
-		if err == nil && (cwd == tree || strings.HasPrefix(cwd, tree+"/")) {
+	for _, cwd := range cwds {
+		if cwd == tree || strings.HasPrefix(cwd, tree+"/") {
 			return true
 		}
 	}

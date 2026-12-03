@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Unit tests for scripts/runtime/compat/ (flock / setsid / sha1sum shims for
+# hosts without util-linux). The shims are called by path, so this runs on
+# Linux too, where the real tools would otherwise win on PATH.
+set -u
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+compat="$repo_root/scripts/runtime/compat"
+FLOCK="$compat/flock"
+SETSID="$compat/setsid"
+
+pass=0
+fail=0
+check() {
+  local name="$1"; shift
+  if "$@"; then
+    pass=$((pass + 1)); printf '  PASS  %s\n' "$name"
+  else
+    fail=$((fail + 1)); printf '  FAIL  %s\n' "$name"
+  fi
+}
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+lock="$tmp/x.lock"
+
+# Holder takes the lock on fd 9 and keeps it after the shim exits.
+( exec 9>"$lock"; "$FLOCK" -x 9 || exit 3; touch "$tmp/held"; sleep 1.2; touch "$tmp/released" ) &
+holder=$!
+for _ in $(seq 50); do [[ -e "$tmp/held" ]] && break; sleep 0.05; done
+
+check "fd lock persists after shim exits (-n fails)" \
+  bash -c "exec 9>'$lock'; ! '$FLOCK' -n 9"
+start=$(date +%s)
+check "-w times out with exit 1" bash -c "exec 9>'$lock'; '$FLOCK' -w 0.3 9; [[ \$? == 1 ]]"
+check "-w gives up within the timeout" bash -c "(( \$(date +%s) - $start <= 2 ))"
+check "blocking -x waits for the holder" bash -c "exec 9>'$lock'; '$FLOCK' -x 9 && [[ -e '$tmp/released' ]]"
+wait "$holder"
+
+check "-n succeeds once free" bash -c "exec 9>'$lock'; '$FLOCK' -n 9"
+check "-u releases inside the same shell" \
+  bash -c "exec 9>'$lock'; '$FLOCK' -x 9 && '$FLOCK' -u 9 && bash -c \"exec 8>'$lock'; '$FLOCK' -n 8\""
+check "read-only fd works" bash -c "exec 9<'$lock'; '$FLOCK' -s 9"
+
+check "command form runs and returns its status" bash -c "'$FLOCK' -x '$lock' sh -c 'exit 7'; [[ \$? == 7 ]]"
+check "command form holds the lock while running" \
+  bash -c "'$FLOCK' -x '$lock' bash -c \"exec 8>'$lock'; ! '$FLOCK' -n 8\""
+check "-o still locks around the command" \
+  bash -c "'$FLOCK' -x -o '$lock' bash -c \"exec 8>'$lock'; ! '$FLOCK' -n 8\""
+check "unknown option is rejected" bash -c "! '$FLOCK' -Z 9 2>/dev/null"
+
+parent_sid="$(ps -o sid= -p $$ | tr -d ' ')"
+child_sid="$("$SETSID" sh -c 'ps -o sid= -p $$' | tr -d ' ')"
+check "setsid starts a new session" test -n "$child_sid" -a "$child_sid" != "$parent_sid"
+check "setsid passes argv through" bash -c "[[ \"\$('$SETSID' printf '%s|' a 'b c')\" == 'a|b c|' ]]"
+
+want="$(printf abc | shasum -a 1)"
+check "sha1sum shim matches shasum" bash -c "[[ \"\$(printf abc | '$compat/sha1sum')\" == '$want' ]]"
+
+before="$PATH"
+# shellcheck source=/dev/null
+. "$repo_root/scripts/runtime/posix-compat-lib.sh"
+. "$repo_root/scripts/runtime/posix-compat-lib.sh"
+check "compat dir appended once, at the end" \
+  bash -c "[[ '$PATH' == '$before:$compat' ]]"
+
+printf '\n%d passed, %d failed\n' "$pass" "$fail"
+(( fail == 0 ))

@@ -113,6 +113,7 @@ lock_dir="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/wezterm-copy-mode-refresh"
 mkdir -p "$lock_dir" 2>/dev/null || exit 0
 lock_file="$lock_dir/$safe_key.lock"
 
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/posix-compat-lib.sh"
 exec 9>"$lock_file" 2>/dev/null || exit 0
 if ! flock -n 9 2>/dev/null; then
   exit 0

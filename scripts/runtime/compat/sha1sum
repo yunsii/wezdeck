@@ -1,0 +1,4 @@
+#!/bin/sh
+# Fallback sha1sum for macOS, which ships shasum instead. Appended to the end
+# of PATH by posix-compat-lib.sh, so a real sha1sum always wins.
+exec shasum -a 1 "$@"
