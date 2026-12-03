@@ -359,6 +359,7 @@ export function SessionInfo({
 
           <SessionTitleHistorySection
             history={data.title_history}
+            subtitle={data.subtitle}
             sessionId={data.id}
             manual={metaValue(data, 'title_source') === 'manual'}
           />

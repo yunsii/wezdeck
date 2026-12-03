@@ -130,7 +130,7 @@ msgstr "{mergedCount} merged"
 msgid "{minutes} min ago"
 msgstr "{minutes} min ago"
 
-#: src/features/session-title-history.tsx:230
+#: src/features/session-title-history.tsx:240
 msgid "{more} earlier steps"
 msgstr "{more} earlier steps"
 
@@ -755,7 +755,7 @@ msgstr "Archive “{title}”? This removes it from the session list. The conver
 #~ msgstr "Archive and remove checkouts you no longer use to free slots. The limit is set by WEZDECK_REPO_WORKTREE_LIMIT on the host."
 
 #: src/features/session-delete.tsx:218
-#: src/features/session-info.tsx:438
+#: src/features/session-info.tsx:439
 #: src/features/session-row-menu.tsx:189
 msgid "Archive session"
 msgstr "Archive session"
@@ -814,7 +814,7 @@ msgstr "Attachments"
 #: src/features/me-autotitle.tsx:165
 #: src/features/me-autotitle.tsx:372
 #: src/features/session-statusbar.tsx:93
-#: src/features/session-title-history.tsx:99
+#: src/features/session-title-history.tsx:102
 msgid "Auto"
 msgstr "Auto"
 
@@ -823,7 +823,7 @@ msgstr "Auto"
 msgid "Auto · {eff}"
 msgstr "Auto · {eff}"
 
-#: src/features/session-title-history.tsx:98
+#: src/features/session-title-history.tsx:101
 msgid "Auto · {provider}"
 msgstr "Auto · {provider}"
 
@@ -867,7 +867,7 @@ msgstr "Auto-title agent CLI"
 msgid "Auto-title settings saved"
 msgstr "Auto-title settings saved"
 
-#: src/features/session-title-history.tsx:258
+#: src/features/session-title-history.tsx:268
 msgid "Auto-titling restored; generating a title…"
 msgstr "Auto-titling restored; generating a title…"
 
@@ -1583,7 +1583,7 @@ msgstr "Copied the raw line"
 #: src/components/ui/field.tsx:61
 #: src/features/repo-links.tsx:77
 #: src/features/session-info.tsx:194
-#: src/features/session-title-history.tsx:72
+#: src/features/session-title-history.tsx:75
 #: src/features/ticket-info.tsx:280
 msgid "Copied: {shown}"
 msgstr "Copied: {shown}"
@@ -1683,7 +1683,7 @@ msgstr "Copy the open ticket's reference"
 
 #: src/components/ui/field.tsx:130
 #: src/features/session-info.tsx:213
-#: src/features/session-title-history.tsx:131
+#: src/features/session-title-history.tsx:134
 #: src/features/ticket-info.tsx:323
 msgid "Copy value"
 msgstr "Copy value"
@@ -1857,8 +1857,8 @@ msgstr "Ctrl/⌘+Enter to send"
 msgid "Ctrl+C"
 msgstr "Ctrl+C"
 
-#: src/features/session-title-history.tsx:103
-#: src/features/session-title-history.tsx:220
+#: src/features/session-title-history.tsx:106
+#: src/features/session-title-history.tsx:230
 #: src/features/session-worktree-manager.tsx:185
 msgid "Current"
 msgstr "Current"
@@ -3236,7 +3236,7 @@ msgstr "Manager session parked"
 msgid "Manager session started"
 msgstr "Manager session started"
 
-#: src/features/session-title-history.tsx:94
+#: src/features/session-title-history.tsx:97
 msgid "Manual"
 msgstr "Manual"
 
@@ -3405,7 +3405,7 @@ msgid "Names sessions"
 msgstr "Names sessions"
 
 #: src/features/me-autotitle.tsx:166
-#: src/features/session-title-history.tsx:96
+#: src/features/session-title-history.tsx:99
 msgid "Native"
 msgstr "Native"
 
@@ -3485,7 +3485,7 @@ msgid "New session group"
 msgstr "New session group"
 
 #: src/features/session-chat-group.tsx:388
-#: src/features/session-info.tsx:411
+#: src/features/session-info.tsx:412
 #: src/features/session-new-header.tsx:35
 #: src/features/session-row-menu.tsx:180
 #: src/features/session-worktree-detail.tsx:172
@@ -4924,7 +4924,7 @@ msgstr "Restarting WSL"
 msgid "Restarting…"
 msgstr "Restarting…"
 
-#: src/features/session-title-history.tsx:287
+#: src/features/session-title-history.tsx:297
 msgid "Restore auto title"
 msgstr "Restore auto title"
 
@@ -5575,11 +5575,11 @@ msgstr "shipped"
 msgid "Shortcuts"
 msgstr "Shortcuts"
 
-#: src/features/session-title-history.tsx:169
+#: src/features/session-title-history.tsx:173
 msgid "Show all {total} tasks"
 msgstr "Show all {total} tasks"
 
-#: src/features/session-title-history.tsx:174
+#: src/features/session-title-history.tsx:178
 msgid "Show all steps"
 msgstr "Show all steps"
 
@@ -5587,7 +5587,7 @@ msgstr "Show all steps"
 msgid "Show all tags"
 msgstr "Show all tags"
 
-#: src/features/session-title-history.tsx:164
+#: src/features/session-title-history.tsx:168
 msgid "Show fewer"
 msgstr "Show fewer"
 
@@ -5998,7 +5998,7 @@ msgstr "Tap an option to send its number into the agent pane."
 msgid "Tappable Ask options"
 msgstr "Tappable Ask options"
 
-#: src/features/session-title-history.tsx:312
+#: src/features/session-title-history.tsx:325
 msgid "Task history ({count})"
 msgstr "Task history ({count})"
 
@@ -6307,7 +6307,7 @@ msgstr "This stops every WSL session, including active agents. Tmux windows will
 msgid "This ticket's working files are no longer on this machine; only its archive summary remains."
 msgstr "This ticket's working files are no longer on this machine; only its archive summary remains."
 
-#: src/features/session-title-history.tsx:275
+#: src/features/session-title-history.tsx:285
 msgid "This title was set by hand, so auto-titling leaves it alone."
 msgstr "This title was set by hand, so auto-titling leaves it alone."
 
@@ -6560,7 +6560,7 @@ msgstr "Truncated at 64 KB — check the terminal for the full payload."
 msgid "Trust this worktree and continue"
 msgstr "Trust this worktree and continue"
 
-#: src/features/session-title-history.tsx:104
+#: src/features/session-title-history.tsx:107
 msgid "Turn {turns}"
 msgstr "Turn {turns}"
 

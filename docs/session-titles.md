@@ -34,13 +34,20 @@ went from 10 titles to 1. Because the title now holds still, the CLI also
 answers a second line, `STEP: <step>` (or `STEP: UNCHANGED`): the sub-task of
 that goal being worked on now (二级标题, `session_autotitle_steps.go`). It is
 stored as `subtitle` / `subtitle_at`, shown under the title in the session
-header (the `session` RPC carries `subtitle`, omitted while the title is
-manual), and each new step is appended to the current goal's
-`history[].steps` (up to 20; a rewording updates the latest in place), so
+header (the `session` RPC carries `subtitle`), and each new step is appended
+to the current goal's `history[].steps` (up to 20; a rewording updates the
+latest in place, and a return to one of the 3 steps before is not repeated —
+the subtitle moves back, 任务轨迹 marks it 当前), so
 会话信息 › 任务轨迹 lists goals with their steps underneath (last 3 per goal
 until expanded). A step-less reply keeps the current step; a goal shift
 starts with none. The prompt lists the current goal's recent steps; the log
-row carries `step=true|false`. Otherwise it writes the title and a
+row carries `step=true|false`. A session under a manual name is evaluated
+too, with the same debounce, for its step only: the input starts with
+`Title fixed by the user`, the first line is ignored, and the save
+(`autoTitleStepOnly`, `mergeStepOnly`) touches only the step, digest and turn
+count — never the name or lock — adding the manual name to the history so its
+steps sit under it (log `outcome=step_only`). A new web rename starts with no
+step. Otherwise it writes the title and a
 capped chronological `history[]` (up to 50 entries, recording `title`, `at`,
 `ended_at`, `user_turns`, `source`, `provider`, with bigram-similarity and
 short-window refinement dedup so minor rewordings update the latest task in

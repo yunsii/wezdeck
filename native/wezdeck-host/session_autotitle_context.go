@@ -44,6 +44,8 @@ type autoTitleContext struct {
 	promptText       string
 	substantiveUsers int
 	digest           string
+	// manual: the title is a manual name; only the STEP line is used
+	manual bool
 }
 
 // A session reference block is the platform's own format

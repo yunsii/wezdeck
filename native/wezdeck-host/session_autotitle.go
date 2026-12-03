@@ -57,6 +57,9 @@ const (
 	autoTitleShift autoTitleAction = iota
 	autoTitleRefine
 	autoTitleUnchanged
+	// autoTitleStepOnly: a manual name stays; only the step is updated
+	// (session_autotitle_steps.go).
+	autoTitleStepOnly
 )
 
 type autoTitleHistoryItem struct {
@@ -216,78 +219,6 @@ func titleSimilarity(a, b string) float64 {
 	return float64(inter) / float64(union)
 }
 
-func seedHistoryFromEntry(e autoTitleEntry) []autoTitleHistoryItem {
-	if len(e.History) > 0 {
-		return cloneAutoTitleHistory(e.History)
-	}
-	if strings.TrimSpace(e.Title) == "" {
-		return nil
-	}
-	src := "auto"
-	if e.Locked {
-		src = "manual"
-	}
-	return []autoTitleHistoryItem{{
-		Title:     e.Title,
-		At:        e.UpdatedAt,
-		UserTurns: e.UserTurns,
-		Source:    src,
-		Provider:  e.Provider,
-	}}
-}
-
-func appendTitleHistory(prev []autoTitleHistoryItem, next autoTitleHistoryItem, action autoTitleAction) []autoTitleHistoryItem {
-	next.Title = strings.TrimSpace(next.Title)
-	out := cloneAutoTitleHistory(prev)
-	if next.Title == "" {
-		return out
-	}
-	if len(out) == 0 {
-		next.EndedAt = 0
-		return []autoTitleHistoryItem{next}
-	}
-	last := &out[len(out)-1]
-	if normalizeTitleForCompare(last.Title) == normalizeTitleForCompare(next.Title) {
-		if next.Provider != "" && last.Provider == "" {
-			last.Provider = next.Provider
-		}
-		if next.UserTurns > last.UserTurns {
-			last.UserTurns = next.UserTurns
-		}
-		return out
-	}
-	isRefine := action == autoTitleRefine
-	if !isRefine && next.Source == "auto" && last.Source == "auto" {
-		if titleSimilarity(last.Title, next.Title) >= autoTitleSimilarityThresh {
-			isRefine = true
-		} else if last.At > 0 && next.At > last.At &&
-			next.At-last.At < autoTitleRefineWindow.Milliseconds() &&
-			last.UserTurns > 0 && next.UserTurns > 0 &&
-			next.UserTurns-last.UserTurns <= 1 {
-			isRefine = true
-		}
-	}
-	if isRefine {
-		last.Title = next.Title
-		if next.Provider != "" {
-			last.Provider = next.Provider
-		}
-		if next.UserTurns > last.UserTurns {
-			last.UserTurns = next.UserTurns
-		}
-		return out
-	}
-	if next.At > last.At {
-		last.EndedAt = next.At
-	}
-	next.EndedAt = 0
-	out = append(out, next)
-	if len(out) > autoTitleMaxHistory {
-		out = out[len(out)-autoTitleMaxHistory:]
-	}
-	return out
-}
-
 func saveAutoTitleEntry(sessionID string, entry autoTitleEntry) error {
 	return saveAutoTitleEntryWithAction(sessionID, entry, autoTitleShift)
 }
@@ -309,63 +240,14 @@ func saveAutoTitleEntryWithAction(sessionID string, entry autoTitleEntry, action
 	}
 	existing, hasExisting := entries[sessionID]
 	// Do not clobber a manual lock with an automatic update.
-	if hasExisting && existing.Locked && !entry.Locked {
+	if hasExisting && existing.Locked && !entry.Locked && action != autoTitleStepOnly {
 		return nil
 	}
-	// An automatic update keeps the released manual name; a new manual
-	// rename (Locked) starts over.
-	if !entry.Locked && entry.Released == "" {
-		entry.Released = existing.Released
+	if action == autoTitleStepOnly {
+		entry = mergeStepOnly(existing, entry)
+	} else {
+		entry = mergeAutoTitle(existing, entry, action)
 	}
-	if normalizeTitleForCompare(entry.Subtitle) == normalizeTitleForCompare(entry.Title) {
-		entry.Subtitle, entry.SubtitleAt = "", 0
-	}
-	// A save without a new step keeps the current one, unless the goal moved
-	// on (the old step belongs to the previous title) or a manual rename.
-	newStep := entry.Subtitle != "" &&
-		normalizeTitleForCompare(entry.Subtitle) != normalizeTitleForCompare(existing.Subtitle)
-	sameGoal := normalizeTitleForCompare(entry.Title) == normalizeTitleForCompare(existing.Title) ||
-		action != autoTitleShift
-	if entry.Subtitle == "" && !entry.Locked && sameGoal {
-		entry.Subtitle, entry.SubtitleAt = existing.Subtitle, existing.SubtitleAt
-	}
-	history := seedHistoryFromEntry(existing)
-	if action == autoTitleUnchanged {
-		if len(history) == 0 && strings.TrimSpace(entry.Title) != "" {
-			src := "auto"
-			if entry.Locked {
-				src = "manual"
-			}
-			history = []autoTitleHistoryItem{{
-				Title:     strings.TrimSpace(entry.Title),
-				At:        entry.UpdatedAt,
-				UserTurns: entry.UserTurns,
-				Source:    src,
-				Provider:  entry.Provider,
-			}}
-		}
-	} else if strings.TrimSpace(entry.Title) != "" {
-		src := "auto"
-		if entry.Locked {
-			src = "manual"
-		}
-		history = appendTitleHistory(history, autoTitleHistoryItem{
-			Title:     strings.TrimSpace(entry.Title),
-			At:        entry.UpdatedAt,
-			UserTurns: entry.UserTurns,
-			Source:    src,
-			Provider:  entry.Provider,
-		}, action)
-	}
-	if newStep && !entry.Locked {
-		if entry.SubtitleAt == 0 {
-			entry.SubtitleAt = entry.UpdatedAt
-		}
-		history = appendTitleStep(history, autoTitleStep{
-			Title: entry.Subtitle, At: entry.SubtitleAt, UserTurns: entry.UserTurns,
-		})
-	}
-	entry.History = history
 	entries[sessionID] = entry
 
 	cutoff := time.Now().Add(-autoTitlePruneAfter).UnixMilli()
@@ -474,13 +356,15 @@ func shouldAutoTitle(e attention.Entry, prev autoTitleEntry, hasPrev bool, ctx a
 	if ctx.substantiveUsers == 0 || ctx.digest == "" {
 		return "", false
 	}
-	if hasPrev && prev.Locked {
+	if hasPrev && prev.Locked && !ctx.manual {
 		return "", false
 	}
 	if hasPrev && prev.LastDigest == ctx.digest {
 		return "", false
 	}
-	if !hasPrev || prev.Title == "" {
+	// a manual name has no stored title: its first evaluation is the first
+	// step-only save
+	if !hasPrev || (prev.Title == "" && !ctx.manual) || (ctx.manual && prev.UpdatedAt == 0) {
 		return "first_turn", true
 	}
 	// Existing auto-title: wait until the turn settles so we see the full reply
@@ -712,16 +596,20 @@ func (a *autoTitler) sweep(ctx context.Context, entries map[string]attention.Ent
 		if path == "" || agent == "" {
 			continue
 		}
-		// Never override a manual name (Claude /rename, inherited or web lock).
-		if manualSessionTitle(id, path, agent) != "" {
-			continue
-		}
+		// A manual name (Claude /rename, inherited or web lock) is never
+		// overridden; it is evaluated for its step only.
+		manual := manualSessionTitle(id, path, agent)
 		prev, hasPrev := saved[id]
 		currentTitle := prev.Title
-		if currentTitle == "" && agent != "claude" {
+		if manual != "" {
+			currentTitle = manual
+		} else if currentTitle == "" && agent != "claude" {
 			currentTitle = readSessionTitle(path, agent)
 		}
 		tctx := buildAutoTitleContext(e, path, agent, currentTitle, prev.History)
+		if manual != "" {
+			tctx = manualStepPrompt(tctx, manual)
+		}
 		trigger, ok := shouldAutoTitle(e, prev, hasPrev, tctx, now)
 		if !ok {
 			continue
@@ -775,6 +663,21 @@ func (a *autoTitler) runCandidate(parent context.Context, c autoTitleCandidate) 
 	stepAt := int64(0)
 	if step != "" {
 		stepAt = a.now().UnixMilli()
+	}
+	if c.ctx.manual {
+		a.clearFailure(c.id)
+		_ = saveAutoTitleEntryWithAction(c.id, autoTitleEntry{
+			Title:      c.currentTitle,
+			Agent:      c.agent,
+			UpdatedAt:  a.now().UnixMilli(),
+			UserTurns:  c.ctx.substantiveUsers,
+			LastDigest: c.ctx.digest,
+			Subtitle:   step,
+			SubtitleAt: stepAt,
+		}, autoTitleStepOnly)
+		hostlog.Logf("session_title_auto", "session_id=%s agent=%s provider=%s trigger=%s outcome=step_only step=%t latency_ms=%d",
+			c.id, c.agent, provider, c.trigger, step != "", elapsed)
+		return
 	}
 	if !valid {
 		a.recordFailure(c.id)

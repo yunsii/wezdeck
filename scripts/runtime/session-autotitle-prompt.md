@@ -19,5 +19,6 @@ Rules:
 - Match the user's primary language (Chinese: 8–18 characters; English: 3–7 words). Use a concise verb-object phrase naming the goal (e.g. "sqlite3 迁移到 Node 内置模块", "Harden runtime HTTP access control").
 - The title names the goal, not a step such as "核实生产已上线" or "起草上线反馈" — those belong on the STEP line.
 - If a current title is provided and still names the goal being worked on (including any later step of it), the first line is exactly: UNCHANGED
+- If the input starts with "Title fixed by the user", the user named the session: the first line is always UNCHANGED, but still answer the STEP line for the sub-task of that session being worked on now.
 - If the session is still on the same goal and the current title is unclear or too narrow, prefix with `REFINE: ` (e.g. `REFINE: 升级 i18n 并迁移 sqlite3`).
 - If the user clearly moved on to an unrelated goal (or there is no title yet), output the new title directly (optionally prefixed with `SHIFT: `).

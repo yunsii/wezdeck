@@ -48,11 +48,14 @@ export function TitleHistoryTimeline({
   defaultLimit = 4,
   compact = false,
   testId = 'session-title-history',
+  subtitle,
 }: {
   history: Array<TitleHistoryItem>
   defaultLimit?: number
   compact?: boolean
   testId?: string
+  /** the session's current step: marks it 当前 even after a return to it */
+  subtitle?: string
 }) {
   const { t } = useLingui()
   const [expanded, setExpanded] = useState(false)
@@ -144,6 +147,7 @@ export function TitleHistoryTimeline({
               <TitleSteps
                 steps={item.steps}
                 current={isCurrent}
+                currentStep={subtitle}
                 expanded={expanded}
               />
             </li>
@@ -184,10 +188,12 @@ export function TitleHistoryTimeline({
 function TitleSteps({
   steps,
   current,
+  currentStep,
   expanded,
 }: {
   steps?: TitleHistoryItem['steps']
   current: boolean
+  currentStep?: string
   expanded: boolean
 }) {
   const { t } = useLingui()
@@ -195,10 +201,14 @@ function TitleSteps({
   const ordered = [...steps].reverse()
   const shown = expanded ? ordered : ordered.slice(0, STEP_LIMIT)
   const more = ordered.length - shown.length
+  const nowIdx = Math.max(
+    0,
+    ordered.findIndex((step) => step.title === currentStep),
+  )
   return (
     <ol data-testid="title-history-steps" className="mt-0.5 grid gap-0.5">
       {shown.map((step, idx) => {
-        const now = current && idx === 0
+        const now = current && idx === nowIdx
         return (
           <li
             key={`${step.at}-${idx}`}
@@ -295,8 +305,11 @@ export function SessionTitleHistorySection({
   sessionId,
   manual = false,
   sample = false,
+  subtitle,
 }: {
   history?: Array<TitleHistoryItem>
+  /** the current step (二级标题) */
+  subtitle?: string
   sessionId?: string
   /** the current title is a manual name (meta `title_source`) */
   manual?: boolean
@@ -315,7 +328,11 @@ export function SessionTitleHistorySection({
         <RestoreAutoTitle sessionId={sessionId} sample={sample} />
       ) : null}
       {history && count > 0 ? (
-        <TitleHistoryTimeline history={history} defaultLimit={4} />
+        <TitleHistoryTimeline
+          history={history}
+          defaultLimit={4}
+          subtitle={subtitle}
+        />
       ) : null}
     </section>
   )

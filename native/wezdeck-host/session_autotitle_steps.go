@@ -13,7 +13,10 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
-const autoTitleMaxSteps = 20
+const (
+	autoTitleMaxSteps     = 20
+	autoTitleStepLookback = 3
+)
 
 type autoTitleStep struct {
 	Title     string `json:"title"`
@@ -53,7 +56,8 @@ func parseAutoTitleStep(raw string) string {
 
 // appendTitleStep records step under the newest history item (the current
 // goal). A rewording of the latest step (same text or similar enough)
-// updates it in place; a step that only repeats the goal title is skipped.
+// updates it in place, a return to one of the steps just before is not
+// repeated, and a step that only repeats the goal title is skipped.
 func appendTitleStep(history []autoTitleHistoryItem, step autoTitleStep) []autoTitleHistoryItem {
 	step.Title = strings.TrimSpace(step.Title)
 	if step.Title == "" || len(history) == 0 {
@@ -76,6 +80,14 @@ func appendTitleStep(history []autoTitleHistoryItem, step autoTitleStep) []autoT
 			return history
 		}
 	}
+	// back to a step from just before (A → B → A): the subtitle moves back,
+	// the trail does not repeat it
+	for i := len(steps) - 2; i >= 0 && i >= len(steps)-autoTitleStepLookback; i-- {
+		if normalizeTitleForCompare(steps[i].Title) == normalizeTitleForCompare(step.Title) ||
+			titleSimilarity(steps[i].Title, step.Title) >= autoTitleSimilarityThresh {
+			return history
+		}
+	}
 	steps = append(steps, step)
 	if len(steps) > autoTitleMaxSteps {
 		steps = steps[len(steps)-autoTitleMaxSteps:]
@@ -84,18 +96,13 @@ func appendTitleStep(history []autoTitleHistoryItem, step autoTitleStep) []autoT
 	return history
 }
 
-// resolveSessionSubtitle: the current step shown under the title, only while
-// the title is left to auto-titling (a manual name is not re-evaluated, so a
-// stored step would go stale).
+// resolveSessionSubtitle: the current step shown under the title, auto or
+// manual (a manual name is evaluated for its step only, mergeStepOnly).
 func resolveSessionSubtitle(sessionID, path, agent string) string {
-	if sessionID == "" || manualSessionTitle(sessionID, path, agent) != "" {
+	if sessionID == "" {
 		return ""
 	}
-	rec, ok := loadAutoTitles()[sessionID]
-	if !ok || rec.Locked {
-		return ""
-	}
-	return rec.Subtitle
+	return loadAutoTitles()[sessionID].Subtitle
 }
 
 // currentGoalSteps lists the steps recorded under the newest goal (oldest to
@@ -114,5 +121,42 @@ func currentGoalSteps(history []autoTitleHistoryItem, n int) []string {
 			out = append(out, s.Title)
 		}
 	}
+	return out
+}
+
+// manualStepPrompt marks a session under a manual name: the title CLI keeps
+// the title (first line UNCHANGED) and only its STEP line is used.
+func manualStepPrompt(ctx autoTitleContext, manual string) autoTitleContext {
+	ctx.manual = true
+	ctx.promptText = "Title fixed by the user (keep it, answer UNCHANGED): " +
+		strutil.Clip(manual, 80) + "\n" + ctx.promptText
+	return ctx
+}
+
+// mergeStepOnly records a step for a session under a manual name (entry.Title
+// is that name). The stored title, lock and released name stay; the manual
+// name joins the task history so its steps sit under it.
+func mergeStepOnly(existing, entry autoTitleEntry) autoTitleEntry {
+	out := existing
+	if out.Agent == "" {
+		out.Agent = entry.Agent
+	}
+	out.UpdatedAt = entry.UpdatedAt
+	out.UserTurns = entry.UserTurns
+	out.LastDigest = entry.LastDigest
+	step := strings.TrimSpace(entry.Subtitle)
+	if step == "" || normalizeTitleForCompare(step) == normalizeTitleForCompare(entry.Title) ||
+		normalizeTitleForCompare(step) == normalizeTitleForCompare(existing.Subtitle) {
+		return out
+	}
+	at := entry.SubtitleAt
+	if at == 0 {
+		at = entry.UpdatedAt
+	}
+	history := appendTitleHistory(seedHistoryFromEntry(existing), autoTitleHistoryItem{
+		Title: strings.TrimSpace(entry.Title), At: at, UserTurns: entry.UserTurns, Source: "manual",
+	}, autoTitleShift)
+	out.History = appendTitleStep(history, autoTitleStep{Title: step, At: at, UserTurns: entry.UserTurns})
+	out.Subtitle, out.SubtitleAt = step, at
 	return out
 }
