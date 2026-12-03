@@ -19,6 +19,8 @@ guard_sandbox_paths() {
 }
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# date +%s%3N fixtures on macOS
+. "$repo_root/scripts/runtime/posix-compat-lib.sh"
 hook="$repo_root/scripts/claude-hooks/emit-agent-status.sh"
 lib="$repo_root/scripts/runtime/attention-state-lib.sh"
 

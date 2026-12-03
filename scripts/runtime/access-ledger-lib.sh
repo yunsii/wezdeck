@@ -26,6 +26,8 @@
 
 # shellcheck disable=SC2034
 
+# flock / date fallbacks on macOS; top level so $(…) callers inherit PATH
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/posix-compat-lib.sh"
 ACCESS_LEDGER_RECENT_CAP="${ACCESS_LEDGER_RECENT_CAP:-8}"
 ACCESS_LEDGER_VERSION=1
 

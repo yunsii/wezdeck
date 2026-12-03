@@ -455,6 +455,14 @@ func TestWorktreeProcessInUseFailsClosed(t *testing.T) {
 	if !worktreeProcessInUse(tree) {
 		t.Fatal("process under the tree must count as in use")
 	}
+	link := filepath.Join(t.TempDir(), "link")
+	if err := os.Symlink(tree, link); err != nil {
+		t.Fatal(err)
+	}
+	processCwds = func() ([]string, error) { return []string{tree + "/sub"}, nil }
+	if !worktreeProcessInUse(link) {
+		t.Fatal("a symlinked tree path must match the resolved cwd")
+	}
 }
 
 func TestDeleteArchivedSessionPreservesReusedPane(t *testing.T) {

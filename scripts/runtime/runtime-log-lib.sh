@@ -5,6 +5,8 @@
 # bash invocation contexts (interactive `source`, `bash -c`, etc.) and
 # can wrongly resolve to "environment" — see commit message rationale.
 __RUNTIME_LOG_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# flock / date fallbacks on macOS; top level so $(…) callers inherit PATH
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/posix-compat-lib.sh"
 
 runtime_log_init() {
   if [[ -n "${__WEZTERM_RUNTIME_LOG_INITIALIZED:-}" ]]; then

@@ -616,9 +616,16 @@ func worktreeProcessInUse(tree string) bool {
 	if err != nil {
 		return true
 	}
+	// lsof reports resolved paths (/tmp is /private/tmp on macOS)
+	trees := []string{tree}
+	if real, err := filepath.EvalSymlinks(tree); err == nil && real != tree {
+		trees = append(trees, real)
+	}
 	for _, cwd := range cwds {
-		if cwd == tree || strings.HasPrefix(cwd, tree+"/") {
-			return true
+		for _, t := range trees {
+			if cwd == t || strings.HasPrefix(cwd, t+"/") {
+				return true
+			}
 		}
 	}
 	return false

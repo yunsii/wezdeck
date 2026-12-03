@@ -26,6 +26,8 @@ AGENT_RUN_EXIT_TIMEOUT=124
 : "${AGENT_RUN_AUDIT_ROTATE_BYTES:=5242880}"
 : "${AGENT_RUN_AUDIT_ROTATE_COUNT:=5}"
 
+# flock / date fallbacks on macOS; top level so $(…) callers inherit PATH
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/posix-compat-lib.sh"
 __AGENT_RUN_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 agent_run_init_paths() {

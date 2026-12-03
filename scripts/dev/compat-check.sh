@@ -10,6 +10,9 @@
 #   shell    bash -n on every runtime / dev script
 #   units    the core tests/hook-units suites in CORE_UNITS
 #            (WEZDECK_COMPAT_UNITS overrides the list, "all" runs every suite)
+#   bsd      the core units again under scripts/dev/bsd-userland-sandbox.sh
+#            (no flock / setsid / sha*sum, BSD-style date): exercises the
+#            macOS fallbacks on every Linux run (Linux only)
 #   launchd  plutil -lint on the generated LaunchAgents (macOS only)
 #
 # Scope: core = what a Linux or macOS host needs to run sessions, attention,
@@ -133,6 +136,21 @@ section_units() {
   (( ${#bad[@]} == 0 )) && record units ok || record units "FAIL (${#bad[@]}: ${bad[*]})"
 }
 
+section_bsd() {
+  local sandbox
+  if [[ "$os" == Darwin ]]; then
+    record bsd "skip (real BSD userland already)"
+    return
+  fi
+  sandbox="$(bash "$repo_root/scripts/dev/bsd-userland-sandbox.sh")" || { record bsd "FAIL (sandbox)"; return; }
+  echo "== hook units under the BSD-userland sandbox"
+  if PATH="$sandbox" bash "$0" units | sed -n '/^  \(ok\|FAIL\)/p; /^       |/p'; then
+    record bsd ok
+  else
+    record bsd FAIL
+  fi
+}
+
 section_launchd() {
   local svc tmp bad=()
   if [[ "$os" != Darwin ]]; then
@@ -148,11 +166,24 @@ section_launchd() {
   (( ${#bad[@]} == 0 )) && record launchd ok || record launchd "FAIL (${bad[*]})"
 }
 
+# what the shell layer will actually see on this host; printed first so a
+# failing suite can be read against it
+probe_env() {
+  echo "== environment"
+  echo "  bash:  $(command -v bash) $(bash -c 'echo $BASH_VERSION')"
+  echo "  jq:    $(command -v jq) $(jq --version 2>&1)"
+  echo "  date:  $(command -v date) +%N -> '$(command date +%N 2>&1)' +%s%3N -> '$(command date +%s%3N 2>&1)'"
+  echo "  gdate: $(command -v gdate || echo none)  flock: $(command -v flock || echo none)  setsid: $(command -v setsid || echo none)"
+  echo "  perl:  $(command -v perl || echo none)  TMPDIR=${TMPDIR:-}"
+  echo "  attention_state_now_ms (compat lib): '$(bash -c ". '$repo_root/scripts/runtime/attention-state-lib.sh' 2>&1; type -t date; attention_state_now_ms" 2>&1 | tr '\n' ' ')'"
+}
+
 sections=("$@")
-(( ${#sections[@]} )) || sections=(go cross shell units launchd)
+probe_env
+(( ${#sections[@]} )) || sections=(go cross shell units bsd launchd)
 for s in "${sections[@]}"; do
   case "$s" in
-    go|cross|shell|units|launchd) "section_$s" ;;
+    go|cross|shell|units|bsd|launchd) "section_$s" ;;
     *) echo "unknown section: $s" >&2; exit 2 ;;
   esac
 done
