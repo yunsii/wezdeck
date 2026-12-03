@@ -15,7 +15,7 @@ for path in \
     printf 'lifecycle owner did not trigger gate: %s\n' "$path" >&2; exit 1;
   }
 done
-for path in docs/workspaces.md web/src/features/me-host.tsx native/wezdeck-host/scheduled_tasks.go; do
+for path in docs/workspaces.md web/src/features/me-host.tsx native/wezdeck-host/internal/habit/scheduled_tasks.go; do
   if printf '%s\n' "$path" | lifecycle_paths_changed; then
     printf 'unrelated path triggered lifecycle gate: %s\n' "$path" >&2; exit 1
   fi

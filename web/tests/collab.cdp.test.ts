@@ -6,7 +6,7 @@
 // covers: web/src/features/ticket-info.tsx web/src/features/ticket-runs.tsx
 // covers: web/src/features/ticket-search.tsx
 // covers: web/src/features/ticket-thread-view.tsx
-// covers: web/src/features/ticket-reply.tsx native/wezdeck-host/collab.go
+// covers: web/src/features/ticket-reply.tsx native/wezdeck-host/internal/collab/collab.go
 // covers: skills/agent-collab/lib/reference.py
 // covers: web/src/features/ticket-origin.ts
 // covers: web/src/features/ticket-keys.tsx web/src/features/copy-reference.tsx

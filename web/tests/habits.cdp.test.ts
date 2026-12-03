@@ -1,7 +1,7 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/me-habits.tsx web/src/features/host-schedule.tsx web/src/features/host-scheduled-tasks.tsx
-// covers: native/wezdeck-host/habit_report.go native/wezdeck-host/habit_schedule.go
-// covers: native/wezdeck-host/scheduled_tasks.go
+// covers: native/wezdeck-host/internal/habit/report.go native/wezdeck-host/internal/habit/schedule.go
+// covers: native/wezdeck-host/internal/habit/scheduled_tasks.go
 import { execFileSync } from 'node:child_process'
 import {
   existsSync,
