@@ -346,8 +346,8 @@ function TicketRow({
             onPointerEnter={warm}
             onPointerDown={warm}
             onFocus={warm}
+            data-selected={active ? '' : undefined}
             className={cn(
-              active && 'row-selected',
               'list-row grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2.5 gap-y-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-inset',
               nested ? 'py-2 pr-3 pl-3' : 'px-3 py-2.5',
             )}

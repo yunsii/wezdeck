@@ -66,7 +66,7 @@ async function frames(page: Page, title: string, act: () => Promise<void>) {
         sticky: document.querySelector('[data-testid=sticky-prompt]') ? 1 : 0,
         vt: w.vt,
         rowShadow: getComputedStyle(
-          document.querySelector('.vt-split-list .row-selected') ??
+          document.querySelector('.vt-split-list [data-selected]') ??
             document.body,
         ).boxShadow,
       })

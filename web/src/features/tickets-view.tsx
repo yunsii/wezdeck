@@ -356,8 +356,8 @@ export function TicketsView({
             <>
               {top}
               {list.isError ? freshness : null}
+              {searchInTop ? null : searchBox}
               {keys}
-              {searchBox}
             </>
           }
         >

@@ -1241,7 +1241,6 @@ msgstr "Clear input"
 #: src/components/deck/list-header.tsx:109
 #: src/features/console-diagnostics.tsx:143
 #: src/features/repo-links.tsx:306
-#: src/features/ticket-search.tsx:42
 msgid "Clear search"
 msgstr "Clear search"
 
@@ -2412,10 +2411,10 @@ msgid "Filter by tag"
 msgstr "Filter by tag"
 
 #: src/features/ticket-search.tsx:33
-msgid "Filter by title, repo or id"
-msgstr "Filter by title, repo or id"
+#~ msgid "Filter by title, repo or id"
+#~ msgstr "Filter by title, repo or id"
 
-#: src/features/ticket-search.tsx:34
+#: src/features/ticket-search.tsx:23
 msgid "Filter tickets"
 msgstr "Filter tickets"
 
@@ -3500,12 +3499,12 @@ msgid "New shell window"
 msgstr "New shell window"
 
 #: src/features/console-keys.tsx:109
-#: src/features/ticket-new.tsx:64
+#: src/features/ticket-new.tsx:51
 #: src/features/ticket-quick-form.tsx:386
 msgid "New ticket"
 msgstr "New ticket"
 
-#: src/features/ticket-new.tsx:57
+#: src/features/ticket-new.tsx:55
 msgid "New ticket (n)"
 msgstr "New ticket (n)"
 
@@ -5114,8 +5113,8 @@ msgstr "Running substate"
 msgid "Runs"
 msgstr "Runs"
 
-#: src/features/collab-top-bar.tsx:83
-#: src/features/collab-top-bar.tsx:84
+#: src/features/collab-top-bar.tsx:38
+#: src/features/collab-top-bar.tsx:42
 msgid "Runs and cost"
 msgstr "Runs and cost"
 
@@ -5123,10 +5122,9 @@ msgstr "Runs and cost"
 msgid "Runs in the host relay using a local agent CLI to keep active session titles aligned with your latest task. Manual /rename titles are never overwritten."
 msgstr "Runs in the host relay using a local agent CLI to keep active session titles aligned with your latest task. Manual /rename titles are never overwritten."
 
-#: src/features/collab-top-bar.tsx:45
-#: src/features/collab-top-bar.tsx:46
-#: src/features/collab-top-bar.tsx:66
-#: src/features/collab-top-bar.tsx:103
+#: src/features/collab-top-bar.tsx:38
+#: src/features/collab-top-bar.tsx:41
+#: src/features/collab-top-bar.tsx:63
 msgid "Runs, cache hit and cost"
 msgstr "Runs, cache hit and cost"
 
@@ -5305,6 +5303,10 @@ msgstr "Search sessions"
 #: src/features/session-skills.tsx:298
 msgid "Search skills"
 msgstr "Search skills"
+
+#: src/features/ticket-search.tsx:22
+msgid "Search tickets"
+msgstr "Search tickets"
 
 #: src/features/session-worktree-manager.tsx:373
 #: src/features/session-worktree-manager.tsx:374
@@ -6343,10 +6345,9 @@ msgstr "Ticket {ticketId} created"
 msgid "Ticket {ticketId} created (AI structuring in background)"
 msgstr "Ticket {ticketId} created (AI structuring in background)"
 
-#: src/features/collab-top-bar.tsx:55
-#: src/features/collab-top-bar.tsx:56
-#: src/features/collab-top-bar.tsx:93
-#: src/features/collab-top-bar.tsx:94
+#: src/features/collab-top-bar.tsx:53
+#: src/features/collab-top-bar.tsx:54
+#: src/features/collab-top-bar.tsx:54
 #: src/features/console-activity.tsx:226
 #: src/features/console-shell.tsx:111
 msgid "Ticket activity"
@@ -6403,7 +6404,7 @@ msgstr "Ticket waiting on you"
 msgid "Tickets"
 msgstr "Tickets"
 
-#: src/features/collab-top-bar.tsx:36
+#: src/features/collab-top-bar.tsx:34
 #: src/features/tickets-view.tsx:393
 msgctxt "nav"
 msgid "Tickets"

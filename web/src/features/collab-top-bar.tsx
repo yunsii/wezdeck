@@ -1,12 +1,12 @@
-// Top of 工单: on a wide screen, title + 24 h metrics summary button + new
-// ticket in the split column head; on a phone, compact icon buttons (metrics
-// sheet, ticket activity link, new ticket) sharing row 1 with the search box.
+// Top of 工单 (docs/web-ux.md §2): title (wide), the search, ghost icons
+// (24 h metrics sheet, ticket activity) and the solid 新工单, one row on
+// every width like 会话's.
 import { useLingui } from '@lingui/react/macro'
 import { Link } from '@tanstack/react-router'
 import { ChartColumn, ListTree } from 'lucide-react'
 import { useState } from 'react'
 
-import { Button } from '#/components/ui/button'
+import { HeaderIconButton } from '#/components/deck/list-header'
 import { Sheet } from '#/components/ui/sheet'
 import { useLocale } from '#/lib/locale-context'
 import { useIsWide } from '#/lib/use-media'
@@ -18,7 +18,7 @@ export function CollabTopBar({
   search,
 }: {
   band: React.ReactNode
-  /** phone: always-visible search box placed on the same compact top row */
+  /** the search field, on the title row (docs/web-ux.md §2) */
   search?: React.ReactNode
 }) {
   const { t } = useLingui()
@@ -26,73 +26,33 @@ export function CollabTopBar({
   const [open, setOpen] = useState(false)
   const wide = useIsWide()
   const summary = useMetricsSummary()
-  if (wide)
-    // the split column's head: compact title + icon actions matching the phone
-    // row (24h summary sits in the metrics icon's tooltip; clicking opens the
-    // full sheet), keeping the 300–360 px column uncramped
-    return (
-      <div className="flex min-w-0 items-center justify-between gap-2">
-        <h1 className="truncate text-body font-semibold">
-          {t({ message: 'Tickets', context: 'nav' })}
-        </h1>
-        <div className="flex shrink-0 items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            type="button"
-            aria-haspopup="dialog"
-            onClick={() => setOpen(true)}
-            title={`${t`Runs, cache hit and cost`} · ${summary}`}
-            aria-label={t`Runs, cache hit and cost`}
-            data-testid="collab-metrics-button"
-            className="size-9 shrink-0 rounded-card text-brand-muted"
-          >
-            <ChartColumn size={18} aria-hidden />
-          </Button>
-          <Link
-            to="/{-$locale}/console/activity"
-            params={{ locale: locale === 'en' ? undefined : locale }}
-            aria-label={t`Ticket activity`}
-            title={`${t`Ticket activity`} (g a)`}
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-card text-brand-muted outline-none transition-colors hover:bg-brand-soft hover:text-brand-text focus-visible:ring-2 focus-visible:ring-brand-running"
-          >
-            <ListTree size={18} aria-hidden />
-          </Link>
-          <NewTicketButton />
-        </div>
-        <Sheet
-          open={open}
-          onOpenChange={setOpen}
-          title={t`Runs, cache hit and cost`}
-          className="md:max-w-5xl"
-        >
-          <div className="px-3 pb-3">{band}</div>
-        </Sheet>
-      </div>
-    )
-  // phone: compact single row matching 会话 (search + metrics icon + activity
-  // icon + new ticket), sized to fit 320 px with zero horizontal overflow
+  // one row on every width, as 会话: title (wide), search, ghost icons, the
+  // solid 新工单; the 24 h summary sits in the metrics icon's tooltip
   return (
     <div className="flex min-w-0 items-center gap-1.5">
+      <h1 className="mr-1 hidden shrink-0 text-body font-semibold md:block">
+        {t({ message: 'Tickets', context: 'nav' })}
+      </h1>
       {search}
-      <Button
-        variant="ghost"
-        size="icon"
-        type="button"
+      <HeaderIconButton
+        label={wide ? t`Runs, cache hit and cost` : t`Runs and cost`}
+        title={
+          wide
+            ? `${t`Runs, cache hit and cost`} · ${summary}`
+            : t`Runs and cost`
+        }
         aria-haspopup="dialog"
-        aria-label={t`Runs and cost`}
-        title={t`Runs and cost`}
         onClick={() => setOpen(true)}
-        className="size-9 shrink-0 rounded-card text-brand-muted"
+        data-testid="collab-metrics-button"
       >
         <ChartColumn size={18} aria-hidden />
-      </Button>
+      </HeaderIconButton>
       <Link
         to="/{-$locale}/console/activity"
         params={{ locale: locale === 'en' ? undefined : locale }}
         aria-label={t`Ticket activity`}
-        title={t`Ticket activity`}
-        className="inline-flex size-9 shrink-0 items-center justify-center rounded-card text-brand-muted outline-none hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-brand-running"
+        title={wide ? `${t`Ticket activity`} (g a)` : t`Ticket activity`}
+        className="inline-flex size-9 shrink-0 items-center justify-center rounded-control text-brand-muted outline-none transition-colors hover:bg-brand-soft hover:text-brand-text focus-visible:ring-2 focus-visible:ring-brand-running"
       >
         <ListTree size={18} aria-hidden />
       </Link>
@@ -101,6 +61,7 @@ export function CollabTopBar({
         open={open}
         onOpenChange={setOpen}
         title={t`Runs, cache hit and cost`}
+        className="md:max-w-5xl"
       >
         <div className="px-3 pb-3">{band}</div>
       </Sheet>

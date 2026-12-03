@@ -4,10 +4,9 @@
 // the created ticket.
 import { useLingui } from '@lingui/react/macro'
 import { useNavigate } from '@tanstack/react-router'
-import { Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
-import { Button } from '#/components/ui/button'
+import { PrimaryAction } from '#/components/deck/list-header'
 import { useLocale } from '#/lib/locale-context'
 import { cn } from '#/lib/utils'
 import { jumpPending } from './console-jump-keys'
@@ -48,21 +47,14 @@ export function NewTicketButton() {
   }, [canCreate])
   return (
     <>
-      <Button
-        variant="entry"
-        type="button"
+      <PrimaryAction
+        label={t`New ticket`}
         disabled={!canCreate}
         onClick={show}
         data-testid="new-ticket"
         title={t`New ticket (n)`}
-        className={cn(
-          'inline-flex size-9 shrink-0 items-center justify-center gap-1.5 px-0 text-body md:w-auto md:px-3',
-          !canCreate && 'invisible',
-        )}
-      >
-        <Plus size={18} aria-hidden />
-        <span className="sr-only md:not-sr-only">{t`New ticket`}</span>
-      </Button>
+        className={cn(!canCreate && 'invisible')}
+      />
       {canCreate && round > 0 ? (
         <QuickTicketSheet
           key={round}

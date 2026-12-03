@@ -1238,7 +1238,6 @@ msgstr "清空输入"
 #: src/components/deck/list-header.tsx:109
 #: src/features/console-diagnostics.tsx:143
 #: src/features/repo-links.tsx:306
-#: src/features/ticket-search.tsx:42
 msgid "Clear search"
 msgstr "清除搜索"
 
@@ -2409,10 +2408,10 @@ msgid "Filter by tag"
 msgstr "按标签筛选"
 
 #: src/features/ticket-search.tsx:33
-msgid "Filter by title, repo or id"
-msgstr "按标题、仓库或编号筛选"
+#~ msgid "Filter by title, repo or id"
+#~ msgstr "按标题、仓库或编号筛选"
 
-#: src/features/ticket-search.tsx:34
+#: src/features/ticket-search.tsx:23
 msgid "Filter tickets"
 msgstr "筛选工单"
 
@@ -3497,12 +3496,12 @@ msgid "New shell window"
 msgstr "新建 shell 窗口"
 
 #: src/features/console-keys.tsx:109
-#: src/features/ticket-new.tsx:64
+#: src/features/ticket-new.tsx:51
 #: src/features/ticket-quick-form.tsx:386
 msgid "New ticket"
 msgstr "新工单"
 
-#: src/features/ticket-new.tsx:57
+#: src/features/ticket-new.tsx:55
 msgid "New ticket (n)"
 msgstr "新工单（n）"
 
@@ -5111,8 +5110,8 @@ msgstr "运行子状态"
 msgid "Runs"
 msgstr "运行次数"
 
-#: src/features/collab-top-bar.tsx:83
-#: src/features/collab-top-bar.tsx:84
+#: src/features/collab-top-bar.tsx:38
+#: src/features/collab-top-bar.tsx:42
 msgid "Runs and cost"
 msgstr "运行与花费"
 
@@ -5120,10 +5119,9 @@ msgstr "运行与花费"
 msgid "Runs in the host relay using a local agent CLI to keep active session titles aligned with your latest task. Manual /rename titles are never overwritten."
 msgstr "在主机 relay 中定时调用本地智能体 CLI，让活跃会话标题始终贴合当前任务；手动 /rename 的标题不会被覆盖。"
 
-#: src/features/collab-top-bar.tsx:45
-#: src/features/collab-top-bar.tsx:46
-#: src/features/collab-top-bar.tsx:66
-#: src/features/collab-top-bar.tsx:103
+#: src/features/collab-top-bar.tsx:38
+#: src/features/collab-top-bar.tsx:41
+#: src/features/collab-top-bar.tsx:63
 msgid "Runs, cache hit and cost"
 msgstr "运行、缓存命中与花费"
 
@@ -5302,6 +5300,10 @@ msgstr "搜索会话"
 #: src/features/session-skills.tsx:298
 msgid "Search skills"
 msgstr "搜索能力"
+
+#: src/features/ticket-search.tsx:22
+msgid "Search tickets"
+msgstr "搜索工单"
 
 #: src/features/session-worktree-manager.tsx:373
 #: src/features/session-worktree-manager.tsx:374
@@ -6340,10 +6342,9 @@ msgstr "已创建工单 {ticketId}"
 msgid "Ticket {ticketId} created (AI structuring in background)"
 msgstr "已创建工单 {ticketId}（AI 正在后台整理）"
 
-#: src/features/collab-top-bar.tsx:55
-#: src/features/collab-top-bar.tsx:56
-#: src/features/collab-top-bar.tsx:93
-#: src/features/collab-top-bar.tsx:94
+#: src/features/collab-top-bar.tsx:53
+#: src/features/collab-top-bar.tsx:54
+#: src/features/collab-top-bar.tsx:54
 #: src/features/console-activity.tsx:226
 #: src/features/console-shell.tsx:111
 msgid "Ticket activity"
@@ -6400,7 +6401,7 @@ msgstr "工单等你回复"
 msgid "Tickets"
 msgstr "工单"
 
-#: src/features/collab-top-bar.tsx:36
+#: src/features/collab-top-bar.tsx:34
 #: src/features/tickets-view.tsx:393
 msgctxt "nav"
 msgid "Tickets"
