@@ -7,6 +7,7 @@
 // /sessions/$id. Order is fixed (session-chats buildChatGroups): repos and
 // workstations by name, so the status strip's cycle walks a list that holds.
 import { useLingui } from '@lingui/react/macro'
+import { AnimatePresence, m } from 'motion/react'
 import { Link } from '@tanstack/react-router'
 import { PanelsTopLeft, Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -69,7 +70,7 @@ import { readDraft, sessionDraftKey, useDraftRevision } from '#/lib/use-draft'
 import { openTerminalWindows } from './terminal-windows'
 import { SessionTagsProvider } from './session-tags-editor'
 import { SessionTagFilter, useSessionTagFilter } from './session-tag-filter'
-import { SessionSelection } from './session-row-motion'
+import { ROW_PRESENCE, SessionSelection } from './session-row-motion'
 
 function useRowsDuringPendingHandoff(
   rows: Array<SessionCard>,
@@ -191,74 +192,112 @@ function CreatingSessionsList({
   const { locale } = useLocale()
   const localeParam = locale === 'en' ? undefined : locale
   const stageText = useStageText()
-  if (jobs.length === 0) return null
   return (
-    <section
-      data-testid="creating-sessions"
-      aria-label={t`Creating sessions`}
-      className="border-b border-brand-edge bg-brand-surface"
-    >
-      <ul className="chat-list">
-        {jobs.map((job) => {
-          const virtualId = jobSessionId(job.job)
-          const active = selected === virtualId
-          const tone =
-            job.stage === 'failed'
-              ? 'error'
-              : job.stage === 'waiting_trust'
-                ? 'waiting'
-                : 'running'
-          const title =
-            job.group_name ||
-            job.repo_label ||
-            job.repo?.split('/').pop() ||
-            t`New session`
-          const status = stageText({
-            stage: job.stage,
-            branch: job.branch,
-            error: job.error,
-            mode: job.mode,
-          })
-          return (
-            <li key={job.job} data-creating-job={job.job}>
-              <Link
-                to="/{-$locale}/console/sessions/$id"
-                params={{ locale: localeParam, id: virtualId }}
-                replace={replace}
-                aria-current={active ? 'page' : undefined}
-                className={cn(
-                  'list-row flex h-18 items-center gap-3 px-3 py-0.5',
-                  active && 'row-selected',
-                )}
-              >
-                <SessionSelection active={active} />
-                <AgentAvatar
-                  profile={job.agent_profile}
-                  size={48}
-                  tone={tone}
-                />
-                <span className="grid min-w-0 flex-1 gap-0.5">
-                  <span className="flex items-baseline justify-between gap-2">
-                    <span className="truncate text-body font-semibold text-brand-text">
-                      {title} · {agentLabel('', job.agent_profile)}
-                    </span>
-                    {job.created_at ? (
-                      <span className="shrink-0 text-meta text-brand-label tabular-nums">
-                        {timeOf(job.created_at)}
+    <AnimatePresence initial={false}>
+      {jobs.length ? (
+        <m.section
+          key="creating"
+          {...ROW_PRESENCE}
+          data-testid="creating-sessions"
+          aria-label={t`Creating sessions`}
+          className="border-b border-brand-edge bg-brand-surface"
+        >
+          <ul className="chat-list">
+            <AnimatePresence initial={false}>
+              {jobs.map((job) => {
+                const virtualId = jobSessionId(job.job)
+                const active = selected === virtualId
+                const tone =
+                  job.stage === 'failed'
+                    ? 'error'
+                    : job.stage === 'waiting_trust'
+                      ? 'waiting'
+                      : 'running'
+                const title =
+                  job.group_name ||
+                  job.repo_label ||
+                  job.repo?.split('/').pop() ||
+                  t`New session`
+                const status = stageText({
+                  stage: job.stage,
+                  branch: job.branch,
+                  error: job.error,
+                  mode: job.mode,
+                })
+                return (
+                  <m.li
+                    key={job.job}
+                    {...ROW_PRESENCE}
+                    data-creating-job={job.job}
+                  >
+                    <Link
+                      to="/{-$locale}/console/sessions/$id"
+                      params={{ locale: localeParam, id: virtualId }}
+                      replace={replace}
+                      aria-current={active ? 'page' : undefined}
+                      className={cn(
+                        'list-row flex h-18 items-center gap-3 px-3 py-0.5',
+                        active && 'row-selected',
+                      )}
+                    >
+                      <SessionSelection active={active} />
+                      <AgentAvatar
+                        profile={job.agent_profile}
+                        size={48}
+                        tone={tone}
+                      />
+                      <span className="grid min-w-0 flex-1 gap-0.5">
+                        <span className="flex items-baseline justify-between gap-2">
+                          <span className="truncate text-body font-semibold text-brand-text">
+                            {title} · {agentLabel('', job.agent_profile)}
+                          </span>
+                          {job.created_at ? (
+                            <span className="shrink-0 text-meta text-brand-label tabular-nums">
+                              {timeOf(job.created_at)}
+                            </span>
+                          ) : null}
+                        </span>
+                        <span className="truncate text-caption leading-5 text-brand-muted">
+                          {job.prompt ? `${status} · ${job.prompt}` : status}
+                        </span>
                       </span>
-                    ) : null}
-                  </span>
-                  <span className="truncate text-caption leading-5 text-brand-muted">
-                    {job.prompt ? `${status} · ${job.prompt}` : status}
-                  </span>
-                </span>
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
-    </section>
+                    </Link>
+                  </m.li>
+                )
+              })}
+            </AnimatePresence>
+          </ul>
+        </m.section>
+      ) : null}
+    </AnimatePresence>
   )
+}
+
+/** the phone list's sticky head height, as --session-list-head on the list */
+function useListHeadHeight(
+  split: boolean,
+  listRoot: React.RefObject<HTMLDivElement | null>,
+  listHeadRow: React.RefObject<HTMLDivElement | null>,
+) {
+  useEffect(() => {
+    if (split) return
+    const root = listRoot.current
+    const bar = listHeadRow.current?.parentElement
+    if (!root || !bar || typeof ResizeObserver === 'undefined') return
+    // the exact (fractional) height: offsetHeight rounds, and a 3.5× phone
+    // showed the rounding as a seam under the head
+    const syncHeadHeight = () => {
+      const height = bar.getBoundingClientRect().height
+      root.style.setProperty('--session-list-head', `${height}px`)
+    }
+    syncHeadHeight()
+    const observer = new ResizeObserver(syncHeadHeight)
+    observer.observe(bar)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--session-list-head')
+    }
+  }, [split])
 }
 
 export function SessionList({
@@ -298,25 +337,7 @@ export function SessionList({
   const listRoot = useRef<HTMLDivElement>(null)
   const listHeadRow = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    if (split) return
-    const root = listRoot.current
-    const bar = listHeadRow.current?.parentElement
-    if (!root || !bar || typeof ResizeObserver === 'undefined') return
-    // the exact (fractional) height: offsetHeight rounds, and a 3.5× phone
-    // showed the rounding as a seam under the head
-    const syncHeadHeight = () => {
-      const height = bar.getBoundingClientRect().height
-      root.style.setProperty('--session-list-head', `${height}px`)
-    }
-    syncHeadHeight()
-    const observer = new ResizeObserver(syncHeadHeight)
-    observer.observe(bar)
-    return () => {
-      observer.disconnect()
-      root.style.removeProperty('--session-list-head')
-    }
-  }, [split])
+  useListHeadHeight(split, listRoot, listHeadRow)
 
   const previewOf = (chat: SessionChat) =>
     chatPreview(chat.focus, previewLabels)
@@ -358,6 +379,8 @@ export function SessionList({
     ) : (
       <SessionRowMenu>
         <div
+          // a fresh list per view and tag: switching them animates no row
+          key={`${v}|${tagFilter}`}
           aria-label={t`Agent sessions`}
           className="grid grid-cols-[minmax(0,1fr)] bg-brand-surface"
           data-testid="session-chats"
@@ -369,47 +392,52 @@ export function SessionList({
             replace={replaceSession}
             timeOf={timeOf}
           />
-          {viewGroups(groups, held, v).map((repo) => (
-            <section
-              key={repo.key}
-              className="group/repo-section bg-brand-surface"
-              data-repo={repo.label}
-              data-repo-key={repo.key}
-            >
-              <RepoSectionHeader
-                {...repoHeaderOf(repo, sessions.data?.repo_capacity)}
-                onOpen={(target) => {
-                  setLinksTarget(target)
-                  setLinksOpen(true)
-                }}
-              />
-              {v === 'all' && reorderRepo === repo.key ? <ReorderBar /> : null}
-              <ul
-                className="chat-list"
-                {...reorderListProps(v === 'all' && reorderRepo === repo.key)}
+          <AnimatePresence initial={false}>
+            {viewGroups(groups, held, v).map((repo) => (
+              <m.section
+                key={repo.key}
+                {...ROW_PRESENCE}
+                className="group/repo-section bg-brand-surface"
+                data-repo={repo.label}
+                data-repo-key={repo.key}
               >
-                {repo.chats.map((chat) => (
-                  <ChatListItem
-                    key={
-                      chat.sessions.length > 1
-                        ? chat.key
-                        : `session:${chat.focus.id}`
-                    }
-                    repo={repo}
-                    chat={chat}
-                    reordering={v === 'all' && reorderRepo === repo.key}
-                    section={chat.section}
-                    dimmed={chat.handled}
-                    saved={savedOrder?.[repo.key]}
-                    selected={selected}
-                    replace={replaceSession}
-                    preview={previewOf(chat)}
-                    timeOf={timeOf}
-                  />
-                ))}
-              </ul>
-            </section>
-          ))}
+                <RepoSectionHeader
+                  {...repoHeaderOf(repo, sessions.data?.repo_capacity)}
+                  onOpen={(target) => {
+                    setLinksTarget(target)
+                    setLinksOpen(true)
+                  }}
+                />
+                {v === 'all' && reorderRepo === repo.key ? (
+                  <ReorderBar />
+                ) : null}
+                <ul
+                  className="chat-list"
+                  {...reorderListProps(v === 'all' && reorderRepo === repo.key)}
+                >
+                  <AnimatePresence initial={false}>
+                    {repo.chats.map((chat) => (
+                      <ChatListItem
+                        // the worktree (one per repo): a row that gains a second
+                        // session stays the same row instead of leaving and coming
+                        key={chat.key}
+                        repo={repo}
+                        chat={chat}
+                        reordering={v === 'all' && reorderRepo === repo.key}
+                        section={chat.section}
+                        dimmed={chat.handled}
+                        saved={savedOrder?.[repo.key]}
+                        selected={selected}
+                        replace={replaceSession}
+                        preview={previewOf(chat)}
+                        timeOf={timeOf}
+                      />
+                    ))}
+                  </AnimatePresence>
+                </ul>
+              </m.section>
+            ))}
+          </AnimatePresence>
         </div>
       </SessionRowMenu>
     )

@@ -25,6 +25,7 @@ reduced motion).
 | a page / pane                                | View Transitions (`lib/view-transition.ts`) for top-level / mobile route changes; within a wide split, switching conversations swaps directly at `opacity: 1` (no `.pane-enter` dip)        | 0 ms inside split; 120–240 ms on pushed pages       |
 | a section (会话 / 工单 / 主机 / 我的)         | The page swaps at once; only the nav's selected block slides (`ActiveIndicator`, a shared `layoutId`: `rail-active` on the wide rail, `tab-active` pill on the phone tab bar)              | short, standard (`SLIDE`)                           |
 | a category (收件箱 / 进行中 / 全部, 工单 status keys, any `Segmented`) | The selected block slides (`ActiveIndicator`: `session-view-active`; one `useId` thumb per `Segmented`); the list pages (`view-swipe.tsx`): a sideways drag on a phone moves the list with the finger and shows the view beside it, both opaque; let go past 30 % of the width (or flick) and it slides over, short of it it springs back, past either end it moves a quarter of the finger and springs back. A tap renders the new view in a transition, then slides it in (short; at once inside the wide split). One transform on the track, a CSS transition; the swap commits with `flushSync` in the frame the transform resets. The tapped view renders in a transition so the block gets its first frames (re-filtering 工单 in the tap's own render had held it ~120 ms); a long task can still make it skip a step, since layout animation runs on the main thread | block short; page follows the finger, release medium; tap short |
+| a session row / repo section comes or goes  | Its height opens from 0 / closes to 0 (`ROW_PRESENCE`, `session-row-motion.tsx`) — no opacity, no transform, so it is allowed in the wide split; `AnimatePresence initial={false}` under a list keyed by view and tag, so a view switch, tag filter or page swap animates nothing; rows keyed by worktree, so a row gaining a second session stays one row | enter medium + enter curve; leave exit + exit curve |
 
 Rules: states move one way (a list row is hover 9 % → pressed 12 % → open
 15 % of the accent, `.list-row`, never white → grey → blue); never ease
@@ -125,7 +126,8 @@ single-line height to prevent statusbar height bounces (paired with stale-on-tim
 git/worktree caching in `git_status.go` / `session_env.go`). `.list-row`
 hover/press states remain paint-only (`background-color` on the row / `::before`)
 and the selected surface (`SessionSelection`) swaps at once with the
-selection; rows carry no `layout` animation. Both were written as a shared
+selection; rows carry no `layout` (position) animation, only the height
+enter / leave above. Both were written as a shared
 `layoutId` and `m.li layout="position"` but never ran under `domAnimation`;
 once `domMax` came in (2026-12-03) the selection glide crossed the rows
 between and failed the pixel guard below, so they were made static. Unrelated

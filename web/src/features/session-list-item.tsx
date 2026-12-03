@@ -3,10 +3,13 @@
 // 收件箱 / 进行中 it carries its section, and a row handled since the view
 // was read stays dimmed (session-view-groups).
 
+import { m } from 'motion/react'
+
 import type { ChatRepoGroup, SessionChat } from './session-chats'
 import { ChatGroupRow } from './session-chat-group'
 import { ChatRow } from './session-chat-row'
 import { ReorderHandle } from './session-reorder'
+import { ROW_PRESENCE } from './session-row-motion'
 import type { QueueSection } from './session-views'
 import { cn } from '#/lib/utils'
 
@@ -36,7 +39,8 @@ export function ChatListItem({
 }) {
   const grouped = chat.sessions.length > 1
   return (
-    <li
+    <m.li
+      {...ROW_PRESENCE}
       data-worktree={chat.title}
       data-group={grouped ? '' : undefined}
       data-reorder={chat.key}
@@ -69,6 +73,6 @@ export function ChatListItem({
           timeLabel={timeOf(chat.focus.ts)}
         />
       )}
-    </li>
+    </m.li>
   )
 }
