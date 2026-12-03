@@ -228,7 +228,7 @@ In the 会话 list a running row's second line is the agent's newest step, not
 its prompt: the `sessions` reply carries `activity` (`role` assistant | tool,
 one-line `text`, `tool`, `pending`) for running, writable sessions only
 (`remote_session_activity.go`, the tail of the parsed transcript shared with
-the detail page; a command's leading `cd … &&` is dropped). Until the turn has
+the detail page; a command's leading `cd … &&` is dropped, a path under the session's worktree reads relative to it and one under home from `~`, and a short first line ending in a colon — 「结果：」 — gives way to the line after it). Until the turn has
 a step the prompt stands. The web rolls a changed step in (`session-activity-line.tsx`:
 old and new line stand in one column that moves up a line as a whole, so
 they never overlap or drift apart — two separately animated lines did, read as

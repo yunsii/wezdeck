@@ -7,6 +7,7 @@ package main
 // few seconds — and only the transcript's tail is looked at.
 
 import (
+	"os"
 	"strings"
 	"unicode/utf8"
 )
@@ -24,16 +25,40 @@ const (
 	activityMaxRunes = 160
 	// how far back to look for a step before giving up (the prompt stands)
 	activityLookback = 40
+	// a first line this short ending in a colon ("结果：") is a label: the
+	// line after it says what is happening
+	activityLabelRunes = 24
 )
 
-func latestActivity(path, agent string) *sessionActivity {
+// latestActivity: root is the session's worktree (else its cwd); a path
+// under it reads relative to it, one under the home directory from ~.
+func latestActivity(path, agent, root string) *sessionActivity {
 	t, err := loadTranscript(path, agent)
 	if err != nil {
 		return nil
 	}
 	transcriptsMu.Lock()
-	defer transcriptsMu.Unlock()
-	return activityOf(t.messages)
+	a := activityOf(t.messages)
+	transcriptsMu.Unlock()
+	if a != nil && a.Role == "tool" {
+		home, _ := os.UserHomeDir()
+		a.Text = shortenPaths(a.Text, root, home)
+	}
+	return a
+}
+
+// shortenPaths: "Edit /home/me/repo/scripts/x.sh" → "Edit scripts/x.sh" under
+// root, "~/other/y" under home — a long absolute path, cut to one line, left
+// only its common prefix visible.
+func shortenPaths(text, root, home string) string {
+	root = strings.TrimRight(root, "/")
+	if root != "" && root != home {
+		text = strings.ReplaceAll(text, root+"/", "")
+	}
+	if home = strings.TrimRight(home, "/"); home != "" {
+		text = strings.ReplaceAll(text, home+"/", "~/")
+	}
+	return text
 }
 
 // activityOf: the newest assistant sentence or tool call of the current turn;
@@ -76,10 +101,12 @@ func withoutLeadingCd(text, tool string) string {
 }
 
 // activityLine: the first line with words, without Markdown's leading marks,
-// cut to activityMaxRunes.
+// cut to activityMaxRunes. A short label line ("结果：") gives way to the
+// line after it.
 func activityLine(text string) string {
-	for _, line := range strings.Split(text, "\n") {
-		line = strings.TrimSpace(line)
+	first := ""
+	for _, raw := range strings.Split(text, "\n") {
+		line := strings.TrimSpace(raw)
 		line = strings.TrimLeft(line, "#>*-` ")
 		line = strings.ReplaceAll(line, "**", "")
 		line = strings.ReplaceAll(line, "`", "")
@@ -87,11 +114,23 @@ func activityLine(text string) string {
 		if line == "" {
 			continue
 		}
-		if utf8.RuneCountInString(line) > activityMaxRunes {
-			runes := []rune(line)
-			line = string(runes[:activityMaxRunes]) + "…"
+		if first == "" && isLabelLine(line) {
+			first = line
+			continue
 		}
+		return clipRunes(line, activityMaxRunes)
+	}
+	return clipRunes(first, activityMaxRunes)
+}
+
+func isLabelLine(line string) bool {
+	return (strings.HasSuffix(line, "：") || strings.HasSuffix(line, ":")) &&
+		utf8.RuneCountInString(line) <= activityLabelRunes
+}
+
+func clipRunes(line string, max int) string {
+	if utf8.RuneCountInString(line) <= max {
 		return line
 	}
-	return ""
+	return string([]rune(line)[:max]) + "…"
 }

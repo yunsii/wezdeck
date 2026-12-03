@@ -362,7 +362,11 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 			}
 			// the list's 进行中 row shows the agent's newest step
 			if card.Status == "running" && !readOnly {
-				card.Activity = latestActivity(path, agent)
+				root := card.Worktree
+				if root == "" {
+					root = card.Cwd
+				}
+				card.Activity = latestActivity(path, agent, root)
 			}
 		} else {
 			windowAt := int64(0)
