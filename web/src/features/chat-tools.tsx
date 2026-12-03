@@ -276,7 +276,8 @@ function ToolGroupView({
     <Disclosure
       open={open}
       onOpenChange={(next) => {
-        if (!live) setOpened(next)
+        // tapped while live: the reader wants it open, keep it once it ends
+        setOpened(live ? true : next)
       }}
       className={cn('min-w-0 px-1', fresh && 'chat-in')}
       chevron={false}

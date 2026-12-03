@@ -89,7 +89,7 @@ msgstr "共 {count} 次工具调用"
 msgid "{days} d ago"
 msgstr "{days} 天前"
 
-#: src/features/chat-tools.tsx:328
+#: src/features/chat-tools.tsx:329
 msgid "{earlier} earlier calls"
 msgstr "还有 {earlier} 个更早的调用"
 

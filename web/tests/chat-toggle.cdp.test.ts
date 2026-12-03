@@ -266,36 +266,47 @@ describe('A call opened in a live run', () => {
   })
 
   it('stays open, and in place, when the run finishes', async () => {
-    const context = await browser.newContext({
-      viewport: { width: 390, height: 844 },
-      locale: 'zh-CN',
-      hasTouch: true,
-    })
-    const state = await mockLiveRun(context)
-    const page = await context.newPage()
-    await page.goto(`${base}/zh/console/sessions/live-run`)
-    const call = page.locator('[data-role=tool] button[aria-expanded]', {
-      hasText: 'products list',
-    })
-    await call.waitFor({ timeout: 20_000 })
-    await page.waitForTimeout(800)
-    await call.click()
-    await expect.poll(() => call.getAttribute('aria-expanded')).toBe('true')
-    await page.waitForTimeout(600)
-    const top = () =>
-      call.evaluate((node) => Math.round(node.getBoundingClientRect().top))
-    const before = await top()
-    state.done = true
-    // the run is no longer live once the result is in: its lights go
-    await expect
-      .poll(() => page.locator('[data-role=tool] .led-running').count(), {
-        timeout: 10_000,
+    // a tap on one call inside, or on the run's own header line
+    for (const tap of ['call', 'run'] as const) {
+      const context = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        locale: 'zh-CN',
+        hasTouch: true,
       })
-      .toBe(0)
-    await page.waitForTimeout(800)
-    expect(await call.count(), 'the opened call is still there').toBe(1)
-    expect(await call.getAttribute('aria-expanded')).toBe('true')
-    expect(Math.abs((await top()) - before), 'the row stays').toBeLessThan(4)
-    await context.close()
-  }, 60_000)
+      const state = await mockLiveRun(context)
+      const page = await context.newPage()
+      await page.goto(`${base}/zh/console/sessions/live-run`)
+      const run = page.locator('[data-role=tool] button[aria-expanded]').first()
+      const call = page.locator('[data-role=tool] button[aria-expanded]', {
+        hasText: 'products list',
+      })
+      const target = tap === 'call' ? call : run
+      await call.waitFor({ timeout: 20_000 })
+      await page.waitForTimeout(800)
+      await target.click()
+      await expect.poll(() => target.getAttribute('aria-expanded')).toBe('true')
+      await page.waitForTimeout(600)
+      const top = () =>
+        target.evaluate((node) => Math.round(node.getBoundingClientRect().top))
+      const before = await top()
+      state.done = true
+      // the run is no longer live once the result is in: its lights go
+      await expect
+        .poll(() => page.locator('[data-role=tool] .led-running').count(), {
+          timeout: 10_000,
+        })
+        .toBe(0)
+      await page.waitForTimeout(800)
+      expect(await run.getAttribute('aria-expanded'), `${tap}: run open`).toBe(
+        'true',
+      )
+      expect(await target.count(), `${tap}: still there`).toBe(1)
+      expect(await target.getAttribute('aria-expanded')).toBe('true')
+      expect(
+        Math.abs((await top()) - before),
+        `${tap}: the row stays`,
+      ).toBeLessThan(4)
+      await context.close()
+    }
+  }, 90_000)
 })
