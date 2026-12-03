@@ -73,9 +73,9 @@ function AgentProfileRow({
         aria-current={selected ? 'true' : undefined}
         data-agent-profile={profile.id}
         onClick={onSelect}
+        data-selected={selected ? '' : undefined}
         className={cn(
           'list-row grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 px-3 py-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-inset',
-          selected && 'row-selected',
           profile.disabled && !selected && 'opacity-75',
         )}
       >

@@ -9,7 +9,6 @@ import { StickyBar } from '#/components/deck/sticky-bar'
 import { useGoBack } from '#/lib/go-back'
 import { useLocale } from '#/lib/locale-context'
 import { useIsWide, useIsWidePhoneFirst } from '#/lib/use-media'
-import { cn } from '#/lib/utils'
 import { useConsoleMode } from './console-mode'
 import { HostPage } from './host-details'
 import type { HostPageKind } from './host-details'
@@ -54,10 +53,8 @@ function HostIndex({ active }: { active?: HostSection }) {
             replace={wide}
             aria-current={active === page ? 'page' : undefined}
             data-host-page={page}
-            className={cn(
-              'list-row flex min-h-13 items-center gap-3 px-4 py-2.5 text-body outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-inset md:px-3',
-              active === page && 'row-selected',
-            )}
+            data-selected={active === page ? '' : undefined}
+            className="list-row flex min-h-13 items-center gap-3 px-4 py-2.5 text-body outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-inset md:px-3"
           >
             <Icon size={18} aria-hidden className="shrink-0 text-brand-label" />
             <span className="min-w-0 flex-1 truncate">{title}</span>

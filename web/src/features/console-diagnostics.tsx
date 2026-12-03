@@ -27,7 +27,6 @@ import { useLocale } from '#/lib/locale-context'
 import { getDiagnostics } from '#/lib/runtime-client'
 import type { DiagnosticsState } from '#/lib/runtime-contract'
 import { useIsWidePhoneFirst } from '#/lib/use-media'
-import { cn } from '#/lib/utils'
 import { useRuntimeData } from './console-data'
 import { useListKeys } from './use-list-keys'
 
@@ -271,10 +270,8 @@ function EntryList({
               data-entry={entry.id}
               aria-current={active ? 'true' : undefined}
               onClick={() => onPick(entry.id)}
-              className={cn(
-                'list-row grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-0.5 px-3 py-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-inset',
-                active && 'row-selected',
-              )}
+              data-selected={active ? '' : undefined}
+              className="list-row grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-0.5 px-3 py-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-inset"
             >
               <span className="pt-1">
                 <Led tone={toneOf(entry.level)} size={10} />

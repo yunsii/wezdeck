@@ -98,15 +98,19 @@ export function InteractionsPage() {
                     type="button"
                     data-interaction={s.id}
                     aria-current={current?.id === s.id ? 'true' : undefined}
+                    data-selected={
+                      wide && current?.id === s.id ? '' : undefined
+                    }
                     onClick={() => pick(s.id)}
                     className={cn(
                       'flex w-full min-w-0 items-center justify-between gap-2 overflow-hidden px-2.5 text-left text-body',
                       !wide
                         ? 'key-press min-h-13 text-brand-text'
-                        : cn(
-                            'list-row min-h-11 text-brand-muted',
-                            current?.id === s.id &&
-                              'row-selected font-medium text-brand-text',
+                        : // unpicked items read as items, not disabled
+                          // (docs/web-ux.md §3): only the pick is solid
+                          cn(
+                            'list-row min-h-11 text-brand-text',
+                            current?.id === s.id && 'font-medium',
                           ),
                     )}
                   >

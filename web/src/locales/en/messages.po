@@ -549,7 +549,7 @@ msgstr "Align API schema before release"
 msgid "Align the navigation rail and intro pages with the chat list."
 msgstr "Align the navigation rail and intro pages with the chat list."
 
-#: src/features/console-diagnostics.tsx:159
+#: src/features/console-diagnostics.tsx:158
 #: src/features/sent-history.tsx:225
 #: src/features/session-view-tabs.tsx:49
 msgid "All"
@@ -560,7 +560,7 @@ msgctxt "filter"
 msgid "All"
 msgstr "All"
 
-#: src/features/console-diagnostics.tsx:170
+#: src/features/console-diagnostics.tsx:169
 msgid "All categories"
 msgstr "All categories"
 
@@ -905,7 +905,7 @@ msgstr "Available on this computer only"
 
 #: src/components/ui/sheet.tsx:135
 #: src/features/console-collab.tsx:299
-#: src/features/console-host.tsx:96
+#: src/features/console-host.tsx:93
 #: src/features/console-me.tsx:425
 #: src/features/public-header.tsx:50
 #: src/features/session-worktree-manager.tsx:460
@@ -1111,8 +1111,8 @@ msgstr "Capabilities ({capabilityCount})"
 msgid "Carry a brief"
 msgstr "Carry a brief"
 
-#: src/features/console-diagnostics.tsx:168
-#: src/features/console-diagnostics.tsx:312
+#: src/features/console-diagnostics.tsx:167
+#: src/features/console-diagnostics.tsx:309
 msgid "Category"
 msgstr "Category"
 
@@ -1239,7 +1239,7 @@ msgid "Clear input"
 msgstr "Clear input"
 
 #: src/components/deck/list-header.tsx:109
-#: src/features/console-diagnostics.tsx:143
+#: src/features/console-diagnostics.tsx:142
 #: src/features/repo-links.tsx:306
 msgid "Clear search"
 msgstr "Clear search"
@@ -1574,7 +1574,7 @@ msgstr "Copied path"
 msgid "Copied reference"
 msgstr "Copied reference"
 
-#: src/features/console-diagnostics.tsx:339
+#: src/features/console-diagnostics.tsx:336
 msgid "Copied the raw line"
 msgstr "Copied the raw line"
 
@@ -1640,7 +1640,7 @@ msgstr "Copy link"
 msgid "Copy path"
 msgstr "Copy path"
 
-#: src/features/console-diagnostics.tsx:343
+#: src/features/console-diagnostics.tsx:340
 msgid "Copy raw line"
 msgstr "Copy raw line"
 
@@ -2031,8 +2031,8 @@ msgstr "Device"
 msgid "Device access"
 msgstr "Device access"
 
-#: src/features/console-diagnostics.tsx:201
-#: src/features/console-diagnostics.tsx:226
+#: src/features/console-diagnostics.tsx:200
+#: src/features/console-diagnostics.tsx:225
 #: src/features/console-me.tsx:359
 #: src/features/console-shell.tsx:116
 msgid "Diagnostics"
@@ -2256,7 +2256,7 @@ msgstr "Enter to send · Shift+Enter for newline"
 msgid "Error"
 msgstr "Error"
 
-#: src/features/console-diagnostics.tsx:161
+#: src/features/console-diagnostics.tsx:160
 msgid "Errors"
 msgstr "Errors"
 
@@ -2640,9 +2640,9 @@ msgstr "History"
 msgid "hit {hit}%"
 msgstr "hit {hit}%"
 
+#: src/features/console-host.tsx:115
 #: src/features/console-host.tsx:118
-#: src/features/console-host.tsx:121
-#: src/features/console-host.tsx:141
+#: src/features/console-host.tsx:138
 #: src/features/console-shell.tsx:106
 msgid "Host"
 msgstr "Host"
@@ -2675,8 +2675,8 @@ msgstr "Host resource status"
 msgid "Host resource warning"
 msgstr "Host resource warning"
 
-#: src/features/console-host.tsx:34
-#: src/features/console-host.tsx:84
+#: src/features/console-host.tsx:33
+#: src/features/console-host.tsx:81
 msgid "Host resources"
 msgstr "Host resources"
 
@@ -2684,8 +2684,8 @@ msgstr "Host resources"
 msgid "Host signals"
 msgstr "Host signals"
 
-#: src/features/console-host.tsx:38
-#: src/features/console-host.tsx:87
+#: src/features/console-host.tsx:37
+#: src/features/console-host.tsx:84
 msgid "Host status"
 msgstr "Host status"
 
@@ -3023,8 +3023,8 @@ msgstr "Letter keys work when the caret is not in a text box. Alt+N works from t
 #~ msgid "Letter keys work when the caret is not in a text box. Chrome may keep Ctrl+N for a new window; c does the same."
 #~ msgstr "Letter keys work when the caret is not in a text box. Chrome may keep Ctrl+N for a new window; c does the same."
 
-#: src/features/console-diagnostics.tsx:153
-#: src/features/console-diagnostics.tsx:311
+#: src/features/console-diagnostics.tsx:152
+#: src/features/console-diagnostics.tsx:308
 msgid "Level"
 msgstr "Level"
 
@@ -3121,7 +3121,7 @@ msgstr "Loading WSL tasks…"
 #: src/features/console-activity.tsx:249
 #: src/features/console-collab-run.tsx:216
 #: src/features/console-collab.tsx:224
-#: src/features/console-diagnostics.tsx:110
+#: src/features/console-diagnostics.tsx:109
 #: src/features/console-shared.tsx:86
 #: src/features/console-usage.tsx:106
 #: src/features/host-file-body.tsx:43
@@ -3157,12 +3157,12 @@ msgstr "Local changes"
 msgid "Local entry"
 msgstr "Local entry"
 
-#: src/features/console-diagnostics.tsx:235
+#: src/features/console-diagnostics.tsx:234
 msgid "Log entry"
 msgstr "Log entry"
 
-#: src/features/console-diagnostics.tsx:197
-#: src/features/console-diagnostics.tsx:263
+#: src/features/console-diagnostics.tsx:196
+#: src/features/console-diagnostics.tsx:262
 msgid "Log stream"
 msgstr "Log stream"
 
@@ -3658,7 +3658,7 @@ msgstr "No links resolved for this repository."
 msgid "No local CLI available"
 msgstr "No local CLI available"
 
-#: src/features/console-diagnostics.tsx:112
+#: src/features/console-diagnostics.tsx:111
 msgid "No matching log entries"
 msgstr "No matching log entries"
 
@@ -3965,7 +3965,7 @@ msgstr "Only lets the browser reveal its LAN address so the host can connect dir
 msgid "Only reusable worktrees can be managed here"
 msgstr "Only reusable worktrees can be managed here"
 
-#: src/features/console-diagnostics.tsx:353
+#: src/features/console-diagnostics.tsx:350
 msgid "Only this trace"
 msgstr "Only this trace"
 
@@ -4419,8 +4419,8 @@ msgstr "Queued messages"
 msgid "Quick AI capture"
 msgstr "Quick AI capture"
 
-#: src/features/console-host.tsx:35
-#: src/features/console-host.tsx:85
+#: src/features/console-host.tsx:34
+#: src/features/console-host.tsx:82
 msgid "Quick controls"
 msgstr "Quick controls"
 
@@ -5147,7 +5147,7 @@ msgstr "Runtime action failed"
 #~ msgid "Runtime API"
 #~ msgstr "Runtime API"
 
-#: src/features/console-diagnostics.tsx:113
+#: src/features/console-diagnostics.tsx:112
 msgid "Runtime diagnostics are unavailable while Runtime is offline."
 msgstr "Runtime diagnostics are unavailable while Runtime is offline."
 
@@ -5243,8 +5243,8 @@ msgstr "Schedule paused"
 msgid "Scheduled task updated"
 msgstr "Scheduled task updated"
 
-#: src/features/console-host.tsx:36
-#: src/features/console-host.tsx:86
+#: src/features/console-host.tsx:35
+#: src/features/console-host.tsx:83
 msgid "Scheduled tasks"
 msgstr "Scheduled tasks"
 
@@ -5547,7 +5547,7 @@ msgstr "Sessions"
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 
-#: src/features/console-diagnostics.tsx:224
+#: src/features/console-diagnostics.tsx:223
 #: src/features/console-me.tsx:464
 #: src/features/console-me.tsx:468
 #: src/features/console-me.tsx:492
@@ -5696,7 +5696,7 @@ msgid "Sonnet tier"
 msgstr "Sonnet tier"
 
 #: src/features/console-collab-run.tsx:173
-#: src/features/console-diagnostics.tsx:313
+#: src/features/console-diagnostics.tsx:310
 #: src/features/mermaid-block.tsx:171
 #: src/features/public-header.tsx:96
 #: src/features/ticket-pipeline.tsx:85
@@ -6430,7 +6430,7 @@ msgstr "Tickets of {targetKey}"
 msgid "Tidy up the phone interactions"
 msgstr "Tidy up the phone interactions"
 
-#: src/features/console-diagnostics.tsx:310
+#: src/features/console-diagnostics.tsx:307
 msgid "Time"
 msgstr "Time"
 
@@ -6525,12 +6525,12 @@ msgstr "Total"
 msgid "Total quota"
 msgstr "Total quota"
 
-#: src/features/console-diagnostics.tsx:314
+#: src/features/console-diagnostics.tsx:311
 msgid "Trace"
 msgstr "Trace"
 
+#: src/features/console-diagnostics.tsx:132
 #: src/features/console-diagnostics.tsx:133
-#: src/features/console-diagnostics.tsx:134
 msgid "Trace ID or text"
 msgstr "Trace ID or text"
 
@@ -6943,7 +6943,7 @@ msgctxt "resource-threshold"
 msgid "Warning"
 msgstr "Warning"
 
-#: src/features/console-diagnostics.tsx:160
+#: src/features/console-diagnostics.tsx:159
 msgid "Warnings"
 msgstr "Warnings"
 

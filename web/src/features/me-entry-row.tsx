@@ -17,7 +17,6 @@ import type { LucideIcon } from 'lucide-react'
 
 import { useLocale } from '#/lib/locale-context'
 import { useIsWide } from '#/lib/use-media'
-import { cn } from '#/lib/utils'
 import type { MePage } from './console-me'
 
 const ICONS: Record<MePage, LucideIcon> = {
@@ -56,10 +55,8 @@ export function EntryRow({
         replace={wide}
         aria-current={active ? 'page' : undefined}
         data-me={page}
-        className={cn(
-          'list-row flex min-h-13 items-center gap-3 px-4 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-inset md:px-3',
-          active && 'row-selected',
-        )}
+        data-selected={active ? '' : undefined}
+        className="list-row flex min-h-13 items-center gap-3 px-4 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-inset md:px-3"
       >
         <Icon size={18} aria-hidden className="shrink-0 text-brand-label" />
         <span className="min-w-0 flex-1 truncate text-body">{title}</span>
