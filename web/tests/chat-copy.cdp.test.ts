@@ -119,6 +119,18 @@ it('gives a one-block reply a single copy button, the bubble’s', async () => {
     })
     await hover('[data-copy-probe="lone"]')
     expect(await shown('[data-copy-probe="lone"]')).toEqual(['bubble'])
+    // centred on the one line like a user bubble's, not 4 px low (top-1)
+    const offset = await page.evaluate(() => {
+      const bubble = document.querySelector('[data-copy-probe="lone"]')
+      const icon = bubble?.querySelector(
+        ':scope > .copyable-block-action > span',
+      )
+      if (!bubble || !icon) return Number.NaN
+      const box = bubble.getBoundingClientRect()
+      const mark = icon.getBoundingClientRect()
+      return (mark.top + mark.bottom) / 2 - (box.top + box.bottom) / 2
+    })
+    expect(Math.abs(offset)).toBeLessThanOrEqual(1)
     // a reply of several blocks keeps one button per block
     await hover('[data-copy-probe="long"]')
     expect(await shown('[data-copy-probe="long"]')).toEqual(['block'])

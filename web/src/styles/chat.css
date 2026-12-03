@@ -238,6 +238,14 @@
   color: var(--brand-text);
 }
 
+/* The reply bubble's own button centres on its first line: 10 px padding +
+   half a 24 px line − half the 44 px button ≈ 0. A one-line reply reads
+   centred like a user bubble; a long one keeps the button by its opening
+   line instead of halfway down (top-1 sat it 4 px low). */
+.message-agent > .copyable-block-action {
+  top: 0;
+}
+
 .message-user .copyable-block-action {
   color: var(--message-user-text);
   top: 50%;
