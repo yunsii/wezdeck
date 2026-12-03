@@ -387,7 +387,7 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   reply writes itself in phrase-sized batches every 120 ms at reading pace —
   ~60 chars/s with no time cap (it used to squeeze any reply into 3 s, so a
   long one flashed past), ~180 chars/s while two or more messages wait behind
-  it, still jumping once 8 behind (`web/src/features/chat-stream.ts`) — each batch ending at punctuation or a space and inking in —
+  it, still jumping once 8 behind (`web/src/features/chat-stream.ts`; a Claude reply the agent is still streaming — host `streaming`, [`remote-sessions.md`](remote-sessions.md#session-rpcs) — is the next bubble already, the reveal waiting on it until its transcript line lands) — each batch ending at punctuation or a space and inking in —
   each character pale (25% of its colour) darkening over 600 ms, staggered
   left to right across the 120 ms batch interval (`useInk`, Web Animations
   started at each character's birth time; Streamdown only wraps the

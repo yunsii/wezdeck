@@ -56,10 +56,19 @@ export function useStream(
   const at = useRef(shown)
   const done = useRef(onDone)
   done.current = onDone
+  // all of the text is in; a caller that held the reveal (a reply still
+  // streaming, chat-thread.tsx) hears it once it passes onDone
+  const finished = useRef(false)
+  const held = !onDone
   useEffect(() => {
+    if (!held && finished.current) done.current?.()
+  }, [held])
+  useEffect(() => {
+    finished.current = false
     if (!active || reducedMotion() || document.hidden) {
       at.current = text.length
       setShown(text.length)
+      finished.current = true
       done.current?.()
       return
     }
@@ -76,6 +85,7 @@ export function useStream(
         setSettling(true)
         tail = setTimeout(() => {
           setSettling(false)
+          finished.current = true
           done.current?.()
         }, SETTLE_MS)
       }

@@ -2,6 +2,7 @@
 import type { GitStatus } from '#/components/deck/session-tags'
 import type { TokenRate } from '#/lib/turn-progress'
 import type { Message } from './chat-thread'
+import type { StreamingReply } from './chat-streaming-reply'
 import type { SentRecord } from './sent-history-data'
 import type { DeferredRecord } from './session-deferred'
 import type { BgTask } from './session-background'
@@ -108,6 +109,8 @@ export type Detail = StatusFields & {
   turn_started?: number
   /** ms: when the running context compaction began */
   compact_started?: number
+  /** Claude's reply streaming now, before its transcript line (host claude_stream.go) */
+  streaming?: StreamingReply
   /** output tokens of the running turn (transcript usage) */
   turn_output?: number
   /** host-side token output rate (OTel primary, transcript fallback) */

@@ -590,7 +590,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 	}
 	if !readOnly {
 		// the page reading it hears of a change at once (session_watch.go)
-		sessionWatch.touch(a.ID, path, time.Now())
+		sessionWatch.touch(a.ID, watchedFiles(path, agent), time.Now())
 	}
 	// ts: the entry's last change, so the page's seen-ack (clear with ts)
 	// clears this state only, not a newer one
@@ -724,6 +724,11 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 		}
 		start, end, span := sessionWindowLogged(a.ID, agent, t.messages, windowArgs)
 		out["messages"] = append([]chatMessage(nil), t.messages[start:end]...)
+		if agent == "claude" && !readOnly {
+			if s := claudeStreaming(path, e.Status, e.TurnStarted, t.messages, time.Now()); s != nil {
+				out["streaming"] = s
+			}
+		}
 		compactions, lastCompact := t.compactions()
 		if e.TurnStarted > 0 && (e.Status == "running" || e.Status == "waiting") {
 			out["turn_output"] = t.turnOutput(e.TurnStarted)

@@ -1,6 +1,8 @@
 // tier: scenario — runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: native/wezdeck-host/session_watch.go web/src/lib/session-push.ts
 // covers: web/src/features/session-detail-read.ts
+// covers: native/wezdeck-host/claude_stream.go web/src/features/chat-stream.ts
+// covers: web/src/features/chat-streaming-reply.ts
 import { execFileSync } from 'node:child_process'
 import {
   appendFileSync,
@@ -42,6 +44,7 @@ const transcript = join(
 let browser: Browser
 let base = ''
 let port = 0
+let pane = ''
 
 const run = (program: string, args: Array<string>, env?: NodeJS.ProcessEnv) =>
   execFileSync(program, args, { env: env ?? process.env })
@@ -62,6 +65,31 @@ const line = (role: 'user' | 'assistant', content: string) =>
         ? { role, content }
         : { role, content: [{ type: 'text', text: content }] },
   })}\n`
+
+function seed(status: 'idle' | 'running') {
+  writeFileSync(
+    join(state, 'attention.json'),
+    JSON.stringify({
+      entries: {
+        [id]: {
+          session_id: id,
+          status,
+          agent_name: 'claude',
+          tmux_socket: socket,
+          tmux_session: 'push',
+          tmux_pane: pane,
+          ts: Date.now(),
+          ...(status === 'running' ? { turn_started: Date.now() - 1000 } : {}),
+        },
+      },
+      recent: [],
+    }),
+  )
+}
+
+/** what scripts/claude-hooks/message-stream.sh keeps of one MessageDisplay batch */
+const batch = (index: number, delta: string) =>
+  `${JSON.stringify({ session_id: id, hook_event_name: 'MessageDisplay', turn_id: 't', message_id: 'm', index, final: false, delta })}\n`
 
 async function freePort() {
   const server = createServer()
@@ -102,7 +130,7 @@ describe('Session change push', () => {
     const bin = join(state, 'bin')
     mkdirSync(bin)
     symlinkSync(run('which', ['cat']), join(bin, 'claude'))
-    const pane = run('tmux', [
+    pane = run('tmux', [
       '-S',
       socket,
       'new-session',
@@ -116,23 +144,7 @@ describe('Session change push', () => {
       tree,
       join(bin, 'claude'),
     ])
-    writeFileSync(
-      join(state, 'attention.json'),
-      JSON.stringify({
-        entries: {
-          [id]: {
-            session_id: id,
-            status: 'idle',
-            agent_name: 'claude',
-            tmux_socket: socket,
-            tmux_session: 'push',
-            tmux_pane: pane,
-            ts: Date.now(),
-          },
-        },
-        recent: [],
-      }),
-    )
+    seed('idle')
     browser = await chromium.launch()
   }, 120_000)
 
@@ -200,6 +212,62 @@ describe('Session change push', () => {
       console.log('session-push delays (ms):', delays.join(' '))
       expect(Math.max(...delays)).toBeLessThan(900)
     } finally {
+      await context.close()
+    }
+  }, 90_000)
+
+  // Claude's reply streams in lines (MessageDisplay hook) long before its
+  // transcript line: the page shows them as they come, then the line lands
+  // in the same bubble — not a second copy, not typed out again.
+  it('a streaming reply shows early and becomes its transcript line', async () => {
+    const context = await browser.newContext({
+      ...devices['Pixel 7'],
+      locale: 'zh-CN',
+    })
+    const stream = join(
+      home,
+      '.local/state/wezdeck/claude-stream',
+      `${id}.jsonl`,
+    )
+    try {
+      seed('running')
+      const page = await context.newPage()
+      await approve(page)
+      await page.goto(`${base}/zh/console/sessions/${id}`)
+      const thread = page.getByTestId('session-thread-scroll')
+      await thread.getByText('好的，在做').waitFor({ timeout: 20_000 })
+      const agents = thread.locator('.message-agent')
+      const before = await agents.count()
+      await page.waitForTimeout(1000)
+      mkdirSync(dirname(stream), { recursive: true })
+      let at = Date.now()
+      writeFileSync(stream, batch(0, '流式第一行\n'))
+      // the bubble shows at once; its words then ink in at reading pace
+      await expect
+        .poll(() => agents.count(), { timeout: 5_000, interval: 20 })
+        .toBe(before + 1)
+      const first = Date.now() - at
+      await thread.getByText('流式第一行').waitFor({ timeout: 5_000 })
+      appendFileSync(stream, batch(1, '流式第二行\n'))
+      await thread.getByText('流式第二行').waitFor({ timeout: 5_000 })
+      expect(await agents.count()).toBe(before + 1)
+      await agents
+        .last()
+        .evaluate((node) => node.setAttribute('data-probe', '1'))
+      at = Date.now()
+      appendFileSync(
+        transcript,
+        line('assistant', '流式第一行\n流式第二行\n第三行收尾'),
+      )
+      await thread.getByText('第三行收尾').waitFor({ timeout: 5_000 })
+      console.log(`stream: bubble ${first} ms, landed ${Date.now() - at} ms`)
+      expect(first).toBeLessThan(600)
+      expect(await agents.count()).toBe(before + 1)
+      await expect
+        .poll(() => thread.locator('[data-probe] >> text=第三行收尾').count())
+        .toBe(1)
+    } finally {
+      seed('idle')
       await context.close()
     }
   }, 90_000)

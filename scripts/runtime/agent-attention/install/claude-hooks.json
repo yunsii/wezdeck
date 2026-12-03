@@ -88,6 +88,17 @@
           }
         ]
       }
+    ],
+    "MessageDisplay": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "__WEZDECK_REPO__/scripts/claude-hooks/message-stream.sh",
+            "timeout": 2
+          }
+        ]
+      }
     ]
   }
 }

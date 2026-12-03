@@ -16,6 +16,7 @@ import (
 	"context"
 	"encoding/json"
 	"os"
+	"slices"
 	"sync"
 	"time"
 
@@ -45,8 +46,9 @@ func markOf(path string) (fileMark, bool) {
 }
 
 type watchedSession struct {
-	path  string
-	mark  fileMark
+	// the transcript, and for Claude its reply stream (claude_stream.go)
+	paths []string
+	marks []fileMark
 	asked time.Time
 }
 
@@ -59,16 +61,16 @@ type sessionWatcher struct {
 
 var sessionWatch = &sessionWatcher{items: map[string]*watchedSession{}}
 
-// touch: a page read session `id`, whose transcript is `path` ("" when it
-// has none yet: its status is still watched through attention.json).
-func (w *sessionWatcher) touch(id, path string, now time.Time) {
+// touch: a page read session `id`, whose files are `paths` (none when it
+// has no transcript yet: its status is still watched through attention.json).
+func (w *sessionWatcher) touch(id string, paths []string, now time.Time) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	item := w.items[id]
-	if item == nil || item.path != path {
-		item = &watchedSession{path: path}
-		if path != "" {
-			item.mark, _ = markOf(path)
+	if item == nil || !slices.Equal(item.paths, paths) {
+		item = &watchedSession{paths: paths, marks: make([]fileMark, len(paths))}
+		for i, path := range paths {
+			item.marks[i], _ = markOf(path)
 		}
 		w.items[id] = item
 	}
@@ -85,11 +87,14 @@ func (w *sessionWatcher) scan(now time.Time, statusPath string) (changed []strin
 			delete(w.items, id)
 			continue
 		}
-		if item.path == "" {
-			continue
+		moved := false
+		for i, path := range item.paths {
+			if mark, ok := markOf(path); ok && mark != item.marks[i] {
+				item.marks[i] = mark
+				moved = true
+			}
 		}
-		if mark, ok := markOf(item.path); ok && mark != item.mark {
-			item.mark = mark
+		if moved {
 			changed = append(changed, id)
 		}
 	}
@@ -133,4 +138,15 @@ func (w *sessionWatcher) run(ctx context.Context, notify func(id string)) {
 func (r *relay) pushSessionChanged(id string) {
 	data, _ := json.Marshal(map[string]string{"id": id})
 	r.pushToClients(relayFrame{T: "session.changed", Data: data})
+}
+
+// watchedFiles: what changes when session reading `transcript` has news.
+func watchedFiles(transcript, agent string) []string {
+	if transcript == "" {
+		return nil
+	}
+	if agent == "claude" {
+		return []string{transcript, claudeStreamPath(transcript)}
+	}
+	return []string{transcript}
 }

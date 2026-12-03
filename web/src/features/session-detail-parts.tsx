@@ -244,6 +244,7 @@ export function SessionThreadBody({
               onBackground={toBackground(data, approved, onRun)}
               sessionId={id}
               syncing={syncing}
+              streaming={busy ? data?.streaming : undefined}
             />
           </>
         ) : data ? (

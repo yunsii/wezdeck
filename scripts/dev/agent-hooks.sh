@@ -43,6 +43,7 @@ provider_template() {
 }
 
 load_requirements() {
+  extra_hooks=()
   case "$1" in
     claude)
       # PreCompact / SessionStart compact: context compaction for the
@@ -55,6 +56,9 @@ load_requirements() {
       adapter_fragment='scripts/claude-hooks/emit-agent-status.sh'
       adapter_path="$repo_root/scripts/claude-hooks/emit-agent-status.sh"
       session_start_matcher=clear
+      # hooks of their own script: event=command (the reply's streaming
+      # lines for the web console, claude_stream.go)
+      extra_hooks=("MessageDisplay=$repo_root/scripts/claude-hooks/message-stream.sh")
       ;;
     codex)
       events=(UserPromptSubmit PermissionRequest Stop PreToolUse PostToolUse SessionStart)
@@ -157,6 +161,14 @@ check_provider() {
     elif ! json_has_command "$file" "$event" "$expected"; then
       if json_event_has_fragment "$file" "$event" "" "$adapter_fragment"; then stale+=("$event"); else missing+=("$event"); fi
     fi
+  done
+
+  local extra
+  for extra in "${extra_hooks[@]}"; do
+    event="${extra%%=*}"; expected="${extra#*=}"
+    json_has_command "$file" "$event" "$expected" || {
+      if json_event_has_fragment "$file" "$event" "" "${expected#"$repo_root"/}"; then stale+=("$event"); else missing+=("$event"); fi
+    }
   done
 
   expected="$(retired_refresh_command)"

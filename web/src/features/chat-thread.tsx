@@ -34,6 +34,8 @@ import { trace } from '#/lib/client-trace'
 import { CopyableBlock } from './chat-copy'
 import { ChatMarkdown } from './chat-markdown'
 import { useStream } from './chat-stream'
+import { useDrawnThread } from './chat-streaming-reply'
+import type { StreamingReply } from './chat-streaming-reply'
 import { SmoothGrow } from './chat-grow'
 import { catchUp, useCatchUpSignal } from './chat-catchup'
 import { estimateItemHeight } from './chat-height'
@@ -279,7 +281,9 @@ export function ChatThread({
   onTimingChange,
   sessionId = '',
   syncing = false,
+  streaming,
 }: {
+  streaming?: StreamingReply
   /** a lost / failed bubble: send it again / edit in composer / turn into ticket / drop it */
   onResend?: (item: Pending) => void
   onEdit?: (item: Pending) => void
@@ -303,21 +307,21 @@ export function ChatThread({
 } & ChatTurnStatus) {
   // Initial messages, including a stale IndexedDB cache's first refresh,
   // render still. Later messages reveal one at a time through `cursor`.
-  const end = start + messages.length
+  const { shown, end, held } = useDrawnThread(messages, start, streaming)
   const baseline = useRef<number | null>(null)
   const wasSyncing = useRef(syncing)
   const [cursor, setCursor] = useState<number | null>(null)
   baseline.current = nextBaseline(
     baseline.current,
     end,
-    messages.length,
+    shown.length,
     syncing,
     wasSyncing.current,
   )
   useLayoutEffect(() => {
     wasSyncing.current = syncing
   }, [syncing])
-  const items = useMemo(() => group(messages), [messages])
+  const items = useMemo(() => group(shown), [shown])
   // the first message not shown yet; a backlog (page was hidden, phone
   // locked) shows all but its newest reply at once (chat-catchup.ts)
   const from = cursor === null ? (baseline.current ?? end) : cursor
@@ -432,7 +436,7 @@ export function ChatThread({
         stream={stream}
         rush={queued >= 2}
         settles={settledAt.has(at)}
-        onShown={stream ? () => advance(at + 1) : undefined}
+        onShown={stream && at !== held ? () => advance(at + 1) : undefined}
       />
     )
   }
