@@ -1,0 +1,178 @@
+# Web console UX spec (2026-12-03)
+
+One interaction language for every page of the console, modelled on IM
+clients (Telegram, Discord): a rail, a list, a detail pane; lists that keep
+their place; the newest data shown at once from cache. This file owns the
+**page-level patterns** — list column header, selection, detail header,
+settings rows, counts, loading and caching. Colours, type, radii and the
+component set stay in [`web-pwa.md`](web-pwa.md#visual-language-2026-11-22-revised);
+timing, easing and what animates stay in [`web-motion.md`](web-motion.md).
+When a page needs something this file does not cover, add the pattern here
+first, then build it.
+
+## Why (audit, 2026-12-03)
+
+The rules in `web-pwa.md` (flat edges, one component set) were not applied
+the same way on every page. Found on the test stack, light and dark, phone
+and 1400 px:
+
+| Area | What differed |
+|---|---|
+| List header | 会话 drew outlined search, tag, terminal and 新会话 buttons (`border-brand-edge`, against Edges / flat); 工单 used a filled search, ghost icons and an `entry` 新工单 of another size |
+| Filters | 会话 收件箱/进行中/全部: grey pill, at the list's foot on a wide screen and on top on a phone; 工单: raised iOS thumb on top, counts inline in the label |
+| Selection | four looks: tinted pill (rail, tab bar), bar + tint (工单 rows), bar only (我的, 主机, 交互调试, unselected items greyed there), two segmented thumbs |
+| Detail header | 会话: back + avatar + title, 56 px; 工单: LED + title + subtitle + ⓘ; 工单 cards partly outlined (flow, timeline), partly flat (摘要) |
+| Cache | only `remote/*` and `runtime/collab` persist (`shouldPersist`, `lib/query-provider.tsx`); host, clients, WSL, browser, quota and habit pages start blank on every cold open |
+| Loading | about 9 features use `Skeleton` / `useDelayedLoading`; 29 places print `Loading…` |
+| Forms | One Client: status in a read-only `Field`, the switch an outline button under the list, `warp-cli`'s raw reason (`Settings Changed`) printed as is; no `Switch` control |
+
+## Decisions (2026-12-03)
+
+### 1. Columns
+
+Rail → list → detail, as Telegram Desktop. The wide split swaps its detail
+pane without a transition ([`web-motion.md`](web-motion.md#split-switches));
+only indicators move (§8).
+
+### 2. List column header — `ListHeader`
+
+Every list column (会话, 工单, 主机, 我的, 诊断, nested lists such as
+交互调试) opens with the same header, top to bottom:
+
+1. Title row (wide only; a phone shows the page title in the shell): title
+   left, actions right.
+2. Search: one `SearchField` — filled, borderless, `rounded-control`, 36 px,
+   focus shows the accent halo (Edges). Phone: the search sits on the title
+   row's line with the actions.
+3. Filter: one `Segmented` (§5), **on top under the search on every width**
+   — 会话 moves its filter up from the wide list's foot.
+
+Actions: icon buttons are `ghost`, 36 px square, no border. The list's one
+create action is `PrimaryAction`: solid accent, 36 px high, `＋ 新会话` /
+`＋ 新工单` on a wide screen, the same 36 px square `＋` on a phone. One per
+list; everything else is ghost.
+
+### 3. Selection — Telegram solid
+
+Kinds by role, not by page:
+
+| Role | Look |
+|---|---|
+| List row (the open item of a split) | **solid selection fill, whole row, `--on-row-selected` text** (Telegram) |
+| Navigation (rail, tab bar) | tinted pill behind icon + label (as now) |
+| Segmented filter | one sliding thumb (§5) |
+
+The selected row owns its colours: title and time `--on-row-selected`,
+secondary text the same at reduced opacity, status dots keep their fill with
+a 2 px ring of the row fill (Telegram's online dot), the unread badge
+inverts (light fill, selection-coloured number). The fill is
+`--row-selected` — **not** the running blue, so a running session's marks
+stay readable on it; tuned with the `theme-colors` diagnostics step, held to
+4.5:1 by `theme-contrast.unit.test.ts` like every selected surface. Hover and
+press keep the tinted `.list-row` states. A phone has no persistent
+selection (it pushes a page); the row only flashes its press state. The bar
+marker (`.row-selected::before`) and bar-only rows go.
+
+### 4. Detail header — `DetailHeader`
+
+Session, ticket, host item, 我的 item: one header, 56 px, under the shell's
+glass: back (phone) · avatar or status LED · title over a one-line subtitle
+· icon actions right (ⓘ last). Set off from the body by the page tone and
+one hairline — no frame, no extra rule, no coloured strip. Body cards are
+flat `Surface`s (Edges): the ticket flow and timeline cards lose their
+outline. The session header keeps its rule of no status chip (the thread
+shows the state).
+
+### 5. Filters and counts — `Segmented` + `CountBadge`
+
+One segmented style everywhere: the raised thumb sliding between options.
+**Counts are corner badges, not part of the label**: absolutely placed at
+the label's top-right, so a label's width is its text alone and a count
+going 9 → 10, or appearing, never shifts a label or the thumb. `CountBadge`
+is one component for the tab bar, rail, filters and list rows:
+`tabular-nums`, `99+` past 99, hidden at 0 (it takes no room, so hiding
+moves nothing). Tone by meaning: counts that ask for action (等你 /
+waiting) use the waiting fill with its `--on-*` ink; plain totals (已完结,
+全部) a neutral small badge or none.
+
+### 6. Settings and forms — `SettingRow`
+
+One row per setting, Telegram settings style: name (and a one-line hint)
+left, control right.
+
+- Two states → `Switch` (new in `components/ui`). Three or fewer choices →
+  inline `Segmented`; more → current value + › opening a `Select` or a step
+  sheet.
+- A change applies at once, optimistically, under
+  [Optimistic writes](web-motion.md#optimistic-writes): the switch moves,
+  the row shows a small spinner while the host confirms, rolls back with an
+  inline error under the row on failure.
+- What the host returns is translated before it is shown. Raw tool output
+  (`warp-cli`'s `Settings Changed`, error codes) goes to the row's technical
+  details, never as the row's status line. An unknown reason shows nothing
+  rather than raw text.
+- Read-only facts stay `Field` rows; a control never sits in a separate
+  button row under the list it belongs to. One Client becomes one
+  `SettingRow` with a `Switch`.
+
+### 7. Data: cache first, then refresh
+
+Every read shows the last answer at once and refreshes behind it
+(stale-while-revalidate), in three tiers:
+
+| Tier | What | Where |
+|---|---|---|
+| Persisted | lists and details (sessions, tickets), host snapshots (resources, clients, WSL, browser, One Client), settings, agents and quota, habit reports | IndexedDB, as `shouldPersist` does for `remote/*` today |
+| Memory | search results, job polls, suggestions | TanStack cache only |
+| None | one-shot or secret answers (pairing, tokens) | never cached |
+
+While a cached page refreshes, a thin progress line runs along the bottom
+of its header (Telegram's 更新中…); the content does not dim, blank or move.
+A refresh that fails keeps the cached content and says so in that header
+line, with the age of what is shown.
+
+### 8. Loading — skeletons with the final geometry
+
+No data and no cache: after 150 ms (`useDelayedLoading`; faster answers show
+nothing in between) a skeleton with the final layout's geometry — list rows
+at their real height with the avatar circle, header at 56 px, cards at
+their usual size. Data replaces it with a 150 ms fade (`ContentReveal`), no
+size change. `Loading…` text appears only inside a button or an inline
+action, never as a page or section's content.
+
+### 9. Motion
+
+Tokens and rules are [`web-motion.md`](web-motion.md). What moves:
+
+- indicators slide between their positions — segmented thumb, tab and rail
+  pill, list selection (shared layout, `--motion-medium`), the content
+  under them does not;
+- list items enter and leave with a height + fade (`--motion-medium`),
+  rows around them glide (layout), never jump;
+- skeleton → content fades (§8); a switch thumb springs; a pressed control
+  scales to 0.97 and back (`--motion-short`);
+- the wide split's pane swap stays instant; reduced motion keeps only
+  fades.
+
+## Guards (to add with the migration)
+
+- `web/tests/ux-conventions.unit.test.ts`: feature code passes no `border*`
+  class to `Button`; every list column renders `ListHeader`; `Loading…`
+  occurrences in `features/` ratchet down, never up; selection only through
+  the shared selected-row class.
+- `layout-stable.cdp`: changing a filter count leaves every label and the
+  thumb where they were.
+- A scenario cdp case screenshots 会话, 工单, 工单详情 and 主机 in both themes
+  for review on change.
+
+## Rollout
+
+| Step | Scope | Status |
+|---|---|---|
+| P0 | this spec | done 2026-12-03 |
+| P1 | components: `ListHeader`, `SearchField`, `PrimaryAction`, `DetailHeader`, `SettingRow` + `Switch`, `CountBadge`, one `Segmented`, `--row-selected`; a 交互调试 page showing them | |
+| P2 | pages: 会话 list, 工单 list, 主机 quick controls, ticket detail cards, 我的 / 主机 / 交互调试 lists | |
+| P3 | cache tiers and skeletons; `Loading…` ratchet | |
+| P4 | motion pass, checked with `web-frame-probe.sh` | |
+
+Each step lands and releases on its own.

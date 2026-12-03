@@ -204,7 +204,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
 
 ## Visual language (2026-11-22, revised)
 
-Use neutral surfaces to organize reading areas. Reserve accents for status, actions and message ownership.
+Use neutral surfaces to organize reading areas. Reserve accents for status, actions and message ownership. Page-level patterns (list header, selection, detail header, settings rows, counts, cache, skeletons) live in [`web-ux.md`](web-ux.md).
 Define new design colors as semantic CSS variables in `web/src/styles/deck.css`, with defaults for both themes, and use the variables in component styles. `tokens.css` owns the type scale and Tailwind mappings, not a second root-level color palette. Status fills (`--brand-*`) and small status text (`--status-*-ink`) are separate; solid fills use `--on-*` foregrounds. `theme-contrast.unit.test.ts` requires 4.5:1 on plain and selected surfaces in both themes.
 Register tunable console colors in `web/src/lib/theme-debug.ts`. The host diagnostics `theme-colors` step applies surface, text, status, agent, segmented, glass, row, chat and control colors to the active light or dark theme immediately; the diagnostic protocol remains limited to known `#RRGGBB` values. An empty map restores that theme’s defaults in place. The `theme-material` step toggles the default glass treatment for comparison in the current tab without changing CTA colors.
 Use a compact status pill for foreground sync, an inline notice for recoverable page or composer errors, and a persistent bar for host alerts. Pair a tone icon with plain text and a keyboard-accessible action when one is available. The Sync and alerts interaction demo shows these states using the live components.
@@ -463,7 +463,7 @@ the composer's top edge. Dense and phone `Input` / `Select` fields share the sam
 `Input` non-bare variants, `Select`, `Textarea` field variants, the composer,
 the ticket search) shows the accent and a soft halo — a state, not a frame;
 outline and shadow only, so focus never changes a size (`base.css` "Edges").
-The selected row's accent bar is a marker, not a frame. Tried and dropped the same day: a hairline on
+The selected row is a solid fill, not a frame ([`web-ux.md`](web-ux.md), replacing the accent bar). Tried and dropped the same day: a hairline on
 every rounded surface — it read as wireframes, a scroll container clipped
 it (sidebar items, the 转到后台 pill), and `data-field` collided with the
 Field row's own attribute.

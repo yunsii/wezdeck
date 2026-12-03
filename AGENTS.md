@@ -75,7 +75,9 @@ One line per topic: the trigger words, then the doc. Details live in the doc.
   `web-affected-tests.sh`; `hydrated(page)` before typing →
   [`docs/remote-access.md#testing-locally`](docs/remote-access.md#testing-locally); motion spec + optimistic-write policy
   (tokens, `.list-row`, sticky prompt, split switches, optimistic writes /
-  rollback) → [`docs/web-motion.md`](docs/web-motion.md).
+  rollback) → [`docs/web-motion.md`](docs/web-motion.md); page-level UX (list
+  header, selection, detail header, settings rows, cache, skeletons) →
+  [`docs/web-ux.md`](docs/web-ux.md).
 - Web input source counts (typing, paste, devices) → [`docs/web-input-metrics.md`](docs/web-input-metrics.md).
 - Remote web console (`wezdeck.yuns.love`, HostRelay, `wezdeck-host relay`,
   WebRTC / WebSocket, pairing, `wezdeck-release.sh`, test stack, frame probe) →
