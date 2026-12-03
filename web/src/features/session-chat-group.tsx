@@ -3,16 +3,7 @@ import { ContextMenu } from '@base-ui/react/context-menu'
 import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import {
-  CheckCheck,
-  ChevronDown,
-  ChevronRight,
-  GitFork,
-  Hash,
-  Pencil,
-  Plus,
-  Trash2,
-} from 'lucide-react'
+import { ChevronDown, ChevronRight, GitFork, Pencil, Plus } from 'lucide-react'
 
 import { Button } from '#/components/ui/button'
 import { useLocale } from '#/lib/locale-context'
@@ -36,18 +27,18 @@ import {
 } from './console-sessions'
 import type { SessionCard } from './console-sessions'
 import { useCopySessionReference } from './copy-reference'
-import { useDeleteSession } from './session-delete'
 import { useSessionDeletePending } from './session-delete-state'
 import { useDeviceState } from './device-state'
 import { clearable, useClearSession } from './session-clear'
 import type { SessionChat } from './session-chats'
 import { chatTone } from './session-chats'
 import { useChatCollapsed } from './session-collapse'
-import { openSessionRowMenu, SessionRowManageItems } from './session-pin'
+import { openSessionRowMenu } from './session-pin'
 import { requestNewSession } from './session-new'
 import { hasEditableGroupName } from './session-order'
 import { useGroupNameEditor } from './session-purpose'
 import { pinGroupLabel, SessionGroupPinCount } from './session-group-pin-count'
+import { useArmRowMenu } from './session-row-menu'
 import { SwipeActions } from './session-row-swipe'
 import { SessionTagsSlot, sessionRowTracks } from './session-tags-editor'
 import { SessionSelection } from './session-row-motion'
@@ -112,18 +103,19 @@ function SessionSubRow({
   const canClear =
     device.state === 'approved' &&
     clearable(session.status, session.waiting_kind)
-  const { ask: deleteSession, confirmation } = useDeleteSession()
   const deleting = useSessionDeletePending(session.id)
-  const canStart = device.state === 'approved' && Boolean(session.tmux_pane)
-  const canArchive =
-    device.state === 'approved' &&
-    (Boolean(session.tmux_pane) || session.transcript)
+  const { menuOpen, armProps } = useArmRowMenu(() => ({
+    session,
+    selected,
+    kind: 'session',
+    startSibling: () => startSiblingSession(chat, session),
+    onEditGroupName,
+  }))
   const copy = () => copyReference(session.id)
   return (
     <SwipeActions
       id={session.id}
       hidden={deleting}
-      overlay={confirmation}
       left={{
         label: t`Copy reference`,
         className: 'bg-brand-soft text-brand-text',
@@ -142,145 +134,84 @@ function SessionSubRow({
           : undefined
       }
     >
-      <ContextMenu.Root>
-        <ContextMenu.Trigger
-          data-testid="session-row-menu"
+      <div
+        data-testid="session-row-menu"
+        data-popup-open={menuOpen ? '' : undefined}
+        {...armProps}
+        className={cn(
+          'group/row relative block w-full select-none outline-none [-webkit-touch-callout:none]',
+          'data-[popup-open]:bg-brand-soft',
+        )}
+      >
+        <Link
+          to="/{-$locale}/console/sessions/$id"
+          params={{
+            locale: locale === 'en' ? undefined : locale,
+            id: session.id,
+          }}
+          data-session={session.id}
+          data-chat={chat.key}
+          replace={replace}
+          aria-current={selected ? 'page' : undefined}
+          data-recent={recent === session.id ? true : undefined}
+          onClick={() => recordVisit(chat.key)}
+          onPointerEnter={warm}
+          onPointerDown={warm}
+          onFocus={warm}
+          onKeyDown={openSessionRowMenu}
           className={cn(
-            'group/row relative block w-full select-none outline-none [-webkit-touch-callout:none]',
-            'data-[popup-open]:bg-brand-soft',
+            'list-row flex h-18 items-center gap-3 pr-3 pl-7 py-0.5',
+            (selected || recent === session.id) && 'row-selected',
           )}
         >
-          <Link
-            to="/{-$locale}/console/sessions/$id"
-            params={{
-              locale: locale === 'en' ? undefined : locale,
-              id: session.id,
-            }}
-            data-session={session.id}
-            data-chat={chat.key}
-            replace={replace}
-            aria-current={selected ? 'page' : undefined}
-            data-recent={recent === session.id ? true : undefined}
-            onClick={() => recordVisit(chat.key)}
-            onPointerEnter={warm}
-            onPointerDown={warm}
-            onFocus={warm}
-            onKeyDown={openSessionRowMenu}
+          <SessionSelection active={selected} />
+          <AgentAvatar
+            agent={session.agent}
+            profile={session.agent_profile}
+            size={40}
+            tone={tone}
+            unavailable={unavailable ? (unavailable.note ?? '') : undefined}
+          />
+          <span
             className={cn(
-              'list-row flex h-18 items-center gap-3 pr-3 pl-7 py-0.5',
-              (selected || recent === session.id) && 'row-selected',
+              'grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-0.5',
+              sessionRowTracks(session.tags, session.upgrade),
             )}
           >
-            <SessionSelection active={selected} />
-            <AgentAvatar
-              agent={session.agent}
-              profile={session.agent_profile}
-              size={40}
-              tone={tone}
-              unavailable={unavailable ? (unavailable.note ?? '') : undefined}
-            />
-            <span
-              className={cn(
-                'grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-0.5',
-                sessionRowTracks(session.tags, session.upgrade),
-              )}
-            >
-              <span className="flex items-baseline justify-between gap-2">
-                <span
-                  data-testid="chat-title"
-                  className={cn(
-                    'min-w-0 truncate text-body',
-                    compact
-                      ? 'text-brand-muted'
-                      : needsAttention(session)
-                        ? 'font-semibold'
-                        : 'font-medium',
-                  )}
-                >
-                  {compact
-                    ? `${agentLabel(session.agent, session.agent_profile)} · ${t`New session`}`
-                    : title || agentLabel(session.agent, session.agent_profile)}
-                </span>
-                {compact ? null : (
-                  <span className="shrink-0 text-meta text-brand-label tabular-nums">
-                    {timeLabel}
-                  </span>
+            <span className="flex items-baseline justify-between gap-2">
+              <span
+                data-testid="chat-title"
+                className={cn(
+                  'min-w-0 truncate text-body',
+                  compact
+                    ? 'text-brand-muted'
+                    : needsAttention(session)
+                      ? 'font-semibold'
+                      : 'font-medium',
                 )}
-              </span>
-              <SessionSubRowPreview
-                tone={tone}
-                statusLabel={statusLabel}
-                draft={draft}
-                prompt={prompt}
-                activity={session.activity}
-                unread={needsAttention(session)}
-              />
-              <SessionTagsSlot tags={session.tags} upgrade={session.upgrade} />
-            </span>
-          </Link>
-        </ContextMenu.Trigger>
-        <ContextMenu.Portal>
-          <ContextMenu.Positioner className="z-[60]">
-            <ContextMenu.Popup
-              data-deck
-              data-testid="session-row-context-menu"
-              className="motion-pop min-w-44 rounded-xl border border-brand-edge bg-brand-surface p-1 text-body text-brand-text shadow-lg outline-none"
-            >
-              <ContextMenu.Item
-                data-testid="session-row-copy-reference"
-                onClick={() => void copy()}
-                className={menuItemClass}
               >
-                <Hash size={14} aria-hidden />
-                {t`Copy reference`}
-              </ContextMenu.Item>
-              {onEditGroupName ? (
-                <ContextMenu.Item
-                  className={menuItemClass}
-                  onClick={onEditGroupName}
-                >
-                  <Pencil size={14} aria-hidden />
-                  {t`Edit group name`}
-                </ContextMenu.Item>
-              ) : null}
-              {device.state === 'approved' ? (
-                <SessionRowManageItems
-                  row={session}
-                  className={menuItemClass}
-                />
-              ) : null}
-              {canStart ? (
-                <ContextMenu.Item
-                  className={menuItemClass}
-                  onClick={() => startSiblingSession(chat, session)}
-                >
-                  <Plus size={14} aria-hidden />
-                  {t`New session in this group`}
-                </ContextMenu.Item>
-              ) : null}
-              {canArchive ? (
-                <ContextMenu.Item
-                  className={menuItemClass}
-                  onClick={() => deleteSession(session, selected)}
-                >
-                  <Trash2 size={14} aria-hidden className="text-status-error" />
-                  {t`Archive session`}
-                </ContextMenu.Item>
-              ) : null}
-              {canClear ? (
-                <ContextMenu.Item
-                  data-testid="session-row-mark-read"
-                  onClick={() => void clear(session.id)}
-                  className={menuItemClass}
-                >
-                  <CheckCheck size={14} aria-hidden />
-                  {t`Mark read`}
-                </ContextMenu.Item>
-              ) : null}
-            </ContextMenu.Popup>
-          </ContextMenu.Positioner>
-        </ContextMenu.Portal>
-      </ContextMenu.Root>
+                {compact
+                  ? `${agentLabel(session.agent, session.agent_profile)} · ${t`New session`}`
+                  : title || agentLabel(session.agent, session.agent_profile)}
+              </span>
+              {compact ? null : (
+                <span className="shrink-0 text-meta text-brand-label tabular-nums">
+                  {timeLabel}
+                </span>
+              )}
+            </span>
+            <SessionSubRowPreview
+              tone={tone}
+              statusLabel={statusLabel}
+              draft={draft}
+              prompt={prompt}
+              activity={session.activity}
+              unread={needsAttention(session)}
+            />
+            <SessionTagsSlot tags={session.tags} upgrade={session.upgrade} />
+          </span>
+        </Link>
+      </div>
     </SwipeActions>
   )
 }

@@ -158,6 +158,21 @@ list's offset onto a page it had no entry for (我的 opened at its foot);
 `.vt-page` is in `scrollToTopSelectors` (`router.tsx`), so a new page starts
 at its top and back restores its own entry.
 
+Opening a session from the phone list still read as a flicker after that:
+`nav-frames` showed one 55–93 ms gap on every push (2026-12-03). Two causes.
+The tab bar has no `view-transition-name`, so it lived in the root snapshot,
+whose new state shows at once: it vanished at the start of the slide and left
+a blank strip. It is now its own `tabbar` group under the page (`motion.css`)
+and steps back with the list. The push also froze for the detail's first
+render inside `ViewTransition::ProcessCurrentState`, mostly closed overlays:
+every `Sheet` mounted a Base UI drawer root while closed, and every list row
+mounted its own context menu root. A `Sheet` now mounts on first open
+(`components/ui/sheet.tsx`), and one `SessionRowMenu` serves the whole list
+(`session-row-menu.tsx`; a row arms it on contextmenu / touchstart).
+On a 4x-throttled Pixel 7 profile the longest task of a push fell from a
+median ~300 ms to ~220 ms (20 opens each, interleaved A/B on a loaded host;
+noisy, so compare on the device's `nav-frames` `maxGapMs`).
+
 Before shipping a return fix, require a red/green case for the actual path:
 list offset 0 and nonzero, detail reload/direct open before back, keyboard
 height change, first visible frames, and position after at least 1 s. Wait for

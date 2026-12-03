@@ -1,6 +1,7 @@
 import { Drawer } from '@base-ui/react/drawer'
 import { useLingui } from '@lingui/react/macro'
 import { ArrowLeft, X } from 'lucide-react'
+import { useState } from 'react'
 
 import { Button } from './button'
 import { useBackLayer } from '#/lib/back-layer'
@@ -48,6 +49,13 @@ export function Sheet({
   // the system back closes it (or steps back through onBack) instead of
   // leaving the page under it (lib/back-layer.ts)
   useBackLayer(open, () => onOpenChange(false), onBack)
+  // no Drawer until the first open: a session page mounts a dozen closed
+  // sheets, and their roots were ~20 ms of the 4x-throttled render that holds
+  // the push (2026-12-03). Once opened it stays, so closing still animates
+  // (the reason sheets are kept mounted); opening animates by @starting-style.
+  const [opened, setOpened] = useState(open)
+  if (open && !opened) setOpened(true)
+  if (!opened) return null
   return (
     <Drawer.Root
       open={open}

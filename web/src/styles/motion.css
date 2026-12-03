@@ -104,6 +104,26 @@ html:active-view-transition-type(forward)::view-transition-old(page) {
   object-fit: none;
   object-position: top left;
 }
+/* The phone tab bar belongs to the list (iOS hidesBottomBarWhenPushed): a
+   push carries it back with the old page, under the new one; back brings it
+   in with the list. Unnamed it sat in the root snapshot, which swaps at once
+   — the bar vanished as the push began, a blank strip under the frozen list
+   (2026-12-03). */
+html:active-view-transition .tabbar-vt {
+  view-transition-name: tabbar;
+}
+::view-transition-group(tabbar) {
+  animation: none;
+  z-index: 0;
+}
+::view-transition-group(page) {
+  z-index: 1;
+}
+::view-transition-old(tabbar),
+::view-transition-new(tabbar) {
+  animation: none;
+  mix-blend-mode: normal;
+}
 html:active-view-transition .toast-layer {
   view-transition-name: toasts;
 }
@@ -138,6 +158,12 @@ html:active-view-transition .toast-layer {
   html:active-view-transition-type(forward)::view-transition-new(page) {
     animation: var(--motion-long) var(--ease-enter) both vt-push-in;
     box-shadow: -10px 0 28px rgb(0 0 0 / 0.14);
+  }
+  html:active-view-transition-type(forward)::view-transition-old(tabbar) {
+    animation: var(--motion-long) var(--ease-enter) both vt-step-back;
+  }
+  html:active-view-transition-type(back)::view-transition-new(tabbar) {
+    animation: var(--motion-medium) var(--ease-standard) both vt-step-forward;
   }
   /* phone, back: the leaving page slides off on top */
   html:active-view-transition-type(back)::view-transition-old(page) {

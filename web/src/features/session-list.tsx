@@ -22,6 +22,7 @@ import { useOpenRecentOnSpace } from './session-space'
 import { useLocale } from '#/lib/locale-context'
 import { trace } from '#/lib/client-trace'
 import { ChatListItem } from './session-list-item'
+import { SessionRowMenu } from './session-row-menu'
 import { useIsWide } from '#/lib/use-media'
 import { NOT_PAIRED } from '#/lib/remote-link'
 import { RepoLinksSheet } from './repo-links'
@@ -380,64 +381,66 @@ export function SessionList({
       ) : view !== 'all' && shown.length === 0 ? (
         <ViewEmpty view={view} />
       ) : (
-        <div
-          aria-label={t`Agent sessions`}
-          className="grid grid-cols-[minmax(0,1fr)] bg-brand-surface"
-          data-testid="session-chats"
-          data-view={view}
-        >
-          <CreatingSessionsList
-            jobs={view === 'all' ? visibleCreating : []}
-            selected={selected}
-            replace={replaceSession}
-            timeOf={timeOf}
-          />
-          {shown.map((repo) => (
-            <section
-              key={repo.key}
-              className="group/repo-section bg-brand-surface"
-              data-repo={repo.label}
-              data-repo-key={repo.key}
-            >
-              <RepoSectionHeader
-                {...repoHeaderOf(repo, sessions.data?.repo_capacity)}
-                onOpen={(target) => {
-                  setLinksTarget(target)
-                  setLinksOpen(true)
-                }}
-              />
-              {view === 'all' && reorderRepo === repo.key ? (
-                <ReorderBar />
-              ) : null}
-              <ul
-                className="chat-list"
-                {...reorderListProps(
-                  view === 'all' && reorderRepo === repo.key,
-                )}
+        <SessionRowMenu>
+          <div
+            aria-label={t`Agent sessions`}
+            className="grid grid-cols-[minmax(0,1fr)] bg-brand-surface"
+            data-testid="session-chats"
+            data-view={view}
+          >
+            <CreatingSessionsList
+              jobs={view === 'all' ? visibleCreating : []}
+              selected={selected}
+              replace={replaceSession}
+              timeOf={timeOf}
+            />
+            {shown.map((repo) => (
+              <section
+                key={repo.key}
+                className="group/repo-section bg-brand-surface"
+                data-repo={repo.label}
+                data-repo-key={repo.key}
               >
-                {repo.chats.map((chat) => (
-                  <ChatListItem
-                    key={
-                      chat.grouped || chat.sessions.length > 1
-                        ? chat.key
-                        : `session:${chat.focus.id}`
-                    }
-                    repo={repo}
-                    chat={chat}
-                    reordering={view === 'all' && reorderRepo === repo.key}
-                    section={chat.section}
-                    dimmed={chat.handled}
-                    saved={savedOrder?.[repo.key]}
-                    selected={selected}
-                    replace={replaceSession}
-                    preview={previewOf(chat)}
-                    timeOf={timeOf}
-                  />
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
+                <RepoSectionHeader
+                  {...repoHeaderOf(repo, sessions.data?.repo_capacity)}
+                  onOpen={(target) => {
+                    setLinksTarget(target)
+                    setLinksOpen(true)
+                  }}
+                />
+                {view === 'all' && reorderRepo === repo.key ? (
+                  <ReorderBar />
+                ) : null}
+                <ul
+                  className="chat-list"
+                  {...reorderListProps(
+                    view === 'all' && reorderRepo === repo.key,
+                  )}
+                >
+                  {repo.chats.map((chat) => (
+                    <ChatListItem
+                      key={
+                        chat.grouped || chat.sessions.length > 1
+                          ? chat.key
+                          : `session:${chat.focus.id}`
+                      }
+                      repo={repo}
+                      chat={chat}
+                      reordering={view === 'all' && reorderRepo === repo.key}
+                      section={chat.section}
+                      dimmed={chat.handled}
+                      saved={savedOrder?.[repo.key]}
+                      selected={selected}
+                      replace={replaceSession}
+                      preview={previewOf(chat)}
+                      timeOf={timeOf}
+                    />
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </SessionRowMenu>
       )}
       <RepoLinksSheet
         open={linksOpen}
