@@ -3,25 +3,14 @@
 // reveal; `variant="document"` renders spacious long-form Markdown with clear
 // heading hierarchy, Shiki code blocks, responsive tables and fit-to-width
 // Mermaid diagrams.
-import {
-  isValidElement,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react'
+import { isValidElement, useLayoutEffect, useRef } from 'react'
 import type React from 'react'
-import { Check, Copy } from 'lucide-react'
-import { toast } from 'sonner'
-import { useLingui } from '@lingui/react/macro'
 import { Streamdown, defaultRehypePlugins } from 'streamdown'
 import type { Components, StreamdownProps } from 'streamdown'
 
-import { Button } from '#/components/ui/button'
-import { trace } from '#/lib/client-trace'
-import { copyText } from '#/lib/clipboard'
 import { decodeHostFileHash, rehypeHostFileLinks } from '#/lib/host-file-link'
 import { cn } from '#/lib/utils'
+import { CopyableBlock, RunItem } from './chat-copy'
 import { DocCodeBlock } from './doc-code-block'
 import { HostFileLink } from './host-file-context'
 import { MermaidBlock } from './mermaid-block'
@@ -39,146 +28,6 @@ const rehypePlugins = [
   defaultRehypePlugins.sanitize,
   [hardenEntry[0], { ...hardenEntry[1], linkBlockPolicy: 'text-only' }],
 ] as StreamdownProps['rehypePlugins']
-
-// A reply made of one block (a single paragraph, list, heading or quote)
-// would offer two copy buttons for the same text: the bubble's and the
-// block's. The block yields to the bubble; tables keep their own TSV copy.
-// chat.css hides the yielding block's button with the same selector.
-const OWNING_BLOCK =
-  '.copyable-block:not(.copyable-block .markdown-prose > div > .copyable-block-text:only-child)'
-
-export function CopyableBlock({
-  children,
-  className,
-  table = false,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement> & {
-  children: React.ReactNode
-  table?: boolean
-}) {
-  const { t } = useLingui()
-  const [active, setActive] = useState(false)
-  const [copied, setCopied] = useState(false)
-  const content = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!active) return
-    const block = content.current?.parentElement
-    const close = () => setActive(false)
-    const outside = (event: PointerEvent) => {
-      const target =
-        event.target instanceof Element
-          ? event.target
-          : event.target instanceof Node
-            ? event.target.parentElement
-            : null
-      if (target?.closest(OWNING_BLOCK) !== block) close()
-    }
-    document.addEventListener('pointerdown', outside, true)
-    window.addEventListener('scroll', close, { capture: true, passive: true })
-    return () => {
-      document.removeEventListener('pointerdown', outside, true)
-      window.removeEventListener('scroll', close, true)
-    }
-  }, [active])
-
-  const copy = () => {
-    const element = content.current
-    if (!element) return
-    let value = element.innerText
-    if (table) {
-      const rows = [...element.querySelectorAll('tr')]
-      value = rows
-        .map((row) =>
-          [...row.querySelectorAll('th,td')]
-            .map((cell) =>
-              (cell as HTMLElement).innerText.replace(/[\t\r\n]+/g, ' ').trim(),
-            )
-            .join('\t'),
-        )
-        .join('\n')
-    }
-    void copyText(value)
-      .then(() => {
-        trace('chat-copy', {
-          format: table ? 'tsv' : 'text',
-          outcome: 'copied',
-        })
-        setCopied(true)
-        window.setTimeout(() => {
-          setCopied(false)
-          setActive(false)
-        }, 1_200)
-      })
-      .catch(() => {
-        trace('chat-copy', {
-          format: table ? 'tsv' : 'text',
-          outcome: 'failed',
-        })
-        toast.error(t`Copy failed`)
-      })
-  }
-
-  return (
-    <div
-      {...props}
-      className={cn(
-        'copyable-block relative min-w-0 max-w-full overflow-wrap-anywhere',
-        !table && 'copyable-block-text',
-        active && 'copyable-block-active',
-        className,
-      )}
-      onClick={(event) => {
-        const target =
-          event.target instanceof Element
-            ? event.target
-            : event.target instanceof Node
-              ? event.target.parentElement
-              : null
-        if (
-          !target ||
-          target.closest(OWNING_BLOCK) !== event.currentTarget ||
-          target.closest('a,button,input,summary,[role="button"]') ||
-          !window.matchMedia('(hover: none)').matches ||
-          window.getSelection()?.isCollapsed === false
-        )
-          return
-        setActive((open) => !open)
-      }}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          setActive(false)
-        }
-      }}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') setActive(false)
-      }}
-    >
-      <Button
-        variant="plain"
-        size="none"
-        type="button"
-        aria-label={t`Copy`}
-        title={t`Copy`}
-        className="copyable-block-action absolute right-1 top-1 z-10 grid size-11 place-items-center rounded-lg bg-transparent text-brand-muted shadow-none hover:text-brand-text"
-        onClick={(event) => {
-          event.stopPropagation()
-          copy()
-        }}
-      >
-        <span className="grid size-7 place-items-center rounded-lg border border-brand-edge bg-brand-deck shadow-sm">
-          {copied ? (
-            <Check size={15} className="text-status-done" aria-hidden />
-          ) : (
-            <Copy size={15} aria-hidden />
-          )}
-        </span>
-      </Button>
-      <div ref={content} className="min-w-0 max-w-full overflow-wrap-anywhere">
-        {children}
-      </div>
-    </div>
-  )
-}
 
 const renderLink: Components['a'] = ({ children, href }) => {
   const hostFile = decodeHostFileHash(href)
@@ -255,9 +104,7 @@ const chatComponents: Components = {
       <ol className="my-1.5 list-decimal space-y-0.5 pl-5">{children}</ol>
     </CopyableBlock>
   ),
-  li: ({ children }) => (
-    <li className="pl-0.5 marker:text-brand-label">{children}</li>
-  ),
+  li: ({ children }) => <RunItem>{children}</RunItem>,
   strong: ({ children }) => (
     <strong className="font-semibold">{children}</strong>
   ),

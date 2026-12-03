@@ -253,7 +253,7 @@
 }
 
 /* A one-block reply copies through the bubble (OWNING_BLOCK in
-   chat-markdown.tsx): the lone block shows no button of its own and does not
+   chat-copy.tsx): the lone block shows no button of its own and does not
    take the hover from the bubble. */
 .copyable-block
   .markdown-prose
@@ -273,6 +273,10 @@
               > .copyable-block-text:only-child
           ):hover
       )
+    ):not(
+      /* while a run is up its button is the only one in that reply: a
+         list's own button beside "复制 3 项" read as a second choice */
+      .message-agent:has(.copyable-block-ranged) .copyable-block
     )
     > .copyable-block-action {
     opacity: 1;
@@ -280,13 +284,87 @@
   }
 }
 
+/* An active block (tapped, or the end of a run) keeps its button up on any
+   pointer: a run is also built with Shift+click and Shift+↑ / ↓. */
+.copyable-block-active > .copyable-block-action {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 @media (hover: none) {
   .copyable-block-active > .copyable-block-action {
-    width: 44px;
+    min-width: 44px;
     height: 44px;
-    opacity: 1;
-    pointer-events: auto;
   }
+}
+
+/* What a copy button takes: a soft fill over exactly that block, shown when
+   the pointer or focus is on the button (not while merely reading over the
+   block), when a tap activated it, and on every unit of a run. Flat, no
+   outline; behind the text (the block isolates its own stack). Units of a
+   run reach into the gap between them so the run reads as one area. */
+:is(.copyable-block, .copy-unit)::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--copy-fill-gap) * -1) -0.5rem;
+  z-index: -1;
+  border-radius: var(--radius-control, 0.5rem);
+  background: color-mix(in oklab, currentColor 9%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-short) var(--ease-standard);
+}
+
+:is(.copyable-block, .copy-unit) {
+  --copy-fill-gap: 0.375rem;
+}
+
+/* a list item's fill takes in its marker (1. / •), which sits outside the
+   item's box; items sit 2 px apart */
+.copy-unit::before {
+  left: -1.75rem;
+}
+
+/* the run's button on an item centres on the item's first line */
+.copy-unit > .copyable-block-action {
+  top: calc(0.5lh - 1.375rem);
+}
+
+/* "复制 N 项": drawn, not text, so copying the run does not pick it up */
+.copy-run-label[data-label]::after {
+  content: attr(data-label);
+}
+
+/* the bubble itself fills edge to edge, in its own rounded shape */
+:is(.message-agent, .message-user)::before {
+  inset: 0;
+  border-radius: inherit;
+}
+
+.copyable-block:has(
+    > .copyable-block-action:is(:hover, :focus-visible)
+  )::before,
+.copyable-block-active::before,
+.copyable-block-ranged::before {
+  opacity: 1;
+}
+
+.copyable-block-ranged {
+  --copy-fill-gap: 0.5rem;
+}
+
+.copyable-block-ranged.copy-unit {
+  --copy-fill-gap: 1px;
+}
+
+.copyable-block-ranged:has(+ .copyable-block-ranged)::before {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.copyable-block-ranged + .copyable-block-ranged::before {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
 
 /* The original brightens under the summary before the summary fill recedes. */

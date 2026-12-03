@@ -22,7 +22,7 @@ msgctxt "list separator"
 msgid ", "
 msgstr ", "
 
-#: src/features/chat-thread.tsx:546
+#: src/features/chat-thread.tsx:548
 msgid "· summary"
 msgstr "· summary"
 
@@ -1521,11 +1521,11 @@ msgstr "Context"
 msgid "Context {usedTokens} / {limitTokens}"
 msgstr "Context {usedTokens} / {limitTokens}"
 
-#: src/features/chat-thread.tsx:530
+#: src/features/chat-thread.tsx:532
 msgid "Context compacted (/compact)"
 msgstr "Context compacted (/compact)"
 
-#: src/features/chat-thread.tsx:531
+#: src/features/chat-thread.tsx:533
 msgid "Context compacted automatically"
 msgstr "Context compacted automatically"
 
@@ -1588,8 +1588,7 @@ msgstr "Copied the raw line"
 msgid "Copied: {shown}"
 msgstr "Copied: {shown}"
 
-#: src/features/chat-markdown.tsx:160
-#: src/features/chat-markdown.tsx:161
+#: src/features/chat-copy.tsx:290
 #: src/features/doc-code-block.tsx:108
 #: src/features/host-file-sheet.tsx:127
 #: src/features/inspector.tsx:87
@@ -1605,6 +1604,10 @@ msgstr "Copy"
 msgid "Copy “{label}: …”"
 msgstr "Copy “{label}: …”"
 
+#: src/features/chat-copy.tsx:290
+msgid "Copy {count} items"
+msgstr "Copy {count} items"
+
 #: src/features/me-device-access.tsx:64
 #: src/features/ticket-pipeline.tsx:277
 msgid "Copy command"
@@ -1619,7 +1622,7 @@ msgstr "Copy document"
 msgid "Copy error"
 msgstr "Copy error"
 
-#: src/features/chat-markdown.tsx:117
+#: src/features/chat-copy.tsx:102
 #: src/features/sent-history.tsx:201
 #: src/features/ticket-pipeline.tsx:177
 msgid "Copy failed"

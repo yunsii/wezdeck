@@ -48,6 +48,16 @@ the Web page is closed.
 - Background shell tasks are separate from the Agent turn. An unconfirmed
   interrupt leaves the running state intact; background work may continue and
   needs the Agent's own task controls to stop it.
+- Copying from a reply (`chat-copy.tsx`): each paragraph, list, quote,
+  heading and table has a copy button (pointer: on hover; touch: tap the
+  block; keyboard: `Tab` to it). Pointing at or focusing the button fills the
+  block it copies. To copy several at once, build a run of top-level blocks
+  and list items: `Shift+click` (or tap one, then another) extends it, and
+  `Shift+↑` / `Shift+↓` on a focused copy button grows or shrinks it. Its one
+  button reads 复制 N 项 and copies list items as numbered lines. `Esc`, a
+  press outside the reply or the copy clears it. While a block is lit or a run
+  is up, `Esc` clears that first and the next `Esc` interrupts the turn
+  (`session-interrupt-key.ts` skips with reason `copy-selection`).
 - In the 会话 list, `Alt+Shift+↑` / `Alt+Shift+↓` on a focused row moves it
   inside its repository (saved for every device). 调整顺序 in a row's menu
   (`Shift+F10`, right-click, long press) shows a ⠿ handle per row: drag it, or

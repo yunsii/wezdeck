@@ -31,7 +31,8 @@ import type { BgTask } from './session-background'
 import type { Activity } from './chat-turn'
 import { cn } from '#/lib/utils'
 import { trace } from '#/lib/client-trace'
-import { ChatMarkdown, CopyableBlock } from './chat-markdown'
+import { CopyableBlock } from './chat-copy'
+import { ChatMarkdown } from './chat-markdown'
 import { useStream } from './chat-stream'
 import { SmoothGrow } from './chat-grow'
 import { catchUp, useCatchUpSignal } from './chat-catchup'
@@ -129,6 +130,7 @@ const Bubble = memo(function BubbleView({
     <div className={cn('grid min-w-0', entry)}>
       {/* full width; who wrote it is told by the background alone */}
       <CopyableBlock
+        range={!mine}
         data-user-at={mine ? at : undefined}
         className={cn(
           'min-w-0 rounded-xl px-3.5 py-2.5',

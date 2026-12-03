@@ -15,7 +15,7 @@ type InterruptKeyOptions = {
   onInterrupt: () => void
 }
 
-function skipReason(event: KeyboardEvent, options: InterruptKeyOptions) {
+export function skipReason(event: KeyboardEvent, options: InterruptKeyOptions) {
   if (options.interruptPending) return 'interrupt-pending'
   if (options.runningKind === 'background') return 'background-only'
   if (!options.running) return 'not-running'
@@ -27,6 +27,11 @@ function skipReason(event: KeyboardEvent, options: InterruptKeyOptions) {
     return 'modifier'
   if (document.querySelector('[role=dialog], [role=alertdialog]'))
     return 'dialog'
+  // Esc first puts out a lit copy block or a run of copied items
+  // (chat-copy.tsx); this listener runs in the capture phase, before the
+  // block's own handler could mark the key as taken
+  if (document.querySelector('.copyable-block-active, .copyable-block-ranged'))
+    return 'copy-selection'
   if (document.querySelector('[data-composer-expanded]'))
     return 'expanded-editor'
   const target = event.target
