@@ -11,15 +11,19 @@ transitions, `motion` 12 (`motion/react`) for elements entering and leaving.
 Tokens live twice and must agree: CSS `styles/motion.css` (`--motion-exit
 90ms / short 150 / medium 240 / long 340`, `--ease-enter / exit / standard`,
 Material 3 emphasized curves) and JS `lib/motion.tsx` (`DURATION`, `EASE`,
-`ENTER`, `EXIT`, presets such as `dropIn`). `MotionProvider` (root) wraps
-`LazyMotion features={domAnimation} strict` — use `m.*`, not `motion.*` —
-and `MotionConfig reducedMotion="user"` (opacity only under reduced motion).
+`ENTER`, `EXIT`, presets such as `dropIn`, `SLIDE`). `MotionProvider` (root)
+wraps `LazyMotion strict` with `domMax` loaded as its own chunk after first
+paint (`lib/motion-features.ts`; `domAnimation` has no layout animation, so
+every `layoutId` had jumped in one frame until 2026-12-03) — use `m.*`, not
+`motion.*` — and `MotionConfig reducedMotion="user"` (opacity only under
+reduced motion).
 
 | Change                                       | How                                                                                                                                                                                         | Timing                                              |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
 | state: hover, press, open, a colour          | Paint-only CSS `background-color` / `color` transitions (avoid `opacity` transitions inside split scrollers so Chromium never spawns `ActiveOpacityAnimation` + multi-row `Overlap` layers) | short, standard                                     |
 | an element arrives / leaves (a chip, a hint) | `AnimatePresence` + `m.div` with a preset; the leaving element keeps its last content                                                                                                       | enter medium + enter curve; leave exit + exit curve |
 | a page / pane                                | View Transitions (`lib/view-transition.ts`) for top-level / mobile route changes; within a wide split, switching conversations swaps directly at `opacity: 1` (no `.pane-enter` dip)        | 0 ms inside split; 120–240 ms on pushed pages       |
+| a section (会话 / 工单 / 主机 / 我的)         | The page swaps at once; only the nav's selected block slides (`ActiveIndicator`, a shared `layoutId`: `rail-active` on the wide rail, `tab-active` pill on the phone tab bar)              | short, standard (`SLIDE`)                           |
 
 Rules: states move one way (a list row is hover 9 % → pressed 12 % → open
 15 % of the accent, `.list-row`, never white → grey → blue); never ease
@@ -119,9 +123,11 @@ started, `motion.css` scopes `view-transition-name` to
 single-line height to prevent statusbar height bounces (paired with stale-on-timeout
 git/worktree caching in `git_status.go` / `session_env.go`). `.list-row`
 hover/press states remain paint-only (`background-color` on the row / `::before`)
-and the selected surface is one shared `motion/react` `layoutId`, so only that
-small marker may use a transform during a selection swap. `m.li
-layout="position"` animates row reordering with the same 200 ms curve; unrelated
+and the selected surface (`SessionSelection`) swaps at once with the
+selection; rows carry no `layout` animation. Both were written as a shared
+`layoutId` and `m.li layout="position"` but never ran under `domAnimation`;
+once `domMax` came in (2026-12-03) the selection glide crossed the rows
+between and failed the pixel guard below, so they were made static. Unrelated
 rows, the detail pane, and the running dots never receive an animation layer.
 The CDP guard in `split-list-stability.cdp.test.ts` rejects opacity layers and
 multi-row `Overlap` squashing, while allowing the one short-lived selection or

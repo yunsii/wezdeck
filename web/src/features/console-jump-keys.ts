@@ -2,7 +2,7 @@
 // (keyboard-first stance); the sidebar shows the letters from JUMP_KEYS.
 import { useEffect, useRef } from 'react'
 
-import type { Section } from './console-shell'
+import type { Section } from './console-nav'
 
 /** `g` + letter jumps (keyboard-first stance); shown in sidebar titles. */
 export const JUMP_KEYS: Partial<Record<string, Section>> = {

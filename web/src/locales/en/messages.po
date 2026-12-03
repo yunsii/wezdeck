@@ -485,8 +485,8 @@ msgid "Agent name"
 msgstr "Agent name"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:380
-#: src/features/session-list.tsx:452
+#: src/features/session-list.tsx:371
+#: src/features/session-list.tsx:443
 msgid "Agent sessions"
 msgstr "Agent sessions"
 
@@ -1501,7 +1501,7 @@ msgstr "Console"
 msgid "Console ({origin})"
 msgstr "Console ({origin})"
 
-#: src/features/console-shell.tsx:376
+#: src/features/console-shell.tsx:302
 msgid "Console navigation"
 msgstr "Console navigation"
 
@@ -1812,7 +1812,7 @@ msgstr "Create ticket"
 msgid "Create workspace"
 msgstr "Create workspace"
 
-#: src/features/session-list.tsx:201
+#: src/features/session-list.tsx:197
 msgid "Creating sessions"
 msgstr "Creating sessions"
 
@@ -2034,7 +2034,7 @@ msgstr "Device access"
 #: src/features/console-diagnostics.tsx:201
 #: src/features/console-diagnostics.tsx:226
 #: src/features/console-me.tsx:359
-#: src/features/console-shell.tsx:118
+#: src/features/console-shell.tsx:109
 msgid "Diagnostics"
 msgstr "Diagnostics"
 
@@ -2126,7 +2126,7 @@ msgstr "done"
 #: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:55
-#: src/features/session-list.tsx:103
+#: src/features/session-list.tsx:99
 #: src/features/session-reorder.tsx:295
 msgid "Done"
 msgstr "Done"
@@ -2348,7 +2348,7 @@ msgstr "failed"
 #: src/features/disk-reclaim-control.tsx:177
 #: src/features/host-schedule.tsx:139
 #: src/features/session-chat-badges.tsx:56
-#: src/features/session-list.tsx:104
+#: src/features/session-list.tsx:100
 msgid "Failed"
 msgstr "Failed"
 
@@ -2643,7 +2643,7 @@ msgstr "hit {hit}%"
 #: src/features/console-host.tsx:118
 #: src/features/console-host.tsx:121
 #: src/features/console-host.tsx:141
-#: src/features/console-shell.tsx:108
+#: src/features/console-shell.tsx:99
 msgid "Host"
 msgstr "Host"
 
@@ -3403,7 +3403,7 @@ msgstr "Names sessions"
 msgid "Native"
 msgstr "Native"
 
-#: src/features/session-list.tsx:102
+#: src/features/session-list.tsx:98
 msgid "Needs a decision"
 msgstr "Needs a decision"
 
@@ -3458,7 +3458,7 @@ msgstr "New line"
 #: src/features/repo-section-header.tsx:124
 #: src/features/sent-history-row.tsx:119
 #: src/features/session-chat-group.tsx:163
-#: src/features/session-list.tsx:218
+#: src/features/session-list.tsx:214
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:432
 #: src/features/session-new-job.tsx:432
@@ -3593,7 +3593,7 @@ msgstr "No activity yet"
 msgid "No Agent session in this window"
 msgstr "No Agent session in this window"
 
-#: src/features/session-list.tsx:372
+#: src/features/session-list.tsx:363
 msgid "No agent sessions are running."
 msgstr "No agent sessions are running."
 
@@ -3634,7 +3634,7 @@ msgstr "No headless runs recorded for this ticket."
 msgid "No history samples"
 msgstr "No history samples"
 
-#: src/features/session-list.tsx:106
+#: src/features/session-list.tsx:102
 msgid "No human message yet"
 msgstr "No human message yet"
 
@@ -3719,7 +3719,7 @@ msgstr "No session titles recorded yet."
 msgid "No sessions match that search."
 msgstr "No sessions match that search."
 
-#: src/features/session-list.tsx:371
+#: src/features/session-list.tsx:362
 msgid "No sessions with this tag."
 msgstr "No sessions with this tag."
 
@@ -4620,7 +4620,7 @@ msgstr "Reload"
 msgid "Remaining"
 msgstr "Remaining"
 
-#: src/features/console-shell.tsx:367
+#: src/features/console-shell.tsx:293
 msgid "Remote"
 msgstr "Remote"
 
@@ -5297,8 +5297,8 @@ msgstr "Search results"
 #: src/features/session-global-search-results.tsx:53
 #: src/features/session-global-search-results.tsx:54
 #: src/features/session-global-search.tsx:195
-#: src/features/session-list.tsx:132
-#: src/features/session-list.tsx:137
+#: src/features/session-list.tsx:128
+#: src/features/session-list.tsx:133
 msgid "Search sessions"
 msgstr "Search sessions"
 
@@ -5315,7 +5315,7 @@ msgstr "Search worktrees"
 msgid "Searching members…"
 msgstr "Searching members…"
 
-#: src/features/console-shell.tsx:455
+#: src/features/console-shell.tsx:381
 msgid "Sections"
 msgstr "Sections"
 
@@ -5526,18 +5526,18 @@ msgstr "Session views"
 msgid "Sessions"
 msgstr "Sessions"
 
-#: src/features/console-shell.tsx:98
+#: src/features/console-shell.tsx:89
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:288
-#: src/features/session-list.tsx:177
-#: src/features/session-list.tsx:483
+#: src/features/session-list.tsx:173
+#: src/features/session-list.tsx:474
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:445
 msgctxt "nav"
 msgid "Sessions"
 msgstr "Sessions"
 
-#: src/features/session-list.tsx:361
+#: src/features/session-list.tsx:352
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 
@@ -5545,7 +5545,7 @@ msgstr "Sessions come over the remote link, and this device is not paired yet. O
 #: src/features/console-me.tsx:464
 #: src/features/console-me.tsx:468
 #: src/features/console-me.tsx:492
-#: src/features/console-shell.tsx:125
+#: src/features/console-shell.tsx:116
 msgid "Settings"
 msgstr "Settings"
 
@@ -5648,7 +5648,7 @@ msgstr "Skills · {count}"
 msgid "Skills this agent was given"
 msgstr "Skills this agent was given"
 
-#: src/features/console-shell.tsx:424
+#: src/features/console-shell.tsx:350
 msgid "Skip to content"
 msgstr "Skip to content"
 
@@ -6061,8 +6061,8 @@ msgid "Terminal settings unavailable"
 msgstr "Terminal settings unavailable"
 
 #: src/features/session-info-actions.tsx:185
-#: src/features/session-list.tsx:160
-#: src/features/session-list.tsx:161
+#: src/features/session-list.tsx:156
+#: src/features/session-list.tsx:157
 #: src/features/terminal-windows.tsx:269
 msgid "Terminal windows"
 msgstr "Terminal windows"
@@ -6213,7 +6213,7 @@ msgid "This browser does not support Web Push notifications."
 msgstr "This browser does not support Web Push notifications."
 
 #: src/features/console-me.tsx:273
-#: src/features/console-shell.tsx:365
+#: src/features/console-shell.tsx:291
 #: src/features/me-input-metrics.tsx:123
 msgid "This computer"
 msgstr "This computer"
@@ -6349,7 +6349,7 @@ msgstr "Ticket {ticketId} created (AI structuring in background)"
 #: src/features/collab-top-bar.tsx:93
 #: src/features/collab-top-bar.tsx:94
 #: src/features/console-activity.tsx:226
-#: src/features/console-shell.tsx:113
+#: src/features/console-shell.tsx:104
 msgid "Ticket activity"
 msgstr "Ticket activity"
 
@@ -6399,7 +6399,7 @@ msgstr "Ticket waiting on you"
 #: src/features/console-activity.tsx:222
 #: src/features/console-activity.tsx:233
 #: src/features/console-collab.tsx:301
-#: src/features/console-shell.tsx:103
+#: src/features/console-shell.tsx:94
 #: src/features/landing-page.tsx:107
 msgid "Tickets"
 msgstr "Tickets"
@@ -6892,7 +6892,7 @@ msgstr "waiting on you"
 
 #: src/features/landing-page.tsx:216
 #: src/features/session-chat-badges.tsx:54
-#: src/features/session-list.tsx:101
+#: src/features/session-list.tsx:97
 #: src/features/tickets-view.tsx:403
 #: src/features/tickets-view.tsx:552
 msgid "Waiting on you"
@@ -7012,11 +7012,11 @@ msgstr "WebSocket relay"
 msgid "Weekly limit"
 msgstr "Weekly limit"
 
-#: src/features/console-shell.tsx:362
-#: src/features/console-shell.tsx:365
-#: src/features/console-shell.tsx:367
-#: src/features/console-shell.tsx:368
-#: src/features/console-shell.tsx:521
+#: src/features/console-shell.tsx:288
+#: src/features/console-shell.tsx:291
+#: src/features/console-shell.tsx:293
+#: src/features/console-shell.tsx:294
+#: src/features/console-shell.tsx:429
 #: src/features/session-skills.tsx:46
 msgid "WezDeck"
 msgstr "WezDeck"
@@ -7181,7 +7181,7 @@ msgstr "working"
 #: src/features/chat-turn.tsx:196
 #: src/features/landing-page.tsx:344
 #: src/features/session-chat-badges.tsx:53
-#: src/features/session-list.tsx:105
+#: src/features/session-list.tsx:101
 msgid "Working"
 msgstr "Working"
 
@@ -7319,7 +7319,7 @@ msgid "yes"
 msgstr "yes"
 
 #: src/features/console-activity.tsx:170
-#: src/features/session-list.tsx:117
+#: src/features/session-list.tsx:113
 msgid "Yesterday"
 msgstr "Yesterday"
 

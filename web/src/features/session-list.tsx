@@ -9,7 +9,6 @@
 import { useLingui } from '@lingui/react/macro'
 import { Link } from '@tanstack/react-router'
 import { PanelsTopLeft, Search } from 'lucide-react'
-import { m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 
 import { AgentAvatar, agentLabel } from './agent-avatar'
@@ -69,10 +68,7 @@ import { readDraft, sessionDraftKey, useDraftRevision } from '#/lib/use-draft'
 import { openTerminalWindows } from './terminal-windows'
 import { SessionTagsProvider } from './session-tags-editor'
 import { SessionTagFilter, useSessionTagFilter } from './session-tag-filter'
-import {
-  SESSION_ROW_LAYOUT_TRANSITION,
-  SessionSelection,
-} from './session-row-motion'
+import { SessionSelection } from './session-row-motion'
 
 function useRowsDuringPendingHandoff(
   rows: Array<SessionCard>,
@@ -223,12 +219,7 @@ function CreatingSessionsList({
             mode: job.mode,
           })
           return (
-            <m.li
-              key={job.job}
-              layout="position"
-              transition={SESSION_ROW_LAYOUT_TRANSITION}
-              data-creating-job={job.job}
-            >
+            <li key={job.job} data-creating-job={job.job}>
               <Link
                 to="/{-$locale}/console/sessions/$id"
                 params={{ locale: localeParam, id: virtualId }}
@@ -261,7 +252,7 @@ function CreatingSessionsList({
                   </span>
                 </span>
               </Link>
-            </m.li>
+            </li>
           )
         })}
       </ul>

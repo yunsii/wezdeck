@@ -30,7 +30,9 @@ import { StatusBand } from './console-status-band'
 import { useForegroundCoreRefresh } from './foreground-sync'
 import { resetSessionOrder } from './session-stable'
 import { useLayoutMode } from './console-mode'
-import { JUMP_KEYS, useJumpKeys } from './console-jump-keys'
+import { useJumpKeys } from './console-jump-keys'
+import { RailLink, SECTION_PATH, TabLink } from './console-nav'
+import type { RailItem, Section } from './console-nav'
 import { KeysEntry } from './console-keys'
 import { useSessions } from './console-sessions'
 import { useAutoSyncAttentionSessions } from './session-autosync'
@@ -59,18 +61,7 @@ export function ConsoleRouteLayout() {
   )
 }
 
-export type Section =
-  'diagnostics' | 'inbox' | 'collab' | 'sessions' | 'host' | 'activity' | 'me'
-
-const SECTION_PATH = {
-  diagnostics: '/{-$locale}/console/diagnostics',
-  inbox: '/{-$locale}/console/inbox',
-  collab: '/{-$locale}/console/collab',
-  sessions: '/{-$locale}/console/sessions',
-  host: '/{-$locale}/console/host',
-  activity: '/{-$locale}/console/activity',
-  me: '/{-$locale}/console/me',
-} as const
+export type { Section } from './console-nav'
 
 function sectionOf(pathname: string): Section {
   const rest = pathname
@@ -194,71 +185,6 @@ function useShellAutoSync(location: string) {
     activeTicketRaw ? decodeURIComponent(activeTicketRaw) : undefined,
   )
   return { health, sessions }
-}
-
-type RailItem = {
-  id: Section
-  label: string
-  icon: ReactNode
-  local?: boolean
-  footer?: boolean
-}
-
-function RailLink({
-  item,
-  current,
-  localeParam,
-  badge,
-  onSelect,
-}: {
-  item: RailItem
-  current: Section
-  localeParam: 'zh' | undefined
-  badge?: number
-  onSelect: (item: RailItem, active: boolean) => void
-}) {
-  const active =
-    current === item.id ||
-    (item.id === 'collab' && (current === 'activity' || current === 'inbox'))
-  const jump = Object.entries(JUMP_KEYS).find(
-    ([, section]) => section === item.id,
-  )?.[0]
-  return (
-    <Link
-      to={SECTION_PATH[item.id]}
-      params={{ locale: localeParam }}
-      aria-current={active ? 'page' : undefined}
-      title={jump ? `${item.label} (g ${jump})` : item.label}
-      onClick={(event) => {
-        // a modified click still opens a new tab / window
-        if (
-          event.metaKey ||
-          event.ctrlKey ||
-          event.shiftKey ||
-          event.button !== 0
-        )
-          return
-        event.preventDefault()
-        onSelect(item, active)
-      }}
-      className={cn(
-        'relative flex min-h-13 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-card px-0.5 py-1.5 text-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
-        active
-          ? 'bg-brand-running/12 font-semibold text-status-running'
-          : 'text-brand-muted hover:bg-brand-soft hover:text-brand-text',
-      )}
-    >
-      <span className="shrink-0">{item.icon}</span>
-      <span className="max-w-full truncate text-meta leading-tight">
-        {item.label}
-      </span>
-      {badge ? (
-        <span className="absolute top-0.5 right-1">
-          <CountBadge value={badge} />
-        </span>
-      ) : null}
-    </Link>
-  )
 }
 
 function ConsoleShell({ children }: { children: React.ReactNode }) {
@@ -466,14 +392,13 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
               (current === 'activity' || current === 'inbox')) ||
             (item.id === 'me' && current === 'diagnostics')
           return (
-            <Link
+            <TabLink
               key={item.id}
-              to={SECTION_PATH[item.id]}
-              params={{ locale: localeParam }}
-              replace
-              aria-current={active ? 'page' : undefined}
-              onClick={(event) => {
-                event.preventDefault()
+              item={item}
+              active={active}
+              badge={badges[item.id]}
+              localeParam={localeParam}
+              onPress={() => {
                 // a pushed page of this tab (我的 › 连接, 工单 › 动态): back to its index
                 if (!active || subPage || current !== item.id) {
                   go(item.id)
@@ -488,24 +413,7 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
                 })
                 void client.invalidateQueries({ queryKey: ['remote'] })
               }}
-              // no color transition: the page swaps at once (a section
-              // switch is instant), so a 150 ms fade left the old tab lit
-              // over the new page
-              className={cn(
-                'relative flex min-h-12 flex-col items-center justify-center gap-0.5 text-meta',
-                active
-                  ? 'font-semibold text-status-running'
-                  : 'text-brand-label',
-              )}
-            >
-              <span className="[&>svg]:size-5.5">{item.icon}</span>
-              <span>{item.label}</span>
-              {badges[item.id] ? (
-                <span className="absolute top-0.5 left-[calc(50%+6px)]">
-                  <CountBadge value={badges[item.id]!} />
-                </span>
-              ) : null}
-            </Link>
+            />
           )
         })}
       </NavDock>
@@ -521,14 +429,6 @@ function MobileSectionHeader({ title }: { title?: string }) {
         {title ?? t`WezDeck`}
       </h1>
     </div>
-  )
-}
-
-function CountBadge({ value }: { value: number }) {
-  return (
-    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-brand-waiting px-1.5 text-meta leading-5 font-semibold text-on-waiting">
-      {value > 99 ? '99+' : value}
-    </span>
   )
 }
 
