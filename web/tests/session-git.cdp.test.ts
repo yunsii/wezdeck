@@ -56,7 +56,7 @@ describe('Git status panel', () => {
         group,
       ).toBe(n)
     expect(text).toContain('已修改 · 2')
-    expect(text).toContain('变更6')
+    expect(text).toMatch(/变更\s?6/)
     expect(text).toContain('提交↑2 ↓1')
     expect(await detail.locator('[data-git-commits]').count()).toBe(0)
     // → switches to 提交: not pushed / not pulled first, then recent; the

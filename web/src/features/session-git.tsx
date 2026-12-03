@@ -19,6 +19,7 @@ import { cn } from '#/lib/utils'
 import { useAgo } from './tickets-view'
 import { defaultGitTab } from './git-tab'
 import type { GitTab } from './git-tab'
+import { ListSkeleton } from '#/components/deck/list-skeleton'
 
 export type GitFile = {
   path: string
@@ -368,9 +369,7 @@ export function GitStatusButton({
               {String(detail.error.message)}
             </p>
           ) : (
-            <p className="py-6 text-center text-caption text-brand-muted">
-              {t`Loading…`}
-            </p>
+            <ListSkeleton rows={4} lines={2} />
           )}
         </div>
       </Sheet>

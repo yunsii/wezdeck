@@ -13,6 +13,7 @@ import type { AgentProfile } from './agent-profiles'
 import { useDeviceState } from './device-state'
 import { useRepositories } from './repo-agent-settings'
 import type { Repository } from './repo-agent-settings'
+import { ListSkeleton } from '#/components/deck/list-skeleton'
 
 function RepositoryRow({
   repo,
@@ -248,9 +249,7 @@ export function RepositoriesPage() {
           />
         ))}
       </ul>
-      {repos.isLoading ? (
-        <p className="px-3 py-4 text-caption text-brand-muted">{t`Loading…`}</p>
-      ) : null}
+      {repos.isLoading ? <ListSkeleton rows={3} lead="icon" lines={2} /> : null}
       {repos.data?.repos.length === 0 ? (
         <p className="px-3 py-4 text-caption text-brand-muted">{t`No repositories yet`}</p>
       ) : null}

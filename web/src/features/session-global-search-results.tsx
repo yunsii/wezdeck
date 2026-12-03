@@ -7,6 +7,7 @@ import { Input } from '#/components/ui/input'
 
 import { AgentAvatar, agentLabel } from './agent-avatar'
 import type { SearchItem } from './session-global-search-types'
+import { ListSkeleton } from '#/components/deck/list-skeleton'
 
 export function GlobalSearchResults({
   query,
@@ -58,7 +59,12 @@ export function GlobalSearchResults({
         </label>
       </div>
       {pending ? (
-        <p className="px-4 py-6 text-caption text-brand-muted">{t`Loading…`}</p>
+        <ListSkeleton
+          rows={4}
+          lead="avatar"
+          lines={2}
+          rowClassName="min-h-16 px-4"
+        />
       ) : error ? (
         <p role="alert" className="px-4 py-6 text-caption text-status-error">
           {error}

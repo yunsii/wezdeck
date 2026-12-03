@@ -18,6 +18,7 @@ import { AgentAvatar } from './agent-avatar'
 import type { AgentProfile, AgentQuota } from './agent-profiles'
 import { patchProfile, useProfileWrite } from './agent-profiles'
 import { QuotaFields } from './agent-quota-view'
+import { ListSkeleton } from '#/components/deck/list-skeleton'
 
 /** Kimi's key write only: the host derives the masked key, tiers and
  * context budget, so its outcome is not predictable (docs/web-motion.md
@@ -409,7 +410,7 @@ export function AgentDetail({
       </div>
       <Section title={t`Quota`}>
         {quotaLoading ? (
-          <p className="px-1 text-caption text-brand-muted">{t`Loading…`}</p>
+          <ListSkeleton rows={2} rowClassName="px-1" />
         ) : (
           <QuotaFields id={profile.id} quota={quota} />
         )}

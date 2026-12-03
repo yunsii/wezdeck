@@ -23,6 +23,7 @@ import {
   matchCompletions,
 } from './skill-complete'
 import type { Completion, SkillOrigin, SkillsReply } from './skill-complete'
+import { ListSkeleton } from '#/components/deck/list-skeleton'
 
 export function useSessionSkills(
   id: string,
@@ -303,7 +304,7 @@ export function SkillsSheet({
             {error}
           </p>
         ) : !reply ? (
-          <p className="py-6 text-center text-caption text-brand-muted">{t`Loading…`}</p>
+          <ListSkeleton rows={4} lines={2} />
         ) : shown.length === 0 ? (
           <p className="py-6 text-center text-caption text-brand-muted">
             {count ? t`Nothing matches` : t`This agent lists no skills yet`}

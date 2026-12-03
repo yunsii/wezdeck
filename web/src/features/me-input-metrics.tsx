@@ -5,6 +5,7 @@ import { z } from '#/lib/zod'
 import { SectionHeading } from '#/components/ui/section-heading'
 import { useLocale } from '#/lib/locale-context'
 import { hostRead } from '#/lib/runtime-client'
+import { ListSkeleton } from '#/components/deck/list-skeleton'
 
 const counts = z.object({
   direct_chars: z.number(),
@@ -66,10 +67,7 @@ export function WebInputMetrics({
     <section className="grid gap-3" data-testid="web-input-metrics">
       <SectionHeading>{t`Web input`}</SectionHeading>
       {query.isPending ? (
-        <p
-          role="status"
-          className="text-caption text-brand-muted"
-        >{t`Loading input activity…`}</p>
+        <ListSkeleton rows={2} lines={2} rowClassName="px-0" />
       ) : query.isError ? (
         <p
           role="alert"

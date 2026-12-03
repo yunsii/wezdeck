@@ -11,6 +11,7 @@ import { remoteLink } from '#/lib/remote-link'
 import { cn } from '#/lib/utils'
 import { useAgo } from './tickets-view'
 import { Disclosure } from '#/components/ui/disclosure'
+import { ListSkeleton } from '#/components/deck/list-skeleton'
 
 const fmt = (n: number) => n.toLocaleString('zh-CN')
 
@@ -103,7 +104,7 @@ export function UsageCard() {
     queryFn: () => remoteLink.usage(),
   })
   if (usage.isPending)
-    return <p className="text-caption text-brand-muted">{t`Loading…`}</p>
+    return <ListSkeleton rows={3} lines={2} rowClassName="px-0" />
   if (usage.isError)
     return <p className="text-body text-status-error">{usage.error.message}</p>
   const u = usage.data

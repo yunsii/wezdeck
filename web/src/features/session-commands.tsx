@@ -16,6 +16,7 @@ import type { Outgoing } from './session-composer'
 import { detailKey, readDetail } from './session-detail-read'
 import type { TitleHistoryItem } from './session-detail-types'
 import { TitleHistoryTimeline } from './session-title-history'
+import { ListSkeleton } from '#/components/deck/list-skeleton'
 
 type HistoryItem = {
   id: string
@@ -227,7 +228,7 @@ function ResumeSheet({
           />
         </div>
       ) : history.isPending ? (
-        <p className="px-4 py-6 text-center text-caption text-brand-muted">{t`Loading…`}</p>
+        <ListSkeleton rows={4} lines={2} rowClassName="px-4" />
       ) : history.isError ? (
         <p className="px-4 py-6 text-center text-body text-status-error">
           {history.error.message}

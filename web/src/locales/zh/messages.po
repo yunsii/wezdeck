@@ -17,7 +17,7 @@ msgstr ""
 msgid " (the disk has read fine since)"
 msgstr "（之后磁盘读取正常）"
 
-#: src/features/session-git.tsx:57
+#: src/features/session-git.tsx:58
 msgctxt "list separator"
 msgid ", "
 msgstr "，"
@@ -39,15 +39,15 @@ msgstr "（可多选）"
 msgid "{ahead} ahead, {behind} behind upstream"
 msgstr "领先上游 {ahead}，落后 {behind}"
 
-#: src/features/session-git.tsx:64
+#: src/features/session-git.tsx:65
 msgid "{ahead} commits not pushed yet."
 msgstr "有 {ahead} 个提交还没推送。"
 
-#: src/features/session-git.tsx:62
+#: src/features/session-git.tsx:63
 msgid "{ahead} commits to push, {behind} to pull."
 msgstr "有 {ahead} 个提交待推送，{behind} 个待拉取。"
 
-#: src/features/session-git.tsx:66
+#: src/features/session-git.tsx:67
 msgid "{behind} commits to pull."
 msgstr "有 {behind} 个提交待拉取。"
 
@@ -73,7 +73,7 @@ msgstr "{count} 张图片"
 msgid "{count} monitors running"
 msgstr "{count} 个 Monitor 运行中"
 
-#: src/features/session-worktree-manager.tsx:130
+#: src/features/session-worktree-manager.tsx:131
 msgid "{count} sessions"
 msgstr "{count} 个会话"
 
@@ -85,7 +85,7 @@ msgstr "{count} 个 Shell 运行中"
 msgid "{count} tool calls"
 msgstr "共 {count} 次工具调用"
 
-#: src/features/session-commands.tsx:140
+#: src/features/session-commands.tsx:141
 msgid "{days} d ago"
 msgstr "{days} 天前"
 
@@ -109,7 +109,7 @@ msgstr "{files} 个文件"
 msgid "{files} files"
 msgstr "{files} 个文件"
 
-#: src/features/session-commands.tsx:138
+#: src/features/session-commands.tsx:139
 msgid "{hours} h ago"
 msgstr "{hours} 小时前"
 
@@ -118,7 +118,7 @@ msgstr "{hours} 小时前"
 msgid "{label} {percent}% used"
 msgstr "{label}已用 {percent}%"
 
-#: src/features/session-worktree-manager.tsx:406
+#: src/features/session-worktree-manager.tsx:402
 msgid "{linked} linked worktrees"
 msgstr "{linked} 个关联 worktree"
 
@@ -126,7 +126,7 @@ msgstr "{linked} 个关联 worktree"
 msgid "{mergedCount} merged"
 msgstr "已合入 {mergedCount} 个子单"
 
-#: src/features/session-commands.tsx:136
+#: src/features/session-commands.tsx:137
 msgid "{minutes} min ago"
 msgstr "{minutes} 分钟前"
 
@@ -134,15 +134,15 @@ msgstr "{minutes} 分钟前"
 msgid "{more} earlier steps"
 msgstr "更早的 {more} 步"
 
-#: src/features/console-usage.tsx:90
+#: src/features/console-usage.tsx:91
 msgid "{n} h"
 msgstr "{n} 小时"
 
-#: src/features/console-usage.tsx:87
+#: src/features/console-usage.tsx:88
 msgid "{n} min"
 msgstr "{n} 分钟"
 
-#: src/features/console-usage.tsx:83
+#: src/features/console-usage.tsx:84
 msgid "{n} s"
 msgstr "{n} 秒"
 
@@ -167,7 +167,7 @@ msgid "{requests} requests, {writes} writes"
 msgstr "请求 {requests} 次，写入 {writes} 次"
 
 #: src/features/console-collab.tsx:349
-#: src/features/ticket-keys.tsx:264
+#: src/features/ticket-keys.tsx:266
 msgid "{runningCount} running"
 msgstr "{runningCount} 运行中"
 
@@ -179,7 +179,7 @@ msgstr "{runningCount} 个子 agent 运行中"
 msgid "{runs} runs"
 msgstr "{runs} 次"
 
-#: src/features/session-git.tsx:53
+#: src/features/session-git.tsx:54
 msgid "{staged} staged"
 msgstr "已暂存 {staged} 个"
 
@@ -196,7 +196,7 @@ msgstr "{staleCount} 个子 agent 很久没动静"
 msgid "{targetLabel} · Links"
 msgstr "{targetLabel} · 外链"
 
-#: src/features/me-autotitle.tsx:215
+#: src/features/me-autotitle.tsx:216
 msgid "{taskCount} tasks"
 msgstr "{taskCount} 项任务"
 
@@ -216,7 +216,7 @@ msgstr "{total} 条已发送消息待确认（其中 {failed} 条发送失败）
 msgid "{total} sent messages not yet confirmed in transcript"
 msgstr "{total} 条已发送消息尚未确认入录"
 
-#: src/features/me-autotitle.tsx:171
+#: src/features/me-autotitle.tsx:172
 #: src/features/ticket-runs.tsx:88
 msgid "{turns} turns"
 msgstr "{turns} 轮"
@@ -229,11 +229,11 @@ msgstr "还有 {unanswered} 个问题没选，agent 只会看到你选了的。"
 msgid "{unread} new"
 msgstr "{unread} 条新消息"
 
-#: src/features/session-git.tsx:54
+#: src/features/session-git.tsx:55
 msgid "{unstaged} modified"
 msgstr "已修改 {unstaged} 个"
 
-#: src/features/session-git.tsx:55
+#: src/features/session-git.tsx:56
 msgid "{untracked} untracked"
 msgstr "未跟踪 {untracked} 个"
 
@@ -250,7 +250,7 @@ msgid "{usedTokens} / {limitTokens} tokens"
 msgstr "{usedTokens} / {limitTokens} token"
 
 #: src/features/console-collab.tsx:354
-#: src/features/ticket-keys.tsx:259
+#: src/features/ticket-keys.tsx:261
 msgid "{waitingCount} waiting"
 msgstr "{waitingCount} 待处理"
 
@@ -270,7 +270,7 @@ msgstr "↓ {tokens} tokens"
 msgid "1 hour"
 msgstr "1 小时"
 
-#: src/features/me-autotitle.tsx:215
+#: src/features/me-autotitle.tsx:216
 msgid "1 task"
 msgstr "1 项任务"
 
@@ -322,7 +322,7 @@ msgstr "7 天额度"
 #~ msgid "A blank agent process and conversation (Ctrl+Shift+n)"
 #~ msgstr "全新的 agent 进程和对话（Ctrl+Shift+n）"
 
-#: src/features/console-usage.tsx:177
+#: src/features/console-usage.tsx:178
 msgid "A direct WebRTC link skips the relay entirely and costs nothing."
 msgstr "WebRTC 直连时完全不经过中转，不产生任何用量。"
 
@@ -370,7 +370,7 @@ msgstr "远程网页端（配对过的手机、平板或其他电脑）经 WebRT
 msgid "A person"
 msgstr "人工"
 
-#: src/features/tickets-view.tsx:487
+#: src/features/tickets-view.tsx:490
 msgid "A person (taken over)"
 msgstr "已由人接管"
 
@@ -406,11 +406,11 @@ msgstr "账号额度"
 msgid "Action sent; waiting for the agent to continue…"
 msgstr "操作已发送，等待 Agent 继续……"
 
-#: src/features/me-autotitle.tsx:169
+#: src/features/me-autotitle.tsx:170
 msgid "Active"
 msgstr "活跃"
 
-#: src/features/me-autotitle.tsx:464
+#: src/features/me-autotitle.tsx:465
 msgid "Active CLI"
 msgstr "当前生效 CLI"
 
@@ -464,7 +464,7 @@ msgstr "拒绝后可以在下面输入框里告诉 Claude 该怎么做。「不�
 msgid "Agent"
 msgstr "智能体"
 
-#: src/features/me-autotitle.tsx:413
+#: src/features/me-autotitle.tsx:414
 msgid "Agent CLI used to generate titles"
 msgstr "用于生成标题的本地智能体 CLI"
 
@@ -476,7 +476,7 @@ msgstr "智能体并发峰值"
 msgid "Agent defaults"
 msgstr "智能体默认值"
 
-#: src/features/me-repositories.tsx:202
+#: src/features/me-repositories.tsx:203
 msgid "Agent for selected repositories"
 msgstr "所选仓库的智能体"
 
@@ -490,8 +490,8 @@ msgstr "Agent 名"
 msgid "Agent sessions"
 msgstr "Agent 会话"
 
-#: src/features/session-commands.tsx:398
-#: src/features/session-skills.tsx:79
+#: src/features/session-commands.tsx:399
+#: src/features/session-skills.tsx:80
 msgid "agent settings and execution mode"
 msgstr "查看设置与执行模式"
 
@@ -503,13 +503,13 @@ msgstr "查看设置与执行模式"
 msgid "Agent turns"
 msgstr "智能体轮次"
 
-#: src/features/session-commands.tsx:282
-#: src/features/session-global-search-preview.tsx:100
+#: src/features/session-commands.tsx:283
+#: src/features/session-global-search-preview.tsx:101
 msgid "Agent unavailable"
 msgstr "Agent 不可用"
 
 #: src/features/console-me.tsx:65
-#: src/features/me-agents.tsx:246
+#: src/features/me-agents.tsx:252
 msgid "Agents"
 msgstr "智能体"
 
@@ -549,18 +549,18 @@ msgstr "发版前对齐接口字段结构"
 msgid "Align the navigation rail and intro pages with the chat list."
 msgstr "把全站导航栏和介绍页统一到会话列表的风格。"
 
-#: src/features/console-diagnostics.tsx:158
+#: src/features/console-diagnostics.tsx:161
 #: src/features/sent-history.tsx:225
 #: src/features/session-view-tabs.tsx:49
 msgid "All"
 msgstr "全部"
 
-#: src/features/tickets-view.tsx:197
+#: src/features/tickets-view.tsx:198
 msgctxt "filter"
 msgid "All"
 msgstr "全部"
 
-#: src/features/console-diagnostics.tsx:169
+#: src/features/console-diagnostics.tsx:172
 msgid "All categories"
 msgstr "全部分类"
 
@@ -584,7 +584,7 @@ msgstr "全部会话"
 msgid "All tags"
 msgstr "全部标签"
 
-#: src/features/me-agent-detail.tsx:92
+#: src/features/me-agent-detail.tsx:93
 msgid "All tiers"
 msgstr "全部档位"
 
@@ -629,11 +629,11 @@ msgstr "答案已发送，等待 Agent 继续……"
 msgid "Antigravity asks to run this"
 msgstr "Antigravity 请求执行此操作"
 
-#: src/features/session-commands.tsx:449
+#: src/features/session-commands.tsx:450
 msgid "Antigravity commands"
 msgstr "Antigravity 命令"
 
-#: src/features/session-commands.tsx:458
+#: src/features/session-commands.tsx:459
 msgid "Antigravity commands, sent into the pane"
 msgstr "Antigravity 命令，直接发到终端窗格"
 
@@ -654,7 +654,7 @@ msgstr "API 错误"
 #~ msgid "API Key · {0}"
 #~ msgstr "API Key · {0}"
 
-#: src/features/me-agent-detail.tsx:80
+#: src/features/me-agent-detail.tsx:81
 msgid "API Key · {masked}"
 msgstr "API Key · {masked}"
 
@@ -671,11 +671,11 @@ msgstr "外观"
 msgid "Application schedules"
 msgstr "应用内计划"
 
-#: src/features/me-agent-detail.tsx:289
+#: src/features/me-agent-detail.tsx:290
 msgid "Applies to new conversations. Resuming a conversation keeps the mode it started with."
 msgstr "对新对话生效；恢复已有对话时沿用它开始时的模式。"
 
-#: src/features/me-repositories.tsx:221
+#: src/features/me-repositories.tsx:222
 msgid "Apply to selected"
 msgstr "应用到所选仓库"
 
@@ -703,7 +703,7 @@ msgstr "批准会选 Claude 的第一个选项（它默认的编辑方式）。�
 msgid "Approve the plan"
 msgstr "批准计划"
 
-#: src/features/me-autotitle.tsx:351
+#: src/features/me-autotitle.tsx:352
 msgid "Approve this device in Device access to manage auto titles."
 msgstr "请先在「设备权限」批准此设备后再管理自动标题。"
 
@@ -760,7 +760,7 @@ msgstr "归档“{title}”？这会将它从会话列表移除。只要对话�
 msgid "Archive session"
 msgstr "归档会话"
 
-#: src/features/me-autotitle.tsx:169
+#: src/features/me-autotitle.tsx:170
 msgid "Archived"
 msgstr "已归档"
 
@@ -784,7 +784,7 @@ msgstr "通知管理会话解决冲突"
 msgid "Assumptions"
 msgstr "假设"
 
-#: src/features/console-activity.tsx:112
+#: src/features/console-activity.tsx:113
 msgid "assumptions challenged"
 msgstr "对前提提出了质疑"
 
@@ -809,17 +809,17 @@ msgid "Attachments"
 msgstr "附件"
 
 #: src/features/console-me.tsx:192
-#: src/features/me-agent-detail.tsx:268
-#: src/features/me-agents.tsx:49
-#: src/features/me-autotitle.tsx:165
-#: src/features/me-autotitle.tsx:372
+#: src/features/me-agent-detail.tsx:269
+#: src/features/me-agents.tsx:50
+#: src/features/me-autotitle.tsx:166
+#: src/features/me-autotitle.tsx:373
 #: src/features/session-statusbar.tsx:93
 #: src/features/session-title-history.tsx:102
 msgid "Auto"
 msgstr "Auto"
 
-#: src/features/me-autotitle.tsx:118
-#: src/features/me-autotitle.tsx:164
+#: src/features/me-autotitle.tsx:119
+#: src/features/me-autotitle.tsx:165
 msgid "Auto · {eff}"
 msgstr "自动 · {eff}"
 
@@ -827,11 +827,11 @@ msgstr "自动 · {eff}"
 msgid "Auto · {provider}"
 msgstr "自动 · {provider}"
 
-#: src/features/me-autotitle.tsx:372
+#: src/features/me-autotitle.tsx:373
 msgid "Auto ({autoChain})"
 msgstr "自动（{autoChain}）"
 
-#: src/features/me-agent-detail.tsx:83
+#: src/features/me-agent-detail.tsx:84
 msgid "Auto compact"
 msgstr "自动压缩窗口"
 
@@ -839,7 +839,7 @@ msgstr "自动压缩窗口"
 msgid "Auto mode enabled"
 msgstr "已开启 Auto 模式"
 
-#: src/features/me-agent-detail.tsx:86
+#: src/features/me-agent-detail.tsx:87
 msgid "Auto mode server"
 msgstr "Auto mode 服务端"
 
@@ -859,11 +859,11 @@ msgstr "自动标题"
 msgid "Auto-approves edits; auto mode off"
 msgstr "自动批准编辑（未开启 Auto 模式）"
 
-#: src/features/me-autotitle.tsx:415
+#: src/features/me-autotitle.tsx:416
 msgid "Auto-title agent CLI"
 msgstr "自动标题智能体 CLI"
 
-#: src/features/me-autotitle.tsx:337
+#: src/features/me-autotitle.tsx:338
 msgid "Auto-title settings saved"
 msgstr "自动标题配置已保存"
 
@@ -885,7 +885,7 @@ msgstr "自动升级重启失败：{failed}"
 #~ msgid "Automation"
 #~ msgstr "自动化"
 
-#: src/features/me-agent-detail.tsx:431
+#: src/features/me-agent-detail.tsx:432
 msgid "Availability and note"
 msgstr "可用状态与备注"
 
@@ -905,7 +905,7 @@ msgstr "仅可在本机打开终端"
 #: src/features/console-host.tsx:93
 #: src/features/console-me.tsx:425
 #: src/features/public-header.tsx:50
-#: src/features/session-worktree-manager.tsx:460
+#: src/features/session-worktree-manager.tsx:456
 #: src/features/ticket-header.tsx:93
 msgid "Back"
 msgstr "返回"
@@ -922,7 +922,7 @@ msgstr "返回修改"
 msgid "Back to parent ticket"
 msgstr "返回父工单"
 
-#: src/features/console-collab-run.tsx:137
+#: src/features/console-collab-run.tsx:138
 msgid "Backend"
 msgstr "后端"
 
@@ -934,8 +934,8 @@ msgstr "后台"
 msgid "Background"
 msgstr "后台运行"
 
-#: src/features/me-autotitle.tsx:398
-#: src/features/me-autotitle.tsx:400
+#: src/features/me-autotitle.tsx:399
+#: src/features/me-autotitle.tsx:401
 msgid "Background auto-titling"
 msgstr "后台自动更新标题"
 
@@ -952,11 +952,11 @@ msgstr "备份 VHDX"
 msgid "Bar"
 msgstr "细线"
 
-#: src/features/console-collab-run.tsx:141
+#: src/features/console-collab-run.tsx:142
 msgid "Base commit"
 msgstr "基线提交"
 
-#: src/features/me-agent-detail.tsx:79
+#: src/features/me-agent-detail.tsx:80
 msgid "Base URL"
 msgstr "Base URL"
 
@@ -1005,7 +1005,7 @@ msgstr "当前设备无法连接浏览器推送服务（FCM/GMS）。"
 msgid "Browsers and scripts that used the local Runtime since it started. They read and write without a device key, so there is nothing to approve here."
 msgstr "本次 Runtime 启动以来访问过它的浏览器和脚本。它们读写都不需要设备密钥，这里没有需要批准的。"
 
-#: src/features/session-skills.tsx:50
+#: src/features/session-skills.tsx:51
 msgid "Built in"
 msgstr "内置"
 
@@ -1033,7 +1033,7 @@ msgstr "按触发来源"
 msgid "Bypass sandbox"
 msgstr "绕过沙箱"
 
-#: src/features/console-collab-run.tsx:175
+#: src/features/console-collab-run.tsx:176
 msgid "Bytes"
 msgstr "字节"
 
@@ -1108,8 +1108,8 @@ msgstr "能力（{capabilityCount}）"
 msgid "Carry a brief"
 msgstr "携带简报"
 
-#: src/features/console-diagnostics.tsx:167
-#: src/features/console-diagnostics.tsx:309
+#: src/features/console-diagnostics.tsx:170
+#: src/features/console-diagnostics.tsx:315
 msgid "Category"
 msgstr "分类"
 
@@ -1129,7 +1129,7 @@ msgstr "提出异议"
 msgid "changed {edited} files +{added} −{removed}"
 msgstr "改了 {edited} 个文件 +{added} −{removed}"
 
-#: src/features/session-git.tsx:226
+#: src/features/session-git.tsx:227
 msgctxt "git"
 msgid "Changes"
 msgstr "变更"
@@ -1186,7 +1186,7 @@ msgstr "检查中…"
 msgid "Child finished"
 msgstr "子单结束"
 
-#: src/features/ticket-keys.tsx:274
+#: src/features/ticket-keys.tsx:276
 msgid "Child tickets"
 msgstr "子工单"
 
@@ -1207,11 +1207,11 @@ msgstr "Chrome Service Worker 缓存"
 msgid "Chrome Web Push requires mtalk.google.com:5228 (and Google Play Services on Android). Check chrome://gcm-internals, route FCM/GMS through your proxy, or try Firefox/Edge."
 msgstr "Chrome Web Push 依赖 mtalk.google.com:5228（Android 还需 Google Play 服务）。可在 chrome://gcm-internals 检查连通性、在代理中放行 FCM/GMS，或尝试 Firefox/Edge。"
 
-#: src/features/console-activity.tsx:110
+#: src/features/console-activity.tsx:111
 msgid "claimed"
 msgstr "认领"
 
-#: src/features/me-agent-detail.tsx:296
+#: src/features/me-agent-detail.tsx:297
 msgid "Claude asks to accept Bypass Permissions mode once at the terminal. Until it is accepted, the web console cannot send to that session."
 msgstr "Claude 首次以完全访问启动时，会在终端要求确认一次 Bypass Permissions 模式；确认之前，网页无法向该会话发送消息。"
 
@@ -1219,11 +1219,11 @@ msgstr "Claude 首次以完全访问启动时，会在终端要求确认一次 B
 msgid "Claude asks to run this"
 msgstr "Claude 请求执行"
 
-#: src/features/session-commands.tsx:449
+#: src/features/session-commands.tsx:450
 msgid "Claude commands"
 msgstr "Claude 命令"
 
-#: src/features/session-commands.tsx:459
+#: src/features/session-commands.tsx:460
 msgid "Claude commands, sent into the pane"
 msgstr "Claude 命令，发进窗格执行"
 
@@ -1236,7 +1236,7 @@ msgid "Clear input"
 msgstr "清空输入"
 
 #: src/components/deck/list-header.tsx:110
-#: src/features/console-diagnostics.tsx:142
+#: src/features/console-diagnostics.tsx:145
 #: src/features/repo-links.tsx:306
 msgid "Clear search"
 msgstr "清除搜索"
@@ -1245,12 +1245,12 @@ msgstr "清除搜索"
 #~ msgid "Clearing…"
 #~ msgstr "处理中…"
 
-#: src/features/me-agent-detail.tsx:214
-#: src/features/me-agents.tsx:47
+#: src/features/me-agent-detail.tsx:215
+#: src/features/me-agents.tsx:48
 msgid "CLI default"
 msgstr "CLI 默认模型"
 
-#: src/features/me-agent-detail.tsx:215
+#: src/features/me-agent-detail.tsx:216
 msgid "CLI selects automatically"
 msgstr "由 CLI 自动选择"
 
@@ -1288,8 +1288,8 @@ msgstr "关闭工单"
 msgid "Close window"
 msgstr "关闭窗口"
 
-#: src/features/console-activity.tsx:114
-#: src/features/tickets-view.tsx:116
+#: src/features/console-activity.tsx:115
+#: src/features/tickets-view.tsx:117
 msgctxt "ticket status"
 msgid "closed"
 msgstr "已关闭"
@@ -1303,7 +1303,7 @@ msgstr "关闭时间"
 msgid "Closing…"
 msgstr "关闭中…"
 
-#: src/features/console-usage.tsx:174
+#: src/features/console-usage.tsx:175
 msgid "Cloudflare measures that time in GB-s: memory in GB × seconds running. The relay is billed at 128 MB, so each second counts as 0.128 GB-s; {freeGbs} GB-s free a day is about {freeTime}. Used today: {usedGbs} GB-s."
 msgstr "Cloudflare 用「GB-秒」计时长：占用内存（GB）× 运行秒数。中转固定按 128 MB 计，运行 1 秒记 0.128 GB-秒；每天免费 {freeGbs} GB-秒，约 {freeTime}。今天已用 {usedGbs} GB-秒。"
 
@@ -1311,7 +1311,7 @@ msgstr "Cloudflare 用「GB-秒」计时长：占用内存（GB）× 运行秒�
 msgid "Codex is no longer running in this terminal."
 msgstr "此终端中的 Codex 已退出。"
 
-#: src/features/tickets-view.tsx:254
+#: src/features/tickets-view.tsx:255
 msgid "Collab data unavailable: {unavailable}"
 msgstr "协作数据不可用：{unavailable}"
 
@@ -1320,12 +1320,12 @@ msgid "Collab metrics"
 msgstr "协作指标"
 
 #: src/features/me-notifications.tsx:159
-#: src/features/ticket-keys.tsx:147
-#: src/features/tickets-view.tsx:353
+#: src/features/ticket-keys.tsx:149
+#: src/features/tickets-view.tsx:356
 msgid "Collab tickets"
 msgstr "协作工单"
 
-#: src/features/ticket-keys.tsx:234
+#: src/features/ticket-keys.tsx:236
 msgid "Collapse child tickets"
 msgstr "折叠子工单"
 
@@ -1341,8 +1341,8 @@ msgstr "折叠会话列表"
 msgid "Collector"
 msgstr "采集耗时"
 
-#: src/features/console-collab-run.tsx:127
-#: src/features/session-skills.tsx:51
+#: src/features/console-collab-run.tsx:128
+#: src/features/session-skills.tsx:52
 msgid "Command"
 msgstr "命令"
 
@@ -1358,7 +1358,7 @@ msgstr "命令输出"
 msgid "Command sent: {command}"
 msgstr "已发送命令 {command}"
 
-#: src/features/session-commands.tsx:463
+#: src/features/session-commands.tsx:464
 #: src/features/session-composer-tools.tsx:144
 msgid "Commands"
 msgstr "命令"
@@ -1367,7 +1367,7 @@ msgstr "命令"
 #~ msgid "Commands and skills"
 #~ msgstr "命令与能力"
 
-#: src/features/session-skills.tsx:121
+#: src/features/session-skills.tsx:122
 msgid "Commands, skills and contacts"
 msgstr "命令、能力与成员"
 
@@ -1375,7 +1375,7 @@ msgstr "命令、能力与成员"
 msgid "Comment"
 msgstr "批注"
 
-#: src/features/session-git.tsx:233
+#: src/features/session-git.tsx:234
 msgctxt "git"
 msgid "Commits"
 msgstr "提交"
@@ -1417,7 +1417,7 @@ msgstr "完成，D 盘回收 {recovered}"
 msgid "Composer"
 msgstr "输入框"
 
-#: src/features/me-agent-detail.tsx:393
+#: src/features/me-agent-detail.tsx:394
 msgid "Configured"
 msgstr "已配置"
 
@@ -1462,7 +1462,7 @@ msgstr "已确认：建了 {n} 张子单，调度已启动"
 msgid "conflict"
 msgstr "冲突"
 
-#: src/features/session-git.tsx:183
+#: src/features/session-git.tsx:184
 msgctxt "git"
 msgid "Conflicts"
 msgstr "冲突"
@@ -1528,8 +1528,8 @@ msgstr "上下文已自动压缩"
 msgid "Context compactions"
 msgstr "上下文压缩次数"
 
-#: src/features/session-commands.tsx:431
-#: src/features/session-skills.tsx:65
+#: src/features/session-commands.tsx:432
+#: src/features/session-skills.tsx:66
 msgid "context usage"
 msgstr "上下文占用"
 
@@ -1541,7 +1541,7 @@ msgstr "会话"
 msgid "Conversation startup is still in progress"
 msgstr "会话仍在启动中"
 
-#: src/features/session-commands.tsx:197
+#: src/features/session-commands.tsx:198
 msgid "Conversation views"
 msgstr "会话视图"
 
@@ -1571,7 +1571,7 @@ msgstr "已复制路径"
 msgid "Copied reference"
 msgstr "已复制引用"
 
-#: src/features/console-diagnostics.tsx:336
+#: src/features/console-diagnostics.tsx:342
 msgid "Copied the raw line"
 msgstr "已复制原始日志"
 
@@ -1632,12 +1632,12 @@ msgstr "复制链接"
 #: src/features/host-file-sheet.tsx:96
 #: src/features/session-worktree-detail.tsx:81
 #: src/features/session-worktree-detail.tsx:82
-#: src/features/session-worktree-manager.tsx:224
 #: src/features/session-worktree-manager.tsx:225
+#: src/features/session-worktree-manager.tsx:226
 msgid "Copy path"
 msgstr "复制路径"
 
-#: src/features/console-diagnostics.tsx:340
+#: src/features/console-diagnostics.tsx:346
 msgid "Copy raw line"
 msgstr "复制原始日志"
 
@@ -1647,12 +1647,12 @@ msgstr "复制引用"
 
 #: src/features/copy-reference.tsx:126
 #: src/features/copy-reference.tsx:127
-#: src/features/me-agent-detail.tsx:400
 #: src/features/me-agent-detail.tsx:401
+#: src/features/me-agent-detail.tsx:402
 #: src/features/session-info-actions.tsx:121
 #: src/features/session-row-menu.tsx:160
 #: src/features/ticket-info.tsx:154
-#: src/features/ticket-keys.tsx:409
+#: src/features/ticket-keys.tsx:411
 msgid "Copy reference"
 msgstr "复制引用"
 
@@ -1693,8 +1693,8 @@ msgstr "复制 WSL 会话接力命令"
 msgid "Cost"
 msgstr "花费"
 
-#: src/features/session-commands.tsx:436
-#: src/features/session-skills.tsx:66
+#: src/features/session-commands.tsx:437
+#: src/features/session-skills.tsx:67
 msgid "cost and limits"
 msgstr "费用与额度"
 
@@ -1702,7 +1702,7 @@ msgstr "费用与额度"
 msgid "Could not change the device: {changeError}"
 msgstr "操作失败：{changeError}"
 
-#: src/features/session-worktree-manager.tsx:258
+#: src/features/session-worktree-manager.tsx:259
 msgid "Could not copy path"
 msgstr "无法复制路径"
 
@@ -1718,15 +1718,15 @@ msgstr "无法复制到剪贴板"
 msgid "Could not create it: {reason}"
 msgstr "创建失败：{reason}"
 
-#: src/features/me-agents.tsx:173
+#: src/features/me-agents.tsx:174
 msgid "Could not read agent profiles."
 msgstr "无法读取智能体配置。"
 
-#: src/features/me-autotitle.tsx:359
+#: src/features/me-autotitle.tsx:360
 msgid "Could not read auto-title status."
 msgstr "无法读取自动标题状态。"
 
-#: src/features/me-repositories.tsx:175
+#: src/features/me-repositories.tsx:176
 msgid "Could not read repositories."
 msgstr "无法读取仓库列表。"
 
@@ -1738,7 +1738,7 @@ msgstr "读不到设备列表：{errorText}"
 msgid "Could not read the sources: {errorText}"
 msgstr "读不到本机来源：{errorText}"
 
-#: src/features/me-agent-detail.tsx:316
+#: src/features/me-agent-detail.tsx:317
 msgid "Could not save availability and note"
 msgstr "可用性和备注没有保存成功"
 
@@ -1754,7 +1754,7 @@ msgstr "无法保存跟进备注"
 msgid "Could not save session tags"
 msgstr "无法保存会话标签"
 
-#: src/features/me-agent-detail.tsx:189
+#: src/features/me-agent-detail.tsx:190
 msgid "Could not save the model"
 msgstr "模型没有保存成功"
 
@@ -1762,11 +1762,11 @@ msgstr "模型没有保存成功"
 msgid "Could not save the order"
 msgstr "顺序没能保存"
 
-#: src/features/me-agent-detail.tsx:284
+#: src/features/me-agent-detail.tsx:285
 msgid "Could not save the permission mode"
 msgstr "权限模式没有保存成功"
 
-#: src/features/me-agents.tsx:199
+#: src/features/me-agents.tsx:200
 msgid "Could not save the system default"
 msgstr "系统默认没有保存成功"
 
@@ -1775,7 +1775,7 @@ msgstr "系统默认没有保存成功"
 msgid "Could not start a new conversation"
 msgstr "无法开始新对话"
 
-#: src/features/console-usage.tsx:147
+#: src/features/console-usage.tsx:148
 msgid "Counted: {other} calls + {wsIn} incoming WebSocket messages ÷ 20 (≈ {billable}); {wsOut} outgoing messages are free."
 msgstr "计费：普通请求 {other} 次 + 收到的 WebSocket 消息 {wsIn} 条 ÷ 20（≈ {billable}）；发出的 {wsOut} 条免费。"
 
@@ -1854,15 +1854,15 @@ msgstr "Ctrl+C"
 
 #: src/features/session-title-history.tsx:106
 #: src/features/session-title-history.tsx:230
-#: src/features/session-worktree-manager.tsx:185
+#: src/features/session-worktree-manager.tsx:186
 msgid "Current"
 msgstr "当前"
 
-#: src/features/me-agent-detail.tsx:221
+#: src/features/me-agent-detail.tsx:222
 msgid "Current API key"
 msgstr "当前 API 密钥"
 
-#: src/features/me-autotitle.tsx:461
+#: src/features/me-autotitle.tsx:462
 msgid "Current runner"
 msgstr "当前运行状态"
 
@@ -1897,7 +1897,7 @@ msgstr "每日额度"
 msgid "Dark"
 msgstr "深色"
 
-#: src/features/tickets-view.tsx:155
+#: src/features/tickets-view.tsx:156
 msgid "data as of {time}"
 msgstr "数据截至 {time}"
 
@@ -1905,7 +1905,7 @@ msgstr "数据截至 {time}"
 msgid "Decision"
 msgstr "决定"
 
-#: src/features/me-agents.tsx:99
+#: src/features/me-agents.tsx:100
 msgid "Default"
 msgstr "默认"
 
@@ -1913,7 +1913,7 @@ msgstr "默认"
 msgid "Default ({defaultBackend})"
 msgstr "默认 ({defaultBackend})"
 
-#: src/features/me-repositories.tsx:101
+#: src/features/me-repositories.tsx:102
 msgid "Default agent"
 msgstr "默认智能体"
 
@@ -1992,14 +1992,14 @@ msgstr "描述现象、粘贴截图或随手记录，AI 会整理为结构化工
 msgid "Desk idle for"
 msgstr "终端空闲"
 
-#: src/features/me-input-metrics.tsx:104
-#: src/features/me-input-metrics.tsx:127
+#: src/features/me-input-metrics.tsx:102
+#: src/features/me-input-metrics.tsx:125
 msgid "Desktop"
 msgstr "桌面"
 
 #: src/features/session-worktree-detail.tsx:72
-#: src/features/session-worktree-manager.tsx:123
-#: src/features/session-worktree-manager.tsx:201
+#: src/features/session-worktree-manager.tsx:124
+#: src/features/session-worktree-manager.tsx:202
 msgid "Detached"
 msgstr "游离分支"
 
@@ -2020,7 +2020,7 @@ msgstr "开发习惯"
 msgid "Development habits are unavailable."
 msgstr "暂无法查看开发习惯。"
 
-#: src/features/me-input-metrics.tsx:110
+#: src/features/me-input-metrics.tsx:108
 msgid "Device"
 msgstr "设备"
 
@@ -2028,8 +2028,8 @@ msgstr "设备"
 msgid "Device access"
 msgstr "设备授权"
 
-#: src/features/console-diagnostics.tsx:200
-#: src/features/console-diagnostics.tsx:225
+#: src/features/console-diagnostics.tsx:203
+#: src/features/console-diagnostics.tsx:229
 #: src/features/console-me.tsx:359
 #: src/features/console-shell.tsx:116
 msgid "Diagnostics"
@@ -2051,12 +2051,12 @@ msgstr "变更"
 msgid "Diff review feedback:"
 msgstr "变更审阅修改意见："
 
-#: src/features/me-input-metrics.tsx:111
+#: src/features/me-input-metrics.tsx:109
 #: src/features/remote-badge.tsx:91
 msgid "Direct"
 msgstr "直连"
 
-#: src/features/me-input-metrics.tsx:97
+#: src/features/me-input-metrics.tsx:95
 msgid "Direct input share"
 msgstr "直接输入占比"
 
@@ -2069,15 +2069,15 @@ msgstr "目录"
 msgid "Disable on this device"
 msgstr "在此设备上关闭"
 
-#: src/features/me-agent-detail.tsx:334
+#: src/features/me-agent-detail.tsx:335
 msgid "Disable this agent"
 msgstr "停用此 Agent"
 
-#: src/features/me-agent-detail.tsx:390
-#: src/features/me-agents.tsx:40
-#: src/features/me-agents.tsx:222
-#: src/features/me-autotitle.tsx:432
-#: src/features/me-repositories.tsx:40
+#: src/features/me-agent-detail.tsx:391
+#: src/features/me-agents.tsx:41
+#: src/features/me-agents.tsx:223
+#: src/features/me-autotitle.tsx:433
+#: src/features/me-repositories.tsx:41
 msgid "Disabled"
 msgstr "已停用"
 
@@ -2133,7 +2133,7 @@ msgid "done {when}"
 msgstr "{when} 完成"
 
 #: src/features/session-chat-badges.tsx:23
-#: src/features/ticket-keys.tsx:375
+#: src/features/ticket-keys.tsx:377
 msgid "Draft"
 msgstr "草稿"
 
@@ -2171,7 +2171,7 @@ msgstr "修改重发"
 msgid "Edit group name"
 msgstr "修改组名"
 
-#: src/features/me-agent-detail.tsx:82
+#: src/features/me-agent-detail.tsx:83
 msgid "Effort"
 msgstr "推理力度"
 
@@ -2225,7 +2225,7 @@ msgstr "开启中…"
 #~ msgid "End this agent process and start a blank conversation in the same pane. The current conversation stays available in Switch conversation."
 #~ msgstr "结束当前 Agent 进程，并在同一窗格开始空白对话。当前对话仍可在“切换会话”中找到。"
 
-#: src/features/tickets-view.tsx:192
+#: src/features/tickets-view.tsx:193
 msgctxt "filter"
 msgid "Ended"
 msgstr "已完结"
@@ -2253,7 +2253,7 @@ msgstr "Enter 发送 · Shift+Enter 换行"
 msgid "Error"
 msgstr "错误"
 
-#: src/features/console-diagnostics.tsx:160
+#: src/features/console-diagnostics.tsx:163
 msgid "Errors"
 msgstr "错误"
 
@@ -2274,7 +2274,7 @@ msgstr "晚间"
 msgid "Event stream"
 msgstr "事件流"
 
-#: src/features/console-usage.tsx:168
+#: src/features/console-usage.tsx:169
 msgid "Every 20 messages the relay receives count as one request; messages it sends and protocol pings are free."
 msgstr "中转每收到 20 条消息算 1 次请求；它发出的消息和协议层 ping 免费。"
 
@@ -2315,7 +2315,7 @@ msgstr "执行模式：{mode}"
 msgid "Exit"
 msgstr "退出码"
 
-#: src/features/ticket-keys.tsx:234
+#: src/features/ticket-keys.tsx:236
 msgid "Expand child tickets"
 msgstr "展开子工单"
 
@@ -2333,12 +2333,12 @@ msgstr "展开会话列表"
 msgid "Expired"
 msgstr "已过期"
 
-#: src/features/me-agent-detail.tsx:98
+#: src/features/me-agent-detail.tsx:99
 msgid "Fable tier"
 msgstr "Fable 档"
 
 #: src/features/ticket-pipeline.tsx:106
-#: src/features/tickets-view.tsx:118
+#: src/features/tickets-view.tsx:119
 msgid "failed"
 msgstr "失败"
 
@@ -2381,11 +2381,11 @@ msgstr "已启用 Fast 模式"
 msgid "fe1 local schedule is unavailable."
 msgstr "fe1 本机计划暂不可用。"
 
-#: src/features/session-skills.tsx:52
+#: src/features/session-skills.tsx:53
 msgid "Feishu member"
 msgstr "飞书成员"
 
-#: src/features/session-skills.tsx:132
+#: src/features/session-skills.tsx:133
 msgid "Feishu members"
 msgstr "飞书成员"
 
@@ -2397,7 +2397,7 @@ msgstr "飞书成员"
 msgid "File"
 msgstr "文件"
 
-#: src/features/session-git.tsx:58
+#: src/features/session-git.tsx:59
 msgid "Files: {list}."
 msgstr "文件：{list}。"
 
@@ -2420,7 +2420,7 @@ msgstr "筛选工单"
 msgid "Filter: {selected}"
 msgstr "筛选：{selected}"
 
-#: src/features/console-collab-run.tsx:103
+#: src/features/console-collab-run.tsx:104
 msgid "Final output"
 msgstr "最终输出"
 
@@ -2511,8 +2511,8 @@ msgstr "来自最近一次对话"
 msgid "from the Web"
 msgstr "网页发起"
 
-#: src/features/me-agent-detail.tsx:269
-#: src/features/me-agents.tsx:49
+#: src/features/me-agent-detail.tsx:270
+#: src/features/me-agents.tsx:50
 #: src/features/session-statusbar.tsx:99
 msgid "Full access"
 msgstr "完全访问"
@@ -2546,8 +2546,8 @@ msgstr "立即生成报告"
 #~ msgid "Git authors"
 #~ msgstr "Git 作者"
 
-#: src/features/session-git.tsx:220
-#: src/features/session-git.tsx:359
+#: src/features/session-git.tsx:221
+#: src/features/session-git.tsx:360
 msgid "Git status"
 msgstr "Git 状态"
 
@@ -2572,7 +2572,7 @@ msgstr "授权失败（{micError}），点此重试"
 msgid "Group name"
 msgstr "组名"
 
-#: src/features/me-agent-detail.tsx:97
+#: src/features/me-agent-detail.tsx:98
 msgid "Haiku tier"
 msgstr "Haiku 档"
 
@@ -2617,7 +2617,7 @@ msgstr "接力 brief"
 msgid "Handoff failed"
 msgstr "接力失败"
 
-#: src/features/tickets-view.tsx:486
+#: src/features/tickets-view.tsx:489
 msgid "Headless worker"
 msgstr "后台执行"
 
@@ -2625,11 +2625,11 @@ msgstr "后台执行"
 msgid "Held by interactive session"
 msgstr "交互会话接管中"
 
-#: src/features/console-collab-run.tsx:204
+#: src/features/console-collab-run.tsx:205
 msgid "Hide initial prompt"
 msgstr "收起初始消息"
 
-#: src/features/session-global-search-results.tsx:103
+#: src/features/session-global-search-results.tsx:109
 msgid "History"
 msgstr "历史"
 
@@ -2660,7 +2660,7 @@ msgstr "主机健康"
 
 #: src/features/remote-badge.tsx:88
 #: src/features/remote-badge.tsx:95
-#: src/features/tickets-view.tsx:140
+#: src/features/tickets-view.tsx:141
 msgid "Host offline"
 msgstr "主机离线"
 
@@ -2686,8 +2686,8 @@ msgstr "主机信号"
 msgid "Host status"
 msgstr "主机状态"
 
-#: src/features/console-activity.tsx:243
-#: src/features/tickets-view.tsx:141
+#: src/features/console-activity.tsx:244
+#: src/features/tickets-view.tsx:142
 msgid "Host unreachable right now"
 msgstr "暂时连不上主机"
 
@@ -2714,7 +2714,7 @@ msgstr "架构解析"
 msgid "How it will be done"
 msgstr "打算怎么做"
 
-#: src/features/console-usage.tsx:163
+#: src/features/console-usage.tsx:164
 msgid "How the WebSocket is billed"
 msgstr "WebSocket 怎么计费"
 
@@ -2741,7 +2741,7 @@ msgstr "图片预览"
 msgid "Image viewer"
 msgstr "图片查看"
 
-#: src/features/me-input-metrics.tsx:113
+#: src/features/me-input-metrics.tsx:111
 #: src/features/session-composer-tools.tsx:114
 msgid "Images"
 msgstr "图片"
@@ -2759,7 +2759,7 @@ msgstr "实施"
 msgid "Implement done"
 msgstr "实施完成"
 
-#: src/features/tickets-view.tsx:112
+#: src/features/tickets-view.tsx:113
 msgid "in progress"
 msgstr "进行中"
 
@@ -2771,7 +2771,7 @@ msgstr "进行中"
 msgid "In Safari tap Share, then “Add to Home Screen”."
 msgstr "在 Safari 里点「分享」，再选「添加到主屏幕」。"
 
-#: src/features/session-worktree-manager.tsx:124
+#: src/features/session-worktree-manager.tsx:125
 msgid "In use"
 msgstr "仍在使用"
 
@@ -2783,7 +2783,7 @@ msgstr "收件箱"
 msgid "Include session context"
 msgstr "附带当前会话上下文"
 
-#: src/features/console-collab-run.tsx:145
+#: src/features/console-collab-run.tsx:146
 msgid "Initial prompt"
 msgstr "初始消息"
 
@@ -2791,11 +2791,11 @@ msgstr "初始消息"
 msgid "Initial prompt by phase (est. tokens)"
 msgstr "各阶段初始消息（估算 token）"
 
-#: src/features/tickets-view.tsx:485
+#: src/features/tickets-view.tsx:488
 msgid "Initiator"
 msgstr "发起方"
 
-#: src/features/me-input-metrics.tsx:77
+#: src/features/me-input-metrics.tsx:75
 msgid "Input activity is unavailable."
 msgstr "输入活动暂不可用。"
 
@@ -2892,7 +2892,7 @@ msgstr "跳到你的消息：{text}"
 msgid "Just compacted; updates after the next reply"
 msgstr "刚压缩，下一次回复后更新"
 
-#: src/features/session-commands.tsx:135
+#: src/features/session-commands.tsx:136
 msgid "just now"
 msgstr "刚刚"
 
@@ -2914,7 +2914,7 @@ msgstr "保留工作树"
 msgid "Keyboard shortcuts"
 msgstr "键盘快捷键"
 
-#: src/features/me-agent-detail.tsx:131
+#: src/features/me-agent-detail.tsx:132
 msgid "Kimi API key"
 msgstr "Kimi API 密钥"
 
@@ -3000,11 +3000,11 @@ msgstr "最新输出"
 msgid "Latest run"
 msgstr "最近一次运行"
 
-#: src/features/console-collab-run.tsx:115
+#: src/features/console-collab-run.tsx:116
 msgid "Launch details"
 msgstr "启动详情"
 
-#: src/features/me-agent-detail.tsx:141
+#: src/features/me-agent-detail.tsx:142
 msgid "Leave blank to keep current key"
 msgstr "留空以保留当前密钥"
 
@@ -3020,12 +3020,12 @@ msgstr "字母键只在光标不在输入框里时生效。Alt+N 在输入框里
 #~ msgid "Letter keys work when the caret is not in a text box. Chrome may keep Ctrl+N for a new window; c does the same."
 #~ msgstr "字母键只在光标不在输入框里时生效。Chrome 可能把 Ctrl+N 留给「新窗口」，这时按 c 效果相同。"
 
-#: src/features/console-diagnostics.tsx:152
-#: src/features/console-diagnostics.tsx:308
+#: src/features/console-diagnostics.tsx:155
+#: src/features/console-diagnostics.tsx:314
 msgid "Level"
 msgstr "级别"
 
-#: src/features/session-git.tsx:67
+#: src/features/session-git.tsx:68
 msgid "Level with upstream."
 msgstr "与上游一致。"
 
@@ -3047,11 +3047,11 @@ msgstr "额度更新于{limitsAt}"
 msgid "Links"
 msgstr "外链"
 
-#: src/features/session-skills.tsx:82
+#: src/features/session-skills.tsx:83
 msgid "list available commands"
 msgstr "查看可用命令"
 
-#: src/features/console-collab-run.tsx:58
+#: src/features/console-collab-run.tsx:59
 #: src/features/ticket-manager-panel.tsx:392
 msgid "live"
 msgstr "实时"
@@ -3069,7 +3069,7 @@ msgstr "加载更早"
 msgid "Load earlier ({start} more)"
 msgstr "加载更早（还有 {start} 条）"
 
-#: src/features/session-global-search-results.tsx:118
+#: src/features/session-global-search-results.tsx:124
 msgid "Load more"
 msgstr "加载更多"
 
@@ -3090,8 +3090,8 @@ msgid "Loading diff…"
 msgstr "加载变更中…"
 
 #: src/features/me-input-metrics.tsx:72
-msgid "Loading input activity…"
-msgstr "正在加载输入活动…"
+#~ msgid "Loading input activity…"
+#~ msgstr "正在加载输入活动…"
 
 #: src/features/image-viewer.tsx:126
 msgid "Loading original…"
@@ -3114,33 +3114,19 @@ msgstr "正在加载窗口…"
 msgid "Loading WSL tasks…"
 msgstr "正在加载 WSL 任务…"
 
+#: src/components/deck/list-skeleton.tsx:40
 #: src/features/chat-controls.tsx:71
-#: src/features/console-activity.tsx:249
-#: src/features/console-collab-run.tsx:216
 #: src/features/console-collab.tsx:225
-#: src/features/console-diagnostics.tsx:109
 #: src/features/console-shared.tsx:86
-#: src/features/console-usage.tsx:106
 #: src/features/host-file-body.tsx:43
-#: src/features/me-agent-detail.tsx:412
-#: src/features/me-agents.tsx:240
-#: src/features/me-autotitle.tsx:366
-#: src/features/me-repositories.tsx:252
 #: src/features/repo-links.tsx:149
-#: src/features/session-commands.tsx:230
-#: src/features/session-git.tsx:372
-#: src/features/session-global-search-preview.tsx:28
-#: src/features/session-global-search-results.tsx:61
-#: src/features/session-global-search-results.tsx:118
+#: src/features/session-global-search-results.tsx:124
 #: src/features/session-header.tsx:322
 #: src/features/session-skeleton.tsx:20
-#: src/features/session-skills.tsx:306
-#: src/features/session-worktree-manager.tsx:382
-#: src/features/tickets-view.tsx:252
 msgid "Loading…"
 msgstr "加载中…"
 
-#: src/features/session-worktree-manager.tsx:121
+#: src/features/session-worktree-manager.tsx:122
 msgid "Local changes"
 msgstr "有本地改动"
 
@@ -3154,16 +3140,16 @@ msgstr "有本地改动"
 msgid "Local entry"
 msgstr "本机入口"
 
-#: src/features/console-diagnostics.tsx:234
+#: src/features/console-diagnostics.tsx:238
 msgid "Log entry"
 msgstr "日志详情"
 
-#: src/features/console-diagnostics.tsx:196
-#: src/features/console-diagnostics.tsx:262
+#: src/features/console-diagnostics.tsx:199
+#: src/features/console-diagnostics.tsx:268
 msgid "Log stream"
 msgstr "日志流"
 
-#: src/features/me-agent-detail.tsx:80
+#: src/features/me-agent-detail.tsx:81
 msgid "Login"
 msgstr "登录"
 
@@ -3171,19 +3157,19 @@ msgstr "登录"
 msgid "Long turn completed"
 msgstr "长任务完成"
 
-#: src/features/me-agents.tsx:205
+#: src/features/me-agents.tsx:206
 msgid "Machine setting"
 msgstr "机器配置"
 
-#: src/features/console-activity.tsx:104
+#: src/features/console-activity.tsx:105
 msgid "made progress"
 msgstr "有进展"
 
-#: src/features/session-worktree-manager.tsx:188
+#: src/features/session-worktree-manager.tsx:189
 msgid "Main checkout"
 msgstr "主工作树"
 
-#: src/features/session-skills.tsx:81
+#: src/features/session-skills.tsx:82
 msgid "manage MCP servers"
 msgstr "管理 MCP 服务"
 
@@ -3192,20 +3178,20 @@ msgstr "管理 MCP 服务"
 msgid "Manage tags"
 msgstr "管理标签"
 
-#: src/features/session-commands.tsx:403
-#: src/features/session-skills.tsx:80
+#: src/features/session-commands.tsx:404
+#: src/features/session-skills.tsx:81
 msgid "manage tool permission rules"
 msgstr "管理工具权限规则"
 
-#: src/features/session-worktree-manager.tsx:172
+#: src/features/session-worktree-manager.tsx:173
 msgid "Manage worktree"
 msgstr "管理工作树"
 
-#: src/features/me-agent-detail.tsx:425
+#: src/features/me-agent-detail.tsx:426
 msgid "Managed in host configuration"
 msgstr "由主机配置管理"
 
-#: src/features/me-agent-detail.tsx:212
+#: src/features/me-agent-detail.tsx:213
 msgid "Managed override"
 msgstr "受管模型覆盖"
 
@@ -3234,7 +3220,7 @@ msgstr "管理会话已启动"
 msgid "Manual"
 msgstr "手动"
 
-#: src/features/me-autotitle.tsx:161
+#: src/features/me-autotitle.tsx:162
 msgid "Manual /rename"
 msgstr "手动 /rename"
 
@@ -3251,7 +3237,7 @@ msgstr "标为已读"
 msgid "Marked read"
 msgstr "已标为已读"
 
-#: src/features/me-agent-detail.tsx:84
+#: src/features/me-agent-detail.tsx:85
 msgid "Max context"
 msgstr "最大上下文"
 
@@ -3263,7 +3249,7 @@ msgstr "可能停下来问你："
 msgid "Me › Agents"
 msgstr "我的 › 智能体"
 
-#: src/features/session-skills.tsx:219
+#: src/features/session-skills.tsx:220
 msgid "Members unavailable"
 msgstr "暂时无法查询成员"
 
@@ -3324,8 +3310,8 @@ msgstr "午间"
 msgid "Minimum duration"
 msgstr "最小时长阈值"
 
-#: src/features/me-input-metrics.tsx:101
-#: src/features/me-input-metrics.tsx:127
+#: src/features/me-input-metrics.tsx:99
+#: src/features/me-input-metrics.tsx:125
 msgid "Mobile"
 msgstr "手机"
 
@@ -3333,15 +3319,15 @@ msgstr "手机"
 msgid "Mode"
 msgstr "模式"
 
-#: src/features/me-agent-detail.tsx:81
-#: src/features/me-agent-detail.tsx:417
+#: src/features/me-agent-detail.tsx:82
+#: src/features/me-agent-detail.tsx:418
 #: src/features/session-empty.tsx:47
 #: src/features/session-info.tsx:67
 msgid "Model"
 msgstr "模型"
 
-#: src/features/me-agent-detail.tsx:146
-#: src/features/me-agent-detail.tsx:202
+#: src/features/me-agent-detail.tsx:147
+#: src/features/me-agent-detail.tsx:203
 msgid "Model ID"
 msgstr "模型 ID"
 
@@ -3349,7 +3335,7 @@ msgstr "模型 ID"
 msgid "Modified"
 msgstr "修改时间"
 
-#: src/features/session-git.tsx:185
+#: src/features/session-git.tsx:186
 msgctxt "git"
 msgid "Modified"
 msgstr "已修改"
@@ -3358,7 +3344,7 @@ msgstr "已修改"
 msgid "Monthly limit"
 msgstr "每月额度"
 
-#: src/features/session-git.tsx:289
+#: src/features/session-git.tsx:290
 msgid "More files changed than listed here."
 msgstr "改动的文件比这里列出的更多。"
 
@@ -3387,7 +3373,7 @@ msgstr "多选题：点击切换选项，然后按 Enter。"
 msgid "Name"
 msgstr "名称"
 
-#: src/features/session-skills.tsx:68
+#: src/features/session-skills.tsx:69
 msgid "name this session"
 msgstr "给会话命名"
 
@@ -3395,7 +3381,7 @@ msgstr "给会话命名"
 msgid "Names sessions"
 msgstr "自动命名会话"
 
-#: src/features/me-autotitle.tsx:166
+#: src/features/me-autotitle.tsx:167
 #: src/features/session-title-history.tsx:99
 msgid "Native"
 msgstr "原生"
@@ -3487,7 +3473,7 @@ msgstr "在此组新建会话"
 msgid "New session title"
 msgstr "新的会话标题"
 
-#: src/features/me-repositories.tsx:185
+#: src/features/me-repositories.tsx:186
 msgid "New sessions use each repository's agent, or the system default when none is set."
 msgstr "新会话使用仓库默认智能体；未设置时使用系统默认。"
 
@@ -3582,7 +3568,7 @@ msgstr "当前工单没有可用的工作树变更。"
 msgid "No activity for a while"
 msgstr "有一阵子没动静了"
 
-#: src/features/console-activity.tsx:250
+#: src/features/console-activity.tsx:251
 msgid "No activity yet"
 msgstr "还没有动态"
 
@@ -3615,7 +3601,7 @@ msgstr "还没有设备申请授权。"
 #~ msgid "No earlier conversations in this project"
 #~ msgstr "这个项目里没有更早的会话"
 
-#: src/features/session-commands.tsx:237
+#: src/features/session-commands.tsx:238
 msgid "No earlier conversations in this worktree"
 msgstr "此工作目录中没有更早的会话"
 
@@ -3639,7 +3625,7 @@ msgstr "还没有人工消息"
 msgid "No large rebuildable cache found"
 msgstr "未发现较大的可重建缓存"
 
-#: src/features/session-worktree-manager.tsx:401
+#: src/features/session-worktree-manager.tsx:397
 msgid "No linked worktrees"
 msgstr "没有关联的工作树"
 
@@ -3651,11 +3637,11 @@ msgstr "没有匹配的外链。"
 msgid "No links resolved for this repository."
 msgstr "这个仓库没有解析出外链。"
 
-#: src/features/me-autotitle.tsx:380
+#: src/features/me-autotitle.tsx:381
 msgid "No local CLI available"
 msgstr "无可用本地 CLI"
 
-#: src/features/console-diagnostics.tsx:111
+#: src/features/console-diagnostics.tsx:112
 msgid "No matching log entries"
 msgstr "没有匹配的日志条目"
 
@@ -3700,7 +3686,7 @@ msgstr "暂无最近的连接结果"
 msgid "No report has been generated for this period."
 msgstr "此期间尚未生成报告。"
 
-#: src/features/me-repositories.tsx:255
+#: src/features/me-repositories.tsx:254
 msgid "No repositories yet"
 msgstr "暂无仓库"
 
@@ -3712,11 +3698,11 @@ msgstr "暂无已发送消息记录。"
 msgid "No session is running."
 msgstr "没有进行中的会话。"
 
-#: src/features/me-autotitle.tsx:147
+#: src/features/me-autotitle.tsx:148
 msgid "No session titles recorded yet."
 msgstr "暂无已记录的会话标题。"
 
-#: src/features/session-global-search-results.tsx:74
+#: src/features/session-global-search-results.tsx:80
 msgid "No sessions match that search."
 msgstr "没有匹配的会话。"
 
@@ -3724,7 +3710,7 @@ msgstr "没有匹配的会话。"
 msgid "No sessions with this tag."
 msgstr "没有带此标签的会话。"
 
-#: src/features/me-input-metrics.tsx:79
+#: src/features/me-input-metrics.tsx:77
 msgid "No submitted input activity in this period."
 msgstr "本时段暂无已发送的输入活动。"
 
@@ -3740,7 +3726,7 @@ msgstr "暂无终端窗口。"
 msgid "No text diff available"
 msgstr "无文本差异内容"
 
-#: src/features/tickets-view.tsx:375
+#: src/features/tickets-view.tsx:378
 msgid "No ticket selected"
 msgstr "未选中工单"
 
@@ -3748,8 +3734,8 @@ msgstr "未选中工单"
 msgid "No tickets match this filter."
 msgstr "没有符合这个筛选的工单。"
 
-#: src/features/session-git.tsx:58
-#: src/features/session-git.tsx:284
+#: src/features/session-git.tsx:59
+#: src/features/session-git.tsx:285
 msgid "No uncommitted changes."
 msgstr "没有未提交的改动。"
 
@@ -3758,7 +3744,7 @@ msgstr "没有未提交的改动。"
 msgid "no upstream"
 msgstr "无上游"
 
-#: src/features/session-git.tsx:60
+#: src/features/session-git.tsx:61
 msgid "No upstream branch: nothing to compare with."
 msgstr "没有上游分支，无法比较。"
 
@@ -3774,10 +3760,10 @@ msgstr "降噪策略"
 #~ msgid "None"
 #~ msgstr "无"
 
-#: src/features/me-agent-detail.tsx:80
-#: src/features/me-agent-detail.tsx:222
-#: src/features/me-agent-detail.tsx:393
-#: src/features/me-agents.tsx:42
+#: src/features/me-agent-detail.tsx:81
+#: src/features/me-agent-detail.tsx:223
+#: src/features/me-agent-detail.tsx:394
+#: src/features/me-agents.tsx:43
 #: src/features/session-new-panels.tsx:102
 msgid "Not configured"
 msgstr "未配置"
@@ -3790,11 +3776,11 @@ msgstr "尚未确认"
 msgid "Not confirmed in the conversation; it may still be in the agent input"
 msgstr "会话记录尚未确认，消息可能仍在 Agent 输入框中"
 
-#: src/features/console-usage.tsx:126
+#: src/features/console-usage.tsx:127
 msgid "Not connected yet: the Worker needs a read-only Cloudflare analytics token (secrets CF_ACCOUNT_ID and CF_ANALYTICS_TOKEN, permission \"Account Analytics: Read\")."
 msgstr "还没接入：Worker 需要一个只读的 Cloudflare 分析 Token（密钥 CF_ACCOUNT_ID 和 CF_ANALYTICS_TOKEN，权限「Account Analytics: Read」）。"
 
-#: src/features/session-worktree-manager.tsx:122
+#: src/features/session-worktree-manager.tsx:123
 msgid "Not delivered"
 msgstr "未交付"
 
@@ -3818,11 +3804,11 @@ msgstr "当前 Runtime 还没有这条通道"
 msgid "Not paired"
 msgstr "未配对"
 
-#: src/features/session-git.tsx:302
+#: src/features/session-git.tsx:303
 msgid "Not pulled"
 msgstr "未拉取"
 
-#: src/features/session-git.tsx:297
+#: src/features/session-git.tsx:298
 msgid "Not pushed"
 msgstr "未推送"
 
@@ -3838,12 +3824,12 @@ msgstr "未记录"
 msgid "Not running"
 msgstr "未运行"
 
-#: src/features/me-agent-detail.tsx:79
-#: src/features/me-agent-detail.tsx:81
+#: src/features/me-agent-detail.tsx:80
 #: src/features/me-agent-detail.tsx:82
 #: src/features/me-agent-detail.tsx:83
 #: src/features/me-agent-detail.tsx:84
-#: src/features/me-agent-detail.tsx:89
+#: src/features/me-agent-detail.tsx:85
+#: src/features/me-agent-detail.tsx:90
 msgid "Not set"
 msgstr "未设置"
 
@@ -3851,7 +3837,7 @@ msgstr "未设置"
 msgid "not started"
 msgstr "未开始"
 
-#: src/features/me-agent-detail.tsx:337
+#: src/features/me-agent-detail.tsx:338
 #: src/features/ticket-diff.tsx:179
 msgid "Note"
 msgstr "备注"
@@ -3860,13 +3846,13 @@ msgstr "备注"
 msgid "Nothing is created until you confirm."
 msgstr "确认之前不会建任何单。"
 
-#: src/features/tickets-view.tsx:550
+#: src/features/tickets-view.tsx:553
 msgid "Nothing is waiting on you. Replies and failed runs show up here."
 msgstr "现在没有等你处理的工单。需要你回复或运行失败的会出现在这里。"
 
 #: src/features/session-new-panels.tsx:172
-#: src/features/session-skills.tsx:309
-#: src/features/session-worktree-manager.tsx:401
+#: src/features/session-skills.tsx:310
+#: src/features/session-worktree-manager.tsx:397
 msgid "Nothing matches"
 msgstr "没有匹配项"
 
@@ -3902,7 +3888,7 @@ msgstr "单轮长耗时任务完成时推送（默认关闭，减少打扰）。
 msgid "Now"
 msgstr "当前"
 
-#: src/features/console-activity.tsx:91
+#: src/features/console-activity.tsx:92
 msgid "now {label}"
 msgstr "状态：{label}"
 
@@ -3922,13 +3908,13 @@ msgstr "已观察到 VHDX 缩小 {observedGiB} GiB"
 #: src/features/host-schedule.tsx:170
 #: src/features/host-scheduled-tasks.tsx:123
 #: src/features/host-scheduled-tasks.tsx:182
-#: src/features/me-autotitle.tsx:115
-#: src/features/me-autotitle.tsx:407
+#: src/features/me-autotitle.tsx:116
+#: src/features/me-autotitle.tsx:408
 #: src/features/me-notifications.tsx:45
 msgid "Off"
 msgstr "未启用"
 
-#: src/features/me-agent-detail.tsx:88
+#: src/features/me-agent-detail.tsx:89
 msgid "Off (client classifier)"
 msgstr "关闭（客户端分类器）"
 
@@ -3943,8 +3929,8 @@ msgstr "离线中，稍后再试"
 #: src/features/host-schedule.tsx:170
 #: src/features/host-scheduled-tasks.tsx:123
 #: src/features/host-scheduled-tasks.tsx:182
-#: src/features/me-autotitle.tsx:117
-#: src/features/me-autotitle.tsx:406
+#: src/features/me-autotitle.tsx:118
+#: src/features/me-autotitle.tsx:407
 #: src/features/me-notifications.tsx:44
 msgid "On"
 msgstr "开启"
@@ -3962,7 +3948,7 @@ msgstr "只为让浏览器给出本机局域网地址，主机才能主动直连
 msgid "Only reusable worktrees can be managed here"
 msgstr "只有可复用的工作树才能在这里回收或移除"
 
-#: src/features/console-diagnostics.tsx:350
+#: src/features/console-diagnostics.tsx:356
 msgid "Only this trace"
 msgstr "只看这个 trace"
 
@@ -3970,7 +3956,7 @@ msgstr "只看这个 trace"
 msgid "Only up to {MAX_IMAGES} images fit in one message"
 msgstr "一条消息最多附带 {MAX_IMAGES} 张图片"
 
-#: src/features/session-global-search-results.tsx:103
+#: src/features/session-global-search-results.tsx:109
 #: src/features/session-tickets.tsx:132
 #: src/features/session-tickets.tsx:272
 #: src/features/ticket-pipeline.tsx:211
@@ -3982,7 +3968,7 @@ msgstr "打开"
 msgid "Open a repo-neutral Manager Session for this ticket"
 msgstr "同时为该工单开启仓中立顶层管理会话"
 
-#: src/features/session-global-search-preview.tsx:95
+#: src/features/session-global-search-preview.tsx:96
 #: src/features/terminal-windows.tsx:138
 msgid "Open conversation"
 msgstr "打开会话"
@@ -3991,7 +3977,7 @@ msgstr "打开会话"
 msgid "Open image"
 msgstr "查看图片"
 
-#: src/features/session-commands.tsx:274
+#: src/features/session-commands.tsx:275
 msgid "open in a pane"
 msgstr "已在窗格中打开"
 
@@ -4071,11 +4057,11 @@ msgstr "已在 tmux 打开：{windowName}（{tmuxSession}）"
 msgid "Opened this session in the terminal"
 msgstr "已在终端打开这个会话"
 
-#: src/features/console-activity.tsx:84
+#: src/features/console-activity.tsx:85
 msgid "opened, {from} → {to}"
 msgstr "开单：{from} → {to}"
 
-#: src/features/console-usage.tsx:166
+#: src/features/console-usage.tsx:167
 msgid "Opening the connection is one request."
 msgstr "建立连接算 1 次请求。"
 
@@ -4091,7 +4077,7 @@ msgstr "OPPO 远控"
 msgid "Optional note"
 msgstr "补充说明"
 
-#: src/features/me-agent-detail.tsx:95
+#: src/features/me-agent-detail.tsx:96
 msgid "Opus tier"
 msgstr "Opus 档"
 
@@ -4107,7 +4093,7 @@ msgstr "来源"
 #~ msgid "Origin hosts"
 #~ msgstr "远端域名"
 
-#: src/features/console-collab-run.tsx:124
+#: src/features/console-collab-run.tsx:125
 msgid "Origin session"
 msgstr "发起会话"
 
@@ -4123,12 +4109,12 @@ msgstr "其他"
 msgid "Other user timers"
 msgstr "其他用户定时器"
 
-#: src/features/session-worktree-manager.tsx:304
+#: src/features/session-worktree-manager.tsx:305
 msgid "Other worktrees"
 msgstr "其他工作树"
 
-#: src/features/session-commands.tsx:393
-#: src/features/session-skills.tsx:77
+#: src/features/session-commands.tsx:394
+#: src/features/session-skills.tsx:78
 msgid "outline a plan before editing"
 msgstr "修改前先制定计划"
 
@@ -4163,7 +4149,7 @@ msgstr "概览"
 msgid "Owner"
 msgstr "负责方"
 
-#: src/features/console-usage.tsx:138
+#: src/features/console-usage.tsx:139
 msgid "Pages, the relay handshake and the usage check; static files are free."
 msgstr "页面、中转握手和用量查询；静态文件免费。"
 
@@ -4211,7 +4197,7 @@ msgstr "休眠"
 msgid "parked"
 msgstr "已休眠"
 
-#: src/features/console-collab-run.tsx:172
+#: src/features/console-collab-run.tsx:173
 msgid "Part"
 msgstr "组成"
 
@@ -4223,11 +4209,11 @@ msgstr "部分盘点结果"
 msgid "partly done"
 msgstr "部分实现"
 
-#: src/features/session-commands.tsx:203
+#: src/features/session-commands.tsx:204
 msgid "Past conversations"
 msgstr "历史会话"
 
-#: src/features/me-input-metrics.tsx:112
+#: src/features/me-input-metrics.tsx:110
 msgid "Paste"
 msgstr "粘贴"
 
@@ -4240,7 +4226,7 @@ msgstr "路径"
 msgid "Pending"
 msgstr "待批准"
 
-#: src/features/tickets-view.tsx:182
+#: src/features/tickets-view.tsx:183
 msgctxt "filter"
 msgid "Pending"
 msgstr "待处理"
@@ -4253,8 +4239,8 @@ msgstr "待发送消息"
 msgid "Pending messages unavailable: {deferredError}"
 msgstr "暂时无法读取待发送消息：{deferredError}"
 
-#: src/features/me-agent-detail.tsx:265
-#: src/features/me-agent-detail.tsx:428
+#: src/features/me-agent-detail.tsx:266
+#: src/features/me-agent-detail.tsx:429
 msgid "Permission mode"
 msgstr "权限模式"
 
@@ -4276,8 +4262,8 @@ msgstr "手机或平板"
 msgid "Pick a chat on the left. j / k move through the list."
 msgstr "从左边选一个对话。j / k 在列表里上下切换。"
 
-#: src/features/session-commands.tsx:428
-#: src/features/session-skills.tsx:64
+#: src/features/session-commands.tsx:429
+#: src/features/session-skills.tsx:65
 msgid "pick an earlier one"
 msgstr "选一个旧会话"
 
@@ -4308,7 +4294,7 @@ msgstr "计划待你确认"
 msgid "Plan review"
 msgstr "计划确认"
 
-#: src/features/session-skills.tsx:49
+#: src/features/session-skills.tsx:50
 msgid "Plugin"
 msgstr "插件"
 
@@ -4353,7 +4339,7 @@ msgstr "项目配置"
 msgid "Promote this ticket to a repo-neutral Manager Session for conversational orchestration."
 msgstr "为该工单开启仓中立顶层管理会话，用自然对话统筹调研、拆单与交付。"
 
-#: src/features/console-collab-run.tsx:168
+#: src/features/console-collab-run.tsx:169
 msgid "Prompt composition"
 msgstr "初始消息组成"
 
@@ -4429,7 +4415,7 @@ msgstr "快捷键"
 msgid "Quick ticket description"
 msgstr "快速提单描述"
 
-#: src/features/ticket-keys.tsx:169
+#: src/features/ticket-keys.tsx:171
 msgid "Quiet for over 14 days ({count})"
 msgstr "静默超过 14 天（{count}）"
 
@@ -4445,7 +4431,7 @@ msgstr "任意端活跃时静默弹窗"
 msgid "Quit plan"
 msgstr "退出计划"
 
-#: src/features/me-agent-detail.tsx:410
+#: src/features/me-agent-detail.tsx:411
 msgid "Quota"
 msgstr "额度"
 
@@ -4497,18 +4483,18 @@ msgstr "思考深度：{effort}"
 msgid "Recall the last sent message (when empty)"
 msgstr "回填上一条已发送消息（输入框为空时）"
 
-#: src/features/session-git.tsx:306
+#: src/features/session-git.tsx:307
 msgid "Recent commits"
 msgstr "最近提交"
 
-#: src/features/session-global-search-results.tsx:69
+#: src/features/session-global-search-results.tsx:75
 msgid "Recent conversations"
 msgstr "最近会话"
 
-#: src/features/session-commands.tsx:293
-#: src/features/session-commands.tsx:298
-#: src/features/session-commands.tsx:325
-#: src/features/session-global-search-preview.tsx:61
+#: src/features/session-commands.tsx:294
+#: src/features/session-commands.tsx:299
+#: src/features/session-commands.tsx:326
+#: src/features/session-global-search-preview.tsx:62
 msgid "Recent requests"
 msgstr "最近提问"
 
@@ -4542,7 +4528,7 @@ msgstr "重做"
 msgid "Refresh"
 msgstr "刷新"
 
-#: src/features/me-autotitle.tsx:479
+#: src/features/me-autotitle.tsx:480
 msgid "Refresh active sessions now"
 msgstr "立即刷新活跃会话"
 
@@ -4564,7 +4550,7 @@ msgstr "刷新任务"
 msgid "Refresh times saved"
 msgstr "刷新时间已保存"
 
-#: src/features/me-autotitle.tsx:328
+#: src/features/me-autotitle.tsx:329
 msgid "Refreshing session titles in the background…"
 msgstr "正在后台刷新活跃会话标题……"
 
@@ -4572,15 +4558,15 @@ msgstr "正在后台刷新活跃会话标题……"
 msgid "Regarding {ref}: "
 msgstr "关于 {ref}："
 
-#: src/features/me-autotitle.tsx:253
+#: src/features/me-autotitle.tsx:254
 msgid "Regenerate"
 msgstr "重算"
 
-#: src/features/me-autotitle.tsx:246
+#: src/features/me-autotitle.tsx:247
 msgid "Regenerate title now"
 msgstr "立即重新生成标题"
 
-#: src/features/me-autotitle.tsx:327
+#: src/features/me-autotitle.tsx:328
 msgid "Regenerating title for this session…"
 msgstr "正在重新生成该会话标题……"
 
@@ -4592,7 +4578,7 @@ msgstr "驳回"
 msgid "Reject…"
 msgstr "驳回…"
 
-#: src/features/tickets-view.tsx:117
+#: src/features/tickets-view.tsx:118
 msgid "rejected"
 msgstr "已拒绝"
 
@@ -4605,11 +4591,11 @@ msgstr "已驳回"
 msgid "Relay"
 msgstr "中转"
 
-#: src/features/console-usage.tsx:151
+#: src/features/console-usage.tsx:152
 msgid "Relay duration"
 msgstr "中转时长"
 
-#: src/features/console-usage.tsx:141
+#: src/features/console-usage.tsx:142
 msgid "Relay requests (Durable Object)"
 msgstr "中转请求（Durable Object）"
 
@@ -4680,7 +4666,7 @@ msgstr "重命名窗口"
 msgid "Reorder sessions"
 msgstr "调整顺序"
 
-#: src/features/me-agent-detail.tsx:131
+#: src/features/me-agent-detail.tsx:132
 msgid "Replace API key"
 msgstr "更换 API 密钥"
 
@@ -4696,7 +4682,7 @@ msgstr "用 {to} 替换本格。源会话 transcript 仍在磁盘上；首条消
 msgid "Replace this pane with a blank {to}. No continuation brief or first message is sent, and the old transcript is not read. The worktree stays unchanged; later F5 keeps {to}."
 msgstr "将此窗格替换为没有上下文的 {to}。不会发送续接简报或首条消息，也不会读取旧记录。工作树保持不变；之后按 F5 仍会使用 {to}。"
 
-#: src/features/console-activity.tsx:107
+#: src/features/console-activity.tsx:108
 msgid "replied"
 msgstr "已回复"
 
@@ -4708,7 +4694,7 @@ msgstr "已回复"
 msgid "Replied, the agent continues"
 msgstr "已回复，Agent 继续处理"
 
-#: src/features/console-activity.tsx:107
+#: src/features/console-activity.tsx:108
 msgid "replied: {body}"
 msgstr "回复：{body}"
 
@@ -4773,7 +4759,7 @@ msgstr "仓库"
 msgid "Repository"
 msgstr "仓库"
 
-#: src/features/me-repositories.tsx:181
+#: src/features/me-repositories.tsx:182
 msgid "Repository agent settings could not be read on the host. Saving is unavailable."
 msgstr "无法读取主机上的仓库智能体设置，暂时无法保存。"
 
@@ -4785,7 +4771,7 @@ msgstr "无法读取主机上的仓库智能体设置，暂时无法保存。"
 msgid "Repository agent settings could not be read. Select an agent explicitly."
 msgstr "仓库智能体设置无法读取，请明确选择智能体。"
 
-#: src/features/me-repositories.tsx:93
+#: src/features/me-repositories.tsx:94
 #: src/features/session-new-panels.tsx:80
 #: src/features/session-new-panels.tsx:81
 msgid "Repository default"
@@ -4825,12 +4811,12 @@ msgstr "请求数（WebRTC / 中转）"
 msgid "Research"
 msgstr "调研"
 
-#: src/features/tickets-view.tsx:187
+#: src/features/tickets-view.tsx:188
 msgctxt "filter"
 msgid "Research"
 msgstr "调研"
 
-#: src/features/console-activity.tsx:102
+#: src/features/console-activity.tsx:103
 msgid "research done"
 msgstr "调研完成"
 
@@ -4838,7 +4824,7 @@ msgstr "调研完成"
 msgid "Research done"
 msgstr "调研完成"
 
-#: src/features/console-activity.tsx:102
+#: src/features/console-activity.tsx:103
 msgid "research failed"
 msgstr "调研失败"
 
@@ -4940,13 +4926,13 @@ msgstr "续接 / 新开命中"
 #~ msgstr "恢复会话"
 
 #: src/features/session-detail-notices.tsx:42
-#: src/features/session-global-search-preview.tsx:96
+#: src/features/session-global-search-preview.tsx:97
 msgid "Resume this conversation"
 msgstr "恢复此会话"
 
-#: src/features/session-commands.tsx:272
+#: src/features/session-commands.tsx:273
 #: src/features/session-detail-notices.tsx:42
-#: src/features/session-global-search-preview.tsx:93
+#: src/features/session-global-search-preview.tsx:94
 msgid "Resuming conversation…"
 msgstr "正在恢复会话…"
 
@@ -4971,7 +4957,7 @@ msgstr "重试加载更早"
 #~ msgid "Retry sync"
 #~ msgstr "重试同步"
 
-#: src/features/session-worktree-manager.tsx:118
+#: src/features/session-worktree-manager.tsx:119
 msgid "Reusable"
 msgstr "可复用"
 
@@ -5030,7 +5016,7 @@ msgstr "运行"
 msgid "Run"
 msgstr "运行"
 
-#: src/features/console-collab-run.tsx:48
+#: src/features/console-collab-run.tsx:49
 #: src/features/ticket-runs.tsx:104
 msgid "Run detail"
 msgstr "运行详情"
@@ -5039,11 +5025,11 @@ msgstr "运行详情"
 msgid "Run ended"
 msgstr "运行结束"
 
-#: src/features/console-activity.tsx:100
+#: src/features/console-activity.tsx:101
 msgid "run failed"
 msgstr "运行失败"
 
-#: src/features/console-activity.tsx:99
+#: src/features/console-activity.tsx:100
 msgid "run finished"
 msgstr "运行结束"
 
@@ -5081,14 +5067,14 @@ msgstr "在主机上运行下面的命令，再到那台设备上打开它生成
 #: src/features/console-collab.tsx:374
 #: src/features/console-collab.tsx:375
 #: src/features/ticket-pipeline.tsx:103
-#: src/features/tickets-view.tsx:122
+#: src/features/tickets-view.tsx:123
 msgid "running"
 msgstr "运行中"
 
 #: src/features/chat-tools.tsx:145
 #: src/features/collab-metrics.tsx:150
 #: src/features/console-status-band.tsx:27
-#: src/features/session-worktree-manager.tsx:119
+#: src/features/session-worktree-manager.tsx:120
 msgid "Running"
 msgstr "运行中"
 
@@ -5119,7 +5105,7 @@ msgstr "运行次数"
 msgid "Runs and cost"
 msgstr "运行与花费"
 
-#: src/features/me-autotitle.tsx:394
+#: src/features/me-autotitle.tsx:395
 msgid "Runs in the host relay using a local agent CLI to keep active session titles aligned with your latest task. Manual /rename titles are never overwritten."
 msgstr "在主机 relay 中定时调用本地智能体 CLI，让活跃会话标题始终贴合当前任务；手动 /rename 的标题不会被覆盖。"
 
@@ -5144,7 +5130,7 @@ msgstr "Runtime 操作失败"
 #~ msgid "Runtime API"
 #~ msgstr "Runtime API"
 
-#: src/features/console-diagnostics.tsx:112
+#: src/features/console-diagnostics.tsx:114
 msgid "Runtime diagnostics are unavailable while Runtime is offline."
 msgstr "Runtime 离线时无法获取诊断数据。"
 
@@ -5173,8 +5159,8 @@ msgstr "运行状态仅在本机可用"
 msgid "Sampled every 30 seconds"
 msgstr "每 30 秒采样"
 
-#: src/features/me-agent-detail.tsx:172
-#: src/features/me-agent-detail.tsx:232
+#: src/features/me-agent-detail.tsx:173
+#: src/features/me-agent-detail.tsx:233
 #: src/features/session-follow-up.tsx:98
 #: src/features/session-purpose.tsx:118
 #: src/features/session-tags-editor.tsx:192
@@ -5186,7 +5172,7 @@ msgstr "保存"
 #~ msgid "Save availability and note"
 #~ msgstr "保存可用状态与备注"
 
-#: src/features/me-agent-detail.tsx:352
+#: src/features/me-agent-detail.tsx:353
 msgid "Save note"
 msgstr "保存备注"
 
@@ -5194,21 +5180,21 @@ msgstr "保存备注"
 msgid "Save times"
 msgstr "保存时间"
 
-#: src/features/me-agent-detail.tsx:35
+#: src/features/me-agent-detail.tsx:36
 #: src/features/session-worktree-detail.tsx:50
 msgid "Saved"
 msgstr "已保存"
 
-#: src/features/me-agent-detail.tsx:156
+#: src/features/me-agent-detail.tsx:157
 msgid "Saving writes api.kimi.ai/coding/, ANTHROPIC_API_KEY, all Claude tiers, effort=high, and compact/max-context (262144 or 1048576 for [1m]). Restart the Kimi pane for /status to refresh."
 msgstr "保存时写入 api.kimi.ai/coding/、ANTHROPIC_API_KEY、全部 Claude 档位、effort=high，以及 compact/max-context（262144；模型含 [1m] 时为 1048576）。重启 Kimi 窗后 /status 才会刷新。"
 
-#: src/features/me-agent-detail.tsx:172
+#: src/features/me-agent-detail.tsx:173
 msgid "Saving…"
 msgstr "保存中…"
 
-#: src/features/me-autotitle.tsx:443
-#: src/features/me-autotitle.tsx:445
+#: src/features/me-autotitle.tsx:444
+#: src/features/me-autotitle.tsx:446
 msgid "Scan interval"
 msgstr "扫描周期"
 
@@ -5282,7 +5268,7 @@ msgstr "搜索外链"
 msgid "Search links…"
 msgstr "搜索外链…"
 
-#: src/features/session-skills.tsx:297
+#: src/features/session-skills.tsx:298
 msgid "Search name or description"
 msgstr "搜索名称或描述"
 
@@ -5290,18 +5276,18 @@ msgstr "搜索名称或描述"
 msgid "Search or filter the list"
 msgstr "搜索或筛选列表"
 
-#: src/features/session-global-search-results.tsx:69
+#: src/features/session-global-search-results.tsx:75
 msgid "Search results"
 msgstr "搜索结果"
 
-#: src/features/session-global-search-results.tsx:53
 #: src/features/session-global-search-results.tsx:54
+#: src/features/session-global-search-results.tsx:55
 #: src/features/session-global-search.tsx:195
 #: src/features/session-list.tsx:125
 msgid "Search sessions"
 msgstr "搜索会话"
 
-#: src/features/session-skills.tsx:298
+#: src/features/session-skills.tsx:299
 msgid "Search skills"
 msgstr "搜索能力"
 
@@ -5309,12 +5295,12 @@ msgstr "搜索能力"
 msgid "Search tickets"
 msgstr "搜索工单"
 
-#: src/features/session-worktree-manager.tsx:373
 #: src/features/session-worktree-manager.tsx:374
+#: src/features/session-worktree-manager.tsx:375
 msgid "Search worktrees"
 msgstr "搜索工作树"
 
-#: src/features/session-skills.tsx:219
+#: src/features/session-skills.tsx:220
 msgid "Searching members…"
 msgstr "正在查询成员…"
 
@@ -5331,11 +5317,11 @@ msgstr "最近活动"
 msgid "Select a target repository first."
 msgstr "请先选择目标仓库。"
 
-#: src/features/me-repositories.tsx:199
+#: src/features/me-repositories.tsx:200
 msgid "Select all"
 msgstr "全选"
 
-#: src/features/me-repositories.tsx:66
+#: src/features/me-repositories.tsx:67
 msgid "Select repository"
 msgstr "选择仓库"
 
@@ -5442,7 +5428,7 @@ msgstr "已发送记录"
 msgid "Sent messages history"
 msgstr "打开已发送消息记录"
 
-#: src/features/console-collab-run.tsx:129
+#: src/features/console-collab-run.tsx:130
 #: src/features/session-empty.tsx:49
 #: src/features/session-info.tsx:53
 #: src/features/ticket-runs.tsx:133
@@ -5516,7 +5502,7 @@ msgstr "会话"
 msgid "Session tags"
 msgstr "会话标签"
 
-#: src/features/me-autotitle.tsx:486
+#: src/features/me-autotitle.tsx:487
 msgid "Session titles"
 msgstr "会话标题列表"
 
@@ -5544,7 +5530,7 @@ msgstr "会话"
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 
-#: src/features/console-diagnostics.tsx:223
+#: src/features/console-diagnostics.tsx:227
 #: src/features/console-me.tsx:464
 #: src/features/console-me.tsx:468
 #: src/features/console-me.tsx:492
@@ -5564,7 +5550,7 @@ msgstr "含共享硬链接，实际回收量可能更少"
 msgid "Ship"
 msgstr "上线"
 
-#: src/features/tickets-view.tsx:115
+#: src/features/tickets-view.tsx:116
 msgid "shipped"
 msgstr "已交付"
 
@@ -5592,7 +5578,7 @@ msgstr "收起"
 msgid "Show history before compaction"
 msgstr "查看压缩前的记录"
 
-#: src/features/console-collab-run.tsx:204
+#: src/features/console-collab-run.tsx:205
 msgid "Show initial prompt"
 msgstr "查看初始消息"
 
@@ -5613,7 +5599,7 @@ msgstr "已显示 {shownCount} / {total} 条"
 msgid "Showing the first 256 KB of this file."
 msgstr "文件较大，仅显示前 256 KB。"
 
-#: src/features/console-activity.tsx:243
+#: src/features/console-activity.tsx:244
 msgid "showing the last copy"
 msgstr "显示的是上次的数据"
 
@@ -5638,16 +5624,16 @@ msgid "Size"
 msgstr "大小"
 
 #: src/features/session-composer-tools.tsx:166
-#: src/features/session-skills.tsx:132
-#: src/features/session-skills.tsx:246
+#: src/features/session-skills.tsx:133
+#: src/features/session-skills.tsx:247
 msgid "Skills"
 msgstr "能力"
 
-#: src/features/session-skills.tsx:284
+#: src/features/session-skills.tsx:285
 msgid "Skills · {count}"
 msgstr "能力 · {count}"
 
-#: src/features/session-skills.tsx:241
+#: src/features/session-skills.tsx:242
 msgid "Skills this agent was given"
 msgstr "这个 agent 加载的能力"
 
@@ -5679,7 +5665,7 @@ msgstr "方案"
 msgid "Solution doc"
 msgstr "方案文档"
 
-#: src/features/console-usage.tsx:131
+#: src/features/console-usage.tsx:132
 msgid "Some numbers are missing: {missing}"
 msgstr "部分数据没拿到：{missing}"
 
@@ -5688,12 +5674,12 @@ msgstr "部分数据没拿到：{missing}"
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "终端刚有输入，{retryIn} 秒后自动重发…"
 
-#: src/features/me-agent-detail.tsx:96
+#: src/features/me-agent-detail.tsx:97
 msgid "Sonnet tier"
 msgstr "Sonnet 档"
 
-#: src/features/console-collab-run.tsx:173
-#: src/features/console-diagnostics.tsx:310
+#: src/features/console-collab-run.tsx:174
+#: src/features/console-diagnostics.tsx:316
 #: src/features/mermaid-block.tsx:171
 #: src/features/public-header.tsx:96
 #: src/features/ticket-pipeline.tsx:85
@@ -5721,7 +5707,7 @@ msgstr "拆分提案 {pid}"
 msgid "Split proposal ready"
 msgstr "拆单提案待批"
 
-#: src/features/session-git.tsx:184
+#: src/features/session-git.tsx:185
 msgctxt "git"
 msgid "Staged"
 msgstr "已暂存"
@@ -5754,12 +5740,12 @@ msgstr "当前 agent 执行 /new（Alt+N）"
 #~ msgid "Start a blank agent process in this pane"
 #~ msgstr "在当前窗格启动空白 agent 进程"
 
-#: src/features/session-commands.tsx:388
-#: src/features/session-commands.tsx:425
-#: src/features/session-skills.tsx:62
+#: src/features/session-commands.tsx:389
+#: src/features/session-commands.tsx:426
 #: src/features/session-skills.tsx:63
-#: src/features/session-skills.tsx:75
+#: src/features/session-skills.tsx:64
 #: src/features/session-skills.tsx:76
+#: src/features/session-skills.tsx:77
 msgid "start a fresh conversation"
 msgstr "开一个新会话"
 
@@ -5796,11 +5782,11 @@ msgstr "创建后立即开始处理（在电脑上后台运行）"
 msgid "started ({kids} children, cap {cap})"
 msgstr "已启动（{kids} 个子单，上限 {cap}）"
 
-#: src/features/console-activity.tsx:95
+#: src/features/console-activity.tsx:96
 msgid "started researching"
 msgstr "开始调研"
 
-#: src/features/console-activity.tsx:96
+#: src/features/console-activity.tsx:97
 msgid "started working on it"
 msgstr "开始处理"
 
@@ -5826,7 +5812,7 @@ msgstr "状态"
 #: src/features/session-info.tsx:87
 #: src/features/session-worktree-detail.tsx:65
 #: src/features/ticket-info.tsx:293
-#: src/features/tickets-view.tsx:173
+#: src/features/tickets-view.tsx:174
 msgid "Status"
 msgstr "状态"
 
@@ -5842,7 +5828,7 @@ msgstr "由 {provider} 整理"
 msgid "Structuring…"
 msgstr "整理中…"
 
-#: src/features/me-agent-detail.tsx:99
+#: src/features/me-agent-detail.tsx:100
 msgid "Sub-agent"
 msgstr "子智能体"
 
@@ -5850,7 +5836,7 @@ msgstr "子智能体"
 msgid "Submit answers"
 msgstr "提交答案"
 
-#: src/features/tickets-view.tsx:111
+#: src/features/tickets-view.tsx:112
 msgid "submitted"
 msgstr "已提交"
 
@@ -5863,10 +5849,10 @@ msgstr "正在提交答案……"
 msgid "Succeeded"
 msgstr "成功"
 
-#: src/features/session-commands.tsx:383
-#: src/features/session-commands.tsx:415
-#: src/features/session-skills.tsx:61
-#: src/features/session-skills.tsx:74
+#: src/features/session-commands.tsx:384
+#: src/features/session-commands.tsx:416
+#: src/features/session-skills.tsx:62
+#: src/features/session-skills.tsx:75
 msgid "summarise the context"
 msgstr "压缩上下文"
 
@@ -5887,7 +5873,7 @@ msgid "Switch agent"
 msgstr "切换 Agent"
 
 #: src/features/session-actions.tsx:82
-#: src/features/session-commands.tsx:191
+#: src/features/session-commands.tsx:192
 msgid "Switch conversation"
 msgstr "切换会话"
 
@@ -5895,9 +5881,9 @@ msgstr "切换会话"
 msgid "Switch mode"
 msgstr "切换模式"
 
-#: src/features/session-commands.tsx:408
-#: src/features/session-skills.tsx:67
-#: src/features/session-skills.tsx:78
+#: src/features/session-commands.tsx:409
+#: src/features/session-skills.tsx:68
+#: src/features/session-skills.tsx:79
 msgid "switch the model"
 msgstr "切换模型"
 
@@ -5945,16 +5931,16 @@ msgid "System and WSL disk, memory, swap, or sustained CPU load."
 msgstr "系统盘、WSL 磁盘、内存、交换空间或持续的 CPU 高负载。"
 
 #: src/features/console-me.tsx:240
-#: src/features/me-agents.tsx:187
-#: src/features/me-agents.tsx:189
-#: src/features/me-repositories.tsx:94
-#: src/features/me-repositories.tsx:110
-#: src/features/me-repositories.tsx:209
+#: src/features/me-agents.tsx:188
+#: src/features/me-agents.tsx:190
+#: src/features/me-repositories.tsx:95
+#: src/features/me-repositories.tsx:111
+#: src/features/me-repositories.tsx:210
 #: src/features/session-new-panels.tsx:365
 msgid "System default"
 msgstr "系统默认"
 
-#: src/features/me-repositories.tsx:111
+#: src/features/me-repositories.tsx:112
 msgid "System default unavailable"
 msgstr "系统默认不可用"
 
@@ -6003,11 +5989,11 @@ msgstr "任务轨迹（{count}）"
 msgid "Task prompt ({promptCount})"
 msgstr "任务提示词（{promptCount}）"
 
-#: src/features/session-commands.tsx:208
-#: src/features/session-commands.tsx:292
-#: src/features/session-commands.tsx:297
-#: src/features/session-commands.tsx:324
-#: src/features/session-global-search-preview.tsx:60
+#: src/features/session-commands.tsx:209
+#: src/features/session-commands.tsx:293
+#: src/features/session-commands.tsx:298
+#: src/features/session-commands.tsx:325
+#: src/features/session-global-search-preview.tsx:61
 msgid "Task timeline"
 msgstr "任务轨迹"
 
@@ -6159,14 +6145,14 @@ msgstr "消息已粘贴，但 tmux 未能提交回车。重试前请检查终端
 msgid "The previous session request expired. Start a new one."
 msgstr "上一个会话请求已过期，请重新开始。"
 
-#: src/features/session-commands.tsx:72
-#: src/features/session-global-search-preview.tsx:31
+#: src/features/session-commands.tsx:73
+#: src/features/session-global-search-preview.tsx:32
 #: src/features/session-global-search.tsx:142
 #: src/features/session-global-search.tsx:158
 msgid "The requested conversation did not start"
 msgstr "所选会话未能启动"
 
-#: src/features/session-commands.tsx:106
+#: src/features/session-commands.tsx:107
 msgid "The text after the command becomes the new session's name (\"{name}\"), carried across every later /clear, and Claude stops generating titles. Send anyway?"
 msgstr "命令后面的文字会成为新会话的名字（「{name}」），之后每次 /clear 都会沿用，Claude 也不再自动生成标题。仍要发送吗？"
 
@@ -6198,7 +6184,7 @@ msgstr "主题"
 msgid "Thinking"
 msgstr "思考"
 
-#: src/features/session-skills.tsx:309
+#: src/features/session-skills.tsx:310
 msgid "This agent lists no skills yet"
 msgstr "这个 agent 还没有列出能力"
 
@@ -6216,7 +6202,7 @@ msgstr "当前浏览器不支持 Web Push 通知。"
 
 #: src/features/console-me.tsx:273
 #: src/features/console-shell.tsx:300
-#: src/features/me-input-metrics.tsx:123
+#: src/features/me-input-metrics.tsx:121
 msgid "This computer"
 msgstr "本机"
 
@@ -6271,7 +6257,7 @@ msgid "This pane switched sessions"
 msgstr "这个窗格已切换会话，已跟过去"
 
 #: src/features/sent-history.tsx:224
-#: src/features/session-skills.tsx:47
+#: src/features/session-skills.tsx:48
 msgid "This repo"
 msgstr "本仓库"
 
@@ -6349,7 +6335,7 @@ msgstr "已创建工单 {ticketId}（AI 正在后台整理）"
 #: src/features/collab-top-bar.tsx:53
 #: src/features/collab-top-bar.tsx:54
 #: src/features/collab-top-bar.tsx:54
-#: src/features/console-activity.tsx:226
+#: src/features/console-activity.tsx:227
 #: src/features/console-shell.tsx:111
 msgid "Ticket activity"
 msgstr "工单动态"
@@ -6397,8 +6383,8 @@ msgstr "工单不可用"
 msgid "Ticket waiting on you"
 msgstr "工单等你回复"
 
-#: src/features/console-activity.tsx:222
-#: src/features/console-activity.tsx:233
+#: src/features/console-activity.tsx:223
+#: src/features/console-activity.tsx:234
 #: src/features/console-collab.tsx:308
 #: src/features/console-shell.tsx:101
 #: src/features/landing-page.tsx:107
@@ -6406,12 +6392,12 @@ msgid "Tickets"
 msgstr "工单"
 
 #: src/features/collab-top-bar.tsx:34
-#: src/features/tickets-view.tsx:393
+#: src/features/tickets-view.tsx:396
 msgctxt "nav"
 msgid "Tickets"
 msgstr "工单"
 
-#: src/features/tickets-view.tsx:376
+#: src/features/tickets-view.tsx:379
 msgid "Tickets appear here when ticket files or runs cross-repo work."
 msgstr "ticket 提单或运行跨仓任务后，工单会出现在这里。"
 
@@ -6427,11 +6413,11 @@ msgstr "{targetKey} 的工单"
 msgid "Tidy up the phone interactions"
 msgstr "整理手机端交互"
 
-#: src/features/console-diagnostics.tsx:307
+#: src/features/console-diagnostics.tsx:313
 msgid "Time"
 msgstr "时间"
 
-#: src/features/console-usage.tsx:171
+#: src/features/console-usage.tsx:172
 msgid "Time counts only while the relay is busy; between messages it hibernates and costs nothing, even with a device connected."
 msgstr "只在中转忙碌时计时；消息间隙它会休眠，即使设备一直连着也不花钱。"
 
@@ -6439,7 +6425,7 @@ msgstr "只在中转忙碌时计时；消息间隙它会休眠，即使设备一
 msgid "Time range"
 msgstr "时间范围"
 
-#: src/features/console-usage.tsx:155
+#: src/features/console-usage.tsx:156
 msgid "Time the relay was actually handling messages; while idle it hibernates and is not counted."
 msgstr "中转真正在处理消息的时间；空闲时休眠，不计时长。"
 
@@ -6453,7 +6439,7 @@ msgstr "标题"
 msgid "Title source"
 msgstr "标题来源"
 
-#: src/features/me-autotitle.tsx:335
+#: src/features/me-autotitle.tsx:336
 msgid "Title unlocked; auto-titling will resume."
 msgstr "已解除锁定，后续将恢复自动更新标题。"
 
@@ -6484,12 +6470,12 @@ msgid "To ticket"
 msgstr "转工单"
 
 #: src/features/agent-quota-view.tsx:118
-#: src/features/console-activity.tsx:169
+#: src/features/console-activity.tsx:170
 #: src/features/host-details.tsx:144
 msgid "Today"
 msgstr "今日"
 
-#: src/features/console-usage.tsx:158
+#: src/features/console-usage.tsx:159
 msgid "Today (UTC) {day}, updated {at}. Limits reset at 08:00 Beijing time; going over only fails that kind of call until then, nothing is billed."
 msgstr "今天（UTC）{day}，{at}更新。额度每天北京时间 8 点重置；超出只会让这类调用失败到重置为止，不会扣费。"
 
@@ -6506,7 +6492,7 @@ msgid "Tokens"
 msgstr "token 总量"
 
 #: src/features/collab-metrics.tsx:180
-#: src/features/console-collab-run.tsx:153
+#: src/features/console-collab-run.tsx:154
 msgid "Tokens in / cache r / cache w / out"
 msgstr "输入 / 缓存读 / 缓存写 / 输出 token"
 
@@ -6522,27 +6508,27 @@ msgstr "总额"
 msgid "Total quota"
 msgstr "总额度"
 
-#: src/features/console-diagnostics.tsx:311
+#: src/features/console-diagnostics.tsx:317
 msgid "Trace"
 msgstr "Trace"
 
-#: src/features/console-diagnostics.tsx:132
-#: src/features/console-diagnostics.tsx:133
+#: src/features/console-diagnostics.tsx:135
+#: src/features/console-diagnostics.tsx:136
 msgid "Trace ID or text"
 msgstr "Trace ID 或文本"
 
-#: src/features/me-autotitle.tsx:466
+#: src/features/me-autotitle.tsx:467
 msgid "Tracked titles"
 msgstr "已记录标题数"
 
-#: src/features/console-collab-run.tsx:56
-#: src/features/console-collab-run.tsx:66
+#: src/features/console-collab-run.tsx:57
+#: src/features/console-collab-run.tsx:67
 #: src/features/session-info.tsx:55
 msgid "Transcript"
 msgstr "过程记录"
 
 #: src/features/collab-metrics.tsx:224
-#: src/features/console-collab-run.tsx:120
+#: src/features/console-collab-run.tsx:121
 msgid "Trigger"
 msgstr "触发来源"
 
@@ -6580,7 +6566,7 @@ msgstr "关闭，改为立即发送"
 msgid "Turn on write access in Settings to edit"
 msgstr "在设置中启用写入后可编辑"
 
-#: src/features/session-commands.tsx:456
+#: src/features/session-commands.tsx:457
 msgid "Turn on write access in Settings to send commands"
 msgstr "在「我的」里启用写入后才能发送命令"
 
@@ -6610,16 +6596,16 @@ msgid "Unable to sync · last synced {time}"
 msgstr "暂时无法同步 · 上次成功 {time}"
 
 #: src/features/host-details.tsx:97
-#: src/features/me-autotitle.tsx:435
+#: src/features/me-autotitle.tsx:436
 #: src/features/session-new-panels.tsx:106
 msgid "Unavailable"
 msgstr "不可用"
 
-#: src/features/me-agents.tsx:261
+#: src/features/me-agents.tsx:267
 msgid "Unavailable agents"
 msgstr "不可用智能体"
 
-#: src/features/me-agents.tsx:256
+#: src/features/me-agents.tsx:262
 msgid "Unavailable agents ({disabledCount})"
 msgstr "不可用智能体（{disabledCount}）"
 
@@ -6640,11 +6626,11 @@ msgstr "撤销"
 msgid "Unknown"
 msgstr "未知"
 
-#: src/features/me-autotitle.tsx:238
+#: src/features/me-autotitle.tsx:239
 msgid "Unlock"
 msgstr "解锁"
 
-#: src/features/me-autotitle.tsx:231
+#: src/features/me-autotitle.tsx:232
 msgid "Unlock to resume auto-titling"
 msgstr "解除锁定并恢复自动更新"
 
@@ -6652,16 +6638,16 @@ msgstr "解除锁定并恢复自动更新"
 #~ msgid "Unpin session"
 #~ msgstr "取消置顶"
 
-#: src/features/session-commands.tsx:248
-#: src/features/session-global-search-preview.tsx:44
-#: src/features/session-global-search-results.tsx:95
+#: src/features/session-commands.tsx:249
+#: src/features/session-global-search-preview.tsx:45
+#: src/features/session-global-search-results.tsx:101
 #: src/features/session-header.tsx:277
 #: src/features/session-header.tsx:279
 #: src/features/session-info.tsx:224
 msgid "Untitled session"
 msgstr "未命名会话"
 
-#: src/features/session-git.tsx:186
+#: src/features/session-git.tsx:187
 msgctxt "git"
 msgid "Untracked"
 msgstr "未跟踪"
@@ -6678,7 +6664,7 @@ msgstr "可升级"
 msgid "Updated"
 msgstr "已更新"
 
-#: src/features/tickets-view.tsx:155
+#: src/features/tickets-view.tsx:156
 msgid "Updated {time}"
 msgstr "更新于 {time}"
 
@@ -6698,7 +6684,7 @@ msgstr "正在更新极窄导航栏、公开页吸顶导航和架构目录…"
 msgid "Updating your selection…"
 msgstr "正在更新选择……"
 
-#: src/features/session-global-search-results.tsx:70
+#: src/features/session-global-search-results.tsx:76
 msgid "Updating…"
 msgstr "更新中…"
 
@@ -6721,8 +6707,8 @@ msgstr "用量"
 msgid "Usage from"
 msgstr "用量来源"
 
-#: src/features/me-agent-detail.tsx:206
-#: src/features/me-agent-detail.tsx:244
+#: src/features/me-agent-detail.tsx:207
+#: src/features/me-agent-detail.tsx:245
 msgid "Use CLI default"
 msgstr "使用 CLI 默认模型"
 
@@ -6730,7 +6716,7 @@ msgstr "使用 CLI 默认模型"
 msgid "Use the browser menu: “Install app” / “Add to Home screen”."
 msgstr "用浏览器菜单里的「安装应用」或「添加到主屏幕」。"
 
-#: src/features/session-skills.tsx:48
+#: src/features/session-skills.tsx:49
 msgid "User"
 msgstr "用户级"
 
@@ -6755,7 +6741,7 @@ msgstr "独立验收"
 msgid "Verifying backup"
 msgstr "校验备份"
 
-#: src/features/console-collab-run.tsx:174
+#: src/features/console-collab-run.tsx:175
 #: src/features/me-app.tsx:74
 msgid "Version"
 msgstr "版本"
@@ -6770,7 +6756,7 @@ msgstr "版本"
 msgid "VHDX {vhdxSize} · reusable inside {reusable}"
 msgstr "VHDX {vhdxSize} · 内部可复用 {reusable}"
 
-#: src/features/tickets-view.tsx:536
+#: src/features/tickets-view.tsx:539
 msgid "via {handler}"
 msgstr "经 {handler}"
 
@@ -6845,7 +6831,7 @@ msgstr "等待工人输出…"
 msgid "waiting for you"
 msgstr "在等你"
 
-#: src/features/session-worktree-manager.tsx:120
+#: src/features/session-worktree-manager.tsx:121
 msgid "Waiting for you"
 msgstr "等待处理"
 
@@ -6881,21 +6867,21 @@ msgstr "等待并发槽位"
 msgid "Waiting on repo cap"
 msgstr "等待仓库上限"
 
-#: src/features/tickets-view.tsx:114
+#: src/features/tickets-view.tsx:115
 msgid "waiting on target"
 msgstr "等对方"
 
 #: src/features/landing-page.tsx:119
 #: src/features/ticket-pipeline.tsx:104
-#: src/features/tickets-view.tsx:113
+#: src/features/tickets-view.tsx:114
 msgid "waiting on you"
 msgstr "等你回复"
 
 #: src/features/landing-page.tsx:216
 #: src/features/session-chat-badges.tsx:54
 #: src/features/session-list.tsx:98
-#: src/features/tickets-view.tsx:392
-#: src/features/tickets-view.tsx:553
+#: src/features/tickets-view.tsx:395
+#: src/features/tickets-view.tsx:556
 msgid "Waiting on you"
 msgstr "等你处理"
 
@@ -6940,7 +6926,7 @@ msgctxt "resource-threshold"
 msgid "Warning"
 msgstr "预警"
 
-#: src/features/console-diagnostics.tsx:159
+#: src/features/console-diagnostics.tsx:162
 msgid "Warnings"
 msgstr "警告"
 
@@ -6960,27 +6946,27 @@ msgstr "网页端（当前控制台）"
 msgid "Web dependencies in {count} worktrees"
 msgstr "{count} 个工作树的 Web 依赖"
 
-#: src/features/me-input-metrics.tsx:83
+#: src/features/me-input-metrics.tsx:81
 msgid "Web direct input"
 msgstr "网页直接输入"
 
-#: src/features/me-input-metrics.tsx:67
+#: src/features/me-input-metrics.tsx:68
 msgid "Web input"
 msgstr "网页输入"
 
-#: src/features/me-input-metrics.tsx:94
+#: src/features/me-input-metrics.tsx:92
 msgid "Web other input"
 msgstr "网页其他输入"
 
-#: src/features/me-input-metrics.tsx:86
+#: src/features/me-input-metrics.tsx:84
 msgid "Web pasted images"
 msgstr "网页粘贴图片"
 
-#: src/features/me-input-metrics.tsx:84
+#: src/features/me-input-metrics.tsx:82
 msgid "Web pasted text"
 msgstr "网页粘贴文字"
 
-#: src/features/me-input-metrics.tsx:90
+#: src/features/me-input-metrics.tsx:88
 msgid "Web selected images"
 msgstr "网页选择图片"
 
@@ -7018,7 +7004,7 @@ msgstr "每周额度"
 #: src/features/console-shell.tsx:302
 #: src/features/console-shell.tsx:303
 #: src/features/console-shell.tsx:447
-#: src/features/session-skills.tsx:46
+#: src/features/session-skills.tsx:47
 msgid "WezDeck"
 msgstr "WezDeck"
 
@@ -7070,7 +7056,7 @@ msgstr "终端画面"
 #~ msgid "What this session's agent was given, read from its own record. Tap one to put it in the message; type {trigger} in the message to complete."
 #~ msgstr "这个会话的 agent 实际加载的能力，读自它自己的记录。点一项放进消息；在输入框里输入 {trigger} 可补全。"
 
-#: src/features/session-skills.tsx:291
+#: src/features/session-skills.tsx:292
 msgid "What this session's agent was given, read from its own record. Tap one to put it in the message; type @ in the message to find a skill."
 msgstr "这个会话的 agent 实际加载的能力。点选后可放入消息；输入 @ 可查找能力。"
 
@@ -7138,7 +7124,7 @@ msgstr "Windows 能力不可用"
 #~ msgid "With commits"
 #~ msgstr "有提交仓库"
 
-#: src/features/session-commands.tsx:420
+#: src/features/session-commands.tsx:421
 msgid "with what to keep"
 msgstr "说明要保留什么"
 
@@ -7158,7 +7144,7 @@ msgstr "执行方备注"
 msgid "Worker question"
 msgstr "执行方提问"
 
-#: src/features/console-usage.tsx:135
+#: src/features/console-usage.tsx:136
 msgid "Worker requests"
 msgstr "Worker 请求"
 
@@ -7216,10 +7202,10 @@ msgid "Worktree removed"
 msgstr "工作树已移除"
 
 #: src/features/session-info.tsx:149
-#: src/features/session-worktree-manager.tsx:421
-#: src/features/session-worktree-manager.tsx:429
-#: src/features/session-worktree-manager.tsx:447
-#: src/features/session-worktree-manager.tsx:468
+#: src/features/session-worktree-manager.tsx:417
+#: src/features/session-worktree-manager.tsx:425
+#: src/features/session-worktree-manager.tsx:443
+#: src/features/session-worktree-manager.tsx:464
 msgid "Worktrees"
 msgstr "工作树"
 
@@ -7319,7 +7305,7 @@ msgstr "WSL 可写预算已用"
 msgid "yes"
 msgstr "是"
 
-#: src/features/console-activity.tsx:170
+#: src/features/console-activity.tsx:171
 #: src/features/session-list.tsx:114
 msgid "Yesterday"
 msgstr "昨天"

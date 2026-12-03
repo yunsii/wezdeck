@@ -94,7 +94,7 @@ export function TicketKeys({
   selected?: string
   /** stale groups (>14d untouched, not live), folded at the end */
   older: Array<TicketGroup>
-  empty: string
+  empty: React.ReactNode
   base: 'collab' | 'inbox'
 }) {
   const { t } = useLingui()
@@ -105,10 +105,12 @@ export function TicketKeys({
 
   const hasPrimary = buckets ? buckets.length > 0 : groups.length > 0
   if (!hasPrimary && older.length === 0) {
-    return (
+    return typeof empty === 'string' ? (
       <p className="px-4 py-12 text-center text-caption text-brand-muted">
         {empty}
       </p>
+    ) : (
+      empty
     )
   }
   const count = older.length

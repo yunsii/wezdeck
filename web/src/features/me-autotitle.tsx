@@ -26,6 +26,7 @@ import { useConsoleMode } from './console-mode'
 import type { TitleHistoryItem } from './console-sessions'
 import { useDeviceState } from './device-state'
 import { TitleHistoryTimeline } from './session-title-history'
+import { ListSkeleton } from '#/components/deck/list-skeleton'
 
 type AutoTitleProvider = {
   id: string
@@ -363,7 +364,7 @@ export function AutoTitlePage() {
 
   const data = status.data
   if (!data) {
-    return <p className="text-caption text-brand-muted">{t`Loading…`}</p>
+    return <ListSkeleton rows={3} rowClassName="px-0" />
   }
 
   const providers = data.providers

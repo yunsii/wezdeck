@@ -19,6 +19,7 @@ import { getCollab } from '#/lib/runtime-client'
 import type { CollabTicket } from '#/lib/runtime-contract'
 import { useLocale } from '#/lib/locale-context'
 import { useStatusLabel } from './tickets-view'
+import { ListSkeleton } from '#/components/deck/list-skeleton'
 
 type Event = Record<string, unknown> & {
   seq?: number | null
@@ -243,11 +244,11 @@ export function ConsoleActivityPage() {
             {t`Host unreachable right now`}，{t`showing the last copy`}
           </p>
         ) : null}
-        {byDay.length === 0 ? (
+        {byDay.length === 0 && events.isPending ? (
+          <ListSkeleton rows={5} lead="icon" lines={2} rowClassName="px-4" />
+        ) : byDay.length === 0 ? (
           <p className="px-4 py-12 text-center text-caption text-brand-muted">
-            {events.isPending
-              ? t`Loading…`
-              : (events.data?.error ?? t`No activity yet`)}
+            {events.data?.error ?? t`No activity yet`}
           </p>
         ) : (
           byDay.map((bucket) => (

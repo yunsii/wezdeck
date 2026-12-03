@@ -17,6 +17,7 @@ import { useIsWidePhoneFirst } from '#/lib/use-media'
 import type { Detail } from './console-sessions'
 import { useWorktreeActions } from './session-worktree-actions'
 import { WorktreeDetail } from './session-worktree-detail'
+import { ListSkeleton } from '#/components/deck/list-skeleton'
 
 type Worktree = NonNullable<Detail['worktrees']>[number]
 
@@ -375,12 +376,7 @@ export function WorktreeManager({
           className="mb-2"
         />
       ) : null}
-      {pending ? (
-        <p
-          role="status"
-          className="py-1 text-meta text-brand-label"
-        >{t`Loading…`}</p>
-      ) : null}
+      {pending ? <ListSkeleton rows={2} lines={2} rowClassName="px-0" /> : null}
       {error ? (
         <p role="alert" className="py-1 text-meta text-status-error">
           {String(error)}

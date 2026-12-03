@@ -193,7 +193,7 @@ Tokens and rules are [`web-motion.md`](web-motion.md). What moves:
 | P2 | pages: 会话 list (filter on top, solid rows), 工单 list, 主机 › 快捷控制 (One Client `Switch`, `warpReason`), ticket detail cards flat, 我的 / 主机 / 诊断 / 智能体 / 交互调试 lists solid. `.row-selected` remains only on the public landing / 架构解析 pages | done 2026-12-03 |
 | P2.1 | background levels (§1): session and ticket headers on one `DetailTitle` row; header, list heads, composer and tab bar flat surface (glass only on toasts); composer field filled | done 2026-12-03 |
 | P3a | cache tiers: `persistedKey` (`lib/query-provider.tsx`) adds host snapshots (`runtime/*` but `diagnostics`), `host.*` status, habit report and schedule, scheduled tasks, push status and terminal client to the persisted tier; `persist-tiers.unit.test.ts` pins the list | done 2026-12-03 |
-| P3b | skeletons replace page-level `Loading…`; ratchet | |
+| P3b | `ListSkeleton` (`components/deck/list-skeleton.tsx`, 150 ms delay, real row height and lead) replaces 15 page / section `Loading…` lines (智能体, 仓库, 搜索, 技能, 自动标题, 命令, 用量, Git, 工作树, 输入统计, 工单列表, 动态, 诊断, run prompt); `loading-text-ratchet.unit.test.ts` lists the 8 left (buttons, labels) | done 2026-12-03 |
 | P3c | refresh line and failed-refresh age in the header (§7) | |
 | P4 | motion pass, checked with `web-frame-probe.sh` | |
 

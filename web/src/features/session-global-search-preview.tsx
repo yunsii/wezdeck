@@ -5,6 +5,7 @@ import { Button } from '#/components/ui/button'
 
 import { AgentAvatar } from './agent-avatar'
 import type { SearchDetail } from './session-global-search-types'
+import { ListSkeleton } from '#/components/deck/list-skeleton'
 
 export function GlobalSearchPreview({
   item,
@@ -25,7 +26,7 @@ export function GlobalSearchPreview({
   return (
     <div className="px-4 pb-5">
       {pending ? (
-        <p className="py-6 text-caption text-brand-muted">{t`Loading…`}</p>
+        <ListSkeleton rows={3} lines={2} className="py-4" rowClassName="px-0" />
       ) : loadError || !item ? (
         <p role="alert" className="py-6 text-caption text-status-error">
           {loadError || t`The requested conversation did not start`}

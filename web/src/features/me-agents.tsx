@@ -29,6 +29,7 @@ import { useDeviceState } from './device-state'
 import { AgentDetail } from './me-agent-detail'
 import { useMeSelection } from './me-selection'
 import { useListKeys } from './use-list-keys'
+import { ListSkeleton } from '#/components/deck/list-skeleton'
 
 // hairlines start at the text column: 12 px pad + 36 px avatar + 12 px gap
 const LIST_INSET = { ['--list-inset' as string]: '3.75rem' }
@@ -237,7 +238,12 @@ export function AgentsPage() {
           )}
         >
           {profiles.isLoading ? (
-            <p className="py-4 text-caption text-brand-muted">{t`Loading…`}</p>
+            <ListSkeleton
+              rows={3}
+              lead="avatar"
+              lines={2}
+              rowClassName="min-h-16"
+            />
           ) : (
             <div className="grid content-start">
               <ul

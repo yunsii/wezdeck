@@ -29,6 +29,7 @@ import type { DiagnosticsState } from '#/lib/runtime-contract'
 import { useIsWidePhoneFirst } from '#/lib/use-media'
 import { useRuntimeData } from './console-data'
 import { useListKeys } from './use-list-keys'
+import { ListSkeleton } from '#/components/deck/list-skeleton'
 
 type Raw = DiagnosticsState['entries'][number]
 type Level = 'all' | 'warn' | 'error'
@@ -105,11 +106,13 @@ export function ConsoleDiagnosticsPage() {
   const current =
     entries.find((entry) => entry.id === selected) ??
     (wide ? entries.at(0) : undefined)
-  const empty = logs.isPending
-    ? t`Loading…`
-    : runtime.localReachable
-      ? t`No matching log entries`
-      : t`Runtime diagnostics are unavailable while Runtime is offline.`
+  const empty = logs.isPending ? (
+    <ListSkeleton rows={6} lines={2} rowClassName="px-4" />
+  ) : runtime.localReachable ? (
+    t`No matching log entries`
+  ) : (
+    t`Runtime diagnostics are unavailable while Runtime is offline.`
+  )
   useListKeys(
     wide ? entries.map((entry) => entry.id) : [],
     current?.id ?? '',
@@ -208,11 +211,12 @@ export function ConsoleDiagnosticsPage() {
           data-testid="diagnostics-pane"
           className="vt-split-pane h-full min-h-0 min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain border-l border-brand-edge bg-brand-surface p-[var(--page-x)]"
         >
-          {detail ?? (
-            <p className="py-10 text-center text-caption text-brand-muted">
-              {empty}
-            </p>
-          )}
+          {detail ??
+            (typeof empty === 'string' ? (
+              <p className="py-10 text-center text-caption text-brand-muted">
+                {empty}
+              </p>
+            ) : null)}
         </div>
       </div>
     )
@@ -248,15 +252,17 @@ function EntryList({
 }: {
   entries: Array<Entry>
   selected?: string
-  empty: string
+  empty: React.ReactNode
   onPick: (id: string) => void
 }) {
   const { t } = useLingui()
   if (entries.length === 0)
-    return (
+    return typeof empty === 'string' ? (
       <p className="px-4 py-12 text-center text-caption text-brand-muted">
         {empty}
       </p>
+    ) : (
+      empty
     )
   return (
     <ul aria-label={t`Log stream`} className="diag-list bg-brand-surface">

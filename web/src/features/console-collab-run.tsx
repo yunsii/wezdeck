@@ -9,6 +9,7 @@ import { num, pct, usd } from './console-collab-format'
 import { ChatMarkdown } from './chat-markdown'
 import { Button } from '#/components/ui/button'
 import { Disclosure } from '#/components/ui/disclosure'
+import { ListSkeleton } from '#/components/deck/list-skeleton'
 
 export function RunDetail({
   run,
@@ -211,10 +212,12 @@ export function RunDetail({
                   variant="document"
                   className="text-caption"
                 />
-              ) : (
+              ) : prompt.data?.error ? (
                 <p className="font-mono text-meta text-brand-muted">
-                  {prompt.data?.error?.message ?? t`Loading…`}
+                  {prompt.data.error.message}
                 </p>
+              ) : (
+                <ListSkeleton rows={3} rowClassName="min-h-6 px-0" />
               )}
             </div>
           ) : null}

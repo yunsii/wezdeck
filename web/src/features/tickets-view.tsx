@@ -50,6 +50,7 @@ import type {
   TicketGroup,
 } from './ticket-list-groups'
 import { SearchBox } from './ticket-search'
+import { ListSkeleton } from '#/components/deck/list-skeleton'
 
 export type { TicketFilter } from './ticket-list-groups'
 
@@ -248,11 +249,13 @@ export function TicketsView({
   const allGroups = buildTicketGroups(all)
   const unavailable =
     list.data && !list.data.ok ? list.data.error?.message : undefined
-  const emptyText = list.isPending
-    ? t`Loading…`
-    : unavailable
-      ? t`Collab data unavailable: ${unavailable}`
-      : empty
+  const emptyText = list.isPending ? (
+    <ListSkeleton rows={4} lines={2} rowClassName="min-h-16 pl-8" />
+  ) : unavailable ? (
+    t`Collab data unavailable: ${unavailable}`
+  ) : (
+    empty
+  )
   const open = (ticketId: string, replace = false) =>
     void navigate({
       to:
