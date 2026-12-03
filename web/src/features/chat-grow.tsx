@@ -47,6 +47,30 @@ const markGrowing = (box: HTMLElement, on: boolean) => {
   }
 }
 
+/**
+ * Did the list's last item move down since the last call? Then an item
+ * above it grew (a reply still writing above a tool row). Easing or gliding
+ * after that growth carried the row and everything under it a line down and
+ * back up with each batch (22 px each line, 2026-12-03): the thread snaps to
+ * keep them put instead (here and chat-scroll.ts).
+ */
+export function lastItemMoves(list: () => Element | null | undefined) {
+  let tail: Element | null = null
+  let top = 0
+  return () => {
+    const box = list()
+    const item = box?.lastElementChild ?? null
+    const now =
+      box && item
+        ? item.getBoundingClientRect().top - box.getBoundingClientRect().top
+        : 0
+    const moved = item !== null && item === tail && now > top + 0.5
+    tail = item
+    top = now
+    return moved
+  }
+}
+
 export function SmoothGrow({
   active,
   className,
@@ -169,10 +193,18 @@ export function SmoothGrow({
           ease()
       })
     }
+    // An item above the last one grew (a reply still writing above a tool
+    // row): eased, the clip pushed everything under it down a line and the
+    // box carried it back — the row bobbed with every batch (measured: 22 px
+    // down and back each line, 2026-12-03). Snapped, it stays put and the
+    // text above moves up instead, like a pinned thread's turn line.
+    const grewAbove = lastItemMoves(() => content)
+    grewAbove()
     const observer = new ResizeObserver(() => {
+      const above = grewAbove()
       if (!held) return
       const target = content.getBoundingClientRect().height
-      if (settling()) snap(target)
+      if (settling() || above) snap(target)
       else ease()
     })
     observer.observe(content)

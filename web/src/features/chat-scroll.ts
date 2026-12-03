@@ -20,6 +20,7 @@ import {
 import { trace } from '#/lib/client-trace'
 import { useIsWidePhoneFirst } from '#/lib/use-media'
 import { CATCH_UP_EVENT } from './chat-catchup'
+import { lastItemMoves } from './chat-grow'
 import { markOwnScroll, watchJumps } from './chat-jump-trace'
 import {
   NEAR_BOTTOM,
@@ -328,7 +329,12 @@ function useFollowGrowth({
       glide = requestAnimationFrame(frame)
     }
     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches
+    const grewAbove = lastItemMoves(() =>
+      el.querySelector('[data-grow-box] > div'),
+    )
+    grewAbove()
     const observer = new ResizeObserver((entries) => {
+      const above = grewAbove()
       fitSpacer(el, end.current)
       if (
         !userInteracted.current &&
@@ -339,7 +345,8 @@ function useFollowGrowth({
         return
       }
       const now = !smooth
-      if (now || easing(el) || entries.some((e) => e.target === el)) jumpDown()
+      if (now || above || easing(el) || entries.some((e) => e.target === el))
+        jumpDown()
       else glideDown()
     })
     content.forEach((child) => observer.observe(child))
