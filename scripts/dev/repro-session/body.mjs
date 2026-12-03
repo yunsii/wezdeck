@@ -120,6 +120,23 @@ const swipe = async () => {
       .getBoundingClientRect()
     return { x: b.x + b.width / 2, y: b.y }
   })
+  if (!CFG.mobile) {
+    // a desktop snapshot (fine pointer): one trackpad flick up over the
+    // conversation — a run of small wheel deltas, as a precision touchpad
+    // (or a Pad's trackpad through remote control) sends them
+    console.log('E ' + JSON.stringify({ t: Date.now() - CFG.epoch, kind: 'wheel' }))
+    for (let i = 0; i < 10; i++) {
+      await page.cdp('Input.dispatchMouseEvent', {
+        type: 'mouseWheel',
+        x: r.x,
+        y: r.y + 200,
+        deltaX: 0,
+        deltaY: -20,
+      })
+      await page.waitForTimeout(16)
+    }
+    return
+  }
   const touch = (type, y) =>
     page.cdp('Input.dispatchTouchEvent', {
       type,

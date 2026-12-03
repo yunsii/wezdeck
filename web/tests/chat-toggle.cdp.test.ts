@@ -1,5 +1,6 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/chat-scroll.ts web/src/features/chat-tools.tsx web/src/features/chat-thread.tsx
+// covers: web/src/features/chat-jump-trace.ts
 import { chromium } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -105,6 +106,70 @@ describe('Opening and closing a call', () => {
     expect(await demo.getAttribute('data-pinned'), 'still at the bottom').toBe(
       'true',
     )
+    await context.close()
+  })
+})
+
+describe('Trackpad scroll', () => {
+  let browser: Browser
+  beforeAll(async () => {
+    browser = await chromium.launch()
+  })
+  afterAll(async () => {
+    await browser.close()
+  })
+
+  // A Pad's trackpad (Android) scrolls the thread with no wheel, touch or
+  // key event: only the scroll itself. Read as "still at the bottom", the
+  // next arrival pulled the reader back down — 「往上翻了几下才滚动上去」
+  // (2026-12-03). A scroll away from the end that no code wrote is the
+  // reader, traced as chat-scroll-intent via scroll.
+  it('a scroll up with no input event (a trackpad) unpins; arrivals leave it up', async () => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 480 },
+      locale: 'zh-CN',
+    })
+    const page = await context.newPage()
+    await page.goto(`${base}/zh/console/me/interactions#tools-arriving`)
+    const demo = page.getByTestId('tools-demo')
+    await demo.waitFor({ timeout: 20_000 })
+    await page.waitForTimeout(2_000) // a few calls in, following the bottom
+    const result = await demo.evaluate(
+      (root) =>
+        new Promise<{ gap: number; arrived: number } | { error: string }>(
+          (done) => {
+            const el = root.querySelector<HTMLElement>('.overflow-y-auto')!
+            const gap = () => el.scrollHeight - el.clientHeight - el.scrollTop
+            if (gap() > 4) return done({ error: `not at bottom: ${gap()}` })
+            const count = () => root.querySelectorAll('[data-msg]').length
+            const before = count()
+            // the trackpad: small steps up, a frame apart, no event but scroll
+            let steps = 0
+            const step = () => {
+              el.scrollTop -= 60
+              if (++steps < 10) requestAnimationFrame(step)
+            }
+            requestAnimationFrame(step)
+            setTimeout(
+              () => done({ gap: gap(), arrived: count() - before }),
+              2_500,
+            )
+          },
+        ),
+    )
+    if ('error' in result) throw new Error(result.error)
+    expect(result.arrived, 'calls kept arriving').toBeGreaterThan(0)
+    expect(result.gap, 'still up where the reader went').toBeGreaterThan(300)
+    const intents = await page.evaluate(() => {
+      window.dispatchEvent(new Event('pagehide'))
+      const saved = JSON.parse(
+        localStorage.getItem('wezdeck-trace-previous') ?? '{}',
+      ) as { events?: Array<{ kind: string; data?: Record<string, unknown> }> }
+      return (saved.events ?? [])
+        .filter((event) => event.kind === 'chat-scroll-intent')
+        .map((event) => event.data)
+    })
+    expect(intents).toEqual([{ via: 'scroll' }])
     await context.close()
   })
 })

@@ -218,6 +218,12 @@ message." Two rows in the browser ring say who moved it
   session that streamed with no such row got no pushes: the page fell back
   to its 1 s / 2.5 s poll (check `session_watch.go` is running in the
   process that answered — relay or local entry).
+- `chat-scroll-intent via=scroll` — the thread moved up and away from the
+  end with no wheel / touch / key event and no code of ours behind it
+  (`watchReaderScroll`): a Pad's trackpad (Android) scrolls this way, so it
+  is the reader and unpins. Before 2026-12-03 such a scroll left the thread
+  pinned and the next arrival's `settle` pulled the reader back down
+  (`chat-jump source=settle pinned=true` with `userAgoMs` in seconds).
 - `chat-history-reset` — a poll replaced history the page had already
   loaded (merged `start` moved forward): `span` (`full` = the host sent a
   fresh last window, e.g. the transcript got shorter), `before` / `after`
@@ -227,7 +233,7 @@ message." Two rows in the browser ring say who moved it
 native/wezdeck-host/bin/wezdeck-host diag --wait 15 --reason '翻历史时突然到底'
 snapshot=/absolute/path/from/diag-output
 jq '[.events[] | select(.kind == "chat-jump" or .kind == "chat-history-reset"
-  or .kind == "chat-pin")]' "$snapshot"
+  or .kind == "chat-pin" or .kind == "chat-scroll-intent")]' "$snapshot"
 ```
 
 `chat-jump source=settle` with a small `userAgoMs` was the follow-up scroll

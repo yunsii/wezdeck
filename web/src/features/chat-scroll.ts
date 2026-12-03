@@ -21,7 +21,7 @@ import { trace } from '#/lib/client-trace'
 import { useIsWidePhoneFirst } from '#/lib/use-media'
 import { CATCH_UP_EVENT } from './chat-catchup'
 import { lastItemMoves } from './chat-grow'
-import { markOwnScroll, watchJumps } from './chat-jump-trace'
+import { markOwnScroll, watchJumps, watchReaderScroll } from './chat-jump-trace'
 import {
   NEAR_BOTTOM,
   measureLanding,
@@ -462,9 +462,15 @@ export function useChatScroll(
     // the borrowed spacer must not count as "back at the bottom": re-pinning
     // cleared the spacer mid-close and the thread dropped again
     let toggleUntil = 0
-    const nearBottom = () =>
-      endTop(el, end.current) - el.scrollTop < NEAR_BOTTOM
+    const gapToEnd = () => endTop(el, end.current) - el.scrollTop
+    const nearBottom = () => gapToEnd() < NEAR_BOTTOM
+    const seen = () => touching.current || performance.now() < userUntil.current
+    const awayByReader = watchReaderScroll(el, gapToEnd, seen)
     const onScroll = () => {
+      if (awayByReader()) {
+        if (pinnedRef.current) trace('chat-scroll-intent', { via: 'scroll' })
+        intent()
+      }
       // the borrowed room keeps only what is still on screen
       if (performance.now() > toggleUntil) fitSpacer(el, end.current)
       if (nearBottom()) {

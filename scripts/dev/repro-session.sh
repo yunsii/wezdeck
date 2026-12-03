@@ -18,7 +18,7 @@
 #             viewport, devicePixelRatio and touch come from it (else a
 #             390×844 phone)
 # --scenario  open: land and record; scroll-up: finger swipes up the
-#             history; replay: lines from --from to --to land at their pace
+#             history (a fine-pointer snapshot: trackpad-like wheel runs); replay: lines from --from to --to land at their pace
 #             (÷ --speed), human messages in that window are sent from the
 #             composer 1 s before their line (default: replay with --from,
 #             else open)
@@ -93,7 +93,10 @@ if sys.argv[1]:
     d = json.load(open(sys.argv[1]))
     w, h = d.get("viewport", {}).get("inner", [w, h])
     dpr = d.get("devicePixelRatio", dpr)
-    mobile = "coarse" in json.dumps(d.get("pointer", "")) or "Mobile" in d.get("userAgent", "")
+    # pointer is {"coarse": bool, ...}: a fine pointer (mouse, trackpad) is a desktop
+    pointer = d.get("pointer") or {}
+    mobile = bool(pointer.get("coarse")) if isinstance(pointer, dict) else "coarse" in str(pointer)
+    mobile = mobile or "Mobile" in d.get("userAgent", "")
 print(w, h, dpr, "true" if mobile else "false")
 PY
 )

@@ -31,6 +31,51 @@ export function markOwnScroll(el: HTMLElement, source: OwnScrollSource) {
   marks.set(el, { source, at: performance.now() })
 }
 
+/**
+ * Whether code of ours just now (within MARK_MS) moved `el` somewhere other
+ * than the bottom: the landing (latest turn on top) or holding the reader's
+ * place. Settle / follow / jump / hold only ever move toward the end — and a
+ * running thread marks one every arrival, so counting them hid the reader.
+ */
+export function ownScrollAwayRecent(el: HTMLElement, now = performance.now()) {
+  const mark = marks.get(el)
+  return (
+    mark !== undefined &&
+    now - mark.at < MARK_MS &&
+    (mark.source === 'landing' || mark.source === 'keep-place')
+  )
+}
+
+/**
+ * A scroll away from the bottom that no code of ours wrote is the reader,
+ * whatever the input: a Pad's trackpad (Android, 2026-12-03) scrolls the
+ * thread with no wheel / touch / key event, so the thread stayed pinned and
+ * the next arrival pulled the reader back down. The browser's own
+ * corrections never move away from the end: a clamp moves toward it, scroll
+ * anchoring keeps the distance, growth below moves nothing. Call the
+ * returned check on every scroll; it is true for such a scroll unless
+ * `seen()` (input already counted).
+ */
+export function watchReaderScroll(
+  el: HTMLElement,
+  gap: () => number,
+  seen: () => boolean,
+) {
+  let last = { top: el.scrollTop, gap: gap() }
+  return () => {
+    const now = { top: el.scrollTop, gap: gap() }
+    // both: up the page (content growing below moves neither) and further
+    // from the end (anchoring after content above shrank keeps the distance)
+    const away =
+      now.top < last.top - 1 &&
+      now.gap > last.gap + 1 &&
+      !seen() &&
+      !ownScrollAwayRecent(el)
+    last = now
+    return away
+  }
+}
+
 export type JumpContext = {
   /** distance from the thread's real end (borrowed room excluded) */
   gap: () => number
