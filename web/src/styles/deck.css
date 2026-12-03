@@ -193,7 +193,11 @@ html[data-theme='dark'] .key-press:active {
    z-index 1, an ActiveOpacityAnimation inside a scroller promotes sibling
    rows below it into temporary multi-row Overlap GPU layers for 150 ms and
    destroys them on finish, flashing several rows together on HiDPI GPU
-   tablets (verified via CDP LayerTree.compositingReasons, 2026-11-27). */
+   tablets (verified via CDP LayerTree.compositingReasons, 2026-11-27).
+   The open row keeps its own hover / press fill under the selection surface:
+   clearing it on select left the pressed row empty while the surface glided
+   over from the last one — tint, blank, tint (web-frame-probe snap,
+   2026-12-03). */
 .list-row {
   position: relative;
   background-color: transparent;
@@ -241,9 +245,6 @@ html[data-theme='dark'] .session-selection {
 }
 html[data-theme='dark'] .list-row:active {
   background-color: color-mix(in srgb, var(--list-row-accent) 17%, transparent);
-}
-.list-row.row-selected {
-  background-color: transparent;
 }
 .list-row.row-selected::before {
   background-color: var(--list-row-accent);
