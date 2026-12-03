@@ -112,9 +112,9 @@ omit `.pane-enter` (`opacity: 0.4 → 1` over 120 ms) and swap directly at
 static header/composer chrome on every click and promoted/demoted a full-pane
 GPU layer on HiDPI screens, reading as a blink; `SessionHeader` also seeds its
 avatar and title from the already-loaded session list row so cold switches
-never flash `Loading…`. In the same pass, `SwipeActions` omits idle
-`translateX(0px)` layers and hidden underlay buttons until a horizontal drag
-starts, `motion.css` scopes `view-transition-name` to
+never flash `Loading…`. In the same pass, `SwipeActions` (row swipes, removed
+2026-12-03) omitted idle `translateX(0px)` layers until a horizontal drag
+started, `motion.css` scopes `view-transition-name` to
 `html:active-view-transition`, `TagLine` keeps its observers stable and caps
 single-line height to prevent statusbar height bounces (paired with stale-on-timeout
 git/worktree caching in `git_status.go` / `session_env.go`). `.list-row`

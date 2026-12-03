@@ -1,7 +1,7 @@
 // "Mark as read": archive one live
 // attention entry (host `clear`, remote_clear.go → attention-jump.sh
-// --forget) so a stuck ● / ▲ / ✓ stops counting. On the phone: swipe a
-// session row left; with a keyboard / pointer: the button in 会话信息.
+// --forget) so a stuck ● / ▲ / ✓ stops counting: a row's right-click /
+// long-press menu, or the button in 会话信息.
 // Needs an approved device (signed write). A done session that stays on
 // screen is cleared on its own (useSeenAck).
 import { useLingui } from '@lingui/react/macro'
@@ -17,7 +17,6 @@ import { useEffect, useState } from 'react'
 
 import { useDeviceState } from './device-state'
 import { Button } from '#/components/ui/button'
-import { SwipeActions } from './session-row-swipe'
 import type { Detail } from './session-detail-types'
 import type { SessionsReply } from './session-delete-state'
 
@@ -123,42 +122,6 @@ export function useClearSession() {
     }
   }
   return { clear, busy, error }
-}
-
-/** @deprecated prefer SwipeActions from session-row-swipe; kept for call sites that only need mark-read */
-export function SwipeToClear({
-  id,
-  enabled,
-  children,
-}: {
-  id: string
-  enabled: boolean
-  children: React.ReactNode
-}) {
-  const { t } = useLingui()
-  const device = useDeviceState()
-  const { clear, error } = useClearSession()
-  if (!enabled || device.state !== 'approved') return <>{children}</>
-  return (
-    <>
-      <SwipeActions
-        id={id}
-        right={{
-          label: t`Mark read`,
-          busyLabel: t`Clearing…`,
-          className: 'bg-brand-done text-on-done',
-          onAction: () => clear(id),
-        }}
-      >
-        {children}
-      </SwipeActions>
-      {error ? (
-        <p role="alert" className="px-4 pb-2 text-meta text-status-error">
-          {error}
-        </p>
-      ) : null}
-    </>
-  )
 }
 
 /** the keyboard / pointer path, in 会话信息 */

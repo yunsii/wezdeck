@@ -42,6 +42,7 @@ import {
   filterTicketGroups,
   flattenVisibleGroupIds,
 } from './ticket-list-groups'
+import { TicketViewSwipe } from './ticket-view-swipe'
 import type {
   TicketBucket,
   TicketFilter,
@@ -277,6 +278,15 @@ export function TicketsView({
   const keys = fixedFilter ? null : (
     <StatusSegments groups={allGroups} value={chosen} onChange={chooseFilter} />
   )
+  const swipeArea = (children: React.ReactNode) => (
+    <TicketViewSwipe
+      enabled={!fixedFilter}
+      current={chosen}
+      onChoose={chooseFilter}
+    >
+      {children}
+    </TicketViewSwipe>
+  )
 
   let buckets: Array<TicketBucket> | undefined
   let recent: Array<TicketGroup> = matchedGroups
@@ -353,14 +363,16 @@ export function TicketsView({
             </>
           }
         >
-          <TicketKeys
-            groups={recent}
-            buckets={buckets}
-            older={older}
-            empty={emptyText}
-            base={base}
-            selected={current}
-          />
+          {swipeArea(
+            <TicketKeys
+              groups={recent}
+              buckets={buckets}
+              older={older}
+              empty={emptyText}
+              base={base}
+              selected={current}
+            />,
+          )}
         </SplitColumn>
         {/* flat like 会话's pane: independent scroller beside the list */}
         <div
@@ -403,13 +415,15 @@ export function TicketsView({
       {list.isError ? (
         <div className="border-b border-brand-edge">{freshness}</div>
       ) : null}
-      <TicketKeys
-        groups={recent}
-        buckets={buckets}
-        older={older}
-        empty={emptyText}
-        base={base}
-      />
+      {swipeArea(
+        <TicketKeys
+          groups={recent}
+          buckets={buckets}
+          older={older}
+          empty={emptyText}
+          base={base}
+        />,
+      )}
     </div>
   )
 }

@@ -340,6 +340,7 @@ describe.runIf(attention)('Session keys on the phone', () => {
     } finally {
       writeEntries(fixture)
     }
+    // waits on the host's next status read (~10 s): hence the 30 s case
     await running('1')
     // a sideways swipe walks the tabs: finger right → the one to the left,
     // no wrap; short, vertical or screen-edge drags stay (rows: no swipes)
@@ -407,7 +408,7 @@ describe.runIf(attention)('Session keys on the phone', () => {
       )
       .toEqual([['nav-c', true]])
     await context.close()
-  })
+  }, 30_000)
 
   it('wide screen: view tabs at the list foot; Alt+l from 收件箱 shows 进行中', async () => {
     const context = await browser.newContext({

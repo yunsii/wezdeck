@@ -10,12 +10,15 @@
 // covers: skills/agent-collab/lib/reference.py
 // covers: web/src/features/ticket-origin.ts
 // covers: web/src/features/ticket-keys.tsx web/src/features/copy-reference.tsx
+// covers: web/src/features/ticket-view-swipe.tsx web/src/features/view-swipe.tsx
 // covers: web/src/lib/last-opened.tsx
 import { execFileSync } from 'node:child_process'
 import { rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium, devices } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
+import { hydrated } from './hydrated'
+import { swipeArea } from './session-views-probe'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // 工单 against the remote-access test stack (scripts/dev/remote-test-stack.sh):
@@ -200,9 +203,25 @@ describe.runIf(stack)('工单 over the remote link', () => {
   }, 90_000)
 
   it('phone: compact run rows open transcript in a sheet, header opens ticket info', async () => {
-    if (!withRun) return // the store copy has no ticket with a run
     const context = await browser.newContext({ ...devices['iPhone 13'] })
     const page = await context.newPage()
+    // the list: a sideways swipe walks the status keys, no wrap; rows have
+    // no swipe actions (copy reference is in their menu)
+    await page.goto(`${base}/console/collab?remote=1#pair=${token}`)
+    const keys = page.getByRole('radiogroup', { name: 'Status' })
+    const key = () =>
+      keys.locator('[aria-checked=true]').getAttribute('data-value')
+    await expect.poll(key, { timeout: 25_000 }).toBe('open')
+    await hydrated(page) // the swipe listens only once the page is live
+    // finger left → the key to the right; a step at a time, as a finger
+    for (const next of ['research', 'ended', 'all', 'all']) {
+      await swipeArea(page, 'ticket-view-swipe', [290, -160])
+      await expect.poll(key).toBe(next)
+    }
+    await swipeArea(page, 'ticket-view-swipe', [100, 160])
+    await expect.poll(key).toBe('ended')
+    expect(await page.locator('[data-swipe]').count()).toBe(0)
+    if (!withRun) return void (await context.close()) // no ticket with a run
     // a phone detail page is full screen: no connection badge to wait for
     await page.goto(`${base}/console/collab/${withRun}?remote=1#pair=${token}`)
     const runs = page.getByRole('list', { name: 'Runs' })

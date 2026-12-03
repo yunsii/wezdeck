@@ -1,7 +1,7 @@
 // Unified Telegram-style flat ticket rail (工单 / 待处理): edge-to-edge rows on
 // bg-brand-surface with inset hairlines, foldable parent-child groups with a
-// left vertical rail and bubbled status, swipe-right & context-menu copy
-// reference, hover/focus prefetch, and a flat folded strip for quiet tickets.
+// left vertical rail and bubbled status, context-menu copy reference (a
+// sideways swipe switches the status keys instead: ticket-view-swipe), hover/focus prefetch, and a flat folded strip for quiet tickets.
 import { ContextMenu } from '@base-ui/react/context-menu'
 import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
@@ -23,7 +23,6 @@ import {
 import { cn } from '#/lib/utils'
 import { ticketTone } from './console-collab'
 import { RowCopyButton, useCopyTicketReference } from './copy-reference'
-import { SwipeActions } from './session-row-swipe'
 import { prefetchTicket } from './ticket-autosync'
 import { setTicketGroupExpanded, useTicketExpandedMap } from './ticket-collapse'
 import { groupIsExpanded } from './ticket-list-groups'
@@ -321,15 +320,7 @@ function TicketRow({
   const copy = () => copyReference(ticket.id)
 
   return (
-    <SwipeActions
-      id={ticket.id}
-      left={{
-        label: t`Copy reference`,
-        className: 'bg-brand-soft text-brand-text',
-        testId: 'ticket-swipe-copy',
-        onAction: copy,
-      }}
-    >
+    <>
       <ContextMenu.Root>
         <ContextMenu.Trigger
           data-testid="ticket-row-menu"
@@ -421,6 +412,6 @@ function TicketRow({
           </ContextMenu.Positioner>
         </ContextMenu.Portal>
       </ContextMenu.Root>
-    </SwipeActions>
+    </>
   )
 }

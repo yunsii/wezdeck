@@ -66,7 +66,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    suppresses scroll anchoring during return; touch ends the correction. On phone entry, the outgoing list snapshot keeps its captured size at the top-left: hiding the bottom tab bar makes the detail page taller, and stretching the snapshot made rows dip before the push.
    Icon-prefixed row menu (right-click / long-press): 复制引用 / 新一轮 / 标为已读;
    the same menu and 会话信息 manage host-synced user tags (up to eight per session; first two visible below the preview). Every session row stays 72 px high with an 18 px tag line; its two text lines center vertically without tags and shift within the row when tags appear, so neighboring rows do not move. 会话信息 also stores a follow-up note, and the list top bar filters by tag. Tags do not affect pin order.
-   rows have no swipe actions: a sideways swipe on the phone list walks the views instead (finger left → the next tab 收件箱 → 进行中 → 全部, right → the previous; no wrap; vertical drags scroll; a touch starting within 24 px of the screen edge is left to system back; off while reordering; `session-view-swipe.tsx`, traced `session-follow` `action=view-switch via=swipe` with `edge` at either end). The + beside the
+   rows have no swipe actions: a sideways swipe on the phone list walks the views instead (finger left → the next tab 收件箱 → 进行中 → 全部, right → the previous; no wrap; vertical drags scroll; a touch starting within 24 px of the screen edge is left to system back; off while reordering; the swap is instant like a tab tap — a slide-in fading from opacity 0 read as a flash; `view-swipe.tsx` shared with 工单, `session-view-swipe.tsx`, traced `session-follow` `action=view-switch via=swipe` with `edge` at either end). The + beside the
    filter (`c` / `Alt+N`) enters `/console/sessions/new` (centered `max-w-2xl` workbench: side-by-side repo & agent above a unified prompt box; searchable picker sheet on phones, trigger-width selects when wide);
    sending starts the async job and replaces the URL with `/console/sessions/job-<id>`
    at once, showing the first message, live steps, optional trust confirmation,
@@ -102,8 +102,8 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    + 新建; row 2: dense status `Segmented`). 进行中 sorts by last activity and
    folds tickets quiet for over a week (not running, not waiting on you) into
    一周以上没动静 (`splitQuiet`); ▲ marks only 等你, waiting on the other side is
-   ○; rows are real links with swipe-right & context-menu 复制引用 (plus desktop
-   hover shortcut) and hover/focus/`j`/`k` neighbor prefetch. Ticket detail
+   ○; rows are real links with context-menu 复制引用 (plus desktop
+   hover shortcut; no row swipes: a sideways swipe on the phone list walks the status keys 待处理 → 调研 → 已结束 → 全部 like 会话's views, no wrap, off on the fixed 待处理 page, `ticket-view-swipe.tsx`, traced `ticket-filter` `action=switch via=swipe`) and hover/focus/`j`/`k` neighbor prefetch. Ticket detail
    aligns with 会话: sticky `TicketHeader` (mobile back + LED + tappable title
    + `ⓘ`), 3-tier Telegram-profile `TicketInfo` sheet (copyable title, quick
    action tiles for 复制引用 & 接管到 tmux, Overview `FieldList`, collapsed

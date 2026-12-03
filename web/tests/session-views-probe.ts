@@ -32,21 +32,22 @@ export const queueIds = (page: Page) =>
     )
 
 /**
- * One-finger sideways drags over the list (session-view-swipe), each
- * `[x, dx, dy?]` in eight moves, 60 px into the list body.
+ * One-finger sideways drags over a list body (view-swipe.tsx), each
+ * `[x, dx, dy?]` in eight moves, 60 px into it; `area` its test id.
  */
-export async function swipeList(
+export async function swipeArea(
   page: Page,
+  area: string,
   ...drags: Array<[number, number, number?]>
 ) {
-  const area = await page.getByTestId('session-view-swipe').boundingBox()
-  if (!area) throw new Error('list has no box')
+  const box = await page.getByTestId(area).boundingBox()
+  if (!box) throw new Error(`${area} has no box`)
   const cdp = await page.context().newCDPSession(page)
   const send = (type: string, touchPoints: Array<object>) =>
     cdp.send('Input.dispatchTouchEvent', { type, touchPoints } as never)
   for (const [x, dx, dy = 0] of drags) {
     const at = (step: number) => [
-      { x: x + (dx * step) / 8, y: area.y + 60 + (dy * step) / 8 },
+      { x: x + (dx * step) / 8, y: box.y + 60 + (dy * step) / 8 },
     ]
     await send('touchStart', at(0))
     for (let step = 1; step <= 8; step++) await send('touchMove', at(step))
@@ -54,3 +55,9 @@ export async function swipeList(
   }
   await cdp.detach()
 }
+
+/** swipeArea over the 会话 list */
+export const swipeList = (
+  page: Page,
+  ...drags: Array<[number, number, number?]>
+) => swipeArea(page, 'session-view-swipe', ...drags)
