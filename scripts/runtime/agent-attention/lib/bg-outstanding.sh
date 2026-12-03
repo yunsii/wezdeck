@@ -339,7 +339,13 @@ for path in glob.glob(os.path.expanduser("~/.claude/sessions/*.json")):
     if (d.get("sessionId") or d.get("session_id")) != sid:
         continue
     pid = d.get("pid")
-    if not pid or not os.path.exists(f"/proc/{pid}"):
+    if not pid:
+        continue
+    try:
+        os.kill(int(pid), 0)  # portable liveness check (no /proc on macOS)
+    except PermissionError:
+        pass
+    except Exception:
         continue
     print(d.get("status") or "")
     break

@@ -69,6 +69,17 @@ check "date %N fallback gives 19-digit ns" bash -c "[[ '$ns' =~ ^[0-9]{19}\$ ]]"
 real_ms="$(bash -c ". '$repo_root/scripts/runtime/posix-compat-lib.sh'; date +%s%3N")"
 printf '    (host date via compat lib: %s)\n' "$real_ms"
 check "date %3N on this host is 13-digit ms" bash -c "[[ '$real_ms' =~ ^[0-9]{13}\$ ]]"
+# process helpers: real /proc on Linux, forced ps path via a missing root
+sleep 30 &
+kid=$!
+for root in /proc "$tmp/no-proc"; do
+  [[ "$root" == /proc && ! -d /proc/self ]] && continue
+  label="$( [[ $root == /proc ]] && echo proc || echo ps )"
+  check "proc_cmdline ($label)" bash -c "[[ \"\$(WEZDECK_PROC_ROOT='$root'; . '$repo_root/scripts/runtime/posix-compat-lib.sh'; proc_cmdline $kid)\" == 'sleep 30'* ]]"
+  check "proc_children ($label)" bash -c "[[ \" \$(WEZDECK_PROC_ROOT='$root'; . '$repo_root/scripts/runtime/posix-compat-lib.sh'; proc_children $$) \" == *' $kid '* ]]"
+  check "new_uuid ($label)" bash -c "[[ \"\$(WEZDECK_PROC_ROOT='$root'; . '$repo_root/scripts/runtime/posix-compat-lib.sh'; new_uuid)\" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\$ ]]"
+done
+kill "$kid" 2>/dev/null; wait "$kid" 2>/dev/null
 check "date without %N passes through" test "$(sed -n 3p <<<"$forced")" = "$(command date -u +%Y)"
 
 before="$PATH"

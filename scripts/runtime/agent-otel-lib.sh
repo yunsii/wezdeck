@@ -53,6 +53,8 @@ wezdeck_otel_collector_listening() {
     ' /proc/net/tcp 2>/dev/null && return 0
     return 1
   fi
+  # macOS: no /proc/net/tcp; a loopback connect proves the listener
+  (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null && return 0
   return 1
 }
 

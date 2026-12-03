@@ -214,7 +214,11 @@ printf '%-8s %-22s %-8s %-7s %-5s %s\n' "PGID" "PIDS" "AGE" "CPU%" "TTY" "COMMAN
 group_has_stopped() {
   local pgid="$1" pid state
   for pid in ${group_pids[$pgid]//,/ }; do
-    state="$(awk '/^State:/{print $2}' "/proc/$pid/status" 2>/dev/null || true)"
+    if [[ -d /proc/self ]]; then
+      state="$(awk '/^State:/{print $2}' "/proc/$pid/status" 2>/dev/null || true)"
+    else
+      state="$(ps -o stat= -p "$pid" 2>/dev/null | cut -c1)"
+    fi
     if [[ "$state" == "T" ]]; then
       return 0
     fi
@@ -225,7 +229,7 @@ group_has_stopped() {
 group_alive() {
   local pgid="$1" pid
   for pid in ${group_pids[$pgid]//,/ }; do
-    if [[ -d "/proc/$pid" ]]; then
+    if [[ -d "/proc/$pid" ]] || { [[ ! -d /proc/self ]] && kill -0 "$pid" 2>/dev/null; }; then
       return 0
     fi
   done

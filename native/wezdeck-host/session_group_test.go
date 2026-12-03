@@ -459,7 +459,13 @@ func TestWorktreeProcessInUseFailsClosed(t *testing.T) {
 	if err := os.Symlink(tree, link); err != nil {
 		t.Fatal(err)
 	}
-	processCwds = func() ([]string, error) { return []string{tree + "/sub"}, nil }
+	// lsof / proc report the resolved path; on macOS t.TempDir() itself sits
+	// under the /tmp → /private/tmp symlink
+	realTree, err := filepath.EvalSymlinks(tree)
+	if err != nil {
+		t.Fatal(err)
+	}
+	processCwds = func() ([]string, error) { return []string{realTree + "/sub"}, nil }
 	if !worktreeProcessInUse(link) {
 		t.Fatal("a symlinked tree path must match the resolved cwd")
 	}

@@ -10,13 +10,14 @@ case ":$PATH:" in
   *) PATH="$PATH:$__POSIX_COMPAT_DIR"; export PATH ;;
 esac
 
-# date +%N / +%3N: BSD date prints a literal "N", which breaks every
-# millisecond timestamp (jq --argjson rejects "1796…3N"). Where date lacks
-# %N, a shell function stands in for the sourcing shell and its $(…)
+# date +%3N: BSD date either lacks %N or (macOS 15) supports %N without the
+# width, so "+%s%3N" comes out as "1796…3N" and every millisecond timestamp
+# breaks (jq --argjson rejects it). Where +%3N is not three digits, a shell
+# function stands in for the sourcing shell and its $(…)
 # subshells: Homebrew gdate when present, otherwise perl gettimeofday for
 # the fractional part. GNU date is left alone.
 # WEZDECK_COMPAT_FORCE_DATE=1 installs the perl path anyway (tests).
-if [[ "${WEZDECK_COMPAT_FORCE_DATE:-0}" == 1 ]] || [[ "$(command date +%N 2>/dev/null)" == *N* ]]; then
+if [[ "${WEZDECK_COMPAT_FORCE_DATE:-0}" == 1 ]] || ! [[ "$(command date +%3N 2>/dev/null)" =~ ^[0-9]{3}$ ]]; then
   if [[ "${WEZDECK_COMPAT_FORCE_DATE:-0}" != 1 ]] && command -v gdate >/dev/null 2>&1; then
     date() { gdate "$@"; }
   else
@@ -36,3 +37,39 @@ if [[ "${WEZDECK_COMPAT_FORCE_DATE:-0}" == 1 ]] || [[ "$(command date +%N 2>/dev
     }
   fi
 fi
+
+# Process-table helpers: /proc where it exists (Linux / WSL), ps elsewhere
+# (macOS). Output shapes match the /proc reads they replace.
+# WEZDECK_PROC_ROOT (tests) points them at a missing dir to force ps.
+
+# proc_cmdline PID: argv joined by spaces ("" when the process is gone).
+# The ps fallback cannot tell argument boundaries apart; callers only match
+# substrings.
+proc_cmdline() {
+  local root="${WEZDECK_PROC_ROOT:-/proc}"
+  if [[ -r "$root/$1/cmdline" ]]; then
+    tr '\0' ' ' <"$root/$1/cmdline" 2>/dev/null || true
+  elif [[ ! -d "$root/self" ]]; then
+    ps -o args= -p "$1" 2>/dev/null || true
+  fi
+}
+
+# proc_children PID: direct child pids, space separated.
+proc_children() {
+  local root="${WEZDECK_PROC_ROOT:-/proc}"
+  if [[ -r "$root/$1/task/$1/children" ]]; then
+    cat "$root/$1/task/$1/children" 2>/dev/null || true
+  elif [[ ! -d "$root/self" ]]; then
+    ps -A -o pid=,ppid= 2>/dev/null | awk -v p="$1" '$2 == p { printf "%s ", $1 }'
+  fi
+}
+
+# new_uuid: lowercase random UUID.
+new_uuid() {
+  local root="${WEZDECK_PROC_ROOT:-/proc}"
+  if [[ -r "$root/sys/kernel/random/uuid" ]]; then
+    cat "$root/sys/kernel/random/uuid"
+  else
+    uuidgen | tr '[:upper:]' '[:lower:]'
+  fi
+}

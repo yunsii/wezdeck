@@ -593,8 +593,8 @@ agent_session_detect_agent_from_cmdline() {
     queue=("${queue[@]:1}")
     [[ -n "${seen[$pid]+x}" ]] && continue
     seen[$pid]=1
-    [[ -r "/proc/$pid/cmdline" ]] || continue
-    cmdline="$(tr '\0' ' ' <"/proc/$pid/cmdline" 2>/dev/null || true)"
+    cmdline="$(proc_cmdline "$pid")"
+    [[ -n "$cmdline" ]] || continue
     case "$cmdline" in
       *grok-focus-filter*|*grok.real*|*/bin/grok*|*/grok[[:space:]]*|*/grok|*" grok "*|*" grok")
         printf 'grok\n'; return 0 ;;

@@ -40,6 +40,13 @@ attention_is_claude_fork_bg() {
             ;;
         esac
       done <"/proc/${pid}/cmdline"
+    elif [[ ! -d /proc/self ]]; then
+      # macOS: no /proc; ps joins argv with spaces, so match whole tokens
+      case " $(ps -o args= -p "$pid" 2>/dev/null) " in
+        *" --fork-session "*|*" --bg-pty-host "*|*" --bg-pty "*|*" --bg-spare "*|*" bg-pty-host "*)
+          return 0
+          ;;
+      esac
     fi
     ppid="$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d '[:space:]' || true)"
     [[ -n "$ppid" && "$ppid" != "$pid" ]] || break

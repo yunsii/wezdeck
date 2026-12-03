@@ -154,7 +154,7 @@ fi
 
 new_id=""
 if [[ "$to_base" == "claude" || "$empty" == true ]]; then
-  new_id="$(cat /proc/sys/kernel/random/uuid)"
+  new_id="$(new_uuid)"
   if [[ "$to_base" == "claude" ]]; then
     tmux set-option -p -t "$pane" @wezdeck_fresh_session_id "$new_id"
   else

@@ -85,7 +85,7 @@ pane_permission_profile() {
   while ((i < ${#queue[@]} && i < 64)); do
     pid="${queue[i]}"
     i=$((i + 1))
-    args="$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null || true)"
+    args="$(proc_cmdline "$pid")"
     case "$agent" in
       claude*)
         if [[ "$args" == *"/claude/versions/"* || "$args" =~ (^|/)claude[[:space:]] ]]; then
@@ -109,7 +109,7 @@ pane_permission_profile() {
         ;;
     esac
     local children
-    children="$(cat "/proc/$pid/task/$pid/children" 2>/dev/null || true)"
+    children="$(proc_children "$pid")"
     for pid in $children; do queue+=("$pid"); done
   done
   return 0
@@ -142,7 +142,7 @@ if ((!fresh)); then
   exit 1
 fi
 
-new_id="$(cat /proc/sys/kernel/random/uuid)"
+new_id="$(new_uuid)"
 if [[ "$agent" == claude* ]]; then
   tmux set-option -p -t "$pane" @wezdeck_fresh_session_id "$new_id"
 else

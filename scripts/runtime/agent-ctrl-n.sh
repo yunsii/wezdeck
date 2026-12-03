@@ -60,8 +60,8 @@ agent_ctrl_n_detect_from_cmdline() {
     queue=("${queue[@]:1}")
     [[ -n "${seen[$pid]+x}" ]] && continue
     seen[$pid]=1
-    [[ -r "/proc/$pid/cmdline" ]] || continue
-    cmdline="$(tr '\0' ' ' <"/proc/$pid/cmdline" 2>/dev/null || true)"
+    cmdline="$(proc_cmdline "$pid")"
+    [[ -n "$cmdline" ]] || continue
     # Match path basenames and wrapper argv. Grok often hides behind
     # python3 + grok-focus-filter / grok.real; Codex behind node + codex.js;
     # Claude is usually an ELF named claude (leaf match already works) but
@@ -228,7 +228,7 @@ invalidate_typed_resume_after_new() {
     # first user prompt is sent. Mark cleared_to a temporary pending-* id now
     # so the web console switches to the blank session immediately.
     local pending_uuid=""
-    pending_uuid="$(cat /proc/sys/kernel/random/uuid 2>/dev/null || true)"
+    pending_uuid="$(new_uuid 2>/dev/null || true)"
     if [[ -n "$pending_uuid" ]]; then
       new_sid="pending-$pending_uuid"
       attention_mark_cleared "$tmux_socket" "$pane_id" "$new_sid" "${prev_sid:-}" "${tmux_session:-}" 2>/dev/null || true
@@ -237,7 +237,7 @@ invalidate_typed_resume_after_new() {
     && declare -F attention_mark_cleared >/dev/null 2>&1 \
     && [[ -n "$tmux_socket" && -n "$pane_id" ]]; then
     local pending_uuid=""
-    pending_uuid="$(cat /proc/sys/kernel/random/uuid 2>/dev/null || true)"
+    pending_uuid="$(new_uuid 2>/dev/null || true)"
     if [[ -n "$pending_uuid" ]]; then
       new_sid="pending-$pending_uuid"
       attention_mark_cleared "$tmux_socket" "$pane_id" "$new_sid" "${prev_sid:-}" "${tmux_session:-}" 2>/dev/null || true
