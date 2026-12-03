@@ -11,7 +11,6 @@ import { ChatRow } from './session-chat-row'
 import { ReorderHandle } from './session-reorder'
 import { ROW_PRESENCE } from './session-row-motion'
 import type { QueueSection } from './session-views'
-import { cn } from '#/lib/utils'
 
 export function ChatListItem({
   repo,
@@ -46,7 +45,7 @@ export function ChatListItem({
       data-reorder={chat.key}
       data-section={section}
       data-handled={dimmed ? true : undefined}
-      className={cn('relative', dimmed && 'opacity-55')}
+      className="relative"
     >
       {reordering ? (
         <ReorderHandle
