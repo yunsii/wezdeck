@@ -1,10 +1,12 @@
 // Defence in depth for the console, which holds a device key that can sign
 // any host write: no framing (clickjacking), no plugins, no <base> or form
-// hijack, HTTPS only — enforced. Scripts: every inline script SSR emits
-// carries a per-request nonce (router.tsx ssr.nonce), and `script-src 'self'
-// 'nonce-…'` runs report-only first: violations go to /relay/csp-report
-// (category=relay event=csp_violation) until it is quiet enough to enforce.
-// Static files (public/_headers) get the enforced set only — no nonce there.
+// hijack, HTTPS only. Scripts: every inline script SSR emits carries a
+// per-request nonce (router.tsx ssr.nonce), and `script-src 'self'
+// 'nonce-…'` is enforced since 2026-12-03 (report-only from 12-01 logged no
+// violation): an injected script does not run, and a blocked one still
+// reports to /relay/csp-report (category=relay event=csp_violation).
+// Static files (public/_headers) get the static set only — no nonce there.
+// The two CSP values are separate headers, and a browser applies both.
 export const SECURITY_HEADERS: Record<string, string> = {
   'content-security-policy':
     "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
@@ -38,10 +40,7 @@ export function withSecurityHeaders(
     secured.headers.set(name, value)
   }
   if (nonce) {
-    secured.headers.set(
-      'content-security-policy-report-only',
-      scriptPolicy(nonce),
-    )
+    secured.headers.append('content-security-policy', scriptPolicy(nonce))
     secured.headers.set('reporting-endpoints', `csp="${CSP_REPORT_PATH}"`)
   }
   return secured

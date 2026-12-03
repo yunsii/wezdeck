@@ -4,8 +4,8 @@
 // covers: web/src/lib/use-hydrated.ts
 // The console under the script-src nonce policy: every script SSR emits
 // carries the response's nonce, and the main pages load with no CSP
-// violation (report-only fires securitypolicyviolation too, so this holds
-// before the policy is enforced) and no hydration error — with every
+// violation (enforced since 2026-12-03: a violation is a script that did
+// not run) and no hydration error — with every
 // remembered preference stored (STORED), which the server cannot see: a
 // stored dark theme failed hydration (React #418) on 我的 on every load until
 // 2026-12-02. A new remembered preference belongs in STORED.
@@ -38,7 +38,7 @@ const STORED: Record<string, string> = {
   'wezdeck-session-visits': JSON.stringify({ smoke: 1 }),
 }
 
-function reportOnlyNonce(policy: string | null): string {
+function policyNonce(policy: string | null): string {
   return /'nonce-([^']+)'/.exec(policy ?? '')?.[1] ?? ''
 }
 
@@ -56,15 +56,11 @@ describe.runIf(stack)('script-src nonce policy', () => {
   it("puts this response's nonce on every SSR script, fresh per request", async () => {
     const first = await fetch(`${base}/zh/console/sessions`)
     const second = await fetch(`${base}/zh/console/sessions`)
-    const nonce = reportOnlyNonce(
-      first.headers.get('content-security-policy-report-only'),
-    )
+    const nonce = policyNonce(first.headers.get('content-security-policy'))
     expect(nonce).not.toBe('')
-    expect(
-      reportOnlyNonce(
-        second.headers.get('content-security-policy-report-only'),
-      ),
-    ).not.toBe(nonce)
+    expect(policyNonce(second.headers.get('content-security-policy'))).not.toBe(
+      nonce,
+    )
     const html = await first.text()
     const scripts = [...html.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1])
     expect(scripts.length).toBeGreaterThan(1)

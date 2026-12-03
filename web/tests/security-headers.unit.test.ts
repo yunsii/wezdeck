@@ -49,19 +49,27 @@ describe('console security headers', () => {
   })
 })
 
-describe('script-src nonce (report-only)', () => {
-  it("reports scripts without this response's nonce", () => {
+describe('script-src nonce (enforced)', () => {
+  it("blocks scripts without this response's nonce and reports them", () => {
     const page = withSecurityHeaders(
       new Response('<p>hi</p>', { headers: { 'content-type': 'text/html' } }),
       'abc123==',
     )
-    const policy = page.headers.get('content-security-policy-report-only')
+    // two policies on one header: the static set and the script policy
+    const policy = page.headers.get('content-security-policy') ?? ''
+    expect(policy).toContain("frame-ancestors 'none'")
     expect(policy).toContain("script-src 'self' 'nonce-abc123=='")
     expect(policy).toContain('report-uri /relay/csp-report')
+    expect(page.headers.get('content-security-policy-report-only')).toBeNull()
     expect(page.headers.get('reporting-endpoints')).toBe(
       'csp="/relay/csp-report"',
     )
-    // the enforced policy stays the static set
+  })
+
+  it('leaves the static set alone without a nonce', () => {
+    const page = withSecurityHeaders(
+      new Response('<p>hi</p>', { headers: { 'content-type': 'text/html' } }),
+    )
     expect(page.headers.get('content-security-policy')).not.toContain('nonce')
   })
 
