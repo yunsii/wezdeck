@@ -60,22 +60,17 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
   const socket = join(mkdtempSync(join(tmpdir(), 'wd-tmux-')), 'sock')
   const tmux = (...args: Array<string>) =>
     execFileSync('tmux', ['-S', socket, ...args]).toString()
-  /** (re)register the fresh session; viewing a done one acks it into recent */
-  let seed = (_status = 'done') => {}
+  /** (re)register the fresh session: idle, not done — a done one is acked
+   * into recent once shown, and a recent row on a `cat` pane is not listed */
+  let seed = (_status = 'idle') => {}
 
   beforeAll(async () => {
     // a tall screen and no transcript: the page shows the screen only
     tmux('new-session', '-d', '-s', 'fresh', '-x', '120', '-y', '80', 'cat')
     for (let i = 1; i <= 70; i++)
       tmux('send-keys', '-t', 'fresh', '-l', `line ${i}\n`)
-    const pane = tmux(
-      'display-message',
-      '-p',
-      '-t',
-      'fresh',
-      '#{pane_id}',
-    ).trim()
-    seed = (status = 'done') =>
+    const pane = tmux('list-panes', '-t', 'fresh', '-F', '#{pane_id}').trim()
+    seed = (status = 'idle') =>
       writeFileSync(
         attention,
         JSON.stringify({
@@ -222,7 +217,7 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
       await page.waitForTimeout(200)
     }
 
-    seed('done')
+    seed('idle')
     await page.locator('[data-activity=working]').waitFor({ state: 'hidden' })
     await shortcutsSheet(page)
 
@@ -274,7 +269,7 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
     await cdp.send('Emulation.setEmulatedMedia', {
       features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }],
     })
-    await clearThenLeaveMidUpload(page, () => seed('done'))
+    await clearThenLeaveMidUpload(page, () => seed('idle'))
     await context.close()
   }, 45_000)
 
@@ -487,7 +482,11 @@ async function clearThenLeaveMidUpload(page: Page, settle: () => void) {
   settle()
   // the composer's own reading, not the turn line's: a working line not
   // drawn yet also counts as hidden, and Esc then interrupted instead
-  await expect.poll(() => box.getAttribute('data-esc')).toBe('blur')
+  // (the idle status crosses host and a 1 s detail poll: past the 1 s
+  // default under a loaded gate)
+  await expect
+    .poll(() => box.getAttribute('data-esc'), { timeout: 10_000 })
+    .toBe('blur')
   await box.press('Escape')
   expect(await box.evaluate((el) => el !== document.activeElement)).toBe(true)
   expect(await box.inputValue()).toBe('要清掉的草稿')

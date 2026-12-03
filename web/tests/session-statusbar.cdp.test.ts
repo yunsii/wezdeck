@@ -237,25 +237,37 @@ async function assertAgyStatusbarGeometry(browser: Browser) {
   await page.goto(`${base}/zh/console/me/interactions#agy-mode-bar`)
   const demo = page.getByTestId('agy-mode-bar-demo')
   await demo.waitFor({ timeout: 20_000 })
-  const metrics = await demo.evaluate((root) => {
-    const bars = [
-      ...root.querySelectorAll<HTMLElement>('[data-testid=session-statusbar]'),
-    ]
-    const rows = [
-      ...root.querySelectorAll<HTMLElement>(
-        '[data-testid=statusbar-agent], [data-testid=statusbar-custom]',
-      ),
-    ]
-    return {
-      barCount: bars.length,
-      allIsolated: bars.every(
-        (b) => getComputedStyle(b).isolation === 'isolate',
-      ),
-      rowHeights: rows.map((r) =>
-        Number(r.getBoundingClientRect().height.toFixed(2)),
-      ),
-    }
-  })
+  // the root is looked up inside each read: the demo section can remount
+  // just after it first shows, and a read through the earlier node saw it
+  // detached (computed style '' and 0 px rows, 2026-12-03)
+  const measure = () =>
+    page.evaluate(() => {
+      const root = document.querySelector('[data-testid=agy-mode-bar-demo]')
+      if (!root) return null
+      const bars = [
+        ...root.querySelectorAll<HTMLElement>(
+          '[data-testid=session-statusbar]',
+        ),
+      ]
+      const rows = [
+        ...root.querySelectorAll<HTMLElement>(
+          '[data-testid=statusbar-agent], [data-testid=statusbar-custom]',
+        ),
+      ]
+      return {
+        barCount: bars.length,
+        allIsolated: bars.every(
+          (b) => getComputedStyle(b).isolation === 'isolate',
+        ),
+        rowHeights: rows.map((r) =>
+          Number(r.getBoundingClientRect().height.toFixed(2)),
+        ),
+      }
+    })
+  await expect
+    .poll(async () => (await measure())?.allIsolated, { timeout: 10_000 })
+    .toBe(true)
+  const metrics = (await measure())!
   expect(metrics.barCount).toBeGreaterThan(0)
   expect(metrics.allIsolated).toBe(true)
   expect(metrics.rowHeights.length).toBeGreaterThan(0)
