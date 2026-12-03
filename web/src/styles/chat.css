@@ -143,6 +143,27 @@
   pointer-events: none;
 }
 
+/* Each chat block sits alone in its CopyableBlock, so space-y-4 spaces them
+   and only the first and last block's own margin reaches the bubble edge.
+   Paragraphs clear theirs (first:mt-0 last:mb-0); a list or quote at the top
+   level would add 6 px to the bubble's 10 px padding — nested lists keep
+   their margins. */
+.markdown-prose
+  > div
+  > .copyable-block:first-child
+  > div
+  > :is(ol, ul, blockquote) {
+  margin-top: 0;
+}
+
+.markdown-prose
+  > div
+  > .copyable-block:last-child
+  > div
+  > :is(ol, ul, blockquote) {
+  margin-bottom: 0;
+}
+
 /* One thread item (chat-thread.tsx). Off screen the browser skips its style,
    layout and paint (content-visibility), sized by its last rendered height
    (auto) or a guess until then: opening a conversation laid out every
