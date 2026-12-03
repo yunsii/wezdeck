@@ -1,18 +1,27 @@
 // The flows on the architecture page, each a numbered story across
 // lanes. Same rules as overview.ts: concepts on the cards, files and fields
 // in `impl`.
-import type { Diagram } from './model'
 import { accessFlow } from './flows-access'
 import { imageFlow } from './flows-media'
 import { ticketLife, waitingSignal } from './flows-work'
-import { CLOUD, DEVICE, WINDOWS, WSL } from './lanes'
+import type { Diagram, Lane } from './model'
+import { CLOUD, DEVICE, WSL } from './lanes'
+
+// sendMessage's middle column: the local entry also runs in WSL, apart from the relay path
+const ENTRY: Lane = {
+  key: 'entry',
+  label: { zh: 'WSL · 本机入口', en: 'WSL · local entry' },
+}
 
 export const openSession: Diagram = {
   id: 'open-session',
-  title: { zh: '在网页端打开会话', en: 'Opening a session in the web console' },
+  title: {
+    zh: '在远程网页端打开会话',
+    en: 'Opening a session in the remote web console',
+  },
   summary: {
-    zh: '先显示缓存，再建立最快的连接，只取缺的那部分。',
-    en: 'Cache first, then the fastest link, then only what is missing.',
+    zh: '先显示缓存，再建立最快的连接，只取缺的那部分。本机网页端不配对、不建直连，直接向 127.0.0.1:35793 要同样的增量。',
+    en: 'Cache first, then the fastest link, then only what is missing. The host browser pairs nothing and opens no direct link: it asks 127.0.0.1:35793 for the same increments.',
   },
   numbered: true,
   lanes: [DEVICE, CLOUD, WSL],
@@ -40,12 +49,12 @@ export const openSession: Diagram = {
       title: { zh: '带令牌接入', en: 'Join with the token' },
       sub: { zh: 'WebSocket 连 HostRelay', en: 'WebSocket to HostRelay' },
       body: {
-        zh: '配对令牌只存在这台设备上，用来证明它是主人的设备。',
-        en: 'The pairing token lives only on this device and proves it is the owner’s.',
+        zh: '配对令牌只让它连上中转；连上后先用设备密钥签名报到（device.hello），主机批准过这台设备，后面的读取和直连才放行。',
+        en: 'The pairing token only gets it onto the relay; it then signs in with its device key (device.hello), and reads and the direct link open only for a device the host approved.',
       },
       impl: {
-        zh: 'lib/remote-link.ts（openSocket），子协议携带令牌。',
-        en: 'lib/remote-link.ts (openSocket); the token rides the subprotocol.',
+        zh: 'lib/remote-link.ts（openSocket、sayHello），子协议携带令牌。',
+        en: 'lib/remote-link.ts (openSocket, sayHello); the token rides the subprotocol.',
       },
     },
     {
@@ -68,12 +77,12 @@ export const openSession: Diagram = {
       title: { zh: 'relay 应答', en: 'relay answers' },
       sub: { zh: '打开 DataChannel', en: 'Opens a DataChannel' },
       body: {
-        zh: '主机端生成应答，双方尝试打洞直连。',
-        en: 'The host answers and both sides try to connect directly.',
+        zh: '先确认这条连接的设备已获批，没获批就不应答；再生成应答，双方尝试打洞直连。',
+        en: 'It first checks the connection’s device is approved and does not answer otherwise; then it answers and both sides try to connect directly.',
       },
       impl: {
-        zh: 'pion/webrtc，relay.go（answer）。',
-        en: 'pion/webrtc, relay.go (answer).',
+        zh: 'pion/webrtc，relay.go（answer → readAllowed，拒绝记 rtc_denied）；STUN stun.cloudflare.com。',
+        en: 'pion/webrtc, relay.go (answer → readAllowed, refusals log rtc_denied); STUN stun.cloudflare.com.',
       },
     },
     {
@@ -82,8 +91,8 @@ export const openSession: Diagram = {
       title: { zh: '直连优先', en: 'Direct first' },
       sub: { zh: '打不通就留在中转', en: 'Stays on the relay if it fails' },
       body: {
-        zh: '直连通了，请求就走 DataChannel，低延迟、不占 Cloudflare；打不通时继续用 WebSocket 中转，界面照常可用。',
-        en: 'Once direct, requests use the DataChannel: lower latency, no Cloudflare traffic. If it fails, the WebSocket relay carries on and nothing changes for you.',
+        zh: '直连通了，请求就走 DataChannel，低延迟、数据不经 Cloudflare；打不通时继续用 WebSocket 中转，界面照常可用。',
+        en: 'Once direct, requests use the DataChannel: lower latency, no data through Cloudflare. If it fails, the WebSocket relay carries on and nothing changes for you.',
       },
     },
     {
@@ -110,8 +119,8 @@ export const openSession: Diagram = {
         en: 'Transcripts are cached per file and read from where they stopped; a tool call still waiting for its result comes along so the result lands.',
       },
       impl: {
-        zh: 'session_window.go、remote_session.go；Claude / Codex / Grok 三种格式。',
-        en: 'session_window.go, remote_session.go; Claude, Codex and Grok formats.',
+        zh: 'remote_transcript.go（按文件缓存、只解析新增字节）、session_window.go（since / before / limit 窗口）；Claude / Codex / Grok / Agy 四种格式（agent_adapter.go）。',
+        en: 'remote_transcript.go (cached per file, parses appended bytes only), session_window.go (since / before / limit windows); Claude, Codex, Grok and Agy formats (agent_adapter.go).',
       },
     },
     {
@@ -166,7 +175,7 @@ export const sendMessage: Diagram = {
   },
   numbered: true,
   // explicit rows: the two ways in (signed / local) must not cross
-  lanes: [DEVICE, WINDOWS, WSL],
+  lanes: [DEVICE, ENTRY, WSL],
   cards: [
     {
       id: 'type',
@@ -191,13 +200,13 @@ export const sendMessage: Diagram = {
         en: 'Each device creates a non-extractable key in its browser; once the host approves it, every write carries its signature.',
       },
       impl: {
-        zh: 'lib/device-key.ts（ECDSA P-256）；批准：install-remote-relay.sh --approve。',
-        en: 'lib/device-key.ts (ECDSA P-256); approval: install-remote-relay.sh --approve.',
+        zh: 'lib/device-key.ts（ECDSA P-256）；批准：本机控制台或 install-remote-relay.sh --approve。',
+        en: 'lib/device-key.ts (ECDSA P-256); approval: the console on the host or install-remote-relay.sh --approve.',
       },
     },
     {
       id: 'local',
-      lane: 'windows',
+      lane: 'entry',
       row: 2,
       title: { zh: '本机写入', en: 'Local write' },
       sub: {
@@ -205,12 +214,12 @@ export const sendMessage: Diagram = {
         en: 'Browser on the host, nothing to pair',
       },
       body: {
-        zh: '只听 127.0.0.1、只接受白名单来源的 JSON 请求，和其他本机操作同一信任级别。',
-        en: 'Loopback only, JSON only, allowlisted origins only — the same trust as the other host actions.',
+        zh: '本机入口只听 127.0.0.1、只接受白名单正式来源的 JSON 写入，不签名，记为 local；请求在同一进程里交给 dispatch，不经 Windows。',
+        en: 'The local entry listens on loopback only and takes JSON writes from the allowlisted production origin, unsigned and marked local; it hands them to dispatch in-process, never through Windows.',
       },
       impl: {
-        zh: 'POST /api/v1/remote/<动作> → bridge remote.<动作>。',
-        en: 'POST /api/v1/remote/<action> → bridge remote.<action>.',
+        zh: 'POST 127.0.0.1:35793/api/v1/remote/<动作> → localhttp writeOriginAllowed → local_http.go localDispatch → serve.go dispatch remote.<动作>。',
+        en: 'POST 127.0.0.1:35793/api/v1/remote/<action> → localhttp writeOriginAllowed → local_http.go localDispatch → serve.go dispatch remote.<action>.',
       },
     },
     {
@@ -227,8 +236,8 @@ export const sendMessage: Diagram = {
         en: 'A bad signature, an unapproved device or a replay is refused.',
       },
       impl: {
-        zh: 'remote_session.go verifyWrite。',
-        en: 'remote_session.go verifyWrite.',
+        zh: 'remote_device_keys.go verifyWrite；nonce_store.go。',
+        en: 'remote_device_keys.go verifyWrite; nonce_store.go.',
       },
     },
     {
@@ -245,8 +254,8 @@ export const sendMessage: Diagram = {
         en: 'Only the session’s own pane is written, never a second process; if someone typed at the desk in the last 10 s the web console counts down and retries.',
       },
       impl: {
-        zh: 'remote_write.go runWrite（relay 与 bridge 共用），每次写入记一行 event=write。',
-        en: 'remote_write.go runWrite (shared by relay and bridge); each write logs event=write.',
+        zh: 'remote_write.go runWrite（relay 与本机入口共用）；终端空闲检查在 remote_writes.go（deskIdle）；每次写入记一行 event=write。',
+        en: 'remote_write.go runWrite (shared by the relay and the local entry); the desk-idle check is in remote_writes.go (deskIdle); each write logs event=write.',
       },
     },
     {

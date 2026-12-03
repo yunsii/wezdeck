@@ -35,12 +35,12 @@ export const imageFlow: Diagram = {
       row: 1,
       title: { zh: '分块上传', en: 'Upload in chunks' },
       sub: {
-        zh: '签名写入，每个文件 ≤ 8 MB',
-        en: 'Signed writes, ≤ 8 MB a file',
+        zh: '和发消息同一条写入路径，每个文件 ≤ 8 MB',
+        en: 'The message write path, ≤ 8 MB a file',
       },
       body: {
-        zh: '和发消息一样是签名写入，按块发送，适配 DataChannel 单条消息的大小上限。',
-        en: 'A signed write like a message, sent in chunks to fit a DataChannel message.',
+        zh: '和发消息一样走写入路径：远程设备逐块签名，本机浏览器经本机入口、不签名。按块发送，适配 DataChannel 单条消息的大小上限。',
+        en: 'The same write path as a message: a remote device signs each chunk, the host browser goes through the local entry unsigned. Sent in chunks to fit a DataChannel message.',
       },
       impl: {
         zh: 'upload 写入 → remote_upload.go uploadChunk。',
@@ -146,7 +146,7 @@ export const imageFlow: Diagram = {
     {
       from: 'upload',
       to: 'store',
-      label: { zh: '签名写入', en: 'signed write' },
+      label: { zh: '写入', en: 'write' },
     },
     { from: 'store', to: 'note' },
     { from: 'ask', to: 'bytes', kind: 'data' },

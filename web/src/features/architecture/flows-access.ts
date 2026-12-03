@@ -9,8 +9,8 @@ export const accessFlow: Diagram = {
   id: 'access',
   title: { zh: '设备授权', en: 'Device access' },
   summary: {
-    zh: '主机用自己的令牌登记到中转；浏览器配对后只能连上中转，要登记设备密钥、在主机上批准，之后每条连接签名报到，每次读写都核对它还在批准名单里。撤销后下一次读写就被拒。',
-    en: 'The host joins the relay with its own token. A paired browser only reaches the relay: it registers a device key, the host approves it, then each connection signs in and every read and write checks the device is still approved. A revoke refuses the very next request.',
+    zh: '主机用自己的令牌登记到中转；浏览器配对后只能连上中转，要登记设备密钥、在主机上批准（本机控制台或命令行），之后每条连接签名报到，每次读写都核对它还在批准名单里。撤销后下一次读写就被拒。',
+    en: 'The host joins the relay with its own token. A paired browser only reaches the relay: it registers a device key, the host approves it (console on the host or command line), then each connection signs in and every read and write checks the device is still approved. A revoke refuses the very next request.',
   },
   numbered: true,
   lanes: [DEVICE, CLOUD, WSL],
@@ -66,12 +66,12 @@ export const accessFlow: Diagram = {
       title: { zh: '扫码配对', en: 'Pair by QR code' },
       sub: { zh: '连得上，但什么也看不到', en: 'Connected, nothing to see' },
       body: {
-        zh: '在主机上打印配对链接和二维码，远程网页端打开后把配对令牌存在本机。它只能连上中转：所有配对过的浏览器共用这一枚令牌，它不代表任何一台设备。',
-        en: 'The host prints a pairing link and QR code; the remote web console keeps the pairing token. It only reaches the relay: every paired browser shares it, so it names no device.',
+        zh: '在主机上打印配对链接和二维码，远程网页端打开后把配对令牌存在本机。它只能连上中转：所有配对过的浏览器共用这一枚令牌，它不代表任何一台设备。链接里还带一张一次性邀请（24 小时内有效）：主机上已有设备后，新设备必须凭没用过的邀请才能登记，旧链接不能反复拿来排队。',
+        en: 'The host prints a pairing link and QR code; the remote web console keeps the pairing token. It only reaches the relay: every paired browser shares it, so it names no device. The link also carries a single-use invite (valid 24 h): once the host has any device, a new one can register only with an unused invite, so an old link cannot keep queueing devices.',
       },
       impl: {
-        zh: 'install-remote-relay.sh --pair；链接带 #pair=<token>（不进服务器日志）。',
-        en: 'install-remote-relay.sh --pair; the link carries #pair=<token> (never in server logs).',
+        zh: 'install-remote-relay.sh --pair；链接带 #pair=<token>&invite=<一次性邀请>（不进服务器日志）；remote_device_keys.go consumePairingInvite。',
+        en: 'install-remote-relay.sh --pair; the link carries #pair=<token>&invite=<single-use invite> (never in server logs); remote_device_keys.go consumePairingInvite.',
       },
     },
     {
@@ -92,14 +92,17 @@ export const accessFlow: Diagram = {
       id: 'approve',
       lane: 'wsl',
       title: { zh: '在主机上批准', en: 'Approved on the host' },
-      sub: { zh: '只能用主机上的命令', en: 'Only by a command on the host' },
+      sub: {
+        zh: '本机控制台或主机上的命令',
+        en: 'The console on the host, or a command',
+      },
       body: {
-        zh: '主机上列出待批准的设备（浏览器 · 系统 · 机型、最近出现时间），核对后批准。网页上没有批准入口，拿到配对令牌的人没法给自己批准。',
-        en: 'The host lists pending devices (browser · OS · model, last seen) and approves one after checking it. There is no approve button on the web, so holding the pairing token never approves itself.',
+        zh: '主机上列出待批准的设备（浏览器 · 系统 · 机型、最近出现时间），核对后批准。批准入口只在主机上：本机控制台的 我的 › 设备授权，或命令行；relay 不提供批准动作，拿到配对令牌的人没法给自己批准。',
+        en: 'The host lists pending devices (browser · OS · model, last seen) and approves one after checking it. Approval exists only on the host — Me › Device access in the console on the host, or the command line; the relay offers no approve action, so holding the pairing token never approves itself.',
       },
       impl: {
-        zh: 'install-remote-relay.sh --devices / --approve <id>；名单在 ~/.config/wezdeck/remote-devices.json。',
-        en: 'install-remote-relay.sh --devices / --approve <id>; the list is ~/.config/wezdeck/remote-devices.json.',
+        zh: '本机入口 remote.device.approve / revoke（remote_devices.go setDeviceState，只在 bridge 白名单）；install-remote-relay.sh --devices / --approve <id>；名单在 ~/.config/wezdeck/remote-devices.json。',
+        en: 'The local entry’s remote.device.approve / revoke (remote_devices.go setDeviceState, bridge allowlist only); install-remote-relay.sh --devices / --approve <id>; the list is ~/.config/wezdeck/remote-devices.json.',
       },
     },
     {
@@ -112,8 +115,8 @@ export const accessFlow: Diagram = {
         en: 'A new connection first signs in with the device key; the host checks the signature and the list and binds the connection to the device. The same signature cannot be replayed onto another connection; after a relay restart a connection that had signed in signs in again by itself.',
       },
       impl: {
-        zh: 'device.hello（lib/remote-link.ts sayHello）→ relay_auth.go deviceHello / verifyWrite。',
-        en: 'device.hello (lib/remote-link.ts sayHello) → relay_auth.go deviceHello / verifyWrite.',
+        zh: 'device.hello（lib/remote-link.ts sayHello）→ relay_auth.go deviceHello（内部调 remote_device_keys.go verifyWrite 验签）。',
+        en: 'device.hello (lib/remote-link.ts sayHello) → relay_auth.go deviceHello (verifies through remote_device_keys.go verifyWrite).',
       },
     },
     {
@@ -129,8 +132,8 @@ export const accessFlow: Diagram = {
         en: 'Every read re-reads the approved list for this connection’s device; every write (message, keys, reply, upload) is signed on its own. Usage counts as a read: the page asks the relay, which asks the Worker with the host token.',
       },
       impl: {
-        zh: 'relay.go dispatchRPC → readAllowed；写入 verifyWrite；relay_usage.go。',
-        en: 'relay.go dispatchRPC → readAllowed; writes verifyWrite; relay_usage.go.',
+        zh: 'relay.go dispatchRPC → relay_auth.go readAllowed；写入 remote_device_keys.go verifyWrite；relay_usage.go。',
+        en: 'relay.go dispatchRPC → relay_auth.go readAllowed; writes remote_device_keys.go verifyWrite; relay_usage.go.',
       },
     },
     {
@@ -143,8 +146,8 @@ export const accessFlow: Diagram = {
         en: 'After a revoke on the host the device’s next read or write is refused, without waiting for it to disconnect; the page says it is not approved and can ask again.',
       },
       impl: {
-        zh: 'install-remote-relay.sh --revoke <id>；页面按 errNotApproved 前缀识别（lib/remote-auth.ts）。',
-        en: 'install-remote-relay.sh --revoke <id>; the page matches the errNotApproved prefix (lib/remote-auth.ts).',
+        zh: '本机控制台「撤销」或 install-remote-relay.sh --revoke <id>；页面按 errNotApproved 前缀识别（lib/remote-auth.ts）。',
+        en: 'Revoke in the console on the host, or install-remote-relay.sh --revoke <id>; the page matches the errNotApproved prefix (lib/remote-auth.ts).',
       },
     },
   ],

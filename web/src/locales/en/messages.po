@@ -162,7 +162,7 @@ msgstr "{queuedCount} queued"
 msgid "{requests} requests · {spend}"
 msgstr "{requests} requests · {spend}"
 
-#: src/features/me-devices.tsx:133
+#: src/features/me-devices.tsx:134
 msgid "{requests} requests, {writes} writes"
 msgstr "{requests} requests, {writes} writes"
 
@@ -441,7 +441,7 @@ msgstr "Add stable test ids to the 404 and 500 pages."
 msgid "Add test ids to the error pages"
 msgstr "Add test ids to the error pages"
 
-#: src/features/me-devices.tsx:297
+#: src/features/me-devices.tsx:298
 msgid "added"
 msgstr "added"
 
@@ -683,7 +683,7 @@ msgstr "Apply to selected"
 #~ msgid "Approval"
 #~ msgstr "Approval"
 
-#: src/features/me-devices.tsx:192
+#: src/features/me-devices.tsx:193
 msgid "Approve"
 msgstr "Approve"
 
@@ -725,7 +725,7 @@ msgid "Approve this device to view development habits."
 msgstr "Approve this device to view development habits."
 
 #: src/features/landing-page.tsx:139
-#: src/features/me-devices.tsx:291
+#: src/features/me-devices.tsx:292
 #: src/features/ticket-timeline.tsx:177
 msgid "Approved"
 msgstr "Approved"
@@ -1004,7 +1004,7 @@ msgstr "Breakdowns"
 msgid "Browser push service (FCM/GMS) is unreachable on this device."
 msgstr "Browser push service (FCM/GMS) is unreachable on this device."
 
-#: src/features/me-devices.tsx:91
+#: src/features/me-devices.tsx:92
 msgid "Browsers and scripts that used the local Runtime since it started. They read and write without a device key, so there is nothing to approve here."
 msgstr "Browsers and scripts that used the local Runtime since it started. They read and write without a device key, so there is nothing to approve here."
 
@@ -1176,8 +1176,8 @@ msgstr "Checking the disk"
 
 #: src/features/me-app.tsx:87
 #: src/features/me-device-access.tsx:13
-#: src/features/me-devices.tsx:94
-#: src/features/me-devices.tsx:315
+#: src/features/me-devices.tsx:95
+#: src/features/me-devices.tsx:316
 msgid "Checking…"
 msgstr "Checking…"
 
@@ -1453,7 +1453,7 @@ msgstr "Confirm recycle"
 msgid "Confirm removal"
 msgstr "Confirm removal"
 
-#: src/features/me-devices.tsx:206
+#: src/features/me-devices.tsx:207
 msgid "Confirm revoke"
 msgstr "Confirm revoke"
 
@@ -1497,7 +1497,7 @@ msgstr "Connection failed"
 msgid "Console"
 msgstr "Console"
 
-#: src/features/me-devices.tsx:53
+#: src/features/me-devices.tsx:54
 msgid "Console ({origin})"
 msgstr "Console ({origin})"
 
@@ -1701,7 +1701,7 @@ msgstr "Cost"
 msgid "cost and limits"
 msgstr "cost and limits"
 
-#: src/features/me-devices.tsx:324
+#: src/features/me-devices.tsx:325
 msgid "Could not change the device: {changeError}"
 msgstr "Could not change the device: {changeError}"
 
@@ -1733,11 +1733,11 @@ msgstr "Could not read auto-title status."
 msgid "Could not read repositories."
 msgstr "Could not read repositories."
 
-#: src/features/me-devices.tsx:317
+#: src/features/me-devices.tsx:318
 msgid "Could not read the device list: {errorText}"
 msgstr "Could not read the device list: {errorText}"
 
-#: src/features/me-devices.tsx:96
+#: src/features/me-devices.tsx:97
 msgid "Could not read the sources: {errorText}"
 msgstr "Could not read the sources: {errorText}"
 
@@ -2945,7 +2945,7 @@ msgstr "Large diff was capped for mobile viewing."
 msgid "Last"
 msgstr "Last"
 
-#: src/features/me-devices.tsx:132
+#: src/features/me-devices.tsx:133
 msgid "last {lastSeen}"
 msgstr "last {lastSeen}"
 
@@ -3596,7 +3596,7 @@ msgstr "No changes"
 msgid "No conversation messages recorded for this run."
 msgstr "No conversation messages recorded for this run."
 
-#: src/features/me-devices.tsx:320
+#: src/features/me-devices.tsx:321
 msgid "No device has asked for access yet."
 msgstr "No device has asked for access yet."
 
@@ -3656,7 +3656,7 @@ msgstr "No network"
 msgid "No open tickets for {targetKey}."
 msgstr "No open tickets for {targetKey}."
 
-#: src/features/me-devices.tsx:52
+#: src/features/me-devices.tsx:53
 msgid "No Origin (script, curl, another app)"
 msgstr "No Origin (script, curl, another app)"
 
@@ -3997,7 +3997,7 @@ msgstr "Open in terminal"
 msgid "Open in VS Code"
 msgstr "Open in VS Code"
 
-#: src/features/me-devices.tsx:122
+#: src/features/me-devices.tsx:123
 msgid "Open now"
 msgstr "Open now"
 
@@ -4225,7 +4225,7 @@ msgstr "Paste"
 msgid "Path"
 msgstr "Path"
 
-#: src/features/me-devices.tsx:291
+#: src/features/me-devices.tsx:292
 msgid "Pending"
 msgstr "Pending"
 
@@ -4524,7 +4524,7 @@ msgstr "Redo"
 
 #: src/features/host-file-sheet.tsx:80
 #: src/features/host-file-sheet.tsx:81
-#: src/features/me-devices.tsx:165
+#: src/features/me-devices.tsx:166
 #: src/features/me-habits.tsx:253
 #: src/features/ticket-diff.tsx:255
 #: src/features/ticket-diff.tsx:256
@@ -4614,7 +4614,7 @@ msgstr "Remaining"
 msgid "Remote"
 msgstr "Remote"
 
-#: src/features/me-devices.tsx:264
+#: src/features/me-devices.tsx:265
 msgid "Remote devices"
 msgstr "Remote devices"
 
@@ -4988,11 +4988,11 @@ msgstr "Review note for {repoName}/{filePath}…"
 msgid "Review notes sent"
 msgstr "Review notes sent"
 
-#: src/features/me-devices.tsx:206
+#: src/features/me-devices.tsx:207
 msgid "Revoke"
 msgstr "Revoke"
 
-#: src/features/me-devices.tsx:327
+#: src/features/me-devices.tsx:328
 msgid "Revoking takes effect at once: the device's next read or write is refused. The host CLI does the same: scripts/dev/install-remote-relay.sh --approve / --revoke <id>."
 msgstr "Revoking takes effect at once: the device's next read or write is refused. The host CLI does the same: scripts/dev/install-remote-relay.sh --approve / --revoke <id>."
 
@@ -5311,7 +5311,7 @@ msgstr "Searching members…"
 msgid "Sections"
 msgstr "Sections"
 
-#: src/features/me-devices.tsx:302
+#: src/features/me-devices.tsx:303
 msgid "seen"
 msgstr "seen"
 
@@ -5698,7 +5698,7 @@ msgstr "Source changed"
 msgid "Source PR"
 msgstr "Source PR"
 
-#: src/features/me-devices.tsx:87
+#: src/features/me-devices.tsx:88
 msgid "Sources on this computer"
 msgstr "Sources on this computer"
 
@@ -6195,7 +6195,7 @@ msgstr "This agent lists no skills yet"
 msgid "This agent reports no quota. A call that fails on a limit shows here."
 msgstr "This agent reports no quota. A call that fails on a limit shows here."
 
-#: src/features/me-devices.tsx:120
+#: src/features/me-devices.tsx:121
 msgid "This browser"
 msgstr "This browser"
 

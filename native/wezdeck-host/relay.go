@@ -388,9 +388,9 @@ func (r *relay) send(f relayFrame) {
 }
 
 // readRPC answers the read-only session actions. The relay serves them to
-// paired devices; the Runtime bridge (serve.go, domain "remote") serves the
-// same set to a browser on the host itself, which reads over loopback and
-// never pairs. Writes are not here: they need an approved device's signature.
+// paired devices; dispatch (serve.go, domain "remote") serves the same set to
+// a browser on the host itself through the local entry, wezdeck-host local,
+// which reads over loopback and never pairs. Writes are not here: they need an approved device's signature.
 func firstTiming(list []*rpcTiming) *rpcTiming {
 	if len(list) == 0 {
 		return nil

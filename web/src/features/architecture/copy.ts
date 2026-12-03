@@ -14,8 +14,8 @@ export const COPY = {
   flows: { zh: '流程', en: 'Flows' },
   security: { zh: '安全设计', en: 'Security design' },
   securityLead: {
-    zh: '这套系统能往你的终端里打字，所以先把「谁能读、谁能写」分开：配对令牌只能读；写入要么带主机批准过的设备签名，要么来自本机的正式控制台；无论从哪条路来，写进窗格前都过同一组保护。下面是各道边界的位置，以及每种威胁对应的防线。',
-    en: 'This system can type into your terminal, so reading and writing are granted apart: the pairing token only reads; a write carries the signature of a device the host approved, or comes from the production console on the host; either way it passes the same guards before reaching a pane. Below: where each boundary sits, and the guard against each threat.',
+    zh: '这套系统能往你的终端里打字，所以先把「谁能读、谁能写」分开：配对令牌只能连上中转，读和写都要主机批准过的设备（写入还要逐条签名），或者来自本机的正式控制台；无论从哪条路来，写进窗格前都过同一组保护。下面是各道边界的位置，以及每种威胁对应的防线。',
+    en: 'This system can type into your terminal, so reading and writing are granted apart: the pairing token only reaches the relay; reads and writes need a device the host approved (each write signed on its own), or come from the production console on the host; either way it passes the same guards before reaching a pane. Below: where each boundary sits, and the guard against each threat.',
   },
   threats: { zh: '威胁与防线', en: 'Threats and guards' },
   capabilities: {
@@ -23,8 +23,8 @@ export const COPY = {
     en: 'What the local services offer',
   },
   capabilitiesLead: {
-    zh: '三个本地进程：Windows 上的 Runtime，WSL 里的 relay 与 bridge（同一个 wezdeck-host 程序的两种运行方式）。展开看每一项；这些清单由单元测试对照源码，新增接口不写进来测试就不过。',
-    en: 'Three local processes: the Runtime on Windows, and relay and bridge in WSL (two modes of one wezdeck-host program). Open a group for every entry; a unit test checks these lists against the source, so a new endpoint fails until it is described here.',
+    zh: '四个本地进程：Windows 上的 Runtime，WSL 里的本机入口、relay 与 bridge（同一个 wezdeck-host 程序的三种运行方式：local、relay、serve）。展开看每一项；这些清单由单元测试对照源码，新增接口不写进来测试就不过。',
+    en: 'Four local processes: the Runtime on Windows, and the local entry, relay and bridge in WSL (three modes of one wezdeck-host program: local, relay, serve). Open a group for every entry; a unit test checks these lists against the source, so a new endpoint fails until it is described here.',
   },
   decisions: { zh: '设计取舍', en: 'Design decisions' },
   legend: { zh: '连线', en: 'Lines' },
@@ -73,15 +73,15 @@ export const CONCEPTS: Array<{ term: Text; body: Text }> = [
   {
     term: { zh: '终端', en: 'Terminal' },
     body: {
-      zh: '按需打开的终端客户端（WezTerm 或 Windows Terminal），接入主机上持续运行的 tmux pane，供你直接操作真实 TUI。备用完整 WezTerm 配置还包含工作区、标签页和徽标。',
-      en: 'An on-demand WezTerm or Windows Terminal client attached to a persistent tmux pane on the host for direct TUI use. The optional full WezTerm configuration also has workspaces, tabs and badges.',
+      zh: '按需打开的终端客户端（WezTerm 或 Windows Terminal），接入主机上持续运行的 tmux pane，供你直接操作真实 TUI。它只负责显示与输入，不装业务快捷键。',
+      en: 'An on-demand WezTerm or Windows Terminal client attached to a persistent tmux pane on the host for direct TUI use. It only shows and takes input; it carries no business shortcuts.',
     },
   },
   {
     term: { zh: '网页端', en: 'Web console' },
     body: {
-      zh: '浏览器里的 WezDeck 控制台。按接入分：本机网页端在主机上打开，直接走本地 Runtime，不用配对；远程网页端在别的设备上打开，经中转连接，要配对并批准设备。',
-      en: 'The WezDeck console in a browser. By the way in: the local web console is opened on the host and talks to the local Runtime, nothing to pair; the remote web console is opened elsewhere and goes through the relay, paired and approved per device.',
+      zh: '浏览器里的 WezDeck 控制台。按接入分：本机网页端在主机上打开，直接走 WSL 里的本机入口 wezdeck-host local，不用配对；远程网页端在别的设备上打开，经中转连接，要配对并批准设备。',
+      en: 'The WezDeck console in a browser. By the way in: the local web console is opened on the host and talks to the local entry in WSL, wezdeck-host local, nothing to pair; the remote web console is opened elsewhere and goes through the relay, paired and approved per device.',
     },
   },
   {
@@ -94,8 +94,8 @@ export const CONCEPTS: Array<{ term: Text; body: Text }> = [
   {
     term: { zh: '会话', en: 'Session' },
     body: {
-      zh: '一个 Agent（Claude、Codex 或 Grok）在某个仓库或工作树里的一段对话，住在一个 tmux 窗格里。终端和网页端看到的是同一个会话。',
-      en: 'One agent (Claude, Codex or Grok) in conversation inside a repository or worktree, living in one tmux pane. The desk and the web console see the same session.',
+      zh: '一个 Agent（Claude、Codex、Grok 或 Agy）在某个仓库或工作树里的一段对话，住在一个 tmux 窗格里。终端和网页端看到的是同一个会话。',
+      en: 'One agent (Claude, Codex, Grok or Agy) in conversation inside a repository or worktree, living in one tmux pane. The desk and the web console see the same session.',
     },
   },
   {
@@ -115,8 +115,8 @@ export const CONCEPTS: Array<{ term: Text; body: Text }> = [
   {
     term: { zh: '本地服务', en: 'Local services' },
     body: {
-      zh: 'Windows 上的 Runtime 做主机操作并给本机网页端提供接口；WSL 里的 relay 面向远程网页端，bridge 是 Runtime 进 WSL 的通道。',
-      en: 'The Runtime on Windows does host work and serves the console on the host; in WSL the relay faces the remote web console and the bridge is the Runtime’s way in.',
+      zh: 'WSL 里的本机入口面向本机网页端，只有 Windows 能办的事转给 Windows 上的 Runtime；relay 面向远程网页端；bridge 是 Runtime 进 WSL 的通道。',
+      en: 'In WSL the local entry serves the console on the host and forwards what only Windows can do to the Runtime on Windows; the relay faces the remote web console; the bridge is the Runtime’s way into WSL.',
     },
   },
   {

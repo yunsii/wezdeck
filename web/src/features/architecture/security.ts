@@ -39,12 +39,12 @@ export const securityDiagram: Diagram = {
         en: 'Non-extractable; reads and writes after approval',
       },
       body: {
-        zh: '浏览器里生成的 ECDSA 密钥，私钥导不出来。设备登记后处于待批准，只能在主机上用命令批准；每条连接先用它签名报到（device.hello），主机每次读取都核对它是否仍在批准名单里。',
-        en: 'An ECDSA key made in the browser whose private half cannot be exported. A registered device waits until it is approved by a command on the host; each connection signs in with it (device.hello), and every read checks it is still approved.',
+        zh: '浏览器里生成的 ECDSA 密钥，私钥导不出来。设备登记后处于待批准，只能在主机上批准（本机控制台或命令行），relay 不提供批准动作；主机上已有设备后，新设备登记还要凭配对链接里没用过的一次性邀请。每条连接先用它签名报到（device.hello），主机每次读取都核对它是否仍在批准名单里。',
+        en: 'An ECDSA key made in the browser whose private half cannot be exported. A registered device waits until it is approved on the host (the console there or the command line); the relay offers no approve action, and once the host has any device a new one registers only with an unused single-use invite from a pairing link; each connection signs in with it (device.hello), and every read checks it is still approved.',
       },
       impl: {
-        zh: 'lib/device-key.ts；device.register → install-remote-relay.sh --approve；relay_auth.go。',
-        en: 'lib/device-key.ts; device.register → install-remote-relay.sh --approve; relay_auth.go.',
+        zh: 'lib/device-key.ts；device.register（remote_device_keys.go consumePairingInvite）→ 本机 remote.device.approve 或 install-remote-relay.sh --approve；relay_auth.go。',
+        en: 'lib/device-key.ts; device.register (remote_device_keys.go consumePairingInvite) → local remote.device.approve or install-remote-relay.sh --approve; relay_auth.go.',
       },
     },
     {
@@ -72,8 +72,8 @@ export const securityDiagram: Diagram = {
         en: 'The host and devices use different tokens, compared in constant time; an unset token refuses everyone instead of matching an empty value.',
       },
       impl: {
-        zh: 'web/src/relay/auth.ts（hostAuthorized、safeEqual）。',
-        en: 'web/src/relay/auth.ts (hostAuthorized, safeEqual).',
+        zh: 'web/src/relay/auth.ts（hostAuthorized、safeEqual）；设备令牌在 web/src/relay/relay-fetch.ts 比对。',
+        en: 'web/src/relay/auth.ts (hostAuthorized, safeEqual); the device token is compared in web/src/relay/relay-fetch.ts.',
       },
     },
     {
@@ -104,8 +104,8 @@ export const securityDiagram: Diagram = {
         en: 'Four reads, three actions; reads with an Origin refused',
       },
       body: {
-        zh: '只监听 127.0.0.1，Host 不是本机回环名返回 421；HTTP 只剩 health、输入法与浏览器的四项读取和 sessions/focus、vscode/focus_or_open（禁用 code_command）。浏览器发来的读取（带 Origin）一律 403，动作再按白名单来源校验一次；剪贴板与 Chrome 仅走命名管道。',
-        en: 'Listens on 127.0.0.1 only; a Host that is not a loopback name gets 421. HTTP is down to health, the four input-method and browser reads, and sessions/focus and vscode/focus_or_open (rejecting code_command). A read from a browser (with an Origin) gets 403, and actions check the allowlisted origin once more; clipboard and Chrome stay named-pipe-only.',
+        zh: '只监听 127.0.0.1，Host 不是本机回环名返回 421；HTTP 只剩 health、输入法与浏览器的四项读取和 sessions/focus、sessions/focus_window、vscode/focus_or_open 三个动作（禁用 code_command）。浏览器发来的读取（带 Origin）一律 403，动作再按白名单来源校验一次；剪贴板与 Chrome 仅走命名管道（WSL 脚本经 wezdeck-runtime-cli.exe 调用）。',
+        en: 'Listens on 127.0.0.1 only; a Host that is not a loopback name gets 421. HTTP is down to health, the four input-method and browser reads, and the three actions sessions/focus, sessions/focus_window and vscode/focus_or_open (rejecting code_command). A read from a browser (with an Origin) gets 403, and actions check the allowlisted origin once more; clipboard and Chrome stay named-pipe-only (WSL scripts call them through wezdeck-runtime-cli.exe).',
       },
       impl: {
         zh: 'RuntimeWebServer.cs IsLoopbackHost、HandleHttpAsync、HandleActionAsync。',
@@ -126,8 +126,8 @@ export const securityDiagram: Diagram = {
         en: 'A bad signature, an unapproved device, a clock off by more than 2 min or a used nonce is refused; used nonces are kept on disk, so a relay restart reopens nothing.',
       },
       impl: {
-        zh: 'remote_session.go verifyWrite；nonce_store.go。',
-        en: 'remote_session.go verifyWrite; nonce_store.go.',
+        zh: 'remote_device_keys.go verifyWrite；nonce_store.go。',
+        en: 'remote_device_keys.go verifyWrite; nonce_store.go.',
       },
     },
     {
@@ -141,8 +141,8 @@ export const securityDiagram: Diagram = {
         en: 'Keys come from an allowlist (Enter, Esc, arrows, digits, Ctrl+C…); message text loses its control characters before the paste, so it cannot press keys; only the session’s own pane is written; a write waits while the desk was used in the last 10 s.',
       },
       impl: {
-        zh: 'remote_write.go runWrite；allowedKeys；paste_safe.go。',
-        en: 'remote_write.go runWrite; allowedKeys; paste_safe.go.',
+        zh: 'remote_write.go runWrite；remote_writes.go allowedKeys、deskIdle 检查；paste_safe.go。',
+        en: 'remote_write.go runWrite; remote_writes.go allowedKeys and the deskIdle check; paste_safe.go.',
       },
     },
     {
@@ -236,12 +236,12 @@ export const threats: Array<Threat> = [
   {
     threat: { zh: '配对链接或令牌泄露', en: 'The pairing link or token leaks' },
     guard: {
-      zh: '只能读，写入还需要主机上批准过的设备密钥，私钥导不出浏览器。',
-      en: 'It only reads; writing also needs a device key approved on the host, whose private half never leaves the browser.',
+      zh: '只能连上中转，什么也读不到：读取要已批准设备签名报到，写入还要逐条签名，私钥导不出浏览器；主机上已有设备后，旧链接也不能再登记新设备。',
+      en: 'It only reaches the relay and reads nothing: reads need an approved device that signed in, writes are signed one by one, and the private key never leaves the browser; once the host has a device, an old link cannot register another.',
     },
     impl: {
-      zh: 'verifyWrite；lib/device-key.ts。',
-      en: 'verifyWrite; lib/device-key.ts.',
+      zh: 'relay_auth.go readAllowed；remote_device_keys.go verifyWrite、consumePairingInvite；lib/device-key.ts。',
+      en: 'relay_auth.go readAllowed; remote_device_keys.go verifyWrite, consumePairingInvite; lib/device-key.ts.',
     },
   },
   {
@@ -254,8 +254,8 @@ export const threats: Array<Threat> = [
       en: 'Direct links are DTLS and their data skips Cloudflare (the handshake still passes through it); on the relay content is visible but signed over the exact payload, so it cannot be changed or replayed (±2 min + nonces on disk).',
     },
     impl: {
-      zh: 'remote_session.go verifyWrite；nonce_store.go。',
-      en: 'remote_session.go verifyWrite; nonce_store.go.',
+      zh: 'remote_device_keys.go verifyWrite；nonce_store.go。',
+      en: 'remote_device_keys.go verifyWrite; nonce_store.go.',
     },
   },
   {
@@ -282,8 +282,8 @@ export const threats: Array<Threat> = [
       en: 'ESC and other control characters are dropped before the paste, so an early paste-end becomes plain text; keys only from the allowlist.',
     },
     impl: {
-      zh: 'paste_safe.go；allowedKeys。',
-      en: 'paste_safe.go; allowedKeys.',
+      zh: 'paste_safe.go；remote_writes.go allowedKeys。',
+      en: 'paste_safe.go; remote_writes.go allowedKeys.',
     },
   },
   {
@@ -352,8 +352,8 @@ export const threats: Array<Threat> = [
       en: 'Only the session’s own pane, never a second process; after input at the desk in the last 10 s the web console counts down and retries.',
     },
     impl: {
-      zh: 'remote_write.go runWrite（deskIdle）。',
-      en: 'remote_write.go runWrite (deskIdle).',
+      zh: 'remote_writes.go（deskIdle，常量在 remote_session.go）。',
+      en: 'remote_writes.go (deskIdle, constant in remote_session.go).',
     },
   },
   {
@@ -391,8 +391,36 @@ export const threats: Array<Threat> = [
       en: 'relay.log, the device store and the nonce file are 0600.',
     },
     impl: {
-      zh: 'relay.go openRelayLog；saveDevices；nonce_store.go。',
-      en: 'relay.go openRelayLog; saveDevices; nonce_store.go.',
+      zh: 'internal/hostlog/hostlog.go（日志以 0600 打开）；saveDevices；nonce_store.go。',
+      en: 'internal/hostlog/hostlog.go (logs opened 0600); saveDevices; nonce_store.go.',
+    },
+  },
+  {
+    threat: {
+      zh: '往控制台页面里注入脚本',
+      en: 'A script injected into the console page',
+    },
+    guard: {
+      zh: '页面持有能签任何写入的设备密钥，所以脚本 CSP 强制执行：每次请求一个 nonce，只有带它的脚本能跑；被拦下的脚本上报到 /relay/csp-report。另禁止被嵌入框架、插件、改 <base> 和表单劫持。',
+      en: 'The page holds a device key that can sign any write, so the script CSP is enforced: one nonce per request, and only scripts carrying it run; a blocked one reports to /relay/csp-report. Framing, plugins, <base> and form hijacks are refused too.',
+    },
+    impl: {
+      zh: 'web/src/security-headers.ts（scriptPolicy、withCspNonce）；server.ts；relay/csp-report.ts。',
+      en: 'web/src/security-headers.ts (scriptPolicy, withCspNonce); server.ts; relay/csp-report.ts.',
+    },
+  },
+  {
+    threat: {
+      zh: '有人能部署站点（已接受的风险）',
+      en: 'Someone who can deploy the site (accepted risk)',
+    },
+    guard: {
+      zh: '没有技术防线：能部署 wezdeck.yuns.love 的人（Cloudflare 账号、API 令牌、web 构建依赖）就能控制这台主机，因为同源脚本既能本机写入，也能调用浏览器里的设备私钥签名。设备签名防的是其他来源伪造，防不了恶意部署；要守住这些账号（两步验证、只限本 zone Workers 的 API 令牌）。',
+      en: 'No technical guard: whoever can deploy wezdeck.yuns.love (the Cloudflare account, its API token, the web build’s dependencies) controls this host, since its same-origin script writes locally and can sign with the browser’s device key. Device signatures stop forgery from other origins, not a malicious deploy; guard those accounts (2FA, an API token scoped to this zone’s Workers).',
+    },
+    impl: {
+      zh: '见 docs/remote-access.md「Accepted risk」。',
+      en: 'See docs/remote-access.md, “Accepted risk”.',
     },
   },
 ]

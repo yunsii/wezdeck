@@ -8,12 +8,12 @@ const c = (name: string, zh: string, en: string) => ({
 export const bridgeCapabilities: CapabilityGroup = {
   id: 'bridge',
   title: {
-    zh: 'bridge：Runtime 能问 WSL 的事',
-    en: 'bridge: what the Runtime may ask WSL',
+    zh: 'bridge：dispatch 白名单',
+    en: 'bridge: the dispatch allowlist',
   },
   summary: {
-    zh: '白名单之外一律拒绝。remote.* 直接复用 relay 的读写函数，所以本机网页端与远程网页端看到的永远一致。',
-    en: 'Anything off the list is refused. remote.* reuses the relay’s read and write functions, so the local and remote web console always agree.',
+    zh: 'serve.go 的 dispatch 有两个调用方：本机入口 wezdeck-host local 在进程内调用（本机网页端的全部读写），Windows Runtime 经 wsl.exe 上的 attach 进程走 unix socket，目前只用 session.focus_target。白名单之外一律拒绝。remote.* 直接复用 relay 的读写函数，所以本机网页端与远程网页端看到的永远一致。',
+    en: 'serve.go’s dispatch has two callers: the local entry, wezdeck-host local, in-process (every read and write of the host browser), and the Windows Runtime over the unix socket through an attach process under wsl.exe, which today uses only session.focus_target. Anything off the list is refused. remote.* reuses the relay’s read and write functions, so the local and remote web console always agree.',
   },
   source: 'native/wezdeck-host/serve.go',
   items: [
@@ -21,8 +21,8 @@ export const bridgeCapabilities: CapabilityGroup = {
     c('git.status', '工作树的 git 状态', 'Git status of a worktree'),
     c(
       'collab.*',
-      '工单读取：health / list / show / events / run / prompt / transcript / metrics',
-      'Ticket reads: health / list / show / events / run / prompt / transcript / metrics',
+      '工单读取：health / list / show / events / run / prompt / transcript / metrics / graph',
+      'Ticket reads: health / list / show / events / run / prompt / transcript / metrics / graph',
     ),
     c('remote.<读取>', 'relay 的全部读取', 'Every relay read'),
     c(
@@ -53,7 +53,7 @@ export const bridgeCapabilities: CapabilityGroup = {
     c(
       'remote.disk.reclaim.status',
       '本机浏览器读取属于自身的磁盘回收进度',
-      'Read this browser’s disk reclaim progress from the local Runtime',
+      'Read this browser’s disk reclaim progress',
     ),
     c(
       'remote.device.revoke',
@@ -69,8 +69,8 @@ export const bridgeCapabilities: CapabilityGroup = {
     c('terminal.select', '切换终端客户端', 'Switch terminal client'),
     c(
       'session.focus_target',
-      '解析会话对应的 tmux 目标',
-      'Resolve the tmux target for a session',
+      '解析会话对应的 tmux 目标（Runtime 聚焦终端时调用）',
+      'Resolve the tmux target for a session (called by the Runtime to focus a terminal)',
     ),
     c('session.snapshot', '读取原始会话状态', 'Read raw session state'),
     c(

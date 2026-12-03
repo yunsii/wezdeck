@@ -4,10 +4,11 @@ package main
 //
 //	relay (phone / tablet / a paired browser): the frame must carry an
 //	  approved device's signature (verifyWrite), device = its key id
-//	serve, domain "remote" (a browser on this computer, through the local
-//	  Runtime's POST /api/v1/remote/<action>): no device key — the Runtime
-//	  listens on loopback and refuses origins outside its allowlist, the same
-//	  trust its other host actions (VS Code, focus) already run on; device =
+//	dispatch, domain "remote" (a browser on this computer, through the local
+//	  entry wezdeck-host local's POST 127.0.0.1:35793/api/v1/remote/<action>,
+//	  dispatched in-process): no device key — the entry listens on loopback
+//	  and takes writes only from its allowlisted production origin, the same
+//	  trust as the Windows actions it forwards (VS Code, focus); device =
 //	  "local"
 //
 // Every guard inside the actions (one writer per pane, the 10 s desk-input

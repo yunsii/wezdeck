@@ -1,5 +1,6 @@
 import type { Text } from './model'
 import { bridgeCapabilities } from './bridge-capabilities'
+import { relayOtherCapabilities } from './relay-other-capabilities'
 import { deferredWriteCapabilities } from './deferred-capabilities'
 
 export type Capability = { name: string; what: Text }
@@ -92,8 +93,8 @@ export const capabilityGroups: Array<CapabilityGroup> = [
       ),
       c(
         '/events',
-        'WebSocket：只用来统计正在打开的页面，不推送内容',
-        'WebSocket: counts the pages open now, sends nothing',
+        'WebSocket：统计正在打开的页面，并在会话或诊断请求变化时推一个「该重新读了」的提醒帧（{t: session} / {t: diag}），不推内容',
+        'WebSocket: counts the pages open now and sends a bare “read again” nudge ({t: session} / {t: diag}) when sessions or diagnostics requests change; never content',
       ),
     ],
   },
@@ -101,8 +102,8 @@ export const capabilityGroups: Array<CapabilityGroup> = [
     id: 'runtime-actions',
     title: { zh: 'Runtime：主机操作', en: 'Runtime: host actions' },
     summary: {
-      zh: 'WezTerm 经命名管道调用全部主机动作。Runtime 的 HTTP 只服务本机入口：health、四项桌面读取与 POST /api/v1/actions 下的白名单动作（sessions/focus、vscode/focus_or_open，禁用 code_command）；带 Origin 的读取一律拒绝。',
-      en: 'WezTerm calls every host action over the named pipe. The Runtime’s HTTP serves only the local entry: health, the four desktop reads and the allowlisted POST /api/v1/actions (sessions/focus, vscode/focus_or_open, rejecting code_command); any read carrying an Origin is refused.',
+      zh: '全部动作走命名管道，调用方是 WSL 里的脚本（剪贴板 agent-clipboard.sh、打开链接 link-open.sh，经 wezdeck-runtime-cli.exe）。Runtime 的 HTTP 只服务本机入口：health、四项桌面读取与 POST /api/v1/actions 下的白名单动作（sessions/focus、sessions/focus_window、vscode/focus_or_open，禁用 code_command）；带 Origin 的读取一律拒绝，见 RuntimeWebServer.cs。',
+      en: 'Every action is reachable over the named pipe, called by scripts in WSL (clipboard via agent-clipboard.sh, links via link-open.sh, through wezdeck-runtime-cli.exe). The Runtime’s HTTP serves only the local entry: health, the four desktop reads and the allowlisted POST /api/v1/actions (sessions/focus, sessions/focus_window, vscode/focus_or_open, rejecting code_command); any read carrying an Origin is refused — see RuntimeWebServer.cs.',
     },
     source: 'native/wezdeck-runtime/windows/src/Runtime/RequestRouter.cs',
     items: [
@@ -150,8 +151,8 @@ export const capabilityGroups: Array<CapabilityGroup> = [
     id: 'relay-reads',
     title: { zh: 'relay：读取', en: 'relay: reads' },
     summary: {
-      zh: '远程网页端经 relay、本机网页端经 Runtime → bridge 调用，两边跑的是同一个 readRPC。远程读取要求已批准设备；联系人查询还要求设备在专门允许列表中。',
-      en: 'Remote browsers call through the relay and local ones through Runtime → bridge; both use readRPC. Remote reads require an approved device, and contact lookup also requires a separate device allowlist.',
+      zh: '远程网页端经 relay、本机网页端经本机入口 wezdeck-host local（进程内调 dispatch）调用，两边跑的是同一个 readRPC。远程读取要求已批准设备；联系人查询还要求设备在专门允许列表中。',
+      en: 'Remote browsers call through the relay and local ones through the local entry, wezdeck-host local (dispatch in-process); both use readRPC. Remote reads require an approved device, and contact lookup also requires a separate device allowlist.',
     },
     source: 'native/wezdeck-host/relay.go (readRPC)',
     items: [
@@ -460,42 +461,7 @@ export const capabilityGroups: Array<CapabilityGroup> = [
       ),
     ],
   },
-  {
-    id: 'relay-other',
-    title: { zh: 'relay：设备与诊断', en: 'relay: devices and diagnostics' },
-    summary: {
-      zh: '只经远程链接可用。',
-      en: 'Over the remote link only.',
-    },
-    source: 'native/wezdeck-host/relay.go (dispatchRPC)',
-    items: [
-      c(
-        'device.register',
-        '登记这台设备的公钥，等主机批准',
-        'Register this device’s public key for approval on the host',
-      ),
-      c(
-        'usage',
-        '今天的 Cloudflare 用量：主机代为向 Worker 查询，只答复已获批的设备',
-        'Today’s Cloudflare usage: the host asks the Worker for it, and answers approved devices only',
-      ),
-      c(
-        'device.hello',
-        '每条连接用设备密钥签名报到，之后才能读取',
-        'Sign in on each connection with the device key before any read',
-      ),
-      c(
-        'diag.submit',
-        '把客户端的连接诊断交给主机记录',
-        'Hand the client’s link diagnostics to the host log',
-      ),
-      c(
-        'write.status',
-        '按操作编号查询本设备写入是否完成，供断线后确认结果',
-        'Check this device’s write result by operation ID after a lost reply',
-      ),
-    ],
-  },
+  relayOtherCapabilities,
   bridgeCapabilities,
 ]
 

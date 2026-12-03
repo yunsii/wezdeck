@@ -9,8 +9,8 @@ export const overview: Diagram = {
   id: 'overview',
   title: { zh: '全景', en: 'At a glance' },
   summary: {
-    zh: 'Agent 跑在 WSL 的 tmux 里，终端由 WezTerm 承载。网页端在别的设备上打开时经 Cloudflare 找到主机，再尽量直连；在主机上打开时直接问本机入口 wezdeck-host local。',
-    en: 'Agents run in tmux inside WSL, hosted by WezTerm on the desktop. The web console on another device finds the host through Cloudflare, then connects directly when it can; on the host it asks the local entry, wezdeck-host local.',
+    zh: 'Agent 跑在 WSL 的 tmux 里，需要完整 TUI 时再用所选终端（WezTerm 或 Windows Terminal）接入。网页端在别的设备上打开时经 Cloudflare 找到主机，再尽量直连；在主机上打开时直接问本机入口 wezdeck-host local。',
+    en: 'Agents run in tmux inside WSL; the selected terminal (WezTerm or Windows Terminal) attaches when the full TUI is needed. The web console on another device finds the host through Cloudflare, then connects directly when it can; on the host it asks the local entry, wezdeck-host local.',
   },
   lanes: [DEVICE, CLOUD, WSL, WINDOWS],
   cards: [
@@ -56,16 +56,16 @@ export const overview: Diagram = {
       row: 0,
       title: { zh: '站点', en: 'Site' },
       sub: {
-        zh: 'Worker 提供页面与 /relay',
-        en: 'A Worker serves the app and /relay',
+        zh: 'Worker 提供页面，鉴权后转发 /relay',
+        en: 'A Worker serves the app and forwards /relay',
       },
       body: {
-        zh: '同一个 Cloudflare Worker 发布 Web 应用，并把 /relay 交给 HostRelay。它不保存会话内容。',
-        en: 'One Cloudflare Worker serves the web app and hands /relay to HostRelay. It keeps no session content.',
+        zh: '站点 Worker 发布 Web 应用（带每次请求一个 nonce 的强制 CSP），/relay 请求先核对令牌，再转给另一个 Worker 里的 HostRelay。它不保存会话内容。',
+        en: 'The site Worker serves the web app (with an enforced, per-request nonce CSP); /relay requests have their token checked and are handed to HostRelay in a separate Worker. It keeps no session content.',
       },
       impl: {
-        zh: 'web/src/server.ts、web/wrangler.jsonc。',
-        en: 'web/src/server.ts, web/wrangler.jsonc.',
+        zh: 'web/src/server.ts、web/src/security-headers.ts、web/src/relay/relay-fetch.ts、web/wrangler.jsonc。',
+        en: 'web/src/server.ts, web/src/security-headers.ts, web/src/relay/relay-fetch.ts, web/wrangler.jsonc.',
       },
     },
     {
@@ -82,26 +82,26 @@ export const overview: Diagram = {
         en: 'A Durable Object holds the host’s long-lived socket. Remote web consoles join with a pairing token; it exchanges the signaling for a direct connection and relays requests over WebSocket when that fails.',
       },
       impl: {
-        zh: 'web/src/relay/host-relay.ts；令牌由 scripts/dev/install-remote-relay.sh 生成与轮换。',
-        en: 'web/src/relay/host-relay.ts; tokens from scripts/dev/install-remote-relay.sh.',
+        zh: '独立 Worker wezdeck-relay-do（web/wrangler.relay.jsonc、src/relay/do-worker.ts）里的 web/src/relay/host-relay.ts；令牌由 scripts/dev/install-remote-relay.sh 生成与轮换。',
+        en: 'web/src/relay/host-relay.ts in its own Worker, wezdeck-relay-do (web/wrangler.relay.jsonc, src/relay/do-worker.ts); tokens from scripts/dev/install-remote-relay.sh.',
       },
     },
     {
       id: 'wezterm',
       lane: 'windows',
       row: 0,
-      title: { zh: 'WezTerm', en: 'WezTerm' },
+      title: { zh: '终端', en: 'Terminal' },
       sub: {
-        zh: '每个仓库一个标签页，徽标与快捷键',
-        en: 'A tab per repository, badges and keys',
+        zh: 'WezTerm 或 Windows Terminal，按需打开',
+        en: 'WezTerm or Windows Terminal, on demand',
       },
       body: {
-        zh: '终端的入口：工作区、标签页、「等你」徽标，以及 Alt+j 跳到等你的会话等键盘操作。',
-        en: 'The desktop entry: workspaces, tabs, the waiting-on-you badges, and keys such as Alt+j to jump to a session that waits on you.',
+        zh: '只是一个接入 tmux 的窗口：主题、字体和默认的 tmux 程序，不装业务快捷键。会话、工作区、Agent 状态与动作都归网页端；网页端可按会话打开或聚焦它。',
+        en: 'Just a window onto tmux: theme, font and the default tmux program, with no business shortcuts. Sessions, workspaces, agent status and actions belong to the web console, which can open or focus it per session.',
       },
       impl: {
-        zh: 'wezterm-x/（终端主题与启动配置）；会话与工作树快捷键由 Web 管理。',
-        en: 'wezterm-x/ (terminal theme and launch config); Web owns session and worktree shortcuts.',
+        zh: 'wezterm-x/runtime-entry.lua → lua/minimal_ui.lua（config.keys = {}）；终端选择 terminal.status / terminal.select。',
+        en: 'wezterm-x/runtime-entry.lua → lua/minimal_ui.lua (config.keys = {}); terminal choice via terminal.status / terminal.select.',
       },
     },
     {
@@ -114,12 +114,12 @@ export const overview: Diagram = {
         en: 'The local service, loopback only',
       },
       body: {
-        zh: 'Windows 上的常驻服务：替 WezTerm 做剪贴板、窗口焦点、VS Code、浏览器等主机操作，采样输入法与日志；作为本机入口的 Windows 桌面适配器，回答输入法、调试浏览器的读取和聚焦、VS Code 动作。',
-        en: 'A resident Windows service: host actions for WezTerm (clipboard, window focus, VS Code, browser) and samples of the input method and logs; as the local entry’s Windows desktop adapter it answers the input-method and debug-browser reads and the focus / VS Code actions.',
+        zh: 'Windows 上的常驻服务：替 WSL 里的脚本做剪贴板、窗口焦点、VS Code、浏览器等主机操作，采样输入法与日志；作为本机入口的 Windows 桌面适配器，回答输入法、调试浏览器的读取和聚焦、VS Code 动作。',
+        en: 'A resident Windows service: host actions for scripts in WSL (clipboard, window focus, VS Code, browser) and samples of the input method and logs; as the local entry’s Windows desktop adapter it answers the input-method and debug-browser reads and the focus / VS Code actions.',
       },
       impl: {
-        zh: 'native/wezdeck-runtime/windows（C#，ASP.NET）。HTTP 127.0.0.1:35791 只服务本机入口（带 Origin 的读取一律拒绝），WezTerm 走命名管道。',
-        en: 'native/wezdeck-runtime/windows (C#, ASP.NET). HTTP 127.0.0.1:35791 serves the local entry only (any read with an Origin is refused); WezTerm uses a named pipe.',
+        zh: 'native/wezdeck-runtime/windows（C#，ASP.NET）。HTTP 127.0.0.1:35791 只服务本机入口（带 Origin 的读取一律拒绝）；脚本经 wezdeck-runtime-cli.exe 走命名管道。',
+        en: 'native/wezdeck-runtime/windows (C#, ASP.NET). HTTP 127.0.0.1:35791 serves the local entry only (any read with an Origin is refused); scripts use the named pipe through wezdeck-runtime-cli.exe.',
       },
     },
     {
@@ -146,8 +146,8 @@ export const overview: Diagram = {
       row: 0,
       title: { zh: 'tmux 与 Agent', en: 'tmux and agents' },
       sub: {
-        zh: 'Claude / Codex / Grok，各在自己的窗格',
-        en: 'Claude / Codex / Grok, each in its pane',
+        zh: 'Claude / Codex / Grok / Agy，各在自己的窗格',
+        en: 'Claude / Codex / Grok / Agy, each in its pane',
       },
       body: {
         zh: '每个仓库或工作树一个 tmux 会话，Agent 跑在窗格里。网页端发的消息就是粘贴进这个窗格。',
@@ -168,12 +168,12 @@ export const overview: Diagram = {
         en: 'wezdeck-host: the host end of remote requests',
       },
       body: {
-        zh: '常驻的 systemd 服务：连着 HostRelay，接受直连，回答读取请求，验签后执行写入。',
-        en: 'A resident systemd service: holds the HostRelay socket, accepts direct connections, answers reads and runs writes after checking their signature.',
+        zh: '常驻的 systemd 服务：连着 HostRelay，接受直连，回答读取请求，验签后执行写入；状态有变化时经 HostRelay 发 Web Push。',
+        en: 'A resident systemd service: holds the HostRelay socket, accepts direct connections, answers reads, runs writes after checking their signature, and sends Web Push through HostRelay when state changes.',
       },
       impl: {
-        zh: 'native/wezdeck-host（Go）relay.go、remote_write.go、session_window.go；日志 relay.log。',
-        en: 'native/wezdeck-host (Go) relay.go, remote_write.go, session_window.go; log relay.log.',
+        zh: 'native/wezdeck-host（Go）relay.go、remote_write.go、remote_transcript.go；推送 push_watcher.go；日志 relay.log。',
+        en: 'native/wezdeck-host (Go) relay.go, remote_write.go, remote_transcript.go; push push_watcher.go; log relay.log.',
       },
     },
     {
@@ -204,8 +204,8 @@ export const overview: Diagram = {
         en: 'wezdeck-host: the Runtime’s way into WSL',
       },
       body: {
-        zh: 'Runtime 要在 Windows 上聚焦某个会话的终端时，经它问 WSL 那个会话在哪个窗格。',
-        en: 'When the Runtime focuses a session’s terminal on Windows, it asks WSL through the bridge which pane the session is in.',
+        zh: 'Runtime 要在 Windows 上聚焦某个会话的终端时，经它问 WSL 那个会话在哪个窗格。它和本机入口共用同一个 dispatch，本机网页端的请求不经过它。',
+        en: 'When the Runtime focuses a session’s terminal on Windows, it asks WSL through the bridge which pane the session is in. It shares one dispatch with the local entry; the host browser’s requests never pass through it.',
       },
       impl: {
         zh: 'wezdeck-host serve（unix socket），Runtime 经 wsl.exe 上的 attach 进程连接；serve.go 按白名单分发。',
@@ -222,8 +222,8 @@ export const overview: Diagram = {
         en: 'attention.json: who runs, who waits on you',
       },
       body: {
-        zh: 'Agent 的 hook 把每个会话的窗格、状态（运行中、等你、本轮结束）写到这里，终端徽标和网页端的会话列表都从它读。',
-        en: 'Agent hooks record each session’s pane and status (running, waiting on you, finished its turn); desktop badges and the web console’s session list both read it.',
+        zh: 'Agent 的 hook 把每个会话的窗格、状态（运行中、等你、本轮结束）写到这里，网页端的会话列表和推送提醒都从它读。',
+        en: 'Agent hooks record each session’s pane and status (running, waiting on you, finished its turn); the web console’s session list and push notifications both read it.',
       },
       impl: {
         zh: '见 docs/agent-attention.md。',
@@ -298,12 +298,12 @@ export const overview: Diagram = {
     },
     { from: 'runtime', to: 'bridge', label: { zh: 'wsl.exe', en: 'wsl.exe' } },
     {
-      from: 'wezterm',
-      to: 'runtime',
+      from: 'runtime',
+      to: 'wezterm',
       kind: 'trigger',
-      label: { zh: '命名管道', en: 'named pipe' },
+      label: { zh: '打开 · 聚焦', en: 'open · focus' },
     },
-    { from: 'wezterm', to: 'tmux', label: { zh: '承载', en: 'hosts' } },
+    { from: 'wezterm', to: 'tmux', label: { zh: '接入', en: 'attaches' } },
     { from: 'runtime', to: 'slot', kind: 'trigger' },
     { from: 'relay', to: 'tmux', label: { zh: '粘贴写入', en: 'paste' } },
     {

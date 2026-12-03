@@ -2,11 +2,11 @@
 import type { Diagram } from './model'
 import {
   AGENT,
+  CLOUD,
   DEVICE,
   INITIATOR,
   RUNNER,
   STORE,
-  WINDOWS,
   WSL,
   YOU,
 } from './lanes'
@@ -137,11 +137,11 @@ export const waitingSignal: Diagram = {
   id: 'waiting',
   title: { zh: '「等你」信号怎么传开', en: 'How “waiting on you” spreads' },
   summary: {
-    zh: '一个 hook 写下状态，网页优先呈现；打开完整终端时也能看到。',
-    en: 'One hook records the state for the web console, with the full terminal display available when opened.',
+    zh: '一个 hook 写下状态：网页端的会话列表从它读，relay 盯着它的变化发推送，锁屏时也能收到。',
+    en: 'One hook records the state: the web console’s session list reads it, and the relay watches it for changes and sends a push that reaches a locked screen.',
   },
   numbered: true,
-  lanes: [AGENT, WSL, WINDOWS, DEVICE],
+  lanes: [AGENT, WSL, CLOUD, DEVICE],
   cards: [
     {
       id: 'hook',
@@ -152,8 +152,8 @@ export const waitingSignal: Diagram = {
         en: 'Turn ended, needs a confirmation, asks',
       },
       body: {
-        zh: 'Claude、Codex、Grok 的 hook 在状态变化时报告。',
-        en: 'Claude, Codex and Grok hooks report when their state changes.',
+        zh: 'Claude、Codex、Grok、Agy 的 hook 在状态变化时报告。',
+        en: 'Claude, Codex, Grok and Agy hooks report when their state changes.',
       },
       impl: {
         zh: 'scripts/runtime 下的 attention hook；安装见 docs/agent-attention.md。',
@@ -171,23 +171,13 @@ export const waitingSignal: Diagram = {
       },
     },
     {
-      id: 'badge',
-      lane: 'windows',
-      title: { zh: '完整终端状态', en: 'Full terminal status' },
-      sub: { zh: '按需打开时', en: 'When opened' },
-      body: {
-        zh: '使用完整 WezTerm 配置时，标签和状态栏也会显示等待状态。',
-        en: 'The full WezTerm configuration can also show waiting status in tabs and the status bar.',
-      },
-    },
-    {
       id: 'list',
       lane: 'wsl',
       title: { zh: '会话列表', en: 'Session list' },
       sub: { zh: '等你的排最前', en: 'Waiting ones first' },
       body: {
-        zh: 'relay 读同一份状态，网页端的会话列表把等你的会话放在最上面。',
-        en: 'The relay reads the same record; the web console lists sessions that wait on you first.',
+        zh: 'relay（远程网页端）和本机入口（本机网页端）读同一份状态，会话列表把等你的会话放在最上面。',
+        en: 'The relay (remote consoles) and the local entry (the host browser) read the same record; the session list puts sessions that wait on you first.',
       },
     },
     {
@@ -202,21 +192,46 @@ export const waitingSignal: Diagram = {
     },
     {
       id: 'push',
-      lane: 'device',
-      planned: true,
-      title: { zh: '推送提醒', en: 'Push notification' },
-      sub: { zh: '规划中', en: 'Planned' },
+      lane: 'cloud',
+      title: { zh: '发推送', en: 'Send a push' },
+      sub: { zh: '只发给已批准的设备', en: 'Approved devices only' },
       body: {
-        zh: '计划用 Web Push 在手机、平板锁屏时提醒「等你」与失败。',
-        en: 'Planned: Web Push for waiting-on-you and failures while a phone or tablet is locked.',
+        zh: 'relay 每 2 秒看一次状态，出现「等你」、本轮结束等变化时，把截短的标题和状态交给 HostRelay，由它发 Web Push。不带提示词、代码或路径。',
+        en: 'Every 2 s the relay checks the state; on an edge such as waiting on you or a finished turn it hands a clipped title and status to HostRelay, which sends the Web Push. No prompts, code or paths.',
+      },
+      impl: {
+        zh: 'native/wezdeck-host/push_watcher.go（也盯工单 events.jsonl）→ push.emit → web/src/relay/host-push.ts、web-push.ts。',
+        en: 'native/wezdeck-host/push_watcher.go (also watches the tickets’ events.jsonl) → push.emit → web/src/relay/host-push.ts, web-push.ts.',
+      },
+    },
+    {
+      id: 'notify',
+      lane: 'device',
+      title: { zh: '锁屏也收到', en: 'Seen on a locked screen' },
+      sub: {
+        zh: '有设备在前台就静默',
+        en: 'Silent while a device is in front',
+      },
+      body: {
+        zh: '所有设备都在后台时才弹通知；主机终端刚有人操作，或任一网页端在前台，就只同步角标。点通知直接打开那条会话。',
+        en: 'A notification pops only when every device is in the background; while the desk was just used or any web console is in front, only the badge syncs. Tapping it opens that session.',
+      },
+      impl: {
+        zh: 'public/sw.js（push、setAppBadge、notificationclick）；见 docs/web-pwa.md#web-push-sessions-tickets-host-health。',
+        en: 'public/sw.js (push, setAppBadge, notificationclick); see docs/web-pwa.md#web-push-sessions-tickets-host-health.',
       },
     },
   ],
   links: [
     { from: 'hook', to: 'state' },
-    { from: 'state', to: 'badge', kind: 'data' },
     { from: 'state', to: 'list', kind: 'data' },
     { from: 'list', to: 'webseen' },
-    { from: 'list', to: 'push', kind: 'fallback' },
+    {
+      from: 'state',
+      to: 'push',
+      kind: 'trigger',
+      label: { zh: '状态变化', en: 'on change' },
+    },
+    { from: 'push', to: 'notify' },
   ],
 }

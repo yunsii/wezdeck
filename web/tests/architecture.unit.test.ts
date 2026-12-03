@@ -1,11 +1,16 @@
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-import { capabilityGroups } from '#/features/architecture/capabilities'
+import {
+  capabilityGroups,
+  decisions,
+} from '#/features/architecture/capabilities'
+import { CONCEPTS, COPY } from '#/features/architecture/copy'
 import { flows } from '#/features/architecture/flows'
 import { overview } from '#/features/architecture/overview'
-import { securityDiagram } from '#/features/architecture/security'
+import { securityDiagram, threats } from '#/features/architecture/security'
 import { layout, problems } from '#/features/architecture/layout'
 
 // The architecture page (features/architecture) lists every entry point of
@@ -36,6 +41,14 @@ function goCases(source: string, func: RegExp) {
 }
 
 const sorted = (set: Set<string>) => [...set].sort()
+
+/** collab.Flags' commands (internal/collab/collab.go) */
+function collabCommands() {
+  const source = repo(`${WSL}/internal/collab/collab.go`)
+  const start = source.indexOf('var Flags =')
+  const block = source.slice(start, source.indexOf('\n}', start))
+  return [...block.matchAll(/^\s*"([a-z]+)":/gm)].map((m) => m[1])
+}
 
 describe('architecture page: diagrams', () => {
   it.each([overview, ...flows, securityDiagram].map((d) => [d.id, d]))(
@@ -173,12 +186,27 @@ describe('architecture page: capabilities match the source', () => {
       sorted(names('relay-reads')),
     )
     const dispatch = goCases(relay, /^func dispatchRPC\(/m)
-    if (/if f\.Action == "write\.status"/.test(relay))
-      dispatch.add('write.status')
+    const start = relay.search(/^func dispatchRPC\(/m)
+    const body = relay.slice(start, relay.indexOf('\n}\n', start))
+    // actions answered by `if f.Action == "x" {` (guards with && are not routes)
+    for (const m of body.matchAll(/if f\.Action == "([a-z.]+)" \{/g))
+      dispatch.add(m[1])
     const writes = names('relay-writes')
+    const other = [...names('relay-other')]
     expect(
       sorted(new Set([...dispatch].filter((a) => !writes.has(a)))),
-    ).toEqual(sorted(names('relay-other')))
+    ).toEqual(sorted(new Set(other.filter((n) => !n.includes('<')))))
+    // the final fallback hands every other action to the ticket reads
+    const fallback = /\n\treturn collab\.Run\(f\.Action, f\.Args\)\n\}$/.test(
+      body + '\n}',
+    )
+    const described = capabilityGroups
+      .find((g) => g.id === 'relay-other')
+      ?.items.find((i) => i.name.includes('<'))
+    expect(Boolean(described), 'collab fallback described').toBe(fallback)
+    if (described)
+      for (const command of collabCommands())
+        expect(described.what.en, command).toContain(command)
     expect(sorted(new Set([...dispatch].filter((a) => writes.has(a))))).toEqual(
       sorted(writes),
     )
@@ -210,5 +238,65 @@ describe('architecture page: capabilities match the source', () => {
         ).toBe(true)
       } else expect(page.has(action), action).toBe(true)
     }
+    // and back: every concrete entry on the page is a dispatch case
+    for (const name of page)
+      if (!name.includes('*') && !name.includes('<'))
+        expect(serve.has(name), name).toBe(true)
+    const collab = capabilityGroups
+      .find((g) => g.id === 'bridge')
+      ?.items.find((i) => i.name === 'collab.*')
+    for (const command of collabCommands()) {
+      expect(serve.has(`collab.${command}`), command).toBe(true)
+      expect(collab?.what.en, command).toContain(command)
+    }
+  })
+})
+
+describe('architecture page: file references', () => {
+  // "relay_auth.go readAllowed" on the page: the file exists and names the
+  // symbol. A rename or a moved function fails here instead of going stale.
+  const text = JSON.stringify([
+    overview,
+    flows,
+    securityDiagram,
+    threats,
+    capabilityGroups,
+    decisions,
+    COPY,
+    CONCEPTS,
+  ])
+  const files = execFileSync('git', ['ls-files'], {
+    cwd: fileURLToPath(new URL('../../', import.meta.url)),
+    encoding: 'utf8',
+  })
+    .split('\n')
+    .filter(Boolean)
+  const refs = [
+    ...new Set(
+      [
+        ...text.matchAll(
+          /([\w/.-]+\.(?:go|cs|ts|tsx)) ([A-Za-z_][A-Za-z0-9_]*)/g,
+        ),
+      ]
+        // identifiers only (verifyWrite, IsLoopbackHost), not prose like "dispatches"
+        .filter((m) => /[A-Z_]/.test(m[2].slice(1)))
+        .map((m) => `${m[1]} ${m[2]}`),
+    ),
+  ]
+
+  it('finds references to check', () => {
+    expect(refs.length).toBeGreaterThan(15)
+  })
+
+  it.each(refs.map((ref) => [ref]))('%s', (ref) => {
+    const [file, symbol] = ref.split(' ')
+    const matches = files.filter(
+      (path) => path === file || path.endsWith(`/${file}`),
+    )
+    expect(matches, `${file} not in the repo`).not.toEqual([])
+    const named = matches.some((path) =>
+      new RegExp(`\\b${symbol}\\b`).test(repo(path)),
+    )
+    expect(named, `${symbol} not in ${matches.join(', ')}`).toBe(true)
   })
 })

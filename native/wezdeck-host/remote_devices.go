@@ -1,8 +1,8 @@
 package main
 
 // listDevices: the device store (remote-devices.json) as a list for the
-// console's 设备授权 page on the host itself. Local only: serve.go answers
-// it for the loopback Runtime; the relay does not (not in readRPC), so a
+// console's 设备授权 page on the host itself. Local only: serve.go's dispatch
+// answers it for the local entry (wezdeck-host local); the relay does not (not in readRPC), so a
 // paired phone cannot list the other devices. Public keys stay out.
 
 import (

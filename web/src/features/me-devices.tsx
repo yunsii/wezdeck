@@ -1,8 +1,9 @@
 // 我的 › 设备授权 on the host: the devices registered with the relay
-// (pending / approved), read from the local Runtime (remote.devices, never
-// over the relay), with 批准 / 撤销 (remote.device.approve / revoke, local
-// only too). Above them, 本机来源: the browsers and scripts on the host that
-// used the Runtime (GET /api/v1/clients) — they never register a key.
+// (pending / approved), read from the local entry wezdeck-host local
+// (remote.devices, never over the relay), with 批准 / 撤销
+// (remote.device.approve / revoke, local only too). Above them, 本机来源: the
+// browsers and scripts on the host that used the local entry
+// (GET /api/v1/clients) — they never register a key.
 import { useLingui } from '@lingui/react/macro'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
@@ -56,7 +57,7 @@ function useOriginLabel() {
 }
 
 /**
- * 本机来源: every browser or script on the host that used the local Runtime
+ * 本机来源: every browser or script on the host that used the local entry
  * since it started (GET /api/v1/clients), so a second browser or a stray
  * dev server shows up, not only this tab. Local trust: nothing to approve.
  */

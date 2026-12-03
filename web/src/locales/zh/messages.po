@@ -162,7 +162,7 @@ msgstr "{queuedCount} 排队中"
 msgid "{requests} requests · {spend}"
 msgstr "{requests} 次请求 · {spend}"
 
-#: src/features/me-devices.tsx:133
+#: src/features/me-devices.tsx:134
 msgid "{requests} requests, {writes} writes"
 msgstr "请求 {requests} 次，写入 {writes} 次"
 
@@ -441,7 +441,7 @@ msgstr "给 404 和 500 页面补上稳定的 test id。"
 msgid "Add test ids to the error pages"
 msgstr "给错误页补 test id"
 
-#: src/features/me-devices.tsx:297
+#: src/features/me-devices.tsx:298
 msgid "added"
 msgstr "登记于"
 
@@ -683,7 +683,7 @@ msgstr "应用到所选仓库"
 #~ msgid "Approval"
 #~ msgstr "审批"
 
-#: src/features/me-devices.tsx:192
+#: src/features/me-devices.tsx:193
 msgid "Approve"
 msgstr "批准"
 
@@ -725,7 +725,7 @@ msgid "Approve this device to view development habits."
 msgstr "请先授权此设备以查看开发习惯。"
 
 #: src/features/landing-page.tsx:139
-#: src/features/me-devices.tsx:291
+#: src/features/me-devices.tsx:292
 #: src/features/ticket-timeline.tsx:177
 msgid "Approved"
 msgstr "已批准"
@@ -1001,7 +1001,7 @@ msgstr "分组明细"
 msgid "Browser push service (FCM/GMS) is unreachable on this device."
 msgstr "当前设备无法连接浏览器推送服务（FCM/GMS）。"
 
-#: src/features/me-devices.tsx:91
+#: src/features/me-devices.tsx:92
 msgid "Browsers and scripts that used the local Runtime since it started. They read and write without a device key, so there is nothing to approve here."
 msgstr "本次 Runtime 启动以来访问过它的浏览器和脚本。它们读写都不需要设备密钥，这里没有需要批准的。"
 
@@ -1173,8 +1173,8 @@ msgstr "检查磁盘"
 
 #: src/features/me-app.tsx:87
 #: src/features/me-device-access.tsx:13
-#: src/features/me-devices.tsx:94
-#: src/features/me-devices.tsx:315
+#: src/features/me-devices.tsx:95
+#: src/features/me-devices.tsx:316
 msgid "Checking…"
 msgstr "检查中…"
 
@@ -1450,7 +1450,7 @@ msgstr "确认回收"
 msgid "Confirm removal"
 msgstr "确认移除"
 
-#: src/features/me-devices.tsx:206
+#: src/features/me-devices.tsx:207
 msgid "Confirm revoke"
 msgstr "确认撤销"
 
@@ -1494,7 +1494,7 @@ msgstr "连接失败"
 msgid "Console"
 msgstr "控制台"
 
-#: src/features/me-devices.tsx:53
+#: src/features/me-devices.tsx:54
 msgid "Console ({origin})"
 msgstr "控制台（{origin}）"
 
@@ -1698,7 +1698,7 @@ msgstr "花费"
 msgid "cost and limits"
 msgstr "费用与额度"
 
-#: src/features/me-devices.tsx:324
+#: src/features/me-devices.tsx:325
 msgid "Could not change the device: {changeError}"
 msgstr "操作失败：{changeError}"
 
@@ -1730,11 +1730,11 @@ msgstr "无法读取自动标题状态。"
 msgid "Could not read repositories."
 msgstr "无法读取仓库列表。"
 
-#: src/features/me-devices.tsx:317
+#: src/features/me-devices.tsx:318
 msgid "Could not read the device list: {errorText}"
 msgstr "读不到设备列表：{errorText}"
 
-#: src/features/me-devices.tsx:96
+#: src/features/me-devices.tsx:97
 msgid "Could not read the sources: {errorText}"
 msgstr "读不到本机来源：{errorText}"
 
@@ -2942,7 +2942,7 @@ msgstr "变更较大，已截断以适应移动查看。"
 msgid "Last"
 msgstr "上次"
 
-#: src/features/me-devices.tsx:132
+#: src/features/me-devices.tsx:133
 msgid "last {lastSeen}"
 msgstr "最近 {lastSeen}"
 
@@ -3593,7 +3593,7 @@ msgstr "无改动"
 msgid "No conversation messages recorded for this run."
 msgstr "此次运行暂无对话记录。"
 
-#: src/features/me-devices.tsx:320
+#: src/features/me-devices.tsx:321
 msgid "No device has asked for access yet."
 msgstr "还没有设备申请授权。"
 
@@ -3653,7 +3653,7 @@ msgstr "无网络"
 msgid "No open tickets for {targetKey}."
 msgstr "{targetKey} 暂无未结工单。"
 
-#: src/features/me-devices.tsx:52
+#: src/features/me-devices.tsx:53
 msgid "No Origin (script, curl, another app)"
 msgstr "无 Origin（脚本、curl 或其他程序）"
 
@@ -3994,7 +3994,7 @@ msgstr "在终端中打开"
 msgid "Open in VS Code"
 msgstr "在 VS Code 中打开"
 
-#: src/features/me-devices.tsx:122
+#: src/features/me-devices.tsx:123
 msgid "Open now"
 msgstr "在线"
 
@@ -4222,7 +4222,7 @@ msgstr "粘贴"
 msgid "Path"
 msgstr "路径"
 
-#: src/features/me-devices.tsx:291
+#: src/features/me-devices.tsx:292
 msgid "Pending"
 msgstr "待批准"
 
@@ -4521,7 +4521,7 @@ msgstr "重做"
 
 #: src/features/host-file-sheet.tsx:80
 #: src/features/host-file-sheet.tsx:81
-#: src/features/me-devices.tsx:165
+#: src/features/me-devices.tsx:166
 #: src/features/me-habits.tsx:253
 #: src/features/ticket-diff.tsx:255
 #: src/features/ticket-diff.tsx:256
@@ -4611,7 +4611,7 @@ msgstr "剩余"
 msgid "Remote"
 msgstr "远程"
 
-#: src/features/me-devices.tsx:264
+#: src/features/me-devices.tsx:265
 msgid "Remote devices"
 msgstr "远程设备"
 
@@ -4985,11 +4985,11 @@ msgstr "对 {repoName}/{filePath} 添加修改批注…"
 msgid "Review notes sent"
 msgstr "修改批注已发送"
 
-#: src/features/me-devices.tsx:206
+#: src/features/me-devices.tsx:207
 msgid "Revoke"
 msgstr "撤销"
 
-#: src/features/me-devices.tsx:327
+#: src/features/me-devices.tsx:328
 msgid "Revoking takes effect at once: the device's next read or write is refused. The host CLI does the same: scripts/dev/install-remote-relay.sh --approve / --revoke <id>."
 msgstr "撤销立即生效：该设备的下一次读取或写入就会被拒绝。主机命令行也能做同样的事：scripts/dev/install-remote-relay.sh --approve / --revoke <id>。"
 
@@ -5308,7 +5308,7 @@ msgstr "正在查询成员…"
 msgid "Sections"
 msgstr "栏目"
 
-#: src/features/me-devices.tsx:302
+#: src/features/me-devices.tsx:303
 msgid "seen"
 msgstr "最近活动"
 
@@ -5695,7 +5695,7 @@ msgstr "来源变更"
 msgid "Source PR"
 msgstr "来源 PR"
 
-#: src/features/me-devices.tsx:87
+#: src/features/me-devices.tsx:88
 msgid "Sources on this computer"
 msgstr "本机来源"
 
@@ -6192,7 +6192,7 @@ msgstr "这个 agent 还没有列出能力"
 msgid "This agent reports no quota. A call that fails on a limit shows here."
 msgstr "这个智能体不上报额度；调用因额度失败时会显示在这里。"
 
-#: src/features/me-devices.tsx:120
+#: src/features/me-devices.tsx:121
 msgid "This browser"
 msgstr "当前浏览器"
 

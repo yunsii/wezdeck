@@ -7,8 +7,8 @@ export const decisions: Array<Decision> = [
   {
     title: { zh: '直连优先，中转兜底', en: 'Direct first, relay as fallback' },
     body: {
-      zh: 'WebRTC 直连延迟低、不经过 Cloudflare；但有的网络打不通，所以 WebSocket 中转一直在，切换对界面透明。',
-      en: 'A direct WebRTC link is faster and keeps traffic off Cloudflare, but some networks block it, so the WebSocket relay is always there and the switch is invisible.',
+      zh: 'WebRTC 直连延迟低，数据不经 Cloudflare（握手和 STUN 仍经它）；但有的网络打不通，所以 WebSocket 中转一直在，切换对界面透明。',
+      en: 'A direct WebRTC link is faster and keeps the data off Cloudflare (the handshake and STUN still use it), but some networks block it, so the WebSocket relay is always there and the switch is invisible.',
     },
   },
   {
@@ -17,8 +17,8 @@ export const decisions: Array<Decision> = [
       en: 'Remote writes are signed; local writes only from the production console',
     },
     body: {
-      zh: '配对令牌只证明「能读」。能往终端里打字的权限要绑定到一台被主机批准过的设备。本机浏览器已经在主机上，签名不增加安全，所以不签名；但本机的「来源」不等于可信——localhost 上任何开发服务器都能发请求，因此本机写入只认正式站点来源，并校验 Host 防 DNS rebinding。',
-      en: 'The pairing token only proves the right to read. Typing into a terminal is bound to a device the host approved. A browser on the host gains nothing from a signature, so it does not sign; but being on the host is not trust — any dev server on localhost can send requests — so local writes accept the production origin only, and the Host is checked against DNS rebinding.',
+      zh: '配对令牌只证明「能连上中转」，读取要已批准的设备。能往终端里打字的权限更进一步，每次写入都要那台设备签名。本机浏览器已经在主机上，签名不增加安全，所以不签名；但本机的「来源」不等于可信——localhost 上任何开发服务器都能发请求，因此本机写入只认正式站点来源，并校验 Host 防 DNS rebinding。',
+      en: 'The pairing token only proves the right to reach the relay; reading needs an approved device. Typing into a terminal goes further: every write is signed by that device. A browser on the host gains nothing from a signature, so it does not sign; but being on the host is not trust — any dev server on localhost can send requests — so local writes accept the production origin only, and the Host is checked against DNS rebinding.',
     },
   },
   {
