@@ -487,7 +487,7 @@ export function ConsoleMePage() {
   if (known) return <MeSubPage page={known} />
   return (
     <div className="flex min-h-full w-full flex-1 flex-col bg-brand-deck">
-      <StickyBar className="top-0 mx-0 my-0 border-b border-brand-edge bg-brand-surface/95 px-4 pt-[max(var(--safe-top),0.5rem)] pb-2.5">
+      <StickyBar className="top-0 mx-0 my-0 border-b border-brand-edge px-4 pt-[max(var(--safe-top),0.5rem)] pb-2.5">
         <div className="flex min-h-8 items-center justify-between gap-2">
           <h1 className="truncate text-title font-semibold">{t`Settings`}</h1>
         </div>

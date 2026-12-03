@@ -1,4 +1,5 @@
-/* The glass treatment sits above the reading surface in both palettes. */
+/* The glass treatment is for what floats over the page (toasts). Bars —
+   headers, sticky list heads, docks — are flat surface (web-ux.md §1). */
 [data-deck] {
   --glass-tint: #f2f4ff;
   --glass-fallback: #f4f5fb;
@@ -39,12 +40,6 @@ html:not([data-theme-material='default']) .deck-dock {
   border-radius: 0;
 }
 
-html:not([data-theme-material='default']) .glass-composer {
-  box-shadow:
-    inset 0 1px var(--glass-highlight),
-    0 -7px 20px -13px var(--glass-shadow);
-}
-
 @supports (backdrop-filter: blur(1px)) {
   html:not([data-theme-material='default']) .glass-surface {
     background: color-mix(
@@ -59,15 +54,6 @@ html:not([data-theme-material='default']) .glass-composer {
 @media (prefers-reduced-transparency: reduce) {
   html:not([data-theme-material='default']) .glass-surface {
     background: var(--glass-fallback);
-    backdrop-filter: none;
-  }
-}
-
-@media (min-width: 768px) {
-  html:not([data-theme-material='default']) .glass-surface.session-list-head {
-    background: transparent;
-    border-color: var(--brand-edge);
-    box-shadow: inset 0 -1px var(--brand-edge);
     backdrop-filter: none;
   }
 }

@@ -34,7 +34,6 @@
   --on-error: #ffffff;
   --segment-track: #e9ecf0;
   --segment-thumb: #ffffff;
-  --bar-bg: rgba(255, 255, 255, 0.92);
   --list-row-accent: var(--brand-running);
   /* the open row of a split list, Telegram solid (docs/web-ux.md §3): its
      own fill, not the running blue, so a running row's marks stay legible */
@@ -114,7 +113,6 @@ html[data-theme='dark'] [data-deck] {
   --row-selected: #2f5079;
   --on-row-selected: #f1f3f6;
   --on-row-selected-muted: #c9d3e1;
-  --bar-bg: rgba(30, 35, 44, 0.92);
   --message-user-bg: #363747;
   --message-user-text: #ebecf7;
   --toast-bg: #22262d;

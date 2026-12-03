@@ -4,8 +4,9 @@
 // behind a cut corner is left showing (2026-12-01; the tab bar's 20 px top
 // corners had revealed the shell's plate, not the page). What sits on the
 // dock is rounded by its role (the composer field, rounded-sheet). The
-// global banner is the top dock (global-banner.tsx). Callers keep their own
-// padding, fill and stacking; the shape and the edge live here.
+// global banner is the top dock (global-banner.tsx). A dock is a bar: the
+// surface tone, opaque, no glass tint or shadow (web-ux.md §1). Callers
+// keep their own padding and stacking; tone, shape and edge live here.
 import { createElement } from 'react'
 import type { ComponentProps } from 'react'
 
@@ -22,7 +23,7 @@ export function Dock<T extends DockTag = 'div'>({
     ...props,
     'data-dock': '',
     className: cn(
-      'deck-dock glass-surface rounded-none border-t border-brand-edge',
+      'deck-dock rounded-none border-t border-brand-edge bg-brand-surface',
       className,
     ),
   })

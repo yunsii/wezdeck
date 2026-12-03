@@ -11,6 +11,11 @@ import { Info, MoreHorizontal, Ticket } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import { BackButton } from '#/components/deck/back-button'
+import {
+  DETAIL_ROW,
+  DetailTitle,
+  detailBar,
+} from '#/components/deck/detail-header'
 
 import { cn } from '#/lib/utils'
 import { AgentAvatar } from './agent-avatar'
@@ -279,9 +284,13 @@ export function SessionHeader({
     <header
       ref={head}
       data-testid="session-header"
-      className="glass-surface glass-dense sticky top-[var(--safe-top)] z-30 -mx-2.5 -mt-1 grid gap-1.5 border-b border-brand-edge bg-brand-deck px-2.5 py-1.5 md:relative md:mx-0 md:mt-0 md:shrink-0 md:px-[var(--page-x)] md:pt-2 md:pb-[7px]"
+      className={cn(
+        detailBar,
+        // alerts and the sync notice, when present, sit under the 56 px row
+        'sticky top-[var(--safe-top)] z-30 -mx-2.5 -mt-1 grid gap-1.5 px-2.5 has-[>:nth-child(2)]:pb-1.5 md:relative md:mx-0 md:mt-0 md:shrink-0 md:px-[var(--page-x)]',
+      )}
     >
-      <div className="flex min-w-0 items-center gap-1">
+      <div className={DETAIL_ROW}>
         {/* the list sits beside the conversation on a wide screen */}
         <BackButton
           onClick={onBack}
@@ -300,24 +309,31 @@ export function SessionHeader({
             data-session-id={data?.id}
             data-chat-id={data?.chat_id ?? data?.id}
             title={t`Session info`}
-            className="flex min-w-0 items-center gap-2 text-left text-title leading-tight font-semibold"
+            className="flex min-w-0 items-center gap-2.5 rounded-control"
           >
-            {agent ? (
-              <HeaderAvatar agent={agent} profile={profile} />
-            ) : (
-              <span aria-hidden className="size-7 shrink-0" />
-            )}
-            <HeaderTitleText
+            <DetailTitle
+              lead={
+                agent ? (
+                  <HeaderAvatar agent={agent} profile={profile} />
+                ) : (
+                  <span aria-hidden className="size-7" />
+                )
+              }
               title={title || t`Loading…`}
-              untitled={Boolean(data && !data.title)}
-              subtitle={data?.subtitle}
+              muted={Boolean(data && !data.title)}
+              subtitle={
+                data?.subtitle ? (
+                  <span data-testid="session-subtitle">{data.subtitle}</span>
+                ) : undefined
+              }
             />
           </Button>
           {/* agent, branch, git, node, worktrees and background tasks
               live in the status bar under the composer (session-statusbar) */}
         </div>
         <Button
-          variant="plain"
+          variant="ghost"
+          size="none"
           type="button"
           disabled={!data}
           onClick={() => setInfoOpen(true)}
@@ -325,14 +341,15 @@ export function SessionHeader({
           aria-haspopup="dialog"
           data-testid="session-info-button"
           className={cn(
-            'hidden size-10 shrink-0 items-center justify-center rounded-full text-brand-muted md:inline-flex',
+            'hidden size-9 shrink-0 items-center justify-center rounded-control text-brand-muted md:inline-flex',
             !data && 'invisible',
           )}
         >
           <Info size={19} aria-hidden />
         </Button>
         <Button
-          variant="plain"
+          variant="ghost"
+          size="none"
           type="button"
           disabled={!data}
           onClick={() => {
@@ -348,7 +365,7 @@ export function SessionHeader({
           aria-haspopup="dialog"
           data-testid="session-tickets-button"
           className={cn(
-            'relative inline-flex size-10 shrink-0 items-center justify-center rounded-full text-brand-muted',
+            'relative inline-flex size-9 shrink-0 items-center justify-center rounded-control text-brand-muted',
             !data && 'invisible',
           )}
         >
@@ -360,7 +377,8 @@ export function SessionHeader({
           ) : null}
         </Button>
         <Button
-          variant="plain"
+          variant="ghost"
+          size="none"
           type="button"
           disabled={!data}
           onClick={() => {
@@ -371,7 +389,7 @@ export function SessionHeader({
           aria-haspopup="dialog"
           data-testid="session-actions-button"
           className={cn(
-            '-mr-1 inline-flex size-10 shrink-0 items-center justify-center rounded-full text-brand-muted',
+            'inline-flex size-9 shrink-0 items-center justify-center rounded-control text-brand-muted',
             !data && 'invisible',
           )}
         >
@@ -419,33 +437,5 @@ export function SessionHeader({
         </>
       ) : null}
     </header>
-  )
-}
-
-/** title, and under an auto title the current step (二级标题,
- *  session_autotitle_steps.go) */
-function HeaderTitleText({
-  title,
-  untitled,
-  subtitle,
-}: {
-  title: string
-  untitled: boolean
-  subtitle?: string
-}) {
-  return (
-    <span className="grid min-w-0">
-      <span className={cn('truncate', untitled && 'text-brand-label')}>
-        {title}
-      </span>
-      {subtitle ? (
-        <span
-          data-testid="session-subtitle"
-          className="truncate text-meta leading-tight font-normal text-brand-muted"
-        >
-          {subtitle}
-        </span>
-      ) : null}
-    </span>
   )
 }

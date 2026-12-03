@@ -1,4 +1,4 @@
-// Sticky top bar of a ticket page (mirroring SessionHeader): mobile back
+// Sticky top bar of a ticket page (the same bar as SessionHeader, web-ux.md §4): mobile back
 // button, status LED + tappable ticket title (opens TicketInfo sheet),
 // fullscreen Net Diff trigger (`d` shortcut), and ⓘ.
 import { useLingui } from '@lingui/react/macro'
@@ -6,9 +6,15 @@ import { ExternalLink, GitCompareArrows, Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { BackButton } from '#/components/deck/back-button'
+import {
+  DETAIL_ROW,
+  DetailTitle,
+  detailBar,
+} from '#/components/deck/detail-header'
 import { Led } from '#/components/deck/led'
 import { Button } from '#/components/ui/button'
 import type { CollabShow } from '#/lib/runtime-contract'
+import { cn } from '#/lib/utils'
 import { ticketTone } from './console-collab'
 import { TicketDiffSheet } from './ticket-diff'
 import { TicketInfo } from './ticket-info'
@@ -75,9 +81,12 @@ export function TicketHeader({
   return (
     <header
       data-testid="ticket-header"
-      className="sticky top-0 z-30 -mx-[var(--page-x)] border-b border-brand-edge bg-brand-deck px-[var(--page-x)] pt-[max(var(--safe-top),0.375rem)] pb-2 md:pt-2"
+      className={cn(
+        detailBar,
+        'sticky top-0 z-30 -mx-[var(--page-x)] px-[var(--page-x)] pt-[var(--safe-top)] md:pt-0',
+      )}
     >
-      <div className="flex min-w-0 items-center gap-1.5">
+      <div className={DETAIL_ROW}>
         {onBack ? (
           <BackButton
             onClick={onBack}
@@ -85,33 +94,30 @@ export function TicketHeader({
             className="-ml-2 md:hidden"
           />
         ) : null}
-        <div className="flex min-w-0 flex-1 items-center gap-2.5 px-1 py-0.5">
-          <Led tone={tone} size={13} />
-          <div className="grid min-w-0 flex-1">
-            <h1 className="min-w-0 truncate text-body leading-snug font-semibold text-brand-text">
-              <Button
-                variant="plain"
-                size="none"
-                type="button"
-                aria-haspopup="dialog"
-                data-testid="ticket-title"
-                data-ticket-id={ticket.id}
-                title={t`Ticket info`}
-                onClick={() => setInfoOpen(true)}
-                className="block max-w-full truncate text-left text-body leading-snug font-semibold text-brand-text"
-              >
-                {title}
-              </Button>
-            </h1>
-            <span
-              className="truncate text-meta text-brand-muted"
-              title={ticket.phase ?? undefined}
-            >
-              {statusLabel(ticket)} · {route}
-              {showHandler ? ` · ${t`via ${handlerRepo}`}` : ''}
-            </span>
-          </div>
-        </div>
+        <h1 className="grid min-w-0 flex-1">
+          {/* like the session title: a tap opens the item's info */}
+          <Button
+            variant="plain"
+            type="button"
+            aria-haspopup="dialog"
+            data-testid="ticket-title"
+            data-ticket-id={ticket.id}
+            title={t`Ticket info`}
+            onClick={() => setInfoOpen(true)}
+            className="flex min-w-0 items-center gap-2.5 rounded-control"
+          >
+            <DetailTitle
+              lead={<Led tone={tone} size={13} />}
+              title={title}
+              subtitle={
+                <span title={ticket.phase ?? undefined}>
+                  {statusLabel(ticket)} · {route}
+                  {showHandler ? ` · ${t`via ${handlerRepo}`}` : ''}
+                </span>
+              }
+            />
+          </Button>
+        </h1>
         {originUrl ? (
           <a
             href={originUrl}
@@ -122,7 +128,7 @@ export function TicketHeader({
               originLabel ? t`Open origin: ${originLabel}` : t`Open origin`
             }
             title={originLabel || originUrl}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-card px-2.5 text-caption text-brand-muted transition-colors hover:bg-brand-soft hover:text-brand-text"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-control px-2.5 text-caption text-brand-muted transition-colors hover:bg-brand-soft hover:text-brand-text"
           >
             <ExternalLink size={16} aria-hidden />
             <span className="hidden max-w-28 truncate sm:inline">
@@ -140,7 +146,7 @@ export function TicketHeader({
             title={t`Net diff (d)`}
             data-testid="ticket-diff-button"
             onClick={() => setDiffOpen(true)}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-card px-2.5 text-caption text-brand-muted"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-control px-2.5 text-caption text-brand-muted"
           >
             <GitCompareArrows size={16} aria-hidden />
             <span className="hidden sm:inline">{t`Diff`}</span>
@@ -155,7 +161,7 @@ export function TicketHeader({
           title={t`Ticket info`}
           data-testid="ticket-info-button"
           onClick={() => setInfoOpen(true)}
-          className="size-9 shrink-0 rounded-card text-brand-muted"
+          className="size-9 shrink-0 rounded-control text-brand-muted"
         >
           <Info size={18} aria-hidden />
         </Button>

@@ -134,7 +134,7 @@ export function ConsoleHostPage() {
       data-testid="host-page"
       className="flex min-h-full w-full flex-1 flex-col bg-brand-deck"
     >
-      <StickyBar className="top-0 mx-0 my-0 border-b border-brand-edge bg-brand-surface/95 px-4 pt-[max(var(--safe-top),0.5rem)] pb-2.5">
+      <StickyBar className="top-0 mx-0 my-0 border-b border-brand-edge px-4 pt-[max(var(--safe-top),0.5rem)] pb-2.5">
         <h1 className="flex min-h-8 items-center text-title font-semibold">{t`Host`}</h1>
       </StickyBar>
       <HostIndex />

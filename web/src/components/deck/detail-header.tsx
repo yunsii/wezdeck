@@ -1,11 +1,58 @@
 // The top of every detail page (docs/web-ux.md §4): session, ticket, a host
 // or 我的 item. 56 px; back (phone) · avatar or LED · title over one line
-// of subtitle · icon actions (ⓘ last). Set off from the body by the page
-// tone and one hairline only — no frame, no coloured strip.
+// of subtitle · icon actions (ⓘ last). A bar is the surface tone over the
+// paper reading area, set off by one hairline only — no glass tint, no
+// frame, no coloured strip (§1 background levels). SessionHeader and
+// TicketHeader keep their own sticky wrappers and share `detailBar`,
+// `DETAIL_ROW` and `DetailTitle`.
 import { Button } from '#/components/ui/button'
 import { cn } from '#/lib/utils'
 
 import { BackButton } from './back-button'
+
+/** the bar's tone and edge: surface over the paper body, one hairline */
+export const detailBar = 'border-b border-brand-edge bg-brand-surface'
+
+/** the row every detail header lays its controls on: 55 px, so with the
+ *  hairline the bar is 56 px, level with the list column's head */
+export const DETAIL_ROW = 'flex h-[calc(3.5rem-1px)] min-w-0 items-center gap-1'
+
+/** lead (avatar / LED in a 28 px box) · title over one line of subtitle */
+export function DetailTitle({
+  lead,
+  title,
+  subtitle,
+  muted,
+}: {
+  lead?: React.ReactNode
+  title: React.ReactNode
+  subtitle?: React.ReactNode
+  /** an untitled item: the placeholder title reads as a label */
+  muted?: boolean
+}) {
+  return (
+    <>
+      {lead ? (
+        <span className="grid size-7 shrink-0 place-items-center">{lead}</span>
+      ) : null}
+      <span className="grid min-w-0 text-left">
+        <span
+          className={cn(
+            'truncate text-body leading-5 font-semibold',
+            muted ? 'text-brand-label' : 'text-brand-text',
+          )}
+        >
+          {title}
+        </span>
+        {subtitle ? (
+          <span className="truncate text-meta leading-4 font-normal text-brand-muted">
+            {subtitle}
+          </span>
+        ) : null}
+      </span>
+    </>
+  )
+}
 
 export function DetailHeader({
   back,
@@ -31,26 +78,14 @@ export function DetailHeader({
   titleLabel?: string
   className?: string
 }) {
-  const body = (
-    <>
-      {lead ? <span className="shrink-0">{lead}</span> : null}
-      <span className="grid min-w-0 text-left">
-        <span className="truncate text-body leading-5 font-semibold text-brand-text">
-          {title}
-        </span>
-        {subtitle ? (
-          <span className="truncate text-meta leading-4 text-brand-muted">
-            {subtitle}
-          </span>
-        ) : null}
-      </span>
-    </>
-  )
+  const body = <DetailTitle lead={lead} title={title} subtitle={subtitle} />
   return (
     <header
       data-detail-header
       className={cn(
-        'flex h-14 shrink-0 items-center gap-2 border-b border-brand-edge pr-2 pl-1 md:pl-4',
+        DETAIL_ROW,
+        detailBar,
+        'shrink-0 pr-2 pl-1 md:pl-4',
         className,
       )}
     >

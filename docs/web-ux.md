@@ -28,11 +28,25 @@ and 1400 px:
 
 ## Decisions (2026-12-03)
 
-### 1. Columns
+### 1. Columns and background levels
 
 Rail → list → detail, as Telegram Desktop. The wide split swaps its detail
 pane without a transition ([`web-motion.md`](web-motion.md#split-switches));
 only indicators move (§8).
+
+Every page of 会话, 工单 and their second levels uses the same three tones
+(2026-12-03; before this the session header and composer were lavender
+glass with a tinted edge and a shadow, the ticket header paper, the phone
+list heads glass over white rows):
+
+| Level | Tone | Where |
+|---|---|---|
+| Reading area | paper `bg-brand-deck` | rail, the detail pane's body (thread, ticket page), empty panes |
+| Bars | surface `bg-brand-surface`, one `border-brand-edge` hairline, no tint, highlight or shadow | detail headers (`detailBar`), list column and its sticky head (`StickyBar`, 92 % + blur so a pushed-out section heading shows through), composer and tab bar (`Dock`) |
+| Content on paper | surface, flat (Edges) | cards, message bubbles, sheets |
+
+Fields on a bar are filled `bg-brand-soft` (search, composer), never a
+second white. Glass stays only on what floats over the page (toasts).
 
 ### 2. List column header — `ListHeader`
 
@@ -76,10 +90,14 @@ marker (`.row-selected::before`) and bar-only rows go.
 
 ### 4. Detail header — `DetailHeader`
 
-Session, ticket, host item, 我的 item: one header, 56 px, under the shell's
-glass: back (phone) · avatar or status LED · title over a one-line subtitle
-· icon actions right (ⓘ last). Set off from the body by the page tone and
-one hairline — no frame, no extra rule, no coloured strip. Body cards are
+Session, ticket, host item, 我的 item: one header, a 56 px bar (a 55 px row
+(`DETAIL_ROW`) plus the hairline, level with the list head; `detailBar`, §1): back (phone) · avatar or
+status LED in a 28 px box · title (`text-body` semibold) over a one-line
+`text-meta` subtitle (`DetailTitle`; a tap opens the item's info) · ghost
+36 px icon actions right (ⓘ last). Set off from the body by the tone step
+and one hairline — no frame, no extra rule, no coloured strip.
+SessionHeader, TicketHeader and the ticket-unavailable bar share these
+pieces (`components/deck/detail-header.tsx`). Body cards are
 flat `Surface`s (Edges): the ticket flow and timeline cards lose their
 outline. The session header keeps its rule of no status chip (the thread
 shows the state).
@@ -172,7 +190,8 @@ Tokens and rules are [`web-motion.md`](web-motion.md). What moves:
 |---|---|---|
 | P0 | this spec | done 2026-12-03 |
 | P1 | components: `ListHeader` / `SearchField` / `SearchTrigger` / `HeaderIconButton` / `PrimaryAction` (`components/deck/list-header.tsx`), `DetailHeader`, `SettingRow` + `Switch`, `CountBadge`; `Segmented` counts as corner badges; `.list-row[data-selected]` + `--row-selected`; 交互调试 › 界面规范 › 界面规范组件 | done 2026-12-03 |
-| P2 | pages: 会话 list (filter on top, solid rows), 工单 list, 主机 › 快捷控制 (One Client `Switch`, `warpReason`), ticket detail cards flat, 我的 / 主机 / 诊断 / 智能体 / 交互调试 lists solid. Left: the ticket header stays its own (it already matches §4); `.row-selected` remains only on the public landing / 架构解析 pages | done 2026-12-03 |
+| P2 | pages: 会话 list (filter on top, solid rows), 工单 list, 主机 › 快捷控制 (One Client `Switch`, `warpReason`), ticket detail cards flat, 我的 / 主机 / 诊断 / 智能体 / 交互调试 lists solid. `.row-selected` remains only on the public landing / 架构解析 pages | done 2026-12-03 |
+| P2.1 | background levels (§1): session and ticket headers on one `DetailTitle` row; header, list heads, composer and tab bar flat surface (glass only on toasts); composer field filled | done 2026-12-03 |
 | P3 | cache tiers and skeletons; `Loading…` ratchet | |
 | P4 | motion pass, checked with `web-frame-probe.sh` | |
 

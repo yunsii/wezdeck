@@ -393,7 +393,7 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
       <NavDock
         aria-label={t`Sections`}
         className={cn(
-          'tabbar-vt relative grid grid-cols-4 bg-[var(--bar-bg)] pt-1.5 pb-[max(env(safe-area-inset-bottom),0.5rem)] backdrop-blur md:hidden',
+          'tabbar-vt relative grid grid-cols-4 pt-1.5 pb-[max(env(safe-area-inset-bottom),0.5rem)] md:hidden',
           // detail pages are full screen (like a chat): back bar on top, no tabs
           detail && 'hidden',
         )}

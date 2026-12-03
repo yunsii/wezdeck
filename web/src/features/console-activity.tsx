@@ -215,7 +215,7 @@ export function ConsoleActivityPage() {
   }
   return (
     <div className="flex min-h-full w-full flex-1 flex-col bg-brand-surface">
-      <StickyBar className="top-0 mx-0 my-0 border-b border-brand-edge bg-brand-surface/95 px-3 pt-[max(var(--safe-top),0.5rem)] pb-2 md:px-4 md:py-2.5">
+      <StickyBar className="top-0 mx-0 my-0 border-b border-brand-edge px-3 pt-[max(var(--safe-top),0.5rem)] pb-2 md:px-4 md:py-2.5">
         <div className="flex min-h-9 items-center gap-1">
           <BackButton
             onClick={back}

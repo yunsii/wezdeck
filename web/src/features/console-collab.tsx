@@ -8,6 +8,7 @@ import { ArrowLeft, ChevronRight, ExternalLink, Sparkles } from 'lucide-react'
 import { useLayoutEffect } from 'react'
 
 import { BackButton } from '#/components/deck/back-button'
+import { DETAIL_ROW, detailBar } from '#/components/deck/detail-header'
 import { Led } from '#/components/deck/led'
 import type { LedTone } from '#/components/deck/led'
 import { Button } from '#/components/ui/button'
@@ -295,11 +296,18 @@ function UnavailableTicket({
       className="grid content-start gap-3"
     >
       {onBack ? (
-        <div className="sticky top-0 z-30 -mx-[var(--page-x)] flex items-center gap-1 border-b border-brand-edge bg-brand-deck px-[var(--page-x)] pt-[max(var(--safe-top),0.375rem)] pb-2 md:hidden">
-          <BackButton onClick={onBack} label={t`Back`} className="-ml-2" />
-          <span className="truncate text-body font-semibold text-brand-text">
-            {t`Tickets`}
-          </span>
+        <div
+          className={cn(
+            detailBar,
+            'sticky top-0 z-30 -mx-[var(--page-x)] px-[var(--page-x)] pt-[var(--safe-top)] md:hidden',
+          )}
+        >
+          <div className={DETAIL_ROW}>
+            <BackButton onClick={onBack} label={t`Back`} className="-ml-2" />
+            <span className="truncate text-body leading-5 font-semibold text-brand-text">
+              {t`Tickets`}
+            </span>
+          </div>
         </div>
       ) : null}
       <Reading kicker={kicker} title={title} body={body} facts={facts} />
