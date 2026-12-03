@@ -4,7 +4,9 @@
 // screen edge belongs to the system back gesture and is ignored. Rows carry
 // no swipe actions of their own; their right-click / long-press menu holds
 // 复制引用 / 新一轮 / 标为已读 (session-row-menu). Traced `session-follow`
-// `action=view-switch via=swipe`.
+// `action=view-switch via=swipe`. The swap is instant, as a tab tap: a
+// slide-in that faded from opacity 0 blanked the list for a frame and read
+// as a flash on the phone (2026-12-03).
 import { useEffect, useRef } from 'react'
 
 import { trace } from '#/lib/client-trace'
@@ -66,7 +68,6 @@ export function ViewSwipeArea({
       })
       if (!to) return
       setSessionView(to)
-      nudge(el, dx < 0 ? 'next' : 'prev')
     }
     const onCancel = () => {
       start = null
@@ -93,19 +94,4 @@ export function ViewSwipeArea({
       {children}
     </div>
   )
-}
-
-/** the new view slides in from the side the finger came from (motion.css) */
-function nudge(el: HTMLElement, side: 'next' | 'prev') {
-  // restart: a swipe during the last nudge plays it again from the start
-  delete el.dataset.viewNudge
-  void el.offsetWidth
-  el.dataset.viewNudge = side
-  // rows' own animations bubble here too: only the list's own end clears it
-  const done = (event: AnimationEvent) => {
-    if (event.target !== el) return
-    el.removeEventListener('animationend', done)
-    delete el.dataset.viewNudge
-  }
-  el.addEventListener('animationend', done)
 }

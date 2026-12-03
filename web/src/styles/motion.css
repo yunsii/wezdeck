@@ -250,18 +250,6 @@ html:active-view-transition .toast-layer {
     opacity: 0;
   }
 }
-/* 会话 list: a view switched by a sideways swipe slides in from the side the
-   finger came from (session-view-swipe.tsx). Timing stays here: read from JS,
-   the minified token is ".15s" and parseFloat took it for 0.15 ms — one blank
-   frame, then a snap (2026-12-03). */
-@media (prefers-reduced-motion: no-preference) {
-  [data-view-nudge='next'] {
-    animation: var(--motion-short) var(--ease-enter) vt-nudge-right;
-  }
-  [data-view-nudge='prev'] {
-    animation: var(--motion-short) var(--ease-enter) vt-nudge-left;
-  }
-}
 @keyframes vt-push-in {
   from {
     transform: translateX(100%);
