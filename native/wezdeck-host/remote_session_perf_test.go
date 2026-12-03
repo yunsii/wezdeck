@@ -54,13 +54,11 @@ func TestHandleRPCAttachesHostMSAndLogsSlowRPC(t *testing.T) {
 	t.Setenv("WEZDECK_RELAY_SLOW_RPC_MS", "0")
 
 	logPath := filepath.Join(dir, "relay.log")
-	f, err := hostlog.Open(logPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	r := &relay{log: f}
+	t.Setenv("WEZDECK_RELAY_LOG_DIR", dir)
+	closeLog := hostlog.Init()
+	r := &relay{}
 	res := handleRPC(relayFrame{T: "rpc", ID: "r1", Cid: "c1", Action: "sessions"}, "websocket", r)
-	_ = f.Close()
+	closeLog()
 
 	if res.OK == nil || !*res.OK {
 		t.Fatalf("expected ok response, got %+v", res)
@@ -82,11 +80,8 @@ func TestHandleRPCAttachesHostMSAndLogsSlowRPC(t *testing.T) {
 
 	// Re-run with threshold 1ms and verify slow row formatting works when triggered.
 	t.Setenv("WEZDECK_RELAY_SLOW_RPC_MS", "1")
-	f2, err := hostlog.Open(logPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	r2 := &relay{log: f2}
+	defer hostlog.Init()()
+	r2 := &relay{}
 	var timing rpcTiming
 	timing.add("read_ms", 2*time.Millisecond)
 	timing.add("live_ms", 5*time.Millisecond)
@@ -94,7 +89,6 @@ func TestHandleRPCAttachesHostMSAndLogsSlowRPC(t *testing.T) {
 		t.Fatalf("unexpected timing suffix: %q", got)
 	}
 	_ = handleRPC(relayFrame{T: "rpc", ID: "r2", Cid: "c1", Action: "sessions"}, "websocket", r2)
-	_ = f2.Close()
 }
 
 func TestServeDispatchLogsBridgeTiming(t *testing.T) {

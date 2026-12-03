@@ -119,6 +119,7 @@ Same "presence is the signal" contract as `WslDisk·` / `Memory·`. Classificati
 - `sync-runtime.sh` prints a one-line tmux reload result to the terminal, while the full structured detail still goes to `WEZTERM_RUNTIME_LOG_FILE`.
 - `sync-runtime.sh` also prints `[sync] step=...` milestones for the chosen target, helper install, bootstrap refresh, and tmux reload status. Each gated step (`helper-install`, `helper-ensure`, `lua-precheck`, `deps-check`) emits an explicit `status=skipped reason=...` line when its skip-if-current check passed; full reasons + force-bypass envs are tabulated in [`daily-workflow.md#skip-if-current-and-force-overrides`](./daily-workflow.md#skip-if-current-and-force-overrides).
 - Runtime logs rotate with `WEZTERM_RUNTIME_LOG_ROTATE_BYTES` and `WEZTERM_RUNTIME_LOG_ROTATE_COUNT`.
+- `relay.log` (relay, local entry, bridge and CLI rows) rotates at 32 MiB into `relay.log.1` … `.6` (~26 days at 2026-12 volume; `internal/hostlog`): renames under an flock on `relay.log.lock`, and a process holding it open follows within a second.
 - Leave `WEZTERM_RUNTIME_LOG_CATEGORIES` empty to capture all runtime categories, or set a comma-separated list such as `vscode,workspace,worktree`.
 - Current runtime categories include `vscode`, `workspace`, `worktree`, `managed_command`, `task`, `provider`, `sync`, `agent_cli`, `attention`, `layout`, and `session_bridge` (CLI/OpenClaw take and watch).
 

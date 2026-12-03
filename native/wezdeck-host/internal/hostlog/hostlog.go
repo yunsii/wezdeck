@@ -3,6 +3,12 @@
 // relay takes them over (SetRelay); a process without one — the Runtime
 // bridge, `serve`, `local` — writes them to relay.log itself, so local writes
 // and timings are on record next to remote ones.
+//
+// relay.log rotates at RotateBytes into relay.log.1 … .RotateBackups: it
+// grew unbounded to 100 MB in 12 days (2026-12-03). Several processes append
+// to it, so the renames happen under an flock on relay.log.lock, and a
+// process that keeps the file open notices within a second that the path is
+// a new file and reopens it (rows written meanwhile land in relay.log.1).
 package hostlog
 
 import (
@@ -10,16 +16,25 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
+	"syscall"
 	"time"
 )
 
 // Path: where relay.log lives ("" = nowhere); main sets it.
 var Path = func() string { return "" }
 
+// ~26 days at 8.5 MB a day: diagnostics #49 reads a month of upgrade rows
 var (
-	mu    sync.Mutex
-	file  *os.File                                // Init's open relay.log
-	relay func(event, format string, args ...any) // SetRelay
+	RotateBytes   int64 = 32 << 20
+	RotateBackups       = 6
+)
+
+var (
+	mu        sync.Mutex
+	file      *os.File                                // Init's open relay.log
+	filePath  string                                  // …and its path
+	checkedAt time.Time                               // last rotation check
+	relay     func(event, format string, args ...any) // SetRelay
 )
 
 // Line: one row, newline-terminated.
@@ -45,7 +60,7 @@ func Init() func() {
 		return func() {}
 	}
 	mu.Lock()
-	file = f
+	file, filePath, checkedAt = f, path, time.Now()
 	mu.Unlock()
 	return func() {
 		mu.Lock()
@@ -54,6 +69,61 @@ func Init() func() {
 		}
 		mu.Unlock()
 		_ = f.Close()
+	}
+}
+
+// WriteKept appends line to the file Init keeps open, if any (the relay's
+// own rows; it has no fallback, so a test's relay writes nowhere).
+func WriteKept(line string) bool {
+	mu.Lock()
+	defer mu.Unlock()
+	if file == nil {
+		return false
+	}
+	if time.Since(checkedAt) >= time.Second {
+		checkedAt = time.Now()
+		rotate(filePath)
+		if cur, err := os.Stat(filePath); err != nil || !sameFile(file, cur) {
+			if f, err := Open(filePath); err == nil {
+				_ = file.Close()
+				file = f
+			}
+		}
+	}
+	_, _ = file.WriteString(line)
+	return true
+}
+
+func sameFile(f *os.File, cur os.FileInfo) bool {
+	own, err := f.Stat()
+	return err == nil && os.SameFile(own, cur)
+}
+
+// rotate shifts path → path.1 → … → path.RotateBackups once path reaches
+// RotateBytes. The size is checked again under the lock: another process
+// may have rotated it just now.
+func rotate(path string) {
+	if info, err := os.Stat(path); err != nil || info.Size() < RotateBytes {
+		return
+	}
+	lock, err := os.OpenFile(path+".lock", os.O_CREATE|os.O_RDWR, 0o600)
+	if err != nil {
+		return
+	}
+	defer lock.Close()
+	if syscall.Flock(int(lock.Fd()), syscall.LOCK_EX) != nil {
+		return
+	}
+	defer func() { _ = syscall.Flock(int(lock.Fd()), syscall.LOCK_UN) }()
+	if info, err := os.Stat(path); err != nil || info.Size() < RotateBytes {
+		return
+	}
+	for i := RotateBackups; i >= 1; i-- {
+		src := path
+		if i > 1 {
+			src = fmt.Sprintf("%s.%d", path, i-1)
+		}
+		_ = os.Rename(src, fmt.Sprintf("%s.%d", path, i))
 	}
 }
 
@@ -68,11 +138,11 @@ func Logf(event, format string, args ...any) {
 	}
 	line := Line(event, format, args...)
 	fmt.Fprint(os.Stderr, line)
-	if f != nil {
-		_, _ = f.WriteString(line)
+	if f != nil && WriteKept(line) {
 		return
 	}
 	if path := Path(); path != "" {
+		rotate(path)
 		if opened, err := Open(path); err == nil {
 			_, _ = opened.WriteString(line)
 			_ = opened.Close()

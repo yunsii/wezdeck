@@ -118,7 +118,6 @@ type relay struct {
 	clients map[string]*clientChan
 	// authed: cid → the approved device that said hello on it (relay_auth.go)
 	authed    map[string]string
-	log       *os.File
 	onActive  func()
 	activated atomic.Bool
 }
@@ -155,9 +154,7 @@ func init() { hostlog.Path = relayLogPath }
 func (r *relay) logf(event string, format string, args ...any) {
 	line := hostlog.Line(event, format, args...)
 	fmt.Fprint(os.Stderr, line)
-	if r.log != nil {
-		_, _ = r.log.WriteString(line)
-	}
+	hostlog.WriteKept(line)
 }
 
 func runRelay() error {
@@ -169,12 +166,7 @@ func runRelay() error {
 	r := &relay{peers: map[string]*webrtc.PeerConnection{}, clients: map[string]*clientChan{}}
 	r.loadAuthed()
 	hostlog.SetRelay(r.logf)
-	if path := relayLogPath(); path != "" {
-		if f, err := hostlog.Open(path); err == nil {
-			r.log = f
-			defer f.Close()
-		}
-	}
+	defer hostlog.Init()()
 	rootCtx, stopSignals := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
 	defer stopSignals()
 	backgroundCtx, stopBackground := context.WithCancel(rootCtx)

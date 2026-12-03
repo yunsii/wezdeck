@@ -15,6 +15,8 @@ import (
 	"time"
 
 	"github.com/pion/webrtc/v4"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
 // a device key as the page makes it (P-256), its id, and a signed hello
@@ -159,11 +161,10 @@ func TestWebRTCSignalingRequiresApprovedDeviceAndCapsPeers(t *testing.T) {
 	phone := newTestDevice(t)
 	writeDevices(t, path, phone)
 
-	logFile, err := os.CreateTemp(t.TempDir(), "relay.log")
-	if err != nil {
-		t.Fatal(err)
-	}
-	r := &relay{peers: map[string]*webrtc.PeerConnection{}, log: logFile}
+	logDir := t.TempDir()
+	t.Setenv("WEZDECK_RELAY_LOG_DIR", logDir)
+	defer hostlog.Init()()
+	r := &relay{peers: map[string]*webrtc.PeerConnection{}}
 	offer, _ := json.Marshal(relaySignal{Type: "offer", SDP: "v=0\r\n"})
 
 	// Unapproved cid must be rejected before allocating any PeerConnection.
@@ -171,7 +172,7 @@ func TestWebRTCSignalingRequiresApprovedDeviceAndCapsPeers(t *testing.T) {
 	if len(r.peers) != 0 {
 		t.Fatalf("unapproved cid allocated peer: %d", len(r.peers))
 	}
-	logged, _ := os.ReadFile(logFile.Name())
+	logged, _ := os.ReadFile(filepath.Join(logDir, "relay.log"))
 	if !strings.Contains(string(logged), "event=rtc_denied cid=cid-unapproved") {
 		t.Fatalf("expected rtc_denied log, got %q", logged)
 	}
@@ -187,7 +188,7 @@ func TestWebRTCSignalingRequiresApprovedDeviceAndCapsPeers(t *testing.T) {
 	if _, exists := r.peers["cid-cap"]; exists {
 		t.Fatal("peer allocated past maxRelayPeers cap")
 	}
-	logged, _ = os.ReadFile(logFile.Name())
+	logged, _ = os.ReadFile(filepath.Join(logDir, "relay.log"))
 	if !strings.Contains(string(logged), "too many peers") {
 		t.Fatalf("expected too many peers log, got %q", logged)
 	}
