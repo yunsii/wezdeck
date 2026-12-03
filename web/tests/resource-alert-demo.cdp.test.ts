@@ -48,6 +48,10 @@ describe('Global resource alert demo', () => {
           })
           .toBe('true')
         await banner.waitFor({ timeout: 5_000 })
+        // measured at rest: the strip slides open (global-banner.tsx)
+        await page
+          .locator('[data-testid=global-banner]:not([data-sliding])')
+          .waitFor()
         expect(await banner.getAttribute('data-level')).toBe('warn')
         expect(await banner.getAttribute('data-preview')).toBe('true')
         expect(await detail.getByTestId('global-resource-alert').count()).toBe(

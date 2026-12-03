@@ -353,6 +353,10 @@ describe.runIf(stack)('Global host resource alert', () => {
       await page.setViewportSize({ width: 390, height: 844 })
       await page.goto(`${base}/zh/console/collab`)
       await alert.waitFor({ timeout: 15_000 })
+      // measured at rest: the strip slides open (global-banner.tsx)
+      await page
+        .locator('[data-testid=global-banner]:not([data-sliding])')
+        .waitFor()
       if (shots)
         await page.screenshot({ path: join(shots, 'resource-mobile.png') })
       expect(await alert.innerText()).toContain('WSL CPU 负载')
