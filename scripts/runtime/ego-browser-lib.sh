@@ -24,15 +24,45 @@ ego_browser_windows_userprofile_wsl() {
     fi
   fi
 
-  # Last-resort: single Windows profile under /mnt/c/Users that owns ego.
+  # Last-resort: Windows profile under /mnt/c/Users that owns ego state.
+  # Do not require active_version_dir/ego-browser.exe: during an ego upgrade
+  # Application\Current briefly is a real dir without the exe.
   local candidate
-  for candidate in /mnt/c/Users/*/".local/share/ego/active_version_dir/ego-browser.exe"; do
-    if [[ -f "$candidate" ]]; then
-      printf '%s\n' "$(dirname "$(dirname "$(dirname "$(dirname "$candidate")")")")"
+  for candidate in /mnt/c/Users/*/.local/share/ego; do
+    if [[ -e "$candidate/lite_running_version" || -e "$candidate/active_version_dir" ]]; then
+      printf '%s\n' "$(dirname "$(dirname "$(dirname "$candidate")")")"
       return 0
     fi
   done
   return 1
+}
+
+# Convert a Windows path (C:\...) to WSL; POSIX paths pass through.
+ego_browser_to_wsl_path() {
+  local p="${1-}"
+  [[ -n "$p" ]] || return 1
+  if [[ "$p" == /* ]]; then
+    printf '%s\n' "$p"
+    return 0
+  fi
+  command -v wslpath >/dev/null 2>&1 || return 1
+  wslpath -u "$p" 2>/dev/null
+}
+
+# Newest Application/<version>/ego-browser.exe under an Application root.
+ego_browser_newest_versioned_exe() {
+  local app_root="${1-}" name best=""
+  [[ -n "$app_root" && -d "$app_root" ]] || return 1
+  best="$(
+    for d in "$app_root"/*/; do
+      name="$(basename "$d")"
+      [[ "$name" =~ ^[0-9]+(\.[0-9]+)+$ ]] || continue
+      [[ -f "$d/ego-browser.exe" ]] || continue
+      printf '%s\n' "$name"
+    done | sort -V | tail -n 1
+  )"
+  [[ -n "$best" ]] || return 1
+  printf '%s\n' "$app_root/$best/ego-browser.exe"
 }
 
 # Print absolute WSL path to ego-browser.exe, or fail.
@@ -57,25 +87,49 @@ ego_browser_resolve_exe() {
     return 1
   fi
 
+  local ego_state="" running="" running_dir="" active_real="" app_root=""
+  local -a app_roots=()
   profile_wsl="$(ego_browser_windows_userprofile_wsl)" || true
   if [[ -n "$profile_wsl" ]]; then
-    exe="$profile_wsl/.local/share/ego/active_version_dir/ego-browser.exe"
-    if [[ -f "$exe" || -L "$exe" ]]; then
+    ego_state="$profile_wsl/.local/share/ego"
+    exe="$ego_state/active_version_dir/ego-browser.exe"
+    if [[ -f "$exe" ]]; then
       # Follow symlink for a stable real path when possible.
-      if command -v readlink >/dev/null 2>&1; then
-        printf '%s\n' "$(readlink -f "$exe" 2>/dev/null || printf '%s' "$exe")"
-      else
-        printf '%s\n' "$exe"
-      fi
+      printf '%s\n' "$(readlink -f "$exe" 2>/dev/null || printf '%s' "$exe")"
       return 0
     fi
-  fi
 
-  exe="/mnt/c/Program Files/Citro Labs/ego lite/Application/0.6.2.7/ego-browser.exe"
-  if [[ -f "$exe" ]]; then
-    printf '%s\n' "$exe"
-    return 0
+    # Upgrade window: Current lacks the exe; ego records the running
+    # version dir as a Windows path (may carry CR / no trailing newline).
+    if [[ -f "$ego_state/lite_running_version" ]]; then
+      running="$(tr -d '\r' <"$ego_state/lite_running_version" | head -n 1)"
+      running="${running#"${running%%[![:space:]]*}"}"
+      running="${running%"${running##*[![:space:]]}"}"
+      running_dir="$(ego_browser_to_wsl_path "$running")" || running_dir=""
+      if [[ -n "$running_dir" ]]; then
+        running_dir="${running_dir%/}"
+        if [[ -f "$running_dir/ego-browser.exe" ]]; then
+          printf '%s\n' "$running_dir/ego-browser.exe"
+          return 0
+        fi
+        app_roots+=("$(dirname "$running_dir")")
+      fi
+    fi
+
+    if [[ -e "$ego_state/active_version_dir" ]]; then
+      active_real="$(readlink -f "$ego_state/active_version_dir" 2>/dev/null || true)"
+      [[ -n "$active_real" ]] && app_roots+=("$(dirname "$active_real")")
+    fi
   fi
+  # Machine-wide install location; overridable so tests stay hermetic.
+  app_roots+=("${EGO_BROWSER_DEFAULT_APP_ROOT:-/mnt/c/Program Files/Citro Labs/ego lite/Application}")
+
+  for app_root in "${app_roots[@]}"; do
+    if exe="$(ego_browser_newest_versioned_exe "$app_root")"; then
+      printf '%s\n' "$exe"
+      return 0
+    fi
+  done
 
   printf 'ego-browser: ego-browser.exe not found. Install ego (lite), finish onboarding, or set EGO_BROWSER_EXE.\n' >&2
   return 1
