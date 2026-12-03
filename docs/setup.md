@@ -4,34 +4,14 @@ Use this doc when you need prerequisites and local setup.
 
 ## Prerequisites
 
-On a Windows host using the web console without a resident WezTerm window,
-install the per-user Runtime startup task after the first runtime sync:
-
-```bash
-scripts/dev/install-headless-runtime-startup.sh
-```
-
-The Runtime task starts a console-free monitor at Windows user login. Every
-minute it checks the local Runtime HTTP endpoint, WSL status, and the
-`WezDeck WSL Keepalive` task. Two consecutive failures can trigger recovery,
-with two minutes between recovery attempts. Check results are written to
-`%LOCALAPPDATA%\wezterm-runtime\watchdog\health.log`. The monitor pauses during active
-disk compaction and honors the Windows-side
-[`wsl-heal/suppress-until` maintenance window](development-environment-troubleshooting.md#wsl-upgrade-heal-host-runtime).
-Use that window before intentionally leaving WSL stopped.
-Check task state and last result with `Get-ScheduledTask -TaskName 'WezDeck*'`
-and `Get-ScheduledTaskInfo`. Check the local Runtime at
-`http://127.0.0.1:35791/api/v1/health`.
-
 For development-habit snapshots, run `scripts/dev/install-habit-snapshot.sh`
-from WSL. Its user timer refreshes at 09:00, 12:30 and 18:30 Singapore time,
+on Linux / WSL (`install-launchd.sh habit` on macOS). Its user timer refreshes at 09:00, 12:30 and 18:30 Singapore time,
 retains the last complete week, and archives completed reports to the
 configured private habit repository. The web console shows the reports under
 `我的 › 开发习惯` and the timer controls under `主机 › 定时任务`.
 Check it with `scripts/dev/install-habit-snapshot.sh --check` and
 `journalctl --user -u wezdeck-habit-snapshot.service`.
 
-- `hybrid-wsl` uses Windows Runtime and WSL/tmux. Install Windows Terminal for its selected client; the WezTerm nightly build and WSL domain in `wezterm-x/local/constants.lua` are only needed for the optional WezTerm client or full GUI mode. The WezTerm config itself only supplies window layout and theme.
 - `posix-local` runs directly on Linux or macOS without a WSL domain. How far each OS is verified: [Platform support](#platform-support).
 - `tmux 3.7+` must be available in the runtime environment that will host managed project tabs (DEC mode 2026 / sync needs 3.6+; copy-mode auto-refresh needs 3.7 `refresh-from-pane`). **If the OS/package-manager `tmux` already meets ≥ 3.7, use it — do not compile a user copy.** Only when the distro package is too old (e.g. Ubuntu 24.04 apt 3.4) install a user-prefix build to `~/.local/bin/tmux` and put that dir first on PATH. Cross-OS decision tree, package options, and fallback script: [`tmux-install.md`](./tmux-install.md). Why the floor: [`ime-flicker-and-sync-output.md`](./ime-flicker-and-sync-output.md).
 - **Vim 9.2+ (optional, recommended if you edit in terminal Vim).** `'termsync'` (DEC 2026 synchronized redraw) exists only on 9.2+. Ubuntu 24.04 apt stays on 9.1 — `apt upgrade` cannot get it. Prefer a user-prefix build to `~/.local/bin/vim` (same PATH pattern as the tmux fallback). Merge [`wezterm-x/local.example/vimrc.recommended`](../wezterm-x/local.example/vimrc.recommended) into `~/.vim/vimrc` for `lastline` / `smoothscroll` / tmux DECRPM inject. Scroll/`@`-line / `Shift+drag` behavior: [`tmux-ui.md#vim-in-tmux`](./tmux-ui.md#vim-in-tmux). Details: [Vim 9.2 (optional)](#vim-92-optional).
@@ -52,13 +32,41 @@ Check it with `scripts/dev/install-habit-snapshot.sh --check` and
 - `jq` is recommended for Agent attention state and focus events. Without it, hooks use degraded labels and pane identity. Install with `sudo apt install jq` on Ubuntu/Debian.
 - Node.js is used by the Web build and Agent CLI tools. Use a stable fnm default alias (`fnm default <version>`); verify with `bash scripts/dev/check-node-runtime.sh`.
 - `python3` is required to read repository agent defaults from `~/.config/wezdeck/repo-agents.json` on terminal launch.
-- Repo-local helper wrappers such as `scripts/runtime/agent-clipboard.sh` require `hybrid-wsl`, `cmd.exe`, `powershell.exe`, `wslpath`, and a synced Windows helper runtime.
 - In `hybrid-wsl` mode, `wezterm.exe` runs on Windows and its Lua cannot resolve WSL-native paths like `/home/yuns/...`, so `wezdeck-runtime-ops` mirrors `config/worktree-task.env` into the runtime dir as `repo-worktree-task.env` (Windows-readable NTFS path) on every sync. Skipping a sync after editing `config/worktree-task.env` will leave wezterm.exe on the previous snapshot. Full pickup chain and the `<base>-resume` / `<base>_resume` naming asymmetry: see [`workspaces.md#behavior`](./workspaces.md#behavior).
+
+### Windows host (`hybrid-wsl`)
+
+The Windows lane sits on top of the WSL core: everything above applies
+inside WSL, and the Windows Runtime adds the Windows-only capabilities.
+
+- `hybrid-wsl` uses Windows Runtime and WSL/tmux. Install Windows Terminal for its selected client; the WezTerm nightly build and WSL domain in `wezterm-x/local/constants.lua` are only needed for the optional WezTerm client or full GUI mode. The WezTerm config itself only supplies window layout and theme.
+- Repo-local helper wrappers such as `scripts/runtime/agent-clipboard.sh` require `hybrid-wsl`, `cmd.exe`, `powershell.exe`, `wslpath`, and a synced Windows helper runtime.
+
+On a Windows host using the web console without a resident WezTerm window,
+install the per-user Runtime startup task after the first runtime sync:
+
+```bash
+scripts/dev/install-headless-runtime-startup.sh
+```
+
+The Runtime task starts a console-free monitor at Windows user login. Every
+minute it checks the local Runtime HTTP endpoint, WSL status, and the
+`WezDeck WSL Keepalive` task. Two consecutive failures can trigger recovery,
+with two minutes between recovery attempts. Check results are written to
+`%LOCALAPPDATA%\wezterm-runtime\watchdog\health.log`. The monitor pauses during active
+disk compaction and honors the Windows-side
+[`wsl-heal/suppress-until` maintenance window](development-environment-troubleshooting.md#wsl-upgrade-heal-host-runtime).
+Use that window before intentionally leaving WSL stopped.
+Check task state and last result with `Get-ScheduledTask -TaskName 'WezDeck*'`
+and `Get-ScheduledTaskInfo`. Check the local Runtime at
+`http://127.0.0.1:35791/api/v1/health`.
 
 ## Platform support
 
-WSL (`hybrid-wsl`) is the only platform in daily use. Linux and macOS are
-covered by an automated gate, not by daily use on real hardware:
+Layers, bottom up: the POSIX core (tmux, attention, `wezdeck-host`) runs the
+same on Linux and macOS; the Windows host lane adds the Windows Runtime on
+top of WSL. Only the Windows host (WSL 2) is in daily use. Linux and macOS
+are covered by an automated gate, not by daily use on real hardware:
 `scripts/dev/compat-check.sh` runs in the `compat` workflow on
 `ubuntu-latest` and `macos-latest` (vet, portable Go tests, linux/darwin
 cross builds, `bash -n` on every script, the core hook suites, and
@@ -69,9 +77,9 @@ locally before claiming a platform works.
 
 | | Status |
 |---|---|
-| WSL 2 | Daily driver. |
-| Linux | Core path CI-verified. Same scripts as WSL minus the Windows Runtime; systemd user units. |
-| macOS | Core path CI-verified, never run on a real Mac. Gaps below. |
+| Linux | Core path CI-verified; systemd user units. |
+| macOS | Core path CI-verified, never run on a real Mac; launchd. Gaps below. |
+| Windows host (WSL 2 + Windows Runtime) | Daily driver: the Linux core inside WSL plus the Windows lane ([above](#windows-host-hybrid-wsl)). |
 
 macOS specifics:
 

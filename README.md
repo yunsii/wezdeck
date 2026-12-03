@@ -12,7 +12,7 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
   <img alt="WezTerm: nightly" src="https://img.shields.io/badge/wezterm-nightly-8b5cf6">
   <img alt="tmux: ≥ 3.7" src="https://img.shields.io/badge/tmux-%E2%89%A5%203.7-1f6feb">
-  <img alt="Platform" src="https://img.shields.io/badge/platform-linux%20%C2%B7%20wsl%20%C2%B7%20macOS-22d3ee">
+  <img alt="Platform" src="https://img.shields.io/badge/platform-linux%20%C2%B7%20macOS%20%C2%B7%20windows%20(wsl)-22d3ee">
   <img alt="Lua" src="https://img.shields.io/badge/lua-5.4-000080">
 </p>
 
@@ -125,7 +125,7 @@ Full architecture, ownership boundaries, and the WSL ⇄ Windows channels: [`doc
 | **bash** | ≥ 4 | macOS `/bin/bash` is 3.2: `brew install bash` and put it first on PATH |
 | **flock / setsid** | util-linux on Linux | macOS needs nothing: perl fallbacks ship in `scripts/runtime/compat/` |
 
-Supported runtime modes: `hybrid-wsl` (Windows Runtime + WSL/tmux, with WezTerm or Windows Terminal on demand) and `posix-local` (Linux / macOS local terminal). WSL is the daily driver; Linux and macOS core paths are verified by the `compat` CI workflow, not by daily use, and macOS has known gaps — see [Platform support](docs/setup.md#platform-support).
+Supported runtime modes: `posix-local` (Linux / macOS local terminal) and, on a Windows host, `hybrid-wsl` (the same core inside WSL plus the Windows Runtime, with WezTerm or Windows Terminal on demand). The Windows host is the daily driver; Linux and macOS core paths are verified by the `compat` CI workflow, not by daily use, and macOS has known gaps — see [Platform support](docs/setup.md#platform-support).
 
 ## 🚀 Quick Start
 
@@ -138,9 +138,12 @@ $EDITOR wezterm-x/local/shared.env      # WAKATIME_API_KEY, MANAGED_AGENT_PROFIL
 # 2. Sync the runtime into $HOME (writes ~/.wezterm.lua + ~/.wezterm-x/)
 skills/wezdeck-runtime-ops/scripts/sync-runtime.sh
 
-# 3. Start the host services without a resident WezTerm window
-scripts/dev/install-headless-runtime-startup.sh
+# 3. Start the host services (Linux / WSL: systemd user units)
+scripts/dev/install-local-api.sh
 scripts/dev/install-remote-relay.sh
+#    macOS: install-remote-relay.sh --tokens, then install-launchd.sh
+#    Windows host only: Runtime startup task, no resident WezTerm window
+scripts/dev/install-headless-runtime-startup.sh
 
 # 4. Open the deployed web console on the host
 #    This host: https://wezdeck.yuns.love/console/sessions

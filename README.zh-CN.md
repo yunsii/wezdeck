@@ -12,7 +12,7 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
   <img alt="WezTerm: nightly" src="https://img.shields.io/badge/wezterm-nightly-8b5cf6">
   <img alt="tmux: ≥ 3.7" src="https://img.shields.io/badge/tmux-%E2%89%A5%203.7-1f6feb">
-  <img alt="Platform" src="https://img.shields.io/badge/platform-linux%20%C2%B7%20wsl%20%C2%B7%20macOS-22d3ee">
+  <img alt="Platform" src="https://img.shields.io/badge/platform-linux%20%C2%B7%20macOS%20%C2%B7%20windows%20(wsl)-22d3ee">
   <img alt="Lua" src="https://img.shields.io/badge/lua-5.4-000080">
 </p>
 
@@ -122,7 +122,7 @@ Agent hooks ── attention.json ── 网页状态与通知
 | **bash** | ≥ 4 | macOS 的 `/bin/bash` 是 3.2：`brew install bash` 并放到 PATH 最前 |
 | **flock / setsid** | Linux 用 util-linux | macOS 无需安装：`scripts/runtime/compat/` 自带 perl 兜底 |
 
-支持的运行时模式：`hybrid-wsl`（Windows Runtime + WSL/tmux，WezTerm 或 Windows Terminal 按需打开）与 `posix-local`（Linux / macOS 本地终端）。日常使用的只有 WSL；Linux 与 macOS 的核心链路由 `compat` CI 验证，没有在真机上日常使用，macOS 还有已知缺口——见 [Platform support](docs/setup.md#platform-support)。
+支持的运行时模式：`posix-local`（Linux / macOS 本地终端），以及 Windows 主机上的 `hybrid-wsl`（WSL 内同一套核心，外加 Windows Runtime，WezTerm 或 Windows Terminal 按需打开）。日常使用的只有 Windows 主机；Linux 与 macOS 的核心链路由 `compat` CI 验证，没有在真机上日常使用，macOS 还有已知缺口——见 [Platform support](docs/setup.md#platform-support)。
 
 ## 🚀 快速开始
 
@@ -135,9 +135,12 @@ $EDITOR wezterm-x/local/shared.env      # WAKATIME_API_KEY, MANAGED_AGENT_PROFIL
 # 2. 同步运行时到 $HOME（写入 ~/.wezterm.lua + ~/.wezterm-x/）
 skills/wezdeck-runtime-ops/scripts/sync-runtime.sh
 
-# 3. 启动宿主服务，无须常驻 WezTerm 窗口
-scripts/dev/install-headless-runtime-startup.sh
+# 3. 启动宿主服务（Linux / WSL：systemd 用户单元）
+scripts/dev/install-local-api.sh
 scripts/dev/install-remote-relay.sh
+#    macOS：install-remote-relay.sh --tokens，再跑 install-launchd.sh
+#    仅 Windows 主机：Runtime 启动任务，无须常驻 WezTerm 窗口
+scripts/dev/install-headless-runtime-startup.sh
 
 # 4. 在主机浏览器打开部署好的网页控制台
 #    本机实例：https://wezdeck.yuns.love/console/sessions
