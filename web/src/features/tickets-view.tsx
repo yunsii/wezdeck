@@ -14,7 +14,7 @@ import { Led } from '#/components/deck/led'
 import { Segmented } from '#/components/deck/segmented'
 import { afterPaint } from '#/lib/slide-indicator'
 import { SplitColumn } from '#/components/deck/split-column'
-import { BarTitle } from '#/components/deck/bar'
+import { useRevealSelected } from './session-list-reveal'
 import { StickyBar } from '#/components/deck/sticky-bar'
 import { useGoBack } from '#/lib/go-back'
 import {
@@ -22,6 +22,7 @@ import {
   idInUrl,
   pickLast,
   useStoredChoice,
+  lastOpened,
 } from '#/lib/last-opened'
 import { useLocale } from '#/lib/locale-context'
 import type { CollabTicket } from '#/lib/runtime-contract'
@@ -35,7 +36,7 @@ import { Reading } from './inspector'
 import { nextInCycle } from './session-order'
 import { prefetchTicket } from './ticket-autosync'
 import { useTicketExpandedMap } from './ticket-collapse'
-import { TicketKeys } from './ticket-keys'
+import { TicketKeys, TicketRecent } from './ticket-keys'
 import {
   TICKET_FILTERS,
   bucketOpenGroups,
@@ -389,7 +390,14 @@ export function TicketsView({
   }
 
   if (id) {
-    return <TicketReading id={id} poll={poll} onOpen={open} onBack={back} />
+    return (
+      <>
+        {/* the phone files the open ticket too: its list marks it on the
+            way back, and a wide split reopens it */}
+        <RememberOpened storageKey={lastKey} id={id} filter={filter} />
+        <TicketReading id={id} poll={poll} onOpen={open} onBack={back} />
+      </>
+    )
   }
 
   return (
@@ -409,7 +417,9 @@ export function TicketsView({
       {list.isError ? (
         <div className="border-b border-brand-edge">{freshness}</div>
       ) : null}
-      {listArea()}
+      <TicketRecent.Provider value={lastOpened(lastKey)}>
+        {listArea()}
+      </TicketRecent.Provider>
     </div>
   )
 }
@@ -445,6 +455,7 @@ function TicketListKeys({
   onGo: (id: string) => void
 }) {
   const client = useQueryClient()
+  useRevealSelected('data-ticket', current, ids.includes(current))
   // warm neighbors so j / k stepping opens from cache without waiting
   useEffect(() => {
     if (!current || ids.length < 2) return
@@ -542,18 +553,5 @@ export function RepoRoute({
         </span>
       ) : null}
     </span>
-  )
-}
-
-/** 待处理 (the old inbox route): tickets waiting on you or failed */
-export function ConsoleInboxPage() {
-  const { t } = useLingui()
-  return (
-    <TicketsView
-      base="inbox"
-      filter="inbox"
-      empty={t`Nothing is waiting on you. Replies and failed runs show up here.`}
-      top={<BarTitle>{t`Waiting on you`}</BarTitle>}
-    />
   )
 }

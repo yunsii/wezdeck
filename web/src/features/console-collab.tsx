@@ -8,6 +8,7 @@ import { ArrowLeft, ChevronRight, ExternalLink, Sparkles } from 'lucide-react'
 import { useLayoutEffect } from 'react'
 
 import { BackButton } from '#/components/deck/back-button'
+import { BarTitle } from '#/components/deck/bar'
 import { DETAIL_ROW, detailBar } from '#/components/deck/detail-header'
 import { Led } from '#/components/deck/led'
 import type { LedTone } from '#/components/deck/led'
@@ -68,6 +69,19 @@ export function ConsoleCollabPage() {
       top={(search) => (
         <CollabTopBar band={<CollabMetricsBand />} search={search} />
       )}
+    />
+  )
+}
+
+/** 待处理 (the old inbox route): tickets waiting on you or failed */
+export function ConsoleInboxPage() {
+  const { t } = useLingui()
+  return (
+    <TicketsView
+      base="inbox"
+      filter="inbox"
+      empty={t`Nothing is waiting on you. Replies and failed runs show up here.`}
+      top={<BarTitle>{t`Waiting on you`}</BarTitle>}
     />
   )
 }

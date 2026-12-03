@@ -43,9 +43,9 @@ function afterPaint(fn: () => void) {
 let revealing = false
 const revealListeners = new Set<() => void>()
 
-const selectedRow = (id: string) =>
+const selectedRow = (id: string, attr = 'data-session') =>
   document.querySelector<HTMLElement>(
-    `[data-session="${CSS.escape(id)}"][aria-current="page"]`,
+    `[${attr}="${CSS.escape(id)}"][aria-current="page"]`,
   )
 
 /** height of the sticky repo heading over the row's section */
@@ -56,8 +56,12 @@ const headingInset = (row: HTMLElement) =>
     ?.getBoundingClientRect().height ?? 0
 
 /** scroll the open session's row into the list's view; returns the delta */
-function revealRow(id: string, via: 'select' | 'edge-bar' | 'rearm') {
-  const row = selectedRow(id)
+function revealRow(
+  id: string,
+  via: 'select' | 'edge-bar' | 'rearm',
+  attr = 'data-session',
+) {
+  const row = selectedRow(id, attr)
   if (!row || !row.getClientRects().length) return 0
   const scroller = scrollParent(row)
   if (!scroller) return 0
@@ -89,6 +93,7 @@ function revealRow(id: string, via: 'select' | 'edge-bar' | 'rearm') {
     action: 'list-reveal',
     id,
     via,
+    row: attr,
     delta: Math.round(delta),
   })
   return delta
@@ -105,17 +110,53 @@ const findChat = (painted: Painted, id: string) => {
 
 function useRevealSelectedRow(
   selected: string,
-  painted: Painted,
+  present: boolean,
   epoch: number,
+  attr = 'data-session',
 ) {
-  const present = !!selected && !!findChat(painted, selected)
   const seen = useRef(epoch)
   useEffect(() => {
     const via = seen.current !== epoch ? 'rearm' : 'select'
     seen.current = epoch
     if (!present) return
-    return afterPaint(() => revealRow(selected, via))
-  }, [selected, present, epoch])
+    return afterPaint(() => revealRow(selected, via, attr))
+  }, [selected, present, epoch, attr])
+}
+
+/** bumped when the list's scroller was swapped under the row (a reload:
+ *  native fallback → OverlayScrollbars, see OVERLAY_SCROLL_READY): an
+ *  observer on the old pair stayed silent or reported the visible row as
+ *  off screen (↓) for good, and the reveal's scroll was lost */
+function useScrollerEpoch(selected: string, attr = 'data-session') {
+  const [epoch, setEpoch] = useState(0)
+  useEffect(() => {
+    const rearm = (event: Event) => {
+      // only the list holding this row — another OverlayScroll (a dialog)
+      // initializing later must not yank a browsed list back
+      const row = selected && selectedRow(selected, attr)
+      if (
+        !row ||
+        !(event.target instanceof Node) ||
+        !event.target.contains(row)
+      )
+        return
+      trace('session-follow', { action: 'edge-rearm', id: selected, row: attr })
+      setEpoch((n) => n + 1)
+    }
+    document.addEventListener(OVERLAY_SCROLL_READY, rearm)
+    return () => document.removeEventListener(OVERLAY_SCROLL_READY, rearm)
+  }, [selected, attr])
+  return epoch
+}
+
+/**
+ * The same landing for another wide split list (工单): its open row
+ * `[<attr>="<id>"][aria-current="page"]` scrolls into the list's view when
+ * the selection changes or its row first appears (`present`).
+ */
+export function useRevealSelected(attr: string, id: string, present: boolean) {
+  const epoch = useScrollerEpoch(id, attr)
+  useRevealSelectedRow(id, present && !!id, epoch, attr)
 }
 
 /**
@@ -132,29 +173,12 @@ export function SelectedRowEdgeBar({
   painted: Painted
 }) {
   const { t } = useLingui()
-  // bumped when the list's scroller was swapped under the row (a reload:
-  // native fallback → OverlayScrollbars, see OVERLAY_SCROLL_READY): an
-  // observer on the old pair stayed silent or reported the visible row as
-  // off screen (↓) for good, and the reveal's scroll was lost
-  const [epoch, setEpoch] = useState(0)
-  useEffect(() => {
-    const rearm = (event: Event) => {
-      // only the list holding this row — another OverlayScroll (a dialog)
-      // initializing later must not yank a browsed list back
-      const row = selected && selectedRow(selected)
-      if (
-        !row ||
-        !(event.target instanceof Node) ||
-        !event.target.contains(row)
-      )
-        return
-      trace('session-follow', { action: 'edge-rearm', id: selected })
-      setEpoch((n) => n + 1)
-    }
-    document.addEventListener(OVERLAY_SCROLL_READY, rearm)
-    return () => document.removeEventListener(OVERLAY_SCROLL_READY, rearm)
-  }, [selected])
-  useRevealSelectedRow(selected, painted, epoch)
+  const epoch = useScrollerEpoch(selected)
+  useRevealSelectedRow(
+    selected,
+    !!selected && !!findChat(painted, selected),
+    epoch,
+  )
   const [side, setSide] = useState<'up' | 'down' | null>(null)
   const found = selected ? findChat(painted, selected) : undefined
   // re-observe when the row may have remounted (reorder / regroup)

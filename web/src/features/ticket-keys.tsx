@@ -7,7 +7,7 @@ import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ChevronDown, ChevronRight, Hash } from 'lucide-react'
-import { useState } from 'react'
+import { createContext, useContext, useState } from 'react'
 
 import { Led } from '#/components/deck/led'
 import type { LedTone } from '#/components/deck/led'
@@ -33,6 +33,7 @@ import type {
   TicketGroup,
 } from './ticket-list-groups'
 import { RepoRoute, useAgo, useStatusLabel } from './tickets-view'
+import { SessionSelection } from './session-row-motion'
 
 const toneText: Record<LedTone, string> = {
   running: 'text-status-running',
@@ -78,6 +79,13 @@ function useBucketMeta() {
     }
   }
 }
+
+/**
+ * The phone list's last-opened ticket (web-ux.md §3, like 会话's recent
+ * row): it keeps the selection tint so the way back is one glance. '' on
+ * the wide split, which shows the open ticket solid instead.
+ */
+export const TicketRecent = createContext('')
 
 /** Unified flat ticket list with optional 3-tier urgency buckets and foldable parent-child groups. */
 export function TicketKeys({
@@ -313,6 +321,7 @@ function TicketRow({
 }) {
   const { t } = useLingui()
   const active = selected === ticket.id
+  const recent = useContext(TicketRecent) === ticket.id
   const { locale } = useLocale()
   const client = useQueryClient()
   const ago = useAgo()
@@ -353,11 +362,13 @@ function TicketRow({
             onPointerDown={warm}
             onFocus={warm}
             data-selected={active ? '' : undefined}
+            data-recent={recent ? true : undefined}
             className={cn(
               'list-row grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2.5 gap-y-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-inset',
               nested ? 'py-2 pr-3 pl-3' : 'px-3 py-2.5',
             )}
           >
+            <SessionSelection active={!active && recent} />
             <span className="pt-1">
               <Led tone={tone} size={nested ? 9 : 12} />
             </span>

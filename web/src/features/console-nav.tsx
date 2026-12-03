@@ -1,6 +1,7 @@
 // The console's section nav: the wide rail (RailLink) and the phone tab bar
-// (TabLink). The page swaps at once on a section switch; only the selected
-// block slides (SlideIndicator in console-shell, docs/web-motion.md).
+// (TabLink). The page swaps at once on a section switch; the rail's selected
+// block slides (SlideIndicator in console-shell, docs/web-motion.md); the
+// phone tab bar has no pill, only the current tab's accent colour.
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 
@@ -125,11 +126,7 @@ export function TabLink({
         active ? 'font-semibold text-status-running' : 'text-brand-label',
       )}
     >
-      {/* the selected pill (Material 3 nav bar) slides to it: SlideIndicator */}
-      <span
-        data-slide-key={item.id}
-        className="flex h-7 w-14 items-center justify-center [&>svg]:size-5.5"
-      >
+      <span className="flex h-7 w-14 items-center justify-center [&>svg]:size-5.5">
         {item.icon}
       </span>
       <span>{item.label}</span>

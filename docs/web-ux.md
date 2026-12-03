@@ -83,7 +83,8 @@ Kinds by role, not by page:
 | Role | Look |
 |---|---|
 | List row (the open item of a split) | **solid selection fill, whole row, `--on-row-selected` text** (Telegram) |
-| Navigation (rail, tab bar) | tinted pill behind icon + label (as now) |
+| Navigation (rail) | tinted pill behind icon + label |
+| Navigation (phone tab bar) | accent colour on icon + label only, no pill (iOS / Telegram tab bar; the pill behind a small icon read as odd, 2026-12-04) |
 | Segmented filter | one sliding thumb (§5) |
 
 The selected row owns its colours: title and time `--on-row-selected`,
@@ -95,7 +96,11 @@ under 2:1), avatar status dots keep their fill with a 2 px ring of
 stay readable on it; tuned with the `theme-colors` diagnostics step, held to
 4.5:1 by `theme-contrast.unit.test.ts` like every selected surface. Hover and
 press keep the tinted `.list-row` states. A phone has no persistent
-selection (it pushes a page); the row only flashes its press state. The bar
+selection (it pushes a page); the row only flashes its press state, and the
+last opened row (会话 and 工单, `lib/last-opened.tsx`) keeps the
+`.session-selection` tint after going back. On a wide split the open row lands
+in the list's view when it is opened by address, a key or a reload (会话 and
+工单, `session-list-reveal.tsx`). The bar
 marker (`.row-selected::before`) and bar-only rows go.
 
 ### 4. Detail header — `DetailHeader`

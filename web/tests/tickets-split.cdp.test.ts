@@ -66,6 +66,36 @@ describe.runIf(stack)('Tickets split on a wide screen', () => {
           .getAttribute('data-ticket-id'),
       )
       .toBe(now)
+    // 2026-12-04: a ticket opened by its address (a link, a reload, 工单动态)
+    // left its row wherever the list happened to start — 会话's landing
+    // (session-list-reveal.tsx) now scrolls it into the list's view. A short
+    // window so even the test stack's two tickets overflow.
+    await page.setViewportSize({ width: 1280, height: 320 })
+    const last = await rows.last().getAttribute('data-ticket')
+    // the list must scroll at all for this to mean anything
+    const overflows = await rows.last().evaluate((el) => {
+      let node = el.parentElement
+      while (node && !/auto|scroll/.test(getComputedStyle(node).overflowY))
+        node = node.parentElement
+      return Boolean(node && node.scrollHeight > node.clientHeight + 10)
+    })
+    if (last && overflows) {
+      await page.goto(
+        `${base}/zh/console/collab/${last}?remote=1#pair=${token}`,
+      )
+      const row = page.locator(`a[data-ticket="${last}"][aria-current=page]`)
+      await row.waitFor({ timeout: 20_000 })
+      const inView = () =>
+        row.evaluate((el) => {
+          const rect = el.getBoundingClientRect()
+          let node = el.parentElement
+          while (node && !/auto|scroll/.test(getComputedStyle(node).overflowY))
+            node = node.parentElement
+          const box = (node ?? document.documentElement).getBoundingClientRect()
+          return rect.top >= box.top - 1 && rect.bottom <= box.bottom + 1
+        })
+      await expect.poll(inView, { timeout: 5_000 }).toBe(true)
+    }
     await context.close()
   })
 

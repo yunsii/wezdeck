@@ -32,13 +32,7 @@ import { resetSessionOrder } from './session-stable'
 import { useLayoutMode } from './console-mode'
 import { useJumpKeys } from './console-jump-keys'
 import { SlideIndicator, afterPaint } from '#/lib/slide-indicator'
-import {
-  RailLink,
-  SECTION_PATH,
-  TabLink,
-  railKeyOf,
-  tabKeyOf,
-} from './console-nav'
+import { RailLink, SECTION_PATH, TabLink, railKeyOf } from './console-nav'
 import type { RailItem, Section } from './console-nav'
 import { KeysEntry } from './console-keys'
 import { useSessions } from './console-sessions'
@@ -401,10 +395,8 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
           detail && 'hidden',
         )}
       >
-        <SlideIndicator
-          value={tabKeyOf(current)}
-          className="rounded-full bg-brand-running/12"
-        />
+        {/* no pill behind the icon (iOS / Telegram tab bar, 2026-12-04):
+            the current tab is its accent colour and weight only */}
         {tabs.map((item) => {
           const active =
             current === item.id ||
@@ -421,8 +413,7 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
               onPress={() => {
                 // a pushed page of this tab (我的 › 连接, 工单 › 动态): back to its index
                 if (!active || subPage || current !== item.id) {
-                  // the pill's slide first, then the page (slide-indicator.tsx)
-                  afterPaint(() => go(item.id))
+                  go(item.id)
                   return
                 }
                 // Re-tap the current tab: back to top + refresh (no pull-to-refresh);

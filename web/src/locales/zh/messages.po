@@ -154,7 +154,7 @@ msgstr "{name} 已就绪，还没有对话。"
 #~ msgid "{off} need attention"
 #~ msgstr "{off} 项需要留意"
 
-#: src/features/console-collab.tsx:351
+#: src/features/console-collab.tsx:365
 msgid "{queuedCount} queued"
 msgstr "{queuedCount} 排队中"
 
@@ -166,8 +166,8 @@ msgstr "{requests} 次请求 · {spend}"
 msgid "{requests} requests, {writes} writes"
 msgstr "请求 {requests} 次，写入 {writes} 次"
 
-#: src/features/console-collab.tsx:349
-#: src/features/ticket-keys.tsx:270
+#: src/features/console-collab.tsx:363
+#: src/features/ticket-keys.tsx:278
 msgid "{runningCount} running"
 msgstr "{runningCount} 运行中"
 
@@ -249,8 +249,8 @@ msgstr "已用 {used}% · {when}重置"
 msgid "{usedTokens} / {limitTokens} tokens"
 msgstr "{usedTokens} / {limitTokens} token"
 
-#: src/features/console-collab.tsx:354
-#: src/features/ticket-keys.tsx:265
+#: src/features/console-collab.tsx:368
+#: src/features/ticket-keys.tsx:273
 msgid "{waitingCount} waiting"
 msgstr "{waitingCount} 待处理"
 
@@ -370,7 +370,7 @@ msgstr "远程网页端（配对过的手机、平板或其他电脑）经 WebRT
 msgid "A person"
 msgstr "人工"
 
-#: src/features/tickets-view.tsx:492
+#: src/features/tickets-view.tsx:503
 msgid "A person (taken over)"
 msgstr "已由人接管"
 
@@ -521,7 +521,7 @@ msgstr "Agy 正在等待你信任这个工作树。"
 msgid "AI draft preview"
 msgstr "AI 草稿预览"
 
-#: src/features/console-collab.tsx:175
+#: src/features/console-collab.tsx:189
 msgid "AI is structuring the title and assumptions in the background…"
 msgstr "AI 正在后台整理标题与前提假设…"
 
@@ -555,7 +555,7 @@ msgstr "把全站导航栏和介绍页统一到会话列表的风格。"
 msgid "All"
 msgstr "全部"
 
-#: src/features/tickets-view.tsx:200
+#: src/features/tickets-view.tsx:201
 msgctxt "filter"
 msgid "All"
 msgstr "全部"
@@ -764,7 +764,7 @@ msgstr "归档会话"
 msgid "Archived"
 msgstr "已归档"
 
-#: src/features/console-collab.tsx:236
+#: src/features/console-collab.tsx:250
 msgid "Archived ticket"
 msgstr "已归档工单"
 
@@ -901,7 +901,7 @@ msgid "Available on this computer only"
 msgstr "仅可在本机打开终端"
 
 #: src/components/ui/sheet.tsx:135
-#: src/features/console-collab.tsx:306
+#: src/features/console-collab.tsx:320
 #: src/features/console-host.tsx:94
 #: src/features/console-me.tsx:413
 #: src/features/public-header.tsx:50
@@ -918,7 +918,7 @@ msgstr "返回"
 msgid "Back to edit"
 msgstr "返回修改"
 
-#: src/features/console-collab.tsx:148
+#: src/features/console-collab.tsx:162
 msgid "Back to parent ticket"
 msgstr "返回父工单"
 
@@ -1047,7 +1047,7 @@ msgstr "缓存"
 
 #: src/features/collab-metrics.tsx:157
 #: src/features/collab-metrics.tsx:252
-#: src/features/console-collab.tsx:440
+#: src/features/console-collab.tsx:454
 #: src/features/session-info.tsx:98
 #: src/features/ticket-runs.tsx:135
 msgid "Cache hit"
@@ -1190,12 +1190,12 @@ msgstr "检查中…"
 msgid "Child finished"
 msgstr "子单结束"
 
-#: src/features/ticket-keys.tsx:280
+#: src/features/ticket-keys.tsx:288
 msgid "Child tickets"
 msgstr "子工单"
 
-#: src/features/console-collab.tsx:346
-#: src/features/console-collab.tsx:359
+#: src/features/console-collab.tsx:360
+#: src/features/console-collab.tsx:373
 msgid "Children"
 msgstr "子单"
 
@@ -1293,12 +1293,12 @@ msgid "Close window"
 msgstr "关闭窗口"
 
 #: src/features/console-activity.tsx:116
-#: src/features/tickets-view.tsx:119
+#: src/features/tickets-view.tsx:120
 msgctxt "ticket status"
 msgid "closed"
 msgstr "已关闭"
 
-#: src/features/console-collab.tsx:241
+#: src/features/console-collab.tsx:255
 msgid "Closed"
 msgstr "关闭时间"
 
@@ -1315,7 +1315,7 @@ msgstr "Cloudflare 用「GB-秒」计时长：占用内存（GB）× 运行秒�
 msgid "Codex is no longer running in this terminal."
 msgstr "此终端中的 Codex 已退出。"
 
-#: src/features/tickets-view.tsx:258
+#: src/features/tickets-view.tsx:259
 msgid "Collab data unavailable: {unavailable}"
 msgstr "协作数据不可用：{unavailable}"
 
@@ -1324,12 +1324,12 @@ msgid "Collab metrics"
 msgstr "协作指标"
 
 #: src/features/me-notifications.tsx:159
-#: src/features/ticket-keys.tsx:150
-#: src/features/tickets-view.tsx:359
+#: src/features/ticket-keys.tsx:158
+#: src/features/tickets-view.tsx:360
 msgid "Collab tickets"
 msgstr "协作工单"
 
-#: src/features/ticket-keys.tsx:240
+#: src/features/ticket-keys.tsx:248
 msgid "Collapse child tickets"
 msgstr "折叠子工单"
 
@@ -1502,7 +1502,7 @@ msgstr "控制台"
 msgid "Console ({origin})"
 msgstr "控制台（{origin}）"
 
-#: src/features/console-shell.tsx:311
+#: src/features/console-shell.tsx:305
 msgid "Console navigation"
 msgstr "控制台导航"
 
@@ -1656,7 +1656,7 @@ msgstr "复制引用"
 #: src/features/session-info-actions.tsx:121
 #: src/features/session-row-menu.tsx:160
 #: src/features/ticket-info.tsx:154
-#: src/features/ticket-keys.tsx:415
+#: src/features/ticket-keys.tsx:426
 msgid "Copy reference"
 msgstr "复制引用"
 
@@ -1901,7 +1901,7 @@ msgstr "每日额度"
 msgid "Dark"
 msgstr "深色"
 
-#: src/features/tickets-view.tsx:158
+#: src/features/tickets-view.tsx:159
 msgid "data as of {time}"
 msgstr "数据截至 {time}"
 
@@ -1980,7 +1980,7 @@ msgstr "交付策略：业务仓仅推分支并开待审 MR（绝不自动合并
 msgid "Deny"
 msgstr "拒绝"
 
-#: src/features/console-collab.tsx:446
+#: src/features/console-collab.tsx:460
 msgid "Depends on"
 msgstr "依赖"
 
@@ -2035,7 +2035,7 @@ msgstr "设备授权"
 #: src/features/console-diagnostics.tsx:202
 #: src/features/console-diagnostics.tsx:226
 #: src/features/console-me.tsx:360
-#: src/features/console-shell.tsx:116
+#: src/features/console-shell.tsx:110
 msgid "Diagnostics"
 msgstr "诊断"
 
@@ -2141,7 +2141,7 @@ msgid "done {when}"
 msgstr "{when} 完成"
 
 #: src/features/session-chat-badges.tsx:23
-#: src/features/ticket-keys.tsx:381
+#: src/features/ticket-keys.tsx:392
 msgid "Draft"
 msgstr "草稿"
 
@@ -2237,7 +2237,7 @@ msgstr "开启中…"
 #~ msgid "End this agent process and start a blank conversation in the same pane. The current conversation stays available in Switch conversation."
 #~ msgstr "结束当前 Agent 进程，并在同一窗格开始空白对话。当前对话仍可在“切换会话”中找到。"
 
-#: src/features/tickets-view.tsx:195
+#: src/features/tickets-view.tsx:196
 msgctxt "filter"
 msgid "Ended"
 msgstr "已完结"
@@ -2327,7 +2327,7 @@ msgstr "执行模式：{mode}"
 msgid "Exit"
 msgstr "退出码"
 
-#: src/features/ticket-keys.tsx:240
+#: src/features/ticket-keys.tsx:248
 msgid "Expand child tickets"
 msgstr "展开子工单"
 
@@ -2350,7 +2350,7 @@ msgid "Fable tier"
 msgstr "Fable 档"
 
 #: src/features/ticket-pipeline.tsx:106
-#: src/features/tickets-view.tsx:121
+#: src/features/tickets-view.tsx:122
 msgid "failed"
 msgstr "失败"
 
@@ -2629,7 +2629,7 @@ msgstr "接力 brief"
 msgid "Handoff failed"
 msgstr "接力失败"
 
-#: src/features/tickets-view.tsx:491
+#: src/features/tickets-view.tsx:502
 msgid "Headless worker"
 msgstr "后台执行"
 
@@ -2652,7 +2652,7 @@ msgstr "命中 {hit}%"
 #: src/features/console-host.tsx:115
 #: src/features/console-host.tsx:117
 #: src/features/console-host.tsx:138
-#: src/features/console-shell.tsx:106
+#: src/features/console-shell.tsx:100
 msgid "Host"
 msgstr "主机"
 
@@ -2672,7 +2672,7 @@ msgstr "主机健康"
 
 #: src/features/remote-badge.tsx:88
 #: src/features/remote-badge.tsx:95
-#: src/features/tickets-view.tsx:143
+#: src/features/tickets-view.tsx:144
 msgid "Host offline"
 msgstr "主机离线"
 
@@ -2699,7 +2699,7 @@ msgid "Host status"
 msgstr "主机状态"
 
 #: src/features/console-activity.tsx:247
-#: src/features/tickets-view.tsx:144
+#: src/features/tickets-view.tsx:145
 msgid "Host unreachable right now"
 msgstr "暂时连不上主机"
 
@@ -2771,7 +2771,7 @@ msgstr "实施"
 msgid "Implement done"
 msgstr "实施完成"
 
-#: src/features/tickets-view.tsx:115
+#: src/features/tickets-view.tsx:116
 msgid "in progress"
 msgstr "进行中"
 
@@ -2803,7 +2803,7 @@ msgstr "初始消息"
 msgid "Initial prompt by phase (est. tokens)"
 msgstr "各阶段初始消息（估算 token）"
 
-#: src/features/tickets-view.tsx:490
+#: src/features/tickets-view.tsx:501
 msgid "Initiator"
 msgstr "发起方"
 
@@ -3128,7 +3128,7 @@ msgstr "正在加载 WSL 任务…"
 
 #: src/components/deck/list-skeleton.tsx:40
 #: src/features/chat-controls.tsx:71
-#: src/features/console-collab.tsx:225
+#: src/features/console-collab.tsx:239
 #: src/features/console-shared.tsx:86
 #: src/features/host-file-body.tsx:43
 #: src/features/repo-links.tsx:149
@@ -3402,7 +3402,7 @@ msgstr "原生"
 msgid "Needs a decision"
 msgstr "需要确认"
 
-#: src/features/ticket-keys.tsx:65
+#: src/features/ticket-keys.tsx:66
 msgctxt "ticket bucket"
 msgid "Needs attention"
 msgstr "需你处理"
@@ -3738,11 +3738,11 @@ msgstr "暂无终端窗口。"
 msgid "No text diff available"
 msgstr "无文本差异内容"
 
-#: src/features/tickets-view.tsx:382
+#: src/features/tickets-view.tsx:383
 msgid "No ticket selected"
 msgstr "未选中工单"
 
-#: src/features/console-collab.tsx:67
+#: src/features/console-collab.tsx:68
 msgid "No tickets match this filter."
 msgstr "没有符合这个筛选的工单。"
 
@@ -3858,7 +3858,7 @@ msgstr "备注"
 msgid "Nothing is created until you confirm."
 msgstr "确认之前不会建任何单。"
 
-#: src/features/tickets-view.tsx:555
+#: src/features/console-collab.tsx:83
 msgid "Nothing is waiting on you. Replies and failed runs show up here."
 msgstr "现在没有等你处理的工单。需要你回复或运行失败的会出现在这里。"
 
@@ -4093,8 +4093,8 @@ msgstr "补充说明"
 msgid "Opus tier"
 msgstr "Opus 档"
 
-#: src/features/console-collab.tsx:259
-#: src/features/console-collab.tsx:275
+#: src/features/console-collab.tsx:273
+#: src/features/console-collab.tsx:289
 #: src/features/ticket-header.tsx:138
 #: src/features/ticket-info.tsx:298
 #: src/features/ticket-info.tsx:360
@@ -4238,7 +4238,7 @@ msgstr "路径"
 msgid "Pending"
 msgstr "待批准"
 
-#: src/features/tickets-view.tsx:185
+#: src/features/tickets-view.tsx:186
 msgctxt "filter"
 msgid "Pending"
 msgstr "待处理"
@@ -4401,7 +4401,7 @@ msgstr "排队"
 msgid "Queued"
 msgstr "排队"
 
-#: src/features/ticket-keys.tsx:75
+#: src/features/ticket-keys.tsx:76
 msgctxt "ticket bucket"
 msgid "Queued"
 msgstr "待接手"
@@ -4427,7 +4427,7 @@ msgstr "快捷键"
 msgid "Quick ticket description"
 msgstr "快速提单描述"
 
-#: src/features/ticket-keys.tsx:175
+#: src/features/ticket-keys.tsx:183
 msgid "Quiet for over 14 days ({count})"
 msgstr "静默超过 14 天（{count}）"
 
@@ -4590,7 +4590,7 @@ msgstr "驳回"
 msgid "Reject…"
 msgstr "驳回…"
 
-#: src/features/tickets-view.tsx:120
+#: src/features/tickets-view.tsx:121
 msgid "rejected"
 msgstr "已拒绝"
 
@@ -4619,7 +4619,7 @@ msgstr "刷新"
 msgid "Remaining"
 msgstr "剩余"
 
-#: src/features/console-shell.tsx:302
+#: src/features/console-shell.tsx:296
 msgid "Remote"
 msgstr "远程"
 
@@ -4823,7 +4823,7 @@ msgstr "请求数（WebRTC / 中转）"
 msgid "Research"
 msgstr "调研"
 
-#: src/features/tickets-view.tsx:190
+#: src/features/tickets-view.tsx:191
 msgctxt "filter"
 msgid "Research"
 msgstr "调研"
@@ -5076,10 +5076,10 @@ msgstr "在 Windows PowerShell 中运行复制的命令"
 msgid "Run this on the host, then open the link it prints on that device:"
 msgstr "在主机上运行下面的命令，再到那台设备上打开它生成的链接："
 
-#: src/features/console-collab.tsx:374
-#: src/features/console-collab.tsx:375
+#: src/features/console-collab.tsx:388
+#: src/features/console-collab.tsx:389
 #: src/features/ticket-pipeline.tsx:103
-#: src/features/tickets-view.tsx:125
+#: src/features/tickets-view.tsx:126
 msgid "running"
 msgstr "运行中"
 
@@ -5090,7 +5090,7 @@ msgstr "运行中"
 msgid "Running"
 msgstr "运行中"
 
-#: src/features/ticket-keys.tsx:70
+#: src/features/ticket-keys.tsx:71
 msgctxt "ticket bucket"
 msgid "Running"
 msgstr "执行中"
@@ -5263,7 +5263,7 @@ msgstr "调度结束"
 msgid "Scope"
 msgstr "改动范围"
 
-#: src/features/session-list-reveal.tsx:210
+#: src/features/session-list-reveal.tsx:234
 msgid "Scroll to the open session"
 msgstr "滚动到当前会话"
 
@@ -5316,7 +5316,7 @@ msgstr "搜索工作树"
 msgid "Searching members…"
 msgstr "正在查询成员…"
 
-#: src/features/console-shell.tsx:397
+#: src/features/console-shell.tsx:391
 msgid "Sections"
 msgstr "栏目"
 
@@ -5527,7 +5527,7 @@ msgstr "会话视图"
 msgid "Sessions"
 msgstr "会话数"
 
-#: src/features/console-shell.tsx:96
+#: src/features/console-shell.tsx:90
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:301
 #: src/features/session-list.tsx:162
@@ -5546,7 +5546,7 @@ msgstr "会话通过远程链接读取，这台设备还没配对。在主机上
 #: src/features/console-me.tsx:464
 #: src/features/console-me.tsx:466
 #: src/features/console-me.tsx:489
-#: src/features/console-shell.tsx:123
+#: src/features/console-shell.tsx:117
 msgid "Settings"
 msgstr "我的"
 
@@ -5562,7 +5562,7 @@ msgstr "含共享硬链接，实际回收量可能更少"
 msgid "Ship"
 msgstr "上线"
 
-#: src/features/tickets-view.tsx:118
+#: src/features/tickets-view.tsx:119
 msgid "shipped"
 msgstr "已交付"
 
@@ -5649,7 +5649,7 @@ msgstr "能力 · {count}"
 msgid "Skills this agent was given"
 msgstr "这个 agent 加载的能力"
 
-#: src/features/console-shell.tsx:363
+#: src/features/console-shell.tsx:357
 msgid "Skip to content"
 msgstr "跳到内容"
 
@@ -5673,7 +5673,7 @@ msgstr "套接字"
 msgid "Solution"
 msgstr "方案"
 
-#: src/features/console-collab.tsx:245
+#: src/features/console-collab.tsx:259
 msgid "Solution doc"
 msgstr "方案文档"
 
@@ -5703,7 +5703,7 @@ msgstr "来源"
 msgid "Source changed"
 msgstr "来源变更"
 
-#: src/features/console-collab.tsx:252
+#: src/features/console-collab.tsx:266
 msgid "Source PR"
 msgstr "来源 PR"
 
@@ -5824,7 +5824,7 @@ msgstr "状态"
 #: src/features/session-info.tsx:87
 #: src/features/session-worktree-detail.tsx:65
 #: src/features/ticket-info.tsx:293
-#: src/features/tickets-view.tsx:176
+#: src/features/tickets-view.tsx:177
 msgid "Status"
 msgstr "状态"
 
@@ -5848,7 +5848,7 @@ msgstr "子智能体"
 msgid "Submit answers"
 msgstr "提交答案"
 
-#: src/features/tickets-view.tsx:114
+#: src/features/tickets-view.tsx:115
 msgid "submitted"
 msgstr "已提交"
 
@@ -6213,7 +6213,7 @@ msgid "This browser does not support Web Push notifications."
 msgstr "当前浏览器不支持 Web Push 通知。"
 
 #: src/features/console-me.tsx:274
-#: src/features/console-shell.tsx:300
+#: src/features/console-shell.tsx:294
 #: src/features/me-input-metrics.tsx:121
 msgid "This computer"
 msgstr "本机"
@@ -6305,7 +6305,7 @@ msgstr "当前会话"
 msgid "This stops every WSL session, including active agents. Tmux windows will be recreated, but in-progress agent turns will be interrupted."
 msgstr "这会停止所有 WSL 会话，包括正在运行的代理。tmux 窗口会重建，但进行中的代理回合会中断。"
 
-#: src/features/console-collab.tsx:238
+#: src/features/console-collab.tsx:252
 msgid "This ticket's working files are no longer on this machine; only its archive summary remains."
 msgstr "该工单的工作文件已不在此本机，仅保留归档摘要。"
 
@@ -6338,8 +6338,8 @@ msgstr "工作树还有本地改动。移除后未提交和被 Git 忽略的文�
 msgid "Thread"
 msgstr "讨论"
 
-#: src/features/console-collab.tsx:239
-#: src/features/console-collab.tsx:280
+#: src/features/console-collab.tsx:253
+#: src/features/console-collab.tsx:294
 #: src/features/ticket-info.tsx:394
 msgid "Ticket"
 msgstr "工单编号"
@@ -6356,11 +6356,11 @@ msgstr "已创建工单 {ticketId}（AI 正在后台整理）"
 #: src/features/collab-top-bar.tsx:54
 #: src/features/collab-top-bar.tsx:54
 #: src/features/console-activity.tsx:229
-#: src/features/console-shell.tsx:111
+#: src/features/console-shell.tsx:105
 msgid "Ticket activity"
 msgstr "工单动态"
 
-#: src/features/console-collab.tsx:237
+#: src/features/console-collab.tsx:251
 msgid "Ticket archived"
 msgstr "工单已归档"
 
@@ -6387,7 +6387,7 @@ msgstr "工单 ID 与无头运行指标"
 msgid "Ticket info"
 msgstr "工单信息"
 
-#: src/features/console-collab.tsx:278
+#: src/features/console-collab.tsx:292
 msgid "Ticket not found on this machine"
 msgstr "该工单在本机不存在或已被清理"
 
@@ -6395,7 +6395,7 @@ msgstr "该工单在本机不存在或已被清理"
 msgid "Ticket pages"
 msgstr "工单"
 
-#: src/features/console-collab.tsx:282
+#: src/features/console-collab.tsx:296
 msgid "Ticket unavailable"
 msgstr "工单不可用"
 
@@ -6405,23 +6405,23 @@ msgstr "工单等你回复"
 
 #: src/features/console-activity.tsx:225
 #: src/features/console-activity.tsx:236
-#: src/features/console-collab.tsx:308
-#: src/features/console-shell.tsx:101
+#: src/features/console-collab.tsx:322
+#: src/features/console-shell.tsx:95
 #: src/features/landing-page.tsx:107
 msgid "Tickets"
 msgstr "工单"
 
 #: src/features/collab-top-bar.tsx:34
-#: src/features/tickets-view.tsx:400
+#: src/features/tickets-view.tsx:408
 msgctxt "nav"
 msgid "Tickets"
 msgstr "工单"
 
-#: src/features/tickets-view.tsx:383
+#: src/features/tickets-view.tsx:384
 msgid "Tickets appear here when ticket files or runs cross-repo work."
 msgstr "ticket 提单或运行跨仓任务后，工单会出现在这里。"
 
-#: src/features/console-collab.tsx:279
+#: src/features/console-collab.tsx:293
 msgid "Tickets live locally on the host that created them. This ticket may belong to another machine or may have been cleaned up."
 msgstr "工单数据仅保存在创建它的本机上。该工单可能属于其他机器，或已完成清理。"
 
@@ -6684,7 +6684,7 @@ msgstr "可升级"
 msgid "Updated"
 msgstr "已更新"
 
-#: src/features/tickets-view.tsx:158
+#: src/features/tickets-view.tsx:159
 msgid "Updated {time}"
 msgstr "更新于 {time}"
 
@@ -6777,7 +6777,7 @@ msgstr "版本"
 msgid "VHDX {vhdxSize} · reusable inside {reusable}"
 msgstr "VHDX {vhdxSize} · 内部可复用 {reusable}"
 
-#: src/features/tickets-view.tsx:541
+#: src/features/tickets-view.tsx:552
 msgid "via {handler}"
 msgstr "经 {handler}"
 
@@ -6888,21 +6888,21 @@ msgstr "等待并发槽位"
 msgid "Waiting on repo cap"
 msgstr "等待仓库上限"
 
-#: src/features/tickets-view.tsx:117
+#: src/features/tickets-view.tsx:118
 msgid "waiting on target"
 msgstr "等对方"
 
 #: src/features/landing-page.tsx:119
 #: src/features/ticket-pipeline.tsx:104
-#: src/features/tickets-view.tsx:116
+#: src/features/tickets-view.tsx:117
 msgid "waiting on you"
 msgstr "等你回复"
 
+#: src/features/console-collab.tsx:84
 #: src/features/landing-page.tsx:216
 #: src/features/session-chat-badges.tsx:54
 #: src/features/session-list.tsx:99
-#: src/features/tickets-view.tsx:399
-#: src/features/tickets-view.tsx:556
+#: src/features/tickets-view.tsx:407
 msgid "Waiting on you"
 msgstr "等你处理"
 
@@ -7020,11 +7020,11 @@ msgstr "WebSocket 中转"
 msgid "Weekly limit"
 msgstr "每周额度"
 
+#: src/features/console-shell.tsx:291
+#: src/features/console-shell.tsx:294
+#: src/features/console-shell.tsx:296
 #: src/features/console-shell.tsx:297
-#: src/features/console-shell.tsx:300
-#: src/features/console-shell.tsx:302
-#: src/features/console-shell.tsx:303
-#: src/features/console-shell.tsx:450
+#: src/features/console-shell.tsx:441
 #: src/features/session-skills.tsx:47
 msgid "WezDeck"
 msgstr "WezDeck"
