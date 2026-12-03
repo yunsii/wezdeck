@@ -1049,7 +1049,7 @@ msgstr "缓存"
 msgid "Cache hit"
 msgstr "缓存命中"
 
-#: src/features/session-header.tsx:131
+#: src/features/session-header.tsx:132
 msgid "cache hit {hit}%"
 msgstr "缓存命中 {hit}%"
 
@@ -1514,7 +1514,7 @@ msgstr "目录"
 msgid "Context"
 msgstr "上下文"
 
-#: src/features/session-header.tsx:128
+#: src/features/session-header.tsx:129
 msgid "Context {usedTokens} / {limitTokens}"
 msgstr "上下文 {usedTokens} / {limitTokens}"
 
@@ -2321,8 +2321,8 @@ msgstr "退出码"
 msgid "Expand child tickets"
 msgstr "展开子工单"
 
-#: src/features/message-composer.tsx:443
-#: src/features/message-composer.tsx:444
+#: src/features/message-composer.tsx:448
+#: src/features/message-composer.tsx:449
 msgid "Expand message editor"
 msgstr "展开编辑器"
 
@@ -3042,7 +3042,7 @@ msgstr "浅色"
 msgid "Limits"
 msgstr "额度"
 
-#: src/features/session-header.tsx:132
+#: src/features/session-header.tsx:133
 msgid "limits as of {limitsAt}"
 msgstr "额度更新于{limitsAt}"
 
@@ -3135,7 +3135,7 @@ msgstr "正在加载 WSL 任务…"
 #: src/features/session-global-search-preview.tsx:28
 #: src/features/session-global-search-results.tsx:61
 #: src/features/session-global-search-results.tsx:118
-#: src/features/session-header.tsx:294
+#: src/features/session-header.tsx:311
 #: src/features/session-skeleton.tsx:20
 #: src/features/session-skills.tsx:306
 #: src/features/session-worktree-manager.tsx:382
@@ -4138,7 +4138,7 @@ msgstr "修改前先制定计划"
 msgid "Output"
 msgstr "输出"
 
-#: src/features/session-header.tsx:130
+#: src/features/session-header.tsx:131
 msgid "output {outputTokens}"
 msgstr "输出 {outputTokens}"
 
@@ -4729,12 +4729,12 @@ msgid "Repo filter"
 msgstr "仓库筛选"
 
 #: src/features/composer-suggest-list.tsx:39
-#: src/features/session-header.tsx:329
+#: src/features/session-header.tsx:346
 #: src/features/session-tickets.tsx:218
 msgid "Repo tickets"
 msgstr "本仓工单"
 
-#: src/features/session-header.tsx:330
+#: src/features/session-header.tsx:347
 msgid "Repo tickets (t)"
 msgstr "本仓工单 (t)"
 
@@ -4857,7 +4857,7 @@ msgstr "已重置 · 已用 0%"
 msgid "Reset this worktree to the latest default branch and restart its agent? Undelivered or local changes block the reset."
 msgstr "将工作树重置到最新默认分支并重启智能体？未交付或有本地改动时会拒绝回收。"
 
-#: src/features/session-header.tsx:119
+#: src/features/session-header.tsx:120
 msgid "resets {reset}"
 msgstr "{reset}重置"
 
@@ -5345,8 +5345,8 @@ msgstr "选择采样时间"
 
 #: src/features/console-keys.tsx:96
 #: src/features/console-me.tsx:194
-#: src/features/message-composer.tsx:457
-#: src/features/message-composer.tsx:459
+#: src/features/message-composer.tsx:462
+#: src/features/message-composer.tsx:464
 #: src/features/ticket-manager-panel.tsx:132
 msgid "Send"
 msgstr "发送"
@@ -5450,7 +5450,7 @@ msgid "Session"
 msgstr "会话"
 
 #: src/features/session-actions.tsx:44
-#: src/features/session-header.tsx:353
+#: src/features/session-header.tsx:370
 msgid "Session actions"
 msgstr "会话操作"
 
@@ -5502,8 +5502,8 @@ msgstr "会话 ID"
 msgid "Session ID, tmux, transcript file and capabilities"
 msgstr "会话 ID、tmux、记录文件与能力"
 
-#: src/features/session-header.tsx:285
-#: src/features/session-header.tsx:307
+#: src/features/session-header.tsx:302
+#: src/features/session-header.tsx:324
 #: src/features/session-info.tsx:352
 msgid "Session info"
 msgstr "会话信息"
@@ -5531,7 +5531,7 @@ msgstr "会话数"
 
 #: src/features/console-shell.tsx:98
 #: src/features/landing-page.tsx:90
-#: src/features/session-header.tsx:271
+#: src/features/session-header.tsx:288
 #: src/features/session-list.tsx:176
 #: src/features/session-list.tsx:483
 #: src/features/session-new-header.tsx:23
@@ -6657,8 +6657,8 @@ msgstr "解除锁定并恢复自动更新"
 #: src/features/session-commands.tsx:248
 #: src/features/session-global-search-preview.tsx:44
 #: src/features/session-global-search-results.tsx:95
-#: src/features/session-header.tsx:255
-#: src/features/session-header.tsx:257
+#: src/features/session-header.tsx:272
+#: src/features/session-header.tsx:274
 #: src/features/session-info.tsx:224
 #: src/features/session-next-stop.tsx:40
 msgid "Untitled session"

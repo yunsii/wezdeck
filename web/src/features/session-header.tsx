@@ -9,6 +9,7 @@ import { MountOnOpen } from '#/components/ui/sheet'
 import { useLingui } from '@lingui/react/macro'
 import { Info, MoreHorizontal, Ticket } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { RefObject } from 'react'
 import { BackButton } from '#/components/deck/back-button'
 
 import { cn } from '#/lib/utils'
@@ -177,6 +178,47 @@ function HeaderAvatar({ agent, profile }: { agent: string; profile?: string }) {
   )
 }
 
+/**
+ * Publish the header's height (--session-head on the page) and where toasts
+ * drop in under it (--toast-top on the root) whenever it resizes.
+ */
+function useHeadMetrics(head: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = head.current
+    const page = document.getElementById('console-main')
+    if (!el || !page || typeof ResizeObserver === 'undefined') return
+    const root = document.documentElement
+    // every read before any write, and no write that changes nothing: a
+    // write between two reads forced a second whole-document layout in the
+    // session switch's long task (2026-12-03)
+    let last = ''
+    const observer = new ResizeObserver(() => {
+      const height = el.offsetHeight
+      // toasts drop in under this bar, not over its back button (pwa-boot).
+      // Measured from the page scroller's top, plus the global banner's
+      // row above it: the banner moves this bar without resizing it, so an
+      // absolute bottom taken here would go stale (global-banner.tsx).
+      const scrollTop =
+        page.closest('[data-scroll-owner]')?.getBoundingClientRect().top ?? 0
+      const below = Math.round(el.getBoundingClientRect().bottom - scrollTop)
+      const next = `${height}|${below}`
+      if (next === last) return
+      last = next
+      page.style.setProperty('--session-head', `${height}px`)
+      root.style.setProperty(
+        '--toast-top',
+        `calc(var(--global-banner-h, 0px) + ${below}px)`,
+      )
+    })
+    observer.observe(el)
+    return () => {
+      observer.disconnect()
+      page.style.removeProperty('--session-head')
+      root.style.removeProperty('--toast-top')
+    }
+  }, [])
+}
+
 export function SessionHeader({
   id,
   data,
@@ -224,32 +266,7 @@ export function SessionHeader({
   const profile = data?.agent_profile || listRow?.agent_profile
   useSessionKeys(nav.jump, focusSearchOrList)
   const head = useRef<HTMLElement>(null)
-  useEffect(() => {
-    const el = head.current
-    const page = document.getElementById('console-main')
-    if (!el || !page || typeof ResizeObserver === 'undefined') return
-    const root = document.documentElement
-    const observer = new ResizeObserver(() => {
-      page.style.setProperty('--session-head', `${el.offsetHeight}px`)
-      // toasts drop in under this bar, not over its back button (pwa-boot).
-      // Measured from the page scroller's top, plus the global banner's
-      // row above it: the banner moves this bar without resizing it, so an
-      // absolute bottom taken here would go stale (global-banner.tsx).
-      const scrollTop =
-        page.closest('[data-scroll-owner]')?.getBoundingClientRect().top ?? 0
-      const below = Math.round(el.getBoundingClientRect().bottom - scrollTop)
-      root.style.setProperty(
-        '--toast-top',
-        `calc(var(--global-banner-h, 0px) + ${below}px)`,
-      )
-    })
-    observer.observe(el)
-    return () => {
-      observer.disconnect()
-      page.style.removeProperty('--session-head')
-      root.style.removeProperty('--toast-top')
-    }
-  }, [])
+  useHeadMetrics(head)
   const agent = data?.agent ?? listRow?.agent
   const title = data
     ? data.title || t`Untitled session`

@@ -1052,7 +1052,7 @@ msgstr "Cache"
 msgid "Cache hit"
 msgstr "Cache hit"
 
-#: src/features/session-header.tsx:131
+#: src/features/session-header.tsx:132
 msgid "cache hit {hit}%"
 msgstr "cache hit {hit}%"
 
@@ -1517,7 +1517,7 @@ msgstr "Contents"
 msgid "Context"
 msgstr "Context"
 
-#: src/features/session-header.tsx:128
+#: src/features/session-header.tsx:129
 msgid "Context {usedTokens} / {limitTokens}"
 msgstr "Context {usedTokens} / {limitTokens}"
 
@@ -2324,8 +2324,8 @@ msgstr "Exit"
 msgid "Expand child tickets"
 msgstr "Expand child tickets"
 
-#: src/features/message-composer.tsx:443
-#: src/features/message-composer.tsx:444
+#: src/features/message-composer.tsx:448
+#: src/features/message-composer.tsx:449
 msgid "Expand message editor"
 msgstr "Expand message editor"
 
@@ -3045,7 +3045,7 @@ msgstr "Light"
 msgid "Limits"
 msgstr "Limits"
 
-#: src/features/session-header.tsx:132
+#: src/features/session-header.tsx:133
 msgid "limits as of {limitsAt}"
 msgstr "limits as of {limitsAt}"
 
@@ -3138,7 +3138,7 @@ msgstr "Loading WSL tasks…"
 #: src/features/session-global-search-preview.tsx:28
 #: src/features/session-global-search-results.tsx:61
 #: src/features/session-global-search-results.tsx:118
-#: src/features/session-header.tsx:294
+#: src/features/session-header.tsx:311
 #: src/features/session-skeleton.tsx:20
 #: src/features/session-skills.tsx:306
 #: src/features/session-worktree-manager.tsx:382
@@ -4141,7 +4141,7 @@ msgstr "outline a plan before editing"
 msgid "Output"
 msgstr "Output"
 
-#: src/features/session-header.tsx:130
+#: src/features/session-header.tsx:131
 msgid "output {outputTokens}"
 msgstr "output {outputTokens}"
 
@@ -4732,12 +4732,12 @@ msgid "Repo filter"
 msgstr "Repo filter"
 
 #: src/features/composer-suggest-list.tsx:39
-#: src/features/session-header.tsx:329
+#: src/features/session-header.tsx:346
 #: src/features/session-tickets.tsx:218
 msgid "Repo tickets"
 msgstr "Repo tickets"
 
-#: src/features/session-header.tsx:330
+#: src/features/session-header.tsx:347
 msgid "Repo tickets (t)"
 msgstr "Repo tickets (t)"
 
@@ -4860,7 +4860,7 @@ msgstr "Reset · 0% used"
 msgid "Reset this worktree to the latest default branch and restart its agent? Undelivered or local changes block the reset."
 msgstr "Reset this worktree to the latest default branch and restart its agent? Undelivered or local changes block the reset."
 
-#: src/features/session-header.tsx:119
+#: src/features/session-header.tsx:120
 msgid "resets {reset}"
 msgstr "resets {reset}"
 
@@ -5348,8 +5348,8 @@ msgstr "Select sample time"
 
 #: src/features/console-keys.tsx:96
 #: src/features/console-me.tsx:194
-#: src/features/message-composer.tsx:457
-#: src/features/message-composer.tsx:459
+#: src/features/message-composer.tsx:462
+#: src/features/message-composer.tsx:464
 #: src/features/ticket-manager-panel.tsx:132
 msgid "Send"
 msgstr "Send"
@@ -5453,7 +5453,7 @@ msgid "Session"
 msgstr "Session"
 
 #: src/features/session-actions.tsx:44
-#: src/features/session-header.tsx:353
+#: src/features/session-header.tsx:370
 msgid "Session actions"
 msgstr "Session actions"
 
@@ -5505,8 +5505,8 @@ msgstr "Session id"
 msgid "Session ID, tmux, transcript file and capabilities"
 msgstr "Session ID, tmux, transcript file and capabilities"
 
-#: src/features/session-header.tsx:285
-#: src/features/session-header.tsx:307
+#: src/features/session-header.tsx:302
+#: src/features/session-header.tsx:324
 #: src/features/session-info.tsx:352
 msgid "Session info"
 msgstr "Session info"
@@ -5534,7 +5534,7 @@ msgstr "Sessions"
 
 #: src/features/console-shell.tsx:98
 #: src/features/landing-page.tsx:90
-#: src/features/session-header.tsx:271
+#: src/features/session-header.tsx:288
 #: src/features/session-list.tsx:176
 #: src/features/session-list.tsx:483
 #: src/features/session-new-header.tsx:23
@@ -6660,8 +6660,8 @@ msgstr "Unlock to resume auto-titling"
 #: src/features/session-commands.tsx:248
 #: src/features/session-global-search-preview.tsx:44
 #: src/features/session-global-search-results.tsx:95
-#: src/features/session-header.tsx:255
-#: src/features/session-header.tsx:257
+#: src/features/session-header.tsx:272
+#: src/features/session-header.tsx:274
 #: src/features/session-info.tsx:224
 #: src/features/session-next-stop.tsx:40
 msgid "Untitled session"

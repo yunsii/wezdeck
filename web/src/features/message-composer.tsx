@@ -326,15 +326,20 @@ export function MessageComposer({
       typeof ResizeObserver === 'undefined'
     )
       return
-    const syncHeight = () => {
-      field.style.setProperty(
-        '--composer-text-height',
-        `${textarea.offsetHeight}px`,
-      )
+    // Measured in the observer's callbacks only — its first one comes after
+    // the browser's own layout, before paint. Reading offsetHeight here, in
+    // the layout effect, forced the whole new pane's layout early on every
+    // session switch, and the write after it forced another (~10 ms of the
+    // switch's long task, 2026-12-03). Read first, then write if changed.
+    let last = ''
+    const observer = new ResizeObserver(([entry]) => {
       if (expandable) measure(textarea)
-    }
-    syncHeight()
-    const observer = new ResizeObserver(syncHeight)
+      const box = entry.borderBoxSize[0] as ResizeObserverSize | undefined
+      const height = `${Math.round(box ? box.blockSize : textarea.offsetHeight)}px`
+      if (height === last) return
+      last = height
+      field.style.setProperty('--composer-text-height', height)
+    })
     observer.observe(textarea, { box: 'border-box' })
     return () => observer.disconnect()
   }, [expandable, expanded, measure, textareaRef])
