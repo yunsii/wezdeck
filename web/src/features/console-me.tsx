@@ -6,7 +6,7 @@ import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { Activity, ChevronRight, Network } from 'lucide-react'
 import { SplitColumn } from '#/components/deck/split-column'
 import { PageBar } from '#/components/deck/detail-header'
-import { BarTitle } from '#/components/deck/bar'
+import { BarTitle, groupEdge } from '#/components/deck/bar'
 import { StickyBar } from '#/components/deck/sticky-bar'
 
 import { Field, FieldList } from '#/components/ui/field'
@@ -228,7 +228,7 @@ function MeIndex({ active }: { active?: MePage }) {
   const notificationsSummary = useNotificationsSummary()
   const theme =
     mode === 'light' ? t`Light` : mode === 'dark' ? t`Dark` : t`System`
-  const group = 'me-list border-b border-brand-edge bg-brand-surface'
+  const group = cn('me-list', groupEdge)
   return (
     <div className="grid content-start gap-2.5 bg-brand-deck pb-4 md:pb-0">
       <ul className={group}>

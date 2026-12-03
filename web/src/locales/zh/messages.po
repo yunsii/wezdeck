@@ -902,7 +902,7 @@ msgstr "仅可在本机打开终端"
 
 #: src/components/ui/sheet.tsx:135
 #: src/features/console-collab.tsx:306
-#: src/features/console-host.tsx:93
+#: src/features/console-host.tsx:94
 #: src/features/console-me.tsx:413
 #: src/features/public-header.tsx:50
 #: src/features/session-worktree-manager.tsx:456
@@ -2637,9 +2637,9 @@ msgstr "历史"
 msgid "hit {hit}%"
 msgstr "命中 {hit}%"
 
-#: src/features/console-host.tsx:114
-#: src/features/console-host.tsx:116
-#: src/features/console-host.tsx:134
+#: src/features/console-host.tsx:115
+#: src/features/console-host.tsx:117
+#: src/features/console-host.tsx:135
 #: src/features/console-shell.tsx:106
 msgid "Host"
 msgstr "主机"
@@ -2672,8 +2672,8 @@ msgstr "主机资源状态"
 msgid "Host resource warning"
 msgstr "主机资源预警"
 
-#: src/features/console-host.tsx:34
-#: src/features/console-host.tsx:82
+#: src/features/console-host.tsx:35
+#: src/features/console-host.tsx:83
 msgid "Host resources"
 msgstr "主机资源"
 
@@ -2681,8 +2681,8 @@ msgstr "主机资源"
 msgid "Host signals"
 msgstr "主机信号"
 
-#: src/features/console-host.tsx:38
-#: src/features/console-host.tsx:85
+#: src/features/console-host.tsx:39
+#: src/features/console-host.tsx:86
 msgid "Host status"
 msgstr "主机状态"
 
@@ -4402,8 +4402,8 @@ msgstr "排队中的消息"
 msgid "Quick AI capture"
 msgstr "快速 AI 提单"
 
-#: src/features/console-host.tsx:35
-#: src/features/console-host.tsx:83
+#: src/features/console-host.tsx:36
+#: src/features/console-host.tsx:84
 msgid "Quick controls"
 msgstr "快捷控制"
 
@@ -5226,8 +5226,8 @@ msgstr "定时任务已暂停"
 msgid "Scheduled task updated"
 msgstr "定时任务已更新"
 
-#: src/features/console-host.tsx:36
-#: src/features/console-host.tsx:84
+#: src/features/console-host.tsx:37
+#: src/features/console-host.tsx:85
 msgid "Scheduled tasks"
 msgstr "定时任务"
 

@@ -2,10 +2,11 @@ import { useLingui } from '@lingui/react/macro'
 import { Link, useParams } from '@tanstack/react-router'
 import { Activity, ChevronRight, Clock3, Monitor, Wrench } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { cn } from '#/lib/utils'
 
 import { SplitColumn } from '#/components/deck/split-column'
 import { PageBar } from '#/components/deck/detail-header'
-import { BarTitle } from '#/components/deck/bar'
+import { BarTitle, groupEdge } from '#/components/deck/bar'
 import { StickyBar } from '#/components/deck/sticky-bar'
 import { useGoBack } from '#/lib/go-back'
 import { useLocale } from '#/lib/locale-context'
@@ -45,7 +46,7 @@ function HostIndex({ active }: { active?: HostSection }) {
   const wide = useIsWide()
   const entries = useHostEntries()
   return (
-    <ul className="me-list border-y border-brand-edge bg-brand-surface md:border-t-0">
+    <ul className={cn('me-list', groupEdge)}>
       {entries.map(({ page, title, icon: Icon }) => (
         <li key={page}>
           <Link

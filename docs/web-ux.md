@@ -66,7 +66,10 @@ page through `StickyBar` (`bar` / children, 92 % + blur). Search: one
 `SearchField` — filled, borderless, `rounded-control`, 36 px, focus shows
 the accent halo (Edges). Section headings inside a list (会话's repository,
 工单's 执行中 / 静默超过 14 天) share `sectionBar`: 32 px, paper, a bottom
-hairline only.
+hairline only. Settings-style groups of rows (主机, 我的) share `groupEdge`:
+a hairline above and below, none on top of the first group — its top edge
+is the title bar's hairline (主机's group had stacked a second line there,
+2026-12-03).
 
 Actions: icon buttons are `ghost`, 36 px square, no border. The list's one
 create action is `PrimaryAction`: solid accent, 36 px high, `＋ 新会话` /

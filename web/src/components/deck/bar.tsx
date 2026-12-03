@@ -17,6 +17,12 @@ export const BAR_ROW = 'flex h-[calc(3.5rem-1px)] min-w-0 items-center gap-1'
 export const sectionBar =
   'flex h-8 items-center border-b border-brand-edge bg-brand-deck px-3 text-meta font-medium text-brand-label'
 
+/** a settings-style group of rows (主机, 我的): a hairline above and below,
+ *  but none on top of the first group, whose top edge is the title bar's
+ *  hairline — two stacked lines read as one thick rule */
+export const groupEdge =
+  'border-y border-brand-edge bg-brand-surface first-of-type:border-t-0'
+
 /** a list column's title bar: title, search, icon actions, the create action */
 export function ListBar({
   className,
