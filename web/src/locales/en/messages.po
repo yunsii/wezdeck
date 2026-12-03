@@ -1240,8 +1240,8 @@ msgstr "Clear input"
 msgid "Clear search"
 msgstr "Clear search"
 
-#: src/features/session-chat-group.tsx:127
-#: src/features/session-chat-row.tsx:86
+#: src/features/session-chat-group.tsx:129
+#: src/features/session-chat-row.tsx:87
 #: src/features/session-clear.tsx:148
 msgid "Clearing…"
 msgstr "Clearing…"
@@ -1334,7 +1334,7 @@ msgstr "Collapse child tickets"
 msgid "Collapse message editor"
 msgstr "Collapse message editor"
 
-#: src/features/session-chat-group.tsx:336
+#: src/features/session-chat-group.tsx:339
 msgid "Collapse sessions"
 msgstr "Collapse sessions"
 
@@ -1647,8 +1647,8 @@ msgstr "Copy ref"
 #: src/features/copy-reference.tsx:127
 #: src/features/me-agent-detail.tsx:400
 #: src/features/me-agent-detail.tsx:401
-#: src/features/session-chat-group.tsx:118
-#: src/features/session-chat-row.tsx:77
+#: src/features/session-chat-group.tsx:120
+#: src/features/session-chat-row.tsx:78
 #: src/features/session-info-actions.tsx:121
 #: src/features/session-row-menu.tsx:160
 #: src/features/ticket-info.tsx:154
@@ -2165,7 +2165,7 @@ msgstr "Edit"
 msgid "Edit and resend"
 msgstr "Edit and resend"
 
-#: src/features/session-chat-group.tsx:370
+#: src/features/session-chat-group.tsx:373
 #: src/features/session-purpose.tsx:59
 #: src/features/session-row-menu.tsx:168
 msgid "Edit group name"
@@ -2324,7 +2324,7 @@ msgstr "Expand child tickets"
 msgid "Expand message editor"
 msgstr "Expand message editor"
 
-#: src/features/session-chat-group.tsx:263
+#: src/features/session-chat-group.tsx:266
 msgid "Expand sessions"
 msgstr "Expand sessions"
 
@@ -3243,8 +3243,8 @@ msgstr "Manual /rename"
 msgid "Manual fields"
 msgstr "Manual fields"
 
-#: src/features/session-chat-group.tsx:126
-#: src/features/session-chat-row.tsx:85
+#: src/features/session-chat-group.tsx:128
+#: src/features/session-chat-row.tsx:86
 #: src/features/session-clear.tsx:147
 #: src/features/session-clear.tsx:190
 #: src/features/session-row-menu.tsx:199
@@ -3458,7 +3458,7 @@ msgstr "New line"
 
 #: src/features/repo-section-header.tsx:124
 #: src/features/sent-history-row.tsx:119
-#: src/features/session-chat-group.tsx:192
+#: src/features/session-chat-group.tsx:194
 #: src/features/session-list.tsx:222
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:432
@@ -3479,7 +3479,7 @@ msgstr "New session (c)"
 msgid "New session group"
 msgstr "New session group"
 
-#: src/features/session-chat-group.tsx:385
+#: src/features/session-chat-group.tsx:388
 #: src/features/session-info.tsx:411
 #: src/features/session-new-header.tsx:35
 #: src/features/session-row-menu.tsx:180
@@ -4277,8 +4277,8 @@ msgstr "pick an earlier one"
 msgid "Pin in this repository"
 msgstr "Pin in this repository"
 
-#: src/features/session-chat-group.tsx:243
-#: src/features/session-chat-row.tsx:148
+#: src/features/session-chat-group.tsx:246
+#: src/features/session-chat-row.tsx:149
 #: src/features/session-group-pin-count.tsx:19
 msgid "Pinned session"
 msgstr "Pinned session"

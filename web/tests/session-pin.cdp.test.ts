@@ -346,6 +346,17 @@ it('pins one grouped session inside its own repository and restores it on unpin'
     await page.getByRole('button', { name: '保存' }).click()
     await expect.poll(() => notes.get('first')).toBe('下周复查接口')
     await page.getByText('下周复查接口').waitFor()
+    // the note editor's close pops its history entry (back-layer) after the
+    // save settles; a goto issued before that traversal gets aborted by it
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            (history.state as { __wdLayers?: Array<string> } | null)?.__wdLayers
+              ?.length,
+        ),
+      )
+      .toBe(1)
 
     await checkArchivedRowMenus(page, first)
   } finally {
