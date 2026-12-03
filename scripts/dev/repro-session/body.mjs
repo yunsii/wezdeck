@@ -149,8 +149,33 @@ const swipe = async () => {
   }
   await touch('touchEnd')
 }
+// a fast flick that coasts on: Chromium's own fling after the finger lifts
+// (preventFling false), which a run of touchMove events never starts
+const fling = async () => {
+  const r = await page.evaluate(() => {
+    const b = document
+      .querySelector('[data-chat-start]')
+      .closest('.overflow-y-auto')
+      .getBoundingClientRect()
+    return { x: b.x + b.width / 2, y: b.y + b.height / 3 }
+  })
+  console.log('E ' + JSON.stringify({ t: Date.now() - CFG.epoch, kind: 'fling' }))
+  await page.cdp('Input.synthesizeScrollGesture', {
+    x: Math.round(r.x),
+    y: Math.round(r.y),
+    yDistance: 300,
+    speed: 2500,
+    gestureSourceType: 'default',
+    preventFling: false,
+  })
+}
 await until(0)
 console.log('E ' + JSON.stringify({ t: 0, kind: 'start' }))
+if (CFG.scenario === 'fling')
+  for (let i = 0; i < CFG.swipes; i++) {
+    await fling()
+    await page.waitForTimeout(1200)
+  }
 if (CFG.scenario === 'scroll-up')
   for (let i = 0; i < CFG.swipes; i++) {
     await swipe()

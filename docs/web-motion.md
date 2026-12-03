@@ -205,7 +205,11 @@ painted frames, changing fractional scroll offsets and re-rasterizing visible
 text despite stable DOM positions when switching idle Codex conversations.
 Older history loaded manually still skips off-screen layout. The
 `web-frame-probe` `glide` finding checks the landing on painted frames.
-`chat-backfill` traces each near-top slice. Scroll, upward wheel/touch and
+`chat-backfill` traces each near-top slice; the page itself keeps the
+first message on screen in place as the slice mounts above it (browser
+scroll anchoring off meanwhile, `chat-backfill-anchor`): during a fling the
+browser's anchoring did not, and the history shot up
+([`web-observability.md`](./web-observability.md#thread-shoots-up-while-loading-earlier-messages)). Scroll, upward wheel/touch and
 `ArrowUp`/`PageUp`/`Home` keep older messages reachable even at scroll offset
 zero. A tall cached conversation stays on its initial tail while the reader
 is at the bottom: the reverse Codex switch previously mounted 6 then 14

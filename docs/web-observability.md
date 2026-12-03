@@ -241,6 +241,30 @@ racing the reader (fixed 2026-12-01: it re-checks the follow state when it
 runs). `chat-history-reset` right before `chat-jump source=external` is
 [open question #41](./diagnostics.md#open-questions).
 
+## Thread shoots up while loading earlier messages
+
+"Scrolling up, loading more threw me far back in the history." A fetched
+page (60 messages) mounts its older part in slices near the top
+(`chat-progressive.ts`); `chat-preload` asks the host for the next page
+(`chat-preload.ts`). Rows in the browser ring:
+
+- `chat-backfill` — a slice was asked for (`scrollTop` at most 160).
+- `chat-backfill-anchor` — the slice mounted: `shift` is how far the first
+  message on screen moved down in the content, `found` whether that message
+  was still there, `scrollTop` where the reader ended. The page moves the
+  reader by `shift` itself, with the browser's scroll anchoring off from the
+  request to the mount: left to the browser, a slice mounted during a fling
+  did not move the page (ego, 2026-12-04: `scrollTop` 133 → 90 with 1234 px
+  mounted above), so the reader stayed at the top and the next slice and
+  the next page followed at once. `found=false`, or a row whose `scrollTop`
+  is near 0 after a large `shift`, is that failure back.
+- `chat-preload` — the next page was requested (`trigger` `auto` /
+  `ensure-user` / `manual`, `before`, `scrollTop`).
+
+Reproduce on this machine with the person's viewport:
+`scripts/dev/repro-session.sh --id SID --diag SNAPSHOT --scenario fling`
+(Chromium's own fling after fast flicks; `scroll-up` drags never start one).
+
 ## Local bridge & HTTP slow-request timing
 
 - `wezdeck-host relay` logs `event=rpc_slow` (`>= 300 ms`, override

@@ -133,21 +133,44 @@ async function revealFetchedPage(
   count: number,
   beforeCalls: Array<number>,
 ) {
-  const scroller = page.getByTestId('session-thread-scroll')
   for (let attempt = 0; attempt < 30; attempt++) {
     const rendered = await page.locator('[data-msg]').count()
     if (rendered >= count) return
     expect(beforeCalls).toEqual([])
-    await scroller.evaluate((el) => {
-      el.dispatchEvent(new WheelEvent('wheel', { deltaY: -120, bubbles: true }))
-      el.scrollTop = 0
-      el.dispatchEvent(new Event('scroll'))
-    })
+    const held = await scrollToTop(page)
     await expect
       .poll(() => page.locator('[data-msg]').count(), { timeout: 2_000 })
       .toBeGreaterThan(rendered)
+    // the slice mounts above the reader and leaves them where they were:
+    // left at the top, the next slice and the next page followed at once
+    // (a fling shot up the history, 2026-12-04)
+    const top = await page.evaluate(
+      (msg) =>
+        document
+          .querySelector<HTMLElement>(`[data-msg="${msg}"]`)!
+          .getBoundingClientRect().top,
+      held.msg,
+    )
+    expect(
+      Math.abs(top - held.top),
+      JSON.stringify({ held, top }),
+    ).toBeLessThanOrEqual(4)
   }
   throw new Error(`fetched page did not render ${count} messages`)
+}
+
+/** an upward wheel to the very top; returns the first message on screen */
+async function scrollToTop(page: Page) {
+  return page.getByTestId('session-thread-scroll').evaluate((el) => {
+    el.dispatchEvent(new WheelEvent('wheel', { deltaY: -120, bubbles: true }))
+    el.scrollTop = 0
+    el.dispatchEvent(new Event('scroll'))
+    const sr = el.getBoundingClientRect()
+    const first = [...el.querySelectorAll<HTMLElement>('[data-msg]')].find(
+      (node) => node.getBoundingClientRect().bottom > sr.top + 4,
+    )!
+    return { msg: first.dataset.msg!, top: first.getBoundingClientRect().top }
+  })
 }
 
 describe('Session scroll-up automatic preload and manual fallback', () => {
@@ -176,6 +199,7 @@ describe('Session scroll-up automatic preload and manual fallback', () => {
     expect(await page.locator('[data-msg]').count()).toBeLessThan(60)
     expect(beforeCalls).toEqual([])
     await revealFetchedPage(page, 60, beforeCalls)
+    await scrollToTop(page)
     await expect.poll(() => beforeCalls.length, { timeout: 10_000 }).toBe(1)
     const beforeScroll = await page.evaluate(() => {
       const scroller = document.querySelector<HTMLElement>(
@@ -228,6 +252,7 @@ describe('Session scroll-up automatic preload and manual fallback', () => {
     await page.goto(`${base}/zh/console/sessions/preload-s1`)
     await page.locator('[data-msg="119"]').waitFor({ timeout: 15_000 })
     await revealFetchedPage(page, 60, beforeCalls)
+    await scrollToTop(page)
 
     // First automatic attempt fails, switches fallback button to retry, and does not loop.
     await expect

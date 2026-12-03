@@ -1,11 +1,56 @@
-import { startTransition, useEffect, useRef, useState } from 'react'
+import {
+  startTransition,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 
 import { trace } from '#/lib/client-trace'
+import { markOwnScroll } from './chat-jump-trace'
 import { computeInitialFloor, estimateItemHeight } from './chat-height'
 import type { Item } from './chat-thread'
 
 const ITEM_CHUNK = 16
 const BACKFILL_PX = 1200
+/** a slice that never commits must not leave the browser's anchoring off */
+const ANCHOR_RELEASE_MS = 1000
+
+type SliceAnchor = { msg: string; y: number; release: number }
+
+/** where `node` sits in the scroller's content (unchanged by scrolling) */
+const contentY = (scroller: HTMLElement, node: HTMLElement) =>
+  node.getBoundingClientRect().top -
+  scroller.getBoundingClientRect().top +
+  scroller.scrollTop
+
+/**
+ * Before a slice of older messages mounts above the reader: note the first
+ * message on screen by its place in the content, and turn the browser's
+ * scroll anchoring off until the slice is in. Left to the browser, a slice
+ * mounted during a fling did not move the page down (ego, 2026-12-04: top
+ * 133 → 90 with 1234 px mounted above), the reader stayed at the top, the
+ * next slice and the next page followed at once — the history shot up.
+ */
+function holdSlice(
+  scroller: HTMLElement,
+  expired: () => void,
+): SliceAnchor | null {
+  const top = scroller.getBoundingClientRect().top
+  for (const node of scroller.querySelectorAll<HTMLElement>('[data-msg]')) {
+    if (node.getBoundingClientRect().bottom <= top + 4) continue
+    scroller.style.overflowAnchor = 'none'
+    return {
+      msg: node.dataset.msg ?? '',
+      y: contentY(scroller, node),
+      release: window.setTimeout(() => {
+        scroller.style.removeProperty('overflow-anchor')
+        expired()
+      }, ANCHOR_RELEASE_MS),
+    }
+  }
+  return null
+}
 
 /** Mount the newest messages first; fetch-page history waits for upward reading. */
 export function useProgressiveFloor(items: Array<Item>, start: number) {
@@ -21,11 +66,37 @@ export function useProgressiveFloor(items: Array<Item>, start: number) {
   if (prepended && floor !== -Infinity) setFloor(-Infinity)
   prevStart.current = start
   const current = prepended ? -Infinity : (floor ?? first)
+  const slice = useRef<SliceAnchor | null>(null)
+  // the slice is in (before paint): move the reader down by what mounted
+  // above the noted message, wherever the fling has taken them meanwhile
+  useLayoutEffect(() => {
+    const held = slice.current
+    const scroller = top.current?.closest<HTMLElement>('.overflow-y-auto')
+    if (!held || !scroller) return
+    slice.current = null
+    window.clearTimeout(held.release)
+    const node = scroller.querySelector<HTMLElement>(`[data-msg="${held.msg}"]`)
+    const shift = node ? contentY(scroller, node) - held.y : 0
+    if (Math.abs(shift) >= 0.5) {
+      markOwnScroll(scroller, 'keep-place')
+      scroller.scrollTop += shift
+    }
+    scroller.style.removeProperty('overflow-anchor')
+    trace('chat-backfill-anchor', {
+      shift: Math.round(shift),
+      found: node !== null,
+      scrollTop: Math.round(scroller.scrollTop),
+    })
+  }, [current])
   useEffect(() => {
     if (current === -Infinity) return
     const scroller = top.current?.closest<HTMLElement>('.overflow-y-auto')
     if (!scroller) return
-    const step = () =>
+    const step = () => {
+      if (!slice.current)
+        slice.current = holdSlice(scroller, () => {
+          slice.current = null
+        })
       startTransition(() =>
         setFloor((was) => {
           const at = was ?? first
@@ -44,6 +115,7 @@ export function useProgressiveFloor(items: Array<Item>, start: number) {
           return next === 0 ? -Infinity : start + items[next].index
         }),
       )
+    }
     let requested = false
     const nearTop = () => {
       if (requested || scroller.scrollTop > 160) return

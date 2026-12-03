@@ -8,7 +8,7 @@
 # the person's own device.
 #
 #   scripts/dev/repro-session.sh --id SID [--diag SNAPSHOT.json]
-#       [--scenario open|scroll-up|replay] [--from ISO] [--to ISO]
+#       [--scenario open|scroll-up|fling|replay] [--from ISO] [--to ISO]
 #       [--speed N] [--status idle|running] [--swipes N] [--record MS]
 #       [--browser ego|playwright] [--out DIR] [--keep]
 #
@@ -18,7 +18,9 @@
 #             viewport, devicePixelRatio and touch come from it (else a
 #             390×844 phone)
 # --scenario  open: land and record; scroll-up: finger swipes up the
-#             history (a fine-pointer snapshot: trackpad-like wheel runs); replay: lines from --from to --to land at their pace
+#             history (a fine-pointer snapshot: trackpad-like wheel runs);
+#             fling: fast flicks that coast on (the browser's own fling, as a
+#             real finger leaves it), one every 1.2 s; replay: lines from --from to --to land at their pace
 #             (÷ --speed), human messages in that window are sent from the
 #             composer 1 s before their line (default: replay with --from,
 #             else open)
@@ -142,6 +144,7 @@ lead=$(( sends > 0 ? 45000 : 25000 ))
 epoch=$(( $(date +%s%3N) + lead ))
 [[ "$record" -gt 0 ]] || record=$(( duration + 6000 ))
 [[ "$scenario" != scroll-up ]] || record=$(( record > swipes * 450 + 3000 ? record : swipes * 450 + 3000 ))
+[[ "$scenario" != fling ]] || record=$(( record > swipes * 1300 + 3000 ? record : swipes * 1300 + 3000 ))
 if [[ "$lines" -gt 0 ]]; then
   python3 "$lib/replay.py" run "$src" "$dst" "$work/plan.json" "$epoch" "$out/replay.log" \
     "$stack_dir/attention.json" "$sid" &
