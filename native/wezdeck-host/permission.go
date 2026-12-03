@@ -13,6 +13,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 const (
@@ -88,7 +90,7 @@ func permissionFlags(input map[string]any) []string {
 }
 
 func permissionCommandText(input map[string]any) string {
-	if cmd := inputString(input, "command", "cmd", "CommandLine"); cmd != "" {
+	if cmd := strutil.MapString(input, "command", "cmd", "CommandLine"); cmd != "" {
 		return cmd
 	}
 	if list, ok := input["command"].([]any); ok {
@@ -107,12 +109,12 @@ func permissionSummary(name string, input map[string]any) string {
 	// Command tools show the full command in Body; keep Summary strictly for the
 	// human description so the UI does not repeat the command's first line.
 	if permissionCommandText(input) != "" {
-		return clip(inputString(input, "toolSummary", "description", "Description"), permissionSummaryCap)
+		return strutil.Clip(strutil.MapString(input, "toolSummary", "description", "Description"), permissionSummaryCap)
 	}
 	if path := toolFile(input); path != "" {
 		if name == "read_file" || name == "view_file" {
-			start, hasStart := inputInt(input, "StartLine", "start_line")
-			end, hasEnd := inputInt(input, "EndLine", "end_line")
+			start, hasStart := strutil.MapInt(input, "StartLine", "start_line")
+			end, hasEnd := strutil.MapInt(input, "EndLine", "end_line")
 			switch {
 			case hasStart && hasEnd:
 				path = fmt.Sprintf("%s:%d-%d", path, start, end)
@@ -122,24 +124,24 @@ func permissionSummary(name string, input map[string]any) string {
 				path = fmt.Sprintf("%s:1-%d", path, end)
 			}
 		}
-		return clip(path, permissionSummaryCap)
+		return strutil.Clip(path, permissionSummaryCap)
 	}
 	switch name {
 	case "search_web":
-		if q := strings.TrimSpace(inputString(input, "query", "Query")); q != "" {
-			if dom := strings.TrimSpace(inputString(input, "domain", "Domain")); dom != "" {
+		if q := strings.TrimSpace(strutil.MapString(input, "query", "Query")); q != "" {
+			if dom := strings.TrimSpace(strutil.MapString(input, "domain", "Domain")); dom != "" {
 				q += " (" + dom + ")"
 			}
-			return clip(q, permissionSummaryCap)
+			return strutil.Clip(q, permissionSummaryCap)
 		}
 	case "read_url_content", "WebFetch":
-		if u := strings.TrimSpace(inputString(input, "url", "Url")); u != "" {
-			return clip(u, permissionSummaryCap)
+		if u := strings.TrimSpace(strutil.MapString(input, "url", "Url")); u != "" {
+			return strutil.Clip(u, permissionSummaryCap)
 		}
 	case "invoke_subagent":
 		var parts []string
-		role := strings.TrimSpace(inputString(input, "Role"))
-		kind := strings.TrimSpace(inputString(input, "TypeName"))
+		role := strings.TrimSpace(strutil.MapString(input, "Role"))
+		kind := strings.TrimSpace(strutil.MapString(input, "TypeName"))
 		switch {
 		case role != "" && kind != "":
 			parts = append(parts, fmt.Sprintf("%s (%s)", role, kind))
@@ -149,39 +151,39 @@ func permissionSummary(name string, input map[string]any) string {
 			parts = append(parts, kind)
 		}
 		for _, k := range []string{"Model", "Workspace"} {
-			if v := strings.TrimSpace(inputString(input, k)); v != "" {
+			if v := strings.TrimSpace(strutil.MapString(input, k)); v != "" {
 				parts = append(parts, k+": "+v)
 			}
 		}
 		if len(parts) > 0 {
-			return clip(strings.Join(parts, " · "), permissionSummaryCap)
+			return strutil.Clip(strings.Join(parts, " · "), permissionSummaryCap)
 		}
 	case "run_workflow":
-		if desc := strings.TrimSpace(inputString(input, "Description", "ScriptPath")); desc != "" {
-			return clip(desc, permissionSummaryCap)
+		if desc := strings.TrimSpace(strutil.MapString(input, "Description", "ScriptPath")); desc != "" {
+			return strutil.Clip(desc, permissionSummaryCap)
 		}
 	case "manage_task", "manage_subagents":
-		action := strings.TrimSpace(inputString(input, "Action"))
-		target := strings.TrimSpace(inputString(input, "TaskId"))
+		action := strings.TrimSpace(strutil.MapString(input, "Action"))
+		target := strings.TrimSpace(strutil.MapString(input, "TaskId"))
 		if action != "" {
 			if target != "" {
-				return clip(action+" "+target, permissionSummaryCap)
+				return strutil.Clip(action+" "+target, permissionSummaryCap)
 			}
-			return clip(action, permissionSummaryCap)
+			return strutil.Clip(action, permissionSummaryCap)
 		}
 	case "swarm":
-		action := strings.TrimSpace(inputString(input, "action"))
-		who := strings.TrimSpace(inputString(input, "name"))
+		action := strings.TrimSpace(strutil.MapString(input, "action"))
+		who := strings.TrimSpace(strutil.MapString(input, "name"))
 		if action != "" {
 			if who != "" {
-				return clip(action+" "+who, permissionSummaryCap)
+				return strutil.Clip(action+" "+who, permissionSummaryCap)
 			}
-			return clip(action, permissionSummaryCap)
+			return strutil.Clip(action, permissionSummaryCap)
 		}
 	}
-	if v := inputString(input, "toolSummary", "description", "Description",
+	if v := strutil.MapString(input, "toolSummary", "description", "Description",
 		"title", "Title", "url", "Url", "query", "Query", "pattern", "Action", "action"); v != "" {
-		return clip(v, permissionSummaryCap)
+		return strutil.Clip(v, permissionSummaryCap)
 	}
 	return ""
 }
@@ -200,7 +202,7 @@ func clipBody(s string, maxRunes int) (string, bool) {
 
 func permissionBody(name string, input map[string]any, isPlan bool) (string, bool) {
 	if isPlan {
-		if plan := inputString(input, "plan"); plan != "" {
+		if plan := strutil.MapString(input, "plan"); plan != "" {
 			return clipBody(plan, permissionBodyCap)
 		}
 	}
@@ -226,23 +228,23 @@ func permissionBody(name string, input map[string]any, isPlan bool) (string, boo
 	}
 	switch name {
 	case "run_workflow":
-		if s := inputString(input, "Script", "ScriptPath"); s != "" {
+		if s := strutil.MapString(input, "Script", "ScriptPath"); s != "" {
 			return clipBody(s, permissionBodyCap)
 		}
 	case "invoke_subagent":
-		if p := inputString(input, "Prompt"); p != "" {
+		if p := strutil.MapString(input, "Prompt"); p != "" {
 			return clipBody(p, permissionBodyCap)
 		}
 	case "send_message":
-		if msg := inputString(input, "Message"); msg != "" {
+		if msg := strutil.MapString(input, "Message"); msg != "" {
 			return clipBody(msg, permissionBodyCap)
 		}
 	case "schedule":
-		if p := inputString(input, "Prompt"); p != "" {
+		if p := strutil.MapString(input, "Prompt"); p != "" {
 			return clipBody(p, permissionBodyCap)
 		}
 	case "swarm":
-		if b := inputString(input, "brief"); b != "" {
+		if b := strutil.MapString(input, "brief"); b != "" {
 			return clipBody(b, permissionBodyCap)
 		}
 	}

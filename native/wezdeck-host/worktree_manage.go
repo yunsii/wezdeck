@@ -14,6 +14,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 func manageWorktree(action string, args json.RawMessage) (any, error) {
@@ -75,7 +77,7 @@ func manageWorktree(action string, args json.RawMessage) (any, error) {
 		if detail == "" {
 			detail = err.Error()
 		}
-		return nil, fmt.Errorf("cannot refresh the default branch: %s", clip(detail, 200))
+		return nil, fmt.Errorf("cannot refresh the default branch: %s", strutil.Clip(detail, 200))
 	}
 	if head, err := exec.Command("git", "-C", tree, "rev-parse", "HEAD").Output(); err != nil || strings.TrimSpace(string(head)) != request.ExpectedHead {
 		return nil, errors.New("worktree HEAD changed; refresh and review it again")
@@ -104,7 +106,7 @@ func manageWorktree(action string, args json.RawMessage) (any, error) {
 			"--require-delivered", "--no-clean-files", "--keep-temp-branches", "--fresh-agent", "-y")
 		cmd.Dir = repo
 		if out, err := cmd.CombinedOutput(); err != nil {
-			return nil, fmt.Errorf("worktree recycle failed: %s", clip(strings.TrimSpace(string(out)), 300))
+			return nil, fmt.Errorf("worktree recycle failed: %s", strutil.Clip(strings.TrimSpace(string(out)), 300))
 		}
 		return map[string]any{"v": 1, "ok": true, "outcome": "recycled"}, nil
 	default:

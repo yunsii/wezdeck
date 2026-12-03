@@ -21,6 +21,8 @@ import (
 	"regexp"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 var clientOpPattern = regexp.MustCompile(`^[0-9a-f-]{36}$`)
@@ -32,7 +34,7 @@ type writeClient struct {
 }
 
 func normalizeWriteClient(client writeClient) writeClient {
-	return writeClient{Origin: clip(printable(client.Origin), 200), Agent: clip(printable(client.Agent), 300)}
+	return writeClient{Origin: strutil.Clip(printable(client.Origin), 200), Agent: strutil.Clip(printable(client.Agent), 300)}
 }
 
 func runWrite(action string, args json.RawMessage, via, device string, logf func(event, format string, args ...any)) (any, error) {

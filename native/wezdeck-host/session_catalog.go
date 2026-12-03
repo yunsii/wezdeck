@@ -14,6 +14,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 type catalogEntry struct {
@@ -285,7 +287,7 @@ func catalogTasks(id, path, agent string, titles map[string]autoTitleEntry) ([]h
 		tasks := make([]historyTask, 0, len(recorded))
 		for _, item := range recorded {
 			if item.Title != "" {
-				tasks = append(tasks, historyTask{Text: clip(item.Title, 140), At: item.At})
+				tasks = append(tasks, historyTask{Text: strutil.Clip(item.Title, 140), At: item.At})
 			}
 		}
 		if len(tasks) > 0 {

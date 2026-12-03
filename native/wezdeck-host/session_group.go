@@ -15,6 +15,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 // Resolve the checkout from a live session. The browser never supplies a
@@ -108,12 +110,12 @@ func startGroupedSessionWithAttachments(id, agent, prompt, groupName string, att
 		tel.TotalMS = time.Since(started).Milliseconds()
 		if err != nil {
 			setJob(job.ID, func(j *newSessionJob) {
-				j.Stage, j.Error, j.finishedAt = "failed", clip(err.Error(), 300), time.Now()
+				j.Stage, j.Error, j.finishedAt = "failed", strutil.Clip(err.Error(), 300), time.Now()
 			})
 			if oid := jobOutboxID(job.ID); oid != "" {
 				_, _ = outboxUpdate(oid, func(r *sentRecord) {
 					r.Status = "failed"
-					r.Error = clip(err.Error(), 300)
+					r.Error = strutil.Clip(err.Error(), 300)
 					if tel.Pane != "" {
 						r.Pane = tel.Pane
 					}
@@ -196,7 +198,7 @@ func runGroupedSessionWithTelemetry(jobID, anchorID string, anchor attentionEntr
 		}
 		if err := saveSessionGroupName(repo, tree, groupName); err != nil {
 			hostlog.Logf("session_group_name", "job=%s outcome=failed err=%q", jobID, err)
-			return clip(err.Error(), 300)
+			return strutil.Clip(err.Error(), 300)
 		}
 		return ""
 	}, tel)
@@ -391,7 +393,7 @@ func closeAbandonedSession(id string, originalErr error) (any, error) {
 				"bash", filepath.Join(repoRoot(), "scripts/runtime/agent-session-resolve.sh"), id, entry.TmuxPane, cwd)
 			cmd.Env = append(os.Environ(), "TMUX="+entry.TmuxSocket+",0,0")
 			if out, err := cmd.CombinedOutput(); err != nil {
-				return nil, fmt.Errorf("clear abandoned session pin: %v: %s", err, clip(strings.TrimSpace(string(out)), 160))
+				return nil, fmt.Errorf("clear abandoned session pin: %v: %s", err, strutil.Clip(strings.TrimSpace(string(out)), 160))
 			}
 		}
 		closedReason = "pane_reused"
@@ -415,7 +417,7 @@ func forgetClosedAttention(entry attentionEntry) {
 			"WEZTERM_ATTENTION_LOCK_FILE="+path+".lock")
 	}
 	if out, err := cmd.CombinedOutput(); err != nil {
-		hostlog.Logf("session_delete", "id=%s outcome=archive_only attention_forget_error=%q", entry.SessionID, clip(strings.TrimSpace(string(out)), 160))
+		hostlog.Logf("session_delete", "id=%s outcome=archive_only attention_forget_error=%q", entry.SessionID, strutil.Clip(strings.TrimSpace(string(out)), 160))
 	}
 }
 

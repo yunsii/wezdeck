@@ -24,6 +24,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 // deskIdle: a phone write waits this long after the last input at the desk
@@ -524,7 +526,7 @@ func backgroundOf(e attentionEntry) []bgTask {
 	}
 	out := make([]bgTask, 0, len(e.Bg.Tasks))
 	for _, t := range e.Bg.Tasks {
-		out = append(out, bgTask{ID: t.ID, Type: t.Type, Summary: clip(t.Summary, 120)})
+		out = append(out, bgTask{ID: t.ID, Type: t.Type, Summary: strutil.Clip(t.Summary, 120)})
 	}
 	return out
 }

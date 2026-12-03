@@ -8,6 +8,8 @@ import (
 	"os"
 	"strings"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 type historyTask struct {
@@ -28,7 +30,7 @@ func historyTasks(id, path, agent string) ([]historyTask, string) {
 		tasks := make([]historyTask, 0, len(titles))
 		for _, title := range titles {
 			if text := strings.TrimSpace(title.Title); text != "" {
-				tasks = append(tasks, historyTask{Text: clip(text, 140), At: title.At})
+				tasks = append(tasks, historyTask{Text: strutil.Clip(text, 140), At: title.At})
 			}
 		}
 		if len(tasks) > 1 {
@@ -115,7 +117,7 @@ func parseHistoryUserTasks(data []byte, agent string) []historyTask {
 		if message.Role != "user" || !isSubstantivePrompt(message.Text) {
 			continue
 		}
-		text := clip(firstLine(strings.TrimSpace(message.Text)), 140)
+		text := strutil.Clip(strutil.FirstLine(strings.TrimSpace(message.Text)), 140)
 		if text == "" {
 			continue
 		}

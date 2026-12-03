@@ -23,6 +23,8 @@ import (
 	"path/filepath"
 	"strconv"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 func clearAttention(args json.RawMessage) (any, error) {
@@ -57,7 +59,7 @@ func clearAttention(args json.RawMessage) (any, error) {
 		cmd.Env = append(cmd.Env, "WEZDECK_ATTENTION_STATE_PATH="+p, "WEZTERM_ATTENTION_LOCK_FILE="+p+".lock")
 	}
 	if out, err := cmd.CombinedOutput(); err != nil {
-		return nil, fmt.Errorf("clear: %v %s", err, clip(string(out), 200))
+		return nil, fmt.Errorf("clear: %v %s", err, strutil.Clip(string(out), 200))
 	}
 	return map[string]any{"v": 1, "ok": true, "id": a.ID}, nil
 }

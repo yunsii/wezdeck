@@ -11,6 +11,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 type agyAdapter struct{}
@@ -117,7 +119,7 @@ func (agyAdapter) Title(path string) string {
 		}
 		if json.Unmarshal(scanner.Bytes(), &row) == nil && row.Type == "USER_INPUT" {
 			if text := unwrapAgyUserInput(row.Content); text != "" {
-				return clip(text, 80)
+				return strutil.Clip(text, 80)
 			}
 		}
 	}
@@ -160,18 +162,18 @@ func (t *transcript) feedAgy(raw []byte) {
 			t.mode = mode
 		}
 		if text := unwrapAgyUserInput(row.Content); text != "" {
-			t.messages = append(t.messages, chatMessage{Role: "user", Text: clip(text, 8000), TS: row.CreatedAt})
+			t.messages = append(t.messages, chatMessage{Role: "user", Text: strutil.Clip(text, 8000), TS: row.CreatedAt})
 		}
 	case "PLANNER_RESPONSE":
 		t.settleAgyPending()
 		if thought := strings.TrimSpace(row.Thinking); thought != "" {
 			t.messages = append(t.messages, chatMessage{
 				Role: "system", Kind: "thought",
-				Text: clip(firstLine(thought), 160), Body: clip(thought, 4000), TS: row.CreatedAt,
+				Text: strutil.Clip(strutil.FirstLine(thought), 160), Body: strutil.Clip(thought, 4000), TS: row.CreatedAt,
 			})
 		}
 		if text := strings.TrimSpace(row.Content); text != "" {
-			t.messages = append(t.messages, chatMessage{Role: "assistant", Text: clip(text, 8000), TS: row.CreatedAt})
+			t.messages = append(t.messages, chatMessage{Role: "assistant", Text: strutil.Clip(text, 8000), TS: row.CreatedAt})
 		}
 		var artifacts []chatMessage
 		for _, call := range row.ToolCalls {
@@ -204,7 +206,7 @@ func (t *transcript) feedAgy(raw []byte) {
 			t.agyPending = t.agyPending[1:]
 			if idx >= 0 && idx < len(t.messages) {
 				if out := cleanAgyToolResult(row.Content); out != "" {
-					t.messages[idx].Result = clipLines(clip(out, 3000), 40)
+					t.messages[idx].Result = strutil.ClipLines(strutil.Clip(out, 3000), 40)
 				}
 				t.messages[idx].Pending = false
 				t.messages[idx].rawInput = nil
@@ -231,7 +233,7 @@ func agyArtifactMessage(name string, input map[string]any, ts string) (chatMessa
 		Role: "system",
 		Kind: "artifact",
 		Text: filepath.Base(path),
-		Body: clip(inputString(meta, "Summary"), 600),
+		Body: strutil.Clip(strutil.MapString(meta, "Summary"), 600),
 		File: path,
 		TS:   ts,
 	}, true
@@ -244,8 +246,8 @@ func agyToolSummary(name string, input map[string]any) string {
 		if path == "" {
 			return ""
 		}
-		start, hasStart := inputInt(input, "StartLine", "start_line")
-		end, hasEnd := inputInt(input, "EndLine", "end_line")
+		start, hasStart := strutil.MapInt(input, "StartLine", "start_line")
+		end, hasEnd := strutil.MapInt(input, "EndLine", "end_line")
 		switch {
 		case hasStart && hasEnd:
 			path = fmt.Sprintf("%s:%d-%d", path, start, end)
@@ -254,13 +256,13 @@ func agyToolSummary(name string, input map[string]any) string {
 		case hasEnd:
 			path = fmt.Sprintf("%s:1-%d", path, end)
 		}
-		if off, ok := inputInt(input, "ByteOffset", "byte_offset"); ok && off > 0 {
+		if off, ok := strutil.MapInt(input, "ByteOffset", "byte_offset"); ok && off > 0 {
 			path = fmt.Sprintf("%s @%dB", path, off)
 		}
-		return clip(name+" "+path, 160)
+		return strutil.Clip(name+" "+path, 160)
 	case "run_command":
-		summary := firstLine(inputString(input, "toolSummary", "description"))
-		cmd := firstLine(inputString(input, "CommandLine", "command", "cmd"))
+		summary := strutil.FirstLine(strutil.MapString(input, "toolSummary", "description"))
+		cmd := strutil.FirstLine(strutil.MapString(input, "CommandLine", "command", "cmd"))
 		var target string
 		switch {
 		case summary != "" && cmd != "":
@@ -275,26 +277,26 @@ func agyToolSummary(name string, input map[string]any) string {
 		if input["BypassSandbox"] == true {
 			target = "[unsandboxed] " + target
 		}
-		return clip(name+" "+target, 160)
+		return strutil.Clip(name+" "+target, 160)
 	case "search_web":
-		q := firstLine(inputString(input, "query", "Query"))
+		q := strutil.FirstLine(strutil.MapString(input, "query", "Query"))
 		if q == "" {
 			return ""
 		}
-		if dom := inputString(input, "domain", "Domain"); dom != "" {
+		if dom := strutil.MapString(input, "domain", "Domain"); dom != "" {
 			q += " (" + dom + ")"
 		}
-		return clip(name+" "+q, 160)
+		return strutil.Clip(name+" "+q, 160)
 	case "invoke_subagent":
-		role := inputString(input, "Role")
-		kind := inputString(input, "TypeName")
+		role := strutil.MapString(input, "Role")
+		kind := strutil.MapString(input, "TypeName")
 		switch {
 		case role != "" && kind != "":
-			return clip(fmt.Sprintf("%s %s (%s)", name, role, kind), 160)
+			return strutil.Clip(fmt.Sprintf("%s %s (%s)", name, role, kind), 160)
 		case role != "":
-			return clip(name+" "+role, 160)
+			return strutil.Clip(name+" "+role, 160)
 		case kind != "":
-			return clip(name+" "+kind, 160)
+			return strutil.Clip(name+" "+kind, 160)
 		}
 	case "update_steps":
 		steps, _ := input["steps"].([]any)
@@ -304,12 +306,12 @@ func agyToolSummary(name string, input map[string]any) string {
 		done, active := 0, ""
 		for _, raw := range steps {
 			m, _ := raw.(map[string]any)
-			switch inputString(m, "status") {
+			switch strutil.MapString(m, "status") {
 			case "done":
 				done++
 			case "in_progress":
 				if active == "" {
-					active = inputString(m, "title")
+					active = strutil.MapString(m, "title")
 				}
 			}
 		}
@@ -317,24 +319,24 @@ func agyToolSummary(name string, input map[string]any) string {
 		if active != "" {
 			label += " · " + active
 		}
-		return clip(name+" "+label, 160)
+		return strutil.Clip(name+" "+label, 160)
 	case "manage_task", "manage_subagents":
-		action := inputString(input, "Action")
-		target := inputString(input, "TaskId")
+		action := strutil.MapString(input, "Action")
+		target := strutil.MapString(input, "TaskId")
 		if action != "" {
 			if target != "" {
-				return clip(name+" "+action+" "+target, 160)
+				return strutil.Clip(name+" "+action+" "+target, 160)
 			}
-			return clip(name+" "+action, 160)
+			return strutil.Clip(name+" "+action, 160)
 		}
 	case "swarm":
-		action := inputString(input, "action")
-		who := inputString(input, "name")
+		action := strutil.MapString(input, "action")
+		who := strutil.MapString(input, "name")
 		if action != "" {
 			if who != "" {
-				return clip(name+" "+action+" "+who, 160)
+				return strutil.Clip(name+" "+action+" "+who, 160)
 			}
-			return clip(name+" "+action, 160)
+			return strutil.Clip(name+" "+action, 160)
 		}
 	}
 	return ""
@@ -350,12 +352,12 @@ func agyToolBody(name string, input map[string]any) string {
 		var lines []string
 		for _, raw := range steps {
 			m, _ := raw.(map[string]any)
-			title := inputString(m, "title")
+			title := strutil.MapString(m, "title")
 			if title == "" {
 				continue
 			}
 			mark := "○"
-			switch inputString(m, "status") {
+			switch strutil.MapString(m, "status") {
 			case "done":
 				mark = "✓"
 			case "in_progress":
@@ -367,12 +369,12 @@ func agyToolBody(name string, input map[string]any) string {
 			}
 			lines = append(lines, mark+" "+title)
 		}
-		return clipLines(strings.Join(lines, "\n"), 40)
+		return strutil.ClipLines(strings.Join(lines, "\n"), 40)
 	case "invoke_subagent":
-		prompt := inputString(input, "Prompt")
+		prompt := strutil.MapString(input, "Prompt")
 		var meta []string
 		for _, k := range []string{"TypeName", "Role", "Model", "Workspace"} {
-			if v := inputString(input, k); v != "" {
+			if v := strutil.MapString(input, k); v != "" {
 				meta = append(meta, k+": "+v)
 			}
 		}
@@ -380,27 +382,27 @@ func agyToolBody(name string, input map[string]any) string {
 			return ""
 		}
 		if len(meta) > 0 && prompt != "" {
-			return clip(strings.Join(meta, " · ")+"\n\n"+prompt, 2000)
+			return strutil.Clip(strings.Join(meta, " · ")+"\n\n"+prompt, 2000)
 		}
 		if prompt != "" {
-			return clip(prompt, 2000)
+			return strutil.Clip(prompt, 2000)
 		}
 		return strings.Join(meta, " · ")
 	case "send_message":
-		if msg := inputString(input, "Message"); msg != "" {
-			return clip(msg, 2000)
+		if msg := strutil.MapString(input, "Message"); msg != "" {
+			return strutil.Clip(msg, 2000)
 		}
 	case "schedule":
-		if p := inputString(input, "Prompt"); p != "" {
-			return clip(p, 2000)
+		if p := strutil.MapString(input, "Prompt"); p != "" {
+			return strutil.Clip(p, 2000)
 		}
 	case "run_workflow":
-		if s := inputString(input, "Script", "ScriptPath"); s != "" {
-			return clipLines(clip(s, 2000), 40)
+		if s := strutil.MapString(input, "Script", "ScriptPath"); s != "" {
+			return strutil.ClipLines(strutil.Clip(s, 2000), 40)
 		}
 	case "swarm":
-		if b := inputString(input, "brief"); b != "" {
-			return clip(b, 2000)
+		if b := strutil.MapString(input, "brief"); b != "" {
+			return strutil.Clip(b, 2000)
 		}
 	}
 	return ""
@@ -424,10 +426,10 @@ func handoffDigestAgy(raw []byte, users *[]string, files map[string]struct{}, la
 		}
 	case "PLANNER_RESPONSE":
 		if row.Content != "" {
-			*lastAssist = clip(row.Content, 1200)
+			*lastAssist = strutil.Clip(row.Content, 1200)
 		}
 		for _, call := range row.ToolCalls {
-			if path := inputString(call.Args, "Path", "path", "AbsolutePath", "TargetFile", "file_path"); path != "" {
+			if path := strutil.MapString(call.Args, "Path", "path", "AbsolutePath", "TargetFile", "file_path"); path != "" {
 				files[path] = struct{}{}
 			}
 		}

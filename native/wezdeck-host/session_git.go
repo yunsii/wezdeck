@@ -15,6 +15,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 const (
@@ -106,7 +108,7 @@ func gitLog(cwd, rng string, n int) []gitCommit {
 			continue
 		}
 		at, _ := strconv.ParseInt(f[3], 10, 64)
-		body := clip(strings.TrimSpace(f[4]), gitBodyMax)
+		body := strutil.Clip(strings.TrimSpace(f[4]), gitBodyMax)
 		commits = append(commits, gitCommit{SHA: f[0], Subject: f[1], Body: body, Author: f[2], At: at * 1000})
 	}
 	return commits

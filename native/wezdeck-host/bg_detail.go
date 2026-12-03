@@ -13,6 +13,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 type bgDetail struct {
@@ -52,7 +54,7 @@ func enrichBackground(tasks []bgTask, t *transcript, sessionID string) []bgDetai
 				at := idx
 				d.Tool, d.Started, d.At = msg.Tool, msg.TS, &at
 				d.Label = strings.TrimSpace(strings.TrimPrefix(msg.Text, msg.Tool))
-				d.Command = clip(msg.Body, 600)
+				d.Command = strutil.Clip(msg.Body, 600)
 			}
 		}
 		d.Tail = bgOutputTail(sessionID, task.ID)
@@ -99,7 +101,7 @@ func bgOutputTail(sessionID, taskID string) []string {
 			line = line[i+1:]
 		}
 		if line = strings.TrimRight(line, " \t"); line != "" {
-			lines = append(lines, clip(line, 200))
+			lines = append(lines, strutil.Clip(line, 200))
 		}
 	}
 	if start > 0 && len(lines) > 0 {

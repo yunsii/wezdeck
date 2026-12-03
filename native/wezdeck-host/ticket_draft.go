@@ -20,6 +20,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 const ticketDraftTimeout = 45 * time.Second
@@ -165,7 +167,7 @@ func deriveQuickTitle(text string, attachmentCount int) string {
 		s = strings.TrimLeft(s, "#-*• ")
 		s = strings.TrimSpace(s)
 		if s != "" {
-			return clip(s, 80)
+			return strutil.Clip(s, 80)
 		}
 	}
 	if attachmentCount > 0 {
@@ -214,16 +216,16 @@ func buildSessionContextSnippet(sessionID string) string {
 	}
 	var b strings.Builder
 	if title := resolveSessionTitle(sessionID, path, agent); title != "" {
-		fmt.Fprintf(&b, "Session title: %s\n", clip(title, 80))
+		fmt.Fprintf(&b, "Session title: %s\n", strutil.Clip(title, 80))
 	}
 	if e.GitBranch != "" {
 		fmt.Fprintf(&b, "Branch: %s\n", e.GitBranch)
 	}
 	for i, u := range users {
-		fmt.Fprintf(&b, "Recent user %d: %s\n", i+1, clip(strings.ReplaceAll(u, "\n", " "), 220))
+		fmt.Fprintf(&b, "Recent user %d: %s\n", i+1, strutil.Clip(strings.ReplaceAll(u, "\n", " "), 220))
 	}
 	if lastAssistant != "" {
-		fmt.Fprintf(&b, "Latest assistant: %s\n", clip(strings.ReplaceAll(lastAssistant, "\n", " "), 300))
+		fmt.Fprintf(&b, "Latest assistant: %s\n", strutil.Clip(strings.ReplaceAll(lastAssistant, "\n", " "), 300))
 	}
 	return strings.TrimSpace(b.String())
 }
@@ -290,7 +292,7 @@ func runTicketDraftCLI(ctx context.Context, promptInput string) (output string, 
 		}
 	}
 	if err != nil {
-		return "", provider, fmt.Errorf("%w: %s", err, clip(stderr.String(), 180))
+		return "", provider, fmt.Errorf("%w: %s", err, strutil.Clip(stderr.String(), 180))
 	}
 	return stdout.String(), provider, nil
 }
@@ -323,10 +325,10 @@ func parseTicketDraftOutput(raw string, known map[string]bool, currentTo string)
 	}
 	// Sanitize single-line title and bounded text fields.
 	out.Title = strings.TrimSpace(strings.ReplaceAll(strings.ReplaceAll(out.Title, "\r", " "), "\n", " "))
-	out.Title = clip(out.Title, 120)
-	out.Summary = clip(strings.TrimSpace(out.Summary), 2000)
-	out.Observed = clip(strings.TrimSpace(out.Observed), 8000)
-	out.Assumed = clip(strings.TrimSpace(out.Assumed), 8000)
+	out.Title = strutil.Clip(out.Title, 120)
+	out.Summary = strutil.Clip(strings.TrimSpace(out.Summary), 2000)
+	out.Observed = strutil.Clip(strings.TrimSpace(out.Observed), 8000)
+	out.Assumed = strutil.Clip(strings.TrimSpace(out.Assumed), 8000)
 	out.SuggestedTo = strings.TrimSpace(out.SuggestedTo)
 	if out.SuggestedTo == currentTo || !known[out.SuggestedTo] {
 		out.SuggestedTo = ""
@@ -379,13 +381,13 @@ func draftTicket(args json.RawMessage) (any, error) {
 	elapsed := time.Since(started).Milliseconds()
 	if err != nil {
 		hostlog.Logf("ticket_draft", "to=%s provider=%s ok=false latency_ms=%d attachments=%d err=%q",
-			a.To, provider, elapsed, len(a.Attachments), clip(err.Error(), 160))
+			a.To, provider, elapsed, len(a.Attachments), strutil.Clip(err.Error(), 160))
 		return nil, fmt.Errorf("ticket.draft: %w", err)
 	}
 	parsed, err := parseTicketDraftOutput(raw, known, a.To)
 	if err != nil {
 		hostlog.Logf("ticket_draft", "to=%s provider=%s ok=false latency_ms=%d attachments=%d err=%q",
-			a.To, provider, elapsed, len(a.Attachments), clip(err.Error(), 160))
+			a.To, provider, elapsed, len(a.Attachments), strutil.Clip(err.Error(), 160))
 		return nil, fmt.Errorf("ticket.draft: %w", err)
 	}
 	parsed.Provider = provider
@@ -424,10 +426,10 @@ func enrichTicketAsync(id, to, text string, attachments []string, sessionID stri
 	}
 	if err != nil {
 		_, _ = runTicketCLI("ticket enrich", []string{
-			"enrich", "--id", id, "--status", "failed", "--provider", provider, "--error", clip(err.Error(), 240),
+			"enrich", "--id", id, "--status", "failed", "--provider", provider, "--error", strutil.Clip(err.Error(), 240),
 		})
 		hostlog.Logf("ticket_enrich", "id=%s to=%s provider=%s ok=false latency_ms=%d err=%q",
-			id, to, provider, elapsed, clip(err.Error(), 160))
+			id, to, provider, elapsed, strutil.Clip(err.Error(), 160))
 		if ticketEnrichDoneHook != nil {
 			ticketEnrichDoneHook(id, false)
 		}

@@ -12,6 +12,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 func grokSessionTitle(chatHistoryPath string) string {
@@ -189,7 +191,7 @@ func parseAskQuestions(id string, input json.RawMessage) *elicitation {
 		}
 		for _, o := range q.Options {
 			eq.Options = append(eq.Options, elicitOption{Label: o.Label, Description: o.Description,
-				Preview: clip(o.Preview, askPreviewLimit)})
+				Preview: strutil.Clip(o.Preview, askPreviewLimit)})
 			if strings.TrimSpace(o.Preview) != "" {
 				eq.HasPreview = true
 			}
@@ -343,7 +345,7 @@ func (t *transcript) feedGrok(raw []byte) {
 	switch line.Type {
 	case "user":
 		if u := userText(text()); u != "" {
-			t.messages = append(t.messages, chatMessage{Role: "user", Text: clip(u, 8000)})
+			t.messages = append(t.messages, chatMessage{Role: "user", Text: strutil.Clip(u, 8000)})
 		}
 	case "assistant":
 		if line.ModelID != "" {
@@ -351,7 +353,7 @@ func (t *transcript) feedGrok(raw []byte) {
 		}
 		t.usage.Turns++
 		if body := strings.TrimSpace(text()); body != "" {
-			t.messages = append(t.messages, chatMessage{Role: "assistant", Text: clip(body, 8000)})
+			t.messages = append(t.messages, chatMessage{Role: "assistant", Text: strutil.Clip(body, 8000)})
 		}
 		for _, c := range line.ToolCalls {
 			t.addTool(c.ID, c.Name, c.Arguments, "")

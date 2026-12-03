@@ -18,6 +18,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 type deferredMessage struct {
@@ -428,7 +430,7 @@ func setDeferredResult(id, status string, cause error) error {
 		for i := range s.Items {
 			if s.Items[i].ID == id && s.Items[i].Status == "releasing" {
 				s.Items[i].Status = status
-				s.Items[i].Error = clip(hostlog.ErrText(cause), 300)
+				s.Items[i].Error = strutil.Clip(hostlog.ErrText(cause), 300)
 				if status == "queued" {
 					retrySeconds := 5
 					if match := deferredRetryPattern.FindStringSubmatch(hostlog.ErrText(cause)); len(match) == 2 {

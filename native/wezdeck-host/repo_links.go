@@ -25,6 +25,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 const (
@@ -201,7 +203,7 @@ func runVSCodeLinks(bin, dir string) ([]repoLink, []string) {
 		if msg == "" {
 			msg = err.Error()
 		}
-		diags = append(diags, "vscode-links resolve failed: "+clip(msg, repoLinkDiagMax))
+		diags = append(diags, "vscode-links resolve failed: "+strutil.Clip(msg, repoLinkDiagMax))
 	}
 	return links, diags
 }
@@ -259,7 +261,7 @@ func parseVSCodeLinksNDJSON(data []byte) ([]repoLink, []string) {
 			} else if d.Source != "" {
 				text = fmt.Sprintf("%s: %s", d.Source, text)
 			}
-			diags = append(diags, clip(text, repoLinkDiagMax))
+			diags = append(diags, strutil.Clip(text, repoLinkDiagMax))
 		}
 	}
 	return links, diags

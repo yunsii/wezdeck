@@ -5,6 +5,8 @@ package main
 import (
 	"encoding/json"
 	"strings"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 // feedCodex: ~/.codex/sessions/…/rollout-*.jsonl lines
@@ -85,7 +87,7 @@ func (t *transcript) feedCodex(raw []byte) {
 		}
 		text := strings.Join(parts, "\n")
 		if strings.TrimSpace(text) != "" {
-			t.messages = append(t.messages, chatMessage{Role: p.Role, Text: clip(text, 8000), TS: line.Timestamp})
+			t.messages = append(t.messages, chatMessage{Role: p.Role, Text: strutil.Clip(text, 8000), TS: line.Timestamp})
 		}
 		if p.Role == "user" {
 			t.markStepStart(line.Timestamp)

@@ -20,6 +20,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 func guardSession(id string) (attentionEntry, error) {
@@ -152,7 +154,7 @@ func sendToSessionWithMeta(args json.RawMessage, via, device, clientOp string) (
 		if sentID != "" {
 			_, _ = outboxUpdate(sentID, func(r *sentRecord) {
 				r.Status = "failed"
-				r.Error = clip(err.Error(), 300)
+				r.Error = strutil.Clip(err.Error(), 300)
 			})
 			hostlog.Logf("outbox_record", "id=%s op_id=%s session=%s kind=message chars=%d attachments=%d status=failed deduped=false",
 				sentID, clientOp, a.ID, len([]rune(rawText)), len(rawAttachments))
@@ -488,7 +490,7 @@ func runTicketCLI(label string, args []string) (any, error) {
 		if json.Unmarshal([]byte(last), &failed) == nil && failed.Error != "" {
 			last = failed.Error
 		}
-		return nil, fmt.Errorf("%s: %s", label, clip(last, 300))
+		return nil, fmt.Errorf("%s: %s", label, strutil.Clip(last, 300))
 	}
 	var result any
 	if json.Unmarshal([]byte(last), &result) != nil {

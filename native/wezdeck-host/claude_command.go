@@ -17,6 +17,8 @@ import (
 	"encoding/json"
 	"regexp"
 	"strings"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 var (
@@ -50,15 +52,15 @@ func (t *transcript) feedCommand(kind, subtype string, top, message json.RawMess
 				line += " " + args
 			}
 		}
-		t.messages = append(t.messages, chatMessage{Role: "system", Kind: "slash", Text: clip(line, 300), TS: ts})
+		t.messages = append(t.messages, chatMessage{Role: "system", Kind: "slash", Text: strutil.Clip(line, 300), TS: ts})
 		return true
 	}
 	if m := commandOutput.FindStringSubmatch(trimmed); m != nil && strings.HasPrefix(trimmed, "<") {
 		out := strings.TrimSpace(ansiEscape.ReplaceAllString(m[1], ""))
 		if n := len(t.messages); n > 0 && t.messages[n-1].Role == "system" && t.messages[n-1].Kind == "slash" && t.messages[n-1].Body == "" {
-			t.messages[n-1].Body = clipLines(clip(out, 3000), 40)
+			t.messages[n-1].Body = strutil.ClipLines(strutil.Clip(out, 3000), 40)
 		} else if out != "" {
-			t.messages = append(t.messages, chatMessage{Role: "system", Kind: "slash", Body: clipLines(clip(out, 3000), 40), TS: ts})
+			t.messages = append(t.messages, chatMessage{Role: "system", Kind: "slash", Body: strutil.ClipLines(strutil.Clip(out, 3000), 40), TS: ts})
 		}
 		return true
 	}

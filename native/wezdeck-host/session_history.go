@@ -12,6 +12,8 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 const historyMax = 30
@@ -122,7 +124,7 @@ func firstClaudePrompt(path string) string {
 		}
 		text = strings.TrimSpace(unwrapPasted(text))
 		if text != "" && !strings.HasPrefix(text, "<") {
-			return clip(text, 160)
+			return strutil.Clip(text, 160)
 		}
 	}
 	return ""

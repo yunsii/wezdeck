@@ -34,6 +34,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 type skillInfo struct {
@@ -179,7 +181,7 @@ func parseClaudeSkillListing(content string, names []string) []skillInfo {
 			end = marks[i+1].at
 		}
 		if m.body < end {
-			desc[m.name] = clip(strings.TrimSpace(content[m.body:end]), skillDescMax)
+			desc[m.name] = strutil.Clip(strings.TrimSpace(content[m.body:end]), skillDescMax)
 		}
 	}
 	out := make([]skillInfo, 0, len(names))
@@ -241,7 +243,7 @@ func (t *transcript) feedCodexSkills(text string) bool {
 		if root, rest, ok := strings.Cut(file, "/"); ok && roots[root] != "" {
 			file = filepath.Join(roots[root], rest)
 		}
-		list = append(list, skillInfo{Name: m[1], Description: clip(m[2], skillDescMax), Path: file})
+		list = append(list, skillInfo{Name: m[1], Description: strutil.Clip(m[2], skillDescMax), Path: file})
 	}
 	if len(list) > 0 {
 		t.skills = list
@@ -310,7 +312,7 @@ func parseGrokInspect(out []byte) ([]skillInfo, error) {
 	}
 	list := make([]skillInfo, 0, len(d.Skills))
 	for _, s := range d.Skills {
-		list = append(list, skillInfo{Name: s.Name, Description: clip(s.Description, skillDescMax), Path: s.Source.Path})
+		list = append(list, skillInfo{Name: s.Name, Description: strutil.Clip(s.Description, skillDescMax), Path: s.Source.Path})
 	}
 	return list, nil
 }
@@ -352,7 +354,7 @@ func (agyAdapter) Skills(_, cwd string) ([]skillInfo, error) {
 				continue
 			}
 			seen[name] = true
-			list = append(list, skillInfo{Name: name, Description: clip(desc, skillDescMax), Path: skillPath})
+			list = append(list, skillInfo{Name: name, Description: strutil.Clip(desc, skillDescMax), Path: skillPath})
 		}
 	}
 	sort.Slice(list, func(i, j int) bool { return list[i].Name < list[j].Name })

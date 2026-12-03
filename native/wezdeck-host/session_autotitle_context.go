@@ -11,6 +11,8 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 var trivialAckWords = map[string]bool{
@@ -98,7 +100,7 @@ func stripSessionReferences(s string) string {
 }
 
 func titleLine(s string, n int) string {
-	return clip(strings.Join(strings.Fields(s), " "), n)
+	return strutil.Clip(strings.Join(strings.Fields(s), " "), n)
 }
 
 func buildAutoTitleContext(e attentionEntry, path, agent, currentTitle string, history []autoTitleHistoryItem) autoTitleContext {
@@ -149,7 +151,7 @@ func buildAutoTitleContext(e attentionEntry, path, agent, currentTitle string, h
 
 	var b strings.Builder
 	if currentTitle != "" {
-		fmt.Fprintf(&b, "Current title: %s\n", clip(currentTitle, 80))
+		fmt.Fprintf(&b, "Current title: %s\n", strutil.Clip(currentTitle, 80))
 	} else {
 		b.WriteString("Current title: (none)\n")
 	}
@@ -198,10 +200,10 @@ func buildAutoTitleContext(e attentionEntry, path, agent, currentTitle string, h
 	h := sha256.New()
 	fmt.Fprintf(h, "u=%d\n", substantive)
 	for _, u := range recentUsers {
-		h.Write([]byte(clip(u, 220)))
+		h.Write([]byte(strutil.Clip(u, 220)))
 		h.Write([]byte{'\n'})
 	}
-	h.Write([]byte(clip(lastAssistant, 300)))
+	h.Write([]byte(strutil.Clip(lastAssistant, 300)))
 	digest := hex.EncodeToString(h.Sum(nil))[:16]
 
 	return autoTitleContext{

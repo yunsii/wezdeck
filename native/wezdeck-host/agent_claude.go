@@ -14,6 +14,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 // lastClaudeAITitle: the session's display title. A /rename (`custom-title`,
@@ -215,7 +217,7 @@ func (t *transcript) feedLine(raw []byte) {
 	if line.Type == "assistant" {
 		if errText := claudeAPIErrorText(line.IsAPIErrorMessage, line.Message.Model, claudeMessageText(line.Message.Content)); errText != "" {
 			t.messages = append(t.messages, chatMessage{
-				Role: "system", Kind: "error", Text: clip(errText, 4000), TS: line.Timestamp,
+				Role: "system", Kind: "error", Text: strutil.Clip(errText, 4000), TS: line.Timestamp,
 			})
 			return
 		}
@@ -249,7 +251,7 @@ func (t *transcript) feedLine(raw []byte) {
 		if a.Origin.Kind == "peer" {
 			if idx, ok := t.agents[a.Origin.From]; ok {
 				if report := handbackReport(a.Origin.Body); report != "" {
-					t.messages[idx].Result = clipLines(clip(report, 3000), 40)
+					t.messages[idx].Result = strutil.ClipLines(strutil.Clip(report, 3000), 40)
 					t.messages[idx].Pending = false
 				}
 			}
@@ -257,7 +259,7 @@ func (t *transcript) feedLine(raw []byte) {
 		}
 		human := a.Origin.Kind == "human" || (a.Origin.Kind == "" && !strings.HasPrefix(prompt, "<"))
 		if human && prompt != "" {
-			t.messages = append(t.messages, chatMessage{Role: "user", Text: clip(prompt, 8000), TS: line.Timestamp})
+			t.messages = append(t.messages, chatMessage{Role: "user", Text: strutil.Clip(prompt, 8000), TS: line.Timestamp})
 		}
 		return
 	}
@@ -319,7 +321,7 @@ func (t *transcript) feedLine(raw []byte) {
 			return
 		}
 		if text = unwrapPasted(text); line.Type == "user" && text != "" && !strings.HasPrefix(text, "<") {
-			t.messages = append(t.messages, chatMessage{Role: "user", Text: clip(text, 8000), TS: line.Timestamp})
+			t.messages = append(t.messages, chatMessage{Role: "user", Text: strutil.Clip(text, 8000), TS: line.Timestamp})
 		}
 		return
 	}
@@ -354,7 +356,7 @@ func (t *transcript) feedLine(raw []byte) {
 					continue
 				}
 			}
-			t.messages = append(t.messages, chatMessage{Role: line.Type, Text: clip(text, 8000), TS: line.Timestamp})
+			t.messages = append(t.messages, chatMessage{Role: line.Type, Text: strutil.Clip(text, 8000), TS: line.Timestamp})
 			if line.Type == "user" {
 				userAt = len(t.messages) - 1
 			}
@@ -403,7 +405,7 @@ func (t *transcript) feedLine(raw []byte) {
 				}
 				t.agents[id] = idx
 			}
-			t.messages[idx].Result = clipLines(clip(out, 3000), 40)
+			t.messages[idx].Result = strutil.ClipLines(strutil.Clip(out, 3000), 40)
 			t.messages[idx].Pending = false
 			t.messages[idx].rawInput = nil
 			t.trackTask(idx, out)
@@ -562,7 +564,7 @@ func (t *transcript) taskNotification(prompt, ts string) {
 	eventText := strings.TrimSpace(html.UnescapeString(firstGroup(taskEventTag, prompt)))
 	if summary != "" || eventText != "" {
 		t.messages = append(t.messages, chatMessage{Role: "system", Kind: "task",
-			Text: clip(summary, 300), Body: clipLines(clip(eventText, 3000), 20), TS: ts})
+			Text: strutil.Clip(summary, 300), Body: strutil.ClipLines(strutil.Clip(eventText, 3000), 20), TS: ts})
 	}
 	t.attachTaskNote(prompt)
 }
@@ -580,7 +582,7 @@ func (t *transcript) attachTaskNote(prompt string) {
 		if len(lines) > monitorEventsKept {
 			lines = lines[len(lines)-monitorEventsKept:]
 		}
-		msg.Result = clip(strings.Join(lines, "\n"), 3000) + "\n"
+		msg.Result = strutil.Clip(strings.Join(lines, "\n"), 3000) + "\n"
 		return
 	}
 	if status := firstGroup(taskStatusTag, prompt); status != "" {

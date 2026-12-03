@@ -20,6 +20,8 @@ import (
 	"syscall"
 	"time"
 	"unicode"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 type deviceRecord struct {
@@ -53,10 +55,10 @@ func (i *deviceInfo) clean() *deviceInfo {
 		return nil
 	}
 	return &deviceInfo{
-		Browser: clip(printable(i.Browser), 40), OS: clip(printable(i.OS), 40),
-		Model: clip(printable(i.Model), 40), Mobile: i.Mobile, Standalone: i.Standalone,
-		Language: clip(printable(i.Language), 20), Screen: clip(printable(i.Screen), 20),
-		UA: clip(printable(i.UA), 300),
+		Browser: strutil.Clip(printable(i.Browser), 40), OS: strutil.Clip(printable(i.OS), 40),
+		Model: strutil.Clip(printable(i.Model), 40), Mobile: i.Mobile, Standalone: i.Standalone,
+		Language: strutil.Clip(printable(i.Language), 20), Screen: strutil.Clip(printable(i.Screen), 20),
+		UA: strutil.Clip(printable(i.UA), 300),
 	}
 }
 
@@ -346,7 +348,7 @@ func registerDeviceOutcome(args json.RawMessage) (registerOutcome, error) {
 	if len(s.Pending) >= 5 {
 		s.Pending = s.Pending[1:]
 	}
-	s.Pending = append(s.Pending, deviceRecord{ID: id, Name: clip(printable(a.Name), 40), PublicKey: a.PublicKey,
+	s.Pending = append(s.Pending, deviceRecord{ID: id, Name: strutil.Clip(printable(a.Name), 40), PublicKey: a.PublicKey,
 		At: now.Format(time.RFC3339), Info: info, SeenAt: now.Format(time.RFC3339)})
 	if err := saveDevices(s); err != nil {
 		return registerOutcome{DeviceID: id, DeniedReason: "save_failed"}, err

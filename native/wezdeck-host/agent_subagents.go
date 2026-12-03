@@ -21,6 +21,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 type subagent struct {
@@ -109,7 +111,7 @@ func scanSubagentTranscript(path string, size int64) subagentScan {
 				if summary == "" {
 					summary = b.Name
 				}
-				out.lastTool = clip(summary, 120)
+				out.lastTool = strutil.Clip(summary, 120)
 			}
 		}
 	}
@@ -163,7 +165,7 @@ func subagentsOf(path string) []subagent {
 			continue
 		}
 		out = append(out, subagent{
-			ID: id, Name: meta.Name, Description: clip(meta.Description, 120), Type: meta.AgentType,
+			ID: id, Name: meta.Name, Description: strutil.Clip(meta.Description, 120), Type: meta.AgentType,
 			Background: meta.RequestShape == "background", State: state,
 			Tools: scan.tools, LastTool: scan.lastTool, StartedAt: scan.started,
 			ActiveAt: active.UnixMilli(),

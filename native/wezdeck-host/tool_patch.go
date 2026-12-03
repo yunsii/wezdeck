@@ -42,7 +42,7 @@ func patchBody(hunks []patchHunk) string {
 			if l == "" || !strings.ContainsRune("+- \\", rune(l[0])) {
 				l = " " + l
 			}
-			// not clip(): it trims, and the leading space marks context
+			// not strutil.Clip: it trims, and the leading space marks context
 			if r := []rune(l); len(r) > 400 {
 				l = string(r[:400]) + "…"
 			}

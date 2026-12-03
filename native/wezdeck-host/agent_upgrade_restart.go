@@ -17,6 +17,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 const (
@@ -115,10 +117,10 @@ func upgradeOneIdleSession(now time.Time, list func() ([]sessionCard, error), re
 	if err != nil {
 		upgrader.Lock()
 		upgrader.failedAt = now
-		upgrader.failed[c.ID] = clip(err.Error(), 200)
+		upgrader.failed[c.ID] = strutil.Clip(err.Error(), 200)
 		upgrader.Unlock()
 		hostlog.Logf("agent_upgrade", "outcome=restart_failed session=%s family=%s running=%s installed=%s ms=%d err=%q",
-			c.ID, c.Agent, c.Upgrade.Running, c.Upgrade.Installed, ms, clip(err.Error(), 200))
+			c.ID, c.Agent, c.Upgrade.Running, c.Upgrade.Installed, ms, strutil.Clip(err.Error(), 200))
 		return
 	}
 	if c.Upgrade.Reason == "otel" {

@@ -21,6 +21,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 const worktreeDescriptionTTL = 30 * time.Second
@@ -136,7 +138,7 @@ func describeWorktree(args json.RawMessage) (any, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	if out, err := exec.CommandContext(ctx, cmdPath, cmdArgs...).CombinedOutput(); err != nil {
-		return nil, fmt.Errorf("worktree.describe: %s", clip(strings.TrimSpace(string(out)), 300))
+		return nil, fmt.Errorf("worktree.describe: %s", strutil.Clip(strings.TrimSpace(string(out)), 300))
 	}
 	worktreeDescMu.Lock()
 	delete(worktreeDescCache, root) // the next sessions poll reads it fresh

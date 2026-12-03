@@ -28,6 +28,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 const (
@@ -153,7 +155,7 @@ func handoffJobStatus(args json.RawMessage) (any, error) {
 
 func runSessionHandoff(id string, e attentionEntry, transcript, fromAgent, toAgent, note, mode string) {
 	fail := func(err error) {
-		setHandoffJob(id, func(j *handoffJob) { j.Stage, j.Error = "failed", clip(err.Error(), 300) })
+		setHandoffJob(id, func(j *handoffJob) { j.Stage, j.Error = "failed", strutil.Clip(err.Error(), 300) })
 		hostlog.Logf("session_handoff", "job=%s mode=%s ok=false err=%q", id, mode, err)
 	}
 	brief := ""
@@ -194,7 +196,7 @@ func runSessionHandoff(id string, e attentionEntry, transcript, fromAgent, toAge
 		} else if msg == "" && err != nil {
 			msg = err.Error()
 		}
-		fail(fmt.Errorf("handoff respawn failed: %s", clip(msg, 200)))
+		fail(fmt.Errorf("handoff respawn failed: %s", strutil.Clip(msg, 200)))
 		return
 	}
 	newID := result["session_id"]
@@ -395,7 +397,7 @@ func handoffTranscriptDigest(path, agent string) (users []string, files []string
 		start = len(userBuf) - 6
 	}
 	for _, u := range userBuf[start:] {
-		users = append(users, clip(compactHandoffText(u), 280))
+		users = append(users, strutil.Clip(compactHandoffText(u), 280))
 	}
 	for f := range fileSet {
 		files = append(files, f)
@@ -403,7 +405,7 @@ func handoffTranscriptDigest(path, agent string) (users []string, files []string
 			break
 		}
 	}
-	lastAssist = clip(compactHandoffText(lastAssist), 600)
+	lastAssist = strutil.Clip(compactHandoffText(lastAssist), 600)
 	return users, files, lastAssist
 }
 
@@ -444,7 +446,7 @@ func handoffDigestClaude(line []byte, users *[]string, files map[string]struct{}
 		case "tool_use":
 			for _, k := range []string{"file_path", "path", "target_file", "notebook_path"} {
 				if v, ok := p.Input[k].(string); ok && v != "" {
-					files[clip(v, 160)] = struct{}{}
+					files[strutil.Clip(v, 160)] = struct{}{}
 				}
 			}
 		}

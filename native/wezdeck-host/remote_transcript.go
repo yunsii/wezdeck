@@ -13,6 +13,8 @@ import (
 	"os"
 	"strings"
 	"sync"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 type chatMessage struct {
@@ -53,22 +55,13 @@ func lineCount(s string) int {
 	return strings.Count(strings.TrimRight(s, "\n"), "\n") + 1
 }
 
-func inputString(m map[string]any, keys ...string) string {
-	for _, k := range keys {
-		if v, ok := m[k].(string); ok && v != "" {
-			return v
-		}
-	}
-	return ""
-}
-
 func toolFile(input map[string]any) string {
-	return inputString(input, "file_path", "target_file", "path", "filename", "Path", "AbsolutePath", "TargetFile", "FilePath")
+	return strutil.MapString(input, "file_path", "target_file", "path", "filename", "Path", "AbsolutePath", "TargetFile", "FilePath")
 }
 
 func editPairs(input map[string]any) [][2]string {
-	o := inputString(input, "old_string", "old_str", "Target", "TargetContent")
-	n := inputString(input, "new_string", "new_str", "Replacement", "ReplacementContent")
+	o := strutil.MapString(input, "old_string", "old_str", "Target", "TargetContent")
+	n := strutil.MapString(input, "new_string", "new_str", "Replacement", "ReplacementContent")
 	if o != "" || n != "" {
 		return [][2]string{{o, n}}
 	}
@@ -76,13 +69,13 @@ func editPairs(input map[string]any) [][2]string {
 	edits, _ := input["edits"].([]any)
 	for _, e := range edits {
 		m, _ := e.(map[string]any)
-		out = append(out, [2]string{inputString(m, "old_string", "old_str"), inputString(m, "new_string", "new_str")})
+		out = append(out, [2]string{strutil.MapString(m, "old_string", "old_str"), strutil.MapString(m, "new_string", "new_str")})
 	}
 	chunks, _ := input["ReplacementChunks"].([]any)
 	for _, c := range chunks {
 		m, _ := c.(map[string]any)
 		if m != nil {
-			out = append(out, [2]string{inputString(m, "TargetContent"), inputString(m, "ReplacementContent")})
+			out = append(out, [2]string{strutil.MapString(m, "TargetContent"), strutil.MapString(m, "ReplacementContent")})
 		}
 	}
 	return out
@@ -90,7 +83,7 @@ func editPairs(input map[string]any) [][2]string {
 
 // writes: a whole-file write (Claude Write, Grok write/create_file, Agy write_file…).
 func writeContent(name string, input map[string]any) (string, bool) {
-	content := inputString(input, "content", "contents", "file_text", "Content", "CodeContent")
+	content := strutil.MapString(input, "content", "contents", "file_text", "Content", "CodeContent")
 	lower := strings.ToLower(name)
 	if content == "" || toolFile(input) == "" || !(strings.Contains(lower, "write") || strings.Contains(lower, "create")) {
 		return "", false
@@ -116,22 +109,6 @@ func toolStats(name string, input map[string]any) (file string, added, removed i
 	return file, 0, 0
 }
 
-func clip(s string, n int) string {
-	s = strings.TrimSpace(s)
-	if len([]rune(s)) <= n {
-		return s
-	}
-	return string([]rune(s)[:n]) + "…"
-}
-
-func clipLines(s string, lines int) string {
-	parts := strings.Split(s, "\n")
-	if len(parts) <= lines {
-		return s
-	}
-	return strings.Join(parts[:lines], "\n") + fmt.Sprintf("\n… (+%d lines)", len(parts)-lines)
-}
-
 // toolBody: the part of a tool call a reviewer wants to see on a phone.
 func toolBody(name string, input map[string]any) string {
 	diff := func(oldText, newText string) string {
@@ -149,21 +126,21 @@ func toolBody(name string, input map[string]any) string {
 		for _, p := range pairs {
 			parts = append(parts, diff(p[0], p[1]))
 		}
-		return clipLines(strings.Join(parts, "\n…\n"), 120)
+		return strutil.ClipLines(strings.Join(parts, "\n…\n"), 120)
 	}
 	if askTools[name] {
 		return askToolBody(input)
 	}
 	// the plan Claude asks to leave plan mode with (permission.go)
 	if name == "ExitPlanMode" {
-		if plan := inputString(input, "plan"); plan != "" {
-			return clip(plan, 20000)
+		if plan := strutil.MapString(input, "plan"); plan != "" {
+			return strutil.Clip(plan, 20000)
 		}
 	}
 	if content, ok := writeContent(name, input); ok {
-		return clipLines(content, 40)
+		return strutil.ClipLines(content, 40)
 	}
-	if cmd := inputString(input, "command", "cmd", "CommandLine"); cmd != "" {
+	if cmd := strutil.MapString(input, "command", "cmd", "CommandLine"); cmd != "" {
 		var flags []string
 		if input["BypassSandbox"] == true {
 			flags = append(flags, "bypass-sandbox")
@@ -172,9 +149,9 @@ func toolBody(name string, input map[string]any) string {
 			flags = append(flags, "daemon")
 		}
 		if len(flags) > 0 {
-			return clip("# ["+strings.Join(flags, ", ")+"]\n"+cmd, 2000)
+			return strutil.Clip("# ["+strings.Join(flags, ", ")+"]\n"+cmd, 2000)
 		}
-		return clip(cmd, 2000)
+		return strutil.Clip(cmd, 2000)
 	}
 	if list, ok := input["command"].([]any); ok { // codex shell: ["bash","-lc","…"]
 		var words []string
@@ -183,32 +160,12 @@ func toolBody(name string, input map[string]any) string {
 				words = append(words, v)
 			}
 		}
-		return clip(strings.Join(words, " "), 2000)
+		return strutil.Clip(strings.Join(words, " "), 2000)
 	}
 	if body := agyToolBody(name, input); body != "" {
 		return body
 	}
 	return ""
-}
-
-func inputInt(m map[string]any, keys ...string) (int, bool) {
-	for _, k := range keys {
-		switch v := m[k].(type) {
-		case float64:
-			return int(v), true
-		case int:
-			return v, true
-		}
-	}
-	return 0, false
-}
-
-func firstLine(s string) string {
-	s = strings.TrimSpace(s)
-	if i := strings.IndexByte(s, '\n'); i >= 0 {
-		return strings.TrimSpace(s[:i])
-	}
-	return s
 }
 
 // askTools: the agents' question tools (Claude AskUserQuestion, Grok
@@ -224,7 +181,7 @@ func askFirstQuestion(input map[string]any) string {
 		return ""
 	}
 	m, _ := qs[0].(map[string]any)
-	return firstLine(inputString(m, "question"))
+	return strutil.FirstLine(strutil.MapString(m, "question"))
 }
 
 // askToolBody: every question with its options, each option's description
@@ -246,8 +203,8 @@ func askToolBody(input map[string]any) string {
 		if qi > 0 {
 			lines = append(lines, "")
 		}
-		q := inputString(m, "question")
-		if h := inputString(m, "header"); h != "" {
+		q := strutil.MapString(m, "question")
+		if h := strutil.MapString(m, "header"); h != "" {
 			q = "[" + h + "] " + q
 		}
 		if q != "" {
@@ -261,32 +218,32 @@ func askToolBody(input map[string]any) string {
 					lines = append(lines, fmt.Sprintf("  %d. %s", i+1, v))
 				}
 			case map[string]any:
-				lines = append(lines, fmt.Sprintf("  %d. %s", i+1, inputString(v, "label")))
-				if d := inputString(v, "description"); d != "" {
+				lines = append(lines, fmt.Sprintf("  %d. %s", i+1, strutil.MapString(v, "label")))
+				if d := strutil.MapString(v, "description"); d != "" {
 					indent(d, "     ")
 				}
-				if p := strings.TrimSpace(inputString(v, "preview")); p != "" {
-					indent(clip(p, askPreviewLimit), "     │ ")
+				if p := strings.TrimSpace(strutil.MapString(v, "preview")); p != "" {
+					indent(strutil.Clip(p, askPreviewLimit), "     │ ")
 				}
 			}
 		}
 	}
-	return clipLines(strings.Join(lines, "\n"), 160)
+	return strutil.ClipLines(strings.Join(lines, "\n"), 160)
 }
 
 func toolSummary(name string, input map[string]any) string {
 	if askTools[name] {
 		if q := askFirstQuestion(input); q != "" {
-			return clip(name+" "+q, 160)
+			return strutil.Clip(name+" "+q, 160)
 		}
 	}
 	if s := agyToolSummary(name, input); s != "" {
 		return s
 	}
-	if v := inputString(input, "file_path", "target_file", "path", "Path", "AbsolutePath", "TargetFile", "FilePath",
+	if v := strutil.MapString(input, "file_path", "target_file", "path", "Path", "AbsolutePath", "TargetFile", "FilePath",
 		"description", "Description", "toolSummary", "command", "cmd", "CommandLine",
 		"pattern", "query", "Query", "url", "Url", "prompt", "Prompt", "Role", "Message", "Action"); v != "" {
-		return clip(name+" "+firstLine(v), 160)
+		return strutil.Clip(name+" "+strutil.FirstLine(v), 160)
 	}
 	return name
 }
@@ -334,7 +291,7 @@ func (t *transcript) attachCompactSummary(summary string) {
 	for i := len(t.messages) - 1; i >= 0; i-- {
 		if t.messages[i].Kind == "compact" {
 			if t.messages[i].Body == "" {
-				t.messages[i].Body = clip(summary, 6000)
+				t.messages[i].Body = strutil.Clip(summary, 6000)
 			}
 			return
 		}
@@ -420,7 +377,7 @@ func (t *transcript) addTool(id, name, argsJSON, ts string) {
 
 func (t *transcript) setResult(id, out string) {
 	if idx, ok := t.tools[id]; ok {
-		t.messages[idx].Result = clipLines(clip(out, 3000), 40)
+		t.messages[idx].Result = strutil.ClipLines(strutil.Clip(out, 3000), 40)
 		t.messages[idx].Pending = false
 		t.messages[idx].rawInput = nil
 		delete(t.tools, id)

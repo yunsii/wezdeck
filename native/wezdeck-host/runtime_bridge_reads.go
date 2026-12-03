@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 func sessionAttentionSnapshot() (any, error) {
@@ -52,7 +54,7 @@ func runtimeLogTail() (any, error) {
 			copy(lines, lines[1:])
 			lines = lines[:499]
 		}
-		lines = append(lines, clip(scanner.Text(), 8192))
+		lines = append(lines, strutil.Clip(scanner.Text(), 8192))
 	}
 	return lines, scanner.Err()
 }

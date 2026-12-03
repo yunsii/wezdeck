@@ -27,6 +27,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 var (
@@ -368,7 +370,7 @@ func parseCodexRunStream(data []byte) []chatMessage {
 				t.messages = append(t.messages, chatMessage{
 					Role: "system",
 					Kind: "thought",
-					Text: clip(item.Text, 4000),
+					Text: strutil.Clip(item.Text, 4000),
 				})
 			}
 		case "command_execution":
@@ -378,8 +380,8 @@ func parseCodexRunStream(data []byte) []chatMessage {
 					Role:    "tool",
 					Tool:    "shell",
 					Kind:    toolKindCommand,
-					Text:    clip("shell "+firstLine(item.Command), 160),
-					Body:    clip(item.Command, 2000),
+					Text:    strutil.Clip("shell "+strutil.FirstLine(item.Command), 160),
+					Body:    strutil.Clip(item.Command, 2000),
 					Pending: !completed,
 				})
 				idx = len(t.messages) - 1
@@ -396,7 +398,7 @@ func parseCodexRunStream(data []byte) []chatMessage {
 						out = "exit non-zero"
 					}
 				}
-				t.messages[idx].Result = clipLines(clip(out, 3000), 40)
+				t.messages[idx].Result = strutil.ClipLines(strutil.Clip(out, 3000), 40)
 				t.messages[idx].Pending = false
 			}
 		case "file_change":
@@ -411,8 +413,8 @@ func parseCodexRunStream(data []byte) []chatMessage {
 					Tool: "apply_patch",
 					Kind: toolKindEdit,
 					File: file,
-					Text: clip("Edit "+file, 160),
-					Body: clipLines(strings.Join(lines, "\n"), 40),
+					Text: strutil.Clip("Edit "+file, 160),
+					Body: strutil.ClipLines(strings.Join(lines, "\n"), 40),
 				})
 			}
 		case "mcp_tool_call":
@@ -426,7 +428,7 @@ func parseCodexRunStream(data []byte) []chatMessage {
 					Role:    "tool",
 					Tool:    name,
 					Kind:    toolKindOther,
-					Text:    clip(name, 160),
+					Text:    strutil.Clip(name, 160),
 					Pending: !completed,
 				})
 				idx = len(t.messages) - 1
@@ -446,7 +448,7 @@ func parseCodexRunStream(data []byte) []chatMessage {
 					Role: "tool",
 					Tool: "web_search",
 					Kind: toolKindWeb,
-					Text: clip("web_search "+item.Query, 160),
+					Text: strutil.Clip("web_search "+item.Query, 160),
 				})
 			}
 		case "error":
@@ -456,7 +458,7 @@ func parseCodexRunStream(data []byte) []chatMessage {
 				t.messages = append(t.messages, chatMessage{
 					Role: "system",
 					Kind: "error",
-					Text: clip(msg, 500),
+					Text: strutil.Clip(msg, 500),
 				})
 			}
 		}

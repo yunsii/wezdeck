@@ -11,6 +11,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 type catalogOpenJob struct {
@@ -79,7 +81,7 @@ func startCatalogOpen(args json.RawMessage) (any, error) {
 		pane, err := openCatalogEntry(entry)
 		setCatalogOpenJob(job.Job, func(j *catalogOpenJob) {
 			if err != nil {
-				j.Stage, j.Error = "failed", clip(err.Error(), 300)
+				j.Stage, j.Error = "failed", strutil.Clip(err.Error(), 300)
 			} else {
 				j.Stage, j.SessionID, j.Pane = "done", entry.ID, pane
 			}

@@ -30,6 +30,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 const (
@@ -386,7 +388,7 @@ func lockSessionTitle(sessionID, agent, title string) {
 		return
 	}
 	_ = saveAutoTitleEntry(sessionID, autoTitleEntry{
-		Title:     clip(title, autoTitleMaxRunes),
+		Title:     strutil.Clip(title, autoTitleMaxRunes),
 		Agent:     agent,
 		UpdatedAt: time.Now().UnixMilli(),
 		Locked:    true,
@@ -596,7 +598,7 @@ func runAutoTitleCLI(ctx context.Context, promptInput string) (output string, pr
 		}
 	}
 	if err != nil {
-		return "", provider, fmt.Errorf("%w: %s", err, clip(stderr.String(), 180))
+		return "", provider, fmt.Errorf("%w: %s", err, strutil.Clip(stderr.String(), 180))
 	}
 	return stdout.String(), provider, nil
 }

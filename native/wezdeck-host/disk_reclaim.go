@@ -15,6 +15,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 type diskReclaimState struct {
@@ -224,7 +226,7 @@ func diskReclaimProgressFrame(state diskReclaimState) relayFrame {
 		"vhdx_reduced_bytes": state.VhdxReducedBytes, "compact_elapsed_seconds": state.CompactElapsedSeconds,
 		"after_vhdx_bytes": state.AfterVhdxBytes, "after_free_bytes": state.AfterFreeBytes,
 		"failed_stage": state.FailedStage,
-		"error":        strings.TrimSpace(clip(state.Error, 160)), "history": state.History}
+		"error":        strings.TrimSpace(strutil.Clip(state.Error, 160)), "history": state.History}
 	body, _ := json.Marshal(view)
 	return relayFrame{T: "disk.reclaim.progress", Data: body}
 }

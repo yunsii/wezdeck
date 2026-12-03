@@ -24,6 +24,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 func restartSession(args json.RawMessage) (any, error) {
@@ -91,7 +93,7 @@ func restartSession(args json.RawMessage) (any, error) {
 		} else if msg == "" && err != nil {
 			msg = err.Error()
 		}
-		return nil, fmt.Errorf("restart failed: %s", clip(msg, 200))
+		return nil, fmt.Errorf("restart failed: %s", strutil.Clip(msg, 200))
 	}
 	reply := map[string]any{"v": 1, "ok": true, "id": a.ID, "fresh": a.Fresh}
 	if id := result["session_id"]; id != "" {

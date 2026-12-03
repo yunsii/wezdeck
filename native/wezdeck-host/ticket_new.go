@@ -26,6 +26,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 )
 
 type ticketTarget struct {
@@ -235,7 +237,7 @@ func createTicket(args json.RawMessage) (any, error) {
 	if a.Run {
 		if err := startTicketRun(id); err != nil {
 			out["run"] = "failed"
-			out["run_error"] = clip(err.Error(), 300)
+			out["run_error"] = strutil.Clip(err.Error(), 300)
 		} else {
 			out["run"] = "started"
 		}
