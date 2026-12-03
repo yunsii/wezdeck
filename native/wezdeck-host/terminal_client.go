@@ -11,6 +11,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 var terminalPluginID = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
@@ -19,7 +21,7 @@ var terminalPluginID = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
 // The Windows Runtime validates the HTTP origin; this command accepts only
 // status or one plugin id and never receives an executable path from Web.
 func runTerminalClient(action string, payload json.RawMessage) (any, error) {
-	root := repoRoot()
+	root := wezrepo.Root()
 	if root == "" {
 		return nil, errors.New("repo root is empty")
 	}

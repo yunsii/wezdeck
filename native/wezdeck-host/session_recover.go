@@ -11,6 +11,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 func canRecoverCodex(e attentionEntry, p tmuxPaneSnap) bool {
@@ -44,7 +46,7 @@ func recoverCodexSession(id string) (any, error) {
 		return nil, errors.New("someone just used this terminal; try again in a moment")
 	}
 
-	runtime := filepath.Join(repoRoot(), "scripts", "runtime")
+	runtime := filepath.Join(wezrepo.Root(), "scripts", "runtime")
 	condition := fmt.Sprintf("#{&&:#{==:#{pane_pid},%d},#{&&:#{==:#{pane_current_command},%s},#{==:#{@wezterm_agent_session_id},%s}}}", pane.pid, pane.cmd, id)
 	command := fmt.Sprintf("respawn-pane -k -t %s -e %s -e WEZDECK_FORCE_FRESH_SESSION=0 bash %s bash %s codex",
 		pane.id, strconv.Quote("WEZDECK_RESUME_SESSION_ID="+id),

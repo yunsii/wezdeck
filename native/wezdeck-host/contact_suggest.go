@@ -13,6 +13,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 type contactSuggestion struct {
@@ -61,7 +63,7 @@ func contactDeviceAllowed(device string) bool {
 }
 
 func contactPluginPaths() (string, string, string) {
-	repo := repoRoot()
+	repo := wezrepo.Root()
 	registry := os.Getenv("WEZDECK_PLUGIN_REGISTRY")
 	if registry == "" && repo != "" {
 		registry = filepath.Join(repo, "wezterm-x", "plugins", "registry.generated.json")

@@ -14,6 +14,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 // switchConversation starts the target before replacing an idle source pane,
@@ -72,7 +74,7 @@ func switchConversation(args json.RawMessage) (any, error) {
 		return switchCodexInSourcePane(source, request.Target, cwd, profile)
 	}
 	started := time.Now()
-	launcher := filepath.Join(repoRoot(), "scripts", "runtime", "agent-launcher.sh")
+	launcher := filepath.Join(wezrepo.Root(), "scripts", "runtime", "agent-launcher.sh")
 	if testLauncher := os.Getenv("WEZDECK_SESSION_SWITCH_LAUNCHER"); testLauncher != "" {
 		launcher = testLauncher
 	}
@@ -130,7 +132,7 @@ func switchConversation(args json.RawMessage) (any, error) {
 }
 
 func closeSwitchedSourcePane(source attentionEntry, cwd, profile string) error {
-	resolve := filepath.Join(repoRoot(), "scripts", "runtime", "agent-session-resolve.sh")
+	resolve := filepath.Join(wezrepo.Root(), "scripts", "runtime", "agent-session-resolve.sh")
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "bash", "-c", `
@@ -149,7 +151,7 @@ func closeSwitchedSourcePane(source attentionEntry, cwd, profile string) error {
 }
 
 func archiveSwitchedSource(source attentionEntry, target string) error {
-	stateScript := filepath.Join(repoRoot(), "scripts", "runtime", "attention-state-lib.sh")
+	stateScript := filepath.Join(wezrepo.Root(), "scripts", "runtime", "attention-state-lib.sh")
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "bash", "-c", `
@@ -204,7 +206,7 @@ func waitSwitchedAgentReady(socket, pane, profile string) (agentReadyInfo, error
 
 func switchCodexInSourcePane(source attentionEntry, target, cwd, profile string) (any, error) {
 	started := time.Now()
-	launcher := filepath.Join(repoRoot(), "scripts", "runtime", "agent-launcher.sh")
+	launcher := filepath.Join(wezrepo.Root(), "scripts", "runtime", "agent-launcher.sh")
 	if testLauncher := os.Getenv("WEZDECK_SESSION_SWITCH_LAUNCHER"); testLauncher != "" {
 		launcher = testLauncher
 	}
@@ -238,7 +240,7 @@ func switchCodexInSourcePane(source attentionEntry, target, cwd, profile string)
 }
 
 func restoreBlankCodexPane(source attentionEntry, target, cwd, profile, launcher string) error {
-	resolve := filepath.Join(repoRoot(), "scripts", "runtime", "agent-session-resolve.sh")
+	resolve := filepath.Join(wezrepo.Root(), "scripts", "runtime", "agent-session-resolve.sh")
 	cmd := exec.Command("bash", "-c", `source "$1"; agent_session_unpin_pane "$2" "$3"`, "switch-rollback", resolve, source.TmuxPane, cwd)
 	cmd.Env = append(os.Environ(), "TMUX="+source.TmuxSocket+",0,0")
 	_ = cmd.Run()
@@ -246,7 +248,7 @@ func restoreBlankCodexPane(source attentionEntry, target, cwd, profile, launcher
 		"-e", "WEZDECK_FORCE_FRESH_SESSION=1", "bash", launcher, profile).Run(); err != nil {
 		return err
 	}
-	stateScript := filepath.Join(repoRoot(), "scripts", "runtime", "attention-state-lib.sh")
+	stateScript := filepath.Join(wezrepo.Root(), "scripts", "runtime", "attention-state-lib.sh")
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	state := exec.CommandContext(ctx, "bash", "-c", `
@@ -263,7 +265,7 @@ func restoreBlankCodexPane(source attentionEntry, target, cwd, profile, launcher
 }
 
 func markInPlaceConversationReplaced(source attentionEntry, target string) error {
-	stateScript := filepath.Join(repoRoot(), "scripts", "runtime", "attention-state-lib.sh")
+	stateScript := filepath.Join(wezrepo.Root(), "scripts", "runtime", "attention-state-lib.sh")
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "bash", "-c", `source "$1"; attention_mark_cleared "$2" "$3" "$4" "$5" "$6"`,
@@ -288,7 +290,7 @@ func recordSwitchedConversation(target string, source attentionEntry, pane, prof
 	if len(parts) != 2 {
 		return errors.New("session.switch: cannot identify resumed pane")
 	}
-	stateScript := filepath.Join(repoRoot(), "scripts", "runtime", "attention-state-lib.sh")
+	stateScript := filepath.Join(wezrepo.Root(), "scripts", "runtime", "attention-state-lib.sh")
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "bash", "-c", `

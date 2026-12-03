@@ -28,6 +28,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 type ticketTarget struct {
@@ -257,7 +259,7 @@ func createTicket(args json.RawMessage) (any, error) {
 // startTicketRun starts `ticket run --phase auto` in its own transient user
 // unit, so it outlives relay restarts; journalctl --user -u wezdeck-ticket-<id>.
 func startTicketRun(id string) error {
-	ticket := filepath.Join(repoRoot(), "skills", "agent-collab", "ticket")
+	ticket := filepath.Join(wezrepo.Root(), "skills", "agent-collab", "ticket")
 	var cmd *exec.Cmd
 	if fake := os.Getenv("WEZDECK_TICKET_RUN_CMD"); fake != "" {
 		cmd = exec.Command(fake, id)

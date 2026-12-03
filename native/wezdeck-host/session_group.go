@@ -19,6 +19,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 // Resolve the checkout from a live session. The browser never supplies a
@@ -168,7 +170,7 @@ func runGroupedSessionWithTelemetry(jobID, anchorID string, anchor attentionEntr
 	if err != nil {
 		return fmt.Errorf("resolve the source tmux session: %w", err)
 	}
-	launcher := filepath.Join(repoRoot(), "scripts", "runtime", "agent-launcher.sh")
+	launcher := filepath.Join(wezrepo.Root(), "scripts", "runtime", "agent-launcher.sh")
 	launchEnv := []string{"-e", "WEZDECK_FORCE_FRESH_SESSION=1", "-e", "WEZDECK_WEB_AGENT_PANE=1"}
 	if debugUnavailable {
 		launchEnv = append(launchEnv, "-e", "WEZDECK_DEBUG_UNAVAILABLE_AGENT=1")
@@ -392,7 +394,7 @@ func closeAbandonedSession(id string, originalErr error) (any, error) {
 		}
 		if pinned == id {
 			cmd := exec.Command("bash", "-c", `source "$1"; agent_session_forget_typed_id "$2" "$3" "$4"`,
-				"bash", filepath.Join(repoRoot(), "scripts/runtime/agent-session-resolve.sh"), id, entry.TmuxPane, cwd)
+				"bash", filepath.Join(wezrepo.Root(), "scripts/runtime/agent-session-resolve.sh"), id, entry.TmuxPane, cwd)
 			cmd.Env = append(os.Environ(), "TMUX="+entry.TmuxSocket+",0,0")
 			if out, err := cmd.CombinedOutput(); err != nil {
 				return nil, fmt.Errorf("clear abandoned session pin: %v: %s", err, strutil.Clip(strings.TrimSpace(string(out)), 160))
@@ -411,7 +413,7 @@ func closeAbandonedSession(id string, originalErr error) (any, error) {
 }
 
 func forgetClosedAttention(entry attentionEntry) {
-	cmd := exec.Command("bash", filepath.Join(repoRoot(), "scripts/runtime/attention-jump.sh"),
+	cmd := exec.Command("bash", filepath.Join(wezrepo.Root(), "scripts/runtime/attention-jump.sh"),
 		"--forget", entry.SessionID, "--only-if-ts", strconv.FormatInt(entry.TS, 10))
 	cmd.Env = os.Environ()
 	if path := os.Getenv("WEZDECK_ATTENTION_FILE"); path != "" {
@@ -675,7 +677,7 @@ func reclaimSessionWorktree(repo, tree string, force bool) string {
 	if worktreeProcessInUse(tree) {
 		return "in_use"
 	}
-	reclaim := filepath.Join(repoRoot(), "scripts", "runtime", "worktree", "worktree-task")
+	reclaim := filepath.Join(wezrepo.Root(), "scripts", "runtime", "worktree", "worktree-task")
 	args := []string{reclaim, "reclaim", "--worktree-root", tree, "--provider-mode", "off", "--keep-branch"}
 	if force {
 		args = append(args, "--force")

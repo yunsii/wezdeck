@@ -8,6 +8,8 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 // a private tmux server with one pane whose process looks like Claude
@@ -151,7 +153,7 @@ func TestSessionRestartScriptFreshMarksClearedTo(t *testing.T) {
 	called := filepath.Join(dir, "fresh-called")
 	fresh := filepath.Join(dir, "fresh-stub")
 	_ = os.WriteFile(fresh, []byte("#!/usr/bin/env bash\necho \"$*\" >"+called+"\n"), 0o755)
-	cmd := exec.Command("bash", filepath.Join(repoRoot(), "scripts", "runtime", "session-restart.sh"),
+	cmd := exec.Command("bash", filepath.Join(wezrepo.Root(), "scripts", "runtime", "session-restart.sh"),
 		"--pane", pane, "--agent", "claude", "--fresh")
 	cmd.Env = append(os.Environ(), "TMUX="+socket+",0,0", "AGENT_CTRL_N_FRESH_SH="+fresh,
 		"WEZDECK_ATTENTION_STATE_PATH="+attention, "WEZTERM_ATTENTION_LOCK_FILE="+attention+".lock")
@@ -208,7 +210,7 @@ func TestSessionRestartScriptCodexNamesPendingSession(t *testing.T) {
 	dir, socket, pane, attention := restartFixture(t)
 	fresh := filepath.Join(dir, "fresh-stub")
 	_ = os.WriteFile(fresh, []byte("#!/usr/bin/env bash\n"), 0o755)
-	cmd := exec.Command("bash", filepath.Join(repoRoot(), "scripts", "runtime", "session-restart.sh"),
+	cmd := exec.Command("bash", filepath.Join(wezrepo.Root(), "scripts", "runtime", "session-restart.sh"),
 		"--pane", pane, "--agent", "codex", "--fresh")
 	cmd.Env = append(os.Environ(), "TMUX="+socket+",0,0", "AGENT_CTRL_N_FRESH_SH="+fresh,
 		"WEZDECK_ATTENTION_STATE_PATH="+attention, "WEZTERM_ATTENTION_LOCK_FILE="+attention+".lock")
@@ -245,7 +247,7 @@ func TestAgentResumeFreshUsesHandedID(t *testing.T) {
 	_ = os.WriteFile(bin, []byte("#!/usr/bin/env bash\necho \"$*\" >"+argv+"\n"), 0o755)
 	noop := filepath.Join(dir, "noop")
 	_ = os.WriteFile(noop, []byte("#!/usr/bin/env bash\n"), 0o755)
-	cmd := exec.Command("bash", filepath.Join(repoRoot(), "scripts", "runtime", "agent-resume.sh"),
+	cmd := exec.Command("bash", filepath.Join(wezrepo.Root(), "scripts", "runtime", "agent-resume.sh"),
 		"claude", noop, bin, "base", "--permission-mode", "auto")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "TMUX="+socket+",0,0", "TMUX_PANE="+pane, "WEZDECK_FORCE_FRESH_SESSION=1")
@@ -261,7 +263,7 @@ func TestAgentResumeFreshUsesHandedID(t *testing.T) {
 	}
 	// no id handed over: a plain fresh start
 	_ = os.Remove(argv)
-	cmd2 := exec.Command("bash", filepath.Join(repoRoot(), "scripts", "runtime", "agent-resume.sh"), "claude", noop, bin, "base")
+	cmd2 := exec.Command("bash", filepath.Join(wezrepo.Root(), "scripts", "runtime", "agent-resume.sh"), "claude", noop, bin, "base")
 	cmd2.Dir = dir
 	cmd2.Env = cmd.Env
 	_ = cmd2.Run()

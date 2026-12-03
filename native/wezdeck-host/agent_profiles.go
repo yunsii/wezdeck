@@ -19,6 +19,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 type agentProfile struct {
@@ -99,10 +101,10 @@ func machineAgentProfile() string {
 	if value := strings.TrimSpace(os.Getenv("MANAGED_AGENT_PROFILE")); value != "" {
 		return strings.TrimSuffix(strings.TrimSuffix(value, "-resume"), "_resume")
 	}
-	path := filepath.Join(repoRoot(), "wezterm-x", "local", "shared.env")
+	path := filepath.Join(wezrepo.Root(), "wezterm-x", "local", "shared.env")
 	value := readEnvAssignment(path, "MANAGED_AGENT_PROFILE")
 	if value == "" {
-		value = readEnvAssignment(filepath.Join(repoRoot(), "config", "worktree-task.env"), "WT_PROVIDER_AGENT_PROFILE")
+		value = readEnvAssignment(filepath.Join(wezrepo.Root(), "config", "worktree-task.env"), "WT_PROVIDER_AGENT_PROFILE")
 	}
 	value = strings.TrimSuffix(strings.TrimSuffix(value, "-resume"), "_resume")
 	if value == "" {
@@ -131,7 +133,7 @@ func listAgentProfilesRPC(args json.RawMessage) (any, error) {
 }
 
 func listAgentProfiles() (any, error) {
-	path := filepath.Join(repoRoot(), "config", "worktree-task.env")
+	path := filepath.Join(wezrepo.Root(), "config", "worktree-task.env")
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, err
@@ -366,7 +368,7 @@ func registeredAgentProfile(id string) bool {
 	if !agentProfileIDPattern.MatchString(id) {
 		return false
 	}
-	path := filepath.Join(repoRoot(), "config", "worktree-task.env")
+	path := filepath.Join(wezrepo.Root(), "config", "worktree-task.env")
 	return readEnvAssignment(path, "WT_PROVIDER_AGENT_PROFILE_"+strings.ToUpper(id)+"_RESUME_COMMAND") != ""
 }
 

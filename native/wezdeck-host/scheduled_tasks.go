@@ -19,6 +19,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 type scheduledTimer struct {
@@ -99,7 +101,7 @@ func scheduleCronSource() string {
 	if path := os.Getenv("WEZDECK_SCHEDULE_CRON_SOURCE"); path != "" {
 		return path
 	}
-	return filepath.Join(repoRoot(), "wezterm-x", "local", "crontab")
+	return filepath.Join(wezrepo.Root(), "wezterm-x", "local", "crontab")
 }
 
 func scheduleTimestamp(microseconds int64) string {

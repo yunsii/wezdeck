@@ -27,6 +27,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 const (
@@ -171,7 +173,7 @@ func resolveVSCodeLinksBin() string {
 		}
 		return ""
 	}
-	if root := repoRoot(); root != "" {
+	if root := wezrepo.Root(); root != "" {
 		managed := filepath.Join(root, "native", "vscode-links", "bin", "vscode-links")
 		if isExecutableFile(managed) {
 			return managed

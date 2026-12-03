@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 type hostVolume struct {
@@ -88,7 +90,7 @@ func loadGuardThresholds() (float64, float64) {
 			} `json:"config"`
 		} `json:"badge"`
 	}
-	if raw, err := os.ReadFile(filepath.Join(repoRoot(), "wezterm-x", "plugins", "load-guard", "plugin.json")); err == nil && json.Unmarshal(raw, &plugin) == nil {
+	if raw, err := os.ReadFile(filepath.Join(wezrepo.Root(), "wezterm-x", "plugins", "load-guard", "plugin.json")); err == nil && json.Unmarshal(raw, &plugin) == nil {
 		if plugin.Badge.Config.Warn > 0 && plugin.Badge.Config.Crit > plugin.Badge.Config.Warn {
 			warn, crit = plugin.Badge.Config.Warn, plugin.Badge.Config.Crit
 		}
@@ -99,7 +101,7 @@ func loadGuardThresholds() (float64, float64) {
 			Crit float64 `json:"crit_loadavg_1"`
 		} `json:"config"`
 	}
-	if raw, err := os.ReadFile(filepath.Join(repoRoot(), "wezterm-x", "local", "plugins.json")); err == nil && json.Unmarshal(raw, &local) == nil {
+	if raw, err := os.ReadFile(filepath.Join(wezrepo.Root(), "wezterm-x", "local", "plugins.json")); err == nil && json.Unmarshal(raw, &local) == nil {
 		if value, ok := local.Config["load-guard"]; ok {
 			candidateWarn, candidateCrit := warn, crit
 			if value.Warn > 0 {

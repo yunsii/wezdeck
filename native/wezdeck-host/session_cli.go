@@ -15,6 +15,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 type sessionRelayRecord struct {
@@ -156,7 +158,7 @@ func sessionCLIStartRelay(entry catalogEntry) (sessionRelayRecord, error) {
 	if anchored {
 		socket = anchor.TmuxSocket
 	}
-	launcher := filepath.Join(repoRoot(), "scripts", "runtime", "agent-launcher.sh")
+	launcher := filepath.Join(wezrepo.Root(), "scripts", "runtime", "agent-launcher.sh")
 	if testLauncher := os.Getenv("WEZDECK_SESSION_RELAY_LAUNCHER"); testLauncher != "" {
 		launcher = testLauncher
 	}
@@ -213,7 +215,7 @@ func sessionCLIRestoreSnapshot() error {
 	} else if err != nil {
 		return err
 	}
-	script := filepath.Join(repoRoot(), "scripts", "runtime", "tmux-session-persist.sh")
+	script := filepath.Join(wezrepo.Root(), "scripts", "runtime", "tmux-session-persist.sh")
 	if _, err := os.Stat(script); err != nil {
 		return err
 	}
@@ -395,7 +397,7 @@ func runSessionCLI(args []string) error {
 func sessionCLIOpenTerminal(socket, pane string) (string, error) {
 	script := os.Getenv("WEZDECK_SESSION_TERMINAL")
 	if script == "" {
-		script = filepath.Join(repoRoot(), "scripts", "runtime", "cli", "wezdeck-terminal")
+		script = filepath.Join(wezrepo.Root(), "scripts", "runtime", "cli", "wezdeck-terminal")
 	}
 	argv := []string{"--describe-launch", pane}
 	if socket != "" {

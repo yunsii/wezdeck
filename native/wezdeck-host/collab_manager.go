@@ -28,6 +28,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 type managerSessionMeta struct {
@@ -230,7 +232,7 @@ func collabManagerChat(args json.RawMessage) (any, error) {
 }
 
 func runManagerCLI(subcmd string, extraArgs ...string) (map[string]any, error) {
-	root := repoRoot()
+	root := wezrepo.Root()
 	if root == "" {
 		return nil, errors.New("repo root is empty")
 	}

@@ -32,6 +32,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 const (
@@ -567,7 +569,7 @@ func parseAutoTitleOutput(raw string) (string, autoTitleAction, bool) {
 var runAutoTitleFunc = runAutoTitleCLI
 
 func runAutoTitleCLI(ctx context.Context, promptInput string) (output string, provider string, err error) {
-	script := filepath.Join(repoRoot(), "scripts", "runtime", "session-autotitle.sh")
+	script := filepath.Join(wezrepo.Root(), "scripts", "runtime", "session-autotitle.sh")
 	if _, statErr := os.Stat(script); statErr != nil {
 		return "", "", fmt.Errorf("autotitle script missing: %w", statErr)
 	}

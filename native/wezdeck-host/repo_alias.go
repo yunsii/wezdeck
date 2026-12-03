@@ -9,6 +9,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 const defaultRepoAliases = "wezterm-config=wezdeck"
@@ -17,7 +19,7 @@ func repoAliasSpec() string {
 	if v, ok := os.LookupEnv("WEZDECK_REPO_ALIASES"); ok {
 		return v
 	}
-	if root := repoRoot(); root != "" {
+	if root := wezrepo.Root(); root != "" {
 		if b, err := os.ReadFile(filepath.Join(root, "wezterm-x", "local", "shared.env")); err == nil {
 			for _, line := range strings.Split(string(b), "\n") {
 				line = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), "export "))

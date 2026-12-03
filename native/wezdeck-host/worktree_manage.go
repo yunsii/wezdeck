@@ -16,6 +16,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 func manageWorktree(action string, args json.RawMessage) (any, error) {
@@ -98,7 +100,7 @@ func manageWorktree(action string, args json.RawMessage) (any, error) {
 	case "worktree.recycle":
 		cmdPath := os.Getenv("WEZDECK_WORKTREE_TASK_CMD")
 		if cmdPath == "" {
-			cmdPath = filepath.Join(repoRoot(), "scripts", "runtime", "worktree", "worktree-task")
+			cmdPath = filepath.Join(wezrepo.Root(), "scripts", "runtime", "worktree", "worktree-task")
 		}
 		runCtx, stop := context.WithTimeout(context.Background(), 75*time.Second)
 		defer stop()

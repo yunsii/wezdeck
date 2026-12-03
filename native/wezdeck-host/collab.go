@@ -12,6 +12,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 // collabFlags is the allowlist of `ticket api <action>` commands the bridge
@@ -77,7 +79,7 @@ func runCollab(action string, payload json.RawMessage) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	root := repoRoot()
+	root := wezrepo.Root()
 	if root == "" {
 		return nil, errors.New("repo root is empty")
 	}

@@ -15,6 +15,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 type catalogOpenJob struct {
@@ -151,7 +153,7 @@ func openCatalogEntry(entry catalogEntry) (string, error) {
 	if historyTargetOpen(entry.ID, entry.Cwd, entry.Profile, live) {
 		return live[entry.ID].TmuxPane, nil
 	}
-	launcher := filepath.Join(repoRoot(), "scripts", "runtime", "agent-launcher.sh")
+	launcher := filepath.Join(wezrepo.Root(), "scripts", "runtime", "agent-launcher.sh")
 	if testLauncher := os.Getenv("WEZDECK_SESSION_SWITCH_LAUNCHER"); testLauncher != "" {
 		launcher = testLauncher
 	}

@@ -36,6 +36,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 type skillInfo struct {
@@ -417,7 +419,7 @@ func parseSkillFrontmatter(path, fallbackName string) (name, desc string, ok boo
 // repository exports to every agent).
 func platformSkills() map[string]bool {
 	set := map[string]bool{}
-	root := repoRoot()
+	root := wezrepo.Root()
 	if root == "" {
 		return set
 	}

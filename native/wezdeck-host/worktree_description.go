@@ -23,6 +23,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 const worktreeDescriptionTTL = 30 * time.Second
@@ -127,7 +129,7 @@ func describeWorktree(args json.RawMessage) (any, error) {
 	}
 	cmdPath := os.Getenv("WEZDECK_WORKTREE_TASK_CMD") // the test stack's stand-in
 	if cmdPath == "" {
-		cmdPath = filepath.Join(repoRoot(), "scripts", "runtime", "worktree", "worktree-task")
+		cmdPath = filepath.Join(wezrepo.Root(), "scripts", "runtime", "worktree", "worktree-task")
 	}
 	cmdArgs := []string{"describe", "--cwd", wt}
 	if a.Text == "" {

@@ -24,6 +24,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 func guardSession(id string) (attentionEntry, error) {
@@ -216,8 +218,8 @@ func markPendingNewConversation(e attentionEntry) string {
 	if e.TmuxPane == "" {
 		return ""
 	}
-	resolveScript := filepath.Join(repoRoot(), "scripts", "runtime", "agent-session-resolve.sh")
-	stateScript := filepath.Join(repoRoot(), "scripts", "runtime", "attention-state-lib.sh")
+	resolveScript := filepath.Join(wezrepo.Root(), "scripts", "runtime", "agent-session-resolve.sh")
+	stateScript := filepath.Join(wezrepo.Root(), "scripts", "runtime", "attention-state-lib.sh")
 	if _, err := os.Stat(stateScript); err != nil {
 		return ""
 	}
@@ -255,7 +257,7 @@ func markPendingNewConversation(e attentionEntry) string {
 }
 
 func selectCodexCurrentWorktree(e attentionEntry) error {
-	script := filepath.Join(repoRoot(), "scripts", "runtime", "codex-new-current-checkout.sh")
+	script := filepath.Join(wezrepo.Root(), "scripts", "runtime", "codex-new-current-checkout.sh")
 	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "bash", script, e.TmuxPane, e.TmuxSocket)
@@ -474,7 +476,7 @@ func closeTicket(args json.RawMessage) (any, error) {
 
 // runTicketCLI runs skills/agent-collab/ticket and returns its last JSON line.
 func runTicketCLI(label string, args []string) (any, error) {
-	argv := append([]string{filepath.Join(repoRoot(), "skills", "agent-collab", "ticket")}, args...)
+	argv := append([]string{filepath.Join(wezrepo.Root(), "skills", "agent-collab", "ticket")}, args...)
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...)

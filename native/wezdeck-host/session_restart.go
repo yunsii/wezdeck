@@ -26,6 +26,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 func restartSession(args json.RawMessage) (any, error) {
@@ -54,7 +56,7 @@ func restartSession(args json.RawMessage) (any, error) {
 	agent := sessionAgentFamily(e)
 	cmdPath := os.Getenv("WEZDECK_SESSION_RESTART_CMD")
 	if cmdPath == "" {
-		cmdPath = filepath.Join(repoRoot(), "scripts", "runtime", "session-restart.sh")
+		cmdPath = filepath.Join(wezrepo.Root(), "scripts", "runtime", "session-restart.sh")
 	}
 	argv := []string{cmdPath, "--pane", e.TmuxPane}
 	if agent != "" {

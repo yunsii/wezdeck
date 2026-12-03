@@ -30,6 +30,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 const (
@@ -165,7 +167,7 @@ func runSessionHandoff(id string, e attentionEntry, transcript, fromAgent, toAge
 	}
 	cmdPath := os.Getenv("WEZDECK_SESSION_HANDOFF_CMD")
 	if cmdPath == "" {
-		cmdPath = filepath.Join(repoRoot(), "scripts", "runtime", "session-handoff.sh")
+		cmdPath = filepath.Join(wezrepo.Root(), "scripts", "runtime", "session-handoff.sh")
 	}
 	argv := []string{cmdPath, "--pane", e.TmuxPane, "--to", toAgent, "--from", fromAgent}
 	if mode == "switch" {
@@ -280,7 +282,7 @@ func handoffSessionFromAttention(e attentionEntry, fromID string) string {
 }
 
 func markHandoffCleared(e attentionEntry, newID string) {
-	script := filepath.Join(repoRoot(), "scripts", "runtime", "attention-state-lib.sh")
+	script := filepath.Join(wezrepo.Root(), "scripts", "runtime", "attention-state-lib.sh")
 	if _, err := os.Stat(script); err != nil {
 		return
 	}

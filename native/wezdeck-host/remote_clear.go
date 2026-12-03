@@ -25,6 +25,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 func clearAttention(args json.RawMessage) (any, error) {
@@ -50,7 +52,7 @@ func clearAttention(args json.RawMessage) (any, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "bash",
-		filepath.Join(repoRoot(), "scripts", "runtime", "attention-jump.sh"),
+		filepath.Join(wezrepo.Root(), "scripts", "runtime", "attention-jump.sh"),
 		"--forget", a.ID, "--only-if-ts", strconv.FormatInt(e.TS, 10))
 	cmd.Env = os.Environ()
 	// a relay pointed at another attention file (the test stack) clears there,

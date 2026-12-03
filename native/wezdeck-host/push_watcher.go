@@ -25,6 +25,8 @@ import (
 	"github.com/coder/websocket"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 const (
@@ -115,7 +117,7 @@ func (r *relay) runPushWatcher(ctx context.Context) {
 func pruneAttentionState(ctx context.Context) {
 	probeCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-	script := filepath.Join(repoRoot(), "scripts", "runtime", "attention-jump.sh")
+	script := filepath.Join(wezrepo.Root(), "scripts", "runtime", "attention-jump.sh")
 	if output, err := exec.CommandContext(probeCtx, "bash", script, "--prune").CombinedOutput(); err != nil {
 		hostlog.Logf("attention_prune", "outcome=failed err=%q output=%q", err, strings.TrimSpace(string(output)))
 	}

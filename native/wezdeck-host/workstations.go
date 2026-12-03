@@ -27,6 +27,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 type workstationSlot struct {
@@ -242,7 +244,7 @@ func busyWorktrees() map[string]string {
 func gitIdle(path string, fetch ...bool) (state, reason string) {
 	cmdPath := os.Getenv("WEZDECK_WORKTREE_TASK_CMD")
 	if cmdPath == "" {
-		cmdPath = filepath.Join(repoRoot(), "scripts", "runtime", "worktree", "worktree-task")
+		cmdPath = filepath.Join(wezrepo.Root(), "scripts", "runtime", "worktree", "worktree-task")
 	}
 	timeout := 5 * time.Second
 	args := []string{"idle", "--cwd", path}

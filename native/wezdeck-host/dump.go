@@ -8,37 +8,12 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
-func repoRoot() string {
-	if value := os.Getenv("WEZDECK_REPO"); value != "" {
-		return value
-	}
-	if value := os.Getenv("WEZTERM_CONFIG_REPO"); value != "" {
-		return value
-	}
-	home, err := os.UserHomeDir()
-	if err != nil {
-		home = ""
-	}
-	candidates := []string{}
-	if home != "" {
-		candidates = append(candidates, filepath.Join(home, ".wezterm-x", "repo-root.txt"))
-	}
-	if win := os.Getenv("WEZDECK_WINDOWS_HOME"); win != "" {
-		candidates = append(candidates, filepath.Join(win, ".wezterm-x", "repo-root.txt"))
-	}
-	for _, path := range candidates {
-		body, err := os.ReadFile(path)
-		if err == nil && strings.TrimSpace(string(body)) != "" {
-			return strings.TrimSpace(string(body))
-		}
-	}
-	return ""
-}
-
 func catalogEnv() []string {
-	root := repoRoot()
+	root := wezrepo.Root()
 	runtime := filepath.Join(os.Getenv("HOME"), ".wezterm-x")
 	if root == "" {
 		return nil
@@ -56,7 +31,7 @@ func catalogEnv() []string {
 }
 
 func runDump(script string, args []string, extra []string) (any, error) {
-	root := repoRoot()
+	root := wezrepo.Root()
 	if root == "" {
 		return nil, errors.New("repo root is empty")
 	}

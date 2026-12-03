@@ -22,6 +22,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 const ticketDraftTimeout = 45 * time.Second
@@ -265,7 +267,7 @@ func buildTicketDraftPrompt(to string, targets []ticketTarget, text string, atta
 var runTicketDraftFunc = runTicketDraftCLI
 
 func runTicketDraftCLI(ctx context.Context, promptInput string) (output string, provider string, err error) {
-	script := filepath.Join(repoRoot(), "scripts", "runtime", "ticket-draft.sh")
+	script := filepath.Join(wezrepo.Root(), "scripts", "runtime", "ticket-draft.sh")
 	if _, statErr := os.Stat(script); statErr != nil {
 		return "", "", fmt.Errorf("ticket-draft script missing: %w", statErr)
 	}

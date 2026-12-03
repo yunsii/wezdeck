@@ -42,6 +42,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 type repoChoice struct {
@@ -684,7 +686,7 @@ func runNewSession(id, mode, repo, name, description, prompt, agent, reuse strin
 	}
 	cmdPath := os.Getenv("WEZDECK_SESSION_NEW_CMD")
 	if cmdPath == "" {
-		cmdPath = filepath.Join(repoRoot(), "scripts", "runtime", "worktree", "open-task-window")
+		cmdPath = filepath.Join(wezrepo.Root(), "scripts", "runtime", "worktree", "open-task-window")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	defer cancel()
@@ -692,7 +694,7 @@ func runNewSession(id, mode, repo, name, description, prompt, agent, reuse strin
 	if reuse != "" {
 		reusePath := os.Getenv("WEZDECK_SESSION_REUSE_CMD") // the test stack's stand-in
 		if reusePath == "" {
-			reusePath = filepath.Join(repoRoot(), "scripts", "runtime", "worktree", "reuse-workstation")
+			reusePath = filepath.Join(wezrepo.Root(), "scripts", "runtime", "worktree", "reuse-workstation")
 		}
 		cmd = exec.CommandContext(ctx, reusePath, newSessionReuseArgs(reuse, agent)...)
 	} else {

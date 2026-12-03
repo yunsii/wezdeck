@@ -17,6 +17,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 )
 
 type diskReclaimState struct {
@@ -181,7 +183,7 @@ func startDiskReclaim(args json.RawMessage, via, device string) (any, error) {
 	}
 	cmdPath := os.Getenv("WEZDECK_DISK_RECLAIM_CMD")
 	if cmdPath == "" {
-		cmdPath = filepath.Join(repoRoot(), "scripts", "dev", "wsl-reclaim-restart.sh")
+		cmdPath = filepath.Join(wezrepo.Root(), "scripts", "dev", "wsl-reclaim-restart.sh")
 	}
 	if _, err := os.Stat(cmdPath); err != nil {
 		state.Phase, state.Error = "failed", err.Error()
