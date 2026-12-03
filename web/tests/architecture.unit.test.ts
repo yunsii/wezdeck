@@ -136,10 +136,10 @@ describe('architecture page: capabilities match the source', () => {
       ?.items.find((i) => i.name.startsWith('/api/v1/collab/'))
     for (const command of commands)
       expect(described?.what.en, command).toContain(command)
-    const wslCollab = repo(`${WSL}/collab.go`)
+    const wslCollab = repo(`${WSL}/internal/collab/collab.go`)
     const wslKeys = wslCollab.slice(
-      wslCollab.indexOf('var collabFlags ='),
-      wslCollab.indexOf('\n}', wslCollab.indexOf('var collabFlags =')),
+      wslCollab.indexOf('var Flags ='),
+      wslCollab.indexOf('\n}', wslCollab.indexOf('var Flags =')),
     )
     expect(parseKeys(keys)).toEqual(parseKeys(wslKeys))
 
