@@ -49,9 +49,10 @@ check "-o still locks around the command" \
   bash -c "'$FLOCK' -x -o '$lock' bash -c \"exec 8>'$lock'; ! '$FLOCK' -n 8\""
 check "unknown option is rejected" bash -c "! '$FLOCK' -Z 9 2>/dev/null"
 
-parent_sid="$(ps -o sid= -p $$ | tr -d ' ')"
-child_sid="$("$SETSID" sh -c 'ps -o sid= -p $$' | tr -d ' ')"
-check "setsid starts a new session" test -n "$child_sid" -a "$child_sid" != "$parent_sid"
+# a new session also makes the child its own process-group leader (pgid ==
+# pid); ps -o pgid works on Linux and macOS, sid does not exist on macOS
+leader="$("$SETSID" sh -c 'echo "$$ $(ps -o pgid= -p $$)"' | tr -s ' ')"
+check "setsid makes the child a session / group leader" test "${leader% *}" = "${leader#* }"
 check "setsid passes argv through" bash -c "[[ \"\$('$SETSID' printf '%s|' a 'b c')\" == 'a|b c|' ]]"
 
 want="$(printf abc | shasum -a 1)"
@@ -59,6 +60,13 @@ check "sha1sum shim matches shasum" bash -c "[[ \"\$(printf abc | '$compat/sha1s
 
 want="$(printf abc | shasum -a 256)"
 check "sha256sum shim matches shasum" bash -c "[[ \"\$(printf abc | '$compat/sha256sum')\" == '$want' ]]"
+
+forced="$(WEZDECK_COMPAT_FORCE_DATE=1 bash -c ". '$repo_root/scripts/runtime/posix-compat-lib.sh'; date +%s%3N; date +%s%N; date -u +%Y")"
+ms="$(sed -n 1p <<<"$forced")"; ns="$(sed -n 2p <<<"$forced")"
+now_s="$(command date +%s)"
+check "date %3N fallback gives 13-digit ms" bash -c "[[ '$ms' =~ ^[0-9]{13}\$ ]] && (( ${ms:0:10} - $now_s <= 2 && $now_s - ${ms:0:10} <= 2 ))"
+check "date %N fallback gives 19-digit ns" bash -c "[[ '$ns' =~ ^[0-9]{19}\$ ]]"
+check "date without %N passes through" test "$(sed -n 3p <<<"$forced")" = "$(command date -u +%Y)"
 
 before="$PATH"
 # shellcheck source=/dev/null

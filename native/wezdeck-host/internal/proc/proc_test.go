@@ -59,7 +59,8 @@ func TestLiveProcessTree(t *testing.T) {
 
 	var sleepPID int
 	for deadline := time.Now().Add(5 * time.Second); time.Now().Before(deadline); time.Sleep(50 * time.Millisecond) {
-		kids, err := Children(shell.Process.Pid)
+		var kids []int
+		kids, err = Children(shell.Process.Pid)
 		if err == nil && len(kids) == 1 {
 			sleepPID = kids[0]
 			break
@@ -73,7 +74,15 @@ func TestLiveProcessTree(t *testing.T) {
 			_ = p.Kill()
 		}
 	})
-	if name, err := Comm(sleepPID); err != nil || name != "sleep" {
+	// the child is visible right after fork, still named after the shell,
+	// until it execs sleep
+	var name string
+	for deadline := time.Now().Add(5 * time.Second); time.Now().Before(deadline); time.Sleep(50 * time.Millisecond) {
+		if name, err = Comm(sleepPID); err == nil && name == "sleep" {
+			break
+		}
+	}
+	if name != "sleep" {
 		t.Fatalf("Comm = %q, %v", name, err)
 	}
 	if args, err := Argv(sleepPID); err != nil || strings.Join(args, " ") != "sleep 30" {

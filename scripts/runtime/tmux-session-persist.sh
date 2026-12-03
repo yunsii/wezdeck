@@ -379,7 +379,10 @@ activate_snapshot_shells() {
     if [[ "$debug_unavailable" == true ]]; then
       [[ "$(tmux show-window-options -v -t "$window_id" @wezdeck_debug_unavailable 2>/dev/null || true)" == 1 ]] || { ((skipped += 1)); continue; }
     fi
-    [[ "$(tmux display-message -p -t "$current" '#{pane_current_command}')" == @(bash|zsh|sh) ]] || continue
+    case "$(tmux display-message -p -t "$current" '#{pane_current_command}')" in
+      bash|zsh|sh) ;;
+      *) continue ;;
+    esac
     [[ -z "$(agent_for_pane "$current")" ]] || continue
     resolved="$(resolve_profile_resume_command "$REPO_ROOT" "$profile" "$root" 2>/dev/null || true)"
     [[ -n "$resolved" ]] || { ((skipped += 1)); continue; }

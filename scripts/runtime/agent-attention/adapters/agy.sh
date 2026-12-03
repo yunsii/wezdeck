@@ -3,6 +3,8 @@
 set -u
 
 script_dir="$(cd "$(dirname "$0")" && pwd -P)"
+# date +%3N on macOS
+. "$script_dir/../../posix-compat-lib.sh" 2>/dev/null || true
 action="${1:-}"
 payload="$(cat 2>/dev/null || true)"
 

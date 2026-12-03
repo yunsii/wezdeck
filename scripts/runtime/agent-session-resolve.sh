@@ -26,6 +26,8 @@
 set -u
 
 __AGENT_SESSION_RESOLVE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
+# flock / date fallbacks on macOS (pin writes lock before any other lib loads)
+. "$__AGENT_SESSION_RESOLVE_DIR/posix-compat-lib.sh"
 
 agent_session_id_usable() {
   local sid="${1:-}"
