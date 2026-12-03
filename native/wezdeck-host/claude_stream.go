@@ -101,20 +101,23 @@ const streamLandedPrefix = 2000
 
 func foldSpace(s string) string { return strings.Join(strings.Fields(s), " ") }
 
-// streamLanded: the transcript's newest reply of this turn (assistant text
-// after the last prompt) starts with the streamed text.
-func streamLanded(messages []chatMessage, text string) bool {
+// streamLanded: the transcript's newest reply of this turn starts with the
+// streamed text. Prompts sent mid-turn (queued, 2026-12-03) are passed over:
+// stopping at them left a landed reply streaming again at the thread's end,
+// a second copy that re-entered with each tool call. A reply from before
+// the turn began (turnStarted, ms) never counts.
+func streamLanded(messages []chatMessage, text string, turnStarted int64) bool {
 	want := []rune(foldSpace(text))
 	if len(want) > streamLandedPrefix {
 		want = want[:streamLandedPrefix]
 	}
 	for i := len(messages) - 1; i >= 0; i-- {
 		m := messages[i]
-		if m.Role == "user" {
-			return false
-		}
 		if m.Role != "assistant" {
 			continue
+		}
+		if at, err := time.Parse(time.RFC3339Nano, m.TS); err == nil && turnStarted > 0 && at.UnixMilli() < turnStarted {
+			return false
 		}
 		got := []rune(foldSpace(m.Text))
 		return len(want) > 0 && len(got) >= len(want) && string(got[:len(want)]) == string(want)
@@ -138,7 +141,7 @@ func claudeStreaming(transcript string, status string, turnStarted int64, messag
 	if turnStarted <= 0 && now.Sub(at) > 10*time.Minute {
 		return nil
 	}
-	if streamLanded(messages, reply.Text) {
+	if streamLanded(messages, reply.Text, turnStarted) {
 		return nil
 	}
 	reply.Text = strutil.Clip(reply.Text, 8000)

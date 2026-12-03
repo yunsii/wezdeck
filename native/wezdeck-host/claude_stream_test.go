@@ -46,10 +46,19 @@ func TestClaudeStreamingStopsOnceTheTranscriptHoldsIt(t *testing.T) {
 	if got := claudeStreaming(transcript, "running", 0, earlier, time.Now()); got == nil {
 		t.Fatal("new reply hidden by an earlier one")
 	}
-	// a reply of an earlier prompt never counts
-	before := []chatMessage{{Role: "assistant", Text: "1. Mercury is closest.\n2. Venus spins backwards."}, {Role: "user", Text: "again"}}
-	if got := claudeStreaming(transcript, "running", 0, before, time.Now()); got == nil {
-		t.Fatal("reply of an earlier prompt hid this one")
+	// a prompt queued mid-turn after the reply landed: still landed (it used
+	// to come back as a second copy at the thread's end)
+	queued := append(append([]chatMessage(nil), landed...), chatMessage{Role: "tool", Tool: "Bash"},
+		chatMessage{Role: "user", Text: "also check the CDN"}, chatMessage{Role: "tool", Tool: "Bash"})
+	if got := claudeStreaming(transcript, "running", 0, queued, time.Now()); got != nil {
+		t.Fatalf("landed reply streaming again after a queued prompt: %+v", got)
+	}
+	// a reply from before this turn began never counts
+	turn := time.Now().Add(-time.Second)
+	old := turn.Add(-time.Minute).UTC().Format(time.RFC3339Nano)
+	before := []chatMessage{{Role: "assistant", TS: old, Text: "1. Mercury is closest.\n2. Venus spins backwards."}, {Role: "user", Text: "again"}}
+	if got := claudeStreaming(transcript, "running", turn.UnixMilli(), before, time.Now()); got == nil {
+		t.Fatal("reply of an earlier turn hid this one")
 	}
 }
 
