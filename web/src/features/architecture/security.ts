@@ -81,10 +81,10 @@ export const securityDiagram: Diagram = {
       lane: 'cloud',
       row: 1,
       title: { zh: '中转可读不可写', en: 'The relay reads, cannot write' },
-      sub: { zh: '直连时完全不经手', en: 'Not in the path once direct' },
+      sub: { zh: '直连时数据不经手', en: 'Data skips it once direct' },
       body: {
-        zh: '直连后数据走 WebRTC（DTLS 加密），Cloudflare 不经手；回落到中转时它能看到内容，但伪造不了设备签名，也重放不了旧请求。',
-        en: 'Once direct, data goes over WebRTC (DTLS) and never touches Cloudflare. On the relay fallback it can see content, but cannot forge a device signature or replay an old request.',
+        zh: '直连后数据走 WebRTC（DTLS 加密），不经 Cloudflare；但建连的握手经它转发，控制中转的一方仍可能截看内容。无论直连还是中转，它都伪造不了设备签名，也重放不了旧请求。',
+        en: 'Once direct, data goes over WebRTC (DTLS) and skips Cloudflare, but the handshake passes through it, so whoever controls the relay could still read content. Direct or relayed, it cannot forge a device signature or replay an old request.',
       },
       impl: {
         zh: 'web/src/relay/host-relay.ts；签名覆盖原文，主机只用签名里的 action / args。',
@@ -250,8 +250,8 @@ export const threats: Array<Threat> = [
       en: 'The relay path is watched or tampered with',
     },
     guard: {
-      zh: '直连时 DTLS 加密且不经 Cloudflare；中转时内容可见，但签名覆盖原文，改不了，也重放不了（±2 分钟 + 落盘的 nonce）。',
-      en: 'Direct links are DTLS and skip Cloudflare; on the relay content is visible but signed over the exact payload, so it cannot be changed or replayed (±2 min + nonces on disk).',
+      zh: '直连时 DTLS 加密且数据不经 Cloudflare（握手仍经它转发）；中转时内容可见，但签名覆盖原文，改不了，也重放不了（±2 分钟 + 落盘的 nonce）。',
+      en: 'Direct links are DTLS and their data skips Cloudflare (the handshake still passes through it); on the relay content is visible but signed over the exact payload, so it cannot be changed or replayed (±2 min + nonces on disk).',
     },
     impl: {
       zh: 'remote_session.go verifyWrite；nonce_store.go。',
