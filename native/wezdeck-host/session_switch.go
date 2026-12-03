@@ -16,6 +16,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 // switchConversation starts the target before replacing an idle source pane,
@@ -25,7 +27,7 @@ func switchConversation(args json.RawMessage) (any, error) {
 		ID     string `json:"id"`
 		Target string `json:"target"`
 	}
-	if json.Unmarshal(args, &request) != nil || !sessionIDPattern.MatchString(request.Target) || request.ID == request.Target {
+	if json.Unmarshal(args, &request) != nil || !attention.SessionIDPattern.MatchString(request.Target) || request.ID == request.Target {
 		return nil, errors.New("session.switch: invalid target")
 	}
 	source, err := guardSession(request.ID)
@@ -51,7 +53,7 @@ func switchConversation(args json.RawMessage) (any, error) {
 	if !ok || current.TmuxPane != source.TmuxPane || current.TmuxSocket != source.TmuxSocket {
 		return nil, errors.New("session.switch: source session changed")
 	}
-	_, recent, err := readAttentionDoc()
+	_, recent, err := attention.Read()
 	if err != nil {
 		return nil, err
 	}
@@ -131,7 +133,7 @@ func switchConversation(args json.RawMessage) (any, error) {
 	return map[string]any{"v": 1, "ok": true, "session_id": request.Target, "pane": pane}, nil
 }
 
-func closeSwitchedSourcePane(source attentionEntry, cwd, profile string) error {
+func closeSwitchedSourcePane(source attention.Entry, cwd, profile string) error {
 	resolve := filepath.Join(wezrepo.Root(), "scripts", "runtime", "agent-session-resolve.sh")
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -150,7 +152,7 @@ func closeSwitchedSourcePane(source attentionEntry, cwd, profile string) error {
 	return nil
 }
 
-func archiveSwitchedSource(source attentionEntry, target string) error {
+func archiveSwitchedSource(source attention.Entry, target string) error {
 	stateScript := filepath.Join(wezrepo.Root(), "scripts", "runtime", "attention-state-lib.sh")
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -170,7 +172,7 @@ func archiveSwitchedSource(source attentionEntry, target string) error {
 	return nil
 }
 
-func codexClearedInSourcePane(source attentionEntry, target string, recent []recentEntry) bool {
+func codexClearedInSourcePane(source attention.Entry, target string, recent []attention.Recent) bool {
 	if sessionAgentFamily(source) != "codex" || !isPendingSessionID(source.SessionID) ||
 		source.Status == "running" || source.WaitingKind != "" || source.LastUserPrompt != "" {
 		return false
@@ -204,7 +206,7 @@ func waitSwitchedAgentReady(socket, pane, profile string) (agentReadyInfo, error
 	return ready, nil
 }
 
-func switchCodexInSourcePane(source attentionEntry, target, cwd, profile string) (any, error) {
+func switchCodexInSourcePane(source attention.Entry, target, cwd, profile string) (any, error) {
 	started := time.Now()
 	launcher := filepath.Join(wezrepo.Root(), "scripts", "runtime", "agent-launcher.sh")
 	if testLauncher := os.Getenv("WEZDECK_SESSION_SWITCH_LAUNCHER"); testLauncher != "" {
@@ -239,7 +241,7 @@ func switchCodexInSourcePane(source attentionEntry, target, cwd, profile string)
 	return map[string]any{"v": 1, "ok": true, "session_id": target, "pane": source.TmuxPane}, nil
 }
 
-func restoreBlankCodexPane(source attentionEntry, target, cwd, profile, launcher string) error {
+func restoreBlankCodexPane(source attention.Entry, target, cwd, profile, launcher string) error {
 	resolve := filepath.Join(wezrepo.Root(), "scripts", "runtime", "agent-session-resolve.sh")
 	cmd := exec.Command("bash", "-c", `source "$1"; agent_session_unpin_pane "$2" "$3"`, "switch-rollback", resolve, source.TmuxPane, cwd)
 	cmd.Env = append(os.Environ(), "TMUX="+source.TmuxSocket+",0,0")
@@ -264,7 +266,7 @@ func restoreBlankCodexPane(source attentionEntry, target, cwd, profile, launcher
 	return state.Run()
 }
 
-func markInPlaceConversationReplaced(source attentionEntry, target string) error {
+func markInPlaceConversationReplaced(source attention.Entry, target string) error {
 	stateScript := filepath.Join(wezrepo.Root(), "scripts", "runtime", "attention-state-lib.sh")
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -280,7 +282,7 @@ func markInPlaceConversationReplaced(source attentionEntry, target string) error
 	return nil
 }
 
-func recordSwitchedConversation(target string, source attentionEntry, pane, profile string) error {
+func recordSwitchedConversation(target string, source attention.Entry, pane, profile string) error {
 	out, err := tmux.Command(source.TmuxSocket, "display-message", "-p", "-t", pane,
 		"#{window_id}\t#{window_name}").Output()
 	if err != nil {

@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 func TestDebugUnavailablePaneWithoutAttentionStaysListed(t *testing.T) {
@@ -15,8 +17,8 @@ func TestDebugUnavailablePaneWithoutAttentionStaysListed(t *testing.T) {
 	}
 	dir := t.TempDir()
 	t.Setenv("HOME", dir)
-	attention := filepath.Join(dir, "attention.json")
-	t.Setenv("WEZDECK_ATTENTION_FILE", attention)
+	attPath := filepath.Join(dir, "attention.json")
+	t.Setenv("WEZDECK_ATTENTION_FILE", attPath)
 	socket := filepath.Join(dir, "tmux.sock")
 	agent := filepath.Join(dir, "claude")
 	if out, err := exec.Command("cp", "/usr/bin/cat", agent).CombinedOutput(); err != nil {
@@ -42,9 +44,9 @@ func TestDebugUnavailablePaneWithoutAttentionStaysListed(t *testing.T) {
 	run("set-option", "-p", "-t", debugPane, "@wezdeck_debug_unavailable", "1")
 	run("set-window-option", "-t", debugPane, "@wezterm_window_agent_profile", "claude_sub2api")
 	run("set-option", "-p", "-t", plainPane, "@wezterm_agent_session_id", plainID)
-	anchor := attentionEntry{SessionID: "anchor", TmuxSocket: socket, TmuxSession: "work", TmuxPane: anchorPane, AgentName: "claude", Status: "idle"}
-	data, _ := json.Marshal(map[string]any{"entries": map[string]attentionEntry{"anchor": anchor}, "recent": []any{}})
-	if err := os.WriteFile(attention, data, 0600); err != nil {
+	anchor := attention.Entry{SessionID: "anchor", TmuxSocket: socket, TmuxSession: "work", TmuxPane: anchorPane, AgentName: "claude", Status: "idle"}
+	data, _ := json.Marshal(map[string]any{"entries": map[string]attention.Entry{"anchor": anchor}, "recent": []any{}})
+	if err := os.WriteFile(attPath, data, 0600); err != nil {
 		t.Fatal(err)
 	}
 	listed, err := listSessionsFor(false)
@@ -60,7 +62,7 @@ func TestDebugUnavailablePaneWithoutAttentionStaysListed(t *testing.T) {
 		t.Fatalf("debug pane missing or misclassified: %+v", card)
 	}
 	if card, ok := found[plainID]; !ok || card.TmuxPane != plainPane {
-		t.Fatalf("running pinned pane without attention must be recovered: %+v", card)
+		t.Fatalf("running pinned pane without attPath must be recovered: %+v", card)
 	}
 	if _, err := sessionDetailFor(json.RawMessage(`{"id":"`+debugID+`"}`), false); err != nil {
 		t.Fatalf("recovered debug session detail is unavailable: %v", err)

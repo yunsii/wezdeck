@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 func TestAgentProgramOf(t *testing.T) {
@@ -136,7 +138,7 @@ func TestUpgradeIdleRules(t *testing.T) {
 		"failed":      func(c *sessionCard) { c.Upgrade = &agentUpgrade{Reason: "version", Failed: "boom"} },
 		"running":     func(c *sessionCard) { c.Status = "running" },
 		"waiting":     func(c *sessionCard) { c.Status, c.WaitingKind = "waiting", "permission_prompt" },
-		"background":  func(c *sessionCard) { c.Background = []bgTask{{ID: "t"}} },
+		"background":  func(c *sessionCard) { c.Background = []attention.BgTask{{ID: "t"}} },
 		"recent turn": func(c *sessionCard) { c.OrderAt = now.Add(-2 * time.Minute).UnixMilli() },
 		"desk typing": func(c *sessionCard) { c.DeskIdleS = 60 },
 		"starting":    func(c *sessionCard) { c.RestartPending = true },

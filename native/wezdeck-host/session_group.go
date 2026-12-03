@@ -21,29 +21,31 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 // Resolve the checkout from a live session. The browser never supplies a
 // filesystem path, socket, or terminal command.
-func sessionGroupTarget(id string) (attentionEntry, string, string, error) {
-	if !sessionIDPattern.MatchString(id) {
-		return attentionEntry{}, "", "", errors.New("invalid session id")
+func sessionGroupTarget(id string) (attention.Entry, string, string, error) {
+	if !attention.SessionIDPattern.MatchString(id) {
+		return attention.Entry{}, "", "", errors.New("invalid session id")
 	}
 	entries, err := liveSessions()
 	if err != nil {
-		return attentionEntry{}, "", "", err
+		return attention.Entry{}, "", "", err
 	}
 	entry, ok := entries[id]
 	if !ok || entry.RestartPending {
-		return attentionEntry{}, "", "", errors.New("session not found")
+		return attention.Entry{}, "", "", errors.New("session not found")
 	}
 	_, cwd, command, _, profile, alive := paneState(entry)
 	if !alive || !isAgentPane(command, entry) || !paneOwnsSessionAgent(command, profile, entry.AgentName) {
-		return attentionEntry{}, "", "", errors.New("the session no longer owns its pane")
+		return attention.Entry{}, "", "", errors.New("the session no longer owns its pane")
 	}
 	_, repo, tree := gitRepoMeta(cwd)
 	if repo == "" || tree == "" {
-		return attentionEntry{}, "", "", errors.New("session checkout unavailable")
+		return attention.Entry{}, "", "", errors.New("session checkout unavailable")
 	}
 	return entry, repo, tree, nil
 }
@@ -138,7 +140,7 @@ func startGroupedSessionWithAttachments(id, agent, prompt, groupName string, att
 // Local Runtime and the relay are separate processes. Use the same lock
 // across both so cleanup cannot race a Web start routed through the other.
 func lockSessionWorktree(tree string) (func(), error) {
-	dir := attentionFile() + ".worktree-locks"
+	dir := attention.File() + ".worktree-locks"
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return nil, err
 	}
@@ -160,7 +162,7 @@ func releaseSessionWorktree(tree string) {
 	newJobsMu.Unlock()
 }
 
-func runGroupedSessionWithTelemetry(jobID, anchorID string, anchor attentionEntry, repo, tree, agent, prompt, groupName string, debugUnavailable bool, tel *newSessionTelemetry) error {
+func runGroupedSessionWithTelemetry(jobID, anchorID string, anchor attention.Entry, repo, tree, agent, prompt, groupName string, debugUnavailable bool, tel *newSessionTelemetry) error {
 	current, _, checkout, err := sessionGroupTarget(anchorID)
 	if err != nil || checkout != tree || current.TmuxPane != anchor.TmuxPane || current.TmuxSocket != anchor.TmuxSocket {
 		return errors.New("the source session changed before launch")
@@ -353,7 +355,7 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 // Crashes can leave a card on a vanished socket; an exited agent can leave a
 // shell pane pinned to its old conversation. Neither case has an agent to kill.
 func closeAbandonedSession(id string, originalErr error) (any, error) {
-	active, recent, err := readAttentionDoc()
+	active, recent, err := attention.Read()
 	if err != nil {
 		return nil, originalErr
 	}
@@ -371,7 +373,7 @@ func closeAbandonedSession(id string, originalErr error) (any, error) {
 	if !ok {
 		for _, item := range recent {
 			if item.SessionID == id {
-				entry, ok = item.attentionEntry, true
+				entry, ok = item.Entry, true
 				break
 			}
 		}
@@ -412,7 +414,7 @@ func closeAbandonedSession(id string, originalErr error) (any, error) {
 	return map[string]any{"v": 1, "ok": true, "worktree_outcome": "archive_only"}, nil
 }
 
-func forgetClosedAttention(entry attentionEntry) {
+func forgetClosedAttention(entry attention.Entry) {
 	cmd := exec.Command("bash", filepath.Join(wezrepo.Root(), "scripts/runtime/attention-jump.sh"),
 		"--forget", entry.SessionID, "--only-if-ts", strconv.FormatInt(entry.TS, 10))
 	cmd.Env = os.Environ()
@@ -425,7 +427,7 @@ func forgetClosedAttention(entry attentionEntry) {
 	}
 }
 
-func sessionPanePin(entry attentionEntry) (string, error) {
+func sessionPanePin(entry attention.Entry) (string, error) {
 	pin, err := tmux.Command(entry.TmuxSocket, "display-message", "-p", "-t", entry.TmuxPane, "#{@wezterm_agent_session_id}").Output()
 	if err != nil {
 		return "", errors.New("cannot verify the session pane")
@@ -451,7 +453,7 @@ type sessionArchiveMarker struct {
 const sessionArchivePeriod = 30 * 24 * time.Hour
 
 func markSessionArchived(id, repo, tree string) error {
-	if !sessionIDPattern.MatchString(id) {
+	if !attention.SessionIDPattern.MatchString(id) {
 		return errors.New("invalid session id")
 	}
 	marker := closedSessionMarker(id)
@@ -482,7 +484,7 @@ func markSessionArchived(id, repo, tree string) error {
 }
 
 func readSessionArchive(id string) (sessionArchiveMarker, bool) {
-	if !sessionIDPattern.MatchString(id) {
+	if !attention.SessionIDPattern.MatchString(id) {
 		return sessionArchiveMarker{}, false
 	}
 	body, err := os.ReadFile(closedSessionMarker(id))
@@ -503,11 +505,11 @@ func sessionArchiveAvailable(id string, now time.Time) bool {
 }
 
 func closedSessionMarker(id string) string {
-	return filepath.Join(attentionFile()+".closed-sessions", id)
+	return filepath.Join(attention.File()+".closed-sessions", id)
 }
 
 func closedSessionsSet() map[string]bool {
-	entries, err := os.ReadDir(attentionFile() + ".closed-sessions")
+	entries, err := os.ReadDir(attention.File() + ".closed-sessions")
 	if err != nil || len(entries) == 0 {
 		return nil
 	}
@@ -519,7 +521,7 @@ func closedSessionsSet() map[string]bool {
 }
 
 func sessionWasClosed(id string) bool {
-	if !sessionIDPattern.MatchString(id) {
+	if !attention.SessionIDPattern.MatchString(id) {
 		return false
 	}
 	_, err := os.Stat(closedSessionMarker(id))
@@ -533,7 +535,7 @@ type checkoutPaneUsage struct {
 	targetWindow string
 }
 
-func checkoutOtherPanes(target attentionEntry, tree string) (checkoutPaneUsage, error) {
+func checkoutOtherPanes(target attention.Entry, tree string) (checkoutPaneUsage, error) {
 	var usage checkoutPaneUsage
 	entries, err := liveSessions()
 	if err != nil {

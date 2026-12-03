@@ -30,6 +30,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 type ticketTarget struct {
@@ -157,7 +159,7 @@ func createTicket(args json.RawMessage) (any, error) {
 	default:
 		return nil, errors.New("ticket.new: from must be a configured target or web")
 	}
-	if a.OriginSession != "" && !sessionIDPattern.MatchString(a.OriginSession) {
+	if a.OriginSession != "" && !attention.SessionIDPattern.MatchString(a.OriginSession) {
 		return nil, errors.New("ticket.new: invalid origin_session")
 	}
 

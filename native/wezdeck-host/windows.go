@@ -10,6 +10,8 @@ import (
 	"unicode"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 type windowPane struct {
@@ -38,7 +40,7 @@ func managedWindows() ([]managedWindow, error) {
 			sockets[strings.TrimSpace(string(out))] = true
 		}
 	}
-	active, _, _ := readAttentionDoc()
+	active, _, _ := attention.Read()
 	byPane := map[string]string{}
 	for id, entry := range active {
 		if entry.TmuxSocket != "" && entry.TmuxPane != "" {

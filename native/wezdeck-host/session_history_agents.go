@@ -12,6 +12,8 @@ import (
 	"strings"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 type historyCandidate struct {
@@ -21,7 +23,7 @@ type historyCandidate struct {
 	prompt string
 }
 
-func historyForWorktree(current attentionEntry, cwd, profile string, live map[string]attentionEntry, recent []recentEntry) []historyItem {
+func historyForWorktree(current attention.Entry, cwd, profile string, live map[string]attention.Entry, recent []attention.Recent) []historyItem {
 	home, _ := os.UserHomeDir()
 	agent := sessionAgentFamily(current)
 	if profile == "" {
@@ -29,7 +31,7 @@ func historyForWorktree(current attentionEntry, cwd, profile string, live map[st
 	}
 	paths := make(map[string]historyCandidate)
 	add := func(id, path, prompt string) {
-		if id == current.SessionID || !sessionIDPattern.MatchString(id) || sessionWasClosed(id) || path == "" {
+		if id == current.SessionID || !attention.SessionIDPattern.MatchString(id) || sessionWasClosed(id) || path == "" {
 			return
 		}
 		info, err := os.Stat(path)
@@ -124,7 +126,7 @@ func globHistory(pattern string) []string {
 	return paths
 }
 
-func historyTargetOpen(id, cwd, profile string, live map[string]attentionEntry) bool {
+func historyTargetOpen(id, cwd, profile string, live map[string]attention.Entry) bool {
 	e, ok := live[id]
 	if !ok {
 		return false

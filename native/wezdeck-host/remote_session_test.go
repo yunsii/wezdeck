@@ -14,6 +14,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 func TestParseClaudeTranscriptKeepsPromptsTextAndToolLines(t *testing.T) {
@@ -512,8 +514,8 @@ func TestDropEmptyHandoffSplashWhenPriorStillListed(t *testing.T) {
 		{ID: "splash-after-resume", Worktree: "/wt", Status: "idle"},
 		{ID: "lonely-empty", Worktree: "/only", Status: "idle"},
 	}
-	recent := []recentEntry{
-		{attentionEntry: attentionEntry{SessionID: "prior-with-chat"}, ClearedTo: "splash-after-resume"},
+	recent := []attention.Recent{
+		{Entry: attention.Entry{SessionID: "prior-with-chat"}, ClearedTo: "splash-after-resume"},
 	}
 	got := dropEmptyHandoffSplashes(cards, recent)
 	ids := map[string]bool{}
@@ -526,12 +528,12 @@ func TestDropEmptyHandoffSplashWhenPriorStillListed(t *testing.T) {
 }
 
 func TestReplacementForArchivedUsesPaneWhenClearedToMissing(t *testing.T) {
-	recent := []recentEntry{{attentionEntry: attentionEntry{
+	recent := []attention.Recent{{Entry: attention.Entry{
 		SessionID:  "old-session",
 		TmuxSocket: "/tmp/wezdeck.sock",
 		TmuxPane:   "%7",
 	}}}
-	entries := map[string]attentionEntry{
+	entries := map[string]attention.Entry{
 		"new-session": {SessionID: "new-session", TmuxSocket: "/tmp/wezdeck.sock", TmuxPane: "%7"},
 	}
 	if got := replacementForArchived("old-session", recent, entries); got != "new-session" {
@@ -546,19 +548,19 @@ func TestReplacementForArchivedUsesPaneWhenClearedToMissing(t *testing.T) {
 // number under another tmux session (2026-12-01). It must not take over the
 // session that really runs in that pane.
 func TestReplacementForArchivedIgnoresOtherTmuxSession(t *testing.T) {
-	recent := []recentEntry{{attentionEntry: attentionEntry{
+	recent := []attention.Recent{{Entry: attention.Entry{
 		SessionID:   "real-session",
 		TmuxSocket:  "/tmp/wezdeck.sock",
 		TmuxSession: "wezdeck-history-a",
 		TmuxPane:    "%1",
 	}}}
-	entries := map[string]attentionEntry{
+	entries := map[string]attention.Entry{
 		"sid-new": {SessionID: "sid-new", TmuxSocket: "/tmp/wezdeck.sock", TmuxSession: "fixture_session", TmuxPane: "%1"},
 	}
 	if got := replacementForArchived("real-session", recent, entries); got != "" {
 		t.Fatalf("entry from another tmux session must not replace, got %q", got)
 	}
-	entries["sid-clear"] = attentionEntry{SessionID: "sid-clear", TmuxSocket: "/tmp/wezdeck.sock", TmuxSession: "wezdeck-history-a", TmuxPane: "%1"}
+	entries["sid-clear"] = attention.Entry{SessionID: "sid-clear", TmuxSocket: "/tmp/wezdeck.sock", TmuxSession: "wezdeck-history-a", TmuxPane: "%1"}
 	if got := replacementForArchived("real-session", recent, entries); got != "sid-clear" {
 		t.Fatalf("same tmux session /clear must replace, got %q", got)
 	}
@@ -566,7 +568,7 @@ func TestReplacementForArchivedIgnoresOtherTmuxSession(t *testing.T) {
 
 func TestPendingFreshSessionFollowsFirstPrompt(t *testing.T) {
 	dir := t.TempDir()
-	attention := filepath.Join(dir, "attention.json")
+	attPath := filepath.Join(dir, "attention.json")
 	doc, err := json.Marshal(map[string]any{
 		"entries": map[string]any{
 			"real-session": map[string]any{"session_id": "real-session", "tmux_socket": "/tmp/wezdeck.sock", "tmux_pane": "%107", "status": "running"},
@@ -578,10 +580,10 @@ func TestPendingFreshSessionFollowsFirstPrompt(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(attention, doc, 0o600); err != nil {
+	if err := os.WriteFile(attPath, doc, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("WEZDECK_ATTENTION_FILE", attention)
+	t.Setenv("WEZDECK_ATTENTION_FILE", attPath)
 	for _, id := range []string{"old-session", "pending-fresh"} {
 		got, err := sessionDetail(json.RawMessage(`{"id":"` + id + `"}`))
 		if err != nil || got.(map[string]any)["replaced_by"] != "real-session" {
@@ -592,7 +594,7 @@ func TestPendingFreshSessionFollowsFirstPrompt(t *testing.T) {
 
 func TestSessionDetailFollowsNewRolloutWithoutClearedTo(t *testing.T) {
 	dir := t.TempDir()
-	attention := filepath.Join(dir, "attention.json")
+	attPath := filepath.Join(dir, "attention.json")
 	doc, err := json.Marshal(map[string]any{
 		"entries": map[string]any{
 			"new-session": map[string]any{"session_id": "new-session", "tmux_socket": "/tmp/wezdeck.sock", "tmux_pane": "%107", "status": "running"},
@@ -604,10 +606,10 @@ func TestSessionDetailFollowsNewRolloutWithoutClearedTo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(attention, doc, 0o600); err != nil {
+	if err := os.WriteFile(attPath, doc, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("WEZDECK_ATTENTION_FILE", attention)
+	t.Setenv("WEZDECK_ATTENTION_FILE", attPath)
 	for _, includeArchived := range []bool{false, true} {
 		got, err := sessionDetailFor(json.RawMessage(`{"id":"old-session"}`), includeArchived)
 		if err != nil || got.(map[string]any)["replaced_by"] != "new-session" {
@@ -628,7 +630,7 @@ func TestLocalListOmitsArchivedCodexReplacedInSamePane(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	attention := filepath.Join(dir, "attention.json")
+	attPath := filepath.Join(dir, "attention.json")
 	now := time.Now().UnixMilli()
 	doc, err := json.Marshal(map[string]any{
 		"entries": map[string]any{
@@ -642,10 +644,10 @@ func TestLocalListOmitsArchivedCodexReplacedInSamePane(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(attention, doc, 0o600); err != nil {
+	if err := os.WriteFile(attPath, doc, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("WEZDECK_ATTENTION_FILE", attention)
+	t.Setenv("WEZDECK_ATTENTION_FILE", attPath)
 	list, err := listSessionsFor(true)
 	if err != nil {
 		t.Fatal(err)
@@ -657,7 +659,7 @@ func TestLocalListOmitsArchivedCodexReplacedInSamePane(t *testing.T) {
 }
 
 func TestSessionFocusLiveEntry(t *testing.T) {
-	if got := sessionFocus("live-1", attentionEntry{SessionID: "live-1", Status: "running"}); !reflect.DeepEqual(got, map[string]any{"session_id": "live-1"}) {
+	if got := sessionFocus("live-1", attention.Entry{SessionID: "live-1", Status: "running"}); !reflect.DeepEqual(got, map[string]any{"session_id": "live-1"}) {
 		t.Fatalf("live focus: %#v", got)
 	}
 }
@@ -945,7 +947,7 @@ func TestArchivedAgyUnderBashStaysListedOnlyWhileAgyRuns(t *testing.T) {
 		return strings.TrimSpace(string(out))
 	}
 	agyPane, plainPane := paneOf("agy"), paneOf("plain")
-	agyEntry := attentionEntry{SessionID: "agy-session", AgentName: "agy", TmuxSocket: socket, TmuxPane: agyPane}
+	agyEntry := attention.Entry{SessionID: "agy-session", AgentName: "agy", TmuxSocket: socket, TmuxPane: agyPane}
 	deadline := time.Now().Add(5 * time.Second)
 	for !paneHasProcess(agyEntry, "agy") && time.Now().Before(deadline) {
 		time.Sleep(50 * time.Millisecond)
@@ -970,11 +972,11 @@ func TestArchivedAgyUnderBashStaysListedOnlyWhileAgyRuns(t *testing.T) {
 		{"session_id": "agy-session", "tmux_socket": socket, "tmux_session": "agy", "tmux_pane": agyPane, "agent_name": "agy", "last_status": "done", "archived_ts": now},
 		{"session_id": "plain-session", "tmux_socket": socket, "tmux_session": "plain", "tmux_pane": plainPane, "agent_name": "agy", "last_status": "done", "archived_ts": now - 1},
 	}})
-	attention := filepath.Join(dir, "attention.json")
-	if err := os.WriteFile(attention, doc, 0o600); err != nil {
+	attPath := filepath.Join(dir, "attention.json")
+	if err := os.WriteFile(attPath, doc, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("WEZDECK_ATTENTION_FILE", attention)
+	t.Setenv("WEZDECK_ATTENTION_FILE", attPath)
 	list, err := listSessions()
 	if err != nil {
 		t.Fatal(err)
@@ -1171,7 +1173,7 @@ func TestSessionFocusMarksDetachedTmuxSession(t *testing.T) {
 		t.Fatalf("tmux: %s", out)
 	}
 	defer exec.Command("tmux", "-S", socket, "kill-server").Run()
-	e := attentionEntry{TmuxSocket: socket, TmuxSession: "lonely"}
+	e := attention.Entry{TmuxSocket: socket, TmuxSession: "lonely"}
 	if states := attachedTmuxSessions(socket); states["lonely"] {
 		t.Fatalf("new session must start detached: %#v", states)
 	}

@@ -10,14 +10,16 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
-func sessionReference(e attentionEntry, transcript, agent string) string {
+func sessionReference(e attention.Entry, transcript, agent string) string {
 	_, cwd, _, _, _, _ := paneState(e)
 	return sessionReferenceWithCwd(e, transcript, agent, cwd)
 }
 
-func sessionReferenceWithCwd(e attentionEntry, transcript, agent, cwd string) string {
+func sessionReferenceWithCwd(e attention.Entry, transcript, agent, cwd string) string {
 	home, _ := os.UserHomeDir()
 	short := func(p string) string {
 		if home != "" && strings.HasPrefix(p, home+"/") {

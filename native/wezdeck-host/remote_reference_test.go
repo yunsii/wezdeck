@@ -5,12 +5,14 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 func TestSessionReferenceGivesAnAgentWhatItNeeds(t *testing.T) {
 	home, _ := os.UserHomeDir()
 	transcript := filepath.Join(home, ".claude", "projects", "-x", "abc-1.jsonl")
-	e := attentionEntry{SessionID: "abc-1", AgentName: "fe1-c4", GitBranch: "master",
+	e := attention.Entry{SessionID: "abc-1", AgentName: "fe1-c4", GitBranch: "master",
 		TmuxSocket: "/tmp/tmux-1000/default", TmuxSession: "wezterm_work_fe1", TmuxPane: "%21"}
 	ref := sessionReference(e, transcript, "claude")
 	for _, want := range []string{
@@ -23,7 +25,7 @@ func TestSessionReferenceGivesAnAgentWhatItNeeds(t *testing.T) {
 			t.Fatalf("reference lacks %q:\n%s", want, ref)
 		}
 	}
-	if strings.Contains(sessionReference(attentionEntry{SessionID: "x-2", WindowName: "w"}, "", ""), "transcript:") {
+	if strings.Contains(sessionReference(attention.Entry{SessionID: "x-2", WindowName: "w"}, "", ""), "transcript:") {
 		t.Fatal("no transcript line without a transcript")
 	}
 }

@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"testing"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 func TestDeferredPolicySwitchPreservesQueueAndRejectsStaleRelease(t *testing.T) {
@@ -31,7 +33,7 @@ func TestDeferredPolicySwitchPreservesQueueAndRejectsStaleRelease(t *testing.T) 
 		t.Fatal("old watcher policy must not release the changed message")
 	}
 	var eligible []string
-	processDeferredSessionWith(attentionEntry{SessionID: "s1", Status: "done", TS: 200}, func(item deferredMessage) {
+	processDeferredSessionWith(attention.Entry{SessionID: "s1", Status: "done", TS: 200}, func(item deferredMessage) {
 		eligible = append(eligible, item.ID)
 	})
 	if len(eligible) != 1 || eligible[0] != "sent-first" {
@@ -41,7 +43,7 @@ func TestDeferredPolicySwitchPreservesQueueAndRejectsStaleRelease(t *testing.T) 
 		t.Fatal(err)
 	}
 	var released []string
-	processDeferredSessionWith(attentionEntry{SessionID: "s1", Status: "done", TS: 200}, func(item deferredMessage) {
+	processDeferredSessionWith(attention.Entry{SessionID: "s1", Status: "done", TS: 200}, func(item deferredMessage) {
 		released = append(released, item.ID)
 	})
 	items = openDeferredForSession("s1")
@@ -79,24 +81,24 @@ func TestDeferredTurnOrderAndReview(t *testing.T) {
 	}
 	var released []string
 	release := func(item deferredMessage) { released = append(released, item.ID) }
-	processDeferredSessionWith(attentionEntry{SessionID: "s1", Status: "done", TS: 200}, release)
+	processDeferredSessionWith(attention.Entry{SessionID: "s1", Status: "done", TS: 200}, release)
 	items := openDeferredForSession("s1")
 	if len(released) != 0 || items[0].Status != "waiting_review" || items[1].ArmedAt != 0 {
 		t.Fatalf("review must block later automatic messages: released=%v items=%+v", released, items)
 	}
-	processDeferredSessionWith(attentionEntry{SessionID: "s1", Status: "done", TS: 200}, release)
+	processDeferredSessionWith(attention.Entry{SessionID: "s1", Status: "done", TS: 200}, release)
 	if len(released) != 0 {
 		t.Fatalf("same completion released a later message: %v", released)
 	}
 	if _, err := changeDeferredMessage([]byte(`{"id":"sent-first"}`), "cancel"); err != nil {
 		t.Fatal(err)
 	}
-	processDeferredSessionWith(attentionEntry{SessionID: "s1", Status: "done", TS: 200}, release)
+	processDeferredSessionWith(attention.Entry{SessionID: "s1", Status: "done", TS: 200}, release)
 	if len(released) != 0 {
 		t.Fatalf("cancellation released a message without another turn: %v", released)
 	}
-	processDeferredSessionWith(attentionEntry{SessionID: "s1", Status: "running", TS: 300}, release)
-	processDeferredSessionWith(attentionEntry{SessionID: "s1", Status: "done", TS: 400}, release)
+	processDeferredSessionWith(attention.Entry{SessionID: "s1", Status: "running", TS: 300}, release)
+	processDeferredSessionWith(attention.Entry{SessionID: "s1", Status: "done", TS: 400}, release)
 	if len(released) != 1 || released[0] != second.ID {
 		t.Fatalf("next completion should release second message once: %v", released)
 	}
@@ -150,13 +152,13 @@ func TestDeferredAutoSendsOnlyOnePerCompletedTurn(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	processDeferredSessionWith(attentionEntry{SessionID: "s1", Status: "done", TS: 200}, release)
-	processDeferredSessionWith(attentionEntry{SessionID: "s1", Status: "done", TS: 200}, release)
+	processDeferredSessionWith(attention.Entry{SessionID: "s1", Status: "done", TS: 200}, release)
+	processDeferredSessionWith(attention.Entry{SessionID: "s1", Status: "done", TS: 200}, release)
 	if len(released) != 1 || released[0] != "sent-a" {
 		t.Fatalf("one completion released more than the first item: %v", released)
 	}
-	processDeferredSessionWith(attentionEntry{SessionID: "s1", Status: "running", TS: 300}, release)
-	processDeferredSessionWith(attentionEntry{SessionID: "s1", Status: "done", TS: 400}, release)
+	processDeferredSessionWith(attention.Entry{SessionID: "s1", Status: "running", TS: 300}, release)
+	processDeferredSessionWith(attention.Entry{SessionID: "s1", Status: "done", TS: 400}, release)
 	if len(released) != 2 || released[1] != "sent-b" {
 		t.Fatalf("second item did not wait for the next completion: %v", released)
 	}
@@ -171,7 +173,7 @@ func TestDeferredFastTurnAndIdempotentCancel(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	processDeferredSessionWith(attentionEntry{SessionID: "s1", Status: "done", TurnStarted: now + 50, TS: now + 100}, func(deferredMessage) {
+	processDeferredSessionWith(attention.Entry{SessionID: "s1", Status: "done", TurnStarted: now + 50, TS: now + 100}, func(deferredMessage) {
 		t.Fatal("review item must not auto-send")
 	})
 	items := openDeferredForSession("s1")
@@ -224,7 +226,7 @@ func TestDeferredDeskRetryWaitsForRequestedDelay(t *testing.T) {
 		t.Fatalf("retry deadline ignored host delay: %+v", item)
 	}
 	called := false
-	processDeferredSessionWith(attentionEntry{SessionID: "s1", Status: "done", TS: now + 100}, func(deferredMessage) { called = true })
+	processDeferredSessionWith(attention.Entry{SessionID: "s1", Status: "done", TS: now + 100}, func(deferredMessage) { called = true })
 	if called {
 		t.Fatal("watcher retried before the desk hold expired")
 	}
@@ -242,7 +244,7 @@ func TestDeferredFailedHeadBlocksDependentMessages(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	processDeferredSessionWith(attentionEntry{SessionID: "s1", Status: "done", TS: now}, func(item deferredMessage) {
+	processDeferredSessionWith(attention.Entry{SessionID: "s1", Status: "done", TS: now}, func(item deferredMessage) {
 		t.Fatalf("later message bypassed failed head: %+v", item)
 	})
 	if got := openDeferredForSession("s1"); len(got) != 2 {
@@ -259,8 +261,8 @@ func TestDeferredReplacedSessionRemainsEditable(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	e := attentionEntry{SessionID: "new", TmuxSocket: "/tmp/socket", TmuxPane: "%1"}
-	recent := []recentEntry{{attentionEntry: attentionEntry{SessionID: "old", TmuxSocket: "/tmp/socket", TmuxPane: "%1"}, ClearedTo: "new"}}
+	e := attention.Entry{SessionID: "new", TmuxSocket: "/tmp/socket", TmuxPane: "%1"}
+	recent := []attention.Recent{{Entry: attention.Entry{SessionID: "old", TmuxSocket: "/tmp/socket", TmuxPane: "%1"}, ClearedTo: "new"}}
 	ids := deferredPredecessors("new", e, recent)
 	if len(ids) != 1 || ids[0] != "old" {
 		t.Fatalf("replacement chain lost: %v", ids)

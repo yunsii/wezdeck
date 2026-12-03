@@ -26,36 +26,38 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
-func guardSession(id string) (attentionEntry, error) {
-	if !sessionIDPattern.MatchString(id) {
-		return attentionEntry{}, errors.New("invalid session id")
+func guardSession(id string) (attention.Entry, error) {
+	if !attention.SessionIDPattern.MatchString(id) {
+		return attention.Entry{}, errors.New("invalid session id")
 	}
 	entries, err := liveSessions()
 	if err != nil {
-		return attentionEntry{}, err
+		return attention.Entry{}, err
 	}
 	e, ok := entries[id]
 	if !ok {
-		return attentionEntry{}, errors.New("session not found (ended or not tracked)")
+		return attention.Entry{}, errors.New("session not found (ended or not tracked)")
 	}
 	if isPendingSessionID(id) && e.RestartPending {
-		return attentionEntry{}, errors.New("the session's agent is still starting")
+		return attention.Entry{}, errors.New("the session's agent is still starting")
 	}
 	_, _, cmd, _, _, alive := paneState(e)
 	if !alive {
-		return attentionEntry{}, errors.New("the session's tmux pane is gone")
+		return attention.Entry{}, errors.New("the session's tmux pane is gone")
 	}
 	if codexPaneUnavailable(e.AgentName, cmd) {
 		hostlog.Logf("codex_pane", "outcome=unavailable id=%s pane=%s", id, e.TmuxPane)
-		return attentionEntry{}, errors.New("the session's Codex pane is unavailable")
+		return attention.Entry{}, errors.New("the session's Codex pane is unavailable")
 	}
 	if strings.EqualFold(e.AgentName, "codex") && cmd == "codex" {
 		screen, _ := tmux.Command(e.TmuxSocket, "capture-pane", "-p", "-t", e.TmuxPane).Output()
 		if isCodexConversationLocked(string(screen)) {
 			hostlog.Logf("codex_pane", "outcome=conversation_locked id=%s pane=%s", id, e.TmuxPane)
-			return attentionEntry{}, errors.New("the Codex conversation is open in another app")
+			return attention.Entry{}, errors.New("the Codex conversation is open in another app")
 		}
 	}
 	// allowlist, not a shell denylist: whatever sits in the foreground (a
@@ -64,12 +66,12 @@ func guardSession(id string) (attentionEntry, error) {
 	// an agent binary (grok's foreground is its python focus filter)
 	if !paneHasAgentProcess(e.TmuxSocket, e.TmuxPane) &&
 		!(fakeAgentPanes() && cmd != "bash" && cmd != "zsh" && cmd != "sh") {
-		return attentionEntry{}, errors.New("the session's agent pane is unavailable")
+		return attention.Entry{}, errors.New("the session's agent pane is unavailable")
 	}
 	if act := deskActivity(e); act > 0 && time.Since(time.Unix(act, 0)) < deskIdle {
 		ago := time.Since(time.Unix(act, 0))
 		// "retry in Ns" is parsed by the phone, which counts down and resends
-		return attentionEntry{}, fmt.Errorf("someone typed at the desk %ds ago; retry in %ds",
+		return attention.Entry{}, fmt.Errorf("someone typed at the desk %ds ago; retry in %ds",
 			int(ago.Seconds()), int((deskIdle-ago).Seconds())+1)
 	}
 	return e, nil
@@ -214,7 +216,7 @@ func newUUIDv4() string {
 // Agy and Codex only allocate a real id when the first prompt is submitted,
 // so without this placeholder the web console
 // stays stuck on the previous conversation until a message is sent.
-func markPendingNewConversation(e attentionEntry) string {
+func markPendingNewConversation(e attention.Entry) string {
 	if e.TmuxPane == "" {
 		return ""
 	}
@@ -256,7 +258,7 @@ func markPendingNewConversation(e attentionEntry) string {
 	return pendingID
 }
 
-func selectCodexCurrentWorktree(e attentionEntry) error {
+func selectCodexCurrentWorktree(e attention.Entry) error {
 	script := filepath.Join(wezrepo.Root(), "scripts", "runtime", "codex-new-current-checkout.sh")
 	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Second)
 	defer cancel()
@@ -282,7 +284,7 @@ func selectCodexCurrentWorktree(e attentionEntry) error {
 	return errors.New("chooser stayed open after selecting the worktree")
 }
 
-func codexNewChooserVisible(e attentionEntry) bool {
+func codexNewChooserVisible(e attention.Entry) bool {
 	screen, err := tmux.Command(e.TmuxSocket, "capture-pane", "-p", "-t", e.TmuxPane).Output()
 	return err == nil && codexNewChooserText(string(screen))
 }
@@ -365,7 +367,7 @@ func keyToSessionWithOp(args json.RawMessage, clientOp string) (any, error) {
 	return reply, err
 }
 
-func sendSessionKey(e attentionEntry, key string) (any, error) {
+func sendSessionKey(e attention.Entry, key string) (any, error) {
 	if out, err := tmux.Command(e.TmuxSocket, "send-keys", "-t", e.TmuxPane, key).CombinedOutput(); err != nil {
 		return nil, &paneWriteError{stage: "key", detail: strings.TrimSpace(string(out))}
 	}

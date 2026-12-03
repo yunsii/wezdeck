@@ -28,6 +28,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 // deskIdle: a phone write waits this long after the last input at the desk
@@ -39,71 +41,6 @@ const deskIdle = 10 * time.Second
 
 var sessionCatalogEpoch = time.Now().UTC().Format(time.RFC3339Nano)
 
-type attentionEntry struct {
-	SessionID      string `json:"session_id"`
-	TmuxSocket     string `json:"tmux_socket"`
-	TmuxSession    string `json:"tmux_session"`
-	TmuxPane       string `json:"tmux_pane"`
-	Status         string `json:"status"`
-	WaitingKind    string `json:"waiting_kind"`
-	Reason         string `json:"reason"`
-	GitBranch      string `json:"git_branch"`
-	TS             int64  `json:"ts"`
-	LastUserPrompt string `json:"last_user_prompt"`
-	AgentName      string `json:"agent_name"`
-	WindowName     string `json:"tmux_window_name"`
-	// running_kind=background: the turn ended but harness background tasks
-	// (bg.tasks) are still alive — the TUI takes input (agent-attention.md
-	// "Background running substate").
-	RunningKind    string `json:"running_kind"`
-	RestartPending bool   `json:"restart_pending"`
-	// when this turn began / the compaction started (ms; emit.sh +
-	// attention-state-lib.sh): the phone counts elapsed time from them
-	// set on a session listed in place of an archived one whose pane was
-	// cleared (/new, /clear): the id it replaced (liveSessions)
-	ReplacedFrom string `json:"-"`
-	// set on a session listed from recent[]: the archived row it came from
-	// (session id + archived_ts), which is how the desk's sessions/focus
-	// finds it (sessionFocus)
-	archivedID       string
-	archivedTS       int64
-	archivedOrderAt  int64
-	recoveredFromPin bool
-	TurnStarted      int64 `json:"turn_started"`
-	CompactStarted   int64 `json:"compact_started"`
-	Bg               struct {
-		Tasks []bgTask `json:"tasks"`
-	} `json:"bg"`
-}
-
-type bgTask struct {
-	ID      string `json:"id"`
-	Type    string `json:"type"`
-	Summary string `json:"summary"`
-}
-
-// busy: the agent is mid-turn (not just waiting on background tasks).
-func (e attentionEntry) busy() bool {
-	return e.Status == "running" && e.RunningKind != "background"
-}
-
-func attentionFile() string {
-	if p := os.Getenv("WEZDECK_ATTENTION_FILE"); p != "" {
-		return p
-	}
-	return resolveDefaultAttentionFile()
-}
-
-type recentEntry struct {
-	attentionEntry
-	LastStatus string `json:"last_status"`
-	LiveTS     int64  `json:"live_ts"`
-	ArchivedTS int64  `json:"archived_ts"`
-	// set by the SessionStart clear hook (/new, /clear): the session that
-	// took this pane over (agent-attention/turn-lib.sh attention_mark_cleared)
-	ClearedTo string `json:"cleared_to"`
-}
-
 // sessionFocus: the payload for the local Runtime's sessions/focus (the web
 // console's 在终端中打开, this computer only) — the attention row that
 // action looks up: the live entry, or the archived one by id + archived_ts
@@ -114,7 +51,7 @@ type recentEntry struct {
 // before open-task-window learned to join the repo's WezTerm session), so
 // the jump would only raise WezTerm on some other pane — the page says so
 // instead of claiming a switch.
-func sessionFocus(id string, e attentionEntry) map[string]any {
+func sessionFocus(id string, e attention.Entry) map[string]any {
 	attached := true
 	if e.TmuxSession != "" {
 		attached = tmuxSessionAttached(e.TmuxSocket, e.TmuxSession)
@@ -122,10 +59,10 @@ func sessionFocus(id string, e attentionEntry) map[string]any {
 	return sessionFocusWithAttached(id, e, attached, true)
 }
 
-func sessionFocusWithAttached(id string, e attentionEntry, attached, known bool) map[string]any {
+func sessionFocusWithAttached(id string, e attention.Entry, attached, known bool) map[string]any {
 	out := map[string]any{"session_id": id}
-	if e.archivedID != "" {
-		out = map[string]any{"session_id": e.archivedID, "recent": true, "archived_ts": e.archivedTS}
+	if e.ArchivedID != "" {
+		out = map[string]any{"session_id": e.ArchivedID, "recent": true, "archived_ts": e.ArchivedTS}
 	}
 	if e.TmuxSession != "" && known && !attached {
 		out["detached"] = true
@@ -175,8 +112,8 @@ func transcriptCwd(path string) string {
 // agentCommands: what an agent TUI pane runs (pane_current_command).
 var agentCommands = map[string]bool{"claude": true, "codex": true, "grok": true, "grok.real": true, "agy": true}
 
-func liveSessionsWithContext(entries map[string]attentionEntry, recent []recentEntry) (map[string]attentionEntry, map[string]tmuxPaneSnap, map[string]bool) {
-	out := map[string]attentionEntry{}
+func liveSessionsWithContext(entries map[string]attention.Entry, recent []attention.Recent) (map[string]attention.Entry, map[string]tmuxPaneSnap, map[string]bool) {
+	out := map[string]attention.Entry{}
 	panes := map[string]bool{}
 	sockets := map[string]bool{}
 	closed := closedSessionsSet()
@@ -221,7 +158,7 @@ func liveSessionsWithContext(entries map[string]attentionEntry, recent []recentE
 			continue
 		}
 		cmd, profile := p.cmd, p.profile
-		isAgent := isAgentPaneSnap(p, r.attentionEntry)
+		isAgent := isAgentPaneSnap(p, r.Entry)
 		starting := !isAgent && isPendingSessionID(r.ClearedTo) &&
 			agentCommands[profileFamily(profile)] && paneHasLauncherProcessSnap(p)
 		if !isAgent && !starting {
@@ -231,25 +168,25 @@ func liveSessionsWithContext(entries map[string]attentionEntry, recent []recentE
 			continue
 		}
 		panes[key] = true
-		e := r.attentionEntry
+		e := r.Entry
 		backfillRecentPaneMeta(&e, paneMeta, key)
 		e.Status = "idle"
 		e.WaitingKind = ""
 		e.RunningKind = ""
 		e.TS = r.ArchivedTS
-		e.archivedID, e.archivedTS = r.SessionID, r.ArchivedTS
+		e.ArchivedID, e.ArchivedTS = r.SessionID, r.ArchivedTS
 		if r.LastStatus == "done" {
-			e.archivedOrderAt = r.LiveTS
+			e.ArchivedOrderAt = r.LiveTS
 		}
 		// /new or /clear in this pane: the hook archived the old session and
 		// marked it cleared_to the new one, which has no entry until its
 		// first prompt. List the new session in its place (idle, empty,
 		// sendable) so the phone can follow; the old id answers replaced_by.
-		if next := r.ClearedTo; sessionIDPattern.MatchString(next) && next != r.SessionID {
+		if next := r.ClearedTo; attention.SessionIDPattern.MatchString(next) && next != r.SessionID {
 			if current, taken := out[next]; !taken || current.TmuxPane == "" {
 				e.ReplacedFrom = r.SessionID
 				e.RestartPending = starting
-				e.archivedOrderAt = 0
+				e.ArchivedOrderAt = 0
 				e.SessionID = next
 				e.LastUserPrompt = ""
 				e.AgentName = ""
@@ -278,7 +215,7 @@ func liveSessionsWithContext(entries map[string]attentionEntry, recent []recentE
 
 // deskActivity: newest keyboard activity of any client attached to the
 // session (unix seconds), 0 when none is attached.
-func deskActivity(e attentionEntry) int64 {
+func deskActivity(e attention.Entry) int64 {
 	out, err := tmux.Command(e.TmuxSocket, "list-clients", "-t", e.TmuxSession, "-F", "#{client_activity}").Output()
 	if err != nil {
 		return 0
@@ -291,8 +228,6 @@ func deskActivity(e attentionEntry) int64 {
 	}
 	return newest
 }
-
-var sessionIDPattern = regexp.MustCompile(`^[A-Za-z0-9_.:-]{1,128}$`)
 
 func listSessions() (any, error) {
 	return listSessionsWithTiming(false, nil)
@@ -307,7 +242,7 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 		return nil, err
 	}
 	t0 := time.Now()
-	active, recent, err := readAttentionDoc()
+	active, recent, err := attention.Read()
 	timing.add("read_ms", time.Since(t0))
 	if err != nil {
 		return nil, err
@@ -359,8 +294,8 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 					cwd = recordedCwd
 				}
 			}
-			e = e.asReadOnly()
-		} else if e.interrupted(interrupt) {
+			e = readOnlyEntry(e)
+		} else if entryInterrupted(e, interrupt) {
 			e.Status = "idle"
 			e.RunningKind = ""
 		}
@@ -522,13 +457,13 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 	}, nil
 }
 
-func backgroundOf(e attentionEntry) []bgTask {
+func backgroundOf(e attention.Entry) []attention.BgTask {
 	if e.RunningKind != "background" || e.Bg.Tasks == nil {
-		return []bgTask{}
+		return []attention.BgTask{}
 	}
-	out := make([]bgTask, 0, len(e.Bg.Tasks))
+	out := make([]attention.BgTask, 0, len(e.Bg.Tasks))
 	for _, t := range e.Bg.Tasks {
-		out = append(out, bgTask{ID: t.ID, Type: t.Type, Summary: strutil.Clip(t.Summary, 120)})
+		out = append(out, attention.BgTask{ID: t.ID, Type: t.Type, Summary: strutil.Clip(t.Summary, 120)})
 	}
 	return out
 }
@@ -543,7 +478,7 @@ func sessionDetailFor(args json.RawMessage, includeArchived bool) (any, error) {
 
 func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing *rpcTiming) (any, error) {
 	var a sessionArgs
-	if json.Unmarshal(args, &a) != nil || !sessionIDPattern.MatchString(a.ID) {
+	if json.Unmarshal(args, &a) != nil || !attention.SessionIDPattern.MatchString(a.ID) {
 		return nil, errors.New("invalid session id")
 	}
 	if sessionWasClosed(a.ID) {
@@ -556,7 +491,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 		a.Limit = 5000
 	}
 	tRead := time.Now()
-	active, recent, err := readAttentionDoc()
+	active, recent, err := attention.Read()
 	timing.add("read_ms", time.Since(tRead))
 	if err != nil {
 		return nil, err
@@ -586,9 +521,9 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 	}
 	if !ok && !readOnly && a.Chat == a.ID && isEarlierChat(a.ID) {
 		// an earlier chat of a WezDeck session, asked for by name
-		var r recentEntry
+		var r attention.Recent
 		r, path, agent, cwd = savedSessionTranscript(a.ID, recent)
-		e = r.attentionEntry.asReadOnly()
+		e = readOnlyEntry(r.Entry)
 		e.TmuxPane = ""
 		readOnly = path != ""
 	}
@@ -602,7 +537,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 			}
 			if p, family, recordedCwd := restoredShellTranscript(r, paneSnap); p != "" {
 				path, agent, cwd = p, family, recordedCwd
-				e = r.attentionEntry.asReadOnly()
+				e = readOnlyEntry(r.Entry)
 				e.TmuxPane = ""
 				readOnly = true
 			}
@@ -612,7 +547,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 			for _, r := range recent {
 				if r.SessionID == a.ID && !sessionWasClosed(a.ID) {
 					if path = archivedCodexTranscript(r); path != "" {
-						e = attentionEntry{SessionID: a.ID, Status: "idle", TS: r.ArchivedTS,
+						e = attention.Entry{SessionID: a.ID, Status: "idle", TS: r.ArchivedTS,
 							AgentName: r.AgentName, WindowName: r.WindowName, GitBranch: r.GitBranch}
 						agent, readOnly = "codex", true
 					}
@@ -634,9 +569,9 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 			!isAgentPaneSnap(paneSnap[e.TmuxSocket+"|"+e.TmuxPane], e) {
 			readOnly = true
 		}
-		interrupted = !readOnly && paneAlive && e.interrupted(interrupt)
+		interrupted = !readOnly && paneAlive && entryInterrupted(e, interrupt)
 		if readOnly {
-			e = e.asReadOnly()
+			e = readOnlyEntry(e)
 		} else if interrupted {
 			e.Status = "idle"
 			e.RunningKind = ""
@@ -712,7 +647,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 		if p := paneSnap[e.TmuxSocket+"|"+e.TmuxPane]; agent == "codex" && canRecoverCodex(e, p) {
 			out["can_recover"] = true
 		}
-	} else if !e.recoveredFromPin {
+	} else if !e.RecoveredFromPin {
 		out["focus"] = sessionFocusWithAttached(a.ID, e, paneAttached, paneAlive)
 	}
 	if e.ReplacedFrom != "" {
@@ -858,7 +793,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 	// Always include the outbox field once the detail is authoritative. An
 	// explicit empty list lets the browser discard optimistic bubbles left
 	// behind by a restarted process instead of treating them as live sends.
-	outbox := reconcileSessionOutbox(a.ID, allMsgsForOutbox, e.busy(), time.Now().UnixMilli())
+	outbox := reconcileSessionOutbox(a.ID, allMsgsForOutbox, e.Busy(), time.Now().UnixMilli())
 	if outbox == nil {
 		outbox = []sentRecord{}
 	}

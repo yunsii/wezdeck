@@ -13,6 +13,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 type hostVolume struct {
@@ -77,7 +79,7 @@ func resourceStateRoot() string {
 	if root := os.Getenv("WEZDECK_HOST_RESOURCE_STATE_DIR"); root != "" {
 		return root
 	}
-	return filepath.Dir(filepath.Dir(attentionFile()))
+	return filepath.Dir(filepath.Dir(attention.File()))
 }
 
 func loadGuardThresholds() (float64, float64) {

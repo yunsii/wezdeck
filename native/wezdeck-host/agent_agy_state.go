@@ -15,6 +15,8 @@ import (
 	"strings"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 var agyAskStepRe = regexp.MustCompile(`Question\s+(\d+)/(\d+)`)
@@ -294,7 +296,7 @@ func applyAgyScreenPermission(out map[string]any, pending *pendingCall, screen s
 // agyListCardWaiting reports whether a running Agy session with an unanswered
 // tool call is currently displaying a permission confirmation dialog in its
 // tmux pane, so the session list / unread badge / Alt+j match the detail page.
-func agyListCardWaiting(e attentionEntry, path string) bool {
+func agyListCardWaiting(e attention.Entry, path string) bool {
 	if e.Status != "running" || e.WaitingKind != "" || e.TmuxPane == "" || path == "" {
 		return false
 	}
@@ -378,7 +380,7 @@ func agyModeFromArgs(argv []string) string {
 
 // resolveAgyMode returns Agy's effective execution mode so the web console can
 // always tell whether auto mode is on: in-session toggle > CLI flag > settings.json > default.
-func resolveAgyMode(e attentionEntry, t *transcript) string {
+func resolveAgyMode(e attention.Entry, t *transcript) string {
 	if t != nil && t.mode != "" {
 		return t.mode
 	}

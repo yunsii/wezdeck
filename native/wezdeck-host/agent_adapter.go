@@ -13,6 +13,8 @@ import (
 	"path/filepath"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 type agentAdapter interface {
@@ -181,7 +183,7 @@ func adapterFor(name string) agentAdapter {
 
 // findTranscript locates a session's conversation file and its agent.
 func findTranscript(sessionID string) (path, agent string) {
-	if !sessionIDPattern.MatchString(sessionID) || isPendingSessionID(sessionID) {
+	if !attention.SessionIDPattern.MatchString(sessionID) || isPendingSessionID(sessionID) {
 		return "", ""
 	}
 	home, _ := os.UserHomeDir()

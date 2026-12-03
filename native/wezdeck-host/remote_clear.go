@@ -27,6 +27,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 func clearAttention(args json.RawMessage) (any, error) {
@@ -35,7 +37,7 @@ func clearAttention(args json.RawMessage) (any, error) {
 		TS     int64  `json:"ts"`
 		Status string `json:"status"`
 	}
-	if json.Unmarshal(args, &a) != nil || !sessionIDPattern.MatchString(a.ID) {
+	if json.Unmarshal(args, &a) != nil || !attention.SessionIDPattern.MatchString(a.ID) {
 		return nil, errors.New("clear: bad session id")
 	}
 	entries, err := liveSessions()

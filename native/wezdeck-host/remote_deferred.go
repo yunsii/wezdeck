@@ -20,6 +20,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 type deferredMessage struct {
@@ -182,7 +184,7 @@ func deferredSnapshotWithReplaced(id string, previousIDs []string, sameSession m
 	return current, nil
 }
 
-func deferredPredecessors(id string, e attentionEntry, recent []recentEntry) []string {
+func deferredPredecessors(id string, e attention.Entry, recent []attention.Recent) []string {
 	seen := map[string]bool{id: true}
 	previous := make([]string, 0)
 	target := id
@@ -224,7 +226,7 @@ func enqueueDeferredMessage(args json.RawMessage, via, device, clientOp string) 
 		Attachments []string `json:"attachments"`
 		Policy      string   `json:"policy"`
 	}
-	if json.Unmarshal(args, &a) != nil || !sessionIDPattern.MatchString(a.ID) ||
+	if json.Unmarshal(args, &a) != nil || !attention.SessionIDPattern.MatchString(a.ID) ||
 		len(a.Text) > 20000 || (strings.TrimSpace(a.Text) == "" && len(a.Attachments) == 0) ||
 		(a.Policy != "after_turn" && a.Policy != "after_review") || clientOp == "" || isSlashCommand(a.Text) {
 		return nil, errors.New("invalid deferred message")
@@ -253,7 +255,7 @@ func enqueueDeferredMessage(args json.RawMessage, via, device, clientOp string) 
 		Worktree: worktree, Text: strings.TrimSpace(a.Text), Attachments: a.Attachments,
 		Policy: a.Policy, Status: "queued", CreatedAt: time.Now().UnixMilli(),
 	}
-	if e.busy() {
+	if e.Busy() {
 		item.ArmedAt = e.TS
 	}
 	err = withDeferredStore(func(s *deferredStore) error {
@@ -452,18 +454,18 @@ func setDeferredResult(id, status string, cause error) error {
 	return err
 }
 
-func processDeferredSession(e attentionEntry) {
+func processDeferredSession(e attention.Entry) {
 	processDeferredSessionWith(e, func(item deferredMessage) {
 		_, _ = changeDeferredMessage(json.RawMessage(fmt.Sprintf(`{"id":%q,"expected_policy":%q}`, item.ID, item.Policy)), "release")
 	})
 }
 
-func processDeferredSessionWith(e attentionEntry, release func(deferredMessage)) {
+func processDeferredSessionWith(e attention.Entry, release func(deferredMessage)) {
 	items := openDeferredForSession(e.SessionID)
 	if len(items) == 0 {
 		return
 	}
-	if e.busy() {
+	if e.Busy() {
 		needsArm := false
 		for _, item := range items {
 			needsArm = needsArm || (item.Status == "queued" && item.ArmedAt == 0)
@@ -569,7 +571,7 @@ func runDeferredWatcher(ctxDone <-chan struct{}) {
 			if !open {
 				continue
 			}
-			entries, recent, err := readAttentionDoc()
+			entries, recent, err := attention.Read()
 			if err != nil {
 				continue
 			}
@@ -592,7 +594,7 @@ func runDeferredWatcher(ctxDone <-chan struct{}) {
 				if _, active := entries[r.SessionID]; active {
 					continue
 				}
-				e := r.attentionEntry
+				e := r.Entry
 				e.Status = "done"
 				e.TS = r.ArchivedTS
 				processDeferredSession(e)

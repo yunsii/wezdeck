@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 func TestAgyTranscriptAdapter(t *testing.T) {
@@ -135,16 +137,16 @@ func TestAgyModeResolution(t *testing.T) {
 
 	dir := t.TempDir()
 	t.Setenv("AGY_CONFIG_DIR", dir)
-	if got := resolveAgyMode(attentionEntry{}, nil); got != "default" {
+	if got := resolveAgyMode(attention.Entry{}, nil); got != "default" {
 		t.Fatalf("missing settings.json should resolve to default, got %q", got)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "settings.json"), []byte(`{"agentMode":"auto"}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if got := resolveAgyMode(attentionEntry{}, nil); got != "auto" {
+	if got := resolveAgyMode(attention.Entry{}, nil); got != "auto" {
 		t.Fatalf("settings.json agentMode=auto: got %q", got)
 	}
-	if got := resolveAgyMode(attentionEntry{}, &transcript{mode: "plan"}); got != "plan" {
+	if got := resolveAgyMode(attention.Entry{}, &transcript{mode: "plan"}); got != "plan" {
 		t.Fatalf("transcript mode should win over settings.json: got %q", got)
 	}
 }

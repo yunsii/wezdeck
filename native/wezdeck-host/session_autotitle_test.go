@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 func TestIsSubstantivePrompt(t *testing.T) {
@@ -151,8 +153,8 @@ func TestAutoTitleHistoryRefineShiftAndCap(t *testing.T) {
 func TestShouldAutoTitleDebounceAndTriggers(t *testing.T) {
 	now := time.Unix(1_700_000_000, 0)
 	baseCtx := autoTitleContext{promptText: "p", substantiveUsers: 1, digest: "d1"}
-	running := attentionEntry{SessionID: "s1", Status: "running"}
-	done := attentionEntry{SessionID: "s1", Status: "done"}
+	running := attention.Entry{SessionID: "s1", Status: "running"}
+	done := attention.Entry{SessionID: "s1", Status: "done"}
 
 	// First turn fires even while running so new sessions get titled quickly.
 	if trig, ok := shouldAutoTitle(running, autoTitleEntry{}, false, baseCtx, now); !ok || trig != "first_turn" {
@@ -299,7 +301,7 @@ func TestAutoTitlerSweepEndToEnd(t *testing.T) {
 	titler := newAutoTitler()
 	titler.now = func() time.Time { return now }
 
-	entries := map[string]attentionEntry{
+	entries := map[string]attention.Entry{
 		convID: {SessionID: convID, AgentName: "agy", Status: "done", TS: now.UnixMilli()},
 	}
 

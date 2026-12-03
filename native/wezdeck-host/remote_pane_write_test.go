@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 func TestReadOnlyTmuxWriteStages(t *testing.T) {
@@ -31,7 +33,7 @@ func TestReadOnlyTmuxWriteStages(t *testing.T) {
 	}
 	runTmux("-f", "/dev/null", "new-session", "-ds", "probe", "cat")
 	t.Cleanup(func() { _ = tmux.Command(socket, "kill-server").Run() })
-	e := attentionEntry{SessionID: "session-test", TmuxSocket: socket, TmuxPane: "%0"}
+	e := attention.Entry{SessionID: "session-test", TmuxSocket: socket, TmuxPane: "%0"}
 	if err := pasteToPane(socket, e.TmuxPane, "detached"); err != nil {
 		t.Fatalf("detached write: %v", err)
 	}
@@ -91,7 +93,7 @@ func TestReadOnlyTmuxWriteStages(t *testing.T) {
 func TestPaneWriteLogNamesKey(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("WEZDECK_RELAY_LOG_DIR", dir)
-	e := attentionEntry{SessionID: "session-key", TmuxPane: "%7"}
+	e := attention.Entry{SessionID: "session-key", TmuxPane: "%7"}
 	logPaneWriteKey(e, "op-key", "key", "Escape", time.Now(), nil)
 	logPaneWrite(e, "op-send", "send", time.Now(), nil)
 	raw, err := os.ReadFile(filepath.Join(dir, "relay.log"))

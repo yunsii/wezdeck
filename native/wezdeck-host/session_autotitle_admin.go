@@ -17,6 +17,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 type autoTitleConfig struct {
@@ -495,7 +497,7 @@ func updateAutoTitle(args json.RawMessage) (any, error) {
 		return autoTitleStatus()
 
 	case "unlock":
-		if !sessionIDPattern.MatchString(req.SessionID) {
+		if !attention.SessionIDPattern.MatchString(req.SessionID) {
 			return nil, errors.New("invalid session_id")
 		}
 		if err := unlockSessionTitle(req.SessionID); err != nil {
@@ -510,7 +512,7 @@ func updateAutoTitle(args json.RawMessage) (any, error) {
 	case "refresh":
 		titler := getActiveTitler()
 		if req.SessionID != "" {
-			if !sessionIDPattern.MatchString(req.SessionID) {
+			if !attention.SessionIDPattern.MatchString(req.SessionID) {
 				return nil, errors.New("invalid session_id")
 			}
 			if err := queueSessionAutoTitle(req.SessionID); err != nil {

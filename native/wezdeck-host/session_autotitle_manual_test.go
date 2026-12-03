@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 func TestStripSessionReferences(t *testing.T) {
@@ -154,7 +156,7 @@ func TestAutoTitleContextKeepsOpeningAndHidesReferences(t *testing.T) {
 	add("user", "[wezdeck 会话] 起草给黄志华的上线反馈（claude）\nsession_id: b4a4\ntmux: -t %39 帮我看这个会话为什么滚动跳到底部")
 	path := writeClaudeTranscript(t, home, id, rows...)
 	hist := []autoTitleHistoryItem{{Title: "sqlite3 迁移到 Node 内置模块"}, {Title: "升级i18n后PFB实测"}}
-	ctx := buildAutoTitleContext(attentionEntry{GitBranch: "hotfix/i18n-node-sqlite"}, path, "claude", "升级i18n后PFB实测", hist)
+	ctx := buildAutoTitleContext(attention.Entry{GitBranch: "hotfix/i18n-node-sqlite"}, path, "claude", "升级i18n后PFB实测", hist)
 	p := ctx.promptText
 	for _, want := range []string{"How the session started", "node:sqlite", "Earlier titles (oldest to newest): sqlite3 迁移到 Node 内置模块 → 升级i18n后PFB实测", sessionRefMarker, "帮我看这个会话为什么滚动跳到底部", "Branch: hotfix/i18n-node-sqlite"} {
 		if !strings.Contains(p, want) {

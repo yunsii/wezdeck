@@ -13,6 +13,8 @@ import (
 	"strings"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 var trivialAckWords = map[string]bool{
@@ -103,7 +105,7 @@ func titleLine(s string, n int) string {
 	return strutil.Clip(strings.Join(strings.Fields(s), " "), n)
 }
 
-func buildAutoTitleContext(e attentionEntry, path, agent, currentTitle string, history []autoTitleHistoryItem) autoTitleContext {
+func buildAutoTitleContext(e attention.Entry, path, agent, currentTitle string, history []autoTitleHistoryItem) autoTitleContext {
 	t, err := loadTranscript(path, agent)
 	if err != nil || t == nil || len(t.messages) == 0 {
 		return autoTitleContext{}

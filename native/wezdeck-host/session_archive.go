@@ -3,12 +3,14 @@ package main
 import (
 	"strings"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 // Match the Web list's grace period for a turn that just finished.
 const recentFinishedSession = 3 * time.Minute
 
-func (e attentionEntry) asReadOnly() attentionEntry {
+func readOnlyEntry(e attention.Entry) attention.Entry {
 	e.Status = "idle"
 	e.RunningKind = ""
 	e.WaitingKind = ""
@@ -16,8 +18,8 @@ func (e attentionEntry) asReadOnly() attentionEntry {
 	return e
 }
 
-func archivedCodexTranscript(r recentEntry) string {
-	if r.LastStatus != "done" || r.ArchivedTS <= 0 || !sessionIDPattern.MatchString(r.SessionID) || isPendingSessionID(r.SessionID) {
+func archivedCodexTranscript(r attention.Recent) string {
+	if r.LastStatus != "done" || r.ArchivedTS <= 0 || !attention.SessionIDPattern.MatchString(r.SessionID) || isPendingSessionID(r.SessionID) {
 		return ""
 	}
 	if fam := profileFamily(strings.ToLower(strings.TrimSpace(r.AgentName))); fam != "" && fam != "codex" {
@@ -29,7 +31,7 @@ func archivedCodexTranscript(r recentEntry) string {
 	return ""
 }
 
-func archivedCodexCard(r recentEntry, path string) sessionCard {
+func archivedCodexCard(r attention.Recent, path string) sessionCard {
 	return sessionCard{
 		ID: r.SessionID, Name: r.AgentName, Title: resolveSessionTitle(r.SessionID, path, "codex"),
 		Window: r.WindowName, Branch: r.GitBranch, Status: "idle", Agent: "codex",
@@ -42,7 +44,7 @@ func archivedCodexCard(r recentEntry, path string) sessionCard {
 // window was restored as a shell (for example, its profile is now disabled).
 // The window name and recorded cwd must both match; a reused pane id alone
 // cannot establish ownership after tmux restarts.
-func restoredShellTranscript(r recentEntry, panes map[string]tmuxPaneSnap) (string, string, string) {
+func restoredShellTranscript(r attention.Recent, panes map[string]tmuxPaneSnap) (string, string, string) {
 	if r.SessionID == "" || r.ClearedTo != "" || r.TmuxSocket == "" || r.TmuxSession == "" || r.WindowName == "" {
 		return "", "", ""
 	}
@@ -65,7 +67,7 @@ func restoredShellTranscript(r recentEntry, panes map[string]tmuxPaneSnap) (stri
 	return "", "", ""
 }
 
-func restoredShellCard(r recentEntry, path, agent, cwd string) sessionCard {
+func restoredShellCard(r attention.Recent, path, agent, cwd string) sessionCard {
 	repo, root, tree := gitRepoMeta(cwd)
 	activity := lastTurnAt(path, agent)
 	timeSource := "transcript_turn"
@@ -83,21 +85,21 @@ func restoredShellCard(r recentEntry, path, agent, cwd string) sessionCard {
 }
 
 // Saved session metadata keeps its transcript reachable after the attention archive expires.
-func savedSessionTranscript(id string, recent []recentEntry) (recentEntry, string, string, string) {
-	if !sessionIDPattern.MatchString(id) || isPendingSessionID(id) {
-		return recentEntry{}, "", "", ""
+func savedSessionTranscript(id string, recent []attention.Recent) (attention.Recent, string, string, string) {
+	if !attention.SessionIDPattern.MatchString(id) || isPendingSessionID(id) {
+		return attention.Recent{}, "", "", ""
 	}
 	path, agent := findTranscript(id)
 	cwd := transcriptCwd(path)
 	if path == "" || cwd == "" {
-		return recentEntry{}, "", "", ""
+		return attention.Recent{}, "", "", ""
 	}
 	for _, r := range recent {
 		if r.SessionID == id {
 			return r, path, agent, cwd
 		}
 	}
-	return recentEntry{attentionEntry: attentionEntry{SessionID: id}}, path, agent, cwd
+	return attention.Recent{Entry: attention.Entry{SessionID: id}}, path, agent, cwd
 }
 
 func savedSessionIDs(pins map[string]int64, annotations map[string]sessionAnnotation) map[string]bool {
@@ -113,7 +115,7 @@ func savedSessionIDs(pins map[string]int64, annotations map[string]sessionAnnota
 	return ids
 }
 
-func appendSavedHistory(cards []sessionCard, pins map[string]int64, annotations map[string]sessionAnnotation, recent []recentEntry, listed, closed map[string]bool, aliases map[string]string) []sessionCard {
+func appendSavedHistory(cards []sessionCard, pins map[string]int64, annotations map[string]sessionAnnotation, recent []attention.Recent, listed, closed map[string]bool, aliases map[string]string) []sessionCard {
 	for id := range savedSessionIDs(pins, annotations) {
 		if listed[id] || closed[id] || isPendingSessionID(id) {
 			continue
@@ -130,13 +132,13 @@ func appendSavedHistory(cards []sessionCard, pins map[string]int64, annotations 
 	return cards
 }
 
-func savedHistoryDetail(id string, recent []recentEntry) (attentionEntry, string, string, string) {
+func savedHistoryDetail(id string, recent []attention.Recent) (attention.Entry, string, string, string) {
 	store := currentSessionStore()
 	if isPendingSessionID(id) || !savedSessionIDs(storePins(store), storeAnnotations(store))[id] {
-		return attentionEntry{}, "", "", ""
+		return attention.Entry{}, "", "", ""
 	}
 	r, path, agent, cwd := savedSessionTranscript(id, recent)
-	entry := r.attentionEntry.asReadOnly()
+	entry := readOnlyEntry(r.Entry)
 	entry.TmuxPane = ""
 	return entry, path, agent, cwd
 }
@@ -144,12 +146,12 @@ func savedHistoryDetail(id string, recent []recentEntry) (attentionEntry, string
 // replacementForArchived finds the live session that took over an archived
 // session's pane, including a pending id created for a fresh restart.
 // The pane identity also handles rollouts without a cleared_to marker.
-func replacementForArchived(id string, recent []recentEntry, entries map[string]attentionEntry) string {
+func replacementForArchived(id string, recent []attention.Recent, entries map[string]attention.Entry) string {
 	for _, r := range recent {
 		if (r.SessionID != id && r.ClearedTo != id) || r.TmuxPane == "" {
 			continue
 		}
-		if r.SessionID == id && sessionIDPattern.MatchString(r.ClearedTo) {
+		if r.SessionID == id && attention.SessionIDPattern.MatchString(r.ClearedTo) {
 			if _, ok := entries[r.ClearedTo]; ok {
 				return r.ClearedTo
 			}
@@ -168,7 +170,7 @@ func replacementForArchived(id string, recent []recentEntry, entries map[string]
 
 // clearedReplacement: the live chat that took over id's pane (/new, /clear,
 // a fresh restart), or "".
-func clearedReplacement(id string, recent []recentEntry, entries map[string]attentionEntry) string {
+func clearedReplacement(id string, recent []attention.Recent, entries map[string]attention.Entry) string {
 	if next := replacementForArchived(id, recent, entries); next != "" {
 		return next
 	}

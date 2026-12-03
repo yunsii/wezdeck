@@ -32,6 +32,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/collab"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 type managerSessionMeta struct {
@@ -63,7 +65,7 @@ func ticketIDFromCwd(cwd string) string {
 	return ""
 }
 
-func ticketIDForSession(e attentionEntry, cwd string) string {
+func ticketIDForSession(e attention.Entry, cwd string) string {
 	if id := ticketIDFromCwd(cwd); id != "" {
 		return id
 	}
@@ -94,7 +96,7 @@ func readManagerMeta(tid string) (*managerSessionMeta, error) {
 }
 
 func backfillManagerSessionID(tid, sessionID string) {
-	if tid == "" || sessionID == "" || !sessionIDPattern.MatchString(sessionID) {
+	if tid == "" || sessionID == "" || !attention.SessionIDPattern.MatchString(sessionID) {
 		return
 	}
 	p := filepath.Join(ticketsRootDir(), "_data", tid, "meta.json")

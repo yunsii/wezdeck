@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 func TestProjectHistoryListsEarlierConversations(t *testing.T) {
@@ -29,7 +31,7 @@ func TestProjectHistoryListsEarlierConversations(t *testing.T) {
 	write("empty", []string{`{"type":"summary","summary":"x"}`}, 3*time.Hour)
 	write("open-one", []string{`{"type":"user","message":{"role":"user","content":"还开着的"}}`}, 4*time.Hour)
 
-	items := projectHistory(dir, "current", map[string]attentionEntry{"open-one": {}})
+	items := projectHistory(dir, "current", map[string]attention.Entry{"open-one": {}})
 	if len(items) != 3 {
 		t.Fatalf("want newer, older, open-one; got %+v", items)
 	}

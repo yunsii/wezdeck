@@ -11,6 +11,8 @@ import (
 	"sync"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 var sessionAnomalyObs = struct {
@@ -48,7 +50,7 @@ func observePinnedSessionRecovery(ids []string) {
 	}
 }
 
-func recentPendingIDsForPane(recent []recentEntry, socket, pane string) map[string]bool {
+func recentPendingIDsForPane(recent []attention.Recent, socket, pane string) map[string]bool {
 	if pane == "" {
 		return nil
 	}

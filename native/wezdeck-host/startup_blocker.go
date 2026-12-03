@@ -15,6 +15,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 var errStartupBlocked = errors.New("the agent is waiting at its Bypass Permissions confirmation; answer it at the terminal")
@@ -39,7 +41,7 @@ func paneStartupBlocker(socket, pane string) string {
 }
 
 // refuseStartupBlocked guards a write into a session's pane.
-func refuseStartupBlocked(e attentionEntry, id, action string) error {
+func refuseStartupBlocked(e attention.Entry, id, action string) error {
 	kind := paneStartupBlocker(e.TmuxSocket, e.TmuxPane)
 	if kind == "" {
 		return nil

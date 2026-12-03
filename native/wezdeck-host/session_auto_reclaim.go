@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 const autoReclaimInterval = 24 * time.Hour
@@ -73,7 +75,7 @@ func autoCreatedWorktreeAt(tree string) (time.Time, bool) {
 }
 
 func archivedWorktreeCandidates(now time.Time, catalog map[string]catalogEntry) map[string]string {
-	files, err := os.ReadDir(attentionFile() + ".closed-sessions")
+	files, err := os.ReadDir(attention.File() + ".closed-sessions")
 	if err != nil {
 		return nil
 	}

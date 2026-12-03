@@ -8,6 +8,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 var paneA = wdPane{Socket: "/tmp/tmux-1000/default", TmuxSession: "wt_a", Pane: "%73"}
@@ -86,11 +88,11 @@ func TestBindChatPaneHasOneSession(t *testing.T) {
 
 // The 2026-12-01 state: a pinned Claude chat cleared with /new in %73.
 func TestMigrateSessionStoreFromAttention(t *testing.T) {
-	recent := []recentEntry{
-		{attentionEntry: attentionEntry{SessionID: "023a0e62", TmuxSocket: paneA.Socket, TmuxSession: paneA.TmuxSession, TmuxPane: "%73"},
+	recent := []attention.Recent{
+		{Entry: attention.Entry{SessionID: "023a0e62", TmuxSocket: paneA.Socket, TmuxSession: paneA.TmuxSession, TmuxPane: "%73"},
 			ArchivedTS: 100, ClearedTo: "ed19c73e"},
-		{attentionEntry: attentionEntry{SessionID: "older", TmuxSocket: paneA.Socket, TmuxPane: "%10"}, ArchivedTS: 50},
-		{attentionEntry: attentionEntry{SessionID: "to-pending", TmuxPane: "%11"}, ArchivedTS: 60,
+		{Entry: attention.Entry{SessionID: "older", TmuxSocket: paneA.Socket, TmuxPane: "%10"}, ArchivedTS: 50},
+		{Entry: attention.Entry{SessionID: "to-pending", TmuxPane: "%11"}, ArchivedTS: 60,
 			ClearedTo: "pending-00000000-0000-4000-8000-000000000001"},
 	}
 	s := migrateSessionStore(recent, 200)
@@ -243,7 +245,7 @@ func TestBindChatOccupiedSessionStartsAnother(t *testing.T) {
 // A migrated chain whose chats both run is split: the earlier keeps the
 // session (and its pin), the later starts its own on its pane.
 func TestSplitLiveCollisions(t *testing.T) {
-	s := migrateSessionStore([]recentEntry{{attentionEntry: attentionEntry{SessionID: "old", TmuxPane: "%1"}, ArchivedTS: 1, ClearedTo: "fresh"}}, 1)
+	s := migrateSessionStore([]attention.Recent{{Entry: attention.Entry{SessionID: "old", TmuxPane: "%1"}, ArchivedTS: 1, ClearedTo: "fresh"}}, 1)
 	sid := s.ByAgent["old"]
 	s.Sessions[sid].PinnedAt = 9
 	obs := []chatObservation{{AgentID: "fresh", Pane: paneA}, {AgentID: "old", Pane: paneB}}

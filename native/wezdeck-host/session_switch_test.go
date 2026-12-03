@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 func writeHistoryFixture(t *testing.T, path, body string) {
@@ -44,7 +46,7 @@ func TestHistoryForWorktreeKeepsAgentAndCheckoutBoundaries(t *testing.T) {
 		"rollout-2026-11-29T11-00-00-99999999-9999-4999-8999-999999999999.jsonl")
 	writeHistoryFixture(t, subagentPath,
 		`{"type":"session_meta","payload":{"id":"99999999-9999-4999-8999-999999999999","cwd":"`+cwd+`","source":{"subagent":{"other":"guardian"}}}}`+"\n")
-	items := historyForWorktree(attentionEntry{SessionID: "codex-current", AgentName: "codex"}, cwd, "codex", nil, nil)
+	items := historyForWorktree(attention.Entry{SessionID: "codex-current", AgentName: "codex"}, cwd, "codex", nil, nil)
 	if len(items) != 1 || items[0].ID != codexID || !items[0].CanSwitch {
 		t.Fatalf("Codex history crossed checkout or subagent boundary: %+v", items)
 	}
@@ -54,13 +56,13 @@ func TestHistoryForWorktreeKeepsAgentAndCheckoutBoundaries(t *testing.T) {
 		`{"type":"user","message":{"content":"base"}}`+"\n")
 	writeHistoryFixture(t, filepath.Join(home, ".config", "claude-profiles", "kimi-home", "projects", project, "kimi-old.jsonl"),
 		`{"type":"user","message":{"content":"kimi"}}`+"\n")
-	items = historyForWorktree(attentionEntry{SessionID: "kimi-current", AgentName: "claude"}, cwd, "claude_kimi", nil, nil)
+	items = historyForWorktree(attention.Entry{SessionID: "kimi-current", AgentName: "claude"}, cwd, "claude_kimi", nil, nil)
 	if len(items) != 1 || items[0].ID != "kimi-old" || items[0].Prompt != "kimi" {
 		t.Fatalf("Claude profile histories mixed: %+v", items)
 	}
 
 	writeHistoryFixture(t, filepath.Join(home, ".grok", "sessions", url.PathEscape(cwd), "grok-old", "chat_history.jsonl"), "{}\n")
-	items = historyForWorktree(attentionEntry{SessionID: "grok-current", AgentName: "grok"}, cwd, "grok", nil, nil)
+	items = historyForWorktree(attention.Entry{SessionID: "grok-current", AgentName: "grok"}, cwd, "grok", nil, nil)
 	if len(items) != 1 || items[0].ID != "grok-old" {
 		t.Fatalf("Grok history did not follow cwd directory: %+v", items)
 	}
@@ -68,10 +70,10 @@ func TestHistoryForWorktreeKeepsAgentAndCheckoutBoundaries(t *testing.T) {
 	const agyID = "33333333-3333-4333-8333-333333333333"
 	writeHistoryFixture(t, filepath.Join(home, ".gemini", "antigravity-cli", "brain", agyID,
 		".system_generated", "logs", "transcript_full.jsonl"), "{}\n")
-	current := attentionEntry{SessionID: "agy-current", AgentName: "agy", TmuxSocket: "/tmp/fixture.sock", TmuxSession: "work", TmuxPane: "%1"}
-	recent := []recentEntry{{attentionEntry: attentionEntry{SessionID: agyID, TmuxSocket: current.TmuxSocket,
+	current := attention.Entry{SessionID: "agy-current", AgentName: "agy", TmuxSocket: "/tmp/fixture.sock", TmuxSession: "work", TmuxPane: "%1"}
+	recent := []attention.Recent{{Entry: attention.Entry{SessionID: agyID, TmuxSocket: current.TmuxSocket,
 		TmuxSession: current.TmuxSession, TmuxPane: current.TmuxPane, LastUserPrompt: "old task"}},
-		{attentionEntry: attentionEntry{SessionID: "other-agy", TmuxSocket: current.TmuxSocket,
+		{Entry: attention.Entry{SessionID: "other-agy", TmuxSocket: current.TmuxSocket,
 			TmuxSession: current.TmuxSession, TmuxPane: "%2"}}}
 	items = historyForWorktree(current, cwd, "agy", nil, recent)
 	if len(items) != 1 || items[0].ID != agyID || items[0].Prompt != "old task" {
@@ -244,7 +246,7 @@ func TestSwitchConversationReplacesIdleSourceAfterTargetReady(t *testing.T) {
 
 func TestSwitchCodexClearedConversationReusesBlankSourcePane(t *testing.T) {
 	t.Setenv("WEZDECK_FORCE_FRESH_SESSION", "0")
-	dir, socket, pane, attention, _ := agyNewConvFixture(t, "codex")
+	dir, socket, pane, attPath, _ := agyNewConvFixture(t, "codex")
 	t.Setenv("HOME", dir)
 	t.Setenv("WEZDECK_AGENT_PROFILE_SETTINGS_DIR", filepath.Join(dir, "settings"))
 	_ = exec.Command("tmux", "-S", socket, "set-option", "-p", "-t", pane, "@wezterm_agent_profile", "codex").Run()
@@ -261,7 +263,7 @@ func TestSwitchCodexClearedConversationReusesBlankSourcePane(t *testing.T) {
 			"agent_name": "codex", "cleared_to": pendingID, "last_status": "done", "archived_ts": time.Now().UnixMilli(),
 		}},
 	})
-	if err := os.WriteFile(attention, doc, 0o600); err != nil {
+	if err := os.WriteFile(attPath, doc, 0o600); err != nil {
 		t.Fatal(err)
 	}
 	bin := filepath.Join(dir, "bin", "codex")

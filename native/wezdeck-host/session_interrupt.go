@@ -12,6 +12,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 // Match the terminal's own cancellation notices. Compare with a capture
@@ -25,7 +27,7 @@ var interruptNotice = map[string]*regexp.Regexp{
 
 var interruptInFlight sync.Map
 
-func (e attentionEntry) interruptTurn() string {
+func interruptTurn(e attention.Entry) string {
 	started := e.TurnStarted
 	if started == 0 {
 		started = e.TS
@@ -33,11 +35,11 @@ func (e attentionEntry) interruptTurn() string {
 	return e.SessionID + "/" + strconv.FormatInt(started, 10)
 }
 
-func (e attentionEntry) interrupted(marker string) bool {
-	return (e.busy() || e.Status == "idle") && marker == e.interruptTurn()
+func entryInterrupted(e attention.Entry, marker string) bool {
+	return (e.Busy() || e.Status == "idle") && marker == interruptTurn(e)
 }
 
-func interruptSession(e attentionEntry) (any, error) {
+func interruptSession(e attention.Entry) (any, error) {
 	agent := sessionAgentFamily(e)
 	notice := interruptNotice[agent]
 	if notice == nil {
@@ -49,11 +51,11 @@ func interruptSession(e attentionEntry) (any, error) {
 	}
 	defer interruptInFlight.Delete(key)
 	_, _, _, _, _, marker, alive := paneStateWithInterrupt(e)
-	if !alive || !e.busy() {
+	if !alive || !e.Busy() {
 		return nil, errors.New("the session has no running turn")
 	}
 	reply := map[string]any{"v": 1, "ok": true, "interrupted": true}
-	if e.interrupted(marker) {
+	if entryInterrupted(e, marker) {
 		return reply, nil
 	}
 	capture := func() ([]byte, error) {
@@ -73,7 +75,7 @@ func interruptSession(e attentionEntry) (any, error) {
 		screen, err := capture()
 		if err == nil && len(notice.FindAllIndex(screen, -1)) > seen {
 			if out, err := tmux.Command(e.TmuxSocket, "set-option", "-p", "-t", e.TmuxPane,
-				"@wezdeck_interrupted_turn", e.interruptTurn()).CombinedOutput(); err != nil {
+				"@wezdeck_interrupted_turn", interruptTurn(e)).CombinedOutput(); err != nil {
 				return nil, fmt.Errorf("record interrupt: %s", strings.TrimSpace(string(out)))
 			}
 			hostlog.Logf("session_interrupt", "id=%s agent=%s outcome=confirmed ms=%d", e.SessionID, agent, time.Since(start).Milliseconds())

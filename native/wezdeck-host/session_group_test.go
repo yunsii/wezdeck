@@ -11,6 +11,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 func TestDeleteOrphanedSessionKeepsTranscript(t *testing.T) {
@@ -48,9 +50,9 @@ func TestDeleteOrphanedSessionKeepsTranscript(t *testing.T) {
 	if !sessionWasClosed("s1") {
 		t.Fatal("orphaned session was not closed")
 	}
-	active, _, err := readAttentionDoc()
+	active, _, err := attention.Read()
 	if err != nil || active["s1"].SessionID != "" {
-		t.Fatalf("orphaned attention entry was not cleared: %v, %v", active["s1"], err)
+		t.Fatalf("orphaned attPath entry was not cleared: %v, %v", active["s1"], err)
 	}
 	after, err := listSessionsFor(true)
 	if err != nil || len(after.(map[string]any)["sessions"].([]sessionCard)) != 0 {
@@ -68,10 +70,10 @@ func TestDeleteOrphanedSessionKeepsTranscript(t *testing.T) {
 }
 
 func TestStaleSessionNameCannotReuseAnotherPane(t *testing.T) {
-	_, socket, pane, attention := restartFixture(t)
-	entry := attentionEntry{SessionID: "s1", TmuxSocket: socket, TmuxSession: "test-fixture-gone", TmuxPane: pane, AgentName: "claude"}
+	_, socket, pane, attPath := restartFixture(t)
+	entry := attention.Entry{SessionID: "s1", TmuxSocket: socket, TmuxSession: "test-fixture-gone", TmuxPane: pane, AgentName: "claude"}
 	doc, _ := json.Marshal(map[string]any{"entries": map[string]any{"s1": entry}})
-	if err := os.WriteFile(attention, doc, 0600); err != nil {
+	if err := os.WriteFile(attPath, doc, 0600); err != nil {
 		t.Fatal(err)
 	}
 	if _, _, _, _, _, alive := paneState(entry); alive {
@@ -88,13 +90,13 @@ func TestStaleSessionNameCannotReuseAnotherPane(t *testing.T) {
 
 func TestStaleRecentCannotShadowRealPaneSession(t *testing.T) {
 	_, socket, pane, _ := restartFixture(t)
-	stale := recentEntry{attentionEntry: attentionEntry{
+	stale := attention.Recent{Entry: attention.Entry{
 		SessionID: "fixture", TmuxSocket: socket, TmuxSession: "gone", TmuxPane: pane, AgentName: "claude",
 	}, ArchivedTS: 2}
-	real := recentEntry{attentionEntry: attentionEntry{
+	real := attention.Recent{Entry: attention.Entry{
 		SessionID: "real", TmuxSocket: socket, TmuxSession: "work", TmuxPane: pane, AgentName: "claude",
 	}, ArchivedTS: 1}
-	entries, _, _ := liveSessionsWithContext(nil, []recentEntry{stale, real})
+	entries, _, _ := liveSessionsWithContext(nil, []attention.Recent{stale, real})
 	if _, ok := entries["fixture"]; ok {
 		t.Fatal("stale recent entry reused a pane in another session")
 	}
@@ -104,7 +106,7 @@ func TestStaleRecentCannotShadowRealPaneSession(t *testing.T) {
 }
 
 func TestDeleteSessionAfterAgentExitsToShell(t *testing.T) {
-	dir, socket, pane, attention := restartFixture(t)
+	dir, socket, pane, attPath := restartFixture(t)
 	t.Setenv("HOME", dir)
 	t.Setenv("WEZDECK_AGENT_SESSION_PINS_PATH", filepath.Join(dir, "pins.json"))
 	repo, err := filepath.Abs("../..")
@@ -122,7 +124,7 @@ func TestDeleteSessionAfterAgentExitsToShell(t *testing.T) {
 	}
 	deadline := time.Now().Add(2 * time.Second)
 	for {
-		_, _, command, _, _, alive := paneState(attentionEntry{TmuxSocket: socket, TmuxPane: pane})
+		_, _, command, _, _, alive := paneState(attention.Entry{TmuxSocket: socket, TmuxPane: pane})
 		if alive && command == "bash" {
 			break
 		}
@@ -142,9 +144,9 @@ func TestDeleteSessionAfterAgentExitsToShell(t *testing.T) {
 		"#{pane_current_command}|#{@wezterm_agent_session_id}").Output(); err != nil || strings.TrimSpace(string(out)) != "bash|" {
 		t.Fatalf("shell must survive without the old pin: %v, %q", err, out)
 	}
-	active, _, err := readAttentionDoc()
+	active, _, err := attention.Read()
 	if err != nil || active["s1"].SessionID != "" {
-		t.Fatalf("exited agent attention remains in %s: %v, %v", attention, active["s1"], err)
+		t.Fatalf("exited agent attPath remains in %s: %v, %v", attPath, active["s1"], err)
 	}
 }
 
@@ -172,9 +174,9 @@ func TestDeleteOldSessionAfterPaneStartsAnotherAgent(t *testing.T) {
 		"#{pane_current_command}|#{@wezterm_agent_session_id}").Output(); err != nil || strings.TrimSpace(string(out)) != "claude|new-session" {
 		t.Fatalf("new agent must keep its pane and pin: %v, %q", err, out)
 	}
-	active, _, err := readAttentionDoc()
+	active, _, err := attention.Read()
 	if err != nil || active["s1"].SessionID != "" {
-		t.Fatalf("old attention entry remains: %v, %v", active["s1"], err)
+		t.Fatalf("old attPath entry remains: %v, %v", active["s1"], err)
 	}
 }
 
@@ -437,7 +439,7 @@ func TestWaitForWorktreeReleaseAllowsAgentExit(t *testing.T) {
 }
 
 func TestDeleteArchivedSessionPreservesReusedPane(t *testing.T) {
-	dir, socket, pane, attention := restartFixture(t)
+	dir, socket, pane, attPath := restartFixture(t)
 	t.Setenv("WEZDECK_ACCESS_LEDGER", filepath.Join(dir, "ledger.json"))
 	run := func(name string, args ...string) {
 		t.Helper()
@@ -450,11 +452,11 @@ func TestDeleteArchivedSessionPreservesReusedPane(t *testing.T) {
 		filepath.Join(dir, "pane-bin", "claude"), "600")
 	run("tmux", "-S", socket, "set-option", "-p", "-t", pane, "@wezterm_agent_session_id", "new-session")
 	doc := fmt.Sprintf(`{"recent":[{"session_id":"s1","tmux_socket":%q,"tmux_pane":%q,"agent_name":"claude","archived_ts":100}]}`, socket, pane)
-	if err := os.WriteFile(attention, []byte(doc), 0600); err != nil {
+	if err := os.WriteFile(attPath, []byte(doc), 0600); err != nil {
 		t.Fatal(err)
 	}
 	entry, _, _, err := sessionGroupTarget("s1")
-	if err != nil || entry.archivedID != "s1" {
+	if err != nil || entry.ArchivedID != "s1" {
 		t.Fatalf("archive fixture: %v", err)
 	}
 	result, err := deleteGroupedSession([]byte(`{"id":"s1","confirm":true}`))

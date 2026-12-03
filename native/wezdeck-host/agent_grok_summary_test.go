@@ -4,6 +4,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 // an empty Grok session (no reply yet): model and effort come from
@@ -27,7 +29,7 @@ func TestGrokSummaryModelForAnEmptySession(t *testing.T) {
 		t.Fatal(err)
 	}
 	rows := map[string]string{}
-	for _, g := range sessionMeta(attentionEntry{SessionID: "s1"}, history, "grok", tr) {
+	for _, g := range sessionMeta(attention.Entry{SessionID: "s1"}, history, "grok", tr) {
 		if g.Name == "session" {
 			for _, r := range g.Rows {
 				rows[r.Key] = r.Value

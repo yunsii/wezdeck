@@ -17,6 +17,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 type catalogOpenJob struct {
@@ -113,7 +115,7 @@ func catalogOpenStatus(args json.RawMessage) (any, error) {
 	return map[string]any{"v": 1, "ok": true, "job": job}, nil
 }
 
-func catalogAnchor(entry catalogEntry, live map[string]attentionEntry) (attentionEntry, bool) {
+func catalogAnchor(entry catalogEntry, live map[string]attention.Entry) (attention.Entry, bool) {
 	for _, source := range live {
 		_, cwd, cmd, _, _, alive := paneState(source)
 		if !alive || !isAgentPane(cmd, source) {
@@ -124,7 +126,7 @@ func catalogAnchor(entry catalogEntry, live map[string]attentionEntry) (attentio
 			return source, true
 		}
 	}
-	return attentionEntry{}, false
+	return attention.Entry{}, false
 }
 
 func catalogDefaultSocket() string {

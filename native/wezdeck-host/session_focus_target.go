@@ -3,6 +3,8 @@ package main
 import (
 	"encoding/json"
 	"errors"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 // Resolve only the tmux address. Starting a Windows terminal remains a host action.
@@ -15,16 +17,16 @@ func sessionFocusTarget(payload json.RawMessage) (any, error) {
 	if json.Unmarshal(payload, &request) != nil || request.SessionID == "" {
 		return nil, errors.New("session focus target is invalid")
 	}
-	active, recent, err := readAttentionDoc()
+	active, recent, err := attention.Read()
 	if err != nil {
 		return nil, err
 	}
-	var entry attentionEntry
+	var entry attention.Entry
 	if request.Recent {
 		found := false
 		for _, row := range recent {
 			if row.SessionID == request.SessionID && (request.ArchivedTS == 0 || row.ArchivedTS == request.ArchivedTS) {
-				entry, found = row.attentionEntry, true
+				entry, found = row.Entry, true
 				break
 			}
 		}

@@ -1,5 +1,9 @@
 package main
 
+import (
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
+)
+
 // Session list projection helpers split out of remote_session.go:
 //   - dropEmptyHandoffSplashes: hides idle empty splash cards when the prior
 //     session still runs on another pane with real chat (short-circuits in O(N)
@@ -27,7 +31,7 @@ func sessionHasVisibleChat(id string) bool {
 // dropEmptyHandoffSplashes removes idle empty cards that only exist because
 // this pane's cleared_to pointed here, while the prior session id is still
 // listed (alive on another pane) with real chat — the resume-to-splash case.
-func dropEmptyHandoffSplashes(cards []sessionCard, recent []recentEntry) []sessionCard {
+func dropEmptyHandoffSplashes(cards []sessionCard, recent []attention.Recent) []sessionCard {
 	listed := make(map[string]bool, len(cards))
 	for _, c := range cards {
 		listed[c.ID] = true
@@ -35,7 +39,7 @@ func dropEmptyHandoffSplashes(cards []sessionCard, recent []recentEntry) []sessi
 	handoffTarget := map[string]bool{}
 	for _, r := range recent {
 		next := r.ClearedTo
-		if !sessionIDPattern.MatchString(next) || !listed[next] || !listed[r.SessionID] {
+		if !attention.SessionIDPattern.MatchString(next) || !listed[next] || !listed[r.SessionID] {
 			continue
 		}
 		handoffTarget[next] = true

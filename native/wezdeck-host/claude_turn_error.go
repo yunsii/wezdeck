@@ -6,6 +6,8 @@ import (
 	"io"
 	"os"
 	"sync"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 type claudeTurnEnd struct {
@@ -107,8 +109,8 @@ func scanClaudeTurnEnd(path string, size int64) claudeTurnEnd {
 	return result
 }
 
-func settleClaudeAPIError(e attentionEntry, path, agent string) attentionEntry {
-	if agent == "claude" && e.busy() {
+func settleClaudeAPIError(e attention.Entry, path, agent string) attention.Entry {
+	if agent == "claude" && e.Busy() {
 		if at := claudeTurnAPIErrorAt(path, e.TurnStarted); at > 0 {
 			e.Status = "done"
 			e.RunningKind = ""

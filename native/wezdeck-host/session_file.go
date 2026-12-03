@@ -32,6 +32,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 const (
@@ -157,7 +159,7 @@ func sessionAllowedRoots(id, cwd, repoRoot, home string) []allowedRoot {
 	}
 	addWorkDir(cwd)
 	addWorkDir(repoRoot)
-	if home != "" && sessionIDPattern.MatchString(id) {
+	if home != "" && attention.SessionIDPattern.MatchString(id) {
 		add(filepath.Join(home, ".gemini", "antigravity-cli", "brain", id), false, false)
 		add(filepath.Join(home, ".claude", "plans"), true, false)
 		if matches, err := filepath.Glob(filepath.Join(home, ".grok", "sessions", "*", id)); err == nil {
@@ -388,11 +390,11 @@ func readSessionFile(id, rawPath string, lineStart, lineEnd int, cwd, repoRoot, 
 
 func sessionFile(args json.RawMessage) (any, error) {
 	var a sessionFileArgs
-	if json.Unmarshal(args, &a) != nil || !sessionIDPattern.MatchString(a.ID) {
+	if json.Unmarshal(args, &a) != nil || !attention.SessionIDPattern.MatchString(a.ID) {
 		return nil, errors.New("invalid session id")
 	}
 	start := time.Now()
-	active, recent, err := readAttentionDoc()
+	active, recent, err := attention.Read()
 	if err != nil {
 		return nil, err
 	}

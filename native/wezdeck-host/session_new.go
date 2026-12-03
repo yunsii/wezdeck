@@ -44,6 +44,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 type repoChoice struct {
@@ -609,7 +611,7 @@ func clearWorkspaceTrust(ctx context.Context, id, socket, pane string, allowManu
 
 func paneAttentionIDs(socket, pane string) map[string]bool {
 	out := map[string]bool{}
-	entries, _, err := readAttentionDoc()
+	entries, _, err := attention.Read()
 	if err != nil {
 		return out
 	}
@@ -795,7 +797,7 @@ func sendNewSessionPromptWithTelemetry(ctx context.Context, id, socket, target, 
 	pasteStart := time.Now()
 	err = pasteToPane(socket, target, prompt)
 	tel.PasteMS = time.Since(pasteStart).Milliseconds()
-	logPaneWrite(attentionEntry{SessionID: "job:" + id, TmuxSocket: socket, TmuxPane: target}, id, "session.new", pasteStart, err)
+	logPaneWrite(attention.Entry{SessionID: "job:" + id, TmuxSocket: socket, TmuxPane: target}, id, "session.new", pasteStart, err)
 	if err != nil {
 		return err
 	}

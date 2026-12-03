@@ -11,6 +11,8 @@ import (
 	"os"
 	"strconv"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 type metaRow struct {
@@ -36,12 +38,12 @@ func msTime(ms int64) string {
 	return time.UnixMilli(ms).Format(time.RFC3339)
 }
 
-func sessionMeta(e attentionEntry, path, agent string, t *transcript) []metaGroup {
+func sessionMeta(e attention.Entry, path, agent string, t *transcript) []metaGroup {
 	_, cwd, cmd, index, _, alive := paneState(e)
 	return sessionMetaWithPane(e, path, agent, t, cwd, cmd, index, alive)
 }
 
-func sessionMetaWithPane(e attentionEntry, path, agent string, t *transcript, cwd, cmd string, index int, alive bool) []metaGroup {
+func sessionMetaWithPane(e attention.Entry, path, agent string, t *transcript, cwd, cmd string, index int, alive bool) []metaGroup {
 	session := metaGroup{Name: "session"}
 	session.add("id", e.SessionID)
 	session.add("agent", agent)

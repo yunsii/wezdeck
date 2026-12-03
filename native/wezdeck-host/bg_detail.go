@@ -15,10 +15,12 @@ import (
 	"strings"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 type bgDetail struct {
-	bgTask
+	attention.BgTask
 	Tool    string   `json:"tool,omitempty"`
 	Label   string   `json:"label,omitempty"`   // the call's description, else its command
 	Command string   `json:"command,omitempty"` // what it runs (clipped)
@@ -44,10 +46,10 @@ func bgTasksRoot() string {
 // enrichBackground: each task with what the transcript and its output file
 // say; a task neither knows keeps its id / summary only. Callers hold
 // transcriptsMu when t is shared.
-func enrichBackground(tasks []bgTask, t *transcript, sessionID string) []bgDetail {
+func enrichBackground(tasks []attention.BgTask, t *transcript, sessionID string) []bgDetail {
 	out := make([]bgDetail, 0, len(tasks))
 	for _, task := range tasks {
-		d := bgDetail{bgTask: task}
+		d := bgDetail{BgTask: task}
 		if t != nil {
 			if idx, ok := t.tasks[task.ID]; ok && idx < len(t.messages) {
 				msg := t.messages[idx]
@@ -66,7 +68,7 @@ func enrichBackground(tasks []bgTask, t *transcript, sessionID string) []bgDetai
 // bgOutputTail: the last non-empty lines of the task's output, ANSI
 // stripped; nil when there is no output file (yet).
 func bgOutputTail(sessionID, taskID string) []string {
-	if !sessionIDPattern.MatchString(sessionID) || strings.ContainsAny(taskID, `/\*?[`) || taskID == "" {
+	if !attention.SessionIDPattern.MatchString(sessionID) || strings.ContainsAny(taskID, `/\*?[`) || taskID == "" {
 		return nil
 	}
 	matches, _ := filepath.Glob(filepath.Join(bgTasksRoot(), "claude-*", "*", sessionID, "tasks", taskID+".output"))

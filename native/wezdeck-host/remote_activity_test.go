@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 func TestLastTurnAtIgnoresTouchedMtime(t *testing.T) {
@@ -62,32 +64,32 @@ func TestLastTurnAtFindsStampBehindGiantLines(t *testing.T) {
 }
 
 func TestSessionOrderAtUsesTurnBoundaries(t *testing.T) {
-	if got := sessionOrderAt(attentionEntry{Status: "running", TS: 900, TurnStarted: 100}, 950); got != 100 {
+	if got := sessionOrderAt(attention.Entry{Status: "running", TS: 900, TurnStarted: 100}, 950); got != 100 {
 		t.Fatalf("running output changed order time: %d", got)
 	}
-	if got := sessionOrderAt(attentionEntry{Status: "waiting", TS: 900, TurnStarted: 100}, 950); got != 100 {
+	if got := sessionOrderAt(attention.Entry{Status: "waiting", TS: 900, TurnStarted: 100}, 950); got != 100 {
 		t.Fatalf("waiting changed order time: %d", got)
 	}
-	if got := sessionOrderAt(attentionEntry{Status: "done", TS: 200, TurnStarted: 100}, 950); got != 200 {
+	if got := sessionOrderAt(attention.Entry{Status: "done", TS: 200, TurnStarted: 100}, 950); got != 200 {
 		t.Fatalf("completion should set order time: %d", got)
 	}
-	if got := sessionOrderAt(attentionEntry{Status: "idle"}, 150); got != 150 {
+	if got := sessionOrderAt(attention.Entry{Status: "idle"}, 150); got != 150 {
 		t.Fatalf("idle fallback: %d", got)
 	}
-	if got := sessionOrderAt(attentionEntry{Status: "idle", TS: 900, archivedOrderAt: 200}, 950); got != 200 {
+	if got := sessionOrderAt(attention.Entry{Status: "idle", TS: 900, ArchivedOrderAt: 200}, 950); got != 200 {
 		t.Fatalf("opening a completed session changed order time: %d", got)
 	}
 }
 
 func TestSessionOrderSource(t *testing.T) {
 	cases := []struct {
-		entry attentionEntry
+		entry attention.Entry
 		want  string
 	}{
-		{attentionEntry{Status: "idle"}, "window_activity"},
-		{attentionEntry{Status: "running", TurnStarted: 100}, "turn_started"},
-		{attentionEntry{Status: "done", TS: 200}, "completion"},
-		{attentionEntry{archivedOrderAt: 300}, "archived_live"},
+		{attention.Entry{Status: "idle"}, "window_activity"},
+		{attention.Entry{Status: "running", TurnStarted: 100}, "turn_started"},
+		{attention.Entry{Status: "done", TS: 200}, "completion"},
+		{attention.Entry{ArchivedOrderAt: 300}, "archived_live"},
 	}
 	for _, tc := range cases {
 		if got := sessionOrderSource(tc.entry, "window_activity"); got != tc.want {

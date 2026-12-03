@@ -17,6 +17,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 const (
@@ -57,7 +59,7 @@ func sessionGit(args json.RawMessage) (any, error) {
 	var a struct {
 		ID string `json:"id"`
 	}
-	if json.Unmarshal(args, &a) != nil || !sessionIDPattern.MatchString(a.ID) {
+	if json.Unmarshal(args, &a) != nil || !attention.SessionIDPattern.MatchString(a.ID) {
 		return nil, errors.New("invalid session id")
 	}
 	live, err := liveSessions()

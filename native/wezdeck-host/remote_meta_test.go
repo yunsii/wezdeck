@@ -4,6 +4,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 func TestSessionMetaGroupsKnownValuesOnly(t *testing.T) {
@@ -14,7 +16,7 @@ func TestSessionMetaGroupsKnownValuesOnly(t *testing.T) {
 		t.Fatal(err)
 	}
 	// a socket that does not exist: never ask the machine's real tmux server
-	e := attentionEntry{SessionID: "s-1", Status: "done", AgentName: "demo", GitBranch: "main",
+	e := attention.Entry{SessionID: "s-1", Status: "done", AgentName: "demo", GitBranch: "main",
 		TmuxSocket: filepath.Join(t.TempDir(), "no-tmux"), TmuxSession: "w", TmuxPane: "%9"}
 	groups := sessionMeta(e, path, "claude", tr)
 	got := map[string]map[string]string{}

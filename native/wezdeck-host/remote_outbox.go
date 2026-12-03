@@ -23,6 +23,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 const (
@@ -593,7 +595,7 @@ func outboxPinnedUploads() map[string]bool {
 
 // sessionTranscriptLen returns the current parsed message count of a session
 // (cached incrementally) to anchor future outbox reconciliation.
-func sessionTranscriptLen(e attentionEntry) int {
+func sessionTranscriptLen(e attention.Entry) int {
 	path, agent := findTranscript(e.SessionID)
 	if path == "" {
 		return 0
@@ -608,7 +610,7 @@ func sessionTranscriptLen(e attentionEntry) int {
 	return n
 }
 
-func sessionRepoMeta(e attentionEntry) (repoKey, repoLabel, worktree string) {
+func sessionRepoMeta(e attention.Entry) (repoKey, repoLabel, worktree string) {
 	cwd, alive := paneInfo(e)
 	if !alive || cwd == "" {
 		return "", "", ""

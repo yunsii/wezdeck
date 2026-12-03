@@ -27,6 +27,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 const (
@@ -151,7 +153,7 @@ func (w *pushWatcher) nextEventID(prefix string) string {
 }
 
 func (w *pushWatcher) tick() {
-	attPath := attentionFile()
+	attPath := attention.File()
 	eventsPath := filepath.Join(ticketsRootDir(), "events.jsonl")
 	w.pollAttention(attPath)
 	w.pollTicketEvents(eventsPath)

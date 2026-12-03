@@ -34,6 +34,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 const (
@@ -468,7 +470,7 @@ func resolveSessionTitle(sessionID, path, agent string) string {
 	return readSessionTitle(path, agent)
 }
 
-func shouldAutoTitle(e attentionEntry, prev autoTitleEntry, hasPrev bool, ctx autoTitleContext, now time.Time) (string, bool) {
+func shouldAutoTitle(e attention.Entry, prev autoTitleEntry, hasPrev bool, ctx autoTitleContext, now time.Time) (string, bool) {
 	if ctx.substantiveUsers == 0 || ctx.digest == "" {
 		return "", false
 	}
@@ -687,7 +689,7 @@ func (a *autoTitler) coolingDown(sessionID string) bool {
 
 type autoTitleCandidate struct {
 	id           string
-	entry        attentionEntry
+	entry        attention.Entry
 	path         string
 	agent        string
 	currentTitle string
@@ -697,7 +699,7 @@ type autoTitleCandidate struct {
 	trigger      string
 }
 
-func (a *autoTitler) sweep(ctx context.Context, entries map[string]attentionEntry) int {
+func (a *autoTitler) sweep(ctx context.Context, entries map[string]attention.Entry) int {
 	saved := loadAutoTitles()
 	now := a.now()
 	var cands []autoTitleCandidate

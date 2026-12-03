@@ -16,6 +16,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 type catalogEntry struct {
@@ -164,7 +166,7 @@ func buildCatalog(home string, previous map[string]catalogEntry) map[string]cata
 	}
 	worktrees := map[string]struct{ root, label, worktree string }{}
 	add := func(id, agent, profile, cwd, path, prompt string) {
-		if !sessionIDPattern.MatchString(id) || isPendingSessionID(id) || cwd == "" ||
+		if !attention.SessionIDPattern.MatchString(id) || isPendingSessionID(id) || cwd == "" ||
 			(sessionWasClosed(id) && !sessionArchiveAvailable(id, time.Now())) {
 			return
 		}
@@ -255,7 +257,7 @@ func buildCatalog(home string, previous map[string]catalogEntry) map[string]cata
 			add(old.ID, "agy", old.Profile, old.Cwd, old.Path, old.Prompt)
 		}
 	}
-	active, recent, err := readAttentionDoc()
+	active, recent, err := attention.Read()
 	if err == nil {
 		live, panes, _ := liveSessionsWithContext(active, recent)
 		for id, row := range live {
@@ -298,7 +300,7 @@ func catalogTasks(id, path, agent string, titles map[string]autoTitleEntry) ([]h
 }
 
 func catalogEntryValid(entry catalogEntry) error {
-	if !sessionIDPattern.MatchString(entry.ID) || (sessionWasClosed(entry.ID) && !sessionArchiveAvailable(entry.ID, time.Now())) ||
+	if !attention.SessionIDPattern.MatchString(entry.ID) || (sessionWasClosed(entry.ID) && !sessionArchiveAvailable(entry.ID, time.Now())) ||
 		entry.Path == "" || entry.Cwd == "" || entry.Worktree == "" {
 		return errors.New("session catalog entry is unavailable")
 	}
@@ -332,7 +334,7 @@ func catalogEntryValid(entry catalogEntry) error {
 		return err == nil && rel != "." && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
 	}
 	fixture := os.Getenv("WEZDECK_ATTENTION_FILE") != "" &&
-		under(filepath.Dir(attentionFile()))
+		under(filepath.Dir(attention.File()))
 	switch entry.Agent {
 	case "codex":
 		if entry.Profile != "codex" || (!under(filepath.Join(home, ".codex", "sessions")) && !fixture) {

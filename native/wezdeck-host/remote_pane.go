@@ -12,12 +12,13 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 type tmuxPaneSnap struct {
@@ -43,39 +44,6 @@ func paneField(parts []string, i int) string {
 		return strings.TrimSpace(parts[i])
 	}
 	return ""
-}
-
-const attentionPathCacheTTL = 60 * time.Second
-
-var (
-	attentionPathMu      sync.Mutex
-	attentionPathCached  string
-	attentionPathChecked time.Time
-	attentionGlobFunc    = filepath.Glob
-)
-
-func resolveDefaultAttentionFile() string {
-	attentionPathMu.Lock()
-	if attentionPathCached != "" && time.Since(attentionPathChecked) < attentionPathCacheTTL {
-		p := attentionPathCached
-		attentionPathMu.Unlock()
-		return p
-	}
-	attentionPathMu.Unlock()
-
-	resolved := ""
-	if matches, _ := attentionGlobFunc("/mnt/c/Users/*/AppData/Local/wezterm-runtime/state/agent-attention/attention.json"); len(matches) > 0 {
-		resolved = matches[0]
-	} else {
-		home, _ := os.UserHomeDir()
-		resolved = filepath.Join(home, ".local/state/wezterm-runtime/state/agent-attention/attention.json")
-	}
-
-	attentionPathMu.Lock()
-	attentionPathCached = resolved
-	attentionPathChecked = time.Now()
-	attentionPathMu.Unlock()
-	return resolved
 }
 
 // snapshotTmuxPanes reads each socket with one `tmux list-panes -a` call.
@@ -163,8 +131,8 @@ func snapshotTmuxPanes(sockets map[string]bool) map[string]tmuxPaneSnap {
 	return out
 }
 
-func agentSessionPinsFromSnap(snap map[string]tmuxPaneSnap) map[string]attentionEntry {
-	out := map[string]attentionEntry{}
+func agentSessionPinsFromSnap(snap map[string]tmuxPaneSnap) map[string]attention.Entry {
+	out := map[string]attention.Entry{}
 	keys := make([]string, 0, len(snap))
 	for key := range snap {
 		keys = append(keys, key)
@@ -172,7 +140,7 @@ func agentSessionPinsFromSnap(snap map[string]tmuxPaneSnap) map[string]attention
 	sort.Strings(keys)
 	for _, key := range keys {
 		p := snap[key]
-		if !sessionIDPattern.MatchString(p.agentSessionID) {
+		if !attention.SessionIDPattern.MatchString(p.agentSessionID) {
 			continue
 		}
 		if prior, ok := out[p.agentSessionID]; ok {
@@ -183,7 +151,7 @@ func agentSessionPinsFromSnap(snap map[string]tmuxPaneSnap) map[string]attention
 			}
 		}
 		socket, _, _ := strings.Cut(key, "|")
-		e := attentionEntry{
+		e := attention.Entry{
 			SessionID:   p.agentSessionID,
 			TmuxSocket:  socket,
 			TmuxSession: p.session,
@@ -199,7 +167,7 @@ func agentSessionPinsFromSnap(snap map[string]tmuxPaneSnap) map[string]attention
 }
 
 // A managed Agy pane may report its launcher shell while agy runs below it.
-func paneHasProcess(e attentionEntry, name string) bool {
+func paneHasProcess(e attention.Entry, name string) bool {
 	return paneHasDescendant(e.TmuxSocket, e.TmuxPane, func(comm string) bool { return comm == name })
 }
 
@@ -248,7 +216,7 @@ func paneHasLauncherArgFromPID(root int) bool {
 // under grok-focus-filter.py, so pane_current_command is often "python3"
 // while grok.real is the child; managed Agy panes often report "bash" while
 // agy runs below it.
-func isAgentPane(cmd string, e attentionEntry) bool {
+func isAgentPane(cmd string, e attention.Entry) bool {
 	if agentCommands[cmd] {
 		return true
 	}
@@ -269,7 +237,7 @@ func isAgentPane(cmd string, e attentionEntry) bool {
 
 // isAgentPaneSnap checks the same invariant as isAgentPane using the already-
 // fetched pane_pid from snapshotTmuxPanes so hot polls avoid per-pane tmux forks.
-func isAgentPaneSnap(p tmuxPaneSnap, e attentionEntry) bool {
+func isAgentPaneSnap(p tmuxPaneSnap, e attention.Entry) bool {
 	if agentCommands[p.cmd] {
 		return true
 	}
@@ -293,21 +261,21 @@ func isAgentPaneSnap(p tmuxPaneSnap, e attentionEntry) bool {
 
 // recentPaneMeta collects the newest non-empty tmux/git metadata per pane from
 // recent[] so a newer phantom cleared_to stub keeps TmuxSession/WindowName/Branch.
-func recentPaneMeta(recent []recentEntry) map[string]attentionEntry {
-	meta := map[string]attentionEntry{}
+func recentPaneMeta(recent []attention.Recent) map[string]attention.Entry {
+	meta := map[string]attention.Entry{}
 	for _, r := range recent {
 		key := r.TmuxSocket + "|" + r.TmuxPane
 		if r.TmuxPane == "" || r.TmuxSession == "" {
 			continue
 		}
 		if _, ok := meta[key]; !ok {
-			meta[key] = r.attentionEntry
+			meta[key] = r.Entry
 		}
 	}
 	return meta
 }
 
-func backfillRecentPaneMeta(e *attentionEntry, meta map[string]attentionEntry, key string) {
+func backfillRecentPaneMeta(e *attention.Entry, meta map[string]attention.Entry, key string) {
 	m, ok := meta[key]
 	if !ok {
 		return
@@ -325,7 +293,7 @@ func backfillRecentPaneMeta(e *attentionEntry, meta map[string]attentionEntry, k
 
 // paneAgentFamily resolves the live agent family from pane command, managed
 // profile, or wrapped Agy descendant process.
-func paneAgentFamily(e attentionEntry, cmd, profile string) string {
+func paneAgentFamily(e attention.Entry, cmd, profile string) string {
 	if agentCommands[cmd] {
 		return profileFamily(strings.TrimSuffix(cmd, ".real"))
 	}
@@ -340,7 +308,7 @@ func paneAgentFamily(e attentionEntry, cmd, profile string) string {
 
 // sessionAgentFamily identifies a session's agent family from its transcript,
 // live pane process/profile, or attention agent_name fallback.
-func sessionAgentFamily(e attentionEntry) string {
+func sessionAgentFamily(e attention.Entry) string {
 	if _, agent := findTranscript(e.SessionID); agent != "" {
 		return agent
 	}
@@ -420,12 +388,12 @@ func paneRole(index int) string {
 // and pane pin (@wezterm_agent_profile). The pane pin is often the bare family
 // (claude) after agent-session-resolve normalizes; the window/role keep the
 // variant (claude_kimi) the web avatar badge needs.
-func paneState(e attentionEntry) (id, cwd, cmd string, index int, profile string, alive bool) {
+func paneState(e attention.Entry) (id, cwd, cmd string, index int, profile string, alive bool) {
 	id, cwd, cmd, index, profile, _, alive = paneStateWithInterrupt(e)
 	return
 }
 
-func paneStateWithInterrupt(e attentionEntry) (id, cwd, cmd string, index int, profile, interrupt string, alive bool) {
+func paneStateWithInterrupt(e attention.Entry) (id, cwd, cmd string, index int, profile, interrupt string, alive bool) {
 	if e.TmuxPane == "" {
 		return "", "", "", 0, "", "", false
 	}
@@ -554,7 +522,7 @@ func pickManagedAgentProfile(paneProfile, windowProfile, paneRole string) string
 }
 
 // windowActivity: last output in the session's tmux window (unix ms), 0 if unknown.
-func windowActivity(e attentionEntry) int64 {
+func windowActivity(e attention.Entry) int64 {
 	out, err := tmux.Command(e.TmuxSocket, "display-message", "-p", "-t", e.TmuxPane, "#{window_activity}").Output()
 	if err != nil {
 		return 0
@@ -567,7 +535,7 @@ func windowActivity(e attentionEntry) int64 {
 }
 
 // paneInfo: cwd and whether the pane still exists.
-func paneInfo(e attentionEntry) (cwd string, alive bool) {
+func paneInfo(e attention.Entry) (cwd string, alive bool) {
 	_, cwd, _, _, _, alive = paneState(e)
 	return cwd, alive
 }

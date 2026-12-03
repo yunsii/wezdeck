@@ -4,6 +4,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 func TestEnrichBackground(t *testing.T) {
@@ -25,7 +27,7 @@ func TestEnrichBackground(t *testing.T) {
 		},
 		tasks: map[string]int{"b1x": 1},
 	}
-	got := enrichBackground([]bgTask{{ID: "b1x", Type: "shell", Summary: "task:b1x"}, {ID: "zz9", Summary: "task:zz9"}}, tr, sid)
+	got := enrichBackground([]attention.BgTask{{ID: "b1x", Type: "shell", Summary: "task:b1x"}, {ID: "zz9", Summary: "task:zz9"}}, tr, sid)
 	if len(got) != 2 {
 		t.Fatalf("len %d", len(got))
 	}

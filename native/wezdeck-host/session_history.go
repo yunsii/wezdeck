@@ -14,6 +14,8 @@ import (
 	"strings"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 const historyMax = 30
@@ -36,7 +38,7 @@ func sessionHistory(args json.RawMessage) (any, error) {
 	var a struct {
 		ID string `json:"id"`
 	}
-	if json.Unmarshal(args, &a) != nil || !sessionIDPattern.MatchString(a.ID) {
+	if json.Unmarshal(args, &a) != nil || !attention.SessionIDPattern.MatchString(a.ID) {
 		return nil, errors.New("invalid session id")
 	}
 	live, err := liveSessions()
@@ -51,7 +53,7 @@ func sessionHistory(args json.RawMessage) (any, error) {
 	if !alive || cwd == "" {
 		return nil, errors.New("session pane is unavailable")
 	}
-	_, recent, err := readAttentionDoc()
+	_, recent, err := attention.Read()
 	if err != nil {
 		return nil, err
 	}
@@ -59,12 +61,12 @@ func sessionHistory(args json.RawMessage) (any, error) {
 		"sessions": historyForWorktree(e, cwd, profile, live, recent)}, nil
 }
 
-func projectHistory(dir, current string, live map[string]attentionEntry) []historyItem {
+func projectHistory(dir, current string, live map[string]attention.Entry) []historyItem {
 	paths, _ := filepath.Glob(filepath.Join(dir, "*.jsonl"))
 	items := []historyItem{}
 	for _, path := range paths {
 		id := strings.TrimSuffix(filepath.Base(path), ".jsonl")
-		if id == current || !sessionIDPattern.MatchString(id) {
+		if id == current || !attention.SessionIDPattern.MatchString(id) {
 			continue
 		}
 		prompt := firstClaudePrompt(path)

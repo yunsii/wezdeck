@@ -32,6 +32,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 const (
@@ -155,7 +157,7 @@ func handoffJobStatus(args json.RawMessage) (any, error) {
 	return map[string]any{"v": 1, "ok": true, "job": *j}, nil
 }
 
-func runSessionHandoff(id string, e attentionEntry, transcript, fromAgent, toAgent, note, mode string) {
+func runSessionHandoff(id string, e attention.Entry, transcript, fromAgent, toAgent, note, mode string) {
 	fail := func(err error) {
 		setHandoffJob(id, func(j *handoffJob) { j.Stage, j.Error = "failed", strutil.Clip(err.Error(), 300) })
 		hostlog.Logf("session_handoff", "job=%s mode=%s ok=false err=%q", id, mode, err)
@@ -247,7 +249,7 @@ func runSessionHandoff(id string, e attentionEntry, transcript, fromAgent, toAge
 // waitHandoffSessionID waits until attention lists a new session on this
 // pane (session detail needs that entry — a bare transcript path is not
 // enough for the web console to open).
-func waitHandoffSessionID(e attentionEntry, fromID, _ string, limit time.Duration) string {
+func waitHandoffSessionID(e attention.Entry, fromID, _ string, limit time.Duration) string {
 	deadline := time.Now().Add(limit)
 	for time.Now().Before(deadline) {
 		if sid := handoffSessionFromAttention(e, fromID); sid != "" {
@@ -258,13 +260,13 @@ func waitHandoffSessionID(e attentionEntry, fromID, _ string, limit time.Duratio
 	return ""
 }
 
-func handoffSessionFromAttention(e attentionEntry, fromID string) string {
-	raw, err := os.ReadFile(attentionFile())
+func handoffSessionFromAttention(e attention.Entry, fromID string) string {
+	raw, err := os.ReadFile(attention.File())
 	if err != nil {
 		return ""
 	}
 	var doc struct {
-		Entries map[string]attentionEntry `json:"entries"`
+		Entries map[string]attention.Entry `json:"entries"`
 	}
 	if json.Unmarshal(raw, &doc) != nil {
 		return ""
@@ -281,7 +283,7 @@ func handoffSessionFromAttention(e attentionEntry, fromID string) string {
 	return ""
 }
 
-func markHandoffCleared(e attentionEntry, newID string) {
+func markHandoffCleared(e attention.Entry, newID string) {
 	script := filepath.Join(wezrepo.Root(), "scripts", "runtime", "attention-state-lib.sh")
 	if _, err := os.Stat(script); err != nil {
 		return
@@ -298,11 +300,11 @@ func markHandoffCleared(e attentionEntry, newID string) {
 
 // buildHandoffBrief: deterministic continuation prompt — reference header +
 // recent user intents + last assistant tail + touched files + optional note.
-func buildHandoffBrief(e attentionEntry, transcript, fromAgent, toAgent, note string) string {
+func buildHandoffBrief(e attention.Entry, transcript, fromAgent, toAgent, note string) string {
 	return buildHandoffBriefWithCwd(e, transcript, fromAgent, toAgent, note, "")
 }
 
-func buildHandoffBriefWithCwd(e attentionEntry, transcript, fromAgent, toAgent, note, cwd string) string {
+func buildHandoffBriefWithCwd(e attention.Entry, transcript, fromAgent, toAgent, note, cwd string) string {
 	title := e.AgentName
 	if title == "" {
 		title = e.WindowName

@@ -9,6 +9,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 // Both relay transports already carry error strings. Keep a stable prefix for
@@ -34,14 +36,14 @@ func (e *paneWriteError) Error() string {
 	}
 }
 
-func logPaneWrite(e attentionEntry, op, action string, started time.Time, err error) {
+func logPaneWrite(e attention.Entry, op, action string, started time.Time, err error) {
 	logPaneWriteKey(e, op, action, "", started, err)
 }
 
 // logPaneWriteKey also names the key for action=key, so a dialog that closed
 // on its own can be told apart from an Escape / C-c sent by a client. Keys
 // come from allowedKeys only; message text never reaches this row.
-func logPaneWriteKey(e attentionEntry, op, action, key string, started time.Time, err error) {
+func logPaneWriteKey(e attention.Entry, op, action, key string, started time.Time, err error) {
 	elapsed := time.Since(started).Milliseconds()
 	stage := "dispatched"
 	snapshot := ""

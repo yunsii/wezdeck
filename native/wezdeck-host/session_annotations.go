@@ -10,6 +10,8 @@ import (
 	"unicode"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 const maxSessionTags = 8
@@ -74,7 +76,7 @@ func writeSessionTags(args json.RawMessage) (any, error) {
 		ID   string   `json:"id"`
 		Tags []string `json:"tags"`
 	}
-	if json.Unmarshal(args, &input) != nil || !sessionIDPattern.MatchString(input.ID) || input.Tags == nil {
+	if json.Unmarshal(args, &input) != nil || !attention.SessionIDPattern.MatchString(input.ID) || input.Tags == nil {
 		return nil, errors.New("session.tags.update: bad arguments")
 	}
 	tags, err := normalizeSessionTags(input.Tags)
@@ -91,7 +93,7 @@ func writeSessionFollowUp(args json.RawMessage) (any, error) {
 		ID       string  `json:"id"`
 		FollowUp *string `json:"follow_up"`
 	}
-	if json.Unmarshal(args, &input) != nil || !sessionIDPattern.MatchString(input.ID) || input.FollowUp == nil {
+	if json.Unmarshal(args, &input) != nil || !attention.SessionIDPattern.MatchString(input.ID) || input.FollowUp == nil {
 		return nil, errors.New("session.follow_up.update: bad arguments")
 	}
 	note := strings.TrimSpace(*input.FollowUp)

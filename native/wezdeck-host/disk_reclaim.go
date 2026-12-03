@@ -19,6 +19,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 type diskReclaimState struct {
@@ -57,7 +59,7 @@ func diskReclaimPath() string {
 	if path := os.Getenv("WEZDECK_DISK_RECLAIM_STATUS_PATH"); path != "" {
 		return path
 	}
-	return filepath.Join(filepath.Dir(filepath.Dir(attentionFile())), "disk-reclaim", "status.json")
+	return filepath.Join(filepath.Dir(filepath.Dir(attention.File())), "disk-reclaim", "status.json")
 }
 
 func readDiskReclaim() diskReclaimState {
@@ -157,7 +159,7 @@ func startDiskReclaim(args json.RawMessage, via, device string) (any, error) {
 	if device == "" {
 		return nil, errors.New("approved device required")
 	}
-	if via == "local" && sessionIDPattern.MatchString(request.TargetDevice) {
+	if via == "local" && attention.SessionIDPattern.MatchString(request.TargetDevice) {
 		device = request.TargetDevice
 	}
 	lock, err := os.OpenFile(filepath.Join(os.TempDir(), "wezdeck-disk-reclaim.lock"), os.O_CREATE|os.O_RDWR, 0600)

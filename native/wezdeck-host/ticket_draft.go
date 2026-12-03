@@ -24,6 +24,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 const ticketDraftTimeout = 45 * time.Second
@@ -39,7 +41,7 @@ type ticketDraftResult struct {
 
 // sessionCwd resolves the working directory of a tracked session.
 func sessionCwd(id string) (string, error) {
-	if !sessionIDPattern.MatchString(id) {
+	if !attention.SessionIDPattern.MatchString(id) {
 		return "", errors.New("invalid session id")
 	}
 	entries, err := liveSessions()
@@ -179,7 +181,7 @@ func deriveQuickTitle(text string, attachmentCount int) string {
 }
 
 func buildSessionContextSnippet(sessionID string) string {
-	if sessionID == "" || !sessionIDPattern.MatchString(sessionID) {
+	if sessionID == "" || !attention.SessionIDPattern.MatchString(sessionID) {
 		return ""
 	}
 	entries, err := liveSessions()

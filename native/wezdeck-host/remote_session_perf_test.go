@@ -10,38 +10,9 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
-
-func TestAttentionFileCacheAvoidsRepeatedGlob(t *testing.T) {
-	t.Setenv("WEZDECK_ATTENTION_FILE", "")
-	attentionPathMu.Lock()
-	origCached, origChecked, origGlob := attentionPathCached, attentionPathChecked, attentionGlobFunc
-	attentionPathCached = ""
-	attentionPathChecked = time.Time{}
-	calls := 0
-	attentionGlobFunc = func(pattern string) ([]string, error) {
-		calls++
-		return []string{"/mnt/c/Users/test/AppData/Local/wezterm-runtime/state/agent-attention/attention.json"}, nil
-	}
-	attentionPathMu.Unlock()
-	defer func() {
-		attentionPathMu.Lock()
-		attentionPathCached = origCached
-		attentionPathChecked = origChecked
-		attentionGlobFunc = origGlob
-		attentionPathMu.Unlock()
-	}()
-
-	for i := 0; i < 50; i++ {
-		got := attentionFile()
-		if !strings.HasSuffix(got, "/attention.json") {
-			t.Fatalf("unexpected attentionFile: %q", got)
-		}
-	}
-	if calls != 1 {
-		t.Fatalf("expected resolveDefaultAttentionFile to glob once within TTL, got %d calls", calls)
-	}
-}
 
 func TestHandleRPCAttachesHostMSAndLogsSlowRPC(t *testing.T) {
 	dir := t.TempDir()
@@ -130,13 +101,13 @@ func BenchmarkLiveSessionsFrom(b *testing.B) {
 	if err := markSessionClosed("closed-0"); err != nil {
 		b.Fatal(err)
 	}
-	entries := map[string]attentionEntry{
+	entries := map[string]attention.Entry{
 		"live-1": {SessionID: "live-1", TmuxSocket: "/nonexistent-tmux-sock", TmuxPane: "%1", Status: "running"},
 	}
-	recent := make([]recentEntry, 0, 50)
+	recent := make([]attention.Recent, 0, 50)
 	for i := 0; i < 50; i++ {
-		recent = append(recent, recentEntry{
-			attentionEntry: attentionEntry{
+		recent = append(recent, attention.Recent{
+			Entry: attention.Entry{
 				SessionID:  fmt.Sprintf("arch-%d", i),
 				TmuxSocket: "/nonexistent-tmux-sock",
 				TmuxPane:   fmt.Sprintf("%%%d", i+2),

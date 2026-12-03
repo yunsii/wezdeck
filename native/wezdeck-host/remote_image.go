@@ -17,6 +17,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 var imageRefPattern = regexp.MustCompile(`^(\d{1,15})\.(\d{1,4})$`)
@@ -27,7 +29,7 @@ func sessionImage(args json.RawMessage) (any, error) {
 		Ref    string `json:"ref"`
 		Offset int64  `json:"offset"`
 	}
-	if json.Unmarshal(args, &a) != nil || !sessionIDPattern.MatchString(a.ID) {
+	if json.Unmarshal(args, &a) != nil || !attention.SessionIDPattern.MatchString(a.ID) {
 		return nil, errors.New("bad request")
 	}
 	m := imageRefPattern.FindStringSubmatch(a.Ref)

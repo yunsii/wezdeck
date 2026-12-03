@@ -17,6 +17,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 type sessionRelayRecord struct {
@@ -107,13 +109,13 @@ func sessionCLIEntry(id string) (catalogEntry, error) {
 	return found, catalogEntryValid(found)
 }
 
-func sessionCLILive(id, cwd, profile string) (attentionEntry, bool, error) {
+func sessionCLILive(id, cwd, profile string) (attention.Entry, bool, error) {
 	live, err := liveSessions()
 	if errors.Is(err, os.ErrNotExist) {
-		return attentionEntry{}, false, nil
+		return attention.Entry{}, false, nil
 	}
 	if err != nil {
-		return attentionEntry{}, false, err
+		return attention.Entry{}, false, err
 	}
 	entry, ok := live[id]
 	return entry, ok && historyTargetOpen(id, cwd, profile, live), nil
@@ -132,7 +134,7 @@ func sessionCLIExistingRelay(id string, record sessionRelayRecord) (string, stri
 	if len(parts) != 2 || parts[0] != record.Cwd || parts[1] != id {
 		return "", "", false
 	}
-	e := attentionEntry{TmuxSocket: record.Socket, TmuxPane: record.Pane}
+	e := attention.Entry{TmuxSocket: record.Socket, TmuxPane: record.Pane}
 	_, _, cmd, _, profile, alive := paneState(e)
 	if !alive || profile != record.Profile || !isAgentPane(cmd, e) {
 		return "", "", false
@@ -149,7 +151,7 @@ func sessionCLIExistingRelay(id string, record sessionRelayRecord) (string, stri
 func sessionCLIStartRelay(entry catalogEntry) (sessionRelayRecord, error) {
 	live, err := liveSessions()
 	if errors.Is(err, os.ErrNotExist) {
-		live = map[string]attentionEntry{}
+		live = map[string]attention.Entry{}
 	} else if err != nil {
 		return sessionRelayRecord{}, err
 	}
@@ -273,7 +275,7 @@ func sessionCLIRelay(id string) (string, string, string, error) {
 			}
 			live, liveErr := liveSessions()
 			if errors.Is(liveErr, os.ErrNotExist) {
-				live = map[string]attentionEntry{}
+				live = map[string]attention.Entry{}
 			} else if liveErr != nil {
 				return "", "", "", liveErr
 			}
@@ -327,12 +329,12 @@ func sessionCLIRelay(id string) (string, string, string, error) {
 	if err := clearWorkspaceTrust(ctx, id, record.Socket, record.Pane, false); err != nil {
 		return "", "", "", err
 	}
-	brief := buildHandoffBriefWithCwd(attentionEntry{SessionID: id, AgentName: entry.Title, GitBranch: ""},
+	brief := buildHandoffBriefWithCwd(attention.Entry{SessionID: id, AgentName: entry.Title, GitBranch: ""},
 		entry.Path, entry.Agent, entry.Agent, "", entry.Cwd)
 	if err := pasteToPane(record.Socket, record.Pane, brief); err != nil {
 		return "", "", "", err
 	}
-	target := waitHandoffSessionID(attentionEntry{TmuxSocket: record.Socket, TmuxPane: record.Pane}, id, entry.Agent, 60*time.Second)
+	target := waitHandoffSessionID(attention.Entry{TmuxSocket: record.Socket, TmuxPane: record.Pane}, id, entry.Agent, 60*time.Second)
 	if target == "" {
 		return "", "", "", fmt.Errorf("relay pane %s started, but its new session ID was not observed", record.Pane)
 	}
@@ -350,7 +352,7 @@ func runSessionCLI(args []string) error {
 	if here {
 		args = []string{args[0], args[2]}
 	}
-	if len(args) != 2 || args[0] != "relay" || !sessionIDPattern.MatchString(args[1]) {
+	if len(args) != 2 || args[0] != "relay" || !attention.SessionIDPattern.MatchString(args[1]) {
 		return errors.New("usage: wezdeck session relay [--here] SESSION_ID")
 	}
 	started := time.Now()

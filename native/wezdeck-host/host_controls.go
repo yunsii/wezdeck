@@ -14,6 +14,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 const warpCLI = "/mnt/c/Program Files/Cloudflare/Cloudflare WARP/warp-cli.exe"
@@ -134,7 +136,7 @@ var oppoLinkResult = regexp.MustCompile(`(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\.
 
 func oppoStatus() oppoControlStatus {
 	var result oppoControlStatus
-	runtimeState := filepath.Dir(filepath.Dir(attentionFile()))
+	runtimeState := filepath.Dir(filepath.Dir(attention.File()))
 	sample, err := os.ReadFile(filepath.Join(runtimeState, "oppo-remote", "status.json"))
 	var badge struct {
 		Heartbeat int64 `json:"heartbeat_at_ms"`

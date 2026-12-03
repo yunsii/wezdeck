@@ -21,6 +21,8 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 // 2: a session is named after its first chat (rekeySessionsByFirstChat).
@@ -179,7 +181,7 @@ func cachedSessionStore(path string) (*sessionStore, bool) {
 // /clear or restart shows the difference (the URL stays). A random id covers
 // an unusable or already taken name.
 func newWDSessionID(s *sessionStore, firstChat string) string {
-	if firstChat != "" && sessionIDPattern.MatchString(firstChat) && s.Sessions[firstChat] == nil {
+	if firstChat != "" && attention.SessionIDPattern.MatchString(firstChat) && s.Sessions[firstChat] == nil {
 		return firstChat
 	}
 	var b [6]byte
@@ -203,7 +205,7 @@ func rekeySessionsByFirstChat(s *sessionStore) {
 			continue
 		}
 		next := ws.Chats[0].AgentID
-		if s.Sessions[next] != nil || !sessionIDPattern.MatchString(next) {
+		if s.Sessions[next] != nil || !attention.SessionIDPattern.MatchString(next) {
 			continue
 		}
 		delete(s.Sessions, id)
@@ -358,12 +360,12 @@ func sessionBoundToPane(s *sessionStore, pane wdPane, worktree string) string {
 
 // migrateSessionStore builds sessions from the attention archive the first
 // time: each cleared_to chain becomes one session.
-func migrateSessionStore(recent []recentEntry, now int64) *sessionStore {
+func migrateSessionStore(recent []attention.Recent, now int64) *sessionStore {
 	s := newSessionStore()
-	chain := append([]recentEntry(nil), recent...)
+	chain := append([]attention.Recent(nil), recent...)
 	sort.SliceStable(chain, func(i, j int) bool { return chain[i].ArchivedTS < chain[j].ArchivedTS })
 	for _, r := range chain {
-		if r.SessionID == "" || isPendingSessionID(r.SessionID) || !sessionIDPattern.MatchString(r.SessionID) {
+		if r.SessionID == "" || isPendingSessionID(r.SessionID) || !attention.SessionIDPattern.MatchString(r.SessionID) {
 			continue
 		}
 		pane := wdPane{Socket: r.TmuxSocket, TmuxSession: r.TmuxSession, Pane: r.TmuxPane}
@@ -375,7 +377,7 @@ func migrateSessionStore(recent []recentEntry, now int64) *sessionStore {
 			bindChat(s, chatObservation{AgentID: r.SessionID, Pane: pane}, at)
 		}
 		next := r.ClearedTo
-		if next != "" && next != r.SessionID && !isPendingSessionID(next) && sessionIDPattern.MatchString(next) {
+		if next != "" && next != r.SessionID && !isPendingSessionID(next) && attention.SessionIDPattern.MatchString(next) {
 			if _, ok := s.ByAgent[next]; !ok {
 				bindChat(s, chatObservation{AgentID: next, Prev: r.SessionID, Pane: pane}, at)
 			}
@@ -414,7 +416,7 @@ func importLegacySaved(s *sessionStore, now int64) {
 		annotations = nil
 	}
 	for id, at := range pins {
-		if !sessionIDPattern.MatchString(id) {
+		if !attention.SessionIDPattern.MatchString(id) {
 			continue
 		}
 		ws := sessionForAgent(s, id, now)
@@ -422,7 +424,7 @@ func importLegacySaved(s *sessionStore, now int64) {
 		ws.PinnedAt = max(ws.PinnedAt, at)
 	}
 	for id, a := range annotations {
-		if !sessionIDPattern.MatchString(id) || (len(a.Tags) == 0 && a.FollowUp == "") {
+		if !attention.SessionIDPattern.MatchString(id) || (len(a.Tags) == 0 && a.FollowUp == "") {
 			continue
 		}
 		ws := sessionForAgent(s, id, now)
@@ -440,7 +442,7 @@ func importLegacySaved(s *sessionStore, now int64) {
 // loadSessionStoreLocked reads the store under its lock, migrating from
 // attention and importing legacy saved state the first time. changed reports
 // whether the caller must save.
-func loadSessionStoreLocked(path string, recent func() []recentEntry, now int64) (*sessionStore, bool) {
+func loadSessionStoreLocked(path string, recent func() []attention.Recent, now int64) (*sessionStore, bool) {
 	s, existed, err := readSessionStore(path)
 	changed := false
 	switch {
@@ -464,8 +466,8 @@ func loadSessionStoreLocked(path string, recent func() []recentEntry, now int64)
 	return s, changed
 }
 
-func attentionRecent() []recentEntry {
-	_, recent, _ := readAttentionDoc()
+func attentionRecent() []attention.Recent {
+	_, recent, _ := attention.Read()
 	return recent
 }
 
@@ -622,7 +624,7 @@ func recordChatPermission(s *sessionStore, o chatObservation) bool {
 // bindListedChats binds each card that runs in a pane and returns the store.
 // Saved-history rows (no pane, no entry) are looked up only; migration and
 // the legacy import already gave them a session.
-func bindListedChats(cards []sessionCard, entries map[string]attentionEntry) *sessionStore {
+func bindListedChats(cards []sessionCard, entries map[string]attention.Entry) *sessionStore {
 	var obs []chatObservation
 	seen := map[string]bool{}
 	for _, c := range cards {
@@ -633,7 +635,7 @@ func bindListedChats(cards []sessionCard, entries map[string]attentionEntry) *se
 		if pane == "" && live {
 			pane = e.TmuxPane
 		}
-		if pane == "" || seen[c.ID] || !sessionIDPattern.MatchString(c.ID) {
+		if pane == "" || seen[c.ID] || !attention.SessionIDPattern.MatchString(c.ID) {
 			continue
 		}
 		seen[c.ID] = true

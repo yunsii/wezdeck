@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 func sessionPinsPath() string {
@@ -40,7 +42,7 @@ func writeSessionPin(args json.RawMessage) (any, error) {
 		ID     string `json:"id"`
 		Pinned *bool  `json:"pinned"`
 	}
-	if json.Unmarshal(args, &input) != nil || input.Pinned == nil || !sessionIDPattern.MatchString(input.ID) {
+	if json.Unmarshal(args, &input) != nil || input.Pinned == nil || !attention.SessionIDPattern.MatchString(input.ID) {
 		return nil, errors.New("session.pin: bad arguments")
 	}
 	list, err := listSessionsFor(true)

@@ -10,16 +10,18 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 func TestRestoredIdleTurnStillReportsInterruption(t *testing.T) {
-	entry := attentionEntry{SessionID: "test", Status: "idle", TurnStarted: 123}
-	if !entry.interrupted("test/123") {
+	entry := attention.Entry{SessionID: "test", Status: "idle", TurnStarted: 123}
+	if !entryInterrupted(entry, "test/123") {
 		t.Fatal("restored idle turn lost its interruption marker")
 	}
 	entry.Status = "running"
 	entry.TurnStarted = 456
-	if entry.interrupted("test/123") {
+	if entryInterrupted(entry, "test/123") {
 		t.Fatal("old interruption hid a new running turn")
 	}
 }
@@ -70,11 +72,11 @@ while os.read(0, 1):
 			}
 			state := filepath.Join(dir, "attention.json")
 			t.Setenv("WEZDECK_ATTENTION_FILE", state)
-			e := attentionEntry{SessionID: "interrupt-fixture", TmuxSocket: socket, TmuxSession: "test",
+			e := attention.Entry{SessionID: "interrupt-fixture", TmuxSocket: socket, TmuxSession: "test",
 				TmuxPane: pane, Status: "running", TurnStarted: 100, TS: 100}
 			save := func() {
 				t.Helper()
-				body, err := json.Marshal(map[string]any{"entries": map[string]attentionEntry{e.SessionID: e}})
+				body, err := json.Marshal(map[string]any{"entries": map[string]attention.Entry{e.SessionID: e}})
 				if err != nil {
 					t.Fatal(err)
 				}

@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 func TestBuildHandoffBriefFromClaudeTranscript(t *testing.T) {
@@ -22,7 +24,7 @@ func TestBuildHandoffBriefFromClaudeTranscript(t *testing.T) {
 	if err := os.WriteFile(path, []byte(strings.Join(lines, "\n")+"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	e := attentionEntry{SessionID: "abc", AgentName: "ux", GitBranch: "dev/ux",
+	e := attention.Entry{SessionID: "abc", AgentName: "ux", GitBranch: "dev/ux",
 		TmuxSocket: "/tmp/tmux-1000/default", TmuxSession: "work", TmuxPane: "%9"}
 	brief := buildHandoffBrief(e, path, "claude", "grok", "继续做新会话分层")
 	for _, want := range []string{
@@ -52,7 +54,7 @@ func TestBuildHandoffBriefSkipsSkillInjection(t *testing.T) {
 		`{"type":"user","message":{"role":"user","content":"Base directory for this skill: /x"}}`,
 		`{"type":"user","message":{"role":"user","content":"真任务"}}`,
 	}, "\n")+"\n"), 0o600)
-	brief := buildHandoffBrief(attentionEntry{SessionID: "s"}, path, "claude", "codex", "")
+	brief := buildHandoffBrief(attention.Entry{SessionID: "s"}, path, "claude", "codex", "")
 	if strings.Contains(brief, "Base directory") {
 		t.Fatalf("skill injection leaked:\n%s", brief)
 	}

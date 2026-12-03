@@ -13,6 +13,8 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/collab"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 // High-frequency loopback heartbeats stay silent on the happy fast path;
@@ -190,7 +192,7 @@ func dispatch(req request) response {
 		}
 		_ = json.Unmarshal(req.Payload, &reclaimArgs)
 		device := "local"
-		if sessionIDPattern.MatchString(reclaimArgs.TargetDevice) {
+		if attention.SessionIDPattern.MatchString(reclaimArgs.TargetDevice) {
 			device = reclaimArgs.TargetDevice
 		}
 		res.Result = diskReclaimStatus(device)

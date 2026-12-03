@@ -13,10 +13,12 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
-func canRecoverCodex(e attentionEntry, p tmuxPaneSnap) bool {
-	return sessionIDPattern.MatchString(e.SessionID) && !isPendingSessionID(e.SessionID) &&
+func canRecoverCodex(e attention.Entry, p tmuxPaneSnap) bool {
+	return attention.SessionIDPattern.MatchString(e.SessionID) && !isPendingSessionID(e.SessionID) &&
 		p.id != "" && p.pid > 0 && p.session == e.TmuxSession &&
 		p.agentSessionID == e.SessionID && shells[p.cmd] && !paneHasLauncherArgFromPID(p.pid)
 }
@@ -24,7 +26,7 @@ func canRecoverCodex(e attentionEntry, p tmuxPaneSnap) bool {
 // Only the tracked, pinned shell is eligible. The tmux conditional checks
 // the shell again in the same command queue that replaces it.
 func recoverCodexSession(id string) (any, error) {
-	active, recent, err := readAttentionDoc()
+	active, recent, err := attention.Read()
 	if err != nil {
 		return nil, err
 	}

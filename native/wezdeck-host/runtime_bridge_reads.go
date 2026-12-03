@@ -7,10 +7,12 @@ import (
 	"path/filepath"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/strutil"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 func sessionAttentionSnapshot() (any, error) {
-	data, err := os.ReadFile(attentionFile())
+	data, err := os.ReadFile(attention.File())
 	if err != nil {
 		if os.IsNotExist(err) {
 			return map[string]any{"available": false, "entries": map[string]any{}, "recent": []any{}}, nil

@@ -13,6 +13,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
 type rateWindow struct {
@@ -79,7 +81,7 @@ type claudeStatusSnapshot struct {
 }
 
 func claudeSessionStatus(sessionID string) claudeStatusSnapshot {
-	if !sessionIDPattern.MatchString(sessionID) {
+	if !attention.SessionIDPattern.MatchString(sessionID) {
 		return claudeStatusSnapshot{}
 	}
 	raw, err := os.ReadFile(filepath.Join(claudeStatusDir(), sessionID+".json"))
@@ -191,7 +193,7 @@ func agyAccountLimits(model string) *accountLimits {
 
 // agyContextSize is the context window Agy reports for one conversation, or 0.
 func agyContextSize(sessionID string) int {
-	if !sessionIDPattern.MatchString(sessionID) {
+	if !attention.SessionIDPattern.MatchString(sessionID) {
 		return 0
 	}
 	raw, err := os.ReadFile(filepath.Join(agyStatusDir(), sessionID+".json"))
