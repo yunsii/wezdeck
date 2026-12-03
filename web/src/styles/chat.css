@@ -123,24 +123,39 @@
 }
 
 /* A reply still writing in a growing box (chat-grow.tsx clips it at its
-   eased height): the clip edge keeps the bubble's bottom padding — a strip
-   of the bubble's own background as tall as its py-2.5, the newest line
-   coming out from under it — instead of the text touching the edge. When the
-   box catches up the strip goes and the real padding shows in its place. */
-[data-growing]:has(> div > [data-role='assistant']:last-child .message-agent) {
+   eased height): the clip edge fades into the bubble instead of cutting the
+   newest line — a veil from transparent to the bubble's background, solid
+   for its bottom py-2.5 so the padding stays. It fades out once the box
+   catches up (no data-growing), rounded like the bubble so the corners never
+   show square while it goes. */
+[data-grow-box]:has(> div > [data-role='assistant']:last-child .message-agent) {
   position: relative;
 }
 
-[data-growing]:has(
+[data-grow-box]:has(
     > div > [data-role='assistant']:last-child .message-agent
   )::after {
   content: '';
   position: absolute;
   inset-inline: 0;
   bottom: 0;
-  height: 0.625rem;
-  background: var(--message-agent-bg);
+  height: 1.75rem;
+  border-radius: 0 0 0.75rem 0.75rem;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--message-agent-bg) calc(100% - 0.625rem)
+  );
+  opacity: 0;
+  transition: opacity 200ms ease-out;
   pointer-events: none;
+}
+
+[data-growing][data-grow-box]:has(
+    > div > [data-role='assistant']:last-child .message-agent
+  )::after {
+  opacity: 1;
+  transition: none;
 }
 
 /* Each chat block sits alone in its CopyableBlock, so space-y-4 spaces them

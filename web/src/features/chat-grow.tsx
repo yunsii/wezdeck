@@ -200,7 +200,7 @@ export function SmoothGrow({
     }
   }, [active, armedAt])
   return (
-    <div ref={outer} className="min-w-0">
+    <div ref={outer} className="min-w-0" data-grow-box="">
       <div ref={inner} className={className}>
         {children}
       </div>
