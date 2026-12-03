@@ -117,7 +117,8 @@ describe.runIf(attention)('A session list that holds still', () => {
     expect(await listed(page)).toEqual(before)
 
     const row = page.locator(`[data-session=${last}]`)
-    await expect.poll(() => row.getAttribute('class')).toContain('row-selected')
+    // the open row: Telegram solid (docs/web-ux.md §3)
+    await expect.poll(() => row.getAttribute('data-selected')).toBe('')
     const box = await row.boundingBox()
     if (box) {
       await page.waitForTimeout(300)

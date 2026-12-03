@@ -62,7 +62,7 @@ export function SessionTagFilter({
         title={selected ? t`Filter: ${selected}` : t`Filter by tag`}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-        className="relative flex size-9 shrink-0 items-center justify-center rounded-md border border-brand-edge text-brand-muted hover:bg-brand-soft"
+        className="relative flex size-9 shrink-0 items-center justify-center rounded-control text-brand-muted hover:bg-brand-soft hover:text-brand-text"
       >
         <Tags size={17} aria-hidden />
         {selected ? (

@@ -66,7 +66,7 @@ The selected row owns its colours: title and time `--on-row-selected`,
 secondary text `--on-row-selected-muted`, status marks (● ▲ ✓ ✕) keep
 their shape in the row's ink (the waiting ink on the light fill measured
 under 2:1), avatar status dots keep their fill with a 2 px ring of
-`--row-fill` (Telegram's online dot), count badges keep their fill. The fill is
+`--dot-ring`, the row's ink (Telegram's online dot), count badges keep their fill. The fill is
 `--row-selected` — **not** the running blue, so a running session's marks
 stay readable on it; tuned with the `theme-colors` diagnostics step, held to
 4.5:1 by `theme-contrast.unit.test.ts` like every selected surface. Hover and

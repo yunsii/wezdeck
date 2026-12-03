@@ -9,14 +9,13 @@
 import { useLingui } from '@lingui/react/macro'
 import { AnimatePresence, m } from 'motion/react'
 import { Link } from '@tanstack/react-router'
-import { PanelsTopLeft, Search } from 'lucide-react'
+import { PanelsTopLeft } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { AgentAvatar, agentLabel } from './agent-avatar'
 import { StickyBar } from '#/components/deck/sticky-bar'
 import { SplitColumn } from '#/components/deck/split-column'
-import { Button } from '#/components/ui/button'
-import { cn } from '#/lib/utils'
+import { HeaderIconButton, SearchTrigger } from '#/components/deck/list-header'
 import { useLoadingDebug } from '#/lib/loading-debug'
 import { useOpenRecentOnSpace } from './session-space'
 import { useLocale } from '#/lib/locale-context'
@@ -70,7 +69,7 @@ import { readDraft, sessionDraftKey, useDraftRevision } from '#/lib/use-draft'
 import { openTerminalWindows } from './terminal-windows'
 import { SessionTagsProvider } from './session-tags-editor'
 import { SessionTagFilter, useSessionTagFilter } from './session-tag-filter'
-import { ROW_PRESENCE, SessionSelection } from './session-row-motion'
+import { ROW_PRESENCE } from './session-row-motion'
 
 function useRowsDuringPendingHandoff(
   rows: Array<SessionCard>,
@@ -121,19 +120,11 @@ export function useChatTimeLabel() {
 function ChatSearch() {
   const { t } = useLingui()
   return (
-    <Button
-      variant="plain"
-      type="button"
-      data-search
+    <SearchTrigger
       data-testid="chat-search"
-      aria-haspopup="dialog"
-      title={t`Search sessions`}
-      onClick={openGlobalSessionSearch}
-      className="flex h-9 min-h-9 min-w-0 flex-1 items-center gap-2 rounded-md border border-brand-edge px-2.5 text-left text-caption text-brand-muted"
-    >
-      <Search size={16} aria-hidden className="shrink-0" />
-      <span className="truncate">{t`Search sessions`}</span>
-    </Button>
+      label={t`Search sessions`}
+      onOpen={openGlobalSessionSearch}
+    />
   )
 }
 
@@ -151,18 +142,13 @@ function SessionListControls({
     <>
       <ChatSearch />
       <SessionTagFilter rows={rows} selected={tag} onSelect={onTag} />
-      <Button
-        variant="plain"
-        size="none"
-        type="button"
-        aria-label={t({ message: 'Terminal windows' })}
-        title={t({ message: 'Terminal windows' })}
+      <HeaderIconButton
+        label={t({ message: 'Terminal windows' })}
         data-testid="terminal-windows-button"
         onClick={() => openTerminalWindows()}
-        className="flex size-9 shrink-0 items-center justify-center rounded-md border border-brand-edge text-brand-muted hover:bg-brand-soft"
       >
         <PanelsTopLeft size={17} aria-hidden />
-      </Button>
+      </HeaderIconButton>
       <NewSessionButton />
     </>
   )
@@ -235,12 +221,9 @@ function CreatingSessionsList({
                       params={{ locale: localeParam, id: virtualId }}
                       replace={replace}
                       aria-current={active ? 'page' : undefined}
-                      className={cn(
-                        'list-row flex h-18 items-center gap-3 px-3 py-0.5',
-                        active && 'row-selected',
-                      )}
+                      data-selected={active ? '' : undefined}
+                      className="list-row flex h-18 items-center gap-3 px-3 py-0.5"
                     >
-                      <SessionSelection active={active} />
                       <AgentAvatar
                         profile={job.agent_profile}
                         size={48}
@@ -473,7 +456,6 @@ export function SessionList({
         label={t`Agent sessions`}
         className="bg-brand-surface [--split-pad:0.75rem]"
         headClassName="relative z-20 overflow-visible"
-        foot={<SessionViewTabs selected={selected} />}
         overlay={<SelectedRowEdgeBar selected={selected} painted={shown} />}
         head={
           <>
@@ -485,6 +467,7 @@ export function SessionList({
                 onTag={setTagFilter}
               />
             </div>
+            <SessionViewTabs selected={selected} />
             <ForegroundSyncNotice
               kind="list"
               notice={selected ? null : syncNotice}

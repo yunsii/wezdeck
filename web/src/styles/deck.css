@@ -280,16 +280,18 @@ html[data-theme='dark'] .list-row:active {
 
 /* The open row, Telegram solid (docs/web-ux.md §3): the whole row in
    --row-selected, its text in --on-row-selected (secondary text the muted
-   one), hover and press keeping the fill; dots ring themselves in
-   --row-fill. Rows opt in with data-selected (pages move over from the
+   one), hover and press keeping the fill; avatar dots ring themselves in
+   --dot-ring (the row's ink once selected, Telegram's online dot). Rows opt in with data-selected (pages move over from the
    tinted row-selected bar one by one). */
 .list-row {
   --row-fill: var(--brand-surface);
+  --dot-ring: var(--brand-surface);
 }
 html[data-theme] .list-row[data-selected],
 html[data-theme] .list-row[data-selected]:hover,
 html[data-theme] .list-row[data-selected]:active {
   --row-fill: var(--row-selected);
+  --dot-ring: var(--on-row-selected);
   background-color: var(--row-selected);
   color: var(--on-row-selected);
 }

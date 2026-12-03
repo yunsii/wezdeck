@@ -88,7 +88,9 @@ describe('Agent avatar and session row demos', () => {
             .count(),
         ).toBe(1)
         expect(
-          await rows.locator('[data-row-state=selected] .row-selected').count(),
+          await rows
+            .locator('[data-row-state=selected] [data-selected]')
+            .count(),
         ).toBe(1)
         expect(
           await rows.evaluate((el) => el.scrollWidth - el.clientWidth),

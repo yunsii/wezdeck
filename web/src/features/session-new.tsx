@@ -6,7 +6,6 @@ import { isNewKey } from './composer-keys'
 import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from '@tanstack/react-router'
-import { Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   useCallback,
@@ -16,13 +15,12 @@ import {
   useSyncExternalStore,
 } from 'react'
 
-import { Button } from '#/components/ui/button'
+import { PrimaryAction } from '#/components/deck/list-header'
 import { trace } from '#/lib/client-trace'
 import { useGoBack } from '#/lib/go-back'
 import { useLocale } from '#/lib/locale-context'
 import { hostWrite } from '#/lib/runtime-client'
 import { useIsWidePhoneFirst } from '#/lib/use-media'
-import { cn } from '#/lib/utils'
 import { agentProfileLabel, useAgentProfiles } from './agent-profiles'
 import { useRepositories } from './repo-agent-settings'
 import { NewSessionHeader } from './session-new-header'
@@ -191,21 +189,13 @@ export function NewSessionButton() {
   }, [canCreate, openNew])
 
   return (
-    <Button
-      variant="entry"
-      type="button"
+    <PrimaryAction
+      label={t`New session`}
       disabled={!canCreate}
       onClick={() => openNew()}
       data-testid="new-session"
       title={t`New session (c)`}
-      className={cn(
-        'inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 px-3 text-body md:min-h-9',
-        !canCreate && 'opacity-60',
-      )}
-    >
-      <Plus size={18} aria-hidden />
-      <span className="sr-only md:not-sr-only">{t`New session`}</span>
-    </Button>
+    />
   )
 }
 

@@ -130,10 +130,12 @@ function SessionSubRow({
           onKeyDown={openSessionRowMenu}
           className={cn(
             'list-row flex h-18 items-center gap-3 pr-3 pl-7 py-0.5',
-            (selected || recent === session.id) && 'row-selected',
           )}
+          // the open row of the split: Telegram solid (docs/web-ux.md §3);
+          // a phone's just-returned row only tints
+          data-selected={selected ? '' : undefined}
         >
-          <SessionSelection active={selected} />
+          <SessionSelection active={!selected && recent === session.id} />
           <AgentAvatar
             agent={session.agent}
             profile={session.agent_profile}

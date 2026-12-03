@@ -402,7 +402,8 @@ describe.runIf(attention)('Session keys on the phone', () => {
           .evaluateAll((rows) =>
             rows.map((row) => [
               (row as HTMLElement).dataset.session,
-              row.classList.contains('row-selected'),
+              // a phone's just-returned row tints (no solid selection)
+              row.querySelector('.session-selection') !== null,
             ]),
           ),
       )

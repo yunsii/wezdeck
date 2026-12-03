@@ -3,13 +3,15 @@
 // is amber while anything waits on you, green when only results are left;
 // none at 0). The badge hangs off the label and takes no room, so a count
 // coming, going or gaining a digit never moves a label. Tapping the open tab
-// re-reads its view (handled rows drop out). Wide: the list column's foot
-// (the head stays level with the detail header); phone: the sticky list head.
+// re-reads its view (handled rows drop out). On top on every width, under
+// the search (docs/web-ux.md §2), in the one segmented look: a track and a
+// sliding thumb, counts as CountBadge corners.
 // The selected block slides to the new tab (SlideIndicator, on the
 // compositor); the list swaps a frame later, so its render cannot stall it.
 import { useLingui } from '@lingui/react/macro'
 
 import { Button } from '#/components/ui/button'
+import { CountBadge } from '#/components/ui/count-badge'
 import { trace } from '#/lib/client-trace'
 import { SlideIndicator, afterPaint } from '#/lib/slide-indicator'
 import { cn } from '#/lib/utils'
@@ -18,11 +20,7 @@ import { useSessionNav } from './session-switcher'
 import { resetQueue, setSessionView, useSessionView } from './session-views'
 import type { SessionView } from './session-views'
 
-const BADGE = {
-  waiting: 'bg-brand-waiting text-on-waiting',
-  done: 'bg-brand-done text-on-done',
-  running: 'bg-brand-running text-on-running',
-} as const
+const BADGE = { waiting: 'action', done: 'done', running: 'running' } as const
 
 export function SessionViewTabs({ selected }: { selected?: string }) {
   const { t } = useLingui()
@@ -56,9 +54,12 @@ export function SessionViewTabs({ selected }: { selected?: string }) {
       role="tablist"
       aria-label={t`Session views`}
       data-testid="session-view-tabs"
-      className="relative grid w-full min-w-0 grid-cols-3 gap-1"
+      className="relative grid w-full min-w-0 grid-cols-3 rounded-card bg-[var(--segment-track)] p-[3px]"
     >
-      <SlideIndicator value={view} className="rounded-control bg-brand-soft" />
+      <SlideIndicator
+        value={view}
+        className="rounded-control bg-[var(--segment-thumb)] shadow-[0_1px_2px_rgba(17,21,28,0.12)]"
+      />
       {tabs.map((tab) => {
         const active = tab.view === view
         return (
@@ -85,22 +86,18 @@ export function SessionViewTabs({ selected }: { selected?: string }) {
               'relative flex h-8 min-w-0 cursor-pointer items-center justify-center rounded-control px-4 text-caption outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
               active
                 ? 'font-semibold text-brand-text'
-                : 'text-brand-muted hover:bg-brand-edge/40',
+                : 'text-brand-muted hover:text-brand-text',
             )}
           >
             <span className="relative inline-flex min-w-0">
               <span className="truncate">{tab.label}</span>
-              {tab.tone && tab.count ? (
-                <span
-                  data-count-badge
-                  data-tone={tab.tone}
-                  className={cn(
-                    'absolute top-0 left-full ml-0.5 inline-flex h-4 min-w-4 -translate-y-1/2 items-center justify-center rounded-full px-1 text-meta leading-none font-semibold tabular-nums',
-                    BADGE[tab.tone],
-                  )}
-                >
-                  {tab.count}
-                </span>
+              {tab.tone ? (
+                <CountBadge
+                  n={tab.count ?? 0}
+                  tone={BADGE[tab.tone]}
+                  corner
+                  className="ml-0.5"
+                />
               ) : null}
             </span>
           </Button>

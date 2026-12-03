@@ -65,17 +65,25 @@ it('renders status, unavailable and backend with equal inset borders', async () 
     expect(badges.map(({ borderColor, ...badge }) => badge)).toEqual(
       ['status', 'unavailable', 'backend'].map((kind) => ({
         kind,
-        width: kind === 'status' ? 11 : 14,
-        height: kind === 'status' ? 11 : 14,
+        // the status dot grew to 12 px (c67a48ed, 会话列表固定顺序)
+        width: kind === 'status' ? 12 : 14,
+        height: kind === 'status' ? 12 : 14,
         border: '1px',
         shadow: 'none',
       })),
     )
     expect(new Set(badges.map((badge) => badge.borderColor)).size).toBe(1)
-    const surface = await page
-      .getByTestId('session-chats')
-      .evaluate((el) => getComputedStyle(el).backgroundColor)
-    expect(badges[0].borderColor).toBe(surface)
+    // the ring is the row's ground: the surface, or the row's ink on the
+    // open row (Telegram solid, docs/web-ux.md §3) — the lone row is open
+    const ring = await page
+      .locator('[data-session="avatar-uniform"]')
+      .evaluate((row) =>
+        row.hasAttribute('data-selected')
+          ? getComputedStyle(row).color
+          : getComputedStyle(row.closest('[data-testid=session-chats]')!)
+              .backgroundColor,
+      )
+    expect(badges[0].borderColor).toBe(ring)
     expect(
       await avatar.locator('[data-corner-badge="status"] svg').count(),
     ).toBe(0)

@@ -52,7 +52,7 @@ export function StatusDot({
 }
 
 const cornerBadgeClass =
-  'pointer-events-none absolute inline-grid box-border place-items-center rounded-full border border-brand-surface'
+  'pointer-events-none absolute inline-grid box-border place-items-center rounded-full border border-(--dot-ring,var(--brand-surface))'
 
 // Keep the raster Agy bitmap decoded and pinned across route unmounts so
 // returning to the session list never flashes a blank frame while re-decoding.

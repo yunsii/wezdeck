@@ -106,7 +106,7 @@ describe('AgentAvatar', () => {
     )
     for (const [index, badge] of badges.entries()) {
       expect(badge).toContain(
-        'inline-grid box-border place-items-center rounded-full border border-brand-surface',
+        'inline-grid box-border place-items-center rounded-full border border-(--dot-ring,var(--brand-surface))',
       )
       expect(badge).toContain(
         index === 0 ? 'width:12px;height:12px' : 'width:14px;height:14px',
