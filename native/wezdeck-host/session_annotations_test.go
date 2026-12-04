@@ -146,3 +146,43 @@ func TestSessionTagManageRenameAndDelete(t *testing.T) {
 		}
 	}
 }
+
+// A tag's 收件箱 flag is set and cleared, follows a rename and goes with a
+// delete.
+func TestSessionTagInboxFlag(t *testing.T) {
+	useTempSessionStore(t)
+	if _, err := updateSessionAnnotation("s1", func(value *sessionAnnotation) { value.Tags = []string{"待跟进"} }); err != nil {
+		t.Fatal(err)
+	}
+	inbox := func(args string) []string {
+		reply, err := manageSessionTag([]byte(args))
+		if err != nil {
+			t.Fatalf("%s: %v", args, err)
+		}
+		return reply.(map[string]any)["inbox_tags"].([]string)
+	}
+	if got := inbox(`{"tag":"待跟进","action":"inbox","inbox":true}`); !reflect.DeepEqual(got, []string{"待跟进"}) {
+		t.Fatalf("on: %v", got)
+	}
+	if got := inbox(`{"tag":"待跟进","action":"inbox","inbox":true}`); len(got) != 1 {
+		t.Fatalf("twice: %v", got)
+	}
+	if got := inbox(`{"tag":"待跟进","action":"rename","to":"跟进"}`); !reflect.DeepEqual(got, []string{"跟进"}) {
+		t.Fatalf("rename: %v", got)
+	}
+	if got := inboxTagsOf(currentSessionStore()); !reflect.DeepEqual(got, []string{"跟进"}) {
+		t.Fatalf("persist: %v", got)
+	}
+	if got := inbox(`{"tag":"跟进","action":"delete"}`); len(got) != 0 {
+		t.Fatalf("delete: %v", got)
+	}
+	if got := inbox(`{"tag":"x","action":"inbox","inbox":true}`); !reflect.DeepEqual(got, []string{"x"}) {
+		t.Fatalf("on x: %v", got)
+	}
+	if got := inbox(`{"tag":"x","action":"inbox","inbox":false}`); len(got) != 0 {
+		t.Fatalf("off: %v", got)
+	}
+	if _, err := manageSessionTag([]byte(`{"tag":"x","action":"inbox"}`)); err == nil {
+		t.Fatal("inbox without a value accepted")
+	}
+}

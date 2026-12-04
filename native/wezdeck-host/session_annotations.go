@@ -195,18 +195,30 @@ func writeSessionTagColor(args json.RawMessage) (any, error) {
 	return map[string]any{"ok": true, "tag_colors": colors}, nil
 }
 
-// manageSessionTag renames or deletes one user tag on every session (the
-// web's tag panel, session-tag-panel.tsx); its colour moves with a rename
-// and goes with a delete. A rename onto a tag a session already has merges
-// the two. Logged as session_tag_manage with counts, never the tag text.
+func inboxTagsOf(s *sessionStore) []string {
+	if s == nil || s.InboxTags == nil {
+		return []string{}
+	}
+	return s.InboxTags
+}
+
+// manageSessionTag renames or deletes one user tag on every session, or
+// sets whether its sessions show in the web 收件箱 (the web's tag panel,
+// session-tag-filter.tsx); its colour and inbox flag move with a rename and
+// go with a delete. A rename onto a tag a session already has merges the
+// two. Logged as session_tag_manage with counts, never the tag text.
 func manageSessionTag(args json.RawMessage) (any, error) {
 	var input struct {
 		Tag    string `json:"tag"`
 		Action string `json:"action"`
 		To     string `json:"to"`
+		Inbox  *bool  `json:"inbox"`
 	}
-	if json.Unmarshal(args, &input) != nil || (input.Action != "rename" && input.Action != "delete") {
+	if json.Unmarshal(args, &input) != nil || (input.Action != "rename" && input.Action != "delete" && input.Action != "inbox") || (input.Action == "inbox" && input.Inbox == nil) {
 		return nil, errors.New("session.tag.manage: bad arguments")
+	}
+	if input.Action == "inbox" {
+		return setInboxTag(input.Tag, *input.Inbox)
 	}
 	from, err := normalizeSessionTags([]string{input.Tag})
 	if err != nil || len(from) != 1 {
@@ -222,6 +234,7 @@ func manageSessionTag(args json.RawMessage) (any, error) {
 	}
 	touched := 0
 	var colors map[string]string
+	var inbox []string
 	_, err = updateSessionStore(func(s *sessionStore, _ int64) bool {
 		for _, ws := range s.Sessions {
 			if ws == nil || !containsString(ws.Tags, from[0]) {
@@ -247,17 +260,56 @@ func manageSessionTag(args json.RawMessage) (any, error) {
 				}
 			}
 		}
+		if containsString(s.InboxTags, from[0]) {
+			s.InboxTags = withoutString(s.InboxTags, from[0])
+			if to != "" && !containsString(s.InboxTags, to) {
+				s.InboxTags = append(s.InboxTags, to)
+			}
+		}
 		colors = map[string]string{}
 		for tag, value := range s.TagColors {
 			colors[tag] = value
 		}
+		inbox = append([]string{}, s.InboxTags...)
 		return true
 	})
 	if err != nil {
 		return nil, err
 	}
 	hostlog.Logf("session_tag_manage", "outcome=%s sessions=%d", input.Action, touched)
-	return map[string]any{"ok": true, "sessions": touched, "tag_colors": colors}, nil
+	return map[string]any{"ok": true, "sessions": touched, "tag_colors": colors, "inbox_tags": inbox}, nil
+}
+
+// setInboxTag adds or removes one tag from the 收件箱 set.
+func setInboxTag(raw string, on bool) (any, error) {
+	tags, err := normalizeSessionTags([]string{raw})
+	if err != nil || len(tags) != 1 {
+		return nil, errors.New("session.tag.manage: invalid tag")
+	}
+	var inbox []string
+	_, err = updateSessionStore(func(s *sessionStore, _ int64) bool {
+		s.InboxTags = withoutString(s.InboxTags, tags[0])
+		if on {
+			s.InboxTags = append(s.InboxTags, tags[0])
+		}
+		inbox = append([]string{}, s.InboxTags...)
+		return true
+	})
+	if err != nil {
+		return nil, err
+	}
+	hostlog.Logf("session_tag_manage", "outcome=inbox on=%t inbox=%d", on, len(inbox))
+	return map[string]any{"ok": true, "inbox_tags": inbox}, nil
+}
+
+func withoutString(list []string, value string) []string {
+	out := make([]string, 0, len(list))
+	for _, item := range list {
+		if item != value {
+			out = append(out, item)
+		}
+	}
+	return out
 }
 
 func containsString(list []string, value string) bool {

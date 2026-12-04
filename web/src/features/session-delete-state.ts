@@ -13,6 +13,7 @@ import {
 } from '#/lib/optimistic-state'
 import { hostRead } from '#/lib/runtime-client'
 import type { SessionCard } from './session-card'
+import { setInboxTags } from './session-views'
 import type { Detail } from './session-detail-types'
 import type { NewSessionJob } from './session-new-route'
 import type { RepoCapacity } from './repo-links-model'
@@ -57,6 +58,8 @@ export type SessionsReply = {
   chat_order?: Record<string, Array<string>>
   /** user tag → colour, shared by every session (session-tag-colors.tsx) */
   tag_colors?: Record<string, string>
+  /** tags whose sessions show in 收件箱's 待跟进 group (session-views.ts) */
+  inbox_tags?: Array<string>
 }
 
 export type SessionDeleteRequest = {
@@ -127,6 +130,8 @@ export function useSessions() {
     queryFn: () => hostRead('sessions', {}) as Promise<SessionsReply>,
     select,
   })
+  // before anything reads the views this render (session-views sectionOf)
+  setInboxTags(query.data?.inbox_tags)
   useEffect(() => {
     if (overlays.size === 0) return
     const raw = client.getQueryData<SessionsReply>(['remote', 'sessions'])

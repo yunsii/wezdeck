@@ -5,7 +5,7 @@
 import { chromium } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 import { expect, it } from 'vitest'
-import { checkTagPanel } from './session-tag-panel-check'
+import { checkInboxTag, checkTagPanel } from './session-tag-panel-check'
 import { hydrated } from './hydrated'
 
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
@@ -168,6 +168,7 @@ it('edits tags, filters by tag, notes a follow-up and offers archive from row me
     const notes = new Map<string, string>()
     const colors = new Map<string, string>()
     const upgrades = new Map<string, { reason: string }>()
+    const inbox: Array<string> = []
     const rows = [
       sessionRow('first', root, 1),
       sessionRow('second', root, 2),
@@ -208,6 +209,7 @@ it('edits tags, filters by tag, notes a follow-up and offers archive from row me
               upgrade: upgrades.get(session.id),
             })),
             tag_colors: Object.fromEntries(colors),
+            inbox_tags: inbox,
           })
         if (path === '/api/v1/remote/session.tags.update') {
           const { id, tags: next } = request.postDataJSON() as {
@@ -227,10 +229,21 @@ it('edits tags, filters by tag, notes a follow-up and offers archive from row me
           return reply({ ok: true, tag_colors: Object.fromEntries(colors) })
         }
         if (path === '/api/v1/remote/session.tag.manage') {
-          const { tag, action, to } = request.postDataJSON() as {
+          const {
+            tag,
+            action,
+            to,
+            inbox: on,
+          } = request.postDataJSON() as {
             tag: string
             action: string
             to?: string
+            inbox?: boolean
+          }
+          if (action === 'inbox') {
+            inbox.splice(0, inbox.length, ...inbox.filter((t) => t !== tag))
+            if (on) inbox.push(tag)
+            return reply({ ok: true, inbox_tags: inbox })
           }
           for (const [id, list] of tags)
             tags.set(id, [
@@ -335,6 +348,7 @@ it('edits tags, filters by tag, notes a follow-up and offers archive from row me
     await page.getByRole('button', { name: '保存' }).click()
     await expect.poll(() => tags.get('first')).toEqual(['待跟进', '复查'])
     await checkTagPanel(page, first, tags, colors)
+    await checkInboxTag(page, rows, tags, inbox)
     await first.click()
     await page.getByTestId('session-title').click()
     await page.getByRole('button', { name: '添加跟进备注' }).click()

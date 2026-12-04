@@ -5,16 +5,19 @@
 // session-card `upgrade`): filter only — they are states, not user tags.
 // A session's own tags are picked in its row menu (session-tags-editor.tsx).
 import { useLingui } from '@lingui/react/macro'
-import { Check, MoreHorizontal, Tags } from 'lucide-react'
+import { Check, Inbox, MoreHorizontal, Tags } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
+import { SettingRow } from '#/components/ui/setting-row'
+import { Switch } from '#/components/ui/switch'
 import { Sheet } from '#/components/ui/sheet'
 import type { SessionCard } from './session-card'
 import {
   TagColorPicker,
   UserTag,
+  useInboxTags,
   useManageTag,
   useSetTagColor,
   useTagColors,
@@ -255,6 +258,7 @@ function TagRow({
 }) {
   const { t } = useLingui()
   const colors = useTagColors()
+  const inbox = useInboxTags().includes(tag)
   return (
     <div data-managed-tag={tag} className="flex items-center gap-1">
       <PanelRow
@@ -264,7 +268,20 @@ function TagRow({
           event.preventDefault()
           onEdit()
         }}
-        label={<UserTag tag={tag} color={colors[tag]} className="py-0.5" />}
+        label={
+          <span className="flex min-w-0 items-center gap-1.5">
+            <UserTag tag={tag} color={colors[tag]} className="py-0.5" />
+            {inbox ? (
+              <Inbox
+                size={14}
+                role="img"
+                aria-label={t`Shown in Inbox`}
+                data-inbox-tag=""
+                className="shrink-0 text-brand-label"
+              />
+            ) : null}
+          </span>
+        }
         count={count}
       />
       <Button
@@ -304,6 +321,8 @@ function TagEditPage({
   const manage = useManageTag()
   const [name, setName] = useState(tag)
   const [color, setDraftColor] = useState(colors[tag] ?? '')
+  const inboxTags = useInboxTags()
+  const [inbox, setInbox] = useState(inboxTags.includes(tag))
   const [confirming, setConfirming] = useState(false)
   const next = name.trim()
   const merges = next !== tag && known.includes(next)
@@ -313,6 +332,11 @@ function TagEditPage({
     // the colour first, on the old name: a rename carries it along
     if (color !== (colors[tag] ?? ''))
       await setColor.mutateAsync({ tag, color }).catch(() => undefined)
+    // the 收件箱 flag likewise, before a rename moves it
+    if (inbox !== inboxTags.includes(tag))
+      await manage
+        .mutateAsync({ tag, action: 'inbox', inbox })
+        .catch(() => undefined)
     if (next !== tag) manage.mutate({ tag, action: 'rename', to: next })
   }
   return (
@@ -344,6 +368,19 @@ function TagEditPage({
         <h3 className="text-meta text-brand-label">{t`Colour`}</h3>
         <TagColorPicker tag={tag} color={color} onPick={setDraftColor} />
       </section>
+      <SettingRow
+        id="session-tag-inbox"
+        className="rounded-card bg-brand-surface"
+        label={t`Show in Inbox`}
+        hint={t`Idle sessions with it wait at the end of the Inbox; not counted in its badge`}
+        control={
+          <Switch
+            id="session-tag-inbox"
+            checked={inbox}
+            onCheckedChange={setInbox}
+          />
+        }
+      />
       <p className="flex flex-wrap items-center gap-2 text-meta text-brand-label">
         <UserTag tag={next || tag} color={color} className="py-0.5" />
         {t`On ${count} session(s)`}

@@ -105,6 +105,9 @@ type sessionStore struct {
 	// user tag → colour (session_annotations.go sessionTagColors); shared
 	// by every session carrying the tag
 	TagColors map[string]string `json:"tag_colors,omitempty"`
+	// user tags whose sessions also show in the web 收件箱's 待跟进 group
+	// (session.tag.manage action=inbox)
+	InboxTags []string `json:"inbox_tags,omitempty"`
 }
 
 func newSessionStore() *sessionStore {

@@ -42,6 +42,21 @@ export function useTagColors(): TagColors {
   return data ?? EMPTY
 }
 
+const NO_TAGS: Array<string> = []
+const pickInbox = (reply: SessionsReply) => reply.inbox_tags ?? NO_TAGS
+
+/** tags whose sessions show in 收件箱's 待跟进 group (read-only, like
+ * useTagColors) */
+export function useInboxTags(): Array<string> {
+  const { data } = useQuery({
+    queryKey: sessionsKey,
+    queryFn: () => hostRead('sessions', {}) as Promise<SessionsReply>,
+    select: pickInbox,
+    enabled: false,
+  })
+  return data ?? NO_TAGS
+}
+
 /** one user tag, in its colour (`.session-tag[data-color]`, deck.css) */
 export function UserTag({
   tag,
@@ -193,14 +208,27 @@ export function useManageTag() {
   return useMutation({
     mutationFn: (input: {
       tag: string
-      action: 'rename' | 'delete'
+      action: 'rename' | 'delete' | 'inbox'
       to?: string
-    }) => hostWrite(name, input) as Promise<{ tag_colors: TagColors }>,
-    onMutate: async ({ tag, action: kind, to = '' }) => {
+      inbox?: boolean
+    }) =>
+      hostWrite(name, input) as Promise<{
+        tag_colors?: TagColors
+        inbox_tags?: Array<string>
+      }>,
+    onMutate: async ({ tag, action: kind, to = '', inbox }) => {
       await client.cancelQueries({ queryKey: sessionsKey })
       const previous = client.getQueryData<SessionsReply>(sessionsKey)
       client.setQueryData<SessionsReply>(sessionsKey, (current) => {
         if (!current) return current
+        // the 收件箱 flag: set here, or moved / dropped with the tag
+        const flagged = (current.inbox_tags ?? []).filter(
+          (item) => item !== tag,
+        )
+        const had = (current.inbox_tags ?? []).includes(tag)
+        if (kind === 'inbox')
+          return { ...current, inbox_tags: inbox ? [...flagged, tag] : flagged }
+        if (kind === 'rename' && had && !flagged.includes(to)) flagged.push(to)
         const swap = (tags: Array<string>) => [
           ...new Set(
             tags
@@ -217,6 +245,7 @@ export function useManageTag() {
         return {
           ...current,
           tag_colors: colors,
+          inbox_tags: flagged,
           sessions: current.sessions.map((session) =>
             session.tags?.includes(tag)
               ? { ...session, tags: swap(session.tags) }
@@ -229,7 +258,12 @@ export function useManageTag() {
     onSuccess: (reply, { action: kind }) => {
       client.setQueryData<SessionsReply>(
         sessionsKey,
-        (current) => current && { ...current, tag_colors: reply.tag_colors },
+        (current) =>
+          current && {
+            ...current,
+            tag_colors: reply.tag_colors ?? current.tag_colors,
+            inbox_tags: reply.inbox_tags ?? current.inbox_tags,
+          },
       )
       trace('web-write', { action: name, kind, stage: 'host-accepted' })
       void client.invalidateQueries({ queryKey: sessionsKey })

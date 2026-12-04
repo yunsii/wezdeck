@@ -600,7 +600,7 @@ msgstr "All repos"
 msgid "All sent messages have been confirmed."
 msgstr "All sent messages have been confirmed."
 
-#: src/features/session-tag-filter.tsx:149
+#: src/features/session-tag-filter.tsx:152
 msgid "All sessions"
 msgstr "All sessions"
 
@@ -644,7 +644,7 @@ msgstr "Already the latest"
 msgid "Always allow"
 msgstr "Always allow"
 
-#: src/features/session-tag-colors.tsx:124
+#: src/features/session-tag-colors.tsx:139
 msgid "Amber"
 msgstr "Amber"
 
@@ -1022,7 +1022,7 @@ msgstr "Blocked"
 msgid "Blocked by dependency"
 msgstr "Blocked by dependency"
 
-#: src/features/session-tag-colors.tsx:122
+#: src/features/session-tag-colors.tsx:137
 msgid "Blue"
 msgstr "Blue"
 
@@ -1115,7 +1115,7 @@ msgstr "cancel"
 #: src/features/session-handoff.tsx:303
 #: src/features/session-purpose.tsx:115
 #: src/features/session-restart.tsx:68
-#: src/features/session-tag-filter.tsx:363
+#: src/features/session-tag-filter.tsx:400
 #: src/features/session-tags-editor.tsx:211
 #: src/features/session-worktree-lifecycle.tsx:87
 #: src/features/ticket-info.tsx:223
@@ -1384,7 +1384,7 @@ msgstr "Collapse sessions"
 msgid "Collector"
 msgstr "Collector"
 
-#: src/features/session-tag-filter.tsx:344
+#: src/features/session-tag-filter.tsx:368
 msgid "Colour"
 msgstr "Colour"
 
@@ -1392,7 +1392,7 @@ msgstr "Colour"
 #~ msgid "Colour of {coloring} · every session with this tag"
 #~ msgstr "Colour of {coloring} · every session with this tag"
 
-#: src/features/session-tag-colors.tsx:144
+#: src/features/session-tag-colors.tsx:159
 msgid "Colour of {tag}"
 msgstr "Colour of {tag}"
 
@@ -1809,7 +1809,7 @@ msgstr "Could not save follow-up note"
 msgid "Could not save session tags"
 msgstr "Could not save session tags"
 
-#: src/features/session-tag-colors.tsx:99
+#: src/features/session-tag-colors.tsx:114
 msgid "Could not save the colour"
 msgstr "Could not save the colour"
 
@@ -1834,7 +1834,7 @@ msgstr "Could not save the system default"
 msgid "Could not start a new conversation"
 msgstr "Could not start a new conversation"
 
-#: src/features/session-tag-colors.tsx:241
+#: src/features/session-tag-colors.tsx:275
 msgid "Could not update the tag"
 msgstr "Could not update the tag"
 
@@ -1991,7 +1991,7 @@ msgstr "Default mode: auto mode is off"
 msgid "Degraded"
 msgstr "Degraded"
 
-#: src/features/session-tag-filter.tsx:374
+#: src/features/session-tag-filter.tsx:411
 msgid "Delete"
 msgstr "Delete"
 
@@ -2018,7 +2018,7 @@ msgstr "Delete"
 #~ msgid "Delete session"
 #~ msgstr "Delete session"
 
-#: src/features/session-tag-filter.tsx:385
+#: src/features/session-tag-filter.tsx:422
 msgid "Delete tag"
 msgstr "Delete tag"
 
@@ -2202,7 +2202,7 @@ msgstr "done"
 msgid "Done"
 msgstr "Done"
 
-#: src/features/session-tag-filter.tsx:127
+#: src/features/session-tag-filter.tsx:130
 msgctxt "action"
 msgid "Done"
 msgstr "Done"
@@ -2240,8 +2240,8 @@ msgstr "Earlier messages are left out here; the ticket file has them all."
 msgid "Edit"
 msgstr "Edit"
 
-#: src/features/session-tag-filter.tsx:274
-#: src/features/session-tag-filter.tsx:275
+#: src/features/session-tag-filter.tsx:291
+#: src/features/session-tag-filter.tsx:292
 msgid "Edit {tag}"
 msgstr "Edit {tag}"
 
@@ -2255,7 +2255,7 @@ msgstr "Edit and resend"
 msgid "Edit group name"
 msgstr "Edit group name"
 
-#: src/features/session-tag-filter.tsx:117
+#: src/features/session-tag-filter.tsx:120
 msgid "Edit tag"
 msgstr "Edit tag"
 
@@ -2660,7 +2660,7 @@ msgstr "Go to a section: s Sessions, c Tickets, h Host, a Activity, x Diagnostic
 msgid "Grant failed ({micError}) — retry"
 msgstr "Grant failed ({micError}) — retry"
 
-#: src/features/session-tag-colors.tsx:123
+#: src/features/session-tag-colors.tsx:138
 msgid "Green"
 msgstr "Green"
 
@@ -2828,6 +2828,10 @@ msgstr "I/O pressure"
 msgctxt "session status"
 msgid "Idle"
 msgstr "Idle"
+
+#: src/features/session-tag-filter.tsx:375
+msgid "Idle sessions with it wait at the end of the Inbox; not counted in its badge"
+msgstr "Idle sessions with it wait at the end of the Inbox; not counted in its badge"
 
 #: src/features/chat-images.tsx:60
 #: src/features/composer-picked.tsx:34
@@ -3381,7 +3385,7 @@ msgstr "Mention an open repo ticket"
 msgid "Merge"
 msgstr "Merge"
 
-#: src/features/session-tag-filter.tsx:339
+#: src/features/session-tag-filter.tsx:363
 msgid "Merges into the existing tag {next}"
 msgstr "Merges into the existing tag {next}"
 
@@ -3487,13 +3491,13 @@ msgstr "Multiple choice: tap to tick options."
 #~ msgid "Multiple choice: tap to toggle options, then press Enter."
 #~ msgstr "Multiple choice: tap to toggle options, then press Enter."
 
-#: src/features/session-tag-filter.tsx:153
+#: src/features/session-tag-filter.tsx:156
 msgid "My tags"
 msgstr "My tags"
 
 #: src/features/collab-metrics.tsx:252
-#: src/features/session-tag-filter.tsx:329
-#: src/features/session-tag-filter.tsx:334
+#: src/features/session-tag-filter.tsx:353
+#: src/features/session-tag-filter.tsx:358
 msgid "Name"
 msgstr "Name"
 
@@ -3718,7 +3722,7 @@ msgctxt "git"
 msgid "No changes"
 msgstr "No changes"
 
-#: src/features/session-tag-colors.tsx:121
+#: src/features/session-tag-colors.tsx:136
 msgid "No colour"
 msgstr "No colour"
 
@@ -3851,7 +3855,7 @@ msgstr "No sessions with this tag."
 msgid "No submitted input activity in this period."
 msgstr "No submitted input activity in this period."
 
-#: src/features/session-tag-filter.tsx:167
+#: src/features/session-tag-filter.tsx:170
 msgid "No tags yet: add them from a session's menu."
 msgstr "No tags yet: add them from a session's menu."
 
@@ -4080,7 +4084,7 @@ msgstr "Offline, try again later"
 msgid "On"
 msgstr "On"
 
-#: src/features/session-tag-filter.tsx:349
+#: src/features/session-tag-filter.tsx:386
 msgid "On {count} session(s)"
 msgstr "On {count} session(s)"
 
@@ -4419,7 +4423,7 @@ msgstr "pick an earlier one"
 #~ msgid "Pin in this repository"
 #~ msgstr "Pin in this repository"
 
-#: src/features/session-tag-colors.tsx:128
+#: src/features/session-tag-colors.tsx:143
 msgid "Pink"
 msgstr "Pink"
 
@@ -4671,7 +4675,7 @@ msgstr "Recovery failed"
 msgid "Recycle worktree"
 msgstr "Recycle worktree"
 
-#: src/features/session-tag-colors.tsx:125
+#: src/features/session-tag-colors.tsx:140
 msgid "Red"
 msgstr "Red"
 
@@ -4788,7 +4792,7 @@ msgstr "Remove"
 msgid "Remove {tag}"
 msgstr "Remove {tag}"
 
-#: src/features/session-tag-filter.tsx:355
+#: src/features/session-tag-filter.tsx:392
 msgid "Remove {tag} from {count} session(s)?"
 msgstr "Remove {tag} from {count} session(s)?"
 
@@ -5750,6 +5754,10 @@ msgstr "Show fewer"
 msgid "Show history before compaction"
 msgstr "Show history before compaction"
 
+#: src/features/session-tag-filter.tsx:374
+msgid "Show in Inbox"
+msgstr "Show in Inbox"
+
 #: src/features/console-collab-run.tsx:205
 msgid "Show initial prompt"
 msgstr "Show initial prompt"
@@ -5774,6 +5782,10 @@ msgstr "Showing the first 256 KB of this file."
 #: src/features/console-activity.tsx:247
 msgid "showing the last copy"
 msgstr "showing the last copy"
+
+#: src/features/session-tag-filter.tsx:278
+msgid "Shown in Inbox"
+msgstr "Shown in Inbox"
 
 #: src/features/disk-reclaim-control.tsx:331
 msgid "Shrink the cap"
@@ -6128,7 +6140,7 @@ msgstr "System disk"
 msgid "System disk is low: {gib} GiB free"
 msgstr "System disk is low: {gib} GiB free"
 
-#: src/features/session-tag-filter.tsx:172
+#: src/features/session-tag-filter.tsx:175
 msgid "System markers"
 msgstr "System markers"
 
@@ -6140,14 +6152,14 @@ msgstr "System timers"
 msgid "Tag limit reached"
 msgstr "Tag limit reached"
 
-#: src/features/session-tag-filter.tsx:100
-#: src/features/session-tag-filter.tsx:101
-#: src/features/session-tag-filter.tsx:117
+#: src/features/session-tag-filter.tsx:103
+#: src/features/session-tag-filter.tsx:104
+#: src/features/session-tag-filter.tsx:120
 msgid "Tags"
 msgstr "Tags"
 
-#: src/features/session-tag-filter.tsx:100
-#: src/features/session-tag-filter.tsx:101
+#: src/features/session-tag-filter.tsx:103
+#: src/features/session-tag-filter.tsx:104
 msgid "Tags · filter: {label}"
 msgstr "Tags · filter: {label}"
 
@@ -6195,7 +6207,7 @@ msgstr "Task timeline"
 msgid "Task update failed"
 msgstr "Task update failed"
 
-#: src/features/session-tag-colors.tsx:127
+#: src/features/session-tag-colors.tsx:142
 msgid "Teal"
 msgstr "Teal"
 
@@ -6859,12 +6871,12 @@ msgctxt "git"
 msgid "Untracked"
 msgstr "Untracked"
 
-#: src/features/session-tag-filter.tsx:86
+#: src/features/session-tag-filter.tsx:89
 #: src/features/session-tags-editor.tsx:349
 msgid "Update failed"
 msgstr "Update failed"
 
-#: src/features/session-tag-filter.tsx:85
+#: src/features/session-tag-filter.tsx:88
 #: src/features/session-tags-editor.tsx:349
 msgid "Update pending"
 msgstr "Update pending"
@@ -6991,7 +7003,7 @@ msgstr "View details"
 msgid "View the source"
 msgstr "View the source"
 
-#: src/features/session-tag-colors.tsx:126
+#: src/features/session-tag-colors.tsx:141
 msgid "Violet"
 msgstr "Violet"
 

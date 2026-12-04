@@ -1,6 +1,7 @@
 // A view (session-views) applied to the painted 会话 list: the same
 // repository sections, only the rows the view holds. Inside a repository the
-// inbox puts 需要你 above 已完成; each keeps the list's (dragged) order. A row
+// inbox puts 需要你 above 已完成 above 待跟进; each keeps the list's (dragged)
+// order. A row
 // whose sessions all left the view since it was read stays, `handled` — also
 // when their state moved to another view's section (进行中 → 已完成): it stays
 // in the section it was held in here until the view is re-read.
@@ -36,19 +37,20 @@ export function viewGroups(
           const item = heldById.get(row.id)
           if (!item) continue
           // its latest section when this view has it, else where it was
-          // held here before its state moved out of the view
+          // held here before its state moved out of the view. 待跟进 is a
+          // resting place, not a state change: a 需要你 / 已完成 row handled
+          // into it stays (dimmed) where it was until the view is re-read
           const current = sections.indexOf(item.section)
+          const earliest = Math.min(
+            ...item.seen
+              .map((section) => sections.indexOf(section))
+              .filter((i) => i >= 0),
+          )
           const index =
-            current >= 0
-              ? current
-              : Math.min(
-                  ...item.seen
-                    .map((section) => sections.indexOf(section))
-                    .filter((i) => i >= 0),
-                )
+            current >= 0 && item.section !== 'follow' ? current : earliest
           if (!Number.isFinite(index)) continue
           rank = Math.min(rank, index)
-          if (current >= 0 && sectionOf(row) === item.section) active = true
+          if (sectionOf(row) === sections[index]) active = true
         }
         if (rank < sections.length)
           chats.push({

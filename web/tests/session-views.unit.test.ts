@@ -5,6 +5,7 @@ import {
   queueRows,
   queueStops,
   sectionOf,
+  setInboxTags,
 } from '#/features/session-views'
 import { viewGroups } from '#/features/session-view-groups'
 import type { ChatRepoGroup } from '#/features/session-chats'
@@ -139,5 +140,46 @@ describe('viewGroups', () => {
     const after = [done('a', 2)]
     held = foldQueue(held, after)
     expect(shown(held, after, 'inbox')).toEqual([['a', 'done', false]])
+  })
+
+  // 待跟进: a 收件箱 tag or a follow-up note — last in 收件箱, not counted
+  it('puts marked idle rows in 待跟进, last, out of the badge stops', () => {
+    setInboxTags(['待跟进'])
+    const rows = [
+      row('t', { tags: ['待跟进'] }),
+      row('n', { follow_up: '下周复查' }),
+      row('x', { tags: ['别的'] }),
+      done('d', 1),
+      running('r', 2),
+      { ...running('rt', 3), tags: ['待跟进'] },
+    ]
+    expect(sectionOf(rows[0])).toBe('follow')
+    expect(sectionOf(rows[1])).toBe('follow')
+    expect(sectionOf(rows[2])).toBeUndefined()
+    // a running one is 进行中 first
+    expect(sectionOf(rows[5])).toBe('running')
+    const held = foldQueue([], rows)
+    expect(shown(held, rows, 'inbox')).toEqual([
+      ['d', 'done', false],
+      ['t', 'follow', false],
+      ['n', 'follow', false],
+    ])
+    // the badge and Alt+J walk 需要你 + 已完成 only
+    expect(queueStops(held, rows, ['problem', 'done'])).toEqual(['d'])
+    setInboxTags([])
+    expect(sectionOf(rows[0])).toBeUndefined()
+  })
+
+  it('keeps a 需要你 row handled into 待跟进 in place, dimmed, until re-read', () => {
+    setInboxTags(['待跟进'])
+    let held = foldQueue([], [{ ...waiting('a', 1), tags: ['待跟进'] }])
+    const after = [row('a', { tags: ['待跟进'] })]
+    held = foldQueue(held, after)
+    expect(shown(held, after, 'inbox')).toEqual([['a', 'problem', true]])
+    // re-read: it rests in 待跟进
+    expect(shown(foldQueue([], after), after, 'inbox')).toEqual([
+      ['a', 'follow', false],
+    ])
+    setInboxTags([])
   })
 })

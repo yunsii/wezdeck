@@ -1,6 +1,9 @@
 // The 会话 list's three views (docs/web-pwa.md "Session views"):
 //   · 收件箱 inbox   — what wants you: 需要你 (waiting on a permission /
-//                      question, or a failed turn) and 已完成 (unseen done)
+//                      question, or a failed turn) and 已完成 (unseen done),
+//                      then 待跟进 — sessions you marked to come back to (a
+//                      tag set to show here in the tag panel, or a follow-up
+//                      note): last, not in the badge, not on Alt+J
 //   · 进行中 running — what is moving, for its progress
 //   · 全部 all       — every row
 // All three render the same repository sections and rows; a view filters
@@ -20,7 +23,7 @@ import { chatTone } from './session-chats'
 export type SessionView = 'inbox' | 'running' | 'all'
 /** the tabs' order, left to right (a sideways swipe on the list walks it) */
 export const VIEW_ORDER: Array<SessionView> = ['inbox', 'running', 'all']
-export type QueueSection = 'problem' | 'done' | 'running'
+export type QueueSection = 'problem' | 'done' | 'running' | 'follow'
 
 type Row = Pick<
   SessionCard,
@@ -33,6 +36,8 @@ type Row = Pick<
   | 'ts'
   | 'order_at'
   | 'ticket_id'
+  | 'tags'
+  | 'follow_up'
 >
 
 /** 需要你: waiting on you, or a turn that failed */
@@ -49,11 +54,27 @@ export const isDoneItem = (row: Row) =>
 
 export const isRunningItem = (row: Row) => chatTone(row) === 'running'
 
+/** tags whose sessions show in 收件箱's 待跟进 group (the sessions reply's
+ * `inbox_tags`, set by useSessions as each reply lands) */
+let inboxTags: ReadonlySet<string> = new Set()
+export function setInboxTags(tags: ReadonlyArray<string> = []) {
+  if (tags.length === inboxTags.size && tags.every((tag) => inboxTags.has(tag)))
+    return
+  inboxTags = new Set(tags)
+}
+
+/** 待跟进: marked to come back to — a 收件箱 tag or a follow-up note */
+export const isFollowItem = (row: Row) =>
+  !row.restart_pending &&
+  (Boolean(row.follow_up?.trim()) ||
+    Boolean(row.tags?.some((tag) => inboxTags.has(tag))))
+
 export function sectionOf(row: Row): QueueSection | undefined {
   if (row.ticket_id) return undefined
   if (isProblem(row)) return 'problem'
   if (isDoneItem(row)) return 'done'
   if (isRunningItem(row)) return 'running'
+  if (isFollowItem(row)) return 'follow'
   return undefined
 }
 
@@ -120,7 +141,7 @@ export const VIEW_SECTIONS: Record<
   Exclude<SessionView, 'all'>,
   Array<QueueSection>
 > = {
-  inbox: ['problem', 'done'],
+  inbox: ['problem', 'done', 'follow'],
   running: ['running'],
 }
 

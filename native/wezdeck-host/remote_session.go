@@ -458,6 +458,7 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 		"v": 1, "ok": true, "sessions": cards, "host_epoch": sessionCatalogEpoch,
 		"creating_jobs": jobs, "repo_capacity": capacity, "chat_order": order,
 		"tag_colors": tagColorsOf(store),
+		"inbox_tags": inboxTagsOf(store),
 	}, nil
 }
 
