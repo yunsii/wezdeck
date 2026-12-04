@@ -71,6 +71,32 @@ export function lastItemMoves(list: () => Element | null | undefined) {
   }
 }
 
+/**
+ * Did the queued bubble (chat-pending.tsx, under the grow box) move down in
+ * the scroller's content since the last call? A reply's new item lands in
+ * the box above it with the box's own last item new, not moved, so the
+ * pinned follow glided — the bubble dropped 41 px and slid back
+ * (session-queued-handoff.cdp.test.ts, 2026-12-04); it snaps then too.
+ */
+export function queuedBubbleDrops(scroller: HTMLElement) {
+  let bubble: Element | null = null
+  let at = 0
+  const check = () => {
+    const now = scroller.querySelector('[data-pending]')
+    const y = now
+      ? now.getBoundingClientRect().top -
+        scroller.getBoundingClientRect().top +
+        scroller.scrollTop
+      : 0
+    const dropped = now !== null && now === bubble && y > at + 0.5
+    bubble = now
+    at = y
+    return dropped
+  }
+  check()
+  return check
+}
+
 export function SmoothGrow({
   active,
   className,

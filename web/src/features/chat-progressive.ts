@@ -60,6 +60,11 @@ export function useProgressiveFloor(items: Array<Item>, start: number) {
   if (initialPageStart.current === null && items.length)
     initialPageStart.current = start
   const [floor, setFloor] = useState<number | null>(null)
+  // The first floor sticks: re-estimated each render, a long reply arriving
+  // raised it (fewer earlier messages "fill a screen") and unmounted the
+  // ones on screen for a frame — the thread collapsed to one screen and the
+  // queued bubble jumped 145 px up and back (session-queued-handoff, 2026-12-04).
+  if (floor === null && items.length) setFloor(first)
   const prevStart = useRef(start)
   const prepended = start < prevStart.current
   // A manually fetched earlier page must mount before its anchor is restored.

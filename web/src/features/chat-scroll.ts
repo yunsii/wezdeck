@@ -20,7 +20,7 @@ import {
 import { trace } from '#/lib/client-trace'
 import { useIsWidePhoneFirst } from '#/lib/use-media'
 import { CATCH_UP_EVENT } from './chat-catchup'
-import { lastItemMoves } from './chat-grow'
+import { lastItemMoves, queuedBubbleDrops } from './chat-grow'
 import { markOwnScroll, watchJumps, watchReaderScroll } from './chat-jump-trace'
 import {
   NEAR_BOTTOM,
@@ -337,8 +337,10 @@ function useFollowGrowth({
       el.querySelector('[data-grow-box] > div'),
     )
     grewAbove()
+    const bubbleDropped = queuedBubbleDrops(el)
     const observer = new ResizeObserver((entries) => {
-      const above = grewAbove()
+      const dropped = bubbleDropped()
+      const above = grewAbove() || dropped
       fitSpacer(el, end.current)
       if (
         !userInteracted.current &&
