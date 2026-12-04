@@ -95,6 +95,24 @@ export function jumpToSection(heading: HTMLElement) {
   }, 700)
 }
 
+/**
+ * How far the title's ancestors up to `root` are shifted sideways (a view
+ * pager's sliding track, view-swipe.tsx): measured mid-swipe, the gutters
+ * went a screen off and the title's right-hand icon sat at the left
+ * (2026-12-04). The gutters are the title's place at rest.
+ */
+function slidX(el: HTMLElement, root: Element) {
+  let dx = 0
+  for (let node = el.parentElement; node && node !== root;) {
+    const style = getComputedStyle(node)
+    if (style.transform !== 'none')
+      dx += new DOMMatrixReadOnly(style.transform).m41
+    if (style.translate !== 'none') dx += parseFloat(style.translate) || 0
+    node = node.parentElement
+  }
+  return dx
+}
+
 type Shown = {
   key: number
   dir: 'down' | 'up'
@@ -138,6 +156,8 @@ export function SectionStrip({
     const titlesOf = (edge: number) =>
       [...root.querySelectorAll<HTMLElement>('[data-section-title]')].filter(
         (title) => {
+          // a pager's neighbouring view (inert while it peeks in)
+          if (title.closest('[inert]')) return false
           const scroller = scrollerOf(title)
           if (!scroller) return false
           // the scroller right under the bar, not a nested column's
@@ -173,13 +193,14 @@ export function SectionStrip({
       let next: Shown | null = null
       if (pick && title) {
         const rect = pick.getBoundingClientRect()
+        const dx = slidX(pick, root)
         next = {
           key: ++key,
           dir,
           title,
           heading: pick,
-          left: Math.round(rect.left - box.left),
-          right: Math.round(box.right - rect.right),
+          left: Math.round(rect.left - dx - box.left),
+          right: Math.round(box.right - (rect.right - dx)),
           fill: getComputedStyle(pick).backgroundColor,
         }
       }

@@ -141,6 +141,19 @@ async function settled(page: Page) {
   await page.waitForTimeout(100)
 }
 
+/** a one-finger sideways drag across the middle of the screen (the list
+ * scrolled: its top, where swipeList starts, is off screen) */
+async function swipeAcross(page: Page, x: number, dx: number) {
+  const cdp = await page.context().newCDPSession(page)
+  const at = (step: number) => [{ x: x + (dx * step) / 8, y: 300 }]
+  const send = (type: string, touchPoints: Array<object>) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints } as never)
+  await send('touchStart', at(0))
+  for (let step = 1; step <= 8; step++) await send('touchMove', at(step))
+  await send('touchEnd', [])
+  await cdp.detach()
+}
+
 async function pinsAndHandsOff(page: Page, edge: 'head' | 'scroller') {
   await openList(page)
   const initial = await geometry(page)
@@ -264,7 +277,54 @@ describe('Repository titles keep the scrolled list oriented', () => {
     } finally {
       await page.close()
     }
-  })
+    // a sideways swipe to another view and back, on a touch page
+    const touch = await browser.newPage({
+      locale: 'zh-CN',
+      viewport: { width: 390, height: 480 },
+      hasTouch: true,
+    })
+    try {
+      await pinsAndHandsOff(touch, 'head')
+      // the pinned title keeps its place — measured mid-swipe against the sliding track, its
+      // gutters went a screen off and the right-hand icon sat at the left
+      // (2026-12-04)
+      // every frame through the swipe: where the title sits in the strip
+      await touch.evaluate(() => {
+        const w = window as unknown as { faces: Array<string> }
+        w.faces = []
+        const tick = () => {
+          const el = document.querySelector<HTMLElement>(
+            '[data-testid=section-strip-title]',
+          )
+          const strip = el?.closest('[data-testid=section-strip]')
+          if (el && strip) {
+            const box = strip.getBoundingClientRect()
+            const rect = el.getBoundingClientRect()
+            w.faces.push(
+              `${Math.round(rect.left - box.left)},${Math.round(box.right - rect.right)}`,
+            )
+          }
+          requestAnimationFrame(tick)
+        }
+        requestAnimationFrame(tick)
+      })
+      const tabs = touch.getByTestId('session-view-tabs')
+      const selected = () =>
+        tabs.locator('[aria-selected=true]').getAttribute('data-view')
+      const from = await selected()
+      await swipeAcross(touch, 80, 220)
+      await expect.poll(selected).not.toBe(from)
+      await swipeAcross(touch, 310, -220)
+      await expect.poll(selected).toBe(from)
+      await touch.waitForTimeout(300)
+      const faces = await touch.evaluate(
+        () => (window as unknown as { faces: Array<string> }).faces,
+      )
+      expect(new Set(faces)).toEqual(new Set(['0,0']))
+    } finally {
+      await touch.close()
+    }
+  }, 30_000)
 
   it('wide: the strip at the split column top rolls to the next repository', async () => {
     const page = await browser.newPage({
