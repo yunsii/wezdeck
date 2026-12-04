@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react'
 import { Button } from '#/components/ui/button'
 import { useLocale } from '#/lib/locale-context'
 import { PageError } from './console-page-error'
-import { ForegroundSyncNotice } from './foreground-sync'
+import { DetailTitle } from '#/components/deck/detail-header'
+import { ForegroundSyncStatus } from './foreground-sync'
 import { useResourceAlertPreview } from './resource-alert-preview'
 import type { ResourceAlertPreview } from './resource-alert-preview'
 import { SessionStaleNotice } from './session-detail-notices'
@@ -55,13 +56,19 @@ export function StatusFeedbackDemo() {
             </Button>
           ))}
         </div>
-        <div className="relative mb-10">
-          <ForegroundSyncNotice
-            kind="detail"
-            notice={
-              phase === 'failed'
-                ? { phase, round: 1, previousAt: 1_800_000_000_000 }
-                : null
+        {/* the session header's title: a failed sync takes the subtitle */}
+        <div className="mt-2 flex items-center gap-2.5 rounded-card bg-brand-surface px-3 py-2">
+          <DetailTitle
+            title="修复登录问题"
+            subtitle={
+              phase === 'failed' ? (
+                <ForegroundSyncStatus
+                  kind="detail"
+                  notice={{ phase, round: 1, previousAt: 1_800_000_000_000 }}
+                />
+              ) : (
+                '检查会话刷新逻辑'
+              )
             }
           />
         </div>

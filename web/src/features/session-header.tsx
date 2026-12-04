@@ -7,7 +7,7 @@
 // as --session-head so the sticky prompt (chat-sticky.tsx) sits under it.
 import { MountOnOpen } from '#/components/ui/sheet'
 import { useLingui } from '@lingui/react/macro'
-import { Info, MoreHorizontal, Ticket } from 'lucide-react'
+import { Info, MoreHorizontal, RefreshCw, Ticket } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import { BackButton } from '#/components/deck/back-button'
@@ -38,7 +38,7 @@ import { Button } from '#/components/ui/button'
 import { trace } from '#/lib/client-trace'
 import { SessionActionsSheet } from './session-actions'
 import {
-  ForegroundSyncNotice,
+  ForegroundSyncStatus,
   useForegroundSyncNotice,
 } from './foreground-sync'
 import { RepoTicketsSheet, useRepoTickets } from './session-tickets'
@@ -185,50 +185,57 @@ function HeaderAvatar({ agent, profile }: { agent: string; profile?: string }) {
   )
 }
 
-/**
- * Publish the header's height (--session-head on the page) and where toasts
- * drop in under it (--toast-top on the root) whenever it resizes.
- */
+/** Publish the header's height (--session-head on the page) whenever it
+ * resizes. Toasts drop under it by its `data-top-bar` (page-toasts.ts). */
 function useHeadMetrics(head: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = head.current
     const page = document.getElementById('console-main')
     if (!el || !page || typeof ResizeObserver === 'undefined') return
-    const root = document.documentElement
-    // every read before any write, and no write that changes nothing: a
-    // write between two reads forced a second whole-document layout in the
-    // session switch's long task (2026-12-03)
-    let last = ''
+    // no write that changes nothing: a write between two reads forced a
+    // second whole-document layout in the session switch's long task
+    // (2026-12-03)
+    let last = 0
     const observer = new ResizeObserver(() => {
       const height = el.offsetHeight
-      // toasts drop in under this bar, not over its back button (pwa-boot).
-      // Measured from the page scroller's top, plus the global banner's
-      // row above it: the banner moves this bar without resizing it, so an
-      // absolute bottom taken here would go stale (global-banner.tsx).
-      const scrollTop =
-        page.closest('[data-scroll-owner]')?.getBoundingClientRect().top ?? 0
-      const below = Math.round(el.getBoundingClientRect().bottom - scrollTop)
-      const next = `${height}|${below}`
-      if (next === last) return
-      last = next
+      if (height === last) return
+      last = height
       page.style.setProperty('--session-head', `${height}px`)
-      root.style.setProperty(
-        '--toast-top',
-        `calc(var(--global-banner-h, 0px) + ${below}px)`,
-      )
     })
     observer.observe(el)
     return () => {
       observer.disconnect()
       page.style.removeProperty('--session-head')
-      root.style.removeProperty('--toast-top')
     }
   }, [])
+}
+
+/**
+ * /new is starting a new conversation in this agent: said in the header's
+ * subtitle while the host accepts the command (docs/web-ux.md §11) — it is
+ * the page's state; a pill floating under the header covered the
+ * conversation (2026-12-04).
+ */
+export function SessionTransitionStatus() {
+  const { t } = useLingui()
+  return (
+    <span
+      role="status"
+      data-testid="session-transition-status"
+      className="inline-flex min-w-0 items-center gap-1 text-brand-running"
+    >
+      <RefreshCw size={12} aria-hidden className="shrink-0 animate-spin" />
+      <span className="min-w-0 truncate">
+        {t`A new conversation is starting in this agent`}
+      </span>
+    </span>
+  )
 }
 
 export function SessionHeader({
   id,
   data,
+  starting,
   onBack,
   onRename,
   renameDisabled,
@@ -241,6 +248,9 @@ export function SessionHeader({
 }: {
   id: string
   data: Detail | undefined
+  /** /new is starting a new conversation: said in the subtitle's place,
+   *  before a failed sync (docs/web-ux.md §11) */
+  starting?: boolean
   onBack: () => void
   /** Paste `/rename <title>` into the agent TUI (Claude and Grok both honor it). */
   onRename?: (title: string) => void
@@ -288,6 +298,7 @@ export function SessionHeader({
     <header
       ref={head}
       data-testid="session-header"
+      data-top-bar
       className={cn(
         detailBar,
         // alerts and the sync notice, when present, sit under the 56 px row
@@ -326,7 +337,12 @@ export function SessionHeader({
               title={title || t`Loading…`}
               muted={Boolean(data && !data.title)}
               subtitle={
-                data?.subtitle ? (
+                // the page's state takes the subtitle's place for a moment
+                starting ? (
+                  <SessionTransitionStatus />
+                ) : syncNotice ? (
+                  <ForegroundSyncStatus kind="detail" notice={syncNotice} />
+                ) : data?.subtitle ? (
                   <span data-testid="session-subtitle">{data.subtitle}</span>
                 ) : undefined
               }
@@ -403,7 +419,6 @@ export function SessionHeader({
         <RefreshLine on={refreshing} />
       </div>
       <SessionUsageAlerts data={data} visibleUsage={visibleUsage} />
-      <ForegroundSyncNotice kind="detail" notice={syncNotice} />
       {data ? (
         <>
           <SessionInfo

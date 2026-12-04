@@ -63,7 +63,7 @@ msgstr "{by} 提议拆出一张单"
 msgid "{count} background still running"
 msgstr "后台 {count} 个仍在运行"
 
-#: src/features/console-sessions.tsx:284
+#: src/features/console-sessions.tsx:283
 #: src/features/message-composer.tsx:159
 #: src/features/message-composer.tsx:190
 msgid "{count} images"
@@ -370,7 +370,7 @@ msgstr "运行中发来的消息"
 msgid "A multi-repo fanout proposal is waiting for your approval."
 msgstr "跨仓拆单提案已生成，等待你的审批。"
 
-#: src/features/session-detail-parts.tsx:44
+#: src/features/session-header.tsx:229
 msgid "A new conversation is starting in this agent"
 msgstr "正在当前 agent 中开始新对话"
 
@@ -505,8 +505,8 @@ msgid "Agent name"
 msgstr "Agent 名"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:340
-#: src/features/session-list.tsx:429
+#: src/features/session-list.tsx:349
+#: src/features/session-list.tsx:438
 msgid "Agent sessions"
 msgstr "Agent 会话"
 
@@ -765,11 +765,11 @@ msgstr "已获批。这台设备可以查看电脑上的会话和工单、发消
 #~ msgid "Archive “{title}”? This closes its Agent pane. A clean, delivered worktree is removed automatically; otherwise you can choose whether to keep it. The conversation remains searchable for up to 30 days."
 #~ msgstr "归档“{title}”？这会关闭 Agent 窗格。干净且已交付的工作树会自动移除；否则你可以选择是否保留。会话记录最长可搜索恢复 30 天。"
 
-#: src/features/session-delete.tsx:256
+#: src/features/session-delete.tsx:259
 msgid "Archive “{title}”? This closes its Agent pane. An eligible, delivered session worktree is removed automatically. If it has local changes, you may be asked whether to keep it. The conversation remains searchable for up to 30 days."
 msgstr "归档“{title}”？这会关闭 Agent 窗格。符合条件且已交付的会话工作树会自动移除；如果仍有本地改动，可能需要你决定是否保留。会话记录最长可搜索恢复 30 天。"
 
-#: src/features/session-delete.tsx:257
+#: src/features/session-delete.tsx:260
 msgid "Archive “{title}”? This removes it from the session list. The conversation remains searchable for up to 30 days while its transcript exists."
 msgstr "归档“{title}”？这会将它从会话列表移除。只要对话记录仍在，接下来 30 天内可通过搜索找回。"
 
@@ -777,7 +777,7 @@ msgstr "归档“{title}”？这会将它从会话列表移除。只要对话�
 #~ msgid "Archive and remove checkouts you no longer use to free slots. The limit is set by WEZDECK_REPO_WORKTREE_LIMIT on the host."
 #~ msgstr ""
 
-#: src/features/session-delete.tsx:218
+#: src/features/session-delete.tsx:221
 #: src/features/session-info.tsx:492
 #: src/features/session-row-menu.tsx:189
 msgid "Archive session"
@@ -791,7 +791,7 @@ msgstr "已归档"
 msgid "Archived ticket"
 msgstr "已归档工单"
 
-#: src/features/session-delete.tsx:143
+#: src/features/session-delete.tsx:144
 msgid "Archiving session…"
 msgstr "正在归档会话…"
 
@@ -929,7 +929,7 @@ msgstr "仅可在本机打开终端"
 #: src/features/console-me.tsx:415
 #: src/features/public-header.tsx:50
 #: src/features/session-worktree-manager.tsx:456
-#: src/features/ticket-header.tsx:96
+#: src/features/ticket-header.tsx:97
 msgid "Back"
 msgstr "返回"
 
@@ -991,7 +991,7 @@ msgstr "套餐"
 msgid "Binary file changed"
 msgstr "二进制文件已变更"
 
-#: src/features/session-handoff.tsx:84
+#: src/features/session-handoff.tsx:85
 msgid "Blank switch"
 msgstr "空白切换"
 
@@ -1095,9 +1095,9 @@ msgstr "取消"
 #: src/features/chat-pending.tsx:202
 #: src/features/disk-reclaim-control.tsx:276
 #: src/features/sent-history-row.tsx:189
-#: src/features/session-delete.tsx:272
+#: src/features/session-delete.tsx:275
 #: src/features/session-follow-up.tsx:92
-#: src/features/session-handoff.tsx:300
+#: src/features/session-handoff.tsx:303
 #: src/features/session-purpose.tsx:115
 #: src/features/session-restart.tsx:68
 #: src/features/session-tags-editor.tsx:185
@@ -1131,7 +1131,7 @@ msgstr "能力"
 msgid "Capabilities ({capabilityCount})"
 msgstr "能力（{capabilityCount}）"
 
-#: src/features/session-handoff.tsx:83
+#: src/features/session-handoff.tsx:84
 msgid "Carry a brief"
 msgstr "携带简报"
 
@@ -1186,7 +1186,7 @@ msgstr "检查中"
 msgid "Checking services"
 msgstr "检查服务"
 
-#: src/features/session-delete.tsx:143
+#: src/features/session-delete.tsx:144
 msgid "Checking session…"
 msgstr "正在检查会话…"
 
@@ -1381,7 +1381,7 @@ msgstr "命令已复制"
 msgid "Command output"
 msgstr "命令输出"
 
-#: src/features/session-send.ts:434
+#: src/features/session-send.ts:435
 msgid "Command sent: {command}"
 msgstr "已发送命令 {command}"
 
@@ -1797,8 +1797,8 @@ msgstr "权限模式没有保存成功"
 msgid "Could not save the system default"
 msgstr "系统默认没有保存成功"
 
-#: src/features/session-send.ts:443
-#: src/features/session-send.ts:452
+#: src/features/session-send.ts:444
+#: src/features/session-send.ts:454
 msgid "Could not start a new conversation"
 msgstr "无法开始新对话"
 
@@ -1836,7 +1836,7 @@ msgstr "创建工单"
 #~ msgid "Create workspace"
 #~ msgstr "创建工作区"
 
-#: src/features/session-list.tsx:189
+#: src/features/session-list.tsx:198
 msgid "Creating sessions"
 msgstr "创建中的会话"
 
@@ -1853,7 +1853,7 @@ msgstr "正在创建工单…"
 msgid "Creating…"
 msgstr "创建中…"
 
-#: src/features/session-new-job.tsx:444
+#: src/features/session-new-job.tsx:445
 msgid "Creation did not finish. Retry or edit your message above."
 msgstr "创建未完成，可在上方重试或修改消息后重发。"
 
@@ -2073,7 +2073,7 @@ msgstr "图表"
 msgid "Diagram preview unavailable"
 msgstr "图表暂无法渲染"
 
-#: src/features/ticket-header.tsx:155
+#: src/features/ticket-header.tsx:156
 msgid "Diff"
 msgstr "变更"
 
@@ -2153,7 +2153,7 @@ msgstr "完成"
 #: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:55
-#: src/features/session-list.tsx:101
+#: src/features/session-list.tsx:102
 #: src/features/session-reorder.tsx:295
 msgid "Done"
 msgstr "已完成"
@@ -2191,7 +2191,7 @@ msgstr "更早的讨论在这里省略了，工单文件里有完整记录。"
 msgid "Edit"
 msgstr "回填编辑"
 
-#: src/features/session-new-job.tsx:164
+#: src/features/session-new-job.tsx:165
 msgid "Edit and resend"
 msgstr "修改重发"
 
@@ -2376,7 +2376,7 @@ msgstr "失败"
 #: src/features/disk-reclaim-control.tsx:177
 #: src/features/host-schedule.tsx:139
 #: src/features/session-chat-badges.tsx:56
-#: src/features/session-list.tsx:102
+#: src/features/session-list.tsx:103
 msgid "Failed"
 msgstr "失败"
 
@@ -2607,20 +2607,20 @@ msgstr "组名"
 msgid "Haiku tier"
 msgstr "Haiku 档"
 
-#: src/features/session-handoff.tsx:83
-#: src/features/session-handoff.tsx:261
+#: src/features/session-handoff.tsx:84
+#: src/features/session-handoff.tsx:264
 msgid "Hand off"
 msgstr "接力"
 
-#: src/features/session-handoff.tsx:326
+#: src/features/session-handoff.tsx:329
 msgid "Hand off / switch"
 msgstr "交接 / 切换"
 
-#: src/features/session-handoff.tsx:311
+#: src/features/session-handoff.tsx:314
 msgid "Hand off to {to}"
 msgstr "接力给 {to}"
 
-#: src/features/session-handoff.tsx:321
+#: src/features/session-handoff.tsx:324
 msgid "Hand off to another agent"
 msgstr "接力给另一个 agent"
 
@@ -2628,7 +2628,7 @@ msgstr "接力给另一个 agent"
 msgid "Hand work to another repository as a ticket. A headless agent researches and implements, and asks when it needs you."
 msgstr "把活儿以工单的形式交给另一个仓库。后台 Agent 负责调研和实现，需要你拍板时再来问你。"
 
-#: src/features/session-handoff.tsx:202
+#: src/features/session-handoff.tsx:203
 msgid "Handed off to {toAgent}"
 msgstr "已接力给 {toAgent}"
 
@@ -2640,11 +2640,11 @@ msgstr "处理方"
 msgid "Handler changed"
 msgstr "处理方变更"
 
-#: src/features/session-handoff.tsx:193
+#: src/features/session-handoff.tsx:194
 msgid "Handoff brief"
 msgstr "接力 brief"
 
-#: src/features/session-handoff.tsx:212
+#: src/features/session-handoff.tsx:215
 msgid "Handoff failed"
 msgstr "接力失败"
 
@@ -2899,7 +2899,7 @@ msgstr "打断"
 msgid "Interrupt"
 msgstr "中断"
 
-#: src/features/session-send.ts:399
+#: src/features/session-send.ts:400
 msgid "Interrupt sent, but the agent has not confirmed it."
 msgstr "已发送中断请求，Agent 尚未确认。"
 
@@ -2939,7 +2939,7 @@ msgstr "刚重启"
 msgid "Keep planning"
 msgstr "继续规划"
 
-#: src/features/session-delete.tsx:284
+#: src/features/session-delete.tsx:287
 msgid "Keep worktree"
 msgstr "保留工作树"
 
@@ -3108,7 +3108,7 @@ msgstr "加载更早（还有 {start} 条）"
 msgid "Load more"
 msgstr "加载更多"
 
-#: src/features/console-sessions.tsx:246
+#: src/features/console-sessions.tsx:245
 msgid "Loaded back into input"
 msgstr "已回填到输入框"
 
@@ -3156,7 +3156,7 @@ msgstr "正在加载 WSL 任务…"
 #: src/features/host-file-body.tsx:43
 #: src/features/repo-links.tsx:149
 #: src/features/session-global-search-results.tsx:124
-#: src/features/session-header.tsx:326
+#: src/features/session-header.tsx:337
 #: src/features/session-skeleton.tsx:20
 msgid "Loading…"
 msgstr "加载中…"
@@ -3429,7 +3429,7 @@ msgstr "自动命名会话"
 msgid "Native"
 msgstr "原生"
 
-#: src/features/session-list.tsx:100
+#: src/features/session-list.tsx:101
 msgid "Needs a decision"
 msgstr "需要确认"
 
@@ -3447,11 +3447,11 @@ msgstr "需要刷新"
 #~ msgstr "需要你"
 
 #: src/features/ticket-diff.tsx:364
-#: src/features/ticket-header.tsx:148
+#: src/features/ticket-header.tsx:149
 msgid "Net diff"
 msgstr "变更 Diff"
 
-#: src/features/ticket-header.tsx:149
+#: src/features/ticket-header.tsx:150
 msgid "Net diff (d)"
 msgstr "变更 Diff (d)"
 
@@ -3473,7 +3473,7 @@ msgstr "新开会话"
 msgid "New conversation (/new)"
 msgstr "新对话 /new"
 
-#: src/features/session-send.ts:449
+#: src/features/session-send.ts:451
 msgid "New conversation started"
 msgstr "新对话已开始"
 
@@ -3484,10 +3484,10 @@ msgstr "换行"
 #: src/features/repo-section-header.tsx:145
 #: src/features/sent-history-row.tsx:119
 #: src/features/session-chat-group.tsx:169
-#: src/features/session-list.tsx:207
+#: src/features/session-list.tsx:216
 #: src/features/session-new-header.tsx:35
-#: src/features/session-new-job.tsx:381
-#: src/features/session-new-job.tsx:381
+#: src/features/session-new-job.tsx:382
+#: src/features/session-new-job.tsx:382
 #: src/features/session-new.tsx:193
 msgid "New session"
 msgstr "新会话"
@@ -3539,7 +3539,7 @@ msgstr "新工单"
 msgid "New ticket (n)"
 msgstr "新工单（n）"
 
-#: src/features/pwa-boot.tsx:50
+#: src/features/pwa-boot.tsx:56
 msgid "New version available"
 msgstr "有新版本"
 
@@ -3628,7 +3628,7 @@ msgstr "还没有动态"
 msgid "No Agent session in this window"
 msgstr "此窗口没有 Agent 会话"
 
-#: src/features/session-list.tsx:330
+#: src/features/session-list.tsx:339
 msgid "No agent sessions are running."
 msgstr "现在没有正在运行的 Agent 会话。"
 
@@ -3669,7 +3669,7 @@ msgstr "这张工单还没有后台运行记录。"
 msgid "No history samples"
 msgstr "暂无历史样本"
 
-#: src/features/session-list.tsx:104
+#: src/features/session-list.tsx:105
 msgid "No human message yet"
 msgstr "还没有人工消息"
 
@@ -3758,7 +3758,7 @@ msgstr "暂无已记录的会话标题。"
 msgid "No sessions match that search."
 msgstr "没有匹配的会话。"
 
-#: src/features/session-list.tsx:329
+#: src/features/session-list.tsx:338
 msgid "No sessions with this tag."
 msgstr "没有带此标签的会话。"
 
@@ -4054,11 +4054,11 @@ msgstr "在 VS Code 中打开"
 msgid "Open now"
 msgstr "在线"
 
-#: src/features/ticket-header.tsx:131
+#: src/features/ticket-header.tsx:132
 msgid "Open origin"
 msgstr "打开来源"
 
-#: src/features/ticket-header.tsx:131
+#: src/features/ticket-header.tsx:132
 msgid "Open origin: {originLabel}"
 msgstr "打开来源：{originLabel}"
 
@@ -4071,14 +4071,14 @@ msgstr "打开仓库外链"
 msgid "Open repository links (key: l)"
 msgstr "打开仓库外链（快捷键：l）"
 
-#: src/features/session-delete.tsx:187
+#: src/features/session-delete.tsx:190
 #: src/features/session-worktree-detail.tsx:157
 msgid "Open session"
 msgstr "打开会话"
 
 #: src/features/session-composer.tsx:360
 #: src/features/session-detail-notices.tsx:71
-#: src/features/session-detail-parts.tsx:136
+#: src/features/session-detail-parts.tsx:120
 msgid "Open settings"
 msgstr "去设置"
 
@@ -4128,7 +4128,7 @@ msgstr "正在打开…"
 msgid "OPPO remote control"
 msgstr "OPPO 远控"
 
-#: src/features/session-handoff.tsx:279
+#: src/features/session-handoff.tsx:282
 msgid "Optional note"
 msgstr "补充说明"
 
@@ -4138,7 +4138,7 @@ msgstr "Opus 档"
 
 #: src/features/console-collab.tsx:273
 #: src/features/console-collab.tsx:289
-#: src/features/ticket-header.tsx:138
+#: src/features/ticket-header.tsx:139
 #: src/features/ticket-info.tsx:298
 #: src/features/ticket-info.tsx:360
 msgid "Origin"
@@ -4290,7 +4290,7 @@ msgstr "待处理"
 msgid "Pending messages"
 msgstr "待发送消息"
 
-#: src/features/session-detail-parts.tsx:96
+#: src/features/session-detail-parts.tsx:80
 msgid "Pending messages unavailable: {deferredError}"
 msgstr "暂时无法读取待发送消息：{deferredError}"
 
@@ -4658,7 +4658,7 @@ msgstr "中转时长"
 msgid "Relay requests (Durable Object)"
 msgstr "中转请求（Durable Object）"
 
-#: src/features/pwa-boot.tsx:55
+#: src/features/pwa-boot.tsx:62
 msgid "Reload"
 msgstr "刷新"
 
@@ -4699,13 +4699,13 @@ msgstr "移除图片"
 msgid "Remove this worktree? Its branch and conversation history stay available. A worktree in use cannot be removed."
 msgstr "移除这个工作树？分支和会话历史会保留。正在使用的工作树不能移除。"
 
-#: src/features/session-delete.tsx:295
+#: src/features/session-delete.tsx:298
 #: src/features/session-worktree-lifecycle.tsx:64
 #: src/features/session-worktree-lifecycle.tsx:134
 msgid "Remove worktree"
 msgstr "移除工作树"
 
-#: src/features/session-delete.tsx:231
+#: src/features/session-delete.tsx:234
 msgid "Remove worktree?"
 msgstr "移除工作树？"
 
@@ -4729,15 +4729,15 @@ msgstr "调整顺序"
 msgid "Replace API key"
 msgstr "更换 API 密钥"
 
-#: src/features/session-handoff.tsx:339
+#: src/features/session-handoff.tsx:342
 msgid "Replace this pane with {target}; choose a handoff brief or a blank switch"
 msgstr "将此窗格替换为 {target}；选择交接简报或空白切换"
 
-#: src/features/session-handoff.tsx:274
+#: src/features/session-handoff.tsx:277
 msgid "Replace this pane with {to}. The source transcript stays on disk; a short brief is pasted as the first message. Later F5 keeps {to}. Does not recycle the worktree."
 msgstr "用 {to} 替换本格。源会话 transcript 仍在磁盘上；首条消息会粘贴一段接续 brief。之后 F5 仍起 {to}。不会 recycle worktree。"
 
-#: src/features/session-handoff.tsx:275
+#: src/features/session-handoff.tsx:278
 msgid "Replace this pane with a blank {to}. No continuation brief or first message is sent, and the old transcript is not read. The worktree stays unchanged; later F5 keeps {to}."
 msgstr "将此窗格替换为没有上下文的 {to}。不会发送续接简报或首条消息，也不会读取旧记录。工作树保持不变；之后按 F5 仍会使用 {to}。"
 
@@ -4772,12 +4772,12 @@ msgid "Repo filter"
 msgstr "仓库筛选"
 
 #: src/features/composer-suggest-list.tsx:39
-#: src/features/session-header.tsx:367
+#: src/features/session-header.tsx:383
 #: src/features/session-tickets.tsx:218
 msgid "Repo tickets"
 msgstr "本仓工单"
 
-#: src/features/session-header.tsx:368
+#: src/features/session-header.tsx:384
 msgid "Repo tickets (t)"
 msgstr "本仓工单 (t)"
 
@@ -4959,7 +4959,7 @@ msgstr "正在重启"
 msgid "Restarting WSL"
 msgstr "重启 WSL"
 
-#: src/features/console-sessions.tsx:154
+#: src/features/console-sessions.tsx:153
 #: src/features/session-chat-badges.tsx:50
 msgid "Restarting…"
 msgstr "正在重启…"
@@ -5002,7 +5002,7 @@ msgstr "正在恢复会话…"
 #: src/features/host-file-sheet.tsx:359
 #: src/features/me-terminal.tsx:88
 #: src/features/me-terminal.tsx:89
-#: src/features/session-new-job.tsx:154
+#: src/features/session-new-job.tsx:155
 #: src/features/ticket-timeline.tsx:131
 msgid "Retry"
 msgstr "重试"
@@ -5342,7 +5342,7 @@ msgstr "搜索结果"
 #: src/features/session-global-search-results.tsx:54
 #: src/features/session-global-search-results.tsx:55
 #: src/features/session-global-search.tsx:195
-#: src/features/session-list.tsx:126
+#: src/features/session-list.tsx:127
 msgid "Search sessions"
 msgstr "搜索会话"
 
@@ -5456,7 +5456,7 @@ msgstr "本轮完成后自动发送"
 msgid "Sending action…"
 msgstr "正在发送操作……"
 
-#: src/features/session-detail-parts.tsx:111
+#: src/features/session-detail-parts.tsx:95
 msgid "Sending interrupt…"
 msgstr "正在中断…"
 
@@ -5464,7 +5464,7 @@ msgstr "正在中断…"
 msgid "Sending the first message…"
 msgstr "正在发送第一条消息…"
 
-#: src/features/session-handoff.tsx:226
+#: src/features/session-handoff.tsx:229
 msgid "Sending the handoff brief…"
 msgstr "正在发送接续 brief…"
 
@@ -5495,7 +5495,7 @@ msgid "Session"
 msgstr "会话"
 
 #: src/features/session-actions.tsx:44
-#: src/features/session-header.tsx:392
+#: src/features/session-header.tsx:408
 msgid "Session actions"
 msgstr "会话操作"
 
@@ -5503,11 +5503,11 @@ msgstr "会话操作"
 msgid "Session active"
 msgstr "远控会话进行中"
 
-#: src/features/session-delete.tsx:172
+#: src/features/session-delete.tsx:175
 msgid "Session archived"
 msgstr "会话已归档"
 
-#: src/features/session-delete.tsx:171
+#: src/features/session-delete.tsx:172
 msgid "Session archived; the worktree could not be removed."
 msgstr "会话已归档；工作树未能移除。"
 
@@ -5547,8 +5547,8 @@ msgstr "会话 ID"
 msgid "Session ID, tmux, transcript file and capabilities"
 msgstr "会话 ID、tmux、记录文件与能力"
 
-#: src/features/session-header.tsx:315
-#: src/features/session-header.tsx:344
+#: src/features/session-header.tsx:326
+#: src/features/session-header.tsx:360
 #: src/features/session-info.tsx:352
 msgid "Session info"
 msgstr "会话信息"
@@ -5576,16 +5576,16 @@ msgstr "会话数"
 
 #: src/features/console-shell.tsx:90
 #: src/features/landing-page.tsx:90
-#: src/features/session-header.tsx:301
-#: src/features/session-list.tsx:162
-#: src/features/session-list.tsx:463
+#: src/features/session-header.tsx:312
+#: src/features/session-list.tsx:171
+#: src/features/session-list.tsx:468
 #: src/features/session-new-header.tsx:23
-#: src/features/session-new-job.tsx:400
+#: src/features/session-new-job.tsx:401
 msgctxt "nav"
 msgid "Sessions"
 msgstr "会话"
 
-#: src/features/session-list.tsx:409
+#: src/features/session-list.tsx:418
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 
@@ -5729,7 +5729,7 @@ msgid "Some numbers are missing: {missing}"
 msgstr "部分数据没拿到：{missing}"
 
 #: src/features/session-composer.tsx:344
-#: src/features/session-detail-parts.tsx:120
+#: src/features/session-detail-parts.tsx:104
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "终端刚有输入，{retryIn} 秒后自动重发…"
 
@@ -5828,7 +5828,7 @@ msgstr "在当前 Agent 中开始新对话，不重启进程。当前对话仍�
 msgid "Start manager session"
 msgstr "开启管理会话"
 
-#: src/features/session-handoff.tsx:84
+#: src/features/session-handoff.tsx:85
 msgid "Start without context"
 msgstr "不带上下文启动"
 
@@ -5940,7 +5940,7 @@ msgstr "切换 Agent"
 msgid "Switch conversation"
 msgstr "切换会话"
 
-#: src/features/session-handoff.tsx:79
+#: src/features/session-handoff.tsx:80
 msgid "Switch mode"
 msgstr "切换模式"
 
@@ -5954,11 +5954,11 @@ msgstr "切换模型"
 msgid "Switch to {suggested}"
 msgstr "切换为 {suggested}"
 
-#: src/features/session-handoff.tsx:311
+#: src/features/session-handoff.tsx:314
 msgid "Switch to {to}"
 msgstr "切换到 {to}"
 
-#: src/features/session-handoff.tsx:201
+#: src/features/session-handoff.tsx:202
 msgid "Switched to {toAgent}"
 msgstr "已切换到 {toAgent}"
 
@@ -5966,7 +5966,7 @@ msgstr "已切换到 {toAgent}"
 #~ msgid "Switched WezTerm to this session"
 #~ msgstr "已把 WezTerm 切到这个会话"
 
-#: src/features/session-handoff.tsx:227
+#: src/features/session-handoff.tsx:230
 msgid "Switching agent…"
 msgstr "正在切换 agent…"
 
@@ -6111,7 +6111,7 @@ msgid "Terminal settings unavailable"
 msgstr "终端设置暂不可用"
 
 #: src/features/session-info-actions.tsx:185
-#: src/features/session-list.tsx:147
+#: src/features/session-list.tsx:148
 #: src/features/terminal-windows.tsx:269
 msgid "Terminal windows"
 msgstr "终端窗口"
@@ -6129,7 +6129,7 @@ msgstr "输入光标"
 msgid "The agent asks:"
 msgstr "Agent 在问："
 
-#: src/features/console-sessions.tsx:160
+#: src/features/console-sessions.tsx:159
 msgid "The agent is asking for a confirmation: answer it with the keys above."
 msgstr "Agent 正在等你确认，先用上面的按键回答。"
 
@@ -6190,7 +6190,7 @@ msgstr "本机入口几分钟前刚启动（发布或运行时同步会重启它
 #~ msgid "The local Runtime started a few minutes ago (a runtime sync restarts it)"
 #~ msgstr "本地运行时几分钟前刚启动（运行时同步会重启它）"
 
-#: src/features/session-send.ts:437
+#: src/features/session-send.ts:438
 msgid "The message was pasted, but tmux could not press Enter. Check the terminal input before retrying. Diagnostic ID: {op_id}"
 msgstr "消息已粘贴，但 tmux 未能提交回车。重试前请检查终端输入框。诊断编号 {op_id}"
 
@@ -6198,9 +6198,9 @@ msgstr "消息已粘贴，但 tmux 未能提交回车。重试前请检查终端
 #~ msgid "The pane is restarting; the agent resumes in a moment"
 #~ msgstr "窗格正在重启，agent 稍后恢复"
 
-#: src/features/session-new-job.tsx:110
-#: src/features/session-new-job.tsx:318
-#: src/features/session-new-job.tsx:332
+#: src/features/session-new-job.tsx:111
+#: src/features/session-new-job.tsx:319
+#: src/features/session-new-job.tsx:333
 msgid "The previous session request expired. Start a new one."
 msgstr "上一个会话请求已过期，请重新开始。"
 
@@ -6223,11 +6223,11 @@ msgstr "命令后面的文字会成为新会话的名字（「{name}」），之
 msgid "The Windows Runtime does not answer: input method, focusing a terminal and opening VS Code wait for it; sessions and tickets keep working"
 msgstr "Windows Runtime 没有响应：输入法、在终端中打开、用 VS Code 打开要等它恢复；会话和工单照常可用"
 
-#: src/features/session-delete.tsx:242
+#: src/features/session-delete.tsx:245
 msgid "The worktree could not be checked. Archive the session and keep the worktree."
 msgstr "无法检查工作树。归档会话并保留工作树。"
 
-#: src/features/session-delete.tsx:247
+#: src/features/session-delete.tsx:250
 msgid "The worktree could not be confirmed as delivered. Removing it keeps the branch and conversation transcript."
 msgstr "无法确认工作树已交付。移除后仍会保留分支和会话记录。"
 
@@ -6289,7 +6289,7 @@ msgstr "此会话仅供查看。"
 msgid "This device"
 msgstr "当前设备"
 
-#: src/features/console-sessions.tsx:156
+#: src/features/console-sessions.tsx:155
 #: src/features/ticket-proposals.tsx:291
 #: src/features/ticket-reply.tsx:248
 msgid "This device is not approved yet (Settings › Device access)."
@@ -6319,7 +6319,7 @@ msgstr "打开这份快捷键说明"
 msgid "This page hit a rendering error. The rest of the console is still available."
 msgstr "这一页渲染出错了。控制台的其余部分仍然可用。"
 
-#: src/features/session-follow.ts:151
+#: src/features/session-follow.ts:152
 msgid "This pane switched sessions"
 msgstr "这个窗格已切换会话，已跟过去"
 
@@ -6364,11 +6364,11 @@ msgstr "当前标题是手动设置的，自动标题不会改动它。"
 msgid "This week"
 msgstr "本周"
 
-#: src/features/session-delete.tsx:246
+#: src/features/session-delete.tsx:249
 msgid "This worktree has commits not confirmed on the main branch. Removing the checkout keeps the branch and conversation transcript."
 msgstr "工作树中的提交尚未确认进入主分支。移除工作树后，分支和会话记录仍会保留。"
 
-#: src/features/session-delete.tsx:244
+#: src/features/session-delete.tsx:247
 msgid "This worktree has local changes. Removing it discards uncommitted and ignored files. The branch and conversation transcript remain."
 msgstr "工作树还有本地改动。移除后未提交和被 Git 忽略的文件会丢失；分支和会话记录仍会保留。"
 
@@ -6427,9 +6427,9 @@ msgstr "已创建工单（AI 正在后台整理）"
 msgid "Ticket ID and headless run metrics"
 msgstr "工单 ID 与无头运行指标"
 
-#: src/features/ticket-header.tsx:108
-#: src/features/ticket-header.tsx:163
+#: src/features/ticket-header.tsx:109
 #: src/features/ticket-header.tsx:164
+#: src/features/ticket-header.tsx:165
 #: src/features/ticket-info.tsx:307
 msgid "Ticket info"
 msgstr "工单信息"
@@ -6604,7 +6604,7 @@ msgstr "触发来源"
 msgid "Truncated at 64 KB — check the terminal for the full payload."
 msgstr "内容超过 64 KB 已截断，完整内容请在终端查看。"
 
-#: src/features/session-new-job.tsx:131
+#: src/features/session-new-job.tsx:132
 msgid "Trust this worktree and continue"
 msgstr "信任此工作树并继续"
 
@@ -6616,12 +6616,12 @@ msgstr "第 {turns} 轮"
 msgid "Turn finished: review before sending"
 msgstr "本轮已完成，请确认后发送"
 
-#: src/features/session-detail-parts.tsx:115
-#: src/features/session-send.ts:397
+#: src/features/session-detail-parts.tsx:99
+#: src/features/session-send.ts:398
 msgid "Turn interrupted"
 msgstr "已中断"
 
-#: src/features/console-sessions.tsx:203
+#: src/features/console-sessions.tsx:202
 msgid "Turn message into ticket"
 msgstr "将消息转为工单"
 
@@ -6658,11 +6658,11 @@ msgstr "输入消息以自动唤醒并指导工单管理者…"
 msgid "Type your own answer…"
 msgstr "自己写答案…"
 
-#: src/features/foreground-sync.tsx:160
+#: src/features/foreground-sync.tsx:167
 msgid "Unable to sync"
 msgstr "暂时无法同步"
 
-#: src/features/foreground-sync.tsx:159
+#: src/features/foreground-sync.tsx:166
 msgid "Unable to sync · last synced {time}"
 msgstr "暂时无法同步 · 上次成功 {time}"
 
@@ -6712,8 +6712,8 @@ msgstr "解除锁定并恢复自动更新"
 #: src/features/session-commands.tsx:249
 #: src/features/session-global-search-preview.tsx:45
 #: src/features/session-global-search-results.tsx:101
-#: src/features/session-header.tsx:281
-#: src/features/session-header.tsx:283
+#: src/features/session-header.tsx:291
+#: src/features/session-header.tsx:293
 #: src/features/session-info.tsx:224
 msgid "Untitled session"
 msgstr "未命名会话"
@@ -6739,7 +6739,7 @@ msgstr "已更新"
 msgid "Updated {time}"
 msgstr "更新于 {time}"
 
-#: src/features/pwa-boot.tsx:42
+#: src/features/pwa-boot.tsx:47
 msgid "Updated to the new version"
 msgstr "已更新到新版本"
 
@@ -6832,7 +6832,7 @@ msgstr "VHDX {vhdxSize} · 内部可复用 {reusable}"
 msgid "via {handler}"
 msgstr "经 {handler}"
 
-#: src/features/ticket-header.tsx:118
+#: src/features/ticket-header.tsx:119
 msgid "via {handlerRepo}"
 msgstr "经 {handlerRepo}"
 
@@ -6952,7 +6952,7 @@ msgstr "等你回复"
 #: src/features/console-collab.tsx:84
 #: src/features/landing-page.tsx:216
 #: src/features/session-chat-badges.tsx:54
-#: src/features/session-list.tsx:99
+#: src/features/session-list.tsx:100
 #: src/features/tickets-view.tsx:407
 msgid "Waiting on you"
 msgstr "等你处理"
@@ -7112,7 +7112,7 @@ msgstr "需要跟进什么？"
 msgid "What should it work on?"
 msgstr "要它做什么？"
 
-#: src/features/session-handoff.tsx:285
+#: src/features/session-handoff.tsx:288
 msgid "What should the next agent do first?"
 msgstr "希望下一个 agent 先做什么？"
 
@@ -7240,7 +7240,7 @@ msgstr "运行中"
 #: src/features/chat-turn.tsx:196
 #: src/features/landing-page.tsx:344
 #: src/features/session-chat-badges.tsx:53
-#: src/features/session-list.tsx:103
+#: src/features/session-list.tsx:104
 msgid "Working"
 msgstr "运行中"
 
@@ -7378,7 +7378,7 @@ msgid "yes"
 msgstr "是"
 
 #: src/features/console-activity.tsx:172
-#: src/features/session-list.tsx:115
+#: src/features/session-list.tsx:116
 msgid "Yesterday"
 msgstr "昨天"
 
@@ -7386,7 +7386,7 @@ msgstr "昨天"
 msgid "You (initiator)"
 msgstr "你（发起方）"
 
-#: src/features/session-new-job.tsx:445
+#: src/features/session-new-job.tsx:446
 msgid "You can continue chatting here as soon as the session is ready…"
 msgstr "会话就绪后即可在此继续对话…"
 

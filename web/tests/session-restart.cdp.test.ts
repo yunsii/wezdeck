@@ -9,7 +9,7 @@
 // covers: web/src/features/session-composer.tsx web/src/features/console-keys.tsx
 // covers: web/src/features/session-interrupt-key.ts
 // covers: web/src/features/composer-complete.tsx web/src/features/composer-suggest-hook.tsx
-// covers: web/src/styles/glass.css
+// covers:
 import { execFileSync } from 'node:child_process'
 import {
   mkdtempSync,
@@ -60,12 +60,7 @@ async function checkComposerInset(page: Page) {
       )
       if (!field || !button) return null
       const form = field.closest('form')!
-      const root = document.documentElement
-      const material = root.getAttribute('data-theme-material')
-      root.setAttribute('data-theme-material', 'frosted')
       const radius = getComputedStyle(form).borderTopLeftRadius
-      if (material === null) root.removeAttribute('data-theme-material')
-      else root.setAttribute('data-theme-material', material)
       const bounds = form.getBoundingClientRect()
       return {
         gap:

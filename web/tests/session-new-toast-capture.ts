@@ -12,25 +12,15 @@ export async function confirmNewConversationToastFlow(
       '这个窗格已切换会话，已跟过去',
     ]
     const samples: Array<Array<string>> = []
-    const transitionOffsets: Array<{ horizontal: number; top: number }> = []
+    // the transition status is the header's subtitle (web-ux.md §11)
+    const transitionOffsets: Array<{ inHeader: boolean }> = []
     const record = () => {
       const transition = document.querySelector(
         '[data-testid="session-transition-status"]',
       )
-      const detail = document.querySelector(
-        window.innerWidth < 768 ? '.vt-page' : '[data-testid="session-detail"]',
-      )
       const header = document.querySelector('[data-testid="session-header"]')
-      if (transition && detail && header) {
-        const hint = transition.getBoundingClientRect()
-        const area = detail.getBoundingClientRect()
-        transitionOffsets.push({
-          horizontal: Math.abs(
-            hint.left + hint.width / 2 - area.left - area.width / 2,
-          ),
-          top: hint.top - header.getBoundingClientRect().bottom,
-        })
-      }
+      if (transition && header)
+        transitionOffsets.push({ inHeader: header.contains(transition) })
       const active = [...document.querySelectorAll('[data-sonner-toast]')]
         .map((node) => node.textContent)
         .filter((text) => labels.some((label) => text.includes(label)))
@@ -65,7 +55,7 @@ export async function confirmNewConversationToastFlow(
     const capture = (
       window as Window & {
         __newToastCapture?: {
-          transitionOffsets: Array<{ horizontal: number; top: number }>
+          transitionOffsets: Array<{ inHeader: boolean }>
           samples: Array<Array<string>>
           observer: MutationObserver
         }
@@ -78,10 +68,6 @@ export async function confirmNewConversationToastFlow(
     }
   })
   expect(transitionOffsets.length).toBeGreaterThan(0)
-  for (const { horizontal, top } of transitionOffsets) {
-    expect(horizontal).toBeLessThanOrEqual(2)
-    expect(top).toBeGreaterThanOrEqual(8)
-    expect(top).toBeLessThanOrEqual(24)
-  }
+  for (const { inHeader } of transitionOffsets) expect(inHeader).toBe(true)
   expect(Math.max(...samples.map((sample) => sample.length))).toBe(1)
 }

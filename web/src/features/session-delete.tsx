@@ -4,6 +4,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { CARRY_TOAST } from '#/lib/page-toasts'
 
 import { Button } from '#/components/ui/button'
 import { Sheet } from '#/components/ui/sheet'
@@ -168,8 +169,10 @@ export function useDeleteSession() {
         (data) => data && hideDeletedSessions(data, new Set([id])),
       )
       if (decision === 'discard' && reply.worktree_outcome !== 'removed')
-        toast.warning(t`Session archived; the worktree could not be removed.`)
-      else toast(t`Session archived`)
+        toast.warning(t`Session archived; the worktree could not be removed.`, {
+          className: CARRY_TOAST,
+        })
+      else toast(t`Session archived`, { className: CARRY_TOAST })
       trace('session-delete', {
         id,
         event: 'settle',

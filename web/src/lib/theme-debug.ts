@@ -27,8 +27,6 @@ const colorTokens = [
   '--agent-codex',
   '--agent-grok',
   '--agent-agy',
-  '--glass-tint',
-  '--glass-fallback',
   '--list-row-accent',
   '--row-selected',
   '--on-row-selected',
@@ -49,7 +47,6 @@ const colorTokens = [
   '--toast-bg',
   '--toast-text',
   '--toast-description',
-  '--toast-action-bg',
   '--toast-action-text',
   '--entry-button-bg',
   '--entry-button-text',
@@ -107,23 +104,5 @@ export function applyThemeDebug(colors: unknown) {
         computed?.getPropertyValue(name).trim(),
       ]),
     ),
-  }
-}
-
-export function applyThemeMaterial(material: unknown) {
-  if (material !== 'glass' && material !== 'default')
-    return { skipped: 'unknown theme material' }
-  if (document.visibilityState !== 'visible') return { skipped: 'page hidden' }
-
-  const root = document.documentElement
-  if (material === 'glass') delete root.dataset.themeMaterial
-  else root.dataset.themeMaterial = material
-
-  return {
-    ok: true,
-    material,
-    reducedTransparency: matchMedia('(prefers-reduced-transparency: reduce)')
-      .matches,
-    blurSupported: CSS.supports('backdrop-filter', 'blur(1px)'),
   }
 }

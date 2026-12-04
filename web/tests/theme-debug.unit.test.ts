@@ -12,14 +12,13 @@ describe('theme debug colors', () => {
         '--on-waiting': '#06121b',
         '--agent-claude': '#e08a6c',
         '--segment-thumb': '#3a4250',
-        '--glass-tint': '#282b3c',
         '--list-row-accent': '#9da7ff',
         '--message-user-bg': '#182730',
         '--toast-bg': '#222830',
         '--entry-button-edge': '#3b4654',
       }),
     ).toBe(
-      '--brand-deck: #15171f; --brand-muted: #a6afbd; --status-running-ink: #7cc4ff; --on-waiting: #06121b; --agent-claude: #e08a6c; --segment-thumb: #3a4250; --glass-tint: #282b3c; --list-row-accent: #9da7ff; --message-user-bg: #182730; --toast-bg: #222830; --entry-button-edge: #3b4654',
+      '--brand-deck: #15171f; --brand-muted: #a6afbd; --status-running-ink: #7cc4ff; --on-waiting: #06121b; --agent-claude: #e08a6c; --segment-thumb: #3a4250; --list-row-accent: #9da7ff; --message-user-bg: #182730; --toast-bg: #222830; --entry-button-edge: #3b4654',
     )
     expect(themeDebugDeclarations({})).toBe('')
   })

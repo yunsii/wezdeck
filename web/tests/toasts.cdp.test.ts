@@ -1,10 +1,12 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
-// covers: web/src/features/pwa-boot.tsx web/src/styles/deck.css web/src/styles/glass.css
+// covers: web/src/features/pwa-boot.tsx web/src/styles/deck.css web/src/lib/page-toasts.ts
 import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-// Toasts (交互调试 › 消息提示): glass, a pill action, and a separate error icon.
+// Toasts (交互调试 › 消息提示; docs/web-ux.md §11): a solid card under the
+// page's top bar, the action as accent text, an error icon — and they belong
+// to the page: leaving it clears them at once.
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 
 describe('Toasts', () => {
@@ -16,46 +18,58 @@ describe('Toasts', () => {
     await browser.close()
   })
 
-  it('every kind renders as the deck card', async () => {
+  it('renders as a solid card under the page bar and leaves with the page', async () => {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
       locale: 'zh-CN',
       colorScheme: 'dark',
     })
     const page = await context.newPage()
+    // the list first, then the toasts page: back has a page to return to
+    await page.goto(`${base}/zh/console/me/interactions`)
     await page.goto(`${base}/zh/console/me/interactions#toasts`)
     const action = page.locator('[data-toast-kind=action]')
     await action.waitFor({ timeout: 20_000 })
     await action.click()
     const card = page.locator('[data-sonner-toast]').first()
     await card.waitFor({ timeout: 3_000 })
+    await page.waitForTimeout(500)
     const look = await card.evaluate((el) => {
       const style = getComputedStyle(el)
+      const act = el.querySelector<HTMLElement>('.deck-toast-action')
+      const bars = [...document.querySelectorAll('[data-top-bar]')]
+        .map((bar) => bar.getBoundingClientRect())
+        .filter((box) => box.height > 0)
       return {
         deck: el.classList.contains('deck-toast'),
         border: style.borderTopWidth,
         blur: style.backdropFilter,
-        pill: el.querySelector('.deck-toast-action') !== null,
+        background: style.backgroundColor,
+        actionFill: act ? getComputedStyle(act).backgroundColor : null,
+        top: el.getBoundingClientRect().top,
+        barBottom: Math.max(0, ...bars.map((box) => box.bottom)),
       }
     })
     expect(look.deck).toBe(true)
     expect(look.border).toBe('0px')
-    expect(look.pill).toBe(true)
-    expect(look.blur).toBe('blur(14px)')
-    const cdp = await context.newCDPSession(page)
-    await cdp.send('Emulation.setEmulatedMedia', {
-      features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }],
-    })
-    expect(
-      await card.evaluate((el) => getComputedStyle(el).backgroundColor),
-    ).toBe('rgb(35, 38, 53)')
-    expect(
-      await card.evaluate((el) => getComputedStyle(el).backdropFilter),
-    ).toBe('none')
+    expect(look.blur).toBe('none')
+    expect(look.background).toBe('rgb(42, 48, 58)')
+    // the action is accent text, not a pill
+    expect(look.actionFill).toBe('rgba(0, 0, 0, 0)')
+    // under the page's title bar, never over its back button
+    expect(look.barBottom).toBeGreaterThan(0)
+    expect(look.top).toBeGreaterThanOrEqual(look.barBottom)
     await page.locator('[data-toast-kind=error]').click()
     await expect
       .poll(() => page.locator('[data-sonner-toast] [data-tone=error]').count())
       .toBeGreaterThan(0)
+    // back to the list: the page's toasts go with it, at once
+    await page.goBack()
+    await expect
+      .poll(() => page.locator('[data-sonner-toast]').count(), {
+        timeout: 1_000,
+      })
+      .toBe(0)
     await context.close()
   })
 

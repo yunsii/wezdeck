@@ -9,6 +9,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { ArrowRightLeft, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { CARRY_TOAST } from '#/lib/page-toasts'
 
 import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
@@ -200,6 +201,8 @@ export function HandoffActions({
       currentJob?.mode === 'switch'
         ? t`Switched to ${toAgent}`
         : t`Handed off to ${toAgent}`,
+      // it announces the page the navigation below opens
+      { className: CARRY_TOAST },
     )
     void navigate({
       to: '/{-$locale}/console/sessions/$id',

@@ -84,6 +84,7 @@ export function TicketHeader({
   return (
     <header
       data-testid="ticket-header"
+      data-top-bar
       className={cn(
         detailBar,
         'sticky top-0 z-30 -mx-[var(--page-x)] px-[var(--page-x)] pt-[var(--safe-top)] md:pt-0',

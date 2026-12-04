@@ -40,7 +40,6 @@ import type { SessionCard } from './session-card'
 import { detailKey, readDetail, useSessionDetail } from './session-detail-read'
 import {
   SessionComposerNotices,
-  SessionTransitionNotice,
   SessionThreadBody,
 } from './session-detail-parts'
 import type {
@@ -390,6 +389,7 @@ export function SessionDetail({ id }: { id: string }) {
         <SessionHeader
           id={id}
           data={data}
+          starting={writes.newConversationStarting}
           visibleUsage={visibleUsage}
           onBack={back}
           renameDisabled={readOnly || sending || device.state !== 'approved'}
@@ -436,7 +436,6 @@ export function SessionDetail({ id }: { id: string }) {
           onResolvePrompt={resolvePrompt}
         />
 
-        {writes.newConversationStarting && <SessionTransitionNotice />}
         <FormDock
           className="glass-composer sticky bottom-0 z-20 -mx-2.5 -mb-4 grid grid-cols-[minmax(0,1fr)] gap-1.5 px-2.5 pt-2 pb-[max(calc(env(safe-area-inset-bottom)+0.25rem),0.75rem)] md:relative md:z-20 md:mx-0 md:mb-0 md:shrink-0 md:gap-2 md:px-[var(--page-x)] md:pt-2 md:pb-4"
           onSubmit={(event) => {

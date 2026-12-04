@@ -5,6 +5,7 @@ import { getRequestHeader } from '@tanstack/react-start/server'
 import { installBackLayers } from './lib/back-layer'
 import { keepTabsFirst } from './lib/go-to-tab'
 import { installHostDiag } from './lib/host-diag'
+import { installPageToasts } from './lib/page-toasts'
 import { restoresScroll, transitionTypes } from './lib/view-transition'
 import { routeTree } from './route-tree'
 import { CSP_NONCE_HEADER } from './security-headers'
@@ -37,6 +38,7 @@ export function getRouter() {
   keepTabsFirst(router)
   installBackLayers(router)
   installHostDiag(router)
+  installPageToasts(router)
 
   return router
 }

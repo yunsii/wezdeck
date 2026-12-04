@@ -59,17 +59,26 @@ async function openList(page: Page) {
   await page.locator('[data-session="beta-4"]').waitFor({ timeout: 20_000 })
 }
 
+// the list's scroller: OverlayScrollbars' viewport (it sets overflow hidden
+// while it measures, so overflow alone missed it under a loaded run), or a
+// plain overflow box; polled until OverlayScrollbars has taken the column
 async function scrollList(page: Page, top: number) {
-  await page.locator('[data-testid="session-chats"]').evaluate((list, y) => {
-    let scroller = list.parentElement
-    while (
-      scroller &&
-      !/auto|scroll/.test(getComputedStyle(scroller).overflowY)
+  await expect
+    .poll(() =>
+      page.locator('[data-testid="session-chats"]').evaluate((list, y) => {
+        let scroller = list.parentElement
+        while (
+          scroller &&
+          !scroller.hasAttribute('data-overlayscrollbars-viewport') &&
+          !/auto|scroll/.test(getComputedStyle(scroller).overflowY)
+        )
+          scroller = scroller.parentElement
+        if (!scroller) return false
+        scroller.scrollTop = y
+        return true
+      }, top),
     )
-      scroller = scroller.parentElement
-    if (!scroller) throw new Error('session list scroller not found')
-    scroller.scrollTop = y
-  }, top)
+    .toBe(true)
 }
 
 async function geometry(page: Page) {
@@ -77,6 +86,7 @@ async function geometry(page: Page) {
     let scroller = list.parentElement
     while (
       scroller &&
+      !scroller.hasAttribute('data-overlayscrollbars-viewport') &&
       !/auto|scroll/.test(getComputedStyle(scroller).overflowY)
     )
       scroller = scroller.parentElement

@@ -31,6 +31,7 @@ export function StickyBar({
     <div
       ref={ref}
       data-testid="sticky-bar"
+      data-top-bar
       className={cn(
         'sticky top-0 z-20 grid bg-brand-surface/92 pt-[var(--safe-top)] backdrop-blur',
         className,

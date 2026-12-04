@@ -69,9 +69,9 @@ const TOASTS: Array<{ id: string; label: string; show: () => void }> = [
 ]
 
 /**
- * Every kind of toast the console shows, from the real Toaster: an ink card
- * like the user's message, its action a pill, an error with its icon. On the
- * session page they drop in under the top bar (--toast-top), never over it.
+ * Every kind of toast the console shows, from the real Toaster: a solid
+ * card under the page's top bar, its action accent text, an error with its
+ * icon; going back clears them (docs/web-ux.md §11).
  */
 function ToastDemo() {
   return (
@@ -219,8 +219,8 @@ export function chromeSections(): Array<Omit<Section, 'group'>> {
       tags: ['common'],
       title: { zh: '消息提示', en: 'Toasts' },
       source: {
-        zh: '复制、发送命令、清空输入、错误、新版本等操作的结果提示（sonner，样式见 deck.css .deck-toast）；会话页里从顶部栏下方弹出，不挡返回按钮',
-        en: 'results of copy, commands, clearing, errors, a new version… (sonner, styled by deck.css .deck-toast); on the session page they drop in under the top bar, never over its back button',
+        zh: '复制、发送命令、清空输入、错误、新版本等操作的结果提示（sonner，样式见 deck.css .deck-toast）；从当前页标题栏下方弹出，不挡返回按钮；离开页面（含返回）立即消失，新版本类全局提示除外（web-ux.md §11）',
+        en: "results of copy, commands, clearing, errors, a new version… (sonner, styled by deck.css .deck-toast); they drop in under the page's top bar, never over its back button, and leave with the page — app-wide ones like a new version stay (web-ux.md §11)",
       },
       keys: {
         zh: '无（点按钮弹出对应提示）',

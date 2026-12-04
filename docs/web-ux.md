@@ -46,7 +46,8 @@ list heads glass over white rows):
 | Content on paper | surface, flat (Edges) | cards, message bubbles, sheets |
 
 Fields on a bar are filled `bg-brand-soft` (search, composer), never a
-second white. Glass stays only on what floats over the page (toasts).
+second white. No glass anywhere (2026-12-04: the last of it, on toasts,
+went with §11; `glass.css` is gone).
 
 Cards on a 主机 / 我的 subpage keep one spacing, 12 px, on a phone: the
 page gutter (`--page-x: 0.75rem`), the gap under the title bar, the gap
@@ -231,6 +232,34 @@ Tokens and rules are [`web-motion.md`](web-motion.md). What moves:
   quick action, and a tap never opens a sheet of links (2026-12-04: tapping
   a repository title opened its links; they are in its menu now).
 
+### 11. Notifications — banner, toast, page status
+
+Three kinds, each with one home and one look (2026-12-04; before this a
+toast floated over every page — shown on one, still there on the page you
+went back to, then gone — and the session page had its own centred pills):
+
+| Kind | What | Where | Lives |
+|---|---|---|---|
+| Banner | the host's state (resources, offline) | the shell's top row, every page (`GlobalBanner`) | until the state clears |
+| Toast | the result of an action: 已复制, 已清空 · 撤销, an error | under the page's top bar (`[data-top-bar]`: `PageBar`, `StickyBar`, session / ticket header) — never over a title or its back button | ~4 s, **and only on its page** |
+| Page status | the page's own state: 无法同步 · 上次同步 10:20, 新对话启动中 | the page's title bar: the session's subtitle, the list's title (Telegram's "Connecting…") | while it holds |
+
+- **Toasts belong to their page** (Telegram's bulletins hang on their
+  screen): leaving it — push, back, a tab, a phone's hash page — clears
+  them at once, no exit slide, before the transition captures the page
+  (`lib/page-toasts.ts`, traced `toast` `action=page-clear`). Two kinds
+  stay: `GLOBAL_TOAST` (about the app: 有新版本, 已更新) everywhere, and
+  `CARRY_TOAST` (announces the navigation it comes with: 已归档 → the list,
+  已切到…) for that one navigation, then it is the new page's.
+- **One toast look**: a solid card a step above the page (`--toast-bg`),
+  body text, a toned icon, the action as accent text (no pill), one soft
+  shadow, no edge, `rounded-card`. `toast()` from `sonner` only; the
+  `Toaster` is mounted once (`pwa-boot.tsx`), in the `toast-layer` that
+  never moves with a page (forge's pattern).
+- **Never a floating pill** for a page's state: say it in the title bar.
+- The banner is its own transition layer over the pages, so a sliding
+  page's shadow does not pass over it (`motion.css`).
+
 ## Guards (to add with the migration)
 
 - `web/tests/ux-conventions.unit.test.ts`: feature code passes no `border*`
@@ -249,7 +278,7 @@ Tokens and rules are [`web-motion.md`](web-motion.md). What moves:
 | P0 | this spec | done 2026-12-03 |
 | P1 | components: `ListHeader` / `SearchField` / `SearchTrigger` / `HeaderIconButton` / `PrimaryAction` (`components/deck/list-header.tsx`), `DetailHeader`, `SettingRow` + `Switch`, `CountBadge`; `Segmented` counts as corner badges; `.list-row[data-selected]` + `--row-selected`; 交互调试 › 界面规范 › 界面规范组件 | done 2026-12-03 |
 | P2 | pages: 会话 list (filter on top, solid rows), 工单 list, 主机 › 快捷控制 (One Client `Switch`, `warpReason`), ticket detail cards flat, 我的 / 主机 / 诊断 / 智能体 / 交互调试 lists solid. `.row-selected` remains only on the public landing / 架构解析 pages | done 2026-12-03 |
-| P2.1 | background levels (§1): session and ticket headers on one `DetailTitle` row; header, list heads, composer and tab bar flat surface (glass only on toasts); composer field filled | done 2026-12-03 |
+| P2.1 | background levels (§1): session and ticket headers on one `DetailTitle` row; header, list heads, composer and tab bar flat surface (no glass; §11); composer field filled | done 2026-12-03 |
 | P3a | cache tiers: `persistedKey` (`lib/query-provider.tsx`) adds host snapshots (`runtime/*` but `diagnostics`), `host.*` status, habit report and schedule, scheduled tasks, push status and terminal client to the persisted tier; `persist-tiers.unit.test.ts` pins the list | done 2026-12-03 |
 | P3b | `ListSkeleton` (`components/deck/list-skeleton.tsx`, 150 ms delay, real row height and lead) replaces 15 page / section `Loading…` lines (智能体, 仓库, 搜索, 技能, 自动标题, 命令, 用量, Git, 工作树, 输入统计, 工单列表, 动态, 诊断, run prompt); `loading-text-ratchet.unit.test.ts` lists the 8 left (buttons, labels) | done 2026-12-03 |
 | P2.2 | bars: every list column's title bar and tool bar (`bar.tsx`), 56 px title bar lines aligned with the detail headers on wide; 主机 / 我的 subpages get `PageBar`; ticket bucket headings use `sectionBar` | done 2026-12-03 |

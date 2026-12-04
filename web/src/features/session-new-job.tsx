@@ -9,6 +9,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { RotateCcw, ShieldCheck } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { CARRY_TOAST } from '#/lib/page-toasts'
 
 import { BackButton } from '#/components/deck/back-button'
 import {
@@ -206,7 +207,7 @@ function useJobHandoff(options: {
       clearJobSeed(jobId)
       if (prompt) rememberHandoffPrompt(targetId, prompt)
       if (visitPath) recordVisit(visitPath)
-      if (warning) toast.warning(warning)
+      if (warning) toast.warning(warning, { className: CARRY_TOAST })
       trace('session-new', {
         action: 'handoff',
         job: jobId,

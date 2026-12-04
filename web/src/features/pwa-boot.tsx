@@ -1,7 +1,8 @@
 import { useLingui } from '@lingui/react/macro'
 import { NoticeIcon } from '#/components/ui/notice-icon'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Toaster, toast } from 'sonner'
+import { GLOBAL_TOAST, watchToastPlacement } from '#/lib/page-toasts'
 
 import {
   UPDATED_KEY,
@@ -14,8 +15,8 @@ import {
 } from '#/lib/pwa'
 import { useTheme } from '#/lib/theme-provider'
 
-/** top only (a string sets every side): the session bar's bottom, else the
- * safe area, plus a gap */
+/** top only (a string sets every side): under the page's top bar
+ * (page-toasts.ts placeToasts), else the safe area, plus a gap */
 const TOAST_TOP = 'calc(var(--toast-top, var(--overlay-top, 0px)) + 12px)'
 
 /** Registers the service worker once and shows the sticky "new version" toast. */
@@ -23,7 +24,11 @@ export function PwaBoot() {
   const { t } = useLingui()
   const { mode } = useTheme()
   const update = useUpdateAvailable()
+  const layer = useRef<HTMLDivElement>(null)
   useEffect(() => registerServiceWorker(), [])
+  useEffect(() => {
+    if (layer.current) return watchToastPlacement(layer.current)
+  }, [])
   useEffect(applyPwaTouchPolicy, [])
   // a release reloaded this page onto the new build (host-diag.ts): say so
   // here, where the new version is what you see — and why (`--reason`)
@@ -41,6 +46,7 @@ export function PwaBoot() {
     if (from && from !== buildId)
       toast(t`Updated to the new version`, {
         id: 'updated',
+        className: GLOBAL_TOAST,
         duration: 4000,
         description: reason || undefined,
       })
@@ -49,6 +55,7 @@ export function PwaBoot() {
     if (!update) return
     toast(t`New version available`, {
       id: 'new-version',
+      className: GLOBAL_TOAST,
       duration: Infinity,
       description: update.reason || undefined,
       action: {
@@ -60,13 +67,14 @@ export function PwaBoot() {
   return (
     // its own transition layer that never moves with a page (styles/motion.css)
     <div
+      ref={layer}
       data-deck
       className="toast-layer pointer-events-none fixed inset-0 z-[70]"
     >
       <Toaster
         position="top-center"
-        // under the session page's top bar (--toast-top, session-header.tsx)
-        // so a toast never covers its back button; the screen top elsewhere
+        // under the page's top bar (--toast-top, page-toasts.ts) so a toast
+        // never covers a title or its back button
         offset={{ top: TOAST_TOP }}
         mobileOffset={{ top: TOAST_TOP }}
         theme={mode === 'system' ? 'system' : mode}
@@ -79,7 +87,7 @@ export function PwaBoot() {
         toastOptions={{
           unstyled: true,
           classNames: {
-            toast: 'deck-toast glass-surface glass-dense',
+            toast: 'deck-toast',
             title: 'deck-toast-title',
             description: 'deck-toast-description',
             actionButton: 'deck-toast-action',

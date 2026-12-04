@@ -11,11 +11,6 @@ const tokenCss = readFileSync(
   join(import.meta.dirname, '..', 'src', 'styles', 'tokens.css'),
   'utf8',
 )
-const glassCss = readFileSync(
-  join(import.meta.dirname, '..', 'src', 'styles', 'glass.css'),
-  'utf8',
-)
-
 type Rgb = readonly [number, number, number]
 
 function declarations(selector: string) {
@@ -81,10 +76,6 @@ describe('theme token ownership', () => {
     const root = tokenCss.match(/:root\s*\{([^}]*)\}/)?.[1] ?? ''
     expect(root).not.toMatch(/--brand-[\w-]+:/)
     expect(tokenCss).not.toMatch(/html\[data-theme=/)
-  })
-
-  it('does not change action identity with the material', () => {
-    expect(glassCss).not.toMatch(/--submit-button-(?:bg|text)/)
   })
 })
 

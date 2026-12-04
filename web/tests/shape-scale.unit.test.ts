@@ -1,4 +1,4 @@
-// covers: web/src/styles/tokens.css web/src/styles/glass.css web/src/components/ui/*.tsx web/src/components/deck/*.tsx
+// covers: web/src/styles/tokens.css web/src/components/ui/*.tsx web/src/components/deck/*.tsx
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -71,14 +71,5 @@ describe('shape scale', () => {
     expect(cn('rounded-sheet', 'rounded-t-none')).toBe(
       'rounded-sheet rounded-t-none',
     )
-  })
-
-  it('docks are square: no glass rule rounds the tab bar or composer', () => {
-    const glass = readFileSync(join(src, 'styles/glass.css'), 'utf8')
-    for (const dock of ['.tabbar-vt', '.glass-composer', '.deck-dock']) {
-      const rules = glass.split('}').filter((rule) => rule.includes(dock))
-      for (const rule of rules)
-        expect(rule).not.toMatch(/border-radius:\s*(?!0\s*;)\S/)
-    }
   })
 })

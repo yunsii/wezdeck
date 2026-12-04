@@ -124,6 +124,23 @@ html:active-view-transition .tabbar-vt {
   animation: none;
   mix-blend-mode: normal;
 }
+/* The global banner (global-banner.tsx) is the shell's top row, not a
+   page's: its own layer over the pages, or the page sliding in or off cast
+   its 28 px shadow up over the banner's lower edge for the push's frames
+   (measured 2026-12-04). */
+html:active-view-transition .global-banner {
+  view-transition-name: banner;
+}
+::view-transition-group(banner) {
+  animation: none;
+  z-index: 2;
+}
+::view-transition-old(banner) {
+  display: none;
+}
+::view-transition-new(banner) {
+  animation: none;
+}
 html:active-view-transition .toast-layer {
   view-transition-name: toasts;
 }

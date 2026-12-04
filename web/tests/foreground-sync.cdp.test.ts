@@ -101,7 +101,7 @@ describe('foreground sync status', () => {
     await context.close()
   }, 50_000)
 
-  it('shows only the failure hint below the desktop split header', async () => {
+  it('shows only the failure hint in the desktop split header', async () => {
     const context = await browser.newContext({
       viewport: { width: 1280, height: 720 },
       locale: 'zh-CN',
@@ -112,7 +112,7 @@ describe('foreground sync status', () => {
     await page
       .getByText('现在没有正在运行的 Agent 会话。')
       .waitFor({ timeout: 20_000 })
-    // success stays silent; only the failure pill may appear, below the head
+    // success stays silent; only a failure shows, as the head's title
     expect(await wakePhases(page, 'foreground-sync-list')).toEqual([])
     await context.setOffline(true)
     await wake(page)
@@ -120,19 +120,23 @@ describe('foreground sync status', () => {
     await expect
       .poll(() => status.getAttribute('data-state'), { timeout: 20_000 })
       .toBe('failed')
-    const gap = await page.evaluate(() => {
-      const head = document.querySelector('[data-testid=split-head]')!
+    // the page's state is said in its title bar (web-ux.md §11)
+    // in the column's title bar, above the list (not over its rows)
+    const inHead = await page.evaluate(() => {
       const hint = document.querySelector('[data-testid=foreground-sync-list]')!
+      const list = document.querySelector('[data-testid=split-body]')!
       return (
-        hint.getBoundingClientRect().top - head.getBoundingClientRect().bottom
+        hint.closest('aside') === list.closest('aside') &&
+        hint.getBoundingClientRect().bottom <=
+          list.getBoundingClientRect().top + 1
       )
     })
-    expect(gap).toBeGreaterThanOrEqual(-1)
+    expect(inHead).toBe(true)
     await context.close()
   }, 30_000)
 
   it.runIf(attention)(
-    'shows detail status below the header without moving the thread',
+    'shows detail status as the header subtitle without moving the thread',
     async () => {
       const socket = join(mkdtempSync(join(tmpdir(), 'wd-sync-')), 'sock')
       const tmux = (...args: Array<string>) =>
@@ -212,26 +216,23 @@ describe('foreground sync status', () => {
           expect(await wakePhases(page, 'foreground-sync-detail')).toEqual([])
           const during = await measure()
           expect(during).toEqual(before)
-          // only a failed sync shows the pill, below the header
+          // only a failed sync shows, in the subtitle's place
           await context.setOffline(true)
           await wake(page)
           const status = page.getByTestId('foreground-sync-detail')
           await expect
             .poll(() => status.getAttribute('data-state'), { timeout: 20_000 })
             .toBe('failed')
-          const positions = await page.evaluate(() => {
-            const header = document.querySelector(
-              '[data-testid=session-header]',
-            )!
-            const hint = document.querySelector(
-              '[data-testid=foreground-sync-detail]',
-            )!
-            return (
-              hint.getBoundingClientRect().top -
-              header.getBoundingClientRect().bottom
-            )
-          })
-          expect(positions).toBeGreaterThanOrEqual(-1)
+          const inHeader = await page.evaluate(() =>
+            document
+              .querySelector('[data-testid=session-header]')!
+              .contains(
+                document.querySelector('[data-testid=foreground-sync-detail]'),
+              ),
+          )
+          expect(inHeader).toBe(true)
+          // the subtitle line is there either way: nothing below moves
+          expect(await measure()).toEqual(before)
           expect(await page.getByTestId('foreground-sync-list').count()).toBe(0)
           await expect.poll(() => status.count(), { timeout: 5_000 }).toBe(0)
           await context.close()

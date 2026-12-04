@@ -1,13 +1,11 @@
 import { useLingui } from '@lingui/react/macro'
-import { NoticeIcon } from '#/components/ui/notice-icon'
 import { useQueryClient } from '@tanstack/react-query'
 import type { QueryClient, QueryKey } from '@tanstack/react-query'
-import { AnimatePresence, m } from 'motion/react'
+import { TriangleAlert } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { collabKey } from '#/lib/collab-query'
 import { trace } from '#/lib/client-trace'
-import { dropIn } from '#/lib/motion'
 import { LIST_PARAMS } from '#/lib/ticket-sync'
 import { detailKey } from './session-detail-read'
 
@@ -17,6 +15,7 @@ const TICKET_KEYS: Array<QueryKey> = [
   collabKey('list', LIST_PARAMS),
 ]
 
+export type SyncNotice = Notice
 type Notice = {
   phase: 'failed'
   round: number
@@ -141,7 +140,14 @@ export function useForegroundSyncNotice(kind: 'list' | 'detail', id?: string) {
   return notice
 }
 
-export function ForegroundSyncNotice({
+/**
+ * A failed foreground sync, said in the page's own title bar for 3 s — the
+ * session's subtitle, the list's title — the way Telegram's title reads
+ * "Connecting…" (docs/web-ux.md §11). It is the page's state, not a toast:
+ * a floating pill under the header covered the conversation and looked like
+ * no other notice (2026-12-04).
+ */
+export function ForegroundSyncStatus({
   kind,
   notice,
 }: {
@@ -149,7 +155,8 @@ export function ForegroundSyncNotice({
   notice: Notice | null
 }) {
   const { t } = useLingui()
-  const time = notice?.previousAt
+  if (!notice) return null
+  const time = notice.previousAt
     ? new Date(notice.previousAt).toLocaleTimeString([], {
         hour: '2-digit',
         minute: '2-digit',
@@ -158,25 +165,16 @@ export function ForegroundSyncNotice({
   const text = time
     ? t`Unable to sync · last synced ${time}`
     : t`Unable to sync`
-
   return (
-    <AnimatePresence>
-      {notice ? (
-        <m.div
-          key={kind}
-          {...dropIn}
-          data-testid={`foreground-sync-${kind}`}
-          data-state={notice.phase}
-          role="status"
-          aria-live="polite"
-          className="pointer-events-none absolute inset-x-0 top-[calc(100%+0.375rem)] z-40 flex justify-center px-2"
-        >
-          <span className="deck-notice deck-notice-floating">
-            <NoticeIcon tone="warning" />
-            <span className="min-w-0 truncate">{text}</span>
-          </span>
-        </m.div>
-      ) : null}
-    </AnimatePresence>
+    <span
+      data-testid={`foreground-sync-${kind}`}
+      data-state={notice.phase}
+      role="status"
+      aria-live="polite"
+      className="inline-flex min-w-0 items-center gap-1 text-status-waiting"
+    >
+      <TriangleAlert size={12} aria-hidden className="shrink-0" />
+      <span className="min-w-0 truncate">{text}</span>
+    </span>
   )
 }

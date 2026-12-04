@@ -147,6 +147,7 @@ export function PageBar({
     <header
       ref={ref}
       data-testid="page-bar"
+      data-top-bar
       className={cn(
         detailBar,
         'sticky top-0 z-30 -mx-[var(--page-x)] px-[var(--page-x)] pt-[var(--safe-top)] md:-mx-6 md:px-6 md:pt-0',

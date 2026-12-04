@@ -11,6 +11,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouter, useRouterState } from '@tanstack/react-router'
 import { useCallback, useEffect } from 'react'
 import { toast } from 'sonner'
+import { CARRY_TOAST } from '#/lib/page-toasts'
 
 import { trace } from '#/lib/client-trace'
 import { useLocale } from '#/lib/locale-context'
@@ -148,7 +149,7 @@ export function useNavigateToSession() {
             !locallyStarted
           ) {
             toasted.add(key)
-            toast(t`This pane switched sessions`)
+            toast(t`This pane switched sessions`, { className: CARRY_TOAST })
           }
           trace('session-follow', {
             id: to,

@@ -59,9 +59,10 @@ import { retainPendingRouteRow } from './session-stable'
 import { useSessionListTrace } from './session-list-trace'
 import { SelectedRowEdgeBar } from './session-list-reveal'
 import {
-  ForegroundSyncNotice,
+  ForegroundSyncStatus,
   useForegroundSyncNotice,
 } from './foreground-sync'
+import type { SyncNotice } from './foreground-sync'
 import { useSessions } from './console-sessions'
 import type { SessionCard } from './console-sessions'
 import { useReplyPreviews } from './session-reply-preview'
@@ -155,8 +156,16 @@ function SessionListControls({
   )
 }
 
-function SessionTitle() {
+/** 会话 (desk only); a failed sync takes its place, on a phone too
+ * (foreground-sync.tsx) */
+function SessionTitle({ notice }: { notice: SyncNotice | null }) {
   const { t } = useLingui()
+  if (notice)
+    return (
+      <p className="min-w-0 flex-1 truncate text-meta">
+        <ForegroundSyncStatus kind="list" notice={notice} />
+      </p>
+    )
   return (
     <h1 className="hidden text-body font-semibold md:block">
       {t({ message: 'Sessions', context: 'nav' })}
@@ -316,7 +325,7 @@ export function SessionList({
   const loading = forceLoading || sessions.isPending
   const empty =
     groups.every((repo) => repo.chats.length === 0) && creatingJobs.length === 0
-  const title = <SessionTitle />
+  const title = <SessionTitle notice={selected ? null : syncNotice} />
   // one view's rows (pure): the pager renders the view shown and, mid-swipe,
   // the one beside it
   const renderView = (v: SessionView) =>
@@ -444,10 +453,6 @@ export function SessionList({
         head={
           <>
             <SessionViewTabs selected={selected} />
-            <ForegroundSyncNotice
-              kind="list"
-              notice={selected ? null : syncNotice}
-            />
           </>
         }
       >
@@ -477,10 +482,6 @@ export function SessionList({
         }
       >
         <SessionViewTabs selected={selected} />
-        <ForegroundSyncNotice
-          kind="list"
-          notice={selected ? null : syncNotice}
-        />
       </StickyBar>
       {body}
     </div>

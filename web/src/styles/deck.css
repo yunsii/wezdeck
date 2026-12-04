@@ -46,11 +46,13 @@
   --message-user-edge: transparent;
   --message-agent-bg: var(--brand-surface);
   --message-agent-text: var(--brand-text);
-  --toast-bg: var(--brand-text);
-  --toast-text: var(--brand-deck);
-  --toast-description: color-mix(in srgb, var(--toast-text) 76%, transparent);
-  --toast-action-bg: color-mix(in srgb, var(--toast-text) 18%, transparent);
-  --toast-action-text: var(--toast-text);
+  /* a solid card a step above the page (docs/web-ux.md §11) */
+  --toast-bg: var(--brand-surface);
+  --toast-text: var(--brand-text);
+  --toast-description: var(--brand-muted);
+  --toast-action-text: var(--brand-running);
+  --toast-shadow:
+    0 6px 20px -6px rgb(0 0 0 / 0.18), 0 1px 3px rgb(0 0 0 / 0.08);
   --entry-button-bg: var(--brand-text);
   --entry-button-text: var(--brand-deck);
   --entry-button-edge: transparent;
@@ -72,11 +74,6 @@ html[data-theme='light'] [data-deck] {
   --message-user-edge: #e4e8ff;
   --message-agent-bg: #ffffff;
   --message-agent-text: #11151c;
-  --toast-bg: #f1f3f8;
-  --toast-text: #272a4e;
-  --toast-description: #525b70;
-  --toast-action-bg: #e4e8ff;
-  --toast-action-text: #343d9a;
   --entry-button-bg: #ffffff;
   --entry-button-edge: #c8cedc;
   --entry-button-text: #272a4e;
@@ -115,10 +112,9 @@ html[data-theme='dark'] [data-deck] {
   --on-row-selected-muted: #c9d3e1;
   --message-user-bg: #363747;
   --message-user-text: #ebecf7;
-  --toast-bg: #22262d;
-  --toast-text: #dee3ea;
-  --toast-description: #a9b3c1;
-  --toast-action-bg: #343c48;
+  /* a step above the dark surface: a card over cards still reads */
+  --toast-bg: #2a303a;
+  --toast-shadow: 0 8px 24px -6px rgb(0 0 0 / 0.55);
   --entry-button-bg: #252e39;
   --entry-button-text: #edf2f8;
   --submit-button-bg: #305678;
@@ -453,20 +449,22 @@ html[data-theme] .list-row[data-selected]:active {
   );
 }
 
-/* Toasts (pwa-boot.tsx, sonner unstyled) float on a soft shadow and use a
-   pill for the action. The error icon carries the error colour. */
+/* Toasts (pwa-boot.tsx, sonner unstyled; docs/web-ux.md §11): a solid card
+   under the page's top bar — body text, a toned icon, the action as accent
+   text (Telegram's bulletin), one soft shadow and no edge. */
 .deck-toast {
   display: flex;
   width: 100%;
+  min-height: 2.75rem;
   align-items: center;
   gap: 0.625rem;
-  border-radius: 1rem;
+  border-radius: var(--radius-card);
   background: var(--toast-bg);
   color: var(--toast-text);
-  padding: 0.625rem 0.75rem 0.625rem 1rem;
-  box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.45);
-  font-size: var(--text-caption);
-  line-height: 1.4;
+  padding: 0.625rem 0.5rem 0.625rem 0.875rem;
+  box-shadow: var(--toast-shadow);
+  font-size: var(--text-body);
+  line-height: 1.35;
 }
 /* sonner wraps the title in [data-content]: that box takes the room, so the
    action sits at the card's end */
@@ -477,21 +475,22 @@ html[data-theme] .list-row[data-selected]:active {
 .deck-toast-title {
   min-width: 0;
   flex: 1;
-  font-weight: 500;
 }
 /* sonner's injected stylesheet leaks `[data-sonner-toaster][data-sonner-theme='dark'] [data-description]`
    (missing `[data-styled='true']`, specificity 0,3,0) even when unstyled:true, painting light
    grey (#e8e8e8) over the description token. Keep the palette in control. */
 .deck-toast .deck-toast-description,
 [data-sonner-toaster] .deck-toast [data-description].deck-toast-description {
+  margin-top: 0.125rem;
+  font-size: var(--text-caption);
   color: var(--toast-description);
 }
 .deck-toast-icon {
   /* Sonner positions its loader absolutely inside this icon slot. */
   position: relative;
   display: flex;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
@@ -499,11 +498,20 @@ html[data-theme] .list-row[data-selected]:active {
 .deck-toast-action {
   flex-shrink: 0;
   cursor: pointer;
-  border-radius: 9999px;
-  background: var(--toast-action-bg);
-  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-control);
+  padding: 0.375rem 0.625rem;
   font-weight: 600;
   color: var(--toast-action-text);
+}
+@media (hover: hover) {
+  .deck-toast-action:hover {
+    background: color-mix(in srgb, var(--toast-action-text) 10%, transparent);
+  }
+}
+/* leaving the page: its toasts go at once, no exit slide over the next
+   page (page-toasts.ts) */
+.toast-layer[data-page-leaving] [data-sonner-toast][data-removed='true'] {
+  display: none;
 }
 
 [data-deck] {
@@ -533,12 +541,6 @@ html[data-theme] .list-row[data-selected]:active {
 
 .deck-notice-detail {
   align-items: flex-start;
-}
-
-.deck-notice-floating {
-  max-width: 100%;
-  border-radius: 9999px;
-  box-shadow: 0 5px 12px -8px var(--glass-shadow);
 }
 
 .deck-notice-banner {
@@ -584,4 +586,10 @@ html[data-theme] .list-row[data-selected]:active {
   .deck-notice-icon[data-tone='syncing'] {
     animation: var(--animate-spin);
   }
+}
+
+/* Keep the viewport as the expanded editor's containing block (the
+   composer dock, console-sessions.tsx). */
+.glass-composer:has([data-composer-expanded]) {
+  z-index: 60;
 }

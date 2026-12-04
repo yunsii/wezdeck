@@ -31,22 +31,6 @@ const activityOf = (data?: Detail) => ({
   rateEstimated: data?.token_rate?.source === 'transcript',
 })
 
-export function SessionTransitionNotice() {
-  const { t } = useLingui()
-  return (
-    <div className="pointer-events-none fixed inset-x-0 top-[calc(var(--overlay-top)+var(--session-head,0px)+1rem)] z-30 flex justify-center md:absolute md:top-[calc(var(--session-head,0px)+0.75rem)]">
-      <p
-        role="status"
-        data-testid="session-transition-status"
-        className="deck-notice deck-notice-floating gap-2 px-4 py-2 shadow-lg"
-      >
-        <NoticeIcon tone="syncing" />
-        {t`A new conversation is starting in this agent`}
-      </p>
-    </div>
-  )
-}
-
 const toBackground = (
   data: Detail | undefined,
   approved: boolean,

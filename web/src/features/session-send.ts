@@ -5,6 +5,7 @@ import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { carryToast } from '#/lib/page-toasts'
 
 import {
   acceptSessionOptimistic,
@@ -446,7 +447,8 @@ export function useSessionWrites(
     }
     if (newConversation) {
       setNewConversationStarting(false)
-      if (accepted) toast.success(t`New conversation started`)
+      // rides the follow to the new chat (page-toasts.ts)
+      if (accepted) toast.success(t`New conversation started`, carryToast)
       else {
         clearLocallyStartedNewConversation(id)
         toast.error(t`Could not start a new conversation`)
