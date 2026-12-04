@@ -411,10 +411,15 @@ describe('Repository titles keep the scrolled list oriented', () => {
         .poll(() => page.locator('[data-session="beta-4"]').count())
         .toBe(0)
       await scrollList(page, 0)
+      // each painted frame (read in a task posted from rAF, after layout
+      // and paint): once the row is back it is in the list's view, and the
+      // strip already names its repository — computed before the first
+      // paint, not jumped to a frame later (a desk saw it flash, 2026-12-04)
       await page.evaluate(() => {
-        const w = window as unknown as { tops: Array<number> }
-        w.tops = []
-        const tick = () => {
+        const w = window as unknown as { frames: Array<string> }
+        w.frames = []
+        const channel = new MessageChannel()
+        channel.port1.onmessage = () => {
           const row = document.querySelector('[data-session="beta-4"]')
           let node = row?.parentElement ?? null
           while (
@@ -423,22 +428,29 @@ describe('Repository titles keep the scrolled list oriented', () => {
             !/auto|scroll/.test(getComputedStyle(node).overflowY)
           )
             node = node.parentElement
-          if (node) w.tops.push(Math.round(node.scrollTop))
-          if (w.tops.length < 60) requestAnimationFrame(tick)
+          if (row && node) {
+            const box = node.getBoundingClientRect()
+            const rect = row.getBoundingClientRect()
+            const strip = document
+              .querySelector('[data-testid=section-strip-title]')
+              ?.textContent.trim()
+            w.frames.push(
+              `${rect.top >= box.top && rect.bottom <= box.bottom + 1 ? 'in' : 'out'}:${strip ?? '-'}`,
+            )
+          }
+          if (w.frames.length < 30)
+            requestAnimationFrame(() => channel.port2.postMessage(0))
         }
-        requestAnimationFrame(tick)
+        requestAnimationFrame(() => channel.port2.postMessage(0))
       })
       await tabs.locator('[data-view=all]').click()
       await page.waitForTimeout(1200)
-      const tops = await page.evaluate(
-        () => (window as unknown as { tops: Array<number> }).tops,
+      const frames = await page.evaluate(
+        () => (window as unknown as { frames: Array<string> }).frames,
       )
-      // at the top, then at the row: nothing in between
-      expect(tops.at(-1), JSON.stringify(tops)).toBeGreaterThan(0)
-      expect(
-        new Set(tops.filter((top) => top > 0)).size,
-        JSON.stringify(tops),
-      ).toBe(1)
+      expect(new Set(frames), JSON.stringify(frames)).toEqual(
+        new Set(['in:beta']),
+      )
     } finally {
       await page.close()
     }

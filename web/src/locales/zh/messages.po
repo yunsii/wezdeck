@@ -5310,7 +5310,7 @@ msgstr "调度结束"
 msgid "Scope"
 msgstr "改动范围"
 
-#: src/features/session-list-reveal.tsx:243
+#: src/features/session-list-reveal.tsx:276
 msgid "Scroll to the open session"
 msgstr "滚动到当前会话"
 

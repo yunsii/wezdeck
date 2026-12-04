@@ -14,6 +14,7 @@
 // 工单动态), Sheet (its header over its body), SplitColumn (a wide list
 // column). A scroller without one keeps the title's own sticky.
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { RefObject } from 'react'
 
 import { OVERLAY_SCROLL_READY } from '#/components/deck/overlay-scroll'
@@ -217,9 +218,13 @@ export function SectionStrip({
         dir,
         roll,
       })
-      setLeaving(roll && from ? { ...from, dir } : null)
       showing.current = next
-      setShown(next)
+      // committed in this frame: left to React's scheduler the strip
+      // painted a frame after the list it names (2026-12-04)
+      flushSync(() => {
+        setLeaving(roll && from ? { ...from, dir } : null)
+        setShown(next)
+      })
     }
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update)

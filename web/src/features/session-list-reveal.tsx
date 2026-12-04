@@ -7,7 +7,7 @@
 // `max-md:hidden`) has no layout and is left to the shell's scroll restore.
 import { useLingui } from '@lingui/react/macro'
 import { ArrowDown, ArrowUp } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { Led } from '#/components/deck/led'
 import { OVERLAY_SCROLL_READY } from '#/components/deck/overlay-scroll'
@@ -110,6 +110,33 @@ const findChat = (painted: Painted, id: string) => {
   return undefined
 }
 
+/**
+ * Run `fn` once the open row is in the page, before that frame paints: a
+ * view tab swaps the list a frame after the selection data (the tab's block
+ * slides first), so the row is not there yet when this commit's layout
+ * effects run. A MutationObserver callback comes after the commit that adds
+ * it and still before its paint. Given up after a second.
+ */
+function whenRowIn(id: string, attr: string, fn: () => void) {
+  const row = selectedRow(id, attr)
+  if (row?.getClientRects().length) {
+    fn()
+    return undefined
+  }
+  const observer = new MutationObserver(() => {
+    if (!selectedRow(id, attr)?.getClientRects().length) return
+    stop()
+    fn()
+  })
+  const timer = window.setTimeout(() => stop(), 1000)
+  const stop = () => {
+    observer.disconnect()
+    window.clearTimeout(timer)
+  }
+  observer.observe(document.body, { childList: true, subtree: true })
+  return stop
+}
+
 function useRevealSelectedRow(
   selected: string,
   present: boolean,
@@ -118,7 +145,11 @@ function useRevealSelectedRow(
 ) {
   const seen = useRef(epoch)
   const opened = useRef(selected)
-  useEffect(() => {
+  // before paint: a row coming back with another view (收件箱 → 全部) is
+  // placed in the commit that brings it — after paint the list showed its
+  // top for a frame and jumped 700 px (a desk, 2026-12-04). Opening a
+  // session still waits for the paint (its detail pane's layout) and glides.
+  useLayoutEffect(() => {
     const via =
       seen.current !== epoch
         ? 'rearm'
@@ -128,6 +159,8 @@ function useRevealSelectedRow(
     seen.current = epoch
     opened.current = selected
     if (!present) return
+    if (via !== 'select')
+      return whenRowIn(selected, attr, () => revealRow(selected, via, attr))
     return afterPaint(() => revealRow(selected, via, attr))
   }, [selected, present, epoch, attr])
 }
@@ -265,8 +298,12 @@ export function SelectedRowEdgeBar({
 function scrollParent(el: HTMLElement, overflowing = true): HTMLElement | null {
   for (let node = el.parentElement; node; node = node.parentElement) {
     const { overflowY } = getComputedStyle(node)
+    // an OverlayScrollbars viewport sets overflow: hidden while it measures
+    // a freshly mounted list — the moment a reveal before paint runs
     if (
-      (overflowY === 'auto' || overflowY === 'scroll') &&
+      (overflowY === 'auto' ||
+        overflowY === 'scroll' ||
+        node.hasAttribute('data-overlayscrollbars-viewport')) &&
       (!overflowing || node.scrollHeight > node.clientHeight)
     )
       return node
