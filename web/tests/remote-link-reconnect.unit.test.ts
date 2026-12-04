@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  LINK_DROPPED,
   NotApprovedError,
   OPEN_ACTIONS,
   isTransientReconnectError,
@@ -14,6 +15,8 @@ import {
   resetLinkEvents,
   rpcLatencySnapshot,
 } from '#/lib/remote-link-trace'
+import { dropInflightReads } from '#/lib/remote-link-rpc'
+import type { Pending } from '#/lib/remote-link-rpc'
 
 describe('remote reconnect retry classification', () => {
   it('classifies pre-execution offline/disconnected errors as transient', () => {
@@ -118,5 +121,68 @@ describe('remote link trace & WebRTC backoff helpers', () => {
       hostP50Ms: 90,
       rttP50Ms: 150,
     })
+  })
+})
+
+describe('dropInflightReads (socket died with RPCs in flight)', () => {
+  const entry = (action: string, ws?: WebSocket) => {
+    const out = { error: undefined as Error | undefined }
+    const p: Pending = {
+      action,
+      startedAt: 0,
+      resolve: () => {},
+      reject: (e) => {
+        out.error = e
+      },
+      timer: setTimeout(() => {}, 60_000),
+      ws,
+    }
+    return { p, out }
+  }
+
+  it('fails reads on the dead socket with a transient error, keeps writes and other sockets', () => {
+    resetLinkEvents()
+    const dead = {} as WebSocket
+    const live = {} as WebSocket
+    const read = entry('sessions', dead)
+    const write = entry('send', dead)
+    const otherSocket = entry('session', live)
+    const overRtc = entry('health')
+    const pending = new Map<string, Pending>([
+      ['r1', read.p],
+      ['r2', write.p],
+      ['r3', otherSocket.p],
+      ['r4', overRtc.p],
+    ])
+    const dropped: Array<string> = []
+
+    const actions = dropInflightReads(pending, dead, 'pong timeout', (id) =>
+      dropped.push(id),
+    )
+
+    expect(actions).toEqual(['sessions'])
+    expect(dropped).toEqual(['r1'])
+    expect([...pending.keys()]).toEqual(['r2', 'r3', 'r4'])
+    expect(read.out.error?.message).toBe(LINK_DROPPED)
+    expect(isTransientReconnectError(read.out.error)).toBe(true)
+    expect(write.out.error).toBeUndefined()
+    expect(otherSocket.out.error).toBeUndefined()
+    expect(linkEventsSnapshot().at(-1)).toMatchObject({
+      event: 'rpc_resend',
+      data: { reason: 'pong timeout', actions: ['sessions'] },
+    })
+    for (const e of pending.values()) clearTimeout(e.timer)
+  })
+
+  it('does nothing without a socket and records no event when nothing drops', () => {
+    resetLinkEvents()
+    const pending = new Map<string, Pending>([
+      ['r1', entry('send', {} as WebSocket).p],
+    ])
+    expect(dropInflightReads(pending, undefined, 'x')).toEqual([])
+    expect(dropInflightReads(pending, {} as WebSocket, 'x')).toEqual([])
+    expect(pending.size).toBe(1)
+    expect(linkEventsSnapshot()).toHaveLength(0)
+    for (const e of pending.values()) clearTimeout(e.timer)
   })
 })

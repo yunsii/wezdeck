@@ -1,5 +1,11 @@
-import { buildSignedWriteArgs, refusal } from './remote-auth'
-import { recordRpcTiming } from './remote-link-trace'
+import {
+  LINK_DROPPED,
+  OPEN_ACTIONS,
+  buildSignedWriteArgs,
+  refusal,
+} from './remote-auth'
+import { recordLinkEvent, recordRpcTiming } from './remote-link-trace'
+import type { RemoteMode } from './remote-link-trace'
 
 export type Pending = {
   action: string
@@ -7,6 +13,56 @@ export type Pending = {
   resolve: (value: unknown) => void
   reject: (error: Error) => void
   timer: ReturnType<typeof setTimeout>
+  /** the relay socket it went out on; unset when sent over WebRTC */
+  ws?: WebSocket
+}
+
+/** resolves true once the link is up (websocket or webrtc), false at timeout */
+export function waitUntilUp(
+  mode: () => RemoteMode,
+  subscribe: (fn: () => void) => () => void,
+  timeoutMs: number,
+) {
+  const up = () => mode() === 'websocket' || mode() === 'webrtc'
+  if (up()) return Promise.resolve(true)
+  return new Promise<boolean>((resolve) => {
+    const done = (ok: boolean) => {
+      clearTimeout(timer)
+      off()
+      resolve(ok)
+    }
+    const timer = setTimeout(() => done(false), timeoutMs)
+    const off = subscribe(() => {
+      if (up()) done(true)
+    })
+  })
+}
+
+/**
+ * The relay socket `ws` died: its answers will never arrive. Fail the reads
+ * still waiting on it at once with LINK_DROPPED, so rpc() resends them on the
+ * next socket instead of waiting out RPC_TIMEOUT_MS (2026-12-04: 96% of rpc
+ * timeouts came within 11 s of a reconnect). Writes keep waiting: they may
+ * have run, and writeWithReceipt asks write.status after the timeout.
+ */
+export function dropInflightReads(
+  pending: Map<string, Pending>,
+  ws: WebSocket | undefined,
+  reason: string,
+  onDrop?: (id: string) => void,
+): Array<string> {
+  if (!ws) return []
+  const actions: Array<string> = []
+  for (const [id, entry] of pending) {
+    if (entry.ws !== ws || OPEN_ACTIONS.has(entry.action)) continue
+    pending.delete(id)
+    clearTimeout(entry.timer)
+    onDrop?.(id)
+    actions.push(entry.action)
+    entry.reject(new Error(LINK_DROPPED))
+  }
+  if (actions.length) recordLinkEvent('rpc_resend', { reason, actions })
+  return actions
 }
 
 export function settleRemoteReply(

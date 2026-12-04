@@ -29,7 +29,12 @@ import type { RemoteMode, RemotePath, RemoteState } from './remote-link-trace'
 import { RemoteRtc } from './remote-rtc'
 import { ReplyParts } from './reply-parts'
 import { median } from './rtc-path'
-import { settleRemoteReply, writeWithReceipt } from './remote-link-rpc'
+import {
+  dropInflightReads,
+  settleRemoteReply,
+  waitUntilUp,
+  writeWithReceipt,
+} from './remote-link-rpc'
 import type { Pending } from './remote-link-rpc'
 
 export { NOT_PAIRED, forcedRemote }
@@ -178,6 +183,7 @@ class RemoteLink {
     ws.onclose = (event) => {
       if (this.ws !== ws) return
       this.ws = undefined
+      this.dropReads(ws, `socket closed ${event.code}`)
       clearTimeout(this.wakeProbeTimer)
       this.wakeProbeTimer = undefined
       const dcOpen = this.rtc.isOpen()
@@ -225,6 +231,7 @@ class RemoteLink {
     this.wsRetry = 300
     const prev = this.ws
     this.ws = undefined
+    this.dropReads(prev, reason)
     closeSocketSafely(prev, 4008, reason)
     if (!this.rtc.isOpen()) {
       this.rtc.close(reason)
@@ -422,20 +429,7 @@ class RemoteLink {
 
   /** Resolves once a transport can carry requests (first page load races the socket). */
   private ready(timeoutMs: number) {
-    const up = () =>
-      this.state.mode === 'websocket' || this.state.mode === 'webrtc'
-    if (up()) return Promise.resolve(true)
-    return new Promise<boolean>((resolve) => {
-      const done = (ok: boolean) => {
-        clearTimeout(timer)
-        off()
-        resolve(ok)
-      }
-      const timer = setTimeout(() => done(false), timeoutMs)
-      const off = this.subscribe(() => {
-        if (up()) done(true)
-      })
-    })
+    return waitUntilUp(() => this.state.mode, this.subscribe, timeoutMs)
   }
 
   private hostRequest?: (frame: Frame) => void
@@ -473,6 +467,7 @@ class RemoteLink {
     return new Promise((resolve, reject) => {
       const id = `r${++this.seq}`
       const via = this.rtc.isOpen() ? 'webrtc' : 'websocket'
+      const ws = via === 'websocket' ? this.ws : undefined
       const timer = setTimeout(() => {
         this.pending.delete(id)
         this.parts.drop(id)
@@ -485,6 +480,7 @@ class RemoteLink {
         resolve,
         reject,
         timer,
+        ws,
       })
       if (!this.send({ t: 'rpc', id, action, args })) {
         clearTimeout(timer)
@@ -492,6 +488,10 @@ class RemoteLink {
         reject(new Error('remote link is not connected'))
       }
     })
+  }
+
+  private dropReads(ws: WebSocket | undefined, reason: string) {
+    dropInflightReads(this.pending, ws, reason, (id) => this.parts.drop(id))
   }
 
   private sayHello() {

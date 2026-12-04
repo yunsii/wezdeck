@@ -101,14 +101,20 @@ export const retriable = (error: unknown, action: string) =>
  * Transient transport errors returned BEFORE the host executed the action
  * (e.g. during a relay restart or Cloudflare DO handoff): safe to retry once
  * after waiting briefly for the link to recover.
+ * LINK_DROPPED is the exception: the read was sent, but the socket it went
+ * out on died before the answer came back (remote-link-rpc.ts
+ * dropInflightReads). Only reads get it, and a read is safe to resend.
  */
+export const LINK_DROPPED = 'remote link dropped'
+
 export const isTransientReconnectError = (error: unknown): boolean => {
   if (!(error instanceof Error)) return false
   const msg = error.message
   return (
     msg === 'host offline' ||
     msg === 'home host is offline' ||
-    msg === 'remote link is not connected'
+    msg === 'remote link is not connected' ||
+    msg === LINK_DROPPED
   )
 }
 

@@ -226,9 +226,9 @@ blackholing frames onto a stale/closing index-0 socket after a TCP reset.
 `host_send_error`, `client_connected`, `client_closed`, `client_send_error`
 (closing broken client sockets and notifying the host `bye`), and
 `presence_changed`. The host relay also logs `send_error` / `ping_error` if
-writing to the DO socket fails, and browser diagnostics snapshots keep an
-independent 80-entry `linkEvents` ring buffer (`remote-link-trace.ts`) so
-high-volume UI traces never evict disconnect / timeout forensics.
+writing to the DO socket fails; the page's `linkEvents` ring (80, apart from
+UI traces) keeps disconnect / timeout forensics. Reads in flight on a dying
+page socket are resent at once (`rpc_resend`, `dropInflightReads`).
 
 WSL disk reclaim started from **主机 → 主机资源 → WSL 磁盘** uses a signed
 `disk.reclaim.start` request. The host records the verified device ID and
