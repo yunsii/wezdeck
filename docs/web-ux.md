@@ -176,8 +176,9 @@ left, control right.
   typing a known one case-insensitively reuses its spelling. What belongs
   to the value itself (a tag's colour, name, existence) is managed in one
   place for all items — the list title bar's tag panel, filter and manage
-  in one list (row = filter, ⋯ = colour / rename / delete) — never per
-  item. System markers (可升级 / 升级失败) sit in the same panel, filter only.
+  in one list (row = filter; ⋯ opens an edit step in the sheet: name and
+  colour as a draft saved by 完成, back discards, delete last and confirmed
+  in place) — never per item and never expanded inline in the list. System markers (可升级 / 升级失败) sit in the same panel, filter only.
 
 ### 7. Data: cache first, then refresh
 

@@ -600,7 +600,7 @@ msgstr "All repos"
 msgid "All sent messages have been confirmed."
 msgstr "All sent messages have been confirmed."
 
-#: src/features/session-tag-filter.tsx:123
+#: src/features/session-tag-filter.tsx:144
 msgid "All sessions"
 msgstr "All sessions"
 
@@ -1115,6 +1115,7 @@ msgstr "cancel"
 #: src/features/session-handoff.tsx:303
 #: src/features/session-purpose.tsx:115
 #: src/features/session-restart.tsx:68
+#: src/features/session-tag-filter.tsx:358
 #: src/features/session-tags-editor.tsx:211
 #: src/features/session-worktree-lifecycle.tsx:87
 #: src/features/ticket-info.tsx:223
@@ -1382,6 +1383,10 @@ msgstr "Collapse sessions"
 #: src/features/wsl-process-load.tsx:60
 msgid "Collector"
 msgstr "Collector"
+
+#: src/features/session-tag-filter.tsx:339
+msgid "Colour"
+msgstr "Colour"
 
 #: src/features/session-tags-editor.tsx:203
 #~ msgid "Colour of {coloring} · every session with this tag"
@@ -1986,6 +1991,10 @@ msgstr "Default mode: auto mode is off"
 msgid "Degraded"
 msgstr "Degraded"
 
+#: src/features/session-tag-filter.tsx:369
+msgid "Delete"
+msgstr "Delete"
+
 #: src/features/session-delete.tsx:172
 #~ msgid "Delete “{title}” and its worktree anyway? Uncommitted changes and local files will be lost. Commits remain on the local branch; the conversation history is kept."
 #~ msgstr "Delete “{title}” and its worktree anyway? Uncommitted changes and local files will be lost. Commits remain on the local branch; the conversation history is kept."
@@ -2009,7 +2018,7 @@ msgstr "Degraded"
 #~ msgid "Delete session"
 #~ msgstr "Delete session"
 
-#: src/features/session-tag-filter.tsx:325
+#: src/features/session-tag-filter.tsx:380
 msgid "Delete tag"
 msgstr "Delete tag"
 
@@ -2193,6 +2202,11 @@ msgstr "done"
 msgid "Done"
 msgstr "Done"
 
+#: src/features/session-tag-filter.tsx:122
+msgctxt "action"
+msgid "Done"
+msgstr "Done"
+
 #: src/features/chat-turn.tsx:216
 msgid "done {when}"
 msgstr "done {when}"
@@ -2226,6 +2240,11 @@ msgstr "Earlier messages are left out here; the ticket file has them all."
 msgid "Edit"
 msgstr "Edit"
 
+#: src/features/session-tag-filter.tsx:269
+#: src/features/session-tag-filter.tsx:270
+msgid "Edit {tag}"
+msgstr "Edit {tag}"
+
 #: src/features/session-new-job.tsx:165
 msgid "Edit and resend"
 msgstr "Edit and resend"
@@ -2235,6 +2254,10 @@ msgstr "Edit and resend"
 #: src/features/session-row-menu.tsx:168
 msgid "Edit group name"
 msgstr "Edit group name"
+
+#: src/features/session-tag-filter.tsx:117
+msgid "Edit tag"
+msgstr "Edit tag"
 
 #: src/features/me-agent-detail.tsx:83
 msgid "Effort"
@@ -3249,8 +3272,8 @@ msgstr "Main checkout"
 
 #: src/features/session-tag-filter.tsx:275
 #: src/features/session-tag-filter.tsx:276
-msgid "Manage {tag}"
-msgstr "Manage {tag}"
+#~ msgid "Manage {tag}"
+#~ msgstr "Manage {tag}"
 
 #: src/features/session-skills.tsx:82
 msgid "manage MCP servers"
@@ -3358,6 +3381,10 @@ msgstr "Mention an open repo ticket"
 msgid "Merge"
 msgstr "Merge"
 
+#: src/features/session-tag-filter.tsx:334
+msgid "Merges into the existing tag {next}"
+msgstr "Merges into the existing tag {next}"
+
 #: src/features/session-composer.tsx:255
 msgid "Message"
 msgstr "Message"
@@ -3460,11 +3487,13 @@ msgstr "Multiple choice: tap to tick options."
 #~ msgid "Multiple choice: tap to toggle options, then press Enter."
 #~ msgstr "Multiple choice: tap to toggle options, then press Enter."
 
-#: src/features/session-tag-filter.tsx:127
+#: src/features/session-tag-filter.tsx:148
 msgid "My tags"
 msgstr "My tags"
 
 #: src/features/collab-metrics.tsx:252
+#: src/features/session-tag-filter.tsx:324
+#: src/features/session-tag-filter.tsx:329
 msgid "Name"
 msgstr "Name"
 
@@ -3822,7 +3851,7 @@ msgstr "No sessions with this tag."
 msgid "No submitted input activity in this period."
 msgstr "No submitted input activity in this period."
 
-#: src/features/session-tag-filter.tsx:150
+#: src/features/session-tag-filter.tsx:162
 msgid "No tags yet: add them from a session's menu."
 msgstr "No tags yet: add them from a session's menu."
 
@@ -4050,6 +4079,10 @@ msgstr "Offline, try again later"
 #: src/features/me-notifications.tsx:44
 msgid "On"
 msgstr "On"
+
+#: src/features/session-tag-filter.tsx:344
+msgid "On {count} session(s)"
+msgstr "On {count} session(s)"
 
 #: src/features/me-notifications.tsx:248
 msgid "On iOS 16.4+, tap Share → “Add to Home Screen”, then open WezDeck from the Home Screen to enable push notifications."
@@ -4755,13 +4788,17 @@ msgstr "Remove"
 msgid "Remove {tag}"
 msgstr "Remove {tag}"
 
+#: src/features/session-tag-filter.tsx:350
+msgid "Remove {tag} from {count} session(s)?"
+msgstr "Remove {tag} from {count} session(s)?"
+
 #: src/features/repo-links.tsx:424
 msgid "Remove checkouts you no longer use (Session info › Worktrees) to free slots. The limit is set by WEZDECK_REPO_WORKTREE_LIMIT on the host."
 msgstr "Remove checkouts you no longer use (Session info › Worktrees) to free slots. The limit is set by WEZDECK_REPO_WORKTREE_LIMIT on the host."
 
 #: src/features/session-tag-filter.tsx:325
-msgid "Remove from {count} session(s)?"
-msgstr "Remove from {count} session(s)?"
+#~ msgid "Remove from {count} session(s)?"
+#~ msgstr "Remove from {count} session(s)?"
 
 #: src/features/composer-picked.tsx:92
 msgid "Remove image"
@@ -4782,13 +4819,12 @@ msgid "Remove worktree?"
 msgstr "Remove worktree?"
 
 #: src/features/session-info-actions.tsx:137
-#: src/features/session-tag-filter.tsx:312
 msgid "Rename"
 msgstr "Rename"
 
 #: src/features/session-tag-filter.tsx:303
-msgid "Rename {tag}"
-msgstr "Rename {tag}"
+#~ msgid "Rename {tag}"
+#~ msgstr "Rename {tag}"
 
 #: src/features/session-info-actions.tsx:138
 msgid "Rename via /rename in the agent pane"
@@ -6092,7 +6128,7 @@ msgstr "System disk"
 msgid "System disk is low: {gib} GiB free"
 msgstr "System disk is low: {gib} GiB free"
 
-#: src/features/session-tag-filter.tsx:155
+#: src/features/session-tag-filter.tsx:167
 msgid "System markers"
 msgstr "System markers"
 
@@ -6824,12 +6860,12 @@ msgid "Untracked"
 msgstr "Untracked"
 
 #: src/features/session-tag-filter.tsx:86
-#: src/features/session-tags-editor.tsx:352
+#: src/features/session-tags-editor.tsx:349
 msgid "Update failed"
 msgstr "Update failed"
 
 #: src/features/session-tag-filter.tsx:85
-#: src/features/session-tags-editor.tsx:352
+#: src/features/session-tags-editor.tsx:349
 msgid "Update pending"
 msgstr "Update pending"
 

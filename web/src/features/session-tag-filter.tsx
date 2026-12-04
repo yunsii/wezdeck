@@ -11,7 +11,6 @@ import { useEffect, useState } from 'react'
 import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
 import { Sheet } from '#/components/ui/sheet'
-import { cn } from '#/lib/utils'
 import type { SessionCard } from './session-card'
 import {
   TagColorPicker,
@@ -70,7 +69,8 @@ export function SessionTagPanel({
 }) {
   const { t } = useLingui()
   const [open, setOpen] = useState(false)
-  const [managing, setManaging] = useState<string | null>(null)
+  // the tag whose 编辑标签 page is open (a step inside the sheet)
+  const [editing, setEditing] = useState<string | null>(null)
   const counts = new Map<string, number>()
   const system = new Map<SystemTag, number>()
   for (const row of rows) {
@@ -112,72 +112,85 @@ export function SessionTagPanel({
         open={open}
         onOpenChange={(next) => {
           setOpen(next)
-          if (!next) setManaging(null)
+          if (!next) setEditing(null)
         }}
-        title={t`Tags`}
+        title={editing ? t`Edit tag` : t`Tags`}
+        onBack={editing ? () => setEditing(null) : undefined}
+        actions={
+          editing ? (
+            <Button type="submit" form={editFormId} variant="solid" size="sm">
+              {t({ message: 'Done', context: 'action' })}
+            </Button>
+          ) : undefined
+        }
+        write={Boolean(editing)}
       >
-        <div className="grid gap-3 px-3 pb-4" data-testid="session-tag-panel">
-          <PanelRow
-            selected={!selected}
-            onClick={() => choose('')}
-            label={t`All sessions`}
+        {editing ? (
+          <TagEditPage
+            key={editing}
+            tag={editing}
+            count={counts.get(editing) ?? 0}
+            known={options.map(([tag]) => tag)}
+            onDone={(to) => {
+              setEditing(null)
+              if (selected === editing) onSelect(to)
+            }}
           />
-          {options.length ? (
-            <section className="grid gap-0.5">
-              <h3 className="px-3 text-meta text-brand-label">{t`My tags`}</h3>
-              {options.map(([tag, count]) => (
-                <ManagedTag
-                  key={tag}
-                  tag={tag}
-                  count={count}
-                  selected={selected === tag}
-                  open={managing === tag}
-                  onToggle={() => setManaging(managing === tag ? null : tag)}
-                  onChoose={() => choose(tag)}
-                  onRenamed={(to) => {
-                    setManaging(null)
-                    if (selected === tag) onSelect(to)
-                  }}
-                  onDeleted={() => {
-                    setManaging(null)
-                    if (selected === tag) onSelect('')
-                  }}
-                />
-              ))}
-            </section>
-          ) : (
-            <p className="px-3 text-meta text-brand-label">
-              {t`No tags yet: add them from a session's menu.`}
-            </p>
-          )}
-          {system.size ? (
-            <section className="grid gap-0.5">
-              <h3 className="px-3 text-meta text-brand-label">{t`System markers`}</h3>
-              {[...system].map(([tag, count]) => (
-                // the ⋯ column stays empty: counts line up with 我的标签
-                <div key={tag} className="flex items-center gap-1">
-                  <PanelRow
-                    selected={selected === tag}
-                    onClick={() => choose(tag)}
-                    label={
-                      <span
-                        data-system-tag={tag}
-                        data-color={
-                          tag === 'system:upgrade-failed' ? 'red' : undefined
-                        }
-                        className="session-tag"
-                      >
-                        {systemNames[tag]}
-                      </span>
-                    }
+        ) : (
+          <div className="grid gap-3 px-3 pb-4" data-testid="session-tag-panel">
+            <PanelRow
+              selected={!selected}
+              onClick={() => choose('')}
+              label={t`All sessions`}
+            />
+            {options.length ? (
+              <section className="grid gap-0.5">
+                <h3 className="px-3 text-meta text-brand-label">{t`My tags`}</h3>
+                {options.map(([tag, count]) => (
+                  <TagRow
+                    key={tag}
+                    tag={tag}
                     count={count}
+                    selected={selected === tag}
+                    onChoose={() => choose(tag)}
+                    onEdit={() => setEditing(tag)}
                   />
-                  <span aria-hidden className="size-11 shrink-0" />
-                </div>
-              ))}
-            </section>
-          ) : null}
-        </div>
+                ))}
+              </section>
+            ) : (
+              <p className="px-3 text-meta text-brand-label">
+                {t`No tags yet: add them from a session's menu.`}
+              </p>
+            )}
+            {system.size ? (
+              <section className="grid gap-0.5">
+                <h3 className="px-3 text-meta text-brand-label">{t`System markers`}</h3>
+                {[...system].map(([tag, count]) => (
+                  // the ⋯ column stays empty: counts line up with 我的标签
+                  <div key={tag} className="flex items-center gap-1">
+                    <PanelRow
+                      selected={selected === tag}
+                      onClick={() => choose(tag)}
+                      label={
+                        <span
+                          data-system-tag={tag}
+                          data-color={
+                            tag === 'system:upgrade-failed' ? 'red' : undefined
+                          }
+                          className="session-tag"
+                        >
+                          {systemNames[tag]}
+                        </span>
+                      }
+                      count={count}
+                    />
+                    <span aria-hidden className="size-11 shrink-0" />
+                  </div>
+                ))}
+              </section>
+            ) : null}
+          </div>
+        )}
       </Sheet>
     </>
   )
@@ -218,114 +231,156 @@ function PanelRow({
   )
 }
 
-/** a user tag: filter row + ⋯ opening its colour, rename and delete */
-function ManagedTag({
+const editFormId = 'session-tag-edit'
+
+/** a user tag: the row filters; ⋯ (or a right-click / long-press on the
+ * row) opens its 编辑标签 page */
+function TagRow({
   tag,
   count,
   selected,
-  open,
-  onToggle,
   onChoose,
-  onRenamed,
-  onDeleted,
+  onEdit,
 }: {
   tag: string
   count: number
   selected: boolean
-  open: boolean
-  onToggle: () => void
   onChoose: () => void
-  onRenamed: (to: string) => void
-  onDeleted: () => void
+  onEdit: () => void
+}) {
+  const { t } = useLingui()
+  const colors = useTagColors()
+  return (
+    <div data-managed-tag={tag} className="flex items-center gap-1">
+      <PanelRow
+        selected={selected}
+        onClick={onChoose}
+        onContextMenu={(event) => {
+          event.preventDefault()
+          onEdit()
+        }}
+        label={<UserTag tag={tag} color={colors[tag]} className="py-0.5" />}
+        count={count}
+      />
+      <Button
+        type="button"
+        variant="plain"
+        size="none"
+        aria-label={t`Edit ${tag}`}
+        title={t`Edit ${tag}`}
+        onClick={onEdit}
+        className="flex size-11 shrink-0 items-center justify-center rounded-control text-brand-muted hover:bg-brand-soft"
+      >
+        <MoreHorizontal size={18} aria-hidden />
+      </Button>
+    </div>
+  )
+}
+
+/**
+ * 编辑标签: name and colour are a draft, saved together by 完成 (the
+ * header's action, a submit of this form) — every session with the tag
+ * follows. Delete is the page's last row and asks in place first.
+ */
+function TagEditPage({
+  tag,
+  count,
+  known,
+  onDone,
+}: {
+  tag: string
+  count: number
+  known: ReadonlyArray<string>
+  onDone: (name: string) => void
 }) {
   const { t } = useLingui()
   const colors = useTagColors()
   const setColor = useSetTagColor()
   const manage = useManageTag()
   const [name, setName] = useState(tag)
+  const [color, setDraftColor] = useState(colors[tag] ?? '')
   const [confirming, setConfirming] = useState(false)
-  useEffect(() => {
-    setName(tag)
-    setConfirming(false)
-  }, [tag, open])
-  const rename = () => {
-    const to = name.trim()
-    if (!to || to === tag) return
-    manage.mutate({ tag, action: 'rename', to })
-    onRenamed(to)
+  const next = name.trim()
+  const merges = next !== tag && known.includes(next)
+  const save = async () => {
+    if (!next) return
+    onDone(next)
+    // the colour first, on the old name: a rename carries it along
+    if (color !== (colors[tag] ?? ''))
+      await setColor.mutateAsync({ tag, color }).catch(() => undefined)
+    if (next !== tag) manage.mutate({ tag, action: 'rename', to: next })
   }
   return (
-    <div data-managed-tag={tag} className="grid">
-      <div className="flex items-center gap-1">
-        <PanelRow
-          selected={selected}
-          onClick={onChoose}
-          onContextMenu={(event) => {
-            event.preventDefault()
-            onToggle()
-          }}
-          label={<UserTag tag={tag} color={colors[tag]} className="py-0.5" />}
-          count={count}
+    <form
+      id={editFormId}
+      data-testid="session-tag-edit"
+      className="grid gap-4 px-4 pb-4"
+      onSubmit={(event) => {
+        event.preventDefault()
+        void save()
+      }}
+    >
+      <label className="grid gap-1.5">
+        <span className="text-meta text-brand-label">{t`Name`}</span>
+        <Input
+          value={name}
+          maxLength={24}
+          enterKeyHint="done"
+          aria-label={t`Name`}
+          onChange={(event) => setName(event.target.value)}
         />
-        <Button
-          type="button"
-          variant="plain"
-          size="none"
-          aria-expanded={open}
-          aria-label={t`Manage ${tag}`}
-          title={t`Manage ${tag}`}
-          onClick={onToggle}
-          className={cn(
-            'flex size-11 shrink-0 items-center justify-center rounded-control text-brand-muted hover:bg-brand-soft',
-            open && 'bg-brand-soft text-brand-text',
-          )}
-        >
-          <MoreHorizontal size={18} aria-hidden />
-        </Button>
-      </div>
-      {open ? (
-        <div className="grid gap-3 rounded-card bg-brand-surface p-3">
-          <TagColorPicker
-            tag={tag}
-            color={colors[tag]}
-            onPick={(color) => setColor.mutate({ tag, color })}
-          />
-          <form
-            className="flex items-center gap-2"
-            onSubmit={(event) => {
-              event.preventDefault()
-              rename()
-            }}
-          >
-            <Input
-              value={name}
-              maxLength={24}
-              aria-label={t`Rename ${tag}`}
-              onChange={(event) => setName(event.target.value)}
-              className="h-9 min-w-0 flex-1"
-            />
-            <Button
-              type="submit"
-              variant="outline"
-              disabled={!name.trim() || name.trim() === tag}
-            >
-              {t`Rename`}
-            </Button>
-          </form>
+        {merges ? (
+          <span className="text-meta text-brand-label">
+            {t`Merges into the existing tag ${next}`}
+          </span>
+        ) : null}
+      </label>
+      <section className="grid gap-1.5">
+        <h3 className="text-meta text-brand-label">{t`Colour`}</h3>
+        <TagColorPicker tag={tag} color={color} onPick={setDraftColor} />
+      </section>
+      <p className="flex flex-wrap items-center gap-2 text-meta text-brand-label">
+        <UserTag tag={next || tag} color={color} className="py-0.5" />
+        {t`On ${count} session(s)`}
+      </p>
+      <div className="border-t border-brand-edge pt-3">
+        {confirming ? (
+          <div className="grid gap-2" role="alert">
+            <p className="text-body text-brand-text">
+              {t`Remove ${tag} from ${count} session(s)?`}
+            </p>
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="plain"
+                onClick={() => setConfirming(false)}
+              >
+                {t`Cancel`}
+              </Button>
+              <Button
+                type="button"
+                variant="solid"
+                className="bg-brand-error text-white hover:bg-brand-error"
+                onClick={() => {
+                  manage.mutate({ tag, action: 'delete' })
+                  onDone('')
+                }}
+              >
+                {t`Delete`}
+              </Button>
+            </div>
+          </div>
+        ) : (
           <Button
             type="button"
             variant="plain"
-            onClick={() => {
-              if (!confirming) return setConfirming(true)
-              manage.mutate({ tag, action: 'delete' })
-              onDeleted()
-            }}
-            className="justify-self-start text-brand-error"
+            onClick={() => setConfirming(true)}
+            className="w-full justify-center text-brand-error"
           >
-            {confirming ? t`Remove from ${count} session(s)?` : t`Delete tag`}
+            {t`Delete tag`}
           </Button>
-        </div>
-      ) : null}
-    </div>
+        )}
+      </div>
+    </form>
   )
 }

@@ -342,12 +342,9 @@ function UpgradeTag({ upgrade }: { upgrade: AgentUpgrade }) {
             ? t`The agent started without output-rate telemetry; the session restarts with it once idle`
             : t`A newer agent is installed (${versions}); the session restarts on it once idle`
       }
-      className={cn(
-        'shrink-0 rounded px-1.5 py-px text-meta leading-4',
-        upgrade.failed
-          ? 'bg-brand-soft text-brand-danger'
-          : 'bg-brand-soft text-brand-label',
-      )}
+      // the same pill as the tag panel's 系统 markers (session-tag-filter.tsx)
+      data-color={upgrade.failed ? 'red' : undefined}
+      className="session-tag shrink-0 py-px text-meta leading-4"
     >
       {upgrade.failed ? t`Update failed` : t`Update pending`}
     </span>

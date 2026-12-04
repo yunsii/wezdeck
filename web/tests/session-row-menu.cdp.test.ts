@@ -144,25 +144,27 @@ async function checkTagPanel(
   tags: Map<string, string[]>,
   colors: Map<string, string>,
 ) {
-  // for every session
   const panel = page.getByTestId('session-tag-panel')
+  const edit = page.getByTestId('session-tag-edit')
   const openPanel = async () => {
     await page.getByTestId('session-tag-filter').click()
     await panel.waitFor()
   }
   await openPanel()
-  await panel.getByRole('button', { name: '管理「复查」' }).click()
-  await panel.getByRole('radio', { name: '紫' }).click()
-  await expect.poll(() => colors.get('复查')).toBe('violet')
-  await panel.getByRole('radio', { name: '紫' }).press('ArrowRight')
-  await expect.poll(() => colors.get('复查')).toBe('teal')
-  await expect
-    .poll(() =>
-      first.locator('[data-user-tag="复查"]').getAttribute('data-color'),
-    )
-    .toBe('teal')
-  await panel.getByRole('textbox', { name: '重命名「复查」' }).fill('复核')
-  await panel.getByRole('button', { name: '重命名', exact: true }).click()
+  // ⋯ opens 编辑标签; back leaves without writing
+  await panel.getByRole('button', { name: '编辑「待跟进」' }).click()
+  await edit.getByRole('radio', { name: '红' }).click()
+  await page.getByRole('button', { name: '返回' }).click()
+  await panel.waitFor()
+  expect(colors.get('待跟进')).toBeUndefined()
+  // name and colour are a draft until 完成, which saves both
+  await panel.getByRole('button', { name: '编辑「复查」' }).click()
+  await edit.getByRole('radio', { name: '紫' }).click()
+  await edit.getByRole('radio', { name: '紫' }).press('ArrowRight')
+  await edit.getByRole('textbox', { name: '名称' }).fill('复核')
+  expect(colors.get('复查')).toBeUndefined()
+  await page.getByRole('button', { name: '完成' }).click()
+  await panel.waitFor()
   await expect.poll(() => tags.get('second')).toEqual(['复核'])
   expect(tags.get('first')).toEqual(['待跟进', '复核'])
   expect(colors.get('复核')).toBe('teal')
@@ -183,16 +185,17 @@ async function checkTagPanel(
     .poll(() =>
       page
         .locator('[data-session]')
-        .evaluateAll((rows) =>
-          rows.map((row) => (row as HTMLElement).dataset.session),
+        .evaluateAll((items) =>
+          items.map((row) => (row as HTMLElement).dataset.session),
         ),
     )
     .toEqual(['other'])
-  // delete asks once, then removes the tag from every session
+  // delete is the page's last row and asks in place
   await openPanel()
-  await panel.getByRole('button', { name: '管理「复核」' }).click()
-  await panel.getByRole('button', { name: '删除标签' }).click()
-  await panel.getByRole('button', { name: '从 2 个会话移除？' }).click()
+  await panel.getByRole('button', { name: '编辑「复核」' }).click()
+  await edit.getByRole('button', { name: '删除标签' }).click()
+  await edit.getByText('从 2 个会话移除「复核」？').waitFor()
+  await edit.getByRole('button', { name: '删除', exact: true }).click()
   await expect.poll(() => tags.get('first')).toEqual(['待跟进'])
   expect(tags.get('second')).toEqual([])
   await panel.getByRole('button', { name: '全部会话' }).click()

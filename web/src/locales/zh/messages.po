@@ -600,7 +600,7 @@ msgstr "全部仓库"
 msgid "All sent messages have been confirmed."
 msgstr "所有已发送消息均已确认入录。"
 
-#: src/features/session-tag-filter.tsx:123
+#: src/features/session-tag-filter.tsx:144
 msgid "All sessions"
 msgstr "全部会话"
 
@@ -1112,6 +1112,7 @@ msgstr "取消"
 #: src/features/session-handoff.tsx:303
 #: src/features/session-purpose.tsx:115
 #: src/features/session-restart.tsx:68
+#: src/features/session-tag-filter.tsx:358
 #: src/features/session-tags-editor.tsx:211
 #: src/features/session-worktree-lifecycle.tsx:87
 #: src/features/ticket-info.tsx:223
@@ -1379,6 +1380,10 @@ msgstr "折叠会话列表"
 #: src/features/wsl-process-load.tsx:60
 msgid "Collector"
 msgstr "采集耗时"
+
+#: src/features/session-tag-filter.tsx:339
+msgid "Colour"
+msgstr "颜色"
 
 #: src/features/session-tags-editor.tsx:203
 #~ msgid "Colour of {coloring} · every session with this tag"
@@ -1983,6 +1988,10 @@ msgstr "默认模式：未开启 Auto 模式"
 msgid "Degraded"
 msgstr "受限"
 
+#: src/features/session-tag-filter.tsx:369
+msgid "Delete"
+msgstr "删除"
+
 #: src/features/session-delete.tsx:172
 #~ msgid "Delete “{title}” and its worktree anyway? Uncommitted changes and local files will be lost. Commits remain on the local branch; the conversation history is kept."
 #~ msgstr "仍要删除「{title}」及其工作树吗？未提交的改动和本地文件将丢失。提交仍在本地分支，会话记录会保留。"
@@ -2006,7 +2015,7 @@ msgstr "受限"
 #~ msgid "Delete session"
 #~ msgstr "删除会话"
 
-#: src/features/session-tag-filter.tsx:325
+#: src/features/session-tag-filter.tsx:380
 msgid "Delete tag"
 msgstr "删除标签"
 
@@ -2190,6 +2199,11 @@ msgstr "完成"
 msgid "Done"
 msgstr "已完成"
 
+#: src/features/session-tag-filter.tsx:122
+msgctxt "action"
+msgid "Done"
+msgstr "完成"
+
 #: src/features/chat-turn.tsx:216
 msgid "done {when}"
 msgstr "{when} 完成"
@@ -2223,6 +2237,11 @@ msgstr "更早的讨论在这里省略了，工单文件里有完整记录。"
 msgid "Edit"
 msgstr "回填编辑"
 
+#: src/features/session-tag-filter.tsx:269
+#: src/features/session-tag-filter.tsx:270
+msgid "Edit {tag}"
+msgstr "编辑「{tag}」"
+
 #: src/features/session-new-job.tsx:165
 msgid "Edit and resend"
 msgstr "修改重发"
@@ -2232,6 +2251,10 @@ msgstr "修改重发"
 #: src/features/session-row-menu.tsx:168
 msgid "Edit group name"
 msgstr "修改组名"
+
+#: src/features/session-tag-filter.tsx:117
+msgid "Edit tag"
+msgstr "编辑标签"
 
 #: src/features/me-agent-detail.tsx:83
 msgid "Effort"
@@ -3246,8 +3269,8 @@ msgstr "主工作树"
 
 #: src/features/session-tag-filter.tsx:275
 #: src/features/session-tag-filter.tsx:276
-msgid "Manage {tag}"
-msgstr "管理「{tag}」"
+#~ msgid "Manage {tag}"
+#~ msgstr "管理「{tag}」"
 
 #: src/features/session-skills.tsx:82
 msgid "manage MCP servers"
@@ -3355,6 +3378,10 @@ msgstr "引用本仓未结工单"
 msgid "Merge"
 msgstr "合并分支"
 
+#: src/features/session-tag-filter.tsx:334
+msgid "Merges into the existing tag {next}"
+msgstr "会并入已有标签「{next}」"
+
 #: src/features/session-composer.tsx:255
 msgid "Message"
 msgstr "发消息"
@@ -3457,11 +3484,13 @@ msgstr "多选：点选项打勾。"
 #~ msgid "Multiple choice: tap to toggle options, then press Enter."
 #~ msgstr "多选题：点击切换选项，然后按 Enter。"
 
-#: src/features/session-tag-filter.tsx:127
+#: src/features/session-tag-filter.tsx:148
 msgid "My tags"
 msgstr "我的标签"
 
 #: src/features/collab-metrics.tsx:252
+#: src/features/session-tag-filter.tsx:324
+#: src/features/session-tag-filter.tsx:329
 msgid "Name"
 msgstr "名称"
 
@@ -3819,7 +3848,7 @@ msgstr "没有带此标签的会话。"
 msgid "No submitted input activity in this period."
 msgstr "本时段暂无已发送的输入活动。"
 
-#: src/features/session-tag-filter.tsx:150
+#: src/features/session-tag-filter.tsx:162
 msgid "No tags yet: add them from a session's menu."
 msgstr "还没有标签：在会话的菜单里添加。"
 
@@ -4047,6 +4076,10 @@ msgstr "离线中，稍后再试"
 #: src/features/me-notifications.tsx:44
 msgid "On"
 msgstr "开启"
+
+#: src/features/session-tag-filter.tsx:344
+msgid "On {count} session(s)"
+msgstr "用于 {count} 个会话"
 
 #: src/features/me-notifications.tsx:248
 msgid "On iOS 16.4+, tap Share → “Add to Home Screen”, then open WezDeck from the Home Screen to enable push notifications."
@@ -4752,13 +4785,17 @@ msgstr "移除"
 msgid "Remove {tag}"
 msgstr "移除 {tag}"
 
+#: src/features/session-tag-filter.tsx:350
+msgid "Remove {tag} from {count} session(s)?"
+msgstr "从 {count} 个会话移除「{tag}」？"
+
 #: src/features/repo-links.tsx:424
 msgid "Remove checkouts you no longer use (Session info › Worktrees) to free slots. The limit is set by WEZDECK_REPO_WORKTREE_LIMIT on the host."
 msgstr "在「会话信息 › 工作树」里移除不再使用的检出即可释放名额。上限由宿主的 WEZDECK_REPO_WORKTREE_LIMIT 设置。"
 
 #: src/features/session-tag-filter.tsx:325
-msgid "Remove from {count} session(s)?"
-msgstr "从 {count} 个会话移除？"
+#~ msgid "Remove from {count} session(s)?"
+#~ msgstr "从 {count} 个会话移除？"
 
 #: src/features/composer-picked.tsx:92
 msgid "Remove image"
@@ -4779,13 +4816,12 @@ msgid "Remove worktree?"
 msgstr "移除工作树？"
 
 #: src/features/session-info-actions.tsx:137
-#: src/features/session-tag-filter.tsx:312
 msgid "Rename"
 msgstr "重命名"
 
 #: src/features/session-tag-filter.tsx:303
-msgid "Rename {tag}"
-msgstr "重命名「{tag}」"
+#~ msgid "Rename {tag}"
+#~ msgstr "重命名「{tag}」"
 
 #: src/features/session-info-actions.tsx:138
 msgid "Rename via /rename in the agent pane"
@@ -6089,7 +6125,7 @@ msgstr "系统盘"
 msgid "System disk is low: {gib} GiB free"
 msgstr "系统盘空间不足：剩余 {gib} GiB"
 
-#: src/features/session-tag-filter.tsx:155
+#: src/features/session-tag-filter.tsx:167
 msgid "System markers"
 msgstr "系统"
 
@@ -6821,12 +6857,12 @@ msgid "Untracked"
 msgstr "未跟踪"
 
 #: src/features/session-tag-filter.tsx:86
-#: src/features/session-tags-editor.tsx:352
+#: src/features/session-tags-editor.tsx:349
 msgid "Update failed"
 msgstr "升级失败"
 
 #: src/features/session-tag-filter.tsx:85
-#: src/features/session-tags-editor.tsx:352
+#: src/features/session-tags-editor.tsx:349
 msgid "Update pending"
 msgstr "可升级"
 
