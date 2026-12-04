@@ -5,6 +5,7 @@
 import { chromium } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 import { expect, it } from 'vitest'
+import { checkTagPanel } from './session-tag-panel-check'
 import { hydrated } from './hydrated'
 
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
@@ -134,72 +135,6 @@ async function checkTagRowStability(
   await row.getByText('待跟进').waitFor()
   expect(await geometry()).toEqual(baseline)
   await page.setViewportSize({ width: 412, height: 850 })
-}
-
-// The title bar's tag panel: ⋯ opens a tag's colour, rename and delete
-// for every session; rows and the 系统 markers filter.
-async function checkTagPanel(
-  page: Page,
-  first: Locator,
-  tags: Map<string, string[]>,
-  colors: Map<string, string>,
-) {
-  const panel = page.getByTestId('session-tag-panel')
-  const edit = page.getByTestId('session-tag-edit')
-  const openPanel = async () => {
-    await page.getByTestId('session-tag-filter').click()
-    await panel.waitFor()
-  }
-  await openPanel()
-  // ⋯ opens 编辑标签; back leaves without writing
-  await panel.getByRole('button', { name: '编辑「待跟进」' }).click()
-  await edit.getByRole('radio', { name: '红' }).click()
-  await page.getByRole('button', { name: '返回' }).click()
-  await panel.waitFor()
-  expect(colors.get('待跟进')).toBeUndefined()
-  // name and colour are a draft until 完成, which saves both
-  await panel.getByRole('button', { name: '编辑「复查」' }).click()
-  await edit.getByRole('radio', { name: '紫' }).click()
-  await edit.getByRole('radio', { name: '紫' }).press('ArrowRight')
-  await edit.getByRole('textbox', { name: '名称' }).fill('复核')
-  expect(colors.get('复查')).toBeUndefined()
-  await page.getByRole('button', { name: '完成' }).click()
-  await panel.waitFor()
-  await expect.poll(() => tags.get('second')).toEqual(['复核'])
-  expect(tags.get('first')).toEqual(['待跟进', '复核'])
-  expect(colors.get('复核')).toBe('teal')
-  await expect
-    .poll(() =>
-      first.locator('[data-user-tag="复核"]').getAttribute('data-color'),
-    )
-    .toBe('teal')
-  // a row filters by its tag
-  await panel.locator('[data-managed-tag="待跟进"] [aria-pressed]').click()
-  await expect.poll(() => page.locator('[data-session]').count()).toBe(1)
-  // 系统: the host's 可升级 marker filters too
-  await openPanel()
-  await panel
-    .locator('[aria-pressed]:has([data-system-tag="system:upgrade"])')
-    .click()
-  await expect
-    .poll(() =>
-      page
-        .locator('[data-session]')
-        .evaluateAll((items) =>
-          items.map((row) => (row as HTMLElement).dataset.session),
-        ),
-    )
-    .toEqual(['other'])
-  // delete is the page's last row and asks in place
-  await openPanel()
-  await panel.getByRole('button', { name: '编辑「复核」' }).click()
-  await edit.getByRole('button', { name: '删除标签' }).click()
-  await edit.getByText('从 2 个会话移除「复核」？').waitFor()
-  await edit.getByRole('button', { name: '删除', exact: true }).click()
-  await expect.poll(() => tags.get('first')).toEqual(['待跟进'])
-  expect(tags.get('second')).toEqual([])
-  await panel.getByRole('button', { name: '全部会话' }).click()
-  await expect.poll(() => page.locator('[data-session]').count()).toBe(3)
 }
 
 async function checkArchivedRowMenus(page: Page, first: Locator) {

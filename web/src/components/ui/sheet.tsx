@@ -1,10 +1,11 @@
 import { Drawer } from '@base-ui/react/drawer'
 import { useLingui } from '@lingui/react/macro'
 import { ArrowLeft, X } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 
 import { Button } from './button'
 import { useBackLayer } from '#/lib/back-layer'
+import { trace } from '#/lib/client-trace'
 import { cn } from '#/lib/utils'
 import { SectionStrip } from '#/components/deck/section-strip'
 
@@ -25,6 +26,7 @@ export function Sheet({
   subtitle,
   actions,
   onBack,
+  step,
   fullscreen = false,
   testId,
   write = false,
@@ -38,6 +40,13 @@ export function Sheet({
   actions?: React.ReactNode
   /** return from a nested view without dismissing the sheet */
   onBack?: () => void
+  /**
+   * The view shown when the sheet has steps (a list, then one item's
+   * editor): a new key slides the body in from its direction — deeper
+   * from the right, back from the left (useStepSlide) — the same 150 ms
+   * glide the file viewer's nested hops use. Every stepped sheet passes it.
+   */
+  step?: { key: string; depth: number }
   /** edge-to-edge full-viewport sheet for long-form documents and code */
   fullscreen?: boolean
   testId?: string
@@ -57,6 +66,7 @@ export function Sheet({
   // the push (2026-12-03). Once opened it stays, so closing still animates
   // (the reason sheets are kept mounted); opening animates by @starting-style.
   const opened = useOpenedOnce(open)
+  const slide = useStepSlide(step, body)
   if (!opened) return null
   return (
     <Drawer.Root
@@ -176,18 +186,85 @@ export function Sheet({
               ref={body}
               className={cn(
                 'min-h-0 flex-1 overflow-y-auto overscroll-contain',
+                // the 8 px step slide must not flash a horizontal scrollbar
+                step && 'overflow-x-hidden',
                 fullscreen
                   ? '[scrollbar-gutter:stable] pb-[max(env(safe-area-inset-bottom),1.5rem)]'
                   : 'pb-[max(env(safe-area-inset-bottom),1rem)] md:mb-3',
               )}
             >
-              {children}
+              {step ? (
+                // keyed: a new step remounts, so its slide plays once
+                <div
+                  key={step.key}
+                  data-sheet-step={step.key}
+                  className={slide}
+                >
+                  {children}
+                </div>
+              ) : (
+                children
+              )}
             </div>
           </Drawer.Popup>
         </Drawer.Viewport>
       </Drawer.Portal>
     </Drawer.Root>
   )
+}
+
+/**
+ * The slide for a step change: forward when the new step is deeper, back
+ * when shallower, a plain fade-in for a sibling; none on the first view.
+ * The body scrolls to the top with each step and the sheet's height glides
+ * from the old step's to the new one's (240 ms, --motion-medium /
+ * --ease-enter). Traced `sheet` `action=step` (`from`, `to` px).
+ */
+function useStepSlide(
+  step: { key: string; depth: number } | undefined,
+  body: React.RefObject<HTMLDivElement | null>,
+) {
+  const last = useRef(step)
+  const slide = useRef('')
+  const from = useRef(0)
+  const previous = last.current
+  if (step && previous && step.key !== previous.key) {
+    // the old step is still in the DOM while this render runs: its height
+    // is where the sheet's height glides from (read once per step change)
+    from.current = body.current?.parentElement?.offsetHeight ?? 0
+    slide.current =
+      step.depth > previous.depth
+        ? 'content-slide-forward'
+        : step.depth < previous.depth
+          ? 'content-slide-back'
+          : 'content-enter'
+  }
+  last.current = step
+  const key = step?.key
+  useLayoutEffect(() => {
+    if (!key || !slide.current) return
+    body.current?.scrollTo({ top: 0 })
+    // the sheet's height glides to the new step's instead of jumping (a
+    // bottom sheet's top edge would snap); none under reduced motion
+    const popup = body.current?.parentElement
+    const to = popup?.offsetHeight ?? 0
+    const height = from.current
+    if (
+      popup &&
+      height &&
+      Math.abs(to - height) > 1 &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      popup.animate(
+        [
+          { height: `${height}px`, overflow: 'hidden' },
+          { height: `${to}px`, overflow: 'hidden' },
+        ],
+        { duration: 240, easing: 'cubic-bezier(0.05, 0.7, 0.1, 1)' },
+      )
+    trace('sheet', { action: 'step', slide: slide.current, from: height, to })
+  }, [key, body])
+  return slide.current
 }
 
 /** true from the first time `open` is, for good: mount an overlay's body on

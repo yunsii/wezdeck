@@ -600,7 +600,7 @@ msgstr "全部仓库"
 msgid "All sent messages have been confirmed."
 msgstr "所有已发送消息均已确认入录。"
 
-#: src/features/session-tag-filter.tsx:144
+#: src/features/session-tag-filter.tsx:149
 msgid "All sessions"
 msgstr "全部会话"
 
@@ -931,7 +931,7 @@ msgstr "剩余"
 msgid "Available on this computer only"
 msgstr "仅可在本机打开终端"
 
-#: src/components/ui/sheet.tsx:139
+#: src/components/ui/sheet.tsx:149
 #: src/features/console-collab.tsx:320
 #: src/features/console-host.tsx:94
 #: src/features/console-me.tsx:415
@@ -1112,7 +1112,7 @@ msgstr "取消"
 #: src/features/session-handoff.tsx:303
 #: src/features/session-purpose.tsx:115
 #: src/features/session-restart.tsx:68
-#: src/features/session-tag-filter.tsx:358
+#: src/features/session-tag-filter.tsx:363
 #: src/features/session-tags-editor.tsx:211
 #: src/features/session-worktree-lifecycle.tsx:87
 #: src/features/ticket-info.tsx:223
@@ -1294,7 +1294,7 @@ msgstr "CLI 默认模型"
 msgid "CLI selects automatically"
 msgstr "由 CLI 自动选择"
 
-#: src/components/ui/sheet.tsx:164
+#: src/components/ui/sheet.tsx:174
 #: src/features/image-viewer.tsx:151
 #: src/features/ticket-pipeline.tsx:93
 msgid "Close"
@@ -1381,7 +1381,7 @@ msgstr "折叠会话列表"
 msgid "Collector"
 msgstr "采集耗时"
 
-#: src/features/session-tag-filter.tsx:339
+#: src/features/session-tag-filter.tsx:344
 msgid "Colour"
 msgstr "颜色"
 
@@ -1988,7 +1988,7 @@ msgstr "默认模式：未开启 Auto 模式"
 msgid "Degraded"
 msgstr "受限"
 
-#: src/features/session-tag-filter.tsx:369
+#: src/features/session-tag-filter.tsx:374
 msgid "Delete"
 msgstr "删除"
 
@@ -2015,7 +2015,7 @@ msgstr "删除"
 #~ msgid "Delete session"
 #~ msgstr "删除会话"
 
-#: src/features/session-tag-filter.tsx:380
+#: src/features/session-tag-filter.tsx:385
 msgid "Delete tag"
 msgstr "删除标签"
 
@@ -2199,7 +2199,7 @@ msgstr "完成"
 msgid "Done"
 msgstr "已完成"
 
-#: src/features/session-tag-filter.tsx:122
+#: src/features/session-tag-filter.tsx:127
 msgctxt "action"
 msgid "Done"
 msgstr "完成"
@@ -2237,8 +2237,8 @@ msgstr "更早的讨论在这里省略了，工单文件里有完整记录。"
 msgid "Edit"
 msgstr "回填编辑"
 
-#: src/features/session-tag-filter.tsx:269
-#: src/features/session-tag-filter.tsx:270
+#: src/features/session-tag-filter.tsx:274
+#: src/features/session-tag-filter.tsx:275
 msgid "Edit {tag}"
 msgstr "编辑「{tag}」"
 
@@ -3378,7 +3378,7 @@ msgstr "引用本仓未结工单"
 msgid "Merge"
 msgstr "合并分支"
 
-#: src/features/session-tag-filter.tsx:334
+#: src/features/session-tag-filter.tsx:339
 msgid "Merges into the existing tag {next}"
 msgstr "会并入已有标签「{next}」"
 
@@ -3484,13 +3484,13 @@ msgstr "多选：点选项打勾。"
 #~ msgid "Multiple choice: tap to toggle options, then press Enter."
 #~ msgstr "多选题：点击切换选项，然后按 Enter。"
 
-#: src/features/session-tag-filter.tsx:148
+#: src/features/session-tag-filter.tsx:153
 msgid "My tags"
 msgstr "我的标签"
 
 #: src/features/collab-metrics.tsx:252
-#: src/features/session-tag-filter.tsx:324
 #: src/features/session-tag-filter.tsx:329
+#: src/features/session-tag-filter.tsx:334
 msgid "Name"
 msgstr "名称"
 
@@ -3848,7 +3848,7 @@ msgstr "没有带此标签的会话。"
 msgid "No submitted input activity in this period."
 msgstr "本时段暂无已发送的输入活动。"
 
-#: src/features/session-tag-filter.tsx:162
+#: src/features/session-tag-filter.tsx:167
 msgid "No tags yet: add them from a session's menu."
 msgstr "还没有标签：在会话的菜单里添加。"
 
@@ -4077,7 +4077,7 @@ msgstr "离线中，稍后再试"
 msgid "On"
 msgstr "开启"
 
-#: src/features/session-tag-filter.tsx:344
+#: src/features/session-tag-filter.tsx:349
 msgid "On {count} session(s)"
 msgstr "用于 {count} 个会话"
 
@@ -4785,7 +4785,7 @@ msgstr "移除"
 msgid "Remove {tag}"
 msgstr "移除 {tag}"
 
-#: src/features/session-tag-filter.tsx:350
+#: src/features/session-tag-filter.tsx:355
 msgid "Remove {tag} from {count} session(s)?"
 msgstr "从 {count} 个会话移除「{tag}」？"
 
@@ -6125,7 +6125,7 @@ msgstr "系统盘"
 msgid "System disk is low: {gib} GiB free"
 msgstr "系统盘空间不足：剩余 {gib} GiB"
 
-#: src/features/session-tag-filter.tsx:167
+#: src/features/session-tag-filter.tsx:172
 msgid "System markers"
 msgstr "系统"
 

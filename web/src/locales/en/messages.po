@@ -600,7 +600,7 @@ msgstr "All repos"
 msgid "All sent messages have been confirmed."
 msgstr "All sent messages have been confirmed."
 
-#: src/features/session-tag-filter.tsx:144
+#: src/features/session-tag-filter.tsx:149
 msgid "All sessions"
 msgstr "All sessions"
 
@@ -934,7 +934,7 @@ msgstr "Available"
 msgid "Available on this computer only"
 msgstr "Available on this computer only"
 
-#: src/components/ui/sheet.tsx:139
+#: src/components/ui/sheet.tsx:149
 #: src/features/console-collab.tsx:320
 #: src/features/console-host.tsx:94
 #: src/features/console-me.tsx:415
@@ -1115,7 +1115,7 @@ msgstr "cancel"
 #: src/features/session-handoff.tsx:303
 #: src/features/session-purpose.tsx:115
 #: src/features/session-restart.tsx:68
-#: src/features/session-tag-filter.tsx:358
+#: src/features/session-tag-filter.tsx:363
 #: src/features/session-tags-editor.tsx:211
 #: src/features/session-worktree-lifecycle.tsx:87
 #: src/features/ticket-info.tsx:223
@@ -1297,7 +1297,7 @@ msgstr "CLI default"
 msgid "CLI selects automatically"
 msgstr "CLI selects automatically"
 
-#: src/components/ui/sheet.tsx:164
+#: src/components/ui/sheet.tsx:174
 #: src/features/image-viewer.tsx:151
 #: src/features/ticket-pipeline.tsx:93
 msgid "Close"
@@ -1384,7 +1384,7 @@ msgstr "Collapse sessions"
 msgid "Collector"
 msgstr "Collector"
 
-#: src/features/session-tag-filter.tsx:339
+#: src/features/session-tag-filter.tsx:344
 msgid "Colour"
 msgstr "Colour"
 
@@ -1991,7 +1991,7 @@ msgstr "Default mode: auto mode is off"
 msgid "Degraded"
 msgstr "Degraded"
 
-#: src/features/session-tag-filter.tsx:369
+#: src/features/session-tag-filter.tsx:374
 msgid "Delete"
 msgstr "Delete"
 
@@ -2018,7 +2018,7 @@ msgstr "Delete"
 #~ msgid "Delete session"
 #~ msgstr "Delete session"
 
-#: src/features/session-tag-filter.tsx:380
+#: src/features/session-tag-filter.tsx:385
 msgid "Delete tag"
 msgstr "Delete tag"
 
@@ -2202,7 +2202,7 @@ msgstr "done"
 msgid "Done"
 msgstr "Done"
 
-#: src/features/session-tag-filter.tsx:122
+#: src/features/session-tag-filter.tsx:127
 msgctxt "action"
 msgid "Done"
 msgstr "Done"
@@ -2240,8 +2240,8 @@ msgstr "Earlier messages are left out here; the ticket file has them all."
 msgid "Edit"
 msgstr "Edit"
 
-#: src/features/session-tag-filter.tsx:269
-#: src/features/session-tag-filter.tsx:270
+#: src/features/session-tag-filter.tsx:274
+#: src/features/session-tag-filter.tsx:275
 msgid "Edit {tag}"
 msgstr "Edit {tag}"
 
@@ -3381,7 +3381,7 @@ msgstr "Mention an open repo ticket"
 msgid "Merge"
 msgstr "Merge"
 
-#: src/features/session-tag-filter.tsx:334
+#: src/features/session-tag-filter.tsx:339
 msgid "Merges into the existing tag {next}"
 msgstr "Merges into the existing tag {next}"
 
@@ -3487,13 +3487,13 @@ msgstr "Multiple choice: tap to tick options."
 #~ msgid "Multiple choice: tap to toggle options, then press Enter."
 #~ msgstr "Multiple choice: tap to toggle options, then press Enter."
 
-#: src/features/session-tag-filter.tsx:148
+#: src/features/session-tag-filter.tsx:153
 msgid "My tags"
 msgstr "My tags"
 
 #: src/features/collab-metrics.tsx:252
-#: src/features/session-tag-filter.tsx:324
 #: src/features/session-tag-filter.tsx:329
+#: src/features/session-tag-filter.tsx:334
 msgid "Name"
 msgstr "Name"
 
@@ -3851,7 +3851,7 @@ msgstr "No sessions with this tag."
 msgid "No submitted input activity in this period."
 msgstr "No submitted input activity in this period."
 
-#: src/features/session-tag-filter.tsx:162
+#: src/features/session-tag-filter.tsx:167
 msgid "No tags yet: add them from a session's menu."
 msgstr "No tags yet: add them from a session's menu."
 
@@ -4080,7 +4080,7 @@ msgstr "Offline, try again later"
 msgid "On"
 msgstr "On"
 
-#: src/features/session-tag-filter.tsx:344
+#: src/features/session-tag-filter.tsx:349
 msgid "On {count} session(s)"
 msgstr "On {count} session(s)"
 
@@ -4788,7 +4788,7 @@ msgstr "Remove"
 msgid "Remove {tag}"
 msgstr "Remove {tag}"
 
-#: src/features/session-tag-filter.tsx:350
+#: src/features/session-tag-filter.tsx:355
 msgid "Remove {tag} from {count} session(s)?"
 msgstr "Remove {tag} from {count} session(s)?"
 
@@ -6128,7 +6128,7 @@ msgstr "System disk"
 msgid "System disk is low: {gib} GiB free"
 msgstr "System disk is low: {gib} GiB free"
 
-#: src/features/session-tag-filter.tsx:167
+#: src/features/session-tag-filter.tsx:172
 msgid "System markers"
 msgstr "System markers"
 

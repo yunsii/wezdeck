@@ -116,6 +116,11 @@ export function SessionTagPanel({
         }}
         title={editing ? t`Edit tag` : t`Tags`}
         onBack={editing ? () => setEditing(null) : undefined}
+        step={
+          editing
+            ? { key: `edit:${editing}`, depth: 1 }
+            : { key: 'list', depth: 0 }
+        }
         actions={
           editing ? (
             <Button type="submit" form={editFormId} variant="solid" size="sm">
