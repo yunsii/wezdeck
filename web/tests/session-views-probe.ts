@@ -61,3 +61,32 @@ export const swipeList = (
   page: Page,
   ...drags: Array<[number, number, number?]>
 ) => swipeArea(page, 'session-view-swipe', ...drags)
+
+/** Tap a session row on a phone and return the rows carrying the mark
+ * (`.session-selection`) as the click left the page's handlers — before the
+ * push's View Transition snapshots the list. The mark must already be on the
+ * tapped row there (it used to move only on the way back). */
+export async function tintAtTap(page: Page, id: string) {
+  await page.evaluate(() => {
+    window.addEventListener(
+      'click',
+      () => {
+        ;(window as unknown as { __tint?: Array<string> }).__tint = [
+          ...document.querySelectorAll<HTMLElement>(
+            '[data-testid=session-chats] [data-session]',
+          ),
+        ]
+          .filter((row) => row.querySelector('.session-selection'))
+          .map((row) => row.dataset.session ?? '')
+      },
+      { once: true },
+    )
+  })
+  await page
+    .locator(`[data-testid=session-chats] [data-session="${id}"]`)
+    .click()
+  await page.waitForURL(`**/console/sessions/${id}`)
+  return page.evaluate(
+    () => (window as unknown as { __tint?: Array<string> }).__tint,
+  )
+}

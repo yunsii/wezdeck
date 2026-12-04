@@ -49,3 +49,11 @@ export function useRecentRowMark(
   }, [id])
   useEffect(() => () => setRecentSession(''), [])
 }
+
+/** A phone tap on a row: the mark moves to it at once, so the page sliding
+ * out (the push's snapshot) already shows the tapped row, not the one opened
+ * before — it used to move only on the way back. The split's solid selection
+ * says this on a wide screen. */
+export function markOpening(id: string) {
+  if (!window.matchMedia('(min-width: 768px)').matches) setRecentSession(id)
+}

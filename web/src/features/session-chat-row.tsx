@@ -23,6 +23,7 @@ import { requestNewSession } from './session-new'
 import { useArmRowMenu } from './session-row-menu'
 import { SessionTagsSlot, sessionRowTracks } from './session-tags-editor'
 import { SessionSelection } from './session-row-motion'
+import { markOpening } from './session-recent'
 
 export function ChatRow({
   chat,
@@ -77,7 +78,10 @@ export function ChatRow({
           replace={replace}
           aria-current={selected ? 'page' : undefined}
           data-recent={recent === row.id ? true : undefined}
-          onClick={() => recordVisit(chat.key)}
+          onClick={() => {
+            recordVisit(chat.key)
+            markOpening(row.id)
+          }}
           onPointerEnter={warm}
           onPointerDown={warm}
           onFocus={warm}

@@ -18,6 +18,7 @@ import {
   swipeList,
   tabCounts,
   tabWidths,
+  tintAtTap,
 } from './session-views-probe'
 
 // wezdeck's session keys on the phone (session-switcher.tsx): the header's
@@ -384,8 +385,7 @@ describe.runIf(attention)('Session keys on the phone', () => {
       'prompt nav-c',
     )
     // a row opens as in 全部; back returns to the view, last one marked
-    await navC.locator('[data-session=nav-c]').click()
-    await page.waitForURL('**/console/sessions/nav-c')
+    expect(await tintAtTap(page, 'nav-c')).toEqual(['nav-c'])
     // the detail open, not only the URL: a back within the same frame left
     // before the page recorded nav-c as last opened (flaky, 2026-12-03)
     await expect

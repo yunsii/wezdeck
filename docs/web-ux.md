@@ -108,7 +108,9 @@ stay readable on it; tuned with the `theme-colors` diagnostics step, held to
 press keep the tinted `.list-row` states. A phone has no persistent
 selection (it pushes a page); the row only flashes its press state, and the
 last opened row (会话 and 工单, `lib/last-opened.tsx`) keeps the
-`.session-selection` tint after going back. On a wide split the open row lands
+`.session-selection` tint after going back; on 会话 a tap moves it to the
+tapped row at once, so the page sliding out already shows it
+(`markOpening`). On a wide split the open row lands
 in the list's view when it is opened by address, a key or a reload (会话 and
 工单, `session-list-reveal.tsx`). The bar
 marker (`.row-selected::before`) and bar-only rows go.

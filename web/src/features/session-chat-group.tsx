@@ -38,6 +38,7 @@ import { useGroupNameEditor } from './session-purpose'
 import { useArmRowMenu } from './session-row-menu'
 import { SessionTagsSlot, sessionRowTracks } from './session-tags-editor'
 import { SessionSelection } from './session-row-motion'
+import { markOpening } from './session-recent'
 
 const menuItemClass =
   'flex cursor-default items-center gap-2 rounded-control px-3 py-2 outline-none data-[highlighted]:bg-brand-soft'
@@ -123,7 +124,10 @@ function SessionSubRow({
           replace={replace}
           aria-current={selected ? 'page' : undefined}
           data-recent={recent === session.id ? true : undefined}
-          onClick={() => recordVisit(chat.key)}
+          onClick={() => {
+            recordVisit(chat.key)
+            markOpening(session.id)
+          }}
           onPointerEnter={warm}
           onPointerDown={warm}
           onFocus={warm}

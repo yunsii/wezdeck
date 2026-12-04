@@ -1361,7 +1361,7 @@ msgstr "折叠子工单"
 msgid "Collapse message editor"
 msgstr "收起编辑器"
 
-#: src/features/session-chat-group.tsx:305
+#: src/features/session-chat-group.tsx:309
 msgid "Collapse sessions"
 msgstr "折叠会话列表"
 
@@ -2197,7 +2197,7 @@ msgstr "回填编辑"
 msgid "Edit and resend"
 msgstr "修改重发"
 
-#: src/features/session-chat-group.tsx:338
+#: src/features/session-chat-group.tsx:342
 #: src/features/session-purpose.tsx:59
 #: src/features/session-row-menu.tsx:168
 msgid "Edit group name"
@@ -2359,7 +2359,7 @@ msgstr "展开子工单"
 msgid "Expand message editor"
 msgstr "展开编辑器"
 
-#: src/features/session-chat-group.tsx:233
+#: src/features/session-chat-group.tsx:237
 msgid "Expand sessions"
 msgstr "展开会话列表"
 
@@ -3483,7 +3483,7 @@ msgstr "换行"
 
 #: src/features/repo-section-header.tsx:145
 #: src/features/sent-history-row.tsx:119
-#: src/features/session-chat-group.tsx:165
+#: src/features/session-chat-group.tsx:169
 #: src/features/session-list.tsx:207
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:381
@@ -3509,7 +3509,7 @@ msgstr "新会话组"
 msgid "New session in {label}"
 msgstr "在 {label} 新建会话"
 
-#: src/features/session-chat-group.tsx:353
+#: src/features/session-chat-group.tsx:357
 #: src/features/session-info.tsx:465
 #: src/features/session-new-header.tsx:35
 #: src/features/session-row-menu.tsx:180
