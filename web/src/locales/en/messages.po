@@ -1834,7 +1834,7 @@ msgstr "Could not save the system default"
 msgid "Could not start a new conversation"
 msgstr "Could not start a new conversation"
 
-#: src/features/session-tag-colors.tsx:275
+#: src/features/session-tag-colors.tsx:276
 msgid "Could not update the tag"
 msgstr "Could not update the tag"
 

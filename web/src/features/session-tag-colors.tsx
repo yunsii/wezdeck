@@ -217,6 +217,7 @@ export function useManageTag() {
         inbox_tags?: Array<string>
       }>,
     onMutate: async ({ tag, action: kind, to = '', inbox }) => {
+      trace('web-write', { action: name, kind, stage: 'requested' })
       await client.cancelQueries({ queryKey: sessionsKey })
       const previous = client.getQueryData<SessionsReply>(sessionsKey)
       client.setQueryData<SessionsReply>(sessionsKey, (current) => {

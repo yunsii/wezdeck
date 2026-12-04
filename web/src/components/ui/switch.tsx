@@ -2,6 +2,7 @@ import { Switch as BaseSwitch } from '@base-ui/react/switch'
 import { LoaderCircle } from 'lucide-react'
 import type { ComponentProps } from 'react'
 
+import { trace } from '#/lib/client-trace'
 import { cn } from '#/lib/utils'
 
 export type SwitchProps = ComponentProps<typeof BaseSwitch.Root> & {
@@ -15,9 +16,47 @@ export type SwitchProps = ComponentProps<typeof BaseSwitch.Root> & {
  * (`--ease-standard`), and `pending` spins in the thumb until the host
  * answers. Track in the action colour when on, neutral when off.
  */
-export function Switch({ className, pending = false, ...props }: SwitchProps) {
+export function Switch({
+  className,
+  pending = false,
+  onPointerDown,
+  onPointerCancel,
+  onClick,
+  onCheckedChange,
+  ...props
+}: SwitchProps) {
+  // press → click → change, each a `switch` row (`id`, pointer `type`, the
+  // hit `el`): a tap that focuses the switch but never flips it shows where
+  // the chain broke (2026-12-04, a tablet's tag page)
+  const id = props.id
   return (
     <BaseSwitch.Root
+      onPointerDown={(event) => {
+        trace('switch', {
+          action: 'press',
+          id,
+          type: event.pointerType,
+          el: (event.target as Element).tagName.toLowerCase(),
+        })
+        onPointerDown?.(event)
+      }}
+      onPointerCancel={(event) => {
+        trace('switch', { action: 'cancel', id, type: event.pointerType })
+        onPointerCancel?.(event)
+      }}
+      onClick={(event) => {
+        trace('switch', {
+          action: 'click',
+          id,
+          trusted: event.isTrusted,
+          prevented: event.defaultPrevented,
+        })
+        onClick?.(event)
+      }}
+      onCheckedChange={(checked, details) => {
+        trace('switch', { action: 'change', id, checked })
+        onCheckedChange?.(checked, details)
+      }}
       data-pending={pending ? '' : undefined}
       aria-busy={pending || undefined}
       className={cn(

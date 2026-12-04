@@ -1831,7 +1831,7 @@ msgstr "系统默认没有保存成功"
 msgid "Could not start a new conversation"
 msgstr "无法开始新对话"
 
-#: src/features/session-tag-colors.tsx:275
+#: src/features/session-tag-colors.tsx:276
 msgid "Could not update the tag"
 msgstr "标签没能更新"
 

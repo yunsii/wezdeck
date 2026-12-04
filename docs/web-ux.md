@@ -150,7 +150,9 @@ waiting) use the waiting fill with its `--on-*` ink; plain totals (已完结,
 One row per setting, Telegram settings style: name (and a one-line hint)
 left, control right.
 
-- Two states → `Switch` (new in `components/ui`). Three or fewer choices →
+- Two states → `Switch` (new in `components/ui`; each tap traces `switch`
+  `action=press|cancel|click|change` with `id`, pointer `type`, `trusted`).
+  Three or fewer choices →
   inline `Segmented`; more → current value + › opening a `Select` or a step
   sheet.
 - A change applies at once, optimistically, under
