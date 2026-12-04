@@ -37,6 +37,15 @@ describe('Interaction debugging layout', () => {
       )
     })
     expect(gap).toBeLessThanOrEqual(1)
+    // a subpage keeps the split flush: no gutter between the sidebar and
+    // the 我的 list (a phone gutter leaked to desks as md:px-4 and opened a
+    // 16 px seam on every 我的 / 主机 subpage, 2026-12-04)
+    const seam = await page.evaluate(
+      () =>
+        document.querySelector('.vt-split-list')!.getBoundingClientRect().left -
+        document.querySelector('.vt-sidebar')!.getBoundingClientRect().right,
+    )
+    expect(Math.round(seam)).toBe(0)
     // the list is taller than the window: it scrolls, the page barely does
     const sizes = await page.evaluate(() => {
       const column = document.querySelector<HTMLElement>(

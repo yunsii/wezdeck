@@ -372,10 +372,12 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
                 !ticketDetail &&
                 (chat
                   ? 'px-2.5 [--page-x:0.625rem]'
-                  : // 主机 / 我的 subpages: 12 px gutters, the same as the
-                    // gap under the bar and between cards (web-ux.md §1)
+                  : // 主机 / 我的 subpages: 12 px gutters on a phone, the
+                    // same as the gap under the bar and between cards
+                    // (web-ux.md §1); a desk's split stays flush (md:p-0
+                    // above — an md:px-4 here outranked it, a 16 px seam)
                     subPage
-                    ? 'px-3 [--page-x:0.75rem] md:px-4 md:[--page-x:1rem]'
+                    ? 'px-3 [--page-x:0.75rem] md:[--page-x:1rem]'
                     : 'px-4 [--page-x:1rem]'),
             )}
           >

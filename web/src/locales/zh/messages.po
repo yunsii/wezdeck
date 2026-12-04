@@ -5363,7 +5363,7 @@ msgstr "搜索工作树"
 msgid "Searching members…"
 msgstr "正在查询成员…"
 
-#: src/features/console-shell.tsx:397
+#: src/features/console-shell.tsx:399
 msgid "Sections"
 msgstr "栏目"
 
@@ -7075,7 +7075,7 @@ msgstr "每周额度"
 #: src/features/console-shell.tsx:294
 #: src/features/console-shell.tsx:296
 #: src/features/console-shell.tsx:297
-#: src/features/console-shell.tsx:447
+#: src/features/console-shell.tsx:449
 #: src/features/session-skills.tsx:47
 msgid "WezDeck"
 msgstr "WezDeck"

@@ -5366,7 +5366,7 @@ msgstr "Search worktrees"
 msgid "Searching members…"
 msgstr "Searching members…"
 
-#: src/features/console-shell.tsx:397
+#: src/features/console-shell.tsx:399
 msgid "Sections"
 msgstr "Sections"
 
@@ -7078,7 +7078,7 @@ msgstr "Weekly limit"
 #: src/features/console-shell.tsx:294
 #: src/features/console-shell.tsx:296
 #: src/features/console-shell.tsx:297
-#: src/features/console-shell.tsx:447
+#: src/features/console-shell.tsx:449
 #: src/features/session-skills.tsx:47
 msgid "WezDeck"
 msgstr "WezDeck"
