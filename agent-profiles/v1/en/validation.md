@@ -25,7 +25,11 @@ triggers:
   - browser tests
   - 浏览器测试
   - 测试耗时
-tags: [quality, testing, escalation, evidence, adversarial-review, design-review, performance, e2e-budget]
+  - acceptance
+  - 验收
+  - health check
+  - 探测
+tags: [quality, testing, escalation, evidence, adversarial-review, design-review, performance, e2e-budget, acceptance]
 ---
 
 # Validation
@@ -105,6 +109,15 @@ End-to-end / browser tests are the slowest and flakiest layer. They exist for th
 - [validation-64] Enforce the budget mechanically, not by doc: ratchet the counts (E2E files, cases, core size) in a pre-commit check, and fail the gate when the core run exceeds its time budget. Raising a limit is an explicit change in the same commit, with its reason in the body.
 - [validation-65] Fix flakiness at its cause, not with retries or longer timeouts: interact only after an explicit readiness signal (for example a hydration marker), reproduce with the environment kept and observability added, and compare against a baseline commit to separate pre-existing failures from regressions ([validation-20]). Retry automatically only for a named external flap (a network change), once.
 - [validation-66] When a long run shows no evidence of a problem in the change and the user is waiting, deliver and record the open items (with how to close them) instead of making the user wait. Never report green for what did not run; a shard or file that ran nothing is a failure.
+
+## Post-deploy acceptance
+
+Applies when a deployed change is checked with real requests (reads/writes against test or prod).
+
+- [validation-67] Acceptance follows a fixed procedure owned by the repo, not steps designed on the spot. If the surface has none, write it as part of the change: prefer a runnable script in the repo's acceptance-script location, plus a doc section that says when to run it, what it checks, where its probe objects live, and how PASS / FAIL / SKIP are judged. A stale script (removed flags, dead targets) is fixed in the same delivery, not routed around.
+- [validation-68] Keep two jobs apart: one-off acceptance after deploy verifies the full chain with real reads/writes; recurring health checks verify permissions and routing without leaving data (e.g. a conditional request that fails after authorization). Probe through the same path users take. A config-only "available" flag is not evidence.
+- [validation-69] Probe objects are fixed, isolated and overwritten each run (content unique per run), and named in the doc. Never scatter per-run objects where they cannot be deleted.
+- [validation-70] SKIP only means the runner lacks a permission and is not a pass: rerun with someone who has it. Report acceptance as verified only when the procedure ran with no FAIL, citing the command.
 
 ## Failure Handling
 
