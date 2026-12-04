@@ -370,7 +370,7 @@ msgstr "A message sent mid-turn"
 msgid "A multi-repo fanout proposal is waiting for your approval."
 msgstr "A multi-repo fanout proposal is waiting for your approval."
 
-#: src/features/session-detail-parts.tsx:43
+#: src/features/session-detail-parts.tsx:44
 msgid "A new conversation is starting in this agent"
 msgstr "A new conversation is starting in this agent"
 
@@ -1837,8 +1837,8 @@ msgid "Create ticket"
 msgstr "Create ticket"
 
 #: src/features/session-new-job.tsx:168
-msgid "Create workspace"
-msgstr "Create workspace"
+#~ msgid "Create workspace"
+#~ msgstr "Create workspace"
 
 #: src/features/session-list.tsx:189
 msgid "Creating sessions"
@@ -1857,7 +1857,7 @@ msgstr "Creating ticket…"
 msgid "Creating…"
 msgstr "Creating…"
 
-#: src/features/session-new-job.tsx:494
+#: src/features/session-new-job.tsx:444
 msgid "Creation did not finish. Retry or edit your message above."
 msgstr "Creation did not finish. Retry or edit your message above."
 
@@ -1984,8 +1984,8 @@ msgstr "Degraded"
 #~ msgstr "Delete session"
 
 #: src/features/session-new-job.tsx:179
-msgid "Deliver first message"
-msgstr "Deliver first message"
+#~ msgid "Deliver first message"
+#~ msgstr "Deliver first message"
 
 #: src/features/ticket-delivery-card.tsx:177
 msgid "Delivered"
@@ -2196,7 +2196,7 @@ msgstr "Earlier messages are left out here; the ticket file has them all."
 msgid "Edit"
 msgstr "Edit"
 
-#: src/features/session-new-job.tsx:228
+#: src/features/session-new-job.tsx:164
 msgid "Edit and resend"
 msgstr "Edit and resend"
 
@@ -3489,8 +3489,8 @@ msgstr "New line"
 #: src/features/session-chat-group.tsx:165
 #: src/features/session-list.tsx:207
 #: src/features/session-new-header.tsx:35
-#: src/features/session-new-job.tsx:432
-#: src/features/session-new-job.tsx:432
+#: src/features/session-new-job.tsx:381
+#: src/features/session-new-job.tsx:381
 #: src/features/session-new.tsx:193
 msgid "New session"
 msgstr "New session"
@@ -4081,7 +4081,7 @@ msgstr "Open session"
 
 #: src/features/session-composer.tsx:360
 #: src/features/session-detail-notices.tsx:71
-#: src/features/session-detail-parts.tsx:135
+#: src/features/session-detail-parts.tsx:136
 msgid "Open settings"
 msgstr "Open settings"
 
@@ -4104,8 +4104,8 @@ msgid "Open this session in the selected terminal"
 msgstr "Open this session in the selected terminal"
 
 #: src/features/session-new-job.tsx:165
-msgid "Open window in session group"
-msgstr "Open window in session group"
+#~ msgid "Open window in session group"
+#~ msgstr "Open window in session group"
 
 #: src/features/ticket-info.tsx:99
 msgid "Opened in tmux: {windowName} ({tmuxSession})"
@@ -4293,7 +4293,7 @@ msgstr "Pending"
 msgid "Pending messages"
 msgstr "Pending messages"
 
-#: src/features/session-detail-parts.tsx:95
+#: src/features/session-detail-parts.tsx:96
 msgid "Pending messages unavailable: {deferredError}"
 msgstr "Pending messages unavailable: {deferredError}"
 
@@ -4361,8 +4361,8 @@ msgid "pnpm metadata cache"
 msgstr "pnpm metadata cache"
 
 #: src/features/session-new-job.tsx:167
-msgid "Prepare workstation"
-msgstr "Prepare workstation"
+#~ msgid "Prepare workstation"
+#~ msgstr "Prepare workstation"
 
 #: src/features/disk-reclaim-control.tsx:165
 msgid "Preparing"
@@ -5005,7 +5005,7 @@ msgstr "Resuming conversation…"
 #: src/features/host-file-sheet.tsx:359
 #: src/features/me-terminal.tsx:88
 #: src/features/me-terminal.tsx:89
-#: src/features/session-new-job.tsx:218
+#: src/features/session-new-job.tsx:154
 #: src/features/ticket-timeline.tsx:131
 msgid "Retry"
 msgstr "Retry"
@@ -5459,7 +5459,7 @@ msgstr "Send when this turn ends"
 msgid "Sending action…"
 msgstr "Sending action…"
 
-#: src/features/session-detail-parts.tsx:110
+#: src/features/session-detail-parts.tsx:111
 msgid "Sending interrupt…"
 msgstr "Sending interrupt…"
 
@@ -5583,7 +5583,7 @@ msgstr "Sessions"
 #: src/features/session-list.tsx:162
 #: src/features/session-list.tsx:463
 #: src/features/session-new-header.tsx:23
-#: src/features/session-new-job.tsx:445
+#: src/features/session-new-job.tsx:400
 msgctxt "nav"
 msgid "Sessions"
 msgstr "Sessions"
@@ -5732,7 +5732,7 @@ msgid "Some numbers are missing: {missing}"
 msgstr "Some numbers are missing: {missing}"
 
 #: src/features/session-composer.tsx:344
-#: src/features/session-detail-parts.tsx:119
+#: src/features/session-detail-parts.tsx:120
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "Someone just used the desk; sending in {retryIn}s…"
 
@@ -5820,8 +5820,8 @@ msgid "Start a new conversation in the current agent without restarting its proc
 msgstr "Start a new conversation in the current agent without restarting its process. The current conversation stays available in Switch conversation."
 
 #: src/features/session-new-job.tsx:174
-msgid "Start agent"
-msgstr "Start agent"
+#~ msgid "Start agent"
+#~ msgstr "Start agent"
 
 #: src/features/session-restart.tsx:102
 #~ msgid "Start fresh"
@@ -6205,9 +6205,9 @@ msgstr "The message was pasted, but tmux could not press Enter. Check the termin
 #~ msgid "The pane is restarting; the agent resumes in a moment"
 #~ msgstr "The pane is restarting; the agent resumes in a moment"
 
-#: src/features/session-new-job.tsx:149
-#: src/features/session-new-job.tsx:369
-#: src/features/session-new-job.tsx:383
+#: src/features/session-new-job.tsx:110
+#: src/features/session-new-job.tsx:318
+#: src/features/session-new-job.tsx:332
 msgid "The previous session request expired. Start a new one."
 msgstr "The previous session request expired. Start a new one."
 
@@ -6611,7 +6611,7 @@ msgstr "Trigger"
 msgid "Truncated at 64 KB — check the terminal for the full payload."
 msgstr "Truncated at 64 KB — check the terminal for the full payload."
 
-#: src/features/session-new-job.tsx:195
+#: src/features/session-new-job.tsx:131
 msgid "Trust this worktree and continue"
 msgstr "Trust this worktree and continue"
 
@@ -6623,7 +6623,7 @@ msgstr "Turn {turns}"
 msgid "Turn finished: review before sending"
 msgstr "Turn finished: review before sending"
 
-#: src/features/session-detail-parts.tsx:114
+#: src/features/session-detail-parts.tsx:115
 #: src/features/session-send.ts:397
 msgid "Turn interrupted"
 msgstr "Turn interrupted"
@@ -7389,7 +7389,7 @@ msgstr "Yesterday"
 msgid "You (initiator)"
 msgstr "You (initiator)"
 
-#: src/features/session-new-job.tsx:495
+#: src/features/session-new-job.tsx:445
 msgid "You can continue chatting here as soon as the session is ready…"
 msgstr "You can continue chatting here as soon as the session is ready…"
 

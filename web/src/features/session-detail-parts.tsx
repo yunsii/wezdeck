@@ -19,6 +19,7 @@ import type { Detail } from './session-detail-types'
 import { PromptPanels } from './session-elicitation'
 import type { PromptResolveFn } from './session-elicitation'
 import { EmptySession } from './session-empty'
+import { forgetHandoffPrompt, handoffPrompt } from './session-handoff-prompt'
 import type { mergeOutboxPending, useSessionWrites } from './session-send'
 import { SessionSubagents } from './session-subagents'
 
@@ -195,6 +196,8 @@ export function SessionThreadBody({
   ) => Promise<boolean>
   onResolvePrompt?: PromptResolveFn
 }) {
+  const handoff = handoffPrompt(id)
+  if (handoff && messages.length) forgetHandoffPrompt(id)
   return (
     <div
       data-testid="session-thread-scroll"
@@ -204,7 +207,7 @@ export function SessionThreadBody({
       )}
     >
       <div
-        className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-end gap-2 md:min-h-full md:px-[var(--page-x)] md:py-3"
+        className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-2 md:min-h-full md:px-[var(--page-x)] md:py-3"
         aria-live="polite"
       >
         {detailError && !data ? (
@@ -247,6 +250,13 @@ export function SessionThreadBody({
               streaming={busy ? data?.streaming : undefined}
             />
           </>
+        ) : handoff ? (
+          <ChatThread
+            messages={[{ role: 'user', text: handoff }]}
+            start={0}
+            busy={busy}
+            activity={busy ? activityOf(data) : undefined}
+          />
         ) : data ? (
           <EmptySession data={data} />
         ) : null}

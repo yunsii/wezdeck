@@ -86,3 +86,38 @@ it('also requires a pending placeholder row while the real id is not open', () =
     },
   ])
 })
+
+it('flags the first message moving or blinking out on the handoff', () => {
+  const text = '从手机开的新会话'
+  const job = {
+    route: '/zh/console/sessions/job-1',
+    header: '',
+    selected: '',
+    job: true,
+    form: false,
+    prompt: 120,
+    promptText: text,
+  }
+  const session = {
+    route: '/zh/console/sessions/s1',
+    header: 's1',
+    selected: '',
+    job: false,
+    form: false,
+  }
+  const at = (prompt: number | null, promptText?: string) => ({
+    ...session,
+    prompt,
+    promptText,
+  })
+  expect(sessionLifecycleFindings([job, at(122, text)])).toEqual([])
+  expect(sessionLifecycleFindings([job, at(640, text)])).toEqual([
+    { kind: 'prompt-moved', frame: 1, route: session.route },
+  ])
+  expect(sessionLifecycleFindings([job, at(null), at(120, text)])).toEqual([
+    { kind: 'prompt-gone', frame: 1, route: session.route },
+  ])
+  // switched to another conversation: its own first message, or none
+  expect(sessionLifecycleFindings([job, at(640, '另一个会话')])).toEqual([])
+  expect(sessionLifecycleFindings([job, at(null)])).toEqual([])
+})

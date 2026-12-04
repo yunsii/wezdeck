@@ -211,6 +211,17 @@ describe.runIf(attention && devicesFile && stack)(
       await expect
         .poll(() => stage.getAttribute('data-stage'), { timeout: 20_000 })
         .toBe('done')
+      // where the first message sits now: the session takes over in place
+      const promptTop = () =>
+        page.evaluate(() => {
+          const bubble =
+            document.querySelector(
+              '[data-testid=session-detail] [data-role=user]',
+            ) ??
+            document.querySelector('[data-testid=new-session-first-prompt]')
+          return bubble ? Math.round(bubble.getBoundingClientRect().top) : null
+        })
+      const jobTop = await promptTop()
       const session = listSessions().find((existing) => !before.has(existing))
       if (!session) throw new Error('Expected a new tmux session')
       expect(session).toMatch(/^session-[a-f0-9]+$/)
@@ -242,6 +253,15 @@ describe.runIf(attention && devicesFile && stack)(
       await page.waitForURL(`**/console/sessions/${id}`, { timeout: 20_000 })
       await page.getByTestId('session-header').waitFor({ timeout: 5_000 })
       expect(await finishSessionLifecycleFrames(page, true)).toEqual([])
+      await page
+        .locator('[data-testid=session-detail] [data-role=user]')
+        .first()
+        .waitFor({ timeout: 10_000 })
+      const sessionTop = await promptTop()
+      expect(
+        Math.abs((sessionTop ?? -999) - (jobTop ?? 999)),
+        `first message: creation view ${jobTop}, session ${sessionTop}`,
+      ).toBeLessThanOrEqual(4)
       return { worktree: join(repo, '.worktrees', session), pane, session }
     }
 

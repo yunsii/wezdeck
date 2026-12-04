@@ -6,12 +6,19 @@
 import { useLingui } from '@lingui/react/macro'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { Check, RotateCcw, ShieldCheck } from 'lucide-react'
+import { RotateCcw, ShieldCheck } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
 import { BackButton } from '#/components/deck/back-button'
-import { AgentAvatar, agentLabel } from './agent-avatar'
+import {
+  DETAIL_ROW,
+  DetailTitle,
+  detailBar,
+} from '#/components/deck/detail-header'
+import { AgentAvatar } from './agent-avatar'
+import { ChatThread } from './chat-thread'
+import { rememberHandoffPrompt } from './session-handoff-prompt'
 import { Led } from '#/components/deck/led'
 import { Button } from '#/components/ui/button'
 import { trace } from '#/lib/client-trace'
@@ -33,7 +40,6 @@ import {
   rememberJobSeed,
   resolveJobTargetSessionId,
   setNewSessionDraft,
-  stageStepState,
 } from './session-new-route'
 import type { NewSessionJob, NewSessionStage } from './session-new-route'
 
@@ -54,55 +60,10 @@ function useAgyTrust(jobId: string, setError: (message: string) => void) {
   return { trust, trusting }
 }
 
-function StepRow({
-  state,
-  label,
-  detail,
-}: {
-  state: 'done' | 'active' | 'pending' | 'error'
-  label: string
-  detail?: string
-}) {
-  return (
-    <li className="flex items-center gap-2.5 text-caption">
-      <span className="inline-flex size-4 shrink-0 items-center justify-center">
-        {state === 'done' ? (
-          <Check size={14} className="text-status-done" aria-hidden />
-        ) : (
-          <Led
-            tone={
-              state === 'error'
-                ? 'error'
-                : state === 'active'
-                  ? 'running'
-                  : 'muted'
-            }
-            size={8}
-          />
-        )}
-      </span>
-      <span
-        className={cn(
-          'min-w-0 flex-1',
-          state === 'pending' ? 'text-brand-label' : 'text-brand-text',
-        )}
-      >
-        {label}
-      </span>
-      {detail ? (
-        <span className="truncate font-mono text-meta text-brand-label">
-          {detail}
-        </span>
-      ) : null}
-    </li>
-  )
-}
-
 function JobProgressCard({
   current,
   effectiveStage,
   unknown,
-  agentProfile,
   errorMessage,
   failed,
   canRetry,
@@ -115,7 +76,6 @@ function JobProgressCard({
   current?: NewSessionJob
   effectiveStage: NewSessionStage
   unknown: boolean
-  agentProfile: string
   errorMessage: string
   failed: boolean
   canRetry: boolean
@@ -136,14 +96,15 @@ function JobProgressCard({
           ? 'done'
           : 'running'
   return (
-    <section className="grid gap-3 rounded-panel bg-brand-surface p-4">
+    // where the session's turn line will be: the real one takes its place
+    <section className="grid gap-2 px-1">
       <div
         role="status"
         data-testid="new-session-stage"
         data-stage={effectiveStage}
-        className="flex items-center gap-2 text-body font-medium text-brand-text"
+        className="flex min-h-6 items-center gap-2 text-meta text-brand-label"
       >
-        <Led tone={statusLed} size={10} />
+        <Led tone={statusLed} size={8} />
         <span>
           {unknown
             ? t`The previous session request expired. Start a new one.`
@@ -155,31 +116,6 @@ function JobProgressCard({
               })}
         </span>
       </div>
-
-      {!unknown ? (
-        <ol className="grid gap-2 pl-0.5">
-          <StepRow
-            state={stageStepState(effectiveStage, 'workspace')}
-            label={
-              current?.mode === 'group'
-                ? t`Open window in session group`
-                : current?.mode === 'reuse'
-                  ? t`Prepare workstation`
-                  : t`Create workspace`
-            }
-            detail={current?.branch}
-          />
-          <StepRow
-            state={stageStepState(effectiveStage, 'agent')}
-            label={t`Start agent`}
-            detail={agentProfile ? agentLabel('', agentProfile) : undefined}
-          />
-          <StepRow
-            state={stageStepState(effectiveStage, 'send')}
-            label={t`Deliver first message`}
-          />
-        </ol>
-      ) : null}
 
       {effectiveStage === 'waiting_trust' ? (
         <div className="grid gap-2 pt-1">
@@ -238,6 +174,7 @@ function useJobHandoff(options: {
   targetId?: string
   visitPath?: string
   warning?: string
+  prompt?: string
   localeParam?: Locale
   navigate: ReturnType<typeof useNavigate>
   queryClient: ReturnType<typeof useQueryClient>
@@ -247,6 +184,7 @@ function useJobHandoff(options: {
     targetId,
     visitPath,
     warning,
+    prompt,
     localeParam,
     navigate,
     queryClient,
@@ -266,6 +204,7 @@ function useJobHandoff(options: {
     void Promise.all([detail, list]).then(([detailAt, listAt]) => {
       if (!active) return
       clearJobSeed(jobId)
+      if (prompt) rememberHandoffPrompt(targetId, prompt)
       if (visitPath) recordVisit(visitPath)
       if (warning) toast.warning(warning)
       trace('session-new', {
@@ -285,7 +224,16 @@ function useJobHandoff(options: {
       active = false
       handedOff.current = ''
     }
-  }, [jobId, targetId, visitPath, warning, localeParam, navigate, queryClient])
+  }, [
+    jobId,
+    targetId,
+    visitPath,
+    warning,
+    prompt,
+    localeParam,
+    navigate,
+    queryClient,
+  ])
 }
 
 export function NewSessionJobView({ jobId }: { jobId: string }) {
@@ -350,6 +298,7 @@ export function NewSessionJobView({ jobId }: { jobId: string }) {
     targetId,
     visitPath,
     warning: current?.warning,
+    prompt: current?.prompt || seed?.prompt,
     localeParam,
     navigate,
     queryClient,
@@ -432,42 +381,44 @@ export function NewSessionJobView({ jobId }: { jobId: string }) {
     (repoLabel ? `${t`New session`} · ${repoLabel}` : t`New session`)
 
   return (
+    // the session page's frame (SessionDetail: header, thread, dock), so
+    // the handoff swaps in the real session without moving the message
     <div
       data-testid="new-session-job-view"
-      className="flex min-h-full w-full flex-1 flex-col md:h-full md:min-h-0"
+      className="relative grid flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] gap-3 md:h-full md:min-h-0 md:gap-0 md:overflow-hidden"
     >
       <header
         data-testid="new-session-header"
-        className="sticky top-[var(--safe-top)] z-30 -mx-2.5 -mt-1 flex min-h-13 items-center gap-1 border-b border-brand-edge bg-brand-deck px-2.5 py-1.5 md:static md:mx-0 md:mt-0 md:shrink-0 md:px-4"
+        className={cn(
+          detailBar,
+          'sticky top-[var(--safe-top)] z-30 -mx-2.5 -mt-1 grid gap-1.5 px-2.5 md:relative md:mx-0 md:mt-0 md:shrink-0 md:px-[var(--page-x)]',
+        )}
       >
-        <BackButton
-          onClick={back}
-          label={t({ message: 'Sessions', context: 'nav' })}
-          className="-ml-2 md:hidden"
-        />
-        <AgentAvatar profile={agentProfile} size={32} />
-        <div className="grid min-w-0 flex-1">
-          <h1 className="truncate text-title leading-tight font-semibold">
-            {headerTitle}
-          </h1>
-          {current?.branch ? (
-            <span className="truncate font-mono text-meta text-brand-label">
-              {current.branch}
-            </span>
-          ) : null}
+        <div className={DETAIL_ROW}>
+          <BackButton
+            onClick={back}
+            label={t({ message: 'Sessions', context: 'nav' })}
+            className="-ml-2 md:hidden"
+          />
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <DetailTitle
+              lead={<AgentAvatar profile={agentProfile} size={28} />}
+              title={headerTitle}
+              subtitle={current?.branch}
+            />
+          </div>
         </div>
       </header>
 
-      <div className="flex flex-1 flex-col py-4 md:min-h-0 md:overflow-y-auto md:overscroll-contain md:px-6 md:py-6">
-        <div className="mx-auto flex w-full max-w-2xl flex-col gap-3">
+      <div className="md:min-h-0 md:min-w-0 md:overflow-x-hidden md:overflow-y-auto md:overscroll-contain">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-2 md:min-h-full md:px-[var(--page-x)] md:py-3">
           {prompt ? (
-            <div className="flex justify-end">
-              <div
-                data-testid="new-session-first-prompt"
-                className="max-w-[88%] rounded-panel message-user bg-(--message-user-bg) px-3.5 py-2.5 text-body whitespace-pre-wrap break-words text-(color:--message-user-text)"
-              >
-                {prompt}
-              </div>
+            <div data-testid="new-session-first-prompt">
+              <ChatThread
+                messages={[{ role: 'user', text: prompt }]}
+                start={0}
+                busy={false}
+              />
             </div>
           ) : null}
 
@@ -475,7 +426,6 @@ export function NewSessionJobView({ jobId }: { jobId: string }) {
             current={current}
             effectiveStage={effectiveStage}
             unknown={unknown}
-            agentProfile={agentProfile}
             errorMessage={errorMessage}
             failed={failed}
             canRetry={Boolean(prompt.trim() && (repo || anchor))}
@@ -488,8 +438,8 @@ export function NewSessionJobView({ jobId }: { jobId: string }) {
         </div>
       </div>
 
-      <div className="sticky bottom-0 -mx-2.5 -mb-4 border-t border-brand-edge bg-brand-deck px-3 pt-2.5 pb-[max(calc(env(safe-area-inset-bottom)+0.5rem),0.75rem)] md:static md:mx-0 md:mb-0 md:shrink-0 md:px-6 md:py-3">
-        <p className="mx-auto w-full max-w-2xl rounded-card bg-brand-surface px-3 py-2.5 text-caption text-brand-label">
+      <div className="glass-composer sticky bottom-0 z-20 -mx-2.5 -mb-4 grid grid-cols-[minmax(0,1fr)] gap-1.5 px-2.5 pt-2 pb-[max(calc(env(safe-area-inset-bottom)+0.25rem),0.75rem)] md:relative md:z-20 md:mx-0 md:mb-0 md:shrink-0 md:gap-2 md:px-[var(--page-x)] md:pt-2 md:pb-4">
+        <p className="flex min-h-12 items-center rounded-sheet bg-brand-soft px-4 text-body text-brand-label">
           {failed
             ? t`Creation did not finish. Retry or edit your message above.`
             : t`You can continue chatting here as soon as the session is ready…`}

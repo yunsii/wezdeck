@@ -370,7 +370,7 @@ msgstr "运行中发来的消息"
 msgid "A multi-repo fanout proposal is waiting for your approval."
 msgstr "跨仓拆单提案已生成，等待你的审批。"
 
-#: src/features/session-detail-parts.tsx:43
+#: src/features/session-detail-parts.tsx:44
 msgid "A new conversation is starting in this agent"
 msgstr "正在当前 agent 中开始新对话"
 
@@ -1834,8 +1834,8 @@ msgid "Create ticket"
 msgstr "创建工单"
 
 #: src/features/session-new-job.tsx:168
-msgid "Create workspace"
-msgstr "创建工作区"
+#~ msgid "Create workspace"
+#~ msgstr "创建工作区"
 
 #: src/features/session-list.tsx:189
 msgid "Creating sessions"
@@ -1854,7 +1854,7 @@ msgstr "正在创建工单…"
 msgid "Creating…"
 msgstr "创建中…"
 
-#: src/features/session-new-job.tsx:494
+#: src/features/session-new-job.tsx:444
 msgid "Creation did not finish. Retry or edit your message above."
 msgstr "创建未完成，可在上方重试或修改消息后重发。"
 
@@ -1981,8 +1981,8 @@ msgstr "受限"
 #~ msgstr "删除会话"
 
 #: src/features/session-new-job.tsx:179
-msgid "Deliver first message"
-msgstr "发送首条消息"
+#~ msgid "Deliver first message"
+#~ msgstr "发送首条消息"
 
 #: src/features/ticket-delivery-card.tsx:177
 msgid "Delivered"
@@ -2193,7 +2193,7 @@ msgstr "更早的讨论在这里省略了，工单文件里有完整记录。"
 msgid "Edit"
 msgstr "回填编辑"
 
-#: src/features/session-new-job.tsx:228
+#: src/features/session-new-job.tsx:164
 msgid "Edit and resend"
 msgstr "修改重发"
 
@@ -3486,8 +3486,8 @@ msgstr "换行"
 #: src/features/session-chat-group.tsx:165
 #: src/features/session-list.tsx:207
 #: src/features/session-new-header.tsx:35
-#: src/features/session-new-job.tsx:432
-#: src/features/session-new-job.tsx:432
+#: src/features/session-new-job.tsx:381
+#: src/features/session-new-job.tsx:381
 #: src/features/session-new.tsx:193
 msgid "New session"
 msgstr "新会话"
@@ -4078,7 +4078,7 @@ msgstr "打开会话"
 
 #: src/features/session-composer.tsx:360
 #: src/features/session-detail-notices.tsx:71
-#: src/features/session-detail-parts.tsx:135
+#: src/features/session-detail-parts.tsx:136
 msgid "Open settings"
 msgstr "去设置"
 
@@ -4101,8 +4101,8 @@ msgid "Open this session in the selected terminal"
 msgstr "在所选终端打开这个会话"
 
 #: src/features/session-new-job.tsx:165
-msgid "Open window in session group"
-msgstr "在会话组中打开新窗口"
+#~ msgid "Open window in session group"
+#~ msgstr "在会话组中打开新窗口"
 
 #: src/features/ticket-info.tsx:99
 msgid "Opened in tmux: {windowName} ({tmuxSession})"
@@ -4290,7 +4290,7 @@ msgstr "待处理"
 msgid "Pending messages"
 msgstr "待发送消息"
 
-#: src/features/session-detail-parts.tsx:95
+#: src/features/session-detail-parts.tsx:96
 msgid "Pending messages unavailable: {deferredError}"
 msgstr "暂时无法读取待发送消息：{deferredError}"
 
@@ -4358,8 +4358,8 @@ msgid "pnpm metadata cache"
 msgstr "pnpm 元数据缓存"
 
 #: src/features/session-new-job.tsx:167
-msgid "Prepare workstation"
-msgstr "准备工作站"
+#~ msgid "Prepare workstation"
+#~ msgstr "准备工作站"
 
 #: src/features/disk-reclaim-control.tsx:165
 msgid "Preparing"
@@ -5002,7 +5002,7 @@ msgstr "正在恢复会话…"
 #: src/features/host-file-sheet.tsx:359
 #: src/features/me-terminal.tsx:88
 #: src/features/me-terminal.tsx:89
-#: src/features/session-new-job.tsx:218
+#: src/features/session-new-job.tsx:154
 #: src/features/ticket-timeline.tsx:131
 msgid "Retry"
 msgstr "重试"
@@ -5456,7 +5456,7 @@ msgstr "本轮完成后自动发送"
 msgid "Sending action…"
 msgstr "正在发送操作……"
 
-#: src/features/session-detail-parts.tsx:110
+#: src/features/session-detail-parts.tsx:111
 msgid "Sending interrupt…"
 msgstr "正在中断…"
 
@@ -5580,7 +5580,7 @@ msgstr "会话数"
 #: src/features/session-list.tsx:162
 #: src/features/session-list.tsx:463
 #: src/features/session-new-header.tsx:23
-#: src/features/session-new-job.tsx:445
+#: src/features/session-new-job.tsx:400
 msgctxt "nav"
 msgid "Sessions"
 msgstr "会话"
@@ -5729,7 +5729,7 @@ msgid "Some numbers are missing: {missing}"
 msgstr "部分数据没拿到：{missing}"
 
 #: src/features/session-composer.tsx:344
-#: src/features/session-detail-parts.tsx:119
+#: src/features/session-detail-parts.tsx:120
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "终端刚有输入，{retryIn} 秒后自动重发…"
 
@@ -5817,8 +5817,8 @@ msgid "Start a new conversation in the current agent without restarting its proc
 msgstr "在当前 Agent 中开始新对话，不重启进程。当前对话仍可在「切换会话」中找回。"
 
 #: src/features/session-new-job.tsx:174
-msgid "Start agent"
-msgstr "启动 Agent"
+#~ msgid "Start agent"
+#~ msgstr "启动 Agent"
 
 #: src/features/session-restart.tsx:102
 #~ msgid "Start fresh"
@@ -6202,9 +6202,9 @@ msgstr "消息已粘贴，但 tmux 未能提交回车。重试前请检查终端
 #~ msgid "The pane is restarting; the agent resumes in a moment"
 #~ msgstr "窗格正在重启，agent 稍后恢复"
 
-#: src/features/session-new-job.tsx:149
-#: src/features/session-new-job.tsx:369
-#: src/features/session-new-job.tsx:383
+#: src/features/session-new-job.tsx:110
+#: src/features/session-new-job.tsx:318
+#: src/features/session-new-job.tsx:332
 msgid "The previous session request expired. Start a new one."
 msgstr "上一个会话请求已过期，请重新开始。"
 
@@ -6608,7 +6608,7 @@ msgstr "触发来源"
 msgid "Truncated at 64 KB — check the terminal for the full payload."
 msgstr "内容超过 64 KB 已截断，完整内容请在终端查看。"
 
-#: src/features/session-new-job.tsx:195
+#: src/features/session-new-job.tsx:131
 msgid "Trust this worktree and continue"
 msgstr "信任此工作树并继续"
 
@@ -6620,7 +6620,7 @@ msgstr "第 {turns} 轮"
 msgid "Turn finished: review before sending"
 msgstr "本轮已完成，请确认后发送"
 
-#: src/features/session-detail-parts.tsx:114
+#: src/features/session-detail-parts.tsx:115
 #: src/features/session-send.ts:397
 msgid "Turn interrupted"
 msgstr "已中断"
@@ -7386,7 +7386,7 @@ msgstr "昨天"
 msgid "You (initiator)"
 msgstr "你（发起方）"
 
-#: src/features/session-new-job.tsx:495
+#: src/features/session-new-job.tsx:445
 msgid "You can continue chatting here as soon as the session is ready…"
 msgstr "会话就绪后即可在此继续对话…"
 
