@@ -324,7 +324,11 @@ function TagEditPage({
   // a switch acts at once (docs/web-ux.md §6), not on 完成: as a draft, a
   // flip then back (the arrow, not 完成) dropped it and it read as "won't
   // switch on" (2026-12-04)
-  const inbox = useInboxTags().includes(tag)
+  const stored = useInboxTags().includes(tag)
+  // the finger's last flip holds until the newest write settles: a list
+  // poll landing between two quick writes cannot flip it back
+  const [intent, setIntent] = useState<boolean | null>(null)
+  const inbox = intent ?? stored
   const [confirming, setConfirming] = useState(false)
   const next = name.trim()
   const merges = next !== tag && known.includes(next)
@@ -374,9 +378,14 @@ function TagEditPage({
           <Switch
             id="session-tag-inbox"
             checked={inbox}
-            onCheckedChange={(on) =>
-              manage.mutate({ tag, action: 'inbox', inbox: on })
-            }
+            onCheckedChange={(on) => {
+              setIntent(on)
+              // per-call callbacks run for the newest mutate only
+              manage.mutate(
+                { tag, action: 'inbox', inbox: on },
+                { onSettled: () => setIntent(null) },
+              )
+            }}
           />
         }
       />

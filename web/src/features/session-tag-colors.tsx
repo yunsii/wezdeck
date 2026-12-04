@@ -201,6 +201,9 @@ export function TagColorPicker({
  * them back. A rename onto a tag a session has merges the two, like the
  * host (session_annotations.go manageSessionTag).
  */
+/** the newest tag write: an older one settling must not undo it */
+let manageSeq = 0
+
 export function useManageTag() {
   const { t } = useLingui()
   const client = useQueryClient()
@@ -254,9 +257,20 @@ export function useManageTag() {
           ),
         }
       })
-      return { previous }
+      return { previous, seq: ++manageSeq }
     },
-    onSuccess: (reply, { action: kind }) => {
+    onSuccess: (reply, { action: kind }, context) => {
+      // a quick second flip is already on screen: the first reply (its
+      // older state) and its refetch would flip the switch back under the
+      // finger (2026-12-04, writes take 0.5–1.9 s over the relay)
+      const latest = context.seq === manageSeq
+      trace('web-write', {
+        action: name,
+        kind,
+        stage: 'host-accepted',
+        stale: latest ? undefined : true,
+      })
+      if (!latest) return
       client.setQueryData<SessionsReply>(
         sessionsKey,
         (current) =>
@@ -266,11 +280,13 @@ export function useManageTag() {
             inbox_tags: reply.inbox_tags ?? current.inbox_tags,
           },
       )
-      trace('web-write', { action: name, kind, stage: 'host-accepted' })
       void client.invalidateQueries({ queryKey: sessionsKey })
     },
     onError: (error, { action: kind }, context) => {
-      if (context?.previous) client.setQueryData(sessionsKey, context.previous)
+      // only the newest write rolls back; a newer intent owns the screen
+      if (context?.previous && context.seq === manageSeq)
+        client.setQueryData(sessionsKey, context.previous)
+      else void client.invalidateQueries({ queryKey: sessionsKey })
       trace('web-write', { action: name, kind, stage: 'failed' })
       toast.error(
         error instanceof Error ? error.message : t`Could not update the tag`,

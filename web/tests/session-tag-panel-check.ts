@@ -95,6 +95,7 @@ export async function checkInboxTag(
   rows: Array<{ id: string; status: string }>,
   tags: Map<string, string[]>,
   inbox: Array<string>,
+  inboxDelays: Array<number>,
 ) {
   rows.find((row) => row.id === 'second')!.status = 'idle'
   tags.set('second', ['待跟进'])
@@ -116,6 +117,20 @@ export async function checkInboxTag(
   await page.mouse.down()
   await page.mouse.move(center.x + 2, center.y + 2, { steps: 2 })
   await page.mouse.up()
+  await expect.poll(() => [...inbox]).toEqual(['待跟进'])
+  // two quick flips (off, then on), the first write's reply slow: its older
+  // state (off) must not flip the switch back once the second is on screen
+  await expect.poll(() => inboxSwitch.getAttribute('aria-checked')).toBe('true')
+  await page.waitForTimeout(100)
+  inboxDelays.push(900, 0)
+  await inboxSwitch.click()
+  await inboxSwitch.click()
+  const seen = new Set<string | null>()
+  for (let i = 0; i < 14; i++) {
+    seen.add(await inboxSwitch.getAttribute('aria-checked'))
+    await page.waitForTimeout(100)
+  }
+  expect([...seen]).toEqual(['true'])
   await expect.poll(() => [...inbox]).toEqual(['待跟进'])
   await page.getByRole('button', { name: '返回' }).click()
   await page.locator('[data-managed-tag="待跟进"] [data-inbox-tag]').waitFor()

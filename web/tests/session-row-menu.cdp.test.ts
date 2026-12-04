@@ -173,6 +173,8 @@ it('edits tags, filters by tag, notes a follow-up and offers archive from row me
     const colors = new Map<string, string>()
     const upgrades = new Map<string, { reason: string }>()
     const inbox: Array<string> = []
+    // per-write reply delays (ms) for session.tag.manage inbox, in order
+    const inboxDelays: Array<number> = []
     const rows = [
       sessionRow('first', root, 1),
       sessionRow('second', root, 2),
@@ -247,7 +249,10 @@ it('edits tags, filters by tag, notes a follow-up and offers archive from row me
           if (action === 'inbox') {
             inbox.splice(0, inbox.length, ...inbox.filter((t) => t !== tag))
             if (on) inbox.push(tag)
-            return reply({ ok: true, inbox_tags: inbox })
+            const state = [...inbox]
+            const delay = inboxDelays.shift() ?? 0
+            if (delay) await new Promise((done) => setTimeout(done, delay))
+            return reply({ ok: true, inbox_tags: state })
           }
           for (const [id, list] of tags)
             tags.set(id, [
@@ -352,7 +357,7 @@ it('edits tags, filters by tag, notes a follow-up and offers archive from row me
     await page.getByRole('button', { name: '保存' }).click()
     await expect.poll(() => tags.get('first')).toEqual(['待跟进', '复查'])
     await checkTagPanel(page, first, tags, colors)
-    await checkInboxTag(page, rows, tags, inbox)
+    await checkInboxTag(page, rows, tags, inbox, inboxDelays)
     await first.click()
     await page.getByTestId('session-title').click()
     await page.getByRole('button', { name: '添加跟进备注' }).click()
