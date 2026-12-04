@@ -7,7 +7,7 @@
 // and a reveal there fought the restore (the row scrolled to the middle and
 // was pulled back to the saved offset — the 全部 view's return flash,
 // 2026-12-03).
-import { useEffect, useLayoutEffect } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 
 import { trace } from '#/lib/client-trace'
 import { lastOpened } from '#/lib/last-opened'
@@ -17,9 +17,27 @@ import { setRecentSession } from './session-cycle'
 
 let revealed = false
 
+/** the marked row to the middle when it is off screen; false: not painted */
+function revealRecent(id: string, why: 'load' | 'view') {
+  const row = document.querySelector<HTMLElement>(
+    `[data-testid="session-chats"] [data-session="${CSS.escape(id)}"]`,
+  )
+  if (!row) return false
+  const head =
+    document
+      .querySelector<HTMLElement>('.session-list-head')
+      ?.getBoundingClientRect().bottom ?? 0
+  const rect = row.getBoundingClientRect()
+  const inView = rect.top >= head && rect.bottom <= window.innerHeight
+  trace('session-follow', { action: 'recent-mark', id, in_view: inView, why })
+  if (!inView) row.scrollIntoView({ block: 'center' })
+  return true
+}
+
 export function useRecentRowMark(
   phone: boolean,
   painted: Array<{ chats: Array<SessionChat> }>,
+  view: string,
 ) {
   const listed = painted.some((repo) =>
     repo.chats.some((chat) =>
@@ -31,22 +49,18 @@ export function useRecentRowMark(
   // remounted shell) drew its first frame unmarked, and the mark popped in
   // a frame later — the switch still seen on returning (2026-12-04)
   useLayoutEffect(() => setRecentSession(id), [id])
+  // another view (进行中 → 全部) brings the marked row back: in view at
+  // once, before paint — it stayed wherever the new list put it
+  const seenView = useRef(view)
+  useLayoutEffect(() => {
+    if (seenView.current === view) return
+    seenView.current = view
+    if (id) revealRecent(id, 'view')
+  }, [view, id])
   useEffect(() => {
     if (!id || revealed) return
     const raf = requestAnimationFrame(() => {
-      const row = document.querySelector<HTMLElement>(
-        `[data-testid="session-chats"] [data-session="${CSS.escape(id)}"]`,
-      )
-      if (!row) return
-      revealed = true
-      const head =
-        document
-          .querySelector<HTMLElement>('.session-list-head')
-          ?.getBoundingClientRect().bottom ?? 0
-      const rect = row.getBoundingClientRect()
-      const inView = rect.top >= head && rect.bottom <= window.innerHeight
-      trace('session-follow', { action: 'recent-mark', id, in_view: inView })
-      if (!inView) row.scrollIntoView({ block: 'center' })
+      if (revealRecent(id, 'load')) revealed = true
     })
     return () => cancelAnimationFrame(raf)
   }, [id])

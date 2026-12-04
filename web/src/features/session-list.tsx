@@ -315,7 +315,7 @@ export function SessionList({
   )
 
   useSessionListTrace(shown, selected)
-  useRecentRowMark(!split, shown)
+  useRecentRowMark(!split, shown, view)
   // order is the 全部 map's: a view sorts by state, so it does not drag
   useReorderKeys(view === 'all' ? groups : [], savedOrder)
 

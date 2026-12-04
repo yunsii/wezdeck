@@ -31,7 +31,7 @@ const rows = ['alpha', 'beta'].flatMap((repo, repoIndex) =>
   }),
 )
 
-async function openList(page: Page) {
+async function openList(page: Page, detail = false) {
   await page.route('http://127.0.0.1:35791/**', async (route) => {
     const request = route.request()
     const path = new URL(request.url()).pathname
@@ -53,6 +53,21 @@ async function openList(page: Page) {
         observed_at: new Date().toISOString(),
       })
     if (path === '/api/v1/remote/sessions') return reply({ sessions: rows })
+    // a detail for the opened row: an empty reply reads as a deleted
+    // session, which drops it as the last opened one
+    if (detail && path === '/api/v1/remote/session') {
+      const { id = '' } = JSON.parse(
+        new URL(request.url()).searchParams.get('args') ?? '{}',
+      ) as { id?: string }
+      const row = rows.find((r) => r.id === id)
+      if (row)
+        return reply({
+          ...row,
+          messages: [{ role: 'user', text: row.title }],
+          total: 1,
+          start: 0,
+        })
+    }
     return reply({})
   })
   await page.goto(`${base}/zh/console/sessions`)
@@ -154,8 +169,12 @@ async function swipeAcross(page: Page, x: number, dx: number) {
   await cdp.detach()
 }
 
-async function pinsAndHandsOff(page: Page, edge: 'head' | 'scroller') {
-  await openList(page)
+async function pinsAndHandsOff(
+  page: Page,
+  edge: 'head' | 'scroller',
+  detail = false,
+) {
+  await openList(page, detail)
   const initial = await geometry(page)
   expect(initial.horizontalOverflow).toBeLessThanOrEqual(1)
   expect(initial.scrollLeft).toBe(0)
@@ -178,6 +197,100 @@ async function pinsAndHandsOff(page: Page, edge: 'head' | 'scroller') {
     pinned.betaContentTop - (pinned.headBottom - pinned.scrollerTop) + 80,
   )
   await expect.poll(async () => (await geometry(page)).stripText).toBe('beta')
+}
+
+/** On a touch page: a sideways swipe to another view and back keeps the
+ * pinned title in place, and back on 全部 the last opened row is in view */
+async function swipeAndReturn(browser: Browser) {
+  // a sideways swipe to another view and back, on a touch page
+  const touch = await browser.newPage({
+    locale: 'zh-CN',
+    viewport: { width: 390, height: 480 },
+    hasTouch: true,
+  })
+  try {
+    await pinsAndHandsOff(touch, 'head', true)
+    // the pinned title keeps its place every frame of the swipe — measured
+    // against the sliding track, its gutters went a screen off and the
+    // right-hand icon sat at the left (2026-12-04)
+    await touch.evaluate(() => {
+      const w = window as unknown as { faces: Array<string> }
+      w.faces = []
+      const tick = () => {
+        const el = document.querySelector<HTMLElement>(
+          '[data-testid=section-strip-title]',
+        )
+        const strip = el?.closest('[data-testid=section-strip]')
+        if (el && strip) {
+          const box = strip.getBoundingClientRect()
+          const rect = el.getBoundingClientRect()
+          w.faces.push(
+            `${Math.round(rect.left - box.left)},${Math.round(box.right - rect.right)}`,
+          )
+        }
+        requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    })
+    const tabs = touch.getByTestId('session-view-tabs')
+    const selected = () =>
+      tabs.locator('[aria-selected=true]').getAttribute('data-view')
+    const from = await selected()
+    await swipeAcross(touch, 80, 220)
+    await expect.poll(selected).not.toBe(from)
+    await swipeAcross(touch, 310, -220)
+    await expect.poll(selected).toBe(from)
+    await touch.waitForTimeout(300)
+    const faces = await touch.evaluate(
+      () => (window as unknown as { faces: Array<string> }).faces,
+    )
+    expect(new Set(faces)).toEqual(new Set(['0,0']))
+    // the last opened row, off screen: back on 全部 from 进行中 it is in
+    // view from the first frame (it stayed wherever the list put it)
+    await touch.locator('[data-session="beta-4"]').click()
+    await touch.waitForURL('**/console/sessions/beta-4')
+    // recorded as last opened first (a back in the same frame left
+    // before that)
+    await expect
+      .poll(() =>
+        touch.evaluate(() => localStorage.getItem('wezdeck-last-session')),
+      )
+      .toBe('beta-4')
+    await touch.goBack()
+    await touch.locator('[data-session="beta-4"]').waitFor()
+    await touch.waitForTimeout(400)
+    await scrollList(touch, 0)
+    await tabs.locator('[data-view=running]').click()
+    await expect.poll(selected).toBe('running')
+    await touch.evaluate(() => {
+      const w = window as unknown as { seen: Array<boolean> }
+      w.seen = []
+      const tick = () => {
+        const row = document.querySelector(
+          '[data-testid=session-chats] [data-session="beta-4"]',
+        )
+        if (row) {
+          const head =
+            document
+              .querySelector('.session-list-head')
+              ?.getBoundingClientRect().bottom ?? 0
+          const rect = row.getBoundingClientRect()
+          w.seen.push(rect.top >= head && rect.bottom <= window.innerHeight)
+        }
+        if (w.seen.length < 20) requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    })
+    await tabs.locator('[data-view=all]').click()
+    await touch.waitForTimeout(800)
+    const seen = await touch.evaluate(
+      () => (window as unknown as { seen: Array<boolean> }).seen,
+    )
+    expect(seen.length).toBe(20)
+    expect(seen.every(Boolean), JSON.stringify(seen)).toBe(true)
+  } finally {
+    await touch.close()
+  }
 }
 
 describe('Repository titles keep the scrolled list oriented', () => {
@@ -277,53 +390,7 @@ describe('Repository titles keep the scrolled list oriented', () => {
     } finally {
       await page.close()
     }
-    // a sideways swipe to another view and back, on a touch page
-    const touch = await browser.newPage({
-      locale: 'zh-CN',
-      viewport: { width: 390, height: 480 },
-      hasTouch: true,
-    })
-    try {
-      await pinsAndHandsOff(touch, 'head')
-      // the pinned title keeps its place — measured mid-swipe against the sliding track, its
-      // gutters went a screen off and the right-hand icon sat at the left
-      // (2026-12-04)
-      // every frame through the swipe: where the title sits in the strip
-      await touch.evaluate(() => {
-        const w = window as unknown as { faces: Array<string> }
-        w.faces = []
-        const tick = () => {
-          const el = document.querySelector<HTMLElement>(
-            '[data-testid=section-strip-title]',
-          )
-          const strip = el?.closest('[data-testid=section-strip]')
-          if (el && strip) {
-            const box = strip.getBoundingClientRect()
-            const rect = el.getBoundingClientRect()
-            w.faces.push(
-              `${Math.round(rect.left - box.left)},${Math.round(box.right - rect.right)}`,
-            )
-          }
-          requestAnimationFrame(tick)
-        }
-        requestAnimationFrame(tick)
-      })
-      const tabs = touch.getByTestId('session-view-tabs')
-      const selected = () =>
-        tabs.locator('[aria-selected=true]').getAttribute('data-view')
-      const from = await selected()
-      await swipeAcross(touch, 80, 220)
-      await expect.poll(selected).not.toBe(from)
-      await swipeAcross(touch, 310, -220)
-      await expect.poll(selected).toBe(from)
-      await touch.waitForTimeout(300)
-      const faces = await touch.evaluate(
-        () => (window as unknown as { faces: Array<string> }).faces,
-      )
-      expect(new Set(faces)).toEqual(new Set(['0,0']))
-    } finally {
-      await touch.close()
-    }
+    await swipeAndReturn(browser)
   }, 30_000)
 
   it('wide: the strip at the split column top rolls to the next repository', async () => {
