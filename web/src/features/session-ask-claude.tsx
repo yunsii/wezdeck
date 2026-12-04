@@ -1,223 +1,38 @@
-// Claude's AskUserQuestion on the phone (host agent_claude_ask.go). Inside
-// SessionDetail (onResolve provided), tapping an option advances steps or
-// dismisses the card at 0ms while queuing keys serially; standalone demos keep
-// usePromptAction's loading → waiting flow.
+// Claude's AskUserQuestion on the phone (host agent_claude_ask.go). The card
+// is a local form (claude-ask-form.ts): taps pick, typed text fills the
+// "Type something" row (or a preview's note), and Submit sends the whole
+// answer as one key plan — inside SessionDetail (onResolve) the card leaves
+// at 0 ms while the plan plays; standalone demos keep usePromptAction's
+// loading → waiting flow.
 import { useLingui } from '@lingui/react/macro'
-import { Fragment, useState } from 'react'
+import { Fragment } from 'react'
 
 import { Button } from '#/components/ui/button'
 import { Disclosure } from '#/components/ui/disclosure'
 import { Input } from '#/components/ui/input'
-import { createSerialQueue } from '#/lib/optimistic-state'
 import { cn } from '#/lib/utils'
-import {
-  PromptActionStatus,
-  promptButtonClass,
-  usePromptAction,
-} from './prompt-action-state'
+import { PromptActionStatus, promptButtonClass } from './prompt-action-state'
 import type { PromptPending } from './prompt-action-state'
-import {
-  claudeAskMultiDoneKeys,
-  claudeAskTypeDigit,
-  claudeAskTypedDoneKeys,
-  sendClaudeAskKeys,
-  sendClaudeAskPick,
-  settle,
-} from './claude-ask-keys'
+import { askAnswerLabel, typeSomethingDigit } from './claude-ask-keys'
+import { useClaudeAskForm } from './claude-ask-form'
+import type { AskSendFn } from './claude-ask-form'
 import { SessionElicitation } from './session-elicitation'
-import type { Elicitation, PromptResolveFn } from './session-elicitation'
+import type {
+  ElicitOption,
+  Elicitation,
+  PromptResolveFn,
+} from './session-elicitation'
 
-/**
- * a key into the agent pane; text = the answer for the "Type something"
- * row, hold = paste it without Enter (multi-select)
- */
-type AskKeyFn = (
-  key: string,
-  text?: string,
-  hold?: boolean,
-) => Promise<unknown> | void
-
-const KEY_DIGITS = 4 // the host key allowlist: 1–4 (AskUserQuestion has ≤ 4)
-const claudeAskQueue = createSerialQueue()
-
-function useClaudeAskState({
-  elicitation,
-  onKey,
-  hostPromptKey,
-  onResolve,
-}: {
-  elicitation: Elicitation
-  onKey: AskKeyFn
-  hostPromptKey?: string
-  onResolve?: PromptResolveFn
-}) {
-  const questions = elicitation.questions
-  const askId = elicitation.tool_call_id ?? ''
-  const optimistic = Boolean(onResolve)
-  const queueKey = `claude-ask:${hostPromptKey ?? askId}`
-  const [picked, setPicked] = useState<{ id: string; labels: Array<string> }>({
-    id: askId,
-    labels: [],
-  })
-  const [multiPicked, setMultiPicked] = useState<{
-    id: string
-    byStep: Record<number, Array<number>>
-  }>({ id: askId, byStep: {} })
-  const labels = picked.id === askId ? picked.labels : []
-  const review =
-    Boolean(elicitation.review) ||
-    (questions.length > 1 && labels.length >= questions.length)
-  const step = Math.min(labels.length, questions.length - 1)
-  const current = questions.at(step)
-  const multiByStep = multiPicked.id === askId ? multiPicked.byStep : {}
-  const multiChecked = multiByStep[step] ?? []
-  const total = questions.length
-  const promptKey = `${askId}:${step}:${review ? 'review' : 'ask'}`
-  const { pending, run } = usePromptAction(promptKey)
-
-  const enqueueKey = (key: string) =>
-    claudeAskQueue.enqueue(queueKey, async () => (await onKey(key)) !== false)
-  const typeDigit = claudeAskTypeDigit(current)
-  // the host sends the row's digit and pastes the text (+ Enter on a
-  // single-select list); a multi-select question then finishes with keys
-  const sendTyped = async (text: string) => {
-    const hold = Boolean(current?.multi_select)
-    if ((await onKey(String(typeDigit), text, hold)) === false) return false
-    const done = claudeAskTypedDoneKeys(current, total)
-    if (!done.length) return true
-    await settle()
-    return sendClaudeAskKeys(done, onKey)
-  }
-  const sendAnswer = (index: number, text?: string) =>
-    text ? sendTyped(text) : sendClaudeAskPick(current, index, onKey)
-  const enqueuePick = (index: number, text?: string) =>
-    claudeAskQueue.enqueue(queueKey, () => sendAnswer(index, text))
-
-  const sendMultiDone = () =>
-    sendClaudeAskKeys(claudeAskMultiDoneKeys(total), onKey)
-  const enqueueMultiDone = () => claudeAskQueue.enqueue(queueKey, sendMultiDone)
-
-  /** text: a typed answer for the "Type something" row (index unused) */
-  const pick = async (index: number, label: string, text?: string) => {
-    const stayWaiting = total <= 1
-    if (optimistic && onResolve) {
-      if (stayWaiting) {
-        await onResolve({
-          kind: 'prompt-submit',
-          promptKey: hostPromptKey ?? askId,
-          execute: async () => (await enqueuePick(index, text)).ok,
-        })
-        return
-      }
-      const prevLabels = labels
-      setPicked({ id: askId, labels: [...prevLabels, label] })
-      const res = await enqueuePick(index, text)
-      if (!res.ok && !res.aborted) setPicked({ id: askId, labels: prevLabels })
-      return
-    }
-    const ok = await run(
-      text ? 'type' : `opt-${index}`,
-      () => sendAnswer(index, text),
-      { stayWaiting },
-    )
-    if (ok && !stayWaiting) setPicked({ id: askId, labels: [...labels, label] })
-  }
-
-  const toggleMulti = async (oi: number) => {
-    if (optimistic) {
-      const prev = multiChecked
-      const next = prev.includes(oi)
-        ? prev.filter((item) => item !== oi)
-        : [...prev, oi]
-      setMultiPicked({ id: askId, byStep: { ...multiByStep, [step]: next } })
-      const res = await enqueueKey(String(oi + 1))
-      if (!res.ok && !res.aborted) {
-        setMultiPicked((cur) => ({
-          id: askId,
-          byStep: { ...(cur.id === askId ? cur.byStep : {}), [step]: prev },
-        }))
-      }
-      return
-    }
-    await run(`opt-${oi}`, () => onKey(String(oi + 1)), {
-      kind: 'toggle',
-      stayWaiting: false,
-    })
-  }
-
-  const submitMulti = async () => {
-    const stayWaiting = total <= 1
-    if (optimistic && onResolve) {
-      if (stayWaiting) {
-        await onResolve({
-          kind: 'prompt-submit',
-          promptKey: hostPromptKey ?? askId,
-          execute: async () => (await enqueueMultiDone()).ok,
-        })
-        return
-      }
-      const prevLabels = labels
-      setPicked({ id: askId, labels: [...prevLabels, '✓'] })
-      const res = await enqueueMultiDone()
-      if (!res.ok && !res.aborted) setPicked({ id: askId, labels: prevLabels })
-      return
-    }
-    const ok = await run('enter', () => sendMultiDone(), { stayWaiting })
-    if (ok && !stayWaiting) setPicked({ id: askId, labels: [...labels, '✓'] })
-  }
-
-  const submitReview = () => {
-    if (optimistic && onResolve) {
-      void onResolve({
-        kind: 'prompt-submit',
-        promptKey: hostPromptKey ?? askId,
-        execute: async () => (await enqueueKey('Enter')).ok,
-      })
-      return
-    }
-    void run('submit', () => onKey('Enter'))
-  }
-
-  const cancelAsk = () => {
-    if (optimistic && onResolve) {
-      claudeAskQueue.abort(queueKey)
-      setPicked({ id: askId, labels: [] })
-      void onResolve({
-        kind: 'prompt-cancel',
-        promptKey: hostPromptKey ?? askId,
-        execute: async () => (await onKey('Escape')) !== false,
-      })
-      return
-    }
-    void (async () => {
-      const ok = await run('cancel', () => onKey('Escape'), { kind: 'cancel' })
-      if (ok) setPicked({ id: askId, labels: [] })
-    })()
-  }
-
-  return {
-    questions,
-    labels,
-    review,
-    step,
-    current,
-    typeDigit,
-    multiChecked,
-    total,
-    pending,
-    pick,
-    toggleMulti,
-    submitMulti,
-    submitReview,
-    cancelAsk,
-  }
-}
+const KEY_DIGITS = 4 // AskUserQuestion has ≤ 4 options; 5 = Type something
 
 // box-drawing (U+2500–257F) or block elements (U+2580–259F)
-const DIAGRAM_CHARS = /[\u2500-\u259f]/
+const DIAGRAM_CHARS = /[─-▟]/
 function isDiagram(text: string) {
   return DIAGRAM_CHARS.test(text)
 }
+
+const cardButton =
+  'flex min-h-11 items-center justify-center px-3 text-body disabled:opacity-40'
 
 export function ClaudeAsk({
   elicitation,
@@ -230,28 +45,22 @@ export function ClaudeAsk({
   elicitation: Elicitation
   screen?: string
   disabled: boolean
-  onKey: (key: string) => Promise<unknown> | void
+  onKey: AskSendFn
   promptKey?: string
   onResolve?: PromptResolveFn
 }) {
   const { t } = useLingui()
-  const {
-    questions,
-    labels,
-    review,
-    step,
-    current,
-    typeDigit,
-    multiChecked,
-    total,
-    pending,
-    pick,
-    toggleMulti,
-    submitMulti,
-    submitReview,
-    cancelAsk,
-  } = useClaudeAskState({ elicitation, onKey, hostPromptKey, onResolve })
+  const form = useClaudeAskForm({
+    elicitation,
+    send: onKey,
+    hostPromptKey,
+    onResolve,
+  })
+  const { questions, total, step, current, pending } = form
+  const locked = disabled || Boolean(pending)
+  const review = Boolean(elicitation.review)
   const number = step + 1
+  const typeDigit = current ? typeSomethingDigit(current) : ''
 
   return (
     <div
@@ -264,43 +73,21 @@ export function ClaudeAsk({
       aria-busy={Boolean(pending)}
     >
       <p className="text-body font-medium">
-        {total > 1 && !review
+        {total > 1 && current && !review
           ? t`The agent is asking you (question ${number} of ${total})`
           : t`The agent is asking you`}
       </p>
-      {labels.length ? (
-        <ul className="grid gap-1 text-caption">
-          {labels.map((label, i) => (
-            <li
-              key={`${i}-${label}`}
-              className="grid grid-cols-[auto_minmax(0,1fr)] gap-2"
-            >
-              <span className="text-brand-label">
-                {questions[i]?.header || questions[i]?.question}
-              </span>
-              <span className="font-medium break-words">{label}</span>
-            </li>
-          ))}
-        </ul>
-      ) : null}
       {review ? (
         <div className="grid gap-2">
           <p className="text-body leading-snug">
             {t`All questions answered. The agent waits until you submit.`}
           </p>
-          <Button
-            variant="solid"
-            type="button"
-            disabled={disabled || Boolean(pending)}
-            onClick={submitReview}
-            data-testid="ask-submit"
-            className={cn(
-              'flex min-h-12 items-center justify-center px-3 text-body disabled:opacity-40',
-              promptButtonClass(pending, 'submit', 'solid'),
-            )}
-          >
-            {t`Submit answers`}
-          </Button>
+          <SubmitButton
+            disabled={locked}
+            pending={pending}
+            onClick={form.submitReview}
+            label={t`Submit answers`}
+          />
         </div>
       ) : current ? (
         <div className="grid gap-2">
@@ -309,107 +96,96 @@ export function ClaudeAsk({
           </p>
           {current.multi_select ? (
             <p className="text-meta text-brand-label">
-              {t`Multiple choice: each tap toggles an option; check the screen below, then press Enter.`}
+              {t`Multiple choice: tap to tick options; you can add your own answer too.`}
             </p>
           ) : null}
-          {current.options.slice(0, KEY_DIGITS).map((opt, oi) => {
-            const isChecked = current.multi_select && multiChecked.includes(oi)
-            const preview = opt.preview?.trim()
-            return (
-              <Fragment key={`${oi}-${opt.label}`}>
-                <Button
-                  variant="key"
-                  type="button"
-                  disabled={disabled || Boolean(pending)}
-                  aria-pressed={current.multi_select ? isChecked : undefined}
-                  onClick={() =>
-                    current.multi_select
-                      ? void toggleMulti(oi)
-                      : void pick(oi, opt.label)
-                  }
-                  className={cn(
-                    'grid min-h-12 gap-0.5 px-3 py-2.5 text-left disabled:opacity-40',
-                    isChecked && 'border-brand-running bg-brand-running/10',
-                    promptButtonClass(pending, `opt-${oi}`),
-                  )}
-                >
-                  <span className="text-body font-medium">
-                    {isChecked ? '✓ ' : ''}
-                    {oi + 1}. {opt.label}
-                  </span>
-                  {opt.description ? (
-                    <span className="text-caption text-brand-muted">
-                      {opt.description}
-                    </span>
-                  ) : null}
-                </Button>
-                {preview ? (
-                  // the TUI draws this on the right of the list; on a phone
-                  // it sits under its option (questions say "the version on the right")
-                  <pre
-                    data-testid="ask-option-preview"
-                    className={cn(
-                      '-mt-1 max-h-48 min-w-0 max-w-full overflow-auto rounded-control bg-brand-surface px-3 py-2 font-mono text-meta leading-snug text-brand-muted',
-                      // a box-drawn mockup only reads with its lines intact:
-                      // scroll sideways; a prose draft wraps
-                      isDiagram(preview)
-                        ? 'whitespace-pre'
-                        : '[overflow-wrap:anywhere] whitespace-pre-wrap',
-                    )}
-                  >
-                    {preview}
-                  </pre>
-                ) : null}
-              </Fragment>
-            )
-          })}
-          {typeDigit ? (
-            <AskTypedAnswer
-              // a fresh field per question
-              key={`${step}:${current.question}`}
-              digit={typeDigit}
-              disabled={disabled || Boolean(pending)}
-              pending={pending}
-              onSubmit={(text) =>
-                void pick(
-                  -1,
-                  current.multi_select
-                    ? [
-                        ...multiChecked.map((i) => current.options[i]?.label),
-                        text,
-                      ].join(', ')
-                    : text,
-                  text,
-                )
+          {current.options.slice(0, KEY_DIGITS).map((opt, oi) => (
+            <AskOption
+              key={`${oi}-${opt.label}`}
+              option={opt}
+              index={oi}
+              checked={form.sel.picks.includes(oi)}
+              multi={Boolean(current.multi_select)}
+              disabled={locked}
+              onClick={() =>
+                current.multi_select ? form.toggle(oi) : form.pick(oi)
               }
             />
-          ) : null}
-          {current.multi_select ? (
-            <Button
-              variant="key"
-              type="button"
-              disabled={disabled || Boolean(pending)}
-              onClick={() => void submitMulti()}
-              className={cn(
-                'flex min-h-11 items-center justify-center px-3 text-body disabled:opacity-40',
-                promptButtonClass(pending, 'enter'),
-              )}
-            >
-              {t`Enter`}
-            </Button>
+          ))}
+          <AskTypedAnswer
+            // a fresh field per question
+            key={`${step}:${current.question}`}
+            value={form.sel.other}
+            placeholder={
+              current.has_preview
+                ? t`Add a note to your pick…`
+                : t`${typeDigit}. Type your own answer…`
+            }
+            disabled={
+              locked || (Boolean(current.has_preview) && !form.sel.picks.length)
+            }
+            onChange={form.setOther}
+            onEnter={() => {
+              if (form.answered) form.next()
+            }}
+          />
+          {current.multi_select || current.has_preview || form.sel.other ? (
+            <SubmitButton
+              disabled={locked || !form.answered}
+              pending={pending}
+              onClick={form.next}
+              label={total > 1 ? t`Next question` : t`Submit answer`}
+            />
           ) : null}
         </div>
-      ) : null}
+      ) : (
+        <div className="grid gap-2">
+          <ul className="grid gap-1" data-testid="ask-summary">
+            {questions.map((q, i) => (
+              <li key={`${i}-${q.question}`}>
+                <Button
+                  variant="plain"
+                  type="button"
+                  disabled={locked}
+                  onClick={() => form.goTo(i)}
+                  className="grid w-full grid-cols-[auto_minmax(0,1fr)] gap-2 py-1 text-left text-caption"
+                >
+                  <span className="text-brand-label">
+                    {q.header || q.question}
+                  </span>
+                  <span className="font-medium break-words">
+                    {askAnswerLabel(q, form.sels[i]) || t`Not answered`}
+                  </span>
+                </Button>
+              </li>
+            ))}
+          </ul>
+          <SubmitButton
+            disabled={locked || !form.allAnswered}
+            pending={pending}
+            onClick={form.submit}
+            label={t`Submit answers`}
+          />
+        </div>
+      )}
       <div className="flex flex-wrap gap-2">
+        {step > 0 && !review ? (
+          <Button
+            variant="key"
+            type="button"
+            disabled={locked}
+            onClick={() => form.goTo(step - 1)}
+            className={cardButton}
+          >
+            {t`Previous`}
+          </Button>
+        ) : null}
         <Button
           variant="key"
           type="button"
-          disabled={disabled || Boolean(pending)}
-          onClick={cancelAsk}
-          className={cn(
-            'flex min-h-11 items-center justify-center px-3 text-body disabled:opacity-40',
-            promptButtonClass(pending, 'cancel'),
-          )}
+          disabled={locked}
+          onClick={form.cancel}
+          className={cn(cardButton, promptButtonClass(pending, 'cancel'))}
         >
           {t`Cancel (Esc)`}
         </Button>
@@ -417,8 +193,8 @@ export function ClaudeAsk({
       <PromptActionStatus
         pending={pending}
         idle={
-          !review && !current?.multi_select
-            ? t`Tap an option to send its number into the agent pane.`
+          current && total > 1
+            ? t`Answers are sent together when you submit.`
             : undefined
         }
         sendingText={t`Submitting your answer…`}
@@ -438,57 +214,132 @@ export function ClaudeAsk({
   )
 }
 
-/** Claude's "Type something" row: an answer in the user's own words */
-function AskTypedAnswer({
-  digit,
+function AskOption({
+  option,
+  index,
+  checked,
+  multi,
   disabled,
-  pending,
-  onSubmit,
+  onClick,
 }: {
-  digit: number
+  option: ElicitOption
+  index: number
+  checked: boolean
+  multi: boolean
   disabled: boolean
-  pending: PromptPending | null
-  onSubmit: (text: string) => void
+  onClick: () => void
+}) {
+  const preview = option.preview?.trim()
+  return (
+    <Fragment>
+      <Button
+        variant="key"
+        type="button"
+        disabled={disabled}
+        aria-pressed={checked}
+        onClick={onClick}
+        className={cn(
+          'grid min-h-12 gap-0.5 px-3 py-2.5 text-left disabled:opacity-40',
+          checked && 'border-brand-running bg-brand-running/10',
+        )}
+      >
+        <span className="text-body font-medium">
+          {checked && multi ? '✓ ' : ''}
+          {index + 1}. {option.label}
+        </span>
+        {option.description ? (
+          <span className="text-caption text-brand-muted">
+            {option.description}
+          </span>
+        ) : null}
+      </Button>
+      {preview ? (
+        // the TUI draws this on the right of the list; on a phone it sits
+        // under its option (questions say "the version on the right")
+        <pre
+          data-testid="ask-option-preview"
+          className={cn(
+            '-mt-1 max-h-48 min-w-0 max-w-full overflow-auto rounded-control bg-brand-surface px-3 py-2 font-mono text-meta leading-snug text-brand-muted',
+            // a box-drawn mockup only reads with its lines intact: scroll
+            // sideways; a prose draft wraps
+            isDiagram(preview)
+              ? 'whitespace-pre'
+              : '[overflow-wrap:anywhere] whitespace-pre-wrap',
+          )}
+        >
+          {preview}
+        </pre>
+      ) : null}
+    </Fragment>
+  )
+}
+
+/** Claude's "Type something" row, or the note on a preview pick */
+function AskTypedAnswer({
+  value,
+  placeholder,
+  disabled,
+  onChange,
+  onEnter,
+}: {
+  value: string
+  placeholder: string
+  disabled: boolean
+  onChange: (text: string) => void
+  onEnter: () => void
 }) {
   const { t } = useLingui()
-  const [text, setText] = useState('')
-  const answer = text.trim()
   return (
     <form
-      className="flex items-center gap-2"
       data-testid="ask-typed"
       onSubmit={(event) => {
         event.preventDefault()
-        if (answer && !disabled) onSubmit(answer)
+        if (!disabled) onEnter()
       }}
     >
       <Input
         variant="field"
-        value={text}
+        value={value}
         disabled={disabled}
-        onChange={(event) => setText(event.target.value)}
-        placeholder={t`${digit}. Type your own answer…`}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
         aria-label={t`Your own answer`}
-        enterKeyHint="send"
+        enterKeyHint="next"
         maxLength={2000}
-        className="min-w-0 flex-1"
       />
-      <Button
-        variant="key"
-        type="submit"
-        disabled={disabled || !answer}
-        className={cn(
-          'flex min-h-11 shrink-0 items-center justify-center px-3 text-body disabled:opacity-40',
-          promptButtonClass(pending, 'type'),
-        )}
-      >
-        {t`Send`}
-      </Button>
     </form>
   )
 }
 
-/** the agent's question card: Claude's step by step, Grok / Agy's dialog */
+function SubmitButton({
+  disabled,
+  pending,
+  onClick,
+  label,
+}: {
+  disabled: boolean
+  pending: PromptPending | null
+  onClick: () => void
+  label: string
+}) {
+  return (
+    <Button
+      variant="solid"
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      data-testid="ask-submit"
+      className={cn(
+        'flex min-h-12 items-center justify-center px-3 text-body disabled:opacity-40',
+        promptButtonClass(pending, 'submit', 'solid'),
+      )}
+    >
+      {label}
+    </Button>
+  )
+}
+
+/** the agent's question card: Claude's local form, Grok / Agy's dialog */
 export function AskCard({
   agent,
   elicitation,
@@ -502,7 +353,8 @@ export function AskCard({
   elicitation: Elicitation
   screen?: string
   disabled: boolean
-  sendKey: (key: string, text?: string, hold?: boolean) => Promise<unknown>
+  /** a key, or (Claude) a whole answer's steps */
+  sendKey: AskSendFn
   promptKey?: string
   onResolve?: PromptResolveFn
 }) {
@@ -523,7 +375,7 @@ export function AskCard({
       elicitation={elicitation}
       screen={screen}
       disabled={disabled}
-      sendKey={sendKey}
+      sendKey={(key) => Promise.resolve(sendKey(key))}
       promptKey={promptKey}
       onResolve={onResolve}
     />

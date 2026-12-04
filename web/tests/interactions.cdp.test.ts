@@ -4,6 +4,8 @@
 // covers: web/src/features/session-permission.tsx
 // covers: web/src/features/session-elicitation.tsx
 // covers: web/src/features/session-ask-claude.tsx
+// covers: web/src/features/claude-ask-form.ts
+// covers: web/src/features/claude-ask-keys.ts
 // covers: web/src/features/console-me.tsx
 // covers: web/src/components/ui/disclosure.tsx
 // covers: web/src/features/chat-tools.tsx

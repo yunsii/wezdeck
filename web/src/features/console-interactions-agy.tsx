@@ -1,6 +1,7 @@
 // 交互调试 entries for Antigravity CLI (agy): command permission approval,
 // ask_question elicitation, collapsible thinking + rich tool details, and the
 // status bar execution-mode tags (Auto / 未开 Auto / plan / full-access).
+import type { AskStep } from './claude-ask-keys'
 import { ChatThread } from './chat-thread'
 import type { Message } from './chat-thread'
 import type { Detail } from './console-sessions'
@@ -152,9 +153,7 @@ function AgyModeBarDemo() {
 }
 
 export function agySections(
-  keyFor: (
-    name: string,
-  ) => (key: string, text?: string, hold?: boolean) => Promise<void>,
+  keyFor: (name: string) => (key: string | Array<AskStep>) => Promise<void>,
 ): Array<Section> {
   return [
     {

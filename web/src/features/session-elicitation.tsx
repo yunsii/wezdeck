@@ -14,6 +14,7 @@ import {
   usePromptAction,
 } from './prompt-action-state'
 import { AskCard } from './session-ask-claude'
+import type { AskStep } from './claude-ask-keys'
 import type { Detail } from './console-sessions'
 import { PermissionCard } from './session-permission'
 import { SessionPermissionKeys, SessionPlanReview } from './session-plan-keys'
@@ -427,8 +428,8 @@ export function PromptPanels({
   data?: Detail
   sending: boolean
   canWrite: boolean
-  /** text: Claude's typed answer for an AskUserQuestion input row; hold: no Enter */
-  onKey: (key: string, text?: string, hold?: boolean) => Promise<unknown>
+  /** a key, or (Claude AskUserQuestion) a whole answer's steps */
+  onKey: (key: string | Array<AskStep>) => Promise<unknown>
   onResolve?: PromptResolveFn
 }) {
   const waiting = data?.status === 'waiting' || Boolean(data?.waiting_kind)

@@ -2,6 +2,7 @@
 // where the page learns it from, what a tap sends, a live demo and tags. The
 // list orders each group by tag priority (TAGS) so one agent's entries sit
 // together instead of scattered by when they were added.
+import type { AskStep } from './claude-ask-keys'
 import { SlashCommandRow } from './chat-command'
 import { ToolBody } from './chat-diff'
 import { ChatThread } from './chat-thread'
@@ -70,9 +71,7 @@ export type Section = {
 
 /** one entry per interaction: where it comes from, what a tap sends, a live demo */
 export function buildSections(
-  keyFor: (
-    name: string,
-  ) => (key: string, text?: string, hold?: boolean) => Promise<void>,
+  keyFor: (name: string) => (key: string | Array<AskStep>) => Promise<void>,
   now: number,
 ): Array<Section> {
   const all: Array<Section> = [
@@ -107,9 +106,7 @@ export function buildSections(
 
 /** what the agent waits on: questions, permission prompts, plans, keys */
 function promptSections(
-  keyFor: (
-    name: string,
-  ) => (key: string, text?: string, hold?: boolean) => Promise<void>,
+  keyFor: (name: string) => (key: string | Array<AskStep>) => Promise<void>,
 ): Array<Omit<Section, 'group'>> {
   return [
     {
@@ -121,8 +118,8 @@ function promptSections(
         en: 'An AskUserQuestion call without a result in the transcript (agent_claude_ask.go)',
       },
       keys: {
-        zh: '选项序号 1–4；自己写的答案：序号移到输入行（选项数 + 1）、粘贴文字、Enter',
-        en: 'Option digit 1–4; your own answer: the digit moves to the input row (options + 1), paste, Enter',
+        zh: '卡片是本地表单，提交时一次发出整串（buildClaudeAskSteps）：点选项发序号；自己写：输入行序号（选项数 + 1）、粘贴、Enter',
+        en: 'A local form; Submit sends one key plan (buildClaudeAskSteps): a tap sends its digit; your own answer: the digit of the input row (options + 1), paste, Enter',
       },
       demo: (
         <AskCard
@@ -142,8 +139,8 @@ function promptSections(
         en: 'AskUserQuestion options with a preview: the TUI draws it on the right, the phone under its option (agent_grok.go parseAskQuestions)',
       },
       keys: {
-        zh: '序号只移动光标，再 Enter 选中',
-        en: 'A digit moves the cursor, then Enter picks',
+        zh: '序号只移动光标，再 Enter 选中；备注：序号、n、粘贴、Enter（选第 1 个时先按 2 再按 1，备注才绑定到它）',
+        en: 'A digit moves the cursor, then Enter picks; a note: digit, n, paste, Enter (for row 1 press 2 then 1 first, or the note binds to no option)',
       },
       demo: (
         <AskCard
@@ -166,8 +163,8 @@ function promptSections(
         en: 'An AskUserQuestion call without a result, several questions; once all are answered the TUI waits on “Submit answers” (review)',
       },
       keys: {
-        zh: '每题一个序号，最后 Enter 提交',
-        en: 'A digit per question, then Enter to submit',
+        zh: 'TUI 已停在提交页（review）：只发 Enter',
+        en: 'The TUI already waits on the review page: Enter only',
       },
       demo: (
         <AskCard
@@ -313,9 +310,7 @@ function promptSections(
 /** what shows in the conversation itself: progress, compaction, commands, diffs */
 function streamSections(
   now: number,
-  keyFor: (
-    name: string,
-  ) => (key: string, text?: string, hold?: boolean) => Promise<void>,
+  keyFor: (name: string) => (key: string | Array<AskStep>) => Promise<void>,
 ): Array<Omit<Section, 'group'>> {
   return [
     {

@@ -1,74 +1,102 @@
-// Keys for one tap on a Claude AskUserQuestion option. The plain list picks
-// on the digit alone; with option previews (side-by-side layout) a digit only
-// moves the cursor and Enter picks — a lone digit left the question waiting.
+// A whole Claude AskUserQuestion answer as one key plan. The card is a local
+// form (picks + typed text per question); Submit compiles it here and the
+// host plays the steps in order, 150 ms apart (agent_claude_ask_answer.go).
+// After Orca's buildAskAnswerKeys (stablyai/orca native-chat-ask-answer.ts);
+// every rule below was replayed on Claude Code 2.1.336 — re-check them with
+// scripts/dev/claude-ask-replay.sh after a Claude Code upgrade
+// (scenarios: web/tests/fixtures/claude-ask-scenarios.json).
 import type { ElicitQuestion } from './session-elicitation'
 
-export function claudeAskPickKeys(
-  question: ElicitQuestion | undefined,
-  index: number,
-): Array<string> {
-  const digit = String(index + 1)
-  if (question?.has_preview && !question.multi_select) return [digit, 'Enter']
-  return [digit]
+export type AskStep = { key: string } | { text: string }
+
+/** one question's answer: option indices in display order + typed text */
+export type AskSelection = { picks: Array<number>; other: string }
+
+export const emptySelection = (): AskSelection => ({ picks: [], other: '' })
+
+/** The digit of the "Type something" row (options + 1). */
+export function typeSomethingDigit(question: ElicitQuestion): string {
+  return String(question.options.length + 1)
+}
+
+/** Answered enough to submit: a pick, or typed text (a preview note needs a pick). */
+export function askAnswered(
+  question: ElicitQuestion,
+  sel: AskSelection | undefined,
+): boolean {
+  if (!sel) return false
+  if (sel.picks.length > 0) return true
+  return !question.has_preview && sel.other.trim().length > 0
 }
 
 /**
- * Digit of Claude's "Type something" row (options + 1), or 0 when the
- * question has none: preview layouts offer notes (`n`) instead.
+ * Per question:
+ * - single-select: the digit picks and moves on;
+ * - single-select + typed: the Type something digit focuses its row (it
+ *   does not pick it), paste, Enter;
+ * - preview layout: a digit only focuses, Enter picks; a note goes in
+ *   between with `n` + paste (Claude gets "selected preview … notes: …"),
+ *   and a note on row 1 first moves focus away and back;
+ * - multi-select: each digit toggles; typed text: the row's digit, paste
+ *   (the paste ticks the row — Enter there would untick it), then Tab to
+ *   Next and Enter; without text Tab alone moves on from a checkbox row
+ *   (Right only moves the text cursor inside the typed row).
+ * Several questions, or one multi-select question, end on the review page:
+ * one more Enter submits. review: the pane is already there.
  */
-export function claudeAskTypeDigit(question: ElicitQuestion | undefined) {
-  if (!question || question.has_preview) return 0
-  const n = question.options.length
-  return n >= 1 && n <= 4 ? n + 1 : 0
+export function buildClaudeAskSteps(
+  questions: ReadonlyArray<ElicitQuestion>,
+  selections: ReadonlyArray<AskSelection | undefined>,
+  review = false,
+): Array<AskStep> {
+  if (review) return [{ key: 'Enter' }]
+  const steps: Array<AskStep> = []
+  const key = (k: string) => steps.push({ key: k })
+  questions.forEach((q, qi) => {
+    const sel = selections[qi] ?? emptySelection()
+    const other = sel.other.trim()
+    if (q.multi_select) {
+      for (const i of sel.picks) key(String(i + 1))
+      if (other) {
+        key(typeSomethingDigit(q))
+        steps.push({ text: other })
+        key('Tab')
+        key('Enter')
+      } else key('Tab')
+    } else if (q.has_preview) {
+      const index = sel.picks[0] ?? 0
+      // row 1 starts focused, and a note only binds to a row focus moved
+      // to: "1, n, note" sent "(no option selected) notes: …" (Orca's
+      // STA note; replayed on 2.1.336)
+      if (index === 0 && other && q.options.length > 1) key('2')
+      key(String(index + 1))
+      if (other) {
+        key('n')
+        steps.push({ text: other })
+      }
+      key('Enter')
+    } else if (other) {
+      key(typeSomethingDigit(q))
+      steps.push({ text: other })
+      key('Enter')
+    } else key(String((sel.picks[0] ?? 0) + 1))
+  })
+  const endsOnReview =
+    questions.length > 1 || Boolean(questions[0]?.multi_select)
+  if (endsOnReview) key('Enter')
+  return steps
 }
 
-/**
- * Keys after a typed answer is pasted into a multi-select row (the paste
- * ticks it; Enter there would untick it): Tab moves to the Next / Submit
- * row, Enter moves on — to the next question, or with one question to the
- * review page, where one more Enter submits (Claude Code 2.1.336). A
- * single-select answer needs none: the host's Enter answers it.
- */
-export function claudeAskTypedDoneKeys(
-  question: ElicitQuestion | undefined,
-  total: number,
-): Array<string> {
-  if (!question?.multi_select) return []
-  return total > 1 ? ['Tab', 'Enter'] : ['Tab', 'Enter', 'Enter']
-}
-
-// Keys that finish a multi-select question. On a checkbox row Enter only
-// toggles that row (2026-12-03: two rounds of "Enter, Enter" un-ticked and
-// re-ticked option 1 and never submitted); Tab moves to the next question or
-// the Submit tab. With one question the card has no review step of its own,
-// so Enter on "Submit answers" follows.
-export function claudeAskMultiDoneKeys(total: number): Array<string> {
-  return total > 1 ? ['Tab'] : ['Tab', 'Enter']
-}
-
-// Claude reads the focused index on its next render: Enter in the same tick
-// as the digit would pick the old row.
-const SETTLE_MS = 150
-export const settle = () =>
-  new Promise((resolve) => setTimeout(resolve, SETTLE_MS))
-
-/** Send keys in order with a settle gap; a failed write stops the rest. */
-export async function sendClaudeAskKeys(
-  keys: Array<string>,
-  onKey: (key: string) => Promise<unknown> | void,
-): Promise<boolean> {
-  for (const [i, key] of keys.entries()) {
-    if (i > 0) await settle()
-    if ((await onKey(key)) === false) return false
-  }
-  return true
-}
-
-/** Send the tap's keys in order; a failed write stops before Enter. */
-export function sendClaudeAskPick(
-  question: ElicitQuestion | undefined,
-  index: number,
-  onKey: (key: string) => Promise<unknown> | void,
-): Promise<boolean> {
-  return sendClaudeAskKeys(claudeAskPickKeys(question, index), onKey)
+/** What the card lists as the answer: picked labels, then the typed text. */
+export function askAnswerLabel(
+  question: ElicitQuestion,
+  sel: AskSelection | undefined,
+): string {
+  if (!sel) return ''
+  const picked = sel.picks
+    .map((i) => question.options[i]?.label)
+    .filter((label): label is string => Boolean(label))
+  const other = sel.other.trim()
+  if (question.has_preview && other) return `${picked.join(', ')} · ${other}`
+  return [...picked, ...(other ? [other] : [])].join(', ')
 }

@@ -90,8 +90,8 @@ msgid "{days} d ago"
 msgstr "{days} 天前"
 
 #: src/features/session-ask-claude.tsx:470
-msgid "{digit}. Type your own answer…"
-msgstr "{digit}. 自己写答案…"
+#~ msgid "{digit}. Type your own answer…"
+#~ msgstr "{digit}. 自己写答案…"
 
 #: src/features/chat-tools.tsx:329
 #~ msgid "{earlier} earlier calls"
@@ -232,6 +232,10 @@ msgstr "{total} 条已发送消息尚未确认入录"
 #: src/features/ticket-runs.tsx:88
 msgid "{turns} turns"
 msgstr "{turns} 轮"
+
+#: src/features/session-ask-claude.tsx:122
+msgid "{typeDigit}. Type your own answer…"
+msgstr "{typeDigit}. 自己写答案…"
 
 #: src/features/ticket-reply.tsx:253
 msgid "{unanswered} question(s) still unanswered; the agent sees only what you picked."
@@ -434,6 +438,10 @@ msgstr "活跃会话时长中位数"
 msgid "Actual size"
 msgstr "原尺寸"
 
+#: src/features/session-ask-claude.tsx:121
+msgid "Add a note to your pick…"
+msgstr "给选中的方案加备注…"
+
 #: src/features/session-tags-editor.tsx:155
 #: src/features/session-tags-editor.tsx:157
 #: src/features/session-tags-editor.tsx:172
@@ -576,7 +584,7 @@ msgstr "全部"
 msgid "All categories"
 msgstr "全部分类"
 
-#: src/features/session-ask-claude.tsx:289
+#: src/features/session-ask-claude.tsx:83
 msgid "All questions answered. The agent waits until you submit."
 msgstr "都答完了，提交后 agent 才会继续。"
 
@@ -632,10 +640,14 @@ msgstr "已是最新版本"
 msgid "Always allow"
 msgstr "始终允许"
 
-#: src/features/session-ask-claude.tsx:425
-#: src/features/session-elicitation.tsx:353
+#: src/features/session-ask-claude.tsx:201
+#: src/features/session-elicitation.tsx:354
 msgid "Answer sent; waiting for the agent to continue…"
 msgstr "答案已发送，等待 Agent 继续……"
+
+#: src/features/session-ask-claude.tsx:197
+msgid "Answers are sent together when you submit."
+msgstr "答完点提交，所有答案一起发送。"
 
 #: src/features/session-permission.tsx:364
 msgid "Antigravity asks to run this"
@@ -1096,7 +1108,7 @@ msgstr "取消"
 msgid "Cancel"
 msgstr "取消"
 
-#: src/features/session-ask-claude.tsx:414
+#: src/features/session-ask-claude.tsx:190
 msgid "Cancel (Esc)"
 msgstr "取消（Esc）"
 
@@ -1863,7 +1875,7 @@ msgstr "资源严重告警"
 msgid "Ctrl/⌘+Enter to send"
 msgstr "Ctrl/⌘+Enter 发送"
 
-#: src/features/session-elicitation.tsx:346
+#: src/features/session-elicitation.tsx:347
 #: src/features/session-plan-keys.tsx:66
 msgid "Ctrl+C"
 msgstr "Ctrl+C"
@@ -2258,8 +2270,7 @@ msgstr "已完结"
 msgid "Endpoint"
 msgstr "端点"
 
-#: src/features/session-ask-claude.tsx:398
-#: src/features/session-elicitation.tsx:321
+#: src/features/session-elicitation.tsx:322
 #: src/features/session-plan-keys.tsx:64
 msgid "Enter"
 msgstr "回车"
@@ -2281,7 +2292,7 @@ msgstr "错误"
 msgid "Errors"
 msgstr "错误"
 
-#: src/features/session-elicitation.tsx:334
+#: src/features/session-elicitation.tsx:335
 #: src/features/session-plan-keys.tsx:65
 msgid "Esc"
 msgstr "Esc"
@@ -3390,10 +3401,14 @@ msgid "Moved to background"
 msgstr "已转到后台"
 
 #: src/features/session-ask-claude.tsx:312
-msgid "Multiple choice: each tap toggles an option; check the screen below, then press Enter."
-msgstr "多选：每点一次切换一个选项，对照下面的终端画面确认后按回车。"
+#~ msgid "Multiple choice: each tap toggles an option; check the screen below, then press Enter."
+#~ msgstr "多选：每点一次切换一个选项，对照下面的终端画面确认后按回车。"
 
-#: src/features/session-elicitation.tsx:356
+#: src/features/session-ask-claude.tsx:99
+msgid "Multiple choice: tap to tick options; you can add your own answer too."
+msgstr "多选：点选项打勾，也可以再写一条自己的答案。"
+
+#: src/features/session-elicitation.tsx:357
 msgid "Multiple choice: tap to toggle options, then press Enter."
 msgstr "多选题：点击切换选项，然后按 Enter。"
 
@@ -3568,6 +3583,10 @@ msgstr "下一张"
 #: src/features/session-next-stop.tsx:48
 #~ msgid "Next in the inbox (Alt+J)"
 #~ msgstr "收件箱下一个（Alt+J）"
+
+#: src/features/session-ask-claude.tsx:137
+msgid "Next question"
+msgstr "下一题"
 
 #: src/features/host-schedule.tsx:244
 msgid "Next scheduled run"
@@ -3792,6 +3811,10 @@ msgstr "降噪策略"
 #: src/features/me-habits-output-rules.tsx:46
 #~ msgid "None"
 #~ msgstr "无"
+
+#: src/features/session-ask-claude.tsx:157
+msgid "Not answered"
+msgstr "未作答"
 
 #: src/features/me-agent-detail.tsx:81
 #: src/features/me-agent-detail.tsx:223
@@ -4345,6 +4368,10 @@ msgstr "准备中"
 #: src/features/composer-picked.tsx:64
 msgid "Preview {label}"
 msgstr "预览{label}"
+
+#: src/features/session-ask-claude.tsx:180
+msgid "Previous"
+msgstr "上一题"
 
 #: src/features/console-keys.tsx:122
 msgid "Previous / next image"
@@ -5365,7 +5392,6 @@ msgstr "选择采样时间"
 #: src/features/console-me.tsx:195
 #: src/features/message-composer.tsx:462
 #: src/features/message-composer.tsx:464
-#: src/features/session-ask-claude.tsx:485
 #: src/features/ticket-manager-panel.tsx:132
 msgid "Send"
 msgstr "发送"
@@ -5865,7 +5891,12 @@ msgstr "整理中…"
 msgid "Sub-agent"
 msgstr "子智能体"
 
-#: src/features/session-ask-claude.tsx:302
+#: src/features/session-ask-claude.tsx:137
+msgid "Submit answer"
+msgstr "提交答案"
+
+#: src/features/session-ask-claude.tsx:89
+#: src/features/session-ask-claude.tsx:167
 msgid "Submit answers"
 msgstr "提交答案"
 
@@ -5873,8 +5904,8 @@ msgstr "提交答案"
 msgid "submitted"
 msgstr "已提交"
 
-#: src/features/session-ask-claude.tsx:424
-#: src/features/session-elicitation.tsx:352
+#: src/features/session-ask-claude.tsx:200
+#: src/features/session-elicitation.tsx:353
 msgid "Submitting your answer…"
 msgstr "正在提交答案……"
 
@@ -6001,12 +6032,11 @@ msgstr "接管到 tmux"
 msgid "Tap a row to copy its value; long-press or right-click for more."
 msgstr "点一行即可复制它的值；长按或右键有更多选项。"
 
-#: src/features/session-elicitation.tsx:359
+#: src/features/session-elicitation.tsx:360
 msgid "Tap an option to send its number and Enter into the agent pane."
 msgstr "点选项会向 Agent 窗格发送对应数字再回车"
 
-#: src/features/session-ask-claude.tsx:421
-#: src/features/session-elicitation.tsx:358
+#: src/features/session-elicitation.tsx:359
 msgid "Tap an option to send its number into the agent pane."
 msgstr "点选项会向 Agent 窗格发送对应数字"
 
@@ -6044,7 +6074,7 @@ msgstr "技术细节"
 msgid "Telemetry"
 msgstr "遥测"
 
-#: src/features/session-elicitation.tsx:365
+#: src/features/session-elicitation.tsx:366
 #: src/features/session-permission.tsx:480
 msgid "Terminal"
 msgstr "终端画面"
@@ -6105,8 +6135,8 @@ msgstr "Agent 在问："
 msgid "The agent is asking for a confirmation: answer it with the keys above."
 msgstr "Agent 正在等你确认，先用上面的按键回答。"
 
-#: src/features/session-ask-claude.tsx:269
-#: src/features/session-elicitation.tsx:270
+#: src/features/session-ask-claude.tsx:78
+#: src/features/session-elicitation.tsx:271
 msgid "The agent is asking you"
 msgstr "Agent 在问你"
 
@@ -6115,8 +6145,8 @@ msgstr "Agent 在问你"
 #~ msgid "The agent is asking you (question {0} of {total})"
 #~ msgstr "Agent 正在向你提问（第 {0} / {total} 题）"
 
-#: src/features/session-ask-claude.tsx:268
-#: src/features/session-elicitation.tsx:269
+#: src/features/session-ask-claude.tsx:77
+#: src/features/session-elicitation.tsx:270
 msgid "The agent is asking you (question {number} of {total})"
 msgstr "Agent 在问你（第 {number}/{total} 题）"
 
@@ -7090,7 +7120,7 @@ msgstr "希望下一个 agent 先做什么？"
 msgid "What the target repository should do"
 msgstr "目标仓库需要完成的事情"
 
-#: src/features/session-ask-claude.tsx:430
+#: src/features/session-ask-claude.tsx:206
 msgid "What the terminal shows"
 msgstr "终端画面"
 
@@ -7368,7 +7398,7 @@ msgstr "仅你"
 msgid "Your decision, extra context, or an answer to the challenge"
 msgstr "你的决定、补充信息，或对质疑的答复"
 
-#: src/features/session-ask-claude.tsx:471
+#: src/features/session-ask-claude.tsx:306
 msgid "Your own answer"
 msgstr "自己写的答案"
 
