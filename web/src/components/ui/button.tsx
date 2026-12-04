@@ -19,13 +19,16 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: `${shape} bg-brand-running text-on-running hover:bg-brand-running/85`,
-        /** the dark call to action: 发送 / 创建 / 提交答案 */
+        /** the call to action: 保存 / 发送 / 创建 / 提交答案 — the theme's
+         * one primary colour (--submit-button-*, the selected row's
+         * family); it used to be ink (black on light, white on dark) beside
+         * indigo 完成 / 新会话 in the same sheet (2026-12-04) */
         solid:
-          'key-press rounded-card bg-brand-text font-semibold text-brand-deck',
+          'key-press rounded-card bg-(--submit-button-bg) font-semibold text-(color:--submit-button-text) disabled:bg-(--segment-track) disabled:text-brand-label disabled:opacity-100',
         entry:
           'key-press rounded-card bg-(--entry-button-bg) shadow-[inset_0_0_0_1px_var(--entry-button-edge)] font-semibold text-(color:--entry-button-text)',
         submit:
-          'key-press rounded-card bg-(--submit-button-bg) font-semibold text-(color:--submit-button-text)',
+          'key-press rounded-card bg-(--submit-button-bg) font-semibold text-(color:--submit-button-text) disabled:bg-(--segment-track) disabled:text-brand-label disabled:opacity-100',
         /** a key on the deck surface: options, toolbar chips */
         key: 'key-press rounded-card border border-brand-edge bg-brand-deck text-brand-text',
         outline: `${shape} border border-brand-border bg-transparent text-brand-text hover:border-brand-running hover:text-status-running`,

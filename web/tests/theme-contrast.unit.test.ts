@@ -115,6 +115,31 @@ describe('theme contrast', () => {
       }
     })
 
+    it(`keeps count badges and the primary button readable in ${name}`, () => {
+      // count-badge.tsx --count-*; button.tsx solid / submit
+      for (const kind of ['action', 'running', 'done', 'error']) {
+        expect(
+          contrast(
+            hex(theme, `--count-${kind}-text`),
+            hex(theme, `--count-${kind}-bg`),
+          ),
+          `--count-${kind}`,
+        ).toBeGreaterThanOrEqual(4.5)
+      }
+      expect(
+        contrast(
+          hex(theme, '--submit-button-text'),
+          hex(theme, '--submit-button-bg'),
+        ),
+        '--submit-button',
+      ).toBeGreaterThanOrEqual(4.5)
+      // disabled: --brand-label on the neutral track
+      expect(
+        contrast(hex(theme, '--brand-label'), hex(theme, '--segment-track')),
+        'disabled button',
+      ).toBeGreaterThanOrEqual(4.5)
+    })
+
     for (const status of statuses) {
       it(`keeps ${status} ink readable on ${name} surfaces`, () => {
         const ink = hex(theme, `--status-${status}-ink`)

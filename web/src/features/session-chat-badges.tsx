@@ -32,11 +32,12 @@ export function UnreadBadge({ tone, n }: { tone: string; n: number }) {
       data-tone={tone}
       className={cn(
         'inline-flex min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-meta font-semibold tabular-nums',
+        // the count badges' palette (deck.css --count-*, count-badge.tsx)
         tone === 'done'
-          ? 'bg-brand-done text-on-done'
+          ? 'bg-(--count-done-bg) text-(color:--count-done-text)'
           : tone === 'error'
-            ? 'bg-brand-error text-on-error'
-            : 'bg-brand-waiting text-on-waiting',
+            ? 'bg-(--count-error-bg) text-(color:--count-error-text)'
+            : 'bg-(--count-action-bg) text-(color:--count-action-text)',
       )}
     >
       {n}

@@ -121,8 +121,10 @@ export function RemoteBadge({
         data-rpc-websocket={state.rpcCount.websocket}
         title={note ? t`WebRTC: ${note}` : undefined}
         className={cn(
-          'key inline-flex min-h-8 items-center gap-1.5 rounded-full text-meta whitespace-nowrap',
-          compact ? 'px-2.5' : 'px-3',
+          'inline-flex items-center gap-1.5 text-meta whitespace-nowrap',
+          // compact is a 我的 row's value: plain text like its neighbours
+          // (a key pill there turned white-on-white on the selected row)
+          compact ? 'text-brand-label' : 'key min-h-8 rounded-full px-3',
           className,
         )}
       >

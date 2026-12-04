@@ -149,7 +149,11 @@ going 9 → 10, or appearing, never shifts a label or the thumb. `CountBadge`
 is one component for the tab bar, rail, filters and list rows:
 `tabular-nums`, `99+` past 99, hidden at 0 (it takes no room, so hiding
 moves nothing). Tone by meaning: counts that ask for action (等你 /
-waiting) use the waiting fill with its `--on-*` ink; plain totals (已完结,
+waiting) use the waiting fill with its ink (`--count-*` in deck.css: light
+paints white on a deeper fill — amber-700, the primary indigo for running,
+green-700, red-700 — since dark ink on the status hues read muddy there;
+dark keeps bright fills with dark ink; session-row unread counts and the
+rail's share it, `theme-contrast.unit.test.ts` holds each ≥ 4.5:1); plain totals (已完结,
 全部) a neutral small badge or none.
 
 ### 6. Settings and forms — `SettingRow`

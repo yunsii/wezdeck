@@ -624,7 +624,7 @@ msgstr "Allow"
 msgid "Allow confirms the highlighted Yes option (Enter); Deny sends Esc. Persistent allow rules stay at the terminal."
 msgstr "Allow confirms the highlighted Yes option (Enter); Deny sends Esc. Persistent allow rules stay at the terminal."
 
-#: src/features/remote-badge.tsx:146
+#: src/features/remote-badge.tsx:148
 msgid "Allow LAN direct"
 msgstr "Allow LAN direct"
 
@@ -1115,7 +1115,7 @@ msgstr "cancel"
 #: src/features/session-handoff.tsx:303
 #: src/features/session-purpose.tsx:115
 #: src/features/session-restart.tsx:68
-#: src/features/session-tag-filter.tsx:419
+#: src/features/session-tag-filter.tsx:420
 #: src/features/session-tags-editor.tsx:211
 #: src/features/session-worktree-lifecycle.tsx:87
 #: src/features/ticket-info.tsx:223
@@ -1384,7 +1384,7 @@ msgstr "Collapse sessions"
 msgid "Collector"
 msgstr "Collector"
 
-#: src/features/session-tag-filter.tsx:380
+#: src/features/session-tag-filter.tsx:381
 msgid "Colour"
 msgstr "Colour"
 
@@ -1991,7 +1991,7 @@ msgstr "Default mode: auto mode is off"
 msgid "Degraded"
 msgstr "Degraded"
 
-#: src/features/session-tag-filter.tsx:430
+#: src/features/session-tag-filter.tsx:431
 msgid "Delete"
 msgstr "Delete"
 
@@ -2018,7 +2018,7 @@ msgstr "Delete"
 #~ msgid "Delete session"
 #~ msgstr "Delete session"
 
-#: src/features/session-tag-filter.tsx:441
+#: src/features/session-tag-filter.tsx:442
 msgid "Delete tag"
 msgstr "Delete tag"
 
@@ -2196,7 +2196,7 @@ msgstr "done"
 #: src/features/chat-tools.tsx:148
 #: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
-#: src/features/session-chat-badges.tsx:55
+#: src/features/session-chat-badges.tsx:56
 #: src/features/session-list.tsx:106
 #: src/features/session-reorder.tsx:295
 msgid "Done"
@@ -2437,7 +2437,7 @@ msgstr "failed"
 
 #: src/features/disk-reclaim-control.tsx:177
 #: src/features/host-schedule.tsx:139
-#: src/features/session-chat-badges.tsx:56
+#: src/features/session-chat-badges.tsx:57
 #: src/features/session-list.tsx:107
 msgid "Failed"
 msgstr "Failed"
@@ -2656,7 +2656,7 @@ msgstr "Go build cache"
 msgid "Go to a section: s Sessions, c Tickets, h Host, a Activity, x Diagnostics, m Me"
 msgstr "Go to a section: s Sessions, c Tickets, h Host, a Activity, x Diagnostics, m Me"
 
-#: src/features/remote-badge.tsx:145
+#: src/features/remote-badge.tsx:147
 msgid "Grant failed ({micError}) — retry"
 msgstr "Grant failed ({micError}) — retry"
 
@@ -2829,7 +2829,7 @@ msgctxt "session status"
 msgid "Idle"
 msgstr "Idle"
 
-#: src/features/session-tag-filter.tsx:387
+#: src/features/session-tag-filter.tsx:388
 msgid "Idle sessions with it wait at the end of the Inbox; not counted in its badge"
 msgstr "Idle sessions with it wait at the end of the Inbox; not counted in its badge"
 
@@ -3385,7 +3385,7 @@ msgstr "Mention an open repo ticket"
 msgid "Merge"
 msgstr "Merge"
 
-#: src/features/session-tag-filter.tsx:375
+#: src/features/session-tag-filter.tsx:376
 msgid "Merges into the existing tag {next}"
 msgstr "Merges into the existing tag {next}"
 
@@ -3496,8 +3496,8 @@ msgid "My tags"
 msgstr "My tags"
 
 #: src/features/collab-metrics.tsx:252
-#: src/features/session-tag-filter.tsx:365
-#: src/features/session-tag-filter.tsx:370
+#: src/features/session-tag-filter.tsx:366
+#: src/features/session-tag-filter.tsx:371
 msgid "Name"
 msgstr "Name"
 
@@ -4084,7 +4084,7 @@ msgstr "Offline, try again later"
 msgid "On"
 msgstr "On"
 
-#: src/features/session-tag-filter.tsx:405
+#: src/features/session-tag-filter.tsx:406
 msgid "On {count} session(s)"
 msgstr "On {count} session(s)"
 
@@ -4092,7 +4092,7 @@ msgstr "On {count} session(s)"
 msgid "On iOS 16.4+, tap Share → “Add to Home Screen”, then open WezDeck from the Home Screen to enable push notifications."
 msgstr "On iOS 16.4+, tap Share → “Add to Home Screen”, then open WezDeck from the Home Screen to enable push notifications."
 
-#: src/features/remote-badge.tsx:141
+#: src/features/remote-badge.tsx:143
 msgid "Only lets the browser reveal its LAN address so the host can connect directly; the microphone is closed immediately and nothing is recorded."
 msgstr "Only lets the browser reveal its LAN address so the host can connect directly; the microphone is closed immediately and nothing is recorded."
 
@@ -4792,7 +4792,7 @@ msgstr "Remove"
 msgid "Remove {tag}"
 msgstr "Remove {tag}"
 
-#: src/features/session-tag-filter.tsx:411
+#: src/features/session-tag-filter.tsx:412
 msgid "Remove {tag} from {count} session(s)?"
 msgstr "Remove {tag} from {count} session(s)?"
 
@@ -5077,7 +5077,7 @@ msgid "Restarting WSL"
 msgstr "Restarting WSL"
 
 #: src/features/console-sessions.tsx:153
-#: src/features/session-chat-badges.tsx:50
+#: src/features/session-chat-badges.tsx:51
 msgid "Restarting…"
 msgstr "Restarting…"
 
@@ -5754,7 +5754,7 @@ msgstr "Show fewer"
 msgid "Show history before compaction"
 msgstr "Show history before compaction"
 
-#: src/features/session-tag-filter.tsx:386
+#: src/features/session-tag-filter.tsx:387
 msgid "Show in Inbox"
 msgstr "Show in Inbox"
 
@@ -7105,7 +7105,7 @@ msgstr "waiting on you"
 
 #: src/features/console-collab.tsx:84
 #: src/features/landing-page.tsx:216
-#: src/features/session-chat-badges.tsx:54
+#: src/features/session-chat-badges.tsx:55
 #: src/features/session-list.tsx:104
 #: src/features/tickets-view.tsx:407
 msgid "Waiting on you"
@@ -7393,7 +7393,7 @@ msgstr "working"
 
 #: src/features/chat-turn.tsx:196
 #: src/features/landing-page.tsx:344
-#: src/features/session-chat-badges.tsx:53
+#: src/features/session-chat-badges.tsx:54
 #: src/features/session-list.tsx:108
 msgid "Working"
 msgstr "Working"

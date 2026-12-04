@@ -41,6 +41,16 @@
   --on-row-selected: #ffffff;
   --on-row-selected-muted: #dfe2f6;
   --count-neutral-bg: color-mix(in srgb, var(--brand-muted) 16%, transparent);
+  /* count badges (count-badge.tsx): the status fill and its ink; light
+     overrides below */
+  --count-action-bg: var(--brand-waiting);
+  --count-action-text: var(--on-waiting);
+  --count-running-bg: var(--brand-running);
+  --count-running-text: var(--on-running);
+  --count-done-bg: var(--brand-done);
+  --count-done-text: var(--on-done);
+  --count-error-bg: var(--brand-error);
+  --count-error-text: var(--on-error);
   --message-user-bg: var(--brand-text);
   --message-user-text: var(--brand-deck);
   --message-user-edge: transparent;
@@ -79,6 +89,16 @@ html[data-theme='light'] [data-deck] {
   --entry-button-text: #272a4e;
   --submit-button-bg: #4653c7;
   --submit-button-text: #ffffff;
+  /* white on a deeper fill (≥ 4.5:1, theme-contrast.unit.test.ts); 进行中
+     in the primary indigo, not the sky-blue LED beside the indigo selection */
+  --count-action-bg: #b45309;
+  --count-action-text: #ffffff;
+  --count-running-bg: #4653c7;
+  --count-running-text: #ffffff;
+  --count-done-bg: #15803d;
+  --count-done-text: #ffffff;
+  --count-error-bg: #b91c1c;
+  --count-error-text: #ffffff;
 }
 
 html[data-theme='dark'] [data-deck] {
@@ -295,12 +315,12 @@ html[data-theme] .list-row[data-selected]:active {
 .list-row[data-selected] :is(.text-brand-muted, .text-brand-label) {
   color: var(--on-row-selected-muted);
 }
-/* tags take the row's ink too, their own hue kept in a deeper fill: a
-   neutral tag's grey on the light fill could not be read (the tag panel's
-   filtering row, 2026-12-04) */
+/* tags take the row's ink too, on a veil of it: a neutral tag's grey, and
+   then a tag's own hue deepened, sat muddy on the solid fill (the tag
+   panel's filtering row, 2026-12-04) */
 html[data-theme] .list-row[data-selected] .session-tag {
   color: var(--on-row-selected);
-  background: color-mix(in srgb, var(--tone) 45%, transparent);
+  background: color-mix(in srgb, var(--on-row-selected) 20%, transparent);
 }
 /* status marks keep their shape (● ▲ ✓ ✕) and take the row's ink: the
    waiting ink on the light fill measured under 2:1 (2026-12-03) */

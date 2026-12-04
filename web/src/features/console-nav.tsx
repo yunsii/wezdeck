@@ -141,7 +141,7 @@ export function TabLink({
 
 function CountBadge({ value }: { value: number }) {
   return (
-    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-brand-waiting px-1.5 text-meta leading-5 font-semibold text-on-waiting">
+    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-(--count-action-bg) px-1.5 text-meta leading-5 font-semibold text-(color:--count-action-text)">
       {value > 99 ? '99+' : value}
     </span>
   )

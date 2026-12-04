@@ -624,7 +624,7 @@ msgstr "允许"
 msgid "Allow confirms the highlighted Yes option (Enter); Deny sends Esc. Persistent allow rules stay at the terminal."
 msgstr "允许会确认默认选中的 Yes（Enter）；拒绝发送 Esc。持久化白名单规则需在终端选择。"
 
-#: src/features/remote-badge.tsx:146
+#: src/features/remote-badge.tsx:148
 msgid "Allow LAN direct"
 msgstr "授权以局域网直连"
 
@@ -1112,7 +1112,7 @@ msgstr "取消"
 #: src/features/session-handoff.tsx:303
 #: src/features/session-purpose.tsx:115
 #: src/features/session-restart.tsx:68
-#: src/features/session-tag-filter.tsx:419
+#: src/features/session-tag-filter.tsx:420
 #: src/features/session-tags-editor.tsx:211
 #: src/features/session-worktree-lifecycle.tsx:87
 #: src/features/ticket-info.tsx:223
@@ -1381,7 +1381,7 @@ msgstr "折叠会话列表"
 msgid "Collector"
 msgstr "采集耗时"
 
-#: src/features/session-tag-filter.tsx:380
+#: src/features/session-tag-filter.tsx:381
 msgid "Colour"
 msgstr "颜色"
 
@@ -1988,7 +1988,7 @@ msgstr "默认模式：未开启 Auto 模式"
 msgid "Degraded"
 msgstr "受限"
 
-#: src/features/session-tag-filter.tsx:430
+#: src/features/session-tag-filter.tsx:431
 msgid "Delete"
 msgstr "删除"
 
@@ -2015,7 +2015,7 @@ msgstr "删除"
 #~ msgid "Delete session"
 #~ msgstr "删除会话"
 
-#: src/features/session-tag-filter.tsx:441
+#: src/features/session-tag-filter.tsx:442
 msgid "Delete tag"
 msgstr "删除标签"
 
@@ -2193,7 +2193,7 @@ msgstr "完成"
 #: src/features/chat-tools.tsx:148
 #: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
-#: src/features/session-chat-badges.tsx:55
+#: src/features/session-chat-badges.tsx:56
 #: src/features/session-list.tsx:106
 #: src/features/session-reorder.tsx:295
 msgid "Done"
@@ -2434,7 +2434,7 @@ msgstr "失败"
 
 #: src/features/disk-reclaim-control.tsx:177
 #: src/features/host-schedule.tsx:139
-#: src/features/session-chat-badges.tsx:56
+#: src/features/session-chat-badges.tsx:57
 #: src/features/session-list.tsx:107
 msgid "Failed"
 msgstr "失败"
@@ -2653,7 +2653,7 @@ msgstr "Go 构建缓存"
 msgid "Go to a section: s Sessions, c Tickets, h Host, a Activity, x Diagnostics, m Me"
 msgstr "切换分区：s 会话、c 工单、h 主机、a 工单动态、x 诊断、m 我的"
 
-#: src/features/remote-badge.tsx:145
+#: src/features/remote-badge.tsx:147
 msgid "Grant failed ({micError}) — retry"
 msgstr "授权失败（{micError}），点此重试"
 
@@ -2826,7 +2826,7 @@ msgctxt "session status"
 msgid "Idle"
 msgstr "空闲"
 
-#: src/features/session-tag-filter.tsx:387
+#: src/features/session-tag-filter.tsx:388
 msgid "Idle sessions with it wait at the end of the Inbox; not counted in its badge"
 msgstr "空闲时排在收件箱最后的「待跟进」组，不计入角标"
 
@@ -3382,7 +3382,7 @@ msgstr "引用本仓未结工单"
 msgid "Merge"
 msgstr "合并分支"
 
-#: src/features/session-tag-filter.tsx:375
+#: src/features/session-tag-filter.tsx:376
 msgid "Merges into the existing tag {next}"
 msgstr "会并入已有标签「{next}」"
 
@@ -3493,8 +3493,8 @@ msgid "My tags"
 msgstr "我的标签"
 
 #: src/features/collab-metrics.tsx:252
-#: src/features/session-tag-filter.tsx:365
-#: src/features/session-tag-filter.tsx:370
+#: src/features/session-tag-filter.tsx:366
+#: src/features/session-tag-filter.tsx:371
 msgid "Name"
 msgstr "名称"
 
@@ -4081,7 +4081,7 @@ msgstr "离线中，稍后再试"
 msgid "On"
 msgstr "开启"
 
-#: src/features/session-tag-filter.tsx:405
+#: src/features/session-tag-filter.tsx:406
 msgid "On {count} session(s)"
 msgstr "用于 {count} 个会话"
 
@@ -4089,7 +4089,7 @@ msgstr "用于 {count} 个会话"
 msgid "On iOS 16.4+, tap Share → “Add to Home Screen”, then open WezDeck from the Home Screen to enable push notifications."
 msgstr "iOS 16.4+ 请先点 Safari 分享 →「添加到主屏幕」，再从主屏幕图标打开 WezDeck 开启推送。"
 
-#: src/features/remote-badge.tsx:141
+#: src/features/remote-badge.tsx:143
 msgid "Only lets the browser reveal its LAN address so the host can connect directly; the microphone is closed immediately and nothing is recorded."
 msgstr "只为让浏览器给出本机局域网地址，主机才能主动直连；拿到后立刻关闭麦克风，不录音。"
 
@@ -4789,7 +4789,7 @@ msgstr "移除"
 msgid "Remove {tag}"
 msgstr "移除 {tag}"
 
-#: src/features/session-tag-filter.tsx:411
+#: src/features/session-tag-filter.tsx:412
 msgid "Remove {tag} from {count} session(s)?"
 msgstr "从 {count} 个会话移除「{tag}」？"
 
@@ -5074,7 +5074,7 @@ msgid "Restarting WSL"
 msgstr "重启 WSL"
 
 #: src/features/console-sessions.tsx:153
-#: src/features/session-chat-badges.tsx:50
+#: src/features/session-chat-badges.tsx:51
 msgid "Restarting…"
 msgstr "正在重启…"
 
@@ -5751,7 +5751,7 @@ msgstr "收起"
 msgid "Show history before compaction"
 msgstr "查看压缩前的记录"
 
-#: src/features/session-tag-filter.tsx:386
+#: src/features/session-tag-filter.tsx:387
 msgid "Show in Inbox"
 msgstr "显示在收件箱"
 
@@ -7102,7 +7102,7 @@ msgstr "等你回复"
 
 #: src/features/console-collab.tsx:84
 #: src/features/landing-page.tsx:216
-#: src/features/session-chat-badges.tsx:54
+#: src/features/session-chat-badges.tsx:55
 #: src/features/session-list.tsx:104
 #: src/features/tickets-view.tsx:407
 msgid "Waiting on you"
@@ -7390,7 +7390,7 @@ msgstr "运行中"
 
 #: src/features/chat-turn.tsx:196
 #: src/features/landing-page.tsx:344
-#: src/features/session-chat-badges.tsx:53
+#: src/features/session-chat-badges.tsx:54
 #: src/features/session-list.tsx:108
 msgid "Working"
 msgstr "运行中"
