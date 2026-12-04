@@ -654,6 +654,22 @@ fire_alert() {
 
 # --- subcommands ---------------------------------------------------------
 cmd_sample() {
+  # Resolve the Windows paths once in this shell so every $(status_file_path)
+  # subshell inherits them, and say in the journal when the badge file is
+  # not where the Web console reads it.
+  local resolved_path
+  if [[ -z "${WEZTERM_DISK_STATUS_FILE:-}" && -z "${WINDOWS_RUNTIME_STATE_WSL:-}" && -f "$SCRIPT_DIR/windows-runtime-paths-lib.sh" ]]; then
+    # shellcheck disable=SC1091
+    source "$SCRIPT_DIR/windows-runtime-paths-lib.sh" 2>/dev/null || true
+    windows_runtime_detect_paths 2>/dev/null || true
+  fi
+  resolved_path="$(status_file_path)"
+  if [[ -z "${WEZTERM_DISK_STATUS_FILE:-}" ]]; then
+    case "${WINDOWS_RUNTIME_PATHS_SOURCE:-}:${WINDOWS_RUNTIME_STATE_WSL:-}" in
+      stale-cache:?*) printf 'wsl-disk-guard: windows paths from expired cache (no interop)\n' >&2 ;;
+      *:) printf 'wsl-disk-guard: windows paths unresolved; publishing to guest-local %s\n' "$resolved_path" >&2 ;;
+    esac
+  fi
   load_previous
   measure
   if should_alert; then

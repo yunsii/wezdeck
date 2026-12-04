@@ -496,7 +496,11 @@ and the system volume), `WEZTERM_DISK_HISTORY_MAX` (2016 ≈ 7d),
 no `WSL_INTEROP`, no `WSL_DISTRO_NAME`. Verified with `systemd-run --user`. So
 the authoritative vhdx lookup (the `Lxss` registry `BasePath`) is impossible
 from the timer, and the path cache next to the status file is a *requirement*,
-not an optimization. Two consequences are built in:
+not an optimization. Likewise the 24 h `windows-paths.env` cache that locates
+the status file: without interop an expired copy is still used (until 2026-12-04
+the timer then wrote a guest-local file and the Web showed 资源监测已中断);
+the journal notes `windows paths from expired cache` / `… unresolved`. Two more
+consequences are built in:
 
 - **The installer primes the cache from the calling shell before enabling the
   timer.** Enabling first means the timer's first tick beats the cache and

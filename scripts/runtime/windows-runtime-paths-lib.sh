@@ -46,13 +46,26 @@ windows_runtime_detect_paths() {
   # explicitly bypassed.
   local localappdata_win="" userprofile_win=""
 
-  command -v cmd.exe >/dev/null 2>&1 || return 1
-  command -v wslpath >/dev/null 2>&1 || return 1
+  if command -v cmd.exe >/dev/null 2>&1 && command -v wslpath >/dev/null 2>&1; then
+    localappdata_win="$(windows_runtime_trim_cr "$(windows_runtime_native_cmd_echo '%LOCALAPPDATA%' 2>/dev/null || true)")"
+    userprofile_win="$(windows_runtime_trim_cr "$(windows_runtime_native_cmd_echo '%USERPROFILE%' 2>/dev/null || true)")"
+  fi
 
-  localappdata_win="$(windows_runtime_trim_cr "$(windows_runtime_native_cmd_echo '%LOCALAPPDATA%' 2>/dev/null || true)")"
-  userprofile_win="$(windows_runtime_trim_cr "$(windows_runtime_native_cmd_echo '%USERPROFILE%' 2>/dev/null || true)")"
-
-  [[ -n "$localappdata_win" && -n "$userprofile_win" ]] || return 1
+  if [[ -z "$localappdata_win" || -z "$userprofile_win" ]]; then
+    # No interop (systemd units have no /mnt/c on PATH): an expired cache
+    # still beats nothing — these paths only change on an account rename.
+    # Without this, the disk-guard timer fell back to a guest-local status
+    # file once a day when the 24h TTL lapsed, and the Web console showed
+    # 资源监测已中断 until some interactive shell refreshed the cache
+    # (2026-12-04). The file's mtime stays old, so the next interop-capable
+    # caller still refreshes it.
+    [[ -z "${WEZTERM_NO_PATH_CACHE:-}" && -f "$cache_file" ]] || return 1
+    # shellcheck disable=SC1090
+    . "$cache_file" 2>/dev/null || return 1
+    [[ -n "${WINDOWS_RUNTIME_STATE_WSL:-}" && -n "${WINDOWS_LOCALAPPDATA_WSL:-}" && -n "${WINDOWS_USERPROFILE_WSL:-}" ]] || return 1
+    WINDOWS_RUNTIME_PATHS_SOURCE=stale-cache
+    return 0
+  fi
 
   WINDOWS_LOCALAPPDATA_WIN="$localappdata_win"
   WINDOWS_USERPROFILE_WIN="$userprofile_win"
