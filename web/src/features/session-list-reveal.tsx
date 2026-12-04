@@ -58,7 +58,7 @@ const headingInset = (row: HTMLElement) =>
 /** scroll the open session's row into the list's view; returns the delta */
 function revealRow(
   id: string,
-  via: 'select' | 'edge-bar' | 'rearm',
+  via: 'select' | 'appear' | 'edge-bar' | 'rearm',
   attr = 'data-session',
 ) {
   const row = selectedRow(id, attr)
@@ -75,8 +75,10 @@ function revealRow(
         ? rect.bottom - box.bottom
         : 0
   if (!delta) return 0
+  // glide only to a session just opened; a row coming back with another
+  // view (进行中 → 全部) or a new scroller is jumped to
   const smooth =
-    via !== 'rearm' &&
+    (via === 'select' || via === 'edge-bar') &&
     !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   revealing = true
   revealListeners.forEach((fn) => fn())
@@ -115,9 +117,16 @@ function useRevealSelectedRow(
   attr = 'data-session',
 ) {
   const seen = useRef(epoch)
+  const opened = useRef(selected)
   useEffect(() => {
-    const via = seen.current !== epoch ? 'rearm' : 'select'
+    const via =
+      seen.current !== epoch
+        ? 'rearm'
+        : opened.current !== selected
+          ? 'select'
+          : 'appear'
     seen.current = epoch
+    opened.current = selected
     if (!present) return
     return afterPaint(() => revealRow(selected, via, attr))
   }, [selected, present, epoch, attr])

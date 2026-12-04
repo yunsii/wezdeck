@@ -333,8 +333,47 @@ describe('Repository titles keep the scrolled list oriented', () => {
     })
     try {
       await pinsAndHandsOff(page, 'scroller')
+      // a view switch bringing the open session's row back jumps to it:
+      // the reveal's smooth scroll is for opening a session, and it ran on
+      // every 进行中 → 全部 too (2026-12-04)
+      await page.locator('[data-session="beta-4"]').click()
+      await page.waitForURL('**/console/sessions/beta-4')
+      const tabs = page.getByTestId('session-view-tabs')
+      await tabs.locator('[data-view=running]').click()
+      await expect
+        .poll(() => page.locator('[data-session="beta-4"]').count())
+        .toBe(0)
+      await scrollList(page, 0)
+      await page.evaluate(() => {
+        const w = window as unknown as { tops: Array<number> }
+        w.tops = []
+        const tick = () => {
+          const row = document.querySelector('[data-session="beta-4"]')
+          let node = row?.parentElement ?? null
+          while (
+            node &&
+            !node.hasAttribute('data-overlayscrollbars-viewport') &&
+            !/auto|scroll/.test(getComputedStyle(node).overflowY)
+          )
+            node = node.parentElement
+          if (node) w.tops.push(Math.round(node.scrollTop))
+          if (w.tops.length < 60) requestAnimationFrame(tick)
+        }
+        requestAnimationFrame(tick)
+      })
+      await tabs.locator('[data-view=all]').click()
+      await page.waitForTimeout(1200)
+      const tops = await page.evaluate(
+        () => (window as unknown as { tops: Array<number> }).tops,
+      )
+      // at the top, then at the row: nothing in between
+      expect(tops.at(-1), JSON.stringify(tops)).toBeGreaterThan(0)
+      expect(
+        new Set(tops.filter((top) => top > 0)).size,
+        JSON.stringify(tops),
+      ).toBe(1)
     } finally {
       await page.close()
     }
-  })
+  }, 30_000)
 })
