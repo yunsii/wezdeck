@@ -31,23 +31,24 @@ export function InteractionsPage() {
   const wide = useMediaQuery('(min-width: 1280px)', false)
   const fill = useFillWindow(wide)
   const [log, setLog] = useState<Array<string>>([])
-  const keyFor = (name: string) => (key: string, text?: string) =>
-    new Promise<void>((resolve) => {
-      // Grok's loading is part of the demo: leave enough time to see the local
-      // pending state before the simulated host write lands in the key log.
-      setTimeout(
-        () => {
-          setLog((rows) =>
-            [
-              `${name} → ${key}${text ? ` + 「${text}」 + Enter` : ''}`,
-              ...rows,
-            ].slice(0, 8),
-          )
-          resolve()
-        },
-        name === 'grok-ask' ? 180 : 0,
-      )
-    })
+  const keyFor =
+    (name: string) => (key: string, text?: string, hold?: boolean) =>
+      new Promise<void>((resolve) => {
+        // Grok's loading is part of the demo: leave enough time to see the local
+        // pending state before the simulated host write lands in the key log.
+        setTimeout(
+          () => {
+            setLog((rows) =>
+              [
+                `${name} → ${key}${text ? ` + 「${text}」${hold ? '' : ' + Enter'}` : ''}`,
+                ...rows,
+              ].slice(0, 8),
+            )
+            resolve()
+          },
+          name === 'grok-ask' ? 180 : 0,
+        )
+      })
   const sections = buildSections(keyFor, Date.now())
   const tagChips = (tags: ReadonlyArray<Tag>) =>
     tags.map((id) => (

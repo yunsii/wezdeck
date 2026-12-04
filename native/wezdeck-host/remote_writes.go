@@ -297,6 +297,13 @@ func codexNewChooserText(screen string) bool {
 // how the phone's messages reach an agent TUI (also a new session's first
 // message, session_new.go).
 func pasteToPane(socket, pane, text string) error {
+	return pasteIntoPane(socket, pane, text, true)
+}
+
+// pasteIntoPane: submit=false leaves the text in the pane's input without
+// Enter (a multi-select question's "Type something" row, where Enter would
+// untick it).
+func pasteIntoPane(socket, pane, text string, submit bool) error {
 	text = pasteSafe(text)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -315,6 +322,9 @@ func pasteToPane(socket, pane, text string) error {
 	}
 	if out, err := tmux.Command(socket, "paste-buffer", "-p", "-d", "-b", buffer, "-t", pane).CombinedOutput(); err != nil {
 		return &paneWriteError{stage: "paste", detail: strings.TrimSpace(string(out))}
+	}
+	if !submit {
+		return nil
 	}
 	time.Sleep(150 * time.Millisecond)
 	if out, err := tmux.Command(socket, "send-keys", "-t", pane, "Enter").CombinedOutput(); err != nil {
@@ -346,8 +356,11 @@ func keyToSessionWithOp(args json.RawMessage, clientOp string) (any, error) {
 		Key       string `json:"key"`
 		Interrupt bool   `json:"interrupt"`
 		// Claude AskUserQuestion's "Type something" row: Key is its digit,
-		// Text the answer typed into it (askTypedAnswer)
+		// Text the answer typed into it (askTypedAnswer); Hold: paste
+		// without Enter (multi-select: the paste ticks the row, Enter would
+		// untick it — the phone finishes the question with Tab, Enter)
 		Text string `json:"text"`
+		Hold bool   `json:"hold"`
 	}
 	if json.Unmarshal(args, &a) != nil || !allowedKeys[a.Key] {
 		return nil, errors.New("key not allowed")
@@ -376,7 +389,7 @@ func keyToSessionWithOp(args json.RawMessage, clientOp string) (any, error) {
 		if e.Status != "waiting" && e.WaitingKind == "" {
 			return nil, errors.New("no question is waiting for an answer")
 		}
-		reply, err := sendAskTypedAnswer(e, a.Key, answer)
+		reply, err := sendAskTypedAnswer(e, a.Key, answer, !a.Hold)
 		logPaneWriteKey(e, clientOp, "ask_text", a.Key, started, err)
 		return reply, err
 	}
@@ -401,14 +414,15 @@ func askTypedAnswer(key, text string) (string, error) {
 }
 
 // sendAskTypedAnswer: the digit moves the cursor into the input row (it does
-// not pick it), the paste fills it, Enter answers — measured on Claude Code
+// not pick it), the paste fills it (on a multi-select list it also ticks
+// it), Enter answers a single-select question — measured on Claude Code
 // 2.1.336. The settle gap lets the TUI focus the row before the paste.
-func sendAskTypedAnswer(e attention.Entry, key, answer string) (any, error) {
+func sendAskTypedAnswer(e attention.Entry, key, answer string, submit bool) (any, error) {
 	if _, err := sendSessionKey(e, key); err != nil {
 		return nil, err
 	}
 	time.Sleep(150 * time.Millisecond)
-	if err := pasteToPane(e.TmuxSocket, e.TmuxPane, answer); err != nil {
+	if err := pasteIntoPane(e.TmuxSocket, e.TmuxPane, answer, submit); err != nil {
 		return nil, err
 	}
 	return map[string]any{"v": 1, "ok": true}, nil

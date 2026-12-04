@@ -14,14 +14,27 @@ export function claudeAskPickKeys(
 
 /**
  * Digit of Claude's "Type something" row (options + 1), or 0 when the
- * question has none: preview layouts offer notes instead, and on a
- * multi-select list Tab from that row stops at Submit rather than moving on
- * (measured on Claude Code 2.1.336), which claudeAskMultiDoneKeys relies on.
+ * question has none: preview layouts offer notes (`n`) instead.
  */
 export function claudeAskTypeDigit(question: ElicitQuestion | undefined) {
-  if (!question || question.multi_select || question.has_preview) return 0
+  if (!question || question.has_preview) return 0
   const n = question.options.length
   return n >= 1 && n <= 4 ? n + 1 : 0
+}
+
+/**
+ * Keys after a typed answer is pasted into a multi-select row (the paste
+ * ticks it; Enter there would untick it): Tab moves to the Next / Submit
+ * row, Enter moves on — to the next question, or with one question to the
+ * review page, where one more Enter submits (Claude Code 2.1.336). A
+ * single-select answer needs none: the host's Enter answers it.
+ */
+export function claudeAskTypedDoneKeys(
+  question: ElicitQuestion | undefined,
+  total: number,
+): Array<string> {
+  if (!question?.multi_select) return []
+  return total > 1 ? ['Tab', 'Enter'] : ['Tab', 'Enter', 'Enter']
 }
 
 // Keys that finish a multi-select question. On a checkbox row Enter only
@@ -36,6 +49,8 @@ export function claudeAskMultiDoneKeys(total: number): Array<string> {
 // Claude reads the focused index on its next render: Enter in the same tick
 // as the digit would pick the old row.
 const SETTLE_MS = 150
+export const settle = () =>
+  new Promise((resolve) => setTimeout(resolve, SETTLE_MS))
 
 /** Send keys in order with a settle gap; a failed write stops the rest. */
 export async function sendClaudeAskKeys(
@@ -43,7 +58,7 @@ export async function sendClaudeAskKeys(
   onKey: (key: string) => Promise<unknown> | void,
 ): Promise<boolean> {
   for (const [i, key] of keys.entries()) {
-    if (i > 0) await new Promise((resolve) => setTimeout(resolve, SETTLE_MS))
+    if (i > 0) await settle()
     if ((await onKey(key)) === false) return false
   }
   return true

@@ -107,6 +107,23 @@ export const ASK_MANY: Elicitation = {
     },
   ],
 }
+// a multi-select question first, as in a real ask (2026-12-04): its
+// "Type something" row is ticked by the paste and finished with Tab, Enter
+export const ASK_MULTI: Elicitation = {
+  questions: [
+    {
+      header: '现象',
+      question: '排队消息落定时，你看到的「不丝滑」是哪种？',
+      multi_select: true,
+      options: [
+        { label: '整页跳一下', description: '整段对话上下跳了一下' },
+        { label: '半透明转实色太突兀' },
+        { label: '气泡挪了位置' },
+      ],
+    },
+    ASK_MANY.questions[1],
+  ],
+}
 export const GROK_ASK_MANY: Elicitation = {
   tool_call_id: 'grok-ask-demo',
   questions: [

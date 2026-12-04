@@ -152,7 +152,9 @@ function AgyModeBarDemo() {
 }
 
 export function agySections(
-  keyFor: (name: string) => (key: string, text?: string) => Promise<void>,
+  keyFor: (
+    name: string,
+  ) => (key: string, text?: string, hold?: boolean) => Promise<void>,
 ): Array<Section> {
   return [
     {

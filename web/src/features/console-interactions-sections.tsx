@@ -35,6 +35,7 @@ import {
   BACKGROUND,
 } from './console-interactions-samples'
 import { agySections } from './console-interactions-agy'
+import { claudeAskSections } from './console-interactions-claude'
 import { chromeSections } from './console-interactions-chrome'
 import { uxSections } from './console-interactions-ux'
 
@@ -69,7 +70,9 @@ export type Section = {
 
 /** one entry per interaction: where it comes from, what a tap sends, a live demo */
 export function buildSections(
-  keyFor: (name: string) => (key: string, text?: string) => Promise<void>,
+  keyFor: (
+    name: string,
+  ) => (key: string, text?: string, hold?: boolean) => Promise<void>,
   now: number,
 ): Array<Section> {
   const all: Array<Section> = [
@@ -79,6 +82,7 @@ export function buildSections(
       group: 'stream' as const,
     })),
     ...agySections(keyFor),
+    ...claudeAskSections(keyFor),
     ...chromeSections().map((s) => ({ ...s, group: 'stream' as const })),
     ...uxSections().map((s) => ({ ...s, group: 'kit' as const })),
     {
@@ -103,7 +107,9 @@ export function buildSections(
 
 /** what the agent waits on: questions, permission prompts, plans, keys */
 function promptSections(
-  keyFor: (name: string) => (key: string, text?: string) => Promise<void>,
+  keyFor: (
+    name: string,
+  ) => (key: string, text?: string, hold?: boolean) => Promise<void>,
 ): Array<Omit<Section, 'group'>> {
   return [
     {
@@ -307,7 +313,9 @@ function promptSections(
 /** what shows in the conversation itself: progress, compaction, commands, diffs */
 function streamSections(
   now: number,
-  keyFor: (name: string) => (key: string, text?: string) => Promise<void>,
+  keyFor: (
+    name: string,
+  ) => (key: string, text?: string, hold?: boolean) => Promise<void>,
 ): Array<Omit<Section, 'group'>> {
   return [
     {

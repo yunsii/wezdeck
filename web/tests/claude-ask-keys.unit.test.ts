@@ -4,6 +4,7 @@ import {
   claudeAskMultiDoneKeys,
   claudeAskPickKeys,
   claudeAskTypeDigit,
+  claudeAskTypedDoneKeys,
   sendClaudeAskKeys,
   sendClaudeAskPick,
 } from '#/features/claude-ask-keys'
@@ -89,9 +90,28 @@ describe('claudeAskTypeDigit', () => {
     })
     expect(claudeAskTypeDigit(four)).toBe(5)
   })
-  it('no input row: preview layout, multi-select, nothing open', () => {
+  it('no input row: preview layout, nothing open', () => {
     expect(claudeAskTypeDigit(q({ has_preview: true }))).toBe(0)
-    expect(claudeAskTypeDigit(q({ multi_select: true }))).toBe(0)
     expect(claudeAskTypeDigit(undefined)).toBe(0)
+  })
+  it('multi-select lists have one too', () => {
+    expect(claudeAskTypeDigit(q({ multi_select: true }))).toBe(3)
+  })
+})
+
+describe('claudeAskTypedDoneKeys', () => {
+  it('single-select: the host Enter answers, nothing more', () => {
+    expect(claudeAskTypedDoneKeys(q(), 2)).toEqual([])
+  })
+  it('multi-select: Tab to Next, Enter; alone, Enter again on the review page', () => {
+    expect(claudeAskTypedDoneKeys(q({ multi_select: true }), 2)).toEqual([
+      'Tab',
+      'Enter',
+    ])
+    expect(claudeAskTypedDoneKeys(q({ multi_select: true }), 1)).toEqual([
+      'Tab',
+      'Enter',
+      'Enter',
+    ])
   })
 })
