@@ -1115,7 +1115,7 @@ msgstr "cancel"
 #: src/features/session-handoff.tsx:303
 #: src/features/session-purpose.tsx:115
 #: src/features/session-restart.tsx:68
-#: src/features/session-tag-filter.tsx:400
+#: src/features/session-tag-filter.tsx:399
 #: src/features/session-tags-editor.tsx:211
 #: src/features/session-worktree-lifecycle.tsx:87
 #: src/features/ticket-info.tsx:223
@@ -1384,7 +1384,7 @@ msgstr "Collapse sessions"
 msgid "Collector"
 msgstr "Collector"
 
-#: src/features/session-tag-filter.tsx:368
+#: src/features/session-tag-filter.tsx:365
 msgid "Colour"
 msgstr "Colour"
 
@@ -1991,7 +1991,7 @@ msgstr "Default mode: auto mode is off"
 msgid "Degraded"
 msgstr "Degraded"
 
-#: src/features/session-tag-filter.tsx:411
+#: src/features/session-tag-filter.tsx:410
 msgid "Delete"
 msgstr "Delete"
 
@@ -2018,7 +2018,7 @@ msgstr "Delete"
 #~ msgid "Delete session"
 #~ msgstr "Delete session"
 
-#: src/features/session-tag-filter.tsx:422
+#: src/features/session-tag-filter.tsx:421
 msgid "Delete tag"
 msgstr "Delete tag"
 
@@ -2829,7 +2829,7 @@ msgctxt "session status"
 msgid "Idle"
 msgstr "Idle"
 
-#: src/features/session-tag-filter.tsx:375
+#: src/features/session-tag-filter.tsx:372
 msgid "Idle sessions with it wait at the end of the Inbox; not counted in its badge"
 msgstr "Idle sessions with it wait at the end of the Inbox; not counted in its badge"
 
@@ -3385,7 +3385,7 @@ msgstr "Mention an open repo ticket"
 msgid "Merge"
 msgstr "Merge"
 
-#: src/features/session-tag-filter.tsx:363
+#: src/features/session-tag-filter.tsx:360
 msgid "Merges into the existing tag {next}"
 msgstr "Merges into the existing tag {next}"
 
@@ -3496,8 +3496,8 @@ msgid "My tags"
 msgstr "My tags"
 
 #: src/features/collab-metrics.tsx:252
-#: src/features/session-tag-filter.tsx:353
-#: src/features/session-tag-filter.tsx:358
+#: src/features/session-tag-filter.tsx:350
+#: src/features/session-tag-filter.tsx:355
 msgid "Name"
 msgstr "Name"
 
@@ -4084,7 +4084,7 @@ msgstr "Offline, try again later"
 msgid "On"
 msgstr "On"
 
-#: src/features/session-tag-filter.tsx:386
+#: src/features/session-tag-filter.tsx:385
 msgid "On {count} session(s)"
 msgstr "On {count} session(s)"
 
@@ -4792,7 +4792,7 @@ msgstr "Remove"
 msgid "Remove {tag}"
 msgstr "Remove {tag}"
 
-#: src/features/session-tag-filter.tsx:392
+#: src/features/session-tag-filter.tsx:391
 msgid "Remove {tag} from {count} session(s)?"
 msgstr "Remove {tag} from {count} session(s)?"
 
@@ -5754,7 +5754,7 @@ msgstr "Show fewer"
 msgid "Show history before compaction"
 msgstr "Show history before compaction"
 
-#: src/features/session-tag-filter.tsx:374
+#: src/features/session-tag-filter.tsx:371
 msgid "Show in Inbox"
 msgstr "Show in Inbox"
 

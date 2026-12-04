@@ -321,8 +321,10 @@ function TagEditPage({
   const manage = useManageTag()
   const [name, setName] = useState(tag)
   const [color, setDraftColor] = useState(colors[tag] ?? '')
-  const inboxTags = useInboxTags()
-  const [inbox, setInbox] = useState(inboxTags.includes(tag))
+  // a switch acts at once (docs/web-ux.md §6), not on 完成: as a draft, a
+  // flip then back (the arrow, not 完成) dropped it and it read as "won't
+  // switch on" (2026-12-04)
+  const inbox = useInboxTags().includes(tag)
   const [confirming, setConfirming] = useState(false)
   const next = name.trim()
   const merges = next !== tag && known.includes(next)
@@ -332,11 +334,6 @@ function TagEditPage({
     // the colour first, on the old name: a rename carries it along
     if (color !== (colors[tag] ?? ''))
       await setColor.mutateAsync({ tag, color }).catch(() => undefined)
-    // the 收件箱 flag likewise, before a rename moves it
-    if (inbox !== inboxTags.includes(tag))
-      await manage
-        .mutateAsync({ tag, action: 'inbox', inbox })
-        .catch(() => undefined)
     if (next !== tag) manage.mutate({ tag, action: 'rename', to: next })
   }
   return (
@@ -377,7 +374,9 @@ function TagEditPage({
           <Switch
             id="session-tag-inbox"
             checked={inbox}
-            onCheckedChange={setInbox}
+            onCheckedChange={(on) =>
+              manage.mutate({ tag, action: 'inbox', inbox: on })
+            }
           />
         }
       />

@@ -103,9 +103,10 @@ export async function checkInboxTag(
   )
   await page.getByTestId('session-tag-filter').click()
   await page.getByRole('button', { name: '编辑「待跟进」' }).click()
+  // the switch writes at once: leaving by the back arrow keeps it
   await page.getByRole('switch', { name: '显示在收件箱' }).click()
-  await page.getByRole('button', { name: '完成' }).click()
   await expect.poll(() => [...inbox]).toEqual(['待跟进'])
+  await page.getByRole('button', { name: '返回' }).click()
   await page.locator('[data-managed-tag="待跟进"] [data-inbox-tag]').waitFor()
   await page.keyboard.press('Escape')
   const tabs = page.getByTestId('session-view-tabs').first()
