@@ -934,7 +934,7 @@ msgstr "Available"
 msgid "Available on this computer only"
 msgstr "Available on this computer only"
 
-#: src/components/ui/sheet.tsx:149
+#: src/components/ui/sheet.tsx:160
 #: src/features/console-collab.tsx:320
 #: src/features/console-host.tsx:94
 #: src/features/console-me.tsx:415
@@ -1297,7 +1297,7 @@ msgstr "CLI default"
 msgid "CLI selects automatically"
 msgstr "CLI selects automatically"
 
-#: src/components/ui/sheet.tsx:174
+#: src/components/ui/sheet.tsx:185
 #: src/features/image-viewer.tsx:151
 #: src/features/ticket-pipeline.tsx:93
 msgid "Close"

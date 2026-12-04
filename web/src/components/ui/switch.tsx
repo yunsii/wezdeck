@@ -31,6 +31,13 @@ export function Switch({
   const id = props.id
   return (
     <BaseSwitch.Root
+      // a native button: the drawer (Base UI useSwipeDismiss) lets presses on
+      // button / a / input / label / [role=button] through, but not the
+      // default span[role=switch] — in a sheet a press that moved a pixel or
+      // two (a real finger, pen or mouse) became a swipe and the click went to
+      // the sheet; One Client's switch, outside a sheet, was fine (2026-12-04)
+      nativeButton
+      render={<button type="button" />}
       onPointerDown={(event) => {
         trace('switch', {
           action: 'press',

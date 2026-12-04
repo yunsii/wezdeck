@@ -104,7 +104,18 @@ export async function checkInboxTag(
   await page.getByTestId('session-tag-filter').click()
   await page.getByRole('button', { name: '编辑「待跟进」' }).click()
   // the switch writes at once: leaving by the back arrow keeps it
-  await page.getByRole('switch', { name: '显示在收件箱' }).click()
+  // a press that drifts two pixels, like a real finger or pen: in a sheet
+  // the drawer took it as a swipe and the switch never flipped (span switch)
+  // measured once the step's slide and height glide are over
+  const inboxSwitch = page.getByRole('switch', { name: '显示在收件箱' })
+  await settled(page, '[data-testid=session-tag-edit]')
+  const box = await inboxSwitch.boundingBox()
+  if (!box) throw new Error('inbox switch has no box')
+  const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  await page.mouse.move(center.x, center.y)
+  await page.mouse.down()
+  await page.mouse.move(center.x + 2, center.y + 2, { steps: 2 })
+  await page.mouse.up()
   await expect.poll(() => [...inbox]).toEqual(['待跟进'])
   await page.getByRole('button', { name: '返回' }).click()
   await page.locator('[data-managed-tag="待跟进"] [data-inbox-tag]').waitFor()
@@ -126,4 +137,48 @@ export async function checkInboxTag(
     await tabs.locator('[data-view=inbox]').getAttribute('data-count'),
   ).toBe('0')
   await tabs.locator('[data-view=all]').click()
+}
+
+// wide, the sheet is a centred dialog: a drag down on it does not close it
+// (sheet.tsx stopSwipeWhenWide). Last in its scenario: the wide layout
+// leaves the page in its split.
+export async function checkWideSheetHolds(page: Page) {
+  await page.setViewportSize({ width: 1292, height: 866 })
+  await page.getByTestId('session-tag-filter').first().click({ timeout: 5000 })
+  const title = page.getByRole('heading', { name: '标签', exact: true })
+  await title.waitFor({ timeout: 5000 })
+  await settled(
+    page,
+    '[data-testid=session-tag-filter-list], [data-sheet-step]',
+  )
+  const head = (await title.boundingBox())!
+  await page.mouse.move(head.x + 4, head.y + head.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(head.x + 4, head.y + 260, { steps: 8 })
+  await page.mouse.up()
+  await page.waitForTimeout(500)
+  expect(await title.isVisible()).toBe(true)
+  await page.keyboard.press('Escape')
+}
+
+/** the sheet holding `selector` runs no animation (open, step, height) */
+async function settled(page: Page, selector: string) {
+  await page.waitForFunction(
+    (sel) => {
+      const sheet = document.querySelector(sel)?.closest('[data-deck]')
+      return (
+        !!sheet &&
+        sheet
+          .getAnimations({ subtree: true })
+          .every(
+            (animation) =>
+              animation.effect?.getComputedTiming().iterations === Infinity,
+          ) &&
+        !sheet.hasAttribute('data-starting-style')
+      )
+    },
+    selector,
+    { timeout: 5000 },
+  )
+  await page.waitForTimeout(50)
 }

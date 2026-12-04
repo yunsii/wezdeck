@@ -5,7 +5,11 @@
 import { chromium } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 import { expect, it } from 'vitest'
-import { checkInboxTag, checkTagPanel } from './session-tag-panel-check'
+import {
+  checkInboxTag,
+  checkTagPanel,
+  checkWideSheetHolds,
+} from './session-tag-panel-check'
 import { hydrated } from './hydrated'
 
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
@@ -369,6 +373,7 @@ it('edits tags, filters by tag, notes a follow-up and offers archive from row me
       .toBe(1)
 
     await checkArchivedRowMenus(page, first)
+    await checkWideSheetHolds(page)
   } finally {
     await browser.close()
   }

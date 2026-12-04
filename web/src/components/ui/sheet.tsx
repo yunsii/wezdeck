@@ -19,6 +19,11 @@ import { SectionStrip } from '#/components/deck/section-strip'
  * backdrop, a top edge with a shadow and a grab handle — on the dark theme
  * the old sheet (same colour as the page, 30 % backdrop) had no visible edge.
  */
+/** a wide sheet is a dialog: its presses never start the drawer's swipe */
+function stopSwipeWhenWide(event: React.SyntheticEvent) {
+  if (matchMedia('(min-width: 768px)').matches) event.stopPropagation()
+}
+
 export function Sheet({
   open,
   onOpenChange,
@@ -91,6 +96,12 @@ export function Sheet({
         >
           <Drawer.Popup
             data-deck
+            // wide: a centred dialog, never pulled down — keep presses from the
+            // Viewport's swipe handlers, which took a press that drifted a
+            // pixel on a non-button control (a span switch) as a swipe and sent
+            // its click to the popup (2026-12-04). The phone sheet still swipes.
+            onPointerDown={stopSwipeWhenWide}
+            onTouchStart={stopSwipeWhenWide}
             data-testid={testId}
             data-write={write ? '' : undefined}
             data-fullscreen={fullscreen ? 'true' : undefined}
