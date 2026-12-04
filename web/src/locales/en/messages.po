@@ -81,7 +81,7 @@ msgstr "{count} sessions"
 msgid "{count} shells running"
 msgstr "{count} shells running"
 
-#: src/features/chat-tools.tsx:266
+#: src/features/chat-tools.tsx:274
 msgid "{count} tool calls"
 msgstr "{count} tool calls"
 
@@ -90,8 +90,12 @@ msgid "{days} d ago"
 msgstr "{days} d ago"
 
 #: src/features/chat-tools.tsx:329
-msgid "{earlier} earlier calls"
-msgstr "{earlier} earlier calls"
+#~ msgid "{earlier} earlier calls"
+#~ msgstr "{earlier} earlier calls"
+
+#: src/features/chat-tools.tsx:343
+msgid "{extra} earlier calls"
+msgstr "{extra} earlier calls"
 
 #: src/features/agent-profiles.ts:173
 msgid "{failure}: {reason}"
@@ -108,6 +112,10 @@ msgstr "{files} file(s)"
 #: src/features/wezdeck-processes.tsx:54
 msgid "{files} files"
 msgstr "{files} files"
+
+#: src/features/chat-tools.tsx:337
+#~ msgid "{hidden} earlier calls"
+#~ msgstr "{hidden} earlier calls"
 
 #: src/features/session-commands.tsx:139
 msgid "{hours} h ago"
@@ -1132,7 +1140,7 @@ msgstr "Challenge"
 #~ msgid "Change send timing"
 #~ msgstr "Change send timing"
 
-#: src/features/chat-tools.tsx:263
+#: src/features/chat-tools.tsx:271
 msgid "changed {edited} files +{added} −{removed}"
 msgstr "changed {edited} files +{added} −{removed}"
 
@@ -2639,6 +2647,10 @@ msgstr "Headless worker"
 #: src/features/ticket-pipeline.tsx:121
 msgid "Held by interactive session"
 msgstr "Held by interactive session"
+
+#: src/features/chat-tools.tsx:343
+msgid "Hide earlier calls"
+msgstr "Hide earlier calls"
 
 #: src/features/console-collab-run.tsx:205
 msgid "Hide initial prompt"
@@ -4459,7 +4471,7 @@ msgstr "Quota hit"
 msgid "Quota query"
 msgstr "Quota query"
 
-#: src/features/chat-tools.tsx:264
+#: src/features/chat-tools.tsx:272
 msgid "ran {commands} commands"
 msgstr "ran {commands} commands"
 
@@ -4467,7 +4479,7 @@ msgstr "ran {commands} commands"
 msgid "Range"
 msgstr "Range"
 
-#: src/features/chat-tools.tsx:265
+#: src/features/chat-tools.tsx:273
 msgid "read {reads} files"
 msgstr "read {reads} files"
 

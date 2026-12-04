@@ -255,7 +255,15 @@ function ToolGroupView({
   // open while live, collapsed once the run is over (a tap still opens it)
   const [opened, setOpened] = useState(false)
   const open = live || opened
-  const rows = live ? tools.slice(-LIVE_ROWS) : tools
+  // A run seen live shows its newest calls and an "N earlier" line that
+  // opens the rest — also once it ends, so nothing above an open call
+  // appears or goes under the reader. A run that was over when the page
+  // opened lists every call.
+  const [seenLive, setSeenLive] = useState(live)
+  if (live && !seenLive) setSeenLive(true)
+  const [all, setAll] = useState(false)
+  const extra = seenLive ? Math.max(0, tools.length - LIVE_ROWS) : 0
+  const rows = extra && !all ? tools.slice(-LIVE_ROWS) : tools
   const earlier = tools.length - rows.length
   const count = tools.length
   const { files, edited, added, removed, commands, reads } = toolDigest(tools)
@@ -324,10 +332,16 @@ function ToolGroupView({
           if (live) setOpened(true)
         }}
       >
-        {earlier ? (
-          <p className="px-1 text-meta text-brand-label">
-            {t`${earlier} earlier calls`}
-          </p>
+        {extra ? (
+          <Button
+            variant="plain"
+            size="none"
+            aria-expanded={all}
+            onClick={() => setAll((was) => !was)}
+            className="justify-self-start px-1 py-1 text-left text-meta text-brand-label"
+          >
+            {all ? t`Hide earlier calls` : t`${extra} earlier calls`} ›
+          </Button>
         ) : null}
         {rows.map((tool, index) => (
           <ToolRow

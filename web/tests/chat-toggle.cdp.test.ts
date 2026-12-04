@@ -190,6 +190,14 @@ async function mockLiveRun(context: BrowserContext) {
   const messages = () => [
     { role: 'user', text: '查一下线上产品清单' },
     ...filler,
+    // earlier calls of the run: a live run shows only its newest three
+    ...['auth status', 'whoami'].map((command) => ({
+      role: 'tool',
+      tool: 'Bash',
+      kind: 'command',
+      text: `Bash coco-cli ${command}`,
+      result: 'ok',
+    })),
     {
       role: 'tool',
       tool: 'Bash',
@@ -283,6 +291,24 @@ describe('A call opened in a live run', () => {
       const target = tap === 'call' ? call : run
       await call.waitFor({ timeout: 20_000 })
       await page.waitForTimeout(800)
+      if (tap === 'call') {
+        // the live run's earlier calls open from its "N earlier" line
+        const hidden = page.getByText('coco-cli auth status')
+        expect(await hidden.count(), 'only the newest three').toBe(0)
+        const more = page.getByRole('button', { name: /1 个更早的调用/ })
+        const at = await more.evaluate((node) =>
+          Math.round(node.getBoundingClientRect().top),
+        )
+        await more.click()
+        await expect.poll(() => hidden.count()).toBe(1)
+        await page.waitForTimeout(600)
+        const less = page.getByRole('button', { name: /收起更早的调用/ })
+        expect(await less.getAttribute('aria-expanded')).toBe('true')
+        const now = await less.evaluate((node) =>
+          Math.round(node.getBoundingClientRect().top),
+        )
+        expect(Math.abs(now - at), 'the line stays').toBeLessThan(4)
+      }
       await target.click()
       await expect.poll(() => target.getAttribute('aria-expanded')).toBe('true')
       await page.waitForTimeout(600)

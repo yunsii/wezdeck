@@ -81,7 +81,7 @@ msgstr "{count} 个会话"
 msgid "{count} shells running"
 msgstr "{count} 个 Shell 运行中"
 
-#: src/features/chat-tools.tsx:266
+#: src/features/chat-tools.tsx:274
 msgid "{count} tool calls"
 msgstr "共 {count} 次工具调用"
 
@@ -90,8 +90,12 @@ msgid "{days} d ago"
 msgstr "{days} 天前"
 
 #: src/features/chat-tools.tsx:329
-msgid "{earlier} earlier calls"
-msgstr "还有 {earlier} 个更早的调用"
+#~ msgid "{earlier} earlier calls"
+#~ msgstr "还有 {earlier} 个更早的调用"
+
+#: src/features/chat-tools.tsx:343
+msgid "{extra} earlier calls"
+msgstr "还有 {extra} 个更早的调用"
 
 #: src/features/agent-profiles.ts:173
 msgid "{failure}: {reason}"
@@ -108,6 +112,10 @@ msgstr "{files} 个文件"
 #: src/features/wezdeck-processes.tsx:54
 msgid "{files} files"
 msgstr "{files} 个文件"
+
+#: src/features/chat-tools.tsx:337
+#~ msgid "{hidden} earlier calls"
+#~ msgstr "还有 {hidden} 个更早的调用"
 
 #: src/features/session-commands.tsx:139
 msgid "{hours} h ago"
@@ -1129,7 +1137,7 @@ msgstr "提出异议"
 #~ msgid "Change send timing"
 #~ msgstr "更改发送时机"
 
-#: src/features/chat-tools.tsx:263
+#: src/features/chat-tools.tsx:271
 msgid "changed {edited} files +{added} −{removed}"
 msgstr "改了 {edited} 个文件 +{added} −{removed}"
 
@@ -2636,6 +2644,10 @@ msgstr "后台执行"
 #: src/features/ticket-pipeline.tsx:121
 msgid "Held by interactive session"
 msgstr "交互会话接管中"
+
+#: src/features/chat-tools.tsx:343
+msgid "Hide earlier calls"
+msgstr "收起更早的调用"
 
 #: src/features/console-collab-run.tsx:205
 msgid "Hide initial prompt"
@@ -4456,7 +4468,7 @@ msgstr "额度受限"
 msgid "Quota query"
 msgstr "额度查询"
 
-#: src/features/chat-tools.tsx:264
+#: src/features/chat-tools.tsx:272
 msgid "ran {commands} commands"
 msgstr "运行 {commands} 条命令"
 
@@ -4464,7 +4476,7 @@ msgstr "运行 {commands} 条命令"
 msgid "Range"
 msgstr "范围"
 
-#: src/features/chat-tools.tsx:265
+#: src/features/chat-tools.tsx:273
 msgid "read {reads} files"
 msgstr "读了 {reads} 个文件"
 
