@@ -133,6 +133,13 @@ describe('theme contrast', () => {
         ),
         '--submit-button',
       ).toBeGreaterThanOrEqual(4.5)
+      // an unchecked checkbox's outline: non-text contrast on page and card
+      for (const ground of ['--brand-deck', '--brand-surface']) {
+        expect(
+          contrast(hex(theme, '--control-edge'), hex(theme, ground)),
+          `--control-edge on ${ground}`,
+        ).toBeGreaterThanOrEqual(3)
+      }
       // disabled: --brand-label on the neutral track
       expect(
         contrast(hex(theme, '--brand-label'), hex(theme, '--segment-track')),

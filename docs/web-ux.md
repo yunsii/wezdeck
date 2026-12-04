@@ -152,7 +152,8 @@ moves nothing). Tone by meaning: counts that ask for action (等你 /
 waiting) use the waiting fill with its ink (`--count-*` in deck.css: light
 paints white on a deeper fill — amber-700, the primary indigo for running,
 green-700, red-700 — since dark ink on the status hues read muddy there;
-dark keeps bright fills with dark ink; session-row unread counts and the
+dark keeps bright fills with dark ink, except running, which takes the
+primary steel with light ink like the buttons and selection; session-row unread counts and the
 rail's share it, `theme-contrast.unit.test.ts` holds each ≥ 4.5:1); plain totals (已完结,
 全部) a neutral small badge or none.
 

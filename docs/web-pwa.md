@@ -269,7 +269,7 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   surface key, `link` quiet text action, `ghost`, `outline`, `plain` for
   rows that lay themselves out; sizes `lg` / `md` touch targets, `round`
   icon), `Input` (`field` mobile form field, `bare` inside a styled box,
-  `default` dense desktop), `Textarea` (`field` / `bare`), `Select` (`size="lg"`, `alignItemWithTrigger={false}`, `data-deck` popup at `--anchor-width`, above z-50 sheets), `Checkbox`,
+  `default` dense desktop), `Textarea` (`field` / `bare`), `Select` (`size="lg"`, `alignItemWithTrigger={false}`, `data-deck` popup at `--anchor-width`, above z-50 sheets), `Checkbox` (unchecked outline `--control-edge`, ≥ 3:1 on page and card),
   `Disclosure` (a folding section: title + turning ›, `chevron={false}` for
   a custom row), `Sheet` (the mobile bottom sheet on Base UI Drawer — swipe
   down to dismiss (a short drag springs back; inside scrolled content the
