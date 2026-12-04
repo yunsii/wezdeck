@@ -15,7 +15,8 @@ const rows = ['alpha', 'beta'].flatMap((repo, repoIndex) =>
       title: `${repo} session ${index}`,
       name: 'codex',
       agent: 'codex',
-      status: 'idle',
+      // the first of each runs: 进行中 holds both repositories too
+      status: index === 0 ? 'running' : 'idle',
       window: `${repo}-${index}`,
       branch: `topic-${index}`,
       cwd: worktree,
@@ -112,6 +113,24 @@ async function geometry(page: Page) {
   })
 }
 
+/** a smooth scroll has come to rest */
+async function settled(page: Page) {
+  let last = -1
+  await expect
+    .poll(
+      async () => {
+        const top = (await geometry(page)).scrollTop
+        const still = top === last
+        last = top
+        return still
+      },
+      { interval: 150 },
+    )
+    .toBe(true)
+  // the strip reacts on the next frame
+  await page.waitForTimeout(100)
+}
+
 async function pinsAndHandsOff(page: Page, edge: 'head' | 'scroller') {
   await openList(page)
   const initial = await geometry(page)
@@ -154,6 +173,50 @@ describe('Repository titles keep the scrolled list oriented', () => {
     })
     try {
       await pinsAndHandsOff(page, 'head')
+      // another view regroups the list under the strip: its first title
+      // shows at once, it does not roll in (2026-12-04: it rolled on
+      // every switch)
+      await scrollList(page, 0)
+      await expect
+        .poll(async () => (await geometry(page)).stripText)
+        .toBe('alpha')
+      await page.evaluate(() => {
+        const w = window as unknown as { rolls: number }
+        w.rolls = 0
+        new MutationObserver((records) => {
+          for (const record of records)
+            for (const node of record.addedNodes)
+              if (
+                node instanceof HTMLElement &&
+                node.matches('.section-strip-in, .section-strip-out')
+              )
+                w.rolls++
+        }).observe(document.body, { childList: true, subtree: true })
+      })
+      const tabs = page.getByTestId('session-view-tabs')
+      for (const view of ['running', 'all', 'running', 'all']) {
+        await tabs.locator(`[data-view=${view}]`).click()
+        await expect
+          .poll(() =>
+            tabs.locator('[aria-selected=true]').getAttribute('data-view'),
+          )
+          .toBe(view)
+        await page.waitForTimeout(250)
+      }
+      expect((await geometry(page)).stripText).toBe('alpha')
+      expect(
+        await page.evaluate(
+          () => (window as unknown as { rolls: number }).rolls,
+        ),
+      ).toBe(0)
+      const at = await geometry(page)
+      await scrollList(
+        page,
+        at.betaContentTop - (at.headBottom - at.scrollerTop) + 80,
+      )
+      await expect
+        .poll(async () => (await geometry(page)).stripText)
+        .toBe('beta')
       // the pinned title is the title itself: its menu holds the links
       await hydrated(page)
       const strip = page.getByTestId('section-strip')
@@ -172,6 +235,22 @@ describe('Repository titles keep the scrolled list oriented', () => {
       await expect(page.getByTestId('repo-links-sheet').count()).resolves.toBe(
         0,
       )
+      // the jump lands the title on the edge: the strip shows that title,
+      // not the one before it (2026-12-04: a title resting exactly on the
+      // edge did not count as pinned, so the previous one covered it)
+      await settled(page)
+      expect((await geometry(page)).stripText).toBe('beta')
+      // the same from the title in the list, under alpha's strip
+      await scrollList(page, 160)
+      await expect
+        .poll(async () => (await geometry(page)).stripText)
+        .toBe('alpha')
+      await page
+        .locator('[data-repo-key="/fixture/beta"] > h2')
+        .getByTestId('repo-title')
+        .click()
+      await settled(page)
+      expect((await geometry(page)).stripText).toBe('beta')
     } finally {
       await page.close()
     }

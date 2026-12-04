@@ -213,8 +213,12 @@ Tokens and rules are [`web-motion.md`](web-motion.md). What moves:
   look and content with `useSectionTitle` (`SectionHeading` does it for
   you), and the strip renders that content, controls included. Never a
   hand-made `position: sticky` title ([`web-pwa.md`](web-pwa.md) "Sticky
-  context").
-- **Tap** on a title brings its section to the top — the same on the strip.
+  context"). Once scrolled, a title counts as pinned when it reaches the
+  edge, so a jump that lands one there shows it. The strip rolls only when a scroll carries
+  a title past the edge; a list swapped under it (another view, a filter)
+  changes the strip at once.
+- **Tap** on a title brings its section to the top (under the bar) — the
+  same on the strip.
 - **Quick action**: one icon on the title's right (会话's repository: ＋, a
   new session there). Only one; nothing else on a title is a button.
 - **Context menus**: the rest of a row's or title's actions are in a menu

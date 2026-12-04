@@ -16,6 +16,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 
+import { OVERLAY_SCROLL_READY } from '#/components/deck/overlay-scroll'
 import { trace } from '#/lib/client-trace'
 import { cn } from '#/lib/utils'
 
@@ -44,10 +45,17 @@ export function useSectionTitle(title: SectionTitle) {
   return { ref, 'data-section-title': '' }
 }
 
-/** the nearest ancestor that scrolls */
+/** the nearest ancestor that scrolls — an OverlayScrollbars viewport
+ *  even while its content fits: it sets `overflow: hidden` then, and its
+ *  titles read as the page's (2026-12-04: the strip went empty after
+ *  进行中, a short list, and stayed empty back on 全部) */
 export function scrollerOf(el: HTMLElement) {
   for (let node = el.parentElement; node; node = node.parentElement)
-    if (/auto|scroll/.test(getComputedStyle(node).overflowY)) return node
+    if (
+      node.hasAttribute('data-overlayscrollbars-viewport') ||
+      /auto|scroll/.test(getComputedStyle(node).overflowY)
+    )
+      return node
   return null
 }
 
@@ -125,6 +133,8 @@ export function SectionStrip({
     let frame = 0
     let key = 0
     let lastTop = 0
+    // what woke this frame: only a scroll past a title rolls
+    let scrolled = false
     const titlesOf = (edge: number) =>
       [...root.querySelectorAll<HTMLElement>('[data-section-title]')].filter(
         (title) => {
@@ -143,14 +153,18 @@ export function SectionStrip({
       const box = edgeEl.getBoundingClientRect()
       const edge = box.top
       const list = titlesOf(edge)
+      const scroller = list.length ? scrollerOf(list[0]) : null
+      const top = scroller?.scrollTop ?? 0
+      // at the edge counts once scrolled: a jump lands a title exactly
+      // there, and the title before it must not stay over it; at rest on
+      // top the title is in view itself (2026-12-04)
+      const reach = top > 0 ? edge + 0.5 : edge - 0.5
       let pick: HTMLElement | null = null
       for (const title of list) {
         // in the flow here: this strip pins it instead
         title.dataset.strip = ''
-        if (title.getBoundingClientRect().top < edge - 0.5) pick = title
+        if (title.getBoundingClientRect().top < reach) pick = title
       }
-      const scroller = list.length ? scrollerOf(list[0]) : null
-      const top = scroller?.scrollTop ?? 0
       const dir: Shown['dir'] = top >= lastTop ? 'down' : 'up'
       lastTop = top
       const from = showing.current
@@ -169,34 +183,49 @@ export function SectionStrip({
           fill: getComputedStyle(pick).backgroundColor,
         }
       }
+      // appearing and leaving happen where the title itself is: at once;
+      // one title giving way to the next rolls — when a scroll carried it
+      // past, not when the list was swapped under the strip (another
+      // session filter regroups it: its old title is gone from the page,
+      // and the first title rolled in on every switch, 2026-12-04)
+      const roll = Boolean(next && from && scrolled && from.heading.isConnected)
+      scrolled = false
       trace('section-strip', {
         from: from?.heading.textContent.trim().slice(0, 30) ?? null,
         to: pick?.textContent.trim().slice(0, 30) ?? null,
         dir,
+        roll,
       })
-      // appearing and leaving happen where the title itself is: at once;
-      // one title giving way to the next rolls
-      setLeaving(next && from ? { ...from, dir } : null)
+      setLeaving(roll && from ? { ...from, dir } : null)
       showing.current = next
       setShown(next)
     }
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update)
     }
+    const onScroll = () => {
+      scrolled = true
+      schedule()
+    }
     const edgeTop = () => edgeEl.getBoundingClientRect().top
     edges.set(root, edgeTop)
     update()
     // capture: the scroller may sit below `root` and be swapped
     // (OverlayScrollbars initializing a split column)
-    root.addEventListener('scroll', schedule, { capture: true, passive: true })
+    root.addEventListener('scroll', onScroll, { capture: true, passive: true })
     window.addEventListener('resize', schedule)
+    // a remounted list (another session view) gets its scroller a beat
+    // later, with no node added: until then its titles were not this
+    // strip's and it stayed empty (2026-12-04)
+    root.addEventListener(OVERLAY_SCROLL_READY, schedule)
     // new titles: a page swapped into the same scroller, a list regrouped
     const observer = new MutationObserver(schedule)
     observer.observe(root, { childList: true, subtree: true })
     return () => {
       cancelAnimationFrame(frame)
-      root.removeEventListener('scroll', schedule, { capture: true })
+      root.removeEventListener('scroll', onScroll, { capture: true })
       window.removeEventListener('resize', schedule)
+      root.removeEventListener(OVERLAY_SCROLL_READY, schedule)
       observer.disconnect()
       if (edges.get(root) === edgeTop) edges.delete(root)
       showing.current = null
