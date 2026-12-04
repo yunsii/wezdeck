@@ -257,33 +257,6 @@ function CreatingSessionsList({
   )
 }
 
-/** the phone list's sticky head height, as --session-list-head on the list */
-function useListHeadHeight(
-  split: boolean,
-  listRoot: React.RefObject<HTMLDivElement | null>,
-  listHeadRow: React.RefObject<HTMLDivElement | null>,
-) {
-  useEffect(() => {
-    if (split) return
-    const root = listRoot.current
-    const bar = listHeadRow.current?.parentElement
-    if (!root || !bar || typeof ResizeObserver === 'undefined') return
-    // the exact (fractional) height: offsetHeight rounds, and a 3.5× phone
-    // showed the rounding as a seam under the head
-    const syncHeadHeight = () => {
-      const height = bar.getBoundingClientRect().height
-      root.style.setProperty('--session-list-head', `${height}px`)
-    }
-    syncHeadHeight()
-    const observer = new ResizeObserver(syncHeadHeight)
-    observer.observe(bar)
-    return () => {
-      observer.disconnect()
-      root.style.removeProperty('--session-list-head')
-    }
-  }, [split])
-}
-
 export function SessionList({
   selected,
   split = false,
@@ -319,11 +292,8 @@ export function SessionList({
   const [linksOpen, setLinksOpen] = useState(false)
   const wide = useIsWide()
   const listRoot = useRef<HTMLDivElement>(null)
-  const listHeadRow = useRef<HTMLDivElement>(null)
   // the list on screen is a cached copy being refreshed (web-ux.md §7)
   const refreshing = useStaleRefresh(['remote', 'sessions'])
-
-  useListHeadHeight(split, listRoot, listHeadRow)
 
   const previewOf = (chat: SessionChat) =>
     chatPreview(chat.focus, previewLabels)
@@ -494,7 +464,6 @@ export function SessionList({
       </h1>
       <StickyBar
         className="session-list-head md:static md:bg-transparent md:backdrop-blur-none"
-        barRef={listHeadRow}
         refreshing={refreshing}
         bar={
           <>

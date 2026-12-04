@@ -493,8 +493,8 @@ msgid "Agent name"
 msgstr "Agent name"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:370
-#: src/features/session-list.tsx:459
+#: src/features/session-list.tsx:340
+#: src/features/session-list.tsx:429
 msgid "Agent sessions"
 msgstr "Agent sessions"
 
@@ -3465,7 +3465,7 @@ msgstr "New conversation started"
 msgid "New line"
 msgstr "New line"
 
-#: src/features/repo-section-header.tsx:124
+#: src/features/repo-section-header.tsx:145
 #: src/features/sent-history-row.tsx:119
 #: src/features/session-chat-group.tsx:165
 #: src/features/session-list.tsx:207
@@ -3487,6 +3487,11 @@ msgstr "New session (c)"
 #: src/features/session-new.tsx:351
 msgid "New session group"
 msgstr "New session group"
+
+#: src/features/repo-section-header.tsx:119
+#: src/features/repo-section-header.tsx:120
+msgid "New session in {label}"
+msgstr "New session in {label}"
 
 #: src/features/session-chat-group.tsx:353
 #: src/features/session-info.tsx:465
@@ -3603,7 +3608,7 @@ msgstr "No activity yet"
 msgid "No Agent session in this window"
 msgstr "No Agent session in this window"
 
-#: src/features/session-list.tsx:360
+#: src/features/session-list.tsx:330
 msgid "No agent sessions are running."
 msgstr "No agent sessions are running."
 
@@ -3733,7 +3738,7 @@ msgstr "No session titles recorded yet."
 msgid "No sessions match that search."
 msgstr "No sessions match that search."
 
-#: src/features/session-list.tsx:359
+#: src/features/session-list.tsx:329
 msgid "No sessions with this tag."
 msgstr "No sessions with this tag."
 
@@ -4034,7 +4039,6 @@ msgid "Open origin: {originLabel}"
 msgstr "Open origin: {originLabel}"
 
 #: src/features/repo-links.tsx:485
-#: src/features/repo-section-header.tsx:78
 msgid "Open repository links"
 msgstr "Open repository links"
 
@@ -4806,7 +4810,7 @@ msgstr "Repository default"
 
 #: src/features/repo-links.tsx:267
 #: src/features/repo-links.tsx:499
-#: src/features/repo-section-header.tsx:129
+#: src/features/repo-section-header.tsx:154
 msgid "Repository links"
 msgstr "Repository links"
 
@@ -5546,14 +5550,14 @@ msgstr "Sessions"
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:301
 #: src/features/session-list.tsx:162
-#: src/features/session-list.tsx:493
+#: src/features/session-list.tsx:463
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:445
 msgctxt "nav"
 msgid "Sessions"
 msgstr "Sessions"
 
-#: src/features/session-list.tsx:439
+#: src/features/session-list.tsx:409
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 
@@ -7252,7 +7256,7 @@ msgstr "Worktrees"
 #~ msgstr "Worktrees full: {0} / {1}"
 
 #: src/features/repo-links.tsx:415
-#: src/features/repo-section-header.tsx:76
+#: src/features/repo-section-header.tsx:78
 msgid "Worktrees full: {count} / {limit}"
 msgstr "Worktrees full: {count} / {limit}"
 
@@ -7263,7 +7267,7 @@ msgstr "Worktrees full: {count} / {limit}"
 #~ msgstr "Worktrees nearly full: {0} / {1}"
 
 #: src/features/repo-links.tsx:416
-#: src/features/repo-section-header.tsx:77
+#: src/features/repo-section-header.tsx:79
 msgid "Worktrees nearly full: {count} / {limit}"
 msgstr "Worktrees nearly full: {count} / {limit}"
 

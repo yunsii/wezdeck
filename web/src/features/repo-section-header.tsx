@@ -1,8 +1,10 @@
 import { ContextMenu } from '@base-ui/react/context-menu'
 import { useLingui } from '@lingui/react/macro'
+import { useRef } from 'react'
 import { ExternalLink, FolderGit2, Plus, TriangleAlert } from 'lucide-react'
 
 import { Button } from '#/components/ui/button'
+import { jumpToSection, useSectionTitle } from '#/components/deck/section-strip'
 import { trace } from '#/lib/client-trace'
 import { cn } from '#/lib/utils'
 import { useDeviceState } from './device-state'
@@ -46,98 +48,150 @@ export function RepoSectionHeader({
       capacity,
     })
   }
-  return (
-    // No `.section-cover` here: sections sit edge to edge, so its 8 px reach
-    // painted over the previous repository's last row, and its stuck-state
-    // jump (scroll-state lags a frame or more) flickered at each handoff.
-    // One hairline at the seam (iOS bar / section header): the heading has
-    // only a bottom border — a top one stacked under the list head's own
-    // line as a 2 px seam from the second repository on, so each handoff
-    // went 1 → 2 lines. On a phone it pins 1 px under the head, its line
-    // covering the fractional-height rounding a 3.5× screen left as a gap.
-    // The first heading rests 1 px up as well (-mt-px): resting at the head's
-    // bottom, it rode the first pixel of every scroll and dropped back at the
-    // top — a 1 px jitter.
-    <h2 className="section-heading sticky top-[calc(var(--session-list-head,1px)-1px)] z-10 flex h-8 items-center border-b border-brand-edge bg-brand-deck px-3 text-meta font-medium text-brand-label group-first/repo-section:max-md:-mt-px md:top-0">
-      {canOpen ? (
-        <ContextMenu.Root>
-          <ContextMenu.Trigger
-            render={
-              <Button
-                variant="plain"
-                size="none"
-                type="button"
-                data-testid="repo-links-button"
-                data-repo-links={label}
-                aria-haspopup="dialog"
-                title={
-                  capacity
-                    ? capacity.level === 'full'
-                      ? t`Worktrees full: ${count} / ${limit}`
-                      : t`Worktrees nearly full: ${count} / ${limit}`
-                    : t`Open repository links`
-                }
-                onClick={openLinks}
-                className="group/repo flex h-7 w-full min-w-0 items-center gap-1.5 rounded-control text-left text-meta font-medium text-brand-label transition-colors hover:text-brand-text focus-visible:ring-2 focus-visible:ring-brand-running"
+  const head = useRef<HTMLHeadingElement>(null)
+  // a tap brings the repository's section to the top (like any section
+  // title); the quick action is the ＋ on the right (a new session here);
+  // the rest — links, 新会话 — is the menu: a long press on a phone, a right
+  // click on a desk (docs/web-ux.md "Context menus"). Tapping used to open
+  // the links (2026-12-04: dropped, the menu holds them)
+  const jump = () => {
+    if (head.current) jumpToSection(head.current)
+  }
+  const newHere =
+    repoRoot && device.state === 'approved'
+      ? () => {
+          trace('session-new', { action: 'repo-icon', repo: label })
+          requestNewSession(undefined, repoRoot)
+        }
+      : undefined
+  const look =
+    'flex h-8 items-center border-b border-brand-edge bg-brand-deck px-3 text-meta font-medium text-brand-label'
+  const face = (pinned: boolean, onTap: () => void) =>
+    canOpen ? (
+      <ContextMenu.Root>
+        <ContextMenu.Trigger
+          render={
+            <div
+              title={
+                capacity
+                  ? capacity.level === 'full'
+                    ? t`Worktrees full: ${count} / ${limit}`
+                    : t`Worktrees nearly full: ${count} / ${limit}`
+                  : label
+              }
+              className="flex h-7 w-full min-w-0 items-center gap-1"
+            />
+          }
+        >
+          <Button
+            variant="plain"
+            size="none"
+            type="button"
+            data-testid={pinned ? undefined : 'repo-title'}
+            onClick={onTap}
+            className="flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-control text-left text-meta font-medium text-brand-label transition-colors hover:text-brand-text focus-visible:ring-2 focus-visible:ring-brand-running"
+          >
+            <FolderGit2 size={13} aria-hidden className="shrink-0" />
+            <span className="min-w-0 truncate">{label}</span>
+            {capacity ? (
+              <span
+                data-testid={pinned ? undefined : 'repo-capacity-badge'}
+                data-level={capacity.level}
+                className={cn(
+                  'flex shrink-0 items-center gap-1 tabular-nums',
+                  capacity.level === 'full'
+                    ? 'text-status-error'
+                    : 'text-status-waiting',
+                )}
               >
-                <FolderGit2 size={13} aria-hidden className="shrink-0" />
-                <span className="min-w-0 truncate">{label}</span>
-                {capacity ? (
-                  <span
-                    data-testid="repo-capacity-badge"
-                    data-level={capacity.level}
-                    className={cn(
-                      'flex shrink-0 items-center gap-1 tabular-nums',
-                      capacity.level === 'full'
-                        ? 'text-status-error'
-                        : 'text-status-waiting',
-                    )}
-                  >
-                    <TriangleAlert size={12} aria-hidden />
-                    {capacity.count}/{capacity.limit}
-                  </span>
-                ) : null}
-                <ExternalLink
-                  size={12}
-                  aria-hidden
-                  className="ml-auto shrink-0 opacity-60 transition-opacity group-hover/repo:opacity-100"
-                />
-              </Button>
-            }
-          />
-          <ContextMenu.Portal>
-            <ContextMenu.Positioner className="z-[60]">
-              <ContextMenu.Popup
-                data-deck
-                data-testid="repo-context-menu"
-                className="motion-pop min-w-44 rounded-card border border-brand-edge bg-brand-surface p-1 text-body text-brand-text shadow-lg outline-none"
-              >
-                {repoRoot && device.state === 'approved' ? (
-                  <ContextMenu.Item
-                    className={menuItemClass}
-                    onClick={() => {
-                      trace('session-new', { action: 'repo-menu', repo: label })
-                      requestNewSession(undefined, repoRoot)
-                    }}
-                  >
-                    <Plus size={14} aria-hidden />
-                    {t`New session`}
-                  </ContextMenu.Item>
-                ) : null}
-                <ContextMenu.Item className={menuItemClass} onClick={openLinks}>
-                  <ExternalLink size={14} aria-hidden />
-                  {t`Repository links`}
+                <TriangleAlert size={12} aria-hidden />
+                {capacity.count}/{capacity.limit}
+              </span>
+            ) : null}
+          </Button>
+          {/* the quick action sits on the right as an icon: a new session
+              in this repository (the rest is in the long-press menu) */}
+          {newHere ? (
+            <Button
+              variant="plain"
+              size="none"
+              type="button"
+              aria-label={t`New session in ${label}`}
+              title={t`New session in ${label}`}
+              data-testid={pinned ? undefined : 'repo-new-session'}
+              onClick={newHere}
+              className="-mr-1.5 inline-flex size-7 shrink-0 items-center justify-center rounded-control text-brand-label transition-colors hover:bg-brand-soft hover:text-brand-text focus-visible:ring-2 focus-visible:ring-brand-running"
+            >
+              <Plus size={15} aria-hidden />
+            </Button>
+          ) : null}
+        </ContextMenu.Trigger>
+        <ContextMenu.Portal>
+          <ContextMenu.Positioner className="z-[60]">
+            <ContextMenu.Popup
+              data-deck
+              data-testid="repo-context-menu"
+              className="motion-pop min-w-44 rounded-card border border-brand-edge bg-brand-surface p-1 text-body text-brand-text shadow-lg outline-none"
+            >
+              {repoRoot && device.state === 'approved' ? (
+                <ContextMenu.Item
+                  className={menuItemClass}
+                  onClick={() => {
+                    trace('session-new', { action: 'repo-menu', repo: label })
+                    requestNewSession(undefined, repoRoot)
+                  }}
+                >
+                  <Plus size={14} aria-hidden />
+                  {t`New session`}
                 </ContextMenu.Item>
-              </ContextMenu.Popup>
-            </ContextMenu.Positioner>
-          </ContextMenu.Portal>
-        </ContextMenu.Root>
-      ) : (
-        <span className="flex h-7 items-center gap-1.5">
-          <FolderGit2 size={13} aria-hidden className="shrink-0" />
-          {label}
-        </span>
+              ) : null}
+              <ContextMenu.Item
+                data-testid="repo-menu-links"
+                className={menuItemClass}
+                onClick={openLinks}
+              >
+                <ExternalLink size={14} aria-hidden />
+                {t`Repository links`}
+              </ContextMenu.Item>
+            </ContextMenu.Popup>
+          </ContextMenu.Positioner>
+        </ContextMenu.Portal>
+      </ContextMenu.Root>
+    ) : (
+      <Button
+        variant="plain"
+        size="none"
+        type="button"
+        onClick={onTap}
+        className="flex h-7 w-full items-center gap-1.5 text-left"
+      >
+        <FolderGit2 size={13} aria-hidden className="shrink-0" />
+        {label}
+      </Button>
+    )
+  // pinned in the list's SectionStrip, with its menu and capacity (section-strip.tsx)
+  const title = useSectionTitle({
+    className: look,
+    interactive: true,
+    content: (_pinned, tap) => face(true, tap),
+  })
+  return (
+    // One hairline at the seam (iOS bar / section header): the title has
+    // only a bottom border — a top one stacked under the head's own line as
+    // a 2 px seam. Its sticky below is only the fallback for a list without
+    // a strip (交互调试's samples): the list's SectionStrip pins it.
+    <h2
+      {...title}
+      ref={(el) => {
+        head.current = el
+        title.ref(el)
+      }}
+      className={cn(
+        look,
+        'section-heading sticky top-0 z-10 group-first/repo-section:max-md:-mt-px',
       )}
+    >
+      {face(false, jump)}
     </h2>
   )
 }

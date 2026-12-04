@@ -7,6 +7,7 @@ import { useEffect, useRef } from 'react'
 
 import { ListBar, barTone } from '#/components/deck/bar'
 import { OverlayScroll } from '#/components/deck/overlay-scroll'
+import { SectionStrip } from '#/components/deck/section-strip'
 import { trace } from '#/lib/client-trace'
 import { cn } from '#/lib/utils'
 
@@ -39,6 +40,7 @@ export function SplitColumn({
   children: React.ReactNode
 }) {
   const asideRef = useRef<HTMLElement>(null)
+  const listBox = useRef<HTMLDivElement>(null)
 
   // Observe unexpected scrollTop jumps inside the split list (not driven by
   // recent wheel / touch / pointer input) so list flicker leaves a trace.
@@ -121,7 +123,7 @@ export function SplitColumn({
       ) : null}
       {/* overscroll contained: past its top or end the list used to chain
           the wheel into the page, scrolling the pane beside it */}
-      <div className="relative min-h-0 flex-1">
+      <div ref={listBox} className="relative min-h-0 flex-1">
         <OverlayScroll className="overscroll-contain">
           <div
             data-testid="split-body"
@@ -130,6 +132,8 @@ export function SplitColumn({
             {children}
           </div>
         </OverlayScroll>
+        {/* the section the list is in, at its top (section-strip.tsx) */}
+        <SectionStrip bar={listBox} scroller={listBox} className="top-0 z-20" />
         {overlay}
       </div>
       {foot ? (

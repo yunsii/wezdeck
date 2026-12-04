@@ -8,6 +8,7 @@
 // covers: native/wezdeck-host/repo_links.go
 import { chromium } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
+import { hydrated } from './hydrated'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // 交互调试 › 仓库外链 (sample data): opens the repo links sheet, groups by
@@ -164,7 +165,7 @@ describe('Repository links sheet', () => {
       pendingSessions.splice(0).forEach((send) => send())
       const heading = fixturePage
         .getByRole('heading', { level: 2 })
-        .filter({ has: fixturePage.getByTestId('repo-links-button') })
+        .filter({ has: fixturePage.getByTestId('repo-title') })
         .first()
       await heading.waitFor()
       await expect
@@ -175,7 +176,10 @@ describe('Repository links sheet', () => {
         .poll(async () => (await row.boundingBox())?.height)
         .toBe(loadingRow)
 
-      await heading.getByTestId('repo-links-button').click()
+      // links live in the title's menu (a long press / right click)
+      await hydrated(fixturePage)
+      await heading.getByTestId('repo-title').click({ button: 'right' })
+      await fixturePage.getByTestId('repo-menu-links').click()
       const sheet = fixturePage.getByTestId('repo-links-sheet')
       await sheet.getByTestId('repo-links-skeleton').waitFor()
       const sheetSize = () =>

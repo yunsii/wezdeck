@@ -2,6 +2,7 @@
 // covers: web/src/features/repo-section-header.tsx web/src/features/session-list.tsx
 import { chromium } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
+import { hydrated } from './hydrated'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
@@ -81,13 +82,9 @@ async function geometry(page: Page) {
     if (!scroller) throw new Error('session list scroller not found')
     const repo = (key: string) =>
       document.querySelector<HTMLElement>(`[data-repo-key="/fixture/${key}"]`)!
-    const heading = (key: string) =>
-      repo(key).querySelector<HTMLElement>(':scope > h2')!
     const viewportTop = scroller.getBoundingClientRect().top
     const contentTop = (key: string) =>
       repo(key).getBoundingClientRect().top - viewportTop + scroller.scrollTop
-    const top = (key: string) => heading(key).getBoundingClientRect().top
-    const bottom = (key: string) => heading(key).getBoundingClientRect().bottom
     const mobileHead = document.querySelector<HTMLElement>('.session-list-head')
     const headBottom = mobileHead
       ? mobileHead.getBoundingClientRect().bottom
@@ -95,6 +92,12 @@ async function geometry(page: Page) {
     const borderTops = [
       ...document.querySelectorAll<HTMLElement>('[data-repo-key] > h2'),
     ].map((h) => parseFloat(getComputedStyle(h).borderTopWidth))
+    const strip = document.querySelector<HTMLElement>(
+      '[data-testid="section-strip"]',
+    )
+    const shown = strip?.querySelector<HTMLElement>(
+      '[data-testid="section-strip-title"]',
+    )
     return {
       borderTops,
       scrollTop: scroller.scrollTop,
@@ -102,15 +105,40 @@ async function geometry(page: Page) {
       horizontalOverflow: scroller.scrollWidth - scroller.clientWidth,
       scrollerTop: viewportTop,
       headBottom,
-      alphaTop: top('alpha'),
-      alphaBottom: bottom('alpha'),
-      betaTop: top('beta'),
+      stripTop: strip ? strip.getBoundingClientRect().top : null,
+      stripText: shown?.textContent.trim() ?? null,
       betaContentTop: contentTop('beta'),
     }
   })
 }
 
-describe('Repository headings keep the scrolled list oriented', () => {
+async function pinsAndHandsOff(page: Page, edge: 'head' | 'scroller') {
+  await openList(page)
+  const initial = await geometry(page)
+  expect(initial.horizontalOverflow).toBeLessThanOrEqual(1)
+  expect(initial.scrollLeft).toBe(0)
+  // one hairline at the seam: no title draws a top border
+  expect(initial.borderTops.every((width) => width === 0)).toBe(true)
+  await scrollList(page, 160)
+  await expect.poll(async () => (await geometry(page)).stripText).toBe('alpha')
+  // the strip hangs from the bar: right under the head (phone), at the
+  // split column's top (wide; polled: the column's scroller is the page's
+  // until OverlayScrollbars takes over)
+  const offset = async () => {
+    const at = await geometry(page)
+    const edgeTop = edge === 'head' ? at.headBottom : at.scrollerTop
+    return Math.abs(at.stripTop! - edgeTop)
+  }
+  await expect.poll(offset).toBeLessThanOrEqual(1)
+  const pinned = await geometry(page)
+  await scrollList(
+    page,
+    pinned.betaContentTop - (pinned.headBottom - pinned.scrollerTop) + 80,
+  )
+  await expect.poll(async () => (await geometry(page)).stripText).toBe('beta')
+}
+
+describe('Repository titles keep the scrolled list oriented', () => {
   let browser: Browser
   beforeAll(async () => {
     browser = await chromium.launch()
@@ -119,91 +147,43 @@ describe('Repository headings keep the scrolled list oriented', () => {
     await browser.close()
   })
 
-  it('phone: pins below the toolbar, hands off, and keeps repository links clickable', async () => {
+  it('phone: the strip under the toolbar rolls to the next repository and keeps its menu', async () => {
     const page = await browser.newPage({
       locale: 'zh-CN',
       viewport: { width: 390, height: 480 },
     })
     try {
-      await openList(page)
-      const initial = await geometry(page)
-      expect(initial.horizontalOverflow).toBeLessThanOrEqual(1)
-      expect(initial.scrollLeft).toBe(0)
-      // one hairline at the seam: no heading draws a top border, so the
-      // head's line is the only one whichever repository is pinned
-      expect(initial.borderTops.every((width) => width === 0)).toBe(true)
-      // the first heading already rests where it pins: no 1 px ride on the
-      // first pixel of a scroll (and no drop back at the top)
-      expect(initial.alphaTop).toBe(initial.headBottom - 1)
-      await scrollList(page, 1)
-      expect((await geometry(page)).alphaTop).toBe(initial.headBottom - 1)
-      await scrollList(page, 160)
-      // pinned 1 px under the head: its line covers a fractional-height gap
-      await expect
-        .poll(async () => (await geometry(page)).alphaTop)
-        .toBe((await geometry(page)).headBottom - 1)
-
-      const beforeHandoff = await geometry(page)
-      await scrollList(
-        page,
-        beforeHandoff.betaContentTop -
-          (beforeHandoff.headBottom - beforeHandoff.scrollerTop) -
-          16,
-      )
-      await expect
-        .poll(async () => (await geometry(page)).betaTop)
-        .toBe(beforeHandoff.headBottom + 16)
-      const handoff = await geometry(page)
-      expect(
-        Math.abs(handoff.alphaBottom - handoff.betaTop),
-      ).toBeLessThanOrEqual(1)
-
-      await scrollList(
-        page,
-        beforeHandoff.betaContentTop -
-          (beforeHandoff.headBottom - beforeHandoff.scrollerTop) +
-          80,
-      )
-      await expect
-        .poll(async () => (await geometry(page)).betaTop)
-        .toBe(beforeHandoff.headBottom - 1)
-      const beta = page.locator('[data-repo-key="/fixture/beta"] > h2')
-      await beta.getByTestId('repo-links-button').click()
+      await pinsAndHandsOff(page, 'head')
+      // the pinned title is the title itself: its menu holds the links
+      await hydrated(page)
+      const strip = page.getByTestId('section-strip')
+      await strip.click({ button: 'right' })
+      await page.getByTestId('repo-context-menu').waitFor()
+      await page.getByTestId('repo-menu-links').click()
       await page.getByTestId('repo-links-sheet').waitFor()
+      // a tap is a jump: the links stay in the menu
+      await page.keyboard.press('Escape')
+      await page.getByTestId('repo-links-sheet').waitFor({ state: 'hidden' })
+      const before = (await geometry(page)).scrollTop
+      await strip.getByRole('button').first().click()
+      await expect
+        .poll(async () => (await geometry(page)).scrollTop)
+        .toBeLessThan(before)
+      await expect(page.getByTestId('repo-links-sheet').count()).resolves.toBe(
+        0,
+      )
     } finally {
       await page.close()
     }
   })
 
-  it('wide: pins at the split scroller top and hands off to the next repository', async () => {
+  it('wide: the strip at the split column top rolls to the next repository', async () => {
     const page = await browser.newPage({
       locale: 'zh-CN',
       viewport: { width: 1280, height: 400 },
     })
     try {
-      await openList(page)
-      const initial = await geometry(page)
-      expect(initial.horizontalOverflow).toBeLessThanOrEqual(1)
-      expect(initial.scrollLeft).toBe(0)
-      expect(initial.borderTops.every((width) => width === 0)).toBe(true)
-      await scrollList(page, 160)
-      await expect
-        .poll(async () => (await geometry(page)).alphaTop)
-        .toBe((await geometry(page)).headBottom)
-
-      const beforeHandoff = await geometry(page)
-      const target =
-        beforeHandoff.betaContentTop -
-        (beforeHandoff.headBottom - beforeHandoff.scrollerTop) -
-        16
-      await scrollList(page, target)
-      await expect
-        .poll(async () => (await geometry(page)).betaTop)
-        .toBe(beforeHandoff.headBottom + 16)
-      const handoff = await geometry(page)
-      expect(
-        Math.abs(handoff.alphaBottom - handoff.betaTop),
-      ).toBeLessThanOrEqual(1)
+      await pinsAndHandsOff(page, 'scroller')
     } finally {
       await page.close()
     }

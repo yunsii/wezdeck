@@ -205,6 +205,24 @@ Tokens and rules are [`web-motion.md`](web-motion.md). What moves:
 - the wide split's pane swap stays instant; reduced motion keeps only
   fades.
 
+### 10. Section titles and their actions
+
+- **Pinning.** Titled groups pin through `SectionStrip`
+  (`components/deck/section-strip.tsx`) under the bar above their scroller
+  (`PageBar`, `StickyBar`, `Sheet`, `SplitColumn`); a title registers its
+  look and content with `useSectionTitle` (`SectionHeading` does it for
+  you), and the strip renders that content, controls included. Never a
+  hand-made `position: sticky` title ([`web-pwa.md`](web-pwa.md) "Sticky
+  context").
+- **Tap** on a title brings its section to the top — the same on the strip.
+- **Quick action**: one icon on the title's right (会话's repository: ＋, a
+  new session there). Only one; nothing else on a title is a button.
+- **Context menus**: the rest of a row's or title's actions are in a menu
+  that opens on a **long press** on a phone and a right click on a desk
+  (Base UI `ContextMenu`, 500 ms). A menu is never the only home of the
+  quick action, and a tap never opens a sheet of links (2026-12-04: tapping
+  a repository title opened its links; they are in its menu now).
+
 ## Guards (to add with the migration)
 
 - `web/tests/ux-conventions.unit.test.ts`: feature code passes no `border*`

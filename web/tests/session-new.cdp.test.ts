@@ -285,7 +285,7 @@ describe.runIf(attention && devicesFile && stack)(
       })
       await page.goto(`${base}/zh/console/sessions`)
       const heading = page.locator('[data-repo="phone-repo"]')
-      const trigger = heading.getByTestId('repo-links-button')
+      const trigger = heading.getByTestId('repo-title')
       await trigger.waitFor({ timeout: 15_000 })
       // the heading is server-rendered: a right-click before hydration gets
       // the browser's own menu (flaked under 4 parallel stacks)

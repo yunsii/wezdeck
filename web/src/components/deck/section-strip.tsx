@@ -1,190 +1,258 @@
-// The section a scroller is in, pinned under the bar above it (docs/web-pwa.md
-// "Sticky context"; Telegram's floating date) — the one way section headings
-// stick. The scroller's SectionHeadings stay in the flow; once one has
-// scrolled under the bar this strip, hung from the bar's bottom edge, shows
-// its title in the heading's own place and look, and the next one crossing
-// the edge rolls its title in. It moves with the bar (part of its sticky
-// layer, or the bar does not scroll at all), so a fast fling cannot open a
-// seam between them — a heading stuck on its own drifted from the bar for a
-// frame and showed the rows between, and between two headings nothing was
-// pinned at all (2026-12-04).
+// The section a scroller is in, pinned at its top edge (docs/web-pwa.md
+// "Sticky context"; Telegram's floating date) — the one way section titles
+// stick. Titles stay in the flow and register what they look like and hold
+// (`useSectionTitle`); once one has scrolled past the edge this strip shows
+// that registered title in its place, interactive as the title itself (会话's
+// repository title opens its links, its menu on a long press), and the next
+// title crossing the edge rolls in. The strip hangs from the bar above the
+// scroller and moves with it (the bar's sticky layer, or a bar that does not
+// scroll), so a fast fling cannot open a seam — a title stuck on its own
+// drifted from the bar for a frame and showed the rows between, and between
+// two titles nothing was pinned at all (2026-12-04).
 //
-// Hosts: PageBar (主机 / 我的 subpages), StickyBar (phone list pages), Sheet
-// (its header over its body). A scroller without one keeps the heading's
-// own sticky (section-heading.tsx).
-import { useEffect, useRef, useState } from 'react'
+// Hosts: PageBar (主机 / 我的 subpages), StickyBar (phone list pages: 会话,
+// 工单动态), Sheet (its header over its body), SplitColumn (a wide list
+// column). A scroller without one keeps the title's own sticky.
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 
-import { scrollerOf } from '#/components/ui/section-heading'
 import { trace } from '#/lib/client-trace'
 import { cn } from '#/lib/utils'
 
-type Look = {
-  text: string
-  height: number
-  pad: number
-  color: string
+export type SectionTitle = {
+  /** the title's look: fill, padding, type (no position) */
+  className: string
+  /** what it holds; `pinned` in the strip (drop test ids there), where
+   *  `jump` brings the title's section to the top */
+  content: (pinned: boolean, jump: () => void) => React.ReactNode
+  /** holds its own controls; else the strip is a button to its section */
+  interactive?: boolean
+}
+
+const titles = new WeakMap<Element, { current: SectionTitle }>()
+
+/**
+ * Register a section title for the strip: spread the result on the title's
+ * element (it carries `data-section-title`, the strip's mark).
+ */
+export function useSectionTitle(title: SectionTitle) {
+  const latest = useRef(title)
+  latest.current = title
+  const ref = useCallback((el: HTMLElement | null) => {
+    if (el) titles.set(el, latest)
+  }, [])
+  return { ref, 'data-section-title': '' }
+}
+
+/** the nearest ancestor that scrolls */
+export function scrollerOf(el: HTMLElement) {
+  for (let node = el.parentElement; node; node = node.parentElement)
+    if (/auto|scroll/.test(getComputedStyle(node).overflowY)) return node
+  return null
+}
+
+/** where each strip's scroller pins: its root → the edge's viewport top */
+const edges = new Map<Element, () => number>()
+
+/**
+ * A title's section (the title's parent) to where titles pin: the strip's
+ * edge, under the bar, when a strip holds the title's scroller — the
+ * scroller's top would put it under the bar — else the scroller's top.
+ * Traced as `section-jump` — scroller position and the section's offset
+ * before and after — because it worked headless yet not on a phone
+ * (2026-11-23): the next `wezdeck-host diag` shows what happened.
+ */
+export function jumpToSection(heading: HTMLElement) {
+  const section = heading.parentElement
+  const box =
+    scrollerOf(heading) ?? (document.scrollingElement as HTMLElement | null)
+  if (!section || !box) return
+  let host: Element | null = null
+  for (const root of edges.keys())
+    if (root.contains(heading) && (!host || host.contains(root))) host = root
+  const edge =
+    (host && edges.get(host)) ||
+    (() =>
+      box === document.scrollingElement ? 0 : box.getBoundingClientRect().top)
+  const offset = () => Math.round(section.getBoundingClientRect().top - edge())
+  const before = { scrollTop: Math.round(box.scrollTop), offset: offset() }
+  box.scrollBy({ top: offset(), behavior: 'smooth' })
+  setTimeout(() => {
+    trace('section-jump', {
+      heading: heading.textContent.trim().slice(0, 30),
+      scroller: `${box.tagName.toLowerCase()}${box.id ? `#${box.id}` : ''}`,
+      before,
+      after: { scrollTop: Math.round(box.scrollTop), offset: offset() },
+    })
+  }, 700)
+}
+
+type Shown = {
+  key: number
+  dir: 'down' | 'up'
+  title: { current: SectionTitle }
+  heading: HTMLElement
+  /** the title's box against the strip's: its gutters */
+  left: number
+  right: number
   fill: string
-  font: string
-}
-
-type Shown = Look & { key: number; dir: 'down' | 'up' }
-
-/** the SectionHeadings of `scroller` itself, not of a nested scroller (会话's
- *  repository headings share the class, not the mark: they stay sticky) */
-function headingsOf(scroller: HTMLElement) {
-  return [
-    ...scroller.querySelectorAll<HTMLElement>('[data-section-title]'),
-  ].filter((heading) => scrollerOf(heading) === scroller)
-}
-
-function lookOf(heading: HTMLElement, left: number): Look {
-  const style = getComputedStyle(heading)
-  const button = heading.querySelector<HTMLElement>('[data-section-heading]')
-  const inner = button ?? heading
-  const padStart = parseFloat(getComputedStyle(inner).paddingLeft) || 0
-  return {
-    text: heading.textContent.trim(),
-    height: Math.round(heading.getBoundingClientRect().height),
-    pad: Math.round(inner.getBoundingClientRect().left + padStart - left),
-    color: style.color,
-    fill: style.backgroundColor,
-    font: style.font,
-  }
 }
 
 export function SectionStrip({
   bar,
-  scroller: body,
+  scroller: within,
   className,
 }: {
-  /** the element whose bottom edge the strip hangs from; positioned */
+  /** the bar the strip hangs from (positioned) */
   bar: RefObject<HTMLElement | null>
-  /** the scroller below the bar, when the bar is outside it (a sheet's
-   *  header); by default the bar's own scroller (a sticky bar) */
+  /** the element holding the scroller, when the bar is outside it (a
+   *  sheet's body, a split column's list); by default the bar's own
+   *  scroller (a sticky bar) */
   scroller?: RefObject<HTMLElement | null>
-  /** where it hangs: `top-full` by default */
+  /** where the strip hangs in the bar: `top-full` by default */
   className?: string
 }) {
+  const anchor = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState<Shown | null>(null)
   const [leaving, setLeaving] = useState<Shown | null>(null)
-  const current = useRef<HTMLElement | null>(null)
   const showing = useRef<Shown | null>(null)
 
   useEffect(() => {
-    const header = bar.current
-    const scroller = body?.current ?? (header && scrollerOf(header))
-    if (!header || !scroller) return
+    const host = bar.current
+    const edgeEl = anchor.current
+    const root = within?.current ?? (host && scrollerOf(host))
+    if (!host || !edgeEl || !root) return
     let frame = 0
     let key = 0
-    let lastTop = scroller.scrollTop
+    let lastTop = 0
+    const titlesOf = (edge: number) =>
+      [...root.querySelectorAll<HTMLElement>('[data-section-title]')].filter(
+        (title) => {
+          const scroller = scrollerOf(title)
+          if (!scroller) return false
+          // the scroller right under the bar, not a nested column's
+          if (!within) return scroller === root
+          return (
+            root.contains(scroller) &&
+            Math.abs(scroller.getBoundingClientRect().top - edge) < 2
+          )
+        },
+      )
     const update = () => {
       frame = 0
-      const edge = header.getBoundingClientRect().bottom
-      const list = headingsOf(scroller)
+      const box = edgeEl.getBoundingClientRect()
+      const edge = box.top
+      const list = titlesOf(edge)
       let pick: HTMLElement | null = null
-      for (const heading of list) {
+      for (const title of list) {
         // in the flow here: this strip pins it instead
-        heading.dataset.strip = ''
-        if (heading.getBoundingClientRect().top < edge - 0.5) pick = heading
+        title.dataset.strip = ''
+        if (title.getBoundingClientRect().top < edge - 0.5) pick = title
       }
-      const dir: Shown['dir'] = scroller.scrollTop >= lastTop ? 'down' : 'up'
-      lastTop = scroller.scrollTop
-      if (pick === current.current) return
-      const from = current.current
-      current.current = pick
+      const scroller = list.length ? scrollerOf(list[0]) : null
+      const top = scroller?.scrollTop ?? 0
+      const dir: Shown['dir'] = top >= lastTop ? 'down' : 'up'
+      lastTop = top
+      const from = showing.current
+      if (pick === (from?.heading ?? null)) return
+      const title = pick ? titles.get(pick) : undefined
+      let next: Shown | null = null
+      if (pick && title) {
+        const rect = pick.getBoundingClientRect()
+        next = {
+          key: ++key,
+          dir,
+          title,
+          heading: pick,
+          left: Math.round(rect.left - box.left),
+          right: Math.round(box.right - rect.right),
+          fill: getComputedStyle(pick).backgroundColor,
+        }
+      }
       trace('section-strip', {
-        from: from?.textContent.trim().slice(0, 30) ?? null,
+        from: from?.heading.textContent.trim().slice(0, 30) ?? null,
         to: pick?.textContent.trim().slice(0, 30) ?? null,
         dir,
       })
-      const next = pick
-        ? {
-            ...lookOf(pick, header.getBoundingClientRect().left),
-            key: ++key,
-            dir,
-          }
-        : null
-      // appearing and leaving happen where the heading itself is: at once;
-      // one title giving way to the next slides
-      const previous = showing.current
-      setLeaving(next && from && previous ? { ...previous, dir } : null)
+      // appearing and leaving happen where the title itself is: at once;
+      // one title giving way to the next rolls
+      setLeaving(next && from ? { ...from, dir } : null)
       showing.current = next
       setShown(next)
     }
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update)
     }
+    const edgeTop = () => edgeEl.getBoundingClientRect().top
+    edges.set(root, edgeTop)
     update()
-    scroller.addEventListener('scroll', schedule, { passive: true })
+    // capture: the scroller may sit below `root` and be swapped
+    // (OverlayScrollbars initializing a split column)
+    root.addEventListener('scroll', schedule, { capture: true, passive: true })
     window.addEventListener('resize', schedule)
-    // a page swapped in the same scroller (a wide pane) brings new headings
+    // new titles: a page swapped into the same scroller, a list regrouped
     const observer = new MutationObserver(schedule)
-    observer.observe(scroller, { childList: true, subtree: true })
+    observer.observe(root, { childList: true, subtree: true })
     return () => {
       cancelAnimationFrame(frame)
-      scroller.removeEventListener('scroll', schedule)
+      root.removeEventListener('scroll', schedule, { capture: true })
       window.removeEventListener('resize', schedule)
       observer.disconnect()
-      current.current = null
+      if (edges.get(root) === edgeTop) edges.delete(root)
       showing.current = null
     }
-  }, [bar, body])
+  }, [bar, within])
 
-  if (!shown) return null
-  const jump = () => {
-    const heading = current.current
-    const header = bar.current
-    const scroller = body?.current ?? (header && scrollerOf(header))
-    const section = heading?.parentElement
-    if (!section || !header || !scroller) return
-    scroller.scrollBy({
-      top:
-        section.getBoundingClientRect().top -
-        header.getBoundingClientRect().bottom,
-      behavior: 'smooth',
-    })
-  }
-  return (
-    <button
-      type="button"
-      data-testid="section-strip"
-      onClick={jump}
-      style={{ height: shown.height, background: shown.fill }}
+  const jump = jumpToSection
+  const face = (item: Shown, role: 'in' | 'out' | 'still') => (
+    <div
+      // one key through in → still → out: a remount would close its menu
+      key={item.key}
+      aria-hidden={role === 'out' || undefined}
+      data-dir={item.dir}
+      data-testid={role === 'out' ? undefined : 'section-strip-title'}
+      onAnimationEnd={role === 'out' ? () => setLeaving(null) : undefined}
       className={cn(
-        'absolute inset-x-0 top-full z-10 block cursor-pointer overflow-hidden text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-inset',
+        role === 'out' &&
+          'section-strip-out pointer-events-none absolute inset-x-0 top-0',
+        role === 'in' && 'section-strip-in',
+      )}
+      style={{ marginLeft: item.left, marginRight: item.right }}
+    >
+      {/* margins off: a title's bleed is in the measured gutters */}
+      <div className={item.title.current.className} style={{ margin: 0 }}>
+        {item.title.current.content(true, () => jump(item.heading))}
+      </div>
+    </div>
+  )
+  return (
+    <div
+      ref={anchor}
+      className={cn(
+        'pointer-events-none absolute inset-x-0 top-full h-0',
         className,
       )}
     >
-      {leaving ? (
-        <span
-          key={`out-${leaving.key}`}
-          aria-hidden
-          data-dir={leaving.dir}
-          onAnimationEnd={() => setLeaving(null)}
-          className="section-strip-out absolute inset-0 flex items-center truncate"
-          style={{
-            paddingLeft: leaving.pad,
-            color: leaving.color,
-            font: leaving.font,
-          }}
+      {shown ? (
+        <div
+          data-testid="section-strip"
+          className="pointer-events-auto relative z-10 overflow-hidden"
+          style={{ background: shown.fill }}
         >
-          {leaving.text}
-        </span>
+          {leaving ? face(leaving, 'out') : null}
+          {shown.title.current.interactive ? (
+            face(shown, leaving ? 'in' : 'still')
+          ) : (
+            <button
+              type="button"
+              onClick={() => jump(shown.heading)}
+              className="block w-full cursor-pointer text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-inset"
+            >
+              {face(shown, leaving ? 'in' : 'still')}
+            </button>
+          )}
+        </div>
       ) : null}
-      <span
-        key={shown.key}
-        data-dir={shown.dir}
-        data-testid="section-strip-title"
-        className={
-          leaving
-            ? 'section-strip-in absolute inset-0 flex items-center truncate'
-            : 'absolute inset-0 flex items-center truncate'
-        }
-        style={{ paddingLeft: shown.pad, color: shown.color, font: shown.font }}
-      >
-        {shown.text}
-      </span>
-    </button>
+    </div>
   )
 }
