@@ -1344,7 +1344,7 @@ msgstr "Collab tickets"
 msgid "Collapse child tickets"
 msgstr "Collapse child tickets"
 
-#: src/features/composer-expansion.tsx:54
+#: src/features/composer-expansion.tsx:56
 msgid "Collapse message editor"
 msgstr "Collapse message editor"
 
@@ -4542,7 +4542,7 @@ msgstr "Recovery failed"
 msgid "Recycle worktree"
 msgstr "Recycle worktree"
 
-#: src/features/composer-expansion.tsx:74
+#: src/features/composer-expansion.tsx:76
 msgid "Redo"
 msgstr "Redo"
 
@@ -6652,7 +6652,7 @@ msgstr "Unconfirmed ({unsettledCount})"
 msgid "Underscore"
 msgstr "Underscore"
 
-#: src/features/composer-expansion.tsx:64
+#: src/features/composer-expansion.tsx:66
 #: src/features/message-composer.tsx:208
 msgid "Undo"
 msgstr "Undo"

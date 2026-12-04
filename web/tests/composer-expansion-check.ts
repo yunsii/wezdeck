@@ -10,7 +10,19 @@ export async function expandedComposer(page: Page, url: string) {
   const send = page.getByRole('button', { name: '发送', exact: true })
   await box.fill('短消息')
   await expect.poll(() => expand.count()).toBe(0)
-  const draft = '这是一段测试两行布局的草稿\n第二行也要贴着输入框上沿排布'
+  // two lines fit beside Send: no expand button, no room below the text
+  await box.fill('这是一段测试两行布局的草稿\n第二行')
+  await page.waitForTimeout(300)
+  expect(await expand.count()).toBe(0)
+  const fieldHeight = () =>
+    box.evaluate((el) =>
+      Math.round(
+        el.closest('[data-text-field]')!.getBoundingClientRect().height,
+      ),
+    )
+  await expect.poll(fieldHeight).toBe(72)
+  const draft =
+    '这是一段测试三行布局的草稿\n第二行也要贴着输入框上沿排布\n第三行'
   await box.fill(draft)
   await expect.poll(() => expand.count()).toBe(1)
   const layout = () =>
@@ -30,7 +42,7 @@ export async function expandedComposer(page: Page, url: string) {
     })
   await expect
     .poll(layout)
-    .toEqual({ height: 80, top: 4, expandTop: 4, buttonGap: 8 })
+    .toEqual({ height: 96, top: 4, expandTop: 20, buttonGap: 8 })
   const textWidth = () =>
     box.evaluate((el) => {
       const style = getComputedStyle(el)

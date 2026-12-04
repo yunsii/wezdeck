@@ -94,9 +94,9 @@ html[data-theme='dark'] [data-deck] {
   --brand-label: #a6afbd;
   --brand-border: #2c323c;
   --brand-soft: rgba(241, 243, 246, 0.06);
-  --brand-running: #4aa8ff;
+  --brand-running: #3b8cff;
   --brand-waiting: #f5a524;
-  --brand-done: #34c369;
+  --brand-done: #5fe0a0;
   --brand-done-soft: #86efac;
   --brand-error: #ff6b6f;
   --brand-violet: #c084fc;

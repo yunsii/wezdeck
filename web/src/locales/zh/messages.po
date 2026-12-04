@@ -1341,7 +1341,7 @@ msgstr "协作工单"
 msgid "Collapse child tickets"
 msgstr "折叠子工单"
 
-#: src/features/composer-expansion.tsx:54
+#: src/features/composer-expansion.tsx:56
 msgid "Collapse message editor"
 msgstr "收起编辑器"
 
@@ -4539,7 +4539,7 @@ msgstr "恢复失败"
 msgid "Recycle worktree"
 msgstr "回收工作树"
 
-#: src/features/composer-expansion.tsx:74
+#: src/features/composer-expansion.tsx:76
 msgid "Redo"
 msgstr "重做"
 
@@ -6649,7 +6649,7 @@ msgstr "未确认 ({unsettledCount})"
 msgid "Underscore"
 msgstr "下划线"
 
-#: src/features/composer-expansion.tsx:64
+#: src/features/composer-expansion.tsx:66
 #: src/features/message-composer.tsx:208
 msgid "Undo"
 msgstr "撤销"

@@ -16,8 +16,10 @@ export function useComposerExpansion(
     const style = getComputedStyle(box)
     const padding =
       parseFloat(style.paddingTop) + parseFloat(style.paddingBottom)
+    // three lines or more: two fit beside Send alone, and the expand button
+    // stacked above it stretched a two-line field past its text (2026-12-04)
     setMultiline(
-      box.clientHeight - padding > parseFloat(style.lineHeight) * 1.5,
+      box.clientHeight - padding > parseFloat(style.lineHeight) * 2.5,
     )
   }, [])
   const toggle = (open: boolean) => {

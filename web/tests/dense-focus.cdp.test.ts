@@ -21,7 +21,7 @@ it('uses the deck running color for dense focus and the text caret', async () =>
       await input.focus()
       const field = input.locator('..')
       const accent =
-        theme === 'light' ? 'rgb(31, 127, 230)' : 'rgb(74, 168, 255)'
+        theme === 'light' ? 'rgb(31, 127, 230)' : 'rgb(59, 140, 255)'
       await expect
         .poll(() =>
           field.evaluate((el) => {
