@@ -419,7 +419,7 @@
   }
 }
 
-@media (hover: hover) {
+@media (any-hover: hover) {
   .key-hover:hover {
     background: color-mix(in srgb, var(--brand-key), var(--brand-text) 4%);
   }

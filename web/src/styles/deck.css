@@ -246,7 +246,7 @@ html[data-theme='dark'] .session-selection {
   pointer-events: none;
   background-color: transparent;
 }
-@media (hover: hover) {
+@media (any-hover: hover) {
   .list-row:hover {
     background-color: color-mix(
       in srgb,
@@ -294,6 +294,13 @@ html[data-theme] .list-row[data-selected]:active {
 }
 .list-row[data-selected] :is(.text-brand-muted, .text-brand-label) {
   color: var(--on-row-selected-muted);
+}
+/* tags take the row's ink too, their own hue kept in a deeper fill: a
+   neutral tag's grey on the light fill could not be read (the tag panel's
+   filtering row, 2026-12-04) */
+html[data-theme] .list-row[data-selected] .session-tag {
+  color: var(--on-row-selected);
+  background: color-mix(in srgb, var(--tone) 45%, transparent);
 }
 /* status marks keep their shape (● ▲ ✓ ✕) and take the row's ink: the
    waiting ink on the light fill measured under 2:1 (2026-12-03) */
@@ -539,7 +546,7 @@ html[data-theme] .list-row[data-selected]:active {
   font-weight: 600;
   color: var(--toast-action-text);
 }
-@media (hover: hover) {
+@media (any-hover: hover) {
   .deck-toast-action:hover {
     background: color-mix(in srgb, var(--toast-action-text) 10%, transparent);
   }

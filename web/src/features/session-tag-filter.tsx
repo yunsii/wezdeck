@@ -1,11 +1,12 @@
 // The list title bar's tag panel (🏷): filter and manage in one list
-// (docs/web-ux.md §6). A row filters by its tag; its ⋯ (or a right-click /
-// long-press on the row) opens that tag's colour, rename and delete, which
+// (docs/web-ux.md §6). A row filters by its tag (the filtering row in the
+// solid selection fill); its pencil (or a right-click / long-press on the
+// row) opens that tag's colour, rename and delete, which
 // apply to every session. 系统 holds the host's own markers (可升级 / 升级失败,
 // session-card `upgrade`): filter only — they are states, not user tags.
 // A session's own tags are picked in its row menu (session-tags-editor.tsx).
 import { useLingui } from '@lingui/react/macro'
-import { Check, Inbox, MoreHorizontal, Tags } from 'lucide-react'
+import { Inbox, Pencil, Tags } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { Button } from '#/components/ui/button'
@@ -174,26 +175,25 @@ export function SessionTagPanel({
               <section className="grid gap-0.5">
                 <h3 className="px-3 text-meta text-brand-label">{t`System markers`}</h3>
                 {[...system].map(([tag, count]) => (
-                  // the ⋯ column stays empty: counts line up with 我的标签
-                  <div key={tag} className="flex items-center gap-1">
-                    <PanelRow
-                      selected={selected === tag}
-                      onClick={() => choose(tag)}
-                      label={
-                        <span
-                          data-system-tag={tag}
-                          data-color={
-                            tag === 'system:upgrade-failed' ? 'red' : undefined
-                          }
-                          className="session-tag"
-                        >
-                          {systemNames[tag]}
-                        </span>
-                      }
-                      count={count}
-                    />
-                    <span aria-hidden className="size-11 shrink-0" />
-                  </div>
+                  <PanelRow
+                    key={tag}
+                    selected={selected === tag}
+                    onClick={() => choose(tag)}
+                    label={
+                      <span
+                        data-system-tag={tag}
+                        data-color={
+                          tag === 'system:upgrade-failed' ? 'red' : undefined
+                        }
+                        className="session-tag"
+                      >
+                        {systemNames[tag]}
+                      </span>
+                    }
+                    count={count}
+                    // no pencil: counts line up with 我的标签
+                    trailing={<span aria-hidden className="size-11 shrink-0" />}
+                  />
                 ))}
               </section>
             ) : null}
@@ -204,45 +204,54 @@ export function SessionTagPanel({
   )
 }
 
-/** one filter row: label, count, the check when it filters */
+/** one filter row (docs/web-ux.md §3): the filtering one in the solid
+ * selection fill, hover and press tinted (`.list-row`); `trailing` (the
+ * pencil) sits inside the row, so the fill reaches the edge */
 function PanelRow({
   selected,
   onClick,
   label,
   count,
   onContextMenu,
+  trailing,
 }: {
   selected: boolean
   onClick: () => void
   label: React.ReactNode
   count?: number
   onContextMenu?: (event: React.MouseEvent) => void
+  trailing?: React.ReactNode
 }) {
   return (
-    <Button
-      type="button"
-      variant="plain"
-      size="none"
-      aria-pressed={selected}
-      onClick={onClick}
-      onContextMenu={onContextMenu}
-      className="list-row flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-control px-3 text-left text-body text-brand-text"
+    <div
+      data-selected={selected ? '' : undefined}
+      className="list-row flex min-h-11 min-w-0 items-center rounded-control"
     >
-      <span className="flex min-w-0 flex-1">{label}</span>
-      {count !== undefined ? (
-        <span className="text-meta text-brand-label tabular-nums">{count}</span>
-      ) : null}
-      <span className="flex size-4 items-center justify-center">
-        {selected ? <Check size={16} aria-hidden /> : null}
-      </span>
-    </Button>
+      <Button
+        type="button"
+        variant="plain"
+        size="none"
+        aria-pressed={selected}
+        onClick={onClick}
+        onContextMenu={onContextMenu}
+        className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-control px-3 text-left text-body text-brand-text"
+      >
+        <span className="flex min-w-0 flex-1">{label}</span>
+        {count !== undefined ? (
+          <span className="text-meta text-brand-label tabular-nums">
+            {count}
+          </span>
+        ) : null}
+      </Button>
+      {trailing}
+    </div>
   )
 }
 
 const editFormId = 'session-tag-edit'
 
-/** a user tag: the row filters; ⋯ (or a right-click / long-press on the
- * row) opens its 编辑标签 page */
+/** a user tag: the row filters; the pencil (or a right-click / long-press
+ * on the row) opens its 编辑标签 page */
 function TagRow({
   tag,
   count,
@@ -260,7 +269,7 @@ function TagRow({
   const colors = useTagColors()
   const inbox = useInboxTags().includes(tag)
   return (
-    <div data-managed-tag={tag} className="flex items-center gap-1">
+    <div data-managed-tag={tag}>
       <PanelRow
         selected={selected}
         onClick={onChoose}
@@ -283,18 +292,20 @@ function TagRow({
           </span>
         }
         count={count}
+        trailing={
+          <Button
+            type="button"
+            variant="plain"
+            size="none"
+            aria-label={t`Edit ${tag}`}
+            title={t`Edit ${tag}`}
+            onClick={onEdit}
+            className="flex size-11 shrink-0 items-center justify-center rounded-control text-brand-muted hover:bg-current/10"
+          >
+            <Pencil size={16} aria-hidden />
+          </Button>
+        }
       />
-      <Button
-        type="button"
-        variant="plain"
-        size="none"
-        aria-label={t`Edit ${tag}`}
-        title={t`Edit ${tag}`}
-        onClick={onEdit}
-        className="flex size-11 shrink-0 items-center justify-center rounded-control text-brand-muted hover:bg-brand-soft"
-      >
-        <MoreHorizontal size={18} aria-hidden />
-      </Button>
     </div>
   )
 }

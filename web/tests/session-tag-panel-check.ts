@@ -64,6 +64,58 @@ export async function checkTagPanel(
   await expect.poll(() => page.locator('[data-session]').count()).toBe(1)
   // 系统: the host's 可升级 marker filters too
   await openPanel()
+  // the filtering row is the solid selection fill (docs/web-ux.md §3), its
+  // pencil inside it; a touch-first device with a mouse still hovers (Tailwind
+  // `hover:` and `.list-row:hover` on any-hover)
+  const chosen = panel.locator('[data-managed-tag="待跟进"] .list-row')
+  expect(await chosen.getAttribute('data-selected')).toBe('')
+  const fill = () =>
+    chosen.evaluate((el) => getComputedStyle(el).backgroundColor)
+  expect(await fill()).toBe(
+    await chosen.evaluate((el) => {
+      const probe = document.createElement('i')
+      probe.style.color = 'var(--row-selected)'
+      el.parentElement!.append(probe)
+      const color = getComputedStyle(probe).color
+      probe.remove()
+      return color
+    }),
+  )
+  // hover rules sit under (any-hover: hover): CDP cannot emulate a touch
+  // tablet with a mouse (hover:none yet any-hover:hover), so read the
+  // sheets — each hover rule's enclosing media condition
+  const hoverMedia = await page.evaluate(() => {
+    const found: Record<string, string> = {}
+    const wanted = ['.list-row:hover', '.hover\\:bg-current\\/10:hover']
+    const walk = (rules: CSSRuleList) => {
+      for (const rule of Array.from(rules)) {
+        if (
+          rule instanceof CSSStyleRule &&
+          wanted.includes(rule.selectorText) &&
+          !(rule.selectorText in found)
+        ) {
+          let parent = rule.parentRule
+          while (parent && !(parent instanceof CSSMediaRule))
+            parent = parent.parentRule
+          found[rule.selectorText] =
+            parent instanceof CSSMediaRule ? parent.conditionText : 'none'
+        }
+        if ('cssRules' in rule) walk((rule as CSSGroupingRule).cssRules)
+      }
+    }
+    for (const sheet of Array.from(document.styleSheets)) {
+      try {
+        walk(sheet.cssRules)
+      } catch {
+        // a cross-origin sheet: not ours
+      }
+    }
+    return found
+  })
+  expect(hoverMedia).toEqual({
+    '.list-row:hover': '(any-hover: hover)',
+    '.hover\\:bg-current\\/10:hover': '(any-hover: hover)',
+  })
   await panel
     .locator('[aria-pressed]:has([data-system-tag="system:upgrade"])')
     .click()

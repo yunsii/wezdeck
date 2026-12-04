@@ -600,7 +600,7 @@ msgstr "全部仓库"
 msgid "All sent messages have been confirmed."
 msgstr "所有已发送消息均已确认入录。"
 
-#: src/features/session-tag-filter.tsx:152
+#: src/features/session-tag-filter.tsx:153
 msgid "All sessions"
 msgstr "全部会话"
 
@@ -1112,7 +1112,7 @@ msgstr "取消"
 #: src/features/session-handoff.tsx:303
 #: src/features/session-purpose.tsx:115
 #: src/features/session-restart.tsx:68
-#: src/features/session-tag-filter.tsx:408
+#: src/features/session-tag-filter.tsx:419
 #: src/features/session-tags-editor.tsx:211
 #: src/features/session-worktree-lifecycle.tsx:87
 #: src/features/ticket-info.tsx:223
@@ -1381,7 +1381,7 @@ msgstr "折叠会话列表"
 msgid "Collector"
 msgstr "采集耗时"
 
-#: src/features/session-tag-filter.tsx:369
+#: src/features/session-tag-filter.tsx:380
 msgid "Colour"
 msgstr "颜色"
 
@@ -1988,7 +1988,7 @@ msgstr "默认模式：未开启 Auto 模式"
 msgid "Degraded"
 msgstr "受限"
 
-#: src/features/session-tag-filter.tsx:419
+#: src/features/session-tag-filter.tsx:430
 msgid "Delete"
 msgstr "删除"
 
@@ -2015,7 +2015,7 @@ msgstr "删除"
 #~ msgid "Delete session"
 #~ msgstr "删除会话"
 
-#: src/features/session-tag-filter.tsx:430
+#: src/features/session-tag-filter.tsx:441
 msgid "Delete tag"
 msgstr "删除标签"
 
@@ -2199,7 +2199,7 @@ msgstr "完成"
 msgid "Done"
 msgstr "已完成"
 
-#: src/features/session-tag-filter.tsx:130
+#: src/features/session-tag-filter.tsx:131
 msgctxt "action"
 msgid "Done"
 msgstr "完成"
@@ -2237,8 +2237,8 @@ msgstr "更早的讨论在这里省略了，工单文件里有完整记录。"
 msgid "Edit"
 msgstr "回填编辑"
 
-#: src/features/session-tag-filter.tsx:291
-#: src/features/session-tag-filter.tsx:292
+#: src/features/session-tag-filter.tsx:300
+#: src/features/session-tag-filter.tsx:301
 msgid "Edit {tag}"
 msgstr "编辑「{tag}」"
 
@@ -2252,7 +2252,7 @@ msgstr "修改重发"
 msgid "Edit group name"
 msgstr "修改组名"
 
-#: src/features/session-tag-filter.tsx:120
+#: src/features/session-tag-filter.tsx:121
 msgid "Edit tag"
 msgstr "编辑标签"
 
@@ -2826,7 +2826,7 @@ msgctxt "session status"
 msgid "Idle"
 msgstr "空闲"
 
-#: src/features/session-tag-filter.tsx:376
+#: src/features/session-tag-filter.tsx:387
 msgid "Idle sessions with it wait at the end of the Inbox; not counted in its badge"
 msgstr "空闲时排在收件箱最后的「待跟进」组，不计入角标"
 
@@ -3382,7 +3382,7 @@ msgstr "引用本仓未结工单"
 msgid "Merge"
 msgstr "合并分支"
 
-#: src/features/session-tag-filter.tsx:364
+#: src/features/session-tag-filter.tsx:375
 msgid "Merges into the existing tag {next}"
 msgstr "会并入已有标签「{next}」"
 
@@ -3488,13 +3488,13 @@ msgstr "多选：点选项打勾。"
 #~ msgid "Multiple choice: tap to toggle options, then press Enter."
 #~ msgstr "多选题：点击切换选项，然后按 Enter。"
 
-#: src/features/session-tag-filter.tsx:156
+#: src/features/session-tag-filter.tsx:157
 msgid "My tags"
 msgstr "我的标签"
 
 #: src/features/collab-metrics.tsx:252
-#: src/features/session-tag-filter.tsx:354
-#: src/features/session-tag-filter.tsx:359
+#: src/features/session-tag-filter.tsx:365
+#: src/features/session-tag-filter.tsx:370
 msgid "Name"
 msgstr "名称"
 
@@ -3852,7 +3852,7 @@ msgstr "没有带此标签的会话。"
 msgid "No submitted input activity in this period."
 msgstr "本时段暂无已发送的输入活动。"
 
-#: src/features/session-tag-filter.tsx:170
+#: src/features/session-tag-filter.tsx:171
 msgid "No tags yet: add them from a session's menu."
 msgstr "还没有标签：在会话的菜单里添加。"
 
@@ -4081,7 +4081,7 @@ msgstr "离线中，稍后再试"
 msgid "On"
 msgstr "开启"
 
-#: src/features/session-tag-filter.tsx:394
+#: src/features/session-tag-filter.tsx:405
 msgid "On {count} session(s)"
 msgstr "用于 {count} 个会话"
 
@@ -4789,7 +4789,7 @@ msgstr "移除"
 msgid "Remove {tag}"
 msgstr "移除 {tag}"
 
-#: src/features/session-tag-filter.tsx:400
+#: src/features/session-tag-filter.tsx:411
 msgid "Remove {tag} from {count} session(s)?"
 msgstr "从 {count} 个会话移除「{tag}」？"
 
@@ -5751,7 +5751,7 @@ msgstr "收起"
 msgid "Show history before compaction"
 msgstr "查看压缩前的记录"
 
-#: src/features/session-tag-filter.tsx:375
+#: src/features/session-tag-filter.tsx:386
 msgid "Show in Inbox"
 msgstr "显示在收件箱"
 
@@ -5780,7 +5780,7 @@ msgstr "文件较大，仅显示前 256 KB。"
 msgid "showing the last copy"
 msgstr "显示的是上次的数据"
 
-#: src/features/session-tag-filter.tsx:278
+#: src/features/session-tag-filter.tsx:287
 msgid "Shown in Inbox"
 msgstr "显示在收件箱"
 
@@ -6137,7 +6137,7 @@ msgstr "系统盘"
 msgid "System disk is low: {gib} GiB free"
 msgstr "系统盘空间不足：剩余 {gib} GiB"
 
-#: src/features/session-tag-filter.tsx:175
+#: src/features/session-tag-filter.tsx:176
 msgid "System markers"
 msgstr "系统"
 
@@ -6149,14 +6149,14 @@ msgstr "系统定时器"
 msgid "Tag limit reached"
 msgstr "已达到标签数量上限"
 
-#: src/features/session-tag-filter.tsx:103
 #: src/features/session-tag-filter.tsx:104
-#: src/features/session-tag-filter.tsx:120
+#: src/features/session-tag-filter.tsx:105
+#: src/features/session-tag-filter.tsx:121
 msgid "Tags"
 msgstr "标签"
 
-#: src/features/session-tag-filter.tsx:103
 #: src/features/session-tag-filter.tsx:104
+#: src/features/session-tag-filter.tsx:105
 msgid "Tags · filter: {label}"
 msgstr "标签 · 筛选：{label}"
 
@@ -6868,12 +6868,12 @@ msgctxt "git"
 msgid "Untracked"
 msgstr "未跟踪"
 
-#: src/features/session-tag-filter.tsx:89
+#: src/features/session-tag-filter.tsx:90
 #: src/features/session-tags-editor.tsx:349
 msgid "Update failed"
 msgstr "升级失败"
 
-#: src/features/session-tag-filter.tsx:88
+#: src/features/session-tag-filter.tsx:89
 #: src/features/session-tags-editor.tsx:349
 msgid "Update pending"
 msgstr "可升级"

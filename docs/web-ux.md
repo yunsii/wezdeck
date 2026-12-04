@@ -105,8 +105,15 @@ under 2:1), avatar status dots keep their fill with a 2 px ring of
 `--dot-ring`, the row's ink (Telegram's online dot), count badges keep their fill. The fill is
 `--row-selected` — **not** the running blue, so a running session's marks
 stay readable on it; tuned with the `theme-colors` diagnostics step, held to
-4.5:1 by `theme-contrast.unit.test.ts` like every selected surface. Hover and
-press keep the tinted `.list-row` states. A phone has no persistent
+4.5:1 by `theme-contrast.unit.test.ts` like every selected surface; tags on
+it take its ink over a 45 % fill of their own hue. Hover and
+press keep the tinted `.list-row` states. **Hover** answers to any input that
+can hover (`any-hover: hover` — Tailwind's `hover:` is redefined in
+`styles.css`, `.list-row:hover` likewise): `hover: hover` asks the primary
+input only, so a touch tablet with a mouse showed no hover at all
+(2026-12-04). Behaviour that depends on the primary input (touch shows
+controls that a mouse reveals on hover, Enter in the composer) keeps
+`hover: none` / `pointer: coarse`. A phone has no persistent
 selection (it pushes a page); the row only flashes its press state, and the
 last opened row (会话 and 工单, `lib/last-opened.tsx`) keeps the
 `.session-selection` tint after going back; on 会话 a tap moves it to the
@@ -178,7 +185,8 @@ left, control right.
   typing a known one case-insensitively reuses its spelling. What belongs
   to the value itself (a tag's colour, name, existence) is managed in one
   place for all items — the list title bar's tag panel, filter and manage
-  in one list (row = filter; ⋯ opens an edit step in the sheet: name and
+  in one list (row = filter, the filtering row in §3's solid fill; a pencil
+  inside the row — not ⋯, which promises a menu — opens an edit step in the sheet: name and
   colour as a draft saved by 完成, back discards, delete last and confirmed
   in place) — never per item and never expanded inline in the list. System markers (可升级 / 升级失败) sit in the same panel, filter only.
 

@@ -13,6 +13,17 @@
 @import './styles/deck.css';
 @import './styles/chat.css';
 @import './styles/motion.css';
+
+/* hover where any input can hover (docs/web-ux.md "Hover"): Tailwind's
+   default `(hover: hover)` asks the primary input only, so a touch tablet
+   with a mouse showed no hover anywhere (2026-12-04) */
+@custom-variant hover {
+  @media (any-hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+}
 @import './styles/scrollbar.css';
 @import './styles/architecture.css';
 @import './styles/code.css';
