@@ -194,3 +194,77 @@ func writeSessionTagColor(args json.RawMessage) (any, error) {
 	hostlog.Logf("session_tag_color", "outcome=updated color=%q colored=%d", color, len(colors))
 	return map[string]any{"ok": true, "tag_colors": colors}, nil
 }
+
+// manageSessionTag renames or deletes one user tag on every session (the
+// web's tag panel, session-tag-panel.tsx); its colour moves with a rename
+// and goes with a delete. A rename onto a tag a session already has merges
+// the two. Logged as session_tag_manage with counts, never the tag text.
+func manageSessionTag(args json.RawMessage) (any, error) {
+	var input struct {
+		Tag    string `json:"tag"`
+		Action string `json:"action"`
+		To     string `json:"to"`
+	}
+	if json.Unmarshal(args, &input) != nil || (input.Action != "rename" && input.Action != "delete") {
+		return nil, errors.New("session.tag.manage: bad arguments")
+	}
+	from, err := normalizeSessionTags([]string{input.Tag})
+	if err != nil || len(from) != 1 {
+		return nil, errors.New("session.tag.manage: invalid tag")
+	}
+	to := ""
+	if input.Action == "rename" {
+		next, err := normalizeSessionTags([]string{input.To})
+		if err != nil || len(next) != 1 {
+			return nil, errors.New("session.tag.manage: invalid new name")
+		}
+		to = next[0]
+	}
+	touched := 0
+	var colors map[string]string
+	_, err = updateSessionStore(func(s *sessionStore, _ int64) bool {
+		for _, ws := range s.Sessions {
+			if ws == nil || !containsString(ws.Tags, from[0]) {
+				continue
+			}
+			touched++
+			next := make([]string, 0, len(ws.Tags))
+			for _, tag := range ws.Tags {
+				if tag == from[0] {
+					tag = to
+				}
+				if tag != "" && !containsString(next, tag) {
+					next = append(next, tag)
+				}
+			}
+			ws.Tags = next
+		}
+		if color, ok := s.TagColors[from[0]]; ok {
+			delete(s.TagColors, from[0])
+			if to != "" {
+				if _, taken := s.TagColors[to]; !taken {
+					s.TagColors[to] = color
+				}
+			}
+		}
+		colors = map[string]string{}
+		for tag, value := range s.TagColors {
+			colors[tag] = value
+		}
+		return true
+	})
+	if err != nil {
+		return nil, err
+	}
+	hostlog.Logf("session_tag_manage", "outcome=%s sessions=%d", input.Action, touched)
+	return map[string]any{"ok": true, "sessions": touched, "tag_colors": colors}, nil
+}
+
+func containsString(list []string, value string) bool {
+	for _, item := range list {
+		if item == value {
+			return true
+		}
+	}
+	return false
+}

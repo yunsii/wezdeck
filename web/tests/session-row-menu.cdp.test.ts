@@ -136,6 +136,69 @@ async function checkTagRowStability(
   await page.setViewportSize({ width: 412, height: 850 })
 }
 
+// The title bar's tag panel: ⋯ opens a tag's colour, rename and delete
+// for every session; rows and the 系统 markers filter.
+async function checkTagPanel(
+  page: Page,
+  first: Locator,
+  tags: Map<string, string[]>,
+  colors: Map<string, string>,
+) {
+  // for every session
+  const panel = page.getByTestId('session-tag-panel')
+  const openPanel = async () => {
+    await page.getByTestId('session-tag-filter').click()
+    await panel.waitFor()
+  }
+  await openPanel()
+  await panel.getByRole('button', { name: '管理「复查」' }).click()
+  await panel.getByRole('radio', { name: '紫' }).click()
+  await expect.poll(() => colors.get('复查')).toBe('violet')
+  await panel.getByRole('radio', { name: '紫' }).press('ArrowRight')
+  await expect.poll(() => colors.get('复查')).toBe('teal')
+  await expect
+    .poll(() =>
+      first.locator('[data-user-tag="复查"]').getAttribute('data-color'),
+    )
+    .toBe('teal')
+  await panel.getByRole('textbox', { name: '重命名「复查」' }).fill('复核')
+  await panel.getByRole('button', { name: '重命名', exact: true }).click()
+  await expect.poll(() => tags.get('second')).toEqual(['复核'])
+  expect(tags.get('first')).toEqual(['待跟进', '复核'])
+  expect(colors.get('复核')).toBe('teal')
+  await expect
+    .poll(() =>
+      first.locator('[data-user-tag="复核"]').getAttribute('data-color'),
+    )
+    .toBe('teal')
+  // a row filters by its tag
+  await panel.locator('[data-managed-tag="待跟进"] [aria-pressed]').click()
+  await expect.poll(() => page.locator('[data-session]').count()).toBe(1)
+  // 系统: the host's 可升级 marker filters too
+  await openPanel()
+  await panel
+    .locator('[aria-pressed]:has([data-system-tag="system:upgrade"])')
+    .click()
+  await expect
+    .poll(() =>
+      page
+        .locator('[data-session]')
+        .evaluateAll((rows) =>
+          rows.map((row) => (row as HTMLElement).dataset.session),
+        ),
+    )
+    .toEqual(['other'])
+  // delete asks once, then removes the tag from every session
+  await openPanel()
+  await panel.getByRole('button', { name: '管理「复核」' }).click()
+  await panel.getByRole('button', { name: '删除标签' }).click()
+  await panel.getByRole('button', { name: '从 2 个会话移除？' }).click()
+  await expect.poll(() => tags.get('first')).toEqual(['待跟进'])
+  expect(tags.get('second')).toEqual([])
+  await panel.getByRole('button', { name: '全部会话' }).click()
+  await expect.poll(() => page.locator('[data-session]').count()).toBe(3)
+}
+
 async function checkArchivedRowMenus(page: Page, first: Locator) {
   await page.goto(`${base}/zh/console/sessions`)
   await hydrated(page)
@@ -166,6 +229,7 @@ it('edits tags, filters by tag, notes a follow-up and offers archive from row me
     tags.set('first', ['待跟进', '待验证', '阻塞', '已完成'])
     const notes = new Map<string, string>()
     const colors = new Map<string, string>()
+    const upgrades = new Map<string, { reason: string }>()
     const rows = [
       sessionRow('first', root, 1),
       sessionRow('second', root, 2),
@@ -203,6 +267,7 @@ it('edits tags, filters by tag, notes a follow-up and offers archive from row me
               ...session,
               tags: tags.get(session.id),
               follow_up: notes.get(session.id),
+              upgrade: upgrades.get(session.id),
             })),
             tag_colors: Object.fromEntries(colors),
           })
@@ -221,6 +286,25 @@ it('edits tags, filters by tag, notes a follow-up and offers archive from row me
           }
           if (color) colors.set(tag, color)
           else colors.delete(tag)
+          return reply({ ok: true, tag_colors: Object.fromEntries(colors) })
+        }
+        if (path === '/api/v1/remote/session.tag.manage') {
+          const { tag, action, to } = request.postDataJSON() as {
+            tag: string
+            action: string
+            to?: string
+          }
+          for (const [id, list] of tags)
+            tags.set(id, [
+              ...new Set(
+                list
+                  .map((item) => (item === tag ? (to ?? '') : item))
+                  .filter(Boolean),
+              ),
+            ])
+          const color = colors.get(tag)
+          colors.delete(tag)
+          if (action === 'rename' && color) colors.set(to!, color)
           return reply({ ok: true, tag_colors: Object.fromEntries(colors) })
         }
         if (path === '/api/v1/remote/session.follow_up.update') {
@@ -279,6 +363,8 @@ it('edits tags, filters by tag, notes a follow-up and offers archive from row me
     await checkTagRowStability(page, first, tags)
     // another session's tag: the editor offers it to pick
     tags.set('second', ['复查'])
+    // and a host marker, filterable from the panel's 系统 group
+    upgrades.set('other', { reason: 'version' })
     // refetch now (react-query's focus refetch), not at the next poll
     await page.evaluate(() =>
       document.dispatchEvent(new Event('visibilitychange')),
@@ -304,30 +390,13 @@ it('edits tags, filters by tag, notes a follow-up and offers archive from row me
         page.evaluate(() => document.activeElement?.getAttribute('aria-label')),
       )
       .toBe('添加标签')
-    // an existing tag is picked, not retyped; its colour is the tag's own
+    // an existing tag is picked, not retyped; colours live in the panel
     await page.getByRole('button', { name: '添加「复查」' }).click()
     await page.getByRole('button', { name: '移除 复查' }).waitFor()
-    await page.getByRole('button', { name: '「复查」的颜色' }).click()
-    await page.getByRole('radio', { name: '紫' }).click()
-    await expect.poll(() => colors.get('复查')).toBe('violet')
-    await page.getByRole('radio', { name: '紫' }).press('ArrowRight')
-    await expect.poll(() => colors.get('复查')).toBe('teal')
+    expect(await page.getByRole('radiogroup').count()).toBe(0)
     await page.getByRole('button', { name: '保存' }).click()
     await expect.poll(() => tags.get('first')).toEqual(['待跟进', '复查'])
-    await expect
-      .poll(() =>
-        first.locator('[data-user-tag="复查"]').getAttribute('data-color'),
-      )
-      .toBe('teal')
-    await page.getByTestId('session-tag-filter').click()
-    await page
-      .getByRole('button', { name: /待跟进/ })
-      .last()
-      .click()
-    await expect.poll(() => page.locator('[data-session]').count()).toBe(1)
-    await page.getByTestId('session-tag-filter').click()
-    await page.getByRole('button', { name: '全部会话' }).click()
-    await expect.poll(() => page.locator('[data-session]').count()).toBe(3)
+    await checkTagPanel(page, first, tags, colors)
     await first.click()
     await page.getByTestId('session-title').click()
     await page.getByRole('button', { name: '添加跟进备注' }).click()

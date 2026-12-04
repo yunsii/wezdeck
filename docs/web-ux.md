@@ -173,8 +173,11 @@ left, control right.
   keep their own tap. Never make only the text line clickable.
 - **Pick before typing.** A value that repeats across items (tags) offers
   the ones already in use, most used first, filtered by what is typed;
-  typing a known one case-insensitively reuses its spelling. Its look
-  (a tag's colour) belongs to the value and is set where it is picked.
+  typing a known one case-insensitively reuses its spelling. What belongs
+  to the value itself (a tag's colour, name, existence) is managed in one
+  place for all items — the list title bar's tag panel, filter and manage
+  in one list (row = filter, ⋯ = colour / rename / delete) — never per
+  item. System markers (可升级 / 升级失败) sit in the same panel, filter only.
 
 ### 7. Data: cache first, then refresh
 

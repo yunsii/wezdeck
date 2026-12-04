@@ -29,6 +29,7 @@ export const OPEN_ACTIONS = new Set([
   'session.tags.update',
   'session.follow_up.update',
   'session.tag_color.update',
+  'session.tag.manage',
   'session.handoff',
   'session.autotitle.update',
   'ticket.draft',

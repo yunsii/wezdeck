@@ -12,12 +12,7 @@ import { hostWrite } from '#/lib/runtime-client'
 import { cn } from '#/lib/utils'
 import type { AgentUpgrade, SessionCard } from './session-card'
 import type { SessionsReply } from './session-delete-state'
-import {
-  TagColorPicker,
-  UserTag,
-  useSetTagColor,
-  useTagColors,
-} from './session-tag-colors'
+import { UserTag, useTagColors } from './session-tag-colors'
 
 const sessionsKey = ['remote', 'sessions']
 const action = 'session.tags.update'
@@ -111,8 +106,6 @@ export function SessionTagsEditor({
     },
   })
   const colors = useTagColors()
-  const setColor = useSetTagColor()
-  const [coloring, setColoring] = useState<string | null>(null)
   // every tag in use on another session, most used first: pick, not retype
   const known = knownTags(client)
   const query = draft.trim().toLowerCase()
@@ -157,12 +150,7 @@ export function SessionTagsEditor({
               key={tag}
               tag={tag}
               color={colors[tag]}
-              coloring={coloring === tag}
-              onColor={() => setColoring(coloring === tag ? null : tag)}
-              onRemove={() => {
-                setTags(tags.filter((item) => item !== tag))
-                if (coloring === tag) setColoring(null)
-              }}
+              onRemove={() => setTags(tags.filter((item) => item !== tag))}
             />
           ))}
           <Input
@@ -192,23 +180,6 @@ export function SessionTagsEditor({
             <Plus size={16} aria-hidden />
           </Button>
         </div>
-        {tags.length && !coloring ? (
-          <p className="text-meta text-brand-label">
-            {t`Tap the dot on a tag to set its colour`}
-          </p>
-        ) : null}
-        {coloring && tags.includes(coloring) ? (
-          <section className="grid gap-2">
-            <h3 className="text-meta text-brand-label">
-              {t`Colour of ${coloring} · every session with this tag`}
-            </h3>
-            <TagColorPicker
-              tag={coloring}
-              color={colors[coloring]}
-              onPick={(color) => setColor.mutate({ tag: coloring, color })}
-            />
-          </section>
-        ) : null}
         {suggestions.length && !full ? (
           <section className="grid gap-2" data-testid="session-tag-suggestions">
             <h3 className="text-meta text-brand-label">{t`Existing tags`}</h3>
@@ -252,38 +223,20 @@ export function SessionTagsEditor({
   )
 }
 
-/** a chosen tag: its colour dot opens the picker, × removes it */
+/** a chosen tag, in its colour (set in the title bar's tag panel); ×
+ * removes it */
 function EditableTag({
   tag,
   color,
-  coloring,
-  onColor,
   onRemove,
 }: {
   tag: string
   color?: string
-  coloring: boolean
-  onColor: () => void
   onRemove: () => void
 }) {
   const { t } = useLingui()
   return (
     <UserTag tag={tag} color={color} className="py-0 pr-0.5">
-      <Button
-        variant="plain"
-        size="none"
-        type="button"
-        aria-pressed={coloring}
-        aria-label={t`Colour of ${tag}`}
-        title={t`Colour of ${tag}`}
-        onClick={onColor}
-        className="-order-1 -ml-1 flex size-6 items-center justify-center rounded-full"
-      >
-        <span
-          aria-hidden
-          className="size-2.5 rounded-full bg-current opacity-80"
-        />
-      </Button>
       <Button
         variant="plain"
         size="none"

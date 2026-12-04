@@ -157,6 +157,8 @@ func runWriteAction(action string, args json.RawMessage, via, device string, cli
 		result, err = writeSessionFollowUp(args)
 	case "session.tag_color.update":
 		result, err = writeSessionTagColor(args)
+	case "session.tag.manage":
+		result, err = manageSessionTag(args)
 	case "session.delete":
 		result, err = deleteGroupedSession(args)
 	case "session.restart":

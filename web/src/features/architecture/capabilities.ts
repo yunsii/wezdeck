@@ -387,6 +387,11 @@ export const capabilityGroups: Array<CapabilityGroup> = [
         'Set a tag colour (shared by every session)',
       ),
       c(
+        'session.tag.manage',
+        '在所有会话上重命名或删除一个标签',
+        'Rename or delete a tag on every session',
+      ),
+      c(
         'session.follow_up.update',
         '记录会话跟进备注',
         'Record session follow-up notes',

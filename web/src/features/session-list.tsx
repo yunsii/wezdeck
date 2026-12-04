@@ -69,7 +69,11 @@ import { useReplyPreviews } from './session-reply-preview'
 import { readDraft, sessionDraftKey, useDraftRevision } from '#/lib/use-draft'
 import { openTerminalWindows } from './terminal-windows'
 import { SessionTagsProvider } from './session-tags-editor'
-import { SessionTagFilter, useSessionTagFilter } from './session-tag-filter'
+import {
+  SessionTagPanel,
+  rowHasTag,
+  useSessionTagFilter,
+} from './session-tag-filter'
 import { ROW_PRESENCE } from './session-row-motion'
 import { useStaleRefresh } from '#/lib/use-stale-refresh'
 
@@ -143,7 +147,7 @@ function SessionListControls({
   return (
     <>
       <ChatSearch />
-      <SessionTagFilter rows={rows} selected={tag} onSelect={onTag} />
+      <SessionTagPanel rows={rows} selected={tag} onSelect={onTag} />
       <HeaderIconButton
         label={t({ message: 'Terminal windows' })}
         data-testid="terminal-windows-button"
@@ -292,7 +296,7 @@ export function SessionList({
   const reorderRepo = useReorderRepo()
   const view = useSessionView()
   const tagged = tagFilter
-    ? rowsWithDrafts.filter((row) => row.tags?.includes(tagFilter))
+    ? rowsWithDrafts.filter((row) => rowHasTag(row, tagFilter))
     : rowsWithDrafts
   const groups = buildChatGroups(tagged, chatOrder)
   const previewLabels = useChatPreviewLabels()

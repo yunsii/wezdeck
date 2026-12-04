@@ -179,3 +179,67 @@ export function TagColorPicker({
     </div>
   )
 }
+
+/**
+ * Rename or delete a tag on every session (the title bar's tag panel) at
+ * 0 ms: the list's tags and colours change at once; a failed write rolls
+ * them back. A rename onto a tag a session has merges the two, like the
+ * host (session_annotations.go manageSessionTag).
+ */
+export function useManageTag() {
+  const { t } = useLingui()
+  const client = useQueryClient()
+  const name = 'session.tag.manage'
+  return useMutation({
+    mutationFn: (input: {
+      tag: string
+      action: 'rename' | 'delete'
+      to?: string
+    }) => hostWrite(name, input) as Promise<{ tag_colors: TagColors }>,
+    onMutate: async ({ tag, action: kind, to = '' }) => {
+      await client.cancelQueries({ queryKey: sessionsKey })
+      const previous = client.getQueryData<SessionsReply>(sessionsKey)
+      client.setQueryData<SessionsReply>(sessionsKey, (current) => {
+        if (!current) return current
+        const swap = (tags: Array<string>) => [
+          ...new Set(
+            tags
+              .map((item) =>
+                item === tag ? (kind === 'rename' ? to : '') : item,
+              )
+              .filter(Boolean),
+          ),
+        ]
+        const colors = { ...current.tag_colors }
+        const color = colors[tag]
+        delete colors[tag]
+        if (kind === 'rename' && color && !colors[to]) colors[to] = color
+        return {
+          ...current,
+          tag_colors: colors,
+          sessions: current.sessions.map((session) =>
+            session.tags?.includes(tag)
+              ? { ...session, tags: swap(session.tags) }
+              : session,
+          ),
+        }
+      })
+      return { previous }
+    },
+    onSuccess: (reply, { action: kind }) => {
+      client.setQueryData<SessionsReply>(
+        sessionsKey,
+        (current) => current && { ...current, tag_colors: reply.tag_colors },
+      )
+      trace('web-write', { action: name, kind, stage: 'host-accepted' })
+      void client.invalidateQueries({ queryKey: sessionsKey })
+    },
+    onError: (error, { action: kind }, context) => {
+      if (context?.previous) client.setQueryData(sessionsKey, context.previous)
+      trace('web-write', { action: name, kind, stage: 'failed' })
+      toast.error(
+        error instanceof Error ? error.message : t`Could not update the tag`,
+      )
+    },
+  })
+}

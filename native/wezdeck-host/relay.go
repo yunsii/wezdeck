@@ -543,7 +543,7 @@ func dispatchRPC(f relayFrame, via string, r *relay, timingOpt ...*rpcTiming) (a
 	switch f.Action {
 	case "usage":
 		return fetchUsage()
-	case "send", "input.metrics.record", "window.manage", "deferred.enqueue", "deferred.policy", "deferred.release", "deferred.cancel", "key", "reply", "attach", "upload", "sent.action", "clear", "session.new", "session.new.trust", "agent.profile.configure", "agent.profile.model", "agent.profile.settings", "repo.agent.set", "session.restart", "session.switch", "session.open", "session.order", "session.tags.update", "session.follow_up.update", "session.tag_color.update", "session.delete", "disk.reclaim.start",
+	case "send", "input.metrics.record", "window.manage", "deferred.enqueue", "deferred.policy", "deferred.release", "deferred.cancel", "key", "reply", "attach", "upload", "sent.action", "clear", "session.new", "session.new.trust", "agent.profile.configure", "agent.profile.model", "agent.profile.settings", "repo.agent.set", "session.restart", "session.switch", "session.open", "session.order", "session.tags.update", "session.follow_up.update", "session.tag_color.update", "session.tag.manage", "session.delete", "disk.reclaim.start",
 		"session.handoff", "session.autotitle.update", "habit.refresh", "habit.schedule.update", "schedule.control", "ticket.draft", "ticket.new", "ticket.close", "ticket.manager.start", "ticket.manager.park", "ticket.manager.send", "worktree.describe", "worktree.recycle", "worktree.remove", "host.warp.set":
 		w, device, err := verifyWrite(f.Action, f.Args)
 		if err != nil {
@@ -559,7 +559,7 @@ func dispatchRPC(f relayFrame, via string, r *relay, timingOpt ...*rpcTiming) (a
 // they need no hello.
 var signedActions = map[string]bool{
 	"send": true, "input.metrics.record": true, "window.manage": true, "deferred.enqueue": true, "deferred.policy": true, "deferred.release": true, "deferred.cancel": true, "key": true, "reply": true, "attach": true, "upload": true,
-	"sent.action": true, "clear": true, "session.new": true, "session.new.trust": true, "agent.profile.configure": true, "agent.profile.model": true, "agent.profile.settings": true, "repo.agent.set": true, "session.restart": true, "session.switch": true, "session.open": true, "session.order": true, "session.tags.update": true, "session.follow_up.update": true, "session.tag_color.update": true, "session.delete": true,
+	"sent.action": true, "clear": true, "session.new": true, "session.new.trust": true, "agent.profile.configure": true, "agent.profile.model": true, "agent.profile.settings": true, "repo.agent.set": true, "session.restart": true, "session.switch": true, "session.open": true, "session.order": true, "session.tags.update": true, "session.follow_up.update": true, "session.tag_color.update": true, "session.tag.manage": true, "session.delete": true,
 	"session.handoff": true, "session.autotitle.update": true, "ticket.draft": true, "ticket.new": true, "ticket.close": true, "ticket.manager.start": true, "ticket.manager.park": true, "ticket.manager.send": true, "worktree.describe": true, "worktree.recycle": true, "worktree.remove": true, "host.warp.set": true,
 	"habit.refresh":         true,
 	"habit.schedule.update": true,

@@ -106,3 +106,43 @@ func TestSessionTagColorSetAndReset(t *testing.T) {
 		t.Fatal("missing colour accepted")
 	}
 }
+
+// Renaming a tag renames it on every session (merging into a tag the
+// session already has) and moves its colour; deleting removes both.
+func TestSessionTagManageRenameAndDelete(t *testing.T) {
+	useTempSessionStore(t)
+	for id, tags := range map[string][]string{"s1": {"待跟进", "阻塞"}, "s2": {"复查", "待跟进"}} {
+		if _, err := updateSessionAnnotation(id, func(value *sessionAnnotation) { value.Tags = tags }); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := writeSessionTagColor([]byte(`{"tag":"待跟进","color":"amber"}`)); err != nil {
+		t.Fatal(err)
+	}
+	reply, err := manageSessionTag([]byte(`{"tag":"待跟进","action":"rename","to":"复查"}`))
+	if err != nil || reply.(map[string]any)["sessions"] != 2 {
+		t.Fatalf("rename: %v %v", reply, err)
+	}
+	stored := storeAnnotations(currentSessionStore())
+	if !reflect.DeepEqual(stored["s1"].Tags, []string{"复查", "阻塞"}) || !reflect.DeepEqual(stored["s2"].Tags, []string{"复查"}) {
+		t.Fatalf("rename tags: %v", stored)
+	}
+	if got := tagColorsOf(currentSessionStore()); got["复查"] != "amber" || got["待跟进"] != "" {
+		t.Fatalf("rename colour: %v", got)
+	}
+	if _, err := manageSessionTag([]byte(`{"tag":"复查","action":"delete"}`)); err != nil {
+		t.Fatal(err)
+	}
+	stored = storeAnnotations(currentSessionStore())
+	if !reflect.DeepEqual(stored["s1"].Tags, []string{"阻塞"}) || len(stored["s2"].Tags) != 0 {
+		t.Fatalf("delete tags: %v", stored)
+	}
+	if got := tagColorsOf(currentSessionStore()); len(got) != 0 {
+		t.Fatalf("delete colour: %v", got)
+	}
+	for _, bad := range []string{`{"tag":"x","action":"drop"}`, `{"tag":"x","action":"rename","to":""}`, `{"tag":"","action":"delete"}`} {
+		if _, err := manageSessionTag([]byte(bad)); err == nil {
+			t.Fatalf("accepted %s", bad)
+		}
+	}
+}
