@@ -5310,7 +5310,7 @@ msgstr "调度结束"
 msgid "Scope"
 msgstr "改动范围"
 
-#: src/features/session-list-reveal.tsx:276
+#: src/features/session-list-reveal.tsx:297
 msgid "Scroll to the open session"
 msgstr "滚动到当前会话"
 
@@ -5578,7 +5578,7 @@ msgstr "会话数"
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:312
 #: src/features/session-list.tsx:171
-#: src/features/session-list.tsx:468
+#: src/features/session-list.tsx:470
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:401
 msgctxt "nav"

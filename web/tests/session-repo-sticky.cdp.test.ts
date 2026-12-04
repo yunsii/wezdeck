@@ -393,66 +393,83 @@ describe('Repository titles keep the scrolled list oriented', () => {
     await swipeAndReturn(browser)
   }, 30_000)
 
-  it('wide: the strip at the split column top rolls to the next repository', async () => {
-    const page = await browser.newPage({
-      locale: 'zh-CN',
-      viewport: { width: 1280, height: 400 },
-    })
-    try {
-      await pinsAndHandsOff(page, 'scroller')
-      // a view switch bringing the open session's row back jumps to it:
-      // the reveal's smooth scroll is for opening a session, and it ran on
-      // every 进行中 → 全部 too (2026-12-04)
-      await page.locator('[data-session="beta-4"]').click()
-      await page.waitForURL('**/console/sessions/beta-4')
-      const tabs = page.getByTestId('session-view-tabs')
-      await tabs.locator('[data-view=running]').click()
-      await expect
-        .poll(() => page.locator('[data-session="beta-4"]').count())
-        .toBe(0)
-      await scrollList(page, 0)
-      // each painted frame (read in a task posted from rAF, after layout
-      // and paint): once the row is back it is in the list's view, and the
-      // strip already names its repository — computed before the first
-      // paint, not jumped to a frame later (a desk saw it flash, 2026-12-04)
-      await page.evaluate(() => {
-        const w = window as unknown as { frames: Array<string> }
-        w.frames = []
-        const channel = new MessageChannel()
-        channel.port1.onmessage = () => {
-          const row = document.querySelector('[data-session="beta-4"]')
-          let node = row?.parentElement ?? null
-          while (
-            node &&
-            !node.hasAttribute('data-overlayscrollbars-viewport') &&
-            !/auto|scroll/.test(getComputedStyle(node).overflowY)
-          )
-            node = node.parentElement
-          if (row && node) {
-            const box = node.getBoundingClientRect()
-            const rect = row.getBoundingClientRect()
-            const strip = document
-              .querySelector('[data-testid=section-strip-title]')
-              ?.textContent.trim()
-            w.frames.push(
-              `${rect.top >= box.top && rect.bottom <= box.bottom + 1 ? 'in' : 'out'}:${strip ?? '-'}`,
-            )
-          }
-          if (w.frames.length < 30)
-            requestAnimationFrame(() => channel.port2.postMessage(0))
-        }
-        requestAnimationFrame(() => channel.port2.postMessage(0))
+  // beta-4 is not in 进行中, beta-0 is in both views: its row stays
+  // present across the switch yet comes back in a fresh, top-scrolled list
+  // (a desk saw no reveal at all, 2026-12-04)
+  it.each([
+    ['beta-4', 'beta'],
+    // placed at the list's bottom edge: alpha still holds the top
+    ['beta-0', 'alpha'],
+  ])(
+    'wide: the strip at the split column top rolls to the next repository (%s open)',
+    async (open, top) => {
+      const page = await browser.newPage({
+        locale: 'zh-CN',
+        viewport: { width: 1280, height: 400 },
       })
-      await tabs.locator('[data-view=all]').click()
-      await page.waitForTimeout(1200)
-      const frames = await page.evaluate(
-        () => (window as unknown as { frames: Array<string> }).frames,
-      )
-      expect(new Set(frames), JSON.stringify(frames)).toEqual(
-        new Set(['in:beta']),
-      )
-    } finally {
-      await page.close()
-    }
-  }, 30_000)
+      try {
+        await pinsAndHandsOff(page, 'scroller')
+        // a view switch bringing the open session's row back jumps to it:
+        // the reveal's smooth scroll is for opening a session, and it ran on
+        // every 进行中 → 全部 too (2026-12-04)
+        await page.locator(`[data-session="${open}"]`).click()
+        await page.waitForURL(`**/console/sessions/${open}`)
+        const tabs = page.getByTestId('session-view-tabs')
+        await tabs.locator('[data-view=running]').click()
+        await expect
+          .poll(() =>
+            page
+              .locator('[data-view=running][data-testid=session-chats]')
+              .count(),
+          )
+          .toBe(1)
+        await scrollList(page, 0)
+        // each painted frame (read in a task posted from rAF, after layout
+        // and paint): once the row is back it is in the list's view, and the
+        // strip already names its repository — computed before the first
+        // paint, not jumped to a frame later (a desk saw it flash, 2026-12-04)
+        await page.evaluate((id) => {
+          const w = window as unknown as { frames: Array<string> }
+          w.frames = []
+          const channel = new MessageChannel()
+          channel.port1.onmessage = () => {
+            const row = document.querySelector(
+              `[data-view=all] [data-session="${id}"]`,
+            )
+            let node = row?.parentElement ?? null
+            while (
+              node &&
+              !node.hasAttribute('data-overlayscrollbars-viewport') &&
+              !/auto|scroll/.test(getComputedStyle(node).overflowY)
+            )
+              node = node.parentElement
+            if (row && node) {
+              const box = node.getBoundingClientRect()
+              const rect = row.getBoundingClientRect()
+              const strip = document
+                .querySelector('[data-testid=section-strip-title]')
+                ?.textContent.trim()
+              w.frames.push(
+                `${rect.top >= box.top && rect.bottom <= box.bottom + 1 ? 'in' : 'out'}:${strip ?? '-'}`,
+              )
+            }
+            if (w.frames.length < 30)
+              requestAnimationFrame(() => channel.port2.postMessage(0))
+          }
+          requestAnimationFrame(() => channel.port2.postMessage(0))
+        }, open)
+        await tabs.locator('[data-view=all]').click()
+        await page.waitForTimeout(1200)
+        const frames = await page.evaluate(
+          () => (window as unknown as { frames: Array<string> }).frames,
+        )
+        expect(new Set(frames), JSON.stringify(frames)).toEqual(
+          new Set([`in:${top}`]),
+        )
+      } finally {
+        await page.close()
+      }
+    },
+    30_000,
+  )
 })

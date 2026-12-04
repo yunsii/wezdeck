@@ -43,9 +43,11 @@ function afterPaint(fn: () => void) {
 let revealing = false
 const revealListeners = new Set<() => void>()
 
-const selectedRow = (id: string, attr = 'data-session') =>
+/** the open row; with `view`, only the one in that view's list (a view
+ *  switch remounts it — the old list's row is still in the page then) */
+const selectedRow = (id: string, attr = 'data-session', view?: string) =>
   document.querySelector<HTMLElement>(
-    `[${attr}="${CSS.escape(id)}"][aria-current="page"]`,
+    `${view ? `[data-view="${CSS.escape(view)}"] ` : ''}[${attr}="${CSS.escape(id)}"][aria-current="page"]`,
   )
 
 /** height of the sticky repo heading over the row's section */
@@ -58,10 +60,11 @@ const headingInset = (row: HTMLElement) =>
 /** scroll the open session's row into the list's view; returns the delta */
 function revealRow(
   id: string,
-  via: 'select' | 'appear' | 'edge-bar' | 'rearm',
+  via: 'select' | 'appear' | 'view' | 'edge-bar' | 'rearm',
   attr = 'data-session',
+  view?: string,
 ) {
-  const row = selectedRow(id, attr)
+  const row = selectedRow(id, attr, view)
   if (!row || !row.getClientRects().length) return 0
   const scroller = scrollParent(row)
   if (!scroller) return 0
@@ -117,14 +120,19 @@ const findChat = (painted: Painted, id: string) => {
  * effects run. A MutationObserver callback comes after the commit that adds
  * it and still before its paint. Given up after a second.
  */
-function whenRowIn(id: string, attr: string, fn: () => void) {
-  const row = selectedRow(id, attr)
+function whenRowIn(
+  id: string,
+  attr: string,
+  view: string | undefined,
+  fn: () => void,
+) {
+  const row = selectedRow(id, attr, view)
   if (row?.getClientRects().length) {
     fn()
     return undefined
   }
   const observer = new MutationObserver(() => {
-    if (!selectedRow(id, attr)?.getClientRects().length) return
+    if (!selectedRow(id, attr, view)?.getClientRects().length) return
     stop()
     fn()
   })
@@ -142,9 +150,11 @@ function useRevealSelectedRow(
   present: boolean,
   epoch: number,
   attr = 'data-session',
+  view?: string,
 ) {
   const seen = useRef(epoch)
   const opened = useRef(selected)
+  const shownView = useRef(view)
   // before paint: a row coming back with another view (收件箱 → 全部) is
   // placed in the commit that brings it — after paint the list showed its
   // top for a frame and jumped 700 px (a desk, 2026-12-04). Opening a
@@ -155,14 +165,19 @@ function useRevealSelectedRow(
         ? 'rearm'
         : opened.current !== selected
           ? 'select'
-          : 'appear'
+          : shownView.current !== view
+            ? 'view'
+            : 'appear'
     seen.current = epoch
     opened.current = selected
+    shownView.current = view
     if (!present) return
     if (via !== 'select')
-      return whenRowIn(selected, attr, () => revealRow(selected, via, attr))
-    return afterPaint(() => revealRow(selected, via, attr))
-  }, [selected, present, epoch, attr])
+      return whenRowIn(selected, attr, view, () =>
+        revealRow(selected, via, attr, view),
+      )
+    return afterPaint(() => revealRow(selected, via, attr, view))
+  }, [selected, present, epoch, attr, view])
 }
 
 /** bumped when the list's scroller was swapped under the row (a reload:
@@ -210,9 +225,13 @@ export function useRevealSelected(attr: string, id: string, present: boolean) {
 export function SelectedRowEdgeBar({
   selected = '',
   painted,
+  view,
 }: {
   selected?: string
   painted: Painted
+  /** the list's view: a switch remounts its rows — the open one, also when
+   *  in both views (a running session, 进行中 → 全部), is placed again */
+  view?: string
 }) {
   const { t } = useLingui()
   const epoch = useScrollerEpoch(selected)
@@ -220,6 +239,8 @@ export function SelectedRowEdgeBar({
     selected,
     !!selected && !!findChat(painted, selected),
     epoch,
+    'data-session',
+    view,
   )
   const [side, setSide] = useState<'up' | 'down' | null>(null)
   const found = selected ? findChat(painted, selected) : undefined
@@ -232,7 +253,7 @@ export function SelectedRowEdgeBar({
     if (!found || typeof IntersectionObserver === 'undefined') return
     let observer: IntersectionObserver | undefined
     const cancel = afterPaint(() => {
-      const row = selectedRow(selected)
+      const row = selectedRow(selected, 'data-session', view)
       const scroller = row && scrollParent(row, false)
       if (!row || !scroller) return
       const inset = Math.round(headingInset(row))
@@ -258,7 +279,7 @@ export function SelectedRowEdgeBar({
       observer?.disconnect()
       revealListeners.delete(hide)
     }
-  }, [selected, !!found, order, epoch])
+  }, [selected, !!found, order, epoch, view])
   if (!found || !side) return null
   // the session's own title exactly as its row shows it (agent name when
   // untitled) — not the worktree name (chat.title), which a long-running
@@ -274,7 +295,7 @@ export function SelectedRowEdgeBar({
       data-testid="selected-row-edge"
       data-side={side}
       title={t`Scroll to the open session`}
-      onClick={() => revealRow(selected, 'edge-bar')}
+      onClick={() => revealRow(selected, 'edge-bar', 'data-session', view)}
       className={cn(
         'absolute inset-x-[var(--split-pad)] z-20 flex h-7 cursor-pointer items-center gap-2 rounded-control bg-brand-deck px-2 text-meta text-brand-text shadow-md outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
         side === 'up' ? 'top-9' : 'bottom-1',

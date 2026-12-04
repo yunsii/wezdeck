@@ -439,7 +439,9 @@ export function SessionList({
         refreshing={refreshing}
         className="bg-brand-surface [--split-pad:0.75rem]"
         headClassName="relative z-20 overflow-visible"
-        overlay={<SelectedRowEdgeBar selected={selected} painted={shown} />}
+        overlay={
+          <SelectedRowEdgeBar selected={selected} painted={shown} view={view} />
+        }
         bar={
           <>
             {title}

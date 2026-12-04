@@ -5313,7 +5313,7 @@ msgstr "Scheduler ended"
 msgid "Scope"
 msgstr "Scope"
 
-#: src/features/session-list-reveal.tsx:276
+#: src/features/session-list-reveal.tsx:297
 msgid "Scroll to the open session"
 msgstr "Scroll to the open session"
 
@@ -5581,7 +5581,7 @@ msgstr "Sessions"
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:312
 #: src/features/session-list.tsx:171
-#: src/features/session-list.tsx:468
+#: src/features/session-list.tsx:470
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:401
 msgctxt "nav"
