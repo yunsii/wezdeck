@@ -196,7 +196,9 @@ export function Sheet({
             <div
               ref={body}
               className={cn(
-                'min-h-0 flex-1 overflow-y-auto overscroll-contain',
+                // pt-1: room for a top field's 3 px focus halo (base.css
+                // [data-text-field]); flush, the body clipped it
+                'min-h-0 flex-1 overflow-y-auto overscroll-contain pt-1',
                 // the 8 px step slide must not flash a horizontal scrollbar
                 step && 'overflow-x-hidden',
                 fullscreen

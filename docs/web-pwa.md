@@ -265,7 +265,7 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   `<select>`, `<textarea>`, `<details>` / `<summary>` — an eslint
   `no-restricted-syntax` rule in `web/eslint.config.js` fails the
   pre-commit check; `components/` is where the natives live. The set (Base
-  UI underneath): `Button` (variants `solid` / `submit` the call to action in the theme's one primary colour — `--submit-button-*`, the selected row's family; disabled is the neutral track with label ink, not a faded fill (2026-12-04: black 保存 beside indigo 完成 read as two systems) — `key`
+  UI underneath): `Button` (variants `solid` / `submit` — and the unnamed `default`, a settings page's own 保存 — the call to action in the theme's one primary colour — `--submit-button-*`, the selected row's family; disabled is the neutral track with label ink, not a faded fill (2026-12-04: black 保存 beside indigo 完成 read as two systems) — `key`
   surface key, `link` quiet text action, `ghost`, `outline`, `plain` for
   rows that lay themselves out; sizes `lg` / `md` touch targets, `round`
   icon), `Input` (`field` mobile form field, `bare` inside a styled box,

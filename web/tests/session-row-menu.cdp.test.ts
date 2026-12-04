@@ -350,6 +350,15 @@ it('edits tags, filters by tag, notes a follow-up and offers archive from row me
         page.evaluate(() => document.activeElement?.getAttribute('aria-label')),
       )
       .toBe('添加标签')
+    // its 3 px focus halo stays inside the sheet's scrolling body (the
+    // first field of a sheet sat flush with the body's top: halo clipped)
+    expect(
+      await field.evaluate((el) => {
+        const body = el.closest('.overflow-y-auto')!.getBoundingClientRect()
+        const own = el.getBoundingClientRect()
+        return own.top - 3 >= body.top && own.left - 3 >= body.left
+      }),
+    ).toBe(true)
     // an existing tag is picked, not retyped; colours live in the panel
     await page.getByRole('button', { name: '添加「复查」' }).click()
     await page.getByRole('button', { name: '移除 复查' }).waitFor()

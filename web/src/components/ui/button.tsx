@@ -18,7 +18,10 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: `${shape} bg-brand-running text-on-running hover:bg-brand-running/85`,
+        /** a settings page's own action (保存 / 保存备注): the same primary
+         * colour and disabled look as `solid` — it was the sky-blue status
+         * fill with dark ink, faded to 40 % when disabled (2026-12-04) */
+        default: `${shape} bg-(--submit-button-bg) font-semibold text-(color:--submit-button-text) hover:bg-(--submit-button-bg)/90 disabled:bg-(--segment-track) disabled:text-brand-label disabled:opacity-100`,
         /** the call to action: 保存 / 发送 / 创建 / 提交答案 — the theme's
          * one primary colour (--submit-button-*, the selected row's
          * family); it used to be ink (black on light, white on dark) beside

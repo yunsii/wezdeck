@@ -184,6 +184,9 @@ left, control right.
   `field` `action=box-focus`; the press decides, since a swipeable sheet
   captures the pointer). Controls inside the box (a chip's ×, attach, send)
   keep their own tap. Never make only the text line clickable.
+  Its 3 px focus halo must show whole: a sheet's scrolling body keeps
+  `pt-1` above its first field (`sheet.tsx`; flush, the body clipped the
+  halo's top in every sheet, 2026-12-05).
 - **Pick before typing.** A value that repeats across items (tags) offers
   the ones already in use, most used first, filtered by what is typed;
   typing a known one case-insensitively reuses its spelling. What belongs

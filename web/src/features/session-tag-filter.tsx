@@ -355,8 +355,7 @@ function TagEditPage({
     <form
       id={editFormId}
       data-testid="session-tag-edit"
-      // pt: the name field's focus ring stays inside the scrolling body
-      className="grid gap-4 px-4 pt-1.5 pb-4"
+      className="grid gap-4 px-4 pb-4"
       onSubmit={(event) => {
         event.preventDefault()
         void save()
