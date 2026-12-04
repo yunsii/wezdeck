@@ -7,7 +7,7 @@
 // and a reveal there fought the restore (the row scrolled to the middle and
 // was pulled back to the saved offset — the 全部 view's return flash,
 // 2026-12-03).
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 
 import { trace } from '#/lib/client-trace'
 import { lastOpened } from '#/lib/last-opened'
@@ -27,8 +27,11 @@ export function useRecentRowMark(
     ),
   )
   const id = phone && listed ? lastOpened(LAST_SESSION_KEY) : ''
+  // before paint: a list mounting on the way back (a reloaded detail, a
+  // remounted shell) drew its first frame unmarked, and the mark popped in
+  // a frame later — the switch still seen on returning (2026-12-04)
+  useLayoutEffect(() => setRecentSession(id), [id])
   useEffect(() => {
-    setRecentSession(id)
     if (!id || revealed) return
     const raf = requestAnimationFrame(() => {
       const row = document.querySelector<HTMLElement>(

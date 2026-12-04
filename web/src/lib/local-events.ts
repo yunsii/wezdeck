@@ -79,6 +79,9 @@ const RETURN_FIELDS = new Set([
   'finalTop',
   'durationMs',
   'stop',
+  'tintFirst',
+  'tintEnd',
+  'tintSteps',
 ])
 const ROUTE_EVENTS = new Set([
   'boot',

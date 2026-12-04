@@ -12,6 +12,16 @@ const isWideViewport = () =>
 
 type ReturnSource = 'saved' | 'fallback'
 
+/** the rows carrying the phone's last-opened mark (session-recent.ts) */
+const tintedRows = (el: HTMLElement) =>
+  [...el.querySelectorAll<HTMLElement>('[data-session] > .session-selection')]
+    .map((mark) =>
+      (
+        mark.closest<HTMLElement>('[data-session]')?.dataset.session ?? ''
+      ).slice(0, 8),
+    )
+    .join(',')
+
 // Called as the scroller's ref with the page Outlet renders (console-shell
 // passes its matches' path), so the list is in the DOM when its offset is
 // set: set from the router's early location it landed on the previous page,
@@ -36,6 +46,18 @@ function settleAfterReturn(
   let maxDeviationPx = 0
   let corrections = 0
   let resizes = 0
+  // the mark's row per frame: a return that showed it moving (2026-12-04)
+  let tintFirst: string | null = null
+  let tint = ''
+  let tintSteps = 0
+  const sampleTint = () => {
+    // from the first frame with rows: before that nothing can carry it
+    if (tintFirst === null && !el.querySelector('[data-session]')) return
+    const now = tintedRows(el)
+    if (tintFirst === null) tintFirst = now
+    else if (now !== tint) tintSteps++
+    tint = now
+  }
   el.style.overflowAnchor = 'none'
   const correct = (reason: string) => {
     if (!active || !isSessionList(window.location.pathname)) return
@@ -49,6 +71,7 @@ function settleAfterReturn(
   const onScroll = () => correct('scroll')
   const checkFrameUntilSettled = () => {
     if (firstFrameBefore === null) firstFrameBefore = Math.round(el.scrollTop)
+    sampleTint()
     correct('frame')
     if (firstFrameAfter === null) firstFrameAfter = Math.round(el.scrollTop)
     if (active && performance.now() - started < 200)
@@ -66,6 +89,7 @@ function settleAfterReturn(
     cancelAnimationFrame(checkFrame)
     clearTimeout(timer)
     el.style.overflowAnchor = previousAnchor
+    sampleTint()
     el.removeEventListener('scroll', onScroll)
     window.removeEventListener('resize', onResize)
     window.visualViewport?.removeEventListener('resize', onResize)
@@ -87,6 +111,9 @@ function settleAfterReturn(
       finalTop: Math.round(el.scrollTop),
       durationMs: Math.round(performance.now() - started),
       stop: reason,
+      tintFirst,
+      tintEnd: tint,
+      tintSteps,
     })
   }
   const onInteraction = () => stop('interaction')

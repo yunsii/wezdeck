@@ -447,7 +447,10 @@ describe.runIf(attention)('A session list that holds still', () => {
       corrections: 1,
       finalTop: 0,
       stop: 'settled',
+      // the phone's last-opened mark held its row through the return
+      tintSteps: 0,
     })
+    expect(summaries[0]?.data?.tintFirst).toBe(summaries[0]?.data?.tintEnd)
     expect(
       returnEvents.filter(
         (event) => event.kind === 'session-list-scroll-correct',

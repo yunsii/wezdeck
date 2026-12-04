@@ -67,6 +67,9 @@ describe('local Web events', () => {
       finalTop: 0,
       durationMs: 1000,
       stop: 'settled',
+      tintFirst: 'nav-a',
+      tintEnd: 'nav-d',
+      tintSteps: 1,
       message: 'private prompt',
     })
     await flushLocalEvents()
@@ -82,6 +85,9 @@ describe('local Web events', () => {
           corrections: 1,
           finalTop: 0,
           stop: 'settled',
+          tintFirst: 'nav-a',
+          tintEnd: 'nav-d',
+          tintSteps: 1,
         },
       },
     ])
