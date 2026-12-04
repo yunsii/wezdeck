@@ -7,6 +7,7 @@ import { Fragment, useState } from 'react'
 
 import { Button } from '#/components/ui/button'
 import { Disclosure } from '#/components/ui/disclosure'
+import { Input } from '#/components/ui/input'
 import { createSerialQueue } from '#/lib/optimistic-state'
 import { cn } from '#/lib/utils'
 import {
@@ -14,13 +15,18 @@ import {
   promptButtonClass,
   usePromptAction,
 } from './prompt-action-state'
+import type { PromptPending } from './prompt-action-state'
 import {
   claudeAskMultiDoneKeys,
+  claudeAskTypeDigit,
   sendClaudeAskKeys,
   sendClaudeAskPick,
 } from './claude-ask-keys'
 import { SessionElicitation } from './session-elicitation'
 import type { Elicitation, PromptResolveFn } from './session-elicitation'
+
+/** a key into the agent pane; text = the answer for the "Type something" row */
+type AskKeyFn = (key: string, text?: string) => Promise<unknown> | void
 
 const KEY_DIGITS = 4 // the host key allowlist: 1–4 (AskUserQuestion has ≤ 4)
 const claudeAskQueue = createSerialQueue()
@@ -32,7 +38,7 @@ function useClaudeAskState({
   onResolve,
 }: {
   elicitation: Elicitation
-  onKey: (key: string) => Promise<unknown> | void
+  onKey: AskKeyFn
   hostPromptKey?: string
   onResolve?: PromptResolveFn
 }) {
@@ -62,35 +68,40 @@ function useClaudeAskState({
 
   const enqueueKey = (key: string) =>
     claudeAskQueue.enqueue(queueKey, async () => (await onKey(key)) !== false)
-  const enqueuePick = (index: number) =>
-    claudeAskQueue.enqueue(queueKey, () =>
-      sendClaudeAskPick(current, index, onKey),
-    )
+  const typeDigit = claudeAskTypeDigit(current)
+  // one write: the host sends the row's digit, pastes the text, then Enter
+  const sendAnswer = (index: number, text?: string) =>
+    text
+      ? Promise.resolve(onKey(String(typeDigit), text)).then((r) => r !== false)
+      : sendClaudeAskPick(current, index, onKey)
+  const enqueuePick = (index: number, text?: string) =>
+    claudeAskQueue.enqueue(queueKey, () => sendAnswer(index, text))
 
   const sendMultiDone = () =>
     sendClaudeAskKeys(claudeAskMultiDoneKeys(total), onKey)
   const enqueueMultiDone = () => claudeAskQueue.enqueue(queueKey, sendMultiDone)
 
-  const pick = async (index: number, label: string) => {
+  /** text: a typed answer for the "Type something" row (index unused) */
+  const pick = async (index: number, label: string, text?: string) => {
     const stayWaiting = total <= 1
     if (optimistic && onResolve) {
       if (stayWaiting) {
         await onResolve({
           kind: 'prompt-submit',
           promptKey: hostPromptKey ?? askId,
-          execute: async () => (await enqueuePick(index)).ok,
+          execute: async () => (await enqueuePick(index, text)).ok,
         })
         return
       }
       const prevLabels = labels
       setPicked({ id: askId, labels: [...prevLabels, label] })
-      const res = await enqueuePick(index)
+      const res = await enqueuePick(index, text)
       if (!res.ok && !res.aborted) setPicked({ id: askId, labels: prevLabels })
       return
     }
     const ok = await run(
-      `opt-${index}`,
-      () => sendClaudeAskPick(current, index, onKey),
+      text ? 'type' : `opt-${index}`,
+      () => sendAnswer(index, text),
       { stayWaiting },
     )
     if (ok && !stayWaiting) setPicked({ id: askId, labels: [...labels, label] })
@@ -174,6 +185,7 @@ function useClaudeAskState({
     review,
     step,
     current,
+    typeDigit,
     multiChecked,
     total,
     pending,
@@ -213,6 +225,7 @@ export function ClaudeAsk({
     review,
     step,
     current,
+    typeDigit,
     multiChecked,
     total,
     pending,
@@ -334,6 +347,16 @@ export function ClaudeAsk({
               </Fragment>
             )
           })}
+          {typeDigit ? (
+            <AskTypedAnswer
+              // a fresh field per question
+              key={`${step}:${current.question}`}
+              digit={typeDigit}
+              disabled={disabled || Boolean(pending)}
+              pending={pending}
+              onSubmit={(text) => void pick(-1, text, text)}
+            />
+          ) : null}
           {current.multi_select ? (
             <Button
               variant="key"
@@ -388,6 +411,56 @@ export function ClaudeAsk({
   )
 }
 
+/** Claude's "Type something" row: an answer in the user's own words */
+function AskTypedAnswer({
+  digit,
+  disabled,
+  pending,
+  onSubmit,
+}: {
+  digit: number
+  disabled: boolean
+  pending: PromptPending | null
+  onSubmit: (text: string) => void
+}) {
+  const { t } = useLingui()
+  const [text, setText] = useState('')
+  const answer = text.trim()
+  return (
+    <form
+      className="flex items-center gap-2"
+      data-testid="ask-typed"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (answer && !disabled) onSubmit(answer)
+      }}
+    >
+      <Input
+        variant="field"
+        value={text}
+        disabled={disabled}
+        onChange={(event) => setText(event.target.value)}
+        placeholder={t`${digit}. Type your own answer…`}
+        aria-label={t`Your own answer`}
+        enterKeyHint="send"
+        maxLength={2000}
+        className="min-w-0 flex-1"
+      />
+      <Button
+        variant="key"
+        type="submit"
+        disabled={disabled || !answer}
+        className={cn(
+          'flex min-h-11 shrink-0 items-center justify-center px-3 text-body disabled:opacity-40',
+          promptButtonClass(pending, 'type'),
+        )}
+      >
+        {t`Send`}
+      </Button>
+    </form>
+  )
+}
+
 /** the agent's question card: Claude's step by step, Grok / Agy's dialog */
 export function AskCard({
   agent,
@@ -402,7 +475,7 @@ export function AskCard({
   elicitation: Elicitation
   screen?: string
   disabled: boolean
-  sendKey: (key: string) => Promise<unknown>
+  sendKey: (key: string, text?: string) => Promise<unknown>
   promptKey?: string
   onResolve?: PromptResolveFn
 }) {

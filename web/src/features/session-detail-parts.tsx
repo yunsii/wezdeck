@@ -254,7 +254,7 @@ export function SessionThreadBody({
           data={data}
           sending={sending}
           canWrite={!readOnly && approved}
-          onKey={(key) => onRun('key', { key })}
+          onKey={(key, text) => onRun('key', text ? { key, text } : { key })}
           onResolve={onResolvePrompt}
         />
         <div ref={end} />

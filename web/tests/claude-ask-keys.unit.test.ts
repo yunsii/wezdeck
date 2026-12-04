@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   claudeAskMultiDoneKeys,
   claudeAskPickKeys,
+  claudeAskTypeDigit,
   sendClaudeAskKeys,
   sendClaudeAskPick,
 } from '#/features/claude-ask-keys'
@@ -77,5 +78,20 @@ describe('sendClaudeAskKeys', () => {
     })
     expect(ok).toBe(false)
     expect(sent).toEqual(['Tab'])
+  })
+})
+
+describe('claudeAskTypeDigit', () => {
+  it('plain single-select list: the row after the options', () => {
+    expect(claudeAskTypeDigit(q())).toBe(3)
+    const four = q({
+      options: ['a', 'b', 'c', 'd'].map((label) => ({ label })),
+    })
+    expect(claudeAskTypeDigit(four)).toBe(5)
+  })
+  it('no input row: preview layout, multi-select, nothing open', () => {
+    expect(claudeAskTypeDigit(q({ has_preview: true }))).toBe(0)
+    expect(claudeAskTypeDigit(q({ multi_select: true }))).toBe(0)
+    expect(claudeAskTypeDigit(undefined)).toBe(0)
   })
 })

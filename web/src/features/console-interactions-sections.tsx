@@ -69,7 +69,7 @@ export type Section = {
 
 /** one entry per interaction: where it comes from, what a tap sends, a live demo */
 export function buildSections(
-  keyFor: (name: string) => (key: string) => Promise<void>,
+  keyFor: (name: string) => (key: string, text?: string) => Promise<void>,
   now: number,
 ): Array<Section> {
   const all: Array<Section> = [
@@ -103,7 +103,7 @@ export function buildSections(
 
 /** what the agent waits on: questions, permission prompts, plans, keys */
 function promptSections(
-  keyFor: (name: string) => (key: string) => Promise<void>,
+  keyFor: (name: string) => (key: string, text?: string) => Promise<void>,
 ): Array<Omit<Section, 'group'>> {
   return [
     {
@@ -115,8 +115,8 @@ function promptSections(
         en: 'An AskUserQuestion call without a result in the transcript (agent_claude_ask.go)',
       },
       keys: {
-        zh: '选项序号 1–4；超出则方向键移动后 Enter',
-        en: 'Option digit 1–4; beyond that arrows then Enter',
+        zh: '选项序号 1–4；自己写的答案：序号移到输入行（选项数 + 1）、粘贴文字、Enter',
+        en: 'Option digit 1–4; your own answer: the digit moves to the input row (options + 1), paste, Enter',
       },
       demo: (
         <AskCard
@@ -307,7 +307,7 @@ function promptSections(
 /** what shows in the conversation itself: progress, compaction, commands, diffs */
 function streamSections(
   now: number,
-  keyFor: (name: string) => (key: string) => Promise<void>,
+  keyFor: (name: string) => (key: string, text?: string) => Promise<void>,
 ): Array<Omit<Section, 'group'>> {
   return [
     {

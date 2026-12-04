@@ -70,3 +70,21 @@ func TestDeviceInfoCleanAndSeen(t *testing.T) {
 		t.Error("an old client sending no info keeps what is stored")
 	}
 }
+
+func TestAskTypedAnswer(t *testing.T) {
+	got, err := askTypedAnswer("5", "  香蕉\r\nbanana\tsplit \x1b[31m ")
+	if err != nil || got != "香蕉 banana split [31m" {
+		t.Fatalf("got %q, %v", got, err)
+	}
+	for _, c := range []struct{ key, text string }{
+		{"1", "x"},      // row 1 is always an option, never the input
+		{"6", "x"},      // AskUserQuestion has ≤ 4 options
+		{"Enter", "x"},  // only a digit focuses the input row
+		{"3", " \n\t "}, // nothing to send
+		{"3", strings.Repeat("字", 2001)},
+	} {
+		if _, err := askTypedAnswer(c.key, c.text); err == nil {
+			t.Errorf("askTypedAnswer(%q, %q) must fail", c.key, c.text)
+		}
+	}
+}

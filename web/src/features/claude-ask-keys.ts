@@ -12,6 +12,18 @@ export function claudeAskPickKeys(
   return [digit]
 }
 
+/**
+ * Digit of Claude's "Type something" row (options + 1), or 0 when the
+ * question has none: preview layouts offer notes instead, and on a
+ * multi-select list Tab from that row stops at Submit rather than moving on
+ * (measured on Claude Code 2.1.336), which claudeAskMultiDoneKeys relies on.
+ */
+export function claudeAskTypeDigit(question: ElicitQuestion | undefined) {
+  if (!question || question.multi_select || question.has_preview) return 0
+  const n = question.options.length
+  return n >= 1 && n <= 4 ? n + 1 : 0
+}
+
 // Keys that finish a multi-select question. On a checkbox row Enter only
 // toggles that row (2026-12-03: two rounds of "Enter, Enter" un-ticked and
 // re-ticked option 1 and never submitted); Tab moves to the next question or

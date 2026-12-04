@@ -18,6 +18,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 
@@ -344,9 +345,19 @@ func keyToSessionWithOp(args json.RawMessage, clientOp string) (any, error) {
 		ID        string `json:"id"`
 		Key       string `json:"key"`
 		Interrupt bool   `json:"interrupt"`
+		// Claude AskUserQuestion's "Type something" row: Key is its digit,
+		// Text the answer typed into it (askTypedAnswer)
+		Text string `json:"text"`
 	}
 	if json.Unmarshal(args, &a) != nil || !allowedKeys[a.Key] {
 		return nil, errors.New("key not allowed")
+	}
+	answer := ""
+	if a.Text != "" {
+		var err error
+		if answer, err = askTypedAnswer(a.Key, a.Text); err != nil {
+			return nil, err
+		}
 	}
 	e, err := guardSession(a.ID)
 	if err != nil {
@@ -359,9 +370,48 @@ func keyToSessionWithOp(args json.RawMessage, clientOp string) (any, error) {
 		return interruptSession(e)
 	}
 	started := time.Now()
+	if answer != "" {
+		// free text only lands in the question's own input row, never in
+		// the composer: a question must be open
+		if e.Status != "waiting" && e.WaitingKind == "" {
+			return nil, errors.New("no question is waiting for an answer")
+		}
+		reply, err := sendAskTypedAnswer(e, a.Key, answer)
+		logPaneWriteKey(e, clientOp, "ask_text", a.Key, started, err)
+		return reply, err
+	}
 	reply, err := sendSessionKey(e, a.Key)
 	logPaneWriteKey(e, clientOp, "key", a.Key, started, err)
 	return reply, err
+}
+
+// askTypedAnswer checks a typed answer for Claude's "Type something" row:
+// the row's digit (options + 1, at most 5) and one line of text. The TUI's
+// input keeps a pasted newline as a stray character in the answer, so
+// line breaks become spaces.
+func askTypedAnswer(key, text string) (string, error) {
+	if len(key) != 1 || key[0] < '2' || key[0] > '5' {
+		return "", errors.New("typed answers go to the question's input row (2–5)")
+	}
+	answer := strings.Join(strings.Fields(pasteSafe(text)), " ")
+	if answer == "" || utf8.RuneCountInString(answer) > 2000 {
+		return "", errors.New("answer must be 1–2000 characters")
+	}
+	return answer, nil
+}
+
+// sendAskTypedAnswer: the digit moves the cursor into the input row (it does
+// not pick it), the paste fills it, Enter answers — measured on Claude Code
+// 2.1.336. The settle gap lets the TUI focus the row before the paste.
+func sendAskTypedAnswer(e attention.Entry, key, answer string) (any, error) {
+	if _, err := sendSessionKey(e, key); err != nil {
+		return nil, err
+	}
+	time.Sleep(150 * time.Millisecond)
+	if err := pasteToPane(e.TmuxSocket, e.TmuxPane, answer); err != nil {
+		return nil, err
+	}
+	return map[string]any{"v": 1, "ok": true}, nil
 }
 
 func sendSessionKey(e attention.Entry, key string) (any, error) {

@@ -427,7 +427,8 @@ export function PromptPanels({
   data?: Detail
   sending: boolean
   canWrite: boolean
-  onKey: (key: string) => Promise<unknown>
+  /** text: Claude's typed answer for an AskUserQuestion input row */
+  onKey: (key: string, text?: string) => Promise<unknown>
   onResolve?: PromptResolveFn
 }) {
   const waiting = data?.status === 'waiting' || Boolean(data?.waiting_kind)
