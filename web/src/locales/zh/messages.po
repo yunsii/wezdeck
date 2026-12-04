@@ -374,7 +374,7 @@ msgstr "跨仓拆单提案已生成，等待你的审批。"
 msgid "A new conversation is starting in this agent"
 msgstr "正在当前 agent 中开始新对话"
 
-#: src/features/session-tags-editor.tsx:269
+#: src/features/session-tags-editor.tsx:390
 msgid "A newer agent is installed ({versions}); the session restarts on it once idle"
 msgstr "已安装更新版本的 Agent（{versions}），会话空闲后会自动重启到新版本"
 
@@ -438,14 +438,18 @@ msgstr "活跃会话时长中位数"
 msgid "Actual size"
 msgstr "原尺寸"
 
+#: src/features/session-tags-editor.tsx:222
+msgid "Add {tag}"
+msgstr "添加「{tag}」"
+
 #: src/features/session-ask.tsx:128
 msgid "Add a note to your pick…"
 msgstr "给选中的方案加备注…"
 
-#: src/features/session-tags-editor.tsx:155
-#: src/features/session-tags-editor.tsx:157
-#: src/features/session-tags-editor.tsx:172
 #: src/features/session-tags-editor.tsx:173
+#: src/features/session-tags-editor.tsx:174
+#: src/features/session-tags-editor.tsx:188
+#: src/features/session-tags-editor.tsx:189
 msgid "Add a tag"
 msgstr "添加标签"
 
@@ -596,7 +600,7 @@ msgstr "全部仓库"
 msgid "All sent messages have been confirmed."
 msgstr "所有已发送消息均已确认入录。"
 
-#: src/features/session-tag-filter.tsx:81
+#: src/features/session-tag-filter.tsx:83
 msgid "All sessions"
 msgstr "全部会话"
 
@@ -639,6 +643,10 @@ msgstr "已是最新版本"
 #: src/features/session-permission.tsx:275
 msgid "Always allow"
 msgstr "始终允许"
+
+#: src/features/session-tag-colors.tsx:124
+msgid "Amber"
+msgstr "琥珀"
 
 #: src/features/session-ask.tsx:212
 msgid "Answer sent; waiting for the agent to continue…"
@@ -898,7 +906,7 @@ msgstr "已恢复自动标题，正在生成…"
 msgid "Automatic refresh"
 msgstr "自动刷新"
 
-#: src/features/session-tags-editor.tsx:266
+#: src/features/session-tags-editor.tsx:387
 msgid "Automatic update restart failed: {failed}"
 msgstr "自动升级重启失败：{failed}"
 
@@ -1011,6 +1019,10 @@ msgstr "已阻止"
 msgid "Blocked by dependency"
 msgstr "被前置阻塞"
 
+#: src/features/session-tag-colors.tsx:122
+msgid "Blue"
+msgstr "蓝"
+
 #: src/features/session-info.tsx:72
 #: src/features/session-worktree-detail.tsx:70
 msgid "Branch"
@@ -1100,7 +1112,7 @@ msgstr "取消"
 #: src/features/session-handoff.tsx:303
 #: src/features/session-purpose.tsx:115
 #: src/features/session-restart.tsx:68
-#: src/features/session-tags-editor.tsx:185
+#: src/features/session-tags-editor.tsx:240
 #: src/features/session-worktree-lifecycle.tsx:87
 #: src/features/ticket-info.tsx:223
 #: src/features/ticket-proposals.tsx:338
@@ -1367,6 +1379,16 @@ msgstr "折叠会话列表"
 #: src/features/wsl-process-load.tsx:60
 msgid "Collector"
 msgstr "采集耗时"
+
+#: src/features/session-tags-editor.tsx:203
+msgid "Colour of {coloring} · every session with this tag"
+msgstr "「{coloring}」的颜色 · 带这个标签的会话都生效"
+
+#: src/features/session-tag-colors.tsx:144
+#: src/features/session-tags-editor.tsx:277
+#: src/features/session-tags-editor.tsx:278
+msgid "Colour of {tag}"
+msgstr "「{tag}」的颜色"
 
 #: src/features/console-collab-run.tsx:128
 #: src/features/session-skills.tsx:52
@@ -1777,9 +1799,13 @@ msgstr "无法保存跟进备注"
 #~ msgid "Could not save session pin"
 #~ msgstr "无法保存会话置顶状态"
 
-#: src/features/session-tags-editor.tsx:103
+#: src/features/session-tags-editor.tsx:109
 msgid "Could not save session tags"
 msgstr "无法保存会话标签"
+
+#: src/features/session-tag-colors.tsx:99
+msgid "Could not save the colour"
+msgstr "颜色没能保存"
 
 #: src/features/me-agent-detail.tsx:190
 msgid "Could not save the model"
@@ -2342,6 +2368,10 @@ msgstr "执行模式"
 msgid "Execution mode: {mode}"
 msgstr "执行模式：{mode}"
 
+#: src/features/session-tags-editor.tsx:214
+msgid "Existing tags"
+msgstr "已有标签"
+
 #: src/features/ticket-runs.tsx:139
 msgid "Exit"
 msgstr "退出码"
@@ -2432,9 +2462,9 @@ msgstr "文件"
 msgid "Files: {list}."
 msgstr "文件：{list}。"
 
-#: src/features/session-tag-filter.tsx:61
-#: src/features/session-tag-filter.tsx:62
-#: src/features/session-tag-filter.tsx:72
+#: src/features/session-tag-filter.tsx:63
+#: src/features/session-tag-filter.tsx:64
+#: src/features/session-tag-filter.tsx:74
 msgid "Filter by tag"
 msgstr "按标签筛选"
 
@@ -2446,8 +2476,8 @@ msgstr "按标签筛选"
 msgid "Filter tickets"
 msgstr "筛选工单"
 
-#: src/features/session-tag-filter.tsx:61
-#: src/features/session-tag-filter.tsx:62
+#: src/features/session-tag-filter.tsx:63
+#: src/features/session-tag-filter.tsx:64
 msgid "Filter: {selected}"
 msgstr "筛选：{selected}"
 
@@ -2597,6 +2627,10 @@ msgstr "切换分区：s 会话、c 工单、h 主机、a 工单动态、x 诊�
 #: src/features/remote-badge.tsx:145
 msgid "Grant failed ({micError}) — retry"
 msgstr "授权失败（{micError}），点此重试"
+
+#: src/features/session-tag-colors.tsx:123
+msgid "Green"
+msgstr "绿"
 
 #: src/features/session-new-panels.tsx:371
 #: src/features/session-purpose.tsx:89
@@ -3637,6 +3671,10 @@ msgctxt "git"
 msgid "No changes"
 msgstr "无改动"
 
+#: src/features/session-tag-colors.tsx:121
+msgid "No colour"
+msgstr "无颜色"
+
 #: src/features/me-habits.tsx:168
 #~ msgid "No commits in this period."
 #~ msgstr "此期间没有提交。"
@@ -4326,6 +4364,10 @@ msgstr "选一个旧会话"
 #~ msgid "Pin in this repository"
 #~ msgstr "在此仓库置顶"
 
+#: src/features/session-tag-colors.tsx:128
+msgid "Pink"
+msgstr "粉"
+
 #: src/features/session-chat-group.tsx:246
 #: src/features/session-chat-row.tsx:149
 #: src/features/session-group-pin-count.tsx:19
@@ -4574,6 +4616,10 @@ msgstr "恢复失败"
 msgid "Recycle worktree"
 msgstr "回收工作树"
 
+#: src/features/session-tag-colors.tsx:125
+msgid "Red"
+msgstr "红"
+
 #: src/features/composer-expansion.tsx:76
 msgid "Redo"
 msgstr "重做"
@@ -4682,8 +4728,8 @@ msgstr "远程项目"
 msgid "Remove"
 msgstr "移除"
 
-#: src/features/session-tags-editor.tsx:141
-#: src/features/session-tags-editor.tsx:142
+#: src/features/session-tags-editor.tsx:291
+#: src/features/session-tags-editor.tsx:292
 msgid "Remove {tag}"
 msgstr "移除 {tag}"
 
@@ -5222,7 +5268,7 @@ msgstr "每 30 秒采样"
 #: src/features/me-agent-detail.tsx:233
 #: src/features/session-follow-up.tsx:98
 #: src/features/session-purpose.tsx:118
-#: src/features/session-tags-editor.tsx:192
+#: src/features/session-tags-editor.tsx:247
 #: src/features/session-worktree-detail.tsx:136
 msgid "Save"
 msgstr "保存"
@@ -5557,7 +5603,7 @@ msgstr "会话信息"
 msgid "Session pages"
 msgstr "会话"
 
-#: src/features/session-tags-editor.tsx:120
+#: src/features/session-tags-editor.tsx:138
 msgid "Session tags"
 msgstr "会话标签"
 
@@ -6019,7 +6065,7 @@ msgstr "系统盘空间不足：剩余 {gib} GiB"
 msgid "System timers"
 msgstr "系统定时器"
 
-#: src/features/session-tags-editor.tsx:157
+#: src/features/session-tags-editor.tsx:174
 msgid "Tag limit reached"
 msgstr "已达到标签数量上限"
 
@@ -6038,6 +6084,10 @@ msgstr "点一行即可复制它的值；长按或右键有更多选项。"
 #: src/features/session-elicitation.tsx:359
 #~ msgid "Tap an option to send its number into the agent pane."
 #~ msgstr "点选项会向 Agent 窗格发送对应数字"
+
+#: src/features/session-tags-editor.tsx:197
+msgid "Tap the dot on a tag to set its colour"
+msgstr "点标签前的色点可设置颜色"
 
 #: src/features/session-info.tsx:102
 msgid "Tappable Ask options"
@@ -6062,6 +6112,10 @@ msgstr "任务轨迹"
 #: src/features/host-scheduled-tasks.tsx:211
 msgid "Task update failed"
 msgstr "更新定时任务失败"
+
+#: src/features/session-tag-colors.tsx:127
+msgid "Teal"
+msgstr "青"
 
 #: src/features/session-info.tsx:133
 #: src/features/ticket-info.tsx:383
@@ -6150,7 +6204,7 @@ msgstr "Agent 在问你（第 {number}/{total} 题）"
 msgid "The agent is waiting for your answer"
 msgstr "Agent 在等你回答"
 
-#: src/features/session-tags-editor.tsx:268
+#: src/features/session-tags-editor.tsx:389
 msgid "The agent started without output-rate telemetry; the session restarts with it once idle"
 msgstr "Agent 启动时没接上输出速率采集，会话空闲后会自动重启补上"
 
@@ -6723,11 +6777,11 @@ msgctxt "git"
 msgid "Untracked"
 msgstr "未跟踪"
 
-#: src/features/session-tags-editor.tsx:278
+#: src/features/session-tags-editor.tsx:399
 msgid "Update failed"
 msgstr "升级失败"
 
-#: src/features/session-tags-editor.tsx:278
+#: src/features/session-tags-editor.tsx:399
 msgid "Update pending"
 msgstr "可升级"
 
@@ -6852,6 +6906,10 @@ msgstr "查看详情"
 #: src/features/landing-page.tsx:80
 msgid "View the source"
 msgstr "查看源码"
+
+#: src/features/session-tag-colors.tsx:126
+msgid "Violet"
+msgstr "紫"
 
 #: src/features/session-info-actions.tsx:101
 msgid "VS Code window focused"

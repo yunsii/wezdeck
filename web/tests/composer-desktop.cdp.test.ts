@@ -442,6 +442,14 @@ async function clearThenLeaveMidUpload(page: Page, settle: () => void) {
   await expect
     .poll(async () => (await layout())?.gap, { timeout: 10_000 })
     .toBeGreaterThan(0)
+  // a tap on the field's own padding, off the textarea, focuses it
+  // (field-box.ts)
+  const field = page.locator('[data-text-field]:has(#session-composer)')
+  const fieldBox = (await field.boundingBox())!
+  await field.tap({ position: { x: fieldBox.width / 2, y: 2 } })
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.id))
+    .toBe('session-composer')
   // Reduced transparency makes the sticky header opaque.
   const headerAlpha = await page
     .getByTestId('session-header')

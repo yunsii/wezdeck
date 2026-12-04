@@ -165,6 +165,7 @@ it('edits tags, filters by tag, notes a follow-up and offers archive from row me
     const tags = new Map<string, string[]>()
     tags.set('first', ['待跟进', '待验证', '阻塞', '已完成'])
     const notes = new Map<string, string>()
+    const colors = new Map<string, string>()
     const rows = [
       sessionRow('first', root, 1),
       sessionRow('second', root, 2),
@@ -203,6 +204,7 @@ it('edits tags, filters by tag, notes a follow-up and offers archive from row me
               tags: tags.get(session.id),
               follow_up: notes.get(session.id),
             })),
+            tag_colors: Object.fromEntries(colors),
           })
         if (path === '/api/v1/remote/session.tags.update') {
           const { id, tags: next } = request.postDataJSON() as {
@@ -211,6 +213,15 @@ it('edits tags, filters by tag, notes a follow-up and offers archive from row me
           }
           tags.set(id, next)
           return reply({ id, tags: next })
+        }
+        if (path === '/api/v1/remote/session.tag_color.update') {
+          const { tag, color } = request.postDataJSON() as {
+            tag: string
+            color: string
+          }
+          if (color) colors.set(tag, color)
+          else colors.delete(tag)
+          return reply({ ok: true, tag_colors: Object.fromEntries(colors) })
         }
         if (path === '/api/v1/remote/session.follow_up.update') {
           const { id, follow_up } = request.postDataJSON() as {
@@ -266,6 +277,16 @@ it('edits tags, filters by tag, notes a follow-up and offers archive from row me
       )
     }
     await checkTagRowStability(page, first, tags)
+    // another session's tag: the editor offers it to pick
+    tags.set('second', ['复查'])
+    // refetch now (react-query's focus refetch), not at the next poll
+    await page.evaluate(() =>
+      document.dispatchEvent(new Event('visibilitychange')),
+    )
+    await page
+      .locator('[data-session="second"]')
+      .getByText('复查')
+      .waitFor({ timeout: 10_000 })
     await first.press('Shift+F10')
     await page.getByTestId('session-row-tags').click()
     await page.getByRole('button', { name: '移除 待跟进' }).waitFor()
@@ -274,7 +295,30 @@ it('edits tags, filters by tag, notes a follow-up and offers archive from row me
       expect(
         await page.getByRole('button', { name: `移除 ${tag}` }).count(),
       ).toBe(0)
-    await page.keyboard.press('Escape')
+    // the box's own room (its padding, beside the chips) focuses the input
+    const field = page.getByTestId('session-tags-field')
+    const box = (await field.boundingBox())!
+    await field.click({ position: { x: box.width / 2, y: box.height - 3 } })
+    await expect
+      .poll(() =>
+        page.evaluate(() => document.activeElement?.getAttribute('aria-label')),
+      )
+      .toBe('添加标签')
+    // an existing tag is picked, not retyped; its colour is the tag's own
+    await page.getByRole('button', { name: '添加「复查」' }).click()
+    await page.getByRole('button', { name: '移除 复查' }).waitFor()
+    await page.getByRole('button', { name: '「复查」的颜色' }).click()
+    await page.getByRole('radio', { name: '紫' }).click()
+    await expect.poll(() => colors.get('复查')).toBe('violet')
+    await page.getByRole('radio', { name: '紫' }).press('ArrowRight')
+    await expect.poll(() => colors.get('复查')).toBe('teal')
+    await page.getByRole('button', { name: '保存' }).click()
+    await expect.poll(() => tags.get('first')).toEqual(['待跟进', '复查'])
+    await expect
+      .poll(() =>
+        first.locator('[data-user-tag="复查"]').getAttribute('data-color'),
+      )
+      .toBe('teal')
     await page.getByTestId('session-tag-filter').click()
     await page
       .getByRole('button', { name: /待跟进/ })

@@ -164,6 +164,17 @@ left, control right.
 - Read-only facts stay `Field` rows; a control never sits in a separate
   button row under the list it belongs to. One Client becomes one
   `SettingRow` with a `Switch`.
+- **A text field's whole box is its hit area.** A field drawn as a box
+  around a bare input (composer, new-session prompt, the tag editor's
+  chips + input) marks the box `data-text-field`; a tap on its padding or
+  empty room focuses the input, caret at the end (`lib/field-box.ts`, traced
+  `field` `action=box-focus`; the press decides, since a swipeable sheet
+  captures the pointer). Controls inside the box (a chip's ×, attach, send)
+  keep their own tap. Never make only the text line clickable.
+- **Pick before typing.** A value that repeats across items (tags) offers
+  the ones already in use, most used first, filtered by what is typed;
+  typing a known one case-insensitively reuses its spelling. Its look
+  (a tag's colour) belongs to the value and is set where it is picked.
 
 ### 7. Data: cache first, then refresh
 

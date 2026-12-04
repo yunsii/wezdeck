@@ -55,6 +55,8 @@ export type SessionsReply = {
   repo_capacity?: Record<string, RepoCapacity>
   /** repo key → row keys in list order (host chat_order.go) */
   chat_order?: Record<string, Array<string>>
+  /** user tag → colour, shared by every session (session-tag-colors.tsx) */
+  tag_colors?: Record<string, string>
 }
 
 export type SessionDeleteRequest = {

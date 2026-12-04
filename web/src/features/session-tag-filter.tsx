@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '#/components/ui/button'
 import { Sheet } from '#/components/ui/sheet'
 import type { SessionCard } from './session-card'
+import { UserTag, useTagColors } from './session-tag-colors'
 
 const key = 'wezdeck.session-tag-filter'
 
@@ -39,6 +40,7 @@ export function SessionTagFilter({
   onSelect: (tag: string) => void
 }) {
   const { t } = useLingui()
+  const colors = useTagColors()
   const [open, setOpen] = useState(false)
   const counts = new Map<string, number>()
   for (const row of rows) {
@@ -90,7 +92,9 @@ export function SessionTagFilter({
               onClick={() => choose(tag)}
               className="flex min-h-11 items-center gap-2 rounded-md px-3 text-left text-body text-brand-text hover:bg-brand-soft"
             >
-              <span className="min-w-0 flex-1 truncate">{tag}</span>
+              <span className="flex min-w-0 flex-1">
+                <UserTag tag={tag} color={colors[tag]} className="py-0.5" />
+              </span>
               <span className="text-meta text-brand-label tabular-nums">
                 {count}
               </span>

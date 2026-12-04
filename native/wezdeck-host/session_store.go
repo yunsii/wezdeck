@@ -102,6 +102,9 @@ type sessionStore struct {
 	// pins and annotations imported from the legacy files (left in place
 	// for a rollback)
 	LegacyImported bool `json:"legacy_imported,omitempty"`
+	// user tag → colour (session_annotations.go sessionTagColors); shared
+	// by every session carrying the tag
+	TagColors map[string]string `json:"tag_colors,omitempty"`
 }
 
 func newSessionStore() *sessionStore {

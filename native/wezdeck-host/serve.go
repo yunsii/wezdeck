@@ -197,7 +197,7 @@ func dispatch(req request) response {
 		}
 		res.Result = diskReclaimStatus(device)
 	case "remote.send", "remote.input.metrics.record", "remote.window.manage", "remote.deferred.enqueue", "remote.deferred.policy", "remote.deferred.release", "remote.deferred.cancel", "remote.key", "remote.reply", "remote.attach", "remote.upload",
-		"remote.sent.action", "remote.clear", "remote.session.new", "remote.session.new.trust", "remote.agent.profile.configure", "remote.agent.profile.model", "remote.agent.profile.settings", "remote.repo.agent.set", "remote.session.restart", "remote.session.switch", "remote.session.open", "remote.session.order", "remote.session.tags.update", "remote.session.follow_up.update", "remote.session.delete",
+		"remote.sent.action", "remote.clear", "remote.session.new", "remote.session.new.trust", "remote.agent.profile.configure", "remote.agent.profile.model", "remote.agent.profile.settings", "remote.repo.agent.set", "remote.session.restart", "remote.session.switch", "remote.session.open", "remote.session.order", "remote.session.tags.update", "remote.session.follow_up.update", "remote.session.tag_color.update", "remote.session.delete",
 		"remote.session.handoff", "remote.session.autotitle.update", "remote.habit.refresh", "remote.habit.schedule.update", "remote.schedule.control", "remote.ticket.draft", "remote.ticket.new", "remote.ticket.close", "remote.ticket.manager.start", "remote.ticket.manager.park", "remote.ticket.manager.send", "remote.worktree.describe", "remote.worktree.recycle", "remote.worktree.remove", "remote.host.warp.set", "remote.disk.reclaim.start":
 		// a browser on this computer through the local Runtime (remote_write.go)
 		payload := req.Payload

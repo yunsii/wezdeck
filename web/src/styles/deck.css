@@ -402,6 +402,42 @@ html[data-theme] .list-row[data-selected]:active {
 .session-tag[data-tone='agy'] {
   --tone: var(--agent-agy);
 }
+/* user tags (session-tag-colors.tsx): one colour per tag, the same pill;
+   no colour = the neutral tone (.session-tag's own). The colour picker's
+   swatches share the tones. Same specificity as the colours below, which
+   come later and win */
+.tag-swatch {
+  --tone: var(--brand-label);
+}
+[data-color='blue'] {
+  --tone: var(--brand-running);
+}
+[data-color='green'] {
+  --tone: var(--brand-done);
+}
+[data-color='amber'] {
+  --tone: var(--brand-waiting);
+}
+[data-color='red'] {
+  --tone: var(--brand-error);
+}
+[data-color='violet'] {
+  --tone: #8b5cf6;
+}
+[data-color='teal'] {
+  --tone: #14b8a6;
+}
+[data-color='pink'] {
+  --tone: #ec4899;
+}
+.tag-swatch {
+  background: color-mix(in srgb, var(--tone) 22%, transparent);
+  color: color-mix(in srgb, var(--tone) 78%, var(--brand-text));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tone) 55%, transparent);
+}
+.tag-swatch[aria-checked='true'] {
+  box-shadow: inset 0 0 0 2px var(--tone);
+}
 
 /* SectionHeading (components/ui/section-heading.tsx): the heading's fill,
    carried past its box so a fast fling never shows rows around a sticky

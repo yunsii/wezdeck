@@ -382,6 +382,11 @@ export const capabilityGroups: Array<CapabilityGroup> = [
       c('session.order', '调整仓库内会话顺序', 'Order rows per repo'),
       c('session.tags.update', '管理会话标签', 'Manage session tags'),
       c(
+        'session.tag_color.update',
+        '设置标签颜色（所有会话共用）',
+        'Set a tag colour (shared by every session)',
+      ),
+      c(
         'session.follow_up.update',
         '记录会话跟进备注',
         'Record session follow-up notes',

@@ -2,6 +2,7 @@ package main
 
 import (
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -72,5 +73,36 @@ func TestSessionAnnotationUpdatesPreserveOtherField(t *testing.T) {
 	})
 	if err != nil || len(value.Tags) != 0 || value.FollowUp != "等接口确认" {
 		t.Fatalf("tag clear: value=%+v err=%v", value, err)
+	}
+}
+
+// A tag colour is one per tag for every session; "" resets it, an unknown
+// colour or a bad tag is refused.
+func TestSessionTagColorSetAndReset(t *testing.T) {
+	useTempSessionStore(t)
+	set := func(tag, color string) (map[string]string, error) {
+		reply, err := writeSessionTagColor([]byte(`{"tag":` + strconv.Quote(tag) + `,"color":` + strconv.Quote(color) + `}`))
+		if err != nil {
+			return nil, err
+		}
+		return reply.(map[string]any)["tag_colors"].(map[string]string), nil
+	}
+	if colors, err := set(" 待跟进 ", "amber"); err != nil || colors["待跟进"] != "amber" {
+		t.Fatalf("set: %v %v", colors, err)
+	}
+	if got := tagColorsOf(currentSessionStore()); got["待跟进"] != "amber" {
+		t.Fatalf("persist: %v", got)
+	}
+	if colors, err := set("待跟进", ""); err != nil || len(colors) != 0 {
+		t.Fatalf("reset: %v %v", colors, err)
+	}
+	if _, err := set("x", "orange"); err == nil {
+		t.Fatal("unknown colour accepted")
+	}
+	if _, err := set("", "blue"); err == nil {
+		t.Fatal("empty tag accepted")
+	}
+	if _, err := writeSessionTagColor([]byte(`{"tag":"x"}`)); err == nil {
+		t.Fatal("missing colour accepted")
 	}
 }

@@ -3,6 +3,7 @@ import { createIsomorphicFn } from '@tanstack/react-start'
 import { getRequestHeader } from '@tanstack/react-start/server'
 
 import { installBackLayers } from './lib/back-layer'
+import { installFieldBoxFocus } from './lib/field-box'
 import { keepTabsFirst } from './lib/go-to-tab'
 import { installHostDiag } from './lib/host-diag'
 import { installPageToasts } from './lib/page-toasts'
@@ -39,6 +40,7 @@ export function getRouter() {
   installBackLayers(router)
   installHostDiag(router)
   installPageToasts(router)
+  installFieldBoxFocus()
 
   return router
 }

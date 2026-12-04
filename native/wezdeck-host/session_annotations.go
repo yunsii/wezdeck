@@ -138,3 +138,59 @@ func updateSessionAnnotation(id string, update func(*sessionAnnotation)) (sessio
 	})
 	return value, err
 }
+
+// sessionTagColors are the colours a user tag may take (the web's
+// .user-tag[data-color]); no entry = the neutral default.
+var sessionTagColors = map[string]bool{
+	"blue": true, "green": true, "amber": true, "red": true,
+	"violet": true, "teal": true, "pink": true,
+}
+
+func tagColorsOf(s *sessionStore) map[string]string {
+	if s == nil || s.TagColors == nil {
+		return map[string]string{}
+	}
+	return s.TagColors
+}
+
+// writeSessionTagColor sets one tag's colour for every session ("" resets
+// it to neutral). Logged as session_tag_color with the colour, never the
+// tag text.
+func writeSessionTagColor(args json.RawMessage) (any, error) {
+	var input struct {
+		Tag   string  `json:"tag"`
+		Color *string `json:"color"`
+	}
+	if json.Unmarshal(args, &input) != nil || input.Color == nil {
+		return nil, errors.New("session.tag_color.update: bad arguments")
+	}
+	tags, err := normalizeSessionTags([]string{input.Tag})
+	if err != nil || len(tags) != 1 {
+		return nil, errors.New("session.tag_color.update: invalid tag")
+	}
+	color := *input.Color
+	if color != "" && !sessionTagColors[color] {
+		return nil, errors.New("session.tag_color.update: unknown colour")
+	}
+	var colors map[string]string
+	_, err = updateSessionStore(func(s *sessionStore, _ int64) bool {
+		if s.TagColors == nil {
+			s.TagColors = map[string]string{}
+		}
+		if color == "" {
+			delete(s.TagColors, tags[0])
+		} else {
+			s.TagColors[tags[0]] = color
+		}
+		colors = map[string]string{}
+		for tag, value := range s.TagColors {
+			colors[tag] = value
+		}
+		return true
+	})
+	if err != nil {
+		return nil, err
+	}
+	hostlog.Logf("session_tag_color", "outcome=updated color=%q colored=%d", color, len(colors))
+	return map[string]any{"ok": true, "tag_colors": colors}, nil
+}
