@@ -50,7 +50,9 @@ export function useRecentRowMark(
     })
     return () => cancelAnimationFrame(raf)
   }, [id])
-  useEffect(() => () => setRecentSession(''), [])
+  // a layout cleanup too: a passive one runs after the next list's layout
+  // effect (a remount on a view switch or a return) and wiped its mark
+  useLayoutEffect(() => () => setRecentSession(''), [])
 }
 
 /** A phone tap on a row: the mark moves to it at once, so the page sliding
