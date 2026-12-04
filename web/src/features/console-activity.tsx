@@ -259,7 +259,7 @@ export function ConsoleActivityPage() {
               {bucket.day ? (
                 <SectionHeading
                   as="h2"
-                  className="top-13 border-b border-brand-edge/80 bg-brand-deck px-3 py-1 text-meta font-semibold text-brand-label md:top-14 md:px-4"
+                  className="border-b border-brand-edge/80 bg-brand-deck px-3 py-1 text-meta font-semibold text-brand-label md:px-4"
                 >
                   {bucket.day}
                 </SectionHeading>

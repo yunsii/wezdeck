@@ -4,6 +4,7 @@
 // covers: web/src/features/ticket-info.tsx web/src/features/ticket-runs.tsx
 // covers: web/src/features/ticket-thread-view.tsx
 // covers: web/src/features/ticket-reply.tsx
+// covers: web/src/components/deck/section-strip.tsx web/src/components/ui/sheet.tsx
 import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -124,6 +125,34 @@ describe.runIf(stack)('Tickets split on a wide screen', () => {
             .slice(0, 3),
         )
         expect(past, `${width}px, ${filter}`).toEqual([])
+      }
+      if (width === 360) {
+        // 2026-12-04: a sheet pins its section in the SectionStrip under its
+        // header; the heading in the flow, as high (z-10) and later in the
+        // page, covered it — the strip must be on top where it hangs
+        await page.setViewportSize({ width, height: 300 })
+        await page.locator('a[data-ticket]').first().click()
+        await page.getByTestId('ticket-info-button').click()
+        const sheet = page.getByTestId('ticket-info')
+        await sheet.waitFor({ timeout: 10_000 })
+        // scroll the first heading 20 px under the header (again on each
+        // poll: the sheet may still be sliding in)
+        const hits = () =>
+          sheet.evaluate((root) => {
+            const scroller = [...root.querySelectorAll<HTMLElement>('*')].find(
+              (el) => /auto|scroll/.test(getComputedStyle(el).overflowY),
+            )!
+            const heading = scroller.querySelector('[data-section-title]')!
+            const top = scroller.getBoundingClientRect().top
+            scroller.scrollTop += heading.getBoundingClientRect().top - top + 20
+            return [2, 10, 24].map(
+              (dy) =>
+                !!document
+                  .elementFromPoint(30, top + dy)
+                  ?.closest('[data-testid=section-strip]'),
+            )
+          })
+        await expect.poll(hits, { timeout: 5_000 }).toEqual([true, true, true])
       }
       await context.close()
     }

@@ -900,7 +900,7 @@ msgstr "剩余"
 msgid "Available on this computer only"
 msgstr "仅可在本机打开终端"
 
-#: src/components/ui/sheet.tsx:135
+#: src/components/ui/sheet.tsx:139
 #: src/features/console-collab.tsx:320
 #: src/features/console-host.tsx:94
 #: src/features/console-me.tsx:415
@@ -1258,7 +1258,7 @@ msgstr "CLI 默认模型"
 msgid "CLI selects automatically"
 msgstr "由 CLI 自动选择"
 
-#: src/components/ui/sheet.tsx:160
+#: src/components/ui/sheet.tsx:164
 #: src/features/image-viewer.tsx:151
 #: src/features/ticket-pipeline.tsx:93
 msgid "Close"

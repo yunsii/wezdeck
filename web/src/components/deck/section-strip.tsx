@@ -1,17 +1,23 @@
-// The section a page is in, pinned under its sticky bar (docs/web-pwa.md
-// "Sticky context"; Telegram's floating date). The page's SectionHeadings
-// stay in the flow; once one has scrolled under the bar this strip, hung
-// from the bar's bottom edge, shows its title in the heading's own place and
-// look, and the next one crossing the edge slides its title in. It is part of
-// the bar's sticky layer, so a fast fling cannot open a seam between them —
-// two sticky layers (bar, heading) drifted apart for a frame and showed the
-// rows between, and between two headings nothing was pinned at all
-// (2026-12-04).
+// The section a scroller is in, pinned under the bar above it (docs/web-pwa.md
+// "Sticky context"; Telegram's floating date) — the one way section headings
+// stick. The scroller's SectionHeadings stay in the flow; once one has
+// scrolled under the bar this strip, hung from the bar's bottom edge, shows
+// its title in the heading's own place and look, and the next one crossing
+// the edge rolls its title in. It moves with the bar (part of its sticky
+// layer, or the bar does not scroll at all), so a fast fling cannot open a
+// seam between them — a heading stuck on its own drifted from the bar for a
+// frame and showed the rows between, and between two headings nothing was
+// pinned at all (2026-12-04).
+//
+// Hosts: PageBar (主机 / 我的 subpages), StickyBar (phone list pages), Sheet
+// (its header over its body). A scroller without one keeps the heading's
+// own sticky (section-heading.tsx).
 import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 
 import { scrollerOf } from '#/components/ui/section-heading'
 import { trace } from '#/lib/client-trace'
+import { cn } from '#/lib/utils'
 
 type Look = {
   text: string
@@ -24,11 +30,12 @@ type Look = {
 
 type Shown = Look & { key: number; dir: 'down' | 'up' }
 
-/** the headings of `scroller` itself, not of a nested scroller */
+/** the SectionHeadings of `scroller` itself, not of a nested scroller (会话's
+ *  repository headings share the class, not the mark: they stay sticky) */
 function headingsOf(scroller: HTMLElement) {
-  return [...scroller.querySelectorAll<HTMLElement>('.section-heading')].filter(
-    (heading) => scrollerOf(heading) === scroller,
-  )
+  return [
+    ...scroller.querySelectorAll<HTMLElement>('[data-section-title]'),
+  ].filter((heading) => scrollerOf(heading) === scroller)
 }
 
 function lookOf(heading: HTMLElement, left: number): Look {
@@ -46,7 +53,19 @@ function lookOf(heading: HTMLElement, left: number): Look {
   }
 }
 
-export function SectionStrip({ bar }: { bar: RefObject<HTMLElement | null> }) {
+export function SectionStrip({
+  bar,
+  scroller: body,
+  className,
+}: {
+  /** the element whose bottom edge the strip hangs from; positioned */
+  bar: RefObject<HTMLElement | null>
+  /** the scroller below the bar, when the bar is outside it (a sheet's
+   *  header); by default the bar's own scroller (a sticky bar) */
+  scroller?: RefObject<HTMLElement | null>
+  /** where it hangs: `top-full` by default */
+  className?: string
+}) {
   const [shown, setShown] = useState<Shown | null>(null)
   const [leaving, setLeaving] = useState<Shown | null>(null)
   const current = useRef<HTMLElement | null>(null)
@@ -54,7 +73,7 @@ export function SectionStrip({ bar }: { bar: RefObject<HTMLElement | null> }) {
 
   useEffect(() => {
     const header = bar.current
-    const scroller = header && scrollerOf(header)
+    const scroller = body?.current ?? (header && scrollerOf(header))
     if (!header || !scroller) return
     let frame = 0
     let key = 0
@@ -110,13 +129,13 @@ export function SectionStrip({ bar }: { bar: RefObject<HTMLElement | null> }) {
       current.current = null
       showing.current = null
     }
-  }, [bar])
+  }, [bar, body])
 
   if (!shown) return null
   const jump = () => {
     const heading = current.current
     const header = bar.current
-    const scroller = header && scrollerOf(header)
+    const scroller = body?.current ?? (header && scrollerOf(header))
     const section = heading?.parentElement
     if (!section || !header || !scroller) return
     scroller.scrollBy({
@@ -132,8 +151,10 @@ export function SectionStrip({ bar }: { bar: RefObject<HTMLElement | null> }) {
       data-testid="section-strip"
       onClick={jump}
       style={{ height: shown.height, background: shown.fill }}
-      // below the bar's hairline (the bar is border-box)
-      className="absolute inset-x-0 top-[calc(100%+1px)] block cursor-pointer overflow-hidden text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-inset"
+      className={cn(
+        'absolute inset-x-0 top-full z-10 block cursor-pointer overflow-hidden text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-inset',
+        className,
+      )}
     >
       {leaving ? (
         <span

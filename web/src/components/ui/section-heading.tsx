@@ -42,9 +42,11 @@ function jumpToSection(button: HTMLElement) {
  * (chat-sticky.tsx). A tap brings its section to the top. Interaction
  * convention: docs/web-pwa.md "Sticky context".
  *
- * It sticks under the page's own sticky bar: a page with one sets
- * `--sticky-top` (the bar's height less 1 px, so the heading's edge slides
- * under the bar's hairline and no sub-pixel seam opens between them).
+ * Where its scroller has a bar above it that hosts a SectionStrip (PageBar,
+ * StickyBar, Sheet — components/deck/section-strip.tsx) the heading stays
+ * in the flow and the strip pins its title; only a scroller without one (a
+ * wide column's own scroller) keeps this sticky, at `--sticky-top` (0 by
+ * default). `data-section-title` is the strip's mark.
  *
  * Lay it out on the ground it sits on, full width of its scroller, with the
  * cards below it — not inside a card with gutters beside it: nothing then
@@ -65,6 +67,7 @@ export function SectionHeading({
 }) {
   return (
     <Tag
+      data-section-title
       className={cn(
         'section-heading sticky top-[var(--sticky-top,0px)] z-10 text-caption font-semibold text-brand-muted',
         className,

@@ -168,7 +168,8 @@ export function PageBar({
       </div>
       <RefreshLine on={refreshing} />
       {/* the section the page is in, hung under the bar (section-strip.tsx) */}
-      <SectionStrip bar={ref} />
+      {/* below the bar's hairline (the bar is border-box) */}
+      <SectionStrip bar={ref} className="top-[calc(100%+1px)]" />
     </header>
   )
 }

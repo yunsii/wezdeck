@@ -1,11 +1,12 @@
 import { Drawer } from '@base-ui/react/drawer'
 import { useLingui } from '@lingui/react/macro'
 import { ArrowLeft, X } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { Button } from './button'
 import { useBackLayer } from '#/lib/back-layer'
 import { cn } from '#/lib/utils'
+import { SectionStrip } from '#/components/deck/section-strip'
 
 /**
  * The phone's bottom sheet (Base UI Drawer: swipe down to dismiss, plus the
@@ -46,6 +47,8 @@ export function Sheet({
   children: React.ReactNode
 }) {
   const { t } = useLingui()
+  const head = useRef<HTMLDivElement>(null)
+  const body = useRef<HTMLDivElement>(null)
   // the system back closes it (or steps back through onBack) instead of
   // leaving the page under it (lib/back-layer.ts)
   useBackLayer(open, () => onOpenChange(false), onBack)
@@ -107,8 +110,9 @@ export function Sheet({
             )}
           >
             <div
+              ref={head}
               className={cn(
-                'shrink-0',
+                'relative z-20 shrink-0',
                 fullscreen
                   ? 'flex min-h-16 flex-col justify-center border-b border-brand-edge bg-brand-surface px-3 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2 md:px-5'
                   : 'px-4 pt-2 pb-2 md:pt-4',
@@ -165,8 +169,11 @@ export function Sheet({
                   ) : null}
                 </div>
               </div>
+              {/* the section the body is in (section-strip.tsx) */}
+              <SectionStrip bar={head} scroller={body} />
             </div>
             <div
+              ref={body}
               className={cn(
                 'min-h-0 flex-1 overflow-y-auto overscroll-contain',
                 fullscreen

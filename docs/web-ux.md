@@ -53,8 +53,10 @@ page gutter (`--page-x: 0.75rem`), the gap under the title bar, the gap
 between cards and the card's own padding (`p-3`) — 2026-12-04, after the
 gutter was 16, the gap under the bar 12 and 交互调试's card 8 by 12. A
 section heading over a group lies on the paper, the full width of the
-scroller, its rows a card below it ([`web-pwa.md`](web-pwa.md) "Sticky
-context").
+scroller, its rows a card below it, and it pins through the bar above its
+scroller: `SectionHeading` + `SectionStrip` (hosted by `PageBar`,
+`StickyBar` and `Sheet`; [`web-pwa.md`](web-pwa.md) "Sticky context") — a
+new page of titled groups uses these two, never a hand-made sticky.
 
 ### 2. List column header — title bar + tool bar
 

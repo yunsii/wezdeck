@@ -421,6 +421,9 @@ html[data-theme] .list-row[data-selected]:active {
 .section-heading[data-strip] {
   position: relative;
   top: auto;
+  /* below the strip's bar: a sheet header is only z-10, and a heading
+     there at the same level, later in the page, covered the strip */
+  z-index: auto;
 }
 .section-heading[data-strip] > .section-cover {
   display: none;
