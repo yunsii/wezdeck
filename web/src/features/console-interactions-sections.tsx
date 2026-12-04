@@ -2,11 +2,11 @@
 // where the page learns it from, what a tap sends, a live demo and tags. The
 // list orders each group by tag priority (TAGS) so one agent's entries sit
 // together instead of scattered by when they were added.
-import type { AskStep } from './claude-ask-keys'
+import type { AskStep } from './ask-keys'
 import { SlashCommandRow } from './chat-command'
 import { ToolBody } from './chat-diff'
 import { ChatThread } from './chat-thread'
-import { AskCard } from './session-ask-claude'
+import { AskCard } from './session-ask'
 import { SessionPermissionKeys, SessionPlanReview } from './session-elicitation'
 import { PermissionCard } from './session-permission'
 import {
@@ -118,8 +118,8 @@ function promptSections(
         en: 'An AskUserQuestion call without a result in the transcript (agent_claude_ask.go)',
       },
       keys: {
-        zh: '卡片是本地表单，提交时一次发出整串（buildClaudeAskSteps）：点选项发序号；自己写：输入行序号（选项数 + 1）、粘贴、Enter',
-        en: 'A local form; Submit sends one key plan (buildClaudeAskSteps): a tap sends its digit; your own answer: the digit of the input row (options + 1), paste, Enter',
+        zh: '卡片是本地表单，提交时一次发出整串（buildAskSteps）：点选项发序号；自己写：输入行序号（选项数 + 1）、粘贴、Enter',
+        en: 'A local form; Submit sends one key plan (buildAskSteps): a tap sends its digit; your own answer: the digit of the input row (options + 1), paste, Enter',
       },
       demo: (
         <AskCard
@@ -187,8 +187,8 @@ function promptSections(
         en: 'An unanswered ask_user_question in updates.jsonl (agent_grok.go)',
       },
       keys: {
-        zh: '逐题作答。单选序号直接确认当前题，多选序号切换选项，Enter 确认当前题。',
-        en: 'Answer one question at a time. Digits confirm single-choice answers. For multiple choice, digits toggle options and Enter confirms the question.',
+        zh: '本地表单，提交时一次发出整串（buildAskSteps）：单选发序号；多选序号切换，非末题 → 下一题，末题 Enter 提交；自己写：z、粘贴，单选 Enter，多选非末题先 Esc 保留文字再 →',
+        en: 'A local form; Submit sends one key plan (buildAskSteps): single choice sends its digit; multiple choice toggles digits, then Right (Enter on the last question); your own answer: z, paste, then Enter (multi-select before the last: Escape keeps the text, then Right)',
       },
       demo: (
         <AskCard

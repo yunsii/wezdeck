@@ -1,9 +1,9 @@
 // 交互调试 entries for Claude's AskUserQuestion beyond the basic ones in
 // console-interactions-sections.tsx (kept apart for the file's line budget).
-import type { AskStep } from './claude-ask-keys'
+import type { AskStep } from './ask-keys'
 import type { Section } from './console-interactions-sections'
 import { ASK_MULTI } from './console-interactions-samples'
-import { AskCard } from './session-ask-claude'
+import { AskCard } from './session-ask'
 
 export function claudeAskSections(
   keyFor: (name: string) => (key: string | Array<AskStep>) => Promise<void>,

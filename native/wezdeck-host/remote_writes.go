@@ -354,7 +354,7 @@ func keyToSessionWithOp(args json.RawMessage, clientOp string) (any, error) {
 		ID        string `json:"id"`
 		Key       string `json:"key"`
 		Interrupt bool   `json:"interrupt"`
-		// a whole Claude AskUserQuestion answer (agent_claude_ask_answer.go):
+		// a whole answer to the agent's question tool (agent_ask_answer.go):
 		// replaces Key
 		Steps []askStep `json:"steps"`
 		// the first typed-answer write (2026-12-04, one release): a page
@@ -367,16 +367,19 @@ func keyToSessionWithOp(args json.RawMessage, clientOp string) (any, error) {
 	if a.Text != "" {
 		return nil, errors.New("this page is out of date; reload it to answer")
 	}
-	steps, err := checkAskSteps(a.Steps)
-	if err != nil {
-		return nil, err
-	}
-	if steps == nil && !allowedKeys[a.Key] {
+	if len(a.Steps) == 0 && !allowedKeys[a.Key] {
 		return nil, errors.New("key not allowed")
 	}
 	e, err := guardSession(a.ID)
 	if err != nil {
 		return nil, err
+	}
+	var steps []askStep
+	if len(a.Steps) > 0 {
+		// each agent's dialog has its own keys (Grok's z, Agy's rows 6–9)
+		if steps, err = checkAskSteps(sessionAgentFamily(e), a.Steps); err != nil {
+			return nil, err
+		}
 	}
 	if err := refuseStartupBlocked(e, a.ID, "key"); err != nil {
 		return nil, err

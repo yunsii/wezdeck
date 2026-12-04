@@ -4,7 +4,7 @@
 // tap sends; here the keys only go to the log at the top, nothing reaches a
 // pane. Debug copy is bilingual inline (like the architecture page), not in
 // the message catalogs.
-import type { AskStep } from './claude-ask-keys'
+import type { AskStep } from './ask-keys'
 import { ChevronRight } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 

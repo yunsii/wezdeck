@@ -1,17 +1,19 @@
-// Claude's AskUserQuestion card as a local form: taps and typed text change
-// only this state; Submit compiles the whole answer (buildClaudeAskSteps)
-// and sends it in one write. Nothing reaches the pane per tap, so the card
+// The agent's question card as a local form (Claude, Grok, Agy): taps and
+// typed text change only this state; Submit compiles the whole answer
+// (buildAskSteps, per agent) and sends it in one write. Nothing reaches the pane per tap, so the card
 // never has to guess which question the TUI is on.
 import { useState } from 'react'
 
 import { createSerialQueue } from '#/lib/optimistic-state'
 import { usePromptAction } from './prompt-action-state'
 import {
+  askAgent,
   askAnswered,
-  buildClaudeAskSteps,
+  askTypeKey,
+  buildAskSteps,
   emptySelection,
-} from './claude-ask-keys'
-import type { AskSelection, AskStep } from './claude-ask-keys'
+} from './ask-keys'
+import type { AskSelection, AskStep } from './ask-keys'
 import type { Elicitation, PromptResolveFn } from './session-elicitation'
 
 /** a key (Escape) or a whole answer into the agent pane */
@@ -19,16 +21,18 @@ export type AskSendFn = (
   key: string | Array<AskStep>,
 ) => Promise<unknown> | void
 
-const claudeAskQueue = createSerialQueue()
+const askQueue = createSerialQueue()
 
 type Form = { id: string; step: number; sels: Array<AskSelection> }
 
-export function useClaudeAskForm({
+export function useAskForm({
+  agent: agentName,
   elicitation,
   send,
   hostPromptKey,
   onResolve,
 }: {
+  agent?: string
   elicitation: Elicitation
   send: AskSendFn
   hostPromptKey?: string
@@ -38,7 +42,8 @@ export function useClaudeAskForm({
   const total = questions.length
   const askId = elicitation.tool_call_id ?? ''
   const promptKey = hostPromptKey ?? askId
-  const queueKey = `claude-ask:${promptKey}`
+  const agent = askAgent(agentName)
+  const queueKey = `ask:${promptKey}`
   const fresh = (): Form => ({
     id: askId,
     step: 0,
@@ -50,6 +55,8 @@ export function useClaudeAskForm({
   const step = Math.min(form.step, total > 1 ? total : total - 1)
   const current = step < total ? questions[step] : undefined
   const sel = form.sels[step] ?? emptySelection()
+  /** the own-words row's key on this question ('' = none: Agy's earlier multi lists) */
+  const typeKey = current ? askTypeKey(agent, current, step, total) : ''
   const { pending, run } = usePromptAction(
     `${askId}:${elicitation.review ? 'review' : 'ask'}`,
   )
@@ -65,7 +72,7 @@ export function useClaudeAskForm({
   const submitSteps = async (steps: Array<AskStep>) => {
     const execute = async () =>
       (
-        await claudeAskQueue.enqueue(
+        await askQueue.enqueue(
           queueKey,
           async () => (await send(steps)) !== false,
         )
@@ -78,9 +85,9 @@ export function useClaudeAskForm({
   }
 
   const submit = (sels = form.sels) =>
-    submitSteps(buildClaudeAskSteps(questions, sels))
+    submitSteps(buildAskSteps(agent, questions, sels))
   const submitReview = () =>
-    submitSteps(buildClaudeAskSteps(questions, form.sels, true))
+    submitSteps(buildAskSteps(agent, questions, form.sels, true))
 
   /** single-select tap: pick it and move on; a lone plain question submits */
   const pick = (index: number) => {
@@ -124,7 +131,7 @@ export function useClaudeAskForm({
   }
 
   const cancel = () => {
-    claudeAskQueue.abort(queueKey)
+    askQueue.abort(queueKey)
     setForm(fresh())
     if (onResolve) {
       void onResolve({
@@ -143,6 +150,7 @@ export function useClaudeAskForm({
     step,
     current,
     sel,
+    typeKey,
     sels: form.sels,
     allAnswered,
     answered: current ? askAnswered(current, sel) : allAnswered,

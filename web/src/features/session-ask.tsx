@@ -1,9 +1,10 @@
-// Claude's AskUserQuestion on the phone (host agent_claude_ask.go). The card
-// is a local form (claude-ask-form.ts): taps pick, typed text fills the
-// "Type something" row (or a preview's note), and Submit sends the whole
-// answer as one key plan — inside SessionDetail (onResolve) the card leaves
-// at 0 ms while the plan plays; standalone demos keep usePromptAction's
-// loading → waiting flow.
+// The agent's question on the phone: Claude AskUserQuestion, Grok
+// ask_user_question, Agy ask_question (host agent_*_ask.go). The card is a
+// local form (ask-form.ts): taps pick, typed text fills the agent's
+// own-words row (or a Claude preview's note), and Submit sends the whole
+// answer as one key plan (ask-keys.ts) — inside SessionDetail (onResolve)
+// the card leaves at 0 ms while the plan plays; standalone demos keep
+// usePromptAction's loading → waiting flow.
 import { useLingui } from '@lingui/react/macro'
 import { Fragment } from 'react'
 
@@ -13,17 +14,14 @@ import { Input } from '#/components/ui/input'
 import { cn } from '#/lib/utils'
 import { PromptActionStatus, promptButtonClass } from './prompt-action-state'
 import type { PromptPending } from './prompt-action-state'
-import { askAnswerLabel, typeSomethingDigit } from './claude-ask-keys'
-import { useClaudeAskForm } from './claude-ask-form'
-import type { AskSendFn } from './claude-ask-form'
-import { SessionElicitation } from './session-elicitation'
+import { askAgent, askAnswerLabel, askOptionLimit } from './ask-keys'
+import { useAskForm } from './ask-form'
+import type { AskSendFn } from './ask-form'
 import type {
   ElicitOption,
   Elicitation,
   PromptResolveFn,
 } from './session-elicitation'
-
-const KEY_DIGITS = 4 // AskUserQuestion has ≤ 4 options; 5 = Type something
 
 // box-drawing (U+2500–257F) or block elements (U+2580–259F)
 const DIAGRAM_CHARS = /[─-▟]/
@@ -34,7 +32,8 @@ function isDiagram(text: string) {
 const cardButton =
   'flex min-h-11 items-center justify-center px-3 text-body disabled:opacity-40'
 
-export function ClaudeAsk({
+export function AgentAsk({
+  agent,
   elicitation,
   screen,
   disabled,
@@ -42,6 +41,7 @@ export function ClaudeAsk({
   promptKey: hostPromptKey,
   onResolve,
 }: {
+  agent?: string
   elicitation: Elicitation
   screen?: string
   disabled: boolean
@@ -50,7 +50,8 @@ export function ClaudeAsk({
   onResolve?: PromptResolveFn
 }) {
   const { t } = useLingui()
-  const form = useClaudeAskForm({
+  const form = useAskForm({
+    agent,
     elicitation,
     send: onKey,
     hostPromptKey,
@@ -60,7 +61,10 @@ export function ClaudeAsk({
   const locked = disabled || Boolean(pending)
   const review = Boolean(elicitation.review)
   const number = step + 1
-  const typeDigit = current ? typeSomethingDigit(current) : ''
+  const optionLimit = askOptionLimit(askAgent(agent))
+  // Claude / Agy number the own-words row; Grok's is z
+  const typeDigit = /^\d$/.test(form.typeKey) ? form.typeKey : ''
+  const typedField = Boolean(current?.has_preview) || form.typeKey !== ''
 
   return (
     <div
@@ -96,10 +100,12 @@ export function ClaudeAsk({
           </p>
           {current.multi_select ? (
             <p className="text-meta text-brand-label">
-              {t`Multiple choice: tap to tick options; you can add your own answer too.`}
+              {typedField
+                ? t`Multiple choice: tap to tick options; you can add your own answer too.`
+                : t`Multiple choice: tap to tick options.`}
             </p>
           ) : null}
-          {current.options.slice(0, KEY_DIGITS).map((opt, oi) => (
+          {current.options.slice(0, optionLimit).map((opt, oi) => (
             <AskOption
               key={`${oi}-${opt.label}`}
               option={opt}
@@ -112,23 +118,28 @@ export function ClaudeAsk({
               }
             />
           ))}
-          <AskTypedAnswer
-            // a fresh field per question
-            key={`${step}:${current.question}`}
-            value={form.sel.other}
-            placeholder={
-              current.has_preview
-                ? t`Add a note to your pick…`
-                : t`${typeDigit}. Type your own answer…`
-            }
-            disabled={
-              locked || (Boolean(current.has_preview) && !form.sel.picks.length)
-            }
-            onChange={form.setOther}
-            onEnter={() => {
-              if (form.answered) form.next()
-            }}
-          />
+          {typedField ? (
+            <AskTypedAnswer
+              // a fresh field per question
+              key={`${step}:${current.question}`}
+              value={form.sel.other}
+              placeholder={
+                current.has_preview
+                  ? t`Add a note to your pick…`
+                  : typeDigit
+                    ? t`${typeDigit}. Type your own answer…`
+                    : t`Type your own answer…`
+              }
+              disabled={
+                locked ||
+                (Boolean(current.has_preview) && !form.sel.picks.length)
+              }
+              onChange={form.setOther}
+              onEnter={() => {
+                if (form.answered) form.next()
+              }}
+            />
+          ) : null}
           {current.multi_select || current.has_preview || form.sel.other ? (
             <SubmitButton
               disabled={locked || !form.answered}
@@ -274,7 +285,7 @@ function AskOption({
   )
 }
 
-/** Claude's "Type something" row, or the note on a preview pick */
+/** the agent's own-words row, or the note on a Claude preview pick */
 function AskTypedAnswer({
   value,
   placeholder,
@@ -339,7 +350,7 @@ function SubmitButton({
   )
 }
 
-/** the agent's question card: Claude's local form, Grok / Agy's dialog */
+/** the agent's question card: one local form for every agent */
 export function AskCard({
   agent,
   elicitation,
@@ -353,29 +364,18 @@ export function AskCard({
   elicitation: Elicitation
   screen?: string
   disabled: boolean
-  /** a key, or (Claude) a whole answer's steps */
+  /** Escape, or a whole answer's steps */
   sendKey: AskSendFn
   promptKey?: string
   onResolve?: PromptResolveFn
 }) {
-  if (agent === 'claude')
-    return (
-      <ClaudeAsk
-        elicitation={elicitation}
-        screen={screen}
-        disabled={disabled}
-        onKey={sendKey}
-        promptKey={promptKey}
-        onResolve={onResolve}
-      />
-    )
   return (
-    <SessionElicitation
+    <AgentAsk
       agent={agent}
       elicitation={elicitation}
       screen={screen}
       disabled={disabled}
-      sendKey={(key) => Promise.resolve(sendKey(key))}
+      onKey={sendKey}
       promptKey={promptKey}
       onResolve={onResolve}
     />

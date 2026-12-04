@@ -3,9 +3,9 @@
 // covers: web/src/features/prompt-action-state.tsx
 // covers: web/src/features/session-permission.tsx
 // covers: web/src/features/session-elicitation.tsx
-// covers: web/src/features/session-ask-claude.tsx
-// covers: web/src/features/claude-ask-form.ts
-// covers: web/src/features/claude-ask-keys.ts
+// covers: web/src/features/session-ask.tsx
+// covers: web/src/features/ask-form.ts
+// covers: web/src/features/ask-keys.ts
 // covers: web/src/features/console-me.tsx
 // covers: web/src/components/ui/disclosure.tsx
 // covers: web/src/features/chat-tools.tsx
@@ -14,6 +14,7 @@
 import { chromium, devices } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { hydrated } from './hydrated'
 
 // 交互调试 (我的 › 交互调试, /console/me/interactions): every
 // special interaction rendered from sample data; taps only go to the key
@@ -176,15 +177,24 @@ describe('Interaction debugging page', () => {
         page.getByTestId('interaction-detail').getAttribute('data-interaction'),
       )
       .toBe('agy-ask')
+    // a local form: taps send nothing; Submit sends the whole answer
     const agyAsk = page.getByTestId('interaction-detail')
     await agyAsk.getByRole('button', { name: /1\.\s*权限审批卡片/ }).click()
     await expect
       .poll(() => agyAsk.textContent())
       .toContain('需要顺带同步哪些验证？')
-    const agyAskLog =
-      (await page.getByTestId('interaction-log').textContent()) ?? ''
-    expect(agyAskLog).toContain('agy-ask → 1')
-    expect(agyAskLog).not.toContain('agy-ask → Enter')
+    expect(
+      (await page.getByTestId('interaction-log').textContent()) ?? '',
+    ).not.toContain('agy-ask →')
+    // the last multi-select question takes your own words (Write-in = 4)
+    await agyAsk.getByRole('button', { name: /2\.\s*Web 单元测试/ }).click()
+    await agyAsk.getByTestId('ask-typed').locator('input').fill('顺手')
+    await agyAsk.getByTestId('ask-submit').click()
+    await agyAsk.getByTestId('ask-summary').waitFor()
+    await agyAsk.getByTestId('ask-submit').click()
+    await expect
+      .poll(() => page.getByTestId('interaction-log').textContent())
+      .toContain('agy-ask → 1 · 2 · 4 · 「顺手」 · Enter')
     await page.goto(`${base}/zh/console/me/interactions#grok-plan`)
     await expect
       .poll(() =>
@@ -448,7 +458,7 @@ describe('Interaction debugging page', () => {
     await context.close()
   })
 
-  it('Grok Ask: sixth option, immediate loading, then multi-select and Enter', async () => {
+  it('Grok Ask: a local form, one key plan on Submit', async () => {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
       locale: 'zh-CN',
@@ -456,53 +466,38 @@ describe('Interaction debugging page', () => {
     const page = await context.newPage()
     await page.goto(`${base}/zh/console/me/interactions#grok-ask`)
     const detail = page.getByTestId('interaction-detail')
-    const card = detail.getByTestId('session-elicitation')
+    const card = detail.getByTestId('session-ask')
     await card.waitFor({ timeout: 20_000 })
+    await hydrated(page)
     const log = page.getByTestId('interaction-log')
 
+    // the sixth option is reachable (Grok rows go to 9); a tap moves on
     await card.getByRole('button', { name: /6\. 第六项/ }).click()
-    await card.getByTestId('grok-ask-loading').waitFor()
-    await expect.poll(() => log.textContent()).toContain('grok-ask → 6')
     await card.getByText('报告包含哪些部分？').waitFor()
-    await expect
-      .poll(() => card.getByText('周报采用哪种数据源？').count())
-      .toBe(0)
+    expect(await log.textContent()).not.toContain('grok-ask →')
 
-    const risks = card.getByRole('button', { name: /2\. 风险与阻塞/ })
-    await risks.click()
-    await expect.poll(() => risks.getAttribute('aria-pressed')).toBe('true')
+    for (const name of [/2\. 风险与阻塞/, /3\. 下周计划/]) {
+      const option = card.getByRole('button', { name })
+      await option.click()
+      await expect.poll(() => option.getAttribute('aria-pressed')).toBe('true')
+    }
+    // Grok's own-words row is z, not a digit
+    expect(
+      await card
+        .getByTestId('ask-typed')
+        .locator('input')
+        .getAttribute('placeholder'),
+    ).not.toMatch(/^\d/)
+    await card.getByTestId('ask-submit').click()
+    await card.getByTestId('ask-summary').waitFor()
+    await card.getByTestId('ask-submit').click()
     await expect
-      .poll(() => card.getByTestId('grok-ask-loading').count())
-      .toBe(0)
-    await expect.poll(() => log.textContent()).toContain('grok-ask → 2')
-    expect(await log.textContent()).not.toContain('grok-ask → Enter')
-
-    await card.getByRole('button', { name: /3\. 下周计划/ }).click()
-    await expect
-      .poll(() =>
-        card
-          .getByRole('button', { name: /3\. 下周计划/ })
-          .getAttribute('aria-pressed'),
-      )
-      .toBe('true')
-    const submitBtn = card.getByTestId('grok-ask-submit')
-    const cardBefore = await card.boundingBox()
-    const submitBefore = await submitBtn.boundingBox()
-    await submitBtn.click()
-    await expect
-      .poll(() => card.getByTestId('grok-ask-loading').textContent())
+      .poll(() => card.getByTestId('prompt-action-loading').textContent())
       .toContain('答案已发送，等待 Agent 继续')
-    const cardAfter = await card.boundingBox()
-    const submitAfter = await submitBtn.boundingBox()
-    expect(
-      Math.abs((cardAfter?.height ?? 0) - (cardBefore?.height ?? 0)),
-    ).toBeLessThanOrEqual(1)
-    expect(
-      Math.abs((submitAfter?.width ?? 0) - (submitBefore?.width ?? 0)),
-    ).toBeLessThanOrEqual(1)
-    await page.waitForTimeout(250)
-    await card.getByTestId('grok-ask-loading').waitFor()
-    await expect.poll(() => log.textContent()).toContain('grok-ask → Enter')
+    // no review page on Grok: the last question's Enter submits all
+    await expect
+      .poll(() => log.textContent())
+      .toContain('grok-ask → 6 · 2 · 3 · Enter')
     await context.close()
   })
 

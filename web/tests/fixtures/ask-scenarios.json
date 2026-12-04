@@ -1,0 +1,1152 @@
+{
+  "_doc": "Agent question answers (Claude AskUserQuestion, Grok ask_user_question, Agy ask_question). input = the questions in AskUserQuestion's shape (the replay renders each agent's own), selections = the card's form, steps = what buildAskSteps must send for that agent, expect = substrings of the answer the agent records after the steps play. Unit-tested by tests/ask-keys.unit.test.ts; replayed on the live CLIs by scripts/dev/ask-replay.py (run it after an agent CLI upgrade).",
+  "scenarios": [
+    {
+      "agent": "claude",
+      "name": "single-pick",
+      "input": {
+        "questions": [
+          {
+            "header": "Size",
+            "question": "Pick a size",
+            "multiSelect": false,
+            "options": [
+              {
+                "label": "S",
+                "description": "small"
+              },
+              {
+                "label": "M",
+                "description": "medium"
+              }
+            ]
+          }
+        ]
+      },
+      "selections": [
+        {
+          "picks": [1],
+          "other": ""
+        }
+      ],
+      "steps": [
+        {
+          "key": "2"
+        }
+      ],
+      "expect": ["\"Pick a size\"=\"M\""]
+    },
+    {
+      "agent": "claude",
+      "name": "single-typed",
+      "input": {
+        "questions": [
+          {
+            "header": "Size",
+            "question": "Pick a size",
+            "multiSelect": false,
+            "options": [
+              {
+                "label": "S",
+                "description": "small"
+              },
+              {
+                "label": "M",
+                "description": "medium"
+              }
+            ]
+          }
+        ]
+      },
+      "selections": [
+        {
+          "picks": [],
+          "other": "XL 加大"
+        }
+      ],
+      "steps": [
+        {
+          "key": "3"
+        },
+        {
+          "text": "XL 加大"
+        },
+        {
+          "key": "Enter"
+        }
+      ],
+      "expect": ["\"Pick a size\"=\"XL 加大\""]
+    },
+    {
+      "agent": "claude",
+      "name": "lone-multi-typed",
+      "input": {
+        "questions": [
+          {
+            "header": "Color",
+            "question": "Pick colors",
+            "multiSelect": true,
+            "options": [
+              {
+                "label": "Red",
+                "description": "red"
+              },
+              {
+                "label": "Blue",
+                "description": "blue"
+              }
+            ]
+          }
+        ]
+      },
+      "selections": [
+        {
+          "picks": [1],
+          "other": "green"
+        }
+      ],
+      "steps": [
+        {
+          "key": "2"
+        },
+        {
+          "key": "3"
+        },
+        {
+          "text": "green"
+        },
+        {
+          "key": "Tab"
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "key": "Enter"
+        }
+      ],
+      "expect": ["\"Pick colors\"=\"Blue, green\""]
+    },
+    {
+      "agent": "claude",
+      "name": "lone-multi-picks",
+      "input": {
+        "questions": [
+          {
+            "header": "Color",
+            "question": "Pick colors",
+            "multiSelect": true,
+            "options": [
+              {
+                "label": "Red",
+                "description": "red"
+              },
+              {
+                "label": "Blue",
+                "description": "blue"
+              }
+            ]
+          }
+        ]
+      },
+      "selections": [
+        {
+          "picks": [0, 1],
+          "other": ""
+        }
+      ],
+      "steps": [
+        {
+          "key": "1"
+        },
+        {
+          "key": "2"
+        },
+        {
+          "key": "Tab"
+        },
+        {
+          "key": "Enter"
+        }
+      ],
+      "expect": ["\"Pick colors\"=\"Red, Blue\""]
+    },
+    {
+      "agent": "claude",
+      "name": "preview-first-pick",
+      "input": {
+        "questions": [
+          {
+            "header": "Layout",
+            "question": "Pick a layout",
+            "multiSelect": false,
+            "options": [
+              {
+                "label": "A",
+                "description": "one column",
+                "preview": "+-------+\n|   A   |\n+-------+"
+              },
+              {
+                "label": "B",
+                "description": "two columns",
+                "preview": "+---+---+\n| B | B |\n+---+---+"
+              }
+            ]
+          }
+        ]
+      },
+      "selections": [
+        {
+          "picks": [0],
+          "other": ""
+        }
+      ],
+      "steps": [
+        {
+          "key": "1"
+        },
+        {
+          "key": "Enter"
+        }
+      ],
+      "expect": ["\"Pick a layout\"=\"A\""]
+    },
+    {
+      "agent": "claude",
+      "name": "preview-first-with-note",
+      "input": {
+        "questions": [
+          {
+            "header": "Layout",
+            "question": "Pick a layout",
+            "multiSelect": false,
+            "options": [
+              {
+                "label": "A",
+                "description": "one column",
+                "preview": "+-------+\n|   A   |\n+-------+"
+              },
+              {
+                "label": "B",
+                "description": "two columns",
+                "preview": "+---+---+\n| B | B |\n+---+---+"
+              }
+            ]
+          }
+        ]
+      },
+      "selections": [
+        {
+          "picks": [0],
+          "other": "narrower"
+        }
+      ],
+      "steps": [
+        {
+          "key": "2"
+        },
+        {
+          "key": "1"
+        },
+        {
+          "key": "n"
+        },
+        {
+          "text": "narrower"
+        },
+        {
+          "key": "Enter"
+        }
+      ],
+      "expect": ["\"Pick a layout\"=\"A\"", "notes: narrower"]
+    },
+    {
+      "agent": "claude",
+      "name": "three-mixed",
+      "input": {
+        "questions": [
+          {
+            "header": "Color",
+            "question": "Pick colors",
+            "multiSelect": true,
+            "options": [
+              {
+                "label": "Red",
+                "description": "red"
+              },
+              {
+                "label": "Blue",
+                "description": "blue"
+              }
+            ]
+          },
+          {
+            "header": "Layout",
+            "question": "Pick a layout",
+            "multiSelect": false,
+            "options": [
+              {
+                "label": "A",
+                "description": "one column",
+                "preview": "+-------+\n|   A   |\n+-------+"
+              },
+              {
+                "label": "B",
+                "description": "two columns",
+                "preview": "+---+---+\n| B | B |\n+---+---+"
+              }
+            ]
+          },
+          {
+            "header": "Size",
+            "question": "Pick a size",
+            "multiSelect": false,
+            "options": [
+              {
+                "label": "S",
+                "description": "small"
+              },
+              {
+                "label": "M",
+                "description": "medium"
+              }
+            ]
+          }
+        ]
+      },
+      "selections": [
+        {
+          "picks": [0],
+          "other": "green"
+        },
+        {
+          "picks": [1],
+          "other": "宽一点"
+        },
+        {
+          "picks": [],
+          "other": "XL"
+        }
+      ],
+      "steps": [
+        {
+          "key": "1"
+        },
+        {
+          "key": "3"
+        },
+        {
+          "text": "green"
+        },
+        {
+          "key": "Tab"
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "key": "2"
+        },
+        {
+          "key": "n"
+        },
+        {
+          "text": "宽一点"
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "key": "3"
+        },
+        {
+          "text": "XL"
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "key": "Enter"
+        }
+      ],
+      "expect": [
+        "\"Pick colors\"=\"Red, green\"",
+        "\"Pick a layout\"=\"B\"",
+        "notes: 宽一点",
+        "\"Pick a size\"=\"XL\""
+      ]
+    },
+    {
+      "agent": "claude",
+      "name": "two-multi-then-single",
+      "input": {
+        "questions": [
+          {
+            "header": "Color",
+            "question": "Pick colors",
+            "multiSelect": true,
+            "options": [
+              {
+                "label": "Red",
+                "description": "red"
+              },
+              {
+                "label": "Blue",
+                "description": "blue"
+              }
+            ]
+          },
+          {
+            "header": "Size",
+            "question": "Pick a size",
+            "multiSelect": false,
+            "options": [
+              {
+                "label": "S",
+                "description": "small"
+              },
+              {
+                "label": "M",
+                "description": "medium"
+              }
+            ]
+          }
+        ]
+      },
+      "selections": [
+        {
+          "picks": [1],
+          "other": ""
+        },
+        {
+          "picks": [0],
+          "other": ""
+        }
+      ],
+      "steps": [
+        {
+          "key": "2"
+        },
+        {
+          "key": "Tab"
+        },
+        {
+          "key": "1"
+        },
+        {
+          "key": "Enter"
+        }
+      ],
+      "expect": ["\"Pick colors\"=\"Blue\"", "\"Pick a size\"=\"S\""]
+    },
+    {
+      "agent": "grok",
+      "name": "single-pick",
+      "input": {
+        "questions": [
+          {
+            "header": "Size",
+            "question": "Pick a size",
+            "multiSelect": false,
+            "options": [
+              {
+                "label": "S",
+                "description": "small"
+              },
+              {
+                "label": "M",
+                "description": "medium"
+              }
+            ]
+          }
+        ]
+      },
+      "selections": [
+        {
+          "picks": [1],
+          "other": ""
+        }
+      ],
+      "steps": [
+        {
+          "key": "2"
+        },
+        {
+          "key": "Enter"
+        }
+      ],
+      "expect": ["\"Pick a size\"=\"M\""]
+    },
+    {
+      "agent": "grok",
+      "name": "single-typed",
+      "input": {
+        "questions": [
+          {
+            "header": "Size",
+            "question": "Pick a size",
+            "multiSelect": false,
+            "options": [
+              {
+                "label": "S",
+                "description": "small"
+              },
+              {
+                "label": "M",
+                "description": "medium"
+              }
+            ]
+          }
+        ]
+      },
+      "selections": [
+        {
+          "picks": [],
+          "other": "XL 加大"
+        }
+      ],
+      "steps": [
+        {
+          "key": "z"
+        },
+        {
+          "text": "XL 加大"
+        },
+        {
+          "key": "Enter"
+        }
+      ],
+      "expect": ["\"Pick a size\"=\"Other\" user notes: XL 加大"]
+    },
+    {
+      "agent": "grok",
+      "name": "lone-multi-typed",
+      "input": {
+        "questions": [
+          {
+            "header": "Color",
+            "question": "Pick colors",
+            "multiSelect": true,
+            "options": [
+              {
+                "label": "Red",
+                "description": "red"
+              },
+              {
+                "label": "Blue",
+                "description": "blue"
+              }
+            ]
+          }
+        ]
+      },
+      "selections": [
+        {
+          "picks": [0],
+          "other": "green"
+        }
+      ],
+      "steps": [
+        {
+          "key": "1"
+        },
+        {
+          "key": "z"
+        },
+        {
+          "text": "green"
+        },
+        {
+          "key": "Enter"
+        }
+      ],
+      "expect": ["\"Pick colors\"=\"Red\" user notes: green"]
+    },
+    {
+      "agent": "grok",
+      "name": "two-single",
+      "input": {
+        "questions": [
+          {
+            "header": "Size",
+            "question": "Pick a size",
+            "multiSelect": false,
+            "options": [
+              {
+                "label": "S",
+                "description": "small"
+              },
+              {
+                "label": "M",
+                "description": "medium"
+              }
+            ]
+          },
+          {
+            "header": "Cup",
+            "question": "Pick a cup",
+            "multiSelect": false,
+            "options": [
+              {
+                "label": "S",
+                "description": "small"
+              },
+              {
+                "label": "M",
+                "description": "medium"
+              }
+            ]
+          }
+        ]
+      },
+      "selections": [
+        {
+          "picks": [1],
+          "other": ""
+        },
+        {
+          "picks": [0],
+          "other": ""
+        }
+      ],
+      "steps": [
+        {
+          "key": "2"
+        },
+        {
+          "key": "1"
+        }
+      ],
+      "expect": ["\"Pick a size\"=\"M\"", "\"Pick a cup\"=\"S\""]
+    },
+    {
+      "agent": "grok",
+      "name": "multi-then-single",
+      "input": {
+        "questions": [
+          {
+            "header": "Color",
+            "question": "Pick colors",
+            "multiSelect": true,
+            "options": [
+              {
+                "label": "Red",
+                "description": "red"
+              },
+              {
+                "label": "Blue",
+                "description": "blue"
+              }
+            ]
+          },
+          {
+            "header": "Size",
+            "question": "Pick a size",
+            "multiSelect": false,
+            "options": [
+              {
+                "label": "S",
+                "description": "small"
+              },
+              {
+                "label": "M",
+                "description": "medium"
+              }
+            ]
+          }
+        ]
+      },
+      "selections": [
+        {
+          "picks": [1],
+          "other": ""
+        },
+        {
+          "picks": [0],
+          "other": ""
+        }
+      ],
+      "steps": [
+        {
+          "key": "2"
+        },
+        {
+          "key": "Right"
+        },
+        {
+          "key": "1"
+        }
+      ],
+      "expect": ["\"Pick colors\"=\"Blue\"", "\"Pick a size\"=\"S\""]
+    },
+    {
+      "agent": "grok",
+      "name": "multi-typed-then-typed",
+      "input": {
+        "questions": [
+          {
+            "header": "Color",
+            "question": "Pick colors",
+            "multiSelect": true,
+            "options": [
+              {
+                "label": "Red",
+                "description": "red"
+              },
+              {
+                "label": "Blue",
+                "description": "blue"
+              }
+            ]
+          },
+          {
+            "header": "Size",
+            "question": "Pick a size",
+            "multiSelect": false,
+            "options": [
+              {
+                "label": "S",
+                "description": "small"
+              },
+              {
+                "label": "M",
+                "description": "medium"
+              }
+            ]
+          }
+        ]
+      },
+      "selections": [
+        {
+          "picks": [0],
+          "other": "green"
+        },
+        {
+          "picks": [],
+          "other": "XL"
+        }
+      ],
+      "steps": [
+        {
+          "key": "1"
+        },
+        {
+          "key": "z"
+        },
+        {
+          "text": "green"
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "key": "Right"
+        },
+        {
+          "key": "z"
+        },
+        {
+          "text": "XL"
+        },
+        {
+          "key": "Enter"
+        }
+      ],
+      "expect": [
+        "\"Pick colors\"=\"Red\" user notes: green",
+        "\"Pick a size\"=\"Other\" user notes: XL"
+      ]
+    },
+    {
+      "agent": "agy",
+      "name": "single-pick",
+      "input": {
+        "questions": [
+          {
+            "header": "Size",
+            "question": "Pick a size",
+            "multiSelect": false,
+            "options": [
+              {
+                "label": "S",
+                "description": "small"
+              },
+              {
+                "label": "M",
+                "description": "medium"
+              }
+            ]
+          }
+        ]
+      },
+      "selections": [
+        {
+          "picks": [1],
+          "other": ""
+        }
+      ],
+      "steps": [
+        {
+          "key": "2"
+        }
+      ],
+      "expect": ["A1: M"]
+    },
+    {
+      "agent": "agy",
+      "name": "single-typed",
+      "input": {
+        "questions": [
+          {
+            "header": "Size",
+            "question": "Pick a size",
+            "multiSelect": false,
+            "options": [
+              {
+                "label": "S",
+                "description": "small"
+              },
+              {
+                "label": "M",
+                "description": "medium"
+              }
+            ]
+          }
+        ]
+      },
+      "selections": [
+        {
+          "picks": [],
+          "other": "XL 加大"
+        }
+      ],
+      "steps": [
+        {
+          "key": "3"
+        },
+        {
+          "text": "XL 加大"
+        },
+        {
+          "key": "Enter"
+        }
+      ],
+      "expect": ["A1: XL 加大"]
+    },
+    {
+      "agent": "agy",
+      "name": "lone-multi-typed",
+      "input": {
+        "questions": [
+          {
+            "header": "Color",
+            "question": "Pick colors",
+            "multiSelect": true,
+            "options": [
+              {
+                "label": "Red",
+                "description": "red"
+              },
+              {
+                "label": "Blue",
+                "description": "blue"
+              }
+            ]
+          }
+        ]
+      },
+      "selections": [
+        {
+          "picks": [0],
+          "other": "green"
+        }
+      ],
+      "steps": [
+        {
+          "key": "1"
+        },
+        {
+          "key": "3"
+        },
+        {
+          "text": "green"
+        },
+        {
+          "key": "Enter"
+        }
+      ],
+      "expect": ["A1: Red, green"]
+    },
+    {
+      "agent": "agy",
+      "name": "two-single",
+      "input": {
+        "questions": [
+          {
+            "header": "Size",
+            "question": "Pick a size",
+            "multiSelect": false,
+            "options": [
+              {
+                "label": "S",
+                "description": "small"
+              },
+              {
+                "label": "M",
+                "description": "medium"
+              }
+            ]
+          },
+          {
+            "header": "Cup",
+            "question": "Pick a cup",
+            "multiSelect": false,
+            "options": [
+              {
+                "label": "S",
+                "description": "small"
+              },
+              {
+                "label": "M",
+                "description": "medium"
+              }
+            ]
+          }
+        ]
+      },
+      "selections": [
+        {
+          "picks": [1],
+          "other": ""
+        },
+        {
+          "picks": [0],
+          "other": ""
+        }
+      ],
+      "steps": [
+        {
+          "key": "2"
+        },
+        {
+          "key": "1"
+        }
+      ],
+      "expect": ["A1: M", "A2: S"]
+    },
+    {
+      "agent": "agy",
+      "name": "multi-then-single",
+      "input": {
+        "questions": [
+          {
+            "header": "Color",
+            "question": "Pick colors",
+            "multiSelect": true,
+            "options": [
+              {
+                "label": "Red",
+                "description": "red"
+              },
+              {
+                "label": "Blue",
+                "description": "blue"
+              }
+            ]
+          },
+          {
+            "header": "Size",
+            "question": "Pick a size",
+            "multiSelect": false,
+            "options": [
+              {
+                "label": "S",
+                "description": "small"
+              },
+              {
+                "label": "M",
+                "description": "medium"
+              }
+            ]
+          }
+        ]
+      },
+      "selections": [
+        {
+          "picks": [1],
+          "other": ""
+        },
+        {
+          "picks": [0],
+          "other": ""
+        }
+      ],
+      "steps": [
+        {
+          "key": "2"
+        },
+        {
+          "key": "Right"
+        },
+        {
+          "key": "1"
+        }
+      ],
+      "expect": ["A1: Blue", "A2: S"]
+    },
+    {
+      "agent": "grok",
+      "name": "lone-multi-picks",
+      "input": {
+        "questions": [
+          {
+            "header": "Color",
+            "question": "Pick colors",
+            "multiSelect": true,
+            "options": [
+              {
+                "label": "Red",
+                "description": "red"
+              },
+              {
+                "label": "Blue",
+                "description": "blue"
+              }
+            ]
+          }
+        ]
+      },
+      "selections": [
+        {
+          "picks": [0, 1],
+          "other": ""
+        }
+      ],
+      "steps": [
+        {
+          "key": "1"
+        },
+        {
+          "key": "2"
+        },
+        {
+          "key": "Enter"
+        }
+      ],
+      "expect": ["\"Pick colors\"=\"Red, Blue\""]
+    },
+    {
+      "agent": "agy",
+      "name": "lone-multi-picks",
+      "input": {
+        "questions": [
+          {
+            "header": "Color",
+            "question": "Pick colors",
+            "multiSelect": true,
+            "options": [
+              {
+                "label": "Red",
+                "description": "red"
+              },
+              {
+                "label": "Blue",
+                "description": "blue"
+              }
+            ]
+          }
+        ]
+      },
+      "selections": [
+        {
+          "picks": [0, 1],
+          "other": ""
+        }
+      ],
+      "steps": [
+        {
+          "key": "1"
+        },
+        {
+          "key": "2"
+        },
+        {
+          "key": "Enter"
+        }
+      ],
+      "expect": ["A1: Red, Blue"]
+    },
+    {
+      "agent": "agy",
+      "name": "typed-then-multi-typed",
+      "input": {
+        "questions": [
+          {
+            "header": "Size",
+            "question": "Pick a size",
+            "multiSelect": false,
+            "options": [
+              {
+                "label": "S",
+                "description": "small"
+              },
+              {
+                "label": "M",
+                "description": "medium"
+              }
+            ]
+          },
+          {
+            "header": "Color",
+            "question": "Pick colors",
+            "multiSelect": true,
+            "options": [
+              {
+                "label": "Red",
+                "description": "red"
+              },
+              {
+                "label": "Blue",
+                "description": "blue"
+              }
+            ]
+          }
+        ]
+      },
+      "selections": [
+        {
+          "picks": [],
+          "other": "XL"
+        },
+        {
+          "picks": [0],
+          "other": "green"
+        }
+      ],
+      "steps": [
+        {
+          "key": "3"
+        },
+        {
+          "text": "XL"
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "key": "1"
+        },
+        {
+          "key": "3"
+        },
+        {
+          "text": "green"
+        },
+        {
+          "key": "Enter"
+        }
+      ],
+      "expect": ["A1: XL", "A2: Red, green"]
+    }
+  ]
+}

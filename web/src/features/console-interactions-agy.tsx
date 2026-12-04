@@ -1,12 +1,12 @@
 // 交互调试 entries for Antigravity CLI (agy): command permission approval,
 // ask_question elicitation, collapsible thinking + rich tool details, and the
 // status bar execution-mode tags (Auto / 未开 Auto / plan / full-access).
-import type { AskStep } from './claude-ask-keys'
+import type { AskStep } from './ask-keys'
 import { ChatThread } from './chat-thread'
 import type { Message } from './chat-thread'
 import type { Detail } from './console-sessions'
 import type { Section } from './console-interactions-sections'
-import { AskCard } from './session-ask-claude'
+import { AskCard } from './session-ask'
 import type { Elicitation } from './session-elicitation'
 import { PermissionCard } from './session-permission'
 import type { PendingCall } from './session-permission'
@@ -195,8 +195,8 @@ export function agySections(
         en: 'PreToolUse hook (ask_question) sets attention to waiting / elicitation_dialog; the unanswered ask_question in transcript_full.jsonl supplies questions and options (agent_agy_state.go)',
       },
       keys: {
-        zh: '单选点选项直接发数字 1–9（无需 Enter，避免跳过下一题）；多选切换后按 Enter 提交',
-        en: 'Single choice sends digit 1–9 directly (no trailing Enter); multi-select toggles then Enter submits',
+        zh: '本地表单，提交时一次发出整串（buildAskSteps）：单选发序号（末题即提交）；多选序号切换，非末题 → 下一题，末题 Enter 提交；自己写：Write-in 序号（选项数 + 1）、粘贴、Enter——多选题只有末题能自己写（Agy 在非末题按 Esc 会丢掉文字）',
+        en: 'A local form; Submit sends one key plan (buildAskSteps): single choice sends its digit (on the last question it submits); multiple choice toggles digits, then Right (Enter on the last); your own answer: the Write-in digit (options + 1), paste, Enter. Only the last multiple-choice question takes your own words: Agy drops the text when leaving an earlier one',
       },
       demo: (
         <AskCard
