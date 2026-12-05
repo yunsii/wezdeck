@@ -780,7 +780,10 @@ provider_run_pane_command() {
   printf -v command_string '%q ' "${command[@]}"
   command_string="${command_string% }"
 
-  "$login_shell" -ilc "$command_string" && status=0 || status=$?
+  # nothing in the login rc may wait for a key: oh-my-zsh's update check
+  # asked "[Y/n]" in an agy pane nobody saw and the Web session timed out
+  # (2026-12-05). Only this launch; the fallback shell below keeps it.
+  DISABLE_AUTO_UPDATE=true "$login_shell" -ilc "$command_string" && status=0 || status=$?
 
   if [[ $status -eq 0 ]]; then
     runtime_log_info provider "tmux-agent pane command completed" "variant=$variant" "command_name=${command[0]:-unknown}" "duration_ms=$(runtime_log_duration_ms "$start_ms")"

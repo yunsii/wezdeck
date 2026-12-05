@@ -252,6 +252,7 @@ land under the user's home instead of the checkout.
 
 - Managed project tabs bootstrap through `scripts/runtime/open-project-session.sh`.
 - Linked task worktree windows bootstrap through the built-in tmux provider under `scripts/runtime/worktree/providers/tmux-agent.sh`.
+- That provider runs the agent command in an interactive login shell (`$SHELL -ilc`) with `DISABLE_AUTO_UPDATE=true`: a login rc must never wait for a key there — oh-my-zsh's update `[Y/n]` held an agy pane nobody saw until the Web session timed out (2026-12-05). The fallback shell after the agent exits keeps the user's normal update check.
 - The built-in task-worktree tmux provider derives repo-family session reuse and task-window ownership from live git context, not from stored tmux metadata.
 - `open-project-session.sh` launches managed commands inside an interactive login shell so the environment matches the right-side shell pane.
 - The managed command runs under `primary-pane-wrapper.sh`, which traps INT/HUP/TERM and execs the user's login shell after the agent returns. Logs each transition under `category=primary_pane` so pane deaths can be diagnosed post-mortem.
