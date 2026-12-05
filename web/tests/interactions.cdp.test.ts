@@ -14,6 +14,8 @@
 import { chromium, devices } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+
+import { checkKitInBothThemes } from './ux-kit-themes-check'
 import { hydrated } from './hydrated'
 
 // 交互调试 (我的 › 交互调试, /console/me/interactions): every
@@ -242,6 +244,7 @@ describe('Interaction debugging page', () => {
         page.getByTestId('interaction-detail').getAttribute('data-interaction'),
       )
       .toBe('plan-approval')
+    await checkKitInBothThemes(page, base)
     await context.close()
   })
 

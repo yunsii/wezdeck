@@ -77,6 +77,13 @@ describe('theme token ownership', () => {
     expect(root).not.toMatch(/--brand-[\w-]+:/)
     expect(tokenCss).not.toMatch(/html\[data-theme=/)
   })
+  it('keeps theme-dependent values in tokens, so a box can scope a theme', () => {
+    // theme-scope.tsx: a per-theme rule other than a token block would
+    // follow the page's theme inside a box of the other one
+    expect(css).not.toMatch(
+      /html\[data-theme='(?:light|dark)'\] (?!\[data-deck\] \{)/,
+    )
+  })
 })
 
 describe('theme contrast', () => {

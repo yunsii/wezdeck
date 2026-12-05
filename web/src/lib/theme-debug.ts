@@ -89,7 +89,9 @@ export function applyThemeDebug(colors: unknown) {
   if (declarations) {
     const style = document.createElement('style')
     style.id = styleId
-    style.textContent = `html[data-theme='${theme}'] [data-deck] { ${declarations} }`
+    // the page's theme and any box scoped to it (theme-scope.tsx: 交互调试
+    // renders 界面规范组件 in both themes)
+    style.textContent = `html[data-theme='${theme}'] [data-deck], html [data-deck][data-deck-theme='${theme}'][data-deck-theme] { ${declarations} }`
     document.head.append(style)
   }
 

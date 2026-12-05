@@ -1,9 +1,10 @@
 // 交互调试 › 界面规范: the page-level patterns of docs/web-ux.md drawn with
 // the real components — list header, Telegram-solid selection, detail
-// header, settings rows with a switch, count badges, skeleton → content.
+// header, settings rows with a switch, count badges, skeleton → content —
+// in both themes side by side (ThemeScope), to compare without switching.
 // Pages migrate onto these one by one; change a pattern here first.
 import { Info, PanelsTopLeft, Tag } from 'lucide-react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
 import { DetailHeader } from '#/components/deck/detail-header'
 import { Led } from '#/components/deck/led'
@@ -15,7 +16,11 @@ import {
   SearchField,
 } from '#/components/deck/list-header'
 import { Segmented } from '#/components/deck/segmented'
+import { SessionTag } from '#/components/deck/session-tags'
+import { ThemeScope } from '#/components/deck/theme-scope'
+import type { ScopedTheme } from '#/components/deck/theme-scope'
 import { Button } from '#/components/ui/button'
+import { Checkbox } from '#/components/ui/checkbox'
 import { ContentReveal } from '#/components/ui/content-reveal'
 import { CountBadge } from '#/components/ui/count-badge'
 import { SettingRow } from '#/components/ui/setting-row'
@@ -31,6 +36,7 @@ const ROWS: Array<{
   preview: string
   tone: LedTone
   unread?: number
+  tag?: string
 }> = [
   {
     id: 'a',
@@ -44,6 +50,7 @@ const ROWS: Array<{
     preview: '等你确认：允许执行 git push？',
     tone: 'waiting',
     unread: 2,
+    tag: '待跟进',
   },
   {
     id: 'c',
@@ -100,13 +107,18 @@ function ListDemo() {
                 count: waiting,
                 countTone: 'action',
               },
-              { value: 'running', label: '进行中', count: 2 },
+              {
+                value: 'running',
+                label: '进行中',
+                count: 2,
+                countTone: 'running',
+              },
               { value: 'all', label: '全部' },
             ]}
           />
         }
       />
-      <ul data-testid="ux-rows">
+      <ul>
         {ROWS.map((row) => (
           <li key={row.id}>
             <Button
@@ -118,8 +130,11 @@ function ListDemo() {
             >
               <Led tone={row.tone} size={12} />
               <span className="grid min-w-0 flex-1">
-                <span className="truncate text-body font-medium text-brand-text">
-                  {row.title}
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <span className="truncate text-body font-medium text-brand-text">
+                    {row.title}
+                  </span>
+                  {row.tag && <SessionTag tone="waiting">{row.tag}</SessionTag>}
                 </span>
                 <span className="truncate text-caption text-brand-muted">
                   {row.preview}
@@ -155,6 +170,8 @@ function ListDemo() {
 }
 
 function SettingsDemo() {
+  // two copies (one per theme): ids must not repeat
+  const id = useId()
   const [on, setOn] = useState(true)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
@@ -175,14 +192,14 @@ function SettingsDemo() {
   return (
     <div className="overflow-hidden rounded-card bg-brand-surface">
       <SettingRow
-        id="ux-warp"
+        id={id}
         label="One Client (WARP)"
         hint={
           pending ? (on ? '正在连接…' : '正在断开…') : on ? '已连接' : '已断开'
         }
         control={
           <Switch
-            id="ux-warp"
+            id={id}
             checked={on}
             pending={pending}
             disabled={pending}
@@ -287,13 +304,91 @@ function DetailDemo() {
   )
 }
 
-function UxKitDemo() {
+/** the palette at a glance: buttons enabled and disabled, a checkbox,
+ * every count tone, tags */
+function ControlsDemo() {
+  const id = useId()
   return (
-    <div data-testid="ux-kit" className="grid gap-4">
+    <div className="grid gap-3 rounded-card bg-brand-surface p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="sm">保存</Button>
+        <Button size="sm" disabled>
+          保存
+        </Button>
+        <Button size="sm" variant="outline">
+          取消
+        </Button>
+        <Button size="sm" variant="ghost">
+          更多
+        </Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-3 text-body">
+        <label htmlFor={`${id}-off`} className="flex items-center gap-2">
+          <Checkbox id={`${id}-off`} /> 未勾选
+        </label>
+        <label htmlFor={`${id}-on`} className="flex items-center gap-2">
+          <Checkbox id={`${id}-on`} defaultChecked /> 已勾选
+        </label>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 text-caption text-brand-label">
+        {(['action', 'running', 'done', 'error', 'neutral'] as const).map(
+          (tone) => (
+            <span key={tone} className="flex items-center gap-1">
+              {tone}
+              <CountBadge n={3} tone={tone} />
+            </span>
+          ),
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <SessionTag>标签</SessionTag>
+        <SessionTag tone="waiting">待跟进</SessionTag>
+        <SessionTag tone="done">已合并</SessionTag>
+        <SessionTag tone="accent">强调</SessionTag>
+      </div>
+    </div>
+  )
+}
+
+function UxKit() {
+  return (
+    <div className="grid gap-4">
       <ListDemo />
+      <ControlsDemo />
       <DetailDemo />
       <SettingsDemo />
       <LoadingDemo />
+    </div>
+  )
+}
+
+const THEMES: Array<[ScopedTheme, string]> = [
+  ['light', '浅色'],
+  ['dark', '暗色'],
+]
+
+/** the kit in both themes: side by side when the stage is wide, else one
+ * under the other — palette changes compared without switching the page */
+function UxKitDemo() {
+  return (
+    <div data-testid="ux-kit" className="@container">
+      <div className="grid gap-4 @2xl:grid-cols-2">
+        {THEMES.map(([theme, label]) => (
+          <ThemeScope
+            key={theme}
+            theme={theme}
+            className="grid content-start gap-2 rounded-panel p-3"
+          >
+            <span
+              data-ux-theme={theme}
+              className="text-meta font-semibold text-brand-label"
+            >
+              {label}
+            </span>
+            <UxKit />
+          </ThemeScope>
+        ))}
+      </div>
     </div>
   )
 }
@@ -306,8 +401,8 @@ export function uxSections(): Array<Omit<Section, 'group'>> {
       tags: ['common'],
       title: { zh: '界面规范组件', en: 'Interface patterns' },
       source: {
-        zh: 'docs/web-ux.md：列表头（填充搜索、无边图标、唯一实心主操作、筛选在顶部且计数为不占宽的角标）、Telegram 实心选中行、统一详情头、设置行 + 开关（乐观切换、失败回滚并在行下提示）、与内容同尺寸的骨架。页面逐个迁移到这些组件，改规范先改这里',
-        en: 'docs/web-ux.md: list header (filled search, ghost icons, one solid create action, filter on top with corner count badges), Telegram-solid selected row, one detail header, setting rows with a switch (optimistic, rolled back with an inline error), skeletons at the content’s size. Pages move onto these one by one; change a pattern here first',
+        zh: '浅色、暗色两份并排渲染（窄屏上下排），改配色不用切主题就能对比。docs/web-ux.md：列表头（填充搜索、无边图标、唯一实心主操作、筛选在顶部且计数为不占宽的角标）、Telegram 实心选中行、统一详情头、设置行 + 开关（乐观切换、失败回滚并在行下提示）、与内容同尺寸的骨架。页面逐个迁移到这些组件，改规范先改这里',
+        en: 'Rendered in light and dark side by side (stacked when narrow), to compare a palette change without switching themes. docs/web-ux.md: list header (filled search, ghost icons, one solid create action, filter on top with corner count badges), Telegram-solid selected row, one detail header, setting rows with a switch (optimistic, rolled back with an inline error), skeletons at the content’s size. Pages move onto these one by one; change a pattern here first',
       },
       keys: {
         zh: '「收件箱 +7 / 清零」改计数：标签和滑块不动；点行切换选中；开关可模拟失败',

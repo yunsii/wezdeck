@@ -6,7 +6,13 @@
   color: var(--shiki-dark);
   font-style: var(--shiki-dark-font-style);
 }
-html[data-theme='light'] .code-token {
+html[data-theme='light'] .code-token,
+[data-deck-theme='light'] .code-token {
   color: var(--shiki-light);
   font-style: var(--shiki-light-font-style);
+}
+/* a dark box on a light page (theme-scope.tsx): after the light rule */
+html [data-deck-theme='dark'] .code-token {
+  color: var(--shiki-dark);
+  font-style: var(--shiki-dark-font-style);
 }

@@ -22,12 +22,13 @@ export function Segmented<TValue extends string>({
   label: string
   value: TValue
   /** count: a corner badge on the label (filters); countTone: `action`
-   * when the count asks for something (等你), else a neutral total */
+   * when the count asks for something (等你), a status tone (进行中) when
+   * the filter is one, else a neutral total */
   options: Array<{
     value: TValue
     label: React.ReactNode
     count?: number
-    countTone?: 'action' | 'neutral'
+    countTone?: 'action' | 'neutral' | 'running' | 'done' | 'error'
     disabled?: boolean
     title?: string
     ariaLabel?: string
