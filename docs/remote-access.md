@@ -272,7 +272,7 @@ page says hello once per socket (`remote-link.ts`) and maps
 the refusal to "not approved — 我的 › 设备授权" (`remote-auth.ts`); a new
 device requests access there (the button was 启用写入). Logs:
 `device_register` (cid, device id, state), `device_hello` (ok / err),
-`read_denied` (cid, action). The test stack runs `WEZDECK_RELAY_OPEN_READS=1` and `WEZDECK_TEST_FAKE_AGENT_PANES=1` (its `cat` sessions take writes)
+`read_denied` (cid, action). A `device.register` the host never answered (link still connecting, a timeout) is `unconfirmed`, not 等待批准: the page retries it when the link comes up, on return to the front and every 10 s (`retryUnconfirmed` in `device-state.ts`, client trace `device-register-retry`); until 2026-12-05 it waited for 重新检查 and held back every write meanwhile — seen-acks silently, so viewed sessions stayed 未查看. The test stack runs `WEZDECK_RELAY_OPEN_READS=1` and `WEZDECK_TEST_FAKE_AGENT_PANES=1` (its `cat` sessions take writes)
 (honoured only with a private `WEZDECK_ATTENTION_FILE`: its browsers' keys
 cannot be pre-approved); `WEZDECK_TEST_GATED_READS=1` starts it gated to
 walk approve → read → revoke by hand. `/relay/health` requires

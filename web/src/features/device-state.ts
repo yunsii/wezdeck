@@ -2,6 +2,11 @@
 // install-remote-relay.sh --approve <id>) → approved. A browser on the host
 // itself is approved at once: it writes through the local entry. The host is the
 // source of truth; asking it again is how the phone learns about approval.
+// A register that got no answer from the host (link still connecting, a
+// timeout) is `unconfirmed`, not a verdict: it is retried on its own when
+// the link comes up, the page returns to the front and every 10 s. Before
+// 2026-12-05 it stayed 等待批准 until 重新检查 was tapped, and meanwhile
+// every write — seen-acks included, silently — was held back.
 import Bowser from 'bowser'
 import { useEffect, useSyncExternalStore } from 'react'
 
@@ -14,18 +19,35 @@ import { hasLocalWrite } from '#/lib/runtime-client'
 
 export type DeviceWriteState = 'checking' | 'none' | 'pending' | 'approved'
 
-let state: { state: DeviceWriteState; id?: string; error?: string } = {
-  state: 'checking',
+type DeviceState = {
+  state: DeviceWriteState
+  id?: string
+  error?: string
+  /** the last register got no answer from the host: retry, not a verdict */
+  unconfirmed?: boolean
 }
+
+let state: DeviceState = { state: 'checking' }
 const listeners = new Set<() => void>()
-const set = (next: typeof state) => {
+const set = (next: DeviceState) => {
   if (state.state !== next.state)
     trace('device-state', { from: state.state, to: next.state })
   state = next
   listeners.forEach((listener) => listener())
 }
 
-async function ask(create: boolean) {
+let asking: Promise<void> | undefined
+
+/** one register at a time: a retry tick during a slow one waits for it */
+function ask(create: boolean): Promise<void> {
+  if (asking && !create) return asking
+  asking = askHost(create).finally(() => {
+    asking = undefined
+  })
+  return asking
+}
+
+async function askHost(create: boolean) {
   // on this computer the local entry takes writes: nothing to pair or approve
   if (await hasLocalWrite().catch(() => false)) {
     set({ state: 'approved', id: 'local' })
@@ -68,8 +90,23 @@ async function ask(create: boolean) {
       state: key ? 'pending' : 'none',
       id: key?.id,
       error: message,
+      unconfirmed: Boolean(key),
     })
   }
+}
+
+/** ask the host where this device stands (the page's first check) */
+export const checkDevice = () => ask(false)
+
+/** the current answer, outside React */
+export const deviceSnapshot = () => state
+
+/** retry a register the host never answered; true when one was sent */
+export function retryUnconfirmed(reason: string): boolean {
+  if (state.state === 'approved' || !state.unconfirmed) return false
+  trace('device-register-retry', { reason })
+  void ask(false)
+  return true
 }
 
 type HintBrand = { brand: string; version: string }
@@ -156,6 +193,11 @@ export function uaFallback(ua: string) {
 
 let started = false
 
+const isLinkUp = () => {
+  const mode = remoteLink.snapshot().mode
+  return mode === 'websocket' || mode === 'webrtc'
+}
+
 export function useDeviceState() {
   const snapshot = useSyncExternalStore(
     (listener) => {
@@ -168,7 +210,7 @@ export function useDeviceState() {
   useEffect(() => {
     if (started) return
     started = true
-    void ask(false)
+    void checkDevice()
   }, [])
   // A page that asked while the local entry was down (it restarts on a
   // runtime sync) took the remote path and showed 这台设备还没获批 on the
@@ -177,21 +219,30 @@ export function useDeviceState() {
   const approved = snapshot.state === 'approved'
   useEffect(() => {
     if (approved) return
-    const recheck = () => {
+    const recheck = (reason: string) => {
       void hasLocalWrite()
         .then((local) => {
           if (local && state.state !== 'approved')
             set({ state: 'approved', id: 'local' })
+          else if (!local) retryUnconfirmed(reason)
         })
         .catch(() => {})
     }
-    const timer = setInterval(recheck, 10_000)
+    const timer = setInterval(() => recheck('interval'), 10_000)
     const onVisible = () => {
-      if (document.visibilityState === 'visible') recheck()
+      if (document.visibilityState === 'visible') recheck('visible')
     }
+    // the link coming up is the likeliest moment a failed register succeeds
+    let linkUp = isLinkUp()
+    const unsubscribe = remoteLink.subscribe(() => {
+      const up = isLinkUp()
+      if (up && !linkUp) retryUnconfirmed('link-up')
+      linkUp = up
+    })
     document.addEventListener('visibilitychange', onVisible)
     return () => {
       clearInterval(timer)
+      unsubscribe()
       document.removeEventListener('visibilitychange', onVisible)
     }
   }, [approved])
