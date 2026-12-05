@@ -782,7 +782,9 @@ provider_run_pane_command() {
 
   # nothing in the login rc may wait for a key: oh-my-zsh's update check
   # asked "[Y/n]" in an agy pane nobody saw and the Web session timed out
-  # (2026-12-05). Only this launch; the fallback shell below keeps it.
+  # (2026-12-05). Skipped here; a due update runs detached instead
+  # (omz-auto-upgrade.sh, category=shell_rc), not delaying the agent.
+  setsid -f "$SCRIPT_DIR/../../omz-auto-upgrade.sh" </dev/null >/dev/null 2>&1 || true
   DISABLE_AUTO_UPDATE=true "$login_shell" -ilc "$command_string" && status=0 || status=$?
 
   if [[ $status -eq 0 ]]; then

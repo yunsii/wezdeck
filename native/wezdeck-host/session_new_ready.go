@@ -171,7 +171,33 @@ func waitAgentReadyDetailed(socket, pane string, limit time.Duration) (agentRead
 		}
 	}
 	info.Duration = time.Since(started)
-	return info, fmt.Errorf("the agent did not come up within %s", limit.Round(time.Second))
+	err := fmt.Errorf("the agent did not come up within %s", limit.Round(time.Second))
+	// what held it, in the error the page shows: a shell asking for a key
+	// before the agent ran (oh-my-zsh's "[Y/n]", 2026-12-05) looked like a
+	// silent hang
+	if line := paneLastLine(socket, pane); line != "" {
+		err = fmt.Errorf("%w; the pane shows: %s", err, line)
+	}
+	return info, err
+}
+
+// paneLastLine is the last non-empty line on the pane's screen, cut to 160
+// characters; "" when it cannot be read.
+func paneLastLine(socket, pane string) string {
+	screen, err := tmux.Command(socket, "capture-pane", "-p", "-t", pane).Output()
+	if err != nil {
+		return ""
+	}
+	lines := strings.Split(string(screen), "\n")
+	for i := len(lines) - 1; i >= 0; i-- {
+		if line := strings.TrimSpace(lines[i]); line != "" {
+			if runes := []rune(line); len(runes) > 160 {
+				line = string(runes[:160]) + "…"
+			}
+			return line
+		}
+	}
+	return ""
 }
 
 func promptOpeningNeedle(prompt string) string {
