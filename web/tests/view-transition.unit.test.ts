@@ -150,4 +150,43 @@ describe('wide split', () => {
       transitionTypes(nav('/console/sessions/a', '/console/sessions/b'), false),
     ).toEqual(['fade', 'within'])
   })
+  it('creation-flow hops on a phone swap in place without fading through blank', () => {
+    // form submit -> optimistic local job (0 ms in place)
+    expect(
+      transitionTypes(
+        nav('/zh/console/sessions/new', '/zh/console/sessions/job-local-1'),
+        false,
+      ),
+    ).toBe(false)
+    // optimistic local job -> host job id
+    expect(
+      transitionTypes(
+        nav(
+          '/zh/console/sessions/job-local-1',
+          '/zh/console/sessions/job-real-1',
+        ),
+        false,
+      ),
+    ).toBe(false)
+    // host job -> real session handoff
+    expect(
+      transitionTypes(
+        nav('/zh/console/sessions/job-real-1', '/zh/console/sessions/s1'),
+        false,
+      ),
+    ).toBe(false)
+    // failed job -> retry job or edit-and-resend rollback
+    expect(
+      transitionTypes(
+        nav('/console/sessions/job-fail', '/console/sessions/job-retry'),
+        false,
+      ),
+    ).toBe(false)
+    expect(
+      transitionTypes(
+        nav('/zh/console/sessions/job-fail', '/zh/console/sessions/new'),
+        false,
+      ),
+    ).toBe(false)
+  })
 })

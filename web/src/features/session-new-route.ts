@@ -104,6 +104,16 @@ export function useNewSessionDraft(): NewSessionDraftSeed {
 
 const JOB_SEED_PREFIX = 'wezdeck.new-session.job.'
 const jobSeeds = new Map<string, NewSessionJobSeed>()
+const jobPaneKeys = new Map<string, string>()
+
+export function linkJobPaneKey(fromJobId: string, toJobId: string) {
+  if (!fromJobId || !toJobId) return
+  jobPaneKeys.set(toJobId, jobPaneKeys.get(fromJobId) ?? fromJobId)
+}
+
+export function jobPaneKey(jobId: string): string {
+  return jobPaneKeys.get(jobId) ?? jobId
+}
 
 export function rememberJobSeed(jobId: string, seed: NewSessionJobSeed) {
   jobSeeds.set(jobId, seed)
@@ -155,6 +165,7 @@ export function readJobSeed(jobId: string): NewSessionJobSeed | null {
 
 export function clearJobSeed(jobId: string) {
   jobSeeds.delete(jobId)
+  jobPaneKeys.delete(jobId)
   try {
     sessionStorage.removeItem(`${JOB_SEED_PREFIX}${jobId}`)
   } catch {

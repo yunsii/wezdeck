@@ -121,3 +121,46 @@ it('flags the first message moving or blinking out on the handoff', () => {
   expect(sessionLifecycleFindings([job, at(640, '另一个会话')])).toEqual([])
   expect(sessionLifecycleFindings([job, at(null)])).toEqual([])
 })
+
+it('flags job view remounts and view transitions across creation handoff', () => {
+  const local = {
+    route: '/zh/console/sessions/job-local-1',
+    header: '',
+    selected: '',
+    job: true,
+    jobMountId: 1,
+    form: false,
+  }
+  const hostSameMount = {
+    ...local,
+    route: '/zh/console/sessions/job-real-1',
+  }
+  const hostRemounted = {
+    ...hostSameMount,
+    jobMountId: 2,
+  }
+  expect(sessionLifecycleFindings([local, hostSameMount])).toEqual([])
+  expect(sessionLifecycleFindings([local, hostRemounted])).toEqual([
+    { kind: 'job-remount', frame: 1, route: hostRemounted.route },
+  ])
+  expect(
+    sessionLifecycleFindings([local, hostSameMount], false, [
+      {
+        from: '/zh/console/sessions/new',
+        to: '/zh/console/sessions/job-local-1',
+      },
+      {
+        from: '/zh/console/sessions/job-local-1',
+        to: '/zh/console/sessions/job-real-1',
+      },
+      {
+        from: '/zh/console/sessions/job-real-1',
+        to: '/zh/console/sessions/s1',
+      },
+    ]).map((item) => item.kind),
+  ).toEqual([
+    'job-view-transition',
+    'job-view-transition',
+    'job-view-transition',
+  ])
+})

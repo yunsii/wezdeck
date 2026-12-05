@@ -676,7 +676,7 @@ msgstr "Anything to add (optional)"
 msgid "Anywhere"
 msgstr "Anywhere"
 
-#: src/features/chat-command.tsx:77
+#: src/features/chat-command.tsx:86
 msgid "API error"
 msgstr "API error"
 
@@ -1238,7 +1238,7 @@ msgstr "Child tickets"
 msgid "Children"
 msgstr "Children"
 
-#: src/features/session-new.tsx:329
+#: src/features/session-new.tsx:330
 msgid "Choose an agent"
 msgstr "Choose an agent"
 
@@ -1889,7 +1889,7 @@ msgstr "Creating ticket…"
 msgid "Creating…"
 msgstr "Creating…"
 
-#: src/features/session-new-job.tsx:445
+#: src/features/session-new-job.tsx:444
 msgid "Creation did not finish. Retry or edit your message above."
 msgstr "Creation did not finish. Retry or edit your message above."
 
@@ -3578,9 +3578,9 @@ msgstr "New line"
 #: src/features/session-chat-group.tsx:170
 #: src/features/session-list.tsx:220
 #: src/features/session-new-header.tsx:35
-#: src/features/session-new-job.tsx:382
-#: src/features/session-new-job.tsx:382
-#: src/features/session-new.tsx:193
+#: src/features/session-new-job.tsx:381
+#: src/features/session-new-job.tsx:381
+#: src/features/session-new.tsx:194
 msgid "New session"
 msgstr "New session"
 
@@ -3588,11 +3588,11 @@ msgstr "New session"
 msgid "New session (a worktree and an agent)"
 msgstr "New session (a worktree and an agent)"
 
-#: src/features/session-new.tsx:197
+#: src/features/session-new.tsx:198
 msgid "New session (c)"
 msgstr "New session (c)"
 
-#: src/features/session-new.tsx:351
+#: src/features/session-new.tsx:352
 msgid "New session group"
 msgstr "New session group"
 
@@ -4190,7 +4190,7 @@ msgstr "Open session"
 
 #: src/features/session-composer.tsx:360
 #: src/features/session-detail-notices.tsx:71
-#: src/features/session-detail-parts.tsx:120
+#: src/features/session-detail-parts.tsx:121
 msgid "Open settings"
 msgstr "Open settings"
 
@@ -4402,7 +4402,7 @@ msgstr "Pending"
 msgid "Pending messages"
 msgstr "Pending messages"
 
-#: src/features/session-detail-parts.tsx:80
+#: src/features/session-detail-parts.tsx:81
 msgid "Pending messages unavailable: {deferredError}"
 msgstr "Pending messages unavailable: {deferredError}"
 
@@ -4425,7 +4425,7 @@ msgstr "Phase"
 msgid "Phone or tablet"
 msgstr "Phone or tablet"
 
-#: src/features/session-split.tsx:198
+#: src/features/session-split.tsx:204
 msgid "Pick a chat on the left. j / k move through the list."
 msgstr "Pick a chat on the left. j / k move through the list."
 
@@ -4958,7 +4958,7 @@ msgstr "Repository agent settings could not be read on the host. Saving is unava
 #~ msgid "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
 #~ msgstr "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
 
-#: src/features/session-new.tsx:484
+#: src/features/session-new.tsx:486
 msgid "Repository agent settings could not be read. Select an agent explicitly."
 msgstr "Repository agent settings could not be read. Select an agent explicitly."
 
@@ -5588,7 +5588,7 @@ msgstr "Send when this turn ends"
 msgid "Sending action…"
 msgstr "Sending action…"
 
-#: src/features/session-detail-parts.tsx:95
+#: src/features/session-detail-parts.tsx:96
 msgid "Sending interrupt…"
 msgstr "Sending interrupt…"
 
@@ -5712,7 +5712,7 @@ msgstr "Sessions"
 #: src/features/session-list.tsx:175
 #: src/features/session-list.tsx:474
 #: src/features/session-new-header.tsx:23
-#: src/features/session-new-job.tsx:401
+#: src/features/session-new-job.tsx:400
 msgctxt "nav"
 msgid "Sessions"
 msgstr "Sessions"
@@ -5869,7 +5869,7 @@ msgid "Some numbers are missing: {missing}"
 msgstr "Some numbers are missing: {missing}"
 
 #: src/features/session-composer.tsx:344
-#: src/features/session-detail-parts.tsx:104
+#: src/features/session-detail-parts.tsx:105
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "Someone just used the desk; sending in {retryIn}s…"
 
@@ -6362,8 +6362,8 @@ msgstr "The message was pasted, but tmux could not press Enter. Check the termin
 #~ msgstr "The pane is restarting; the agent resumes in a moment"
 
 #: src/features/session-new-job.tsx:111
-#: src/features/session-new-job.tsx:319
-#: src/features/session-new-job.tsx:333
+#: src/features/session-new-job.tsx:318
+#: src/features/session-new-job.tsx:332
 msgid "The previous session request expired. Start a new one."
 msgstr "The previous session request expired. Start a new one."
 
@@ -6401,8 +6401,8 @@ msgstr "The worktree could not be confirmed as delivered. Removing it keeps the 
 msgid "Theme"
 msgstr "Theme"
 
-#: src/features/chat-command.tsx:167
-#: src/features/chat-command.tsx:173
+#: src/features/chat-command.tsx:180
+#: src/features/chat-command.tsx:186
 msgid "Thinking"
 msgstr "Thinking"
 
@@ -6779,7 +6779,7 @@ msgstr "Turn {turns}"
 msgid "Turn finished: review before sending"
 msgstr "Turn finished: review before sending"
 
-#: src/features/session-detail-parts.tsx:99
+#: src/features/session-detail-parts.tsx:100
 #: src/features/session-send.ts:398
 msgid "Turn interrupted"
 msgstr "Turn interrupted"
@@ -7555,7 +7555,7 @@ msgstr "Yesterday"
 msgid "You (initiator)"
 msgstr "You (initiator)"
 
-#: src/features/session-new-job.tsx:446
+#: src/features/session-new-job.tsx:445
 msgid "You can continue chatting here as soon as the session is ready…"
 msgstr "You can continue chatting here as soon as the session is ready…"
 

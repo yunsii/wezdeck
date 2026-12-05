@@ -37,7 +37,7 @@ export function Disclosure({
   const trigger = (
     <BaseCollapsible.Trigger
       className={cn(
-        'group flex w-full cursor-pointer items-center gap-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
+        'group flex min-w-0 max-w-full w-full cursor-pointer items-center gap-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
         chevron && 'min-h-11 justify-between text-body font-semibold',
         triggerClassName,
       )}
@@ -53,7 +53,7 @@ export function Disclosure({
     </BaseCollapsible.Trigger>
   )
   return (
-    <BaseCollapsible.Root className={className} {...props}>
+    <BaseCollapsible.Root className={cn('min-w-0', className)} {...props}>
       {aside ? (
         // pinned to the row's top-right; the title keeps the full width and
         // reserves the corner itself (a float spacer), so long text flows

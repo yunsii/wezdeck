@@ -26,6 +26,8 @@ import {
   isNewSessionId,
   isVirtualSessionId,
   jobIdFromSessionId,
+  jobPaneKey,
+  jobSessionId,
 } from './session-new-route'
 import { nextInCycle } from './session-order'
 import { useSessionNav } from './session-switcher'
@@ -144,6 +146,8 @@ function DeskKeys({ id }: { id?: string }) {
  */
 function SessionsLayout({ id, wide }: { id?: string; wide: boolean }) {
   const { t } = useLingui()
+  const jobId = jobIdFromSessionId(id)
+  const paneKey = jobId ? jobSessionId(jobPaneKey(jobId)) : id
   return (
     <div className="max-md:contents md:grid md:h-[100cqh] md:grid-cols-[minmax(300px,360px)_minmax(0,1fr)] md:items-stretch md:overflow-hidden">
       {wide ? <DeskKeys id={id} /> : null}
@@ -178,17 +182,19 @@ function SessionsLayout({ id, wide }: { id?: string; wide: boolean }) {
       >
         {id ? (
           // keyed with the detail so scroll/landing state resets per session;
+          // optimistic local-<uuid> → host job id keeps one key so the job
+          // view stays mounted when the host acknowledges creation.
           // swap directly at opacity 1 (no pane-enter opacity dip that flashes
           // static header/composer chrome and churns a full-pane GPU layer).
           <div
-            key={id}
+            key={paneKey}
             data-testid="session-detail"
             className="max-md:contents md:flex md:h-full md:min-h-0 md:min-w-0 md:flex-1 md:flex-col md:overflow-hidden"
           >
             {isNewSessionId(id) ? (
               <NewSessionGuidedView />
-            ) : jobIdFromSessionId(id) ? (
-              <NewSessionJobView jobId={jobIdFromSessionId(id)!} />
+            ) : jobId ? (
+              <NewSessionJobView jobId={jobId} />
             ) : (
               <SessionDetail id={id} />
             )}

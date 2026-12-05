@@ -204,7 +204,6 @@ function useJobHandoff(options: {
       .then(() => performance.now())
     void Promise.all([detail, list]).then(([detailAt, listAt]) => {
       if (!active) return
-      clearJobSeed(jobId)
       if (prompt) rememberHandoffPrompt(targetId, prompt)
       if (visitPath) recordVisit(visitPath)
       if (warning) toast.warning(warning, { className: CARRY_TOAST })
@@ -219,7 +218,7 @@ function useJobHandoff(options: {
         to: '/{-$locale}/console/sessions/$id',
         params: { locale: localeParam, id: targetId },
         replace: true,
-      })
+      }).finally(() => clearJobSeed(jobId))
     })
     return () => {
       active = false

@@ -25,14 +25,19 @@ export function SlashCommandRow({
   const command = message.text || t`Command output`
   const output = message.body ?? ''
   const head = (
-    <span className="flex min-w-0 items-center gap-1.5 text-caption text-brand-label">
+    <span className="flex min-w-0 max-w-full items-center gap-1.5 text-caption text-brand-label">
       <SquareSlash size={13} aria-hidden className="shrink-0" />
-      <span className="truncate font-mono text-brand-muted">{command}</span>
+      <span className="min-w-0 truncate font-mono text-brand-muted">
+        {command}
+      </span>
     </span>
   )
   const short = output && !output.includes('\n') && output.length <= 120
   return (
-    <div className="grid gap-1 py-0.5" data-testid="slash-command">
+    <div
+      className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 py-0.5"
+      data-testid="slash-command"
+    >
       {!output ? (
         head
       ) : short ? (
@@ -41,8 +46,12 @@ export function SlashCommandRow({
           <span className="text-caption text-brand-muted">{output}</span>
         </span>
       ) : (
-        <Disclosure chevron={false} title={head} triggerClassName="w-auto">
-          <pre className="mt-1 max-h-72 overflow-auto rounded-card bg-brand-surface px-3 py-2 font-mono text-meta leading-snug whitespace-pre-wrap text-brand-muted">
+        <Disclosure
+          chevron={false}
+          title={head}
+          triggerClassName="w-auto max-w-full"
+        >
+          <pre className="mt-1 max-h-72 min-w-0 max-w-full overflow-auto rounded-card bg-brand-surface px-3 py-2 font-mono text-meta leading-snug [overflow-wrap:anywhere] whitespace-pre-wrap text-brand-muted">
             {output}
           </pre>
         </Disclosure>
@@ -139,7 +148,11 @@ export function TaskEventRow({
           </pre>
         </>
       ) : (
-        <Disclosure chevron={false} title={head} triggerClassName="w-auto">
+        <Disclosure
+          chevron={false}
+          title={head}
+          triggerClassName="w-auto max-w-full"
+        >
           <pre className="mt-1 max-h-72 min-w-0 max-w-full overflow-auto rounded-card bg-brand-surface px-3 py-2 font-mono text-meta leading-snug [overflow-wrap:anywhere] whitespace-pre-wrap text-brand-muted">
             {event}
           </pre>
@@ -168,17 +181,24 @@ export function ThoughtRow({
   const full = message.body ?? ''
   const expandable = Boolean(full && full !== preview)
   const head = (
-    <span className="flex min-w-0 items-center gap-1.5 text-meta text-brand-label">
+    <span className="flex min-w-0 max-w-full items-center gap-1.5 text-meta text-brand-label">
       <Sparkles size={12} aria-hidden className="shrink-0 opacity-75" />
       <span className="shrink-0 font-medium">{t`Thinking`}</span>
-      <span className="truncate text-brand-muted">{preview}</span>
+      <span className="min-w-0 truncate text-brand-muted">{preview}</span>
     </span>
   )
   return (
-    <div className="grid gap-1 py-0.5" data-testid="thought-row">
+    <div
+      className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 py-0.5"
+      data-testid="thought-row"
+    >
       {expandable ? (
-        <Disclosure chevron={false} title={head} triggerClassName="w-auto">
-          <p className="mt-1 max-h-64 overflow-y-auto rounded-card bg-brand-surface px-3 py-2 text-caption leading-relaxed whitespace-pre-wrap text-brand-muted">
+        <Disclosure
+          chevron={false}
+          title={head}
+          triggerClassName="w-auto max-w-full"
+        >
+          <p className="mt-1 max-h-64 min-w-0 overflow-y-auto rounded-card bg-brand-surface px-3 py-2 text-caption leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap text-brand-muted">
             {full}
           </p>
         </Disclosure>

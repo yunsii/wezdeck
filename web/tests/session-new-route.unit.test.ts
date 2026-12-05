@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest'
 
 import {
   NEW_SESSION_ID,
+  clearJobSeed,
   isLocalNewSessionJob,
   isNewSessionId,
   isVirtualSessionId,
   jobIdFromSessionId,
+  jobPaneKey,
   jobSessionId,
+  linkJobPaneKey,
   newLocalJobId,
   resolveJobTargetSessionId,
   stageStepState,
@@ -33,6 +36,16 @@ describe('session-new virtual route helpers', () => {
     expect(jobIdFromSessionId(jobSessionId(local))).toBe(local)
     expect(isVirtualSessionId(jobSessionId(local))).toBe(true)
     expect(newLocalJobId()).not.toBe(local)
+  })
+
+  it('keeps one stable pane key across local-to-host job upgrade', () => {
+    const local = newLocalJobId()
+    expect(jobPaneKey(local)).toBe(local)
+    linkJobPaneKey(local, 'host-1')
+    expect(jobPaneKey('host-1')).toBe(local)
+    expect(jobPaneKey('other-job')).toBe('other-job')
+    clearJobSeed('host-1')
+    expect(jobPaneKey('host-1')).toBe('host-1')
   })
 
   it('resolves real session id from job.session_id or newly listed worktree session', () => {

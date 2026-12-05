@@ -63,6 +63,13 @@ function sectionOf(pathname: string) {
     .split('/')[0]
 }
 
+function sessionDetailId(pathname: string): string | null {
+  const match = (consolePath(pathname) ?? '').match(
+    /^\/console\/sessions\/([^/]+)$/,
+  )
+  return match ? match[1] : null
+}
+
 /**
  * false = no transition (first load, only search / hash changed, leaving the
  * console, another section: sidebar, tabs, palette). Within one section (`within`, so a wide split keeps its
@@ -81,13 +88,18 @@ export function transitionTypes(
   // another section (sidebar, tabs, palette): instant, whatever the depths
   if (sectionOf(fromLocation.pathname) !== sectionOf(toLocation.pathname))
     return false
+  const fromSession = sessionDetailId(fromLocation.pathname)
+  const toSession = sessionDetailId(toLocation.pathname)
   // A back snapshot can apply the detail's offset to the fresh list scroller
   // after restoration (817px on a phone-sized live page). Show the list directly.
+  if (fromSession && consolePath(toLocation.pathname) === '/console/sessions')
+    return false
+  // Creation-flow hops share the session frame in place: submitting /new into
+  // an optimistic local job, upgrading to the host job id, and handing off to
+  // the real session all swap directly without fading through blank.
   if (
-    /^\/console\/sessions\/[^/]+$/.test(
-      consolePath(fromLocation.pathname) ?? '',
-    ) &&
-    consolePath(toLocation.pathname) === '/console/sessions'
+    (fromSession === 'new' && toSession?.startsWith('job-')) ||
+    (fromSession?.startsWith('job-') && toSession !== null)
   )
     return false
   // a wide split: the list stays and the pane swaps at once — the fade

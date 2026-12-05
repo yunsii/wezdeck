@@ -3,6 +3,7 @@
 import { useLingui } from '@lingui/react/macro'
 import { NoticeIcon } from '#/components/ui/notice-icon'
 import { Link } from '@tanstack/react-router'
+import { useEffect, useMemo } from 'react'
 import type { RefObject } from 'react'
 
 import { cn } from '#/lib/utils'
@@ -181,7 +182,14 @@ export function SessionThreadBody({
   onResolvePrompt?: PromptResolveFn
 }) {
   const handoff = handoffPrompt(id)
-  if (handoff && messages.length) forgetHandoffPrompt(id)
+  useEffect(() => {
+    if (handoff && messages.length) forgetHandoffPrompt(id)
+  }, [handoff, id, messages.length])
+  const usingHandoff = !messages.length && !pending.length && Boolean(handoff)
+  const handoffMessages = useMemo<Array<Message>>(
+    () => (usingHandoff ? [{ role: 'user', text: handoff }] : []),
+    [usingHandoff, handoff],
+  )
   return (
     <div
       data-testid="session-thread-scroll"
@@ -200,14 +208,16 @@ export function SessionThreadBody({
             <span className="min-w-0 break-words">{detailError.message}</span>
           </p>
         ) : null}
-        {messages.length || pending.length ? (
+        {messages.length || pending.length || usingHandoff ? (
           <>
-            <StickyPrompt
-              end={end}
-              messages={messages}
-              start={start}
-              following={followPinned}
-            />
+            {messages.length ? (
+              <StickyPrompt
+                end={end}
+                messages={messages}
+                start={start}
+                following={followPinned}
+              />
+            ) : null}
             <ThreadPagingBar
               total={total}
               shown={shown}
@@ -218,8 +228,8 @@ export function SessionThreadBody({
               onLoadEarlier={onLoadManual}
             />
             <ChatThread
-              messages={messages}
-              start={start}
+              messages={usingHandoff ? handoffMessages : messages}
+              start={usingHandoff ? 0 : start}
               busy={busy}
               activity={busy ? activityOf(data) : undefined}
               {...pendingProps}
@@ -234,13 +244,6 @@ export function SessionThreadBody({
               streaming={busy ? data?.streaming : undefined}
             />
           </>
-        ) : handoff ? (
-          <ChatThread
-            messages={[{ role: 'user', text: handoff }]}
-            start={0}
-            busy={busy}
-            activity={busy ? activityOf(data) : undefined}
-          />
         ) : data ? (
           <EmptySession data={data} />
         ) : null}

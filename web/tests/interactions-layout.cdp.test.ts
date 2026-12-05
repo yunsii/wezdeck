@@ -1,8 +1,10 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/console-interactions.tsx web/src/components/ui/section-heading.tsx web/src/components/deck/section-strip.tsx
+// covers: web/src/features/chat-command.tsx web/src/components/ui/disclosure.tsx
 import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { hydrated } from './hydrated'
 
 // 交互调试 on a desk: the case list and the detail each scroll on their own,
 // pinned in view; the list's group headings and the detail's title stick.
@@ -145,6 +147,37 @@ describe('Interaction debugging layout', () => {
     await expect
       .poll(() => title.textContent())
       .toBe((await headings.nth(1).textContent())?.trim())
+    // ThoughtRow with a long preview must truncate within the phone viewport
+    // rather than overflowing past the right edge (2026-12-05).
+    await small.goto(`${base}/zh/console/me/interactions#agy-thought`)
+    await hydrated(small)
+    const thought = small.getByTestId('thought-row').first()
+    await thought.waitFor({ timeout: 20_000 })
+    const collapsed = await small.evaluate(() => {
+      const row = document.querySelector('[data-testid=thought-row]')!
+      const button = row.querySelector('button')!
+      const scroller = document.querySelector<HTMLElement>('.vt-page')!
+      return {
+        viewport: innerWidth,
+        rowRight: Math.ceil(row.getBoundingClientRect().right),
+        buttonRight: Math.ceil(button.getBoundingClientRect().right),
+        pageOverflow: Math.ceil(scroller.scrollWidth - scroller.clientWidth),
+      }
+    })
+    expect(collapsed.rowRight).toBeLessThanOrEqual(collapsed.viewport)
+    expect(collapsed.buttonRight).toBeLessThanOrEqual(collapsed.rowRight)
+    expect(collapsed.pageOverflow).toBeLessThanOrEqual(1)
+    await thought.locator('button').click()
+    const expanded = await small.evaluate(() => {
+      const row = document.querySelector('[data-testid=thought-row]')!
+      const body = row.querySelector('p')
+      return {
+        viewport: innerWidth,
+        bodyRight: body ? Math.ceil(body.getBoundingClientRect().right) : -1,
+      }
+    })
+    expect(expanded.bodyRight).toBeGreaterThan(0)
+    expect(expanded.bodyRight).toBeLessThanOrEqual(expanded.viewport)
     await phone.close()
   })
 })

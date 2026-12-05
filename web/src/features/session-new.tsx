@@ -46,6 +46,7 @@ import {
   clearJobSeed,
   isNewSessionId,
   jobSessionId,
+  linkJobPaneKey,
   newLocalJobId,
   rememberJobSeed,
   setNewSessionDraft,
@@ -409,8 +410,8 @@ function NewSessionGuidedForm({
       revokeComposerImages(images)
       imageDraft.setImages([])
       void forgetPicks(`session-new-${anchor ?? 'new'}`)
-      clearJobSeed(localId)
       rememberJobSeed(res.job, seedData)
+      linkJobPaneKey(localId, res.job)
       trace('session-new', { action: 'accepted', job: res.job, mode })
       void queryClient.invalidateQueries({ queryKey: ['remote', 'sessions'] })
       if (viewingLocalJob())
@@ -418,7 +419,8 @@ function NewSessionGuidedForm({
           to: '/{-$locale}/console/sessions/$id',
           params: { locale: localeParam, id: jobSessionId(res.job) },
           replace: true,
-        })
+        }).finally(() => clearJobSeed(localId))
+      else clearJobSeed(localId)
     } catch (e) {
       clearJobSeed(localId)
       trace('session-new', {
