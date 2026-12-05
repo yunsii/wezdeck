@@ -71,15 +71,45 @@ Non-goals:
 
 ```mermaid
 flowchart LR
-  SC["scenario.yaml<br/>(consumer)"] --> RUN["ux-patrol run"]
-  RUN --> GUARD["read-only guard<br/>CDP Fetch"]
-  RUN --> COL["collectors<br/>trace · LoAF · CLS · INP · DOM · axe"]
-  COL --> DET["detectors<br/>rules, no model"]
-  DET --> EV[("OUT/<br/>summary.json · evidence")]
-  EV --> JUDGE["ux-patrol judge<br/>model panel, ≥2 votes"]
+  SC["scenario.yaml<br/>(consumer)"] --> RUN
+  subgraph RUN["ux-patrol run (P0)"]
+    direction TB
+    BR["browser<br/>headless Chromium · headed host Chrome over CDP"]
+    CAL["CPU calibration<br/>BenchmarkIndex → rate per tier"]
+    GUARD["read-only guard<br/>route · WebSocket · never_click"]
+    INT["intents → mouse · touch · keyboard"]
+    COL["collectors<br/>trace frames · LoAF · CLS · INP · DOM"]
+    DET["detectors<br/>rules, no model"]
+    BR --> CAL --> GUARD --> INT --> COL --> DET
+  end
+  RUN --> EV[("OUT/<br/>summary.json · evidence")]
+  EV --> JUDGE["ux-patrol judge (P1)<br/>model panel, ≥2 votes"]
   JUDGE --> F[("findings.json")]
-  SC --> EXP["ux-patrol explore<br/>persona agents"]
+  SC --> EXP["ux-patrol explore (P2)<br/>persona agents"]
   EXP --> RUN
+```
+
+One `run`, from launch to exit code:
+
+```mermaid
+flowchart TD
+  A["load scenario, pick devices"] --> B{"--browser"}
+  B -->|headless| B1["launch Chromium in WSL"]
+  B -->|windows| B2["start own Chrome on the host<br/>connectOverCDP"]
+  B1 --> C{"mobile CPU tiers?"}
+  B2 --> C
+  C -->|yes| C1["calibrate: host BenchmarkIndex,<br/>bisect rate per tier, verify ±5%"]
+  C -->|no| D
+  C1 --> D["next device × repeat"]
+  D --> E["re-measure host, rescale tier rate"]
+  E --> F["fresh context: guard, collector script,<br/>device profile, CPU / network throttling"]
+  F --> G{"profile verified in page<br/>and page visible?"}
+  G -->|no| X["setup error → exit 2"]
+  G -->|yes| H["steps: intent → input,<br/>trace per step, layout scan at snapshots"]
+  H --> I["detect candidates per step"]
+  I --> D
+  D -->|all done| J["majority vote across repeats"]
+  J --> K["host drift check, summary.json + evidence<br/>exit 1 with candidates, 0 when clean"]
 ```
 
 Three layers, each usable alone:
@@ -390,10 +420,11 @@ cropped screenshot so the judge can drop invisible ones.
 
 The guard is in the engine, not in prompts.
 
-- CDP `Fetch.enable` on all requests. `GET`, `HEAD` and `OPTIONS` pass.
-  `POST`, `PUT`, `PATCH` and `DELETE` are failed with `BlockedByClient`
-  unless the path is in the scenario's `allow_post`. WebSocket frames from
-  the page are not sent.
+- Playwright `context.route` on every request (CDP `Fetch` underneath).
+  `GET`, `HEAD` and `OPTIONS` pass. `POST`, `PUT`, `PATCH` and `DELETE`
+  are aborted unless the path is in the scenario's `allow_post`.
+  `routeWebSocket` drops frames from the page to the server, and service
+  workers are blocked so no request escapes the route.
 - `block_hosts` (the target's telemetry and analytics) are failed for every
   method, so patrol traffic does not pollute the product's metrics.
 - `never_click` selectors and text patterns are checked before each click
