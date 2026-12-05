@@ -8,7 +8,6 @@ import { useId, useState } from 'react'
 
 import { DetailHeader } from '#/components/deck/detail-header'
 import { Led } from '#/components/deck/led'
-import type { LedTone } from '#/components/deck/led'
 import {
   HeaderIconButton,
   ListHeader,
@@ -26,6 +25,7 @@ import { CountBadge } from '#/components/ui/count-badge'
 import { SettingRow } from '#/components/ui/setting-row'
 import { Skeleton, SkeletonGroup } from '#/components/ui/skeleton'
 import { Switch } from '#/components/ui/switch'
+import { AgentAvatar } from './agent-avatar'
 import type { Section } from './console-interactions-sections'
 
 type Filter = 'inbox' | 'running' | 'all'
@@ -34,19 +34,23 @@ const ROWS: Array<{
   id: string
   title: string
   preview: string
-  tone: LedTone
+  /** the agent's avatar, its turn status the top-left dot (as 会话 rows) */
+  agent: string
+  tone: 'running' | 'waiting' | 'done' | 'error'
   unread?: number
   tag?: string
 }> = [
   {
     id: 'a',
     title: '工单流程图 + 节点交互',
+    agent: 'claude',
     preview: '正在运行 Bash · pnpm test',
     tone: 'running',
   },
   {
     id: 'b',
     title: 'R2 直传自动重试',
+    agent: 'codex',
     preview: '等你确认：允许执行 git push？',
     tone: 'waiting',
     unread: 2,
@@ -55,6 +59,7 @@ const ROWS: Array<{
   {
     id: 'c',
     title: '周报读哪张表',
+    agent: 'grok',
     preview: '已完成：两张表合并统计',
     tone: 'done',
     unread: 1,
@@ -62,6 +67,7 @@ const ROWS: Array<{
   {
     id: 'd',
     title: '迁移 skills 到内网',
+    agent: 'agy',
     preview: '失败：npm 403',
     tone: 'error',
   },
@@ -126,9 +132,9 @@ function ListDemo() {
               type="button"
               data-selected={selected === row.id ? '' : undefined}
               onClick={() => setSelected(row.id)}
-              className="list-row flex h-16 w-full items-center gap-3 px-3 text-left"
+              className="list-row flex h-18 w-full items-center gap-3 px-3 text-left"
             >
-              <Led tone={row.tone} size={12} />
+              <AgentAvatar agent={row.agent} size={48} tone={row.tone} />
               <span className="grid min-w-0 flex-1">
                 <span className="flex min-w-0 items-center gap-1.5">
                   <span className="truncate text-body font-medium text-brand-text">
@@ -250,9 +256,7 @@ function LoadingDemo() {
           <div className="grid gap-3 p-3">
             {ROWS.slice(0, 3).map((row) => (
               <span key={row.id} className="flex h-10 items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-full bg-brand-soft">
-                  <Led tone={row.tone} />
-                </span>
+                <AgentAvatar agent={row.agent} size={40} tone={row.tone} />
                 <span className="grid min-w-0 flex-1">
                   <span className="truncate text-body">{row.title}</span>
                   <span className="truncate text-caption text-brand-muted">
