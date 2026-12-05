@@ -14,7 +14,7 @@ import { ChatListItem } from './session-list-item'
 import { useChatPreviewLabels, useChatTimeLabel } from './session-list'
 import { RepoSectionHeader } from './repo-section-header'
 
-type Sample = {
+export type Sample = {
   id: string
   zh: string
   en: string
@@ -142,7 +142,7 @@ function useCycledStep() {
   return STEPS[index]
 }
 
-const card = (
+export const card = (
   id: string,
   index: number,
   row: Partial<SessionCard>,
@@ -163,7 +163,10 @@ const card = (
   ...row,
 })
 
-const chatOf = (sample: Sample): SessionChat => {
+/** a sample's rows as one chat of the demo repository (also 界面规范组件) */
+export const chatOf = (
+  sample: Pick<Sample, 'id' | 'rows' | 'unread'>,
+): SessionChat => {
   const sessions = sample.rows.map((row, index) => card(sample.id, index, row))
   return {
     key: `/demo/wezdeck/${sample.id}`,
@@ -179,7 +182,7 @@ const chatOf = (sample: Sample): SessionChat => {
   }
 }
 
-const inert = (event: MouseEvent) => {
+export const inert = (event: MouseEvent) => {
   event.preventDefault()
   event.stopPropagation()
 }

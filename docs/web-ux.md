@@ -125,7 +125,7 @@ in the list's view when it is opened by address, a key or a reload (会话 and
 工单, `session-list-reveal.tsx`). The bar
 marker (`.row-selected::before`) and bar-only rows go.
 
-### 4. Detail header — `DetailHeader`
+### 4. Detail header — `DetailTitle`
 
 Session, ticket, host item, 我的 item: one header, a 56 px bar (a 55 px row
 (`DETAIL_ROW`) plus the hairline, level with the list head; `detailBar`, §1): back (phone) · avatar or
@@ -309,7 +309,7 @@ went back to, then gone — and the session page had its own centred pills):
 | Step | Scope | Status |
 |---|---|---|
 | P0 | this spec | done 2026-12-03 |
-| P1 | components: `ListHeader` / `SearchField` / `SearchTrigger` / `HeaderIconButton` / `PrimaryAction` (`components/deck/list-header.tsx`), `DetailHeader`, `SettingRow` + `Switch`, `CountBadge`; `Segmented` counts as corner badges; `.list-row[data-selected]` + `--row-selected`; 交互调试 › 界面规范 › 界面规范组件 | done 2026-12-03 |
+| P1 | components: `ListBar` / `ToolBar`, `SearchField` / `SearchTrigger` / `HeaderIconButton` / `PrimaryAction` (`components/deck/list-header.tsx`), `DetailTitle`, `SettingRow` + `Switch`, `CountBadge`; view tabs count as corner badges; `.list-row[data-selected]` + `--row-selected`; 交互调试 › 界面规范 › 界面规范组件 renders the pages' own pieces fed samples (`ViewTabsBar`, `TagFilterTrigger`, `ChatListItem`, `SessionListSkeleton`) — the demo-only `ListHeader` / `DetailHeader` copies went stale and were removed 2026-12-05 | done 2026-12-03 |
 | P2 | pages: 会话 list (filter on top, solid rows), 工单 list, 主机 › 快捷控制 (One Client `Switch`, `warpReason`), ticket detail cards flat, 我的 / 主机 / 诊断 / 智能体 / 交互调试 lists solid. `.row-selected` remains only on the public landing / 架构解析 pages | done 2026-12-03 |
 | P2.1 | background levels (§1): session and ticket headers on one `DetailTitle` row; header, list heads, composer and tab bar flat surface (no glass; §11); composer field filled | done 2026-12-03 |
 | P3a | cache tiers: `persistedKey` (`lib/query-provider.tsx`) adds host snapshots (`runtime/*` but `diagnostics`), `host.*` status, habit report and schedule, scheduled tasks, push status and terminal client to the persisted tier; `persist-tiers.unit.test.ts` pins the list | done 2026-12-03 |

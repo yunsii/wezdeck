@@ -5,7 +5,6 @@
 // frame, no coloured strip (§1 background levels). SessionHeader and
 // TicketHeader keep their own sticky wrappers and share `detailBar`,
 // `DETAIL_ROW` and `DetailTitle`.
-import { Button } from '#/components/ui/button'
 import { cn } from '#/lib/utils'
 
 import { BackButton } from './back-button'
@@ -55,68 +54,6 @@ export function DetailTitle({
         ) : null}
       </span>
     </>
-  )
-}
-
-export function DetailHeader({
-  back,
-  lead,
-  title,
-  subtitle,
-  actions,
-  onTitleClick,
-  titleLabel,
-  className,
-}: {
-  /** phone back: what it goes to and how (BackButton) */
-  back?: { label: string; onClick: () => void }
-  /** avatar or status LED */
-  lead?: React.ReactNode
-  title: React.ReactNode
-  subtitle?: React.ReactNode
-  /** HeaderIconButton(s), ⓘ last */
-  actions?: React.ReactNode
-  /** a tap on the title opens the item's info (会话信息) */
-  onTitleClick?: () => void
-  /** what the title tap opens, for screen readers */
-  titleLabel?: string
-  className?: string
-}) {
-  const body = <DetailTitle lead={lead} title={title} subtitle={subtitle} />
-  return (
-    <header
-      data-detail-header
-      className={cn(
-        DETAIL_ROW,
-        detailBar,
-        'shrink-0 pr-2 pl-1 md:pl-4',
-        className,
-      )}
-    >
-      {back ? (
-        <BackButton
-          label={back.label}
-          onClick={back.onClick}
-          className="md:hidden"
-        />
-      ) : null}
-      {onTitleClick ? (
-        <Button
-          variant="plain"
-          type="button"
-          title={titleLabel}
-          onClick={onTitleClick}
-          className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-control"
-        >
-          {body}
-        </Button>
-      ) : (
-        <div className="flex min-w-0 flex-1 items-center gap-2.5">{body}</div>
-      )}
-      {actions ? (
-        <div className="flex shrink-0 items-center gap-0.5">{actions}</div>
-      ) : null}
-    </header>
   )
 }
 

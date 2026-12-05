@@ -575,7 +575,7 @@ msgstr "Align the navigation rail and intro pages with the chat list."
 
 #: src/features/console-diagnostics.tsx:162
 #: src/features/sent-history.tsx:225
-#: src/features/session-view-tabs.tsx:49
+#: src/features/session-view-tabs.tsx:51
 msgid "All"
 msgstr "All"
 
@@ -600,7 +600,7 @@ msgstr "All repos"
 msgid "All sent messages have been confirmed."
 msgstr "All sent messages have been confirmed."
 
-#: src/features/session-tag-filter.tsx:153
+#: src/features/session-tag-filter.tsx:174
 msgid "All sessions"
 msgstr "All sessions"
 
@@ -1115,7 +1115,7 @@ msgstr "cancel"
 #: src/features/session-handoff.tsx:303
 #: src/features/session-purpose.tsx:115
 #: src/features/session-restart.tsx:68
-#: src/features/session-tag-filter.tsx:419
+#: src/features/session-tag-filter.tsx:440
 #: src/features/session-tags-editor.tsx:211
 #: src/features/session-worktree-lifecycle.tsx:87
 #: src/features/ticket-info.tsx:223
@@ -1384,7 +1384,7 @@ msgstr "Collapse sessions"
 msgid "Collector"
 msgstr "Collector"
 
-#: src/features/session-tag-filter.tsx:380
+#: src/features/session-tag-filter.tsx:401
 msgid "Colour"
 msgstr "Colour"
 
@@ -1991,7 +1991,7 @@ msgstr "Default mode: auto mode is off"
 msgid "Degraded"
 msgstr "Degraded"
 
-#: src/features/session-tag-filter.tsx:430
+#: src/features/session-tag-filter.tsx:451
 msgid "Delete"
 msgstr "Delete"
 
@@ -2018,7 +2018,7 @@ msgstr "Delete"
 #~ msgid "Delete session"
 #~ msgstr "Delete session"
 
-#: src/features/session-tag-filter.tsx:441
+#: src/features/session-tag-filter.tsx:462
 msgid "Delete tag"
 msgstr "Delete tag"
 
@@ -2202,7 +2202,7 @@ msgstr "done"
 msgid "Done"
 msgstr "Done"
 
-#: src/features/session-tag-filter.tsx:131
+#: src/features/session-tag-filter.tsx:152
 msgctxt "action"
 msgid "Done"
 msgstr "Done"
@@ -2240,8 +2240,8 @@ msgstr "Earlier messages are left out here; the ticket file has them all."
 msgid "Edit"
 msgstr "Edit"
 
-#: src/features/session-tag-filter.tsx:300
-#: src/features/session-tag-filter.tsx:301
+#: src/features/session-tag-filter.tsx:321
+#: src/features/session-tag-filter.tsx:322
 msgid "Edit {tag}"
 msgstr "Edit {tag}"
 
@@ -2255,7 +2255,7 @@ msgstr "Edit and resend"
 msgid "Edit group name"
 msgstr "Edit group name"
 
-#: src/features/session-tag-filter.tsx:121
+#: src/features/session-tag-filter.tsx:142
 msgid "Edit tag"
 msgstr "Edit tag"
 
@@ -2829,7 +2829,7 @@ msgctxt "session status"
 msgid "Idle"
 msgstr "Idle"
 
-#: src/features/session-tag-filter.tsx:387
+#: src/features/session-tag-filter.tsx:408
 msgid "Idle sessions with it wait at the end of the Inbox; not counted in its badge"
 msgstr "Idle sessions with it wait at the end of the Inbox; not counted in its badge"
 
@@ -2868,7 +2868,7 @@ msgstr "Implement done"
 msgid "in progress"
 msgstr "in progress"
 
-#: src/features/session-view-tabs.tsx:48
+#: src/features/session-view-tabs.tsx:50
 msgid "In progress"
 msgstr "In progress"
 
@@ -2880,7 +2880,7 @@ msgstr "In Safari tap Share, then “Add to Home Screen”."
 msgid "In use"
 msgstr "In use"
 
-#: src/features/session-view-tabs.tsx:44
+#: src/features/session-view-tabs.tsx:46
 msgid "Inbox"
 msgstr "Inbox"
 
@@ -3385,7 +3385,7 @@ msgstr "Mention an open repo ticket"
 msgid "Merge"
 msgstr "Merge"
 
-#: src/features/session-tag-filter.tsx:375
+#: src/features/session-tag-filter.tsx:396
 msgid "Merges into the existing tag {next}"
 msgstr "Merges into the existing tag {next}"
 
@@ -3491,13 +3491,13 @@ msgstr "Multiple choice: tap to tick options."
 #~ msgid "Multiple choice: tap to toggle options, then press Enter."
 #~ msgstr "Multiple choice: tap to toggle options, then press Enter."
 
-#: src/features/session-tag-filter.tsx:157
+#: src/features/session-tag-filter.tsx:178
 msgid "My tags"
 msgstr "My tags"
 
 #: src/features/collab-metrics.tsx:252
-#: src/features/session-tag-filter.tsx:365
-#: src/features/session-tag-filter.tsx:370
+#: src/features/session-tag-filter.tsx:386
+#: src/features/session-tag-filter.tsx:391
 msgid "Name"
 msgstr "Name"
 
@@ -3835,7 +3835,7 @@ msgstr "No repositories yet"
 msgid "No sent messages recorded yet."
 msgstr "No sent messages recorded yet."
 
-#: src/features/session-view-tabs.tsx:120
+#: src/features/session-view-tabs.tsx:143
 msgid "No session is running."
 msgstr "No session is running."
 
@@ -3855,7 +3855,7 @@ msgstr "No sessions with this tag."
 msgid "No submitted input activity in this period."
 msgstr "No submitted input activity in this period."
 
-#: src/features/session-tag-filter.tsx:171
+#: src/features/session-tag-filter.tsx:192
 msgid "No tags yet: add them from a session's menu."
 msgstr "No tags yet: add them from a session's menu."
 
@@ -4005,7 +4005,7 @@ msgstr "Nothing is waiting on you. Replies and failed runs show up here."
 msgid "Nothing matches"
 msgstr "Nothing matches"
 
-#: src/features/session-view-tabs.tsx:119
+#: src/features/session-view-tabs.tsx:142
 msgid "Nothing needs you right now."
 msgstr "Nothing needs you right now."
 
@@ -4084,7 +4084,7 @@ msgstr "Offline, try again later"
 msgid "On"
 msgstr "On"
 
-#: src/features/session-tag-filter.tsx:405
+#: src/features/session-tag-filter.tsx:426
 msgid "On {count} session(s)"
 msgstr "On {count} session(s)"
 
@@ -4792,7 +4792,7 @@ msgstr "Remove"
 msgid "Remove {tag}"
 msgstr "Remove {tag}"
 
-#: src/features/session-tag-filter.tsx:411
+#: src/features/session-tag-filter.tsx:432
 msgid "Remove {tag} from {count} session(s)?"
 msgstr "Remove {tag} from {count} session(s)?"
 
@@ -5682,7 +5682,7 @@ msgstr "Session tags"
 msgid "Session titles"
 msgstr "Session titles"
 
-#: src/features/session-view-tabs.tsx:55
+#: src/features/session-view-tabs.tsx:87
 msgid "Session views"
 msgstr "Session views"
 
@@ -5754,7 +5754,7 @@ msgstr "Show fewer"
 msgid "Show history before compaction"
 msgstr "Show history before compaction"
 
-#: src/features/session-tag-filter.tsx:386
+#: src/features/session-tag-filter.tsx:407
 msgid "Show in Inbox"
 msgstr "Show in Inbox"
 
@@ -5783,7 +5783,7 @@ msgstr "Showing the first 256 KB of this file."
 msgid "showing the last copy"
 msgstr "showing the last copy"
 
-#: src/features/session-tag-filter.tsx:287
+#: src/features/session-tag-filter.tsx:308
 msgid "Shown in Inbox"
 msgstr "Shown in Inbox"
 
@@ -6140,7 +6140,7 @@ msgstr "System disk"
 msgid "System disk is low: {gib} GiB free"
 msgstr "System disk is low: {gib} GiB free"
 
-#: src/features/session-tag-filter.tsx:176
+#: src/features/session-tag-filter.tsx:197
 msgid "System markers"
 msgstr "System markers"
 
@@ -6152,14 +6152,14 @@ msgstr "System timers"
 msgid "Tag limit reached"
 msgstr "Tag limit reached"
 
-#: src/features/session-tag-filter.tsx:104
-#: src/features/session-tag-filter.tsx:105
-#: src/features/session-tag-filter.tsx:121
+#: src/features/session-tag-filter.tsx:84
+#: src/features/session-tag-filter.tsx:85
+#: src/features/session-tag-filter.tsx:142
 msgid "Tags"
 msgstr "Tags"
 
-#: src/features/session-tag-filter.tsx:104
-#: src/features/session-tag-filter.tsx:105
+#: src/features/session-tag-filter.tsx:84
+#: src/features/session-tag-filter.tsx:85
 msgid "Tags · filter: {label}"
 msgstr "Tags · filter: {label}"
 
@@ -6871,12 +6871,12 @@ msgctxt "git"
 msgid "Untracked"
 msgstr "Untracked"
 
-#: src/features/session-tag-filter.tsx:90
+#: src/features/session-tag-filter.tsx:123
 #: src/features/session-tags-editor.tsx:349
 msgid "Update failed"
 msgstr "Update failed"
 
-#: src/features/session-tag-filter.tsx:89
+#: src/features/session-tag-filter.tsx:122
 #: src/features/session-tags-editor.tsx:349
 msgid "Update pending"
 msgstr "Update pending"

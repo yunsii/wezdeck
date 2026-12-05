@@ -62,6 +62,39 @@ export function useSessionTagFilter() {
   return { selected, select }
 }
 
+/** the list bar's tag button (the panel's trigger; also 交互调试 ›
+ * 界面规范组件): a dot while a filter is on */
+export function TagFilterTrigger({
+  filter,
+  onOpen,
+}: {
+  /** the filtering tag's name; empty when none */
+  filter: string
+  onOpen: () => void
+}) {
+  const { t } = useLingui()
+  // `label`: the catalog's message names it so
+  const label = filter
+  return (
+    <Button
+      variant="plain"
+      size="none"
+      type="button"
+      data-testid="session-tag-filter"
+      aria-label={label ? t`Tags · filter: ${label}` : t`Tags`}
+      title={label ? t`Tags · filter: ${label}` : t`Tags`}
+      aria-haspopup="dialog"
+      onClick={onOpen}
+      className="relative flex size-9 shrink-0 items-center justify-center rounded-control text-brand-muted hover:bg-brand-soft hover:text-brand-text"
+    >
+      <Tags size={17} aria-hidden />
+      {filter ? (
+        <span className="absolute right-0.5 bottom-0.5 size-1.5 rounded-full bg-brand-running" />
+      ) : null}
+    </Button>
+  )
+}
+
 export function SessionTagPanel({
   rows,
   selected,
@@ -96,22 +129,10 @@ export function SessionTagPanel({
   }
   return (
     <>
-      <Button
-        variant="plain"
-        size="none"
-        type="button"
-        data-testid="session-tag-filter"
-        aria-label={selected ? t`Tags · filter: ${label}` : t`Tags`}
-        title={selected ? t`Tags · filter: ${label}` : t`Tags`}
-        aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
-        className="relative flex size-9 shrink-0 items-center justify-center rounded-control text-brand-muted hover:bg-brand-soft hover:text-brand-text"
-      >
-        <Tags size={17} aria-hidden />
-        {selected ? (
-          <span className="absolute right-0.5 bottom-0.5 size-1.5 rounded-full bg-brand-running" />
-        ) : null}
-      </Button>
+      <TagFilterTrigger
+        filter={selected ? label : ''}
+        onOpen={() => setOpen(true)}
+      />
       <Sheet
         open={open}
         onOpenChange={(next) => {

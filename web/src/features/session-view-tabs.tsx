@@ -22,6 +22,13 @@ import type { SessionView } from './session-views'
 
 const BADGE = { waiting: 'action', done: 'done', running: 'running' } as const
 
+export type ViewTab = {
+  view: SessionView
+  label: string
+  count?: number
+  tone?: 'waiting' | 'done' | 'running'
+}
+
 export function SessionViewTabs({ selected }: { selected?: string }) {
   const { t } = useLingui()
   const view = useSessionView()
@@ -33,12 +40,7 @@ export function SessionViewTabs({ selected }: { selected?: string }) {
     nav.queueOf('waiting').stops.length - nav.queueOf('done').stops.length
   const done = nav.queueOf('done').stops.length
   const running = nav.queueOf('running').stops.length
-  const tabs: Array<{
-    view: SessionView
-    label: string
-    count?: number
-    tone?: 'waiting' | 'done' | 'running'
-  }> = [
+  const tabs: Array<ViewTab> = [
     {
       view: 'inbox',
       label: t`Inbox`,
@@ -50,6 +52,36 @@ export function SessionViewTabs({ selected }: { selected?: string }) {
   ]
   if (!loaded) return null
   return (
+    <ViewTabsBar
+      tabs={tabs}
+      value={view}
+      onPick={(tab) => {
+        const active = tab.view === view
+        if (active) resetQueue()
+        else afterPaint(() => setSessionView(tab.view))
+        trace('session-follow', {
+          action: active ? 'view-reread' : 'view-switch',
+          view: tab.view,
+          from: view,
+          count: tab.count ?? -1,
+        })
+      }}
+    />
+  )
+}
+
+/** the tabs as drawn, no data: the list above and 交互调试 › 界面规范组件 */
+export function ViewTabsBar({
+  tabs,
+  value,
+  onPick,
+}: {
+  tabs: Array<ViewTab>
+  value: SessionView
+  onPick: (tab: ViewTab) => void
+}) {
+  const { t } = useLingui()
+  return (
     <div
       role="tablist"
       aria-label={t`Session views`}
@@ -57,11 +89,11 @@ export function SessionViewTabs({ selected }: { selected?: string }) {
       className="relative grid w-full min-w-0 grid-cols-3 rounded-card bg-[var(--segment-track)] p-[3px]"
     >
       <SlideIndicator
-        value={view}
+        value={value}
         className="rounded-control bg-[var(--segment-thumb)] shadow-[0_1px_2px_rgba(17,21,28,0.12)]"
       />
       {tabs.map((tab) => {
-        const active = tab.view === view
+        const active = tab.view === value
         return (
           <Button
             variant="plain"
@@ -72,16 +104,7 @@ export function SessionViewTabs({ selected }: { selected?: string }) {
             data-view={tab.view}
             data-slide-key={tab.view}
             data-count={tab.count}
-            onClick={() => {
-              if (active) resetQueue()
-              else afterPaint(() => setSessionView(tab.view))
-              trace('session-follow', {
-                action: active ? 'view-reread' : 'view-switch',
-                view: tab.view,
-                from: view,
-                count: tab.count ?? -1,
-              })
-            }}
+            onClick={() => onPick(tab)}
             className={cn(
               'relative flex h-8 min-w-0 cursor-pointer items-center justify-center rounded-control px-4 text-caption outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
               active
