@@ -157,8 +157,9 @@ export function SectionStrip({
     const titlesOf = (edge: number) =>
       [...root.querySelectorAll<HTMLElement>('[data-section-title]')].filter(
         (title) => {
-          // a pager's neighbouring view (inert while it peeks in)
-          if (title.closest('[inert]')) return false
+          // a pager's neighbouring view (inert while it peeks in), or a
+          // demo's sample list (交互调试): not the page's sections
+          if (title.closest('[inert], [data-no-section-strip]')) return false
           const scroller = scrollerOf(title)
           if (!scroller) return false
           // the scroller right under the bar, not a nested column's

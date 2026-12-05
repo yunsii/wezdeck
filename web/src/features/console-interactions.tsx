@@ -187,7 +187,12 @@ export function InteractionsPage() {
           </dd>
         </div>
       </dl>
-      <div data-testid="interaction-stage" className="grid min-w-0 gap-2">
+      <div
+        data-testid="interaction-stage"
+        // its sample lists' section titles are not the page's (section-strip)
+        data-no-section-strip
+        className="grid min-w-0 gap-2"
+      >
         <h3 className="flex items-center gap-2 px-1 text-meta font-semibold text-brand-label">
           {p({ zh: '演示', en: 'Demo' })}
           <span className="h-px flex-1 bg-brand-edge" />

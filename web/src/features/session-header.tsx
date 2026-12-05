@@ -69,7 +69,10 @@ function Meter({
         ? 'bg-brand-waiting'
         : 'bg-brand-running'
   return (
-    <span className="relative inline-flex h-6 shrink-0 items-center gap-1 overflow-hidden rounded-full bg-brand-surface px-2 text-meta text-brand-muted">
+    // the track is the segmented track's tone: on the white composer area a
+    // surface-coloured track hid the unused part, and a 93 % fill read as a
+    // pill cut off square (2026-12-05)
+    <span className="relative inline-flex h-6 shrink-0 items-center gap-1 overflow-hidden rounded-full bg-(--segment-track) px-2 text-meta text-brand-muted">
       <span
         aria-hidden
         className={cn('absolute inset-y-0 left-0 opacity-20', fill)}

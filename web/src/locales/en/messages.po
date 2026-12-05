@@ -370,7 +370,7 @@ msgstr "A message sent mid-turn"
 msgid "A multi-repo fanout proposal is waiting for your approval."
 msgstr "A multi-repo fanout proposal is waiting for your approval."
 
-#: src/features/session-header.tsx:229
+#: src/features/session-header.tsx:232
 msgid "A new conversation is starting in this agent"
 msgstr "A new conversation is starting in this agent"
 
@@ -1091,7 +1091,7 @@ msgstr "Cache"
 msgid "Cache hit"
 msgstr "Cache hit"
 
-#: src/features/session-header.tsx:139
+#: src/features/session-header.tsx:142
 msgid "cache hit {hit}%"
 msgstr "cache hit {hit}%"
 
@@ -1567,7 +1567,7 @@ msgstr "Contents"
 msgid "Context"
 msgstr "Context"
 
-#: src/features/session-header.tsx:136
+#: src/features/session-header.tsx:139
 msgid "Context {usedTokens} / {limitTokens}"
 msgstr "Context {usedTokens} / {limitTokens}"
 
@@ -3146,7 +3146,7 @@ msgstr "Light"
 msgid "Limits"
 msgstr "Limits"
 
-#: src/features/session-header.tsx:140
+#: src/features/session-header.tsx:143
 msgid "limits as of {limitsAt}"
 msgstr "limits as of {limitsAt}"
 
@@ -3228,7 +3228,7 @@ msgstr "Loading WSL tasks…"
 #: src/features/host-file-body.tsx:43
 #: src/features/repo-links.tsx:149
 #: src/features/session-global-search-results.tsx:124
-#: src/features/session-header.tsx:337
+#: src/features/session-header.tsx:340
 #: src/features/session-skeleton.tsx:20
 msgid "Loading…"
 msgstr "Loading…"
@@ -4288,7 +4288,7 @@ msgstr "outline a plan before editing"
 msgid "Output"
 msgstr "Output"
 
-#: src/features/session-header.tsx:138
+#: src/features/session-header.tsx:141
 msgid "output {outputTokens}"
 msgstr "output {outputTokens}"
 
@@ -4903,12 +4903,12 @@ msgid "Repo filter"
 msgstr "Repo filter"
 
 #: src/features/composer-suggest-list.tsx:39
-#: src/features/session-header.tsx:383
+#: src/features/session-header.tsx:386
 #: src/features/session-tickets.tsx:218
 msgid "Repo tickets"
 msgstr "Repo tickets"
 
-#: src/features/session-header.tsx:384
+#: src/features/session-header.tsx:387
 msgid "Repo tickets (t)"
 msgstr "Repo tickets (t)"
 
@@ -5031,7 +5031,7 @@ msgstr "Reset · 0% used"
 msgid "Reset this worktree to the latest default branch and restart its agent? Undelivered or local changes block the reset."
 msgstr "Reset this worktree to the latest default branch and restart its agent? Undelivered or local changes block the reset."
 
-#: src/features/session-header.tsx:127
+#: src/features/session-header.tsx:130
 msgid "resets {reset}"
 msgstr "resets {reset}"
 
@@ -5626,7 +5626,7 @@ msgid "Session"
 msgstr "Session"
 
 #: src/features/session-actions.tsx:44
-#: src/features/session-header.tsx:408
+#: src/features/session-header.tsx:411
 msgid "Session actions"
 msgstr "Session actions"
 
@@ -5678,8 +5678,8 @@ msgstr "Session id"
 msgid "Session ID, tmux, transcript file and capabilities"
 msgstr "Session ID, tmux, transcript file and capabilities"
 
-#: src/features/session-header.tsx:326
-#: src/features/session-header.tsx:360
+#: src/features/session-header.tsx:329
+#: src/features/session-header.tsx:363
 #: src/features/session-info.tsx:352
 msgid "Session info"
 msgstr "Session info"
@@ -5707,7 +5707,7 @@ msgstr "Sessions"
 
 #: src/features/console-shell.tsx:90
 #: src/features/landing-page.tsx:90
-#: src/features/session-header.tsx:312
+#: src/features/session-header.tsx:315
 #: src/features/session-list.tsx:175
 #: src/features/session-list.tsx:474
 #: src/features/session-new-header.tsx:23
@@ -6874,8 +6874,8 @@ msgstr "Unlock to resume auto-titling"
 #: src/features/session-commands.tsx:249
 #: src/features/session-global-search-preview.tsx:45
 #: src/features/session-global-search-results.tsx:101
-#: src/features/session-header.tsx:291
-#: src/features/session-header.tsx:293
+#: src/features/session-header.tsx:294
+#: src/features/session-header.tsx:296
 #: src/features/session-info.tsx:224
 msgid "Untitled session"
 msgstr "Untitled session"

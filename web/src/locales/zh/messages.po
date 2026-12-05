@@ -370,7 +370,7 @@ msgstr "运行中发来的消息"
 msgid "A multi-repo fanout proposal is waiting for your approval."
 msgstr "跨仓拆单提案已生成，等待你的审批。"
 
-#: src/features/session-header.tsx:229
+#: src/features/session-header.tsx:232
 msgid "A new conversation is starting in this agent"
 msgstr "正在当前 agent 中开始新对话"
 
@@ -1088,7 +1088,7 @@ msgstr "缓存"
 msgid "Cache hit"
 msgstr "缓存命中"
 
-#: src/features/session-header.tsx:139
+#: src/features/session-header.tsx:142
 msgid "cache hit {hit}%"
 msgstr "缓存命中 {hit}%"
 
@@ -1564,7 +1564,7 @@ msgstr "目录"
 msgid "Context"
 msgstr "上下文"
 
-#: src/features/session-header.tsx:136
+#: src/features/session-header.tsx:139
 msgid "Context {usedTokens} / {limitTokens}"
 msgstr "上下文 {usedTokens} / {limitTokens}"
 
@@ -3143,7 +3143,7 @@ msgstr "浅色"
 msgid "Limits"
 msgstr "额度"
 
-#: src/features/session-header.tsx:140
+#: src/features/session-header.tsx:143
 msgid "limits as of {limitsAt}"
 msgstr "额度更新于{limitsAt}"
 
@@ -3225,7 +3225,7 @@ msgstr "正在加载 WSL 任务…"
 #: src/features/host-file-body.tsx:43
 #: src/features/repo-links.tsx:149
 #: src/features/session-global-search-results.tsx:124
-#: src/features/session-header.tsx:337
+#: src/features/session-header.tsx:340
 #: src/features/session-skeleton.tsx:20
 msgid "Loading…"
 msgstr "加载中…"
@@ -4285,7 +4285,7 @@ msgstr "修改前先制定计划"
 msgid "Output"
 msgstr "输出"
 
-#: src/features/session-header.tsx:138
+#: src/features/session-header.tsx:141
 msgid "output {outputTokens}"
 msgstr "输出 {outputTokens}"
 
@@ -4900,12 +4900,12 @@ msgid "Repo filter"
 msgstr "仓库筛选"
 
 #: src/features/composer-suggest-list.tsx:39
-#: src/features/session-header.tsx:383
+#: src/features/session-header.tsx:386
 #: src/features/session-tickets.tsx:218
 msgid "Repo tickets"
 msgstr "本仓工单"
 
-#: src/features/session-header.tsx:384
+#: src/features/session-header.tsx:387
 msgid "Repo tickets (t)"
 msgstr "本仓工单 (t)"
 
@@ -5028,7 +5028,7 @@ msgstr "已重置 · 已用 0%"
 msgid "Reset this worktree to the latest default branch and restart its agent? Undelivered or local changes block the reset."
 msgstr "将工作树重置到最新默认分支并重启智能体？未交付或有本地改动时会拒绝回收。"
 
-#: src/features/session-header.tsx:127
+#: src/features/session-header.tsx:130
 msgid "resets {reset}"
 msgstr "{reset}重置"
 
@@ -5623,7 +5623,7 @@ msgid "Session"
 msgstr "会话"
 
 #: src/features/session-actions.tsx:44
-#: src/features/session-header.tsx:408
+#: src/features/session-header.tsx:411
 msgid "Session actions"
 msgstr "会话操作"
 
@@ -5675,8 +5675,8 @@ msgstr "会话 ID"
 msgid "Session ID, tmux, transcript file and capabilities"
 msgstr "会话 ID、tmux、记录文件与能力"
 
-#: src/features/session-header.tsx:326
-#: src/features/session-header.tsx:360
+#: src/features/session-header.tsx:329
+#: src/features/session-header.tsx:363
 #: src/features/session-info.tsx:352
 msgid "Session info"
 msgstr "会话信息"
@@ -5704,7 +5704,7 @@ msgstr "会话数"
 
 #: src/features/console-shell.tsx:90
 #: src/features/landing-page.tsx:90
-#: src/features/session-header.tsx:312
+#: src/features/session-header.tsx:315
 #: src/features/session-list.tsx:175
 #: src/features/session-list.tsx:474
 #: src/features/session-new-header.tsx:23
@@ -6871,8 +6871,8 @@ msgstr "解除锁定并恢复自动更新"
 #: src/features/session-commands.tsx:249
 #: src/features/session-global-search-preview.tsx:45
 #: src/features/session-global-search-results.tsx:101
-#: src/features/session-header.tsx:291
-#: src/features/session-header.tsx:293
+#: src/features/session-header.tsx:294
+#: src/features/session-header.tsx:296
 #: src/features/session-info.tsx:224
 msgid "Untitled session"
 msgstr "未命名会话"
