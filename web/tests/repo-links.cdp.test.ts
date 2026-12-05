@@ -153,14 +153,18 @@ describe('Repository links sheet', () => {
       const skeleton = fixturePage.getByTestId('session-skeleton')
       await expect.poll(() => pendingSessions.length).toBeGreaterThan(0)
       await skeleton.waitFor()
+      // the skeleton stands where the loaded list will: same top and height
+      // for the first section header and row (the tabs above are already
+      // drawn — they used to come with the data and push the list 38 px)
+      const box = (el: Element) => {
+        const r = el.getBoundingClientRect()
+        return [Math.round(r.top), Math.round(r.height)]
+      }
       const loadingHeader = await skeleton
         .locator('[data-slot=skeleton-group] > div')
         .first()
-        .evaluate((el) => el.getBoundingClientRect().height)
-      const loadingRow = await skeleton
-        .locator('li')
-        .first()
-        .evaluate((el) => el.getBoundingClientRect().height)
+        .evaluate(box)
+      const loadingRow = await skeleton.locator('li').first().evaluate(box)
       sessionsReady = true
       pendingSessions.splice(0).forEach((send) => send())
       const heading = fixturePage
@@ -168,13 +172,9 @@ describe('Repository links sheet', () => {
         .filter({ has: fixturePage.getByTestId('repo-title') })
         .first()
       await heading.waitFor()
-      await expect
-        .poll(async () => (await heading.boundingBox())?.height)
-        .toBe(loadingHeader)
+      await expect.poll(() => heading.evaluate(box)).toEqual(loadingHeader)
       const row = fixturePage.locator('[data-session="repo-fixture"]')
-      await expect
-        .poll(async () => (await row.boundingBox())?.height)
-        .toBe(loadingRow)
+      await expect.poll(() => row.evaluate(box)).toEqual(loadingRow)
 
       // links live in the title's menu (a long press / right click)
       await hydrated(fixturePage)

@@ -39,6 +39,7 @@ import { useArmRowMenu } from './session-row-menu'
 import { SessionTagsSlot, sessionRowTracks } from './session-tags-editor'
 import { SessionSelection } from './session-row-motion'
 import { markOpening } from './session-recent'
+import { CHAT_ROW_AVATAR, CHAT_ROW_BOX } from './session-row-geometry'
 
 const menuItemClass =
   'flex cursor-default items-center gap-2 rounded-control px-3 py-2 outline-none data-[highlighted]:bg-brand-soft'
@@ -237,12 +238,15 @@ export function ChatGroupRow({
       title={t`Expand sessions`}
       aria-label={groupAriaLabel}
       onClick={toggle}
-      className="list-row flex h-18 w-full min-w-0 select-none items-center gap-3 px-3 py-0.5 text-left"
+      className={cn(
+        'list-row w-full min-w-0 select-none text-left',
+        CHAT_ROW_BOX,
+      )}
     >
       <AgentAvatar
         agent={chat.focus.agent}
         profile={chat.focus.agent_profile}
-        size={48}
+        size={CHAT_ROW_AVATAR}
         tone={focusTone}
         unavailable={
           focusUnavailable ? (focusUnavailable.note ?? '') : undefined

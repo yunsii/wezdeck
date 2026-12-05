@@ -575,7 +575,7 @@ msgstr "把全站导航栏和介绍页统一到会话列表的风格。"
 
 #: src/features/console-diagnostics.tsx:162
 #: src/features/sent-history.tsx:225
-#: src/features/session-view-tabs.tsx:51
+#: src/features/session-view-tabs.tsx:57
 msgid "All"
 msgstr "全部"
 
@@ -1373,7 +1373,7 @@ msgstr "折叠子工单"
 msgid "Collapse message editor"
 msgstr "收起编辑器"
 
-#: src/features/session-chat-group.tsx:309
+#: src/features/session-chat-group.tsx:313
 msgid "Collapse sessions"
 msgstr "折叠会话列表"
 
@@ -2246,7 +2246,7 @@ msgstr "编辑「{tag}」"
 msgid "Edit and resend"
 msgstr "修改重发"
 
-#: src/features/session-chat-group.tsx:342
+#: src/features/session-chat-group.tsx:346
 #: src/features/session-purpose.tsx:59
 #: src/features/session-row-menu.tsx:168
 msgid "Edit group name"
@@ -2414,7 +2414,7 @@ msgstr "展开子工单"
 msgid "Expand message editor"
 msgstr "展开编辑器"
 
-#: src/features/session-chat-group.tsx:237
+#: src/features/session-chat-group.tsx:238
 msgid "Expand sessions"
 msgstr "展开会话列表"
 
@@ -2867,7 +2867,7 @@ msgid "in progress"
 msgstr "进行中"
 
 #: src/components/deck/led.tsx:39
-#: src/features/session-view-tabs.tsx:50
+#: src/features/session-view-tabs.tsx:53
 msgid "In progress"
 msgstr "进行中"
 
@@ -2879,7 +2879,7 @@ msgstr "在 Safari 里点「分享」，再选「添加到主屏幕」。"
 msgid "In use"
 msgstr "仍在使用"
 
-#: src/features/session-view-tabs.tsx:46
+#: src/features/session-view-tabs.tsx:47
 msgid "Inbox"
 msgstr "收件箱"
 
@@ -3226,7 +3226,7 @@ msgstr "正在加载 WSL 任务…"
 #: src/features/repo-links.tsx:149
 #: src/features/session-global-search-results.tsx:124
 #: src/features/session-header.tsx:340
-#: src/features/session-skeleton.tsx:20
+#: src/features/session-skeleton.tsx:26
 msgid "Loading…"
 msgstr "加载中…"
 
@@ -3571,7 +3571,7 @@ msgstr "换行"
 
 #: src/features/repo-section-header.tsx:145
 #: src/features/sent-history-row.tsx:119
-#: src/features/session-chat-group.tsx:169
+#: src/features/session-chat-group.tsx:170
 #: src/features/session-list.tsx:220
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:382
@@ -3597,7 +3597,7 @@ msgstr "新会话组"
 msgid "New session in {label}"
 msgstr "在 {label} 新建会话"
 
-#: src/features/session-chat-group.tsx:357
+#: src/features/session-chat-group.tsx:361
 #: src/features/session-info.tsx:465
 #: src/features/session-new-header.tsx:35
 #: src/features/session-row-menu.tsx:180
@@ -3838,7 +3838,7 @@ msgstr "暂无仓库"
 msgid "No sent messages recorded yet."
 msgstr "暂无已发送消息记录。"
 
-#: src/features/session-view-tabs.tsx:143
+#: src/features/session-view-tabs.tsx:148
 msgid "No session is running."
 msgstr "没有进行中的会话。"
 
@@ -4012,7 +4012,7 @@ msgstr "现在没有等你处理的工单。需要你回复或运行失败的会
 msgid "Nothing matches"
 msgstr "没有匹配项"
 
-#: src/features/session-view-tabs.tsx:142
+#: src/features/session-view-tabs.tsx:147
 msgid "Nothing needs you right now."
 msgstr "现在没有需要你处理的。"
 
@@ -5693,7 +5693,7 @@ msgstr "会话标签"
 msgid "Session titles"
 msgstr "会话标题列表"
 
-#: src/features/session-view-tabs.tsx:87
+#: src/features/session-view-tabs.tsx:92
 msgid "Session views"
 msgstr "会话视图"
 

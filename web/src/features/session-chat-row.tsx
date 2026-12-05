@@ -24,6 +24,7 @@ import { useArmRowMenu } from './session-row-menu'
 import { SessionTagsSlot, sessionRowTracks } from './session-tags-editor'
 import { SessionSelection } from './session-row-motion'
 import { markOpening } from './session-recent'
+import { CHAT_ROW_AVATAR, CHAT_ROW_BOX } from './session-row-geometry'
 
 export function ChatRow({
   chat,
@@ -86,7 +87,7 @@ export function ChatRow({
           onPointerDown={warm}
           onFocus={warm}
           onKeyDown={openSessionRowMenu}
-          className={cn('list-row flex h-18 items-center gap-3 px-3 py-0.5')}
+          className={cn('list-row', CHAT_ROW_BOX)}
           // the open row of the split: Telegram solid (docs/web-ux.md §3);
           // a phone's just-returned row only tints
           data-selected={selected ? '' : undefined}
@@ -95,7 +96,7 @@ export function ChatRow({
           <AgentAvatar
             agent={row.agent}
             profile={row.agent_profile}
-            size={48}
+            size={CHAT_ROW_AVATAR}
             tone={tone}
             unavailable={unavailable ? (unavailable.note ?? '') : undefined}
           />

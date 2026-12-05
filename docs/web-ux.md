@@ -229,6 +229,15 @@ their usual size. Data replaces it with a 150 ms fade (`ContentReveal`), no
 size change. `Loading…` text appears only inside a button or an inline
 action, never as a page or section's content.
 
+The skeleton stands in for the data, never for the frame: the title bar,
+tool bar and view tabs (收件箱 · 进行中 · 全部) are drawn from the first
+frame in their final shape, only without counts. A tab bar that waited for
+the data left a 16 px strip and pushed the whole list 38 px down when it
+came (2026-12-05). A skeleton row or section header takes its classes from
+the same constants as the real one (`session-row-geometry.ts` for 会话), not
+a hand copy. A cdp case holds the first section header's and row's top and
+height between loading and loaded (`repo-links.cdp`).
+
 ### 9. Motion
 
 Tokens and rules are [`web-motion.md`](web-motion.md). What moves:

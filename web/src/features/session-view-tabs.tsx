@@ -33,8 +33,9 @@ export function SessionViewTabs({ selected }: { selected?: string }) {
   const { t } = useLingui()
   const view = useSessionView()
   const nav = useSessionNav(selected ?? '')
-  // no list yet (first paint, server render): no tabs, so the head keeps the
-  // detail header's height until there is something to sort
+  // no list yet (first paint, server render): the tabs are drawn all the
+  // same, only without counts — hiding them left a 16 px strip and moved
+  // every row 38 px down when the list came (docs/web-ux.md §8, 2026-12-05)
   const loaded = Boolean(useSessions().data)
   const problems =
     nav.queueOf('waiting').stops.length - nav.queueOf('done').stops.length
@@ -44,13 +45,17 @@ export function SessionViewTabs({ selected }: { selected?: string }) {
     {
       view: 'inbox',
       label: t`Inbox`,
-      count: problems + done,
+      count: loaded ? problems + done : undefined,
       tone: problems ? 'waiting' : 'done',
     },
-    { view: 'running', label: t`In progress`, count: running, tone: 'running' },
+    {
+      view: 'running',
+      label: t`In progress`,
+      count: loaded ? running : undefined,
+      tone: 'running',
+    },
     { view: 'all', label: t`All` },
   ]
-  if (!loaded) return null
   return (
     <ViewTabsBar
       tabs={tabs}

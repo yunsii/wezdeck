@@ -1,10 +1,16 @@
-// The session list while its first read is in flight: same outer shell as
-// the loaded IM rail (session-chats grid + repo card), so gutters match.
-// Row padding is pl-4 pr-14 like ChatRow (trailing actions column) — never
-// px-4 alone, which left the skeleton flush on the right.
+// The session list while its first read is in flight: only the rows'
+// place is a skeleton — the title bar and the 收件箱 / 进行中 / 全部 tabs are
+// already drawn (docs/web-ux.md §8) — and a section header and its rows take
+// the loaded ones' geometry from session-row-geometry, so the swap moves
+// nothing.
 import { useLingui } from '@lingui/react/macro'
 
 import { SkeletonGroup } from '#/components/ui/skeleton'
+import {
+  CHAT_ROW_AVATAR,
+  CHAT_ROW_BOX,
+  REPO_SECTION_BAR,
+} from './session-row-geometry'
 
 const bar = 'rounded-full bg-brand-deck'
 
@@ -22,16 +28,16 @@ export function SessionListSkeleton() {
         className="bg-brand-surface"
       >
         <SkeletonGroup>
-          <div className="flex h-8 items-center border-b border-brand-edge bg-brand-deck px-3">
+          <div className={REPO_SECTION_BAR}>
             <div className="h-3 w-24 rounded-full bg-brand-edge" />
           </div>
           <ul className="chat-list">
             {[0.58, 0.42, 0.5].map((width, index) => (
-              <li
-                key={width}
-                className="flex h-18 items-center gap-3 px-3 py-0.5"
-              >
-                <div className="size-12 shrink-0 rounded-full bg-brand-deck" />
+              <li key={width} className={CHAT_ROW_BOX}>
+                <div
+                  className="shrink-0 rounded-full bg-brand-deck"
+                  style={{ width: CHAT_ROW_AVATAR, height: CHAT_ROW_AVATAR }}
+                />
                 <div className="grid min-w-0 flex-1 gap-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <div
