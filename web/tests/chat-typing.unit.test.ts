@@ -78,4 +78,28 @@ describe('chat typing diagnostics', () => {
       vi.unstubAllGlobals()
     }
   })
+
+  it('names the IME state of each detail event and caps them per run', async () => {
+    vi.resetModules()
+    const lib = await import('../src/lib/chat-typing-trace')
+    expect(lib.takeChatTypingDetail()).toBeNull()
+    lib.setChatTypingCurrent(summary(Date.now()))
+    lib.startChatTypingDetail()
+    lib.noteChatTypingInput('compose')
+    expect(lib.takeChatTypingDetail()).toMatchObject({
+      composing: true,
+      sinceInputMs: null,
+    })
+    lib.noteChatTypingInput('end')
+    lib.noteChatTypingInput('input')
+    const after = lib.takeChatTypingDetail()
+    expect(after).toMatchObject({ composing: false })
+    expect(after?.sinceInputMs).toBeTypeOf('number')
+    for (let i = 0; i < 18; i++)
+      expect(lib.takeChatTypingDetail()).not.toBeNull()
+    expect(lib.takeChatTypingDetail()).toBeNull()
+    lib.startChatTypingDetail()
+    expect(lib.takeChatTypingDetail()).not.toBeNull()
+    lib.setChatTypingCurrent(null)
+  })
 })

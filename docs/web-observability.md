@@ -79,6 +79,17 @@ scroll and visible-anchor displacement, frame gaps over 50 ms, long tasks over
 scrolls, new messages, and keyboard/composer resize settling are excluded from
 unexpected displacement. No keystrokes or message text are sampled.
 
+Each such move also gets its own event (up to 20 per focus period, so the
+ring keeps the rest): `chat-typing-shift` (an unexpected scroll or anchor
+move: signed `scroll` / `anchor` / `composer` / `client` / `height` deltas)
+and `chat-typing-layout` (a thread layout shift, also right after input:
+`value`, `recentInput`, `sources` naming the moving element — a text run by
+its parent, `text: true`, with `msg` / `inForm`). Both carry the IME state:
+`composing` (between `compositionstart` and `compositionend`),
+`sinceInputMs`, `sinceComposeMs` — for "it flashes while composing Chinese"
+(2026-12-05; desktop Chromium driven by CDP `Input.imeSetComposition`
+did not reproduce it).
+
 `chat-hold-result` records the keyboard-focus hold's scroll correction count,
 maximum and total correction, viewport sizes and longest frame gap. Its
 correction count and maximum also enter the persisted typing summary. A phone

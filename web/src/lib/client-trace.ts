@@ -10,6 +10,7 @@ import { installLocalEvents, recordLocalEvent } from '#/lib/local-events'
 import {
   chatTypingSnapshot,
   recordChatTypingLayoutShift,
+  takeChatTypingDetail,
   recordChatTypingLongtask,
 } from '#/lib/chat-typing-trace'
 
@@ -166,7 +167,11 @@ type LayoutShiftEntryLike = PerformanceEntry & {
 }
 
 function describeNode(node: Node | null | undefined): Record<string, unknown> {
+  // a text run moving: name the element holding it
+  if (node && !(node instanceof HTMLElement) && node.parentElement)
+    return { ...describeNode(node.parentElement), text: true }
   if (!(node instanceof HTMLElement)) return { node: 'other' }
+  const msg = node.closest<HTMLElement>('[data-msg]')?.dataset.msg
   const row = node.closest<HTMLElement>(
     '[data-session], [data-ticket], [data-me], [data-testid]',
   )
@@ -179,8 +184,24 @@ function describeNode(node: Node | null | undefined): Record<string, unknown> {
       row?.dataset.testid ??
       node.id,
     inSplitList: Boolean(node.closest('.vt-split-list')),
+    ...(msg !== undefined && { msg }),
+    ...(node.closest('form') && { inForm: true }),
   }
 }
+
+const shiftSources = (entry: LayoutShiftEntryLike) =>
+  (entry.sources ?? []).slice(0, 3).map((src) => ({
+    ...describeNode(src.node),
+    dy:
+      src.previousRect && src.currentRect
+        ? Math.round((src.currentRect.y - src.previousRect.y) * 10) / 10
+        : 0,
+    dh:
+      src.previousRect && src.currentRect
+        ? Math.round((src.currentRect.height - src.previousRect.height) * 10) /
+          10
+        : 0,
+  }))
 
 const describe = (target: EventTarget | null) =>
   target instanceof HTMLElement
@@ -257,35 +278,36 @@ export function installClientTrace() {
     new PerformanceObserver((list) => {
       for (const raw of list.getEntries()) {
         const entry = raw as LayoutShiftEntryLike
-        recordChatTypingLayoutShift(entry.value, () =>
+        const inThread = () =>
           Boolean(
-            entry.sources?.some(
-              (source) =>
-                source.node instanceof Element &&
-                source.node.closest('[data-testid=session-thread-scroll]'),
-            ),
-          ),
-        )
+            entry.sources?.some((source) => {
+              const el =
+                source.node instanceof Element
+                  ? source.node
+                  : source.node?.parentElement
+              return el?.closest('[data-testid=session-thread-scroll]')
+            }),
+          )
+        recordChatTypingLayoutShift(entry.value, inThread)
+        // while typing, each thread shift with what the IME was doing —
+        // also the ones right after input, which the line below drops
+        if (entry.value >= 0.001 && inThread()) {
+          const typing = takeChatTypingDetail()
+          if (typing)
+            trace('chat-typing-layout', {
+              value: Math.round(entry.value * 10_000) / 10_000,
+              recentInput: entry.hadRecentInput,
+              ...typing,
+              sources: shiftSources(entry),
+            })
+        }
         if (entry.hadRecentInput || entry.value < 0.001) continue
         const now = performance.now()
         if (now - lastShiftAt < 250) continue
         lastShiftAt = now
-        const sources = (entry.sources ?? []).slice(0, 3).map((src) => ({
-          ...describeNode(src.node),
-          dy:
-            src.previousRect && src.currentRect
-              ? Math.round((src.currentRect.y - src.previousRect.y) * 10) / 10
-              : 0,
-          dh:
-            src.previousRect && src.currentRect
-              ? Math.round(
-                  (src.currentRect.height - src.previousRect.height) * 10,
-                ) / 10
-              : 0,
-        }))
         trace('layout-shift', {
           value: Math.round(entry.value * 10_000) / 10_000,
-          sources,
+          sources: shiftSources(entry),
         })
       }
     }).observe({ type: 'layout-shift', buffered: false })

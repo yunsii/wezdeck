@@ -59,6 +59,45 @@ export function setChatTypingCurrent(value: ChatTypingSummary | null) {
   current = value
 }
 
+// Per-event detail while the composer is typed in: what the IME was doing
+// when the thread moved (a phone saw it flash while composing Chinese,
+// 2026-12-05; the summary only counted it). Capped per typing run so the
+// event ring keeps the rest.
+const MAX_DETAILS = 20
+let details = 0
+let composing = false
+let lastInputAt = 0
+let lastCompositionAt = 0
+
+export function startChatTypingDetail() {
+  details = 0
+  composing = false
+  lastInputAt = 0
+  lastCompositionAt = 0
+}
+
+export function noteChatTypingInput(kind: 'input' | 'compose' | 'end') {
+  const now = performance.now()
+  if (kind === 'input') lastInputAt = now
+  else {
+    lastCompositionAt = now
+    composing = kind === 'compose'
+  }
+}
+
+/** context for one detail event, or null when not typing / over the cap */
+export function takeChatTypingDetail(): Record<string, unknown> | null {
+  if (!current || details >= MAX_DETAILS) return null
+  details += 1
+  const now = performance.now()
+  const since = (at: number) => (at ? Math.round(now - at) : null)
+  return {
+    composing,
+    sinceInputMs: since(lastInputAt),
+    sinceComposeMs: since(lastCompositionAt),
+  }
+}
+
 export function recordChatHoldResult(result: {
   corrections: number
   maxDeltaPx: number

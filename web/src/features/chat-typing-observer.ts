@@ -2,7 +2,13 @@ import { useEffect } from 'react'
 import type { RefObject } from 'react'
 
 import { trace } from '#/lib/client-trace'
-import { finishChatTyping, setChatTypingCurrent } from '#/lib/chat-typing-trace'
+import {
+  finishChatTyping,
+  noteChatTypingInput,
+  setChatTypingCurrent,
+  startChatTypingDetail,
+  takeChatTypingDetail,
+} from '#/lib/chat-typing-trace'
 import type { ChatTypingSummary } from '#/lib/chat-typing-trace'
 
 type Measurement = {
@@ -14,6 +20,12 @@ type Measurement = {
   anchorTop: number | null
   end: string | null
 }
+
+const COMPOSE_EVENTS = [
+  'compositionstart',
+  'compositionupdate',
+  'compositionend',
+] as const
 
 const round = (n: number) => Math.round(n * 10) / 10
 
@@ -56,6 +68,23 @@ function measureTyping(
       scope.querySelector('[data-chat-end]')?.getAttribute('data-chat-end') ??
       null,
   }
+}
+
+/** one unexpected thread move while typing, with what the IME was doing */
+function traceShift(before: Measurement, next: Measurement) {
+  const typing = takeChatTypingDetail()
+  if (!typing) return
+  trace('chat-typing-shift', {
+    scroll: round(next.scrollTop - before.scrollTop),
+    anchor:
+      next.anchorTop !== null && before.anchorTop !== null
+        ? round(next.anchorTop - before.anchorTop)
+        : null,
+    composer: round(next.composerHeight - before.composerHeight),
+    client: round(next.clientHeight - before.clientHeight),
+    height: round(next.scrollHeight - before.scrollHeight),
+    ...typing,
+  })
 }
 
 function newTypingSummary(scroller: HTMLElement): ChatTypingSummary {
@@ -148,6 +177,7 @@ export function useChatTypingObserver(
         next.end !== before.end ||
         Boolean(scope.querySelector('[data-growing]'))
       if (!userScrolling && now > ignoreUntil && !contentChanged) {
+        if (scrollDelta >= 4 || anchorDelta >= 4) traceShift(before, next)
         if (scrollDelta >= 4) {
           summary.unpromptedScrolls += 1
           summary.maxScrollDeltaPx = Math.max(
@@ -218,6 +248,7 @@ export function useChatTypingObserver(
       started = performance.now()
       ignoreUntil = started + 700
       summary = newTypingSummary(scroller)
+      startChatTypingDetail()
       previous = measure()
       publish()
       sampleFrames(1_000)
@@ -240,9 +271,16 @@ export function useChatTypingObserver(
     const onInput = (event: Event) => {
       if (!summary || event.target !== textarea) return
       summary.inputs += 1
+      noteChatTypingInput('input')
       sampleFrames(450)
       schedule()
       publish()
+    }
+    const onCompose = (event: Event) => {
+      if (!summary || event.target !== textarea) return
+      noteChatTypingInput(event.type === 'compositionend' ? 'end' : 'compose')
+      sampleFrames(450)
+      schedule()
     }
     const onGesture = () => {
       lastGesture = performance.now()
@@ -266,6 +304,7 @@ export function useChatTypingObserver(
     scope.addEventListener('focusin', onFocus)
     scope.addEventListener('focusout', onBlur)
     scope.addEventListener('input', onInput)
+    for (const type of COMPOSE_EVENTS) scope.addEventListener(type, onCompose)
     scroller.addEventListener('scroll', schedule, { passive: true })
     scroller.addEventListener('touchmove', onGesture, { passive: true })
     scroller.addEventListener('wheel', onGesture, { passive: true })
@@ -284,6 +323,8 @@ export function useChatTypingObserver(
       scope.removeEventListener('focusin', onFocus)
       scope.removeEventListener('focusout', onBlur)
       scope.removeEventListener('input', onInput)
+      for (const type of COMPOSE_EVENTS)
+        scope.removeEventListener(type, onCompose)
       scroller.removeEventListener('scroll', schedule)
       scroller.removeEventListener('touchmove', onGesture)
       scroller.removeEventListener('wheel', onGesture)
