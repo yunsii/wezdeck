@@ -125,6 +125,8 @@ One line per topic: the trigger words, then the doc. Details live in the doc.
   one-way: single-shot `adversarial-review/lib/provider.sh`, multi-shot
   `agent-fanout/lib/fanout-lib.sh` (sources provider, never the reverse); no
   hand-rolled `claude & wait`, no `__invoke` from feature code.
+- Web UX patrol of any web app (`wezdeck ux-patrol`, frames / layout / persona
+  agents, read-only guard, model panel) → [`docs/ux-patrol.md`](docs/ux-patrol.md).
 - Design proposal / RFC / ADR / 方案评审 → `Design proposal review` in
   [`agent-profiles/v1/en/validation.md`](agent-profiles/v1/en/validation.md).
 - Host↔Claw session interop (`session-bridge`) →

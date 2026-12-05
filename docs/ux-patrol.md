@@ -1,0 +1,402 @@
+# UX Patrol — Design
+
+**Status:** design, accepted 2026-12-05; not implemented yet.
+**Owner split:** this repository owns the engine (collect → detect → judge),
+exposed only through `wezdeck ux-patrol`. It holds no product knowledge.
+Consumers (a scenario pack and skill kept next to the product they test)
+own scenarios, personas, thresholds and reports.
+
+UX Patrol walks a web app like a person — opens pages, scrolls, hovers, opens
+menus — and reports what a person would feel: dropped frames, flashes, jumps,
+overlapping or clipped layout, slow feedback. Objective signals gate every
+finding; models only interpret evidence and explore flows.
+
+## 1. Goals and non-goals
+
+Goals:
+
+- One CLI entry that runs any URL plus a declarative scenario on named
+  device profiles (desktop and mobile are distinct device classes, not just
+  widths), under fixed CPU and network throttling, and writes a
+  machine-readable result with evidence (frames, screenshots, trace).
+- One scenario serves both device classes: steps state intents, the engine
+  maps them to mouse, keyboard or touch input per profile.
+- Hard read-only guarantee: a patrol run never creates, changes or deletes
+  data on the target, and never sends the target's own telemetry.
+- Multi-model review across model families, with quota preflight and
+  automatic fallback, reusing the adversarial-review provider layer.
+- Persona-driven exploration as a separate, opt-in layer.
+
+Non-goals:
+
+- Replacing human usability testing. Persona runs rehearse; they do not
+  validate.
+- Visual baseline diffing of production pages. Content changes daily, so
+  pixel baselines would be noise; layout rules and frame analysis are used
+  instead.
+- Field (RUM) metrics. Those stay in the product's own telemetry.
+- Judging people or delivery quality (see the observability boundary in
+  `AGENTS.md`).
+
+## 2. Evidence behind the shape
+
+- Screenshot-only LLM review is weak: GPT-4o heuristic evaluation covered
+  about 21% of expert-found issues and about 24% of its own reports were
+  false ([arXiv 2506.16345](https://arxiv.org/abs/2506.16345)); models miss
+  cross-screen issues ([arXiv 2507.02306](https://arxiv.org/html/2507.02306v1)).
+  Severity ratings were within one level of experts
+  ([arXiv 2508.16165](https://arxiv.org/pdf/2508.16165)).
+  Hence: models never originate a finding without an objective signal or
+  a located element, and they are trusted most for severity.
+- A panel of models from different families correlates better with humans
+  than one large judge and shows less self-preference
+  ([PoLL, arXiv 2404.18796](https://arxiv.org/abs/2404.18796)).
+- DOM layout rules report failures a person cannot see; a visual
+  confirmation step separates real from spurious ones
+  ([VERVE / Viser](https://eprints.whiterose.ac.uk/165542/)).
+- rAF-sampled fps only measures the main thread; compositor scrolling can
+  stay smooth while rAF reads 0, and partially presented frames exist
+  ([web.dev smoothness](https://web.dev/articles/smoothness)). Smoothness
+  therefore comes from the trace, not from rAF alone.
+- Long Animation Frames attribute slow frames to scripts
+  ([Chrome docs](https://developer.chrome.com/docs/web-platform/long-animation-frames));
+  `web-vitals/attribution` names the shifted element (CLS) and the
+  interaction target (INP) ([web-vitals](https://github.com/GoogleChrome/web-vitals)).
+- In-repo precedent: `scripts/dev/web-frame-probe.sh` caught a 70 ms row
+  flash, a stale scroll frame and a Loading… frame that screenshots and
+  single assertions missed.
+
+## 3. Architecture
+
+```mermaid
+flowchart LR
+  SC["scenario.yaml<br/>(consumer)"] --> RUN["ux-patrol run"]
+  RUN --> GUARD["read-only guard<br/>CDP Fetch"]
+  RUN --> COL["collectors<br/>trace · LoAF · CLS · INP · DOM · axe"]
+  COL --> DET["detectors<br/>rules, no model"]
+  DET --> EV[("OUT/<br/>summary.json · evidence")]
+  EV --> JUDGE["ux-patrol judge<br/>model panel, ≥2 votes"]
+  JUDGE --> F[("findings.json")]
+  SC --> EXP["ux-patrol explore<br/>persona agents"]
+  EXP --> RUN
+```
+
+Three layers, each usable alone:
+
+1. **Collect + detect** (`run`): deterministic, no model, cheap. Exit code
+   follows web-frame-probe: `0` clean, `1` findings, `2` setup error.
+2. **Judge** (`judge`): models read the evidence directory, confirm or
+   reject each candidate, rate severity, and may add issues only when they
+   point at a frame or element in the evidence.
+3. **Explore** (`explore`): persona agents drive the browser toward a goal
+   through the same guarded session and record every step as a scenario
+   that `run` can replay deterministically.
+
+## 4. CLI surface
+
+```
+wezdeck ux-patrol run      --scenario FILE [--url URL] [--device desktop-1440,android-mid]
+                           [--repeat 3] [--out DIR]
+wezdeck ux-patrol devices  [--json]          # list built-in device profiles
+wezdeck ux-patrol judge    --evidence DIR [--panel auto|LIST] [--min-votes 2]
+wezdeck ux-patrol explore  --scenario FILE --persona FILE [--steps 30]
+wezdeck ux-patrol quota    [--json]          # agy / claude remaining windows
+wezdeck ux-patrol selfcheck                  # fixtures with known answers
+```
+
+Browser: the ego task space by default (real Chromium with the user's login
+state; `browser-agent` resolves profile and account), driven over CDP via
+`page.cdp()`. A Playwright path takes cookies read from Ego into memory
+only; it also carries WebKit (see Devices and interaction). CPU and network
+throttling come from the device profile, not from flags.
+
+### Scenario file (consumer-owned)
+
+```yaml
+name: home-feed
+url: https://example.com/
+devices: [desktop-1440, android-mid]
+locales: [en, ja, ar]          # appended by the consumer's URL template
+themes: [light, dark]
+readonly:
+  allow_post: ["/api/trpc/feed.list"]   # read-only queries sent as POST
+  block_hosts: ["faro.example.com"]     # target telemetry
+  never_click: ["[data-action=submit]", "text=/Generate|Buy|Upload|Delete/i"]
+steps:                        # intents; mapped per device (see below)
+  - wait: {networkidle: 2000}
+  - scroll: {to: bottom, speed: human, times: 3}
+  - reveal: ".card:nth-child(3)"          # hover on desktop, tap on mobile
+  - open: "[data-testid=lang-switch]"     # must not hit never_click
+  - snapshot: after-lang-switch
+  - only: mobile
+    swipe: {target: ".drawer", direction: down}
+  - only: desktop
+    key: Escape
+budgets:                      # optional; per device class overrides default
+  default: {loaf_ms: 150, cls: 0.1, dropped_frames_pct: 10}
+  android-low: {loaf_ms: 250}
+```
+
+### Output layout
+
+```
+OUT/
+  summary.json        # run meta, per-step metrics, candidates, blocked requests
+  findings.json       # after judge: confirmed findings (schema below)
+  frames/*.jpg        # trace screenshots around flagged moments only
+  shots/*.png         # per-step and per-viewport screenshots
+  trace/*.json.gz     # CDP trace per step (kept 7 days)
+  video/*.webm        # optional, off by default (disk)
+```
+
+Finding fields: `id`, `dimension` (smoothness | continuity | layout |
+a11y | reliability | flow), `rule`, `severity` (0–4), `device`,
+`device_class` (desktop | mobile), `fidelity` (L1 | L2 | L3),
+`locale`, `theme`, `step`, `selector`, `bbox`, `evidence` (paths and frame
+timestamps), `metric` (value and budget), `votes` (backend → verdict and
+reason), `summary`. It extends the field style of
+`skills/adversarial-review/lib/findings-schema.json`.
+
+## 5. Devices and interaction
+
+Desktop and mobile differ in more than width: sites render different trees
+from the user agent and Client Hints, input has no hover on touch, scrolling
+is a compositor gesture with inertia, and phones are several times slower.
+Emulating only the viewport produces false findings — for example a server
+that picks the mobile tree from `Sec-CH-UA-Mobile` renders desktop markup
+into a phone-width window and the client then hydrates a different tree.
+
+### Device profiles
+
+Built in, selected by name; consumers pick profiles from their own traffic
+share and may override budgets, not the emulation itself.
+
+| Profile | Class | Viewport / DPR | UA + Client Hints | Input | CPU / network | Engine |
+|---|---|---|---|---|---|---|
+| `desktop-1440` | desktop | 1440×900 / 1 | desktop Chrome, `mobile:false` | mouse, hover, keyboard | 1× / none | Chromium |
+| `laptop-1280` | desktop | 1280×800 / 2 | desktop Chrome, `mobile:false` | mouse, hover, keyboard | 2× / fast 4G | Chromium |
+| `wide-1920` | desktop | 1920×1080 / 1 | desktop Chrome, `mobile:false` | mouse, hover, keyboard | 1× / none | Chromium |
+| `android-mid` | mobile | 412×915 / 2.625 | Android Chrome, `mobile:true` | touch, no hover | 4× / 4G | Chromium |
+| `android-low` | mobile | 360×800 / 3 | Android Chrome, `mobile:true` | touch, no hover | 6× / slow 4G | Chromium |
+| `iphone` | mobile | 393×852 / 3 | iOS Safari | touch, no hover | 4× / 4G | WebKit (L2) |
+
+A profile applies all of these together, or the run fails as a setup
+error (exit 2):
+
+- `Emulation.setDeviceMetricsOverride` (viewport, DPR, `mobile`)
+- `Emulation.setUserAgentOverride` with `userAgentMetadata` (`mobile`,
+  platform, brands) so Client Hints match the UA
+- `Emulation.setTouchEmulationEnabled`
+- `Emulation.setEmulatedMedia` features `hover`, `pointer`,
+  `prefers-color-scheme` (theme)
+- `Emulation.setCPUThrottlingRate`, `Network.emulateNetworkConditions`
+
+`summary.json` records the applied profile and checks it in the page
+(`navigator.userAgentData.mobile`, `matchMedia('(hover: none)')`,
+`innerWidth`) before the first step.
+
+### Intents
+
+Scenarios state what a person wants; the engine maps it per class.
+
+| Intent | Desktop | Mobile |
+|---|---|---|
+| `reveal` (menu, preview) | mouse hover | tap |
+| `scroll` | mouse wheel | `Input.synthesizeScrollGesture` touch fling (compositor path) |
+| `open` / `close` | click / `Escape` | tap / tap the backdrop or swipe down |
+| `focus-input` | click, then type | tap, then shrink the visual viewport to a keyboard height |
+| `navigate-back` | history back | history back and edge swipe |
+| `resize` | window width steps | portrait ↔ landscape |
+| `swipe`, `long-press`, `pinch` | — | touch gestures (`only: mobile`) |
+| `key`, `tab-through` | keyboard | — (`only: desktop`) |
+
+`only: desktop|mobile` limits a step to one class; a step that has no
+mapping for a class is skipped and listed, not failed.
+
+### Fidelity levels
+
+| Level | How | Trust | Use |
+|---|---|---|---|
+| L1 | Chromium with a device profile | layout, input and relative performance; no iOS-specific behavior | every run |
+| L2 | Playwright WebKit with the same profile and intents | some WebKit differences; not real iOS Safari (keyboard, media policy differ) | P3 |
+| L3 | a real Android phone over `adb forward` to its Chrome CDP endpoint | real frames and traces | periodic calibration: compare L1 `android-mid` with the phone on the same scenario and adjust profile throttling when they drift |
+
+Real iOS devices need Safari Web Inspector on macOS and are out of scope.
+Each finding carries its `fidelity`.
+
+## 6. Collectors
+
+| Signal | Source | Notes |
+|---|---|---|
+| Painted frames, dropped frames | CDP `Tracing` with `devtools.screenshot`, `cc` / `PercentDroppedFrames`, `PipelineReporter` | Chromium-internal events; pin and record the browser version in `summary.json` |
+| Long animation frames with script attribution | `PerformanceObserver('long-animation-frame')` injected before load | Chromium only; cross-origin scripts are not attributed |
+| CLS with shifted element, INP with target | `web-vitals/attribution` bundled into the page | per step, not just per page |
+| Long tasks, console errors, page errors | `PerformanceObserver('longtask')`, CDP `Runtime` / `Log` | hydration errors match by message code |
+| Per-rAF DOM state | probe from `web-frame-probe` (`probe.mjs`), made generic over scenario-declared selectors | flashes shorter than a screenshot interval |
+| Layout geometry | DOM walk per device: bbox, `scrollWidth/clientWidth`, `elementFromPoint` samples, computed z-index | input for layout rules |
+| Accessibility | axe-core with WCAG 2.2 tags (`target-size` enabled) | `incomplete` results go to judge, not straight to findings |
+| Network | CDP `Network` | duplicate requests per action, hidden-tab polling, failed resources |
+| Memory | `Performance.getMetrics` / heap size at start and after dwell | growth over a dwell step |
+
+Throttling comes from the device profile (Devices and interaction). Each
+scenario runs `--repeat` times
+and reports the median; a candidate needs to appear in a majority of
+repeats.
+
+## 7. Detectors (rules, no model)
+
+Common rules run on every device; budgets come from the scenario per device
+profile, not per rule.
+
+| Rule | Dimension | Signal |
+|---|---|---|
+| `loaf-over-budget` | smoothness | LoAF duration over budget during a step; names the script |
+| `scroll-dropped-frames` | smoothness | dropped-frame percentage during a scroll step |
+| `slow-feedback` | continuity | no paint change within 100 ms / no state change within 1 s after a click |
+| `transient-state` | continuity | an empty, "not found" or loading state visible < 300 ms, then replaced (frame-probe rules) |
+| `layout-shift` | continuity | CLS entry with attributed element during or after a step |
+| `size-jump` | continuity | skeleton or placeholder bbox differs from settled bbox |
+| `blank-frame` | continuity | painted frame with near-empty content after first contentful paint |
+| `overflow` | layout | `scrollWidth > clientWidth` on text containers; element outside viewport |
+| `occlusion` | layout | open overlay sample points resolve to another element |
+| `overlap` | layout | interactive elements intersect |
+| `small-target` | layout | axe `target-size` (24 px, WCAG 2.5.8) on desktop |
+| `contrast` | a11y | axe `color-contrast` violations |
+| `console-error` | reliability | page errors, hydration error codes, error-boundary text |
+| `duplicate-request` | reliability | same request issued more than once for one action |
+| `hidden-polling` | reliability | requests while `document.hidden` |
+| `heap-growth` | reliability | heap growth over a dwell step above budget |
+
+Mobile-only rules (device class `mobile`):
+
+| Rule | Dimension | Signal |
+|---|---|---|
+| `mobile-tap-target` | layout | visible control under 44×44 CSS px (Apple HIG) / 48 dp (Material) |
+| `hover-only-content` | flow | content or control reachable only through hover on the desktop run of the same scenario, with no tap path on mobile |
+| `horizontal-scroll` | layout | document `scrollWidth > innerWidth` |
+| `fixed-cover` | layout | fixed or sticky elements cover more than 25% of the visual viewport |
+| `keyboard-cover` | layout | after `focus-input`, the focused field is outside the shrunk visual viewport |
+| `safe-area` | layout | interactive element inside the notch or home-indicator inset |
+| `small-text` | a11y | body text computed size under 12 px |
+| `viewport-unit-jump` | continuity | `100vh` / `dvh` elements jump when the visual viewport height changes |
+| `touch-swallow` | flow | a tap inside a gesture area produces no click on the target |
+| `video-inline` | flow | video enters fullscreen on play, or shows no first frame / poster |
+
+Desktop-only rules (device class `desktop`):
+
+| Rule | Dimension | Signal |
+|---|---|---|
+| `focus-visible` | a11y | `tab-through` lands on an element with no visible focus indicator, or focus order jumps backwards |
+| `esc-close` | flow | an open dialog or menu stays open after `Escape` |
+| `hover-flicker` | continuity | moving the pointer across an edge toggles a state more than once |
+| `wide-layout` | layout | on `wide-1920`, text line length over ~100 characters or content stretched edge to edge |
+| `resize-reflow` | continuity | layout shift or overflow while stepping the window width |
+
+The report groups findings by device class; one issue seen on several
+devices is merged into one finding listing all affected devices.
+
+Every DOM-only candidate (`overflow`, `overlap`, `occlusion`) gets a
+cropped screenshot so the judge can drop invisible ones.
+
+## 8. Read-only guard
+
+The guard is in the engine, not in prompts.
+
+- CDP `Fetch.enable` on all requests. `GET`, `HEAD` and `OPTIONS` pass.
+  `POST`, `PUT`, `PATCH` and `DELETE` are failed with `BlockedByClient`
+  unless the path is in the scenario's `allow_post`. WebSocket frames from
+  the page are not sent.
+- `block_hosts` (the target's telemetry and analytics) are failed for every
+  method, so patrol traffic does not pollute the product's metrics.
+- `never_click` selectors and text patterns are checked before each click
+  and hover-click, including clicks chosen by explore agents. A blocked
+  action stops that step and is reported.
+- File choosers, downloads and `beforeunload` dialogs are denied.
+- Every blocked request and action is listed in `summary.json`; a run with
+  a blocked mutating request still counts as clean, so the scenario owner
+  can decide whether the page needs it.
+
+## 9. Agent layer
+
+Backends come from the shared provider layer
+(`skills/adversarial-review/lib/provider.sh`). Add `providers/agy.sh`
+(Antigravity CLI): `agy -p --output-format json --json-schema FILE
+--mode plan --sandbox --model M --print-timeout T`, family by model id
+(Gemini models → `google`, Claude models through agy → `anthropic`).
+
+| Role | Default | Reason |
+|---|---|---|
+| Visual judge (frames, crops) | agy Gemini | strong multimodal, separate quota pool |
+| Second judge | Claude or Codex | different family from the first |
+| Explore (drive the browser) | Claude | stable multi-step tool use |
+| Report synthesis | Claude | — |
+
+- `ux-patrol quota` reads `agy usage` and the Claude status-line snapshot;
+  `select-backends.sh` skips a backend whose 5-hour or weekly window is
+  under a floor (default 15%) and falls back within the panel.
+- `judge` fans out with `fanout_run_jobs --parallel`; a finding is kept
+  only with at least `--min-votes` confirmations from different families.
+  Single-family fallback is marked in `findings.json`.
+- Judges get evidence, not the live browser. Explore agents get the browser
+  only through the guarded session.
+
+## 10. Observability and retention
+
+- One `category=ux_patrol` log row per run (scenario, viewports, duration,
+  candidate and finding counts, blocked count, backends, exit code) and one
+  per judge call (backend, latency, verdicts), following
+  `docs/logging-conventions.md`.
+- Default `OUT` under `~/.local/state/wezdeck/ux-patrol/<run-id>/`. Traces
+  and videos kept 7 days, the rest 30 days; cleanup runs at the start of
+  each run. Consumers copy what they want to keep.
+
+## 11. Rejected alternatives
+
+| Alternative | Why not |
+|---|---|
+| Model scores screenshots end to end | coverage and false-positive numbers in §2 |
+| Lighthouse only | page-load centric; no scroll smoothness, flashes or layout rules; user-flow timespans are kept as an optional collector later |
+| Visual SaaS (Applitools, Percy, Chromatic) | baseline-based, external upload of logged-in pages, cost |
+| Playwright MCP step by step for every run | high token cost per task; deterministic replay is cheaper and repeatable |
+| Click blacklist as the only write guard | one missed selector writes production data |
+| Mobile as a narrow desktop window | UA / Client Hints decide the rendered tree on many sites; hover and wheel input hide touch-only defects |
+
+## 12. Verification
+
+- `selfcheck`: local fixture pages, each planting one defect (transient
+  empty state, skeleton size jump, overflow in a long locale, occluded
+  menu, 200 ms main-thread block during scroll, duplicate request,
+  mutating POST, hover-only menu, 32 px tap target, fixed bar covering
+  the viewport, a page that renders a different tree when
+  `Sec-CH-UA-Mobile` is `?1`) and one clean page. Every rule must fire on its fixture
+  and stay silent on the clean page; the guard must block the planted
+  POST; the device check must fail a profile whose UA and Client Hints
+  disagree.
+- Repeat stability: the same fixture run 5 times gives the same
+  candidates.
+- Consumers validate against real regressions (for example replaying a
+  product's historical UX fixes before and after the fix).
+
+## 13. Phases
+
+| Phase | Scope |
+|---|---|
+| P0 | `run` with guard, collectors, common detectors, L1 device profiles and intent mapping, `selfcheck` |
+| P1 | agy provider, `quota`, `judge` with cross-family votes |
+| P1.5 | mobile-only and desktop-only detectors |
+| P2 | `explore` with personas, recorded steps replayable by `run` |
+| P3 | L2 WebKit path; L3 Android calibration over `adb`; optional Lighthouse timespan collector |
+
+## 14. Risks and open questions
+
+- Trace frame events are Chromium internals and may change between
+  versions; record the version and keep fixtures as the canary.
+- L1 emulation is not a phone: GPU, thermal throttling and real touch
+  latency are missing. L3 calibration bounds the gap for Android only;
+  iOS-specific issues stay out of reach until a macOS path exists.
+- Headless versus headed rendering differences are unmeasured; P0 runs
+  both on fixtures and records the gap.
+- Some read-only APIs use POST; the allowlist is per scenario and starts
+  empty, so first runs may under-render pages until it is filled.
+- Model judges still produce false positives; votes and evidence pointers
+  reduce them, human spot checks remain.
