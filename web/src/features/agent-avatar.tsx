@@ -17,6 +17,13 @@ import type { ChatTone } from './session-chats'
 
 export type AgentFamily = 'claude' | 'codex' | 'grok' | 'agy' | 'agent'
 
+/** a status mark's tone as the avatar's corner dot (none for no state) */
+export function avatarTone(
+  tone: 'running' | 'waiting' | 'done' | 'error' | 'muted',
+): ChatTone {
+  return tone === 'muted' ? 'idle' : tone
+}
+
 const statusColor = {
   running: 'bg-brand-running',
   waiting: 'bg-brand-waiting',

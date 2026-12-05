@@ -125,7 +125,7 @@ function LocalHostDetails() {
       <ul className="flex flex-wrap gap-x-4 gap-y-2 rounded-card bg-brand-surface px-3.5 py-2.5 text-caption text-brand-muted">
         {checks.map((check) => (
           <li key={check.name} className="inline-flex items-center gap-1.5">
-            <Led tone={check.tone} size={9} />
+            <Led tone={check.tone} size={9} announce />
             {check.name}
           </li>
         ))}

@@ -126,8 +126,8 @@ export function toneOf(event: Event): LedTone {
     return event.exit === 0 || event.exit === undefined ? 'done' : 'error'
   if (event.kind === 'research_done')
     return event.ok === false ? 'error' : 'done'
-  // the same lights as the ticket list (ticketTone): ▲ only where you are
-  // the one to act; opening a ticket or waiting on the other side is a ○
+  // the same dots as the ticket list (ticketTone): the waiting dot only
+  // where you are the one to act; otherwise a hollow ring
   if (event.kind === 'status') {
     const status = text(event.status)
     if (status === 'waiting_initiator') return 'waiting'

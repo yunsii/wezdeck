@@ -10,7 +10,6 @@ import { Bot, ChevronUp, Moon, Play, Send } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
-import { Led } from '#/components/deck/led'
 import { Button } from '#/components/ui/button'
 import { Skeleton } from '#/components/ui/skeleton'
 import { Textarea } from '#/components/ui/textarea'
@@ -23,6 +22,7 @@ import {
 } from '#/lib/optimistic-tickets'
 import { hostRead, hostWrite } from '#/lib/runtime-client'
 import type { CollabTicket } from '#/lib/runtime-contract'
+import { AgentAvatar, avatarTone } from './agent-avatar'
 import { ChatThread, settle } from './chat-thread'
 import type { Message, Pending } from './chat-thread'
 import { useDeviceState } from './device-state'
@@ -384,7 +384,11 @@ export function TicketManagerPanel({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <Led tone={tone} size={10} />
+          <AgentAvatar
+            profile={data?.profile ?? ms.profile ?? undefined}
+            size={24}
+            tone={avatarTone(tone)}
+          />
           <span className="text-caption font-semibold text-brand-text">
             {t`Manager session`}
           </span>

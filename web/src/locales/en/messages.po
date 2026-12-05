@@ -183,7 +183,7 @@ msgstr "{requests} requests, {writes} writes"
 msgid "{runningCount} running"
 msgstr "{runningCount} running"
 
-#: src/features/session-subagents.tsx:122
+#: src/features/session-subagents.tsx:138
 msgid "{runningCount} subagents running"
 msgstr "{runningCount} subagents running"
 
@@ -200,7 +200,7 @@ msgstr "{staged} staged"
 msgid "{staged} staged, {unstaged} modified, {untracked} untracked"
 msgstr "{staged} staged, {unstaged} modified, {untracked} untracked"
 
-#: src/features/session-subagents.tsx:123
+#: src/features/session-subagents.tsx:139
 msgid "{staleCount} subagents silent for a while"
 msgstr "{staleCount} subagents silent for a while"
 
@@ -212,7 +212,7 @@ msgstr "{targetLabel} · Links"
 msgid "{taskCount} tasks"
 msgstr "{taskCount} tasks"
 
-#: src/features/session-subagents.tsx:85
+#: src/features/session-subagents.tsx:94
 msgid "{tools} tool calls"
 msgstr "{tools} tool calls"
 
@@ -960,7 +960,7 @@ msgstr "Back to parent ticket"
 msgid "Backend"
 msgstr "Backend"
 
-#: src/features/session-subagents.tsx:84
+#: src/features/session-subagents.tsx:93
 msgid "background"
 msgstr "background"
 
@@ -2435,6 +2435,7 @@ msgstr "Fable tier"
 msgid "failed"
 msgstr "failed"
 
+#: src/components/deck/led.tsx:42
 #: src/features/disk-reclaim-control.tsx:177
 #: src/features/host-schedule.tsx:139
 #: src/features/session-chat-badges.tsx:57
@@ -2517,7 +2518,7 @@ msgstr "Filter tickets"
 msgid "Final output"
 msgstr "Final output"
 
-#: src/features/session-subagents.tsx:80
+#: src/features/session-subagents.tsx:89
 msgid "Finished"
 msgstr "Finished"
 
@@ -2868,6 +2869,7 @@ msgstr "Implement done"
 msgid "in progress"
 msgstr "in progress"
 
+#: src/components/deck/led.tsx:39
 #: src/features/session-view-tabs.tsx:50
 msgid "In progress"
 msgstr "In progress"
@@ -3157,7 +3159,7 @@ msgid "list available commands"
 msgstr "list available commands"
 
 #: src/features/console-collab-run.tsx:59
-#: src/features/ticket-manager-panel.tsx:392
+#: src/features/ticket-manager-panel.tsx:396
 msgid "live"
 msgstr "live"
 
@@ -3169,7 +3171,7 @@ msgstr "Load / CPU"
 msgid "Load earlier"
 msgstr "Load earlier"
 
-#: src/features/ticket-manager-panel.tsx:443
+#: src/features/ticket-manager-panel.tsx:447
 #: src/features/ticket-run-chat.tsx:248
 msgid "Load earlier ({start} more)"
 msgstr "Load earlier ({start} more)"
@@ -3306,15 +3308,15 @@ msgid "Managed override"
 msgstr "Managed override"
 
 #: src/features/ticket-manager-panel.tsx:382
-#: src/features/ticket-manager-panel.tsx:389
+#: src/features/ticket-manager-panel.tsx:393
 msgid "Manager session"
 msgstr "Manager session"
 
-#: src/features/ticket-manager-panel.tsx:457
+#: src/features/ticket-manager-panel.tsx:461
 msgid "Manager session is parked. Sending a message wakes it automatically."
 msgstr "Manager session is parked. Sending a message wakes it automatically."
 
-#: src/features/ticket-manager-panel.tsx:456
+#: src/features/ticket-manager-panel.tsx:460
 msgid "Manager session is ready — send an instruction below to start orchestrating."
 msgstr "Manager session is ready — send an instruction below to start orchestrating."
 
@@ -3518,6 +3520,10 @@ msgstr "Native"
 msgid "Needs a decision"
 msgstr "Needs a decision"
 
+#: src/components/deck/led.tsx:40
+msgid "Needs attention"
+msgstr "Needs attention"
+
 #: src/features/ticket-keys.tsx:66
 msgctxt "ticket bucket"
 msgid "Needs attention"
@@ -3701,7 +3707,7 @@ msgstr "No active session"
 msgid "No active worktree diff is available for this ticket."
 msgstr "No active worktree diff is available for this ticket."
 
-#: src/features/session-subagents.tsx:78
+#: src/features/session-subagents.tsx:87
 msgid "No activity for a while"
 msgstr "No activity for a while"
 
@@ -3850,6 +3856,10 @@ msgstr "No sessions match that search."
 #: src/features/session-list.tsx:342
 msgid "No sessions with this tag."
 msgstr "No sessions with this tag."
+
+#: src/components/deck/led.tsx:43
+msgid "No status"
+msgstr "No status"
 
 #: src/features/me-input-metrics.tsx:77
 msgid "No submitted input activity in this period."
@@ -4074,6 +4084,10 @@ msgstr "Offline"
 #: src/features/me-app.tsx:63
 msgid "Offline, try again later"
 msgstr "Offline, try again later"
+
+#: src/components/deck/led.tsx:41
+msgid "OK"
+msgstr "OK"
 
 #: src/features/host-schedule.tsx:170
 #: src/features/host-scheduled-tasks.tsx:123
@@ -4341,11 +4355,11 @@ msgstr "Parallel time share"
 msgid "Parallelism"
 msgstr "Parallelism"
 
-#: src/features/ticket-manager-panel.tsx:413
+#: src/features/ticket-manager-panel.tsx:417
 msgid "Park"
 msgstr "Park"
 
-#: src/features/ticket-manager-panel.tsx:392
+#: src/features/ticket-manager-panel.tsx:396
 msgid "parked"
 msgstr "parked"
 
@@ -5427,7 +5441,7 @@ msgstr "Scheduler ended"
 msgid "Scope"
 msgstr "Scope"
 
-#: src/features/session-list-reveal.tsx:297
+#: src/features/session-list-reveal.tsx:296
 msgid "Scroll to the open session"
 msgstr "Scroll to the open session"
 
@@ -5983,7 +5997,7 @@ msgstr "Started. Opening the session when the agent picks it up…"
 msgid "Starting the agent…"
 msgstr "Starting the agent…"
 
-#: src/features/session-subagents.tsx:80
+#: src/features/session-subagents.tsx:89
 #: src/features/ticket-manager-panel.tsx:77
 msgid "Starting…"
 msgstr "Starting…"
@@ -7123,7 +7137,7 @@ msgstr "Waiting to retry"
 msgid "WakaTime"
 msgstr "WakaTime"
 
-#: src/features/ticket-manager-panel.tsx:426
+#: src/features/ticket-manager-panel.tsx:430
 msgid "Wake"
 msgstr "Wake"
 

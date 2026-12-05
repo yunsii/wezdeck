@@ -78,7 +78,7 @@ function RepoTicketRow({
     >
       <div className="flex min-w-0 items-start gap-2">
         <span className="mt-1 shrink-0">
-          <Led tone={ticketTone(ticket)} size={9} />
+          <Led tone={ticketTone(ticket)} size={9} announce />
         </span>
         <Button
           variant="plain"

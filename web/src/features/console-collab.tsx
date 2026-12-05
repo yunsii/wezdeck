@@ -40,8 +40,8 @@ import { TicketsView } from './tickets-view'
 export function ticketTone(ticket: CollabTicket): LedTone {
   if (ticket.running.length > 0) return 'running'
   switch (ticket.status) {
-    // ▲ only where you are the one to act; waiting on the other side is a
-    // calm ○, or 已提交 and 等你 looked the same at a glance
+    // the waiting dot only where you are the one to act; waiting on the
+    // other side is a calm hollow ring, or 已提交 and 等你 looked the same
     case 'waiting_initiator':
       return 'waiting'
     case 'waiting_target':

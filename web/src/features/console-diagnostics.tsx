@@ -278,7 +278,7 @@ function EntryList({
               className="list-row grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-0.5 px-3 py-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-inset"
             >
               <span className="pt-1">
-                <Led tone={toneOf(entry.level)} size={10} />
+                <Led tone={toneOf(entry.level)} size={10} announce />
               </span>
               <span className="line-clamp-2 text-body leading-snug text-brand-text">
                 {entry.message}
@@ -318,7 +318,7 @@ function EntryDetail({
     <div className="grid gap-4 pb-4">
       <div className="flex items-start gap-2">
         <span className="pt-1.5">
-          <Led tone={toneOf(entry.level)} size={11} />
+          <Led tone={toneOf(entry.level)} size={11} announce />
         </span>
         <h2 className="text-heading leading-snug font-semibold break-words md:text-heading">
           {entry.message}

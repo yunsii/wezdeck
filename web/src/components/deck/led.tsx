@@ -1,78 +1,65 @@
+import { useLingui } from '@lingui/react/macro'
+
 import { cn } from '#/lib/utils'
 
 export type LedTone = 'running' | 'waiting' | 'done' | 'error' | 'muted'
 
-const color: Record<LedTone, string> = {
-  running: 'text-status-running',
-  waiting: 'text-status-waiting',
-  done: 'text-status-done',
-  error: 'text-status-error',
-  muted: 'text-brand-label',
+const fill: Record<LedTone, string> = {
+  running: 'bg-brand-running',
+  waiting: 'bg-brand-waiting',
+  done: 'bg-brand-done',
+  error: 'bg-brand-error',
+  // no state: a hollow ring
+  muted: 'border-[1.5px] border-brand-label',
 }
 
 /**
- * Status light in the app icon's vocabulary: ● running, ▲ waiting,
- * ✓ done, ✕ failed, ○ idle. Shape carries the meaning, color reinforces it.
+ * A status mark: one solid dot in the status colour, the session avatar's
+ * corner dot on its own (docs/web-ux.md §12). The ● ▲ ✓ ✕ shapes are gone:
+ * every status reads the same way, and the words beside it (or `label`, read
+ * aloud) say which. `size` is the box it sits in; the dot is 8–10 px.
  */
 export function Led({
   tone,
   size = 12,
   className,
   label,
+  announce = false,
 }: {
   tone: LedTone
   size?: number
   className?: string
   label?: string
+  /** no status words beside the dot: read the tone's own word aloud */
+  announce?: boolean
 }) {
-  const shape = {
-    running: <circle cx="6" cy="6" r="4.5" fill="currentColor" />,
-    waiting: <path d="M6 1.2 11 10.5H1Z" fill="currentColor" />,
-    done: (
-      <path
-        d="M1.8 6.4 4.6 9.2 10.4 2.8"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    ),
-    error: (
-      <path
-        d="M2.5 2.5 9.5 9.5M9.5 2.5 2.5 9.5"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-    ),
-    muted: (
-      <circle
-        cx="6"
-        cy="6"
-        r="3.8"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
-    ),
-  }[tone]
+  const { t } = useLingui()
+  if (!label && announce)
+    label = {
+      running: t`In progress`,
+      waiting: t`Needs attention`,
+      done: t`OK`,
+      error: t`Failed`,
+      muted: t`No status`,
+    }[tone]
+  const dot = Math.min(10, Math.max(8, size))
   return (
-    <svg
-      viewBox="0 0 12 12"
-      width={size}
-      height={size}
+    <span
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
+      data-led={tone}
       className={cn(
-        'shrink-0',
-        color[tone],
+        'inline-grid shrink-0 place-items-center',
         tone === 'running' && 'led-running',
         className,
       )}
+      style={{ width: size, height: size }}
     >
-      {shape}
-    </svg>
+      <span
+        className={cn('box-border rounded-full', fill[tone])}
+        style={{ width: dot, height: dot }}
+      />
+    </span>
   )
 }

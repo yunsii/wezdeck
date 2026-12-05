@@ -7,11 +7,11 @@
    the entire thread scroller when switching from idle → running (2026-11-27). */
 @keyframes led-breathe {
   50% {
-    fill-opacity: 0.45;
+    opacity: 0.45;
   }
 }
 
-.led-running circle {
+.led-running > span {
   animation: led-breathe 2.4s ease-in-out infinite;
 }
 
@@ -406,7 +406,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .led-running circle,
+  .led-running > span,
   .skeleton-pulse,
   .content-enter,
   .content-exit,

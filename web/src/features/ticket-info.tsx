@@ -312,7 +312,7 @@ export function TicketInfo({
         {/* Profile header: status LED, full tap-to-copy title, route pills */}
         <div className="flex items-start gap-3 px-1">
           <span className="mt-1.5 shrink-0">
-            <Led tone={tone} size={14} />
+            <Led tone={tone} size={14} announce />
           </span>
           <div className="grid min-w-0 flex-1 gap-1.5">
             <Button

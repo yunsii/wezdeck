@@ -82,8 +82,8 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    its own tab: 会话 counts sessions waiting on you,
    工单 the tickets (`waiting_human`). `/console/now` stays as a redirect
    to 会话 for installed apps whose manifest still starts there. 工单
-   links 工单动态 (lights as in the ticket list: ▲ only 等你, opening a
-   ticket or waiting on the other side ○): cross-repo ticket events as sentences — one card per
+   links 工单动态 (dots as in the ticket list: the waiting dot only for 等你, opening a
+   ticket or waiting on the other side a hollow ring): cross-repo ticket events as sentences — one card per
    ticket run of events under its title and from → to repo, day headings,
    a clock time per line; tool calls, checkouts, session init and worktree
    moves left out; sessions are not in it. 会话 left rail is an IM chat list (one titled row for a single session,
@@ -101,8 +101,8 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    phone bar (row 1: always-visible search + metrics sheet icon + 工单动态 icon
    + 新建; row 2: dense status `Segmented`). 进行中 sorts by last activity and
    folds tickets quiet for over a week (not running, not waiting on you) into
-   一周以上没动静 (`splitQuiet`); ▲ marks only 等你, waiting on the other side is
-   ○; rows are real links with context-menu 复制引用 (plus desktop
+   一周以上没动静 (`splitQuiet`); the waiting dot marks only 等你, waiting on the other side is
+   a hollow ring; rows are real links with context-menu 复制引用 (plus desktop
    hover shortcut; no row swipes: a sideways swipe on the phone list walks the status keys 待处理 → 调研 → 已结束 → 全部 like 会话's views, no wrap, off on the fixed 待处理 page, `ticket-view-swipe.tsx`, traced `ticket-filter` `action=switch via=swipe`) and hover/focus/`j`/`k` neighbor prefetch. Ticket detail
    aligns with 会话: sticky `TicketHeader` (mobile back + LED + tappable title
    + `ⓘ`), 3-tier Telegram-profile `TicketInfo` sheet (copyable title, quick

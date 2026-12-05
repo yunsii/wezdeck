@@ -1,6 +1,6 @@
 // "Mark as read": archive one live
 // attention entry (host `clear`, remote_clear.go → attention-jump.sh
-// --forget) so a stuck ● / ▲ / ✓ stops counting: a row's right-click /
+// --forget) so a stuck status stops counting: a row's right-click /
 // long-press menu, or the button in 会话信息.
 // Needs an approved device (signed write). A done session that stays on
 // screen is cleared on its own (useSeenAck).

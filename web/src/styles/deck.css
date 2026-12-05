@@ -2,7 +2,7 @@
 
 /* ------------------------------------------------------------------ deck
  * Console theme "ink" (docs/web-pwa.md "Visual language"): the interface is
- * neutral ink on paper; the only chroma is the status lights (● ▲ ✓ ✕ ○),
+ * neutral ink on paper; the only chroma is the status dots (docs/web-ux.md §12),
  * so whatever is lit is what needs attention. System font for a native feel
  * on phones. Scoped to [data-deck]: the console and the landing page.
  *
@@ -340,8 +340,8 @@ html[data-theme] .list-row[data-selected] .session-tag {
   color: var(--on-row-selected);
   background: color-mix(in srgb, var(--on-row-selected) 20%, transparent);
 }
-/* status marks keep their shape (● ▲ ✓ ✕) and take the row's ink: the
-   waiting ink on the light fill measured under 2:1 (2026-12-03) */
+/* status words take the row's ink: the waiting ink on the light fill
+   measured under 2:1 (2026-12-03) */
 .list-row[data-selected]
   :is(
     .text-status-running,

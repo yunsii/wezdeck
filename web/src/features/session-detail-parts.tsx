@@ -74,7 +74,7 @@ export function SessionComposerNotices({
       {stale && data ? (
         <SessionStaleNotice staleAt={staleAt} message={detailError?.message} />
       ) : null}
-      <SessionSubagents agents={data?.subagents} />
+      <SessionSubagents agents={data?.subagents} family={data?.agent} />
       {deferredError ? (
         <ErrorLine
           message={t`Pending messages unavailable: ${deferredError}`}

@@ -183,7 +183,7 @@ msgstr "请求 {requests} 次，写入 {writes} 次"
 msgid "{runningCount} running"
 msgstr "{runningCount} 运行中"
 
-#: src/features/session-subagents.tsx:122
+#: src/features/session-subagents.tsx:138
 msgid "{runningCount} subagents running"
 msgstr "{runningCount} 个子 agent 运行中"
 
@@ -200,7 +200,7 @@ msgstr "已暂存 {staged} 个"
 msgid "{staged} staged, {unstaged} modified, {untracked} untracked"
 msgstr "已暂存 {staged}，已修改 {unstaged}，未跟踪 {untracked}"
 
-#: src/features/session-subagents.tsx:123
+#: src/features/session-subagents.tsx:139
 msgid "{staleCount} subagents silent for a while"
 msgstr "{staleCount} 个子 agent 很久没动静"
 
@@ -212,7 +212,7 @@ msgstr "{targetLabel} · 外链"
 msgid "{taskCount} tasks"
 msgstr "{taskCount} 项任务"
 
-#: src/features/session-subagents.tsx:85
+#: src/features/session-subagents.tsx:94
 msgid "{tools} tool calls"
 msgstr "{tools} 次工具调用"
 
@@ -957,7 +957,7 @@ msgstr "返回父工单"
 msgid "Backend"
 msgstr "后端"
 
-#: src/features/session-subagents.tsx:84
+#: src/features/session-subagents.tsx:93
 msgid "background"
 msgstr "后台"
 
@@ -2432,6 +2432,7 @@ msgstr "Fable 档"
 msgid "failed"
 msgstr "失败"
 
+#: src/components/deck/led.tsx:42
 #: src/features/disk-reclaim-control.tsx:177
 #: src/features/host-schedule.tsx:139
 #: src/features/session-chat-badges.tsx:57
@@ -2514,7 +2515,7 @@ msgstr "筛选工单"
 msgid "Final output"
 msgstr "最终输出"
 
-#: src/features/session-subagents.tsx:80
+#: src/features/session-subagents.tsx:89
 msgid "Finished"
 msgstr "已结束"
 
@@ -2865,6 +2866,7 @@ msgstr "实施完成"
 msgid "in progress"
 msgstr "进行中"
 
+#: src/components/deck/led.tsx:39
 #: src/features/session-view-tabs.tsx:50
 msgid "In progress"
 msgstr "进行中"
@@ -3154,7 +3156,7 @@ msgid "list available commands"
 msgstr "查看可用命令"
 
 #: src/features/console-collab-run.tsx:59
-#: src/features/ticket-manager-panel.tsx:392
+#: src/features/ticket-manager-panel.tsx:396
 msgid "live"
 msgstr "实时"
 
@@ -3166,7 +3168,7 @@ msgstr "负载 / 核"
 msgid "Load earlier"
 msgstr "加载更早"
 
-#: src/features/ticket-manager-panel.tsx:443
+#: src/features/ticket-manager-panel.tsx:447
 #: src/features/ticket-run-chat.tsx:248
 msgid "Load earlier ({start} more)"
 msgstr "加载更早（还有 {start} 条）"
@@ -3303,15 +3305,15 @@ msgid "Managed override"
 msgstr "受管模型覆盖"
 
 #: src/features/ticket-manager-panel.tsx:382
-#: src/features/ticket-manager-panel.tsx:389
+#: src/features/ticket-manager-panel.tsx:393
 msgid "Manager session"
 msgstr "顶层管理会话"
 
-#: src/features/ticket-manager-panel.tsx:457
+#: src/features/ticket-manager-panel.tsx:461
 msgid "Manager session is parked. Sending a message wakes it automatically."
 msgstr "管理会话已休眠省内存；直接发消息将自动唤醒并继续对话。"
 
-#: src/features/ticket-manager-panel.tsx:456
+#: src/features/ticket-manager-panel.tsx:460
 msgid "Manager session is ready — send an instruction below to start orchestrating."
 msgstr "管理会话已就绪，在下方输入指令即可开始编排调度。"
 
@@ -3515,6 +3517,10 @@ msgstr "原生"
 msgid "Needs a decision"
 msgstr "需要确认"
 
+#: src/components/deck/led.tsx:40
+msgid "Needs attention"
+msgstr "需要处理"
+
 #: src/features/ticket-keys.tsx:66
 msgctxt "ticket bucket"
 msgid "Needs attention"
@@ -3698,7 +3704,7 @@ msgstr "当前没有远控会话"
 msgid "No active worktree diff is available for this ticket."
 msgstr "当前工单没有可用的工作树变更。"
 
-#: src/features/session-subagents.tsx:78
+#: src/features/session-subagents.tsx:87
 msgid "No activity for a while"
 msgstr "有一阵子没动静了"
 
@@ -3847,6 +3853,10 @@ msgstr "没有匹配的会话。"
 #: src/features/session-list.tsx:342
 msgid "No sessions with this tag."
 msgstr "没有带此标签的会话。"
+
+#: src/components/deck/led.tsx:43
+msgid "No status"
+msgstr "无状态"
 
 #: src/features/me-input-metrics.tsx:77
 msgid "No submitted input activity in this period."
@@ -4071,6 +4081,10 @@ msgstr "离线"
 #: src/features/me-app.tsx:63
 msgid "Offline, try again later"
 msgstr "离线中，稍后再试"
+
+#: src/components/deck/led.tsx:41
+msgid "OK"
+msgstr "正常"
 
 #: src/features/host-schedule.tsx:170
 #: src/features/host-scheduled-tasks.tsx:123
@@ -4338,11 +4352,11 @@ msgstr "并发时长占比"
 msgid "Parallelism"
 msgstr "实际并行度"
 
-#: src/features/ticket-manager-panel.tsx:413
+#: src/features/ticket-manager-panel.tsx:417
 msgid "Park"
 msgstr "休眠"
 
-#: src/features/ticket-manager-panel.tsx:392
+#: src/features/ticket-manager-panel.tsx:396
 msgid "parked"
 msgstr "已休眠"
 
@@ -5424,7 +5438,7 @@ msgstr "调度结束"
 msgid "Scope"
 msgstr "改动范围"
 
-#: src/features/session-list-reveal.tsx:297
+#: src/features/session-list-reveal.tsx:296
 msgid "Scroll to the open session"
 msgstr "滚动到当前会话"
 
@@ -5980,7 +5994,7 @@ msgstr "已启动，agent 接手后会自动打开会话…"
 msgid "Starting the agent…"
 msgstr "正在启动 agent…"
 
-#: src/features/session-subagents.tsx:80
+#: src/features/session-subagents.tsx:89
 #: src/features/ticket-manager-panel.tsx:77
 msgid "Starting…"
 msgstr "正在启动…"
@@ -7120,7 +7134,7 @@ msgstr "等待重试"
 msgid "WakaTime"
 msgstr "WakaTime"
 
-#: src/features/ticket-manager-panel.tsx:426
+#: src/features/ticket-manager-panel.tsx:430
 msgid "Wake"
 msgstr "唤醒"
 

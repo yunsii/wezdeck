@@ -9,12 +9,11 @@ import { useLingui } from '@lingui/react/macro'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-import { Led } from '#/components/deck/led'
 import { OVERLAY_SCROLL_READY } from '#/components/deck/overlay-scroll'
 import { Button } from '#/components/ui/button'
 import { trace } from '#/lib/client-trace'
 import { cn } from '#/lib/utils'
-import { agentLabel } from './agent-avatar'
+import { AgentAvatar, agentLabel, avatarTone } from './agent-avatar'
 import { sessionTone } from './console-sessions'
 import type { SessionChat } from './session-chats'
 
@@ -301,9 +300,13 @@ export function SelectedRowEdgeBar({
         side === 'up' ? 'top-9' : 'bottom-1',
       )}
     >
-      <Led
-        tone={sessionTone(found.session.status, found.session.waiting_kind)}
-        size={10}
+      <AgentAvatar
+        agent={found.session.agent}
+        profile={found.session.agent_profile}
+        size={20}
+        tone={avatarTone(
+          sessionTone(found.session.status, found.session.waiting_kind),
+        )}
       />
       <span
         data-testid="selected-row-edge-title"

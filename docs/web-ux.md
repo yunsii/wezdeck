@@ -99,9 +99,9 @@ Kinds by role, not by page:
 | Segmented filter | one sliding thumb (§5) |
 
 The selected row owns its colours: title and time `--on-row-selected`,
-secondary text `--on-row-selected-muted`, status marks (● ▲ ✓ ✕) keep
-their shape in the row's ink (the waiting ink on the light fill measured
-under 2:1), avatar status dots keep their fill with a 2 px ring of
+secondary text `--on-row-selected-muted`, status words (`.text-status-*`)
+take the row's ink (the waiting ink on the light fill measured under 2:1),
+status dots (§12) and avatar status dots keep their fill with a 2 px ring of
 `--dot-ring`, the row's ink (Telegram's online dot), count badges keep their fill. The fill is
 `--row-selected` — **not** the running blue, so a running session's marks
 stay readable on it; tuned with the `theme-colors` diagnostics step, held to
@@ -292,6 +292,28 @@ went back to, then gone — and the session page had its own centred pills):
 - **Never a floating pill** for a page's state: say it in the title bar.
 - The banner is its own transition layer over the pages, so a sliding
   page's shadow does not pass over it (`motion.css`).
+
+### 12. Status marks — one dot
+
+A status is drawn one way everywhere: a solid dot in the status colour
+(`--brand-running` / `-waiting` / `-done` / `-error`; a hollow ring for no
+state), the 会话 row's avatar corner dot. The app icon's ● ▲ ✓ ✕ shapes are
+retired from the web (2026-12-05). Which status a dot means is said in
+words — the row's own status text, or the dot's `label` / `announce`
+(`Led`) for a screen reader when nothing beside it says so.
+
+1. **An agent is the subject** (会话, the ticket's 管理会话, a subagent, the
+   open-session edge bar): `AgentAvatar` with its corner dot — 48 px list
+   row, 40 px card, 24 px nested or compact row, 20–28 px in a bar.
+2. **Anything else with a state** (工单, a run, a flow node, a worktree, a
+   device, a host check, a diagnostics entry, a background task): `Led` at
+   the row's start, an 8–10 px dot in a box the row's lead width.
+3. **A state inline** (进度行, a stage chip, 调度器运行中, the connection
+   badge): `Led` beside the word, 8 px.
+
+Shape no longer carries the meaning, so colour alone separates states for
+the eye: keep the words. A run has no agent in its data yet, so its rows are
+rule 2 until it carries one.
 
 ## Guards (to add with the migration)
 

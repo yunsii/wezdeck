@@ -186,7 +186,7 @@ export function TicketRunChat({
                     !active && 'text-brand-muted',
                   )}
                 >
-                  <Led tone={tone} size={8} />
+                  <Led tone={tone} size={8} announce />
                   <span>{summary?.phase ?? t`run`}</span>
                   <span className="font-mono opacity-80">{rid.slice(-6)}</span>
                 </Button>

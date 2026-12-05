@@ -64,7 +64,7 @@ export function TicketRuns({
                 className="list-row grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-3 py-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-inset"
               >
                 <span className="row-span-2 self-start pt-1">
-                  <Led tone={tone} size={11} />
+                  <Led tone={tone} size={11} announce />
                 </span>
                 <span className="flex min-w-0 items-center gap-2 text-body">
                   <span className="truncate font-medium text-brand-text">

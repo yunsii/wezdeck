@@ -98,7 +98,7 @@ export function RemoteBadge({
     webrtc: state.path ? t`WebRTC direct · ${pathLabel}` : t`WebRTC direct`,
   }[state.mode]
   const text = compact ? short[state.mode] : label
-  // direct = live (breathing ●), relay = degraded (amber ▲), down = ✕
+  // direct = live (breathing dot), relay = degraded (amber), down = red
   const ledTone =
     state.mode === 'webrtc'
       ? 'running'

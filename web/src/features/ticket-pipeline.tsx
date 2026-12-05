@@ -449,7 +449,7 @@ export function TicketPipeline({
                             : 'text-brand-label hover:text-brand-text',
                       )}
                     >
-                      <Led tone={tone} size={9} />
+                      <Led tone={tone} size={9} announce />
                       <span>{stageLabel(stage)}</span>
                       {count ? (
                         <span className="font-mono text-brand-label">

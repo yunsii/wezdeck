@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react'
 
 import { Led } from '#/components/deck/led'
 import { cn } from '#/lib/utils'
+import { AgentAvatar } from './agent-avatar'
 import { Button } from '#/components/ui/button'
 
 export type Subagent = {
@@ -42,7 +43,16 @@ function duration(ms: number) {
   return m < 60 ? `${m}m${s % 60}s` : `${Math.floor(m / 60)}h${m % 60}m`
 }
 
-function Row({ agent, now }: { agent: Subagent; now: number }) {
+function Row({
+  agent,
+  family,
+  now,
+}: {
+  agent: Subagent
+  /** the session's agent: a subagent runs on it */
+  family?: string
+  now: number
+}) {
   const { t } = useLingui()
   const started = agent.started_at ? Date.parse(agent.started_at) : NaN
   const end = agent.state === 'running' ? now : agent.active_at
@@ -51,18 +61,17 @@ function Row({ agent, now }: { agent: Subagent; now: number }) {
   const title = agent.name ? `/${agent.name}` : agent.description
   return (
     <li className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2 px-3 py-2">
-      <span className="pt-1">
-        <Led
-          tone={
-            agent.state === 'running'
-              ? 'running'
-              : agent.state === 'stale'
-                ? 'waiting'
-                : 'done'
-          }
-          size={10}
-        />
-      </span>
+      <AgentAvatar
+        agent={family ?? 'claude'}
+        size={24}
+        tone={
+          agent.state === 'running'
+            ? 'running'
+            : agent.state === 'stale'
+              ? 'waiting'
+              : 'done'
+        }
+      />
       <span className="grid min-w-0 gap-0.5">
         <span className="flex min-w-0 items-baseline justify-between gap-2">
           <span className="truncate text-body font-medium">{title}</span>
@@ -89,7 +98,14 @@ function Row({ agent, now }: { agent: Subagent; now: number }) {
   )
 }
 
-export function SessionSubagents({ agents }: { agents?: Array<Subagent> }) {
+export function SessionSubagents({
+  agents,
+  family,
+}: {
+  agents?: Array<Subagent>
+  /** the session's agent, for each subagent's avatar */
+  family?: string
+}) {
   const { t } = useLingui()
   // folded to one line by default: above the composer a full list pushed the
   // conversation off a small screen
@@ -139,7 +155,7 @@ export function SessionSubagents({ agents }: { agents?: Array<Subagent> }) {
       {open ? (
         <ul className="divide-y divide-brand-edge border-t border-brand-edge">
           {[...running, ...rest].map((agent) => (
-            <Row key={agent.id} agent={agent} now={now} />
+            <Row key={agent.id} agent={agent} family={family} now={now} />
           ))}
         </ul>
       ) : null}
