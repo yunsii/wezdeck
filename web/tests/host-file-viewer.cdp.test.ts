@@ -166,6 +166,12 @@ function createSessionFixture() {
       content: `Plan ready at [design-plan.md](file://${artifactPath}).`,
       created_at: '2026-11-27T16:40:07Z',
     }),
+    // agents usually cite files as a bare path in inline code
+    JSON.stringify({
+      type: 'PLANNER_RESPONSE',
+      content: `Edited \`${codePath}:2\` and left \`npm test\` as is.`,
+      created_at: '2026-11-27T16:40:08Z',
+    }),
   ]
   writeFileSync(
     join(logsDir, 'transcript_full.jsonl'),
@@ -196,6 +202,7 @@ function createSessionFixture() {
 
   return {
     sessionId,
+    codePath,
     cleanup() {
       try {
         tmux('kill-server')
@@ -453,7 +460,7 @@ describe.runIf(attention && devicesFile)(
       await context.close()
     }, 60_000)
 
-    it('renders fullscreen on mobile (390x844) with zero Mermaid or document horizontal overflow', async () => {
+    it('renders fullscreen on mobile (390x844) with zero Mermaid or document horizontal overflow, and links inline-code paths', async () => {
       if (!browser || !fixture) throw new Error('fixture not ready')
       const viewport = { width: 390, height: 844 }
       const context = await browser.newContext({ viewport, locale: 'zh-CN' })
@@ -464,6 +471,16 @@ describe.runIf(attention && devicesFile)(
 
       const card = page.getByTestId('artifact-card')
       await card.waitFor({ timeout: 20_000 })
+      // a file cited as a bare path in inline code is a host file link too;
+      // prose code next to it stays plain
+      const inlinePath = page.locator(
+        `[data-testid="host-file-link"][data-host-file="${fixture.codePath}"]`,
+      )
+      await inlinePath.waitFor({ timeout: 10_000 })
+      expect(await inlinePath.innerText()).toContain('sample.ts:2')
+      expect(await page.locator('code', { hasText: 'npm test' }).count()).toBe(
+        1,
+      )
       await card.getByTestId('artifact-open').click()
 
       const sheet = page.getByTestId('host-file-sheet')

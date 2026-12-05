@@ -6,6 +6,7 @@ import {
   extractMarkdownHeadings,
   formatLineRange,
   parseHostFileHref,
+  parseInlinePath,
   rehypeHostFileLinks,
 } from '#/lib/host-file-link'
 
@@ -81,6 +82,100 @@ describe('host-file-link', () => {
     })
     expect(tree.children[1].properties.href).toBe('https://wezdeck.yuns.love')
     expect(tree.children[2].properties.href).toBe('javascript:alert(1)')
+  })
+
+  it('parses inline code that is exactly a file path', () => {
+    expect(
+      parseInlinePath(
+        '/home/yuns/github/.worktrees/wezterm-config/ux-patrol/docs/ux-patrol.md',
+      ),
+    ).toEqual({
+      path: '/home/yuns/github/.worktrees/wezterm-config/ux-patrol/docs/ux-patrol.md',
+    })
+    expect(parseInlinePath('~/.claude/plans/x.md')).toEqual({
+      path: '~/.claude/plans/x.md',
+    })
+    expect(parseInlinePath('/tmp/a/b.ts:42')).toEqual({
+      path: '/tmp/a/b.ts',
+      lineStart: 42,
+    })
+    expect(parseInlinePath('/tmp/a/b.ts:42:7')).toEqual({
+      path: '/tmp/a/b.ts',
+      lineStart: 42,
+    })
+    expect(parseInlinePath('/tmp/a/b.ts:10-20')).toEqual({
+      path: '/tmp/a/b.ts',
+      lineStart: 10,
+      lineEnd: 20,
+    })
+    expect(parseInlinePath('/srv/app/main.go#L3-L9')).toEqual({
+      path: '/srv/app/main.go',
+      lineStart: 3,
+      lineEnd: 9,
+    })
+    expect(parseInlinePath('/home/yuns/work/Makefile')).toEqual({
+      path: '/home/yuns/work/Makefile',
+    })
+  })
+
+  it('leaves route-like, relative, and prose code alone', () => {
+    for (const text of [
+      '/api/v1/sessions',
+      '/settings',
+      '/',
+      '~',
+      'docs/a.md',
+      './a.md',
+      'git status',
+      '/tmp/a.md and more',
+      '`/a/b.md`',
+      'https://x.dev/a.md',
+      '~foo/a.md',
+    ]) {
+      expect(parseInlinePath(text), text).toBeNull()
+    }
+  })
+
+  it('turns path-only inline code into host file links, but not in fences or links', () => {
+    const code = (value: string) => ({
+      type: 'element',
+      tagName: 'code',
+      properties: {},
+      children: [{ type: 'text', value }],
+    })
+    const tree: any = {
+      type: 'root',
+      children: [
+        {
+          type: 'element',
+          tagName: 'p',
+          children: [code('/home/yuns/a.md:5')],
+        },
+        {
+          type: 'element',
+          tagName: 'pre',
+          children: [code('/home/yuns/b.md')],
+        },
+        {
+          type: 'element',
+          tagName: 'a',
+          properties: { href: 'https://x.dev' },
+          children: [code('/home/yuns/c.md')],
+        },
+        { type: 'element', tagName: 'p', children: [code('npm test')] },
+      ],
+    }
+    rehypeHostFileLinks()(tree)
+    const link = tree.children[0].children[0]
+    expect(link.tagName).toBe('a')
+    expect(link.children[0].value).toBe('/home/yuns/a.md:5')
+    expect(decodeHostFileHash(link.properties.href)).toEqual({
+      path: '/home/yuns/a.md',
+      lineStart: 5,
+    })
+    expect(tree.children[1].children[0].tagName).toBe('code')
+    expect(tree.children[2].children[0].tagName).toBe('code')
+    expect(tree.children[3].children[0].tagName).toBe('code')
   })
 
   it('extracts H2 and H3 headings while skipping fenced code blocks', () => {

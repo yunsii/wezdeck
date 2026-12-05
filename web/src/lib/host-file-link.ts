@@ -78,14 +78,72 @@ export function formatLineRange(lineStart?: number, lineEnd?: number): string {
   return `L${lineStart}`
 }
 
+// `/abs/path` or `~/path`, optionally `:12`, `:12-20`, `:12:5` or `#L12-L20`
+const INLINE_PATH =
+  /^((?:~|\/)\/?[^\s`'"<>|*?:#]*[^\s`'"<>|*?:#/.,;])(?::(\d+)(?:[-:](\d+))?|#L(\d+)(?:-L?(\d+))?)?$/
+
+/**
+ * Parse inline code that is exactly one absolute (`/…`) or home (`~/…`)
+ * file path — how agents usually cite files — into a host file target.
+ * To keep route-like `/api/v1/sessions` plain, a `/…` path must have a dot
+ * in its last segment or sit under a home directory (`/home/`, `/Users/`,
+ * `/root/`); `~/…` always qualifies. `:12:5` is line:column (column dropped).
+ */
+export function parseInlinePath(raw: string): HostFileTarget | null {
+  const text = raw.trim()
+  if (text.length > 1024 || text.includes('\0')) return null
+  const m = INLINE_PATH.exec(text)
+  if (!m) return null
+  const path = m[1]
+  const home = path.startsWith('~/')
+  if (!home && !path.startsWith('/')) return null
+  const segments = path.split('/').filter(Boolean)
+  if (segments.length < 2) return null
+  const base = segments[segments.length - 1]
+  const underHome = /^\/(?:home|Users|root)\//.test(path)
+  if (!home && !underHome && !/\.[A-Za-z0-9]+$/.test(base)) return null
+  let lineStart: number | undefined
+  let lineEnd: number | undefined
+  if (m[2]) {
+    lineStart = Number(m[2])
+    // `:12:5` names a column, `:12-20` a range
+    if (m[3] && text.includes(`:${m[2]}-`)) lineEnd = Number(m[3])
+  } else if (m[4]) {
+    lineStart = Number(m[4])
+    if (m[5]) lineEnd = Number(m[5])
+  }
+  return {
+    path,
+    ...(lineStart && lineStart > 0 ? { lineStart } : {}),
+    ...(lineEnd && lineEnd > 0 ? { lineEnd } : {}),
+  }
+}
+
 type HastNode = {
   type?: string
   tagName?: string
+  value?: string
   properties?: Record<string, unknown>
   children?: Array<HastNode>
 }
 
-function walkHast(node: HastNode) {
+/** inline `code` holding only a file path → a `#wd-file:` link with that text */
+function inlinePathLink(node: HastNode): HastNode | null {
+  if (node.type !== 'element' || node.tagName !== 'code') return null
+  const kids = node.children ?? []
+  if (kids.length !== 1 || kids[0].type !== 'text') return null
+  const text = kids[0].value ?? ''
+  const target = parseInlinePath(text)
+  if (!target) return null
+  return {
+    type: 'element',
+    tagName: 'a',
+    properties: { href: encodeHostFileHash(target) },
+    children: [{ type: 'text', value: text.trim() }],
+  }
+}
+
+function walkHast(node: HastNode, inPre = false, inLink = false) {
   if (
     node.type === 'element' &&
     node.tagName === 'a' &&
@@ -96,15 +154,25 @@ function walkHast(node: HastNode) {
       node.properties.href = encodeHostFileHash(target)
     }
   }
-  if (Array.isArray(node.children)) {
-    for (const child of node.children) walkHast(child)
-  }
+  if (!Array.isArray(node.children)) return
+  const pre = inPre || (node.type === 'element' && node.tagName === 'pre')
+  const link = inLink || (node.type === 'element' && node.tagName === 'a')
+  node.children.forEach((child, i) => {
+    const swapped = pre || link ? null : inlinePathLink(child)
+    if (swapped) {
+      node.children![i] = swapped
+      return
+    }
+    walkHast(child, pre, link)
+  })
 }
 
 /**
- * Rehype plugin: rewrite valid `file://` hrefs to `#wd-file:...` before
- * sanitize + harden run, so `ChatMarkdown`'s `a` renderer can turn them into
- * clickable host-file buttons while keeping `javascript:` / `data:` blocked.
+ * Rehype plugin: rewrite valid `file://` hrefs — and inline code that is
+ * just an absolute / `~/` file path (`parseInlinePath`) — to `#wd-file:...`
+ * before sanitize + harden run, so `ChatMarkdown`'s `a` renderer can turn
+ * them into clickable host-file buttons while keeping `javascript:` /
+ * `data:` blocked. Fenced code and code already inside a link stay as-is.
  */
 export function rehypeHostFileLinks() {
   return (tree: HastNode) => {

@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -207,5 +208,90 @@ func TestReadSessionFileRefusesCredentialPaths(t *testing.T) {
 	}
 	if _, err := readSessionFile(sid, filepath.Join(home, ".bash_history"), 0, 0, tmp, "", home); err == nil {
 		t.Fatal("a cwd above $HOME should not cover it")
+	}
+}
+
+func TestReadSessionFileKnownRepoCheckouts(t *testing.T) {
+	tmp := t.TempDir()
+	home := filepath.Join(tmp, "home")
+	session := filepath.Join(tmp, "session-repo")
+	known := filepath.Join(tmp, "known")
+	linked := filepath.Join(tmp, "known-wt")
+	unknown := filepath.Join(tmp, "unknown")
+	for _, dir := range []string{home, session, known, unknown} {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	git := func(dir string, args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", append([]string{"-C", dir}, args...)...)
+		cmd.Env = append(os.Environ(), "GIT_AUTHOR_NAME=t", "GIT_AUTHOR_EMAIL=t@t", "GIT_COMMITTER_NAME=t", "GIT_COMMITTER_EMAIL=t@t")
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	for _, dir := range []string{session, known, unknown} {
+		git(dir, "init", "-q")
+		git(dir, "commit", "-q", "--allow-empty", "-m", "init")
+	}
+	git(known, "worktree", "add", "-q", linked)
+	write := func(p, body string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	linkedDoc := filepath.Join(linked, "docs", "plan.md")
+	write(linkedDoc, "# Plan\n")
+	primaryDoc := filepath.Join(known, "README.md")
+	write(primaryDoc, "# Known\n")
+	write(filepath.Join(known, ".env"), "TOKEN=x\n")
+	unknownDoc := filepath.Join(unknown, "secret-plan.md")
+	write(unknownDoc, "# no\n")
+
+	prev := knownFileRepoRoots
+	knownFileRepoRoots = func() []string { return []string{known} }
+	t.Cleanup(func() { knownFileRepoRoots = prev })
+
+	sid := "08ed53cc-be57-4d47-ba24-8031a6d86803"
+	res, err := readSessionFile(sid, linkedDoc, 0, 0, session, session, home)
+	if err != nil {
+		t.Fatalf("linked worktree of a known repo should open: %v", err)
+	}
+	if res.scope != "known_repo" || res.RelPath != "known-wt/docs/plan.md" {
+		t.Fatalf("scope=%q rel=%q", res.scope, res.RelPath)
+	}
+	if _, err := readSessionFile(sid, "file://"+primaryDoc+"#L1", 0, 0, session, session, home); err != nil {
+		t.Fatalf("primary checkout of a known repo should open: %v", err)
+	}
+	if _, err := readSessionFile(sid, filepath.Join(known, ".env"), 0, 0, session, session, home); err == nil {
+		t.Fatal("secret files stay refused in known repos")
+	}
+	if _, err := readSessionFile(sid, unknownDoc, 0, 0, session, session, home); err == nil {
+		t.Fatal("an unknown repo must stay outside the scope")
+	}
+
+	// `~/…` expands against home
+	homeKnown := filepath.Join(home, "code", "repo")
+	if err := os.MkdirAll(homeKnown, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	git(homeKnown, "init", "-q")
+	write(filepath.Join(homeKnown, "a.md"), "# A\n")
+	knownFileRepoRoots = func() []string { return []string{known, homeKnown} }
+	if _, err := readSessionFile(sid, "~/code/repo/a.md", 0, 0, session, session, home); err != nil {
+		t.Fatalf("~/ path inside a known repo should open: %v", err)
+	}
+
+	// a repository rooted at $HOME is never a known-repo root
+	git(home, "init", "-q")
+	write(filepath.Join(home, "notes.md"), "# home\n")
+	knownFileRepoRoots = func() []string { return []string{home} }
+	if _, err := readSessionFile(sid, filepath.Join(home, "notes.md"), 0, 0, session, session, home); err == nil {
+		t.Fatal("a $HOME-rooted repo must not open home files")
 	}
 }

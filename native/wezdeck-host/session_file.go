@@ -9,6 +9,10 @@ package main
 //   - only regular UTF-8 text files inside the session's allowed roots
 //     (pane cwd, git repo root, this session's Agy brain dir, this session's
 //     Grok session dir, or ~/.claude/plans/*.md), checked after EvalSymlinks;
+//   - failing those, a file inside any checkout (primary or linked worktree)
+//     of a repository the host already knows (`repos`, session.new's list),
+//     so a reply can point at a sibling repo's doc; a repository whose root
+//     is $HOME or above it is never one;
 //   - a pane cwd / repo root that is $HOME or above it is not a root;
 //   - secret-like filenames (.env, *.env, *.pem, *.key, shared.env, …) and
 //     credential directories (.git, .ssh, .gnupg, .aws, shell-env.d,
@@ -64,6 +68,47 @@ type sessionFileReply struct {
 	LineStart  int    `json:"line_start,omitempty"`
 	LineEnd    int    `json:"line_end,omitempty"`
 	Mtime      int64  `json:"mtime"`
+
+	scope string // session | known_repo, for the session_file log row
+}
+
+// knownFileRepoRoots lists the primary checkouts of the repositories the host
+// knows (session.new's `repos`); a variable so tests can swap it.
+var knownFileRepoRoots = func() []string {
+	repos := knownRepos()
+	out := make([]string, 0, len(repos))
+	for _, r := range repos {
+		out = append(out, r.Root)
+	}
+	return out
+}
+
+// knownRepoCheckout returns the checkout (primary or linked worktree) that
+// holds resolved when its repository is one the host knows, else "".
+func knownRepoCheckout(resolved, home string) string {
+	_, root, worktree := gitRepoMeta(filepath.Dir(resolved))
+	if root == "" || worktree == "" {
+		return ""
+	}
+	realRoot, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		return ""
+	}
+	realWorktree, err := filepath.EvalSymlinks(worktree)
+	if err != nil || !pathWithinRoot(resolved, realWorktree) {
+		return ""
+	}
+	if home != "" {
+		if realHome, err := filepath.EvalSymlinks(home); err == nil && pathWithinRoot(realHome, realRoot) {
+			return ""
+		}
+	}
+	for _, k := range knownFileRepoRoots() {
+		if realK, err := filepath.EvalSymlinks(k); err == nil && realK == realRoot {
+			return realWorktree
+		}
+	}
+	return ""
 }
 
 var (
@@ -278,6 +323,9 @@ func readSessionFile(id, rawPath string, lineStart, lineEnd int, cwd, repoRoot, 
 	}
 
 	target := cleanPath
+	if home != "" && (target == "~" || strings.HasPrefix(target, "~/")) {
+		target = filepath.Join(home, strings.TrimPrefix(target, "~"))
+	}
 	if !filepath.IsAbs(target) {
 		baseDir := cwd
 		if baseDir == "" {
@@ -331,8 +379,16 @@ func readSessionFile(id, rawPath string, lineStart, lineEnd int, cwd, repoRoot, 
 			}
 		}
 	}
+	scope := "session"
 	if !matched {
-		return nil, errors.New("file is outside this session's allowed scope")
+		checkout := knownRepoCheckout(resolved, home)
+		if checkout == "" {
+			return nil, errors.New("file is outside this session's allowed scope")
+		}
+		scope = "known_repo"
+		if rel, relErr := filepath.Rel(checkout, resolved); relErr == nil {
+			relPath = filepath.Base(checkout) + "/" + filepath.ToSlash(rel)
+		}
 	}
 
 	f, err := os.Open(resolved)
@@ -385,6 +441,7 @@ func readSessionFile(id, rawPath string, lineStart, lineEnd int, cwd, repoRoot, 
 		LineStart:  lineStart,
 		LineEnd:    lineEnd,
 		Mtime:      info.ModTime().UnixMilli(),
+		scope:      scope,
 	}, nil
 }
 
@@ -423,7 +480,7 @@ func sessionFile(args json.RawMessage) (any, error) {
 		hostlog.Logf("session_file", "id=%s err=%q ms=%d", a.ID, err.Error(), time.Since(start).Milliseconds())
 		return nil, err
 	}
-	hostlog.Logf("session_file", "id=%s kind=%s bytes=%d truncated=%v redacted=%v ms=%d",
-		a.ID, reply.Kind, len(reply.Content), reply.Truncated, reply.Redacted, time.Since(start).Milliseconds())
+	hostlog.Logf("session_file", "id=%s scope=%s kind=%s bytes=%d truncated=%v redacted=%v ms=%d",
+		a.ID, reply.scope, reply.Kind, len(reply.Content), reply.Truncated, reply.Redacted, time.Since(start).Milliseconds())
 	return reply, nil
 }
