@@ -5,12 +5,16 @@
 # sideways-scrolling layout, small targets, errors — with evidence.
 #
 #   wezdeck ux-patrol run --scenario FILE [--url URL] [--device A,B]
-#                         [--repeat N] [--out DIR] [--headed]
+#                         [--repeat N] [--out DIR] [--browser windows|headless]
 #   wezdeck ux-patrol devices [--json]
 #   wezdeck ux-patrol selfcheck
 #
 # FILE is YAML or JSON (format in docs/ux-patrol.md, Scenario file). --url
 # alone runs a default scenario (load, scroll three screens, snapshot).
+# --browser windows opens a visible Chrome on the Windows host (real GPU,
+# vsync, touch gestures); keep it in front, uncovered, for the whole run —
+# a hidden page voids the run. Default: the scenario's `browser`, else
+# headless (selfcheck always runs headless).
 # Exit 0 = clean, 1 = candidates (OUT/summary.json), 2 = setup error.
 # Mutating requests, the scenario's block_hosts and never_click controls are
 # blocked in the engine. OUT defaults to ~/.local/state/wezdeck/ux-patrol/;
@@ -48,7 +52,7 @@ case "$cmd" in
     exec node "$eng/selfcheck.mjs" --web "$(web_dir)" "$@"
     ;;
   run)
-    scenario='' url='' devices='' repeat=3 out='' headed=false
+    scenario='' url='' devices='' repeat=3 out='' headed=false browser=''
     while [[ $# -gt 0 ]]; do
       case "$1" in
         --scenario) scenario=$2; shift 2 ;;
@@ -57,6 +61,7 @@ case "$cmd" in
         --repeat) repeat=$2; shift 2 ;;
         --out) out=$2; shift 2 ;;
         --headed) headed=true; shift ;;
+        --browser) browser=$2; shift 2 ;;
         *) echo "ux-patrol: unknown argument $1" >&2; exit 2 ;;
       esac
     done
@@ -67,9 +72,9 @@ case "$cmd" in
     name="$(basename "${scenario:-url}" | sed 's/\.[a-z]*$//')"
     out="${out:-$state/$(date +%Y%m%d-%H%M%S)-$name}"
     mkdir -p "$out"
-    python3 - "$scenario" "$url" "$devices" "$repeat" "$out" "$headed" "$(web_dir)" > "$out/config.json" <<'PY'
+    python3 - "$scenario" "$url" "$devices" "$repeat" "$out" "$headed" "$(web_dir)" "$browser" > "$out/config.json" <<'PY'
 import json, sys, yaml
-scenario, url, devices, repeat, out, headed, web = sys.argv[1:]
+scenario, url, devices, repeat, out, headed, web, browser = sys.argv[1:]
 sc = yaml.safe_load(open(scenario)) if scenario else {
     "name": "url", "steps": [{"wait": {"networkidle": 3000}}, {"scroll": {"times": 3}}, {"snapshot": "end"}]}
 if url:
@@ -77,7 +82,8 @@ if url:
 if not sc.get("url") and not sc.get("url_template"):
     sys.exit("ux-patrol run: the scenario has no url")
 print(json.dumps({"scenario": sc, "devices": [d for d in devices.split(",") if d], "repeat": int(repeat),
-                  "out": out, "headed": headed == "true", "web": web, "settleMs": 600, "navTimeoutMs": 45000}))
+                  "out": out, "headed": headed == "true", "web": web, "settleMs": 600, "navTimeoutMs": 45000,
+                  "browser": browser or sc.get("browser") or "headless"}))
 PY
     start=$(date +%s%3N)
     set +e

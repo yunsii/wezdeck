@@ -53,6 +53,10 @@
     if (!e.interactionId) return
     P.events.push({ t: Math.round(e.startTime), d: Math.round(e.duration), name: e.name, id: e.interactionId, target: sel(e.target) })
   })
+  // a hidden page is throttled (no rAF, slow timers): the engine voids runs
+  // where this happened, since frame numbers would be meaningless
+  P.hidden = document.visibilityState === 'visible' ? [] : [{ t: 0, state: document.visibilityState }]
+  addEventListener('visibilitychange', () => P.hidden.push({ t: Math.round(performance.now()), state: document.visibilityState }), true)
   const err = (kind, msg, src) => P.errors.push({ t: Math.round(performance.now()), kind, msg: String(msg).slice(0, 300), src: String(src || '').slice(0, 160) })
   addEventListener('error', (e) => { if (e.message) err('error', e.message, e.filename) }, true)
   addEventListener('unhandledrejection', (e) => err('rejection', e.reason && (e.reason.message || e.reason)))

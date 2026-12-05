@@ -62,8 +62,14 @@ const INTENTS = {
     for (let i = 0; i < times; i++) {
       if (arg.to === 'top') {
         await page.evaluate(() => scrollTo({ top: 0 }))
+      } else if (device.touch && ctx.realTouch) {
+        // headed Chrome synthesizes the touch drag and fling on vsync
+        await cdp.send('Input.synthesizeScrollGesture', {
+          x: Math.round(device.width / 2), y: Math.round(device.height * 0.8),
+          yDistance: -Math.round(device.height * 0.6), speed: arg.speed === 'fast' ? 2400 : 1200, gestureSourceType: 'touch',
+        })
       } else if (device.touch) {
-        // a real touch drag with fling, on the compositor path
+        // headless ignores synthesized touch: dispatch the drag event by event
         await touchDrag(ctx, { x: device.width / 2, y: device.height * 0.8 }, 0, -device.height * 0.6)
       } else {
         await cdp.send('Input.synthesizeScrollGesture', {

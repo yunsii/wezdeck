@@ -13,6 +13,8 @@ import { DEVICES, checkDevice } from './devices.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const web = process.argv[process.argv.indexOf('--web') + 1]
+// selfcheck runs headless by default; `--browser windows` checks the headed path
+const BROWSER = process.argv.includes('--browser') ? process.argv[process.argv.indexOf('--browser') + 1] : 'headless'
 const D = 'desktop-1440'
 const M = 'android-mid'
 const SCROLL = [{ scroll: { times: 2 } }, { snapshot: 'end' }]
@@ -23,13 +25,13 @@ const CASES = [
   { page: 'shift', steps: [{ wait: 1200 }], expect: { [D]: ['layout-shift'], [M]: ['layout-shift'] } },
   { page: 'loaf', steps: [{ wait: 600 }], expect: { [D]: ['loaf-over-budget'], [M]: ['loaf-over-budget'] } },
   { page: 'overflow', steps: [{ snapshot: 'end' }], expect: { [D]: ['overflow@tag', '!horizontal-scroll'], [M]: ['overflow@tag', 'horizontal-scroll@wide'] } },
-  { page: 'target', steps: [{ snapshot: 'end' }], expect: { [D]: ['small-target@tiny', '!small-target@spaced'], [M]: ['mobile-tap-target@tiny', 'mobile-tap-target@mid', 'mobile-tap-target@spaced'] } },
+  { page: 'target', steps: [{ snapshot: 'end' }], expect: { [D]: ['small-target@tiny', '!small-target@spaced', '!small-target@barlink'], [M]: ['mobile-tap-target@tiny', 'mobile-tap-target@mid', 'mobile-tap-target@spaced'] } },
   { page: 'error', steps: [{ wait: 300 }], expect: { [D]: ['hydration-error', 'console-error'], [M]: ['hydration-error'] } },
   { page: 'dup', steps: [{ wait: 300 }], expect: { [D]: ['duplicate-request@/api/data'], [M]: ['duplicate-request'] } },
   { page: 'jank', steps: SCROLL, repeat: 3, expect: { [D]: ['scroll-dropped-frames'], [M]: ['scroll-dropped-frames'] } },
   { page: 'noviewport', steps: [{ snapshot: 'end' }], expect: { [D]: ['!no-viewport-meta'], [M]: ['no-viewport-meta'] } },
   { page: 'flash', steps: [{ wait: 800 }], expect: { [D]: ['blank-flash'], [M]: ['blank-flash'] } },
-  { page: 'overlap', steps: [{ snapshot: 'end' }], expect: { [D]: ['overlap@hidden-btn'], [M]: ['overlap@hidden-btn'] } },
+  { page: 'overlap', steps: [{ snapshot: 'end' }], expect: { [D]: ['overlap@hidden-btn', '!overlap@ghost'], [M]: ['overlap@hidden-btn', '!overlap@ghost'] } },
   { page: 'fixed', steps: [{ snapshot: 'end' }], expect: { [D]: ['!fixed-cover'], [M]: ['fixed-cover@topbar'] } },
   {
     page: 'write', steps: [{ open: 'button.send' }, { wait: 300 }],
@@ -68,7 +70,7 @@ for (const c of CASES) {
   const summary = await run({
     scenario: { name: c.page, url: `${base}/${c.page}`, steps: c.steps, readonly: c.readonly || {} },
     // frame cases take the majority of 3 like production runs (host noise)
-    devices: [D, M], repeat: c.repeat || 1, out: join(out, c.page), headed: false, web, settleMs: 600, navTimeoutMs: 20000,
+    devices: [D, M], repeat: c.repeat || 1, out: join(out, c.page), headed: false, web, browser: BROWSER, settleMs: 600, navTimeoutMs: 20000,
   })
   for (const e of summary.setup_errors) failures.push(`${c.page}: setup: ${e}`)
   for (const [dev, exps] of Object.entries(c.expect)) {

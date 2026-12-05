@@ -14,6 +14,7 @@ import { contextOptions, installGuard } from './guard.mjs'
 import { layoutScan } from './layout.mjs'
 import { DEFAULT_BUDGETS, detectRun, frameStats, majority } from './detect.mjs'
 import { runStep } from './intents.mjs'
+import { launchWindowsChrome, displayHz } from './windows.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const INJECT = readFileSync(join(here, 'inject.js'), 'utf8')
@@ -83,12 +84,14 @@ async function runOnce(pw, browser, scenario, device, deviceName, variant, cfg, 
   const context = await browser.newContext({
     ...contextOptions(),
     viewport: { width: device.width, height: device.height },
+    screen: { width: device.width, height: device.height },
     deviceScaleFactor: device.dpr, isMobile: device.class === 'mobile', hasTouch: device.touch,
     locale: variant.locale || undefined, colorScheme: variant.theme || 'light',
   })
   const blocked = await installGuard(context, scenario.readonly)
   await context.addInitScript(INJECT)
   const page = await context.newPage()
+  if (cfg.browser === 'windows') await page.bringToFront()
   const cdp = await context.newCDPSession(page)
   await applyProfile(cdp, device, browser.version(), variant.theme)
   const requests = []
@@ -139,7 +142,10 @@ async function runOnce(pw, browser, scenario, device, deviceName, variant, cfg, 
     await context.close()
     return { setupError: `device profile not applied: ${problems.join(', ')}`, seen }
   }
-  const ctx = { page, cdp, device, scenario, blocked, skipped }
+  const ctx = { page, cdp, device, scenario, blocked, skipped, 
+    // synthesized touch gestures only fire touchstart, headed or not (tested
+    // 2026-12-05), so touch drags are dispatched event by event everywhere
+    realTouch: false }
   const minTarget = device.class === 'mobile' ? 44 : 24
   // crops are cut right after the scan: bboxes are viewport coordinates
   let cropN = 0
@@ -168,8 +174,12 @@ async function runOnce(pw, browser, scenario, device, deviceName, variant, cfg, 
   const finalLayout = await scan()
   const uxp = await page.evaluate(() => {
     const P = window.__uxp
-    return { loaf: P.loaf, longtask: P.longtask, shifts: P.shifts, events: P.events, errors: P.errors, load: P.load }
+    return { loaf: P.loaf, longtask: P.longtask, shifts: P.shifts, events: P.events, errors: P.errors, load: P.load, hidden: P.hidden, visible: document.visibilityState === 'visible' }
   })
+  if (uxp.hidden.length || !uxp.visible) {
+    await context.close()
+    return { setupError: `the page was hidden during the run (${JSON.stringify(uxp.hidden.slice(0, 3))}); keep the patrol window in front and uncovered` }
+  }
   const pageDeviceProbe = seen
 
   const within = (arr, s) => arr.filter((x) => x.t >= s.t0 && x.t < s.t1)
@@ -178,10 +188,10 @@ async function runOnce(pw, browser, scenario, device, deviceName, variant, cfg, 
   const lastEnd = steps.at(-1).d1
   const guardHosts = [...new Set(blocked.filter((b) => b.kind !== 'click').map((b) => { try { return new URL(b.url).hostname } catch { return '' } }).filter(Boolean))]
   for (const [i, s] of steps.entries()) {
-    const frames = frameStats(s.trace.ts)
+    const frames = frameStats(s.trace.ts, 1000 / cfg.displayHz)
     const flashes = blankFlashes(s.trace.sizes)
     const step = {
-      name: s.name, intent: s.intent, scroll: s.scroll, note: s.note,
+      name: s.name, intent: s.intent, scroll: s.scroll, note: s.note, touchDispatch: device.touch && !ctx.realTouch,
       loaf: within(uxp.loaf, s), events: within(uxp.events, s), errors: within(uxp.errors, s),
       // failures after the last step are the context closing on in-flight media
       requests: requests.filter((r) => r.t >= s.d0 && r.t < s.d1 && !(r.tf && r.tf > lastEnd)), frames,
@@ -231,14 +241,29 @@ function median(xs) {
 export async function run(cfg) {
   const scenario = cfg.scenario
   const pw = await loadPlaywright(cfg.web)
-  const browser = await pw.chromium.launch({ channel: 'chromium', headless: !cfg.headed })
+  let browser
+  let closeBrowser
+  if (cfg.browser === 'windows') {
+    ({ browser, close: closeBrowser } = await launchWindowsChrome(pw))
+  } else {
+    browser = await pw.chromium.launch({ channel: 'chromium', headless: !cfg.headed })
+    closeBrowser = () => browser.close()
+  }
+  {
+    const probe = await browser.newContext()
+    const page = await probe.newPage()
+    if (cfg.browser === 'windows') await page.bringToFront()
+    cfg.displayHz = (await displayHz(page).catch(() => 60)) || 60
+    await probe.close()
+  }
   const started = Date.now()
   // frame and long-task numbers move with host load; record it so a noisy
   // run can be told apart from a slow page
   const load = () => Math.round((loadavg()[0] / cpus().length) * 100) / 100
   const summary = {
     host: { cpus: cpus().length, load_per_cpu_start: load() },
-    scenario: scenario.name, url: scenario.url, browser: `chromium ${browser.version()}`, headless: !cfg.headed,
+    scenario: scenario.name, url: scenario.url, browser: `chromium ${browser.version()}`,
+    render: cfg.browser === 'windows' ? 'headed-windows' : cfg.headed ? 'headed-wsl' : 'headless', display_hz: cfg.displayHz,
     repeat: cfg.repeat, started: new Date(started).toISOString(), devices: {}, blocked: [], setup_errors: [],
   }
   const deviceNames = cfg.devices.length ? cfg.devices : scenario.devices || ['desktop-1440']
@@ -260,7 +285,7 @@ export async function run(cfg) {
         runs.push(res)
       }
       if (!runs.length) continue
-      const candidates = majority(runs.map((r) => r.candidates)).map((c) => ({ ...c, device: name, device_class: device.class, fidelity: 'L1', locale, theme }))
+      const candidates = majority(runs.map((r) => r.candidates)).map((c) => ({ ...c, device: name, device_class: device.class, fidelity: 'L1', render: summary.render, locale, theme }))
       total += candidates.length
       for (const b of runs[0].blocked) summary.blocked.push({ device: key, ...b })
       summary.devices[key] = {
@@ -274,7 +299,7 @@ export async function run(cfg) {
       }
     }
   }
-  await browser.close()
+  await closeBrowser()
   summary.duration_ms = Date.now() - started
   summary.host.load_per_cpu_end = load()
   summary.host.busy = Math.max(summary.host.load_per_cpu_start, summary.host.load_per_cpu_end) > 0.5

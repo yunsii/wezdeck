@@ -96,7 +96,7 @@ Three layers, each usable alone:
 
 ```
 wezdeck ux-patrol run      --scenario FILE [--url URL] [--device desktop-1440,android-mid]
-                           [--repeat 3] [--out DIR]
+                           [--repeat 3] [--out DIR] [--browser headless|windows]
 wezdeck ux-patrol devices  [--json]          # list built-in device profiles
 wezdeck ux-patrol judge    --evidence DIR [--panel auto|LIST] [--min-votes 2]
 wezdeck ux-patrol explore  --scenario FILE --persona FILE [--steps 30]
@@ -104,9 +104,32 @@ wezdeck ux-patrol quota    [--json]          # agy / claude remaining windows
 wezdeck ux-patrol selfcheck                  # fixtures with known answers
 ```
 
-Browser: Playwright Chromium in WSL, launched in new headless mode (the
-full browser, `channel: 'chromium'`; `--headed` for comparison), resolved
-from `web/node_modules`. Not the ego task space: ego page sessions hide
+Browser, two modes (`--browser`, or `browser:` in the scenario):
+
+- `headless` (default): Playwright Chromium in WSL in new headless mode
+  (the full browser, `channel: 'chromium'`; `--headed` opens a WSLg window
+  for comparison), resolved from `web/node_modules`. Good for fixtures,
+  CI-like checks and runs nobody watches.
+- `windows`: a visible Chrome on the Windows host, started by the patrol
+  with its own profile (`%LOCALAPPDATA%\wezdeck\ux-patrol-chrome`) and a
+  debugging port in 9333–9432, then driven over CDP (`connectOverCDP`).
+  Headless renders without a GPU and on its own frame clock; the host
+  Chrome has real compositing, vsync at the display rate (recorded as
+  `display_hz`) and the fonts real users get, so frame and layout numbers
+  are closer to a person's. The window must stay in front and uncovered:
+  Chrome stops producing frames for hidden or occluded windows and
+  throttles their timers, so a run whose page reports
+  `visibilityState != visible` is voided as a setup error. The patrol
+  never touches other Chrome instances; it stops only processes on its own
+  profile before and after a run. Port notes: with WSL mirrored networking
+  a WSL-side listen keeps the same Windows port busy for a while, so the
+  launcher does not probe ports from WSL; it reads Chrome's stderr for a
+  failed devtools bind and moves to the next port.
+
+`summary.json` records `render` (`headless`, `headed-wsl`,
+`headed-windows`), the browser version and the host load at start and end;
+a busy host (load per CPU over 0.5) prints a warning, since frame numbers
+then measure the host. Not the ego task space: ego page sessions hide
 console output and the page from CDP to stay undetectable, and expose
 events by polling, so request interception cannot be enforced there. Ego
 only supplies login cookies (read into memory, never written), planned
@@ -215,9 +238,10 @@ Scenarios state what a person wants; the engine maps it per class.
 | `swipe`, `long-press`, `pinch` | — | touch gestures (`only: mobile`) |
 | `key`, `tab-through` | keyboard | — (`only: desktop`) |
 
-Touch scrolling caveat: headless Chromium ignores
-`synthesizeScrollGesture` with `gestureSourceType: 'touch'`, so the drag is
-dispatched one CDP event at a time (about 25 ms apart). A smooth page then
+Touch scrolling caveat: `synthesizeScrollGesture` with
+`gestureSourceType: 'touch'` does not scroll an emulated mobile page, in
+headless or in headed Chrome (headed delivers only `touchstart`), so the
+drag is dispatched one CDP event at a time (about 25 ms apart). A smooth page then
 paints every other vsync while the finger moves, so touch smoothness is
 judged by stalls over 50 ms (`touch_jank_frames`), not by dropped-frame
 percentage; desktop wheel gestures keep the percentage.
@@ -271,8 +295,8 @@ profile, not per rule.
 | `blank-frame` | continuity | painted frame with near-empty content after first contentful paint |
 | `overflow` | layout | `scrollWidth > clientWidth` on text containers; element outside viewport |
 | `occlusion` | layout | open overlay sample points resolve to another element |
-| `overlap` | layout | an interactive element's centre resolves to another interactive element (it cannot be clicked there) |
-| `small-target` | layout | desktop target under 24 px without the WCAG 2.5.8 spacing exception (a 24 px circle on its centre meets no other target) |
+| `overlap` | layout | an interactive element's centre resolves to another, bigger interactive element (it cannot be clicked there) while part of it still shows; a fully covered element is out of view, not overlapped |
+| `small-target` | layout | desktop target under 24 px without the WCAG 2.5.8 spacing exception (a 24 px circle on its centre meets no other target); the offending neighbour is reported as `too_close_to` |
 | `contrast` | a11y | axe `color-contrast` violations |
 | `console-error` | reliability | page errors, hydration error codes, error-boundary text |
 | `duplicate-request` | reliability | same request issued more than once for one action |
@@ -306,6 +330,13 @@ Desktop-only rules (device class `desktop`):
 
 The report groups findings by device class; one issue seen on several
 devices is merged into one finding listing all affected devices.
+
+Target rules (`small-target`, `mobile-tap-target`) only look at targets a
+person can hit: the element's centre must be inside the viewport and
+`elementFromPoint` there must resolve to it, so closed menus clipped by an
+ancestor and cards scrolled under a sticky bar are skipped. A neighbour
+counts against the spacing exception only where it is on top (probed 1 px
+inside its edge).
 
 Every DOM-only candidate (`overflow`, `overlap`, `occlusion`) gets a
 cropped screenshot so the judge can drop invisible ones.
@@ -393,7 +424,7 @@ Backends come from the shared provider layer
 
 | Phase | Scope |
 |---|---|
-| P0 (done) | `run` with guard, L1 device profiles, intent mapping, `selfcheck`. Rules: `loaf-over-budget`, `slow-interaction`, `scroll-dropped-frames`, `blank-flash`, `layout-shift`, `console-error`, `hydration-error`, `request-failed`, `duplicate-request`, `horizontal-scroll`, `overflow`, `small-target`, `mobile-tap-target`, `overlap`, `fixed-cover`, `no-viewport-meta` |
+| P0 (done) | `run` with guard (headless or `--browser windows`), L1 device profiles, intent mapping, `selfcheck`. Rules: `loaf-over-budget`, `slow-interaction`, `scroll-dropped-frames`, `blank-flash`, `layout-shift`, `console-error`, `hydration-error`, `request-failed`, `duplicate-request`, `horizontal-scroll`, `overflow`, `small-target`, `mobile-tap-target`, `overlap`, `fixed-cover`, `no-viewport-meta` |
 | P1 | agy provider, `quota`, `judge` with cross-family votes |
 | P1.5 | remaining rules: `transient-state` and `size-jump` (per-rAF DOM probe), `slow-feedback`, `occlusion`, axe (`contrast`, WCAG 2.2), `hidden-polling`, `heap-growth`, the other mobile-only and desktop-only rules, keyboard simulation for `focus-input` |
 | P2 | `explore` with personas, recorded steps replayable by `run` |
@@ -406,8 +437,11 @@ Backends come from the shared provider layer
 - L1 emulation is not a phone: GPU, thermal throttling and real touch
   latency are missing. L3 calibration bounds the gap for Android only;
   iOS-specific issues stay out of reach until a macOS path exists.
-- Headless versus headed rendering differences are unmeasured; P0 runs
-  both on fixtures and records the gap.
+- Headless and headed numbers differ (fonts change layout; headless frame
+  pacing is noisier). Fixtures pass in both modes; production judgements
+  should come from `--browser windows`, with headless as the unattended
+  fallback. A headed run needs the desktop: it cannot run while the
+  machine is locked or the window is covered.
 - Some read-only APIs use POST; the allowlist is per scenario and starts
   empty, so first runs may under-render pages until it is filled.
 - Model judges still produce false positives; votes and evidence pointers

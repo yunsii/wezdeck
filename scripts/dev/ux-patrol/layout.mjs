@@ -55,27 +55,45 @@ export function layoutScan({ minTarget, mobile, limit }) {
   // passes when a 24 px circle on its centre meets no other target and no
   // other undersized target's circle. Mobile (44 px, platform guidelines)
   // has no spacing exception.
-  const undersized = interactive.filter(({ el, r }) => Math.min(r.width, r.height) < minTarget && !inlineInText(el))
+  // only targets a person can hit: a closed menu clipped by an ancestor is
+  // still "visible" to computed style, so hit-test the centre
+  const hittable = interactive.filter(({ el, r }) => {
+    const x = r.left + r.width / 2
+    const y = r.top + r.height / 2
+    if (x < 0 || y < 0 || x >= vw || y >= vh) return false
+    const top = document.elementFromPoint(x, y)
+    return !!top && (el.contains(top) || top.contains(el))
+  })
+  const undersized = hittable.filter(({ el, r }) => Math.min(r.width, r.height) < minTarget && !inlineInText(el))
   const centre = (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 })
   const spaced = ({ el, r }) => {
     const c = centre(r)
-    for (const o of interactive) {
+    for (const o of hittable) {
       if (o.el === el || o.el.contains(el) || el.contains(o.el)) continue
       const nx = Math.max(o.r.left, Math.min(c.x, o.r.right))
       const ny = Math.max(o.r.top, Math.min(c.y, o.r.bottom))
-      if (Math.hypot(nx - c.x, ny - c.y) < 12) return false
+      if (Math.hypot(nx - c.x, ny - c.y) >= 12) continue
+      // a neighbour only counts where it is on top: a card scrolled under a
+      // sticky bar is not a target next to the bar's links
+      // probe 1 px inside the neighbour: its edge may be the target's edge
+      const px = Math.max(o.r.left + 1, Math.min(nx, o.r.right - 1, vw - 1))
+      const py = Math.max(o.r.top + 1, Math.min(ny, o.r.bottom - 1, vh - 1))
+      const atNear = document.elementFromPoint(px, py)
+      if (atNear && (o.el.contains(atNear) || atNear.contains(o.el))) return sel(o.el)
     }
     for (const o of undersized) {
       if (o.el === el) continue
       const oc = centre(o.r)
-      if (Math.hypot(oc.x - c.x, oc.y - c.y) < 24) return false
+      if (Math.hypot(oc.x - c.x, oc.y - c.y) < 24) return sel(o.el)
     }
-    return true
+    return null
   }
   for (const { el, r } of undersized) {
     if (out.small.length >= limit) break
-    if (!mobile && spaced({ el, r })) continue
-    out.small.push({ sel: sel(el), w: Math.round(r.width), h: Math.round(r.height), text: (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 40), bbox: [r.x, r.y, r.width, r.height].map(Math.round) })
+    // desktop: the neighbour that breaks the spacing exception, as evidence
+    const near = mobile ? undefined : spaced({ el, r })
+    if (!mobile && !near) continue
+    out.small.push({ sel: sel(el), near, w: Math.round(r.width), h: Math.round(r.height), text: (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 40), bbox: [r.x, r.y, r.width, r.height].map(Math.round) })
   }
   for (let i = 0; i < interactive.length && out.overlap.length < limit; i++) {
     for (let j = i + 1; j < interactive.length; j++) {
@@ -90,6 +108,15 @@ export function layoutScan({ minTarget, mobile, limit }) {
       const [small, big] = a.r.width * a.r.height <= b.r.width * b.r.height ? [a, b] : [b, a]
       const top = document.elementFromPoint(small.r.left + small.r.width / 2, small.r.top + small.r.height / 2)
       if (!top || small.el.contains(top) || !big.el.contains(top)) continue
+      // fully hidden (closed popup items, unplaced virtual cards) is not seen
+      // by anyone; report only a target that shows but cannot be hit
+      const inset = (v, lo, hi) => Math.min(Math.max(v, lo + 2), hi - 2)
+      const peeks = [[small.r.left, small.r.top], [small.r.right, small.r.top], [small.r.left, small.r.bottom], [small.r.right, small.r.bottom]]
+        .some(([x, y]) => {
+          const hit = document.elementFromPoint(inset(x, small.r.left, small.r.right), inset(y, small.r.top, small.r.bottom))
+          return hit && small.el.contains(hit)
+        })
+      if (!peeks) continue
       out.overlap.push({ a: sel(small.el), b: sel(big.el), area: Math.round(w * h), bbox: [small.r.x, small.r.y, small.r.width, small.r.height].map(Math.round) })
       if (out.overlap.length >= limit) break
     }
