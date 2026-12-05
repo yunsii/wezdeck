@@ -87,7 +87,8 @@ const INLINE_PATH =
  * file path — how agents usually cite files — into a host file target.
  * To keep route-like `/api/v1/sessions` plain, a `/…` path must have a dot
  * in its last segment or sit under a home directory (`/home/`, `/Users/`,
- * `/root/`); `~/…` always qualifies. `:12:5` is line:column (column dropped).
+ * `/root/`); `~/path` always qualifies. A path with an ellipsis (`…`, `...`)
+ * is a placeholder and stays plain. `:12:5` is line:column (column dropped).
  */
 export function parseInlinePath(raw: string): HostFileTarget | null {
   const text = raw.trim()
@@ -99,6 +100,8 @@ export function parseInlinePath(raw: string): HostFileTarget | null {
   if (!home && !path.startsWith('/')) return null
   const segments = path.split('/').filter(Boolean)
   if (segments.length < 2) return null
+  // `~/…`, `/a/.../b.md`: a placeholder in prose, not a real file
+  if (path.includes('…') || path.includes('...')) return null
   const base = segments[segments.length - 1]
   const underHome = /^\/(?:home|Users|root)\//.test(path)
   if (!home && !underHome && !/\.[A-Za-z0-9]+$/.test(base)) return null

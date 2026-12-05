@@ -131,6 +131,10 @@ describe('host-file-link', () => {
       '`/a/b.md`',
       'https://x.dev/a.md',
       '~foo/a.md',
+      '~/…',
+      '/…',
+      '~/.../plan.md',
+      '/home/yuns/…/a.md',
     ]) {
       expect(parseInlinePath(text), text).toBeNull()
     }
