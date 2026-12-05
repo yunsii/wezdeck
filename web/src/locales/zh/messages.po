@@ -970,7 +970,7 @@ msgstr "后台运行"
 msgid "Background auto-titling"
 msgstr "后台自动更新标题"
 
-#: src/features/session-background.tsx:133
+#: src/features/session-background.tsx:136
 #: src/features/session-info.tsx:94
 msgid "Background tasks"
 msgstr "后台任务"
@@ -3096,7 +3096,7 @@ msgstr "回到最新"
 msgid "Latest OPPO connection"
 msgstr "最近一次 OPPO 连接"
 
-#: src/features/session-background.tsx:95
+#: src/features/session-background.tsx:98
 msgid "Latest output"
 msgstr "最新输出"
 
@@ -3805,7 +3805,7 @@ msgstr "无 Origin（脚本、curl 或其他程序）"
 #~ msgid "No output rules recorded for this period."
 #~ msgstr "该周期未记录产出规则。"
 
-#: src/features/session-background.tsx:101
+#: src/features/session-background.tsx:104
 msgid "No output yet"
 msgstr "还没有输出"
 
@@ -5778,7 +5778,7 @@ msgstr "查看初始消息"
 #~ msgid "Show original size"
 #~ msgstr "显示原始尺寸"
 
-#: src/features/session-background.tsx:118
+#: src/features/session-background.tsx:121
 msgid "Show the call"
 msgstr "跳到发起的调用"
 

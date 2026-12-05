@@ -50,7 +50,9 @@ export function Led({
       aria-hidden={label ? undefined : true}
       data-led={tone}
       className={cn(
-        'inline-grid shrink-0 place-items-center',
+        // block, as the svg it replaced was (preflight): an inline box sat
+        // on the line's baseline, half a line below its text (2026-12-05)
+        'grid shrink-0 place-items-center',
         tone === 'running' && 'led-running',
         className,
       )}

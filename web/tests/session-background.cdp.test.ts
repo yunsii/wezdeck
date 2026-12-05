@@ -52,6 +52,27 @@ describe('Background tasks', () => {
     const monitor = list.locator('[data-bg-task=mon4x1]')
     await monitor.locator('button[aria-expanded]').click()
     await expect.poll(() => monitor.innerText()).toContain('还没有输出')
+    // open, the long title wraps whole (it stayed cut at one line), and the
+    // dot sits on its first line (an inline dot fell half a line low)
+    const fit = await monitor
+      .locator('button[aria-expanded]')
+      .evaluate((el) => {
+        const title = [...el.querySelectorAll<HTMLElement>('span')].find((s) =>
+          s.textContent.includes('Watch the relay log'),
+        )!
+        const dot = el.querySelector('[data-led]')!.firstElementChild!
+        const t = title.getBoundingClientRect()
+        const d = dot.getBoundingClientRect()
+        const line = parseFloat(getComputedStyle(title).lineHeight)
+        return {
+          whole: title.scrollWidth <= title.clientWidth,
+          lines: Math.round(t.height / line),
+          dotOff: Math.abs(d.top + d.height / 2 - (t.top + line / 2)),
+        }
+      })
+    expect(fit.whole).toBe(true)
+    expect(fit.lines).toBeGreaterThan(1)
+    expect(fit.dotOff).toBeLessThanOrEqual(2)
     await context.close()
   })
 

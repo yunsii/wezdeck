@@ -973,7 +973,7 @@ msgstr "Background"
 msgid "Background auto-titling"
 msgstr "Background auto-titling"
 
-#: src/features/session-background.tsx:133
+#: src/features/session-background.tsx:136
 #: src/features/session-info.tsx:94
 msgid "Background tasks"
 msgstr "Background tasks"
@@ -3099,7 +3099,7 @@ msgstr "Latest"
 msgid "Latest OPPO connection"
 msgstr "Latest OPPO connection"
 
-#: src/features/session-background.tsx:95
+#: src/features/session-background.tsx:98
 msgid "Latest output"
 msgstr "Latest output"
 
@@ -3808,7 +3808,7 @@ msgstr "No Origin (script, curl, another app)"
 #~ msgid "No output rules recorded for this period."
 #~ msgstr "No output rules recorded for this period."
 
-#: src/features/session-background.tsx:101
+#: src/features/session-background.tsx:104
 msgid "No output yet"
 msgstr "No output yet"
 
@@ -5781,7 +5781,7 @@ msgstr "Show initial prompt"
 #~ msgid "Show original size"
 #~ msgstr "Show original size"
 
-#: src/features/session-background.tsx:118
+#: src/features/session-background.tsx:121
 msgid "Show the call"
 msgstr "Show the call"
 

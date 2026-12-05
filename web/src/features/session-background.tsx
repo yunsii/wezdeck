@@ -62,10 +62,13 @@ function TaskRow({ task, now }: { task: BgTask; now: number }) {
         triggerClassName="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2 gap-y-0.5 py-1 text-left"
         title={
           <>
-            <span className="pt-1">
-              <Led tone="running" size={9} className="led-running" />
+            {/* one caption line tall, so the dot sits on the title's first
+                line (a pt-1 inline box put it half a line low) */}
+            <span className="flex h-[1lh] items-center text-caption">
+              <Led tone="running" size={9} />
             </span>
-            <span className="truncate text-caption text-brand-text">
+            {/* one line folded; open, the whole title wraps */}
+            <span className="truncate text-caption text-brand-text group-data-[panel-open]:break-words group-data-[panel-open]:whitespace-normal">
               {task.tool ? (
                 <span className="mr-1.5 font-mono text-meta text-brand-label">
                   {task.tool}
