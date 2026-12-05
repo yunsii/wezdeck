@@ -9,6 +9,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { cpus, loadavg } from 'node:os'
 import { fileURLToPath } from 'node:url'
+import { calibrate, hostScore, CPU_TIERS } from './calibrate.mjs'
 import { DEVICES, applyProfile, PAGE_DEVICE_PROBE, checkDevice } from './devices.mjs'
 import { contextOptions, installGuard } from './guard.mjs'
 import { layoutScan } from './layout.mjs'
@@ -238,17 +239,20 @@ function median(xs) {
   return v.length ? v[Math.floor(v.length / 2)] : null
 }
 
+export async function openBrowser(pw, mode, headed) {
+  if (mode === 'windows') {
+    const { browser, close } = await launchWindowsChrome(pw)
+    return { browser, close }
+  }
+  const browser = await pw.chromium.launch({ channel: 'chromium', headless: !headed })
+  return { browser, close: () => browser.close() }
+}
+
 export async function run(cfg) {
   const scenario = cfg.scenario
   const pw = await loadPlaywright(cfg.web)
-  let browser
-  let closeBrowser
-  if (cfg.browser === 'windows') {
-    ({ browser, close: closeBrowser } = await launchWindowsChrome(pw))
-  } else {
-    browser = await pw.chromium.launch({ channel: 'chromium', headless: !cfg.headed })
-    closeBrowser = () => browser.close()
-  }
+  const { browser, close: closeBrowser } = await openBrowser(pw, cfg.browser, cfg.headed)
+  const visible = cfg.browser === 'windows'
   {
     const probe = await browser.newContext()
     const page = await probe.newPage()
@@ -267,11 +271,30 @@ export async function run(cfg) {
     repeat: cfg.repeat, started: new Date(started).toISOString(), devices: {}, blocked: [], setup_errors: [],
   }
   const deviceNames = cfg.devices.length ? cfg.devices : scenario.devices || ['desktop-1440']
+  // calibrated CPU tiers: the same phone speed on any host (calibrate.mjs)
+  const tiers = [...new Set(deviceNames.map((n) => DEVICES[n]?.engine === 'chromium' && DEVICES[n].cpu_target).filter(Boolean))]
+  if (tiers.length) {
+    try {
+      // a caller running many short runs (selfcheck) calibrates once
+      summary.cpu_calibration = cfg.cpuCalibration || await calibrate(browser, { visible, tiers })
+    } catch (e) {
+      summary.cpu_calibration = { error: e.message.split('\n')[0] }
+    }
+  }
+  const cpuRuns = []
+  const effective = (device) => {
+    if (!device.cpu_target) return { ...device, cpu_source: device.cpu > 1 ? 'fixed' : 'none' }
+    const t = summary.cpu_calibration?.tiers?.[device.cpu_target]
+    if (t?.rate) return { ...device, cpu: t.rate, cpu_source: `calibrated ${device.cpu_target} tier` }
+    // host slower than the tier: run unthrottled; calibration failed: fixed
+    if (t?.error) return { ...device, cpu: 1, cpu_source: `host below ${device.cpu_target} tier, unthrottled` }
+    return { ...device, cpu_source: `fixed ${device.cpu}x (calibration failed)` }
+  }
   const locales = scenario.locales?.length ? scenario.locales : [null]
   const themes = scenario.themes?.length ? scenario.themes : ['light']
   let total = 0
   for (const name of deviceNames) {
-    const device = DEVICES[name]
+    const device = DEVICES[name] && effective(DEVICES[name])
     if (!device) { summary.setup_errors.push(`unknown device ${name}`); continue }
     if (device.engine !== 'chromium') { summary.devices[name] = { skipped: 'WebKit (L2) is not implemented yet' }; continue }
     for (const locale of locales) for (const theme of themes) {
@@ -280,7 +303,17 @@ export async function run(cfg) {
       const runs = []
       for (let r = 0; r < cfg.repeat; r++) {
         let res
-        try { res = await runOnce(pw, browser, scenario, device, name, variant, cfg, r === 0) } catch (e) { res = { setupError: e.message.split('\n')[0] } }
+        // host speed wanders (other load, turbo): re-measure before every
+        // calibrated run and rescale the tier rate (score ~ 1/rate)
+        let dev = device
+        if (device.cpu_source.startsWith('calibrated')) {
+          const now = await hostScore(browser, visible).catch(() => null)
+          const base = summary.cpu_calibration.host_score
+          const rate = now ? Math.max(1, Number((device.cpu * now / base).toFixed(2))) : device.cpu
+          dev = { ...device, cpu: rate }
+          cpuRuns.push({ device: key, run: r, host_score: now, rate })
+        }
+        try { res = await runOnce(pw, browser, scenario, dev, name, variant, cfg, r === 0) } catch (e) { res = { setupError: e.message.split('\n')[0] } }
         if (res.setupError) { summary.setup_errors.push(`${key}: ${res.setupError}`); break }
         runs.push(res)
       }
@@ -289,7 +322,8 @@ export async function run(cfg) {
       total += candidates.length
       for (const b of runs[0].blocked) summary.blocked.push({ device: key, ...b })
       summary.devices[key] = {
-        device: name, class: device.class, locale, theme, page_device_probe: runs[0].pageDeviceProbe,
+        device: name, class: device.class,
+        cpu: { source: device.cpu_source, rates: cpuRuns.filter((c) => c.device === key).map((c) => c.rate), ...(device.cpu_source.startsWith('calibrated') ? {} : { rate: device.cpu }) }, locale, theme, page_device_probe: runs[0].pageDeviceProbe,
         metrics: {
           lcp_ms: median(runs.map((r) => r.metrics.load.lcp)), fcp_ms: median(runs.map((r) => r.metrics.load.fcp)),
           cls: median(runs.map((r) => r.metrics.cls)), longtasks: median(runs.map((r) => r.metrics.longtasks)),
@@ -298,6 +332,14 @@ export async function run(cfg) {
         skipped_steps: runs[0].skipped, screenshot: runs[0].shot, candidates,
       }
     }
+  }
+  if (summary.cpu_calibration?.host_score && !cfg.cpuCalibration) {
+    // drift: the calibration holds only while the host stays as fast
+    const end = await hostScore(browser, visible).catch(() => null)
+    const start = summary.cpu_calibration.host_score
+    summary.cpu_calibration.host_score_end = end
+    summary.cpu_calibration.drift_pct = end ? Math.round(((end - start) / start) * 1000) / 10 : null
+    summary.cpu_calibration.runs = cpuRuns
   }
   await closeBrowser()
   summary.duration_ms = Date.now() - started
@@ -308,13 +350,42 @@ export async function run(cfg) {
   return summary
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === `file://${process.argv[1]}` && process.argv.includes('--calibrate')) {
+  const a = args(process.argv.slice(2).filter((x) => x !== '--calibrate' && x !== '--json'))
+  const pw = await loadPlaywright(a.web)
+  const mode = a.browser || 'headless'
+  const { browser, close } = await openBrowser(pw, mode, false)
+  try {
+    const r = await calibrate(browser, { visible: mode === 'windows' })
+    r.browser = `chromium ${browser.version()}`
+    if (process.argv.includes('--json')) console.log(JSON.stringify(r, null, 2))
+    else {
+      console.log(`host BenchmarkIndex ${r.host_score} (${r.browser}, ${mode}), ${r.duration_ms} ms`)
+      for (const [tier, t] of Object.entries(r.tiers)) {
+        console.log(t.error ? `  ${tier.padEnd(4)} target ${t.target}: ${t.error}`
+          : `  ${tier.padEnd(4)} target ${t.target} (${CPU_TIERS[tier].like}): rate ${t.rate.toFixed(1)}x -> score ${t.score} (${t.error_pct > 0 ? '+' : ''}${t.error_pct}%)${t.unstable ? ' UNSTABLE' : ''}`)
+      }
+    }
+  } finally { await close() }
+  process.exit(0)
+}
+
+if (import.meta.url === `file://${process.argv[1]}` && !process.argv.includes('--calibrate')) {
   const a = args(process.argv.slice(2))
   const cfg = JSON.parse(readFileSync(a.config, 'utf8'))
   mkdirSync(cfg.out, { recursive: true })
   const summary = await run(cfg)
   const ran = Object.values(summary.devices).filter((d) => !d.skipped).length
   for (const e of summary.setup_errors) console.error(`ux-patrol: setup: ${e}`)
+  const unstable = Object.entries(summary.cpu_calibration?.tiers || {}).filter(([, t]) => t.unstable).map(([k, t]) => `${k} ${t.error_pct}%`)
+  if (unstable.length) console.error(`ux-patrol: warning: CPU calibration off target (${unstable.join(', ')}); mobile numbers are less comparable across hosts`)
+  if (summary.cpu_calibration?.error) console.error(`ux-patrol: warning: CPU calibration failed (${summary.cpu_calibration.error}); fixed multipliers used`)
+  {
+    // per-run rescaling absorbs drift; warn when the host swung widely anyway
+    const scores = (summary.cpu_calibration?.runs || []).map((r) => r.host_score).filter(Boolean)
+    const swing = scores.length ? (Math.max(...scores) - Math.min(...scores)) / Math.min(...scores) : 0
+    if (swing > 0.25) console.error(`ux-patrol: warning: host speed varied ${Math.round(swing * 100)}% between runs (rates rescaled per run)`)
+  }
   if (summary.host.busy) console.error(`ux-patrol: warning: host load per CPU reached ${Math.max(summary.host.load_per_cpu_start, summary.host.load_per_cpu_end)}; frame and long-task numbers may be inflated`)
   console.log(`ux-patrol: ${summary.candidate_count} candidate(s) on ${ran} device run(s), ${summary.blocked.length} blocked request(s), ${summary.duration_ms} ms`)
   process.exit(ran === 0 || summary.setup_errors.length ? 2 : summary.candidate_count ? 1 : 0)

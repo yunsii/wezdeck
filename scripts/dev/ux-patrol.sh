@@ -45,8 +45,12 @@ case "$cmd" in
       const { DEVICES } = await import('$eng/devices.mjs')
       if (process.argv[1] === '--json') console.log(JSON.stringify(DEVICES, null, 2))
       else for (const [n, d] of Object.entries(DEVICES))
-        console.log([n.padEnd(13), d.class.padEnd(8), (d.width + 'x' + d.height + '@' + d.dpr).padEnd(16), ('cpu ' + d.cpu + 'x').padEnd(8), (d.net || 'no throttle').padEnd(12), d.engine === 'chromium' ? 'L1' : 'L2 (not implemented)'].join(' '))
+        console.log([n.padEnd(13), d.class.padEnd(8), (d.width + 'x' + d.height + '@' + d.dpr).padEnd(16), (d.cpu_target ? 'cpu ' + d.cpu_target + ' tier' : 'cpu ' + d.cpu + 'x').padEnd(13), (d.net || 'no throttle').padEnd(12), d.engine === 'chromium' ? 'L1' : 'L2 (not implemented)'].join(' '))
     " "${1:-}"
+    ;;
+  calibrate)
+    # measure this host and print the throttling rate per CPU tier
+    exec node "$eng/engine.mjs" --calibrate --web "$(web_dir)" "$@"
     ;;
   selfcheck)
     exec node "$eng/selfcheck.mjs" --web "$(web_dir)" "$@"

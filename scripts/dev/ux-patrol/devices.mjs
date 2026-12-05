@@ -13,8 +13,10 @@ const desktop = (width, height, dpr, cpu, net) => ({
   class: 'desktop', engine: 'chromium', width, height, dpr, touch: false, cpu, net,
   os: 'windows',
 })
-const android = (width, height, dpr, cpu, net, model) => ({
-  class: 'mobile', engine: 'chromium', width, height, dpr, touch: true, cpu, net,
+// mobile CPU is a calibrated tier (calibrate.mjs); `cpu` is the fallback
+// multiplier when calibration fails, and is reported as such
+const android = (width, height, dpr, cpuTarget, cpu, net, model) => ({
+  class: 'mobile', engine: 'chromium', width, height, dpr, touch: true, cpu_target: cpuTarget, cpu, net,
   os: 'android', model,
 })
 
@@ -22,8 +24,8 @@ export const DEVICES = {
   'desktop-1440': desktop(1440, 900, 1, 1, null),
   'laptop-1280': desktop(1280, 800, 2, 2, 'fast4g'),
   'wide-1920': desktop(1920, 1080, 1, 1, null),
-  'android-mid': android(412, 915, 2.625, 4, '4g', 'Pixel 8'),
-  'android-low': android(360, 800, 3, 6, 'slow4g', 'SM-A155F'),
+  'android-mid': android(412, 915, 2.625, 'mid', 4, '4g', 'Pixel 8'),
+  'android-low': android(360, 800, 3, 'low', 6, 'slow4g', 'SM-A155F'),
   iphone: { class: 'mobile', engine: 'webkit', width: 393, height: 852, dpr: 3, touch: true, cpu: 4, net: '4g', os: 'ios' },
 }
 

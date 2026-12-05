@@ -8,7 +8,8 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { run } from './engine.mjs'
+import { run, loadPlaywright, openBrowser } from './engine.mjs'
+import { calibrate } from './calibrate.mjs'
 import { DEVICES, checkDevice } from './devices.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -65,12 +66,23 @@ const has = (cands, exp) => {
   return cands.some((c) => c.rule === rule && (!part || (c.selector || '').includes(part)))
 }
 
+// calibrate once for every case; it must land a rate for the mid tier
+let cpuCalibration
+{
+  const { browser, close } = await openBrowser(await loadPlaywright(web), BROWSER, false)
+  try { cpuCalibration = await calibrate(browser, { visible: BROWSER === 'windows', tiers: ['mid'] }) } finally { await close() }
+  const mid = cpuCalibration.tiers.mid
+  console.log(`calibrate  host ${cpuCalibration.host_score}, mid tier ${mid.rate ?? '-'}x -> ${mid.score ?? mid.error} (${mid.error_pct ?? '-'}%)`)
+  if (!mid.rate) failures.push(`calibration: ${mid.error}`)
+  else if (mid.unstable) console.error('selfcheck: warning: mid tier calibration off by more than 5%; host is noisy')
+}
+
 for (const c of CASES) {
   const t = Date.now()
   const summary = await run({
     scenario: { name: c.page, url: `${base}/${c.page}`, steps: c.steps, readonly: c.readonly || {} },
     // frame cases take the majority of 3 like production runs (host noise)
-    devices: [D, M], repeat: c.repeat || 1, out: join(out, c.page), headed: false, web, browser: BROWSER, settleMs: 600, navTimeoutMs: 20000,
+    devices: [D, M], repeat: c.repeat || 1, out: join(out, c.page), headed: false, web, browser: BROWSER, cpuCalibration, settleMs: 600, navTimeoutMs: 20000,
   })
   for (const e of summary.setup_errors) failures.push(`${c.page}: setup: ${e}`)
   for (const [dev, exps] of Object.entries(c.expect)) {

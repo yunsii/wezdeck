@@ -17,7 +17,8 @@ Goals:
 
 - One CLI entry that runs any URL plus a declarative scenario on named
   device profiles (desktop and mobile are distinct device classes, not just
-  widths), under fixed CPU and network throttling, and writes a
+  widths), under CPU throttling calibrated to a device tier and fixed
+  network throttling, and writes a
   machine-readable result with evidence (frames, screenshots, trace).
 - One scenario serves both device classes: steps state intents, the engine
   maps them to mouse, keyboard or touch input per profile.
@@ -98,6 +99,7 @@ Three layers, each usable alone:
 wezdeck ux-patrol run      --scenario FILE [--url URL] [--device desktop-1440,android-mid]
                            [--repeat 3] [--out DIR] [--browser headless|windows]
 wezdeck ux-patrol devices  [--json]          # list built-in device profiles
+wezdeck ux-patrol calibrate [--browser headless|windows] [--json]  # CPU rate per tier on this host
 wezdeck ux-patrol judge    --evidence DIR [--panel auto|LIST] [--min-votes 2]
 wezdeck ux-patrol explore  --scenario FILE --persona FILE [--steps 30]
 wezdeck ux-patrol quota    [--json]          # agy / claude remaining windows
@@ -204,8 +206,8 @@ share and may override budgets, not the emulation itself.
 | `desktop-1440` | desktop | 1440×900 / 1 | desktop Chrome, `mobile:false` | mouse, hover, keyboard | 1× / none | Chromium |
 | `laptop-1280` | desktop | 1280×800 / 2 | desktop Chrome, `mobile:false` | mouse, hover, keyboard | 2× / fast 4G | Chromium |
 | `wide-1920` | desktop | 1920×1080 / 1 | desktop Chrome, `mobile:false` | mouse, hover, keyboard | 1× / none | Chromium |
-| `android-mid` | mobile | 412×915 / 2.625 | Android Chrome, `mobile:true` | touch, no hover | 4× / 4G | Chromium |
-| `android-low` | mobile | 360×800 / 3 | Android Chrome, `mobile:true` | touch, no hover | 6× / slow 4G | Chromium |
+| `android-mid` | mobile | 412×915 / 2.625 | Android Chrome, `mobile:true` | touch, no hover | mid tier / 4G | Chromium |
+| `android-low` | mobile | 360×800 / 3 | Android Chrome, `mobile:true` | touch, no hover | low tier / slow 4G | Chromium |
 | `iphone` | mobile | 393×852 / 3 | iOS Safari | touch, no hover | 4× / 4G | WebKit (L2) |
 
 A profile applies all of these together, or the run fails as a setup
@@ -218,6 +220,49 @@ error (exit 2):
 - `Emulation.setEmulatedMedia` features `hover`, `pointer`,
   `prefers-color-scheme` (theme)
 - `Emulation.setCPUThrottlingRate`, `Network.emulateNetworkConditions`
+
+### CPU calibration
+
+A fixed multiplier is a different phone on every host: on one 12th-gen
+desktop the host score moved between about 2700 and 4100 within a day, so
+a fixed 4× spanned roughly 700–1000. Mobile profiles therefore name a CPU
+tier, and every run calibrates first, following the Chrome DevTools CPU
+calibration (Chrome 134+):
+
+| Tier | Target Lighthouse BenchmarkIndex | Reference device |
+|---|---|---|
+| `mid` | 1000 | Pixel 5 |
+| `low` | 264 | Moto G4 Power 2022 |
+
+- Measure the unthrottled host with the Lighthouse BenchmarkIndex (GC-heavy
+  string build plus array copy) in the same browser the run uses, then
+  bisect `Emulation.setCPUThrottlingRate` (hundredths; fractional rates
+  work: 2.5 measured 2.46×, 3.7 measured 3.80×) until the throttled score
+  is within 2% of the tier.
+- Benchmark windows are 1 s (Lighthouse's default), not DevTools' 250 ms:
+  measured spread between samples was 5–10% at 250 ms, 1.4–3.6% at 1 s,
+  and worse again at 2 s (GC and scheduler outliers).
+- Verify on a fresh median of 3; a result more than 5% off is corrected
+  in proportion (score ≈ 1/rate) up to twice, then flagged `unstable` with
+  a warning. A host slower than a tier runs that tier unthrottled and says
+  so; a failed calibration falls back to the profile's fixed `cpu`.
+- Host speed also moves during a run (seen: 2686 at start under other
+  load, 4029 at the end), so before every calibrated run the host is
+  measured again (about 4 s) and the tier rate rescaled in proportion.
+  Measured: with 8 busy threads the fixed rate gave 840 against a target
+  of 1000 and the rescaled rate 1024; with 16 busy threads 656 against
+  1150. Host swings over 25% between runs warn.
+- `summary.json` keeps `cpu_calibration` (host score, per-tier rate,
+  verified score and error, per-run host score and rate) and each
+  device's `cpu` (source and per-run rates). Reports quote "mid tier (3.4× on this host)", not "4×".
+- Calibration takes 15–30 s per patrol plus about 4 s per calibrated
+  run; `selfcheck` calibrates once.
+- Limits: throttling pauses the main thread only. GPU, raster, memory
+  bandwidth and thermal throttling are not modelled, so L3 calibration on a
+  real phone is still needed. A heavily loaded host makes the low tier
+  unstable (seen at 16 busy threads: mid stayed at +1.4%, low +13%).
+- Desktop profiles stay unthrottled except `laptop-1280` (fixed 2×); no
+  public tier score exists for a mid laptop yet.
 
 `summary.json` records the applied profile and checks it in the page
 (`navigator.userAgentData.mobile`, `matchMedia('(hover: none)')`,
@@ -398,6 +443,7 @@ Backends come from the shared provider layer
 | Alternative | Why not |
 |---|---|
 | Model scores screenshots end to end | coverage and false-positive numbers in §2 |
+| Capping CPU frequency (power plan, cpufreq) | needs admin, slows the whole host, and the same clock gives different speed across CPU generations |
 | Lighthouse only | page-load centric; no scroll smoothness, flashes or layout rules; user-flow timespans are kept as an optional collector later |
 | Visual SaaS (Applitools, Percy, Chromatic) | baseline-based, external upload of logged-in pages, cost |
 | Playwright MCP step by step for every run | high token cost per task; deterministic replay is cheaper and repeatable |
@@ -417,6 +463,10 @@ Backends come from the shared provider layer
   disagree.
 - Repeat stability: the same fixture run 5 times gives the same
   candidates.
+- CPU calibration: `selfcheck` fails when the mid tier gets no rate;
+  `calibrate` repeated on one host lands each tier within 5%, and under
+  extra host load the rate drops while the throttled score stays on the
+  tier.
 - Consumers validate against real regressions (for example replaying a
   product's historical UX fixes before and after the fix).
 
