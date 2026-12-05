@@ -123,11 +123,14 @@ func scanSubagentTranscript(path string, size int64) subagentScan {
 
 // subagentsOf lists the subagents of the Claude session whose transcript is
 // at path: running ones first, then stale ones (silent, never finished)
-// within subagentKeepStale. Finished ones are left out.
+// within subagentKeepStale, each group in launch order. Finished ones are
+// left out. Launch order, not the last write: sorted by activity the rows
+// swapped places every time another subagent called a tool (2026-12-05).
 func subagentsOf(path string) []subagent {
 	dir := filepath.Join(strings.TrimSuffix(path, ".jsonl"), "subagents")
 	metas, _ := filepath.Glob(filepath.Join(dir, "agent-*.meta.json"))
 	out := []subagent{}
+	launched := map[string]time.Time{}
 	now := time.Now()
 	for _, m := range metas {
 		data, err := os.ReadFile(m)
@@ -157,6 +160,14 @@ func subagentsOf(path string) []subagent {
 		if meta.Finished {
 			continue
 		}
+		// the transcript's first row, else the meta file (written at launch)
+		start, err := time.Parse(time.RFC3339Nano, scan.started)
+		if err != nil {
+			if info, statErr := os.Stat(m); statErr == nil {
+				start = info.ModTime()
+			}
+		}
+		launched[id] = start
 		state := "running"
 		if now.Sub(active) > subagentStaleAfter {
 			state = "stale"
@@ -175,7 +186,11 @@ func subagentsOf(path string) []subagent {
 		if (out[i].State == "running") != (out[j].State == "running") {
 			return out[i].State == "running"
 		}
-		return out[i].ActiveAt > out[j].ActiveAt
+		a, b := launched[out[i].ID], launched[out[j].ID]
+		if !a.Equal(b) {
+			return a.Before(b)
+		}
+		return out[i].ID < out[j].ID
 	})
 	if len(out) > subagentsMax {
 		out = out[:subagentsMax]

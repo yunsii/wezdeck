@@ -54,7 +54,7 @@ function Meter({
         </span>
       </div>
       <div
-        className="h-1.5 overflow-hidden rounded-full bg-brand-deck"
+        className="h-1.5 overflow-hidden rounded-full bg-(--meter-track)"
         aria-hidden
       >
         <div

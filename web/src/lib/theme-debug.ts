@@ -22,6 +22,7 @@ const colorTokens = [
   '--on-done',
   '--on-error',
   '--segment-track',
+  '--meter-track',
   '--segment-thumb',
   '--agent-claude',
   '--agent-codex',

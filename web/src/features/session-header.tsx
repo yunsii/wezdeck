@@ -69,18 +69,18 @@ function Meter({
         ? 'bg-brand-waiting'
         : 'bg-brand-running'
   return (
-    // the track is the segmented track's tone: on the white composer area a
-    // surface-coloured track hid the unused part, and a 93 % fill read as a
-    // pill cut off square (2026-12-05)
-    <span className="relative inline-flex h-6 shrink-0 items-center gap-1 overflow-hidden rounded-full bg-(--segment-track) px-2 text-meta text-brand-muted">
+    // a meter (docs/web-ux.md §13): --meter-track for the unused part, the
+    // status colour for the used; the words sit on both, so they take the
+    // page ink (the label grey fell under 4.5:1 on the track)
+    <span className="relative inline-flex h-6 shrink-0 items-center gap-1 overflow-hidden rounded-full bg-(--meter-track) px-2 text-meta text-brand-text">
       <span
         aria-hidden
-        className={cn('absolute inset-y-0 left-0 opacity-20', fill)}
+        className={cn('absolute inset-y-0 left-0 opacity-40', fill)}
         style={{ width: `${used}%` }}
       />
       <span className="relative">{label}</span>
-      <span className="relative font-semibold text-brand-text">{used}%</span>
-      {note ? <span className="relative text-brand-label">{note}</span> : null}
+      <span className="relative font-semibold">{used}%</span>
+      {note ? <span className="relative">{note}</span> : null}
     </span>
   )
 }

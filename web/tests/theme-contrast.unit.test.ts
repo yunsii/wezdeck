@@ -147,6 +147,17 @@ describe('theme contrast', () => {
           `--control-edge on ${ground}`,
         ).toBeGreaterThanOrEqual(3)
       }
+      // a meter's track shows on page and card; its words read on it
+      for (const ground of ['--brand-deck', '--brand-surface']) {
+        expect(
+          contrast(hex(theme, '--meter-track'), hex(theme, ground)),
+          `--meter-track on ${ground}`,
+        ).toBeGreaterThanOrEqual(1.3)
+      }
+      expect(
+        contrast(hex(theme, '--brand-text'), hex(theme, '--meter-track')),
+        '--brand-text on --meter-track',
+      ).toBeGreaterThanOrEqual(4.5)
       // disabled: --brand-label on the neutral track
       expect(
         contrast(hex(theme, '--brand-label'), hex(theme, '--segment-track')),

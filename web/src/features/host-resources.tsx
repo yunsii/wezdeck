@@ -56,7 +56,11 @@ function ThresholdMeter({
     Math.min(100, Math.max(0, (number / max) * 100))
   const first = position(warn)
   const second = position(crit)
-  const bands = ['bg-brand-edge', 'bg-brand-waiting/25', 'bg-brand-error/25']
+  const bands = [
+    'bg-(--meter-track)',
+    'bg-brand-waiting/25',
+    'bg-brand-error/25',
+  ]
   const widths = [first, second - first, 100 - second]
   const critical = critExclusive ? value > crit : value >= crit
   const warningReached = warnExclusive ? value > warn : value >= warn
@@ -75,7 +79,7 @@ function ThresholdMeter({
       className="grid min-w-0 gap-1.5"
     >
       <span className="text-meta font-medium text-brand-label">{label}</span>
-      <div className="relative flex h-2.5 w-full overflow-hidden rounded-sm bg-brand-edge">
+      <div className="relative flex h-2.5 w-full overflow-hidden rounded-sm bg-(--meter-track)">
         {widths.map((width, index) => (
           <span
             key={bands[index]}

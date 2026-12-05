@@ -315,6 +315,22 @@ Shape no longer carries the meaning, so colour alone separates states for
 the eye: keep the words. A run has no agent in its data yet, so its rows are
 rule 2 until it carries one.
 
+### 13. Meters — one track, the status fill
+
+A share of a limit (额度, 用量, 主机资源) is one bar: the unused part is
+`--meter-track`, the used part the status colour — running below 75 %,
+waiting from 75 %, error from 90 % (a host meter uses its own warning and
+critical lines). The track keeps ≥ 1.3:1 on both the page and a card in
+both themes (`theme-contrast.unit.test.ts`); `--segment-track` and
+`--brand-edge` are a control's fill and a hairline, and read as no track
+in dark (2026-12-05).
+
+1. **A bar** (用量, 主机资源): 6–10 px high, solid fill, the numbers in
+   words beside it.
+2. **A pill with words on it** (the composer's 额度 alert): the track as its
+   ground, the fill at 40 % behind the words; the words take `brand-text`,
+   since the label grey falls under 4.5:1 on the track.
+
 ## Guards (to add with the migration)
 
 - `web/tests/ux-conventions.unit.test.ts`: feature code passes no `border*`

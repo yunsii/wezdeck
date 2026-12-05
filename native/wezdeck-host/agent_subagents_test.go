@@ -43,3 +43,32 @@ func TestSubagentsOfReadsMetaAndTranscript(t *testing.T) {
 		t.Fatalf("stale subagent wrong: %+v", got[1])
 	}
 }
+
+// Rows keep their launch order: an older one that just called a tool does
+// not jump ahead of a newer one (the list used to reorder on every write).
+func TestSubagentsOfKeepsLaunchOrder(t *testing.T) {
+	dir := t.TempDir()
+	parent := filepath.Join(dir, "sess.jsonl")
+	sub := filepath.Join(dir, "sess", "subagents")
+	_ = os.MkdirAll(sub, 0o755)
+	_ = os.WriteFile(parent, []byte("{}\n"), 0o600)
+	write := func(name, body string) { _ = os.WriteFile(filepath.Join(sub, name), []byte(body), 0o600) }
+	for _, id := range []string{"zzz", "mmm", "aaa"} {
+		write("agent-"+id+".meta.json", `{"agentType":"Explore","description":"`+id+`"}`)
+	}
+	write("agent-zzz.jsonl", `{"type":"user","timestamp":"2026-12-05T01:00:00Z","message":{"content":"x"}}`+"\n")
+	write("agent-mmm.jsonl", `{"type":"user","timestamp":"2026-12-05T01:00:10Z","message":{"content":"x"}}`+"\n")
+	write("agent-aaa.jsonl", `{"type":"user","timestamp":"2026-12-05T01:00:20Z","message":{"content":"x"}}`+"\n")
+	// the newest write is the oldest one's, the oldest write the newest one's
+	now := time.Now()
+	_ = os.Chtimes(filepath.Join(sub, "agent-zzz.jsonl"), now, now)
+	_ = os.Chtimes(filepath.Join(sub, "agent-aaa.jsonl"), now.Add(-time.Minute), now.Add(-time.Minute))
+	for round := 0; round < 3; round++ {
+		got := subagentsOf(parent)
+		if len(got) != 3 || got[0].ID != "zzz" || got[1].ID != "mmm" || got[2].ID != "aaa" {
+			t.Fatalf("round %d: want launch order zzz, mmm, aaa, got %+v", round, got)
+		}
+		later := now.Add(time.Duration(round+1) * time.Second)
+		_ = os.Chtimes(filepath.Join(sub, "agent-mmm.jsonl"), later, later)
+	}
+}
