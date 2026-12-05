@@ -34,6 +34,10 @@ import { ListSkeleton } from '#/components/deck/list-skeleton'
 // hairlines start at the text column: 12 px pad + 36 px avatar + 12 px gap
 const LIST_INSET = { ['--list-inset' as string]: '3.75rem' }
 
+// an agent row's box and avatar, shared with its skeleton (web-ux.md §8)
+const AGENT_ROW_BOX = 'gap-x-3 px-3 py-2.5'
+const AGENT_ROW_AVATAR = 36
+
 /** model · permission, or why the agent cannot run */
 function useProfileSummary() {
   const { t } = useLingui()
@@ -76,13 +80,14 @@ function AgentProfileRow({
         onClick={onSelect}
         data-selected={selected ? '' : undefined}
         className={cn(
-          'list-row grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 px-3 py-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-inset',
+          'list-row grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-start text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-inset',
+          AGENT_ROW_BOX,
           profile.disabled && !selected && 'opacity-75',
         )}
       >
         <AgentAvatar
           profile={profile.id}
-          size={36}
+          size={AGENT_ROW_AVATAR}
           unavailable={profile.disabled ? (profile.note ?? '') : undefined}
         />
         <span className="grid min-w-0 gap-0.5">
@@ -241,8 +246,11 @@ export function AgentsPage() {
             <ListSkeleton
               rows={3}
               lead="avatar"
+              leadSize={AGENT_ROW_AVATAR}
               lines={2}
-              rowClassName="min-h-16"
+              lineClasses={['text-body', 'text-caption']}
+              linesClassName="gap-0.5"
+              rowClassName={cn('min-h-0 items-start', AGENT_ROW_BOX)}
             />
           ) : (
             <div className="grid content-start">

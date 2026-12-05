@@ -11,9 +11,14 @@ import { remoteLink } from '#/lib/remote-link'
 import { cn } from '#/lib/utils'
 import { useAgo } from './tickets-view'
 import { Disclosure } from '#/components/ui/disclosure'
-import { ListSkeleton } from '#/components/deck/list-skeleton'
+import { SkeletonFrame, SkeletonLine } from '#/components/deck/list-skeleton'
 
 const fmt = (n: number) => n.toLocaleString('zh-CN')
+
+// a meter's three parts, shared with its skeleton
+const METER_HEAD = 'flex items-baseline justify-between gap-3 text-body'
+const METER_TRACK = 'h-1.5 overflow-hidden rounded-full bg-(--meter-track)'
+const METER_HINT = 'text-meta text-brand-label'
 
 function Meter({
   label,
@@ -39,11 +44,11 @@ function Meter({
         ? 'bg-brand-waiting'
         : 'bg-brand-running'
   return (
-    <div className="grid gap-1">
+    <div className="grid gap-1" data-testid="usage-meter">
       {/* the name may wrap, the numbers never: proportional digits in the
           body font (monospace was too wide and broke "1,031 / 100,000"),
           the used share in ink, the unit once */}
-      <div className="flex items-baseline justify-between gap-3 text-body">
+      <div className={METER_HEAD}>
         <span className="min-w-0">{label}</span>
         <span className="shrink-0 whitespace-nowrap text-brand-label tabular-nums">
           <span className="text-brand-text">
@@ -53,17 +58,33 @@ function Meter({
           {unit}
         </span>
       </div>
-      <div
-        className="h-1.5 overflow-hidden rounded-full bg-(--meter-track)"
-        aria-hidden
-      >
+      <div className={METER_TRACK} aria-hidden>
         <div
           className={cn('h-full rounded-full', fill)}
           style={{ width: `${Math.max(share, used ? 1 : 0)}%` }}
         />
       </div>
-      {hint ? <p className="text-meta text-brand-label">{hint}</p> : null}
+      {hint ? <p className={METER_HINT}>{hint}</p> : null}
     </div>
+  )
+}
+
+/** the card's first load: three meters in Meter's own geometry — the name
+ *  and numbers line, the empty track, a hint line (docs/web-ux.md §8) */
+function UsageSkeleton() {
+  return (
+    <SkeletonFrame className="grid gap-3">
+      {['w-2/5', 'w-1/2', 'w-1/3'].map((width) => (
+        <div key={width} data-skeleton-row className="grid gap-1">
+          <div className={METER_HEAD}>
+            <SkeletonLine style="min-w-0 flex-1 text-body" width={width} />
+            <SkeletonLine style="text-body" width="w-24" />
+          </div>
+          <div className={METER_TRACK} aria-hidden />
+          <SkeletonLine style={METER_HINT} width="w-3/4" />
+        </div>
+      ))}
+    </SkeletonFrame>
   )
 }
 
@@ -103,8 +124,7 @@ export function UsageCard() {
     refetchInterval: 300_000,
     queryFn: () => remoteLink.usage(),
   })
-  if (usage.isPending)
-    return <ListSkeleton rows={3} lines={2} rowClassName="px-0" />
+  if (usage.isPending) return <UsageSkeleton />
   if (usage.isError)
     return <p className="text-body text-status-error">{usage.error.message}</p>
   const u = usage.data

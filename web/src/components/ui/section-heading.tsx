@@ -22,6 +22,9 @@ import { cn } from '#/lib/utils'
  * the box only — 8 px in place, 32 px once stuck (`scroll-state(stuck:
  * top)`) — and the heading gets its own layer.
  */
+/** the heading text's box inside the bar (shared with list skeletons) */
+export const SECTION_HEADING_PAD = 'px-1 py-1.5'
+
 export function SectionHeading({
   as: Tag = 'h3',
   className,
@@ -38,7 +41,9 @@ export function SectionHeading({
   const title = useSectionTitle({
     className: look,
     content: () => (
-      <span className="section-heading-text block px-1 py-1.5">{children}</span>
+      <span className={cn('section-heading-text block', SECTION_HEADING_PAD)}>
+        {children}
+      </span>
     ),
   })
   return (
@@ -57,7 +62,10 @@ export function SectionHeading({
           const heading = event.currentTarget.parentElement
           if (heading) jumpToSection(heading)
         }}
-        className="section-heading-text block w-full cursor-pointer px-1 py-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-running"
+        className={cn(
+          'section-heading-text block w-full cursor-pointer text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
+          SECTION_HEADING_PAD,
+        )}
       >
         {children}
       </button>

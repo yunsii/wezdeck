@@ -12,7 +12,11 @@ import { Led } from '#/components/deck/led'
 import type { LedTone } from '#/components/deck/led'
 import { BarTitle } from '#/components/deck/bar'
 import { StickyBar } from '#/components/deck/sticky-bar'
-import { SectionHeading } from '#/components/ui/section-heading'
+import {
+  SECTION_HEADING_PAD,
+  SectionHeading,
+} from '#/components/ui/section-heading'
+import { cn } from '#/lib/utils'
 
 import { useGoBack } from '#/lib/go-back'
 import { useTicketList } from '#/lib/ticket-sync'
@@ -119,6 +123,12 @@ function useSentence() {
     }
   }
 }
+
+// one day's heading and one ticket's events, shared with the skeleton
+// (docs/web-ux.md §8)
+const DAY_HEADING =
+  'border-b border-brand-edge/80 bg-brand-deck px-3 py-1 text-meta font-semibold text-brand-label md:px-4'
+const EVENT_BOX = 'border-b border-brand-edge px-4 py-3'
 
 export function toneOf(event: Event): LedTone {
   if (event.kind === 'run_start') return 'running'
@@ -248,7 +258,20 @@ export function ConsoleActivityPage() {
           </p>
         ) : null}
         {byDay.length === 0 && events.isPending ? (
-          <ListSkeleton rows={5} lead="icon" lines={2} rowClassName="px-4" />
+          <ListSkeleton
+            rows={4}
+            lines={3}
+            section={DAY_HEADING}
+            sectionTextClassName={SECTION_HEADING_PAD}
+            // title · route, then the first event 8 px below (ol mt-2)
+            lineClasses={[
+              'text-body leading-snug',
+              'text-meta',
+              'text-caption mt-1.5',
+            ]}
+            linesClassName="gap-0.5"
+            rowClassName={cn('min-h-0 items-start', EVENT_BOX)}
+          />
         ) : byDay.length === 0 ? (
           <p className="px-4 py-12 text-center text-caption text-brand-muted">
             {events.data?.error ?? t`No activity yet`}
@@ -257,10 +280,7 @@ export function ConsoleActivityPage() {
           byDay.map((bucket) => (
             <section key={bucket.day} className="grid content-start">
               {bucket.day ? (
-                <SectionHeading
-                  as="h2"
-                  className="border-b border-brand-edge/80 bg-brand-deck px-3 py-1 text-meta font-semibold text-brand-label md:px-4"
-                >
+                <SectionHeading as="h2" className={DAY_HEADING}>
                   {bucket.day}
                 </SectionHeading>
               ) : null}
@@ -277,7 +297,7 @@ export function ConsoleActivityPage() {
                   return (
                     <div
                       key={`${group.ticket}-${group.events[0]?.seq ?? ''}`}
-                      className="border-b border-brand-edge px-4 py-3"
+                      className={EVENT_BOX}
                     >
                       <Link
                         to="/{-$locale}/console/collab/$id"

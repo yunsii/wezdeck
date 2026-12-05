@@ -11,7 +11,7 @@ import { useDeviceState } from './device-state'
 import { requestNewSession } from './session-new'
 import type { RepoLinksTarget } from './repo-links'
 import type { RepoCapacity } from './repo-links-model'
-import { REPO_SECTION_BAR } from './session-row-geometry'
+import { sectionBar } from '#/components/deck/bar'
 
 const menuItemClass =
   'flex cursor-default items-center gap-2 rounded-control px-3 py-2 outline-none data-[highlighted]:bg-brand-soft'
@@ -65,7 +65,7 @@ export function RepoSectionHeader({
           requestNewSession(undefined, repoRoot)
         }
       : undefined
-  const look = cn(REPO_SECTION_BAR, 'text-meta font-medium text-brand-label')
+  const look = sectionBar
   const face = (pinned: boolean, onTap: () => void) =>
     canOpen ? (
       <ContextMenu.Root>

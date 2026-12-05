@@ -13,7 +13,42 @@ import type { AgentProfile } from './agent-profiles'
 import { useDeviceState } from './device-state'
 import { useRepositories } from './repo-agent-settings'
 import type { Repository } from './repo-agent-settings'
-import { ListSkeleton } from '#/components/deck/list-skeleton'
+import { Skeleton } from '#/components/ui/skeleton'
+import { SkeletonFrame, SkeletonLine } from '#/components/deck/list-skeleton'
+
+// a repository row's grid and its two cells, shared with its skeleton
+// (docs/web-ux.md §8): on a phone the agent select stacks under the name
+const REPO_ROW =
+  'grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 border-b border-brand-edge px-3 py-3 md:grid-cols-[auto_minmax(0,1fr)_minmax(13rem,18rem)] md:items-center md:gap-4'
+const REPO_ROW_NAME = 'flex min-w-0 items-center gap-2.5'
+const REPO_ROW_AGENT = 'col-start-2 grid gap-1 md:col-start-3'
+
+/** the list's first load: REPO_ROW with a checkbox, the folder icon and
+ *  name · path · agent lines, and the 44 px agent select */
+function RepoRowsSkeleton() {
+  return (
+    <SkeletonFrame>
+      <ul>
+        {['w-2/5', 'w-1/2', 'w-1/3'].map((width) => (
+          <li key={width} data-skeleton-row className={REPO_ROW}>
+            <Skeleton className="size-5" />
+            <div className={REPO_ROW_NAME}>
+              <Skeleton className="size-5 shrink-0" />
+              <div className="min-w-0 flex-1">
+                <SkeletonLine style="text-body" width={width} />
+                <SkeletonLine style="text-meta" width="w-3/4" />
+                <SkeletonLine style="mt-0.5 text-caption" width="w-1/3" />
+              </div>
+            </div>
+            <div className={REPO_ROW_AGENT}>
+              <Skeleton className="min-h-11 rounded-card" />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </SkeletonFrame>
+  )
+}
 
 function RepositoryRow({
   repo,
@@ -62,14 +97,14 @@ function RepositoryRow({
     }
   }
   return (
-    <li className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 border-b border-brand-edge px-3 py-3 md:grid-cols-[auto_minmax(0,1fr)_minmax(13rem,18rem)] md:items-center md:gap-4">
+    <li className={REPO_ROW}>
       <Checkbox
         aria-label={`${t`Select repository`} ${repo.label}`}
         checked={selected}
         onCheckedChange={(checked) => onSelected(checked === true)}
         disabled={!writable}
       />
-      <div className="flex min-w-0 items-center gap-2.5">
+      <div className={REPO_ROW_NAME}>
         <FolderGit2
           size={20}
           className="shrink-0 text-brand-label"
@@ -97,7 +132,7 @@ function RepositoryRow({
           </div>
         </div>
       </div>
-      <div className="col-start-2 grid gap-1 md:col-start-3">
+      <div className={REPO_ROW_AGENT}>
         <Select
           aria-label={`${repo.label} · ${t`Default agent`}`}
           size="lg"
@@ -185,17 +220,19 @@ export function RepositoriesPage() {
       <p className="px-3 pb-3 text-caption text-brand-muted">
         {t`New sessions use each repository's agent, or the system default when none is set.`}
       </p>
-      {listed.length > 0 ? (
+      {/* drawn while the list loads too (disabled): the frame never waits
+          for the data (docs/web-ux.md §8) */}
+      {listed.length > 0 || repos.isLoading ? (
         <div className="grid gap-2 border-t border-brand-edge px-3 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center">
           <label className="flex items-center gap-2 text-caption text-brand-text">
             <Checkbox
-              checked={selected.length === listed.length}
+              checked={listed.length > 0 && selected.length === listed.length}
               onCheckedChange={(checked) =>
                 setSelectedRepos(
                   checked === true ? listed.map((repo) => repo.root) : [],
                 )
               }
-              disabled={!writable || saving}
+              disabled={!writable || saving || repos.isLoading}
             />
             {t`Select all`}
           </label>
@@ -249,7 +286,7 @@ export function RepositoriesPage() {
           />
         ))}
       </ul>
-      {repos.isLoading ? <ListSkeleton rows={3} lead="icon" lines={2} /> : null}
+      {repos.isLoading ? <RepoRowsSkeleton /> : null}
       {repos.data?.repos.length === 0 ? (
         <p className="px-3 py-4 text-caption text-brand-muted">{t`No repositories yet`}</p>
       ) : null}

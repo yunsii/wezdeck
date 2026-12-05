@@ -21,6 +21,7 @@ import {
   visibleDraft,
 } from '#/lib/use-draft'
 import { sectionBar } from '#/components/deck/bar'
+import { ListSkeleton } from '#/components/deck/list-skeleton'
 import { cn } from '#/lib/utils'
 import { ticketTone } from './console-collab'
 import { RowCopyButton, useCopyTicketReference } from './copy-reference'
@@ -304,6 +305,30 @@ function TicketGroupItem({
   )
 }
 
+/** a top-level ticket row's box (TicketRow), shared with its skeleton */
+export const TICKET_ROW_PAD = 'px-3 py-2.5'
+
+/** the list's first load in TicketRow's geometry (docs/web-ux.md §8): a
+ *  12 px dot, a body title over the meta line of tags, the time trailing;
+ *  `grouped` adds the 待处理 urgency bucket's bar above */
+export function TicketListSkeleton({ grouped }: { grouped: boolean }) {
+  return (
+    <ListSkeleton
+      rows={4}
+      lead="dot"
+      leadSize={12}
+      leadClassName="pt-1"
+      lines={2}
+      // the tag line is chips in the row's 24 px line box
+      lineClasses={['text-body', 'leading-6']}
+      linesClassName="gap-1"
+      trailing="text-meta pt-0.5"
+      section={grouped ? sectionBar : undefined}
+      rowClassName={cn('min-h-0 items-start gap-x-2.5', TICKET_ROW_PAD)}
+    />
+  )
+}
+
 function TicketRow({
   ticket,
   toneOverride,
@@ -365,7 +390,7 @@ function TicketRow({
             data-recent={recent ? true : undefined}
             className={cn(
               'list-row grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2.5 gap-y-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-running focus-visible:ring-inset',
-              nested ? 'py-2 pr-3 pl-3' : 'px-3 py-2.5',
+              nested ? 'py-2 pr-3 pl-3' : TICKET_ROW_PAD,
             )}
           >
             <SessionSelection active={!active && recent} />

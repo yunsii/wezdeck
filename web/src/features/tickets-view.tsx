@@ -36,7 +36,7 @@ import { Reading } from './inspector'
 import { nextInCycle } from './session-order'
 import { prefetchTicket } from './ticket-autosync'
 import { useTicketExpandedMap } from './ticket-collapse'
-import { TicketKeys, TicketRecent } from './ticket-keys'
+import { TicketKeys, TicketListSkeleton, TicketRecent } from './ticket-keys'
 import {
   TICKET_FILTERS,
   bucketOpenGroups,
@@ -52,7 +52,6 @@ import type {
   TicketGroup,
 } from './ticket-list-groups'
 import { SearchBox } from './ticket-search'
-import { ListSkeleton } from '#/components/deck/list-skeleton'
 import { useStaleRefresh } from '#/lib/use-stale-refresh'
 
 export type { TicketFilter } from './ticket-list-groups'
@@ -253,13 +252,15 @@ export function TicketsView({
   const allGroups = buildTicketGroups(all)
   const unavailable =
     list.data && !list.data.ok ? list.data.error?.message : undefined
-  const emptyText = list.isPending ? (
-    <ListSkeleton rows={4} lines={2} rowClassName="min-h-16 pl-8" />
-  ) : unavailable ? (
-    t`Collab data unavailable: ${unavailable}`
-  ) : (
-    empty
-  )
+  // the skeleton per view: 待处理 opens with an urgency bucket's bar
+  const emptyText = (view: TicketFilter) =>
+    list.isPending ? (
+      <TicketListSkeleton grouped={view === 'open' && !query.trim()} />
+    ) : unavailable ? (
+      t`Collab data unavailable: ${unavailable}`
+    ) : (
+      empty
+    )
   const open = (ticketId: string, replace = false) =>
     void navigate({
       to:
@@ -294,7 +295,7 @@ export function TicketsView({
       render={(next) => (
         <TicketKeys
           {...ticketLists(allGroups, next, query)}
-          empty={emptyText}
+          empty={emptyText(next)}
           base={base}
           selected={selectedId}
         />

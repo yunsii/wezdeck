@@ -6,11 +6,8 @@
 import { useLingui } from '@lingui/react/macro'
 
 import { SkeletonGroup } from '#/components/ui/skeleton'
-import {
-  CHAT_ROW_AVATAR,
-  CHAT_ROW_BOX,
-  REPO_SECTION_BAR,
-} from './session-row-geometry'
+import { sectionBar } from '#/components/deck/bar'
+import { CHAT_ROW_AVATAR, CHAT_ROW_BOX } from './session-row-geometry'
 
 const bar = 'rounded-full bg-brand-deck'
 
@@ -28,7 +25,7 @@ export function SessionListSkeleton() {
         className="bg-brand-surface"
       >
         <SkeletonGroup>
-          <div className={REPO_SECTION_BAR}>
+          <div className={sectionBar}>
             <div className="h-3 w-24 rounded-full bg-brand-edge" />
           </div>
           <ul className="chat-list">
