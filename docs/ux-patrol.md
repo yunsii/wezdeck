@@ -104,11 +104,16 @@ wezdeck ux-patrol quota    [--json]          # agy / claude remaining windows
 wezdeck ux-patrol selfcheck                  # fixtures with known answers
 ```
 
-Browser: the ego task space by default (real Chromium with the user's login
-state; `browser-agent` resolves profile and account), driven over CDP via
-`page.cdp()`. A Playwright path takes cookies read from Ego into memory
-only; it also carries WebKit (see Devices and interaction). CPU and network
-throttling come from the device profile, not from flags.
+Browser: Playwright Chromium in WSL, launched in new headless mode (the
+full browser, `channel: 'chromium'`; `--headed` for comparison), resolved
+from `web/node_modules`. Not the ego task space: ego page sessions hide
+console output and the page from CDP to stay undetectable, and expose
+events by polling, so request interception cannot be enforced there. Ego
+only supplies login cookies (read into memory, never written), planned
+after P0. The same Playwright path carries WebKit (see Devices and
+interaction). CPU and network throttling come from the device profile, not
+from flags. Routing every request (the read-only guard) disables
+Playwright's HTTP cache, so each run measures a cold visit.
 
 ### Scenario file (consumer-owned)
 
@@ -202,13 +207,20 @@ Scenarios state what a person wants; the engine maps it per class.
 | Intent | Desktop | Mobile |
 |---|---|---|
 | `reveal` (menu, preview) | mouse hover | tap |
-| `scroll` | mouse wheel | `Input.synthesizeScrollGesture` touch fling (compositor path) |
+| `scroll` | `Input.synthesizeScrollGesture` mouse wheel (browser-generated on vsync) | `Input.dispatchTouchEvent` drag with fling (real touch path) |
 | `open` / `close` | click / `Escape` | tap / tap the backdrop or swipe down |
 | `focus-input` | click, then type | tap, then shrink the visual viewport to a keyboard height |
 | `navigate-back` | history back | history back and edge swipe |
 | `resize` | window width steps | portrait ↔ landscape |
 | `swipe`, `long-press`, `pinch` | — | touch gestures (`only: mobile`) |
 | `key`, `tab-through` | keyboard | — (`only: desktop`) |
+
+Touch scrolling caveat: headless Chromium ignores
+`synthesizeScrollGesture` with `gestureSourceType: 'touch'`, so the drag is
+dispatched one CDP event at a time (about 25 ms apart). A smooth page then
+paints every other vsync while the finger moves, so touch smoothness is
+judged by stalls over 50 ms (`touch_jank_frames`), not by dropped-frame
+percentage; desktop wheel gestures keep the percentage.
 
 `only: desktop|mobile` limits a step to one class; a step that has no
 mapping for a class is skipped and listed, not failed.
@@ -259,8 +271,8 @@ profile, not per rule.
 | `blank-frame` | continuity | painted frame with near-empty content after first contentful paint |
 | `overflow` | layout | `scrollWidth > clientWidth` on text containers; element outside viewport |
 | `occlusion` | layout | open overlay sample points resolve to another element |
-| `overlap` | layout | interactive elements intersect |
-| `small-target` | layout | axe `target-size` (24 px, WCAG 2.5.8) on desktop |
+| `overlap` | layout | an interactive element's centre resolves to another interactive element (it cannot be clicked there) |
+| `small-target` | layout | desktop target under 24 px without the WCAG 2.5.8 spacing exception (a 24 px circle on its centre meets no other target) |
 | `contrast` | a11y | axe `color-contrast` violations |
 | `console-error` | reliability | page errors, hydration error codes, error-boundary text |
 | `duplicate-request` | reliability | same request issued more than once for one action |
@@ -381,9 +393,9 @@ Backends come from the shared provider layer
 
 | Phase | Scope |
 |---|---|
-| P0 | `run` with guard, collectors, common detectors, L1 device profiles and intent mapping, `selfcheck` |
+| P0 (done) | `run` with guard, L1 device profiles, intent mapping, `selfcheck`. Rules: `loaf-over-budget`, `slow-interaction`, `scroll-dropped-frames`, `blank-flash`, `layout-shift`, `console-error`, `hydration-error`, `request-failed`, `duplicate-request`, `horizontal-scroll`, `overflow`, `small-target`, `mobile-tap-target`, `overlap`, `fixed-cover`, `no-viewport-meta` |
 | P1 | agy provider, `quota`, `judge` with cross-family votes |
-| P1.5 | mobile-only and desktop-only detectors |
+| P1.5 | remaining rules: `transient-state` and `size-jump` (per-rAF DOM probe), `slow-feedback`, `occlusion`, axe (`contrast`, WCAG 2.2), `hidden-polling`, `heap-growth`, the other mobile-only and desktop-only rules, keyboard simulation for `focus-input` |
 | P2 | `explore` with personas, recorded steps replayable by `run` |
 | P3 | L2 WebKit path; L3 Android calibration over `adb`; optional Lighthouse timespan collector |
 

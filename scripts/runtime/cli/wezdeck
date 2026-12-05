@@ -15,8 +15,12 @@ case "${1:-}" in
     shift
     exec "$repo/skills/agent-collab/run.sh" "$@"
     ;;
+  ux-patrol)
+    shift
+    exec "$repo/scripts/dev/ux-patrol.sh" "$@"
+    ;;
   -h|--help|help|'')
-    printf 'Usage:\n  wezdeck session relay [--here] SESSION_ID\n  wezdeck ticket <command> [args...]\n'
+    printf 'Usage:\n  wezdeck session relay [--here] SESSION_ID\n  wezdeck ticket <command> [args...]\n  wezdeck ux-patrol run|devices|selfcheck [args...]\n'
     ;;
   *)
     printf 'wezdeck: unknown command: %s\n' "$1" >&2
