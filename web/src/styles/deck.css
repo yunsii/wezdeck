@@ -143,10 +143,12 @@ html[data-theme='dark'] [data-deck] {
   --entry-button-text: #edf2f8;
   --submit-button-bg: #305678;
   --submit-button-text: #f1f3f6;
-  /* 进行中 in the primary steel, as light uses its indigo: the sky-blue LED
-     sat beside the steel selection and buttons as a second blue (2026-12-05) */
-  --count-running-bg: var(--submit-button-bg);
-  --count-running-text: var(--submit-button-text);
+  /* 进行中 in the selection's steel hue, lifted to the other dark badges'
+     brightness with dark ink: the sky-blue LED read as a second blue beside
+     the steel selection and buttons, the steel fill itself sank among the
+     bright badges (2026-12-05) */
+  --count-running-bg: #8db4e6;
+  --count-running-text: var(--on-running);
   --agent-claude: #e08a6c;
   --agent-codex: #2fbf95;
   --agent-grok: #e7e9ea;
