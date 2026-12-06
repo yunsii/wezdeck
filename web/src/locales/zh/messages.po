@@ -656,11 +656,11 @@ msgstr "始终允许"
 msgid "Amber"
 msgstr "琥珀"
 
-#: src/features/session-ask.tsx:212
+#: src/features/session-ask.tsx:215
 msgid "Answer sent; waiting for the agent to continue…"
 msgstr "答案已发送，等待 Agent 继续……"
 
-#: src/features/session-ask.tsx:208
+#: src/features/session-ask.tsx:211
 msgid "Answers are sent together when you submit."
 msgstr "答完点提交，所有答案一起发送。"
 
@@ -1139,7 +1139,7 @@ msgstr "取消"
 msgid "Cancel"
 msgstr "取消"
 
-#: src/features/session-ask.tsx:201
+#: src/features/session-ask.tsx:204
 msgid "Cancel (Esc)"
 msgstr "取消（Esc）"
 
@@ -3956,7 +3956,7 @@ msgstr "降噪策略"
 #~ msgid "None"
 #~ msgstr "无"
 
-#: src/features/session-ask.tsx:168
+#: src/features/session-ask.tsx:171
 msgid "Not answered"
 msgstr "未作答"
 
@@ -4551,7 +4551,7 @@ msgstr "准备中"
 msgid "Preview {label}"
 msgstr "预览{label}"
 
-#: src/features/session-ask.tsx:191
+#: src/features/session-ask.tsx:194
 msgid "Previous"
 msgstr "上一题"
 
@@ -6106,7 +6106,7 @@ msgid "Submit answer"
 msgstr "提交答案"
 
 #: src/features/session-ask.tsx:93
-#: src/features/session-ask.tsx:178
+#: src/features/session-ask.tsx:181
 msgid "Submit answers"
 msgstr "提交答案"
 
@@ -6114,7 +6114,7 @@ msgstr "提交答案"
 msgid "submitted"
 msgstr "已提交"
 
-#: src/features/session-ask.tsx:211
+#: src/features/session-ask.tsx:214
 msgid "Submitting your answer…"
 msgstr "正在提交答案……"
 
@@ -7375,7 +7375,7 @@ msgstr "希望下一个 agent 先做什么？"
 msgid "What the target repository should do"
 msgstr "目标仓库需要完成的事情"
 
-#: src/features/session-ask.tsx:217
+#: src/features/session-ask.tsx:220
 msgid "What the terminal shows"
 msgstr "终端画面"
 
@@ -7653,7 +7653,7 @@ msgstr "仅你"
 msgid "Your decision, extra context, or an answer to the challenge"
 msgstr "你的决定、补充信息，或对质疑的答复"
 
-#: src/features/session-ask.tsx:317
+#: src/features/session-ask.tsx:320
 msgid "Your own answer"
 msgstr "自己写的答案"
 

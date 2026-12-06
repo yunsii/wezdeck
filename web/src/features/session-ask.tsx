@@ -69,7 +69,7 @@ export function AgentAsk({
   return (
     <div
       className={cn(
-        'grid gap-3 rounded-panel border border-brand-waiting/40 bg-brand-waiting/10 p-3',
+        'grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 rounded-panel border border-brand-waiting/40 bg-brand-waiting/10 p-3',
         pending && 'pointer-events-none',
       )}
       data-testid="session-ask"
@@ -94,8 +94,8 @@ export function AgentAsk({
           />
         </div>
       ) : current ? (
-        <div className="grid gap-2">
-          <p className="text-body leading-snug font-semibold">
+        <div className="grid min-w-0 gap-2">
+          <p className="text-body leading-snug font-semibold [overflow-wrap:anywhere]">
             {current.question}
           </p>
           {current.multi_select ? (
@@ -150,21 +150,24 @@ export function AgentAsk({
           ) : null}
         </div>
       ) : (
-        <div className="grid gap-2">
-          <ul className="grid gap-1" data-testid="ask-summary">
+        <div className="grid min-w-0 gap-2">
+          <ul
+            className="grid min-w-0 divide-y divide-brand-waiting/20"
+            data-testid="ask-summary"
+          >
             {questions.map((q, i) => (
-              <li key={`${i}-${q.question}`}>
+              <li key={`${i}-${q.question}`} className="min-w-0">
                 <Button
                   variant="plain"
                   type="button"
                   disabled={locked}
                   onClick={() => form.goTo(i)}
-                  className="grid w-full grid-cols-[auto_minmax(0,1fr)] gap-2 py-1 text-left text-caption"
+                  className="grid w-full min-w-0 gap-0.5 rounded-control px-1 py-2 text-left transition-colors hover:bg-brand-waiting/15"
                 >
-                  <span className="text-brand-label">
+                  <span className="min-w-0 text-meta leading-snug text-brand-label [overflow-wrap:anywhere]">
                     {q.header || q.question}
                   </span>
-                  <span className="font-medium break-words">
+                  <span className="min-w-0 text-caption leading-snug font-medium text-brand-text [overflow-wrap:anywhere]">
                     {askAnswerLabel(q, form.sels[i]) || t`Not answered`}
                   </span>
                 </Button>
@@ -250,16 +253,16 @@ function AskOption({
         aria-pressed={checked}
         onClick={onClick}
         className={cn(
-          'grid min-h-12 gap-0.5 px-3 py-2.5 text-left disabled:opacity-40',
+          'grid min-h-12 min-w-0 gap-0.5 px-3 py-2.5 text-left disabled:opacity-40',
           checked && 'border-brand-running bg-brand-running/10',
         )}
       >
-        <span className="text-body font-medium">
+        <span className="text-body font-medium [overflow-wrap:anywhere]">
           {checked && multi ? '✓ ' : ''}
           {index + 1}. {option.label}
         </span>
         {option.description ? (
-          <span className="text-caption text-brand-muted">
+          <span className="text-caption text-brand-muted [overflow-wrap:anywhere]">
             {option.description}
           </span>
         ) : null}

@@ -656,11 +656,11 @@ msgstr "Always allow"
 msgid "Amber"
 msgstr "Amber"
 
-#: src/features/session-ask.tsx:212
+#: src/features/session-ask.tsx:215
 msgid "Answer sent; waiting for the agent to continue…"
 msgstr "Answer sent; waiting for the agent to continue…"
 
-#: src/features/session-ask.tsx:208
+#: src/features/session-ask.tsx:211
 msgid "Answers are sent together when you submit."
 msgstr "Answers are sent together when you submit."
 
@@ -1142,7 +1142,7 @@ msgstr "cancel"
 msgid "Cancel"
 msgstr "Cancel"
 
-#: src/features/session-ask.tsx:201
+#: src/features/session-ask.tsx:204
 msgid "Cancel (Esc)"
 msgstr "Cancel (Esc)"
 
@@ -3959,7 +3959,7 @@ msgstr "Noise control"
 #~ msgid "None"
 #~ msgstr "None"
 
-#: src/features/session-ask.tsx:168
+#: src/features/session-ask.tsx:171
 msgid "Not answered"
 msgstr "Not answered"
 
@@ -4554,7 +4554,7 @@ msgstr "Preparing"
 msgid "Preview {label}"
 msgstr "Preview {label}"
 
-#: src/features/session-ask.tsx:191
+#: src/features/session-ask.tsx:194
 msgid "Previous"
 msgstr "Previous"
 
@@ -6109,7 +6109,7 @@ msgid "Submit answer"
 msgstr "Submit answer"
 
 #: src/features/session-ask.tsx:93
-#: src/features/session-ask.tsx:178
+#: src/features/session-ask.tsx:181
 msgid "Submit answers"
 msgstr "Submit answers"
 
@@ -6117,7 +6117,7 @@ msgstr "Submit answers"
 msgid "submitted"
 msgstr "submitted"
 
-#: src/features/session-ask.tsx:211
+#: src/features/session-ask.tsx:214
 msgid "Submitting your answer…"
 msgstr "Submitting your answer…"
 
@@ -7378,7 +7378,7 @@ msgstr "What should the next agent do first?"
 msgid "What the target repository should do"
 msgstr "What the target repository should do"
 
-#: src/features/session-ask.tsx:217
+#: src/features/session-ask.tsx:220
 msgid "What the terminal shows"
 msgstr "What the terminal shows"
 
@@ -7656,7 +7656,7 @@ msgstr "you only"
 msgid "Your decision, extra context, or an answer to the challenge"
 msgstr "Your decision, extra context, or an answer to the challenge"
 
-#: src/features/session-ask.tsx:317
+#: src/features/session-ask.tsx:320
 msgid "Your own answer"
 msgstr "Your own answer"
 

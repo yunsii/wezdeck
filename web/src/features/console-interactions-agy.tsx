@@ -55,9 +55,12 @@ const AGY_ASK: Elicitation = {
   tool_call_id: 'agy-step-12',
   questions: [
     {
-      question: '优先落哪一项优化？',
+      question: '单屏界面里优先落哪一项交互优化，兼顾手机端与桌面端浏览体验？',
       options: [
-        { label: '权限审批卡片' },
+        {
+          label:
+            '权限审批卡片（Recommended）：保留完整命令正文与风险标识，折叠长输出并支持键盘确认',
+        },
         { label: '思考摘要折叠行' },
         { label: '快捷命令面板' },
       ],

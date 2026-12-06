@@ -15,6 +15,7 @@ import { chromium, devices } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { checkAgyAskSummaryOnPhone } from './ask-summary-layout-check'
 import { checkKitInBothThemes } from './ux-kit-themes-check'
 import { hydrated } from './hydrated'
 
@@ -501,6 +502,7 @@ describe('Interaction debugging page', () => {
     await expect
       .poll(() => log.textContent())
       .toContain('grok-ask → 6 · 2 · 3 · Enter')
+    await checkAgyAskSummaryOnPhone(page, base)
     await context.close()
   })
 
