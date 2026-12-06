@@ -225,6 +225,7 @@ func (t *transcript) feedLine(raw []byte) {
 	// the newest mode wins: the web status bar shows it like Claude's own
 	if line.PermissionMode != "" {
 		t.mode = line.PermissionMode
+		t.modeAt = parseTranscriptTimeMS(line.Timestamp)
 	}
 	// A message typed (or sent from the phone) while Claude is mid-turn is
 	// queued and lands as an attachment, not a user line. Keep the human

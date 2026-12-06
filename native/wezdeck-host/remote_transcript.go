@@ -260,7 +260,8 @@ type transcript struct {
 	agents   map[string]int // Claude subagent id → its Agent call's index (hand-back reports)
 	tasks    map[string]int // background task id (Monitor, Bash run_in_background) → its call's index
 	usage    sessionUsage
-	mode     string // Claude's permission mode, from the newest user line
+	mode     string // execution / permission mode, from the newest transcript line
+	modeAt   int64  // unix ms of the transcript line that set mode
 	// task notifications already shown (a queued one can be delivered too)
 	seenNotes   map[string]bool
 	lastMsg     string             // message id whose usage was counted (one reply spans several lines)

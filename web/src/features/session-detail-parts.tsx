@@ -261,3 +261,39 @@ export function SessionThreadBody({
     </div>
   )
 }
+
+export function composerCommands(
+  agent: string | undefined,
+  send: (message: {
+    text: string
+    attachments: Array<string>
+    note: string
+  }) => Promise<boolean>,
+  resume: () => void,
+) {
+  if (agent !== 'claude' && agent !== 'agy') return undefined
+  return {
+    send: (text: string) => void send({ text, attachments: [], note: '' }),
+    resume,
+  }
+}
+
+export function useComposerSubmit({
+  canSendNow,
+  composer,
+  followJump,
+  setError,
+}: {
+  canSendNow: boolean
+  composer: { ready: boolean; submit: () => Promise<void> }
+  followJump: () => void
+  setError: (msg: string) => void
+}) {
+  return (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!canSendNow) return
+    setError('')
+    if (composer.ready) followJump()
+    composer.submit().catch((e: unknown) => setError((e as Error).message))
+  }
+}

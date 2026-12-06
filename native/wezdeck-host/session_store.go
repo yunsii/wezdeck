@@ -39,9 +39,11 @@ type wdChat struct {
 	Family  string `json:"family,omitempty"`
 	// Permission the chat's agent first ran with (auto | full-access | base);
 	// agent-launcher.sh resumes the chat with it, whatever the defaults now say.
-	Permission string `json:"permission,omitempty"`
-	StartedAt  int64  `json:"started_at"`
-	Reason     string `json:"reason"`
+	// PermissionAt records an explicit in-session switch via session.restart.
+	Permission   string `json:"permission,omitempty"`
+	PermissionAt int64  `json:"permission_at,omitempty"`
+	StartedAt    int64  `json:"started_at"`
+	Reason       string `json:"reason"`
 }
 
 type wdSession struct {

@@ -379,16 +379,30 @@ func agyModeFromArgs(argv []string) string {
 }
 
 // resolveAgyMode returns Agy's effective execution mode so the web console can
-// always tell whether auto mode is on: in-session toggle > CLI flag > settings.json > default.
+// always tell whether auto mode is on:
+// live `--dangerously-skip-permissions` > in-session toggle (after any explicit
+// switch) > CLI `--mode` flag > live pane permission > settings.json > default.
 func resolveAgyMode(e attention.Entry, t *transcript) string {
-	if t != nil && t.mode != "" {
-		return t.mode
-	}
+	return resolveAgyModeWithHint(e, t, "", 0)
+}
+
+func resolveAgyModeWithHint(e attention.Entry, t *transcript, panePermission string, switchedAt int64) string {
+	argMode := ""
 	if e.TmuxPane != "" {
 		argv := paneDescendantArgs(e.TmuxSocket, e.TmuxPane, func(comm string) bool { return comm == "agy" })
-		if mode := agyModeFromArgs(argv); mode != "" {
-			return mode
+		argMode = agyModeFromArgs(argv)
+		if argMode == "full-access" {
+			return "full-access"
 		}
+	}
+	if t != nil && t.mode != "" && (switchedAt == 0 || t.modeAt > switchedAt) {
+		return t.mode
+	}
+	if argMode != "" {
+		return argMode
+	}
+	if panePermission == "auto" || panePermission == "full-access" {
+		return panePermission
 	}
 	if mode := agyModeFromSettings(); mode != "" {
 		return mode

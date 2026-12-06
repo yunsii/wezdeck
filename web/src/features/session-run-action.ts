@@ -39,6 +39,11 @@ export function createRunSessionAction({
     const op_id = crypto.randomUUID()
     const isInterrupt = action === 'key' && args.interrupt === true
     const isRestart = action === 'session.restart'
+    const targetMode =
+      isRestart &&
+      (args.permission === 'auto' || args.permission === 'full-access')
+        ? args.permission
+        : undefined
     const invalidate = action !== 'key' || resolvingRef.current === 0
     if (isRestart && args.fresh === true) {
       // the old chat ends before the new one is listed (session-missing-leave)
@@ -49,13 +54,20 @@ export function createRunSessionAction({
         id: target,
         opId: op_id,
         kind: isRestart ? 'restart' : 'interrupt',
+        targetMode,
         baseline: baseline(),
       })
     }
     return write(
       target,
       async () => {
-        trace('web-write', { id: target, op_id, action, stage: 'requested' })
+        trace('web-write', {
+          id: target,
+          op_id,
+          action,
+          ...(targetMode ? { mode: targetMode } : null),
+          stage: 'requested',
+        })
         try {
           const reply = await hostWrite(action, {
             id: target,
@@ -85,17 +97,29 @@ export function createRunSessionAction({
           if (invalidate) {
             void client.invalidateQueries({ queryKey: ['remote', 'sessions'] })
           }
+          if (targetMode) {
+            void client.invalidateQueries({
+              queryKey: ['remote', 'agent.profiles'],
+            })
+          }
           trace('web-write', {
             id: target,
             op_id,
             action,
+            ...(targetMode ? { mode: targetMode } : null),
             stage: 'host-accepted',
           })
         } catch (error) {
           if (isInterrupt || isRestart) {
             rollbackSessionOptimistic(target, op_id, (error as Error).message)
           }
-          trace('web-write', { id: target, op_id, action, stage: 'failed' })
+          trace('web-write', {
+            id: target,
+            op_id,
+            action,
+            ...(targetMode ? { mode: targetMode } : null),
+            stage: 'failed',
+          })
           throw error
         }
       },

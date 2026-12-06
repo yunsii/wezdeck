@@ -146,14 +146,42 @@ print_loading_banner() {
 . "$script_dir/agent-otel-lib.sh"
 
 # Permission precedence (docs/workspaces.md#permission-profiles):
-#   1. inline — a resume restart keeping the pane's own mode;
+#   1. inline — a resume restart keeping or switching the pane's own mode;
 #   2. session_record — resuming a known conversation: the mode it first ran
-#      with (sessions.json chat "permission", recorded by the relay);
-#   3. agent_setting — the agent's Web setting (agent-profiles/<id>.json
+#      with (or was switched to; sessions.json chat "permission");
+#   3. repo_agent_setting — per-repository override on this agent
+#      (agent-profiles/<id>.json "repo_permissions"[<main_repo_root>]);
+#   4. agent_setting — the agent's Web setting (agent-profiles/<id>.json
 #      "permission", 我的 › 智能体);
-#   4. default — auto.
+#   5. default — auto.
 # `base` (a chat recorded before auto became the default) means no profile.
 PERMISSION_SOURCE=default
+agent_profile_settings_path() {
+  local profile="$1"
+  local dir="${WEZDECK_AGENT_PROFILE_SETTINGS_DIR:-$HOME/.config/wezdeck/agent-profiles}"
+  printf '%s/%s.json\n' "$dir" "$profile"
+}
+
+resolve_repo_main_root() {
+  local cwd="${1:-$PWD}" common="" main=""
+  if command -v git >/dev/null 2>&1; then
+    common="$(git -C "$cwd" rev-parse --git-common-dir 2>/dev/null || true)"
+    if [[ -n "$common" ]]; then
+      if [[ "$common" != /* ]]; then
+        common="$(cd "$cwd" && cd "$common" 2>/dev/null && pwd -P)" || common=""
+      fi
+      if [[ -n "$common" ]]; then
+        main="$(dirname "$common")"
+        if [[ -d "$main" ]]; then
+          printf '%s\n' "$main"
+          return 0
+        fi
+      fi
+    fi
+  fi
+  (cd "$cwd" 2>/dev/null && pwd -P) || printf '%s\n' "$cwd"
+}
+
 session_record_permission() {
   local id="$1"
   local store="${WEZDECK_SESSIONS_FILE:-$HOME/.local/state/wezdeck/sessions.json}"
@@ -173,8 +201,8 @@ resumed_session_id() {
 
 apply_profile_permission() {
   local profile="${1//-/_}"
-  local path="$HOME/.config/wezdeck/agent-profiles/${profile}.json"
-  local value="" id=""
+  local path="" value="" id="" repo_root="" repo_value=""
+  path="$(agent_profile_settings_path "$profile")"
   if (( permission_override_set )); then
     PERMISSION_SOURCE=inline
     return 0
@@ -192,6 +220,18 @@ apply_profile_permission() {
   esac
   value=""
   if [[ -r "$path" ]] && command -v jq >/dev/null 2>&1; then
+    repo_root="$(resolve_repo_main_root "$PWD")"
+    repo_value="$(jq -r --arg root "$repo_root" \
+      'if type == "object" and (.repo_permissions | type) == "object" then (.repo_permissions[$root] // "") else "" end' \
+      "$path" 2>/dev/null || true)"
+    case "$repo_value" in
+      auto|full-access)
+        MANAGED_AGENT_PERMISSION_PROFILE="$repo_value"
+        export MANAGED_AGENT_PERMISSION_PROFILE
+        PERMISSION_SOURCE=repo_agent_setting
+        return 0
+        ;;
+    esac
     value="$(jq -r 'if type == "object" then (.permission // "") else "" end' "$path" 2>/dev/null || true)"
   fi
   case "$value" in
@@ -282,7 +322,8 @@ load_managed_model_override() {
 
 check_managed_profile_enabled() {
   local profile="${1//-/_}"
-  local path="$HOME/.config/wezdeck/agent-profiles/${profile}.json"
+  local path=""
+  path="$(agent_profile_settings_path "$profile")"
   local disabled=""
   case "$profile" in
     claude|claude_sub2api|claude_kimi|codex|grok|agy) ;;

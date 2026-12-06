@@ -2,9 +2,10 @@
 // covers: web/src/features/session-header.tsx web/src/features/session-restart.tsx web/src/features/session-key-panel.tsx
 // covers: web/src/features/session-commands.tsx web/src/features/session-actions.tsx
 // covers: web/src/features/session-handoff.tsx web/src/features/console-sessions.tsx
-// covers: web/src/features/session-run-action.ts
+// covers: web/src/features/session-run-action.ts web/src/features/session-statusbar.tsx
 // covers: web/src/features/session-follow.ts web/src/styles/deck.css
 // covers: native/wezdeck-host/session_restart.go native/wezdeck-host/session_handoff.go
+// covers: native/wezdeck-host/session_permission_mode.go
 // covers: native/wezdeck-host/session_interrupt.go web/src/features/session-actions.tsx
 // covers: web/src/features/session-composer.tsx web/src/features/console-keys.tsx
 // covers: web/src/features/session-interrupt-key.ts
@@ -34,6 +35,7 @@ import {
 import { confirmNewConversationToastFlow } from './session-new-toast-capture'
 import { checkEscapeInterrupt } from './session-escape-interrupt'
 import { checkKimiSwitchFixture } from './session-kimi-switch'
+import { checkPermissionModeSwitch } from './session-mode-switch-check'
 
 // 按键 › 重启会话 / 新开会话 (session-restart.tsx → relay session.restart).
 // The test stack's stand-in for session-restart.sh only records each call
@@ -292,9 +294,18 @@ describe.runIf(attention && devicesFile && stack)(
       }
     }, 45_000)
 
-    it('offers OAuth Claude when the current Claude pane uses Kimi', async () => {
+    it('offers OAuth Claude when the current Claude pane uses Kimi and switches permission mode', async () => {
       await checkKimiSwitchFixture(tmux, pane, approvedPage, base)
-    }, 45_000)
+      await checkPermissionModeSwitch({
+        tmux,
+        pane,
+        attention,
+        log,
+        base,
+        entry,
+        approvedPage,
+      })
+    }, 60_000)
 
     it('asks before /new and follows the session to its next chats', async () => {
       const { context, page } = await approvedPage()

@@ -32,6 +32,8 @@ export type SessionOptimistic = {
   promptText?: string
   /** Prompt fingerprint suppressed by this or a just-preceding prompt action */
   suppressedPromptKey?: string
+  /** Target permission mode for an in-session mode switch restart */
+  targetMode?: 'auto' | 'full-access'
   /** Which query surfaces have already observed the settled server state */
   settledOn?: { detail?: boolean; list?: boolean }
   baseline: {
@@ -195,8 +197,17 @@ export function isSessionDetailOverlaySettled(
         : 'active'
     case 'interrupt':
       return !serverBusy || server.interrupted === true ? 'settled' : 'active'
-    case 'restart':
+    case 'restart': {
+      if (overlay.targetMode) {
+        const mode = (server.mode ?? '').trim().toLowerCase()
+        const normalized =
+          mode === 'bypasspermissions' || mode === 'dontask'
+            ? 'full-access'
+            : mode
+        return normalized === overlay.targetMode ? 'settled' : 'active'
+      }
       return server.restart_pending ? 'settled' : 'active'
+    }
   }
 }
 
@@ -240,6 +251,7 @@ export function isSessionCardOverlaySettled(
     case 'interrupt':
       return !rowBusy ? 'settled' : 'active'
     case 'restart':
+      if (overlay.targetMode) return 'settled'
       return row.restart_pending ? 'settled' : 'active'
     case 'new-chat':
       // a list row cannot tell chats apart: the detail decides
@@ -327,6 +339,12 @@ export function applySessionDetailOverlay(
     case 'restart':
       return {
         ...detail,
+        ...(overlay.targetMode
+          ? {
+              ...clearAllPrompts,
+              mode: overlay.targetMode,
+            }
+          : null),
         restart_pending: true,
         status: 'idle',
         running_kind: undefined,

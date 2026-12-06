@@ -166,22 +166,30 @@ every minute while the page is open:
 Agent family and permission mode are separate fields, both managed in the
 Web console like the repository agent: the permission mode is set per agent
 in `我的 › 智能体` › 权限模式 (Auto / 完全访问; `agent-profiles/<id>.json`
-`permission`, saved through `agent.profile.settings`; unset is Auto). There
+`permission`, plus optional per-repository overrides in `repo_permissions`
+keyed by canonical main checkout path — scoped to that agent so enabling
+`full-access` for Agy on one repo never spills onto Claude or Codex there;
+saved through `agent.profile.settings`; unset is Auto). There
 is no machine or workspace default any more: `MANAGED_AGENT_PERMISSION_PROFILE`
 in `shared.env` / `shell-env.d` and item `permission_profile` are ignored.
 `agent-launcher.sh`, where every launch path ends, resolves the mode:
 
-1. `inline` — a resume restart of the same conversation
-   (`session-restart.sh`) passes the mode the pane ran with
-   (`@wezdeck_agent_permission_profile`);
+1. `inline` — a resume restart keeping or switching the pane's mode
+   (`session-restart.sh`, `--permission auto|full-access` or
+   `@wezdeck_agent_permission_profile`);
 2. `session_record` — resuming a known conversation (history open, cold
-   restore, F5, typed resume) uses the mode it first ran with: the relay
-   records the pane's mode on the chat in `sessions.json` (`permission`,
-   first value kept); `base` there means no profile;
-3. `agent_setting` — the agent's Web setting, for new conversations;
-4. `default` — Auto.
+   restore, F5, typed resume) uses the mode it started with or was switched to
+   (`sessions.json` chat `permission`; `base` means no profile);
+3. `repo_agent_setting` — this agent's per-repository override
+   (`repo_permissions[<main_repo_root>]`, inherited by linked worktrees);
+4. `agent_setting` — the agent's default Web setting, for new conversations;
+5. `default` — Auto.
 
-So a conversation keeps its mode for life; changing an agent's setting only
+A conversation keeps its mode for life unless explicitly switched in place
+by clicking the mode pill under the Web composer (`session.restart {permission}`),
+which saves that repository's override for the current agent (`repo_permissions`),
+updates `sessions.json`, and respawns the agent resuming the same conversation.
+Changing an agent's Web default or repo override in `我的 › 智能体` only
 affects new conversations. The boot row in `category=primary_pane` logs
 `permission_profile`, `permission_resolution` and `permission_source`. A
 Claude full-access launch asks once at the terminal to accept Bypass

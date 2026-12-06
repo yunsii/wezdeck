@@ -149,6 +149,29 @@ func TestAgyModeResolution(t *testing.T) {
 	if got := resolveAgyMode(attention.Entry{}, &transcript{mode: "plan"}); got != "plan" {
 		t.Fatalf("transcript mode should win over settings.json: got %q", got)
 	}
+	// After an explicit permission switch, live pane permission beats older transcript mode,
+	// while a newer in-session transcript toggle after the switch still wins.
+	if got := resolveAgyModeWithHint(attention.Entry{}, &transcript{mode: "auto", modeAt: 1000}, "full-access", 2000); got != "full-access" {
+		t.Fatalf("post-switch full-access should beat older transcript mode, got %q", got)
+	}
+	if got := resolveAgyModeWithHint(attention.Entry{}, &transcript{mode: "plan", modeAt: 3000}, "auto", 2000); got != "plan" {
+		t.Fatalf("newer transcript toggle after switch should win, got %q", got)
+	}
+	useTempSessionStore(t)
+	bindLiveChats([]chatObservation{{AgentID: "s-mode", Pane: paneA, Worktree: "/wt/a", Permission: "auto"}})
+	if err := setChatPermission("s-mode", "full-access"); err != nil {
+		t.Fatal(err)
+	}
+	e := attention.Entry{SessionID: "s-mode"}
+	if got := resolveSessionMode(e, "claude", true, "full-access", &transcript{mode: "auto", modeAt: 1000}); got != "full-access" {
+		t.Fatalf("claude post-switch full-access: got %q", got)
+	}
+	if got := resolveSessionMode(e, "codex", true, "full-access", nil); got != "full-access" {
+		t.Fatalf("codex live pane permission: got %q", got)
+	}
+	if got := resolveSessionMode(e, "codex", false, "full-access", nil); got != "" {
+		t.Fatalf("read-only codex should not report live pane permission: got %q", got)
+	}
 }
 
 func TestAgyWorkspaceTrustIsExact(t *testing.T) {

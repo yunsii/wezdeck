@@ -9,6 +9,8 @@ import { useLingui } from '@lingui/react/macro'
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 import {
   Brain,
+  Check,
+  ChevronsUpDown,
   Radio,
   Shield,
   ShieldAlert,
@@ -17,6 +19,8 @@ import {
   SquareTerminal,
   Zap,
 } from 'lucide-react'
+import { useState } from 'react'
+import { toast } from 'sonner'
 
 import {
   AGENT_MARKS,
@@ -24,7 +28,9 @@ import {
   TagLine,
 } from '#/components/deck/session-tags'
 import type { Tone } from '#/components/deck/session-tags'
+import { Button } from '#/components/ui/button'
 import { PopoverContent } from '#/components/ui/popover'
+import { cn } from '#/lib/utils'
 import { AgentBrandMark, agentFamily } from './agent-avatar'
 import type { Detail } from './console-sessions'
 import { BackgroundTasks } from './session-background'
@@ -81,8 +87,44 @@ export function normalizeMode(mode?: string): ModeKind | '' {
   return 'other'
 }
 
-function ModeTag({ mode }: { mode: string }) {
+export type SwitchablePermission = 'auto' | 'full-access'
+
+export function useSwitchPermission(
+  enabled: boolean,
+  run?: (
+    action: 'key' | 'session.restart',
+    args: Record<string, unknown>,
+  ) => Promise<boolean>,
+) {
   const { t } = useLingui()
+  if (!enabled || !run) return undefined
+  return (permission: SwitchablePermission) => {
+    void run('session.restart', { permission }).then((ok) => {
+      if (!ok) return
+      toast.success(
+        permission === 'full-access'
+          ? t`Switched to Full access`
+          : t`Switched to Auto`,
+      )
+    })
+  }
+}
+
+function ModeTag({
+  mode,
+  family,
+  busy,
+  switching,
+  onSwitchPermission,
+}: {
+  mode: string
+  family: string
+  busy?: boolean
+  switching?: boolean
+  onSwitchPermission?: (permission: SwitchablePermission) => void
+}) {
+  const { t } = useLingui()
+  const [open, setOpen] = useState(false)
   const kind = normalizeMode(mode)
   if (!kind) return null
   const config: Record<
@@ -127,15 +169,134 @@ function ModeTag({ mode }: { mode: string }) {
     },
   }
   const item = config[kind]
+  const Icon = item.icon
+  if (!onSwitchPermission) {
+    return (
+      <SessionTag
+        testId="status-mode"
+        tone={item.tone}
+        icon={Icon}
+        hint={item.hint}
+      >
+        {item.label}
+      </SessionTag>
+    )
+  }
+  const choices: Array<{
+    value: SwitchablePermission
+    label: string
+    detail: string
+    icon: typeof Shield
+    toneClass: string
+  }> = [
+    {
+      value: 'auto',
+      label: t`Auto`,
+      detail: t`Auto mode; prompts on sensitive actions`,
+      icon: ShieldCheck,
+      toneClass: 'text-status-done',
+    },
+    {
+      value: 'full-access',
+      label: t`Full access`,
+      detail: t`Auto-approves all actions without prompting`,
+      icon: ShieldAlert,
+      toneClass: 'text-status-waiting',
+    },
+  ]
+  const pick = (next: SwitchablePermission) => {
+    setOpen(false)
+    if (next === kind || switching) return
+    onSwitchPermission(next)
+  }
+  const triggerLabel = `${item.hint} · ${t`Click to switch permission mode`}`
   return (
-    <SessionTag
-      testId="status-mode"
-      tone={item.tone}
-      icon={item.icon}
-      hint={item.hint}
-    >
-      {item.label}
-    </SessionTag>
+    <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
+      <PopoverPrimitive.Trigger
+        data-tone={item.tone}
+        data-testid="status-mode"
+        aria-label={triggerLabel}
+        title={triggerLabel}
+        disabled={switching}
+        className={cn(trigger, switching && 'opacity-60')}
+      >
+        <Icon size={11} aria-hidden className="shrink-0" />
+        {item.label}
+        <ChevronsUpDown size={10} aria-hidden className="shrink-0 opacity-70" />
+      </PopoverPrimitive.Trigger>
+      <PopoverContent
+        side="top"
+        sideOffset={6}
+        data-testid="mode-switcher-popover"
+        className="w-[min(19rem,calc(100vw-2rem))] p-1.5"
+      >
+        <div className="px-2 py-1">
+          <div className="text-caption font-medium text-brand-text">
+            {t`Permission mode`}
+          </div>
+          <div className="text-meta text-brand-muted">
+            {t`Updates this repository's permission for this agent and restarts this conversation`}
+          </div>
+        </div>
+        <div
+          role="menu"
+          aria-label={t`Permission mode`}
+          className="mt-1 grid gap-0.5"
+        >
+          {choices.map((choice) => {
+            const ChoiceIcon = choice.icon
+            const active = kind === choice.value
+            return (
+              <Button
+                key={choice.value}
+                variant="plain"
+                size="none"
+                type="button"
+                role="menuitemradio"
+                aria-checked={active}
+                data-testid={`mode-option-${choice.value}`}
+                onClick={() => pick(choice.value)}
+                className={cn(
+                  'flex w-full cursor-pointer items-center gap-2.5 rounded-control px-2.5 py-2 text-left outline-none transition-colors hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-brand-running',
+                  active && 'bg-brand-soft',
+                )}
+              >
+                <ChoiceIcon
+                  size={15}
+                  aria-hidden
+                  className={cn('shrink-0', choice.toneClass)}
+                />
+                <span className="grid min-w-0 flex-1">
+                  <span className="text-caption font-medium text-brand-text">
+                    {choice.label}
+                  </span>
+                  <span className="text-meta text-brand-muted">
+                    {choice.detail}
+                  </span>
+                </span>
+                {active ? (
+                  <Check
+                    size={14}
+                    aria-hidden
+                    className="shrink-0 text-brand-running"
+                  />
+                ) : null}
+              </Button>
+            )
+          })}
+        </div>
+        {family === 'claude' && kind !== 'full-access' ? (
+          <p className="mt-1 border-t border-brand-edge px-2 pt-1.5 text-meta text-brand-muted">
+            {t`Claude asks to accept Bypass Permissions mode once at the terminal.`}
+          </p>
+        ) : null}
+        {busy ? (
+          <p className="mt-1 border-t border-brand-edge px-2 pt-1.5 text-meta text-status-waiting">
+            {t`Switching interrupts the current turn and restarts the agent.`}
+          </p>
+        ) : null}
+      </PopoverContent>
+    </PopoverPrimitive.Root>
   )
 }
 
@@ -188,11 +349,21 @@ function Background({
 export function SessionStatusBar({
   data,
   onVisibleUsage,
+  onRun,
+  permissionSwitching,
+  busy,
 }: {
   data?: Detail
   onVisibleUsage?: (ids: string) => void
+  onRun?: (
+    action: 'key' | 'session.restart',
+    args: Record<string, unknown>,
+  ) => Promise<boolean>
+  permissionSwitching?: boolean
+  busy?: boolean
 }) {
   const { t } = useLingui()
+  const onSwitchPermission = useSwitchPermission(Boolean(onRun), onRun)
   if (!data) return null
   const agent = data.agent && data.agent !== 'agent' ? data.agent : ''
   const family = agentFamily(agent)
@@ -262,7 +433,15 @@ export function SessionStatusBar({
               {t`Fast`}
             </SessionTag>
           ) : null}
-          {mode ? <ModeTag mode={mode} /> : null}
+          {mode ? (
+            <ModeTag
+              mode={mode}
+              family={family}
+              busy={busy}
+              switching={permissionSwitching}
+              onSwitchPermission={onSwitchPermission}
+            />
+          ) : null}
           {shells.length ? <Background kind="shell" tasks={shells} /> : null}
           {monitors.length ? (
             <Background kind="monitor" tasks={monitors} />

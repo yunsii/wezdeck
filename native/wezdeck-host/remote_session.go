@@ -507,7 +507,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 	tMeta := time.Now()
 	e, ok := entries[a.ID]
 	path, agent := "", ""
-	cwd, cmd, profile := "", "", ""
+	cwd, cmd, profile, panePermission := "", "", "", ""
 	var paneIndex int
 	paneAlive, paneAttached := false, true
 	interrupted := false
@@ -567,7 +567,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 		path, agent = findTranscript(e.SessionID)
 		var interrupt string
 		if p, alive := paneSnap[e.TmuxSocket+"|"+e.TmuxPane]; alive {
-			cwd, cmd, paneIndex, profile, interrupt, paneAlive, paneAttached = p.cwd, p.cmd, p.index, p.profile, p.interrupt, true, p.attached
+			cwd, cmd, paneIndex, profile, panePermission, interrupt, paneAlive, paneAttached = p.cwd, p.cmd, p.index, p.profile, p.permission, p.interrupt, true, p.attached
 		}
 		readOnly = codexPaneUnavailable(e.AgentName, cmd)
 		if paneAlive && !(isPendingSessionID(e.SessionID) && e.RestartPending) && (cmd == "bash" || cmd == "zsh" || cmd == "sh") &&
@@ -624,8 +624,8 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 				out["agent"] = agent
 			}
 		}
-		if agent == "agy" {
-			out["mode"] = resolveAgyMode(e, nil)
+		if mode := resolveSessionMode(e, agent, paneAlive, panePermission, nil); mode != "" {
+			out["mode"] = mode
 		}
 	}
 	if paneAlive && cwd != "" {
@@ -713,7 +713,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 			delete(out, "turn_started")
 			delete(out, "compact_started")
 		}
-		out["meta"] = sessionMetaWithPane(e, path, agent, t, cwd, cmd, paneIndex, paneAlive)
+		out["meta"] = sessionMetaWithPanePermission(e, path, agent, t, cwd, cmd, paneIndex, paneAlive, panePermission)
 		transcriptsMu.Lock()
 		total := len(t.messages)
 		windowArgs := a
@@ -745,7 +745,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 		} else if agent == "agy" {
 			agyPending = pendingPermission(t.messages, "")
 		}
-		mode := t.mode
+		modeSnap := &transcript{mode: t.mode, modeAt: t.modeAt}
 		usage := t.usage
 		// the page refetches session.skills when this changes
 		if rev := skillsRev(t.skills); rev != "" {
@@ -759,10 +759,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 			allMsgsForOutbox = append([]chatMessage(nil), t.messages...)
 		}
 		transcriptsMu.Unlock()
-		if agent == "agy" && mode == "" {
-			mode = resolveAgyMode(e, nil)
-		}
-		if mode != "" {
+		if mode := resolveSessionMode(e, agent, paneAlive, panePermission, modeSnap); mode != "" {
 			out["mode"] = mode
 		}
 		out["total"] = total
@@ -801,7 +798,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 		}
 		out["usage"] = usage
 	} else {
-		out["meta"] = sessionMetaWithPane(e, path, agent, nil, cwd, cmd, paneIndex, paneAlive)
+		out["meta"] = sessionMetaWithPanePermission(e, path, agent, nil, cwd, cmd, paneIndex, paneAlive, panePermission)
 	}
 	timing.add("transcript_ms", time.Since(tTranscript))
 	// Always include the outbox field once the detail is authoritative. An
@@ -830,7 +827,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 		if agent == "agy" && applyAgyScreenPermission(out, agyPending, trimmed) {
 			e.Status = "waiting"
 			e.WaitingKind = "permission_prompt"
-			out["meta"] = sessionMetaWithPane(e, path, agent, loadedTranscript, cwd, cmd, paneIndex, paneAlive)
+			out["meta"] = sessionMetaWithPanePermission(e, path, agent, loadedTranscript, cwd, cmd, paneIndex, paneAlive, panePermission)
 		}
 	}
 	if r, ok := adapterFor(agent).(askReader); ok && path != "" {

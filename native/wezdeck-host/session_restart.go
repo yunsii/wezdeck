@@ -33,12 +33,20 @@ import (
 
 func restartSession(args json.RawMessage) (any, error) {
 	var a struct {
-		ID      string `json:"id"`
-		Fresh   bool   `json:"fresh"`
-		Recover bool   `json:"recover"`
+		ID         string `json:"id"`
+		Fresh      bool   `json:"fresh"`
+		Recover    bool   `json:"recover"`
+		Permission string `json:"permission"`
 	}
 	if json.Unmarshal(args, &a) != nil {
 		return nil, errors.New("session.restart: bad arguments")
+	}
+	a.Permission = strings.TrimSpace(a.Permission)
+	if a.Permission != "" && a.Permission != "auto" && a.Permission != "full-access" {
+		return nil, errors.New("session.restart: permission must be auto or full-access")
+	}
+	if a.Permission != "" && (a.Fresh || a.Recover) {
+		return nil, errors.New("session.restart: permission change applies to resuming the current conversation")
 	}
 	if a.Recover {
 		if a.Fresh {
@@ -55,6 +63,17 @@ func restartSession(args json.RawMessage) (any, error) {
 	// resurrect an old web send as an active turn.
 	dismissSessionOutbox(a.ID, "discarded at process restart")
 	agent := sessionAgentFamily(e)
+	var repoRoot, profileID string
+	if a.Permission != "" {
+		_, cwd, _, _, paneProfile, _ := paneState(e)
+		if cwd != "" {
+			_, repoRoot, _ = gitRepoMeta(cwd)
+		}
+		profileID = strings.ReplaceAll(strings.TrimSpace(paneProfile), "-", "_")
+		if !registeredAgentProfile(profileID) {
+			profileID = agent
+		}
+	}
 	cmdPath := os.Getenv("WEZDECK_SESSION_RESTART_CMD")
 	if cmdPath == "" {
 		cmdPath = filepath.Join(wezrepo.Root(), "scripts", "runtime", "session-restart.sh")
@@ -65,6 +84,9 @@ func restartSession(args json.RawMessage) (any, error) {
 	}
 	if a.Fresh {
 		argv = append(argv, "--fresh")
+	}
+	if a.Permission != "" {
+		argv = append(argv, "--permission", a.Permission)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
@@ -84,8 +106,8 @@ func restartSession(args json.RawMessage) (any, error) {
 			result[k] = v
 		}
 	}
-	hostlog.Logf("session_restart", "id=%s fresh=%t agent=%s outcome=%q new=%s ms=%d",
-		a.ID, a.Fresh, agent, result["outcome"], result["session_id"], time.Since(start).Milliseconds())
+	hostlog.Logf("session_restart", "id=%s fresh=%t agent=%s permission=%q outcome=%q new=%s ms=%d",
+		a.ID, a.Fresh, agent, a.Permission, result["outcome"], result["session_id"], time.Since(start).Milliseconds())
 	if err != nil || result["outcome"] != "respawned" {
 		msg := result["outcome"]
 		if ee, ok := err.(*exec.ExitError); ok && len(ee.Stderr) > 0 {
@@ -95,7 +117,19 @@ func restartSession(args json.RawMessage) (any, error) {
 		}
 		return nil, fmt.Errorf("restart failed: %s", strutil.Clip(msg, 200))
 	}
+	if a.Permission != "" {
+		_ = setChatPermission(a.ID, a.Permission)
+		if repoRoot != "" && profileID != "" {
+			if err := setAgentRepoPermission(profileID, repoRoot, a.Permission); err != nil {
+				hostlog.Logf("session_restart", "id=%s agent=%s repo=%q permission=%q repo_save_err=%q",
+					a.ID, profileID, repoRoot, a.Permission, hostlog.ErrText(err))
+			}
+		}
+	}
 	reply := map[string]any{"v": 1, "ok": true, "id": a.ID, "fresh": a.Fresh}
+	if a.Permission != "" {
+		reply["permission"] = a.Permission
+	}
 	if id := result["session_id"]; id != "" {
 		reply["session_id"] = id
 	}

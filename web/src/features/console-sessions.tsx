@@ -41,6 +41,8 @@ import { detailKey, readDetail, useSessionDetail } from './session-detail-read'
 import {
   SessionComposerNotices,
   SessionThreadBody,
+  composerCommands,
+  useComposerSubmit,
 } from './session-detail-parts'
 import type {
   AccountLimits,
@@ -380,6 +382,14 @@ export function SessionDetail({ id }: { id: string }) {
     openTicket: sentToTicket.openWith,
   })
   const wide = useIsWidePhoneFirst()
+  const onSubmit = useComposerSubmit({
+    canSendNow,
+    composer,
+    followJump: follow.jump,
+    setError,
+  })
+  const commands = composerCommands(data?.agent, send, resume.open)
+  const onStatusRun = !readOnly && device.state === 'approved' ? run : undefined
   return (
     <HostFileProvider
       sessionId={id}
@@ -438,15 +448,7 @@ export function SessionDetail({ id }: { id: string }) {
 
         <FormDock
           className="glass-composer sticky bottom-0 z-20 -mx-2.5 -mb-4 grid grid-cols-[minmax(0,1fr)] gap-1.5 px-2.5 pt-2 pb-[max(calc(env(safe-area-inset-bottom)+0.25rem),0.75rem)] md:relative md:z-20 md:mx-0 md:mb-0 md:shrink-0 md:gap-2 md:px-[var(--page-x)] md:pt-2 md:pb-4"
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (!canSendNow) return
-            setError('')
-            if (composer.ready) follow.jump()
-            composer
-              .submit()
-              .catch((e: unknown) => setError((e as Error).message))
-          }}
+          onSubmit={onSubmit}
         >
           <JumpLatest
             pinned={follow.pinned}
@@ -488,19 +490,17 @@ export function SessionDetail({ id }: { id: string }) {
               unsettledCount={unsettledCount}
               deferredCount={data?.deferred?.length ?? 0}
               onOpenDeferred={follow.jump}
-              commands={
-                data?.agent === 'claude' || data?.agent === 'agy'
-                  ? {
-                      send: (text) =>
-                        void send({ text, attachments: [], note: '' }),
-                      resume: resume.open,
-                    }
-                  : undefined
-              }
+              commands={commands}
               session={data}
             />
           ) : null}
-          <SessionStatusBar data={data} onVisibleUsage={setVisibleUsage} />
+          <SessionStatusBar
+            data={data}
+            busy={busy}
+            permissionSwitching={sending || data?.restart_pending}
+            onVisibleUsage={setVisibleUsage}
+            onRun={onStatusRun}
+          />
           {!readOnly && resume.element}
           {sentHistory.sheet}
           {sentToTicket.sheet}

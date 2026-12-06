@@ -24,17 +24,18 @@ import (
 )
 
 type agentProfile struct {
-	ID            string `json:"id"`
-	Label         string `json:"label"`
-	Default       bool   `json:"default,omitempty"`
-	Configured    bool   `json:"configured,omitempty"`
-	Model         string `json:"model,omitempty"`
-	ModelOverride string `json:"model_override,omitempty"`
-	DefaultModel  string `json:"default_model,omitempty"`
-	MaskedKey     string `json:"masked_key,omitempty"`
-	Note          string `json:"note,omitempty"`
-	Disabled      bool   `json:"disabled,omitempty"`
-	Permission    string `json:"permission,omitempty"`
+	ID              string            `json:"id"`
+	Label           string            `json:"label"`
+	Default         bool              `json:"default,omitempty"`
+	Configured      bool              `json:"configured,omitempty"`
+	Model           string            `json:"model,omitempty"`
+	ModelOverride   string            `json:"model_override,omitempty"`
+	DefaultModel    string            `json:"default_model,omitempty"`
+	MaskedKey       string            `json:"masked_key,omitempty"`
+	Note            string            `json:"note,omitempty"`
+	Disabled        bool              `json:"disabled,omitempty"`
+	Permission      string            `json:"permission,omitempty"`
+	RepoPermissions map[string]string `json:"repo_permissions,omitempty"`
 	// Kimi / gateway status (Claude Code /status parity). Never include raw keys.
 	BaseURL           string `json:"base_url,omitempty"`
 	EffortLevel       string `json:"effort_level,omitempty"`
@@ -156,7 +157,8 @@ func listAgentProfiles() (any, error) {
 		if err != nil {
 			return nil, fmt.Errorf("agent profiles: cannot read %s settings: %w", id, err)
 		}
-		profile.Note, profile.Disabled, profile.Permission = settings.Note, settings.Disabled, settings.Permission
+		profile.Note, profile.Disabled, profile.Permission, profile.RepoPermissions =
+			settings.Note, settings.Disabled, settings.Permission, settings.RepoPermissions
 		if id != "claude_kimi" {
 			profile.ModelOverride = readEnvAssignment(agentModelPath(id), "MODEL")
 		}

@@ -711,12 +711,20 @@ agent_session_build_typed_resume_command() {
   launcher="$repo/scripts/runtime/agent-launcher.sh"
   wrapper="$repo/scripts/runtime/primary-pane-wrapper.sh"
   [[ -x "$launcher" ]] || return 1
+  local perm_env=""
+  if [[ -n "${WEZDECK_PANE_PERMISSION_PROFILE:-}" ]]; then
+    if [[ "$WEZDECK_PANE_PERMISSION_PROFILE" == base ]]; then
+      perm_env="MANAGED_AGENT_PERMISSION_PROFILE= "
+    else
+      printf -v perm_env 'MANAGED_AGENT_PERMISSION_PROFILE=%q ' "$WEZDECK_PANE_PERMISSION_PROFILE"
+    fi
+  fi
   if [[ -x "$wrapper" ]]; then
-    printf 'env WEZDECK_RESUME_SESSION_ID=%q bash %q bash %q %q\n' \
-      "$sid" "$wrapper" "$launcher" "$normalized"
+    printf 'env %sWEZDECK_RESUME_SESSION_ID=%q bash %q bash %q %q\n' \
+      "$perm_env" "$sid" "$wrapper" "$launcher" "$normalized"
   else
-    printf 'env WEZDECK_RESUME_SESSION_ID=%q bash %q %q\n' \
-      "$sid" "$launcher" "$normalized"
+    printf 'env %sWEZDECK_RESUME_SESSION_ID=%q bash %q %q\n' \
+      "$perm_env" "$sid" "$launcher" "$normalized"
   fi
 }
 

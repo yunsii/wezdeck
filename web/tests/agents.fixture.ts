@@ -5,6 +5,26 @@ const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 /** how late the mocked host answers a settings write */
 export const WRITE_DELAY_MS = 600
 
+type MockProfileSettings = {
+  note: string
+  disabled: boolean
+  permission?: string
+  repo_permissions?: Record<string, 'auto' | 'full-access'>
+}
+
+function mergeRepoPermission(
+  existing: Record<string, 'auto' | 'full-access'> | undefined,
+  patch: { repo: string; permission: string } | undefined,
+) {
+  const next: Record<string, 'auto' | 'full-access'> = { ...(existing ?? {}) }
+  if (patch) {
+    if (!patch.permission) delete next[patch.repo]
+    else if (patch.permission === 'auto' || patch.permission === 'full-access')
+      next[patch.repo] = patch.permission
+  }
+  return Object.keys(next).length > 0 ? next : undefined
+}
+
 export async function pageWithProfiles(
   browser: Browser,
   width: number,
@@ -23,6 +43,7 @@ export async function pageWithProfiles(
     note: string
     disabled: boolean
     permission?: string
+    repo_permission?: { repo: string; permission: string }
   }> = []
   const repoWrites: Array<{
     scope?: string
@@ -32,10 +53,7 @@ export async function pageWithProfiles(
   }> = []
   const repoProfiles: Record<string, string> = {}
   let systemOverride = ''
-  const settings: Record<
-    string,
-    { note: string; disabled: boolean; permission?: string }
-  > = {
+  const settings: Record<string, MockProfileSettings> = {
     claude: { note: '当前不可用', disabled: true },
     claude_sub2api: { note: '当前不可用', disabled: true },
     grok: {
@@ -106,7 +124,7 @@ export async function pageWithProfiles(
             ...settings.grok,
             default: systemOverride === 'grok',
           },
-          { id: 'agy', label: 'Antigravity' },
+          { id: 'agy', label: 'Antigravity', ...settings.agy },
         ].map((profile) =>
           profile.id in quota
             ? { ...profile, quota: quota[profile.id] }
@@ -167,6 +185,7 @@ export async function pageWithProfiles(
         note: string
         disabled: boolean
         permission?: string
+        repo_permission?: { repo: string; permission: string }
       }
       await slowly()
       settingsWrites.push(body)
@@ -177,12 +196,16 @@ export async function pageWithProfiles(
           headers: { 'access-control-allow-origin': '*' },
           body: JSON.stringify({ ok: false, error: 'disk full' }),
         })
-      const previous =
-        body.profile in settings ? settings[body.profile].permission : undefined
+      const existing =
+        body.profile in settings ? settings[body.profile] : undefined
       settings[body.profile] = {
         note: body.note,
         disabled: body.disabled,
-        permission: body.permission ?? previous,
+        permission: body.permission ?? existing?.permission,
+        repo_permissions: mergeRepoPermission(
+          existing?.repo_permissions,
+          body.repo_permission,
+        ),
       }
       return json({ v: 1, ok: true })
     }

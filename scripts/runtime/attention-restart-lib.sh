@@ -57,18 +57,27 @@ attention_state_restart_exit_stop() {
 
 attention_state_clear_restart_pending() {
   local session_id="$1"
+  local reset_idle="${2:-0}"
   [[ -n "$session_id" ]] || return 0
   attention_state_init
   local lock; lock="$(attention_state_lock_path)"
   (
     flock -x 9
-    local current has_entry next
+    local current has_entry next now_ms
     current="$(attention_state_read)"
     has_entry="$(jq -r --arg sid "$session_id" 'if (.entries[$sid] | type) == "object" then "1" else "0" end' <<<"$current" 2>/dev/null || echo 0)"
     [[ "$has_entry" == "1" ]] || return 0
-    next="$(jq -c --arg sid "$session_id" '
+    now_ms="$(attention_state_now_ms)"
+    next="$(jq -c --arg sid "$session_id" --arg reset_idle "$reset_idle" --argjson now "$now_ms" '
       if ((.entries[$sid].tmux_pane // "") == "") then del(.entries[$sid])
-      else del(.entries[$sid].restart_pending) end
+      else
+        del(.entries[$sid].restart_pending)
+        | if ($reset_idle == "1" and ((.entries[$sid].status // "") == "running" or (.entries[$sid].status // "") == "waiting")) then
+            .entries[$sid].status = "idle"
+            | .entries[$sid].ts = $now
+            | del(.entries[$sid].waiting_kind, .entries[$sid].running_kind, .entries[$sid].turn_started, .entries[$sid].compact_started, .entries[$sid].reason)
+          else . end
+      end
     ' <<<"$current")" || return 0
     attention_state_write "$next"
   ) 9>"$lock"

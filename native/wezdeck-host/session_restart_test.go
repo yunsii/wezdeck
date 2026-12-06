@@ -147,6 +147,72 @@ func TestRestartSessionReportsFailure(t *testing.T) {
 	}
 }
 
+func TestRestartSessionPermissionSwitch(t *testing.T) {
+	wd, _ := os.Getwd()
+	t.Setenv("WEZDECK_REPO", filepath.Clean(filepath.Join(wd, "../..")))
+	dir, socket, pane, _ := restartFixture(t)
+	t.Setenv("WEZDECK_AGENT_PROFILE_SETTINGS_DIR", filepath.Join(dir, "agent-profiles"))
+	useTempSessionStore(t)
+	record := filepath.Join(dir, "argv")
+	stub := filepath.Join(dir, "restart-stub")
+	_ = os.WriteFile(stub, []byte("#!/usr/bin/env bash\nprintf '%s\\n' \"$*\" >>"+record+"\necho outcome=respawned\n"), 0o755)
+	t.Setenv("WEZDECK_SESSION_RESTART_CMD", stub)
+	bindLiveChats([]chatObservation{{AgentID: "s1", Pane: paneA, Worktree: "/wt/a", Permission: "auto"}})
+
+	for _, bad := range []string{
+		`{"id":"s1","permission":"yolo"}`,
+		`{"id":"s1","fresh":true,"permission":"full-access"}`,
+		`{"id":"s1","recover":true,"permission":"full-access"}`,
+	} {
+		if _, err := restartSession(json.RawMessage(bad)); err == nil {
+			t.Fatalf("invalid permission restart accepted: %s", bad)
+		}
+	}
+	res, err := restartSession([]byte(`{"id":"s1","permission":"full-access"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m := res.(map[string]any); m["permission"] != "full-access" {
+		t.Fatalf("reply missing permission: %v", m)
+	}
+	gotArgv, _ := os.ReadFile(record)
+	if !strings.Contains(string(gotArgv), "--permission full-access") {
+		t.Fatalf("restart script missing --permission full-access: %q", gotArgv)
+	}
+	perm, permAt := sessionChatPermission("s1")
+	if perm != "full-access" || permAt == 0 {
+		t.Fatalf("sessions.json not updated after permission switch: perm=%q at=%d", perm, permAt)
+	}
+	// Verify repo-level persistence when the pane lives in a git checkout.
+	repoDir := filepath.Join(dir, "repo-switch")
+	if err := os.MkdirAll(repoDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := exec.Command("git", "-C", repoDir, "init", "-q").CombinedOutput(); err != nil {
+		t.Fatalf("git init: %s", out)
+	}
+	if out, err := exec.Command("tmux", "-S", socket, "respawn-pane", "-k", "-t", pane, "-c", repoDir,
+		filepath.Join(dir, "pane-bin", "claude")+" 600").CombinedOutput(); err != nil {
+		t.Fatalf("respawn into git repo: %s", out)
+	}
+	_ = exec.Command("tmux", "-S", socket, "set-option", "-p", "-t", pane, "@wezterm_agent_profile", "agy").Run()
+	if _, err := restartSession([]byte(`{"id":"s1","permission":"full-access"}`)); err != nil {
+		t.Fatal(err)
+	}
+	gotSettings, err := readAgentProfileSettings("agy")
+	if err != nil || gotSettings.RepoPermissions[repoDir] != "full-access" {
+		t.Fatalf("expected agy repo_permissions[%s]=full-access, got %+v, err=%v", repoDir, gotSettings, err)
+	}
+	// Switching back to the agent's default (auto) clears the repo override.
+	if _, err := restartSession([]byte(`{"id":"s1","permission":"auto"}`)); err != nil {
+		t.Fatal(err)
+	}
+	gotSettings, err = readAgentProfileSettings("agy")
+	if err != nil || len(gotSettings.RepoPermissions) != 0 {
+		t.Fatalf("expected agy repo override cleared on switch back to default, got %+v, err=%v", gotSettings, err)
+	}
+}
+
 var uuidPattern = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 
 // the real script, fresh: the respawn itself is a stub (AGENT_CTRL_N_FRESH_SH),

@@ -1,13 +1,16 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/me-agents.tsx
 // covers: web/src/features/me-agent-detail.tsx
+// covers: web/src/features/me-agent-repo-permissions.tsx
 // covers: web/src/features/agent-profiles.ts
 // covers: web/src/features/copy-reference.tsx
 // covers: native/wezdeck-host/agent_profiles.go
+// covers: native/wezdeck-host/agent_profile_settings.go
 import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { WRITE_DELAY_MS, pageWithProfiles } from './agents.fixture'
+import { checkAgentPermissionModes } from './agent-repo-permissions-check'
 
 // sooner than the mocked host answers: what shows by then is optimistic
 const OPTIMISTIC = { timeout: WRITE_DELAY_MS / 2 }
@@ -494,37 +497,7 @@ describe('Agent settings layout', () => {
         client_op: expect.any(String),
       }),
     )
-    // per-agent permission mode: saved with the stored note, Claude warns
-    // about its one-time terminal confirmation
-    const detail2 = page.getByTestId('agent-detail')
-    await page.locator('[data-agent-profile=grok]').click()
-    const permission = detail2.getByTestId('agent-permission')
-    await permission.waitFor()
-    // unset is auto: no machine-level default any more
-    expect(
-      await permission
-        .getByRole('radio', { name: 'Auto' })
-        .getAttribute('aria-checked'),
-    ).toBe('true')
-    expect(await permission.getByRole('radio').count()).toBe(2)
-    await permission.getByRole('radio', { name: '完全访问' }).click()
-    await expect.poll(() => settingsWrites.length).toBe(4)
-    expect(settingsWrites[3]).toEqual(
-      expect.objectContaining({
-        profile: 'grok',
-        permission: 'full-access',
-        note: expect.stringContaining('不能自动处理用户消息队列'),
-      }),
-    )
-    expect(
-      await detail2.getByTestId('agent-permission-claude-note').count(),
-    ).toBe(0)
-    await page.locator('[data-agent-profile=claude]').click()
-    await detail2
-      .getByTestId('agent-permission')
-      .getByRole('radio', { name: '完全访问' })
-      .click()
-    await detail2.getByTestId('agent-permission-claude-note').waitFor()
+    await checkAgentPermissionModes(page, settingsWrites, OPTIMISTIC.timeout)
     await context.close()
   })
 })

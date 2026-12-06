@@ -134,3 +134,58 @@ func TestAgentProfilePermissionSetting(t *testing.T) {
 		t.Fatalf("settings file kept: %v", err)
 	}
 }
+
+func TestAgentProfileRepoPermissionOverrides(t *testing.T) {
+	wd, _ := os.Getwd()
+	t.Setenv("WEZDECK_REPO", filepath.Clean(filepath.Join(wd, "../..")))
+	repoA, _ := newSessionFixture(t)
+
+	set := func(args string) error {
+		_, err := configureAgentProfileSettings(json.RawMessage(args))
+		return err
+	}
+	// unknown repo rejected
+	if err := set(`{"profile":"agy","note":"","disabled":false,"repo_permission":{"repo":"/no/such/repo","permission":"full-access"}}`); err == nil {
+		t.Fatal("unknown repo override accepted")
+	}
+	// invalid permission rejected
+	if err := set(`{"profile":"agy","note":"","disabled":false,"repo_permission":{"repo":` + jsonString(repoA) + `,"permission":"yolo"}}`); err == nil {
+		t.Fatal("invalid repo permission accepted")
+	}
+	// set Agy override for repoA
+	if err := set(`{"profile":"agy","note":"","disabled":false,"repo_permission":{"repo":` + jsonString(repoA) + `,"permission":"full-access"}}`); err != nil {
+		t.Fatal(err)
+	}
+	// saving note/disabled/default permission preserves repo_permissions
+	if err := set(`{"profile":"agy","note":"fast","disabled":false,"permission":""}`); err != nil {
+		t.Fatal(err)
+	}
+	got, err := readAgentProfileSettings("agy")
+	if err != nil || got.RepoPermissions[repoA] != "full-access" || got.Note != "fast" {
+		t.Fatalf("agy settings after note save: %+v, %v", got, err)
+	}
+	// Claude in the same repo is untouched
+	if claude, err := readAgentProfileSettings("claude"); err != nil || len(claude.RepoPermissions) != 0 {
+		t.Fatalf("claude should have no repo overrides: %+v, %v", claude, err)
+	}
+	listed, err := listAgentProfiles()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var agyListed agentProfile
+	for _, p := range listed.(map[string]any)["profiles"].([]agentProfile) {
+		if p.ID == "agy" {
+			agyListed = p
+		}
+	}
+	if agyListed.RepoPermissions[repoA] != "full-access" {
+		t.Fatalf("agent.profiles missing repo_permissions: %+v", agyListed)
+	}
+	// clearing the override and note removes the settings file
+	if err := set(`{"profile":"agy","note":"","disabled":false,"repo_permission":{"repo":` + jsonString(repoA) + `,"permission":""}}`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(agentProfileSettingsPath("agy")); !os.IsNotExist(err) {
+		t.Fatalf("settings file kept after clearing all fields: %v", err)
+	}
+}

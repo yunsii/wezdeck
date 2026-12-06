@@ -22,7 +22,7 @@
 # stdout: key=value lines — outcome=<respawned|…> and, for a named fresh
 # start, session_id=<uuid>. Exit 1 when nothing was respawned.
 #
-#   session-restart.sh [--fresh] [--agent claude|codex|grok|agy] --pane %N
+#   session-restart.sh [--fresh] [--permission auto|full-access] [--agent claude|codex|grok|agy] --pane %N
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -34,16 +34,28 @@ export WEZTERM_RUNTIME_LOG_SOURCE="session-restart.sh"
 fresh=0
 agent=""
 pane=""
+override_permission=""
 while (($#)); do
   case "$1" in
     --fresh) fresh=1 ;;
     --agent) agent="${2-}"; shift ;;
     --pane) pane="${2-}"; shift ;;
-    *) echo "usage: $0 [--fresh] [--agent NAME] --pane %N" >&2; exit 2 ;;
+    --permission) override_permission="${2-}"; shift ;;
+    *) echo "usage: $0 [--fresh] [--permission auto|full-access] [--agent NAME] --pane %N" >&2; exit 2 ;;
   esac
   shift
 done
 [[ "$pane" =~ ^%[0-9]+$ ]] || { echo "session-restart: bad pane '$pane'" >&2; exit 2; }
+if [[ -n "$override_permission" ]]; then
+  case "$override_permission" in
+    auto|full-access) ;;
+    *) echo "session-restart: bad permission '$override_permission'" >&2; exit 2 ;;
+  esac
+  if ((fresh)); then
+    echo "session-restart: --permission cannot be combined with --fresh" >&2
+    exit 2
+  fi
+fi
 
 read -r session_name window_id socket cwd < <(tmux display-message -p -t "$pane" \
   '#{session_name} #{window_id} #{socket_path} #{pane_current_path}' 2>/dev/null) || true
@@ -107,6 +119,26 @@ pane_permission_profile() {
           return 0
         fi
         ;;
+      agy)
+        if [[ "$args" =~ (^|/)agy([[:space:]]|$) ]]; then
+          if [[ "$args" == *"--dangerously-skip-permissions"* ]]; then
+            printf 'full-access\n'
+          else
+            printf 'auto\n'
+          fi
+          return 0
+        fi
+        ;;
+      grok)
+        if [[ "$args" =~ (^|/)grok(\.real)?([[:space:]]|$) ]]; then
+          if [[ "$args" == *"--always-approve"* ]]; then
+            printf 'full-access\n'
+          else
+            printf 'auto\n'
+          fi
+          return 0
+        fi
+        ;;
     esac
     local children
     children="$(proc_children "$pid")"
@@ -116,28 +148,39 @@ pane_permission_profile() {
 }
 
 if ((!fresh)); then
-  # Resuming the same conversation keeps its permission; the workspace map
-  # may name another one (a full-access map entry turned an auto session into
-  # one stopped at Claude's Bypass Permissions confirmation).
-  keep_permission="$(pane_permission_profile)"
+  # Resuming the same conversation keeps its permission unless the caller
+  # explicitly asked to switch it (--permission auto|full-access).
+  if [[ -n "$override_permission" ]]; then
+    keep_permission="$override_permission"
+    fields+=("permission_override=$override_permission")
+  else
+    keep_permission="$(pane_permission_profile)"
+  fi
   fields+=("permission=${keep_permission:-unknown}")
-  # A tracked Codex session may live in a window whose default profile changed.
+  # A tracked session may live in a window whose default profile later changed.
   # Pin its actual agent before F5 resolves the primary resume command.
   primary_pane="$(tmux show-window-options -v -t "$window_id" @wezterm_window_primary_pane 2>/dev/null || true)"
   if [[ -z "$primary_pane" ]]; then
     primary_pane="$(tmux list-panes -t "$window_id" -F '#{pane_id}' 2>/dev/null | head -n 1)"
   fi
-  if [[ "$agent" == codex && "$pane" == "$primary_pane" ]]; then
-    tmux set-window-option -q -t "$window_id" @wezterm_window_agent_profile codex
+  if [[ "$pane" == "$primary_pane" ]]; then
+    case "$agent" in
+      codex|grok|agy)
+        tmux set-window-option -q -t "$window_id" @wezterm_window_agent_profile "$agent"
+        ;;
+    esac
   fi
   out="$(WEZDECK_PANE_PERMISSION_PROFILE="$keep_permission" bash "$SCRIPT_DIR/tmux-reset.sh" refresh-current-window \
     --session-name "$session_name" --window-id "$window_id" --cwd "${cwd:-}" 2>/dev/null)" || true
   out="${out//$'\r'/}"
-  attention_state_clear_restart_pending "${WEZDECK_RESTART_SESSION_ID:-}" 2>/dev/null || true
   if [[ "${out##*$'\n'}" == "reset_window_in_place" ]]; then
+    reset_idle=0
+    [[ -n "$override_permission" ]] && reset_idle=1
+    attention_state_clear_restart_pending "${WEZDECK_RESTART_SESSION_ID:-}" "$reset_idle" 2>/dev/null || true
     finish respawned
     exit 0
   fi
+  attention_state_clear_restart_pending "${WEZDECK_RESTART_SESSION_ID:-}" 0 2>/dev/null || true
   finish "failed:${out##*$'\n'}" warn
   exit 1
 fi

@@ -18,6 +18,7 @@ import { AgentAvatar } from './agent-avatar'
 import type { AgentProfile, AgentQuota } from './agent-profiles'
 import { patchProfile, useProfileWrite } from './agent-profiles'
 import { QuotaFields } from './agent-quota-view'
+import { AgentRepoPermissions } from './me-agent-repo-permissions'
 import { ListSkeleton } from '#/components/deck/list-skeleton'
 
 /** Kimi's key write only: the host derives the masked key, tiers and
@@ -260,6 +261,9 @@ function PermissionSettings({ profile }: { profile: AgentProfile }) {
   const value: PermissionChoice =
     profile.permission === 'full-access' ? 'full-access' : 'auto'
   const claude = profile.id.startsWith('claude')
+  const hasFullAccessOverride = Object.values(
+    profile.repo_permissions ?? {},
+  ).includes('full-access')
   return (
     <div className="grid gap-3" data-testid="agent-permission">
       <Segmented<PermissionChoice>
@@ -289,7 +293,7 @@ function PermissionSettings({ profile }: { profile: AgentProfile }) {
       <p className="text-meta text-brand-label">
         {t`Applies to new conversations. Resuming a conversation keeps the mode it started with.`}
       </p>
-      {claude && value === 'full-access' ? (
+      {claude && (value === 'full-access' || hasFullAccessOverride) ? (
         <p
           className="text-meta text-brand-muted"
           data-testid="agent-permission-claude-note"
@@ -297,6 +301,7 @@ function PermissionSettings({ profile }: { profile: AgentProfile }) {
           {t`Claude asks to accept Bypass Permissions mode once at the terminal. Until it is accepted, the web console cannot send to that session.`}
         </p>
       ) : null}
+      <AgentRepoPermissions profile={profile} />
     </div>
   )
 }

@@ -160,6 +160,7 @@ func (t *transcript) feedAgy(raw []byte) {
 		t.settleAgyPending()
 		if mode := extractAgyModeChange(row.Content); mode != "" {
 			t.mode = mode
+			t.modeAt = parseTranscriptTimeMS(row.CreatedAt)
 		}
 		if text := unwrapAgyUserInput(row.Content); text != "" {
 			t.messages = append(t.messages, chatMessage{Role: "user", Text: strutil.Clip(text, 8000), TS: row.CreatedAt})

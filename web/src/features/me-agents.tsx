@@ -52,7 +52,10 @@ function useProfileSummary() {
       t`CLI default`
     const permission =
       profile.permission === 'full-access' ? t`Full access` : t`Auto`
-    return `${model} · ${permission}`
+    const overrides = Object.keys(profile.repo_permissions ?? {}).length
+    return overrides > 0
+      ? `${model} · ${permission} · ${t`${overrides} repo overrides`}`
+      : `${model} · ${permission}`
   }
 }
 

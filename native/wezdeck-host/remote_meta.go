@@ -44,6 +44,10 @@ func sessionMeta(e attention.Entry, path, agent string, t *transcript) []metaGro
 }
 
 func sessionMetaWithPane(e attention.Entry, path, agent string, t *transcript, cwd, cmd string, index int, alive bool) []metaGroup {
+	return sessionMetaWithPanePermission(e, path, agent, t, cwd, cmd, index, alive, "")
+}
+
+func sessionMetaWithPanePermission(e attention.Entry, path, agent string, t *transcript, cwd, cmd string, index int, alive bool, panePermission string) []metaGroup {
 	session := metaGroup{Name: "session"}
 	session.add("id", e.SessionID)
 	session.add("agent", agent)
@@ -114,14 +118,7 @@ func sessionMetaWithPane(e attention.Entry, path, agent string, t *transcript, c
 
 	state := metaGroup{Name: "state"}
 	state.add("status", e.Status)
-	mode := ""
-	if t != nil {
-		mode = t.mode
-	}
-	if agent == "agy" {
-		mode = resolveAgyMode(e, t)
-	}
-	state.add("mode", mode)
+	state.add("mode", resolveSessionMode(e, agent, alive, panePermission, t))
 	state.add("reason", e.Reason)
 	state.add("running_kind", e.RunningKind)
 	state.add("waiting_kind", e.WaitingKind)

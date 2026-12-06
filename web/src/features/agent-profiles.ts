@@ -45,6 +45,8 @@ export type AgentProfile = {
   disabled?: boolean
   /** full-access, or absent / auto = auto */
   permission?: string
+  /** per-repository overrides keyed by canonical main repo root */
+  repo_permissions?: Record<string, 'auto' | 'full-access'>
   /** Kimi / Claude Code /status parity (from kimi.env; never raw secrets). */
   base_url?: string
   effort_level?: string
@@ -114,6 +116,29 @@ export function patchProfile(id: string, fields: Partial<AgentProfile>) {
     profiles: data.profiles.map((profile) =>
       profile.id === id ? { ...profile, ...fields } : profile,
     ),
+  })
+}
+
+/** patch one repository override on a profile (empty string clears it) */
+export function patchProfileRepoPermission(
+  id: string,
+  repo: string,
+  permission: '' | 'auto' | 'full-access',
+) {
+  return (data: AgentProfilesData): AgentProfilesData => ({
+    ...data,
+    profiles: data.profiles.map((profile) => {
+      if (profile.id !== id) return profile
+      const next: Record<string, 'auto' | 'full-access'> = {
+        ...(profile.repo_permissions ?? {}),
+      }
+      if (!permission) delete next[repo]
+      else next[repo] = permission
+      return {
+        ...profile,
+        repo_permissions: Object.keys(next).length > 0 ? next : undefined,
+      }
+    }),
   })
 }
 
