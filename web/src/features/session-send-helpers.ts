@@ -66,6 +66,16 @@ export function mergeOutboxPending(
   })
   const extras = local.filter((item) => {
     if (item.clientOp && hostOps.has(item.clientOp)) return false
+    // accepted before this read began and not in it: the host settled it
+    // long ago — the same rule as an empty outbox above. Otherwise a
+    // session's earlier chat (before /clear) left every message it sent
+    // here, matching no line of the new transcript, and all of them showed
+    // whenever one new send was outstanding (2026-12-07: 1 → 10 bubbles)
+    if (
+      item.acceptedAt !== undefined &&
+      (outboxReadStartedAt ?? 0) > item.acceptedAt
+    )
+      return false
     if (
       !item.clientOp &&
       hostItems.some(

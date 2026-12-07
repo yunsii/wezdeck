@@ -199,6 +199,39 @@ describe('settle (optimistic sends leave once the transcript shows them)', () =>
     expect(mergeOutboxPending(local, [], NOW + 1)).toEqual([])
   })
 
+  it('hides messages the host settled long ago while a new send is outstanding', () => {
+    // a session's chat before /clear: sent here, accepted, settled on the
+    // host — none of them is a line of the new chat's transcript
+    const earlier = Array.from({ length: 9 }, (_, i) =>
+      sent(`earlier ${i}`, i, {
+        clientOp: `old-${i}`,
+        acceptedAt: NOW - 60_000 + i,
+      }),
+    )
+    const fresh = sent('x-ink 的修复很简单咯？', 25, {
+      clientOp: 'op-new',
+      acceptedAt: NOW,
+    })
+    const host: Array<SentRecord> = [
+      {
+        id: 'sent-new',
+        client_op: 'op-new',
+        kind: 'message',
+        text: fresh.text,
+        created_at: NOW - 200,
+        status: 'pending',
+        transcript_end_at_send: 25,
+      },
+    ]
+    const merged = mergeOutboxPending([...earlier, fresh], host, NOW + 10)
+    expect(merged.map((item) => item.clientOp)).toEqual(['op-new'])
+    // a read begun before the new send was accepted still keeps it local
+    const still = sent('just sent', 26, { clientOp: 'op-2', acceptedAt: NOW })
+    expect(
+      mergeOutboxPending([still], host, NOW - 5).map((item) => item.clientOp),
+    ).toEqual(['op-2', 'op-new'])
+  })
+
   it('keeps pendingKey stable when host outbox attaches sentId to a clientOp bubble', () => {
     const local = sent('hello', 3, { clientOp: 'op-1', at: NOW - 1_000 })
     const hostMerged = sent('hello', 3, {
