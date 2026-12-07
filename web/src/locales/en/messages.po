@@ -2475,7 +2475,7 @@ msgstr "Fable tier"
 msgid "failed"
 msgstr "failed"
 
-#: src/components/deck/led.tsx:42
+#: src/components/deck/led.tsx:65
 #: src/features/disk-reclaim-control.tsx:177
 #: src/features/host-schedule.tsx:139
 #: src/features/session-chat-badges.tsx:57
@@ -2912,7 +2912,7 @@ msgstr "Implement done"
 msgid "in progress"
 msgstr "in progress"
 
-#: src/components/deck/led.tsx:39
+#: src/components/deck/led.tsx:62
 #: src/features/session-view-tabs.tsx:53
 msgid "In progress"
 msgstr "In progress"
@@ -3564,7 +3564,7 @@ msgstr "Native"
 msgid "Needs a decision"
 msgstr "Needs a decision"
 
-#: src/components/deck/led.tsx:40
+#: src/components/deck/led.tsx:63
 msgid "Needs attention"
 msgstr "Needs attention"
 
@@ -3901,7 +3901,7 @@ msgstr "No sessions match that search."
 msgid "No sessions with this tag."
 msgstr "No sessions with this tag."
 
-#: src/components/deck/led.tsx:43
+#: src/components/deck/led.tsx:66
 msgid "No status"
 msgstr "No status"
 
@@ -4129,7 +4129,7 @@ msgstr "Offline"
 msgid "Offline, try again later"
 msgstr "Offline, try again later"
 
-#: src/components/deck/led.tsx:41
+#: src/components/deck/led.tsx:64
 msgid "OK"
 msgstr "OK"
 

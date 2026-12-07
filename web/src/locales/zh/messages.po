@@ -2472,7 +2472,7 @@ msgstr "Fable 档"
 msgid "failed"
 msgstr "失败"
 
-#: src/components/deck/led.tsx:42
+#: src/components/deck/led.tsx:65
 #: src/features/disk-reclaim-control.tsx:177
 #: src/features/host-schedule.tsx:139
 #: src/features/session-chat-badges.tsx:57
@@ -2909,7 +2909,7 @@ msgstr "实施完成"
 msgid "in progress"
 msgstr "进行中"
 
-#: src/components/deck/led.tsx:39
+#: src/components/deck/led.tsx:62
 #: src/features/session-view-tabs.tsx:53
 msgid "In progress"
 msgstr "进行中"
@@ -3561,7 +3561,7 @@ msgstr "原生"
 msgid "Needs a decision"
 msgstr "需要确认"
 
-#: src/components/deck/led.tsx:40
+#: src/components/deck/led.tsx:63
 msgid "Needs attention"
 msgstr "需要处理"
 
@@ -3898,7 +3898,7 @@ msgstr "没有匹配的会话。"
 msgid "No sessions with this tag."
 msgstr "没有带此标签的会话。"
 
-#: src/components/deck/led.tsx:43
+#: src/components/deck/led.tsx:66
 msgid "No status"
 msgstr "无状态"
 
@@ -4126,7 +4126,7 @@ msgstr "离线"
 msgid "Offline, try again later"
 msgstr "离线中，稍后再试"
 
-#: src/components/deck/led.tsx:41
+#: src/components/deck/led.tsx:64
 msgid "OK"
 msgstr "正常"
 

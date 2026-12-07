@@ -1,6 +1,29 @@
 import { useLingui } from '@lingui/react/macro'
+import { useLayoutEffect, useRef } from 'react'
 
 import { cn } from '#/lib/utils'
+
+/**
+ * Every breathing dot on one beat: a CSS animation starts when its element
+ * gets the class, so dots mounted at different moments (tool calls started
+ * one after another) breathed out of step (2026-12-07). Pinning each
+ * animation's start to the document timeline's origin puts them all on the
+ * same phase; the animation itself still runs on the compositor.
+ */
+function useSharedBeat(ref: React.RefObject<HTMLElement | null>, on: boolean) {
+  useLayoutEffect(() => {
+    const el = ref.current
+    // jsdom (unit tests) has neither
+    if (!on || !el || !('getAnimations' in el)) return
+    if (typeof CSSAnimation === 'undefined') return
+    for (const animation of el.getAnimations({ subtree: true }))
+      if (
+        animation instanceof CSSAnimation &&
+        animation.animationName === 'led-breathe'
+      )
+        animation.startTime = 0
+  }, [ref, on])
+}
 
 export type LedTone = 'running' | 'waiting' | 'done' | 'error' | 'muted'
 
@@ -43,8 +66,14 @@ export function Led({
       muted: t`No status`,
     }[tone]
   const dot = Math.min(10, Math.max(8, size))
+  const box = useRef<HTMLSpanElement>(null)
+  useSharedBeat(
+    box,
+    tone === 'running' || Boolean(className?.includes('led-running')),
+  )
   return (
     <span
+      ref={box}
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
