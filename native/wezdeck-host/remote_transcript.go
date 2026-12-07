@@ -231,6 +231,37 @@ func askToolBody(input map[string]any) string {
 	return strutil.ClipLines(strings.Join(lines, "\n"), 160)
 }
 
+// claudeToolTarget: what a Claude tool acts on when none of toolSummary's
+// generic keys says it — the row showed the bare name and the target (the
+// skill, the task, the recipient) only after a tap. "" = no special case.
+func claudeToolTarget(name string, input map[string]any) string {
+	switch name {
+	case "Skill":
+		skill := strutil.MapString(input, "skill")
+		if args := strutil.FirstLine(strutil.MapString(input, "args")); skill != "" && args != "" {
+			return skill + " " + args
+		}
+		return skill
+	case "TaskStop", "TaskOutput":
+		return strutil.MapString(input, "task_id", "shell_id")
+	case "SendMessage":
+		to := strutil.MapString(input, "to", "recipient")
+		what := strutil.MapString(input, "summary", "message")
+		if to != "" && what != "" {
+			return "→ " + to + " · " + strutil.FirstLine(what)
+		}
+		if to != "" {
+			return "→ " + to
+		}
+		return what
+	case "ScheduleWakeup":
+		if stop, _ := input["stop"].(bool); stop {
+			return "stop"
+		}
+	}
+	return ""
+}
+
 func toolSummary(name string, input map[string]any) string {
 	if askTools[name] {
 		if q := askFirstQuestion(input); q != "" {
@@ -240,9 +271,13 @@ func toolSummary(name string, input map[string]any) string {
 	if s := agyToolSummary(name, input); s != "" {
 		return s
 	}
+	if s := claudeToolTarget(name, input); s != "" {
+		return strutil.Clip(name+" "+strutil.FirstLine(s), 160)
+	}
 	if v := strutil.MapString(input, "file_path", "target_file", "path", "Path", "AbsolutePath", "TargetFile", "FilePath",
 		"description", "Description", "toolSummary", "command", "cmd", "CommandLine",
-		"pattern", "query", "Query", "url", "Url", "prompt", "Prompt", "Role", "Message", "Action"); v != "" {
+		"pattern", "query", "Query", "url", "Url", "prompt", "Prompt", "Role", "Message", "Action",
+		"title", "message"); v != "" {
 		return strutil.Clip(name+" "+strutil.FirstLine(v), 160)
 	}
 	return name
