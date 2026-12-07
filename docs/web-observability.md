@@ -235,6 +235,15 @@ message." Two rows in the browser ring say who moved it
   is the reader and unpins. Before 2026-12-03 such a scroll left the thread
   pinned and the next arrival's `settle` pulled the reader back down
   (`chat-jump source=settle pinned=true` with `userAgoMs` in seconds).
+- `chat-wheel-up` (`via` = `wheel` \| `key`, `gap`, `dy`) — a wheel notch
+  up (or ↑ / PageUp / Home outside a text field) while pinned unpins at
+  once (`chat-up-intent.ts`), and for 500 ms near the bottom does not
+  re-pin. Before 2026-12-07 unpinning waited for the scroll to get 48 px
+  away, and a streaming reply's follow wrote `scrollTop` every frame under
+  the browser's ~150 ms wheel glide, cancelling it: a desk needed several
+  notches to scroll up mid-reply. Not reproduced headless (CDP wheel
+  events do not glide); a desk that still needs several notches with no
+  such row points elsewhere.
 - `chat-history-reset` — a poll replaced history the page had already
   loaded (merged `start` moved forward): `span` (`full` = the host sent a
   fresh last window, e.g. the transcript got shorter), `before` / `after`

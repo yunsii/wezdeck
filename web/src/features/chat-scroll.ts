@@ -22,6 +22,7 @@ import { useIsWidePhoneFirst } from '#/lib/use-media'
 import { CATCH_UP_EVENT } from './chat-catchup'
 import { lastItemMoves, queuedBubbleDrops } from './chat-grow'
 import { markOwnScroll, watchJumps, watchReaderScroll } from './chat-jump-trace'
+import { watchUpIntent } from './chat-up-intent'
 import {
   NEAR_BOTTOM,
   measureLanding,
@@ -472,6 +473,7 @@ export function useChatScroll(
     const nearBottom = () => gapToEnd() < NEAR_BOTTOM
     const seen = () => touching.current || performance.now() < userUntil.current
     const awayByReader = watchReaderScroll(el, gapToEnd, seen)
+    const up = watchUpIntent(el, gapToEnd, pinnedRef, pin, intent)
     const onScroll = () => {
       if (awayByReader()) {
         if (pinnedRef.current) trace('chat-scroll-intent', { via: 'scroll' })
@@ -483,7 +485,8 @@ export function useChatScroll(
         if (
           !pinnedRef.current &&
           !readingBack &&
-          performance.now() > toggleUntil
+          performance.now() > toggleUntil &&
+          !up.recent()
         )
           pin(true)
       } else if (
@@ -493,9 +496,6 @@ export function useChatScroll(
       ) {
         pin(false)
       }
-    }
-    const onKey = (event: KeyboardEvent) => {
-      if (['ArrowUp', 'PageUp', 'Home'].includes(event.key)) intent()
     }
     let startY = 0
     const onTouchStart = (event: TouchEvent) => {
@@ -552,23 +552,20 @@ export function useChatScroll(
       userAt: () => userAt.current,
     })
     el.addEventListener('click', onToggle, true)
-    el.addEventListener('wheel', intent, { passive: true })
     el.addEventListener('touchstart', onTouchStart, { passive: true })
     el.addEventListener('touchmove', onTouchMove, { passive: true })
     el.addEventListener('touchend', onTouchEnd, { passive: true })
     el.addEventListener('touchcancel', onTouchEnd, { passive: true })
     el.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('keydown', onKey)
     return () => {
       unwatch()
       el.removeEventListener('click', onToggle, true)
-      el.removeEventListener('wheel', intent)
+      up.stop()
       el.removeEventListener('touchstart', onTouchStart)
       el.removeEventListener('touchmove', onTouchMove)
       el.removeEventListener('touchend', onTouchEnd)
       el.removeEventListener('touchcancel', onTouchEnd)
       el.removeEventListener('scroll', onScroll)
-      window.removeEventListener('keydown', onKey)
     }
   }, [pin, end, wide])
 
