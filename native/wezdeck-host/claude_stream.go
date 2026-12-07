@@ -125,14 +125,21 @@ func streamLanded(messages []chatMessage, text string, turnStarted int64) bool {
 	return false
 }
 
-// claudeStreaming: the reply streaming in session `e` now, or nil — only
-// while the turn runs, written during it, and not in the transcript yet.
+// streamFlushGrace: how long a finished reply stays streaming after the turn
+// ended. Claude's Stop hook marks the entry done ~0.8 s before the reply's
+// transcript line is written (2026-12-07); dropping the reply in that gap
+// unmounted its bubble, and the line then inked in again from the start.
+const streamFlushGrace = 10 * time.Second
+
+// claudeStreaming: the reply streaming in session `e` now, or nil — while
+// the turn runs (or, once complete, until its transcript line is written),
+// written during it, and not in the transcript yet.
 func claudeStreaming(transcript string, status string, turnStarted int64, messages []chatMessage, now time.Time) *streamingReply {
-	if status != "running" {
-		return nil
-	}
 	reply, at, ok := readClaudeStream(claudeStreamPath(transcript))
 	if !ok || strings.TrimSpace(reply.Text) == "" {
+		return nil
+	}
+	if status != "running" && (!reply.Final || now.Sub(at) > streamFlushGrace) {
 		return nil
 	}
 	if turnStarted > 0 && at.UnixMilli() < turnStarted {

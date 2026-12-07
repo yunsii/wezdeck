@@ -76,3 +76,22 @@ func TestClaudeStreamingOnlyWhileItsTurnRuns(t *testing.T) {
 		t.Fatalf("no stream file: %+v", got)
 	}
 }
+
+// The Stop hook marks the turn done ~0.8 s before the reply's transcript
+// line is written (2026-12-07): a finished reply keeps streaming through
+// that gap, so its bubble is not dropped and inked in again from the start.
+func TestClaudeStreamingBridgesTheTranscriptFlush(t *testing.T) {
+	final := `{"session_id":"s1","hook_event_name":"MessageDisplay","turn_id":"t","message_id":"m2","index":2,"final":true,"delta":"3. Earth has life."}`
+	transcript := writeStream(t, t.TempDir(), "s1", batch0, batch1, final)
+	earlier := []chatMessage{{Role: "user", Text: "facts"}, {Role: "assistant", Text: "Let me list them."}}
+	if got := claudeStreaming(transcript, "done", 0, earlier, time.Now()); got == nil || !got.Final {
+		t.Fatalf("finished reply dropped before its transcript line: %+v", got)
+	}
+	landed := append(earlier, chatMessage{Role: "assistant", Text: "1. Mercury is closest.\n2. Venus spins backwards.\n3. Earth has life."})
+	if got := claudeStreaming(transcript, "done", 0, landed, time.Now()); got != nil {
+		t.Fatalf("landed reply still streaming: %+v", got)
+	}
+	if got := claudeStreaming(transcript, "done", 0, earlier, time.Now().Add(time.Minute)); got != nil {
+		t.Fatalf("a line that never landed streams forever: %+v", got)
+	}
+}
