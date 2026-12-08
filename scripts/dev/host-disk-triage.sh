@@ -44,16 +44,18 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ -z "$WIN_USER" ]]; then
-  if [[ -n "${USERPROFILE:-}" ]]; then
-    WIN_USER="$(basename "$(wslpath -u "$USERPROFILE" 2>/dev/null || printf '%s' "$USERPROFILE")")"
+  # shellcheck disable=SC1091
+  source "$ROOT/scripts/runtime/windows-runtime-paths-lib.sh"
+  if windows_runtime_detect_paths 2>/dev/null && [[ -n "${WINDOWS_USERPROFILE_WSL:-}" ]]; then
+    WIN_USER="${WINDOWS_USERPROFILE_WSL%/}"
+    WIN_USER="${WIN_USER##*/}"
   fi
-  [[ -n "$WIN_USER" ]] || WIN_USER="$(basename /mnt/c/Users/*/ 2>/dev/null | head -1)"
   [[ -n "$WIN_USER" ]] || WIN_USER="$USER"
 fi
 
 die() { printf 'host-disk-triage: %s\n' "$*" >&2; exit 1; }
 [[ -d /mnt/c/Windows ]] || die "/mnt/c/Windows missing — system volume not mounted"
-command -v powershell.exe >/dev/null 2>&1 || die "powershell.exe not on PATH"
+windows_powershell_exe >/dev/null 2>&1 || die "Windows PowerShell not found (PATH or System32)"
 
 echo "=== glance ==="
 df -h /mnt/c /mnt/d 2>/dev/null | sed 's/^/  /' || df -h /mnt/c | sed 's/^/  /'

@@ -536,7 +536,7 @@ paths below are the standing suspects, not a live snapshot.
 
 | Tier | Path (under `C:\Users\<you>\` unless noted) | Typical | Notes |
 |---|---|---|---|
-| **A** | `AppData\Local\Temp\wsl-crashes\*.dmp` | tens of G | Playwright/WebKit / guest crash dumps. 9 files = 64G here. Safe to delete the `.dmp`s; keep the folder. Also check `kernel-panic-*.txt` before wiping if you are triaging a distro vanish ([cross-host](./development-environment-troubleshooting.md#fatal-machine-check-mce--reference-2026-09-23)). |
+| **A** | `AppData\Local\Temp\wsl-crashes\*.dmp` | tens of G | Guest core dumps (WSL pipes `core_pattern` to `/wsl-capture-crash`, so `ulimit -c 0` does not stop them). 2026-11-10: 9 files = 64G (Playwright/WebKit). 2026-12-08: 10 files = 39G — `node` heap-abort from `tsc`/builds in other repos (up to 16.7G each) plus `codex`. Safe to delete the `.dmp`s; keep the folder. Cap with `maxCrashDumpCount=2` under `[wsl2]` in `%USERPROFILE%\.wslconfig` (default 10; applies after the next WSL restart). To see what crashed, read `NT_PRPSINFO` (`pr_fname` / `pr_psargs`) from the ELF note instead of running `strings` over the whole file. Also check `kernel-panic-*.txt` before wiping if you are triaging a distro vanish ([cross-host](./development-environment-troubleshooting.md#fatal-machine-check-mce--reference-2026-09-23)). |
 | **A** | `AppData\Local\Temp\<GUID>\swap.vhdx` | ~4G | Orphan temp VHD left after a failed/old WSL session. Delete the whole GUID folder when it is only that file. |
 | **A** | `AppData\Local\Google\Chrome\User Data\Default\Service Worker\CacheStorage` | ~5G | Rebuilt on next visit. |
 | **A** | `Downloads\` confirmed junk (deploy tars, duplicate APKs) | varies | Confirm before delete. |
