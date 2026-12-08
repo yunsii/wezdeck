@@ -1,6 +1,6 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/chat-scroll.ts web/src/features/chat-tools.tsx web/src/features/chat-thread.tsx
-// covers: web/src/features/chat-jump-trace.ts
+// covers: web/src/features/chat-jump-trace.ts web/src/features/chat-panel-hold.ts
 import { chromium } from '@playwright/test'
 import type { Browser, BrowserContext, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'

@@ -403,7 +403,7 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   room the panel gives up, so the thread is never pulled down to a shorter
   end, and "the bottom" means the real end, not that borrowed room, which
   goes once off screen; a run scrolled past closes onto its row at the top).
-  Each toggle traces `panel-toggle` (row drift, scrollTop, `lost`: the row unmounted, the hold stops — its box read 0 and dragged the thread up) — headless touch
+  Each toggle traces `panel-toggle` (row drift, scrollTop, `lost`: the row unmounted, the hold stops — its box read 0 and dragged the thread up; `frames` / `moved` / `worst`: hold frames, frames the row was painted off its place before the hold put it back and the worst offset — drift is only where it ended, and a running session's 抖动 on toggle (2026-12-08) ended at drift 0; `growHeld`: the live grow box held a height at the tap / after) — headless touch
   emulation moved the row 24 px on close where mouse and scripted clicks
   moved it 0, so the phone's numbers decide); only thread toggles count (交互调试 › 子 agent 面板); growth is watched on the scroller's children; a close keeps at most half a screen of lent room and stays pinned (no 回到最新), more glides away with the row on screen, and growth fills that room first (`fitSpacer`, 交互调试 › 展开收起工具调用, `chat-toggle.cdp`))
   (tables and code scroll in their own box); messages run full width and
