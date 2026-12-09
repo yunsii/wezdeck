@@ -34,6 +34,8 @@ source "$HYGIENE_HOME/lib/secrets-heuristics.sh"
 source "$HYGIENE_HOME/lib/readme-parity.sh"
 # shellcheck source=lib/open-questions.sh
 source "$HYGIENE_HOME/lib/open-questions.sh"
+# shellcheck source=lib/profile-refs.sh
+source "$HYGIENE_HOME/lib/profile-refs.sh"
 
 SOFT_ANCHORS=0
 STRICT=0
@@ -221,6 +223,9 @@ cmd_pre_commit() {
   hygiene_check_secrets "$root" "${targets[@]}"
   fails=$((fails + HYGIENE_SECRET_FAILS))
 
+  hygiene_check_profile_refs "$root" "${targets[@]}"
+  fails=$((fails + HYGIENE_PROFILE_REF_FAILS))
+
   hygiene_check_sizes "$root" pre-commit "${targets[@]}"
   fails=$((fails + HYGIENE_SIZE_FAILS))
 
@@ -335,6 +340,12 @@ cmd_audit() {
   grep -E '^FAIL ' "$tmp/readme.raw" >"$tmp/readme.fail" || true
   grep -E '^ADVISORY ' "$tmp/readme.raw" >"$tmp/readme.adv" || true
 
+  # --- versioned agent-profile references ---
+  local all_files=()
+  mapfile -t all_files < <(git -C "$root" ls-files)
+  hygiene_check_profile_refs "$root" "${all_files[@]}" >"$tmp/profref.fail"
+  local profref_fails=$HYGIENE_PROFILE_REF_FAILS
+
   # --- open questions (docs/diagnostics.md) ---
   hygiene_check_open_questions "$root" audit >"$tmp/openq.raw" 2>&1 || true
   local openq_fails=$HYGIENE_OPENQ_FAILS
@@ -358,6 +369,7 @@ cmd_audit() {
   printf 'ADVISORY soft budgets:      %s\n' "$soft_n"
   printf 'FAIL README en/zh parity:   %s\n' "$readme_fail_n"
   printf 'ADVISORY README parity:     %s\n' "$readme_adv_n"
+  printf 'FAIL profile version refs:  %s\n' "$profref_fails"
   printf 'FAIL open questions:        %s\n' "$(wc -l <"$tmp/openq.fail" | tr -d '[:space:]')"
   printf 'ADVISORY open q. overdue:   %s\n' "$(wc -l <"$tmp/openq.adv" | tr -d '[:space:]')"
   if (( BACKTICKS )); then
@@ -367,6 +379,11 @@ cmd_audit() {
   fi
   echo
 
+  if [[ -s "$tmp/profref.fail" ]]; then
+    echo "--- FAIL profile version refs ---"
+    hygiene_print_sample 30 "profile refs" "$tmp/profref.fail"
+    echo
+  fi
   if [[ -s "$tmp/links.fail" ]]; then
     echo "--- FAIL links ---"
     hygiene_print_sample 30 "FAIL links" "$tmp/links.fail"
@@ -449,7 +466,7 @@ PY
   echo
 
   local fails=$link_fails
-  fails=$((fails + readme_fails + openq_fails))
+  fails=$((fails + readme_fails + openq_fails + profref_fails))
 
   # Go: format / vet / staticcheck / govulncheck (new advisories land without
   # any code change, so the audit is where they surface)

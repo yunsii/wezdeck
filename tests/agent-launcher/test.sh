@@ -66,7 +66,7 @@ grep -Eq '^approval_policy = "on-request"$' "$TEST_ROOT/codex-home/auto.config.t
 printf 'PASS agent-launcher re-applies Auto overlay and preserves host Codex keys\n'
 
 # Leftover symlink into the checkout must be converted on launch.
-ln -sfn "$REPO_ROOT/agent-profiles/v1/host-setup/auto.config.toml" \
+ln -sfn "$REPO_ROOT/agent-profiles/host-setup/auto.config.toml" \
   "$TEST_ROOT/codex-home/auto.config.toml"
 env -i \
   HOME="$TEST_ROOT/home" \

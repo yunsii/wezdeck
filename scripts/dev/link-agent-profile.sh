@@ -20,8 +20,9 @@
 #
 # Options:
 #   --source <dir>   Source profile dir
-#                    (default: <repo>/agent-profiles/v2/en; roll back with
-#                    --source <repo>/agent-profiles/v1/en)
+#                    (default: <repo>/agent-profiles/current/en — `current`
+#                    is the tracked symlink naming the active version; see
+#                    agent-profiles/README.md)
 #   --dry-run        Print actions without touching the filesystem.
 #   --force          Replace existing non-link files or links that
 #                    point somewhere else. Without --force these show
@@ -37,7 +38,7 @@ repo_root="$(cd "$repo_root" 2>/dev/null && pwd -P)" || {
     "${WEZDECK_REPO:-$repo_root}" >&2
   exit 1
 }
-source_dir="$repo_root/agent-profiles/v2/en"
+source_dir="$repo_root/agent-profiles/current/en"
 dry_run=0
 force=0
 
@@ -69,10 +70,11 @@ link_one() {
 
   if [[ -L "$dst" ]]; then
     cur=$(readlink -f "$dst" 2>/dev/null || true)
-    if [[ "$cur" == "$src_real" ]]; then
+    if [[ "$(readlink "$dst")" == "$src" ]]; then
       status=ok
-    elif [[ "$cur" == "$profiles_real"/*/en/* ]]; then
-      # Points at another version of this repo's profile: ours to switch.
+    elif [[ "$cur" == "$src_real" || "$cur" == "$profiles_real"/*/en/* ]]; then
+      # Same file through another path (…/v2/… vs …/current/…) or another
+      # version of this repo's profile: ours to switch.
       status=replace
     elif ((force)); then
       status=replace

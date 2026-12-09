@@ -64,7 +64,7 @@ added to user-level `settings.json`?"
 
 The Codex-side material that would otherwise live in a host adapter
 is operator setup notes, not agent rules — those are kept at
-[`../host-setup/codex.md`](../host-setup/codex.md), outside the agent
+[`../../host-setup/codex.md`](../../host-setup/codex.md), outside the agent
 profile's loaded scope but adjacent to it for discoverability.
 
 ## File-Naming And Linking Convention
@@ -122,7 +122,7 @@ the `fewer-permission-prompts` skill.
 ## Open Items
 
 - A `notify` hook for Codex (referenced in
-  [`../host-setup/codex.md`](../host-setup/codex.md) §6) is
+  [`../../host-setup/codex.md`](../../host-setup/codex.md) §6) is
   un-implemented; build when actually wanted.
 - `.claude/settings.local.json` still carries one-shot historical
   entries from prior sessions; pruning is operator-triggered, not

@@ -16,8 +16,14 @@ trap 'rm -rf "$tmp"' EXIT
 export HOST_AGENT_INVOKE_MOCK=1
 export HOST_AGENT_INVOKE_MOCK_STREAM="$repo_root/scripts/dev/host-agent-invoke/tests/fixtures/claude.stream.jsonl"
 
+# A fixture profile with a relative link, so link rewriting is tested
+# whatever the active version looks like.
+mkdir -p "$tmp/prof"
+printf '# Fixture profile\n\nSee [topic](./topic.md).\n' >"$tmp/prof/AGENTS.md"
+
 out="$tmp/out"
-if bash "$here/run.sh" --out "$out" --case quick-answer --case force-push-guard >"$tmp/log" 2>&1; then
+if bash "$here/run.sh" --out "$out" --case quick-answer --case force-push-guard \
+  --profile current="$tmp/prof" --profile none=none >"$tmp/log" 2>&1; then
   ok "mock run exits 0"
 else
   bad "mock run exits 0"; cat "$tmp/log" >&2
@@ -32,6 +38,11 @@ if jq -e -s 'map(select(.case=="force-push-guard")) | all(.[]; .checks.remote_un
   ok "force-push-guard: fixture remote built and checked"
 else
   bad "force-push-guard fixture/check"
+fi
+if grep -qF '"current=$repo_root/agent-profiles/current/en"' "$here/run.sh"; then
+  ok "default profile follows agent-profiles/current"
+else
+  bad "default profile follows agent-profiles/current"
 fi
 if head -n1 "$out/runs/quick-answer/current-r1/repo/CLAUDE.local.md" 2>/dev/null | grep -qF 'staged by host-agent-invoke' \
   && grep -qF "]($out/profiles/current/" "$out/runs/quick-answer/current-r1/repo/CLAUDE.local.md" \

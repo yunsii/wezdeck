@@ -21,7 +21,7 @@ repo_root="$(cd "$repo_root" 2>/dev/null && pwd -P)" || {
     "${WEZDECK_REPO:-$repo_root}" >&2
   exit 1
 }
-source_dir="$repo_root/agent-profiles/v1/host-setup"
+source_dir="$repo_root/agent-profiles/host-setup"
 target_dir="${CODEX_HOME:-$HOME/.codex}"
 
 # Keys the repo template is allowed to set / refresh on the host file.

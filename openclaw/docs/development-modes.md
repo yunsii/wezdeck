@@ -201,13 +201,13 @@ only.
 | Who | Instructions |
 | --- | --- |
 | Main (B) | `../workspace/AGENTS.md` + workspace / `~/.agents` skills |
-| Human / handoff CLI / future ACP Claude (A, C, E) | `../../agent-profiles/v1` via `~/.claude` + project `AGENTS.md` at cwd |
-| Codex host / future ACP `codex` | `~/.codex` + `../../agent-profiles/v1/host-setup/codex.md` |
+| Human / handoff CLI / future ACP Claude (A, C, E) | `../../agent-profiles/current` via `~/.claude` + project `AGENTS.md` at cwd |
+| Codex host / future ACP `codex` | `~/.codex` + `../../agent-profiles/host-setup/codex.md` |
 | CLI backend (D) | **N/A — disabled** |
 
 **Auth:** CLI/ACP reuse machine logins (Claude CLI child clears many `ANTHROPIC_*`
 env vars so subscription login wins). Main **Grok** is a native OpenClaw provider
-(proxy), not a local CLI login — [Grok proxy](../README.md#model-grok-via-existing-cli-proxy-optional-pattern).
+(proxy), not a local CLI login — [Grok proxy](../README.md#model-grok-via-existing-cli-proxy-optional).
 
 #### How ACP talks to the agent (when E is enabled)
 

@@ -4,7 +4,7 @@ Unwrap soft-wrapped Markdown **for render platforms** (issue / PR body, comments
 
 ## Why
 
-Repo `.md` may use hard wraps (line-oriented diffs). GitHub / CNB / many chat UIs treat a single newline inside a paragraph as `<br>`, so the same prose publishes as a narrow column of breaks. Profile rule: `agent-profiles/v1/en/documentation.md` → **Markdown surfaces**.
+Repo `.md` may use hard wraps (line-oriented diffs). GitHub / CNB / many chat UIs treat a single newline inside a paragraph as `<br>`, so the same prose publishes as a narrow column of breaks. Profile rule: `agent-profiles/current/en/AGENTS.md` → **Writing**.
 
 ## Usage
 

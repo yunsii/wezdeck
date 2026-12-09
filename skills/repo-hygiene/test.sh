@@ -433,6 +433,23 @@ assert_grep "review was due 2026-12-15" "$tmp/out" "overdue advisory"
 assert_exit 0 "live open questions pass" python3 "$here/lib/open-questions.py" "$root"
 git -C "$fx" rm -q --cached docs/diagnostics.md && rm -f "$fx/docs/diagnostics.md"
 
+# --- versioned agent-profile references ---
+printf 'See `agent-profiles/v1/en/vcs.md`.\n' >"$fx/docs/pref.md"
+git -C "$fx" add docs/pref.md
+assert_exit 1 "versioned profile path blocks" env HYGIENE_REPO_ROOT="$fx" "$runner" pre-commit
+assert_grep "cites a versioned agent profile" "$tmp/out" "profile ref message"
+printf 'Rule [vcs-34] applies.\n' >"$fx/docs/pref.md"; git -C "$fx" add docs/pref.md
+assert_exit 1 "v1 rule id blocks" env HYGIENE_REPO_ROOT="$fx" "$runner" pre-commit
+printf 'See `agent-profiles/current/en/AGENTS.md` and [docs-1].\n' >"$fx/docs/pref.md"; git -C "$fx" add docs/pref.md
+assert_exit 0 "current profile path passes" env HYGIENE_REPO_ROOT="$fx" "$runner" pre-commit
+mkdir -p "$fx/agent-profiles/v1"; printf 'Rule [vcs-34].\n' >"$fx/agent-profiles/v1/x.md"
+git -C "$fx" add agent-profiles/v1/x.md
+assert_exit 0 "agent-profiles itself is exempt" env HYGIENE_REPO_ROOT="$fx" "$runner" pre-commit
+git -C "$fx" rm -q --cached docs/pref.md agent-profiles/v1/x.md && rm -rf "$fx/docs/pref.md" "$fx/agent-profiles"
+# the real repo is clean
+( source "$here/lib/profile-refs.sh"; mapfile -t f < <(git -C "$root" ls-files); hygiene_check_profile_refs "$root" "${f[@]}" >"$tmp/out"; exit "$HYGIENE_PROFILE_REF_FAILS" ) \
+  && echo "ok live repo has no versioned profile refs" || { echo "FAIL live repo profile refs" >&2; cat "$tmp/out" >&2; fail=$((fail + 1)); }
+
 if (( fail > 0 )); then
   echo "$fail test(s) failed" >&2
   exit 1

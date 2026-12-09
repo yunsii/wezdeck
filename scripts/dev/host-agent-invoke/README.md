@@ -65,7 +65,7 @@ Claude: passes settings `claudeMdExcludes: [~/.claude/CLAUDE.md]` (merged with
 absolute, listed in `.git/info/exclude`; refuses to overwrite a file it did
 not stage). `none` removes the staged file. The cwd must be under `$HOME`.
 Consumer: `scripts/dev/profile-eval/` — see
-[`agent-profiles/v1/README.md#evaluating-changes`](../../../agent-profiles/v1/README.md#evaluating-changes).
+[`agent-profiles/README.md#evaluating-changes`](../../../agent-profiles/README.md#evaluating-changes).
 
 Offline: `HOST_AGENT_INVOKE_MOCK=1` + optional `HOST_AGENT_INVOKE_TRACE=…` (JSONL;
 grok rows carry the full `argv`). With `--run-dir`,

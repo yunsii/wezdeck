@@ -5,9 +5,9 @@ model is sandbox + approval policy, not a Claude-style allowlist — these
 are knobs you tune once, not patterns an agent proposes per call.
 
 This file is a checklist, not a normative profile. The agent-facing rules
-in [../en/permissions.md](../en/permissions.md) are host-agnostic and
+in [../en/permissions.md](../v1/en/permissions.md) are host-agnostic and
 apply equally to a Codex session, but Codex itself does not consume the
-rules in [../en/permissions-claude.md](../en/permissions-claude.md).
+rules in [../en/permissions-claude.md](../v1/en/permissions-claude.md).
 
 ## Tuning Knobs (Ranked By ROI)
 
@@ -31,7 +31,7 @@ provider, hooks, MCP, project trust, and other base settings are inherited.
 This is the native `codex --profile <name>` behavior in CLI 0.156.1.
 
 Host profile files are **regular files**, not symlinks into the checkout.
-Tracked templates under `agent-profiles/v1/host-setup/` are applied with
+Tracked templates under `agent-profiles/host-setup/` are applied with
 `scripts/dev/apply-codex-permission-profiles.sh`, which upserts only the
 managed permission keys (`approval_policy`, `approvals_reviewer`,
 `sandbox_mode`) and leaves Codex-written host keys (model, notice, tui, …)
@@ -135,11 +135,11 @@ network_access = true
 
 Adjust per machine — these paths are user-specific. Source of truth for
 the runtime path layout is
-[`scripts/runtime/windows-runtime-paths-lib.sh`](../../../scripts/runtime/windows-runtime-paths-lib.sh).
+[`scripts/runtime/windows-runtime-paths-lib.sh`](../../scripts/runtime/windows-runtime-paths-lib.sh).
 
 ### 5. `[shell_environment_policy]` to limit token surface
 
-Aligns with [../en/secrets.md](../en/secrets.md): keep secret-shaped
+Aligns with [../en/secrets.md](../v1/en/secrets.md): keep secret-shaped
 env vars out of agent context.
 
 ```toml
@@ -164,7 +164,7 @@ WezDeck CDP Chrome (`http://127.0.0.1:9222`) through the shared uxc skill
 idle-reaped). Do **not** put `npx chrome-devtools-mcp@latest` (or a bare
 global binary) under `[mcp_servers.chrome-devtools]` — that reintroduces
 per-session resident Node + the npm launcher tax documented in
-[`docs/guest-oom.md`](../../../docs/guest-oom.md).
+[`docs/guest-oom.md`](../../docs/guest-oom.md).
 
 Wire discovery once (same pool Claude already uses):
 

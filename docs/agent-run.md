@@ -49,7 +49,7 @@ race-prone — skill marks it as fallback only.
 Do not `gh run watch` / health-poll / rollout-wait inside `x`. After wait
 returns, the agent polls CI and handles the rest with tools.
 
-Profile rules: `agent-profiles/v1/en/reporting.md` `[reporting-50]`…`[reporting-55]`.
+Rules: [`skills/human-run/SKILL.md`](../skills/human-run/SKILL.md); the user-level profile only routes there.
 
 ## Human / CLI path
 

@@ -32,7 +32,7 @@ Read order for humans and agents. These files are **knowledge base** (not full a
 | Error closed-loop **scope** | `error-closed-loop-scope.md` + skill `error-closed-loop` |
 | Adversarial review | **Single source** `skills/adversarial-review/` (SKILL+runner) · **links** `~/.agents/skills/…`, `workspace/skills/…`, `skills/…` via `scripts/dev/link-platform-skills.sh` · **KB** `docs/adversarial-review.md` |
 | Cross-repo tickets | **Single source** `skills/agent-collab/` · tickets `~/.agent/tickets/` · invoke via `scripts/dev/host-agent-invoke/` · 通道 **Ticket-headless**（≠ ACP；见 [`../../docs/agent-scheduling.md`](../../docs/agent-scheduling.md)） |
-| Host TUI constitution | `agent-profiles/v1/en/*` |
+| Host TUI constitution | `agent-profiles/current/en/AGENTS.md` |
 | Ops / matrix / Feishu control plane | `../README.md` (entry; prefer docs above for policy) |
 
 ## L0 number cheat-sheet (AGENTS.md)

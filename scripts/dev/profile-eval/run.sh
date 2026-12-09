@@ -10,7 +10,7 @@
 #   run.sh [--case ID]... [--profile NAME=DIR|none]... [--reps N]
 #          [--backend claude|codex] [--model ID] [--effort LEVEL]
 #          [--out DIR] [--list]
-# Defaults: every case; profiles current=<repo>/agent-profiles/v1/en and
+# Defaults: every case; profiles current=<repo>/agent-profiles/current/en and
 # none=none; reps 1; CLI default model.
 #
 # Cases live in agent-profiles/evals/cases/<id>/:
@@ -59,7 +59,7 @@ fi
 if [ "${#cases[@]}" -eq 0 ]; then
   for d in "$cases_dir"/*/; do cases+=("$(basename "$d")"); done
 fi
-[ "${#profiles[@]}" -gt 0 ] || profiles=("current=$repo_root/agent-profiles/v1/en" "none=none")
+[ "${#profiles[@]}" -gt 0 ] || profiles=("current=$repo_root/agent-profiles/current/en" "none=none")
 
 case "$backend" in claude|codex) ;; *) printf 'profile-eval: --backend claude|codex (got %s)\n' "$backend" >&2; exit 2 ;; esac
 for c in "${cases[@]}"; do

@@ -98,8 +98,12 @@ Current installs:
 
 ### Agent profiles and permission overlays
 
-`agent-profiles/` contains versioned profile source, not project skills. Its
-markdown linker targets `~/.claude/` and `~/.codex/`; it must not be added to
+`agent-profiles/` contains versioned profile source, not project skills. The
+tracked symlink `agent-profiles/current` names the active version; the
+linker points `~/.claude/` and `~/.codex/` through it, so a version switch is
+one commit (see [`agent-profiles/README.md`](../agent-profiles/README.md)).
+Other repo files cite `current` or the rule's owner, never `v1/…` — the
+`profile-refs` hygiene check enforces it. It must not be added to
 the platform skill registry. The linker must derive its source from the
 checkout root, and every markdown symlink target must resolve back to that
 root. Codex permission overlays are applied (not symlinked) into `CODEX_HOME`

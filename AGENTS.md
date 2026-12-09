@@ -43,11 +43,12 @@ One line per topic: the trigger words, then the doc. Details live in the doc.
 - Renames, compatibility layers, keeping an old interface →
   [`docs/compatibility-policy.md`](docs/compatibility-policy.md).
 - Capability sources, user-level links, agent profiles, `WEZDECK_REPO`, upstream
-  skills → [`docs/skill-sources.md`](docs/skill-sources.md); active user-level profile
-  (v2), its switch history and open follow-ups →
+  skills → [`docs/skill-sources.md`](docs/skill-sources.md); user-level profile
+  layout, `current`, switching versions → [`agent-profiles/README.md`](agent-profiles/README.md);
+  switch history and open follow-ups →
   [`agent-profiles/CHANGELOG.md`](agent-profiles/CHANGELOG.md); evaluating a
   profile change (`profile-eval`, cases, `--user-profile`) →
-  [`agent-profiles/v1/README.md#evaluating-changes`](agent-profiles/v1/README.md#evaluating-changes).
+  [`agent-profiles/README.md#evaluating-changes`](agent-profiles/README.md#evaluating-changes).
 - 「重置开发分支」 / recycle a checkout or workstation onto `origin/HEAD` / next round →
   [`worktree-task recycle`](scripts/runtime/worktree/worktree-task) (not hand-rolled
   `git reset`; `--fresh-agent` for a blank round) —
@@ -131,8 +132,8 @@ One line per topic: the trigger words, then the doc. Details live in the doc.
   hand-rolled `claude & wait`, no `__invoke` from feature code.
 - Web UX patrol of any web app (`wezdeck ux-patrol`, frames / layout / persona
   agents, read-only guard, model panel) → [`docs/ux-patrol.md`](docs/ux-patrol.md).
-- Design proposal / RFC / ADR / 方案评审 → `Design proposal review` in
-  [`agent-profiles/v1/en/validation.md`](agent-profiles/v1/en/validation.md).
+- Design proposal / RFC / ADR / 方案评审 → the review checklist in the
+  user-level profile, [`agent-profiles/current/en/AGENTS.md`](agent-profiles/current/en/AGENTS.md) (`Writing`).
 - Host↔Claw session interop (`session-bridge`) →
   [`openclaw/docs/session-bridge.md`](openclaw/docs/session-bridge.md); OpenClaw
   control plane → [`openclaw/README.md`](openclaw/README.md),

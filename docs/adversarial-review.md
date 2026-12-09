@@ -19,7 +19,7 @@ not trigger it. Do not make the user the primary operator of this script.
 | **Claude skills** | `~/.claude/skills/adversarial-review` → agents (or source) |
 | **OpenClaw workspace** | `openclaw/workspace/skills/adversarial-review` → source |
 | **Repo-root discovery** | `skills/adversarial-review` → source |
-| **Host TUI doctrine** | `agent-profiles/v1/en/validation.md` → Adversarial review |
+| **Host TUI doctrine** | `skills/adversarial-review/SKILL.md` (the user-level profile only says: run it when the user asks) |
 | **Install / refresh links** | `scripts/dev/link-platform-skills.sh` |
 
 **TOOL vs TARGET:** `run.sh` lives in TOOL_HOME; the repo under review is TARGET

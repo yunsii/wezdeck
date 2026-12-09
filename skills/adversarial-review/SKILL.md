@@ -225,6 +225,6 @@ Install / refresh user-level discovery (idempotent):
 
 - Runner (this dir): `run.sh`, `lib/`, `prompts/`
 - Docs: `docs/adversarial-review.md` (wezdeck)
-- Host doctrine: `agent-profiles/v1/en/validation.md`
+- Host doctrine: this skill; the user-level profile (`agent-profiles/current/en/AGENTS.md`) only says to run it when the user asks
 - Link installer: `scripts/dev/link-platform-skills.sh`
 - OpenClaw L0-21: short always-on rule in `workspace/AGENTS.md`; **disclosure template SoT = this file**

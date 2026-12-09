@@ -3,7 +3,7 @@
 目的：统一 **Claw / host / TUI / ACP / 宪法 / 知识库**，以及 **Model / Harness / Agent / Backend** 等说法，减少「同一词多义」。  
 本文是 **维护用知识库**（可改、可扩），不是 always-on 系统提示全文。
 
-相关：[`README.md`](./README.md)（文档地图）· [`agent-architecture.md`](./agent-architecture.md) · [`agent-interaction.md`](./agent-interaction.md) · `workspace/AGENTS.md` · `agent-profiles/v1/`
+相关：[`README.md`](./README.md)（文档地图）· [`agent-architecture.md`](./agent-architecture.md) · [`agent-interaction.md`](./agent-interaction.md) · `workspace/AGENTS.md` · `agent-profiles/current/`
 
 **读序（5 分钟）：** terminology → architecture → interaction → AGENTS L0 → skills 按需。详见 [`README.md`](./README.md)。  
 **数字员工三角：** Dex(`main`) / Bob(`pm`) / Scout(`radar`) — 见 [`digital-employees.md`](./digital-employees.md)。
@@ -238,7 +238,7 @@ TUI/Headless = **Host 产品怎么跑**；ACP = **Claw 怎么接到 Host 产品*
 | 载体 | 谁加载 | 内容重心 |
 | --- | --- | --- |
 | **`openclaw/workspace/AGENTS.md`** | OpenClaw Main（飞书） | L0 核心 + Claw L1 + 写任务清单 |
-| **`agent-profiles/v1/en/AGENTS.md` + topics** | Host Claude/Codex（TUI 等） | L0 精神 + Host L1（permissions/vcs/validation…） |
+| **`agent-profiles/current/en/AGENTS.md`** | Host Claude/Codex（TUI 等） | L0 精神 + Host L1（permissions/vcs/validation…） |
 | **Skills under workspace / repo `skills/`** | 按需 load | 怎么做（操作） |
 | **`openclaw/docs/*`** | 查阅 | 为什么、边界、术语、架构 |
 

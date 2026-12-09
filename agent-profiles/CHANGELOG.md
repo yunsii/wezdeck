@@ -5,7 +5,27 @@ entry says what changed, the evidence, how to roll back, and what is still
 open — so a later session can pick it up without this conversation.
 
 How to evaluate a change:
-[`v1/README.md#evaluating-changes`](v1/README.md#evaluating-changes).
+[`README.md#evaluating-changes`](README.md#evaluating-changes).
+
+## 2026-12-09 — `current` symlink; repo stops citing a version
+
+**Change.** `agent-profiles/current` (tracked symlink, now → `v2`) is the
+only place that names the active version. Host links go through it
+(`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` →
+`agent-profiles/current/en/AGENTS.md`), and `profile-eval` uses it as the
+default `current` condition — it had still been testing v1. Repo docs and
+skills that cited `v1/en/*.md` or v1 rule ids (`[vcs-34]`) now cite the
+rule's owner (project `AGENTS.md`, the skill, the doc) or `current`; the
+repo-hygiene check `profile-refs` blocks new ones. `host-setup/` moved out
+of `v1/` (version-independent Codex templates). Layout and the switch
+procedure: [`README.md`](README.md).
+
+**Next switch (v3).** Point `current` at `v3`, add an entry here, commit;
+hosts follow on pull. Re-run `link-agent-profile.sh` only if the file set
+changed.
+
+**Rollback.** `git revert` this commit, then re-run
+`scripts/dev/link-agent-profile.sh`.
 
 ## 2026-12-09 — v2 measured on Codex
 

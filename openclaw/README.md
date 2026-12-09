@@ -255,5 +255,5 @@ Logs: `openclaw logs --follow` or `journalctl --user -u openclaw-gateway.service
 | [`docs/README.md`](./docs/README.md) | Knowledge map |
 | [`docs/development-modes.md`](./docs/development-modes.md) | Who writes code (H/C rails) |
 | Skills | `dev-task`, `task-ledger`, `exec-risk`, `chrome-devtools`, … |
-| Host profiles | [`agent-profiles/v1`](../agent-profiles/v1/README.md) |
+| Host profiles | [`agent-profiles`](../agent-profiles/README.md) |
 | Upstream | [OpenClaw](https://docs.openclaw.ai) · [Feishu](https://docs.openclaw.ai/channels/feishu) · [ACP](https://docs.openclaw.ai/tools/acp-agents) |
