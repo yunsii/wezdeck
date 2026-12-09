@@ -1586,7 +1586,7 @@ msgstr "控制台"
 msgid "Console ({origin})"
 msgstr "控制台（{origin}）"
 
-#: src/features/console-shell.tsx:305
+#: src/features/console-shell.tsx:307
 msgid "Console navigation"
 msgstr "控制台导航"
 
@@ -2150,7 +2150,7 @@ msgstr "设备授权"
 #: src/features/console-diagnostics.tsx:202
 #: src/features/console-diagnostics.tsx:226
 #: src/features/console-me.tsx:360
-#: src/features/console-shell.tsx:110
+#: src/features/console-shell.tsx:111
 msgid "Diagnostics"
 msgstr "诊断"
 
@@ -2806,7 +2806,7 @@ msgstr "命中 {hit}%"
 #: src/features/console-host.tsx:115
 #: src/features/console-host.tsx:117
 #: src/features/console-host.tsx:138
-#: src/features/console-shell.tsx:100
+#: src/features/console-shell.tsx:101
 msgid "Host"
 msgstr "主机"
 
@@ -4905,7 +4905,7 @@ msgstr "刷新"
 msgid "Remaining"
 msgstr "剩余"
 
-#: src/features/console-shell.tsx:296
+#: src/features/console-shell.tsx:298
 msgid "Remote"
 msgstr "远程"
 
@@ -5618,7 +5618,7 @@ msgstr "搜索工作树"
 msgid "Searching members…"
 msgstr "正在查询成员…"
 
-#: src/features/console-shell.tsx:399
+#: src/features/console-shell.tsx:401
 msgid "Sections"
 msgstr "栏目"
 
@@ -5829,7 +5829,7 @@ msgstr "会话视图"
 msgid "Sessions"
 msgstr "会话数"
 
-#: src/features/console-shell.tsx:90
+#: src/features/console-shell.tsx:91
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:315
 #: src/features/session-list.tsx:176
@@ -5848,7 +5848,7 @@ msgstr "会话通过远程链接读取，这台设备还没配对。在主机上
 #: src/features/console-me.tsx:466
 #: src/features/console-me.tsx:468
 #: src/features/console-me.tsx:491
-#: src/features/console-shell.tsx:117
+#: src/features/console-shell.tsx:118
 msgid "Settings"
 msgstr "我的"
 
@@ -5959,7 +5959,7 @@ msgstr "能力 · {count}"
 msgid "Skills this agent was given"
 msgstr "这个 agent 加载的能力"
 
-#: src/features/console-shell.tsx:357
+#: src/features/console-shell.tsx:359
 msgid "Skip to content"
 msgstr "跳到内容"
 
@@ -6581,7 +6581,7 @@ msgid "This browser does not support Web Push notifications."
 msgstr "当前浏览器不支持 Web Push 通知。"
 
 #: src/features/console-me.tsx:274
-#: src/features/console-shell.tsx:294
+#: src/features/console-shell.tsx:296
 #: src/features/me-input-metrics.tsx:121
 msgid "This computer"
 msgstr "本机"
@@ -6724,7 +6724,7 @@ msgstr "已创建工单 {ticketId}（AI 正在后台整理）"
 #: src/features/collab-top-bar.tsx:54
 #: src/features/collab-top-bar.tsx:54
 #: src/features/console-activity.tsx:239
-#: src/features/console-shell.tsx:105
+#: src/features/console-shell.tsx:106
 msgid "Ticket activity"
 msgstr "工单动态"
 
@@ -6774,7 +6774,7 @@ msgstr "工单等你回复"
 #: src/features/console-activity.tsx:235
 #: src/features/console-activity.tsx:246
 #: src/features/console-collab.tsx:322
-#: src/features/console-shell.tsx:95
+#: src/features/console-shell.tsx:96
 #: src/features/landing-page.tsx:107
 msgid "Tickets"
 msgstr "工单"
@@ -7407,11 +7407,11 @@ msgstr "WebSocket 中转"
 msgid "Weekly limit"
 msgstr "每周额度"
 
-#: src/features/console-shell.tsx:291
-#: src/features/console-shell.tsx:294
+#: src/features/console-shell.tsx:293
 #: src/features/console-shell.tsx:296
-#: src/features/console-shell.tsx:297
-#: src/features/console-shell.tsx:449
+#: src/features/console-shell.tsx:298
+#: src/features/console-shell.tsx:299
+#: src/features/console-shell.tsx:451
 #: src/features/session-skills.tsx:47
 msgid "WezDeck"
 msgstr "WezDeck"

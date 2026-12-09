@@ -47,6 +47,7 @@ import { useSessionListScroll } from './session-list-scroll'
 import { HostResourceAlert } from './host-resource-alert'
 import { ResourceAlertPreviewProvider } from './resource-alert-preview'
 import { GlobalSessionSearch } from './session-global-search'
+import { useKeyboardBounceHold } from './console-keyboard-hold'
 import { useForegroundViewportHold } from './console-viewport-return'
 
 export function ConsoleRouteLayout() {
@@ -221,6 +222,7 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
   }
   const scroller = useRef<HTMLDivElement>(null)
   const shell = useForegroundViewportHold()
+  useKeyboardBounceHold(shell)
   const scrollerRef = useSessionListScroll(scroller, location)
   const router = useRouter()
   const goToTab = useGoToTab()

@@ -17,7 +17,7 @@ const LIMITS = {
   /** cdp files in all */
   files: 81,
   /** cdp test cases in all (it / test calls) */
-  cases: 194,
+  cases: 195,
   /** files in the core gate */
   coreFiles: 21,
   /** test cases in the core gate */

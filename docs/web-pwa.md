@@ -198,7 +198,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
   shows 「暂时拿不到最新内容，显示的是 HH:MM 的内容」 above the composer only
   after 3 polls in a row failed (`useFailedPolls`; one flaky poll on a phone
   link stays quiet) or at once when the device is offline.
-- Foreground return refreshes active data; a transient mobile layout viewport dip while visualViewport stays stable holds the shell height for at most 800 ms (`console-viewport-return.ts`, `viewport-return-hold` trace). Session list and detail show a
+- Foreground return refreshes active data; a transient mobile layout viewport dip while visualViewport stays stable holds the shell height for at most 800 ms (`console-viewport-return.ts`, `viewport-return-hold` trace). While an editable field keeps focus, a phone keyboard that drops and returns within 250 ms does not move the shell either (`console-keyboard-hold.ts`, `keyboard-hold` trace; [`diagnostics.md`](diagnostics.md#open-questions) #58). Session list and detail show a
   short sync hint under their own headers; the detail hint overlays the thread without changing its height. During device approval checks, sending stays disabled without a premature "not approved" notice; confirmed denials and lasting errors remain visible.
 - `viewport-fit=cover`, safe-area padding, and 44 px touch targets. Installed PWAs allow single-finger panning and pinch zoom; `pwa-zoom.cdp.test.ts` drives both gestures and checks the fixed navigation at 200% zoom.
 
