@@ -337,10 +337,10 @@ function NewSessionGuidedForm({
   const effectiveAgent = chosenAgent || (settingsError ? '' : repoDefault)
   const sessionRows = sessions.data?.sessions ?? []
   const source = sessionRows.find((row) => row.id === anchor)
-  const firstSibling =
-    source &&
-    sessionRows.filter((row) => worktreeKey(row) === worktreeKey(source))
-      .length === 1
+  // one session per worktree: a group is the checkouts sharing a description.
+  // The anchor not in one yet → this member names it; else it joins the
+  // anchor's (the host reads it from the anchor's checkout).
+  const firstSibling = source && !source.worktree_description?.trim()
   const managedName =
     source &&
     !/^(ticket|claw)-/.test(worktreeKey(source).split('/').at(-1) ?? '')
