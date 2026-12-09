@@ -50,14 +50,3 @@ export function viewGroups(
     })
     .filter((repo) => repo.chats.length > 0)
 }
-
-/** the finished rows a view shows that are already read: 全部处理完's ids */
-export function readInboxIds(shown: Array<ViewRepoGroup>) {
-  return shown.flatMap((repo) =>
-    repo.chats.flatMap((chat) =>
-      chat.sessions
-        .filter((row) => sectionOf(row) === 'done' && isReadItem(row))
-        .map((row) => row.id),
-    ),
-  )
-}

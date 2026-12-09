@@ -5,14 +5,7 @@
 import { ContextMenu } from '@base-ui/react/context-menu'
 import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
-import {
-  AlarmClock,
-  Check,
-  CheckCheck,
-  ChevronRight,
-  Star,
-  StarOff,
-} from 'lucide-react'
+import { AlarmClock, Check, ChevronRight, Star, StarOff } from 'lucide-react'
 import { createContext, useContext, useState } from 'react'
 import { toast } from 'sonner'
 
@@ -21,19 +14,46 @@ import { Input } from '#/components/ui/input'
 import { Sheet } from '#/components/ui/sheet'
 import type { SessionCard, SessionInbox } from './session-card'
 import { inboxMarked, SNOOZE_PRESETS, writeInbox } from './session-inbox'
-import type { InboxOp } from './session-inbox'
+import type { InboxOp, InboxRecycle } from './session-inbox'
 
 const SnoozeContext = createContext<(row: SessionCard) => void>(() => {})
 
 export function useInboxAction() {
   const client = useQueryClient()
   const { t } = useLingui()
-  return (ids: Array<string>, op: InboxOp, until = 0) =>
-    writeInbox(client, ids, op, until).catch((error: unknown) => {
-      toast.error(
-        error instanceof Error ? error.message : t`Could not update the inbox`,
+  // 处理完 asks the host to recycle a delivered checkout (10 s, 保留 undoes)
+  const recycled = (id: string, recycle: InboxRecycle | undefined) => {
+    if (recycle?.pending) {
+      toast(t`Done. The worktree is recycled in 10 seconds`, {
+        id: `recycle-${id}`,
+        duration: Math.max(1_000, (recycle.at ?? 0) - Date.now()),
+        action: {
+          label: t`Keep`,
+          onClick: () => {
+            writeInbox(client, [id], 'keep').catch(() => undefined)
+          },
+        },
+      })
+    } else if (recycle?.reason === 'dirty') {
+      toast(t`Done. The worktree has uncommitted changes, so it stays`)
+    } else if (recycle?.reason === 'undelivered') {
+      toast(
+        t`Done. The worktree has work not on the main branch yet, so it stays`,
       )
-    })
+    }
+  }
+  return (ids: Array<string>, op: InboxOp, until = 0) =>
+    writeInbox(client, ids, op, until, op === 'archive' && ids.length === 1)
+      .then((reply) => {
+        if (op === 'archive' && ids[0]) recycled(ids[0], reply?.recycle)
+      })
+      .catch((error: unknown) => {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : t`Could not update the inbox`,
+        )
+      })
 }
 
 /** mounts the 自定义 snooze sheet for the rows under it */
@@ -231,29 +251,6 @@ export function InboxButtons({ row }: { row: SessionCard | undefined }) {
           <Star size={14} aria-hidden />
         )}
         {inbox.starred ? t`Unstar` : t`Star`}
-      </Button>
-    </div>
-  )
-}
-
-/** 收件箱's one sweep: every finished row already read goes 处理完 */
-export function ArchiveReadButton({ ids }: { ids: Array<string> }) {
-  const { t } = useLingui()
-  const act = useInboxAction()
-  const count = ids.length
-  if (!count) return null
-  return (
-    <div className="flex justify-end border-b border-brand-edge px-3 py-1.5">
-      <Button
-        variant="plain"
-        type="button"
-        data-write
-        data-testid="inbox-archive-read"
-        onClick={() => void act(ids, 'archive')}
-        className="flex min-h-8 items-center gap-1.5 rounded-control px-2 text-caption text-brand-muted hover:bg-brand-soft hover:text-brand-text"
-      >
-        <CheckCheck size={14} aria-hidden />
-        {t`Mark ${count} read items done`}
       </Button>
     </div>
   )

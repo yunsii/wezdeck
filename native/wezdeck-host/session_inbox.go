@@ -148,6 +148,8 @@ func writeSessionInbox(args json.RawMessage) (any, error) {
 		IDs   []string `json:"ids"`
 		Op    string   `json:"op"`
 		Until int64    `json:"until"`
+		// with archive on one session: recycle its checkout (session_inbox_recycle.go)
+		Recycle bool `json:"recycle"`
 	}
 	if json.Unmarshal(args, &in) != nil {
 		return nil, errors.New("session.inbox: bad arguments")
@@ -167,6 +169,15 @@ func writeSessionInbox(args json.RawMessage) (any, error) {
 	now := time.Now().UnixMilli()
 	switch in.Op {
 	case "read", "archive", "star", "unstar":
+	case "keep":
+		// 保留: cancel a pending recycle; the inbox record is unchanged
+		kept := 0
+		for _, id := range ids {
+			if cancelInboxRecycle(id) {
+				kept++
+			}
+		}
+		return map[string]any{"ok": true, "kept": kept}, nil
 	case "snooze":
 		if in.Until != 0 && (in.Until <= now || in.Until > now+maxSnooze.Milliseconds()) {
 			return nil, errors.New("session.inbox: snooze time out of range")
@@ -196,7 +207,11 @@ func writeSessionInbox(args json.RawMessage) (any, error) {
 	if updated == 0 {
 		return nil, errors.New("session.inbox: session is no longer in the list")
 	}
-	return map[string]any{"ok": true, "updated": updated}, nil
+	reply := map[string]any{"ok": true, "updated": updated}
+	if in.Op == "archive" && in.Recycle && len(ids) == 1 {
+		reply["recycle"] = scheduleInboxRecycle(ids[0], now)
+	}
+	return reply, nil
 }
 
 func applyInboxOp(rec *wdInbox, op string, until, now int64) {

@@ -518,7 +518,7 @@ msgstr "Agent 名"
 
 #: src/features/landing-page.tsx:248
 #: src/features/session-list.tsx:354
-#: src/features/session-list.tsx:448
+#: src/features/session-list.tsx:445
 msgid "Agent sessions"
 msgstr "Agent 会话"
 
@@ -1143,7 +1143,7 @@ msgstr "取消"
 msgid "Cancel (Esc)"
 msgstr "取消（Esc）"
 
-#: src/features/session-inbox-menu.tsx:177
+#: src/features/session-inbox-menu.tsx:197
 msgid "Cancel snooze"
 msgstr "取消稍后"
 
@@ -1871,7 +1871,7 @@ msgstr "系统默认没有保存成功"
 msgid "Could not start a new conversation"
 msgstr "无法开始新对话"
 
-#: src/features/session-inbox-menu.tsx:34
+#: src/features/session-inbox-menu.tsx:54
 msgid "Could not update the inbox"
 msgstr "收件箱更新失败"
 
@@ -1973,7 +1973,7 @@ msgstr "当前运行状态"
 msgid "Current sample is from the foreground WezTerm window."
 msgstr "当前样本来自前台 WezTerm 窗口。"
 
-#: src/features/session-inbox-menu.tsx:170
+#: src/features/session-inbox-menu.tsx:190
 msgid "Custom…"
 msgstr "自定义…"
 
@@ -2259,6 +2259,18 @@ msgstr "完成"
 #: src/features/chat-turn.tsx:216
 msgid "done {when}"
 msgstr "{when} 完成"
+
+#: src/features/session-inbox-menu.tsx:38
+msgid "Done. The worktree has uncommitted changes, so it stays"
+msgstr "已处理完。工作树有未提交的改动，没有回收"
+
+#: src/features/session-inbox-menu.tsx:41
+msgid "Done. The worktree has work not on the main branch yet, so it stays"
+msgstr "已处理完。改动还没进主线，没有回收"
+
+#: src/features/session-inbox-menu.tsx:27
+msgid "Done. The worktree is recycled in 10 seconds"
+msgstr "已处理完，10 秒后回收工作树"
 
 #: src/features/session-chat-badges.tsx:23
 #: src/features/ticket-keys.tsx:417
@@ -2917,19 +2929,19 @@ msgstr "实施"
 msgid "Implement done"
 msgstr "实施完成"
 
-#: src/features/session-inbox-menu.tsx:120
+#: src/features/session-inbox-menu.tsx:140
 msgid "In 1 day"
 msgstr "一天后"
 
-#: src/features/session-inbox-menu.tsx:122
+#: src/features/session-inbox-menu.tsx:142
 msgid "In 1 week"
 msgstr "一周后"
 
-#: src/features/session-inbox-menu.tsx:121
+#: src/features/session-inbox-menu.tsx:141
 msgid "In 3 days"
 msgstr "三天后"
 
-#: src/features/session-inbox-menu.tsx:119
+#: src/features/session-inbox-menu.tsx:139
 msgid "In 3 hours"
 msgstr "三小时后"
 
@@ -3074,6 +3086,10 @@ msgstr "刚刚"
 #: src/features/console-status-band.tsx:69
 msgid "just restarted"
 msgstr "刚重启"
+
+#: src/features/session-inbox-menu.tsx:31
+msgid "Keep"
+msgstr "保留"
 
 #: src/features/session-permission.tsx:253
 msgid "Keep planning"
@@ -3410,11 +3426,11 @@ msgid "Manual fields"
 msgstr "手动填写"
 
 #: src/features/session-inbox-menu.tsx:256
-msgid "Mark {count} read items done"
-msgstr "已读的 {count} 项全部处理完"
+#~ msgid "Mark {count} read items done"
+#~ msgstr "已读的 {count} 项全部处理完"
 
-#: src/features/session-inbox-menu.tsx:133
-#: src/features/session-inbox-menu.tsx:219
+#: src/features/session-inbox-menu.tsx:153
+#: src/features/session-inbox-menu.tsx:239
 msgid "Mark done"
 msgstr "处理完"
 
@@ -5817,14 +5833,14 @@ msgstr "会话数"
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:315
 #: src/features/session-list.tsx:176
-#: src/features/session-list.tsx:480
+#: src/features/session-list.tsx:477
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:400
 msgctxt "nav"
 msgid "Sessions"
 msgstr "会话"
 
-#: src/features/session-list.tsx:427
+#: src/features/session-list.tsx:424
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 
@@ -5959,21 +5975,21 @@ msgstr "槽位 #{slot}"
 msgid "Snapshot"
 msgstr "分支快照"
 
-#: src/features/session-inbox-menu.tsx:99
-#: src/features/session-inbox-menu.tsx:142
+#: src/features/session-inbox-menu.tsx:119
+#: src/features/session-inbox-menu.tsx:162
 msgid "Snooze"
 msgstr "稍后"
 
-#: src/features/session-inbox-menu.tsx:271
+#: src/features/session-inbox-menu.tsx:268
 msgid "Snooze due"
 msgstr "到期"
 
-#: src/features/session-inbox-menu.tsx:81
-#: src/features/session-inbox-menu.tsx:93
+#: src/features/session-inbox-menu.tsx:101
+#: src/features/session-inbox-menu.tsx:113
 msgid "Snooze until"
 msgstr "稍后提醒时间"
 
-#: src/features/session-inbox-menu.tsx:271
+#: src/features/session-inbox-menu.tsx:268
 msgid "Snoozed · {when}"
 msgstr "稍后 · {when}"
 
@@ -6040,8 +6056,8 @@ msgstr "已暂存"
 msgid "Stages"
 msgstr "阶段"
 
-#: src/features/session-inbox-menu.tsx:194
-#: src/features/session-inbox-menu.tsx:233
+#: src/features/session-inbox-menu.tsx:214
+#: src/features/session-inbox-menu.tsx:253
 msgid "Star"
 msgstr "标星"
 
@@ -7014,8 +7030,8 @@ msgstr "解除锁定并恢复自动更新"
 #~ msgid "Unpin session"
 #~ msgstr "取消置顶"
 
-#: src/features/session-inbox-menu.tsx:194
-#: src/features/session-inbox-menu.tsx:233
+#: src/features/session-inbox-menu.tsx:214
+#: src/features/session-inbox-menu.tsx:253
 msgid "Unstar"
 msgstr "取消标星"
 

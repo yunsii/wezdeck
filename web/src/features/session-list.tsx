@@ -30,7 +30,7 @@ import type { RepoLinksTarget } from './repo-links'
 import { RepoSectionHeader } from './repo-section-header'
 import { SessionListSkeleton } from './session-skeleton'
 import { SessionViewTabs, ViewEmpty } from './session-view-tabs'
-import { readInboxIds, viewGroups } from './session-view-groups'
+import { viewGroups } from './session-view-groups'
 import { useSessionView, useViewVersion } from './session-views'
 import type { SessionView } from './session-views'
 import { ViewSwipeArea } from './session-view-swipe'
@@ -68,7 +68,7 @@ import type { SessionCard } from './console-sessions'
 import { useReplyPreviews } from './session-reply-preview'
 import { readDraft, sessionDraftKey, useDraftRevision } from '#/lib/use-draft'
 import { openTerminalWindows } from './terminal-windows'
-import { ArchiveReadButton, SnoozeProvider } from './session-inbox-menu'
+import { SnoozeProvider } from './session-inbox-menu'
 import { SessionTagsProvider } from './session-tags-editor'
 import {
   SessionTagPanel,
@@ -356,9 +356,6 @@ export function SessionList({
           data-testid="session-chats"
           data-view={v}
         >
-          {v === 'inbox' ? (
-            <ArchiveReadButton ids={readInboxIds(viewGroups(groups, v))} />
-          ) : null}
           <CreatingSessionsList
             jobs={v === 'all' ? creatingJobs : []}
             selected={selected}

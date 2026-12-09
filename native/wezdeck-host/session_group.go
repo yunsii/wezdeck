@@ -220,6 +220,9 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 		DiscardTree    bool   `json:"discard_worktree"`
 		ExpectedHead   string `json:"expected_head"`
 		ExpectedStatus string `json:"expected_status"`
+		// 处理完's recycle: act only when the checkout can go, never just
+		// close the agent (session_inbox_recycle.go)
+		OnlyIfRemovable bool `json:"only_if_removable"`
 	}
 	if json.Unmarshal(args, &request) != nil || !request.Confirm {
 		return nil, errors.New("session.delete requires confirmation")
@@ -262,6 +265,9 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 		return nil, err
 	}
 	if pinned != "" && pinned != request.ID && pinned != entry.ReplacedFrom {
+		if request.OnlyIfRemovable {
+			return recycleSkipped(request.ID, "pane_reused"), nil
+		}
 		if err := markSessionArchived(request.ID, repo, tree); err != nil {
 			return nil, err
 		}
@@ -283,6 +289,11 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 	}
 	if pinned != "" && pinned != request.ID && pinned != entry.ReplacedFrom {
 		return nil, errors.New("the pane is pinned to another session")
+	}
+	if request.OnlyIfRemovable {
+		if reason := recycleBlocker(request.ID, current, repo, tree); reason != "" {
+			return recycleSkipped(request.ID, reason), nil
+		}
 	}
 	var before closedCheckoutSnapshot
 	if !request.KeepWorktree && closedSessionCheckoutSafety(request.ID, repo, tree) == "ready" {
