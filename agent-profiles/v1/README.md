@@ -137,6 +137,10 @@ scripts/dev/profile-eval/test.sh                      # offline (mock) self-test
   variant as the fixture's `CLAUDE.local.md` (links made absolute). The
   model sees it labelled as project-local instructions rather than
   user-private; placement in context is the same. Claude only for now.
+- Each case is checked both ways before it is trusted: the untouched
+  fixture must fail and a reference fix must pass. A human-run handoff case
+  is still missing: it needs a stubbed `propose.sh`, or the run would queue
+  a real handoff.
 - Fixtures must live under `$HOME`: Claude Code loads no `CLAUDE.md` for a
   cwd under `/tmp`. Runs use write mode (bypassPermissions), so a case may
   only rely on side effects inside its run root.
