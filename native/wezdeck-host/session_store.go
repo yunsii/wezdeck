@@ -63,6 +63,8 @@ type wdSession struct {
 	Kept     bool     `json:"kept,omitempty"`
 	Tags     []string `json:"tags,omitempty"`
 	FollowUp string   `json:"follow_up,omitempty"`
+	// 收件箱 record (session_inbox.go)
+	Inbox *wdInbox `json:"inbox,omitempty"`
 }
 
 func (s *wdSession) chat(agentID string) *wdChat {

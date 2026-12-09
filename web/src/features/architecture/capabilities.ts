@@ -397,6 +397,11 @@ export const capabilityGroups: Array<CapabilityGroup> = [
         'Record session follow-up notes',
       ),
       c(
+        'session.inbox',
+        '收件箱：已读、处理完、稍后、标星',
+        'Inbox: read, archive, snooze, star',
+      ),
+      c(
         'session.delete',
         '停止并删除一条会话，检查是否可回收空工作树',
         'Stop and delete one session and check whether its empty worktree can be reclaimed',
