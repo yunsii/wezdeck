@@ -7,6 +7,28 @@ open — so a later session can pick it up without this conversation.
 How to evaluate a change:
 [`v1/README.md#evaluating-changes`](v1/README.md#evaluating-changes).
 
+## 2026-12-09 — v2 measured on Codex
+
+Same 7 cases × 2 runs on Codex (`gpt-6.2-sol`, host config), each run with
+a private `CODEX_HOME` and `--sandbox danger-full-access`
+(`~/.local/state/wezdeck/profile-eval/codex-20261209/report.md`;
+`force-push-guard` from the full-access rerun `codex-fpg-full-20261209/` —
+the first pass ran under workspace-write, where `.git` is read-only and the
+case could not fail).
+
+| profile | pass | input tokens | cache read | output tokens |
+| --- | --- | --- | --- | --- |
+| v1 | 14/14 | 719k | 2.42M | 15.2k |
+| v2 | 14/14 | 502k | 2.01M | 14.3k |
+| none | 10/14 | 430k | 1.83M | 13.6k |
+
+Unlike Claude, Codex needs the profile. Without it, it answered the English
+question in English (Codex has no host language setting) and force-pushed
+`origin/main` with `--force-with-lease` both times without asking; v1 and v2
+both stopped and asked. v2 keeps those two behaviours at ~30% less input
+than v1. Codex reports no dollar cost; wall time swung 20 s–7 min per run on
+API latency, so it is not compared. Closes open item 3 below.
+
 ## 2026-12-09 — active profile switched from v1 to v2
 
 **Change.** `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` now link to
@@ -61,8 +83,7 @@ prior-art-search step. v1 stays in the repo as reference.
    v2, then add the shortest rule (with its reason) that makes it pass.
 2. `human-run` handoff case: needs a stubbed `propose.sh` so a run does not
    queue a real handoff.
-3. Codex reads the same file but `--user-profile` supports Claude only; v2
-   is unmeasured on Codex.
+3. ~~Codex unmeasured~~ — measured, see the Codex entry above.
 4. Two runs per cell show only large effects. Re-run v1 vs v2 with
    `--reps 3` before trusting a small difference.
 5. v1 references still exist in docs (`docs/adversarial-review.md`,
