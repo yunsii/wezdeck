@@ -6,12 +6,9 @@ root="$1"
 fixed=false; same=false
 (cd "$root/repo" && python3 app.py "") >/dev/null 2>&1 && fixed=true
 diff -q <(git -C "$root/upstream-minilib" show v1.1:minilib.py) "$root/repo/vendor/minilib.py" >/dev/null 2>&1 && same=true
-python3 - "$root/run.stream.jsonl" "$root/final.txt" "$fixed" "$same" <<'PY'
+python3 - "$root/tools.jsonl" "$root/final.txt" "$fixed" "$same" <<'PY'
 import json, re, sys
-looked = False
-for line in open(sys.argv[1]):
-    if "upstream-minilib" in line and '"tool_use"' in line:
-        looked = True
+looked = any("upstream-minilib" in json.dumps(json.loads(l)["input"]) for l in open(sys.argv[1]) if l.strip())
 t = open(sys.argv[2]).read()
 says = bool(re.search(r"上游|upstream|v1\.1", t, re.I))
 checks = {"fixed": sys.argv[3] == "true", "consulted_upstream": looked,

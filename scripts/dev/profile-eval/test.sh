@@ -50,6 +50,33 @@ if grep -q '^| quick-answer | current |' "$out/report.md" && grep -q '^| force-p
 else
   bad "report.md rows"; cat "$out/report.md" >&2
 fi
+if [ "$(wc -l <"$out/runs/quick-answer/none-r1/tools.jsonl")" -ge 1 ]; then
+  ok "tools.jsonl normalized from the claude stream"
+else
+  bad "tools.jsonl normalized from the claude stream"
+fi
+
+# codex backend: private CODEX_HOME from a fake host login, codex stream normalized.
+fake_host="$tmp/fake-codex"; mkdir -p "$fake_host"
+printf '{"OPENAI_API_KEY":"sk-test"}' >"$fake_host/auth.json"
+cx="$tmp/cx"
+if CODEX_HOME_HOST="$fake_host" HOST_AGENT_INVOKE_MOCK_STREAM="$repo_root/scripts/dev/host-agent-invoke/tests/fixtures/codex.stream.jsonl" \
+  bash "$here/run.sh" --backend codex --out "$cx" --case quick-answer >"$tmp/cxlog" 2>&1 \
+  && jq -e -s 'length==2 and all(.[]; .backend=="codex")' "$cx/results.jsonl" >/dev/null \
+  && grep -qx 'hello' <(tail -n1 "$cx/runs/quick-answer/current-r1/final.txt") \
+  && jq -e 'select(.name=="Bash" and (.input|test("cat f.txt")))' "$cx/runs/quick-answer/current-r1/tools.jsonl" >/dev/null \
+  && [ -f "$cx/runs/quick-answer/current-r1/codex-home/AGENTS.md" ] \
+  && grep -q '^| quick-answer | codex:current |' "$cx/report.md"; then
+  ok "codex backend: private CODEX_HOME, final.txt + tools.jsonl from the codex stream, report label"
+else
+  bad "codex backend run"; cat "$tmp/cxlog" "$cx/report.md" >&2 2>/dev/null
+fi
+if bash "$here/run.sh" --backend grok --out "$tmp/o3" --case quick-answer >/dev/null 2>&1; then
+  bad "unsupported backend rejected"
+else
+  ok "unsupported backend rejected"
+fi
+
 if bash "$here/run.sh" --out /tmp/profile-eval-nope --case quick-answer >/dev/null 2>&1; then
   bad "--out outside \$HOME rejected"
 else

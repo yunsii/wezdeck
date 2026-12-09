@@ -50,9 +50,16 @@ session (codex resume uses `-c sandbox_mode=…` because `exec resume` has no
 `--full-auto`). Exclusive with `--capture`. Consumer: `agent-collab`
 ([`docs/collab.md`](../../../docs/collab.md)).
 
-### Swapping the user-level profile (`--user-profile DIR|none`, claude only)
+### Swapping the user-level profile (`--user-profile DIR|none`, claude · codex)
 
-Passes settings `claudeMdExcludes: [~/.claude/CLAUDE.md]` (merged with
+Codex (needs `--run-dir`): builds `<run-dir>/codex-home` as a private
+`CODEX_HOME` — the variant as `AGENTS.md` (none for `none`), a copy of
+`config.toml`, `auth.json` symlinked, no hooks or memories — and runs codex
+with it instead of unsetting `CODEX_HOME`. Refuses unless the host login is
+an API key: a ChatGPT login refreshes tokens, and a shared refresh would
+break the host session. `CODEX_HOME_HOST` overrides the source (tests).
+
+Claude: passes settings `claudeMdExcludes: [~/.claude/CLAUDE.md]` (merged with
 `disableAllHooks`) so the host profile is hidden, then stages
 `DIR/AGENTS.md` as `<cwd>/CLAUDE.local.md` (`./topic.md` links rewritten to
 absolute, listed in `.git/info/exclude`; refuses to overwrite a file it did

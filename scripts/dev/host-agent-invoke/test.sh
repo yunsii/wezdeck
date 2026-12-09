@@ -235,10 +235,44 @@ else
   grep -qx 'mine' "$up_cwd/CLAUDE.local.md" && ok "user-profile refuses to clobber a foreign CLAUDE.local.md" \
     || bad "user-profile clobbered a foreign CLAUDE.local.md"
 fi
-if host_agent_invoke_run --backend codex --mode write --cwd "$cwd" --prompt-file "$prompt" --log "$log" --user-profile none 2>/dev/null; then
-  bad "user-profile rejected for non-claude backends"
+if host_agent_invoke_run --backend grok --mode write --cwd "$cwd" --prompt-file "$prompt" --log "$log" --user-profile none 2>/dev/null; then
+  bad "user-profile rejected for grok"
 else
-  ok "user-profile rejected for non-claude backends"
+  ok "user-profile rejected for grok"
+fi
+# codex: private CODEX_HOME under the run dir; host ~/.codex untouched.
+fake_host="$tmp/fake-codex"; mkdir -p "$fake_host"
+printf '{"OPENAI_API_KEY":"sk-test"}' >"$fake_host/auth.json"
+printf 'model = "m"\n' >"$fake_host/config.toml"
+printf 'host hook\n' >"$fake_host/hooks.json"
+CODEX_HOME_HOST="$fake_host" host_agent_invoke_run --backend codex --mode write --cwd "$up_cwd" --prompt-file "$prompt" \
+  --log "$log" --run-dir "$tmp/runs-cx" --run-id run-cx --user-profile "$up_prof"
+ch="$tmp/runs-cx/codex-home"
+if [ -L "$ch/auth.json" ] && [ "$(readlink "$ch/auth.json")" = "$fake_host/auth.json" ] \
+  && [ -f "$ch/config.toml" ] && [ ! -L "$ch/config.toml" ] && [ ! -e "$ch/hooks.json" ] \
+  && grep -qF "]($up_prof/validation.md)" "$ch/AGENTS.md" && grep -qx mine "$up_cwd/CLAUDE.local.md"; then
+  ok "codex user-profile: private CODEX_HOME (auth linked, config copied, no hooks, variant AGENTS.md)"
+else
+  bad "codex user-profile staging"; ls -la "$ch" >&2
+fi
+CODEX_HOME_HOST="$fake_host" host_agent_invoke_run --backend codex --mode write --cwd "$up_cwd" --prompt-file "$prompt" \
+  --log "$log" --run-dir "$tmp/runs-cx2" --run-id run-cx2 --user-profile none
+if [ -d "$tmp/runs-cx2/codex-home" ] && [ ! -e "$tmp/runs-cx2/codex-home/AGENTS.md" ]; then
+  ok "codex user-profile none: CODEX_HOME without AGENTS.md"
+else
+  bad "codex user-profile none"
+fi
+if host_agent_invoke_run --backend codex --mode write --cwd "$up_cwd" --prompt-file "$prompt" --log "$log" --user-profile none 2>/dev/null; then
+  bad "codex user-profile without --run-dir rejected"
+else
+  ok "codex user-profile without --run-dir rejected"
+fi
+printf '{"tokens":{"refresh_token":"x"}}' >"$fake_host/auth.json"
+if CODEX_HOME_HOST="$fake_host" host_agent_invoke_run --backend codex --mode write --cwd "$up_cwd" --prompt-file "$prompt" \
+  --log "$log" --run-dir "$tmp/runs-cx3" --run-id run-cx3 --user-profile none 2>/dev/null; then
+  bad "codex user-profile refuses a ChatGPT-token login"
+else
+  ok "codex user-profile refuses a ChatGPT-token login"
 fi
 host_agent_invoke_run --backend claude --mode write --cwd "$cwd" --prompt-file "$prompt" --log "$log" --run-dir "$tmp/runs-plain" --run-id run-p
 if jq -e '.invocation.argv as $a | ($a|index("--settings")) as $i | ($a[$i+1]|fromjson) == {"disableAllHooks":true}' "$tmp/runs-plain/run-p.launch.json" >/dev/null; then

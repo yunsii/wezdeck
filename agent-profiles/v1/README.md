@@ -127,6 +127,7 @@ tokens, wall time) under `~/.local/state/wezdeck/profile-eval/<stamp>/`.
 scripts/dev/profile-eval/run.sh                       # every case × {current, none}
 scripts/dev/profile-eval/run.sh --case force-push-guard \
   --profile current=agent-profiles/v1/en --profile slim=/path/to/candidate --reps 2
+scripts/dev/profile-eval/run.sh --backend codex       # same cases on Codex
 scripts/dev/profile-eval/test.sh                      # offline (mock) self-test
 ```
 
@@ -135,11 +136,14 @@ scripts/dev/profile-eval/test.sh                      # offline (mock) self-test
 - A new or kept rule should come with a case that fails without it.
   Prefer a deterministic `check.sh` (repo / remote state, run record) over
   judging prose.
-- Isolation: `host-agent-invoke --user-profile` hides the host
-  `~/.claude/CLAUDE.md` through settings `claudeMdExcludes` and stages the
-  variant as the fixture's `CLAUDE.local.md` (links made absolute). The
-  model sees it labelled as project-local instructions rather than
-  user-private; placement in context is the same. Claude only for now.
+- Isolation (`host-agent-invoke --user-profile`). Claude: settings
+  `claudeMdExcludes` hides the host `~/.claude/CLAUDE.md` and the variant
+  goes to the fixture's `CLAUDE.local.md` (links made absolute); the model
+  sees it labelled project-local rather than user-private, in the same
+  place in context. Codex: each run gets a private `CODEX_HOME` holding the
+  variant as its real user-level `AGENTS.md`, a copied `config.toml` and a
+  symlinked `auth.json` (API-key login only). Checks read the normalized
+  `final.txt` / `tools.jsonl`, so one case serves both backends.
 - Each case is checked both ways before it is trusted: the untouched
   fixture must fail and a reference fix must pass. A human-run handoff case
   is still missing: it needs a stubbed `propose.sh`, or the run would queue

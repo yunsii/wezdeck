@@ -18,12 +18,18 @@
 #                <run>.stream.jsonl and writes the run record <run>.json
 #                (lib/run_observe.py). Exclusive with --capture.
 #   --resume / --fork → continue or branch a prior backend session by id.
-#   --user-profile → claude only: hide the host user-level CLAUDE.md
-#                (settings claudeMdExcludes) and, for DIR, stage DIR/AGENTS.md
-#                as <cwd>/CLAUDE.local.md with ./topic.md links made absolute.
-#                `none` runs with no user-level profile. Used by profile evals
-#                (scripts/dev/profile-eval/); cwd must sit under $HOME, since
-#                Claude Code loads no CLAUDE.md for cwds under /tmp.
+#   --user-profile → swap the user-level profile for this run. DIR stages
+#                DIR/AGENTS.md (./topic.md links made absolute); `none` runs
+#                with no user-level profile. Used by profile evals
+#                (scripts/dev/profile-eval/).
+#                claude: settings claudeMdExcludes hides the host
+#                  ~/.claude/CLAUDE.md; the variant goes to <cwd>/CLAUDE.local.md.
+#                  cwd must sit under $HOME (no CLAUDE.md loads under /tmp).
+#                codex: needs --run-dir; a private CODEX_HOME <run-dir>/codex-home
+#                  holding the variant as AGENTS.md,
+#                  a copy of config.toml and a symlink to auth.json; no hooks,
+#                  no memories. Requires API-key auth (a ChatGPT login refreshes
+#                  tokens and must not be shared).
 #
 #   --capture  → CLI stdout is printed on this function's stdout (stderr→log
 #                or /dev/null). Used by review providers that post-process text.
@@ -134,6 +140,30 @@ _host_agent_claude_settings() {
   fi
 }
 
+# DIR/AGENTS.md with ./topic.md links made absolute, on stdout.
+_host_agent_profile_text() {
+  local abs
+  abs="$(cd "$1" && pwd)" || return 1
+  sed -e "s#](\./#](${abs}/#g" "$abs/AGENTS.md"
+}
+
+# Private CODEX_HOME for one run: variant AGENTS.md (or none), copied
+# config.toml, symlinked auth.json. Prints its path.
+_host_agent_stage_codex_home() {
+  local dir=$1 home=$2 real="${CODEX_HOME_HOST:-$HOME/.codex}"
+  if [ ! -f "$real/auth.json" ] || [ "$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print("key" if d.get("OPENAI_API_KEY") and not d.get("tokens") else "other")' "$real/auth.json" 2>/dev/null)" != "key" ]; then
+    printf 'host_agent_invoke_run: codex --user-profile needs API-key auth in %s/auth.json\n' "$real" >&2
+    return 1
+  fi
+  rm -rf "$home"
+  mkdir -p "$home"
+  chmod 700 "$home"
+  ln -s "$real/auth.json" "$home/auth.json"
+  [ -f "$real/config.toml" ] && cp "$real/config.toml" "$home/config.toml"
+  [ "$dir" = "none" ] || _host_agent_profile_text "$dir" >"$home/AGENTS.md"
+  printf '%s\n' "$home"
+}
+
 # Stage DIR/AGENTS.md as <cwd>/CLAUDE.local.md (links → absolute) and keep it
 # out of git status. Refuses to clobber a CLAUDE.local.md it did not write.
 HOST_AGENT_PROFILE_MARKER='<!-- staged by host-agent-invoke --user-profile -->'
@@ -147,10 +177,8 @@ _host_agent_stage_user_profile() {
     rm -f "$dest"
     return 0
   fi
-  local abs
-  abs="$(cd "$dir" && pwd)" || return 1
   { printf '%s\n' "$HOST_AGENT_PROFILE_MARKER"
-    sed -e "s#](\./#](${abs}/#g" "$abs/AGENTS.md"; } >"$dest"
+    _host_agent_profile_text "$dir"; } >"$dest"
   if git -C "$cwd" rev-parse --git-dir >/dev/null 2>&1; then
     local ex
     ex="$(git -C "$cwd" rev-parse --git-path info/exclude)"
@@ -230,7 +258,7 @@ host_agent_invoke_run() {
   local backend="" mode="read" cwd="" prompt_file="" add_dir="" log_path="" effort="" model=""
   local capture=0 run_dir="" run_id="" resume="" fork=0 launch_extra="" sink_py="" sink_arg="" system_file=""
   local -a _HOST_AGENT_ALLOW=()
-  local _HOST_AGENT_MAX_TURNS="" _HOST_AGENT_SYSTEM_TEXT="" _HOST_AGENT_USER_PROFILE=""
+  local _HOST_AGENT_MAX_TURNS="" _HOST_AGENT_SYSTEM_TEXT="" _HOST_AGENT_USER_PROFILE="" _HOST_AGENT_CODEX_HOME=""
   while [ $# -gt 0 ]; do
     case "$1" in
       --backend) backend="${2:-}"; shift 2 ;;
@@ -277,15 +305,24 @@ host_agent_invoke_run() {
     ;;
   esac
   if [ -n "$_HOST_AGENT_USER_PROFILE" ]; then
-    [ "$backend" = "claude" ] || {
-      printf 'host_agent_invoke_run: --user-profile supports claude only (got %s)\n' "$backend" >&2
+    case "$backend" in claude|codex) ;; *)
+      printf 'host_agent_invoke_run: --user-profile supports claude and codex (got %s)\n' "$backend" >&2
       return 1
-    }
+      ;;
+    esac
     if [ "$_HOST_AGENT_USER_PROFILE" != "none" ] && [ ! -f "$_HOST_AGENT_USER_PROFILE/AGENTS.md" ]; then
       printf 'host_agent_invoke_run: --user-profile needs DIR/AGENTS.md or none (got %s)\n' "$_HOST_AGENT_USER_PROFILE" >&2
       return 1
     fi
-    _host_agent_stage_user_profile "$_HOST_AGENT_USER_PROFILE" "$cwd" || return 1
+    if [ "$backend" = "claude" ]; then
+      _host_agent_stage_user_profile "$_HOST_AGENT_USER_PROFILE" "$cwd" || return 1
+    else
+      [ -n "$run_dir" ] || {
+        printf 'host_agent_invoke_run: codex --user-profile needs --run-dir (holds the private CODEX_HOME)\n' >&2
+        return 1
+      }
+      _HOST_AGENT_CODEX_HOME="$(_host_agent_stage_codex_home "$_HOST_AGENT_USER_PROFILE" "$run_dir/codex-home")" || return 1
+    fi
   fi
   local observe=0
   if [ -n "$run_dir" ]; then
@@ -367,7 +404,10 @@ host_agent_invoke_run() {
       [ -n "$(_host_agent_codex_bin)" ] || exit 3
     fi
     local -a env_args=(env -u TMUX -u TMUX_PANE -u WEZTERM_PANE -u WEZTERM_UNIX_SOCKET)
-    [ "$backend" = "codex" ] && env_args+=(-u CODEX_HOME)
+    if [ "$backend" = "codex" ]; then
+      env_args+=(-u CODEX_HOME)
+      [ -n "$_HOST_AGENT_CODEX_HOME" ] && env_args+=(CODEX_HOME="$_HOST_AGENT_CODEX_HOME")
+    fi
     env_args+=(AGENT_ATTENTION_SKIP=1 HOST_AGENT_HEADLESS=1)
     [ "$mode" = "write" ] && env_args+=(TICKET_HEADLESS=1)
     if [ "$backend" = "grok" ]; then

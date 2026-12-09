@@ -25,6 +25,10 @@ def fmt(v, nd=2):
 
 def main(paths):
     rows = [json.loads(l) for path in paths for l in open(path) if l.strip()]
+    for r in rows:  # codex rows read "codex:<profile>"; claude keeps the bare name
+        if r.get("backend") not in (None, "claude"):
+            r["profile"] = f'{r["backend"]}:{r["profile"]}'
+
     groups = OrderedDict()
     for r in sorted(rows, key=lambda r: r["case"]):
         groups.setdefault((r["case"], r["profile"]), []).append(r)

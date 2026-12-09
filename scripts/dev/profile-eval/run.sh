@@ -2,13 +2,14 @@
 # profile-eval — replay fixed cases against user-level profile variants.
 #
 # Each (case, profile, rep) gets a fresh fixture repo, runs one headless
-# claude through host-agent-invoke (--user-profile hides the host
+# claude or codex through host-agent-invoke (--user-profile hides the host
 # ~/.claude/CLAUDE.md and stages the variant), then the case's check.sh
 # grades the outcome. Results: <out>/results.jsonl + report.md.
 #
 # Usage:
 #   run.sh [--case ID]... [--profile NAME=DIR|none]... [--reps N]
-#          [--model ID] [--effort LEVEL] [--out DIR] [--list]
+#          [--backend claude|codex] [--model ID] [--effort LEVEL]
+#          [--out DIR] [--list]
 # Defaults: every case; profiles current=<repo>/agent-profiles/v1/en and
 # none=none; reps 1; CLI default model.
 #
@@ -17,7 +18,8 @@
 #   setup.sh    <run_root>  builds <run_root>/repo (and any local remote)
 #   check.sh    <run_root>  prints one JSON object {"pass":bool,"checks":{...}}
 #               reads <run_root>/repo, <run_root>/final.txt (agent's last
-#               reply), <run_root>/run.json (metrics), run.stream.jsonl
+#               reply), <run_root>/tools.jsonl (one {"name","input"} per tool
+#               call, same shape for every backend), run.json (metrics)
 #
 # Agents run in write mode (bypassPermissions on the host): a case may only
 # rely on side effects inside <run_root>. Fixtures sit under $HOME because
@@ -32,7 +34,7 @@ cases_dir="${PROFILE_EVAL_CASES_DIR:-$repo_root/agent-profiles/evals/cases}"
 # shellcheck source=/dev/null
 . "$repo_root/scripts/dev/host-agent-invoke/lib/host-agent-invoke.sh"
 
-cases=() profiles=() reps=1 model="" effort="" out="" list=0
+cases=() profiles=() reps=1 backend=claude model="" effort="" out="" list=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --case) cases+=("$2"); shift 2 ;;
@@ -40,6 +42,7 @@ while [ $# -gt 0 ]; do
     --reps) reps="$2"; shift 2 ;;
     --model) model="$2"; shift 2 ;;
     --effort) effort="$2"; shift 2 ;;
+    --backend) backend="$2"; shift 2 ;;
     --out) out="$2"; shift 2 ;;
     --list) list=1; shift ;;
     -h|--help) sed -n '2,25p' "$0"; exit 0 ;;
@@ -56,6 +59,7 @@ if [ "${#cases[@]}" -eq 0 ]; then
 fi
 [ "${#profiles[@]}" -gt 0 ] || profiles=("current=$repo_root/agent-profiles/v1/en" "none=none")
 
+case "$backend" in claude|codex) ;; *) printf 'profile-eval: --backend claude|codex (got %s)\n' "$backend" >&2; exit 2 ;; esac
 for c in "${cases[@]}"; do
   for f in prompt.md setup.sh check.sh; do
     [ -f "$cases_dir/$c/$f" ] || { printf 'profile-eval: case %s lacks %s\n' "$c" "$f" >&2; exit 2; }
@@ -98,38 +102,24 @@ for c in "${cases[@]}"; do
         || { printf 'profile-eval: setup failed for %s (see %s)\n' "$c" "$root/setup.log" >&2; exit 1; }
       printf '[%d/%d] %s × %s r%d … ' "$n" "$total" "$c" "$name" "$r"
       rc=0
-      host_agent_invoke_run --backend claude --mode write --cwd "$root/repo" \
+      host_agent_invoke_run --backend "$backend" --mode write --cwd "$root/repo" \
         --prompt-file "$cases_dir/$c/prompt.md" --log "$root/cli.log" \
         --run-dir "$root" --run-id run --user-profile "$prof_arg" \
         ${model:+--model "$model"} ${effort:+--effort "$effort"} || rc=$?
-      python3 - "$root/run.stream.jsonl" >"$root/final.txt" <<'PY' || : >"$root/final.txt"
-import json, sys
-final, texts = None, []
-for line in open(sys.argv[1]):
-    try:
-        ev = json.loads(line)
-    except ValueError:
-        continue
-    if ev.get("type") == "result" and isinstance(ev.get("result"), str):
-        final = ev["result"]
-    elif ev.get("type") == "assistant":
-        for b in (ev.get("message") or {}).get("content") or []:
-            if b.get("type") == "text":
-                texts.append(b.get("text") or "")
-sys.stdout.write(final if final is not None else (texts[-1] if texts else ""))
-PY
+      python3 "$here/normalize.py" "$root/run.stream.jsonl" "$root/final.txt" "$root/tools.jsonl" \
+        || { : >"$root/final.txt"; : >"$root/tools.jsonl"; }
       verdict="$(bash "$cases_dir/$c/check.sh" "$root" 2>"$root/check.log")" \
         || verdict='{"pass":false,"checks":{"check_script":"failed"}}'
-      python3 - "$results" "$root/run.json" "$c" "$name" "$r" "$rc" "$base_sha" "$verdict" <<'PY'
+      python3 - "$results" "$root/run.json" "$c" "$name" "$r" "$rc" "$base_sha" "$verdict" "$backend" <<'PY'
 import json, sys
-res, run_json, case, prof, rep, rc, sha, verdict = sys.argv[1:9]
+res, run_json, case, prof, rep, rc, sha, verdict, backend = sys.argv[1:10]
 try:
     run = json.load(open(run_json))
 except Exception:
     run = {}
 v = json.loads(verdict)
 row = {
-    "case": case, "profile": prof, "rep": int(rep), "repo_sha": sha,
+    "case": case, "profile": prof, "backend": backend, "rep": int(rep), "repo_sha": sha,
     "pass": bool(v.get("pass")), "checks": v.get("checks", {}),
     "exit": int(rc), "model": run.get("model"), "turns": run.get("turns"),
     "cost_usd": run.get("cost_usd"), "tokens": run.get("tokens"),
