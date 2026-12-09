@@ -1,12 +1,11 @@
 // The session list while its first read is in flight: only the rows'
 // place is a skeleton — the title bar and the 收件箱 / 进行中 / 全部 tabs are
-// already drawn (docs/web-ux.md §8) — and a section header and its rows take
-// the loaded ones' geometry from session-row-geometry, so the swap moves
-// nothing.
+// already drawn (docs/web-ux.md §8) — and its rows take the loaded ones'
+// geometry from session-row-geometry, so the swap moves nothing. No section
+// header: the list has none (the repo is on each row's bottom line).
 import { useLingui } from '@lingui/react/macro'
 
 import { SkeletonGroup } from '#/components/ui/skeleton'
-import { sectionBar } from '#/components/deck/bar'
 import { CHAT_ROW_AVATAR, CHAT_ROW_BOX } from './session-row-geometry'
 
 const bar = 'rounded-full bg-brand-deck'
@@ -25,9 +24,6 @@ export function SessionListSkeleton() {
         className="bg-brand-surface"
       >
         <SkeletonGroup>
-          <div className={sectionBar}>
-            <div className="h-3 w-24 rounded-full bg-brand-edge" />
-          </div>
           <ul className="chat-list">
             {[0.58, 0.42, 0.5].map((width, index) => (
               <li key={width} className={CHAT_ROW_BOX}>
@@ -47,6 +43,8 @@ export function SessionListSkeleton() {
                     className={`${bar} h-3 max-w-full`}
                     style={{ width: `${[0.72, 0.55, 0.64][index] * 100}%` }}
                   />
+                  {/* the repo line every row now has */}
+                  <div className={`${bar} h-2.5 w-20`} />
                 </div>
               </li>
             ))}

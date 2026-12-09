@@ -2,7 +2,6 @@
 // the git panel and churn, the status bar, session tags and toasts (split
 // from console-interactions-sections.tsx, which keeps the prompts and the
 // stream).
-import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '#/components/ui/button'
 import type { Section } from './console-interactions-sections'
@@ -20,10 +19,9 @@ import { StatusFeedbackDemo } from './console-interactions-status-feedback'
 import { AgentAvatarDemo } from './console-interactions-avatar'
 import { SessionRowStatesDemo } from './console-interactions-session-rows'
 import { SkillsDemo } from './console-interactions-skills'
-import { RepoLinksButton, RepoLinksSheet } from './repo-links'
-import type { RepoLinksTarget } from './repo-links'
+import { RepoLinksButton } from './repo-links'
 import type { RepoLinksReply } from './repo-links-model'
-import { RepoSectionHeader } from './repo-section-header'
+import { RepoCapacityNotice } from './repo-links-open'
 import { SessionTitleHistorySection } from './session-title-history'
 
 const TOASTS: Array<{ id: string; label: string; show: () => void }> = [
@@ -312,12 +310,12 @@ export function chromeSections(): Array<Omit<Section, 'group'>> {
       tags: ['common'],
       title: { zh: '仓库工作树容量告警', en: 'Repository worktree capacity' },
       source: {
-        zh: 'sessions 回复的 repo_capacity（repo_capacity.go，复用 30 秒工作树缓存）：已用到上限 80% 时分组栏显示黄色 N/上限，到上限变红；点分组栏在仓库面板顶部说明原因和释放办法',
-        en: 'repo_capacity on the sessions reply (repo_capacity.go, reusing the 30 s worktree cache): the repo header shows N/limit in amber from 80 % and red at the limit; tapping it explains why and how to free slots at the top of the repository sheet',
+        zh: 'sessions 回复的 repo_capacity（repo_capacity.go，复用 30 秒工作树缓存）：已用到上限 80% 时顶部全局横幅显示黄色 N/上限，到上限变红（主机资源告警优先）；点「查看详情」在仓库面板顶部说明原因和释放办法',
+        en: 'repo_capacity on the sessions reply (repo_capacity.go, reusing the 30 s worktree cache): the global banner shows N/limit in amber from 80 % and red at the limit (host resource alerts go first); View details explains why and how to free slots at the top of the repository sheet',
       },
       keys: {
-        zh: 'Tab 聚焦分组栏，Enter 打开',
-        en: 'Tab to the header, Enter opens',
+        zh: 'Tab 聚焦「查看详情」，Enter 打开',
+        en: 'Tab to View details, Enter opens',
       },
       demo: <RepoCapacityDemo />,
     },
@@ -389,28 +387,22 @@ export function chromeSections(): Array<Omit<Section, 'group'>> {
 }
 
 function RepoCapacityDemo() {
-  const [target, setTarget] = useState<RepoLinksTarget | null>(null)
   return (
-    <div data-testid="repo-capacity-demo" className="grid">
-      <RepoSectionHeader
-        label="wezdeck"
-        repoRoot="/home/yuns/github/wezterm-config"
-        capacity={{ count: 54, limit: 64, level: 'warn' }}
-        onOpen={setTarget}
-      />
-      <RepoSectionHeader
-        label="pollo"
-        repoRoot="/home/yuns/github/pollo"
-        capacity={{ count: 64, limit: 64, level: 'full' }}
-        onOpen={setTarget}
-      />
-      <RepoLinksSheet
-        open={target !== null}
-        onOpenChange={(open) => {
-          if (!open) setTarget(null)
+    <div data-testid="repo-capacity-demo" className="grid gap-2">
+      <RepoCapacityNotice
+        warning={{
+          target: {
+            label: 'wezdeck',
+            repo: '/home/yuns/github/wezterm-config',
+          },
+          capacity: { count: 54, limit: 64, level: 'warn' },
         }}
-        target={target}
-        sample={SAMPLE_REPO_LINKS}
+      />
+      <RepoCapacityNotice
+        warning={{
+          target: { label: 'pollo', repo: '/home/yuns/github/pollo' },
+          capacity: { count: 64, limit: 64, level: 'full' },
+        }}
       />
     </div>
   )

@@ -78,7 +78,7 @@ describe('Repository links sheet', () => {
     await page.keyboard.press('Escape')
     await sheet.waitFor({ state: 'hidden' })
   })
-  it('keeps repository headings and the links sheet steady while reads resolve', async () => {
+  it('keeps rows and the links sheet steady while reads resolve', async () => {
     const context = await browser.newContext({
       viewport: { width: 1280, height: 900 },
       reducedMotion: 'reduce',
@@ -160,26 +160,19 @@ describe('Repository links sheet', () => {
         const r = el.getBoundingClientRect()
         return [Math.round(r.top), Math.round(r.height)]
       }
-      const loadingHeader = await skeleton
-        .locator('[data-slot=skeleton-group] > div')
-        .first()
-        .evaluate(box)
       const loadingRow = await skeleton.locator('li').first().evaluate(box)
       sessionsReady = true
       pendingSessions.splice(0).forEach((send) => send())
-      const heading = fixturePage
-        .getByRole('heading', { level: 2 })
-        .filter({ has: fixturePage.getByTestId('repo-title') })
-        .first()
-      await heading.waitFor()
-      await expect.poll(() => heading.evaluate(box)).toEqual(loadingHeader)
       const row = fixturePage.locator('[data-session="repo-fixture"]')
+      await row.waitFor()
       await expect.poll(() => row.evaluate(box)).toEqual(loadingRow)
+      // the repository sits on the row's bottom line (no section heading)
+      expect(await row.getByTestId('chat-place').textContent()).toBeTruthy()
 
-      // links live in the title's menu (a long press / right click)
+      // links live in the row's menu (a long press / right click)
       await hydrated(fixturePage)
-      await heading.getByTestId('repo-title').click({ button: 'right' })
-      await fixturePage.getByTestId('repo-menu-links').click()
+      await row.click({ button: 'right' })
+      await fixturePage.getByTestId('chat-row-repo-links').click()
       const sheet = fixturePage.getByTestId('repo-links-sheet')
       await sheet.getByTestId('repo-links-skeleton').waitFor()
       const sheetSize = () =>

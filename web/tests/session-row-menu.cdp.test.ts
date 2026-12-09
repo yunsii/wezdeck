@@ -52,12 +52,14 @@ const rowTextBalance = (row: Locator) =>
     const box = link.getBoundingClientRect()
     const grid = link.querySelector(':scope > span.grid')!
     const title = grid.children[0].getBoundingClientRect()
-    const preview = grid.children[1].getBoundingClientRect()
+    // the last line: the preview, or a chat row's repo line (every chat row
+    // has one since the list lost its repository headings)
+    const last = grid.lastElementChild!.getBoundingClientRect()
     const avatar = link.querySelector('[data-testid="agent-avatar"]')!
     return {
       height: box.height,
       top: title.top - box.top,
-      bottom: box.bottom - preview.bottom,
+      bottom: box.bottom - last.bottom,
       avatar: avatar.getBoundingClientRect().width,
     }
   })

@@ -12,7 +12,6 @@ import type { ChatRepoGroup, SessionChat } from './session-chats'
 import { chatPreview } from './session-chats'
 import { ChatListItem } from './session-list-item'
 import { useChatPreviewLabels, useChatTimeLabel } from './session-list'
-import { RepoSectionHeader } from './repo-section-header'
 
 export type Sample = {
   id: string
@@ -210,7 +209,6 @@ export function SessionRowStatesDemo() {
       onContextMenuCapture={inert}
       className="overflow-hidden rounded-card bg-brand-surface"
     >
-      <RepoSectionHeader label="wezdeck" onOpen={() => {}} />
       {SAMPLES.map((sample, index) => {
         const chat = chats[index]
         return (

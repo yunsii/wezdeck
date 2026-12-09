@@ -8,7 +8,6 @@ import {
   workstationLabel,
   worktreeKey,
 } from './session-order'
-import type { RepoCapacity } from './repo-links-model'
 import type { SessionCard } from './session-card'
 
 /** Row tone for preview colour / status LED. */
@@ -134,16 +133,25 @@ export type ChatRepoGroup = {
   chats: Array<SessionChat>
 }
 
-/** Props for a repository header: links target plus its worktree capacity. */
-export const repoHeaderOf = (
-  repo: Pick<ChatRepoGroup, 'label' | 'repoRoot' | 'chats'>,
-  capacities?: Record<string, RepoCapacity>,
-) => ({
-  label: repo.label,
-  repoRoot: repo.repoRoot,
-  fallbackCwd: repo.chats[0]?.focus.cwd,
-  capacity: repo.repoRoot ? capacities?.[repo.repoRoot] : undefined,
-})
+/**
+ * Where a row lives, on its bottom line (no repository sections): the
+ * repository, plus the workstation's name when it has one, plus its session
+ * group (the checkout's description: one agent per worktree, so a group is
+ * several checkouts and only this label ties them together). A generated
+ * session-<hex> checkout says nothing a person picked, so its name is left out.
+ */
+export function chatPlace(
+  chat: Pick<SessionChat, 'key' | 'repoLabel' | 'focus' | 'purpose'>,
+) {
+  const root = chat.focus.repo_root
+  const base = chat.key.split('/').filter(Boolean).at(-1) ?? ''
+  const where =
+    !root || chat.key === root || /^session-[0-9a-f]{16}$/.test(base)
+      ? chat.repoLabel
+      : `${chat.repoLabel}/${workstationLabel(base)}`
+  const group = chat.purpose.trim()
+  return group ? `${where} · ${group}` : where
+}
 
 const chatTitle = (row: SessionCard, wtKey: string) => {
   const base = (row.worktree || row.cwd).split('/').filter(Boolean).at(-1) ?? ''

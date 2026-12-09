@@ -91,12 +91,11 @@ it('keeps the chosen session and does not replay a handled new-session request',
     await page.waitForTimeout(300)
     expect(page.url()).toContain('/console/sessions/other')
 
-    // A repository-menu request is one-shot. Remounting the session list must
+    // A new-session request is one-shot. Remounting the session list must
     // not replay it and reopen 新会话 after the user returns from another tab.
-    await page.getByTestId('repo-title').click({ button: 'right' })
     await page
-      .getByTestId('repo-context-menu')
-      .getByRole('menuitem', { name: '新会话' })
+      .getByRole('button', { name: /^新会话/ })
+      .first()
       .click()
     await page.waitForURL('**/console/sessions/new')
     await page.getByRole('link', { name: '我的', exact: true }).first().click()

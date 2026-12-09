@@ -1,6 +1,6 @@
 // Single-session workstation row in the unified Telegram-style flat IM list:
-// 48 px brand avatar, title + optional named-workstation hint, clock time on
-// line 1, draft + neutral preview + unread count on line 2, with swipe
+// 48 px brand avatar, title + clock time on line 1, draft + neutral preview +
+// unread count on line 2, repo[/workstation] + tags on line 3, with swipe
 // actions; its right-click / long-press menu is the list's (session-row-menu).
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -16,7 +16,7 @@ import { useUnavailableProfile } from './agent-profiles'
 import { DraftPill, UnreadBadge } from './session-chat-badges'
 import { prefetchSession } from './console-sessions'
 import type { SessionChat } from './session-chats'
-import { chatTone } from './session-chats'
+import { chatPlace, chatTone } from './session-chats'
 import { useSessionDeletePending } from './session-delete-state'
 import { openSessionRowMenu } from './session-row-manage'
 import { requestNewSession } from './session-new'
@@ -49,6 +49,7 @@ export function ChatRow({
   const warm = () => prefetchSession(client, row.id)
   const selected = row.id === selectedId
   const deleting = useSessionDeletePending(row.id)
+  const place = chatPlace(chat)
   const { menuOpen, armProps } = useArmRowMenu(() => ({
     session: row,
     selected,
@@ -103,7 +104,7 @@ export function ChatRow({
           <span
             className={cn(
               'grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-0.5',
-              sessionRowTracks(row.tags, row.upgrade, row.inbox),
+              sessionRowTracks(row.tags, row.upgrade, row.inbox, place),
             )}
           >
             <span className="flex items-baseline justify-between gap-2">
@@ -151,6 +152,7 @@ export function ChatRow({
               tags={row.tags}
               upgrade={row.upgrade}
               inbox={row.inbox}
+              place={place}
             />
           </span>
         </Link>

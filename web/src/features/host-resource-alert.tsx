@@ -14,6 +14,8 @@ import { useLocale } from '#/lib/locale-context'
 import { markOwnScroll } from './chat-jump-trace'
 import { useConsoleMode, useRemoteState } from './console-mode'
 import { useDeviceState } from './device-state'
+import { RepoCapacityNotice, capacityWarning } from './repo-links-open'
+import { useSessions } from './session-delete-state'
 import { useResourceAlertPreview } from './resource-alert-preview'
 import { useWezdeckRole } from './wezdeck-processes'
 
@@ -56,20 +58,32 @@ export function HostResourceAlert() {
   }, [signature, alerts.length])
   const shown = preview?.alerts ?? alerts
   const down = preview?.offline ?? offline
+  // a repository near its worktree limit (was the repo header's N/limit):
+  // the host's own trouble goes first, one strip at a time
+  const sessions = useSessions()
+  const capacity = capacityWarning(
+    sessions.data?.sessions ?? [],
+    sessions.data?.repo_capacity,
+  )
+  const hostTrouble = down || shown.length > 0
   // the shell's top row (components/deck/global-banner.tsx): it takes room
   // instead of floating over the composer or the tab bar
   return (
     <GlobalBanner
       name="resource"
-      show={down || shown.length > 0}
+      show={hostTrouble || Boolean(capacity)}
       onOwnScroll={(page) => markOwnScroll(page, 'keep-place')}
     >
-      <HostResourceNotice
-        alerts={shown}
-        offline={down}
-        signature={preview?.signature ?? signature}
-        preview={preview !== null}
-      />
+      {hostTrouble || !capacity ? (
+        <HostResourceNotice
+          alerts={shown}
+          offline={down}
+          signature={preview?.signature ?? signature}
+          preview={preview !== null}
+        />
+      ) : (
+        <RepoCapacityNotice warning={capacity} />
+      )}
     </GlobalBanner>
   )
 }

@@ -29,7 +29,7 @@ import {
 import type { SessionCard } from './console-sessions'
 import { useSessionDeletePending } from './session-delete-state'
 import type { SessionChat } from './session-chats'
-import { chatTone } from './session-chats'
+import { chatPlace, chatTone } from './session-chats'
 import { useChatCollapsed } from './session-collapse'
 import { openSessionRowMenu } from './session-row-manage'
 import { requestNewSession } from './session-new'
@@ -220,6 +220,7 @@ export function ChatGroupRow({
   const anchor = chat.sessions.find((session) => session.tmux_pane)
   const [collapsed, toggle] = useChatCollapsed(chat.key)
   const groupLabel = chat.purpose || chat.title
+  const place = chatPlace(chat)
   const groupAriaLabel = groupLabel
   const focusTone = chatTone(chat.focus)
   const focusUnavailable = useUnavailableProfile(chat.focus.agent_profile)
@@ -263,6 +264,7 @@ export function ChatGroupRow({
             chat.focus.tags,
             chat.focus.upgrade,
             chat.focus.inbox,
+            place,
           ),
         )}
       >
@@ -311,6 +313,7 @@ export function ChatGroupRow({
           tags={chat.focus.tags}
           upgrade={chat.focus.upgrade}
           inbox={chat.focus.inbox}
+          place={place}
         />
       </span>
     </Button>
@@ -333,7 +336,7 @@ export function ChatGroupRow({
         aria-hidden
       />
       <GitFork size={12} className="shrink-0 text-brand-label" aria-hidden />
-      <span className="min-w-0 flex-1 truncate font-medium">{groupLabel}</span>
+      <GroupHeaderLabel label={groupLabel} place={place} />
       <span className="shrink-0 text-meta text-brand-label tabular-nums">
         {chat.sessions.length}
       </span>
@@ -398,5 +401,30 @@ export function ChatGroupRow({
         </ul>
       )}
     </div>
+  )
+}
+
+/** an open group's header: its name, and the repo line a folded row shows
+ *  on its bottom line — once when the group is named after it */
+function GroupHeaderLabel({ label, place }: { label: string; place: string }) {
+  if (label === place)
+    return (
+      <span
+        data-testid="chat-place"
+        className="min-w-0 flex-1 truncate font-medium"
+      >
+        {label}
+      </span>
+    )
+  return (
+    <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
+      <span className="min-w-0 shrink truncate font-medium">{label}</span>
+      <span
+        data-testid="chat-place"
+        className="min-w-0 shrink-[2] truncate text-meta text-brand-label"
+      >
+        {place}
+      </span>
+    </span>
   )
 }

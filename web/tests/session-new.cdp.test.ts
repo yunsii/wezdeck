@@ -299,33 +299,32 @@ describe.runIf(attention && devicesFile && stack)(
       await context.close()
     }, 90_000)
 
-    it('starts a new session from the repository heading menu', async () => {
+    it('shows the repository on the row and keeps its links in the row menu', async () => {
       const { context, page } = await approvedPage({
         viewport: { width: 1440, height: 900 },
       })
       await page.goto(`${base}/zh/console/sessions`)
-      const heading = page.locator('[data-repo="phone-repo"]')
-      const trigger = heading.getByTestId('repo-title')
-      await trigger.waitFor({ timeout: 15_000 })
-      // the heading is server-rendered: a right-click before hydration gets
-      // the browser's own menu (flaked under 4 parallel stacks)
+      // no repository heading: the row's bottom line names it
+      const section = page.locator('[data-repo="phone-repo"]')
+      const place = section.getByTestId('chat-place').first()
+      await place.waitFor({ timeout: 15_000 })
+      expect(await page.getByTestId('repo-title').count()).toBe(0)
+      expect(await place.textContent()).toContain('phone-repo')
+      const row = section.locator('[data-session]').first()
+      // server-rendered rows: a right-click before hydration gets the
+      // browser's own menu
       await hydrated(page)
-      const menu = page.getByTestId('repo-context-menu')
-      await trigger.click({ button: 'right' })
+      // a sub-row of a group has the session-row-* ids
+      const menu = page.locator('[data-testid$="-row-context-menu"]')
+      await row.click({ button: 'right' })
       await menu.waitFor({ timeout: 5_000 })
-      expect(await menu.innerText()).toContain('新会话')
+      expect(await menu.innerText()).toContain('仓库外链')
       await page.keyboard.press('Escape')
-      await trigger.focus()
+      await row.focus()
       await page.keyboard.press('Shift+F10')
       await menu.waitFor({ timeout: 5_000 })
-      expect(await menu.innerText()).toContain('新会话')
-      await menu.getByRole('menuitem', { name: '新会话' }).click()
-      await page.waitForURL('**/console/sessions/new')
-      const view = page.getByTestId('new-session-view')
-      await expect
-        .poll(() => view.getByRole('combobox', { name: '仓库' }).textContent())
-        .toContain('phone-repo')
-      expect(await view.getByTestId('new-session-group-name').count()).toBe(0)
+      await page.locator('[data-testid$="-row-repo-links"]').click()
+      await page.getByTestId('repo-links-sheet').waitFor({ timeout: 5_000 })
       await context.close()
     }, 45_000)
 

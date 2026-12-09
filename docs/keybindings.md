@@ -64,5 +64,6 @@ the Web page is closed.
   focus it and press `↑` / `↓`; `Esc` or 完成 leaves. Repositories stay in
   name order. See [`web-pwa.md`](./web-pwa.md).
 - The same row menu (`Shift+F10` / ContextMenu key on a focused row) holds the
-  收件箱 actions: 处理完, 稍后 (a submenu: `→` opens it) and 标星; arrow keys and
-  `Enter` pick. 会话信息 has 处理完 and 标星 buttons.
+  收件箱 actions: 处理完, 稍后 (a submenu: `→` opens it) and 标星, plus 仓库外链
+  (the repository's links; the list has no repository headings); arrow keys
+  and `Enter` pick. 会话信息 has 处理完 and 标星 buttons.

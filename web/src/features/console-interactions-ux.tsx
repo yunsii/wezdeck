@@ -27,7 +27,6 @@ import type { Sample } from './console-interactions-session-rows'
 import type { ChatRepoGroup } from './session-chats'
 import { chatPreview } from './session-chats'
 import { ChatListItem } from './session-list-item'
-import { RepoSectionHeader } from './repo-section-header'
 import { SessionListSkeleton } from './session-skeleton'
 import { TagFilterTrigger } from './session-tag-filter'
 import { ViewTabsBar } from './session-view-tabs'
@@ -117,7 +116,6 @@ function KitRows({
   }
   return (
     <>
-      <RepoSectionHeader label="wezdeck" onOpen={() => {}} />
       <ul
         className="chat-list"
         onClickCapture={(event) => {

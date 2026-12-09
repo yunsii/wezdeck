@@ -45,6 +45,7 @@ import { installWebInputMetricsQueue } from '#/lib/web-input-metrics'
 import { TerminalWindowsSheet } from './terminal-windows'
 import { useSessionListScroll } from './session-list-scroll'
 import { HostResourceAlert } from './host-resource-alert'
+import { RepoLinksHost } from './repo-links-open'
 import { ResourceAlertPreviewProvider } from './resource-alert-preview'
 import { GlobalSessionSearch } from './session-global-search'
 import { useKeyboardBounceHold } from './console-keyboard-hold'
@@ -283,6 +284,8 @@ function ConsoleShell({ children }: { children: React.ReactNode }) {
       className="fixed inset-0 grid grid-rows-[auto_minmax(0,1fr)_auto_auto] overflow-hidden bg-brand-deck text-brand-text"
     >
       <HostResourceAlert />
+      {/* portalled: takes no row of the shell grid */}
+      <RepoLinksHost />
       <div className="grid min-h-0 md:grid-cols-[calc(var(--spacing)*18)_minmax(0,1fr)] md:items-stretch">
         <aside className="vt-sidebar hidden min-h-0 flex-col items-stretch overflow-hidden border-r border-brand-edge bg-brand-deck px-1 py-2 md:flex">
           {/* the brand is the way home (the landing page); language and

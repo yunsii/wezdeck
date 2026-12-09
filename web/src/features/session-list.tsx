@@ -1,5 +1,7 @@
 // 会话 left rail as an IM chat list (Telegram Web orientation): one row per
-// workstation, repo as a quiet section head, unread = waiting or done-unseen.
+// workstation, the repo on each row's bottom line (no section heads — the
+// links moved to the row menu, the worktree warning to the global banner),
+// unread = waiting or done-unseen.
 // A workstation with several sessions becomes a foldable header plus one
 // stable sub-row per session (session-chat-group) — no focus repaint, every
 // session directly reachable. No status Segmented. Opening a single-session
@@ -10,7 +12,7 @@ import { useLingui } from '@lingui/react/macro'
 import { AnimatePresence, m } from 'motion/react'
 import { Link } from '@tanstack/react-router'
 import { PanelsTopLeft } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { AgentAvatar, agentLabel } from './agent-avatar'
 import { StickyBar } from '#/components/deck/sticky-bar'
@@ -24,10 +26,6 @@ import { ChatListItem } from './session-list-item'
 import { SessionRowMenu } from './session-row-menu'
 import { useIsWide } from '#/lib/use-media'
 import { NOT_PAIRED } from '#/lib/remote-link'
-import { RepoLinksSheet } from './repo-links'
-import { MountOnOpen } from '#/components/ui/sheet'
-import type { RepoLinksTarget } from './repo-links'
-import { RepoSectionHeader } from './repo-section-header'
 import { SessionListSkeleton } from './session-skeleton'
 import { SessionViewTabs, ViewEmpty } from './session-view-tabs'
 import { viewGroups } from './session-view-groups'
@@ -46,7 +44,7 @@ import { NewSessionButton } from './session-new'
 import { useStageText } from './session-new-panels'
 import { isVirtualSessionId, jobSessionId } from './session-new-route'
 import type { NewSessionJob } from './session-new-route'
-import { buildChatGroups, chatPreview, repoHeaderOf } from './session-chats'
+import { buildChatGroups, chatPreview } from './session-chats'
 import { openGlobalSessionSearch } from './session-global-search'
 import type { SessionChat } from './session-chats'
 import {
@@ -302,8 +300,6 @@ export function SessionList({
   const groups = buildChatGroups(tagged, chatOrder)
   const previewLabels = useChatPreviewLabels()
   const timeOf = useChatTimeLabel()
-  const [linksTarget, setLinksTarget] = useState<RepoLinksTarget | null>(null)
-  const [linksOpen, setLinksOpen] = useState(false)
   const wide = useIsWide()
   const listRoot = useRef<HTMLDivElement>(null)
   // the list on screen is a cached copy being refreshed (web-ux.md §7)
@@ -371,13 +367,6 @@ export function SessionList({
                 data-repo={repo.label}
                 data-repo-key={repo.key}
               >
-                <RepoSectionHeader
-                  {...repoHeaderOf(repo, sessions.data?.repo_capacity)}
-                  onOpen={(target) => {
-                    setLinksTarget(target)
-                    setLinksOpen(true)
-                  }}
-                />
                 {v === 'all' && reorderRepo === repo.key ? (
                   <ReorderBar />
                 ) : null}
@@ -429,13 +418,6 @@ export function SessionList({
           enabled={!loading && !empty && !reorderRepo}
           render={renderView}
         />
-        <MountOnOpen open={linksOpen}>
-          <RepoLinksSheet
-            open={linksOpen}
-            onOpenChange={setLinksOpen}
-            target={linksTarget}
-          />
-        </MountOnOpen>
       </SnoozeProvider>
     </SessionTagsProvider>
   )

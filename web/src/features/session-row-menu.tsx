@@ -7,7 +7,7 @@
 // whose menu is open re-renders for its highlight.
 import { ContextMenu } from '@base-ui/react/context-menu'
 import { useLingui } from '@lingui/react/macro'
-import { Hash, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ExternalLink, Hash, Pencil, Plus, Trash2 } from 'lucide-react'
 import {
   createContext,
   useCallback,
@@ -20,6 +20,8 @@ import {
 import type { SessionCard } from './console-sessions'
 import { useCopySessionReference } from './copy-reference'
 import { useDeviceState } from './device-state'
+import { openRepoLinks, repoLinksTargetOf } from './repo-links-open'
+import { useSessions } from './session-delete-state'
 import { useDeleteSession } from './session-delete'
 import { InboxMenuItems } from './session-inbox-menu'
 import { SessionRowManageItems } from './session-row-manage'
@@ -134,6 +136,7 @@ function RowMenuItems({
   const { t } = useLingui()
   const device = useDeviceState()
   const copyReference = useCopySessionReference()
+  const sessions = useSessions()
   const { session, kind } = spec
   const approved = device.state === 'approved'
   const canStart = approved && Boolean(session.tmux_pane)
@@ -181,6 +184,20 @@ function RowMenuItems({
               {t`New session in this group`}
             </ContextMenu.Item>
           ) : null}
+          {/* the repository's links (was the repo section header's menu) */}
+          <ContextMenu.Item
+            data-testid={`${prefix}-repo-links`}
+            className={menuItemClass}
+            onClick={() =>
+              openRepoLinks(
+                repoLinksTargetOf(session, sessions.data?.repo_capacity),
+                'row-menu',
+              )
+            }
+          >
+            <ExternalLink size={14} aria-hidden />
+            {t`Repository links`}
+          </ContextMenu.Item>
           {canArchive ? (
             <ContextMenu.Item
               className={menuItemClass}

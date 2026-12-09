@@ -313,14 +313,26 @@ export function SessionTagsSlot({
   tags,
   upgrade,
   inbox,
+  place,
 }: {
   tags?: string[]
   upgrade?: AgentUpgrade
   inbox?: SessionInbox
+  /** repo[/workstation] (session-chats chatPlace): the list has no sections */
+  place?: string
 }) {
-  if (!tags?.length && !upgrade && !inboxMarked(inbox)) return null
+  if (!place && !tags?.length && !upgrade && !inboxMarked(inbox)) return null
   return (
     <span className="flex h-[18px] min-w-0 items-center gap-1">
+      {place ? (
+        <span
+          data-testid="chat-place"
+          title={place}
+          className="min-w-0 shrink truncate text-meta leading-4 text-brand-label"
+        >
+          {place}
+        </span>
+      ) : null}
       <InboxTag inbox={inbox} />
       {upgrade ? <UpgradeTag upgrade={upgrade} /> : null}
       <SessionTagsInline tags={tags} />
@@ -360,8 +372,9 @@ export function sessionRowTracks(
   tags?: ReadonlyArray<string>,
   upgrade?: AgentUpgrade,
   inbox?: SessionInbox,
+  place?: string,
 ) {
-  return tags?.length || upgrade || inboxMarked(inbox)
+  return place || tags?.length || upgrade || inboxMarked(inbox)
     ? 'grid-rows-[24px_20px_18px]'
     : 'grid-rows-[24px_20px]'
 }

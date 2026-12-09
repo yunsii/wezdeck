@@ -450,7 +450,8 @@ describe.runIf(attention)('Session keys on the phone', () => {
   }, 30_000)
   it('wide screen: opening a session scrolls its row into the list view', async () => {
     const context = await browser.newContext({
-      viewport: { width: 1280, height: 330 },
+      // the last row wholly below the fold (no repo headings pad the list)
+      viewport: { width: 1280, height: 300 },
       locale: 'zh-CN',
     })
     const page = await context.newPage()
@@ -478,7 +479,8 @@ describe.runIf(attention)('Session keys on the phone', () => {
       })
     const ids = ['nav-a', 'nav-b', 'nav-c', 'nav-d']
     const before = await Promise.all(ids.map(placement))
-    const target = ids.find((_, i) => !before[i].inView)
+    // the farthest: a half-seen row past the fold gets no edge bar
+    const target = ids.filter((_, i) => !before[i].inView).at(-1)
     expect(target, 'a row starts below the short list').toBeTruthy()
     const key = { 'nav-c': 'Alt+l', 'nav-d': 'Alt+k' }[target!] ?? 'Alt+j'
     // the off-screen edge bar must not flash in while the reveal scrolls

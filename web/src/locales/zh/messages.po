@@ -130,6 +130,14 @@ msgstr "{hours} 小时前"
 msgid "{label} {percent}% used"
 msgstr "{label}已用 {percent}%"
 
+#: src/features/repo-links-open.tsx:127
+msgid "{label}: worktrees full ({count}/{limit})"
+msgstr "{label}：工作树已满（{count}/{limit}）"
+
+#: src/features/repo-links-open.tsx:128
+msgid "{label}: worktrees nearly full ({count}/{limit})"
+msgstr "{label}：工作树快满了（{count}/{limit}）"
+
 #: src/features/session-worktree-manager.tsx:402
 msgid "{linked} linked worktrees"
 msgstr "{linked} 个关联 worktree"
@@ -382,7 +390,7 @@ msgstr "跨仓拆单提案已生成，等待你的审批。"
 msgid "A new conversation is starting in this agent"
 msgstr "正在当前 agent 中开始新对话"
 
-#: src/features/session-tags-editor.tsx:348
+#: src/features/session-tags-editor.tsx:360
 msgid "A newer agent is installed ({versions}); the session restarts on it once idle"
 msgstr "已安装更新版本的 Agent（{versions}），会话空闲后会自动重启到新版本"
 
@@ -517,8 +525,8 @@ msgid "Agent name"
 msgstr "Agent 名"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:354
-#: src/features/session-list.tsx:445
+#: src/features/session-list.tsx:350
+#: src/features/session-list.tsx:427
 msgid "Agent sessions"
 msgstr "Agent 会话"
 
@@ -795,7 +803,7 @@ msgstr "归档“{title}”？这会将它从会话列表移除。只要对话�
 
 #: src/features/session-delete.tsx:221
 #: src/features/session-info.tsx:488
-#: src/features/session-row-menu.tsx:190
+#: src/features/session-row-menu.tsx:207
 msgid "Archive session"
 msgstr "归档会话"
 
@@ -925,7 +933,7 @@ msgstr "已恢复自动标题，正在生成…"
 msgid "Automatic refresh"
 msgstr "自动刷新"
 
-#: src/features/session-tags-editor.tsx:345
+#: src/features/session-tags-editor.tsx:357
 msgid "Automatic update restart failed: {failed}"
 msgstr "自动升级重启失败：{failed}"
 
@@ -1409,7 +1417,7 @@ msgstr "折叠子工单"
 msgid "Collapse message editor"
 msgstr "收起编辑器"
 
-#: src/features/session-chat-group.tsx:325
+#: src/features/session-chat-group.tsx:328
 msgid "Collapse sessions"
 msgstr "折叠会话列表"
 
@@ -1586,7 +1594,7 @@ msgstr "控制台"
 msgid "Console ({origin})"
 msgstr "控制台（{origin}）"
 
-#: src/features/console-shell.tsx:307
+#: src/features/console-shell.tsx:310
 msgid "Console navigation"
 msgstr "控制台导航"
 
@@ -1738,7 +1746,7 @@ msgstr "复制引用"
 #: src/features/me-agent-detail.tsx:406
 #: src/features/me-agent-detail.tsx:407
 #: src/features/session-info-actions.tsx:121
-#: src/features/session-row-menu.tsx:158
+#: src/features/session-row-menu.tsx:161
 #: src/features/ticket-info.tsx:154
 #: src/features/ticket-keys.tsx:451
 msgid "Copy reference"
@@ -1913,7 +1921,7 @@ msgstr "创建工单"
 #~ msgid "Create workspace"
 #~ msgstr "创建工作区"
 
-#: src/features/session-list.tsx:203
+#: src/features/session-list.tsx:201
 msgid "Creating sessions"
 msgstr "创建中的会话"
 
@@ -1939,7 +1947,7 @@ msgstr "创建未完成，可在上方重试或修改消息后重发。"
 msgid "Critical"
 msgstr "严重"
 
-#: src/features/host-resource-alert.tsx:159
+#: src/features/host-resource-alert.tsx:173
 msgid "Critical host resource pressure"
 msgstr "主机资源严重告警"
 
@@ -2150,7 +2158,7 @@ msgstr "设备授权"
 #: src/features/console-diagnostics.tsx:202
 #: src/features/console-diagnostics.tsx:226
 #: src/features/console-me.tsx:360
-#: src/features/console-shell.tsx:111
+#: src/features/console-shell.tsx:112
 msgid "Diagnostics"
 msgstr "诊断"
 
@@ -2246,7 +2254,7 @@ msgstr "完成"
 #: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:56
-#: src/features/session-list.tsx:107
+#: src/features/session-list.tsx:105
 #: src/features/session-reorder.tsx:295
 msgid "Done"
 msgstr "已完成"
@@ -2310,9 +2318,9 @@ msgstr "编辑「{tag}」"
 msgid "Edit and resend"
 msgstr "修改重发"
 
-#: src/features/session-chat-group.tsx:358
+#: src/features/session-chat-group.tsx:361
 #: src/features/session-purpose.tsx:59
-#: src/features/session-row-menu.tsx:166
+#: src/features/session-row-menu.tsx:169
 msgid "Edit group name"
 msgstr "修改组名"
 
@@ -2478,7 +2486,7 @@ msgstr "展开子工单"
 msgid "Expand message editor"
 msgstr "展开编辑器"
 
-#: src/features/session-chat-group.tsx:242
+#: src/features/session-chat-group.tsx:243
 msgid "Expand sessions"
 msgstr "展开会话列表"
 
@@ -2500,7 +2508,7 @@ msgstr "失败"
 #: src/features/disk-reclaim-control.tsx:177
 #: src/features/host-schedule.tsx:139
 #: src/features/session-chat-badges.tsx:57
-#: src/features/session-list.tsx:108
+#: src/features/session-list.tsx:106
 msgid "Failed"
 msgstr "失败"
 
@@ -2806,12 +2814,12 @@ msgstr "命中 {hit}%"
 #: src/features/console-host.tsx:115
 #: src/features/console-host.tsx:117
 #: src/features/console-host.tsx:138
-#: src/features/console-shell.tsx:101
+#: src/features/console-shell.tsx:102
 msgid "Host"
 msgstr "主机"
 
-#: src/features/host-resource-alert.tsx:157
-#: src/features/host-resource-alert.tsx:167
+#: src/features/host-resource-alert.tsx:171
+#: src/features/host-resource-alert.tsx:181
 #: src/features/me-notifications.tsx:148
 msgid "Host connection interrupted"
 msgstr "主机连接中断"
@@ -2830,11 +2838,11 @@ msgstr "主机健康"
 msgid "Host offline"
 msgstr "主机离线"
 
-#: src/features/host-resource-alert.tsx:145
+#: src/features/host-resource-alert.tsx:159
 msgid "Host resource status"
 msgstr "主机资源状态"
 
-#: src/features/host-resource-alert.tsx:161
+#: src/features/host-resource-alert.tsx:175
 msgid "Host resource warning"
 msgstr "主机资源预警"
 
@@ -3314,7 +3322,7 @@ msgstr "正在加载 WSL 任务…"
 #: src/features/repo-links.tsx:149
 #: src/features/session-global-search-results.tsx:124
 #: src/features/session-header.tsx:340
-#: src/features/session-skeleton.tsx:23
+#: src/features/session-skeleton.tsx:22
 msgid "Loading…"
 msgstr "加载中…"
 
@@ -3610,7 +3618,7 @@ msgstr "自动命名会话"
 msgid "Native"
 msgstr "原生"
 
-#: src/features/session-list.tsx:106
+#: src/features/session-list.tsx:104
 msgid "Needs a decision"
 msgstr "需要确认"
 
@@ -3666,10 +3674,9 @@ msgstr "新对话已开始"
 msgid "New line"
 msgstr "换行"
 
-#: src/features/repo-section-header.tsx:145
 #: src/features/sent-history-row.tsx:119
 #: src/features/session-chat-group.tsx:170
-#: src/features/session-list.tsx:221
+#: src/features/session-list.tsx:219
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:381
 #: src/features/session-new-job.tsx:381
@@ -3691,13 +3698,13 @@ msgstr "新会话组"
 
 #: src/features/repo-section-header.tsx:119
 #: src/features/repo-section-header.tsx:120
-msgid "New session in {label}"
-msgstr "在 {label} 新建会话"
+#~ msgid "New session in {label}"
+#~ msgstr "在 {label} 新建会话"
 
-#: src/features/session-chat-group.tsx:373
+#: src/features/session-chat-group.tsx:376
 #: src/features/session-info.tsx:461
 #: src/features/session-new-header.tsx:35
-#: src/features/session-row-menu.tsx:181
+#: src/features/session-row-menu.tsx:184
 #: src/features/session-worktree-detail.tsx:172
 msgid "New session in this group"
 msgstr "在此组新建会话"
@@ -3813,7 +3820,7 @@ msgstr "还没有动态"
 msgid "No Agent session in this window"
 msgstr "此窗口没有 Agent 会话"
 
-#: src/features/session-list.tsx:344
+#: src/features/session-list.tsx:340
 msgid "No agent sessions are running."
 msgstr "现在没有正在运行的 Agent 会话。"
 
@@ -3858,7 +3865,7 @@ msgstr "这张工单还没有后台运行记录。"
 msgid "No history samples"
 msgstr "暂无历史样本"
 
-#: src/features/session-list.tsx:110
+#: src/features/session-list.tsx:108
 msgid "No human message yet"
 msgstr "还没有人工消息"
 
@@ -3947,7 +3954,7 @@ msgstr "暂无已记录的会话标题。"
 msgid "No sessions match that search."
 msgstr "没有匹配的会话。"
 
-#: src/features/session-list.tsx:343
+#: src/features/session-list.tsx:339
 msgid "No sessions with this tag."
 msgstr "没有带此标签的会话。"
 
@@ -4905,7 +4912,7 @@ msgstr "刷新"
 msgid "Remaining"
 msgstr "剩余"
 
-#: src/features/console-shell.tsx:298
+#: src/features/console-shell.tsx:301
 msgid "Remote"
 msgstr "远程"
 
@@ -5089,7 +5096,7 @@ msgstr "按仓库设置"
 
 #: src/features/repo-links.tsx:267
 #: src/features/repo-links.tsx:499
-#: src/features/repo-section-header.tsx:154
+#: src/features/session-row-menu.tsx:199
 msgid "Repository links"
 msgstr "仓库外链"
 
@@ -5163,8 +5170,8 @@ msgstr "重置时间 {reset}"
 msgid "Resetting the workstation onto the latest main branch…"
 msgstr "正在把工作站重置到最新主分支…"
 
-#: src/features/host-resource-alert.tsx:121
-#: src/features/host-resource-alert.tsx:162
+#: src/features/host-resource-alert.tsx:135
+#: src/features/host-resource-alert.tsx:176
 msgid "Resource monitor is stale"
 msgstr "资源监测已中断"
 
@@ -5597,7 +5604,7 @@ msgstr "搜索结果"
 #: src/features/session-global-search-results.tsx:54
 #: src/features/session-global-search-results.tsx:55
 #: src/features/session-global-search.tsx:195
-#: src/features/session-list.tsx:132
+#: src/features/session-list.tsx:130
 msgid "Search sessions"
 msgstr "搜索会话"
 
@@ -5618,7 +5625,7 @@ msgstr "搜索工作树"
 msgid "Searching members…"
 msgstr "正在查询成员…"
 
-#: src/features/console-shell.tsx:401
+#: src/features/console-shell.tsx:404
 msgid "Sections"
 msgstr "栏目"
 
@@ -5829,18 +5836,18 @@ msgstr "会话视图"
 msgid "Sessions"
 msgstr "会话数"
 
-#: src/features/console-shell.tsx:91
+#: src/features/console-shell.tsx:92
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:315
-#: src/features/session-list.tsx:176
-#: src/features/session-list.tsx:477
+#: src/features/session-list.tsx:174
+#: src/features/session-list.tsx:459
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:400
 msgctxt "nav"
 msgid "Sessions"
 msgstr "会话"
 
-#: src/features/session-list.tsx:424
+#: src/features/session-list.tsx:413
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 
@@ -5848,7 +5855,7 @@ msgstr "会话通过远程链接读取，这台设备还没配对。在主机上
 #: src/features/console-me.tsx:466
 #: src/features/console-me.tsx:468
 #: src/features/console-me.tsx:491
-#: src/features/console-shell.tsx:118
+#: src/features/console-shell.tsx:119
 msgid "Settings"
 msgstr "我的"
 
@@ -5959,7 +5966,7 @@ msgstr "能力 · {count}"
 msgid "Skills this agent was given"
 msgstr "这个 agent 加载的能力"
 
-#: src/features/console-shell.tsx:359
+#: src/features/console-shell.tsx:362
 msgid "Skip to content"
 msgstr "跳到内容"
 
@@ -6309,7 +6316,7 @@ msgstr "系统默认不可用"
 msgid "System disk"
 msgstr "系统盘"
 
-#: src/features/host-resource-alert.tsx:105
+#: src/features/host-resource-alert.tsx:119
 msgid "System disk is low: {gib} GiB free"
 msgstr "系统盘空间不足：剩余 {gib} GiB"
 
@@ -6432,7 +6439,7 @@ msgid "Terminal settings unavailable"
 msgstr "终端设置暂不可用"
 
 #: src/features/session-info-actions.tsx:185
-#: src/features/session-list.tsx:153
+#: src/features/session-list.tsx:151
 #: src/features/terminal-windows.tsx:269
 msgid "Terminal windows"
 msgstr "终端窗口"
@@ -6471,7 +6478,7 @@ msgstr "Agent 在问你（第 {number}/{total} 题）"
 msgid "The agent is waiting for your answer"
 msgstr "Agent 在等你回答"
 
-#: src/features/session-tags-editor.tsx:347
+#: src/features/session-tags-editor.tsx:359
 msgid "The agent started without output-rate telemetry; the session restarts with it once idle"
 msgstr "Agent 启动时没接上输出速率采集，会话空闲后会自动重启补上"
 
@@ -6581,7 +6588,7 @@ msgid "This browser does not support Web Push notifications."
 msgstr "当前浏览器不支持 Web Push 通知。"
 
 #: src/features/console-me.tsx:274
-#: src/features/console-shell.tsx:296
+#: src/features/console-shell.tsx:299
 #: src/features/me-input-metrics.tsx:121
 msgid "This computer"
 msgstr "本机"
@@ -6724,7 +6731,7 @@ msgstr "已创建工单 {ticketId}（AI 正在后台整理）"
 #: src/features/collab-top-bar.tsx:54
 #: src/features/collab-top-bar.tsx:54
 #: src/features/console-activity.tsx:239
-#: src/features/console-shell.tsx:106
+#: src/features/console-shell.tsx:107
 msgid "Ticket activity"
 msgstr "工单动态"
 
@@ -6774,7 +6781,7 @@ msgstr "工单等你回复"
 #: src/features/console-activity.tsx:235
 #: src/features/console-activity.tsx:246
 #: src/features/console-collab.tsx:322
-#: src/features/console-shell.tsx:96
+#: src/features/console-shell.tsx:97
 #: src/features/landing-page.tsx:107
 msgid "Tickets"
 msgstr "工单"
@@ -7050,12 +7057,12 @@ msgid "Untracked"
 msgstr "未跟踪"
 
 #: src/features/session-tag-filter.tsx:123
-#: src/features/session-tags-editor.tsx:354
+#: src/features/session-tags-editor.tsx:366
 msgid "Update failed"
 msgstr "升级失败"
 
 #: src/features/session-tag-filter.tsx:122
-#: src/features/session-tags-editor.tsx:354
+#: src/features/session-tags-editor.tsx:366
 msgid "Update pending"
 msgstr "可升级"
 
@@ -7168,11 +7175,12 @@ msgstr "经 {handler}"
 msgid "via {handlerRepo}"
 msgstr "经 {handlerRepo}"
 
-#: src/features/host-resource-alert.tsx:136
+#: src/features/host-resource-alert.tsx:150
 msgid "View connection"
 msgstr "查看连接"
 
-#: src/features/host-resource-alert.tsx:136
+#: src/features/host-resource-alert.tsx:150
+#: src/features/repo-links-open.tsx:138
 msgid "View details"
 msgstr "查看详情"
 
@@ -7288,7 +7296,7 @@ msgstr "等你回复"
 #: src/features/console-collab.tsx:84
 #: src/features/landing-page.tsx:216
 #: src/features/session-chat-badges.tsx:55
-#: src/features/session-list.tsx:105
+#: src/features/session-list.tsx:103
 #: src/features/tickets-view.tsx:408
 msgid "Waiting on you"
 msgstr "等你处理"
@@ -7407,16 +7415,16 @@ msgstr "WebSocket 中转"
 msgid "Weekly limit"
 msgstr "每周额度"
 
-#: src/features/console-shell.tsx:293
 #: src/features/console-shell.tsx:296
-#: src/features/console-shell.tsx:298
 #: src/features/console-shell.tsx:299
-#: src/features/console-shell.tsx:451
+#: src/features/console-shell.tsx:301
+#: src/features/console-shell.tsx:302
+#: src/features/console-shell.tsx:454
 #: src/features/session-skills.tsx:47
 msgid "WezDeck"
 msgstr "WezDeck"
 
-#: src/features/host-resource-alert.tsx:118
+#: src/features/host-resource-alert.tsx:132
 msgid "WezDeck {role}: {files} open files, {rss} MiB"
 msgstr "WezDeck {role}：打开 {files} 个文件，占用 {rss} MiB"
 
@@ -7576,7 +7584,7 @@ msgstr "运行中"
 #: src/features/chat-turn.tsx:196
 #: src/features/landing-page.tsx:344
 #: src/features/session-chat-badges.tsx:54
-#: src/features/session-list.tsx:109
+#: src/features/session-list.tsx:107
 msgid "Working"
 msgstr "运行中"
 
@@ -7601,6 +7609,10 @@ msgstr "工作树与基线一致（无变更）。"
 msgid "Worktree"
 msgstr "工作树"
 
+#: src/features/repo-links-open.tsx:119
+msgid "Worktree capacity"
+msgstr "工作树容量"
+
 #: src/features/session-worktree-lifecycle.tsx:49
 msgid "Worktree recycled"
 msgstr "工作树已回收"
@@ -7624,7 +7636,6 @@ msgstr "工作树"
 #~ msgstr ""
 
 #: src/features/repo-links.tsx:415
-#: src/features/repo-section-header.tsx:78
 msgid "Worktrees full: {count} / {limit}"
 msgstr "工作树已满：{count} / {limit}"
 
@@ -7635,7 +7646,6 @@ msgstr "工作树已满：{count} / {limit}"
 #~ msgstr ""
 
 #: src/features/repo-links.tsx:416
-#: src/features/repo-section-header.tsx:79
 msgid "Worktrees nearly full: {count} / {limit}"
 msgstr "工作树快满了：{count} / {limit}"
 
@@ -7648,7 +7658,7 @@ msgstr "WSL 通道"
 msgid "WSL CPU load"
 msgstr "WSL CPU 负载"
 
-#: src/features/host-resource-alert.tsx:113
+#: src/features/host-resource-alert.tsx:127
 msgid "WSL CPU load: {load} / {cpus}"
 msgstr "WSL CPU 负载：{load} / {cpus}"
 
@@ -7657,7 +7667,7 @@ msgstr "WSL CPU 负载：{load} / {cpus}"
 msgid "WSL disk"
 msgstr "WSL 磁盘"
 
-#: src/features/host-resource-alert.tsx:107
+#: src/features/host-resource-alert.tsx:121
 msgid "WSL disk is low: {gib} GiB free"
 msgstr "WSL 磁盘空间不足：剩余 {gib} GiB"
 
@@ -7665,7 +7675,7 @@ msgstr "WSL 磁盘空间不足：剩余 {gib} GiB"
 msgid "WSL memory"
 msgstr "WSL 内存"
 
-#: src/features/host-resource-alert.tsx:109
+#: src/features/host-resource-alert.tsx:123
 msgid "WSL memory pressure: {pct}% used"
 msgstr "WSL 内存压力：已用 {pct}%"
 
@@ -7693,7 +7703,7 @@ msgstr "已复制 WSL 会话接力命令"
 #~ msgid "WSL swap"
 #~ msgstr "WSL 交换空间"
 
-#: src/features/host-resource-alert.tsx:111
+#: src/features/host-resource-alert.tsx:125
 msgid "WSL swap pressure: {pct}% used"
 msgstr "WSL 交换空间压力：已用 {pct}%"
 
@@ -7714,7 +7724,7 @@ msgid "yes"
 msgstr "是"
 
 #: src/features/console-activity.tsx:182
-#: src/features/session-list.tsx:121
+#: src/features/session-list.tsx:119
 msgid "Yesterday"
 msgstr "昨天"
 

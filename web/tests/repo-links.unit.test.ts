@@ -7,7 +7,9 @@ import {
   isSafeExternalUrl,
 } from '#/features/repo-links-model'
 import type { RepoLink } from '#/features/repo-links-model'
-import { repoHeaderOf } from '#/features/session-chats'
+import { chatPlace } from '#/features/session-chats'
+import { capacityWarning, repoLinksTargetOf } from '#/features/repo-links-open'
+import type { SessionCard } from '#/features/console-sessions'
 
 const LINKS: Array<RepoLink> = [
   {
@@ -91,26 +93,110 @@ describe('repo-links-model', () => {
   })
 })
 
-describe('repoHeaderOf', () => {
-  const repo = {
-    label: 'wezdeck',
-    repoRoot: '/r/wezdeck',
-    chats: [{ focus: { cwd: '/r/wezdeck/sub' } }],
-  } as unknown as Parameters<typeof repoHeaderOf>[0]
+describe('repoLinksTargetOf', () => {
+  const row = {
+    repo: 'wezterm-config',
+    repo_label: 'wezdeck',
+    repo_root: '/r/wezdeck',
+    cwd: '/r/wezdeck/sub',
+  } as SessionCard
 
-  it('attaches the capacity of its own repository only', () => {
+  it('names the repository by its alias and attaches only its own capacity', () => {
     const capacity = { count: 54, limit: 64, level: 'warn' as const }
-    expect(repoHeaderOf(repo, { '/r/wezdeck': capacity })).toEqual({
+    expect(repoLinksTargetOf(row, { '/r/wezdeck': capacity })).toEqual({
       label: 'wezdeck',
-      repoRoot: '/r/wezdeck',
-      fallbackCwd: '/r/wezdeck/sub',
+      repo: '/r/wezdeck',
+      cwd: undefined,
       capacity,
     })
-    expect(repoHeaderOf(repo, { '/r/other': capacity }).capacity).toBe(
+    expect(repoLinksTargetOf(row, { '/r/other': capacity }).capacity).toBe(
       undefined,
     )
+  })
+
+  it('falls back to the cwd outside a repository', () => {
+    const loose = { cwd: '/tmp/scratch' } as SessionCard
     expect(
-      repoHeaderOf({ ...repo, repoRoot: undefined }, { '': capacity }).capacity,
-    ).toBe(undefined)
+      repoLinksTargetOf(loose, { '': { count: 1, limit: 1, level: 'full' } }),
+    ).toEqual({
+      label: 'scratch',
+      repo: undefined,
+      cwd: '/tmp/scratch',
+      capacity: undefined,
+    })
+  })
+})
+
+describe('capacityWarning', () => {
+  const rows = [
+    { repo: 'a', repo_root: '/r/a', cwd: '/r/a' },
+    { repo: 'b', repo_root: '/r/b', cwd: '/r/b' },
+  ] as Array<SessionCard>
+
+  it('is null with nothing near the limit', () => {
+    expect(capacityWarning(rows, undefined)).toBe(null)
+    expect(capacityWarning(rows, {})).toBe(null)
+  })
+
+  it('picks a full repository over one nearly full', () => {
+    const got = capacityWarning(rows, {
+      '/r/a': { count: 60, limit: 64, level: 'warn' },
+      '/r/b': { count: 20, limit: 20, level: 'full' },
+    })
+    expect(got?.target.label).toBe('b')
+    expect(got?.capacity.level).toBe('full')
+  })
+
+  it('names a repository with no session by its folder', () => {
+    const got = capacityWarning([], {
+      '/r/gone': { count: 9, limit: 10, level: 'warn' },
+    })
+    expect(got?.target).toEqual({
+      label: 'gone',
+      repo: '/r/gone',
+      capacity: { count: 9, limit: 10, level: 'warn' },
+    })
+  })
+})
+
+describe('chatPlace', () => {
+  const chat = (key: string, root = '/r/wezterm-config', purpose = '') => ({
+    key,
+    purpose,
+    repoLabel: 'wezdeck',
+    focus: { repo_root: root } as SessionCard,
+  })
+
+  it('shows only the repository for the primary checkout', () => {
+    expect(chatPlace(chat('/r/wezterm-config'))).toBe('wezdeck')
+  })
+
+  it('adds a named workstation after the repository', () => {
+    expect(chatPlace(chat('/w/wezterm-config/ux-patrol'))).toBe(
+      'wezdeck/ux-patrol',
+    )
+    expect(chatPlace(chat('/w/wezterm-config/dev-inbox'))).toBe('wezdeck/inbox')
+  })
+
+  it('hides a generated session checkout name', () => {
+    expect(chatPlace(chat('/w/wezterm-config/session-6ccd5a413c92e232'))).toBe(
+      'wezdeck',
+    )
+  })
+
+  it('names the session group after the place', () => {
+    expect(
+      chatPlace(
+        chat(
+          '/w/wezterm-config/session-6ccd5a413c92e232',
+          '/r/wezterm-config',
+          'Web 调试验收',
+        ),
+      ),
+    ).toBe('wezdeck · Web 调试验收')
+  })
+
+  it('shows only the label outside a repository', () => {
+    expect(chatPlace(chat('/tmp/x', ''))).toBe('wezdeck')
   })
 })

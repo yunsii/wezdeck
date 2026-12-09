@@ -130,6 +130,14 @@ msgstr "{hours} h ago"
 msgid "{label} {percent}% used"
 msgstr "{label} {percent}% used"
 
+#: src/features/repo-links-open.tsx:127
+msgid "{label}: worktrees full ({count}/{limit})"
+msgstr "{label}: worktrees full ({count}/{limit})"
+
+#: src/features/repo-links-open.tsx:128
+msgid "{label}: worktrees nearly full ({count}/{limit})"
+msgstr "{label}: worktrees nearly full ({count}/{limit})"
+
 #: src/features/session-worktree-manager.tsx:402
 msgid "{linked} linked worktrees"
 msgstr "{linked} linked worktrees"
@@ -382,7 +390,7 @@ msgstr "A multi-repo fanout proposal is waiting for your approval."
 msgid "A new conversation is starting in this agent"
 msgstr "A new conversation is starting in this agent"
 
-#: src/features/session-tags-editor.tsx:348
+#: src/features/session-tags-editor.tsx:360
 msgid "A newer agent is installed ({versions}); the session restarts on it once idle"
 msgstr "A newer agent is installed ({versions}); the session restarts on it once idle"
 
@@ -517,8 +525,8 @@ msgid "Agent name"
 msgstr "Agent name"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:354
-#: src/features/session-list.tsx:445
+#: src/features/session-list.tsx:350
+#: src/features/session-list.tsx:427
 msgid "Agent sessions"
 msgstr "Agent sessions"
 
@@ -795,7 +803,7 @@ msgstr "Archive “{title}”? This removes it from the session list. The conver
 
 #: src/features/session-delete.tsx:221
 #: src/features/session-info.tsx:488
-#: src/features/session-row-menu.tsx:190
+#: src/features/session-row-menu.tsx:207
 msgid "Archive session"
 msgstr "Archive session"
 
@@ -930,7 +938,7 @@ msgstr "Automatic refresh"
 #~ msgid "Automatic update restart failed: {0}"
 #~ msgstr "Automatic update restart failed: {0}"
 
-#: src/features/session-tags-editor.tsx:345
+#: src/features/session-tags-editor.tsx:357
 msgid "Automatic update restart failed: {failed}"
 msgstr "Automatic update restart failed: {failed}"
 
@@ -1412,7 +1420,7 @@ msgstr "Collapse child tickets"
 msgid "Collapse message editor"
 msgstr "Collapse message editor"
 
-#: src/features/session-chat-group.tsx:325
+#: src/features/session-chat-group.tsx:328
 msgid "Collapse sessions"
 msgstr "Collapse sessions"
 
@@ -1589,7 +1597,7 @@ msgstr "Console"
 msgid "Console ({origin})"
 msgstr "Console ({origin})"
 
-#: src/features/console-shell.tsx:307
+#: src/features/console-shell.tsx:310
 msgid "Console navigation"
 msgstr "Console navigation"
 
@@ -1741,7 +1749,7 @@ msgstr "Copy ref"
 #: src/features/me-agent-detail.tsx:406
 #: src/features/me-agent-detail.tsx:407
 #: src/features/session-info-actions.tsx:121
-#: src/features/session-row-menu.tsx:158
+#: src/features/session-row-menu.tsx:161
 #: src/features/ticket-info.tsx:154
 #: src/features/ticket-keys.tsx:451
 msgid "Copy reference"
@@ -1916,7 +1924,7 @@ msgstr "Create ticket"
 #~ msgid "Create workspace"
 #~ msgstr "Create workspace"
 
-#: src/features/session-list.tsx:203
+#: src/features/session-list.tsx:201
 msgid "Creating sessions"
 msgstr "Creating sessions"
 
@@ -1942,7 +1950,7 @@ msgstr "Creation did not finish. Retry or edit your message above."
 msgid "Critical"
 msgstr "Critical"
 
-#: src/features/host-resource-alert.tsx:159
+#: src/features/host-resource-alert.tsx:173
 msgid "Critical host resource pressure"
 msgstr "Critical host resource pressure"
 
@@ -2153,7 +2161,7 @@ msgstr "Device access"
 #: src/features/console-diagnostics.tsx:202
 #: src/features/console-diagnostics.tsx:226
 #: src/features/console-me.tsx:360
-#: src/features/console-shell.tsx:111
+#: src/features/console-shell.tsx:112
 msgid "Diagnostics"
 msgstr "Diagnostics"
 
@@ -2249,7 +2257,7 @@ msgstr "done"
 #: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:56
-#: src/features/session-list.tsx:107
+#: src/features/session-list.tsx:105
 #: src/features/session-reorder.tsx:295
 msgid "Done"
 msgstr "Done"
@@ -2313,9 +2321,9 @@ msgstr "Edit {tag}"
 msgid "Edit and resend"
 msgstr "Edit and resend"
 
-#: src/features/session-chat-group.tsx:358
+#: src/features/session-chat-group.tsx:361
 #: src/features/session-purpose.tsx:59
-#: src/features/session-row-menu.tsx:166
+#: src/features/session-row-menu.tsx:169
 msgid "Edit group name"
 msgstr "Edit group name"
 
@@ -2481,7 +2489,7 @@ msgstr "Expand child tickets"
 msgid "Expand message editor"
 msgstr "Expand message editor"
 
-#: src/features/session-chat-group.tsx:242
+#: src/features/session-chat-group.tsx:243
 msgid "Expand sessions"
 msgstr "Expand sessions"
 
@@ -2503,7 +2511,7 @@ msgstr "failed"
 #: src/features/disk-reclaim-control.tsx:177
 #: src/features/host-schedule.tsx:139
 #: src/features/session-chat-badges.tsx:57
-#: src/features/session-list.tsx:108
+#: src/features/session-list.tsx:106
 msgid "Failed"
 msgstr "Failed"
 
@@ -2809,12 +2817,12 @@ msgstr "hit {hit}%"
 #: src/features/console-host.tsx:115
 #: src/features/console-host.tsx:117
 #: src/features/console-host.tsx:138
-#: src/features/console-shell.tsx:101
+#: src/features/console-shell.tsx:102
 msgid "Host"
 msgstr "Host"
 
-#: src/features/host-resource-alert.tsx:157
-#: src/features/host-resource-alert.tsx:167
+#: src/features/host-resource-alert.tsx:171
+#: src/features/host-resource-alert.tsx:181
 #: src/features/me-notifications.tsx:148
 msgid "Host connection interrupted"
 msgstr "Host connection interrupted"
@@ -2833,11 +2841,11 @@ msgstr "Host health"
 msgid "Host offline"
 msgstr "Host offline"
 
-#: src/features/host-resource-alert.tsx:145
+#: src/features/host-resource-alert.tsx:159
 msgid "Host resource status"
 msgstr "Host resource status"
 
-#: src/features/host-resource-alert.tsx:161
+#: src/features/host-resource-alert.tsx:175
 msgid "Host resource warning"
 msgstr "Host resource warning"
 
@@ -3317,7 +3325,7 @@ msgstr "Loading WSL tasks…"
 #: src/features/repo-links.tsx:149
 #: src/features/session-global-search-results.tsx:124
 #: src/features/session-header.tsx:340
-#: src/features/session-skeleton.tsx:23
+#: src/features/session-skeleton.tsx:22
 msgid "Loading…"
 msgstr "Loading…"
 
@@ -3613,7 +3621,7 @@ msgstr "Names sessions"
 msgid "Native"
 msgstr "Native"
 
-#: src/features/session-list.tsx:106
+#: src/features/session-list.tsx:104
 msgid "Needs a decision"
 msgstr "Needs a decision"
 
@@ -3669,10 +3677,9 @@ msgstr "New conversation started"
 msgid "New line"
 msgstr "New line"
 
-#: src/features/repo-section-header.tsx:145
 #: src/features/sent-history-row.tsx:119
 #: src/features/session-chat-group.tsx:170
-#: src/features/session-list.tsx:221
+#: src/features/session-list.tsx:219
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:381
 #: src/features/session-new-job.tsx:381
@@ -3694,13 +3701,13 @@ msgstr "New session group"
 
 #: src/features/repo-section-header.tsx:119
 #: src/features/repo-section-header.tsx:120
-msgid "New session in {label}"
-msgstr "New session in {label}"
+#~ msgid "New session in {label}"
+#~ msgstr "New session in {label}"
 
-#: src/features/session-chat-group.tsx:373
+#: src/features/session-chat-group.tsx:376
 #: src/features/session-info.tsx:461
 #: src/features/session-new-header.tsx:35
-#: src/features/session-row-menu.tsx:181
+#: src/features/session-row-menu.tsx:184
 #: src/features/session-worktree-detail.tsx:172
 msgid "New session in this group"
 msgstr "New session in this group"
@@ -3816,7 +3823,7 @@ msgstr "No activity yet"
 msgid "No Agent session in this window"
 msgstr "No Agent session in this window"
 
-#: src/features/session-list.tsx:344
+#: src/features/session-list.tsx:340
 msgid "No agent sessions are running."
 msgstr "No agent sessions are running."
 
@@ -3861,7 +3868,7 @@ msgstr "No headless runs recorded for this ticket."
 msgid "No history samples"
 msgstr "No history samples"
 
-#: src/features/session-list.tsx:110
+#: src/features/session-list.tsx:108
 msgid "No human message yet"
 msgstr "No human message yet"
 
@@ -3950,7 +3957,7 @@ msgstr "No session titles recorded yet."
 msgid "No sessions match that search."
 msgstr "No sessions match that search."
 
-#: src/features/session-list.tsx:343
+#: src/features/session-list.tsx:339
 msgid "No sessions with this tag."
 msgstr "No sessions with this tag."
 
@@ -4908,7 +4915,7 @@ msgstr "Reload"
 msgid "Remaining"
 msgstr "Remaining"
 
-#: src/features/console-shell.tsx:298
+#: src/features/console-shell.tsx:301
 msgid "Remote"
 msgstr "Remote"
 
@@ -5092,7 +5099,7 @@ msgstr "Repository default"
 
 #: src/features/repo-links.tsx:267
 #: src/features/repo-links.tsx:499
-#: src/features/repo-section-header.tsx:154
+#: src/features/session-row-menu.tsx:199
 msgid "Repository links"
 msgstr "Repository links"
 
@@ -5166,8 +5173,8 @@ msgstr "Resets {reset}"
 msgid "Resetting the workstation onto the latest main branch…"
 msgstr "Resetting the workstation onto the latest main branch…"
 
-#: src/features/host-resource-alert.tsx:121
-#: src/features/host-resource-alert.tsx:162
+#: src/features/host-resource-alert.tsx:135
+#: src/features/host-resource-alert.tsx:176
 msgid "Resource monitor is stale"
 msgstr "Resource monitor is stale"
 
@@ -5600,7 +5607,7 @@ msgstr "Search results"
 #: src/features/session-global-search-results.tsx:54
 #: src/features/session-global-search-results.tsx:55
 #: src/features/session-global-search.tsx:195
-#: src/features/session-list.tsx:132
+#: src/features/session-list.tsx:130
 msgid "Search sessions"
 msgstr "Search sessions"
 
@@ -5621,7 +5628,7 @@ msgstr "Search worktrees"
 msgid "Searching members…"
 msgstr "Searching members…"
 
-#: src/features/console-shell.tsx:401
+#: src/features/console-shell.tsx:404
 msgid "Sections"
 msgstr "Sections"
 
@@ -5832,18 +5839,18 @@ msgstr "Session views"
 msgid "Sessions"
 msgstr "Sessions"
 
-#: src/features/console-shell.tsx:91
+#: src/features/console-shell.tsx:92
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:315
-#: src/features/session-list.tsx:176
-#: src/features/session-list.tsx:477
+#: src/features/session-list.tsx:174
+#: src/features/session-list.tsx:459
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:400
 msgctxt "nav"
 msgid "Sessions"
 msgstr "Sessions"
 
-#: src/features/session-list.tsx:424
+#: src/features/session-list.tsx:413
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 
@@ -5851,7 +5858,7 @@ msgstr "Sessions come over the remote link, and this device is not paired yet. O
 #: src/features/console-me.tsx:466
 #: src/features/console-me.tsx:468
 #: src/features/console-me.tsx:491
-#: src/features/console-shell.tsx:118
+#: src/features/console-shell.tsx:119
 msgid "Settings"
 msgstr "Settings"
 
@@ -5962,7 +5969,7 @@ msgstr "Skills · {count}"
 msgid "Skills this agent was given"
 msgstr "Skills this agent was given"
 
-#: src/features/console-shell.tsx:359
+#: src/features/console-shell.tsx:362
 msgid "Skip to content"
 msgstr "Skip to content"
 
@@ -6312,7 +6319,7 @@ msgstr "System default unavailable"
 msgid "System disk"
 msgstr "System disk"
 
-#: src/features/host-resource-alert.tsx:105
+#: src/features/host-resource-alert.tsx:119
 msgid "System disk is low: {gib} GiB free"
 msgstr "System disk is low: {gib} GiB free"
 
@@ -6435,7 +6442,7 @@ msgid "Terminal settings unavailable"
 msgstr "Terminal settings unavailable"
 
 #: src/features/session-info-actions.tsx:185
-#: src/features/session-list.tsx:153
+#: src/features/session-list.tsx:151
 #: src/features/terminal-windows.tsx:269
 msgid "Terminal windows"
 msgstr "Terminal windows"
@@ -6474,7 +6481,7 @@ msgstr "The agent is asking you (question {number} of {total})"
 msgid "The agent is waiting for your answer"
 msgstr "The agent is waiting for your answer"
 
-#: src/features/session-tags-editor.tsx:347
+#: src/features/session-tags-editor.tsx:359
 msgid "The agent started without output-rate telemetry; the session restarts with it once idle"
 msgstr "The agent started without output-rate telemetry; the session restarts with it once idle"
 
@@ -6584,7 +6591,7 @@ msgid "This browser does not support Web Push notifications."
 msgstr "This browser does not support Web Push notifications."
 
 #: src/features/console-me.tsx:274
-#: src/features/console-shell.tsx:296
+#: src/features/console-shell.tsx:299
 #: src/features/me-input-metrics.tsx:121
 msgid "This computer"
 msgstr "This computer"
@@ -6727,7 +6734,7 @@ msgstr "Ticket {ticketId} created (AI structuring in background)"
 #: src/features/collab-top-bar.tsx:54
 #: src/features/collab-top-bar.tsx:54
 #: src/features/console-activity.tsx:239
-#: src/features/console-shell.tsx:106
+#: src/features/console-shell.tsx:107
 msgid "Ticket activity"
 msgstr "Ticket activity"
 
@@ -6777,7 +6784,7 @@ msgstr "Ticket waiting on you"
 #: src/features/console-activity.tsx:235
 #: src/features/console-activity.tsx:246
 #: src/features/console-collab.tsx:322
-#: src/features/console-shell.tsx:96
+#: src/features/console-shell.tsx:97
 #: src/features/landing-page.tsx:107
 msgid "Tickets"
 msgstr "Tickets"
@@ -7053,12 +7060,12 @@ msgid "Untracked"
 msgstr "Untracked"
 
 #: src/features/session-tag-filter.tsx:123
-#: src/features/session-tags-editor.tsx:354
+#: src/features/session-tags-editor.tsx:366
 msgid "Update failed"
 msgstr "Update failed"
 
 #: src/features/session-tag-filter.tsx:122
-#: src/features/session-tags-editor.tsx:354
+#: src/features/session-tags-editor.tsx:366
 msgid "Update pending"
 msgstr "Update pending"
 
@@ -7171,11 +7178,12 @@ msgstr "via {handler}"
 msgid "via {handlerRepo}"
 msgstr "via {handlerRepo}"
 
-#: src/features/host-resource-alert.tsx:136
+#: src/features/host-resource-alert.tsx:150
 msgid "View connection"
 msgstr "View connection"
 
-#: src/features/host-resource-alert.tsx:136
+#: src/features/host-resource-alert.tsx:150
+#: src/features/repo-links-open.tsx:138
 msgid "View details"
 msgstr "View details"
 
@@ -7291,7 +7299,7 @@ msgstr "waiting on you"
 #: src/features/console-collab.tsx:84
 #: src/features/landing-page.tsx:216
 #: src/features/session-chat-badges.tsx:55
-#: src/features/session-list.tsx:105
+#: src/features/session-list.tsx:103
 #: src/features/tickets-view.tsx:408
 msgid "Waiting on you"
 msgstr "Waiting on you"
@@ -7410,16 +7418,16 @@ msgstr "WebSocket relay"
 msgid "Weekly limit"
 msgstr "Weekly limit"
 
-#: src/features/console-shell.tsx:293
 #: src/features/console-shell.tsx:296
-#: src/features/console-shell.tsx:298
 #: src/features/console-shell.tsx:299
-#: src/features/console-shell.tsx:451
+#: src/features/console-shell.tsx:301
+#: src/features/console-shell.tsx:302
+#: src/features/console-shell.tsx:454
 #: src/features/session-skills.tsx:47
 msgid "WezDeck"
 msgstr "WezDeck"
 
-#: src/features/host-resource-alert.tsx:118
+#: src/features/host-resource-alert.tsx:132
 msgid "WezDeck {role}: {files} open files, {rss} MiB"
 msgstr "WezDeck {role}: {files} open files, {rss} MiB"
 
@@ -7579,7 +7587,7 @@ msgstr "working"
 #: src/features/chat-turn.tsx:196
 #: src/features/landing-page.tsx:344
 #: src/features/session-chat-badges.tsx:54
-#: src/features/session-list.tsx:109
+#: src/features/session-list.tsx:107
 msgid "Working"
 msgstr "Working"
 
@@ -7604,6 +7612,10 @@ msgstr "Working tree matches base commit (no diff)."
 msgid "Worktree"
 msgstr "Worktree"
 
+#: src/features/repo-links-open.tsx:119
+msgid "Worktree capacity"
+msgstr "Worktree capacity"
+
 #: src/features/session-worktree-lifecycle.tsx:49
 msgid "Worktree recycled"
 msgstr "Worktree recycled"
@@ -7627,7 +7639,6 @@ msgstr "Worktrees"
 #~ msgstr "Worktrees full: {0} / {1}"
 
 #: src/features/repo-links.tsx:415
-#: src/features/repo-section-header.tsx:78
 msgid "Worktrees full: {count} / {limit}"
 msgstr "Worktrees full: {count} / {limit}"
 
@@ -7638,7 +7649,6 @@ msgstr "Worktrees full: {count} / {limit}"
 #~ msgstr "Worktrees nearly full: {0} / {1}"
 
 #: src/features/repo-links.tsx:416
-#: src/features/repo-section-header.tsx:79
 msgid "Worktrees nearly full: {count} / {limit}"
 msgstr "Worktrees nearly full: {count} / {limit}"
 
@@ -7651,7 +7661,7 @@ msgstr "WSL bridge"
 msgid "WSL CPU load"
 msgstr "WSL CPU load"
 
-#: src/features/host-resource-alert.tsx:113
+#: src/features/host-resource-alert.tsx:127
 msgid "WSL CPU load: {load} / {cpus}"
 msgstr "WSL CPU load: {load} / {cpus}"
 
@@ -7660,7 +7670,7 @@ msgstr "WSL CPU load: {load} / {cpus}"
 msgid "WSL disk"
 msgstr "WSL disk"
 
-#: src/features/host-resource-alert.tsx:107
+#: src/features/host-resource-alert.tsx:121
 msgid "WSL disk is low: {gib} GiB free"
 msgstr "WSL disk is low: {gib} GiB free"
 
@@ -7668,7 +7678,7 @@ msgstr "WSL disk is low: {gib} GiB free"
 msgid "WSL memory"
 msgstr "WSL memory"
 
-#: src/features/host-resource-alert.tsx:109
+#: src/features/host-resource-alert.tsx:123
 msgid "WSL memory pressure: {pct}% used"
 msgstr "WSL memory pressure: {pct}% used"
 
@@ -7696,7 +7706,7 @@ msgstr "WSL session relay command copied"
 #~ msgid "WSL swap"
 #~ msgstr "WSL swap"
 
-#: src/features/host-resource-alert.tsx:111
+#: src/features/host-resource-alert.tsx:125
 msgid "WSL swap pressure: {pct}% used"
 msgstr "WSL swap pressure: {pct}% used"
 
@@ -7717,7 +7727,7 @@ msgid "yes"
 msgstr "yes"
 
 #: src/features/console-activity.tsx:182
-#: src/features/session-list.tsx:121
+#: src/features/session-list.tsx:119
 msgid "Yesterday"
 msgstr "Yesterday"
 
