@@ -49,6 +49,13 @@ if [[ "${WEZDECK_WEB_AGENT_PANE:-0}" == "1" && -n "${TMUX_PANE:-}" ]]; then
   tmux set-option -p -t "$TMUX_PANE" @wezdeck_web_agent_pane 1 2>/dev/null || true
 fi
 
+# One agent session per worktree, for every launch path (exit 3 = in use).
+if [[ "${1:-}" == codex && "${2:-}" == --interactive ]]; then
+  bash "$script_dir/agent-worktree-guard.sh" codex "${@:3}" || exit $?
+else
+  bash "$script_dir/agent-worktree-guard.sh" "${1:-}" || exit $?
+fi
+
 # Manual TUI invocations keep the caller's CLI arguments and configuration.
 if [[ "${1:-}" == codex && "${2:-}" == --interactive ]]; then
   shift 2

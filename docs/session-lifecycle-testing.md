@@ -32,20 +32,23 @@ acceptance.
 For every enabled, configured profile, use a paired Web device and the
 dedicated `Web 调试验收` group:
 
-1. Record the original group members and confirm its worktree is clean.
+1. Record the original group members and confirm their worktrees are clean.
+   One agent session per worktree: each member has its own checkout.
 2. Select the profile explicitly and create a grouped session with a short
    marker prompt that forbids tools and file edits. Sample route, job stage,
    detail header, target row and selected row from submit through handoff.
-3. Confirm a real reply and the same profile, worktree, pane process and
+3. Confirm a real reply and the same profile, its own new worktree (cut
+   from the anchor's commit, carrying the group name), pane process and
    session pin through Runtime and tmux. Switch to a sibling and back. Start
    a new agent process in that temporary pane, then send its first prompt;
    sample old, pending and real IDs and confirm the process PID changed.
 4. Delete the temporary session through Web. Verify its ID and pane disappear,
-   the original group members remain and the worktree stays clean.
+   the original group members remain and their worktrees stay clean; the
+   temporary checkout is recycled when it is clean and delivered.
 
-`scripts/dev/session-lifecycle-live-check.sh --worktree /absolute/path`
-checks the registered six-driver group and pane mapping without writing to
-agents. It does not replace steps 2–4. Disabled profiles are checked for the
+`scripts/dev/session-lifecycle-live-check.sh --group 'Web 调试验收'`
+checks the registered six-driver group (six members, six checkouts) and pane
+mapping without writing to agents. It does not replace steps 2–4. Disabled profiles are checked for the
 unavailable label and debug entry; do not count them as successful live runs.
 Do not claim real-driver acceptance from the isolated gate alone.
 

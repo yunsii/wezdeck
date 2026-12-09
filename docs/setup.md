@@ -209,7 +209,10 @@ zsh -ilc 'whence -w grok; [[ -n ${WEZDECK_REPO:-} ]] && echo "WEZDECK_REPO=$WEZD
 Install [`wezdeck-codex.env`](../wezterm-x/local.example/shell-env.d/wezdeck-codex.env)
 in the same directory to route interactive `codex` in tmux through the
 WezDeck launcher. It passes through CLI arguments such as `resume <id>` and
-uses a per-client app-server so Web input reaches the correct pane.
+uses a per-client app-server so Web input reaches the correct pane. The same
+file wraps interactive `claude` with the one-session-per-worktree check
+(`agent-worktree-guard.sh`); `claude -p` and `claude update` pass straight
+through.
 
 Without the snippet, copying `*.env` into `~/.config/shell-env.d/` only affects managed agents. A direct `grok` then follows PATH and, after `grok update`, can be the bare ELF again.
 

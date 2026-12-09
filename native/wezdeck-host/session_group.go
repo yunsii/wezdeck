@@ -90,17 +90,11 @@ func startGroupedSessionWithAttachments(id, agent, prompt, groupName string, att
 		at:           now,
 		outboxID:     outboxRec.ID,
 	}
-	unlock, err := lockSessionWorktree(tree)
-	if err != nil {
-		return nil, err
-	}
+	// The anchor's checkout is only read (its commit); the member gets its
+	// own, under the repository's creation lock (createGroupCheckout). Holding
+	// the anchor's lock too would deadlock when the anchor is the primary
+	// checkout, whose lock is the repository's.
 	newJobsMu.Lock()
-	if reusing[tree] != "" {
-		newJobsMu.Unlock()
-		unlock()
-		return nil, errors.New("another operation is using this worktree")
-	}
-	reusing[tree] = job.ID
 	for existingID, existing := range newJobs {
 		if time.Since(existing.at) > time.Hour {
 			delete(newJobs, existingID)
@@ -109,8 +103,6 @@ func startGroupedSessionWithAttachments(id, agent, prompt, groupName string, att
 	newJobs[job.ID] = job
 	newJobsMu.Unlock()
 	go func() {
-		defer unlock()
-		defer releaseSessionWorktree(tree)
 		started := time.Now()
 		tel := newSessionTelemetry{Stage: "window"}
 		err := runGroupedSessionWithTelemetry(job.ID, id, entry, repo, tree, agent, prompt, groupName, debugUnavailable, &tel)
@@ -168,6 +160,15 @@ func runGroupedSessionWithTelemetry(jobID, anchorID string, anchor attention.Ent
 	if err != nil || checkout != tree || current.TmuxPane != anchor.TmuxPane || current.TmuxSocket != anchor.TmuxSocket {
 		return errors.New("the source session changed before launch")
 	}
+	// the new member's own checkout, from the anchor's commit
+	groupName = anchorGroupName(repo, tree, groupName)
+	setJob(jobID, func(j *newSessionJob) { j.Stage = "worktree" })
+	member, err := createGroupCheckout(repo, tree, groupName)
+	if err != nil {
+		return err
+	}
+	tree = member
+	setJob(jobID, func(j *newSessionJob) { j.Worktree = member })
 	// A detached sibling window preserves the existing window layout and focus.
 	session, err := tmux.Command(anchor.TmuxSocket, "display-message", "-p", "-t", anchor.TmuxPane, "#{session_id}").Output()
 	if err != nil {
@@ -199,16 +200,7 @@ func runGroupedSessionWithTelemetry(jobID, anchorID string, anchor attention.Ent
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	defer cancel()
 	setJob(jobID, func(j *newSessionJob) { j.Stage = "starting" })
-	return sendNewSessionPromptWithTelemetry(ctx, jobID, anchor.TmuxSocket, pane, prompt, func() string {
-		if groupName == "" {
-			return ""
-		}
-		if err := saveSessionGroupName(repo, tree, groupName); err != nil {
-			hostlog.Logf("session_group_name", "job=%s outcome=failed err=%q", jobID, err)
-			return strutil.Clip(err.Error(), 300)
-		}
-		return ""
-	}, tel)
+	return sendNewSessionPromptWithTelemetry(ctx, jobID, anchor.TmuxSocket, pane, prompt, func() string { return "" }, tel)
 }
 
 func deleteGroupedSession(args json.RawMessage) (any, error) {
@@ -713,19 +705,4 @@ func reclaimSessionWorktree(repo, tree string, force bool) string {
 		return "retained"
 	}
 	return "removed"
-}
-
-// The group belongs to the checkout. Managed workstations share the same
-// description writer as the terminal. The primary checkout uses its branch
-// description because the workstation command only accepts linked checkouts.
-func saveSessionGroupName(repo, tree, name string) error {
-	if repo != tree {
-		args, err := json.Marshal(map[string]string{"worktree": tree, "text": name})
-		if err != nil {
-			return err
-		}
-		_, err = describeWorktree(args)
-		return err
-	}
-	return describePrimaryCheckout(repo, name)
 }

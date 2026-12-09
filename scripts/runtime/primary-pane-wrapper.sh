@@ -74,6 +74,10 @@ fall_back_to_login_shell() {
   # Without this, the exec'd shell can appear frozen to the user (no echo,
   # no line buffering).
   stty sane 2>/dev/null || true
+  # the agent is gone: the worktree is free again (agent-worktree-guard.sh)
+  if [[ -n "${TMUX_PANE:-}" ]]; then
+    tmux set-option -p -u -t "$TMUX_PANE" @wezdeck_agent_tree 2>/dev/null || true
+  fi
   exec "$login_shell" -l
 }
 

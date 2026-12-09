@@ -181,7 +181,7 @@ func TestDeleteOldSessionAfterPaneStartsAnotherAgent(t *testing.T) {
 	}
 }
 
-func TestGroupedSessionStartsInSameCheckoutAndDeletesOnlyItsPane(t *testing.T) {
+func TestGroupedSessionGetsItsOwnCheckoutAndDeletesOnlyItsPane(t *testing.T) {
 	dir, socket, original, _ := restartFixture(t)
 	t.Setenv("WEZDECK_ACCESS_LEDGER", filepath.Join(dir, "ledger.json"))
 	run := func(name string, args ...string) string {
@@ -193,6 +193,8 @@ func TestGroupedSessionStartsInSameCheckoutAndDeletesOnlyItsPane(t *testing.T) {
 		return strings.TrimSpace(string(out))
 	}
 	run("git", "init", "-q", dir)
+	run("git", "-C", dir, "-c", "user.name=T", "-c", "user.email=t@example.com", "commit", "--allow-empty", "-qm", "base")
+	base := run("git", "-C", dir, "rev-parse", "HEAD")
 	runTmux := func(args ...string) string {
 		return run("tmux", append([]string{"-S", socket}, args...)...)
 	}
@@ -209,16 +211,25 @@ func TestGroupedSessionStartsInSameCheckoutAndDeletesOnlyItsPane(t *testing.T) {
 		t.Fatal(err)
 	}
 	job := waitJob(t, result.(map[string]any)["job"].(string))
-	if job.Stage != "done" || job.Worktree != dir || job.Warning != "" {
+	member := job.Worktree
+	// one session per worktree: the member has its own generated checkout,
+	// cut from the anchor's commit, carrying the group's name
+	if job.Stage != "done" || member == dir || !generatedSessionWorktreeName.MatchString(filepath.Base(member)) || job.Warning != "" {
 		t.Fatalf("job: %+v", job)
 	}
-	branch := run("git", "-C", dir, "symbolic-ref", "--short", "HEAD")
+	if got := run("git", "-C", member, "rev-parse", "HEAD"); got != base {
+		t.Fatalf("member checkout at %s, want the anchor's %s", got, base)
+	}
+	branch := run("git", "-C", member, "symbolic-ref", "--short", "HEAD")
 	if got := worktreeDescription(dir, branch); got != "会话列表答疑" {
 		t.Fatalf("unexpected group name: %q", got)
 	}
-	pane := runTmux("display-message", "-p", "-t", "work:"+filepath.Base(dir)+"-grok", "#{pane_id}")
-	if pane == original || runTmux("display-message", "-p", "-t", pane, "#{pane_current_path}") != dir {
-		t.Fatalf("new pane %q did not start independently in %s", pane, dir)
+	if !ownedSessionWorktree(dir, member) {
+		t.Fatal("member checkout is not marked as generated (处理完 could not recycle it)")
+	}
+	pane := runTmux("display-message", "-p", "-t", "work:"+filepath.Base(member)+"-grok", "#{pane_id}")
+	if pane == original || runTmux("display-message", "-p", "-t", pane, "#{pane_current_path}") != member {
+		t.Fatalf("new pane %q did not start in its own checkout %s", pane, member)
 	}
 	if got := runTmux("capture-pane", "-p", "-t", pane); !strings.Contains(got, "answer in a separate conversation") {
 		t.Fatalf("first prompt missing: %s", got)
@@ -231,7 +242,10 @@ func TestGroupedSessionStartsInSameCheckoutAndDeletesOnlyItsPane(t *testing.T) {
 	if debugJob.Stage != "done" {
 		t.Fatalf("debug job: %+v", debugJob)
 	}
-	debugPane := runTmux("display-message", "-p", "-t", "work:"+filepath.Base(dir)+"-claude", "#{pane_id}")
+	if debugJob.Worktree == member || debugJob.Worktree == dir {
+		t.Fatalf("second member shares a checkout: %s", debugJob.Worktree)
+	}
+	debugPane := runTmux("display-message", "-p", "-t", "work:"+filepath.Base(debugJob.Worktree)+"-claude", "#{pane_id}")
 	if got := runTmux("show-window-options", "-v", "-t", debugPane, "@wezdeck_debug_unavailable"); got != "1" {
 		t.Fatalf("debug override missing from new window: %q", got)
 	}

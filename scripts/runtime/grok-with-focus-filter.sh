@@ -483,6 +483,12 @@ if [[ "${GROK_FOCUS_FILTER_SKIP_ENSURE:-0}" != "1" ]]; then
   ensure_wrapper
 fi
 
+# typed `grok` lands here, not in agent-launcher.sh: one session per worktree
+guard="$SCRIPT_DIR/agent-worktree-guard.sh"
+if [[ -f "$guard" ]]; then
+  bash "$guard" grok "$@" || exit $?
+fi
+
 REAL_BIN="$(resolve_real_bin)"
 export GROK_REAL_BIN="$REAL_BIN"
 
