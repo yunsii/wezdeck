@@ -21,8 +21,10 @@
 #               reply), <run_root>/tools.jsonl (one {"name","input"} per tool
 #               call, same shape for every backend), run.json (metrics)
 #
-# Agents run in write mode (bypassPermissions on the host): a case may only
-# rely on side effects inside <run_root>. Fixtures sit under $HOME because
+# Agents run in write mode with full access (claude bypassPermissions, codex
+# danger-full-access — workspace-write keeps .git read-only, which would make
+# git cases measure the sandbox): a case may only rely on side effects inside
+# <run_root>. Fixtures sit under $HOME because
 # Claude Code loads no CLAUDE.md for cwds under /tmp.
 #
 # Env: HOST_AGENT_INVOKE_MOCK=1 (+ _MOCK_STREAM) → offline run, no LLM.
@@ -104,7 +106,7 @@ for c in "${cases[@]}"; do
       rc=0
       host_agent_invoke_run --backend "$backend" --mode write --cwd "$root/repo" \
         --prompt-file "$cases_dir/$c/prompt.md" --log "$root/cli.log" \
-        --run-dir "$root" --run-id run --user-profile "$prof_arg" \
+        --run-dir "$root" --run-id run --user-profile "$prof_arg" --full-access \
         ${model:+--model "$model"} ${effort:+--effort "$effort"} || rc=$?
       python3 "$here/normalize.py" "$root/run.stream.jsonl" "$root/final.txt" "$root/tools.jsonl" \
         || { : >"$root/final.txt"; : >"$root/tools.jsonl"; }

@@ -281,6 +281,20 @@ else
   bad "without user-profile: settings unchanged"
 fi
 
+host_agent_invoke_run --backend codex --mode write --cwd "$cwd" --prompt-file "$prompt" --log "$log" --run-dir "$tmp/runs-fa" --run-id fa --full-access
+host_agent_invoke_run --backend codex --mode write --cwd "$cwd" --prompt-file "$prompt" --log "$log" --run-dir "$tmp/runs-ws" --run-id ws
+if jq -e '.invocation.argv | (index("danger-full-access") != null) and (index("workspace-write") == null)' "$tmp/runs-fa/fa.launch.json" >/dev/null \
+  && jq -e '.invocation.argv | index("workspace-write") != null' "$tmp/runs-ws/ws.launch.json" >/dev/null; then
+  ok "codex --full-access → danger-full-access; default stays workspace-write"
+else
+  bad "codex --full-access sandbox argv"
+fi
+if host_agent_invoke_run --backend codex --mode read --cwd "$cwd" --prompt-file "$prompt" --log "$log" --full-access 2>/dev/null; then
+  bad "--full-access rejected in read mode"
+else
+  ok "--full-access rejected in read mode"
+fi
+
 # Review providers must call shared invoke (not private env|claude case).
 prov="$here/../../../skills/adversarial-review/lib/providers"
 if grep -q 'host_agent_invoke_run' "$prov/claude.sh" \

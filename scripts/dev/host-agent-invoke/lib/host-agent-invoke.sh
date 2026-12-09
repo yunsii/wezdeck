@@ -8,7 +8,7 @@
 # Public:
 #   host_agent_invoke_run --backend NAME --mode read|write --cwd DIR \
 #     --prompt-file PATH [--add-dir PATH] [--log PATH] [--effort LEVEL] \
-#     [--model ID] [--capture] [--user-profile DIR|none]
+#     [--model ID] [--capture] [--user-profile DIR|none] [--full-access]
 #     [--allow-tool RULE]... [--append-system-file F] [--max-turns N]   (read profile)
 #     [--run-dir DIR [--run-id ID] [--launch-extra JSON_FILE]
 #      [--sink-py FILE --sink-arg ARG]] [--resume SESSION_ID [--fork]]
@@ -18,6 +18,10 @@
 #                <run>.stream.jsonl and writes the run record <run>.json
 #                (lib/run_observe.py). Exclusive with --capture.
 #   --resume / --fork → continue or branch a prior backend session by id.
+#   --full-access → write mode only: codex runs with
+#                `--sandbox danger-full-access` instead of workspace-write (which
+#                keeps .git read-only), matching claude's bypassPermissions.
+#                For evals whose cases commit or push inside a scratch root.
 #   --user-profile → swap the user-level profile for this run. DIR stages
 #                DIR/AGENTS.md (./topic.md links made absolute); `none` runs
 #                with no user-level profile. Used by profile evals
@@ -237,7 +241,11 @@ _host_agent_cli_argv() {
         fi
         _HOST_AGENT_ARGV+=(--json)
       elif [ "$mode" = "write" ]; then
-        _HOST_AGENT_ARGV+=(--sandbox workspace-write -c 'approval_policy="never"')
+        if [ "${_HOST_AGENT_FULL_ACCESS:-0}" = "1" ]; then
+          _HOST_AGENT_ARGV+=(--sandbox danger-full-access -c 'approval_policy="never"')
+        else
+          _HOST_AGENT_ARGV+=(--sandbox workspace-write -c 'approval_policy="never"')
+        fi
         [ "$observe" = "1" ] && _HOST_AGENT_ARGV+=(--json)
       else
         _HOST_AGENT_ARGV+=(--json --sandbox read-only)
@@ -258,7 +266,7 @@ host_agent_invoke_run() {
   local backend="" mode="read" cwd="" prompt_file="" add_dir="" log_path="" effort="" model=""
   local capture=0 run_dir="" run_id="" resume="" fork=0 launch_extra="" sink_py="" sink_arg="" system_file=""
   local -a _HOST_AGENT_ALLOW=()
-  local _HOST_AGENT_MAX_TURNS="" _HOST_AGENT_SYSTEM_TEXT="" _HOST_AGENT_USER_PROFILE="" _HOST_AGENT_CODEX_HOME=""
+  local _HOST_AGENT_MAX_TURNS="" _HOST_AGENT_SYSTEM_TEXT="" _HOST_AGENT_USER_PROFILE="" _HOST_AGENT_CODEX_HOME="" _HOST_AGENT_FULL_ACCESS=0
   while [ $# -gt 0 ]; do
     case "$1" in
       --backend) backend="${2:-}"; shift 2 ;;
@@ -281,6 +289,7 @@ host_agent_invoke_run() {
       --append-system-file) system_file="${2:-}"; shift 2 ;;
       --max-turns) _HOST_AGENT_MAX_TURNS="${2:-}"; shift 2 ;;
       --user-profile) _HOST_AGENT_USER_PROFILE="${2:-}"; shift 2 ;;
+      --full-access) _HOST_AGENT_FULL_ACCESS=1; shift ;;
       *)
         printf 'host_agent_invoke_run: unknown option %s\n' "$1" >&2
         return 1
@@ -304,6 +313,10 @@ host_agent_invoke_run() {
     return 1
     ;;
   esac
+  if [ "$_HOST_AGENT_FULL_ACCESS" = "1" ] && [ "$mode" != "write" ]; then
+    printf 'host_agent_invoke_run: --full-access needs --mode write\n' >&2
+    return 1
+  fi
   if [ -n "$_HOST_AGENT_USER_PROFILE" ]; then
     case "$backend" in claude|codex) ;; *)
       printf 'host_agent_invoke_run: --user-profile supports claude and codex (got %s)\n' "$backend" >&2
