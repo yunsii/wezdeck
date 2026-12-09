@@ -1146,7 +1146,7 @@ msgstr "Cancel"
 msgid "Cancel (Esc)"
 msgstr "Cancel (Esc)"
 
-#: src/features/session-inbox-menu.tsx:174
+#: src/features/session-inbox-menu.tsx:177
 msgid "Cancel snooze"
 msgstr "Cancel snooze"
 
@@ -1976,7 +1976,7 @@ msgstr "Current runner"
 msgid "Current sample is from the foreground WezTerm window."
 msgstr "Current sample is from the foreground WezTerm window."
 
-#: src/features/session-inbox-menu.tsx:167
+#: src/features/session-inbox-menu.tsx:170
 msgid "Custom…"
 msgstr "Custom…"
 
@@ -3412,12 +3412,12 @@ msgstr "Manual /rename"
 msgid "Manual fields"
 msgstr "Manual fields"
 
-#: src/features/session-inbox-menu.tsx:253
+#: src/features/session-inbox-menu.tsx:256
 msgid "Mark {count} read items done"
 msgstr "Mark {count} read items done"
 
 #: src/features/session-inbox-menu.tsx:133
-#: src/features/session-inbox-menu.tsx:216
+#: src/features/session-inbox-menu.tsx:219
 msgid "Mark done"
 msgstr "Mark done"
 
@@ -5967,7 +5967,7 @@ msgstr "Snapshot"
 msgid "Snooze"
 msgstr "Snooze"
 
-#: src/features/session-inbox-menu.tsx:268
+#: src/features/session-inbox-menu.tsx:271
 msgid "Snooze due"
 msgstr "Snooze due"
 
@@ -5976,7 +5976,7 @@ msgstr "Snooze due"
 msgid "Snooze until"
 msgstr "Snooze until"
 
-#: src/features/session-inbox-menu.tsx:268
+#: src/features/session-inbox-menu.tsx:271
 msgid "Snoozed · {when}"
 msgstr "Snoozed · {when}"
 
@@ -6043,8 +6043,8 @@ msgstr "Staged"
 msgid "Stages"
 msgstr "Stages"
 
-#: src/features/session-inbox-menu.tsx:191
-#: src/features/session-inbox-menu.tsx:230
+#: src/features/session-inbox-menu.tsx:194
+#: src/features/session-inbox-menu.tsx:233
 msgid "Star"
 msgstr "Star"
 
@@ -7017,8 +7017,8 @@ msgstr "Unlock to resume auto-titling"
 #~ msgid "Unpin session"
 #~ msgstr "Unpin session"
 
-#: src/features/session-inbox-menu.tsx:191
-#: src/features/session-inbox-menu.tsx:230
+#: src/features/session-inbox-menu.tsx:194
+#: src/features/session-inbox-menu.tsx:233
 msgid "Unstar"
 msgstr "Unstar"
 

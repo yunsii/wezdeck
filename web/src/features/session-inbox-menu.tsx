@@ -140,7 +140,10 @@ export function InboxMenuItems({
         >
           <AlarmClock size={14} aria-hidden />
           {t`Snooze`}
-          <ChevronRight size={14} aria-hidden className="ml-auto" />
+          {/* a trailing hint, not a second prefix icon */}
+          <span className="ml-auto flex" aria-hidden>
+            <ChevronRight size={14} />
+          </span>
         </ContextMenu.SubmenuTrigger>
         <ContextMenu.Portal>
           <ContextMenu.Positioner className="z-[61]">

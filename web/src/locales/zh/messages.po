@@ -1143,7 +1143,7 @@ msgstr "取消"
 msgid "Cancel (Esc)"
 msgstr "取消（Esc）"
 
-#: src/features/session-inbox-menu.tsx:174
+#: src/features/session-inbox-menu.tsx:177
 msgid "Cancel snooze"
 msgstr "取消稍后"
 
@@ -1973,7 +1973,7 @@ msgstr "当前运行状态"
 msgid "Current sample is from the foreground WezTerm window."
 msgstr "当前样本来自前台 WezTerm 窗口。"
 
-#: src/features/session-inbox-menu.tsx:167
+#: src/features/session-inbox-menu.tsx:170
 msgid "Custom…"
 msgstr "自定义…"
 
@@ -3409,12 +3409,12 @@ msgstr "手动 /rename"
 msgid "Manual fields"
 msgstr "手动填写"
 
-#: src/features/session-inbox-menu.tsx:253
+#: src/features/session-inbox-menu.tsx:256
 msgid "Mark {count} read items done"
 msgstr "已读的 {count} 项全部处理完"
 
 #: src/features/session-inbox-menu.tsx:133
-#: src/features/session-inbox-menu.tsx:216
+#: src/features/session-inbox-menu.tsx:219
 msgid "Mark done"
 msgstr "处理完"
 
@@ -5964,7 +5964,7 @@ msgstr "分支快照"
 msgid "Snooze"
 msgstr "稍后"
 
-#: src/features/session-inbox-menu.tsx:268
+#: src/features/session-inbox-menu.tsx:271
 msgid "Snooze due"
 msgstr "到期"
 
@@ -5973,7 +5973,7 @@ msgstr "到期"
 msgid "Snooze until"
 msgstr "稍后提醒时间"
 
-#: src/features/session-inbox-menu.tsx:268
+#: src/features/session-inbox-menu.tsx:271
 msgid "Snoozed · {when}"
 msgstr "稍后 · {when}"
 
@@ -6040,8 +6040,8 @@ msgstr "已暂存"
 msgid "Stages"
 msgstr "阶段"
 
-#: src/features/session-inbox-menu.tsx:191
-#: src/features/session-inbox-menu.tsx:230
+#: src/features/session-inbox-menu.tsx:194
+#: src/features/session-inbox-menu.tsx:233
 msgid "Star"
 msgstr "标星"
 
@@ -7014,8 +7014,8 @@ msgstr "解除锁定并恢复自动更新"
 #~ msgid "Unpin session"
 #~ msgstr "取消置顶"
 
-#: src/features/session-inbox-menu.tsx:191
-#: src/features/session-inbox-menu.tsx:230
+#: src/features/session-inbox-menu.tsx:194
+#: src/features/session-inbox-menu.tsx:233
 msgid "Unstar"
 msgstr "取消标星"
 
