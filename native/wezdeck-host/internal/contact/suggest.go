@@ -41,6 +41,9 @@ var contactSuggestCache = struct {
 	flights     map[string]*contactFlight
 	verifiedKey string
 	verifiedAt  time.Time
+	// on disk (store.go): the path loaded, and everyone results named
+	loadedFrom string
+	people     []storedPerson
 }{items: map[string]contactCacheEntry{}, flights: map[string]*contactFlight{}}
 
 func DeviceAllowed(device string) bool {
@@ -112,12 +115,16 @@ func Suggest(args json.RawMessage) (any, error) {
 		contactSuggestCache.Lock()
 		contactSuggestCache.items = map[string]contactCacheEntry{}
 		contactSuggestCache.verifiedKey = ""
+		contactSuggestCache.people = nil
 		contactSuggestCache.Unlock()
 		return map[string]any{"v": 1, "ok": true, "enabled": false, "items": []contactSuggestion{}}, nil
 	}
 	var input struct {
 		Query  string `json:"query"`
 		Locale string `json:"locale"`
+		// only what the host already knows: no lark-cli call (the page
+		// shows it at once while the full query runs)
+		Local bool `json:"local"`
 	}
 	if err := json.Unmarshal(args, &input); err != nil {
 		return nil, errors.New("contact.suggest: invalid arguments")
@@ -149,8 +156,14 @@ func Suggest(args json.RawMessage) (any, error) {
 	if cached, ok := contactSuggestCache.items[key]; ok && now.Sub(cached.At) < contactCacheTTL(cached.Items) {
 		items := append([]contactSuggestion(nil), cached.Items...)
 		contactSuggestCache.Unlock()
-		hostlog.Logf("contact_suggest", "outcome=cache_hit n=%d ms=%d", len(items), time.Since(started).Milliseconds())
+		hostlog.Logf("contact_suggest", "outcome=cache_hit n=%d local=%t ms=%d", len(items), input.Local, time.Since(started).Milliseconds())
 		return map[string]any{"v": 1, "ok": true, "enabled": true, "cached": true, "items": items}, nil
+	}
+	if input.Local {
+		items := localMatchesLocked(query)
+		contactSuggestCache.Unlock()
+		hostlog.Logf("contact_suggest", "outcome=local n=%d ms=%d", len(items), time.Since(started).Milliseconds())
+		return map[string]any{"v": 1, "ok": true, "enabled": true, "cached": true, "local": true, "items": items}, nil
 	}
 	if flight := contactSuggestCache.flights[key]; flight != nil {
 		contactSuggestCache.Unlock()
@@ -169,10 +182,10 @@ func Suggest(args json.RawMessage) (any, error) {
 	flight.Items, flight.Err = items, err
 	delete(contactSuggestCache.flights, key)
 	if err == nil {
-		if len(contactSuggestCache.items) >= 128 {
-			contactSuggestCache.items = map[string]contactCacheEntry{}
-		}
 		contactSuggestCache.items[key] = contactCacheEntry{At: time.Now(), Items: append([]contactSuggestion(nil), items...)}
+		evictQueriesLocked()
+		rememberPeopleLocked(items, time.Now())
+		saveStoreLocked()
 	}
 	close(flight.Done)
 	contactSuggestCache.Unlock()
@@ -219,6 +232,7 @@ func runContactPlugin(plugin, query string) ([]contactSuggestion, error) {
 func verifyContactIdentity(status string) (string, error) {
 	now := time.Now()
 	contactSuggestCache.Lock()
+	loadStoreLocked()
 	if contactSuggestCache.verifiedKey != "" && now.Sub(contactSuggestCache.verifiedAt) < 15*time.Minute {
 		key := contactSuggestCache.verifiedKey
 		contactSuggestCache.Unlock()
@@ -236,15 +250,18 @@ func verifyContactIdentity(status string) (string, error) {
 		contactSuggestCache.Lock()
 		contactSuggestCache.items = map[string]contactCacheEntry{}
 		contactSuggestCache.verifiedKey = ""
+		contactSuggestCache.people = nil
 		contactSuggestCache.Unlock()
 		return "", errors.New("contact.suggest: configured identity is unavailable")
 	}
 	contactSuggestCache.Lock()
 	if contactSuggestCache.verifiedKey != response.Identity {
 		contactSuggestCache.items = map[string]contactCacheEntry{}
+		contactSuggestCache.people = nil
 	}
 	contactSuggestCache.verifiedKey = response.Identity
 	contactSuggestCache.verifiedAt = now
+	saveStoreLocked()
 	contactSuggestCache.Unlock()
 	return response.Identity, nil
 }

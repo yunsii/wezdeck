@@ -13,8 +13,16 @@ it through the managed env loader. `bin/configure.sh` pins the current active
 It refuses to overwrite an existing private config.
 
 The `status` command verifies the bound user every 15 minutes, including
-before returning a cached result. The Host keeps positive query results in
-memory for 24 hours and empty results for 5 minutes, with no disk cache. The
+before returning a cached result. The Host keeps positive query results for
+24 hours and empty results for 5 minutes, and the people those results named
+(name, default name, department, email; at most 2000). Both live in memory
+and in `~/.local/state/wezdeck/contact-cache.json` (0600, override with
+`WEZDECK_CONTACT_CACHE`), bound to the verified identity — another identity
+starts it over — so a release's restart keeps them: a search costs two
+`lark-cli` calls, 1.2–3.5 s. A `{"local": true}` query matches only those
+people (name, default name or email, prefix first) without calling
+`lark-cli`; the Web composer shows it at once and replaces it with the
+search 250 ms later. Delete the file to forget them. The
 `suggest` command reads the query from stdin, searches with `lark-cli` as that
 user, then reads the returned IDs in one batch. It chooses `en_name`, then a
 Latin nickname, then the default `name`. This detail read needs `contact:contact.base:readonly`; a

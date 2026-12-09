@@ -3,10 +3,11 @@
 // textarea needs. Matching and text edits are skill-complete.ts; the list,
 // chip and sheet are session-skills.tsx.
 import { MountOnOpen } from '#/components/ui/sheet'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import { trace } from '#/lib/client-trace'
-import { hostRead } from '#/lib/runtime-client'
+import { useContactSuggest } from './composer-contacts'
+import type { ContactCandidate } from './composer-contacts'
 import { insertTokens } from './composer-tokens'
 import type { Composer } from './session-composer'
 import {
@@ -23,13 +24,6 @@ import {
   matchCompletions,
 } from './skill-complete'
 import type { Completion, SkillsReply } from './skill-complete'
-
-type ContactCandidate = {
-  name: string
-  default_name?: string
-  email?: string
-  department?: string
-}
 
 /**
  * Native `/` or `$` completion and Web `@` suggestions. The list shows while the
@@ -70,33 +64,7 @@ export function useSkillCompletion(
     (nativeToken === null || webToken.start >= nativeToken.start)
   const token = webMode ? webToken : nativeToken
   const webQuery = webToken?.query.trim() ?? ''
-  const [contactState, setContactState] = useState<{
-    query: string
-    items: Array<ContactCandidate>
-    error?: boolean
-  }>({ query: '', items: [] })
-  useEffect(() => {
-    const search = webMode ? webQuery : ''
-    if (search.length < 2 || sampleContacts) return
-    let live = true
-    const timer = setTimeout(() => {
-      void hostRead('contact.suggest', { query: search, locale: 'en_us' })
-        .then((response) => {
-          if (!live) return
-          const result = response as {
-            items?: Array<ContactCandidate>
-          }
-          setContactState({ query: search, items: result.items ?? [] })
-        })
-        .catch(() => {
-          if (live) setContactState({ query: search, items: [], error: true })
-        })
-    }, 250)
-    return () => {
-      live = false
-      clearTimeout(timer)
-    }
-  }, [webMode, webQuery, sampleContacts])
+  const contactState = useContactSuggest(webMode, webQuery, sampleContacts)
   const contactEntries = (
     sampleContacts ??
     (contactState.query === webQuery ? contactState.items : [])
@@ -130,7 +98,7 @@ export function useSkillCompletion(
     webMode &&
     !sampleContacts &&
     webQuery.length >= 2 &&
-    contactState.query !== webQuery,
+    (contactState.query !== webQuery || contactState.local),
   )
   const contactError = Boolean(
     webMode && contactState.query === webQuery && contactState.error,
