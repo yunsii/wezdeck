@@ -1,5 +1,8 @@
 # Agent Profile v1
 
+> Superseded on 2026-12-09 by [`../v2/en/AGENTS.md`](../v2/en/AGENTS.md); kept for
+> reference and rollback. Why and how: [`../CHANGELOG.md`](../CHANGELOG.md).
+
 This directory contains a versioned user-level agent profile.
 
 ## Purpose

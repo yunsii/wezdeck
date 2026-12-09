@@ -20,7 +20,8 @@
 #
 # Options:
 #   --source <dir>   Source profile dir
-#                    (default: <repo>/agent-profiles/v1/en)
+#                    (default: <repo>/agent-profiles/v2/en; roll back with
+#                    --source <repo>/agent-profiles/v1/en)
 #   --dry-run        Print actions without touching the filesystem.
 #   --force          Replace existing non-link files or links that
 #                    point somewhere else. Without --force these show
@@ -36,7 +37,7 @@ repo_root="$(cd "$repo_root" 2>/dev/null && pwd -P)" || {
     "${WEZDECK_REPO:-$repo_root}" >&2
   exit 1
 }
-source_dir="$repo_root/agent-profiles/v1/en"
+source_dir="$repo_root/agent-profiles/v2/en"
 dry_run=0
 force=0
 
@@ -70,6 +71,9 @@ link_one() {
     cur=$(readlink -f "$dst" 2>/dev/null || true)
     if [[ "$cur" == "$src_real" ]]; then
       status=ok
+    elif [[ "$cur" == "$profiles_real"/*/en/* ]]; then
+      # Points at another version of this repo's profile: ours to switch.
+      status=replace
     elif ((force)); then
       status=replace
     else
@@ -113,8 +117,10 @@ prune_stale_links() {
       target_abs=$(readlink -m "$dir/$target")
     fi
 
+    # Links into the active source, or into another version of this repo's
+    # profiles (switching v1 → v2 leaves v1 topic links behind otherwise).
     case "$target_abs" in
-      "$source_real"/*)
+      "$source_real"/*|"$profiles_real"/*/en/*)
         printf '  %-24s prune-stale\n' "$base"
         ((dry_run)) || rm -f "$dst"
         ;;
@@ -132,6 +138,7 @@ process_target() {
   local f base dst_name host_suffix expected_names source_real
   expected_names=" "
   source_real=$(readlink -f "$source_dir")
+  profiles_real=$(readlink -f "$repo_root/agent-profiles")
   # Host adapter convention: <topic>-<host>.md where <host> is a known
   # target label (claude, codex, ...). Topic names that contain hyphens
   # (tool-use.md, platform-actions.md) are NOT host adapters because
