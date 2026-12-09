@@ -162,6 +162,7 @@ func runGroupedSessionWithTelemetry(jobID, anchorID string, anchor attention.Ent
 	}
 	// the new member's own checkout, from the anchor's commit
 	groupName = anchorGroupName(repo, tree, groupName)
+	nameAnchorGroup(repo, tree, groupName)
 	setJob(jobID, func(j *newSessionJob) { j.Stage = "worktree" })
 	member, err := createGroupCheckout(repo, tree, groupName)
 	if err != nil {

@@ -224,6 +224,10 @@ func TestGroupedSessionGetsItsOwnCheckoutAndDeletesOnlyItsPane(t *testing.T) {
 	if got := worktreeDescription(dir, branch); got != "会话列表答疑" {
 		t.Fatalf("unexpected group name: %q", got)
 	}
+	// the anchor joins the group it named
+	if got := worktreeDescription(dir, run("git", "-C", dir, "symbolic-ref", "--short", "HEAD")); got != "会话列表答疑" {
+		t.Fatalf("anchor checkout not in the group: %q", got)
+	}
 	if !ownedSessionWorktree(dir, member) {
 		t.Fatal("member checkout is not marked as generated (处理完 could not recycle it)")
 	}
