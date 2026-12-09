@@ -43,7 +43,9 @@ One line per topic: the trigger words, then the doc. Details live in the doc.
 - Renames, compatibility layers, keeping an old interface →
   [`docs/compatibility-policy.md`](docs/compatibility-policy.md).
 - Capability sources, user-level links, agent profiles, `WEZDECK_REPO`, upstream
-  skills → [`docs/skill-sources.md`](docs/skill-sources.md).
+  skills → [`docs/skill-sources.md`](docs/skill-sources.md); evaluating a user-level
+  profile change (`profile-eval`, cases, `--user-profile`) →
+  [`agent-profiles/v1/README.md#evaluating-changes`](agent-profiles/v1/README.md#evaluating-changes).
 - 「重置开发分支」 / recycle a checkout or workstation onto `origin/HEAD` / next round →
   [`worktree-task recycle`](scripts/runtime/worktree/worktree-task) (not hand-rolled
   `git reset`; `--fresh-agent` for a blank round) —

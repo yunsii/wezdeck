@@ -8,7 +8,7 @@
 # Public:
 #   host_agent_invoke_run --backend NAME --mode read|write --cwd DIR \
 #     --prompt-file PATH [--add-dir PATH] [--log PATH] [--effort LEVEL] \
-#     [--model ID] [--capture]
+#     [--model ID] [--capture] [--user-profile DIR|none]
 #     [--allow-tool RULE]... [--append-system-file F] [--max-turns N]   (read profile)
 #     [--run-dir DIR [--run-id ID] [--launch-extra JSON_FILE]
 #      [--sink-py FILE --sink-arg ARG]] [--resume SESSION_ID [--fork]]
@@ -18,6 +18,12 @@
 #                <run>.stream.jsonl and writes the run record <run>.json
 #                (lib/run_observe.py). Exclusive with --capture.
 #   --resume / --fork → continue or branch a prior backend session by id.
+#   --user-profile → claude only: hide the host user-level CLAUDE.md
+#                (settings claudeMdExcludes) and, for DIR, stage DIR/AGENTS.md
+#                as <cwd>/CLAUDE.local.md with ./topic.md links made absolute.
+#                `none` runs with no user-level profile. Used by profile evals
+#                (scripts/dev/profile-eval/); cwd must sit under $HOME, since
+#                Claude Code loads no CLAUDE.md for cwds under /tmp.
 #
 #   --capture  → CLI stdout is printed on this function's stdout (stderr→log
 #                or /dev/null). Used by review providers that post-process text.
@@ -117,6 +123,43 @@ _host_agent_grok_argv() {
   return 0
 }
 
+# Claude --settings JSON: hooks off; with --user-profile, also exclude the
+# host user-level CLAUDE.md (exact path; the symlink target does not match).
+_host_agent_claude_settings() {
+  if [ -n "${_HOST_AGENT_USER_PROFILE:-}" ]; then
+    python3 -c 'import json,sys; print(json.dumps({"disableAllHooks": True, "claudeMdExcludes": [sys.argv[1]]}))' \
+      "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md"
+  else
+    printf '%s' '{"disableAllHooks":true}'
+  fi
+}
+
+# Stage DIR/AGENTS.md as <cwd>/CLAUDE.local.md (links → absolute) and keep it
+# out of git status. Refuses to clobber a CLAUDE.local.md it did not write.
+HOST_AGENT_PROFILE_MARKER='<!-- staged by host-agent-invoke --user-profile -->'
+_host_agent_stage_user_profile() {
+  local dir=$1 cwd=$2 dest="$2/CLAUDE.local.md"
+  if [ -e "$dest" ] && ! head -n1 "$dest" | grep -qF "$HOST_AGENT_PROFILE_MARKER"; then
+    printf 'host_agent_invoke_run: %s exists and was not staged by --user-profile\n' "$dest" >&2
+    return 1
+  fi
+  if [ "$dir" = "none" ]; then
+    rm -f "$dest"
+    return 0
+  fi
+  local abs
+  abs="$(cd "$dir" && pwd)" || return 1
+  { printf '%s\n' "$HOST_AGENT_PROFILE_MARKER"
+    sed -e "s#](\./#](${abs}/#g" "$abs/AGENTS.md"; } >"$dest"
+  if git -C "$cwd" rev-parse --git-dir >/dev/null 2>&1; then
+    local ex
+    ex="$(git -C "$cwd" rev-parse --git-path info/exclude)"
+    case "$ex" in /*) ;; *) ex="$cwd/$ex" ;; esac
+    mkdir -p "$(dirname "$ex")"
+    grep -qxF 'CLAUDE.local.md' "$ex" 2>/dev/null || printf '%s\n' 'CLAUDE.local.md' >>"$ex"
+  fi
+}
+
 # Build the full CLI argv (binary first) into _HOST_AGENT_ARGV.
 # Args: backend mode model effort add_dir observe resume fork
 # observe=1 switches every backend to its machine-readable event stream
@@ -150,7 +193,7 @@ _host_agent_cli_argv() {
       [ -n "$model" ] && _HOST_AGENT_ARGV+=(--model "$model")
       [ -n "$effort" ] && _HOST_AGENT_ARGV+=(--effort "$effort")
       [ -n "$add_dir" ] && [ "$mode" = "write" ] && _HOST_AGENT_ARGV+=(--add-dir "$add_dir")
-      _HOST_AGENT_ARGV+=(--settings '{"disableAllHooks":true}')
+      _HOST_AGENT_ARGV+=(--settings "$(_host_agent_claude_settings)")
       ;;
     codex)
       local bin
@@ -187,7 +230,7 @@ host_agent_invoke_run() {
   local backend="" mode="read" cwd="" prompt_file="" add_dir="" log_path="" effort="" model=""
   local capture=0 run_dir="" run_id="" resume="" fork=0 launch_extra="" sink_py="" sink_arg="" system_file=""
   local -a _HOST_AGENT_ALLOW=()
-  local _HOST_AGENT_MAX_TURNS="" _HOST_AGENT_SYSTEM_TEXT=""
+  local _HOST_AGENT_MAX_TURNS="" _HOST_AGENT_SYSTEM_TEXT="" _HOST_AGENT_USER_PROFILE=""
   while [ $# -gt 0 ]; do
     case "$1" in
       --backend) backend="${2:-}"; shift 2 ;;
@@ -209,6 +252,7 @@ host_agent_invoke_run() {
       --allow-tool) _HOST_AGENT_ALLOW+=("${2:-}"); shift 2 ;;
       --append-system-file) system_file="${2:-}"; shift 2 ;;
       --max-turns) _HOST_AGENT_MAX_TURNS="${2:-}"; shift 2 ;;
+      --user-profile) _HOST_AGENT_USER_PROFILE="${2:-}"; shift 2 ;;
       *)
         printf 'host_agent_invoke_run: unknown option %s\n' "$1" >&2
         return 1
@@ -232,6 +276,17 @@ host_agent_invoke_run() {
     return 1
     ;;
   esac
+  if [ -n "$_HOST_AGENT_USER_PROFILE" ]; then
+    [ "$backend" = "claude" ] || {
+      printf 'host_agent_invoke_run: --user-profile supports claude only (got %s)\n' "$backend" >&2
+      return 1
+    }
+    if [ "$_HOST_AGENT_USER_PROFILE" != "none" ] && [ ! -f "$_HOST_AGENT_USER_PROFILE/AGENTS.md" ]; then
+      printf 'host_agent_invoke_run: --user-profile needs DIR/AGENTS.md or none (got %s)\n' "$_HOST_AGENT_USER_PROFILE" >&2
+      return 1
+    fi
+    _host_agent_stage_user_profile "$_HOST_AGENT_USER_PROFILE" "$cwd" || return 1
+  fi
   local observe=0
   if [ -n "$run_dir" ]; then
     [ "$capture" -eq 0 ] || { printf 'host_agent_invoke_run: --run-dir and --capture are exclusive\n' >&2; return 1; }

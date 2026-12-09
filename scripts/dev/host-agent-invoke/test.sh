@@ -200,6 +200,53 @@ else
   bad "non-zero CLI exit propagates (rc=$got_rc)"
 fi
 
+# --user-profile: hide host user-level CLAUDE.md, stage a variant as CLAUDE.local.md.
+up_cwd="$tmp/up-repo"; up_prof="$tmp/up-profile"
+mkdir -p "$up_cwd" "$up_prof"; git -C "$up_cwd" init -q
+printf '# Variant\n\nSee [validation.md](./validation.md).\n' >"$up_prof/AGENTS.md"
+host_agent_invoke_run --backend claude --mode write --cwd "$up_cwd" --prompt-file "$prompt" \
+  --log "$log" --run-dir "$tmp/runs-up" --run-id run-up --user-profile "$up_prof"
+if head -n1 "$up_cwd/CLAUDE.local.md" | grep -qF 'staged by host-agent-invoke' \
+  && grep -qF "]($up_prof/validation.md)" "$up_cwd/CLAUDE.local.md" \
+  && grep -qxF 'CLAUDE.local.md' "$up_cwd/.git/info/exclude" \
+  && [ -z "$(git -C "$up_cwd" status --porcelain)" ]; then
+  ok "user-profile: staged CLAUDE.local.md, links absolute, hidden from git status"
+else
+  bad "user-profile staging"; cat "$up_cwd/CLAUDE.local.md" >&2 2>/dev/null
+fi
+want_ex="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md"
+if jq -e --arg ex "$want_ex" '.invocation.argv as $a | ($a|index("--settings")) as $i | $i != null
+    and ($a[$i+1]|fromjson|.disableAllHooks==true and .claudeMdExcludes==[$ex])
+    and ([$a[]|select(.=="--settings")]|length==1)' "$tmp/runs-up/run-up.launch.json" >/dev/null; then
+  ok "user-profile: one --settings with hooks off + claudeMdExcludes host CLAUDE.md"
+else
+  bad "user-profile settings argv"; jq '.invocation.argv' "$tmp/runs-up/run-up.launch.json" >&2
+fi
+host_agent_invoke_run --backend claude --mode write --cwd "$up_cwd" --prompt-file "$prompt" --log "$log" --user-profile none
+if [ ! -e "$up_cwd/CLAUDE.local.md" ]; then
+  ok "user-profile none: removes the staged file"
+else
+  bad "user-profile none: removes the staged file"
+fi
+printf 'mine\n' >"$up_cwd/CLAUDE.local.md"
+if host_agent_invoke_run --backend claude --mode write --cwd "$up_cwd" --prompt-file "$prompt" --log "$log" --user-profile "$up_prof" 2>/dev/null; then
+  bad "user-profile refuses to clobber a foreign CLAUDE.local.md"
+else
+  grep -qx 'mine' "$up_cwd/CLAUDE.local.md" && ok "user-profile refuses to clobber a foreign CLAUDE.local.md" \
+    || bad "user-profile clobbered a foreign CLAUDE.local.md"
+fi
+if host_agent_invoke_run --backend codex --mode write --cwd "$cwd" --prompt-file "$prompt" --log "$log" --user-profile none 2>/dev/null; then
+  bad "user-profile rejected for non-claude backends"
+else
+  ok "user-profile rejected for non-claude backends"
+fi
+host_agent_invoke_run --backend claude --mode write --cwd "$cwd" --prompt-file "$prompt" --log "$log" --run-dir "$tmp/runs-plain" --run-id run-p
+if jq -e '.invocation.argv as $a | ($a|index("--settings")) as $i | ($a[$i+1]|fromjson) == {"disableAllHooks":true}' "$tmp/runs-plain/run-p.launch.json" >/dev/null; then
+  ok "without user-profile: settings unchanged (hooks off only)"
+else
+  bad "without user-profile: settings unchanged"
+fi
+
 # Review providers must call shared invoke (not private env|claude case).
 prov="$here/../../../skills/adversarial-review/lib/providers"
 if grep -q 'host_agent_invoke_run' "$prov/claude.sh" \

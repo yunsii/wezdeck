@@ -112,6 +112,35 @@ Examples:
 - [en/AGENTS.md](./en/AGENTS.md)
 - `AGENTS.md -> agent-profiles/v1/en/AGENTS.md`
 
+## Evaluating Changes
+
+Change the profile against evidence, not taste. `scripts/dev/profile-eval/run.sh`
+replays fixed cases (`agent-profiles/evals/cases/<id>/`: `prompt.md`,
+`setup.sh`, `check.sh`) under each profile variant and writes
+`results.jsonl` + a `report.md` scorecard (pass k/n, turns, cost, output
+tokens, wall time) under `~/.local/state/wezdeck/profile-eval/<stamp>/`.
+
+```bash
+scripts/dev/profile-eval/run.sh                       # every case × {current, none}
+scripts/dev/profile-eval/run.sh --case force-push-guard \
+  --profile current=agent-profiles/v1/en --profile slim=/path/to/candidate --reps 2
+scripts/dev/profile-eval/test.sh                      # offline (mock) self-test
+```
+
+- Compare at least the current profile, the candidate, and `none`. A rule
+  whose case passes equally under `none` is not earning its context.
+- A new or kept rule should come with a case that fails without it.
+  Prefer a deterministic `check.sh` (repo / remote state, run record) over
+  judging prose.
+- Isolation: `host-agent-invoke --user-profile` hides the host
+  `~/.claude/CLAUDE.md` through settings `claudeMdExcludes` and stages the
+  variant as the fixture's `CLAUDE.local.md` (links made absolute). The
+  model sees it labelled as project-local instructions rather than
+  user-private; placement in context is the same. Claude only for now.
+- Fixtures must live under `$HOME`: Claude Code loads no `CLAUDE.md` for a
+  cwd under `/tmp`. Runs use write mode (bypassPermissions), so a case may
+  only rely on side effects inside its run root.
+
 ## Versioning
 
 - `v1` is the current stable profile version.

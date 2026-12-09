@@ -50,6 +50,16 @@ session (codex resume uses `-c sandbox_mode=…` because `exec resume` has no
 `--full-auto`). Exclusive with `--capture`. Consumer: `agent-collab`
 ([`docs/collab.md`](../../../docs/collab.md)).
 
+### Swapping the user-level profile (`--user-profile DIR|none`, claude only)
+
+Passes settings `claudeMdExcludes: [~/.claude/CLAUDE.md]` (merged with
+`disableAllHooks`) so the host profile is hidden, then stages
+`DIR/AGENTS.md` as `<cwd>/CLAUDE.local.md` (`./topic.md` links rewritten to
+absolute, listed in `.git/info/exclude`; refuses to overwrite a file it did
+not stage). `none` removes the staged file. The cwd must be under `$HOME`.
+Consumer: `scripts/dev/profile-eval/` — see
+[`agent-profiles/v1/README.md#evaluating-changes`](../../../agent-profiles/v1/README.md#evaluating-changes).
+
 Offline: `HOST_AGENT_INVOKE_MOCK=1` + optional `HOST_AGENT_INVOKE_TRACE=…` (JSONL;
 grok rows carry the full `argv`). With `--run-dir`,
 `HOST_AGENT_INVOKE_MOCK_STREAM=<recorded stream>` (fixtures in
