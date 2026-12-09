@@ -344,7 +344,7 @@ export function SessionDetail({ id }: { id: string }) {
     loadEarlier,
     onManualError: setError,
   })
-  useWhileShown(id, data, !readOnly && device.state === 'approved')
+  useWhileShown(id, !readOnly && device.state === 'approved')
   const failed = useFailedPolls(detail.errorUpdateCount, detail.dataUpdatedAt)
   const back = useGoBack({
     to: '/{-$locale}/console/sessions',

@@ -186,6 +186,7 @@ composer returns; the browser traces the change as `session-sync`. A live pane m
 | `ticket.targets {session?}` | read | the ticket config's targets `[{key, path}]` (`$TICKETS_ROOT/config.yml`, the subset the CLI parses) plus optional `session_target` resolving the session's checkout/worktree to its configured target key |
 | `ticket.draft {to, text, attachments?, session?, include_context?}` | write | single-shot host AI structuring (`ticket_draft.go` → `scripts/runtime/ticket-draft.sh` → `adversarial-review/lib/provider.sh`) returning `{title, summary, observed, assumed, suggested_to, provider}` for editable preview before creating / running a ticket |
 | `ticket.new {mode?, from?, to, text?, attachments?, title?, summary?, observed?, assumed?, origin_session?, include_context?, run?}` | write | 新工单: supports single-repo (`from` defaults to `web`) and cross-repo tickets plus rich image attachments copied into `_data/<id>/attachments/` (served by `upload.get {name, ticket}` past 30-day upload pruning). `mode:"quick"` creates immediately (0-wait, preserves `## Original request` verbatim) and enriches `title`/`summary`/`observed`/`assumed` asynchronously via `ticket enrich`; `run:true` starts `ticket run --phase auto` in its own transient unit (`systemd-run --user --unit wezdeck-ticket-<id>`, `WEZDECK_TICKET_RUN_CMD` overrides) (`ticket_new.go`, `ticket_draft.go`) |
+| `session.inbox {id \| ids (≤200), op, until?}` | write | 收件箱 state (`session_inbox.go`): `read`, `archive` (处理完; also clears snooze and star), `snooze` (`until` ms, future, ≤ 90 days; `0` cancels), `star`, `unstar`. Stored in `sessions.json`, so every device and a reload agree; never touches `attention.json` |
 | `clear {id}` | write | mark a session read — Ctrl+X in `Alt+/`: `attention-jump.sh --forget <id> --only-if-ts <ts>` archives the live entry into `recent[]` and nudges the counters; only a listed session, and only while its entry still has the ts just read (a fresh question is never swallowed). A relay with `WEZDECK_ATTENTION_FILE` clears there (`WEZDECK_ATTENTION_STATE_PATH`), never in the live state (`remote_clear.go`). The web console: a row's right-click / long-press menu → 标为已读 (beside 新一轮 and 复制引用), or the button in 会话信息 |
 | `device.register` | read-ish | records a remote web console's public key as pending |
 
@@ -314,20 +315,17 @@ status bar's `shell N` (`turn-background`; 交互调试 › 后台任务) — �
 overlay trigger (`aria-haspopup`) is not a call toggle to `chat-scroll.ts`, so opening it keeps the thread pinned (no 回到最新).
 It used to appear only after the host said running and vanish at the end, so the thread jumped twice per turn.
 
-## Seen on the web
+## Read on the web (收件箱)
 
-A `done` session open on the session page (remote or local web console) in the
-foreground for 1.5 s — the terminal's focus-ack floor — is cleared at the terminal
-too: the page sends `clear` with the `ts` and `status` it saw (`useSeenAck`
-in `session-clear.tsx`, run by `session-while-shown.ts`), the host runs
-`attention-jump.sh --forget --only-if-ts` (`remote_clear.go`) and the ✓
-badge and counter drop. An entry that moved on meanwhile (the next turn, a
-question) answers `skipped: "changed"` and stays; `waiting` is never
-seen-acked, as at the terminal. One send per `id:ts`; a failed one is retried
-the next time the session is on screen. Signals: `event=write
-action="clear"` and `event=attention_clear outcome=removed|skipped|failed`
-(with the `state=` file the script read) in `relay.log`, `session-seen-ack`
-in the client trace.
+The 收件箱 is the host's record: each `sessions.json` entry carries `inbox`
+(`session_inbox.go`; the write is `session.inbox` above), so every device and
+a reload agree. A waiting / done / failed event puts a session in until 处理完,
+a newer turn, or a snooze; a due snooze or a star keeps it in. A read `done`
+turn is reported as `idle`. A session on screen for 1.5 s sends `op:"read"`
+(`useInboxRead`, `session-inbox.ts`); the agent's attention entry is left
+alone (the old seen-ack via `clear` was removed on 2026-12-09). Signals:
+`event=write action="session.inbox"` in `relay.log`, `session-inbox` in the
+client trace.
 
 Every shell child that writes attention state (clear, delete, restart,
 handoff, switch) gets `WEZDECK_ATTENTION_STATE_PATH` = the file the host

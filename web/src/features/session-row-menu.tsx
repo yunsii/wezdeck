@@ -7,7 +7,7 @@
 // whose menu is open re-renders for its highlight.
 import { ContextMenu } from '@base-ui/react/context-menu'
 import { useLingui } from '@lingui/react/macro'
-import { CheckCheck, Hash, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Hash, Pencil, Plus, Trash2 } from 'lucide-react'
 import {
   createContext,
   useCallback,
@@ -20,8 +20,8 @@ import {
 import type { SessionCard } from './console-sessions'
 import { useCopySessionReference } from './copy-reference'
 import { useDeviceState } from './device-state'
-import { clearable, useClearSession } from './session-clear'
 import { useDeleteSession } from './session-delete'
+import { InboxMenuItems } from './session-inbox-menu'
 import { SessionRowManageItems } from './session-row-manage'
 
 const menuItemClass =
@@ -134,10 +134,8 @@ function RowMenuItems({
   const { t } = useLingui()
   const device = useDeviceState()
   const copyReference = useCopySessionReference()
-  const { clear } = useClearSession()
   const { session, kind } = spec
   const approved = device.state === 'approved'
-  const canClear = approved && clearable(session.status, session.waiting_kind)
   const canStart = approved && Boolean(session.tmux_pane)
   const canArchive =
     approved && (Boolean(session.tmux_pane) || session.transcript)
@@ -169,6 +167,9 @@ function RowMenuItems({
             </ContextMenu.Item>
           ) : null}
           {approved ? (
+            <InboxMenuItems row={session} className={menuItemClass} />
+          ) : null}
+          {approved ? (
             <SessionRowManageItems row={session} className={menuItemClass} />
           ) : null}
           {canStart ? (
@@ -187,16 +188,6 @@ function RowMenuItems({
             >
               <Trash2 size={14} aria-hidden className="text-status-error" />
               {t`Archive session`}
-            </ContextMenu.Item>
-          ) : null}
-          {canClear ? (
-            <ContextMenu.Item
-              data-testid={`${prefix}-mark-read`}
-              onClick={() => void clear(session.id)}
-              className={menuItemClass}
-            >
-              <CheckCheck size={14} aria-hidden />
-              {t`Mark read`}
             </ContextMenu.Item>
           ) : null}
         </ContextMenu.Popup>

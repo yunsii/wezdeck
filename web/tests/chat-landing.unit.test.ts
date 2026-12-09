@@ -53,7 +53,7 @@ describe('shouldLandLatestTop (newly done and running sessions)', () => {
   })
 })
 
-describe('resolveLandingPreference (auto seen-ack done→idle never snaps to bottom)', () => {
+describe('resolveLandingPreference (the read flip done→idle never snaps to bottom)', () => {
   it('keeps latest-top latched when done flips to idle during the landing window', () => {
     const initial = landingPolicy({
       status: 'done',
@@ -66,7 +66,7 @@ describe('resolveLandingPreference (auto seen-ack done→idle never snaps to bot
       forceBottom: Boolean(initial.forceBottom),
     })
     expect(onOpen).toBe(true)
-    // 1.5s later useSeenAck flips status done → idle (preferLatestTop becomes false)
+    // 1.5s later the inbox read (useInboxRead) flips status done → idle (preferLatestTop becomes false)
     const afterAckPolicy = landingPolicy({
       status: 'idle',
       pendingCount: 0,

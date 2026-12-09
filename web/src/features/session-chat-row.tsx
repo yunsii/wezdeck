@@ -103,7 +103,7 @@ export function ChatRow({
           <span
             className={cn(
               'grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-0.5',
-              sessionRowTracks(row.tags, row.upgrade),
+              sessionRowTracks(row.tags, row.upgrade, row.inbox),
             )}
           >
             <span className="flex items-baseline justify-between gap-2">
@@ -147,7 +147,11 @@ export function ChatRow({
                 <UnreadBadge tone={tone} n={chat.unread} />
               ) : null}
             </span>
-            <SessionTagsSlot tags={row.tags} upgrade={row.upgrade} />
+            <SessionTagsSlot
+              tags={row.tags}
+              upgrade={row.upgrade}
+              inbox={row.inbox}
+            />
           </span>
         </Link>
       </div>

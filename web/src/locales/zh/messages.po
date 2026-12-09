@@ -382,7 +382,7 @@ msgstr "跨仓拆单提案已生成，等待你的审批。"
 msgid "A new conversation is starting in this agent"
 msgstr "正在当前 agent 中开始新对话"
 
-#: src/features/session-tags-editor.tsx:343
+#: src/features/session-tags-editor.tsx:348
 msgid "A newer agent is installed ({versions}); the session restarts on it once idle"
 msgstr "已安装更新版本的 Agent（{versions}），会话空闲后会自动重启到新版本"
 
@@ -446,7 +446,7 @@ msgstr "活跃会话时长中位数"
 msgid "Actual size"
 msgstr "原尺寸"
 
-#: src/features/session-tags-editor.tsx:193
+#: src/features/session-tags-editor.tsx:195
 msgid "Add {tag}"
 msgstr "添加「{tag}」"
 
@@ -454,10 +454,10 @@ msgstr "添加「{tag}」"
 msgid "Add a note to your pick…"
 msgstr "给选中的方案加备注…"
 
-#: src/features/session-tags-editor.tsx:161
-#: src/features/session-tags-editor.tsx:162
-#: src/features/session-tags-editor.tsx:176
-#: src/features/session-tags-editor.tsx:177
+#: src/features/session-tags-editor.tsx:163
+#: src/features/session-tags-editor.tsx:164
+#: src/features/session-tags-editor.tsx:178
+#: src/features/session-tags-editor.tsx:179
 msgid "Add a tag"
 msgstr "添加标签"
 
@@ -517,8 +517,8 @@ msgid "Agent name"
 msgstr "Agent 名"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:353
-#: src/features/session-list.tsx:442
+#: src/features/session-list.tsx:354
+#: src/features/session-list.tsx:448
 msgid "Agent sessions"
 msgstr "Agent 会话"
 
@@ -794,8 +794,8 @@ msgstr "归档“{title}”？这会将它从会话列表移除。只要对话�
 #~ msgstr ""
 
 #: src/features/session-delete.tsx:221
-#: src/features/session-info.tsx:492
-#: src/features/session-row-menu.tsx:189
+#: src/features/session-info.tsx:488
+#: src/features/session-row-menu.tsx:190
 msgid "Archive session"
 msgstr "归档会话"
 
@@ -925,7 +925,7 @@ msgstr "已恢复自动标题，正在生成…"
 msgid "Automatic refresh"
 msgstr "自动刷新"
 
-#: src/features/session-tags-editor.tsx:340
+#: src/features/session-tags-editor.tsx:345
 msgid "Automatic update restart failed: {failed}"
 msgstr "自动升级重启失败：{failed}"
 
@@ -1132,7 +1132,7 @@ msgstr "取消"
 #: src/features/session-purpose.tsx:115
 #: src/features/session-restart.tsx:68
 #: src/features/session-tag-filter.tsx:440
-#: src/features/session-tags-editor.tsx:211
+#: src/features/session-tags-editor.tsx:213
 #: src/features/session-worktree-lifecycle.tsx:87
 #: src/features/ticket-info.tsx:223
 #: src/features/ticket-proposals.tsx:338
@@ -1142,6 +1142,10 @@ msgstr "取消"
 #: src/features/session-ask.tsx:204
 msgid "Cancel (Esc)"
 msgstr "取消（Esc）"
+
+#: src/features/session-inbox-menu.tsx:174
+msgid "Cancel snooze"
+msgstr "取消稍后"
 
 #: src/features/prompt-action-state.tsx:130
 msgid "Cancelling…"
@@ -1405,7 +1409,7 @@ msgstr "折叠子工单"
 msgid "Collapse message editor"
 msgstr "收起编辑器"
 
-#: src/features/session-chat-group.tsx:313
+#: src/features/session-chat-group.tsx:325
 msgid "Collapse sessions"
 msgstr "折叠会话列表"
 
@@ -1734,7 +1738,7 @@ msgstr "复制引用"
 #: src/features/me-agent-detail.tsx:406
 #: src/features/me-agent-detail.tsx:407
 #: src/features/session-info-actions.tsx:121
-#: src/features/session-row-menu.tsx:160
+#: src/features/session-row-menu.tsx:158
 #: src/features/ticket-info.tsx:154
 #: src/features/ticket-keys.tsx:451
 msgid "Copy reference"
@@ -1838,7 +1842,7 @@ msgstr "未能保存仓库权限"
 #~ msgid "Could not save session pin"
 #~ msgstr "无法保存会话置顶状态"
 
-#: src/features/session-tags-editor.tsx:104
+#: src/features/session-tags-editor.tsx:106
 msgid "Could not save session tags"
 msgstr "无法保存会话标签"
 
@@ -1866,6 +1870,10 @@ msgstr "系统默认没有保存成功"
 #: src/features/session-send.ts:454
 msgid "Could not start a new conversation"
 msgstr "无法开始新对话"
+
+#: src/features/session-inbox-menu.tsx:34
+msgid "Could not update the inbox"
+msgstr "收件箱更新失败"
 
 #: src/features/session-tag-colors.tsx:292
 msgid "Could not update the tag"
@@ -1905,7 +1913,7 @@ msgstr "创建工单"
 #~ msgid "Create workspace"
 #~ msgstr "创建工作区"
 
-#: src/features/session-list.tsx:202
+#: src/features/session-list.tsx:203
 msgid "Creating sessions"
 msgstr "创建中的会话"
 
@@ -1964,6 +1972,10 @@ msgstr "当前运行状态"
 #: src/features/console-shared.tsx:231
 msgid "Current sample is from the foreground WezTerm window."
 msgstr "当前样本来自前台 WezTerm 窗口。"
+
+#: src/features/session-inbox-menu.tsx:167
+msgid "Custom…"
+msgstr "自定义…"
 
 #. placeholder {0}: ((progress.reclaimed_bytes ?? 0) / 1024 ** 3).toFixed(1)
 #: src/features/disk-reclaim-control.tsx:161
@@ -2234,7 +2246,7 @@ msgstr "完成"
 #: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:56
-#: src/features/session-list.tsx:106
+#: src/features/session-list.tsx:107
 #: src/features/session-reorder.tsx:295
 msgid "Done"
 msgstr "已完成"
@@ -2286,9 +2298,9 @@ msgstr "编辑「{tag}」"
 msgid "Edit and resend"
 msgstr "修改重发"
 
-#: src/features/session-chat-group.tsx:346
+#: src/features/session-chat-group.tsx:358
 #: src/features/session-purpose.tsx:59
-#: src/features/session-row-menu.tsx:168
+#: src/features/session-row-menu.tsx:166
 msgid "Edit group name"
 msgstr "修改组名"
 
@@ -2437,7 +2449,7 @@ msgstr "执行模式"
 msgid "Execution mode: {mode}"
 msgstr "执行模式：{mode}"
 
-#: src/features/session-tags-editor.tsx:185
+#: src/features/session-tags-editor.tsx:187
 msgid "Existing tags"
 msgstr "已有标签"
 
@@ -2454,7 +2466,7 @@ msgstr "展开子工单"
 msgid "Expand message editor"
 msgstr "展开编辑器"
 
-#: src/features/session-chat-group.tsx:238
+#: src/features/session-chat-group.tsx:242
 msgid "Expand sessions"
 msgstr "展开会话列表"
 
@@ -2476,7 +2488,7 @@ msgstr "失败"
 #: src/features/disk-reclaim-control.tsx:177
 #: src/features/host-schedule.tsx:139
 #: src/features/session-chat-badges.tsx:57
-#: src/features/session-list.tsx:107
+#: src/features/session-list.tsx:108
 msgid "Failed"
 msgstr "失败"
 
@@ -2904,6 +2916,22 @@ msgstr "实施"
 #: src/features/ticket-timeline.tsx:210
 msgid "Implement done"
 msgstr "实施完成"
+
+#: src/features/session-inbox-menu.tsx:120
+msgid "In 1 day"
+msgstr "一天后"
+
+#: src/features/session-inbox-menu.tsx:122
+msgid "In 1 week"
+msgstr "一周后"
+
+#: src/features/session-inbox-menu.tsx:121
+msgid "In 3 days"
+msgstr "三天后"
+
+#: src/features/session-inbox-menu.tsx:119
+msgid "In 3 hours"
+msgstr "三小时后"
 
 #: src/features/tickets-view.tsx:115
 msgid "in progress"
@@ -3381,14 +3409,23 @@ msgstr "手动 /rename"
 msgid "Manual fields"
 msgstr "手动填写"
 
-#: src/features/session-clear.tsx:153
-#: src/features/session-row-menu.tsx:199
-msgid "Mark read"
-msgstr "标为已读"
+#: src/features/session-inbox-menu.tsx:253
+msgid "Mark {count} read items done"
+msgstr "已读的 {count} 项全部处理完"
+
+#: src/features/session-inbox-menu.tsx:133
+#: src/features/session-inbox-menu.tsx:216
+msgid "Mark done"
+msgstr "处理完"
 
 #: src/features/session-clear.tsx:153
-msgid "Marked read"
-msgstr "已标为已读"
+#: src/features/session-row-menu.tsx:199
+#~ msgid "Mark read"
+#~ msgstr "标为已读"
+
+#: src/features/session-clear.tsx:153
+#~ msgid "Marked read"
+#~ msgstr "已标为已读"
 
 #: src/features/me-agent-detail.tsx:86
 msgid "Max context"
@@ -3557,7 +3594,7 @@ msgstr "自动命名会话"
 msgid "Native"
 msgstr "原生"
 
-#: src/features/session-list.tsx:105
+#: src/features/session-list.tsx:106
 msgid "Needs a decision"
 msgstr "需要确认"
 
@@ -3616,7 +3653,7 @@ msgstr "换行"
 #: src/features/repo-section-header.tsx:145
 #: src/features/sent-history-row.tsx:119
 #: src/features/session-chat-group.tsx:170
-#: src/features/session-list.tsx:220
+#: src/features/session-list.tsx:221
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:381
 #: src/features/session-new-job.tsx:381
@@ -3641,10 +3678,10 @@ msgstr "新会话组"
 msgid "New session in {label}"
 msgstr "在 {label} 新建会话"
 
-#: src/features/session-chat-group.tsx:361
-#: src/features/session-info.tsx:465
+#: src/features/session-chat-group.tsx:373
+#: src/features/session-info.tsx:461
 #: src/features/session-new-header.tsx:35
-#: src/features/session-row-menu.tsx:180
+#: src/features/session-row-menu.tsx:181
 #: src/features/session-worktree-detail.tsx:172
 msgid "New session in this group"
 msgstr "在此组新建会话"
@@ -3760,7 +3797,7 @@ msgstr "还没有动态"
 msgid "No Agent session in this window"
 msgstr "此窗口没有 Agent 会话"
 
-#: src/features/session-list.tsx:343
+#: src/features/session-list.tsx:344
 msgid "No agent sessions are running."
 msgstr "现在没有正在运行的 Agent 会话。"
 
@@ -3805,7 +3842,7 @@ msgstr "这张工单还没有后台运行记录。"
 msgid "No history samples"
 msgstr "暂无历史样本"
 
-#: src/features/session-list.tsx:109
+#: src/features/session-list.tsx:110
 msgid "No human message yet"
 msgstr "还没有人工消息"
 
@@ -3894,7 +3931,7 @@ msgstr "暂无已记录的会话标题。"
 msgid "No sessions match that search."
 msgstr "没有匹配的会话。"
 
-#: src/features/session-list.tsx:342
+#: src/features/session-list.tsx:343
 msgid "No sessions with this tag."
 msgstr "没有带此标签的会话。"
 
@@ -4366,7 +4403,7 @@ msgstr "覆盖 · 完全访问"
 
 #: src/features/me-habits.tsx:292
 #: src/features/public-header.tsx:79
-#: src/features/session-info.tsx:397
+#: src/features/session-info.tsx:393
 #: src/features/ticket-info.tsx:345
 msgid "Overview"
 msgstr "概览"
@@ -4868,8 +4905,8 @@ msgstr "远程项目"
 msgid "Remove"
 msgstr "移除"
 
-#: src/features/session-tags-editor.tsx:244
-#: src/features/session-tags-editor.tsx:245
+#: src/features/session-tags-editor.tsx:246
+#: src/features/session-tags-editor.tsx:247
 msgid "Remove {tag}"
 msgstr "移除 {tag}"
 
@@ -5424,7 +5461,7 @@ msgstr "每 30 秒采样"
 #: src/features/me-agent-detail.tsx:234
 #: src/features/session-follow-up.tsx:98
 #: src/features/session-purpose.tsx:118
-#: src/features/session-tags-editor.tsx:218
+#: src/features/session-tags-editor.tsx:220
 #: src/features/session-worktree-detail.tsx:136
 msgid "Save"
 msgstr "保存"
@@ -5544,7 +5581,7 @@ msgstr "搜索结果"
 #: src/features/session-global-search-results.tsx:54
 #: src/features/session-global-search-results.tsx:55
 #: src/features/session-global-search.tsx:195
-#: src/features/session-list.tsx:131
+#: src/features/session-list.tsx:132
 msgid "Search sessions"
 msgstr "搜索会话"
 
@@ -5759,7 +5796,7 @@ msgstr "会话信息"
 msgid "Session pages"
 msgstr "会话"
 
-#: src/features/session-tags-editor.tsx:131
+#: src/features/session-tags-editor.tsx:133
 msgid "Session tags"
 msgstr "会话标签"
 
@@ -5779,15 +5816,15 @@ msgstr "会话数"
 #: src/features/console-shell.tsx:90
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:315
-#: src/features/session-list.tsx:175
-#: src/features/session-list.tsx:474
+#: src/features/session-list.tsx:176
+#: src/features/session-list.tsx:480
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:400
 msgctxt "nav"
 msgid "Sessions"
 msgstr "会话"
 
-#: src/features/session-list.tsx:422
+#: src/features/session-list.tsx:427
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 
@@ -5922,6 +5959,24 @@ msgstr "槽位 #{slot}"
 msgid "Snapshot"
 msgstr "分支快照"
 
+#: src/features/session-inbox-menu.tsx:99
+#: src/features/session-inbox-menu.tsx:142
+msgid "Snooze"
+msgstr "稍后"
+
+#: src/features/session-inbox-menu.tsx:268
+msgid "Snooze due"
+msgstr "到期"
+
+#: src/features/session-inbox-menu.tsx:81
+#: src/features/session-inbox-menu.tsx:93
+msgid "Snooze until"
+msgstr "稍后提醒时间"
+
+#: src/features/session-inbox-menu.tsx:268
+msgid "Snoozed · {when}"
+msgstr "稍后 · {when}"
+
 #: src/features/host-details.tsx:167
 msgid "Socket"
 msgstr "套接字"
@@ -5984,6 +6039,11 @@ msgstr "已暂存"
 #: src/features/ticket-pipeline.tsx:410
 msgid "Stages"
 msgstr "阶段"
+
+#: src/features/session-inbox-menu.tsx:191
+#: src/features/session-inbox-menu.tsx:230
+msgid "Star"
+msgstr "标星"
 
 #: src/features/session-restart.tsx:79
 msgid "Start"
@@ -6245,7 +6305,7 @@ msgstr "系统"
 msgid "System timers"
 msgstr "系统定时器"
 
-#: src/features/session-tags-editor.tsx:162
+#: src/features/session-tags-editor.tsx:164
 msgid "Tag limit reached"
 msgstr "已达到标签数量上限"
 
@@ -6356,7 +6416,7 @@ msgid "Terminal settings unavailable"
 msgstr "终端设置暂不可用"
 
 #: src/features/session-info-actions.tsx:185
-#: src/features/session-list.tsx:152
+#: src/features/session-list.tsx:153
 #: src/features/terminal-windows.tsx:269
 msgid "Terminal windows"
 msgstr "终端窗口"
@@ -6395,7 +6455,7 @@ msgstr "Agent 在问你（第 {number}/{total} 题）"
 msgid "The agent is waiting for your answer"
 msgstr "Agent 在等你回答"
 
-#: src/features/session-tags-editor.tsx:342
+#: src/features/session-tags-editor.tsx:347
 msgid "The agent started without output-rate telemetry; the session restarts with it once idle"
 msgstr "Agent 启动时没接上输出速率采集，会话空闲后会自动重启补上"
 
@@ -6954,6 +7014,11 @@ msgstr "解除锁定并恢复自动更新"
 #~ msgid "Unpin session"
 #~ msgstr "取消置顶"
 
+#: src/features/session-inbox-menu.tsx:191
+#: src/features/session-inbox-menu.tsx:230
+msgid "Unstar"
+msgstr "取消标星"
+
 #: src/features/session-commands.tsx:249
 #: src/features/session-global-search-preview.tsx:45
 #: src/features/session-global-search-results.tsx:101
@@ -6969,12 +7034,12 @@ msgid "Untracked"
 msgstr "未跟踪"
 
 #: src/features/session-tag-filter.tsx:123
-#: src/features/session-tags-editor.tsx:349
+#: src/features/session-tags-editor.tsx:354
 msgid "Update failed"
 msgstr "升级失败"
 
 #: src/features/session-tag-filter.tsx:122
-#: src/features/session-tags-editor.tsx:349
+#: src/features/session-tags-editor.tsx:354
 msgid "Update pending"
 msgstr "可升级"
 
@@ -7207,7 +7272,7 @@ msgstr "等你回复"
 #: src/features/console-collab.tsx:84
 #: src/features/landing-page.tsx:216
 #: src/features/session-chat-badges.tsx:55
-#: src/features/session-list.tsx:104
+#: src/features/session-list.tsx:105
 #: src/features/tickets-view.tsx:408
 msgid "Waiting on you"
 msgstr "等你处理"
@@ -7495,7 +7560,7 @@ msgstr "运行中"
 #: src/features/chat-turn.tsx:196
 #: src/features/landing-page.tsx:344
 #: src/features/session-chat-badges.tsx:54
-#: src/features/session-list.tsx:108
+#: src/features/session-list.tsx:109
 msgid "Working"
 msgstr "运行中"
 
@@ -7633,7 +7698,7 @@ msgid "yes"
 msgstr "是"
 
 #: src/features/console-activity.tsx:182
-#: src/features/session-list.tsx:120
+#: src/features/session-list.tsx:121
 msgid "Yesterday"
 msgstr "昨天"
 

@@ -10,7 +10,9 @@ import { Sheet } from '#/components/ui/sheet'
 import { trace } from '#/lib/client-trace'
 import { hostWrite } from '#/lib/runtime-client'
 import { cn } from '#/lib/utils'
-import type { AgentUpgrade, SessionCard } from './session-card'
+import type { AgentUpgrade, SessionCard, SessionInbox } from './session-card'
+import { InboxTag } from './session-inbox-menu'
+import { inboxMarked } from './session-inbox'
 import type { SessionsReply } from './session-delete-state'
 import { UserTag, useTagColors } from './session-tag-colors'
 
@@ -310,13 +312,16 @@ export function SessionTagsInline({ tags }: { tags?: string[] }) {
 export function SessionTagsSlot({
   tags,
   upgrade,
+  inbox,
 }: {
   tags?: string[]
   upgrade?: AgentUpgrade
+  inbox?: SessionInbox
 }) {
-  if (!tags?.length && !upgrade) return null
+  if (!tags?.length && !upgrade && !inboxMarked(inbox)) return null
   return (
     <span className="flex h-[18px] min-w-0 items-center gap-1">
+      <InboxTag inbox={inbox} />
       {upgrade ? <UpgradeTag upgrade={upgrade} /> : null}
       <SessionTagsInline tags={tags} />
     </span>
@@ -354,8 +359,9 @@ function UpgradeTag({ upgrade }: { upgrade: AgentUpgrade }) {
 export function sessionRowTracks(
   tags?: ReadonlyArray<string>,
   upgrade?: AgentUpgrade,
+  inbox?: SessionInbox,
 ) {
-  return tags?.length || upgrade
+  return tags?.length || upgrade || inboxMarked(inbox)
     ? 'grid-rows-[24px_20px_18px]'
     : 'grid-rows-[24px_20px]'
 }

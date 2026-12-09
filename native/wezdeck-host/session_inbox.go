@@ -125,6 +125,18 @@ func recordInboxEvents(cards []sessionCard, entries map[string]attention.Entry, 
 		e, live := entries[cards[i].ID]
 		view := inboxView(rec, e, live, now)
 		cards[i].Inbox = &view
+		readDoneAsIdle(&cards[i], rec)
+	}
+}
+
+// readDoneAsIdle: a finished turn you have read shows as idle, as it did
+// when the page's seen-ack cleared the attention entry — `done` keeps
+// meaning finished and not yet seen for every reader (badges, jumps, the
+// row's dot). The entry itself stays until the next turn.
+func readDoneAsIdle(card *sessionCard, rec wdInbox) {
+	if card.Status == "done" && rec.EventAt > 0 && rec.ReadAt >= rec.EventAt && card.TS <= rec.EventAt {
+		card.Status = "idle"
+		card.TurnFailed = false
 	}
 }
 

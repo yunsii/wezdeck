@@ -67,6 +67,20 @@ export type SessionCard = {
   /** a running agent's newest step (remote_session_activity.go): the list's
    * 进行中 row shows it in place of the prompt */
   activity?: SessionActivity
+  /** 收件箱 state (host session_inbox.go): in it until handled, snoozed, or
+   * superseded by a new turn of yours */
+  inbox?: SessionInbox
+}
+
+export type SessionInbox = {
+  in: boolean
+  unread?: boolean
+  starred?: boolean
+  /** a snooze came due: back, marked 到期 */
+  due?: boolean
+  /** snoozed until then (ms): out of the inbox meanwhile */
+  snooze_until?: number
+  event_at?: number
 }
 
 export type SessionActivity = {

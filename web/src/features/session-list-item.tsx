@@ -1,7 +1,7 @@
 // One row of the 会话 list: a single-session chat or a worktree group, with
 // the ⠿ handle while its repository is in reorder mode (session-reorder). In
-// 收件箱 / 进行中 it carries its section, and a row handled since the view
-// was read stays dimmed (session-view-groups).
+// 收件箱 / 进行中 it carries its section, and a 收件箱 row already read is
+// dimmed until 处理完 (session-view-groups).
 
 import { m } from 'motion/react'
 

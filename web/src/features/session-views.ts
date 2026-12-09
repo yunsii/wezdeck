@@ -1,19 +1,18 @@
 // The 会话 list's three views (docs/web-pwa.md "Session views"):
-//   · 收件箱 inbox   — what wants you: 需要你 (waiting on a permission /
-//                      question, or a failed turn) and 已完成 (unseen done),
-//                      then 待跟进 — sessions you marked to come back to (a
-//                      tag set to show here in the tag panel, or a follow-up
-//                      note): last, not in the badge, not on Alt+J
-//   · 进行中 running — what is moving, for its progress
+//   · 收件箱 inbox   — like mail: a session enters when its agent wants you
+//                      (a question, a finished or failed turn) and stays,
+//                      read or not, until you mark it 处理完, snooze it
+//                      (稍后) or start a new turn in it. 需要你 (waiting,
+//                      failed) above 已完成 (finished; read ones dimmed;
+//                      a snooze that came due) above 待跟进 (starred, or a
+//                      session you tagged / noted to come back to). The
+//                      membership is the host's (session_inbox.go), so every
+//                      device and every reload show the same inbox.
+//   · 进行中 running — what is moving now
 //   · 全部 all       — every row
 // All three render the same repository sections and rows; a view filters
-// them. Inside a repository the inbox puts 需要你 rows above 已完成 rows,
-// each keeping the list's own (dragged) order, so the only thing that moves
-// a row is its state. A view holds its rows: a handled one — or one whose
-// state left the view, like a 进行中 row that finished — stays, dimmed,
-// until the view is re-read (leaving it, re-tapping its tab, re-tapping 会话),
-// so nothing drops out under a finger while you work down the list.
-// Alt+J / Alt+K / Alt+L walk these same rows.
+// them. Inside a repository each section keeps the list's own (dragged)
+// order. Alt+J / Alt+K / Alt+L walk these same rows.
 import { useSyncExternalStore } from 'react'
 
 import { needsYou } from './console-sessions'
@@ -38,6 +37,7 @@ type Row = Pick<
   | 'ticket_id'
   | 'tags'
   | 'follow_up'
+  | 'inbox'
 >
 
 /** 需要你: waiting on you, or a turn that failed */
@@ -45,7 +45,7 @@ export const isProblem = (row: Row) =>
   !row.restart_pending &&
   (needsYou(row) || (row.status === 'done' && Boolean(row.turn_failed)))
 
-/** 已完成: finished and not yet seen */
+/** 已完成: finished, read or not, until 处理完 */
 export const isDoneItem = (row: Row) =>
   !row.restart_pending &&
   !needsYou(row) &&
@@ -69,70 +69,40 @@ export const isFollowItem = (row: Row) =>
   (Boolean(row.follow_up?.trim()) ||
     Boolean(row.tags?.some((tag) => inboxTags.has(tag))))
 
+/** in the 收件箱 (an older host without inbox state: by live state) */
+const inInbox = (row: Row) =>
+  row.inbox ? row.inbox.in : isProblem(row) || isDoneItem(row)
+
 export function sectionOf(row: Row): QueueSection | undefined {
   if (row.ticket_id) return undefined
-  if (isProblem(row)) return 'problem'
-  if (isDoneItem(row)) return 'done'
+  if (inInbox(row)) {
+    if (isProblem(row)) return 'problem'
+    if (row.inbox?.starred) return 'follow'
+    return 'done'
+  }
   if (isRunningItem(row)) return 'running'
   if (isFollowItem(row)) return 'follow'
   return undefined
 }
 
-/**
- * `section` is the row's latest section (the jumps walk it); `seen` every
- * section it was held in since the read, so a view keeps a row whose state
- * moved out of it (a 进行中 row that finished stays there, dimmed).
- */
-export type Held = {
-  id: string
-  section: QueueSection
-  seen: Array<QueueSection>
-}
-
-/**
- * Fold the current rows into the held set: a row entering a section is held
- * in it (a section change re-holds it in the new one, remembering the old in
- * `seen`); a row in no section stays held where it was (dimmed by the
- * caller). Order lives in the list, not here. Pure — the store below keeps
- * the result.
- */
-export function foldQueue(held: Array<Held>, rows: Array<Row>): Array<Held> {
-  const next = [...held]
-  const at = new Map(next.map((item, index) => [item.id, index]))
-  for (const row of rows) {
-    const section = sectionOf(row)
-    if (!section) continue
-    const index = at.get(row.id)
-    if (index === undefined) next.push({ id: row.id, section, seen: [section] })
-    else if (next[index].section !== section) {
-      const { seen } = next[index]
-      next[index] = {
-        id: row.id,
-        section,
-        seen: seen.includes(section) ? seen : [...seen, section],
-      }
-    }
-  }
-  return next
-}
+/** read, in the inbox: dimmed like read mail (needs-you rows never are) */
+export const isReadItem = (row: Row) =>
+  sectionOf(row) === 'done' && !isProblem(row) && row.inbox
+    ? !row.inbox.unread && !row.inbox.due
+    : false
 
 export type QueueItem<TRow> = { row: TRow; active: boolean }
 
-/**
- * The held rows of `sections`, section by section, each in the order of
- * `rows` (the list's); `active` = still in that section now.
- */
+/** the rows of `sections`, section by section, each in the order of `rows` */
 export function queueRows<TRow extends Row>(
-  held: Array<Held>,
   rows: Array<TRow>,
   sections: Array<QueueSection>,
 ): Array<QueueItem<TRow>> {
-  const sectionById = new Map(held.map((item) => [item.id, item.section]))
   const out: Array<QueueItem<TRow>> = []
   for (const section of sections)
     for (const row of rows)
-      if (sectionById.get(row.id) === section)
-        out.push({ row, active: sectionOf(row) === section })
+      if (sectionOf(row) === section)
+        out.push({ row, active: !isReadItem(row) })
   return out
 }
 
@@ -158,7 +128,6 @@ const readView = (): SessionView => {
 }
 
 let view: SessionView | undefined
-let held: Array<Held> = []
 let version = 0
 const listeners = new Set<() => void>()
 const emit = () => {
@@ -172,10 +141,9 @@ const subscribe = (fn: () => void) => {
 
 export const currentView = () => (view ??= readView())
 
-/** switch view; the queue is re-read (handled rows drop out) */
+/** switch view (remembered per browser) */
 export function setSessionView(next: SessionView) {
   view = next
-  held = []
   try {
     localStorage.setItem(VIEW_KEY, next)
   } catch {
@@ -184,40 +152,28 @@ export function setSessionView(next: SessionView) {
   emit()
 }
 
-/** re-read the queue in place (re-tapping a view tab or 会话) */
+/** re-read the list in place (re-tapping a view tab or 会话) */
 export function resetQueue() {
-  held = []
   emit()
 }
 
 export const useSessionView = () =>
   useSyncExternalStore(subscribe, currentView, (): SessionView => 'all')
 
-/** the held queue folded with `rows` (stored, so every reader agrees) */
-export function useHeldQueue(rows: Array<Row>): Array<Held> {
+/** ids of a kind's stops, in view order (Alt+J / Alt+K / Alt+L, 下一个) */
+export function queueStops(
+  rows: Array<Row>,
+  sections: Array<QueueSection>,
+): Array<string> {
+  return queueRows(rows, sections)
+    .filter((item) => item.active)
+    .map((item) => item.row.id)
+}
+
+/** the view store's version, for readers that must re-render on a reset */
+export const useViewVersion = () =>
   useSyncExternalStore(
     subscribe,
     () => version,
     () => 0,
   )
-  const next = foldQueue(held, rows)
-  if (
-    next.length !== held.length ||
-    next.some(
-      (item, i) => item.id !== held[i].id || item.section !== held[i].section,
-    )
-  )
-    held = next
-  return held
-}
-
-/** ids of a kind's stops, in view order (Alt+J / Alt+K / Alt+L, 下一个) */
-export function queueStops(
-  queue: Array<Held>,
-  rows: Array<Row>,
-  sections: Array<QueueSection>,
-): Array<string> {
-  return queueRows(queue, rows, sections)
-    .filter((item) => item.active)
-    .map((item) => item.row.id)
-}

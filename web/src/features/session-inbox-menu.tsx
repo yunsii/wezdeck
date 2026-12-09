@@ -1,0 +1,278 @@
+// A session row's 收件箱 actions in its context menu (session-row-menu.tsx):
+// 处理完 (out of the inbox until the agent wants you again), 稍后 (3 小时后 /
+// 1 天后 / 3 天后 / 1 周后 / 自定义; a new turn brings it back early), 标星
+// (stays under 待跟进). Writes go through session-inbox.ts.
+import { ContextMenu } from '@base-ui/react/context-menu'
+import { useLingui } from '@lingui/react/macro'
+import { useQueryClient } from '@tanstack/react-query'
+import {
+  AlarmClock,
+  Check,
+  CheckCheck,
+  ChevronRight,
+  Star,
+  StarOff,
+} from 'lucide-react'
+import { createContext, useContext, useState } from 'react'
+import { toast } from 'sonner'
+
+import { Button } from '#/components/ui/button'
+import { Input } from '#/components/ui/input'
+import { Sheet } from '#/components/ui/sheet'
+import type { SessionCard, SessionInbox } from './session-card'
+import { inboxMarked, SNOOZE_PRESETS, writeInbox } from './session-inbox'
+import type { InboxOp } from './session-inbox'
+
+const SnoozeContext = createContext<(row: SessionCard) => void>(() => {})
+
+export function useInboxAction() {
+  const client = useQueryClient()
+  const { t } = useLingui()
+  return (ids: Array<string>, op: InboxOp, until = 0) =>
+    writeInbox(client, ids, op, until).catch((error: unknown) => {
+      toast.error(
+        error instanceof Error ? error.message : t`Could not update the inbox`,
+      )
+    })
+}
+
+/** mounts the 自定义 snooze sheet for the rows under it */
+export function SnoozeProvider({ children }: { children: React.ReactNode }) {
+  const [row, setRow] = useState<SessionCard | null>(null)
+  return (
+    <SnoozeContext.Provider value={setRow}>
+      {children}
+      {row ? <CustomSnooze row={row} onClose={() => setRow(null)} /> : null}
+    </SnoozeContext.Provider>
+  )
+}
+
+/** `YYYY-MM-DDTHH:mm` in local time, for a datetime-local input */
+function localInput(ms: number) {
+  const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60_000)
+  return d.toISOString().slice(0, 16)
+}
+
+function CustomSnooze({
+  row,
+  onClose,
+}: {
+  row: SessionCard
+  onClose: () => void
+}) {
+  const { t } = useLingui()
+  const act = useInboxAction()
+  const [value, setValue] = useState(() =>
+    localInput(Date.now() + 24 * 3_600_000),
+  )
+  const until = new Date(value).getTime()
+  const valid = Number.isFinite(until) && until > Date.now()
+  const submit = () => {
+    if (!valid) return
+    onClose()
+    void act([row.id], 'snooze', until)
+  }
+  return (
+    <Sheet
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose()
+      }}
+      title={t`Snooze until`}
+    >
+      <form
+        className="grid gap-3 p-4"
+        onSubmit={(event) => {
+          event.preventDefault()
+          submit()
+        }}
+      >
+        <Input
+          type="datetime-local"
+          autoFocus
+          aria-label={t`Snooze until`}
+          value={value}
+          min={localInput(Date.now())}
+          onChange={(event) => setValue(event.target.value)}
+        />
+        <Button type="submit" disabled={!valid}>
+          {t`Snooze`}
+        </Button>
+      </form>
+    </Sheet>
+  )
+}
+
+export function InboxMenuItems({
+  row,
+  className,
+}: {
+  row: SessionCard
+  className: string
+}) {
+  const { t } = useLingui()
+  const act = useInboxAction()
+  const openCustom = useContext(SnoozeContext)
+  const inbox = row.inbox
+  if (!inbox || row.ticket_id) return null
+  const labels: Record<(typeof SNOOZE_PRESETS)[number]['id'], string> = {
+    '3h': t`In 3 hours`,
+    '1d': t`In 1 day`,
+    '3d': t`In 3 days`,
+    '1w': t`In 1 week`,
+  }
+  return (
+    <>
+      {inbox.in || inbox.snooze_until ? (
+        <ContextMenu.Item
+          data-testid="inbox-archive"
+          className={className}
+          onClick={() => void act([row.id], 'archive')}
+        >
+          <Check size={14} aria-hidden />
+          {t`Mark done`}
+        </ContextMenu.Item>
+      ) : null}
+      <ContextMenu.SubmenuRoot>
+        <ContextMenu.SubmenuTrigger
+          data-testid="inbox-snooze"
+          className={className}
+        >
+          <AlarmClock size={14} aria-hidden />
+          {t`Snooze`}
+          <ChevronRight size={14} aria-hidden className="ml-auto" />
+        </ContextMenu.SubmenuTrigger>
+        <ContextMenu.Portal>
+          <ContextMenu.Positioner className="z-[61]">
+            <ContextMenu.Popup
+              data-deck
+              className="motion-pop min-w-36 rounded-card border border-brand-edge bg-brand-surface p-1 text-body text-brand-text shadow-lg outline-none"
+            >
+              {SNOOZE_PRESETS.map((preset) => (
+                <ContextMenu.Item
+                  key={preset.id}
+                  data-testid={`inbox-snooze-${preset.id}`}
+                  className={className}
+                  onClick={() =>
+                    void act([row.id], 'snooze', Date.now() + preset.ms)
+                  }
+                >
+                  {labels[preset.id]}
+                </ContextMenu.Item>
+              ))}
+              <ContextMenu.Item
+                className={className}
+                onClick={() => openCustom(row)}
+              >
+                {t`Custom…`}
+              </ContextMenu.Item>
+              {inbox.snooze_until ? (
+                <ContextMenu.Item
+                  className={className}
+                  onClick={() => void act([row.id], 'snooze', 0)}
+                >
+                  {t`Cancel snooze`}
+                </ContextMenu.Item>
+              ) : null}
+            </ContextMenu.Popup>
+          </ContextMenu.Positioner>
+        </ContextMenu.Portal>
+      </ContextMenu.SubmenuRoot>
+      <ContextMenu.Item
+        data-testid="inbox-star"
+        className={className}
+        onClick={() => void act([row.id], inbox.starred ? 'unstar' : 'star')}
+      >
+        {inbox.starred ? (
+          <StarOff size={14} aria-hidden />
+        ) : (
+          <Star size={14} aria-hidden />
+        )}
+        {inbox.starred ? t`Unstar` : t`Star`}
+      </ContextMenu.Item>
+    </>
+  )
+}
+
+/** 会话信息's 收件箱 buttons (the keyboard / pointer path off the list) */
+export function InboxButtons({ row }: { row: SessionCard | undefined }) {
+  const { t } = useLingui()
+  const act = useInboxAction()
+  const inbox = row?.inbox
+  if (!row || !inbox || row.ticket_id) return null
+  const button =
+    'flex min-h-11 items-center justify-center gap-2 rounded-card border border-brand-edge px-3 text-body font-medium'
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      <Button
+        variant="plain"
+        type="button"
+        data-write
+        disabled={!inbox.in && !inbox.snooze_until}
+        onClick={() => void act([row.id], 'archive')}
+        className={button}
+      >
+        <Check size={14} aria-hidden />
+        {t`Mark done`}
+      </Button>
+      <Button
+        variant="plain"
+        type="button"
+        data-write
+        onClick={() => void act([row.id], inbox.starred ? 'unstar' : 'star')}
+        className={button}
+      >
+        {inbox.starred ? (
+          <StarOff size={14} aria-hidden />
+        ) : (
+          <Star size={14} aria-hidden />
+        )}
+        {inbox.starred ? t`Unstar` : t`Star`}
+      </Button>
+    </div>
+  )
+}
+
+/** 收件箱's one sweep: every finished row already read goes 处理完 */
+export function ArchiveReadButton({ ids }: { ids: Array<string> }) {
+  const { t } = useLingui()
+  const act = useInboxAction()
+  const count = ids.length
+  if (!count) return null
+  return (
+    <div className="flex justify-end border-b border-brand-edge px-3 py-1.5">
+      <Button
+        variant="plain"
+        type="button"
+        data-write
+        data-testid="inbox-archive-read"
+        onClick={() => void act(ids, 'archive')}
+        className="flex min-h-8 items-center gap-1.5 rounded-control px-2 text-caption text-brand-muted hover:bg-brand-soft hover:text-brand-text"
+      >
+        <CheckCheck size={14} aria-hidden />
+        {t`Mark ${count} read items done`}
+      </Button>
+    </div>
+  )
+}
+
+/** 稍后 · 周三 09:00 on a snoozed row, 到期 on one that came back */
+export function InboxTag({ inbox }: { inbox?: SessionInbox }) {
+  const { t, i18n } = useLingui()
+  if (!inbox || !inboxMarked(inbox)) return null
+  const when = i18n.date(new Date(inbox.snooze_until ?? 0), {
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+  const label = inbox.due ? t`Snooze due` : t`Snoozed · ${when}`
+  return (
+    <span
+      data-testid="session-inbox-tag"
+      data-color={inbox.due ? 'amber' : undefined}
+      className="session-tag shrink-0 py-px text-meta leading-4"
+    >
+      {label}
+    </span>
+  )
+}

@@ -157,7 +157,7 @@ export function useSettleOnCountChange(params: {
 /**
  * Latch the latest-top landing preference for one mounted session visit:
  * once opened on a newly `done` (or `running`) session, a background
- * `done → idle` flip from `useSeenAck` (~1.5 s after open) must not revert
+ * `done → idle` flip (the 收件箱 read, `useInboxRead`, ~1.5 s after open) must not revert
  * the landing target to `bottom` while layout is still settling. Sending a
  * new message or receiving an interactive prompt card (`forceBottom`) does
  * release the latch so the bottom comes into view.

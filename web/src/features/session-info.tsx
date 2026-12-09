@@ -23,7 +23,7 @@ import { useSessions } from './console-sessions'
 import { useDeviceState } from './device-state'
 import { RepoLinksSheet, useRepoLinksKey } from './repo-links'
 import type { RepoLinksTarget } from './repo-links'
-import { ClearButton } from './session-clear'
+import { InboxButtons } from './session-inbox-menu'
 import { useDeleteSession } from './session-delete'
 import { useFocusKey } from './session-focus'
 import { GitStatusButton } from './session-git'
@@ -383,11 +383,7 @@ function SessionInfoSheet({
           }}
         />
 
-        <ClearButton
-          id={data.id}
-          status={data.status}
-          waitingKind={data.waiting_kind}
-        />
+        {approved ? <InboxButtons row={card} /> : null}
 
         <SessionFollowUp row={card} canEdit={approved} />
 

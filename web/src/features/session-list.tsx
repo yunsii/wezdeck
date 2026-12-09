@@ -30,8 +30,8 @@ import type { RepoLinksTarget } from './repo-links'
 import { RepoSectionHeader } from './repo-section-header'
 import { SessionListSkeleton } from './session-skeleton'
 import { SessionViewTabs, ViewEmpty } from './session-view-tabs'
-import { viewGroups } from './session-view-groups'
-import { useHeldQueue, useSessionView } from './session-views'
+import { readInboxIds, viewGroups } from './session-view-groups'
+import { useSessionView, useViewVersion } from './session-views'
 import type { SessionView } from './session-views'
 import { ViewSwipeArea } from './session-view-swipe'
 import { useRecentRowMark } from './session-recent'
@@ -68,6 +68,7 @@ import type { SessionCard } from './console-sessions'
 import { useReplyPreviews } from './session-reply-preview'
 import { readDraft, sessionDraftKey, useDraftRevision } from '#/lib/use-draft'
 import { openTerminalWindows } from './terminal-windows'
+import { ArchiveReadButton, SnoozeProvider } from './session-inbox-menu'
 import { SessionTagsProvider } from './session-tags-editor'
 import {
   SessionTagPanel,
@@ -312,8 +313,8 @@ export function SessionList({
     chatPreview(chat.focus, previewLabels)
 
   // 收件箱 / 进行中 filter the same sections and rows (session-view-groups)
-  const held = useHeldQueue(rowsWithDrafts)
-  const shown = viewGroups(groups, held, view)
+  useViewVersion()
+  const shown = viewGroups(groups, view)
   useOpenRecentOnSpace(
     shown.flatMap((repo) => repo.chats.map((chat) => chat.focus.id)),
   )
@@ -343,7 +344,7 @@ export function SessionList({
             : t`No agent sessions are running.`}
         </p>
       )
-    ) : v !== 'all' && viewGroups(groups, held, v).length === 0 ? (
+    ) : v !== 'all' && viewGroups(groups, v).length === 0 ? (
       <ViewEmpty view={v} />
     ) : (
       <SessionRowMenu>
@@ -355,6 +356,9 @@ export function SessionList({
           data-testid="session-chats"
           data-view={v}
         >
+          {v === 'inbox' ? (
+            <ArchiveReadButton ids={readInboxIds(viewGroups(groups, v))} />
+          ) : null}
           <CreatingSessionsList
             jobs={v === 'all' ? creatingJobs : []}
             selected={selected}
@@ -362,7 +366,7 @@ export function SessionList({
             timeOf={timeOf}
           />
           <AnimatePresence initial={false}>
-            {viewGroups(groups, held, v).map((repo) => (
+            {viewGroups(groups, v).map((repo) => (
               <m.section
                 key={repo.key}
                 {...ROW_PRESENCE}
@@ -413,27 +417,29 @@ export function SessionList({
   // a sideways swipe pages 收件箱 / 进行中 / 全部 (not while dragging order)
   const body = (
     <SessionTagsProvider>
-      {sessions.isError ? (
-        <p
-          role="status"
-          className="border-b border-l-[3px] border-b-brand-edge border-l-brand-waiting bg-brand-waiting/10 px-3 py-2.5 text-caption break-words"
-        >
-          {sessions.error.message === NOT_PAIRED
-            ? t`Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here.`
-            : String(sessions.error.message)}
-        </p>
-      ) : null}
-      <ViewSwipeArea
-        enabled={!loading && !empty && !reorderRepo}
-        render={renderView}
-      />
-      <MountOnOpen open={linksOpen}>
-        <RepoLinksSheet
-          open={linksOpen}
-          onOpenChange={setLinksOpen}
-          target={linksTarget}
+      <SnoozeProvider>
+        {sessions.isError ? (
+          <p
+            role="status"
+            className="border-b border-l-[3px] border-b-brand-edge border-l-brand-waiting bg-brand-waiting/10 px-3 py-2.5 text-caption break-words"
+          >
+            {sessions.error.message === NOT_PAIRED
+              ? t`Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here.`
+              : String(sessions.error.message)}
+          </p>
+        ) : null}
+        <ViewSwipeArea
+          enabled={!loading && !empty && !reorderRepo}
+          render={renderView}
         />
-      </MountOnOpen>
+        <MountOnOpen open={linksOpen}>
+          <RepoLinksSheet
+            open={linksOpen}
+            onOpenChange={setLinksOpen}
+            target={linksTarget}
+          />
+        </MountOnOpen>
+      </SnoozeProvider>
     </SessionTagsProvider>
   )
   if (split)

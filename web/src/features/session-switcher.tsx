@@ -15,12 +15,7 @@ import type { SessionCard } from './console-sessions'
 import { buildChatGroups, chatTone, flattenChats } from './session-chats'
 import { nextAfter, worktreeKey } from './session-order'
 import { useChatOrder } from './session-reorder'
-import {
-  currentView,
-  queueRows,
-  setSessionView,
-  useHeldQueue,
-} from './session-views'
+import { currentView, queueRows, setSessionView } from './session-views'
 import type { QueueSection } from './session-views'
 import { trace } from '#/lib/client-trace'
 
@@ -76,9 +71,8 @@ export function useSessionNav(current: string) {
     nextAfter(listOrder, matches(kind), from, step, inclusive)
   // Alt+J / Alt+K / Alt+L walk the views' rows (session-views): 收件箱
   // (需要你 then 已完成, each in list order), 已完成 alone, 进行中
-  const queue = useHeldQueue(allSessions)
   const queueOf = (kind: JumpKind) => {
-    const items = queueRows(queue, allSessions, JUMP_SECTIONS[kind])
+    const items = queueRows(allSessions, JUMP_SECTIONS[kind])
     return {
       order: items.map((item) => item.row.id),
       stops: items.filter((item) => item.active).map((item) => item.row.id),

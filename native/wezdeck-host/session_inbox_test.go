@@ -97,3 +97,18 @@ func TestWriteSessionInbox(t *testing.T) {
 		t.Fatal("an unknown session must fail")
 	}
 }
+
+// A read finished turn reads as idle (no unread dot, no 已完成 badge); one
+// that finished again after the read stays done.
+func TestReadDoneAsIdle(t *testing.T) {
+	c := sessionCard{Status: "done", TS: 100, TurnFailed: true}
+	readDoneAsIdle(&c, wdInbox{EventAt: 100, ReadAt: 150})
+	if c.Status != "idle" || c.TurnFailed {
+		t.Fatalf("read: %+v", c)
+	}
+	c = sessionCard{Status: "done", TS: 200}
+	readDoneAsIdle(&c, wdInbox{EventAt: 200, ReadAt: 150})
+	if c.Status != "done" {
+		t.Fatalf("unread: %+v", c)
+	}
+}

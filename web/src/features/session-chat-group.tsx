@@ -151,7 +151,7 @@ function SessionSubRow({
           <span
             className={cn(
               'grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-0.5',
-              sessionRowTracks(session.tags, session.upgrade),
+              sessionRowTracks(session.tags, session.upgrade, session.inbox),
             )}
           >
             <span className="flex items-baseline justify-between gap-2">
@@ -184,7 +184,11 @@ function SessionSubRow({
               activity={session.activity}
               unread={needsAttention(session)}
             />
-            <SessionTagsSlot tags={session.tags} upgrade={session.upgrade} />
+            <SessionTagsSlot
+              tags={session.tags}
+              upgrade={session.upgrade}
+              inbox={session.inbox}
+            />
           </span>
         </Link>
       </div>
@@ -255,7 +259,11 @@ export function ChatGroupRow({
       <span
         className={cn(
           'grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-0.5',
-          sessionRowTracks(chat.focus.tags, chat.focus.upgrade),
+          sessionRowTracks(
+            chat.focus.tags,
+            chat.focus.upgrade,
+            chat.focus.inbox,
+          ),
         )}
       >
         <span className="flex items-baseline justify-between gap-2">
@@ -299,7 +307,11 @@ export function ChatGroupRow({
           </span>
           {chat.unread > 0 ? <UnreadBadge tone={tone} n={chat.unread} /> : null}
         </span>
-        <SessionTagsSlot tags={chat.focus.tags} upgrade={chat.focus.upgrade} />
+        <SessionTagsSlot
+          tags={chat.focus.tags}
+          upgrade={chat.focus.upgrade}
+          inbox={chat.focus.inbox}
+        />
       </span>
     </Button>
   ) : (
