@@ -261,6 +261,11 @@ export const capabilityGroups: Array<CapabilityGroup> = [
         'Changed files, unpushed / unpulled and recent commits of the checkout (on tapping the git tag)',
       ),
       c(
+        'session.git.diff',
+        '某个改动文件的 diff（git 抽屉里选中或点开时；只读当前状态里列出的文件，脱敏并截断）',
+        "One changed file's diff (when picked in the git drawer; only a file the status lists, redacted and clipped)",
+      ),
+      c(
         'session.skills',
         '会话 agent 实际加载的 skill（Claude 读会话记录、Codex 读 rollout、Grok 跑 inspect），供「能力」与输入框 / 补全',
         'Skills the session agent was actually given (Claude transcript, Codex rollout, Grok inspect), for 能力 and the composer / completion',

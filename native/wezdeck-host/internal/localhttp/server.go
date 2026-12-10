@@ -151,7 +151,7 @@ const (
 // checks the architecture page lists every action).
 var remoteReads = setOf(
 	"sessions", "session", "windows", "upload.get", "sent.list", "write.status", "repos", "repo.links", "repo.icon", "agent.profiles", "workstations", "ticket.targets",
-	"session.new.job", "session.handoff.job", "session.autotitle.status", "session.image", "session.file", "session.history", "session.search", "session.search.detail", "session.open.job", "session.git",
+	"session.new.job", "session.handoff.job", "session.autotitle.status", "session.image", "session.file", "session.history", "session.search", "session.search.detail", "session.open.job", "session.git", "session.git.diff",
 	"session.skills", "contact.suggest", "habit.weekly", "input.metrics", "habit.schedule.status", "schedule.list", "collab.run.chat", "collab.diff", "collab.manager.chat", "devices", "host.warp.status", "host.oppo.status", "host.resources", "host.disk.candidates", "disk.reclaim.status",
 	"diag.pending",
 )

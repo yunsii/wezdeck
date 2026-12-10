@@ -14,7 +14,7 @@ import {
   StatusBarDemo,
   TagsDemo,
 } from './console-interactions-demos'
-import { GIT, TASK_NOTES } from './console-interactions-samples'
+import { GIT, GIT_DIFFS, TASK_NOTES } from './console-interactions-samples'
 import { StatusFeedbackDemo } from './console-interactions-status-feedback'
 import { AgentAvatarDemo } from './console-interactions-avatar'
 import { repoAvatarSection } from './console-interactions-repo-avatar'
@@ -353,16 +353,24 @@ export function chromeSections(): Array<Omit<Section, 'group'>> {
       tags: ['common'],
       title: { zh: 'git 状态面板', en: 'Git status panel' },
       source: {
-        zh: '头部分支旁的 +S ~U ?T ↑A ↓B 标签（git_status.go 随轮询）；点开读 session.git：改动文件、未推送 / 未拉取与最近提交（session_git.go）',
-        en: 'the +S ~U ?T ↑A ↓B tag beside the branch (git_status.go, on the poll); tapping it reads session.git: changed files, unpushed / unpulled and recent commits (session_git.go)',
+        zh: '头部分支旁的 +S ~U ?T ↑A ↓B 标签（git_status.go 随轮询）；点开从右侧抽屉读 session.git：改动文件、未推送 / 未拉取与最近提交（session_git.go）；点文件读 session.git.diff 看 diff（宽屏左右两栏、↑↓ 切文件；手机逐层进入，‹ / 右滑返回）',
+        en: 'the +S ~U ?T ↑A ↓B tag beside the branch (git_status.go, on the poll); tapping it opens a right-edge drawer reading session.git: changed files, unpushed / unpulled and recent commits (session_git.go); a file reads session.git.diff (wide: two panes, ↑↓ between files; phone: a step, ‹ / swipe right back)',
       },
-      keys: { zh: '无（只读）', en: 'None (read only)' },
+      keys: {
+        zh: '↑ ↓ / j k 切文件，← → 切变更 / 提交，Esc 关闭（手机 diff 页先返回）',
+        en: '↑ ↓ / j k between files, ← → Changes / Commits, Esc closes (a phone diff goes back first)',
+      },
       demo: (
         <div className="grid gap-2 text-meta text-brand-label">
           <span className="flex items-center gap-2">
             {/* the header's tag itself: tap it (or Enter / Space) */}
             点标签打开 →
-            <GitStatusButton id="sample" git={GIT.status} sample={GIT} />
+            <GitStatusButton
+              id="sample"
+              git={GIT.status}
+              sample={GIT}
+              sampleDiffs={GIT_DIFFS}
+            />
           </span>
           <span
             data-testid="git-clean-tags"

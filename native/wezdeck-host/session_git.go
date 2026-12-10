@@ -59,27 +59,18 @@ func sessionGit(args json.RawMessage) (any, error) {
 	var a struct {
 		ID string `json:"id"`
 	}
-	if json.Unmarshal(args, &a) != nil || !attention.SessionIDPattern.MatchString(a.ID) {
+	if json.Unmarshal(args, &a) != nil {
 		return nil, errors.New("invalid session id")
 	}
-	live, err := liveSessions()
+	cwd, err := sessionCheckout(a.ID)
 	if err != nil {
 		return nil, err
 	}
-	e, ok := live[a.ID]
-	if !ok {
-		return nil, errors.New("session not found (ended or not tracked)")
-	}
-	cwd, alive := paneInfo(e)
-	if !alive || cwd == "" {
-		return nil, errors.New("the session's tmux pane is gone")
-	}
 	start := time.Now()
-	out, err := gitOutput(cwd, "status", "--porcelain=v2", "--branch", "--untracked-files=all")
+	d, err := checkoutStatus(cwd)
 	if err != nil {
-		return nil, errors.New("not a git checkout (or git timed out)")
+		return nil, err
 	}
-	d := parseGitDetail(out)
 	if d.Upstream != "" {
 		d.Ahead = gitLog(cwd, "@{u}..HEAD", gitCommitsMax)
 		d.Behind = gitLog(cwd, "HEAD..@{u}", gitCommitsMax)
@@ -87,6 +78,37 @@ func sessionGit(args json.RawMessage) (any, error) {
 	d.Recent = gitLog(cwd, "HEAD", gitRecentMax)
 	hostlog.Logf("session_git", "files=%d ahead=%d behind=%d ms=%d", len(d.Files), len(d.Ahead), len(d.Behind), time.Since(start).Milliseconds())
 	return d, nil
+}
+
+// sessionCheckout: the working directory of a live session's pane.
+func sessionCheckout(id string) (string, error) {
+	if !attention.SessionIDPattern.MatchString(id) {
+		return "", errors.New("invalid session id")
+	}
+	live, err := liveSessions()
+	if err != nil {
+		return "", err
+	}
+	e, ok := live[id]
+	if !ok {
+		return "", errors.New("session not found (ended or not tracked)")
+	}
+	cwd, alive := paneInfo(e)
+	if !alive || cwd == "" {
+		return "", errors.New("the session's tmux pane is gone")
+	}
+	return cwd, nil
+}
+
+// checkoutStatus: the files and branch of the checkout. Paths unquoted
+// (core.quotePath=false), so a non-ASCII name reads as itself and can be
+// handed back to `git diff`.
+func checkoutStatus(cwd string) (gitDetail, error) {
+	out, err := gitOutput(cwd, "-c", "core.quotePath=false", "status", "--porcelain=v2", "--branch", "--untracked-files=all")
+	if err != nil {
+		return gitDetail{}, errors.New("not a git checkout (or git timed out)")
+	}
+	return parseGitDetail(out), nil
 }
 
 func gitOutput(cwd string, args ...string) (string, error) {

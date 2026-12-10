@@ -153,6 +153,8 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    ≥1280 px). 工单动态 and 诊断 align to flat surface, sticky `SectionHeading` /
    `StickyBar` + `BackButton` on phones; `/` focuses the global search sheet. Sheets:
    centred dialog (fade + scale, no grab handle). 工单 metrics open in a dialog.
+   A list beside its detail (Git 状态: files + diff) is `Sheet` `side="right"`: a full-height right
+   drawer (≤960 px wide; a phone's whole screen, swipe right); the content lays out its own scrolling panes.
 6. **Desktop keyboard**: `j`/`k` move, `Esc` closes a sheet and, with none
    open, lets go of a focused button / link (closing a sheet hands focus
    back to its trigger, which kept Space pressing it), `/` filter,

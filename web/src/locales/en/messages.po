@@ -17,7 +17,7 @@ msgstr ""
 msgid " (the disk has read fine since)"
 msgstr " (the disk has read fine since)"
 
-#: src/features/session-git.tsx:58
+#: src/features/session-git.tsx:63
 msgctxt "list separator"
 msgid ", "
 msgstr ", "
@@ -39,15 +39,15 @@ msgstr "(pick any)"
 msgid "{ahead} ahead, {behind} behind upstream"
 msgstr "{ahead} ahead, {behind} behind upstream"
 
-#: src/features/session-git.tsx:65
+#: src/features/session-git.tsx:70
 msgid "{ahead} commits not pushed yet."
 msgstr "{ahead} commits not pushed yet."
 
-#: src/features/session-git.tsx:63
+#: src/features/session-git.tsx:68
 msgid "{ahead} commits to push, {behind} to pull."
 msgstr "{ahead} commits to push, {behind} to pull."
 
-#: src/features/session-git.tsx:67
+#: src/features/session-git.tsx:72
 msgid "{behind} commits to pull."
 msgstr "{behind} commits to pull."
 
@@ -207,7 +207,7 @@ msgstr "{runningCount} subagents running"
 msgid "{runs} runs"
 msgstr "{runs} runs"
 
-#: src/features/session-git.tsx:54
+#: src/features/session-git.tsx:59
 msgid "{staged} staged"
 msgstr "{staged} staged"
 
@@ -261,11 +261,11 @@ msgstr "{unanswered} question(s) still unanswered; the agent sees only what you 
 msgid "{unread} new"
 msgstr "{unread} new"
 
-#: src/features/session-git.tsx:55
+#: src/features/session-git.tsx:60
 msgid "{unstaged} modified"
 msgstr "{unstaged} modified"
 
-#: src/features/session-git.tsx:56
+#: src/features/session-git.tsx:61
 msgid "{untracked} untracked"
 msgstr "{untracked} untracked"
 
@@ -972,7 +972,7 @@ msgstr "Available on this computer only"
 msgid "Avatar"
 msgstr "Avatar"
 
-#: src/components/ui/sheet.tsx:160
+#: src/components/ui/sheet.tsx:181
 #: src/features/console-collab.tsx:320
 #: src/features/console-host.tsx:94
 #: src/features/console-me.tsx:415
@@ -1039,6 +1039,10 @@ msgstr "Billing plan"
 #: src/features/ticket-diff.tsx:199
 msgid "Binary file changed"
 msgstr "Binary file changed"
+
+#: src/features/session-git-diff.tsx:115
+msgid "Binary or special file: not shown."
+msgstr "Binary or special file: not shown."
 
 #: src/features/session-handoff.tsx:85
 msgid "Blank switch"
@@ -1214,7 +1218,7 @@ msgstr "Challenge"
 msgid "changed {edited} files +{added} −{removed}"
 msgstr "changed {edited} files +{added} −{removed}"
 
-#: src/features/session-git.tsx:227
+#: src/features/session-git.tsx:287
 msgctxt "git"
 msgid "Changes"
 msgstr "Changes"
@@ -1352,7 +1356,7 @@ msgstr "CLI selects automatically"
 msgid "Click to switch permission mode"
 msgstr "Click to switch permission mode"
 
-#: src/components/ui/sheet.tsx:185
+#: src/components/ui/sheet.tsx:206
 #: src/features/image-viewer.tsx:151
 #: src/features/ticket-pipeline.tsx:93
 msgid "Close"
@@ -1487,7 +1491,7 @@ msgstr "Commands, skills and contacts"
 msgid "Comment"
 msgstr "Comment"
 
-#: src/features/session-git.tsx:234
+#: src/features/session-git.tsx:294
 msgctxt "git"
 msgid "Commits"
 msgstr "Commits"
@@ -1574,7 +1578,7 @@ msgstr "Confirmed: {n} child ticket(s) created, scheduler started"
 msgid "conflict"
 msgstr "conflict"
 
-#: src/features/session-git.tsx:184
+#: src/features/session-git.tsx:235
 msgctxt "git"
 msgid "Conflicts"
 msgstr "Conflicts"
@@ -2575,7 +2579,7 @@ msgstr "Feishu members"
 msgid "File"
 msgstr "File"
 
-#: src/features/session-git.tsx:59
+#: src/features/session-git.tsx:64
 msgid "Files: {list}."
 msgstr "Files: {list}."
 
@@ -2727,8 +2731,8 @@ msgstr "Generate report now"
 #~ msgid "Git authors"
 #~ msgstr "Git authors"
 
-#: src/features/session-git.tsx:221
-#: src/features/session-git.tsx:360
+#: src/features/session-git.tsx:281
+#: src/features/session-git.tsx:477
 msgid "Git status"
 msgstr "Git status"
 
@@ -3252,7 +3256,7 @@ msgstr "Letter keys work when the caret is not in a text box. Alt+N works from t
 msgid "Level"
 msgstr "Level"
 
-#: src/features/session-git.tsx:68
+#: src/features/session-git.tsx:73
 msgid "Level with upstream."
 msgstr "Level with upstream."
 
@@ -3380,6 +3384,10 @@ msgstr "Log stream"
 #: src/features/me-agent-detail.tsx:82
 msgid "Login"
 msgstr "Login"
+
+#: src/features/session-git-diff.tsx:121
+msgid "Long diff: only the first part is shown."
+msgstr "Long diff: only the first part is shown."
 
 #: src/features/me-notifications.tsx:107
 msgid "Long turn completed"
@@ -3581,7 +3589,7 @@ msgstr "Model ID"
 msgid "Modified"
 msgstr "Modified"
 
-#: src/features/session-git.tsx:186
+#: src/features/session-git.tsx:237
 msgctxt "git"
 msgid "Modified"
 msgstr "Modified"
@@ -3590,7 +3598,7 @@ msgstr "Modified"
 msgid "Monthly limit"
 msgstr "Monthly limit"
 
-#: src/features/session-git.tsx:290
+#: src/features/session-git.tsx:376
 msgid "More files changed than listed here."
 msgstr "More files changed than listed here."
 
@@ -4006,6 +4014,10 @@ msgstr "No target repositories configured in ~/.agent/tickets/config.yml."
 msgid "No terminal windows."
 msgstr "No terminal windows."
 
+#: src/features/session-git-diff.tsx:116
+msgid "No text changes."
+msgstr "No text changes."
+
 #: src/features/ticket-diff.tsx:210
 msgid "No text diff available"
 msgstr "No text diff available"
@@ -4018,8 +4030,8 @@ msgstr "No ticket selected"
 msgid "No tickets match this filter."
 msgstr "No tickets match this filter."
 
-#: src/features/session-git.tsx:59
-#: src/features/session-git.tsx:285
+#: src/features/session-git.tsx:64
+#: src/features/session-git.tsx:371
 msgid "No uncommitted changes."
 msgstr "No uncommitted changes."
 
@@ -4028,7 +4040,7 @@ msgstr "No uncommitted changes."
 msgid "no upstream"
 msgstr "no upstream"
 
-#: src/features/session-git.tsx:61
+#: src/features/session-git.tsx:66
 msgid "No upstream branch: nothing to compare with."
 msgstr "No upstream branch: nothing to compare with."
 
@@ -4092,11 +4104,11 @@ msgstr "Not on this Runtime"
 msgid "Not paired"
 msgstr "Not paired"
 
-#: src/features/session-git.tsx:303
+#: src/features/session-git.tsx:389
 msgid "Not pulled"
 msgstr "Not pulled"
 
-#: src/features/session-git.tsx:298
+#: src/features/session-git.tsx:384
 msgid "Not pushed"
 msgstr "Not pushed"
 
@@ -4812,7 +4824,7 @@ msgstr "Reasoning effort: {effort}"
 msgid "Recall the last sent message (when empty)"
 msgstr "Recall the last sent message (when empty)"
 
-#: src/features/session-git.tsx:307
+#: src/features/session-git.tsx:393
 msgid "Recent commits"
 msgstr "Recent commits"
 
@@ -6083,7 +6095,7 @@ msgstr "Split proposal {pid}"
 msgid "Split proposal ready"
 msgstr "Split proposal ready"
 
-#: src/features/session-git.tsx:185
+#: src/features/session-git.tsx:236
 msgctxt "git"
 msgid "Staged"
 msgstr "Staged"
@@ -7093,7 +7105,7 @@ msgstr "Unstar"
 msgid "Untitled session"
 msgstr "Untitled session"
 
-#: src/features/session-git.tsx:187
+#: src/features/session-git.tsx:238
 msgctxt "git"
 msgid "Untracked"
 msgstr "Untracked"

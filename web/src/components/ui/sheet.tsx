@@ -33,6 +33,7 @@ export function Sheet({
   onBack,
   step,
   fullscreen = false,
+  side = 'bottom',
   testId,
   write = false,
   className,
@@ -54,6 +55,13 @@ export function Sheet({
   step?: { key: string; depth: number }
   /** edge-to-edge full-viewport sheet for long-form documents and code */
   fullscreen?: boolean
+  /**
+   * `right`: a full-height drawer from the right edge (VS Code's side panel
+   * feel) — the whole width on a phone, swiped right to dismiss; up to
+   * 960 px over a dimmed page when wide. Its body is a flex column that does
+   * not scroll itself: the content lays out its own scrolling panes.
+   */
+  side?: 'bottom' | 'right'
   testId?: string
   /** a form that writes: the host diagnostics never click inside it */
   write?: boolean
@@ -72,12 +80,14 @@ export function Sheet({
   // (the reason sheets are kept mounted); opening animates by @starting-style.
   const opened = useOpenedOnce(open)
   const slide = useStepSlide(step, body)
+  const right = side === 'right' && !fullscreen
   if (!opened) return null
   return (
     <Drawer.Root
       open={open}
       onOpenChange={onOpenChange}
       disablePointerDismissal={fullscreen}
+      swipeDirection={right ? 'right' : undefined}
     >
       <Drawer.Portal>
         {!fullscreen ? (
@@ -91,7 +101,9 @@ export function Sheet({
             'fixed inset-0 z-50 flex justify-center',
             fullscreen
               ? 'items-stretch p-0'
-              : 'items-end md:items-center md:p-6',
+              : right
+                ? 'items-stretch justify-end p-0'
+                : 'items-end md:items-center md:p-6',
           )}
         >
           <Drawer.Popup
@@ -112,21 +124,28 @@ export function Sheet({
               // Fullscreen reader stays strictly opaque (opacity 1 — no hidden
               // backdrop or full-viewport opacity fade that churns title-bar
               // subpixel AA) and glides in/out via a short pure translateY.
-              fullscreen
-                ? 'h-full max-h-full max-w-none rounded-none border-0 transition-[translate,transform] duration-[200ms] ease-[var(--ease-enter)] data-[ending-style]:duration-[130ms] data-[ending-style]:ease-[var(--ease-exit)] data-[ending-style]:translate-y-4 data-[starting-style]:translate-y-4 starting:translate-y-4 motion-reduce:transition-none motion-reduce:translate-y-0'
-                : cn(
-                    'max-h-[88dvh] rounded-t-sheet border-t border-brand-edge shadow-[0_-10px_40px_rgba(0,0,0,0.28)] md:max-w-xl',
-                    // motion tokens (styles/motion.css): in slower and decelerating, out
-                    // faster and accelerating; a finger on it moves it 1:1
-                    '[transform:translateY(var(--drawer-swipe-movement-y,0px))] transition-[translate,transform,opacity] duration-[var(--motion-medium)] ease-[var(--ease-enter)] data-[ending-style]:duration-[var(--motion-short)] data-[ending-style]:ease-[var(--ease-exit)] data-[swiping]:duration-0 data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full starting:translate-y-full',
-                    // @starting-style too: the popup mounts and loses data-starting-style
-                    // before its first style resolution, so that alone never animated
-                    // reduced motion: it fades, it does not travel
-                    'motion-reduce:data-[ending-style]:translate-y-0 motion-reduce:data-[ending-style]:opacity-0 motion-reduce:data-[starting-style]:translate-y-0 motion-reduce:data-[starting-style]:opacity-0 motion-reduce:starting:translate-y-0 motion-reduce:starting:opacity-0',
-                    // desktop dialog: integer vertical glide + opacity (no scale,
-                    // which blurs text mid-transition on fractional-DPR HiDPI screens)
-                    'md:max-h-[85dvh] md:rounded-panel md:border md:duration-[180ms] md:data-[ending-style]:duration-[110ms] md:data-[ending-style]:translate-y-2 md:data-[ending-style]:opacity-0 md:data-[starting-style]:translate-y-2 md:data-[starting-style]:opacity-0 md:starting:translate-y-2 md:starting:opacity-0',
-                  ),
+              right
+                ? cn(
+                    'h-full max-h-full md:w-[min(960px,85vw)] md:border-l md:border-brand-edge md:shadow-[-10px_0_40px_rgba(0,0,0,0.28)]',
+                    // in from the right edge and back out; a finger moves it 1:1
+                    '[transform:translateX(var(--drawer-swipe-movement-x,0px))] transition-[translate,transform,opacity] duration-[var(--motion-medium)] ease-[var(--ease-enter)] data-[ending-style]:duration-[var(--motion-short)] data-[ending-style]:ease-[var(--ease-exit)] data-[swiping]:duration-0 data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full starting:translate-x-full',
+                    'motion-reduce:data-[ending-style]:translate-x-0 motion-reduce:data-[ending-style]:opacity-0 motion-reduce:data-[starting-style]:translate-x-0 motion-reduce:data-[starting-style]:opacity-0 motion-reduce:starting:translate-x-0 motion-reduce:starting:opacity-0',
+                  )
+                : fullscreen
+                  ? 'h-full max-h-full max-w-none rounded-none border-0 transition-[translate,transform] duration-[200ms] ease-[var(--ease-enter)] data-[ending-style]:duration-[130ms] data-[ending-style]:ease-[var(--ease-exit)] data-[ending-style]:translate-y-4 data-[starting-style]:translate-y-4 starting:translate-y-4 motion-reduce:transition-none motion-reduce:translate-y-0'
+                  : cn(
+                      'max-h-[88dvh] rounded-t-sheet border-t border-brand-edge shadow-[0_-10px_40px_rgba(0,0,0,0.28)] md:max-w-xl',
+                      // motion tokens (styles/motion.css): in slower and decelerating, out
+                      // faster and accelerating; a finger on it moves it 1:1
+                      '[transform:translateY(var(--drawer-swipe-movement-y,0px))] transition-[translate,transform,opacity] duration-[var(--motion-medium)] ease-[var(--ease-enter)] data-[ending-style]:duration-[var(--motion-short)] data-[ending-style]:ease-[var(--ease-exit)] data-[swiping]:duration-0 data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full starting:translate-y-full',
+                      // @starting-style too: the popup mounts and loses data-starting-style
+                      // before its first style resolution, so that alone never animated
+                      // reduced motion: it fades, it does not travel
+                      'motion-reduce:data-[ending-style]:translate-y-0 motion-reduce:data-[ending-style]:opacity-0 motion-reduce:data-[starting-style]:translate-y-0 motion-reduce:data-[starting-style]:opacity-0 motion-reduce:starting:translate-y-0 motion-reduce:starting:opacity-0',
+                      // desktop dialog: integer vertical glide + opacity (no scale,
+                      // which blurs text mid-transition on fractional-DPR HiDPI screens)
+                      'md:max-h-[85dvh] md:rounded-panel md:border md:duration-[180ms] md:data-[ending-style]:duration-[110ms] md:data-[ending-style]:translate-y-2 md:data-[ending-style]:opacity-0 md:data-[starting-style]:translate-y-2 md:data-[starting-style]:opacity-0 md:starting:translate-y-2 md:starting:opacity-0',
+                    ),
               className,
             )}
           >
@@ -136,10 +155,12 @@ export function Sheet({
                 'relative z-20 shrink-0',
                 fullscreen
                   ? 'flex min-h-16 flex-col justify-center border-b border-brand-edge bg-brand-surface px-3 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2 md:px-5'
-                  : 'px-4 pt-2 pb-2 md:pt-4',
+                  : right
+                    ? 'px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-2'
+                    : 'px-4 pt-2 pb-2 md:pt-4',
               )}
             >
-              {!fullscreen ? (
+              {!fullscreen && !right ? (
                 /* the grab handle: drag the sheet down to close it */
                 <div
                   aria-hidden
@@ -198,12 +219,15 @@ export function Sheet({
               className={cn(
                 // pt-1: room for a top field's 3 px focus halo (base.css
                 // [data-text-field]); flush, the body clipped it
-                'min-h-0 flex-1 overflow-y-auto overscroll-contain pt-1',
+                'min-h-0 flex-1 overscroll-contain pt-1',
+                right ? 'flex flex-col overflow-hidden' : 'overflow-y-auto',
                 // the 8 px step slide must not flash a horizontal scrollbar
                 step && 'overflow-x-hidden',
-                fullscreen
-                  ? '[scrollbar-gutter:stable] pb-[max(env(safe-area-inset-bottom),1.5rem)]'
-                  : 'pb-[max(env(safe-area-inset-bottom),1rem)] md:mb-3',
+                right
+                  ? 'pb-[env(safe-area-inset-bottom)]'
+                  : fullscreen
+                    ? '[scrollbar-gutter:stable] pb-[max(env(safe-area-inset-bottom),1.5rem)]'
+                    : 'pb-[max(env(safe-area-inset-bottom),1rem)] md:mb-3',
               )}
             >
               {step ? (
@@ -211,7 +235,7 @@ export function Sheet({
                 <div
                   key={step.key}
                   data-sheet-step={step.key}
-                  className={slide}
+                  className={cn(slide, right && 'flex min-h-0 flex-1 flex-col')}
                 >
                   {children}
                 </div>

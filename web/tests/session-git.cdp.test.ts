@@ -1,12 +1,15 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/session-git.tsx
 // covers: web/src/components/deck/session-tags.tsx
+// covers: web/src/features/session-git-diff.tsx
+// covers: web/src/components/ui/sheet.tsx
 import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-// The git tag opened (交互调试 › git 状态面板, sample data): one sentence
-// says what the counts mean, then files by state and the commit lists.
+// The git tag opened (交互调试 › git 状态面板, sample data): a drawer from
+// the right edge — one sentence says what the counts mean, then files by
+// state (each opens its diff) and the commit lists.
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 
 describe('Git status panel', () => {
@@ -37,7 +40,15 @@ describe('Git status panel', () => {
     await tag.waitFor({ timeout: 20_000 })
     expect(await tag.innerText()).toBe('+1 ~2 ?3 ↑2 ↓1')
     await tag.click()
-    await page.getByTestId('git-sheet').waitFor({ timeout: 5_000 })
+    const sheet = page.getByTestId('git-sheet')
+    await sheet.waitFor({ timeout: 5_000 })
+    // a phone: the drawer takes the whole screen once it slid in
+    await expect
+      .poll(async () => {
+        const box = await sheet.boundingBox()
+        return box && [box.x, box.width, box.height].map(Math.round)
+      })
+      .toEqual([0, 390, 844])
     const detail = page.getByTestId('git-detail')
     await detail.waitFor({ timeout: 20_000 })
     const text = (await detail.innerText()).replace(/\s+/g, ' ')
@@ -59,6 +70,20 @@ describe('Git status panel', () => {
     expect(text).toMatch(/变更\s?6/)
     expect(text).toContain('提交↑2 ↓1')
     expect(await detail.locator('[data-git-commits]').count()).toBe(0)
+    // a file opens its diff as the next step; Esc steps back, not out
+    await detail
+      .locator('[data-git-file="modified:native/wezdeck-host/session_git.go"]')
+      .click()
+    const diff = page.getByTestId('git-diff')
+    await diff.waitFor({ timeout: 5_000 })
+    expect(await sheet.innerText()).toContain('session_git.go')
+    expect(await diff.locator('[data-row=add]').count()).toBe(3)
+    expect(await diff.locator('[data-row=del]').count()).toBe(2)
+    expect(await diff.innerText()).toContain('checkoutStatus(cwd)')
+    await page.keyboard.press('Escape')
+    await detail.waitFor({ timeout: 5_000 })
+    expect(await sheet.isVisible()).toBe(true)
+    expect(await diff.count()).toBe(0)
     // → switches to 提交: not pushed / not pulled first, then recent; the
     // tab body keeps its height (the sheet holds still)
     const body = page.getByTestId('git-tab-body')
@@ -88,6 +113,70 @@ describe('Git status panel', () => {
     await expect.poll(() => first.innerText()).toContain('逐帧测得')
     await page.keyboard.press('Escape')
     await page.getByTestId('git-sheet').waitFor({ state: 'hidden' })
+    await context.close()
+  })
+
+  it('wide: the list beside the picked diff, ↓ moves', async () => {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      locale: 'zh-CN',
+    })
+    const page = await context.newPage()
+    await page.goto(`${base}/zh/console/me/interactions#git-status`)
+    const tag = page.getByTestId('git-status-button')
+    await tag.waitFor({ timeout: 20_000 })
+    await tag.click()
+    const sheet = page.getByTestId('git-sheet')
+    await sheet.waitFor({ timeout: 5_000 })
+    // against the right edge, full height
+    await expect
+      .poll(async () => {
+        const box = await sheet.boundingBox()
+        return box && [Math.round(box.x + box.width), Math.round(box.height)]
+      })
+      .toEqual([1280, 800])
+    const detail = page.getByTestId('git-detail')
+    await detail.waitFor({ timeout: 20_000 })
+    expect(await detail.getAttribute('data-split')).toBe('')
+    // the first file shows without a pick
+    const diff = page.getByTestId('git-diff')
+    await expect
+      .poll(() => diff.getAttribute('data-git-diff'))
+      .toBe('staged:web/src/features/session-git.tsx')
+    expect(await diff.locator('[data-row=add]').count()).toBe(6)
+    // list left of the diff
+    const [list, pane] = await Promise.all([
+      page.getByTestId('git-tab-body').boundingBox(),
+      diff.boundingBox(),
+    ])
+    expect(list && pane && list.x + list.width <= pane.x).toBe(true)
+    // ↓ moves to the next file and the diff follows
+    await detail.locator('[data-git-file]').first().focus()
+    await page.keyboard.press('ArrowDown')
+    await expect
+      .poll(() => diff.getAttribute('data-git-diff'))
+      .toBe('modified:native/wezdeck-host/session_git.go')
+    expect(
+      await detail
+        .locator(
+          '[data-git-file="modified:native/wezdeck-host/session_git.go"]',
+        )
+        .getAttribute('aria-current'),
+    ).toBe('true')
+    // a binary file says so
+    await detail
+      .locator(
+        '[data-git-file="untracked:native/wezdeck-host/session_git_test.go"]',
+      )
+      .click()
+    await expect.poll(() => diff.innerText()).toContain('二进制或特殊文件')
+    // 提交: one column, no diff
+    await detail.locator('[role=radio][data-value=commits]').click()
+    await expect.poll(() => detail.getAttribute('data-tab')).toBe('commits')
+    expect(await detail.getAttribute('data-split')).toBeNull()
+    expect(await diff.count()).toBe(0)
+    await page.keyboard.press('Escape')
+    await sheet.waitFor({ state: 'hidden' })
     await context.close()
   })
 

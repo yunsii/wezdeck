@@ -473,6 +473,8 @@ func readRPC(action string, args json.RawMessage, timingOpt ...*rpcTiming) (any,
 		result, err = catalogOpenStatus(args)
 	case "session.git":
 		result, err = sessionGit(args)
+	case "session.git.diff":
+		result, err = sessionGitDiff(args)
 	case "session.skills":
 		result, err = sessionSkills(args)
 	case "contact.suggest":

@@ -5,6 +5,7 @@ import type { Elicitation } from './session-elicitation'
 import type { PendingCall } from './session-permission'
 import type { BgTask } from './session-background'
 import type { GitDetail } from './session-git'
+import type { GitFileDiff } from './session-git-diff'
 import type { WorkstationDirection } from './session-worktree-manager'
 
 export const STATUS_WORKTREE_PATHS = {
@@ -342,3 +343,80 @@ export const TASK_NOTES: Array<Message> = [
     text: 'Background command "推送 test 分支并部署 test" completed (exit code 0)',
   },
 ]
+
+/** the diffs of GIT's files (git 抽屉 picks one), keyed by gitFileKey */
+export const GIT_DIFFS: Record<string, GitFileDiff> = {
+  'staged:web/src/features/session-git.tsx': {
+    path: 'web/src/features/session-git.tsx',
+    state: 'staged',
+    patch: [
+      '@@ -0,0 +1,6 @@',
+      "+import { useQuery } from '@tanstack/react-query'",
+      '+',
+      '+export function GitDiffPane({ id }: { id: string }) {',
+      "+  const read = useQuery({ queryKey: ['git-diff', id] })",
+      '+  return <pre>{read.data?.patch}</pre>',
+      '+}',
+    ].join('\n'),
+    additions: 6,
+    deletions: 0,
+  },
+  'modified:native/wezdeck-host/session_git.go': {
+    path: 'native/wezdeck-host/session_git.go',
+    state: 'modified',
+    patch: [
+      '@@ -84,7 +84,8 @@ func sessionGit(args json.RawMessage) (any, error) {',
+      ' \tstart := time.Now()',
+      '-\tout, err := gitOutput(cwd, "status", "--porcelain=v2", "--branch")',
+      '+\td, err := checkoutStatus(cwd)',
+      ' \tif err != nil {',
+      '-\t\treturn nil, errors.New("not a git checkout")',
+      '+\t\treturn nil, err',
+      ' \t}',
+      '+\t// the lists are read on open only',
+      ' \tif d.Upstream != "" {',
+    ].join('\n'),
+    additions: 3,
+    deletions: 2,
+  },
+  'modified:docs/remote-sessions.md': {
+    path: 'docs/remote-sessions.md',
+    state: 'modified',
+    patch: [
+      '@@ -40,3 +40,4 @@',
+      ' The git tag opens the changed files and the commits.',
+      '+Each file opens its diff in the drawer.',
+      ' ',
+    ].join('\n'),
+    additions: 1,
+    deletions: 0,
+    truncated: true,
+  },
+  'untracked:web/tests/session-git.cdp.test.ts': {
+    path: 'web/tests/session-git.cdp.test.ts',
+    state: 'untracked',
+    patch: [
+      '@@ -0,0 +1,3 @@',
+      "+describe('Git drawer', () => {",
+      "+  it('shows a diff', async () => {})",
+      '+})',
+    ].join('\n'),
+    additions: 3,
+    deletions: 0,
+  },
+  'untracked:native/wezdeck-host/session_git_test.go': {
+    path: 'native/wezdeck-host/session_git_test.go',
+    state: 'untracked',
+    patch: '',
+    additions: 0,
+    deletions: 0,
+    binary: true,
+  },
+  'untracked:tmp/notes.md': {
+    path: 'tmp/notes.md',
+    state: 'untracked',
+    patch: '@@ -0,0 +1,1 @@\n+- 抽屉宽屏两栏，手机逐层',
+    additions: 1,
+    deletions: 0,
+  },
+}
