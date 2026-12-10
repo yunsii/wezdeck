@@ -23,11 +23,13 @@ import type { GitFileDiff } from './session-git-diff'
 import { GitFileTree, treeOrder } from './git-file-tree'
 import {
   Commits,
+  GitCommitFilePane,
   GitCommitPane,
   gitCommitKey,
+  parseCommitFileKey,
   listedCommits,
 } from './session-git-commit'
-import type { GitCommitDetail, Pick } from './session-git-commit'
+import type { CommitTree, GitCommitDetail, Pick } from './session-git-commit'
 import { ListSkeleton } from '#/components/deck/list-skeleton'
 
 export type GitFile = {
@@ -123,8 +125,7 @@ export function GitDetailView({
   wide,
   selected,
   onSelect,
-  folded,
-  onFold,
+  tree,
   pane,
 }: {
   detail: GitDetail
@@ -132,9 +133,8 @@ export function GitDetailView({
   /** the row whose pane shows (wide) or is open (phone) */
   selected?: string
   onSelect: (key: string) => void
-  /** the folded folders (`<state>:<path>`), kept across a phone's steps */
-  folded: ReadonlySet<string>
-  onFold: (key: string, fold: boolean) => void
+  /** folds and unfolded commits, kept across a phone's steps */
+  tree: CommitTree
   /** wide: the pane for the selected row */
   pane?: React.ReactNode
 }) {
@@ -190,11 +190,15 @@ export function GitDetailView({
                     {title} · {files.length}
                   </h3>
                   <GitFileTree
-                    files={files}
-                    state={state}
+                    items={files.map((file) => ({
+                      key: gitFileKey(file),
+                      path: file.path,
+                      code: file.code,
+                    }))}
+                    scope={state}
                     pick={pick}
-                    folded={folded}
-                    onFold={onFold}
+                    folded={tree.folded}
+                    onFold={tree.onFold}
                   />
                 </section>
               )
@@ -210,17 +214,20 @@ export function GitDetailView({
               commits={detail.ahead}
               tone="ahead"
               pick={pick}
+              tree={tree}
             />
             <Commits
               title={t`Not pulled`}
               commits={detail.behind}
               tone="behind"
               pick={pick}
+              tree={tree}
             />
             <Commits
               title={t`Recent commits`}
               commits={detail.recent}
               pick={pick}
+              tree={tree}
             />
             {empty ? (
               <p className="px-1 py-4 text-center text-caption text-brand-muted">
@@ -266,6 +273,7 @@ export function GitStatusButton({
   const [open, setOpen] = useState(false)
   const [picked, setPicked] = useState<string | undefined>()
   const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set())
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
   const read = useQuery({
     queryKey: ['remote', 'session-git', id],
     enabled: open && !sample,
@@ -282,13 +290,23 @@ export function GitStatusButton({
     : []
   const file = files.find((one) => gitFileKey(one) === picked)
   const commit = commits.find((one) => gitCommitKey(one.sha) === picked)
+  // a file of an unfolded commit: the commit and the path
+  const inCommit = parseCommitFileKey(picked)
+  const inCommitOf = inCommit && commits.find((one) => one.sha === inCommit.sha)
+  const pickedCommitFile =
+    inCommit && inCommitOf
+      ? { commit: inCommitOf, path: inCommit.path }
+      : undefined
   // wide: always a pane beside the list (the first row until one is
   // picked); a phone shows the list until one is tapped
-  const shownFile = file ?? (wide && !commit ? files[0] : undefined)
-  const shownCommit = commit ?? (wide && !shownFile ? commits[0] : undefined)
+  const anyPick = file ?? commit ?? pickedCommitFile
+  const shownFile = file ?? (wide && !anyPick ? files[0] : undefined)
+  const shownCommit =
+    commit ?? (wide && !anyPick && !shownFile ? commits[0] : undefined)
   const phoneFile = wide ? undefined : file
   const phoneCommit = wide ? undefined : commit
-  const stepped = phoneFile ?? phoneCommit
+  const phoneCommitFile = wide ? undefined : pickedCommitFile
+  const stepped = phoneFile ?? phoneCommit ?? phoneCommitFile
   const back = () => setPicked(undefined)
   const fold = (key: string, on: boolean) => {
     const next = new Set(folded)
@@ -297,6 +315,20 @@ export function GitStatusButton({
     setFolded(next)
     trace('git-panel', { fold: on })
   }
+  const tree: CommitTree = {
+    id,
+    samples: sample ? sampleCommits : undefined,
+    expanded,
+    onExpand: (sha, on) => {
+      const next = new Set(expanded)
+      if (on) next.add(sha)
+      else next.delete(sha)
+      setExpanded(next)
+      trace('git-panel', { expand: on })
+    },
+    folded,
+    onFold: fold,
+  }
   const pane = shownFile ? (
     <GitDiffPane
       key={gitFileKey(shownFile)}
@@ -304,6 +336,15 @@ export function GitStatusButton({
       file={shownFile}
       wide={wide}
       sample={sample ? sampleDiffs?.[gitFileKey(shownFile)] : undefined}
+    />
+  ) : pickedCommitFile ? (
+    <GitCommitFilePane
+      key={picked}
+      id={id}
+      commit={pickedCommitFile.commit}
+      path={pickedCommitFile.path}
+      wide={wide}
+      sample={sample ? sampleCommits?.[pickedCommitFile.commit.sha] : undefined}
     />
   ) : shownCommit ? (
     <GitCommitPane
@@ -340,10 +381,12 @@ export function GitStatusButton({
         title={
           phoneFile
             ? phoneFile.path.split('/').pop()
-            : phoneCommit
-              ? // the subject heads the pane, whole: not twice
-                `${t({ message: 'Commit', context: 'git' })} ${phoneCommit.sha}`
-              : t`Git status`
+            : phoneCommitFile
+              ? phoneCommitFile.path.split('/').pop()
+              : phoneCommit
+                ? // the subject heads the pane, whole: not twice
+                  `${t({ message: 'Commit', context: 'git' })} ${phoneCommit.sha}`
+                : t`Git status`
         }
         onBack={stepped ? back : undefined}
         step={
@@ -367,11 +410,12 @@ export function GitStatusButton({
                 selected={
                   shownFile
                     ? gitFileKey(shownFile)
-                    : shownCommit && gitCommitKey(shownCommit.sha)
+                    : pickedCommitFile
+                      ? picked
+                      : shownCommit && gitCommitKey(shownCommit.sha)
                 }
                 onSelect={setPicked}
-                folded={folded}
-                onFold={fold}
+                tree={tree}
                 pane={pane}
               />
             )

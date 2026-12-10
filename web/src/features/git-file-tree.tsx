@@ -1,35 +1,39 @@
-// The git drawer's changed files as a tree (session-git.tsx), like VS Code's
-// source control tree view: folders first, then files, by name; a folder
-// with a single folder inside reads as one row (`web/src/features`). A row
-// is a button: a folder folds (← / → too), a file picks its diff.
+// Files as a tree in the git drawer (session-git.tsx) — the uncommitted
+// ones by state and an expanded commit's (session-git-commit.tsx) — like
+// VS Code's tree view / GitLens: folders first, then files, by name; a
+// folder with a single folder inside reads as one row (`web/src/features`).
+// A row is a button: a folder folds (← / → too), a file picks its diff.
 import { ChevronRight } from 'lucide-react'
 
 import { Button } from '#/components/ui/button'
 import { cn } from '#/lib/utils'
-import type { GitFile } from './session-git'
-import { gitFileKey } from './session-git-diff'
 import type { Pick } from './session-git-commit'
 
-type Dir = {
+/** a file the tree lists: its pick key, path and status letter */
+export type TreeItem = { key: string; path: string; code: string }
+
+type Dir<T> = {
   kind: 'dir'
   name: string
   /** the folder's path, the fold's key */
   path: string
-  children: Array<Node>
+  children: Array<Node<T>>
 }
-type Leaf = { kind: 'file'; name: string; file: GitFile }
-type Node = Dir | Leaf
+type Leaf<T> = { kind: 'file'; name: string; file: T }
+type Node<T> = Dir<T> | Leaf<T>
 
 /** paths → nested folders, single-folder chains joined, folders first */
-export function buildFileTree(files: Array<GitFile>): Array<Node> {
-  const root: Dir = { kind: 'dir', name: '', path: '', children: [] }
+export function buildFileTree<T extends { path: string }>(
+  files: Array<T>,
+): Array<Node<T>> {
+  const root: Dir<T> = { kind: 'dir', name: '', path: '', children: [] }
   for (const file of files) {
     const parts = file.path.split('/')
     let dir = root
     parts.slice(0, -1).forEach((part, index) => {
       const path = parts.slice(0, index + 1).join('/')
       let next = dir.children.find(
-        (child): child is Dir => child.kind === 'dir' && child.path === path,
+        (child): child is Dir<T> => child.kind === 'dir' && child.path === path,
       )
       if (!next) {
         next = { kind: 'dir', name: part, path, children: [] }
@@ -39,13 +43,13 @@ export function buildFileTree(files: Array<GitFile>): Array<Node> {
     })
     dir.children.push({ kind: 'file', name: parts[parts.length - 1], file })
   }
-  const tidy = (nodes: Array<Node>): Array<Node> =>
+  const tidy = (nodes: Array<Node<T>>): Array<Node<T>> =>
     nodes
       .map((node) => {
         if (node.kind === 'file') return node
         let dir = node
         while (dir.children.length === 1 && dir.children[0].kind === 'dir') {
-          const only: Dir = dir.children[0]
+          const only: Dir<T> = dir.children[0]
           dir = { ...only, name: `${dir.name}/${only.name}` }
         }
         return { ...dir, children: tidy(dir.children) }
@@ -61,9 +65,11 @@ export function buildFileTree(files: Array<GitFile>): Array<Node> {
 }
 
 /** the files in the order the tree shows them (all folders open) */
-export function treeOrder(files: Array<GitFile>): Array<GitFile> {
-  const out: Array<GitFile> = []
-  const walk = (nodes: Array<Node>) => {
+export function treeOrder<T extends { path: string }>(
+  files: Array<T>,
+): Array<T> {
+  const out: Array<T> = []
+  const walk = (nodes: Array<Node<T>>) => {
     for (const node of nodes)
       if (node.kind === 'file') out.push(node.file)
       else walk(node.children)
@@ -75,27 +81,30 @@ export function treeOrder(files: Array<GitFile>): Array<GitFile> {
 const indent = (depth: number) => ({ paddingLeft: `${0.25 + depth * 0.9}rem` })
 
 /**
- * One state's files (已暂存, 已修改…) as tree rows. `folded` holds the
- * folded folders as `<state>:<path>`.
+ * Files as tree rows: one state's (已暂存, 已修改…) or a commit's. `folded`
+ * holds the folded folders as `<scope>:<path>`; `depth` indents the whole
+ * tree (a commit's sits under its row).
  */
 export function GitFileTree({
-  files,
-  state,
+  items,
+  scope,
+  depth: base = 0,
   pick,
   folded,
   onFold,
 }: {
-  files: Array<GitFile>
-  state: GitFile['state']
+  items: Array<TreeItem>
+  scope: string
+  depth?: number
   pick: Pick
   folded: ReadonlySet<string>
   onFold: (key: string, fold: boolean) => void
 }) {
   const rows: Array<React.ReactNode> = []
-  const walk = (nodes: Array<Node>, depth: number) => {
+  const walk = (nodes: Array<Node<TreeItem>>, depth: number) => {
     for (const node of nodes) {
       if (node.kind === 'dir') {
-        const key = `${state}:${node.path}`
+        const key = `${scope}:${node.path}`
         const open = !folded.has(key)
         rows.push(
           <li key={`dir:${key}`}>
@@ -133,7 +142,7 @@ export function GitFileTree({
         continue
       }
       const { file } = node
-      const key = gitFileKey(file)
+      const { key } = file
       const on = pick.wide && key === pick.selected
       rows.push(
         <li key={key}>
@@ -172,6 +181,6 @@ export function GitFileTree({
       )
     }
   }
-  walk(buildFileTree(files), 0)
+  walk(buildFileTree(items), base)
   return <ul className="grid gap-0.5">{rows}</ul>
 }

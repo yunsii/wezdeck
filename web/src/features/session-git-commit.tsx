@@ -1,8 +1,11 @@
-// One commit in the git drawer's 提交 tab (session-git.tsx): its whole
-// message, then each file's hunks (chat-diff.tsx's ToolBody), read when
-// shown (`session.git.commit`, native/wezdeck-host/session_git_commit.go).
+// Commits in the git drawer's list (session-git.tsx), GitLens-style: a row
+// opens the commit — its whole message, then each file's card — and its
+// chevron (or → / ←) unfolds the commit's files as a tree under it, each
+// file opening its own diff. One read per commit, shared by all three
+// (`session.git.commit`, native/wezdeck-host/session_git_commit.go).
 import { useLingui } from '@lingui/react/macro'
 import { useQuery } from '@tanstack/react-query'
+import { ChevronRight } from 'lucide-react'
 import { useEffect } from 'react'
 
 import { ListSkeleton } from '#/components/deck/list-skeleton'
@@ -11,12 +14,25 @@ import { trace } from '#/lib/client-trace'
 import { hostRead } from '#/lib/runtime-client'
 import { Button } from '#/components/ui/button'
 import { cn } from '#/lib/utils'
+import { GitFileTree } from './git-file-tree'
 import { GitFileCard } from './session-git-diff'
 import type { GitCommit } from './session-git'
 import { useAgo } from './tickets-view'
 
 /** a commit's identity in the lists (beside the files' gitFileKey) */
 export const gitCommitKey = (sha: string) => `commit:${sha}`
+
+/** a file of an unfolded commit */
+export const gitCommitFileKey = (sha: string, path: string) =>
+  `commitfile:${sha}:${path}`
+
+/** gitCommitFileKey's parts back (a sha holds no colon) */
+export function parseCommitFileKey(key: string | undefined) {
+  if (!key?.startsWith('commitfile:')) return undefined
+  const rest = key.slice('commitfile:'.length)
+  const at = rest.indexOf(':')
+  return { sha: rest.slice(0, at), path: rest.slice(at + 1) }
+}
 
 export type GitCommitFile = {
   path: string
@@ -52,55 +68,162 @@ export type Pick = {
   onSelect: (key: string) => void
 }
 
+/** what an unfolding commit row needs (GitStatusButton holds the state) */
+export type CommitTree = {
+  id: string
+  /** 交互调试: the commits by sha */
+  samples?: Record<string, GitCommitDetail>
+  /** the unfolded commits' shas */
+  expanded: ReadonlySet<string>
+  onExpand: (sha: string, open: boolean) => void
+  folded: ReadonlySet<string>
+  onFold: (key: string, fold: boolean) => void
+}
+
+/** a commit read once and kept: it never changes */
+export function useGitCommit(
+  id: string,
+  sha: string,
+  sample?: GitCommitDetail,
+) {
+  return useQuery({
+    queryKey: ['remote', 'session-git-commit', id, sha],
+    enabled: !sample,
+    staleTime: Infinity,
+    retry: false,
+    queryFn: async () =>
+      (await hostRead('session.git.commit', { id, sha })) as GitCommitDetail,
+  })
+}
+
+/** an unfolded commit's files, as a tree under its row */
+function CommitFiles({
+  sha,
+  pick,
+  tree,
+}: {
+  sha: string
+  pick: Pick
+  tree: CommitTree
+}) {
+  const { t } = useLingui()
+  const sample = tree.samples?.[sha]
+  const read = useGitCommit(tree.id, sha, sample)
+  const detail = sample ?? read.data
+  if (!detail)
+    return read.isError ? (
+      <p className="py-1 pl-6 text-meta text-brand-muted">
+        {String(read.error.message)}
+      </p>
+    ) : (
+      <div className="pl-6">
+        <ListSkeleton rows={2} />
+      </div>
+    )
+  if (!detail.files.length)
+    return (
+      <p className="py-1 pl-6 text-meta text-brand-muted">
+        {t`No text changes.`}
+      </p>
+    )
+  return (
+    <GitFileTree
+      items={detail.files.map((file) => ({
+        key: gitCommitFileKey(sha, file.path),
+        path: file.path,
+        code: file.status,
+      }))}
+      scope={`commit:${sha}`}
+      depth={1}
+      pick={pick}
+      folded={tree.folded}
+      onFold={tree.onFold}
+    />
+  )
+}
+
 /**
  * One commit on two lines — the subject with the whole row to wrap in (up
  * to three lines), then sha · author · time — so a phone reads it whole; a
- * button that opens the commit (its message and changes, GitCommitPane).
+ * button that opens the commit (its message and changes, GitCommitPane),
+ * beside a chevron that unfolds its files (→ / ← on the row too).
  */
 function CommitRow({
   commit,
   when,
   pick,
+  tree,
 }: {
   commit: GitCommit
   when: string
   pick: Pick
+  tree: CommitTree
 }) {
+  const { t } = useLingui()
   const key = gitCommitKey(commit.sha)
   const on = pick.wide && key === pick.selected
+  const open = tree.expanded.has(commit.sha)
   return (
     <li data-commit={commit.sha}>
-      <Button
-        variant="plain"
-        type="button"
-        data-git-row=""
-        data-git-pick={key}
-        aria-current={on ? 'true' : undefined}
-        onClick={() => pick.onSelect(key)}
-        onFocus={() => {
-          if (pick.wide) pick.onSelect(key)
-        }}
-        className={cn(
-          'grid w-full min-w-0 gap-0.5 rounded-control px-1 py-1.5 text-left',
-          on ? 'bg-brand-soft' : 'hover:bg-brand-soft/60',
-        )}
-      >
-        <span className="line-clamp-3 text-caption leading-snug text-brand-text">
-          {commit.subject}
-        </span>
-        <span className="flex min-w-0 items-center gap-1.5 text-meta text-brand-label">
-          <span className="font-mono">{commit.sha}</span>
-          <span aria-hidden>·</span>
-          <span className="truncate">{commit.author}</span>
-          <span aria-hidden>·</span>
-          <span className="shrink-0">{when}</span>
-          {pick.wide ? null : (
-            <span aria-hidden className="ml-auto shrink-0">
-              ›
-            </span>
+      <div className="flex min-w-0 items-start">
+        {/* the pointer's way to unfold; keys use → / ← on the row */}
+        <Button
+          variant="plain"
+          type="button"
+          tabIndex={-1}
+          data-commit-expand={commit.sha}
+          aria-label={open ? t`Hide files` : t`Show files`}
+          onClick={() => tree.onExpand(commit.sha, !open)}
+          className="flex h-7 w-5 shrink-0 items-center justify-center rounded-control text-brand-label hover:bg-brand-soft/60"
+        >
+          <ChevronRight
+            size={13}
+            aria-hidden
+            className={cn('transition-transform', open && 'rotate-90')}
+          />
+        </Button>
+        <Button
+          variant="plain"
+          type="button"
+          data-git-row=""
+          data-git-pick={key}
+          aria-current={on ? 'true' : undefined}
+          aria-expanded={open}
+          onClick={() => pick.onSelect(key)}
+          onFocus={() => {
+            if (pick.wide) pick.onSelect(key)
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowRight' && !open)
+              tree.onExpand(commit.sha, true)
+            else if (event.key === 'ArrowLeft' && open)
+              tree.onExpand(commit.sha, false)
+            else return
+            event.preventDefault()
+          }}
+          className={cn(
+            'grid min-w-0 flex-1 gap-0.5 rounded-control px-1 py-1.5 text-left',
+            on ? 'bg-brand-soft' : 'hover:bg-brand-soft/60',
           )}
-        </span>
-      </Button>
+        >
+          <span className="line-clamp-3 text-caption leading-snug text-brand-text">
+            {commit.subject}
+          </span>
+          <span className="flex min-w-0 items-center gap-1.5 text-meta text-brand-label">
+            <span className="font-mono">{commit.sha}</span>
+            <span aria-hidden>·</span>
+            <span className="truncate">{commit.author}</span>
+            <span aria-hidden>·</span>
+            <span className="shrink-0">{when}</span>
+            {pick.wide ? null : (
+              <span aria-hidden className="ml-auto shrink-0">
+                ›
+              </span>
+            )}
+          </span>
+        </Button>
+      </div>
+      {open ? <CommitFiles sha={commit.sha} pick={pick} tree={tree} /> : null}
     </li>
   )
 }
@@ -110,10 +233,12 @@ export function Commits({
   commits,
   tone,
   pick,
+  tree,
 }: {
   title: string
   commits: Array<GitCommit>
   pick: Pick
+  tree: CommitTree
   /** needs you: not pushed (accent) / not pulled (waiting) */
   tone?: 'ahead' | 'behind'
 }) {
@@ -140,6 +265,7 @@ export function Commits({
             commit={commit}
             when={ago(new Date(commit.at).toISOString())}
             pick={pick}
+            tree={tree}
           />
         ))}
       </ul>
@@ -166,18 +292,7 @@ export function GitCommitPane({
 }) {
   const { t } = useLingui()
   const ago = useAgo()
-  const read = useQuery({
-    queryKey: ['remote', 'session-git-commit', id, commit.sha],
-    enabled: !sample,
-    // a commit never changes
-    staleTime: Infinity,
-    retry: false,
-    queryFn: async () =>
-      (await hostRead('session.git.commit', {
-        id,
-        sha: commit.sha,
-      })) as GitCommitDetail,
-  })
+  const read = useGitCommit(id, commit.sha, sample)
   const detail = sample ?? read.data
   const add = detail?.files.reduce((n, file) => n + file.additions, 0) ?? 0
   const del = detail?.files.reduce((n, file) => n + file.deletions, 0) ?? 0
@@ -257,6 +372,79 @@ export function GitCommitPane({
               {t`Long diff: only the first part is shown.`}
             </p>
           ) : null}
+        </div>
+      </OverlayScroll>
+    </section>
+  )
+}
+
+/**
+ * One file of an unfolded commit: the commit it belongs to, then its card
+ * (from the commit's read — no request of its own). Traced `git-diff`
+ * (`source=commit`, `add`, `del`, `binary`, `truncated`, `wide`).
+ */
+export function GitCommitFilePane({
+  id,
+  commit,
+  path,
+  wide,
+  sample,
+}: {
+  id: string
+  commit: GitCommit
+  path: string
+  wide: boolean
+  sample?: GitCommitDetail
+}) {
+  const read = useGitCommit(id, commit.sha, sample)
+  const detail = sample ?? read.data
+  const file = detail?.files.find((one) => one.path === path)
+  useEffect(() => {
+    if (!file) return
+    trace('git-diff', {
+      source: 'commit',
+      add: file.additions,
+      del: file.deletions,
+      binary: Boolean(file.binary),
+      truncated: Boolean(file.truncated),
+      wide,
+    })
+  }, [file, wide])
+  return (
+    <section
+      data-testid="git-diff"
+      data-git-diff={gitCommitFileKey(commit.sha, path)}
+      aria-label={path}
+      className="flex min-h-0 min-w-0 flex-1 flex-col"
+    >
+      <OverlayScroll className="flex-1">
+        <div className="grid content-start gap-2 pb-3">
+          {/* which commit this is from: the card alone reads like 变更 */}
+          <p className="flex min-w-0 items-center gap-1.5 px-1 text-meta text-brand-label">
+            <span className="font-mono">{commit.sha}</span>
+            <span aria-hidden>·</span>
+            <span className="truncate">{commit.subject}</span>
+          </p>
+          <GitFileCard
+            code={file?.status ?? ''}
+            path={path}
+            additions={file?.additions}
+            deletions={file?.deletions}
+            patch={file?.patch}
+            binary={file?.binary}
+            truncated={file?.truncated}
+            body={
+              file ? undefined : read.isError ? (
+                <p className="px-3 py-3 text-meta text-brand-muted">
+                  {String(read.error.message)}
+                </p>
+              ) : (
+                <div className="p-3">
+                  <ListSkeleton rows={6} />
+                </div>
+              )
+            }
+          />
         </div>
       </OverlayScroll>
     </section>

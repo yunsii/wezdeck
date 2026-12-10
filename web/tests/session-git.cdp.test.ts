@@ -154,7 +154,7 @@ describe('Git status panel', () => {
     expect(await first.innerText()).toContain('整段对话平滑长高')
     expect(await first.innerText()).not.toContain('逐帧测得')
     // a commit opens as the next step: message, then each file's hunks
-    await first.locator('button').click()
+    await first.locator('[data-git-pick]').click()
     const commit = page.getByTestId('git-commit')
     await commit.waitFor({ timeout: 5_000 })
     expect(await sheet.innerText()).toContain('提交 2f44707')
@@ -172,9 +172,31 @@ describe('Git status panel', () => {
         .locator('[data-commit-file="web/public/thread-demo.png"]')
         .innerText(),
     ).toContain('二进制或特殊文件')
-    // Esc steps back to the list, then closes
+    // Esc steps back to the list
     await page.keyboard.press('Escape')
     await detail.waitFor({ timeout: 5_000 })
+    // GitLens-style: the chevron unfolds the commit's files as a tree, a
+    // file opens its own diff in that commit
+    await detail.locator('[data-commit-expand="2f44707"]').first().click()
+    const ease = detail
+      .locator(
+        '[data-git-file="commitfile:2f44707:web/src/features/chat-ease.ts"]',
+      )
+      .first()
+    await ease.waitFor({ timeout: 5_000 })
+    expect(
+      await detail.locator('[data-git-dir="commit:2f44707:web"]').count(),
+    ).toBeGreaterThan(0)
+    await ease.click()
+    const fileDiff = page.getByTestId('git-diff')
+    await fileDiff.waitFor({ timeout: 5_000 })
+    expect(await sheet.innerText()).toContain('chat-ease.ts')
+    expect(await fileDiff.locator('[data-row=add]').count()).toBe(2)
+    expect(await fileDiff.innerText()).toContain('2f44707')
+    await page.keyboard.press('Escape')
+    await detail.waitFor({ timeout: 5_000 })
+    // the commit stays unfolded after the step
+    expect(await ease.isVisible()).toBe(true)
     await page.keyboard.press('Escape')
     await page.getByTestId('git-sheet').waitFor({ state: 'hidden' })
     await context.close()
@@ -268,6 +290,23 @@ describe('Git status panel, wide', () => {
       .poll(() => commit.getAttribute('data-git-commit'))
       .toBe('8b26f35')
     expect(await commit.innerText()).toContain('session-background.tsx')
+    // → unfolds the focused commit; its file opens that file's diff
+    await page.keyboard.press('ArrowRight')
+    const bg = detail.locator(
+      '[data-git-file="commitfile:8b26f35:web/src/features/session-background.tsx"]',
+    )
+    await bg.first().waitFor({ timeout: 5_000 })
+    await bg.first().click()
+    await expect
+      .poll(() => page.getByTestId('git-diff').getAttribute('data-git-diff'))
+      .toBe('commitfile:8b26f35:web/src/features/session-background.tsx')
+    expect(await commit.count()).toBe(0)
+    // ← on the commit row folds it again
+    const row = detail.locator('[data-git-pick="commit:8b26f35"]').first()
+    await row.focus()
+    await page.keyboard.press('ArrowLeft')
+    expect(await row.getAttribute('aria-expanded')).toBe('false')
+    expect(await bg.count()).toBe(0)
     await page.keyboard.press('Escape')
     await sheet.waitFor({ state: 'hidden' })
     await context.close()
