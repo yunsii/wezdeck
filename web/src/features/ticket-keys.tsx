@@ -34,7 +34,7 @@ import type {
   TicketGroup,
 } from './ticket-list-groups'
 import { RepoRoute, useAgo, useStatusLabel } from './tickets-view'
-import { SessionSelection } from './session-row-motion'
+import { RowSelectionIndicator, SessionSelection } from './session-row-motion'
 
 const toneText: Record<LedTone, string> = {
   running: 'text-status-running',
@@ -126,7 +126,10 @@ export function TicketKeys({
   const count = older.length
   const olderExpanded = showOlder || !hasPrimary
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] bg-brand-surface">
+    <div
+      className="relative grid grid-cols-[minmax(0,1fr)] bg-brand-surface"
+      data-row-indicator
+    >
       {buckets ? (
         buckets.map((bucket) => {
           const meta = bucketMeta(bucket.key)
@@ -207,6 +210,7 @@ export function TicketKeys({
           ) : null}
         </section>
       ) : null}
+      <RowSelectionIndicator value={selected} />
     </div>
   )
 }
@@ -380,6 +384,7 @@ function TicketRow({
               id: ticket.id,
             }}
             data-ticket={ticket.id}
+            data-slide-key={ticket.id}
             data-nested={nested ? 'true' : undefined}
             replace={selected !== undefined}
             aria-current={active ? 'page' : undefined}

@@ -8,7 +8,7 @@ import { m, useIsPresent } from 'motion/react'
 import type { SessionChat } from './session-chats'
 import { ChatGroupRow } from './session-chat-group'
 import { ChatRow } from './session-chat-row'
-import { ROW_PRESENCE } from './session-row-motion'
+import { useRowPresence } from './session-row-motion'
 import type { QueueSection } from './session-views'
 
 export function ChatListItem({
@@ -35,14 +35,18 @@ export function ChatListItem({
   // list shows two selections for those frames
   const present = useIsPresent()
   const shownSelected = present ? selected : undefined
+  const presence = useRowPresence()
   return (
     <m.li
-      {...ROW_PRESENCE}
+      {...presence}
       data-worktree={chat.title}
       data-group={grouped ? '' : undefined}
       data-section={section}
       data-handled={dimmed ? true : undefined}
       data-leaving={present ? undefined : ''}
+      // closing in its old place while its copy opens in the new: neither a
+      // tap nor a screen reader should reach the copy that is going
+      inert={!present}
       className="relative"
     >
       {grouped ? (

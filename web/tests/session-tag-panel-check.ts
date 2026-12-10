@@ -64,8 +64,8 @@ export async function checkTagPanel(
   await expect.poll(() => page.locator('[data-session]').count()).toBe(1)
   // 系统: the host's 可升级 marker filters too
   await openPanel()
-  // the filtering row is the solid selection fill (docs/web-ux.md §3), its
-  // pencil inside it; a touch-first device with a mouse still hovers (Tailwind
+  // the filtering row is the open-row tint (docs/web-ux.md §3), its pencil
+  // inside it; a touch-first device with a mouse still hovers (Tailwind
   // `hover:` and `.list-row:hover` on any-hover)
   const chosen = panel.locator('[data-managed-tag="待跟进"] .list-row')
   expect(await chosen.getAttribute('data-selected')).toBe('')
@@ -74,9 +74,10 @@ export async function checkTagPanel(
   expect(await fill()).toBe(
     await chosen.evaluate((el) => {
       const probe = document.createElement('i')
-      probe.style.color = 'var(--row-selected)'
+      probe.style.backgroundColor =
+        'color-mix(in srgb, var(--list-row-accent) var(--row-tint-open), transparent)'
       el.parentElement!.append(probe)
-      const color = getComputedStyle(probe).color
+      const color = getComputedStyle(probe).backgroundColor
       probe.remove()
       return color
     }),

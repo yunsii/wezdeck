@@ -87,26 +87,24 @@ create action is `PrimaryAction`: solid accent, 36 px high, `＋ 新会话` /
 `＋ 新工单` on a wide screen, the same 36 px square `＋` on a phone. One per
 list; everything else is ghost.
 
-### 3. Selection — Telegram solid
+### 3. Selection — a light tint that slides
 
 Kinds by role, not by page:
 
 | Role | Look |
 |---|---|
-| List row (the open item of a split) | **solid selection fill, whole row, `--on-row-selected` text** (Telegram) |
+| List row (the open item of a split) | **a light tint of the accent, whole row, text in its own ink**; in 会话 / 工单 one block slides from row to row (`RowSelectionIndicator`, [`web-motion.md`](web-motion.md#spec)), settings-style menus (主机 / 我的 / 诊断) swap at once |
 | Navigation (rail) | tinted pill behind icon + label |
 | Navigation (phone tab bar) | accent colour on icon + label only, no pill (iOS / Telegram tab bar; the pill behind a small icon read as odd, 2026-12-04) |
 | Segmented filter | one sliding thumb (§5) |
 
-The selected row owns its colours: title and time `--on-row-selected`,
-secondary text `--on-row-selected-muted`, status words (`.text-status-*`)
-take the row's ink (the waiting ink on the light fill measured under 2:1),
-status dots (§12) and avatar status dots keep their fill with a 2 px ring of
-`--dot-ring`, the row's ink (Telegram's online dot), count badges keep their fill. The fill is
-`--row-selected` — **not** the running blue, so a running session's marks
-stay readable on it; tuned with the `theme-colors` diagnostics step, held to
-4.5:1 by `theme-contrast.unit.test.ts` like every selected surface; tags on
-it take its ink over a 45 % fill of their own hue. Hover and
+The selected row is the accent at `--row-tint-open` (15 %, dark 24 %) over the
+list, one step past hover (9 %) and press (12 %); its title, secondary text,
+status words, tags and dots keep their own colours, held to 4.5:1 on it by
+`theme-contrast.unit.test.ts`. It was Telegram solid (white on
+`--row-selected`) until 2026-12-10: that ink could not ride a block sliding
+between rows — the text turned white before the fill arrived — so the open
+row became the tint the reference used (dev_ya's November recap). Hover and
 press keep the tinted `.list-row` states. **Hover** answers to any input that
 can hover (`any-hover: hover` — Tailwind's `hover:` is redefined in
 `styles.css`, `.list-row:hover` likewise): `hover: hover` asks the primary
@@ -200,7 +198,7 @@ left, control right.
   typing a known one case-insensitively reuses its spelling. What belongs
   to the value itself (a tag's colour, name, existence) is managed in one
   place for all items — the list title bar's tag panel, filter and manage
-  in one list (row = filter, the filtering row in §3's solid fill; a pencil
+  in one list (row = filter, the filtering row in §3's open-row tint; a pencil
   inside the row — not ⋯, which promises a menu — opens an edit step in the sheet: name and
   colour as a draft saved by 完成, back discards, delete last and confirmed
   in place) — never per item and never expanded inline in the list. System markers (可升级 / 升级失败) sit in the same panel, filter only.

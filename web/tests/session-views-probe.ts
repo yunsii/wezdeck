@@ -69,7 +69,10 @@ export async function tintAtTap(page: Page, id: string) {
     )
   })
   await page
-    .locator(`[data-testid=session-chats] [data-session="${id}"]`)
+    // not the copy closing in its old section
+    .locator(
+      `[data-testid=session-chats] li:not([data-leaving]) [data-session="${id}"]`,
+    )
     .click()
   await page.waitForURL(`**/console/sessions/${id}`)
   return page.evaluate(

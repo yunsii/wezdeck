@@ -1,6 +1,6 @@
 // The list title bar's tag panel (🏷): filter and manage in one list
 // (docs/web-ux.md §6). A row filters by its tag (the filtering row in the
-// solid selection fill); its pencil (or a right-click / long-press on the
+// open-row tint); its pencil (or a right-click / long-press on the
 // row) opens that tag's colour, rename and delete, which
 // apply to every session. 系统 holds the host's own markers (可升级 / 升级失败,
 // session-card `upgrade`): filter only — they are states, not user tags.

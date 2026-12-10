@@ -78,6 +78,7 @@ export function ChatRow({
           to="/{-$locale}/console/sessions/$id"
           params={{ locale: localeParam, id: row.id }}
           data-session={row.id}
+          data-slide-key={row.id}
           data-chat={chat.key}
           replace={replace}
           aria-current={selected ? 'page' : undefined}
@@ -91,8 +92,8 @@ export function ChatRow({
           onFocus={warm}
           onKeyDown={openSessionRowMenu}
           className={cn('list-row', CHAT_ROW_BOX)}
-          // the open row of the split: Telegram solid (docs/web-ux.md §3);
-          // a phone's just-returned row only tints
+          // the open row of the split; its tint is the list's sliding
+          // block (RowSelectionIndicator), a phone's just-returned row tints
           data-selected={selected ? '' : undefined}
         >
           <SessionSelection active={!selected && recent === row.id} />

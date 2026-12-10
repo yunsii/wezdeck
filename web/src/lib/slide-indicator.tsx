@@ -33,22 +33,36 @@ export function afterPaint(work: () => void) {
   requestAnimationFrame(() => setTimeout(work, 0))
 }
 
-function itemOf(container: HTMLElement, key: string | undefined) {
-  if (key === undefined) return null
-  return container.querySelector<HTMLElement>(
-    `[data-slide-key="${CSS.escape(key)}"]`,
-  )
-}
+const itemSelector = (key: string) => `[data-slide-key="${CSS.escape(key)}"]`
+
+/** ms an item may keep moving after a switch (a row opening in its new
+ *  section, ROW_PRESENCE's medium + delay): the block follows it */
+const FOLLOW_MS = 600
 
 export function SlideIndicator({
   value,
   className,
+  ms = MS,
+  far,
+  selector = itemSelector,
 }: {
   /** the chosen item's `data-slide-key`; undefined: none (hidden) */
   value: string | undefined
   className?: string
+  /** the slide's length (交互调试's slow motion) */
+  ms?: number
+  /** px: a jump farther than this fades in at the item instead of sliding
+   *  — a long slide sweeps the tint over every row between */
+  far?: number
+  /** the CSS selector of a key's item (a list skips a row that is leaving) */
+  selector?: (key: string) => string
 }) {
+  const itemOf = (container: HTMLElement, key: string | undefined) =>
+    key === undefined
+      ? null
+      : container.querySelector<HTMLElement>(selector(key))
   const ref = useRef<HTMLSpanElement>(null)
+  const follow = useRef(0)
   const at = useRef<Box | null>(null)
   /** the key a click moved to, until the value follows */
   const pending = useRef<string | null>(null)
@@ -87,13 +101,47 @@ export function SlideIndicator({
     el.style.visibility = 'visible'
     el.style.width = `${next.w}px`
     el.style.height = `${next.h}px`
-    if (slide && prev && prev.key !== next.key && !still()) {
+    const to = `translate(${next.x}px, ${next.y}px)`
+    const moved = slide && prev && prev.key !== next.key && !still()
+    if (
+      moved &&
+      far !== undefined &&
+      Math.hypot(prev.x - next.x, prev.y - next.y) > far
+    ) {
       el.style.transition = 'none'
+      el.style.opacity = '0'
+      el.style.transform = to
+      void el.offsetWidth
+      el.style.transition = `opacity ${ms}ms ${CURVE}`
+      el.style.opacity = '1'
+      return
+    }
+    if (moved && next.h >= 1 && next.w >= 1) {
+      el.style.transition = 'none'
+      el.style.opacity = '1'
       el.style.transform = `translate(${prev.x}px, ${prev.y}px) scale(${prev.w / next.w}, ${prev.h / next.h})`
       void el.offsetWidth
-      el.style.transition = `transform ${MS}ms ${CURVE}`
-    } else el.style.transition = 'none'
-    el.style.transform = `translate(${next.x}px, ${next.y}px)`
+      el.style.transition = `transform ${ms}ms ${CURVE}`
+    } else if (!moved) {
+      // the same item moved (a row above opened or closed): along with it,
+      // unless a slide is still on its way there (it retargets smoothly)
+      if (!el.style.transition.startsWith('transform'))
+        el.style.transition = 'none'
+    }
+    el.style.transform = to
+  }
+
+  /** an item can move without a render here (a row opening, ROW_PRESENCE):
+   *  re-measure every frame for a while after each change */
+  const keepFollowing = () => {
+    const until = performance.now() + FOLLOW_MS
+    cancelAnimationFrame(follow.current)
+    const step = () => {
+      sync(false)
+      if (performance.now() < until)
+        follow.current = requestAnimationFrame(step)
+    }
+    follow.current = requestAnimationFrame(step)
   }
 
   /** to the clicked key while one is pending, else to the value */
@@ -110,6 +158,7 @@ export function SlideIndicator({
   useLayoutEffect(() => {
     if (pending.current === value) pending.current = null
     sync(true)
+    keepFollowing()
   })
 
   useEffect(() => {
@@ -128,6 +177,7 @@ export function SlideIndicator({
       if (key === at.current?.key) return
       pending.current = key
       placeOn(item, key, true)
+      keepFollowing()
       clearTimeout(timer)
       timer = window.setTimeout(() => {
         pending.current = null
@@ -135,10 +185,18 @@ export function SlideIndicator({
       }, REFUSED_MS)
     }
     container.addEventListener('click', onClick, true)
+    // a finished slide: later moves of the same item track it exactly
+    const el = ref.current
+    const settle = (event: TransitionEvent) => {
+      if (event.target === el && el) el.style.transition = 'none'
+    }
+    el?.addEventListener('transitionend', settle)
     const observer = new ResizeObserver(() => sync(false))
     observer.observe(container)
     return () => {
       clearTimeout(timer)
+      cancelAnimationFrame(follow.current)
+      el?.removeEventListener('transitionend', settle)
       container.removeEventListener('click', onClick, true)
       observer.disconnect()
     }

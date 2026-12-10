@@ -15,17 +15,25 @@ export async function checkKitInBothThemes(page: Page, base: string) {
       (scope) => {
         const row = scope.querySelector('.list-row[data-selected]')!
         const box = scope.getBoundingClientRect()
+        // the open-row tint of this copy's theme (docs/web-ux.md §3)
+        const probe = document.createElement('i')
+        probe.style.backgroundColor =
+          'color-mix(in srgb, var(--list-row-accent) var(--row-tint-open), transparent)'
+        row.parentElement!.append(probe)
+        const tint = getComputedStyle(probe).backgroundColor
+        probe.remove()
         return {
           theme: scope.dataset.deckTheme,
           fill: getComputedStyle(row).backgroundColor,
+          tint,
           top: Math.round(box.top),
         }
       },
     ),
   )
-  expect(copies.map((copy) => [copy.theme, copy.fill])).toEqual([
-    ['light', 'rgb(70, 83, 199)'],
-    ['dark', 'rgb(47, 80, 121)'],
-  ])
+  expect(copies.map((copy) => copy.theme)).toEqual(['light', 'dark'])
+  for (const copy of copies) expect(copy.fill).toBe(copy.tint)
+  // each copy paints its own theme's tint
+  expect(copies[0].fill).not.toBe(copies[1].fill)
   expect(copies[0].top).toBe(copies[1].top)
 }

@@ -52,11 +52,6 @@ html [data-deck][data-deck-theme][data-deck-theme],
   --control-edge: #7d8592;
   --segment-thumb: #ffffff;
   --list-row-accent: var(--brand-running);
-  /* the open row of a split list, Telegram solid (docs/web-ux.md §3): its
-     own fill, not the running blue, so a running row's marks stay legible */
-  --row-selected: #4653c7;
-  --on-row-selected: #ffffff;
-  --on-row-selected-muted: #dfe2f6;
   --count-neutral-bg: color-mix(in srgb, var(--brand-muted) 16%, transparent);
   /* count badges (count-badge.tsx): the status fill and its ink; light
      overrides below */
@@ -152,9 +147,6 @@ html[data-theme='dark'] [data-deck] {
   --key-press-veil: inset 0 0 0 999px rgb(255 255 255 / 0.1);
   --control-edge: #6b7482;
   --segment-thumb: #3a4250;
-  --row-selected: #2f5079;
-  --on-row-selected: #f1f3f6;
-  --on-row-selected-muted: #c9d3e1;
   --message-user-bg: #363747;
   --message-user-text: #ebecf7;
   /* a step above the dark surface: a card over cards still reads */
@@ -314,11 +306,13 @@ li[data-worktree][data-handled]::after {
   background-color: var(--list-row-accent);
 }
 
-/* The open row, Telegram solid (docs/web-ux.md §3): the whole row in
-   --row-selected, its text in --on-row-selected (secondary text the muted
-   one), hover and press keeping the fill; avatar dots ring themselves in
-   --dot-ring (the row's ink once selected, Telegram's online dot). Rows opt in with data-selected (pages move over from the
-   tinted row-selected bar one by one). */
+/* The open row: a light tint of the accent (open 15 %, dark 24 %), its text,
+   tags and status words in their own ink (docs/web-ux.md §3). Telegram solid
+   (white on --row-selected) until 2026-12-10: that ink could not ride a
+   block sliding from row to row — the text turned white before the fill
+   arrived. A list with the sliding block ([data-row-indicator], the 会话
+   list) paints the tint there and the row only marks itself; its own hover
+   and press stay under the block. Rows opt in with data-selected. */
 .list-row {
   --row-fill: var(--brand-surface);
   --dot-ring: var(--brand-surface);
@@ -326,34 +320,35 @@ li[data-worktree][data-handled]::after {
 html[data-theme] .list-row[data-selected],
 html[data-theme] .list-row[data-selected]:hover,
 html[data-theme] .list-row[data-selected]:active {
-  --row-fill: var(--row-selected);
-  --dot-ring: var(--on-row-selected);
-  background-color: var(--row-selected);
-  color: var(--on-row-selected);
+  background-color: color-mix(
+    in srgb,
+    var(--list-row-accent) var(--row-tint-open),
+    transparent
+  );
 }
-.list-row[data-selected] .text-brand-text {
-  color: var(--on-row-selected);
+html[data-theme]
+  [data-row-indicator]
+  .list-row[data-selected]:not(:hover, :active) {
+  background-color: transparent;
 }
-.list-row[data-selected] :is(.text-brand-muted, .text-brand-label) {
-  color: var(--on-row-selected-muted);
-}
-/* tags take the row's ink too, on a veil of it: a neutral tag's grey, and
-   then a tag's own hue deepened, sat muddy on the solid fill (the tag
-   panel's filtering row, 2026-12-04) */
-html[data-theme] .list-row[data-selected] .session-tag {
-  color: var(--on-row-selected);
-  background: color-mix(in srgb, var(--on-row-selected) 20%, transparent);
-}
-/* status words take the row's ink: the waiting ink on the light fill
-   measured under 2:1 (2026-12-03) */
-.list-row[data-selected]
-  :is(
-    .text-status-running,
-    .text-status-waiting,
-    .text-status-done,
-    .text-status-error
-  ) {
-  color: var(--on-row-selected);
+
+/* A session row arriving or leaving (rowPresence, session-row-motion.tsx):
+   a veil of the list's surface over it, `--row-veil` 0..1 driven by motion —
+   it fades out where it was and in where it lands. A background-color, so
+   paint only: no layer in the wide split. */
+li[data-worktree]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* under the sliding selection block (z 3): painted over it, it would be
+     promoted with it (Overlap) */
+  z-index: 2;
+  pointer-events: none;
+  background-color: color-mix(
+    in srgb,
+    var(--brand-surface) calc(var(--row-veil, 0) * 100%),
+    transparent
+  );
 }
 
 /* Telegram-style inset hairlines for the flat ticket / diagnostics rail and

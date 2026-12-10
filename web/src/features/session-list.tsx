@@ -63,7 +63,7 @@ import {
   rowHasTag,
   useSessionTagFilter,
 } from './session-tag-filter'
-import { ROW_PRESENCE } from './session-row-motion'
+import { ROW_PRESENCE, RowSelectionIndicator } from './session-row-motion'
 import { RepoLeadAvatar } from './session-row-lead'
 import { useStaleRefresh } from '#/lib/use-stale-refresh'
 
@@ -226,6 +226,7 @@ function CreatingSessionsList({
                       replace={replace}
                       aria-current={active ? 'page' : undefined}
                       data-selected={active ? '' : undefined}
+                      data-slide-key={virtualId}
                       className="list-row flex h-18 items-center gap-3 px-3 py-0.5"
                     >
                       <RepoLeadAvatar
@@ -331,8 +332,9 @@ export function SessionList({
         // a fresh list per tag: switching it animates no row
         key={tagFilter}
         aria-label={t`Agent sessions`}
-        className="grid grid-cols-[minmax(0,1fr)] bg-brand-surface"
+        className="relative grid grid-cols-[minmax(0,1fr)] bg-brand-surface"
         data-testid="session-chats"
+        data-row-indicator
         data-view="list"
       >
         <CreatingSessionsList
@@ -353,6 +355,7 @@ export function SessionList({
             />
           ))}
         </AnimatePresence>
+        <RowSelectionIndicator value={selected} />
       </div>
     </SessionRowMenu>
   )

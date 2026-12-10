@@ -95,15 +95,14 @@ it('renders status, unavailable and backend with equal inset borders', async () 
       )
     const badges = await measure()
     expect(new Set(badges.map((badge) => badge.borderColor)).size).toBe(1)
-    // the ring is the row's ground: the surface, or the row's ink on the
-    // open row (Telegram solid, docs/web-ux.md §3) — the lone row is open
+    // the ring is the row's ground, the list's surface — the open row too,
+    // a light tint since 2026-12-10 (it was white on the Telegram-solid row)
     const ring = await page
       .locator('[data-session="avatar-uniform"]')
-      .evaluate((row) =>
-        row.hasAttribute('data-selected')
-          ? getComputedStyle(row).color
-          : getComputedStyle(row.closest('[data-testid=session-chats]')!)
-              .backgroundColor,
+      .evaluate(
+        (row) =>
+          getComputedStyle(row.closest('[data-testid=session-chats]')!)
+            .backgroundColor,
       )
     expect(badges[0].borderColor).toBe(ring)
     expect(

@@ -460,7 +460,7 @@ the composer's top edge. Dense and phone `Input` / `Select` fields share the sam
 `Input` non-bare variants, `Select`, `Textarea` field variants, the composer,
 the ticket search) shows the accent and a soft halo — a state, not a frame;
 outline and shadow only, so focus never changes a size (`base.css` "Edges").
-The selected row is a solid fill, not a frame ([`web-ux.md`](web-ux.md), replacing the accent bar). Tried and dropped the same day: a hairline on
+The selected row is a fill, not a frame ([`web-ux.md`](web-ux.md), replacing the accent bar; a light tint that slides since 2026-12-10). Tried and dropped the same day: a hairline on
 every rounded surface — it read as wireframes, a scroll container clipped
 it (sidebar items, the 转到后台 pill), and `data-field` collided with the
 Field row's own attribute.

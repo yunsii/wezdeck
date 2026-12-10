@@ -122,6 +122,7 @@ function SessionSubRow({
             id: session.id,
           }}
           data-session={session.id}
+          data-slide-key={session.id}
           data-chat={chat.key}
           replace={replace}
           aria-current={selected ? 'page' : undefined}
@@ -137,8 +138,8 @@ function SessionSubRow({
           className={cn(
             'list-row flex h-18 items-center gap-3 pr-3 pl-7 py-0.5',
           )}
-          // the open row of the split: Telegram solid (docs/web-ux.md §3);
-          // a phone's just-returned row only tints
+          // the open row of the split; its tint is the list's sliding
+          // block (RowSelectionIndicator), a phone's just-returned row tints
           data-selected={selected ? '' : undefined}
         >
           <SessionSelection active={!selected && recent === session.id} />

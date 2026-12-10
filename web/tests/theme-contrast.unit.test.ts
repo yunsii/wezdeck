@@ -110,18 +110,6 @@ describe('theme contrast', () => {
       }
     })
 
-    it(`keeps text readable on the ${name} solid selected row`, () => {
-      // docs/web-ux.md §3: the open row is --row-selected, its text the
-      // on-row-selected pair
-      const fill = hex(theme, '--row-selected')
-      for (const token of ['--on-row-selected', '--on-row-selected-muted']) {
-        expect(
-          contrast(hex(theme, token), fill),
-          `${token} on --row-selected`,
-        ).toBeGreaterThanOrEqual(4.5)
-      }
-    })
-
     it(`keeps count badges and the primary button readable in ${name}`, () => {
       // count-badge.tsx --count-*; button.tsx solid / submit
       for (const kind of ['action', 'running', 'done', 'error']) {

@@ -23,6 +23,7 @@ import {
 import { StatusFeedbackDemo } from './console-interactions-status-feedback'
 import { AgentAvatarDemo } from './console-interactions-avatar'
 import { repoAvatarSection } from './console-interactions-repo-avatar'
+import { rowSwitchSection } from './console-interactions-row-switch'
 import { sessionRowStatesSection } from './console-interactions-session-rows'
 import { SkillsDemo } from './console-interactions-skills'
 import { RepoLinksButton } from './repo-links'
@@ -324,6 +325,7 @@ export function chromeSections(): Array<Omit<Section, 'group'>> {
       demo: <TagsDemo />,
     },
     sessionRowStatesSection(),
+    rowSwitchSection(),
     {
       id: 'agent-avatar',
       tags: ['common'],
