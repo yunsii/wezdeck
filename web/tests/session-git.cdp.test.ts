@@ -36,15 +36,15 @@ async function openGit(page: Page) {
   return sheet
 }
 
-describe('Git status panel', () => {
-  let browser: Browser
-  beforeAll(async () => {
-    browser = await chromium.launch()
-  })
-  afterAll(async () => {
-    await browser.close()
-  })
+let browser: Browser
+beforeAll(async () => {
+  browser = await chromium.launch()
+})
+afterAll(async () => {
+  await browser.close()
+})
 
+describe('Git status panel', () => {
   it('explains the counts and lists files and commits', async () => {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
@@ -79,21 +79,60 @@ describe('Git status panel', () => {
     expect(text).toContain('master → origin/master')
     expect(text).toContain('已暂存 1 个，已修改 2 个，未跟踪 3 个')
     expect(text).toContain('有 2 个提交待推送，1 个待拉取')
-    // changes first (there are some): files by state, commits a tab away
-    expect(await detail.getAttribute('data-tab')).toBe('changes')
+    // one list: the files by state, each state a folder tree, then commits
     for (const [group, n] of [
       ['staged', 1],
       ['modified', 2],
       ['untracked', 3],
     ] as const)
       expect(
-        await detail.locator(`[data-git-group=${group}] li`).count(),
+        await detail
+          .locator(`[data-git-group=${group}] [data-git-file]`)
+          .count(),
         group,
       ).toBe(n)
     expect(text).toContain('已修改 · 2')
-    expect(text).toMatch(/变更\s?6/)
-    expect(text).toContain('提交↑2 ↓1')
-    expect(await detail.locator('[data-git-commits]').count()).toBe(0)
+    const order = await detail
+      .locator('[data-git-group], [data-git-commits]')
+      .evaluateAll((els) =>
+        els.map(
+          (el) =>
+            el.getAttribute('data-git-group') ??
+            el.getAttribute('data-git-commits'),
+        ),
+      )
+    expect(order).toEqual([
+      'staged',
+      'modified',
+      'untracked',
+      'ahead',
+      'behind',
+      'recent',
+    ])
+    expect(text).toContain('未推送 · 2')
+    expect(text).toContain('未拉取 · 1')
+    expect(text).toContain('最近提交 · 3')
+    // a single-folder chain is one row; a file row names the file only
+    const dir = detail.locator('[data-git-dir="staged:web/src/features"]')
+    expect(await dir.innerText()).toBe('web/src/features')
+    const leaf = detail.locator(
+      '[data-git-file="staged:web/src/features/session-git.tsx"]',
+    )
+    expect((await leaf.innerText()).replace(/\s+/g, ' ')).toContain(
+      'A session-git.tsx',
+    )
+    // a folder folds and unfolds
+    const native = detail.locator(
+      '[data-git-dir="modified:native/wezdeck-host"]',
+    )
+    const goFile = detail.locator(
+      '[data-git-file="modified:native/wezdeck-host/session_git.go"]',
+    )
+    await native.click()
+    expect(await native.getAttribute('aria-expanded')).toBe('false')
+    expect(await goFile.count()).toBe(0)
+    await native.click()
+    expect(await goFile.count()).toBe(1)
     // a file opens its diff as the next step; Esc steps back, not out
     await detail
       .locator('[data-git-file="modified:native/wezdeck-host/session_git.go"]')
@@ -108,25 +147,6 @@ describe('Git status panel', () => {
     await detail.waitFor({ timeout: 5_000 })
     expect(await sheet.isVisible()).toBe(true)
     expect(await diff.count()).toBe(0)
-    // → switches to 提交: not pushed / not pulled first, then recent; the
-    // tab body keeps its height (the sheet holds still)
-    const body = page.getByTestId('git-tab-body')
-    const before = (await body.boundingBox())?.height
-    await detail.locator('[role=radio][data-value=changes]').focus()
-    await page.keyboard.press('ArrowRight')
-    await expect.poll(() => detail.getAttribute('data-tab')).toBe('commits')
-    const after = (await body.boundingBox())?.height ?? 0
-    expect(Math.abs(after - (before ?? 0))).toBeLessThan(1)
-    const order = await detail
-      .locator('[data-git-commits]')
-      .evaluateAll((els) =>
-        els.map((el) => el.getAttribute('data-git-commits')),
-      )
-    expect(order).toEqual(['ahead', 'behind', 'recent'])
-    const commits = (await detail.innerText()).replace(/\s+/g, ' ')
-    expect(commits).toContain('未推送 · 2')
-    expect(commits).toContain('未拉取 · 1')
-    expect(commits).toContain('最近提交 · 3')
     // the subject wraps whole (no ellipsis); the body waits in the commit
     const first = detail.locator(
       '[data-git-commits=ahead] [data-commit="2f44707"]',
@@ -152,15 +172,16 @@ describe('Git status panel', () => {
         .locator('[data-commit-file="web/public/thread-demo.png"]')
         .innerText(),
     ).toContain('二进制或特殊文件')
-    // Esc steps back to the list on the 提交 tab, then closes
+    // Esc steps back to the list, then closes
     await page.keyboard.press('Escape')
     await detail.waitFor({ timeout: 5_000 })
-    expect(await detail.getAttribute('data-tab')).toBe('commits')
     await page.keyboard.press('Escape')
     await page.getByTestId('git-sheet').waitFor({ state: 'hidden' })
     await context.close()
   })
+})
 
+describe('Git status panel, wide', () => {
   it('wide: the list beside the picked diff, ↓ moves', async () => {
     const context = await browser.newContext({
       viewport: { width: 1280, height: 800 },
@@ -191,23 +212,42 @@ describe('Git status panel', () => {
     expect(await diff.locator('[data-row=add]').count()).toBe(6)
     // list left of the diff
     const [list, pane] = await Promise.all([
-      page.getByTestId('git-tab-body').boundingBox(),
+      page.getByTestId('git-list').boundingBox(),
       diff.boundingBox(),
     ])
     expect(list && pane && list.x + list.width <= pane.x).toBe(true)
-    // ↓ moves to the next file and the diff follows
+    // ↓ walks the visible rows: a folder row takes focus without picking,
+    // the next file's diff follows
     await detail.locator('[data-git-file]').first().focus()
     await page.keyboard.press('ArrowDown')
     await expect
+      .poll(() =>
+        page.evaluate(() =>
+          document.activeElement?.getAttribute('data-git-dir'),
+        ),
+      )
+      .toBe('modified:docs')
+    expect(await diff.getAttribute('data-git-diff')).toBe(
+      'staged:web/src/features/session-git.tsx',
+    )
+    await page.keyboard.press('ArrowDown')
+    await expect
       .poll(() => diff.getAttribute('data-git-diff'))
-      .toBe('modified:native/wezdeck-host/session_git.go')
+      .toBe('modified:docs/remote-sessions.md')
     expect(
       await detail
-        .locator(
-          '[data-git-file="modified:native/wezdeck-host/session_git.go"]',
-        )
+        .locator('[data-git-file="modified:docs/remote-sessions.md"]')
         .getAttribute('aria-current'),
     ).toBe('true')
+    // ← folds the focused folder, → unfolds it
+    const native = detail.locator(
+      '[data-git-dir="modified:native/wezdeck-host"]',
+    )
+    await native.focus()
+    await page.keyboard.press('ArrowLeft')
+    expect(await native.getAttribute('aria-expanded')).toBe('false')
+    await page.keyboard.press('ArrowRight')
+    expect(await native.getAttribute('aria-expanded')).toBe('true')
     // a binary file says so
     await detail
       .locator(
@@ -215,27 +255,19 @@ describe('Git status panel', () => {
       )
       .click()
     await expect.poll(() => diff.innerText()).toContain('二进制或特殊文件')
-    // 提交: the first listed commit (not pushed) beside the list; ↓ moves
-    await detail.locator('[role=radio][data-value=commits]').click()
-    await expect.poll(() => detail.getAttribute('data-tab')).toBe('commits')
-    expect(await detail.getAttribute('data-split')).toBe('')
-    expect(await diff.count()).toBe(0)
+    // a commit in the same list: its changes replace the diff; ↓ moves on
+    await detail.locator('[data-git-pick="commit:2f44707"]').first().click()
     const commit = page.getByTestId('git-commit')
     await expect
       .poll(() => commit.getAttribute('data-git-commit'))
       .toBe('2f44707')
+    expect(await diff.count()).toBe(0)
     expect(await commit.locator('[data-commit-file]').count()).toBe(3)
-    await detail.locator('[data-git-pick="commit:2f44707"]').first().focus()
     await page.keyboard.press('ArrowDown')
     await expect
       .poll(() => commit.getAttribute('data-git-commit'))
       .toBe('8b26f35')
     expect(await commit.innerText()).toContain('session-background.tsx')
-    // back to 变更: its pick held
-    await detail.locator('[role=radio][data-value=changes]').click()
-    await expect
-      .poll(() => diff.getAttribute('data-git-diff'))
-      .toBe('untracked:native/wezdeck-host/session_git_test.go')
     await page.keyboard.press('Escape')
     await sheet.waitFor({ state: 'hidden' })
     await context.close()

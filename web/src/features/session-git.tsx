@@ -12,7 +12,6 @@ import { useState } from 'react'
 import { GitStatusTag, NoExpand } from '#/components/deck/session-tags'
 import { OverlayScroll } from '#/components/deck/overlay-scroll'
 import type { GitStatus } from '#/components/deck/session-tags'
-import { Segmented } from '#/components/deck/segmented'
 import { Button } from '#/components/ui/button'
 import { Sheet } from '#/components/ui/sheet'
 import { hostRead } from '#/lib/runtime-client'
@@ -21,7 +20,7 @@ import { useIsWide } from '#/lib/use-media'
 import { cn } from '#/lib/utils'
 import { GitDiffPane, gitFileKey } from './session-git-diff'
 import type { GitFileDiff } from './session-git-diff'
-import { defaultGitTab } from './git-tab'
+import { GitFileTree, treeOrder } from './git-file-tree'
 import {
   Commits,
   GitCommitPane,
@@ -29,7 +28,6 @@ import {
   listedCommits,
 } from './session-git-commit'
 import type { GitCommitDetail, Pick } from './session-git-commit'
-import type { GitTab } from './git-tab'
 import { ListSkeleton } from '#/components/deck/list-skeleton'
 
 export type GitFile = {
@@ -81,10 +79,6 @@ export function useGitSentence() {
   }
 }
 
-/** distinct paths (a file staged and modified is listed twice) */
-const changedPaths = (detail: GitDetail) =>
-  new Set(detail.files.map((file) => file.path)).size
-
 const STATE_ORDER: Array<GitFile['state']> = [
   'conflict',
   'staged',
@@ -92,14 +86,14 @@ const STATE_ORDER: Array<GitFile['state']> = [
   'untracked',
 ]
 
-/** the files in the order the list shows them */
+/** the files in the order the list shows them (each state's tree order) */
 const orderedFiles = (detail: GitDetail) =>
   STATE_ORDER.flatMap((state) =>
-    detail.files.filter((file) => file.state === state),
+    treeOrder(detail.files.filter((file) => file.state === state)),
   )
 
-/** ↑ ↓ (or j k) between the rows of a tab; focus selects when wide */
-function moveFileFocus(event: React.KeyboardEvent<HTMLElement>) {
+/** ↑ ↓ (or j k) between the visible rows; focus picks a file or commit */
+function moveRowFocus(event: React.KeyboardEvent<HTMLElement>) {
   const step =
     event.key === 'ArrowDown' || event.key === 'j'
       ? 1
@@ -108,7 +102,7 @@ function moveFileFocus(event: React.KeyboardEvent<HTMLElement>) {
         : 0
   if (!step) return
   const rows = Array.from(
-    event.currentTarget.querySelectorAll<HTMLElement>('[data-git-pick]'),
+    event.currentTarget.querySelectorAll<HTMLElement>('[data-git-row]'),
   )
   const at = rows.indexOf(document.activeElement as HTMLElement)
   if (!rows.length) return
@@ -117,34 +111,35 @@ function moveFileFocus(event: React.KeyboardEvent<HTMLElement>) {
 }
 
 /**
- * The sentence, the 变更 / 提交 switch and the list. Wide, either tab sits
- * beside the picked row's pane — a file's diff, a commit's changes (VS
- * Code's source control: the list on the left, ↑ ↓ move and the pane
- * follows); on a phone a tapped row opens its pane as the drawer's next
- * step (GitStatusButton).
+ * The sentence over one list (2026-12-10, the 变更 / 提交 tabs folded into
+ * it): the uncommitted files by state, each state a folder tree, then not
+ * pushed, not pulled and the recent commits. Wide, the list sits beside the
+ * picked row's pane — a file's diff, a commit's changes (VS Code's source
+ * control: ↑ ↓ move and the pane follows); on a phone a tapped row opens
+ * its pane as the drawer's next step (GitStatusButton).
  */
 export function GitDetailView({
   detail,
-  tab,
-  onTab,
   wide,
   selected,
   onSelect,
+  folded,
+  onFold,
   pane,
 }: {
   detail: GitDetail
-  tab: GitTab
-  onTab: (tab: GitTab) => void
   wide: boolean
   /** the row whose pane shows (wide) or is open (phone) */
   selected?: string
   onSelect: (key: string) => void
+  /** the folded folders (`<state>:<path>`), kept across a phone's steps */
+  folded: ReadonlySet<string>
+  onFold: (key: string, fold: boolean) => void
   /** wide: the pane for the selected row */
   pane?: React.ReactNode
 }) {
   const { t } = useLingui()
   const sentence = useGitSentence()
-  const setTab = onTab
   const pick: Pick = { wide, selected, onSelect }
   const groups: Array<{ state: GitFile['state']; title: string }> = [
     { state: 'conflict', title: t({ message: 'Conflicts', context: 'git' }) },
@@ -152,15 +147,15 @@ export function GitDetailView({
     { state: 'modified', title: t({ message: 'Modified', context: 'git' }) },
     { state: 'untracked', title: t({ message: 'Untracked', context: 'git' }) },
   ]
-  const { ahead, behind } = detail.status
-  const sync = [ahead ? `↑${ahead}` : '', behind ? `↓${behind}` : '']
-    .filter(Boolean)
-    .join(' ')
   const split = wide && Boolean(pane)
+  const empty =
+    !detail.files.length &&
+    !detail.ahead.length &&
+    !detail.behind.length &&
+    !detail.recent.length
   return (
     <div
       data-testid="git-detail"
-      data-tab={tab}
       data-split={split ? '' : undefined}
       className={cn(
         'min-h-0 flex-1',
@@ -168,19 +163,6 @@ export function GitDetailView({
           ? 'grid grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-4'
           : 'flex flex-col',
       )}
-      onKeyDown={(event) => {
-        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
-        event.preventDefault()
-        const next = tab === 'changes' ? 'commits' : 'changes'
-        setTab(next)
-        // keep focus on the switch, now on the other segment
-        const root = event.currentTarget
-        requestAnimationFrame(() =>
-          root
-            .querySelector<HTMLElement>(`[role=radio][data-value=${next}]`)
-            ?.focus(),
-        )
-      }}
     >
       <div className="flex min-h-0 flex-1 flex-col gap-3">
         <p className="px-1 text-caption leading-relaxed text-brand-muted">
@@ -192,129 +174,60 @@ export function GitDetailView({
           ) : null}
           {sentence(detail.status)}
         </p>
-        <Segmented
-          label={t`Git status`}
-          value={tab}
-          onChange={setTab}
-          options={[
-            {
-              value: 'changes',
-              label: t({ message: 'Changes', context: 'git' }),
-              count: changedPaths(detail),
-            },
-            {
-              value: 'commits',
-              label: (
-                <>
-                  {t({ message: 'Commits', context: 'git' })}
-                  {sync ? (
-                    <span className="ml-1 text-[0.85em] tabular-nums opacity-70">
-                      {sync}
-                    </span>
-                  ) : null}
-                </>
-              ),
-            },
-          ]}
-        />
-        {/* both tabs fill the drawer (it holds still while switching); a
-            long list scrolls inside */}
-        <OverlayScroll data-testid="git-tab-body" className="flex-1 pb-3">
-          {tab === 'changes' ? (
-            <div className="grid content-start gap-3" onKeyDown={moveFileFocus}>
-              {groups.map(({ state, title }) => {
-                const files = detail.files.filter(
-                  (file) => file.state === state,
-                )
-                if (!files.length) return null
-                return (
-                  <section
-                    key={state}
-                    data-git-group={state}
-                    className="grid gap-1"
-                  >
-                    <h3 className="px-1 text-meta text-brand-label">
-                      {title} · {files.length}
-                    </h3>
-                    <ul className="grid gap-0.5">
-                      {files.map((file) => {
-                        const key = gitFileKey(file)
-                        const on = wide && key === selected
-                        return (
-                          <li key={key}>
-                            <Button
-                              variant="plain"
-                              type="button"
-                              data-git-file={key}
-                              data-git-pick={key}
-                              aria-current={on ? 'true' : undefined}
-                              title={file.path}
-                              onClick={() => onSelect(key)}
-                              onFocus={() => {
-                                if (wide) onSelect(key)
-                              }}
-                              className={cn(
-                                'flex w-full min-w-0 items-baseline gap-2 rounded-control px-1 py-1 text-left font-mono text-meta',
-                                on
-                                  ? 'bg-brand-soft text-brand-text'
-                                  : 'hover:bg-brand-soft/60',
-                              )}
-                            >
-                              <span className="w-3 shrink-0 text-brand-label">
-                                {file.code}
-                              </span>
-                              <span className="min-w-0 flex-1 truncate text-brand-text">
-                                {file.path}
-                              </span>
-                              {wide ? null : (
-                                <span
-                                  aria-hidden
-                                  className="shrink-0 text-brand-label"
-                                >
-                                  ›
-                                </span>
-                              )}
-                            </Button>
-                          </li>
-                        )
-                      })}
-                    </ul>
-                  </section>
-                )
-              })}
-              {detail.files.length ? null : (
-                <p className="px-1 py-4 text-center text-caption text-brand-muted">
-                  {t`No uncommitted changes.`}
-                </p>
-              )}
-              {detail.truncated ? (
-                <p className="px-1 text-meta text-brand-label">
-                  {t`More files changed than listed here.`}
-                </p>
-              ) : null}
-            </div>
-          ) : (
-            <div className="grid content-start gap-3" onKeyDown={moveFileFocus}>
-              {/* what needs you first, in colour; the recent ones for reference */}
-              <Commits
-                title={t`Not pushed`}
-                commits={detail.ahead}
-                tone="ahead"
-                pick={pick}
-              />
-              <Commits
-                title={t`Not pulled`}
-                commits={detail.behind}
-                tone="behind"
-                pick={pick}
-              />
-              <Commits
-                title={t`Recent commits`}
-                commits={detail.recent}
-                pick={pick}
-              />
-            </div>
-          )}
+        {/* the list fills the drawer; a long one scrolls inside */}
+        <OverlayScroll data-testid="git-list" className="flex-1 pb-3">
+          <div className="grid content-start gap-3" onKeyDown={moveRowFocus}>
+            {groups.map(({ state, title }) => {
+              const files = detail.files.filter((file) => file.state === state)
+              if (!files.length) return null
+              return (
+                <section
+                  key={state}
+                  data-git-group={state}
+                  className="grid gap-1"
+                >
+                  <h3 className="px-1 text-meta text-brand-label">
+                    {title} · {files.length}
+                  </h3>
+                  <GitFileTree
+                    files={files}
+                    state={state}
+                    pick={pick}
+                    folded={folded}
+                    onFold={onFold}
+                  />
+                </section>
+              )
+            })}
+            {detail.truncated ? (
+              <p className="px-1 text-meta text-brand-label">
+                {t`More files changed than listed here.`}
+              </p>
+            ) : null}
+            {/* what needs you first, in colour; the recent ones for reference */}
+            <Commits
+              title={t`Not pushed`}
+              commits={detail.ahead}
+              tone="ahead"
+              pick={pick}
+            />
+            <Commits
+              title={t`Not pulled`}
+              commits={detail.behind}
+              tone="behind"
+              pick={pick}
+            />
+            <Commits
+              title={t`Recent commits`}
+              commits={detail.recent}
+              pick={pick}
+            />
+            {empty ? (
+              <p className="px-1 py-4 text-center text-caption text-brand-muted">
+                {t`No uncommitted changes.`}
+              </p>
+            ) : null}
+          </div>
         </OverlayScroll>
       </div>
       {split ? pane : null}
@@ -324,9 +237,10 @@ export function GitDetailView({
 
 /**
  * The tag in the header: a button that opens the git drawer from the right
- * edge. Wide it is two panes; on a phone the list, then a tapped file's
- * diff or commit as a step (‹, the system back, Esc or a swipe right
- * return to the list).
+ * edge. Wide it is two panes (the first file, else the first commit, until
+ * a row is picked); on a phone the list, then a tapped file's diff or
+ * commit as a step (‹, the system back, Esc or a swipe right return to the
+ * list).
  */
 export function GitStatusButton({
   id,
@@ -350,10 +264,8 @@ export function GitStatusButton({
   const { t } = useLingui()
   const wide = useIsWide()
   const [open, setOpen] = useState(false)
-  // the tab opens on whichever explains the tag (git-tab.ts) until switched
-  const [tab, setTab] = useState<GitTab | undefined>()
-  const [fileKey, setFileKey] = useState<string | undefined>()
-  const [commitKey, setCommitKey] = useState<string | undefined>()
+  const [picked, setPicked] = useState<string | undefined>()
+  const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set())
   const read = useQuery({
     queryKey: ['remote', 'session-git', id],
     enabled: open && !sample,
@@ -364,48 +276,44 @@ export function GitStatusButton({
     ? { data: sample, isError: false as const, error: null }
     : read
   const data = detail.data
-  const shownTab = tab ?? (data ? defaultGitTab(data) : 'changes')
   const files = data ? orderedFiles(data) : []
   const commits = data
     ? listedCommits([data.ahead, data.behind, data.recent])
     : []
-  const file = files.find((one) => gitFileKey(one) === fileKey)
-  const commit = commits.find((one) => gitCommitKey(one.sha) === commitKey)
-  // wide: always a row's pane beside the list (the first until one is
+  const file = files.find((one) => gitFileKey(one) === picked)
+  const commit = commits.find((one) => gitCommitKey(one.sha) === picked)
+  // wide: always a pane beside the list (the first row until one is
   // picked); a phone shows the list until one is tapped
-  const shownFile = file ?? (wide ? files[0] : undefined)
-  const shownCommit = commit ?? (wide ? commits[0] : undefined)
+  const shownFile = file ?? (wide && !commit ? files[0] : undefined)
+  const shownCommit = commit ?? (wide && !shownFile ? commits[0] : undefined)
   const phoneFile = wide ? undefined : file
   const phoneCommit = wide ? undefined : commit
-  const select = (key: string) => {
-    const isCommit = key.startsWith('commit:')
-    ;(isCommit ? setCommitKey : setFileKey)(key)
-    // a phone opens one step at a time
-    if (!wide) (isCommit ? setFileKey : setCommitKey)(undefined)
-  }
-  const back = () => {
-    setFileKey(undefined)
-    setCommitKey(undefined)
-  }
-  const filePane = (one: GitFile) => (
-    <GitDiffPane
-      key={gitFileKey(one)}
-      id={id}
-      file={one}
-      wide={wide}
-      sample={sample ? sampleDiffs?.[gitFileKey(one)] : undefined}
-    />
-  )
-  const commitPane = (one: GitCommit) => (
-    <GitCommitPane
-      key={one.sha}
-      id={id}
-      commit={one}
-      wide={wide}
-      sample={sample ? sampleCommits?.[one.sha] : undefined}
-    />
-  )
   const stepped = phoneFile ?? phoneCommit
+  const back = () => setPicked(undefined)
+  const fold = (key: string, on: boolean) => {
+    const next = new Set(folded)
+    if (on) next.add(key)
+    else next.delete(key)
+    setFolded(next)
+    trace('git-panel', { fold: on })
+  }
+  const pane = shownFile ? (
+    <GitDiffPane
+      key={gitFileKey(shownFile)}
+      id={id}
+      file={shownFile}
+      wide={wide}
+      sample={sample ? sampleDiffs?.[gitFileKey(shownFile)] : undefined}
+    />
+  ) : shownCommit ? (
+    <GitCommitPane
+      key={shownCommit.sha}
+      id={id}
+      commit={shownCommit}
+      wide={wide}
+      sample={sample ? sampleCommits?.[shownCommit.sha] : undefined}
+    />
+  ) : undefined
   return (
     <>
       <Button
@@ -415,7 +323,6 @@ export function GitStatusButton({
         aria-haspopup="dialog"
         onClick={() => {
           trace('git-panel', { open: true })
-          setTab(undefined)
           back()
           setOpen(true)
         }}
@@ -442,38 +349,30 @@ export function GitStatusButton({
         step={
           wide
             ? undefined
-            : phoneFile
-              ? { key: `diff:${gitFileKey(phoneFile)}`, depth: 1 }
-              : phoneCommit
-                ? { key: gitCommitKey(phoneCommit.sha), depth: 1 }
-                : { key: 'list', depth: 0 }
+            : stepped
+              ? { key: picked ?? '', depth: 1 }
+              : { key: 'list', depth: 0 }
         }
         testId="git-sheet"
       >
         {/* px-3 + the rows' own px-1: in line with the title's px-4 */}
         <div className="flex min-h-0 flex-1 flex-col px-3">
           {data ? (
-            phoneFile ? (
-              filePane(phoneFile)
-            ) : phoneCommit ? (
-              commitPane(phoneCommit)
+            stepped ? (
+              pane
             ) : (
               <GitDetailView
                 detail={data}
-                tab={shownTab}
-                onTab={setTab}
                 wide={wide}
                 selected={
-                  shownTab === 'changes'
-                    ? shownFile && gitFileKey(shownFile)
+                  shownFile
+                    ? gitFileKey(shownFile)
                     : shownCommit && gitCommitKey(shownCommit.sha)
                 }
-                onSelect={select}
-                pane={
-                  shownTab === 'changes'
-                    ? shownFile && filePane(shownFile)
-                    : shownCommit && commitPane(shownCommit)
-                }
+                onSelect={setPicked}
+                folded={folded}
+                onFold={fold}
+                pane={pane}
               />
             )
           ) : detail.isError ? (

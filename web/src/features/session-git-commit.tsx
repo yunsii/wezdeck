@@ -73,6 +73,7 @@ function CommitRow({
       <Button
         variant="plain"
         type="button"
+        data-git-row=""
         data-git-pick={key}
         aria-current={on ? 'true' : undefined}
         onClick={() => pick.onSelect(key)}

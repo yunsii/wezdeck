@@ -358,12 +358,12 @@ export function chromeSections(): Array<Omit<Section, 'group'>> {
       tags: ['common'],
       title: { zh: 'git 状态面板', en: 'Git status panel' },
       source: {
-        zh: '头部分支旁的 +S ~U ?T ↑A ↓B 标签（git_status.go 随轮询）；点开从右侧抽屉读 session.git：改动文件、未推送 / 未拉取与最近提交（session_git.go）；点文件读 session.git.diff 看 diff、点提交读 session.git.commit 看说明与各文件改动（宽屏左右两栏、↑↓ 切换；手机逐层进入，‹ / 右滑返回）',
-        en: 'the +S ~U ?T ↑A ↓B tag beside the branch (git_status.go, on the poll); tapping it opens a right-edge drawer reading session.git: changed files, unpushed / unpulled and recent commits (session_git.go); a file reads session.git.diff, a commit session.git.commit — its message and per-file changes (wide: two panes, ↑↓ between rows; phone: a step, ‹ / swipe right back)',
+        zh: '头部分支旁的 +S ~U ?T ↑A ↓B 标签（git_status.go 随轮询）；点开从右侧抽屉读 session.git：一个列表，未提交的文件按状态分组、组内是目录树，下面是未推送 / 未拉取与最近提交（session_git.go）；点文件读 session.git.diff 看 diff、点提交读 session.git.commit 看说明与各文件改动（宽屏左右两栏、↑↓ 切换；手机逐层进入，‹ / 右滑返回）',
+        en: 'the +S ~U ?T ↑A ↓B tag beside the branch (git_status.go, on the poll); tapping it opens a right-edge drawer reading session.git: one list — the uncommitted files by state, each a folder tree, then unpushed / unpulled and recent commits (session_git.go); a file reads session.git.diff, a commit session.git.commit — its message and per-file changes (wide: two panes, ↑↓ between rows; phone: a step, ‹ / swipe right back)',
       },
       keys: {
-        zh: '↑ ↓ / j k 切文件或提交，← → 切变更 / 提交，Esc 关闭（手机详情页先返回）',
-        en: '↑ ↓ / j k between files or commits, ← → Changes / Commits, Esc closes (a phone detail goes back first)',
+        zh: '↑ ↓ / j k 在文件、目录与提交间移动，← → 折叠 / 展开目录，Esc 关闭（手机详情页先返回）',
+        en: '↑ ↓ / j k between files, folders and commits, ← → fold / unfold a folder, Esc closes (a phone detail goes back first)',
       },
       demo: (
         <div className="grid gap-2 text-meta text-brand-label">
