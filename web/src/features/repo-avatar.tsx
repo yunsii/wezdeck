@@ -41,29 +41,66 @@ export function repoColor(name: string) {
 
 const CJK = /[\u3400-\u9fff\uf900-\ufaff]/
 
+const MAX_LINE = 7
+
+/** a name's words: split at - _ spaces and camelCase humps */
+const nameWords = (text: string) =>
+  text
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+
 /**
- * Feishu-style two-line label: the name cut into two short lines — four
- * Latin characters a line (On-call → On-c / all), two CJK (调试验收 → 调试 /
- * 验收); the rest is dropped, no ellipsis (a … took a third of the line).
+ * Feishu-style two-line label. CJK: two characters a line (调试验收 → 调试 /
+ * 验收). Latin: a word a line (coco-forge → coco / forge, the rest of a
+ * longer name after the first word on the second line), up to seven
+ * letters each, the type shrunk to fit (repoAvatarFontSize); one word that
+ * does not fit one line is halved (Template → Temp / late). Whatever is
+ * left over is dropped, no ellipsis (a … took a third of the line).
+ * Before 2026-12-10 every line was cut at four letters: coco-forge lost "ge".
  */
 export function repoAvatarLines(text: string, size = 48): [string, string] {
   const chars = [...text.trim()]
+  const cjk = chars.some((ch) => CJK.test(ch))
   // under 28 px two lines do not fit: one short line (fe1 → fe, 视频 → 视)
   if (size < 28)
     return [
       chars
-        .slice(0, chars.some((ch) => CJK.test(ch)) ? 1 : 2)
+        .slice(0, cjk ? 1 : 2)
         .join('')
         .trim(),
       '',
     ]
-  const per = chars.some((ch) => CJK.test(ch)) ? 2 : 4
-  const line = (from: number) =>
-    chars
-      .slice(from, from + per)
-      .join('')
-      .trim()
-  return [line(0), line(per)]
+  if (cjk) {
+    const line = (from: number) =>
+      chars
+        .slice(from, from + 2)
+        .join('')
+        .trim()
+    return [line(0), line(2)]
+  }
+  const words = nameWords(text)
+  const [head = '', ...rest] = words
+  const clip = (line: string) => [...line].slice(0, MAX_LINE).join('').trim()
+  if (head.length > MAX_LINE || (rest.length === 0 && head.length > 6)) {
+    const half = Math.min(MAX_LINE, Math.ceil(head.length / 2))
+    return [head.slice(0, half), clip(head.slice(half))]
+  }
+  return [head, clip(rest.join(' '))]
+}
+
+/** type size for the lines: the longest fits 82 % of the circle (a Latin
+ *  letter ~0.58 em, a CJK one 1 em), never above the usual size or below 8 */
+export function repoAvatarFontSize(
+  lines: readonly [string, string],
+  size: number,
+) {
+  if (size < 28) return Math.round(size * 0.42)
+  const width = (line: string) =>
+    [...line].reduce((sum, ch) => sum + (CJK.test(ch) ? 1 : 0.58), 0)
+  const widest = Math.max(...lines.map(width), 1)
+  const base = Math.max(9, Math.round(size * 0.23))
+  return Math.max(8, Math.min(base, Math.floor((size * 0.82) / widest)))
 }
 
 /** filled (white on the colour) or outlined (the colour on white), by name */
@@ -207,10 +244,7 @@ function RepoText({
         background: outlined ? 'var(--brand-surface)' : color,
         color: outlined ? color : '#fff',
         boxShadow: outlined ? `inset 0 0 0 1.5px ${color}` : undefined,
-        fontSize:
-          size < 28
-            ? Math.round(size * 0.42)
-            : Math.max(9, Math.round(size * 0.23)),
+        fontSize: repoAvatarFontSize([first, second], size),
       }}
     >
       <span className="whitespace-pre">{first}</span>

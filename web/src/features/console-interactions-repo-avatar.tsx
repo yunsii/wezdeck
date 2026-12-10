@@ -70,7 +70,20 @@ const AVATARS: Array<{
     repo: 'Template 2.0',
     agent: 'grok',
   },
-  { id: 'dash', zh: '带连字符', en: 'Hyphen', repo: 'On-call', agent: 'agy' },
+  {
+    id: 'dash',
+    zh: '带连字符',
+    en: 'Hyphen',
+    repo: 'coco-forge',
+    agent: 'agy',
+  },
+  {
+    id: 'words',
+    zh: '多个单词',
+    en: 'Several words',
+    repo: 'wezterm-config',
+    agent: 'codex',
+  },
 ]
 
 type RowSample = {
