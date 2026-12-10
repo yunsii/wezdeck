@@ -125,3 +125,45 @@ func TestCountDiffLines(t *testing.T) {
 		t.Fatalf("%d %d", add, del)
 	}
 }
+
+func TestCommitDetail(t *testing.T) {
+	dir, _ := gitDiffFixture(t)
+	runGit(t, dir, "add", "-A")
+	os.WriteFile(filepath.Join(dir, ".env"), []byte("API_KEY=sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123456789\n"), 0o644)
+	runGit(t, dir, "add", "-f", ".env")
+	runGit(t, dir, "rm", "-q", "--cached", "bin.dat")
+	runGit(t, dir, "commit", "-q", "-m", "second\n\nwhy it changed")
+	sha := runGit(t, dir, "rev-parse", "--short", "HEAD")
+	d, err := commitDetail(dir, sha)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d.Subject != "second" || d.Body != "why it changed" || d.Author != "t" {
+		t.Fatalf("head: %+v", d)
+	}
+	by := map[string]gitCommitFile{}
+	for _, f := range d.Files {
+		by[f.Path] = f
+	}
+	if f := by["a.go"]; f.Status != "M" || f.Additions != 1 || !strings.HasPrefix(f.Patch, "@@ ") {
+		t.Fatalf("a.go: %+v", f)
+	}
+	if f := by["new.ts"]; f.Status != "A" || f.Additions != 2 {
+		t.Fatalf("new.ts: %+v", f)
+	}
+	if f := by["bin.dat"]; f.Status != "D" || !f.Binary || f.Patch != "" {
+		t.Fatalf("bin.dat: %+v", f)
+	}
+	if f := by["中文.txt"]; !strings.Contains(f.Patch, "+新") {
+		t.Fatalf("cjk: %+v", f)
+	}
+	if f := by[".env"]; strings.Contains(f.Patch, "sk-ant-api03") {
+		t.Fatalf("secret leaked: %q", f.Patch)
+	}
+	if _, err := commitDetail(dir, "deadbeef"); err == nil {
+		t.Fatal("an unknown sha read")
+	}
+	if gitSHAPattern.MatchString("HEAD~1") || gitSHAPattern.MatchString("--output=x") {
+		t.Fatal("sha pattern lets refs or flags through")
+	}
+}

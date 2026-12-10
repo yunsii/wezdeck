@@ -6,6 +6,7 @@ import type { PendingCall } from './session-permission'
 import type { BgTask } from './session-background'
 import type { GitDetail } from './session-git'
 import type { GitFileDiff } from './session-git-diff'
+import type { GitCommitDetail } from './session-git-commit'
 import type { WorkstationDirection } from './session-worktree-manager'
 
 export const STATUS_WORKTREE_PATHS = {
@@ -418,5 +419,95 @@ export const GIT_DIFFS: Record<string, GitFileDiff> = {
     patch: '@@ -0,0 +1,1 @@\n+- 抽屉宽屏两栏，手机逐层',
     additions: 1,
     deletions: 0,
+  },
+}
+
+/** the commits of GIT's lists opened (git 抽屉 › 提交), by sha */
+const commitOf = (sha: string) =>
+  [...GIT.ahead, ...GIT.behind, ...GIT.recent].find((c) => c.sha === sha)!
+export const GIT_COMMITS: Record<string, GitCommitDetail> = {
+  '2f44707': {
+    ...commitOf('2f44707'),
+    files: [
+      {
+        path: 'web/src/features/chat-thread.tsx',
+        status: 'M',
+        additions: 3,
+        deletions: 1,
+        patch: [
+          '@@ -120,6 +120,8 @@ export function ChatThread() {',
+          '   const items = useItems(id)',
+          '-  const height = useHeight(items)',
+          '+  // ease toward the real height every frame while live',
+          '+  const height = useEasedHeight(items, live)',
+          '+  useStickToBottom(scroller, height)',
+          '   return (',
+        ].join('\n'),
+      },
+      {
+        path: 'web/src/features/chat-ease.ts',
+        status: 'A',
+        additions: 2,
+        deletions: 0,
+        patch: [
+          '@@ -0,0 +1,2 @@',
+          '+export const useEasedHeight = (items: unknown[], live: boolean) =>',
+          '+  live ? items.length * 24 : 0',
+        ].join('\n'),
+      },
+      {
+        path: 'web/public/thread-demo.png',
+        status: 'M',
+        additions: 0,
+        deletions: 0,
+        binary: true,
+        patch: '',
+      },
+    ],
+  },
+  '8b26f35': {
+    ...commitOf('8b26f35'),
+    files: [
+      {
+        path: 'web/src/features/session-background.tsx',
+        status: 'M',
+        additions: 2,
+        deletions: 0,
+        patch: [
+          '@@ -40,3 +40,5 @@',
+          '   <span>{task.label}</span>',
+          '+  <span>{elapsed(task.started)}</span>',
+          '+  <span>{task.tail.at(-1)}</span>',
+        ].join('\n'),
+      },
+    ],
+  },
+  '9c1e0aa': {
+    ...commitOf('9c1e0aa'),
+    files: [
+      {
+        path: 'docs/web-pwa.md',
+        status: 'M',
+        additions: 0,
+        deletions: 1,
+        patch: '@@ -12,2 +12,1 @@\n ## Layouts\n-(moved to web-ux.md)',
+      },
+    ],
+  },
+  '3d99814': {
+    ...commitOf('3d99814'),
+    files: [
+      {
+        path: 'web/src/features/chat-reply.tsx',
+        status: 'M',
+        additions: 1,
+        deletions: 1,
+        patch: [
+          '@@ -8,2 +8,2 @@',
+          "-  className='reply'",
+          "+  className='reply transition-[height]'",
+        ].join('\n'),
+      },
+    ],
   },
 }

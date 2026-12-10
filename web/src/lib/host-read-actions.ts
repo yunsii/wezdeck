@@ -26,6 +26,7 @@ export type HostReadAction =
   | 'session.open.job'
   | 'session.git'
   | 'session.git.diff'
+  | 'session.git.commit'
   | 'session.skills'
   | 'contact.suggest'
   | 'session.autotitle.status'

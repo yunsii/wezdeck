@@ -2,15 +2,39 @@
 // covers: web/src/features/session-git.tsx
 // covers: web/src/components/deck/session-tags.tsx
 // covers: web/src/features/session-git-diff.tsx
+// covers: web/src/features/session-git-commit.tsx
 // covers: web/src/components/ui/sheet.tsx
 import { chromium } from '@playwright/test'
-import type { Browser } from '@playwright/test'
+import type { Browser, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+
+import { hydrated } from './hydrated'
 
 // The git tag opened (交互调试 › git 状态面板, sample data): a drawer from
 // the right edge — one sentence says what the counts mean, then files by
 // state (each opens its diff) and the commit lists.
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
+
+/**
+ * Taps the git tag until the drawer shows. The demo page hydrates
+ * single-column (phone first) and then, when wide, puts the list beside the
+ * detail — remounting the demo, which drops a tap that landed in between
+ * (traced 2026-12-10: the detail section replaced ~80 ms after hydration).
+ */
+async function openGit(page: Page) {
+  const tag = page.getByTestId('git-status-button')
+  const sheet = page.getByTestId('git-sheet')
+  await expect
+    .poll(
+      async () => {
+        if (!(await sheet.isVisible())) await tag.click()
+        return sheet.isVisible()
+      },
+      { timeout: 10_000 },
+    )
+    .toBe(true)
+  return sheet
+}
 
 describe('Git status panel', () => {
   let browser: Browser
@@ -38,10 +62,10 @@ describe('Git status panel', () => {
     // the header's tag is a button: it opens the sheet
     const tag = page.getByTestId('git-status-button')
     await tag.waitFor({ timeout: 20_000 })
+    // a click before React owns the page opens nothing
+    await hydrated(page)
     expect(await tag.innerText()).toBe('+1 ~2 ?3 ↑2 ↓1')
-    await tag.click()
-    const sheet = page.getByTestId('git-sheet')
-    await sheet.waitFor({ timeout: 5_000 })
+    const sheet = await openGit(page)
     // a phone: the drawer takes the whole screen once it slid in
     await expect
       .poll(async () => {
@@ -103,14 +127,35 @@ describe('Git status panel', () => {
     expect(commits).toContain('未推送 · 2')
     expect(commits).toContain('未拉取 · 1')
     expect(commits).toContain('最近提交 · 3')
-    // the subject wraps whole (no ellipsis); a commit with a body opens to it
+    // the subject wraps whole (no ellipsis); the body waits in the commit
     const first = detail.locator(
       '[data-git-commits=ahead] [data-commit="2f44707"]',
     )
     expect(await first.innerText()).toContain('整段对话平滑长高')
     expect(await first.innerText()).not.toContain('逐帧测得')
-    await first.locator('button[aria-expanded]').click()
-    await expect.poll(() => first.innerText()).toContain('逐帧测得')
+    // a commit opens as the next step: message, then each file's hunks
+    await first.locator('button').click()
+    const commit = page.getByTestId('git-commit')
+    await commit.waitFor({ timeout: 5_000 })
+    expect(await sheet.innerText()).toContain('提交 2f44707')
+    await expect.poll(() => commit.innerText()).toContain('逐帧测得')
+    expect(await commit.locator('[data-commit-file]').count()).toBe(3)
+    expect(
+      await commit
+        .locator(
+          '[data-commit-file="web/src/features/chat-ease.ts"] [data-row=add]',
+        )
+        .count(),
+    ).toBe(2)
+    expect(
+      await commit
+        .locator('[data-commit-file="web/public/thread-demo.png"]')
+        .innerText(),
+    ).toContain('二进制或特殊文件')
+    // Esc steps back to the list on the 提交 tab, then closes
+    await page.keyboard.press('Escape')
+    await detail.waitFor({ timeout: 5_000 })
+    expect(await detail.getAttribute('data-tab')).toBe('commits')
     await page.keyboard.press('Escape')
     await page.getByTestId('git-sheet').waitFor({ state: 'hidden' })
     await context.close()
@@ -125,9 +170,9 @@ describe('Git status panel', () => {
     await page.goto(`${base}/zh/console/me/interactions#git-status`)
     const tag = page.getByTestId('git-status-button')
     await tag.waitFor({ timeout: 20_000 })
-    await tag.click()
-    const sheet = page.getByTestId('git-sheet')
-    await sheet.waitFor({ timeout: 5_000 })
+    // a click before React owns the page opens nothing
+    await hydrated(page)
+    const sheet = await openGit(page)
     // against the right edge, full height
     await expect
       .poll(async () => {
@@ -170,11 +215,27 @@ describe('Git status panel', () => {
       )
       .click()
     await expect.poll(() => diff.innerText()).toContain('二进制或特殊文件')
-    // 提交: one column, no diff
+    // 提交: the first listed commit (not pushed) beside the list; ↓ moves
     await detail.locator('[role=radio][data-value=commits]').click()
     await expect.poll(() => detail.getAttribute('data-tab')).toBe('commits')
-    expect(await detail.getAttribute('data-split')).toBeNull()
+    expect(await detail.getAttribute('data-split')).toBe('')
     expect(await diff.count()).toBe(0)
+    const commit = page.getByTestId('git-commit')
+    await expect
+      .poll(() => commit.getAttribute('data-git-commit'))
+      .toBe('2f44707')
+    expect(await commit.locator('[data-commit-file]').count()).toBe(3)
+    await detail.locator('[data-git-pick="commit:2f44707"]').first().focus()
+    await page.keyboard.press('ArrowDown')
+    await expect
+      .poll(() => commit.getAttribute('data-git-commit'))
+      .toBe('8b26f35')
+    expect(await commit.innerText()).toContain('session-background.tsx')
+    // back to 变更: its pick held
+    await detail.locator('[role=radio][data-value=changes]').click()
+    await expect
+      .poll(() => diff.getAttribute('data-git-diff'))
+      .toBe('untracked:native/wezdeck-host/session_git_test.go')
     await page.keyboard.press('Escape')
     await sheet.waitFor({ state: 'hidden' })
     await context.close()
@@ -189,11 +250,18 @@ describe('Git status panel', () => {
     await page.goto(`${base}/zh/console/me/interactions#claude-ask-review`)
     const detail = page.getByTestId('interaction-detail')
     await detail.waitFor({ timeout: 20_000 })
-    const [list, box] = await Promise.all([
-      page.locator('nav[aria-label=交互列表]').boundingBox(),
-      detail.boundingBox(),
-    ])
-    expect(list && box && list.x + list.width <= box.x).toBe(true)
+    // boundingBox does not wait, and the list shows only once the page
+    // knows it is wide (null until then): poll until both are laid out
+    const nav = page.locator('nav[aria-label=交互列表]')
+    await expect
+      .poll(async () => {
+        const [list, box] = await Promise.all([
+          nav.boundingBox(),
+          detail.boundingBox(),
+        ])
+        return list && box && list.x + list.width <= box.x
+      })
+      .toBe(true)
     // every row's tag stays inside the list
     const overflow = await page
       .locator('nav[aria-label=交互列表] button[data-interaction]')

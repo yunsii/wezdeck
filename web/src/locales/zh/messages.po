@@ -17,7 +17,7 @@ msgstr ""
 msgid " (the disk has read fine since)"
 msgstr "（之后磁盘读取正常）"
 
-#: src/features/session-git.tsx:63
+#: src/features/session-git.tsx:69
 msgctxt "list separator"
 msgid ", "
 msgstr "，"
@@ -39,15 +39,15 @@ msgstr "（可多选）"
 msgid "{ahead} ahead, {behind} behind upstream"
 msgstr "领先上游 {ahead}，落后 {behind}"
 
-#: src/features/session-git.tsx:70
+#: src/features/session-git.tsx:76
 msgid "{ahead} commits not pushed yet."
 msgstr "有 {ahead} 个提交还没推送。"
 
-#: src/features/session-git.tsx:68
+#: src/features/session-git.tsx:74
 msgid "{ahead} commits to push, {behind} to pull."
 msgstr "有 {ahead} 个提交待推送，{behind} 个待拉取。"
 
-#: src/features/session-git.tsx:72
+#: src/features/session-git.tsx:78
 msgid "{behind} commits to pull."
 msgstr "有 {behind} 个提交待拉取。"
 
@@ -105,6 +105,7 @@ msgstr "还有 {extra} 个更早的调用"
 msgid "{failure}: {reason}"
 msgstr "{failure}：{reason}"
 
+#: src/features/session-git-commit.tsx:225
 #: src/features/ticket-diff.tsx:349
 msgid "{fileCount} files"
 msgstr "{fileCount} 个文件"
@@ -207,7 +208,7 @@ msgstr "{runningCount} 个子 agent 运行中"
 msgid "{runs} runs"
 msgstr "{runs} 次"
 
-#: src/features/session-git.tsx:59
+#: src/features/session-git.tsx:65
 msgid "{staged} staged"
 msgstr "已暂存 {staged} 个"
 
@@ -261,11 +262,11 @@ msgstr "还有 {unanswered} 个问题没选，agent 只会看到你选了的。"
 msgid "{unread} new"
 msgstr "{unread} 条新消息"
 
-#: src/features/session-git.tsx:60
+#: src/features/session-git.tsx:66
 msgid "{unstaged} modified"
 msgstr "已修改 {unstaged} 个"
 
-#: src/features/session-git.tsx:61
+#: src/features/session-git.tsx:67
 msgid "{untracked} untracked"
 msgstr "未跟踪 {untracked} 个"
 
@@ -1037,6 +1038,7 @@ msgstr "套餐"
 msgid "Binary file changed"
 msgstr "二进制文件已变更"
 
+#: src/features/session-git-commit.tsx:271
 #: src/features/session-git-diff.tsx:115
 msgid "Binary or special file: not shown."
 msgstr "二进制或特殊文件，不显示。"
@@ -1215,7 +1217,7 @@ msgstr "提出异议"
 msgid "changed {edited} files +{added} −{removed}"
 msgstr "改了 {edited} 个文件 +{added} −{removed}"
 
-#: src/features/session-git.tsx:287
+#: src/features/session-git.tsx:202
 msgctxt "git"
 msgid "Changes"
 msgstr "变更"
@@ -1488,7 +1490,12 @@ msgstr "命令、能力与成员"
 msgid "Comment"
 msgstr "批注"
 
-#: src/features/session-git.tsx:294
+#: src/features/session-git.tsx:438
+msgctxt "git"
+msgid "Commit"
+msgstr "提交"
+
+#: src/features/session-git.tsx:209
 msgctxt "git"
 msgid "Commits"
 msgstr "提交"
@@ -1575,7 +1582,7 @@ msgstr "已确认：建了 {n} 张子单，调度已启动"
 msgid "conflict"
 msgstr "冲突"
 
-#: src/features/session-git.tsx:235
+#: src/features/session-git.tsx:150
 msgctxt "git"
 msgid "Conflicts"
 msgstr "冲突"
@@ -2576,7 +2583,7 @@ msgstr "飞书成员"
 msgid "File"
 msgstr "文件"
 
-#: src/features/session-git.tsx:64
+#: src/features/session-git.tsx:70
 msgid "Files: {list}."
 msgstr "文件：{list}。"
 
@@ -2728,8 +2735,8 @@ msgstr "立即生成报告"
 #~ msgid "Git authors"
 #~ msgstr "Git 作者"
 
-#: src/features/session-git.tsx:281
-#: src/features/session-git.tsx:477
+#: src/features/session-git.tsx:196
+#: src/features/session-git.tsx:439
 msgid "Git status"
 msgstr "Git 状态"
 
@@ -3254,7 +3261,7 @@ msgstr "字母键只在光标不在输入框里时生效。Alt+N 在输入框里
 msgid "Level"
 msgstr "级别"
 
-#: src/features/session-git.tsx:73
+#: src/features/session-git.tsx:79
 msgid "Level with upstream."
 msgstr "与上游一致。"
 
@@ -3383,6 +3390,8 @@ msgstr "日志流"
 msgid "Login"
 msgstr "登录"
 
+#: src/features/session-git-commit.tsx:273
+#: src/features/session-git-commit.tsx:290
 #: src/features/session-git-diff.tsx:121
 msgid "Long diff: only the first part is shown."
 msgstr "diff 较长，只显示前一部分。"
@@ -3587,7 +3596,7 @@ msgstr "模型 ID"
 msgid "Modified"
 msgstr "修改时间"
 
-#: src/features/session-git.tsx:237
+#: src/features/session-git.tsx:152
 msgctxt "git"
 msgid "Modified"
 msgstr "已修改"
@@ -3596,7 +3605,7 @@ msgstr "已修改"
 msgid "Monthly limit"
 msgstr "每月额度"
 
-#: src/features/session-git.tsx:376
+#: src/features/session-git.tsx:292
 msgid "More files changed than listed here."
 msgstr "改动的文件比这里列出的更多。"
 
@@ -4012,6 +4021,7 @@ msgstr "~/.agent/tickets/config.yml 尚未配置目标仓库。"
 msgid "No terminal windows."
 msgstr "暂无终端窗口。"
 
+#: src/features/session-git-commit.tsx:274
 #: src/features/session-git-diff.tsx:116
 msgid "No text changes."
 msgstr "没有文本改动。"
@@ -4028,8 +4038,8 @@ msgstr "未选中工单"
 msgid "No tickets match this filter."
 msgstr "没有符合这个筛选的工单。"
 
-#: src/features/session-git.tsx:64
-#: src/features/session-git.tsx:371
+#: src/features/session-git.tsx:70
+#: src/features/session-git.tsx:287
 msgid "No uncommitted changes."
 msgstr "没有未提交的改动。"
 
@@ -4038,7 +4048,7 @@ msgstr "没有未提交的改动。"
 msgid "no upstream"
 msgstr "无上游"
 
-#: src/features/session-git.tsx:66
+#: src/features/session-git.tsx:72
 msgid "No upstream branch: nothing to compare with."
 msgstr "没有上游分支，无法比较。"
 
@@ -4102,11 +4112,11 @@ msgstr "当前 Runtime 还没有这条通道"
 msgid "Not paired"
 msgstr "未配对"
 
-#: src/features/session-git.tsx:389
+#: src/features/session-git.tsx:306
 msgid "Not pulled"
 msgstr "未拉取"
 
-#: src/features/session-git.tsx:384
+#: src/features/session-git.tsx:300
 msgid "Not pushed"
 msgstr "未推送"
 
@@ -4822,7 +4832,7 @@ msgstr "思考深度：{effort}"
 msgid "Recall the last sent message (when empty)"
 msgstr "回填上一条已发送消息（输入框为空时）"
 
-#: src/features/session-git.tsx:393
+#: src/features/session-git.tsx:312
 msgid "Recent commits"
 msgstr "最近提交"
 
@@ -6101,7 +6111,7 @@ msgstr "拆分提案 {pid}"
 msgid "Split proposal ready"
 msgstr "拆单提案待批"
 
-#: src/features/session-git.tsx:236
+#: src/features/session-git.tsx:151
 msgctxt "git"
 msgid "Staged"
 msgstr "已暂存"
@@ -7115,7 +7125,7 @@ msgstr "取消标星"
 msgid "Untitled session"
 msgstr "未命名会话"
 
-#: src/features/session-git.tsx:238
+#: src/features/session-git.tsx:153
 msgctxt "git"
 msgid "Untracked"
 msgstr "未跟踪"

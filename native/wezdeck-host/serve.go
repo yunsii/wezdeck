@@ -157,7 +157,7 @@ func dispatch(req request) response {
 	case "remote.windows", "remote.upload.get", "remote.sent.list",
 		"remote.repos", "remote.repo.links", "remote.repo.icon", "remote.agent.profiles", "remote.workstations", "remote.ticket.targets", "remote.session.new.job",
 		"remote.session.handoff.job", "remote.session.autotitle.status", "remote.session.image", "remote.session.file",
-		"remote.session.history", "remote.session.search", "remote.session.search.detail", "remote.session.open.job", "remote.session.git", "remote.session.git.diff", "remote.session.skills", "remote.contact.suggest", "remote.habit.weekly", "remote.input.metrics", "remote.habit.schedule.status", "remote.schedule.list", "remote.host.warp.status", "remote.host.oppo.status", "remote.host.resources", "remote.host.disk.candidates",
+		"remote.session.history", "remote.session.search", "remote.session.search.detail", "remote.session.open.job", "remote.session.git", "remote.session.git.diff", "remote.session.git.commit", "remote.session.skills", "remote.contact.suggest", "remote.habit.weekly", "remote.input.metrics", "remote.habit.schedule.status", "remote.schedule.list", "remote.host.warp.status", "remote.host.oppo.status", "remote.host.resources", "remote.host.disk.candidates",
 		"remote.collab.run.chat", "remote.collab.diff", "remote.collab.manager.chat":
 		// the relay's read-only actions for a browser on the host (readRPC)
 		payload := req.Payload

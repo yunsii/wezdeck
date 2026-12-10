@@ -266,6 +266,11 @@ export const capabilityGroups: Array<CapabilityGroup> = [
         "One changed file's diff (when picked in the git drawer; only a file the status lists, redacted and clipped)",
       ),
       c(
+        'session.git.commit',
+        '某个提交的完整说明与各文件 diff（git 抽屉「提交」页选中或点开时；合并提交对第一父，脱敏并截断）',
+        "One commit's whole message and each file's diff (when picked in the git drawer's 提交 tab; a merge against its first parent, redacted and clipped)",
+      ),
+      c(
         'session.skills',
         '会话 agent 实际加载的 skill（Claude 读会话记录、Codex 读 rollout、Grok 跑 inspect），供「能力」与输入框 / 补全',
         'Skills the session agent was actually given (Claude transcript, Codex rollout, Grok inspect), for 能力 and the composer / completion',
