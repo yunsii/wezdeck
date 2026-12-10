@@ -201,9 +201,12 @@ export function AgentBrandMark({
 function ProfileBadge({
   badge,
   size,
+  place = '-right-0.5 -bottom-0.5',
 }: {
   badge: 'kimi' | 'gateway'
   size: number
+  /** its spot: AgentAvatar's corner, or `relative` inside a pill */
+  place?: string
 }) {
   return (
     <span
@@ -212,7 +215,7 @@ function ProfileBadge({
       data-corner-badge="backend"
       className={cn(
         cornerBadgeClass,
-        '-right-0.5 -bottom-0.5',
+        place,
         badge === 'kimi' ? 'bg-[#12161f]' : 'bg-[#5b63f6]',
       )}
       style={{ width: size, height: size }}
@@ -418,46 +421,63 @@ export function AgentAvatar({
 }
 
 /**
- * The agent as a corner mark on another avatar (a repository's, under
- * repo-avatar.tsx): the backend badge when it is not the family's own
- * service (Kimi, a gateway), else the brand on its plate. Bottom-right.
+ * The agent on another avatar (a repository's, under repo-avatar.tsx): its
+ * brand on its plate bottom-right, and — off the family's own service — the
+ * backend badge top-right (codex via a gateway: both show, neither replaces
+ * the other; a pill of the two covered a text avatar's second line). Agy's
+ * mark is drawn for a light ground: its plate is white.
  */
 export function AgentCornerMark({
   agent,
   profile,
   backend,
   size,
+  backendSize,
+  hideBackend,
 }: {
   agent?: string
   profile?: string
   backend?: string
   size: number
+  backendSize: number
+  /** the top-right corner is taken (the unavailable mark) */
+  hideBackend?: boolean
 }) {
   const family = agentFamily(agent, profile)
   const badge = agentProfileBadge(profile, family, backend)
-  if (badge) return <ProfileBadge badge={badge} size={size} />
   const plate =
     family === 'claude' || family === 'codex' || family === 'grok'
       ? PLATE_TONE[family]
-      : 'bg-brand-soft text-brand-text'
+      : family === 'agy'
+        ? 'bg-white ring-1 ring-inset ring-black/10'
+        : 'bg-brand-soft text-brand-text'
   return (
-    <span
-      aria-hidden
-      data-testid="agent-corner-mark"
-      data-corner-badge="agent"
-      data-agent={family}
-      className={cn(
-        cornerBadgeClass,
-        '-right-0.5 -bottom-0.5 overflow-hidden',
-        plate,
-      )}
-      style={{ width: size, height: size }}
-    >
-      <AgentBrandMark
-        family={family}
-        size={Math.max(8, Math.round(size * 0.62))}
-      />
-    </span>
+    <>
+      <span
+        aria-hidden
+        data-testid="agent-corner-mark"
+        data-corner-badge="agent"
+        data-agent={family}
+        className={cn(
+          cornerBadgeClass,
+          '-right-0.5 -bottom-0.5 overflow-hidden',
+          plate,
+        )}
+        style={{ width: size, height: size }}
+      >
+        <AgentBrandMark
+          family={family}
+          size={Math.max(8, Math.round(size * 0.62))}
+        />
+      </span>
+      {badge && !hideBackend ? (
+        <ProfileBadge
+          badge={badge}
+          size={backendSize}
+          place="-right-0.5 -top-0.5"
+        />
+      ) : null}
+    </>
   )
 }
 

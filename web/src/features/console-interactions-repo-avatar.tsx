@@ -22,7 +22,8 @@ const GATEWAY = 'test-sub2api.pollodev.com'
 
 /** demo repositories: one with its own icon, one with a configured label */
 const LOOKS: Record<string, RepoLook> = {
-  wezdeck: { icon: '/brand-icon.svg' },
+  // its maskable app icon: full-bleed, made to be cut to a circle
+  wezdeck: { icon: '/icons/icon-maskable-512.png' },
   'ai-video-collection': { text: '视频合集' },
 }
 

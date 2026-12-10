@@ -1,8 +1,8 @@
 // A session row's avatar as its repository (a proposal shown in 交互调试 ›
 // 仓库头像; the list still leads with the agent): the repo's icon, or its
 // name on a colour fixed by it, with the agent as the bottom-right
-// corner mark (brand, or the backend badge off the family's own service)
-// and the turn status top-left as on AgentAvatar. In a mixed list the repo
+// mark bottom-right, its backend (Kimi, a gateway) top-right when it is not
+// the family's own service, and the turn status top-left as on AgentAvatar. In a mixed list the repo
 // is what a glance looks for; most rows were the same Claude mark.
 import { X } from 'lucide-react'
 import { createContext, useContext, useState } from 'react'
@@ -128,15 +128,15 @@ export function RepoAvatar({
       style={{ width: size, height: size }}
     >
       {icon && !broken ? (
-        <span className="flex size-full items-center justify-center overflow-hidden rounded-full bg-brand-soft ring-1 ring-inset ring-brand-text/12">
-          <img
-            src={icon}
-            alt=""
-            draggable={false}
-            onError={() => setBroken(true)}
-            className="size-[70%] object-contain"
-          />
-        </span>
+        // full-bleed: a maskable app icon fills the circle (its safe zone
+        // keeps the mark inside), not an icon floating on a plate
+        <img
+          src={icon}
+          alt=""
+          draggable={false}
+          onError={() => setBroken(true)}
+          className="size-full rounded-full object-cover ring-1 ring-inset ring-black/10"
+        />
       ) : (
         <RepoText
           text={text ?? repo}
@@ -172,6 +172,8 @@ export function RepoAvatar({
         profile={profile}
         backend={backend}
         size={mark}
+        backendSize={dot + 2}
+        hideBackend={unavailable !== undefined}
       />
     </span>
   )
