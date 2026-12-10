@@ -448,6 +448,12 @@ describe.runIf(attention && devicesFile && stack)(
       ).toBe(1)
       await page.locator('[data-handoff=grok]').click()
       const handoff = page.getByTestId('session-handoff-confirm')
+      // the note is a form field: the one 44 px text-field size
+      expect(
+        await handoff
+          .getByTestId('session-handoff-note')
+          .evaluate((el) => Math.round(el.getBoundingClientRect().height)),
+      ).toBeGreaterThanOrEqual(44)
       const blank = handoff.getByRole('radio', { name: /空白切换/ })
       await blank.focus()
       await page.keyboard.press('Space')

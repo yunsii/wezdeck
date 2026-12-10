@@ -353,7 +353,6 @@ export function WorktreeManager({
       row={selected}
       status={stateLabel(selected.state)}
       writable={writable}
-      wide={wide}
       copied={copied === selected.path}
       onCopy={() => void copy(selected.path)}
       onSave={saveDescription}
@@ -367,7 +366,6 @@ export function WorktreeManager({
     <div className="min-w-0 px-4 md:px-2">
       {groups.reduce((count, group) => count + group.rows.length, 0) > 5 ? (
         <Input
-          variant={wide ? 'default' : 'field'}
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}

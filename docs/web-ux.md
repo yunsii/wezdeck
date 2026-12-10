@@ -178,6 +178,12 @@ left, control right.
 - Read-only facts stay `Field` rows; a control never sits in a separate
   button row under the list it belongs to. One Client becomes one
   `SettingRow` with a `Switch`.
+- **One text-field size.** Every field you type in — a form (接力's 补充说明,
+  a repository avatar's text, a tag name, a workstation's purpose, a snooze
+  time) or a search in a sheet — is `Input` / `Textarea`'s `field` look:
+  44 px tall, 15 px text, the same height as the buttons and selects beside
+  it. The 32 px dense look is gone (2026-12-10: it read as cramped); only
+  `bare` remains, for an input inside a box that is itself the field.
 - **A text field's whole box is its hit area.** A field drawn as a box
   around a bare input (composer, new-session prompt, the tag editor's
   chips + input) marks the box `data-text-field`; a tap on its padding or

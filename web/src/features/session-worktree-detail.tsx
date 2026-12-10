@@ -12,7 +12,6 @@ export function WorktreeDetail({
   row,
   status,
   writable,
-  wide,
   copied,
   onCopy,
   onSave,
@@ -23,7 +22,6 @@ export function WorktreeDetail({
   row: WorktreeRow
   status: string
   writable: boolean
-  wide: boolean
   copied: boolean
   onCopy: () => void
   onSave: (text: string) => Promise<void>
@@ -112,14 +110,13 @@ export function WorktreeDetail({
           </label>
           <Input
             id="worktree-purpose"
-            variant={wide ? 'default' : 'field'}
             value={draft}
             maxLength={120}
             readOnly={!writable}
             disabled={saving}
             onChange={(event) => setDraft(event.target.value)}
             placeholder={t`What this workstation is for, one line`}
-            className="min-h-10 min-w-0"
+            className="min-w-0"
           />
           {error ? (
             <p role="alert" className="text-meta text-status-error">

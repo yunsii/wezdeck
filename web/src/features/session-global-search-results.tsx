@@ -54,7 +54,7 @@ export function GlobalSearchResults({
             placeholder={t`Search sessions`}
             aria-label={t`Search sessions`}
             data-testid="global-session-search-input"
-            className="min-h-11 w-full pl-10"
+            className="pl-10"
           />
         </label>
       </div>
