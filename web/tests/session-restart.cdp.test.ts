@@ -426,42 +426,49 @@ describe.runIf(attention && devicesFile && stack)(
 
       await checkNoWebRestartKeys(page, calls)
 
-      // 空白切换: same target-agent confirmation, no note or brief. The
-      // relay returns its pending id and the page opens the blank session.
+      // 切换智能体 is one form (2026-12-10: it was mode cards, then agent
+      // buttons that looked the same, then a confirm step repeating the mode
+      // cards): pick the agent, pick how, one button that says both.
       await openKeys()
-      await page.getByRole('button', { name: '切换 Agent' }).click()
-      await page
-        .getByTestId('session-handoff-mode')
-        .getByRole('radio', { name: /空白切换/ })
-        .waitFor()
+      await page.getByRole('button', { name: '切换智能体' }).click()
+      const handoff = page.getByTestId('session-handoff')
+      await handoff.getByTestId('session-handoff-mode').waitFor()
+      // one mode choice on screen, two options
+      expect(await page.getByTestId('session-handoff-mode').count()).toBe(1)
       expect(
-        await page
+        await handoff
           .getByTestId('session-handoff-mode')
           .getByRole('radio')
-          .locator('svg')
           .count(),
       ).toBe(2)
+      // the agents are a choice too, each with its avatar; the first is picked
+      const grok = handoff.locator('[data-handoff=grok]')
+      expect(await grok.getAttribute('role')).toBe('radio')
+      expect(await grok.locator('[data-testid=agent-avatar]').count()).toBe(1)
       expect(
-        await page
-          .locator('[data-handoff=grok] [data-testid=agent-avatar]')
-          .count(),
+        await handoff.locator('[data-handoff][aria-checked=true]').count(),
       ).toBe(1)
-      await page.locator('[data-handoff=grok]').click()
-      const handoff = page.getByTestId('session-handoff-confirm')
+      await grok.click()
+      await expect.poll(() => grok.getAttribute('aria-checked')).toBe('true')
+      const go = handoff.locator('[data-handoff-confirm]')
+      await expect.poll(() => go.textContent()).toBe('接力给 Grok')
       // the note is a form field: the one 44 px text-field size
       expect(
         await handoff
           .getByTestId('session-handoff-note')
           .evaluate((el) => Math.round(el.getBoundingClientRect().height)),
       ).toBeGreaterThanOrEqual(44)
-      const blank = handoff.getByRole('radio', { name: /空白切换/ })
+      const blank = handoff.getByRole('radio', { name: /空白开始/ })
       await blank.focus()
       await page.keyboard.press('Space')
       await expect.poll(() => blank.isChecked()).toBe(true)
       await expect
         .poll(() => handoff.getByTestId('session-handoff-note').count())
         .toBe(0)
-      await handoff.locator('[data-handoff-confirm]').click()
+      await expect.poll(() => go.textContent()).toBe('空白切换到 Grok')
+      // nothing is sent until the button
+      expect(handoffCalls()).toEqual([])
+      await go.click()
       await expect.poll(handoffCalls, { timeout: 10_000 }).toHaveLength(1)
       expect(handoffCalls()[0]).toContain('--empty')
       expect(handoffCalls()[0]).toContain('--to grok')

@@ -102,7 +102,7 @@ describe.runIf(attention && devicesFile && metricsFile)(
       await page.getByRole('button', { name: '重新检查' }).click()
       await page.getByText(/^已获批。/).waitFor({ timeout: 15_000 })
       await page.goto(`${base}/zh/console/sessions/input-demo?remote=1`)
-      const box = page.getByLabel('发给 Agent 的消息')
+      const box = page.getByLabel('发给智能体的消息')
       await box.waitFor({ timeout: 15_000 })
       await box.click()
       await page.keyboard.type('abc')

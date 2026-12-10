@@ -215,7 +215,7 @@ describe.runIf(attention && devicesFile)('Optimistic session UI', () => {
     const page = await context.newPage()
     await approve(page)
     await page.goto(`${base}/zh/console/sessions/opt-idle`)
-    await page.getByLabel('发给 Agent 的消息').fill('刷新时保留草稿')
+    await page.getByLabel('发给智能体的消息').fill('刷新时保留草稿')
     await page.addInitScript(() => {
       const stats = { samples: 0, unapproved: false }
       ;(
@@ -240,7 +240,7 @@ describe.runIf(attention && devicesFile)('Optimistic session UI', () => {
     })
     await page.reload()
     await expect
-      .poll(() => page.getByLabel('发给 Agent 的消息').inputValue())
+      .poll(() => page.getByLabel('发给智能体的消息').inputValue())
       .toBe('刷新时保留草稿')
     await expect
       .poll(() =>
@@ -272,7 +272,7 @@ describe.runIf(attention && devicesFile)('Optimistic session UI', () => {
     await page.goto(`${base}/zh/console/sessions/opt-send`)
     const sendRow = page.locator('[data-session=opt-send]')
     await sendRow.waitFor({ timeout: 20_000 })
-    const box = page.getByLabel('发给 Agent 的消息')
+    const box = page.getByLabel('发给智能体的消息')
     await box.click()
     await box.fill('乐观更新测试消息')
     await page.keyboard.press('Enter')
@@ -337,7 +337,7 @@ describe.runIf(attention && devicesFile)('Optimistic session UI', () => {
     const denyCard = page.getByTestId('session-permission-keys')
     await denyCard.waitFor({ timeout: 15_000 })
     const sendBtn = page.getByRole('button', { name: '发送' })
-    const denyBox = page.getByLabel('发给 Agent 的消息')
+    const denyBox = page.getByLabel('发给智能体的消息')
     await denyBox.fill('改用安全方案')
     // Blocked while waiting confirmation
     expect(await sendBtn.isDisabled()).toBe(true)
@@ -359,7 +359,7 @@ describe.runIf(attention && devicesFile)('Optimistic session UI', () => {
     //    tmux window_activity bumped card.ts while host status is still `idle`.
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(`${base}/zh/console/sessions/opt-idle`)
-    const phoneBox = page.getByLabel('发给 Agent 的消息')
+    const phoneBox = page.getByLabel('发给智能体的消息')
     await phoneBox.waitFor({ timeout: 15_000 })
     await phoneBox.click()
     await phoneBox.fill('手机发完立刻回列表')

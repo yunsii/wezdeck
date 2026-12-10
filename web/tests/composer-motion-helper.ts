@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import { expect } from 'vitest'
 
 export async function expectComposerHeightMotion(page: Page) {
-  const box = page.getByLabel('发给 Agent 的消息')
+  const box = page.getByLabel('发给智能体的消息')
   const field = page.locator('[data-text-field]').filter({ has: box })
   const send = field.locator('button[aria-keyshortcuts]')
   const tools = field.getByTestId('composer-tools-button')

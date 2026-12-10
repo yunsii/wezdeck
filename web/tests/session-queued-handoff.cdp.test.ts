@@ -193,7 +193,7 @@ describe('Queued message → real message', () => {
           }),
         )
         .toBeGreaterThan(400)
-      await page.getByLabel('发给 Agent 的消息').fill(text)
+      await page.getByLabel('发给智能体的消息').fill(text)
       await page.getByRole('button', { name: '发送', exact: true }).click()
       const bubble = page.locator('[data-pending]', { hasText: text })
       await bubble.waitFor({ timeout: 10_000 })

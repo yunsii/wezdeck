@@ -191,7 +191,7 @@ export async function checkEscapeInterrupt(
   ).toBe(0)
   await page
     .locator('form')
-    .getByText('已发送中断请求，Agent 尚未确认。')
+    .getByText('已发送中断请求，智能体尚未确认。')
     .waitFor({ timeout: 5_000 })
   await page.getByTestId('session-actions-button').click()
   await page.getByRole('button', { name: '中断', exact: true }).waitFor()

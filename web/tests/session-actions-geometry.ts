@@ -8,7 +8,7 @@ export async function assertCompactSessionActions(page: Page) {
     actions.locator('[data-restart=new]'),
     page.getByRole('button', { name: '切换会话' }),
     page.getByRole('button', { name: '终端按键' }),
-    page.getByRole('button', { name: '切换 Agent' }),
+    page.getByRole('button', { name: '切换智能体' }),
   ]
   for (let i = 1; i < rows.length; i++) {
     const previous = await rows[i - 1].boundingBox()

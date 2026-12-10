@@ -100,7 +100,7 @@ describe.runIf(attention && devicesFile)(
       await approve(page)
       await page.goto(`${base}/zh/console/sessions/q-a`)
       await page.locator('[data-session=q-b]').waitFor({ timeout: 20_000 })
-      const box = page.getByLabel('发给 Agent 的消息')
+      const box = page.getByLabel('发给智能体的消息')
       await box.click()
       await box.fill('排队中的消息 q-a')
       await page.keyboard.press('Enter')
@@ -131,7 +131,7 @@ describe.runIf(attention && devicesFile)(
       await page.clock.install({ time: Date.now() - 65_000 })
       await approve(page)
       await page.goto(`${base}/zh/console/sessions/q-b`)
-      const box = page.getByLabel('发给 Agent 的消息')
+      const box = page.getByLabel('发给智能体的消息')
       await box.click()
       await box.fill('不会进 transcript 的消息')
       await page.keyboard.press('Enter')
@@ -142,7 +142,7 @@ describe.runIf(attention && devicesFile)(
         .poll(() => bubble.getAttribute('data-pending'), { timeout: 15_000 })
         .toBe('queued')
       const notice = page.getByText(
-        '会话记录尚未确认，消息可能仍在 Agent 输入框中',
+        '会话记录尚未确认，消息可能仍在智能体输入框中',
       )
       // under a minute: still only queued
       await page.clock.fastForward(45_000)

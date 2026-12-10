@@ -122,7 +122,7 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
       .poll(() => fromBottom(page), { timeout: 5_000 })
       .toBeLessThan(4)
 
-    const box = page.getByLabel('发给 Agent 的消息')
+    const box = page.getByLabel('发给智能体的消息')
     // Space anywhere on the page puts the caret in the composer, no space typed
     await page.evaluate(() => (document.activeElement as HTMLElement).blur())
     await page.keyboard.press('Space')
@@ -305,7 +305,7 @@ describe.runIf(attention && devicesFile)('Composer on a desktop', () => {
 async function assertTabletHardwareEnter(page: Page) {
   await page.goto(`${base}/zh/console/sessions/fresh-session`)
   await hydrated(page)
-  const box = page.getByLabel('发给 Agent 的消息')
+  const box = page.getByLabel('发给智能体的消息')
   await box.waitFor({ timeout: 15_000 })
   await box.click()
   await box.fill('平板第一行')
@@ -321,7 +321,7 @@ async function assertTabletHardwareEnter(page: Page) {
  * kept across a reload.
  */
 async function caretFollowsPreference(page: Page) {
-  const box = page.getByLabel('发给 Agent 的消息')
+  const box = page.getByLabel('发给智能体的消息')
   const caret = () =>
     box.evaluate((el) => getComputedStyle(el).getPropertyValue('caret-shape'))
   expect(await caret()).toBe('bar')
@@ -355,7 +355,7 @@ async function caretAtEnd(box: Locator) {
 
 /** a reload keeps the picture with the draft, not only its [图片1] */
 async function pickSurvivesReload(page: Page) {
-  const box = page.getByLabel('发给 Agent 的消息')
+  const box = page.getByLabel('发给智能体的消息')
   expect(
     await page.evaluate(() =>
       localStorage.getItem('wezdeck.draft.fresh-session'),
@@ -382,7 +382,7 @@ async function pickSurvivesReload(page: Page) {
  * Esc lets go of the entry, and Space then reaches the composer.
  */
 async function shortcutsSheet(page: Page) {
-  const box = page.getByLabel('发给 Agent 的消息')
+  const box = page.getByLabel('发给智能体的消息')
   // shortcuts: `?` and the sidebar entry open the list
   await page.evaluate(() => (document.activeElement as HTMLElement).blur())
   await page.keyboard.press('Shift+Slash')
@@ -416,7 +416,7 @@ async function shortcutsSheet(page: Page) {
 async function clearThenLeaveMidUpload(page: Page, settle: () => void) {
   await page.goto(`${base}/zh/console/sessions/fresh-session`)
   await hydrated(page)
-  const box = page.getByLabel('发给 Agent 的消息')
+  const box = page.getByLabel('发给智能体的消息')
   await box.waitFor({ timeout: 15_000 })
   const clear = page.getByTestId('composer-clear')
   expect(await clear.count()).toBe(0)

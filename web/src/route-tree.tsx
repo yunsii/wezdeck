@@ -85,11 +85,11 @@ const landingRoute = createRoute({
       locale: params.locale ?? 'en',
       title:
         params.locale === 'zh'
-          ? 'WezDeck：本地优先的 AI 编程 Agent 网页会话工作台'
+          ? 'WezDeck：本地优先的 AI 编程智能体网页会话工作台'
           : 'WezDeck: Web conversations with local coding agents',
       description:
         params.locale === 'zh'
-          ? '像 IM 一样在网页里查看、回复并续聊多个 AI 编程 Agent 会话；Agent 在本机持续运行，终端按需接入。'
+          ? '像 IM 一样在网页里查看、回复并续聊多个 AI 编程智能体会话；智能体在本机持续运行，终端按需接入。'
           : 'A local-first web workspace to read, reply to, and continue conversations with coding agents running on your computer.',
       path: '/',
     }),

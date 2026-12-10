@@ -20,7 +20,7 @@ export async function checkKimiSwitchFixture(
 export async function checkKimiSwitch(page: Page, base: string) {
   await page.goto(`${base}/zh/console/sessions/restart-s1`)
   await page.getByTestId('session-actions-button').click()
-  await page.getByRole('button', { name: '切换 Agent' }).click()
+  await page.getByRole('button', { name: '切换智能体' }).click()
   // the header leads with the repo; the agent and its backend name it
   expect(
     await page

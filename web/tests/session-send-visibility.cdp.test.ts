@@ -89,7 +89,7 @@ it('keeps the message visible after the send replies and before detail catches u
     )
     await page.goto(`${base}/zh/console/sessions/${id}`)
     await detail
-    const composer = page.getByLabel('发给 Agent 的消息')
+    const composer = page.getByLabel('发给智能体的消息')
     try {
       await composer.fill(text)
     } catch (error) {

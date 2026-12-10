@@ -202,7 +202,7 @@ msgstr "{runningCount} 运行中"
 
 #: src/features/session-subagents.tsx:138
 msgid "{runningCount} subagents running"
-msgstr "{runningCount} 个子 agent 运行中"
+msgstr "{runningCount} 个子智能体运行中"
 
 #: src/features/collab-metrics.tsx:59
 msgid "{runs} runs"
@@ -219,7 +219,7 @@ msgstr "已暂存 {staged}，已修改 {unstaged}，未跟踪 {untracked}"
 
 #: src/features/session-subagents.tsx:139
 msgid "{staleCount} subagents silent for a while"
-msgstr "{staleCount} 个子 agent 很久没动静"
+msgstr "{staleCount} 个子智能体很久没动静"
 
 #: src/features/repo-links.tsx:267
 msgid "{targetLabel} · Links"
@@ -256,7 +256,7 @@ msgstr "{typeDigit}. 自己写答案…"
 
 #: src/features/ticket-reply.tsx:253
 msgid "{unanswered} question(s) still unanswered; the agent sees only what you picked."
-msgstr "还有 {unanswered} 个问题没选，agent 只会看到你选了的。"
+msgstr "还有 {unanswered} 个问题没选，智能体只会看到你选了的。"
 
 #: src/features/chat-controls.tsx:31
 msgid "{unread} new"
@@ -373,7 +373,7 @@ msgstr "后台运行仍在进行，结束后再操作。"
 
 #: src/features/landing-page.tsx:54
 msgid "A local-first web workspace for your coding-agent conversations. Read, reply, and continue from desktop or phone while agents keep running locally."
-msgstr "本地优先的 AI 编程 Agent 网页会话工作台。像 IM 一样查看、回复并在电脑或手机上续聊，Agent 在本机持续运行。"
+msgstr "本地优先的 AI 编程智能体网页会话工作台。像 IM 一样查看、回复并在电脑或手机上续聊，智能体在本机持续运行。"
 
 #: src/features/landing-page.tsx:54
 #~ msgid "A local-first workbench for AI coding agents. Every session keeps its WezTerm tab, tmux pane and git worktree — and follows you to your phone."
@@ -389,11 +389,11 @@ msgstr "跨仓拆单提案已生成，等待你的审批。"
 
 #: src/features/session-header.tsx:219
 msgid "A new conversation is starting in this agent"
-msgstr "正在当前 agent 中开始新对话"
+msgstr "正在当前智能体中开始新对话"
 
 #: src/features/session-tags-editor.tsx:361
 msgid "A newer agent is installed ({versions}); the session restarts on it once idle"
-msgstr "已安装更新版本的 Agent（{versions}），会话空闲后会自动重启到新版本"
+msgstr "已安装更新版本的智能体（{versions}），会话空闲后会自动重启到新版本"
 
 #: src/features/landing-page.tsx:129
 msgid "A paired phone or tablet reaches the host over WebRTC, the relay as fallback. Writing takes a device you approved on the host."
@@ -437,7 +437,7 @@ msgstr "账号额度"
 
 #: src/features/prompt-action-state.tsx:123
 msgid "Action sent; waiting for the agent to continue…"
-msgstr "操作已发送，等待 Agent 继续……"
+msgstr "操作已发送，等待智能体继续……"
 
 #: src/features/me-autotitle.tsx:170
 msgid "Active"
@@ -523,13 +523,13 @@ msgstr "所选仓库的智能体"
 
 #: src/features/session-info.tsx:65
 msgid "Agent name"
-msgstr "Agent 名"
+msgstr "智能体名"
 
 #: src/features/landing-page.tsx:248
 #: src/features/session-list.tsx:333
 #: src/features/session-list.tsx:379
 msgid "Agent sessions"
-msgstr "Agent 会话"
+msgstr "智能体会话"
 
 #: src/features/session-commands.tsx:399
 #: src/features/session-skills.tsx:80
@@ -547,7 +547,7 @@ msgstr "智能体轮次"
 #: src/features/session-commands.tsx:283
 #: src/features/session-global-search-preview.tsx:101
 msgid "Agent unavailable"
-msgstr "Agent 不可用"
+msgstr "智能体不可用"
 
 #: src/features/console-me.tsx:66
 #: src/features/me-agents.tsx:263
@@ -606,7 +606,7 @@ msgstr "全部分类"
 
 #: src/features/session-ask.tsx:87
 msgid "All questions answered. The agent waits until you submit."
-msgstr "都答完了，提交后 agent 才会继续。"
+msgstr "都答完了，提交后智能体才会继续。"
 
 #: src/features/collab-metrics.tsx:100
 msgid "All repos"
@@ -666,7 +666,7 @@ msgstr "琥珀"
 
 #: src/features/session-ask.tsx:215
 msgid "Answer sent; waiting for the agent to continue…"
-msgstr "答案已发送，等待 Agent 继续……"
+msgstr "答案已发送，等待智能体继续……"
 
 #: src/features/session-ask.tsx:211
 msgid "Answers are sent together when you submit."
@@ -791,7 +791,7 @@ msgstr "已获批。这台设备可以查看电脑上的会话和工单、发消
 
 #: src/features/session-delete.tsx:259
 msgid "Archive “{title}”? This closes its Agent pane. An eligible, delivered session worktree is removed automatically. If it has local changes, you may be asked whether to keep it. The conversation remains searchable for up to 30 days."
-msgstr "归档“{title}”？这会关闭 Agent 窗格。符合条件且已交付的会话工作树会自动移除；如果仍有本地改动，可能需要你决定是否保留。会话记录最长可搜索恢复 30 天。"
+msgstr "归档“{title}”？这会关闭智能体窗格。符合条件且已交付的会话工作树会自动移除；如果仍有本地改动，可能需要你决定是否保留。会话记录最长可搜索恢复 30 天。"
 
 #: src/features/session-delete.tsx:260
 msgid "Archive “{title}”? This removes it from the session list. The conversation remains searchable for up to 30 days while its transcript exists."
@@ -1043,8 +1043,12 @@ msgid "Binary or special file: not shown."
 msgstr "二进制或特殊文件，不显示。"
 
 #: src/features/session-handoff.tsx:85
-msgid "Blank switch"
-msgstr "空白切换"
+#~ msgid "Blank switch"
+#~ msgstr "空白切换"
+
+#: src/features/session-handoff.tsx:329
+msgid "Blank switch to {name}"
+msgstr "空白切换到 {name}"
 
 #: src/features/console-me.tsx:178
 msgid "Block"
@@ -1152,7 +1156,6 @@ msgstr "取消"
 #: src/features/sent-history-row.tsx:189
 #: src/features/session-delete.tsx:275
 #: src/features/session-follow-up.tsx:92
-#: src/features/session-handoff.tsx:303
 #: src/features/session-purpose.tsx:122
 #: src/features/session-restart.tsx:68
 #: src/features/session-tag-filter.tsx:440
@@ -1191,9 +1194,9 @@ msgstr "能力"
 msgid "Capabilities ({capabilityCount})"
 msgstr "能力（{capabilityCount}）"
 
-#: src/features/session-handoff.tsx:84
+#: src/features/session-handoff.tsx:86
 msgid "Carry a brief"
-msgstr "携带简报"
+msgstr "带上简报"
 
 #: src/features/console-diagnostics.tsx:171
 #: src/features/console-diagnostics.tsx:313
@@ -1367,7 +1370,7 @@ msgstr "关闭面板；或让按钮、链接失去焦点"
 
 #: src/features/terminal-windows.tsx:187
 msgid "Close the Agent session or running command first"
-msgstr "请先关闭 Agent 会话或运行中的命令"
+msgstr "请先关闭智能体会话或运行中的命令"
 
 #: src/features/console-keys.tsx:123
 msgid "Close the viewer"
@@ -1778,7 +1781,7 @@ msgstr "复制引用"
 
 #: src/features/session-info-actions.tsx:122
 msgid "Copy session reference for an agent"
-msgstr "复制会话引用（给 agent 用）"
+msgstr "复制会话引用（给智能体用）"
 
 #: src/features/console-keys.tsx:116
 msgid "Copy the open agent's reference"
@@ -2117,7 +2120,7 @@ msgstr "已发送交付确认指令"
 
 #: src/features/ticket-delivery-card.tsx:239
 msgid "Delivery confirmed; waiting for the agent to finish…"
-msgstr "已确认交付，等待 Agent 收口…"
+msgstr "已确认交付，等待智能体收口…"
 
 #: src/features/ticket-delivery-card.tsx:227
 msgid "Delivery policy: business repos push branch and open a draft MR (never auto-merge); personal repos land onto mainline after verification."
@@ -2226,7 +2229,7 @@ msgstr "在此设备上关闭"
 
 #: src/features/me-agent-detail.tsx:340
 msgid "Disable this agent"
-msgstr "停用此 Agent"
+msgstr "停用此智能体"
 
 #: src/features/me-agent-detail.tsx:396
 #: src/features/me-agents.tsx:45
@@ -2445,7 +2448,7 @@ msgstr "Esc"
 
 #: src/features/ticket-proposals.tsx:421
 msgid "Estimated from this machine's past runs, not by the planner."
-msgstr "以上按本机历史运行估算，不是规划 agent 说的。"
+msgstr "以上按本机历史运行估算，不是规划智能体说的。"
 
 #: src/features/host-schedule.tsx:122
 msgid "Evening"
@@ -2465,7 +2468,7 @@ msgstr "中转每收到 20 条消息算 1 次请求；它发出的消息和协�
 
 #: src/features/landing-page.tsx:91
 msgid "Every agent session in one list, with work waiting on you at the top. Read and reply from your computer or phone."
-msgstr "所有 Agent 会话都在一个列表里，等你处理的排在最前。电脑或手机上都能查看和回复。"
+msgstr "所有智能体会话都在一个列表里，等你处理的排在最前。电脑或手机上都能查看和回复。"
 
 #: src/features/me-habits.tsx:110
 msgid "Excluded debug events"
@@ -2636,7 +2639,7 @@ msgstr "已发送修复指令"
 
 #: src/features/ticket-delivery-card.tsx:240
 msgid "Fix request sent; waiting for the agent…"
-msgstr "修复请求已发送，等待 Agent 处理…"
+msgstr "修复请求已发送，等待智能体处理…"
 
 #: src/features/console-keys.tsx:69
 msgid "Focus session search or return to list"
@@ -2772,28 +2775,31 @@ msgstr "引导（可选），比如：侧重上传修复"
 msgid "Haiku tier"
 msgstr "Haiku 档"
 
-#: src/features/session-handoff.tsx:84
-#: src/features/session-handoff.tsx:264
+#: src/features/session-handoff.tsx:86
 msgid "Hand off"
 msgstr "接力"
 
 #: src/features/session-handoff.tsx:329
-msgid "Hand off / switch"
-msgstr "交接 / 切换"
+#~ msgid "Hand off / switch"
+#~ msgstr "交接 / 切换"
+
+#: src/features/session-handoff.tsx:328
+msgid "Hand off to {name}"
+msgstr "接力给 {name}"
 
 #: src/features/session-handoff.tsx:314
-msgid "Hand off to {to}"
-msgstr "接力给 {to}"
+#~ msgid "Hand off to {to}"
+#~ msgstr "接力给 {to}"
 
-#: src/features/session-handoff.tsx:324
+#: src/features/session-handoff.tsx:266
 msgid "Hand off to another agent"
-msgstr "接力给另一个 agent"
+msgstr "接力给另一个智能体"
 
 #: src/features/landing-page.tsx:108
 msgid "Hand work to another repository as a ticket. A headless agent researches and implements, and asks when it needs you."
-msgstr "把活儿以工单的形式交给另一个仓库。后台 Agent 负责调研和实现，需要你拍板时再来问你。"
+msgstr "把活儿以工单的形式交给另一个仓库。后台智能体负责调研和实现，需要你拍板时再来问你。"
 
-#: src/features/session-handoff.tsx:203
+#: src/features/session-handoff.tsx:204
 msgid "Handed off to {toAgent}"
 msgstr "已接力给 {toAgent}"
 
@@ -2810,11 +2816,11 @@ msgstr "处理方"
 msgid "Handler changed"
 msgstr "处理方变更"
 
-#: src/features/session-handoff.tsx:194
+#: src/features/session-handoff.tsx:195
 msgid "Handoff brief"
 msgstr "接力 brief"
 
-#: src/features/session-handoff.tsx:215
+#: src/features/session-handoff.tsx:216
 msgid "Handoff failed"
 msgstr "接力失败"
 
@@ -3105,7 +3111,7 @@ msgstr "中断"
 
 #: src/features/session-send.ts:400
 msgid "Interrupt sent, but the agent has not confirmed it."
-msgstr "已发送中断请求，Agent 尚未确认。"
+msgstr "已发送中断请求，智能体尚未确认。"
 
 #: src/features/console-keys.tsx:42
 msgid "Interrupt the running session after closing open controls"
@@ -3559,7 +3565,7 @@ msgstr "给工单管理者发消息（Ctrl+Enter 发送）…"
 
 #: src/features/session-composer.tsx:254
 msgid "Message to the agent"
-msgstr "发给 Agent 的消息"
+msgstr "发给智能体的消息"
 
 #: src/features/session-info.tsx:82
 msgid "Messages"
@@ -3736,7 +3742,7 @@ msgstr "新会话"
 
 #: src/features/console-keys.tsx:77
 msgid "New session (a worktree and an agent)"
-msgstr "新会话（新建工作树并启动 agent）"
+msgstr "新会话（新建工作树并启动智能体）"
 
 #: src/features/session-new.tsx:198
 msgid "New session (c)"
@@ -3868,11 +3874,11 @@ msgstr "还没有动态"
 
 #: src/features/terminal-windows.tsx:140
 msgid "No Agent session in this window"
-msgstr "此窗口没有 Agent 会话"
+msgstr "此窗口没有智能体会话"
 
 #: src/features/session-list.tsx:325
 msgid "No agent sessions are running."
-msgstr "现在没有正在运行的 Agent 会话。"
+msgstr "现在没有正在运行的智能体会话。"
 
 #: src/components/deck/session-tags.tsx:314
 msgctxt "git"
@@ -3886,6 +3892,10 @@ msgstr "无颜色"
 #: src/features/me-habits.tsx:168
 #~ msgid "No commits in this period."
 #~ msgstr "此期间没有提交。"
+
+#: src/features/session-handoff.tsx:87
+msgid "No context"
+msgstr "不带上下文"
 
 #: src/features/ticket-run-chat.tsx:283
 msgid "No conversation messages recorded for this run."
@@ -4089,7 +4099,7 @@ msgstr "尚未确认"
 
 #: src/features/chat-pending.tsx:153
 msgid "Not confirmed in the conversation; it may still be in the agent input"
-msgstr "会话记录尚未确认，消息可能仍在 Agent 输入框中"
+msgstr "会话记录尚未确认，消息可能仍在智能体输入框中"
 
 #: src/features/console-usage.tsx:147
 msgid "Not connected yet: the Worker needs a read-only Cloudflare analytics token (secrets CF_ACCOUNT_ID and CF_ANALYTICS_TOKEN, permission \"Account Analytics: Read\")."
@@ -4404,7 +4414,7 @@ msgstr "正在打开…"
 msgid "OPPO remote control"
 msgstr "OPPO 远控"
 
-#: src/features/session-handoff.tsx:282
+#: src/features/session-handoff.tsx:308
 msgid "Optional note"
 msgstr "补充说明"
 
@@ -5045,7 +5055,7 @@ msgstr "重命名"
 
 #: src/features/session-info-actions.tsx:138
 msgid "Rename via /rename in the agent pane"
-msgstr "通过 Agent 窗格的 /rename 改标题"
+msgstr "通过智能体窗格的 /rename 改标题"
 
 #: src/features/terminal-windows.tsx:170
 msgid "Rename window"
@@ -5063,17 +5073,25 @@ msgstr "更换 API 密钥"
 msgid "Replace image"
 msgstr "换一张图"
 
+#: src/features/session-handoff.tsx:303
+msgid "Replace this pane with {name}. The source transcript stays on disk; a short brief is pasted as the first message. Later F5 keeps {name}. Does not recycle the worktree."
+msgstr "把这个窗格换成 {name}，先发一份当前进展的简报作为第一条消息。原来的对话记录保留，工作树不变；之后按 F5 仍是 {name}。"
+
 #: src/features/session-handoff.tsx:342
-msgid "Replace this pane with {target}; choose a handoff brief or a blank switch"
-msgstr "将此窗格替换为 {target}；选择交接简报或空白切换"
+#~ msgid "Replace this pane with {target}; choose a handoff brief or a blank switch"
+#~ msgstr "将此窗格替换为 {target}；选择交接简报或空白切换"
 
 #: src/features/session-handoff.tsx:277
-msgid "Replace this pane with {to}. The source transcript stays on disk; a short brief is pasted as the first message. Later F5 keeps {to}. Does not recycle the worktree."
-msgstr "用 {to} 替换本格。源会话 transcript 仍在磁盘上；首条消息会粘贴一段接续 brief。之后 F5 仍起 {to}。不会 recycle worktree。"
+#~ msgid "Replace this pane with {to}. The source transcript stays on disk; a short brief is pasted as the first message. Later F5 keeps {to}. Does not recycle the worktree."
+#~ msgstr "用 {to} 替换本格。源会话 transcript 仍在磁盘上；首条消息会粘贴一段接续 brief。之后 F5 仍起 {to}。不会 recycle worktree。"
+
+#: src/features/session-handoff.tsx:304
+msgid "Replace this pane with a blank {name}. No continuation brief or first message is sent, and the old transcript is not read. The worktree stays unchanged; later F5 keeps {name}."
+msgstr "把这个窗格换成一个空白的 {name}，不发简报也不发第一条消息。原来的对话记录保留，工作树不变；之后按 F5 仍是 {name}。"
 
 #: src/features/session-handoff.tsx:278
-msgid "Replace this pane with a blank {to}. No continuation brief or first message is sent, and the old transcript is not read. The worktree stays unchanged; later F5 keeps {to}."
-msgstr "将此窗格替换为没有上下文的 {to}。不会发送续接简报或首条消息，也不会读取旧记录。工作树保持不变；之后按 F5 仍会使用 {to}。"
+#~ msgid "Replace this pane with a blank {to}. No continuation brief or first message is sent, and the old transcript is not read. The worktree stays unchanged; later F5 keeps {to}."
+#~ msgstr "将此窗格替换为没有上下文的 {to}。不会发送续接简报或首条消息，也不会读取旧记录。工作树保持不变；之后按 F5 仍会使用 {to}。"
 
 #: src/features/console-activity.tsx:113
 msgid "replied"
@@ -5085,7 +5103,7 @@ msgstr "已回复"
 
 #: src/features/ticket-reply.tsx:183
 msgid "Replied, the agent continues"
-msgstr "已回复，Agent 继续处理"
+msgstr "已回复，智能体继续处理"
 
 #: src/features/console-activity.tsx:113
 msgid "replied: {body}"
@@ -5754,7 +5772,7 @@ msgstr "仍要重发"
 
 #: src/features/chat-tools.tsx:66
 msgid "Send Ctrl+B: the running command keeps going in the background and the agent carries on"
-msgstr "发送 Ctrl+B：正在跑的命令转到后台继续执行，Agent 接着往下做"
+msgstr "发送 Ctrl+B：正在跑的命令转到后台继续执行，智能体接着往下做"
 
 #: src/features/chat-pending.tsx:152
 msgid "Send failed"
@@ -5807,7 +5825,7 @@ msgstr "正在中断…"
 msgid "Sending the first message…"
 msgstr "正在发送第一条消息…"
 
-#: src/features/session-handoff.tsx:229
+#: src/features/session-handoff.tsx:230
 msgid "Sending the handoff brief…"
 msgstr "正在发送接续 brief…"
 
@@ -6049,7 +6067,7 @@ msgstr "能力 · {count}"
 
 #: src/features/session-skills.tsx:242
 msgid "Skills this agent was given"
-msgstr "这个 agent 加载的能力"
+msgstr "这个智能体加载的能力"
 
 #: src/features/console-shell.tsx:362
 msgid "Skip to content"
@@ -6167,11 +6185,11 @@ msgstr "开始"
 
 #: src/features/console-keys.tsx:73
 msgid "Start /new in the current agent (also in the composer)"
-msgstr "当前 agent 执行 /new（输入框里也可用）"
+msgstr "当前智能体执行 /new（输入框里也可用）"
 
 #: src/features/session-restart.tsx:98
 msgid "Start /new in the current agent (Alt+N)"
-msgstr "当前 agent 执行 /new（Alt+N）"
+msgstr "当前智能体执行 /new（Alt+N）"
 
 #: src/features/session-restart.tsx:98
 #~ msgid "Start /new in the current agent (Ctrl+N)"
@@ -6196,11 +6214,15 @@ msgstr "开一个新会话"
 
 #: src/features/session-restart.tsx:58
 msgid "Start a new conversation in the current agent without restarting its process. The current conversation stays available in Switch conversation."
-msgstr "在当前 Agent 中开始新对话，不重启进程。当前对话仍可在「切换会话」中找回。"
+msgstr "在当前智能体中开始新对话，不重启进程。当前对话仍可在「切换会话」中找回。"
 
 #: src/features/session-new-job.tsx:174
 #~ msgid "Start agent"
 #~ msgstr "启动 Agent"
+
+#: src/features/session-handoff.tsx:87
+msgid "Start blank"
+msgstr "空白开始"
 
 #: src/features/session-restart.tsx:102
 #~ msgid "Start fresh"
@@ -6211,8 +6233,8 @@ msgid "Start manager session"
 msgstr "开启管理会话"
 
 #: src/features/session-handoff.tsx:85
-msgid "Start without context"
-msgstr "不带上下文启动"
+#~ msgid "Start without context"
+#~ msgstr "不带上下文启动"
 
 #: src/features/ticket-quick-manual.tsx:145
 #: src/features/ticket-quick-manual.tsx:291
@@ -6233,12 +6255,12 @@ msgstr "开始处理"
 
 #: src/features/session-new-panels.tsx:205
 msgid "Started. Opening the session when the agent picks it up…"
-msgstr "已启动，agent 接手后会自动打开会话…"
+msgstr "已启动，智能体接手后会自动打开会话…"
 
 #: src/features/session-new-panels.tsx:196
 #: src/features/session-new-panels.tsx:199
 msgid "Starting the agent…"
-msgstr "正在启动 agent…"
+msgstr "正在启动智能体…"
 
 #: src/features/session-subagents.tsx:89
 #: src/features/ticket-manager-panel.tsx:77
@@ -6319,14 +6341,14 @@ msgstr "交换空间使用率"
 
 #: src/features/session-actions.tsx:104
 msgid "Switch agent"
-msgstr "切换 Agent"
+msgstr "切换智能体"
 
 #: src/features/session-actions.tsx:82
 #: src/features/session-commands.tsx:192
 msgid "Switch conversation"
 msgstr "切换会话"
 
-#: src/features/session-handoff.tsx:80
+#: src/features/session-handoff.tsx:82
 msgid "Switch mode"
 msgstr "切换模式"
 
@@ -6336,15 +6358,20 @@ msgstr "切换模式"
 msgid "switch the model"
 msgstr "切换模型"
 
+#: src/features/session-handoff.tsx:270
+#: src/features/session-handoff.tsx:273
+msgid "Switch to"
+msgstr "换成"
+
 #: src/features/ticket-quick-manual.tsx:91
 msgid "Switch to {suggested}"
 msgstr "切换为 {suggested}"
 
 #: src/features/session-handoff.tsx:314
-msgid "Switch to {to}"
-msgstr "切换到 {to}"
+#~ msgid "Switch to {to}"
+#~ msgstr "切换到 {to}"
 
-#: src/features/session-handoff.tsx:202
+#: src/features/session-handoff.tsx:203
 msgid "Switched to {toAgent}"
 msgstr "已切换到 {toAgent}"
 
@@ -6360,9 +6387,9 @@ msgstr "已切换为完全访问"
 #~ msgid "Switched WezTerm to this session"
 #~ msgstr "已把 WezTerm 切到这个会话"
 
-#: src/features/session-handoff.tsx:230
+#: src/features/session-handoff.tsx:231
 msgid "Switching agent…"
-msgstr "正在切换 agent…"
+msgstr "正在切换智能体…"
 
 #: src/features/session-statusbar.tsx:295
 msgid "Switching interrupts the current turn and restarts the agent."
@@ -6556,15 +6583,15 @@ msgstr "用文字"
 
 #: src/features/session-plan-keys.tsx:55
 msgid "The agent asks:"
-msgstr "Agent 在问："
+msgstr "智能体在问："
 
 #: src/features/console-sessions.tsx:161
 msgid "The agent is asking for a confirmation: answer it with the keys above."
-msgstr "Agent 正在等你确认，先用上面的按键回答。"
+msgstr "智能体正在等你确认，先用上面的按键回答。"
 
 #: src/features/session-ask.tsx:82
 msgid "The agent is asking you"
-msgstr "Agent 在问你"
+msgstr "智能体在问你"
 
 #. placeholder {0}: step + 1
 #: src/features/session-elicitation.tsx:122
@@ -6573,15 +6600,15 @@ msgstr "Agent 在问你"
 
 #: src/features/session-ask.tsx:81
 msgid "The agent is asking you (question {number} of {total})"
-msgstr "Agent 在问你（第 {number}/{total} 题）"
+msgstr "智能体在问你（第 {number}/{total} 题）"
 
 #: src/features/ticket-reply.tsx:202
 msgid "The agent is waiting for your answer"
-msgstr "Agent 在等你回答"
+msgstr "智能体在等你回答"
 
 #: src/features/session-tags-editor.tsx:360
 msgid "The agent started without output-rate telemetry; the session restarts with it once idle"
-msgstr "Agent 启动时没接上输出速率采集，会话空闲后会自动重启补上"
+msgstr "智能体启动时没接上输出速率采集，会话空闲后会自动重启补上"
 
 #: src/features/ticket-quick-manual.tsx:271
 msgid "The behaviour, error or data you actually observed"
@@ -6674,7 +6701,7 @@ msgstr "思考"
 
 #: src/features/session-skills.tsx:310
 msgid "This agent lists no skills yet"
-msgstr "这个 agent 还没有列出能力"
+msgstr "这个智能体还没有列出能力"
 
 #: src/features/agent-quota-view.tsx:93
 msgid "This agent reports no quota. A call that fails on a limit shows here."
@@ -7574,9 +7601,9 @@ msgstr "需要跟进什么？"
 msgid "What should it work on?"
 msgstr "要它做什么？"
 
-#: src/features/session-handoff.tsx:288
+#: src/features/session-handoff.tsx:314
 msgid "What should the next agent do first?"
-msgstr "希望下一个 agent 先做什么？"
+msgstr "希望下一个智能体先做什么？"
 
 #: src/features/ticket-quick-manual.tsx:261
 msgid "What the target repository should do"
@@ -7592,7 +7619,7 @@ msgstr "终端画面"
 
 #: src/features/session-skills.tsx:292
 msgid "What this session's agent was given, read from its own record. Tap one to put it in the message; type @ in the message to find a skill."
-msgstr "这个会话的 agent 实际加载的能力。点选后可放入消息；输入 @ 可查找能力。"
+msgstr "这个会话的智能体实际加载的能力。点选后可放入消息；输入 @ 可查找能力。"
 
 #: src/features/session-purpose.tsx:97
 #: src/features/session-worktree-detail.tsx:118

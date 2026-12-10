@@ -178,6 +178,7 @@ left, control right.
 - Read-only facts stay `Field` rows; a control never sits in a separate
   button row under the list it belongs to. One Client becomes one
   `SettingRow` with a `Switch`.
+- **智能体, not Agent.** Chinese UI copy calls the coding agents 智能体 — one word for the same thing across the app (2026-12-10: 51 strings said Agent / agent beside 27 saying 智能体). Product names (Claude, Codex, Grok) stay as they are.
 - **One text-field size.** Every field you type in — a form (接力's 补充说明,
   a repository avatar's text, a tag name, a workstation's purpose, a snooze
   time) or a search in a sheet — is `Input` / `Textarea`'s `field` look:

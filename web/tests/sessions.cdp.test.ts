@@ -192,7 +192,7 @@ describe.runIf(attention && devicesFile)('Phone writes into a session', () => {
     await page.goto(`${base}/zh/console/sessions`)
     await page.locator('[data-session=demo-session]').click()
     await page.waitForURL('**/console/sessions/demo-session')
-    const box = page.getByLabel('发给 Agent 的消息')
+    const box = page.getByLabel('发给智能体的消息')
     // an unsent draft survives leaving the page
     await box.fill('还没发的草稿')
     setStatus('running')
@@ -202,7 +202,7 @@ describe.runIf(attention && devicesFile)('Phone writes into a session', () => {
     setStatus('done')
     await page.reload()
     await expect
-      .poll(() => page.getByLabel('发给 Agent 的消息').inputValue(), {
+      .poll(() => page.getByLabel('发给智能体的消息').inputValue(), {
         timeout: 15_000,
       })
       .toBe('还没发的草稿')
@@ -351,7 +351,7 @@ async function followsNewSession(
       .textContent({ timeout: 1_000 })
       .catch(() => '')
   const before = await queued()
-  await page.getByLabel('发给 Agent 的消息').fill('/new')
+  await page.getByLabel('发给智能体的消息').fill('/new')
   // optimistic new chat (docs/web-motion.md): from the frame after the click
   // until the host names the next chat, no read-only notice and no lost
   // composer. The demo pane has no transcript (the stack's relay reads the
@@ -457,7 +457,7 @@ async function commandsAndResume(
       throw new Error('/context never reached the pane')
     await page.waitForTimeout(200)
   }
-  await page.getByLabel('发给 Agent 的消息').fill('/resume')
+  await page.getByLabel('发给智能体的消息').fill('/resume')
   await page.getByRole('button', { name: '发送', exact: true }).click()
   await page.getByTestId('resume-sheet').waitFor({ timeout: 10_000 })
   expect(tmux('capture-pane', '-p', '-t', 'demo')).not.toMatch(/^\/resume$/m)
@@ -511,7 +511,7 @@ async function followsCodexPaneAvailability(
   tmux: (...args: Array<string>) => string,
   socket: string,
 ) {
-  const box = page.getByLabel('发给 Agent 的消息')
+  const box = page.getByLabel('发给智能体的消息')
   const bin = mkdtempSync(join(tmpdir(), 'wd-codex-'))
   const codex = join(bin, 'codex')
   symlinkSync('/bin/cat', codex)

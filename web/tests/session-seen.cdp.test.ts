@@ -149,7 +149,7 @@ describe.runIf(attention && devicesFile)('Read on the web', () => {
     })
 
     await page.goto(`${base}/zh/console/sessions/done-session`)
-    await page.getByLabel('发给 Agent 的消息').waitFor({ timeout: 15_000 })
+    await page.getByLabel('发给智能体的消息').waitFor({ timeout: 15_000 })
     await expect
       .poll(() => Boolean(inbox('done-session').read_at), { timeout: 10_000 })
       .toBe(true)

@@ -133,7 +133,7 @@ describe.runIf(attention && devicesFile)(
 
       // 3. Send a message & verify it reaches the host tmux pane
       const marker = `SMOKE_OK_${Date.now()}`
-      const box = page.getByLabel('发给 Agent 的消息')
+      const box = page.getByLabel('发给智能体的消息')
       await box.fill(marker)
       await page.getByRole('button', { name: '发送', exact: true }).click()
       await expect.poll(() => box.inputValue(), { timeout: 2_000 }).toBe('')

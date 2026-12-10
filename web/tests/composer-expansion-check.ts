@@ -5,7 +5,7 @@ import { hydrated } from './hydrated'
 export async function expandedComposer(page: Page, url: string) {
   await page.goto(url)
   await hydrated(page)
-  const box = page.getByLabel('发给 Agent 的消息')
+  const box = page.getByLabel('发给智能体的消息')
   const expand = page.getByRole('button', { name: '展开编辑器' })
   const send = page.getByRole('button', { name: '发送', exact: true })
   await box.fill('短消息')
@@ -97,7 +97,7 @@ export async function expandedComposer(page: Page, url: string) {
 export async function assertTouchPhoneEnter(page: Page, url: string) {
   await page.goto(url)
   await hydrated(page)
-  const box = page.getByLabel('发给 Agent 的消息')
+  const box = page.getByLabel('发给智能体的消息')
   await box.waitFor({ timeout: 15_000 })
   await box.click()
   await box.pressSequentially('甲')

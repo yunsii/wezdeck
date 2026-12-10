@@ -1046,8 +1046,12 @@ msgid "Binary or special file: not shown."
 msgstr "Binary or special file: not shown."
 
 #: src/features/session-handoff.tsx:85
-msgid "Blank switch"
-msgstr "Blank switch"
+#~ msgid "Blank switch"
+#~ msgstr "Blank switch"
+
+#: src/features/session-handoff.tsx:329
+msgid "Blank switch to {name}"
+msgstr "Blank switch to {name}"
 
 #: src/features/console-me.tsx:178
 msgid "Block"
@@ -1155,7 +1159,6 @@ msgstr "cancel"
 #: src/features/sent-history-row.tsx:189
 #: src/features/session-delete.tsx:275
 #: src/features/session-follow-up.tsx:92
-#: src/features/session-handoff.tsx:303
 #: src/features/session-purpose.tsx:122
 #: src/features/session-restart.tsx:68
 #: src/features/session-tag-filter.tsx:440
@@ -1194,7 +1197,7 @@ msgstr "Capabilities"
 msgid "Capabilities ({capabilityCount})"
 msgstr "Capabilities ({capabilityCount})"
 
-#: src/features/session-handoff.tsx:84
+#: src/features/session-handoff.tsx:86
 msgid "Carry a brief"
 msgstr "Carry a brief"
 
@@ -2775,20 +2778,23 @@ msgstr "Guidance (optional), e.g. focus on the upload fix"
 msgid "Haiku tier"
 msgstr "Haiku tier"
 
-#: src/features/session-handoff.tsx:84
-#: src/features/session-handoff.tsx:264
+#: src/features/session-handoff.tsx:86
 msgid "Hand off"
 msgstr "Hand off"
 
 #: src/features/session-handoff.tsx:329
-msgid "Hand off / switch"
-msgstr "Hand off / switch"
+#~ msgid "Hand off / switch"
+#~ msgstr "Hand off / switch"
+
+#: src/features/session-handoff.tsx:328
+msgid "Hand off to {name}"
+msgstr "Hand off to {name}"
 
 #: src/features/session-handoff.tsx:314
-msgid "Hand off to {to}"
-msgstr "Hand off to {to}"
+#~ msgid "Hand off to {to}"
+#~ msgstr "Hand off to {to}"
 
-#: src/features/session-handoff.tsx:324
+#: src/features/session-handoff.tsx:266
 msgid "Hand off to another agent"
 msgstr "Hand off to another agent"
 
@@ -2796,7 +2802,7 @@ msgstr "Hand off to another agent"
 msgid "Hand work to another repository as a ticket. A headless agent researches and implements, and asks when it needs you."
 msgstr "Hand work to another repository as a ticket. A headless agent researches and implements, and asks when it needs you."
 
-#: src/features/session-handoff.tsx:203
+#: src/features/session-handoff.tsx:204
 msgid "Handed off to {toAgent}"
 msgstr "Handed off to {toAgent}"
 
@@ -2813,11 +2819,11 @@ msgstr "Handler"
 msgid "Handler changed"
 msgstr "Handler changed"
 
-#: src/features/session-handoff.tsx:194
+#: src/features/session-handoff.tsx:195
 msgid "Handoff brief"
 msgstr "Handoff brief"
 
-#: src/features/session-handoff.tsx:215
+#: src/features/session-handoff.tsx:216
 msgid "Handoff failed"
 msgstr "Handoff failed"
 
@@ -3890,6 +3896,10 @@ msgstr "No colour"
 #~ msgid "No commits in this period."
 #~ msgstr "No commits in this period."
 
+#: src/features/session-handoff.tsx:87
+msgid "No context"
+msgstr "No context"
+
 #: src/features/ticket-run-chat.tsx:283
 msgid "No conversation messages recorded for this run."
 msgstr "No conversation messages recorded for this run."
@@ -4407,7 +4417,7 @@ msgstr "Opening…"
 msgid "OPPO remote control"
 msgstr "OPPO remote control"
 
-#: src/features/session-handoff.tsx:282
+#: src/features/session-handoff.tsx:308
 msgid "Optional note"
 msgstr "Optional note"
 
@@ -5066,17 +5076,25 @@ msgstr "Replace API key"
 msgid "Replace image"
 msgstr "Replace image"
 
+#: src/features/session-handoff.tsx:303
+msgid "Replace this pane with {name}. The source transcript stays on disk; a short brief is pasted as the first message. Later F5 keeps {name}. Does not recycle the worktree."
+msgstr "Replace this pane with {name}. The source transcript stays on disk; a short brief is pasted as the first message. Later F5 keeps {name}. Does not recycle the worktree."
+
 #: src/features/session-handoff.tsx:342
-msgid "Replace this pane with {target}; choose a handoff brief or a blank switch"
-msgstr "Replace this pane with {target}; choose a handoff brief or a blank switch"
+#~ msgid "Replace this pane with {target}; choose a handoff brief or a blank switch"
+#~ msgstr "Replace this pane with {target}; choose a handoff brief or a blank switch"
 
 #: src/features/session-handoff.tsx:277
-msgid "Replace this pane with {to}. The source transcript stays on disk; a short brief is pasted as the first message. Later F5 keeps {to}. Does not recycle the worktree."
-msgstr "Replace this pane with {to}. The source transcript stays on disk; a short brief is pasted as the first message. Later F5 keeps {to}. Does not recycle the worktree."
+#~ msgid "Replace this pane with {to}. The source transcript stays on disk; a short brief is pasted as the first message. Later F5 keeps {to}. Does not recycle the worktree."
+#~ msgstr "Replace this pane with {to}. The source transcript stays on disk; a short brief is pasted as the first message. Later F5 keeps {to}. Does not recycle the worktree."
+
+#: src/features/session-handoff.tsx:304
+msgid "Replace this pane with a blank {name}. No continuation brief or first message is sent, and the old transcript is not read. The worktree stays unchanged; later F5 keeps {name}."
+msgstr "Replace this pane with a blank {name}. No continuation brief or first message is sent, and the old transcript is not read. The worktree stays unchanged; later F5 keeps {name}."
 
 #: src/features/session-handoff.tsx:278
-msgid "Replace this pane with a blank {to}. No continuation brief or first message is sent, and the old transcript is not read. The worktree stays unchanged; later F5 keeps {to}."
-msgstr "Replace this pane with a blank {to}. No continuation brief or first message is sent, and the old transcript is not read. The worktree stays unchanged; later F5 keeps {to}."
+#~ msgid "Replace this pane with a blank {to}. No continuation brief or first message is sent, and the old transcript is not read. The worktree stays unchanged; later F5 keeps {to}."
+#~ msgstr "Replace this pane with a blank {to}. No continuation brief or first message is sent, and the old transcript is not read. The worktree stays unchanged; later F5 keeps {to}."
 
 #: src/features/console-activity.tsx:113
 msgid "replied"
@@ -5810,7 +5828,7 @@ msgstr "Sending interrupt…"
 msgid "Sending the first message…"
 msgstr "Sending the first message…"
 
-#: src/features/session-handoff.tsx:229
+#: src/features/session-handoff.tsx:230
 msgid "Sending the handoff brief…"
 msgstr "Sending the handoff brief…"
 
@@ -6205,6 +6223,10 @@ msgstr "Start a new conversation in the current agent without restarting its pro
 #~ msgid "Start agent"
 #~ msgstr "Start agent"
 
+#: src/features/session-handoff.tsx:87
+msgid "Start blank"
+msgstr "Start blank"
+
 #: src/features/session-restart.tsx:102
 #~ msgid "Start fresh"
 #~ msgstr "Start fresh"
@@ -6214,8 +6236,8 @@ msgid "Start manager session"
 msgstr "Start manager session"
 
 #: src/features/session-handoff.tsx:85
-msgid "Start without context"
-msgstr "Start without context"
+#~ msgid "Start without context"
+#~ msgstr "Start without context"
 
 #: src/features/ticket-quick-manual.tsx:145
 #: src/features/ticket-quick-manual.tsx:291
@@ -6329,7 +6351,7 @@ msgstr "Switch agent"
 msgid "Switch conversation"
 msgstr "Switch conversation"
 
-#: src/features/session-handoff.tsx:80
+#: src/features/session-handoff.tsx:82
 msgid "Switch mode"
 msgstr "Switch mode"
 
@@ -6339,15 +6361,20 @@ msgstr "Switch mode"
 msgid "switch the model"
 msgstr "switch the model"
 
+#: src/features/session-handoff.tsx:270
+#: src/features/session-handoff.tsx:273
+msgid "Switch to"
+msgstr "Switch to"
+
 #: src/features/ticket-quick-manual.tsx:91
 msgid "Switch to {suggested}"
 msgstr "Switch to {suggested}"
 
 #: src/features/session-handoff.tsx:314
-msgid "Switch to {to}"
-msgstr "Switch to {to}"
+#~ msgid "Switch to {to}"
+#~ msgstr "Switch to {to}"
 
-#: src/features/session-handoff.tsx:202
+#: src/features/session-handoff.tsx:203
 msgid "Switched to {toAgent}"
 msgstr "Switched to {toAgent}"
 
@@ -6363,7 +6390,7 @@ msgstr "Switched to Full access"
 #~ msgid "Switched WezTerm to this session"
 #~ msgstr "Switched WezTerm to this session"
 
-#: src/features/session-handoff.tsx:230
+#: src/features/session-handoff.tsx:231
 msgid "Switching agent…"
 msgstr "Switching agent…"
 
@@ -7577,7 +7604,7 @@ msgstr "What needs follow-up?"
 msgid "What should it work on?"
 msgstr "What should it work on?"
 
-#: src/features/session-handoff.tsx:288
+#: src/features/session-handoff.tsx:314
 msgid "What should the next agent do first?"
 msgstr "What should the next agent do first?"
 

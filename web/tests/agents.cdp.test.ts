@@ -65,10 +65,10 @@ describe('Agent settings layout', () => {
       .poll(() =>
         view
           .getByTestId('new-session-header')
-          .getByTestId('agent-avatar')
-          .getAttribute('data-agent'),
+          .getByTestId('repo-avatar')
+          .getAttribute('title'),
       )
-      .toBe('grok')
+      .toMatch(/ · Grok$/)
     const agent = view.getByRole('combobox', { name: '智能体' })
     await agent.click()
     await page.getByRole('option', { name: 'Codex' }).click()
@@ -76,10 +76,10 @@ describe('Agent settings layout', () => {
       .poll(() =>
         view
           .getByTestId('new-session-header')
-          .getByTestId('agent-avatar')
-          .getAttribute('data-agent'),
+          .getByTestId('repo-avatar')
+          .getAttribute('title'),
       )
-      .toBe('codex')
+      .toMatch(/ · Codex$/)
     await context.close()
   }, 45_000)
 
@@ -179,9 +179,9 @@ describe('Agent settings layout', () => {
     expect(
       await view
         .getByTestId('new-session-header')
-        .getByTestId('agent-avatar')
-        .getAttribute('data-agent'),
-    ).toBe('codex')
+        .getByTestId('repo-avatar')
+        .getAttribute('title'),
+    ).toMatch(/ · Codex$/)
     await page.goto(`${base}/zh/console/me/repositories`)
     await page.getByTestId('repositories-page').getByRole('alert').waitFor()
     expect(
@@ -423,7 +423,7 @@ describe('Agent settings layout', () => {
       '当前不可用',
     )
     expect(
-      await detail.getByRole('checkbox', { name: '停用此 Agent' }).isChecked(),
+      await detail.getByRole('checkbox', { name: '停用此智能体' }).isChecked(),
     ).toBe(true)
     await page.locator('[data-agent-profile=grok]').click()
     expect(
@@ -431,7 +431,7 @@ describe('Agent settings layout', () => {
     ).toContain('不能自动处理用户消息队列')
     await page.locator('[data-agent-profile=codex]').click()
     // the checkbox writes on its own, applied at once
-    await detail.getByRole('checkbox', { name: '停用此 Agent' }).click()
+    await detail.getByRole('checkbox', { name: '停用此智能体' }).click()
     await expect
       .poll(
         () =>

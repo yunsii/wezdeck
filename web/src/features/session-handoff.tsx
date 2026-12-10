@@ -1,4 +1,4 @@
-// 接力 / 空白切换: replace this pane's agent with another. Handoff pastes a
+// 接力 / 空白开始: replace this pane's agent with another. Handoff pastes a
 // continuation brief built from the source transcript; a blank switch does not
 // read it or send a first prompt. Relay `session.handoff` →
 // scripts/runtime/session-handoff.sh (sticks the target agent on the window for
@@ -65,6 +65,7 @@ function handoffTargets(
   )
 }
 
+/** 接力 / 空白开始: a two-way switch, not cards — the agents below are cards */
 function ModeSelector({
   mode,
   onChange,
@@ -75,14 +76,15 @@ function ModeSelector({
   const { t } = useLingui()
   return (
     <div
-      className="grid grid-cols-2 gap-1.5"
+      data-testid="session-handoff-mode"
+      className="grid grid-cols-2 gap-1 rounded-control bg-brand-deck p-1"
       role="radiogroup"
       aria-label={t`Switch mode`}
     >
       {(
         [
           ['handoff', t`Hand off`, t`Carry a brief`, ArrowRightLeft],
-          ['switch', t`Blank switch`, t`Start without context`, RotateCcw],
+          ['switch', t`Start blank`, t`No context`, RotateCcw],
         ] as const
       ).map(([value, label, description, Icon]) => (
         <Button
@@ -92,17 +94,17 @@ function ModeSelector({
           role="radio"
           aria-checked={mode === value}
           onClick={() => onChange(value)}
-          className={`grid min-h-12 cursor-pointer content-center justify-start rounded-card border px-2 py-1.5 text-left ${
+          className={`flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-card px-2 text-caption ${
             mode === value
-              ? 'border-brand-running bg-brand-running/10'
-              : 'border-brand-border'
+              ? 'bg-brand-surface font-medium text-brand-text shadow-sm'
+              : 'text-brand-muted'
           }`}
         >
-          <span className="flex items-center gap-2 text-caption font-medium">
-            <Icon size={16} aria-hidden className="shrink-0 text-brand-label" />
-            {label}
+          <Icon size={15} aria-hidden className="shrink-0" />
+          {label}
+          <span className="text-meta font-normal text-brand-muted">
+            {description}
           </span>
-          <span className="text-meta text-brand-muted">{description}</span>
         </Button>
       ))}
     </div>
@@ -162,7 +164,6 @@ export function HandoffActions({
   const [to, setTo] = useState<Agent | null>(null)
   const [mode, setMode] = useState<HandoffMode>('handoff')
   const [note, setNote] = useState('')
-  const [asking, setAsking] = useState(false)
   const [error, setError] = useState('')
   const [jobId, setJobId] = useState('')
   const before = useRef<Set<string>>(new Set())
@@ -196,7 +197,7 @@ export function HandoffActions({
     void client.invalidateQueries({ queryKey: ['remote', 'sessions'] })
     void client.invalidateQueries({ queryKey: ['remote', 'session', followId] })
     onDone()
-    const toAgent = currentJob?.to_agent ?? 'agent'
+    const toAgent = agentLabel(currentJob?.to_agent ?? 'agent')
     toast(
       currentJob?.mode === 'switch'
         ? t`Switched to ${toAgent}`
@@ -238,84 +239,25 @@ export function HandoffActions({
     )
   }
 
-  if (asking && to) {
-    const run = async () => {
-      setError('')
-      trace('session-handoff', { from: current, to })
-      before.current = new Set(
-        (sessions.data?.sessions ?? []).map((row) => row.id),
-      )
-      try {
-        const res = (await hostWrite('session.handoff', {
-          id,
-          to,
-          note: note.trim(),
-          mode,
-        })) as { job: string }
-        setJobId(res.job)
-        setAsking(false)
-      } catch (e) {
-        setError((e as Error).message)
-      }
-    }
-    return (
-      <div
-        role="group"
-        aria-label={t`Hand off`}
-        data-testid="session-handoff-confirm"
-        className="grid gap-1.5 rounded-card bg-brand-deck p-2"
-        onKeyDown={(event) => {
-          if (event.key !== 'Escape') return
-          event.preventDefault()
-          event.stopPropagation()
-          setAsking(false)
-        }}
-      >
-        <ModeSelector mode={mode} onChange={setMode} />
-        <p className="px-1 text-caption text-brand-muted">
-          {mode === 'handoff'
-            ? t`Replace this pane with ${to}. The source transcript stays on disk; a short brief is pasted as the first message. Later F5 keeps ${to}. Does not recycle the worktree.`
-            : t`Replace this pane with a blank ${to}. No continuation brief or first message is sent, and the old transcript is not read. The worktree stays unchanged; later F5 keeps ${to}.`}
-        </p>
-        {mode === 'handoff' ? (
-          <label className="grid gap-1 px-1 text-caption text-brand-muted">
-            {t`Optional note`}
-            <Input
-              data-testid="session-handoff-note"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              maxLength={2000}
-              placeholder={t`What should the next agent do first?`}
-            />
-          </label>
-        ) : null}
-        {error ? (
-          <p className="px-1 text-caption text-brand-danger">{error}</p>
-        ) : null}
-        <div className="grid grid-cols-2 gap-1.5">
-          <Button
-            variant="key"
-            type="button"
-            data-handoff-cancel
-            onClick={() => setAsking(false)}
-            className={action}
-          >
-            {t`Cancel`}
-          </Button>
-          <Button
-            variant="solid"
-            type="button"
-            data-handoff-confirm
-            autoFocus
-            disabled={disabled || !targets.includes(to)}
-            onClick={() => void run()}
-            className={action}
-          >
-            {mode === 'handoff' ? t`Hand off to ${to}` : t`Switch to ${to}`}
-          </Button>
-        </div>
-      </div>
+  const target = to && targets.includes(to) ? to : targets[0]
+  const name = agentLabel(target)
+  const run = async () => {
+    setError('')
+    trace('session-handoff', { from: current, to: target, mode })
+    before.current = new Set(
+      (sessions.data?.sessions ?? []).map((row) => row.id),
     )
+    try {
+      const res = (await hostWrite('session.handoff', {
+        id,
+        to: target,
+        note: mode === 'handoff' ? note.trim() : '',
+        mode,
+      })) as { job: string }
+      setJobId(res.job)
+    } catch (e) {
+      setError((e as Error).message)
+    }
   }
 
   return (
@@ -323,40 +265,69 @@ export function HandoffActions({
       role="group"
       aria-label={t`Hand off to another agent`}
       data-testid="session-handoff"
-      className="grid gap-1.5"
+      className="grid gap-2 px-1"
     >
-      <div className="grid gap-1 px-1">
-        <p className="text-meta text-brand-label">{t`Hand off / switch`}</p>
-        <div data-testid="session-handoff-mode">
-          <ModeSelector mode={mode} onChange={setMode} />
-        </div>
-      </div>
-      <div className="grid grid-cols-2 gap-1.5">
-        {targets.map((target) => (
+      <p className="text-meta text-brand-label">{t`Switch to`}</p>
+      <div
+        role="radiogroup"
+        aria-label={t`Switch to`}
+        className="grid grid-cols-2 gap-1.5"
+      >
+        {targets.map((candidate) => (
           <Button
-            key={target}
+            key={candidate}
             variant="key"
             type="button"
+            role="radio"
+            aria-checked={candidate === target}
             disabled={disabled}
-            data-handoff={target}
-            title={t`Replace this pane with ${target}; choose a handoff brief or a blank switch`}
+            data-handoff={candidate}
             onClick={() => {
-              setTo(target)
-              setAsking(true)
+              setTo(candidate)
               setError('')
             }}
-            className={action}
+            className={`${action} ${
+              candidate === target ? 'ring-2 ring-brand-running ring-inset' : ''
+            }`}
           >
             <span aria-hidden className="inline-flex shrink-0">
-              <AgentAvatar agent={target} size={24} />
+              <AgentAvatar agent={candidate} size={24} />
             </span>
-            <span className="min-w-0 truncate">{agentLabel(target)}</span>
+            <span className="min-w-0 truncate">{agentLabel(candidate)}</span>
           </Button>
         ))}
       </div>
-      {error ? (
-        <p className="px-1 text-caption text-brand-danger">{error}</p>
+      <ModeSelector mode={mode} onChange={setMode} />
+      <p className="text-caption text-brand-muted">
+        {mode === 'handoff'
+          ? t`Replace this pane with ${name}. The source transcript stays on disk; a short brief is pasted as the first message. Later F5 keeps ${name}. Does not recycle the worktree.`
+          : t`Replace this pane with a blank ${name}. No continuation brief or first message is sent, and the old transcript is not read. The worktree stays unchanged; later F5 keeps ${name}.`}
+      </p>
+      {mode === 'handoff' ? (
+        <label className="grid gap-1 text-caption text-brand-muted">
+          {t`Optional note`}
+          <Input
+            data-testid="session-handoff-note"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            maxLength={2000}
+            placeholder={t`What should the next agent do first?`}
+          />
+        </label>
       ) : null}
+      {error ? <p className="text-caption text-brand-danger">{error}</p> : null}
+      <Button
+        variant="solid"
+        type="button"
+        data-handoff-confirm
+        disabled={disabled}
+        onClick={() => void run()}
+        className={action}
+      >
+        {mode === 'handoff'
+          ? t`Hand off to ${name}`
+          : t`Blank switch to ${name}`}
+      </Button>
     </div>
   )
 }

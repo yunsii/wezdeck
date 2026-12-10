@@ -75,7 +75,7 @@ describe('foreground sync status', () => {
     await page.goto(`${base}/zh/console/sessions?remote=1#pair=${token}`)
     await page.getByTestId('sticky-bar').waitFor()
     await page
-      .getByText('现在没有正在运行的 Agent 会话。')
+      .getByText('现在没有正在运行的智能体会话。')
       .waitFor({ timeout: 20_000 })
     await expect
       .poll(() => page.getByTestId('foreground-sync-list').count())
@@ -114,7 +114,7 @@ describe('foreground sync status', () => {
     // the column (no tool bar under its title since the view tabs went)
     await page.locator('.vt-split-list').waitFor()
     await page
-      .getByText('现在没有正在运行的 Agent 会话。')
+      .getByText('现在没有正在运行的智能体会话。')
       .waitFor({ timeout: 20_000 })
     // success stays silent; only a failure shows, as the head's title
     expect(await wakePhases(page, 'foreground-sync-list')).toEqual([])

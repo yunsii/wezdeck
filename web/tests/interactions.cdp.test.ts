@@ -148,7 +148,7 @@ describe('Interaction debugging page', () => {
           .getByTestId('prompt-action-loading')
           .textContent(),
       )
-      .toContain('操作已发送，等待 Agent 继续')
+      .toContain('操作已发送，等待智能体继续')
     await expect
       .poll(() => page.getByTestId('interaction-log').textContent())
       .toContain('agy-permission → Enter')
@@ -234,7 +234,7 @@ describe('Interaction debugging page', () => {
           .getByTestId('prompt-action-loading')
           .textContent(),
       )
-      .toContain('答案已发送，等待 Agent 继续')
+      .toContain('答案已发送，等待智能体继续')
     const askAfter = await askCard.boundingBox()
     expect(
       Math.abs((askAfter?.height ?? 0) - (askBefore?.height ?? 0)),
@@ -497,7 +497,7 @@ describe('Interaction debugging page', () => {
     await card.getByTestId('ask-submit').click()
     await expect
       .poll(() => card.getByTestId('prompt-action-loading').textContent())
-      .toContain('答案已发送，等待 Agent 继续')
+      .toContain('答案已发送，等待智能体继续')
     // no review page on Grok: the last question's Enter submits all
     await expect
       .poll(() => log.textContent())
