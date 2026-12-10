@@ -11,7 +11,7 @@ import { trace } from '#/lib/client-trace'
 import { hostRead } from '#/lib/runtime-client'
 import { Button } from '#/components/ui/button'
 import { cn } from '#/lib/utils'
-import { ToolBody } from './chat-diff'
+import { GitFileCard } from './session-git-diff'
 import type { GitCommit } from './session-git'
 import { useAgo } from './tickets-view'
 
@@ -230,51 +230,17 @@ export function GitCommitPane({
           </header>
           {detail ? (
             detail.files.map((file) => (
-              <section
+              <GitFileCard
                 key={file.path}
                 data-commit-file={file.path}
-                className="min-w-0 overflow-hidden rounded-card bg-brand-surface"
-              >
-                <h4 className="flex min-w-0 items-center gap-2 border-b border-brand-edge px-3 py-2 font-mono text-meta">
-                  <span className="w-3 shrink-0 text-brand-label">
-                    {file.status}
-                  </span>
-                  <span
-                    title={file.path}
-                    className="min-w-0 flex-1 truncate text-brand-text"
-                  >
-                    {file.path}
-                  </span>
-                  <span className="flex shrink-0 items-center gap-1.5 tabular-nums">
-                    {file.additions ? (
-                      <span className="text-status-done">
-                        +{file.additions}
-                      </span>
-                    ) : null}
-                    {file.deletions ? (
-                      <span className="text-status-error">
-                        −{file.deletions}
-                      </span>
-                    ) : null}
-                  </span>
-                </h4>
-                {file.patch ? (
-                  <ToolBody
-                    text={file.patch}
-                    file={file.path}
-                    scrollable={false}
-                    className="max-h-none rounded-none bg-transparent"
-                  />
-                ) : (
-                  <p className="px-3 py-3 text-meta text-brand-muted">
-                    {file.binary
-                      ? t`Binary or special file: not shown.`
-                      : file.truncated
-                        ? t`Long diff: only the first part is shown.`
-                        : t`No text changes.`}
-                  </p>
-                )}
-              </section>
+                code={file.status}
+                path={file.path}
+                additions={file.additions}
+                deletions={file.deletions}
+                patch={file.patch}
+                binary={file.binary}
+                truncated={file.truncated}
+              />
             ))
           ) : read.isError ? (
             <p className="px-3 py-6 text-center text-caption text-brand-muted">

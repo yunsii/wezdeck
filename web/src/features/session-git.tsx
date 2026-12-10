@@ -438,13 +438,6 @@ export function GitStatusButton({
                 `${t({ message: 'Commit', context: 'git' })} ${phoneCommit.sha}`
               : t`Git status`
         }
-        subtitle={
-          phoneFile ? (
-            <span className="block truncate font-mono text-meta text-brand-label">
-              {phoneFile.code} {phoneFile.path}
-            </span>
-          ) : undefined
-        }
         onBack={stepped ? back : undefined}
         step={
           wide

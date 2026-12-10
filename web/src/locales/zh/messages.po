@@ -1038,8 +1038,7 @@ msgstr "套餐"
 msgid "Binary file changed"
 msgstr "二进制文件已变更"
 
-#: src/features/session-git-commit.tsx:271
-#: src/features/session-git-diff.tsx:115
+#: src/features/session-git-diff.tsx:87
 msgid "Binary or special file: not shown."
 msgstr "二进制或特殊文件，不显示。"
 
@@ -3390,9 +3389,9 @@ msgstr "日志流"
 msgid "Login"
 msgstr "登录"
 
-#: src/features/session-git-commit.tsx:273
-#: src/features/session-git-commit.tsx:290
-#: src/features/session-git-diff.tsx:121
+#: src/features/session-git-commit.tsx:256
+#: src/features/session-git-diff.tsx:89
+#: src/features/session-git-diff.tsx:95
 msgid "Long diff: only the first part is shown."
 msgstr "diff 较长，只显示前一部分。"
 
@@ -4021,8 +4020,7 @@ msgstr "~/.agent/tickets/config.yml 尚未配置目标仓库。"
 msgid "No terminal windows."
 msgstr "暂无终端窗口。"
 
-#: src/features/session-git-commit.tsx:274
-#: src/features/session-git-diff.tsx:116
+#: src/features/session-git-diff.tsx:90
 msgid "No text changes."
 msgstr "没有文本改动。"
 

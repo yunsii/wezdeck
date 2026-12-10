@@ -1041,8 +1041,7 @@ msgstr "Billing plan"
 msgid "Binary file changed"
 msgstr "Binary file changed"
 
-#: src/features/session-git-commit.tsx:271
-#: src/features/session-git-diff.tsx:115
+#: src/features/session-git-diff.tsx:87
 msgid "Binary or special file: not shown."
 msgstr "Binary or special file: not shown."
 
@@ -3393,9 +3392,9 @@ msgstr "Log stream"
 msgid "Login"
 msgstr "Login"
 
-#: src/features/session-git-commit.tsx:273
-#: src/features/session-git-commit.tsx:290
-#: src/features/session-git-diff.tsx:121
+#: src/features/session-git-commit.tsx:256
+#: src/features/session-git-diff.tsx:89
+#: src/features/session-git-diff.tsx:95
 msgid "Long diff: only the first part is shown."
 msgstr "Long diff: only the first part is shown."
 
@@ -4024,8 +4023,7 @@ msgstr "No target repositories configured in ~/.agent/tickets/config.yml."
 msgid "No terminal windows."
 msgstr "No terminal windows."
 
-#: src/features/session-git-commit.tsx:274
-#: src/features/session-git-diff.tsx:116
+#: src/features/session-git-diff.tsx:90
 msgid "No text changes."
 msgstr "No text changes."
 
