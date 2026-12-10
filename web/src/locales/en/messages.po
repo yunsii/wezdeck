@@ -527,7 +527,7 @@ msgstr "Agent name"
 
 #: src/features/landing-page.tsx:248
 #: src/features/session-list.tsx:334
-#: src/features/session-list.tsx:382
+#: src/features/session-list.tsx:386
 msgid "Agent sessions"
 msgstr "Agent sessions"
 
@@ -5942,14 +5942,14 @@ msgstr "Sessions"
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:302
 #: src/features/session-list.tsx:165
-#: src/features/session-list.tsx:408
+#: src/features/session-list.tsx:412
 #: src/features/session-new-header.tsx:27
 #: src/features/session-new-job.tsx:401
 msgctxt "nav"
 msgid "Sessions"
 msgstr "Sessions"
 
-#: src/features/session-list.tsx:371
+#: src/features/session-list.tsx:375
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 

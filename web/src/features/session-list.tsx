@@ -355,7 +355,11 @@ export function SessionList({
             />
           ))}
         </AnimatePresence>
-        <RowSelectionIndicator value={selected} />
+        {/* the wide split only: a phone has no open row beside the list —
+            its last-opened mark says that, and the block drawn over it on a
+            tap made the row switch twice, leaving and coming back
+            (host diag watch on the phone, 2026-12-11) */}
+        {split ? <RowSelectionIndicator value={selected} /> : null}
       </div>
     </SessionRowMenu>
   )

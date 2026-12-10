@@ -6,7 +6,7 @@ import { showHandled } from './list-fold'
 import { attention, base, stabilityStack, token } from './split-list-fixture'
 import type { LayerInfo } from './split-list-fixture'
 
-describe.runIf(attention)("Wide split: the open row's tint", () => {
+describe.runIf(attention)("The open row's tint", () => {
   const stack = stabilityStack()
 
   // 2026-12-10: the open row's tint is one block that slides from the old row
@@ -159,6 +159,59 @@ describe.runIf(attention)("Wide split: the open row's tint", () => {
     ).toBe(true)
     expect(far.some(([, opacity]) => opacity > 0 && opacity < 1)).toBe(true)
     expect(far[far.length - 1][1]).toBe(1)
+    await context.close()
+  }, 60_000)
+
+  it('a phone tap draws no sliding block: the last-opened mark alone moves', async () => {
+    // 2026-12-11, the phone's own frames (host diag watch): the wide split's
+    // block appeared on the tapped row over the mark as the page pushed, and
+    // was gone on the way back — the row switched twice
+    const context = await stack.browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 3,
+      hasTouch: true,
+      isMobile: true,
+    })
+    const page = await context.newPage()
+    await showHandled(page)
+    await page.goto(`${base}/zh/console/sessions?remote=1#pair=${token}`)
+    await page.locator('[data-session=st-tall]').waitFor({ timeout: 20_000 })
+    await page.waitForTimeout(600)
+    await page.evaluate(() => {
+      const seen: Array<string> = []
+      ;(window as unknown as { __seen: Array<string> }).__seen = seen
+      const until = performance.now() + 1500
+      const step = () => {
+        for (const block of document.querySelectorAll<HTMLElement>(
+          '[data-testid=session-chats] [data-slide-indicator]',
+        )) {
+          const r = block.getBoundingClientRect()
+          if (getComputedStyle(block).visibility !== 'hidden' && r.height > 0)
+            seen.push(`${Math.round(r.top)}/${Math.round(r.height)}`)
+        }
+        if (performance.now() < until) requestAnimationFrame(step)
+      }
+      requestAnimationFrame(step)
+    })
+    await page.locator('[data-session=st-tall]').tap()
+    await page.waitForURL('**/sessions/st-tall**')
+    await page.waitForTimeout(1600)
+    const seen = await page.evaluate(
+      () => (window as unknown as { __seen: Array<string> }).__seen,
+    )
+    expect(seen, 'sliding block frames on a phone').toEqual([])
+    await page.goBack()
+    await page.locator('[data-session=st-tall]').waitFor()
+    const marked = await page
+      .locator('[data-testid=session-chats] .session-selection')
+      .evaluateAll((els) =>
+        els
+          .filter((el) => !el.hasAttribute('data-slide-indicator'))
+          .map(
+            (el) => el.closest<HTMLElement>('[data-session]')?.dataset.session,
+          ),
+      )
+    expect(marked).toEqual(['st-tall'])
     await context.close()
   }, 60_000)
 })

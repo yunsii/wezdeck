@@ -329,12 +329,16 @@ export function installClientTrace() {
   })
   // every back / forward: where it landed and whether the router owns that
   // entry (no __TSR_index = an entry the app never wrote)
-  window.addEventListener('popstate', () => {
+  window.addEventListener('popstate', (event) => {
     trace('popstate', {
       path: location.pathname + location.search,
       index: routerIndex(),
       routerEntry: routerIndex() !== undefined,
       length: history.length,
+      // the browser played its own back animation (Android's edge swipe
+      // shows a screenshot of the page as it was left, then the live page)
+      ua: (event as PopStateEvent & { hasUAVisualTransition?: boolean })
+        .hasUAVisualTransition,
     })
     persist('popstate')
     // what the page actually shows half a second later ("empty content"?)

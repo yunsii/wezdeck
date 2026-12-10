@@ -527,7 +527,7 @@ msgstr "智能体名"
 
 #: src/features/landing-page.tsx:248
 #: src/features/session-list.tsx:334
-#: src/features/session-list.tsx:382
+#: src/features/session-list.tsx:386
 msgid "Agent sessions"
 msgstr "智能体会话"
 
@@ -5939,14 +5939,14 @@ msgstr "会话数"
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:302
 #: src/features/session-list.tsx:165
-#: src/features/session-list.tsx:408
+#: src/features/session-list.tsx:412
 #: src/features/session-new-header.tsx:27
 #: src/features/session-new-job.tsx:401
 msgctxt "nav"
 msgid "Sessions"
 msgstr "会话"
 
-#: src/features/session-list.tsx:371
+#: src/features/session-list.tsx:375
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 
