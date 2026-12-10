@@ -105,7 +105,7 @@ msgstr "{extra} earlier calls"
 msgid "{failure}: {reason}"
 msgstr "{failure}: {reason}"
 
-#: src/features/session-git-commit.tsx:341
+#: src/features/session-git-commit.tsx:346
 #: src/features/ticket-diff.tsx:349
 msgid "{fileCount} files"
 msgstr "{fileCount} files"
@@ -1492,7 +1492,7 @@ msgstr "Commands, skills and contacts"
 msgid "Comment"
 msgstr "Comment"
 
-#: src/features/session-git.tsx:388
+#: src/features/session-git.tsx:415
 msgctxt "git"
 msgid "Commit"
 msgstr "Commit"
@@ -2737,7 +2737,7 @@ msgstr "Generate report now"
 #~ msgid "Git authors"
 #~ msgstr "Git authors"
 
-#: src/features/session-git.tsx:389
+#: src/features/session-git.tsx:416
 msgid "Git status"
 msgstr "Git status"
 
@@ -3395,7 +3395,7 @@ msgstr "Log stream"
 msgid "Login"
 msgstr "Login"
 
-#: src/features/session-git-commit.tsx:372
+#: src/features/session-git-commit.tsx:375
 #: src/features/session-git-diff.tsx:89
 #: src/features/session-git-diff.tsx:95
 msgid "Long diff: only the first part is shown."

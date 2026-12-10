@@ -105,7 +105,7 @@ msgstr "还有 {extra} 个更早的调用"
 msgid "{failure}: {reason}"
 msgstr "{failure}：{reason}"
 
-#: src/features/session-git-commit.tsx:341
+#: src/features/session-git-commit.tsx:346
 #: src/features/ticket-diff.tsx:349
 msgid "{fileCount} files"
 msgstr "{fileCount} 个文件"
@@ -1489,7 +1489,7 @@ msgstr "命令、能力与成员"
 msgid "Comment"
 msgstr "批注"
 
-#: src/features/session-git.tsx:388
+#: src/features/session-git.tsx:415
 msgctxt "git"
 msgid "Commit"
 msgstr "提交"
@@ -2734,7 +2734,7 @@ msgstr "立即生成报告"
 #~ msgid "Git authors"
 #~ msgstr "Git 作者"
 
-#: src/features/session-git.tsx:389
+#: src/features/session-git.tsx:416
 msgid "Git status"
 msgstr "Git 状态"
 
@@ -3392,7 +3392,7 @@ msgstr "日志流"
 msgid "Login"
 msgstr "登录"
 
-#: src/features/session-git-commit.tsx:372
+#: src/features/session-git-commit.tsx:375
 #: src/features/session-git-diff.tsx:89
 #: src/features/session-git-diff.tsx:95
 msgid "Long diff: only the first part is shown."

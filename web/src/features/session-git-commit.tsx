@@ -275,18 +275,23 @@ export function Commits({
 
 /**
  * The commit pane: subject, sha · author · time, the body, a file count with
- * +/−, then a section per file. Traced `git-commit` (`files`, `add`, `del`,
- * `truncated`, `wide`).
+ * +/−, then the commit's files as a tree — one picked, one diff shown
+ * (GitCommitFilePane), never every file's hunks at once. Traced
+ * `git-commit` (`files`, `add`, `del`, `truncated`, `wide`).
  */
 export function GitCommitPane({
   id,
   commit,
   wide,
+  pick,
+  tree,
   sample,
 }: {
   id: string
   commit: GitCommit
   wide: boolean
+  pick: Pick
+  tree: CommitTree
   /** 交互调试: the commit to show instead of reading the host */
   sample?: GitCommitDetail
 }) {
@@ -345,19 +350,17 @@ export function GitCommitPane({
             ) : null}
           </header>
           {detail ? (
-            detail.files.map((file) => (
-              <GitFileCard
-                key={file.path}
-                data-commit-file={file.path}
-                code={file.status}
-                path={file.path}
-                additions={file.additions}
-                deletions={file.deletions}
-                patch={file.patch}
-                binary={file.binary}
-                truncated={file.truncated}
-              />
-            ))
+            <GitFileTree
+              items={detail.files.map((file) => ({
+                key: gitCommitFileKey(commit.sha, file.path),
+                path: file.path,
+                code: file.status,
+              }))}
+              scope={`pane:${commit.sha}`}
+              pick={pick}
+              folded={tree.folded}
+              onFold={tree.onFold}
+            />
           ) : read.isError ? (
             <p className="px-3 py-6 text-center text-caption text-brand-muted">
               {String(read.error.message)}

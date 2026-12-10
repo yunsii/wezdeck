@@ -272,6 +272,8 @@ export function GitStatusButton({
   const wide = useIsWide()
   const [open, setOpen] = useState(false)
   const [picked, setPicked] = useState<string | undefined>()
+  // a phone's file opened from its commit's page steps back to that page
+  const [parent, setParent] = useState<string | undefined>()
   const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set())
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
   const read = useQuery({
@@ -307,7 +309,18 @@ export function GitStatusButton({
   const phoneCommit = wide ? undefined : commit
   const phoneCommitFile = wide ? undefined : pickedCommitFile
   const stepped = phoneFile ?? phoneCommit ?? phoneCommitFile
-  const back = () => setPicked(undefined)
+  const back = () => {
+    setPicked(parent)
+    setParent(undefined)
+  }
+  const select = (key: string) => {
+    setParent(
+      !wide && key.startsWith('commitfile:') && picked?.startsWith('commit:')
+        ? picked
+        : undefined,
+    )
+    setPicked(key)
+  }
   const fold = (key: string, on: boolean) => {
     const next = new Set(folded)
     if (on) next.add(key)
@@ -328,6 +341,15 @@ export function GitStatusButton({
     },
     folded,
     onFold: fold,
+  }
+  const pick: Pick = {
+    wide,
+    selected: shownFile
+      ? gitFileKey(shownFile)
+      : pickedCommitFile
+        ? picked
+        : shownCommit && gitCommitKey(shownCommit.sha),
+    onSelect: select,
   }
   const pane = shownFile ? (
     <GitDiffPane
@@ -352,6 +374,8 @@ export function GitStatusButton({
       id={id}
       commit={shownCommit}
       wide={wide}
+      pick={pick}
+      tree={tree}
       sample={sample ? sampleCommits?.[shownCommit.sha] : undefined}
     />
   ) : undefined
@@ -364,7 +388,8 @@ export function GitStatusButton({
         aria-haspopup="dialog"
         onClick={() => {
           trace('git-panel', { open: true })
-          back()
+          setPicked(undefined)
+          setParent(undefined)
           setOpen(true)
         }}
         className="inline-flex shrink-0 rounded-full"
@@ -378,6 +403,8 @@ export function GitStatusButton({
         // a swipe right (or Esc) on a phone's step goes back to the list
         onOpenChange={(next) => (!next && stepped ? back() : setOpen(next))}
         side="right"
+        // wide too: the whole window, the diff gets the room
+        className="md:w-full md:border-l-0"
         title={
           phoneFile
             ? phoneFile.path.split('/').pop()
@@ -393,7 +420,7 @@ export function GitStatusButton({
           wide
             ? undefined
             : stepped
-              ? { key: picked ?? '', depth: 1 }
+              ? { key: picked ?? '', depth: parent ? 2 : 1 }
               : { key: 'list', depth: 0 }
         }
         testId="git-sheet"
@@ -407,14 +434,8 @@ export function GitStatusButton({
               <GitDetailView
                 detail={data}
                 wide={wide}
-                selected={
-                  shownFile
-                    ? gitFileKey(shownFile)
-                    : pickedCommitFile
-                      ? picked
-                      : shownCommit && gitCommitKey(shownCommit.sha)
-                }
-                onSelect={setPicked}
+                selected={pick.selected}
+                onSelect={select}
                 tree={tree}
                 pane={pane}
               />

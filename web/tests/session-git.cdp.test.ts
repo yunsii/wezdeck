@@ -153,26 +153,30 @@ describe('Git status panel', () => {
     )
     expect(await first.innerText()).toContain('整段对话平滑长高')
     expect(await first.innerText()).not.toContain('逐帧测得')
-    // a commit opens as the next step: message, then each file's hunks
+    // a commit opens as the next step: its message, then its files as a
+    // tree — no hunks until one file is picked
     await first.locator('[data-git-pick]').click()
     const commit = page.getByTestId('git-commit')
     await commit.waitFor({ timeout: 5_000 })
     expect(await sheet.innerText()).toContain('提交 2f44707')
     await expect.poll(() => commit.innerText()).toContain('逐帧测得')
-    expect(await commit.locator('[data-commit-file]').count()).toBe(3)
     expect(
-      await commit
-        .locator(
-          '[data-commit-file="web/src/features/chat-ease.ts"] [data-row=add]',
-        )
-        .count(),
-    ).toBe(2)
-    expect(
-      await commit
-        .locator('[data-commit-file="web/public/thread-demo.png"]')
-        .innerText(),
-    ).toContain('二进制或特殊文件')
-    // Esc steps back to the list
+      await commit.locator('[data-git-file^="commitfile:2f44707:"]').count(),
+    ).toBe(3)
+    expect(await commit.locator('[data-row]').count()).toBe(0)
+    // a file there opens one step deeper; Esc steps back to the commit,
+    // then to the list
+    await commit
+      .locator(
+        '[data-git-file="commitfile:2f44707:web/public/thread-demo.png"]',
+      )
+      .click()
+    const one = page.getByTestId('git-diff')
+    await one.waitFor({ timeout: 5_000 })
+    expect(await one.innerText()).toContain('二进制或特殊文件')
+    expect(await commit.count()).toBe(0)
+    await page.keyboard.press('Escape')
+    await commit.waitFor({ timeout: 5_000 })
     await page.keyboard.press('Escape')
     await detail.waitFor({ timeout: 5_000 })
     // GitLens-style: the chevron unfolds the commit's files as a tree, a
@@ -216,13 +220,13 @@ describe('Git status panel, wide', () => {
     // a click before React owns the page opens nothing
     await hydrated(page)
     const sheet = await openGit(page)
-    // against the right edge, full height
+    // wide too: the whole window
     await expect
       .poll(async () => {
         const box = await sheet.boundingBox()
-        return box && [Math.round(box.x + box.width), Math.round(box.height)]
+        return box && [box.x, box.width, box.height].map(Math.round)
       })
-      .toEqual([1280, 800])
+      .toEqual([0, 1280, 800])
     const detail = page.getByTestId('git-detail')
     await detail.waitFor({ timeout: 20_000 })
     expect(await detail.getAttribute('data-split')).toBe('')
@@ -284,7 +288,11 @@ describe('Git status panel, wide', () => {
       .poll(() => commit.getAttribute('data-git-commit'))
       .toBe('2f44707')
     expect(await diff.count()).toBe(0)
-    expect(await commit.locator('[data-commit-file]').count()).toBe(3)
+    // one file at a time: the commit pane lists its files, no hunks
+    expect(
+      await commit.locator('[data-git-file^="commitfile:2f44707:"]').count(),
+    ).toBe(3)
+    expect(await commit.locator('[data-row]').count()).toBe(0)
     await page.keyboard.press('ArrowDown')
     await expect
       .poll(() => commit.getAttribute('data-git-commit'))
@@ -306,7 +314,15 @@ describe('Git status panel, wide', () => {
     await row.focus()
     await page.keyboard.press('ArrowLeft')
     expect(await row.getAttribute('aria-expanded')).toBe('false')
-    expect(await bg.count()).toBe(0)
+    // (the commit pane beside it, focused back, lists the file itself)
+    expect(
+      await page
+        .getByTestId('git-list')
+        .locator(
+          '[data-git-file="commitfile:8b26f35:web/src/features/session-background.tsx"]',
+        )
+        .count(),
+    ).toBe(0)
     await page.keyboard.press('Escape')
     await sheet.waitFor({ state: 'hidden' })
     await context.close()
