@@ -217,7 +217,8 @@ export function useRevealSelected(attr: string, id: string, present: boolean) {
 
 /**
  * Edge bar for the open session's row while it is scrolled out of the list:
- * pinned to the side it went off (↑ top under the repo heading, ↓ bottom).
+ * pinned to the side it went off (↑ top, under the section's sticky heading
+ * when it has one; ↓ bottom).
  * Rendered in SplitColumn's overlay slot, over the scroller; it also owns the
  * reveal on selection, since only the wide split shows list and session.
  */
@@ -242,6 +243,9 @@ export function SelectedRowEdgeBar({
     view,
   )
   const [side, setSide] = useState<'up' | 'down' | null>(null)
+  // the row's sticky section heading (已处理), 0 in the untitled list:
+  // the ↑ bar sits under it, not under a fixed 36 px a heading once took
+  const [inset, setInset] = useState(0)
   const found = selected ? findChat(painted, selected) : undefined
   // re-observe when the row may have remounted (reorder / regroup)
   const order = painted
@@ -256,6 +260,7 @@ export function SelectedRowEdgeBar({
       const scroller = row && scrollParent(row, false)
       if (!row || !scroller) return
       const inset = Math.round(headingInset(row))
+      setInset(inset)
       observer = new IntersectionObserver(
         ([entry]) => {
           // a row unmounted by the scroller swap reads as off screen for the
@@ -297,8 +302,9 @@ export function SelectedRowEdgeBar({
       onClick={() => revealRow(selected, 'edge-bar', 'data-session', view)}
       className={cn(
         'absolute inset-x-[var(--split-pad)] z-20 flex h-7 cursor-pointer items-center gap-2 rounded-control bg-brand-deck px-2 text-meta text-brand-text shadow-md outline-none focus-visible:ring-2 focus-visible:ring-brand-running',
-        side === 'up' ? 'top-9' : 'bottom-1',
+        side === 'up' ? undefined : 'bottom-1',
       )}
+      style={side === 'up' ? { top: inset + 4 } : undefined}
     >
       <AgentAvatar
         agent={found.session.agent}

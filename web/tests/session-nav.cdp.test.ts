@@ -501,6 +501,33 @@ describe.runIf(attention)('Session keys on the phone', () => {
     await edge.click()
     await expect.poll(() => placement(target!).then((p) => p.inView)).toBe(true)
     await expect.poll(() => edge.count()).toBe(0)
+
+    // gone off the top: the ↑ bar hugs the list's top — no section heading
+    // above it any more, so no 36 px gap (2026-12-10)
+    const first = page
+      .locator('[data-testid=session-chats] [data-session]')
+      .first()
+    const firstId = await first.getAttribute('data-session')
+    await first.click()
+    await page.waitForURL(`**/console/sessions/${firstId}`)
+    await first.evaluate((row) => {
+      let node = row.parentElement
+      while (node && !/auto|scroll/.test(getComputedStyle(node).overflowY))
+        node = node.parentElement
+      if (node) node.scrollTop = node.scrollHeight
+    })
+    await expect.poll(() => edge.getAttribute('data-side')).toBe('up')
+    const gap = await first.evaluate((row) => {
+      let node = row.parentElement
+      while (node && !/auto|scroll/.test(getComputedStyle(node).overflowY))
+        node = node.parentElement
+      const bar = document.querySelector('[data-testid=selected-row-edge]')
+      return node && bar
+        ? bar.getBoundingClientRect().top - node.getBoundingClientRect().top
+        : -1
+    })
+    expect(gap).toBeGreaterThanOrEqual(0)
+    expect(gap).toBeLessThanOrEqual(8)
     await context.close()
   })
 
