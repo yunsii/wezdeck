@@ -110,6 +110,11 @@ func TestRepoLooksFor(t *testing.T) {
 	if got.Text != "演示仓库" || got.Color != "#aa3300" || got.Icon == "" || got.Icon == look.Icon {
 		t.Fatalf("config wins: %+v (auto icon %s)", got, look.Icon)
 	}
+	writeTestFile(t, cfg, `{"demo-repo":{"icon":"none"}}`)
+	clear()
+	if got := repoLooksFor(cards)["Demo"]; got.Icon != "" || got.IconSource != "text" {
+		t.Fatalf("none beats the repo's icon: %+v", got)
+	}
 	if _, err := repoIconRPC(json.RawMessage(`{"hash":"nope"}`)); err == nil {
 		t.Fatal("unknown hash must fail")
 	}
@@ -178,6 +183,13 @@ func TestSetRepoLook(t *testing.T) {
 	}
 	if err := set(map[string]string{"icon": "keep", "text": "演示"}); err != nil || read()[name].Icon != got.Icon {
 		t.Fatalf("keep: %v %+v", err, read()[name])
+	}
+	if err := set(map[string]string{"icon": "text"}); err != nil || read()[name].Icon != "none" {
+		t.Fatalf("text: %v %+v", err, read()[name])
+	}
+	listed, _ = listRepos()
+	if l := listed.(map[string]any)["repos"].([]repoChoice)[0].Look; l == nil || l.Icon != "" || l.IconSource != "text" {
+		t.Fatalf("text look: %+v", l)
 	}
 	if err := set(map[string]string{"icon": "auto"}); err != nil {
 		t.Fatal(err)

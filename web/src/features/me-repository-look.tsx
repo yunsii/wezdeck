@@ -6,7 +6,7 @@
 // the new look.
 import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
-import { Check, ImagePlus, RotateCcw } from 'lucide-react'
+import { Check, ImagePlus, RotateCcw, Type } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -20,20 +20,19 @@ import type { Repository } from './repo-agent-settings'
 import { REPO_PALETTE, RepoAvatar, repoColor } from './repo-avatar'
 import { useRepoLook } from './repo-looks'
 
-type IconChoice =
-  | { mode: 'keep' }
-  | { mode: 'auto' }
-  | { mode: 'upload'; mime: string; data: string; url: string }
+/** auto: the repo's own icon (else the name); upload: an image you pick
+ *  (kept if one is set and none is picked); text: the name, always */
+type IconMode = 'auto' | 'upload' | 'text'
+type Upload = { mime: string; data: string; url: string }
 
 const MAX_TEXT = 8
 
-function readIcon(file: File): Promise<IconChoice> {
+function readIcon(file: File): Promise<Upload> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => {
       const url = String(reader.result)
       resolve({
-        mode: 'upload',
         mime: file.type,
         data: url.slice(url.indexOf(',') + 1),
         url,
@@ -55,18 +54,24 @@ export function RepoLookSheet({
 }) {
   const { t } = useLingui()
   const look = useRepoLook(repo.label)
-  const configured = repo.look?.icon_source === 'config'
-  const [icon, setIcon] = useState<IconChoice>({ mode: 'keep' })
+  const source = repo.look?.icon_source
+  const configured = source === 'config'
+  const [mode, setMode] = useState<IconMode>(
+    configured ? 'upload' : source === 'text' ? 'text' : 'auto',
+  )
+  const [upload, setUpload] = useState<Upload | null>(null)
+  const icon = mode === 'upload' ? (upload ? 'upload' : 'keep') : mode
   const [text, setText] = useState(repo.look?.text ?? '')
   const [color, setColor] = useState(repo.look?.color ?? '')
   const [saving, setSaving] = useState(false)
   const queryClient = useQueryClient()
+  // the repo's own icon is known only while it is the one shown
   const previewIcon =
-    icon.mode === 'upload'
-      ? icon.url
-      : icon.mode === 'auto' && configured
-        ? undefined
-        : look.icon
+    mode === 'upload'
+      ? (upload?.url ?? (configured ? look.icon : undefined))
+      : mode === 'auto' && !configured && source !== 'text'
+        ? look.icon
+        : undefined
   const save = async () => {
     setSaving(true)
     const started = performance.now()
@@ -75,14 +80,14 @@ export function RepoLookSheet({
         repo: repo.root,
         text,
         color,
-        icon: icon.mode,
-        ...(icon.mode === 'upload'
-          ? { icon_mime: icon.mime, icon_data: icon.data }
+        icon,
+        ...(icon === 'upload' && upload
+          ? { icon_mime: upload.mime, icon_data: upload.data }
           : {}),
       })
       trace('repo-look', {
         outcome: 'saved',
-        icon: icon.mode,
+        icon,
         ms: Math.round(performance.now() - started),
       })
       await Promise.all([
@@ -98,7 +103,7 @@ export function RepoLookSheet({
     }
   }
   const choice =
-    'flex min-h-11 items-center gap-2 rounded-card bg-brand-surface px-3 text-body text-brand-text'
+    'flex min-h-11 items-center justify-center gap-1.5 rounded-card bg-brand-surface px-2 text-body text-brand-text aria-checked:bg-brand-soft aria-checked:font-medium aria-checked:ring-2 aria-checked:ring-brand-running/50'
   return (
     <Sheet
       open={open}
@@ -127,13 +132,31 @@ export function RepoLookSheet({
         </div>
         <div className="grid gap-1.5">
           <span className="px-0.5 text-caption text-brand-muted">{t`Icon`}</span>
-          <div className="grid grid-cols-2 gap-2">
+          <div
+            role="radiogroup"
+            aria-label={t`Icon`}
+            className="grid grid-cols-3 gap-2"
+          >
+            <Button
+              variant="plain"
+              type="button"
+              role="radio"
+              data-testid="repo-look-auto"
+              aria-checked={mode === 'auto'}
+              onClick={() => setMode('auto')}
+              className={choice}
+            >
+              <RotateCcw size={18} aria-hidden className="text-brand-muted" />
+              {t`Repository's own`}
+            </Button>
             <label
+              role="radio"
+              aria-checked={mode === 'upload'}
               className={cn(choice, 'cursor-pointer focus-within:ring-2')}
               data-testid="repo-look-upload"
             >
               <ImagePlus size={18} aria-hidden className="text-brand-muted" />
-              {t`Upload image`}
+              {upload || configured ? t`Replace image` : t`Upload image`}
               <Input
                 variant="bare"
                 type="file"
@@ -142,25 +165,29 @@ export function RepoLookSheet({
                 onChange={(event) => {
                   const file = event.target.files?.[0]
                   event.target.value = ''
-                  if (file) void readIcon(file).then(setIcon)
+                  if (file)
+                    void readIcon(file).then((next) => {
+                      setUpload(next)
+                      setMode('upload')
+                    })
                 }}
               />
             </label>
             <Button
               variant="plain"
               type="button"
-              data-testid="repo-look-auto"
-              aria-pressed={icon.mode === 'auto'}
-              disabled={!configured && icon.mode !== 'upload'}
-              onClick={() => setIcon({ mode: 'auto' })}
-              className={cn(choice, 'disabled:opacity-50')}
+              role="radio"
+              data-testid="repo-look-text-mode"
+              aria-checked={mode === 'text'}
+              onClick={() => setMode('text')}
+              className={choice}
             >
-              <RotateCcw size={18} aria-hidden className="text-brand-muted" />
-              {t`Use the repository's own`}
+              <Type size={18} aria-hidden className="text-brand-muted" />
+              {t`Text only`}
             </Button>
           </div>
           <span className="px-0.5 text-meta text-brand-label">
-            {t`Without an icon the text below shows, two lines.`}
+            {t`Without an icon the text below shows, in two lines.`}
           </span>
         </div>
         <label className="grid gap-1.5">

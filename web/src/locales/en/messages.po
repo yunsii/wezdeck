@@ -138,7 +138,7 @@ msgstr "{label}: worktrees full ({count}/{limit})"
 msgid "{label}: worktrees nearly full ({count}/{limit})"
 msgstr "{label}: worktrees nearly full ({count}/{limit})"
 
-#: src/features/session-worktree-manager.tsx:402
+#: src/features/session-worktree-manager.tsx:400
 msgid "{linked} linked worktrees"
 msgstr "{linked} linked worktrees"
 
@@ -928,9 +928,9 @@ msgstr "Auto-title settings saved"
 msgid "Auto-titling restored; generating a title…"
 msgstr "Auto-titling restored; generating a title…"
 
-#: src/features/me-repository-look.tsx:192
-#: src/features/me-repository-look.tsx:193
-#: src/features/me-repository-look.tsx:199
+#: src/features/me-repository-look.tsx:219
+#: src/features/me-repository-look.tsx:220
+#: src/features/me-repository-look.tsx:226
 msgid "Automatic"
 msgstr "Automatic"
 
@@ -968,7 +968,7 @@ msgstr "Available on this computer only"
 
 #: src/features/me-repositories.tsx:118
 #: src/features/me-repositories.tsx:119
-#: src/features/me-repository-look.tsx:106
+#: src/features/me-repository-look.tsx:111
 msgid "Avatar"
 msgstr "Avatar"
 
@@ -977,7 +977,7 @@ msgstr "Avatar"
 #: src/features/console-host.tsx:94
 #: src/features/console-me.tsx:415
 #: src/features/public-header.tsx:50
-#: src/features/session-worktree-manager.tsx:456
+#: src/features/session-worktree-manager.tsx:454
 #: src/features/ticket-header.tsx:97
 msgid "Back"
 msgstr "Back"
@@ -1069,7 +1069,7 @@ msgid "Blue"
 msgstr "Blue"
 
 #: src/features/session-info.tsx:72
-#: src/features/session-worktree-detail.tsx:70
+#: src/features/session-worktree-detail.tsx:68
 msgid "Branch"
 msgstr "Branch"
 
@@ -1443,8 +1443,8 @@ msgstr "Collapse sessions"
 msgid "Collector"
 msgstr "Collector"
 
-#: src/features/me-repository-look.tsx:178
-#: src/features/me-repository-look.tsx:182
+#: src/features/me-repository-look.tsx:205
+#: src/features/me-repository-look.tsx:209
 #: src/features/session-tag-filter.tsx:401
 msgid "Colour"
 msgstr "Colour"
@@ -1746,8 +1746,8 @@ msgstr "Copy link"
 
 #: src/features/host-file-sheet.tsx:95
 #: src/features/host-file-sheet.tsx:96
-#: src/features/session-worktree-detail.tsx:81
-#: src/features/session-worktree-detail.tsx:82
+#: src/features/session-worktree-detail.tsx:79
+#: src/features/session-worktree-detail.tsx:80
 #: src/features/session-worktree-manager.tsx:225
 #: src/features/session-worktree-manager.tsx:226
 msgid "Copy path"
@@ -2144,7 +2144,7 @@ msgstr "Desk idle for"
 msgid "Desktop"
 msgstr "Desktop"
 
-#: src/features/session-worktree-detail.tsx:72
+#: src/features/session-worktree-detail.tsx:70
 #: src/features/session-worktree-manager.tsx:124
 #: src/features/session-worktree-manager.tsx:202
 msgid "Detached"
@@ -2921,7 +2921,8 @@ msgstr "How the WebSocket is billed"
 msgid "I/O pressure"
 msgstr "I/O pressure"
 
-#: src/features/me-repository-look.tsx:129
+#: src/features/me-repository-look.tsx:134
+#: src/features/me-repository-look.tsx:137
 msgid "Icon"
 msgstr "Icon"
 
@@ -3741,7 +3742,7 @@ msgstr "New session group"
 #: src/features/session-info.tsx:464
 #: src/features/session-new-header.tsx:41
 #: src/features/session-row-menu.tsx:184
-#: src/features/session-worktree-detail.tsx:172
+#: src/features/session-worktree-detail.tsx:169
 msgid "New session in this group"
 msgstr "New session in this group"
 
@@ -3909,7 +3910,7 @@ msgstr "No human message yet"
 msgid "No large rebuildable cache found"
 msgstr "No large rebuildable cache found"
 
-#: src/features/session-worktree-manager.tsx:397
+#: src/features/session-worktree-manager.tsx:395
 msgid "No linked worktrees"
 msgstr "No linked worktrees"
 
@@ -4152,7 +4153,7 @@ msgstr "Nothing is waiting on you. Replies and failed runs show up here."
 
 #: src/features/session-new-panels.tsx:173
 #: src/features/session-skills.tsx:310
-#: src/features/session-worktree-manager.tsx:397
+#: src/features/session-worktree-manager.tsx:395
 msgid "Nothing matches"
 msgstr "Nothing matches"
 
@@ -4333,7 +4334,7 @@ msgid "Open repository links (key: l)"
 msgstr "Open repository links (key: l)"
 
 #: src/features/session-delete.tsx:190
-#: src/features/session-worktree-detail.tsx:157
+#: src/features/session-worktree-detail.tsx:154
 msgid "Open session"
 msgstr "Open session"
 
@@ -4544,7 +4545,7 @@ msgid "Paste"
 msgstr "Paste"
 
 #: src/features/host-file-sheet.tsx:108
-#: src/features/session-worktree-detail.tsx:76
+#: src/features/session-worktree-detail.tsx:74
 msgid "Path"
 msgstr "Path"
 
@@ -4700,7 +4701,7 @@ msgstr "Proposed plan: {n} child ticket(s)"
 msgid "Pull last week's metrics into the weekly report."
 msgstr "Pull last week's metrics into the weekly report."
 
-#: src/features/session-worktree-detail.tsx:111
+#: src/features/session-worktree-detail.tsx:109
 msgid "Purpose"
 msgstr "Purpose"
 
@@ -5027,6 +5028,10 @@ msgstr "Rename window"
 msgid "Replace API key"
 msgstr "Replace API key"
 
+#: src/features/me-repository-look.tsx:159
+msgid "Replace image"
+msgstr "Replace image"
+
 #: src/features/session-handoff.tsx:342
 msgid "Replace this pane with {target}; choose a handoff brief or a blank switch"
 msgstr "Replace this pane with {target}; choose a handoff brief or a blank switch"
@@ -5151,6 +5156,10 @@ msgstr "Repository links (GitHub / CNB and project links)"
 #: src/features/session-info.tsx:70
 msgid "Repository root"
 msgstr "Repository root"
+
+#: src/features/me-repository-look.tsx:150
+msgid "Repository's own"
+msgstr "Repository's own"
 
 #: src/features/me-device-access.tsx:39
 msgid "Request access"
@@ -5522,11 +5531,11 @@ msgstr "Sampled every 30 seconds"
 
 #: src/features/me-agent-detail.tsx:174
 #: src/features/me-agent-detail.tsx:234
-#: src/features/me-repository-look.tsx:210
+#: src/features/me-repository-look.tsx:237
 #: src/features/session-follow-up.tsx:98
 #: src/features/session-purpose.tsx:125
 #: src/features/session-tags-editor.tsx:220
-#: src/features/session-worktree-detail.tsx:136
+#: src/features/session-worktree-detail.tsx:133
 msgid "Save"
 msgstr "Save"
 
@@ -5543,7 +5552,7 @@ msgid "Save times"
 msgstr "Save times"
 
 #: src/features/me-agent-detail.tsx:37
-#: src/features/session-worktree-detail.tsx:50
+#: src/features/session-worktree-detail.tsx:48
 msgid "Saved"
 msgstr "Saved"
 
@@ -5657,8 +5666,8 @@ msgstr "Search skills"
 msgid "Search tickets"
 msgstr "Search tickets"
 
-#: src/features/session-worktree-manager.tsx:374
-#: src/features/session-worktree-manager.tsx:375
+#: src/features/session-worktree-manager.tsx:372
+#: src/features/session-worktree-manager.tsx:373
 msgid "Search worktrees"
 msgstr "Search worktrees"
 
@@ -6207,7 +6216,7 @@ msgstr "State"
 
 #: src/features/host-details.tsx:160
 #: src/features/session-info.tsx:87
-#: src/features/session-worktree-detail.tsx:65
+#: src/features/session-worktree-detail.tsx:63
 #: src/features/ticket-info.tsx:293
 #: src/features/tickets-view.tsx:176
 msgid "Status"
@@ -6493,7 +6502,7 @@ msgstr "Terminal windows"
 msgid "Test notification sent"
 msgstr "Test notification sent"
 
-#: src/features/me-repository-look.tsx:167
+#: src/features/me-repository-look.tsx:194
 msgid "Text"
 msgstr "Text"
 
@@ -6501,6 +6510,10 @@ msgstr "Text"
 #: src/features/console-me.tsx:173
 msgid "Text caret"
 msgstr "Text caret"
+
+#: src/features/me-repository-look.tsx:186
+msgid "Text only"
+msgstr "Text only"
 
 #: src/features/session-plan-keys.tsx:55
 msgid "The agent asks:"
@@ -7011,7 +7024,7 @@ msgstr "Turn message into ticket"
 msgid "Turn off: send immediately"
 msgstr "Turn off: send immediately"
 
-#: src/features/session-worktree-detail.tsx:139
+#: src/features/session-worktree-detail.tsx:136
 msgid "Turn on write access in Settings to edit"
 msgstr "Turn on write access in Settings to edit"
 
@@ -7153,7 +7166,7 @@ msgstr "Updating your selection…"
 msgid "Updating…"
 msgstr "Updating…"
 
-#: src/features/me-repository-look.tsx:136
+#: src/features/me-repository-look.tsx:159
 msgid "Upload image"
 msgstr "Upload image"
 
@@ -7184,10 +7197,6 @@ msgstr "Use CLI default"
 #: src/features/me-app.tsx:46
 msgid "Use the browser menu: “Install app” / “Add to Home screen”."
 msgstr "Use the browser menu: “Install app” / “Add to Home screen”."
-
-#: src/features/me-repository-look.tsx:159
-msgid "Use the repository's own"
-msgstr "Use the repository's own"
 
 #: src/features/session-skills.tsx:49
 msgid "User"
@@ -7539,7 +7548,7 @@ msgid "What this session's agent was given, read from its own record. Tap one to
 msgstr "What this session's agent was given, read from its own record. Tap one to put it in the message; type @ in the message to find a skill."
 
 #: src/features/session-purpose.tsx:97
-#: src/features/session-worktree-detail.tsx:121
+#: src/features/session-worktree-detail.tsx:118
 msgid "What this workstation is for, one line"
 msgstr "What this workstation is for, one line"
 
@@ -7606,10 +7615,11 @@ msgstr "Windows capabilities unavailable"
 msgid "with what to keep"
 msgstr "with what to keep"
 
-#: src/features/me-repository-look.tsx:163
-msgid "Without an icon the text below shows, two lines."
-msgstr "Without an icon the text below shows, two lines."
+#: src/features/me-repository-look.tsx:190
+msgid "Without an icon the text below shows, in two lines."
+msgstr "Without an icon the text below shows, in two lines."
 
+#: src/features/me-repository-look.tsx:163
 #: src/features/me-habits.tsx:131
 #~ msgid "Work focus"
 #~ msgstr "Work focus"
@@ -7688,10 +7698,10 @@ msgid "Worktree removed"
 msgstr "Worktree removed"
 
 #: src/features/session-info.tsx:149
-#: src/features/session-worktree-manager.tsx:417
-#: src/features/session-worktree-manager.tsx:425
-#: src/features/session-worktree-manager.tsx:443
-#: src/features/session-worktree-manager.tsx:464
+#: src/features/session-worktree-manager.tsx:415
+#: src/features/session-worktree-manager.tsx:423
+#: src/features/session-worktree-manager.tsx:441
+#: src/features/session-worktree-manager.tsx:462
 msgid "Worktrees"
 msgstr "Worktrees"
 

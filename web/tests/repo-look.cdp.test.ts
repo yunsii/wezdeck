@@ -48,9 +48,11 @@ it('edits a repository avatar from 我的 › 仓库', async () => {
             color: body.color || undefined,
             ...(body.icon === 'upload'
               ? { icon: 'up1', icon_source: 'config' }
-              : body.icon === 'keep' && look.icon
-                ? { icon: look.icon, icon_source: look.icon_source }
-                : {}),
+              : body.icon === 'text'
+                ? { icon_source: 'text' }
+                : body.icon === 'keep' && look.icon
+                  ? { icon: look.icon, icon_source: look.icon_source }
+                  : {}),
           }
           return json({ v: 1, ok: true })
         }
@@ -88,8 +90,16 @@ it('edits a repository avatar from 我的 › 仓库', async () => {
     await page.keyboard.press('Enter')
     const sheet = page.getByTestId('repo-look-sheet')
     await sheet.waitFor()
-    // nothing configured: "the repo's own" has nothing to go back to
-    expect(await sheet.getByTestId('repo-look-auto').isDisabled()).toBe(true)
+    // nothing configured: the repo's own is the choice; the text field is
+    // the one form size (44 px, Input's field look)
+    expect(
+      await sheet.getByTestId('repo-look-auto').getAttribute('aria-checked'),
+    ).toBe('true')
+    expect(
+      await sheet
+        .getByTestId('repo-look-text')
+        .evaluate((el) => Math.round(el.getBoundingClientRect().height)),
+    ).toBeGreaterThanOrEqual(44)
     await sheet.getByTestId('repo-look-text').fill('示例仓库')
     await sheet.getByRole('radio', { name: '#be123c' }).click()
     await sheet.getByTestId('repo-look-save').click()
@@ -98,7 +108,7 @@ it('edits a repository avatar from 我的 › 仓库', async () => {
       repo: '/home/test/example',
       text: '示例仓库',
       color: '#be123c',
-      icon: 'keep',
+      icon: 'auto',
     })
     await expect.poll(() => avatar.innerText()).toBe('示例\n仓库')
 
@@ -121,9 +131,26 @@ it('edits a repository avatar from 我的 › 仓库', async () => {
       .poll(() => avatar.locator('img').getAttribute('src'))
       .toMatch(/^data:image\/svg\+xml;base64,/)
 
-    // back to the repo's own: the upload is dropped
+    // text only: no icon, the name in two lines, chosen when reopened
     await row.getByTestId('repo-look-open').click()
     await sheet.waitFor()
+    expect(
+      await sheet.getByTestId('repo-look-upload').getAttribute('aria-checked'),
+    ).toBe('true')
+    await sheet.getByTestId('repo-look-text-mode').click()
+    await sheet.getByTestId('repo-look-save').click()
+    await expect.poll(() => sheet.count()).toBe(0)
+    expect(writes.at(-1)).toMatchObject({ icon: 'text' })
+    await expect.poll(() => avatar.locator('img').count()).toBe(0)
+    await row.getByTestId('repo-look-open').click()
+    await sheet.waitFor()
+    expect(
+      await sheet
+        .getByTestId('repo-look-text-mode')
+        .getAttribute('aria-checked'),
+    ).toBe('true')
+
+    // back to the repo's own: the text-only choice is dropped
     await sheet.getByTestId('repo-look-auto').click()
     await sheet.getByTestId('repo-look-save').click()
     await expect.poll(() => sheet.count()).toBe(0)

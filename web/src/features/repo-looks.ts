@@ -15,8 +15,9 @@ export type RepoLook = {
   icon?: string
   text?: string
   color?: string
-  /** config (repos.json / an upload) or repo (found in it); host only */
-  icon_source?: 'config' | 'repo'
+  /** config (repos.json / an upload), repo (found in it) or text (the
+   *  name even where the repo has an icon); host only */
+  icon_source?: 'config' | 'repo' | 'text'
 }
 
 /** fixed looks with icon URLs (交互调试's demo); unset = the host's */

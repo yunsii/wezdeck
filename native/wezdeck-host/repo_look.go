@@ -44,7 +44,8 @@ type repoLook struct {
 	Icon  string `json:"icon,omitempty"`
 	Text  string `json:"text,omitempty"`
 	Color string `json:"color,omitempty"`
-	// IconSource: config (repos.json / an upload) or repo (found in it)
+	// IconSource: config (repos.json / an upload), repo (found in it) or
+	// text (repos.json "icon": "none": the name, never an icon)
 	IconSource string `json:"icon_source,omitempty"`
 }
 
@@ -60,6 +61,8 @@ type repoIconBlob struct {
 }
 
 const (
+	// repos.json "icon": "none" — text even when the repo has an icon
+	repoIconNone    = "none"
 	repoIconPx      = 96
 	repoIconMaxRaw  = 64 << 10
 	repoIconMaxFile = 2 << 20
@@ -178,6 +181,11 @@ func resolveRepoLook(root, name, label string, cfg map[string]repoLookConfigEntr
 	}
 	source := "none"
 	var path string
+	if entry.Icon == repoIconNone {
+		// the name in two lines even where the repo ships an icon
+		look.IconSource = "text"
+		return look, "config:text"
+	}
 	if entry.Icon != "" {
 		path = resolveRepoIconPath(root, entry.Icon)
 		source = "config"

@@ -138,7 +138,7 @@ msgstr "{label}：工作树已满（{count}/{limit}）"
 msgid "{label}: worktrees nearly full ({count}/{limit})"
 msgstr "{label}：工作树快满了（{count}/{limit}）"
 
-#: src/features/session-worktree-manager.tsx:402
+#: src/features/session-worktree-manager.tsx:400
 msgid "{linked} linked worktrees"
 msgstr "{linked} 个关联 worktree"
 
@@ -928,9 +928,9 @@ msgstr "自动标题配置已保存"
 msgid "Auto-titling restored; generating a title…"
 msgstr "已恢复自动标题，正在生成…"
 
-#: src/features/me-repository-look.tsx:192
-#: src/features/me-repository-look.tsx:193
-#: src/features/me-repository-look.tsx:199
+#: src/features/me-repository-look.tsx:219
+#: src/features/me-repository-look.tsx:220
+#: src/features/me-repository-look.tsx:226
 msgid "Automatic"
 msgstr "自动"
 
@@ -965,7 +965,7 @@ msgstr "仅可在本机打开终端"
 
 #: src/features/me-repositories.tsx:118
 #: src/features/me-repositories.tsx:119
-#: src/features/me-repository-look.tsx:106
+#: src/features/me-repository-look.tsx:111
 msgid "Avatar"
 msgstr "头像"
 
@@ -974,7 +974,7 @@ msgstr "头像"
 #: src/features/console-host.tsx:94
 #: src/features/console-me.tsx:415
 #: src/features/public-header.tsx:50
-#: src/features/session-worktree-manager.tsx:456
+#: src/features/session-worktree-manager.tsx:454
 #: src/features/ticket-header.tsx:97
 msgid "Back"
 msgstr "返回"
@@ -1066,7 +1066,7 @@ msgid "Blue"
 msgstr "蓝"
 
 #: src/features/session-info.tsx:72
-#: src/features/session-worktree-detail.tsx:70
+#: src/features/session-worktree-detail.tsx:68
 msgid "Branch"
 msgstr "分支"
 
@@ -1440,8 +1440,8 @@ msgstr "折叠会话列表"
 msgid "Collector"
 msgstr "采集耗时"
 
-#: src/features/me-repository-look.tsx:178
-#: src/features/me-repository-look.tsx:182
+#: src/features/me-repository-look.tsx:205
+#: src/features/me-repository-look.tsx:209
 #: src/features/session-tag-filter.tsx:401
 msgid "Colour"
 msgstr "颜色"
@@ -1743,8 +1743,8 @@ msgstr "复制链接"
 
 #: src/features/host-file-sheet.tsx:95
 #: src/features/host-file-sheet.tsx:96
-#: src/features/session-worktree-detail.tsx:81
-#: src/features/session-worktree-detail.tsx:82
+#: src/features/session-worktree-detail.tsx:79
+#: src/features/session-worktree-detail.tsx:80
 #: src/features/session-worktree-manager.tsx:225
 #: src/features/session-worktree-manager.tsx:226
 msgid "Copy path"
@@ -2141,7 +2141,7 @@ msgstr "终端空闲"
 msgid "Desktop"
 msgstr "桌面"
 
-#: src/features/session-worktree-detail.tsx:72
+#: src/features/session-worktree-detail.tsx:70
 #: src/features/session-worktree-manager.tsx:124
 #: src/features/session-worktree-manager.tsx:202
 msgid "Detached"
@@ -2918,7 +2918,8 @@ msgstr "WebSocket 怎么计费"
 msgid "I/O pressure"
 msgstr "I/O 压力"
 
-#: src/features/me-repository-look.tsx:129
+#: src/features/me-repository-look.tsx:134
+#: src/features/me-repository-look.tsx:137
 msgid "Icon"
 msgstr "图标"
 
@@ -3738,7 +3739,7 @@ msgstr "新会话组"
 #: src/features/session-info.tsx:464
 #: src/features/session-new-header.tsx:41
 #: src/features/session-row-menu.tsx:184
-#: src/features/session-worktree-detail.tsx:172
+#: src/features/session-worktree-detail.tsx:169
 msgid "New session in this group"
 msgstr "在此组新建会话"
 
@@ -3906,7 +3907,7 @@ msgstr "还没有人工消息"
 msgid "No large rebuildable cache found"
 msgstr "未发现较大的可重建缓存"
 
-#: src/features/session-worktree-manager.tsx:397
+#: src/features/session-worktree-manager.tsx:395
 msgid "No linked worktrees"
 msgstr "没有关联的工作树"
 
@@ -4149,7 +4150,7 @@ msgstr "现在没有等你处理的工单。需要你回复或运行失败的会
 
 #: src/features/session-new-panels.tsx:173
 #: src/features/session-skills.tsx:310
-#: src/features/session-worktree-manager.tsx:397
+#: src/features/session-worktree-manager.tsx:395
 msgid "Nothing matches"
 msgstr "没有匹配项"
 
@@ -4330,7 +4331,7 @@ msgid "Open repository links (key: l)"
 msgstr "打开仓库外链（快捷键：l）"
 
 #: src/features/session-delete.tsx:190
-#: src/features/session-worktree-detail.tsx:157
+#: src/features/session-worktree-detail.tsx:154
 msgid "Open session"
 msgstr "打开会话"
 
@@ -4541,7 +4542,7 @@ msgid "Paste"
 msgstr "粘贴"
 
 #: src/features/host-file-sheet.tsx:108
-#: src/features/session-worktree-detail.tsx:76
+#: src/features/session-worktree-detail.tsx:74
 msgid "Path"
 msgstr "路径"
 
@@ -4697,7 +4698,7 @@ msgstr "拆分方案：{n} 张子单"
 msgid "Pull last week's metrics into the weekly report."
 msgstr "把上周的数据拉进周报里。"
 
-#: src/features/session-worktree-detail.tsx:111
+#: src/features/session-worktree-detail.tsx:109
 msgid "Purpose"
 msgstr "用途"
 
@@ -5024,6 +5025,10 @@ msgstr "重命名窗口"
 msgid "Replace API key"
 msgstr "更换 API 密钥"
 
+#: src/features/me-repository-look.tsx:159
+msgid "Replace image"
+msgstr "换一张图"
+
 #: src/features/session-handoff.tsx:342
 msgid "Replace this pane with {target}; choose a handoff brief or a blank switch"
 msgstr "将此窗格替换为 {target}；选择交接简报或空白切换"
@@ -5148,6 +5153,10 @@ msgstr "仓库外链（GitHub / CNB 及项目外链）"
 #: src/features/session-info.tsx:70
 msgid "Repository root"
 msgstr "仓库根目录"
+
+#: src/features/me-repository-look.tsx:150
+msgid "Repository's own"
+msgstr "仓库自带"
 
 #: src/features/me-device-access.tsx:39
 msgid "Request access"
@@ -5519,11 +5528,11 @@ msgstr "每 30 秒采样"
 
 #: src/features/me-agent-detail.tsx:174
 #: src/features/me-agent-detail.tsx:234
-#: src/features/me-repository-look.tsx:210
+#: src/features/me-repository-look.tsx:237
 #: src/features/session-follow-up.tsx:98
 #: src/features/session-purpose.tsx:125
 #: src/features/session-tags-editor.tsx:220
-#: src/features/session-worktree-detail.tsx:136
+#: src/features/session-worktree-detail.tsx:133
 msgid "Save"
 msgstr "保存"
 
@@ -5540,7 +5549,7 @@ msgid "Save times"
 msgstr "保存时间"
 
 #: src/features/me-agent-detail.tsx:37
-#: src/features/session-worktree-detail.tsx:50
+#: src/features/session-worktree-detail.tsx:48
 msgid "Saved"
 msgstr "已保存"
 
@@ -5654,8 +5663,8 @@ msgstr "搜索能力"
 msgid "Search tickets"
 msgstr "搜索工单"
 
-#: src/features/session-worktree-manager.tsx:374
-#: src/features/session-worktree-manager.tsx:375
+#: src/features/session-worktree-manager.tsx:372
+#: src/features/session-worktree-manager.tsx:373
 msgid "Search worktrees"
 msgstr "搜索工作树"
 
@@ -6204,7 +6213,7 @@ msgstr "状态"
 
 #: src/features/host-details.tsx:160
 #: src/features/session-info.tsx:87
-#: src/features/session-worktree-detail.tsx:65
+#: src/features/session-worktree-detail.tsx:63
 #: src/features/ticket-info.tsx:293
 #: src/features/tickets-view.tsx:176
 msgid "Status"
@@ -6490,7 +6499,7 @@ msgstr "终端窗口"
 msgid "Test notification sent"
 msgstr "已发送测试通知"
 
-#: src/features/me-repository-look.tsx:167
+#: src/features/me-repository-look.tsx:194
 msgid "Text"
 msgstr "文字"
 
@@ -6498,6 +6507,10 @@ msgstr "文字"
 #: src/features/console-me.tsx:173
 msgid "Text caret"
 msgstr "输入光标"
+
+#: src/features/me-repository-look.tsx:186
+msgid "Text only"
+msgstr "用文字"
 
 #: src/features/session-plan-keys.tsx:55
 msgid "The agent asks:"
@@ -7008,7 +7021,7 @@ msgstr "将消息转为工单"
 msgid "Turn off: send immediately"
 msgstr "关闭，改为立即发送"
 
-#: src/features/session-worktree-detail.tsx:139
+#: src/features/session-worktree-detail.tsx:136
 msgid "Turn on write access in Settings to edit"
 msgstr "在设置中启用写入后可编辑"
 
@@ -7150,7 +7163,7 @@ msgstr "正在更新选择……"
 msgid "Updating…"
 msgstr "更新中…"
 
-#: src/features/me-repository-look.tsx:136
+#: src/features/me-repository-look.tsx:159
 msgid "Upload image"
 msgstr "上传图片"
 
@@ -7181,10 +7194,6 @@ msgstr "使用 CLI 默认模型"
 #: src/features/me-app.tsx:46
 msgid "Use the browser menu: “Install app” / “Add to Home screen”."
 msgstr "用浏览器菜单里的「安装应用」或「添加到主屏幕」。"
-
-#: src/features/me-repository-look.tsx:159
-msgid "Use the repository's own"
-msgstr "用仓库自带的"
 
 #: src/features/session-skills.tsx:49
 msgid "User"
@@ -7536,7 +7545,7 @@ msgid "What this session's agent was given, read from its own record. Tap one to
 msgstr "这个会话的 agent 实际加载的能力。点选后可放入消息；输入 @ 可查找能力。"
 
 #: src/features/session-purpose.tsx:97
-#: src/features/session-worktree-detail.tsx:121
+#: src/features/session-worktree-detail.tsx:118
 msgid "What this workstation is for, one line"
 msgstr "这个工作站做什么，一行"
 
@@ -7603,10 +7612,11 @@ msgstr "Windows 能力不可用"
 msgid "with what to keep"
 msgstr "说明要保留什么"
 
-#: src/features/me-repository-look.tsx:163
-msgid "Without an icon the text below shows, two lines."
+#: src/features/me-repository-look.tsx:190
+msgid "Without an icon the text below shows, in two lines."
 msgstr "没有图标时显示下面的文字，分两行。"
 
+#: src/features/me-repository-look.tsx:163
 #: src/features/me-habits.tsx:131
 #~ msgid "Work focus"
 #~ msgstr "工作重点"
@@ -7685,10 +7695,10 @@ msgid "Worktree removed"
 msgstr "工作树已移除"
 
 #: src/features/session-info.tsx:149
-#: src/features/session-worktree-manager.tsx:417
-#: src/features/session-worktree-manager.tsx:425
-#: src/features/session-worktree-manager.tsx:443
-#: src/features/session-worktree-manager.tsx:464
+#: src/features/session-worktree-manager.tsx:415
+#: src/features/session-worktree-manager.tsx:423
+#: src/features/session-worktree-manager.tsx:441
+#: src/features/session-worktree-manager.tsx:462
 msgid "Worktrees"
 msgstr "工作树"
 

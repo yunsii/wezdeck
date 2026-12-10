@@ -4,7 +4,8 @@ package main
 // settings, saved to wezterm-x/local/repos.json under the checkout's name
 // (the file a human edits too). icon: "keep" the configured one, "auto"
 // (drop it: the repo's own icon, else the name), or "upload" with
-// icon_mime / icon_data (base64) — kept under ~/.config/wezdeck/repo-icons/.
+// icon_mime / icon_data (base64) — kept under ~/.config/wezdeck/repo-icons/,
+// or "text" (`"icon": "none"`: the name even where the repo has an icon).
 // An entry left with nothing is removed.
 
 import (
@@ -82,6 +83,8 @@ func setRepoLook(args json.RawMessage) (any, error) {
 	case "", "keep":
 	case "auto":
 		entry.Icon = ""
+	case "text":
+		entry.Icon = repoIconNone
 	case "upload":
 		saved, err := saveRepoIconUpload(name, in.IconMime, in.IconData)
 		if err != nil {
@@ -89,7 +92,7 @@ func setRepoLook(args json.RawMessage) (any, error) {
 		}
 		entry.Icon = saved
 	default:
-		return nil, errors.New("repo.look.set: icon is keep, auto or upload")
+		return nil, errors.New("repo.look.set: icon is keep, auto, text or upload")
 	}
 	if entry == (repoLookConfigEntry{}) {
 		delete(cfg, name)
