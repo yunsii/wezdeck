@@ -152,5 +152,6 @@ export async function watchFrames(
     step.then && step.then.do !== 'watch' ? await run(step.then) : undefined
   await new Promise((r) => setTimeout(r, Math.min(step.ms ?? 1200, 5_000)))
   done = true
-  return { then, frames }
+  // not `frames`: each step answer carries its own frame stats under it
+  return { then, samples: frames }
 }
