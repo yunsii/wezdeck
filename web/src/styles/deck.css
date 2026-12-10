@@ -317,19 +317,17 @@ li[data-worktree][data-handled]::after {
   --row-fill: var(--brand-surface);
   --dot-ring: var(--brand-surface);
 }
-html[data-theme] .list-row[data-selected],
-html[data-theme] .list-row[data-selected]:hover,
-html[data-theme] .list-row[data-selected]:active {
+/* not under the sliding block: there the block is the tint, and a selected
+   row lit itself at once (hovered and pressed by the click) before the block
+   arrived (2026-12-10) — it keeps only the plain hover / press */
+html[data-theme] .list-row[data-selected]:not([data-row-indicator] *),
+html[data-theme] .list-row[data-selected]:not([data-row-indicator] *):hover,
+html[data-theme] .list-row[data-selected]:not([data-row-indicator] *):active {
   background-color: color-mix(
     in srgb,
     var(--list-row-accent) var(--row-tint-open),
     transparent
   );
-}
-html[data-theme]
-  [data-row-indicator]
-  .list-row[data-selected]:not(:hover, :active) {
-  background-color: transparent;
 }
 
 /* A session row arriving or leaving (rowPresence, session-row-motion.tsx):
