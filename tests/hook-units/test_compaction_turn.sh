@@ -151,23 +151,18 @@ hook "$sb" compacted SessionStart
 check "late compacted is a no-op" "$(entry "$sb" '.status')/$(entry "$sb" '.running_kind // "none"')" "running/none"
 rm -rf "$sb"
 
-echo "manual /compact after the turn"
+echo "compaction after the turn (idle auto or manual /compact)"
 sb="$(new_sandbox)"
 t0=1796900000000
 WEZDECK_ATTENTION_NOW_MS=$t0 hook "$sb" running UserPromptSubmit
 WEZDECK_ATTENTION_NOW_MS=$((t0 + 1000)) hook "$sb" done Stop
-done_before="$(entry "$sb" '[.ts, .reason, (.turn_started // "none")] | map(tostring) | join("|")')"
+done_before="$(entry "$sb" '. | tojson')"
+# a finished session is not working again: no 进行中 row, no new done ts
+# (which re-marked it unread and pushed 已完成, 2026-12-10)
 WEZDECK_ATTENTION_NOW_MS=$((t0 + 600000)) hook "$sb" compacting PreCompact
-check "compacting shows as running" "$(entry "$sb" '.status')/$(entry "$sb" '.running_kind')" "running/compacting"
-check "came from done" "$(entry "$sb" '.compact_from')" "done"
+check "compacting leaves the done untouched" "$(entry "$sb" '. | tojson')" "$done_before"
 WEZDECK_ATTENTION_NOW_MS=$((t0 + 690000)) hook "$sb" compacted SessionStart
-check "back to done" "$(entry "$sb" '.status')" "done"
-# the same done as before: its ts is what the page's seen-ack and the done
-# push key on, so a new one re-marked it unread and pushed "已完成" again
-# (2026-12-10: an 81 s idle compaction of a finished session did both)
-check "the done is the old one" \
-  "$(entry "$sb" '[.ts, .reason, (.turn_started // "none")] | map(tostring) | join("|")')" "$done_before"
-check "no compaction left over" "$(entry "$sb" '[.compact_from, .compact_done] | map(. // "none") | join("/")')" "none/none"
+check "compacted leaves the done untouched" "$(entry "$sb" '. | tojson')" "$done_before"
 rm -rf "$sb"
 
 echo "manual /compact with no entry"
