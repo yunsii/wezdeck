@@ -2,7 +2,7 @@
 // covers: web/src/features/console-interactions-row-switch.tsx web/src/features/session-row-motion.tsx web/src/lib/slide-indicator.tsx
 // covers: web/src/features/session-list-item.tsx web/src/styles/deck.css
 import { chromium } from '@playwright/test'
-import type { Browser, Page } from '@playwright/test'
+import type { Browser, Locator, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { hydrated } from './hydrated'
 
@@ -60,6 +60,142 @@ async function framesOf(page: Page, act: () => Promise<void>, ms = 500) {
         }
       ).__frames,
   )
+}
+
+type RowTop = (id: string) => Promise<number>
+
+/** a mouse click moves the block on the press, with no press tint ahead of it */
+async function checkPressSlide(page: Page, demo: Locator, rowTop: RowTop) {
+  // a mouse click (hovered, pressed): the target row must not light up
+  // with the open-row tint before the block arrives — under the block a
+  // selected row shows only its hover / press (2026-12-10: it showed the
+  // full tint at once, then the block slid over it)
+  const tintOf = (id: string, tint = '--row-tint-open') =>
+    demo
+      .locator(`li:not([data-leaving]) [data-session="demo-row-${id}-0"]`)
+      .evaluate((el, tint) => {
+        const probe = document.createElement('i')
+        probe.style.backgroundColor = `color-mix(in srgb, var(--list-row-accent) var(${tint}), transparent)`
+        el.append(probe)
+        const fill = getComputedStyle(probe).backgroundColor
+        probe.remove()
+        return fill
+      }, tint)
+  const openTint = await tintOf('switch-c')
+  const pressTint = await tintOf('switch-c', '--row-tint-press')
+  const target = demo.locator(
+    'li:not([data-leaving]) [data-session="demo-row-switch-c-0"]',
+  )
+  const box = (await target.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.waitForTimeout(200)
+  await page.evaluate(() => {
+    const out: Array<string> = []
+    ;(window as unknown as { __bg: Array<string> }).__bg = out
+    const row = document.querySelector(
+      '[data-testid=row-switch-list] [data-session="demo-row-switch-c-0"]',
+    )!
+    const until = performance.now() + 400
+    const step = () => {
+      out.push(getComputedStyle(row).backgroundColor)
+      if (performance.now() < until) requestAnimationFrame(step)
+    }
+    requestAnimationFrame(step)
+  })
+  const blockTop = () =>
+    page.evaluate(() => {
+      const list = document.querySelector('[data-testid=row-switch-list]')!
+      const block = list.querySelector(':scope > [data-slide-indicator]')!
+      return (
+        block.getBoundingClientRect().top - list.getBoundingClientRect().top
+      )
+    })
+  const targetTop = await rowTop('switch-c')
+  const startTop = await blockTop()
+  // the press itself moves the block (2026-12-11: the row lit up first,
+  // then the block came on release)
+  await page.mouse.down()
+  await page.waitForTimeout(80)
+  const pressedTop = await blockTop()
+  expect(
+    Math.abs(pressedTop - startTop),
+    `block during the press: ${startTop} → ${pressedTop} (row ${targetTop})`,
+  ).toBeGreaterThan(1)
+  await page.mouse.up()
+  await page.waitForTimeout(450)
+  expect(Math.abs((await blockTop()) - targetTop)).toBeLessThan(1)
+  const fills = await page.evaluate(
+    () => (window as unknown as { __bg: Array<string> }).__bg,
+  )
+  expect(fills, `row fills: ${[...new Set(fills)].join(' | ')}`).not.toContain(
+    openTint,
+  )
+  expect(
+    fills,
+    `no press darkening ahead of the block: ${[...new Set(fills)].join(' | ')}`,
+  ).not.toContain(pressTint)
+
+  // pressed, then let go off the row: no click, the block goes back
+  const other = (await demo
+    .locator('li:not([data-leaving]) [data-session="demo-row-switch-d-0"]')
+    .boundingBox())!
+  await page.mouse.move(other.x + other.width / 2, other.y + other.height / 2)
+  await page.mouse.down()
+  await page.waitForTimeout(60)
+  await page.mouse.move(other.x + other.width / 2, other.y - 400)
+  await page.mouse.up()
+  await page.waitForTimeout(450)
+  expect(Math.abs((await blockTop()) - targetTop)).toBeLessThan(1)
+}
+
+/** t: a row jumping within its section leaves and arrives, the rows between follow */
+async function checkJump(page: Page, rowTop: RowTop) {
+  // t: new activity on the bottom live row (switch-d) sorts it to the
+  // top — it fades out and closes where it was, opens and fades in at the
+  // top, and the rows between move down with the heights, over several
+  // frames, not in one jump (no transform: session-row-moves.ts)
+  const aBefore = await rowTop('switch-a')
+  await page.evaluate(() => {
+    const out: Array<number> = []
+    ;(window as unknown as { __aTops: Array<number> }).__aTops = out
+    const list = document.querySelector('[data-testid=row-switch-list]')!
+    const until = performance.now() + 700
+    const step = () => {
+      const row = list.querySelector(
+        'li:not([data-leaving]) [data-session="demo-row-switch-a-0"]',
+      )!
+      out.push(
+        row.getBoundingClientRect().top - list.getBoundingClientRect().top,
+      )
+      if (performance.now() < until) requestAnimationFrame(step)
+    }
+    requestAnimationFrame(step)
+  })
+  const bumped = await framesOf(page, () => page.keyboard.press('t'), 700)
+  const aTops = await page.evaluate(
+    () => (window as unknown as { __aTops: Array<number> }).__aTops,
+  )
+  const aAfter = await rowTop('switch-a')
+  expect(aAfter - aBefore, 'switch-a moved down one row').toBeGreaterThan(60)
+  const aBetween = aTops.filter((top) => top > aBefore + 1 && top < aAfter - 1)
+  expect(
+    aBetween.length,
+    `switch-a tops ${aTops.join(',')}`,
+  ).toBeGreaterThanOrEqual(2)
+  const d = 'demo-row-switch-d-0'
+  const dLeaving = bumped
+    .filter((f) => `${d}:leaving` in f.veil)
+    .map((f) => f.veil[`${d}:leaving`])
+  const dArriving = bumped.filter((f) => d in f.veil).map((f) => f.veil[d])
+  expect(
+    dLeaving.some((v) => v > 0.1 && v < 0.9),
+    `leaving ${dLeaving}`,
+  ).toBe(true)
+  expect(
+    dArriving.some((v) => v > 0.1 && v < 0.9),
+    `arriving ${dArriving}`,
+  ).toBe(true)
+  expect(await rowTop('switch-d')).toBeLessThan(aAfter)
 }
 
 describe('Session row switch demo', () => {
@@ -139,53 +275,7 @@ describe('Session row switch demo', () => {
       ).toBeGreaterThanOrEqual(2)
       expect(Math.abs(slide[slide.length - 1].top - to)).toBeLessThan(1)
 
-      // a mouse click (hovered, pressed): the target row must not light up
-      // with the open-row tint before the block arrives — under the block a
-      // selected row shows only its hover / press (2026-12-10: it showed the
-      // full tint at once, then the block slid over it)
-      const tintOf = (id: string) =>
-        demo
-          .locator(`li:not([data-leaving]) [data-session="demo-row-${id}-0"]`)
-          .evaluate((el) => {
-            const probe = document.createElement('i')
-            probe.style.backgroundColor =
-              'color-mix(in srgb, var(--list-row-accent) var(--row-tint-open), transparent)'
-            el.append(probe)
-            const tint = getComputedStyle(probe).backgroundColor
-            probe.remove()
-            return tint
-          })
-      const openTint = await tintOf('switch-c')
-      const target = demo.locator(
-        'li:not([data-leaving]) [data-session="demo-row-switch-c-0"]',
-      )
-      const box = (await target.boundingBox())!
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-      await page.waitForTimeout(200)
-      await page.evaluate(() => {
-        const out: Array<string> = []
-        ;(window as unknown as { __bg: Array<string> }).__bg = out
-        const row = document.querySelector(
-          '[data-testid=row-switch-list] [data-session="demo-row-switch-c-0"]',
-        )!
-        const until = performance.now() + 400
-        const step = () => {
-          out.push(getComputedStyle(row).backgroundColor)
-          if (performance.now() < until) requestAnimationFrame(step)
-        }
-        requestAnimationFrame(step)
-      })
-      await page.mouse.down()
-      await page.waitForTimeout(80)
-      await page.mouse.up()
-      await page.waitForTimeout(450)
-      const fills = await page.evaluate(
-        () => (window as unknown as { __bg: Array<string> }).__bg,
-      )
-      expect(
-        fills,
-        `row fills: ${[...new Set(fills)].join(' | ')}`,
-      ).not.toContain(openTint)
+      await checkPressSlide(page, demo, rowTop)
       await page.mouse.move(0, 0)
       await focusArea()
       await page.keyboard.press('k')
@@ -214,11 +304,14 @@ describe('Session row switch demo', () => {
       ).toBeLessThan(1)
       if (SHOT) await demo.screenshot({ path: `${SHOT}-2.png` })
 
+      await checkJump(page, rowTop)
+
       // s: slow motion — the same one-row slide takes about four times
       // the frames
       await page.keyboard.press('s')
       await expect.poll(() => demo.getAttribute('data-slow')).toBe('')
-      const a = await rowTop('switch-c')
+      // t put switch-d first: g goes there, j to switch-a below it
+      const a = await rowTop('switch-d')
       await page.keyboard.press('g')
       await page.waitForTimeout(1500)
       const b = await rowTop('switch-a')

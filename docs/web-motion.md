@@ -19,7 +19,13 @@ re-rendering on the main thread stalled them (2026-12-03) — and
 `MotionConfig reducedMotion="user"` (opacity only under reduced motion).
 A selected block moving between items is `SlideIndicator`
 (`lib/slide-indicator.tsx`): one element per group, a CSS transform
-transition (FLIP) the compositor runs, started on the click itself; the
+transition (FLIP) the compositor runs, started by a mouse or pen **press**
+(pointerdown; back if released off the item or cancelled) and by a touch
+tap's click — as Radix Tabs and native segmented controls do: started on the
+click, the target row lit up (hover, then press) for the ~100 ms of the
+press before the block left (2026-12-11); a list under the block drops its
+press tint while a press slides (`data-press-slide`), and a finger keeps the
+click because its press may start a scroll; the
 heavy switch it causes runs `afterPaint` (a frame later), so it is already
 on the compositor. Measured at 4x CPU: it starts 3–5 ms after the click and
 advances every frame through 90–380 ms list renders (screencast frames).
@@ -32,6 +38,12 @@ antialiasing on HiDPI — the 12-03 glide's flicker; a jump past ~3 rows
 it follows its row for 600 ms after a switch, as a row opening or closing
 moves it with no render. Rows carry `data-slide-key`; a row's leaving copy
 is skipped. Settings-style menus (主机 / 我的 / 诊断) keep an instant swap.
+The block is the **wide split's** only: a phone has no open row beside the
+list — its last-opened mark (`SessionSelection`) says where you were — and
+the block drawn over that mark on a tap made the row switch on the way in
+and again on the way back (2026-12-11). Under the block a selected row
+paints no tint of its own, only hover / press: a click hovers and presses
+its target, and the row lit up before the block arrived (2026-12-10).
 
 | Change                                       | How                                                                                                                                                                                         | Timing                                              |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
@@ -43,6 +55,7 @@ is skipped. Settings-style menus (主机 / 我的 / 诊断) keep an instant swap
 | a category (工单 status keys, any `Segmented`) | A tap: the selected block slides (`SlideIndicator`) and the list swaps a frame later, at once — a page slide-in after the tap read as lag (2026-12-03). A sideways drag on a phone pages (`view-swipe.tsx`): the list follows the finger with the view beside it, both opaque; let go past 30 % of the width (or flick) and it slides over, short of it it springs back, past either end it moves a quarter of the finger and springs back. One transform on the track, a CSS transition; the swap commits with `flushSync` in the frame the transform resets | block short; page follows the finger, release medium |
 | the open row of a split list (会话 / 工单)    | The tint slides from the old row to the new (`RowSelectionIndicator`), fading in on the row when it is more than ~3 rows away; keyboard (j / k, Alt+j) and taps alike. 交互调试 › 会话行切换 shows it with a ×4 slow motion | 180 ms, standard |
 | a session row / list section comes or goes  | Leaving, a veil of the list's surface fades in over it, then its height closes; arriving, its height opens, then the veil lifts (`rowPresence`, `--row-veil` on `li[data-worktree]::before`, under the selection block) — a background colour and a height, no opacity, no transform, so it is allowed in the wide split; a row changing section fades out in the old one while it opens and fades in in the new, the copy leaving is `inert`; `AnimatePresence initial={false}` under a list keyed by tag, so a tag filter or page swap animates nothing; rows keyed by worktree, so a row gaining a second session stays one row | veil exit then height short (leave); height medium, veil short after an exit's beat (enter) |
+| a session row jumps within its section (new activity sorts it to the top) | The same leave and arrive as a section change: the fewest rows whose move explains the new order (longest run kept, `session-row-moves.ts`) get a fresh key, so the old copy fades out and closes while the new opens and fades in, the rows between moving with the heights — never a transform over the neighbours (layers in the wide split) nor motion's `layout` (stalled under list renders); the focused row never jumps (a new key drops focus). 交互调试 › 会话行切换: t | as a section change |
 | a list row is read (dims)                  | A veil of the list's surface at 45 % fades in over the row (`li[data-handled]::after`, `deck.css`), as opacity 0.55 looked — a `background-color` transition, paint only, so allowed in the wide split; the `opacity-55` class had switched in one frame | medium, standard |
 | the global banner shows / clears            | `GlobalBanner` slides its row's height between the notch and its own (the page gives the notch up in the same frame), its text sliding down from under the top edge; closing keeps the last text and leaves in the frame the page takes the notch back; every frame scrolls the page by however far the reader's middle element moved. No opacity; `data-sliding` while it moves | open medium + enter curve; close exit + exit curve |
 
@@ -51,10 +64,22 @@ Rules: states move one way (a list row is hover 9 % → pressed 12 % → open
 between two unrelated `box-shadow`s (a 999 px veil into a 3 px bar painted
 the row solid blue); prefer `opacity` / `transform` over `background-color`
 for anything that changes while content renders (a background transition
-froze ~140 ms and jumped); travel stays small (≤ 8 px). Verify with
+froze ~140 ms and jumped); travel stays small (≤ 8 px). A phone push paints what the list should
+show on the way back **before** it navigates (the last-opened mark,
+`useMarkOpening`: two frames): Android's back swipe shows a screenshot of
+the page as it was left, then the live page, so anything changed in the
+same task as the push switches again on the swipe — the in-app back button
+never shows it, so test both ways back. Verify with
 `scripts/dev/web-frame-probe.sh` ([`remote-access.md`](remote-access.md#testing-locally)):
 `grey-step`, `snap`, `row-fill` and the other findings fail the run, `jank`
-(main-thread stalls) is reported as a warning.
+(main-thread stalls) is reported as a warning. A switch has a case per way
+in — keyboard, mouse click (hovered and pressed), touch tap — each read
+frame by frame: the row-switch tests once drove keys only and missed the
+click's early tint. On the person's phone, `wezdeck-host diag` with a
+`watch` step records each frame around a `click`, `back` or `navigate`
+(`replace: true` is the detail's own switch) — [`remote-sessions.md`](remote-sessions.md);
+it reads the DOM, so a frame only the browser draws (the swipe's
+screenshot) shows up as the first live frame already right.
 
 Queued user bubbles keep their opacity during entry, then use the medium
 opacity transition when the transcript confirms delivery. A bubble stays

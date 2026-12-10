@@ -302,6 +302,16 @@ li[data-worktree][data-handled]::after {
     transparent
   );
 }
+/* a mouse press under the sliding block moves the block at once
+   (slide-indicator.tsx): the row keeps its hover, no press darkening ahead
+   of the block */
+[data-row-indicator][data-press-slide] .list-row:active {
+  background-color: color-mix(
+    in srgb,
+    var(--list-row-accent) var(--row-tint-hover),
+    transparent
+  );
+}
 .list-row.row-selected::before {
   background-color: var(--list-row-accent);
 }

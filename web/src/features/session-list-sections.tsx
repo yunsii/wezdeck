@@ -13,6 +13,7 @@ import { Button } from '#/components/ui/button'
 import { trace } from '#/lib/client-trace'
 import { cn } from '#/lib/utils'
 import type { SessionChat } from './session-chats'
+import { useJumpKeys } from './session-row-moves'
 import { ChatListItem } from './session-list-item'
 import { ROW_PRESENCE } from './session-row-motion'
 import type { ViewRepoGroup } from './session-view-groups'
@@ -60,6 +61,7 @@ export function ListSectionBlock({
       // not remembered: it folds again next time
     }
   }
+  const jumpKey = useJumpKeys(rows.map((chat) => chat.key))
   const Chevron = open ? ChevronDown : ChevronRight
   const label = (
     <>
@@ -97,8 +99,10 @@ export function ListSectionBlock({
           {rows.map((chat) => (
             <ChatListItem
               // the worktree, or the group: a row that gains a session stays
-              // the same row instead of leaving and coming
-              key={chat.key}
+              // the same row instead of leaving and coming — unless it jumps
+              // within the section, then it leaves and arrives
+              // (session-row-moves.ts)
+              key={jumpKey(chat.key)}
               chat={chat}
               section={chat.section}
               dimmed={chat.handled}

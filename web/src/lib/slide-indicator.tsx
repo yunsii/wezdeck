@@ -165,25 +165,63 @@ export function SlideIndicator({
     const container = ref.current?.parentElement
     if (!container) return
     let timer = 0
-    const onClick = (event: MouseEvent) => {
-      // a modified click opens a new tab: nothing changes here
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.button)
-        return
+    const itemAt = (event: MouseEvent) => {
       const item = (event.target as Element | null)?.closest<HTMLElement>(
         '[data-slide-key]',
       )
       const key = item?.dataset.slideKey
-      if (!item || key === undefined || !container.contains(item)) return
-      if (key === at.current?.key) return
-      pending.current = key
-      placeOn(item, key, true)
-      keepFollowing()
+      return item && key !== undefined && container.contains(item)
+        ? { item, key }
+        : null
+    }
+    const onClick = (event: MouseEvent) => {
+      // a modified click opens a new tab: nothing changes here
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.button)
+        return
+      const hit = itemAt(event)
+      if (!hit) return
+      // already there: the press moved it (onDown), or it is the open one
+      if (hit.key !== pending.current) {
+        if (hit.key === at.current?.key) return
+        pending.current = hit.key
+        placeOn(hit.item, hit.key, true)
+        keepFollowing()
+      }
       clearTimeout(timer)
       timer = window.setTimeout(() => {
         pending.current = null
         sync(true)
       }, REFUSED_MS)
     }
+    // A mouse or pen press moves the block at once, not on release: a click
+    // is ~100 ms of press, and the row lit up (hover, then press) while the
+    // block waited for it (2026-12-11, "highlights first, then slides"). The
+    // press is the feedback, so a list under the block drops its press tint
+    // (deck.css, data-press-slide). Released off the item or cancelled: back.
+    // Touch keeps the click: a finger's press may start a scroll.
+    const onDown = (event: PointerEvent) => {
+      if (event.pointerType === 'touch' || event.button) return
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return
+      const hit = itemAt(event)
+      if (!hit || hit.key === at.current?.key) return
+      pending.current = hit.key
+      placeOn(hit.item, hit.key, true)
+      keepFollowing()
+      container.dataset.pressSlide = ''
+      const end = (up: PointerEvent) => {
+        window.removeEventListener('pointerup', end, true)
+        window.removeEventListener('pointercancel', end, true)
+        delete container.dataset.pressSlide
+        const kept =
+          up.type === 'pointerup' && hit.item.contains(up.target as Node)
+        if (kept || pending.current !== hit.key) return
+        pending.current = null
+        sync(true)
+      }
+      window.addEventListener('pointerup', end, true)
+      window.addEventListener('pointercancel', end, true)
+    }
+    container.addEventListener('pointerdown', onDown, true)
     container.addEventListener('click', onClick, true)
     // a finished slide: later moves of the same item track it exactly
     const el = ref.current
@@ -198,6 +236,7 @@ export function SlideIndicator({
       cancelAnimationFrame(follow.current)
       el?.removeEventListener('transitionend', settle)
       container.removeEventListener('click', onClick, true)
+      container.removeEventListener('pointerdown', onDown, true)
       observer.disconnect()
     }
     // the helpers read refs only

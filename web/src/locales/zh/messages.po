@@ -2803,7 +2803,7 @@ msgstr "把活儿以工单的形式交给另一个仓库。后台智能体负责
 msgid "Handed off to {toAgent}"
 msgstr "已接力给 {toAgent}"
 
-#: src/features/session-list-sections.tsx:67
+#: src/features/session-list-sections.tsx:69
 msgctxt "session list section"
 msgid "Handled"
 msgstr "已处理"

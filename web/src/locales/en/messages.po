@@ -2806,7 +2806,7 @@ msgstr "Hand work to another repository as a ticket. A headless agent researches
 msgid "Handed off to {toAgent}"
 msgstr "Handed off to {toAgent}"
 
-#: src/features/session-list-sections.tsx:67
+#: src/features/session-list-sections.tsx:69
 msgctxt "session list section"
 msgid "Handled"
 msgstr "Handled"

@@ -14,6 +14,7 @@ import { cn } from '#/lib/utils'
 import type { SessionCard } from './session-card'
 import { chatPreview } from './session-chats'
 import { ChatListItem } from './session-list-item'
+import { useJumpKeys } from './session-row-moves'
 import { useChatPreviewLabels, useChatTimeLabel } from './session-list'
 import { RowMotionScale, RowSelectionIndicator } from './session-row-motion'
 import { chatOf } from './console-interactions-session-rows'
@@ -66,11 +67,13 @@ export function RowSwitchDemo() {
     () => new Set(['switch-e', 'switch-f']),
   )
   const [selected, setSelected] = useState(sessionOf('switch-a'))
+  // the rows' order, newest activity first: t brings the bottom one up
+  const [rank, setRank] = useState(() => ROWS.map(({ id }) => id))
   const [slow, setSlow] = useState(false)
   const scale = slow ? SLOW : 1
-  const chats = ROWS.map(({ id, row }) => ({
+  const chats = rank.map((id) => ({
     id,
-    chat: chatOf({ id, rows: [row] }),
+    chat: chatOf({ id, rows: [ROWS.find((row) => row.id === id)!.row] }),
   }))
   const live = chats.filter(({ id }) => !handled.has(id))
   const done = chats.filter(({ id }) => handled.has(id))
@@ -90,6 +93,12 @@ export function RowSwitchDemo() {
       return next
     })
   }
+  /** new activity on the bottom row of the first section: it sorts up */
+  const bump = () => {
+    const last = live.at(-1)?.id
+    if (!last) return
+    setRank((prev) => [last, ...prev.filter((id) => id !== last)])
+  }
   const onKey = (event: KeyboardEvent) => {
     const act: Partial<Record<string, () => void>> = {
       ArrowDown: () => move(1),
@@ -99,6 +108,7 @@ export function RowSwitchDemo() {
       G: () => setSelected(order[order.length - 1]),
       g: () => setSelected(order[0]),
       e: toggleHandled,
+      t: bump,
       s: () => setSlow((value) => !value),
     }
     const run = act[event.key]
@@ -115,21 +125,13 @@ export function RowSwitchDemo() {
     setSelected(row.dataset.session!)
   }
   const list = (items: typeof chats) => (
-    <ul className="chat-list">
-      <AnimatePresence initial={false}>
-        {items.map(({ id, chat }) => (
-          <ChatListItem
-            key={id}
-            chat={chat}
-            selected={selected}
-            replace={false}
-            preview={chatPreview(chat.focus, labels)}
-            timeOf={timeOf}
-            dimmed={handled.has(id)}
-          />
-        ))}
-      </AnimatePresence>
-    </ul>
+    <DemoRows
+      items={items}
+      selected={selected}
+      dimmed={handled}
+      preview={(chat) => chatPreview(chat.focus, labels)}
+      timeOf={timeOf}
+    />
   )
   const isHandled = handled.has(
     ROWS.find((row) => sessionOf(row.id) === selected)?.id ?? '',
@@ -173,6 +175,14 @@ export function RowSwitchDemo() {
           <Button
             variant="key"
             type="button"
+            data-row-switch="bump"
+            onClick={bump}
+          >
+            {zh ? '最后一行有新动态 T' : 'New activity on the last row T'}
+          </Button>
+          <Button
+            variant="key"
+            type="button"
             role="switch"
             aria-checked={slow}
             data-row-switch="slow"
@@ -211,6 +221,41 @@ export function RowSwitchDemo() {
   )
 }
 
+/** one section's rows, keyed as the 会话 list keys them (a jump within the
+ *  section leaves and arrives, session-row-moves.ts) */
+function DemoRows({
+  items,
+  selected,
+  dimmed,
+  preview,
+  timeOf,
+}: {
+  items: Array<{ id: string; chat: ReturnType<typeof chatOf> }>
+  selected: string
+  dimmed: ReadonlySet<string>
+  preview: (chat: ReturnType<typeof chatOf>) => string
+  timeOf: (ms?: number) => string
+}) {
+  const jumpKey = useJumpKeys(items.map(({ id }) => id))
+  return (
+    <ul className="chat-list">
+      <AnimatePresence initial={false}>
+        {items.map(({ id, chat }) => (
+          <ChatListItem
+            key={jumpKey(id)}
+            chat={chat}
+            selected={selected}
+            replace={false}
+            preview={preview(chat)}
+            timeOf={timeOf}
+            dimmed={dimmed.has(id)}
+          />
+        ))}
+      </AnimatePresence>
+    </ul>
+  )
+}
+
 /** its entry in 交互调试 (console-interactions-chrome) */
 export function rowSwitchSection(): Omit<Section, 'group'> {
   return {
@@ -218,12 +263,12 @@ export function rowSwitchSection(): Omit<Section, 'group'> {
     tags: ['common'],
     title: { zh: '会话行切换', en: 'Session row switch' },
     source: {
-      zh: '会话列表的选中块：从旧行滑到新行（180ms），离得超过约三行就在新行原地淡入；它画在行的上面，滑动时不会把别的行提升成 GPU 图层。行换分区（处理完 / 移回）时在原处淡出、收起，在新位置展开、淡入，遮罩只改背景色。慢放把所有时长放大 4 倍，方便逐帧看',
-      en: 'The session list’s selection block: it slides from the old row to the new (180 ms) and fades in on the row past about three rows; drawn above the rows, so sliding promotes no row to a GPU layer. A row changing section (handled / back) fades out and closes where it was, opens and fades in where it lands, the veil a background colour only. Slow motion stretches every duration ×4',
+      zh: '会话列表的选中块：从旧行滑到新行（180ms），离得超过约三行就在新行原地淡入；它画在行的上面，滑动时不会把别的行提升成 GPU 图层。行换分区（处理完 / 移回）或在分区里被新动态顶到最前时，在原处淡出、收起，在新位置展开、淡入，其他行随高度补位；遮罩只改背景色，不用位移动画。按下鼠标时选中块就开始滑，不等松手。慢放把所有时长放大 4 倍，方便逐帧看',
+      en: 'The session list’s selection block: it slides from the old row to the new (180 ms) and fades in on the row past about three rows; drawn above the rows, so sliding promotes no row to a GPU layer. A row changing section (handled / back) or jumping to the top on new activity fades out and closes where it was, opens and fades in where it lands, the rows between closing up; the veil is a background colour only, no transform. A mouse press starts the slide, not the release. Slow motion stretches every duration ×4',
     },
     keys: {
-      zh: '点演示区后：↑ ↓ / j k 换行，g G 第一行 / 最后一行，e 处理完 / 移回，s 慢放；也可以直接点行',
-      en: 'Focus the demo: ↑ ↓ / j k move, g G first / last, e handled / back, s slow motion; or tap a row',
+      zh: '点演示区后：↑ ↓ / j k 换行，g G 第一行 / 最后一行，e 处理完 / 移回，t 最后一行有新动态（顶到最前），s 慢放；也可以直接点行',
+      en: 'Focus the demo: ↑ ↓ / j k move, g G first / last, e handled / back, t new activity on the last row (to the top), s slow motion; or tap a row',
     },
     demo: <RowSwitchDemo />,
   }
