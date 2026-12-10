@@ -93,7 +93,9 @@ for line in data.splitlines():
         row = json.loads(line)
     except Exception:
         continue
-    if row.get("isMeta"):
+    # a compaction's summary is written as a user row; it is not a prompt
+    # waiting on a reply (the api-request-route after it is not a request)
+    if row.get("isMeta") or row.get("isCompactSummary"):
         continue
     typ = row.get("type") or ""
     msg = row.get("message") or {}

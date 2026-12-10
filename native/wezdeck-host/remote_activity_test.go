@@ -27,6 +27,17 @@ func TestLastTurnAtIgnoresTouchedMtime(t *testing.T) {
 		t.Fatalf("claude: got %d want %d (system lines and mtime don't count)", got, want)
 	}
 
+	// an idle compaction writes a summary as a user row: not a new turn
+	compacted := filepath.Join(dir, "cc.jsonl")
+	_ = os.WriteFile(compacted, []byte(strings.Join([]string{
+		`{"type":"assistant","timestamp":"2026-11-21T07:00:12.500Z","message":{"content":[]}}`,
+		`{"type":"system","subtype":"compact_boundary","timestamp":"2026-11-21T08:00:00Z"}`,
+		`{"type":"user","isCompactSummary":true,"timestamp":"2026-11-21T08:00:00Z","message":{"content":"This session is being continued"}}`,
+	}, "\n")+"\n"), 0o600)
+	if got := lastTurnAt(compacted, "claude"); got != want {
+		t.Fatalf("compacted: got %d want %d (compact summary is not a turn)", got, want)
+	}
+
 	codex := filepath.Join(dir, "x.jsonl")
 	_ = os.WriteFile(codex, []byte(`{"timestamp":"2026-11-21T13:02:20Z","type":"response_item","payload":{"type":"message","role":"user"}}`+"\n"+
 		`{"timestamp":"2026-11-21T13:03:03.730Z","type":"event_msg","payload":{"type":"task_complete"}}`+"\n"+

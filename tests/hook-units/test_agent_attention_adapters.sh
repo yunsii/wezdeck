@@ -257,6 +257,34 @@ assert_eq "Kimi idle_prompt after user+api-request becomes done" "done" "$(field
 assert_eq "Kimi incomplete done_kind" "api_error" "$(field_for "$sandbox" "claude-kimi-incomplete-1" "done_kind")"
 rm -rf "$sandbox"
 
+# Idle compaction after a finished turn leaves a compact-summary user row
+# followed by api-request-route. That is not an unanswered prompt: the idle
+# prompt 60s later must not re-finish the turn (a new done ts re-raised the
+# 收件箱 unread, 2026-12-10).
+sandbox="$(mktemp -d)"
+setup_sandbox "$sandbox" "$socket" "$session" "%5"
+mkdir -p "$sandbox/home/.claude/projects/enc"
+printf '%s\n' \
+  '{"type":"user","message":{"role":"user","content":"go"}}' \
+  '{"type":"assistant","message":{"role":"assistant","model":"claude-opus-5-5","content":[{"type":"text","text":"done"}]}}' \
+  '{"type":"api-request-route","provider":"anthropic"}' \
+  '{"type":"system","subtype":"compact_boundary","content":"Conversation compacted"}' \
+  '{"type":"user","isCompactSummary":true,"message":{"role":"user","content":"This session is being continued from a previous conversation that ran out of context."}}' \
+  '{"type":"system","subtype":"informational","content":"Compacted while idle"}' \
+  '{"type":"api-request-route","provider":"anthropic"}' \
+  > "$sandbox/home/.claude/projects/enc/claude-compact-idle-1.jsonl"
+printf '%s' '{"session_id":"claude-compact-idle-1","hook_event_name":"UserPromptSubmit","prompt":"go"}' \
+  | "$claude_adapter" running >/dev/null 2>&1 || true
+printf '%s' '{"session_id":"claude-compact-idle-1","hook_event_name":"Stop"}' \
+  | "$claude_adapter" done >/dev/null 2>&1 || true
+done_ts="$(field_for "$sandbox" "claude-compact-idle-1" "ts")"
+printf '%s' '{"session_id":"claude-compact-idle-1","hook_event_name":"Notification","notification_type":"idle_prompt","message":"Claude is waiting for your input"}' \
+  | "$claude_adapter" waiting >/dev/null 2>&1 || true
+assert_eq "idle_prompt after idle compaction keeps done" "done" "$(field_for "$sandbox" "claude-compact-idle-1" "status")"
+assert_eq "idle_prompt after idle compaction is not an API Error" "" "$(field_for "$sandbox" "claude-compact-idle-1" "done_kind")"
+assert_eq "idle_prompt after idle compaction keeps the done ts" "$done_ts" "$(field_for "$sandbox" "claude-compact-idle-1" "ts")"
+rm -rf "$sandbox"
+
 # Grok loads Claude hooks via compat and sends camelCase payloads. Turn
 # complete fires Notification with message "Turn complete" — must NOT raise
 # ⚠ waiting after a correct Stop→done.

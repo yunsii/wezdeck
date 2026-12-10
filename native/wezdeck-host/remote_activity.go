@@ -106,10 +106,11 @@ func scanTail(path string, size, tail int64, agent string) int64 {
 			continue
 		}
 		var head struct {
-			Type      string `json:"type"`
-			Timestamp string `json:"timestamp"`
-			CreatedAt string `json:"created_at"`
-			Payload   struct {
+			Type             string `json:"type"`
+			Timestamp        string `json:"timestamp"`
+			IsCompactSummary bool   `json:"isCompactSummary"`
+			CreatedAt        string `json:"created_at"`
+			Payload          struct {
 				Type string `json:"type"`
 				Role string `json:"role"`
 			} `json:"payload"`
@@ -126,7 +127,9 @@ func scanTail(path string, size, tail int64, agent string) int64 {
 		if head.Timestamp == "" {
 			continue
 		}
-		if agent == "claude" && head.Type != "user" && head.Type != "assistant" {
+		// a compaction's summary is a user row, not a turn: an idle
+		// compaction must not make a finished session look just active
+		if agent == "claude" && (head.Type != "user" && head.Type != "assistant" || head.IsCompactSummary) {
 			continue
 		}
 		if agent == "codex" && !(head.Type == "response_item" && head.Payload.Type == "message" &&
