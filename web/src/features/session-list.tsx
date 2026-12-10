@@ -22,24 +22,14 @@ import { useLoadingDebug } from '#/lib/loading-debug'
 import { useOpenRecentOnSpace } from './session-space'
 import { useLocale } from '#/lib/locale-context'
 import { trace } from '#/lib/client-trace'
-import { ChatListItem } from './session-list-item'
 import { SessionRowMenu } from './session-row-menu'
 import { useIsWide } from '#/lib/use-media'
 import { NOT_PAIRED } from '#/lib/remote-link'
 import { SessionListSkeleton } from './session-skeleton'
-import { SessionViewTabs, ViewEmpty } from './session-view-tabs'
-import { viewGroups } from './session-view-groups'
-import { useSessionView, useViewVersion } from './session-views'
-import type { SessionView } from './session-views'
-import { ViewSwipeArea } from './session-view-swipe'
+import { listGroups } from './session-view-groups'
+import { useViewVersion } from './session-views'
 import { useRecentRowMark } from './session-recent'
-import {
-  ReorderBar,
-  reorderListProps,
-  useChatOrder,
-  useReorderKeys,
-  useReorderRepo,
-} from './session-reorder'
+import { ListSectionBlock } from './session-list-sections'
 import { NewSessionButton } from './session-new'
 import { useStageText } from './session-new-panels'
 import { isVirtualSessionId, jobSessionId } from './session-new-route'
@@ -290,14 +280,10 @@ export function SessionList({
     ...row,
     draft: readDraft(sessionDraftKey(row.id)).trim(),
   }))
-  const savedOrder = sessions.data?.chat_order
-  const chatOrder = useChatOrder(savedOrder)
-  const reorderRepo = useReorderRepo()
-  const view = useSessionView()
   const tagged = tagFilter
     ? rowsWithDrafts.filter((row) => rowHasTag(row, tagFilter))
     : rowsWithDrafts
-  const groups = buildChatGroups(tagged, chatOrder)
+  const groups = buildChatGroups(tagged)
   const previewLabels = useChatPreviewLabels()
   const timeOf = useChatTimeLabel()
   const wide = useIsWide()
@@ -308,17 +294,15 @@ export function SessionList({
   const previewOf = (chat: SessionChat) =>
     chatPreview(chat.focus, previewLabels)
 
-  // 收件箱 / 进行中 filter the same sections and rows (session-view-groups)
+  // one list: 待处理 / 进行中 / 已处理, newest first (session-view-groups)
   useViewVersion()
-  const shown = viewGroups(groups, view)
+  const shown = listGroups(groups)
   useOpenRecentOnSpace(
     shown.flatMap((repo) => repo.chats.map((chat) => chat.focus.id)),
   )
 
   useSessionListTrace(shown, selected)
-  useRecentRowMark(!split, shown, view)
-  // order is the 全部 map's: a view sorts by state, so it does not drag
-  useReorderKeys(view === 'all' ? groups : [], savedOrder)
+  useRecentRowMark(!split, shown, 'list')
 
   const replaceSession =
     wide &&
@@ -327,80 +311,47 @@ export function SessionList({
   const empty =
     groups.every((repo) => repo.chats.length === 0) && creatingJobs.length === 0
   const title = <SessionTitle notice={selected ? null : syncNotice} />
-  // one view's rows (pure): the pager renders the view shown and, mid-swipe,
-  // the one beside it
-  const renderView = (v: SessionView) =>
-    empty ? (
-      sessions.isError && !forceLoading ? null : loading ? (
-        <SessionListSkeleton />
-      ) : (
-        <p className="px-4 py-12 text-center text-caption text-brand-muted">
-          {tagFilter
-            ? t`No sessions with this tag.`
-            : t`No agent sessions are running.`}
-        </p>
-      )
-    ) : v !== 'all' && viewGroups(groups, v).length === 0 ? (
-      <ViewEmpty view={v} />
+  const list = empty ? (
+    sessions.isError && !forceLoading ? null : loading ? (
+      <SessionListSkeleton />
     ) : (
-      <SessionRowMenu>
-        <div
-          // a fresh list per view and tag: switching them animates no row
-          key={`${v}|${tagFilter}`}
-          aria-label={t`Agent sessions`}
-          className="grid grid-cols-[minmax(0,1fr)] bg-brand-surface"
-          data-testid="session-chats"
-          data-view={v}
-        >
-          <CreatingSessionsList
-            jobs={v === 'all' ? creatingJobs : []}
-            selected={selected}
-            replace={replaceSession}
-            timeOf={timeOf}
-          />
-          <AnimatePresence initial={false}>
-            {viewGroups(groups, v).map((repo) => (
-              <m.section
-                key={repo.key}
-                {...ROW_PRESENCE}
-                className="group/repo-section bg-brand-surface"
-                data-repo={repo.label}
-                data-repo-key={repo.key}
-              >
-                {v === 'all' && reorderRepo === repo.key ? (
-                  <ReorderBar />
-                ) : null}
-                <ul
-                  className="chat-list"
-                  {...reorderListProps(v === 'all' && reorderRepo === repo.key)}
-                >
-                  <AnimatePresence initial={false}>
-                    {repo.chats.map((chat) => (
-                      <ChatListItem
-                        // the worktree (one per repo): a row that gains a second
-                        // session stays the same row instead of leaving and coming
-                        key={chat.key}
-                        repo={repo}
-                        chat={chat}
-                        reordering={v === 'all' && reorderRepo === repo.key}
-                        section={chat.section}
-                        dimmed={chat.handled}
-                        saved={savedOrder?.[repo.key]}
-                        selected={selected}
-                        replace={replaceSession}
-                        preview={previewOf(chat)}
-                        timeOf={timeOf}
-                      />
-                    ))}
-                  </AnimatePresence>
-                </ul>
-              </m.section>
-            ))}
-          </AnimatePresence>
-        </div>
-      </SessionRowMenu>
+      <p className="px-4 py-12 text-center text-caption text-brand-muted">
+        {tagFilter
+          ? t`No sessions with this tag.`
+          : t`No agent sessions are running.`}
+      </p>
     )
-  // a sideways swipe pages 收件箱 / 进行中 / 全部 (not while dragging order)
+  ) : (
+    <SessionRowMenu>
+      <div
+        // a fresh list per tag: switching it animates no row
+        key={tagFilter}
+        aria-label={t`Agent sessions`}
+        className="grid grid-cols-[minmax(0,1fr)] bg-brand-surface"
+        data-testid="session-chats"
+        data-view="list"
+      >
+        <CreatingSessionsList
+          jobs={creatingJobs}
+          selected={selected}
+          replace={replaceSession}
+          timeOf={timeOf}
+        />
+        <AnimatePresence initial={false}>
+          {shown.map((section) => (
+            <ListSectionBlock
+              key={section.key}
+              section={section}
+              selected={selected}
+              replace={replaceSession}
+              previewOf={previewOf}
+              timeOf={timeOf}
+            />
+          ))}
+        </AnimatePresence>
+      </div>
+    </SessionRowMenu>
+  )
   const body = (
     <SessionTagsProvider>
       <SnoozeProvider>
@@ -414,10 +365,7 @@ export function SessionList({
               : String(sessions.error.message)}
           </p>
         ) : null}
-        <ViewSwipeArea
-          enabled={!loading && !empty && !reorderRepo}
-          render={renderView}
-        />
+        {list}
       </SnoozeProvider>
     </SessionTagsProvider>
   )
@@ -427,9 +375,8 @@ export function SessionList({
         label={t`Agent sessions`}
         refreshing={refreshing}
         className="bg-brand-surface [--split-pad:0.75rem]"
-        headClassName="relative z-20 overflow-visible"
         overlay={
-          <SelectedRowEdgeBar selected={selected} painted={shown} view={view} />
+          <SelectedRowEdgeBar selected={selected} painted={shown} view="list" />
         }
         bar={
           <>
@@ -439,11 +386,6 @@ export function SessionList({
               tag={tagFilter}
               onTag={setTagFilter}
             />
-          </>
-        }
-        head={
-          <>
-            <SessionViewTabs selected={selected} />
           </>
         }
       >
@@ -471,9 +413,7 @@ export function SessionList({
             />
           </>
         }
-      >
-        <SessionViewTabs selected={selected} />
-      </StickyBar>
+      />
       {body}
     </div>
   )

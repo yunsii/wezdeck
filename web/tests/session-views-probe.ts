@@ -1,26 +1,18 @@
 // Probes for the 会话 list's 收件箱 · 进行中 · 全部 views (session-nav.cdp).
 import type { Page } from '@playwright/test'
 
-/** each tab's [view, count]: counts are the queues' live rows */
-export const tabCounts = (page: Page) =>
+/** the list's sections as [section, row count], top to bottom */
+export const sectionCounts = (page: Page) =>
   page
-    .getByTestId('session-view-tabs')
-    .locator('[data-view]')
-    .evaluateAll((tabs) =>
-      tabs.map((tab) => [
-        (tab as HTMLElement).dataset.view,
-        (tab as HTMLElement).dataset.count ?? '',
+    .locator('[data-testid=session-chats] [data-list-section]')
+    .evaluateAll((sections) =>
+      sections.map((section) => [
+        (section as HTMLElement).dataset.listSection,
+        (section as HTMLElement).dataset.count,
       ]),
     )
 
-/** each tab's width (a count change must not move the row of tabs) */
-export const tabWidths = (page: Page) =>
-  page
-    .getByTestId('session-view-tabs')
-    .locator('[data-view]')
-    .evaluateAll((tabs) => tabs.map((t) => t.getBoundingClientRect().width))
-
-/** a view's rows as [section, session id], top to bottom */
+/** the list's rows as [band, session id], top to bottom */
 export const queueIds = (page: Page) =>
   page
     .locator('[data-testid=session-chats] li[data-section]')
@@ -55,12 +47,6 @@ export async function swipeArea(
   }
   await cdp.detach()
 }
-
-/** swipeArea over the 会话 list */
-export const swipeList = (
-  page: Page,
-  ...drags: Array<[number, number, number?]>
-) => swipeArea(page, 'session-view-swipe', ...drags)
 
 /** Tap a session row on a phone and return the rows carrying the mark
  * (`.session-selection`) as the click left the page's handlers — before the

@@ -15,6 +15,7 @@ import { join } from 'node:path'
 import { chromium, devices } from '@playwright/test'
 import type { Browser, BrowserContextOptions, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { showHandled } from './list-fold'
 import {
   finishSessionLifecycleFrames,
   startSessionLifecycleFrames,
@@ -76,6 +77,7 @@ describe.runIf(attention && devicesFile && stack)(
     const approvedPage = async (options: BrowserContextOptions) => {
       const context = await browser.newContext({ ...options, locale: 'zh-CN' })
       const page = await context.newPage()
+      await showHandled(page)
       await page.goto(`${base}/zh/console/me/writing?remote=1#pair=${token}`)
       await page.locator('main[data-remote-mode]').waitFor({ timeout: 20_000 })
       await page.getByRole('button', { name: '申请授权' }).click()
@@ -305,12 +307,17 @@ describe.runIf(attention && devicesFile && stack)(
       })
       await page.goto(`${base}/zh/console/sessions`)
       // no repository heading: the row's bottom line names it
-      const section = page.locator('[data-repo="phone-repo"]')
-      const place = section.getByTestId('chat-place').first()
+      const place = page
+        .getByTestId('chat-place')
+        .filter({ hasText: 'phone-repo' })
+        .first()
       await place.waitFor({ timeout: 15_000 })
       expect(await page.getByTestId('repo-title').count()).toBe(0)
-      expect(await place.textContent()).toContain('phone-repo')
-      const row = section.locator('[data-session]').first()
+      const row = page
+        .locator('li')
+        .filter({ has: place })
+        .locator('[data-session]')
+        .first()
       // server-rendered rows: a right-click before hydration gets the
       // browser's own menu
       await hydrated(page)

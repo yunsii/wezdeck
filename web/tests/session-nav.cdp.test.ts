@@ -1,6 +1,6 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/session-list-reveal.tsx
-// covers: web/src/features/session-switcher.tsx web/src/features/session-view-tabs.tsx web/src/features/session-views.ts web/src/features/session-view-groups.ts web/src/features/session-list-item.tsx web/src/features/session-view-swipe.tsx
+// covers: web/src/features/session-switcher.tsx web/src/features/session-views.ts web/src/features/session-view-groups.ts web/src/features/session-list-item.tsx web/src/features/session-list-sections.tsx
 // covers: web/src/features/session-header.tsx web/src/features/session-list.tsx
 // covers: web/src/features/session-split.tsx web/src/features/session-order.ts
 // covers: web/src/features/console-jump-keys.ts
@@ -13,13 +13,7 @@ import { chromium, devices } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import {
-  queueIds,
-  swipeList,
-  tabCounts,
-  tabWidths,
-  tintAtTap,
-} from './session-views-probe'
+import { queueIds, sectionCounts, tintAtTap } from './session-views-probe'
 
 // wezdeck's session keys on the phone (session-switcher.tsx): the header's
 // Alt+j jumps between sessions waiting on you; the title opens the switcher
@@ -301,90 +295,70 @@ describe.runIf(attention)('Session keys on the phone', () => {
     await context.close()
   })
 
-  // 收件箱 · 进行中 · 全部 over the list: counts are the queues' live rows
-  it('phone: 收件箱 lists 需要你 above 已完成; 进行中 the running one', async () => {
+  // one list: 待处理 · 进行中 · 已处理, each heading counting its rows
+  it('phone: 待处理 lists 需要你 above 已完成; 进行中 the running one', async () => {
     const context = await browser.newContext({
       ...devices['iPhone 13'],
       locale: 'zh-CN',
     })
     const page = await context.newPage()
     await openList(page)
-    const tabs = page.getByTestId('session-view-tabs')
+    // no view tabs any more
+    expect(await page.getByTestId('session-view-tabs').count()).toBe(0)
     await expect
-      .poll(() =>
-        tabs.evaluate((el) => !!el.closest('[data-testid=sticky-bar]')),
-      )
-      .toBe(true)
-    await expect
-      .poll(() => tabCounts(page))
+      .poll(() => sectionCounts(page))
       .toEqual([
-        ['inbox', '3'],
+        ['pending', '3'],
         ['running', '1'],
-        ['all', ''],
       ])
-    // a count going to 0 keeps the tab's width (dot and slot stay, hidden)
-    const running = (n: string) =>
-      expect
-        .poll(
-          () => tabs.locator('[data-view=running]').getAttribute('data-count'),
-          { timeout: 15_000 },
-        )
-        .toBe(n)
-    const widths = await tabWidths(page)
+    const rows = await queueIds(page)
+    expect(rows.slice(0, 2).map(([band]) => band)).toEqual([
+      'problem',
+      'problem',
+    ])
+    expect(rows.slice(2)).toEqual([
+      ['done', 'nav-d'],
+      ['running', 'nav-c'],
+    ])
+    // the run ends: nav-c leaves 进行中 for 已处理 (folded, so no row)
     writeEntries({
       ...fixture,
       'nav-c': { ...fixture['nav-c'], status: 'idle' },
     })
     try {
-      await running('0')
-      expect(await tabWidths(page)).toEqual(widths)
+      // waits on the host's next status read (~10 s): hence the 30 s case
+      await expect
+        .poll(() => sectionCounts(page), { timeout: 15_000 })
+        .toEqual([
+          ['pending', '3'],
+          ['handled', '1'],
+        ])
+      expect(
+        await page
+          .locator('[data-list-section=handled] [data-session]')
+          .count(),
+      ).toBe(0)
+      await page.getByTestId('handled-toggle').click()
+      await page
+        .locator('[data-list-section=handled] [data-session=nav-c]')
+        .waitFor()
+      // the fold is remembered: open after a reload
+      await page.reload()
+      await page
+        .locator('[data-list-section=handled] [data-session=nav-c]')
+        .waitFor()
+      await page.getByTestId('handled-toggle').click()
     } finally {
       writeEntries(fixture)
     }
-    // waits on the host's next status read (~10 s): hence the 30 s case
-    await running('1')
-    // a sideways swipe walks the tabs: finger right → the one to the left,
-    // no wrap; short, vertical or screen-edge drags stay (rows: no swipes)
-    const view = () =>
-      tabs.locator('[aria-selected=true]').getAttribute('data-view')
-    await swipeList(page, [100, 160])
-    await expect.poll(view).toBe('running')
-    await swipeList(page, [290, -160])
-    await expect.poll(view).toBe('all')
-    await swipeList(page, [100, 160], [100, 160])
-    await expect.poll(view).toBe('inbox')
-    await swipeList(page, [100, 160], [100, 30], [100, 80, 200], [8, 160])
-    await page.waitForTimeout(200)
-    expect(await view()).toBe('inbox')
-    expect(await page.locator('[data-swipe]').count()).toBe(0)
-    const inbox = await (async () => {
-      await expect.poll(() => queueIds(page).then((r) => r.length)).toBe(3)
-      return queueIds(page)
-    })()
-    expect(inbox.slice(0, 2).map(([section]) => section)).toEqual([
-      'problem',
-      'problem',
-    ])
-    expect(inbox[2]).toEqual(['done', 'nav-d'])
-    // the same repository sections as 全部 (one row renderer for all views)
-    expect(
-      await page.locator('section[data-repo-key] li[data-section]').count(),
-    ).toBe(3)
-    // the view is remembered: a reload opens on 收件箱
-    await page.reload()
     await expect
-      .poll(() =>
-        tabs.locator('[data-view=inbox]').getAttribute('aria-selected'),
-      )
-      .toBe('true')
-    await tabs.locator('[data-view=running]').click()
-    await expect.poll(() => queueIds(page)).toEqual([['running', 'nav-c']])
-    // the row reads as in 全部: its repository above it, state · message
-    const navC = page.locator('section[data-repo=nav-c] li[data-section]')
+      .poll(() => queueIds(page).then((r) => r.at(-1)), { timeout: 15_000 })
+      .toEqual(['running', 'nav-c'])
+    const navC = page.locator('li[data-section=running]')
     expect(await navC.getByTestId('chat-preview').innerText()).toContain(
       'prompt nav-c',
     )
-    // a row opens as in 全部; back returns to the view, last one marked
+    // a row opens; back returns to the list, last one marked
     expect(await tintAtTap(page, 'nav-c')).toEqual(['nav-c'])
     // the detail open, not only the URL: a back within the same frame left
     // before the page recorded nav-c as last opened (flaky, 2026-12-03)
@@ -409,43 +383,35 @@ describe.runIf(attention)('Session keys on the phone', () => {
       )
       .toEqual([['nav-c', true]])
     await context.close()
-  }, 30_000)
+  }, 45_000)
 
-  it('wide screen: view tabs at the list foot; Alt+l from 收件箱 shows 进行中', async () => {
+  it('wide screen: Alt+j walks 待处理 top down, Alt+l the running one', async () => {
     const context = await browser.newContext({
       viewport: { width: 1280, height: 800 },
       locale: 'zh-CN',
     })
     const page = await context.newPage()
     await openList(page)
-    const tabs = page.locator('.vt-split-list').getByTestId('session-view-tabs')
-    await tabs.waitFor()
-    // start outside the inbox: the walk begins at its top
+    // start outside 待处理: the walk begins at its top
     await page.locator('[data-session=nav-c]').click()
-    await page.waitForURL('**/console/sessions/nav-c')
-    await tabs.locator('[data-view=inbox]').click()
-    await expect.poll(() => queueIds(page).then((r) => r.length)).toBe(3)
-    // Alt+j walks the inbox: 需要你 first, then 已完成, each in list order
-    const inbox = (await queueIds(page)).map(([, id]) => id)
-    for (const id of inbox) {
-      await page.keyboard.press('Alt+j')
-      await page.waitForURL(`**/console/sessions/${id}`)
-    }
-    // Alt+l: the running one is not in 收件箱, so the list shows 进行中
-    await page.keyboard.press('Alt+l')
     await page.waitForURL('**/console/sessions/nav-c')
     await expect
       .poll(() =>
-        tabs.locator('[data-view=running]').getAttribute('aria-selected'),
+        queueIds(page).then((r) => r.filter(([band]) => band !== 'running')),
       )
-      .toBe('true')
-    // 全部 holds every row: a jump from there never switches the view
-    await tabs.locator('[data-view=all]').click()
-    // the list follows the tab a frame later (slide-indicator.tsx afterPaint)
-    await tabs.locator('[data-view=all][aria-selected=true]').waitFor()
+      .toHaveLength(3)
+    // Alt+j walks the rows as painted: 需要你 first, then 已完成
+    const pending = (await queueIds(page))
+      .filter(([band]) => band !== 'running')
+      .map(([, id]) => id)
+    for (const id of pending) {
+      await page.keyboard.press('Alt+j')
+      await page.waitForURL(`**/console/sessions/${id}`)
+    }
+    await page.keyboard.press('Alt+l')
+    await page.waitForURL('**/console/sessions/nav-c')
     await page.keyboard.press('Alt+k')
     await page.waitForURL('**/console/sessions/nav-d')
-    await tabs.locator('[data-view=all][aria-selected=true]').waitFor()
     await context.close()
   }, 30_000)
   it('wide screen: opening a session scrolls its row into the list view', async () => {
@@ -474,13 +440,17 @@ describe.runIf(attention)('Session keys on the phone', () => {
         const rect = row.getBoundingClientRect()
         return {
           inView: rect.top >= box.top && rect.bottom <= box.bottom + 1,
+          top: rect.top,
           scrollTop: node!.scrollTop,
         }
       })
     const ids = ['nav-a', 'nav-b', 'nav-c', 'nav-d']
     const before = await Promise.all(ids.map(placement))
-    // the farthest: a half-seen row past the fold gets no edge bar
-    const target = ids.filter((_, i) => !before[i].inView).at(-1)
+    // the lowest: a half-seen row past the fold gets no edge bar
+    const target = ids
+      .filter((_, i) => !before[i].inView)
+      .sort((a, b) => before[ids.indexOf(b)].top - before[ids.indexOf(a)].top)
+      .at(0)
     expect(target, 'a row starts below the short list').toBeTruthy()
     const key = { 'nav-c': 'Alt+l', 'nav-d': 'Alt+k' }[target!] ?? 'Alt+j'
     // the off-screen edge bar must not flash in while the reveal scrolls

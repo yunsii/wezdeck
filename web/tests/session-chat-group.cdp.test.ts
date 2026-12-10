@@ -112,16 +112,8 @@ describe.runIf(attention)('Multi-session worktree rows', () => {
     const emptyRow = page.locator('[data-session=grp-grok]')
     await expect.poll(() => emptyRow.textContent()).toContain('Grok')
     expect(await emptyRow.getByTestId('session-preview').count()).toBe(0)
-    expect(await toggle.getByTestId('chat-unread').count()).toBe(0)
-    // the waiting session is the unread one, on its own sub-row
-    await expect
-      .poll(() =>
-        page
-          .locator('[data-session=grp-codex]')
-          .getByTestId('chat-unread')
-          .count(),
-      )
-      .toBe(1)
+    // no number badges: bold titles mark what wants you
+    expect(await page.getByTestId('chat-unread').count()).toBe(0)
     // a sub-row opens its own session, not whatever the focus resolved to
     await page.locator('[data-session=grp-grok]').click()
     await page.waitForURL('**/console/sessions/grp-grok')
@@ -180,9 +172,6 @@ describe.runIf(attention)('Multi-session worktree rows', () => {
     await expect
       .poll(() => page.locator('[data-session=grp-codex]').count())
       .toBe(0)
-    await expect
-      .poll(() => toggle.getByTestId('chat-unread').textContent())
-      .toBe('1')
     // collapsed workstation keeps its focus preview visible like a Telegram group row
     await expect
       .poll(() => toggle.getByTestId('chat-preview').textContent())

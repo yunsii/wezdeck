@@ -16,7 +16,6 @@ import { AgentAvatar, agentLabel } from './agent-avatar'
 import {
   DraftPill,
   SessionSubRowPreview,
-  UnreadBadge,
   statusToneClass,
   useSubRowStatusLabel,
 } from './session-chat-badges'
@@ -182,7 +181,6 @@ function SessionSubRow({
               draft={draft}
               prompt={prompt}
               activity={session.activity}
-              unread={needsAttention(session)}
             />
             <SessionTagsSlot
               tags={session.tags}
@@ -225,11 +223,6 @@ export function ChatGroupRow({
   const groupAriaLabel = groupLabel
   const focusTone = chatTone(chat.focus)
   const focusUnavailable = useUnavailableProfile(chat.focus.agent_profile)
-  const tone = chat.sessions.some((session) => chatTone(session) === 'waiting')
-    ? 'waiting'
-    : chat.sessions.some((session) => chatTone(session) === 'error')
-      ? 'error'
-      : 'done'
   const hasDraft = chat.sessions.some((session) =>
     Boolean(visibleDraft(session.id, selectedId, session.draft ?? '')),
   )
@@ -308,7 +301,6 @@ export function ChatGroupRow({
               {preview}
             </span>
           </span>
-          {chat.unread > 0 ? <UnreadBadge tone={tone} n={chat.unread} /> : null}
         </span>
         <SessionTagsSlot
           tags={chat.focus.tags}

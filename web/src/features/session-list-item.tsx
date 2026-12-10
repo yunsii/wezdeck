@@ -1,22 +1,18 @@
-// One row of the 会话 list: a single-session chat or a worktree group, with
-// the ⠿ handle while its repository is in reorder mode (session-reorder). In
-// 收件箱 / 进行中 it carries its section, and a 收件箱 row already read is
-// dimmed until 处理完 (session-view-groups).
+// One row of the 会话 list: a single-session chat or a group (one worktree
+// with several panes, or a session group over several checkouts). It carries
+// its band (需要你 / 已完成 / 待跟进 / 进行中), and a 待处理 row already read
+// is dimmed until 处理完 (session-view-groups).
 
 import { m } from 'motion/react'
 
-import type { ChatRepoGroup, SessionChat } from './session-chats'
+import type { SessionChat } from './session-chats'
 import { ChatGroupRow } from './session-chat-group'
 import { ChatRow } from './session-chat-row'
-import { ReorderHandle } from './session-reorder'
 import { ROW_PRESENCE } from './session-row-motion'
 import type { QueueSection } from './session-views'
 
 export function ChatListItem({
-  repo,
   chat,
-  reordering,
-  saved,
   selected,
   replace,
   preview,
@@ -24,15 +20,12 @@ export function ChatListItem({
   section,
   dimmed = false,
 }: {
-  repo: ChatRepoGroup
-  chat: SessionChat
-  reordering: boolean
-  saved: Array<string> | undefined
+  chat: SessionChat & { at?: number }
   selected?: string
   replace: boolean
   preview: string
   timeOf: (ms?: number) => string
-  /** the view's section (收件箱 / 进行中); absent in 全部 */
+  /** its band in the list (需要你 / 已完成 / 待跟进 / 进行中) */
   section?: QueueSection
   dimmed?: boolean
 }) {
@@ -42,19 +35,10 @@ export function ChatListItem({
       {...ROW_PRESENCE}
       data-worktree={chat.title}
       data-group={grouped ? '' : undefined}
-      data-reorder={chat.key}
       data-section={section}
       data-handled={dimmed ? true : undefined}
       className="relative"
     >
-      {reordering ? (
-        <ReorderHandle
-          repo={repo}
-          chat={chat}
-          saved={saved}
-          grouped={grouped}
-        />
-      ) : null}
       {grouped ? (
         <ChatGroupRow
           chat={chat}
@@ -69,7 +53,8 @@ export function ChatListItem({
           selectedId={selected}
           replace={replace}
           preview={preview}
-          timeLabel={timeOf(chat.focus.ts)}
+          // the time it sorts by, so the order reads true
+          timeLabel={timeOf(chat.at || chat.focus.ts)}
         />
       )}
     </m.li>

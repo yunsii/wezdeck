@@ -19,7 +19,7 @@ and 1400 px:
 | Area | What differed |
 |---|---|
 | List header | 会话 drew outlined search, tag, terminal and 新会话 buttons (`border-brand-edge`, against Edges / flat); 工单 used a filled search, ghost icons and an `entry` 新工单 of another size |
-| Filters | 会话 收件箱/进行中/全部: grey pill, at the list's foot on a wide screen and on top on a phone; 工单: raised iOS thumb on top, counts inline in the label |
+| Filters | 会话: none since 2026-12-10 (one list in sections); 工单: raised iOS thumb on top, counts inline in the label |
 | Selection | four looks: tinted pill (rail, tab bar), bar + tint (工单 rows), bar only (我的, 主机, 交互调试, unselected items greyed there), two segmented thumbs |
 | Detail header | 会话: back + avatar + title, 56 px; 工单: LED + title + subtitle + ⓘ; 工单 cards partly outlined (flow, timeline), partly flat (摘要) |
 | Cache | only `remote/*` and `runtime/collab` persist (`shouldPersist`, `lib/query-provider.tsx`); host, clients, WSL, browser, quota and habit pages start blank on every cold open |
@@ -231,8 +231,8 @@ action, never as a page or section's content.
 
 The skeleton stands in for the data, never for the frame (2026-12-05):
 
-1. **The frame is drawn at once.** Title bar, tool bar, view tabs (收件箱 ·
-   进行中 · 全部) and a list's batch bar (仓库's 全选) show from the first
+1. **The frame is drawn at once.** Title bar, tool bar, a list's first
+   section heading and its batch bar (仓库's 全选) show from the first
    frame in their final shape — without counts, disabled. A tab bar that
    waited for the data left a 16 px strip and pushed the list 38 px down.
 2. **One geometry source.** The loaded row exports its box (padding, gaps,

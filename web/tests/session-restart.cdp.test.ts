@@ -470,7 +470,9 @@ describe.runIf(attention && devicesFile && stack)(
       // upgrade restart): the session URL stays and shows it.
       await page.goto(`${base}/zh/console/sessions/restart-s1`)
       await page.getByTestId('session-header').waitFor()
-      await page.locator('[data-session][aria-current=page]').waitFor()
+      // .first(): a row moving between sections is briefly on screen twice
+      // (the old copy closing while the new one opens)
+      await page.locator('[data-session][aria-current=page]').first().waitFor()
       await startSessionLifecycleFrames(page)
       writeFileSync(
         attention,
@@ -496,7 +498,9 @@ describe.runIf(attention && devicesFile && stack)(
       await page.getByTestId('session-header').waitFor()
       // The route never moves now, so the page's first load is not a
       // follow: measure the pending → real transition from a listed row.
-      await page.locator('[data-session][aria-current=page]').waitFor()
+      // .first(): a row moving between sections is briefly on screen twice
+      // (the old copy closing while the new one opens)
+      await page.locator('[data-session][aria-current=page]').first().waitFor()
       await startSessionLifecycleFrames(page)
       writeFileSync(
         attention,

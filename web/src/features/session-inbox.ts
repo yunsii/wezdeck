@@ -38,7 +38,13 @@ export const SNOOZE_PRESETS = [
 ] as const
 
 /** a row worth a marker in its tag line: snoozed (until when) or back due */
+/** the row's bottom line carries an inbox mark: snoozed / due, or a star */
 export function inboxMarked(inbox?: SessionInbox, now = Date.now()) {
+  return Boolean(inbox?.starred || snoozeMarked(inbox, now))
+}
+
+/** snoozed, or a snooze that came due */
+export function snoozeMarked(inbox?: SessionInbox, now = Date.now()) {
   return Boolean(inbox?.due || (inbox?.snooze_until ?? 0) > now)
 }
 

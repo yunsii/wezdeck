@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path'
 import { chromium } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { showHandled } from './list-fold'
 
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 const token = process.env.WEZDECK_REMOTE_TOKEN || 'dev-client-token'
@@ -321,6 +322,7 @@ describe.runIf(attention)('Wide split: list stability', () => {
       viewport: { width: 1280, height: 900 },
     })
     const page = await context.newPage()
+    await showHandled(page)
     await page.addInitScript(() => {
       localStorage.setItem('wezdeck.draft.st-draft', '未发送的草稿')
       localStorage.setItem('wezdeck.draft.st-g1', '分组草稿一')
@@ -369,6 +371,7 @@ describe.runIf(attention)('Wide split: list stability', () => {
         deviceScaleFactor: dpr,
       })
       const page = await context.newPage()
+      await showHandled(page)
       await page.goto(
         `${base}/zh/console/sessions/st-short?remote=1#pair=${token}`,
       )
@@ -430,6 +433,7 @@ describe.runIf(attention)('Wide split: list stability', () => {
       deviceScaleFactor: 2.625,
     })
     const page = await context.newPage()
+    await showHandled(page)
     await page.goto(
       `${base}/zh/console/sessions/st-tall?remote=1#pair=${token}`,
     )
@@ -499,6 +503,7 @@ describe.runIf(attention)('Wide split: list stability', () => {
       colorScheme: 'dark',
     })
     const page = await context.newPage()
+    await showHandled(page)
     const cdp = await context.newCDPSession(page)
     await page.goto(
       `${base}/zh/console/sessions/st-short?remote=1#pair=${token}`,

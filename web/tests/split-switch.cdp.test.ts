@@ -11,6 +11,7 @@ import { dirname, join } from 'node:path'
 import { chromium } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { showHandled } from './list-fold'
 
 // Switching items in a wide split must not flash (2026-11-24): no view
 // transition, the router does not carry the old item's scroll offset onto
@@ -142,6 +143,7 @@ describe.runIf(attention)('Wide split: switching does not flash', () => {
     const page = await (
       await split.browser.newContext({ viewport: { width: 1280, height: 700 } })
     ).newPage()
+    await showHandled(page)
     await page.goto(`${base}/console/sessions/sw-tall?remote=1#pair=${token}`)
     const row = page.locator('[data-session=sw-short]')
     await row.waitFor({ timeout: 20_000 })
@@ -172,6 +174,7 @@ describe.runIf(attention)('Wide split: switching does not flash', () => {
     const page = await (
       await split.browser.newContext({ viewport: { width: 1280, height: 700 } })
     ).newPage()
+    await showHandled(page)
     await page.goto(`${base}/console/sessions/sw-short?remote=1#pair=${token}`)
     await page.locator('[data-session=sw-tall]').waitFor({ timeout: 20_000 })
     await page.waitForTimeout(1500)
@@ -215,6 +218,7 @@ describe.runIf(attention)('Wide split: switching does not flash', () => {
           viewport: { width: 1280, height: 340 },
         })
       ).newPage()
+      await showHandled(page)
       // a ticket taller than the window (RunDetail now lives in a sheet, so a
       // shorter viewport gives plenty of scroll distance to verify top-reset)
       await page.goto(
@@ -266,6 +270,7 @@ describe.runIf(attention)('Wide split: switching does not flash', () => {
           viewport: { width: 1280, height: 480 },
         })
       ).newPage()
+      await showHandled(page)
       // a ticket with runs: its pane is taller than the window
       await page.goto(
         `${base}/console/collab/req-20261123-090146-a3af56?remote=1#pair=${token}`,
@@ -311,6 +316,7 @@ describe.runIf(attention)('Wide split: layout', () => {
     const page = await (
       await split.browser.newContext({ viewport: { width: 1280, height: 700 } })
     ).newPage()
+    await showHandled(page)
     await page.goto(`${base}/console/sessions/sw-tall?remote=1#pair=${token}`)
     await page.locator('[data-session=sw-short]').waitFor({ timeout: 20_000 })
     await page.waitForTimeout(800)
@@ -318,7 +324,7 @@ describe.runIf(attention)('Wide split: layout', () => {
       const r = (sel: string) =>
         document.querySelector(sel)!.getBoundingClientRect()
       const main = r('#console-main')
-      const repo = r('[data-repo]')
+      const repo = r('[data-list-section]')
       const row = document.querySelector<HTMLElement>(
         '[data-session=sw-short]',
       )!
@@ -342,6 +348,7 @@ describe.runIf(attention)('Wide split: layout', () => {
     const page = await (
       await split.browser.newContext({ viewport: { width: 1280, height: 700 } })
     ).newPage()
+    await showHandled(page)
     await page.goto(`${base}/console/me/connection?remote=1#pair=${token}`)
     const pane = page.locator('.vt-split-pane')
     await pane.waitFor({ timeout: 20_000 })
@@ -364,6 +371,7 @@ describe.runIf(attention)('Wide split: layout', () => {
     const page = await (
       await split.browser.newContext({ viewport: { width: 1280, height: 700 } })
     ).newPage()
+    await showHandled(page)
     await page.goto(`${base}/console/sessions/sw-short?remote=1#pair=${token}`)
     await page.locator('[data-session=sw-tall]').waitFor({ timeout: 20_000 })
     await page.waitForTimeout(800)

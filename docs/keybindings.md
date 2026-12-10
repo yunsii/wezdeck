@@ -58,11 +58,9 @@ the Web page is closed.
   press outside the reply or the copy clears it. While a block is lit or a run
   is up, `Esc` clears that first and the next `Esc` interrupts the turn
   (`session-interrupt-key.ts` skips with reason `copy-selection`).
-- In the 会话 list, `Alt+Shift+↑` / `Alt+Shift+↓` on a focused row moves it
-  inside its repository (saved for every device). 调整顺序 in a row's menu
-  (`Shift+F10`, right-click, long press) shows a ⠿ handle per row: drag it, or
-  focus it and press `↑` / `↓`; `Esc` or 完成 leaves. Repositories stay in
-  name order. See [`web-pwa.md`](./web-pwa.md).
+- The 会话 list is one list (待处理 / 进行中 / 已处理, newest first), so it has
+  no reorder keys and no view tabs; `Tab` reaches the 已处理 heading, `Enter`
+  folds or opens it. See [`web-pwa.md`](./web-pwa.md).
 - The same row menu (`Shift+F10` / ContextMenu key on a focused row) holds the
   收件箱 actions: 处理完, 稍后 (a submenu: `→` opens it) and 标星, plus 仓库外链
   (the repository's links; the list has no repository headings); arrow keys

@@ -25,26 +25,6 @@ export function DraftPill() {
   )
 }
 
-export function UnreadBadge({ tone, n }: { tone: string; n: number }) {
-  return (
-    <span
-      data-testid="chat-unread"
-      data-tone={tone}
-      className={cn(
-        'inline-flex min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-meta font-semibold tabular-nums',
-        // the count badges' palette (deck.css --count-*, count-badge.tsx)
-        tone === 'done'
-          ? 'bg-(--count-done-bg) text-(color:--count-done-text)'
-          : tone === 'error'
-            ? 'bg-(--count-error-bg) text-(color:--count-error-text)'
-            : 'bg-(--count-action-bg) text-(color:--count-action-text)',
-      )}
-    >
-      {n}
-    </span>
-  )
-}
-
 export function useSubRowStatusLabel(session: SessionCard, tone: ChatTone) {
   const { t } = useLingui()
   return session.restart_pending
@@ -63,14 +43,12 @@ export function SessionSubRowPreview({
   statusLabel,
   draft,
   prompt,
-  unread,
   activity,
 }: {
   tone: ChatTone
   statusLabel: string
   draft: string
   prompt: string
-  unread: boolean
   /** a running session's newest step: `prompt` is its text, rolled in */
   activity?: SessionActivity
 }) {
@@ -100,7 +78,6 @@ export function SessionSubRowPreview({
           <span className="truncate">{prompt}</span>
         ) : null}
       </span>
-      {unread ? <UnreadBadge tone={tone} n={1} /> : null}
     </span>
   )
 }

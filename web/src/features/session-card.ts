@@ -81,6 +81,8 @@ export type SessionInbox = {
   /** snoozed until then (ms): out of the inbox meanwhile */
   snooze_until?: number
   event_at?: number
+  /** when you last put it away (处理完 / 稍后): the 已处理 order */
+  handled_at?: number
 }
 
 export type SessionActivity = {

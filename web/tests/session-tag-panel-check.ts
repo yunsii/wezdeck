@@ -187,8 +187,6 @@ export async function checkInboxTag(
   await page.getByRole('button', { name: '返回' }).click()
   await page.locator('[data-managed-tag="待跟进"] [data-inbox-tag]').waitFor()
   await page.keyboard.press('Escape')
-  const tabs = page.getByTestId('session-view-tabs').first()
-  await tabs.locator('[data-view=inbox]').click()
   await expect
     .poll(() =>
       page
@@ -199,11 +197,6 @@ export async function checkInboxTag(
         .catch(() => null),
     )
     .toBe('follow')
-  // not in the badge: nothing else waits, so 收件箱 shows no count
-  expect(
-    await tabs.locator('[data-view=inbox]').getAttribute('data-count'),
-  ).toBe('0')
-  await tabs.locator('[data-view=all]').click()
 }
 
 // wide, the sheet is a centred dialog: a drag down on it does not close it

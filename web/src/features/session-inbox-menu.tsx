@@ -13,7 +13,7 @@ import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
 import { Sheet } from '#/components/ui/sheet'
 import type { SessionCard, SessionInbox } from './session-card'
-import { inboxMarked, SNOOZE_PRESETS, writeInbox } from './session-inbox'
+import { SNOOZE_PRESETS, snoozeMarked, writeInbox } from './session-inbox'
 import type { InboxOp, InboxRecycle } from './session-inbox'
 
 const SnoozeContext = createContext<(row: SessionCard) => void>(() => {})
@@ -257,9 +257,24 @@ export function InboxButtons({ row }: { row: SessionCard | undefined }) {
 }
 
 /** 稍后 · 周三 09:00 on a snoozed row, 到期 on one that came back */
+/** 标星: a small star leading the row's bottom line */
+export function StarMark({ inbox }: { inbox?: SessionInbox }) {
+  const { t } = useLingui()
+  if (!inbox?.starred) return null
+  return (
+    <Star
+      size={12}
+      data-testid="session-star-mark"
+      role="img"
+      aria-label={t`Starred`}
+      className="shrink-0 fill-status-waiting text-status-waiting"
+    />
+  )
+}
+
 export function InboxTag({ inbox }: { inbox?: SessionInbox }) {
   const { t, i18n } = useLingui()
-  if (!inbox || !inboxMarked(inbox)) return null
+  if (!inbox || !snoozeMarked(inbox)) return null
   const when = i18n.date(new Date(inbox.snooze_until ?? 0), {
     weekday: 'short',
     hour: '2-digit',

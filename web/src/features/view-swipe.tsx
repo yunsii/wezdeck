@@ -13,7 +13,7 @@
 // end commits in the same frame the transform resets (flushSync), so no frame
 // shows the old view at rest or a blank. Rows carry no swipe actions; their
 // right-click / long-press menus hold what the row swipes used to.
-// Used by 会话 (session-view-swipe.tsx) and 工单 (ticket-view-swipe.tsx).
+// Used by 工单 (ticket-view-swipe.tsx).
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 

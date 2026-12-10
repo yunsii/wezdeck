@@ -390,7 +390,7 @@ msgstr "跨仓拆单提案已生成，等待你的审批。"
 msgid "A new conversation is starting in this agent"
 msgstr "正在当前 agent 中开始新对话"
 
-#: src/features/session-tags-editor.tsx:360
+#: src/features/session-tags-editor.tsx:361
 msgid "A newer agent is installed ({versions}); the session restarts on it once idle"
 msgstr "已安装更新版本的 Agent（{versions}），会话空闲后会自动重启到新版本"
 
@@ -525,8 +525,8 @@ msgid "Agent name"
 msgstr "Agent 名"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:350
-#: src/features/session-list.tsx:427
+#: src/features/session-list.tsx:329
+#: src/features/session-list.tsx:375
 msgid "Agent sessions"
 msgstr "Agent 会话"
 
@@ -591,7 +591,6 @@ msgstr "把全站导航栏和介绍页统一到会话列表的风格。"
 
 #: src/features/console-diagnostics.tsx:162
 #: src/features/sent-history.tsx:225
-#: src/features/session-view-tabs.tsx:57
 msgid "All"
 msgstr "全部"
 
@@ -933,7 +932,7 @@ msgstr "已恢复自动标题，正在生成…"
 msgid "Automatic refresh"
 msgstr "自动刷新"
 
-#: src/features/session-tags-editor.tsx:357
+#: src/features/session-tags-editor.tsx:358
 msgid "Automatic update restart failed: {failed}"
 msgstr "自动升级重启失败：{failed}"
 
@@ -1417,7 +1416,7 @@ msgstr "折叠子工单"
 msgid "Collapse message editor"
 msgstr "收起编辑器"
 
-#: src/features/session-chat-group.tsx:329
+#: src/features/session-chat-group.tsx:321
 msgid "Collapse sessions"
 msgstr "折叠会话列表"
 
@@ -1863,8 +1862,8 @@ msgid "Could not save the model"
 msgstr "模型没有保存成功"
 
 #: src/features/session-reorder.tsx:133
-msgid "Could not save the order"
-msgstr "顺序没能保存"
+#~ msgid "Could not save the order"
+#~ msgstr "顺序没能保存"
 
 #: src/features/me-agent-detail.tsx:289
 msgid "Could not save the permission mode"
@@ -1921,7 +1920,7 @@ msgstr "创建工单"
 #~ msgid "Create workspace"
 #~ msgstr "创建工作区"
 
-#: src/features/session-list.tsx:201
+#: src/features/session-list.tsx:191
 msgid "Creating sessions"
 msgstr "创建中的会话"
 
@@ -2253,9 +2252,8 @@ msgstr "完成"
 #: src/features/chat-tools.tsx:148
 #: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
-#: src/features/session-chat-badges.tsx:56
-#: src/features/session-list.tsx:105
-#: src/features/session-reorder.tsx:295
+#: src/features/session-chat-badges.tsx:36
+#: src/features/session-list.tsx:95
 msgid "Done"
 msgstr "已完成"
 
@@ -2286,12 +2284,12 @@ msgid "Draft"
 msgstr "草稿"
 
 #: src/features/session-reorder.tsx:287
-msgid "Drag ⠿ or press ↑ / ↓ to reorder"
-msgstr "拖动 ⠿ 或按 ↑ / ↓ 调整顺序"
+#~ msgid "Drag ⠿ or press ↑ / ↓ to reorder"
+#~ msgstr "拖动 ⠿ 或按 ↑ / ↓ 调整顺序"
 
 #: src/features/session-reorder.tsx:238
-msgid "Drag to reorder, or ↑ / ↓"
-msgstr "拖动调整顺序，或按 ↑ / ↓"
+#~ msgid "Drag to reorder, or ↑ / ↓"
+#~ msgstr "拖动调整顺序，或按 ↑ / ↓"
 
 #: src/features/session-commands.tsx:178
 #~ msgid "Earlier conversations in this worktree. Running ones open directly; archived ones resume in a new pane."
@@ -2318,7 +2316,7 @@ msgstr "编辑「{tag}」"
 msgid "Edit and resend"
 msgstr "修改重发"
 
-#: src/features/session-chat-group.tsx:362
+#: src/features/session-chat-group.tsx:354
 #: src/features/session-purpose.tsx:66
 #: src/features/session-row-menu.tsx:169
 msgid "Edit group name"
@@ -2486,7 +2484,7 @@ msgstr "展开子工单"
 msgid "Expand message editor"
 msgstr "展开编辑器"
 
-#: src/features/session-chat-group.tsx:244
+#: src/features/session-chat-group.tsx:237
 msgid "Expand sessions"
 msgstr "展开会话列表"
 
@@ -2507,8 +2505,8 @@ msgstr "失败"
 #: src/components/deck/led.tsx:65
 #: src/features/disk-reclaim-control.tsx:177
 #: src/features/host-schedule.tsx:139
-#: src/features/session-chat-badges.tsx:57
-#: src/features/session-list.tsx:106
+#: src/features/session-chat-badges.tsx:37
+#: src/features/session-list.tsx:96
 msgid "Failed"
 msgstr "失败"
 
@@ -2771,6 +2769,11 @@ msgstr "把活儿以工单的形式交给另一个仓库。后台 Agent 负责�
 msgid "Handed off to {toAgent}"
 msgstr "已接力给 {toAgent}"
 
+#: src/features/session-list-sections.tsx:36
+msgctxt "session list section"
+msgid "Handled"
+msgstr "已处理"
+
 #: src/features/ticket-info.tsx:295
 msgid "Handler"
 msgstr "处理方"
@@ -2958,7 +2961,11 @@ msgid "in progress"
 msgstr "进行中"
 
 #: src/components/deck/led.tsx:62
-#: src/features/session-view-tabs.tsx:53
+msgid "In progress"
+msgstr "进行中"
+
+#: src/features/session-list-sections.tsx:35
+msgctxt "session list section"
 msgid "In progress"
 msgstr "进行中"
 
@@ -2971,8 +2978,8 @@ msgid "In use"
 msgstr "仍在使用"
 
 #: src/features/session-view-tabs.tsx:47
-msgid "Inbox"
-msgstr "收件箱"
+#~ msgid "Inbox"
+#~ msgstr "收件箱"
 
 #: src/features/ticket-quick-form.tsx:120
 msgid "Include session context"
@@ -3322,7 +3329,7 @@ msgstr "正在加载 WSL 任务…"
 #: src/features/repo-links.tsx:149
 #: src/features/session-global-search-results.tsx:124
 #: src/features/session-header.tsx:340
-#: src/features/session-skeleton.tsx:22
+#: src/features/session-skeleton.tsx:23
 msgid "Loading…"
 msgstr "加载中…"
 
@@ -3379,7 +3386,7 @@ msgid "manage MCP servers"
 msgstr "管理 MCP 服务"
 
 #: src/features/session-info.tsx:368
-#: src/features/session-row-manage.tsx:46
+#: src/features/session-row-manage.tsx:45
 msgid "Manage tags"
 msgstr "管理标签"
 
@@ -3571,8 +3578,8 @@ msgid "Morning"
 msgstr "早间"
 
 #: src/features/session-reorder.tsx:237
-msgid "Move {title} (↑ / ↓)"
-msgstr "移动 {title}（↑ / ↓）"
+#~ msgid "Move {title} (↑ / ↓)"
+#~ msgstr "移动 {title}（↑ / ↓）"
 
 #: src/features/chat-tools.tsx:86
 #: src/features/chat-tools.tsx:114
@@ -3618,7 +3625,7 @@ msgstr "自动命名会话"
 msgid "Native"
 msgstr "原生"
 
-#: src/features/session-list.tsx:104
+#: src/features/session-list.tsx:94
 msgid "Needs a decision"
 msgstr "需要确认"
 
@@ -3675,8 +3682,8 @@ msgid "New line"
 msgstr "换行"
 
 #: src/features/sent-history-row.tsx:119
-#: src/features/session-chat-group.tsx:170
-#: src/features/session-list.tsx:219
+#: src/features/session-chat-group.tsx:169
+#: src/features/session-list.tsx:209
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:381
 #: src/features/session-new-job.tsx:381
@@ -3701,7 +3708,7 @@ msgstr "新会话组"
 #~ msgid "New session in {label}"
 #~ msgstr "在 {label} 新建会话"
 
-#: src/features/session-chat-group.tsx:377
+#: src/features/session-chat-group.tsx:369
 #: src/features/session-info.tsx:461
 #: src/features/session-new-header.tsx:35
 #: src/features/session-row-menu.tsx:184
@@ -3820,7 +3827,7 @@ msgstr "还没有动态"
 msgid "No Agent session in this window"
 msgstr "此窗口没有 Agent 会话"
 
-#: src/features/session-list.tsx:340
+#: src/features/session-list.tsx:321
 msgid "No agent sessions are running."
 msgstr "现在没有正在运行的 Agent 会话。"
 
@@ -3865,7 +3872,7 @@ msgstr "这张工单还没有后台运行记录。"
 msgid "No history samples"
 msgstr "暂无历史样本"
 
-#: src/features/session-list.tsx:108
+#: src/features/session-list.tsx:98
 msgid "No human message yet"
 msgstr "还没有人工消息"
 
@@ -3943,8 +3950,8 @@ msgid "No sent messages recorded yet."
 msgstr "暂无已发送消息记录。"
 
 #: src/features/session-view-tabs.tsx:148
-msgid "No session is running."
-msgstr "没有进行中的会话。"
+#~ msgid "No session is running."
+#~ msgstr "没有进行中的会话。"
 
 #: src/features/me-autotitle.tsx:148
 msgid "No session titles recorded yet."
@@ -3954,7 +3961,7 @@ msgstr "暂无已记录的会话标题。"
 msgid "No sessions match that search."
 msgstr "没有匹配的会话。"
 
-#: src/features/session-list.tsx:339
+#: src/features/session-list.tsx:320
 msgid "No sessions with this tag."
 msgstr "没有带此标签的会话。"
 
@@ -4117,8 +4124,8 @@ msgid "Nothing matches"
 msgstr "没有匹配项"
 
 #: src/features/session-view-tabs.tsx:147
-msgid "Nothing needs you right now."
-msgstr "现在没有需要你处理的。"
+#~ msgid "Nothing needs you right now."
+#~ msgstr "现在没有需要你处理的。"
 
 #: src/features/me-notifications.tsx:261
 msgid "Notification permission is blocked in browser settings. Re-enable notifications for this site to subscribe."
@@ -4980,8 +4987,8 @@ msgid "Rename window"
 msgstr "重命名窗口"
 
 #: src/features/session-reorder.tsx:274
-msgid "Reorder sessions"
-msgstr "调整顺序"
+#~ msgid "Reorder sessions"
+#~ msgstr "调整顺序"
 
 #: src/features/me-agent-detail.tsx:133
 msgid "Replace API key"
@@ -5218,7 +5225,7 @@ msgid "Restarting WSL"
 msgstr "重启 WSL"
 
 #: src/features/console-sessions.tsx:155
-#: src/features/session-chat-badges.tsx:51
+#: src/features/session-chat-badges.tsx:31
 msgid "Restarting…"
 msgstr "正在重启…"
 
@@ -5604,7 +5611,7 @@ msgstr "搜索结果"
 #: src/features/session-global-search-results.tsx:54
 #: src/features/session-global-search-results.tsx:55
 #: src/features/session-global-search.tsx:195
-#: src/features/session-list.tsx:130
+#: src/features/session-list.tsx:120
 msgid "Search sessions"
 msgstr "搜索会话"
 
@@ -5828,8 +5835,8 @@ msgid "Session titles"
 msgstr "会话标题列表"
 
 #: src/features/session-view-tabs.tsx:92
-msgid "Session views"
-msgstr "会话视图"
+#~ msgid "Session views"
+#~ msgstr "会话视图"
 
 #: src/features/collab-metrics.tsx:154
 #: src/features/me-notifications.tsx:95
@@ -5839,15 +5846,15 @@ msgstr "会话数"
 #: src/features/console-shell.tsx:92
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:315
-#: src/features/session-list.tsx:174
-#: src/features/session-list.tsx:459
+#: src/features/session-list.tsx:164
+#: src/features/session-list.tsx:401
 #: src/features/session-new-header.tsx:23
 #: src/features/session-new-job.tsx:400
 msgctxt "nav"
 msgid "Sessions"
 msgstr "会话"
 
-#: src/features/session-list.tsx:413
+#: src/features/session-list.tsx:364
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 
@@ -5987,7 +5994,7 @@ msgstr "分支快照"
 msgid "Snooze"
 msgstr "稍后"
 
-#: src/features/session-inbox-menu.tsx:268
+#: src/features/session-inbox-menu.tsx:283
 msgid "Snooze due"
 msgstr "到期"
 
@@ -5996,7 +6003,7 @@ msgstr "到期"
 msgid "Snooze until"
 msgstr "稍后提醒时间"
 
-#: src/features/session-inbox-menu.tsx:268
+#: src/features/session-inbox-menu.tsx:283
 msgid "Snoozed · {when}"
 msgstr "稍后 · {when}"
 
@@ -6067,6 +6074,10 @@ msgstr "阶段"
 #: src/features/session-inbox-menu.tsx:253
 msgid "Star"
 msgstr "标星"
+
+#: src/features/session-inbox-menu.tsx:269
+msgid "Starred"
+msgstr "已标星"
 
 #: src/features/session-restart.tsx:79
 msgid "Start"
@@ -6439,7 +6450,7 @@ msgid "Terminal settings unavailable"
 msgstr "终端设置暂不可用"
 
 #: src/features/session-info-actions.tsx:185
-#: src/features/session-list.tsx:151
+#: src/features/session-list.tsx:141
 #: src/features/terminal-windows.tsx:269
 msgid "Terminal windows"
 msgstr "终端窗口"
@@ -6478,7 +6489,7 @@ msgstr "Agent 在问你（第 {number}/{total} 题）"
 msgid "The agent is waiting for your answer"
 msgstr "Agent 在等你回答"
 
-#: src/features/session-tags-editor.tsx:359
+#: src/features/session-tags-editor.tsx:360
 msgid "The agent started without output-rate telemetry; the session restarts with it once idle"
 msgstr "Agent 启动时没接上输出速率采集，会话空闲后会自动重启补上"
 
@@ -6859,6 +6870,11 @@ msgstr "tmux 窗口"
 msgid "To"
 msgstr "目标仓库"
 
+#: src/features/session-list-sections.tsx:34
+msgctxt "session list section"
+msgid "To do"
+msgstr "待处理"
+
 #: src/features/chat-pending.tsx:223
 #: src/features/sent-history-row.tsx:203
 msgid "To ticket"
@@ -7057,12 +7073,12 @@ msgid "Untracked"
 msgstr "未跟踪"
 
 #: src/features/session-tag-filter.tsx:123
-#: src/features/session-tags-editor.tsx:366
+#: src/features/session-tags-editor.tsx:367
 msgid "Update failed"
 msgstr "升级失败"
 
 #: src/features/session-tag-filter.tsx:122
-#: src/features/session-tags-editor.tsx:366
+#: src/features/session-tags-editor.tsx:367
 msgid "Update pending"
 msgstr "可升级"
 
@@ -7295,8 +7311,8 @@ msgstr "等你回复"
 
 #: src/features/console-collab.tsx:84
 #: src/features/landing-page.tsx:216
-#: src/features/session-chat-badges.tsx:55
-#: src/features/session-list.tsx:103
+#: src/features/session-chat-badges.tsx:35
+#: src/features/session-list.tsx:93
 #: src/features/tickets-view.tsx:408
 msgid "Waiting on you"
 msgstr "等你处理"
@@ -7583,8 +7599,8 @@ msgstr "运行中"
 
 #: src/features/chat-turn.tsx:196
 #: src/features/landing-page.tsx:344
-#: src/features/session-chat-badges.tsx:54
-#: src/features/session-list.tsx:107
+#: src/features/session-chat-badges.tsx:34
+#: src/features/session-list.tsx:97
 msgid "Working"
 msgstr "运行中"
 
@@ -7724,7 +7740,7 @@ msgid "yes"
 msgstr "是"
 
 #: src/features/console-activity.tsx:182
-#: src/features/session-list.tsx:119
+#: src/features/session-list.tsx:109
 msgid "Yesterday"
 msgstr "昨天"
 

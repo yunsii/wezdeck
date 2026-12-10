@@ -8,7 +8,7 @@ import { useLocale } from '#/lib/locale-context'
 import { useEffect, useState } from 'react'
 
 import type { SessionActivity, SessionCard } from './session-card'
-import type { ChatRepoGroup, SessionChat } from './session-chats'
+import type { SessionChat } from './session-chats'
 import { chatPreview } from './session-chats'
 import { ChatListItem } from './session-list-item'
 import { useChatPreviewLabels, useChatTimeLabel } from './session-list'
@@ -197,12 +197,6 @@ export function SessionRowStatesDemo() {
       ? chatOf({ ...sample, rows: [{ ...sample.rows[0], activity: step }] })
       : chatOf(sample),
   )
-  const repo: ChatRepoGroup = {
-    key: '/demo/wezdeck',
-    label: 'wezdeck',
-    activity: Date.now(),
-    chats,
-  }
   return (
     <div
       data-testid="session-row-states"
@@ -219,10 +213,7 @@ export function SessionRowStatesDemo() {
             </p>
             <ul className="chat-list">
               <ChatListItem
-                repo={repo}
                 chat={chat}
-                reordering={false}
-                saved={undefined}
                 selected={sample.selected ? chat.focus.id : undefined}
                 replace={false}
                 preview={chatPreview(chat.focus, labels)}

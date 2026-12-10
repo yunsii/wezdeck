@@ -14,8 +14,8 @@ import { needsYou, useSessions } from './console-sessions'
 import type { SessionCard } from './console-sessions'
 import { buildChatGroups, chatTone, flattenChats } from './session-chats'
 import { nextAfter, worktreeKey } from './session-order'
-import { useChatOrder } from './session-reorder'
-import { currentView, queueRows, setSessionView } from './session-views'
+import { listGroups } from './session-view-groups'
+import { queueRows } from './session-views'
 import type { QueueSection } from './session-views'
 import { trace } from '#/lib/client-trace'
 
@@ -51,10 +51,9 @@ export function useSessionNav(current: string) {
   const navigate = useNavigate()
   const { locale } = useLocale()
   const rows = sessions.data?.sessions ?? []
-  // the list as painted, so a jump walks what you see
-  const order = useChatOrder(sessions.data?.chat_order)
-  const groups = buildChatGroups(rows, order)
-  const chats = flattenChats(groups)
+  // the list as painted (待处理 / 进行中 / 已处理), so a jump walks what you see
+  const groups = buildChatGroups(rows)
+  const chats = flattenChats(listGroups(groups))
   // jump targets: every session, not just each worktree's focus — two agents
   // in one worktree each get their own stop (Alt+l cycles both). `ordered`
   // keeps one focus id per worktree for the split's default pick.
@@ -101,16 +100,9 @@ export function useSessionNav(current: string) {
   const jump = (kind: JumpKind, step = 1, opts: { replace?: boolean } = {}) => {
     const id = nextInQueue(kind, current, step)
     if (!id) return id
-    // the target is not in the view on screen: show its own (全部 holds all)
-    const view = currentView()
-    const target = kind === 'running' ? 'running' : 'inbox'
-    const switched = view !== 'all' && view !== target
-    if (switched) setSessionView(target)
     trace('session-follow', {
       action: 'queue-jump',
       kind,
-      view,
-      switched,
       from: current,
       to: id,
     })

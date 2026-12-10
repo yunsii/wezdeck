@@ -11,7 +11,7 @@ import { trace } from '#/lib/client-trace'
 import { hostWrite } from '#/lib/runtime-client'
 import { cn } from '#/lib/utils'
 import type { AgentUpgrade, SessionCard, SessionInbox } from './session-card'
-import { InboxTag } from './session-inbox-menu'
+import { InboxTag, StarMark } from './session-inbox-menu'
 import { inboxMarked } from './session-inbox'
 import type { SessionsReply } from './session-delete-state'
 import { UserTag, useTagColors } from './session-tag-colors'
@@ -324,6 +324,7 @@ export function SessionTagsSlot({
   if (!place && !tags?.length && !upgrade && !inboxMarked(inbox)) return null
   return (
     <span className="flex h-[18px] min-w-0 items-center gap-1">
+      <StarMark inbox={inbox} />
       {place ? (
         <span
           data-testid="chat-place"

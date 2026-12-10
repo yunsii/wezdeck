@@ -39,6 +39,8 @@ type inboxCard struct {
 	Due         bool  `json:"due,omitempty"`          // a snooze came due
 	SnoozeUntil int64 `json:"snooze_until,omitempty"` // still snoozed until then
 	EventAt     int64 `json:"event_at,omitempty"`
+	// when you last put it away (处理完 / 稍后): the list's 已处理 order
+	HandledAt int64 `json:"handled_at,omitempty"`
 }
 
 const maxSnooze = 90 * 24 * time.Hour
@@ -62,7 +64,11 @@ func inboxView(rec wdInbox, e attention.Entry, live bool, now int64) inboxCard {
 	eventIn := rec.EventAt > 0 && rec.EventAt > rec.ArchivedAt && !superseded
 	snoozed := rec.SnoozeUntil > now && rec.EventAt <= rec.SnoozedAt
 	due := rec.SnoozeUntil > 0 && rec.SnoozeUntil <= now && rec.SnoozeUntil > rec.ArchivedAt
-	card := inboxCard{Starred: rec.Starred, EventAt: rec.EventAt}
+	card := inboxCard{
+		Starred:   rec.Starred,
+		EventAt:   rec.EventAt,
+		HandledAt: max(rec.ArchivedAt, rec.SnoozedAt),
+	}
 	if snoozed {
 		card.SnoozeUntil = rec.SnoozeUntil
 		return card

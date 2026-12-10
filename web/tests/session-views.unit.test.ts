@@ -7,7 +7,7 @@ import {
   sectionOf,
   setInboxTags,
 } from '#/features/session-views'
-import { viewGroups } from '#/features/session-view-groups'
+import { listGroups } from '#/features/session-view-groups'
 import type { ChatRepoGroup } from '#/features/session-chats'
 import type { SessionCard } from '#/features/session-card'
 
@@ -85,7 +85,7 @@ describe('queueRows', () => {
   })
 })
 
-describe('viewGroups', () => {
+describe('listGroups', () => {
   const group = (rows: Array<Row>): Array<ChatRepoGroup> => [
     {
       key: 'repo',
@@ -93,6 +93,7 @@ describe('viewGroups', () => {
       activity: 0,
       chats: rows.map((r) => ({
         key: r.id,
+        worktrees: [r.id],
         title: r.id,
         purpose: '',
         editable: false,
@@ -103,24 +104,35 @@ describe('viewGroups', () => {
       })) as Array<ChatRepoGroup['chats'][number]>,
     },
   ]
-  const shown = (rows: Array<Row>, view: 'inbox' | 'running') =>
-    viewGroups(group(rows), view).flatMap((repo) =>
-      repo.chats.map((chat) => [chat.key, chat.section, chat.handled]),
-    )
-
-  it('keeps a finished, read row in 收件箱, dimmed, until handled', () => {
-    expect(shown([read('a'), done('b')], 'inbox')).toEqual([
-      ['a', 'done', true],
-      ['b', 'done', false],
+  const shown = (rows: Array<Row>) =>
+    listGroups(group(rows)).map((section) => [
+      section.key,
+      section.chats.map((chat) => [chat.key, chat.section, chat.handled]),
     ])
-    // 处理完: gone
-    expect(shown([row('a', { inbox: { in: false } })], 'inbox')).toEqual([])
+
+  it('keeps a finished, read row in 待处理, dimmed, until handled', () => {
+    expect(shown([read('a'), done('b')])).toEqual([
+      [
+        'pending',
+        [
+          ['a', 'done', true],
+          ['b', 'done', false],
+        ],
+      ],
+    ])
+    // 处理完: moves to 已处理
+    expect(shown([row('a', { inbox: { in: false } })])).toEqual([
+      ['handled', [['a', undefined, false]]],
+    ])
   })
 
-  it('进行中 shows what runs now; a finished turn moves to 收件箱', () => {
-    const rows = [running('a'), done('b')]
-    expect(shown(rows, 'running')).toEqual([['a', 'running', false]])
-    expect(shown(rows, 'inbox')).toEqual([['b', 'done', false]])
+  it('splits one list into 待处理 / 进行中 / 已处理, in that order', () => {
+    const rows = [row('h', {}), running('a'), done('b')]
+    expect(shown(rows).map(([key]) => key)).toEqual([
+      'pending',
+      'running',
+      'handled',
+    ])
   })
 
   it('needs-you rows lead, starred and tagged rows trail', () => {
@@ -131,12 +143,44 @@ describe('viewGroups', () => {
       done('d'),
       waiting('w'),
     ]
-    expect(shown(rows, 'inbox')).toEqual([
-      ['w', 'problem', false],
-      ['d', 'done', false],
-      ['s', 'follow', false],
-      ['t', 'follow', false],
+    expect(shown(rows)).toEqual([
+      [
+        'pending',
+        [
+          ['w', 'problem', false],
+          ['d', 'done', false],
+          ['s', 'follow', false],
+          ['t', 'follow', false],
+        ],
+      ],
     ])
     setInboxTags([])
+  })
+
+  it('sorts each section newest first by its own stable time', () => {
+    const rows = [
+      row('old', {
+        status: 'done',
+        inbox: { in: true, unread: true, event_at: 100 },
+      }),
+      row('new', {
+        status: 'done',
+        inbox: { in: true, unread: true, event_at: 300 },
+      }),
+      row('r1', { status: 'running', order_at: 50, ts: 999 }),
+      row('r2', { status: 'running', order_at: 80, ts: 1 }),
+      row('h1', { inbox: { in: false, handled_at: 10 } }),
+      row('h2', { inbox: { in: false, handled_at: 20 } }),
+    ]
+    expect(
+      listGroups(group(rows)).map((section) =>
+        section.chats.map((chat) => chat.key),
+      ),
+    ).toEqual([
+      ['new', 'old'],
+      // the turn's start, not the last output tick
+      ['r2', 'r1'],
+      ['h2', 'h1'],
+    ])
   })
 })

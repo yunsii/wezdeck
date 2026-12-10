@@ -9,6 +9,7 @@ import { join } from 'node:path'
 import { chromium, devices } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { showHandled } from './list-fold'
 
 // A session row's menu (long press here; right click / Shift+F10 elsewhere)
 // carries the 收件箱 actions (session-inbox-menu.tsx): 标星, 稍后 and 处理完
@@ -72,6 +73,7 @@ describe.runIf(attention && devicesFile)(
         locale: 'zh-CN',
       })
       const page = await context.newPage()
+      await showHandled(page)
       await page.goto(`${base}/zh/console/me/writing?remote=1#pair=${token}`)
       await page.locator('main[data-remote-mode]').waitFor({ timeout: 20_000 })
       await page.getByRole('button', { name: '申请授权' }).click()
@@ -117,6 +119,8 @@ describe.runIf(attention && devicesFile)(
 
       await (await menu('inbox-star')).click()
       await expect.poll(() => inbox().starred, { timeout: 10_000 }).toBe(true)
+      // the row shows the star on its bottom line
+      await page.getByTestId('session-star-mark').waitFor({ timeout: 10_000 })
 
       await page.waitForTimeout(2_000)
       await (await menu('inbox-snooze')).click()
@@ -125,7 +129,7 @@ describe.runIf(attention && devicesFile)(
         .poll(() => Number(inbox().snooze_until ?? 0), { timeout: 10_000 })
         .toBeGreaterThan(Date.now() + 2.5 * 3_600_000)
 
-      // the row in 全部 says until when
+      // the row says until when
       await page.getByTestId('session-inbox-tag').waitFor({ timeout: 10_000 })
       // 处理完 clears the snooze and the star; attention.json is untouched
       await page.waitForTimeout(2_000)

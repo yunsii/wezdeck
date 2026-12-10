@@ -1,52 +1,95 @@
-// A view (session-views) applied to the painted 会话 list: the same
-// repository sections, only the rows the view shows. Inside a repository the
-// inbox puts 需要你 above 已完成 above 待跟进; each keeps the list's
-// (dragged) order. A row read but not yet handled is `handled`: dimmed, like
-// read mail, until you mark it 处理完.
+// The painted 会话 list: one list in three sections (session-views), no
+// repository sections — the repo is on each row's bottom line. A row (one
+// session, or a group of them) sits in the most urgent section any of its
+// sessions is in and sorts newest first by that section's time; in 待处理,
+// 需要你 above 已完成 above 待跟进. A row read but not yet handled is
+// `handled`: dimmed, like read mail, until you mark it 处理完.
 import type { ChatRepoGroup, SessionChat } from './session-chats'
-import { isReadItem, sectionOf, VIEW_SECTIONS } from './session-views'
-import type { QueueSection, SessionView } from './session-views'
+import {
+  LIST_SECTIONS,
+  PENDING_BANDS,
+  isReadItem,
+  listSectionOf,
+  sectionOf,
+  sectionTime,
+} from './session-views'
+import type { ListSection, QueueSection } from './session-views'
 
 export type ViewChat = SessionChat & {
-  /** the view's section this row sits in (absent in 全部) */
+  /** its band in 待处理 (需要你 / 已完成 / 待跟进), or 进行中 */
   section?: QueueSection
   /** read, not yet handled: dimmed */
   handled?: boolean
+  /** the time it sorts by in its section (shown on the row) */
+  at?: number
 }
-export type ViewRepoGroup = Omit<ChatRepoGroup, 'chats'> & {
+/** one section of the list, shaped like a repository group for the readers
+ *  that walk `chats` (reveal, trace, Space) */
+export type ViewRepoGroup = Omit<ChatRepoGroup, 'chats' | 'key'> & {
+  key: ListSection
   chats: Array<ViewChat>
 }
 
-export function viewGroups(
+const SECTION_RANK: Record<ListSection, number> = {
+  pending: 0,
+  running: 1,
+  handled: 2,
+}
+
+export function listGroups(
   painted: Array<ChatRepoGroup>,
-  view: SessionView,
 ): Array<ViewRepoGroup> {
-  if (view === 'all') return painted
-  const sections = VIEW_SECTIONS[view]
-  return painted
-    .map((repo) => {
-      const chats: Array<ViewChat & { rank: number }> = []
-      for (const chat of repo.chats) {
-        let rank = sections.length
-        let unread = false
-        for (const row of chat.sessions) {
-          const section = sectionOf(row)
-          const index = section ? sections.indexOf(section) : -1
-          if (index < 0) continue
-          rank = Math.min(rank, index)
-          if (!isReadItem(row)) unread = true
-        }
-        if (rank < sections.length)
-          chats.push({
-            ...chat,
-            rank,
-            section: sections[rank],
-            handled: !unread,
-          })
+  const placed = new Map<
+    ListSection,
+    Array<ViewChat & { band: number; at: number }>
+  >()
+  for (const repo of painted)
+    for (const chat of repo.chats) {
+      let list: ListSection | undefined
+      for (const row of chat.sessions) {
+        const at = listSectionOf(row)
+        if (at && (!list || SECTION_RANK[at] < SECTION_RANK[list])) list = at
       }
-      // stable: same-section rows keep the list's order
-      chats.sort((a, b) => a.rank - b.rank)
-      return { ...repo, chats: chats.map(({ rank: _, ...chat }) => chat) }
-    })
-    .filter((repo) => repo.chats.length > 0)
+      if (!list) continue
+      let band = PENDING_BANDS.length
+      let at = 0
+      let unread = false
+      for (const row of chat.sessions) {
+        if (listSectionOf(row) !== list) continue
+        const section = sectionOf(row)
+        const index = section ? PENDING_BANDS.indexOf(section) : -1
+        if (index >= 0) band = Math.min(band, index)
+        at = Math.max(at, sectionTime(row, list))
+        if (!isReadItem(row)) unread = true
+      }
+      const rows = placed.get(list) ?? []
+      rows.push({
+        ...chat,
+        band,
+        at,
+        section:
+          list === 'pending'
+            ? PENDING_BANDS[band]
+            : list === 'running'
+              ? 'running'
+              : undefined,
+        handled: list === 'pending' && !unread,
+      })
+      placed.set(list, rows)
+    }
+  return LIST_SECTIONS.flatMap((key) => {
+    const rows = placed.get(key)
+    if (!rows?.length) return []
+    rows.sort(
+      (a, b) => a.band - b.band || b.at - a.at || a.key.localeCompare(b.key),
+    )
+    return [
+      {
+        key,
+        label: key,
+        activity: rows[0].at,
+        chats: rows.map(({ band: _b, ...chat }) => chat),
+      },
+    ]
+  })
 }

@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path'
 import { chromium, devices } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { showHandled } from './list-fold'
 
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 const token = process.env.WEZDECK_REMOTE_TOKEN || 'dev-client-token'
@@ -70,6 +71,7 @@ describe('foreground sync status', () => {
       locale: 'zh-CN',
     })
     const page = await context.newPage()
+    await showHandled(page)
     await page.goto(`${base}/zh/console/sessions?remote=1#pair=${token}`)
     await page.getByTestId('sticky-bar').waitFor()
     await page
@@ -107,8 +109,10 @@ describe('foreground sync status', () => {
       locale: 'zh-CN',
     })
     const page = await context.newPage()
+    await showHandled(page)
     await page.goto(`${base}/zh/console/sessions?remote=1#pair=${token}`)
-    await page.getByTestId('split-head').waitFor()
+    // the column (no tool bar under its title since the view tabs went)
+    await page.locator('.vt-split-list').waitFor()
     await page
       .getByText('现在没有正在运行的 Agent 会话。')
       .waitFor({ timeout: 20_000 })
@@ -183,6 +187,7 @@ describe('foreground sync status', () => {
             locale: 'zh-CN',
           })
           const page = await context.newPage()
+          await showHandled(page)
           await page.goto(`${base}/zh/console/sessions?remote=1#pair=${token}`)
           await page
             .locator('[data-session=sync-demo]')

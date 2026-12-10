@@ -7,7 +7,7 @@
 import { PanelsTopLeft } from 'lucide-react'
 import { useId, useState } from 'react'
 
-import { BarTitle, ListBar, ToolBar } from '#/components/deck/bar'
+import { BarTitle, ListBar } from '#/components/deck/bar'
 import {
   HeaderIconButton,
   PrimaryAction,
@@ -24,14 +24,10 @@ import { SettingRow } from '#/components/ui/setting-row'
 import { Switch } from '#/components/ui/switch'
 import { chatOf, inert } from './console-interactions-session-rows'
 import type { Sample } from './console-interactions-session-rows'
-import type { ChatRepoGroup } from './session-chats'
 import { chatPreview } from './session-chats'
 import { ChatListItem } from './session-list-item'
 import { SessionListSkeleton } from './session-skeleton'
 import { TagFilterTrigger } from './session-tag-filter'
-import { ViewTabsBar } from './session-view-tabs'
-import type { ViewTab } from './session-view-tabs'
-import type { SessionView } from './session-views'
 import { useChatPreviewLabels, useChatTimeLabel } from './session-list'
 import type { Section } from './console-interactions-sections'
 
@@ -108,12 +104,6 @@ function KitRows({
   const labels = useChatPreviewLabels()
   const timeOf = useChatTimeLabel()
   const chats = ROWS.slice(0, count).map(chatOf)
-  const repo: ChatRepoGroup = {
-    key: '/demo/wezdeck',
-    label: 'wezdeck',
-    activity: Date.now(),
-    chats,
-  }
   return (
     <>
       <ul
@@ -130,10 +120,7 @@ function KitRows({
         {chats.map((chat) => (
           <ChatListItem
             key={chat.key}
-            repo={repo}
             chat={chat}
-            reordering={false}
-            saved={undefined}
             selected={selected}
             replace={false}
             preview={chatPreview(chat.focus, labels)}
@@ -146,17 +133,10 @@ function KitRows({
 }
 
 /** the 会话 list's head and rows as the page draws them: ListBar (title,
- * search, tag button, terminal windows, 新会话), ToolBar with the view
- * tabs, ChatListItem rows — the page's own pieces, fed samples */
+ * search, tag button, terminal windows, 新会话) and ChatListItem rows — the
+ * page's own pieces, fed samples (one list, no view tabs) */
 function ListDemo() {
-  const [view, setView] = useState<SessionView>('inbox')
-  const [waiting, setWaiting] = useState(3)
   const [selected, setSelected] = useState(chatOf(ROWS[1]).focus.id)
-  const tabs: Array<ViewTab> = [
-    { view: 'inbox', label: '收件箱', count: waiting, tone: 'waiting' },
-    { view: 'running', label: '进行中', count: 1, tone: 'running' },
-    { view: 'all', label: '全部' },
-  ]
   return (
     <div className="overflow-hidden rounded-card bg-brand-surface">
       <ListBar>
@@ -168,26 +148,7 @@ function ListDemo() {
         </HeaderIconButton>
         <PrimaryAction label="新会话" onClick={() => {}} />
       </ListBar>
-      <ToolBar>
-        <ViewTabsBar
-          tabs={tabs}
-          value={view}
-          onPick={(tab) => setView(tab.view)}
-        />
-      </ToolBar>
       <KitRows selected={selected} onSelect={setSelected} />
-      <div className="flex gap-2 px-3 py-2">
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => setWaiting((n) => n + 7)}
-        >
-          收件箱 +7
-        </Button>
-        <Button size="sm" variant="ghost" onClick={() => setWaiting(0)}>
-          清零
-        </Button>
-      </div>
     </div>
   )
 }

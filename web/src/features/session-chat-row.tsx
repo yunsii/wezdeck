@@ -13,7 +13,7 @@ import { cn } from '#/lib/utils'
 import { AgentAvatar, agentLabel } from './agent-avatar'
 import { ActivityLine } from './session-activity-line'
 import { useUnavailableProfile } from './agent-profiles'
-import { DraftPill, UnreadBadge } from './session-chat-badges'
+import { DraftPill } from './session-chat-badges'
 import { prefetchSession } from './console-sessions'
 import type { SessionChat } from './session-chats'
 import { chatPlace, chatTone } from './session-chats'
@@ -144,9 +144,6 @@ export function ChatRow({
                   </span>
                 )}
               </span>
-              {chat.unread > 0 ? (
-                <UnreadBadge tone={tone} n={chat.unread} />
-              ) : null}
             </span>
             <SessionTagsSlot
               tags={row.tags}

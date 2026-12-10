@@ -1,28 +1,34 @@
-// The 会话 list's three views (docs/web-pwa.md "Session views"):
-//   · 收件箱 inbox   — like mail: a session enters when its agent wants you
+// The 会话 list is one list in three sections (docs/web-pwa.md "Session
+// views"), each newest first by a time that does not churn:
+//   · 待处理 pending — like mail: a session enters when its agent wants you
 //                      (a question, a finished or failed turn) and stays,
 //                      read or not, until you mark it 处理完, snooze it
 //                      (稍后) or start a new turn in it. 需要你 (waiting,
-//                      failed) above 已完成 (finished; read ones dimmed;
-//                      a snooze that came due) above 待跟进 (starred, or a
-//                      session you tagged / noted to come back to). The
+//                      failed) above 已完成 (finished; read ones dimmed; a
+//                      snooze that came due) above 待跟进 (starred, or a
+//                      session you tagged / noted to come back to); each by
+//                      when it last wanted you (inbox.event_at). The
 //                      membership is the host's (session_inbox.go), so every
-//                      device and every reload show the same inbox.
-//   · 进行中 running — what is moving now
-//   · 全部 all       — every row
-// All three render the same repository sections and rows; a view filters
-// them. Inside a repository each section keeps the list's own (dragged)
-// order. Alt+J / Alt+K / Alt+L walk these same rows.
+//                      device and every reload show the same list.
+//   · 进行中 running — what is moving now, by when its turn started
+//   · 已处理 handled — the rest, folded, by when you put it away
+// Alt+J / Alt+K / Alt+L walk these same rows in this order.
 import { useSyncExternalStore } from 'react'
 
 import { needsYou } from './console-sessions'
 import type { SessionCard } from './session-card'
 import { chatTone } from './session-chats'
 
-export type SessionView = 'inbox' | 'running' | 'all'
-/** the tabs' order, left to right (a sideways swipe on the list walks it) */
-export const VIEW_ORDER: Array<SessionView> = ['inbox', 'running', 'all']
 export type QueueSection = 'problem' | 'done' | 'running' | 'follow'
+/** the list's sections, top to bottom */
+export type ListSection = 'pending' | 'running' | 'handled'
+export const LIST_SECTIONS: Array<ListSection> = [
+  'pending',
+  'running',
+  'handled',
+]
+/** 待处理's bands, top to bottom */
+export const PENDING_BANDS: Array<QueueSection> = ['problem', 'done', 'follow']
 
 type Row = Pick<
   SessionCard,
@@ -93,41 +99,43 @@ export const isReadItem = (row: Row) =>
 
 export type QueueItem<TRow> = { row: TRow; active: boolean }
 
-/** the rows of `sections`, section by section, each in the order of `rows` */
+/** the list section a row sits in */
+export function listSectionOf(row: Row): ListSection | undefined {
+  if (row.ticket_id) return undefined
+  const section = sectionOf(row)
+  if (section === 'running') return 'running'
+  return section ? 'pending' : 'handled'
+}
+
+/**
+ * The time a row sorts by in its section, newest first. Each is set once
+ * per event, so a list left open does not reshuffle: 待处理 by when it last
+ * wanted you, 进行中 by when its turn started (order_at), 已处理 by when you
+ * put it away.
+ */
+export function sectionTime(row: Row, section = listSectionOf(row)): number {
+  const fallback = row.order_at ?? row.ts
+  if (section === 'pending') return row.inbox?.event_at || fallback
+  if (section === 'handled') return row.inbox?.handled_at || fallback
+  return fallback
+}
+
+/** the rows of `sections`, section by section, each newest first */
 export function queueRows<TRow extends Row>(
   rows: Array<TRow>,
   sections: Array<QueueSection>,
 ): Array<QueueItem<TRow>> {
   const out: Array<QueueItem<TRow>> = []
   for (const section of sections)
-    for (const row of rows)
-      if (sectionOf(row) === section)
-        out.push({ row, active: !isReadItem(row) })
+    for (const row of rows
+      .filter((item) => sectionOf(item) === section)
+      .sort((a, b) => sectionTime(b) - sectionTime(a)))
+      out.push({ row, active: !isReadItem(row) })
   return out
 }
 
-/** the sections a view shows, in their order inside a repository */
-export const VIEW_SECTIONS: Record<
-  Exclude<SessionView, 'all'>,
-  Array<QueueSection>
-> = {
-  inbox: ['problem', 'done', 'follow'],
-  running: ['running'],
-}
+// --- store: a version readers re-render on (a reset re-reads the list) ---
 
-// --- store: the chosen view (remembered per browser) and the held queue ---
-
-const VIEW_KEY = 'wezdeck.session-view'
-const readView = (): SessionView => {
-  try {
-    const value = localStorage.getItem(VIEW_KEY)
-    return value === 'inbox' || value === 'running' ? value : 'all'
-  } catch {
-    return 'all'
-  }
-}
-
-let view: SessionView | undefined
 let version = 0
 const listeners = new Set<() => void>()
 const emit = () => {
@@ -139,26 +147,10 @@ const subscribe = (fn: () => void) => {
   return () => listeners.delete(fn)
 }
 
-export const currentView = () => (view ??= readView())
-
-/** switch view (remembered per browser) */
-export function setSessionView(next: SessionView) {
-  view = next
-  try {
-    localStorage.setItem(VIEW_KEY, next)
-  } catch {
-    // not remembered: the list opens on 全部
-  }
-  emit()
-}
-
-/** re-read the list in place (re-tapping a view tab or 会话) */
+/** re-read the list in place (re-tapping 会话) */
 export function resetQueue() {
   emit()
 }
-
-export const useSessionView = () =>
-  useSyncExternalStore(subscribe, currentView, (): SessionView => 'all')
 
 /** ids of a kind's stops, in view order (Alt+J / Alt+K / Alt+L, 下一个) */
 export function queueStops(

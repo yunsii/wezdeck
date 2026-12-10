@@ -10,6 +10,7 @@ import { chromium } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 import { hydrated } from './hydrated'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { showHandled } from './list-fold'
 
 // 交互调试 › 仓库外链 (sample data): opens the repo links sheet, groups by
 // link type, searches with keyboard ↑/↓/Esc, and renders safe target=_blank links.
@@ -85,6 +86,7 @@ describe('Repository links sheet', () => {
     })
     try {
       const fixturePage = await context.newPage()
+      await showHandled(fixturePage)
       const pendingSessions: Array<() => void> = []
       let sessionsReady = false
       let releaseLinks: (() => void) | undefined

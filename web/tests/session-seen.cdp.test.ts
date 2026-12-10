@@ -114,7 +114,9 @@ describe.runIf(attention && devicesFile)('Read on the web', () => {
   }
   // the inbox rows a fresh page shows: id → dimmed (read)
   const inboxRows = async (page: Page) => {
-    const list = page.locator('[data-testid=session-chats][data-view=inbox]')
+    const list = page.locator(
+      '[data-testid=session-chats] [data-list-section=pending]',
+    )
     await list.waitFor({ timeout: 15_000 })
     await page
       .locator('[data-session=waiting-session]')

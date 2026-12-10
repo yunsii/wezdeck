@@ -7,7 +7,6 @@ import { Tags } from 'lucide-react'
 import type { KeyboardEvent } from 'react'
 
 import type { SessionCard } from './session-card'
-import { ReorderMenuItem } from './session-reorder'
 import { useOpenSessionTags } from './session-tags-editor'
 
 export function openSessionRowMenu(event: KeyboardEvent<HTMLElement>) {
@@ -58,10 +57,6 @@ export function SessionRowManageItems({
   return (
     <>
       <SessionTagsMenuItem row={row} className={className} />
-      <ReorderMenuItem
-        repoKey={row.repo_root || row.repo || row.cwd || row.id}
-        className={className}
-      />
     </>
   )
 }
