@@ -1,5 +1,5 @@
-// Keep the screen on while a session page is open (Screen Wake Lock): the
-// phone sits on the desk following an agent. Browsers drop the lock when the
+// Keep the screen on while the sessions page (list or conversation) is open
+// (Screen Wake Lock): the phone sits on the desk following agents. Browsers drop the lock when the
 // page is hidden, so it is taken again on return; it is released when the
 // page unmounts. Unsupported browsers just don't get it — outcomes go to the
 // client trace (lib/client-trace.ts) so a diagnostics snapshot shows them.

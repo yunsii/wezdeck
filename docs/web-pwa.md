@@ -294,8 +294,9 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   lists, a three-way segmented control on 工单 (进行中 / 等你 / 已结束),
   settings as segmented rows instead of popovers, a translucent bottom bar
   with four tabs (hidden on detail pages, which are full screen).
-- Screen stays on while a session page is open (`lib/wake-lock.ts`, Screen
-  Wake Lock): taken on entry and again when the page comes back to the
+- Screen stays on while the 会话 page is open — the list as well as a
+  conversation (`lib/wake-lock.ts`, Screen Wake Lock, held by
+  `session-split.tsx` so list ↔ conversation keeps one lock): taken on entry and again when the page comes back to the
   front (browsers drop it while hidden), released on leaving; unsupported
   browsers just don't get it, and every outcome is a `wake-lock` client
   trace event, so a diagnostics snapshot tells which happened.

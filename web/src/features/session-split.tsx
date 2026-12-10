@@ -16,6 +16,7 @@ import { cn } from '#/lib/utils'
 import { idInUrl, pickLast, rememberOpened } from '#/lib/last-opened'
 import { useLocale } from '#/lib/locale-context'
 import { useIsWidePhoneFirst } from '#/lib/use-media'
+import { useScreenWakeLock } from '#/lib/wake-lock'
 import { SessionDetail, prefetchSession } from './console-sessions'
 import { detailKey } from './session-detail-read'
 import { LAST_SESSION_KEY, isSessionMissing } from './session-delete-state'
@@ -212,6 +213,9 @@ function SessionsLayout({ id, wide }: { id?: string; wide: boolean }) {
 export function ConsoleSessionsPage() {
   const { id } = useParams({ strict: false })
   const wide = useIsWidePhoneFirst()
+  // held for the whole page, list included: the phone often sits on the
+  // list watching badges, and list ↔ conversation should not drop the lock
+  useScreenWakeLock(true)
   useEffect(() => {
     if (id && !isVirtualSessionId(id)) rememberOpened(LAST_SESSION_KEY, id)
   }, [id])
