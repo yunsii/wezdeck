@@ -107,8 +107,11 @@ export function chatMatchesQuery(
 }
 
 export type SessionChat = {
-  /** worktree path (primary checkout: repo_root / cwd) */
+  /** worktree path (primary checkout: repo_root / cwd); a session group
+   *  spread over several checkouts: `group:<repo>:<name>` */
   key: string
+  /** the checkouts the row holds: one, or a session group's members */
+  worktrees: Array<string>
   title: string
   /** git branch description when the row is a workstation */
   purpose: string
@@ -141,12 +144,18 @@ export type ChatRepoGroup = {
  * session-<hex> checkout says nothing a person picked, so its name is left out.
  */
 export function chatPlace(
-  chat: Pick<SessionChat, 'key' | 'repoLabel' | 'focus' | 'purpose'>,
+  chat: Pick<
+    SessionChat,
+    'key' | 'worktrees' | 'repoLabel' | 'focus' | 'purpose'
+  >,
 ) {
   const root = chat.focus.repo_root
   const base = chat.key.split('/').filter(Boolean).at(-1) ?? ''
   const where =
-    !root || chat.key === root || /^session-[0-9a-f]{16}$/.test(base)
+    !root ||
+    chat.key === root ||
+    chat.worktrees.length > 1 ||
+    /^session-[0-9a-f]{16}$/.test(base)
       ? chat.repoLabel
       : `${chat.repoLabel}/${workstationLabel(base)}`
   const group = chat.purpose.trim()
@@ -247,7 +256,10 @@ export function buildChatGroups(
   const groups: Array<ChatRepoGroup> = []
   for (const [repoKey, repo] of repos) {
     const chats: Array<SessionChat> = []
-    for (const [wtKey, sessions] of repo.trees) {
+    for (const [wtKey, { sessions, worktrees }] of joinSessionGroups(
+      repoKey,
+      repo.trees,
+    )) {
       const ordered = [...sessions].sort(
         (a, b) => paneIndex(a) - paneIndex(b) || a.id.localeCompare(b.id),
       )
@@ -257,6 +269,7 @@ export function buildChatGroups(
       const activity = Math.max(...ordered.map(orderAt))
       chats.push({
         key: wtKey,
+        worktrees,
         title: chatTitle(focus, wtKey),
         purpose:
           ordered.find((row) => row.worktree_description)
@@ -276,7 +289,12 @@ export function buildChatGroups(
     const saved = new Map(
       (chatOrder[repoKey] ?? []).map((key, index) => [key, index]),
     )
-    const rank = (chat: SessionChat) => saved.get(chat.key) ?? saved.size
+    // a session group ranks where its first-saved member did
+    const rank = (chat: SessionChat) =>
+      Math.min(
+        saved.size,
+        ...chat.worktrees.map((key) => saved.get(key) ?? saved.size),
+      )
     const primary = (chat: SessionChat) => (chat.key === repo.repoRoot ? 0 : 1)
     chats.sort(
       (a, b) =>
@@ -296,6 +314,41 @@ export function buildChatGroups(
   return groups.sort(
     (a, b) => a.label.localeCompare(b.label) || a.key.localeCompare(b.key),
   )
+}
+
+/**
+ * One agent per worktree: a session group is the checkouts whose branch
+ * description matches, so they join into one row here (a group header with a
+ * sub-row per session). A description held by one checkout is just its
+ * purpose and keeps the worktree's own row.
+ */
+function joinSessionGroups(
+  repoKey: string,
+  trees: Map<string, Array<SessionCard>>,
+) {
+  const nameOf = (sessions: Array<SessionCard>) =>
+    sessions
+      .find((row) => row.worktree_description)
+      ?.worktree_description?.trim() ?? ''
+  const holders = new Map<string, number>()
+  for (const sessions of trees.values()) {
+    const name = nameOf(sessions)
+    if (name) holders.set(name, (holders.get(name) ?? 0) + 1)
+  }
+  const joined = new Map<
+    string,
+    { sessions: Array<SessionCard>; worktrees: Array<string> }
+  >()
+  for (const [wtKey, sessions] of trees) {
+    const name = nameOf(sessions)
+    const key =
+      name && (holders.get(name) ?? 0) > 1 ? `group:${repoKey}:${name}` : wtKey
+    const entry = joined.get(key) ?? { sessions: [], worktrees: [] }
+    entry.sessions.push(...sessions)
+    entry.worktrees.push(wtKey)
+    joined.set(key, entry)
+  }
+  return joined
 }
 
 /** flat chat order as the list paints them (j / k, default pick) */

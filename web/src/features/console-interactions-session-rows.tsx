@@ -169,6 +169,7 @@ export const chatOf = (
   const sessions = sample.rows.map((row, index) => card(sample.id, index, row))
   return {
     key: `/demo/wezdeck/${sample.id}`,
+    worktrees: [`/demo/wezdeck/${sample.id}`],
     title: sample.id,
     purpose: '',
     editable: false,

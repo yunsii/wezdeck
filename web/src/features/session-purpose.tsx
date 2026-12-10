@@ -13,10 +13,12 @@ import { worktreeKey } from './session-order'
 const MAX = 120
 
 export function useGroupNameEditor({
-  worktree,
+  worktrees,
   description,
 }: {
-  worktree: string
+  /** every checkout of the group: one agent per worktree, so a rename
+   *  writes each member's branch description */
+  worktrees: Array<string>
   description: string
 }) {
   const { t } = useLingui()
@@ -34,15 +36,20 @@ export function useGroupNameEditor({
     setSaving(true)
     setError('')
     try {
-      await hostWrite('worktree.describe', { worktree, text })
-      trace('worktree-purpose', { chars: text.length, cleared: !text })
+      for (const worktree of worktrees)
+        await hostWrite('worktree.describe', { worktree, text })
+      trace('worktree-purpose', {
+        chars: text.length,
+        cleared: !text,
+        worktrees: worktrees.length,
+      })
       client.setQueryData<{ sessions: Array<SessionCard> }>(
         ['remote', 'sessions'],
         (data) =>
           data && {
             ...data,
             sessions: data.sessions.map((row) =>
-              worktreeKey(row) === worktree
+              worktrees.includes(worktreeKey(row))
                 ? { ...row, worktree_description: text }
                 : row,
             ),

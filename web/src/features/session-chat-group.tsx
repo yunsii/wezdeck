@@ -214,13 +214,14 @@ export function ChatGroupRow({
   const canEditGroup =
     device.state === 'approved' && hasEditableGroupName(chat.focus)
   const { edit, sheet } = useGroupNameEditor({
-    worktree: chat.key,
+    worktrees: chat.worktrees,
     description: chat.purpose,
   })
   const anchor = chat.sessions.find((session) => session.tmux_pane)
   const [collapsed, toggle] = useChatCollapsed(chat.key)
   const groupLabel = chat.purpose || chat.title
-  const place = chatPlace(chat)
+  // the header already names the group: its repo line holds just the place
+  const place = chatPlace({ ...chat, purpose: '' })
   const groupAriaLabel = groupLabel
   const focusTone = chatTone(chat.focus)
   const focusUnavailable = useUnavailableProfile(chat.focus.agent_profile)

@@ -1137,7 +1137,7 @@ msgstr "取消"
 #: src/features/session-delete.tsx:275
 #: src/features/session-follow-up.tsx:92
 #: src/features/session-handoff.tsx:303
-#: src/features/session-purpose.tsx:115
+#: src/features/session-purpose.tsx:122
 #: src/features/session-restart.tsx:68
 #: src/features/session-tag-filter.tsx:440
 #: src/features/session-tags-editor.tsx:213
@@ -1417,7 +1417,7 @@ msgstr "折叠子工单"
 msgid "Collapse message editor"
 msgstr "收起编辑器"
 
-#: src/features/session-chat-group.tsx:328
+#: src/features/session-chat-group.tsx:329
 msgid "Collapse sessions"
 msgstr "折叠会话列表"
 
@@ -2318,8 +2318,8 @@ msgstr "编辑「{tag}」"
 msgid "Edit and resend"
 msgstr "修改重发"
 
-#: src/features/session-chat-group.tsx:361
-#: src/features/session-purpose.tsx:59
+#: src/features/session-chat-group.tsx:362
+#: src/features/session-purpose.tsx:66
 #: src/features/session-row-menu.tsx:169
 msgid "Edit group name"
 msgstr "修改组名"
@@ -2486,7 +2486,7 @@ msgstr "展开子工单"
 msgid "Expand message editor"
 msgstr "展开编辑器"
 
-#: src/features/session-chat-group.tsx:243
+#: src/features/session-chat-group.tsx:244
 msgid "Expand sessions"
 msgstr "展开会话列表"
 
@@ -2738,7 +2738,7 @@ msgid "Green"
 msgstr "绿"
 
 #: src/features/session-new-panels.tsx:371
-#: src/features/session-purpose.tsx:89
+#: src/features/session-purpose.tsx:96
 msgid "Group name"
 msgstr "组名"
 
@@ -3701,7 +3701,7 @@ msgstr "新会话组"
 #~ msgid "New session in {label}"
 #~ msgstr "在 {label} 新建会话"
 
-#: src/features/session-chat-group.tsx:376
+#: src/features/session-chat-group.tsx:377
 #: src/features/session-info.tsx:461
 #: src/features/session-new-header.tsx:35
 #: src/features/session-row-menu.tsx:184
@@ -5483,7 +5483,7 @@ msgstr "每 30 秒采样"
 #: src/features/me-agent-detail.tsx:174
 #: src/features/me-agent-detail.tsx:234
 #: src/features/session-follow-up.tsx:98
-#: src/features/session-purpose.tsx:118
+#: src/features/session-purpose.tsx:125
 #: src/features/session-tags-editor.tsx:220
 #: src/features/session-worktree-detail.tsx:136
 msgid "Save"
@@ -7476,7 +7476,7 @@ msgstr "终端画面"
 msgid "What this session's agent was given, read from its own record. Tap one to put it in the message; type @ in the message to find a skill."
 msgstr "这个会话的 agent 实际加载的能力。点选后可放入消息；输入 @ 可查找能力。"
 
-#: src/features/session-purpose.tsx:90
+#: src/features/session-purpose.tsx:97
 #: src/features/session-worktree-detail.tsx:121
 msgid "What this workstation is for, one line"
 msgstr "这个工作站做什么，一行"

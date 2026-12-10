@@ -1140,7 +1140,7 @@ msgstr "cancel"
 #: src/features/session-delete.tsx:275
 #: src/features/session-follow-up.tsx:92
 #: src/features/session-handoff.tsx:303
-#: src/features/session-purpose.tsx:115
+#: src/features/session-purpose.tsx:122
 #: src/features/session-restart.tsx:68
 #: src/features/session-tag-filter.tsx:440
 #: src/features/session-tags-editor.tsx:213
@@ -1420,7 +1420,7 @@ msgstr "Collapse child tickets"
 msgid "Collapse message editor"
 msgstr "Collapse message editor"
 
-#: src/features/session-chat-group.tsx:328
+#: src/features/session-chat-group.tsx:329
 msgid "Collapse sessions"
 msgstr "Collapse sessions"
 
@@ -2321,8 +2321,8 @@ msgstr "Edit {tag}"
 msgid "Edit and resend"
 msgstr "Edit and resend"
 
-#: src/features/session-chat-group.tsx:361
-#: src/features/session-purpose.tsx:59
+#: src/features/session-chat-group.tsx:362
+#: src/features/session-purpose.tsx:66
 #: src/features/session-row-menu.tsx:169
 msgid "Edit group name"
 msgstr "Edit group name"
@@ -2489,7 +2489,7 @@ msgstr "Expand child tickets"
 msgid "Expand message editor"
 msgstr "Expand message editor"
 
-#: src/features/session-chat-group.tsx:243
+#: src/features/session-chat-group.tsx:244
 msgid "Expand sessions"
 msgstr "Expand sessions"
 
@@ -2741,7 +2741,7 @@ msgid "Green"
 msgstr "Green"
 
 #: src/features/session-new-panels.tsx:371
-#: src/features/session-purpose.tsx:89
+#: src/features/session-purpose.tsx:96
 msgid "Group name"
 msgstr "Group name"
 
@@ -3704,7 +3704,7 @@ msgstr "New session group"
 #~ msgid "New session in {label}"
 #~ msgstr "New session in {label}"
 
-#: src/features/session-chat-group.tsx:376
+#: src/features/session-chat-group.tsx:377
 #: src/features/session-info.tsx:461
 #: src/features/session-new-header.tsx:35
 #: src/features/session-row-menu.tsx:184
@@ -5486,7 +5486,7 @@ msgstr "Sampled every 30 seconds"
 #: src/features/me-agent-detail.tsx:174
 #: src/features/me-agent-detail.tsx:234
 #: src/features/session-follow-up.tsx:98
-#: src/features/session-purpose.tsx:118
+#: src/features/session-purpose.tsx:125
 #: src/features/session-tags-editor.tsx:220
 #: src/features/session-worktree-detail.tsx:136
 msgid "Save"
@@ -7479,7 +7479,7 @@ msgstr "What the terminal shows"
 msgid "What this session's agent was given, read from its own record. Tap one to put it in the message; type @ in the message to find a skill."
 msgstr "What this session's agent was given, read from its own record. Tap one to put it in the message; type @ in the message to find a skill."
 
-#: src/features/session-purpose.tsx:90
+#: src/features/session-purpose.tsx:97
 #: src/features/session-worktree-detail.tsx:121
 msgid "What this workstation is for, one line"
 msgstr "What this workstation is for, one line"

@@ -162,6 +162,7 @@ describe('capacityWarning', () => {
 describe('chatPlace', () => {
   const chat = (key: string, root = '/r/wezterm-config', purpose = '') => ({
     key,
+    worktrees: [key],
     purpose,
     repoLabel: 'wezdeck',
     focus: { repo_root: root } as SessionCard,

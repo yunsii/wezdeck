@@ -87,7 +87,7 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    ticket run of events under its title and from → to repo, day headings,
    a clock time per line; tool calls, checkouts, session init and worktree
    moves left out; sessions are not in it. 会话 left rail is an IM chat list (one titled row for a single session,
-   multi-session ones adding per-session sub-rows; no repo section heads — each row's bottom line names `repo[/workstation] · group`, a generated `session-<hex>` checkout showing only the repo; unread = needs-you badge; no status Segmented);
+   multi-session ones — a worktree with several panes, or a session group: checkouts sharing a branch description, one agent each — a foldable header with per-session sub-rows (renaming the group rewrites every member's description); no repo section heads — each row's bottom line names `repo[/workstation] · group`, a generated `session-<hex>` checkout showing only the repo; unread = needs-you badge; no status Segmented);
    opening resolves the focus session (sub-rows open their own). Grok Ask shows tappable options
    from `elicitation`) · 主机 (`/console/host`: 资源 / 控制 / 定时任务 / 本机状态 are pushed details) · 我的 (an icon-led index of groups, each row showing
    how it stands — 连接 / 写入权限 / 用量 / 外观 / 应用 — each group a pushed
