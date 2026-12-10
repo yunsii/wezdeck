@@ -143,6 +143,7 @@ function SessionSubRow({
           <AgentAvatar
             agent={session.agent}
             profile={session.agent_profile}
+            backend={session.backend}
             size={40}
             tone={tone}
             unavailable={unavailable ? (unavailable.note ?? '') : undefined}
@@ -245,6 +246,7 @@ export function ChatGroupRow({
       <AgentAvatar
         agent={chat.focus.agent}
         profile={chat.focus.agent_profile}
+        backend={chat.focus.backend}
         size={CHAT_ROW_AVATAR}
         tone={focusTone}
         unavailable={

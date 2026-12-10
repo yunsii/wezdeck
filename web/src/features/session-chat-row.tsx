@@ -97,6 +97,7 @@ export function ChatRow({
           <AgentAvatar
             agent={row.agent}
             profile={row.agent_profile}
+            backend={row.backend}
             size={CHAT_ROW_AVATAR}
             tone={tone}
             unavailable={unavailable ? (unavailable.note ?? '') : undefined}

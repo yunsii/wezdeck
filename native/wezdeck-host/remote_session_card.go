@@ -48,8 +48,11 @@ type sessionCard struct {
 	PaneRole            string             `json:"pane_role,omitempty"`
 	Visited             int64              `json:"visited,omitempty"`
 	AgentProfile        string             `json:"agent_profile,omitempty"`
-	Detached            bool               `json:"detached,omitempty"`
-	TicketID            string             `json:"ticket_id,omitempty"`
+	// Backend: the gateway host the agent talks to when its launcher profile
+	// does not name it (codex_backend.go); empty for the official endpoint
+	Backend  string `json:"backend,omitempty"`
+	Detached bool   `json:"detached,omitempty"`
+	TicketID string `json:"ticket_id,omitempty"`
 	// Inbox: the row's 收件箱 state (session_inbox.go)
 	Inbox *inboxCard `json:"inbox,omitempty"`
 	// Activity: a running agent's newest step (remote_session_activity.go)

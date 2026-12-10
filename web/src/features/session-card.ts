@@ -62,6 +62,9 @@ export type SessionCard = {
   visited?: number
   /** managed profile on the pane (claude_kimi, …); avatar corner badge */
   agent_profile?: string
+  /** the gateway host it talks to when its profile does not say so (codex
+   *  via config.toml; codex_backend.go); empty for the official endpoint */
+  backend?: string
   /** set when this session is a top-level ticket Manager Session (deduped from 会话 list) */
   ticket_id?: string
   /** a running agent's newest step (remote_session_activity.go): the list's

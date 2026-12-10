@@ -29,6 +29,14 @@ describe('agentProfileBadge', () => {
     expect(agentProfileBadge('claude_sub2api', 'claude')).toBe('gateway')
     expect(agentProfileBadge('', 'claude')).toBe('')
   })
+  it('badges a codex session on a gateway the host found (one codex profile)', () => {
+    // codex's gateway lives in its config.toml, not in the profile name
+    expect(agentProfileBadge('codex', 'codex')).toBe('')
+    expect(
+      agentProfileBadge('codex', 'codex', 'test-sub2api.pollodev.com'),
+    ).toBe('gateway')
+    expect(agentProfileBadge('codex', 'codex', 'api.moonshot.cn')).toBe('kimi')
+  })
 })
 
 describe('AgentAvatar', () => {
@@ -138,5 +146,23 @@ describe('AgentAvatar', () => {
     expect(compactStatus.match(/width:10px;height:10px/g)).toHaveLength(1)
     expect(compactStatus.match(/width:12px;height:12px/g)).toHaveLength(2)
     expect(compactStatus).not.toContain('width:9px;height:9px')
+  })
+})
+
+describe('AgentAvatar on a gateway', () => {
+  it('shows the gateway badge and names the host in its label', () => {
+    const html = renderToStaticMarkup(
+      createElement(AgentAvatar, {
+        agent: 'codex',
+        profile: 'codex',
+        backend: 'test-sub2api.pollodev.com',
+      }),
+    )
+    expect(html).toContain('data-badge="gateway"')
+    expect(html).toContain('Codex · test-sub2api.pollodev.com')
+    const plain = renderToStaticMarkup(
+      createElement(AgentAvatar, { agent: 'codex', profile: 'codex' }),
+    )
+    expect(plain).not.toContain('data-badge')
   })
 })

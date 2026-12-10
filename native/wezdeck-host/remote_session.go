@@ -344,6 +344,9 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 			card.TurnFailed = agent == "claude" && card.Status == "done" && claudeLatestTurnFailed(path)
 			card.Agent = agent
 			card.Transcript = true
+			if agent == "codex" {
+				card.Backend = codexBackend(path)
+			}
 			card.Title = resolveSessionTitle(e.SessionID, path, agent)
 			// the newest turn's own timestamp; mtime only for formats
 			// without one (remote_activity.go: Claude touches idle files)

@@ -18,8 +18,7 @@ import {
 } from '#/components/deck/detail-header'
 
 import { cn } from '#/lib/utils'
-import { AgentAvatar } from './agent-avatar'
-import { useUnavailableProfile } from './agent-profiles'
+import { HeaderAvatar } from './session-header-avatar'
 import type { MessagePayload } from './composer-images'
 import { jumpPending } from './console-jump-keys'
 import type { Detail } from './console-sessions'
@@ -176,18 +175,6 @@ function useTicketsShortcut(enabled: boolean, onOpen: () => void) {
   }, [enabled, onOpen])
 }
 
-function HeaderAvatar({ agent, profile }: { agent: string; profile?: string }) {
-  const unavailable = useUnavailableProfile(profile)
-  return (
-    <AgentAvatar
-      agent={agent}
-      profile={profile}
-      size={28}
-      unavailable={unavailable ? (unavailable.note ?? '') : undefined}
-    />
-  )
-}
-
 /** Publish the header's height (--session-head on the page) whenever it
  * resizes. Toasts drop under it by its `data-top-bar` (page-toasts.ts). */
 function useHeadMetrics(head: RefObject<HTMLElement | null>) {
@@ -332,7 +319,7 @@ export function SessionHeader({
             <DetailTitle
               lead={
                 agent ? (
-                  <HeaderAvatar agent={agent} profile={profile} />
+                  <HeaderAvatar id={id} agent={agent} profile={profile} />
                 ) : (
                   <span aria-hidden className="size-7" />
                 )

@@ -178,12 +178,13 @@ function TechnicalDetailsSection({
 
 function SessionInfoHeader({
   data,
-  profile,
+  card,
 }: {
   data: Detail
-  profile?: string
+  card?: Pick<SessionCard, 'agent_profile' | 'backend'>
 }) {
   const { t } = useLingui()
+  const profile = card?.agent_profile
   const unavailable = useUnavailableProfile(profile)
   const fullTitle = data.title?.trim() || ''
   const copyTitle = () => {
@@ -199,6 +200,7 @@ function SessionInfoHeader({
       <AgentAvatar
         agent={data.agent}
         profile={profile}
+        backend={card?.backend}
         size={44}
         unavailable={unavailable ? (unavailable.note ?? '') : undefined}
         className="mt-0.5"
@@ -353,7 +355,7 @@ function SessionInfoSheet({
       testId="session-info"
     >
       <div className="grid gap-3 px-3 pb-2">
-        <SessionInfoHeader data={data} profile={card?.agent_profile} />
+        <SessionInfoHeader data={data} card={card} />
 
         <div className="flex min-h-9 items-center justify-between gap-2">
           <SessionTagsInline tags={card?.tags} />

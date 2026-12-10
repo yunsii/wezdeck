@@ -303,6 +303,7 @@ export function SelectedRowEdgeBar({
       <AgentAvatar
         agent={found.session.agent}
         profile={found.session.agent_profile}
+        backend={found.session.backend}
         size={20}
         tone={avatarTone(
           sessionTone(found.session.status, found.session.waiting_kind),

@@ -87,14 +87,18 @@ export function agentFamily(agent?: string, profile?: string): AgentFamily {
 }
 
 /**
- * Corner badge for a profile that is not just the bare family
- * (claude_kimi, claude_sub2api, …). Empty when the profile is the default
- * family itself or unknown.
+ * Corner badge for a session not on its family's own service: a profile
+ * that names it (claude_kimi, claude_sub2api, …), or the gateway host the
+ * host found for it (`backend` — codex has one profile and sets a gateway
+ * in its config.toml). Empty for the official endpoint or unknown.
  */
 export function agentProfileBadge(
   profile?: string,
   family?: AgentFamily,
+  backend?: string,
 ): 'kimi' | 'gateway' | '' {
+  const host = (backend || '').toLowerCase()
+  if (host) return /kimi|moonshot/.test(host) ? 'kimi' : 'gateway'
   const p = (profile || '').toLowerCase()
   if (!p) return ''
   const fam = family || agentFamily('', p)
@@ -311,9 +315,12 @@ export function AgentAvatar({
   title,
   tone = 'idle',
   unavailable,
+  backend,
 }: {
   agent?: string
   profile?: string
+  /** the gateway host (SessionCard.backend), named in the label */
+  backend?: string
   size?: number
   className?: string
   title?: string
@@ -323,8 +330,9 @@ export function AgentAvatar({
   unavailable?: string
 }) {
   const family = agentFamily(agent, profile)
-  const badge = agentProfileBadge(profile, family)
-  const label = title || LABEL[family]
+  const badge = agentProfileBadge(profile, family, backend)
+  const label =
+    title || (backend ? `${LABEL[family]} · ${backend}` : LABEL[family])
   const badgePx = Math.min(12, Math.max(10, Math.round(size * 0.25) + 2))
   // the turn status is the row's main signal: as large as the badge scale
   const statusPx = badgePx
