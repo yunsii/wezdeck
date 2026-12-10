@@ -16,7 +16,7 @@ import { Field, FieldList } from '#/components/ui/field'
 import { SectionHeading } from '#/components/ui/section-heading'
 import { MountOnOpen, Sheet } from '#/components/ui/sheet'
 import { copyText } from '#/lib/clipboard'
-import { AgentAvatar } from './agent-avatar'
+import { SessionAvatar } from './session-row-lead'
 import { useUnavailableProfile } from './agent-profiles'
 import type { Detail, SessionCard } from './console-sessions'
 import { useSessions } from './console-sessions'
@@ -181,7 +181,7 @@ function SessionInfoHeader({
   card,
 }: {
   data: Detail
-  card?: Pick<SessionCard, 'agent_profile' | 'backend'>
+  card?: SessionCard
 }) {
   const { t } = useLingui()
   const profile = card?.agent_profile
@@ -197,14 +197,15 @@ function SessionInfoHeader({
   }
   return (
     <div className="flex items-start gap-3 px-1">
-      <AgentAvatar
-        agent={data.agent}
-        profile={profile}
-        backend={card?.backend}
-        size={44}
-        unavailable={unavailable ? (unavailable.note ?? '') : undefined}
-        className="mt-0.5"
-      />
+      <span className="mt-0.5 flex shrink-0">
+        <SessionAvatar
+          card={card}
+          agent={data.agent}
+          profile={profile}
+          size={44}
+          unavailable={unavailable ? (unavailable.note ?? '') : undefined}
+        />
+      </span>
       <div className="grid min-w-0 flex-1 gap-1.5">
         {fullTitle ? (
           <Button

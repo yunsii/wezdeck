@@ -801,7 +801,7 @@ msgstr "归档“{title}”？这会将它从会话列表移除。只要对话�
 #~ msgstr ""
 
 #: src/features/session-delete.tsx:221
-#: src/features/session-info.tsx:490
+#: src/features/session-info.tsx:491
 #: src/features/session-row-menu.tsx:207
 msgid "Archive session"
 msgstr "归档会话"
@@ -1102,7 +1102,7 @@ msgstr "绕过沙箱"
 msgid "Bytes"
 msgstr "字节"
 
-#: src/features/session-info.tsx:339
+#: src/features/session-info.tsx:340
 msgid "Cache"
 msgstr "缓存"
 
@@ -1772,7 +1772,7 @@ msgstr "复制当前工单的引用"
 #~ msgstr "复制在 WSL 中接力此会话的 PowerShell 命令"
 
 #: src/components/ui/field.tsx:130
-#: src/features/session-info.tsx:215
+#: src/features/session-info.tsx:216
 #: src/features/session-title-history.tsx:134
 #: src/features/ticket-info.tsx:323
 msgid "Copy value"
@@ -3074,7 +3074,7 @@ msgstr "已发送中断请求，Agent 尚未确认。"
 msgid "Interrupt the running session after closing open controls"
 msgstr "关闭已打开的控件后，中断运行中的会话"
 
-#: src/features/session-info.tsx:345
+#: src/features/session-info.tsx:346
 msgid "is queued"
 msgstr "排队等这一轮结束"
 
@@ -3082,7 +3082,7 @@ msgstr "排队等这一轮结束"
 msgid "Iterated after verification"
 msgstr "验证后迭代"
 
-#: src/features/session-info.tsx:344
+#: src/features/session-info.tsx:345
 msgid "joins the current turn"
 msgstr "插入当前这一轮"
 
@@ -3090,7 +3090,7 @@ msgstr "插入当前这一轮"
 msgid "Jump to your message: {text}"
 msgstr "跳到你的消息：{text}"
 
-#: src/features/session-info.tsx:338
+#: src/features/session-info.tsx:339
 msgid "Just compacted; updates after the next reply"
 msgstr "刚压缩，下一次回复后更新"
 
@@ -3385,7 +3385,7 @@ msgstr "主工作树"
 msgid "manage MCP servers"
 msgstr "管理 MCP 服务"
 
-#: src/features/session-info.tsx:370
+#: src/features/session-info.tsx:371
 #: src/features/session-row-manage.tsx:45
 msgid "Manage tags"
 msgstr "管理标签"
@@ -3709,7 +3709,7 @@ msgstr "新会话组"
 #~ msgstr "在 {label} 新建会话"
 
 #: src/features/session-chat-group.tsx:374
-#: src/features/session-info.tsx:463
+#: src/features/session-info.tsx:464
 #: src/features/session-new-header.tsx:35
 #: src/features/session-row-menu.tsx:184
 #: src/features/session-worktree-detail.tsx:172
@@ -4433,7 +4433,7 @@ msgstr "覆盖 · 完全访问"
 
 #: src/features/me-habits.tsx:292
 #: src/features/public-header.tsx:79
-#: src/features/session-info.tsx:395
+#: src/features/session-info.tsx:396
 #: src/features/ticket-info.tsx:345
 msgid "Overview"
 msgstr "概览"
@@ -5818,7 +5818,7 @@ msgstr "会话 ID、tmux、记录文件与能力"
 
 #: src/features/session-header.tsx:316
 #: src/features/session-header.tsx:350
-#: src/features/session-info.tsx:354
+#: src/features/session-info.tsx:355
 msgid "Session info"
 msgstr "会话信息"
 
@@ -7063,7 +7063,7 @@ msgstr "取消标星"
 #: src/features/session-global-search-results.tsx:101
 #: src/features/session-header.tsx:281
 #: src/features/session-header.tsx:283
-#: src/features/session-info.tsx:226
+#: src/features/session-info.tsx:227
 msgid "Untitled session"
 msgstr "未命名会话"
 

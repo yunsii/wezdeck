@@ -801,7 +801,7 @@ msgstr "Archive “{title}”? This removes it from the session list. The conver
 #~ msgstr "Archive and remove checkouts you no longer use to free slots. The limit is set by WEZDECK_REPO_WORKTREE_LIMIT on the host."
 
 #: src/features/session-delete.tsx:221
-#: src/features/session-info.tsx:490
+#: src/features/session-info.tsx:491
 #: src/features/session-row-menu.tsx:207
 msgid "Archive session"
 msgstr "Archive session"
@@ -1105,7 +1105,7 @@ msgstr "Bypass sandbox"
 msgid "Bytes"
 msgstr "Bytes"
 
-#: src/features/session-info.tsx:339
+#: src/features/session-info.tsx:340
 msgid "Cache"
 msgstr "Cache"
 
@@ -1775,7 +1775,7 @@ msgstr "Copy the open ticket's reference"
 #~ msgstr "Copy the PowerShell command to continue this session in WSL"
 
 #: src/components/ui/field.tsx:130
-#: src/features/session-info.tsx:215
+#: src/features/session-info.tsx:216
 #: src/features/session-title-history.tsx:134
 #: src/features/ticket-info.tsx:323
 msgid "Copy value"
@@ -3077,7 +3077,7 @@ msgstr "Interrupt sent, but the agent has not confirmed it."
 msgid "Interrupt the running session after closing open controls"
 msgstr "Interrupt the running session after closing open controls"
 
-#: src/features/session-info.tsx:345
+#: src/features/session-info.tsx:346
 msgid "is queued"
 msgstr "is queued"
 
@@ -3085,7 +3085,7 @@ msgstr "is queued"
 msgid "Iterated after verification"
 msgstr "Iterated after verification"
 
-#: src/features/session-info.tsx:344
+#: src/features/session-info.tsx:345
 msgid "joins the current turn"
 msgstr "joins the current turn"
 
@@ -3093,7 +3093,7 @@ msgstr "joins the current turn"
 msgid "Jump to your message: {text}"
 msgstr "Jump to your message: {text}"
 
-#: src/features/session-info.tsx:338
+#: src/features/session-info.tsx:339
 msgid "Just compacted; updates after the next reply"
 msgstr "Just compacted; updates after the next reply"
 
@@ -3388,7 +3388,7 @@ msgstr "Main checkout"
 msgid "manage MCP servers"
 msgstr "manage MCP servers"
 
-#: src/features/session-info.tsx:370
+#: src/features/session-info.tsx:371
 #: src/features/session-row-manage.tsx:45
 msgid "Manage tags"
 msgstr "Manage tags"
@@ -3712,7 +3712,7 @@ msgstr "New session group"
 #~ msgstr "New session in {label}"
 
 #: src/features/session-chat-group.tsx:374
-#: src/features/session-info.tsx:463
+#: src/features/session-info.tsx:464
 #: src/features/session-new-header.tsx:35
 #: src/features/session-row-menu.tsx:184
 #: src/features/session-worktree-detail.tsx:172
@@ -4436,7 +4436,7 @@ msgstr "Override · Full access"
 
 #: src/features/me-habits.tsx:292
 #: src/features/public-header.tsx:79
-#: src/features/session-info.tsx:395
+#: src/features/session-info.tsx:396
 #: src/features/ticket-info.tsx:345
 msgid "Overview"
 msgstr "Overview"
@@ -5821,7 +5821,7 @@ msgstr "Session ID, tmux, transcript file and capabilities"
 
 #: src/features/session-header.tsx:316
 #: src/features/session-header.tsx:350
-#: src/features/session-info.tsx:354
+#: src/features/session-info.tsx:355
 msgid "Session info"
 msgstr "Session info"
 
@@ -7066,7 +7066,7 @@ msgstr "Unstar"
 #: src/features/session-global-search-results.tsx:101
 #: src/features/session-header.tsx:281
 #: src/features/session-header.tsx:283
-#: src/features/session-info.tsx:226
+#: src/features/session-info.tsx:227
 msgid "Untitled session"
 msgstr "Untitled session"
 

@@ -13,6 +13,15 @@ import type { SessionCard } from './session-card'
 /** Row tone for preview colour / status LED. */
 export type ChatTone = 'waiting' | 'running' | 'done' | 'idle' | 'error'
 
+/** the repository a row shows: its label, else the checkout's name */
+export const rowRepoLabel = (
+  row: Pick<SessionCard, 'repo' | 'repo_label' | 'repo_root' | 'cwd' | 'id'>,
+) =>
+  repoName(row) ||
+  row.repo_root?.split('/').filter(Boolean).at(-1) ||
+  row.cwd.split('/').filter(Boolean).at(-1) ||
+  row.id.slice(0, 8)
+
 export function chatTone(
   focus: Pick<
     SessionCard,
@@ -234,11 +243,7 @@ export function buildChatGroups(
     // Top-level ticket Manager Sessions live under 工单, not duplicated in 会话.
     if (row.ticket_id) continue
     const repoKey = row.repo_root || row.repo || row.cwd || row.id
-    const repoLabel =
-      repoName(row) ||
-      row.repo_root?.split('/').filter(Boolean).at(-1) ||
-      row.cwd.split('/').filter(Boolean).at(-1) ||
-      row.id.slice(0, 8)
+    const repoLabel = rowRepoLabel(row)
     const wtKey = worktreeKey(row)
     let repo = repos.get(repoKey)
     if (!repo) {

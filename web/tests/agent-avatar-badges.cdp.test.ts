@@ -1,5 +1,6 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/agent-avatar.tsx web/src/features/repo-avatar.tsx
+// covers: web/src/features/session-header-avatar.tsx web/src/features/session-row-lead.tsx
 import { chromium } from '@playwright/test'
 import { expect, it } from 'vitest'
 
@@ -102,6 +103,12 @@ it('renders status, unavailable and backend with equal inset borders', async () 
     expect(
       await avatar.locator('[data-corner-badge="status"] svg').count(),
     ).toBe(0)
+    // the open session's header leads the same way, without the status dot
+    const header = page.getByTestId('session-title').getByTestId('repo-avatar')
+    await header.waitFor({ timeout: 10_000 })
+    expect(await header.getAttribute('data-repo')).toBe('example')
+    expect(await header.locator('[data-corner-badge="status"]').count()).toBe(0)
+    expect(await header.locator('[data-corner-badge="agent"]').count()).toBe(1)
   } finally {
     await context.close()
     await browser.close()
