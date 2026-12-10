@@ -46,6 +46,19 @@ func TestArchivedWorktreeCandidatesRequireOwnedExpiredAndUnusedTree(t *testing.T
 	if candidates := archivedWorktreeCandidates(expired, catalog); candidates[tree] != repo {
 		t.Fatalf("expired owned tree missing: %+v", candidates)
 	}
+	// Past the grace period but well inside the 30-day archive window: the
+	// branch stays, so resume can recreate the checkout and the slot is free.
+	if candidates := archivedWorktreeCandidates(now.Add(2*time.Hour), catalog); candidates[tree] != repo {
+		t.Fatalf("archived tree past grace missing: %+v", candidates)
+	}
+	if err := markSessionArchived("sibling", repo, tree); err != nil {
+		t.Fatal(err)
+	}
+	catalog["sibling"] = catalogEntry{ID: "sibling", Worktree: tree}
+	if candidates := archivedWorktreeCandidates(now.Add(2*time.Hour), catalog); candidates[tree] != repo {
+		t.Fatalf("archived sibling conversation blocked reclaim: %+v", candidates)
+	}
+	delete(catalog, "sibling")
 	catalog["active"] = catalogEntry{ID: "active", Worktree: tree}
 	if candidates := archivedWorktreeCandidates(expired, catalog); len(candidates) != 0 {
 		t.Fatalf("active conversation tree eligible: %+v", candidates)
@@ -68,5 +81,8 @@ func TestArchivedLegacyCheckoutUsesExactGeneratedIdentity(t *testing.T) {
 	}
 	if got := archivedWorktreeCandidates(time.Now(), catalog); len(got) != 0 {
 		t.Fatalf("recent archive was eligible: %+v", got)
+	}
+	if got := archivedWorktreeCandidates(time.Now().Add(2*time.Hour), catalog); got[tree] != repo {
+		t.Fatalf("legacy checkout past grace was not eligible: %+v", got)
 	}
 }

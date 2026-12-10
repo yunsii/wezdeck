@@ -16,7 +16,15 @@ import (
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
-const autoReclaimInterval = 24 * time.Hour
+// Hourly, so a checkout skipped at close time (another shell still in it)
+// is retried soon instead of holding a repository slot for weeks.
+const autoReclaimInterval = time.Hour
+
+// Removal waits this long after the last archive so a close-then-resume
+// does not race the sweep. It does not wait for the 30-day archive window:
+// resume recreates the checkout from the retained branch, the same rule the
+// close-time reclaim already relies on.
+const autoReclaimGrace = time.Hour
 
 var generatedSessionWorktreeName = regexp.MustCompile(`^session-[0-9a-f]{16}$`)
 
@@ -98,11 +106,11 @@ func archivedWorktreeCandidates(now time.Time, catalog map[string]catalogEntry) 
 	}
 	out := map[string]string{}
 	for tree, group := range groups {
-		if group.newest.After(now) || now.Sub(group.newest) < sessionArchivePeriod {
+		if group.newest.After(now) || now.Sub(group.newest) < autoReclaimGrace {
 			continue
 		}
 		created, marked := autoCreatedWorktreeAt(tree)
-		if marked && (created.After(now) || now.Sub(created) < sessionArchivePeriod) {
+		if marked && (created.After(now) || now.Sub(created) < autoReclaimGrace) {
 			continue
 		}
 		if !marked && !legacySessionWorktree(group.repo, tree) {
@@ -114,7 +122,7 @@ func archivedWorktreeCandidates(now time.Time, catalog map[string]catalogEntry) 
 		}
 		eligible := true
 		for _, entry := range catalog {
-			if entry.Worktree == tree && (!sessionWasClosed(entry.ID) || sessionArchiveAvailable(entry.ID, now)) {
+			if entry.Worktree == tree && !sessionWasClosed(entry.ID) {
 				eligible = false
 				break
 			}
