@@ -143,15 +143,12 @@ describe.runIf(attention)('Session keys on the phone', () => {
     await openList(page)
     await page.locator('[data-session=nav-a]').click()
     await page.waitForURL('**/console/sessions/nav-a')
-    await page
-      .getByTestId('session-title')
-      .getByTestId('agent-avatar')
-      .waitFor()
+    await page.getByTestId('session-title').getByTestId('repo-avatar').waitFor()
     await page.getByTestId('session-title').click()
     const sheet = page.getByTestId('session-info')
     await sheet.waitFor()
     await sheet.getByTestId('session-info-title').waitFor()
-    const avatar = sheet.getByTestId('agent-avatar').first()
+    const avatar = sheet.getByTestId('repo-avatar').first()
     expect(await avatar.getAttribute('data-tone')).toBeNull()
     expect(await avatar.getByTestId('chat-status-dot').count()).toBe(0)
     await page.keyboard.press('Escape')
@@ -196,7 +193,7 @@ describe.runIf(attention)('Session keys on the phone', () => {
       await page.waitForURL('**/console/sessions/nav-c')
       await page
         .getByTestId('session-title')
-        .getByTestId('agent-avatar')
+        .getByTestId('repo-avatar')
         .waitFor()
       const centers = await page.evaluate(() => {
         const center = (el: Element) => {

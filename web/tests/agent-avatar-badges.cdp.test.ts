@@ -48,9 +48,10 @@ it('renders status, unavailable and backend with equal inset borders', async () 
       .locator('[data-session="avatar-uniform"]')
       .getByTestId('repo-avatar')
     await avatar.locator('[data-corner-badge="unavailable"]').waitFor()
-    const badges = await avatar
-      .locator('[data-corner-badge]')
-      .evaluateAll((nodes) =>
+    // measured until steady: a row painted before hydration is replaced,
+    // and a read in between saw a detached 0 px dot (flaky, 2026-12-10)
+    const measure = () =>
+      avatar.locator('[data-corner-badge]').evaluateAll((nodes) =>
         nodes.map((node) => {
           const rect = node.getBoundingClientRect()
           const style = getComputedStyle(node)
@@ -72,22 +73,27 @@ it('renders status, unavailable and backend with equal inset borders', async () 
           }
         }),
       )
-    expect(badges.map(({ borderColor, ...badge }) => badge)).toEqual(
-      // the unavailable mark takes the backend badge's top-right corner
-      (
-        [
-          ['status', 12],
-          ['unavailable', 14],
-          ['agent', 18],
-        ] as const
-      ).map(([kind, px]) => ({
-        kind,
-        width: px,
-        height: px,
-        border: '1px',
-        shadow: 'none',
-      })),
-    )
+    const strip = (list: Awaited<ReturnType<typeof measure>>) =>
+      list.map(({ borderColor, ...badge }) => badge)
+    await expect
+      .poll(async () => strip(await measure()))
+      .toEqual(
+        // the unavailable mark takes the backend badge's top-right corner
+        (
+          [
+            ['status', 12],
+            ['unavailable', 14],
+            ['agent', 18],
+          ] as const
+        ).map(([kind, px]) => ({
+          kind,
+          width: px,
+          height: px,
+          border: '1px',
+          shadow: 'none',
+        })),
+      )
+    const badges = await measure()
     expect(new Set(badges.map((badge) => badge.borderColor)).size).toBe(1)
     // the ring is the row's ground: the surface, or the row's ink on the
     // open row (Telegram solid, docs/web-ux.md §3) — the lone row is open
