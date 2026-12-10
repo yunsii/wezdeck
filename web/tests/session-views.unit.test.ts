@@ -110,10 +110,15 @@ describe('listGroups', () => {
       section.chats.map((chat) => [chat.key, chat.section, chat.handled]),
     ])
 
-  it('keeps a finished, read row in 待处理, dimmed, until handled', () => {
-    expect(shown([read('a'), done('b')])).toEqual([
+  it('keeps a finished, read row in the list, dimmed, until handled', () => {
+    expect(
+      shown([
+        row('a', { status: 'idle', inbox: { in: true, event_at: 20 } }),
+        row('b', { status: 'done', inbox: { ...IN, event_at: 10 } }),
+      ]),
+    ).toEqual([
       [
-        'pending',
+        'active',
         [
           ['a', 'done', true],
           ['b', 'done', false],
@@ -126,30 +131,30 @@ describe('listGroups', () => {
     ])
   })
 
-  it('splits one list into 待处理 / 进行中 / 已处理, in that order', () => {
+  it('is one list then 已处理: running rows are not a section of their own', () => {
     const rows = [row('h', {}), running('a'), done('b')]
-    expect(shown(rows).map(([key]) => key)).toEqual([
-      'pending',
-      'running',
-      'handled',
-    ])
+    expect(shown(rows).map(([key]) => key)).toEqual(['active', 'handled'])
   })
 
-  it('needs-you rows lead, starred and tagged rows trail', () => {
+  it('sorts by the newest event alone, whatever the state', () => {
     setInboxTags(['待跟进'])
     const rows = [
-      row('s', { inbox: { in: true, starred: true } }),
-      row('t', { tags: ['待跟进'] }),
-      done('d'),
-      waiting('w'),
+      row('s', { inbox: { in: true, starred: true, event_at: 400 } }),
+      row('t', { tags: ['待跟进'], order_at: 100 }),
+      row('d', { status: 'done', inbox: { ...IN, event_at: 300 } }),
+      row('w', {
+        status: 'waiting',
+        waiting_kind: 'permission',
+        inbox: { ...IN, event_at: 200 },
+      }),
     ]
     expect(shown(rows)).toEqual([
       [
-        'pending',
+        'active',
         [
-          ['w', 'problem', false],
-          ['d', 'done', false],
           ['s', 'follow', false],
+          ['d', 'done', false],
+          ['w', 'problem', false],
           ['t', 'follow', false],
         ],
       ],
@@ -157,18 +162,18 @@ describe('listGroups', () => {
     setInboxTags([])
   })
 
-  it('sorts each section newest first by its own stable time', () => {
+  it('keeps a row you reply to on top instead of moving it down', () => {
     const rows = [
-      row('old', {
-        status: 'done',
-        inbox: { in: true, unread: true, event_at: 100 },
+      // finished at 300; you replied at 500, so its turn started then
+      row('replied', {
+        status: 'running',
+        order_at: 500,
+        ts: 510,
+        inbox: { in: false, event_at: 300 },
       }),
-      row('new', {
-        status: 'done',
-        inbox: { in: true, unread: true, event_at: 300 },
-      }),
-      row('r1', { status: 'running', order_at: 50, ts: 999 }),
-      row('r2', { status: 'running', order_at: 80, ts: 1 }),
+      row('fresh', { status: 'done', inbox: { ...IN, event_at: 400 } }),
+      // the turn's start, not the last output tick
+      row('ticking', { status: 'running', order_at: 50, ts: 999 }),
       row('h1', { inbox: { in: false, handled_at: 10 } }),
       row('h2', { inbox: { in: false, handled_at: 20 } }),
     ]
@@ -177,9 +182,7 @@ describe('listGroups', () => {
         section.chats.map((chat) => chat.key),
       ),
     ).toEqual([
-      ['new', 'old'],
-      // the turn's start, not the last output tick
-      ['r2', 'r1'],
+      ['replied', 'fresh', 'ticking'],
       ['h2', 'h1'],
     ])
   })

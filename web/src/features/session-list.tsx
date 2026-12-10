@@ -294,7 +294,7 @@ export function SessionList({
   const previewOf = (chat: SessionChat) =>
     chatPreview(chat.focus, previewLabels)
 
-  // one list: 待处理 / 进行中 / 已处理, newest first (session-view-groups)
+  // one list newest first, then 已处理 folded (session-view-groups)
   useViewVersion()
   const shown = listGroups(groups)
   useOpenRecentOnSpace(

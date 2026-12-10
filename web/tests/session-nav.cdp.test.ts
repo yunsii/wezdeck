@@ -47,7 +47,11 @@ describe.runIf(attention)('Session keys on the phone', () => {
       'nav-d': ['done'],
     }
     const entries: typeof fixture = {}
-    for (const [id, [status, waiting]] of Object.entries(sessions)) {
+    // a minute apart, nav-a newest: the list is by time alone
+    const now = Date.now()
+    for (const [index, [id, [status, waiting]]] of Object.entries(
+      sessions,
+    ).entries()) {
       const cwd = join(dirname(socket), id)
       mkdirSync(cwd)
       tmux(
@@ -73,7 +77,7 @@ describe.runIf(attention)('Session keys on the phone', () => {
         agent_name: 'claude',
         tmux_window_name: id,
         last_user_prompt: `prompt ${id}`,
-        ts: Date.now(),
+        ts: now - index * 60_000,
       }
     }
     fixture = entries
@@ -305,22 +309,15 @@ describe.runIf(attention)('Session keys on the phone', () => {
     await openList(page)
     // no view tabs any more
     expect(await page.getByTestId('session-view-tabs').count()).toBe(0)
-    await expect
-      .poll(() => sectionCounts(page))
-      .toEqual([
-        ['pending', '3'],
-        ['running', '1'],
-      ])
-    const rows = await queueIds(page)
-    expect(rows.slice(0, 2).map(([band]) => band)).toEqual([
-      'problem',
-      'problem',
-    ])
-    expect(rows.slice(2)).toEqual([
-      ['done', 'nav-d'],
+    await expect.poll(() => sectionCounts(page)).toEqual([['active', '4']])
+    // one list by time: a running row sits among the ones that want you
+    expect(await queueIds(page)).toEqual([
+      ['problem', 'nav-a'],
+      ['problem', 'nav-b'],
       ['running', 'nav-c'],
+      ['done', 'nav-d'],
     ])
-    // the run ends: nav-c leaves 进行中 for 已处理 (folded, so no row)
+    // the run ends: nav-c leaves the list for 已处理 (folded, so no row)
     writeEntries({
       ...fixture,
       'nav-c': { ...fixture['nav-c'], status: 'idle' },
@@ -330,7 +327,7 @@ describe.runIf(attention)('Session keys on the phone', () => {
       await expect
         .poll(() => sectionCounts(page), { timeout: 15_000 })
         .toEqual([
-          ['pending', '3'],
+          ['active', '3'],
           ['handled', '1'],
         ])
       expect(
@@ -352,7 +349,7 @@ describe.runIf(attention)('Session keys on the phone', () => {
       writeEntries(fixture)
     }
     await expect
-      .poll(() => queueIds(page).then((r) => r.at(-1)), { timeout: 15_000 })
+      .poll(() => queueIds(page).then((r) => r[2]), { timeout: 15_000 })
       .toEqual(['running', 'nav-c'])
     const navC = page.locator('li[data-section=running]')
     expect(await navC.getByTestId('chat-preview').innerText()).toContain(
@@ -417,7 +414,7 @@ describe.runIf(attention)('Session keys on the phone', () => {
   it('wide screen: opening a session scrolls its row into the list view', async () => {
     const context = await browser.newContext({
       // the last row wholly below the fold (no repo headings pad the list)
-      viewport: { width: 1280, height: 300 },
+      viewport: { width: 1280, height: 260 },
       locale: 'zh-CN',
     })
     const page = await context.newPage()

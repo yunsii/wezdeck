@@ -2769,7 +2769,7 @@ msgstr "把活儿以工单的形式交给另一个仓库。后台 Agent 负责�
 msgid "Handed off to {toAgent}"
 msgstr "已接力给 {toAgent}"
 
-#: src/features/session-list-sections.tsx:36
+#: src/features/session-list-sections.tsx:67
 msgctxt "session list section"
 msgid "Handled"
 msgstr "已处理"
@@ -2965,9 +2965,9 @@ msgid "In progress"
 msgstr "进行中"
 
 #: src/features/session-list-sections.tsx:35
-msgctxt "session list section"
-msgid "In progress"
-msgstr "进行中"
+#~ msgctxt "session list section"
+#~ msgid "In progress"
+#~ msgstr "进行中"
 
 #: src/features/me-app.tsx:44
 msgid "In Safari tap Share, then “Add to Home Screen”."
@@ -3329,7 +3329,7 @@ msgstr "正在加载 WSL 任务…"
 #: src/features/repo-links.tsx:149
 #: src/features/session-global-search-results.tsx:124
 #: src/features/session-header.tsx:340
-#: src/features/session-skeleton.tsx:23
+#: src/features/session-skeleton.tsx:21
 msgid "Loading…"
 msgstr "加载中…"
 
@@ -6871,9 +6871,9 @@ msgid "To"
 msgstr "目标仓库"
 
 #: src/features/session-list-sections.tsx:34
-msgctxt "session list section"
-msgid "To do"
-msgstr "待处理"
+#~ msgctxt "session list section"
+#~ msgid "To do"
+#~ msgstr "待处理"
 
 #: src/features/chat-pending.tsx:223
 #: src/features/sent-history-row.tsx:203

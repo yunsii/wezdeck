@@ -2772,7 +2772,7 @@ msgstr "Hand work to another repository as a ticket. A headless agent researches
 msgid "Handed off to {toAgent}"
 msgstr "Handed off to {toAgent}"
 
-#: src/features/session-list-sections.tsx:36
+#: src/features/session-list-sections.tsx:67
 msgctxt "session list section"
 msgid "Handled"
 msgstr "Handled"
@@ -2968,9 +2968,9 @@ msgid "In progress"
 msgstr "In progress"
 
 #: src/features/session-list-sections.tsx:35
-msgctxt "session list section"
-msgid "In progress"
-msgstr "In progress"
+#~ msgctxt "session list section"
+#~ msgid "In progress"
+#~ msgstr "In progress"
 
 #: src/features/me-app.tsx:44
 msgid "In Safari tap Share, then “Add to Home Screen”."
@@ -3332,7 +3332,7 @@ msgstr "Loading WSL tasks…"
 #: src/features/repo-links.tsx:149
 #: src/features/session-global-search-results.tsx:124
 #: src/features/session-header.tsx:340
-#: src/features/session-skeleton.tsx:23
+#: src/features/session-skeleton.tsx:21
 msgid "Loading…"
 msgstr "Loading…"
 
@@ -6874,9 +6874,9 @@ msgid "To"
 msgstr "To"
 
 #: src/features/session-list-sections.tsx:34
-msgctxt "session list section"
-msgid "To do"
-msgstr "To do"
+#~ msgctxt "session list section"
+#~ msgid "To do"
+#~ msgstr "To do"
 
 #: src/features/chat-pending.tsx:223
 #: src/features/sent-history-row.tsx:203

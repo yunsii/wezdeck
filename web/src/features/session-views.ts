@@ -1,18 +1,18 @@
-// The 会话 list is one list in three sections (docs/web-pwa.md "Session
-// views"), each newest first by a time that does not churn:
-//   · 待处理 pending — like mail: a session enters when its agent wants you
-//                      (a question, a finished or failed turn) and stays,
-//                      read or not, until you mark it 处理完, snooze it
-//                      (稍后) or start a new turn in it. 需要你 (waiting,
-//                      failed) above 已完成 (finished; read ones dimmed; a
-//                      snooze that came due) above 待跟进 (starred, or a
-//                      session you tagged / noted to come back to); each by
-//                      when it last wanted you (inbox.event_at). The
-//                      membership is the host's (session_inbox.go), so every
-//                      device and every reload show the same list.
-//   · 进行中 running — what is moving now, by when its turn started
+// The 会话 list is one list (docs/web-pwa.md "Session views"), newest
+// activity first, then 已处理 folded below it:
+//   · the list — what wants you or is moving: a session enters when its
+//                agent wants you (a question, a finished or failed turn) and
+//                stays, read or not, until you mark it 处理完 or snooze it
+//                (稍后); a running turn, starred or followed-up sessions too.
+//                Each sorts by its last event: when it last wanted you
+//                (inbox.event_at) or when its turn started (order_at),
+//                whichever is newer — replying to one keeps it on top
+//                instead of moving it to another section. The membership is
+//                the host's (session_inbox.go), so every device and every
+//                reload show the same list.
 //   · 已处理 handled — the rest, folded, by when you put it away
-// Alt+J / Alt+K / Alt+L walk these same rows in this order.
+// The state is the avatar's dot. Alt+J / Alt+K / Alt+L walk 需要你 /
+// 已完成 / 运行中 in this order.
 import { useSyncExternalStore } from 'react'
 
 import { needsYou } from './console-sessions'
@@ -20,15 +20,9 @@ import type { SessionCard } from './session-card'
 import { chatTone } from './session-chats'
 
 export type QueueSection = 'problem' | 'done' | 'running' | 'follow'
-/** the list's sections, top to bottom */
-export type ListSection = 'pending' | 'running' | 'handled'
-export const LIST_SECTIONS: Array<ListSection> = [
-  'pending',
-  'running',
-  'handled',
-]
-/** 待处理's bands, top to bottom */
-export const PENDING_BANDS: Array<QueueSection> = ['problem', 'done', 'follow']
+/** the list's parts, top to bottom: the live list, then 已处理 */
+export type ListSection = 'active' | 'handled'
+export const LIST_SECTIONS: Array<ListSection> = ['active', 'handled']
 
 type Row = Pick<
   SessionCard,
@@ -99,25 +93,22 @@ export const isReadItem = (row: Row) =>
 
 export type QueueItem<TRow> = { row: TRow; active: boolean }
 
-/** the list section a row sits in */
+/** the part of the list a row sits in */
 export function listSectionOf(row: Row): ListSection | undefined {
   if (row.ticket_id) return undefined
-  const section = sectionOf(row)
-  if (section === 'running') return 'running'
-  return section ? 'pending' : 'handled'
+  return sectionOf(row) ? 'active' : 'handled'
 }
 
 /**
- * The time a row sorts by in its section, newest first. Each is set once
- * per event, so a list left open does not reshuffle: 待处理 by when it last
- * wanted you, 进行中 by when its turn started (order_at), 已处理 by when you
- * put it away.
+ * The time a row sorts by, newest first. Each is set once per event, so a
+ * list left open does not reshuffle: the live list by its last event (when
+ * it last wanted you, or when its newest turn started — not output ticks),
+ * 已处理 by when you put it away.
  */
 export function sectionTime(row: Row, section = listSectionOf(row)): number {
-  const fallback = row.order_at ?? row.ts
-  if (section === 'pending') return row.inbox?.event_at || fallback
-  if (section === 'handled') return row.inbox?.handled_at || fallback
-  return fallback
+  const started = row.order_at ?? row.ts
+  if (section === 'handled') return row.inbox?.handled_at || started
+  return Math.max(row.inbox?.event_at ?? 0, started)
 }
 
 /** the rows of `sections`, section by section, each newest first */

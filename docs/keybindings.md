@@ -58,7 +58,7 @@ the Web page is closed.
   press outside the reply or the copy clears it. While a block is lit or a run
   is up, `Esc` clears that first and the next `Esc` interrupts the turn
   (`session-interrupt-key.ts` skips with reason `copy-selection`).
-- The 会话 list is one list (待处理 / 进行中 / 已处理, newest first), so it has
+- The 会话 list is one list (newest first, then 已处理 folded), so it has
   no reorder keys and no view tabs; `Tab` reaches the 已处理 heading, `Enter`
   folds or opens it. See [`web-pwa.md`](./web-pwa.md).
 - The same row menu (`Shift+F10` / ContextMenu key on a focused row) holds the

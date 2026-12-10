@@ -107,7 +107,8 @@ describe('Repository links sheet', () => {
                         id: 'repo-fixture',
                         name: 'codex',
                         agent: 'codex',
-                        status: 'idle',
+                        // in the live list (no heading), not 已处理
+                        status: 'running',
                         cwd: '/tmp/sample',
                         repo_root: '/tmp/sample',
                         repo: 'sample',
@@ -156,8 +157,8 @@ describe('Repository links sheet', () => {
       await expect.poll(() => pendingSessions.length).toBeGreaterThan(0)
       await skeleton.waitFor()
       // the skeleton stands where the loaded list will: same top and height
-      // for the first section header and row (the tabs above are already
-      // drawn — they used to come with the data and push the list 38 px)
+      // for the first row (the tabs above used to come with the data and
+      // push the list 38 px; the live list has no heading)
       const box = (el: Element) => {
         const r = el.getBoundingClientRect()
         return [Math.round(r.top), Math.round(r.height)]
