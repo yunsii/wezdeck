@@ -25,7 +25,7 @@ import { requestNewSession } from './session-new'
 import { useArmRowMenu } from './session-row-menu'
 import { SessionTagsSlot, sessionRowTracks } from './session-tags-editor'
 import { SessionSelection } from './session-row-motion'
-import { markOpening } from './session-recent'
+import { useMarkOpening } from './session-recent'
 import { CHAT_ROW_BOX } from './session-row-geometry'
 
 export function ChatRow({
@@ -42,6 +42,7 @@ export function ChatRow({
   timeLabel: string
 }) {
   const recent = useRecentSession()
+  const markOpening = useMarkOpening()
   const { locale } = useLocale()
   const localeParam = locale === 'en' ? undefined : locale
   const client = useQueryClient()
@@ -83,9 +84,9 @@ export function ChatRow({
           replace={replace}
           aria-current={selected ? 'page' : undefined}
           data-recent={recent === row.id ? true : undefined}
-          onClick={() => {
+          onClick={(event) => {
             recordVisit(chat.key)
-            markOpening(row.id)
+            markOpening(event, row.id, replace)
           }}
           onPointerEnter={warm}
           onPointerDown={warm}

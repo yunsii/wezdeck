@@ -465,7 +465,7 @@ its control socket (`~/.local/state/wezdeck/relay.sock`, 0600;
 web console seen in the last 3 min (DataChannel when open, else the DO by cid;
 `relay_diag.go`). With `--steps` the web console first drives its own UI
 (`lib/host-diag.ts`: `navigate` in-app paths, `back`, `click` by `text` or
-`selector`, `scroll`, `wait`, `query` — read only: `selector` + `attrs` → up to ten elements' attributes, box and text, to check a fix on the person's own device and session — `reload` — run after the snapshot is sent, the
+`selector`, `scroll`, `wait`, `query` — read only: `selector` + `attrs` → up to ten elements' attributes, box and text, to check a fix on the person's own device and session — `watch` — read only: `then` (one other step, e.g. a `click` or `back`; `navigate` takes `replace: true` like the detail's own session switch) runs while every animation frame for `ms` (≤5 s) records what the rows matching `selector` show — last-opened mark, own fill, leaving copy, veil, the sliding block, the page transition, running animations — under `samples`, one line per change (steps alone are ~700 ms apart; built 2026-12-11 to catch a phone's row switch) — `reload` — run after the snapshot is sent, the
 page reloads onto the newest deploy; `--reload` appends it, so after a
 release `wezdeck-host diag --reload` puts every connected web console on the new
 build — toast 即将刷新到新版本 · `<--reason>` first, then while a text field

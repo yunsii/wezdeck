@@ -39,7 +39,7 @@ import { useGroupNameEditor } from './session-purpose'
 import { useArmRowMenu } from './session-row-menu'
 import { SessionTagsSlot, sessionRowTracks } from './session-tags-editor'
 import { SessionSelection } from './session-row-motion'
-import { markOpening } from './session-recent'
+import { useMarkOpening } from './session-recent'
 import { CHAT_ROW_BOX } from './session-row-geometry'
 
 const menuItemClass =
@@ -72,6 +72,7 @@ function SessionSubRow({
 }) {
   const { t } = useLingui()
   const recent = useRecentSession()
+  const markOpening = useMarkOpening()
   const { locale } = useLocale()
   const client = useQueryClient()
   const unavailable = useUnavailableProfile(session.agent_profile)
@@ -127,9 +128,9 @@ function SessionSubRow({
           replace={replace}
           aria-current={selected ? 'page' : undefined}
           data-recent={recent === session.id ? true : undefined}
-          onClick={() => {
+          onClick={(event) => {
             recordVisit(chat.key)
-            markOpening(session.id)
+            markOpening(event, session.id, replace)
           }}
           onPointerEnter={warm}
           onPointerDown={warm}

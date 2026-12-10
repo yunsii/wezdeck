@@ -116,7 +116,10 @@ selection (it pushes a page); the row only flashes its press state, and the
 last opened row (会话 and 工单, `lib/last-opened.tsx`) keeps the
 `.session-selection` tint after going back; on 会话 a tap moves it to the
 tapped row at once, so the page sliding out already shows it
-(`markOpening`), and a list mounting on the way back marks it before its
+(`useMarkOpening`) — and the push waits two frames until it is on screen,
+since Android's back swipe shows a screenshot of the list as it was left
+(without the wait it kept the row opened before, then the live list switched;
+2026-12-11, trace `session-follow` `mark-before-push`) — and a list mounting on the way back marks it before its
 first paint; `session-list-return` records `tintFirst` / `tintEnd` /
 `tintSteps` to check it on a device. On a wide split the open row lands
 in the list's view when it is opened by address, a key or a reload (会话 and

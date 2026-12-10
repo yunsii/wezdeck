@@ -158,7 +158,14 @@ describe.runIf(attention)("The open row's tint", () => {
       `no frame between: ${far.map(([t]) => t).join(',')}`,
     ).toBe(true)
     expect(far.some(([, opacity]) => opacity > 0 && opacity < 1)).toBe(true)
-    expect(far[far.length - 1][1]).toBe(1)
+    // settles opaque (a loaded stack can end the sampling mid-fade)
+    await expect
+      .poll(() =>
+        page
+          .locator('[data-testid=session-chats] > [data-slide-indicator]')
+          .evaluate((el) => getComputedStyle(el).opacity),
+      )
+      .toBe('1')
     await context.close()
   }, 60_000)
 
@@ -179,7 +186,9 @@ describe.runIf(attention)("The open row's tint", () => {
     await page.waitForTimeout(600)
     await page.evaluate(() => {
       const seen: Array<string> = []
+      const frames: Array<string> = []
       ;(window as unknown as { __seen: Array<string> }).__seen = seen
+      ;(window as unknown as { __frames: Array<string> }).__frames = frames
       const until = performance.now() + 1500
       const step = () => {
         for (const block of document.querySelectorAll<HTMLElement>(
@@ -189,6 +198,12 @@ describe.runIf(attention)("The open row's tint", () => {
           if (getComputedStyle(block).visibility !== 'hidden' && r.height > 0)
             seen.push(`${Math.round(r.top)}/${Math.round(r.height)}`)
         }
+        const mark = document.querySelector<HTMLElement>(
+          '[data-testid=session-chats] [data-session]:has(> .session-selection:not([data-slide-indicator]))',
+        )
+        frames.push(
+          `${location.pathname.split('/').pop()}:${mark?.dataset.session ?? ''}`,
+        )
         if (performance.now() < until) requestAnimationFrame(step)
       }
       requestAnimationFrame(step)
@@ -200,6 +215,16 @@ describe.runIf(attention)("The open row's tint", () => {
       () => (window as unknown as { __seen: Array<string> }).__seen,
     )
     expect(seen, 'sliding block frames on a phone').toEqual([])
+    // the list is on screen with the tapped row marked before the URL
+    // changes: Android's back swipe shows the list as it was left
+    const frames = await page.evaluate(
+      () => (window as unknown as { __frames: Array<string> }).__frames,
+    )
+    const pushed = frames.findIndex((f) => f.startsWith('st-tall:'))
+    expect(pushed, frames.join(' ')).toBeGreaterThan(0)
+    expect(frames.slice(0, pushed), frames.join(' ')).toContain(
+      'sessions:st-tall',
+    )
     await page.goBack()
     await page.locator('[data-session=st-tall]').waitFor()
     const marked = await page

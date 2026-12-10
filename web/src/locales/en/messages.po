@@ -1440,7 +1440,7 @@ msgstr "Collapse child tickets"
 msgid "Collapse message editor"
 msgstr "Collapse message editor"
 
-#: src/features/session-chat-group.tsx:327
+#: src/features/session-chat-group.tsx:328
 msgid "Collapse sessions"
 msgstr "Collapse sessions"
 
@@ -2347,7 +2347,7 @@ msgstr "Edit {tag}"
 msgid "Edit and resend"
 msgstr "Edit and resend"
 
-#: src/features/session-chat-group.tsx:360
+#: src/features/session-chat-group.tsx:361
 #: src/features/session-purpose.tsx:66
 #: src/features/session-row-menu.tsx:169
 msgid "Edit group name"
@@ -2515,7 +2515,7 @@ msgstr "Expand child tickets"
 msgid "Expand message editor"
 msgstr "Expand message editor"
 
-#: src/features/session-chat-group.tsx:244
+#: src/features/session-chat-group.tsx:245
 msgid "Expand sessions"
 msgstr "Expand sessions"
 
@@ -3734,7 +3734,7 @@ msgid "New line"
 msgstr "New line"
 
 #: src/features/sent-history-row.tsx:119
-#: src/features/session-chat-group.tsx:173
+#: src/features/session-chat-group.tsx:174
 #: src/features/session-list.tsx:210
 #: src/features/session-new-header.tsx:41
 #: src/features/session-new-job.tsx:382
@@ -3760,7 +3760,7 @@ msgstr "New session group"
 #~ msgid "New session in {label}"
 #~ msgstr "New session in {label}"
 
-#: src/features/session-chat-group.tsx:375
+#: src/features/session-chat-group.tsx:376
 #: src/features/session-info.tsx:464
 #: src/features/session-new-header.tsx:41
 #: src/features/session-row-menu.tsx:184

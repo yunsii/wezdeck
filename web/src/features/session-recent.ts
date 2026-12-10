@@ -8,6 +8,8 @@
 // was pulled back to the saved offset — the 全部 view's return flash,
 // 2026-12-03).
 import { useEffect, useLayoutEffect, useRef } from 'react'
+import type { MouseEvent } from 'react'
+import { useNavigate } from '@tanstack/react-router'
 
 import { trace } from '#/lib/client-trace'
 import { lastOpened } from '#/lib/last-opened'
@@ -72,7 +74,44 @@ export function useRecentRowMark(
 /** A phone tap on a row: the mark moves to it at once, so the page sliding
  * out (the push's snapshot) already shows the tapped row, not the one opened
  * before — it used to move only on the way back. The split's selection tint
- * says this on a wide screen. */
-export function markOpening(id: string) {
-  if (!window.matchMedia('(min-width: 768px)').matches) setRecentSession(id)
+ * says this on a wide screen.
+ *
+ * And the push waits until that mark is on screen (two frames): Android's
+ * back swipe shows a screenshot of the list taken as it was left, and the
+ * mark and the push in one task left it on the row opened before — a swipe
+ * back showed that row marked, then the live list switched to this one
+ * (2026-12-11; the in-app back button showed the live list and was fine). */
+export function useMarkOpening() {
+  const navigate = useNavigate()
+  return (
+    event: MouseEvent<HTMLAnchorElement>,
+    id: string,
+    replace: boolean,
+  ) => {
+    if (window.matchMedia('(min-width: 768px)').matches) return
+    setRecentSession(id)
+    const href = event.currentTarget.getAttribute('href')
+    // a new tab / window keeps the browser's own way
+    if (
+      !href ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return
+    event.preventDefault()
+    const start = performance.now()
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        trace('session-follow', {
+          action: 'mark-before-push',
+          id,
+          ms: Math.round(performance.now() - start),
+        })
+        void navigate({ href, replace })
+      }),
+    )
+  }
 }

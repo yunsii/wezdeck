@@ -199,6 +199,8 @@ describe.runIf(attention && devicesFile)('Phone writes into a session', () => {
     await page.goto(`${base}/zh/console/sessions`)
     await assertDraftInSecondLine(page)
     await page.locator('[data-session=demo-session]').click()
+    // a phone's push waits two frames for the last-opened mark (session-recent.ts)
+    await page.waitForURL('**/console/sessions/demo-session')
     setStatus('done')
     await page.reload()
     await expect
