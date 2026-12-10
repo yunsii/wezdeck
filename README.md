@@ -144,6 +144,7 @@ scripts/dev/install-remote-relay.sh
 #    macOS: install-remote-relay.sh --tokens, then install-launchd.sh
 #    Windows host only: Runtime startup task, no resident WezTerm window
 scripts/dev/install-headless-runtime-startup.sh
+#    After unattended reboots, without a sign-in: same script with --boot (UAC once)
 
 # 4. Open the deployed web console on the host
 #    This host: https://wezdeck.yuns.love/console/sessions

@@ -2,7 +2,9 @@
 param(
   [Parameter(Mandatory = $true)]
   [string]$Distro,
-  [string]$TaskName = 'WezDeck Runtime'
+  [string]$TaskName = 'WezDeck Runtime',
+  [switch]$Boot,
+  [string]$LogPath
 )
 
 $ErrorActionPreference = 'Stop'
@@ -30,6 +32,39 @@ if (-not (Test-Path -LiteralPath $launcher)) {
 }
 
 if ($Distro -notmatch '\A[A-Za-z0-9_.-]+\z') { throw 'Invalid WSL distribution name' }
+$bootTaskName = 'WezDeck WSL Boot'
+if ($Boot) {
+  # The UAC child has no console the WSL caller can read, so results go to a file.
+  function Write-BootResult([string]$line) {
+    Write-Output $line
+    if ($LogPath) { Add-Content -LiteralPath $LogPath -Encoding UTF8 -Value $line }
+  }
+  if ($LogPath) { Set-Content -LiteralPath $LogPath -Encoding UTF8 -Value '' }
+  try {
+    $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+    if (-not $admin) { throw 'Registering a task that runs before sign-in needs an elevated PowerShell.' }
+    # S4U runs before anyone signs in and stores no password, so a password change cannot break it.
+    # It gets no desktop; the keepalive needs none, and relay / tmux restore start from WSL systemd.
+    $bootTrigger = New-ScheduledTaskTrigger -AtStartup
+    # A short delay lets the WSL and network services settle; the task does not retry a failed launch.
+    $bootTrigger.Delay = 'PT1M'
+    $bootPrincipal = New-ScheduledTaskPrincipal -UserId $user -LogonType S4U -RunLevel Limited
+    $bootAction = New-ScheduledTaskAction -Execute $launcher -Argument "keepalive $Distro" -WorkingDirectory $env:SystemRoot
+    $bootSettings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+    Register-ScheduledTask -TaskName $bootTaskName -Action $bootAction -Trigger $bootTrigger -Principal $bootPrincipal -Settings $bootSettings -Description 'Start the WezDeck WSL distribution at Windows boot, before anyone signs in.' -Force | Out-Null
+    Start-ScheduledTask -TaskName $bootTaskName
+    Start-Sleep -Seconds 5
+    $info = Get-ScheduledTaskInfo -TaskName $bootTaskName
+    $state = (Get-ScheduledTask -TaskName $bootTaskName).State
+    Write-BootResult "$bootTaskName registered for $user (S4U, at startup +1m); state=$state last_result=$($info.LastTaskResult)"
+    if ($state -ne 'Running') { exit 1 }
+  } catch {
+    Write-BootResult ('error: ' + ($_.Exception.Message -replace '\s+', ' '))
+    exit 1
+  }
+  return
+}
+
 $wslTaskName = 'WezDeck WSL Keepalive'
 $wslAction = New-ScheduledTaskAction -Execute $launcher -Argument "keepalive $Distro" -WorkingDirectory $env:SystemRoot
 $existing = Get-ScheduledTask -TaskName $wslTaskName -ErrorAction SilentlyContinue
@@ -116,6 +151,19 @@ function Invoke-EnsureRuntime {
   } finally { $process.Dispose() }
 }
 
+try {
+  # One row per sign-in shows whether the boot task had WSL up before anyone signed in.
+  $windowsBoot = (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
+  $bootTask = Get-ScheduledTask -TaskName 'WezDeck WSL Boot' -ErrorAction SilentlyContinue
+  if ($bootTask) {
+    $bootInfo = Get-ScheduledTaskInfo -TaskName 'WezDeck WSL Boot'
+    Write-Check "outcome=started windows_boot=$($windowsBoot.ToString('o')) boot_task=$($bootTask.State) boot_task_last_run=$($bootInfo.LastRunTime.ToString('o')) boot_task_result=$($bootInfo.LastTaskResult)"
+  } else {
+    Write-Check "outcome=started windows_boot=$($windowsBoot.ToString('o')) boot_task=missing"
+  }
+} catch {
+  Write-Check ('outcome=error detail=' + ($_.Exception.Message -replace '\s+', ' '))
+}
 $runtimeMisses = 0
 $wslMisses = 0
 $lastRepair = [DateTimeOffset]::MinValue
@@ -160,3 +208,6 @@ if ((Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue).State 
 Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Description 'Monitor WezDeck Runtime and WSL Keepalive without a terminal.' -Force | Out-Null
 Start-ScheduledTask -TaskName $TaskName
 Write-Output "$TaskName and $wslTaskName ready for $user"
+if (-not (Get-ScheduledTask -TaskName $bootTaskName -ErrorAction SilentlyContinue)) {
+  Write-Output "$bootTaskName missing: WSL waits for sign-in after a reboot. Run install-headless-runtime-startup.sh --boot once (UAC prompt)."
+}

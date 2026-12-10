@@ -141,6 +141,7 @@ scripts/dev/install-remote-relay.sh
 #    macOS：install-remote-relay.sh --tokens，再跑 install-launchd.sh
 #    仅 Windows 主机：Runtime 启动任务，无须常驻 WezTerm 窗口
 scripts/dev/install-headless-runtime-startup.sh
+#    无人值守重启后免登录恢复：同一脚本加 --boot（一次 UAC）
 
 # 4. 在主机浏览器打开部署好的网页控制台
 #    本机实例：https://wezdeck.yuns.love/console/sessions

@@ -61,6 +61,29 @@ Check task state and last result with `Get-ScheduledTask -TaskName 'WezDeck*'`
 and `Get-ScheduledTaskInfo`. Check the local Runtime at
 `http://127.0.0.1:35791/api/v1/health`.
 
+Both tasks above wait for a Windows sign-in. After an unattended reboot
+(Windows Update restarts at night), WSL, relay and the restored tmux sessions
+stay down until someone signs in at the machine. To bring the remote console
+back without a sign-in, register the boot task once:
+
+```bash
+scripts/dev/install-headless-runtime-startup.sh --boot   # one UAC prompt
+```
+
+`WezDeck WSL Boot` starts the same windowless keepalive one minute after
+Windows boots, as your account with "run whether signed in or not" and no
+stored password (S4U), so a password change does not break it. It has no
+desktop, which is fine: inside WSL, systemd (with `loginctl enable-linger`)
+starts `wezdeck-relay.service` and the
+[cold tmux restore](workspaces.md#behavior). The Windows Runtime, WezTerm and
+OPPO remote still need a sign-in; the remote web console does not use them.
+After each sign-in the monitor writes one
+`outcome=started windows_boot=… boot_task=… boot_task_last_run=…` row to
+`health.log`: a last run a minute after `windows_boot` means WSL came up
+before anyone signed in; `boot_task=missing` means the task is not installed.
+Inside WSL, `uptime -s` should be about a minute after `windows_boot`, not at
+the sign-in time.
+
 ## Platform support
 
 Layers, bottom up: the POSIX core (tmux, attention, `wezdeck-host`) runs the
