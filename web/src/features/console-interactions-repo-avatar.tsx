@@ -1,10 +1,10 @@
-// 交互调试 · 仓库头像（方案）: the session row led by its repository instead
-// of the agent (repo-avatar.tsx), before the list switches. The repo's own
+// 交互调试 · 仓库头像: the session row led by its repository
+// (repo-avatar.tsx; the live list's lead since 2026-12-10). The repo's own
 // icon first; else a configured icon or label; else its name, in two lines
-// like Feishu's group avatars. The agent moves to the bottom-right corner:
-// its brand, or the backend badge off the family's own service. Left the
-// rows as the list paints them now, right the proposal — the same real
-// ChatListItem under RowLeadContext.
+// like Feishu's group avatars. The agent's brand bottom-right, its backend
+// badge top-right off the family's own service. Left the old agent lead,
+// right the list as it is — the same real ChatListItem under
+// RowLeadContext; the looks here are fixed (RepoLooksContext), not the host's.
 import type { ReactNode } from 'react'
 
 import { useLocale } from '#/lib/locale-context'
@@ -197,12 +197,12 @@ export function RepoAvatarDemo() {
           ))}
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <Column title={zh ? '现在：智能体头像' : 'Now: agent avatar'}>
+          <Column title={zh ? '之前：智能体头像' : 'Before: agent avatar'}>
             <div className="overflow-hidden rounded-card bg-brand-surface">
               {list('agent')}
             </div>
           </Column>
-          <Column title={zh ? '方案：仓库头像' : 'Proposal: repo avatar'}>
+          <Column title={zh ? '现在：仓库头像' : 'Now: repo avatar'}>
             <div className="overflow-hidden rounded-card bg-brand-surface">
               {list('repo')}
             </div>
@@ -218,10 +218,10 @@ export function repoAvatarSection(): Omit<Section, 'group'> {
   return {
     id: 'repo-avatar',
     tags: ['common'],
-    title: { zh: '仓库头像（方案）', en: 'Repository avatar (proposal)' },
+    title: { zh: '仓库头像', en: 'Repository avatar' },
     source: {
-      zh: '会话行改用仓库做头像：仓库自带图标优先，没有就用配置的图标或名称，再没有用仓库名按飞书样式分两行；智能体挪到右下角（品牌，或 Kimi / 网关角标）。左边是现在的列表，右边是方案，都是真实会话行组件',
-      en: 'Session rows led by the repository: its own icon first, else a configured icon or label, else its name in two lines (Feishu style); the agent moves to the bottom-right corner (brand, or the Kimi / gateway badge). Left the list as it is, right the proposal, both the real row',
+      zh: '会话行改用仓库做头像：仓库自带图标优先，没有就用配置的图标或名称，再没有用仓库名按飞书样式分两行；智能体品牌在右下角，Kimi / 网关等后端角标在右上角。左边是之前的智能体头像，右边是现在的列表，都是真实会话行组件；配置写在 wezterm-x/local/repos.json',
+      en: 'Session rows led by the repository: its own icon first, else a configured icon or label, else its name in two lines (Feishu style); the agent brand bottom-right, a Kimi / gateway backend badge top-right. Left the old agent lead, right the list as it is, both the real row; configure in wezterm-x/local/repos.json',
     },
     keys: { zh: '无（示例行不可点）', en: 'None (sample rows are inert)' },
     demo: <RepoAvatarDemo />,

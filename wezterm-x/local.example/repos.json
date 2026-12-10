@@ -1,0 +1,5 @@
+{
+  "ai-video-collection": { "text": "视频合集", "color": "#0369a1" },
+  "my-service": { "icon": "docs/assets/logo.png" },
+  "On-call": { "icon": "~/Pictures/oncall.svg", "text": "值班" }
+}

@@ -169,8 +169,10 @@ describe('Repository links sheet', () => {
       const row = fixturePage.locator('[data-session="repo-fixture"]')
       await row.waitFor()
       await expect.poll(() => row.evaluate(box)).toEqual(loadingRow)
-      // the repository sits on the row's bottom line (no section heading)
-      expect(await row.getByTestId('chat-place').textContent()).toBeTruthy()
+      // the repository is the row's avatar (no section heading)
+      expect(
+        await row.getByTestId('repo-avatar').getAttribute('data-repo'),
+      ).toBeTruthy()
 
       // links live in the row's menu (a long press / right click)
       await hydrated(fixturePage)

@@ -1,5 +1,5 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
-// covers: web/src/features/agent-avatar.tsx
+// covers: web/src/features/agent-avatar.tsx web/src/features/repo-avatar.tsx
 import { chromium } from '@playwright/test'
 import { expect, it } from 'vitest'
 
@@ -42,9 +42,10 @@ it('renders status, unavailable and backend with equal inset borders', async () 
       }),
     )
     await page.goto(`${base}/zh/console/sessions`)
+    // the row leads with its repo; the agent is its corner mark
     const avatar = page
       .locator('[data-session="avatar-uniform"]')
-      .getByTestId('agent-avatar')
+      .getByTestId('repo-avatar')
     await avatar.locator('[data-corner-badge="unavailable"]').waitFor()
     const badges = await avatar
       .locator('[data-corner-badge]')
@@ -58,16 +59,30 @@ it('renders status, unavailable and backend with equal inset borders', async () 
             height: rect.height,
             border: style.borderWidth,
             borderColor: style.borderColor,
-            shadow: style.boxShadow,
+            // no outer shadow; the brand plate keeps its own inset edge
+            shadow: /\d+px(?! inset)(?:,|$)/.test(
+              style.boxShadow.replace(
+                /rgba\(0, 0, 0, 0\) 0px 0px 0px 0px/g,
+                '',
+              ),
+            )
+              ? style.boxShadow
+              : 'none',
           }
         }),
       )
     expect(badges.map(({ borderColor, ...badge }) => badge)).toEqual(
-      ['status', 'unavailable', 'backend'].map((kind) => ({
+      // the unavailable mark takes the backend badge's top-right corner
+      (
+        [
+          ['status', 12],
+          ['unavailable', 14],
+          ['agent', 18],
+        ] as const
+      ).map(([kind, px]) => ({
         kind,
-        // the status dot grew to 12 px (c67a48ed, 会话列表固定顺序)
-        width: kind === 'status' ? 12 : 14,
-        height: kind === 'status' ? 12 : 14,
+        width: px,
+        height: px,
         border: '1px',
         shadow: 'none',
       })),

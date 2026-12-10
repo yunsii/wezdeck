@@ -55,7 +55,9 @@ const rowTextBalance = (row: Locator) =>
     // the last line: the preview, or a chat row's repo line (every chat row
     // has one since the list lost its repository headings)
     const last = grid.lastElementChild!.getBoundingClientRect()
-    const avatar = link.querySelector('[data-testid="agent-avatar"]')!
+    const avatar = link.querySelector(
+      '[data-testid="repo-avatar"], [data-testid="agent-avatar"]',
+    )!
     return {
       height: box.height,
       top: title.top - box.top,
@@ -99,7 +101,9 @@ async function checkTagRowStability(
       const box = link.getBoundingClientRect()
       const title = link.querySelector('[data-testid="chat-title"]')!
       const preview = link.querySelector('[data-testid="session-preview"]')!
-      const avatar = link.querySelector('[data-testid="agent-avatar"]')!
+      const avatar = link.querySelector(
+        '[data-testid="repo-avatar"], [data-testid="agent-avatar"]',
+      )!
       const sibling = document.querySelector('[data-session="second"]')!
       return {
         height: box.height,

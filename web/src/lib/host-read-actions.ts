@@ -12,6 +12,7 @@ export type HostReadAction =
   | 'sent.list'
   | 'repos'
   | 'repo.links'
+  | 'repo.icon'
   | 'agent.profiles'
   | 'workstations'
   | 'ticket.targets'

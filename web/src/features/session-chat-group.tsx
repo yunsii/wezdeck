@@ -223,6 +223,9 @@ export function ChatGroupRow({
   const groupLabel = chat.purpose || chat.title
   // the header already names the group: its repo line holds just the place
   const place = chatPlace({ ...chat, purpose: '' }, useRowLead() !== 'repo')
+  // an open group's header has no avatar and its rows lead with the agent:
+  // it keeps the repo name, or the repo shows nowhere
+  const openPlace = chatPlace({ ...chat, purpose: '' })
   const groupAriaLabel = groupLabel
   const focusTone = chatTone(chat.focus)
   const focusUnavailable = useUnavailableProfile(chat.focus.agent_profile)
@@ -331,7 +334,7 @@ export function ChatGroupRow({
         aria-hidden
       />
       <GitFork size={12} className="shrink-0 text-brand-label" aria-hidden />
-      <GroupHeaderLabel label={groupLabel} place={place} />
+      <GroupHeaderLabel label={groupLabel} place={openPlace} />
       <span className="shrink-0 text-meta text-brand-label tabular-nums">
         {chat.sessions.length}
       </span>

@@ -1,9 +1,10 @@
-// A session row's avatar as its repository (a proposal shown in 交互调试 ›
-// 仓库头像; the list still leads with the agent): the repo's icon, or its
-// name on a colour fixed by it, with the agent as the bottom-right
-// mark bottom-right, its backend (Kimi, a gateway) top-right when it is not
-// the family's own service, and the turn status top-left as on AgentAvatar. In a mixed list the repo
-// is what a glance looks for; most rows were the same Claude mark.
+// A session row's avatar as its repository (the session list's lead since
+// 2026-12-10; 交互调试 › 仓库头像 shows it beside the old agent lead): the
+// repo's icon (repo_look.go finds it, or repos.json sets it), or its name in
+// two lines on a colour fixed by it; the agent's brand bottom-right, its
+// backend (Kimi, a gateway) top-right when it is not the family's own
+// service, and the turn status top-left as on AgentAvatar. In a mixed list
+// the repo is what a glance looks for; most rows were the same Claude mark.
 import { X } from 'lucide-react'
 import { createContext, useContext, useState } from 'react'
 
@@ -11,17 +12,13 @@ import { cn } from '#/lib/utils'
 import { AgentCornerMark, agentAriaLabel } from './agent-avatar'
 import type { ChatTone } from './session-chats'
 
-/** what a session row leads with: the agent (today) or the repository */
+/** what a session row leads with: the repository (the list) or the agent */
 export type RowLead = 'agent' | 'repo'
-export const RowLeadContext = createContext<RowLead>('agent')
+export const RowLeadContext = createContext<RowLead>('repo')
 export const useRowLead = () => useContext(RowLeadContext)
 
-/** how a repository looks: its own icon, or a configured icon / label /
- *  colour (by display name); unset fields fall back to the name */
-export type RepoLook = { icon?: string; text?: string; color?: string }
-export const RepoLooksContext = createContext<Record<string, RepoLook>>({})
-export const useRepoLook = (repo: string): RepoLook =>
-  useContext(RepoLooksContext)[repo] ?? {}
+export { RepoLooksContext, useRepoLook } from './repo-looks'
+export type { RepoLook } from './repo-looks'
 
 // white text holds 4.5:1 on each (checked against #fff)
 const PALETTE = [

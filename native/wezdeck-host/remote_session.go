@@ -458,11 +458,15 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 	tOrder := time.Now()
 	order := chatOrderFor(cards)
 	timing.add("chat_order_ms", time.Since(tOrder))
+	tLook := time.Now()
+	looks := repoLooksFor(cards)
+	timing.add("repo_look_ms", time.Since(tLook))
 	return map[string]any{
 		"v": 1, "ok": true, "sessions": cards, "host_epoch": sessionCatalogEpoch,
 		"creating_jobs": jobs, "repo_capacity": capacity, "chat_order": order,
 		"tag_colors": tagColorsOf(store),
 		"inbox_tags": inboxTagsOf(store),
+		"repo_looks": looks,
 	}, nil
 }
 

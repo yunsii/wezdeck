@@ -4,6 +4,7 @@
 // covers: web/src/features/session-new-job.tsx web/src/features/session-new-route.ts
 // covers: web/src/features/session-order.ts web/src/features/session-purpose.tsx
 // covers: web/src/features/session-info.tsx
+// covers: web/src/features/repo-looks.ts native/wezdeck-host/repo_look.go
 // covers: web/src/features/session-new-panels.tsx
 // covers: web/src/features/repo-section-header.tsx
 // covers: native/wezdeck-host/session_new.go native/wezdeck-host/worktree_description.go
@@ -21,6 +22,7 @@ import {
   startSessionLifecycleFrames,
 } from './session-lifecycle-frames'
 import { hydrated } from './hydrated'
+import { checkFoldedRepoIcon, initTestRepo } from './session-new-helpers'
 
 // 新会话 accepts a question and a group name. The host allocates the checkout
 // through open-task-window.
@@ -49,6 +51,11 @@ describe.runIf(attention && devicesFile && stack)(
     beforeAll(async () => {
       initTestRepo(repo)
       initTestRepo(otherRepo)
+      // the row's avatar: an icon the repo ships (host repo_look.go)
+      writeFileSync(
+        join(repo, 'logo.svg'),
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8" fill="#0369a1"/></svg>',
+      )
       // the repository list comes from the access ledger (visited worktrees)
       writeFileSync(
         join(stack, 'access-ledger.json'),
@@ -306,13 +313,16 @@ describe.runIf(attention && devicesFile && stack)(
         viewport: { width: 1440, height: 900 },
       })
       await page.goto(`${base}/zh/console/sessions`)
-      // no repository heading: the row's bottom line names it
+      // no repository heading: an open group's header names the repo
+      // (its rows lead with the agent)
       const place = page
         .getByTestId('chat-place')
         .filter({ hasText: 'phone-repo' })
         .first()
       await place.waitFor({ timeout: 15_000 })
       expect(await page.getByTestId('repo-title').count()).toBe(0)
+      await hydrated(page)
+      await checkFoldedRepoIcon(page, place, 'phone-repo')
       const row = page
         .locator('li')
         .filter({ has: place })
@@ -398,23 +408,6 @@ async function assertIconInline(button: ReturnType<Page['getByRole']>) {
     )
   })
   expect(sameLine).toBe(true)
-}
-
-function initTestRepo(repo: string) {
-  execFileSync('git', ['init', '-q', repo])
-  execFileSync(
-    'git',
-    ['-C', repo, 'commit', '-q', '--allow-empty', '-m', 'init'],
-    {
-      env: {
-        ...process.env,
-        GIT_AUTHOR_NAME: 't',
-        GIT_AUTHOR_EMAIL: 't@t',
-        GIT_COMMITTER_NAME: 't',
-        GIT_COMMITTER_EMAIL: 't@t',
-      },
-    },
-  )
 }
 
 async function checkWideLayoutAndSelect(page: Page) {

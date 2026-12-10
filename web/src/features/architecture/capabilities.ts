@@ -210,6 +210,11 @@ export const capabilityGroups: Array<CapabilityGroup> = [
         'Repository external links (via vscode-links: repo homepage and project-configured links)',
       ),
       c(
+        'repo.icon',
+        '仓库头像图标（按哈希取一次，浏览器缓存）',
+        'Repository avatar icon (fetched once per hash, cached by the browser)',
+      ),
+      c(
         'agent.profiles',
         '主机注册的 agent profile 与默认项（不含凭据）',
         'Host agent profiles and default (without credentials)',

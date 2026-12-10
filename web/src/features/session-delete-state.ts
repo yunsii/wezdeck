@@ -60,6 +60,8 @@ export type SessionsReply = {
   tag_colors?: Record<string, string>
   /** tags whose sessions show in 收件箱's 待跟进 group (session-views.ts) */
   inbox_tags?: Array<string>
+  /** repo label → its look; icon is a hash for `repo.icon` (repo-looks.ts) */
+  repo_looks?: Record<string, { icon?: string; text?: string; color?: string }>
 }
 
 export type SessionDeleteRequest = {
