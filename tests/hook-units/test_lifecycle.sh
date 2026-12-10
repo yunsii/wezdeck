@@ -739,9 +739,12 @@ rm -rf "$sandbox"
 
 # Case 30b — bg keep-alive bump is throttled: a foreign hook re-stamps a stale
 # bg entry once, then leaves ts alone for WEZTERM_ATTENTION_BG_BUMP_MIN_MS.
+# "now" is pinned per hook: CI VMs have stepped the wall clock back mid-case,
+# which left the third bump looking like it fell inside the floor.
 sandbox="$(mktemp -d)"
 mkdir -p "$sandbox/wezterm-runtime/state/agent-attention/bg-sidecar"
-bg_old_ts=$(( $(date +%s%3N) - 120000 ))   # 2 min ago: past the 60 s floor
+bg_now=$(date +%s%3N)
+bg_old_ts=$(( bg_now - 120000 ))   # 2 min ago: past the 60 s floor
 seed_state "$sandbox" '{
   "version":1,
   "entries":{
@@ -751,10 +754,10 @@ seed_state "$sandbox" '{
 }'
 printf '%s\n' '{"tasks":{"t-hold":{"type":"shell","summary":"watch","ts":1}}}' \
   > "$sandbox/wezterm-runtime/state/agent-attention/bg-sidecar/sid-bg-9.json"
-MOCK_HOOK_STDIN='{"session_id":"sid-other-9"}' \
+MOCK_HOOK_STDIN='{"session_id":"sid-other-9"}' WEZDECK_ATTENTION_NOW_MS="$bg_now" \
   run_hook_in_sandbox "$sandbox" "resolved" "" "2" "$socket" "$session" "%6"
 bg_ts1="$(field_for "$sandbox" "sid-bg-9" "ts")"
-if (( bg_ts1 > bg_old_ts )); then
+if (( bg_ts1 == bg_now )); then
   echo "  ✓ stale bg entry re-stamped by a foreign hook"; pass=$((pass+1))
 else
   echo "  ✗ stale bg entry re-stamped by a foreign hook (ts $bg_old_ts -> $bg_ts1)"; fail=$((fail+1))
@@ -762,18 +765,17 @@ fi
 assert_eq "bg entry stays background after bump" "background" \
   "$(field_for "$sandbox" "sid-bg-9" "running_kind")"
 rev_bg="$(jq -r '.rev // 0' "$(state_file_in "$sandbox")")"
-sleep 0.01
-MOCK_HOOK_STDIN='{"session_id":"sid-other-9"}' \
+MOCK_HOOK_STDIN='{"session_id":"sid-other-9"}' WEZDECK_ATTENTION_NOW_MS=$(( bg_now + 10 )) \
   run_hook_in_sandbox "$sandbox" "resolved" "" "2" "$socket" "$session" "%6"
 assert_eq "second bump inside the floor leaves ts alone" "$bg_ts1" \
   "$(field_for "$sandbox" "sid-bg-9" "ts")"
 assert_eq "second bump inside the floor does not write state" "$rev_bg" \
   "$(jq -r '.rev // 0' "$(state_file_in "$sandbox")")"
-sleep 0.01
 MOCK_HOOK_STDIN='{"session_id":"sid-other-9"}' WEZTERM_ATTENTION_BG_BUMP_MIN_MS=0 \
+  WEZDECK_ATTENTION_NOW_MS=$(( bg_now + 20 )) \
   run_hook_in_sandbox "$sandbox" "resolved" "" "2" "$socket" "$session" "%6"
 bg_ts3="$(field_for "$sandbox" "sid-bg-9" "ts")"
-if (( bg_ts3 > bg_ts1 )); then
+if (( bg_ts3 == bg_now + 20 )); then
   echo "  ✓ BG_BUMP_MIN_MS=0 re-stamps every fire"; pass=$((pass+1))
 else
   echo "  ✗ BG_BUMP_MIN_MS=0 re-stamps every fire (ts $bg_ts1 -> $bg_ts3)"; fail=$((fail+1))

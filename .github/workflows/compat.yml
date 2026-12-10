@@ -20,6 +20,10 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    # Hosted macOS capacity runs dry often enough that the job is cancelled
+    # unacquired after ~15 min; that must not mark master red. The macOS job
+    # still shows its own result inside the run.
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4

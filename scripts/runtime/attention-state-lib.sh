@@ -207,7 +207,7 @@ attention_resolve_agent_name() {
 }
 
 attention_state_now_ms() {
-  date +%s%3N
+  printf '%s\n' "${WEZDECK_ATTENTION_NOW_MS:-$(date +%s%3N)}" # tests pin now: CI clocks step back
 }
 
 # Self-healing read: validate JSON before handing the buffer to the
