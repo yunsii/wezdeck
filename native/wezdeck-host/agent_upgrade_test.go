@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"os/exec"
@@ -156,34 +157,138 @@ func TestUpgradeIdleRules(t *testing.T) {
 	}
 }
 
-func TestUpgradeOneIdleSessionPicksOldestAndHoldsOnFailure(t *testing.T) {
-	useTempOutbox(t)
+func resetUpgrader() {
 	upgrader.Lock()
-	upgrader.failedAt, upgrader.failed = time.Time{}, map[string]string{}
+	upgrader.failedAt, upgrader.streak, upgrader.failed = time.Time{}, 0, map[string]string{}
 	upgrader.Unlock()
+}
+
+func TestUpgradeOneIdleSessionPicksOldestAndSkipsAFailure(t *testing.T) {
+	useTempOutbox(t)
+	resetUpgrader()
 	now := time.Now()
 	cards := []sessionCard{idleUpgradeCard("newer", 20, now), idleUpgradeCard("older", 90, now), idleUpgradeCard("fresh", 1, now)}
 	list := func() ([]sessionCard, error) { return cards, nil }
 	var restarted []string
-	ok := func(id string) error { restarted = append(restarted, id); return nil }
-	upgradeOneIdleSession(now, list, ok)
-	if len(restarted) != 1 || restarted[0] != "older" {
-		t.Fatalf("restarted %v", restarted)
-	}
-	fail := func(id string) error {
+	ok := func(id string) (string, error) { restarted = append(restarted, id); return "auto/transcript", nil }
+	fail := func(id string) (string, error) {
 		restarted = append(restarted, id)
-		return errors.New("restart failed: pane gone")
+		return "", errors.New("the restarted agent stopped at its Bypass Permissions confirmation")
 	}
 	upgradeOneIdleSession(now, list, fail)
 	if upgradeFailure("older") == "" {
 		t.Fatal("failure not recorded")
 	}
+	// one stuck session does not stall the rest: the next tick moves on
+	upgradeOneIdleSession(now.Add(time.Minute), list, ok)
+	if len(restarted) != 2 || restarted[1] != "newer" {
+		t.Fatalf("rollout should skip the failed session and continue: %v", restarted)
+	}
+	// and the failed one is not retried
+	upgradeOneIdleSession(now.Add(2*time.Minute), list, ok)
+	if len(restarted) != 3 || restarted[2] != "newer" {
+		t.Fatalf("failed session retried: %v", restarted)
+	}
+}
+
+func TestUpgradeRolloutHoldsAfterAFailureStreak(t *testing.T) {
+	useTempOutbox(t)
+	resetUpgrader()
+	now := time.Now()
+	var cards []sessionCard
+	for i := range 5 {
+		cards = append(cards, idleUpgradeCard(fmt.Sprintf("s%d", i), 90-i, now))
+	}
+	list := func() ([]sessionCard, error) { return cards, nil }
+	var tried []string
+	fail := func(id string) (string, error) { tried = append(tried, id); return "", errors.New("pane gone") }
+	for i := range upgradeFailureStreak {
+		upgradeOneIdleSession(now.Add(time.Duration(i)*time.Minute), list, fail)
+	}
+	if len(tried) != upgradeFailureStreak {
+		t.Fatalf("tried %v", tried)
+	}
+	ok := func(id string) (string, error) { tried = append(tried, id); return "", nil }
 	upgradeOneIdleSession(now.Add(10*time.Minute), list, ok)
-	if len(restarted) != 2 {
-		t.Fatalf("rollout did not hold after a failure: %v", restarted)
+	if len(tried) != upgradeFailureStreak {
+		t.Fatalf("rollout did not hold after %d failures in a row: %v", upgradeFailureStreak, tried)
 	}
 	upgradeOneIdleSession(now.Add(2*time.Hour), list, ok)
-	if len(restarted) != 3 {
-		t.Fatalf("rollout did not resume after the hold: %v", restarted)
+	if len(tried) != upgradeFailureStreak+1 {
+		t.Fatalf("rollout did not resume after the hold: %v", tried)
+	}
+}
+
+func TestUpgradeFailureStreakResetsOnSuccess(t *testing.T) {
+	useTempOutbox(t)
+	resetUpgrader()
+	now := time.Now()
+	var cards []sessionCard
+	for i := range 6 {
+		cards = append(cards, idleUpgradeCard(fmt.Sprintf("s%d", i), 90-i, now))
+	}
+	list := func() ([]sessionCard, error) { return cards, nil }
+	n := 0
+	// fail, fail, ok, fail, fail: never three in a row
+	pattern := []bool{false, false, true, false, false, true}
+	step := func(id string) (string, error) {
+		good := pattern[n]
+		n++
+		if good {
+			return "", nil
+		}
+		return "", errors.New("boom")
+	}
+	for i := range pattern {
+		upgradeOneIdleSession(now.Add(time.Duration(i)*time.Minute), list, step)
+	}
+	if n != len(pattern) {
+		t.Fatalf("rollout held although failures never ran %d in a row: ran %d", upgradeFailureStreak, n)
+	}
+}
+
+func TestPermissionOfMode(t *testing.T) {
+	for mode, want := range map[string]string{
+		"auto": "auto", "bypassPermissions": "full-access", "full-access": "full-access",
+		"plan": "", "default": "", "acceptEdits": "", "": "",
+	} {
+		if got := permissionOfMode(mode); got != want {
+			t.Errorf("%q: got %q want %q", mode, got, want)
+		}
+	}
+}
+
+// The 2026-12-03..11 case: the chat's first-seen record and the pane said
+// full-access, every turn of the transcript said auto. Resume must use auto.
+func TestUpgradeKeepPermissionPrefersTranscript(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	useTempSessionStore(t)
+	const id = "0b9a3f2e-1111-4222-8333-944455556666"
+	dir := filepath.Join(home, ".claude", "projects", "-wt")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	line := func(mode, ts string) string {
+		return `{"type":"user","permissionMode":"` + mode + `","timestamp":"` + ts + `","message":{"role":"user","content":"hi"}}` + "\n"
+	}
+	path := filepath.Join(dir, id+".jsonl")
+	if err := os.WriteFile(path, []byte(line("auto", "2026-12-01T10:05:47Z")+line("auto", "2026-12-01T12:40:10Z")), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	bindLiveChats([]chatObservation{{AgentID: id, Pane: paneA, Worktree: "/wt/a", Permission: "full-access"}})
+	if p, src := upgradeKeepPermission(id); p != "auto" || src != "transcript" {
+		t.Fatalf("got %q/%q, want auto/transcript", p, src)
+	}
+	// an explicit switch from the Web after the last turn wins
+	if err := setChatPermission(id, "full-access"); err != nil {
+		t.Fatal(err)
+	}
+	if p, src := upgradeKeepPermission(id); p != "full-access" || src != "switch" {
+		t.Fatalf("got %q/%q, want full-access/switch", p, src)
+	}
+	// no transcript and no switch: leave it to the pane record
+	if p, src := upgradeKeepPermission("0b9a3f2e-1111-4222-8333-000000000000"); p != "" || src != "pane" {
+		t.Fatalf("got %q/%q, want pane fallback", p, src)
 	}
 }

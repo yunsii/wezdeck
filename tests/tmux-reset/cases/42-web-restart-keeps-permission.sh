@@ -89,4 +89,18 @@ case "$command" in
   *) printf 'expected a full-access Claude resume command, got: %s\n' "$command" >&2; exit 1 ;;
 esac
 
+# the relay's upgrade restart names the mode the conversation ran with: it
+# beats a wrong pane record (2026-12-03..11: auto Claude chats recorded
+# full-access stopped at the Bypass Permissions confirmation every upgrade)
+PANE="$(restart_pane relay "/bin/sh -lc 'exec sleep 300'")"
+tmux set-option -p -t "$PANE" @wezdeck_agent_permission_profile full-access
+out="$(TMUX="$TMUX" WEZDECK_RESTART_KEEP_PERMISSION=auto bash "$REAL_REPO/scripts/runtime/session-restart.sh" --pane "$PANE" --agent claude)"
+tmux_test_assert_eq "outcome=respawned" "$out" "relay keep-permission restart should respawn"
+command="$(tmux display-message -p -t "$PANE" '#{pane_start_command}')"
+case "$command" in
+  *MANAGED_AGENT_PERMISSION_PROFILE=auto*agent-launcher.sh*claude*) ;;
+  *) printf 'expected the relay-kept auto permission, got: %s\n' "$command" >&2; exit 1 ;;
+esac
+grep -q "permission_source=\"\?relay" "$TEST_LOG" || { grep -i restart "$TEST_LOG" >&2; echo "restart log lacks permission_source=relay" >&2; exit 1; }
+
 printf 'PASS web-restart-keeps-permission\n'

@@ -32,6 +32,13 @@ import (
 )
 
 func restartSession(args json.RawMessage) (any, error) {
+	return restartSessionKeeping(args, "")
+}
+
+// restartSessionKeeping resumes with keepPermission (auto | full-access) in
+// place of the pane's launch record. Unlike the Web's explicit `permission`
+// it is no switch: no repo default is saved and the row's status stays.
+func restartSessionKeeping(args json.RawMessage, keepPermission string) (any, error) {
 	var a struct {
 		ID         string `json:"id"`
 		Fresh      bool   `json:"fresh"`
@@ -94,6 +101,9 @@ func restartSession(args json.RawMessage) (any, error) {
 	cmd := exec.CommandContext(ctx, "bash", argv...)
 	cmd.Env = attention.ScriptEnv(os.Environ())
 	cmd.Env = append(cmd.Env, "WEZDECK_RESTART_SESSION_ID="+a.ID)
+	if keepPermission != "" && a.Permission == "" && !a.Fresh {
+		cmd.Env = append(cmd.Env, "WEZDECK_RESTART_KEEP_PERMISSION="+keepPermission)
+	}
 	if e.TmuxSocket != "" {
 		// tmux without -S follows $TMUX: the session's own server
 		cmd.Env = append(cmd.Env, "TMUX="+e.TmuxSocket+",0,0")

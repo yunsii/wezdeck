@@ -3,8 +3,9 @@ package main
 // Automatic upgrade restart (docs/session-identity.md, phase 2): the Web no
 // longer offers 重启会话 / 新进程; the relay resumes an idle session whose
 // agent runs an older program than the one installed. One session at a
-// time, only when nobody is using it, and a failure stops the rollout for an
-// hour and shows on the row.
+// time, only when nobody is using it. A failed session shows the error on its
+// row and is skipped; only a streak of failures across sessions (something
+// systemic) holds the whole rollout for an hour.
 
 import (
 	"context"
@@ -13,6 +14,7 @@ import (
 	"os"
 	"sort"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -25,11 +27,16 @@ const (
 	upgradeIdleFor      = 10 * time.Minute
 	upgradeFailureHold  = time.Hour
 	upgradeDefaultEvery = time.Minute
+	// one session stuck at a dialog must not stall the other 20 behind it
+	// (2026-12-03..11: two mislabeled sessions failed daily and each failure
+	// held every other session for an hour)
+	upgradeFailureStreak = 3
 )
 
 var upgrader = struct {
 	sync.Mutex
-	failedAt time.Time
+	failedAt time.Time         // start of the rollout hold, zero when none
+	streak   int               // failures since the last success
 	failed   map[string]string // session id → error shown on its row
 }{failed: map[string]string{}}
 
@@ -87,7 +94,7 @@ func sessionHasPendingWork(id string) bool {
 }
 
 // upgradeOneIdleSession restarts (resume) the longest-idle candidate.
-func upgradeOneIdleSession(now time.Time, list func() ([]sessionCard, error), restart func(id string) error) {
+func upgradeOneIdleSession(now time.Time, list func() ([]sessionCard, error), restart func(id string) (string, error)) {
 	upgrader.Lock()
 	holding := !upgrader.failedAt.IsZero() && now.Sub(upgrader.failedAt) < upgradeFailureHold
 	upgrader.Unlock()
@@ -100,6 +107,9 @@ func upgradeOneIdleSession(now time.Time, list func() ([]sessionCard, error), re
 	}
 	var candidates []sessionCard
 	for _, c := range cards {
+		if upgradeFailure(c.ID) != "" {
+			continue
+		}
 		if upgradeIdle(c, now, sessionHasPendingWork) {
 			candidates = append(candidates, c)
 		}
@@ -112,22 +122,69 @@ func upgradeOneIdleSession(now time.Time, list func() ([]sessionCard, error), re
 	})
 	c := candidates[0]
 	started := time.Now()
-	err = restart(c.ID)
+	perm, err := restart(c.ID)
 	ms := time.Since(started).Milliseconds()
 	if err != nil {
 		upgrader.Lock()
-		upgrader.failedAt = now
 		upgrader.failed[c.ID] = strutil.Clip(err.Error(), 200)
+		upgrader.streak++
+		streak := upgrader.streak
+		if streak >= upgradeFailureStreak {
+			upgrader.failedAt, upgrader.streak = now, 0
+		}
 		upgrader.Unlock()
-		hostlog.Logf("agent_upgrade", "outcome=restart_failed session=%s family=%s running=%s installed=%s ms=%d err=%q",
-			c.ID, c.Agent, c.Upgrade.Running, c.Upgrade.Installed, ms, strutil.Clip(err.Error(), 200))
+		hostlog.Logf("agent_upgrade", "outcome=restart_failed session=%s family=%s running=%s installed=%s permission=%s ms=%d streak=%d hold=%t err=%q",
+			c.ID, c.Agent, c.Upgrade.Running, c.Upgrade.Installed, perm, ms, streak, streak >= upgradeFailureStreak, strutil.Clip(err.Error(), 200))
 		return
 	}
+	upgrader.Lock()
+	upgrader.streak = 0
+	upgrader.Unlock()
 	if c.Upgrade.Reason == "otel" {
 		markOTelRestart(c.ID)
 	}
-	hostlog.Logf("agent_upgrade", "outcome=restarted session=%s family=%s running=%s installed=%s reason=%s ms=%d candidates=%d",
-		c.ID, c.Agent, c.Upgrade.Running, c.Upgrade.Installed, c.Upgrade.Reason, ms, len(candidates))
+	hostlog.Logf("agent_upgrade", "outcome=restarted session=%s family=%s running=%s installed=%s reason=%s permission=%s ms=%d candidates=%d",
+		c.ID, c.Agent, c.Upgrade.Running, c.Upgrade.Installed, c.Upgrade.Reason, perm, ms, len(candidates))
+}
+
+// permissionOfMode maps a transcript's recorded mode onto a launch
+// permission; "" for modes a launch cannot pick (plan, default, …).
+func permissionOfMode(mode string) string {
+	switch strings.ToLower(strings.TrimSpace(mode)) {
+	case "auto":
+		return "auto"
+	case "full-access", "bypasspermissions":
+		return "full-access"
+	}
+	return ""
+}
+
+// upgradeKeepPermission: the permission the conversation actually ran with.
+// The transcript records it on every turn; an explicit switch from the Web
+// newer than the last turn wins. The pane's launch record and the chat's
+// first-seen permission can be wrong (a 2026-12-01 bug relaunched auto
+// Claude sessions full-access, and that record then fed every later
+// restart), so they are only the fallback: "" keeps session-restart.sh's
+// pane lookup.
+func upgradeKeepPermission(id string) (perm, source string) {
+	chatPerm, chatAt := sessionChatPermission(id)
+	var mode string
+	var modeAt int64
+	if path, agent := findTranscript(id); path != "" {
+		if t, err := loadTranscript(path, agent); err == nil {
+			transcriptsMu.Lock()
+			mode, modeAt = t.mode, t.modeAt
+			transcriptsMu.Unlock()
+		}
+	}
+	switched := permissionOfMode(chatPerm)
+	if switched != "" && chatAt > 0 && chatAt >= modeAt {
+		return switched, "switch"
+	}
+	if p := permissionOfMode(mode); p != "" {
+		return p, "transcript"
+	}
+	return "", "pane"
 }
 
 func runAgentUpgrader(ctx context.Context) {
@@ -148,17 +205,26 @@ func runAgentUpgrader(ctx context.Context) {
 		}
 		return res.(map[string]any)["sessions"].([]sessionCard), nil
 	}
-	restart := func(id string) error {
+	restart := func(id string) (string, error) {
 		e, err := guardSession(id)
 		if err != nil {
-			return err
+			return "", err
 		}
-		if _, err := restartSession(json.RawMessage(fmt.Sprintf(`{"id":%q}`, id))); err != nil {
-			return err
+		perm, source := upgradeKeepPermission(id)
+		label := source
+		if perm != "" {
+			label = perm + "/" + source
+			// correct a wrong first-seen record so the next resume agrees
+			if cur, _ := sessionChatPermission(id); cur != perm {
+				_ = setChatPermission(id, perm)
+			}
+		}
+		if _, err := restartSessionKeeping(json.RawMessage(fmt.Sprintf(`{"id":%q}`, id)), perm); err != nil {
+			return label, err
 		}
 		// a respawn that ends at a startup dialog or a closed pane is a
-		// failure: it holds the rollout and shows on the row
-		return waitRestartSettled(e.TmuxSocket, e.TmuxPane, restartSettleWindow)
+		// failure: it shows on the row and the session is skipped
+		return label, waitRestartSettled(e.TmuxSocket, e.TmuxPane, restartSettleWindow)
 	}
 	for {
 		select {

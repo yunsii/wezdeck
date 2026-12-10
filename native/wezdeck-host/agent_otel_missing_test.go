@@ -68,7 +68,7 @@ func TestOTelUpgradeRestartsASessionOnlyOnce(t *testing.T) {
 		Upgrade: &agentUpgrade{Reason: "otel"}}
 	list := func() ([]sessionCard, error) { return []sessionCard{card}, nil }
 	restarts := 0
-	upgradeOneIdleSession(now, list, func(string) error { restarts++; return nil })
+	upgradeOneIdleSession(now, list, func(string) (string, error) { restarts++; return "", nil })
 	if restarts != 1 || !otelRestartedBefore("otel-once") {
 		t.Fatalf("restarts=%d marked=%v", restarts, otelRestartedBefore("otel-once"))
 	}

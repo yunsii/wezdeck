@@ -154,7 +154,15 @@ if ((!fresh)); then
     keep_permission="$override_permission"
     fields+=("permission_override=$override_permission")
   else
-    keep_permission="$(pane_permission_profile)"
+    # The relay's upgrade restart passes the mode the conversation actually
+    # ran with (its transcript); the pane's launch record can be wrong.
+    case "${WEZDECK_RESTART_KEEP_PERMISSION:-}" in
+      auto|full-access)
+        keep_permission="$WEZDECK_RESTART_KEEP_PERMISSION"
+        fields+=("permission_source=relay")
+        ;;
+      *) keep_permission="$(pane_permission_profile)" ;;
+    esac
   fi
   fields+=("permission=${keep_permission:-unknown}")
   # A tracked session may live in a window whose default profile later changed.
