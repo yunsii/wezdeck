@@ -152,9 +152,9 @@ func TestPushWatcher_AttentionEdgeAndDedupAndTicketEvents(t *testing.T) {
 		t.Fatalf("expected session_done push for long turn, got %+v", emitted)
 	}
 
-	// A running → done round whose done ts is older than the running
-	// (the shape a compaction of a finished session wrote before
-	// turn-lib.sh stopped touching it): no second 已完成 (2026-12-10).
+	// A 90 s compaction of that finished session: the hook puts the old
+	// done's ts back (turn-lib.sh compact_done), which ends before the
+	// compaction began — no second 已完成 (2026-12-10).
 	doneTS := time.Now().Add(-10 * time.Minute).UnixMilli()
 	for _, e := range []map[string]any{
 		{"status": "running", "running_kind": "compacting", "turn_started": startMS, "compact_started": startMS},

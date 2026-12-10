@@ -67,7 +67,7 @@ hook() {
     WINDOWS_LOCALAPPDATA_WSL="$sandbox" WINDOWS_USERPROFILE_WSL="$sandbox" \
     WEZTERM_NO_PATH_CACHE=1 WEZTERM_PANE="7" TMUX_PANE="%7" \
     bash "$hook" "$status" \
-    <<<"{\"session_id\":\"$sid\",\"hook_event_name\":\"$event\",\"prompt\":\"hi\"}" \
+    <<<"{\"session_id\":\"$sid\",\"hook_event_name\":\"$event\",\"prompt\":\"hi\"${HOOK_TRIGGER:+,\"trigger\":\"$HOOK_TRIGGER\"}}" \
     >/dev/null 2>&1 || true
 }
 
@@ -151,16 +151,35 @@ hook "$sb" compacted SessionStart
 check "late compacted is a no-op" "$(entry "$sb" '.status')/$(entry "$sb" '.running_kind // "none"')" "running/none"
 rm -rf "$sb"
 
-echo "compaction after the turn (idle auto or manual /compact)"
+echo "manual /compact after the turn"
+sb="$(new_sandbox)"
+t0=1796900000000
+WEZDECK_ATTENTION_NOW_MS=$t0 hook "$sb" running UserPromptSubmit
+WEZDECK_ATTENTION_NOW_MS=$((t0 + 1000)) hook "$sb" done Stop
+done_before="$(entry "$sb" '[.ts, .reason, (.turn_started // "none")] | map(tostring) | join("|")')"
+HOOK_TRIGGER=manual WEZDECK_ATTENTION_NOW_MS=$((t0 + 600000)) hook "$sb" compacting PreCompact
+check "compacting shows as running" "$(entry "$sb" '.status')/$(entry "$sb" '.running_kind')" "running/compacting"
+check "came from done" "$(entry "$sb" '.compact_from')" "done"
+WEZDECK_ATTENTION_NOW_MS=$((t0 + 690000)) hook "$sb" compacted SessionStart
+check "back to done" "$(entry "$sb" '.status')" "done"
+# the same done as before: its ts is what the page's seen-ack and the done
+# push key on, so a new one re-marked it unread and pushed "已完成" again
+# (2026-12-10: an 81 s idle compaction of a finished session did both)
+check "the done is the old one" \
+  "$(entry "$sb" '[.ts, .reason, (.turn_started // "none")] | map(tostring) | join("|")')" "$done_before"
+check "no compaction left over" "$(entry "$sb" '[.compact_from, .compact_done] | map(. // "none") | join("/")')" "none/none"
+rm -rf "$sb"
+
+echo "idle auto compaction after the turn"
 sb="$(new_sandbox)"
 t0=1796900000000
 WEZDECK_ATTENTION_NOW_MS=$t0 hook "$sb" running UserPromptSubmit
 WEZDECK_ATTENTION_NOW_MS=$((t0 + 1000)) hook "$sb" done Stop
 done_before="$(entry "$sb" '. | tojson')"
-# a finished session is not working again: no 进行中 row, no new done ts
-# (which re-marked it unread and pushed 已完成, 2026-12-10)
-WEZDECK_ATTENTION_NOW_MS=$((t0 + 600000)) hook "$sb" compacting PreCompact
-check "compacting leaves the done untouched" "$(entry "$sb" '. | tojson')" "$done_before"
+# Claude compacting on its own while idle: the session is not working again,
+# so no 进行中 row (2026-12-10); a manual /compact (above) still shows
+HOOK_TRIGGER=auto WEZDECK_ATTENTION_NOW_MS=$((t0 + 600000)) hook "$sb" compacting PreCompact
+check "auto compacting leaves the done untouched" "$(entry "$sb" '. | tojson')" "$done_before"
 WEZDECK_ATTENTION_NOW_MS=$((t0 + 690000)) hook "$sb" compacted SessionStart
 check "compacted leaves the done untouched" "$(entry "$sb" '. | tojson')" "$done_before"
 rm -rf "$sb"
