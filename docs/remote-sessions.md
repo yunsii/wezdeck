@@ -321,8 +321,9 @@ It used to appear only after the host said running and vanish at the end, so the
 The 收件箱 is the host's record: each `sessions.json` entry carries `inbox`
 (`session_inbox.go`; the write is `session.inbox` above), so every device and
 a reload agree. A waiting / done / failed event puts a session in until 处理完,
-a newer turn, or a snooze; a due snooze or a star keeps it in. A read `done`
-turn is reported as `idle`. The card's `inbox` also carries `event_at` and
+a newer turn, or a snooze; a due snooze or a star keeps it in. A read or handled
+`done` turn is reported as `idle` (judged by the event's own time, not the
+transcript's: codex writes its last line a few ms after the done hook). The card's `inbox` also carries `event_at` and
 `handled_at` (the later of 处理完 and 稍后): the list's sort times. A session on screen for 1.5 s sends `op:"read"`
 (`useInboxRead`, `session-inbox.ts`); the agent's attention entry is left
 alone (the old seen-ack via `clear` was removed on 2026-12-09). Signals:

@@ -131,16 +131,19 @@ func recordInboxEvents(cards []sessionCard, entries map[string]attention.Entry, 
 		e, live := entries[cards[i].ID]
 		view := inboxView(rec, e, live, now)
 		cards[i].Inbox = &view
-		readDoneAsIdle(&cards[i], rec)
+		readDoneAsIdle(&cards[i], rec, e)
 	}
 }
 
-// readDoneAsIdle: a finished turn you have read shows as idle, as it did
-// when the page's seen-ack cleared the attention entry — `done` keeps
-// meaning finished and not yet seen for every reader (badges, jumps, the
-// row's dot). The entry itself stays until the next turn.
-func readDoneAsIdle(card *sessionCard, rec wdInbox) {
-	if card.Status == "done" && rec.EventAt > 0 && rec.ReadAt >= rec.EventAt && card.TS <= rec.EventAt {
+// readDoneAsIdle: a finished turn you have read (or handled) shows as idle,
+// as it did when the page's seen-ack cleared the attention entry — `done`
+// keeps meaning finished and not yet seen for every reader (badges, jumps,
+// the row's dot). The entry itself stays until the next turn. The event's
+// own time decides, not the card's: a transcript's last line lands a few ms
+// after the done hook (codex), which kept a read turn done for good.
+func readDoneAsIdle(card *sessionCard, rec wdInbox, e attention.Entry) {
+	at := max(rec.EventAt, inboxEventAt(e))
+	if card.Status == "done" && at > 0 && max(rec.ReadAt, rec.ArchivedAt) >= at {
 		card.Status = "idle"
 		card.TurnFailed = false
 	}

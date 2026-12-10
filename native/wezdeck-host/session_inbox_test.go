@@ -101,14 +101,35 @@ func TestWriteSessionInbox(t *testing.T) {
 // A read finished turn reads as idle (no unread dot, no 已完成 badge); one
 // that finished again after the read stays done.
 func TestReadDoneAsIdle(t *testing.T) {
+	done := func(ts int64) attention.Entry { return attention.Entry{Status: "done", TS: ts} }
 	c := sessionCard{Status: "done", TS: 100, TurnFailed: true}
-	readDoneAsIdle(&c, wdInbox{EventAt: 100, ReadAt: 150})
+	readDoneAsIdle(&c, wdInbox{EventAt: 100, ReadAt: 150}, done(100))
 	if c.Status != "idle" || c.TurnFailed {
 		t.Fatalf("read: %+v", c)
 	}
 	c = sessionCard{Status: "done", TS: 200}
-	readDoneAsIdle(&c, wdInbox{EventAt: 200, ReadAt: 150})
+	readDoneAsIdle(&c, wdInbox{EventAt: 200, ReadAt: 150}, done(200))
 	if c.Status != "done" {
 		t.Fatalf("unread: %+v", c)
+	}
+	// codex writes its transcript's last line a few ms after the done hook:
+	// the card's ts (the transcript turn) is later than the event, and the
+	// read turn kept its done dot for good (2026-12-10)
+	c = sessionCard{Status: "done", TS: 105}
+	readDoneAsIdle(&c, wdInbox{EventAt: 100, ReadAt: 150}, done(100))
+	if c.Status != "idle" {
+		t.Fatalf("transcript later than the event: %+v", c)
+	}
+	// handled (处理完) without opening it is seen too
+	c = sessionCard{Status: "done", TS: 100}
+	readDoneAsIdle(&c, wdInbox{EventAt: 100, ArchivedAt: 120}, done(100))
+	if c.Status != "idle" {
+		t.Fatalf("handled: %+v", c)
+	}
+	// a turn that finished after the read, not yet recorded on the session
+	c = sessionCard{Status: "done", TS: 300}
+	readDoneAsIdle(&c, wdInbox{EventAt: 100, ReadAt: 150}, done(300))
+	if c.Status != "done" {
+		t.Fatalf("newer event: %+v", c)
 	}
 }
