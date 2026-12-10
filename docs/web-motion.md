@@ -25,7 +25,10 @@ tap's click — as Radix Tabs and native segmented controls do: started on the
 click, the target row lit up (hover, then press) for the ~100 ms of the
 press before the block left (2026-12-11); a list under the block drops its
 press tint while a press slides (`data-press-slide`), and a finger keeps the
-click because its press may start a scroll; the
+click because its press may start a scroll — but drops its press tint
+(`data-press-by=touch`): a finger held the row in the press colour until the
+lift, the same "lights first" on the phone (2026-12-11, missed because the
+first fix was only checked with a mouse); the
 heavy switch it causes runs `afterPaint` (a frame later), so it is already
 on the compositor. Measured at 4x CPU: it starts 3–5 ms after the click and
 advances every frame through 90–380 ms list renders (screencast frames).

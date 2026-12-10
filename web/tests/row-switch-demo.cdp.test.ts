@@ -149,6 +149,72 @@ async function checkPressSlide(page: Page, demo: Locator, rowTop: RowTop) {
 }
 
 /** t: a row jumping within its section leaves and arrives, the rows between follow */
+/** a finger's press: the block waits for the lift (a press may scroll), so
+ *  the held row must not take the press colour ahead of it (2026-12-11,
+ *  phone: it lit up under the finger, then the block slid over) */
+async function checkTouchPress(page: Page, demo: Locator, rowTop: RowTop) {
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+  await cdp.send('DOM.enable')
+  await cdp.send('CSS.enable')
+  const tap = async (id: string, check?: () => Promise<void>) => {
+    // touch emulation flips the hover / pointer media queries and the demo
+    // renders again: wait for the live row
+    const row = demo.locator(
+      `li:not([data-leaving]) [data-session="demo-row-${id}-0"]`,
+    )
+    await row.waitFor()
+    const box = (await row.boundingBox())!
+    const touchPoints = [
+      { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+    ]
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints,
+    })
+    await page.waitForTimeout(80)
+    await check?.()
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    })
+    await page.waitForTimeout(450)
+    expect(
+      Math.abs((await blockTopOf(page)) - (await rowTop(id))),
+    ).toBeLessThan(1)
+  }
+  await tap('switch-d', async () => {
+    // headless Chrome sets no :active for an emulated touch; force it
+    const { root } = await cdp.send('DOM.getDocument')
+    const { nodeId } = await cdp.send('DOM.querySelector', {
+      nodeId: root.nodeId,
+      selector:
+        '[data-testid=row-switch-list] li:not([data-leaving]) [data-session="demo-row-switch-d-0"]',
+    })
+    await cdp.send('CSS.forcePseudoState', {
+      nodeId,
+      forcedPseudoClasses: ['active'],
+    })
+    const fill = await demo
+      .locator('li:not([data-leaving]) [data-session="demo-row-switch-d-0"]')
+      .evaluate((el) => getComputedStyle(el).backgroundColor)
+    await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] })
+    expect(fill, 'touch-held row fill').toBe('rgba(0, 0, 0, 0)')
+  })
+  // back where the keyboard steps expect it
+  await tap('switch-c')
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false })
+  await cdp.detach()
+}
+
+async function blockTopOf(page: Page) {
+  return page.evaluate(() => {
+    const list = document.querySelector('[data-testid=row-switch-list]')!
+    const block = list.querySelector(':scope > [data-slide-indicator]')!
+    return block.getBoundingClientRect().top - list.getBoundingClientRect().top
+  })
+}
+
 async function checkJump(page: Page, rowTop: RowTop) {
   // t: new activity on the bottom live row (switch-d) sorts it to the
   // top — it fades out and closes where it was, opens and fades in at the
@@ -276,6 +342,7 @@ describe('Session row switch demo', () => {
       expect(Math.abs(slide[slide.length - 1].top - to)).toBeLessThan(1)
 
       await checkPressSlide(page, demo, rowTop)
+      await checkTouchPress(page, demo, rowTop)
       await page.mouse.move(0, 0)
       await focusArea()
       await page.keyboard.press('k')

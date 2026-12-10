@@ -312,6 +312,11 @@ li[data-worktree][data-handled]::after {
     transparent
   );
 }
+/* a finger's press: the block slides on the lift, and a press colour held
+   until then lit the row first — no press tint (slide-indicator.tsx) */
+[data-row-indicator][data-press-by='touch'] .list-row:active {
+  background-color: transparent;
+}
 .list-row.row-selected::before {
   background-color: var(--list-row-accent);
 }

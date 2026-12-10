@@ -198,8 +198,14 @@ export function SlideIndicator({
     // block waited for it (2026-12-11, "highlights first, then slides"). The
     // press is the feedback, so a list under the block drops its press tint
     // (deck.css, data-press-slide). Released off the item or cancelled: back.
-    // Touch keeps the click: a finger's press may start a scroll.
+    // Touch keeps the click: a finger's press may start a scroll. Its press
+    // tint goes instead (deck.css, data-press-by=touch): a finger held the
+    // row in the press colour until the lift slid the block over it — the
+    // same "lights first" (2026-12-11, phone). The mark outlives the press
+    // on purpose: Android drops :active a frame after the click, and the
+    // next press of any kind overwrites it.
     const onDown = (event: PointerEvent) => {
+      container.dataset.pressBy = event.pointerType
       if (event.pointerType === 'touch' || event.button) return
       if (event.metaKey || event.ctrlKey || event.shiftKey) return
       const hit = itemAt(event)
