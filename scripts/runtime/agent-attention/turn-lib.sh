@@ -10,6 +10,9 @@
 #   running_kind    "compacting" while a compaction runs (or "background")
 #   compact_started ms, while compacting
 #   compact_from    status before the compaction (where `compacted` returns)
+#   compact_done    {ts, reason} of the done it started from: going back
+#                   restores them, so the 收件箱 does not see a new finish
+#                   (its done event time is ts) and no 已完成 push goes out
 #   compact_bg      the background tasks ({tasks}) a bg-running entry had when
 #                   it started compacting: an idle compaction while a shell
 #                   runs must come back to bg-running, not to a plain turn
@@ -32,12 +35,18 @@ def turn_fields($prev; $st; $rk; $ts; $sid; $interrupt):
                compact_started: $prev.compact_started,
                compact_from: ($prev.compact_from // "")}
               + (if $prev.compact_bg != null then {compact_bg: $prev.compact_bg} else {} end)
+              + (if $prev.compact_done != null then {compact_done: $prev.compact_done} else {} end)
          else {running_kind: "compacting",
                compact_started: $ts,
                compact_from: ($prev.status // "")}
               + (if ($prev.running_kind // "") == "background"
                  then {compact_bg: ($prev.bg // {tasks: []})} else {} end)
+              + (if ($prev.status // "") == "done"
+                 then {compact_done: {ts: $prev.ts, reason: ($prev.reason // "")}} else {} end)
          end)
+   elif ($st == "done") and (($prev.running_kind // "") == "compacting")
+        and ($prev.compact_done != null)
+   then {ts: $prev.compact_done.ts, reason: $prev.compact_done.reason}
    else {} end)
   + (if ($st == "running" or $st == "waiting") and ($rk != "background")
      then {turn_started:
@@ -123,7 +132,7 @@ attention_promote_to_turn() {
         | .entries[$sid].reason = "running…"
         | del(.entries[$sid].running_kind, .entries[$sid].bg,
               .entries[$sid].compact_started, .entries[$sid].compact_from,
-              .entries[$sid].compact_bg)
+              .entries[$sid].compact_bg, .entries[$sid].compact_done)
       end
     ' <<<"$cur")"
     attention_audit_prepare "upsert" "running" "running" "bg_promote" 0

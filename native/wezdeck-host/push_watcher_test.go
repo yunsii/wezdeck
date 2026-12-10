@@ -152,6 +152,23 @@ func TestPushWatcher_AttentionEdgeAndDedupAndTicketEvents(t *testing.T) {
 		t.Fatalf("expected session_done push for long turn, got %+v", emitted)
 	}
 
+	// A 90 s compaction of that finished session: the hook puts the old
+	// done's ts back (turn-lib.sh compact_done), which ends before the
+	// compaction began — no second 已完成 (2026-12-10).
+	doneTS := time.Now().Add(-10 * time.Minute).UnixMilli()
+	for _, e := range []map[string]any{
+		{"status": "running", "running_kind": "compacting", "turn_started": startMS, "compact_started": startMS},
+		{"status": "done", "ts": doneTS},
+	} {
+		e["session_id"], e["repo"], e["title"] = "s1", "wezdeck", "修推送"
+		writeAttention(map[string]any{"s1": e})
+		emitted = nil
+		w.pollAttention(attPath)
+	}
+	if len(emitted) != 0 {
+		t.Fatalf("a compaction of a finished session pushed: %+v", emitted)
+	}
+
 	// Append new ticket events (proposal_created + verify_done)
 	emitted = nil
 	f, err := os.OpenFile(eventsPath, os.O_APPEND|os.O_WRONLY, 0o644)
