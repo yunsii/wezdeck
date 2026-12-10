@@ -10,7 +10,9 @@ import { recordVisit } from '#/lib/session-visits'
 import { visibleDraft } from '#/lib/use-draft'
 import { useRecentSession } from '#/features/session-cycle'
 import { cn } from '#/lib/utils'
-import { AgentAvatar, agentLabel } from './agent-avatar'
+import { agentLabel } from './agent-avatar'
+import { useRowLead } from './repo-avatar'
+import { RowLeadAvatar } from './session-row-lead'
 import { ActivityLine } from './session-activity-line'
 import { useUnavailableProfile } from './agent-profiles'
 import { DraftPill } from './session-chat-badges'
@@ -24,7 +26,7 @@ import { useArmRowMenu } from './session-row-menu'
 import { SessionTagsSlot, sessionRowTracks } from './session-tags-editor'
 import { SessionSelection } from './session-row-motion'
 import { markOpening } from './session-recent'
-import { CHAT_ROW_AVATAR, CHAT_ROW_BOX } from './session-row-geometry'
+import { CHAT_ROW_BOX } from './session-row-geometry'
 
 export function ChatRow({
   chat,
@@ -49,7 +51,7 @@ export function ChatRow({
   const warm = () => prefetchSession(client, row.id)
   const selected = row.id === selectedId
   const deleting = useSessionDeletePending(row.id)
-  const place = chatPlace(chat)
+  const place = chatPlace(chat, useRowLead() !== 'repo')
   const { menuOpen, armProps } = useArmRowMenu(() => ({
     session: row,
     selected,
@@ -94,11 +96,9 @@ export function ChatRow({
           data-selected={selected ? '' : undefined}
         >
           <SessionSelection active={!selected && recent === row.id} />
-          <AgentAvatar
-            agent={row.agent}
-            profile={row.agent_profile}
-            backend={row.backend}
-            size={CHAT_ROW_AVATAR}
+          <RowLeadAvatar
+            session={row}
+            repo={chat.repoLabel}
             tone={tone}
             unavailable={unavailable ? (unavailable.note ?? '') : undefined}
           />

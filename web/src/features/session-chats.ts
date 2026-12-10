@@ -148,18 +148,23 @@ export function chatPlace(
     SessionChat,
     'key' | 'worktrees' | 'repoLabel' | 'focus' | 'purpose'
   >,
+  /** false when the row's avatar already is the repository (repo-avatar) */
+  withRepo = true,
 ) {
   const root = chat.focus.repo_root
   const base = chat.key.split('/').filter(Boolean).at(-1) ?? ''
-  const where =
+  const station =
     !root ||
     chat.key === root ||
     chat.worktrees.length > 1 ||
     /^session-[0-9a-f]{16}$/.test(base)
-      ? chat.repoLabel
-      : `${chat.repoLabel}/${workstationLabel(base)}`
+      ? ''
+      : workstationLabel(base)
+  const where = withRepo
+    ? [chat.repoLabel, station].filter(Boolean).join('/')
+    : station
   const group = chat.purpose.trim()
-  return group ? `${where} · ${group}` : where
+  return [where, group].filter(Boolean).join(' · ')
 }
 
 const chatTitle = (row: SessionCard, wtKey: string) => {

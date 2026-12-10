@@ -416,3 +416,58 @@ export function AgentAvatar({
     </span>
   )
 }
+
+/**
+ * The agent as a corner mark on another avatar (a repository's, under
+ * repo-avatar.tsx): the backend badge when it is not the family's own
+ * service (Kimi, a gateway), else the brand on its plate. Bottom-right.
+ */
+export function AgentCornerMark({
+  agent,
+  profile,
+  backend,
+  size,
+}: {
+  agent?: string
+  profile?: string
+  backend?: string
+  size: number
+}) {
+  const family = agentFamily(agent, profile)
+  const badge = agentProfileBadge(profile, family, backend)
+  if (badge) return <ProfileBadge badge={badge} size={size} />
+  const plate =
+    family === 'claude' || family === 'codex' || family === 'grok'
+      ? PLATE_TONE[family]
+      : 'bg-brand-soft text-brand-text'
+  return (
+    <span
+      aria-hidden
+      data-testid="agent-corner-mark"
+      data-corner-badge="agent"
+      data-agent={family}
+      className={cn(
+        cornerBadgeClass,
+        '-right-0.5 -bottom-0.5 overflow-hidden',
+        plate,
+      )}
+      style={{ width: size, height: size }}
+    >
+      <AgentBrandMark
+        family={family}
+        size={Math.max(8, Math.round(size * 0.62))}
+      />
+    </span>
+  )
+}
+
+/** the agent's name for a label: family, and the gateway host when known */
+export function agentAriaLabel(
+  agent?: string,
+  profile?: string,
+  backend?: string,
+) {
+  const family = agentFamily(agent, profile)
+  const badge = agentProfileBadge(profile, family, backend)
+  return [LABEL[family], backend || badge || null].filter(Boolean).join(' · ')
+}

@@ -2484,7 +2484,7 @@ msgstr "展开子工单"
 msgid "Expand message editor"
 msgstr "展开编辑器"
 
-#: src/features/session-chat-group.tsx:238
+#: src/features/session-chat-group.tsx:240
 msgid "Expand sessions"
 msgstr "展开会话列表"
 
@@ -3682,7 +3682,7 @@ msgid "New line"
 msgstr "换行"
 
 #: src/features/sent-history-row.tsx:119
-#: src/features/session-chat-group.tsx:170
+#: src/features/session-chat-group.tsx:172
 #: src/features/session-list.tsx:209
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:381

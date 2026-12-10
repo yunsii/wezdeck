@@ -12,6 +12,7 @@ import type { SessionChat } from './session-chats'
 import { chatPreview } from './session-chats'
 import { ChatListItem } from './session-list-item'
 import { useChatPreviewLabels, useChatTimeLabel } from './session-list'
+import type { Section } from './console-interactions-sections'
 
 export type Sample = {
   id: string
@@ -226,4 +227,19 @@ export function SessionRowStatesDemo() {
       })}
     </div>
   )
+}
+
+/** its entry in 交互调试 (console-interactions-chrome) */
+export function sessionRowStatesSection(): Omit<Section, 'group'> {
+  return {
+    id: 'session-row-states',
+    tags: ['common'],
+    title: { zh: '会话行状态', en: 'Session row states' },
+    source: {
+      zh: '会话列表只有一种会话行（ChatListItem）；这里用真实组件逐个渲染每种状态，改会话行先在这里核对',
+      en: 'The session list has one row (ChatListItem); every state renders here from the real component, so a row change is checked here first',
+    },
+    keys: { zh: '无（示例行不可点）', en: 'None (sample rows are inert)' },
+    demo: <SessionRowStatesDemo />,
+  }
 }

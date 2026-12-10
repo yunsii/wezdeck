@@ -13,6 +13,8 @@ import { visibleDraft } from '#/lib/use-draft'
 import { useRecentSession } from '#/features/session-cycle'
 import { cn } from '#/lib/utils'
 import { AgentAvatar, agentLabel } from './agent-avatar'
+import { useRowLead } from './repo-avatar'
+import { RowLeadAvatar } from './session-row-lead'
 import {
   DraftPill,
   SessionSubRowPreview,
@@ -38,7 +40,7 @@ import { useArmRowMenu } from './session-row-menu'
 import { SessionTagsSlot, sessionRowTracks } from './session-tags-editor'
 import { SessionSelection } from './session-row-motion'
 import { markOpening } from './session-recent'
-import { CHAT_ROW_AVATAR, CHAT_ROW_BOX } from './session-row-geometry'
+import { CHAT_ROW_BOX } from './session-row-geometry'
 
 const menuItemClass =
   'flex cursor-default items-center gap-2 rounded-control px-3 py-2 outline-none data-[highlighted]:bg-brand-soft'
@@ -220,7 +222,7 @@ export function ChatGroupRow({
   const [collapsed, toggle] = useChatCollapsed(chat.key)
   const groupLabel = chat.purpose || chat.title
   // the header already names the group: its repo line holds just the place
-  const place = chatPlace({ ...chat, purpose: '' })
+  const place = chatPlace({ ...chat, purpose: '' }, useRowLead() !== 'repo')
   const groupAriaLabel = groupLabel
   const focusTone = chatTone(chat.focus)
   const focusUnavailable = useUnavailableProfile(chat.focus.agent_profile)
@@ -243,11 +245,9 @@ export function ChatGroupRow({
         CHAT_ROW_BOX,
       )}
     >
-      <AgentAvatar
-        agent={chat.focus.agent}
-        profile={chat.focus.agent_profile}
-        backend={chat.focus.backend}
-        size={CHAT_ROW_AVATAR}
+      <RowLeadAvatar
+        session={chat.focus}
+        repo={chat.repoLabel}
         tone={focusTone}
         unavailable={
           focusUnavailable ? (focusUnavailable.note ?? '') : undefined

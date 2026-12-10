@@ -2487,7 +2487,7 @@ msgstr "Expand child tickets"
 msgid "Expand message editor"
 msgstr "Expand message editor"
 
-#: src/features/session-chat-group.tsx:238
+#: src/features/session-chat-group.tsx:240
 msgid "Expand sessions"
 msgstr "Expand sessions"
 
@@ -3685,7 +3685,7 @@ msgid "New line"
 msgstr "New line"
 
 #: src/features/sent-history-row.tsx:119
-#: src/features/session-chat-group.tsx:170
+#: src/features/session-chat-group.tsx:172
 #: src/features/session-list.tsx:209
 #: src/features/session-new-header.tsx:35
 #: src/features/session-new-job.tsx:381
