@@ -1,6 +1,7 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/console-interactions.tsx web/src/components/ui/section-heading.tsx web/src/components/deck/section-strip.tsx
 // covers: web/src/features/chat-command.tsx web/src/components/ui/disclosure.tsx
+// covers: web/src/features/session-retitle.tsx web/src/features/session-title-history.tsx
 import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -179,5 +180,48 @@ describe('Interaction debugging layout', () => {
     expect(expanded.bodyRight).toBeGreaterThan(0)
     expect(expanded.bodyRight).toBeLessThanOrEqual(expanded.viewport)
     await phone.close()
+  })
+
+  // 任务轨迹 › 按最新进展重新命名: the keyboard path is the case worth
+  // guarding (focus in the guidance field, Enter regenerates, Tab to a
+  // candidate, Esc closes the panel and not the page)
+  it('re-title: candidates on open, Enter regenerates, a pick closes', async () => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      locale: 'zh-CN',
+    })
+    const page = await context.newPage()
+    await page.goto(`${base}/zh/console/me/interactions#retitle-guided`)
+    const detail = page.getByTestId('interaction-detail')
+    const open = detail.getByTestId('retitle-open')
+    await open.waitFor({ timeout: 20_000 })
+    await hydrated(page)
+    await open.focus()
+    await page.keyboard.press('Enter')
+    const panel = detail.getByTestId('retitle-panel')
+    const candidates = panel.getByTestId('retitle-candidate')
+    await expect.poll(() => candidates.count()).toBe(3)
+    const hint = panel.getByTestId('retitle-hint')
+    await expect
+      .poll(() => hint.evaluate((el) => el === document.activeElement))
+      .toBe(true)
+    await page.keyboard.type('侧重上传修复')
+    await page.keyboard.press('Enter')
+    await expect.poll(() => candidates.count()).toBe(3)
+    // Tab past 重新生成 to the first candidate; Enter applies it
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Tab')
+    expect(
+      await candidates.first().evaluate((el) => el === document.activeElement),
+    ).toBe(true)
+    await page.keyboard.press('Enter')
+    await expect.poll(() => panel.count()).toBe(0)
+    // Esc closes an open panel and leaves the page where it was
+    await open.click()
+    await panel.waitFor()
+    await page.keyboard.press('Escape')
+    await expect.poll(() => panel.count()).toBe(0)
+    expect(page.url()).toContain('#retitle-guided')
+    await context.close()
   })
 })

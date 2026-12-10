@@ -49,7 +49,8 @@ export type TitleHistoryItem = {
   at: number
   ended_at?: number
   user_turns?: number
-  source?: 'auto' | 'manual' | 'native'
+  /** guided: picked in 任务轨迹 › 重新命名 (session-retitle.tsx) */
+  source?: 'auto' | 'manual' | 'native' | 'guided'
   provider?: string
   /** sub-tasks worked on under this goal, oldest first */
   steps?: Array<TitleHistoryStep>

@@ -28,6 +28,17 @@ var trivialAckWords = map[string]bool{
 	"是的": true, "没错": true, "同意": true, "开始": true, "开始吧": true, "弄吧": true,
 }
 
+const (
+	// autoTitleOpeningMaxAge: user turns after the title was named during
+	// which the opening turns are still shown to the title CLI.
+	autoTitleOpeningMaxAge = 20
+	// autoTitlePromptSteps: latest steps under the current title shown, the
+	// evidence for a drift away from it.
+	autoTitlePromptSteps = 8
+	// autoTitleHintMaxRunes caps the re-title dialog's guidance line.
+	autoTitleHintMaxRunes = 200
+)
+
 func isSubstantivePrompt(text string) bool {
 	s := strings.TrimSpace(text)
 	if s == "" || strings.HasPrefix(s, "<") || strings.HasPrefix(s, "/") {
@@ -167,8 +178,19 @@ func buildAutoTitleContext(e attention.Entry, path, agent, currentTitle string, 
 		fmt.Fprintf(&b, "Window: %s\n", e.WindowName)
 	}
 	fmt.Fprintf(&b, "User turns so far: %d\n", substantive)
-	if steps := currentGoalSteps(history, 4); len(steps) > 0 {
-		fmt.Fprintf(&b, "Steps under the current title (oldest to newest): %s\n", strings.Join(steps, " → "))
+	// An old title: show how long ago it was named instead of the opening
+	// turns, which anchored a drifting session to its first task forever.
+	titleSetAt := -1
+	if currentTitle != "" && len(history) > 0 {
+		titleSetAt = history[len(history)-1].UserTurns
+	}
+	showOpening := titleSetAt < 0 || substantive-titleSetAt <= autoTitleOpeningMaxAge
+	if !showOpening {
+		fmt.Fprintf(&b, "The current title was set at user turn %d; %d user turns since.\n", titleSetAt, substantive-titleSetAt)
+	}
+	if steps := currentGoalSteps(history, autoTitlePromptSteps); len(steps) > 0 {
+		total := len(history[len(history)-1].Steps)
+		fmt.Fprintf(&b, "Steps under the current title (%d in all; latest %d, oldest to newest): %s\n", total, len(steps), strings.Join(steps, " → "))
 	}
 	if len(history) > 1 {
 		from := len(history) - 4
@@ -185,7 +207,7 @@ func buildAutoTitleContext(e attention.Entry, path, agent, currentTitle string, 
 	}
 	var openingLines []string
 	for _, i := range opening {
-		if i < recentFrom {
+		if showOpening && i < recentFrom {
 			openingLines = append(openingLines, titleLine(allUsers[i], 300))
 		}
 	}
@@ -218,4 +240,17 @@ func buildAutoTitleContext(e attention.Entry, path, agent, currentTitle string, 
 		substantiveUsers: substantive,
 		digest:           digest,
 	}
+}
+
+// retitlePrompt marks a user-requested re-title (manual refresh, or the
+// re-title dialog's suggestions): the CLI decides afresh instead of leaning on
+// UNCHANGED, and a one-shot user guidance line leads the input.
+func retitlePrompt(ctx autoTitleContext, hint string) autoTitleContext {
+	var b strings.Builder
+	b.WriteString("The user asked to re-title this session now.\n")
+	if hint = strings.TrimSpace(hint); hint != "" {
+		fmt.Fprintf(&b, "User guidance (follow it): %s\n", titleLine(hint, autoTitleHintMaxRunes))
+	}
+	ctx.promptText = b.String() + ctx.promptText
+	return ctx
 }

@@ -151,7 +151,7 @@ msgstr "{mergedCount} merged"
 msgid "{minutes} min ago"
 msgstr "{minutes} min ago"
 
-#: src/features/session-title-history.tsx:240
+#: src/features/session-title-history.tsx:244
 msgid "{more} earlier steps"
 msgstr "{more} earlier steps"
 
@@ -864,7 +864,7 @@ msgstr "Attachments"
 #: src/features/me-autotitle.tsx:373
 #: src/features/session-statusbar.tsx:135
 #: src/features/session-statusbar.tsx:194
-#: src/features/session-title-history.tsx:102
+#: src/features/session-title-history.tsx:106
 msgid "Auto"
 msgstr "Auto"
 
@@ -873,7 +873,7 @@ msgstr "Auto"
 msgid "Auto · {eff}"
 msgstr "Auto · {eff}"
 
-#: src/features/session-title-history.tsx:101
+#: src/features/session-title-history.tsx:105
 msgid "Auto · {provider}"
 msgstr "Auto · {provider}"
 
@@ -925,7 +925,7 @@ msgstr "Auto-title agent CLI"
 msgid "Auto-title settings saved"
 msgstr "Auto-title settings saved"
 
-#: src/features/session-title-history.tsx:268
+#: src/features/session-title-history.tsx:272
 msgid "Auto-titling restored; generating a title…"
 msgstr "Auto-titling restored; generating a title…"
 
@@ -1359,6 +1359,7 @@ msgstr "Click to switch permission mode"
 
 #: src/components/ui/sheet.tsx:191
 #: src/features/image-viewer.tsx:151
+#: src/features/session-retitle.tsx:143
 #: src/features/ticket-pipeline.tsx:93
 msgid "Close"
 msgstr "Close"
@@ -1700,7 +1701,7 @@ msgstr "Copied the raw line"
 #: src/components/ui/field.tsx:61
 #: src/features/repo-links.tsx:77
 #: src/features/session-info.tsx:195
-#: src/features/session-title-history.tsx:75
+#: src/features/session-title-history.tsx:77
 #: src/features/ticket-info.tsx:280
 msgid "Copied: {shown}"
 msgstr "Copied: {shown}"
@@ -1800,7 +1801,7 @@ msgstr "Copy the open ticket's reference"
 
 #: src/components/ui/field.tsx:130
 #: src/features/session-info.tsx:216
-#: src/features/session-title-history.tsx:134
+#: src/features/session-title-history.tsx:138
 #: src/features/ticket-info.tsx:323
 msgid "Copy value"
 msgstr "Copy value"
@@ -1989,8 +1990,8 @@ msgstr "Ctrl/⌘+Enter to send"
 msgid "Ctrl+C"
 msgstr "Ctrl+C"
 
-#: src/features/session-title-history.tsx:106
-#: src/features/session-title-history.tsx:230
+#: src/features/session-title-history.tsx:110
+#: src/features/session-title-history.tsx:234
 #: src/features/session-worktree-manager.tsx:186
 msgid "Current"
 msgstr "Current"
@@ -2766,6 +2767,10 @@ msgstr "Green"
 msgid "Group name"
 msgstr "Group name"
 
+#: src/features/session-retitle.tsx:157
+msgid "Guidance (optional), e.g. focus on the upload fix"
+msgstr "Guidance (optional), e.g. focus on the upload fix"
+
 #: src/features/me-agent-detail.tsx:99
 msgid "Haiku tier"
 msgstr "Haiku tier"
@@ -3469,7 +3474,7 @@ msgstr "Manager session parked"
 msgid "Manager session started"
 msgstr "Manager session started"
 
-#: src/features/session-title-history.tsx:97
+#: src/features/session-title-history.tsx:99
 msgid "Manual"
 msgstr "Manual"
 
@@ -3662,7 +3667,7 @@ msgid "Names sessions"
 msgstr "Names sessions"
 
 #: src/features/me-autotitle.tsx:167
-#: src/features/session-title-history.tsx:99
+#: src/features/session-title-history.tsx:103
 msgid "Native"
 msgstr "Native"
 
@@ -4608,10 +4613,18 @@ msgstr "Phone or tablet"
 msgid "Pick a chat on the left. j / k move through the list."
 msgstr "Pick a chat on the left. j / k move through the list."
 
+#: src/features/session-retitle.tsx:137
+msgid "Pick a title, or add guidance and regenerate. Auto-titling continues from the pick."
+msgstr "Pick a title, or add guidance and regenerate. Auto-titling continues from the pick."
+
 #: src/features/session-commands.tsx:429
 #: src/features/session-skills.tsx:65
 msgid "pick an earlier one"
 msgstr "pick an earlier one"
+
+#: src/features/session-title-history.tsx:101
+msgid "Picked"
+msgstr "Picked"
 
 #: src/features/session-pin.tsx:119
 #~ msgid "Pin in this repository"
@@ -4806,6 +4819,10 @@ msgstr "ran {commands} commands"
 msgid "Range"
 msgstr "Range"
 
+#: src/features/session-retitle.tsx:49
+msgid "Re-title from recent work"
+msgstr "Re-title from recent work"
+
 #: src/features/chat-tools.tsx:273
 msgid "read {reads} files"
 msgstr "read {reads} files"
@@ -4813,6 +4830,10 @@ msgstr "read {reads} files"
 #: src/features/host-file-context.tsx:136
 msgid "Read document"
 msgstr "Read document"
+
+#: src/features/session-retitle.tsx:186
+msgid "Reading the latest work…"
+msgstr "Reading the latest work…"
 
 #: src/features/console-shared.tsx:87
 #: src/features/console-status-band.tsx:40
@@ -4917,6 +4938,7 @@ msgid "Regarding {ref}: "
 msgstr "Regarding {ref}: "
 
 #: src/features/me-autotitle.tsx:254
+#: src/features/session-retitle.tsx:176
 msgid "Regenerate"
 msgstr "Regenerate"
 
@@ -5287,7 +5309,7 @@ msgstr "Restarting…"
 #~ msgid "Restarts in place and resumes this conversation"
 #~ msgstr "Restarts in place and resumes this conversation"
 
-#: src/features/session-title-history.tsx:297
+#: src/features/session-title-history.tsx:301
 msgid "Restore auto title"
 msgstr "Restore auto title"
 
@@ -5941,11 +5963,11 @@ msgstr "shipped"
 msgid "Shortcuts"
 msgstr "Shortcuts"
 
-#: src/features/session-title-history.tsx:173
+#: src/features/session-title-history.tsx:177
 msgid "Show all {total} tasks"
 msgstr "Show all {total} tasks"
 
-#: src/features/session-title-history.tsx:178
+#: src/features/session-title-history.tsx:182
 msgid "Show all steps"
 msgstr "Show all steps"
 
@@ -5953,7 +5975,7 @@ msgstr "Show all steps"
 msgid "Show all tags"
 msgstr "Show all tags"
 
-#: src/features/session-title-history.tsx:168
+#: src/features/session-title-history.tsx:172
 msgid "Show fewer"
 msgstr "Show fewer"
 
@@ -6275,6 +6297,10 @@ msgstr "Submitting your answer…"
 msgid "Succeeded"
 msgstr "Succeeded"
 
+#: src/features/session-retitle.tsx:195
+msgid "Suggested titles"
+msgstr "Suggested titles"
+
 #: src/features/session-commands.tsx:384
 #: src/features/session-commands.tsx:416
 #: src/features/session-skills.tsx:62
@@ -6437,7 +6463,7 @@ msgstr "Tap a row to copy its value; long-press or right-click for more."
 msgid "Tappable Ask options"
 msgstr "Tappable Ask options"
 
-#: src/features/session-title-history.tsx:325
+#: src/features/session-title-history.tsx:329
 msgid "Task history ({count})"
 msgstr "Task history ({count})"
 
@@ -6762,7 +6788,7 @@ msgstr "This stops every WSL session, including active agents. Tmux windows will
 msgid "This ticket's working files are no longer on this machine; only its archive summary remains."
 msgstr "This ticket's working files are no longer on this machine; only its archive summary remains."
 
-#: src/features/session-title-history.tsx:285
+#: src/features/session-title-history.tsx:289
 msgid "This title was set by hand, so auto-titling leaves it alone."
 msgstr "This title was set by hand, so auto-titling leaves it alone."
 
@@ -6908,6 +6934,14 @@ msgstr "Time the relay was actually handling messages; while idle it hibernates 
 msgid "Title"
 msgstr "Title"
 
+#: src/features/session-retitle.tsx:158
+msgid "Title guidance"
+msgstr "Title guidance"
+
+#: src/features/session-retitle.tsx:103
+msgid "Title set: {title}"
+msgstr "Title set: {title}"
+
 #: src/features/session-info.tsx:64
 msgid "Title source"
 msgstr "Title source"
@@ -7019,7 +7053,7 @@ msgstr "Truncated at 64 KB — check the terminal for the full payload."
 msgid "Trust this worktree and continue"
 msgstr "Trust this worktree and continue"
 
-#: src/features/session-title-history.tsx:107
+#: src/features/session-title-history.tsx:111
 msgid "Turn {turns}"
 msgstr "Turn {turns}"
 

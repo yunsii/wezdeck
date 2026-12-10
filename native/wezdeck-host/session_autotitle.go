@@ -49,6 +49,9 @@ const (
 	autoTitleMaxHistory       = 50
 	autoTitleSimilarityThresh = 0.65
 	autoTitleRefineWindow     = 3 * time.Minute
+	// autoTitlePendingWindow: a proposed shift is applied when another shift
+	// is proposed within this window; an UNCHANGED in between keeps it.
+	autoTitlePendingWindow = 30 * time.Minute
 )
 
 type autoTitleAction int
@@ -67,7 +70,7 @@ type autoTitleHistoryItem struct {
 	At        int64  `json:"at"`                   // unix ms when this task title became active
 	EndedAt   int64  `json:"ended_at,omitempty"`   // unix ms when superseded by a newer task
 	UserTurns int    `json:"user_turns,omitempty"` // substantive user turns at the time
-	Source    string `json:"source,omitempty"`     // "auto" | "manual" | "native"
+	Source    string `json:"source,omitempty"`     // "auto" | "manual" | "native" | "guided" (re-title dialog)
 	Provider  string `json:"provider,omitempty"`
 	// Steps: sub-tasks worked on under this goal (session_autotitle_steps.go).
 	Steps []autoTitleStep `json:"steps,omitempty"`
@@ -84,15 +87,26 @@ type autoTitleEntry struct {
 	// (会话信息 › 恢复自动标题). The transcript keeps re-appending it, so while it
 	// is still the newest custom title it no longer counts as manual.
 	Released string `json:"released,omitempty"`
-	// Pending: a topic shift proposed once; applied only when the next
-	// evaluation proposes a shift again (one-off sub-steps do not rename).
-	Pending string `json:"pending,omitempty"`
+	// Pending: a topic shift proposed once; applied when another evaluation
+	// within autoTitlePendingWindow (PendingAt) proposes a shift again, so a
+	// one-off sub-step does not rename but one UNCHANGED does not drop it.
+	Pending   string `json:"pending,omitempty"`
+	PendingAt int64  `json:"pending_at,omitempty"`
 	// Subtitle: the current step under the goal title (二级标题); SubtitleAt
 	// is when it was named. Kept across evaluations that answer UNCHANGED.
 	Subtitle   string                 `json:"subtitle,omitempty"`
 	SubtitleAt int64                  `json:"subtitle_at,omitempty"`
 	Provider   string                 `json:"provider,omitempty"`
 	History    []autoTitleHistoryItem `json:"history,omitempty"`
+	// source: history source for this save when not auto/manual ("guided":
+	// picked in the re-title dialog). Not stored on the entry itself.
+	source string
+}
+
+// pendingFresh: the entry holds a shift proposed within the pending window.
+func pendingFresh(e autoTitleEntry, now time.Time) bool {
+	return e.Pending != "" && e.PendingAt > 0 &&
+		now.Sub(time.UnixMilli(e.PendingAt)) < autoTitlePendingWindow
 }
 
 type autoTitleFile struct {
@@ -489,11 +503,24 @@ func cleanAutoTitleLine(line string) string {
 }
 
 func runAutoTitleCLI(ctx context.Context, promptInput string) (output string, provider string, err error) {
+	return runAutoTitleCLIMode(ctx, promptInput, "")
+}
+
+// runAutoTitleSuggestFunc answers the re-title dialog's candidates
+// (session_autotitle_suggest.go); injectable for tests.
+var runAutoTitleSuggestFunc = func(ctx context.Context, promptInput string) (string, string, error) {
+	return runAutoTitleCLIMode(ctx, promptInput, "suggest")
+}
+
+func runAutoTitleCLIMode(ctx context.Context, promptInput, mode string) (output string, provider string, err error) {
 	script := filepath.Join(wezrepo.Root(), "scripts", "runtime", "session-autotitle.sh")
 	if _, statErr := os.Stat(script); statErr != nil {
 		return "", "", fmt.Errorf("autotitle script missing: %w", statErr)
 	}
 	args := []string{script}
+	if mode != "" {
+		args = append(args, "--mode", mode)
+	}
 	if cfg := loadAutoTitleConfig(); cfg.Provider != "" {
 		args = append(args, "--provider", cfg.Provider)
 	} else if order := enabledAutoTitleOrder(); len(order) > 0 {
@@ -692,6 +719,13 @@ func (a *autoTitler) runCandidate(parent context.Context, c autoTitleCandidate) 
 		if kept == "" {
 			kept = c.currentTitle
 		}
+		pending, pendingAt, pendingState := "", int64(0), "none"
+		if c.prev.Pending != "" {
+			pendingState = "expired"
+			if pendingFresh(c.prev, a.now()) {
+				pending, pendingAt, pendingState = c.prev.Pending, c.prev.PendingAt, "kept"
+			}
+		}
 		_ = saveAutoTitleEntryWithAction(c.id, autoTitleEntry{
 			Title:      kept,
 			Agent:      c.agent,
@@ -699,19 +733,21 @@ func (a *autoTitler) runCandidate(parent context.Context, c autoTitleCandidate) 
 			UserTurns:  c.ctx.substantiveUsers,
 			LastDigest: c.ctx.digest,
 			Provider:   provider,
+			Pending:    pending,
+			PendingAt:  pendingAt,
 			Subtitle:   step,
 			SubtitleAt: stepAt,
 		}, autoTitleUnchanged)
-		hostlog.Logf("session_title_auto", "session_id=%s agent=%s provider=%s trigger=%s outcome=unchanged step=%t latency_ms=%d",
-			c.id, c.agent, provider, c.trigger, step != "", elapsed)
+		hostlog.Logf("session_title_auto", "session_id=%s agent=%s provider=%s trigger=%s outcome=unchanged step=%t pending=%s latency_ms=%d",
+			c.id, c.agent, provider, c.trigger, step != "", pendingState, elapsed)
 		return
 	}
 
 	// Hysteresis: a topic shift away from an existing title must be proposed
-	// by two evaluations in a row; one sub-step (verify, ship, a reply to a
-	// colleague) no longer renames a long session. First titles and a manual
-	// refresh apply at once.
-	if action == autoTitleShift && c.trigger == "topic_shift" && c.prev.Title != "" && c.prev.Pending == "" {
+	// twice within autoTitlePendingWindow; one sub-step (verify, ship, a reply
+	// to a colleague) does not rename a long session. First titles and a
+	// manual refresh apply at once.
+	if action == autoTitleShift && c.trigger == "topic_shift" && c.prev.Title != "" && !pendingFresh(c.prev, a.now()) {
 		_ = saveAutoTitleEntryWithAction(c.id, autoTitleEntry{
 			Title:      c.prev.Title,
 			Agent:      c.agent,
@@ -720,6 +756,7 @@ func (a *autoTitler) runCandidate(parent context.Context, c autoTitleCandidate) 
 			LastDigest: c.ctx.digest,
 			Provider:   c.prev.Provider,
 			Pending:    title,
+			PendingAt:  a.now().UnixMilli(),
 			Subtitle:   step,
 			SubtitleAt: stepAt,
 		}, autoTitleUnchanged)

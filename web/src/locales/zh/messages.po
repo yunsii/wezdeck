@@ -151,7 +151,7 @@ msgstr "已合入 {mergedCount} 个子单"
 msgid "{minutes} min ago"
 msgstr "{minutes} 分钟前"
 
-#: src/features/session-title-history.tsx:240
+#: src/features/session-title-history.tsx:244
 msgid "{more} earlier steps"
 msgstr "更早的 {more} 步"
 
@@ -864,7 +864,7 @@ msgstr "附件"
 #: src/features/me-autotitle.tsx:373
 #: src/features/session-statusbar.tsx:135
 #: src/features/session-statusbar.tsx:194
-#: src/features/session-title-history.tsx:102
+#: src/features/session-title-history.tsx:106
 msgid "Auto"
 msgstr "Auto"
 
@@ -873,7 +873,7 @@ msgstr "Auto"
 msgid "Auto · {eff}"
 msgstr "自动 · {eff}"
 
-#: src/features/session-title-history.tsx:101
+#: src/features/session-title-history.tsx:105
 msgid "Auto · {provider}"
 msgstr "自动 · {provider}"
 
@@ -925,7 +925,7 @@ msgstr "自动标题智能体 CLI"
 msgid "Auto-title settings saved"
 msgstr "自动标题配置已保存"
 
-#: src/features/session-title-history.tsx:268
+#: src/features/session-title-history.tsx:272
 msgid "Auto-titling restored; generating a title…"
 msgstr "已恢复自动标题，正在生成…"
 
@@ -1356,6 +1356,7 @@ msgstr "点击切换权限模式"
 
 #: src/components/ui/sheet.tsx:191
 #: src/features/image-viewer.tsx:151
+#: src/features/session-retitle.tsx:143
 #: src/features/ticket-pipeline.tsx:93
 msgid "Close"
 msgstr "关闭"
@@ -1697,7 +1698,7 @@ msgstr "已复制原始日志"
 #: src/components/ui/field.tsx:61
 #: src/features/repo-links.tsx:77
 #: src/features/session-info.tsx:195
-#: src/features/session-title-history.tsx:75
+#: src/features/session-title-history.tsx:77
 #: src/features/ticket-info.tsx:280
 msgid "Copied: {shown}"
 msgstr "已复制：{shown}"
@@ -1797,7 +1798,7 @@ msgstr "复制当前工单的引用"
 
 #: src/components/ui/field.tsx:130
 #: src/features/session-info.tsx:216
-#: src/features/session-title-history.tsx:134
+#: src/features/session-title-history.tsx:138
 #: src/features/ticket-info.tsx:323
 msgid "Copy value"
 msgstr "复制值"
@@ -1986,8 +1987,8 @@ msgstr "Ctrl/⌘+Enter 发送"
 msgid "Ctrl+C"
 msgstr "Ctrl+C"
 
-#: src/features/session-title-history.tsx:106
-#: src/features/session-title-history.tsx:230
+#: src/features/session-title-history.tsx:110
+#: src/features/session-title-history.tsx:234
 #: src/features/session-worktree-manager.tsx:186
 msgid "Current"
 msgstr "当前"
@@ -2763,6 +2764,10 @@ msgstr "绿"
 msgid "Group name"
 msgstr "组名"
 
+#: src/features/session-retitle.tsx:157
+msgid "Guidance (optional), e.g. focus on the upload fix"
+msgstr "引导（可选），比如：侧重上传修复"
+
 #: src/features/me-agent-detail.tsx:99
 msgid "Haiku tier"
 msgstr "Haiku 档"
@@ -3466,7 +3471,7 @@ msgstr "管理会话已休眠"
 msgid "Manager session started"
 msgstr "管理会话已启动"
 
-#: src/features/session-title-history.tsx:97
+#: src/features/session-title-history.tsx:99
 msgid "Manual"
 msgstr "手动"
 
@@ -3659,7 +3664,7 @@ msgid "Names sessions"
 msgstr "自动命名会话"
 
 #: src/features/me-autotitle.tsx:167
-#: src/features/session-title-history.tsx:99
+#: src/features/session-title-history.tsx:103
 msgid "Native"
 msgstr "原生"
 
@@ -4605,10 +4610,18 @@ msgstr "手机或平板"
 msgid "Pick a chat on the left. j / k move through the list."
 msgstr "从左边选一个对话。j / k 在列表里上下切换。"
 
+#: src/features/session-retitle.tsx:137
+msgid "Pick a title, or add guidance and regenerate. Auto-titling continues from the pick."
+msgstr "选一个标题，或写一句引导后重新生成。选定后自动标题会接着更新。"
+
 #: src/features/session-commands.tsx:429
 #: src/features/session-skills.tsx:65
 msgid "pick an earlier one"
 msgstr "选一个旧会话"
+
+#: src/features/session-title-history.tsx:101
+msgid "Picked"
+msgstr "选定"
 
 #: src/features/session-pin.tsx:119
 #~ msgid "Pin in this repository"
@@ -4803,6 +4816,10 @@ msgstr "运行 {commands} 条命令"
 msgid "Range"
 msgstr "范围"
 
+#: src/features/session-retitle.tsx:49
+msgid "Re-title from recent work"
+msgstr "按最新进展重新命名"
+
 #: src/features/chat-tools.tsx:273
 msgid "read {reads} files"
 msgstr "读了 {reads} 个文件"
@@ -4810,6 +4827,10 @@ msgstr "读了 {reads} 个文件"
 #: src/features/host-file-context.tsx:136
 msgid "Read document"
 msgstr "阅读文档"
+
+#: src/features/session-retitle.tsx:186
+msgid "Reading the latest work…"
+msgstr "正在读取最新进展…"
 
 #: src/features/console-shared.tsx:87
 #: src/features/console-status-band.tsx:40
@@ -4914,6 +4935,7 @@ msgid "Regarding {ref}: "
 msgstr "关于 {ref}："
 
 #: src/features/me-autotitle.tsx:254
+#: src/features/session-retitle.tsx:176
 msgid "Regenerate"
 msgstr "重算"
 
@@ -5284,7 +5306,7 @@ msgstr "正在重启…"
 #~ msgid "Restarts in place and resumes this conversation"
 #~ msgstr "将原地重启并继续当前会话"
 
-#: src/features/session-title-history.tsx:297
+#: src/features/session-title-history.tsx:301
 msgid "Restore auto title"
 msgstr "恢复自动标题"
 
@@ -5938,11 +5960,11 @@ msgstr "已交付"
 msgid "Shortcuts"
 msgstr "快捷键"
 
-#: src/features/session-title-history.tsx:173
+#: src/features/session-title-history.tsx:177
 msgid "Show all {total} tasks"
 msgstr "展开全部 {total} 项任务"
 
-#: src/features/session-title-history.tsx:178
+#: src/features/session-title-history.tsx:182
 msgid "Show all steps"
 msgstr "显示全部步骤"
 
@@ -5950,7 +5972,7 @@ msgstr "显示全部步骤"
 msgid "Show all tags"
 msgstr "显示全部标签"
 
-#: src/features/session-title-history.tsx:168
+#: src/features/session-title-history.tsx:172
 msgid "Show fewer"
 msgstr "收起"
 
@@ -6272,6 +6294,10 @@ msgstr "正在提交答案……"
 msgid "Succeeded"
 msgstr "成功"
 
+#: src/features/session-retitle.tsx:195
+msgid "Suggested titles"
+msgstr "推荐标题"
+
 #: src/features/session-commands.tsx:384
 #: src/features/session-commands.tsx:416
 #: src/features/session-skills.tsx:62
@@ -6434,7 +6460,7 @@ msgstr "点一行即可复制它的值；长按或右键有更多选项。"
 msgid "Tappable Ask options"
 msgstr "问答可点选项"
 
-#: src/features/session-title-history.tsx:325
+#: src/features/session-title-history.tsx:329
 msgid "Task history ({count})"
 msgstr "任务轨迹（{count}）"
 
@@ -6759,7 +6785,7 @@ msgstr "这会停止所有 WSL 会话，包括正在运行的代理。tmux 窗�
 msgid "This ticket's working files are no longer on this machine; only its archive summary remains."
 msgstr "该工单的工作文件已不在此本机，仅保留归档摘要。"
 
-#: src/features/session-title-history.tsx:285
+#: src/features/session-title-history.tsx:289
 msgid "This title was set by hand, so auto-titling leaves it alone."
 msgstr "当前标题是手动设置的，自动标题不会改动它。"
 
@@ -6905,6 +6931,14 @@ msgstr "中转真正在处理消息的时间；空闲时休眠，不计时长。
 msgid "Title"
 msgstr "标题"
 
+#: src/features/session-retitle.tsx:158
+msgid "Title guidance"
+msgstr "标题引导"
+
+#: src/features/session-retitle.tsx:103
+msgid "Title set: {title}"
+msgstr "标题已改为：{title}"
+
 #: src/features/session-info.tsx:64
 msgid "Title source"
 msgstr "标题来源"
@@ -7016,7 +7050,7 @@ msgstr "内容超过 64 KB 已截断，完整内容请在终端查看。"
 msgid "Trust this worktree and continue"
 msgstr "信任此工作树并继续"
 
-#: src/features/session-title-history.tsx:107
+#: src/features/session-title-history.tsx:111
 msgid "Turn {turns}"
 msgstr "第 {turns} 轮"
 

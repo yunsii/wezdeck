@@ -2,7 +2,8 @@
 // background auto-titler and manual /rename, shown newest-first in SessionInfo
 // and expandable in 我的 › 自动标题. Each goal lists the steps (二级标题)
 // worked on under it, newest first; collapsed, a goal shows its last few. A manual name (Claude /rename, one
-// inherited across /clear, or a web rename) offers 恢复自动标题 here.
+// inherited across /clear, or a web rename) offers 恢复自动标题 here, and any
+// session offers 重新命名 (session-retitle.tsx): candidates from recent work.
 import { useLingui } from '@lingui/react/macro'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, ChevronUp, Sparkles } from 'lucide-react'
@@ -15,6 +16,7 @@ import { copyText } from '#/lib/clipboard'
 import { trace } from '#/lib/client-trace'
 import { hostWrite } from '#/lib/runtime-client'
 import type { TitleHistoryItem } from './console-sessions'
+import { SessionRetitle } from './session-retitle'
 
 const STEP_LIMIT = 3
 
@@ -95,11 +97,13 @@ export function TitleHistoryTimeline({
           const sourceText =
             item.source === 'manual'
               ? t`Manual`
-              : item.source === 'native'
-                ? t`Native`
-                : provider
-                  ? t`Auto · ${provider}`
-                  : t`Auto`
+              : item.source === 'guided'
+                ? t`Picked`
+                : item.source === 'native'
+                  ? t`Native`
+                  : provider
+                    ? t`Auto · ${provider}`
+                    : t`Auto`
           const turns = item.user_turns
           const metaParts = [
             formatHistoryTime(item.at),
@@ -318,7 +322,7 @@ export function SessionTitleHistorySection({
   const { t } = useLingui()
   const count = history?.length ?? 0
   const restore = manual && sessionId
-  if (count === 0 && !restore) return null
+  if (count === 0 && !sessionId) return null
   return (
     <section className="grid gap-1">
       <SectionHeading className="bg-brand-deck">
@@ -326,6 +330,9 @@ export function SessionTitleHistorySection({
       </SectionHeading>
       {restore ? (
         <RestoreAutoTitle sessionId={sessionId} sample={sample} />
+      ) : null}
+      {sessionId ? (
+        <SessionRetitle sessionId={sessionId} sample={sample} />
       ) : null}
       {history && count > 0 ? (
         <TitleHistoryTimeline

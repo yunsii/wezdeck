@@ -116,6 +116,8 @@ func mergeAutoTitle(existing, entry autoTitleEntry, action autoTitleAction) auto
 		src := "auto"
 		if entry.Locked {
 			src = "manual"
+		} else if entry.source != "" {
+			src = entry.source
 		}
 		history = appendTitleHistory(history, autoTitleHistoryItem{
 			Title:     strings.TrimSpace(entry.Title),

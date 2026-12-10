@@ -28,6 +28,7 @@ import { SkillsDemo } from './console-interactions-skills'
 import { RepoLinksButton } from './repo-links'
 import type { RepoLinksReply } from './repo-links-model'
 import { RepoCapacityNotice } from './repo-links-open'
+import { SessionRetitle } from './session-retitle'
 import { SessionTitleHistorySection } from './session-title-history'
 
 const TOASTS: Array<{ id: string; label: string; show: () => void }> = [
@@ -168,6 +169,63 @@ function TitleStepsDemo() {
       ]}
     />
   )
+}
+
+/** 任务轨迹: restore, re-title and steps */
+function titleSections(): Array<Omit<Section, 'group'>> {
+  return [
+    {
+      id: 'restore-auto-title',
+      tags: ['common'],
+      title: { zh: '恢复自动标题', en: 'Restore auto title' },
+      source: {
+        zh: '会话信息 › 任务轨迹：当前标题是手动名（Claude /rename、/clear 继承来的名字或网页改名）时出现；点了调 session.autotitle.update unlock，宿主记下交还的名字（released）并立刻重新生成一次',
+        en: 'Session info › Task history: shown while the title is a manual name (Claude /rename, one inherited across /clear, or a web rename); it calls session.autotitle.update unlock, the host records the released name and regenerates at once',
+      },
+      keys: {
+        zh: 'Tab 聚焦按钮，Enter 恢复',
+        en: 'Tab to the button, Enter restores',
+      },
+      demo: (
+        <SessionTitleHistorySection
+          sessionId="sample"
+          manual
+          sample
+          history={[
+            { title: '组织管理', at: Date.now() - 3_600_000, source: 'manual' },
+          ]}
+        />
+      ),
+    },
+    {
+      id: 'retitle-guided',
+      tags: ['common'],
+      title: { zh: '按最新进展重新命名', en: 'Re-title from recent work' },
+      source: {
+        zh: '会话信息 › 任务轨迹：打开后调 session.autotitle.update suggest，宿主按最近的消息和步骤给 3 个候选；写一句引导（只用这一次，不保存）可重新生成；点候选调 apply，记成「选定」标题（不锁定，自动标题接着更新；手动名会先交还）',
+        en: 'Session info › Task history: opening it calls session.autotitle.update suggest and the host answers 3 candidates from the recent messages and steps; a guidance line (used once, not stored) regenerates them; a pick calls apply and is recorded as a Picked title (not locked: auto-titling goes on; a manual name is handed back first)',
+      },
+      keys: {
+        zh: '打开后焦点在引导框，Enter 重新生成，Tab 到候选后 Enter 采用，Esc 关闭',
+        en: 'The guidance field is focused on open; Enter regenerates, Tab to a candidate and Enter applies it, Esc closes',
+      },
+      demo: <SessionRetitle sessionId="sample" sample />,
+    },
+    {
+      id: 'title-steps',
+      tags: ['common'],
+      title: { zh: '二级标题与任务轨迹', en: 'Title steps in task history' },
+      source: {
+        zh: '自动标题第二行 STEP:（session_autotitle_steps.go）：主标题写整个会话的目标，当前子任务显示在会话页头标题下方，并记进任务轨迹对应目标下；收起时每个目标只显示最近 3 步',
+        en: 'the auto-titler’s STEP: line (session_autotitle_steps.go): the title names the session goal, the current step shows under it in the session header and is recorded under that goal in Task history; collapsed, each goal shows its last 3 steps',
+      },
+      keys: {
+        zh: 'Tab 聚焦「显示全部」，Enter 展开',
+        en: 'Tab to “Show all”, Enter expands',
+      },
+      demo: <TitleStepsDemo />,
+    },
+  ]
 }
 
 /** around the conversation: tags, the status bar, git, toasts */
@@ -316,43 +374,7 @@ export function chromeSections(): Array<Omit<Section, 'group'>> {
       },
       demo: <RepoCapacityDemo />,
     },
-    {
-      id: 'restore-auto-title',
-      tags: ['common'],
-      title: { zh: '恢复自动标题', en: 'Restore auto title' },
-      source: {
-        zh: '会话信息 › 任务轨迹：当前标题是手动名（Claude /rename、/clear 继承来的名字或网页改名）时出现；点了调 session.autotitle.update unlock，宿主记下交还的名字（released）并立刻重新生成一次',
-        en: 'Session info › Task history: shown while the title is a manual name (Claude /rename, one inherited across /clear, or a web rename); it calls session.autotitle.update unlock, the host records the released name and regenerates at once',
-      },
-      keys: {
-        zh: 'Tab 聚焦按钮，Enter 恢复',
-        en: 'Tab to the button, Enter restores',
-      },
-      demo: (
-        <SessionTitleHistorySection
-          sessionId="sample"
-          manual
-          sample
-          history={[
-            { title: '组织管理', at: Date.now() - 3_600_000, source: 'manual' },
-          ]}
-        />
-      ),
-    },
-    {
-      id: 'title-steps',
-      tags: ['common'],
-      title: { zh: '二级标题与任务轨迹', en: 'Title steps in task history' },
-      source: {
-        zh: '自动标题第二行 STEP:（session_autotitle_steps.go）：主标题写整个会话的目标，当前子任务显示在会话页头标题下方，并记进任务轨迹对应目标下；收起时每个目标只显示最近 3 步',
-        en: 'the auto-titler’s STEP: line (session_autotitle_steps.go): the title names the session goal, the current step shows under it in the session header and is recorded under that goal in Task history; collapsed, each goal shows its last 3 steps',
-      },
-      keys: {
-        zh: 'Tab 聚焦「显示全部」，Enter 展开',
-        en: 'Tab to “Show all”, Enter expands',
-      },
-      demo: <TitleStepsDemo />,
-    },
+    ...titleSections(),
     {
       id: 'git-status',
       tags: ['common'],

@@ -425,37 +425,16 @@ func unlockSessionTitle(sessionID string) error {
 	return nil
 }
 
-// queueSessionAutoTitle runs one auto-title evaluation for a live session now.
+// queueSessionAutoTitle runs one auto-title evaluation for a live session now
+// (手动刷新, 恢复自动标题). The CLI is told the user asked for it, so it decides
+// afresh instead of leaning on UNCHANGED.
 func queueSessionAutoTitle(sessionID string) error {
-	entries, err := liveSessions()
+	c, err := prepareRetitle(sessionID, false)
 	if err != nil {
 		return err
 	}
-	e, ok := entries[sessionID]
-	if !ok {
-		return errors.New("session is not active")
-	}
-	path, agent := findTranscript(sessionID)
-	if path == "" || agent == "" {
-		return errors.New("session has no transcript yet")
-	}
-	if manualSessionTitle(sessionID, path, agent) != "" {
-		return errors.New("session title is manual; restore auto-titling first")
-	}
-	prev, hasPrev := loadAutoTitles()[sessionID]
-	currentTitle := prev.Title
-	if currentTitle == "" && agent != "claude" {
-		currentTitle = readSessionTitle(path, agent)
-	}
-	tctx := buildAutoTitleContext(e, path, agent, currentTitle, prev.History)
-	if tctx.substantiveUsers == 0 {
-		return errors.New("session has no substantive user message yet")
-	}
-	go getActiveTitler().runCandidate(context.Background(), autoTitleCandidate{
-		id: sessionID, entry: e, path: path, agent: agent,
-		currentTitle: currentTitle, prev: prev, hasPrev: hasPrev,
-		ctx: tctx, trigger: "manual",
-	})
+	c.ctx = retitlePrompt(c.ctx, "")
+	go getActiveTitler().runCandidate(context.Background(), c)
 	return nil
 }
 
@@ -466,6 +445,8 @@ func updateAutoTitle(args json.RawMessage) (any, error) {
 		Provider  *string `json:"provider"`
 		IntervalS *int    `json:"interval_s"`
 		SessionID string  `json:"session_id"`
+		Hint      string  `json:"hint"`
+		Title     string  `json:"title"`
 	}
 	if err := json.Unmarshal(args, &req); err != nil {
 		return nil, errors.New("invalid autotitle update payload")
@@ -526,6 +507,18 @@ func updateAutoTitle(args json.RawMessage) (any, error) {
 			}
 		}()
 		return map[string]any{"ok": true, "queued": "sweep"}, nil
+
+	case "suggest":
+		if !attention.SessionIDPattern.MatchString(req.SessionID) {
+			return nil, errors.New("invalid session_id")
+		}
+		return suggestSessionTitles(req.SessionID, req.Hint)
+
+	case "apply":
+		if !attention.SessionIDPattern.MatchString(req.SessionID) {
+			return nil, errors.New("invalid session_id")
+		}
+		return applyGuidedTitle(req.SessionID, req.Title)
 
 	default:
 		return nil, fmt.Errorf("unknown op: %s", req.Op)

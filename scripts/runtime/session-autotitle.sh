@@ -4,7 +4,10 @@
 # (read-only profile, attention-skip, pane-env strip).
 #
 # Usage:
-#   printf '%s' "$context" | scripts/runtime/session-autotitle.sh [--provider <name>]
+#   printf '%s' "$context" | scripts/runtime/session-autotitle.sh [--provider <name>] [--mode suggest]
+#
+# --mode suggest answers 3 candidate titles (re-title dialog) instead of the
+# title decision + STEP line.
 #
 # Env:
 #   WEZDECK_AUTOTITLE_PROVIDER      explicit provider (grok|claude|codex); empty = auto
@@ -35,6 +38,12 @@ while [ "$#" -gt 0 ]; do
       ;;
     --order)
       req_order="${2:-}"
+      shift 2
+      ;;
+    --mode)
+      if [ "${2:-}" = "suggest" ]; then
+        PROMPT_FILE="$SCRIPT_DIR/session-autotitle-suggest-prompt.md"
+      fi
       shift 2
       ;;
     *)

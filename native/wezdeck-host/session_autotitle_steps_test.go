@@ -132,7 +132,7 @@ func TestAutoTitleContextListsSteps(t *testing.T) {
 		`{"type":"user","message":{"role":"user","content":"把 sqlite3 迁移到 Node 内置模块"}}`)
 	hist := []autoTitleHistoryItem{{Title: "sqlite3 迁移到 Node 内置模块", Steps: []autoTitleStep{{Title: "替换 sqlite3 调用"}, {Title: "修复套件超时失败"}}}}
 	p := buildAutoTitleContext(attention.Entry{}, path, "claude", "sqlite3 迁移到 Node 内置模块", hist).promptText
-	if !strings.Contains(p, "Steps under the current title (oldest to newest): 替换 sqlite3 调用 → 修复套件超时失败") {
+	if !strings.Contains(p, "Steps under the current title (2 in all; latest 2, oldest to newest): 替换 sqlite3 调用 → 修复套件超时失败") {
 		t.Fatalf("prompt missing steps:\n%s", p)
 	}
 }

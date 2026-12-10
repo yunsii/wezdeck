@@ -106,14 +106,17 @@ func TestAutoTitleShiftNeedsTwoProposals(t *testing.T) {
 	}
 	orig := runAutoTitleFunc
 	defer func() { runAutoTitleFunc = orig }()
-	replies := []string{"核实生产已上线", "UNCHANGED", "起草上线反馈", "更新 lark-cli 技能包"}
+	replies := []string{"核实生产已上线", "UNCHANGED", "UNCHANGED", "起草上线反馈", "更新 lark-cli 技能包"}
 	runAutoTitleFunc = func(context.Context, string) (string, string, error) {
 		r := replies[0]
 		replies = replies[1:]
 		return r, "grok", nil
 	}
+	clock := time.Date(2026, 12, 10, 10, 0, 0, 0, time.Local)
 	titler := newAutoTitler()
-	run := func(turns int) autoTitleEntry {
+	titler.now = func() time.Time { return clock }
+	run := func(turns int, after time.Duration) autoTitleEntry {
+		clock = clock.Add(after)
 		prev := loadAutoTitles()[id]
 		titler.runCandidate(context.Background(), autoTitleCandidate{
 			id: id, agent: "agy", currentTitle: prev.Title, prev: prev, hasPrev: true, trigger: "topic_shift",
@@ -121,17 +124,23 @@ func TestAutoTitleShiftNeedsTwoProposals(t *testing.T) {
 		})
 		return loadAutoTitles()[id]
 	}
-	if e := run(3); e.Title != "sqlite3 迁移到 Node 内置模块" || e.Pending != "核实生产已上线" {
+	if e := run(3, time.Minute); e.Title != "sqlite3 迁移到 Node 内置模块" || e.Pending != "核实生产已上线" {
 		t.Fatalf("first shift proposal applied: %+v", e)
 	}
-	if e := run(5); e.Title != "sqlite3 迁移到 Node 内置模块" || e.Pending != "" {
-		t.Fatalf("UNCHANGED must clear the pending shift: %+v", e)
+	// one UNCHANGED inside the window keeps the proposal (it used to drop it,
+	// so a drifting session never got two shifts in a row)
+	if e := run(5, 5*time.Minute); e.Title != "sqlite3 迁移到 Node 内置模块" || e.Pending != "核实生产已上线" {
+		t.Fatalf("UNCHANGED within the window must keep the pending shift: %+v", e)
 	}
-	if e := run(7); e.Pending != "起草上线反馈" {
+	// past the window it expires
+	if e := run(7, autoTitlePendingWindow); e.Pending != "" {
+		t.Fatalf("stale pending shift kept: %+v", e)
+	}
+	if e := run(9, time.Minute); e.Pending != "起草上线反馈" || e.Title != "sqlite3 迁移到 Node 内置模块" {
 		t.Fatalf("second pending = %+v", e)
 	}
-	e := run(9)
-	if e.Title != "更新 lark-cli 技能包" || e.Pending != "" {
+	e := run(11, 10*time.Minute)
+	if e.Title != "更新 lark-cli 技能包" || e.Pending != "" || e.PendingAt != 0 {
 		t.Fatalf("confirmed shift not applied: %+v", e)
 	}
 	if n := len(e.History); n != 2 {
