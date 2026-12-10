@@ -37,5 +37,18 @@ jobs:
       - name: Linux prerequisites
         if: runner.os == 'Linux'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq tmux jq
+      # Hook units compare `date` timestamps across hooks. Hosted Linux VMs
+      # let chrony step the wall clock mid-job (seen as a unit whose logged
+      # duration shrank by seconds, with ordering asserts failing), so hold
+      # the clock still for the run and log any jump that still happens.
+      - name: Freeze clock sync
+        if: runner.os == 'Linux'
+        run: |
+          grep -hE '^\s*makestep' /etc/chrony/chrony.conf /etc/chrony/conf.d/*.conf 2>/dev/null || true
+          sudo systemctl stop chrony systemd-timesyncd 2>/dev/null || true
+          nohup bash -c 'p=$(date +%s%N); while sleep 0.05; do n=$(date +%s%N); d=$(( (n-p)/1000000 )); (( d < 0 || d > 2000 )) && echo "$(date -u +%T.%3N) wall clock jumped ${d}ms"; p=$n; done' >"$RUNNER_TEMP/clock-jumps.log" 2>&1 &
       - name: compat-check
         run: bash scripts/dev/compat-check.sh
+      - name: Clock jumps during the run
+        if: always() && runner.os == 'Linux'
+        run: cat "$RUNNER_TEMP/clock-jumps.log" 2>/dev/null || true
