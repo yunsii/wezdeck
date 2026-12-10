@@ -280,30 +280,36 @@ sandbox="$(mktemp -d)"
 setup_sandbox "$sandbox" "$socket" "$session" "%5"
 export WEZDECK_AGY_MANAGED=1
 export WEZTERM_ATTENTION_JOURNAL_FILE="$sandbox/wezterm-runtime/logs/transitions.jsonl"
+# Pinned clock: the fast path needs now >= ts, and a new turn must stamp a
+# later turn_started; a CI wall clock stepping back broke both.
+agy_t0=$(( $(date +%s) * 1000 ))
+export WEZDECK_ATTENTION_NOW_MS=$agy_t0
 printf '%s' '{"conversationId":"agy-session-1","hookEventName":"PreInvocation","lastUserInput":"<USER_REQUEST>\nfix agy prompt\nsecond line\n</USER_REQUEST>","workspacePaths":["/tmp"]}' \
   | "$agy_adapter" running >/dev/null 2>&1 || true
 assert_eq "Agy PreInvocation becomes running" "running" "$(field_for "$sandbox" "agy-session-1" "status")"
 assert_eq "Agy provider field" "agy" "$(field_for "$sandbox" "agy-session-1" "agent_name")"
 assert_eq "Agy lastUserInput becomes last_user_prompt" "fix agy prompt" "$(field_for "$sandbox" "agy-session-1" "last_user_prompt")"
 rev_after_start="$(jq -r '.rev // 0' "$(state_file_in "$sandbox")")"
+export WEZDECK_ATTENTION_NOW_MS=$((agy_t0 + 10))
 printf '%s' '{"conversationId":"agy-session-1","hookEventName":"PreInvocation","lastUserInput":"<USER_REQUEST>\nfix agy prompt\nsecond line\n</USER_REQUEST>"}' \
   | "$agy_adapter" running >/dev/null 2>&1 || true
 assert_eq "Agy repeat PreInvocation hits fast-path (no state rewrite)" "$rev_after_start" "$(jq -r '.rev // 0' "$(state_file_in "$sandbox")")"
 # The Web console interrupted this turn: the same prompt sent again is a new
 # turn, so the fast path must let it through to start one (else 已中断 sticks).
 agy_turn="$(field_for "$sandbox" "agy-session-1" "turn_started")"
-sleep 0.05
+export WEZDECK_ATTENTION_NOW_MS=$((agy_t0 + 50))
 printf '%s' '{"conversationId":"agy-session-1","hookEventName":"PreInvocation","lastUserInput":"<USER_REQUEST>\nfix agy prompt\nsecond line\n</USER_REQUEST>"}' \
   | MOCK_INTERRUPTED_TURN="agy-session-1/$agy_turn" "$agy_adapter" running >/dev/null 2>&1 || true
 agy_new_turn="$(field_for "$sandbox" "agy-session-1" "turn_started")"
 assert_eq "Agy PreInvocation after an interrupt bypasses fast-path and starts a new turn" "new" \
   "$([[ "$agy_new_turn" -gt "$agy_turn" ]] && echo new)"
 rev_after_start="$(jq -r '.rev // 0' "$(state_file_in "$sandbox")")"
+export WEZDECK_ATTENTION_NOW_MS=$((agy_t0 + 60))
 printf '%s' '{"conversationId":"agy-session-1","hookEventName":"PostToolUse","toolCall":{"name":"run_command"}}' \
   | "$agy_adapter" resolved >/dev/null 2>&1 || true
 assert_eq "Agy PostToolUse resolved while running hits fast-path" "$rev_after_start" "$(jq -r '.rev // 0' "$(state_file_in "$sandbox")")"
 # Stale ts (> refresh_ms) must NOT short-circuit PostToolUse fast-path.
-stale_ts=$(( $(date +%s%3N) - 120000 ))
+stale_ts=$(( WEZDECK_ATTENTION_NOW_MS - 120000 ))
 jq --argjson ts "$stale_ts" '.entries["agy-session-1"].ts = $ts' "$(state_file_in "$sandbox")" \
   >"$(state_file_in "$sandbox").tmp" && mv "$(state_file_in "$sandbox").tmp" "$(state_file_in "$sandbox")"
 : >"$WEZTERM_RUNTIME_LOG_FILE"
@@ -314,6 +320,7 @@ if grep -q 'hook resolved no-op' "$WEZTERM_RUNTIME_LOG_FILE" 2>/dev/null; then
 else
   fail=$((fail+1)); echo "  ✗ Agy PostToolUse with stale ts unexpectedly stayed on fast-path" >&2
 fi
+unset WEZDECK_ATTENTION_NOW_MS
 # Screen-based Agy permission prompt detector (1.5.18 4-option prompt, trust/prose negatives).
 if bash -c '
   . "$1"

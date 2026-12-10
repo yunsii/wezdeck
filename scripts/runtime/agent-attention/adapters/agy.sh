@@ -37,7 +37,7 @@ agy_entry_is_fresh_running() {
   [[ "${WEZDECK_AGY_FASTPATH:-1}" == "0" ]] && return 1
   state_file="$(agy_attention_state_path)"
   [[ -r "$state_file" ]] || return 1
-  now_ms="$(date +%s%3N 2>/dev/null || printf '0')"
+  now_ms="${WEZDECK_ATTENTION_NOW_MS:-$(date +%s%3N 2>/dev/null || printf '0')}"
   jq -e \
     --arg sid "$sid" \
     --arg pane "$pane" \

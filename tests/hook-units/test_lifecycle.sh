@@ -423,7 +423,9 @@ inject_archive() {
     '.entries[$s] = {session_id:$s, wezterm_pane_id:"1", tmux_socket:$sock, tmux_session:$sess, tmux_window:"@1", tmux_pane:$pane, status:"running", reason:"r", ts:$now}' \
     "$(state_file_in "$sb")" > "$(state_file_in "$sb").tmp" \
     && mv "$(state_file_in "$sb").tmp" "$(state_file_in "$sb")"
-  run_in_sandbox_lib "$sb" attention_state_evict_session "$sock" "$sess" "" "$pane"
+  # archived_ts is "now"; pin it so a CI clock step cannot reorder the cap.
+  WEZDECK_ATTENTION_NOW_MS="$now" \
+    run_in_sandbox_lib "$sb" attention_state_evict_session "$sock" "$sess" "" "$pane"
 }
 ts0=$(date +%s%3N)
 for i in $(seq 1 55); do

@@ -86,39 +86,39 @@ check() { # check <label> <got> <want>
 
 echo "turn_started"
 sb="$(new_sandbox)"
-hook "$sb" running UserPromptSubmit
+# Pinned clock: "new turn" means a later turn_started, which a CI wall clock
+# stepping back can break.
+turn_t0=$(( $(date +%s) * 1000 ))
+WEZDECK_ATTENTION_NOW_MS=$turn_t0 hook "$sb" running UserPromptSubmit
 first="$(entry "$sb" '.turn_started // ""')"
 check "a prompt starts the turn" "$([[ -n "$first" ]] && echo set)" "set"
-sleep 0.05
-hook "$sb" running UserPromptSubmit
+WEZDECK_ATTENTION_NOW_MS=$((turn_t0 + 50)) hook "$sb" running UserPromptSubmit
 check "a queued prompt mid-turn keeps it" "$(entry "$sb" '.turn_started')" "$first"
-TEST_INTERRUPTED_TURN="s1/$first" hook "$sb" running UserPromptSubmit
+WEZDECK_ATTENTION_NOW_MS=$((turn_t0 + 100)) TEST_INTERRUPTED_TURN="s1/$first" hook "$sb" running UserPromptSubmit
 after_interrupt="$(entry "$sb" '.turn_started')"
 check "a prompt after a confirmed interrupt starts a new turn" \
   "$([[ "$after_interrupt" -gt "$first" ]] && echo new)" "new"
-TEST_INTERRUPTED_TURN="s1/$first" hook "$sb" running UserPromptSubmit
+WEZDECK_ATTENTION_NOW_MS=$((turn_t0 + 150)) TEST_INTERRUPTED_TURN="s1/$first" hook "$sb" running UserPromptSubmit
 check "a stale interrupt does not reset an active turn" "$(entry "$sb" '.turn_started')" "$after_interrupt"
-hook "$sb" done Stop
+WEZDECK_ATTENTION_NOW_MS=$((turn_t0 + 200)) hook "$sb" done Stop
 check "done drops it" "$(entry "$sb" '.turn_started // "none"')" "none"
-sleep 0.05
-hook "$sb" running UserPromptSubmit
+WEZDECK_ATTENTION_NOW_MS=$((turn_t0 + 250)) hook "$sb" running UserPromptSubmit
 check "the next prompt starts a new turn" \
   "$([[ "$(entry "$sb" '.turn_started')" != "$first" ]] && echo new)" "new"
 rm -rf "$sb"
 
 echo "agy: PreInvocation after a confirmed interrupt starts a new turn"
 sb="$(new_sandbox)"
-hook "$sb" running PreInvocation
+turn_t0=$(( $(date +%s) * 1000 ))
+WEZDECK_ATTENTION_NOW_MS=$turn_t0 hook "$sb" running PreInvocation
 first="$(entry "$sb" '.turn_started')"
-sleep 0.05
-hook "$sb" running PreInvocation
+WEZDECK_ATTENTION_NOW_MS=$((turn_t0 + 50)) hook "$sb" running PreInvocation
 check "a later model call in the same turn keeps it" "$(entry "$sb" '.turn_started')" "$first"
-sleep 0.05
-TEST_INTERRUPTED_TURN="s1/$first" hook "$sb" running PreInvocation
+WEZDECK_ATTENTION_NOW_MS=$((turn_t0 + 100)) TEST_INTERRUPTED_TURN="s1/$first" hook "$sb" running PreInvocation
 after_interrupt="$(entry "$sb" '.turn_started')"
 check "the next prompt after the interrupt starts a new turn" \
   "$([[ "$after_interrupt" -gt "$first" ]] && echo new)" "new"
-TEST_INTERRUPTED_TURN="s1/$first" hook "$sb" running PostToolUse
+WEZDECK_ATTENTION_NOW_MS=$((turn_t0 + 150)) TEST_INTERRUPTED_TURN="s1/$first" hook "$sb" running PostToolUse
 check "a tool call does not reset the turn" "$(entry "$sb" '.turn_started')" "$after_interrupt"
 rm -rf "$sb"
 

@@ -44,11 +44,13 @@ check "a real turn drops the restart time" jq -e '.entries["sid-a"] | has("resta
 up sid-a %1 done
 check "and its Stop is a completion" jq -e '.entries["sid-a"].status == "done"' "$S"
 
-# outside the window a Stop counts again
-up sid-b %2 idle
-attention_state_mark_restart_pending sid-b
-attention_state_clear_restart_pending sid-b
-ATTENTION_RESTART_EXIT_MS=0 up sid-b %2 done
+# outside the window a Stop counts again. Pin "now": a CI wall clock that
+# steps back would put the Stop before restart_ts, still inside a 0 window.
+t0=$(( $(date +%s) * 1000 ))
+WEZDECK_ATTENTION_NOW_MS=$t0 up sid-b %2 idle
+WEZDECK_ATTENTION_NOW_MS=$t0 attention_state_mark_restart_pending sid-b
+WEZDECK_ATTENTION_NOW_MS=$t0 attention_state_clear_restart_pending sid-b
+WEZDECK_ATTENTION_NOW_MS=$((t0 + 1)) ATTENTION_RESTART_EXIT_MS=0 up sid-b %2 done
 check "after the window a Stop is a completion" jq -e '.entries["sid-b"].status == "done"' "$S"
 
 # a restart that interrupts a running turn still reports its end
