@@ -59,6 +59,7 @@ type Step = {
   ms?: number
   sample?: number
   then?: Step // watch: the step run while frames are sampled
+  replace?: boolean
 }
 
 /** the build the site serves now (the page may still run an older one) */
@@ -291,7 +292,8 @@ async function runStep(
       const to = String(step.to ?? '')
       if (!to.startsWith('/') || to.startsWith('//'))
         return { skipped: 'in-app paths only' }
-      await router.navigate({ href: to })
+      // replace: as the detail's own session switch does
+      await router.navigate({ href: to, replace: step.replace === true })
       return { ok: true }
     }
     case 'back':
