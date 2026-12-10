@@ -3,7 +3,7 @@
 // its band (需要你 / 已完成 / 待跟进 / 进行中), and a 待处理 row already read
 // is dimmed until 处理完 (session-view-groups).
 
-import { m } from 'motion/react'
+import { m, useIsPresent } from 'motion/react'
 
 import type { SessionChat } from './session-chats'
 import { ChatGroupRow } from './session-chat-group'
@@ -30,6 +30,11 @@ export function ChatListItem({
   dimmed?: boolean
 }) {
   const grouped = chat.sessions.length > 1
+  // a row leaving (deleted, or moving to another section) closes while its
+  // successor opens: it must not still read as the open session, or the
+  // list shows two selections for those frames
+  const present = useIsPresent()
+  const shownSelected = present ? selected : undefined
   return (
     <m.li
       {...ROW_PRESENCE}
@@ -37,12 +42,13 @@ export function ChatListItem({
       data-group={grouped ? '' : undefined}
       data-section={section}
       data-handled={dimmed ? true : undefined}
+      data-leaving={present ? undefined : ''}
       className="relative"
     >
       {grouped ? (
         <ChatGroupRow
           chat={chat}
-          selectedId={selected}
+          selectedId={shownSelected}
           replace={replace}
           preview={preview}
           timeOf={timeOf}
@@ -50,7 +56,7 @@ export function ChatListItem({
       ) : (
         <ChatRow
           chat={chat}
-          selectedId={selected}
+          selectedId={shownSelected}
           replace={replace}
           preview={preview}
           // the time it sorts by, so the order reads true

@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path'
 import { chromium } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { showHandled } from './list-fold'
 
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 const token = process.env.WEZDECK_REMOTE_TOKEN || 'dev-client-token'
@@ -116,6 +117,7 @@ describe.runIf(attention)('Wide split: missing session does not loop', () => {
       locale: 'zh-CN',
     })
     const page = await context.newPage()
+    await showHandled(page)
     await page.addInitScript(() => {
       const w = window as unknown as { __replaceCount: number }
       w.__replaceCount = 0
@@ -179,6 +181,7 @@ describe.runIf(attention)('Wide split: missing session does not loop', () => {
       locale: 'zh-CN',
     })
     const page = await context.newPage()
+    await showHandled(page)
     const pending = 'pending-missing-grace'
     await page.goto(
       `${base}/zh/console/sessions/${pending}?remote=1#pair=${token}`,

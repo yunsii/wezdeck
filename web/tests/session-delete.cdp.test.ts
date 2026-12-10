@@ -13,6 +13,7 @@ import { join } from 'node:path'
 import { chromium, devices } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { showHandled } from './list-fold'
 import {
   finishSessionLifecycleFrames,
   startSessionLifecycleFrames,
@@ -227,6 +228,7 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
       locale: 'zh-CN',
     })
     const page = await context.newPage()
+    await showHandled(page)
     const sheet = await approveAndOpenDeleteSheet(page)
     const cancel = sheet.getByRole('button', { name: '取消' })
     const confirm = sheet.getByRole('button', { name: '归档会话' })
@@ -259,6 +261,7 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
       locale: 'zh-CN',
     })
     const page = await context.newPage()
+    await showHandled(page)
     const sheet = await approveAndOpenDeleteSheet(page)
     const cancel = sheet.getByRole('button', { name: '取消' })
     const confirm = sheet.getByRole('button', { name: '归档会话' })
@@ -280,6 +283,7 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
       locale: 'zh-CN',
     })
     const page = await context.newPage()
+    await showHandled(page)
     const sheet = await approveAndOpenDeleteSheet(page)
     await sheet.getByRole('button', { name: '取消' }).click()
     await page.goto(`${base}/zh/console/sessions`)
@@ -306,6 +310,7 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
       locale: 'zh-CN',
     })
     const page = await context.newPage()
+    await showHandled(page)
     const sheet = await approveAndOpenDeleteSheet(page, liveId)
     const pane = tmux('display-message', '-p', '-t', 'del2', '#{pane_id}')
     await startSessionLifecycleFrames(page)
@@ -333,6 +338,7 @@ describe.runIf(attention && devicesFile)('Session delete sheet layout', () => {
     })
     try {
       const page = await context.newPage()
+      await showHandled(page)
       await approve(page)
       await page.goto(`${base}/zh/console/sessions`)
       const row = page.locator(`[data-session="${dirtyId}"]`)
