@@ -9,6 +9,7 @@ import (
 	"image/png"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -115,5 +116,88 @@ func TestRepoLooksFor(t *testing.T) {
 	// a ticket card or a card without a repo root adds nothing
 	if n := len(repoLooksFor([]sessionCard{{Repo: "x"}, {Repo: "y", RepoRoot: repo, TicketID: "t"}})); n != 0 {
 		t.Fatalf("no repo looks expected, got %d", n)
+	}
+}
+
+// 我的 › 仓库 › 头像 saves into repos.json: text and colour, an upload kept
+// under the icon dir (and served), back to auto, an empty entry removed;
+// the repos reply carries the look; bad input is refused.
+func TestSetRepoLook(t *testing.T) {
+	wd, _ := os.Getwd()
+	t.Setenv("WEZDECK_REPO", filepath.Clean(filepath.Join(wd, "../..")))
+	t.Setenv("MANAGED_AGENT_PROFILE", "claude")
+	repo, _ := newSessionFixture(t)
+	dir := t.TempDir()
+	cfg := filepath.Join(dir, "repos.json")
+	oldCfg, oldIcons := repoLookConfigPath, repoIconUploadDir
+	repoLookConfigPath = func() string { return cfg }
+	repoIconUploadDir = func() string { return filepath.Join(dir, "icons") }
+	t.Cleanup(func() { repoLookConfigPath, repoIconUploadDir = oldCfg, oldIcons })
+	name := filepath.Base(repo)
+	set := func(v map[string]string) error {
+		args, _ := json.Marshal(map[string]string{"repo": repo, "text": v["text"], "color": v["color"],
+			"icon": v["icon"], "icon_mime": v["mime"], "icon_data": v["data"]})
+		_, err := setRepoLook(args)
+		return err
+	}
+	read := func() map[string]repoLookConfigEntry {
+		out := map[string]repoLookConfigEntry{}
+		if body, err := os.ReadFile(cfg); err == nil {
+			_ = json.Unmarshal(body, &out)
+		}
+		return out
+	}
+
+	if err := set(map[string]string{"text": "演示", "color": "#0369A1"}); err != nil {
+		t.Fatal(err)
+	}
+	if got := read()[name]; got.Text != "演示" || got.Color != "#0369a1" || got.Icon != "" {
+		t.Fatalf("text and colour: %+v", got)
+	}
+	var png bytes.Buffer
+	pngPath := filepath.Join(dir, "up.png")
+	writeTestPNG(t, pngPath, 200)
+	raw, _ := os.ReadFile(pngPath)
+	png.Write(raw)
+	if err := set(map[string]string{"text": "演示", "icon": "upload", "mime": "image/png",
+		"data": base64.StdEncoding.EncodeToString(png.Bytes())}); err != nil {
+		t.Fatal(err)
+	}
+	got := read()[name]
+	if !strings.HasPrefix(got.Icon, filepath.Join(dir, "icons", name+"-")) || got.Color != "" {
+		t.Fatalf("upload kept, colour cleared: %+v", got)
+	}
+	listed, _ := listRepos()
+	choices := listed.(map[string]any)["repos"].([]repoChoice)
+	if len(choices) != 1 || choices[0].Look == nil || choices[0].Look.Icon == "" ||
+		choices[0].Look.IconSource != "config" || choices[0].Look.Text != "演示" {
+		t.Fatalf("repos reply look: %+v", choices[0].Look)
+	}
+	if _, err := repoIconRPC(json.RawMessage(`{"hash":"` + choices[0].Look.Icon + `"}`)); err != nil {
+		t.Fatal(err)
+	}
+	if err := set(map[string]string{"icon": "keep", "text": "演示"}); err != nil || read()[name].Icon != got.Icon {
+		t.Fatalf("keep: %v %+v", err, read()[name])
+	}
+	if err := set(map[string]string{"icon": "auto"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := read()[name]; ok {
+		t.Fatalf("an empty entry is removed: %+v", read())
+	}
+	for _, bad := range []map[string]string{
+		{"color": "red"},
+		{"text": "一二三四五六七八九"},
+		{"icon": "upload", "mime": "image/gif", "data": "R0lG"},
+		{"icon": "upload", "mime": "image/png", "data": base64.StdEncoding.EncodeToString([]byte("not a png"))},
+		{"icon": "nope"},
+	} {
+		if err := set(bad); err == nil {
+			t.Fatalf("refused: %v", bad)
+		}
+	}
+	args, _ := json.Marshal(map[string]string{"repo": "/not/known"})
+	if _, err := setRepoLook(args); err == nil {
+		t.Fatal("unknown repo must fail")
 	}
 }

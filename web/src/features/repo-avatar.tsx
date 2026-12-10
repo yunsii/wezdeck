@@ -21,7 +21,7 @@ export { RepoLooksContext, useRepoLook } from './repo-looks'
 export type { RepoLook } from './repo-looks'
 
 // white text holds 4.5:1 on each (checked against #fff)
-const PALETTE = [
+export const REPO_PALETTE = [
   '#4f46e5',
   '#0f766e',
   '#b45309',
@@ -36,7 +36,7 @@ const PALETTE = [
 export function repoColor(name: string) {
   let hash = 0
   for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0
-  return PALETTE[hash % PALETTE.length]
+  return REPO_PALETTE[hash % REPO_PALETTE.length]
 }
 
 const CJK = /[\u3400-\u9fff\uf900-\ufaff]/
@@ -46,8 +46,17 @@ const CJK = /[\u3400-\u9fff\uf900-\ufaff]/
  * Latin characters a line (On-call → On-c / all), two CJK (调试验收 → 调试 /
  * 验收); the rest is dropped, no ellipsis (a … took a third of the line).
  */
-export function repoAvatarLines(text: string): [string, string] {
+export function repoAvatarLines(text: string, size = 48): [string, string] {
   const chars = [...text.trim()]
+  // under 28 px two lines do not fit: one short line (fe1 → fe, 视频 → 视)
+  if (size < 28)
+    return [
+      chars
+        .slice(0, chars.some((ch) => CJK.test(ch)) ? 1 : 2)
+        .join('')
+        .trim(),
+      '',
+    ]
   const per = chars.some((ch) => CJK.test(ch)) ? 2 : 4
   const line = (from: number) =>
     chars
@@ -164,14 +173,16 @@ export function RepoAvatar({
           <X size={Math.round((dot + 2) * 0.65)} strokeWidth={2.6} />
         </span>
       ) : null}
-      <AgentCornerMark
-        agent={agent}
-        profile={profile}
-        backend={backend}
-        size={mark}
-        backendSize={dot + 2}
-        hideBackend={unavailable !== undefined}
-      />
+      {agent || profile ? (
+        <AgentCornerMark
+          agent={agent}
+          profile={profile}
+          backend={backend}
+          size={mark}
+          backendSize={dot + 2}
+          hideBackend={unavailable !== undefined}
+        />
+      ) : null}
     </span>
   )
 }
@@ -186,7 +197,7 @@ function RepoText({
   color: string
   size: number
 }) {
-  const [first, second] = repoAvatarLines(text)
+  const [first, second] = repoAvatarLines(text, size)
   const outlined = repoAvatarStyle(text) === 'outlined'
   return (
     <span
@@ -196,7 +207,10 @@ function RepoText({
         background: outlined ? 'var(--brand-surface)' : color,
         color: outlined ? color : '#fff',
         boxShadow: outlined ? `inset 0 0 0 1.5px ${color}` : undefined,
-        fontSize: Math.max(9, Math.round(size * 0.23)),
+        fontSize:
+          size < 28
+            ? Math.round(size * 0.42)
+            : Math.max(9, Math.round(size * 0.23)),
       }}
     >
       <span className="whitespace-pre">{first}</span>

@@ -75,3 +75,34 @@ export function SessionAvatar({
     />
   )
 }
+
+/** a repository with the agent that would run in it (新会话, the creating
+ *  row, 我的 › 仓库): the repo avatar with the agent's corner mark */
+export function RepoLeadAvatar({
+  repo,
+  profile,
+  size,
+  tone = 'idle',
+}: {
+  repo: string
+  profile?: string
+  size: number
+  tone?: ChatTone
+}) {
+  const look = useRepoLook(repo)
+  return (
+    <RepoAvatar
+      repo={repo}
+      {...look}
+      size={size}
+      tone={tone}
+      profile={profile || undefined}
+    />
+  )
+}
+
+/** the repository alone, no marks (a repository picker's option) */
+export function RepoIcon({ repo, size = 24 }: { repo: string; size?: number }) {
+  const look = useRepoLook(repo)
+  return <RepoAvatar repo={repo} {...look} size={size} tone="idle" />
+}

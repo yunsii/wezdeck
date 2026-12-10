@@ -18,6 +18,7 @@ import {
   detailBar,
 } from '#/components/deck/detail-header'
 import { AgentAvatar } from './agent-avatar'
+import { RepoLeadAvatar } from './session-row-lead'
 import { ChatThread } from './chat-thread'
 import { rememberHandoffPrompt } from './session-handoff-prompt'
 import { Led } from '#/components/deck/led'
@@ -402,7 +403,17 @@ export function NewSessionJobView({ jobId }: { jobId: string }) {
           />
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <DetailTitle
-              lead={<AgentAvatar profile={agentProfile} size={28} />}
+              lead={
+                repoLabel ? (
+                  <RepoLeadAvatar
+                    repo={repoLabel}
+                    profile={agentProfile}
+                    size={28}
+                  />
+                ) : (
+                  <AgentAvatar profile={agentProfile} size={28} />
+                )
+              }
               title={headerTitle}
               subtitle={current?.branch}
             />

@@ -456,7 +456,12 @@ function NewSessionGuidedForm({
       data-testid="new-session-view"
       className="flex min-h-full w-full flex-1 flex-col md:h-full md:min-h-0"
     >
-      <NewSessionHeader back={back} anchor={anchor} agent={effectiveAgent} />
+      <NewSessionHeader
+        back={back}
+        anchor={anchor}
+        agent={effectiveAgent}
+        repo={repoLabel}
+      />
 
       <div className="flex flex-1 flex-col py-4 md:min-h-0 md:overflow-y-auto md:overscroll-contain md:px-6 md:py-10">
         <div className="mx-auto grid w-full max-w-2xl gap-4 md:my-auto md:pb-12">

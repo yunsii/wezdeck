@@ -44,6 +44,8 @@ type repoLook struct {
 	Icon  string `json:"icon,omitempty"`
 	Text  string `json:"text,omitempty"`
 	Color string `json:"color,omitempty"`
+	// IconSource: config (repos.json / an upload) or repo (found in it)
+	IconSource string `json:"icon_source,omitempty"`
 }
 
 type repoLookConfigEntry struct {
@@ -136,6 +138,16 @@ func repoLooksFor(cards []sessionCard) map[string]repoLook {
 	return out
 }
 
+// repoLookOf: one repo's look (the `repos` reply), nil when it has none.
+func repoLookOf(root, label string) *repoLook {
+	cfg, mtime := readRepoLookConfig()
+	look := cachedRepoLook(root, filepath.Base(root), label, cfg, mtime)
+	if look == (repoLook{}) {
+		return nil
+	}
+	return &look
+}
+
 func cachedRepoLook(root, name, label string, cfg map[string]repoLookConfigEntry, cfgMtime time.Time) repoLook {
 	now := time.Now()
 	repoLookMu.Lock()
@@ -177,6 +189,7 @@ func resolveRepoLook(root, name, label string, cfg map[string]repoLookConfigEntr
 	if path != "" {
 		if hash, err := loadRepoIcon(path); err == nil {
 			look.Icon = hash
+			look.IconSource = strings.SplitN(source, ":", 2)[0]
 		} else {
 			source += ",unreadable"
 		}

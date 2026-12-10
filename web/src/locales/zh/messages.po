@@ -497,10 +497,10 @@ msgstr "依赖"
 msgid "After deny, say in the box below what to do instead. \"Don't ask again\" and other options are at the desk."
 msgstr "拒绝后可以在下面输入框里告诉 Claude 该怎么做。「不再询问」等其他选项请在电脑上选。"
 
+#: src/features/session-new-panels.tsx:311
 #: src/features/session-new-panels.tsx:318
-#: src/features/session-new-panels.tsx:325
-#: src/features/session-new-panels.tsx:354
-#: src/features/session-new-panels.tsx:408
+#: src/features/session-new-panels.tsx:347
+#: src/features/session-new-panels.tsx:401
 msgid "Agent"
 msgstr "智能体"
 
@@ -516,7 +516,7 @@ msgstr "智能体并发峰值"
 msgid "Agent defaults"
 msgstr "智能体默认值"
 
-#: src/features/me-repositories.tsx:240
+#: src/features/me-repositories.tsx:257
 msgid "Agent for selected repositories"
 msgstr "所选仓库的智能体"
 
@@ -525,8 +525,8 @@ msgid "Agent name"
 msgstr "Agent 名"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:329
-#: src/features/session-list.tsx:375
+#: src/features/session-list.tsx:333
+#: src/features/session-list.tsx:379
 msgid "Agent sessions"
 msgstr "Agent 会话"
 
@@ -553,7 +553,7 @@ msgstr "Agent 不可用"
 msgid "Agents"
 msgstr "智能体"
 
-#: src/features/session-new-panels.tsx:200
+#: src/features/session-new-panels.tsx:201
 msgid "Agy is waiting for this worktree to be trusted."
 msgstr "Agy 正在等待你信任这个工作树。"
 
@@ -721,7 +721,7 @@ msgstr "应用内计划"
 msgid "Applies to new conversations. Resuming a conversation keeps the mode it started with."
 msgstr "对新对话生效；恢复已有对话时沿用它开始时的模式。"
 
-#: src/features/me-repositories.tsx:259
+#: src/features/me-repositories.tsx:276
 msgid "Apply to selected"
 msgstr "应用到所选仓库"
 
@@ -928,6 +928,12 @@ msgstr "自动标题配置已保存"
 msgid "Auto-titling restored; generating a title…"
 msgstr "已恢复自动标题，正在生成…"
 
+#: src/features/me-repository-look.tsx:192
+#: src/features/me-repository-look.tsx:193
+#: src/features/me-repository-look.tsx:199
+msgid "Automatic"
+msgstr "自动"
+
 #: src/features/host-schedule.tsx:150
 msgid "Automatic refresh"
 msgstr "自动刷新"
@@ -956,6 +962,12 @@ msgstr "剩余"
 #: src/features/terminal-windows.tsx:150
 msgid "Available on this computer only"
 msgstr "仅可在本机打开终端"
+
+#: src/features/me-repositories.tsx:118
+#: src/features/me-repositories.tsx:119
+#: src/features/me-repository-look.tsx:106
+msgid "Avatar"
+msgstr "头像"
 
 #: src/components/ui/sheet.tsx:160
 #: src/features/console-collab.tsx:320
@@ -1424,6 +1436,8 @@ msgstr "折叠会话列表"
 msgid "Collector"
 msgstr "采集耗时"
 
+#: src/features/me-repository-look.tsx:178
+#: src/features/me-repository-look.tsx:182
 #: src/features/session-tag-filter.tsx:401
 msgid "Colour"
 msgstr "颜色"
@@ -1809,7 +1823,7 @@ msgstr "复制引用失败：{reason}"
 msgid "Could not copy to clipboard"
 msgstr "无法复制到剪贴板"
 
-#: src/features/session-new-panels.tsx:205
+#: src/features/session-new-panels.tsx:206
 msgid "Could not create it: {reason}"
 msgstr "创建失败：{reason}"
 
@@ -1821,7 +1835,7 @@ msgstr "无法读取智能体配置。"
 msgid "Could not read auto-title status."
 msgstr "无法读取自动标题状态。"
 
-#: src/features/me-repositories.tsx:211
+#: src/features/me-repositories.tsx:228
 msgid "Could not read repositories."
 msgstr "无法读取仓库列表。"
 
@@ -1920,11 +1934,11 @@ msgstr "创建工单"
 #~ msgid "Create workspace"
 #~ msgstr "创建工作区"
 
-#: src/features/session-list.tsx:191
+#: src/features/session-list.tsx:192
 msgid "Creating sessions"
 msgstr "创建中的会话"
 
-#: src/features/session-new-panels.tsx:196
+#: src/features/session-new-panels.tsx:197
 msgid "Creating the session group…"
 msgstr "正在创建会话组…"
 
@@ -1937,7 +1951,7 @@ msgstr "正在创建工单…"
 msgid "Creating…"
 msgstr "创建中…"
 
-#: src/features/session-new-job.tsx:444
+#: src/features/session-new-job.tsx:455
 msgid "Creation did not finish. Retry or edit your message above."
 msgstr "创建未完成，可在上方重试或修改消息后重发。"
 
@@ -2031,7 +2045,7 @@ msgstr "默认 · {defaultLabel}"
 msgid "Default ({defaultBackend})"
 msgstr "默认 ({defaultBackend})"
 
-#: src/features/me-repositories.tsx:137
+#: src/features/me-repositories.tsx:154
 msgid "Default agent"
 msgstr "默认智能体"
 
@@ -2207,7 +2221,7 @@ msgstr "停用此 Agent"
 #: src/features/me-agents.tsx:45
 #: src/features/me-agents.tsx:231
 #: src/features/me-autotitle.tsx:433
-#: src/features/me-repositories.tsx:76
+#: src/features/me-repositories.tsx:78
 msgid "Disabled"
 msgstr "已停用"
 
@@ -2253,7 +2267,7 @@ msgstr "完成"
 #: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:36
-#: src/features/session-list.tsx:95
+#: src/features/session-list.tsx:96
 msgid "Done"
 msgstr "已完成"
 
@@ -2312,7 +2326,7 @@ msgstr "回填编辑"
 msgid "Edit {tag}"
 msgstr "编辑「{tag}」"
 
-#: src/features/session-new-job.tsx:165
+#: src/features/session-new-job.tsx:166
 msgid "Edit and resend"
 msgstr "修改重发"
 
@@ -2506,7 +2520,7 @@ msgstr "失败"
 #: src/features/disk-reclaim-control.tsx:177
 #: src/features/host-schedule.tsx:139
 #: src/features/session-chat-badges.tsx:37
-#: src/features/session-list.tsx:96
+#: src/features/session-list.tsx:97
 msgid "Failed"
 msgstr "失败"
 
@@ -2735,7 +2749,7 @@ msgstr "授权失败（{micError}），点此重试"
 msgid "Green"
 msgstr "绿"
 
-#: src/features/session-new-panels.tsx:371
+#: src/features/session-new-panels.tsx:364
 #: src/features/session-purpose.tsx:96
 msgid "Group name"
 msgstr "组名"
@@ -2827,7 +2841,7 @@ msgstr "主机"
 msgid "Host connection interrupted"
 msgstr "主机连接中断"
 
-#: src/features/session-new-panels.tsx:108
+#: src/features/session-new-panels.tsx:109
 msgid "host default"
 msgstr "主机默认"
 
@@ -2899,6 +2913,10 @@ msgstr "WebSocket 怎么计费"
 #: src/features/wsl-resource-trend.tsx:122
 msgid "I/O pressure"
 msgstr "I/O 压力"
+
+#: src/features/me-repository-look.tsx:129
+msgid "Icon"
+msgstr "图标"
 
 #: src/features/session-status-text.ts:21
 msgctxt "session status"
@@ -3625,7 +3643,7 @@ msgstr "自动命名会话"
 msgid "Native"
 msgstr "原生"
 
-#: src/features/session-list.tsx:94
+#: src/features/session-list.tsx:95
 msgid "Needs a decision"
 msgstr "需要确认"
 
@@ -3683,10 +3701,10 @@ msgstr "换行"
 
 #: src/features/sent-history-row.tsx:119
 #: src/features/session-chat-group.tsx:172
-#: src/features/session-list.tsx:209
-#: src/features/session-new-header.tsx:35
-#: src/features/session-new-job.tsx:381
-#: src/features/session-new-job.tsx:381
+#: src/features/session-list.tsx:210
+#: src/features/session-new-header.tsx:41
+#: src/features/session-new-job.tsx:382
+#: src/features/session-new-job.tsx:382
 #: src/features/session-new.tsx:194
 msgid "New session"
 msgstr "新会话"
@@ -3710,7 +3728,7 @@ msgstr "新会话组"
 
 #: src/features/session-chat-group.tsx:374
 #: src/features/session-info.tsx:464
-#: src/features/session-new-header.tsx:35
+#: src/features/session-new-header.tsx:41
 #: src/features/session-row-menu.tsx:184
 #: src/features/session-worktree-detail.tsx:172
 msgid "New session in this group"
@@ -3720,7 +3738,7 @@ msgstr "在此组新建会话"
 msgid "New session title"
 msgstr "新的会话标题"
 
-#: src/features/me-repositories.tsx:221
+#: src/features/me-repositories.tsx:238
 msgid "New sessions use each repository's agent, or the system default when none is set."
 msgstr "新会话使用仓库默认智能体；未设置时使用系统默认。"
 
@@ -3827,7 +3845,7 @@ msgstr "还没有动态"
 msgid "No Agent session in this window"
 msgstr "此窗口没有 Agent 会话"
 
-#: src/features/session-list.tsx:321
+#: src/features/session-list.tsx:325
 msgid "No agent sessions are running."
 msgstr "现在没有正在运行的 Agent 会话。"
 
@@ -3872,7 +3890,7 @@ msgstr "这张工单还没有后台运行记录。"
 msgid "No history samples"
 msgstr "暂无历史样本"
 
-#: src/features/session-list.tsx:98
+#: src/features/session-list.tsx:99
 msgid "No human message yet"
 msgstr "还没有人工消息"
 
@@ -3941,7 +3959,7 @@ msgstr "暂无最近的连接结果"
 msgid "No report has been generated for this period."
 msgstr "此期间尚未生成报告。"
 
-#: src/features/me-repositories.tsx:291
+#: src/features/me-repositories.tsx:308
 msgid "No repositories yet"
 msgstr "暂无仓库"
 
@@ -3961,7 +3979,7 @@ msgstr "暂无已记录的会话标题。"
 msgid "No sessions match that search."
 msgstr "没有匹配的会话。"
 
-#: src/features/session-list.tsx:320
+#: src/features/session-list.tsx:324
 msgid "No sessions with this tag."
 msgstr "没有带此标签的会话。"
 
@@ -4031,7 +4049,7 @@ msgstr "未作答"
 #: src/features/me-agent-detail.tsx:224
 #: src/features/me-agent-detail.tsx:399
 #: src/features/me-agents.tsx:47
-#: src/features/session-new-panels.tsx:102
+#: src/features/session-new-panels.tsx:103
 msgid "Not configured"
 msgstr "未配置"
 
@@ -4117,7 +4135,7 @@ msgstr "确认之前不会建任何单。"
 msgid "Nothing is waiting on you. Replies and failed runs show up here."
 msgstr "现在没有等你处理的工单。需要你回复或运行失败的会出现在这里。"
 
-#: src/features/session-new-panels.tsx:172
+#: src/features/session-new-panels.tsx:173
 #: src/features/session-skills.tsx:310
 #: src/features/session-worktree-manager.tsx:397
 msgid "Nothing matches"
@@ -5076,14 +5094,14 @@ msgstr "仓库"
 
 #: src/features/repo-links.tsx:52
 #: src/features/session-info.tsx:69
-#: src/features/session-new-panels.tsx:258
-#: src/features/session-new-panels.tsx:265
-#: src/features/session-new-panels.tsx:292
-#: src/features/session-new-panels.tsx:408
+#: src/features/session-new-panels.tsx:259
+#: src/features/session-new-panels.tsx:266
+#: src/features/session-new-panels.tsx:289
+#: src/features/session-new-panels.tsx:401
 msgid "Repository"
 msgstr "仓库"
 
-#: src/features/me-repositories.tsx:217
+#: src/features/me-repositories.tsx:234
 msgid "Repository agent settings could not be read on the host. Saving is unavailable."
 msgstr "无法读取主机上的仓库智能体设置，暂时无法保存。"
 
@@ -5091,13 +5109,13 @@ msgstr "无法读取主机上的仓库智能体设置，暂时无法保存。"
 #~ msgid "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
 #~ msgstr "无法读取主机上的仓库智能体设置。这里显示工作区默认值，暂时无法保存。"
 
-#: src/features/session-new.tsx:486
+#: src/features/session-new.tsx:491
 msgid "Repository agent settings could not be read. Select an agent explicitly."
 msgstr "仓库智能体设置无法读取，请明确选择智能体。"
 
-#: src/features/me-repositories.tsx:129
-#: src/features/session-new-panels.tsx:80
+#: src/features/me-repositories.tsx:146
 #: src/features/session-new-panels.tsx:81
+#: src/features/session-new-panels.tsx:82
 msgid "Repository default"
 msgstr "按仓库设置"
 
@@ -5173,7 +5191,7 @@ msgstr "{reset}重置"
 msgid "Resets {reset}"
 msgstr "重置时间 {reset}"
 
-#: src/features/session-new-panels.tsx:193
+#: src/features/session-new-panels.tsx:194
 msgid "Resetting the workstation onto the latest main branch…"
 msgstr "正在把工作站重置到最新主分支…"
 
@@ -5271,7 +5289,7 @@ msgstr "正在恢复会话…"
 #: src/features/host-file-sheet.tsx:359
 #: src/features/me-terminal.tsx:88
 #: src/features/me-terminal.tsx:89
-#: src/features/session-new-job.tsx:155
+#: src/features/session-new-job.tsx:156
 #: src/features/ticket-timeline.tsx:131
 msgid "Retry"
 msgstr "重试"
@@ -5489,6 +5507,7 @@ msgstr "每 30 秒采样"
 
 #: src/features/me-agent-detail.tsx:174
 #: src/features/me-agent-detail.tsx:234
+#: src/features/me-repository-look.tsx:210
 #: src/features/session-follow-up.tsx:98
 #: src/features/session-purpose.tsx:125
 #: src/features/session-tags-editor.tsx:220
@@ -5583,8 +5602,8 @@ msgstr "改动范围"
 msgid "Scroll to the open session"
 msgstr "滚动到当前会话"
 
-#: src/features/session-new-panels.tsx:138
 #: src/features/session-new-panels.tsx:139
+#: src/features/session-new-panels.tsx:140
 msgid "Search"
 msgstr "搜索"
 
@@ -5611,7 +5630,7 @@ msgstr "搜索结果"
 #: src/features/session-global-search-results.tsx:54
 #: src/features/session-global-search-results.tsx:55
 #: src/features/session-global-search.tsx:195
-#: src/features/session-list.tsx:120
+#: src/features/session-list.tsx:121
 msgid "Search sessions"
 msgstr "搜索会话"
 
@@ -5645,11 +5664,11 @@ msgstr "最近活动"
 msgid "Select a target repository first."
 msgstr "请先选择目标仓库。"
 
-#: src/features/me-repositories.tsx:237
+#: src/features/me-repositories.tsx:254
 msgid "Select all"
 msgstr "全选"
 
-#: src/features/me-repositories.tsx:102
+#: src/features/me-repositories.tsx:107
 msgid "Select repository"
 msgstr "选择仓库"
 
@@ -5729,7 +5748,7 @@ msgstr "正在发送操作……"
 msgid "Sending interrupt…"
 msgstr "正在中断…"
 
-#: src/features/session-new-panels.tsx:202
+#: src/features/session-new-panels.tsx:203
 msgid "Sending the first message…"
 msgstr "正在发送第一条消息…"
 
@@ -5846,15 +5865,15 @@ msgstr "会话数"
 #: src/features/console-shell.tsx:92
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:302
-#: src/features/session-list.tsx:164
-#: src/features/session-list.tsx:401
-#: src/features/session-new-header.tsx:23
-#: src/features/session-new-job.tsx:400
+#: src/features/session-list.tsx:165
+#: src/features/session-list.tsx:405
+#: src/features/session-new-header.tsx:27
+#: src/features/session-new-job.tsx:401
 msgctxt "nav"
 msgid "Sessions"
 msgstr "会话"
 
-#: src/features/session-list.tsx:364
+#: src/features/session-list.tsx:368
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 
@@ -6153,12 +6172,12 @@ msgstr "开始调研"
 msgid "started working on it"
 msgstr "开始处理"
 
-#: src/features/session-new-panels.tsx:204
+#: src/features/session-new-panels.tsx:205
 msgid "Started. Opening the session when the agent picks it up…"
 msgstr "已启动，agent 接手后会自动打开会话…"
 
-#: src/features/session-new-panels.tsx:195
-#: src/features/session-new-panels.tsx:198
+#: src/features/session-new-panels.tsx:196
+#: src/features/session-new-panels.tsx:199
 msgid "Starting the agent…"
 msgstr "正在启动 agent…"
 
@@ -6312,14 +6331,14 @@ msgstr "系统盘、WSL 磁盘、内存、交换空间或持续的 CPU 高负载
 #: src/features/console-me.tsx:241
 #: src/features/me-agents.tsx:196
 #: src/features/me-agents.tsx:198
-#: src/features/me-repositories.tsx:130
-#: src/features/me-repositories.tsx:146
-#: src/features/me-repositories.tsx:247
-#: src/features/session-new-panels.tsx:365
+#: src/features/me-repositories.tsx:147
+#: src/features/me-repositories.tsx:163
+#: src/features/me-repositories.tsx:264
+#: src/features/session-new-panels.tsx:358
 msgid "System default"
 msgstr "系统默认"
 
-#: src/features/me-repositories.tsx:147
+#: src/features/me-repositories.tsx:164
 msgid "System default unavailable"
 msgstr "系统默认不可用"
 
@@ -6450,7 +6469,7 @@ msgid "Terminal settings unavailable"
 msgstr "终端设置暂不可用"
 
 #: src/features/session-info-actions.tsx:185
-#: src/features/session-list.tsx:141
+#: src/features/session-list.tsx:142
 #: src/features/terminal-windows.tsx:269
 msgid "Terminal windows"
 msgstr "终端窗口"
@@ -6458,6 +6477,10 @@ msgstr "终端窗口"
 #: src/features/me-notifications.tsx:346
 msgid "Test notification sent"
 msgstr "已发送测试通知"
+
+#: src/features/me-repository-look.tsx:167
+msgid "Text"
+msgstr "文字"
 
 #: src/features/console-me.tsx:171
 #: src/features/console-me.tsx:173
@@ -6537,9 +6560,9 @@ msgstr "消息已粘贴，但 tmux 未能提交回车。重试前请检查终端
 #~ msgid "The pane is restarting; the agent resumes in a moment"
 #~ msgstr "窗格正在重启，agent 稍后恢复"
 
-#: src/features/session-new-job.tsx:111
-#: src/features/session-new-job.tsx:318
-#: src/features/session-new-job.tsx:332
+#: src/features/session-new-job.tsx:112
+#: src/features/session-new-job.tsx:319
+#: src/features/session-new-job.tsx:333
 msgid "The previous session request expired. Start a new one."
 msgstr "上一个会话请求已过期，请重新开始。"
 
@@ -6948,7 +6971,7 @@ msgstr "触发来源"
 msgid "Truncated at 64 KB — check the terminal for the full payload."
 msgstr "内容超过 64 KB 已截断，完整内容请在终端查看。"
 
-#: src/features/session-new-job.tsx:132
+#: src/features/session-new-job.tsx:133
 msgid "Trust this worktree and continue"
 msgstr "信任此工作树并继续"
 
@@ -7012,7 +7035,7 @@ msgstr "暂时无法同步 · 上次成功 {time}"
 
 #: src/features/host-details.tsx:97
 #: src/features/me-autotitle.tsx:436
-#: src/features/session-new-panels.tsx:106
+#: src/features/session-new-panels.tsx:107
 msgid "Unavailable"
 msgstr "不可用"
 
@@ -7115,6 +7138,10 @@ msgstr "正在更新选择……"
 msgid "Updating…"
 msgstr "更新中…"
 
+#: src/features/me-repository-look.tsx:136
+msgid "Upload image"
+msgstr "上传图片"
+
 #: src/features/message-composer.tsx:170
 #: src/features/message-composer.tsx:181
 msgid "Uploading {step}/{total}…"
@@ -7142,6 +7169,10 @@ msgstr "使用 CLI 默认模型"
 #: src/features/me-app.tsx:46
 msgid "Use the browser menu: “Install app” / “Add to Home screen”."
 msgstr "用浏览器菜单里的「安装应用」或「添加到主屏幕」。"
+
+#: src/features/me-repository-look.tsx:159
+msgid "Use the repository's own"
+msgstr "用仓库自带的"
 
 #: src/features/session-skills.tsx:49
 msgid "User"
@@ -7312,7 +7343,7 @@ msgstr "等你回复"
 #: src/features/console-collab.tsx:84
 #: src/features/landing-page.tsx:216
 #: src/features/session-chat-badges.tsx:35
-#: src/features/session-list.tsx:93
+#: src/features/session-list.tsx:94
 #: src/features/tickets-view.tsx:408
 msgid "Waiting on you"
 msgstr "等你处理"
@@ -7560,6 +7591,10 @@ msgstr "Windows 能力不可用"
 msgid "with what to keep"
 msgstr "说明要保留什么"
 
+#: src/features/me-repository-look.tsx:163
+msgid "Without an icon the text below shows, two lines."
+msgstr "没有图标时显示下面的文字，分两行。"
+
 #: src/features/me-habits.tsx:131
 #~ msgid "Work focus"
 #~ msgstr "工作重点"
@@ -7600,7 +7635,7 @@ msgstr "运行中"
 #: src/features/chat-turn.tsx:196
 #: src/features/landing-page.tsx:344
 #: src/features/session-chat-badges.tsx:34
-#: src/features/session-list.tsx:97
+#: src/features/session-list.tsx:98
 msgid "Working"
 msgstr "运行中"
 
@@ -7740,7 +7775,7 @@ msgid "yes"
 msgstr "是"
 
 #: src/features/console-activity.tsx:182
-#: src/features/session-list.tsx:109
+#: src/features/session-list.tsx:110
 msgid "Yesterday"
 msgstr "昨天"
 
@@ -7748,7 +7783,7 @@ msgstr "昨天"
 msgid "You (initiator)"
 msgstr "你（发起方）"
 
-#: src/features/session-new-job.tsx:445
+#: src/features/session-new-job.tsx:456
 msgid "You can continue chatting here as soon as the session is ready…"
 msgstr "会话就绪后即可在此继续对话…"
 

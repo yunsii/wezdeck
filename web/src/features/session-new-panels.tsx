@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro'
-import { Check, ChevronRight, FolderGit2 } from 'lucide-react'
+import { Check, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button } from '#/components/ui/button'
@@ -11,6 +11,7 @@ import { trace } from '#/lib/client-trace'
 import { AgentAvatar, agentLabel } from './agent-avatar'
 import type { AgentProfile } from './agent-profiles'
 import type { NewSessionStage } from './session-new-route'
+import { RepoIcon } from './session-row-lead'
 
 type Repo = { root: string; label: string; visited?: number }
 export type PickerOption = {
@@ -270,11 +271,7 @@ export function NewSessionSetupCard({
               className="flex min-h-11 w-full items-center justify-between gap-2 rounded-card bg-brand-surface px-3 text-left text-body text-brand-text disabled:opacity-60"
             >
               <span className="flex min-w-0 items-center gap-2">
-                <FolderGit2
-                  size={20}
-                  aria-hidden
-                  className="shrink-0 text-brand-label"
-                />
+                <RepoIcon repo={repoLabel} />
                 <span className="min-w-0 truncate">{repoLabel}</span>
               </span>
               <ChevronRight
@@ -296,17 +293,13 @@ export function NewSessionSetupCard({
                       {
                         value: repo,
                         label: repoLabel,
-                        icon: (
-                          <FolderGit2 size={20} className="text-brand-label" />
-                        ),
+                        icon: <RepoIcon repo={repoLabel} />,
                       },
                     ]
                   : repositories.map(({ root, label }) => ({
                       value: root,
                       label,
-                      icon: (
-                        <FolderGit2 size={20} className="text-brand-label" />
-                      ),
+                      icon: <RepoIcon repo={label} />,
                     }))
               }
             />
@@ -425,7 +418,7 @@ export function NewSessionPickerSheet({
               ? repositories.map(({ root, label }) => ({
                   value: root,
                   label,
-                  icon: <FolderGit2 size={20} />,
+                  icon: <RepoIcon repo={label} />,
                 }))
               : agentOptions
           }

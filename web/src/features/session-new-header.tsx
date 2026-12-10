@@ -2,15 +2,19 @@ import { useLingui } from '@lingui/react/macro'
 
 import { BackButton } from '#/components/deck/back-button'
 import { AgentAvatar } from './agent-avatar'
+import { RepoLeadAvatar } from './session-row-lead'
 
 export function NewSessionHeader({
   back,
   anchor,
   agent,
+  repo,
 }: {
   back: () => void
   anchor?: string
   agent: string
+  /** the chosen repository's label: the avatar is the repo, as on its row */
+  repo?: string
 }) {
   const { t } = useLingui()
   return (
@@ -23,7 +27,9 @@ export function NewSessionHeader({
         label={t({ message: 'Sessions', context: 'nav' })}
         className="-ml-2 md:hidden"
       />
-      {agent ? (
+      {repo ? (
+        <RepoLeadAvatar repo={repo} profile={agent} size={32} />
+      ) : agent ? (
         <AgentAvatar profile={agent} size={32} />
       ) : (
         <span

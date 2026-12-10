@@ -14,7 +14,7 @@ import { Link } from '@tanstack/react-router'
 import { PanelsTopLeft } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 
-import { AgentAvatar, agentLabel } from './agent-avatar'
+import { agentLabel } from './agent-avatar'
 import { StickyBar } from '#/components/deck/sticky-bar'
 import { SplitColumn } from '#/components/deck/split-column'
 import { HeaderIconButton, SearchTrigger } from '#/components/deck/list-header'
@@ -64,6 +64,7 @@ import {
   useSessionTagFilter,
 } from './session-tag-filter'
 import { ROW_PRESENCE } from './session-row-motion'
+import { RepoLeadAvatar } from './session-row-lead'
 import { useStaleRefresh } from '#/lib/use-stale-refresh'
 
 function useRowsDuringPendingHandoff(
@@ -227,7 +228,10 @@ function CreatingSessionsList({
                       data-selected={active ? '' : undefined}
                       className="list-row flex h-18 items-center gap-3 px-3 py-0.5"
                     >
-                      <AgentAvatar
+                      <RepoLeadAvatar
+                        repo={
+                          job.repo_label || job.repo?.split('/').pop() || ''
+                        }
                         profile={job.agent_profile}
                         size={48}
                         tone={tone}

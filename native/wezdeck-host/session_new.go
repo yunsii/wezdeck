@@ -55,6 +55,8 @@ type repoChoice struct {
 	AgentProfile       string `json:"agent_profile,omitempty"`
 	AgentSource        string `json:"agent_source,omitempty"`
 	SystemAgentProfile string `json:"system_agent_profile,omitempty"`
+	// how the repo looks as an avatar (repo_look.go)
+	Look *repoLook `json:"look,omitempty"`
 }
 
 // knownRepos includes remembered repositories even after their last session closes.
@@ -116,6 +118,7 @@ func listRepos() (any, error) {
 		if settingsErr == nil && settings[repos[i].Root] != "" {
 			repos[i].AgentProfile, repos[i].AgentSource = settings[repos[i].Root], "repo"
 		}
+		repos[i].Look = repoLookOf(repos[i].Root, repos[i].Label)
 	}
 	return map[string]any{"v": 1, "ok": true, "repos": repos, "settings_error": settingsErr != nil}, nil
 }

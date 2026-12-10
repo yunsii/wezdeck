@@ -1,6 +1,5 @@
 import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
-import { FolderGit2 } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button } from '#/components/ui/button'
@@ -11,6 +10,8 @@ import { AgentAvatar } from './agent-avatar'
 import { agentProfileLabel, useAgentProfiles } from './agent-profiles'
 import type { AgentProfile } from './agent-profiles'
 import { useDeviceState } from './device-state'
+import { RepoLookSheet } from './me-repository-look'
+import { RepoLeadAvatar } from './session-row-lead'
 import { useRepositories } from './repo-agent-settings'
 import type { Repository } from './repo-agent-settings'
 import { Skeleton } from '#/components/ui/skeleton'
@@ -23,7 +24,7 @@ const REPO_ROW =
 const REPO_ROW_NAME = 'flex min-w-0 items-center gap-2.5'
 const REPO_ROW_AGENT = 'col-start-2 grid gap-1 md:col-start-3'
 
-/** the list's first load: REPO_ROW with a checkbox, the folder icon and
+/** the list's first load: REPO_ROW with a checkbox, the repo avatar and
  *  name · path · agent lines, and the 44 px agent select */
 function RepoRowsSkeleton() {
   return (
@@ -33,7 +34,7 @@ function RepoRowsSkeleton() {
           <li key={width} data-skeleton-row className={REPO_ROW}>
             <Skeleton className="size-5" />
             <div className={REPO_ROW_NAME}>
-              <Skeleton className="size-5 shrink-0" />
+              <Skeleton className="size-10 shrink-0 rounded-full" />
               <div className="min-w-0 flex-1">
                 <SkeletonLine style="text-body" width={width} />
                 <SkeletonLine style="text-meta" width="w-3/4" />
@@ -68,6 +69,7 @@ function RepositoryRow({
   const { t } = useLingui()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [lookOpen, setLookOpen] = useState(false)
   const options = profiles
     .filter((profile) => !profile.disabled || profile.id === repo.agent_profile)
     .map((profile) => ({
@@ -98,6 +100,9 @@ function RepositoryRow({
   }
   return (
     <li className={REPO_ROW}>
+      {lookOpen ? (
+        <RepoLookSheet repo={repo} open onOpenChange={setLookOpen} />
+      ) : null}
       <Checkbox
         aria-label={`${t`Select repository`} ${repo.label}`}
         checked={selected}
@@ -105,11 +110,23 @@ function RepositoryRow({
         disabled={!writable}
       />
       <div className={REPO_ROW_NAME}>
-        <FolderGit2
-          size={20}
-          className="shrink-0 text-brand-label"
-          aria-hidden
-        />
+        <Button
+          variant="plain"
+          size="none"
+          type="button"
+          data-testid="repo-look-open"
+          title={t`Avatar`}
+          aria-label={`${repo.label} · ${t`Avatar`}`}
+          disabled={!writable}
+          onClick={() => setLookOpen(true)}
+          className="shrink-0 rounded-full"
+        >
+          <RepoLeadAvatar
+            repo={repo.label}
+            profile={repo.agent_profile}
+            size={40}
+          />
+        </Button>
         <div className="min-w-0">
           <div className="truncate text-body font-medium text-brand-text">
             {repo.label}

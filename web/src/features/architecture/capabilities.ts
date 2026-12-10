@@ -370,6 +370,11 @@ export const capabilityGroups: Array<CapabilityGroup> = [
         'Save the system default agent or update repository defaults in one batch',
       ),
       c(
+        'repo.look.set',
+        '保存仓库头像：显示文字、颜色、上传图标或恢复自动（写 repos.json）',
+        'Save a repository avatar: text, colour, an uploaded icon or back to auto (repos.json)',
+      ),
+      c(
         'worktree.describe',
         '改工作站的一行描述（git 分支描述）',
         'Set a workstation’s one-line purpose (its git branch description)',
