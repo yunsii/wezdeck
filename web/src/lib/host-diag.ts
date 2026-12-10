@@ -27,6 +27,7 @@ import {
   buildId,
   notifyUpdateAvailable,
 } from '#/lib/pwa'
+import { query, watchFrames } from './host-diag-read'
 
 import {
   diagnosticsSnapshot,
@@ -57,38 +58,7 @@ type Step = {
   attrs?: Array<string>
   ms?: number
   sample?: number
-}
-
-const QUERY_MAX = 10
-
-/**
- * `query` (read only): what the page shows for a selector — up to ten
- * elements' requested attributes, box and text — so a fix can be checked on
- * the person's own device and session instead of a sample (e.g.
- * {"do":"query","selector":"[data-testid=session-tags]","attrs":["data-folded"]}).
- */
-function query(step: Step) {
-  if (!step.selector) return { skipped: 'query needs a selector' }
-  let found: Array<HTMLElement>
-  try {
-    found = [...document.querySelectorAll<HTMLElement>(step.selector)]
-  } catch {
-    return { skipped: 'bad selector' }
-  }
-  return {
-    count: found.length,
-    items: found.slice(0, QUERY_MAX).map((el) => {
-      const r = el.getBoundingClientRect()
-      return {
-        tag: el.tagName.toLowerCase(),
-        attrs: Object.fromEntries(
-          (step.attrs ?? []).map((name) => [name, el.getAttribute(name)]),
-        ),
-        rect: [r.x, r.y, r.width, r.height].map(Math.round),
-        text: el.textContent.trim().slice(0, 80),
-      }
-    }),
-  }
+  then?: Step // watch: the step run while frames are sampled
 }
 
 /** the build the site serves now (the page may still run an older one) */
@@ -356,6 +326,8 @@ async function runStep(
       return layoutReport()
     case 'query':
       return query(step)
+    case 'watch': // nested watches would sample the same frames twice
+      return watchFrames(step, (then) => runStep(router, then))
     case 'sample-list':
       return sampleListGeometry(step)
     case 'reload':
