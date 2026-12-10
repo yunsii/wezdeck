@@ -1,4 +1,4 @@
-// Commits in the git drawer's list (session-git.tsx), GitLens-style: a row
+// Commits in Git 状态's list (session-git.tsx), GitLens-style: a row
 // opens the commit — its whole message, then each file's card — and its
 // chevron (or → / ←) unfolds the commit's files as a tree under it, each
 // file opening its own diff. One read per commit, shared by all three

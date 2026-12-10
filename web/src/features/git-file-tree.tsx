@@ -1,4 +1,4 @@
-// Files as a tree in the git drawer (session-git.tsx) — the uncommitted
+// Files as a tree in Git 状态 (session-git.tsx) — the uncommitted
 // ones by state and an expanded commit's (session-git-commit.tsx) — like
 // VS Code's tree view / GitLens: folders first, then files, by name; a
 // folder with a single folder inside reads as one row (`web/src/features`).

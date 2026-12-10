@@ -10,13 +10,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { hydrated } from './hydrated'
 
-// The git tag opened (交互调试 › git 状态面板, sample data): a drawer from
+// The git tag opened (交互调试 › git 状态面板, sample data): a full-window dialog from
 // the right edge — one sentence says what the counts mean, then files by
 // state (each opens its diff) and the commit lists.
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 
 /**
- * Taps the git tag until the drawer shows. The demo page hydrates
+ * Taps the git tag until the dialog shows. The demo page hydrates
  * single-column (phone first) and then, when wide, puts the list beside the
  * detail — remounting the demo, which drops a tap that landed in between
  * (traced 2026-12-10: the detail section replaced ~80 ms after hydration).
@@ -66,7 +66,7 @@ describe('Git status panel', () => {
     await hydrated(page)
     expect(await tag.innerText()).toBe('+1 ~2 ?3 ↑2 ↓1')
     const sheet = await openGit(page)
-    // a phone: the drawer takes the whole screen once it slid in
+    // a phone: the dialog takes the whole screen
     await expect
       .poll(async () => {
         const box = await sheet.boundingBox()

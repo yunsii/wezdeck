@@ -970,7 +970,7 @@ msgstr "仅可在本机打开终端"
 msgid "Avatar"
 msgstr "头像"
 
-#: src/components/ui/sheet.tsx:181
+#: src/components/ui/sheet.tsx:166
 #: src/features/console-collab.tsx:320
 #: src/features/console-host.tsx:94
 #: src/features/console-me.tsx:415
@@ -1354,7 +1354,7 @@ msgstr "由 CLI 自动选择"
 msgid "Click to switch permission mode"
 msgstr "点击切换权限模式"
 
-#: src/components/ui/sheet.tsx:206
+#: src/components/ui/sheet.tsx:191
 #: src/features/image-viewer.tsx:151
 #: src/features/ticket-pipeline.tsx:93
 msgid "Close"
@@ -1489,7 +1489,7 @@ msgstr "命令、能力与成员"
 msgid "Comment"
 msgstr "批注"
 
-#: src/features/session-git.tsx:415
+#: src/features/session-git.tsx:414
 msgctxt "git"
 msgid "Commit"
 msgstr "提交"
@@ -2734,7 +2734,7 @@ msgstr "立即生成报告"
 #~ msgid "Git authors"
 #~ msgstr "Git 作者"
 
-#: src/features/session-git.tsx:416
+#: src/features/session-git.tsx:415
 msgid "Git status"
 msgstr "Git 状态"
 

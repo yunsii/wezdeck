@@ -973,7 +973,7 @@ msgstr "Available on this computer only"
 msgid "Avatar"
 msgstr "Avatar"
 
-#: src/components/ui/sheet.tsx:181
+#: src/components/ui/sheet.tsx:166
 #: src/features/console-collab.tsx:320
 #: src/features/console-host.tsx:94
 #: src/features/console-me.tsx:415
@@ -1357,7 +1357,7 @@ msgstr "CLI selects automatically"
 msgid "Click to switch permission mode"
 msgstr "Click to switch permission mode"
 
-#: src/components/ui/sheet.tsx:206
+#: src/components/ui/sheet.tsx:191
 #: src/features/image-viewer.tsx:151
 #: src/features/ticket-pipeline.tsx:93
 msgid "Close"
@@ -1492,7 +1492,7 @@ msgstr "Commands, skills and contacts"
 msgid "Comment"
 msgstr "Comment"
 
-#: src/features/session-git.tsx:415
+#: src/features/session-git.tsx:414
 msgctxt "git"
 msgid "Commit"
 msgstr "Commit"
@@ -2737,7 +2737,7 @@ msgstr "Generate report now"
 #~ msgid "Git authors"
 #~ msgstr "Git authors"
 
-#: src/features/session-git.tsx:416
+#: src/features/session-git.tsx:415
 msgid "Git status"
 msgstr "Git status"
 

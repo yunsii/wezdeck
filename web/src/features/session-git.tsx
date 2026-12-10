@@ -1,4 +1,4 @@
-// The header's git tag, opened: a drawer from the right edge saying what
+// The header's git tag, opened: a full-window dialog saying what
 // +S ~U ?T ↑A ↓B mean for this checkout in one sentence, then the changed
 // files by state — each opens its diff — the commits not pushed / not
 // pulled yet and the recent ones. The counts ride the session poll
@@ -118,7 +118,7 @@ function moveRowFocus(event: React.KeyboardEvent<HTMLElement>) {
  * pushed, not pulled and the recent commits. Wide, the list sits beside the
  * picked row's pane — a file's diff, a commit's changes (VS Code's source
  * control: ↑ ↓ move and the pane follows); on a phone a tapped row opens
- * its pane as the drawer's next step (GitStatusButton).
+ * its pane as the dialog's next step (GitStatusButton).
  */
 export function GitDetailView({
   detail,
@@ -174,7 +174,7 @@ export function GitDetailView({
           ) : null}
           {sentence(detail.status)}
         </p>
-        {/* the list fills the drawer; a long one scrolls inside */}
+        {/* the list fills the dialog; a long one scrolls inside */}
         <OverlayScroll data-testid="git-list" className="flex-1 pb-3">
           <div className="grid content-start gap-3" onKeyDown={moveRowFocus}>
             {groups.map(({ state, title }) => {
@@ -243,11 +243,10 @@ export function GitDetailView({
 }
 
 /**
- * The tag in the header: a button that opens the git drawer from the right
- * edge. Wide it is two panes (the first file, else the first commit, until
- * a row is picked); on a phone the list, then a tapped file's diff or
- * commit as a step (‹, the system back, Esc or a swipe right return to the
- * list).
+ * The tag in the header: a button that opens Git 状态 as a full-window
+ * dialog. Wide it is two panes (the first file, else the first commit,
+ * until a row is picked); on a phone the list, then a tapped file's diff or
+ * commit as a step (‹, the system back or Esc return a step).
  */
 export function GitStatusButton({
   id,
@@ -400,11 +399,11 @@ export function GitStatusButton({
       </Button>
       <Sheet
         open={open}
-        // a swipe right (or Esc) on a phone's step goes back to the list
+        // Esc on a phone's step goes back a step, not out
         onOpenChange={(next) => (!next && stepped ? back() : setOpen(next))}
-        side="right"
-        // wide too: the whole window, the diff gets the room
-        className="md:w-full md:border-l-0"
+        // a full-window dialog (no side slide): the list beside the diff
+        fullscreen
+        panes
         title={
           phoneFile
             ? phoneFile.path.split('/').pop()

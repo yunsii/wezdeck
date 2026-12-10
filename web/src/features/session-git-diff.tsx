@@ -1,4 +1,4 @@
-// One changed file's diff in the git drawer (session-git.tsx): read when
+// One changed file's diff in Git 状态 (session-git.tsx): read when
 // shown (`session.git.diff`, native/wezdeck-host/session_git_diff.go) and
 // drawn as numbered, coloured hunks by chat-diff.tsx's ToolBody.
 import { useLingui } from '@lingui/react/macro'
