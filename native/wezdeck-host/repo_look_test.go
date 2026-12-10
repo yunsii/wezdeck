@@ -8,6 +8,7 @@ import (
 	"image/color"
 	"image/png"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -211,5 +212,30 @@ func TestSetRepoLook(t *testing.T) {
 	args, _ := json.Marshal(map[string]string{"repo": "/not/known"})
 	if _, err := setRepoLook(args); err == nil {
 		t.Fatal("unknown repo must fail")
+	}
+}
+
+// An app deeper than the fixed dirs (fe1: cloud/apps/team/) is found through
+// git's tracked files; a test fixture's manifest is not the repo's icon.
+func TestDetectRepoIconInTrackedAppDir(t *testing.T) {
+	root := t.TempDir()
+	if out, err := exec.Command("git", "init", "-q", root).CombinedOutput(); err != nil {
+		t.Fatalf("git init: %v %s", err, out)
+	}
+	manifest := `{"icons":[{"src":"/icon-maskable-512.png","sizes":"512x512","purpose":"maskable"}]}`
+	writeTestPNG(t, filepath.Join(root, "tests/fixtures/web/public/icon-maskable-512.png"), 64)
+	writeTestFile(t, filepath.Join(root, "tests/fixtures/web/public/manifest.webmanifest"), manifest)
+	if got := detectRepoIcon(root); got != "" {
+		t.Fatalf("untracked: %q", got)
+	}
+	writeTestPNG(t, filepath.Join(root, "cloud/apps/team/public/icon-maskable-512.png"), 64)
+	writeTestFile(t, filepath.Join(root, "cloud/apps/team/public/manifest.webmanifest"), manifest)
+	writeTestFile(t, filepath.Join(root, "cloud/apps/admin/public/favicon.svg"), "<svg/>")
+	if out, err := exec.Command("git", "-C", root, "add", "-A").CombinedOutput(); err != nil {
+		t.Fatalf("git add: %v %s", err, out)
+	}
+	want := filepath.Join(root, "cloud/apps/team/public/icon-maskable-512.png")
+	if got := detectRepoIcon(root); got != want {
+		t.Fatalf("maskable in a deep app dir: %q, want %q", got, want)
 	}
 }

@@ -10,14 +10,16 @@ package main
 //      `~/`, or relative to the repo root);
 //   2. an icon the repo already has: a manifest's maskable icon (full-bleed,
 //      made to be cut to a circle), apple-touch-icon / Next's app icons,
-//      then favicon.svg / logo files — under the root and the usual web
-//      dirs (web/, app/, apps/*, packages/*, …);
+//      then favicon.svg / logo files — under the root, the usual web dirs
+//      (web/, app/, apps/*, packages/*, …) and any tracked app dir up to four
+//      levels down (gitAppDirs: fe1's cloud/apps/team/);
 //   3. nothing: the web writes the name in two lines.
 // PNG / JPEG are scaled down to 96 px; SVG and others pass through under
 // 64 KiB. Looks are cached per repo for 5 minutes (and the config's mtime).
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
@@ -28,6 +30,7 @@ import (
 	"image/jpeg"
 	"image/png"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -229,13 +232,74 @@ func repoWebDirs(root string) []string {
 		sort.Strings(matches)
 		dirs = append(dirs, matches...)
 	}
+	dirs = append(dirs, gitAppDirs(root)...)
 	out := dirs[:0]
+	seen := map[string]bool{}
 	for _, d := range dirs {
+		if seen[d] {
+			continue
+		}
+		seen[d] = true
 		if info, err := os.Stat(d); err == nil && info.IsDir() {
 			out = append(out, d)
 		}
 	}
 	return out
+}
+
+// appIconFiles: where a web app keeps the icons detectRepoIcon reads,
+// relative to the app's dir — found anywhere the repo tracks them.
+var appIconFiles = []string{
+	"public/manifest.webmanifest", "public/manifest.json", "public/site.webmanifest",
+	"public/apple-touch-icon.png", "public/favicon.svg",
+	"app/icon.png", "app/icon.svg", "app/apple-icon.png",
+	"src/app/icon.png", "src/app/icon.svg", "src/app/apple-icon.png",
+}
+
+// not an app's own icon: tests, fixtures, examples, vendored code
+var notAppDir = regexp.MustCompile(`(^|/)(node_modules|vendor|tests?|__tests__|e2e|fixtures?|examples?|docs?)(/|$)`)
+
+// gitAppDirs: app dirs deeper than repoWebDirs' fixed ones (fe1 keeps its
+// app under cloud/apps/team/) — every tracked dir holding an appIconFiles
+// path, at most four levels down, shallowest first.
+func gitAppDirs(root string) []string {
+	args := []string{"-C", root, "ls-files", "-z", "--"}
+	for _, f := range appIconFiles {
+		args = append(args, "*"+f)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	out, err := exec.CommandContext(ctx, "git", args...).Output()
+	if err != nil {
+		return nil
+	}
+	found := map[string]bool{}
+	for _, path := range strings.Split(string(out), "\x00") {
+		for _, f := range appIconFiles {
+			if !strings.HasSuffix(path, "/"+f) {
+				continue
+			}
+			dir := strings.TrimSuffix(path, "/"+f)
+			if strings.Count(dir, "/") < 4 && !notAppDir.MatchString(dir) {
+				found[dir] = true
+			}
+		}
+	}
+	dirs := make([]string, 0, len(found))
+	for d := range found {
+		dirs = append(dirs, d)
+	}
+	sort.Slice(dirs, func(i, j int) bool {
+		di, dj := strings.Count(dirs[i], "/"), strings.Count(dirs[j], "/")
+		if di != dj {
+			return di < dj
+		}
+		return dirs[i] < dirs[j]
+	})
+	for i, d := range dirs {
+		dirs[i] = filepath.Join(root, d)
+	}
+	return dirs
 }
 
 // detectRepoIcon: the best icon the repo already ships, "" when none.
