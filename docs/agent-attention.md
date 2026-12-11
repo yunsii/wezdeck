@@ -641,7 +641,7 @@ prefix `bg·shell:`). Long-lived servers stay on `●` while outstanding; emit r
 | Agy | native `Stop.fullyIdle` (`adapters/agy.sh`) | `fullyIdle=false` (or omitted + `NO_TOOL_CALL`) keeps plain `running` + logs `agy stop deferred; not fullyIdle`; abnormal `terminationReason` (`ERROR`/`USER_CANCELED`/`MAX_*`) still lands `done` | next `Stop` with `fullyIdle=true` → `done` (`PreInvocation` / `PostToolUse` fast-path skip while already fresh `running`; override `WEZDECK_AGY_FASTPATH=0` / `WEZDECK_AGY_RUNNING_REFRESH_MS`) |
 | Codex | unsupported (Stop stays `done`) | — | — |
 
-Env: `WEZTERM_ATTENTION_BG_TYPES` (default `shell`; comma-list may add `monitor` / `subagent`); `WEZTERM_ATTENTION_CLAUDE_TASKS_ROOT` (default `/tmp`, test hook). Sidecar: `<state>/agent-attention/bg-sidecar/<session_id>.json`. Lib: `scripts/runtime/agent-attention/lib/bg-outstanding.sh`.
+Env: `WEZTERM_ATTENTION_BG_TYPES` (default `shell`; comma-list may add `monitor` / `subagent`); `WEZTERM_ATTENTION_CLAUDE_TASKS_ROOT` (default `/tmp`, test hook); `WEZTERM_ATTENTION_CLAUDE_SESSIONS_DIR` (default `~/.claude/sessions`, test hook). Sidecar: `<state>/agent-attention/bg-sidecar/<session_id>.json`. Lib: `scripts/runtime/agent-attention/lib/bg-outstanding.sh`.
 
 **Stability (2026-09-29):** `UserPromptSubmit` reconciles sidecar (does not
 wipe live tasks). Cross-session `bg_bump_alive_entries` will not demote to
@@ -650,7 +650,7 @@ false demotes use `done_kind=bg_finished` and Lua **skips focus-ack** for that
 kind so `Alt+l` onto the pane cannot erase ●. Task outputs ending in
 `[exited with code…]` or `[killed]` (TaskStop) count as finished; so does an
 unmarked one no process holds (Linux `/proc`): long foreground Bash calls get
-one that is never marked (2026-12-11, `lib/bg_task_outputs.py`). Routine `bg bump kept` is silent to avoid log floods;
+one that is never marked (2026-12-11, `lib/bg_task_outputs.py`). `/clear` rotates the session id but output stays under the process's first id, so `tasks/` of the current id and every `formerNames[].sessionId` (`~/.claude/sessions/<pid>.json`, `bg_claude_tasks_dirs`) are read; the current id alone kept 41 finished tasks as 后台仍在运行 (2026-12-11). Routine `bg bump kept` is silent to avoid log floods;
 state-change lines remain: `stop deferred to bg-running` (+ `bg_recover`),
 `bg sidecar reconciled on prompt`, `bg bump recover shell/live` /
 `bg bump demote skipped` / `bg bump demoted`, `focus ack skipped bg_finished`.

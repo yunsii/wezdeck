@@ -65,17 +65,37 @@ func enrichBackground(tasks []attention.BgTask, t *transcript, sessionID string)
 	return out
 }
 
+// bgOutputPath: the task's output file. /clear rotates the session id but
+// Claude keeps writing task output under the id the process started with,
+// so after the current id's dir, look in the project's other session dirs
+// (task ids are random; another session's dir never has this one).
+func bgOutputPath(sessionID, taskID string) string {
+	dirs, _ := filepath.Glob(filepath.Join(bgTasksRoot(), "claude-*", "*", sessionID))
+	for _, dir := range dirs {
+		if p := filepath.Join(dir, "tasks", taskID+".output"); bgFileExists(p) {
+			return p
+		}
+	}
+	for _, dir := range dirs {
+		matches, _ := filepath.Glob(filepath.Join(filepath.Dir(dir), "*", "tasks", taskID+".output"))
+		if len(matches) > 0 {
+			return matches[0]
+		}
+	}
+	return ""
+}
+
 // bgOutputTail: the last non-empty lines of the task's output, ANSI
 // stripped; nil when there is no output file (yet).
 func bgOutputTail(sessionID, taskID string) []string {
 	if !attention.SessionIDPattern.MatchString(sessionID) || strings.ContainsAny(taskID, `/\*?[`) || taskID == "" {
 		return nil
 	}
-	matches, _ := filepath.Glob(filepath.Join(bgTasksRoot(), "claude-*", "*", sessionID, "tasks", taskID+".output"))
-	if len(matches) == 0 {
+	path := bgOutputPath(sessionID, taskID)
+	if path == "" {
 		return nil
 	}
-	f, err := os.Open(matches[0])
+	f, err := os.Open(path)
 	if err != nil {
 		return nil
 	}
@@ -113,4 +133,9 @@ func bgOutputTail(sessionID, taskID string) []string {
 		lines = lines[len(lines)-bgTailLines:]
 	}
 	return lines
+}
+
+func bgFileExists(path string) bool {
+	_, err := os.Lstat(path)
+	return err == nil
 }

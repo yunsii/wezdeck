@@ -146,6 +146,55 @@ bg_claude_tasks_dir() {
   return 1
 }
 
+# Session ids one Claude process has held: <session_id> first, then the
+# ids it had before (~/.claude/sessions/<pid>.json formerNames[].sessionId).
+# /clear rotates the id, but the process keeps writing task output under the
+# id it started with — reconcile looking only at the current id found no
+# output, kept every finished task, and a session showed 后台 41 个仍在运行
+# with none running (2026-12-11).
+# WEZTERM_ATTENTION_CLAUDE_SESSIONS_DIR overrides the sessions dir (tests).
+bg_claude_session_ids() {
+  local session_id="$1" dir f
+  [[ -n "$session_id" ]] || return 1
+  printf '%s\n' "$session_id"
+  command -v jq >/dev/null 2>&1 || return 0
+  dir="${WEZTERM_ATTENTION_CLAUDE_SESSIONS_DIR:-$HOME/.claude/sessions}"
+  [[ -d "$dir" ]] || return 0
+  while IFS= read -r f; do
+    [[ -n "$f" ]] || continue
+    # only the process whose current id this is: another that merely lists
+    # it as former has moved on to its own tasks
+    jq -r --arg sid "$session_id" '
+      select((.sessionId // .session_id) == $sid)
+      | (.formerNames // [])[] | .sessionId // empty
+    ' "$f" 2>/dev/null || true
+  done < <(grep -lF -- "\"$session_id\"" "$dir"/*.json 2>/dev/null || true)
+}
+
+# Every tasks dir of the session's process (bg_claude_session_ids), one per
+# line, the current id's first; non-zero when there is none.
+bg_claude_tasks_dirs() {
+  local session_id="$1" sid d found=1
+  [[ -n "$session_id" ]] || return 1
+  while IFS= read -r sid; do
+    [[ -n "$sid" ]] || continue
+    d="$(bg_claude_tasks_dir "$sid" 2>/dev/null)" || continue
+    printf '%s\n' "$d"
+    found=0
+  done < <(bg_claude_session_ids "$session_id" | awk '!seen[$0]++')
+  return "$found"
+}
+
+# bg_tasks_dirs_into <session_id>: fill the caller's tasks_dirs array
+# (bash 3.2 has no mapfile).
+bg_tasks_dirs_into() {
+  local d
+  tasks_dirs=()
+  while IFS= read -r d; do
+    [[ -n "$d" ]] && tasks_dirs+=("$d")
+  done < <(bg_claude_tasks_dirs "$1" 2>/dev/null || true)
+}
+
 # True when Claude task output text shows a terminal harness marker.
 # Claude uses both "[exited with code N]" and "[killed]" (Ctrl+C / TaskStop).
 bg_task_output_is_finished() {
@@ -161,13 +210,13 @@ bg_task_output_is_finished() {
 # created yet). Returns remaining tasks JSON array.
 bg_reconcile_claude_sidecar() {
   local session_id="$1"
-  local tasks_dir listed kept
-  local -a removed=()
+  local listed kept
+  local -a removed=() tasks_dirs=()
   command -v jq >/dev/null 2>&1 || { bg_sidecar_list_json "$session_id"; return 0; }
-  tasks_dir="$(bg_claude_tasks_dir "$session_id" 2>/dev/null || true)"
-  [[ -n "$tasks_dir" ]] || { bg_sidecar_list_json "$session_id"; return 0; }
+  bg_tasks_dirs_into "$session_id"
+  [[ ${#tasks_dirs[@]} -gt 0 ]] || { bg_sidecar_list_json "$session_id"; return 0; }
   listed="$(bg_sidecar_list_json "$session_id")"
-  kept="$(ENTRY_JSON="$listed" python3 "$BG_TASK_OUTPUTS_PY" filter "$tasks_dir" 2>/dev/null)" \
+  kept="$(ENTRY_JSON="$listed" python3 "$BG_TASK_OUTPUTS_PY" filter "${tasks_dirs[@]}" 2>/dev/null)" \
     || kept="$listed"
   local id
   while IFS= read -r id; do
@@ -338,30 +387,32 @@ PY
 
 # Scan Claude tasks dir for still-open shell outputs → outstanding JSON array.
 bg_live_task_outputs_json() {
-  local session_id="$1" tasks_dir
+  local session_id="$1"
+  local -a tasks_dirs=()
   command -v jq >/dev/null 2>&1 || { printf '%s' '[]'; return 0; }
-  tasks_dir="$(bg_claude_tasks_dir "$session_id" 2>/dev/null || true)"
-  if [[ -z "$tasks_dir" || ! -d "$tasks_dir" ]]; then
+  bg_tasks_dirs_into "$session_id"
+  if [[ ${#tasks_dirs[@]} -eq 0 ]]; then
     printf '%s' '[]'
     return 0
   fi
-  python3 "$BG_TASK_OUTPUTS_PY" live "$tasks_dir" 2>/dev/null || printf '%s' '[]'
+  python3 "$BG_TASK_OUTPUTS_PY" live "${tasks_dirs[@]}" 2>/dev/null || printf '%s' '[]'
 }
 
 # Merge sidecar collect + still-live entry.bg.tasks + live task outputs.
 # Usage: bg_collect_outstanding_rich <session_id> [stdin_json] [entry_bg_tasks_json]
 bg_collect_outstanding_rich() {
   local session_id="$1" stdin_json="${2:-}" entry_tasks="${3:-[]}"
-  local from_side from_live tasks_dir
+  local from_side from_live
+  local -a tasks_dirs=()
   command -v jq >/dev/null 2>&1 || { printf '%s' '[]'; return 0; }
   from_side="$(bg_collect_outstanding "$session_id" "$stdin_json")"
   from_live="$(bg_live_task_outputs_json "$session_id")"
   if [[ -z "$entry_tasks" ]] || ! printf '%s' "$entry_tasks" | jq -e . >/dev/null 2>&1; then
     entry_tasks='[]'
   fi
-  tasks_dir="$(bg_claude_tasks_dir "$session_id" 2>/dev/null || true)"
+  bg_tasks_dirs_into "$session_id"
   # Drop entry tasks whose output already finished (exited/killed).
-  entry_tasks="$(ENTRY_JSON="$entry_tasks" python3 "$BG_TASK_OUTPUTS_PY" filter "$tasks_dir" 2>/dev/null \
+  entry_tasks="$(ENTRY_JSON="$entry_tasks" python3 "$BG_TASK_OUTPUTS_PY" filter ${tasks_dirs[@]+"${tasks_dirs[@]}"} 2>/dev/null \
     || printf '%s' '[]')"
   jq -c -n --argjson side "$from_side" --argjson live "$from_live" \
     --argjson entry "$entry_tasks" '

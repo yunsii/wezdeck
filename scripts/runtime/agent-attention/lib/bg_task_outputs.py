@@ -8,10 +8,13 @@ a 23 s foreground grep showed as 后台 1 个仍在运行 for twelve hours). A
 running task's shell holds its output open, so on Linux an unmarked file
 nobody holds is finished too. Without /proc the marker is all we have.
 
-  bg_task_outputs.py live <tasks_dir>
-      outstanding JSON array of the unfinished outputs in the dir
-  bg_task_outputs.py filter <tasks_dir>   (ENTRY_JSON: tasks array)
+  bg_task_outputs.py live <tasks_dir>...
+      outstanding JSON array of the unfinished outputs in the dirs
+  bg_task_outputs.py filter <tasks_dir>...   (ENTRY_JSON: tasks array)
       the entries whose output is not known finished
+
+Several dirs: one Claude process's session ids (/clear rotates the id, but
+task output stays under the id the process started with).
 """
 
 import json
@@ -23,13 +26,13 @@ from pathlib import Path
 FINISHED = re.compile(r"\[exited with code|\n\[killed\]\s*$|^\[killed\]\s*$", re.M)
 
 
-def held_paths(root):
-    """Paths under root some process holds open; None when /proc can't say."""
+def held_paths(roots):
+    """Paths under roots some process holds open; None when /proc can't say."""
     proc = Path(os.environ.get("WEZTERM_ATTENTION_PROC_ROOT") or "/proc")
     if not proc.is_dir():
         return None
     # /proc fd links are canonical paths
-    prefix = os.path.realpath(root).rstrip("/") + "/"
+    prefixes = tuple(os.path.realpath(r).rstrip("/") + "/" for r in roots)
     held = set()
     try:
         pids = [p for p in os.listdir(proc) if p.isdigit()]
@@ -46,20 +49,28 @@ def held_paths(root):
                 target = os.readlink(fd_dir / fd)
             except OSError:
                 continue
-            if target.startswith(prefix):
+            if target.startswith(prefixes):
                 held.add(target)
     return held
 
 
 class Outputs:
-    def __init__(self, tasks_dir):
-        self.dir = Path(tasks_dir) if tasks_dir else None
+    def __init__(self, tasks_dirs):
+        self.dirs = [Path(d) for d in tasks_dirs if d]
         self._held = False  # not scanned yet
 
     def held(self):
         if self._held is False:
-            self._held = held_paths(self.dir)
+            self._held = held_paths(self.dirs)
         return self._held
+
+    def path(self, tid):
+        """The task's output in the first dir that has it, else in the first."""
+        for d in self.dirs:
+            p = d / f"{tid}.output"
+            if p.exists() or p.is_symlink():
+                return p
+        return self.dirs[0] / f"{tid}.output"
 
     def finished(self, path):
         """True / False, or None when the file can't be read."""
@@ -75,7 +86,7 @@ class Outputs:
 
 def live(out):
     rows = []
-    for p in sorted(out.dir.glob("*.output")):
+    for p in sorted(q for d in out.dirs if d.is_dir() for q in d.glob("*.output")):
         if p.is_symlink() or out.finished(p) is not False:
             continue
         name = p.name[: -len(".output")]
@@ -93,10 +104,10 @@ def keep(out, entry):
         tid = (t or {}).get("id") or ""
         if not tid:
             continue
-        if out.dir is None:
+        if not out.dirs:
             alive.append(t)
             continue
-        p = out.dir / f"{tid}.output"
+        p = out.path(tid)
         if p.is_symlink():
             continue
         if p.is_file() and out.finished(p) is True:
@@ -106,10 +117,10 @@ def keep(out, entry):
 
 
 def main(argv):
-    mode, tasks_dir = argv[1], (argv[2] if len(argv) > 2 else "")
-    out = Outputs(tasks_dir)
+    mode = argv[1]
+    out = Outputs(argv[2:])
     if mode == "live":
-        rows = live(out) if out.dir and out.dir.is_dir() else []
+        rows = live(out)
     else:
         rows = keep(out, json.loads(os.environ.get("ENTRY_JSON") or "[]"))
     print(json.dumps(rows, ensure_ascii=False))

@@ -52,3 +52,36 @@ func TestEnrichBackground(t *testing.T) {
 		t.Fatal("unsafe ids must be refused")
 	}
 }
+
+// After /clear the session id rotates, but the task output stays under the
+// id the process started with: the tail still comes from there.
+func TestBgOutputTailRotatedSession(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("WEZTERM_ATTENTION_CLAUDE_TASKS_ROOT", root)
+	first := "0f3c2b1a-1111-2222-3333-444455556666"
+	now := "9a8b7c6d-1111-2222-3333-444455556666"
+	tasks := filepath.Join(root, "claude-1000", "proj", first, "tasks")
+	if err := os.MkdirAll(tasks, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(root, "claude-1000", "proj", now), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(tasks, "b2y.output"), []byte("deploying\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := bgOutputTail(now, "b2y"); len(got) != 1 || got[0] != "deploying" {
+		t.Fatalf("tail %q", got)
+	}
+	// another project's dirs are not searched
+	other := filepath.Join(root, "claude-1000", "other", "x", "tasks")
+	if err := os.MkdirAll(other, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(other, "c3z.output"), []byte("nope\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := bgOutputTail(now, "c3z"); got != nil {
+		t.Fatalf("other project leaked: %q", got)
+	}
+}

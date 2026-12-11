@@ -106,6 +106,45 @@ assert_eq "finished task leaves the sidecar" '[]' \
 unset WEZTERM_ATTENTION_PROC_ROOT WEZTERM_ATTENTION_CLAUDE_TASKS_ROOT WEZDECK_ATTENTION_STATE_PATH
 rm -rf "$sandbox"
 
+# Case — /clear rotates the session id, but Claude keeps writing task output
+# under the id it started with (sessions/<pid>.json formerNames). Looking at
+# the current id only kept 41 finished tasks as 仍在运行 (2026-12-11).
+sandbox="$(mktemp -d)"
+guard_sandbox_paths "$sandbox/wezterm-runtime"
+old="$sandbox/claude-1000/-home-u-proj/sid-first/tasks"
+mkdir -p "$old" "$sandbox/claude-1000/-home-u-proj/sid-now" "$sandbox/proc/9/fd" \
+  "$sandbox/sessions" "$sandbox/wezterm-runtime/state/agent-attention/bg-sidecar"
+printf 'ok\n[exited with code 0]\n' > "$old/t-done.output"
+printf 'bye\n[killed]\n' > "$old/t-killed.output"
+printf 'tick\n' > "$old/t-live.output"
+printf 'stale\n' > "$old/t-unheld.output"
+ln -s "$(cd "$old" && pwd -P)/t-live.output" "$sandbox/proc/9/fd/1"
+printf '%s\n' '{"pid":1,"sessionId":"sid-now","formerNames":[{"name":"a","sessionId":"sid-mid"},{"name":"b","sessionId":"sid-first"}]}' \
+  > "$sandbox/sessions/1.json"
+# another process that lists sid-now as former must not lend its ids
+printf '%s\n' '{"pid":2,"sessionId":"sid-other","formerNames":[{"name":"c","sessionId":"sid-now"}]}' \
+  > "$sandbox/sessions/2.json"
+export WEZDECK_ATTENTION_STATE_PATH="$sandbox/wezterm-runtime/state/agent-attention/attention.json"
+export WEZTERM_ATTENTION_CLAUDE_TASKS_ROOT="$sandbox"
+export WEZTERM_ATTENTION_CLAUDE_SESSIONS_DIR="$sandbox/sessions"
+export WEZTERM_ATTENTION_PROC_ROOT="$sandbox/proc"
+assert_eq "session ids: current, then formerNames" \
+  "sid-now sid-mid sid-first" "$(bg_claude_session_ids sid-now | xargs)"
+assert_eq "tasks dirs: the first id's dir" "$old" "$(bg_claude_tasks_dirs sid-now)"
+assert_eq "no sessions file: current id only" "sid-x" "$(bg_claude_session_ids sid-x | xargs)"
+entry='[{"id":"t-done"},{"id":"t-killed"},{"id":"t-live"},{"id":"t-unheld"}]'
+assert_eq "rotated id: finished entry tasks drop, the running one stays" '["t-live"]' \
+  "$(bg_collect_outstanding_rich sid-now "" "$entry" | jq -c 'map(.id)')"
+assert_eq "rotated id: live scan reads the first id's dir" '["t-live"]' \
+  "$(bg_live_task_outputs_json sid-now | jq -c 'map(.id)')"
+bg_sidecar_add sid-now t-done shell x
+bg_sidecar_add sid-now t-live shell y
+assert_eq "rotated id: sidecar reconcile drops the finished one" '["t-live"]' \
+  "$(bg_reconcile_claude_sidecar sid-now | jq -c 'map(.id)')"
+unset WEZTERM_ATTENTION_PROC_ROOT WEZTERM_ATTENTION_CLAUDE_TASKS_ROOT \
+  WEZTERM_ATTENTION_CLAUDE_SESSIONS_DIR WEZDECK_ATTENTION_STATE_PATH
+rm -rf "$sandbox"
+
 echo
 if (( fail > 0 )); then
   echo "$pass passed, $fail failed"
