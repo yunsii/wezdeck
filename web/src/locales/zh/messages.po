@@ -2558,11 +2558,11 @@ msgstr "失败：{reason}"
 msgid "Failure or merge conflict"
 msgstr "异常或合并冲突"
 
-#: src/features/session-statusbar.tsx:433
+#: src/features/session-statusbar.tsx:449
 msgid "Fast"
 msgstr "Fast"
 
-#: src/features/session-statusbar.tsx:430
+#: src/features/session-statusbar.tsx:446
 msgid "Fast mode enabled"
 msgstr "已启用 Fast 模式"
 
@@ -4858,7 +4858,7 @@ msgstr "验收通过待交付"
 msgid "Reason"
 msgstr "原因"
 
-#: src/features/session-statusbar.tsx:420
+#: src/features/session-statusbar.tsx:436
 msgid "Reasoning effort: {effort}"
 msgstr "思考深度：{effort}"
 

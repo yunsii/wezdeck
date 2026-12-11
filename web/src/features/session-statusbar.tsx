@@ -414,6 +414,22 @@ export function SessionStatusBar({
               {model}
             </SessionTag>
           ) : null}
+          {/* the mode switch and what runs in the background before effort /
+              fast: one line on a phone folds its tail behind +N, and the
+              shell count hid there (2026-12-11) */}
+          {mode ? (
+            <ModeTag
+              mode={mode}
+              family={family}
+              busy={busy}
+              switching={permissionSwitching}
+              onSwitchPermission={onSwitchPermission}
+            />
+          ) : null}
+          {shells.length ? <Background kind="shell" tasks={shells} /> : null}
+          {monitors.length ? (
+            <Background kind="monitor" tasks={monitors} />
+          ) : null}
           {effort ? (
             <SessionTag
               icon={Brain}
@@ -432,19 +448,6 @@ export function SessionStatusBar({
             >
               {t`Fast`}
             </SessionTag>
-          ) : null}
-          {mode ? (
-            <ModeTag
-              mode={mode}
-              family={family}
-              busy={busy}
-              switching={permissionSwitching}
-              onSwitchPermission={onSwitchPermission}
-            />
-          ) : null}
-          {shells.length ? <Background kind="shell" tasks={shells} /> : null}
-          {monitors.length ? (
-            <Background kind="monitor" tasks={monitors} />
           ) : null}
           {metrics.map((metric) => (
             <UsageTag key={metric.id} metric={metric} usage={data.usage} />

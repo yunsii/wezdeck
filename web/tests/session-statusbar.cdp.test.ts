@@ -89,6 +89,19 @@ describe('Status bar', () => {
       await opensUp('status-shell', 'background-tasks')
       await opensUp('status-monitor', 'background-tasks')
       expect(await page.getByTestId('background-tasks').count()).toBe(0)
+      // the reported phone: ~280 CSS px of status bar. Static effort / Fast
+      // fold behind +N first; the shell count hid there (2026-12-11)
+      await page.setViewportSize({ width: 280, height: 700 })
+      await expect
+        .poll(() =>
+          page.getByTestId('statusbar-agent').evaluate((el) => {
+            const box = el.getBoundingClientRect()
+            const shell = el.querySelector('[data-testid="status-shell"]')
+            const r = shell?.getBoundingClientRect()
+            return Boolean(r && r.width > 0 && r.bottom <= box.bottom + 1)
+          }),
+        )
+        .toBe(true)
       await context.close()
     },
   )

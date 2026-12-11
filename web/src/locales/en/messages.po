@@ -2561,11 +2561,11 @@ msgstr "Failed: {reason}"
 msgid "Failure or merge conflict"
 msgstr "Failure or merge conflict"
 
-#: src/features/session-statusbar.tsx:433
+#: src/features/session-statusbar.tsx:449
 msgid "Fast"
 msgstr "Fast"
 
-#: src/features/session-statusbar.tsx:430
+#: src/features/session-statusbar.tsx:446
 msgid "Fast mode enabled"
 msgstr "Fast mode enabled"
 
@@ -4861,7 +4861,7 @@ msgstr "Ready to deliver"
 msgid "Reason"
 msgstr "Reason"
 
-#: src/features/session-statusbar.tsx:420
+#: src/features/session-statusbar.tsx:436
 msgid "Reasoning effort: {effort}"
 msgstr "Reasoning effort: {effort}"
 
