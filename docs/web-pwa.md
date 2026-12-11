@@ -394,7 +394,7 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   over 8 jumps to the newest; the page stays pinned to the bottom while a reply grows
   (`chat-scroll.ts`: growth glides a fifth of what is left per frame, a
   keyboard resize jumps, a live thread eases its items' box on a critically damped spring, its clip
-  rounded like the bubbles, its edge a veil fading into the bubble (solid for the 10 px padding, fades out on catching up) (`chat-grow.tsx`, `data-growing`; not in the first 1.5 s, only while following the bottom; an item growing above the last one, or anything pushing a queued bubble down, snaps, so rows, cards and the bubble under it never bob) while the end is held so the turn
+  rounded like the bubbles, its edge a veil fading into the bubble (solid for the 10 px padding, fades out on catching up) (`chat-grow.tsx`, `data-growing`; not in the first 1.5 s, only while following the bottom; an item growing above the last one, or anything pushing a queued bubble down, snaps, so rows, cards and the bubble under it never bob; its height is whole pixels, as the held end is, or the turn line shimmered 0–1 px through every ease) while the end is held so the turn
   line stays put — 交互调试 › 长回复 / 工具调用, `chat-stream.cdp`; only a
   finger, wheel or key can unpin it, never the
   page's own scrolling; a finger dragging the history down unpins at once

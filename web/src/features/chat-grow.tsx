@@ -37,6 +37,16 @@ const OMEGA = 14
  */
 const CLIP = 'inset(0 round 0 0 0.75rem 0.75rem)'
 
+/**
+ * The box's height in whole pixels, never a fraction: a pinned scroller holds
+ * its end in whole pixels (scrollHeight and scrollTop round, at DPR 3 too),
+ * so a fractional box left the turn line under it 0–1 px off — every frame of
+ * an ease, and again with each batch of a streaming reply, it shimmered
+ * (2026-12-11, a phone at DPR 3: 281 frames moved, steps up to 3 device px).
+ * Rounded up, so the clip never cuts the last fraction of a line.
+ */
+const wholePx = (height: number) => `${Math.ceil(height - 0.01)}px`
+
 const markGrowing = (box: HTMLElement, on: boolean) => {
   if (on) {
     box.setAttribute('data-growing', '')
@@ -142,14 +152,14 @@ export function SmoothGrow({
         shown = target
         speed = 0
         frame = 0
-        box.style.height = `${shown}px`
+        box.style.height = wholePx(shown)
         markGrowing(box, false)
         return
       }
       speed += (OMEGA * OMEGA * left - 2 * OMEGA * speed) * dt
       shown = Math.min(target, shown + speed * dt)
       if (shown === target) speed = 0
-      box.style.height = `${shown}px`
+      box.style.height = wholePx(shown)
       markGrowing(box, true)
       frame = requestAnimationFrame(step)
     }
@@ -172,7 +182,7 @@ export function SmoothGrow({
       // clip the bottom only: a list's two-digit marker (11.) hangs left of
       // the box, and overflow: hidden cut its first digit down to a dot
       box.style.overflowY = 'clip'
-      box.style.height = `${shown}px`
+      box.style.height = wholePx(shown)
     }
     const scroller = box.closest<HTMLElement>('.overflow-y-auto')
     const following = () => !scroller?.hasAttribute('data-unpinned')
@@ -205,7 +215,7 @@ export function SmoothGrow({
         : 0
       shown = target
       speed = 0
-      box.style.height = `${shown}px`
+      box.style.height = wholePx(shown)
       if (scroller && following()) {
         markOwnScroll(scroller, 'hold')
         scroller.scrollTop = scroller.scrollHeight - scroller.clientHeight - gap

@@ -58,7 +58,9 @@ describe('Streaming reply', () => {
       `stream: frames=${frames.length} turn-line spread=${spread.toFixed(1)}px reply grew=${grew.toFixed(0)}px`,
     )
     expect(grew).toBeGreaterThan(100)
-    expect(spread).toBeLessThan(2)
+    // not even a fraction: a fractional box height left the line 0–1 px off
+    // each frame, which read as a shimmer on a phone (2026-12-11)
+    expect(spread).toBeLessThan(0.1)
     // the reply's height steps: no single 60 Hz frame jumps a whole line
     // (a dropped frame catches up two frames' easing at once)
     const steps = settled.slice(1).map((f, i) => {
@@ -153,7 +155,9 @@ describe('Streaming reply', () => {
         .filter((v, i, a) => v !== a[i - 1])
         .join(','),
     )
-    expect(spread).toBeLessThan(2)
+    // not even a fraction: a fractional box height left the line 0–1 px off
+    // each frame, which read as a shimmer on a phone (2026-12-11)
+    expect(spread).toBeLessThan(0.1)
     await context.close()
   })
 
