@@ -10,17 +10,21 @@ const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 
 const SHOT = process.env.WEZDECK_ROW_SWITCH_SHOT
 
-/** every frame for `ms` after `act`: the block's top, and each live or
- *  leaving row's veil (its ::before background alpha) by session id */
+/** every frame for `ms` after `act`: the rows painted in the open tint (by
+ *  session id, joined with +), and each live or leaving row's veil (its
+ *  ::before background alpha) */
 async function framesOf(page: Page, act: () => Promise<void>, ms = 500) {
   await page.evaluate((span) => {
-    type Frame = { top: number; veil: Record<string, number> }
+    type Frame = { open: string; veil: Record<string, number> }
     const out: Array<Frame> = []
     ;(window as unknown as { __frames: Array<Frame> }).__frames = out
     const list = document.querySelector('[data-testid=row-switch-list]')!
-    const block = list.querySelector<HTMLElement>(
-      ':scope > [data-slide-indicator]',
-    )!
+    const probe = document.createElement('i')
+    probe.style.backgroundColor =
+      'color-mix(in srgb, var(--list-row-accent) var(--row-tint-open), transparent)'
+    list.append(probe)
+    const openTint = getComputedStyle(probe).backgroundColor
+    probe.remove()
     // rgba(r, g, b, a) or color(srgb r g b / a); an opaque colour is 1
     const alpha = (bg: string) => {
       const slash = /\/\s*([\d.]+)\s*\)$/.exec(bg)
@@ -32,20 +36,24 @@ async function framesOf(page: Page, act: () => Promise<void>, ms = 500) {
     const until = performance.now() + span
     const step = () => {
       const veil: Record<string, number> = {}
+      const open: Array<string> = []
       for (const li of list.querySelectorAll<HTMLElement>(
         'li[data-worktree]',
       )) {
-        const id =
-          li.querySelector<HTMLElement>('[data-session]')?.dataset.session ?? ''
-        const key = li.hasAttribute('data-leaving') ? `${id}:leaving` : id
-        veil[key] = alpha(getComputedStyle(li, '::before').backgroundColor)
+        const row = li.querySelector<HTMLElement>('[data-session]')
+        const id = row?.dataset.session ?? ''
+        const leaving = li.hasAttribute('data-leaving')
+        veil[leaving ? `${id}:leaving` : id] = alpha(
+          getComputedStyle(li, '::before').backgroundColor,
+        )
+        if (
+          !leaving &&
+          row &&
+          getComputedStyle(row).backgroundColor === openTint
+        )
+          open.push(id.replace(/^demo-row-|-0$/g, ''))
       }
-      // relative to the list: the page may still be scrolling to the demo
-      out.push({
-        top:
-          block.getBoundingClientRect().top - list.getBoundingClientRect().top,
-        veil,
-      })
+      out.push({ open: open.join('+'), veil })
       if (performance.now() < until) requestAnimationFrame(step)
     }
     requestAnimationFrame(step)
@@ -56,103 +64,34 @@ async function framesOf(page: Page, act: () => Promise<void>, ms = 500) {
     () =>
       (
         window as unknown as {
-          __frames: Array<{ top: number; veil: Record<string, number> }>
+          __frames: Array<{ open: string; veil: Record<string, number> }>
         }
       ).__frames,
   )
 }
 
+type Frames = Awaited<ReturnType<typeof framesOf>>
 type RowTop = (id: string) => Promise<number>
 
-/** a mouse click moves the block on the press, with no press tint ahead of it */
-async function checkPressSlide(page: Page, demo: Locator, rowTop: RowTop) {
-  // a mouse click (hovered, pressed): the target row must not light up
-  // with the open-row tint before the block arrives — under the block a
-  // selected row shows only its hover / press (2026-12-10: it showed the
-  // full tint at once, then the block slid over it)
-  const tintOf = (id: string, tint = '--row-tint-open') =>
-    demo
-      .locator(`li:not([data-leaving]) [data-session="demo-row-${id}-0"]`)
-      .evaluate((el, tint) => {
-        const probe = document.createElement('i')
-        probe.style.backgroundColor = `color-mix(in srgb, var(--list-row-accent) var(${tint}), transparent)`
-        el.append(probe)
-        const fill = getComputedStyle(probe).backgroundColor
-        probe.remove()
-        return fill
-      }, tint)
-  const openTint = await tintOf('switch-c')
-  const pressTint = await tintOf('switch-c', '--row-tint-press')
-  const target = demo.locator(
-    'li:not([data-leaving]) [data-session="demo-row-switch-c-0"]',
-  )
-  const box = (await target.boundingBox())!
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-  await page.waitForTimeout(200)
-  await page.evaluate(() => {
-    const out: Array<string> = []
-    ;(window as unknown as { __bg: Array<string> }).__bg = out
-    const row = document.querySelector(
-      '[data-testid=row-switch-list] [data-session="demo-row-switch-c-0"]',
-    )!
-    const until = performance.now() + 400
-    const step = () => {
-      out.push(getComputedStyle(row).backgroundColor)
-      if (performance.now() < until) requestAnimationFrame(step)
-    }
-    requestAnimationFrame(step)
-  })
-  const blockTop = () =>
-    page.evaluate(() => {
-      const list = document.querySelector('[data-testid=row-switch-list]')!
-      const block = list.querySelector(':scope > [data-slide-indicator]')!
-      return (
-        block.getBoundingClientRect().top - list.getBoundingClientRect().top
-      )
-    })
-  const targetTop = await rowTop('switch-c')
-  const startTop = await blockTop()
-  // the press itself moves the block (2026-12-11: the row lit up first,
-  // then the block came on release)
-  await page.mouse.down()
-  await page.waitForTimeout(80)
-  const pressedTop = await blockTop()
+/** the open tint goes from one row to the other in one step: every frame
+ *  shows exactly the old row or the new one, never both, none or a third */
+function switched(frames: Frames, from: string, to: string) {
+  const seen = frames.map((f) => f.open)
   expect(
-    Math.abs(pressedTop - startTop),
-    `block during the press: ${startTop} → ${pressedTop} (row ${targetTop})`,
-  ).toBeGreaterThan(1)
-  await page.mouse.up()
-  await page.waitForTimeout(450)
-  expect(Math.abs((await blockTop()) - targetTop)).toBeLessThan(1)
-  const fills = await page.evaluate(
-    () => (window as unknown as { __bg: Array<string> }).__bg,
-  )
-  expect(fills, `row fills: ${[...new Set(fills)].join(' | ')}`).not.toContain(
-    openTint,
-  )
+    seen.every((f) => f === from || f === to),
+    seen.join(' '),
+  ).toBe(true)
+  const at = seen.indexOf(to)
+  expect(at, seen.join(' ')).toBeGreaterThanOrEqual(0)
   expect(
-    fills,
-    `no press darkening ahead of the block: ${[...new Set(fills)].join(' | ')}`,
-  ).not.toContain(pressTint)
-
-  // pressed, then let go off the row: no click, the block goes back
-  const other = (await demo
-    .locator('li:not([data-leaving]) [data-session="demo-row-switch-d-0"]')
-    .boundingBox())!
-  await page.mouse.move(other.x + other.width / 2, other.y + other.height / 2)
-  await page.mouse.down()
-  await page.waitForTimeout(60)
-  await page.mouse.move(other.x + other.width / 2, other.y - 400)
-  await page.mouse.up()
-  await page.waitForTimeout(450)
-  expect(Math.abs((await blockTop()) - targetTop)).toBeLessThan(1)
+    seen.slice(at).every((f) => f === to),
+    seen.join(' '),
+  ).toBe(true)
 }
 
-/** t: a row jumping within its section leaves and arrives, the rows between follow */
-/** a finger's press: the block waits for the lift (a press may scroll), so
- *  the held row must not take the press colour ahead of it (2026-12-11,
- *  phone: it lit up under the finger, then the block slid over) */
-async function checkTouchPress(page: Page, demo: Locator, rowTop: RowTop) {
+/** a finger's press: no press colour on the held row (2026-12-11, phone:
+ *  press + mark stacked into a darker flash); the lift opens it */
+async function checkTouchPress(page: Page, demo: Locator) {
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true })
   await cdp.send('DOM.enable')
@@ -178,10 +117,7 @@ async function checkTouchPress(page: Page, demo: Locator, rowTop: RowTop) {
       type: 'touchEnd',
       touchPoints: [],
     })
-    await page.waitForTimeout(450)
-    expect(
-      Math.abs((await blockTopOf(page)) - (await rowTop(id))),
-    ).toBeLessThan(1)
+    await expect.poll(() => row.getAttribute('aria-current')).toBe('page')
   }
   await tap('switch-d', async () => {
     // headless Chrome sets no :active for an emulated touch; force it
@@ -205,14 +141,6 @@ async function checkTouchPress(page: Page, demo: Locator, rowTop: RowTop) {
   await tap('switch-c')
   await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false })
   await cdp.detach()
-}
-
-async function blockTopOf(page: Page) {
-  return page.evaluate(() => {
-    const list = document.querySelector('[data-testid=row-switch-list]')!
-    const block = list.querySelector(':scope > [data-slide-indicator]')!
-    return block.getBoundingClientRect().top - list.getBoundingClientRect().top
-  })
 }
 
 async function checkJump(page: Page, rowTop: RowTop) {
@@ -273,7 +201,7 @@ describe('Session row switch demo', () => {
     await browser.close()
   })
 
-  it('slides the tint by keyboard, fades a row out and in across sections, and slows ×4', async () => {
+  it('switches the open row at once by key, click and touch, fades a row out and in across sections, and slows ×4', async () => {
     const context = await browser.newContext({
       viewport: { width: 1280, height: 900 },
       locale: 'zh-CN',
@@ -307,7 +235,7 @@ describe('Session row switch demo', () => {
           })
           .toBe(true)
       await focusArea()
-      const rowTop = (id: string) =>
+      const rowTop: RowTop = (id) =>
         demo
           .locator(`li:not([data-leaving]) [data-session="demo-row-${id}-0"]`)
           .evaluate(
@@ -319,30 +247,27 @@ describe('Session row switch demo', () => {
           )
       await page.waitForTimeout(300)
       if (SHOT) await demo.screenshot({ path: `${SHOT}-1.png` })
-
-      // ↓: from the first row to the second, several frames between
-      const from = await rowTop('switch-a')
-      const to = await rowTop('switch-b')
-      const slide = await framesOf(page, () => page.keyboard.press('j'))
-      const between = (frames: typeof slide) =>
-        frames.filter((f) => f.top > from + 1 && f.top < to - 1).length
-      const current = await demo
-        .locator('[aria-current=page]')
-        .evaluateAll((els) =>
-          els.map((el) => (el as HTMLElement).dataset.session),
-        )
-      const focused = await page.evaluate(
-        () =>
-          `${document.activeElement?.tagName}.${document.activeElement?.getAttribute('aria-label') ?? ''}`,
-      )
       expect(
-        between(slide),
-        `${from} → ${to}: ${slide.map((f) => f.top.toFixed(1)).join(',')}; open ${current}; focus ${focused}`,
-      ).toBeGreaterThanOrEqual(2)
-      expect(Math.abs(slide[slide.length - 1].top - to)).toBeLessThan(1)
+        await demo.locator('[data-slide-indicator]').count(),
+        'no sliding block',
+      ).toBe(0)
 
-      await checkPressSlide(page, demo, rowTop)
-      await checkTouchPress(page, demo, rowTop)
+      // ↓, then a click: one step each (2026-12-11: the block that slid
+      // over read as unnatural, wide as on a phone)
+      switched(
+        await framesOf(page, () => page.keyboard.press('j'), 300),
+        'switch-a',
+        'switch-b',
+      )
+      const target = demo.locator(
+        'li:not([data-leaving]) [data-session="demo-row-switch-c-0"]',
+      )
+      switched(
+        await framesOf(page, () => target.click(), 300),
+        'switch-b',
+        'switch-c',
+      )
+      await checkTouchPress(page, demo)
       await page.mouse.move(0, 0)
       await focusArea()
       await page.keyboard.press('k')
@@ -352,9 +277,11 @@ describe('Session row switch demo', () => {
       // and unveiled where it lands; the leaving copy cannot be tapped
       const moved = await framesOf(page, () => page.keyboard.press('e'), 700)
       const id = 'demo-row-switch-b-0'
-      const leaving = moved
-        .filter((f) => `${id}:leaving` in f.veil)
-        .map((f) => f.veil[`${id}:leaving`])
+      const leavingOf = (frames: Frames) =>
+        frames
+          .filter((f) => `${id}:leaving` in f.veil)
+          .map((f) => f.veil[`${id}:leaving`])
+      const leaving = leavingOf(moved)
       const arriving = moved.filter((f) => id in f.veil).map((f) => f.veil[id])
       expect(
         leaving.some((v) => v > 0.1 && v < 0.9),
@@ -365,36 +292,28 @@ describe('Session row switch demo', () => {
         `arriving ${arriving}`,
       ).toBe(true)
       expect(arriving[arriving.length - 1]).toBe(0)
-      // the block followed the row into its new place
-      expect(
-        Math.abs(moved[moved.length - 1].top - (await rowTop('switch-b'))),
-      ).toBeLessThan(1)
+      // still the open row where it landed
+      expect(moved[moved.length - 1].open).toBe('switch-b')
       if (SHOT) await demo.screenshot({ path: `${SHOT}-2.png` })
 
       await checkJump(page, rowTop)
 
-      // s: slow motion — the same one-row slide takes about four times
-      // the frames
+      // s: slow motion — e again moves switch-b back: its veil takes
+      // about four times the frames it took on the way in
+      const fading = (frames: Frames) =>
+        leavingOf(frames).filter((v) => v > 0.05 && v < 0.95).length
       await page.keyboard.press('s')
       await expect.poll(() => demo.getAttribute('data-slow')).toBe('')
-      // t put switch-d first: g goes there, j to switch-a below it
-      const a = await rowTop('switch-d')
-      await page.keyboard.press('g')
-      await page.waitForTimeout(1500)
-      const b = await rowTop('switch-a')
-      const slowFrames = await framesOf(
-        page,
-        () => page.keyboard.press('j'),
-        1200,
-      )
-      const slowBetween = slowFrames.filter(
-        (f) => f.top > Math.min(a, b) + 1 && f.top < Math.max(a, b) - 1,
-      ).length
-      expect(slowBetween).toBeGreaterThan(between(slide) * 2)
+      const slow = await framesOf(page, () => page.keyboard.press('e'), 2400)
+      expect(
+        fading(slow),
+        `slow ${fading(slow)} vs ${fading(moved)}`,
+      ).toBeGreaterThan(fading(moved) * 2)
     } finally {
       await context.close()
     }
   }, 60_000)
+
   it('shows a phone no sliding block, only the last-opened mark, as its list does', async () => {
     const context = await browser.newContext({
       viewport: { width: 400, height: 860 },

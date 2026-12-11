@@ -87,13 +87,13 @@ create action is `PrimaryAction`: solid accent, 36 px high, `＋ 新会话` /
 `＋ 新工单` on a wide screen, the same 36 px square `＋` on a phone. One per
 list; everything else is ghost.
 
-### 3. Selection — a light tint that slides
+### 3. Selection — a light tint, switched at once
 
 Kinds by role, not by page:
 
 | Role | Look |
 |---|---|
-| List row (the open item of a split) | **a light tint of the accent, whole row, text in its own ink**; in 会话 / 工单 one block slides from row to row (`RowSelectionIndicator`, [`web-motion.md`](web-motion.md#spec)), settings-style menus (主机 / 我的 / 诊断) swap at once |
+| List row (the open item of a split) | **a light tint of the accent, whole row, text in its own ink**; it switches at once, no slide ([`web-motion.md`](web-motion.md#spec); a block sliding between rows, 2026-12-10 → 12-11, read as unnatural), as settings-style menus (主机 / 我的 / 诊断) do |
 | Navigation (rail) | tinted pill behind icon + label |
 | Navigation (phone tab bar) | accent colour on icon + label only, no pill (iOS / Telegram tab bar; the pill behind a small icon read as odd, 2026-12-04) |
 | Segmented filter | one sliding thumb (§5) |
@@ -102,9 +102,9 @@ The selected row is the accent at `--row-tint-open` (15 %, dark 24 %) over the
 list, one step past hover (9 %) and press (12 %); its title, secondary text,
 status words, tags and dots keep their own colours, held to 4.5:1 on it by
 `theme-contrast.unit.test.ts`. It was Telegram solid (white on
-`--row-selected`) until 2026-12-10: that ink could not ride a block sliding
-between rows — the text turned white before the fill arrived — so the open
-row became the tint the reference used (dev_ya's November recap). Hover and
+`--row-selected`) until 2026-12-10, when the open row became the tint the
+reference used (dev_ya's November recap); the tint stayed when the block
+that slid it between rows went (12-11). Hover and
 press keep the tinted `.list-row` states. **Hover** answers to any input that
 can hover (`any-hover: hover` — Tailwind's `hover:` is redefined in
 `styles.css`, `.list-row:hover` likewise): `hover: hover` asks the primary

@@ -254,11 +254,7 @@ li[data-worktree][data-handled]::after {
    z-index 1, an ActiveOpacityAnimation inside a scroller promotes sibling
    rows below it into temporary multi-row Overlap GPU layers for 150 ms and
    destroys them on finish, flashing several rows together on HiDPI GPU
-   tablets (verified via CDP LayerTree.compositingReasons, 2026-11-27).
-   The open row keeps its own hover / press fill under the selection surface:
-   clearing it on select left the pressed row empty while the surface glided
-   over from the last one — tint, blank, tint (web-frame-probe snap,
-   2026-12-03). */
+   tablets (verified via CDP LayerTree.compositingReasons, 2026-11-27). */
 .list-row {
   position: relative;
   background-color: transparent;
@@ -302,19 +298,10 @@ li[data-worktree][data-handled]::after {
     transparent
   );
 }
-/* a mouse press under the sliding block moves the block at once
-   (slide-indicator.tsx): the row keeps its hover, no press darkening ahead
-   of the block */
-[data-row-indicator][data-press-slide] .list-row:active {
-  background-color: color-mix(
-    in srgb,
-    var(--list-row-accent) var(--row-tint-hover),
-    transparent
-  );
-}
-/* a finger's press: the block slides on the lift, and a press colour held
-   until then lit the row first — no press tint (slide-indicator.tsx) */
-[data-row-indicator][data-press-by='touch'] .list-row:active {
+/* a finger's press: the row's mark or open tint comes on the lift, and a
+   press colour held until then lit the row first, stacking under the mark
+   into a darker flash (2026-12-11) — no press tint (notePressSource) */
+[data-row-list][data-press-by='touch'] .list-row:active {
   background-color: transparent;
 }
 .list-row.row-selected::before {
@@ -322,22 +309,17 @@ li[data-worktree][data-handled]::after {
 }
 
 /* The open row: a light tint of the accent (open 15 %, dark 24 %), its text,
-   tags and status words in their own ink (docs/web-ux.md §3). Telegram solid
-   (white on --row-selected) until 2026-12-10: that ink could not ride a
-   block sliding from row to row — the text turned white before the fill
-   arrived. A list with the sliding block ([data-row-indicator], the 会话
-   list) paints the tint there and the row only marks itself; its own hover
-   and press stay under the block. Rows opt in with data-selected. */
+   tags and status words in their own ink (docs/web-ux.md §3). It switches
+   at once, on every width: a block sliding from row to row (2026-12-10 →
+   12-11) lit the target first and read as unnatural, wide as on a phone
+   (docs/web-motion.md). Rows opt in with data-selected. */
 .list-row {
   --row-fill: var(--brand-surface);
   --dot-ring: var(--brand-surface);
 }
-/* not under the sliding block: there the block is the tint, and a selected
-   row lit itself at once (hovered and pressed by the click) before the block
-   arrived (2026-12-10) — it keeps only the plain hover / press */
-html[data-theme] .list-row[data-selected]:not([data-row-indicator] *),
-html[data-theme] .list-row[data-selected]:not([data-row-indicator] *):hover,
-html[data-theme] .list-row[data-selected]:not([data-row-indicator] *):active {
+html[data-theme] .list-row[data-selected],
+html[data-theme] .list-row[data-selected]:hover,
+html[data-theme] .list-row[data-selected]:active {
   background-color: color-mix(
     in srgb,
     var(--list-row-accent) var(--row-tint-open),

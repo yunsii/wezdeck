@@ -197,10 +197,8 @@ export function SlideIndicator({
     // A mouse or pen press moves the block at once, not on release: a click
     // is ~100 ms of press, and the row lit up (hover, then press) while the
     // block waited for it (2026-12-11, "highlights first, then slides"). The
-    // press is the feedback, so a list under the block drops its press tint
-    // (deck.css, data-press-slide). Released off the item or cancelled: back.
-    // Touch keeps the click: a finger's press may start a scroll. Its press
-    // tint goes instead (notePressSource below).
+    // press is the feedback. Released off the item or cancelled: back.
+    // Touch keeps the click: a finger's press may start a scroll.
     const onDown = (event: PointerEvent) => {
       if (event.pointerType === 'touch' || event.button) return
       if (event.metaKey || event.ctrlKey || event.shiftKey) return
@@ -209,11 +207,9 @@ export function SlideIndicator({
       pending.current = hit.key
       placeOn(hit.item, hit.key, true)
       keepFollowing()
-      container.dataset.pressSlide = ''
       const end = (up: PointerEvent) => {
         window.removeEventListener('pointerup', end, true)
         window.removeEventListener('pointercancel', end, true)
-        delete container.dataset.pressSlide
         const kept =
           up.type === 'pointerup' && hit.item.contains(up.target as Node)
         if (kept || pending.current !== hit.key) return
@@ -257,14 +253,14 @@ export function SlideIndicator({
   )
 }
 
-/** On a row list's container (`[data-row-indicator]`, onPointerDownCapture):
+/** On a row list's container (`[data-row-list]`, onPointerDownCapture):
  * which kind of pointer pressed last. A finger's press shows no press tint
- * there (deck.css, data-press-by=touch): the block, or a phone's last-opened
- * mark, comes on the lift, and the press colour held until then lit the row
- * first — on a phone it stacked under the mark into a darker flash
- * (2026-12-11). Set on the list, not the block: a phone list draws none. The
- * mark outlives the press on purpose: Android drops :active a frame after
- * the click, and the next press of any kind overwrites it. */
+ * there (deck.css, data-press-by=touch): the open tint or a phone's
+ * last-opened mark comes on the lift, and the press colour held until then
+ * lit the row first — on a phone it stacked under the mark into a darker
+ * flash (2026-12-11). The mark outlives the press on purpose: Android drops
+ * :active a frame after the click, and the next press of any kind
+ * overwrites it. */
 export function notePressSource(event: ReactPointerEvent<HTMLElement>) {
   event.currentTarget.dataset.pressBy = event.pointerType
 }

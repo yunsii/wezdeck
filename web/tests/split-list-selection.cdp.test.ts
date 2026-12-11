@@ -1,5 +1,5 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
-// covers: web/src/features/session-row-motion.tsx web/src/lib/slide-indicator.tsx
+// covers: web/src/features/session-row-motion.tsx web/src/lib/slide-indicator.tsx web/src/features/session-chat-row.tsx
 // covers: web/src/features/session-list.tsx web/src/features/ticket-keys.tsx web/src/styles/deck.css
 import type { Page } from '@playwright/test'
 import { describe, expect, it } from 'vitest'
@@ -45,11 +45,11 @@ async function tapHeldPlain(page: Page, selector: string) {
 describe.runIf(attention)("The open row's tint", () => {
   const stack = stabilityStack()
 
-  // 2026-12-10: the open row's tint is one block that slides from the old row
-  // to the new (RowSelectionIndicator), drawn above the rows so no row is
-  // promoted over it (Overlap) — the 12-03 glide under the rows flickered
-  // them on HiDPI. A jump past ~3 rows fades in at the row instead.
-  it("the open row's tint slides to the next row and fades in far away, adding no row layer", async () => {
+  // 2026-12-11: the open row tints itself and switches at once, wide as on
+  // a phone — the block that slid from row to row (12-10) lit the target
+  // first and read as unnatural. No frame shows two rows or none, near or
+  // far, by key or click; the switch promotes no row to a layer.
+  it("the open row's tint switches at once, near and far, adding no row layer", async () => {
     const context = await stack.browser.newContext({
       viewport: { width: 1292, height: 866 },
       deviceScaleFactor: 2.625,
@@ -63,25 +63,37 @@ describe.runIf(attention)("The open row's tint", () => {
     await page.locator('[data-session=st-watch]').waitFor({ timeout: 20_000 })
     await page.waitForTimeout(600)
     await page.mouse.move(900, 400)
+    expect(
+      await page
+        .locator('[data-testid=session-chats] [data-slide-indicator]')
+        .count(),
+      'no sliding block',
+    ).toBe(0)
 
-    const rowTop = (id: string) =>
-      page
-        .locator(`[data-testid=session-chats] [data-session="${id}"]`)
-        .evaluate((el) => el.getBoundingClientRect().top)
-    /** the block's top and opacity every frame for `ms` after `act` */
-    const framesOf = async (act: () => Promise<void>, ms = 400) => {
+    /** the rows painted in the open tint, every frame for `ms` after `act` */
+    const framesOf = async (act: () => Promise<void>, ms = 300) => {
       await page.evaluate((span) => {
-        const out: Array<[number, number]> = []
-        ;(window as unknown as { __slide: typeof out }).__slide = out
-        const block = document.querySelector<HTMLElement>(
-          '[data-row-indicator] > [data-slide-indicator]',
-        )!
+        const list = document.querySelector('[data-testid=session-chats]')!
+        const probe = document.createElement('i')
+        probe.style.backgroundColor =
+          'color-mix(in srgb, var(--list-row-accent) var(--row-tint-open), transparent)'
+        list.append(probe)
+        const open = getComputedStyle(probe).backgroundColor
+        probe.remove()
+        const out: Array<string> = []
+        ;(window as unknown as { __tint: typeof out }).__tint = out
         const until = performance.now() + span
         const step = () => {
-          out.push([
-            block.getBoundingClientRect().top,
-            Number(getComputedStyle(block).opacity),
-          ])
+          out.push(
+            [
+              ...list.querySelectorAll<HTMLElement>(
+                'li:not([data-leaving]) [data-session]',
+              ),
+            ]
+              .filter((el) => getComputedStyle(el).backgroundColor === open)
+              .map((el) => el.dataset.session)
+              .join('+'),
+          )
           if (performance.now() < until) requestAnimationFrame(step)
         }
         requestAnimationFrame(step)
@@ -89,53 +101,36 @@ describe.runIf(attention)("The open row's tint", () => {
       await act()
       await page.waitForTimeout(ms + 100)
       return page.evaluate(
-        () =>
-          (window as unknown as { __slide: Array<[number, number]> }).__slide,
+        () => (window as unknown as { __tint: Array<string> }).__tint,
       )
     }
-    const block = page.locator('[data-row-indicator] > [data-slide-indicator]')
-    const blockTop = () =>
-      block.evaluate((el) => el.getBoundingClientRect().top)
-    // on the open row
-    expect(
-      Math.abs((await blockTop()) - (await rowTop('st-short'))),
-    ).toBeLessThan(1)
+    /** every frame shows exactly the old row or the new one */
+    const switched = (frames: Array<string>, from: string, to: string) => {
+      expect(
+        frames.every((f) => f === from || f === to),
+        frames.join(' '),
+      ).toBe(true)
+      const at = frames.indexOf(to)
+      expect(at, frames.join(' ')).toBeGreaterThanOrEqual(0)
+      expect(
+        frames.slice(at).every((f) => f === to),
+        frames.join(' '),
+      ).toBe(true)
+    }
 
-    // the next row: it moves there over several frames, one way
-    const from = await rowTop('st-short')
-    const to = await rowTop('st-tall')
     await cdp.send('LayerTree.enable')
     let layers: Array<LayerInfo> = []
     cdp.on('LayerTree.layerTreeDidChange', (ev) => {
       if (ev.layers) layers = ev.layers
     })
-    const overlapNames: Array<Array<string>> = []
     const overlap = async () => {
       let n = 0
-      const names: Array<string> = []
-      for (const layer of layers as Array<
-        LayerInfo & { backendNodeId?: number }
-      >) {
+      for (const layer of layers) {
         const res = await cdp
           .send('LayerTree.compositingReasons', { layerId: layer.layerId })
           .catch(() => ({ compositingReasonIds: [] as Array<string> }))
-        if (res.compositingReasonIds.some((r) => /Overlap/.test(r))) {
-          n++
-          const node = layer.backendNodeId
-            ? await cdp
-                .send('DOM.describeNode', {
-                  backendNodeId: layer.backendNodeId,
-                })
-                .then(
-                  (d) =>
-                    `${d.node.nodeName}.${(d.node.attributes ?? []).join(' ').slice(0, 120)}`,
-                )
-                .catch(() => '?')
-            : 'none'
-          names.push(`${node} [${res.compositingReasonIds.join(',')}]`)
-        }
+        if (res.compositingReasonIds.some((r) => /Overlap/.test(r))) n++
       }
-      overlapNames.push(names)
       return n
     }
     await page.waitForTimeout(100)
@@ -146,62 +141,25 @@ describe.runIf(attention)("The open row's tint", () => {
       await page.waitForTimeout(60)
       overlapDuring = await overlap()
     })
-    const tops = near.map(([top]) => top)
-    const between = tops.filter(
-      (top) => top > Math.min(from, to) + 1 && top < Math.max(from, to) - 1,
-    )
-    expect(
-      between.length,
-      `frames between: ${tops.join(',')}`,
-    ).toBeGreaterThanOrEqual(2)
-    const dir = Math.sign(to - from)
-    for (let i = 1; i < tops.length; i++)
-      expect((tops[i] - tops[i - 1]) * dir).toBeGreaterThanOrEqual(-0.5)
-    expect(Math.abs(tops[tops.length - 1] - to)).toBeLessThan(1)
-    // no row was promoted over the moving block
-    expect(
-      overlapDuring,
-      JSON.stringify(overlapNames, null, 1),
-    ).toBeLessThanOrEqual(overlapBefore)
+    switched(near, 'st-short', 'st-tall')
+    expect(overlapDuring).toBeLessThanOrEqual(overlapBefore)
 
-    // far away (past ~3 rows): no sweep over the rows between — it appears
-    // on the row and fades in
-    const rows = await page
+    // far away, by a click: the same single step
+    const ids = await page
       .locator(
         '[data-testid=session-chats] li:not([data-leaving]) [data-session]',
       )
       .evaluateAll((els) =>
-        els.map(
-          (el) =>
-            [
-              (el as HTMLElement).dataset.session!,
-              el.getBoundingClientRect().top,
-            ] as const,
-        ),
+        els.map((el) => (el as HTMLElement).dataset.session!),
       )
-    const here = await rowTop('st-tall')
-    const target = rows.find(([, top]) => Math.abs(top - here) > 260)
-    expect(target, 'a row more than 3 rows away').toBeTruthy()
-    const [farId, farTop] = target!
+    const farId = ids[Math.min(ids.length - 1, ids.indexOf('st-tall') + 4)]
+    expect(farId).not.toBe('st-tall')
     const far = await framesOf(() =>
       page
         .locator(`[data-testid=session-chats] [data-session="${farId}"]`)
         .click(),
     )
-    const moved = far.filter(([top]) => Math.abs(top - here) > 1)
-    expect(
-      moved.every(([top]) => Math.abs(top - farTop) < 1),
-      `no frame between: ${far.map(([t]) => t).join(',')}`,
-    ).toBe(true)
-    expect(far.some(([, opacity]) => opacity > 0 && opacity < 1)).toBe(true)
-    // settles opaque (a loaded stack can end the sampling mid-fade)
-    await expect
-      .poll(() =>
-        page
-          .locator('[data-testid=session-chats] > [data-slide-indicator]')
-          .evaluate((el) => getComputedStyle(el).opacity),
-      )
-      .toBe('1')
+    switched(far, 'st-tall', farId)
     await context.close()
   }, 60_000)
 

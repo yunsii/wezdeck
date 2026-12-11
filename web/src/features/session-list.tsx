@@ -63,7 +63,7 @@ import {
   rowHasTag,
   useSessionTagFilter,
 } from './session-tag-filter'
-import { ROW_PRESENCE, RowSelectionIndicator } from './session-row-motion'
+import { ROW_PRESENCE } from './session-row-motion'
 import { RepoLeadAvatar } from './session-row-lead'
 import { useStaleRefresh } from '#/lib/use-stale-refresh'
 import { notePressSource } from '#/lib/slide-indicator'
@@ -227,7 +227,6 @@ function CreatingSessionsList({
                       replace={replace}
                       aria-current={active ? 'page' : undefined}
                       data-selected={active ? '' : undefined}
-                      data-slide-key={virtualId}
                       className="list-row flex h-18 items-center gap-3 px-3 py-0.5"
                     >
                       <RepoLeadAvatar
@@ -335,7 +334,7 @@ export function SessionList({
         aria-label={t`Agent sessions`}
         className="relative grid grid-cols-[minmax(0,1fr)] bg-brand-surface"
         data-testid="session-chats"
-        data-row-indicator
+        data-row-list
         onPointerDownCapture={notePressSource}
         data-view="list"
       >
@@ -357,11 +356,6 @@ export function SessionList({
             />
           ))}
         </AnimatePresence>
-        {/* the wide split only: a phone has no open row beside the list —
-            its last-opened mark says that, and the block drawn over it on a
-            tap made the row switch twice, leaving and coming back
-            (host diag watch on the phone, 2026-12-11) */}
-        {split ? <RowSelectionIndicator value={selected} /> : null}
       </div>
     </SessionRowMenu>
   )

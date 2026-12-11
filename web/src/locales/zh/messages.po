@@ -196,7 +196,7 @@ msgid "{requests} requests, {writes} writes"
 msgstr "请求 {requests} 次，写入 {writes} 次"
 
 #: src/features/console-collab.tsx:363
-#: src/features/ticket-keys.tsx:285
+#: src/features/ticket-keys.tsx:284
 msgid "{runningCount} running"
 msgstr "{runningCount} 运行中"
 
@@ -283,7 +283,7 @@ msgid "{usedTokens} / {limitTokens} tokens"
 msgstr "{usedTokens} / {limitTokens} token"
 
 #: src/features/console-collab.tsx:368
-#: src/features/ticket-keys.tsx:280
+#: src/features/ticket-keys.tsx:279
 msgid "{waitingCount} waiting"
 msgstr "{waitingCount} 待处理"
 
@@ -526,8 +526,8 @@ msgid "Agent name"
 msgstr "智能体名"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:335
-#: src/features/session-list.tsx:388
+#: src/features/session-list.tsx:334
+#: src/features/session-list.tsx:382
 msgid "Agent sessions"
 msgstr "智能体会话"
 
@@ -1276,7 +1276,7 @@ msgstr "检查中…"
 msgid "Child finished"
 msgstr "子单结束"
 
-#: src/features/ticket-keys.tsx:295
+#: src/features/ticket-keys.tsx:294
 msgid "Child tickets"
 msgstr "子工单"
 
@@ -1429,7 +1429,7 @@ msgstr "协作指标"
 msgid "Collab tickets"
 msgstr "协作工单"
 
-#: src/features/ticket-keys.tsx:255
+#: src/features/ticket-keys.tsx:254
 msgid "Collapse child tickets"
 msgstr "折叠子工单"
 
@@ -1437,7 +1437,7 @@ msgstr "折叠子工单"
 msgid "Collapse message editor"
 msgstr "收起编辑器"
 
-#: src/features/session-chat-group.tsx:328
+#: src/features/session-chat-group.tsx:327
 msgid "Collapse sessions"
 msgstr "折叠会话列表"
 
@@ -1775,7 +1775,7 @@ msgstr "复制引用"
 #: src/features/session-info-actions.tsx:121
 #: src/features/session-row-menu.tsx:161
 #: src/features/ticket-info.tsx:154
-#: src/features/ticket-keys.tsx:458
+#: src/features/ticket-keys.tsx:456
 msgid "Copy reference"
 msgstr "复制引用"
 
@@ -2307,7 +2307,7 @@ msgid "Done. The worktree is recycled in 10 seconds"
 msgstr "已处理完，10 秒后回收工作树"
 
 #: src/features/session-chat-badges.tsx:23
-#: src/features/ticket-keys.tsx:424
+#: src/features/ticket-keys.tsx:422
 msgid "Draft"
 msgstr "草稿"
 
@@ -2344,7 +2344,7 @@ msgstr "编辑「{tag}」"
 msgid "Edit and resend"
 msgstr "修改重发"
 
-#: src/features/session-chat-group.tsx:361
+#: src/features/session-chat-group.tsx:360
 #: src/features/session-purpose.tsx:66
 #: src/features/session-row-menu.tsx:169
 msgid "Edit group name"
@@ -2503,7 +2503,7 @@ msgstr "已有标签"
 msgid "Exit"
 msgstr "退出码"
 
-#: src/features/ticket-keys.tsx:255
+#: src/features/ticket-keys.tsx:254
 msgid "Expand child tickets"
 msgstr "展开子工单"
 
@@ -2512,7 +2512,7 @@ msgstr "展开子工单"
 msgid "Expand message editor"
 msgstr "展开编辑器"
 
-#: src/features/session-chat-group.tsx:245
+#: src/features/session-chat-group.tsx:244
 msgid "Expand sessions"
 msgstr "展开会话列表"
 
@@ -3732,7 +3732,7 @@ msgid "New line"
 msgstr "换行"
 
 #: src/features/sent-history-row.tsx:119
-#: src/features/session-chat-group.tsx:174
+#: src/features/session-chat-group.tsx:173
 #: src/features/session-list.tsx:211
 #: src/features/session-new-header.tsx:41
 #: src/features/session-new-job.tsx:382
@@ -3758,7 +3758,7 @@ msgstr "新会话组"
 #~ msgid "New session in {label}"
 #~ msgstr "在 {label} 新建会话"
 
-#: src/features/session-chat-group.tsx:376
+#: src/features/session-chat-group.tsx:375
 #: src/features/session-info.tsx:464
 #: src/features/session-new-header.tsx:41
 #: src/features/session-row-menu.tsx:184
@@ -3877,7 +3877,7 @@ msgstr "还没有动态"
 msgid "No Agent session in this window"
 msgstr "此窗口没有智能体会话"
 
-#: src/features/session-list.tsx:327
+#: src/features/session-list.tsx:326
 msgid "No agent sessions are running."
 msgstr "现在没有正在运行的智能体会话。"
 
@@ -4015,7 +4015,7 @@ msgstr "暂无已记录的会话标题。"
 msgid "No sessions match that search."
 msgstr "没有匹配的会话。"
 
-#: src/features/session-list.tsx:326
+#: src/features/session-list.tsx:325
 msgid "No sessions with this tag."
 msgstr "没有带此标签的会话。"
 
@@ -5940,14 +5940,14 @@ msgstr "会话数"
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:302
 #: src/features/session-list.tsx:166
-#: src/features/session-list.tsx:414
+#: src/features/session-list.tsx:408
 #: src/features/session-new-header.tsx:27
 #: src/features/session-new-job.tsx:401
 msgctxt "nav"
 msgid "Sessions"
 msgstr "会话"
 
-#: src/features/session-list.tsx:377
+#: src/features/session-list.tsx:371
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 

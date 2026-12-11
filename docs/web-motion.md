@@ -18,45 +18,32 @@ paint (`lib/motion-features.ts`) — use `m.*`, not `motion.*`, and no
 re-rendering on the main thread stalled them (2026-12-03) — and
 `MotionConfig reducedMotion="user"` (opacity only under reduced motion).
 A selected block moving between items is `SlideIndicator`
-(`lib/slide-indicator.tsx`): one element per group, a CSS transform
-transition (FLIP) the compositor runs, started by a mouse or pen **press**
-(pointerdown; back if released off the item or cancelled) and by a touch
-tap's click — as Radix Tabs and native segmented controls do: started on the
-click, the target row lit up (hover, then press) for the ~100 ms of the
-press before the block left (2026-12-11); a list under the block drops its
-press tint while a press slides (`data-press-slide`), and a finger keeps the
-click because its press may start a scroll — but drops its press tint
-(`data-press-by=touch`, set by the list itself — `notePressSource` on every
-`[data-row-indicator]` — since a phone list draws no block): a finger held
-the row in the press colour until the lift, the same "lights first", and on
-a phone it stacked under the last-opened mark into a darker flash
-(2026-12-11, missed twice: first checked with a mouse only, then only where
-the block is drawn); the
-heavy switch it causes runs `afterPaint` (a frame later), so it is already
-on the compositor. Measured at 4x CPU: it starts 3–5 ms after the click and
-advances every frame through 90–380 ms list renders (screencast frames).
-The open row of 会话 and 工单 is the same block (`RowSelectionIndicator`,
-`session-row-motion.tsx`, since 2026-12-10), with three list rules: it sits
-**above** the rows (z 3, a 15 % tint), since a moving layer under rows makes
-Chromium promote every row painted over it (`Overlap`) and flip their text
-antialiasing on HiDPI — the 12-03 glide's flicker; a jump past ~3 rows
-(240 px) fades in on the row instead of sweeping over the rows between; and
-it follows its row for 600 ms after a switch, as a row opening or closing
-moves it with no render. Rows carry `data-slide-key`; a row's leaving copy
-is skipped. Settings-style menus (主机 / 我的 / 诊断) keep an instant swap.
-The block is the **wide split's** only: a phone has no open row beside the
-list — its last-opened mark (`SessionSelection`) says where you were — and
-the block drawn over that mark on a tap made the row switch on the way in
-and again on the way back (2026-12-11). So a phone's row switch has no
-motion at all: it happens as the detail covers the list, and a fade of the
-mark on the way back would replay a switch the person never needs — and
-fight Android's back-swipe screenshot, which already shows the mark. One
-fade style everywhere was weighed and dropped (2026-12-11): wide, a slide
-between near rows shows where the selection went (j / k read by it), and a
-far jump already fades in place. Demos follow the same split: 交互调试 ›
-会话行切换 on a phone shows the mark only, as the phone list does. Under the block a selected row
-paints no tint of its own, only hover / press: a click hovers and presses
-its target, and the row lit up before the block arrived (2026-12-10).
+(`lib/slide-indicator.tsx`): one element per group — the nav rail, any
+`Segmented` — a CSS transform transition (FLIP) the compositor runs,
+started by a mouse or pen **press** (pointerdown; back if released off the
+item or cancelled) and by a touch tap's click, as Radix Tabs and native
+segmented controls do; the heavy switch it causes runs `afterPaint` (a
+frame later), so it is already on the compositor. Measured at 4x CPU: it
+starts 3–5 ms after the click and advances every frame through 90–380 ms
+list renders (screencast frames).
+The open row of a list (会话 / 工单) **switches at once**, on every width:
+wide, the row's own tint (`data-selected`, deck.css); on a phone, the
+last-opened mark (`SessionSelection`). No block, no slide, no fade. From
+2026-12-10 to 12-11 a block slid from row to row (`RowSelectionIndicator`,
+above the rows so no row was promoted under it); it lit the target first
+(hover, press, then the block arriving), read as unnatural wide as on a
+phone, and was dropped — mail and chat clients switch the row at once
+too. A phone's switch has no motion at all for a second reason: it happens
+as the detail covers the list, and a fade of the mark on the way back would
+replay a switch the person never needs and fight Android's back-swipe
+screenshot, which already shows the mark. A finger's press on a row list
+shows no press tint (`data-press-by=touch`, `notePressSource` on every
+`[data-row-list]`): the tint or mark comes on the lift, and a press colour
+held until then lit the row first — on a phone it stacked under the mark
+into a darker flash (2026-12-11, missed twice: first checked with a mouse
+only, then only where the block was drawn). Settings-style menus (主机 /
+我的 / 诊断) swap at once as well. 交互调试 › 会话行切换 follows the lists:
+the row's tint wide, the mark on a phone.
 
 | Change                                       | How                                                                                                                                                                                         | Timing                                              |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
@@ -66,8 +53,8 @@ its target, and the row lit up before the block arrived (2026-12-10).
 | a section (会话 / 工单 / 主机 / 我的)         | The page swaps a frame after the click (`afterPaint`); only the nav's selected block slides (`SlideIndicator`: the rail's block; the phone tab bar has no block, only the accent colour) | short, standard |
 | the section a 主机 / 我的 subpage is in | `SectionStrip` under the `PageBar`: the old title rolls out and the next rolls in, in the scroll's direction, one curve for both, a strip apart, clipped by the strip (no overlap); showing or leaving the strip is instant, where the heading itself is ([`web-pwa.md`](web-pwa.md) "Sticky context") | short, standard |
 | a category (工单 status keys, any `Segmented`) | A tap: the selected block slides (`SlideIndicator`) and the list swaps a frame later, at once — a page slide-in after the tap read as lag (2026-12-03). A sideways drag on a phone pages (`view-swipe.tsx`): the list follows the finger with the view beside it, both opaque; let go past 30 % of the width (or flick) and it slides over, short of it it springs back, past either end it moves a quarter of the finger and springs back. One transform on the track, a CSS transition; the swap commits with `flushSync` in the frame the transform resets | block short; page follows the finger, release medium |
-| the open row of a split list (会话 / 工单)    | The tint slides from the old row to the new (`RowSelectionIndicator`), fading in on the row when it is more than ~3 rows away; keyboard (j / k, Alt+j) and taps alike. 交互调试 › 会话行切换 shows it with a ×4 slow motion | 180 ms, standard |
-| a session row / list section comes or goes  | Leaving, a veil of the list's surface fades in over it, then its height closes; arriving, its height opens, then the veil lifts (`rowPresence`, `--row-veil` on `li[data-worktree]::before`, under the selection block) — a background colour and a height, no opacity, no transform, so it is allowed in the wide split; a row changing section fades out in the old one while it opens and fades in in the new, the copy leaving is `inert`; `AnimatePresence initial={false}` under a list keyed by tag, so a tag filter or page swap animates nothing; rows keyed by worktree, so a row gaining a second session stays one row | veil exit then height short (leave); height medium, veil short after an exit's beat (enter) |
+| the open row of a list (会话 / 工单)          | Switches at once, wide and phone: the row's own tint (wide) or the last-opened mark (phone), no slide or fade (2026-12-11; the 12-10 sliding block read as unnatural); keyboard (j / k, Alt+j), clicks and taps alike | instant |
+| a session row / list section comes or goes  | Leaving, a veil of the list's surface fades in over it, then its height closes; arriving, its height opens, then the veil lifts (`rowPresence`, `--row-veil` on `li[data-worktree]::before`) — a background colour and a height, no opacity, no transform, so it is allowed in the wide split; a row changing section fades out in the old one while it opens and fades in in the new, the copy leaving is `inert`; `AnimatePresence initial={false}` under a list keyed by tag, so a tag filter or page swap animates nothing; rows keyed by worktree, so a row gaining a second session stays one row | veil exit then height short (leave); height medium, veil short after an exit's beat (enter) |
 | a session row jumps within its section (new activity sorts it to the top) | The same leave and arrive as a section change: the fewest rows whose move explains the new order (longest run kept, `session-row-moves.ts`) get a fresh key, so the old copy fades out and closes while the new opens and fades in, the rows between moving with the heights — never a transform over the neighbours (layers in the wide split) nor motion's `layout` (stalled under list renders); the focused row never jumps (a new key drops focus). 交互调试 › 会话行切换: t | as a section change |
 | a list row is read (dims)                  | A veil of the list's surface at 45 % fades in over the row (`li[data-handled]::after`, `deck.css`), as opacity 0.55 looked — a `background-color` transition, paint only, so allowed in the wide split; the `opacity-55` class had switched in one frame | medium, standard |
 | the global banner shows / clears            | `GlobalBanner` slides its row's height between the notch and its own (the page gives the notch up in the same frame), its text sliding down from under the top edge; closing keeps the last text and leaves in the frame the page takes the notch back; every frame scrolls the page by however far the reader's middle element moved. No opacity; `data-sliding` while it moves | open medium + enter curve; close exit + exit curve |

@@ -1,6 +1,7 @@
-// 交互调试 · 会话行切换: the open row's tint sliding from row to row
-// (RowSelectionIndicator) and a row moving between sections (rowPresence:
-// it fades out where it was, opens and fades in where it lands). The same
+// 交互调试 · 会话行切换: the open row's tint switching at once (wide: the
+// row's own tint; a phone: the last-opened mark) and a row moving between
+// sections (rowPresence: it fades out where it was, opens and fades in where
+// it lands). The same
 // ChatListItem and list markup as the 会话 list; slow motion stretches
 // every duration ×4 to watch it frame by frame.
 import { AnimatePresence } from 'motion/react'
@@ -18,7 +19,7 @@ import { chatPreview } from './session-chats'
 import { ChatListItem } from './session-list-item'
 import { useJumpKeys } from './session-row-moves'
 import { useChatPreviewLabels, useChatTimeLabel } from './session-list'
-import { RowMotionScale, RowSelectionIndicator } from './session-row-motion'
+import { RowMotionScale } from './session-row-motion'
 import { chatOf } from './console-interactions-session-rows'
 import { setRecentSession } from './session-cycle'
 import type { Section } from './console-interactions-sections'
@@ -73,9 +74,8 @@ export function RowSwitchDemo() {
   // the rows' order, newest activity first: t brings the bottom one up
   const [rank, setRank] = useState(() => ROWS.map(({ id }) => id))
   const [slow, setSlow] = useState(false)
-  // a phone shows what its 会话 list shows: no sliding block, only the
-  // last-opened mark, moved at once — the block here suggested the phone
-  // list slides too, and it does not (docs/web-motion.md)
+  // each width shows what its 会话 list shows: wide the open row's tint, a
+  // phone the last-opened mark — both switch at once (docs/web-motion.md)
   const wide = useIsWidePhoneFirst()
   useLayoutEffect(() => {
     if (wide) return
@@ -216,7 +216,7 @@ export function RowSwitchDemo() {
           <div
             className="relative grid grid-cols-[minmax(0,1fr)] bg-brand-surface"
             data-testid="row-switch-list"
-            data-row-indicator
+            data-row-list
             onPointerDownCapture={notePressSource}
           >
             <section className="bg-brand-surface">{list(live)}</section>
@@ -226,9 +226,6 @@ export function RowSwitchDemo() {
               </h2>
               {list(done)}
             </section>
-            {wide ? (
-              <RowSelectionIndicator value={selected} scale={scale} />
-            ) : null}
           </div>
         </div>
       </div>
@@ -278,8 +275,8 @@ export function rowSwitchSection(): Omit<Section, 'group'> {
     tags: ['common'],
     title: { zh: '会话行切换', en: 'Session row switch' },
     source: {
-      zh: '会话列表的选中块：从旧行滑到新行（180ms），离得超过约三行就在新行原地淡入；它画在行的上面，滑动时不会把别的行提升成 GPU 图层。行换分区（处理完 / 移回）或在分区里被新动态顶到最前时，在原处淡出、收起，在新位置展开、淡入，其他行随高度补位；遮罩只改背景色，不用位移动画。按下鼠标时选中块就开始滑，不等松手。选中块只在宽屏分栏出现；手机上和真实列表一样只有「上次打开」标记，换行时直接换过去。慢放把所有时长放大 4 倍，方便逐帧看',
-      en: 'The session list’s selection block: it slides from the old row to the new (180 ms) and fades in on the row past about three rows; drawn above the rows, so sliding promotes no row to a GPU layer. A row changing section (handled / back) or jumping to the top on new activity fades out and closes where it was, opens and fades in where it lands, the rows between closing up; the veil is a background colour only, no transform. A mouse press starts the slide, not the release. The block is the wide split’s only: on a phone, as in its list, the last-opened mark moves at once. Slow motion stretches every duration ×4',
+      zh: '会话列表的选中行：换行时直接换过去，不做滑动或淡入——宽屏是那一行自己的浅色底，手机上是「上次打开」标记。行换分区（处理完 / 移回）或在分区里被新动态顶到最前时，在原处淡出、收起，在新位置展开、淡入，其他行随高度补位；遮罩只改背景色，不用位移动画。慢放把所有时长放大 4 倍，方便逐帧看',
+      en: 'The session list’s open row: it switches at once, no slide or fade — wide, the row’s own light tint; on a phone, the last-opened mark. A row changing section (handled / back) or jumping to the top on new activity fades out and closes where it was, opens and fades in where it lands, the rows between closing up; the veil is a background colour only, no transform. Slow motion stretches every duration ×4',
     },
     keys: {
       zh: '点演示区后：↑ ↓ / j k 换行，g G 第一行 / 最后一行，e 处理完 / 移回，t 最后一行有新动态（顶到最前），s 慢放；也可以直接点行',

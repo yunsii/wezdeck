@@ -1,7 +1,6 @@
 import { createContext, useContext } from 'react'
 
 import { DURATION, EASE } from '#/lib/motion'
-import { SlideIndicator } from '#/lib/slide-indicator'
 
 /**
  * A session row (or repo section) coming or going. Leaving, a veil of the
@@ -58,48 +57,13 @@ export const useRowPresence = () => {
 }
 
 /** A phone's just-returned row: a tint on that row alone. The open row of a
- *  split list is RowSelectionIndicator instead. */
+ *  split list tints itself (data-selected, deck.css). */
 export function SessionSelection({ active }: { active: boolean }) {
   if (!active) return null
   return (
     <span
       aria-hidden
       className="session-selection pointer-events-none absolute inset-0"
-    />
-  )
-}
-
-/** px: a jump farther than about three rows fades in on the row instead of
- *  sliding over the rows between (12-03: a long glide read as a flicker) */
-const FAR = 240
-
-// a row closing in its old section still carries the key: skip it
-const liveRow = (key: string) =>
-  `[data-slide-key="${CSS.escape(key)}"]:not([data-leaving] *)`
-
-/**
- * The open session's tint in a split list: one block that slides from the
- * old row to the new (SlideIndicator: a CSS transform the compositor runs,
- * started on the click). It sits above the rows (z 3), so no row paints over
- * it: a moving layer under rows makes Chromium promote every row it passes
- * (Overlap) and flips their text antialiasing on HiDPI — the 12-03 glide's
- * flicker. Rows mark themselves with `data-slide-key` (their session id); the
- * container is `[data-row-indicator]`, positioned. Since 2026-12-10.
- */
-export function RowSelectionIndicator({
-  value,
-  scale = 1,
-}: {
-  value: string | undefined
-  scale?: number
-}) {
-  return (
-    <SlideIndicator
-      value={value}
-      ms={Math.round(DURATION.short * 1000 * 1.2 * scale)}
-      far={FAR}
-      selector={liveRow}
-      className="session-selection z-[3]"
     />
   )
 }
