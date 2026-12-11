@@ -1,6 +1,4 @@
-import { createContext, useContext } from 'react'
-
-import { DURATION, EASE } from '#/lib/motion'
+import { DURATION, EASE, MotionScale, useMotionScale } from '#/lib/motion'
 
 /**
  * A session row (or repo section) coming or going. Leaving, a veil of the
@@ -49,10 +47,11 @@ export function rowPresence(scale = 1) {
 
 export const ROW_PRESENCE = rowPresence()
 
-/** how much slower than spec the rows move (1: as specced; 交互调试 sets 4) */
-export const RowMotionScale = createContext(1)
+/** how much slower than spec the rows move: the global slow motion
+ * (lib/motion.tsx), which the row demo's own switch stretches further */
+export const RowMotionScale = MotionScale
 export const useRowPresence = () => {
-  const scale = useContext(RowMotionScale)
+  const scale = useMotionScale()
   return scale === 1 ? ROW_PRESENCE : rowPresence(scale)
 }
 

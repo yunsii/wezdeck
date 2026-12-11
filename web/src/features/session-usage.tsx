@@ -2,6 +2,7 @@ import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 import { useLingui } from '@lingui/react/macro'
 
 import { PopoverContent } from '#/components/ui/popover'
+import { RollingNumber } from '#/components/ui/roll'
 import { cn } from '#/lib/utils'
 import type { AccountLimits, Usage } from './console-sessions'
 
@@ -79,7 +80,10 @@ export function UsageTag({
           metric.percent >= 90 && '[--tone:var(--brand-error)]!',
         )}
       >
-        {label} <span className="tabular-nums">{percent}%</span>
+        {label}{' '}
+        <span className="tabular-nums">
+          <RollingNumber value={percent} />%
+        </span>
       </PopoverPrimitive.Trigger>
       <PopoverContent
         side="top"

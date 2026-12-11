@@ -30,6 +30,7 @@ import { SessionListSkeleton } from './session-skeleton'
 import { TagFilterTrigger } from './session-tag-filter'
 import { useChatPreviewLabels, useChatTimeLabel } from './session-list'
 import type { Section } from './console-interactions-sections'
+import { RollDemo } from './console-interactions-roll'
 
 // the real 会话 row (ChatListItem), as 交互调试 › 会话行状态 renders it: a
 // hand-drawn copy went stale twice (status marks for avatars, a status
@@ -339,6 +340,20 @@ export function uxSections(): Array<Omit<Section, 'group'>> {
         en: '“收件箱 +7 / 清零” change the count: labels and thumb stay put; tap a row to select; the switch can simulate a failure',
       },
       demo: <UxKitDemo />,
+    },
+    {
+      id: 'ux-roll',
+      tags: ['common'],
+      title: { zh: '数字滚动与文字换态', en: 'Rolling numbers and labels' },
+      source: {
+        zh: 'components/ui/roll.tsx（参考 motion-craft-lab 的 RollingNumber / BlurSwap）：计数、百分比逐位滚动，增大向上、减小向下；短标签换字时新字从下方滚入。只动 top、不做淡入淡出也不用 transform，高分屏不会生出 GPU 图层。用在导航与筛选角标、状态栏 git 计数、上下文百分比、「转到后台」',
+        en: 'components/ui/roll.tsx (after motion-craft-lab’s RollingNumber / BlurSwap): counts and percentages roll digit by digit, up when they grow and down when they shrink; a short label rolls its new text up. It moves `top` only — no fade, no transform — so fractional-DPR screens grow no GPU layer. Used by nav and filter badges, the status bar’s git counts, the context percentage and “Run in background”',
+      },
+      keys: {
+        zh: '按钮各改一次值；上方「慢放 0.4×」可逐帧看',
+        en: 'Each button changes one value; “Slow 0.4×” above lets you watch frame by frame',
+      },
+      demo: <RollDemo />,
     },
   ]
 }

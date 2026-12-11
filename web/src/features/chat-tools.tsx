@@ -13,6 +13,7 @@ import type { Message } from './chat-thread'
 import { Disclosure } from '#/components/ui/disclosure'
 import { ToolBody } from './chat-diff'
 import { Button } from '#/components/ui/button'
+import { TextSwap } from '#/components/ui/roll'
 import { trace } from '#/lib/client-trace'
 
 /** While a run is live: a breathing light for the call in flight, a check once it returned. */
@@ -80,14 +81,10 @@ function ToBackground({
         sent && 'gap-1 text-brand-muted disabled:opacity-100',
       )}
     >
-      {sent ? (
-        <>
-          <Check size={11} aria-hidden />
-          {t`Moved to background`}
-        </>
-      ) : (
-        t`Run in background`
-      )}
+      {sent ? <Check size={11} aria-hidden /> : null}
+      <TextSwap>
+        {sent ? t`Moved to background` : t`Run in background`}
+      </TextSwap>
     </Button>
   )
 }

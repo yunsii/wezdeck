@@ -13,6 +13,7 @@ import { OverlayScroll } from '#/components/deck/overlay-scroll'
 import { Button } from '#/components/ui/button'
 import { SectionHeading } from '#/components/ui/section-heading'
 import { useLocale } from '#/lib/locale-context'
+import { MotionScale } from '#/lib/motion'
 import { useMeSelection } from './me-selection'
 import { useMediaQuery } from '#/lib/use-media'
 import { cn } from '#/lib/utils'
@@ -187,18 +188,12 @@ export function InteractionsPage() {
           </dd>
         </div>
       </dl>
-      <div
-        data-testid="interaction-stage"
-        // its sample lists' section titles are not the page's (section-strip)
-        data-no-section-strip
-        className="grid min-w-0 gap-2"
+      <DemoStage
+        title={p({ zh: '演示', en: 'Demo' })}
+        slowLabel={p({ zh: '慢放 0.4×', en: 'Slow 0.4×' })}
       >
-        <h3 className="flex items-center gap-2 px-1 text-meta font-semibold text-brand-label">
-          {p({ zh: '演示', en: 'Demo' })}
-          <span className="h-px flex-1 bg-brand-edge" />
-        </h3>
         {current.demo}
-      </div>
+      </DemoStage>
       <div
         data-testid="interaction-log"
         className="grid gap-1 border-t border-brand-edge pt-2"
@@ -278,6 +273,64 @@ function useFillWindow(on: boolean) {
   }, [on])
   return { box, height }
 }
+
+/**
+ * The live demo under its heading, with the slow-motion switch: every motion
+ * inside runs 2.5× slower (JS via MotionScale, CSS via [data-motion-slow]),
+ * to watch it frame by frame (motion-craft-lab's 0.4× switch).
+ */
+function DemoStage({
+  title,
+  slowLabel,
+  children,
+}: {
+  title: string
+  slowLabel: string
+  children: React.ReactNode
+}) {
+  const [slow, setSlow] = useState(false)
+  return (
+    <div
+      data-testid="interaction-stage"
+      // its sample lists' section titles are not the page's (section-strip)
+      data-no-section-strip
+      className="grid min-w-0 gap-2"
+    >
+      <h3 className="flex items-center gap-2 px-1 text-meta font-semibold text-brand-label">
+        {title}
+        <span className="h-px flex-1 bg-brand-edge" />
+        {/* every motion in the demo 2.5× slower, to watch it frame by
+            frame (motion-craft-lab's 0.4× switch) */}
+        <Button
+          variant="key"
+          type="button"
+          role="switch"
+          aria-checked={slow}
+          data-testid="interaction-slow"
+          onClick={() => setSlow((value) => !value)}
+          className={cn(
+            'font-normal',
+            slow && 'ring-2 ring-brand-running ring-inset',
+          )}
+        >
+          {slowLabel}
+        </Button>
+      </h3>
+      <MotionScale.Provider value={slow ? SLOW_MOTION : 1}>
+        <div
+          data-motion-slow={slow ? '' : undefined}
+          // the tokens inherit through it; the stage's layout is untouched
+          className="contents"
+        >
+          {children}
+        </div>
+      </MotionScale.Provider>
+    </div>
+  )
+}
+
+/** the slow-motion switch: 0.4× speed, as styles/motion.css [data-motion-slow] */
+const SLOW_MOTION = 2.5
 
 /** every interaction id (the hash a link may carry) */
 const IDS = new Set(

@@ -34,6 +34,15 @@ html[data-theme='dark'] {
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 }
 
+/* 交互调试's slow motion (lib/motion.tsx MotionScale): every CSS timing
+   under the switch runs 2.5× longer, like the JS ones */
+[data-motion-slow] {
+  --motion-exit: 225ms;
+  --motion-short: 375ms;
+  --motion-medium: 600ms;
+  --motion-long: 850ms;
+}
+
 /*
  * Page transitions (lib/view-transition.ts), in layers:
  *   shell   status band, sidebar, tab bar: never move (old hidden, new as is)

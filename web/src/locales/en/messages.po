@@ -34,8 +34,8 @@ msgstr "· summary"
 msgid "(pick any)"
 msgstr "(pick any)"
 
-#: src/components/deck/session-tags.tsx:294
-#: src/components/deck/session-tags.tsx:549
+#: src/components/deck/session-tags.tsx:295
+#: src/components/deck/session-tags.tsx:550
 msgid "{ahead} ahead, {behind} behind upstream"
 msgstr "{ahead} ahead, {behind} behind upstream"
 
@@ -81,7 +81,7 @@ msgstr "{count} sessions"
 msgid "{count} shells running"
 msgstr "{count} shells running"
 
-#: src/features/chat-tools.tsx:274
+#: src/features/chat-tools.tsx:271
 msgid "{count} tool calls"
 msgstr "{count} tool calls"
 
@@ -97,7 +97,7 @@ msgstr "{days} d ago"
 #~ msgid "{earlier} earlier calls"
 #~ msgstr "{earlier} earlier calls"
 
-#: src/features/chat-tools.tsx:343
+#: src/features/chat-tools.tsx:340
 msgid "{extra} earlier calls"
 msgstr "{extra} earlier calls"
 
@@ -126,8 +126,8 @@ msgstr "{files} files"
 msgid "{hours} h ago"
 msgstr "{hours} h ago"
 
-#: src/features/session-usage.tsx:75
-#: src/features/session-usage.tsx:89
+#: src/features/session-usage.tsx:76
+#: src/features/session-usage.tsx:93
 msgid "{label} {percent}% used"
 msgstr "{label} {percent}% used"
 
@@ -212,8 +212,8 @@ msgstr "{runs} runs"
 msgid "{staged} staged"
 msgstr "{staged} staged"
 
-#: src/components/deck/session-tags.tsx:292
-#: src/components/deck/session-tags.tsx:547
+#: src/components/deck/session-tags.tsx:293
+#: src/components/deck/session-tags.tsx:548
 msgid "{staged} staged, {unstaged} modified, {untracked} untracked"
 msgstr "{staged} staged, {unstaged} modified, {untracked} untracked"
 
@@ -278,7 +278,7 @@ msgstr "{used}% used"
 msgid "{used}% used · resets {when}"
 msgstr "{used}% used · resets {when}"
 
-#: src/features/session-usage.tsx:91
+#: src/features/session-usage.tsx:95
 msgid "{usedTokens} / {limitTokens} tokens"
 msgstr "{usedTokens} / {limitTokens} tokens"
 
@@ -331,7 +331,7 @@ msgstr "2 hours"
 msgid "24h · no runs"
 msgstr "24h · no runs"
 
-#: src/features/session-usage.tsx:46
+#: src/features/session-usage.tsx:47
 msgid "5 h"
 msgstr "5 h"
 
@@ -343,7 +343,7 @@ msgstr "5-hour limit"
 msgid "5-hour window"
 msgstr "5-hour window"
 
-#: src/features/session-usage.tsx:46
+#: src/features/session-usage.tsx:47
 msgid "7 d"
 msgstr "7 d"
 
@@ -620,7 +620,7 @@ msgstr "All sent messages have been confirmed."
 msgid "All sessions"
 msgstr "All sessions"
 
-#: src/components/deck/session-tags.tsx:504
+#: src/components/deck/session-tags.tsx:505
 msgid "All tags"
 msgstr "All tags"
 
@@ -1218,7 +1218,7 @@ msgstr "Challenge"
 #~ msgid "Change send timing"
 #~ msgstr "Change send timing"
 
-#: src/features/chat-tools.tsx:271
+#: src/features/chat-tools.tsx:268
 msgid "changed {edited} files +{added} −{removed}"
 msgstr "changed {edited} files +{added} −{removed}"
 
@@ -1634,7 +1634,7 @@ msgid "Contents"
 msgstr "Contents"
 
 #: src/features/session-info.tsx:95
-#: src/features/session-usage.tsx:46
+#: src/features/session-usage.tsx:47
 msgid "Context"
 msgstr "Context"
 
@@ -2280,7 +2280,7 @@ msgstr "Documents"
 msgid "done"
 msgstr "done"
 
-#: src/features/chat-tools.tsx:148
+#: src/features/chat-tools.tsx:145
 #: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:36
@@ -2835,7 +2835,7 @@ msgstr "Headless worker"
 msgid "Held by interactive session"
 msgstr "Held by interactive session"
 
-#: src/features/chat-tools.tsx:343
+#: src/features/chat-tools.tsx:340
 msgid "Hide earlier calls"
 msgstr "Hide earlier calls"
 
@@ -3635,7 +3635,7 @@ msgstr "Morning"
 #~ msgstr "Move {title} (↑ / ↓)"
 
 #: src/features/chat-tools.tsx:86
-#: src/features/chat-tools.tsx:114
+#: src/features/chat-tools.tsx:111
 msgid "Moved to background"
 msgstr "Moved to background"
 
@@ -3884,7 +3884,7 @@ msgstr "No Agent session in this window"
 msgid "No agent sessions are running."
 msgstr "No agent sessions are running."
 
-#: src/components/deck/session-tags.tsx:314
+#: src/components/deck/session-tags.tsx:315
 msgctxt "git"
 msgid "No changes"
 msgstr "No changes"
@@ -4064,8 +4064,8 @@ msgstr "No tickets match this filter."
 msgid "No uncommitted changes."
 msgstr "No uncommitted changes."
 
-#: src/components/deck/session-tags.tsx:295
-#: src/components/deck/session-tags.tsx:550
+#: src/components/deck/session-tags.tsx:296
+#: src/components/deck/session-tags.tsx:551
 msgid "no upstream"
 msgstr "no upstream"
 
@@ -4822,7 +4822,7 @@ msgstr "Quota hit"
 msgid "Quota query"
 msgstr "Quota query"
 
-#: src/features/chat-tools.tsx:272
+#: src/features/chat-tools.tsx:269
 msgid "ran {commands} commands"
 msgstr "ran {commands} commands"
 
@@ -4834,7 +4834,7 @@ msgstr "Range"
 msgid "Re-title from recent work"
 msgstr "Re-title from recent work"
 
-#: src/features/chat-tools.tsx:273
+#: src/features/chat-tools.tsx:270
 msgid "read {reads} files"
 msgstr "read {reads} files"
 
@@ -5264,7 +5264,7 @@ msgstr "Reset this worktree to the latest default branch and restart its agent? 
 msgid "resets {reset}"
 msgstr "resets {reset}"
 
-#: src/features/session-usage.tsx:93
+#: src/features/session-usage.tsx:97
 msgid "Resets {reset}"
 msgstr "Resets {reset}"
 
@@ -5336,7 +5336,7 @@ msgstr "Restore auto title"
 msgid "Restoring the backup"
 msgstr "Restoring the backup"
 
-#: src/features/chat-tools.tsx:223
+#: src/features/chat-tools.tsx:220
 msgid "Result"
 msgstr "Result"
 
@@ -5456,8 +5456,8 @@ msgstr "run failed"
 msgid "run finished"
 msgstr "run finished"
 
-#: src/features/chat-tools.tsx:89
-#: src/features/chat-tools.tsx:117
+#: src/features/chat-tools.tsx:86
+#: src/features/chat-tools.tsx:114
 msgid "Run in background"
 msgstr "Run in background"
 
@@ -5494,7 +5494,7 @@ msgstr "Run this on the host, then open the link it prints on that device:"
 msgid "running"
 msgstr "running"
 
-#: src/features/chat-tools.tsx:145
+#: src/features/chat-tools.tsx:142
 #: src/features/collab-metrics.tsx:150
 #: src/features/console-status-band.tsx:27
 #: src/features/session-worktree-manager.tsx:120
@@ -5774,7 +5774,7 @@ msgstr "Send after this turn"
 msgid "Send again"
 msgstr "Send again"
 
-#: src/features/chat-tools.tsx:66
+#: src/features/chat-tools.tsx:67
 msgid "Send Ctrl+B: the running command keeps going in the background and the agent carries on"
 msgstr "Send Ctrl+B: the running command keeps going in the background and the agent carries on"
 
@@ -5994,7 +5994,7 @@ msgstr "Show all {total} tasks"
 msgid "Show all steps"
 msgstr "Show all steps"
 
-#: src/components/deck/session-tags.tsx:492
+#: src/components/deck/session-tags.tsx:493
 msgid "Show all tags"
 msgstr "Show all tags"
 
@@ -6407,7 +6407,7 @@ msgstr "Switching agent…"
 msgid "Switching interrupts the current turn and restarts the agent."
 msgstr "Switching interrupts the current turn and restarts the agent."
 
-#: src/components/deck/session-tags.tsx:313
+#: src/components/deck/session-tags.tsx:314
 msgctxt "git"
 msgid "Synced"
 msgstr "Synced"

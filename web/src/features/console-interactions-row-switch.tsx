@@ -11,6 +11,7 @@ import { useLayoutEffect, useState } from 'react'
 import { Button } from '#/components/ui/button'
 import { sectionBar } from '#/components/deck/bar'
 import { useLocale } from '#/lib/locale-context'
+import { useMotionScale } from '#/lib/motion'
 import { useIsWidePhoneFirst } from '#/lib/use-media'
 import { cn } from '#/lib/utils'
 import { notePressSource } from '#/lib/slide-indicator'
@@ -82,7 +83,9 @@ export function RowSwitchDemo() {
     setRecentSession(selected)
     return () => setRecentSession('')
   }, [wide, selected])
-  const scale = slow ? SLOW : 1
+  // on top of the page's slow motion, if that is on too
+  const outer = useMotionScale()
+  const scale = slow ? SLOW * outer : outer
   const chats = rank.map((id) => ({
     id,
     chat: chatOf({ id, rows: [ROWS.find((row) => row.id === id)!.row] }),

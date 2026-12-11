@@ -5,6 +5,7 @@
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 
+import { RollingNumber } from '#/components/ui/roll'
 import { cn } from '#/lib/utils'
 import { JUMP_KEYS } from './console-jump-keys'
 
@@ -142,7 +143,7 @@ export function TabLink({
 function CountBadge({ value }: { value: number }) {
   return (
     <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-(--count-action-bg) px-1.5 text-meta leading-5 font-semibold text-(color:--count-action-text)">
-      {value > 99 ? '99+' : value}
+      <RollingNumber value={value > 99 ? '99+' : value} />
     </span>
   )
 }

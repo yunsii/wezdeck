@@ -34,6 +34,7 @@ import type { ReactNode } from 'react'
 import type { LedTone } from '#/components/deck/led'
 import { cn } from '#/lib/utils'
 import { PopoverContent } from '#/components/ui/popover'
+import { RollingNumber } from '#/components/ui/roll'
 
 export type Tone =
   | 'neutral'
@@ -570,7 +571,7 @@ function GitStatusFixed({ git }: { git: GitStatus }) {
           )}
         >
           {mark}
-          {n}
+          <RollingNumber value={n} />
         </span>
       ))}
     </span>

@@ -11,12 +11,15 @@
 // covers: web/src/features/chat-tools.tsx
 // covers: web/src/features/chat-scroll.ts
 // covers: web/src/features/session-subagents.tsx
+// covers: web/src/components/ui/roll.tsx
+// covers: web/src/components/ui/count-badge.tsx
 import { chromium, devices } from '@playwright/test'
 import type { Browser } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { checkAgyAskSummaryOnPhone } from './ask-summary-layout-check'
 import { checkKitInBothThemes } from './ux-kit-themes-check'
+import { checkRollDemo } from './roll-demo-check'
 import { hydrated } from './hydrated'
 
 // 交互调试 (我的 › 交互调试, /console/me/interactions): every
@@ -249,6 +252,12 @@ describe('Interaction debugging page', () => {
     await context.close()
   })
 
+  it('numbers and labels roll in place, slower under the slow switch', async () => {
+    const context = await browser.newContext()
+    await checkRollDemo(await context.newPage(), base)
+    await context.close()
+  })
+
   it('phone: the list first, an item opens, back returns to the list', async () => {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
@@ -445,8 +454,11 @@ describe('Interaction debugging page', () => {
           requestAnimationFrame(() => resolve(b.textContent))
         }),
     )
-    expect(flipped).toBe('已转到后台')
+    // the new label is there on the next frame, rolling in over the old
+    // one (components/ui/roll.tsx), and alone once the roll ends
+    expect(flipped).toContain('已转到后台')
     expect(await first.isDisabled()).toBe(true)
+    await expect.poll(() => first.textContent()).toBe('已转到后台')
     await expect
       .poll(() => page.getByTestId('interaction-log').textContent())
       .toContain('to-background → C-b')

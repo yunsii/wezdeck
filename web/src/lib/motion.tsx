@@ -14,6 +14,7 @@
 // `layoutId` — a selected block slides by CSS on the compositor
 // (lib/slide-indicator.tsx). MotionConfig follows the reduced-motion
 // setting (opacity only).
+import { createContext, useContext } from 'react'
 import { LazyMotion, MotionConfig } from 'motion/react'
 import type { Transition } from 'motion/react'
 
@@ -41,6 +42,18 @@ export const dropIn = {
   animate: { opacity: 1, y: 0, transition: ENTER },
   exit: { opacity: 0, y: -4, transition: EXIT },
 } as const
+
+/**
+ * How much slower every motion runs: 1 normally, more under 交互调试's
+ * slow-motion switch so a transition can be watched frame by frame. JS
+ * timings multiply by it; CSS ones follow the `[data-motion-slow]` token
+ * override (styles/motion.css), set by the same switch.
+ */
+export const MotionScale = createContext(1)
+
+export function useMotionScale() {
+  return useContext(MotionScale)
+}
 
 const loadFeatures = () =>
   import('./motion-features').then((mod) => mod.default)

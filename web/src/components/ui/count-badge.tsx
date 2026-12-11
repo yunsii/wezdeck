@@ -1,3 +1,4 @@
+import { RollingNumber } from '#/components/ui/roll'
 import { cn } from '#/lib/utils'
 
 /**
@@ -41,7 +42,7 @@ export function CountBadge({
         className,
       )}
     >
-      {n > 99 ? '99+' : n}
+      <RollingNumber value={n > 99 ? '99+' : n} />
     </span>
   )
 }

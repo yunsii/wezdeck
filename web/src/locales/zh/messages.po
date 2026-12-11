@@ -34,8 +34,8 @@ msgstr "· 摘要"
 msgid "(pick any)"
 msgstr "（可多选）"
 
-#: src/components/deck/session-tags.tsx:294
-#: src/components/deck/session-tags.tsx:549
+#: src/components/deck/session-tags.tsx:295
+#: src/components/deck/session-tags.tsx:550
 msgid "{ahead} ahead, {behind} behind upstream"
 msgstr "领先上游 {ahead}，落后 {behind}"
 
@@ -81,7 +81,7 @@ msgstr "{count} 个会话"
 msgid "{count} shells running"
 msgstr "{count} 个 Shell 运行中"
 
-#: src/features/chat-tools.tsx:274
+#: src/features/chat-tools.tsx:271
 msgid "{count} tool calls"
 msgstr "共 {count} 次工具调用"
 
@@ -97,7 +97,7 @@ msgstr "{days} 天前"
 #~ msgid "{earlier} earlier calls"
 #~ msgstr "还有 {earlier} 个更早的调用"
 
-#: src/features/chat-tools.tsx:343
+#: src/features/chat-tools.tsx:340
 msgid "{extra} earlier calls"
 msgstr "还有 {extra} 个更早的调用"
 
@@ -126,8 +126,8 @@ msgstr "{files} 个文件"
 msgid "{hours} h ago"
 msgstr "{hours} 小时前"
 
-#: src/features/session-usage.tsx:75
-#: src/features/session-usage.tsx:89
+#: src/features/session-usage.tsx:76
+#: src/features/session-usage.tsx:93
 msgid "{label} {percent}% used"
 msgstr "{label}已用 {percent}%"
 
@@ -212,8 +212,8 @@ msgstr "{runs} 次"
 msgid "{staged} staged"
 msgstr "已暂存 {staged} 个"
 
-#: src/components/deck/session-tags.tsx:292
-#: src/components/deck/session-tags.tsx:547
+#: src/components/deck/session-tags.tsx:293
+#: src/components/deck/session-tags.tsx:548
 msgid "{staged} staged, {unstaged} modified, {untracked} untracked"
 msgstr "已暂存 {staged}，已修改 {unstaged}，未跟踪 {untracked}"
 
@@ -278,7 +278,7 @@ msgstr "已用 {used}%"
 msgid "{used}% used · resets {when}"
 msgstr "已用 {used}% · {when}重置"
 
-#: src/features/session-usage.tsx:91
+#: src/features/session-usage.tsx:95
 msgid "{usedTokens} / {limitTokens} tokens"
 msgstr "{usedTokens} / {limitTokens} token"
 
@@ -331,7 +331,7 @@ msgstr "2 小时"
 msgid "24h · no runs"
 msgstr "24 小时 · 无运行"
 
-#: src/features/session-usage.tsx:46
+#: src/features/session-usage.tsx:47
 msgid "5 h"
 msgstr "5 小时"
 
@@ -343,7 +343,7 @@ msgstr "5 小时额度"
 msgid "5-hour window"
 msgstr "5 小时额度"
 
-#: src/features/session-usage.tsx:46
+#: src/features/session-usage.tsx:47
 msgid "7 d"
 msgstr "7 天"
 
@@ -620,7 +620,7 @@ msgstr "所有已发送消息均已确认入录。"
 msgid "All sessions"
 msgstr "全部会话"
 
-#: src/components/deck/session-tags.tsx:504
+#: src/components/deck/session-tags.tsx:505
 msgid "All tags"
 msgstr "全部标签"
 
@@ -1215,7 +1215,7 @@ msgstr "提出异议"
 #~ msgid "Change send timing"
 #~ msgstr "更改发送时机"
 
-#: src/features/chat-tools.tsx:271
+#: src/features/chat-tools.tsx:268
 msgid "changed {edited} files +{added} −{removed}"
 msgstr "改了 {edited} 个文件 +{added} −{removed}"
 
@@ -1631,7 +1631,7 @@ msgid "Contents"
 msgstr "目录"
 
 #: src/features/session-info.tsx:95
-#: src/features/session-usage.tsx:46
+#: src/features/session-usage.tsx:47
 msgid "Context"
 msgstr "上下文"
 
@@ -2277,7 +2277,7 @@ msgstr "文档"
 msgid "done"
 msgstr "完成"
 
-#: src/features/chat-tools.tsx:148
+#: src/features/chat-tools.tsx:145
 #: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:36
@@ -2832,7 +2832,7 @@ msgstr "后台执行"
 msgid "Held by interactive session"
 msgstr "交互会话接管中"
 
-#: src/features/chat-tools.tsx:343
+#: src/features/chat-tools.tsx:340
 msgid "Hide earlier calls"
 msgstr "收起更早的调用"
 
@@ -3632,7 +3632,7 @@ msgstr "早间"
 #~ msgstr "移动 {title}（↑ / ↓）"
 
 #: src/features/chat-tools.tsx:86
-#: src/features/chat-tools.tsx:114
+#: src/features/chat-tools.tsx:111
 msgid "Moved to background"
 msgstr "已转到后台"
 
@@ -3881,7 +3881,7 @@ msgstr "此窗口没有智能体会话"
 msgid "No agent sessions are running."
 msgstr "现在没有正在运行的智能体会话。"
 
-#: src/components/deck/session-tags.tsx:314
+#: src/components/deck/session-tags.tsx:315
 msgctxt "git"
 msgid "No changes"
 msgstr "无改动"
@@ -4061,8 +4061,8 @@ msgstr "没有符合这个筛选的工单。"
 msgid "No uncommitted changes."
 msgstr "没有未提交的改动。"
 
-#: src/components/deck/session-tags.tsx:295
-#: src/components/deck/session-tags.tsx:550
+#: src/components/deck/session-tags.tsx:296
+#: src/components/deck/session-tags.tsx:551
 msgid "no upstream"
 msgstr "无上游"
 
@@ -4819,7 +4819,7 @@ msgstr "额度受限"
 msgid "Quota query"
 msgstr "额度查询"
 
-#: src/features/chat-tools.tsx:272
+#: src/features/chat-tools.tsx:269
 msgid "ran {commands} commands"
 msgstr "运行 {commands} 条命令"
 
@@ -4831,7 +4831,7 @@ msgstr "范围"
 msgid "Re-title from recent work"
 msgstr "按最新进展重新命名"
 
-#: src/features/chat-tools.tsx:273
+#: src/features/chat-tools.tsx:270
 msgid "read {reads} files"
 msgstr "读了 {reads} 个文件"
 
@@ -5261,7 +5261,7 @@ msgstr "将工作树重置到最新默认分支并重启智能体？未交付或
 msgid "resets {reset}"
 msgstr "{reset}重置"
 
-#: src/features/session-usage.tsx:93
+#: src/features/session-usage.tsx:97
 msgid "Resets {reset}"
 msgstr "重置时间 {reset}"
 
@@ -5333,7 +5333,7 @@ msgstr "恢复自动标题"
 msgid "Restoring the backup"
 msgstr "恢复备份"
 
-#: src/features/chat-tools.tsx:223
+#: src/features/chat-tools.tsx:220
 msgid "Result"
 msgstr "结果"
 
@@ -5453,8 +5453,8 @@ msgstr "运行失败"
 msgid "run finished"
 msgstr "运行结束"
 
-#: src/features/chat-tools.tsx:89
-#: src/features/chat-tools.tsx:117
+#: src/features/chat-tools.tsx:86
+#: src/features/chat-tools.tsx:114
 msgid "Run in background"
 msgstr "转到后台"
 
@@ -5491,7 +5491,7 @@ msgstr "在主机上运行下面的命令，再到那台设备上打开它生成
 msgid "running"
 msgstr "运行中"
 
-#: src/features/chat-tools.tsx:145
+#: src/features/chat-tools.tsx:142
 #: src/features/collab-metrics.tsx:150
 #: src/features/console-status-band.tsx:27
 #: src/features/session-worktree-manager.tsx:120
@@ -5771,7 +5771,7 @@ msgstr "本轮完成后发送"
 msgid "Send again"
 msgstr "仍要重发"
 
-#: src/features/chat-tools.tsx:66
+#: src/features/chat-tools.tsx:67
 msgid "Send Ctrl+B: the running command keeps going in the background and the agent carries on"
 msgstr "发送 Ctrl+B：正在跑的命令转到后台继续执行，智能体接着往下做"
 
@@ -5991,7 +5991,7 @@ msgstr "展开全部 {total} 项任务"
 msgid "Show all steps"
 msgstr "显示全部步骤"
 
-#: src/components/deck/session-tags.tsx:492
+#: src/components/deck/session-tags.tsx:493
 msgid "Show all tags"
 msgstr "显示全部标签"
 
@@ -6404,7 +6404,7 @@ msgstr "正在切换智能体…"
 msgid "Switching interrupts the current turn and restarts the agent."
 msgstr "会话正在运行，切换将中断当前轮次并重启智能体。"
 
-#: src/components/deck/session-tags.tsx:313
+#: src/components/deck/session-tags.tsx:314
 msgctxt "git"
 msgid "Synced"
 msgstr "已同步"
