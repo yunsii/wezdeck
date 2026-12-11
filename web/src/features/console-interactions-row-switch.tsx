@@ -12,6 +12,7 @@ import { sectionBar } from '#/components/deck/bar'
 import { useLocale } from '#/lib/locale-context'
 import { useIsWidePhoneFirst } from '#/lib/use-media'
 import { cn } from '#/lib/utils'
+import { notePressSource } from '#/lib/slide-indicator'
 import type { SessionCard } from './session-card'
 import { chatPreview } from './session-chats'
 import { ChatListItem } from './session-list-item'
@@ -216,6 +217,7 @@ export function RowSwitchDemo() {
             className="relative grid grid-cols-[minmax(0,1fr)] bg-brand-surface"
             data-testid="row-switch-list"
             data-row-indicator
+            onPointerDownCapture={notePressSource}
           >
             <section className="bg-brand-surface">{list(live)}</section>
             <section className="bg-brand-surface">

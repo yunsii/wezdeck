@@ -66,6 +66,7 @@ import {
 import { ROW_PRESENCE, RowSelectionIndicator } from './session-row-motion'
 import { RepoLeadAvatar } from './session-row-lead'
 import { useStaleRefresh } from '#/lib/use-stale-refresh'
+import { notePressSource } from '#/lib/slide-indicator'
 
 function useRowsDuringPendingHandoff(
   rows: Array<SessionCard>,
@@ -335,6 +336,7 @@ export function SessionList({
         className="relative grid grid-cols-[minmax(0,1fr)] bg-brand-surface"
         data-testid="session-chats"
         data-row-indicator
+        onPointerDownCapture={notePressSource}
         data-view="list"
       >
         <CreatingSessionsList

@@ -13,6 +13,7 @@
 //
 // Items carry `data-slide-key`; the indicator is the first child of their
 // positioned container and measures the item's box within it.
+import type { PointerEvent as ReactPointerEvent } from 'react'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 
 import { cn } from '#/lib/utils'
@@ -199,13 +200,8 @@ export function SlideIndicator({
     // press is the feedback, so a list under the block drops its press tint
     // (deck.css, data-press-slide). Released off the item or cancelled: back.
     // Touch keeps the click: a finger's press may start a scroll. Its press
-    // tint goes instead (deck.css, data-press-by=touch): a finger held the
-    // row in the press colour until the lift slid the block over it — the
-    // same "lights first" (2026-12-11, phone). The mark outlives the press
-    // on purpose: Android drops :active a frame after the click, and the
-    // next press of any kind overwrites it.
+    // tint goes instead (notePressSource below).
     const onDown = (event: PointerEvent) => {
-      container.dataset.pressBy = event.pointerType
       if (event.pointerType === 'touch' || event.button) return
       if (event.metaKey || event.ctrlKey || event.shiftKey) return
       const hit = itemAt(event)
@@ -259,4 +255,16 @@ export function SlideIndicator({
       )}
     />
   )
+}
+
+/** On a row list's container (`[data-row-indicator]`, onPointerDownCapture):
+ * which kind of pointer pressed last. A finger's press shows no press tint
+ * there (deck.css, data-press-by=touch): the block, or a phone's last-opened
+ * mark, comes on the lift, and the press colour held until then lit the row
+ * first — on a phone it stacked under the mark into a darker flash
+ * (2026-12-11). Set on the list, not the block: a phone list draws none. The
+ * mark outlives the press on purpose: Android drops :active a frame after
+ * the click, and the next press of any kind overwrites it. */
+export function notePressSource(event: ReactPointerEvent<HTMLElement>) {
+  event.currentTarget.dataset.pressBy = event.pointerType
 }

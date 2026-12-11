@@ -1,10 +1,46 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/session-row-motion.tsx web/src/lib/slide-indicator.tsx
 // covers: web/src/features/session-list.tsx web/src/features/ticket-keys.tsx web/src/styles/deck.css
+import type { Page } from '@playwright/test'
 import { describe, expect, it } from 'vitest'
 import { showHandled } from './list-fold'
 import { attention, base, stabilityStack, token } from './split-list-fixture'
 import type { LayerInfo } from './split-list-fixture'
+
+/** a finger's press and lift on a phone row: while held, no press colour
+ *  under the last-opened mark that follows on the lift (2026-12-11, phone:
+ *  press + mark stacked into a darker flash) */
+async function tapHeldPlain(page: Page, selector: string) {
+  const box = (await page.locator(selector).boundingBox())!
+  const touchPoints = [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }]
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('DOM.enable')
+  await cdp.send('CSS.enable')
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints,
+  })
+  await page.waitForTimeout(80)
+  // headless Chrome sets no :active for an emulated touch; force it
+  const { root } = await cdp.send('DOM.getDocument')
+  const { nodeId } = await cdp.send('DOM.querySelector', {
+    nodeId: root.nodeId,
+    selector,
+  })
+  await cdp.send('CSS.forcePseudoState', {
+    nodeId,
+    forcedPseudoClasses: ['active'],
+  })
+  const held = await page
+    .locator(selector)
+    .evaluate((el) => getComputedStyle(el).backgroundColor)
+  await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] })
+  expect(held, 'touch-held row fill').toBe('rgba(0, 0, 0, 0)')
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchEnd',
+    touchPoints: [],
+  })
+}
 
 describe.runIf(attention)("The open row's tint", () => {
   const stack = stabilityStack()
@@ -208,7 +244,10 @@ describe.runIf(attention)("The open row's tint", () => {
       }
       requestAnimationFrame(step)
     })
-    await page.locator('[data-session=st-tall]').tap()
+    await tapHeldPlain(
+      page,
+      '[data-testid=session-chats] [data-session=st-tall]',
+    )
     await page.waitForURL('**/sessions/st-tall**')
     await page.waitForTimeout(1600)
     const seen = await page.evaluate(

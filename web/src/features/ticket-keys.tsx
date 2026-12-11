@@ -23,6 +23,7 @@ import {
 import { sectionBar } from '#/components/deck/bar'
 import { ListSkeleton } from '#/components/deck/list-skeleton'
 import { cn } from '#/lib/utils'
+import { notePressSource } from '#/lib/slide-indicator'
 import { ticketTone } from './console-collab'
 import { RowCopyButton, useCopyTicketReference } from './copy-reference'
 import { prefetchTicket } from './ticket-autosync'
@@ -129,6 +130,7 @@ export function TicketKeys({
     <div
       className="relative grid grid-cols-[minmax(0,1fr)] bg-brand-surface"
       data-row-indicator
+      onPointerDownCapture={notePressSource}
     >
       {buckets ? (
         buckets.map((bucket) => {

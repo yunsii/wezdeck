@@ -196,7 +196,7 @@ msgid "{requests} requests, {writes} writes"
 msgstr "{requests} requests, {writes} writes"
 
 #: src/features/console-collab.tsx:363
-#: src/features/ticket-keys.tsx:283
+#: src/features/ticket-keys.tsx:285
 msgid "{runningCount} running"
 msgstr "{runningCount} running"
 
@@ -283,7 +283,7 @@ msgid "{usedTokens} / {limitTokens} tokens"
 msgstr "{usedTokens} / {limitTokens} tokens"
 
 #: src/features/console-collab.tsx:368
-#: src/features/ticket-keys.tsx:278
+#: src/features/ticket-keys.tsx:280
 msgid "{waitingCount} waiting"
 msgstr "{waitingCount} waiting"
 
@@ -526,8 +526,8 @@ msgid "Agent name"
 msgstr "Agent name"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:334
-#: src/features/session-list.tsx:386
+#: src/features/session-list.tsx:335
+#: src/features/session-list.tsx:388
 msgid "Agent sessions"
 msgstr "Agent sessions"
 
@@ -1279,7 +1279,7 @@ msgstr "Checking…"
 msgid "Child finished"
 msgstr "Child finished"
 
-#: src/features/ticket-keys.tsx:293
+#: src/features/ticket-keys.tsx:295
 msgid "Child tickets"
 msgstr "Child tickets"
 
@@ -1427,12 +1427,12 @@ msgid "Collab metrics"
 msgstr "Collab metrics"
 
 #: src/features/me-notifications.tsx:159
-#: src/features/ticket-keys.tsx:162
+#: src/features/ticket-keys.tsx:164
 #: src/features/tickets-view.tsx:361
 msgid "Collab tickets"
 msgstr "Collab tickets"
 
-#: src/features/ticket-keys.tsx:253
+#: src/features/ticket-keys.tsx:255
 msgid "Collapse child tickets"
 msgstr "Collapse child tickets"
 
@@ -1778,7 +1778,7 @@ msgstr "Copy ref"
 #: src/features/session-info-actions.tsx:121
 #: src/features/session-row-menu.tsx:161
 #: src/features/ticket-info.tsx:154
-#: src/features/ticket-keys.tsx:456
+#: src/features/ticket-keys.tsx:458
 msgid "Copy reference"
 msgstr "Copy reference"
 
@@ -1951,7 +1951,7 @@ msgstr "Create ticket"
 #~ msgid "Create workspace"
 #~ msgstr "Create workspace"
 
-#: src/features/session-list.tsx:192
+#: src/features/session-list.tsx:193
 msgid "Creating sessions"
 msgstr "Creating sessions"
 
@@ -2284,7 +2284,7 @@ msgstr "done"
 #: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:36
-#: src/features/session-list.tsx:96
+#: src/features/session-list.tsx:97
 msgid "Done"
 msgstr "Done"
 
@@ -2310,7 +2310,7 @@ msgid "Done. The worktree is recycled in 10 seconds"
 msgstr "Done. The worktree is recycled in 10 seconds"
 
 #: src/features/session-chat-badges.tsx:23
-#: src/features/ticket-keys.tsx:422
+#: src/features/ticket-keys.tsx:424
 msgid "Draft"
 msgstr "Draft"
 
@@ -2506,7 +2506,7 @@ msgstr "Existing tags"
 msgid "Exit"
 msgstr "Exit"
 
-#: src/features/ticket-keys.tsx:253
+#: src/features/ticket-keys.tsx:255
 msgid "Expand child tickets"
 msgstr "Expand child tickets"
 
@@ -2537,7 +2537,7 @@ msgstr "failed"
 #: src/features/disk-reclaim-control.tsx:177
 #: src/features/host-schedule.tsx:139
 #: src/features/session-chat-badges.tsx:37
-#: src/features/session-list.tsx:97
+#: src/features/session-list.tsx:98
 msgid "Failed"
 msgstr "Failed"
 
@@ -3677,7 +3677,7 @@ msgstr "Names sessions"
 msgid "Native"
 msgstr "Native"
 
-#: src/features/session-list.tsx:95
+#: src/features/session-list.tsx:96
 msgid "Needs a decision"
 msgstr "Needs a decision"
 
@@ -3685,7 +3685,7 @@ msgstr "Needs a decision"
 msgid "Needs attention"
 msgstr "Needs attention"
 
-#: src/features/ticket-keys.tsx:67
+#: src/features/ticket-keys.tsx:68
 msgctxt "ticket bucket"
 msgid "Needs attention"
 msgstr "Needs attention"
@@ -3735,7 +3735,7 @@ msgstr "New line"
 
 #: src/features/sent-history-row.tsx:119
 #: src/features/session-chat-group.tsx:174
-#: src/features/session-list.tsx:210
+#: src/features/session-list.tsx:211
 #: src/features/session-new-header.tsx:41
 #: src/features/session-new-job.tsx:382
 #: src/features/session-new-job.tsx:382
@@ -3879,7 +3879,7 @@ msgstr "No activity yet"
 msgid "No Agent session in this window"
 msgstr "No Agent session in this window"
 
-#: src/features/session-list.tsx:326
+#: src/features/session-list.tsx:327
 msgid "No agent sessions are running."
 msgstr "No agent sessions are running."
 
@@ -3928,7 +3928,7 @@ msgstr "No headless runs recorded for this ticket."
 msgid "No history samples"
 msgstr "No history samples"
 
-#: src/features/session-list.tsx:99
+#: src/features/session-list.tsx:100
 msgid "No human message yet"
 msgstr "No human message yet"
 
@@ -4017,7 +4017,7 @@ msgstr "No session titles recorded yet."
 msgid "No sessions match that search."
 msgstr "No sessions match that search."
 
-#: src/features/session-list.tsx:325
+#: src/features/session-list.tsx:326
 msgid "No sessions with this tag."
 msgstr "No sessions with this tag."
 
@@ -4766,7 +4766,7 @@ msgstr "queued"
 msgid "Queued"
 msgstr "Queued"
 
-#: src/features/ticket-keys.tsx:77
+#: src/features/ticket-keys.tsx:78
 msgctxt "ticket bucket"
 msgid "Queued"
 msgstr "Queued"
@@ -4792,7 +4792,7 @@ msgstr "Quick keys"
 msgid "Quick ticket description"
 msgstr "Quick ticket description"
 
-#: src/features/ticket-keys.tsx:187
+#: src/features/ticket-keys.tsx:189
 msgid "Quiet for over 14 days ({count})"
 msgstr "Quiet for over 14 days ({count})"
 
@@ -5500,7 +5500,7 @@ msgstr "running"
 msgid "Running"
 msgstr "Running"
 
-#: src/features/ticket-keys.tsx:72
+#: src/features/ticket-keys.tsx:73
 msgctxt "ticket bucket"
 msgid "Running"
 msgstr "Running"
@@ -5706,7 +5706,7 @@ msgstr "Search results"
 #: src/features/session-global-search-results.tsx:54
 #: src/features/session-global-search-results.tsx:55
 #: src/features/session-global-search.tsx:195
-#: src/features/session-list.tsx:121
+#: src/features/session-list.tsx:122
 msgid "Search sessions"
 msgstr "Search sessions"
 
@@ -5941,15 +5941,15 @@ msgstr "Sessions"
 #: src/features/console-shell.tsx:92
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:302
-#: src/features/session-list.tsx:165
-#: src/features/session-list.tsx:412
+#: src/features/session-list.tsx:166
+#: src/features/session-list.tsx:414
 #: src/features/session-new-header.tsx:27
 #: src/features/session-new-job.tsx:401
 msgctxt "nav"
 msgid "Sessions"
 msgstr "Sessions"
 
-#: src/features/session-list.tsx:375
+#: src/features/session-list.tsx:377
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 
@@ -6562,7 +6562,7 @@ msgid "Terminal settings unavailable"
 msgstr "Terminal settings unavailable"
 
 #: src/features/session-info-actions.tsx:185
-#: src/features/session-list.tsx:142
+#: src/features/session-list.tsx:143
 #: src/features/terminal-windows.tsx:269
 msgid "Terminal windows"
 msgstr "Terminal windows"
@@ -7444,7 +7444,7 @@ msgstr "waiting on you"
 #: src/features/console-collab.tsx:84
 #: src/features/landing-page.tsx:216
 #: src/features/session-chat-badges.tsx:35
-#: src/features/session-list.tsx:94
+#: src/features/session-list.tsx:95
 #: src/features/tickets-view.tsx:408
 msgid "Waiting on you"
 msgstr "Waiting on you"
@@ -7737,7 +7737,7 @@ msgstr "working"
 #: src/features/chat-turn.tsx:196
 #: src/features/landing-page.tsx:344
 #: src/features/session-chat-badges.tsx:34
-#: src/features/session-list.tsx:98
+#: src/features/session-list.tsx:99
 msgid "Working"
 msgstr "Working"
 
@@ -7877,7 +7877,7 @@ msgid "yes"
 msgstr "yes"
 
 #: src/features/console-activity.tsx:182
-#: src/features/session-list.tsx:110
+#: src/features/session-list.tsx:111
 msgid "Yesterday"
 msgstr "Yesterday"
 
