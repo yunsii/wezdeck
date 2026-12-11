@@ -81,7 +81,7 @@ msgstr "{count} 个会话"
 msgid "{count} shells running"
 msgstr "{count} 个 Shell 运行中"
 
-#: src/features/chat-tools.tsx:271
+#: src/features/chat-tools.tsx:274
 msgid "{count} tool calls"
 msgstr "共 {count} 次工具调用"
 
@@ -97,7 +97,7 @@ msgstr "{days} 天前"
 #~ msgid "{earlier} earlier calls"
 #~ msgstr "还有 {earlier} 个更早的调用"
 
-#: src/features/chat-tools.tsx:340
+#: src/features/chat-tools.tsx:345
 msgid "{extra} earlier calls"
 msgstr "还有 {extra} 个更早的调用"
 
@@ -1215,7 +1215,7 @@ msgstr "提出异议"
 #~ msgid "Change send timing"
 #~ msgstr "更改发送时机"
 
-#: src/features/chat-tools.tsx:268
+#: src/features/chat-tools.tsx:271
 msgid "changed {edited} files +{added} −{removed}"
 msgstr "改了 {edited} 个文件 +{added} −{removed}"
 
@@ -2832,7 +2832,7 @@ msgstr "后台执行"
 msgid "Held by interactive session"
 msgstr "交互会话接管中"
 
-#: src/features/chat-tools.tsx:340
+#: src/features/chat-tools.tsx:345
 msgid "Hide earlier calls"
 msgstr "收起更早的调用"
 
@@ -4819,7 +4819,7 @@ msgstr "额度受限"
 msgid "Quota query"
 msgstr "额度查询"
 
-#: src/features/chat-tools.tsx:269
+#: src/features/chat-tools.tsx:272
 msgid "ran {commands} commands"
 msgstr "运行 {commands} 条命令"
 
@@ -4831,7 +4831,7 @@ msgstr "范围"
 msgid "Re-title from recent work"
 msgstr "按最新进展重新命名"
 
-#: src/features/chat-tools.tsx:270
+#: src/features/chat-tools.tsx:273
 msgid "read {reads} files"
 msgstr "读了 {reads} 个文件"
 

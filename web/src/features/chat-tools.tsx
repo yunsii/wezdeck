@@ -249,6 +249,9 @@ function ToolGroupView({
   onShown?: () => void
 }) {
   const { t } = useLingui()
+  // decided once at mount, as a message's entrance is (chat-thread.tsx): a
+  // later render must not start the veil over a run already on screen
+  const [entering] = useState(fresh)
   // open while live, collapsed once the run is over (a tap still opens it)
   const [opened, setOpened] = useState(false)
   const open = live || opened
@@ -284,7 +287,7 @@ function ToolGroupView({
         // tapped while live: the reader wants it open, keep it once it ends
         setOpened(live ? true : next)
       }}
-      className={cn('min-w-0 px-1', fresh && 'chat-in')}
+      className={cn('min-w-0 px-1', entering && 'chat-reveal')}
       chevron={false}
       triggerClassName="grid min-w-0 gap-1 py-1 text-meta text-brand-label"
       title={
@@ -293,7 +296,9 @@ function ToolGroupView({
             {summaryParts.join('，')}
             <span
               aria-hidden
-              className="inline-block transition group-data-[panel-open]:rotate-90"
+              // turns at once: a rotate transition is a GPU layer in the
+              // thread scroller, beside the newest row (chat.css chat-reveal)
+              className="inline-block group-data-[panel-open]:rotate-90"
             >
               ›
             </span>

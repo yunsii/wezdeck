@@ -3,8 +3,10 @@
 // covers: web/src/features/chat-scroll.ts web/src/features/chat-markdown.tsx
 // covers: web/src/features/chat-turn.tsx web/src/features/chat-landing.ts
 // covers: web/src/features/chat-jump-trace.ts web/src/features/chat-grow.tsx
+// covers: web/src/features/chat-tools.tsx web/src/components/deck/led.tsx
+// covers: web/src/styles/chat.css
 import { chromium } from '@playwright/test'
-import type { Browser, Locator } from '@playwright/test'
+import type { Browser, Locator, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // A long reply streaming in (交互调试 › 长回复流式写出), measured every
@@ -125,6 +127,10 @@ describe('Streaming reply', () => {
         landing.firstEase,
         'no easing while the first screen lands',
       ).toBeGreaterThanOrEqual(landing.until)
+    // what arrives enters under a paint-only veil: an opacity / transform
+    // entrance was a GPU layer that flickered the newest row's text on a
+    // HiDPI phone each time a call came in (2026-12-11)
+    const layersDuring = await watchAnimatedLayers(page)
     // every frame while the calls arrive (8 × 700 ms)
     const lines = await demo.evaluate(
       (root) =>
@@ -158,6 +164,10 @@ describe('Streaming reply', () => {
     // not even a fraction: a fractional box height left the line 0–1 px off
     // each frame, which read as a shimmer on a phone (2026-12-11)
     expect(spread).toBeLessThan(0.1)
+    expect(
+      await layersDuring(),
+      'no animated GPU layer while calls arrive',
+    ).toBe(0)
     await context.close()
   })
 
@@ -302,4 +312,37 @@ function paintedFrames(demo: Locator) {
         requestAnimationFrame(tick)
       }),
   )
+}
+
+/**
+ * Counts animated GPU layers (CDP LayerTree, Active*Animation) every 150 ms
+ * until the returned stop is called, which resolves to the most seen at once.
+ */
+async function watchAnimatedLayers(page: Page) {
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('LayerTree.enable')
+  let layers: Array<{ layerId: string }> = []
+  cdp.on('LayerTree.layerTreeDidChange', (ev) => {
+    if (ev.layers) layers = ev.layers
+  })
+  const state = { on: true, max: 0 }
+  const loop = (async () => {
+    while (state.on) {
+      let n = 0
+      for (const layer of layers) {
+        const res = await cdp
+          .send('LayerTree.compositingReasons', { layerId: layer.layerId })
+          .catch(() => ({ compositingReasonIds: [] as Array<string> }))
+        if (res.compositingReasonIds.some((r) => /Active.*Animation/.test(r)))
+          n++
+      }
+      state.max = Math.max(state.max, n)
+      await page.waitForTimeout(150)
+    }
+  })()
+  return async () => {
+    state.on = false
+    await loop
+    return state.max
+  }
 }

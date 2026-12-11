@@ -123,7 +123,7 @@ const Bubble = memo(function BubbleView({
   // decided once at mount: a later render (the queued bubble gone from the
   // list, a poll) must not swap the class and replay an entrance
   const [entry] = useState(() =>
-    settles ? 'chat-settle' : fresh ? 'chat-in' : '',
+    settles ? 'chat-settle' : fresh ? 'chat-reveal' : '',
   )
   useEffect(() => {
     if (stream && mine) onShown?.()
@@ -344,7 +344,7 @@ export function ChatThread({
   // Also match against the previous frame's visible pending bubbles so when
   // the host reconciles/drops `data.outbox` in the exact same poll that adds
   // the user message to `messages`, the new Bubble still plays `chat-settle`
-  // (0.55 → 1) instead of flashing from opacity 0 with `chat-in`.
+  // (0.55 → 1) instead of entering again under `chat-reveal`'s veil.
   const revealedMessages = messages.slice(0, Math.max(0, effective - start + 1))
   const queue = settleMatches(pending, revealedMessages, start, busy)
   const { settledAt, shownPending } = useShownPending(

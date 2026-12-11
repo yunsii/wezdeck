@@ -219,7 +219,7 @@ export function TurnLine({
     <div
       className={cn(
         'flex min-w-0 items-center gap-2',
-        absentAtMount.current && 'chat-in',
+        absentAtMount.current && 'chat-reveal',
       )}
     >
       <div

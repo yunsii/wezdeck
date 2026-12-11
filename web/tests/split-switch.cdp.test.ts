@@ -429,7 +429,7 @@ describe.runIf(attention)('Wide split: layout', () => {
         () =>
           [
             ...document.querySelectorAll(
-              '[data-testid=session-detail] .chat-in',
+              '[data-testid=session-detail] :is(.chat-in, .chat-reveal)',
             ),
           ].length,
       ),

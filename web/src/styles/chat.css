@@ -5,13 +5,30 @@
    promotes every running LED into an ActiveOpacityAnimation GPU layer, which
    slices the session list into multi-row Overlap squashing layers and promotes
    the entire thread scroller when switching from idle → running (2026-11-27). */
+/* The running dot breathes in its colour, not its opacity: an opacity
+   animation is a GPU layer for as long as the session runs, beside the
+   thread's newest row, and Chromium overlap-promoted what arrived next to it
+   — the row's text flickered on a HiDPI phone (2026-12-11; docs/web-motion.md
+   "Compositor layer discipline"). A registered number mixed into the
+   background is paint only. */
+@property --led-dim {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
 @keyframes led-breathe {
   50% {
-    opacity: 0.45;
+    --led-dim: 0.55;
   }
 }
 
 .led-running > span {
+  background-color: color-mix(
+    in srgb,
+    var(--led-color) calc((1 - var(--led-dim)) * 100%),
+    transparent
+  );
   animation: led-breathe 2.4s ease-in-out infinite;
 }
 
@@ -115,6 +132,47 @@
   animation: chat-in var(--motion-medium) var(--ease-enter);
 }
 
+/* What just arrived in the thread (a message, a run of tool calls, the turn
+   line) shows through a veil of the page's own colour fading out: a
+   background-color driven by a registered number, so paint only. `chat-in`
+   faded opacity and slid a transform, which Chromium promotes to a GPU layer
+   and overlap-promotes the rows beside it — on a 2.625× / 3× screen the text
+   flipped between LCD and grayscale antialiasing as the layers came and went,
+   a flicker on the newest row every time the agent did something
+   (2026-12-11; docs/web-motion.md "Compositor layer discipline"). No slide:
+   the growing box (chat-grow.tsx) already uncovers it from the bottom. */
+@property --chat-veil {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes chat-veil {
+  from {
+    --chat-veil: 1;
+  }
+  to {
+    --chat-veil: 0;
+  }
+}
+
+.chat-reveal {
+  position: relative;
+}
+
+.chat-reveal::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: color-mix(
+    in srgb,
+    var(--brand-deck) calc(var(--chat-veil) * 100%),
+    transparent
+  );
+  animation: chat-veil var(--motion-medium) var(--ease-enter) both;
+}
+
 /* Streaming text inks in through Web Animations (chat-markdown.tsx useInk):
    Streamdown only wraps the characters, its own fade is off — it cut every
    pending fade short each time the text grew. */
@@ -127,7 +185,15 @@
    newest line — a veil from transparent to the bubble's background, solid
    for its bottom py-2.5 so the padding stays. It fades out once the box
    catches up (no data-growing), rounded like the bubble so the corners never
-   show square while it goes. */
+   show square while it goes. It fades through a registered number mixed into
+   the gradient, not opacity: an opacity transition at the end of every batch
+   promoted the whole thread scroller to a GPU layer (2026-12-11). */
+@property --grow-edge {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
 [data-grow-box]:has(> div > [data-role='assistant']:last-child .message-agent) {
   position: relative;
 }
@@ -144,17 +210,22 @@
   background: linear-gradient(
     to bottom,
     transparent,
-    var(--message-agent-bg) calc(100% - 0.625rem)
+    color-mix(
+        in srgb,
+        var(--message-agent-bg) calc(var(--grow-edge) * 100%),
+        transparent
+      )
+      calc(100% - 0.625rem)
   );
-  opacity: 0;
-  transition: opacity 200ms ease-out;
+  --grow-edge: 0;
+  transition: --grow-edge 200ms ease-out;
   pointer-events: none;
 }
 
 [data-growing][data-grow-box]:has(
     > div > [data-role='assistant']:last-child .message-agent
   )::after {
-  opacity: 1;
+  --grow-edge: 1;
   transition: none;
 }
 
@@ -413,6 +484,7 @@
   .content-slide-forward,
   .content-slide-back,
   .chat-in,
+  .chat-reveal::after,
   .chat-pending-in,
   .chat-settle {
     animation: none;

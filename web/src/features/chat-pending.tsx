@@ -56,7 +56,7 @@ export function pendingKey(
 ): string | number {
   // Prefer clientOp over sentId so a locally-sent optimistic bubble keeps the
   // exact same React key once the host outbox assigns a sentId (~500 ms later),
-  // avoiding a remount that replays `chat-in` from opacity 0.
+  // avoiding a remount that replays its entrance.
   return item.clientOp ?? item.sentId ?? item.at
 }
 

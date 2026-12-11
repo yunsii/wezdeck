@@ -8,7 +8,7 @@ import { cn } from '#/lib/utils'
  * gets the class, so dots mounted at different moments (tool calls started
  * one after another) breathed out of step (2026-12-07). Pinning each
  * animation's start to the document timeline's origin puts them all on the
- * same phase; the animation itself still runs on the compositor.
+ * same phase.
  */
 function useSharedBeat(ref: React.RefObject<HTMLElement | null>, on: boolean) {
   useLayoutEffect(() => {
@@ -89,7 +89,14 @@ export function Led({
     >
       <span
         className={cn('box-border rounded-full', fill[tone])}
-        style={{ width: dot, height: dot }}
+        // the breath mixes this colour (chat.css .led-running)
+        style={
+          {
+            width: dot,
+            height: dot,
+            '--led-color': `var(--brand-${tone})`,
+          } as React.CSSProperties
+        }
       />
     </span>
   )

@@ -81,7 +81,7 @@ msgstr "{count} sessions"
 msgid "{count} shells running"
 msgstr "{count} shells running"
 
-#: src/features/chat-tools.tsx:271
+#: src/features/chat-tools.tsx:274
 msgid "{count} tool calls"
 msgstr "{count} tool calls"
 
@@ -97,7 +97,7 @@ msgstr "{days} d ago"
 #~ msgid "{earlier} earlier calls"
 #~ msgstr "{earlier} earlier calls"
 
-#: src/features/chat-tools.tsx:340
+#: src/features/chat-tools.tsx:345
 msgid "{extra} earlier calls"
 msgstr "{extra} earlier calls"
 
@@ -1218,7 +1218,7 @@ msgstr "Challenge"
 #~ msgid "Change send timing"
 #~ msgstr "Change send timing"
 
-#: src/features/chat-tools.tsx:268
+#: src/features/chat-tools.tsx:271
 msgid "changed {edited} files +{added} −{removed}"
 msgstr "changed {edited} files +{added} −{removed}"
 
@@ -2835,7 +2835,7 @@ msgstr "Headless worker"
 msgid "Held by interactive session"
 msgstr "Held by interactive session"
 
-#: src/features/chat-tools.tsx:340
+#: src/features/chat-tools.tsx:345
 msgid "Hide earlier calls"
 msgstr "Hide earlier calls"
 
@@ -4822,7 +4822,7 @@ msgstr "Quota hit"
 msgid "Quota query"
 msgstr "Quota query"
 
-#: src/features/chat-tools.tsx:269
+#: src/features/chat-tools.tsx:272
 msgid "ran {commands} commands"
 msgstr "ran {commands} commands"
 
@@ -4834,7 +4834,7 @@ msgstr "Range"
 msgid "Re-title from recent work"
 msgstr "Re-title from recent work"
 
-#: src/features/chat-tools.tsx:270
+#: src/features/chat-tools.tsx:273
 msgid "read {reads} files"
 msgstr "read {reads} files"
 
