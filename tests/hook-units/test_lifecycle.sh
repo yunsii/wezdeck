@@ -838,6 +838,39 @@ assert_eq "path-separator session id refused" "" "$(bg_claude_tasks_dir '-home-u
 unset WEZTERM_ATTENTION_CLAUDE_TASKS_ROOT
 rm -rf "$sandbox"
 
+# Case 33 — an unmarked output nobody holds is finished: Claude Code opens an
+# output for a long foreground Bash call too and never marks it, and one such
+# file showed as 后台 1 个仍在运行 for twelve hours (2026-12-11).
+sandbox="$(mktemp -d)"
+guard_sandbox_paths "$sandbox/wezterm-runtime"
+tdir="$sandbox/claude-1000/-home-u-proj/sid-fg/tasks"
+mkdir -p "$tdir" "$sandbox/proc/4242/fd" \
+  "$sandbox/wezterm-runtime/state/agent-attention/bg-sidecar"
+printf '20:  cases: 197,\n' > "$tdir/fg.output"
+printf 'serving on :3018\n' > "$tdir/run.output"
+printf 'ok\n\n[exited with code 0]\n' > "$tdir/done.output"
+# a fake /proc: process 4242 holds run.output open
+ln -s "$(cd "$tdir" && pwd -P)/run.output" "$sandbox/proc/4242/fd/3"
+# the sidecar sits beside the state file: pin it inside the sandbox
+export WEZDECK_ATTENTION_STATE_PATH="$sandbox/wezterm-runtime/state/agent-attention/attention.json"
+WEZTERM_ATTENTION_CLAUDE_TASKS_ROOT="$sandbox"
+export WEZTERM_ATTENTION_PROC_ROOT="$sandbox/proc"
+assert_eq "live scan: only the held, unmarked output" '["run"]' \
+  "$(bg_live_task_outputs_json sid-fg | jq -c 'map(.id)')"
+assert_eq "entry filter drops the unheld foreground output, keeps a missing one" \
+  '["not-yet","run"]' \
+  "$(bg_collect_outstanding_rich sid-fg '' \
+      '[{"id":"fg"},{"id":"run"},{"id":"not-yet"},{"id":"done"}]' | jq -c 'map(.id) | sort')"
+bg_sidecar_write sid-fg \
+  '{"tasks":{"fg":{"type":"shell","summary":"grep cases","ts":1},"run":{"type":"shell","summary":"vite preview","ts":1}}}'
+assert_eq "sidecar reconcile drops the foreground output" '["run"]' \
+  "$(bg_reconcile_claude_sidecar sid-fg | jq -c 'map(.id)')"
+export WEZTERM_ATTENTION_PROC_ROOT="$sandbox/no-proc"
+assert_eq "without /proc the marker alone decides" '["fg","run"]' \
+  "$(bg_live_task_outputs_json sid-fg | jq -c 'map(.id)')"
+unset WEZTERM_ATTENTION_PROC_ROOT WEZTERM_ATTENTION_CLAUDE_TASKS_ROOT WEZDECK_ATTENTION_STATE_PATH
+rm -rf "$sandbox"
+
 echo
 if (( fail > 0 )); then
   echo "$pass passed, $fail failed"

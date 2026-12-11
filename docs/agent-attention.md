@@ -648,9 +648,9 @@ wipe live tasks). Cross-session `bg_bump_alive_entries` will not demote to
 `done` while Claude `status=shell` or still-open `tasks/*.output` remain;
 false demotes use `done_kind=bg_finished` and Lua **skips focus-ack** for that
 kind so `Alt+l` onto the pane cannot erase ●. Task outputs ending in
-`[exited with code…]` **or** `[killed]` count as finished (Claude TaskStop /
-cancel leaves `[killed]` without an exit code — missing that marker used to
-keep ● forever). Routine `bg bump kept` is silent to avoid log floods;
+`[exited with code…]` or `[killed]` (TaskStop) count as finished; so does an
+unmarked one no process holds (Linux `/proc`): long foreground Bash calls get
+one that is never marked (2026-12-11, `lib/bg_task_outputs.py`). Routine `bg bump kept` is silent to avoid log floods;
 state-change lines remain: `stop deferred to bg-running` (+ `bg_recover`),
 `bg sidecar reconciled on prompt`, `bg bump recover shell/live` /
 `bg bump demote skipped` / `bg bump demoted`, `focus ack skipped bg_finished`.

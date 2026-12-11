@@ -16,6 +16,10 @@ set -u
 # TTL prune keeps it. It runs on every hook fire of every session, so only
 # re-stamp when something else changed or the ts is older than this (ms);
 # otherwise each tool call rewrote the 9p state file just to move ts.
+# Finished-or-running verdict for task output files (marker, else whether a
+# process still holds the file): see the script's header.
+BG_TASK_OUTPUTS_PY="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/bg_task_outputs.py"
+
 BG_BUMP_MIN_MS="${WEZTERM_ATTENTION_BG_BUMP_MIN_MS:-60000}"
 [[ "$BG_BUMP_MIN_MS" =~ ^[0-9]+$ ]] || BG_BUMP_MIN_MS=60000
 
@@ -149,35 +153,25 @@ bg_task_output_is_finished() {
   return 1
 }
 
-# Drop sidecar tasks whose Claude output shows exit/killed.
-# Keeps empty outputs (still running). Returns remaining tasks JSON array.
+# Drop sidecar tasks whose Claude output is finished (exit/killed marker, or
+# nobody holds it) or is a subagent symlink. Keeps missing outputs (not
+# created yet). Returns remaining tasks JSON array.
 bg_reconcile_claude_sidecar() {
   local session_id="$1"
-  local current tasks_dir removed id path data
+  local tasks_dir listed kept
+  local -a removed=()
   command -v jq >/dev/null 2>&1 || { bg_sidecar_list_json "$session_id"; return 0; }
-  current="$(bg_sidecar_read "$session_id")"
   tasks_dir="$(bg_claude_tasks_dir "$session_id" 2>/dev/null || true)"
-  removed=()
+  [[ -n "$tasks_dir" ]] || { bg_sidecar_list_json "$session_id"; return 0; }
+  listed="$(bg_sidecar_list_json "$session_id")"
+  kept="$(ENTRY_JSON="$listed" python3 "$BG_TASK_OUTPUTS_PY" filter "$tasks_dir" 2>/dev/null)" \
+    || kept="$listed"
+  local id
   while IFS= read -r id; do
-    [[ -n "$id" ]] || continue
-    if [[ -z "$tasks_dir" ]]; then
-      continue
-    fi
-    path="$tasks_dir/${id}.output"
-    if [[ -L "$path" ]]; then
-      # subagent symlink — not a shell bg task we track
-      removed+=("$id")
-      continue
-    fi
-    if [[ -f "$path" ]]; then
-      data="$(cat "$path" 2>/dev/null || true)"
-      if bg_task_output_is_finished "$data"; then
-        removed+=("$id")
-      fi
-    fi
-    # Missing output file: leave in sidecar (may not have been created yet).
-  done < <(jq -r '.tasks // {} | keys[]' <<<"$current" 2>/dev/null || true)
-
+    [[ -n "$id" ]] && removed+=("$id")
+  done < <(jq -rn --argjson a "$listed" --argjson k "$kept" \
+    '($k | map(.id)) as $keep | $a[] | .id | select(. as $id | $keep | index($id) | not)' \
+    2>/dev/null || true)
   if [[ ${#removed[@]} -gt 0 ]]; then
     bg_sidecar_remove_ids "$session_id" "${removed[@]}"
   fi
@@ -361,25 +355,7 @@ bg_live_task_outputs_json() {
     printf '%s' '[]'
     return 0
   fi
-  python3 - "$tasks_dir" <<'PY' 2>/dev/null || printf '%s' '[]'
-import json, re, sys
-from pathlib import Path
-root = Path(sys.argv[1])
-finished_re = re.compile(r"\[exited with code|\n\[killed\]\s*$|^\[killed\]\s*$", re.M)
-out = []
-for p in sorted(root.glob("*.output")):
-    if p.is_symlink():
-        continue
-    try:
-        data = p.read_text(errors="replace")
-    except Exception:
-        continue
-    if finished_re.search(data) or data.rstrip().endswith("[killed]"):
-        continue
-    name = p.name[: -len(".output")] if p.name.endswith(".output") else p.name
-    out.append({"id": name, "type": "shell", "summary": f"task:{name}"})
-print(json.dumps(out, ensure_ascii=False))
-PY
+  python3 "$BG_TASK_OUTPUTS_PY" live "$tasks_dir" 2>/dev/null || printf '%s' '[]'
 }
 
 # Merge sidecar collect + still-live entry.bg.tasks + live task outputs.
@@ -395,39 +371,8 @@ bg_collect_outstanding_rich() {
   fi
   tasks_dir="$(bg_claude_tasks_dir "$session_id" 2>/dev/null || true)"
   # Drop entry tasks whose output already finished (exited/killed).
-  entry_tasks="$(ENTRY_JSON="$entry_tasks" TDIR="$tasks_dir" python3 - <<'PY' 2>/dev/null || printf '%s' '[]'
-import json, os, re
-from pathlib import Path
-entry = json.loads(os.environ.get("ENTRY_JSON") or "[]")
-if isinstance(entry, dict):
-    entry = entry.get("tasks") or []
-if not isinstance(entry, list):
-    entry = []
-tdir = os.environ.get("TDIR") or ""
-finished_re = re.compile(r"\[exited with code|\n\[killed\]\s*$|^\[killed\]\s*$", re.M)
-alive = []
-for t in entry:
-    tid = (t or {}).get("id") or ""
-    if not tid:
-        continue
-    if not tdir:
-        alive.append(t)
-        continue
-    p = Path(tdir) / f"{tid}.output"
-    if p.is_symlink():
-        continue
-    if p.is_file():
-        try:
-            data = p.read_text(errors="replace")
-        except Exception:
-            alive.append(t)
-            continue
-        if finished_re.search(data) or data.rstrip().endswith("[killed]"):
-            continue
-    alive.append(t)
-print(json.dumps(alive, ensure_ascii=False))
-PY
-)"
+  entry_tasks="$(ENTRY_JSON="$entry_tasks" python3 "$BG_TASK_OUTPUTS_PY" filter "$tasks_dir" 2>/dev/null \
+    || printf '%s' '[]')"
   jq -c -n --argjson side "$from_side" --argjson live "$from_live" \
     --argjson entry "$entry_tasks" '
       ($side + $live + $entry)
