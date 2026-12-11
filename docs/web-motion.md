@@ -44,7 +44,14 @@ is skipped. Settings-style menus (主机 / 我的 / 诊断) keep an instant swap
 The block is the **wide split's** only: a phone has no open row beside the
 list — its last-opened mark (`SessionSelection`) says where you were — and
 the block drawn over that mark on a tap made the row switch on the way in
-and again on the way back (2026-12-11). Under the block a selected row
+and again on the way back (2026-12-11). So a phone's row switch has no
+motion at all: it happens as the detail covers the list, and a fade of the
+mark on the way back would replay a switch the person never needs — and
+fight Android's back-swipe screenshot, which already shows the mark. One
+fade style everywhere was weighed and dropped (2026-12-11): wide, a slide
+between near rows shows where the selection went (j / k read by it), and a
+far jump already fades in place. Demos follow the same split: 交互调试 ›
+会话行切换 on a phone shows the mark only, as the phone list does. Under the block a selected row
 paints no tint of its own, only hover / press: a click hovers and presses
 its target, and the row lit up before the block arrived (2026-12-10).
 

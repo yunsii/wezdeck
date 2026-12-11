@@ -395,4 +395,42 @@ describe('Session row switch demo', () => {
       await context.close()
     }
   }, 60_000)
+  it('shows a phone no sliding block, only the last-opened mark, as its list does', async () => {
+    const context = await browser.newContext({
+      viewport: { width: 400, height: 860 },
+      hasTouch: true,
+      isMobile: true,
+      locale: 'zh-CN',
+    })
+    try {
+      const page = await context.newPage()
+      await page.goto(`${base}/zh/console/me/interactions#row-switch`, {
+        waitUntil: 'domcontentloaded',
+        timeout: 12_000,
+      })
+      const demo = page.getByTestId('row-switch-demo')
+      await demo.waitFor({ timeout: 12_000 })
+      await hydrated(page)
+      const list = demo.getByTestId('row-switch-list')
+      const marked = () =>
+        list
+          .locator('li:not([data-leaving]) [data-session]')
+          .evaluateAll((rows) =>
+            rows
+              .filter((row) => row.querySelector('.session-selection'))
+              .map((row) => (row as HTMLElement).dataset.session),
+          )
+      await expect.poll(marked).toEqual(['demo-row-switch-a-0'])
+      expect(await list.locator('[data-slide-indicator]').count()).toBe(0)
+      const url = page.url()
+      await list
+        .locator('li:not([data-leaving]) [data-session="demo-row-switch-c-0"]')
+        .tap()
+      await expect.poll(marked).toEqual(['demo-row-switch-c-0'])
+      expect(await list.locator('[data-slide-indicator]').count()).toBe(0)
+      expect(page.url()).toBe(url)
+    } finally {
+      await context.close()
+    }
+  }, 60_000)
 })
