@@ -287,7 +287,7 @@ function ToolGroupView({
         // tapped while live: the reader wants it open, keep it once it ends
         setOpened(live ? true : next)
       }}
-      className={cn('min-w-0 px-1', entering && 'chat-reveal')}
+      className={cn('tool-run min-w-0 px-1', entering && 'chat-reveal')}
       chevron={false}
       triggerClassName="grid min-w-0 gap-1 py-1 text-meta text-brand-label"
       title={

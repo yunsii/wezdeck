@@ -7,7 +7,8 @@
 // and marks itself `data-growing` meanwhile; a pinned thread then
 // holds its end each frame instead of gliding after it (chat-scroll.ts), so
 // the turn line under it stays put while everything above moves up smoothly.
-// Shrinking is immediate. A queued message settling in (`.chat-settle`)
+// Shrinking eases the same way (a closing run and the reply under it
+// nearly cancel). A queued message settling in (`.chat-settle`)
 // snaps too, in the ResizeObserver callback before paint: its bubble sits
 // below the box (chat-thread.tsx) and goes in the same frame, and easing the
 // message in from the clip slid it 77 px up over five frames. The box holds
@@ -137,6 +138,11 @@ export function SmoothGrow({
     let last = 0
     let frame = 0
     let held = false
+    // the height this ease started from: the clip edge's veil (chat.css)
+    // covers only what it has uncovered since, never a row already shown
+    let from = shown
+    const fresh = (px: number) =>
+      box.style.setProperty('--grow-fresh', `${Math.max(0, Math.round(px))}px`)
     const release = () => {
       box.style.removeProperty('height')
       box.style.removeProperty('overflow-y')
@@ -147,8 +153,8 @@ export function SmoothGrow({
       const left = target - shown
       const dt = Math.min(0.05, Math.max(0, (now - (last || now)) / 1000))
       last = now
-      if (left < 0 || (Math.abs(left) <= 0.5 && Math.abs(speed) < 8)) {
-        // shrinking is immediate; at rest within half a pixel
+      if (Math.abs(left) <= 0.5 && Math.abs(speed) < 8) {
+        // at rest within half a pixel
         shown = target
         speed = 0
         frame = 0
@@ -157,9 +163,17 @@ export function SmoothGrow({
         return
       }
       speed += (OMEGA * OMEGA * left - 2 * OMEGA * speed) * dt
-      shown = Math.min(target, shown + speed * dt)
+      // shrinking eases too: a run of calls closes as the reply under it
+      // starts, and the two nearly cancel — a snapped shrink dropped the
+      // whole thread ~11 px for the few frames before the reply caught up
+      // (2026-12-11, painted frames)
+      shown =
+        left > 0
+          ? Math.min(target, shown + speed * dt)
+          : Math.max(target, shown + speed * dt)
       if (shown === target) speed = 0
       box.style.height = wholePx(shown)
+      fresh(shown - from)
       markGrowing(box, true)
       frame = requestAnimationFrame(step)
     }
@@ -167,6 +181,7 @@ export function SmoothGrow({
     const ease = () => {
       if (frame) return
       last = 0
+      from = shown
       frame = requestAnimationFrame(step)
     }
     // Until landing ends the box follows its content (no height): it used
@@ -216,6 +231,7 @@ export function SmoothGrow({
       shown = target
       speed = 0
       box.style.height = wholePx(shown)
+      fresh(0)
       if (scroller && following()) {
         markOwnScroll(scroller, 'hold')
         scroller.scrollTop = scroller.scrollHeight - scroller.clientHeight - gap
