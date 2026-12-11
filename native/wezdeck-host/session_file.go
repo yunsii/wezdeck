@@ -19,7 +19,11 @@ package main
 //     wezterm-x/local) are refused, and common API tokens, URL-embedded
 //     credentials and private key blocks in content are redacted before
 //     leaving the host;
-//   - capped at sessionFileMaxBytes (256 KiB) with clean UTF-8 line truncation.
+//   - capped at sessionFileMaxBytes (256 KiB) with clean UTF-8 line truncation;
+//   - images (session_file_image.go): an SVG is text read as above, marked
+//     kind "image"; a PNG / JPEG / GIF / WebP answers kind "image" with no
+//     content, its bytes then fetched with `raw: true` in 48 KB chunks, up
+//     to sessionFileImageMaxBytes — the same roots and refusals.
 
 import (
 	"bytes"
@@ -50,6 +54,9 @@ type sessionFileArgs struct {
 	Path      string `json:"path"`
 	LineStart int    `json:"line_start,omitempty"`
 	LineEnd   int    `json:"line_end,omitempty"`
+	// raw: an image's bytes from offset, in chunks (session_file_image.go)
+	Raw    bool  `json:"raw,omitempty"`
+	Offset int64 `json:"offset,omitempty"`
 }
 
 type sessionFileReply struct {
@@ -58,8 +65,9 @@ type sessionFileReply struct {
 	Path       string `json:"path"`
 	RelPath    string `json:"rel_path,omitempty"`
 	Name       string `json:"name"`
-	Kind       string `json:"kind"` // markdown | code | text
+	Kind       string `json:"kind"` // markdown | code | text | image
 	Lang       string `json:"lang,omitempty"`
+	Mime       string `json:"mime,omitempty"` // kind image
 	Content    string `json:"content"`
 	Size       int64  `json:"size"`
 	TotalLines int    `json:"total_lines"`
@@ -307,7 +315,85 @@ func classifyFile(path string) (kind, lang string) {
 	}
 }
 
+type resolvedSessionFile struct {
+	path, relPath, scope string
+	info                 os.FileInfo
+	lineStart, lineEnd   int
+}
+
 func readSessionFile(id, rawPath string, lineStart, lineEnd int, cwd, repoRoot, home string) (*sessionFileReply, error) {
+	r, err := resolveSessionFile(id, rawPath, lineStart, lineEnd, cwd, repoRoot, home)
+	if err != nil {
+		return nil, err
+	}
+	resolved, relPath, scope, info := r.path, r.relPath, r.scope, r.info
+	lineStart, lineEnd = r.lineStart, r.lineEnd
+	mime := imageMime(resolved)
+	if mime != "" && mime != "image/svg+xml" {
+		return rasterFileReply(r, mime)
+	}
+
+	f, err := os.Open(resolved)
+	if err != nil {
+		return nil, errors.New("cannot open file")
+	}
+	defer f.Close()
+
+	raw, err := io.ReadAll(io.LimitReader(f, sessionFileMaxBytes+1))
+	if err != nil {
+		return nil, errors.New("cannot read file")
+	}
+	sample := raw
+	if len(sample) > 8192 {
+		sample = sample[:8192]
+	}
+	if bytes.IndexByte(sample, 0) >= 0 {
+		return nil, errors.New("binary file cannot be previewed")
+	}
+
+	truncated := false
+	if len(raw) > sessionFileMaxBytes {
+		truncated = true
+		raw = raw[:sessionFileMaxBytes]
+		if nl := bytes.LastIndexByte(raw, '\n'); nl > 0 {
+			raw = raw[:nl+1]
+		} else {
+			for len(raw) > 0 && !utf8.Valid(raw) {
+				raw = raw[:len(raw)-1]
+			}
+		}
+	}
+
+	text := strings.ReplaceAll(string(raw), "\r\n", "\n")
+	text, redacted := redactFileSecrets(text)
+	kind, lang := classifyFile(resolved)
+	if mime != "" {
+		kind = "image"
+	}
+	return &sessionFileReply{
+		V:          1,
+		OK:         true,
+		Path:       resolved,
+		RelPath:    relPath,
+		Name:       filepath.Base(resolved),
+		Kind:       kind,
+		Lang:       lang,
+		Mime:       mime,
+		Content:    text,
+		Size:       info.Size(),
+		TotalLines: lineCount(text),
+		Truncated:  truncated,
+		Redacted:   redacted,
+		LineStart:  lineStart,
+		LineEnd:    lineEnd,
+		Mtime:      info.ModTime().UnixMilli(),
+		scope:      scope,
+	}, nil
+}
+
+// resolveSessionFile turns a requested path into a regular, non-secret file
+// inside the session's allowed roots or a known checkout (see the header).
+func resolveSessionFile(id, rawPath string, lineStart, lineEnd int, cwd, repoRoot, home string) (*resolvedSessionFile, error) {
 	cleanPath, fragStart, fragEnd, err := parseFileRequestPath(rawPath)
 	if err != nil {
 		return nil, err
@@ -391,58 +477,8 @@ func readSessionFile(id, rawPath string, lineStart, lineEnd int, cwd, repoRoot, 
 		}
 	}
 
-	f, err := os.Open(resolved)
-	if err != nil {
-		return nil, errors.New("cannot open file")
-	}
-	defer f.Close()
-
-	raw, err := io.ReadAll(io.LimitReader(f, sessionFileMaxBytes+1))
-	if err != nil {
-		return nil, errors.New("cannot read file")
-	}
-	sample := raw
-	if len(sample) > 8192 {
-		sample = sample[:8192]
-	}
-	if bytes.IndexByte(sample, 0) >= 0 {
-		return nil, errors.New("binary file cannot be previewed")
-	}
-
-	truncated := false
-	if len(raw) > sessionFileMaxBytes {
-		truncated = true
-		raw = raw[:sessionFileMaxBytes]
-		if nl := bytes.LastIndexByte(raw, '\n'); nl > 0 {
-			raw = raw[:nl+1]
-		} else {
-			for len(raw) > 0 && !utf8.Valid(raw) {
-				raw = raw[:len(raw)-1]
-			}
-		}
-	}
-
-	text := strings.ReplaceAll(string(raw), "\r\n", "\n")
-	text, redacted := redactFileSecrets(text)
-	kind, lang := classifyFile(resolved)
-	return &sessionFileReply{
-		V:          1,
-		OK:         true,
-		Path:       resolved,
-		RelPath:    relPath,
-		Name:       filepath.Base(resolved),
-		Kind:       kind,
-		Lang:       lang,
-		Content:    text,
-		Size:       info.Size(),
-		TotalLines: lineCount(text),
-		Truncated:  truncated,
-		Redacted:   redacted,
-		LineStart:  lineStart,
-		LineEnd:    lineEnd,
-		Mtime:      info.ModTime().UnixMilli(),
-		scope:      scope,
-	}, nil
+	return &resolvedSessionFile{path: resolved, relPath: relPath, scope: scope, info: info,
+		lineStart: lineStart, lineEnd: lineEnd}, nil
 }
 
 func sessionFile(args json.RawMessage) (any, error) {
@@ -475,6 +511,13 @@ func sessionFile(args json.RawMessage) (any, error) {
 		}
 	}
 	home, _ := os.UserHomeDir()
+	if a.Raw {
+		chunk, err := readSessionFileRaw(a.ID, a.Path, a.Offset, cwd, repoRoot, home)
+		if err != nil {
+			hostlog.Logf("session_file", "id=%s raw=true err=%q ms=%d", a.ID, err.Error(), time.Since(start).Milliseconds())
+		}
+		return chunk, err
+	}
 	reply, err := readSessionFile(a.ID, a.Path, a.LineStart, a.LineEnd, cwd, repoRoot, home)
 	if err != nil {
 		hostlog.Logf("session_file", "id=%s err=%q ms=%d", a.ID, err.Error(), time.Since(start).Milliseconds())

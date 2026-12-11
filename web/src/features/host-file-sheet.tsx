@@ -30,6 +30,7 @@ import {
   FileLoadingSkeleton,
   MarkdownFileBody,
 } from './host-file-body'
+import { ImageFileBody } from './host-file-image'
 import { HostFileContext } from './host-file-context'
 import type { OpenHostFileArgs } from './host-file-context'
 
@@ -39,8 +40,10 @@ type SessionFileResponse = {
   path: string
   rel_path?: string
   name: string
-  kind: 'markdown' | 'code' | 'text'
+  kind: 'markdown' | 'code' | 'text' | 'image'
   lang?: string
+  /** kind image: an SVG's content is its text, a raster image's is empty */
+  mime?: string
   content: string
   size: number
   total_lines: number
@@ -113,7 +116,7 @@ function FileViewerActions({
         type="button"
         aria-label={t`Copy document`}
         title={t`Copy document`}
-        disabled={!data}
+        disabled={!data?.content}
         onClick={() => {
           if (data) onCopy('content', data.content)
         }}
@@ -362,7 +365,16 @@ function FileViewerSheet({
               </div>
             </div>
           ) : data ? (
-            data.kind === 'markdown' ? (
+            data.kind === 'image' ? (
+              <ImageFileBody
+                sessionId={sessionId}
+                path={data.path}
+                mime={data.mime ?? ''}
+                content={data.content}
+                size={data.size}
+                mtime={data.mtime}
+              />
+            ) : data.kind === 'markdown' ? (
               <MarkdownFileBody content={data.content} />
             ) : (
               <CodeFileBody

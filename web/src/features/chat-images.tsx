@@ -26,7 +26,11 @@ export const sessionImages = (id: string, refs: Array<string>) =>
   refs.map((ref): ImageSource => ({ kind: 'session', id, ref }))
 
 const keyOf = (src: ImageSource) =>
-  src.kind === 'upload' ? src.name : `${src.id}:${src.ref}`
+  src.kind === 'upload'
+    ? src.name
+    : src.kind === 'file'
+      ? `${src.id}:${src.path}`
+      : `${src.id}:${src.ref}`
 
 function ImageThumb({
   src,

@@ -1684,11 +1684,11 @@ msgstr "Copied"
 msgid "Copied {label}"
 msgstr "Copied {label}"
 
-#: src/features/host-file-sheet.tsx:261
+#: src/features/host-file-sheet.tsx:264
 msgid "Copied document"
 msgstr "Copied document"
 
-#: src/features/host-file-sheet.tsx:261
+#: src/features/host-file-sheet.tsx:264
 msgid "Copied path"
 msgstr "Copied path"
 
@@ -1711,7 +1711,7 @@ msgstr "Copied: {shown}"
 
 #: src/features/chat-copy.tsx:290
 #: src/features/doc-code-block.tsx:108
-#: src/features/host-file-sheet.tsx:127
+#: src/features/host-file-sheet.tsx:130
 #: src/features/inspector.tsx:87
 #: src/features/sent-history-row.tsx:219
 #: src/features/session-composer.tsx:65
@@ -1734,8 +1734,8 @@ msgstr "Copy {count} items"
 msgid "Copy command"
 msgstr "Copy command"
 
-#: src/features/host-file-sheet.tsx:114
-#: src/features/host-file-sheet.tsx:115
+#: src/features/host-file-sheet.tsx:117
+#: src/features/host-file-sheet.tsx:118
 msgid "Copy document"
 msgstr "Copy document"
 
@@ -1754,8 +1754,8 @@ msgstr "Copy failed"
 msgid "Copy link"
 msgstr "Copy link"
 
-#: src/features/host-file-sheet.tsx:95
-#: src/features/host-file-sheet.tsx:96
+#: src/features/host-file-sheet.tsx:98
+#: src/features/host-file-sheet.tsx:99
 #: src/features/session-worktree-detail.tsx:79
 #: src/features/session-worktree-detail.tsx:80
 #: src/features/session-worktree-manager.tsx:225
@@ -2264,7 +2264,7 @@ msgstr "Dispatched"
 
 #: src/features/host-file-context.tsx:97
 #: src/features/host-file-context.tsx:168
-#: src/features/host-file-sheet.tsx:251
+#: src/features/host-file-sheet.tsx:254
 msgid "Document"
 msgstr "Document"
 
@@ -2519,7 +2519,7 @@ msgstr "Expand message editor"
 msgid "Expand sessions"
 msgstr "Expand sessions"
 
-#: src/features/chat-images.tsx:60
+#: src/features/chat-images.tsx:64
 #: src/features/composer-picked.tsx:34
 msgid "Expired"
 msgstr "Expired"
@@ -2955,8 +2955,9 @@ msgstr "Idle"
 msgid "Idle sessions with it wait at the end of the Inbox; not counted in its badge"
 msgstr "Idle sessions with it wait at the end of the Inbox; not counted in its badge"
 
-#: src/features/chat-images.tsx:60
+#: src/features/chat-images.tsx:64
 #: src/features/composer-picked.tsx:34
+#: src/features/host-file-image.tsx:71
 msgid "Image"
 msgstr "Image"
 
@@ -4318,7 +4319,7 @@ msgstr "Open a repo-neutral Manager Session for this ticket"
 msgid "Open conversation"
 msgstr "Open conversation"
 
-#: src/features/chat-images.tsx:53
+#: src/features/chat-images.tsx:57
 msgid "Open image"
 msgstr "Open image"
 
@@ -4571,7 +4572,7 @@ msgstr "Past conversations"
 msgid "Paste"
 msgstr "Paste"
 
-#: src/features/host-file-sheet.tsx:108
+#: src/features/host-file-sheet.tsx:111
 #: src/features/session-worktree-detail.tsx:74
 msgid "Path"
 msgstr "Path"
@@ -4908,8 +4909,8 @@ msgstr "Red"
 msgid "Redo"
 msgstr "Redo"
 
-#: src/features/host-file-sheet.tsx:80
-#: src/features/host-file-sheet.tsx:81
+#: src/features/host-file-sheet.tsx:83
+#: src/features/host-file-sheet.tsx:84
 #: src/features/me-devices.tsx:166
 #: src/features/me-habits.tsx:253
 #: src/features/ticket-diff.tsx:255
@@ -4943,7 +4944,7 @@ msgstr "Refresh times saved"
 msgid "Refreshing session titles in the background…"
 msgstr "Refreshing session titles in the background…"
 
-#: src/features/host-file-sheet.tsx:141
+#: src/features/host-file-sheet.tsx:144
 msgid "Regarding {ref}: "
 msgstr "Regarding {ref}: "
 
@@ -5112,7 +5113,7 @@ msgstr "Replied, the agent continues"
 msgid "replied: {body}"
 msgstr "replied: {body}"
 
-#: src/features/host-file-sheet.tsx:147
+#: src/features/host-file-sheet.tsx:150
 #: src/features/ticket-reply.tsx:269
 #: src/features/ticket-timeline.tsx:216
 msgid "Reply"
@@ -5358,11 +5359,11 @@ msgstr "Resume this conversation"
 msgid "Resuming conversation…"
 msgstr "Resuming conversation…"
 
-#: src/features/chat-images.tsx:60
+#: src/features/chat-images.tsx:64
 #: src/features/composer-picked.tsx:34
 #: src/features/console-page-error.tsx:16
 #: src/features/host-details.tsx:121
-#: src/features/host-file-sheet.tsx:359
+#: src/features/host-file-sheet.tsx:362
 #: src/features/me-terminal.tsx:88
 #: src/features/me-terminal.tsx:89
 #: src/features/session-new-job.tsx:156
@@ -5838,7 +5839,7 @@ msgstr "Sending the handoff brief…"
 msgid "Sending…"
 msgstr "Sending…"
 
-#: src/features/host-file-sheet.tsx:327
+#: src/features/host-file-sheet.tsx:330
 msgid "Sensitive tokens were redacted before leaving the host."
 msgstr "Sensitive tokens were redacted before leaving the host."
 
@@ -5981,6 +5982,10 @@ msgstr "shipped"
 msgid "Shortcuts"
 msgstr "Shortcuts"
 
+#: src/features/host-file-image.tsx:65
+#~ msgid "Show"
+#~ msgstr "Show"
+
 #: src/features/session-title-history.tsx:177
 msgid "Show all {total} tasks"
 msgstr "Show all {total} tasks"
@@ -6026,7 +6031,7 @@ msgstr "Show the call"
 msgid "Showing {shownCount} of {total} items"
 msgstr "Showing {shownCount} of {total} items"
 
-#: src/features/host-file-sheet.tsx:323
+#: src/features/host-file-sheet.tsx:326
 msgid "Showing the first 256 KB of this file."
 msgstr "Showing the first 256 KB of this file."
 
@@ -6143,6 +6148,10 @@ msgstr "Source"
 #: src/features/ticket-timeline.tsx:219
 msgid "Source changed"
 msgstr "Source changed"
+
+#: src/features/host-file-image.tsx:72
+msgid "Source code"
+msgstr "Source code"
 
 #: src/features/console-collab.tsx:266
 msgid "Source PR"
@@ -7322,6 +7331,10 @@ msgstr "via {handler}"
 #: src/features/ticket-header.tsx:119
 msgid "via {handlerRepo}"
 msgstr "via {handlerRepo}"
+
+#: src/features/host-file-image.tsx:66
+msgid "View as"
+msgstr "View as"
 
 #: src/features/host-resource-alert.tsx:150
 msgid "View connection"

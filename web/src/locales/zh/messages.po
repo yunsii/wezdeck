@@ -1681,11 +1681,11 @@ msgstr "已复制"
 msgid "Copied {label}"
 msgstr "已复制 {label}"
 
-#: src/features/host-file-sheet.tsx:261
+#: src/features/host-file-sheet.tsx:264
 msgid "Copied document"
 msgstr "已复制文档"
 
-#: src/features/host-file-sheet.tsx:261
+#: src/features/host-file-sheet.tsx:264
 msgid "Copied path"
 msgstr "已复制路径"
 
@@ -1708,7 +1708,7 @@ msgstr "已复制：{shown}"
 
 #: src/features/chat-copy.tsx:290
 #: src/features/doc-code-block.tsx:108
-#: src/features/host-file-sheet.tsx:127
+#: src/features/host-file-sheet.tsx:130
 #: src/features/inspector.tsx:87
 #: src/features/sent-history-row.tsx:219
 #: src/features/session-composer.tsx:65
@@ -1731,8 +1731,8 @@ msgstr "复制 {count} 项"
 msgid "Copy command"
 msgstr "复制命令"
 
-#: src/features/host-file-sheet.tsx:114
-#: src/features/host-file-sheet.tsx:115
+#: src/features/host-file-sheet.tsx:117
+#: src/features/host-file-sheet.tsx:118
 msgid "Copy document"
 msgstr "复制文档"
 
@@ -1751,8 +1751,8 @@ msgstr "复制失败"
 msgid "Copy link"
 msgstr "复制链接"
 
-#: src/features/host-file-sheet.tsx:95
-#: src/features/host-file-sheet.tsx:96
+#: src/features/host-file-sheet.tsx:98
+#: src/features/host-file-sheet.tsx:99
 #: src/features/session-worktree-detail.tsx:79
 #: src/features/session-worktree-detail.tsx:80
 #: src/features/session-worktree-manager.tsx:225
@@ -2261,7 +2261,7 @@ msgstr "已派发"
 
 #: src/features/host-file-context.tsx:97
 #: src/features/host-file-context.tsx:168
-#: src/features/host-file-sheet.tsx:251
+#: src/features/host-file-sheet.tsx:254
 msgid "Document"
 msgstr "文档"
 
@@ -2516,7 +2516,7 @@ msgstr "展开编辑器"
 msgid "Expand sessions"
 msgstr "展开会话列表"
 
-#: src/features/chat-images.tsx:60
+#: src/features/chat-images.tsx:64
 #: src/features/composer-picked.tsx:34
 msgid "Expired"
 msgstr "已过期"
@@ -2952,8 +2952,9 @@ msgstr "空闲"
 msgid "Idle sessions with it wait at the end of the Inbox; not counted in its badge"
 msgstr "空闲时排在收件箱最后的「待跟进」组，不计入角标"
 
-#: src/features/chat-images.tsx:60
+#: src/features/chat-images.tsx:64
 #: src/features/composer-picked.tsx:34
+#: src/features/host-file-image.tsx:71
 msgid "Image"
 msgstr "图片"
 
@@ -4315,7 +4316,7 @@ msgstr "同时为该工单开启仓中立顶层管理会话"
 msgid "Open conversation"
 msgstr "打开会话"
 
-#: src/features/chat-images.tsx:53
+#: src/features/chat-images.tsx:57
 msgid "Open image"
 msgstr "查看图片"
 
@@ -4568,7 +4569,7 @@ msgstr "历史会话"
 msgid "Paste"
 msgstr "粘贴"
 
-#: src/features/host-file-sheet.tsx:108
+#: src/features/host-file-sheet.tsx:111
 #: src/features/session-worktree-detail.tsx:74
 msgid "Path"
 msgstr "路径"
@@ -4905,8 +4906,8 @@ msgstr "红"
 msgid "Redo"
 msgstr "重做"
 
-#: src/features/host-file-sheet.tsx:80
-#: src/features/host-file-sheet.tsx:81
+#: src/features/host-file-sheet.tsx:83
+#: src/features/host-file-sheet.tsx:84
 #: src/features/me-devices.tsx:166
 #: src/features/me-habits.tsx:253
 #: src/features/ticket-diff.tsx:255
@@ -4940,7 +4941,7 @@ msgstr "刷新时间已保存"
 msgid "Refreshing session titles in the background…"
 msgstr "正在后台刷新活跃会话标题……"
 
-#: src/features/host-file-sheet.tsx:141
+#: src/features/host-file-sheet.tsx:144
 msgid "Regarding {ref}: "
 msgstr "关于 {ref}："
 
@@ -5109,7 +5110,7 @@ msgstr "已回复，智能体继续处理"
 msgid "replied: {body}"
 msgstr "回复：{body}"
 
-#: src/features/host-file-sheet.tsx:147
+#: src/features/host-file-sheet.tsx:150
 #: src/features/ticket-reply.tsx:269
 #: src/features/ticket-timeline.tsx:216
 msgid "Reply"
@@ -5355,11 +5356,11 @@ msgstr "恢复此会话"
 msgid "Resuming conversation…"
 msgstr "正在恢复会话…"
 
-#: src/features/chat-images.tsx:60
+#: src/features/chat-images.tsx:64
 #: src/features/composer-picked.tsx:34
 #: src/features/console-page-error.tsx:16
 #: src/features/host-details.tsx:121
-#: src/features/host-file-sheet.tsx:359
+#: src/features/host-file-sheet.tsx:362
 #: src/features/me-terminal.tsx:88
 #: src/features/me-terminal.tsx:89
 #: src/features/session-new-job.tsx:156
@@ -5835,7 +5836,7 @@ msgstr "正在发送接续 brief…"
 msgid "Sending…"
 msgstr "发送中…"
 
-#: src/features/host-file-sheet.tsx:327
+#: src/features/host-file-sheet.tsx:330
 msgid "Sensitive tokens were redacted before leaving the host."
 msgstr "敏感令牌已在离开宿主机前自动脱敏。"
 
@@ -5978,6 +5979,10 @@ msgstr "已交付"
 msgid "Shortcuts"
 msgstr "快捷键"
 
+#: src/features/host-file-image.tsx:65
+#~ msgid "Show"
+#~ msgstr ""
+
 #: src/features/session-title-history.tsx:177
 msgid "Show all {total} tasks"
 msgstr "展开全部 {total} 项任务"
@@ -6023,7 +6028,7 @@ msgstr "跳到发起的调用"
 msgid "Showing {shownCount} of {total} items"
 msgstr "已显示 {shownCount} / {total} 条"
 
-#: src/features/host-file-sheet.tsx:323
+#: src/features/host-file-sheet.tsx:326
 msgid "Showing the first 256 KB of this file."
 msgstr "文件较大，仅显示前 256 KB。"
 
@@ -6140,6 +6145,10 @@ msgstr "来源"
 #: src/features/ticket-timeline.tsx:219
 msgid "Source changed"
 msgstr "来源变更"
+
+#: src/features/host-file-image.tsx:72
+msgid "Source code"
+msgstr "源码"
 
 #: src/features/console-collab.tsx:266
 msgid "Source PR"
@@ -7319,6 +7328,10 @@ msgstr "经 {handler}"
 #: src/features/ticket-header.tsx:119
 msgid "via {handlerRepo}"
 msgstr "经 {handlerRepo}"
+
+#: src/features/host-file-image.tsx:66
+msgid "View as"
+msgstr "查看方式"
 
 #: src/features/host-resource-alert.tsx:150
 msgid "View connection"

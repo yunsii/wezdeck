@@ -15,9 +15,9 @@ import { describe, expect, it } from 'vitest'
 // (scripts/dev/check-web.sh).
 const LIMITS = {
   /** cdp files in all */
-  files: 83,
+  files: 84,
   /** cdp test cases in all (it / test calls) */
-  cases: 199,
+  cases: 200,
   /** files in the core gate */
   coreFiles: 21,
   /** test cases in the core gate */

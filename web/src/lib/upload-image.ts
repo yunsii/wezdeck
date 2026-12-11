@@ -16,6 +16,8 @@ import { cacheUpload, readCachedUpload } from './upload-image-cache'
 export type ImageSource =
   | { kind: 'upload'; name: string; ticket?: string }
   | { kind: 'session'; id: string; ref: string }
+  /** an image file opened in the file viewer (session.file raw, session_file_image.go) */
+  | { kind: 'file'; id: string; path: string; mtime?: number }
 
 type Chunk = { mime: string; size: number; offset: number; data: string }
 
@@ -27,7 +29,9 @@ const sourceKey = (src: ImageSource) =>
     ? src.ticket
       ? `u:${src.ticket}:${src.name}`
       : `u:${src.name}`
-    : `s:${src.id}:${src.ref}`
+    : src.kind === 'file'
+      ? `f:${src.id}:${src.path}:${src.mtime ?? 0}`
+      : `s:${src.id}:${src.ref}`
 
 const call = (src: ImageSource, extra: Record<string, unknown>) =>
   src.kind === 'upload'
@@ -36,7 +40,14 @@ const call = (src: ImageSource, extra: Record<string, unknown>) =>
         ...(src.ticket ? { ticket: src.ticket } : {}),
         ...extra,
       })
-    : hostRead('session.image', { id: src.id, ref: src.ref, ...extra })
+    : src.kind === 'file'
+      ? hostRead('session.file', {
+          id: src.id,
+          path: src.path,
+          raw: true,
+          ...extra,
+        })
+      : hostRead('session.image', { id: src.id, ref: src.ref, ...extra })
 
 /** The host said the file is gone (uploads are kept 30 days); not worth retrying. */
 export const isGone = (error: unknown) =>
