@@ -151,16 +151,20 @@ async function checkJump(page: Page, rowTop: RowTop) {
   const aBefore = await rowTop('switch-a')
   await page.evaluate(() => {
     const out: Array<number> = []
+    const below: Array<number> = []
     ;(window as unknown as { __aTops: Array<number> }).__aTops = out
+    ;(window as unknown as { __eTops: Array<number> }).__eTops = below
     const list = document.querySelector('[data-testid=row-switch-list]')!
     const until = performance.now() + 700
     const step = () => {
       const row = list.querySelector(
         'li:not([data-leaving]) [data-session="demo-row-switch-a-0"]',
       )!
-      out.push(
-        row.getBoundingClientRect().top - list.getBoundingClientRect().top,
-      )
+      const top = list.getBoundingClientRect().top
+      out.push(row.getBoundingClientRect().top - top)
+      // a row below switch-d's old place
+      const e = list.querySelector('[data-session="demo-row-switch-e-0"]')!
+      below.push(e.getBoundingClientRect().top - top)
       if (performance.now() < until) requestAnimationFrame(step)
     }
     requestAnimationFrame(step)
@@ -170,6 +174,16 @@ async function checkJump(page: Page, rowTop: RowTop) {
     () => (window as unknown as { __aTops: Array<number> }).__aTops,
   )
   const aAfter = await rowTop('switch-a')
+  // the old copy closes in the frames the new one opens (one height motion,
+  // session-row-motion.ts): a row below the old place never moves — it
+  // used to drop ~67 px and spring back (2026-12-11)
+  const eTops = await page.evaluate(
+    () => (window as unknown as { __eTops: Array<number> }).__eTops,
+  )
+  expect(
+    Math.max(...eTops) - Math.min(...eTops),
+    `switch-e tops ${eTops.join(',')}`,
+  ).toBeLessThanOrEqual(1)
   expect(aAfter - aBefore, 'switch-a moved down one row').toBeGreaterThan(60)
   const aBetween = aTops.filter((top) => top > aBefore + 1 && top < aAfter - 1)
   expect(
