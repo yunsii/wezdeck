@@ -43,9 +43,11 @@ bg_sidecar_path() {
 }
 
 bg_types_allow() {
-  # Comma/space separated. Default shell only.
+  # Comma/space separated. Default shell only. The trailing newline matters:
+  # `read` drops an unterminated last line, which kept every type (so the
+  # whole sidecar) disallowed until 2026-12-11.
   local raw="${WEZTERM_ATTENTION_BG_TYPES:-shell}"
-  printf '%s' "$raw" | tr ', ' '\n\n' | tr '[:upper:]' '[:lower:]' \
+  printf '%s\n' "$raw" | tr ', ' '\n\n' | tr '[:upper:]' '[:lower:]' \
     | sed '/^$/d'
 }
 
@@ -86,9 +88,10 @@ bg_sidecar_write() {
 bg_sidecar_add() {
   local session_id="$1" task_id="$2" typ="${3:-shell}" summary="${4:-}"
   local now current next
-  [[ -n "$session_id" && -n "$task_id" ]] || return 0
-  command -v jq >/dev/null 2>&1 || return 0
-  bg_type_allowed "$typ" || return 0
+  # Non-zero when nothing was recorded, so callers do not log an open.
+  [[ -n "$session_id" && -n "$task_id" ]] || return 1
+  command -v jq >/dev/null 2>&1 || return 1
+  bg_type_allowed "$typ" || return 1
   now="$(attention_state_now_ms)"
   current="$(bg_sidecar_read "$session_id")"
   next="$(jq -c --arg id "$task_id" --arg typ "$typ" --arg sum "$summary" \
@@ -98,8 +101,8 @@ bg_sidecar_add() {
         summary: $sum,
         ts: $ts
       }
-    ' <<<"$current")" || return 0
-  bg_sidecar_write "$session_id" "$next" || true
+    ' <<<"$current")" || return 1
+  bg_sidecar_write "$session_id" "$next"
 }
 
 bg_sidecar_remove_ids() {
@@ -258,13 +261,6 @@ bg_track_from_tool_payload() {
     | (result) as $res
     | {
         is_bash: ($tn == "bash" or $tn == "run_terminal_command"),
-        run_bg: (
-          ($in.run_in_background // $in.runInBackground // false) == true
-          or ($in.background // false) == true
-        ),
-        bg_user: (
-          ($res.backgroundedByUser // $res.backgrounded_by_user // false) == true
-        ),
         task_id: (
           $res.backgroundTaskId // $res.background_task_id
           // $res.taskId // $res.task_id
@@ -280,24 +276,18 @@ bg_track_from_tool_payload() {
 
   [[ -n "$meta" ]] || return 1
 
-  local is_bash run_bg bg_user task_id summary
+  local is_bash task_id summary
   is_bash="$(jq -r '.is_bash' <<<"$meta")"
-  run_bg="$(jq -r '.run_bg' <<<"$meta")"
-  bg_user="$(jq -r '.bg_user' <<<"$meta")"
   task_id="$(jq -r '.task_id // empty' <<<"$meta")"
   summary="$(jq -r '.summary // empty' <<<"$meta")"
 
   [[ "$is_bash" == "true" ]] || return 1
-  if [[ "$run_bg" != "true" && "$bg_user" != "true" && -z "$task_id" ]]; then
-    return 1
-  fi
-  if [[ -z "$task_id" ]]; then
-    # Provisional id until PostToolUse supplies the real one.
-    task_id="provisional-$(printf '%s' "$summary" | sha1sum 2>/dev/null | cut -c1-10)"
-    [[ "$task_id" == "provisional-" ]] && task_id="provisional-unknown"
-  fi
+  # Only the real id (PostToolUse: run_in_background, or backgrounded by the
+  # user) is recorded. PreToolUse knows run_in_background but no id; the
+  # provisional id it used to get had no output file to reconcile against,
+  # and nothing ever removed it.
+  [[ -n "$task_id" ]] || return 1
   bg_sidecar_add "$session_id" "$task_id" "shell" "$summary"
-  return 0
 }
 
 # Build a short reason line from outstanding JSON array.
@@ -404,7 +394,8 @@ bg_recover_if_shell_alive() {
         id="$(jq -r '.id // empty' <<<"$row")"
         typ="$(jq -r '.type // "shell"' <<<"$row")"
         sum="$(jq -r '.summary // empty' <<<"$row")"
-        [[ -n "$id" ]] && bg_sidecar_add "$session_id" "$id" "$typ" "$sum"
+        # the placeholder has no output file to reconcile, so it stays out
+        [[ -n "$id" && "$id" != shell-* ]] && bg_sidecar_add "$session_id" "$id" "$typ" "$sum"
       done < <(jq -c '.[]' <<<"$live" 2>/dev/null || true)
     fi
     printf '%s' "$live"

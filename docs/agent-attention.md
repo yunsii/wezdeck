@@ -636,7 +636,7 @@ prefix `bg·shell:`). Long-lived servers stay on `●` while outstanding; emit r
 
 | Provider | Open account | Stop gate | Clear |
 | --- | --- | --- | --- |
-| Claude | `PreToolUse`/`PostToolUse` Bash `run_in_background` / `backgroundTaskId` → sidecar | sidecar after reconcile of `/tmp/claude-*/…/tasks/<id>.output` | `UserPromptSubmit`; task output `[exited with code…]`; promote on tool wake |
+| Claude | `PostToolUse` Bash `backgroundTaskId` (run_in_background or user-backgrounded) → sidecar | sidecar after reconcile of `/tmp/claude-*/…/tasks/<id>.output` | `UserPromptSubmit`; task output `[exited with code…]`; promote on tool wake |
 | Grok | optional sidecar + `Stop.backgroundTasks[]` | merge Stop payload ∪ sidecar; default `type=shell` only | `Notification` `task_complete`; empty outstanding → `done` |
 | Agy | native `Stop.fullyIdle` (`adapters/agy.sh`) | `fullyIdle=false` (or omitted + `NO_TOOL_CALL`) keeps plain `running` + logs `agy stop deferred; not fullyIdle`; abnormal `terminationReason` (`ERROR`/`USER_CANCELED`/`MAX_*`) still lands `done` | next `Stop` with `fullyIdle=true` → `done` (`PreInvocation` / `PostToolUse` fast-path skip while already fresh `running`; override `WEZDECK_AGY_FASTPATH=0` / `WEZDECK_AGY_RUNNING_REFRESH_MS`) |
 | Codex | unsupported (Stop stays `done`) | — | — |
