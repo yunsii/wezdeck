@@ -143,6 +143,12 @@ func liveSessionsWithContext(entries map[string]attention.Entry, recent []attent
 	// session_id → pane still advertising that pin (another window may keep
 	// running a session this pane's cleared_to replaced).
 	pins := agentSessionPinsFromSnap(snap)
+	if followMovedPins(out, pins, snap) {
+		panes = map[string]bool{}
+		for _, e := range out {
+			panes[e.TmuxSocket+"|"+e.TmuxPane] = true
+		}
+	}
 	sort.Slice(recent, func(i, j int) bool { return recent[i].ArchivedTS > recent[j].ArchivedTS })
 	paneMeta := recentPaneMeta(recent)
 	for _, r := range recent {

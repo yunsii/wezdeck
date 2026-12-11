@@ -19,6 +19,7 @@ var sessionAnomalyObs = struct {
 	mu                    sync.Mutex
 	lastMissingPaneSig    string
 	lastPinnedRecoverySig string
+	lastMovedPinSig       string
 }{}
 
 func observeMissingPaneEntries(ids []string) {
@@ -71,4 +72,18 @@ func recentPendingIDsForPane(recent []attention.Recent, socket, pane string) map
 		}
 	}
 	return out
+}
+
+// observeMovedPins logs once per change of the set of entries followed onto
+// the pane that now carries their pin (followMovedPins).
+func observeMovedPins(ids []string) {
+	sort.Strings(ids)
+	sig := strings.Join(ids, ",")
+	sessionAnomalyObs.mu.Lock()
+	changed := sig != sessionAnomalyObs.lastMovedPinSig
+	sessionAnomalyObs.lastMovedPinSig = sig
+	sessionAnomalyObs.mu.Unlock()
+	if changed && len(ids) > 0 {
+		hostlog.Logf("session_discovery", "source=tmux_pin outcome=moved count=%d ids=%s", len(ids), sig)
+	}
 }

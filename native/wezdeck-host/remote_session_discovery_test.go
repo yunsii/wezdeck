@@ -80,3 +80,71 @@ func TestPinnedAgentSurvivesAttentionArchiveEviction(t *testing.T) {
 		t.Fatalf("Runtime focus requires an attention record: %+v", detail)
 	}
 }
+
+// tmux restarted and renumbered panes: the entry still names its old pane id,
+// which now belongs to another tmux session running another agent, while the
+// resumed agent advertises its pin on a new pane. The card follows the pin
+// instead of vanishing (2026-12-12).
+func TestEntryFollowsPinAfterPaneRenumber(t *testing.T) {
+	if _, err := exec.LookPath("tmux"); err != nil {
+		t.Skip("tmux not installed")
+	}
+	dir := t.TempDir()
+	bin := filepath.Join(dir, "bin")
+	if err := os.MkdirAll(bin, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	cat, err := exec.LookPath("cat")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(cat, filepath.Join(bin, "codex")); err != nil {
+		t.Fatal(err)
+	}
+	socket := filepath.Join(dir, "tmux.sock")
+	pane := map[string]string{}
+	for _, item := range []struct{ name, id string }{
+		{"other", "other-session"},
+		{"moved", "moved-session"},
+	} {
+		if out, err := exec.Command("tmux", "-S", socket, "new-session", "-d", "-s", item.name, filepath.Join(bin, "codex")).CombinedOutput(); err != nil {
+			t.Fatalf("tmux %s: %s", item.name, out)
+		}
+		id, err := exec.Command("tmux", "-S", socket, "display-message", "-p", "-t", item.name, "#{pane_id}").Output()
+		if err != nil {
+			t.Fatal(err)
+		}
+		pane[item.name] = strings.TrimSpace(string(id))
+		if out, err := exec.Command("tmux", "-S", socket, "set-option", "-p", "-t", pane[item.name], "@wezterm_agent_session_id", item.id).CombinedOutput(); err != nil {
+			t.Fatalf("pin %s: %s", item.name, out)
+		}
+	}
+	defer exec.Command("tmux", "-S", socket, "kill-server").Run()
+	// the moved session's entry: the other session's pane id, its old tmux session name
+	doc, err := json.Marshal(map[string]any{"entries": map[string]any{"moved-session": map[string]any{
+		"session_id": "moved-session", "tmux_socket": socket, "tmux_session": "moved-before-restart",
+		"tmux_pane": pane["other"], "status": "done", "agent_name": "codex",
+	}}, "recent": []any{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	attention := filepath.Join(dir, "attention.json")
+	if err := os.WriteFile(attention, doc, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("WEZDECK_ATTENTION_FILE", attention)
+	list, err := listSessions()
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, card := range list.(map[string]any)["sessions"].([]sessionCard) {
+		got[card.ID] = card.TmuxPane
+	}
+	if got["moved-session"] != pane["moved"] {
+		t.Fatalf("moved session should list on its pin's pane %s: %+v", pane["moved"], got)
+	}
+	if got["other-session"] != pane["other"] {
+		t.Fatalf("the other pane keeps its own session: %+v", got)
+	}
+}

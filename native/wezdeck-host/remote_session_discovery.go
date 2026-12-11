@@ -39,3 +39,32 @@ func addPinnedAgentSessions(out map[string]attention.Entry, panes map[string]boo
 	}
 	observePinnedSessionRecovery(recovered)
 }
+
+// followMovedPins moves an entry onto the pane that now advertises its
+// session pin when its recorded pane no longer holds it: tmux restarted and
+// renumbered panes (or the window moved), and the agent was resumed elsewhere
+// without a hook rewriting the entry. The stale pane then belonged to another
+// tmux session, so the card was dropped, while the live pin was skipped as
+// already listed — the session vanished from 会话 and its detail read the
+// other pane's profile (2026-12-12). Reports whether anything moved.
+func followMovedPins(out map[string]attention.Entry, pins map[string]attention.Entry, snap map[string]tmuxPaneSnap) bool {
+	var moved []string
+	for id, e := range out {
+		pin, ok := pins[id]
+		if !ok || (pin.TmuxSocket == e.TmuxSocket && pin.TmuxPane == e.TmuxPane) {
+			continue
+		}
+		p, alive := snap[e.TmuxSocket+"|"+e.TmuxPane]
+		stale := !alive ||
+			(e.TmuxSession != "" && p.session != e.TmuxSession) ||
+			(p.agentSessionID != "" && p.agentSessionID != id)
+		if !stale {
+			continue
+		}
+		e.TmuxSocket, e.TmuxSession, e.TmuxPane = pin.TmuxSocket, pin.TmuxSession, pin.TmuxPane
+		out[id] = e
+		moved = append(moved, id)
+	}
+	observeMovedPins(moved)
+	return len(moved) > 0
+}
