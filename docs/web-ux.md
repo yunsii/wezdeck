@@ -362,6 +362,15 @@ in dark (2026-12-05).
    ground, the fill at 40 % behind the words; the words take `brand-text`,
    since the label grey falls under 4.5:1 on the track.
 
+### 14. Code views and review comments
+
+Diffs (Git 状态, a tool call's Edit) and the file viewer draw lines with one
+component, `CodeLines` (`code-lines.tsx`). In a writable session a click picks
+a line (Shift / `J` `K` stretch it, `j` `k` move), `c` or 评论 opens the box,
+Ctrl+Enter adds. Comments wait per session in localStorage; the tray above the
+composer (and at the foot of those sheets) puts them in the draft as one
+message (`path:lines`, version, code, comment). Traced `review`.
+
 ## Guards (to add with the migration)
 
 - `web/tests/ux-conventions.unit.test.ts`: feature code passes no `border*`

@@ -4,6 +4,7 @@
 // covers: web/src/features/session-git-diff.tsx
 // covers: web/src/features/session-git-commit.tsx
 // covers: web/src/components/ui/sheet.tsx
+// covers: web/src/features/code-lines.tsx web/src/features/code-review.tsx
 import { chromium } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -269,6 +270,45 @@ describe('Git status panel, wide', () => {
       diff.boundingBox(),
     ])
     expect(list && pane && list.x + list.width <= pane.x).toBe(true)
+    // review comments: a click picks a line, 评论 opens the box, the
+    // comment shows under that line and the tray counts it
+    const added = diff.locator('[data-row=add]')
+    await added.nth(0).click()
+    await diff.locator('[data-review-write]').click()
+    await diff.getByRole('textbox').fill('这里要处理错误')
+    await diff.locator('[data-review-add]').click()
+    await diff.locator('[data-review-comment]').waitFor({ timeout: 5_000 })
+    const tray = sheet.getByTestId('review-tray')
+    await expect.poll(() => tray.innerText()).toContain('1 条评论')
+    // keyboard: j picks from the top, J stretches, c writes, Ctrl+Enter adds
+    const code = diff.locator('[data-review]')
+    await code.focus()
+    await page.keyboard.press('j')
+    await page.keyboard.press('Shift+J')
+    expect(await diff.locator('[data-picked]').count()).toBe(2)
+    await page.keyboard.press('c')
+    await page.keyboard.type('两行一起看')
+    await page.keyboard.press('Control+Enter')
+    await expect
+      .poll(() => diff.locator('[data-review-comment]').count())
+      .toBe(2)
+    // Esc with a pick lets go of the pick, not of the sheet
+    await added.nth(1).click()
+    expect(await diff.locator('[data-review-pick]').count()).toBe(1)
+    await page.keyboard.press('Escape')
+    expect(await diff.locator('[data-review-pick]').count()).toBe(0)
+    expect(await sheet.isVisible()).toBe(true)
+    // 发到会话: one message (a toast on this page), the tray empties and
+    // the sheet closes to show the composer
+    await tray.locator('[data-review-send]').click()
+    await sheet.waitFor({ state: 'hidden' })
+    const sent = await page.locator('[data-sonner-toast]').first().innerText()
+    expect(sent).toContain('web/src/features/session-git.tsx:')
+    expect(sent).toContain('已暂存')
+    expect(sent).toContain('这里要处理错误')
+    expect(sent).toContain('两行一起看')
+    await openGit(page)
+    expect(await sheet.getByTestId('review-tray').count()).toBe(0)
     // ↓ walks the visible rows: a folder row takes focus without picking,
     // the next file's diff follows
     await detail.locator('[data-git-file]').first().focus()

@@ -42,6 +42,7 @@ export function Sheet({
   panes = false,
   testId,
   write = false,
+  footer,
   className,
   children,
 }: {
@@ -69,6 +70,8 @@ export function Sheet({
   testId?: string
   /** a form that writes: the host diagnostics never click inside it */
   write?: boolean
+  /** a bar under the body that holds still (the review tray) */
+  footer?: React.ReactNode
   className?: string
   children: React.ReactNode
 }) {
@@ -234,6 +237,11 @@ export function Sheet({
                 children
               )}
             </div>
+            {footer ? (
+              <div className="shrink-0 pb-[env(safe-area-inset-bottom)]">
+                {footer}
+              </div>
+            ) : null}
           </Drawer.Popup>
         </Drawer.Viewport>
       </Drawer.Portal>

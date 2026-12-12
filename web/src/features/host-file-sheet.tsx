@@ -31,6 +31,7 @@ import {
   MarkdownFileBody,
 } from './host-file-body'
 import { ImageFileBody } from './host-file-image'
+import { ReviewTray } from './code-review'
 import { HostFileContext } from './host-file-context'
 import type { OpenHostFileArgs } from './host-file-context'
 
@@ -314,6 +315,7 @@ function FileViewerSheet({
         />
       }
       testId="host-file-sheet"
+      footer={<ReviewTray onSent={onClose} />}
     >
       <div className="flex min-h-full w-full min-w-0 flex-col">
         {data?.truncated || data?.redacted ? (
@@ -380,6 +382,7 @@ function FileViewerSheet({
               <CodeFileBody
                 content={data.content}
                 path={data.path}
+                reviewPath={data.rel_path || data.path}
                 langHint={data.lang}
                 lineStart={data.line_start}
                 lineEnd={data.line_end}

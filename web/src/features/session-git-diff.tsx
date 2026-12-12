@@ -42,8 +42,11 @@ export function GitFileCard({
   binary,
   truncated,
   body,
+  review,
   ...rest
 }: {
+  /** picking lines writes a review comment on this version of the file */
+  review?: { path: string; ref?: string }
   code: string
   path: string
   additions?: number
@@ -78,6 +81,7 @@ export function GitFileCard({
           <ToolBody
             text={patch}
             file={path}
+            review={review}
             scrollable={false}
             className="max-h-none rounded-none bg-transparent"
           />
@@ -128,6 +132,7 @@ export function GitDiffPane({
         state: file.state,
       })) as GitFileDiff,
   })
+  const { t } = useLingui()
   const diff = sample ?? read.data
   useEffect(() => {
     if (!diff) return
@@ -158,6 +163,10 @@ export function GitDiffPane({
             patch={diff?.patch}
             binary={diff?.binary}
             truncated={diff?.truncated}
+            review={{
+              path: file.path,
+              ref: file.state === 'staged' ? t`staged` : t`uncommitted`,
+            }}
             body={
               diff ? undefined : read.isError ? (
                 <p className="px-3 py-3 text-meta text-brand-muted">

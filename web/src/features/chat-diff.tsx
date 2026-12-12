@@ -3,18 +3,13 @@
 // (`@@ -a,b +c,d @@`, from Claude's structuredPatch once the call returned,
 // native/wezdeck-host/tool_patch.go) or, before that and for other agents,
 // "- old" / "+ new" lines. Anything else (commands, results) is plain.
-import { useEffect, useState } from 'react'
-
-import { highlightLines, langOf } from '#/lib/highlight'
-import type { Token } from '#/lib/highlight'
+import { langOf } from '#/lib/highlight'
 import { cn } from '#/lib/utils'
+import { CodeLines } from './code-lines'
+import type { CodeRow } from './code-lines'
+import type { ReviewSource } from './code-review'
 
-export type Row = {
-  kind: 'hunk' | 'del' | 'add' | 'ctx' | 'note'
-  text: string
-  /** the line number: old side for a removed line, new side otherwise */
-  no?: number
-}
+export type Row = CodeRow
 
 const HUNK = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/
 
@@ -59,116 +54,38 @@ export function parseBody(text: string): { rows: Array<Row>; code: boolean } {
   }
 }
 
-/** colours for the code rows, once the grammar loaded (plain until then) */
-function useTokens(rows: Array<Row>, lang: string | null) {
-  const [tokens, setTokens] = useState<Array<Array<Token>> | null>(null)
-  const key = rows.map((row) => row.text).join('\n')
-  useEffect(() => {
-    if (!lang) return
-    let live = true
-    const code = rows.filter(
-      (row) => row.kind !== 'hunk' && row.kind !== 'note',
-    )
-    void highlightLines(
-      code.map((row) => row.text),
-      lang,
-    ).then((out) => {
-      if (live) setTokens(out)
-    })
-    return () => {
-      live = false
-    }
-  }, [key, lang])
-  return tokens
-}
-
-const ROW_TONE: Record<Row['kind'], string> = {
-  del: 'bg-brand-error/12',
-  add: 'bg-brand-done/12',
-  ctx: '',
-  hunk: 'text-brand-label',
-  note: 'text-brand-label',
-}
-const MARK: Record<Row['kind'], string> = {
-  del: '-',
-  add: '+',
-  ctx: ' ',
-  hunk: '',
-  note: '',
-}
-
 export function ToolBody({
   text,
   file,
   className,
   testId,
   scrollable = true,
+  review,
 }: {
   text: string
   file?: string
   className?: string
   testId?: string
   scrollable?: boolean
+  /** picking lines writes a review comment on this file (code-review.tsx) */
+  review?: Omit<ReviewSource, 'kind'>
 }) {
   const { rows, code } = parseBody(text)
   // a Write body is the file itself: colour it too
   const lang = code || file ? langOf(file) : null
-  const tokens = useTokens(rows, lang)
-  const numbered = rows.some((row) => row.no !== undefined)
-  const width = String(Math.max(0, ...rows.map((row) => row.no ?? 0))).length
-  let at = 0 // index into tokens (code rows only)
   return (
-    <pre
-      data-testid={testId}
+    <CodeLines
+      rows={rows}
+      lang={lang}
+      variant="diff"
+      marks={code}
+      review={review ? { ...review, kind: 'diff' } : undefined}
+      testId={testId}
       className={cn(
-        'max-h-80 max-w-full min-w-0 rounded-control bg-brand-deck py-1.5 font-mono text-meta leading-snug',
+        'max-h-80 rounded-control bg-brand-deck py-1.5 leading-snug',
         scrollable ? 'overflow-auto' : 'overflow-hidden',
         className,
       )}
-      data-lang={lang ?? undefined}
-    >
-      {rows.map((row, index) => {
-        const coded = row.kind !== 'hunk' && row.kind !== 'note'
-        const line = coded ? tokens?.[at++] : undefined
-        return (
-          <div
-            key={index}
-            data-row={row.kind}
-            className={cn('flex min-w-0', ROW_TONE[row.kind])}
-          >
-            {numbered ? (
-              <span
-                aria-hidden
-                style={{ width: `${width + 1}ch` }}
-                className="shrink-0 pr-1 text-right text-brand-label/70 tabular-nums select-none"
-              >
-                {row.no ?? ''}
-              </span>
-            ) : null}
-            {code && coded ? (
-              <span
-                aria-hidden
-                className={cn(
-                  'w-[2ch] shrink-0 text-center select-none',
-                  row.kind === 'del' && 'text-status-error',
-                  row.kind === 'add' && 'text-status-done',
-                )}
-              >
-                {MARK[row.kind]}
-              </span>
-            ) : null}
-            <span className="min-w-0 flex-1 px-1 break-all whitespace-pre-wrap">
-              {line
-                ? line.map((token, i) => (
-                    <span key={i} className="code-token" style={token.style}>
-                      {token.content}
-                    </span>
-                  ))
-                : row.text || ' '}
-            </span>
-          </div>
-        )
-      })}
-    </pre>
+    />
   )
 }

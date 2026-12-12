@@ -18,6 +18,7 @@ import { hostRead } from '#/lib/runtime-client'
 import { trace } from '#/lib/client-trace'
 import { useIsWide } from '#/lib/use-media'
 import { cn } from '#/lib/utils'
+import { ReviewTray } from './code-review'
 import { GitDiffPane, gitFileKey } from './session-git-diff'
 import type { GitFileDiff } from './session-git-diff'
 import { GitFileTree, treeOrder } from './git-file-tree'
@@ -423,6 +424,7 @@ export function GitStatusButton({
               : { key: 'list', depth: 0 }
         }
         testId="git-sheet"
+        footer={<ReviewTray onSent={() => setOpen(false)} />}
       >
         {/* px-3 + the rows' own px-1: in line with the title's px-4 */}
         <div className="flex min-h-0 flex-1 flex-col px-3">

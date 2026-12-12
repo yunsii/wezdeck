@@ -215,7 +215,14 @@ function ToolRow({
     >
       {details ? (
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5 py-1.5 pl-3">
-          {tool.body ? <ToolBody text={tool.body} file={tool.file} /> : null}
+          {tool.body ? (
+            <ToolBody
+              text={tool.body}
+              file={tool.file}
+              // an Edit's numbered hunks: lines can carry a review comment
+              review={tool.file ? { path: tool.file } : undefined}
+            />
+          ) : null}
           {tool.result ? (
             <div className="grid gap-0.5">
               <span className="text-meta text-brand-label">{t`Result`}</span>

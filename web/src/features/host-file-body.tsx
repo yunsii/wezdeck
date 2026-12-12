@@ -3,35 +3,18 @@
 // document Markdown view with mobile collapsible TOC & sticky desktop TOC rail.
 import { useLingui } from '@lingui/react/macro'
 import { List } from 'lucide-react'
-import { startTransition, useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef } from 'react'
 
 import { Button } from '#/components/ui/button'
 import { Disclosure } from '#/components/ui/disclosure'
 import { Skeleton, SkeletonGroup } from '#/components/ui/skeleton'
-import { highlightLines, langOf } from '#/lib/highlight'
-import type { Token } from '#/lib/highlight'
+import { langOf } from '#/lib/highlight'
 import { extractMarkdownHeadings } from '#/lib/host-file-link'
 import type { MarkdownHeading } from '#/lib/host-file-link'
 import { cn } from '#/lib/utils'
 import { ChatMarkdown } from './chat-markdown'
-
-function useCodeTokens(content: string, lang: string | null) {
-  const [tokens, setTokens] = useState<Array<Array<Token>> | null>(null)
-  useEffect(() => {
-    if (!lang || !content) {
-      setTokens(null)
-      return
-    }
-    let live = true
-    void highlightLines(content.split('\n'), lang).then((res) => {
-      if (live) startTransition(() => setTokens(res))
-    })
-    return () => {
-      live = false
-    }
-  }, [content, lang])
-  return tokens
-}
+import { CodeLines } from './code-lines'
+import type { CodeRow } from './code-lines'
 
 export function FileLoadingSkeleton({ isCode = false }: { isCode?: boolean }) {
   const { t } = useLingui()
@@ -73,110 +56,47 @@ export function FileLoadingSkeleton({ isCode = false }: { isCode?: boolean }) {
   )
 }
 
-const CODE_CHUNK_LINES = 60
-
 export function CodeFileBody({
   content,
   path,
+  reviewPath,
   langHint,
   lineStart,
   lineEnd,
 }: {
   content: string
   path: string
+  /** the path a review comment names (the repo-relative one when known) */
+  reviewPath?: string
   langHint?: string
   lineStart?: number
   lineEnd?: number
 }) {
-  const lines = useMemo(() => content.split('\n'), [content])
-  const chunks = useMemo(() => {
-    const out: Array<{ start: number; items: Array<string> }> = []
-    for (let i = 0; i < lines.length; i += CODE_CHUNK_LINES) {
-      out.push({ start: i, items: lines.slice(i, i + CODE_CHUNK_LINES) })
-    }
-    return out
-  }, [lines])
-  const lang = langHint || langOf(path)
-  const tokens = useCodeTokens(content, lang)
-  const targetRef = useRef<HTMLDivElement>(null)
-  const rangeEnd = lineStart ? Math.max(lineStart, lineEnd ?? lineStart) : 0
-  const numWidth = String(lines.length).length
-
-  useEffect(() => {
-    if (!lineStart || !targetRef.current) return
-    targetRef.current.scrollIntoView({ block: 'center', behavior: 'instant' })
-  }, [lineStart, path, content])
-
+  const rows = useMemo(
+    () =>
+      content
+        .split('\n')
+        .map((text, i): CodeRow => ({ kind: 'ctx', text, no: i + 1 })),
+    [content],
+  )
+  const highlight = useMemo(
+    () =>
+      lineStart
+        ? { start: lineStart, end: Math.max(lineStart, lineEnd ?? lineStart) }
+        : undefined,
+    [lineStart, lineEnd],
+  )
   return (
     <div className="mx-auto w-full max-w-6xl min-w-0 px-3 py-4 sm:px-6 md:py-6">
-      <pre
-        data-testid="host-file-code"
-        data-lang={lang ?? undefined}
-        className="min-w-0 max-w-full overflow-x-auto rounded-panel border border-brand-edge bg-brand-surface py-3 font-mono text-meta leading-relaxed"
-      >
-        <div>
-          {chunks.map((chunk) => {
-            const firstNo = chunk.start + 1
-            const lastNo = chunk.start + chunk.items.length
-            const keepImmediate =
-              chunk.start === 0 ||
-              Boolean(lineStart && lineStart >= firstNo && lineStart <= lastNo)
-            return (
-              <div
-                key={chunk.start}
-                className={keepImmediate ? undefined : 'code-chunk'}
-              >
-                {chunk.items.map((raw, offset) => {
-                  const i = chunk.start + offset
-                  const no = i + 1
-                  const hit = Boolean(
-                    lineStart && no >= lineStart && no <= rangeEnd,
-                  )
-                  const lineTokens = tokens?.[i]
-                  return (
-                    <div
-                      key={no}
-                      ref={no === lineStart ? targetRef : undefined}
-                      data-line={no}
-                      data-highlighted={hit ? 'true' : undefined}
-                      className={cn(
-                        'flex min-w-0 px-3',
-                        hit && 'bg-brand-running/15',
-                      )}
-                    >
-                      <span
-                        aria-hidden
-                        style={{ width: `${numWidth + 1}ch` }}
-                        className={cn(
-                          'shrink-0 pr-3 text-right tabular-nums select-none',
-                          hit
-                            ? 'font-medium text-status-running'
-                            : 'text-brand-label/70',
-                        )}
-                      >
-                        {no}
-                      </span>
-                      <span className="min-w-0 flex-1 whitespace-pre">
-                        {lineTokens
-                          ? lineTokens.map((tok, ti) => (
-                              <span
-                                key={ti}
-                                className="code-token"
-                                style={tok.style}
-                              >
-                                {tok.content}
-                              </span>
-                            ))
-                          : raw || ' '}
-                      </span>
-                    </div>
-                  )
-                })}
-              </div>
-            )
-          })}
-        </div>
-      </pre>
+      <CodeLines
+        rows={rows}
+        lang={langHint || langOf(path)}
+        variant="file"
+        highlight={highlight}
+        review={{ path: reviewPath ?? path, kind: 'file' }}
+        testId="host-file-code"
+        className="overflow-x-auto rounded-panel border border-brand-edge bg-brand-surface py-3 leading-relaxed"
+      />
     </div>
   )
 }

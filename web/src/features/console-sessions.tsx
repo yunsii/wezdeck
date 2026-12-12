@@ -21,6 +21,7 @@ import { useSessionPaging } from './chat-preload'
 import { countPendingFailures } from './session-pending-counts'
 import { useWhileShown } from './session-while-shown'
 import { settle } from './chat-thread'
+import { ReviewProvider, ReviewTray } from './code-review'
 import { HostFileProvider } from './host-file-sheet'
 import { ComposerBox, useComposer } from './session-composer'
 import type { Composer, Outgoing } from './session-composer'
@@ -160,6 +161,26 @@ function useComposerBlock(
         !data.plan?.awaiting_approval
       ? t`The agent is asking for a confirmation: answer it with the keys above.`
       : ''
+}
+
+/** what a session's sheets reach: the file viewer, and review comments —
+ * both put their text in the composer's draft (none when read-only) */
+function SessionPages({
+  id,
+  quote,
+  children,
+}: {
+  id: string
+  quote?: (text: string) => void
+  children: React.ReactNode
+}) {
+  return (
+    <ReviewProvider sessionId={id} send={quote}>
+      <HostFileProvider sessionId={id} onQuote={quote}>
+        {children}
+      </HostFileProvider>
+    </ReviewProvider>
+  )
 }
 
 function draftQuote(composer: Composer, text: string) {
@@ -391,9 +412,9 @@ export function SessionDetail({ id }: { id: string }) {
   const commands = composerCommands(data?.agent, send, resume.open)
   const onStatusRun = !readOnly && device.state === 'approved' ? run : undefined
   return (
-    <HostFileProvider
-      sessionId={id}
-      onQuote={!readOnly ? (text) => draftQuote(composer, text) : undefined}
+    <SessionPages
+      id={id}
+      quote={!readOnly ? (text) => draftQuote(composer, text) : undefined}
     >
       <div className="relative grid flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] gap-3 md:h-full md:min-h-0 md:gap-0 md:overflow-hidden">
         <SessionHeader
@@ -474,6 +495,7 @@ export function SessionDetail({ id }: { id: string }) {
             recovering={sending}
             onRecover={() => void run('session.restart', { recover: true })}
           />
+          <ReviewTray className="rounded-card border-t-0" />
           {!readOnly ? (
             <ComposerBox
               composer={composer}
@@ -506,6 +528,6 @@ export function SessionDetail({ id }: { id: string }) {
           {sentToTicket.sheet}
         </FormDock>
       </div>
-    </HostFileProvider>
+    </SessionPages>
   )
 }

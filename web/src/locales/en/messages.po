@@ -17,7 +17,7 @@ msgstr ""
 msgid " (the disk has read fine since)"
 msgstr " (the disk has read fine since)"
 
-#: src/features/session-git.tsx:69
+#: src/features/session-git.tsx:70
 msgctxt "list separator"
 msgid ", "
 msgstr ", "
@@ -39,15 +39,15 @@ msgstr "(pick any)"
 msgid "{ahead} ahead, {behind} behind upstream"
 msgstr "{ahead} ahead, {behind} behind upstream"
 
-#: src/features/session-git.tsx:76
+#: src/features/session-git.tsx:77
 msgid "{ahead} commits not pushed yet."
 msgstr "{ahead} commits not pushed yet."
 
-#: src/features/session-git.tsx:74
+#: src/features/session-git.tsx:75
 msgid "{ahead} commits to push, {behind} to pull."
 msgstr "{ahead} commits to push, {behind} to pull."
 
-#: src/features/session-git.tsx:78
+#: src/features/session-git.tsx:79
 msgid "{behind} commits to pull."
 msgstr "{behind} commits to pull."
 
@@ -63,7 +63,7 @@ msgstr "{by} proposes splitting off a ticket"
 msgid "{count} background still running"
 msgstr "{count} background still running"
 
-#: src/features/console-sessions.tsx:285
+#: src/features/console-sessions.tsx:306
 #: src/features/message-composer.tsx:159
 #: src/features/message-composer.tsx:190
 msgid "{count} images"
@@ -81,7 +81,7 @@ msgstr "{count} sessions"
 msgid "{count} shells running"
 msgstr "{count} shells running"
 
-#: src/features/chat-tools.tsx:275
+#: src/features/chat-tools.tsx:282
 msgid "{count} tool calls"
 msgstr "{count} tool calls"
 
@@ -97,7 +97,7 @@ msgstr "{days} d ago"
 #~ msgid "{earlier} earlier calls"
 #~ msgstr "{earlier} earlier calls"
 
-#: src/features/chat-tools.tsx:330
+#: src/features/chat-tools.tsx:337
 msgid "{extra} earlier calls"
 msgstr "{extra} earlier calls"
 
@@ -155,6 +155,10 @@ msgstr "{minutes} min ago"
 msgid "{more} earlier steps"
 msgstr "{more} earlier steps"
 
+#: src/features/code-review.tsx:376
+msgid "{n} comments in {files} files"
+msgstr "{n} comments in {files} files"
+
 #: src/features/console-usage.tsx:112
 msgid "{n} h"
 msgstr "{n} h"
@@ -162,6 +166,10 @@ msgstr "{n} h"
 #: src/features/console-usage.tsx:109
 msgid "{n} min"
 msgstr "{n} min"
+
+#: src/features/code-review.tsx:377
+msgid "{n} review comments"
+msgstr "{n} review comments"
 
 #: src/features/console-usage.tsx:105
 msgid "{n} s"
@@ -208,7 +216,7 @@ msgstr "{runningCount} subagents running"
 msgid "{runs} runs"
 msgstr "{runs} runs"
 
-#: src/features/session-git.tsx:65
+#: src/features/session-git.tsx:66
 msgid "{staged} staged"
 msgstr "{staged} staged"
 
@@ -262,11 +270,11 @@ msgstr "{unanswered} question(s) still unanswered; the agent sees only what you 
 msgid "{unread} new"
 msgstr "{unread} new"
 
-#: src/features/session-git.tsx:66
+#: src/features/session-git.tsx:67
 msgid "{unstaged} modified"
 msgstr "{unstaged} modified"
 
-#: src/features/session-git.tsx:67
+#: src/features/session-git.tsx:68
 msgid "{untracked} untracked"
 msgstr "{untracked} untracked"
 
@@ -469,6 +477,10 @@ msgstr "Add a note to your pick…"
 #: src/features/session-tags-editor.tsx:179
 msgid "Add a tag"
 msgstr "Add a tag"
+
+#: src/features/code-review.tsx:300
+msgid "Add comment"
+msgstr "Add comment"
 
 #: src/features/session-follow-up.tsx:128
 msgid "Add follow-up note"
@@ -973,7 +985,7 @@ msgstr "Available on this computer only"
 msgid "Avatar"
 msgstr "Avatar"
 
-#: src/components/ui/sheet.tsx:173
+#: src/components/ui/sheet.tsx:176
 #: src/features/console-collab.tsx:320
 #: src/features/console-host.tsx:94
 #: src/features/console-me.tsx:415
@@ -1041,7 +1053,7 @@ msgstr "Billing plan"
 msgid "Binary file changed"
 msgstr "Binary file changed"
 
-#: src/features/session-git-diff.tsx:87
+#: src/features/session-git-diff.tsx:91
 msgid "Binary or special file: not shown."
 msgstr "Binary or special file: not shown."
 
@@ -1155,6 +1167,8 @@ msgid "cancel"
 msgstr "cancel"
 
 #: src/features/chat-pending.tsx:202
+#: src/features/code-review.tsx:245
+#: src/features/code-review.tsx:290
 #: src/features/disk-reclaim-control.tsx:276
 #: src/features/sent-history-row.tsx:189
 #: src/features/session-delete.tsx:275
@@ -1218,7 +1232,7 @@ msgstr "Challenge"
 #~ msgid "Change send timing"
 #~ msgstr "Change send timing"
 
-#: src/features/chat-tools.tsx:272
+#: src/features/chat-tools.tsx:279
 msgid "changed {edited} files +{added} −{removed}"
 msgstr "changed {edited} files +{added} −{removed}"
 
@@ -1328,6 +1342,7 @@ msgstr "Claude commands, sent into the pane"
 msgid "Claude wants to leave plan mode and start on this plan"
 msgstr "Claude wants to leave plan mode and start on this plan"
 
+#: src/features/code-review.tsx:395
 #: src/features/me-agent-repo-permissions.tsx:123
 #: src/features/me-agent-repo-permissions.tsx:127
 msgid "Clear"
@@ -1360,7 +1375,7 @@ msgstr "CLI selects automatically"
 msgid "Click to switch permission mode"
 msgstr "Click to switch permission mode"
 
-#: src/components/ui/sheet.tsx:199
+#: src/components/ui/sheet.tsx:202
 #: src/features/image-viewer.tsx:151
 #: src/features/session-retitle.tsx:143
 #: src/features/ticket-pipeline.tsx:93
@@ -1496,7 +1511,20 @@ msgstr "Commands, skills and contacts"
 msgid "Comment"
 msgstr "Comment"
 
-#: src/features/session-git.tsx:414
+#: src/features/code-review.tsx:239
+msgctxt "review"
+msgid "Comment"
+msgstr "Comment"
+
+#: src/features/code-review.tsx:238
+msgid "Comment on {n} lines"
+msgstr "Comment on {n} lines"
+
+#: src/features/code-review.tsx:387
+msgid "Comments cleared"
+msgstr "Comments cleared"
+
+#: src/features/session-git.tsx:415
 msgctxt "git"
 msgid "Commit"
 msgstr "Commit"
@@ -1588,7 +1616,7 @@ msgstr "Confirmed: {n} child ticket(s) created, scheduler started"
 msgid "conflict"
 msgstr "conflict"
 
-#: src/features/session-git.tsx:145
+#: src/features/session-git.tsx:146
 msgctxt "git"
 msgid "Conflicts"
 msgstr "Conflicts"
@@ -1628,8 +1656,8 @@ msgstr "Console ({origin})"
 msgid "Console navigation"
 msgstr "Console navigation"
 
-#: src/features/host-file-body.tsx:256
-#: src/features/host-file-body.tsx:289
+#: src/features/host-file-body.tsx:176
+#: src/features/host-file-body.tsx:209
 msgid "Contents"
 msgstr "Contents"
 
@@ -1684,11 +1712,11 @@ msgstr "Copied"
 msgid "Copied {label}"
 msgstr "Copied {label}"
 
-#: src/features/host-file-sheet.tsx:264
+#: src/features/host-file-sheet.tsx:265
 msgid "Copied document"
 msgstr "Copied document"
 
-#: src/features/host-file-sheet.tsx:264
+#: src/features/host-file-sheet.tsx:265
 msgid "Copied path"
 msgstr "Copied path"
 
@@ -1711,7 +1739,7 @@ msgstr "Copied: {shown}"
 
 #: src/features/chat-copy.tsx:290
 #: src/features/doc-code-block.tsx:108
-#: src/features/host-file-sheet.tsx:130
+#: src/features/host-file-sheet.tsx:131
 #: src/features/inspector.tsx:87
 #: src/features/sent-history-row.tsx:219
 #: src/features/session-composer.tsx:65
@@ -1734,8 +1762,8 @@ msgstr "Copy {count} items"
 msgid "Copy command"
 msgstr "Copy command"
 
-#: src/features/host-file-sheet.tsx:117
 #: src/features/host-file-sheet.tsx:118
+#: src/features/host-file-sheet.tsx:119
 msgid "Copy document"
 msgstr "Copy document"
 
@@ -1754,8 +1782,8 @@ msgstr "Copy failed"
 msgid "Copy link"
 msgstr "Copy link"
 
-#: src/features/host-file-sheet.tsx:98
 #: src/features/host-file-sheet.tsx:99
+#: src/features/host-file-sheet.tsx:100
 #: src/features/session-worktree-detail.tsx:79
 #: src/features/session-worktree-detail.tsx:80
 #: src/features/session-worktree-manager.tsx:225
@@ -2098,6 +2126,10 @@ msgstr "Delete"
 #~ msgid "Delete “{title}”? This stops its agent. An empty, clean worktree may be removed. The conversation history is kept."
 #~ msgstr "Delete “{title}”? This stops its agent. An empty, clean worktree may be removed. The conversation history is kept."
 
+#: src/features/code-review.tsx:332
+msgid "Delete comment"
+msgstr "Delete comment"
+
 #: src/features/session-chat-group.tsx:290
 #: src/features/session-chat-row.tsx:225
 #: src/features/session-delete.tsx:145
@@ -2264,7 +2296,7 @@ msgstr "Dispatched"
 
 #: src/features/host-file-context.tsx:97
 #: src/features/host-file-context.tsx:168
-#: src/features/host-file-sheet.tsx:254
+#: src/features/host-file-sheet.tsx:255
 msgid "Document"
 msgstr "Document"
 
@@ -2589,7 +2621,7 @@ msgstr "Feishu members"
 msgid "File"
 msgstr "File"
 
-#: src/features/session-git.tsx:70
+#: src/features/session-git.tsx:71
 msgid "Files: {list}."
 msgstr "Files: {list}."
 
@@ -2741,7 +2773,7 @@ msgstr "Generate report now"
 #~ msgid "Git authors"
 #~ msgstr "Git authors"
 
-#: src/features/session-git.tsx:415
+#: src/features/session-git.tsx:416
 msgid "Git status"
 msgstr "Git status"
 
@@ -2835,7 +2867,7 @@ msgstr "Headless worker"
 msgid "Held by interactive session"
 msgstr "Held by interactive session"
 
-#: src/features/chat-tools.tsx:330
+#: src/features/chat-tools.tsx:337
 msgid "Hide earlier calls"
 msgstr "Hide earlier calls"
 
@@ -3278,7 +3310,7 @@ msgstr "Letter keys work when the caret is not in a text box. Alt+N works from t
 msgid "Level"
 msgstr "Level"
 
-#: src/features/session-git.tsx:79
+#: src/features/session-git.tsx:80
 msgid "Level with upstream."
 msgstr "Level with upstream."
 
@@ -3326,7 +3358,7 @@ msgstr "Load earlier ({start} more)"
 msgid "Load more"
 msgstr "Load more"
 
-#: src/features/console-sessions.tsx:247
+#: src/features/console-sessions.tsx:268
 msgid "Loaded back into input"
 msgstr "Loaded back into input"
 
@@ -3372,7 +3404,7 @@ msgstr "Loading WSL tasks…"
 #: src/features/chat-controls.tsx:71
 #: src/features/console-collab.tsx:239
 #: src/features/console-shared.tsx:86
-#: src/features/host-file-body.tsx:43
+#: src/features/host-file-body.tsx:26
 #: src/features/repo-links.tsx:149
 #: src/features/session-global-search-results.tsx:124
 #: src/features/session-header.tsx:327
@@ -3408,8 +3440,8 @@ msgid "Login"
 msgstr "Login"
 
 #: src/features/session-git-commit.tsx:375
-#: src/features/session-git-diff.tsx:89
-#: src/features/session-git-diff.tsx:95
+#: src/features/session-git-diff.tsx:93
+#: src/features/session-git-diff.tsx:99
 msgid "Long diff: only the first part is shown."
 msgstr "Long diff: only the first part is shown."
 
@@ -3613,7 +3645,7 @@ msgstr "Model ID"
 msgid "Modified"
 msgstr "Modified"
 
-#: src/features/session-git.tsx:147
+#: src/features/session-git.tsx:148
 msgctxt "git"
 msgid "Modified"
 msgstr "Modified"
@@ -3622,7 +3654,7 @@ msgstr "Modified"
 msgid "Monthly limit"
 msgstr "Monthly limit"
 
-#: src/features/session-git.tsx:208
+#: src/features/session-git.tsx:209
 msgid "More files changed than listed here."
 msgstr "More files changed than listed here."
 
@@ -4043,7 +4075,7 @@ msgid "No terminal windows."
 msgstr "No terminal windows."
 
 #: src/features/session-git-commit.tsx:126
-#: src/features/session-git-diff.tsx:90
+#: src/features/session-git-diff.tsx:94
 msgid "No text changes."
 msgstr "No text changes."
 
@@ -4059,8 +4091,8 @@ msgstr "No ticket selected"
 msgid "No tickets match this filter."
 msgstr "No tickets match this filter."
 
-#: src/features/session-git.tsx:70
-#: src/features/session-git.tsx:234
+#: src/features/session-git.tsx:71
+#: src/features/session-git.tsx:235
 msgid "No uncommitted changes."
 msgstr "No uncommitted changes."
 
@@ -4069,7 +4101,7 @@ msgstr "No uncommitted changes."
 msgid "no upstream"
 msgstr "no upstream"
 
-#: src/features/session-git.tsx:72
+#: src/features/session-git.tsx:73
 msgid "No upstream branch: nothing to compare with."
 msgstr "No upstream branch: nothing to compare with."
 
@@ -4133,11 +4165,11 @@ msgstr "Not on this Runtime"
 msgid "Not paired"
 msgstr "Not paired"
 
-#: src/features/session-git.tsx:220
+#: src/features/session-git.tsx:221
 msgid "Not pulled"
 msgstr "Not pulled"
 
-#: src/features/session-git.tsx:213
+#: src/features/session-git.tsx:214
 msgid "Not pushed"
 msgstr "Not pushed"
 
@@ -4572,7 +4604,7 @@ msgstr "Past conversations"
 msgid "Paste"
 msgstr "Paste"
 
-#: src/features/host-file-sheet.tsx:111
+#: src/features/host-file-sheet.tsx:112
 #: src/features/session-worktree-detail.tsx:74
 msgid "Path"
 msgstr "Path"
@@ -4667,6 +4699,10 @@ msgstr "Plan ready for review"
 #: src/features/session-info.tsx:103
 msgid "Plan review"
 msgstr "Plan review"
+
+#: src/features/code-review.tsx:405
+msgid "Please address these review comments:"
+msgstr "Please address these review comments:"
 
 #: src/features/session-skills.tsx:50
 msgid "Plugin"
@@ -4822,7 +4858,7 @@ msgstr "Quota hit"
 msgid "Quota query"
 msgstr "Quota query"
 
-#: src/features/chat-tools.tsx:273
+#: src/features/chat-tools.tsx:280
 msgid "ran {commands} commands"
 msgstr "ran {commands} commands"
 
@@ -4834,7 +4870,7 @@ msgstr "Range"
 msgid "Re-title from recent work"
 msgstr "Re-title from recent work"
 
-#: src/features/chat-tools.tsx:274
+#: src/features/chat-tools.tsx:281
 msgid "read {reads} files"
 msgstr "read {reads} files"
 
@@ -4869,7 +4905,7 @@ msgstr "Reasoning effort: {effort}"
 msgid "Recall the last sent message (when empty)"
 msgstr "Recall the last sent message (when empty)"
 
-#: src/features/session-git.tsx:227
+#: src/features/session-git.tsx:228
 msgid "Recent commits"
 msgstr "Recent commits"
 
@@ -4909,8 +4945,8 @@ msgstr "Red"
 msgid "Redo"
 msgstr "Redo"
 
-#: src/features/host-file-sheet.tsx:83
 #: src/features/host-file-sheet.tsx:84
+#: src/features/host-file-sheet.tsx:85
 #: src/features/me-devices.tsx:166
 #: src/features/me-habits.tsx:253
 #: src/features/ticket-diff.tsx:255
@@ -4944,7 +4980,7 @@ msgstr "Refresh times saved"
 msgid "Refreshing session titles in the background…"
 msgstr "Refreshing session titles in the background…"
 
-#: src/features/host-file-sheet.tsx:144
+#: src/features/host-file-sheet.tsx:145
 msgid "Regarding {ref}: "
 msgstr "Regarding {ref}: "
 
@@ -5049,6 +5085,10 @@ msgstr "Remove worktree"
 msgid "Remove worktree?"
 msgstr "Remove worktree?"
 
+#: src/features/code-review.tsx:406
+msgid "removed"
+msgstr "removed"
+
 #: src/features/session-info-actions.tsx:137
 msgid "Rename"
 msgstr "Rename"
@@ -5113,7 +5153,7 @@ msgstr "Replied, the agent continues"
 msgid "replied: {body}"
 msgstr "replied: {body}"
 
-#: src/features/host-file-sheet.tsx:150
+#: src/features/host-file-sheet.tsx:151
 #: src/features/ticket-reply.tsx:269
 #: src/features/ticket-timeline.tsx:216
 msgid "Reply"
@@ -5319,7 +5359,7 @@ msgstr "restarting"
 msgid "Restarting WSL"
 msgstr "Restarting WSL"
 
-#: src/features/console-sessions.tsx:155
+#: src/features/console-sessions.tsx:156
 #: src/features/session-chat-badges.tsx:31
 msgid "Restarting…"
 msgstr "Restarting…"
@@ -5336,7 +5376,7 @@ msgstr "Restore auto title"
 msgid "Restoring the backup"
 msgstr "Restoring the backup"
 
-#: src/features/chat-tools.tsx:221
+#: src/features/chat-tools.tsx:228
 msgid "Result"
 msgstr "Result"
 
@@ -5363,7 +5403,7 @@ msgstr "Resuming conversation…"
 #: src/features/composer-picked.tsx:34
 #: src/features/console-page-error.tsx:16
 #: src/features/host-details.tsx:121
-#: src/features/host-file-sheet.tsx:362
+#: src/features/host-file-sheet.tsx:364
 #: src/features/me-terminal.tsx:88
 #: src/features/me-terminal.tsx:89
 #: src/features/session-new-job.tsx:156
@@ -5395,6 +5435,10 @@ msgstr "Reuses"
 #: src/features/sent-history.tsx:61
 msgid "Review"
 msgstr "Review"
+
+#: src/features/code-review.tsx:271
+msgid "Review comment"
+msgstr "Review comment"
 
 #: src/features/ticket-delivery-card.tsx:190
 msgid "Review net diff"
@@ -5812,6 +5856,10 @@ msgstr "Send the first message below."
 msgid "Send timing"
 msgstr "Send timing"
 
+#: src/features/code-review.tsx:416
+msgid "Send to session"
+msgstr "Send to session"
+
 #: src/features/session-delivery-options.tsx:29
 #: src/features/session-delivery-options.tsx:69
 msgid "Send when this turn ends"
@@ -5839,7 +5887,7 @@ msgstr "Sending the handoff brief…"
 msgid "Sending…"
 msgstr "Sending…"
 
-#: src/features/host-file-sheet.tsx:330
+#: src/features/host-file-sheet.tsx:332
 msgid "Sensitive tokens were redacted before leaving the host."
 msgstr "Sensitive tokens were redacted before leaving the host."
 
@@ -6031,7 +6079,7 @@ msgstr "Show the call"
 msgid "Showing {shownCount} of {total} items"
 msgstr "Showing {shownCount} of {total} items"
 
-#: src/features/host-file-sheet.tsx:326
+#: src/features/host-file-sheet.tsx:328
 msgid "Showing the first 256 KB of this file."
 msgstr "Showing the first 256 KB of this file."
 
@@ -6169,7 +6217,11 @@ msgstr "Split proposal {pid}"
 msgid "Split proposal ready"
 msgstr "Split proposal ready"
 
-#: src/features/session-git.tsx:146
+#: src/features/session-git-diff.tsx:168
+msgid "staged"
+msgstr "staged"
+
+#: src/features/session-git.tsx:147
 msgctxt "git"
 msgid "Staged"
 msgstr "Staged"
@@ -6597,7 +6649,7 @@ msgstr "Text only"
 msgid "The agent asks:"
 msgstr "The agent asks:"
 
-#: src/features/console-sessions.tsx:161
+#: src/features/console-sessions.tsx:162
 msgid "The agent is asking for a confirmation: answer it with the keys above."
 msgstr "The agent is asking for a confirmation: answer it with the keys above."
 
@@ -6757,7 +6809,7 @@ msgstr "This conversation is read-only."
 msgid "This device"
 msgstr "This device"
 
-#: src/features/console-sessions.tsx:157
+#: src/features/console-sessions.tsx:158
 #: src/features/ticket-proposals.tsx:291
 #: src/features/ticket-reply.tsx:248
 msgid "This device is not approved yet (Settings › Device access)."
@@ -7102,7 +7154,7 @@ msgstr "Turn finished: review before sending"
 msgid "Turn interrupted"
 msgstr "Turn interrupted"
 
-#: src/features/console-sessions.tsx:204
+#: src/features/console-sessions.tsx:225
 msgid "Turn message into ticket"
 msgstr "Turn message into ticket"
 
@@ -7161,6 +7213,10 @@ msgstr "Unavailable agents"
 msgid "Unavailable agents ({disabledCount})"
 msgstr "Unavailable agents ({disabledCount})"
 
+#: src/features/session-git-diff.tsx:168
+msgid "uncommitted"
+msgstr "uncommitted"
+
 #: src/features/sent-history.tsx:239
 msgid "Unconfirmed ({unsettledCount})"
 msgstr "Unconfirmed ({unsettledCount})"
@@ -7169,6 +7225,7 @@ msgstr "Unconfirmed ({unsettledCount})"
 msgid "Underscore"
 msgstr "Underscore"
 
+#: src/features/code-review.tsx:389
 #: src/features/composer-expansion.tsx:66
 #: src/features/message-composer.tsx:208
 msgid "Undo"
@@ -7204,7 +7261,7 @@ msgstr "Unstar"
 msgid "Untitled session"
 msgstr "Untitled session"
 
-#: src/features/session-git.tsx:148
+#: src/features/session-git.tsx:149
 msgctxt "git"
 msgid "Untracked"
 msgstr "Untracked"
@@ -7616,6 +7673,10 @@ msgstr "What needs follow-up?"
 #: src/features/session-new-composer.tsx:137
 msgid "What should it work on?"
 msgstr "What should it work on?"
+
+#: src/features/code-review.tsx:272
+msgid "What should the agent change here?"
+msgstr "What should the agent change here?"
 
 #: src/features/session-handoff.tsx:314
 msgid "What should the next agent do first?"

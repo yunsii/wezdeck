@@ -436,6 +436,7 @@ export function GitCommitFilePane({
             patch={file?.patch}
             binary={file?.binary}
             truncated={file?.truncated}
+            review={{ path, ref: commit.sha }}
             body={
               file ? undefined : read.isError ? (
                 <p className="px-3 py-3 text-meta text-brand-muted">

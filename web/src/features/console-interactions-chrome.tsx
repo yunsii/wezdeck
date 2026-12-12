@@ -8,6 +8,7 @@ import type { Section } from './console-interactions-sections'
 import { TaskEventRow } from './chat-command'
 import type { Message } from './chat-thread'
 import { GitStatusButton } from './session-git'
+import { ReviewProvider } from './code-review'
 import { GitStatusTag } from '#/components/deck/session-tags'
 import {
   GitChurnDemo,
@@ -386,21 +387,28 @@ export function chromeSections(): Array<Omit<Section, 'group'>> {
         en: 'the +S ~U ?T ↑A ↓B tag beside the branch (git_status.go, on the poll); tapping it opens a full-window dialog reading session.git: one list — the uncommitted files by state, each a folder tree, then unpushed / unpulled and recent commits (session_git.go); a file reads session.git.diff, a commit session.git.commit — its message and per-file changes (wide: two panes, ↑↓ between rows; phone: a step, ‹ / Esc back)',
       },
       keys: {
-        zh: '↑ ↓ / j k 在文件、目录与提交间移动，← → 折叠 / 展开目录，Esc 关闭（手机详情页先返回）',
-        en: '↑ ↓ / j k between files, folders and commits, ← → fold / unfold a folder, Esc closes (a phone detail goes back first)',
+        zh: '↑ ↓ / j k 在文件、目录与提交间移动，← → 折叠 / 展开目录，Esc 关闭（手机详情页先返回）；diff 里点行（Shift 扩选）或聚焦后 j k / J K 选行，c 写评论，Ctrl+Enter 添加，底部「发到会话」',
+        en: '↑ ↓ / j k between files, folders and commits, ← → fold / unfold a folder, Esc closes (a phone detail goes back first); in a diff click a line (Shift stretches) or, focused, j k / J K, c comments, Ctrl+Enter adds, 发到会话 at the bottom',
       },
       demo: (
         <div className="grid gap-2 text-meta text-brand-label">
           <span className="flex items-center gap-2">
             {/* the header's tag itself: tap it (or Enter / Space) */}
             点标签打开 →
-            <GitStatusButton
-              id="sample"
-              git={GIT.status}
-              sample={GIT}
-              sampleDiffs={GIT_DIFFS}
-              sampleCommits={GIT_COMMITS}
-            />
+            {/* a diff's lines take review comments; 发到会话 shows the
+                message in a toast here (a session puts it in the composer) */}
+            <ReviewProvider
+              sessionId="interactions-git"
+              send={(text) => toast(text, { id: 'review-sent' })}
+            >
+              <GitStatusButton
+                id="sample"
+                git={GIT.status}
+                sample={GIT}
+                sampleDiffs={GIT_DIFFS}
+                sampleCommits={GIT_COMMITS}
+              />
+            </ReviewProvider>
           </span>
           <span
             data-testid="git-clean-tags"
