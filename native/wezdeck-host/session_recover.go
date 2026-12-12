@@ -97,9 +97,11 @@ func markRecovered(id string) {
 	recoveredMu.Unlock()
 }
 
-// dormantPaneFor: the session's pane is a dormant, resumable shell (cold
-// restore or auto dormancy left it without an agent).
-func dormantPaneFor(id string) bool {
+// resumablePaneFor: the session's pane is a pinned shell its conversation
+// can resume in — dormant (cold restore, auto dormancy) or left by an agent
+// that exited on its own. The Web has no 恢复 button: a sent message is
+// what resumes it.
+func resumablePaneFor(id string) bool {
 	if !attention.SessionIDPattern.MatchString(id) {
 		return false
 	}
@@ -113,21 +115,26 @@ func dormantPaneFor(id string) bool {
 		return false
 	}
 	p := snap[e.TmuxSocket+"|"+e.TmuxPane]
-	return p.dormant && canRecoverSession(e, p)
+	if !canRecoverSession(e, p) {
+		return false
+	}
+	path, family := findTranscript(id)
+	_, profileOK := recoverProfile(p, family)
+	return path != "" && profileOK
 }
 
-// resumeDormantForSend: text sent to a dormant session goes to its agent,
+// resumeDormantForSend: text sent to a resumable session goes to its agent,
 // never to the shell, so the agent is resumed first (same path as
 // session.restart {recover:true}) and the send waits until it is ready.
 func resumeDormantForSend(id, via string) (bool, error) {
-	if !dormantPaneFor(id) && !recoveryInFlight(id) {
+	if !resumablePaneFor(id) && !recoveryInFlight(id) {
 		return false, nil
 	}
 	unlock, _ := lockRecover(id)
 	defer unlock()
-	if !dormantPaneFor(id) {
-		// resumed by the page while this send waited (or that recovery
-		// failed and the pane is no longer dormant): check the pane again
+	if !resumablePaneFor(id) {
+		// resumed by another caller while this send waited (or that
+		// recovery failed and left no resumable shell): check the pane again
 		return true, nil
 	}
 	started := time.Now()

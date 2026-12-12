@@ -50,14 +50,28 @@ func inboxEventAt(e attention.Entry) int64 {
 	if e.RestartPending {
 		return 0
 	}
-	if e.Status == "waiting" || e.Status == "done" {
+	if e.Status == "waiting" || turnDone(e) {
 		return e.TS
 	}
 	return 0
 }
 
+// agentShutdown: the done an agent's exit hook writes (grok reports
+// reason=shutdown when its process ends). Dormancy and restarts end the
+// process; that is no finished turn, so it neither wants you nor reorders
+// the list (2026-12-12: two grok sessions put to sleep jumped to the top
+// as unread at 16:30).
+func agentShutdown(e attention.Entry) bool {
+	return e.Status == "done" && e.Reason == "shutdown"
+}
+
+func turnDone(e attention.Entry) bool { return e.Status == "done" && !agentShutdown(e) }
+
 // inboxView derives a row's inbox state at `now`.
 func inboxView(rec wdInbox, e attention.Entry, live bool, now int64) inboxCard {
+	if live && agentShutdown(e) && rec.EventAt == e.TS {
+		rec.EventAt = 0 // recorded before shutdowns were told apart
+	}
 	// a turn you started after the event supersedes it: the session is in
 	// 进行中 now, and returns here when that turn wants you again
 	superseded := live && e.Status == "running" && e.TurnStarted > rec.EventAt

@@ -1,7 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
 import { NoticeIcon } from '#/components/ui/notice-icon'
 import { Link } from '@tanstack/react-router'
-import { Button } from '#/components/ui/button'
 
 export function SessionStaleNotice({
   staleAt,
@@ -22,36 +21,31 @@ export function SessionStaleNotice({
   )
 }
 
+/**
+ * A read-only session. A resumable one (dormant, or its agent exited) has
+ * no 恢复 button: sending a message resumes it (resumeDormantForSend).
+ */
 export function SessionInputUnavailable({
-  onRecover,
-  recovering,
+  resumable,
   dormant = false,
   dormantReason,
 }: {
-  onRecover?: () => void
-  recovering: boolean
+  resumable: boolean
   dormant?: boolean
-  /** set when the relay put it to sleep under pressure, e.g. "inotify 120/128" */
+  /** set when the relay put it to sleep under pressure, e.g. "tight: inotify 120/128" */
   dormantReason?: string
 }) {
   const { t } = useLingui()
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <p role="status" className="text-meta text-brand-label">
-        {onRecover
-          ? dormant
-            ? dormantReason
-              ? t`Dormant (put to sleep under resource pressure: ${dormantReason}). Sending a message starts it.`
-              : t`Dormant since the host restarted. Sending a message starts it.`
-            : t`The agent is no longer running in this terminal.`
-          : t`This conversation is read-only.`}
-      </p>
-      {onRecover ? (
-        <Button type="button" disabled={recovering} onClick={onRecover}>
-          {recovering ? t`Resuming conversation…` : t`Resume this conversation`}
-        </Button>
-      ) : null}
-    </div>
+    <p role="status" className="text-meta text-brand-label">
+      {!resumable
+        ? t`This conversation is read-only.`
+        : !dormant
+          ? t`The agent is no longer running in this terminal. Sending a message starts it.`
+          : dormantReason
+            ? t`Dormant (resource pressure: ${dormantReason}). Sending a message starts it.`
+            : t`Dormant (since the host restarted). Sending a message starts it.`}
+    </p>
   )
 }
 

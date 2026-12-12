@@ -52,8 +52,6 @@ export function SessionComposerNotices({
   blocked,
   deviceState,
   locale,
-  recovering,
-  onRecover,
 }: {
   stale: boolean
   staleAt: string
@@ -65,8 +63,6 @@ export function SessionComposerNotices({
   blocked: string
   deviceState: string
   locale: 'en' | 'zh'
-  recovering: boolean
-  onRecover: () => void
 }) {
   const { t } = useLingui()
   const deferredError = data?.deferred_error
@@ -83,14 +79,9 @@ export function SessionComposerNotices({
       ) : null}
       {readOnly ? (
         <SessionInputUnavailable
-          recovering={recovering}
+          resumable={data?.can_recover === true && deviceState === 'approved'}
           dormant={data?.dormant === true}
           dormantReason={data?.dormant_reason}
-          onRecover={
-            data?.can_recover && deviceState === 'approved'
-              ? onRecover
-              : undefined
-          }
         />
       ) : null}
       {data?.interrupt_pending ? (

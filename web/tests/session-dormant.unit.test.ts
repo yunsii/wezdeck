@@ -5,7 +5,7 @@ import type { Detail } from '#/features/session-detail-types'
 
 const detail = (extra: Partial<Detail>) => ({ id: 's', ...extra }) as Detail
 
-describe('dormant sessions take messages', () => {
+describe('resumable sessions take messages', () => {
   it('opens the composer for a dormant, recoverable session', () => {
     expect(
       acceptsDormantInput(
@@ -20,11 +20,13 @@ describe('dormant sessions take messages', () => {
       ),
     ).toBe(true)
   })
-  it('keeps other read-only sessions closed', () => {
-    expect(acceptsDormantInput(detail({ read_only: true }))).toBe(false)
+  it('opens the composer when the agent exited (no 恢复 button any more)', () => {
     expect(
       acceptsDormantInput(detail({ read_only: true, can_recover: true })),
-    ).toBe(false)
+    ).toBe(true)
+  })
+  it('keeps other read-only sessions closed', () => {
+    expect(acceptsDormantInput(detail({ read_only: true }))).toBe(false)
     expect(
       acceptsDormantInput(detail({ read_only: true, dormant: true })),
     ).toBe(false)

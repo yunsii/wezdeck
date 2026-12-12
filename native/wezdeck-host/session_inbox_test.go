@@ -54,6 +54,25 @@ func TestInboxEventAt(t *testing.T) {
 		inboxEventAt(attention.Entry{Status: "done", TS: 6, RestartPending: true}) != 0 {
 		t.Fatal("events: waiting / done only, never a pending restart")
 	}
+	if inboxEventAt(attention.Entry{Status: "done", Reason: "shutdown", TS: 7}) != 0 ||
+		inboxEventAt(attention.Entry{Status: "done", Reason: "stop", TS: 7}) != 7 {
+		t.Fatal("an agent's exit (reason=shutdown) is no finished turn")
+	}
+}
+
+// Records written before shutdowns were told apart: a shutdown's own stamp
+// is dropped; an older real event stays.
+func TestInboxViewDropsRecordedShutdown(t *testing.T) {
+	shutdown := attention.Entry{Status: "done", Reason: "shutdown", TS: 900_000}
+	if got := inboxView(wdInbox{EventAt: 900_000}, shutdown, true, 1_000_000); got.In || got.Unread || got.EventAt != 0 {
+		t.Fatalf("a recorded shutdown must leave the inbox: %+v", got)
+	}
+	if got := inboxView(wdInbox{EventAt: 800_000}, shutdown, true, 1_000_000); !got.In || !got.Unread || got.EventAt != 800_000 {
+		t.Fatalf("the real turn before the sleep stays: %+v", got)
+	}
+	if got := inboxView(wdInbox{EventAt: 900_000, Starred: true}, shutdown, true, 1_000_000); !got.In || got.Unread {
+		t.Fatalf("a star still keeps it: %+v", got)
+	}
 }
 
 // Each op lands on the session record; archive also ends a snooze and a star.

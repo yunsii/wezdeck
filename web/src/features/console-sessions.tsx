@@ -493,8 +493,6 @@ export function SessionDetail({ id }: { id: string }) {
             blocked={blocked}
             deviceState={device.state}
             locale={locale}
-            recovering={sending}
-            onRecover={() => void run('session.restart', { recover: true })}
           />
           <ReviewTray className="rounded-card border-t-0" />
           {acceptsDormantInput(data) ? (

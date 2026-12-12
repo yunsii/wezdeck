@@ -182,6 +182,8 @@ func runSessionHandoff(id string, e attention.Entry, transcript, fromAgent, toAg
 	if e.TmuxSocket != "" {
 		cmd.Env = append(cmd.Env, "TMUX="+e.TmuxSocket+",0,0")
 	}
+	// respawn-pane only sends SIGHUP; agy ignores it (pane_reap.go)
+	replace := beforePaneReplace(e.TmuxSocket, e.TmuxPane, "session_handoff", e.SessionID)
 	out, err := cmd.Output()
 	result := map[string]string{}
 	sc := bufio.NewScanner(strings.NewReader(string(out)))
@@ -200,6 +202,7 @@ func runSessionHandoff(id string, e attention.Entry, transcript, fromAgent, toAg
 		fail(fmt.Errorf("handoff respawn failed: %s", strutil.Clip(msg, 200)))
 		return
 	}
+	_ = replace.finish()
 	newID := result["session_id"]
 	if newID != "" {
 		setHandoffJob(id, func(j *handoffJob) { j.SessionID = newID })

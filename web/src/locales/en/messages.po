@@ -1167,7 +1167,7 @@ msgstr "cache hit {hit}%"
 msgid "Call failed"
 msgstr "Call failed"
 
-#: src/features/session-detail-notices.tsx:18
+#: src/features/session-detail-notices.tsx:17
 msgid "Can't get the latest from the host, showing {staleAt}:"
 msgstr "Can't get the latest from the host, showing {staleAt}:"
 
@@ -2358,13 +2358,13 @@ msgstr "Done. The worktree has work not on the main branch yet, so it stays"
 msgid "Done. The worktree is recycled in 10 seconds"
 msgstr "Done. The worktree is recycled in 10 seconds"
 
-#: src/features/session-detail-notices.tsx:44
-msgid "Dormant (put to sleep under resource pressure: {dormantReason}). Sending a message starts it."
-msgstr "Dormant (put to sleep under resource pressure: {dormantReason}). Sending a message starts it."
+#: src/features/session-detail-notices.tsx:46
+msgid "Dormant (resource pressure: {dormantReason}). Sending a message starts it."
+msgstr "Dormant (resource pressure: {dormantReason}). Sending a message starts it."
 
-#: src/features/session-detail-notices.tsx:45
-msgid "Dormant since the host restarted. Sending a message starts it."
-msgstr "Dormant since the host restarted. Sending a message starts it."
+#: src/features/session-detail-notices.tsx:47
+msgid "Dormant (since the host restarted). Sending a message starts it."
+msgstr "Dormant (since the host restarted). Sending a message starts it."
 
 #: src/features/session-chat-badges.tsx:23
 #: src/features/ticket-keys.tsx:422
@@ -4450,8 +4450,8 @@ msgid "Open session"
 msgstr "Open session"
 
 #: src/features/session-composer.tsx:367
-#: src/features/session-detail-notices.tsx:80
-#: src/features/session-detail-parts.tsx:123
+#: src/features/session-detail-notices.tsx:74
+#: src/features/session-detail-parts.tsx:114
 msgid "Open settings"
 msgstr "Open settings"
 
@@ -4673,7 +4673,7 @@ msgstr "Pending"
 msgid "Pending messages"
 msgstr "Pending messages"
 
-#: src/features/session-detail-parts.tsx:81
+#: src/features/session-detail-parts.tsx:77
 msgid "Pending messages unavailable: {deferredError}"
 msgstr "Pending messages unavailable: {deferredError}"
 
@@ -5443,13 +5443,11 @@ msgstr "Resume / fresh hit"
 #~ msgid "Resume a conversation"
 #~ msgstr "Resume a conversation"
 
-#: src/features/session-detail-notices.tsx:51
 #: src/features/session-global-search-preview.tsx:97
 msgid "Resume this conversation"
 msgstr "Resume this conversation"
 
 #: src/features/session-commands.tsx:273
-#: src/features/session-detail-notices.tsx:51
 #: src/features/session-global-search-preview.tsx:94
 msgid "Resuming conversation…"
 msgstr "Resuming conversation…"
@@ -5924,7 +5922,7 @@ msgstr "Send when this turn ends"
 msgid "Sending action…"
 msgstr "Sending action…"
 
-#: src/features/session-detail-parts.tsx:98
+#: src/features/session-detail-parts.tsx:89
 msgid "Sending interrupt…"
 msgstr "Sending interrupt…"
 
@@ -6232,7 +6230,7 @@ msgid "Some numbers are missing: {missing}"
 msgstr "Some numbers are missing: {missing}"
 
 #: src/features/session-composer.tsx:345
-#: src/features/session-detail-parts.tsx:107
+#: src/features/session-detail-parts.tsx:98
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "Someone just used the desk; sending in {retryIn}s…"
 
@@ -6722,9 +6720,9 @@ msgstr "The agent is asking you"
 msgid "The agent is asking you (question {number} of {total})"
 msgstr "The agent is asking you (question {number} of {total})"
 
-#: src/features/session-detail-notices.tsx:46
-msgid "The agent is no longer running in this terminal."
-msgstr "The agent is no longer running in this terminal."
+#: src/features/session-detail-notices.tsx:44
+msgid "The agent is no longer running in this terminal. Sending a message starts it."
+msgstr "The agent is no longer running in this terminal. Sending a message starts it."
 
 #: src/features/ticket-reply.tsx:202
 msgid "The agent is waiting for your answer"
@@ -6873,7 +6871,7 @@ msgstr "This computer reads and writes sessions and tickets through the local en
 #~ msgid "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
 #~ msgstr "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
 
-#: src/features/session-detail-notices.tsx:47
+#: src/features/session-detail-notices.tsx:42
 msgid "This conversation is read-only."
 msgstr "This conversation is read-only."
 
@@ -6891,7 +6889,7 @@ msgstr "This device is not approved yet (Settings › Device access)."
 msgid "This device is not paired. On the host run scripts/dev/install-remote-relay.sh --pair and scan the code."
 msgstr "This device is not paired. On the host run scripts/dev/install-remote-relay.sh --pair and scan the code."
 
-#: src/features/session-detail-notices.tsx:19
+#: src/features/session-detail-notices.tsx:18
 msgid "this device is offline"
 msgstr "this device is offline"
 
@@ -7229,7 +7227,7 @@ msgstr "Turn {turns}"
 msgid "Turn finished: review before sending"
 msgstr "Turn finished: review before sending"
 
-#: src/features/session-detail-parts.tsx:102
+#: src/features/session-detail-parts.tsx:93
 #: src/features/session-send.ts:398
 msgid "Turn interrupted"
 msgstr "Turn interrupted"

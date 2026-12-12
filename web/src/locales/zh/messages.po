@@ -1164,7 +1164,7 @@ msgstr "缓存命中 {hit}%"
 msgid "Call failed"
 msgstr "调用失败"
 
-#: src/features/session-detail-notices.tsx:18
+#: src/features/session-detail-notices.tsx:17
 msgid "Can't get the latest from the host, showing {staleAt}:"
 msgstr "暂时拿不到最新内容，显示的是 {staleAt} 的内容："
 
@@ -2355,12 +2355,12 @@ msgstr "已处理完。改动还没进主线，没有回收"
 msgid "Done. The worktree is recycled in 10 seconds"
 msgstr "已处理完，10 秒后回收工作树"
 
-#: src/features/session-detail-notices.tsx:44
-msgid "Dormant (put to sleep under resource pressure: {dormantReason}). Sending a message starts it."
-msgstr "休眠中（资源紧张时自动休眠：{dormantReason}）。发消息时自动启动。"
+#: src/features/session-detail-notices.tsx:46
+msgid "Dormant (resource pressure: {dormantReason}). Sending a message starts it."
+msgstr "休眠中（资源紧张：{dormantReason}）。发消息时自动启动。"
 
-#: src/features/session-detail-notices.tsx:45
-msgid "Dormant since the host restarted. Sending a message starts it."
+#: src/features/session-detail-notices.tsx:47
+msgid "Dormant (since the host restarted). Sending a message starts it."
 msgstr "休眠中（主机重启后未启动）。发消息时自动启动。"
 
 #: src/features/session-chat-badges.tsx:23
@@ -4447,8 +4447,8 @@ msgid "Open session"
 msgstr "打开会话"
 
 #: src/features/session-composer.tsx:367
-#: src/features/session-detail-notices.tsx:80
-#: src/features/session-detail-parts.tsx:123
+#: src/features/session-detail-notices.tsx:74
+#: src/features/session-detail-parts.tsx:114
 msgid "Open settings"
 msgstr "去设置"
 
@@ -4670,7 +4670,7 @@ msgstr "待处理"
 msgid "Pending messages"
 msgstr "待发送消息"
 
-#: src/features/session-detail-parts.tsx:81
+#: src/features/session-detail-parts.tsx:77
 msgid "Pending messages unavailable: {deferredError}"
 msgstr "暂时无法读取待发送消息：{deferredError}"
 
@@ -5440,13 +5440,11 @@ msgstr "续接 / 新开命中"
 #~ msgid "Resume a conversation"
 #~ msgstr "恢复会话"
 
-#: src/features/session-detail-notices.tsx:51
 #: src/features/session-global-search-preview.tsx:97
 msgid "Resume this conversation"
 msgstr "恢复此会话"
 
 #: src/features/session-commands.tsx:273
-#: src/features/session-detail-notices.tsx:51
 #: src/features/session-global-search-preview.tsx:94
 msgid "Resuming conversation…"
 msgstr "正在恢复会话…"
@@ -5921,7 +5919,7 @@ msgstr "本轮完成后自动发送"
 msgid "Sending action…"
 msgstr "正在发送操作……"
 
-#: src/features/session-detail-parts.tsx:98
+#: src/features/session-detail-parts.tsx:89
 msgid "Sending interrupt…"
 msgstr "正在中断…"
 
@@ -6229,7 +6227,7 @@ msgid "Some numbers are missing: {missing}"
 msgstr "部分数据没拿到：{missing}"
 
 #: src/features/session-composer.tsx:345
-#: src/features/session-detail-parts.tsx:107
+#: src/features/session-detail-parts.tsx:98
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "终端刚有输入，{retryIn} 秒后自动重发…"
 
@@ -6719,9 +6717,9 @@ msgstr "智能体在问你"
 msgid "The agent is asking you (question {number} of {total})"
 msgstr "智能体在问你（第 {number}/{total} 题）"
 
-#: src/features/session-detail-notices.tsx:46
-msgid "The agent is no longer running in this terminal."
-msgstr "这个终端里的 agent 已经不在运行。"
+#: src/features/session-detail-notices.tsx:44
+msgid "The agent is no longer running in this terminal. Sending a message starts it."
+msgstr "这个终端里的 agent 已经退出。发消息时自动启动。"
 
 #: src/features/ticket-reply.tsx:202
 msgid "The agent is waiting for your answer"
@@ -6870,7 +6868,7 @@ msgstr "这台电脑直接通过本机入口读写会话和工单，不需要配
 #~ msgid "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
 #~ msgstr "这台电脑直接通过本地 Runtime 读写会话和工单，不需要配对。"
 
-#: src/features/session-detail-notices.tsx:47
+#: src/features/session-detail-notices.tsx:42
 msgid "This conversation is read-only."
 msgstr "此会话仅供查看。"
 
@@ -6888,7 +6886,7 @@ msgstr "这台设备还没获批（我的 › 设备授权）。"
 msgid "This device is not paired. On the host run scripts/dev/install-remote-relay.sh --pair and scan the code."
 msgstr "这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair 后扫码。"
 
-#: src/features/session-detail-notices.tsx:19
+#: src/features/session-detail-notices.tsx:18
 msgid "this device is offline"
 msgstr "这台设备当前离线"
 
@@ -7226,7 +7224,7 @@ msgstr "第 {turns} 轮"
 msgid "Turn finished: review before sending"
 msgstr "本轮已完成，请确认后发送"
 
-#: src/features/session-detail-parts.tsx:102
+#: src/features/session-detail-parts.tsx:93
 #: src/features/session-send.ts:398
 msgid "Turn interrupted"
 msgstr "已中断"

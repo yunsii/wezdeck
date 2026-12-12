@@ -66,7 +66,7 @@ func sessionOrderAt(e attention.Entry, fallback int64) int64 {
 	if (e.Status == "running" || e.Status == "waiting") && e.TurnStarted > 0 {
 		return e.TurnStarted
 	}
-	if e.Status == "done" && e.TS > 0 {
+	if turnDone(e) && e.TS > 0 {
 		return e.TS
 	}
 	return fallback
@@ -79,7 +79,7 @@ func sessionOrderSource(e attention.Entry, fallbackSource string) string {
 	if (e.Status == "running" || e.Status == "waiting") && e.TurnStarted > 0 {
 		return "turn_started"
 	}
-	if e.Status == "done" && e.TS > 0 {
+	if turnDone(e) && e.TS > 0 {
 		return "completion"
 	}
 	return fallbackSource

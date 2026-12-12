@@ -304,6 +304,8 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 		} else if entryInterrupted(e, interrupt) {
 			e.Status = "idle"
 			e.RunningKind = ""
+		} else if agentShutdown(e) {
+			e.Status = "idle" // resumed after a sleep: the exit was no turn
 		}
 		card := sessionCard{ID: id, Name: e.AgentName, Window: e.WindowName, Cwd: cwd, Branch: e.GitBranch,
 			Status: e.Status, WaitingKind: e.WaitingKind, LastPrompt: e.LastUserPrompt, TS: e.TS, Agent: "agent",
@@ -591,6 +593,8 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 		interrupted = !readOnly && paneAlive && entryInterrupted(e, interrupt)
 		if readOnly {
 			e = readOnlyEntry(e)
+		} else if agentShutdown(e) {
+			e.Status = "idle"
 		} else if interrupted {
 			e.Status = "idle"
 			e.RunningKind = ""

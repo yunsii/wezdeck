@@ -84,6 +84,9 @@ func TestSessionOrderAtUsesTurnBoundaries(t *testing.T) {
 	if got := sessionOrderAt(attention.Entry{Status: "done", TS: 200, TurnStarted: 100}, 950); got != 200 {
 		t.Fatalf("completion should set order time: %d", got)
 	}
+	if got := sessionOrderAt(attention.Entry{Status: "done", Reason: "shutdown", TS: 900, TurnStarted: 100}, 150); got != 150 {
+		t.Fatalf("an agent's exit (sleep, restart) must not reorder: %d", got)
+	}
 	if got := sessionOrderAt(attention.Entry{Status: "idle"}, 150); got != 150 {
 		t.Fatalf("idle fallback: %d", got)
 	}

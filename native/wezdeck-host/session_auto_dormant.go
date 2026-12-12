@@ -411,6 +411,10 @@ func sleepSession(id, reason string) error {
 	if !ok {
 		return errors.New("pane is no longer a resumable agent")
 	}
+	// the agent's processes are recorded first: respawn-pane only sends
+	// SIGHUP, which agy ignores (pane_reap.go)
+	replace := paneReplacement{socket: e.TmuxSocket, pane: p.id, via: "auto_dormant", session: id,
+		oldPID: p.pid, snapshot: snapshotPaneTree(p.pid)}
 	condition := fmt.Sprintf("#{&&:#{==:#{pane_pid},%d},#{==:#{@wezterm_agent_session_id},%s}}", p.pid, id)
 	command := strings.Join([]string{
 		fmt.Sprintf("set-option -p -t %s @wezdeck_dormant 1", p.id),
@@ -428,10 +432,21 @@ func sleepSession(id, reason string) error {
 	if strings.Contains(string(out), "dormant_target_changed") {
 		return errors.New("the terminal changed before it could sleep")
 	}
+	// dormant only once the old agent is really gone: a survivor still
+	// holds its inotify instances and memory
+	if err := replace.finish(); err != nil {
+		for _, opt := range []string{"@wezdeck_dormant", "@wezdeck_dormant_reason", "@wezdeck_dormant_at"} {
+			_ = tmux.Command(e.TmuxSocket, "set-option", "-p", "-u", "-t", p.id, opt).Run()
+		}
+		return err
+	}
 	return nil
 }
 
 func runAutoDormant(ctx context.Context) {
+	// orphans an older relay left behind are swept whether or not auto
+	// dormancy is on (WEZDECK_ORPHAN_REAP=0: log only)
+	sweepDormantPaneOrphans(ctx)
 	if !autoDormantEnabled() {
 		hostlog.Logf("auto_dormant", "outcome=disabled")
 		return

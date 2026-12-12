@@ -147,7 +147,7 @@ func dormantSendFixture(t *testing.T, id string, launcher func(dir string) strin
 		t.Fatal(err)
 	}
 	deadline := time.Now().Add(3 * time.Second)
-	for !dormantPaneFor(id) {
+	for !resumablePaneFor(id) {
 		if time.Now().After(deadline) {
 			t.Fatal("fixture pane should be dormant and resumable")
 		}

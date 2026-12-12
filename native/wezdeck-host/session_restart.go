@@ -108,6 +108,8 @@ func restartSessionKeeping(args json.RawMessage, keepPermission string) (any, er
 		// tmux without -S follows $TMUX: the session's own server
 		cmd.Env = append(cmd.Env, "TMUX="+e.TmuxSocket+",0,0")
 	}
+	// respawn-pane only sends SIGHUP; agy ignores it (pane_reap.go)
+	replace := beforePaneReplace(e.TmuxSocket, e.TmuxPane, "session_restart", a.ID)
 	out, err := cmd.Output()
 	result := map[string]string{}
 	sc := bufio.NewScanner(strings.NewReader(string(out)))
@@ -127,6 +129,9 @@ func restartSessionKeeping(args json.RawMessage, keepPermission string) (any, er
 		}
 		return nil, fmt.Errorf("restart failed: %s", strutil.Clip(msg, 200))
 	}
+	// the new agent runs; a survivor of the old one is logged (pane_reap),
+	// not a restart failure
+	_ = replace.finish()
 	if a.Permission != "" {
 		_ = setChatPermission(a.ID, a.Permission)
 		if repoRoot != "" && profileID != "" {
