@@ -268,6 +268,7 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 		return nil, errors.New("removing a worktree requires the reviewed HEAD and file state")
 	}
 	checkStarted := time.Now()
+	phases := newPhaseTimer()
 	entry, repo, tree, dormant, err := sessionDeleteTarget(request.ID)
 	if err != nil {
 		return closeAbandonedSession(request.ID, err)
@@ -285,6 +286,7 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 	reusing[tree] = request.ID
 	newJobsMu.Unlock()
 	defer releaseSessionWorktree(tree)
+	phases.mark("target")
 
 	if err := rememberSessionRepo(repo); err != nil {
 		hostlog.Logf("session_repo_remember", "repo=%q outcome=failed err=%q", repo, err)
@@ -325,22 +327,30 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 	if pinned != "" && pinned != request.ID && pinned != entry.ReplacedFrom {
 		return nil, errors.New("the pane is pinned to another session")
 	}
+	phases.mark("guard")
 	if request.OnlyIfRemovable {
 		if reason := recycleBlocker(request.ID, current, repo, tree); reason != "" {
 			return recycleSkipped(request.ID, reason), nil
 		}
 	}
 	var before closedCheckoutSnapshot
-	if !request.KeepWorktree && closedSessionCheckoutSafety(request.ID, repo, tree) == "ready" {
+	safety := ""
+	if !request.KeepWorktree {
+		safety = closedSessionCheckoutSafety(request.ID, repo, tree)
+		phases.mark("safety")
+	}
+	if safety == "ready" {
 		usage, usageErr := checkoutOtherPanes(entry, tree)
+		phases.mark("panes")
 		if usageErr == nil && !usage.blockingPane && usage.idleShell == "" {
 			before, err = snapshotClosedCheckout(tree)
+			phases.mark("snapshot")
 			if err != nil {
 				if request.DiscardTree {
 					return nil, err
 				}
-				hostlog.Logf("session_delete", "id=%s worktree=%q outcome=needs_confirmation reason=unverified can_discard=false check_ms=%d",
-					request.ID, tree, time.Since(checkStarted).Milliseconds())
+				hostlog.Logf("session_delete", "id=%s worktree=%q outcome=needs_confirmation reason=unverified can_discard=false check_ms=%d %s",
+					request.ID, tree, time.Since(checkStarted).Milliseconds(), phases)
 				return map[string]any{"v": 1, "ok": true, "needs_confirmation": true,
 					"worktree": tree, "reason": "unverified", "can_discard": false}, nil
 			}
@@ -353,8 +363,8 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 				if reason != "dirty" && reason != "undelivered" {
 					reason = "unverified"
 				}
-				hostlog.Logf("session_delete", "id=%s worktree=%q outcome=needs_confirmation reason=%s can_discard=true check_ms=%d",
-					request.ID, tree, reason, time.Since(checkStarted).Milliseconds())
+				hostlog.Logf("session_delete", "id=%s worktree=%q outcome=needs_confirmation reason=%s can_discard=true check_ms=%d %s",
+					request.ID, tree, reason, time.Since(checkStarted).Milliseconds(), phases)
 				return map[string]any{"v": 1, "ok": true, "needs_confirmation": true,
 					"worktree": tree, "reason": reason, "can_discard": true,
 					"expected_head": before.Head, "expected_status": before.Status}, nil
@@ -375,27 +385,31 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 		_ = os.Remove(closedSessionMarker(request.ID))
 		return nil, fmt.Errorf("close session pane: %w", err)
 	}
+	phases.mark("kill")
 	started := time.Now()
 	reclaim := "kept"
 	switch {
 	case request.DiscardTree:
 		waitForWorktreeRelease(tree, 2*time.Second)
+		phases.mark("release_wait")
 		if after, err := snapshotClosedCheckout(tree); err != nil || after.Head != before.Head || after.Status != before.Status {
 			reclaim = "changed"
 		} else if reason := closedSessionCheckoutSafety(request.ID, repo, tree); reason != "ready" {
 			reclaim = reason
 		} else {
-			reclaim = reclaimSessionWorktree(repo, tree, true)
+			phases.mark("recheck")
+			reclaim = reclaimSessionWorktreeTimed(repo, tree, true, phases)
 		}
 	case !request.KeepWorktree:
-		reclaim = reclaimClosedSessionWorktree(request.ID, repo, tree)
+		reclaim = reclaimClosedSessionWorktreeTimed(request.ID, repo, tree, phases)
 	}
 	outcome := "archived"
 	if reclaim == "removed" {
 		outcome = "removed"
 	}
-	hostlog.Logf("session_delete", "id=%s worktree=%q outcome=%s reclaim=%s reclaim_ms=%d dormant=%t",
-		request.ID, tree, outcome, reclaim, time.Since(started).Milliseconds(), dormant)
+	hostlog.Logf("session_delete", "id=%s worktree=%q outcome=%s reclaim=%s reclaim_ms=%d dormant=%t duration_ms=%d %s",
+		request.ID, tree, outcome, reclaim, time.Since(started).Milliseconds(), dormant,
+		time.Since(checkStarted).Milliseconds(), phases)
 	return map[string]any{"v": 1, "ok": true, "worktree_outcome": outcome, "worktree_reason": reclaim}, nil
 }
 
@@ -716,6 +730,10 @@ func reclaimEmptySessionWorktree(repo, tree string) string {
 }
 
 func reclaimSessionWorktree(repo, tree string, force bool) string {
+	return reclaimSessionWorktreeTimed(repo, tree, force, nil)
+}
+
+func reclaimSessionWorktreeTimed(repo, tree string, force bool, phases *phaseTimer) string {
 	if tree == repo {
 		return "primary"
 	}
@@ -737,6 +755,7 @@ func reclaimSessionWorktree(repo, tree string, force bool) string {
 	if worktreeProcessInUse(tree) {
 		return "in_use"
 	}
+	phases.mark("reclaim_check")
 	reclaim := filepath.Join(wezrepo.Root(), "scripts", "runtime", "worktree", "worktree-task")
 	args := []string{reclaim, "reclaim", "--worktree-root", tree, "--provider-mode", "off", "--keep-branch"}
 	if force {
@@ -744,8 +763,37 @@ func reclaimSessionWorktree(repo, tree string, force bool) string {
 	}
 	cmd := exec.CommandContext(ctx, "bash", args...)
 	cmd.Dir = repo
-	if err := cmd.Run(); err != nil {
+	err := cmd.Run()
+	phases.mark("git_remove")
+	if err != nil {
 		return "retained"
 	}
 	return "removed"
+}
+
+// phaseTimer splits a slow write into named steps on its log row: archive
+// once took 15.6 s and the row could not say where (2026-12-12).
+type phaseTimer struct {
+	last  time.Time
+	parts []string
+}
+
+func newPhaseTimer() *phaseTimer { return &phaseTimer{last: time.Now()} }
+
+// mark records the time since the previous mark as <name>_ms; nil is a no-op
+// so shared helpers can take an optional timer.
+func (p *phaseTimer) mark(name string) {
+	if p == nil {
+		return
+	}
+	now := time.Now()
+	p.parts = append(p.parts, fmt.Sprintf("%s_ms=%d", name, now.Sub(p.last).Milliseconds()))
+	p.last = now
+}
+
+func (p *phaseTimer) String() string {
+	if p == nil {
+		return ""
+	}
+	return strings.Join(p.parts, " ")
 }

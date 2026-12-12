@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
@@ -344,9 +345,23 @@ func dormantShell(t *testing.T, socket, pane, cwd string) {
 func TestDeleteDormantSessionClosesPaneAndReclaimsCheckout(t *testing.T) {
 	_, socket, pane, _, tree, transcript := liveGeneratedSessionFixture(t)
 	dormantShell(t, socket, pane, tree)
+	var row string
+	hostlog.SetRelay(func(event, format string, args ...any) {
+		if event == "session_delete" {
+			row = fmt.Sprintf(format, args...)
+		}
+	})
+	t.Cleanup(func() { hostlog.SetRelay(nil) })
 	result, err := deleteGroupedSession(json.RawMessage(`{"id":"s1","confirm":true}`))
 	if err != nil || result.(map[string]any)["worktree_outcome"] != "removed" {
 		t.Fatalf("dormant session did not close: %v %v", result, err)
+	}
+	// each step's time, so a slow archive's row says which step was slow
+	for _, field := range []string{"duration_ms=", "target_ms=", "guard_ms=", "safety_ms=", "panes_ms=", "snapshot_ms=",
+		"kill_ms=", "recheck_ms=", "release_wait_ms=", "reclaim_check_ms=", "git_remove_ms="} {
+		if !strings.Contains(row, field) {
+			t.Fatalf("session_delete row lacks %s: %q", field, row)
+		}
 	}
 	if _, err := tmux.Command(socket, "display-message", "-p", "-t", pane, "#{pane_id}").Output(); err == nil {
 		t.Fatal("dormant pane survived the archive")
@@ -385,5 +400,19 @@ func TestDeleteDormantSessionFollowsMovedPin(t *testing.T) {
 	}
 	if got, err := tmux.Command(socket, "display-message", "-p", "-t", oldPane, "#{@wezterm_agent_session_id}").Output(); err != nil || strings.TrimSpace(string(got)) != "other" {
 		t.Fatalf("the other session's pane was touched: %v %q", err, got)
+	}
+}
+
+func TestPhaseTimerNilIsNoop(t *testing.T) {
+	var p *phaseTimer
+	p.mark("x")
+	if p.String() != "" {
+		t.Fatal("nil timer printed phases")
+	}
+	q := newPhaseTimer()
+	q.mark("a")
+	q.mark("b")
+	if got := q.String(); !strings.HasPrefix(got, "a_ms=") || !strings.Contains(got, " b_ms=") {
+		t.Fatalf("phases = %q", got)
 	}
 }

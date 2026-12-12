@@ -121,6 +121,10 @@ func closedSessionCheckoutSafety(id, repo, tree string) string {
 
 // Keep a closed conversation restorable before discarding its checkout.
 func reclaimClosedSessionWorktree(id, repo, tree string) string {
+	return reclaimClosedSessionWorktreeTimed(id, repo, tree, nil)
+}
+
+func reclaimClosedSessionWorktreeTimed(id, repo, tree string, phases *phaseTimer) string {
 	if reason := closedSessionCheckoutSafety(id, repo, tree); reason != "ready" {
 		return reason
 	}
@@ -128,6 +132,8 @@ func reclaimClosedSessionWorktree(id, repo, tree string) string {
 	if !ok || marker.Repo != repo || marker.Worktree != tree || !sessionArchiveAvailable(id, time.Now()) {
 		return "archive_missing"
 	}
+	phases.mark("recheck")
 	waitForWorktreeRelease(tree, 2*time.Second)
-	return reclaimSessionWorktree(repo, tree, false)
+	phases.mark("release_wait")
+	return reclaimSessionWorktreeTimed(repo, tree, false, phases)
 }
