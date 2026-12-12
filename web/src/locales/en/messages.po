@@ -1706,7 +1706,7 @@ msgstr "Conversation views"
 
 #: src/features/doc-code-block.tsx:103
 #: src/features/sent-history-row.tsx:219
-#: src/features/session-composer.tsx:65
+#: src/features/session-composer.tsx:66
 #: src/features/session-info-actions.tsx:121
 #: src/features/session-permission.tsx:346
 #: src/features/ticket-info.tsx:154
@@ -1747,7 +1747,7 @@ msgstr "Copied: {shown}"
 #: src/features/host-file-sheet.tsx:131
 #: src/features/inspector.tsx:87
 #: src/features/sent-history-row.tsx:219
-#: src/features/session-composer.tsx:65
+#: src/features/session-composer.tsx:66
 #: src/features/session-permission.tsx:138
 #: src/features/session-permission.tsx:383
 #: src/features/session-permission.tsx:424
@@ -1772,7 +1772,7 @@ msgstr "Copy command"
 msgid "Copy document"
 msgstr "Copy document"
 
-#: src/features/session-composer.tsx:57
+#: src/features/session-composer.tsx:58
 msgid "Copy error"
 msgstr "Copy error"
 
@@ -3595,7 +3595,7 @@ msgstr "Merge"
 msgid "Merges into the existing tag {next}"
 msgstr "Merges into the existing tag {next}"
 
-#: src/features/session-composer.tsx:255
+#: src/features/session-composer.tsx:256
 msgid "Message"
 msgstr "Message"
 
@@ -3609,7 +3609,7 @@ msgstr "Message actions"
 msgid "Message the ticket manager (Ctrl+Enter to send)…"
 msgstr "Message the ticket manager (Ctrl+Enter to send)…"
 
-#: src/features/session-composer.tsx:254
+#: src/features/session-composer.tsx:255
 msgid "Message to the agent"
 msgstr "Message to the agent"
 
@@ -4408,7 +4408,7 @@ msgstr "Open repository links (key: l)"
 msgid "Open session"
 msgstr "Open session"
 
-#: src/features/session-composer.tsx:360
+#: src/features/session-composer.tsx:367
 #: src/features/session-detail-notices.tsx:71
 #: src/features/session-detail-parts.tsx:121
 msgid "Open settings"
@@ -5819,7 +5819,7 @@ msgstr "Send"
 msgid "Send (also on a touch screen, where Enter is a new line)"
 msgstr "Send (also on a touch screen, where Enter is a new line)"
 
-#: src/features/session-composer.tsx:245
+#: src/features/session-composer.tsx:246
 msgid "Send after this turn"
 msgstr "Send after this turn"
 
@@ -6186,7 +6186,7 @@ msgstr "Solution doc"
 msgid "Some numbers are missing: {missing}"
 msgstr "Some numbers are missing: {missing}"
 
-#: src/features/session-composer.tsx:344
+#: src/features/session-composer.tsx:345
 #: src/features/session-detail-parts.tsx:105
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "Someone just used the desk; sending in {retryIn}s…"
@@ -6746,6 +6746,10 @@ msgstr "The previous session request expired. Start a new one."
 msgid "The requested conversation did not start"
 msgstr "The requested conversation did not start"
 
+#: src/features/session-composer.tsx:352
+msgid "The terminal's input box holds unsent text ({unsent}), so the dialog cannot be answered. Delete it in the terminal, then try again."
+msgstr "The terminal's input box holds unsent text ({unsent}), so the dialog cannot be answered. Delete it in the terminal, then try again."
+
 #: src/features/session-commands.tsx:107
 msgid "The text after the command becomes the new session's name (\"{name}\"), carried across every later /clear, and Claude stops generating titles. Send anyway?"
 msgstr "The text after the command becomes the new session's name (\"{name}\"), carried across every later /clear, and Claude stops generating titles. Send anyway?"
@@ -7057,7 +7061,7 @@ msgstr "Title source"
 msgid "Title unlocked; auto-titling will resume."
 msgstr "Title unlocked; auto-titling will resume."
 
-#: src/features/session-composer.tsx:35
+#: src/features/session-composer.tsx:36
 msgid "tmux blocked keyboard input because its client is read-only. If your message is already in the terminal input, check it before retrying."
 msgstr "tmux blocked keyboard input because its client is read-only. If your message is already in the terminal input, check it before retrying."
 
@@ -7177,7 +7181,7 @@ msgstr "Turn interrupted"
 msgid "Turn message into ticket"
 msgstr "Turn message into ticket"
 
-#: src/features/session-composer.tsx:237
+#: src/features/session-composer.tsx:238
 msgid "Turn off: send immediately"
 msgstr "Turn off: send immediately"
 
@@ -7446,7 +7450,7 @@ msgstr "VS Code window focused"
 msgid "vscode-links is not installed on the host."
 msgstr "vscode-links is not installed on the host."
 
-#: src/features/session-composer.tsx:246
+#: src/features/session-composer.tsx:247
 #: src/features/session-delivery-options.tsx:30
 #: src/features/session-delivery-options.tsx:72
 msgid "Wait for my confirmation"

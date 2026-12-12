@@ -2,6 +2,7 @@
 // session-specific slash commands, skill completion, diagnostics registration,
 // and the ＋ tools sheet (images, commands, skills, sent history, clear).
 import { MountOnOpen } from '#/components/ui/sheet'
+import { writeErrorText } from './session-send-helpers'
 import { useLingui } from '@lingui/react/macro'
 import { SessionStaleNotice } from './session-detail-notices'
 import { NoticeIcon } from '#/components/ui/notice-icon'
@@ -344,7 +345,13 @@ export function SessionComposerNotice({
           {t`Someone just used the desk; sending in ${retryIn}s…`}
         </p>
       ) : error ? (
-        <ErrorLine message={error} />
+        <ErrorLine
+          message={writeErrorText(
+            error,
+            (unsent) =>
+              t`The terminal's input box holds unsent text (${unsent}), so the dialog cannot be answered. Delete it in the terminal, then try again.`,
+          )}
+        />
       ) : blocked && !readOnly ? (
         <p className="text-meta text-brand-muted">
           {blocked}{' '}

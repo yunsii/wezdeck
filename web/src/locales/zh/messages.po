@@ -1703,7 +1703,7 @@ msgstr "会话视图"
 
 #: src/features/doc-code-block.tsx:103
 #: src/features/sent-history-row.tsx:219
-#: src/features/session-composer.tsx:65
+#: src/features/session-composer.tsx:66
 #: src/features/session-info-actions.tsx:121
 #: src/features/session-permission.tsx:346
 #: src/features/ticket-info.tsx:154
@@ -1744,7 +1744,7 @@ msgstr "已复制：{shown}"
 #: src/features/host-file-sheet.tsx:131
 #: src/features/inspector.tsx:87
 #: src/features/sent-history-row.tsx:219
-#: src/features/session-composer.tsx:65
+#: src/features/session-composer.tsx:66
 #: src/features/session-permission.tsx:138
 #: src/features/session-permission.tsx:383
 #: src/features/session-permission.tsx:424
@@ -1769,7 +1769,7 @@ msgstr "复制命令"
 msgid "Copy document"
 msgstr "复制文档"
 
-#: src/features/session-composer.tsx:57
+#: src/features/session-composer.tsx:58
 msgid "Copy error"
 msgstr "复制错误信息"
 
@@ -3592,7 +3592,7 @@ msgstr "合并分支"
 msgid "Merges into the existing tag {next}"
 msgstr "会并入已有标签「{next}」"
 
-#: src/features/session-composer.tsx:255
+#: src/features/session-composer.tsx:256
 msgid "Message"
 msgstr "发消息"
 
@@ -3606,7 +3606,7 @@ msgstr "消息操作"
 msgid "Message the ticket manager (Ctrl+Enter to send)…"
 msgstr "给工单管理者发消息（Ctrl+Enter 发送）…"
 
-#: src/features/session-composer.tsx:254
+#: src/features/session-composer.tsx:255
 msgid "Message to the agent"
 msgstr "发给智能体的消息"
 
@@ -4405,7 +4405,7 @@ msgstr "打开仓库外链（快捷键：l）"
 msgid "Open session"
 msgstr "打开会话"
 
-#: src/features/session-composer.tsx:360
+#: src/features/session-composer.tsx:367
 #: src/features/session-detail-notices.tsx:71
 #: src/features/session-detail-parts.tsx:121
 msgid "Open settings"
@@ -5816,7 +5816,7 @@ msgstr "发送"
 msgid "Send (also on a touch screen, where Enter is a new line)"
 msgstr "发送（触屏上回车是换行，这个键也能发送）"
 
-#: src/features/session-composer.tsx:245
+#: src/features/session-composer.tsx:246
 msgid "Send after this turn"
 msgstr "本轮完成后发送"
 
@@ -6183,7 +6183,7 @@ msgstr "方案文档"
 msgid "Some numbers are missing: {missing}"
 msgstr "部分数据没拿到：{missing}"
 
-#: src/features/session-composer.tsx:344
+#: src/features/session-composer.tsx:345
 #: src/features/session-detail-parts.tsx:105
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "终端刚有输入，{retryIn} 秒后自动重发…"
@@ -6743,6 +6743,10 @@ msgstr "上一个会话请求已过期，请重新开始。"
 msgid "The requested conversation did not start"
 msgstr "所选会话未能启动"
 
+#: src/features/session-composer.tsx:352
+msgid "The terminal's input box holds unsent text ({unsent}), so the dialog cannot be answered. Delete it in the terminal, then try again."
+msgstr "终端输入框里有没发出去的文字（{unsent}），对话框没法回答。请在终端里删掉它后再试。"
+
 #: src/features/session-commands.tsx:107
 msgid "The text after the command becomes the new session's name (\"{name}\"), carried across every later /clear, and Claude stops generating titles. Send anyway?"
 msgstr "命令后面的文字会成为新会话的名字（「{name}」），之后每次 /clear 都会沿用，Claude 也不再自动生成标题。仍要发送吗？"
@@ -7054,7 +7058,7 @@ msgstr "标题来源"
 msgid "Title unlocked; auto-titling will resume."
 msgstr "已解除锁定，后续将恢复自动更新标题。"
 
-#: src/features/session-composer.tsx:35
+#: src/features/session-composer.tsx:36
 msgid "tmux blocked keyboard input because its client is read-only. If your message is already in the terminal input, check it before retrying."
 msgstr "tmux 客户端处于只读模式，提交按键被拒绝。重试前请检查终端输入框是否已粘贴这条消息。"
 
@@ -7174,7 +7178,7 @@ msgstr "已中断"
 msgid "Turn message into ticket"
 msgstr "将消息转为工单"
 
-#: src/features/session-composer.tsx:237
+#: src/features/session-composer.tsx:238
 msgid "Turn off: send immediately"
 msgstr "关闭，改为立即发送"
 
@@ -7443,7 +7447,7 @@ msgstr "已切到 VS Code 窗口"
 msgid "vscode-links is not installed on the host."
 msgstr "主机尚未安装 vscode-links。"
 
-#: src/features/session-composer.tsx:246
+#: src/features/session-composer.tsx:247
 #: src/features/session-delivery-options.tsx:30
 #: src/features/session-delivery-options.tsx:72
 msgid "Wait for my confirmation"

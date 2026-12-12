@@ -92,6 +92,26 @@ export function mergeOutboxPending(
 }
 
 /**
+ * The host refuses to answer a dialog while the terminal's composer holds
+ * text: Claude Code would type the key into that text instead
+ * (remote_writes.go `composerBlocksAnswer`). Returns the unsent text.
+ */
+export function unsentComposerText(message: string): string | undefined {
+  return /^the terminal input holds unsent text \("(.*)"\); clear it at the terminal, then answer$/.exec(
+    message,
+  )?.[1]
+}
+
+/** A failed write's message, the composer refusal in the reader's words. */
+export function writeErrorText(
+  message: string,
+  unsentText: (unsent: string) => string,
+): string {
+  const unsent = unsentComposerText(message)
+  return unsent === undefined ? message : unsentText(unsent)
+}
+
+/**
  * The host refuses a write right after input at the desk and says when to
  * try again ("… retry in 7s"): count down and resend instead of failing.
  */

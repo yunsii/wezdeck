@@ -388,6 +388,14 @@ func keyToSessionWithOp(args json.RawMessage, clientOp string) (any, error) {
 		return interruptSession(e)
 	}
 	started := time.Now()
+	if a.Key != "C-c" && a.Key != "Escape" {
+		screen, _ := tmux.Command(e.TmuxSocket, "capture-pane", "-p", "-t", e.TmuxPane).Output()
+		if draft, blocked := composerBlocksAnswer(string(screen)); blocked {
+			err := fmt.Errorf("the terminal input holds unsent text (%q); clear it at the terminal, then answer", draft)
+			logPaneWriteKey(e, clientOp, "key", a.Key, started, err)
+			return nil, err
+		}
+	}
 	if steps != nil {
 		// typed text only lands in the question's own rows, never in the
 		// composer: a question must be open
@@ -404,6 +412,25 @@ func keyToSessionWithOp(args json.RawMessage, clientOp string) (any, error) {
 	reply, err := sendSessionKey(e, a.Key)
 	logPaneWriteKey(e, clientOp, "key", a.Key, started, err)
 	return reply, err
+}
+
+// Claude Code keeps its composer under a dialog. While the composer holds
+// text, an option key is typed into it instead of answering ("Send or clear
+// your message to answer"), so the dialog waits until it is blocked. On
+// 2026-12-12 three presses of "1" piled up as "111" and every answer timed
+// out as "the host did not confirm". The composer is the last ❯ line: the
+// dialog's own ❯ row sits above it.
+func composerBlocksAnswer(screen string) (string, bool) {
+	if !strings.Contains(strings.Join(strings.Fields(screen), " "), "Send or clear your message to answer") {
+		return "", false
+	}
+	lines := strings.Split(screen, "\n")
+	for i := len(lines) - 1; i >= 0; i-- {
+		if rest, ok := strings.CutPrefix(strings.TrimSpace(lines[i]), "❯"); ok {
+			return strings.TrimSpace(rest), true
+		}
+	}
+	return "", true
 }
 
 func sendSessionKey(e attention.Entry, key string) (any, error) {
