@@ -309,6 +309,27 @@ describe('Git status panel, wide', () => {
     expect(sent).toContain('两行一起看')
     await openGit(page)
     expect(await sheet.getByTestId('review-tray').count()).toBe(0)
+    // the card's head (path, 改动 / 文件) sticks to the pane's top while
+    // the hunks scroll under it
+    await page.setViewportSize({ width: 1280, height: 200 })
+    await page.waitForTimeout(300)
+    const stuck = await diff.evaluate(async (pane) => {
+      const head = pane.querySelector('[data-git-card-head]')
+      const scroller = [...pane.querySelectorAll<HTMLElement>('*')].find(
+        (el) => el.scrollHeight > el.clientHeight + 30 && el.clientHeight > 0,
+      )
+      if (!head || !scroller) return null
+      const top = scroller.getBoundingClientRect().top
+      scroller.scrollTop = 30
+      await new Promise((done) => requestAnimationFrame(done))
+      return {
+        scrolled: scroller.scrollTop,
+        gap: Math.round(head.getBoundingClientRect().top - top),
+      }
+    })
+    expect(stuck?.scrolled).toBeGreaterThan(0)
+    expect(stuck?.gap).toBe(0)
+    await page.setViewportSize({ width: 1280, height: 800 })
     // ↓ walks the visible rows: a folder row takes focus without picking,
     // the next file's diff follows
     await detail.locator('[data-git-file]').first().focus()

@@ -179,9 +179,15 @@ export function GitFileCard({
   return (
     <section
       {...rest}
-      className="min-w-0 overflow-hidden rounded-card bg-brand-surface"
+      // clip, not hidden: hidden made the card a scroll container, and its
+      // head could not stick to the pane's top
+      className="min-w-0 overflow-clip rounded-card bg-brand-surface"
     >
-      <h4 className="flex min-w-0 items-center gap-2 border-b border-brand-edge px-3 py-2 font-mono text-meta">
+      {/* the head stays at the pane's top while a long diff or file scrolls */}
+      <h4
+        data-git-card-head
+        className="sticky top-0 z-10 flex min-w-0 items-center gap-2 border-b border-brand-edge bg-brand-surface px-3 py-2 font-mono text-meta"
+      >
         <span className="w-3 shrink-0 text-brand-label">{code}</span>
         <span title={path} className="min-w-0 flex-1 truncate text-brand-text">
           {path}

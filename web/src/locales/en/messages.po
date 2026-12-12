@@ -1054,7 +1054,7 @@ msgid "Binary file changed"
 msgstr "Binary file changed"
 
 #: src/features/session-git-diff.tsx:112
-#: src/features/session-git-diff.tsx:235
+#: src/features/session-git-diff.tsx:241
 msgid "Binary or special file: not shown."
 msgstr "Binary or special file: not shown."
 
@@ -1237,7 +1237,7 @@ msgstr "Challenge"
 msgid "changed {edited} files +{added} −{removed}"
 msgstr "changed {edited} files +{added} −{removed}"
 
-#: src/features/session-git-diff.tsx:205
+#: src/features/session-git-diff.tsx:211
 msgid "Changes"
 msgstr "Changes"
 
@@ -2626,7 +2626,7 @@ msgstr "Feishu members"
 msgid "File"
 msgstr "File"
 
-#: src/features/session-git-diff.tsx:208
+#: src/features/session-git-diff.tsx:214
 msgctxt "git view"
 msgid "File"
 msgstr "File"
@@ -3450,8 +3450,8 @@ msgid "Login"
 msgstr "Login"
 
 #: src/features/session-git-commit.tsx:375
-#: src/features/session-git-diff.tsx:237
-#: src/features/session-git-diff.tsx:244
+#: src/features/session-git-diff.tsx:243
+#: src/features/session-git-diff.tsx:250
 msgid "Long diff: only the first part is shown."
 msgstr "Long diff: only the first part is shown."
 
@@ -4085,7 +4085,7 @@ msgid "No terminal windows."
 msgstr "No terminal windows."
 
 #: src/features/session-git-commit.tsx:126
-#: src/features/session-git-diff.tsx:238
+#: src/features/session-git-diff.tsx:244
 msgid "No text changes."
 msgstr "No text changes."
 
@@ -6040,7 +6040,7 @@ msgstr "shipped"
 msgid "Shortcuts"
 msgstr "Shortcuts"
 
-#: src/features/session-git-diff.tsx:199
+#: src/features/session-git-diff.tsx:205
 msgid "Show"
 msgstr "Show"
 
@@ -6228,7 +6228,7 @@ msgstr "Split proposal {pid}"
 msgid "Split proposal ready"
 msgstr "Split proposal ready"
 
-#: src/features/session-git-diff.tsx:315
+#: src/features/session-git-diff.tsx:321
 msgid "staged"
 msgstr "staged"
 
@@ -6754,7 +6754,7 @@ msgstr "The text after the command becomes the new session's name (\"{name}\"), 
 #~ msgid "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
 #~ msgstr "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
 
-#: src/features/session-git-diff.tsx:209
+#: src/features/session-git-diff.tsx:215
 msgid "The whole file as it is now"
 msgstr "The whole file as it is now"
 
@@ -7232,7 +7232,7 @@ msgstr "Unavailable agents"
 msgid "Unavailable agents ({disabledCount})"
 msgstr "Unavailable agents ({disabledCount})"
 
-#: src/features/session-git-diff.tsx:315
+#: src/features/session-git-diff.tsx:321
 msgid "uncommitted"
 msgstr "uncommitted"
 
