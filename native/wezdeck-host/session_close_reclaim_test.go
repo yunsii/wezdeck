@@ -6,9 +6,11 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
@@ -311,5 +313,77 @@ func TestLegacyCheckoutRequiresExactGeneratedPath(t *testing.T) {
 	}
 	if got := reclaimClosedSessionWorktree(id, repo, filepath.Join(filepath.Dir(repo), "session-0123456789abcdef")); got != "unmanaged" {
 		t.Fatalf("noncanonical checkout was accepted: %s", got)
+	}
+}
+
+// dormantShell puts a shell pinned to s1 and marked dormant in pane, the way
+// auto dormancy leaves a session after ending its agent.
+func dormantShell(t *testing.T, socket, pane, cwd string) {
+	t.Helper()
+	if out, err := tmux.Command(socket, "respawn-pane", "-k", "-t", pane, "-c", cwd,
+		"bash --noprofile --norc -i").CombinedOutput(); err != nil {
+		t.Fatalf("respawn shell: %v: %s", err, out)
+	}
+	for _, kv := range [][2]string{{"@wezterm_agent_session_id", "s1"}, {"@wezdeck_dormant", "1"}} {
+		if out, err := tmux.Command(socket, "set-option", "-p", "-t", pane, kv[0], kv[1]).CombinedOutput(); err != nil {
+			t.Fatalf("set %s: %v: %s", kv[0], err, out)
+		}
+	}
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		if _, _, command, _, _, alive := paneState(attention.Entry{TmuxSocket: socket, TmuxPane: pane}); alive && command == "bash" {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("pane did not settle on a shell")
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+}
+
+func TestDeleteDormantSessionClosesPaneAndReclaimsCheckout(t *testing.T) {
+	_, socket, pane, _, tree, transcript := liveGeneratedSessionFixture(t)
+	dormantShell(t, socket, pane, tree)
+	result, err := deleteGroupedSession(json.RawMessage(`{"id":"s1","confirm":true}`))
+	if err != nil || result.(map[string]any)["worktree_outcome"] != "removed" {
+		t.Fatalf("dormant session did not close: %v %v", result, err)
+	}
+	if _, err := tmux.Command(socket, "display-message", "-p", "-t", pane, "#{pane_id}").Output(); err == nil {
+		t.Fatal("dormant pane survived the archive")
+	}
+	if _, err := os.Stat(tree); !os.IsNotExist(err) {
+		t.Fatalf("checkout still exists: %v", err)
+	}
+	if _, err := os.Stat(transcript); err != nil {
+		t.Fatalf("conversation transcript was lost: %v", err)
+	}
+}
+
+// 2026-12-12: attention.json still named the pane the session had left; that
+// pane now ran another session, and the dormant one sat in a new pane.
+func TestDeleteDormantSessionFollowsMovedPin(t *testing.T) {
+	home, socket, oldPane, _, tree, _ := liveGeneratedSessionFixture(t)
+	if out, err := tmux.Command(socket, "respawn-pane", "-k", "-t", oldPane, "-c", home,
+		filepath.Join(home, "pane-bin", "claude"), "600").CombinedOutput(); err != nil {
+		t.Fatalf("respawn old pane: %v: %s", err, out)
+	}
+	if out, err := tmux.Command(socket, "set-option", "-p", "-t", oldPane, "@wezterm_agent_session_id", "other").CombinedOutput(); err != nil {
+		t.Fatalf("pin old pane: %v: %s", err, out)
+	}
+	out, err := tmux.Command(socket, "new-window", "-d", "-t", "work", "-P", "-F", "#{pane_id}", "-c", tree, "sleep 600").Output()
+	if err != nil {
+		t.Fatalf("new window: %v", err)
+	}
+	pane := strings.TrimSpace(string(out))
+	dormantShell(t, socket, pane, tree)
+	result, err := deleteGroupedSession(json.RawMessage(`{"id":"s1","confirm":true}`))
+	if err != nil || result.(map[string]any)["worktree_outcome"] != "removed" {
+		t.Fatalf("moved dormant session did not close: %v %v", result, err)
+	}
+	if got, _ := tmux.Command(socket, "list-panes", "-a", "-F", "#{pane_id}").Output(); strings.Contains(string(got), pane+"\n") {
+		t.Fatalf("dormant pane survived the archive: %q", got)
+	}
+	if got, err := tmux.Command(socket, "display-message", "-p", "-t", oldPane, "#{@wezterm_agent_session_id}").Output(); err != nil || strings.TrimSpace(string(got)) != "other" {
+		t.Fatalf("the other session's pane was touched: %v %q", err, got)
 	}
 }

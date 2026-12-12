@@ -51,6 +51,44 @@ func sessionGroupTarget(id string) (attention.Entry, string, string, error) {
 	return entry, repo, tree, nil
 }
 
+// Auto dormancy ends the agent and leaves its pane on a shell marked
+// @wezdeck_dormant, still pinned to the session until a send resumes it. The
+// pane and checkout remain the session's own, so archiving must close them
+// rather than refuse because no agent process runs there.
+func dormantSessionTarget(id string) (attention.Entry, string, string, bool) {
+	entries, err := liveSessions()
+	if err != nil {
+		return attention.Entry{}, "", "", false
+	}
+	entry, ok := entries[id]
+	if !ok || entry.RestartPending || entry.TmuxPane == "" {
+		return attention.Entry{}, "", "", false
+	}
+	out, err := tmux.Command(entry.TmuxSocket, "display-message", "-p", "-t", entry.TmuxPane,
+		"#{pane_id}\t#{@wezdeck_dormant}\t#{@wezterm_agent_session_id}\t#{pane_current_path}").Output()
+	parts := strings.Split(strings.TrimRight(string(out), "\r\n"), "\t")
+	if err != nil || len(parts) != 4 || parts[0] != entry.TmuxPane || parts[1] != "1" || parts[2] != id ||
+		paneHasAgentProcess(entry.TmuxSocket, entry.TmuxPane) {
+		return attention.Entry{}, "", "", false
+	}
+	_, repo, tree := gitRepoMeta(parts[3])
+	if repo == "" || tree == "" {
+		return attention.Entry{}, "", "", false
+	}
+	return entry, repo, tree, true
+}
+
+func sessionDeleteTarget(id string) (attention.Entry, string, string, bool, error) {
+	entry, repo, tree, err := sessionGroupTarget(id)
+	if err == nil {
+		return entry, repo, tree, false, nil
+	}
+	if entry, repo, tree, ok := dormantSessionTarget(id); ok {
+		return entry, repo, tree, true, nil
+	}
+	return attention.Entry{}, "", "", false, err
+}
+
 func startGroupedSession(id, agent, prompt, groupName string) (any, error) {
 	return startGroupedSessionWithDebug(id, agent, prompt, groupName, false)
 }
@@ -230,7 +268,7 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 		return nil, errors.New("removing a worktree requires the reviewed HEAD and file state")
 	}
 	checkStarted := time.Now()
-	entry, repo, tree, err := sessionGroupTarget(request.ID)
+	entry, repo, tree, dormant, err := sessionDeleteTarget(request.ID)
 	if err != nil {
 		return closeAbandonedSession(request.ID, err)
 	}
@@ -269,10 +307,14 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 		return map[string]any{"v": 1, "ok": true, "worktree_outcome": "archive_only"}, nil
 	}
 
-	if _, err := guardSession(request.ID); err != nil {
-		return nil, err
+	// guardSession gates text sent to a running agent; a dormant pane has
+	// none, and sessionDeleteTarget already proved it still holds the pin
+	if !dormant {
+		if _, err := guardSession(request.ID); err != nil {
+			return nil, err
+		}
 	}
-	current, _, checkout, err := sessionGroupTarget(request.ID)
+	current, _, checkout, _, err := sessionDeleteTarget(request.ID)
 	if err != nil || checkout != tree || current.TmuxPane != entry.TmuxPane || current.TmuxSocket != entry.TmuxSocket {
 		return nil, errors.New("the pane changed before deletion")
 	}
@@ -352,8 +394,8 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 	if reclaim == "removed" {
 		outcome = "removed"
 	}
-	hostlog.Logf("session_delete", "id=%s worktree=%q outcome=%s reclaim=%s reclaim_ms=%d",
-		request.ID, tree, outcome, reclaim, time.Since(started).Milliseconds())
+	hostlog.Logf("session_delete", "id=%s worktree=%q outcome=%s reclaim=%s reclaim_ms=%d dormant=%t",
+		request.ID, tree, outcome, reclaim, time.Since(started).Milliseconds(), dormant)
 	return map[string]any{"v": 1, "ok": true, "worktree_outcome": outcome, "worktree_reason": reclaim}, nil
 }
 

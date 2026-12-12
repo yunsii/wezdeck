@@ -1,6 +1,8 @@
 package main
 
 import (
+	"strings"
+
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 )
 
@@ -49,8 +51,18 @@ func addPinnedAgentSessions(out map[string]attention.Entry, panes map[string]boo
 // other pane's profile (2026-12-12). Reports whether anything moved.
 func followMovedPins(out map[string]attention.Entry, pins map[string]attention.Entry, snap map[string]tmuxPaneSnap) bool {
 	var moved []string
+	var dormant map[string]attention.Entry
 	for id, e := range out {
 		pin, ok := pins[id]
+		if !ok {
+			// pins only lists panes running an agent; a session that moved
+			// and was then put to sleep sits in a dormant shell, and its row
+			// would keep naming a pane %N recycled for another session
+			if dormant == nil {
+				dormant = dormantSessionPinsFromSnap(snap)
+			}
+			pin, ok = dormant[id]
+		}
 		if !ok || (pin.TmuxSocket == e.TmuxSocket && pin.TmuxPane == e.TmuxPane) {
 			continue
 		}
@@ -67,4 +79,16 @@ func followMovedPins(out map[string]attention.Entry, pins map[string]attention.E
 	}
 	observeMovedPins(moved)
 	return len(moved) > 0
+}
+
+func dormantSessionPinsFromSnap(snap map[string]tmuxPaneSnap) map[string]attention.Entry {
+	out := map[string]attention.Entry{}
+	for key, p := range snap {
+		if !p.dormant || !attention.SessionIDPattern.MatchString(p.agentSessionID) {
+			continue
+		}
+		socket, _, _ := strings.Cut(key, "|")
+		out[p.agentSessionID] = attention.Entry{SessionID: p.agentSessionID, TmuxSocket: socket, TmuxSession: p.session, TmuxPane: p.id}
+	}
+	return out
 }
