@@ -14,6 +14,12 @@ import { chromium } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import {
+  commentOnLine,
+  openFileFromGit,
+  sendReviewFromPage,
+} from './host-file-review-probe'
+
 const base = process.env.WEZDECK_REMOTE_URL || 'http://127.0.0.1:3018'
 const token = process.env.WEZDECK_REMOTE_TOKEN || 'dev-client-token'
 const attention = process.env.WEZDECK_TEST_ATTENTION ?? ''
@@ -63,34 +69,6 @@ async function expectMermaidProbe(page: Page, sheet: Locator) {
   ).toBeUndefined()
 }
 
-// A review comment on line 3 of the open code file waits in the sheet's
-// tray (code-review.tsx).
-async function commentOnLine(sheet: Locator, codeView: Locator) {
-  await codeView.locator('[data-line="3"]').click()
-  await codeView.locator('[data-review-write]').click()
-  await codeView.getByRole('textbox').fill('模板字符串换成拼接')
-  await codeView.locator('[data-review-add]').click()
-  await codeView.locator('[data-review-comment]').waitFor()
-  await expect
-    .poll(() => sheet.getByTestId('review-tray').innerText())
-    .toContain('1 条评论')
-}
-
-// Still waiting above the composer once the sheet closed: 发到会话 adds it
-// to the draft and empties the tray.
-async function sendReviewFromPage(page: Page) {
-  // still waiting above the composer: 发到会话 adds it to the draft
-  const tray = page.getByTestId('review-tray')
-  await tray.locator('[data-review-send]').click()
-  await expect
-    .poll(() => page.locator('#session-composer').inputValue())
-    .toContain('sample.ts:3')
-  expect(await page.locator('#session-composer').inputValue()).toContain(
-    '模板字符串换成拼接',
-  )
-  expect(await tray.count()).toBe(0)
-}
-
 function createSessionFixture() {
   const sessionId = `cdp-file-${Date.now().toString(36)}`
   const socketDir = mkdtempSync(join(tmpdir(), 'wd-file-tmux-'))
@@ -117,6 +95,22 @@ function createSessionFixture() {
       'export function greet(name: string) {',
       '  return `hello ${name}`',
       '}',
+    ].join('\n'),
+  )
+  // a checkout with one uncommitted change: Git 状态 shows sample.ts
+  const git = (...args: Array<string>) =>
+    execFileSync('git', ['-C', workDir, ...args], { stdio: 'ignore' })
+  git('init', '-q')
+  git('add', 'sample.ts')
+  git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'base')
+  writeFileSync(
+    codePath,
+    [
+      'export const first = 1',
+      'export function greet(name: string) {',
+      '  return `hello ${name}`',
+      '}',
+      'export const second = 2',
     ].join('\n'),
   )
   writeFileSync(
@@ -473,6 +467,7 @@ describe.runIf(attention && devicesFile)(
         .poll(() => page.locator('#session-composer').inputValue())
         .toContain('design-plan.md')
       await sendReviewFromPage(page)
+      await openFileFromGit(page)
 
       const motionStats = await page.evaluate(() => {
         const w = window as unknown as {

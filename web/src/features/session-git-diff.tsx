@@ -5,16 +5,45 @@ import { useLingui } from '@lingui/react/macro'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
 
+import { FileCode2 } from 'lucide-react'
+
 import { ListSkeleton } from '#/components/deck/list-skeleton'
+import { Button } from '#/components/ui/button'
 import { OverlayScroll } from '#/components/deck/overlay-scroll'
 import { trace } from '#/lib/client-trace'
 import { hostRead } from '#/lib/runtime-client'
-import { ToolBody } from './chat-diff'
+import { ToolBody, parseBody } from './chat-diff'
+import { useHostFileViewer } from './host-file-context'
 import type { GitFile } from './session-git'
 
 /** a file's identity in the lists: the same path can be staged and modified */
 export const gitFileKey = (file: Pick<GitFile, 'state' | 'path'>) =>
   `${file.state}:${file.path}`
+
+/** the first changed line on the new side (a removal: the line after it):
+ * where 查看文件 opens — a hunk head counts its context lines too */
+export function firstChangedLine(patch: string | undefined) {
+  const rows = parseBody(patch ?? '').rows
+  const change = rows.findIndex(
+    (row) => row.kind === 'add' || row.kind === 'del',
+  )
+  if (change < 0) return undefined
+  if (rows[change].kind === 'add') return rows[change].no
+  const after = rows.slice(change).find((row) => row.kind !== 'del')
+  // removed at the end of a hunk: about where the old line was
+  return after?.no ?? rows[change].no
+}
+
+/**
+ * 查看文件 for a diff card: the file on disk in the file viewer, at the first
+ * change; none outside a session or for a deleted file. Traced
+ * `host-file-open` by the viewer.
+ */
+export function useOpenGitFile(path: string, code: string, patch?: string) {
+  const viewer = useHostFileViewer()
+  if (!viewer?.sessionId || code === 'D') return undefined
+  return () => viewer.openFile({ path, lineStart: firstChangedLine(patch) })
+}
 
 /** `session.git.diff`: one file's unified hunks (session_git_diff.go) */
 export type GitFileDiff = {
@@ -43,8 +72,11 @@ export function GitFileCard({
   truncated,
   body,
   review,
+  onOpen,
   ...rest
 }: {
+  /** 查看文件: the whole file in the file viewer */
+  onOpen?: () => void
   /** picking lines writes a review comment on this version of the file */
   review?: { path: string; ref?: string }
   code: string
@@ -75,6 +107,20 @@ export function GitFileCard({
             <span className="text-status-error">−{deletions}</span>
           ) : null}
         </span>
+        {onOpen ? (
+          <Button
+            variant="ghost"
+            size="none"
+            type="button"
+            data-git-open-file
+            title={t`The file as it is now, in the file viewer`}
+            onClick={onOpen}
+            className="-my-1 inline-flex shrink-0 items-center gap-1 rounded-control px-1.5 py-1 font-sans"
+          >
+            <FileCode2 size={14} aria-hidden />
+            <span>{t`View file`}</span>
+          </Button>
+        ) : null}
       </h4>
       {body ??
         (patch ? (
@@ -134,6 +180,7 @@ export function GitDiffPane({
   })
   const { t } = useLingui()
   const diff = sample ?? read.data
+  const openFile = useOpenGitFile(file.path, file.code, diff?.patch)
   useEffect(() => {
     if (!diff) return
     trace('git-diff', {
@@ -163,6 +210,7 @@ export function GitDiffPane({
             patch={diff?.patch}
             binary={diff?.binary}
             truncated={diff?.truncated}
+            onOpen={openFile}
             review={{
               path: file.path,
               ref: file.state === 'staged' ? t`staged` : t`uncommitted`,

@@ -86,6 +86,7 @@ export function Sheet({
   // the push (2026-12-03). Once opened it stays, so closing still animates
   // (the reason sheets are kept mounted); opening animates by @starting-style.
   const opened = useOpenedOnce(open)
+  const z = useSheetLayer(open)
   const slide = useStepSlide(step, body)
   if (!opened) return null
   return (
@@ -98,10 +99,12 @@ export function Sheet({
         {!fullscreen ? (
           <Drawer.Backdrop
             data-deck
+            style={z ? { zIndex: z } : undefined}
             className="fixed inset-0 z-50 bg-black/45 transition-opacity duration-[180ms] ease-[var(--ease-standard)] data-[ending-style]:opacity-0 data-[ending-style]:duration-[110ms] data-[starting-style]:opacity-0 starting:opacity-0"
           />
         ) : null}
         <Drawer.Viewport
+          style={z ? { zIndex: z } : undefined}
           className={cn(
             'fixed inset-0 z-50 flex justify-center',
             fullscreen
@@ -301,6 +304,27 @@ function useStepSlide(
     trace('sheet', { action: 'step', slide: slide.current, from: height, to })
   }, [key, body])
   return slide.current
+}
+
+let openSheets = 0
+
+/**
+ * A sheet opened over another (the file viewer from Git 状态's diff) comes
+ * above it: z-50 plus the sheets already open, taken at the open. Equal
+ * z-indexes stack by DOM order, and a sheet mounted earlier (opened before)
+ * sat under one opened after it. Menus and selects (z-60 / z-70) stay above.
+ */
+function useSheetLayer(open: boolean) {
+  const [z, setZ] = useState(0)
+  useLayoutEffect(() => {
+    if (!open) return
+    setZ(openSheets ? 50 + Math.min(openSheets, 9) : 0)
+    openSheets++
+    return () => {
+      openSheets--
+    }
+  }, [open])
+  return z
 }
 
 /** true from the first time `open` is, for good: mount an overlay's body on

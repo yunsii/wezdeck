@@ -982,7 +982,7 @@ msgstr "仅可在本机打开终端"
 msgid "Avatar"
 msgstr "头像"
 
-#: src/components/ui/sheet.tsx:176
+#: src/components/ui/sheet.tsx:179
 #: src/features/console-collab.tsx:320
 #: src/features/console-host.tsx:94
 #: src/features/console-me.tsx:415
@@ -1050,7 +1050,7 @@ msgstr "套餐"
 msgid "Binary file changed"
 msgstr "二进制文件已变更"
 
-#: src/features/session-git-diff.tsx:91
+#: src/features/session-git-diff.tsx:137
 msgid "Binary or special file: not shown."
 msgstr "二进制或特殊文件，不显示。"
 
@@ -1372,7 +1372,7 @@ msgstr "由 CLI 自动选择"
 msgid "Click to switch permission mode"
 msgstr "点击切换权限模式"
 
-#: src/components/ui/sheet.tsx:202
+#: src/components/ui/sheet.tsx:205
 #: src/features/image-viewer.tsx:151
 #: src/features/session-retitle.tsx:143
 #: src/features/ticket-pipeline.tsx:93
@@ -3437,8 +3437,8 @@ msgid "Login"
 msgstr "登录"
 
 #: src/features/session-git-commit.tsx:375
-#: src/features/session-git-diff.tsx:93
-#: src/features/session-git-diff.tsx:99
+#: src/features/session-git-diff.tsx:139
+#: src/features/session-git-diff.tsx:145
 msgid "Long diff: only the first part is shown."
 msgstr "diff 较长，只显示前一部分。"
 
@@ -4072,7 +4072,7 @@ msgid "No terminal windows."
 msgstr "暂无终端窗口。"
 
 #: src/features/session-git-commit.tsx:126
-#: src/features/session-git-diff.tsx:94
+#: src/features/session-git-diff.tsx:140
 msgid "No text changes."
 msgstr "没有文本改动。"
 
@@ -6214,7 +6214,7 @@ msgstr "拆分提案 {pid}"
 msgid "Split proposal ready"
 msgstr "拆单提案待批"
 
-#: src/features/session-git-diff.tsx:168
+#: src/features/session-git-diff.tsx:216
 msgid "staged"
 msgstr "已暂存"
 
@@ -6678,6 +6678,10 @@ msgstr "实际观察到的行为、报错或数据"
 #: src/features/ticket-quick-manual.tsx:281
 msgid "The contract or behaviour you expect — the target checks this first"
 msgstr "期望的契约或行为——目标仓库会优先核对这一项"
+
+#: src/features/session-git-diff.tsx:116
+msgid "The file as it is now, in the file viewer"
+msgstr "在文件查看器里打开当前版本"
 
 #: src/features/console-shared.tsx:234
 msgid "The foreground app is not WezTerm, so Runtime is holding the last WezTerm sample."
@@ -7210,7 +7214,7 @@ msgstr "不可用智能体"
 msgid "Unavailable agents ({disabledCount})"
 msgstr "不可用智能体（{disabledCount}）"
 
-#: src/features/session-git-diff.tsx:168
+#: src/features/session-git-diff.tsx:216
 msgid "uncommitted"
 msgstr "未提交"
 
@@ -7398,6 +7402,10 @@ msgstr "查看连接"
 #: src/features/repo-links-open.tsx:138
 msgid "View details"
 msgstr "查看详情"
+
+#: src/features/session-git-diff.tsx:121
+msgid "View file"
+msgstr "查看文件"
 
 #: src/features/host-resource-alert.tsx:103
 #~ msgid "View host"
