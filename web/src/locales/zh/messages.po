@@ -1050,8 +1050,8 @@ msgstr "套餐"
 msgid "Binary file changed"
 msgstr "二进制文件已变更"
 
-#: src/features/session-git-diff.tsx:112
-#: src/features/session-git-diff.tsx:241
+#: src/features/session-git-diff.tsx:115
+#: src/features/session-git-diff.tsx:261
 msgid "Binary or special file: not shown."
 msgstr "二进制或特殊文件，不显示。"
 
@@ -1234,7 +1234,7 @@ msgstr "提出异议"
 msgid "changed {edited} files +{added} −{removed}"
 msgstr "改了 {edited} 个文件 +{added} −{removed}"
 
-#: src/features/session-git-diff.tsx:211
+#: src/features/session-git-diff.tsx:226
 msgid "Changes"
 msgstr "改动"
 
@@ -2623,7 +2623,7 @@ msgstr "飞书成员"
 msgid "File"
 msgstr "文件"
 
-#: src/features/session-git-diff.tsx:214
+#: src/features/session-git-diff.tsx:229
 msgctxt "git view"
 msgid "File"
 msgstr "文件"
@@ -3447,8 +3447,8 @@ msgid "Login"
 msgstr "登录"
 
 #: src/features/session-git-commit.tsx:375
-#: src/features/session-git-diff.tsx:243
-#: src/features/session-git-diff.tsx:250
+#: src/features/session-git-diff.tsx:263
+#: src/features/session-git-diff.tsx:270
 msgid "Long diff: only the first part is shown."
 msgstr "diff 较长，只显示前一部分。"
 
@@ -4082,7 +4082,7 @@ msgid "No terminal windows."
 msgstr "暂无终端窗口。"
 
 #: src/features/session-git-commit.tsx:126
-#: src/features/session-git-diff.tsx:244
+#: src/features/session-git-diff.tsx:264
 msgid "No text changes."
 msgstr "没有文本改动。"
 
@@ -6037,7 +6037,7 @@ msgstr "已交付"
 msgid "Shortcuts"
 msgstr "快捷键"
 
-#: src/features/session-git-diff.tsx:205
+#: src/features/session-git-diff.tsx:220
 msgid "Show"
 msgstr "显示"
 
@@ -6087,7 +6087,7 @@ msgid "Showing {shownCount} of {total} items"
 msgstr "已显示 {shownCount} / {total} 条"
 
 #: src/features/host-file-sheet.tsx:328
-#: src/features/session-git-diff.tsx:128
+#: src/features/session-git-diff.tsx:131
 msgid "Showing the first 256 KB of this file."
 msgstr "文件较大，仅显示前 256 KB。"
 
@@ -6225,7 +6225,7 @@ msgstr "拆分提案 {pid}"
 msgid "Split proposal ready"
 msgstr "拆单提案待批"
 
-#: src/features/session-git-diff.tsx:321
+#: src/features/session-git-diff.tsx:341
 msgid "staged"
 msgstr "已暂存"
 
@@ -6751,7 +6751,7 @@ msgstr "命令后面的文字会成为新会话的名字（「{name}」），之
 #~ msgid "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
 #~ msgstr "网页默认值用于从控制台新建的会话。跟随工作区设置时，会使用主机为该仓库配置的智能体。"
 
-#: src/features/session-git-diff.tsx:215
+#: src/features/session-git-diff.tsx:230
 msgid "The whole file as it is now"
 msgstr "磁盘上的当前完整文件"
 
@@ -7229,7 +7229,7 @@ msgstr "不可用智能体"
 msgid "Unavailable agents ({disabledCount})"
 msgstr "不可用智能体（{disabledCount}）"
 
-#: src/features/session-git-diff.tsx:321
+#: src/features/session-git-diff.tsx:341
 msgid "uncommitted"
 msgstr "未提交"
 

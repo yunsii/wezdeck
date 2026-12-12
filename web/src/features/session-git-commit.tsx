@@ -403,7 +403,7 @@ export function GitCommitFilePane({
   const detail = sample ?? read.data
   const file = detail?.files.find((one) => one.path === path)
   // 文件 is the file as it is now, not as the commit left it (its title says so)
-  const view = useGitFileView(id, file?.status ?? '', Boolean(sample))
+  const view = useGitFileView(id, path, file?.status ?? '', Boolean(sample))
   useEffect(() => {
     if (!file) return
     trace('git-diff', {
@@ -424,12 +424,6 @@ export function GitCommitFilePane({
     >
       <OverlayScroll className="flex-1">
         <div className="grid content-start gap-2 pb-3">
-          {/* which commit this is from: the card alone reads like 变更 */}
-          <p className="flex min-w-0 items-center gap-1.5 px-1 text-meta text-brand-label">
-            <span className="font-mono">{commit.sha}</span>
-            <span aria-hidden>·</span>
-            <span className="truncate">{commit.subject}</span>
-          </p>
           <GitFileCard
             code={file?.status ?? ''}
             path={path}
@@ -440,6 +434,15 @@ export function GitCommitFilePane({
             truncated={file?.truncated}
             review={{ path, ref: commit.sha }}
             view={view}
+            // which commit this is from (the card alone reads like 变更):
+            // in the sticky head, so nothing above the toggle scrolls away
+            context={
+              <>
+                <span className="font-mono">{commit.sha}</span>
+                <span aria-hidden>·</span>
+                <span className="truncate">{commit.subject}</span>
+              </>
+            }
             body={
               file ? undefined : read.isError ? (
                 <p className="px-3 py-3 text-meta text-brand-muted">

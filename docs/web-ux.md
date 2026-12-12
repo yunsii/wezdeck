@@ -371,7 +371,8 @@ Ctrl+Enter adds. Comments wait per session in localStorage; the tray above the
 composer (and at the foot of those sheets) puts them in the draft as one
 message (`path:lines`, version, code, comment). Traced `review`. A Git 状态
 diff card (its head sticks) switches 改动 / 文件 in place: the file on disk,
-added lines tinted, scrolled to the first change (no second sheet).
+added lines tinted, scrolled to the first change (no second sheet; read
+with the diff so the first switch draws at once — guarded frame by frame).
 
 ## Guards (to add with the migration)
 

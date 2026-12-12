@@ -88,31 +88,27 @@ function createSessionFixture() {
     execFileSync('tmux', ['-S', socket, ...args]).toString()
 
   mkdirSync(logsDir, { recursive: true })
-  writeFileSync(
-    codePath,
-    [
-      'export const first = 1',
-      'export function greet(name: string) {',
-      '  return `hello ${name}`',
-      '}',
-    ].join('\n'),
-  )
+  // 84 lines, so the whole-file view scrolls to its change at line 60
+  const head = [
+    'export const first = 1',
+    'export function greet(name: string) {',
+    '  return `hello ${name}`',
+    '}',
+  ]
+  const filler = (changed: boolean) =>
+    Array.from({ length: 80 }, (_, i) =>
+      i === 55 && changed
+        ? "export const v55 = 'changed'"
+        : `export const v${i} = ${i}`,
+    )
+  writeFileSync(codePath, [...head, ...filler(false), ''].join('\n'))
   // a checkout with one uncommitted change: Git 状态 shows sample.ts
   const git = (...args: Array<string>) =>
     execFileSync('git', ['-C', workDir, ...args], { stdio: 'ignore' })
   git('init', '-q')
   git('add', 'sample.ts')
   git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'base')
-  writeFileSync(
-    codePath,
-    [
-      'export const first = 1',
-      'export function greet(name: string) {',
-      '  return `hello ${name}`',
-      '}',
-      'export const second = 2',
-    ].join('\n'),
-  )
+  writeFileSync(codePath, [...head, ...filler(true), ''].join('\n'))
   writeFileSync(
     artifactPath,
     [

@@ -9,7 +9,7 @@ import { ListSkeleton } from '#/components/deck/list-skeleton'
 import { OverlayScroll } from '#/components/deck/overlay-scroll'
 import { Segmented } from '#/components/deck/segmented'
 import { trace } from '#/lib/client-trace'
-import { langOf } from '#/lib/highlight'
+import { highlightLines, langOf } from '#/lib/highlight'
 import { hostRead } from '#/lib/runtime-client'
 import { ToolBody, parseBody } from './chat-diff'
 import { CodeLines } from './code-lines'
@@ -42,12 +42,33 @@ export type GitFileView = 'diff' | 'file'
  * on the demo page (no session) or for a deleted file. Traced `git-diff`
  * `view`.
  */
-export function useGitFileView(id: string, code: string, sample: boolean) {
+export function useGitFileView(
+  id: string,
+  path: string,
+  code: string,
+  sample: boolean,
+) {
   const [view, setView] = useState<GitFileView>('diff')
-  if (sample || code === 'D') return undefined
+  const on = !sample && code !== 'D'
+  // read (and coloured) with the diff, so the first 文件 is drawn at once —
+  // it showed a blank frame, then the file (measured 2026-12-12)
+  const file = useQuery({
+    queryKey: ['remote', 'git-whole-file', id, path],
+    enabled: on,
+    staleTime: 5_000,
+    retry: false,
+    queryFn: async () => {
+      const res = (await hostRead('session.file', { id, path })) as WholeFile
+      const lang = res.lang || langOf(path)
+      if (lang && res.kind !== 'image')
+        await highlightLines(res.content.split('\n'), lang)
+      return res
+    },
+  })
+  if (!on) return undefined
   return {
-    id,
     view,
+    file,
     onView: (next: GitFileView) => {
       setView(next)
       trace('git-diff', { view: next })
@@ -55,38 +76,32 @@ export function useGitFileView(id: string, code: string, sample: boolean) {
   }
 }
 
+type WholeFile = {
+  content: string
+  kind: string
+  lang?: string
+  truncated?: boolean
+}
+
 /** the whole file (`session.file`) as numbered lines, its changes marked */
 function GitWholeFile({
-  id,
+  data,
   path,
   patch,
   review,
 }: {
-  id: string
+  data: WholeFile
   path: string
   patch?: string
   review?: { path: string; ref?: string }
 }) {
   const { t } = useLingui()
-  const read = useQuery({
-    queryKey: ['remote', 'session.file', id, path, 0, 0],
-    staleTime: 5_000,
-    retry: false,
-    queryFn: async () =>
-      (await hostRead('session.file', { id, path })) as {
-        content: string
-        kind: string
-        lang?: string
-        truncated?: boolean
-      },
-  })
-  const data = read.data
   const rows = useMemo(
     () =>
-      (data?.content ?? '')
+      data.content
         .split('\n')
         .map((text, i): CodeRow => ({ kind: 'ctx', text, no: i + 1 })),
-    [data?.content],
+    [data.content],
   )
   const { marked, first } = useMemo(() => {
     const added = parseBody(patch ?? '')
@@ -94,18 +109,6 @@ function GitWholeFile({
       .map((row) => row.no ?? 0)
     return { marked: new Set(added), first: firstChangedLine(patch) }
   }, [patch])
-  if (read.isError)
-    return (
-      <p className="px-3 py-3 text-meta text-brand-muted">
-        {String(read.error.message)}
-      </p>
-    )
-  if (!data)
-    return (
-      <div className="p-3">
-        <ListSkeleton rows={6} />
-      </div>
-    )
   if (data.kind === 'image')
     return (
       <p className="px-3 py-3 text-meta text-brand-muted">
@@ -160,8 +163,11 @@ export function GitFileCard({
   body,
   review,
   view,
+  context,
   ...rest
 }: {
+  /** a line over the path in the sticky head (a commit's sha · subject) */
+  context?: React.ReactNode
   /** 改动 / 文件: switch the hunks for the whole file (useGitFileView) */
   view?: ReturnType<typeof useGitFileView>
   /** picking lines writes a review comment on this version of the file */
@@ -184,47 +190,61 @@ export function GitFileCard({
       className="min-w-0 overflow-clip rounded-card bg-brand-surface"
     >
       {/* the head stays at the pane's top while a long diff or file scrolls */}
-      <h4
+      <div
         data-git-card-head
-        className="sticky top-0 z-10 flex min-w-0 items-center gap-2 border-b border-brand-edge bg-brand-surface px-3 py-2 font-mono text-meta"
+        className="sticky top-0 z-10 border-b border-brand-edge bg-brand-surface"
       >
-        <span className="w-3 shrink-0 text-brand-label">{code}</span>
-        <span title={path} className="min-w-0 flex-1 truncate text-brand-text">
-          {path}
-        </span>
-        <span className="flex shrink-0 items-center gap-1.5 tabular-nums">
-          {additions ? (
-            <span className="text-status-done">+{additions}</span>
-          ) : null}
-          {deletions ? (
-            <span className="text-status-error">−{deletions}</span>
-          ) : null}
-        </span>
-        {view ? (
-          <Segmented<GitFileView>
-            label={t`Show`}
-            value={view.view}
-            onChange={view.onView}
-            dense
-            className="-my-1 shrink-0 font-sans"
-            options={[
-              { value: 'diff', label: t`Changes` },
-              {
-                value: 'file',
-                label: t({ message: 'File', context: 'git view' }),
-                title: t`The whole file as it is now`,
-              },
-            ]}
-          />
+        {context ? (
+          <p className="flex min-w-0 items-center gap-1.5 px-3 pt-2 text-meta text-brand-label">
+            {context}
+          </p>
         ) : null}
-      </h4>
-      {view?.view === 'file' && !body ? (
+        <h4 className="flex min-w-0 items-center gap-2 px-3 py-2 font-mono text-meta">
+          <span className="w-3 shrink-0 text-brand-label">{code}</span>
+          <span
+            title={path}
+            className="min-w-0 flex-1 truncate text-brand-text"
+          >
+            {path}
+          </span>
+          <span className="flex shrink-0 items-center gap-1.5 tabular-nums">
+            {additions ? (
+              <span className="text-status-done">+{additions}</span>
+            ) : null}
+            {deletions ? (
+              <span className="text-status-error">−{deletions}</span>
+            ) : null}
+          </span>
+          {view ? (
+            <Segmented<GitFileView>
+              label={t`Show`}
+              value={view.view}
+              onChange={view.onView}
+              dense
+              className="-my-1 shrink-0 font-sans"
+              options={[
+                { value: 'diff', label: t`Changes` },
+                {
+                  value: 'file',
+                  label: t({ message: 'File', context: 'git view' }),
+                  title: t`The whole file as it is now`,
+                },
+              ]}
+            />
+          ) : null}
+        </h4>
+      </div>
+      {view?.view === 'file' && !body && view.file.data ? (
         <GitWholeFile
-          id={view.id}
+          data={view.file.data}
           path={path}
           patch={patch}
           review={review ? { path: review.path } : undefined}
         />
+      ) : view?.view === 'file' && !body && view.file.isError ? (
+        <p className="px-3 py-3 text-meta text-brand-muted">
+          {String(view.file.error.message)}
+        </p>
       ) : (
         (body ??
         (patch ? (
@@ -285,7 +305,7 @@ export function GitDiffPane({
   })
   const { t } = useLingui()
   const diff = sample ?? read.data
-  const view = useGitFileView(id, file.code, Boolean(sample))
+  const view = useGitFileView(id, file.path, file.code, Boolean(sample))
   useEffect(() => {
     if (!diff) return
     trace('git-diff', {

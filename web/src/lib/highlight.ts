@@ -109,6 +109,15 @@ function ensureWorker(): Worker | null {
  * together, so a construct spanning lines (a comment, a template string)
  * keeps its colour.
  */
+/** the colours highlightLines already made for these lines, now (no wait):
+ * a view drawn again — or right after a prefetch — starts coloured */
+export function cachedHighlight(
+  lines: Array<string>,
+  lang: string,
+): Array<Array<Token>> | undefined {
+  return tokenCache.get(`${lang}\0${lines.join('\n')}`)
+}
+
 export async function highlightLines(
   lines: Array<string>,
   lang: string,

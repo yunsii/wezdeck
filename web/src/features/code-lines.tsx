@@ -2,9 +2,16 @@
 // Edit, Git 状态's hunks — chat-diff.tsx's ToolBody) and a whole file (the
 // file viewer, host-file-body.tsx's CodeFileBody): the same rows, tokens
 // and line numbers, so a review comment (code-review.tsx) works on either.
-import { startTransition, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  startTransition,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 
-import { highlightLines } from '#/lib/highlight'
+import { cachedHighlight, highlightLines } from '#/lib/highlight'
 import type { Token } from '#/lib/highlight'
 import { cn } from '#/lib/utils'
 import { ReviewLayer, useReviewLines } from './code-review'
@@ -21,27 +28,45 @@ export type CodeRow = {
 export const isCodeRow = (row: CodeRow) =>
   row.kind !== 'hunk' && row.kind !== 'note'
 
-/** colours for the code rows, once the grammar loaded (plain until then) */
+/** colours for the code rows: from the cache at once when they were made
+ * before (a prefetch, an earlier view), else plain until the grammar runs */
 function useTokens(rows: Array<CodeRow>, lang: string | null) {
-  const [tokens, setTokens] = useState<Array<Array<Token>> | null>(null)
-  const key = rows.map((row) => row.text).join('\n')
+  const lines = useMemo(
+    () => rows.filter(isCodeRow).map((row) => row.text),
+    [rows],
+  )
+  const key = `${lang}\0${lines.join('\n')}`
+  const cached = useMemo(
+    () => (lang ? cachedHighlight(lines, lang) : undefined),
+    [key],
+  )
+  const [made, setMade] = useState<{
+    key: string
+    tokens: Array<Array<Token>> | null
+  }>()
   useEffect(() => {
-    if (!lang) {
-      setTokens(null)
-      return
-    }
+    if (!lang || cached) return
     let live = true
-    void highlightLines(
-      rows.filter(isCodeRow).map((row) => row.text),
-      lang,
-    ).then((out) => {
-      if (live) startTransition(() => setTokens(out))
+    void highlightLines(lines, lang).then((out) => {
+      if (live) startTransition(() => setMade({ key, tokens: out }))
     })
     return () => {
       live = false
     }
-  }, [key, lang])
-  return tokens
+  }, [key])
+  if (!lang) return null
+  return cached ?? (made?.key === key ? made.tokens : null)
+}
+
+/** the nearest ancestor that scrolls vertically */
+function scrollerOf(node: HTMLElement) {
+  for (let el = node.parentElement; el; el = el.parentElement)
+    if (
+      el.scrollHeight > el.clientHeight &&
+      /auto|scroll/.test(getComputedStyle(el).overflowY)
+    )
+      return el
+  return null
 }
 
 const ROW_TONE: Record<CodeRow['kind'], string> = {
@@ -103,9 +128,19 @@ export function CodeLines({
     let at = 0
     return rows.map((row) => (isCodeRow(row) ? at++ : -1))
   }, [rows])
-  useEffect(() => {
-    if (!highlight || !target.current) return
-    target.current.scrollIntoView({ block: 'center', behavior: 'instant' })
+  // before the first paint: a frame at the top, then the jump to the line,
+  // read as a flash (measured: Git 状态's 文件, 2026-12-12)
+  useLayoutEffect(() => {
+    const line = target.current
+    if (!highlight || !line) return
+    const scroller = scrollerOf(line)
+    if (!scroller) {
+      line.scrollIntoView({ block: 'center', behavior: 'instant' })
+      return
+    }
+    const box = scroller.getBoundingClientRect()
+    const at = line.getBoundingClientRect()
+    scroller.scrollTop += at.top - box.top - (box.height - at.height) / 2
   }, [highlight?.start, rows])
   const file = variant === 'file'
   const line = (row: CodeRow, index: number) => {
