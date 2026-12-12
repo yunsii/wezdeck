@@ -318,6 +318,18 @@ pane_restore_plan() {
     return
   fi
   debug_unavailable="$(jq -r '.debug_unavailable // false' <<< "$pane")"
+  # A conversation with a transcript restores dormant: a shell that keeps
+  # its pin, so the Web lists it and a sent message resumes it. Starting every
+  # saved agent at boot held ~120 inotify instances (2026-12-12) for panes
+  # nobody was looking at. Blank drafts and debug windows still start.
+  if [[ "$kind" == agent && -n "$profile" && "$debug_unavailable" != true ]] && agent_session_id_usable "$sid"; then
+    agent="$(agent_session_normalize_agent "$profile" 2>/dev/null || true)"
+    if [[ -n "$agent" ]] && shell_transcript_exists "$root" "$sid" "$agent" "$profile"; then
+      jq -c --arg agent "$agent" --arg profile "$profile" \
+        '.kind="shell" | .profile="" | .history_agent=$agent | .history_profile=$profile | .dormant=true' <<< "$pane"
+      return
+    fi
+  fi
   if [[ "$kind" != agent || -z "$profile" ]] || profile_enabled_for_restore "$profile" "$([[ "$debug_unavailable" == true ]] && printf 1 || printf 0)"; then
     printf '%s' "$pane"
     return
@@ -433,7 +445,7 @@ restore_snapshot() {
   }
   local row session workspace windows window root name index window_id command pane kind profile
   local pane_id first_pane active_window="" active_pane=""
-  local created=0 skipped=0 duplicate=0 sid=""
+  local created=0 skipped=0 duplicate=0 dormant=0 sid=""
   local -A launched_ids=()
   while IFS= read -r row; do
     session="$(jq -r '.name' <<< "$row")"
@@ -504,6 +516,7 @@ restore_snapshot() {
         tmux set-window-option -t "$window_id" -q @wezterm_window_agent_profile "$profile"
         tmux set-option -p -t "$first_pane" -q @wezterm_pane_role "agent-cli:$profile"
       fi
+      [[ "$(jq -r '.dormant // false' <<< "$pane")" == true ]] && ((dormant += 1))
       restore_pane_state "$pane" "$root" primary "$session" "$window_id" "$name" "$first_pane"
       active_pane="$first_pane"
       pane="$(jq -c '.panes[1] // empty' <<< "$window")"
@@ -516,6 +529,7 @@ restore_snapshot() {
         if [[ "$kind" == agent && -n "$profile" ]]; then
           tmux set-option -p -t "$pane_id" -q @wezterm_pane_role "agent-cli:$profile"
         fi
+        [[ "$(jq -r '.dormant // false' <<< "$pane")" == true ]] && ((dormant += 1))
         restore_pane_state "$pane" "$root" secondary "$session" "$window_id" "$name" "$pane_id"
         [[ "$(jq -r '.active' <<< "$pane")" == true ]] && active_pane="$pane_id"
       fi
@@ -527,9 +541,10 @@ restore_snapshot() {
     done <<< "$windows"
     [[ -n "$active_window" ]] && tmux select-window -t "$active_window"
   done < <(jq -c '.sessions[]' "$SNAPSHOT")
-  runtime_log_info tmux_persist 'restored managed sessions' "created=$created" "skipped=$skipped" "duplicate=$duplicate" "file=$SNAPSHOT"
-  printf 'created=%s skipped=%s duplicate=%s\n' "$created" "$skipped" "$duplicate"
-  activate_snapshot_shells
+  runtime_log_info tmux_persist 'restored managed sessions' "created=$created" "skipped=$skipped" "duplicate=$duplicate" "dormant=$dormant" "file=$SNAPSHOT"
+  printf 'created=%s skipped=%s duplicate=%s dormant=%s\n' "$created" "$skipped" "$duplicate" "$dormant"
+  # No activate here: shells with a conversation stay dormant until the Web
+  # opens them. `activate` remains the operator command to start them all.
   reconcile_live_sessions
 }
 
@@ -656,6 +671,9 @@ restore_pane_state() {
   tmux set-option -p -t "$pane_id" -q @wezterm_agent_session_id "$sid"
   if [[ -n "$history_agent" ]] && shell_transcript_exists "$root" "$sid" "$history_agent" "$history_profile"; then
     tmux set-option -p -t "$pane_id" -q @wezterm_pane_role "agent-cli:$history_profile"
+    if [[ "$(jq -r '.dormant // false' <<< "$pane")" == true ]]; then
+      tmux set-option -p -t "$pane_id" -q @wezdeck_dormant 1
+    fi
     socket="$(tmux display-message -p -t "$pane_id" '#{socket_path}')"
     if jq -e --arg sid "$sid" '.entries[$sid] | type == "object"' "$ATTENTION_FILE" >/dev/null 2>&1; then
       bind_existing_attention "$sid" "$socket" "$session" "$window" "$name" "$pane_id" || true

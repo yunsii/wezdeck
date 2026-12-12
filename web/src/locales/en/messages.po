@@ -63,7 +63,7 @@ msgstr "{by} proposes splitting off a ticket"
 msgid "{count} background still running"
 msgstr "{count} background still running"
 
-#: src/features/console-sessions.tsx:306
+#: src/features/console-sessions.tsx:307
 #: src/features/message-composer.tsx:159
 #: src/features/message-composer.tsx:190
 msgid "{count} images"
@@ -97,6 +97,10 @@ msgstr "{days} d ago"
 #~ msgid "{earlier} earlier calls"
 #~ msgstr "{earlier} earlier calls"
 
+#: src/features/inotify-usage.tsx:129
+msgid "{eventTier} · idle {idle} · score {score}"
+msgstr "{eventTier} · idle {idle} · score {score}"
+
 #: src/features/chat-tools.tsx:337
 msgid "{extra} earlier calls"
 msgstr "{extra} earlier calls"
@@ -114,7 +118,7 @@ msgstr "{fileCount} files"
 msgid "{files} file(s)"
 msgstr "{files} file(s)"
 
-#: src/features/wezdeck-processes.tsx:54
+#: src/features/wezdeck-processes.tsx:59
 msgid "{files} files"
 msgstr "{files} files"
 
@@ -917,6 +921,10 @@ msgstr "Auto off"
 msgid "Auto sends on desktop and tablet keyboards, and breaks lines on phones. Shift+Enter always breaks lines; Ctrl/⌘+Enter always sends."
 msgstr "Auto sends on desktop and tablet keyboards, and breaks lines on phones. Shift+Enter always breaks lines; Ctrl/⌘+Enter always sends."
 
+#: src/features/inotify-usage.tsx:98
+msgid "Auto sleep"
+msgstr "Auto sleep"
+
 #: src/features/console-me.tsx:68
 msgid "Auto titles"
 msgstr "Auto titles"
@@ -1435,8 +1443,8 @@ msgid "Cloudflare measures that time in GB-s: memory in GB × seconds running. T
 msgstr "Cloudflare measures that time in GB-s: memory in GB × seconds running. The relay is billed at 128 MB, so each second counts as 0.128 GB-s; {freeGbs} GB-s free a day is about {freeTime}. Used today: {usedGbs} GB-s."
 
 #: src/features/session-detail-notices.tsx:37
-msgid "Codex is no longer running in this terminal."
-msgstr "Codex is no longer running in this terminal."
+#~ msgid "Codex is no longer running in this terminal."
+#~ msgstr "Codex is no longer running in this terminal."
 
 #: src/features/tickets-view.tsx:260
 msgid "Collab data unavailable: {unavailable}"
@@ -2005,12 +2013,16 @@ msgstr "Creating…"
 msgid "Creation did not finish. Retry or edit your message above."
 msgstr "Creation did not finish. Retry or edit your message above."
 
+#: src/features/inotify-usage.tsx:83
+msgid "critical"
+msgstr "critical"
+
 #: src/features/host-resources.tsx:78
 #: src/features/host-resources.tsx:125
 msgid "Critical"
 msgstr "Critical"
 
-#: src/features/host-resource-alert.tsx:173
+#: src/features/host-resource-alert.tsx:183
 msgid "Critical host resource pressure"
 msgstr "Critical host resource pressure"
 
@@ -2345,6 +2357,14 @@ msgstr "Done. The worktree has work not on the main branch yet, so it stays"
 #: src/features/session-inbox-menu.tsx:27
 msgid "Done. The worktree is recycled in 10 seconds"
 msgstr "Done. The worktree is recycled in 10 seconds"
+
+#: src/features/session-detail-notices.tsx:44
+msgid "Dormant (put to sleep under resource pressure: {dormantReason}). Sending a message starts it."
+msgstr "Dormant (put to sleep under resource pressure: {dormantReason}). Sending a message starts it."
+
+#: src/features/session-detail-notices.tsx:45
+msgid "Dormant since the host restarted. Sending a message starts it."
+msgstr "Dormant since the host restarted. Sending a message starts it."
 
 #: src/features/session-chat-badges.tsx:23
 #: src/features/ticket-keys.tsx:422
@@ -2904,8 +2924,8 @@ msgstr "hit {hit}%"
 msgid "Host"
 msgstr "Host"
 
-#: src/features/host-resource-alert.tsx:171
 #: src/features/host-resource-alert.tsx:181
+#: src/features/host-resource-alert.tsx:191
 #: src/features/me-notifications.tsx:148
 msgid "Host connection interrupted"
 msgstr "Host connection interrupted"
@@ -2924,11 +2944,11 @@ msgstr "Host health"
 msgid "Host offline"
 msgstr "Host offline"
 
-#: src/features/host-resource-alert.tsx:159
+#: src/features/host-resource-alert.tsx:169
 msgid "Host resource status"
 msgstr "Host resource status"
 
-#: src/features/host-resource-alert.tsx:175
+#: src/features/host-resource-alert.tsx:185
 msgid "Host resource warning"
 msgstr "Host resource warning"
 
@@ -3085,6 +3105,18 @@ msgstr "Initial prompt by phase (est. tokens)"
 #: src/features/tickets-view.tsx:502
 msgid "Initiator"
 msgstr "Initiator"
+
+#: src/features/inotify-usage.tsx:38
+msgid "inotify instances"
+msgstr "inotify instances"
+
+#: src/features/host-resource-alert.tsx:142
+msgid "inotify instances: {used} / {limit}"
+msgstr "inotify instances: {used} / {limit}"
+
+#: src/features/host-resource-alert.tsx:141
+msgid "inotify instances: {used} / {limit} ({comm} ×{count} holds {held})"
+msgstr "inotify instances: {used} / {limit} ({comm} ×{count} holds {held})"
 
 #: src/features/me-input-metrics.tsx:75
 msgid "Input activity is unavailable."
@@ -3368,7 +3400,7 @@ msgstr "Load earlier ({start} more)"
 msgid "Load more"
 msgstr "Load more"
 
-#: src/features/console-sessions.tsx:268
+#: src/features/console-sessions.tsx:269
 msgid "Loaded back into input"
 msgstr "Loaded back into input"
 
@@ -3432,7 +3464,7 @@ msgstr "Local changes"
 
 #: src/features/host-details.tsx:37
 #: src/features/host-details.tsx:133
-#: src/features/wezdeck-processes.tsx:17
+#: src/features/wezdeck-processes.tsx:22
 msgid "Local entry"
 msgstr "Local entry"
 
@@ -4023,7 +4055,7 @@ msgstr "No output yet"
 msgid "No plan written yet"
 msgstr "No plan written yet"
 
-#: src/features/wezdeck-processes.tsx:60
+#: src/features/wezdeck-processes.tsx:65
 #: src/features/wsl-process-load.tsx:55
 msgid "No process sample"
 msgstr "No process sample"
@@ -4279,6 +4311,7 @@ msgstr "Observed VHDX reduction {observedGiB} GiB"
 #: src/features/host-schedule.tsx:170
 #: src/features/host-scheduled-tasks.tsx:123
 #: src/features/host-scheduled-tasks.tsx:182
+#: src/features/inotify-usage.tsx:103
 #: src/features/me-autotitle.tsx:116
 #: src/features/me-autotitle.tsx:408
 #: src/features/me-notifications.tsx:45
@@ -4289,6 +4322,10 @@ msgstr "Off"
 msgid "Off (client classifier)"
 msgstr "Off (client classifier)"
 
+#: src/features/inotify-usage.tsx:138
+msgid "Off on this host (WEZDECK_AUTO_DORMANT=0)."
+msgstr "Off on this host (WEZDECK_AUTO_DORMANT=0)."
+
 #: src/features/console-shared.tsx:89
 msgid "Offline"
 msgstr "Offline"
@@ -4296,6 +4333,10 @@ msgstr "Offline"
 #: src/features/me-app.tsx:63
 msgid "Offline, try again later"
 msgstr "Offline, try again later"
+
+#: src/features/inotify-usage.tsx:83
+msgid "ok"
+msgstr "ok"
 
 #: src/components/deck/led.tsx:64
 msgid "OK"
@@ -4409,8 +4450,8 @@ msgid "Open session"
 msgstr "Open session"
 
 #: src/features/session-composer.tsx:367
-#: src/features/session-detail-notices.tsx:71
-#: src/features/session-detail-parts.tsx:121
+#: src/features/session-detail-notices.tsx:80
+#: src/features/session-detail-parts.tsx:123
 msgid "Open settings"
 msgstr "Open settings"
 
@@ -4730,6 +4771,10 @@ msgstr "pnpm metadata cache"
 msgid "Preparing"
 msgstr "Preparing"
 
+#: src/features/inotify-usage.tsx:103
+msgid "Pressure: {tier}"
+msgstr "Pressure: {tier}"
+
 #: src/features/composer-picked.tsx:64
 msgid "Preview {label}"
 msgstr "Preview {label}"
@@ -5024,7 +5069,7 @@ msgid "Rejected"
 msgstr "Rejected"
 
 #: src/features/remote-badge.tsx:90
-#: src/features/wezdeck-processes.tsx:17
+#: src/features/wezdeck-processes.tsx:22
 msgid "Relay"
 msgstr "Relay"
 
@@ -5322,8 +5367,8 @@ msgstr "Resets {reset}"
 msgid "Resetting the workstation onto the latest main branch…"
 msgstr "Resetting the workstation onto the latest main branch…"
 
-#: src/features/host-resource-alert.tsx:135
-#: src/features/host-resource-alert.tsx:176
+#: src/features/host-resource-alert.tsx:145
+#: src/features/host-resource-alert.tsx:186
 msgid "Resource monitor is stale"
 msgstr "Resource monitor is stale"
 
@@ -5369,7 +5414,7 @@ msgstr "restarting"
 msgid "Restarting WSL"
 msgstr "Restarting WSL"
 
-#: src/features/console-sessions.tsx:156
+#: src/features/console-sessions.tsx:157
 #: src/features/session-chat-badges.tsx:31
 msgid "Restarting…"
 msgstr "Restarting…"
@@ -5398,13 +5443,13 @@ msgstr "Resume / fresh hit"
 #~ msgid "Resume a conversation"
 #~ msgstr "Resume a conversation"
 
-#: src/features/session-detail-notices.tsx:42
+#: src/features/session-detail-notices.tsx:51
 #: src/features/session-global-search-preview.tsx:97
 msgid "Resume this conversation"
 msgstr "Resume this conversation"
 
 #: src/features/session-commands.tsx:273
-#: src/features/session-detail-notices.tsx:42
+#: src/features/session-detail-notices.tsx:51
 #: src/features/session-global-search-preview.tsx:94
 msgid "Resuming conversation…"
 msgstr "Resuming conversation…"
@@ -5879,7 +5924,7 @@ msgstr "Send when this turn ends"
 msgid "Sending action…"
 msgstr "Sending action…"
 
-#: src/features/session-detail-parts.tsx:96
+#: src/features/session-detail-parts.tsx:98
 msgid "Sending interrupt…"
 msgstr "Sending interrupt…"
 
@@ -6187,7 +6232,7 @@ msgid "Some numbers are missing: {missing}"
 msgstr "Some numbers are missing: {missing}"
 
 #: src/features/session-composer.tsx:345
-#: src/features/session-detail-parts.tsx:105
+#: src/features/session-detail-parts.tsx:107
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "Someone just used the desk; sending in {retryIn}s…"
 
@@ -6592,7 +6637,7 @@ msgstr "Teal"
 msgid "Technical details"
 msgstr "Technical details"
 
-#: src/features/wezdeck-processes.tsx:17
+#: src/features/wezdeck-processes.tsx:22
 msgid "Telemetry"
 msgstr "Telemetry"
 
@@ -6660,7 +6705,7 @@ msgstr "Text only"
 msgid "The agent asks:"
 msgstr "The agent asks:"
 
-#: src/features/console-sessions.tsx:162
+#: src/features/console-sessions.tsx:163
 msgid "The agent is asking for a confirmation: answer it with the keys above."
 msgstr "The agent is asking for a confirmation: answer it with the keys above."
 
@@ -6676,6 +6721,10 @@ msgstr "The agent is asking you"
 #: src/features/session-ask.tsx:81
 msgid "The agent is asking you (question {number} of {total})"
 msgstr "The agent is asking you (question {number} of {total})"
+
+#: src/features/session-detail-notices.tsx:46
+msgid "The agent is no longer running in this terminal."
+msgstr "The agent is no longer running in this terminal."
 
 #: src/features/ticket-reply.tsx:202
 msgid "The agent is waiting for your answer"
@@ -6824,7 +6873,7 @@ msgstr "This computer reads and writes sessions and tickets through the local en
 #~ msgid "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
 #~ msgstr "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
 
-#: src/features/session-detail-notices.tsx:38
+#: src/features/session-detail-notices.tsx:47
 msgid "This conversation is read-only."
 msgstr "This conversation is read-only."
 
@@ -6832,7 +6881,7 @@ msgstr "This conversation is read-only."
 msgid "This device"
 msgstr "This device"
 
-#: src/features/console-sessions.tsx:158
+#: src/features/console-sessions.tsx:159
 #: src/features/ticket-proposals.tsx:291
 #: src/features/ticket-reply.tsx:248
 msgid "This device is not approved yet (Settings › Device access)."
@@ -7023,6 +7072,14 @@ msgstr "Tickets of {targetKey}"
 msgid "Tidy up the phone interactions"
 msgstr "Tidy up the phone interactions"
 
+#: src/features/inotify-usage.tsx:83
+msgid "tight"
+msgstr "tight"
+
+#: src/features/inotify-usage.tsx:137
+msgid "Tight: sleeps sessions idle {tightIdle}+; critical: idle {criticalIdle}+. Best payoff (idle time × inotify and memory) first, until the tier drops. A sent message resumes it."
+msgstr "Tight: sleeps sessions idle {tightIdle}+; critical: idle {criticalIdle}+. Best payoff (idle time × inotify and memory) first, until the tier drops. A sent message resumes it."
+
 #: src/features/console-diagnostics.tsx:311
 msgid "Time"
 msgstr "Time"
@@ -7172,12 +7229,12 @@ msgstr "Turn {turns}"
 msgid "Turn finished: review before sending"
 msgstr "Turn finished: review before sending"
 
-#: src/features/session-detail-parts.tsx:100
+#: src/features/session-detail-parts.tsx:102
 #: src/features/session-send.ts:398
 msgid "Turn interrupted"
 msgstr "Turn interrupted"
 
-#: src/features/console-sessions.tsx:225
+#: src/features/console-sessions.tsx:226
 msgid "Turn message into ticket"
 msgstr "Turn message into ticket"
 
@@ -7416,11 +7473,11 @@ msgstr "via {handlerRepo}"
 msgid "View as"
 msgstr "View as"
 
-#: src/features/host-resource-alert.tsx:150
+#: src/features/host-resource-alert.tsx:160
 msgid "View connection"
 msgstr "View connection"
 
-#: src/features/host-resource-alert.tsx:150
+#: src/features/host-resource-alert.tsx:160
 #: src/features/repo-links-open.tsx:138
 msgid "View details"
 msgstr "View details"
@@ -7574,7 +7631,11 @@ msgstr "Wall p50 / p95"
 msgid "Wall total"
 msgstr "Wall total"
 
-#: src/features/wezdeck-processes.tsx:63
+#: src/features/inotify-usage.tsx:58
+msgid "Warn at {warnAt}"
+msgstr "Warn at {warnAt}"
+
+#: src/features/wezdeck-processes.tsx:68
 msgid "Warn at {warnFiles} files or {warnMiB} MiB"
 msgstr "Warn at {warnFiles} files or {warnMiB} MiB"
 
@@ -7673,7 +7734,7 @@ msgstr "WezDeck"
 msgid "WezDeck {role}: {files} open files, {rss} MiB"
 msgstr "WezDeck {role}: {files} open files, {rss} MiB"
 
-#: src/features/wezdeck-processes.tsx:40
+#: src/features/wezdeck-processes.tsx:45
 msgid "WezDeck processes"
 msgstr "WezDeck processes"
 

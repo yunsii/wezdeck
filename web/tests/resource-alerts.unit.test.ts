@@ -102,4 +102,35 @@ describe('global resource alerts', () => {
     data.processes.level = 'ok'
     expect(resourceAlerts(data, now)).toEqual([])
   })
+
+  it('names the program holding the most inotify instances', () => {
+    const data = snapshot()
+    data.inotify = {
+      sampled_at: now,
+      level: 'ok',
+      used: 60,
+      limit: 128,
+      warn_pct: 80,
+      crit_pct: 95,
+      top: [{ comm: 'agy', processes: 4, instances: 28 }],
+    }
+    expect(resourceAlerts(data, now)).toEqual([])
+    data.inotify.level = 'warn'
+    data.inotify.used = 120
+    data.inotify.top = [
+      { comm: 'agy', processes: 9, instances: 63 },
+      { comm: 'claude', processes: 39, instances: 39 },
+    ]
+    expect(resourceAlerts(data, now)).toEqual([
+      {
+        source: 'inotify',
+        level: 'warn',
+        value: 120,
+        limit: 128,
+        comm: 'agy',
+        processes: 9,
+        instances: 63,
+      },
+    ])
+  })
 })

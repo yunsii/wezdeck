@@ -16,6 +16,46 @@ export type WezdeckProcesses = {
   }>
 }
 
+/** inotify instances per user (inotify_usage.go): the cap is a count of
+ * instances, not open files, so `ulimit -n` cannot see it */
+export type InotifyUsage = {
+  sampled_at: number
+  level: string
+  used: number
+  limit: number
+  warn_pct: number
+  crit_pct: number
+  top: Array<{ comm: string; processes: number; instances: number }>
+}
+
+/** sessions the relay put to sleep under pressure (session_auto_dormant.go) */
+export type AutoDormantStatus = {
+  enabled: boolean
+  /** ok | tight | critical */
+  tier: string
+  reasons?: string
+  config: {
+    inotify_tight_pct: number
+    inotify_crit_pct: number
+    psi_tight: number
+    psi_crit: number
+    tight_idle_min: number
+    critical_idle_min: number
+  }
+  recent: Array<{
+    id: string
+    title?: string
+    agent?: string
+    tier: string
+    reasons: string
+    idle_min: number
+    score: number
+    inotify: number
+    rss_mib: number
+    at: number
+  }>
+}
+
 export type ResourceSnapshot = {
   sampled_at: number
   system: { level: string; avail_bytes: number }
@@ -33,6 +73,8 @@ export type ResourceSnapshot = {
   }
   /** older hosts omit it */
   processes?: WezdeckProcesses
+  /** older hosts omit it */
+  inotify?: InotifyUsage
 }
 
 export type ResourceAlert = {
@@ -43,6 +85,7 @@ export type ResourceAlert = {
     | 'swap'
     | 'cpu'
     | 'wezdeck'
+    | 'inotify'
     | 'monitor'
   level: 'warn' | 'crit' | 'unknown'
   value?: number
@@ -50,6 +93,11 @@ export type ResourceAlert = {
   /** wezdeck: the worst process's role and memory (value = its open files) */
   role?: string
   rssMiB?: number
+  /** inotify: value = instances used; the cap and the biggest program */
+  limit?: number
+  comm?: string
+  processes?: number
+  instances?: number
 }
 
 const diskFreshMs = 13 * 60_000
@@ -114,6 +162,20 @@ export function resourceAlerts(
       value: worst?.fds,
       role: worst?.role,
       rssMiB: worst?.rss_mib,
+    })
+  }
+
+  const inotify = data.inotify
+  if (inotify?.level === 'warn' || inotify?.level === 'crit') {
+    const top = inotify.top.at(0)
+    alerts.push({
+      source: 'inotify',
+      level: inotify.level,
+      value: inotify.used,
+      limit: inotify.limit,
+      comm: top?.comm,
+      processes: top?.processes,
+      instances: top?.instances,
     })
   }
 

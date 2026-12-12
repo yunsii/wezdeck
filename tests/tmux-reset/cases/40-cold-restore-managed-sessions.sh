@@ -165,6 +165,14 @@ tmux_test_assert_eq "$history_sid" "$(tmux show-options -p -v -t "$restored_shel
   'read-only shell history survives cold restore'
 tmux_test_assert_eq "$restored_shell" "$(jq -r --arg sid "$history_sid" '.entries[$sid].tmux_pane' "$WEZDECK_ATTENTION_STATE_PATH")" \
   'shell history is rebound into the session catalog'
+tmux_test_assert_eq bash "$(tmux display-message -p -t "$restored_shell" '#{pane_current_command}')" \
+  'a saved agent with a transcript restores dormant instead of starting at boot'
+tmux_test_assert_eq 1 "$(tmux show-options -p -v -q -t "$restored_shell" @wezdeck_dormant)" \
+  'dormant pane is marked so the Web resumes it on open'
+tmux_test_assert_eq agent-cli:codex "$(tmux show-options -p -v -t "$restored_shell" @wezterm_pane_role)" \
+  'dormant pane keeps its agent profile for the later resume'
+tmux_test_assert_eq '' "$(tmux show-options -p -v -q -t "$restored_other" @wezdeck_dormant)" \
+  'an agent without a transcript still starts and is not marked dormant'
 restored_kimi="$(tmux list-panes -t "$session:linked-kimi" -F '#{pane_id}' | head -n 1)"
 tmux_test_assert_eq agent-cli:claude_kimi "$(tmux show-options -p -v -t "$restored_kimi" @wezterm_pane_role)" \
   'shell restore retains the Kimi avatar badge'
@@ -172,8 +180,8 @@ tmux_test_assert_eq bash "$(tmux display-message -p -t "$restored_kimi" '#{pane_
   'a profile disabled after snapshot remains a shell'
 rm "$HOME/.config/wezdeck/agent-profiles/claude_kimi.json"
 activation="$(bash "$persist" activate)"
-[[ "$activation" == *'activated=1 '* ]] || {
-  printf 're-enabled Kimi conversation should become interactive: %s\n' "$activation" >&2
+[[ "$activation" == *'activated=2 '* ]] || {
+  printf 'operator activate should start the re-enabled Kimi and the dormant Codex: %s\n' "$activation" >&2
   exit 1
 }
 restored_duplicate="$(tmux list-panes -t "$session:linked-kimi-duplicate" -F '#{pane_id}' | head -n 1)"

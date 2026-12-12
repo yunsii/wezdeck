@@ -71,8 +71,11 @@ type hostResourceStatus struct {
 			Command   string  `json:"comm"`
 		} `json:"top_memory"`
 	} `json:"memory"`
-	Processes wezdeckProcessStatus    `json:"processes"`
-	History   []resourceHistorySample `json:"history,omitempty"`
+	Processes wezdeckProcessStatus `json:"processes"`
+	Inotify   inotifyUsage         `json:"inotify"`
+	// sessions put to sleep under pressure (session_auto_dormant.go)
+	AutoDormant autoDormantStatus       `json:"auto_dormant"`
+	History     []resourceHistorySample `json:"history,omitempty"`
 }
 
 func resourceStateRoot() string {
@@ -124,6 +127,7 @@ func readHostResources() hostResourceStatus {
 	var result hostResourceStatus
 	result.Memory.CPUs = runtime.NumCPU()
 	result.Processes = readWezdeckProcesses()
+	result.Inotify = readInotifyUsage()
 	root := resourceStateRoot()
 	var disk struct {
 		Heartbeat    int64   `json:"heartbeat_at_ms"`
@@ -241,6 +245,7 @@ func readHostResources() hostResourceStatus {
 			result.Memory.LoadLevel = "ok"
 		}
 	}
+	result.AutoDormant = readAutoDormantStatus(result, time.Now())
 	return result
 }
 

@@ -131,6 +131,16 @@ export function HostResourceNotice({
         const rss = alert.rssMiB ?? 0
         return t`WezDeck ${role}: ${files} open files, ${rss} MiB`
       }
+      case 'inotify': {
+        const used = alert.value ?? 0
+        const limit = alert.limit ?? 0
+        const comm = alert.comm ?? ''
+        const count = alert.processes ?? 0
+        const held = alert.instances ?? 0
+        return comm
+          ? t`inotify instances: ${used} / ${limit} (${comm} ×${count} holds ${held})`
+          : t`inotify instances: ${used} / ${limit}`
+      }
       case 'monitor':
         return t`Resource monitor is stale`
     }

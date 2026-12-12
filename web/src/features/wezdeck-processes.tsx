@@ -1,7 +1,12 @@
 import { useLingui } from '@lingui/react/macro'
 import { Boxes } from 'lucide-react'
 
-import type { WezdeckProcesses as Sample } from '#/lib/resource-alerts'
+import type {
+  AutoDormantStatus,
+  InotifyUsage,
+  WezdeckProcesses as Sample,
+} from '#/lib/resource-alerts'
+import { AutoDormantTile, InotifyUsageTile } from './inotify-usage'
 
 const tone = (level: string) =>
   level === 'crit'
@@ -63,5 +68,24 @@ export function WezdeckProcesses({ sample }: { sample: Sample }) {
         {t`Warn at ${warnFiles} files or ${warnMiB} MiB`}
       </p>
     </div>
+  )
+}
+
+/** the per-process tiles: WezDeck's own processes, then inotify per program */
+export function HostProcessTiles({
+  data,
+}: {
+  data?: {
+    processes?: Sample
+    inotify?: InotifyUsage
+    auto_dormant?: AutoDormantStatus
+  }
+}) {
+  return (
+    <>
+      {data?.processes ? <WezdeckProcesses sample={data.processes} /> : null}
+      <InotifyUsageTile sample={data?.inotify} />
+      <AutoDormantTile status={data?.auto_dormant} />
+    </>
   )
 }

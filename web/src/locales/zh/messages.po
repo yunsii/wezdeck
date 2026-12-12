@@ -63,7 +63,7 @@ msgstr "{by} 提议拆出一张单"
 msgid "{count} background still running"
 msgstr "后台 {count} 个仍在运行"
 
-#: src/features/console-sessions.tsx:306
+#: src/features/console-sessions.tsx:307
 #: src/features/message-composer.tsx:159
 #: src/features/message-composer.tsx:190
 msgid "{count} images"
@@ -97,6 +97,10 @@ msgstr "{days} 天前"
 #~ msgid "{earlier} earlier calls"
 #~ msgstr "还有 {earlier} 个更早的调用"
 
+#: src/features/inotify-usage.tsx:129
+msgid "{eventTier} · idle {idle} · score {score}"
+msgstr "{eventTier} · 空闲 {idle} · 得分 {score}"
+
 #: src/features/chat-tools.tsx:337
 msgid "{extra} earlier calls"
 msgstr "还有 {extra} 个更早的调用"
@@ -114,7 +118,7 @@ msgstr "{fileCount} 个文件"
 msgid "{files} file(s)"
 msgstr "{files} 个文件"
 
-#: src/features/wezdeck-processes.tsx:54
+#: src/features/wezdeck-processes.tsx:59
 msgid "{files} files"
 msgstr "{files} 个文件"
 
@@ -917,6 +921,10 @@ msgstr "未开 Auto"
 msgid "Auto sends on desktop and tablet keyboards, and breaks lines on phones. Shift+Enter always breaks lines; Ctrl/⌘+Enter always sends."
 msgstr "自动模式下，桌面与平板外接键盘按回车发送、手机端回车换行。Shift+Enter 始终换行，Ctrl/⌘+Enter 始终发送。"
 
+#: src/features/inotify-usage.tsx:98
+msgid "Auto sleep"
+msgstr "自动休眠"
+
 #: src/features/console-me.tsx:68
 msgid "Auto titles"
 msgstr "自动标题"
@@ -1432,8 +1440,8 @@ msgid "Cloudflare measures that time in GB-s: memory in GB × seconds running. T
 msgstr "Cloudflare 用「GB-秒」计时长：占用内存（GB）× 运行秒数。中转固定按 128 MB 计，运行 1 秒记 0.128 GB-秒；每天免费 {freeGbs} GB-秒，约 {freeTime}。今天已用 {usedGbs} GB-秒。"
 
 #: src/features/session-detail-notices.tsx:37
-msgid "Codex is no longer running in this terminal."
-msgstr "此终端中的 Codex 已退出。"
+#~ msgid "Codex is no longer running in this terminal."
+#~ msgstr "此终端中的 Codex 已退出。"
 
 #: src/features/tickets-view.tsx:260
 msgid "Collab data unavailable: {unavailable}"
@@ -2002,12 +2010,16 @@ msgstr "创建中…"
 msgid "Creation did not finish. Retry or edit your message above."
 msgstr "创建未完成，可在上方重试或修改消息后重发。"
 
+#: src/features/inotify-usage.tsx:83
+msgid "critical"
+msgstr "紧张"
+
 #: src/features/host-resources.tsx:78
 #: src/features/host-resources.tsx:125
 msgid "Critical"
 msgstr "严重"
 
-#: src/features/host-resource-alert.tsx:173
+#: src/features/host-resource-alert.tsx:183
 msgid "Critical host resource pressure"
 msgstr "主机资源严重告警"
 
@@ -2342,6 +2354,14 @@ msgstr "已处理完。改动还没进主线，没有回收"
 #: src/features/session-inbox-menu.tsx:27
 msgid "Done. The worktree is recycled in 10 seconds"
 msgstr "已处理完，10 秒后回收工作树"
+
+#: src/features/session-detail-notices.tsx:44
+msgid "Dormant (put to sleep under resource pressure: {dormantReason}). Sending a message starts it."
+msgstr "休眠中（资源紧张时自动休眠：{dormantReason}）。发消息时自动启动。"
+
+#: src/features/session-detail-notices.tsx:45
+msgid "Dormant since the host restarted. Sending a message starts it."
+msgstr "休眠中（主机重启后未启动）。发消息时自动启动。"
 
 #: src/features/session-chat-badges.tsx:23
 #: src/features/ticket-keys.tsx:422
@@ -2901,8 +2921,8 @@ msgstr "命中 {hit}%"
 msgid "Host"
 msgstr "主机"
 
-#: src/features/host-resource-alert.tsx:171
 #: src/features/host-resource-alert.tsx:181
+#: src/features/host-resource-alert.tsx:191
 #: src/features/me-notifications.tsx:148
 msgid "Host connection interrupted"
 msgstr "主机连接中断"
@@ -2921,11 +2941,11 @@ msgstr "主机健康"
 msgid "Host offline"
 msgstr "主机离线"
 
-#: src/features/host-resource-alert.tsx:159
+#: src/features/host-resource-alert.tsx:169
 msgid "Host resource status"
 msgstr "主机资源状态"
 
-#: src/features/host-resource-alert.tsx:175
+#: src/features/host-resource-alert.tsx:185
 msgid "Host resource warning"
 msgstr "主机资源预警"
 
@@ -3082,6 +3102,18 @@ msgstr "各阶段初始消息（估算 token）"
 #: src/features/tickets-view.tsx:502
 msgid "Initiator"
 msgstr "发起方"
+
+#: src/features/inotify-usage.tsx:38
+msgid "inotify instances"
+msgstr "inotify 实例"
+
+#: src/features/host-resource-alert.tsx:142
+msgid "inotify instances: {used} / {limit}"
+msgstr "inotify 实例已用 {used} / {limit}"
+
+#: src/features/host-resource-alert.tsx:141
+msgid "inotify instances: {used} / {limit} ({comm} ×{count} holds {held})"
+msgstr "inotify 实例已用 {used} / {limit}（{comm} ×{count} 占 {held} 个）"
 
 #: src/features/me-input-metrics.tsx:75
 msgid "Input activity is unavailable."
@@ -3365,7 +3397,7 @@ msgstr "加载更早（还有 {start} 条）"
 msgid "Load more"
 msgstr "加载更多"
 
-#: src/features/console-sessions.tsx:268
+#: src/features/console-sessions.tsx:269
 msgid "Loaded back into input"
 msgstr "已回填到输入框"
 
@@ -3429,7 +3461,7 @@ msgstr "有本地改动"
 
 #: src/features/host-details.tsx:37
 #: src/features/host-details.tsx:133
-#: src/features/wezdeck-processes.tsx:17
+#: src/features/wezdeck-processes.tsx:22
 msgid "Local entry"
 msgstr "本机入口"
 
@@ -4020,7 +4052,7 @@ msgstr "还没有输出"
 msgid "No plan written yet"
 msgstr "还没有写计划"
 
-#: src/features/wezdeck-processes.tsx:60
+#: src/features/wezdeck-processes.tsx:65
 #: src/features/wsl-process-load.tsx:55
 msgid "No process sample"
 msgstr "暂无进程样本"
@@ -4276,6 +4308,7 @@ msgstr "已观察到 VHDX 缩小 {observedGiB} GiB"
 #: src/features/host-schedule.tsx:170
 #: src/features/host-scheduled-tasks.tsx:123
 #: src/features/host-scheduled-tasks.tsx:182
+#: src/features/inotify-usage.tsx:103
 #: src/features/me-autotitle.tsx:116
 #: src/features/me-autotitle.tsx:408
 #: src/features/me-notifications.tsx:45
@@ -4286,6 +4319,10 @@ msgstr "未启用"
 msgid "Off (client classifier)"
 msgstr "关闭（客户端分类器）"
 
+#: src/features/inotify-usage.tsx:138
+msgid "Off on this host (WEZDECK_AUTO_DORMANT=0)."
+msgstr "本机已关闭（WEZDECK_AUTO_DORMANT=0）。"
+
 #: src/features/console-shared.tsx:89
 msgid "Offline"
 msgstr "离线"
@@ -4293,6 +4330,10 @@ msgstr "离线"
 #: src/features/me-app.tsx:63
 msgid "Offline, try again later"
 msgstr "离线中，稍后再试"
+
+#: src/features/inotify-usage.tsx:83
+msgid "ok"
+msgstr "宽裕"
 
 #: src/components/deck/led.tsx:64
 msgid "OK"
@@ -4406,8 +4447,8 @@ msgid "Open session"
 msgstr "打开会话"
 
 #: src/features/session-composer.tsx:367
-#: src/features/session-detail-notices.tsx:71
-#: src/features/session-detail-parts.tsx:121
+#: src/features/session-detail-notices.tsx:80
+#: src/features/session-detail-parts.tsx:123
 msgid "Open settings"
 msgstr "去设置"
 
@@ -4727,6 +4768,10 @@ msgstr "pnpm 元数据缓存"
 msgid "Preparing"
 msgstr "准备中"
 
+#: src/features/inotify-usage.tsx:103
+msgid "Pressure: {tier}"
+msgstr "压力：{tier}"
+
 #: src/features/composer-picked.tsx:64
 msgid "Preview {label}"
 msgstr "预览{label}"
@@ -5021,7 +5066,7 @@ msgid "Rejected"
 msgstr "已驳回"
 
 #: src/features/remote-badge.tsx:90
-#: src/features/wezdeck-processes.tsx:17
+#: src/features/wezdeck-processes.tsx:22
 msgid "Relay"
 msgstr "中转"
 
@@ -5319,8 +5364,8 @@ msgstr "重置时间 {reset}"
 msgid "Resetting the workstation onto the latest main branch…"
 msgstr "正在把工作站重置到最新主分支…"
 
-#: src/features/host-resource-alert.tsx:135
-#: src/features/host-resource-alert.tsx:176
+#: src/features/host-resource-alert.tsx:145
+#: src/features/host-resource-alert.tsx:186
 msgid "Resource monitor is stale"
 msgstr "资源监测已中断"
 
@@ -5366,7 +5411,7 @@ msgstr "正在重启"
 msgid "Restarting WSL"
 msgstr "重启 WSL"
 
-#: src/features/console-sessions.tsx:156
+#: src/features/console-sessions.tsx:157
 #: src/features/session-chat-badges.tsx:31
 msgid "Restarting…"
 msgstr "正在重启…"
@@ -5395,13 +5440,13 @@ msgstr "续接 / 新开命中"
 #~ msgid "Resume a conversation"
 #~ msgstr "恢复会话"
 
-#: src/features/session-detail-notices.tsx:42
+#: src/features/session-detail-notices.tsx:51
 #: src/features/session-global-search-preview.tsx:97
 msgid "Resume this conversation"
 msgstr "恢复此会话"
 
 #: src/features/session-commands.tsx:273
-#: src/features/session-detail-notices.tsx:42
+#: src/features/session-detail-notices.tsx:51
 #: src/features/session-global-search-preview.tsx:94
 msgid "Resuming conversation…"
 msgstr "正在恢复会话…"
@@ -5876,7 +5921,7 @@ msgstr "本轮完成后自动发送"
 msgid "Sending action…"
 msgstr "正在发送操作……"
 
-#: src/features/session-detail-parts.tsx:96
+#: src/features/session-detail-parts.tsx:98
 msgid "Sending interrupt…"
 msgstr "正在中断…"
 
@@ -6184,7 +6229,7 @@ msgid "Some numbers are missing: {missing}"
 msgstr "部分数据没拿到：{missing}"
 
 #: src/features/session-composer.tsx:345
-#: src/features/session-detail-parts.tsx:105
+#: src/features/session-detail-parts.tsx:107
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "终端刚有输入，{retryIn} 秒后自动重发…"
 
@@ -6589,7 +6634,7 @@ msgstr "青"
 msgid "Technical details"
 msgstr "技术细节"
 
-#: src/features/wezdeck-processes.tsx:17
+#: src/features/wezdeck-processes.tsx:22
 msgid "Telemetry"
 msgstr "遥测"
 
@@ -6657,7 +6702,7 @@ msgstr "用文字"
 msgid "The agent asks:"
 msgstr "智能体在问："
 
-#: src/features/console-sessions.tsx:162
+#: src/features/console-sessions.tsx:163
 msgid "The agent is asking for a confirmation: answer it with the keys above."
 msgstr "智能体正在等你确认，先用上面的按键回答。"
 
@@ -6673,6 +6718,10 @@ msgstr "智能体在问你"
 #: src/features/session-ask.tsx:81
 msgid "The agent is asking you (question {number} of {total})"
 msgstr "智能体在问你（第 {number}/{total} 题）"
+
+#: src/features/session-detail-notices.tsx:46
+msgid "The agent is no longer running in this terminal."
+msgstr "这个终端里的 agent 已经不在运行。"
 
 #: src/features/ticket-reply.tsx:202
 msgid "The agent is waiting for your answer"
@@ -6821,7 +6870,7 @@ msgstr "这台电脑直接通过本机入口读写会话和工单，不需要配
 #~ msgid "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
 #~ msgstr "这台电脑直接通过本地 Runtime 读写会话和工单，不需要配对。"
 
-#: src/features/session-detail-notices.tsx:38
+#: src/features/session-detail-notices.tsx:47
 msgid "This conversation is read-only."
 msgstr "此会话仅供查看。"
 
@@ -6829,7 +6878,7 @@ msgstr "此会话仅供查看。"
 msgid "This device"
 msgstr "当前设备"
 
-#: src/features/console-sessions.tsx:158
+#: src/features/console-sessions.tsx:159
 #: src/features/ticket-proposals.tsx:291
 #: src/features/ticket-reply.tsx:248
 msgid "This device is not approved yet (Settings › Device access)."
@@ -7020,6 +7069,14 @@ msgstr "{targetKey} 的工单"
 msgid "Tidy up the phone interactions"
 msgstr "整理手机端交互"
 
+#: src/features/inotify-usage.tsx:83
+msgid "tight"
+msgstr "偏紧"
+
+#: src/features/inotify-usage.tsx:137
+msgid "Tight: sleeps sessions idle {tightIdle}+; critical: idle {criticalIdle}+. Best payoff (idle time × inotify and memory) first, until the tier drops. A sent message resumes it."
+msgstr "偏紧时休眠空闲 {tightIdle} 以上的会话，紧张时空闲 {criticalIdle} 以上即可；按「空闲时长 × inotify 与内存占用」收益高的先休眠，降档即停。发消息时自动恢复。"
+
 #: src/features/console-diagnostics.tsx:311
 msgid "Time"
 msgstr "时间"
@@ -7169,12 +7226,12 @@ msgstr "第 {turns} 轮"
 msgid "Turn finished: review before sending"
 msgstr "本轮已完成，请确认后发送"
 
-#: src/features/session-detail-parts.tsx:100
+#: src/features/session-detail-parts.tsx:102
 #: src/features/session-send.ts:398
 msgid "Turn interrupted"
 msgstr "已中断"
 
-#: src/features/console-sessions.tsx:225
+#: src/features/console-sessions.tsx:226
 msgid "Turn message into ticket"
 msgstr "将消息转为工单"
 
@@ -7413,11 +7470,11 @@ msgstr "经 {handlerRepo}"
 msgid "View as"
 msgstr "查看方式"
 
-#: src/features/host-resource-alert.tsx:150
+#: src/features/host-resource-alert.tsx:160
 msgid "View connection"
 msgstr "查看连接"
 
-#: src/features/host-resource-alert.tsx:150
+#: src/features/host-resource-alert.tsx:160
 #: src/features/repo-links-open.tsx:138
 msgid "View details"
 msgstr "查看详情"
@@ -7571,7 +7628,11 @@ msgstr "耗时 p50 / p95"
 msgid "Wall total"
 msgstr "总耗时"
 
-#: src/features/wezdeck-processes.tsx:63
+#: src/features/inotify-usage.tsx:58
+msgid "Warn at {warnAt}"
+msgstr "{warnAt} 起警告"
+
+#: src/features/wezdeck-processes.tsx:68
 msgid "Warn at {warnFiles} files or {warnMiB} MiB"
 msgstr "超过 {warnFiles} 个文件或 {warnMiB} MiB 时告警"
 
@@ -7670,7 +7731,7 @@ msgstr "WezDeck"
 msgid "WezDeck {role}: {files} open files, {rss} MiB"
 msgstr "WezDeck {role}：打开 {files} 个文件，占用 {rss} MiB"
 
-#: src/features/wezdeck-processes.tsx:40
+#: src/features/wezdeck-processes.tsx:45
 msgid "WezDeck processes"
 msgstr "WezDeck 进程"
 

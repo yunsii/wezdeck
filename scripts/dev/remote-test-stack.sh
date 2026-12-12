@@ -134,6 +134,7 @@ start_relay() {
     WEZDECK_SESSION_TITLES_FILE="$STATE/session-titles.json" \
     WEZDECK_AUTOTITLE_CONFIG_FILE="$STATE/autotitle-config.json" \
     WEZDECK_AGENT_UPGRADE=0 \
+    WEZDECK_AUTO_DORMANT=0 \
     WEZDECK_AUTOTITLE=0 \
     WEZDECK_SENT_MESSAGES="$STATE/sent-messages.json" \
     WEZDECK_DEFERRED_MESSAGES="$STATE/deferred-messages.json" \

@@ -1,4 +1,8 @@
-import type { WezdeckProcesses } from '#/lib/resource-alerts'
+import type {
+  AutoDormantStatus,
+  InotifyUsage,
+  WezdeckProcesses,
+} from '#/lib/resource-alerts'
 import { useQuery } from '@tanstack/react-query'
 
 import { hostRead } from '#/lib/runtime-client'
@@ -66,6 +70,10 @@ export type Resources = {
   history?: ResourceHistorySample[]
   /** older hosts omit it */
   processes?: WezdeckProcesses
+  /** older hosts omit it */
+  inotify?: InotifyUsage
+  /** older hosts omit it */
+  auto_dormant?: AutoDormantStatus
 }
 
 export type Candidate = {

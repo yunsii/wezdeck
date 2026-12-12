@@ -105,8 +105,24 @@ func sendToSessionWithMeta(args json.RawMessage, via, device, clientOp string) (
 		a.Text = strings.TrimSpace(rawText + "\n\n" + note)
 	}
 	e, err := guardSession(a.ID)
+	resumed := false
 	if err != nil {
-		return nil, err
+		// a dormant pane is a shell, so the guard refuses it; only then is
+		// it worth checking (the live send path stays as fast as before)
+		var resumeErr error
+		if resumed, resumeErr = resumeDormantForSend(a.ID, via); resumeErr != nil {
+			err = fmt.Errorf("the dormant session could not be resumed: %w", resumeErr)
+			recordFailedSend(a.ID, rawText, rawAttachments, via, device, clientOp, err)
+			return nil, err
+		}
+		if resumed {
+			if e, err = guardSession(a.ID); err != nil {
+				recordFailedSend(a.ID, rawText, rawAttachments, via, device, clientOp, err)
+			}
+		}
+		if err != nil {
+			return nil, err
+		}
 	}
 	// No busy guard: every agent TUI we host takes input mid-turn. Claude Code
 	// queues it and schedules it itself, Grok queues a follow-up for after the
@@ -180,6 +196,9 @@ func sendToSessionWithMeta(args json.RawMessage, via, device, clientOp string) (
 		}
 	}
 	reply := map[string]any{"v": 1, "ok": true, "sent": len([]rune(a.Text))}
+	if resumed {
+		reply["resumed"] = true
+	}
 	if sentID != "" {
 		reply["sent_id"] = sentID
 	}
@@ -199,6 +218,26 @@ func sendToSessionWithMeta(args json.RawMessage, via, device, clientOp string) (
 	}
 	_ = tmux.Command(e.TmuxSocket, "display-message", "-d", "4000", "-t", e.TmuxPane, "网页端发来一条消息").Run()
 	return reply, nil
+}
+
+// recordFailedSend keeps a message that never reached the agent in the
+// outbox as failed, with the reason, so 已发送 can show and resend it.
+func recordFailedSend(id, text string, attachments []string, via, device, clientOp string, cause error) {
+	if isSlashCommand(text) {
+		return
+	}
+	rec := sentRecord{ClientOp: clientOp, Kind: "message", SessionID: id, Text: text,
+		Attachments: attachments, Via: via, Device: device, Status: "failed",
+		Error: strutil.Clip(cause.Error(), 300)}
+	if entries, err := liveSessions(); err == nil {
+		if e, ok := entries[id]; ok {
+			rec.RepoKey, rec.RepoLabel, rec.Worktree = sessionRepoMeta(e)
+			rec.Agent, rec.Pane = sessionAgentFamily(e), e.TmuxPane
+		}
+	}
+	saved, deduped := outboxRecordStart(rec)
+	hostlog.Logf("outbox_record", "id=%s op_id=%s session=%s kind=message chars=%d attachments=%d status=%s deduped=%t",
+		saved.ID, clientOp, id, len([]rune(text)), len(attachments), saved.Status, deduped)
 }
 
 func newUUIDv4() string {

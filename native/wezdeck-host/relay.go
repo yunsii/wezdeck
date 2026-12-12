@@ -191,6 +191,7 @@ func runRelay() error {
 			go r.runDiskReclaimWatcher(backgroundCtx)
 			go runDeferredWatcher(backgroundCtx.Done())
 			go runAgentUpgrader(backgroundCtx)
+			go runAutoDormant(backgroundCtx)
 			r.activated.Store(true)
 			r.logf("active", "version=%s", buildVersion)
 		})

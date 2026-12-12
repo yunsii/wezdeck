@@ -5,6 +5,7 @@
 import { useLingui } from '@lingui/react/macro'
 import type { QueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
+import { acceptsDormantInput, canSendTo } from './session-dormant'
 
 import type { LedTone } from '#/components/deck/led'
 import { FormDock } from '#/components/deck/dock'
@@ -386,7 +387,7 @@ export function SessionDetail({ id }: { id: string }) {
       chat: chatDiag(follow, messages, start, total),
     }),
   })
-  const canSendNow = !readOnly && device.state === 'approved' && !blocked
+  const canSendNow = canSendTo(data, device.state, blocked)
   const sentToTicket = useSentToTicketSheet(id)
   const sentHistory = useSentHistoryWiring({
     id,
@@ -496,7 +497,7 @@ export function SessionDetail({ id }: { id: string }) {
             onRecover={() => void run('session.restart', { recover: true })}
           />
           <ReviewTray className="rounded-card border-t-0" />
-          {!readOnly ? (
+          {acceptsDormantInput(data) ? (
             <ComposerBox
               composer={composer}
               blocked={sending || !canSendNow}

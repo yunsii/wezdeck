@@ -25,16 +25,25 @@ export function SessionStaleNotice({
 export function SessionInputUnavailable({
   onRecover,
   recovering,
+  dormant = false,
+  dormantReason,
 }: {
   onRecover?: () => void
   recovering: boolean
+  dormant?: boolean
+  /** set when the relay put it to sleep under pressure, e.g. "inotify 120/128" */
+  dormantReason?: string
 }) {
   const { t } = useLingui()
   return (
     <div className="flex flex-wrap items-center gap-2">
       <p role="status" className="text-meta text-brand-label">
         {onRecover
-          ? t`Codex is no longer running in this terminal.`
+          ? dormant
+            ? dormantReason
+              ? t`Dormant (put to sleep under resource pressure: ${dormantReason}). Sending a message starts it.`
+              : t`Dormant since the host restarted. Sending a message starts it.`
+            : t`The agent is no longer running in this terminal.`
           : t`This conversation is read-only.`}
       </p>
       {onRecover ? (

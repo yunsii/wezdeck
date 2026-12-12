@@ -121,6 +121,18 @@ memory — a `resource_alert source=wezdeck-process` row on each change, the
 global banner, a push on `crit` — so a leak like the local entry's ~9000
 control-socket connections (2026-12-03) shows within one poll.
 
+inotify instances are sampled the same way (`inotify_usage.go`, cached 20 s):
+the count of `anon_inode:inotify` descriptors over this user's processes
+against `fs.inotify.max_user_instances`, grouped by program name, top five.
+The cap counts instances, not open files, so `ulimit -n` cannot reveal it; at
+the cap a dev server's watcher fails with "Too many open files". `warn` at
+80 %, `crit` at 95 %, logged as `resource_alert source=inotify`, shown as the
+resource page's inotify tile and the global banner (naming the biggest
+program, e.g. `agy ×9 holds 63`), pushed on `crit`. agy opens one instance
+per watched file (7 each) where Claude Code opens one in total; cold restore
+no longer starts idle agents ([workspaces](workspaces.md#behavior)).
+Under pressure (tight: inotify ≥ 80 %, memory `warn`, memory PSI or load high; critical: inotify ≥ 95 %, memory `crit`) the relay also puts idle agent sessions to sleep, best payoff first, until the tier drops ([remote sessions](remote-sessions.md), `auto_dormant`). Raising the limit is a `sudo sysctl` the user runs, not something the relay does.
+
 The recorder keeps at most 240 numeric history rows in
 `/var/lib/wezterm-oom-guard/history.ndjson` (about two hours at the ordinary
 30-second cadence). It writes this WSL-local file only after publishing the

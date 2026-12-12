@@ -59,7 +59,7 @@ func restartSessionKeeping(args json.RawMessage, keepPermission string) (any, er
 		if a.Fresh {
 			return nil, errors.New("session.restart: recovery requires the original conversation")
 		}
-		return recoverCodexSession(a.ID)
+		return recoverSession(a.ID)
 	}
 	e, err := guardSession(a.ID)
 	if err != nil {

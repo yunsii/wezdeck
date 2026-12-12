@@ -340,8 +340,16 @@ func TestTrackedCodexDetailFollowsPaneAvailability(t *testing.T) {
 		}
 		time.Sleep(20 * time.Millisecond)
 	}
-	if _, err := restartSession(recoverArgs); err == nil {
-		t.Fatal("concurrent recovery must not replace the launching pane")
+	// a concurrent recovery waits for the one in flight and reports its
+	// result (a dormant session opened while a send resumes it) without
+	// replacing the launching pane
+	launching := run("display-message", "-p", "-t", pane, "#{pane_pid}")
+	res, err := restartSession(recoverArgs)
+	if err != nil || res.(map[string]any)["already_running"] != true {
+		t.Fatalf("concurrent recovery should report the one in flight: %#v %v", res, err)
+	}
+	if got := run("display-message", "-p", "-t", pane, "#{pane_pid}"); got != launching {
+		t.Fatalf("concurrent recovery must not replace the launching pane: %s → %s", launching, got)
 	}
 	if err := <-done; err != nil {
 		t.Fatal(err)

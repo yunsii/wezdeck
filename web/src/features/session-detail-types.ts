@@ -69,6 +69,10 @@ export type Detail = StatusFields & {
   messages_rev?: number
   read_only?: boolean
   can_recover?: boolean
+  /** cold restore left this pane unstarted; the page resumes it on open */
+  dormant?: boolean
+  /** auto dormancy's cause, e.g. "inotify 120/128" (session_auto_dormant.go) */
+  dormant_reason?: string
   id: string
   name?: string
   title?: string

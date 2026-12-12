@@ -667,8 +667,17 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 	}
 	if readOnly {
 		out["read_only"] = true
-		if p := paneSnap[e.TmuxSocket+"|"+e.TmuxPane]; agent == "codex" && canRecoverCodex(e, p) {
+		p := paneSnap[e.TmuxSocket+"|"+e.TmuxPane]
+		if _, profileOK := recoverProfile(p, agent); path != "" && profileOK && canRecoverSession(e, p) {
 			out["can_recover"] = true
+			// dormant: the page shows 休眠中 and keeps the composer open; a
+			// sent message resumes it (resumeDormantForSend), 恢复 too
+			if p.dormant {
+				out["dormant"] = true
+				if p.dormantReason != "" {
+					out["dormant_reason"] = p.dormantReason
+				}
+			}
 		}
 	} else if !e.RecoveredFromPin {
 		out["focus"] = sessionFocusWithAttached(a.ID, e, paneAttached, paneAlive)

@@ -35,6 +35,8 @@ type tmuxPaneSnap struct {
 	windowName       string
 	debugUnavailable bool
 	permission       string // @wezdeck_agent_permission_profile (agent-launcher.sh)
+	dormant          bool   // @wezdeck_dormant: cold restore kept the agent unstarted
+	dormantReason    string // @wezdeck_dormant_reason: set when auto dormancy put it to sleep
 }
 
 // paneField: a trimmed tab-separated field, "" when absent.
@@ -53,7 +55,7 @@ func snapshotTmuxPanes(sockets map[string]bool) map[string]tmuxPaneSnap {
 			continue
 		}
 		cmd := tmux.Command(socket, "list-panes", "-a", "-F",
-			"#{pane_id}\t#{session_name}\t#{pane_current_path}\t#{pane_current_command}\t#{pane_index}\t#{@wezterm_agent_profile}\t#{@wezterm_window_agent_profile}\t#{@wezterm_pane_role}\t#{@wezdeck_interrupted_turn}\t#{@wezterm_agent_session_id}\t#{pane_pid}\t#{session_attached}\t#{window_activity}\t#{window_name}\t#{@wezdeck_debug_unavailable}\t#{@wezdeck_agent_permission_profile}")
+			"#{pane_id}\t#{session_name}\t#{pane_current_path}\t#{pane_current_command}\t#{pane_index}\t#{@wezterm_agent_profile}\t#{@wezterm_window_agent_profile}\t#{@wezterm_pane_role}\t#{@wezdeck_interrupted_turn}\t#{@wezterm_agent_session_id}\t#{pane_pid}\t#{session_attached}\t#{window_activity}\t#{window_name}\t#{@wezdeck_debug_unavailable}\t#{@wezdeck_agent_permission_profile}\t#{@wezdeck_dormant}\t#{@wezdeck_dormant_reason}")
 		var stderr strings.Builder
 		cmd.Stderr = &stderr
 		raw, err := cmd.Output()
@@ -71,7 +73,7 @@ func snapshotTmuxPanes(sockets map[string]bool) map[string]tmuxPaneSnap {
 			if line == "" {
 				continue
 			}
-			parts := strings.SplitN(line, "\t", 16)
+			parts := strings.SplitN(line, "\t", 18)
 			if len(parts) < 5 || parts[0] == "" {
 				continue
 			}
@@ -124,6 +126,8 @@ func snapshotTmuxPanes(sockets map[string]bool) map[string]tmuxPaneSnap {
 				windowName:       windowName,
 				debugUnavailable: len(parts) > 14 && parts[14] == "1",
 				permission:       paneField(parts, 15),
+				dormant:          paneField(parts, 16) == "1",
+				dormantReason:    paneField(parts, 17),
 			}
 		}
 	}

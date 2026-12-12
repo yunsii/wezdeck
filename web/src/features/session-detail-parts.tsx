@@ -84,6 +84,8 @@ export function SessionComposerNotices({
       {readOnly ? (
         <SessionInputUnavailable
           recovering={recovering}
+          dormant={data?.dormant === true}
+          dormantReason={data?.dormant_reason}
           onRecover={
             data?.can_recover && deviceState === 'approved'
               ? onRecover
