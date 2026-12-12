@@ -985,7 +985,7 @@ msgstr "Available on this computer only"
 msgid "Avatar"
 msgstr "Avatar"
 
-#: src/components/ui/sheet.tsx:179
+#: src/components/ui/sheet.tsx:176
 #: src/features/console-collab.tsx:320
 #: src/features/console-host.tsx:94
 #: src/features/console-me.tsx:415
@@ -1053,7 +1053,8 @@ msgstr "Billing plan"
 msgid "Binary file changed"
 msgstr "Binary file changed"
 
-#: src/features/session-git-diff.tsx:137
+#: src/features/session-git-diff.tsx:112
+#: src/features/session-git-diff.tsx:235
 msgid "Binary or special file: not shown."
 msgstr "Binary or special file: not shown."
 
@@ -1236,6 +1237,10 @@ msgstr "Challenge"
 msgid "changed {edited} files +{added} −{removed}"
 msgstr "changed {edited} files +{added} −{removed}"
 
+#: src/features/session-git-diff.tsx:205
+msgid "Changes"
+msgstr "Changes"
+
 #: src/features/session-git.tsx:202
 #~ msgctxt "git"
 #~ msgid "Changes"
@@ -1375,7 +1380,7 @@ msgstr "CLI selects automatically"
 msgid "Click to switch permission mode"
 msgstr "Click to switch permission mode"
 
-#: src/components/ui/sheet.tsx:205
+#: src/components/ui/sheet.tsx:202
 #: src/features/image-viewer.tsx:151
 #: src/features/session-retitle.tsx:143
 #: src/features/ticket-pipeline.tsx:93
@@ -2621,6 +2626,11 @@ msgstr "Feishu members"
 msgid "File"
 msgstr "File"
 
+#: src/features/session-git-diff.tsx:208
+msgctxt "git view"
+msgid "File"
+msgstr "File"
+
 #: src/features/session-git.tsx:71
 msgid "Files: {list}."
 msgstr "Files: {list}."
@@ -3440,8 +3450,8 @@ msgid "Login"
 msgstr "Login"
 
 #: src/features/session-git-commit.tsx:375
-#: src/features/session-git-diff.tsx:139
-#: src/features/session-git-diff.tsx:145
+#: src/features/session-git-diff.tsx:237
+#: src/features/session-git-diff.tsx:244
 msgid "Long diff: only the first part is shown."
 msgstr "Long diff: only the first part is shown."
 
@@ -4075,7 +4085,7 @@ msgid "No terminal windows."
 msgstr "No terminal windows."
 
 #: src/features/session-git-commit.tsx:126
-#: src/features/session-git-diff.tsx:140
+#: src/features/session-git-diff.tsx:238
 msgid "No text changes."
 msgstr "No text changes."
 
@@ -6030,9 +6040,9 @@ msgstr "shipped"
 msgid "Shortcuts"
 msgstr "Shortcuts"
 
-#: src/features/host-file-image.tsx:65
-#~ msgid "Show"
-#~ msgstr "Show"
+#: src/features/session-git-diff.tsx:199
+msgid "Show"
+msgstr "Show"
 
 #: src/features/session-title-history.tsx:177
 msgid "Show all {total} tasks"
@@ -6080,6 +6090,7 @@ msgid "Showing {shownCount} of {total} items"
 msgstr "Showing {shownCount} of {total} items"
 
 #: src/features/host-file-sheet.tsx:328
+#: src/features/session-git-diff.tsx:128
 msgid "Showing the first 256 KB of this file."
 msgstr "Showing the first 256 KB of this file."
 
@@ -6217,7 +6228,7 @@ msgstr "Split proposal {pid}"
 msgid "Split proposal ready"
 msgstr "Split proposal ready"
 
-#: src/features/session-git-diff.tsx:216
+#: src/features/session-git-diff.tsx:315
 msgid "staged"
 msgstr "staged"
 
@@ -6683,8 +6694,8 @@ msgid "The contract or behaviour you expect — the target checks this first"
 msgstr "The contract or behaviour you expect — the target checks this first"
 
 #: src/features/session-git-diff.tsx:116
-msgid "The file as it is now, in the file viewer"
-msgstr "The file as it is now, in the file viewer"
+#~ msgid "The file as it is now, in the file viewer"
+#~ msgstr "The file as it is now, in the file viewer"
 
 #: src/features/console-shared.tsx:234
 msgid "The foreground app is not WezTerm, so Runtime is holding the last WezTerm sample."
@@ -6742,6 +6753,10 @@ msgstr "The text after the command becomes the new session's name (\"{name}\"), 
 #: src/features/me-repositories.tsx:147
 #~ msgid "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
 #~ msgstr "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
+
+#: src/features/session-git-diff.tsx:209
+msgid "The whole file as it is now"
+msgstr "The whole file as it is now"
 
 #: src/features/console-status-band.tsx:76
 msgid "The Windows Runtime does not answer: input method, focusing a terminal and opening VS Code wait for it; sessions and tickets keep working"
@@ -7217,7 +7232,7 @@ msgstr "Unavailable agents"
 msgid "Unavailable agents ({disabledCount})"
 msgstr "Unavailable agents ({disabledCount})"
 
-#: src/features/session-git-diff.tsx:216
+#: src/features/session-git-diff.tsx:315
 msgid "uncommitted"
 msgstr "uncommitted"
 
@@ -7407,8 +7422,8 @@ msgid "View details"
 msgstr "View details"
 
 #: src/features/session-git-diff.tsx:121
-msgid "View file"
-msgstr "View file"
+#~ msgid "View file"
+#~ msgstr "View file"
 
 #: src/features/host-resource-alert.tsx:103
 #~ msgid "View host"

@@ -982,7 +982,7 @@ msgstr "仅可在本机打开终端"
 msgid "Avatar"
 msgstr "头像"
 
-#: src/components/ui/sheet.tsx:179
+#: src/components/ui/sheet.tsx:176
 #: src/features/console-collab.tsx:320
 #: src/features/console-host.tsx:94
 #: src/features/console-me.tsx:415
@@ -1050,7 +1050,8 @@ msgstr "套餐"
 msgid "Binary file changed"
 msgstr "二进制文件已变更"
 
-#: src/features/session-git-diff.tsx:137
+#: src/features/session-git-diff.tsx:112
+#: src/features/session-git-diff.tsx:235
 msgid "Binary or special file: not shown."
 msgstr "二进制或特殊文件，不显示。"
 
@@ -1233,6 +1234,10 @@ msgstr "提出异议"
 msgid "changed {edited} files +{added} −{removed}"
 msgstr "改了 {edited} 个文件 +{added} −{removed}"
 
+#: src/features/session-git-diff.tsx:205
+msgid "Changes"
+msgstr "改动"
+
 #: src/features/session-git.tsx:202
 #~ msgctxt "git"
 #~ msgid "Changes"
@@ -1372,7 +1377,7 @@ msgstr "由 CLI 自动选择"
 msgid "Click to switch permission mode"
 msgstr "点击切换权限模式"
 
-#: src/components/ui/sheet.tsx:205
+#: src/components/ui/sheet.tsx:202
 #: src/features/image-viewer.tsx:151
 #: src/features/session-retitle.tsx:143
 #: src/features/ticket-pipeline.tsx:93
@@ -2618,6 +2623,11 @@ msgstr "飞书成员"
 msgid "File"
 msgstr "文件"
 
+#: src/features/session-git-diff.tsx:208
+msgctxt "git view"
+msgid "File"
+msgstr "文件"
+
 #: src/features/session-git.tsx:71
 msgid "Files: {list}."
 msgstr "文件：{list}。"
@@ -3437,8 +3447,8 @@ msgid "Login"
 msgstr "登录"
 
 #: src/features/session-git-commit.tsx:375
-#: src/features/session-git-diff.tsx:139
-#: src/features/session-git-diff.tsx:145
+#: src/features/session-git-diff.tsx:237
+#: src/features/session-git-diff.tsx:244
 msgid "Long diff: only the first part is shown."
 msgstr "diff 较长，只显示前一部分。"
 
@@ -4072,7 +4082,7 @@ msgid "No terminal windows."
 msgstr "暂无终端窗口。"
 
 #: src/features/session-git-commit.tsx:126
-#: src/features/session-git-diff.tsx:140
+#: src/features/session-git-diff.tsx:238
 msgid "No text changes."
 msgstr "没有文本改动。"
 
@@ -6027,9 +6037,9 @@ msgstr "已交付"
 msgid "Shortcuts"
 msgstr "快捷键"
 
-#: src/features/host-file-image.tsx:65
-#~ msgid "Show"
-#~ msgstr ""
+#: src/features/session-git-diff.tsx:199
+msgid "Show"
+msgstr "显示"
 
 #: src/features/session-title-history.tsx:177
 msgid "Show all {total} tasks"
@@ -6077,6 +6087,7 @@ msgid "Showing {shownCount} of {total} items"
 msgstr "已显示 {shownCount} / {total} 条"
 
 #: src/features/host-file-sheet.tsx:328
+#: src/features/session-git-diff.tsx:128
 msgid "Showing the first 256 KB of this file."
 msgstr "文件较大，仅显示前 256 KB。"
 
@@ -6214,7 +6225,7 @@ msgstr "拆分提案 {pid}"
 msgid "Split proposal ready"
 msgstr "拆单提案待批"
 
-#: src/features/session-git-diff.tsx:216
+#: src/features/session-git-diff.tsx:315
 msgid "staged"
 msgstr "已暂存"
 
@@ -6680,8 +6691,8 @@ msgid "The contract or behaviour you expect — the target checks this first"
 msgstr "期望的契约或行为——目标仓库会优先核对这一项"
 
 #: src/features/session-git-diff.tsx:116
-msgid "The file as it is now, in the file viewer"
-msgstr "在文件查看器里打开当前版本"
+#~ msgid "The file as it is now, in the file viewer"
+#~ msgstr "在文件查看器里打开当前版本"
 
 #: src/features/console-shared.tsx:234
 msgid "The foreground app is not WezTerm, so Runtime is holding the last WezTerm sample."
@@ -6739,6 +6750,10 @@ msgstr "命令后面的文字会成为新会话的名字（「{name}」），之
 #: src/features/me-repositories.tsx:147
 #~ msgid "The web default applies to new sessions from this console. Follow workspace setting uses the agent configured for the repository on the host."
 #~ msgstr "网页默认值用于从控制台新建的会话。跟随工作区设置时，会使用主机为该仓库配置的智能体。"
+
+#: src/features/session-git-diff.tsx:209
+msgid "The whole file as it is now"
+msgstr "磁盘上的当前完整文件"
 
 #: src/features/console-status-band.tsx:76
 msgid "The Windows Runtime does not answer: input method, focusing a terminal and opening VS Code wait for it; sessions and tickets keep working"
@@ -7214,7 +7229,7 @@ msgstr "不可用智能体"
 msgid "Unavailable agents ({disabledCount})"
 msgstr "不可用智能体（{disabledCount}）"
 
-#: src/features/session-git-diff.tsx:216
+#: src/features/session-git-diff.tsx:315
 msgid "uncommitted"
 msgstr "未提交"
 
@@ -7404,8 +7419,8 @@ msgid "View details"
 msgstr "查看详情"
 
 #: src/features/session-git-diff.tsx:121
-msgid "View file"
-msgstr "查看文件"
+#~ msgid "View file"
+#~ msgstr "查看文件"
 
 #: src/features/host-resource-alert.tsx:103
 #~ msgid "View host"

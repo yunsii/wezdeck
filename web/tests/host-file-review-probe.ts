@@ -31,34 +31,27 @@ export async function sendReviewFromPage(page: Page) {
   expect(await tray.count()).toBe(0)
 }
 
-// Git 状态's 查看文件 opens the file viewer above it — even though the viewer
-// was opened (mounted) before the git sheet — at the first change; Esc
-// closes the viewer, then the git sheet.
+// Git 状态's 改动 / 文件 switch: the whole file in the same pane — no other
+// sheet — its added line tinted and the first change marked; back to the
+// hunks, then Esc closes the git sheet.
 export async function openFileFromGit(page: Page) {
   await page.getByTestId('git-status-button').click()
   const git = page.getByTestId('git-sheet')
   const diff = git.getByTestId('git-diff')
   await diff.waitFor({ timeout: 15_000 })
-  await diff.locator('[data-git-open-file]').click()
-  const viewer = page.getByTestId('host-file-sheet')
-  const code = viewer.getByTestId('host-file-code')
-  await code.waitFor({ timeout: 10_000 })
+  await diff.getByRole('radio', { name: '文件' }).click()
+  const whole = diff.getByTestId('git-file-view')
+  await whole.waitFor({ timeout: 10_000 })
+  // the base had no final newline: git counts line 4's `}` as changed
   expect(
-    // the base had no final newline: git counts line 4's `}` as changed
-    await code.locator('[data-line="4"][data-highlighted="true"]').count(),
+    await whole.locator('[data-line="4"][data-highlighted="true"]').count(),
   ).toBe(1)
-  const onTop = await page.evaluate(() =>
-    Boolean(
-      document
-        .elementFromPoint(innerWidth / 2, innerHeight / 2)
-        ?.closest('[data-testid="host-file-sheet"]'),
-    ),
-  )
-  expect(onTop).toBe(true)
-  await page.keyboard.press('Escape')
-  await viewer.waitFor({ state: 'hidden', timeout: 5_000 })
-  // only the top sheet: Git 状态 stays under it, and goes on Esc
-  expect(await git.isVisible()).toBe(true)
+  expect(await whole.locator('[data-line="5"][data-changed]').count()).toBe(1)
+  expect(await whole.locator('[data-line]').count()).toBe(5)
+  expect(await page.getByTestId('host-file-sheet').isVisible()).toBe(false)
+  await diff.getByRole('radio', { name: '改动' }).click()
+  await diff.locator('[data-row=add]').first().waitFor({ timeout: 5_000 })
+  expect(await whole.count()).toBe(0)
   await page.keyboard.press('Escape')
   await git.waitFor({ state: 'hidden', timeout: 5_000 })
 }

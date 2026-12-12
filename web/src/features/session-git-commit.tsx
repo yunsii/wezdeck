@@ -15,7 +15,7 @@ import { hostRead } from '#/lib/runtime-client'
 import { Button } from '#/components/ui/button'
 import { cn } from '#/lib/utils'
 import { GitFileTree } from './git-file-tree'
-import { GitFileCard, useOpenGitFile } from './session-git-diff'
+import { GitFileCard, useGitFileView } from './session-git-diff'
 import type { GitCommit } from './session-git'
 import { useAgo } from './tickets-view'
 
@@ -402,8 +402,8 @@ export function GitCommitFilePane({
   const read = useGitCommit(id, commit.sha, sample)
   const detail = sample ?? read.data
   const file = detail?.files.find((one) => one.path === path)
-  // the file as it is now, not as the commit left it (the title says so)
-  const openFile = useOpenGitFile(path, file?.status ?? '', file?.patch)
+  // 文件 is the file as it is now, not as the commit left it (its title says so)
+  const view = useGitFileView(id, file?.status ?? '', Boolean(sample))
   useEffect(() => {
     if (!file) return
     trace('git-diff', {
@@ -439,7 +439,7 @@ export function GitCommitFilePane({
             binary={file?.binary}
             truncated={file?.truncated}
             review={{ path, ref: commit.sha }}
-            onOpen={openFile}
+            view={view}
             body={
               file ? undefined : read.isError ? (
                 <p className="px-3 py-3 text-meta text-brand-muted">

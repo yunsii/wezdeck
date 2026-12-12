@@ -74,6 +74,7 @@ export function CodeLines({
   variant,
   marks = false,
   highlight,
+  marked,
   review,
   testId,
   className,
@@ -85,6 +86,8 @@ export function CodeLines({
   marks?: boolean
   /** line numbers to mark and scroll to (a `#L10-L20` link) */
   highlight?: { start: number; end: number }
+  /** line numbers tinted as added (a whole file beside its diff) */
+  marked?: ReadonlySet<number>
   /** where the lines come from: picking them writes a review comment */
   review?: ReviewSource
   testId?: string
@@ -115,6 +118,7 @@ export function CodeLines({
       row.no <= highlight.end,
     )
     const picked = pick?.picked(index)
+    const changed = row.no !== undefined && marked?.has(row.no)
     return (
       <div key={index}>
         <div
@@ -123,11 +127,13 @@ export function CodeLines({
           data-line={file ? row.no : undefined}
           data-highlighted={hit ? 'true' : undefined}
           data-picked={picked ? '' : undefined}
+          data-changed={changed ? '' : undefined}
           onClick={pick ? (event) => pick.click(event, index) : undefined}
           className={cn(
             'flex min-w-0',
             file && 'px-3',
             ROW_TONE[row.kind],
+            changed && ROW_TONE.add,
             hit && 'bg-brand-running/15',
             picked && 'bg-brand-running/20',
             pick && coded && 'cursor-pointer',

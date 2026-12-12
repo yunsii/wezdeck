@@ -370,8 +370,8 @@ a line (Shift / `J` `K` stretch it, `j` `k` move), `c` or 评论 opens the box,
 Ctrl+Enter adds. Comments wait per session in localStorage; the tray above the
 composer (and at the foot of those sheets) puts them in the draft as one
 message (`path:lines`, version, code, comment). Traced `review`. A Git 状态
-diff card's 查看文件 opens the file on disk at its first change, above the
-git sheet (a sheet opened over another takes the next z-index).
+diff card switches 改动 / 文件 in place: the file on disk, added lines tinted,
+scrolled to the first change (no second sheet).
 
 ## Guards (to add with the migration)
 
