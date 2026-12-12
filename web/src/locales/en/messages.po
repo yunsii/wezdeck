@@ -81,7 +81,7 @@ msgstr "{count} sessions"
 msgid "{count} shells running"
 msgstr "{count} shells running"
 
-#: src/features/chat-tools.tsx:274
+#: src/features/chat-tools.tsx:275
 msgid "{count} tool calls"
 msgstr "{count} tool calls"
 
@@ -97,7 +97,7 @@ msgstr "{days} d ago"
 #~ msgid "{earlier} earlier calls"
 #~ msgstr "{earlier} earlier calls"
 
-#: src/features/chat-tools.tsx:345
+#: src/features/chat-tools.tsx:330
 msgid "{extra} earlier calls"
 msgstr "{extra} earlier calls"
 
@@ -973,7 +973,7 @@ msgstr "Available on this computer only"
 msgid "Avatar"
 msgstr "Avatar"
 
-#: src/components/ui/sheet.tsx:166
+#: src/components/ui/sheet.tsx:173
 #: src/features/console-collab.tsx:320
 #: src/features/console-host.tsx:94
 #: src/features/console-me.tsx:415
@@ -1218,7 +1218,7 @@ msgstr "Challenge"
 #~ msgid "Change send timing"
 #~ msgstr "Change send timing"
 
-#: src/features/chat-tools.tsx:271
+#: src/features/chat-tools.tsx:272
 msgid "changed {edited} files +{added} −{removed}"
 msgstr "changed {edited} files +{added} −{removed}"
 
@@ -1360,7 +1360,7 @@ msgstr "CLI selects automatically"
 msgid "Click to switch permission mode"
 msgstr "Click to switch permission mode"
 
-#: src/components/ui/sheet.tsx:191
+#: src/components/ui/sheet.tsx:199
 #: src/features/image-viewer.tsx:151
 #: src/features/session-retitle.tsx:143
 #: src/features/ticket-pipeline.tsx:93
@@ -2280,7 +2280,7 @@ msgstr "Documents"
 msgid "done"
 msgstr "done"
 
-#: src/features/chat-tools.tsx:145
+#: src/features/chat-tools.tsx:146
 #: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:36
@@ -2835,7 +2835,7 @@ msgstr "Headless worker"
 msgid "Held by interactive session"
 msgstr "Held by interactive session"
 
-#: src/features/chat-tools.tsx:345
+#: src/features/chat-tools.tsx:330
 msgid "Hide earlier calls"
 msgstr "Hide earlier calls"
 
@@ -3634,8 +3634,8 @@ msgstr "Morning"
 #~ msgid "Move {title} (↑ / ↓)"
 #~ msgstr "Move {title} (↑ / ↓)"
 
-#: src/features/chat-tools.tsx:86
-#: src/features/chat-tools.tsx:111
+#: src/features/chat-tools.tsx:87
+#: src/features/chat-tools.tsx:112
 msgid "Moved to background"
 msgstr "Moved to background"
 
@@ -4822,7 +4822,7 @@ msgstr "Quota hit"
 msgid "Quota query"
 msgstr "Quota query"
 
-#: src/features/chat-tools.tsx:272
+#: src/features/chat-tools.tsx:273
 msgid "ran {commands} commands"
 msgstr "ran {commands} commands"
 
@@ -4834,7 +4834,7 @@ msgstr "Range"
 msgid "Re-title from recent work"
 msgstr "Re-title from recent work"
 
-#: src/features/chat-tools.tsx:273
+#: src/features/chat-tools.tsx:274
 msgid "read {reads} files"
 msgstr "read {reads} files"
 
@@ -5336,7 +5336,7 @@ msgstr "Restore auto title"
 msgid "Restoring the backup"
 msgstr "Restoring the backup"
 
-#: src/features/chat-tools.tsx:220
+#: src/features/chat-tools.tsx:221
 msgid "Result"
 msgstr "Result"
 
@@ -5456,8 +5456,8 @@ msgstr "run failed"
 msgid "run finished"
 msgstr "run finished"
 
-#: src/features/chat-tools.tsx:86
-#: src/features/chat-tools.tsx:114
+#: src/features/chat-tools.tsx:87
+#: src/features/chat-tools.tsx:115
 msgid "Run in background"
 msgstr "Run in background"
 
@@ -5494,7 +5494,7 @@ msgstr "Run this on the host, then open the link it prints on that device:"
 msgid "running"
 msgstr "running"
 
-#: src/features/chat-tools.tsx:142
+#: src/features/chat-tools.tsx:143
 #: src/features/collab-metrics.tsx:150
 #: src/features/console-status-band.tsx:27
 #: src/features/session-worktree-manager.tsx:120
@@ -5774,7 +5774,7 @@ msgstr "Send after this turn"
 msgid "Send again"
 msgstr "Send again"
 
-#: src/features/chat-tools.tsx:67
+#: src/features/chat-tools.tsx:68
 msgid "Send Ctrl+B: the running command keeps going in the background and the agent carries on"
 msgstr "Send Ctrl+B: the running command keeps going in the background and the agent carries on"
 

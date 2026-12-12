@@ -81,7 +81,7 @@ msgstr "{count} 个会话"
 msgid "{count} shells running"
 msgstr "{count} 个 Shell 运行中"
 
-#: src/features/chat-tools.tsx:274
+#: src/features/chat-tools.tsx:275
 msgid "{count} tool calls"
 msgstr "共 {count} 次工具调用"
 
@@ -97,7 +97,7 @@ msgstr "{days} 天前"
 #~ msgid "{earlier} earlier calls"
 #~ msgstr "还有 {earlier} 个更早的调用"
 
-#: src/features/chat-tools.tsx:345
+#: src/features/chat-tools.tsx:330
 msgid "{extra} earlier calls"
 msgstr "还有 {extra} 个更早的调用"
 
@@ -970,7 +970,7 @@ msgstr "仅可在本机打开终端"
 msgid "Avatar"
 msgstr "头像"
 
-#: src/components/ui/sheet.tsx:166
+#: src/components/ui/sheet.tsx:173
 #: src/features/console-collab.tsx:320
 #: src/features/console-host.tsx:94
 #: src/features/console-me.tsx:415
@@ -1215,7 +1215,7 @@ msgstr "提出异议"
 #~ msgid "Change send timing"
 #~ msgstr "更改发送时机"
 
-#: src/features/chat-tools.tsx:271
+#: src/features/chat-tools.tsx:272
 msgid "changed {edited} files +{added} −{removed}"
 msgstr "改了 {edited} 个文件 +{added} −{removed}"
 
@@ -1357,7 +1357,7 @@ msgstr "由 CLI 自动选择"
 msgid "Click to switch permission mode"
 msgstr "点击切换权限模式"
 
-#: src/components/ui/sheet.tsx:191
+#: src/components/ui/sheet.tsx:199
 #: src/features/image-viewer.tsx:151
 #: src/features/session-retitle.tsx:143
 #: src/features/ticket-pipeline.tsx:93
@@ -2277,7 +2277,7 @@ msgstr "文档"
 msgid "done"
 msgstr "完成"
 
-#: src/features/chat-tools.tsx:145
+#: src/features/chat-tools.tsx:146
 #: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:36
@@ -2832,7 +2832,7 @@ msgstr "后台执行"
 msgid "Held by interactive session"
 msgstr "交互会话接管中"
 
-#: src/features/chat-tools.tsx:345
+#: src/features/chat-tools.tsx:330
 msgid "Hide earlier calls"
 msgstr "收起更早的调用"
 
@@ -3631,8 +3631,8 @@ msgstr "早间"
 #~ msgid "Move {title} (↑ / ↓)"
 #~ msgstr "移动 {title}（↑ / ↓）"
 
-#: src/features/chat-tools.tsx:86
-#: src/features/chat-tools.tsx:111
+#: src/features/chat-tools.tsx:87
+#: src/features/chat-tools.tsx:112
 msgid "Moved to background"
 msgstr "已转到后台"
 
@@ -4819,7 +4819,7 @@ msgstr "额度受限"
 msgid "Quota query"
 msgstr "额度查询"
 
-#: src/features/chat-tools.tsx:272
+#: src/features/chat-tools.tsx:273
 msgid "ran {commands} commands"
 msgstr "运行 {commands} 条命令"
 
@@ -4831,7 +4831,7 @@ msgstr "范围"
 msgid "Re-title from recent work"
 msgstr "按最新进展重新命名"
 
-#: src/features/chat-tools.tsx:273
+#: src/features/chat-tools.tsx:274
 msgid "read {reads} files"
 msgstr "读了 {reads} 个文件"
 
@@ -5333,7 +5333,7 @@ msgstr "恢复自动标题"
 msgid "Restoring the backup"
 msgstr "恢复备份"
 
-#: src/features/chat-tools.tsx:220
+#: src/features/chat-tools.tsx:221
 msgid "Result"
 msgstr "结果"
 
@@ -5453,8 +5453,8 @@ msgstr "运行失败"
 msgid "run finished"
 msgstr "运行结束"
 
-#: src/features/chat-tools.tsx:86
-#: src/features/chat-tools.tsx:114
+#: src/features/chat-tools.tsx:87
+#: src/features/chat-tools.tsx:115
 msgid "Run in background"
 msgstr "转到后台"
 
@@ -5491,7 +5491,7 @@ msgstr "在主机上运行下面的命令，再到那台设备上打开它生成
 msgid "running"
 msgstr "运行中"
 
-#: src/features/chat-tools.tsx:142
+#: src/features/chat-tools.tsx:143
 #: src/features/collab-metrics.tsx:150
 #: src/features/console-status-band.tsx:27
 #: src/features/session-worktree-manager.tsx:120
@@ -5771,7 +5771,7 @@ msgstr "本轮完成后发送"
 msgid "Send again"
 msgstr "仍要重发"
 
-#: src/features/chat-tools.tsx:67
+#: src/features/chat-tools.tsx:68
 msgid "Send Ctrl+B: the running command keeps going in the background and the agent carries on"
 msgstr "发送 Ctrl+B：正在跑的命令转到后台继续执行，智能体接着往下做"
 

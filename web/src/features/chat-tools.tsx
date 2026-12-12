@@ -15,6 +15,7 @@ import { ToolBody } from './chat-diff'
 import { Button } from '#/components/ui/button'
 import { TextSwap } from '#/components/ui/roll'
 import { trace } from '#/lib/client-trace'
+import { useHostFileViewer } from './host-file-context'
 
 /** While a run is live: a breathing light for the call in flight, a check once it returned. */
 /**
@@ -290,6 +291,8 @@ function ToolGroupView({
       className={cn('tool-run min-w-0 px-1', entering && 'chat-reveal')}
       chevron={false}
       triggerClassName="grid min-w-0 gap-1 py-1 text-meta text-brand-label"
+      // outside the trigger: a chip opens its file, it does not fold the run
+      under={files.length ? <FileChips files={files} /> : undefined}
       title={
         <>
           <span className="flex flex-wrap items-center gap-x-1.5">
@@ -303,24 +306,6 @@ function ToolGroupView({
               ›
             </span>
           </span>
-          {files.length ? (
-            <span className="flex min-w-0 flex-wrap gap-1">
-              {files.map((file) => (
-                <span
-                  key={file.path}
-                  className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-full bg-brand-surface px-2 py-0.5 font-mono text-meta"
-                >
-                  <span className="truncate text-brand-muted">{file.name}</span>
-                  {file.added ? (
-                    <span className="text-status-done">+{file.added}</span>
-                  ) : null}
-                  {file.removed ? (
-                    <span className="text-status-error">−{file.removed}</span>
-                  ) : null}
-                </span>
-              ))}
-            </span>
-          ) : null}
         </>
       }
     >
@@ -359,6 +344,60 @@ function ToolGroupView({
         ))}
       </div>
     </Disclosure>
+  )
+}
+
+/**
+ * The files a run changed, one chip each: a tap opens the file in the host
+ * file viewer (`session.file`, traced `host-file-open`). Outside a session
+ * (previews) a chip is plain text.
+ */
+function FileChips({
+  files,
+}: {
+  files: Array<{ path: string; name: string; added: number; removed: number }>
+}) {
+  const viewer = useHostFileViewer()
+  const chip =
+    'inline-flex max-w-full min-w-0 items-center gap-1 rounded-full bg-brand-surface px-2 py-0.5 font-mono text-meta'
+  return (
+    <span className="flex min-w-0 flex-wrap gap-1 pb-1">
+      {files.map((file) => {
+        const body = (
+          <>
+            <span className="truncate text-brand-muted">{file.name}</span>
+            {file.added ? (
+              <span className="text-status-done">+{file.added}</span>
+            ) : null}
+            {file.removed ? (
+              <span className="text-status-error">−{file.removed}</span>
+            ) : null}
+          </>
+        )
+        if (!viewer?.sessionId)
+          return (
+            <span key={file.path} className={chip}>
+              {body}
+            </span>
+          )
+        const target = { path: file.path, label: file.name }
+        return (
+          <Button
+            key={file.path}
+            variant="plain"
+            size="none"
+            type="button"
+            title={file.path}
+            data-tool-file={file.path}
+            onPointerEnter={() => viewer.prefetchFile?.(target)}
+            onClick={() => viewer.openFile(target)}
+            className={cn(chip, 'hover:bg-brand-soft')}
+          >
+            {body}
+          </Button>
+        )
+      })}
+    </span>
   )
 }
 

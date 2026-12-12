@@ -20,6 +20,7 @@ export function Disclosure({
   triggerClassName,
   panelClassName,
   aside,
+  under,
   children,
   ...props
 }: Omit<ComponentProps<typeof BaseCollapsible.Root>, 'title' | 'children'> & {
@@ -27,6 +28,9 @@ export function Disclosure({
   /** a control pinned at the title row's top-right, outside the trigger; the
    * title must float a same-size spacer (`float-right`) to keep text off it */
   aside?: React.ReactNode
+  /** a row right under the title, outside the trigger, shown open or
+   * folded: controls of its own (a file chip that opens the file) */
+  under?: React.ReactNode
   /** false: the title lays out its own row (a divider line, say) */
   chevron?: boolean
   className?: string
@@ -65,6 +69,7 @@ export function Disclosure({
       ) : (
         trigger
       )}
+      {under}
       <BaseCollapsible.Panel className="motion-collapse">
         <div className={panelClassName}>{children}</div>
       </BaseCollapsible.Panel>

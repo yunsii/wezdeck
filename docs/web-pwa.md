@@ -137,8 +137,10 @@ Surveyed fe1 (`~/work/fe1/cloud/apps/team`) and forge
    IndexedDB cache so opening them is instant. A run opens in a bottom
    sheet (transcript, prompt). Connection status lives in 我的 › 连接;
    `<main data-remote-mode>` exposes the mode to CDP.
-   Re-tap active tab = scroll top + refresh; sheets swipe down / Android
-   back closes. No pull-to-refresh (neither reference has it).
+   Re-tap active tab = scroll top + refresh; bottom sheets swipe down /
+   Android back closes; full-window sheets never swipe, one header button
+   leaves (‹ on a step, × at the top). Tool-run file chips open the file.
+   No pull-to-refresh (neither reference has it).
 5. **Wide screens (≥ 768 px, 2026-11-23; Telegram rail 2026-11-27)**: no mobile layout blown up.
    Left nav is a 72 px Telegram Desktop icon rail (multiple of 8 so 2.625×
    HiDPI lands on integer device pixels; WezDeck mark top, 会话 / 工单

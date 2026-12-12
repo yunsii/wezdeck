@@ -3,6 +3,7 @@
 // covers: web/src/features/host-file-context.tsx web/src/features/mermaid-block.tsx
 // covers: web/src/features/chat-markdown.tsx web/src/features/doc-code-block.tsx
 // covers: web/src/components/ui/sheet.tsx
+// covers: web/src/features/chat-tools.tsx web/src/components/ui/disclosure.tsx
 // covers: native/wezdeck-host/session_file.go native/wezdeck-host/agent_agy.go
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -203,6 +204,7 @@ function createSessionFixture() {
   return {
     sessionId,
     codePath,
+    artifactPath,
     cleanup() {
       try {
         tmux('kill-server')
@@ -481,6 +483,18 @@ describe.runIf(attention && devicesFile)(
       expect(await page.locator('code', { hasText: 'npm test' }).count()).toBe(
         1,
       )
+      // a changed-file chip under a tool run opens that file, without
+      // folding the run open
+      const chip = page.locator(`[data-tool-file="${fixture.artifactPath}"]`)
+      await chip.waitFor({ timeout: 10_000 })
+      await chip.click()
+      const chipSheet = page.getByTestId('host-file-sheet')
+      await chipSheet.waitFor({ timeout: 10_000 })
+      expect(await chipSheet.innerText()).toContain('design-plan.md')
+      await page.keyboard.press('Escape')
+      await chipSheet.waitFor({ state: 'hidden', timeout: 5_000 })
+      expect(await page.locator('.tool-run [data-panel-open]').count()).toBe(0)
+
       await card.getByTestId('artifact-open').click()
 
       const sheet = page.getByTestId('host-file-sheet')

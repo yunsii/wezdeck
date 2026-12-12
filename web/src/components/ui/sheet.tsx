@@ -24,6 +24,12 @@ function stopSwipeWhenWide(event: React.SyntheticEvent) {
   if (matchMedia('(min-width: 768px)').matches) event.stopPropagation()
 }
 
+/** a full-window page is left by its header button, the system back or
+ * Esc: a pull-down was a second, accidental way out while scrolling code */
+function stopSwipe(event: React.SyntheticEvent) {
+  event.stopPropagation()
+}
+
 export function Sheet({
   open,
   onOpenChange,
@@ -106,8 +112,9 @@ export function Sheet({
             // Viewport's swipe handlers, which took a press that drifted a
             // pixel on a non-button control (a span switch) as a swipe and sent
             // its click to the popup (2026-12-04). The phone sheet still swipes.
-            onPointerDown={stopSwipeWhenWide}
-            onTouchStart={stopSwipeWhenWide}
+            // A full-window page never swipes, phone included.
+            onPointerDown={fullscreen ? stopSwipe : stopSwipeWhenWide}
+            onTouchStart={fullscreen ? stopSwipe : stopSwipeWhenWide}
             data-testid={testId}
             data-write={write ? '' : undefined}
             data-fullscreen={fullscreen ? 'true' : undefined}
@@ -155,7 +162,7 @@ export function Sheet({
               <div
                 className={cn(
                   'flex items-center gap-2',
-                  onBack && !fullscreen ? 'justify-start' : 'justify-between',
+                  onBack ? 'justify-start' : 'justify-between',
                 )}
               >
                 <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -186,7 +193,8 @@ export function Sheet({
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
                   {actions}
-                  {fullscreen || !onBack ? (
+                  {/* one way out of the header: ‹ on a step, × at the top */}
+                  {!onBack ? (
                     <Drawer.Close
                       aria-label={t`Close`}
                       className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-brand-muted outline-none hover:bg-brand-soft hover:text-brand-text focus-visible:ring-2 focus-visible:ring-brand-running"

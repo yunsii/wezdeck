@@ -48,6 +48,8 @@ describe('Git status panel', () => {
   it('explains the counts and lists files and commits', async () => {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
       locale: 'zh-CN',
     })
     const page = await context.newPage()
@@ -75,6 +77,28 @@ describe('Git status panel', () => {
       .toEqual([0, 390, 844])
     const detail = page.getByTestId('git-detail')
     await detail.waitFor({ timeout: 20_000 })
+    // a full-window page: × only at the top, and a long pull down from the
+    // header leaves it open (no swipe-to-dismiss)
+    const back = sheet.getByRole('button', { name: '返回' })
+    const close = sheet.getByRole('button', { name: '关闭' })
+    expect(await close.count()).toBe(1)
+    expect(await back.count()).toBe(0)
+    const cdp = await context.newCDPSession(page)
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: 195, y: 40 }],
+    })
+    for (let step = 1; step <= 10; step++)
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x: 195, y: 40 + 40 * step }],
+      })
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    })
+    await page.waitForTimeout(600)
+    expect(await sheet.isVisible()).toBe(true)
     const text = (await detail.innerText()).replace(/\s+/g, ' ')
     expect(text).toContain('master → origin/master')
     expect(text).toContain('已暂存 1 个，已修改 2 个，未跟踪 3 个')
@@ -143,6 +167,9 @@ describe('Git status panel', () => {
     expect(await diff.locator('[data-row=add]').count()).toBe(3)
     expect(await diff.locator('[data-row=del]').count()).toBe(2)
     expect(await diff.innerText()).toContain('checkoutStatus(cwd)')
+    // a step: ‹ only
+    expect(await back.count()).toBe(1)
+    expect(await close.count()).toBe(0)
     await page.keyboard.press('Escape')
     await detail.waitFor({ timeout: 5_000 })
     expect(await sheet.isVisible()).toBe(true)
