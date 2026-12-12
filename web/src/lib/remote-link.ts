@@ -49,8 +49,14 @@ const PING_MS = 2_000
 const PONG_MISS_LIMIT = 3
 const WAKE_PROBE_MS = 4_000
 const RPC_TIMEOUT_MS = 10_000
-const SLOW_WORKTREE_WRITE = /^worktree\.(recycle|remove)$/
+// session.delete reclaims the checkout too: 15.6 s on 2026-12-12, so the
+// 10 s cap reported a failure for an archive the host finished
+const SLOW_WORKTREE_WRITE = /^(worktree\.(recycle|remove)|session\.delete)$/
 const RECONNECT_GRACE_MS = 6_000
+
+export function writeTimeoutMs(action: string) {
+  return SLOW_WORKTREE_WRITE.test(action) ? 90_000 : RPC_TIMEOUT_MS
+}
 const OFFLINE_RTC_GRACE_MS = 2_000
 
 type Frame = Record<string, unknown> & { t: string; id?: string }
@@ -460,7 +466,7 @@ class RemoteLink {
 
   private async rpcOnce(action: string, args: Record<string, unknown>) {
     this.start()
-    const timeoutMs = SLOW_WORKTREE_WRITE.test(action) ? 90_000 : RPC_TIMEOUT_MS
+    const timeoutMs = writeTimeoutMs(action)
     if (!this.token()) throw new Error(NOT_PAIRED)
     if (!(await this.ready(timeoutMs))) throw notReadyError(this.state.mode)
     if (!OPEN_ACTIONS.has(action)) await this.sayHello()
