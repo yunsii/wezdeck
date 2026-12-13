@@ -32,7 +32,18 @@ func switchConversation(args json.RawMessage) (any, error) {
 	}
 	source, err := guardSession(request.ID)
 	if err != nil {
-		return nil, err
+		// a dormant pane is a shell: wake its agent first, as a send does,
+		// so the switch below replaces a real agent pane
+		resumed, resumeErr := resumeDormantForSend(request.ID, "switch")
+		if resumeErr != nil {
+			return nil, fmt.Errorf("session.switch: the dormant session could not be resumed: %w", resumeErr)
+		}
+		if !resumed {
+			return nil, err
+		}
+		if source, err = guardSession(request.ID); err != nil {
+			return nil, err
+		}
 	}
 	_, cwd, command, _, profile, alive := paneState(source)
 	if !alive || cwd == "" || profile == "" || !isAgentPane(command, source) ||

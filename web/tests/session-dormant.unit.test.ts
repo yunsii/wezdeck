@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { acceptsDormantInput, canSendTo } from '#/features/session-dormant'
+import {
+  acceptsDormantInput,
+  canActOn,
+  canSendTo,
+} from '#/features/session-dormant'
 import type { Detail } from '#/features/session-detail-types'
 
 const detail = (extra: Partial<Detail>) => ({ id: 's', ...extra }) as Detail
@@ -36,5 +40,16 @@ describe('resumable sessions take messages', () => {
     expect(acceptsDormantInput(undefined)).toBe(true)
     expect(canSendTo(detail({}), 'pending', '')).toBe(false)
     expect(canSendTo(detail({}), 'approved', 'blocked')).toBe(false)
+  })
+  it('offers 新对话 / 切换会话 on a resumable session, not an archived one', () => {
+    const dormant = detail({
+      read_only: true,
+      dormant: true,
+      can_recover: true,
+    })
+    expect(canActOn(dormant, 'approved', false)).toBe(true)
+    expect(canActOn(dormant, 'approved', true)).toBe(false)
+    expect(canActOn(dormant, 'pending', false)).toBe(false)
+    expect(canActOn(detail({ read_only: true }), 'approved', false)).toBe(false)
   })
 })

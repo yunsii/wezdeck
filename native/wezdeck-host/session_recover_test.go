@@ -264,3 +264,24 @@ func TestSendDuringManualResumeWaitsAndDelivers(t *testing.T) {
 		time.Sleep(50 * time.Millisecond)
 	}
 }
+
+// 切换会话 from a dormant session wakes its agent first, so the switch checks
+// the target against a live source pane instead of refusing the shell.
+func TestSwitchFromDormantSessionResumesSourceFirst(t *testing.T) {
+	const id = "77777777-9999-aaaa-bbbb-cccccccccccc"
+	agent := fakeAgentBin(t, "claude", "cat")
+	socket, pane, run := dormantSendFixture(t, id, func(string) string {
+		return fmt.Sprintf("[[ \"$WEZDECK_RESUME_SESSION_ID\" == %q && \"$1\" == claude ]] || exit 1\nsleep 0.3\nprintf 'Claude ready\\n'\nexec %q\n", id, agent)
+	})
+	const target = "66666666-9999-aaaa-bbbb-cccccccccccc"
+	_, err := switchConversation(json.RawMessage(fmt.Sprintf(`{"id":%q,"target":%q}`, id, target)))
+	if err == nil || strings.Contains(err.Error(), "source pane is unavailable") || strings.Contains(err.Error(), "could not be resumed") {
+		t.Fatalf("the dormant source should resume and only the unknown target be refused, got %v", err)
+	}
+	if got := run("show-options", "-p", "-v", "-q", "-t", pane, "@wezdeck_dormant"); got != "" {
+		t.Fatalf("resumed pane must drop the dormant marker, got %q", got)
+	}
+	if !paneHasAgentProcess(socket, pane) {
+		t.Fatal("the agent must run in the source pane")
+	}
+}

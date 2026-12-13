@@ -7,13 +7,14 @@ import { Sheet } from '#/components/ui/sheet'
 import { trace } from '#/lib/client-trace'
 import { HandoffActions } from './session-handoff'
 import { KeyPanel } from './session-key-panel'
+import type { Detail } from './session-detail-types'
 import { RestartActions } from './session-restart'
 
 export function SessionActionsSheet({
   id,
   agent,
   agentProfile,
-  running,
+  detail,
   disabled,
   open,
   onOpenChange,
@@ -24,7 +25,10 @@ export function SessionActionsSheet({
   id: string
   agent?: string
   agentProfile?: string
-  running: boolean
+  detail: Pick<
+    Detail,
+    'status' | 'running_kind' | 'interrupt_pending' | 'read_only'
+  >
   disabled: boolean
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -37,6 +41,13 @@ export function SessionActionsSheet({
 }) {
   const { t } = useLingui()
   const close = () => onOpenChange(false)
+  const running =
+    detail.status === 'running' &&
+    detail.running_kind !== 'background' &&
+    !detail.interrupt_pending
+  // read-only but resumable (dormant, agent exited): new / switch
+  // conversation wake the agent first; keys and handoff would reach the shell
+  const paneDisabled = detail.read_only === true
   return (
     <Sheet
       open={open}
@@ -92,7 +103,7 @@ export function SessionActionsSheet({
           panelClassName="pb-2"
         >
           <KeyPanel
-            disabled={disabled}
+            disabled={disabled || paneDisabled}
             onKey={(key) => void onRun('key', { key })}
             onClose={close}
           />
@@ -111,7 +122,7 @@ export function SessionActionsSheet({
             id={id}
             agent={agent}
             agentProfile={agentProfile}
-            disabled={disabled}
+            disabled={disabled || paneDisabled}
             onDone={close}
           />
         </Disclosure>

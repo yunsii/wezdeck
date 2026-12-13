@@ -12,3 +12,9 @@ export const canSendTo = (
   deviceState: string,
   blocked: unknown,
 ) => acceptsDormantInput(data) && deviceState === 'approved' && !blocked
+/** header actions (新对话, 切换会话): a resumable session wakes for them too */
+export const canActOn = (
+  data: Detail | undefined,
+  deviceState: string,
+  sending: boolean,
+) => acceptsDormantInput(data) && deviceState === 'approved' && !sending

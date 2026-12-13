@@ -432,11 +432,7 @@ export function SessionHeader({
               id={id}
               agent={data.agent}
               agentProfile={profile}
-              running={
-                data.status === 'running' &&
-                data.running_kind !== 'background' &&
-                !data.interrupt_pending
-              }
+              detail={data}
               disabled={!canWrite}
               open={actionsOpen}
               onOpenChange={setActionsOpen}

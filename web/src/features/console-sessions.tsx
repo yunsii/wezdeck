@@ -5,7 +5,7 @@
 import { useLingui } from '@lingui/react/macro'
 import type { QueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
-import { acceptsDormantInput, canSendTo } from './session-dormant'
+import { acceptsDormantInput, canActOn, canSendTo } from './session-dormant'
 
 import type { LedTone } from '#/components/deck/led'
 import { FormDock } from '#/components/deck/dock'
@@ -425,7 +425,7 @@ export function SessionDetail({ id }: { id: string }) {
           visibleUsage={visibleUsage}
           onBack={back}
           renameDisabled={readOnly || sending || device.state !== 'approved'}
-          canWrite={!readOnly && !sending && device.state === 'approved'}
+          canWrite={canActOn(data, device.state, sending)}
           onRun={run}
           onNewConversation={() =>
             send({ text: '/new', attachments: [], note: '' })
@@ -522,7 +522,7 @@ export function SessionDetail({ id }: { id: string }) {
             onVisibleUsage={setVisibleUsage}
             onRun={onStatusRun}
           />
-          {!readOnly && resume.element}
+          {acceptsDormantInput(data) && resume.element}
           {sentHistory.sheet}
           {sentToTicket.sheet}
         </FormDock>

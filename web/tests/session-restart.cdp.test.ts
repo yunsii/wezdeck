@@ -376,9 +376,13 @@ describe.runIf(attention && devicesFile && stack)(
       expect(await actions.locator('[data-restart=new] kbd').isVisible()).toBe(
         false,
       )
+      // the label is the action, not the slash command behind it
       await expect
         .poll(() => actions.locator('[data-restart=new]').textContent())
-        .toContain('/new')
+        .toContain('新对话')
+      expect(
+        await actions.locator('[data-restart=new]').textContent(),
+      ).not.toContain('/new')
       expect(
         await actions
           .locator('[data-restart=fresh], [data-restart=resume]')

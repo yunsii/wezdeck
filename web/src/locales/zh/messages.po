@@ -3180,7 +3180,7 @@ msgstr "公网"
 msgid "interrupt"
 msgstr "打断"
 
-#: src/features/session-actions.tsx:62
+#: src/features/session-actions.tsx:73
 msgid "Interrupt"
 msgstr "中断"
 
@@ -3790,12 +3790,13 @@ msgstr "网络与远控"
 
 #: src/features/session-restart.tsx:46
 #: src/features/session-restart.tsx:88
+#: src/features/session-restart.tsx:103
 msgid "New conversation"
-msgstr "新开会话"
+msgstr "新对话"
 
 #: src/features/session-restart.tsx:103
-msgid "New conversation (/new)"
-msgstr "新对话 /new"
+#~ msgid "New conversation (/new)"
+#~ msgstr "新对话 /new"
 
 #: src/features/session-send.ts:451
 msgid "New conversation started"
@@ -5957,7 +5958,7 @@ msgstr "打开已发送消息记录"
 msgid "Session"
 msgstr "会话"
 
-#: src/features/session-actions.tsx:44
+#: src/features/session-actions.tsx:55
 #: src/features/session-header.tsx:398
 msgid "Session actions"
 msgstr "会话操作"
@@ -6454,11 +6455,11 @@ msgstr "摘要"
 msgid "Swap used"
 msgstr "交换空间使用率"
 
-#: src/features/session-actions.tsx:104
+#: src/features/session-actions.tsx:115
 msgid "Switch agent"
 msgstr "切换智能体"
 
-#: src/features/session-actions.tsx:82
+#: src/features/session-actions.tsx:93
 #: src/features/session-commands.tsx:192
 msgid "Switch conversation"
 msgstr "切换会话"
@@ -6661,7 +6662,7 @@ msgstr "已切换终端"
 msgid "Terminal hotkeys observed"
 msgstr "已观测的终端快捷键"
 
-#: src/features/session-actions.tsx:88
+#: src/features/session-actions.tsx:99
 msgid "Terminal keys"
 msgstr "终端按键"
 

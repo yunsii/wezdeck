@@ -1,4 +1,4 @@
-// 新对话 (/new) in the header's 会话操作 Sheet: asks first, in place — the
+// 新对话 in the header's 会话操作 Sheet: asks first, in place — the
 // button turns into what it will do plus 确认 / 取消 (focus on 确认, Esc
 // cancels). /new starts the next chat of the same WezDeck session; the row
 // and URL stay (docs/session-identity.md).
@@ -100,7 +100,7 @@ export function RestartActions({
         className={action}
       >
         <SquarePlus size={17} aria-hidden />
-        {t`New conversation (/new)`}
+        {t`New conversation`}
         <kbd
           aria-hidden
           className="ml-auto hidden shrink-0 font-mono text-meta text-brand-label md:inline"
