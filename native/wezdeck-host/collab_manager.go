@@ -458,9 +458,23 @@ func managerPasteText(text string, attachments []string) string {
 	payloadText := text
 	if len(attachments) > 0 {
 		var lines []string
-		for i, name := range attachments {
-			if p, ok := resolveUploadPath(name); ok {
-				lines = append(lines, fmt.Sprintf("图片%d: %s", i+1, p))
+		image, file := 0, 0
+		for _, name := range attachments {
+			// numbered by position like the composer's tokens, even past a
+			// file that is gone
+			data := isDataFile(name)
+			if data {
+				file++
+			} else {
+				image++
+			}
+			p, ok := resolveUploadPath(name)
+			switch {
+			case !ok:
+			case data:
+				lines = append(lines, dataFileLine(file, p, name))
+			default:
+				lines = append(lines, fmt.Sprintf("图片%d: %s", image, p))
 			}
 		}
 		if len(lines) > 0 {

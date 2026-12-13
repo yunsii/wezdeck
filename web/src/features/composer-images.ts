@@ -2,6 +2,9 @@
 // host-uploaded attachments): previews as object URLs (local) or cached host
 // thumbnails (uploaded); each leaves [图片N] at the caret, removing drops its
 // token and renumbers the rest (composer-tokens.ts).
+// Data files (a zip export, csv, gpx …) share the list and its limit but
+// leave no token: the host numbers them 文件N apart from the images, so an
+// image's number counts images only (imageNumber).
 // Kept with the draft: the text is in localStorage (useDraft), the images in
 // IndexedDB per draft key, so a reload brings back both.
 import { createStore, del, get, set } from 'idb-keyval'
@@ -13,6 +16,44 @@ import { rememberUploadedImage } from '#/lib/upload-image'
 import { dropToken, imageToken, insertTokens } from './composer-tokens'
 
 export const MAX_IMAGES = 5
+
+/** what the host accepts as a data file, by extension (remote_upload.go uploadDataExt) */
+export const DATA_FILE_EXTS = [
+  'zip',
+  'csv',
+  'tsv',
+  'txt',
+  'json',
+  'xml',
+  'gpx',
+  'fit',
+  'tcx',
+]
+export const DATA_FILE_ACCEPT = DATA_FILE_EXTS.map((ext) => `.${ext}`).join(',')
+/** remote_upload.go uploadDataFileMax */
+export const MAX_DATA_FILE_BYTES = 64 * 1024 * 1024
+
+const extOf = (name: string) =>
+  /\.([^./]+)$/.exec(name)?.[1]?.toLowerCase() ?? ''
+
+/** a picked file that goes up as-is (no shrink) */
+export const isDataFile = (file: File) =>
+  !file.type.startsWith('image/') && DATA_FILE_EXTS.includes(extOf(file.name))
+
+/** an image or a data file of an accepted type and size */
+export const isPickable = (file: File) =>
+  file.type.startsWith('image/') ||
+  (isDataFile(file) && file.size <= MAX_DATA_FILE_BYTES)
+
+/** uploaded data files are stored as file-… (images img-…) */
+export const isDataFileName = (name: string) => name.startsWith('file-')
+
+export const isFileEntry = (entry: ComposerImage) =>
+  entry.kind === 'local' ? isDataFile(entry.file) : isDataFileName(entry.name)
+
+/** the 图片N number of the entry at `index`: images counted, files not */
+export const imageNumber = (entries: Array<ComposerImage>, index: number) =>
+  entries.slice(0, index + 1).filter((entry) => !isFileEntry(entry)).length
 
 export type ComposerImage =
   | { kind: 'local'; key: string; file: File; url: string }
@@ -95,6 +136,17 @@ export async function materializeAttachments(
     }
     uploadedCount += 1
     onProgress?.(uploadedCount, localTotal)
+    if (isDataFile(image.file)) {
+      out.push(
+        await uploadBlob(
+          image.file,
+          image.file.type,
+          undefined,
+          image.file.name,
+        ),
+      )
+      continue
+    }
     const small = await shrinkImage(image.file)
     const name = await uploadBlob(small, 'image/jpeg')
     rememberUploadedImage(name, small)
@@ -184,7 +236,7 @@ export function usePickedImages(
   const pick = (files: Iterable<File> | null) => {
     const room = MAX_IMAGES - images.length
     const added: Array<ComposerImage> = [...(files ?? [])]
-      .filter((file) => file.type.startsWith('image/'))
+      .filter(isPickable)
       .slice(0, room)
       .map((file) => ({
         kind: 'local',
@@ -193,7 +245,14 @@ export function usePickedImages(
         url: URL.createObjectURL(file),
       }))
     if (!added.length) return
-    const tokens = added.map((_, i) => imageToken(images.length + i + 1))
+    const before = images.filter((image) => !isFileEntry(image)).length
+    const tokens = added
+      .filter((image) => !isFileEntry(image))
+      .map((_, i) => imageToken(before + i + 1))
+    if (!tokens.length) {
+      setImages((current) => [...current, ...added])
+      return
+    }
     const box = getTextarea()
     // the caret survives a blur (the file picker took focus)
     const caret =
@@ -209,8 +268,9 @@ export function usePickedImages(
   }
 
   const remove = (key: string) => {
-    const n = images.findIndex((image) => image.key === key) + 1
-    if (n > 0) setText((current) => dropToken(current, n))
+    const at = images.findIndex((image) => image.key === key)
+    if (at >= 0 && !isFileEntry(images[at]))
+      setText((current) => dropToken(current, imageNumber(images, at)))
     setImages((current) => {
       const gone = current.find((image) => image.key === key)
       if (gone?.kind === 'local') URL.revokeObjectURL(gone.url)

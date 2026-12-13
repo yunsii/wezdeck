@@ -33,7 +33,7 @@ export const endsWithNote = (text: string, typed: string) => {
 /**
  * The text the host will put into the pane for a send: what was typed, then
  * the attachment note exactly as the relay writes it (remote_upload.go
- * attachmentNote: images numbered in order, a diagnostics file labelled
+ * attachmentNote: images and data files numbered apart, a diagnostics file labelled
  * 客户端诊断; bare names suffice — the page reads only the base name). The
  * queued bubble renders it, so it looks like the message it becomes.
  */
@@ -43,10 +43,13 @@ export function withAttachmentNote(typed: string, names: Array<string> = []) {
   // twice in the queued bubble until the transcript line replaced it.
   if (!names.length || noteAt(typed)) return typed
   let image = 0
+  let file = 0
   const lines = names.map((name) => {
     const label = name.startsWith('diagnostics-')
       ? '客户端诊断'
-      : `图片${(image += 1)}`
+      : name.startsWith('file-')
+        ? `文件${(file += 1)}`
+        : `图片${(image += 1)}`
     return `- ${label}: ${name}`
   })
   const note = [ATTACHMENT_MARKS[0], ...lines].join('\n')

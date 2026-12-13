@@ -128,7 +128,8 @@ func runWriteAction(action string, args json.RawMessage, via, device string, cli
 	case "upload":
 		result, err = uploadChunk(args)
 		if done, ok := result.(map[string]any); ok && done["name"] != nil {
-			logf("upload", "via=%s device=%s name=%s bytes=%v", via, device, done["name"], done["bytes"])
+			name, _ := done["name"].(string)
+			logf("upload", "via=%s device=%s name=%s bytes=%v", via, device, uploadLogName(name), done["bytes"])
 		}
 		if err == nil {
 			return result, nil // one log row per finished file, not per chunk

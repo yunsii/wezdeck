@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
 import {
+  FilePlus,
   History,
   ImagePlus,
   Plus,
@@ -13,6 +14,7 @@ import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
 import { Sheet } from '#/components/ui/sheet'
 import { trace } from '#/lib/client-trace'
+import { DATA_FILE_ACCEPT } from './composer-images'
 import { DeferredMenuItem } from './session-deferred-menu-item'
 import {
   SessionDeliveryOptions,
@@ -116,6 +118,28 @@ export function ComposerTools({
                   variant="bare"
                   type="file"
                   accept="image/*"
+                  multiple
+                  className="sr-only"
+                  onChange={(event) => {
+                    onPickImage(event.target.files)
+                    event.target.value = ''
+                    close()
+                  }}
+                />
+              </label>
+            ) : null}
+            {writable && canPickImage ? (
+              <label className={`${row} cursor-pointer`}>
+                <FilePlus size={19} aria-hidden className="text-brand-muted" />
+                {t`Files`}
+                <span className="ml-auto text-meta text-brand-label">
+                  {t`zip, csv, gpx …`}
+                </span>
+                <Input
+                  variant="bare"
+                  type="file"
+                  data-testid="composer-pick-file"
+                  accept={DATA_FILE_ACCEPT}
                   multiple
                   className="sr-only"
                   onChange={(event) => {

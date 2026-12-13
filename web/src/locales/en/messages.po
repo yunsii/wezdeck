@@ -64,8 +64,8 @@ msgid "{count} background still running"
 msgstr "{count} background still running"
 
 #: src/features/console-sessions.tsx:307
-#: src/features/message-composer.tsx:159
-#: src/features/message-composer.tsx:190
+#: src/features/message-composer.tsx:172
+#: src/features/message-composer.tsx:203
 msgid "{count} images"
 msgstr "{count} images"
 
@@ -1361,7 +1361,7 @@ msgstr "Claude wants to leave plan mode and start on this plan"
 msgid "Clear"
 msgstr "Clear"
 
-#: src/features/session-composer-tools.tsx:214
+#: src/features/session-composer-tools.tsx:238
 msgid "Clear input"
 msgstr "Clear input"
 
@@ -1508,7 +1508,7 @@ msgid "Command sent: {command}"
 msgstr "Command sent: {command}"
 
 #: src/features/session-commands.tsx:464
-#: src/features/session-composer-tools.tsx:144
+#: src/features/session-composer-tools.tsx:168
 msgid "Commands"
 msgstr "Commands"
 
@@ -2567,8 +2567,8 @@ msgstr "Exit"
 msgid "Expand child tickets"
 msgstr "Expand child tickets"
 
-#: src/features/message-composer.tsx:448
-#: src/features/message-composer.tsx:449
+#: src/features/message-composer.tsx:459
+#: src/features/message-composer.tsx:460
 msgid "Expand message editor"
 msgstr "Expand message editor"
 
@@ -2577,7 +2577,7 @@ msgid "Expand sessions"
 msgstr "Expand sessions"
 
 #: src/features/chat-images.tsx:64
-#: src/features/composer-picked.tsx:34
+#: src/features/composer-picked.tsx:36
 msgid "Expired"
 msgstr "Expired"
 
@@ -2650,6 +2650,14 @@ msgstr "File"
 msgctxt "git view"
 msgid "File"
 msgstr "File"
+
+#: src/features/session-composer-tools.tsx:134
+msgid "Files"
+msgstr "Files"
+
+#: src/features/message-composer.tsx:96
+msgid "Files over {limitMb} MB cannot be attached"
+msgstr "Files over {limitMb} MB cannot be attached"
 
 #: src/features/session-git.tsx:71
 msgid "Files: {list}."
@@ -3018,7 +3026,7 @@ msgid "Idle sessions with it wait at the end of the Inbox; not counted in its ba
 msgstr "Idle sessions with it wait at the end of the Inbox; not counted in its badge"
 
 #: src/features/chat-images.tsx:64
-#: src/features/composer-picked.tsx:34
+#: src/features/composer-picked.tsx:36
 #: src/features/host-file-image.tsx:71
 msgid "Image"
 msgstr "Image"
@@ -3032,7 +3040,7 @@ msgid "Image viewer"
 msgstr "Image viewer"
 
 #: src/features/me-input-metrics.tsx:111
-#: src/features/session-composer-tools.tsx:114
+#: src/features/session-composer-tools.tsx:116
 msgid "Images"
 msgstr "Images"
 
@@ -3122,7 +3130,7 @@ msgstr "inotify instances: {used} / {limit} ({comm} ×{count} holds {held})"
 msgid "Input activity is unavailable."
 msgstr "Input activity is unavailable."
 
-#: src/features/message-composer.tsx:206
+#: src/features/message-composer.tsx:219
 msgid "Input cleared"
 msgstr "Input cleared"
 
@@ -3631,9 +3639,9 @@ msgstr "Merges into the existing tag {next}"
 msgid "Message"
 msgstr "Message"
 
-#: src/features/session-composer-tools.tsx:72
 #: src/features/session-composer-tools.tsx:74
-#: src/features/session-composer-tools.tsx:95
+#: src/features/session-composer-tools.tsx:76
+#: src/features/session-composer-tools.tsx:97
 msgid "Message actions"
 msgstr "Message actions"
 
@@ -4369,6 +4377,10 @@ msgstr "On iOS 16.4+, tap Share → “Add to Home Screen”, then open WezDeck 
 msgid "Only applies to {profileLabel} in that repository; other agents in the same repository keep their own settings."
 msgstr "Only applies to {profileLabel} in that repository; other agents in the same repository keep their own settings."
 
+#: src/features/message-composer.tsx:99
+msgid "Only images and zip, csv, tsv, txt, json, xml, gpx, fit, tcx files can be attached"
+msgstr "Only images and zip, csv, tsv, txt, json, xml, gpx, fit, tcx files can be attached"
+
 #: src/features/remote-badge.tsx:143
 msgid "Only lets the browser reveal its LAN address so the host can connect directly; the microphone is closed immediately and nothing is recorded."
 msgstr "Only lets the browser reveal its LAN address so the host can connect directly; the microphone is closed immediately and nothing is recorded."
@@ -4382,7 +4394,7 @@ msgstr "Only reusable worktrees can be managed here"
 msgid "Only this trace"
 msgstr "Only this trace"
 
-#: src/features/message-composer.tsx:118
+#: src/features/message-composer.tsx:131
 msgid "Only up to {MAX_IMAGES} images fit in one message"
 msgstr "Only up to {MAX_IMAGES} images fit in one message"
 
@@ -4776,7 +4788,7 @@ msgstr "Preparing"
 msgid "Pressure: {tier}"
 msgstr "Pressure: {tier}"
 
-#: src/features/composer-picked.tsx:64
+#: src/features/composer-picked.tsx:127
 msgid "Preview {label}"
 msgstr "Preview {label}"
 
@@ -4837,7 +4849,7 @@ msgstr "Purpose"
 msgid "Push alerts only carry clipped titles and status labels — never prompts, source code, or diffs."
 msgstr "Push alerts only carry clipped titles and status labels — never prompts, source code, or diffs."
 
-#: src/features/composer-picked.tsx:82
+#: src/features/composer-picked.tsx:145
 msgid "Put [{label}] at the caret"
 msgstr "Put [{label}] at the caret"
 
@@ -5119,11 +5131,15 @@ msgstr "Remove {tag} from {count} session(s)?"
 msgid "Remove checkouts you no longer use (Session info › Worktrees) to free slots. The limit is set by WEZDECK_REPO_WORKTREE_LIMIT on the host."
 msgstr "Remove checkouts you no longer use (Session info › Worktrees) to free slots. The limit is set by WEZDECK_REPO_WORKTREE_LIMIT on the host."
 
+#: src/features/composer-picked.tsx:105
+msgid "Remove file"
+msgstr "Remove file"
+
 #: src/features/session-tag-filter.tsx:325
 #~ msgid "Remove from {count} session(s)?"
 #~ msgstr "Remove from {count} session(s)?"
 
-#: src/features/composer-picked.tsx:92
+#: src/features/composer-picked.tsx:155
 msgid "Remove image"
 msgstr "Remove image"
 
@@ -5454,7 +5470,7 @@ msgid "Resuming conversation…"
 msgstr "Resuming conversation…"
 
 #: src/features/chat-images.tsx:64
-#: src/features/composer-picked.tsx:34
+#: src/features/composer-picked.tsx:36
 #: src/features/console-page-error.tsx:16
 #: src/features/host-details.tsx:121
 #: src/features/host-file-sheet.tsx:364
@@ -5853,8 +5869,8 @@ msgstr "Select sample time"
 
 #: src/features/console-keys.tsx:96
 #: src/features/console-me.tsx:195
-#: src/features/message-composer.tsx:462
-#: src/features/message-composer.tsx:464
+#: src/features/message-composer.tsx:473
+#: src/features/message-composer.tsx:475
 #: src/features/ticket-manager-panel.tsx:132
 msgid "Send"
 msgstr "Send"
@@ -5904,7 +5920,7 @@ msgstr "Send the first message below."
 
 #: src/features/pending-timing-control.tsx:28
 #: src/features/pending-timing-control.tsx:33
-#: src/features/session-composer-tools.tsx:95
+#: src/features/session-composer-tools.tsx:97
 #: src/features/session-delivery-options.tsx:46
 #: src/features/session-delivery-options.tsx:78
 msgid "Send timing"
@@ -5946,7 +5962,7 @@ msgid "Sensitive tokens were redacted before leaving the host."
 msgstr "Sensitive tokens were redacted before leaving the host."
 
 #: src/features/sent-history.tsx:209
-#: src/features/session-composer-tools.tsx:181
+#: src/features/session-composer-tools.tsx:205
 msgid "Sent messages"
 msgstr "Sent messages"
 
@@ -6166,7 +6182,7 @@ msgstr "Site navigation"
 msgid "Size"
 msgstr "Size"
 
-#: src/features/session-composer-tools.tsx:166
+#: src/features/session-composer-tools.tsx:190
 #: src/features/session-skills.tsx:133
 #: src/features/session-skills.tsx:247
 msgid "Skills"
@@ -7306,7 +7322,7 @@ msgstr "Underscore"
 
 #: src/features/code-review.tsx:389
 #: src/features/composer-expansion.tsx:66
-#: src/features/message-composer.tsx:208
+#: src/features/message-composer.tsx:221
 msgid "Undo"
 msgstr "Undo"
 
@@ -7392,8 +7408,8 @@ msgstr "Updating…"
 msgid "Upload image"
 msgstr "Upload image"
 
-#: src/features/message-composer.tsx:170
-#: src/features/message-composer.tsx:181
+#: src/features/message-composer.tsx:183
+#: src/features/message-composer.tsx:194
 msgid "Uploading {step}/{total}…"
 msgstr "Uploading {step}/{total}…"
 
@@ -8065,3 +8081,7 @@ msgstr "Your own answer"
 #: src/features/ticket-reply.tsx:219
 msgid "Your reply"
 msgstr "Your reply"
+
+#: src/features/session-composer-tools.tsx:136
+msgid "zip, csv, gpx …"
+msgstr "zip, csv, gpx …"

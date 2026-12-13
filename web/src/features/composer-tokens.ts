@@ -29,12 +29,14 @@ export function mergePayloads(
   incomingText: string,
   incomingAttachments: Array<string> = [],
   maxImages = 5,
+  /** images among the existing attachments (data files carry no token) */
+  existingImages = existingCount,
 ) {
   const room = Math.max(0, maxImages - existingCount)
   const addedAttachments = incomingAttachments.slice(0, room)
   const droppedCount = Math.max(0, incomingAttachments.length - room)
-  const renumbered = existingCount > 0 && /\[图片\d+\]/.test(incomingText)
-  const shifted = offsetTokens(incomingText.trim(), existingCount)
+  const renumbered = existingImages > 0 && /\[图片\d+\]/.test(incomingText)
+  const shifted = offsetTokens(incomingText.trim(), existingImages)
   const text = existingText.trim()
     ? shifted
       ? `${existingText.trimEnd()}\n${shifted}`

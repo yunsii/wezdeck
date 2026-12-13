@@ -77,4 +77,23 @@ describe('withAttachmentNote (the queued bubble shows what the message becomes)'
     expect(endsWithNote(text, '看这里')).toBe(true)
     expect(typedText(text)).toBe('看这里')
   })
+
+  it('numbers data files apart from images in the queued note', () => {
+    expect(
+      withAttachmentNote('导入 [图片1]', [
+        'file-20261213-010203-abcd1234-export.zip',
+        'img-20261213-010203-abcd1234.jpg',
+        'file-20261213-010203-abcd5678.csv',
+      ]),
+    ).toBe(
+      [
+        '导入 [图片1]',
+        '',
+        '[网页附件]',
+        '- 文件1: file-20261213-010203-abcd1234-export.zip',
+        '- 图片1: img-20261213-010203-abcd1234.jpg',
+        '- 文件2: file-20261213-010203-abcd5678.csv',
+      ].join('\n'),
+    )
+  })
 })

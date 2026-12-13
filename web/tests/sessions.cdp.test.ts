@@ -285,7 +285,7 @@ describe.runIf(attention && devicesFile)('Phone writes into a session', () => {
       expect(await page.getByRole('button', { name: '诊断' }).count()).toBe(0)
       await page.getByTestId('composer-tools-button').click()
       await page
-        .locator('[data-testid=composer-tools] input[type=file]')
+        .locator('[data-testid=composer-tools] input[accept="image/*"]')
         .setInputFiles({
           name: 'shot.png',
           mimeType: 'image/png',
@@ -323,8 +323,7 @@ describe.runIf(attention && devicesFile)('Phone writes into a session', () => {
         await page.waitForTimeout(250)
       }
       expect(screen).toContain('[网页附件]')
-      const files = readdirSync(uploadsDir)
-      expect(files.some((name) => /^img-.*\.jpg$/.test(name))).toBe(true)
+      await sendsDataFile(page, box, tmux)
     }
 
     await commandsAndResume(page, tmux)
@@ -439,6 +438,52 @@ async function followsNewSession(
  * is not usable from a phone). The demo pane runs `cat` named claude, so the
  * host reports the agent from the pane's command (no transcript yet).
  */
+/**
+ * A data export goes up as picked, typed by its name (the MIME a phone gives
+ * a csv is often application/vnd.ms-excel), and reaches the agent as 文件N
+ * with its original name.
+ */
+async function sendsDataFile(
+  page: Page,
+  box: Locator,
+  tmux: (...args: Array<string>) => string,
+) {
+  // the screenshot sent just before is stored shrunk to a JPEG
+  const files = readdirSync(uploadsDir)
+  expect(files.some((name) => /^img-.*\.jpg$/.test(name))).toBe(true)
+  await page.getByTestId('composer-tools-button').click()
+  await page.getByTestId('composer-pick-file').setInputFiles({
+    name: '步数 导出.csv',
+    mimeType: 'application/vnd.ms-excel',
+    buffer: Buffer.from('date,steps\n2026-12-01,1000\n'),
+  })
+  await page.getByTestId('composer-file').waitFor()
+  await box.fill('导入这份数据')
+  await page.getByRole('button', { name: '发送', exact: true }).click()
+  const dataDeadline = Date.now() + 20_000
+  let screen = ''
+  while (
+    !(screen = tmux(
+      'capture-pane',
+      '-p',
+      '-J',
+      '-S',
+      '-60',
+      '-t',
+      'demo',
+    )).includes('文件1: ')
+  ) {
+    if (Date.now() > dataDeadline)
+      throw new Error(`data file never reached the pane:\n${screen}`)
+    await page.waitForTimeout(250)
+  }
+  expect(screen).toContain('原名 步数_导出.csv')
+  const stored = readdirSync(uploadsDir).find((name) =>
+    /^file-.*-步数_导出\.csv$/.test(name),
+  )
+  expect(stored).toBeTruthy()
+}
+
 async function commandsAndResume(
   page: Page,
   tmux: (...args: Array<string>) => string,

@@ -78,4 +78,17 @@ describe('composer image tokens', () => {
       renumbered: true,
     })
   })
+
+  it('shifts incoming tokens by the existing images only, not data files', () => {
+    const merged = mergePayloads(
+      '看 [图片1]',
+      2,
+      '再看 [图片1]',
+      ['img-b.jpg'],
+      5,
+      1,
+    )
+    expect(merged.text).toBe('看 [图片1]\n再看 [图片2]')
+    expect(merged.addedAttachments).toEqual(['img-b.jpg'])
+  })
 })

@@ -191,8 +191,8 @@ export const securityDiagram: Diagram = {
         en: 'Own directory only; no decoding',
       },
       body: {
-        zh: '附件只接受上传目录里的 img-* 文件名，不接受路径；对话图片只限列表里的会话；主机不解码图片；工单只能发往白名单仓库，新会话只能开在已知仓库。',
-        en: 'Attachments are bare img-* names in the uploads directory, never paths; transcript images only for listed sessions; the host decodes no image; tickets go only to allowlisted repositories and sessions start only in known ones.',
+        zh: '附件只接受上传目录里的 img-* / file-* 文件名，不接受路径；主机不解压附件；对话图片只限列表里的会话；主机不解码图片；工单只能发往白名单仓库，新会话只能开在已知仓库。',
+        en: 'Attachments are bare img-* / file-* names in the uploads directory, never paths; the host unpacks no archive; transcript images only for listed sessions; the host decodes no image; tickets go only to allowlisted repositories and sessions start only in known ones.',
       },
       impl: {
         zh: 'remote_upload_get.go、remote_image.go、ticket_new.go（ticket.targets）、session_new.go（repos）。',
@@ -320,8 +320,8 @@ export const threats: Array<Threat> = [
       en: 'Reading any file through an attachment or image',
     },
     guard: {
-      zh: '只接受上传目录里的 img-* 裸文件名；对话图片只限列表里的会话。',
-      en: 'Only bare img-* names inside the uploads directory; transcript images only for listed sessions.',
+      zh: '只接受上传目录里的 img-* / file-* 裸文件名；对话图片只限列表里的会话。',
+      en: 'Only bare img-* / file-* names inside the uploads directory; transcript images only for listed sessions.',
     },
     impl: {
       zh: 'remote_upload_get.go；remote_image.go。',

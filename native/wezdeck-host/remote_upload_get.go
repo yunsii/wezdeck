@@ -1,6 +1,6 @@
 package main
 
-// Reading phone attachments back (docs/remote-sessions.md "Attachments"):
+// Reading phone attachments back (docs/remote-attachments.md):
 // `upload.get {name, offset}` answers one relay frame,
 //
 //	{mime, size, offset, data} — ≤ downloadChunk bytes from offset; the

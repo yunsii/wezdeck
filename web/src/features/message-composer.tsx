@@ -21,6 +21,10 @@ import { useComposerKeys } from './message-composer-keys'
 import {
   MAX_IMAGES,
   forgetPicks,
+  isDataFile,
+  isFileEntry,
+  isPickable,
+  MAX_DATA_FILE_BYTES,
   materializeAttachments,
   restorePicks,
   revokeComposerImages,
@@ -83,9 +87,17 @@ export function useRichDraft({
     files: Iterable<File> | null,
     source: 'paste' | 'file' = 'file',
   ) => {
-    const accepted = [...(files ?? [])]
-      .filter((file) => file.type.startsWith('image/'))
-      .slice(0, MAX_IMAGES - images.length)
+    const all = [...(files ?? [])]
+    const accepted = all.filter(isPickable).slice(0, MAX_IMAGES - images.length)
+    const tooBig = all.filter(
+      (file) => isDataFile(file) && file.size > MAX_DATA_FILE_BYTES,
+    ).length
+    const limitMb = MAX_DATA_FILE_BYTES >> 20
+    if (tooBig) toast(t`Files over ${limitMb} MB cannot be attached`)
+    else if (all.some((file) => !isPickable(file)))
+      toast(
+        t`Only images and zip, csv, tsv, txt, json, xml, gpx, fit, tcx files can be attached`,
+      )
     provenance.addImages(source, accepted.length)
     pick(accepted)
   }
@@ -110,6 +122,7 @@ export function useRichDraft({
       payload.text,
       payload.attachments,
       MAX_IMAGES,
+      images.filter((image) => !isFileEntry(image)).length,
     )
     setText(merged.text)
     provenance.setBaseline(merged.text)
@@ -242,9 +255,7 @@ function handleComposerPaste(
   writable: boolean,
 ) {
   if (!writable) return
-  const files = [...event.clipboardData.files].filter((file) =>
-    file.type.startsWith('image/'),
-  )
+  const files = [...event.clipboardData.files].filter(isPickable)
   if (!files.length) return
   if (event.clipboardData.types.includes('text/plain'))
     setTimeout(() => draft.pick(files, 'paste'))

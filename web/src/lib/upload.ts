@@ -1,6 +1,7 @@
 // Phone → host files (remote_upload.go): images are shrunk on the phone
-// (long edge ≤ 1600 px, JPEG) and every file goes up as signed chunks small
-// enough for one DataChannel message; the host answers the last chunk with
+// (long edge ≤ 1600 px, JPEG), data files (zip, csv …) go as picked, and
+// every file goes up as signed chunks small enough for one DataChannel
+// message, a few in flight at once; the host answers the last chunk with
 // the stored file's name, which a later `send` attaches to the message.
 import { hostWrite } from '#/lib/runtime-client'
 
@@ -38,30 +39,55 @@ export async function shrinkImage(file: Blob): Promise<Blob> {
   })
 }
 
-/** Upload one file; resolves to the name the host stored it under. */
+/** chunks in flight at once: one at a time made a 50 MB export ~1,400
+ * sequential round trips; the host assembles them in any order */
+const IN_FLIGHT = 4
+
+/**
+ * Upload one file; resolves to the name the host stored it under. A data
+ * file (zip, csv …) passes its picked `filename`: the host types it by the
+ * extension and keeps the bytes as they are.
+ */
 export async function uploadBlob(
   blob: Blob,
   mime: string,
   onChunk?: (done: number, total: number) => void,
+  filename?: string,
 ) {
   const bytes = new Uint8Array(await blob.arrayBuffer())
   const total = Math.max(1, Math.ceil(bytes.length / CHUNK))
   for (let attempt = 0; attempt < 2; attempt++) {
     const id = crypto.randomUUID()
     let name = ''
+    let done = 0
+    let next = 0
+    // one failed chunk stops the other lanes: the retry starts a new upload
+    let failed = false
     if (attempt) onChunk?.(0, total)
-    try {
-      for (let seq = 0; seq < total; seq++) {
-        const result = (await hostWrite('upload', {
-          upload: id,
-          seq,
-          total,
-          mime,
-          data: toBase64(bytes.subarray(seq * CHUNK, (seq + 1) * CHUNK)),
-        })) as { name?: string }
-        if (result.name) name = result.name
-        onChunk?.(seq + 1, total)
+    const lane = async () => {
+      while (!failed && next < total) {
+        const seq = next++
+        try {
+          const result = (await hostWrite('upload', {
+            upload: id,
+            seq,
+            total,
+            mime,
+            ...(filename ? { filename } : {}),
+            data: toBase64(bytes.subarray(seq * CHUNK, (seq + 1) * CHUNK)),
+          })) as { name?: string }
+          if (result.name) name = result.name
+          onChunk?.((done += 1), total)
+        } catch (error) {
+          failed = true
+          throw error
+        }
       }
+    }
+    try {
+      await Promise.all(
+        Array.from({ length: Math.min(IN_FLIGHT, total) }, lane),
+      )
       if (name) return name
     } catch (error) {
       if (
