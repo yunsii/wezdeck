@@ -110,7 +110,7 @@ the command but sent no result".
 | `GM_xmlhttpRequest` from everyday Chrome to WSL `127.0.0.1` | works (2026-12-15, github.com, loader v1) |
 | `new Function` on github.com | blocked by the page CSP (2026-12-15, every run) |
 | `GM_addElement` injection on github.com | works (2026-12-15, loader v3: `exec=inject`, assert PASS, `run.end`) |
-| `GM_addElement` injection on npmjs.com | not verified |
+| `GM_addElement` injection on npmjs.com | works (2026-12-15, loader v3: eval blocked by CSP → `exec=inject`, assert PASS, `run.end`) |
 | `pair` / `open` via the system handler | works (2026-12-15, github.com; attach 6–38 s after hand-off) |
 
 ### Acceptance for loader v3 (human step)
