@@ -7,7 +7,14 @@
 // the CLI's own commands, which are not skills and appear in no transcript.
 
 export type SkillOrigin =
-  'wezdeck' | 'project' | 'user' | 'plugin' | 'builtin' | 'contact'
+  | 'wezdeck'
+  | 'project'
+  | 'user'
+  | 'plugin'
+  | 'builtin'
+  | 'contact'
+  /** a ticket target (cross-repo delegation), from `ticket.targets` */
+  | 'repo'
 
 export type Skill = {
   name: string
@@ -155,4 +162,43 @@ export function applyCompletion(
   const space = after.startsWith(' ') ? '' : ' '
   const next = text.slice(0, start) + insert + space + after
   return { text: next, caret: start + insert.length + 1 }
+}
+
+/**
+ * Ticket targets whose key or alias holds the query (a prefix first): `@pollo`
+ * finds ai-video-collection when `pollo` is one of its aliases in
+ * ~/.agent/tickets/config.yml. The pick inserts the canonical key, which the
+ * agent-collab skill reads as "delegate to that repo".
+ */
+export function matchRepos(
+  targets: Array<{ key: string; aliases?: Array<string> }> | undefined,
+  query: string,
+  limit = 5,
+): Array<Completion> {
+  const q = query.toLowerCase()
+  const ranked: Array<{
+    target: { key: string; aliases?: Array<string> }
+    rank: number
+  }> = []
+  for (const target of targets ?? []) {
+    const names = [target.key, ...(target.aliases ?? [])].map((name) =>
+      name.toLowerCase(),
+    )
+    const rank = names.some((name) => name.startsWith(q))
+      ? 0
+      : names.some((name) => name.includes(q))
+        ? 1
+        : -1
+    if (rank >= 0) ranked.push({ target, rank })
+  }
+  ranked.sort((a, b) => a.rank - b.rank)
+  return ranked.slice(0, limit).map(({ target }) => ({
+    insert: `@${target.key}`,
+    display: `@${target.key}`,
+    name: target.key,
+    description: (target.aliases ?? [])
+      .filter((alias) => alias.toLowerCase() !== target.key.toLowerCase())
+      .join(' · '),
+    kind: 'repo' as const,
+  }))
 }

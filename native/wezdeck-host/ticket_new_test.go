@@ -20,9 +20,12 @@ version: 1
 targets:
   alpha:
     path: `+alphaDir+`
-    aliases: [a]
+    aliases: [a, "pollo"]
   beta:
     path: "~/beta"
+    aliases:
+      - b
+      - bee
 other:
   gamma:
     path: /nope
@@ -43,6 +46,12 @@ func TestTicketTargetsAndWorktreeResolve(t *testing.T) {
 	home, _ := os.UserHomeDir()
 	if targets[1].Path != filepath.Join(home, "beta") {
 		t.Fatalf("~ expanded, quotes dropped: %q", targets[1].Path)
+	}
+	if got := strings.Join(targets[0].Aliases, ","); got != "a,pollo" {
+		t.Fatalf("inline aliases: %q", got)
+	}
+	if got := strings.Join(targets[1].Aliases, ","); got != "b,bee" {
+		t.Fatalf("list aliases: %q", got)
 	}
 	// Subdir of alpha resolves to alpha.
 	sub := filepath.Join(alphaDir, "sub", "dir")

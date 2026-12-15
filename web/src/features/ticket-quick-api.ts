@@ -13,7 +13,11 @@ import type { MessagePayload } from './composer-images'
 import { useRichDraft } from './message-composer'
 import type { TicketDraftPreviewData } from './ticket-quick-manual'
 
-export type TicketTarget = { key: string; path: string }
+export type TicketTarget = {
+  key: string
+  path: string
+  aliases?: Array<string>
+}
 
 export type TicketTargetsReply = {
   v: number

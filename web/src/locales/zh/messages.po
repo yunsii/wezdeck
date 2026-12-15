@@ -548,7 +548,7 @@ msgid "Agent sessions"
 msgstr "智能体会话"
 
 #: src/features/session-commands.tsx:399
-#: src/features/session-skills.tsx:80
+#: src/features/session-skills.tsx:86
 msgid "agent settings and execution mode"
 msgstr "查看设置与执行模式"
 
@@ -1112,7 +1112,7 @@ msgstr "本机入口本次启动以来访问过它的浏览器和脚本。它们
 #~ msgid "Browsers and scripts that used the local Runtime since it started. They read and write without a device key, so there is nothing to approve here."
 #~ msgstr "本次 Runtime 启动以来访问过它的浏览器和脚本。它们读写都不需要设备密钥，这里没有需要批准的。"
 
-#: src/features/session-skills.tsx:51
+#: src/features/session-skills.tsx:56
 msgid "Built in"
 msgstr "内置"
 
@@ -1488,7 +1488,7 @@ msgid "Colour of {tag}"
 msgstr "「{tag}」的颜色"
 
 #: src/features/console-collab-run.tsx:128
-#: src/features/session-skills.tsx:52
+#: src/features/session-skills.tsx:57
 msgid "Command"
 msgstr "命令"
 
@@ -1514,8 +1514,12 @@ msgstr "命令"
 #~ msgstr "命令与能力"
 
 #: src/features/session-skills.tsx:122
-msgid "Commands, skills and contacts"
-msgstr "命令、能力与成员"
+#~ msgid "Commands, skills and contacts"
+#~ msgstr "命令、能力与成员"
+
+#: src/features/session-skills.tsx:128
+msgid "Commands, skills, repos and contacts"
+msgstr "命令、技能、仓库和联系人"
 
 #: src/features/ticket-diff.tsx:179
 msgid "Comment"
@@ -1693,7 +1697,7 @@ msgid "Context compactions"
 msgstr "上下文压缩次数"
 
 #: src/features/session-commands.tsx:432
-#: src/features/session-skills.tsx:66
+#: src/features/session-skills.tsx:72
 msgid "context usage"
 msgstr "上下文占用"
 
@@ -1858,7 +1862,7 @@ msgid "Cost"
 msgstr "花费"
 
 #: src/features/session-commands.tsx:437
-#: src/features/session-skills.tsx:67
+#: src/features/session-skills.tsx:73
 msgid "cost and limits"
 msgstr "费用与额度"
 
@@ -1997,7 +2001,7 @@ msgstr "创建中的会话"
 msgid "Creating the session group…"
 msgstr "正在创建会话组…"
 
-#: src/features/ticket-quick-api.ts:235
+#: src/features/ticket-quick-api.ts:239
 msgid "Creating ticket…"
 msgstr "正在创建工单…"
 
@@ -2627,11 +2631,11 @@ msgstr "已启用 Fast 模式"
 msgid "fe1 local schedule is unavailable."
 msgstr "fe1 本机计划暂不可用。"
 
-#: src/features/session-skills.tsx:53
+#: src/features/session-skills.tsx:58
 msgid "Feishu member"
 msgstr "飞书成员"
 
-#: src/features/session-skills.tsx:133
+#: src/features/session-skills.tsx:139
 msgid "Feishu members"
 msgstr "飞书成员"
 
@@ -3379,7 +3383,7 @@ msgstr "额度更新于{limitsAt}"
 msgid "Links"
 msgstr "外链"
 
-#: src/features/session-skills.tsx:83
+#: src/features/session-skills.tsx:89
 msgid "list available commands"
 msgstr "查看可用命令"
 
@@ -3513,7 +3517,7 @@ msgstr "主工作树"
 #~ msgid "Manage {tag}"
 #~ msgstr "管理「{tag}」"
 
-#: src/features/session-skills.tsx:82
+#: src/features/session-skills.tsx:88
 msgid "manage MCP servers"
 msgstr "管理 MCP 服务"
 
@@ -3523,7 +3527,7 @@ msgid "Manage tags"
 msgstr "管理标签"
 
 #: src/features/session-commands.tsx:404
-#: src/features/session-skills.tsx:81
+#: src/features/session-skills.tsx:87
 msgid "manage tool permission rules"
 msgstr "管理工具权限规则"
 
@@ -3602,7 +3606,7 @@ msgstr "可能停下来问你："
 msgid "Me › Agents"
 msgstr "我的 › 智能体"
 
-#: src/features/session-skills.tsx:220
+#: src/features/session-skills.tsx:229
 msgid "Members unavailable"
 msgstr "暂时无法查询成员"
 
@@ -3744,7 +3748,7 @@ msgstr "我的标签"
 msgid "Name"
 msgstr "名称"
 
-#: src/features/session-skills.tsx:69
+#: src/features/session-skills.tsx:75
 msgid "name this session"
 msgstr "给会话命名"
 
@@ -4260,7 +4264,7 @@ msgid "Nothing is waiting on you. Replies and failed runs show up here."
 msgstr "现在没有等你处理的工单。需要你回复或运行失败的会出现在这里。"
 
 #: src/features/session-new-panels.tsx:173
-#: src/features/session-skills.tsx:310
+#: src/features/session-skills.tsx:319
 #: src/features/session-worktree-manager.tsx:395
 msgid "Nothing matches"
 msgstr "没有匹配项"
@@ -4552,7 +4556,7 @@ msgid "Other worktrees"
 msgstr "其他工作树"
 
 #: src/features/session-commands.tsx:394
-#: src/features/session-skills.tsx:78
+#: src/features/session-skills.tsx:84
 msgid "outline a plan before editing"
 msgstr "修改前先制定计划"
 
@@ -4722,7 +4726,7 @@ msgid "Pick a title, or add guidance and regenerate. Auto-titling continues from
 msgstr "选一个标题，或写一句引导后重新生成。选定后自动标题会接着更新。"
 
 #: src/features/session-commands.tsx:429
-#: src/features/session-skills.tsx:65
+#: src/features/session-skills.tsx:71
 msgid "pick an earlier one"
 msgstr "选一个旧会话"
 
@@ -4765,7 +4769,7 @@ msgstr "计划确认"
 msgid "Please address these review comments:"
 msgstr "请按下面的审查评论修改："
 
-#: src/features/session-skills.tsx:50
+#: src/features/session-skills.tsx:55
 msgid "Plugin"
 msgstr "插件"
 
@@ -5232,6 +5236,10 @@ msgstr "回复"
 msgid "Reply and continue"
 msgstr "回复并继续"
 
+#: src/features/session-skills.tsx:59
+msgid "Repo"
+msgstr "仓库"
+
 #: src/features/collab-metrics.tsx:98
 msgid "Repo filter"
 msgstr "仓库筛选"
@@ -5265,6 +5273,10 @@ msgstr "报告刷新时间超出预期。"
 #: src/features/me-habits.tsx:287
 msgid "Report view"
 msgstr "报告视图"
+
+#: src/features/session-skills.tsx:141
+msgid "Repos · delegate"
+msgstr "仓库 · 跨仓委托"
 
 #: src/features/console-me.tsx:67
 msgid "Repositories"
@@ -5803,7 +5815,7 @@ msgstr "搜索外链"
 msgid "Search links…"
 msgstr "搜索外链…"
 
-#: src/features/session-skills.tsx:298
+#: src/features/session-skills.tsx:307
 msgid "Search name or description"
 msgstr "搜索名称或描述"
 
@@ -5822,7 +5834,7 @@ msgstr "搜索结果"
 msgid "Search sessions"
 msgstr "搜索会话"
 
-#: src/features/session-skills.tsx:299
+#: src/features/session-skills.tsx:308
 msgid "Search skills"
 msgstr "搜索能力"
 
@@ -5835,7 +5847,7 @@ msgstr "搜索工单"
 msgid "Search worktrees"
 msgstr "搜索工作树"
 
-#: src/features/session-skills.tsx:220
+#: src/features/session-skills.tsx:229
 msgid "Searching members…"
 msgstr "正在查询成员…"
 
@@ -5847,8 +5859,8 @@ msgstr "栏目"
 msgid "seen"
 msgstr "最近活动"
 
-#: src/features/ticket-quick-api.ts:205
-#: src/features/ticket-quick-api.ts:251
+#: src/features/ticket-quick-api.ts:209
+#: src/features/ticket-quick-api.ts:255
 msgid "Select a target repository first."
 msgstr "请先选择目标仓库。"
 
@@ -6180,16 +6192,16 @@ msgid "Size"
 msgstr "大小"
 
 #: src/features/session-composer-tools.tsx:190
-#: src/features/session-skills.tsx:133
-#: src/features/session-skills.tsx:247
+#: src/features/session-skills.tsx:142
+#: src/features/session-skills.tsx:256
 msgid "Skills"
 msgstr "能力"
 
-#: src/features/session-skills.tsx:285
+#: src/features/session-skills.tsx:294
 msgid "Skills · {count}"
 msgstr "能力 · {count}"
 
-#: src/features/session-skills.tsx:242
+#: src/features/session-skills.tsx:251
 msgid "Skills this agent was given"
 msgstr "这个智能体加载的能力"
 
@@ -6333,10 +6345,10 @@ msgstr "当前智能体执行 /new（Alt+N）"
 
 #: src/features/session-commands.tsx:389
 #: src/features/session-commands.tsx:426
-#: src/features/session-skills.tsx:63
-#: src/features/session-skills.tsx:64
-#: src/features/session-skills.tsx:76
-#: src/features/session-skills.tsx:77
+#: src/features/session-skills.tsx:69
+#: src/features/session-skills.tsx:70
+#: src/features/session-skills.tsx:82
+#: src/features/session-skills.tsx:83
 msgid "start a fresh conversation"
 msgstr "开一个新会话"
 
@@ -6454,8 +6466,8 @@ msgstr "推荐标题"
 
 #: src/features/session-commands.tsx:384
 #: src/features/session-commands.tsx:416
-#: src/features/session-skills.tsx:62
-#: src/features/session-skills.tsx:75
+#: src/features/session-skills.tsx:68
+#: src/features/session-skills.tsx:81
 msgid "summarise the context"
 msgstr "压缩上下文"
 
@@ -6485,8 +6497,8 @@ msgid "Switch mode"
 msgstr "切换模式"
 
 #: src/features/session-commands.tsx:409
-#: src/features/session-skills.tsx:68
-#: src/features/session-skills.tsx:79
+#: src/features/session-skills.tsx:74
+#: src/features/session-skills.tsx:85
 msgid "switch the model"
 msgstr "切换模型"
 
@@ -6847,7 +6859,7 @@ msgstr "主题"
 msgid "Thinking"
 msgstr "思考"
 
-#: src/features/session-skills.tsx:310
+#: src/features/session-skills.tsx:319
 msgid "This agent lists no skills yet"
 msgstr "这个智能体还没有列出能力"
 
@@ -6928,7 +6940,7 @@ msgid "This pane switched sessions"
 msgstr "这个窗格已切换会话，已跟过去"
 
 #: src/features/sent-history.tsx:224
-#: src/features/session-skills.tsx:48
+#: src/features/session-skills.tsx:53
 msgid "This repo"
 msgstr "本仓库"
 
@@ -7433,7 +7445,7 @@ msgstr "使用 CLI 默认模型"
 msgid "Use the browser menu: “Install app” / “Add to Home screen”."
 msgstr "用浏览器菜单里的「安装应用」或「添加到主屏幕」。"
 
-#: src/features/session-skills.tsx:49
+#: src/features/session-skills.tsx:54
 msgid "User"
 msgstr "用户级"
 
@@ -7738,7 +7750,7 @@ msgstr "每周额度"
 #: src/features/console-shell.tsx:301
 #: src/features/console-shell.tsx:302
 #: src/features/console-shell.tsx:454
-#: src/features/session-skills.tsx:47
+#: src/features/session-skills.tsx:52
 msgid "WezDeck"
 msgstr "WezDeck"
 
@@ -7794,7 +7806,7 @@ msgstr "终端画面"
 #~ msgid "What this session's agent was given, read from its own record. Tap one to put it in the message; type {trigger} in the message to complete."
 #~ msgstr "这个会话的 agent 实际加载的能力，读自它自己的记录。点一项放进消息；在输入框里输入 {trigger} 可补全。"
 
-#: src/features/session-skills.tsx:292
+#: src/features/session-skills.tsx:301
 msgid "What this session's agent was given, read from its own record. Tap one to put it in the message; type @ in the message to find a skill."
 msgstr "这个会话的智能体实际加载的能力。点选后可放入消息；输入 @ 可查找能力。"
 

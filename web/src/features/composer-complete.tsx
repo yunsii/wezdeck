@@ -9,6 +9,7 @@ import { trace } from '#/lib/client-trace'
 import { useContactSuggest } from './composer-contacts'
 import type { ContactCandidate } from './composer-contacts'
 import { insertTokens } from './composer-tokens'
+import { useTicketTargets } from './ticket-quick-api'
 import type { Composer } from './session-composer'
 import {
   CompletionList,
@@ -22,6 +23,7 @@ import {
   completionEntries,
   completionQuery,
   matchCompletions,
+  matchRepos,
 } from './skill-complete'
 import type { Completion, SkillsReply } from './skill-complete'
 
@@ -82,6 +84,8 @@ export function useSkillCompletion(
     },
     kind: 'contact' as const,
   }))
+  const targets = useTicketTargets(undefined, webMode && !sampleContacts)
+  const repoEntries = matchRepos(targets.data?.targets, webQuery)
   const tokenId = token
     ? `${webMode ? '@' : reply?.trigger || '/'}:${token.start}:${token.query}`
     : null
@@ -90,6 +94,7 @@ export function useSkillCompletion(
       ? webMode
         ? [
             ...matchCompletions(webEntries, token.query, 5),
+            ...repoEntries,
             ...contactEntries.slice(0, 5),
           ]
         : matchCompletions(entries, token.query)

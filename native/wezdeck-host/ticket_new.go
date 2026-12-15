@@ -7,7 +7,7 @@ package main
 // Optionally the headless run starts right away in its own transient systemd unit
 // (`systemd-run --user`), so runs outlive relay restarts.
 //
-//   ticket.targets  read   {session?} → {targets: [{key, path}], session_target?}
+//   ticket.targets  read   {session?} → {targets: [{key, path, aliases?}], session_target?}
 //   ticket.draft    write  {to, text, attachments?, session?, include_context?} → structured draft
 //   ticket.new      write  {mode?, from?, to, text?, attachments?, title?, summary?, observed?, assumed?, origin_session?, include_context?, run?, enrich?} → {id, run, enriching?}
 //
@@ -37,6 +37,8 @@ import (
 type ticketTarget struct {
 	Key  string `json:"key"`
 	Path string `json:"path"`
+	// other names the ticket CLI resolves to Key (the Web `@` list matches them)
+	Aliases []string `json:"aliases,omitempty"`
 }
 
 func ticketsRoot() string {
@@ -50,6 +52,10 @@ func ticketsRoot() string {
 var (
 	targetKeyLine  = regexp.MustCompile(`^  ([A-Za-z0-9_-]+):\s*$`)
 	targetPathLine = regexp.MustCompile(`^    path:\s*(.+?)\s*$`)
+	// aliases: [a, b] inline, or a bare `aliases:` followed by `      - a` lines
+	targetAliasInline = regexp.MustCompile(`^    aliases:\s*\[(.*)\]\s*$`)
+	targetAliasHead   = regexp.MustCompile(`^    aliases:\s*$`)
+	targetAliasItem   = regexp.MustCompile(`^      -\s*(.+?)\s*$`)
 )
 
 // ticketTargets reads targets.<key>.path — the subset of YAML the ticket CLI
@@ -63,6 +69,12 @@ func ticketTargets() []ticketTarget {
 	home, _ := os.UserHomeDir()
 	var out []ticketTarget
 	inTargets := false
+	inAliases := false
+	addAlias := func(raw string) {
+		if a := strings.Trim(strings.TrimSpace(raw), `"'`); a != "" && len(out) > 0 {
+			out[len(out)-1].Aliases = append(out[len(out)-1].Aliases, a)
+		}
+	}
 	sc := bufio.NewScanner(f)
 	for sc.Scan() {
 		line := sc.Text()
@@ -76,8 +88,25 @@ func ticketTargets() []ticketTarget {
 		if !inTargets {
 			continue
 		}
+		if inAliases {
+			if m := targetAliasItem.FindStringSubmatch(line); m != nil {
+				addAlias(m[1])
+				continue
+			}
+			inAliases = false
+		}
 		if m := targetKeyLine.FindStringSubmatch(line); m != nil {
 			out = append(out, ticketTarget{Key: m[1]})
+			continue
+		}
+		if m := targetAliasInline.FindStringSubmatch(line); m != nil {
+			for _, a := range strings.Split(m[1], ",") {
+				addAlias(a)
+			}
+			continue
+		}
+		if targetAliasHead.MatchString(line) {
+			inAliases = true
 			continue
 		}
 		if m := targetPathLine.FindStringSubmatch(line); m != nil && len(out) > 0 {

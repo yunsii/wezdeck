@@ -2,6 +2,7 @@
 // the host's own list of people seen before at once, then the search.
 import { useEffect, useState } from 'react'
 
+import { trace } from '#/lib/client-trace'
 import { hostRead } from '#/lib/runtime-client'
 
 export type ContactCandidate = {
@@ -9,6 +10,34 @@ export type ContactCandidate = {
   default_name?: string
   department?: string
   email?: string
+}
+
+// The page's own answers, so a query typed again (backspace, the same name a
+// second time) shows at once with no relay round trip; the host keeps the
+// longer-lived cache on disk (internal/contact/store.go).
+const PAGE_CACHE_TTL = 10 * 60_000
+const PAGE_CACHE_MAX = 200
+const pageCache = new Map<
+  string,
+  { at: number; items: Array<ContactCandidate> }
+>()
+
+function cached(query: string) {
+  const hit = pageCache.get(query.toLowerCase())
+  return hit && Date.now() - hit.at < PAGE_CACHE_TTL ? hit.items : undefined
+}
+
+function remember(query: string, items: Array<ContactCandidate>) {
+  const key = query.toLowerCase()
+  pageCache.delete(key)
+  pageCache.set(key, { at: Date.now(), items })
+  if (pageCache.size > PAGE_CACHE_MAX)
+    pageCache.delete(pageCache.keys().next().value as string)
+}
+
+/** tests only */
+export function clearContactPageCache() {
+  pageCache.clear()
 }
 
 export function useContactSuggest(
@@ -26,6 +55,12 @@ export function useContactSuggest(
   useEffect(() => {
     const search = webMode ? webQuery : ''
     if (search.length < 2 || sampleContacts) return
+    const hit = cached(search)
+    if (hit) {
+      setContactState({ query: search, items: hit })
+      trace('contact-suggest', { via: 'page-cache', n: hit.length })
+      return
+    }
     let live = true
     let searched = false
     // the host's own list first (no lark-cli call, a few ms): a search
@@ -45,10 +80,12 @@ export function useContactSuggest(
       void hostRead('contact.suggest', { query: search, locale: 'en_us' })
         .then((response) => {
           searched = true
-          if (!live) return
           const result = response as {
             items?: Array<ContactCandidate>
           }
+          // kept even when the user typed on: the next time this query comes
+          remember(search, result.items ?? [])
+          if (!live) return
           setContactState({ query: search, items: result.items ?? [] })
         })
         .catch(() => {

@@ -41,6 +41,11 @@ export function useSessionSkills(
   })
 }
 
+/** the Web `@` list's sections: skills, then repos, then Feishu members */
+function completionGroup(item: Completion | undefined) {
+  return item?.kind === 'contact' || item?.kind === 'repo' ? item.kind : 'skill'
+}
+
 export function useOriginLabels(): Record<SkillOrigin | 'command', string> {
   const { t } = useLingui()
   return {
@@ -51,6 +56,7 @@ export function useOriginLabels(): Record<SkillOrigin | 'command', string> {
     builtin: t`Built in`,
     command: t`Command`,
     contact: t`Feishu member`,
+    repo: t`Repo`,
   }
 }
 
@@ -119,7 +125,7 @@ export function CompletionList({
   return (
     <ComposerPicker
       id="composer-completions"
-      label={t`Commands, skills and contacts`}
+      label={t`Commands, skills, repos and contacts`}
       testId="composer-completions"
       active={active}
     >
@@ -127,10 +133,13 @@ export function CompletionList({
         <div key={`${item.insert}-${index}`} role="presentation">
           {grouped &&
           (index === 0 ||
-            (item.kind === 'contact' &&
-              items[index - 1]?.kind !== 'contact')) ? (
+            completionGroup(item) !== completionGroup(items[index - 1])) ? (
             <div className="px-2.5 pt-1 text-meta text-brand-label">
-              {item.kind === 'contact' ? t`Feishu members` : t`Skills`}
+              {item.kind === 'contact'
+                ? t`Feishu members`
+                : item.kind === 'repo'
+                  ? t`Repos · delegate`
+                  : t`Skills`}
             </div>
           ) : null}
           <Button

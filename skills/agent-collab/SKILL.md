@@ -2,7 +2,8 @@
 name: agent-collab
 description: >
   Cross-repo work tickets (platform skill). Use when the user wants to file a
-  ticket from one project to another (提单 / 跨仓委托 / 开给别的仓库的单), or in
+  ticket from one project to another (提单 / 跨仓委托 / 开给别的仓库的单, or a
+  message that @-mentions a repo key or alias, e.g. `@ai-video-collection`), or in
   the receiving project to list inbox, claim, challenge assumptions, reply, or
   close (有没有我的单 / 认领 / 关单). Agent loads this skill and runs the
   co-located runner; humans only state intent. Target repos come from the local
@@ -200,6 +201,7 @@ If `~/.agent/tickets/config.yml` lacks the target, add it (path + aliases) befor
 
 1. Resolve TOOL_HOME; confirm `"$D"` is executable.
 2. Infer `--to <allowlist_key>` from the user; use `--from .` when cwd is the source project (or an explicit source key).
+   A `@<key>` token (the Web composer's `@` list inserts the canonical key; a hand-typed alias such as `@pollo` resolves the same way through `aliases:`) names the target and asks to delegate there — unless the user only mentions that repo in passing (“like @wezdeck does”), then ask.
 3. Write **observed** + **assumed** from the user’s finding (required).
 4. Run:
 

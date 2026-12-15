@@ -452,7 +452,17 @@ commands that read the rest. The web console's ticket page copies it with
    - **Run inspector:** launch record (trigger chain, composition table,
      prompt viewer), live tool and milestone stream, run record.
    - **Metrics:** reuse mix, cache hit by backend, gate denials, cost.
-5. Refresh. `console-data.tsx` polls `events --after` every 2 s while
+5. **`@` a repo in the composer** (`matchRepos`, `skill-complete.ts`): the
+   session composer's `@` list has a 仓库 · 跨仓委托 group from
+   `ticket.targets` (`ticket_new.go` now also returns each target's
+   `aliases`, inline `[a, b]` or `- a` lines). A query matches the key or any
+   alias (prefix before substring); the pick inserts `@<key>`, so `@pollo`
+   finds ai-video-collection once `pollo` is in its `aliases:`. The
+   agent-collab skill reads a `@<key>` as "file a ticket to that repo"
+   (SKILL.md, Mode 1 step 2). A new alias is a line in
+   `~/.agent/tickets/config.yml`; no release. Trace: `skill-complete`
+   `kind=repo`.
+6. Refresh. `console-data.tsx` polls `events --after` every 2 s while
    `running > 0`, otherwise every 30 s. A typed `collab.changed` on `/events`
    is a later optimisation.
 
