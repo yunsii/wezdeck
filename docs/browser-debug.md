@@ -57,8 +57,8 @@ Agent skill wording (capability-first): [`skills/browser-agent/SKILL.md`](../ski
 
 Work that needs the **everyday browser** itself (real login state, WebAuthn
 security keys, sites that block automation) is outside the slot: use
-[`monkey-dev.md`](./monkey-dev.md) (`wezdeck monkey`). It never switches or
-stops the slot backend.
+[`monkey-dev.md`](./monkey-dev.md) (`wezdeck monkey`; `cmd … navigate|snapshot`
+reads or moves that tab). It never switches or stops the slot backend.
 
 ## Scenes and profiles
 

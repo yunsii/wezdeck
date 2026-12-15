@@ -937,7 +937,7 @@ attention_state_recent_remove() {
 #             call; PostToolUse hits it whenever PreToolUse already
 #             flipped a done → running before it fired.
 #
-# Optional 8th arg `force`: when `1`, allow flipping elicitation_dialog
+# Optional 8th arg `force`: when `1`, allow flipping elicitation_dialog / monkey_human
 # waiting (used by attention-prompt-watcher.sh). Default / empty keeps
 # elicitation sticky so premature PostToolUse cannot clear the badge.
 #
@@ -972,7 +972,7 @@ attention_state_transition_to_running() {
     return 1
   fi
   if [[ "$current_status" == "waiting" \
-        && "$current_waiting_kind" == "elicitation_dialog" \
+        && "$current_waiting_kind" =~ ^(elicitation_dialog|monkey_human)$ \
         && "$force" != "1" ]]; then
     return 1
   fi
@@ -994,7 +994,7 @@ attention_state_transition_to_running() {
       exit 0
     fi
     if [[ "$locked_status" == "waiting" \
-          && "$locked_waiting_kind" == "elicitation_dialog" \
+          && "$locked_waiting_kind" =~ ^(elicitation_dialog|monkey_human)$ \
           && "$force" != "1" ]]; then
       exit 0
     fi

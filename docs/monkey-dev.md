@@ -36,6 +36,8 @@ flowchart LR
   but asks the service whether an **active task allowlists this host**; if not,
   it stops there: no DOM, no other request.
 - `scripts/runtime/monkey/cli.mjs` — `wezdeck monkey …`.
+- `scripts/runtime/monkey/attention.sh` — raises / clears the creating
+  agent's attention badge (see [Attention badge](#attention-badge)).
 
 ## Delivery: fetch and run in the sandbox
 
@@ -65,6 +67,10 @@ later step if tasks need modules.
    install. Agents hand this off with the `human-run` skill.
 3. `wezdeck monkey doctor` — `loader seen` turns ok after any page load.
 
+The command channel needs loader v2 (`doctor` prints the loader version). A
+v1 install ignores commands, so `cmd` ends with "browser took the command but
+sent no result"; pair again to upgrade.
+
 Not verified on a real browser yet (P0): `GM_xmlhttpRequest` from Tampermonkey
 to WSL `127.0.0.1` (Windows → WSL loopback itself is verified with
 `networkingMode=mirrored`), and whether `new Function` is allowed in the
@@ -78,13 +84,66 @@ wezdeck monkey task new npm-trust --host npmjs.com        # dry-run by default
 $EDITOR ~/.local/state/wezdeck/monkey/npm-trust/script.js
 wezdeck monkey events npm-trust --follow                  # the verify loop
 wezdeck monkey task status npm-trust                      # version in browser vs file
+wezdeck monkey cmd npm-trust snapshot                     # what the page shows now
+wezdeck monkey cmd npm-trust navigate https://www.npmjs.com/settings/~/packages
 wezdeck monkey task stop npm-trust
 ```
 
 `--live` turns off dry-run. `--script FILE` seeds `script.js`. `events --json`
 prints raw rows; `--since SEQ` resumes. `--follow` exits when the task stops.
-`task new` records the creating agent's `TMUX_PANE` / `WEZTERM_PANE` in
-`task.json` so `wait_human` can later raise that pane's attention badge (P2).
+`task new` records the creating agent's `TMUX_PANE`, tmux socket (`$TMUX`) and
+`WEZTERM_PANE` in `task.json`; `wait_human` uses them for the badge below.
+
+## Command channel
+
+`wezdeck monkey cmd TASK navigate URL | snapshot [--json] [--timeout SEC]`
+sends one **fixed** command to the browser tab that runs the task, without
+editing the script. There is no eval command and no way to add one from the
+CLI.
+
+| Command | Effect | Result |
+| --- | --- | --- |
+| `navigate URL` | `location.assign` on the tab | `{ url, from }`; then the new page loads the task again (`loader.attach`) |
+| `snapshot` | read-only page summary | `{ url, title, headings, fields, links, text_lines, text }` |
+
+- Flow: the CLI writes `TASK/cmds/<id>.json` and the event `cmd.queued`. The
+  loader's long poll (`/__agent/wait`) takes it (rename first, so two tabs
+  cannot both run it). The loader posts `cmd.result` or `cmd.rejected`, and
+  the CLI prints that event (exit 0 / 1).
+- `navigate` must be `http(s)` on a task host. The CLI, the service and the
+  loader each check this; a refusal is a `cmd.rejected` event with `by`.
+- `snapshot` never contains field values or cookies. Fields list tag, type,
+  name, id and label only; hidden inputs are skipped. Text is the page's
+  `innerText` (first 100 lines), which does not include form values. Both
+  loader and service redact it.
+- No tab picks it up within `--timeout` (default 20 s): the CLI withdraws the
+  command and writes `cmd.timeout`.
+
+## Attention badge
+
+While a task script waits for the human (`waitHuman`, `confirm`, and so
+`submit` in live mode), the creating agent's row in the Web console shows ⚠
+with the reason (`浏览器任务等你操作：…` / `浏览器任务等你确认：…`).
+
+- The service runs `attention.sh set` on `wait_human` / `confirm.ask`, and
+  `attention.sh clear` on `human_done` / `confirm.answer` / `run.aborted` /
+  `run.error` / `task.stopped` / `task.detached`. `task stop` from the CLI
+  clears too.
+- One tmux pane holds one attention entry, so the badge is the agent's own
+  entry (matched by tmux socket + pane), set to `waiting` with
+  `waiting_kind=monkey_human`. It does not go through `emit.sh`: that would
+  start the prompt watcher, which finds no Claude/Grok prompt on screen and
+  clears the badge within a second.
+- `monkey_human` is sticky against the agent's own tool hooks (like
+  `elicitation_dialog`; see `attention_state_transition_to_running`), so the
+  agent can keep polling `events --follow`. The agent's `Stop → done` still
+  replaces it: a finished turn already asks the human to look at the pane.
+- Only a `running` entry is raised; a `done` / idle agent is left alone.
+- Every attempt is an `attention` event in the task log with the outcome:
+  `set`, `cleared`, `already_waiting`, `not_running`, `not_monkey`, `miss`
+  (no entry for the pane), `no_pane` (task made outside tmux). The
+  `attention` runtime log category has the same row
+  (`monkey attention set|clear`).
 
 ## Task SDK (`monkey`)
 
@@ -120,9 +179,9 @@ that stops the task server-side. Lifecycle events: `loader.attach`,
   loader never reads `document.cookie`.
 - The loader runs code the local service hands it. The boundary is loopback +
   token + the local file system: any local process that can write
-  `script.js` can run code in the everyday browser on allowlisted hosts. No
-  generic remote eval command exists; that only keeps web pages out, not local
-  processes.
+  `script.js` can run code in the everyday browser on allowlisted hosts. The
+  command channel only carries `navigate` / `snapshot`; no generic eval
+  command exists. That only keeps web pages out, not local processes.
 
 ## Not in scope
 
@@ -131,8 +190,7 @@ another machine, replacing `ego` / `cdp`.
 
 ## Later phases
 
-- P2: fixed command channel (navigate, snapshot), `wait_human` → attention
-  badge on the recorded pane, `browser-agent` skill route.
+- P2 (done): command channel, attention badge, `browser-agent` skill route.
 - P3: retention cleanup of old task dirs, diagnostics rows.
 
 ## Tests
@@ -140,4 +198,8 @@ another machine, replacing `ego` / `cdp`.
 `node --test scripts/dev/monkey/test.mjs` — real service and CLI, the real
 loader in a `vm` with a fake DOM: pairing and origin checks, zero DOM without a
 task, dry-run replay with redaction, SPA re-run catching `package/undefined`,
-reload on edit, stop from CLI and panel, confirm + once guard in live mode.
+reload on edit, stop from CLI and panel, confirm + once guard in live mode,
+snapshot redaction and `navigate` allowlist checks in CLI / service / loader,
+command timeout, and the badge against a sandboxed attention file (set,
+survives the agent's tool hook, cleared by 我已完成, replaced by Stop, cleared
+by `task stop`).

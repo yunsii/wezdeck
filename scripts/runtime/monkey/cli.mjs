@@ -5,8 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  appendEvents, countEvents, listTasks, normalizeHost, port, readEvents, readJson, readTask,
-  scriptPath, scriptVersion, serverDir, stateDir, taskDir, token, validTaskName, writeJson, writeTask,
+  appendEvents, checkCommand, countEvents, dropCommand, listTasks, normalizeHost, port, queueCommand,
+  readEvents, readJson, readTask, runAttention, scriptPath, scriptVersion, serverDir, stateDir, taskDir,
+  token, validTaskName, writeJson, writeTask,
 } from './lib.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -18,6 +19,8 @@ const USAGE = `Usage:
   wezdeck monkey task status [NAME] [--json]
   wezdeck monkey task stop NAME
   wezdeck monkey events NAME [--follow] [--since SEQ] [--json]
+  wezdeck monkey cmd NAME navigate URL [--timeout SEC]
+  wezdeck monkey cmd NAME snapshot [--json] [--timeout SEC]
   wezdeck monkey doctor
 Docs: docs/monkey-dev.md`;
 
@@ -38,7 +41,7 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--host') opts.host.push(argv[++i]);
-    else if (a === '--since' || a === '--script') opts[a.slice(2)] = argv[++i];
+    else if (a === '--since' || a === '--script' || a === '--timeout') opts[a.slice(2)] = argv[++i];
     else if (a.startsWith('--')) opts[a.slice(2)] = true;
     else pos.push(a);
   }
@@ -121,8 +124,13 @@ async function taskNew(name, opts) {
     dryRun: !opts.live,
     status: 'active',
     created: new Date().toISOString(),
-    // waitHuman routes to the pane of the agent that created the task (P2 badge hookup).
-    pane: { tmux: process.env.TMUX_PANE || null, wezterm: process.env.WEZTERM_PANE || null },
+    // waitHuman raises the attention badge of the agent that created the task.
+    // Pane ids are per tmux server, so the socket ($TMUX first field) is needed too.
+    pane: {
+      tmux: process.env.TMUX_PANE || null,
+      tmux_socket: (process.env.TMUX || '').split(',')[0] || null,
+      wezterm: process.env.WEZTERM_PANE || null,
+    },
     cwd: process.cwd(),
   };
   writeTask(meta);
@@ -160,7 +168,7 @@ function taskStatus(name, opts) {
   if (!rows.length) console.log('no tasks');
 }
 
-function taskStop(name) {
+async function taskStop(name) {
   const t = readTask(name);
   if (!t) die(`no such task: ${name}`);
   if (t.status !== 'active') return console.log(`${name} already ${t.status}`);
@@ -169,6 +177,9 @@ function taskStop(name) {
   t.stopped_by = 'cli';
   writeTask(t);
   appendEvents(name, [{ ts: t.stopped, task: name, type: 'task.stopped', data: { by: 'cli' } }], countEvents(name) + 1);
+  // The service may not have raised it (or was restarted); clear is a no-op unless the badge is ours.
+  const outcome = await runAttention(t, 'clear');
+  if (outcome !== 'no_pane') appendEvents(name, [{ ts: new Date().toISOString(), task: name, type: 'attention', data: { action: 'clear', outcome, trigger: 'task.stopped' } }], countEvents(name) + 1);
   console.log(`${name} stopped`);
 }
 
@@ -213,6 +224,50 @@ async function events(name, opts) {
   }
 }
 
+function printSnapshot(r) {
+  console.log(`${r.title || '(no title)'}\n${r.url}`);
+  if (r.headings && r.headings.length) console.log(`\nheadings:\n${r.headings.map((h) => `  h${h.level} ${h.text}`).join('\n')}`);
+  if (r.fields && r.fields.length) {
+    console.log(`\nfields:\n${r.fields.map((f) => `  ${f.tag}${f.type ? `[${f.type}]` : ''}${f.name ? ` name=${f.name}` : ''}${f.id ? ` #${f.id}` : ''}${f.label ? ` "${f.label}"` : ''}${f.disabled ? ' disabled' : ''}`).join('\n')}`);
+  }
+  if (r.links && r.links.length) console.log(`\nlinks:\n${r.links.map((l) => `  ${l.text} <${l.href}>`).join('\n')}`);
+  if (r.text && r.text.length) console.log(`\ntext (${r.text.length}/${r.text_lines} lines):\n${r.text.map((l) => `  ${l}`).join('\n')}`);
+}
+
+// Queue one fixed command for the browser and wait for its result event.
+async function command(name, verb, arg, opts) {
+  const task = readTask(name);
+  if (!task) die(`no such task: ${name}`);
+  if (task.status !== 'active') die(`task ${name} is ${task.status}`);
+  const cmd = verb === 'navigate' ? { name: verb, url: arg } : { name: verb };
+  const error = checkCommand(task, cmd);
+  if (error) {
+    appendEvents(name, [{ ts: new Date().toISOString(), task: name, type: 'cmd.rejected', data: { name: verb, error, by: 'cli' } }], countEvents(name) + 1);
+    die(error, 2);
+  }
+  const since = countEvents(name);
+  const row = queueCommand(name, cmd);
+  appendEvents(name, [{ ts: row.created, task: name, type: 'cmd.queued', data: { id: row.id, ...cmd } }], since + 1);
+  const deadline = Date.now() + (Number(opts.timeout) || 20) * 1000;
+  for (;;) {
+    const hit = readEvents(name, since).find((e) => (e.type === 'cmd.result' || e.type === 'cmd.rejected') && e.data && e.data.id === row.id);
+    if (hit) {
+      if (opts.json) console.log(JSON.stringify(hit.data, null, 2));
+      else if (hit.type === 'cmd.rejected') console.error(`rejected: ${hit.data.error}`);
+      else if (verb === 'snapshot') printSnapshot(hit.data.result || {});
+      else console.log(`navigating to ${hit.data.result && hit.data.result.url}`);
+      process.exitCode = hit.type === 'cmd.result' ? 0 : 1;
+      return;
+    }
+    if (Date.now() > deadline) {
+      const taken = !dropCommand(name, row.id);
+      appendEvents(name, [{ ts: new Date().toISOString(), task: name, type: 'cmd.timeout', data: { id: row.id, name: verb, taken } }], countEvents(name) + 1);
+      die(taken ? 'browser took the command but sent no result' : `no browser picked it up; is a page on ${task.hosts[0]} open with the loader?`, 1);
+    }
+    await new Promise((r) => setTimeout(r, 200));
+  }
+}
+
 async function doctor() {
   let bad = 0;
   const check = (ok, label, hint) => {
@@ -251,6 +306,9 @@ async function main() {
       if (sub === 'new') return taskNew(pos[0], opts);
       if (sub === 'list' || sub === 'status') return taskStatus(pos[0], opts);
       if (sub === 'stop') return taskStop(pos[0]);
+      break;
+    case 'cmd':
+      if (pos[0] === 'navigate' || pos[0] === 'snapshot') return command(sub, pos[0], pos[1], opts);
       break;
     case 'events': {
       const p = parseArgs([sub, ...rest].filter((x) => x !== undefined));

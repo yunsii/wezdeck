@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         wezdeck monkey-dev loader
 // @namespace    wezdeck
-// @version      1
+// @version      2
 // @description  Runs the active wezdeck monkey task on allowlisted hosts and reports events to the local service.
 // @match        *://*/*
 // @grant        GM_xmlhttpRequest
@@ -19,7 +19,7 @@
   'use strict';
   const BASE = 'http://127.0.0.1:__MONKEY_PORT__';
   const TOKEN = '__MONKEY_TOKEN__';
-  const LOADER_VERSION = '1';
+  const LOADER_VERSION = '2';
 
   function api(method, path, body, timeout = 10000) {
     return new Promise((resolve, reject) => {
@@ -69,7 +69,61 @@
     return value;
   }
 
-  let active = null; // { task, version, dryRun, epoch, source }
+  // ---- fixed commands from `wezdeck monkey cmd` (no eval) ----
+  function hostAllowed(hostname) {
+    const h = String(hostname || '').toLowerCase();
+    return !!active && (active.hosts || []).some((rule) => h === rule || h.endsWith(`.${rule}`));
+  }
+  function fieldLabel(el) {
+    const label = el.labels && el.labels[0] ? el.labels[0].textContent : '';
+    return String(el.getAttribute && el.getAttribute('aria-label') || label || el.placeholder || '').trim().slice(0, 80);
+  }
+  // Readable page summary. Never includes field values or cookies; text is
+  // innerText (form values are not part of it) and goes through redact().
+  function snapshot() {
+    const all = (sel, n) => Array.from(document.querySelectorAll(sel)).slice(0, n);
+    const lines = String((document.body && document.body.innerText) || '').split('\n').map((l) => l.trim()).filter(Boolean);
+    return {
+      url: location.href,
+      title: document.title,
+      headings: all('h1,h2,h3', 30).map((h) => ({ level: Number(String(h.tagName).slice(1)), text: String(h.textContent || '').trim().slice(0, 120) })),
+      fields: all('input,select,textarea,button', 60).filter((el) => el.type !== 'hidden').map((el) => {
+        const f = { tag: String(el.tagName).toLowerCase() };
+        for (const k of ['type', 'name', 'id']) if (el[k]) f[k] = String(el[k]);
+        const label = f.tag === 'button' ? String(el.textContent || '').trim().slice(0, 80) : fieldLabel(el);
+        if (label) f.label = label;
+        if (el.disabled) f.disabled = true;
+        return f;
+      }),
+      links: all('a[href]', 50).map((a) => ({ text: String(a.textContent || '').trim().slice(0, 80), href: String(a.href) })),
+      text_lines: lines.length,
+      text: lines.slice(0, 100),
+    };
+  }
+  async function runCommand(cmd) {
+    const base = { id: cmd.id, name: cmd.name };
+    try {
+      if (cmd.name === 'snapshot') {
+        emit('cmd.result', { ...base, ok: true, result: snapshot() });
+      } else if (cmd.name === 'navigate') {
+        let u = null;
+        try { u = new URL(cmd.url); } catch (_) {}
+        if (!u || !/^https?:$/.test(u.protocol) || !hostAllowed(u.hostname)) {
+          emit('cmd.rejected', { ...base, error: 'host not in task allowlist', by: 'loader' });
+          return;
+        }
+        emit('cmd.result', { ...base, ok: true, result: { url: u.href, from: location.href } });
+        await flush();
+        location.assign(u.href);
+      } else {
+        emit('cmd.rejected', { ...base, error: 'unknown command', by: 'loader' });
+      }
+    } catch (err) {
+      emit('cmd.rejected', { ...base, error: String(err && err.message || err), by: 'loader' });
+    }
+  }
+
+  let active = null; // { task, version, dryRun, epoch, hosts, source }
   let runSeq = 0;
   let current = null; // { id, controller }
   let queue = [];
@@ -301,6 +355,7 @@
       }
       if (!active) return;
       if (s.status !== 'active') return teardown(`task ${s.status}`);
+      if (s.cmd) await runCommand(s.cmd);
       if (s.version && s.version !== active.version) {
         try {
           await loadScript();
@@ -337,7 +392,7 @@
       return; // service down: stay invisible
     }
     if (!res || !res.task) return; // no task for this host: zero DOM, zero side effects
-    active = { task: res.task, version: res.version, dryRun: res.dryRun, epoch: res.epoch, source: '' };
+    active = { task: res.task, version: res.version, dryRun: res.dryRun, epoch: res.epoch, hosts: res.hosts || [], source: '' };
     emit('loader.attach', { loader: LOADER_VERSION, title: document.title });
     try {
       await loadScript();

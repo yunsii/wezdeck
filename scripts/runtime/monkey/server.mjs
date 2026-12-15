@@ -6,8 +6,9 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  appendEvents, countEvents, hostMatches, listTasks, port as configuredPort, readJson, readTask,
-  redact, scriptPath, scriptVersion, serverDir, token as loadToken, writeJson, writeTask,
+  appendEvents, checkCommand, claimCommand, countEvents, hostMatches, listTasks, pendingCommands,
+  port as configuredPort, readJson, readTask, redact, runAttention, scriptPath, scriptVersion, serverDir,
+  token as loadToken, writeJson, writeTask,
 } from './lib.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -15,6 +16,9 @@ export const SERVICE_VERSION = 1;
 const MAX_BODY = 512 * 1024;
 const MAX_EVENTS_PER_POST = 200;
 const EXTENSION_ORIGIN_RE = /^(chrome|moz|safari-web)-extension:\/\//;
+// Browser events that raise / drop the creating agent's attention badge.
+const ATTENTION_SET = { wait_human: (d) => `浏览器任务等你操作：${d.reason ?? ''}`, 'confirm.ask': (d) => `浏览器任务等你确认：${d.question ?? ''}` };
+const ATTENTION_CLEAR = new Set(['human_done', 'confirm.answer', 'run.aborted', 'run.error', 'task.stopped', 'task.detached']);
 
 function send(res, status, body, type = 'application/json') {
   const data = type === 'application/json' ? JSON.stringify(body) : body;
@@ -74,6 +78,40 @@ export function createServer({ port = configuredPort(), token = loadToken(), wai
     return start;
   };
 
+  // Tasks whose badge this service raised; clears only run for these.
+  const raised = new Set();
+  const attentionChain = new Map();
+  const noteAttention = (task, rows) => {
+    for (const row of rows) {
+      let action = null;
+      let reason = '';
+      if (ATTENTION_SET[row.type]) {
+        action = 'set';
+        reason = ATTENTION_SET[row.type](row.data || {});
+      } else if (ATTENTION_CLEAR.has(row.type) && raised.has(task.name)) action = 'clear';
+      if (!action) continue;
+      if (action === 'set') raised.add(task.name);
+      else raised.delete(task.name);
+      // Serialize per task so a quick set → clear cannot land out of order.
+      const prev = attentionChain.get(task.name) || Promise.resolve();
+      const next = prev.then(() => runAttention(task, action, reason)).then((outcome) => {
+        appendEvents(task.name, [{ ts: new Date().toISOString(), task: task.name, type: 'attention', data: { action, outcome, trigger: row.type } }], nextSeq(task.name, 1));
+      });
+      attentionChain.set(task.name, next.catch(() => {}));
+    }
+  };
+
+  const takeCommand = (task) => {
+    for (const file of pendingCommands(task.name)) {
+      const cmd = claimCommand(task.name, file);
+      if (!cmd) continue;
+      const error = checkCommand(task, cmd);
+      if (!error) return cmd;
+      appendEvents(task.name, [{ ts: new Date().toISOString(), task: task.name, type: 'cmd.rejected', data: { id: cmd.id, name: cmd.name, error, by: 'service' } }], nextSeq(task.name, 1));
+    }
+    return null;
+  };
+
   const handler = async (req, res) => {
     const url = new URL(req.url, `http://127.0.0.1:${port}`);
     const host = String(req.headers.host || '');
@@ -105,7 +143,7 @@ export function createServer({ port = configuredPort(), token = loadToken(), wai
         noteLoader(req, { hostname, matched: task ? task.name : null });
         if (!task) return send(res, 200, { task: null });
         return send(res, 200, {
-          task: task.name, version: scriptVersion(task.name), dryRun: task.dryRun !== false, epoch: task.created,
+          task: task.name, version: scriptVersion(task.name), dryRun: task.dryRun !== false, epoch: task.created, hosts: task.hosts,
         });
       }
 
@@ -121,12 +159,18 @@ export function createServer({ port = configuredPort(), token = loadToken(), wai
         const have = url.searchParams.get('version');
         const timeout = Math.min(Number(url.searchParams.get('timeout')) || 25000, 55000);
         const deadline = Date.now() + timeout;
+        // Also the command channel: a queued navigate / snapshot ends the wait.
         const snapshot = () => {
           const t = readTask(name);
-          return { status: t ? t.status : 'missing', version: t ? scriptVersion(name) : null };
+          const s = { status: t ? t.status : 'missing', version: t ? scriptVersion(name) : null };
+          if (t && t.status === 'active' && !req.destroyed) {
+            const cmd = takeCommand(t);
+            if (cmd) s.cmd = cmd;
+          }
+          return s;
         };
         let s = snapshot();
-        while (s.status === 'active' && s.version === have && Date.now() < deadline && !req.destroyed) {
+        while (s.status === 'active' && s.version === have && !s.cmd && Date.now() < deadline && !req.destroyed) {
           await new Promise((r) => setTimeout(r, waitPollMs));
           s = snapshot();
         }
@@ -151,6 +195,7 @@ export function createServer({ port = configuredPort(), token = loadToken(), wai
           data: e.data ?? null,
         }));
         appendEvents(task.name, rows, nextSeq(task.name, rows.length));
+        noteAttention(task, rows);
         return send(res, 200, { ok: true, appended: rows.length });
       }
 
@@ -163,6 +208,7 @@ export function createServer({ port = configuredPort(), token = loadToken(), wai
           task.stopped = new Date().toISOString();
           task.stopped_by = 'panel';
           writeTask(task);
+          noteAttention(task, [{ type: 'task.stopped' }]);
         }
         return send(res, 200, { ok: true, status: task.status });
       }

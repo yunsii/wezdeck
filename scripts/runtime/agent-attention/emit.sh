@@ -651,14 +651,14 @@ elif [[ "$status" == "resolved" ]]; then
     exit 0
   fi
   if [[ "$_resolved_status" == "waiting" \
-        && "$_resolved_waiting_kind" == "elicitation_dialog" ]]; then
+        && "$_resolved_waiting_kind" =~ ^(elicitation_dialog|monkey_human)$ ]]; then
     runtime_log_info attention "resolved skipped elicitation waiting" \
       "provider=$provider" \
       "raw_event=$raw_event" \
       "session_id=$session_id" \
       "wezterm_pane=${WEZTERM_PANE:-}" \
       "tmux_pane=$tmux_pane" \
-      "waiting_kind=elicitation_dialog" \
+      "waiting_kind=$_resolved_waiting_kind" \
       "entry_ts_ms=$entry_ts_ms" 2>/dev/null || true
     exit 0
   fi

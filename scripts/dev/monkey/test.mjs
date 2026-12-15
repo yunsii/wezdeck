@@ -17,6 +17,16 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.
 const CLI = path.join(REPO, 'scripts/runtime/monkey/cli.mjs');
 const STATE = fs.mkdtempSync(path.join(os.tmpdir(), 'monkey-test-'));
 process.env.WEZDECK_MONKEY_STATE_DIR = STATE;
+// Sandbox the attention state so the badge tests never touch the live file,
+// journal, snapshots or runtime log (children inherit this env).
+const ATTN = fs.mkdtempSync(path.join(os.tmpdir(), 'monkey-attn-'));
+Object.assign(process.env, {
+  WEZDECK_ATTENTION_STATE_PATH: path.join(ATTN, 'attention.json'),
+  WEZTERM_ATTENTION_LOCK_FILE: path.join(ATTN, 'attention.lock'),
+  WEZTERM_ATTENTION_JOURNAL: '0',
+  WEZTERM_ATTENTION_SNAPSHOT: '0',
+  WEZTERM_RUNTIME_LOG_FILE: path.join(ATTN, 'runtime.log'),
+});
 
 let server;
 let PORT;
@@ -27,11 +37,21 @@ let srv;
 // Async on purpose: a sync exec would block this process, and with it the
 // in-process service the CLI is talking to.
 async function cli(...args) {
+  const env = typeof args[args.length - 1] === 'object' ? args.pop() : {};
   const { stdout } = await promisify(execFile)(process.execPath, [CLI, ...args], {
-    env: { ...process.env, WEZDECK_MONKEY_PORT: String(PORT), TMUX_PANE: '%42' },
+    env: { ...process.env, WEZDECK_MONKEY_PORT: String(PORT), TMUX_PANE: '%42', TMUX: '', ...env },
     encoding: 'utf8',
   });
   return stdout;
+}
+
+// Like cli() but resolves with the exit code instead of throwing.
+async function cliStatus(...args) {
+  try {
+    return { code: 0, stdout: await cli(...args), stderr: '' };
+  } catch (err) {
+    return { code: err.code, stdout: err.stdout, stderr: err.stderr };
+  }
 }
 
 function request(method, p, { headers = {}, body } = {}) {
@@ -81,16 +101,21 @@ class El {
   all() { return [this, ...(this.shadow ? this.shadow.all() : []), ...this.children.flatMap((c) => c.all())]; }
 }
 
-function makeBrowser(href, loaderSource, dom) {
+function makeBrowser(href, loaderSource, dom, domAll = {}) {
   const body = new El('body');
   const loc = new URL(href);
-  const location = { get href() { return loc.href; }, get pathname() { return loc.pathname; }, get hostname() { return loc.hostname; } };
+  const assigned = [];
+  const location = {
+    get href() { return loc.href; }, get pathname() { return loc.pathname; }, get hostname() { return loc.hostname; },
+    assign(u) { assigned.push(u); },
+  };
   const document = {
     title: 'start',
     body,
     documentElement: body,
     createElement: (t) => new El(t),
     querySelector: (sel) => dom[sel] || null,
+    querySelectorAll: (sel) => domAll[sel] || [],
   };
   const store = new Map();
   const GM_xmlhttpRequest = (o) => {
@@ -114,7 +139,7 @@ function makeBrowser(href, loaderSource, dom) {
   });
   vm.runInContext(loaderSource, ctx);
   return {
-    document, body, store,
+    document, body, store, assigned,
     navigate(next, title) { loc.href = new URL(next, loc.href).href; if (title) document.title = title; },
     panelButtons: () => body.all().filter((e) => e.tagName === 'BUTTON'),
     close() { for (const t of timers) clearInterval(t); },
@@ -134,6 +159,7 @@ after(() => {
   server.close();
   server.closeAllConnections();
   fs.rmSync(STATE, { recursive: true, force: true });
+  fs.rmSync(ATTN, { recursive: true, force: true });
 });
 
 test('security: host, origin, token, pairing', async () => {
@@ -255,4 +281,142 @@ test('server redacts even if the client does not', async () => {
   const seqs = events('raw-demo').map((x) => x.seq);
   assert.deepEqual(seqs, [...seqs].sort((a, b) => a - b));
   assert.equal(new Set(seqs).size, seqs.length);
+});
+
+test('command channel: snapshot is redacted, navigate stays on the allowlist, no eval', async () => {
+  await cli('task', 'new', 'cmd-demo', '--host', 'cmd.example');
+  fs.writeFileSync(lib.scriptPath('cmd-demo'), "monkey.step('idle');");
+  const pw = new El('input', { type: 'password', name: 'pw', value: 'hunter2', placeholder: 'Password' });
+  const user = new El('input', { type: 'text', name: 'user', value: 'alice@example.com' });
+  const hidden = new El('input', { type: 'hidden', name: 'csrf', value: 'secret-csrf' });
+  const save = new El('button', { textContent: 'Save' });
+  const domAll = {
+    'h1,h2,h3': [new El('h1', { textContent: 'Package settings' })],
+    'input,select,textarea,button': [user, pw, hidden, save],
+    'a[href]': [new El('a', { textContent: 'Docs', href: 'https://cmd.example/docs' })],
+  };
+  const b = makeBrowser('https://cmd.example/a', srv.renderLoader({ port: PORT, token: TOKEN }), {}, domAll);
+  b.body.innerText = 'Welcome\n\n  key npm_abcdefghijklmnopqrstuvwxyz here \nbye';
+  b.document.title = 'Settings';
+  await waitUntil(() => types('cmd-demo').includes('run.end'), 'idle run');
+
+  const snap = JSON.parse(await cli('cmd', 'cmd-demo', 'snapshot', '--json'));
+  assert.equal(snap.ok, true);
+  const r = snap.result;
+  assert.equal(r.title, 'Settings');
+  assert.equal(r.url, 'https://cmd.example/a');
+  assert.deepEqual(r.headings, [{ level: 1, text: 'Package settings' }]);
+  assert.deepEqual(r.fields.map((f) => f.name || f.label), ['user', 'pw', 'Save'], 'hidden inputs skipped');
+  assert.ok(r.fields.every((f) => !('value' in f)), 'no field values');
+  assert.deepEqual(r.text, ['Welcome', 'key [redacted] here', 'bye']);
+  const log = fs.readFileSync(lib.eventsPath('cmd-demo'), 'utf8');
+  for (const leak of ['hunter2', 'alice@example.com', 'secret-csrf', 'npm_abcdef']) assert.ok(!log.includes(leak), `event log leaks ${leak}`);
+  assert.match(await cli('cmd', 'cmd-demo', 'snapshot'), /Settings\nhttps:\/\/cmd\.example\/a[\s\S]*h1 Package settings/);
+
+  // CLI refuses an off-allowlist host before queueing.
+  const off = await cliStatus('cmd', 'cmd-demo', 'navigate', 'https://evil.example/');
+  assert.equal(off.code, 2);
+  assert.match(off.stderr, /not in the task allowlist/);
+  assert.ok(events('cmd-demo').some((e) => e.type === 'cmd.rejected' && e.data.by === 'cli'));
+
+  // A command file written behind the CLI's back is checked again by the service.
+  const bad = lib.queueCommand('cmd-demo', { name: 'navigate', url: 'javascript:alert(1)' });
+  const evil = lib.queueCommand('cmd-demo', { name: 'eval', code: '1' });
+  await waitUntil(() => [bad.id, evil.id].every((id) => events('cmd-demo').some((e) => e.type === 'cmd.rejected' && e.data.id === id && e.data.by === 'service')), 'service rejects');
+  assert.deepEqual(lib.pendingCommands('cmd-demo'), []);
+
+  const nav = await cli('cmd', 'cmd-demo', 'navigate', 'https://www.cmd.example/next');
+  assert.match(nav, /navigating to https:\/\/www\.cmd\.example\/next/);
+  await waitUntil(() => b.assigned.length === 1, 'location.assign');
+  assert.equal(b.assigned[0], 'https://www.cmd.example/next');
+  await cli('task', 'stop', 'cmd-demo');
+  b.close();
+});
+
+test('command channel: no browser attached times out and withdraws the command', async () => {
+  await cli('task', 'new', 'cmd-idle', '--host', 'idle.example');
+  const r = await cliStatus('cmd', 'cmd-idle', 'snapshot', '--timeout', '1');
+  assert.equal(r.code, 1);
+  assert.match(r.stderr, /no browser picked it up/);
+  assert.deepEqual(lib.pendingCommands('cmd-idle'), []);
+  assert.ok(types('cmd-idle').includes('cmd.timeout'));
+  await cli('task', 'stop', 'cmd-idle');
+});
+
+// ---- attention badge ----
+const SOCK = '/tmp/tmux-test/default';
+const attn = () => JSON.parse(fs.readFileSync(process.env.WEZDECK_ATTENTION_STATE_PATH, 'utf8')).entries;
+function seedAttention(status = 'running') {
+  fs.writeFileSync(process.env.WEZDECK_ATTENTION_STATE_PATH, `${JSON.stringify({
+    version: 1, rev: 1, recent: [],
+    entries: { s1: { session_id: 's1', status, reason: '', tmux_socket: SOCK, tmux_session: 'work', tmux_window: '@1', tmux_pane: '%42', wezterm_pane_id: '7', git_branch: 'main', ts: Date.now() } },
+  })}\n`);
+}
+const libsh = path.join(REPO, 'scripts/runtime/attention-state-lib.sh');
+// What the agent's own PreToolUse / PostToolUse and Stop hooks end up calling.
+const agentToolHook = () => promisify(execFile)('bash', ['-c', `. '${libsh}'; attention_state_transition_to_running s1 7 '${SOCK}' work @1 %42 main; true`]);
+const agentStop = () => promisify(execFile)('bash', ['-c', `. '${libsh}'; attention_state_upsert s1 7 '${SOCK}' work @1 %42 done end_turn main`]);
+const helper = (...a) => promisify(execFile)(path.join(REPO, 'scripts/runtime/monkey/attention.sh'), a, { encoding: 'utf8' }).then((r) => r.stdout.trim());
+const attentionOutcomes = (task) => events(task).filter((e) => e.type === 'attention').map((e) => `${e.data.action}:${e.data.outcome}`);
+
+test('attention: wait_human raises monkey_human on the agent entry; tool hooks keep it; human_done clears it', async () => {
+  seedAttention('running');
+  await cli('task', 'new', 'attn-demo', '--host', 'attn.example', { TMUX: `${SOCK},123,0` });
+  assert.equal(lib.readTask('attn-demo').pane.tmux_socket, SOCK);
+  fs.writeFileSync(lib.scriptPath('attn-demo'), `
+    await monkey.waitHuman('touch the security key');
+    const ok = await monkey.confirm('save?');
+    monkey.log('answered', { ok });
+  `);
+  const b = makeBrowser('https://attn.example/', srv.renderLoader({ port: PORT, token: TOKEN }), {});
+  const click = async (label) => (await waitUntil(() => b.panelButtons().find((x) => x.textContent === label), label)).click();
+
+  await waitUntil(() => attentionOutcomes('attn-demo').includes('set:set'), 'badge set');
+  let e = attn().s1;
+  assert.equal(e.status, 'waiting');
+  assert.equal(e.waiting_kind, 'monkey_human');
+  assert.match(e.reason, /touch the security key/);
+  assert.equal(Object.keys(attn()).length, 1, 'no second entry on the pane');
+
+  await agentToolHook();
+  assert.equal(attn().s1.status, 'waiting', 'agent tool hooks do not clear it');
+
+  await click('我已完成');
+  await waitUntil(() => attentionOutcomes('attn-demo').includes('clear:cleared'), 'badge cleared');
+  e = attn().s1;
+  assert.equal(e.status, 'running');
+  assert.equal(e.waiting_kind, undefined);
+
+  // confirm.ask raises it again; the agent's Stop still wins, and the later clear leaves done alone.
+  await waitUntil(() => attentionOutcomes('attn-demo').filter((x) => x === 'set:set').length === 2, 'second set');
+  await agentStop();
+  assert.equal(attn().s1.status, 'done');
+  await click('确认');
+  await waitUntil(() => attentionOutcomes('attn-demo').includes('clear:not_monkey'), 'clear after stop');
+  assert.equal(attn().s1.status, 'done');
+  await cli('task', 'stop', 'attn-demo');
+  b.close();
+});
+
+test('attention: task stop clears a raised badge; helper outcomes for edge cases', async () => {
+  seedAttention('running');
+  await cli('task', 'new', 'attn-stop', '--host', 'stop.example', { TMUX: `${SOCK},123,0` });
+  fs.writeFileSync(lib.scriptPath('attn-stop'), "await monkey.waitHuman('log in');");
+  const b = makeBrowser('https://stop.example/', srv.renderLoader({ port: PORT, token: TOKEN }), {});
+  await waitUntil(() => attn().s1.status === 'waiting', 'waiting');
+  await cli('task', 'stop', 'attn-stop');
+  await waitUntil(() => attn().s1.status === 'running', 'cleared by stop');
+  b.close();
+
+  assert.equal(await helper('set', SOCK, '%99', 'x'), 'miss');
+  assert.equal(await helper('set', '/other/socket', '%42', 'x'), 'miss', 'pane ids are per tmux server');
+  seedAttention('done');
+  assert.equal(await helper('set', SOCK, '%42', 'x'), 'not_running');
+  assert.equal(attn().s1.status, 'done');
+  seedAttention('running');
+  assert.equal(await helper('clear', SOCK, '%42'), 'not_monkey');
+  // A task made outside tmux has no pane: the service records that instead of guessing.
+  await cli('task', 'new', 'attn-nopane', '--host', 'nopane.example', { TMUX_PANE: '' });
+  assert.equal(await lib.runAttention(lib.readTask('attn-nopane'), 'set', 'x'), 'no_pane');
+  await cli('task', 'stop', 'attn-nopane');
 });

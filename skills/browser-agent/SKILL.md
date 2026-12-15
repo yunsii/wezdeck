@@ -7,6 +7,8 @@ description: >
   WEZDECK_BROWSER_BACKEND (ego|cdp), probe that backend, then drive
   ego-browser or chrome-devtools-mcp. Never guess the backend; never
   auto-switch mid-task; never scrape with curl when interaction matters.
+  Tasks that need the everyday browser (real login state, security key /
+  WebAuthn, sites that block automation) route to `wezdeck monkey`.
 ---
 
 # browser-agent
@@ -58,6 +60,37 @@ everyday browsers are untouched. Detail:
 | `cdp` | `chrome-devtools-mcp-cli` / uxc → `http://127.0.0.1:9222` | resident `mcp.servers.chrome-devtools`; host skill restored + Claude/Codex links |
 
 Detail: repo [`docs/browser-debug.md`](../../docs/browser-debug.md).
+
+## Everyday browser (`wezdeck monkey`)
+
+The slot backends (`ego` / `cdp`) run their own profile. Use `wezdeck monkey`
+instead when the task needs the human's **everyday** browser:
+
+| Need | Route |
+| --- | --- |
+| Real security-key / passkey (WebAuthn) prompt | `wezdeck monkey` |
+| The everyday login state (no re-login in the slot profile) | `wezdeck monkey` |
+| The site blocks or flags automated browsers | `wezdeck monkey` |
+| Anything else (open, click, screenshot, UI check) | configured backend (above) |
+
+It runs next to the slot backend; never `apply-browser-backend` for it.
+
+1. `wezdeck monkey doctor`. If `loader seen` fails, the loader is not
+   installed: run `wezdeck monkey pair` and hand the printed URL to the human
+   with the `human-run` skill (open it once in the everyday browser, confirm
+   the Tampermonkey install). Do not paste multi-line steps.
+2. `wezdeck monkey task new NAME --host HOST` (dry-run by default; `--live`
+   only after the human agrees to real writes). Write the task in
+   `script.js`; writes go through `monkey.submit`.
+3. Ask the human to open a page on `HOST`. Then watch
+   `wezdeck monkey events NAME --follow`, read the page with
+   `wezdeck monkey cmd NAME snapshot`, move with
+   `wezdeck monkey cmd NAME navigate URL` (task hosts only).
+4. `monkey.waitHuman` / `monkey.confirm` put ⚠ on your own session in the Web
+   console until the human answers in the page panel; keep following events.
+5. `wezdeck monkey task stop NAME` when done; report the final events.
+
+Detail: repo [`docs/monkey-dev.md`](../../docs/monkey-dev.md).
 
 ## Workflow
 

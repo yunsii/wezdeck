@@ -76,7 +76,7 @@ than internal skill paths. Ticket subcommands (`research`, `create`, `fanout`,
 
 ## Monkey CLI
 
-`wezdeck monkey server|pair|task|events|doctor` runs
+`wezdeck monkey server|pair|task|events|cmd|doctor` runs
 `scripts/runtime/monkey/cli.mjs` (Node, no install step). It drives task
 scripts in the everyday browser through a Tampermonkey loader and reads their
 event log; see [`monkey-dev.md`](./monkey-dev.md).

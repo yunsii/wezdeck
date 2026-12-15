@@ -1,10 +1,12 @@
 // Shared state helpers for the monkey-dev service and CLI.
 // Zero dependencies on purpose: the service must start from any checkout
 // without an install step, like scripts/dev/ux-patrol.
+import { execFile } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const DEFAULT_PORT = 47917;
 export const TASK_NAME_RE = /^[a-z0-9][a-z0-9-]{0,47}$/;
@@ -167,4 +169,80 @@ export function readEvents(name, sinceSeq = 0) {
     }
   }
   return out;
+}
+
+// ---- fixed command channel (P2) ----
+// Only these names ever reach the browser; there is no eval command.
+export const COMMANDS = ['navigate', 'snapshot'];
+export const cmdDir = (name) => path.join(taskDir(name), 'cmds');
+
+// Returns an error string, or '' when the command may be delivered.
+export function checkCommand(task, cmd) {
+  if (!cmd || !COMMANDS.includes(cmd.name)) return `unknown command (allowed: ${COMMANDS.join(', ')})`;
+  if (cmd.name !== 'navigate') return '';
+  let u;
+  try {
+    u = new URL(String(cmd.url || ''));
+  } catch {
+    return 'navigate needs an absolute URL';
+  }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return 'navigate allows http(s) only';
+  if (!hostMatches(u.hostname, task.hosts)) return `host ${u.hostname} is not in the task allowlist (${task.hosts.join(', ')})`;
+  return '';
+}
+
+export function queueCommand(name, cmd) {
+  ensureDir(cmdDir(name));
+  const id = `c${Date.now().toString(36)}${crypto.randomBytes(3).toString('hex')}`;
+  const row = { id, ...cmd, created: new Date().toISOString() };
+  writeJson(path.join(cmdDir(name), `${id}.json`), row);
+  return row;
+}
+
+export function pendingCommands(name) {
+  try {
+    return fs.readdirSync(cmdDir(name)).filter((f) => /^c[0-9a-z]+\.json$/.test(f)).sort();
+  } catch {
+    return [];
+  }
+}
+
+// Rename first so two loaders (two tabs) cannot both take one command.
+export function claimCommand(name, file) {
+  const from = path.join(cmdDir(name), file);
+  const to = `${from}.claimed.${process.pid}`;
+  try {
+    fs.renameSync(from, to);
+  } catch {
+    return null;
+  }
+  const row = readJson(to);
+  fs.rmSync(to, { force: true });
+  return row;
+}
+
+export function dropCommand(name, id) {
+  try {
+    fs.rmSync(path.join(cmdDir(name), `${id}.json`));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// ---- wait_human → attention badge (P2) ----
+// Runs attention.sh against the creating agent's pane. Resolves to the
+// outcome word it prints ('no_pane' when the task was made outside tmux).
+export function runAttention(task, action, reason = '') {
+  const pane = task.pane || {};
+  if (!pane.tmux || !pane.tmux_socket) return Promise.resolve('no_pane');
+  const hook = process.env.WEZDECK_MONKEY_ATTENTION_HOOK
+    || path.join(path.dirname(fileURLToPath(import.meta.url)), 'attention.sh');
+  const args = [action, pane.tmux_socket, pane.tmux, ...(action === 'set' ? [String(reason).slice(0, 120)] : [])];
+  return new Promise((resolve) => {
+    execFile(hook, args, { timeout: 15000 }, (err, stdout) => {
+      const word = String(stdout || '').trim().split('\n').pop();
+      resolve(word || (err ? `error: ${String(err.message || err).slice(0, 200)}` : 'unknown'));
+    });
+  });
 }
