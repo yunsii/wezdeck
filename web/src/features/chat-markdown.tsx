@@ -3,7 +3,7 @@
 // reveal; `variant="document"` renders spacious long-form Markdown with clear
 // heading hierarchy, Shiki code blocks, responsive tables and fit-to-width
 // Mermaid diagrams.
-import { isValidElement, useLayoutEffect, useRef } from 'react'
+import { cloneElement, isValidElement, useLayoutEffect, useRef } from 'react'
 import type React from 'react'
 import { Streamdown, defaultRehypePlugins } from 'streamdown'
 import type { Components, StreamdownProps } from 'streamdown'
@@ -58,6 +58,20 @@ function extractFenceCode(children: React.ReactNode): {
   const raw = children.props.children
   const code = Array.isArray(raw) ? raw.join('') : String(raw ?? '')
   return { lang: langMatch?.[1], code }
+}
+
+// A fence without a language reaches `code` with no className, the same as
+// inline code, so it would get the inline chip: its left padding indented
+// only the first line and its background striped every line. Tag it here so
+// `code` renders it as plain block text.
+export function asBlockCode(children: React.ReactNode): React.ReactNode {
+  if (
+    isValidElement<{ className?: string }>(children) &&
+    !children.props.className
+  ) {
+    return cloneElement(children, { className: 'block' })
+  }
+  return children
 }
 
 const chatComponents: Components = {
@@ -133,7 +147,7 @@ const chatComponents: Components = {
     return (
       <CopyableBlock>
         <pre className="my-2 overflow-x-auto rounded-card border border-brand-edge bg-brand-deck p-2.5 font-mono text-meta leading-snug">
-          {children}
+          {asBlockCode(children)}
         </pre>
       </CopyableBlock>
     )
