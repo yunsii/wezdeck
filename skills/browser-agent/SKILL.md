@@ -76,13 +76,14 @@ instead when the task needs the human's **everyday** browser:
 It runs next to the slot backend; never `apply-browser-backend` for it.
 
 1. `wezdeck monkey doctor`. If `loader seen` or `loader version` fails, the
-   loader is missing or outdated: run `wezdeck monkey pair` and hand the printed URL to the human
-   with the `human-run` skill (open it once in the everyday browser, confirm
-   the Tampermonkey install). Do not paste multi-line steps.
+   loader is missing or outdated: run `wezdeck monkey pair` — it opens the
+   install page in the browser itself; ask the human only to confirm the
+   Tampermonkey install/update. Do not paste URLs or multi-line steps.
 2. `wezdeck monkey task new NAME --host HOST` (dry-run by default; `--live`
    only after the human agrees to real writes). Write the task in
    `script.js`; writes go through `monkey.submit`.
-3. Ask the human to open a page on `HOST`. Then watch
+3. `wezdeck monkey open NAME [URL]` opens a page on `HOST` and waits until it
+   attaches (no need to ask the human to open it). Then watch
    `wezdeck monkey events NAME --follow`, read the page with
    `wezdeck monkey cmd NAME snapshot`, move with
    `wezdeck monkey cmd NAME navigate URL` (task hosts only).

@@ -81,10 +81,22 @@ later step if tasks need modules.
 1. Tampermonkey in the everyday Chrome. On Chrome MV3 builds it also needs
    **Allow User Scripts** (extension details page) or developer mode; without it
    no userscript runs.
-2. `wezdeck monkey pair` prints a one-time install URL (10 minutes, single use).
-   A human opens it in the everyday browser and confirms the Tampermonkey
-   install. Agents hand this off with the `human-run` skill.
-3. `wezdeck monkey doctor` — `loader seen` turns ok after any page load.
+2. `wezdeck monkey pair` prints a one-time install URL (10 minutes, single use)
+   and opens it with `link-open.sh --target system` (`--no-open` only prints).
+   The human confirms the Tampermonkey install/update; that click is theirs.
+3. `wezdeck monkey open TASK [URL]` opens a task page the same way and waits
+   (default 90 s) until the loader on it reports back; then `doctor` shows
+   `loader seen` / `loader version` for that load.
+
+**Single-browser assumption.** The system handler is taken to be the
+everyday browser that has Tampermonkey; there is no handshake proving which
+browser got the page. If they ever differ, `open` times out with a hint
+instead of attaching.
+
+**Attach signal.** `open` watches `loader-seen.json` (written when the loader
+asks `/__agent/active` on page load) rather than run events: run events are
+batched and arrived 26 s late in one real load, while hand-off to first
+request measured 6–38 s (a browser in the background delays the new tab).
 
 `doctor` fails `loader version` when the installed loader is older than the
 repo; pair again to upgrade. The command channel needs v2, the strict-CSP path
@@ -97,7 +109,9 @@ the command but sent no result".
 | --- | --- |
 | `GM_xmlhttpRequest` from everyday Chrome to WSL `127.0.0.1` | works (2026-12-15, github.com, loader v1) |
 | `new Function` on github.com | blocked by the page CSP (2026-12-15, every run) |
-| `GM_addElement` injection on github.com / npmjs.com | **not verified**: only tested with a fake DOM |
+| `GM_addElement` injection on github.com | works (2026-12-15, loader v3: `exec=inject`, assert PASS, `run.end`) |
+| `GM_addElement` injection on npmjs.com | not verified |
+| `pair` / `open` via the system handler | works (2026-12-15, github.com; attach 6–38 s after hand-off) |
 
 ### Acceptance for loader v3 (human step)
 

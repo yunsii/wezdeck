@@ -28,6 +28,13 @@ Object.assign(process.env, {
   WEZTERM_RUNTIME_LOG_FILE: path.join(ATTN, 'runtime.log'),
 });
 
+// Never open a real browser from tests: the stub records the URL it was given.
+const OPENED = path.join(ATTN, 'opened.txt');
+const OPENER = path.join(ATTN, 'opener.sh');
+fs.writeFileSync(OPENER, `#!/bin/sh\nprintf '%s\\n' "$1" >> '${OPENED}'\n`, { mode: 0o755 });
+process.env.WEZDECK_MONKEY_OPENER = OPENER;
+const opened = () => (fs.existsSync(OPENED) ? fs.readFileSync(OPENED, 'utf8').trim().split('\n') : []);
+
 let server;
 let PORT;
 let TOKEN;
@@ -204,6 +211,49 @@ test('security: host, origin, token, pairing', async () => {
   assert.match(first.text, /==UserScript==/);
   assert.ok(first.text.includes(TOKEN) && first.text.includes(`127.0.0.1:${PORT}`));
   assert.equal((await request('GET', p)).status, 403, 'pair code is single use');
+});
+
+test('pair opens the install page; --no-open only prints it', async () => {
+  const before = opened().length;
+  const url = (await cli('pair')).trim();
+  assert.deepEqual(opened().slice(before), [url]);
+  await cli('pair', '--no-open');
+  assert.equal(opened().length, before + 1);
+});
+
+test('open: waits for the page to report back; refuses hosts off the allowlist', async () => {
+  await cli('task', 'new', 'open-t', '--host', 'open.example');
+  const off = await cliStatus('open', 'open-t', 'https://evil.example/');
+  assert.equal(off.code, 2);
+  assert.match(off.stderr, /not in the task allowlist/);
+  assert.ok(!opened().includes('https://evil.example/'), 'refused URL is never opened');
+
+  const idle = await cliStatus('open', 'open-t', '--timeout', '1');
+  assert.equal(idle.code, 1);
+  assert.match(idle.stderr, /no page reported back/);
+  assert.equal(opened().at(-1), 'https://open.example/', 'defaults to the first host');
+
+  const pending = cliStatus('open', 'open-t', 'https://open.example/a', '--timeout', '10');
+  const t0 = Date.now();
+  while (opened().at(-1) !== 'https://open.example/a' && Date.now() - t0 < 5000) await new Promise((r) => setTimeout(r, 50));
+  const post = await request('POST', '/__agent/events', {
+    headers: { 'x-monkey-token': TOKEN, 'content-type': 'application/json' },
+    body: JSON.stringify({ task: 'open-t', events: [{ type: 'run.start', url: 'https://open.example/a', data: {} }] }),
+  });
+  assert.equal(post.status, 200, post.text);
+  const r = await pending;
+  assert.equal(r.code, 0, r.stderr);
+  assert.match(r.stdout, /attached: https:\/\/open\.example\/a/);
+
+  // The loader's page-load probe counts before any run event arrives.
+  const viaProbe = cliStatus('open', 'open-t', 'https://open.example/b', '--timeout', '10');
+  const t1 = Date.now();
+  while (opened().at(-1) !== 'https://open.example/b' && Date.now() - t1 < 5000) await new Promise((r) => setTimeout(r, 50));
+  await request('GET', '/__agent/active?url=https://open.example/b', { headers: { 'x-monkey-token': TOKEN, 'x-monkey-loader': lib.loaderVersion() } });
+  const r2 = await viaProbe;
+  assert.equal(r2.code, 0, r2.stderr);
+  assert.match(r2.stdout, /attached: open\.example \(loader v\d+\)/);
+  await cli('task', 'stop', 'open-t');
 });
 
 test('no active task on host: loader stays invisible', async () => {

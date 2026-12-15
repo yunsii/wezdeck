@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  appendEvents, checkCommand, countEvents, dropCommand, listTasks, loaderVersion, normalizeHost, port, queueCommand,
+  appendEvents, checkCommand, countEvents, dropCommand, hostMatches, listTasks, loaderVersion, normalizeHost, port, queueCommand,
   readEvents, readJson, readTask, runAttention, scriptPath, scriptVersion, serverDir, stateDir, taskDir,
   token, validTaskName, writeJson, writeTask,
 } from './lib.mjs';
@@ -13,7 +13,8 @@ import {
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const USAGE = `Usage:
   wezdeck monkey server start|stop|status
-  wezdeck monkey pair                         print the one-time loader install URL
+  wezdeck monkey pair [--no-open]             print the one-time loader install URL and open it
+  wezdeck monkey open NAME [URL] [--timeout SEC]  open a page of the task in the browser, wait until it attaches
   wezdeck monkey task new NAME --host HOST [--host HOST ...] [--live] [--script FILE]
   wezdeck monkey task list
   wezdeck monkey task status [NAME] [--json]
@@ -101,14 +102,74 @@ async function serverStatus() {
   return !!h;
 }
 
-async function pair() {
+async function pair(opts = {}) {
   await serverStart({ quiet: true });
   token();
   const code = crypto.randomBytes(12).toString('hex');
   const expires = new Date(Date.now() + 10 * 60 * 1000).toISOString();
   writeJson(path.join(serverDir(), 'pair.json'), { code, expires });
-  console.log(`${base()}/__agent/pair/${code}/wezdeck-monkey.user.js`);
-  console.error('Open this URL once in the everyday browser (Tampermonkey shows an install page). Valid 10 minutes, single use.');
+  const url = `${base()}/__agent/pair/${code}/wezdeck-monkey.user.js`;
+  console.log(url);
+  if (opts['no-open']) {
+    console.error('Open this URL once in the everyday browser (Tampermonkey shows an install page). Valid 10 minutes, single use.');
+    return;
+  }
+  await openInBrowser(url);
+  console.error('Opened the install page in the browser: the human confirms install/update in Tampermonkey. Valid 10 minutes, single use.');
+  console.error('Then: wezdeck monkey open <task> (reloads a page so the new loader runs).');
+}
+
+// The page goes to the OS handler; we treat that browser as the one with
+// Tampermonkey (single-browser setup), so no extra handshake beyond the
+// loader's own events. WEZDECK_MONKEY_OPENER replaces it in tests.
+function openInBrowser(url) {
+  const opener = process.env.WEZDECK_MONKEY_OPENER;
+  const [bin, args] = opener ? [opener, [url]] : ['bash', [path.join(HERE, '..', 'link-open.sh'), '--target', 'system', url]];
+  return new Promise((resolve) => {
+    const child = spawn(bin, args, { stdio: ['ignore', 'ignore', 'pipe'] });
+    let err = '';
+    child.stderr.on('data', (d) => { err += d; });
+    child.on('error', (e) => die(`could not open the browser: ${e.message}`));
+    child.on('close', (code) => (code === 0 ? resolve() : die(`could not open the browser (exit ${code}): ${err.trim()}`)));
+  });
+}
+
+// Open a page of the task and wait for the loader on it to report back.
+async function openPage(name, arg, opts) {
+  const task = readTask(name);
+  if (!task) die(`no such task: ${name}`);
+  if (task.status !== 'active') die(`task ${name} is ${task.status}`);
+  const url = arg || `https://${task.hosts[0]}/`;
+  const error = checkCommand(task, { name: 'navigate', url });
+  if (error) die(error.replace(/^navigate/, 'open'), 2);
+  const since = countEvents(name);
+  const started = Date.now();
+  await openInBrowser(url);
+  // Measured 6–38 s from hand-off to the loader's first request: a browser in
+  // the background delays loading the new tab.
+  const wait = Number(opts.timeout) || 90;
+  console.error(`opened ${url}; waiting up to ${wait}s for the page to attach`);
+  const deadline = Date.now() + wait * 1000;
+  for (;;) {
+    // The loader asks /__agent/active on page load, before any run, and the
+    // service records it in loader-seen.json; run events can arrive tens of
+    // seconds later (batched, throttled in a background tab). Page-side events
+    // (they carry the page URL; cmd.* do not) count too.
+    const seen = readJson(path.join(serverDir(), 'loader-seen.json'));
+    if (seen && Date.parse(seen.at) >= started - 1000 && hostMatches(seen.hostname || '', task.hosts)) {
+      console.log(`attached: ${seen.hostname} (loader v${seen.loader_version || '?'})`);
+      return;
+    }
+    const hit = readEvents(name, since).find((e) => e.url);
+    if (hit) {
+      console.log(`attached: ${hit.url} (loader v${(seen && seen.loader_version) || '?'}, first event ${hit.type})`);
+      return;
+    }
+    if (Date.now() > deadline) {
+      die(`opened ${url} but no page reported back in time; is the loader installed and current in that browser? (wezdeck monkey doctor)`, 1);
+    }
+    await new Promise((r) => setTimeout(r, 200));
+  }
 }
 
 async function taskNew(name, opts) {
@@ -305,8 +366,12 @@ async function main() {
       if (sub === 'stop') return serverStop();
       if (sub === 'status') return process.exit((await serverStatus()) ? 0 : 1);
       break;
-    case 'pair':
-      return pair();
+    case 'pair': {
+      const p = parseArgs([sub, ...rest].filter((x) => x !== undefined));
+      return pair(p.opts);
+    }
+    case 'open':
+      return openPage(sub, pos[0], opts);
     case 'task':
       if (sub === 'new') return taskNew(pos[0], opts);
       if (sub === 'list' || sub === 'status') return taskStatus(pos[0], opts);
