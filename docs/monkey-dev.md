@@ -41,8 +41,27 @@ flowchart LR
 
 ## Delivery: fetch and run in the sandbox
 
-The loader fetches the task script with `GM_xmlhttpRequest` and runs it with
-`new Function` inside the Tampermonkey sandbox. It does **not** use
+The loader fetches the task script with `GM_xmlhttpRequest` and turns it into a
+function in one of two ways. `run.start` reports which one as `exec`:
+
+- `eval` — `new Function`, tried first.
+- `inject` — used once `new Function` throws `EvalError` (logged once per page
+  load as `loader.eval_blocked`). Tampermonkey runs the loader in the page's
+  world by default, so a strict page CSP applies to it. `GM_addElement` inserts
+  an inline script from the extension side instead; that script hands its
+  function to a random, one-shot callback on the page's `window`, and both are
+  removed right away.
+
+If the injected script does not run within a second, the event is
+`loader.inject_blocked` and nothing runs. A parse error is
+`script.syntax_error` on either path.
+
+`@require` of a local URL plus a page reload was the earlier plan and was
+dropped. By default Tampermonkey (5.5.1 source) never refreshes a cached
+`@require`, so a reload would keep the old script. It also downloads the file
+without our token header, and on every site the loader matches.
+
+It does **not** use
 vite-plugin-monkey dev mode: that injects module `<script>` tags into the page,
 which strict-CSP sites (npmjs.com, github.com) block silently — the exact
 "agent can't see it" failure this tool exists to fix.
@@ -67,15 +86,44 @@ later step if tasks need modules.
    install. Agents hand this off with the `human-run` skill.
 3. `wezdeck monkey doctor` — `loader seen` turns ok after any page load.
 
-The command channel needs loader v2 (`doctor` prints the loader version). A
-v1 install ignores commands, so `cmd` ends with "browser took the command but
-sent no result"; pair again to upgrade.
+`doctor` fails `loader version` when the installed loader is older than the
+repo; pair again to upgrade. The command channel needs v2, the strict-CSP path
+below needs v3. A v1 install ignores commands, so `cmd` ends with "browser took
+the command but sent no result".
 
-Not verified on a real browser yet (P0): `GM_xmlhttpRequest` from Tampermonkey
-to WSL `127.0.0.1` (Windows → WSL loopback itself is verified with
-`networkingMode=mirrored`), and whether `new Function` is allowed in the
-userscript world. If it is not, the loader logs `loader.eval_blocked` and the
-fallback is `@require` of a local URL plus page reload.
+### Real-browser status
+
+| Claim | Status |
+| --- | --- |
+| `GM_xmlhttpRequest` from everyday Chrome to WSL `127.0.0.1` | works (2026-12-15, github.com, loader v1) |
+| `new Function` on github.com | blocked by the page CSP (2026-12-15, every run) |
+| `GM_addElement` injection on github.com / npmjs.com | **not verified**: only tested with a fake DOM |
+
+### Acceptance for loader v3 (human step)
+
+The agent prepares a read-only task and hands over with the `human-run` skill:
+
+```bash
+wezdeck monkey task new csp-check --host github.com --host npmjs.com
+wezdeck monkey pair
+```
+
+The human opens the printed URL in the everyday browser, confirms the
+reinstall, then opens one github.com page and one npmjs.com page. The agent
+checks the rest:
+
+1. `wezdeck monkey doctor` — `loader version v3` is ok.
+2. `wezdeck monkey events csp-check` — on both hosts `run.start` has
+   `"exec":"inject"` (or `eval` if that site allows it), then `step` and
+   `run.end`.
+3. Edit `script.js` — a new `run.start` arrives with the new version, without a
+   page reload.
+4. `wezdeck monkey cmd csp-check snapshot` returns the page.
+5. `wezdeck monkey task stop csp-check`, then update the table above.
+
+If `loader.inject_blocked` appears, stop and report it. Do not switch
+Tampermonkey to a DOM sandbox mode or let it remove CSP headers: both weaken
+every site and every userscript in that browser.
 
 ## Agent loop
 
@@ -162,7 +210,8 @@ with the reason (`浏览器任务等你操作：…` / `浏览器任务等你确
 Built into the loader: re-run when URL or title changes (`route`), a fixed
 panel (shadow DOM) with task, version, mode, current step and a 停止 button
 that stops the task server-side. Lifecycle events: `loader.attach`,
-`script.loaded`, `run.start` / `run.end` / `run.error` / `run.aborted`,
+`script.loaded`, `loader.eval_blocked` / `loader.inject_blocked`,
+`script.syntax_error`, `run.start` / `run.end` / `run.error` / `run.aborted`,
 `task.stopped`, `task.detached`.
 
 ## Security boundary
@@ -173,6 +222,10 @@ that stops the task server-side. Lifecycle events: `loader.attach`,
   cannot even send it without a CORS preflight we never answer).
 - The token is embedded in the loader at pairing; it lives in
   `.server/token` (0600). The loader keeps it inside its IIFE.
+- On the `inject` path the task script's text and its one-shot callback name are
+  briefly in the page's world, so a hostile page could read the script or
+  interfere with it. The token and `GM_*` functions are never in that text. Do
+  not put secrets in `script.js`.
 - Redaction twice (loader and service): keys like password / token / cookie /
   secret / otp become `[redacted]`; JWTs and `npm_` / `ghp_` / `sk-` style
   tokens are masked; password inputs are logged without their value; the
@@ -198,7 +251,9 @@ another machine, replacing `ego` / `cdp`.
 `node --test scripts/dev/monkey/test.mjs` — real service and CLI, the real
 loader in a `vm` with a fake DOM: pairing and origin checks, zero DOM without a
 task, dry-run replay with redaction, SPA re-run catching `package/undefined`,
-reload on edit, stop from CLI and panel, confirm + once guard in live mode,
+reload on edit, strict-CSP fallback (injection, syntax error, injection blocked
+too, no token in injected text), outdated-loader check in `doctor`, stop from
+CLI and panel, confirm + once guard in live mode,
 snapshot redaction and `navigate` allowlist checks in CLI / service / loader,
 command timeout, and the badge against a sandboxed attention file (set,
 survives the agent's tool hook, cleared by 我已完成, replaced by Stop, cleared

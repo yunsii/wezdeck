@@ -1,12 +1,14 @@
 // ==UserScript==
 // @name         wezdeck monkey-dev loader
 // @namespace    wezdeck
-// @version      2
+// @version      3
 // @description  Runs the active wezdeck monkey task on allowlisted hosts and reports events to the local service.
 // @match        *://*/*
 // @grant        GM_xmlhttpRequest
 // @grant        GM_getValue
 // @grant        GM_setValue
+// @grant        GM_addElement
+// @grant        unsafeWindow
 // @connect      127.0.0.1
 // @connect      localhost
 // @run-at       document-idle
@@ -19,7 +21,7 @@
   'use strict';
   const BASE = 'http://127.0.0.1:__MONKEY_PORT__';
   const TOKEN = '__MONKEY_TOKEN__';
-  const LOADER_VERSION = '2';
+  const LOADER_VERSION = '3';
 
   function api(method, path, body, timeout = 10000) {
     return new Promise((resolve, reject) => {
@@ -288,20 +290,84 @@
     return sdk;
   }
 
+  // ---- turning script text into a function ----
+  // Tampermonkey runs this loader in the page's world by default, so a strict
+  // page CSP (github.com) blocks `new Function`. GM_addElement inserts an inline
+  // script from the extension side instead; see docs/monkey-dev.md#delivery-fetch-and-run-in-the-sandbox.
+  let evalBlocked = false; // per page load: the page CSP cannot change under us
+  const INJECT_TIMEOUT_MS = 1000;
+
+  function tagged(type, err) {
+    const e = err instanceof Error ? err : new Error(String(err));
+    e.monkeyEvent = type;
+    return e;
+  }
+  // Both paths evaluate in global scope and share this text, so a script behaves the same on either.
+  const functionBody = (source) => `"use strict";return (async () => {\n${source}\n})();`;
+
+  function injectCompile(source) {
+    return new Promise((resolve, reject) => {
+      // `window` is Tampermonkey's sandbox proxy; the injected script only sees the page's own window.
+      const page = unsafeWindow;
+      const key = `__wm_${Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')}`;
+      let el = null;
+      let timer = null;
+      const finish = (settle, value) => {
+        clearTimeout(timer);
+        delete page[key];
+        page.removeEventListener('error', onError, true);
+        if (el && el.remove) el.remove();
+        settle(value);
+      };
+      // A parse error never reaches the caller; it only shows up as a window error event.
+      const onError = (event) => {
+        const text = String((event && event.message) || '');
+        if ((event && event.error && event.error.name === 'SyntaxError') || /SyntaxError/.test(text)) finish(reject, tagged('script.syntax_error', text || event.error));
+      };
+      page.addEventListener('error', onError, true);
+      Object.defineProperty(page, key, { configurable: true, enumerable: false, value: (fn) => finish(resolve, fn) });
+      timer = setTimeout(() => finish(reject, tagged('loader.inject_blocked', 'injected script did not run (blocked by page CSP?)')), INJECT_TIMEOUT_MS);
+      try {
+        // Page code can read this text: never put the token or any GM_* handle in it.
+        el = GM_addElement('script', { textContent: `window[${JSON.stringify(key)}](function (monkey) {${functionBody(source)}});` });
+        // The script runs during insertion, so finish() may already have passed without an element to remove.
+        if (el && el.remove && !page[key]) el.remove();
+      } catch (err) {
+        finish(reject, tagged('loader.inject_blocked', err));
+      }
+    });
+  }
+
+  async function compile(source, runId) {
+    if (!evalBlocked) {
+      try {
+        return { exec: 'eval', fn: new Function('monkey', functionBody(source)) };
+      } catch (err) {
+        if (!err || err.name !== 'EvalError') throw tagged('script.syntax_error', err);
+        evalBlocked = true;
+        emit('loader.eval_blocked', { error: err.message, next: 'inject' }, runId);
+      }
+    }
+    return { exec: 'inject', fn: await injectCompile(source) };
+  }
+
   async function startRun(reason) {
     if (current) current.controller.abort();
     const run = { id: ++runSeq, controller: new AbortController() };
     current = run;
     let fn;
+    let exec;
     try {
       // Task scripts are an async function body with `monkey` in scope.
-      fn = new Function('monkey', `"use strict";return (async () => {\n${active.source}\n})();`);
+      ({ fn, exec } = await compile(active.source, run.id));
     } catch (err) {
-      emit(err instanceof EvalError ? 'loader.eval_blocked' : 'script.syntax_error', err, run.id);
+      if (current !== run) return;
+      emit(err.monkeyEvent || 'loader.error', err, run.id);
       setStatus(`脚本无法执行：${err.message}`);
       return;
     }
-    emit('run.start', { reason, title: document.title }, run.id);
+    if (current !== run) return; // superseded or stopped while compiling: the newer run reports
+    emit('run.start', { reason, exec, title: document.title }, run.id);
     try {
       const result = await fn(makeSdk(run));
       if (current === run) {

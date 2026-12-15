@@ -107,6 +107,12 @@ export function scriptVersion(name) {
   }
 }
 
+// The version a fresh `pair` would install, read from the template so there is one source.
+export function loaderVersion() {
+  const src = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'loader.user.js'), 'utf8');
+  return (src.match(/^\/\/ @version\s+(\S+)/m) || [])[1] || null;
+}
+
 export function eventsPath(name) {
   return path.join(taskDir(name), 'events.jsonl');
 }

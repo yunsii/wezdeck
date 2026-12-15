@@ -75,8 +75,8 @@ instead when the task needs the human's **everyday** browser:
 
 It runs next to the slot backend; never `apply-browser-backend` for it.
 
-1. `wezdeck monkey doctor`. If `loader seen` fails, the loader is not
-   installed: run `wezdeck monkey pair` and hand the printed URL to the human
+1. `wezdeck monkey doctor`. If `loader seen` or `loader version` fails, the
+   loader is missing or outdated: run `wezdeck monkey pair` and hand the printed URL to the human
    with the `human-run` skill (open it once in the everyday browser, confirm
    the Tampermonkey install). Do not paste multi-line steps.
 2. `wezdeck monkey task new NAME --host HOST` (dry-run by default; `--live`

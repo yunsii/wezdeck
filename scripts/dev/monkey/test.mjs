@@ -101,7 +101,8 @@ class El {
   all() { return [this, ...(this.shadow ? this.shadow.all() : []), ...this.children.flatMap((c) => c.all())]; }
 }
 
-function makeBrowser(href, loaderSource, dom, domAll = {}) {
+// csp: 'none' | 'no-eval' (new Function throws, like github.com) | 'no-inject' (inline scripts blocked too).
+function makeBrowser(href, loaderSource, dom, domAll = {}, csp = 'none') {
   const body = new El('body');
   const loc = new URL(href);
   const assigned = [];
@@ -130,15 +131,40 @@ function makeBrowser(href, loaderSource, dom, domAll = {}) {
     req.end();
   };
   const timers = new Set();
+  // The page's own world, apart from the loader's: with grants, Tampermonkey
+  // gives the loader a sandboxed `window`, so only unsafeWindow reaches here.
+  const errorListeners = new Set();
+  const injected = [];
+  const page = vm.createContext({
+    document, location, console, setTimeout, clearTimeout,
+    addEventListener: (t, fn) => { if (t === 'error') errorListeners.add(fn); },
+    removeEventListener: (t, fn) => { if (t === 'error') errorListeners.delete(fn); },
+  });
+  vm.runInContext('globalThis.window = globalThis', page);
+  const pageWindow = vm.runInContext('globalThis', page);
+  const GM_addElement = (tag, props) => {
+    const el = body.appendChild(new El(tag, props));
+    injected.push(props.textContent);
+    if (csp === 'no-inject') return el;
+    try {
+      vm.runInContext(props.textContent, page);
+    } catch (error) {
+      for (const fn of [...errorListeners]) fn({ message: `Uncaught ${error}`, error });
+    }
+    return el;
+  };
   const ctx = vm.createContext({
+    GM_addElement, unsafeWindow: pageWindow, crypto: globalThis.crypto,
     document, location, GM_xmlhttpRequest,
     GM_getValue: (k, d) => (store.has(k) ? store.get(k) : d),
     GM_setValue: (k, v) => store.set(k, v),
     setTimeout, clearTimeout, AbortController, URL, console,
     setInterval: (fn, ms) => { const t = setInterval(fn, ms); timers.add(t); return t; },
   });
+  if (csp !== 'none') vm.runInContext("Function = function () { globalThis.evalTries = (globalThis.evalTries || 0) + 1; throw new EvalError('unsafe-eval is not an allowed source of script'); }", ctx);
   vm.runInContext(loaderSource, ctx);
   return {
+    injected, pageWindow, errorListeners, evalTries: () => ctx.evalTries || 0,
     document, body, store, assigned,
     navigate(next, title) { loc.href = new URL(next, loc.href).href; if (title) document.title = title; },
     panelButtons: () => body.all().filter((e) => e.tagName === 'BUTTON'),
@@ -241,6 +267,81 @@ test('dry-run replay: steps, redaction, SPA rerun, reload on edit, stop', async 
   await waitUntil(() => types('trust-demo').includes('task.detached'), 'detach after stop');
   assert.equal(b.body.children.length, 0, 'panel removed');
   b.close();
+});
+
+test('strict CSP: falls back to injection, keeps it across SPA rerun and reload on edit', async () => {
+  await cli('task', 'new', 'csp-demo', '--host', 'csp.example');
+  fs.writeFileSync(lib.scriptPath('csp-demo'), "monkey.step('one', { path: location.pathname }); await monkey.sleep(1); return 'ok';");
+  const b = makeBrowser('https://csp.example/a', srv.renderLoader({ port: PORT, token: TOKEN }), {}, {}, 'no-eval');
+  const starts = () => events('csp-demo').filter((e) => e.type === 'run.start');
+  await waitUntil(() => types('csp-demo').includes('run.end'), 'injected run end');
+  assert.equal(starts()[0].data.exec, 'inject');
+  assert.equal(events('csp-demo').find((e) => e.type === 'run.end').data.result, 'ok');
+  assert.ok(events('csp-demo').some((e) => e.type === 'step' && e.data.data.path === '/a'));
+
+  b.navigate('/b', 'b');
+  await waitUntil(() => events('csp-demo').some((e) => e.type === 'step' && e.data.data.path === '/b'), 'SPA rerun');
+  fs.writeFileSync(lib.scriptPath('csp-demo'), "monkey.step('two');");
+  const v2 = lib.scriptVersion('csp-demo');
+  await waitUntil(() => starts().some((e) => e.version === v2 && e.data.exec === 'inject'), 'v2 injected');
+  assert.equal(b.evalTries(), 1, 'eval is not retried on this page');
+  assert.equal(types('csp-demo').filter((t) => t === 'loader.eval_blocked').length, 1);
+
+  // A parse error is the script's fault, not a blocked loader, and the next edit recovers.
+  fs.writeFileSync(lib.scriptPath('csp-demo'), 'const = 1;');
+  const bad = await waitUntil(() => events('csp-demo').find((e) => e.type === 'script.syntax_error'), 'syntax error');
+  assert.match(bad.data.error, /SyntaxError/);
+  fs.writeFileSync(lib.scriptPath('csp-demo'), "monkey.step('three');");
+  await waitUntil(() => events('csp-demo').some((e) => e.type === 'step' && e.data.name === 'three'), 'recovers');
+  assert.ok(!types('csp-demo').includes('loader.inject_blocked'));
+
+  // Nothing secret in page-readable text, nothing left behind in the page.
+  assert.ok(b.injected.length >= 5);
+  for (const text of b.injected) assert.ok(!text.includes(TOKEN) && !/GM_|x-monkey-token/.test(text));
+  assert.equal(new Set(b.injected.map((t) => t.match(/__wm_\w+/)[0])).size, b.injected.length, 'bridge name is one-shot');
+  assert.deepEqual(Object.getOwnPropertyNames(b.pageWindow).filter((k) => k.startsWith('__wm_')), []);
+  assert.equal(b.errorListeners.size, 0);
+  assert.equal(b.body.children.filter((e) => e.tagName === 'SCRIPT').length, 0);
+  await cli('task', 'stop', 'csp-demo');
+  b.close();
+});
+
+test('strict CSP: injection blocked too is reported, and nothing runs', async () => {
+  await cli('task', 'new', 'csp-hard', '--host', 'hard.example');
+  const b = makeBrowser('https://hard.example/a', srv.renderLoader({ port: PORT, token: TOKEN }), {}, {}, 'no-inject');
+  await waitUntil(() => types('csp-hard').includes('loader.inject_blocked'), 'inject_blocked');
+  assert.ok(types('csp-hard').includes('loader.eval_blocked'));
+  assert.ok(!types('csp-hard').includes('run.start'));
+  assert.deepEqual(Object.getOwnPropertyNames(b.pageWindow).filter((k) => k.startsWith('__wm_')), []);
+  await cli('task', 'stop', 'csp-hard');
+  b.close();
+});
+
+test('eval path is kept where allowed; its syntax errors are reported', async () => {
+  await cli('task', 'new', 'csp-free', '--host', 'free.example');
+  fs.writeFileSync(lib.scriptPath('csp-free'), "monkey.step('x');");
+  const b = makeBrowser('https://free.example/a', srv.renderLoader({ port: PORT, token: TOKEN }), {});
+  const start = await waitUntil(() => events('csp-free').find((e) => e.type === 'run.start'), 'start');
+  assert.equal(start.data.exec, 'eval');
+  fs.writeFileSync(lib.scriptPath('csp-free'), 'const = 1;');
+  await waitUntil(() => types('csp-free').includes('script.syntax_error'), 'syntax error');
+  assert.equal(b.injected.length, 0);
+  await cli('task', 'stop', 'csp-free');
+  b.close();
+});
+
+test('doctor: an older installed loader asks for pairing again', async () => {
+  const want = lib.loaderVersion();
+  const src = srv.renderLoader({ port: PORT, token: TOKEN });
+  assert.ok(src.includes(`LOADER_VERSION = '${want}'`), '@version and LOADER_VERSION agree');
+  const seen = (v) => request('GET', '/__agent/active?url=https://none.example/', { headers: { 'x-monkey-token': TOKEN, 'x-monkey-loader': v } });
+  await seen('1');
+  const old = await cliStatus('doctor');
+  assert.equal(old.code, 1);
+  assert.match(old.stdout, /FAIL loader version v1 \(repo v\d+\)\n.*wezdeck monkey pair/);
+  await seen(want);
+  const ok = await cliStatus('doctor');
+  assert.equal(ok.code, 0, ok.stdout);
 });
 
 test('live mode: confirm gates submit, once guard blocks a second submit', async () => {

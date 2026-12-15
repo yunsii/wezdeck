@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  appendEvents, checkCommand, countEvents, dropCommand, listTasks, normalizeHost, port, queueCommand,
+  appendEvents, checkCommand, countEvents, dropCommand, listTasks, loaderVersion, normalizeHost, port, queueCommand,
   readEvents, readJson, readTask, runAttention, scriptPath, scriptVersion, serverDir, stateDir, taskDir,
   token, validTaskName, writeJson, writeTask,
 } from './lib.mjs';
@@ -281,6 +281,11 @@ async function doctor() {
   const seen = readJson(path.join(serverDir(), 'loader-seen.json'));
   check(!!seen, `loader seen${seen ? ` at ${seen.at} on ${seen.hostname || '?'} (loader v${seen.loader_version || '?'})` : ''}`,
     'install the loader once: wezdeck monkey pair (human opens the URL in the everyday browser); then reload any page');
+  if (seen) {
+    const want = loaderVersion();
+    check(Number(seen.loader_version) >= Number(want), `loader version v${seen.loader_version || '?'} (repo v${want})`,
+      'installed loader is older: run wezdeck monkey pair again (human opens the URL in the everyday browser), then reload any page');
+  }
   const active = listTasks().filter((t) => t.status === 'active');
   check(true, `active tasks: ${active.map((t) => `${t.name}[${t.hosts.join(',')}]`).join(' ') || 'none'}`);
   for (const t of active) {
