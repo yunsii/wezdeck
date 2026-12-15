@@ -97,6 +97,8 @@ One line per topic: the trigger words, then the doc. Details live in the doc.
   is a contrib plugin, `contrib/plugins/oppo-remote`, its own `docs/oppo.md`) → [`docs/remote-input-stickiness.md`](docs/remote-input-stickiness.md).
 - Browsers (slot / backend / everyday, debug Chrome, `Alt+b`, profiles,
   `ego` \| `cdp` backend) → [`docs/browser-debug.md`](docs/browser-debug.md).
+- Agent tasks in the everyday browser (Tampermonkey loader, real login /
+  WebAuthn, `wezdeck monkey`, task events) → [`docs/monkey-dev.md`](docs/monkey-dev.md).
 - Releases: Windows runtime → [`docs/wezdeck-runtime-release.md`](docs/wezdeck-runtime-release.md).
 - Diagnostics, logs, smoke tests, counters → [`docs/diagnostics.md`](docs/diagnostics.md);
   open questions (record new ones there, not only in a commit body) →

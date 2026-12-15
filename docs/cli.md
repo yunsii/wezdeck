@@ -73,3 +73,10 @@ directly.
 cross-repo handoff) depend only on the public `wezdeck` binary on `PATH` rather
 than internal skill paths. Ticket subcommands (`research`, `create`, `fanout`,
 `api`, …) and their JSON contracts are documented in [`collab.md`](./collab.md).
+
+## Monkey CLI
+
+`wezdeck monkey server|pair|task|events|doctor` runs
+`scripts/runtime/monkey/cli.mjs` (Node, no install step). It drives task
+scripts in the everyday browser through a Tampermonkey loader and reads their
+event log; see [`monkey-dev.md`](./monkey-dev.md).

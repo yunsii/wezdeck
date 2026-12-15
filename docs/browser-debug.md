@@ -55,6 +55,11 @@ Legacy config value `debug` is accepted as an alias of `slot` (same meaning).
 
 Agent skill wording (capability-first): [`skills/browser-agent/SKILL.md`](../skills/browser-agent/SKILL.md).
 
+Work that needs the **everyday browser** itself (real login state, WebAuthn
+security keys, sites that block automation) is outside the slot: use
+[`monkey-dev.md`](./monkey-dev.md) (`wezdeck monkey`). It never switches or
+stops the slot backend.
+
 ## Scenes and profiles
 
 Agents must not open a page in whatever profile happens to be the default:
