@@ -52,7 +52,7 @@ export function useSessionNav(current: string) {
   const { locale } = useLocale()
   const rows = sessions.data?.sessions ?? []
   // the list as painted (newest first, then 已处理), so a jump walks what you see
-  const groups = buildChatGroups(rows)
+  const groups = buildChatGroups(rows, {}, sessions.data?.spawn_groups)
   const chats = flattenChats(listGroups(groups))
   // jump targets: every session, not just each worktree's focus — two agents
   // in one worktree each get their own stop (Alt+l cycles both). `ordered`

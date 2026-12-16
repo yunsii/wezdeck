@@ -19,6 +19,7 @@ export const OPEN_ACTIONS = new Set([
   'clear',
   'session.new',
   'session.new.trust',
+  'session.spawn',
   'agent.profile.configure',
   'agent.profile.model',
   'agent.profile.settings',

@@ -57,6 +57,10 @@ type sessionCard struct {
 	Inbox *inboxCard `json:"inbox,omitempty"`
 	// Activity: a running agent's newest step (remote_session_activity.go)
 	Activity *sessionActivity `json:"activity,omitempty"`
+	// SpawnGroup: the group a conversation was split into (session_spawn_web.go);
+	// SpawnOrder: 0 the leading session, then its tasks in plan order
+	SpawnGroup string `json:"spawn_group,omitempty"`
+	SpawnOrder int    `json:"spawn_order,omitempty"`
 }
 
 func sessionOrderAt(e attention.Entry, fallback int64) int64 {

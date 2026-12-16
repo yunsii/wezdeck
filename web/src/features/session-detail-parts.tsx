@@ -22,6 +22,7 @@ import type { PromptResolveFn } from './session-elicitation'
 import { EmptySession } from './session-empty'
 import { forgetHandoffPrompt, handoffPrompt } from './session-handoff-prompt'
 import type { mergeOutboxPending, useSessionWrites } from './session-send'
+import { SessionSpawnProposal } from './session-spawn-card'
 import { SessionSubagents } from './session-subagents'
 
 const activityOf = (data?: Detail) => ({
@@ -251,6 +252,7 @@ export function SessionThreadBody({
           }
           onResolve={onResolvePrompt}
         />
+        <SessionSpawnProposal id={id} canWrite={approved} />
         <div ref={end} />
       </div>
     </div>

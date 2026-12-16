@@ -1,7 +1,8 @@
 // The avatar a session row leads with: the repository with the agent as
 // its corner mark (RowLeadContext 'repo', the default; repo-avatar.tsx), or
-// the agent (AgentAvatar) where a demo asks for 'agent'. ChatRow and a folded group's header share it; a
-// group's member rows keep the agent, the repo being the same for all.
+// the agent (AgentAvatar) where a demo asks for 'agent'. ChatRow, a folded group's header and a
+// group's member rows share it (the members showed the agent alone until
+// 2026-12-16: a group can span repositories now, and one list read two ways).
 import { AgentAvatar } from './agent-avatar'
 import { RepoAvatar, useRepoLook, useRowLead } from './repo-avatar'
 import type { SessionCard } from './session-card'

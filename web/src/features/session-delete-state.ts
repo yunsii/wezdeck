@@ -12,6 +12,7 @@ import {
   useAllSessionOptimistics,
 } from '#/lib/optimistic-state'
 import { hostRead } from '#/lib/runtime-client'
+import type { SpawnGroup, SpawnProposal } from './session-spawn'
 import type { SessionCard } from './session-card'
 import { setInboxTags } from './session-views'
 import type { Detail } from './session-detail-types'
@@ -52,6 +53,10 @@ export type SessionsReply = {
   sessions: Array<SessionCard>
   host_epoch?: string
   creating_jobs?: Array<NewSessionJob>
+  /** split groups with members that are not sessions yet (session-spawn.ts) */
+  spawn_groups?: Array<SpawnGroup>
+  /** splits agents propose, waiting for you */
+  spawn_proposals?: Array<SpawnProposal>
   /** repo_root → linked worktrees vs the host limit, only when near it */
   repo_capacity?: Record<string, RepoCapacity>
   /** repo key → row keys in list order (host chat_order.go) */

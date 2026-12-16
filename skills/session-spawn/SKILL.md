@@ -64,10 +64,14 @@ Propose a split at most once per new topic; if the user passes, drop it.
      otherwise ask the user: decisions, numbers, dead ends. State a fact only
      if you checked it. No secrets.
 3. **Preview**: `wezdeck session spawn --plan FILE`. Nothing starts. Relay the
-   list and every warning to the user and ask whether to start.
+   list and every warning to the user and ask whether to start. The same
+   proposal is a card on this session's web page, where the user can untick,
+   edit and start it.
 4. **After the user agrees**:
    `wezdeck session spawn --plan FILE --confirm CODE` with a 10-minute
-   timeout. An edited plan needs a new preview and a new yes.
+   timeout. An edited plan needs a new preview and a new yes. The answer
+   "already started group …" means the user started it on the web: that is
+   success, report it with `wezdeck session group GROUP_ID`.
 5. **Report** what started and what failed. `--retry GROUP_ID` starts only the
    failed ones. A member stuck at 启动中断 may exist already: look before
    starting it again by hand.

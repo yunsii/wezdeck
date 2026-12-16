@@ -77,6 +77,10 @@ function useKeyGroups(): Array<Group> {
           what: t`New session (a worktree and an agent)`,
         },
         {
+          keys: ['p'],
+          what: t`Go to the split proposal (↑ ↓ Space e, Ctrl+Enter starts)`,
+        },
+        {
           keys: ['h'],
           what: t`Sent messages history`,
         },

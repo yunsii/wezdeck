@@ -43,6 +43,8 @@ import {
   formatChatDate,
   formatChatWeekday,
 } from './chat-time'
+import { groupsWithoutRow } from './session-spawn'
+import { StartingGroups } from './session-spawn-rows'
 import { retainPendingRouteRow } from './session-stable'
 import { useSessionListTrace } from './session-list-trace'
 import { SelectedRowEdgeBar } from './session-list-reveal'
@@ -276,7 +278,9 @@ export function SessionList({
   const { selected: tagFilter, select: setTagFilter } = useSessionTagFilter()
   const stableRows = useRowsDuringPendingHandoff(rows, selected)
   const rowsWithReplies = useReplyPreviews(stableRows)
-  const creatingJobs = sessions.data?.creating_jobs ?? []
+  const creatingJobs = (sessions.data?.creating_jobs ?? []).filter(
+    (job) => !job.spawn_group,
+  )
   useDraftRevision()
   // Keep the raw trimmed draft on each row so sub-rows can preserve their
   // compact/two-line height when selected; each row hides its Draft pill on
@@ -288,7 +292,9 @@ export function SessionList({
   const tagged = tagFilter
     ? rowsWithDrafts.filter((row) => rowHasTag(row, tagFilter))
     : rowsWithDrafts
-  const groups = buildChatGroups(tagged)
+  const spawnGroups = sessions.data?.spawn_groups ?? []
+  const groups = buildChatGroups(tagged, {}, spawnGroups)
+  const startingGroups = tagFilter ? [] : groupsWithoutRow(spawnGroups, rows)
   const previewLabels = useChatPreviewLabels()
   const timeOf = useChatTimeLabel()
   const wide = useIsWide()
@@ -314,7 +320,9 @@ export function SessionList({
     (rows.some((row) => row.id === selected) || isVirtualSessionId(selected))
   const loading = forceLoading || sessions.isPending
   const empty =
-    groups.every((repo) => repo.chats.length === 0) && creatingJobs.length === 0
+    groups.every((repo) => repo.chats.length === 0) &&
+    creatingJobs.length === 0 &&
+    startingGroups.length === 0
   const title = <SessionTitle notice={selected ? null : syncNotice} />
   const list = empty ? (
     sessions.isError && !forceLoading ? null : loading ? (
@@ -338,6 +346,7 @@ export function SessionList({
         onPointerDownCapture={notePressSource}
         data-view="list"
       >
+        <StartingGroups groups={startingGroups} />
         <CreatingSessionsList
           jobs={creatingJobs}
           selected={selected}

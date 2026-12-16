@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"syscall"
@@ -29,15 +30,34 @@ type spawnMember struct {
 	Base      string   `json:"base"`
 	DependsOn []string `json:"depends_on,omitempty"`
 	Env       []string `json:"env,omitempty"`
-	// Stage: planned | starting | done (the session runs) | failed.
+	// Stage: planned | starting | done (the session runs) | failed | dropped
+	// (taken off the group on the web without having started).
 	// A group left at starting lost its command mid-launch: the session may
 	// exist, so a retry skips it rather than start a second one.
 	Stage     string `json:"stage"`
+	StageAt   int64  `json:"stage_at,omitempty"`
+	Job       string `json:"job,omitempty"` // the launching process's session.new job
 	Error     string `json:"error,omitempty"`
 	SessionID string `json:"session_id,omitempty"`
 	Worktree  string `json:"worktree,omitempty"`
 	Branch    string `json:"branch,omitempty"`
 	Prompt    string `json:"prompt"`
+}
+
+func (m *spawnMember) setStage(stage string) {
+	m.Stage, m.StageAt = stage, time.Now().UnixMilli()
+}
+
+// place notes where the member runs, once its job knows.
+func (m *spawnMember) place(j newSessionJob, leader spawnLeader) {
+	if m.Base == spawnBaseOrigin || j.Worktree != leader.Worktree {
+		m.Worktree = j.Worktree
+	}
+	m.Branch = j.Branch
+	if m.Branch == "" && m.Worktree != "" { // the grouped start reports no branch
+		out, _ := exec.Command("git", "-C", m.Worktree, "symbolic-ref", "--quiet", "--short", "HEAD").Output()
+		m.Branch = strings.TrimSpace(string(out))
+	}
 }
 
 type spawnGroup struct {
@@ -52,6 +72,8 @@ type spawnGroup struct {
 type spawnGroupFile struct {
 	Version int          `json:"version"`
 	Groups  []spawnGroup `json:"groups"` // oldest first
+	// Proposals: previews still waiting for the user (session_spawn_web.go)
+	Proposals []spawnProposal `json:"proposals,omitempty"`
 }
 
 func spawnGroupsPath() string {
@@ -124,6 +146,7 @@ func addSpawnGroup(g spawnGroup) error {
 				return fmt.Errorf("this plan already started group %s; see: wezdeck session group %s", old.ID, old.ID)
 			}
 		}
+		doc.dropProposals(func(p spawnProposal) bool { return p.Code == g.Code })
 		doc.Groups = append(doc.Groups, g)
 		if n := len(doc.Groups) - spawnGroupsKept; n > 0 {
 			doc.Groups = doc.Groups[n:]
@@ -132,11 +155,14 @@ func addSpawnGroup(g spawnGroup) error {
 	})
 }
 
-func updateSpawnGroup(g spawnGroup) error {
+// updateSpawnMember changes one member as it is stored now and brings the
+// caller's copy up to date; change returns false to leave it alone.
+func updateSpawnMember(g *spawnGroup, i int, change func(m *spawnMember) bool) error {
 	return changeSpawnGroups(func(doc *spawnGroupFile) error {
-		for i := range doc.Groups {
-			if doc.Groups[i].ID == g.ID {
-				doc.Groups[i] = g
+		for k := range doc.Groups {
+			if doc.Groups[k].ID == g.ID && i < len(doc.Groups[k].Members) {
+				change(&doc.Groups[k].Members[i])
+				g.Members[i] = doc.Groups[k].Members[i]
 				return nil
 			}
 		}
@@ -194,6 +220,8 @@ func printSpawnGroup(w io.Writer, g spawnGroup, states map[string]sessionCard) {
 			status = "启动中断或仍在启动"
 		case "failed":
 			status = "启动失败：" + m.Error
+		case "dropped":
+			status = "没有启动，已从组里移除"
 		default:
 			if states != nil {
 				card, listed := states[m.Key]

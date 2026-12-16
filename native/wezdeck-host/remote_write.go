@@ -142,6 +142,8 @@ func runWriteAction(action string, args json.RawMessage, via, device string, cli
 		result, err = startNewSession(args)
 	case "session.new.trust":
 		result, err = approveNewSessionTrust(args)
+	case "session.spawn":
+		result, err = writeSessionSpawn(args)
 	case "agent.profile.configure":
 		result, err = configureKimiProfile(args)
 	case "agent.profile.model":

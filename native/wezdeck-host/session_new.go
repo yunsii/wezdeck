@@ -155,6 +155,8 @@ type newSessionJob struct {
 	SessionID    string `json:"session_id,omitempty"`
 	Error        string `json:"error,omitempty"`
 	Warning      string `json:"warning,omitempty"`
+	// SpawnGroup: a group started from a conversation shows it as a member
+	SpawnGroup string `json:"spawn_group,omitempty"`
 	// Mode: new (a new direction), parallel (one more slot of a direction
 	// whose slots are all busy) or reuse (an idle slot starts a new round)
 	Mode       string `json:"mode,omitempty"`

@@ -29,7 +29,8 @@ export function ChatListItem({
   section?: QueueSection
   dimmed?: boolean
 }) {
-  const grouped = chat.sessions.length > 1
+  const grouped =
+    chat.sessions.length > 1 || Boolean(chat.spawn?.pending.length)
   // a row leaving (deleted, or moving to another section) closes while its
   // successor opens: it must not still read as the open session, or the
   // list shows two selections for those frames

@@ -35,25 +35,26 @@ func anchorGroupName(repo, anchorTree, asked string) string {
 // nameAnchorGroup: the first member names the group, and the anchor joins it
 // — its checkout gets the name when it has none (a description already there
 // is the anchor's own purpose and stays).
-func nameAnchorGroup(repo, anchorTree, group string) {
+func nameAnchorGroup(repo, anchorTree, group string) bool {
 	if group == "" {
-		return
+		return false
 	}
 	out, err := exec.Command("git", "-C", anchorTree, "symbolic-ref", "--quiet", "--short", "HEAD").Output()
 	if err != nil {
-		return
+		return false
 	}
 	branch := strings.TrimSpace(string(out))
-	if worktreeDescription(repo, branch) != "" {
-		return
+	if own := worktreeDescription(repo, branch); own != "" {
+		return own == group
 	}
 	if err := exec.Command("git", "-C", repo, "config", "branch."+branch+".description", group).Run(); err != nil {
 		hostlog.Logf("session_group_name", "worktree=%q outcome=failed err=%q", anchorTree, err)
-		return
+		return false
 	}
 	worktreeDescMu.Lock()
 	delete(worktreeDescCache, repo)
 	worktreeDescMu.Unlock()
+	return true
 }
 
 func createGroupCheckout(repo, anchorTree, group string) (string, error) {

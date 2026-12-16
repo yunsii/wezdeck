@@ -12,7 +12,7 @@ import { recordVisit } from '#/lib/session-visits'
 import { visibleDraft } from '#/lib/use-draft'
 import { useRecentSession } from '#/features/session-cycle'
 import { cn } from '#/lib/utils'
-import { AgentAvatar, agentLabel } from './agent-avatar'
+import { agentLabel } from './agent-avatar'
 import { useRowLead } from './repo-avatar'
 import { RowLeadAvatar } from './session-row-lead'
 import {
@@ -30,13 +30,14 @@ import {
 import type { SessionCard } from './console-sessions'
 import { useSessionDeletePending } from './session-delete-state'
 import type { SessionChat } from './session-chats'
-import { chatPlace, chatTone } from './session-chats'
+import { chatPlace, chatTone, rowRepoLabel } from './session-chats'
 import { useChatCollapsed } from './session-collapse'
 import { openSessionRowMenu } from './session-row-manage'
 import { requestNewSession } from './session-new'
 import { hasEditableGroupName } from './session-order'
 import { useGroupNameEditor } from './session-purpose'
 import { useArmRowMenu } from './session-row-menu'
+import { GroupProgress, PendingMemberRow } from './session-spawn-rows'
 import { SessionTagsSlot, sessionRowTracks } from './session-tags-editor'
 import { SessionSelection } from './session-row-motion'
 import { useMarkOpening } from './session-recent'
@@ -47,7 +48,8 @@ const menuItemClass =
 
 function startSiblingSession(chat: SessionChat, session: SessionCard) {
   requestNewSession({
-    repo: chat.repoKey,
+    // a split group spans repositories: the new one joins this session's
+    repo: session.repo_root || chat.repoKey,
     anchor: session.id,
     group: chat.purpose || chat.title,
   })
@@ -95,8 +97,12 @@ function SessionSubRow({
   // the avatar's dot says the state: the word only stands in for an empty
   // line, or says a restart the dot cannot show
   const stateWord = useSubRowStatusLabel(session, tone)
-  const statusLabel = !prompt || session.restart_pending ? stateWord : ''
+  // (a split group's rows always say it: they are read as a progress list)
+  const statusLabel =
+    !prompt || session.restart_pending || chat.spawn ? stateWord : ''
   const warm = () => prefetchSession(client, session.id)
+  const repo = rowRepoLabel(session)
+  const place = (chat.spawn?.repos.length ?? 0) > 1 ? repo : ''
   const deleting = useSessionDeletePending(session.id)
   const { menuOpen, armProps } = useArmRowMenu(() => ({
     session,
@@ -143,10 +149,9 @@ function SessionSubRow({
           data-selected={selected ? '' : undefined}
         >
           <SessionSelection active={!selected && recent === session.id} />
-          <AgentAvatar
-            agent={session.agent}
-            profile={session.agent_profile}
-            backend={session.backend}
+          <RowLeadAvatar
+            session={session}
+            repo={repo}
             size={40}
             tone={tone}
             unavailable={unavailable ? (unavailable.note ?? '') : undefined}
@@ -154,7 +159,12 @@ function SessionSubRow({
           <span
             className={cn(
               'grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-0.5',
-              sessionRowTracks(session.tags, session.upgrade, session.inbox),
+              sessionRowTracks(
+                session.tags,
+                session.upgrade,
+                session.inbox,
+                place,
+              ),
             )}
           >
             <span className="flex items-baseline justify-between gap-2">
@@ -190,6 +200,7 @@ function SessionSubRow({
               tags={session.tags}
               upgrade={session.upgrade}
               inbox={session.inbox}
+              place={place}
             />
           </span>
         </Link>
@@ -228,6 +239,8 @@ export function ChatGroupRow({
   // it keeps the repo name, or the repo shows nowhere
   const openPlace = chatPlace({ ...chat, purpose: '' })
   const groupAriaLabel = groupLabel
+  const pending = chat.spawn?.pending ?? []
+  const count = chat.sessions.length + pending.length
   const focusTone = chatTone(chat.focus)
   const focusUnavailable = useUnavailableProfile(chat.focus.agent_profile)
   const hasDraft = chat.sessions.some((session) =>
@@ -251,7 +264,7 @@ export function ChatGroupRow({
     >
       <RowLeadAvatar
         session={chat.focus}
-        repo={chat.repoLabel}
+        repo={rowRepoLabel(chat.focus)}
         tone={focusTone}
         unavailable={
           focusUnavailable ? (focusUnavailable.note ?? '') : undefined
@@ -289,7 +302,7 @@ export function ChatGroupRow({
               {groupLabel}
             </span>
             <span className="shrink-0 text-meta text-brand-label tabular-nums">
-              · {chat.sessions.length}
+              · {count}
             </span>
           </span>
           <span className="shrink-0 text-meta text-brand-label tabular-nums">
@@ -299,13 +312,17 @@ export function ChatGroupRow({
         <span className="flex min-w-0 items-center justify-between gap-2 text-caption leading-5">
           <span className="flex min-w-0 items-center gap-1.5">
             {hasDraft ? <DraftPill /> : null}
-            <span
-              data-testid="chat-preview"
-              data-tone={focusTone}
-              className={cn('min-w-0 truncate', statusToneClass(focusTone))}
-            >
-              {preview}
-            </span>
+            {chat.spawn ? (
+              <GroupProgress chat={chat} />
+            ) : (
+              <span
+                data-testid="chat-preview"
+                data-tone={focusTone}
+                className={cn('min-w-0 truncate', statusToneClass(focusTone))}
+              >
+                {preview}
+              </span>
+            )}
           </span>
         </span>
         <SessionTagsSlot
@@ -337,7 +354,7 @@ export function ChatGroupRow({
       <GitFork size={12} className="shrink-0 text-brand-label" aria-hidden />
       <GroupHeaderLabel label={groupLabel} place={openPlace} />
       <span className="shrink-0 text-meta text-brand-label tabular-nums">
-        {chat.sessions.length}
+        {count}
       </span>
     </Button>
   )
@@ -365,7 +382,7 @@ export function ChatGroupRow({
                     className={menuItemClass}
                     onClick={() =>
                       requestNewSession({
-                        repo: chat.repoKey,
+                        repo: anchor.repo_root || chat.repoKey,
                         anchor: anchor.id,
                         group: chat.purpose || chat.title,
                       })
@@ -395,6 +412,11 @@ export function ChatGroupRow({
                 timeLabel={timeOf(session.ts)}
                 onEditGroupName={canEditGroup ? edit : undefined}
               />
+            </li>
+          ))}
+          {pending.map((member) => (
+            <li key={`pending:${member.key}`}>
+              <PendingMemberRow group={chat.spawn?.id ?? ''} member={member} />
             </li>
           ))}
         </ul>

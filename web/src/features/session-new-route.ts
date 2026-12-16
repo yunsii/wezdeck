@@ -55,6 +55,8 @@ export type NewSessionJob = {
   session_id?: string
   error?: string
   warning?: string
+  /** it shows as a member of this split group, not as a row of its own */
+  spawn_group?: string
 }
 
 export type NewSessionPreset = { repo: string; anchor: string; group: string }

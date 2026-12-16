@@ -416,6 +416,7 @@ export const capabilityGroups: Array<CapabilityGroup> = [
         '记录会话跟进备注',
         'Record session follow-up notes',
       ),
+      c('session.spawn', '会话组：提议与成员', 'Session groups'),
       c(
         'session.inbox',
         '收件箱：已读、处理完、稍后、标星',

@@ -69,7 +69,9 @@ type spawnLeader struct {
 	Repo       string `json:"repo,omitempty"`
 	Worktree   string `json:"worktree,omitempty"`
 	Transcript string `json:"transcript,omitempty"`
-	live       bool
+	// Joined: its checkout took the group's name, so its row is the group's
+	Joined bool `json:"joined,omitempty"`
+	live   bool
 }
 
 func readSpawnPlan(path string, stdin io.Reader) (spawnPlan, error) {
@@ -243,20 +245,38 @@ func spawnConfirmCode(plan spawnPlan, leader spawnLeader) string {
 	return fmt.Sprintf("%x", sha256.Sum256(body))[:8]
 }
 
-// spawnWarnings: what separate checkouts do not isolate.
-func spawnWarnings(plan spawnPlan, leader spawnLeader) []string {
-	var out []string
+// spawnWarning: what separate checkouts do not isolate. Keys are the tasks it
+// is about, so the web card drops it when one of them is unticked.
+type spawnWarning struct {
+	Kind string   `json:"kind"` // files | env | dirty
+	Keys []string `json:"keys"`
+	What string   `json:"what,omitempty"`
+}
+
+func (w spawnWarning) String() string {
+	switch w.Kind {
+	case "files":
+		return fmt.Sprintf("%s 都会碰 %s，合并时可能冲突", strings.Join(w.Keys, " 和 "), w.What)
+	case "env":
+		return fmt.Sprintf("%s 都要用环境 %s，需要错开", strings.Join(w.Keys, " 和 "), w.What)
+	}
+	return "当前会话有未提交的改动，新会话从最近一次提交开始，看不到这些改动"
+}
+
+func spawnWarnings(plan spawnPlan, leader spawnLeader) []spawnWarning {
+	out := []spawnWarning{}
 	for i, a := range plan.Tasks {
 		for _, b := range plan.Tasks[i+1:] {
+			keys := []string{a.Key, b.Key}
 			if a.Repo == b.Repo {
 				if both := sharedPaths(a.Files, b.Files); len(both) > 0 {
-					out = append(out, fmt.Sprintf("%s 和 %s 都会碰 %s，合并时可能冲突", a.Key, b.Key, strings.Join(both, "、")))
+					out = append(out, spawnWarning{"files", keys, strings.Join(both, "、")})
 				}
 			}
 			for _, env := range a.Env {
 				for _, other := range b.Env {
 					if env == other {
-						out = append(out, fmt.Sprintf("%s 和 %s 都要用环境 %s，需要错开", a.Key, b.Key, env))
+						out = append(out, spawnWarning{"env", keys, env})
 					}
 				}
 			}
@@ -268,7 +288,7 @@ func spawnWarnings(plan spawnPlan, leader spawnLeader) []string {
 		}
 		dirty, err := exec.Command("git", "-C", leader.Worktree, "status", "--porcelain").Output()
 		if err == nil && len(strings.TrimSpace(string(dirty))) > 0 {
-			out = append(out, "当前会话有未提交的改动，新会话从最近一次提交开始，看不到这些改动")
+			out = append(out, spawnWarning{Kind: "dirty", Keys: []string{t.Key}})
 		}
 		break
 	}
@@ -317,10 +337,10 @@ func spawnPreview(w io.Writer, plan spawnPlan, leader spawnLeader, code string) 
 	if warnings := spawnWarnings(plan, leader); len(warnings) > 0 {
 		fmt.Fprintln(w, "\n注意：")
 		for _, line := range warnings {
-			fmt.Fprintln(w, "- "+line)
+			fmt.Fprintln(w, "- "+line.String())
 		}
 	}
-	fmt.Fprintf(w, "\n还没有创建任何会话。用户同意后加 --confirm %s 执行。\n", code)
+	fmt.Fprintf(w, "\n还没有创建任何会话。用户同意后加 --confirm %s 执行；用户也可以在网页的这个会话里勾选、修改并启动。\n", code)
 }
 
 // spawnBrief is the first message: everything the new session needs without
@@ -478,38 +498,41 @@ func spawnArgs(m spawnMember, group string, leader spawnLeader) json.RawMessage 
 	return body
 }
 
-// launchSpawnGroup starts every member that has not started. Checkouts are
-// cut one after another (they share each repository's creation lock, whose
-// wait is bounded); the agents then boot side by side.
-func launchSpawnGroup(w io.Writer, g *spawnGroup) error {
+// launchSpawnGroup starts every member that has not started (only: that one).
+// Checkouts are cut one after another (they share each repository's creation
+// lock, whose wait is bounded); the agents then boot side by side. Members are
+// claimed and written one at a time: the web may retry or remove one while
+// another command still launches the rest.
+func launchSpawnGroup(w io.Writer, g *spawnGroup, only string) error {
 	started := time.Now()
 	jobs := map[int]string{}
-	save := func(i int, change func(m *spawnMember)) error {
-		change(&g.Members[i])
-		return updateSpawnGroup(*g)
-	}
 	record := func(i int, j newSessionJob) error {
-		return save(i, func(m *spawnMember) {
-			m.Stage, m.Error, m.SessionID = j.Stage, j.Error, j.SessionID
-			if m.Base == spawnBaseOrigin || j.Worktree != g.Leader.Worktree {
-				m.Worktree = j.Worktree
-			}
-			m.Branch = j.Branch
-			if m.Branch == "" && m.Worktree != "" { // the grouped start reports no branch
-				out, _ := exec.Command("git", "-C", m.Worktree, "symbolic-ref", "--quiet", "--short", "HEAD").Output()
-				m.Branch = strings.TrimSpace(string(out))
-			}
+		return updateSpawnMember(g, i, func(m *spawnMember) bool {
+			m.setStage(j.Stage)
+			m.Error, m.SessionID = j.Error, j.SessionID
+			m.place(j, g.Leader)
+			return true
 		})
 	}
 	for i := range g.Members {
-		m := g.Members[i]
-		if m.Stage != "planned" && m.Stage != "failed" {
+		if only != "" && g.Members[i].Key != only {
 			continue
 		}
-		if err := save(i, func(m *spawnMember) { m.Stage, m.Error = "starting", "" }); err != nil {
+		claimed := false
+		if err := updateSpawnMember(g, i, func(m *spawnMember) bool {
+			claimed = m.Stage == "planned" || m.Stage == "failed"
+			if claimed {
+				m.setStage("starting")
+				m.Error, m.Job = "", ""
+			}
+			return claimed
+		}); err != nil {
 			return err
 		}
-		res, err := startNewSession(spawnArgs(m, g.Name, g.Leader))
+		if !claimed {
+			continue
+		}
+		res, err := startNewSession(spawnArgs(g.Members[i], g.Name, g.Leader))
 		if err != nil {
 			if err := record(i, newSessionJob{Stage: "failed", Error: err.Error()}); err != nil {
 				return err
@@ -518,28 +541,42 @@ func launchSpawnGroup(w io.Writer, g *spawnGroup) error {
 		}
 		job, _ := res.(map[string]any)["job"].(string)
 		jobs[i] = job
+		setJob(job, func(j *newSessionJob) { j.SpawnGroup = g.ID })
+		if err := updateSpawnMember(g, i, func(m *spawnMember) bool { m.Job = job; return true }); err != nil {
+			return err
+		}
 		for {
 			if s := jobSnapshot(job).Stage; s != "creating" && s != "worktree" {
 				break
 			}
 			time.Sleep(100 * time.Millisecond)
 		}
+		// the list ties the session to its group by this checkout from here on
+		if err := updateSpawnMember(g, i, func(m *spawnMember) bool {
+			m.place(jobSnapshot(job), g.Leader)
+			return true
+		}); err != nil {
+			return err
+		}
 	}
-	for i, job := range jobs {
-		for {
-			j := jobSnapshot(job)
-			if j.Stage == "done" || j.Stage == "failed" {
+	for open := len(jobs); open > 0; time.Sleep(100 * time.Millisecond) {
+		for i, job := range jobs {
+			if job == "" {
+				continue
+			}
+			if j := jobSnapshot(job); j.Stage == "done" || j.Stage == "failed" {
 				if err := record(i, j); err != nil {
 					return err
 				}
-				break
+				jobs[i] = ""
+				open--
 			}
-			time.Sleep(100 * time.Millisecond)
 		}
 	}
 	failed := 0
-	for _, m := range g.Members {
-		if m.Stage != "done" {
+	for i, m := range g.Members {
+		_, tried := jobs[i]
+		if m.Stage == "failed" || (tried && m.Stage != "done") {
 			failed++
 		}
 	}
@@ -550,6 +587,40 @@ func launchSpawnGroup(w io.Writer, g *spawnGroup) error {
 		return fmt.Errorf("%d of %d sessions did not start; retry them with: wezdeck session spawn --retry %s", failed, len(g.Members), g.ID)
 	}
 	return nil
+}
+
+// recordSpawnGroup turns a confirmed plan into a group whose members are
+// planned. code is the proposal's: an edit made on the web keeps it, so the
+// same proposal starts once wherever it is confirmed.
+func recordSpawnGroup(plan spawnPlan, leader spawnLeader, code string) (spawnGroup, error) {
+	now := time.Now().UnixMilli()
+	g := spawnGroup{ID: "g-" + newDiagID()[:8], Name: plan.Group, Code: code, CreatedAt: now, Leader: leader}
+	for _, t := range plan.Tasks {
+		g.Members = append(g.Members, spawnMember{
+			Key: t.Key, Title: t.Title, Repo: t.Repo, Agent: t.Agent, Base: t.Base,
+			DependsOn: t.DependsOn, Env: t.Env, Stage: "planned", StageAt: now,
+			Prompt: spawnBrief(plan, t, g.ID, leader),
+		})
+	}
+	// the leader's row joins its group; a main checkout is nobody's task
+	joins := leader.live && leader.Worktree != leader.Repo
+	if err := addSpawnGroup(g); err != nil {
+		return g, err
+	}
+	if joins && nameAnchorGroup(leader.Repo, leader.Worktree, plan.Group) {
+		g.Leader.Joined = true
+		if err := changeSpawnGroups(func(doc *spawnGroupFile) error {
+			for i := range doc.Groups {
+				if doc.Groups[i].ID == g.ID {
+					doc.Groups[i].Leader.Joined = true
+				}
+			}
+			return nil
+		}); err != nil {
+			return g, err
+		}
+	}
+	return g, nil
 }
 
 func runSessionSpawn(args []string, stdin io.Reader, w io.Writer) error {
@@ -581,7 +652,7 @@ func runSessionSpawn(args []string, stdin io.Reader, w io.Writer) error {
 			return err
 		}
 		dropLeaderEnv()
-		return launchSpawnGroup(w, &g)
+		return launchSpawnGroup(w, &g, "")
 	}
 	plan, err := readSpawnPlan(*planPath, stdin)
 	if err != nil {
@@ -595,6 +666,10 @@ func runSessionSpawn(args []string, stdin io.Reader, w io.Writer) error {
 	if *confirm == "" {
 		hostlog.Logf("session_spawn", "action=preview leader=%q tasks=%d code=%s", leader.ID, len(plan.Tasks), code)
 		spawnPreview(w, plan, leader, code)
+		// the web card is an extra way to confirm: the chat works without it
+		if err := saveSpawnProposal(plan, leader, code); err != nil {
+			hostlog.Logf("session_spawn", "action=propose code=%s outcome=failed err=%q", code, hostlog.ErrText(err))
+		}
 		return nil
 	}
 	if *confirm != code {
@@ -603,21 +678,10 @@ func runSessionSpawn(args []string, stdin io.Reader, w io.Writer) error {
 	if err := checkSpawnMemory(len(plan.Tasks)); err != nil {
 		return err
 	}
-	g := spawnGroup{ID: "g-" + newDiagID()[:8], Name: plan.Group, Code: code, CreatedAt: time.Now().UnixMilli(), Leader: leader}
-	for _, t := range plan.Tasks {
-		g.Members = append(g.Members, spawnMember{
-			Key: t.Key, Title: t.Title, Repo: t.Repo, Agent: t.Agent, Base: t.Base,
-			DependsOn: t.DependsOn, Env: t.Env, Stage: "planned",
-			Prompt: spawnBrief(plan, t, g.ID, leader),
-		})
-	}
-	if err := addSpawnGroup(g); err != nil {
+	g, err := recordSpawnGroup(plan, leader, code)
+	if err != nil {
 		return err
 	}
-	// the leader's row joins its group; a main checkout is nobody's task
-	if leader.live && leader.Worktree != leader.Repo {
-		nameAnchorGroup(leader.Repo, leader.Worktree, plan.Group)
-	}
 	dropLeaderEnv()
-	return launchSpawnGroup(w, &g)
+	return launchSpawnGroup(w, &g, "")
 }

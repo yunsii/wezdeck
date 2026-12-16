@@ -9,6 +9,7 @@ import {
   worktreeKey,
 } from './session-order'
 import type { SessionCard } from './session-card'
+import type { SpawnGroup, SpawnPending } from './session-spawn'
 
 /** Row tone for preview colour / status LED. */
 export type ChatTone = 'waiting' | 'running' | 'done' | 'idle' | 'error'
@@ -98,6 +99,8 @@ export function chatMatchesQuery(
     chat.title,
     chat.purpose,
     chat.repoLabel,
+    ...(chat.spawn?.repos ?? []),
+    ...(chat.spawn?.pending.map((member) => member.title) ?? []),
     preview,
     ...chat.sessions.flatMap((row) => [
       row.title,
@@ -134,6 +137,9 @@ export type SessionChat = {
   unread: number
   /** latest stable turn event among sessions in this worktree */
   activity: number
+  /** a conversation's split group (docs/session-groups.md), by its own id:
+   *  the members not started yet, and every repository it spans */
+  spawn?: { id: string; pending: Array<SpawnPending>; repos: Array<string> }
 }
 
 export type ChatRepoGroup = {
@@ -155,11 +161,12 @@ export type ChatRepoGroup = {
 export function chatPlace(
   chat: Pick<
     SessionChat,
-    'key' | 'worktrees' | 'repoLabel' | 'focus' | 'purpose'
+    'key' | 'worktrees' | 'repoLabel' | 'focus' | 'purpose' | 'spawn'
   >,
   /** false when the row's avatar already is the repository (repo-avatar) */
   withRepo = true,
 ) {
+  const repos = chat.spawn?.repos ?? []
   const root = chat.focus.repo_root
   const base = chat.key.split('/').filter(Boolean).at(-1) ?? ''
   const station =
@@ -169,9 +176,13 @@ export function chatPlace(
     /^session-[0-9a-f]{16}$/.test(base)
       ? ''
       : workstationLabel(base)
-  const where = withRepo
-    ? [chat.repoLabel, station].filter(Boolean).join('/')
-    : station
+  // one avatar cannot stand for several repositories: name them all
+  const where =
+    repos.length > 1
+      ? repos.join(', ')
+      : withRepo
+        ? [chat.repoLabel, station].filter(Boolean).join('/')
+        : station
   const group = chat.purpose.trim()
   return [where, group].filter(Boolean).join(' · ')
 }
@@ -230,6 +241,8 @@ export function buildChatGroups(
   rows: Array<SessionCard>,
   /** `chat_order` on the sessions reply: repo key → row keys (dragged / first seen) */
   chatOrder: Record<string, Array<string>> = {},
+  /** split groups' members that are not sessions yet */
+  spawnGroups: Array<SpawnGroup> = [],
 ): Array<ChatRepoGroup> {
   const repos = new Map<
     string,
@@ -263,15 +276,19 @@ export function buildChatGroups(
   const paneIndex = (row: SessionCard) =>
     row.pane_index ?? (row.tmux_pane ? 0 : Infinity)
 
+  const spawned = takeSpawnGroups(repos, spawnGroups)
   const groups: Array<ChatRepoGroup> = []
   for (const [repoKey, repo] of repos) {
     const chats: Array<SessionChat> = []
-    for (const [wtKey, { sessions, worktrees }] of joinSessionGroups(
-      repoKey,
-      repo.trees,
-    )) {
+    for (const [wtKey, { sessions, worktrees, spawn }] of [
+      ...joinSessionGroups(repoKey, repo.trees),
+      ...(spawned.get(repoKey) ?? []),
+    ]) {
       const ordered = [...sessions].sort(
-        (a, b) => paneIndex(a) - paneIndex(b) || a.id.localeCompare(b.id),
+        (a, b) =>
+          (spawn ? spawnOrder(a) - spawnOrder(b) : 0) ||
+          paneIndex(a) - paneIndex(b) ||
+          a.id.localeCompare(b.id),
       )
       const focus = resolveChatFocus(ordered)
       if (!focus) continue
@@ -291,8 +308,10 @@ export function buildChatGroups(
         focus,
         unread,
         activity,
+        spawn,
       })
     }
+    if (!chats.length) continue // its rows all moved to a group elsewhere
     // fixed: the host's order (seeded by name, new rows last, dragged by
     // hand); rows it has not answered for yet: the main checkout first, then
     // workstations by name. Status and turns never move a row.
@@ -326,6 +345,81 @@ export function buildChatGroups(
   )
 }
 
+type JoinedRow = {
+  sessions: Array<SessionCard>
+  worktrees: Array<string>
+  spawn?: SessionChat['spawn']
+}
+
+const treeName = (sessions: Array<SessionCard>) =>
+  sessions
+    .find((row) => row.worktree_description)
+    ?.worktree_description?.trim() ?? ''
+
+/** plan order; a session added to the group later comes last */
+const spawnOrder = (row: SessionCard) =>
+  row.spawn_group ? (row.spawn_order ?? 0) : Infinity
+
+/**
+ * A split group is its own id, whatever repositories its members run in:
+ * their checkouts leave their repositories' rows and join into one. A
+ * checkout added to it by hand (在此组新建会话) carries only the group's name,
+ * so it follows a member of the same repository. A group down to one checkout
+ * with nothing pending is that checkout's own row.
+ */
+function takeSpawnGroups(
+  repos: Map<string, { trees: Map<string, Array<SessionCard>> }>,
+  spawnGroups: Array<SpawnGroup>,
+) {
+  type Member = { repoKey: string; wtKey: string; rows: Array<SessionCard> }
+  const members = new Map<string, Array<Member>>()
+  for (const [repoKey, { trees }] of repos) {
+    const named = new Map<string, string>()
+    const idOf = (rows: Array<SessionCard>) =>
+      rows.find((row) => row.spawn_group)?.spawn_group
+    for (const rows of trees.values()) {
+      const id = idOf(rows)
+      if (id && treeName(rows)) named.set(treeName(rows), id)
+    }
+    for (const [wtKey, rows] of trees) {
+      const id = idOf(rows) ?? named.get(treeName(rows))
+      if (!id) continue
+      members.set(id, [...(members.get(id) ?? []), { repoKey, wtKey, rows }])
+    }
+  }
+  const out = new Map<string, Array<[string, JoinedRow]>>()
+  for (const [id, list] of members) {
+    const pending = spawnGroups.find((group) => group.id === id)?.pending ?? []
+    if (list.length < 2 && !pending.length) continue
+    // any repository will do, as long as every poll picks the same one
+    list.sort((a, b) => a.wtKey.localeCompare(b.wtKey))
+    for (const member of list)
+      repos.get(member.repoKey)?.trees.delete(member.wtKey)
+    const sessions = list.flatMap((member) => member.rows)
+    const labels = [
+      ...sessions.map(rowRepoLabel),
+      ...pending.map((member) => member.repo_label),
+    ]
+    const home = list[0].repoKey
+    out.set(home, [
+      ...(out.get(home) ?? []),
+      [
+        `group:${id}`,
+        {
+          sessions,
+          worktrees: list.map((member) => member.wtKey),
+          spawn: {
+            id,
+            pending,
+            repos: [...new Set(labels)].sort((a, b) => a.localeCompare(b)),
+          },
+        },
+      ],
+    ])
+  }
+  return out
+}
+
 /**
  * One agent per worktree: a session group is the checkouts whose branch
  * description matches, so they join into one row here (a group header with a
@@ -336,21 +430,14 @@ function joinSessionGroups(
   repoKey: string,
   trees: Map<string, Array<SessionCard>>,
 ) {
-  const nameOf = (sessions: Array<SessionCard>) =>
-    sessions
-      .find((row) => row.worktree_description)
-      ?.worktree_description?.trim() ?? ''
   const holders = new Map<string, number>()
   for (const sessions of trees.values()) {
-    const name = nameOf(sessions)
+    const name = treeName(sessions)
     if (name) holders.set(name, (holders.get(name) ?? 0) + 1)
   }
-  const joined = new Map<
-    string,
-    { sessions: Array<SessionCard>; worktrees: Array<string> }
-  >()
+  const joined = new Map<string, JoinedRow>()
   for (const [wtKey, sessions] of trees) {
-    const name = nameOf(sessions)
+    const name = treeName(sessions)
     const key =
       name && (holders.get(name) ?? 0) > 1 ? `group:${repoKey}:${name}` : wtKey
     const entry = joined.get(key) ?? { sessions: [], worktrees: [] }

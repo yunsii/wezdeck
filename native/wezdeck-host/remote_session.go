@@ -458,6 +458,7 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 	}
 	// newest conversation activity first
 	sort.Slice(cards, func(i, j int) bool { return cards[i].TS > cards[j].TS })
+	spawnGroups, spawnProposals := spawnListState(cards, store)
 	jobs := activeNewSessionJobsFor(cards)
 	timing.add("post_ms", time.Since(tPost))
 	tCap := time.Now()
@@ -472,9 +473,10 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 	return map[string]any{
 		"v": 1, "ok": true, "sessions": cards, "host_epoch": sessionCatalogEpoch,
 		"creating_jobs": jobs, "repo_capacity": capacity, "chat_order": order,
-		"tag_colors": tagColorsOf(store),
-		"inbox_tags": inboxTagsOf(store),
-		"repo_looks": looks,
+		"tag_colors":   tagColorsOf(store),
+		"inbox_tags":   inboxTagsOf(store),
+		"repo_looks":   looks,
+		"spawn_groups": spawnGroups, "spawn_proposals": spawnProposals,
 	}, nil
 }
 

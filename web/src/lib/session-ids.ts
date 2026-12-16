@@ -73,6 +73,7 @@ export function mapSessionIds(
           job.anchor_session_id = sessionIdFor(job.anchor_session_id)
         }
       }
+      mapRecordSessionIds(r.spawn_proposals)
       return r
     }
     case 'session': {

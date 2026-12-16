@@ -35,6 +35,12 @@ export function skipReason(event: KeyboardEvent, options: InterruptKeyOptions) {
   if (document.querySelector('[data-composer-expanded]'))
     return 'expanded-editor'
   const target = event.target
+  // Esc folds the open task there first (session-spawn-card.tsx)
+  if (
+    target instanceof HTMLElement &&
+    target.closest('[data-testid=spawn-proposal]')
+  )
+    return 'split-proposal'
   if (
     target instanceof HTMLElement &&
     target.closest('input, textarea, select, [contenteditable="true"]') &&

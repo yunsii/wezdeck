@@ -73,6 +73,10 @@ export type SessionCard = {
   /** 收件箱 state (host session_inbox.go): in it until handled, snoozed, or
    * superseded by a new turn of yours */
   inbox?: SessionInbox
+  /** the group a conversation was split into (session-spawn.ts) */
+  spawn_group?: string
+  /** 0 (absent) the leading session, then the tasks in plan order */
+  spawn_order?: number
 }
 
 export type SessionInbox = {
