@@ -39,12 +39,15 @@ const (
 // Bump when an adapter's parser change alters historical messages so browsers
 // replace stale IndexedDB cache pages instead of merging by old indexes.
 const (
-	codexMessagesRev = 1
-	agyMessagesRev   = 2
+	claudeMessagesRev = 1 // failed calls settle (text toolUseResult)
+	codexMessagesRev  = 1
+	agyMessagesRev    = 2
 )
 
 func messagesRevFor(agent string) int {
 	switch agent {
+	case "claude":
+		return claudeMessagesRev
 	case "codex":
 		return codexMessagesRev
 	case "agy":

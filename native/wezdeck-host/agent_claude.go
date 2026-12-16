@@ -5,6 +5,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html"
 	"io"
@@ -208,7 +209,11 @@ func (t *transcript) feedLine(raw []byte) {
 			StructuredPatch []patchHunk `json:"structuredPatch"`
 		} `json:"toolUseResult"`
 	}
-	if json.Unmarshal(raw, &line) != nil || line.IsMeta {
+	// a field of another type is skipped and the rest still decodes: a failed
+	// or refused tool's toolUseResult is plain text (MCP: an array), and
+	// dropping the line left the call running with its error unseen
+	var mistyped *json.UnmarshalTypeError
+	if err := json.Unmarshal(raw, &line); (err != nil && !errors.As(err, &mistyped)) || line.IsMeta {
 		return
 	}
 	// API Error (500 / verification_required / …): the TUI prints it and
