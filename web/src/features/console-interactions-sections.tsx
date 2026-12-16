@@ -11,6 +11,9 @@ import { SessionPermissionKeys, SessionPlanReview } from './session-elicitation'
 import { PermissionCard } from './session-permission'
 import {
   BackgroundDoneDemo,
+  BackgroundWorkingDemo,
+} from './console-interactions-background'
+import {
   StreamDemo,
   SubagentsDemo,
   ToggleDemo,
@@ -390,6 +393,7 @@ function streamSections(
       demo: (
         <div className="grid gap-2">
           <BackgroundDoneDemo />
+          <BackgroundWorkingDemo />
           <BackgroundTasks tasks={BACKGROUND} />
         </div>
       ),

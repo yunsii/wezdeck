@@ -102,6 +102,27 @@ describe('Background tasks', () => {
     await link.focus()
     await page.keyboard.press('Enter')
     await popup.waitFor({ timeout: 5_000 })
+    await page.keyboard.press('Escape')
+    await popup.waitFor({ state: 'hidden' })
+    // mid-turn the line keeps the count, whole on a phone
+    const working = page.getByTestId('background-working-demo')
+    const chip = working.getByTestId('turn-background')
+    expect(await chip.innerText()).toContain('后台 3 个')
+    expect(await chip.innerText()).not.toContain('仍在运行')
+    const box = (await chip.boundingBox())!
+    const line = (await working
+      .locator('[data-activity=working]')
+      .boundingBox())!
+    expect(box.x + box.width).toBeLessThanOrEqual(line.x + line.width + 0.5)
+    expect(box.height).toBeLessThanOrEqual(24) // one line
+    if (process.env.WEZDECK_SHOT_DIR)
+      await working.screenshot({
+        path: `${process.env.WEZDECK_SHOT_DIR}/background-working.png`,
+      })
+    await chip.focus()
+    await page.keyboard.press('Enter')
+    await popup.waitFor({ timeout: 5_000 })
+    expect(await popup.locator('[data-bg-task]').count()).toBe(3)
     await context.close()
   })
 })

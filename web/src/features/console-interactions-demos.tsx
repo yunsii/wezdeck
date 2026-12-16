@@ -28,7 +28,7 @@ import {
 } from './console-interactions-samples'
 import type { Subagent } from './session-subagents'
 
-const THREAD: Array<Message> = Array.from({ length: 8 }, (_, i) => ({
+export const THREAD: Array<Message> = Array.from({ length: 8 }, (_, i) => ({
   role: i % 2 ? 'assistant' : 'user',
   text:
     i % 2
@@ -63,7 +63,7 @@ const AGENTS: Array<Subagent> = [
 ]
 
 /** a session-shaped scroller: thread + end sentinel, then a sticky footer */
-function SessionFrame({
+export function SessionFrame({
   testId,
   thread,
   count,
@@ -108,34 +108,6 @@ export function SubagentsDemo() {
       count={THREAD.length}
       thread={<ChatThread messages={THREAD} start={0} busy={false} />}
       footer={<SessionAgentsFooter />}
-    />
-  )
-}
-
-/**
- * A turn that ended with background tasks still running, in a session-shaped
- * scroller: opening 后台仍在运行 › (an overlay) must keep the thread pinned
- * — it used to count as opening a call and showed 回到最新.
- */
-export function BackgroundDoneDemo() {
-  return (
-    <SessionFrame
-      testId="background-done-demo"
-      count={THREAD.length}
-      thread={
-        <ChatThread
-          messages={THREAD}
-          start={0}
-          busy={false}
-          status="running"
-          background={BACKGROUND}
-        />
-      }
-      footer={
-        <p className="px-1 text-meta text-brand-label">
-          （输入框位置 / composer）
-        </p>
-      }
     />
   )
 }

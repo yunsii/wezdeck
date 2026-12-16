@@ -143,21 +143,30 @@ function clock(ms: number) {
 }
 
 /**
- * 完成 with work still running: the turn ended but background shells /
- * monitors it started have not, so the line says how many and opens the same
- * list as the status bar's shell chip — the done mark alone read as "nothing
- * is running" while the session stayed 运行中.
+ * Background shells / monitors beside the turn: the line says how many and
+ * opens the same list as the status bar's shell chip. On 完成 they are "still
+ * running" — the done mark alone read as "nothing is running" while the
+ * session stayed 运行中; mid-turn the count alone, as the terminal keeps its
+ * `2 shells` (2026-12-16: it vanished from here whenever a turn started).
  */
-function StillRunning({ tasks }: { tasks: Array<BgTask> }) {
+function StillRunning({
+  tasks,
+  working,
+}: {
+  tasks: Array<BgTask>
+  working: boolean
+}) {
   const { t } = useLingui()
   const count = tasks.length
-  const label = t`${count} background still running`
+  const label = working
+    ? t`${count} in background`
+    : t`${count} background still running`
   return (
     <PopoverPrimitive.Root>
       <PopoverPrimitive.Trigger
         data-testid="turn-background"
         aria-label={label}
-        className="ml-1.5 cursor-pointer rounded text-status-running outline-none focus-visible:ring-2 focus-visible:ring-brand-running"
+        className="-ml-0.5 shrink-0 cursor-pointer rounded text-caption text-status-running outline-none focus-visible:ring-2 focus-visible:ring-brand-running"
       >
         {`· ${label} ›`}
       </PopoverPrimitive.Trigger>
@@ -177,7 +186,7 @@ export function TurnLine({
   background = [],
 }: {
   state: TurnState | null
-  /** the session's outstanding background tasks (shown on 完成 only) */
+  /** the session's outstanding background tasks */
   background?: Array<BgTask>
 }) {
   const { t } = useLingui()
@@ -244,10 +253,11 @@ export function TurnLine({
               {working ? detail : `· ${detail}`}
             </span>
           ) : null}
-          {!working && background.length ? (
-            <StillRunning tasks={background} />
-          ) : null}
         </span>
+        {/* outside the truncated text: a phone cuts the numbers, not this */}
+        {background.length ? (
+          <StillRunning tasks={background} working={working !== null} />
+        ) : null}
       </div>
     </div>
   )

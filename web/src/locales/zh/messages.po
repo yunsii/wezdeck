@@ -59,7 +59,7 @@ msgstr "{bg} 个后台任务在跑"
 msgid "{by} proposes splitting off a ticket"
 msgstr "{by} 提议拆出一张单"
 
-#: src/features/chat-turn.tsx:154
+#: src/features/chat-turn.tsx:163
 msgid "{count} background still running"
 msgstr "后台 {count} 个仍在运行"
 
@@ -68,6 +68,10 @@ msgstr "后台 {count} 个仍在运行"
 #: src/features/message-composer.tsx:203
 msgid "{count} images"
 msgstr "{count} 张图片"
+
+#: src/features/chat-turn.tsx:162
+msgid "{count} in background"
+msgstr "后台 {count} 个"
 
 #: src/features/session-statusbar.tsx:319
 msgid "{count} monitors running"
@@ -339,7 +343,7 @@ msgstr "{window} 剩 {left}%"
 msgid "{workers} background worker(s), at most {parallel} at once, in {stages} stage(s)"
 msgstr "起 {workers} 个后台工人，最多同时 {parallel} 个，分 {stages} 批"
 
-#: src/features/chat-turn.tsx:205
+#: src/features/chat-turn.tsx:214
 msgid "↓ {tokens} tokens"
 msgstr "↓ {tokens} tokens"
 
@@ -1595,7 +1599,7 @@ msgstr "压缩磁盘"
 msgid "Compact and restart WSL"
 msgstr "压缩磁盘并重启 WSL"
 
-#: src/features/chat-turn.tsx:196
+#: src/features/chat-turn.tsx:205
 msgid "Compacting conversation"
 msgstr "正在压缩上下文"
 
@@ -2378,7 +2382,7 @@ msgid "done"
 msgstr "完成"
 
 #: src/features/chat-tools.tsx:146
-#: src/features/chat-turn.tsx:215
+#: src/features/chat-turn.tsx:224
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:33
 msgid "Done"
@@ -2389,7 +2393,7 @@ msgctxt "action"
 msgid "Done"
 msgstr "完成"
 
-#: src/features/chat-turn.tsx:216
+#: src/features/chat-turn.tsx:225
 msgid "done {when}"
 msgstr "{when} 完成"
 
@@ -7314,7 +7318,7 @@ msgstr "token 总量"
 msgid "Tokens in / cache r / cache w / out"
 msgstr "输入 / 缓存读 / 缓存写 / 输出 token"
 
-#: src/features/chat-turn.tsx:215
+#: src/features/chat-turn.tsx:224
 msgid "Took {took}"
 msgstr "用时 {took}"
 
@@ -8037,7 +8041,7 @@ msgstr "流程时间线"
 msgid "working"
 msgstr "运行中"
 
-#: src/features/chat-turn.tsx:196
+#: src/features/chat-turn.tsx:205
 #: src/features/landing-page.tsx:344
 #: src/features/session-chat-badges.tsx:35
 msgid "Working"
