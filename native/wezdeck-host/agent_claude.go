@@ -409,7 +409,13 @@ func (t *transcript) feedLine(raw []byte) {
 			t.messages[idx].Result = strutil.ClipLines(strutil.Clip(out, 3000), 40)
 			t.messages[idx].Pending = false
 			t.messages[idx].rawInput = nil
-			t.trackTask(idx, out)
+			t.trackTask(idx, out, line.Timestamp)
+			if t.messages[idx].Tool == "TaskStop" {
+				// a stopped task sends no notification of its own
+				if m := taskStoppedPattern.FindStringSubmatch(strings.TrimSpace(out)); m != nil {
+					t.endTask(m[1])
+				}
+			}
 			if body := patchBody(line.ToolUseResult.StructuredPatch); body != "" {
 				t.messages[idx].Body = body
 			}
@@ -529,7 +535,7 @@ var (
 // monitorEventsKept: a Monitor's result keeps its newest events
 const monitorEventsKept = 40
 
-func (t *transcript) trackTask(idx int, out string) {
+func (t *transcript) trackTask(idx int, out, ts string) {
 	if msg := t.messages[idx]; msg.Tool != "Monitor" && !msg.Background {
 		return
 	}
@@ -545,6 +551,7 @@ func (t *transcript) trackTask(idx int, out string) {
 		// live until its stream ends; its events become the result
 		t.messages[idx].Result = ""
 		t.messages[idx].Pending = true
+		t.trackMonitor(m[1], out, ts)
 	}
 }
 
@@ -584,10 +591,13 @@ func (t *transcript) attachTaskNote(prompt string) {
 			lines = lines[len(lines)-monitorEventsKept:]
 		}
 		msg.Result = strutil.Clip(strings.Join(lines, "\n"), 3000) + "\n"
-		return
+		if strings.HasPrefix(event, "[Monitor expired after") {
+			t.endTask(id)
+			return
+		}
+		// no return: the last event can carry the end status too
 	}
 	if status := firstGroup(taskStatusTag, prompt); status != "" {
-		msg.Pending = false
 		if summary := strings.TrimSpace(firstGroup(taskSummaryTag, prompt)); summary != "" {
 			msg.Result = strings.TrimRight(msg.Result, "\n")
 			if msg.Result != "" {
@@ -595,7 +605,7 @@ func (t *transcript) attachTaskNote(prompt string) {
 			}
 			msg.Result += "— " + summary
 		}
-		delete(t.tasks, id)
+		t.endTask(id)
 	}
 }
 

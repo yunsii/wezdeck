@@ -303,7 +303,7 @@ func autoDormantTick(now time.Time, d autoDormantDeps) int {
 			continue
 		}
 		cost, ok := d.probe(c)
-		if !ok {
+		if !ok || sessionHasLiveMonitor(c.ID) {
 			continue
 		}
 		candidates = append(candidates, dormantCandidate{c, idle, cost, autoDormantScore(idle, cost)})

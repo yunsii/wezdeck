@@ -781,7 +781,14 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 			out["skills_rev"] = rev
 		}
 		// what each background task is: the call that started it
-		if bg := backgroundOf(e); len(bg) > 0 {
+		bg := backgroundOf(e)
+		if len(t.monitors) > 0 && agent == "claude" && paneAlive && !readOnly {
+			proc, _ := findAgentProcess(paneSnap[e.TmuxSocket+"|"+e.TmuxPane].pid, agent)
+			monitors := t.liveMonitors(proc.Started, time.Now())
+			logMonitors(a.ID, len(monitors))
+			bg = withMonitors(bg, monitors)
+		}
+		if len(bg) > 0 {
 			out["background"] = enrichBackground(bg, t, e.SessionID)
 		}
 		if hasUnsettledOutbox(a.ID) {

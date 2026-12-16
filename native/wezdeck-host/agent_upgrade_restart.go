@@ -110,7 +110,7 @@ func upgradeOneIdleSession(now time.Time, list func() ([]sessionCard, error), re
 		if upgradeFailure(c.ID) != "" {
 			continue
 		}
-		if upgradeIdle(c, now, sessionHasPendingWork) {
+		if upgradeIdle(c, now, sessionHeld) {
 			candidates = append(candidates, c)
 		}
 	}

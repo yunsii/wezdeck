@@ -291,9 +291,10 @@ type transcript struct {
 	offset   int64
 	size     int64
 	messages []chatMessage
-	tools    map[string]int // tool_use_id → index in messages
-	agents   map[string]int // Claude subagent id → its Agent call's index (hand-back reports)
-	tasks    map[string]int // background task id (Monitor, Bash run_in_background) → its call's index
+	tools    map[string]int        // tool_use_id → index in messages
+	agents   map[string]int        // Claude subagent id → its Agent call's index (hand-back reports)
+	tasks    map[string]int        // background task id (Monitor, Bash run_in_background) → its call's index
+	monitors map[string]monitorRun // live Monitors by task id (bg_monitor.go)
 	usage    sessionUsage
 	mode     string // execution / permission mode, from the newest transcript line
 	modeAt   int64  // unix ms of the transcript line that set mode
