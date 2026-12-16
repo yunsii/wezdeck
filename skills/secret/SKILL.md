@@ -28,6 +28,10 @@ not exported to agents. Background: `docs/secrets.md` in the wezdeck checkout.
    repeating it, and propose replacing it. Deleting the log is not enough.
 4. `gen`, `unset`, `import` change what other programs read: name those
    programs first and get a yes.
+5. **Other repositories do not know this tool.** Their scripts, docs and CI
+   read a plain environment variable and fail clearly when it is missing. No
+   `wezdeck` call and no secret path in them: whoever runs the command wraps
+   it (`wezdeck secret run NAME -- pnpm run deploy`).
 
 ## Commands
 

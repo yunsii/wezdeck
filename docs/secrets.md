@@ -16,6 +16,10 @@ exported to every agent, whether it needs the token or not.
   the exported set. Change its readers first. Running shells and agents keep
   the old variables until they restart.
 
+**Boundary** (2026-12-16). Only this repository's scripts read the store. Other
+repositories depend on a plain environment variable, never on `wezdeck` or a
+path under `~/.config`; the caller wraps the command with `secret run`.
+
 **Limit.** This stops accidental printing. An agent runs as the same user and
 could read the files if it meant to. There is no encryption, sync or backup.
 
