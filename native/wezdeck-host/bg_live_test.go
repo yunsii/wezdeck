@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -56,7 +58,7 @@ func TestLiveMonitors(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			tr := monitorTranscript(append(begin(c.result), c.more...)...)
-			got := tr.liveMonitors(c.agent, c.now)
+			got := tr.liveTasks(false, c.agent, c.now)
 			if len(got) != c.live {
 				t.Fatalf("live = %+v, want %d", got, c.live)
 			}
@@ -64,12 +66,62 @@ func TestLiveMonitors(t *testing.T) {
 				t.Fatalf("pending = %v", tr.messages[0].Pending)
 			}
 			if c.live == 1 {
-				merged := withMonitors(got, got)
+				merged := withLiveTasks(got, got)
 				d := enrichBackground(merged, tr, "s")
 				if len(d) != 1 || d[0].Type != "monitor" || d[0].Tool != "Monitor" || fmt.Sprint(d[0].Started) != ts {
 					t.Fatalf("detail = %+v", d)
 				}
 			}
 		})
+	}
+}
+
+// A shell shows mid-turn however it got to the background, and goes when its
+// output says it exited, before the queued notification arrives.
+func TestLiveShells(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("WEZTERM_ATTENTION_CLAUDE_TASKS_ROOT", root)
+	sid := "0f3c2b1a-1111-2222-3333-444455556666"
+	dir := filepath.Join(root, "claude-1000", "proj", sid, "tasks")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	start := time.Date(2026, 12, 16, 8, 0, 0, 0, time.UTC)
+	agent, now := start.Add(-time.Hour), start.Add(3*time.Hour)
+	for _, result := range []string{
+		"Command running in background with ID: sh1. Output is being written to: /tmp/x",
+		"Command was manually backgrounded by user with ID: sh1. Output is being written to: /tmp/x",
+		"Command did not complete within its 120s timeout and was moved to the background (ID: sh1).",
+		"Command was moved to the background (ID: sh1) so that a message that arrived while it was running can reach you",
+	} {
+		tr := monitorTranscript(
+			`{"type":"assistant","timestamp":"2026-12-16T08:00:00Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"b1","name":"Bash","input":{"command":"make"}}]}}`,
+			`{"type":"user","timestamp":"2026-12-16T08:00:00Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"b1","content":`+jsonString(result)+`}]},"toolUseResult":{"stdout":"","backgroundTaskId":"sh1"}}`)
+		if got := tr.liveTasks(false, agent, now); len(got) != 0 {
+			t.Fatalf("after the turn the hook lists shells: %+v", got)
+		}
+		if got := tr.liveTasks(true, time.Time{}, now); len(got) != 0 {
+			t.Fatalf("unbounded shell: %+v", got)
+		}
+		if got := tr.liveTasks(true, start.Add(time.Minute), now); len(got) != 0 {
+			t.Fatalf("agent restarted: %+v", got)
+		}
+		live := tr.liveTasks(true, agent, now)
+		if len(live) != 1 || live[0].ID != "sh1" || live[0].Type != "shell" {
+			t.Fatalf("%q: live = %+v", result, live)
+		}
+		for out, want := range map[string]int{
+			"building\n":                          1,
+			"grep: [exited with code 0] quoted\n": 1,
+			"built\n\n[exited with code 0]\n":     0,
+			"built\n[killed]\n":                   0,
+		} {
+			if err := os.WriteFile(filepath.Join(dir, "sh1.output"), []byte(out), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if got := dropExited(enrichBackground(live, tr, sid), 0); len(got) != want {
+				t.Fatalf("output %q: %+v", out, got)
+			}
+		}
 	}
 }

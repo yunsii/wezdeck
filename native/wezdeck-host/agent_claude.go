@@ -200,8 +200,10 @@ func (t *transcript) feedLine(raw []byte) {
 		// tool_result text is only a pointer ("delivered to you as a
 		// message"), the report itself rides here and in a peer message
 		ToolUseResult struct {
-			AgentID        string `json:"agentId"`
-			HandbackReport struct {
+			AgentID string `json:"agentId"`
+			// Bash: the background task the command became
+			BackgroundTaskID string `json:"backgroundTaskId"`
+			HandbackReport   struct {
 				Text string `json:"text"`
 			} `json:"handbackReport"`
 			// Edit / Write: the real hunks with line numbers (the call's
@@ -414,7 +416,7 @@ func (t *transcript) feedLine(raw []byte) {
 			t.messages[idx].Result = strutil.ClipLines(strutil.Clip(out, 3000), 40)
 			t.messages[idx].Pending = false
 			t.messages[idx].rawInput = nil
-			t.trackTask(idx, out, line.Timestamp)
+			t.trackTask(idx, out, line.ToolUseResult.BackgroundTaskID, line.Timestamp)
 			if t.messages[idx].Tool == "TaskStop" {
 				// a stopped task sends no notification of its own
 				if m := taskStoppedPattern.FindStringSubmatch(strings.TrimSpace(out)); m != nil {
@@ -540,23 +542,30 @@ var (
 // monitorEventsKept: a Monitor's result keeps its newest events
 const monitorEventsKept = 40
 
-func (t *transcript) trackTask(idx int, out, ts string) {
-	if msg := t.messages[idx]; msg.Tool != "Monitor" && !msg.Background {
-		return
-	}
-	m := taskIDPattern.FindStringSubmatch(strings.TrimSpace(out))
-	if m == nil {
-		return
+// trackTask: the call started a background task. shellID is the result's own
+// field: it also covers a command moved there later (Ctrl+B, its timeout, a
+// message to deliver), each worded differently.
+func (t *transcript) trackTask(idx int, out, shellID, ts string) {
+	id, monitor := shellID, t.messages[idx].Tool == "Monitor"
+	if id == "" {
+		if !monitor && !t.messages[idx].Background {
+			return
+		}
+		m := taskIDPattern.FindStringSubmatch(strings.TrimSpace(out))
+		if m == nil {
+			return
+		}
+		id = m[1]
 	}
 	if t.tasks == nil {
 		t.tasks = map[string]int{}
 	}
-	t.tasks[m[1]] = idx
-	if t.messages[idx].Tool == "Monitor" {
+	t.tasks[id] = idx
+	t.trackRun(id, out, ts, monitor)
+	if monitor {
 		// live until its stream ends; its events become the result
 		t.messages[idx].Result = ""
 		t.messages[idx].Pending = true
-		t.trackMonitor(m[1], out, ts)
 	}
 }
 
