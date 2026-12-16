@@ -314,7 +314,12 @@ release_live_canary() {
 }
 
 release_rollback_web() {
-  (cd "$REPO/web" && corepack pnpm exec wrangler rollback --yes)
+  (
+    # shellcheck disable=SC1091
+    source "$REPO/scripts/runtime/runtime-env-lib.sh"
+    runtime_env_load_secret cloudflare
+    cd "$REPO/web" && corepack pnpm exec wrangler rollback --yes
+  )
 }
 
 release_rollback_relay() {

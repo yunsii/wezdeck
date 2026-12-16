@@ -24,5 +24,5 @@ could read the files if it meant to. There is no encryption, sync or backup.
 
 | Reader | Finds its secret |
 | --- | --- |
-| `wezdeck-release.sh`, `relay-cf-logs.sh` | `cloudflare` here, else the environment |
+| `wezdeck-release.sh` (deploy, rollback), `relay-cf-logs.sh`, `install-remote-relay.sh --push-secrets` | `cloudflare` here, else the environment |
 | Relay (`wezdeck-remote.env`) | still `shell-env.d`: systemd and the installer read that path |
