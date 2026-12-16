@@ -371,6 +371,9 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 				card.Status = "waiting"
 				card.WaitingKind = "permission_prompt"
 			}
+			if agent == "claude" && alive && !readOnly {
+				card.Background = withLiveTasks(card.Background, listMonitors(path, p.pid))
+			}
 			// the list's 进行中 row shows the agent's newest step
 			if card.Status == "running" && !readOnly {
 				root := card.Worktree

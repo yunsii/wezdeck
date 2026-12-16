@@ -1,5 +1,5 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
-// covers: web/src/features/session-row-motion.tsx web/src/lib/slide-indicator.tsx web/src/features/session-chat-row.tsx
+// covers: web/src/features/session-row.tsx web/src/features/session-row-motion.tsx web/src/lib/slide-indicator.tsx web/src/features/session-chat-row.tsx
 // covers: web/src/features/session-list.tsx web/src/features/ticket-keys.tsx web/src/styles/deck.css
 import type { Page } from '@playwright/test'
 import { describe, expect, it } from 'vitest'

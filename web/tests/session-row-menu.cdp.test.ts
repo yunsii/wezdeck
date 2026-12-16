@@ -1,5 +1,5 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
-// covers: web/src/features/session-row-manage.tsx web/src/features/session-row-menu.tsx web/src/features/session-list.tsx
+// covers: web/src/features/session-row.tsx web/src/features/session-row-manage.tsx web/src/features/session-row-menu.tsx web/src/features/session-list.tsx
 // covers: web/src/features/session-chat-row.tsx web/src/features/session-chat-group.tsx web/src/features/session-chats.ts
 // covers: web/src/features/session-list-item.tsx
 import { chromium } from '@playwright/test'
@@ -100,7 +100,7 @@ async function checkTagRowStability(
     row.evaluate((link) => {
       const box = link.getBoundingClientRect()
       const title = link.querySelector('[data-testid="chat-title"]')!
-      const preview = link.querySelector('[data-testid="session-preview"]')!
+      const preview = link.querySelector('[data-testid="chat-preview"]')!
       const avatar = link.querySelector(
         '[data-testid="repo-avatar"], [data-testid="agent-avatar"]',
       )!
@@ -128,7 +128,7 @@ async function checkTagRowStability(
   await expect.poll(() => tags.get('first')).toEqual(['待跟进'])
   await row.getByText('待跟进').waitFor()
   expect(await geometry()).toEqual(baseline)
-  await expectRowLayout(row, 40, 'session-preview')
+  await expectRowLayout(row, 40, 'chat-preview')
   await save(['待跟进'])
   await expect.poll(() => tags.get('first')).toEqual([])
   await expect.poll(() => row.getByTestId('session-user-tags').count()).toBe(0)

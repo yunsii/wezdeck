@@ -271,6 +271,17 @@ describe('chatTone / chatPreview', () => {
     ).toBe('Needs a decision')
   })
 
+  it('keeps a read turn running while its Monitor runs', () => {
+    const background = [{ id: 'm1', type: 'monitor', summary: '' }]
+    const done = card({ status: 'done', last_reply: 'Waiting.', background })
+    // unread: the finished turn still asks to be read
+    expect(chatTone(done)).toBe('done')
+    const read = { ...done, status: 'idle' }
+    expect(chatTone(read)).toBe('running')
+    expect(chatPreview(read, previewLabels)).toBe('Waiting.')
+    expect(chatTone({ ...read, background: [] })).toBe('idle')
+  })
+
   it('does not call a freshly created empty session a running reply', () => {
     const now = Date.now()
     const fresh = card({ id: 'fresh-empty', status: 'idle', ts: now })

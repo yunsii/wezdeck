@@ -7,3 +7,9 @@ export const CHAT_ROW_BOX = 'flex h-18 items-center gap-3 px-3 py-0.5'
 
 /** a chat row's avatar size */
 export const CHAT_ROW_AVATAR = 48
+
+/** a group member's row: as tall, indented past the group's line */
+export const MEMBER_ROW_BOX = 'flex h-18 items-center gap-3 py-0.5 pr-3 pl-7'
+
+/** a group member's avatar size */
+export const MEMBER_ROW_AVATAR = 40

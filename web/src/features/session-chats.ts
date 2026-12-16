@@ -32,6 +32,7 @@ export function chatTone(
     | 'ts'
     | 'restart_pending'
     | 'turn_failed'
+    | 'background'
   >,
   _now = Date.now(),
 ): ChatTone {
@@ -39,6 +40,8 @@ export function chatTone(
   if (focus.status === 'done') return focus.turn_failed ? 'error' : 'done'
   if (needsYou(focus)) return 'waiting'
   if (focus.status === 'running') return 'running'
+  // the turn is over and read, but a Monitor it started still runs
+  if (focus.background?.length) return 'running'
   return 'idle'
 }
 
@@ -60,6 +63,7 @@ export function chatPreview(
     | 'restart_pending'
     | 'turn_failed'
     | 'activity'
+    | 'background'
   >,
   labels: {
     waiting: string
@@ -68,16 +72,17 @@ export function chatPreview(
     failed?: string
     working: string
     empty: string
+    restarting?: string
   },
   _now = Date.now(),
 ): string {
   const prompt = humanPrompt(focus.last_prompt)
   // the dot shows idle while a restart is pending: the words say it
-  if (focus.restart_pending) return 'Restarting…'
+  if (focus.restart_pending) return labels.restarting ?? 'Restarting…'
   const tone = chatTone(focus, _now)
   if (tone === 'waiting') return prompt || labels.needsConfirm
   // what the agent is doing now, else what it was asked
-  if (tone === 'running')
+  if (tone === 'running' && focus.status === 'running')
     return focus.activity?.text || prompt || labels.working
   const finishedText = focus.last_reply || prompt
   if (tone === 'error') return finishedText || (labels.failed ?? '')

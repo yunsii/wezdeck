@@ -125,3 +125,25 @@ func TestLiveShells(t *testing.T) {
 		}
 	}
 }
+
+// The list card's Monitors come from the transcript file; one untouched for
+// longer than a Monitor can live is not read.
+func TestListMonitors(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "s.jsonl")
+	ts := time.Now().UTC().Format(time.RFC3339)
+	body := `{"type":"assistant","timestamp":"` + ts + `","message":{"role":"assistant","content":[{"type":"tool_use","id":"m1","name":"Monitor","input":{"command":"x"}}]}}` + "\n" +
+		`{"type":"user","timestamp":"` + ts + `","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"m1","content":"Monitor started (task mt1, expires in 30m)."}]}}` + "\n"
+	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got := listMonitors(path, 0); len(got) != 1 || got[0].ID != "mt1" || got[0].Type != "monitor" {
+		t.Fatalf("live = %+v", got)
+	}
+	old := time.Now().Add(-2 * time.Hour)
+	if err := os.Chtimes(path, old, old); err != nil {
+		t.Fatal(err)
+	}
+	if got := listMonitors(path, 0); len(got) != 0 {
+		t.Fatalf("stale = %+v", got)
+	}
+}

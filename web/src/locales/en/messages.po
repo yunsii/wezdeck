@@ -85,7 +85,7 @@ msgstr "{count} shells running"
 msgid "{count} tool calls"
 msgstr "{count} tool calls"
 
-#: src/features/session-spawn-rows.tsx:42
+#: src/features/session-spawn-rows.tsx:43
 msgid "{creating} being created"
 msgstr "{creating} being created"
 
@@ -97,7 +97,7 @@ msgstr "{days} d ago"
 #~ msgid "{digit}. Type your own answer…"
 #~ msgstr "{digit}. Type your own answer…"
 
-#: src/features/session-spawn-rows.tsx:43
+#: src/features/session-spawn-rows.tsx:44
 msgid "{done} finished"
 msgstr "{done} finished"
 
@@ -113,7 +113,7 @@ msgstr "{eventTier} · idle {idle} · score {score}"
 msgid "{extra} earlier calls"
 msgstr "{extra} earlier calls"
 
-#: src/features/session-spawn-rows.tsx:40
+#: src/features/session-spawn-rows.tsx:41
 msgid "{failed} failed"
 msgstr "{failed} failed"
 
@@ -142,7 +142,7 @@ msgstr "{files} files"
 msgid "{hours} h ago"
 msgstr "{hours} h ago"
 
-#: src/features/session-spawn-rows.tsx:44
+#: src/features/session-spawn-rows.tsx:45
 msgid "{idle} idle"
 msgstr "{idle} idle"
 
@@ -223,7 +223,7 @@ msgstr "{requests} requests · {spend}"
 msgid "{requests} requests, {writes} writes"
 msgstr "{requests} requests, {writes} writes"
 
-#: src/features/session-spawn-rows.tsx:41
+#: src/features/session-spawn-rows.tsx:42
 msgid "{running} working"
 msgstr "{running} working"
 
@@ -314,7 +314,7 @@ msgstr "{used}% used · resets {when}"
 msgid "{usedTokens} / {limitTokens} tokens"
 msgstr "{usedTokens} / {limitTokens} tokens"
 
-#: src/features/session-spawn-rows.tsx:39
+#: src/features/session-spawn-rows.tsx:40
 msgid "{waiting} waiting on you"
 msgstr "{waiting} waiting on you"
 
@@ -580,8 +580,8 @@ msgid "Agent name"
 msgstr "Agent name"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:342
-#: src/features/session-list.tsx:391
+#: src/features/session-list.tsx:331
+#: src/features/session-list.tsx:380
 msgid "Agent sessions"
 msgstr "Agent sessions"
 
@@ -1506,7 +1506,7 @@ msgstr "Collapse child tickets"
 msgid "Collapse message editor"
 msgstr "Collapse message editor"
 
-#: src/features/session-chat-group.tsx:344
+#: src/features/session-chat-group.tsx:165
 msgid "Collapse sessions"
 msgstr "Collapse sessions"
 
@@ -2034,7 +2034,7 @@ msgstr "Create ticket"
 #~ msgid "Create workspace"
 #~ msgstr "Create workspace"
 
-#: src/features/session-list.tsx:195
+#: src/features/session-list.tsx:184
 msgid "Creating sessions"
 msgstr "Creating sessions"
 
@@ -2046,7 +2046,7 @@ msgstr "Creating the session group…"
 msgid "Creating ticket…"
 msgstr "Creating ticket…"
 
-#: src/features/session-spawn-rows.tsx:92
+#: src/features/session-spawn-rows.tsx:93
 #: src/features/ticket-quick-manual.tsx:171
 #: src/features/ticket-quick-manual.tsx:314
 msgid "Creating…"
@@ -2296,7 +2296,7 @@ msgstr "Diagram"
 msgid "Diagram preview unavailable"
 msgstr "Diagram preview unavailable"
 
-#: src/features/session-spawn-rows.tsx:87
+#: src/features/session-spawn-rows.tsx:88
 msgid "Did not start: {reason}"
 msgstr "Did not start: {reason}"
 
@@ -2383,8 +2383,7 @@ msgstr "done"
 #: src/features/chat-tools.tsx:146
 #: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
-#: src/features/session-chat-badges.tsx:36
-#: src/features/session-list.tsx:99
+#: src/features/session-chat-badges.tsx:33
 msgid "Done"
 msgstr "Done"
 
@@ -2459,7 +2458,7 @@ msgstr "Edit {title}"
 msgid "Edit and resend"
 msgstr "Edit and resend"
 
-#: src/features/session-chat-group.tsx:377
+#: src/features/session-chat-group.tsx:198
 #: src/features/session-purpose.tsx:66
 #: src/features/session-row-menu.tsx:169
 msgid "Edit group name"
@@ -2627,7 +2626,7 @@ msgstr "Expand child tickets"
 msgid "Expand message editor"
 msgstr "Expand message editor"
 
-#: src/features/session-chat-group.tsx:257
+#: src/features/session-chat-group.tsx:79
 msgid "Expand sessions"
 msgstr "Expand sessions"
 
@@ -2648,8 +2647,7 @@ msgstr "failed"
 #: src/components/deck/led.tsx:65
 #: src/features/disk-reclaim-control.tsx:177
 #: src/features/host-schedule.tsx:139
-#: src/features/session-chat-badges.tsx:37
-#: src/features/session-list.tsx:100
+#: src/features/session-chat-badges.tsx:34
 msgid "Failed"
 msgstr "Failed"
 
@@ -3270,7 +3268,7 @@ msgstr "Interrupt sent, but the agent has not confirmed it."
 msgid "Interrupt the running session after closing open controls"
 msgstr "Interrupt the running session after closing open controls"
 
-#: src/features/session-spawn-rows.tsx:89
+#: src/features/session-spawn-rows.tsx:90
 msgid "Interrupted while starting; its session may exist"
 msgstr "Interrupted while starting; its session may exist"
 
@@ -3836,7 +3834,7 @@ msgstr "Names sessions"
 msgid "Native"
 msgstr "Native"
 
-#: src/features/session-list.tsx:98
+#: src/features/session-chat-badges.tsx:32
 msgid "Needs a decision"
 msgstr "Needs a decision"
 
@@ -3894,8 +3892,7 @@ msgid "New line"
 msgstr "New line"
 
 #: src/features/sent-history-row.tsx:119
-#: src/features/session-chat-group.tsx:183
-#: src/features/session-list.tsx:213
+#: src/features/session-list.tsx:202
 #: src/features/session-new-header.tsx:41
 #: src/features/session-new-job.tsx:382
 #: src/features/session-new-job.tsx:382
@@ -3920,7 +3917,7 @@ msgstr "New session group"
 #~ msgid "New session in {label}"
 #~ msgstr "New session in {label}"
 
-#: src/features/session-chat-group.tsx:392
+#: src/features/session-chat-group.tsx:213
 #: src/features/session-info.tsx:464
 #: src/features/session-new-header.tsx:41
 #: src/features/session-row-menu.tsx:184
@@ -4039,7 +4036,7 @@ msgstr "No activity yet"
 msgid "No Agent session in this window"
 msgstr "No Agent session in this window"
 
-#: src/features/session-list.tsx:334
+#: src/features/session-list.tsx:323
 msgid "No agent sessions are running."
 msgstr "No agent sessions are running."
 
@@ -4088,7 +4085,7 @@ msgstr "No headless runs recorded for this ticket."
 msgid "No history samples"
 msgstr "No history samples"
 
-#: src/features/session-list.tsx:102
+#: src/features/session-chat-badges.tsx:36
 msgid "No human message yet"
 msgstr "No human message yet"
 
@@ -4177,7 +4174,7 @@ msgstr "No session titles recorded yet."
 msgid "No sessions match that search."
 msgstr "No sessions match that search."
 
-#: src/features/session-list.tsx:333
+#: src/features/session-list.tsx:322
 msgid "No sessions with this tag."
 msgstr "No sessions with this tag."
 
@@ -5529,7 +5526,7 @@ msgid "Restarting WSL"
 msgstr "Restarting WSL"
 
 #: src/features/console-sessions.tsx:157
-#: src/features/session-chat-badges.tsx:31
+#: src/features/session-chat-badges.tsx:37
 msgid "Restarting…"
 msgstr "Restarting…"
 
@@ -5919,7 +5916,7 @@ msgstr "Search results"
 #: src/features/session-global-search-results.tsx:54
 #: src/features/session-global-search-results.tsx:55
 #: src/features/session-global-search.tsx:195
-#: src/features/session-list.tsx:124
+#: src/features/session-list.tsx:113
 msgid "Search sessions"
 msgstr "Search sessions"
 
@@ -6158,15 +6155,15 @@ msgstr "Sessions"
 #: src/features/console-shell.tsx:92
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:302
-#: src/features/session-list.tsx:168
-#: src/features/session-list.tsx:417
+#: src/features/session-list.tsx:157
+#: src/features/session-list.tsx:406
 #: src/features/session-new-header.tsx:27
 #: src/features/session-new-job.tsx:401
 msgctxt "nav"
 msgid "Sessions"
 msgstr "Sessions"
 
-#: src/features/session-list.tsx:380
+#: src/features/session-list.tsx:369
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 
@@ -6814,7 +6811,7 @@ msgid "Terminal settings unavailable"
 msgstr "Terminal settings unavailable"
 
 #: src/features/session-info-actions.tsx:185
-#: src/features/session-list.tsx:145
+#: src/features/session-list.tsx:134
 #: src/features/terminal-windows.tsx:269
 msgid "Terminal windows"
 msgstr "Terminal windows"
@@ -7705,7 +7702,7 @@ msgstr "Waiting for your answer"
 msgid "waiting for your confirmation"
 msgstr "waiting for your confirmation"
 
-#: src/features/session-spawn-rows.tsx:91
+#: src/features/session-spawn-rows.tsx:92
 msgid "Waiting its turn to be created"
 msgstr "Waiting its turn to be created"
 
@@ -7745,8 +7742,7 @@ msgstr "waiting on you"
 
 #: src/features/console-collab.tsx:84
 #: src/features/landing-page.tsx:216
-#: src/features/session-chat-badges.tsx:35
-#: src/features/session-list.tsx:97
+#: src/features/session-chat-badges.tsx:31
 #: src/features/tickets-view.tsx:408
 msgid "Waiting on you"
 msgstr "Waiting on you"
@@ -8046,8 +8042,7 @@ msgstr "working"
 
 #: src/features/chat-turn.tsx:196
 #: src/features/landing-page.tsx:344
-#: src/features/session-chat-badges.tsx:34
-#: src/features/session-list.tsx:101
+#: src/features/session-chat-badges.tsx:35
 msgid "Working"
 msgstr "Working"
 
@@ -8187,7 +8182,7 @@ msgid "yes"
 msgstr "yes"
 
 #: src/features/console-activity.tsx:182
-#: src/features/session-list.tsx:113
+#: src/features/session-list.tsx:102
 msgid "Yesterday"
 msgstr "Yesterday"
 

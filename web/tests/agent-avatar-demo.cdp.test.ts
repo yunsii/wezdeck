@@ -1,5 +1,5 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
-// covers: web/src/features/console-interactions-avatar.tsx
+// covers: web/src/features/session-row.tsx web/src/features/console-interactions-avatar.tsx
 // covers: web/src/features/console-interactions-chrome.tsx
 // covers: web/src/features/console-interactions-session-rows.tsx web/src/features/session-list-item.tsx web/src/features/session-chat-row.tsx web/src/features/session-activity-line.tsx
 import { chromium } from '@playwright/test'
@@ -77,11 +77,16 @@ describe('Agent avatar and session row demos', () => {
             .locator(`[data-row-state="${state}"] [data-testid=chat-preview]`)
             .first()
             .getAttribute('data-tone')
-        expect(await rows.locator('[data-row-state]').count()).toBe(13)
+        expect(await rows.locator('[data-row-state]').count()).toBe(14)
         expect(await tone('running')).toBe('running')
         expect(await tone('waiting-permission')).toBe('waiting')
         expect(await tone('done-unread')).toBe('done')
         expect(await tone('failed')).toBe('error')
+        expect(await tone('monitor')).toBe('running')
+        if (process.env.WEZDECK_SHOT_DIR)
+          await rows.screenshot({
+            path: `${process.env.WEZDECK_SHOT_DIR}/row-states-${width}.png`,
+          })
         expect(
           await rows
             .locator('[data-row-state=handled] li[data-handled]')

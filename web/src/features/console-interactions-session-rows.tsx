@@ -11,7 +11,8 @@ import type { SessionActivity, SessionCard } from './session-card'
 import type { SessionChat } from './session-chats'
 import { chatPreview } from './session-chats'
 import { ChatListItem } from './session-list-item'
-import { useChatPreviewLabels, useChatTimeLabel } from './session-list'
+import { useChatPreviewLabels } from './session-chat-badges'
+import { useChatTimeLabel } from './session-list'
 import type { Section } from './console-interactions-sections'
 
 export type Sample = {
@@ -74,6 +75,18 @@ const SAMPLES: Array<Sample> = [
     zh: '空闲',
     en: 'Idle',
     rows: [{ status: 'idle', last_reply: '已经合进主线' }],
+  },
+  {
+    id: 'monitor',
+    zh: '回合已读，Monitor 还在跑（蓝点，预览仍是回复）',
+    en: 'Turn read, a Monitor still runs (running dot, the reply stays)',
+    rows: [
+      {
+        status: 'idle',
+        last_reply: '评审已跑完，还在等质量检查',
+        background: [{ id: 'm1', type: 'monitor', summary: '' }],
+      },
+    ],
   },
   {
     id: 'restarting',

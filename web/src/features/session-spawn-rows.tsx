@@ -15,6 +15,7 @@ import { statusToneClass } from './session-chat-badges'
 import type { ChatTone, SessionChat } from './session-chats'
 import { chatTone } from './session-chats'
 import { jobSessionId } from './session-new-route'
+import { MEMBER_ROW_AVATAR, MEMBER_ROW_BOX } from './session-row-geometry'
 import { RepoLeadAvatar } from './session-row-lead'
 import { writeSpawn } from './session-spawn'
 import type { SpawnGroup, SpawnPending } from './session-spawn'
@@ -91,14 +92,13 @@ export function PendingMemberRow({
           ? t`Waiting its turn to be created`
           : t`Creating…`
   const title = member.title
-  const box =
-    'flex min-h-18 min-w-0 flex-1 items-center gap-3 py-0.5 pr-3 pl-7 outline-none'
+  const box = cn(MEMBER_ROW_BOX, 'min-w-0 flex-1 outline-none')
   const body = (
     <>
       <RepoLeadAvatar
         repo={member.repo_label}
         profile={member.agent}
-        size={40}
+        size={MEMBER_ROW_AVATAR}
         tone={tone}
       />
       <span className="grid min-w-0 flex-1 grid-rows-[24px_20px_18px] gap-0.5">

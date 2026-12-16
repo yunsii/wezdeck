@@ -85,7 +85,7 @@ msgstr "{count} 个 Shell 运行中"
 msgid "{count} tool calls"
 msgstr "共 {count} 次工具调用"
 
-#: src/features/session-spawn-rows.tsx:42
+#: src/features/session-spawn-rows.tsx:43
 msgid "{creating} being created"
 msgstr "{creating} 创建中"
 
@@ -97,7 +97,7 @@ msgstr "{days} 天前"
 #~ msgid "{digit}. Type your own answer…"
 #~ msgstr "{digit}. 自己写答案…"
 
-#: src/features/session-spawn-rows.tsx:43
+#: src/features/session-spawn-rows.tsx:44
 msgid "{done} finished"
 msgstr "{done} 已结束"
 
@@ -113,7 +113,7 @@ msgstr "{eventTier} · 空闲 {idle} · 得分 {score}"
 msgid "{extra} earlier calls"
 msgstr "还有 {extra} 个更早的调用"
 
-#: src/features/session-spawn-rows.tsx:40
+#: src/features/session-spawn-rows.tsx:41
 msgid "{failed} failed"
 msgstr "{failed} 失败"
 
@@ -142,7 +142,7 @@ msgstr "{files} 个文件"
 msgid "{hours} h ago"
 msgstr "{hours} 小时前"
 
-#: src/features/session-spawn-rows.tsx:44
+#: src/features/session-spawn-rows.tsx:45
 msgid "{idle} idle"
 msgstr "{idle} 空闲"
 
@@ -223,7 +223,7 @@ msgstr "{requests} 次请求 · {spend}"
 msgid "{requests} requests, {writes} writes"
 msgstr "请求 {requests} 次，写入 {writes} 次"
 
-#: src/features/session-spawn-rows.tsx:41
+#: src/features/session-spawn-rows.tsx:42
 msgid "{running} working"
 msgstr "{running} 进行中"
 
@@ -314,7 +314,7 @@ msgstr "已用 {used}% · {when}重置"
 msgid "{usedTokens} / {limitTokens} tokens"
 msgstr "{usedTokens} / {limitTokens} token"
 
-#: src/features/session-spawn-rows.tsx:39
+#: src/features/session-spawn-rows.tsx:40
 msgid "{waiting} waiting on you"
 msgstr "{waiting} 等你确认"
 
@@ -580,8 +580,8 @@ msgid "Agent name"
 msgstr "智能体名"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:342
-#: src/features/session-list.tsx:391
+#: src/features/session-list.tsx:331
+#: src/features/session-list.tsx:380
 msgid "Agent sessions"
 msgstr "智能体会话"
 
@@ -1503,7 +1503,7 @@ msgstr "折叠子工单"
 msgid "Collapse message editor"
 msgstr "收起编辑器"
 
-#: src/features/session-chat-group.tsx:344
+#: src/features/session-chat-group.tsx:165
 msgid "Collapse sessions"
 msgstr "折叠会话列表"
 
@@ -2031,7 +2031,7 @@ msgstr "创建工单"
 #~ msgid "Create workspace"
 #~ msgstr "创建工作区"
 
-#: src/features/session-list.tsx:195
+#: src/features/session-list.tsx:184
 msgid "Creating sessions"
 msgstr "创建中的会话"
 
@@ -2043,7 +2043,7 @@ msgstr "正在创建会话组…"
 msgid "Creating ticket…"
 msgstr "正在创建工单…"
 
-#: src/features/session-spawn-rows.tsx:92
+#: src/features/session-spawn-rows.tsx:93
 #: src/features/ticket-quick-manual.tsx:171
 #: src/features/ticket-quick-manual.tsx:314
 msgid "Creating…"
@@ -2293,7 +2293,7 @@ msgstr "图表"
 msgid "Diagram preview unavailable"
 msgstr "图表暂无法渲染"
 
-#: src/features/session-spawn-rows.tsx:87
+#: src/features/session-spawn-rows.tsx:88
 msgid "Did not start: {reason}"
 msgstr "启动失败：{reason}"
 
@@ -2380,8 +2380,7 @@ msgstr "完成"
 #: src/features/chat-tools.tsx:146
 #: src/features/chat-turn.tsx:215
 #: src/features/landing-page.tsx:349
-#: src/features/session-chat-badges.tsx:36
-#: src/features/session-list.tsx:99
+#: src/features/session-chat-badges.tsx:33
 msgid "Done"
 msgstr "已完成"
 
@@ -2456,7 +2455,7 @@ msgstr "修改「{title}」"
 msgid "Edit and resend"
 msgstr "修改重发"
 
-#: src/features/session-chat-group.tsx:377
+#: src/features/session-chat-group.tsx:198
 #: src/features/session-purpose.tsx:66
 #: src/features/session-row-menu.tsx:169
 msgid "Edit group name"
@@ -2624,7 +2623,7 @@ msgstr "展开子工单"
 msgid "Expand message editor"
 msgstr "展开编辑器"
 
-#: src/features/session-chat-group.tsx:257
+#: src/features/session-chat-group.tsx:79
 msgid "Expand sessions"
 msgstr "展开会话列表"
 
@@ -2645,8 +2644,7 @@ msgstr "失败"
 #: src/components/deck/led.tsx:65
 #: src/features/disk-reclaim-control.tsx:177
 #: src/features/host-schedule.tsx:139
-#: src/features/session-chat-badges.tsx:37
-#: src/features/session-list.tsx:100
+#: src/features/session-chat-badges.tsx:34
 msgid "Failed"
 msgstr "失败"
 
@@ -3267,7 +3265,7 @@ msgstr "已发送中断请求，智能体尚未确认。"
 msgid "Interrupt the running session after closing open controls"
 msgstr "关闭已打开的控件后，中断运行中的会话"
 
-#: src/features/session-spawn-rows.tsx:89
+#: src/features/session-spawn-rows.tsx:90
 msgid "Interrupted while starting; its session may exist"
 msgstr "启动中断，会话可能已经存在"
 
@@ -3833,7 +3831,7 @@ msgstr "自动命名会话"
 msgid "Native"
 msgstr "原生"
 
-#: src/features/session-list.tsx:98
+#: src/features/session-chat-badges.tsx:32
 msgid "Needs a decision"
 msgstr "需要确认"
 
@@ -3891,8 +3889,7 @@ msgid "New line"
 msgstr "换行"
 
 #: src/features/sent-history-row.tsx:119
-#: src/features/session-chat-group.tsx:183
-#: src/features/session-list.tsx:213
+#: src/features/session-list.tsx:202
 #: src/features/session-new-header.tsx:41
 #: src/features/session-new-job.tsx:382
 #: src/features/session-new-job.tsx:382
@@ -3917,7 +3914,7 @@ msgstr "新会话组"
 #~ msgid "New session in {label}"
 #~ msgstr "在 {label} 新建会话"
 
-#: src/features/session-chat-group.tsx:392
+#: src/features/session-chat-group.tsx:213
 #: src/features/session-info.tsx:464
 #: src/features/session-new-header.tsx:41
 #: src/features/session-row-menu.tsx:184
@@ -4036,7 +4033,7 @@ msgstr "还没有动态"
 msgid "No Agent session in this window"
 msgstr "此窗口没有智能体会话"
 
-#: src/features/session-list.tsx:334
+#: src/features/session-list.tsx:323
 msgid "No agent sessions are running."
 msgstr "现在没有正在运行的智能体会话。"
 
@@ -4085,7 +4082,7 @@ msgstr "这张工单还没有后台运行记录。"
 msgid "No history samples"
 msgstr "暂无历史样本"
 
-#: src/features/session-list.tsx:102
+#: src/features/session-chat-badges.tsx:36
 msgid "No human message yet"
 msgstr "还没有人工消息"
 
@@ -4174,7 +4171,7 @@ msgstr "暂无已记录的会话标题。"
 msgid "No sessions match that search."
 msgstr "没有匹配的会话。"
 
-#: src/features/session-list.tsx:333
+#: src/features/session-list.tsx:322
 msgid "No sessions with this tag."
 msgstr "没有带此标签的会话。"
 
@@ -5526,7 +5523,7 @@ msgid "Restarting WSL"
 msgstr "重启 WSL"
 
 #: src/features/console-sessions.tsx:157
-#: src/features/session-chat-badges.tsx:31
+#: src/features/session-chat-badges.tsx:37
 msgid "Restarting…"
 msgstr "正在重启…"
 
@@ -5916,7 +5913,7 @@ msgstr "搜索结果"
 #: src/features/session-global-search-results.tsx:54
 #: src/features/session-global-search-results.tsx:55
 #: src/features/session-global-search.tsx:195
-#: src/features/session-list.tsx:124
+#: src/features/session-list.tsx:113
 msgid "Search sessions"
 msgstr "搜索会话"
 
@@ -6155,15 +6152,15 @@ msgstr "会话数"
 #: src/features/console-shell.tsx:92
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:302
-#: src/features/session-list.tsx:168
-#: src/features/session-list.tsx:417
+#: src/features/session-list.tsx:157
+#: src/features/session-list.tsx:406
 #: src/features/session-new-header.tsx:27
 #: src/features/session-new-job.tsx:401
 msgctxt "nav"
 msgid "Sessions"
 msgstr "会话"
 
-#: src/features/session-list.tsx:380
+#: src/features/session-list.tsx:369
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
 
@@ -6811,7 +6808,7 @@ msgid "Terminal settings unavailable"
 msgstr "终端设置暂不可用"
 
 #: src/features/session-info-actions.tsx:185
-#: src/features/session-list.tsx:145
+#: src/features/session-list.tsx:134
 #: src/features/terminal-windows.tsx:269
 msgid "Terminal windows"
 msgstr "终端窗口"
@@ -7702,7 +7699,7 @@ msgstr "等你回答"
 msgid "waiting for your confirmation"
 msgstr "在等你确认"
 
-#: src/features/session-spawn-rows.tsx:91
+#: src/features/session-spawn-rows.tsx:92
 msgid "Waiting its turn to be created"
 msgstr "排队等待创建"
 
@@ -7742,8 +7739,7 @@ msgstr "等你回复"
 
 #: src/features/console-collab.tsx:84
 #: src/features/landing-page.tsx:216
-#: src/features/session-chat-badges.tsx:35
-#: src/features/session-list.tsx:97
+#: src/features/session-chat-badges.tsx:31
 #: src/features/tickets-view.tsx:408
 msgid "Waiting on you"
 msgstr "等你处理"
@@ -8043,8 +8039,7 @@ msgstr "运行中"
 
 #: src/features/chat-turn.tsx:196
 #: src/features/landing-page.tsx:344
-#: src/features/session-chat-badges.tsx:34
-#: src/features/session-list.tsx:101
+#: src/features/session-chat-badges.tsx:35
 msgid "Working"
 msgstr "运行中"
 
@@ -8184,7 +8179,7 @@ msgid "yes"
 msgstr "是"
 
 #: src/features/console-activity.tsx:182
-#: src/features/session-list.tsx:113
+#: src/features/session-list.tsx:102
 msgid "Yesterday"
 msgstr "昨天"
 

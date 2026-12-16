@@ -44,6 +44,7 @@ import {
   formatChatWeekday,
 } from './chat-time'
 import { groupsWithoutRow } from './session-spawn'
+import { useChatPreviewLabels } from './session-chat-badges'
 import { StartingGroups } from './session-spawn-rows'
 import { retainPendingRouteRow } from './session-stable'
 import { useSessionListTrace } from './session-list-trace'
@@ -89,18 +90,6 @@ function useRowsDuringPendingHandoff(
     wasHolding.current = holding
   }, [holding, selected])
   return result
-}
-
-export function useChatPreviewLabels() {
-  const { t } = useLingui()
-  return {
-    waiting: t`Waiting on you`,
-    needsConfirm: t`Needs a decision`,
-    done: t`Done`,
-    failed: t`Failed`,
-    working: t`Working`,
-    empty: t`No human message yet`,
-  }
 }
 
 export function useChatTimeLabel() {

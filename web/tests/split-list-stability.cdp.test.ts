@@ -1,5 +1,5 @@
 // tier: core — a hard cross-cutting scenario; runs in every full gate (docs/remote-access.md "Testing locally")
-// covers: web/src/features/session-chat-row.tsx web/src/features/session-chat-group.tsx
+// covers: web/src/features/session-row.tsx web/src/features/session-chat-row.tsx web/src/features/session-chat-group.tsx
 // covers: web/src/features/session-list.tsx web/src/features/session-list-trace.ts web/src/features/session-split.tsx web/src/components/deck/split-column.tsx
 // covers: web/src/features/repo-links.tsx web/src/styles/motion.css web/src/styles/deck.css
 import type { Browser, Page } from '@playwright/test'

@@ -157,27 +157,23 @@ func logLiveTasks(id string, tasks []bgDetail) {
 	}
 }
 
-// sessionHasLiveMonitor: restarting or sleeping the session would kill a
-// Monitor someone waits on.
-func sessionHasLiveMonitor(id string) bool {
-	path, agent := findTranscript(id)
-	if path == "" || agent != "claude" {
-		return false
-	}
+// listMonitors: the live Monitors of a listed session. The list shows it still
+// running once its turn is read, and auto dormancy and the upgrade restart
+// leave it alone (both skip a card with background tasks).
+func listMonitors(path string, panePID int) []attention.BgTask {
 	info, err := os.Stat(path)
 	if err != nil || time.Since(info.ModTime()) > monitorMaxAge {
-		return false
+		return nil
 	}
-	t, err := loadTranscript(path, agent)
+	t, err := loadTranscript(path, "claude")
 	if err != nil {
-		return false
+		return nil
 	}
 	transcriptsMu.Lock()
 	defer transcriptsMu.Unlock()
-	return len(t.liveTasks(false, time.Time{}, time.Now())) > 0
-}
-
-// sessionHeld: unsent messages or a live Monitor.
-func sessionHeld(id string) bool {
-	return sessionHasPendingWork(id) || sessionHasLiveMonitor(id)
+	if len(t.runs) == 0 {
+		return nil
+	}
+	proc, _ := findAgentProcess(panePID, "claude")
+	return t.liveTasks(false, proc.Started, time.Now())
 }

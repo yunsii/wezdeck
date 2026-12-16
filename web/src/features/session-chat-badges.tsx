@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
 import { cn } from '#/lib/utils'
-import type { SessionActivity, SessionCard } from './session-card'
+import type { SessionActivity } from './session-card'
 import { ActivityLine } from './session-activity-line'
 import type { ChatTone } from './session-chats'
 
@@ -25,59 +25,53 @@ export function DraftPill() {
   )
 }
 
-export function useSubRowStatusLabel(session: SessionCard, tone: ChatTone) {
+export function useChatPreviewLabels() {
   const { t } = useLingui()
-  return session.restart_pending
-    ? t`Restarting…`
-    : {
-        idle: '',
-        running: t`Working`,
-        waiting: t`Waiting on you`,
-        done: t`Done`,
-        error: t`Failed`,
-      }[tone]
+  return {
+    waiting: t`Waiting on you`,
+    needsConfirm: t`Needs a decision`,
+    done: t`Done`,
+    failed: t`Failed`,
+    working: t`Working`,
+    empty: t`No human message yet`,
+    restarting: t`Restarting…`,
+  }
 }
 
-export function SessionSubRowPreview({
+/** line 2 of every row (a session, a group's member, a folded group): the
+ *  draft mark and the message alone — the avatar's dot says the state */
+export function RowPreview({
   tone,
-  statusLabel,
-  draft,
-  prompt,
+  text,
   activity,
+  draft,
 }: {
   tone: ChatTone
-  statusLabel: string
-  draft: string
-  prompt: string
-  /** a running session's newest step: `prompt` is its text, rolled in */
+  text: string
+  /** a running session's newest step: `text` is its words, rolled in */
   activity?: SessionActivity
+  draft: boolean
 }) {
-  if (!statusLabel && !draft && !prompt)
-    return <span aria-hidden className="h-5" />
   return (
-    <span
-      data-testid="session-preview"
-      data-tone={tone}
-      className="flex min-h-5 min-w-0 items-center justify-between gap-2 text-caption leading-5 text-brand-muted"
-    >
-      <span className="flex min-w-0 flex-1 items-center gap-1.5">
-        {statusLabel ? (
-          <span className={cn('shrink-0', statusToneClass(tone))}>
-            {statusLabel}
-          </span>
-        ) : null}
-        {draft ? <DraftPill /> : null}
-        {prompt && tone === 'running' ? (
-          <ActivityLine
-            testId="session-activity"
-            tone={tone}
-            text={prompt}
-            activity={activity}
-          />
-        ) : prompt ? (
-          <span className="truncate">{prompt}</span>
-        ) : null}
-      </span>
+    <span className="flex min-w-0 flex-1 items-center gap-1.5">
+      {draft ? <DraftPill /> : null}
+      {tone === 'running' ? (
+        <ActivityLine
+          testId="chat-preview"
+          tone={tone}
+          text={text}
+          activity={activity}
+          className="text-brand-muted"
+        />
+      ) : (
+        <span
+          data-testid="chat-preview"
+          data-tone={tone}
+          className="min-w-0 truncate text-brand-muted"
+        >
+          {text}
+        </span>
+      )}
     </span>
   )
 }

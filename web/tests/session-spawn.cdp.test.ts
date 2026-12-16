@@ -1,5 +1,5 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
-// covers: web/src/features/session-spawn.ts web/src/features/session-spawn-card.tsx web/src/features/session-spawn-rows.tsx
+// covers: web/src/features/session-row.tsx web/src/features/session-spawn.ts web/src/features/session-spawn-card.tsx web/src/features/session-spawn-rows.tsx
 // covers: web/src/features/session-chats.ts web/src/features/session-chat-group.tsx
 // covers: native/wezdeck-host/session_spawn_web.go
 // A split proposal confirmed by keyboard alone, then its group across two
@@ -268,7 +268,17 @@ describe('Session groups on the web', () => {
     await toggle.waitFor({ timeout: 20_000 })
     expect(await toggle.count()).toBe(1)
     const waiting = page.locator('[data-session=升级]')
-    await waiting.getByText('等你').waitFor()
+    // the list's ordinary row: the dot says the state, the line the message
+    await waiting.getByTestId('chat-status-dot').waitFor()
+    expect(await waiting.getByTestId('chat-preview').textContent()).toBe(
+      '升级 Next',
+    )
+    expect(
+      await page
+        .locator('[data-session=提速]')
+        .getByTestId('chat-preview')
+        .textContent(),
+    ).toBe('首页提速')
     // the repository leads each member now, the agent as its corner mark
     expect(
       await waiting.getByTestId('repo-avatar').getAttribute('data-repo'),

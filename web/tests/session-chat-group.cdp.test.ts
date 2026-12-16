@@ -1,5 +1,5 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
-// covers: web/src/features/session-chat-group.tsx web/src/features/agent-avatar.tsx
+// covers: web/src/features/session-row.tsx web/src/features/session-chat-group.tsx web/src/features/agent-avatar.tsx
 // covers: web/src/features/session-collapse.ts web/src/lib/query-persister.ts web/src/lib/query-provider.tsx
 // covers: web/src/features/session-list.tsx web/src/features/session-switcher.tsx
 // A worktree with two agent sessions (grok + codex): a foldable header and
@@ -111,7 +111,16 @@ describe.runIf(attention)('Multi-session worktree rows', () => {
     await expect.poll(() => toggle.getAttribute('aria-expanded')).toBe('true')
     const emptyRow = page.locator('[data-session=grp-grok]')
     await expect.poll(() => emptyRow.textContent()).toContain('Grok')
-    expect(await emptyRow.getByTestId('session-preview').count()).toBe(0)
+    // a member is the list's ordinary row: the same words, no state word
+    expect(await emptyRow.getByTestId('chat-preview').textContent()).toBe(
+      '还没有人工消息',
+    )
+    expect(
+      await page
+        .locator('[data-session=grp-codex]')
+        .getByTestId('chat-preview')
+        .textContent(),
+    ).toBe('prompt grp-codex')
     // no number badges: bold titles mark what wants you
     expect(await page.getByTestId('chat-unread').count()).toBe(0)
     // a sub-row opens its own session, not whatever the focus resolved to
