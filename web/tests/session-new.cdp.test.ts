@@ -313,21 +313,21 @@ describe.runIf(attention && devicesFile && stack)(
         viewport: { width: 1440, height: 900 },
       })
       await page.goto(`${base}/zh/console/sessions`)
-      // no repository heading: an open group's header names the repo
-      // (its rows lead with the agent)
-      const place = page
-        .getByTestId('chat-place')
-        .filter({ hasText: 'phone-repo' })
+      // no repository heading and no name on the group: its rows' avatars
+      // are the repository
+      const group = page
+        .locator('li')
+        .filter({ has: page.getByTestId('chat-group-toggle') })
+        .filter({
+          has: page.locator('[data-testid=repo-avatar][data-repo=phone-repo]'),
+        })
         .first()
-      await place.waitFor({ timeout: 15_000 })
+      const toggle = group.getByTestId('chat-group-toggle')
+      await toggle.waitFor({ timeout: 15_000 })
       expect(await page.getByTestId('repo-title').count()).toBe(0)
       await hydrated(page)
-      await checkFoldedRepoIcon(page, place, 'phone-repo')
-      const row = page
-        .locator('li')
-        .filter({ has: place })
-        .locator('[data-session]')
-        .first()
+      await checkFoldedRepoIcon(page, toggle, 'phone-repo')
+      const row = group.locator('[data-session]').first()
       // server-rendered rows: a right-click before hydration gets the
       // browser's own menu
       await hydrated(page)

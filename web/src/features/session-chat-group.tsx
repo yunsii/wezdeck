@@ -56,9 +56,9 @@ export function ChatGroupRow({
   const groupLabel = chat.purpose || chat.title
   // the header already names the group: its repo line holds just the place
   const place = chatPlace({ ...chat, purpose: '' }, useRowLead() !== 'repo')
-  // an open group's header has no avatar and its rows name no repository
-  // (theirs is the avatar): the header is where the names are spelled out
-  const openPlace = chatPlace({ ...chat, purpose: '' })
+  // open, each row's avatar is its repository: only a workstation's name,
+  // which no avatar tells, is left to say
+  const station = chatPlace({ ...chat, purpose: '', spawn: undefined }, false)
   const groupAriaLabel = groupLabel
   const pending = chat.spawn?.pending ?? []
   const count = chat.sessions.length + pending.length
@@ -173,7 +173,7 @@ export function ChatGroupRow({
         aria-hidden
       />
       <GitFork size={12} className="shrink-0 text-brand-label" aria-hidden />
-      <GroupHeaderLabel label={groupLabel} place={openPlace} />
+      <GroupHeaderLabel label={groupLabel} station={station} />
       <span className="shrink-0 text-meta text-brand-label tabular-nums">
         {count}
       </span>
@@ -251,27 +251,25 @@ export function ChatGroupRow({
   )
 }
 
-/** an open group's header: its name, and the repo line a folded row shows
- *  on its bottom line — once when the group is named after it */
-function GroupHeaderLabel({ label, place }: { label: string; place: string }) {
-  if (label === place)
-    return (
-      <span
-        data-testid="chat-place"
-        className="min-w-0 flex-1 truncate font-medium"
-      >
-        {label}
-      </span>
-    )
+/** an open group's header: its name, and its workstation's when that differs */
+function GroupHeaderLabel({
+  label,
+  station,
+}: {
+  label: string
+  station: string
+}) {
   return (
     <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
       <span className="min-w-0 shrink truncate font-medium">{label}</span>
-      <span
-        data-testid="chat-place"
-        className="min-w-0 shrink-[2] truncate text-meta text-brand-label"
-      >
-        {place}
-      </span>
+      {station && station !== label ? (
+        <span
+          data-testid="chat-place"
+          className="min-w-0 shrink-[2] truncate text-meta text-brand-label"
+        >
+          {station}
+        </span>
+      ) : null}
     </span>
   )
 }

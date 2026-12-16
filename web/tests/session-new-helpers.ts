@@ -26,14 +26,10 @@ export function initTestRepo(repo: string) {
  *  via repo.icon), named for AT — then open it again */
 export async function checkFoldedRepoIcon(
   page: Page,
-  place: Locator,
+  toggle: Locator,
   repo: string,
 ) {
-  await page
-    .getByTestId('chat-group-toggle')
-    .filter({ has: place })
-    .first()
-    .click()
+  await toggle.click()
   const avatar = page
     .locator(`[data-testid=repo-avatar][data-repo="${repo}"]`)
     .first()
@@ -47,5 +43,5 @@ export async function checkFoldedRepoIcon(
     .filter({ has: avatar })
     .first()
     .click()
-  await place.waitFor({ timeout: 5_000 })
+  await toggle.waitFor({ timeout: 5_000 })
 }
