@@ -1,6 +1,7 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/session-new.tsx web/src/features/ticket-new.tsx
 // covers: web/src/features/session-list.tsx web/src/features/ticket-search.tsx
+// covers: web/src/lib/push-client.ts web/src/features/device-state.ts
 import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -84,8 +85,15 @@ describe.runIf(devices)('Create toolbar layout', () => {
       await page.locator('main[data-remote-mode]').waitFor()
       const before = await toolbarPositions(page, false)
 
+      // looking asks for nothing: the wide 我的 menu reads the push status,
+      // which once made a device key, and the next load registered it
+      const request = page.getByRole('button', { name: '申请授权' })
+      const pushRead = page.waitForResponse(/\/relay\/push\//)
       await page.goto(writing)
-      await page.getByRole('button', { name: '申请授权' }).click()
+      await pushRead
+      await page.reload()
+      await request.waitFor({ timeout: 10_000 })
+      await request.click()
       const command = page.locator('code', { hasText: '--approve' })
       await command.waitFor()
       const id = ((await command.textContent()) ?? '').trim().split(' ').at(-1)

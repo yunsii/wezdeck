@@ -1,7 +1,7 @@
 // Browser Web Push client for WezDeck PWA:
 // Talks to `/relay/push/*` (authenticated by the paired client token) and
 // manages `ServiceWorkerRegistration.pushManager` subscriptions + device prefs.
-import { createDeviceKey, signPayload } from './device-key'
+import { createDeviceKey, loadDeviceKey, signPayload } from './device-key'
 import { remoteLink } from './remote-link'
 import { readPairedToken, relayBase, roomQuery } from './remote-pairing'
 import type { PushPrefs } from '#/relay/web-push'
@@ -73,7 +73,8 @@ export function base64UrlToUint8Array(
 // Push requests are tied to this browser's device key: the relay checks
 // that the caller holds the key its device id names (host-push.ts
 // verifyPushProof), and the host only lets approved devices receive pushes.
-// Creating the key does not register or approve anything.
+// A key on this device is registered by the next page load (device-state.ts),
+// which asks the host for access: only a tap may create one, never a read.
 async function resolvePushDeviceId(): Promise<string> {
   return (await createDeviceKey()).id
 }
@@ -129,11 +130,16 @@ export async function fetchPushConfig(): Promise<{
 }
 
 export async function fetchPushStatus(): Promise<PushStatusResponse> {
-  const deviceId = await resolvePushDeviceId()
+  const key = await loadDeviceKey()
+  if (!key) {
+    // never subscribed: there is nothing to look up
+    const { enabled } = await fetchPushConfig()
+    return { ok: true, enabled, subscribed: false, prefs: DEFAULT_PUSH_PREFS }
+  }
   return pushFetch(
     'status',
     { method: 'GET' },
-    `device_id=${encodeURIComponent(deviceId)}`,
+    `device_id=${encodeURIComponent(key.id)}`,
   )
 }
 
