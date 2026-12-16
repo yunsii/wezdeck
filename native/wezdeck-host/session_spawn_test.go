@@ -47,6 +47,7 @@ echo "tmux_socket=` + socket + `"
 	t.Setenv("HOME", dir)
 	t.Setenv("WEZDECK_MEMINFO_PATH", filepath.Join(dir, "meminfo"))
 	setMem(t, 40000)
+	t.Setenv("MANAGED_AGENT_PROFILE", "codex")
 	// the leader's own variables: present, and not to be passed on
 	t.Setenv("CLAUDE_CODE_SESSION_ID", "leader-1")
 	t.Setenv("WEZDECK_RESUME_SESSION_ID", "leader-1")
@@ -154,6 +155,7 @@ func TestSpawnStartsAGroupAcrossRepositories(t *testing.T) {
 	// the same confirmation never starts the tasks twice (the leader's
 	// variables are back, as in a second command of the same session)
 	t.Setenv("CLAUDE_CODE_SESSION_ID", "leader-1")
+	t.Setenv("MANAGED_AGENT_PROFILE", "codex")
 	if err := runSessionSpawn([]string{"--plan", "-", "--confirm", code}, strings.NewReader(plan), &bytes.Buffer{}); err == nil || !strings.Contains(err.Error(), "already started") {
 		t.Fatalf("repeated confirmation: %v", err)
 	}
