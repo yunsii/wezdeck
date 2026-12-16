@@ -101,7 +101,7 @@ export function PendingMemberRow({
         size={MEMBER_ROW_AVATAR}
         tone={tone}
       />
-      <span className="grid min-w-0 flex-1 grid-rows-[24px_20px_18px] gap-0.5">
+      <span className="grid min-w-0 flex-1 grid-rows-[24px_20px] gap-0.5">
         <span className="truncate text-body font-medium">{title}</span>
         <span
           title={status}
@@ -111,9 +111,6 @@ export function PendingMemberRow({
           )}
         >
           {status}
-        </span>
-        <span className="truncate text-meta leading-4 text-brand-label">
-          {member.repo_label}
         </span>
       </span>
     </>

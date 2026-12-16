@@ -5200,7 +5200,7 @@ msgid "Remote project"
 msgstr "Remote project"
 
 #: src/features/chat-pending.tsx:233
-#: src/features/session-spawn-rows.tsx:166
+#: src/features/session-spawn-rows.tsx:163
 msgid "Remove"
 msgstr "Remove"
 
@@ -5213,7 +5213,7 @@ msgstr "Remove {tag}"
 msgid "Remove {tag} from {count} session(s)?"
 msgstr "Remove {tag} from {count} session(s)?"
 
-#: src/features/session-spawn-rows.tsx:163
+#: src/features/session-spawn-rows.tsx:160
 msgid "Remove {title} from the group"
 msgstr "Remove {title} from the group"
 
@@ -5575,7 +5575,7 @@ msgstr "Resuming conversation…"
 #: src/features/me-terminal.tsx:88
 #: src/features/me-terminal.tsx:89
 #: src/features/session-new-job.tsx:156
-#: src/features/session-spawn-rows.tsx:155
+#: src/features/session-spawn-rows.tsx:152
 #: src/features/ticket-timeline.tsx:131
 msgid "Retry"
 msgstr "Retry"
@@ -6425,7 +6425,7 @@ msgstr "Start"
 msgid "Start {n} session(s)"
 msgstr "Start {n} session(s)"
 
-#: src/features/session-spawn-rows.tsx:152
+#: src/features/session-spawn-rows.tsx:149
 msgid "Start {title} again"
 msgstr "Start {title} again"
 

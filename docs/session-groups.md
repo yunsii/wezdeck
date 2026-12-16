@@ -51,8 +51,8 @@ too), `Esc` folds the open task, then lets go.
 **Group row** (`session-spawn-rows.tsx`, `takeSpawnGroups` in
 `session-chats.ts`). The host marks each card with `spawn_group` and
 `spawn_order`, so a group is one row across repositories. Folded, it counts
-states (1 等你确认 · 1 进行中); open, it lists members in plan order, each with
-its repository. A member is the list's ordinary row (`session-row.tsx`, indented, smaller avatar): the dot says its state, no word does. Members without a session yet come last: 创建中, 启动失败
+states (1 等你确认 · 1 进行中); open, it lists members in plan order, each led by
+its repository's avatar (no repository name on the row; the header spells the names out). A member is the list's ordinary row (`session-row.tsx`, indented, smaller avatar): the dot says its state, no word does. Members without a session yet come last: 创建中, 启动失败
 (重试 / 移除) or 启动中断 (移除 only: the session may exist). Before any member
 has a session the group stands above the list. A checkout added by
 在此组新建会话 carries only the name, so it joins when a member of its

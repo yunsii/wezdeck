@@ -283,12 +283,19 @@ describe('Session groups on the web', () => {
     expect(
       await waiting.getByTestId('repo-avatar').getAttribute('data-repo'),
     ).toBe('pollo')
+    // and no row repeats its name; the header spells them out
+    const other = page.locator('[data-session=提速]')
     expect(
-      await page
-        .locator('[data-session=提速]')
-        .getByTestId('chat-place')
-        .textContent(),
+      await other.getByTestId('repo-avatar').getAttribute('data-repo'),
     ).toBe('fe1')
+    expect(await other.getByTestId('chat-place').count()).toBe(0)
+    // (the leading pollo is the avatar's own lettering)
+    expect(await page.getByTestId('spawn-member').first().textContent()).toBe(
+      'pollo图标拆分创建中…',
+    )
+    expect(await toggle.getByTestId('chat-place').textContent()).toContain(
+      'fe1',
+    )
     expect(await page.getByTestId('spawn-member').count()).toBe(2)
     await shot(page, 'group-open')
     await page.getByRole('button', { name: '重新启动「上传并发」' }).focus()

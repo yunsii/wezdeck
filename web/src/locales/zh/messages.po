@@ -5197,7 +5197,7 @@ msgid "Remote project"
 msgstr "远程项目"
 
 #: src/features/chat-pending.tsx:233
-#: src/features/session-spawn-rows.tsx:166
+#: src/features/session-spawn-rows.tsx:163
 msgid "Remove"
 msgstr "移除"
 
@@ -5210,7 +5210,7 @@ msgstr "移除 {tag}"
 msgid "Remove {tag} from {count} session(s)?"
 msgstr "从 {count} 个会话移除「{tag}」？"
 
-#: src/features/session-spawn-rows.tsx:163
+#: src/features/session-spawn-rows.tsx:160
 msgid "Remove {title} from the group"
 msgstr "把「{title}」移出这一组"
 
@@ -5572,7 +5572,7 @@ msgstr "正在恢复会话…"
 #: src/features/me-terminal.tsx:88
 #: src/features/me-terminal.tsx:89
 #: src/features/session-new-job.tsx:156
-#: src/features/session-spawn-rows.tsx:155
+#: src/features/session-spawn-rows.tsx:152
 #: src/features/ticket-timeline.tsx:131
 msgid "Retry"
 msgstr "重试"
@@ -6422,7 +6422,7 @@ msgstr "开始"
 msgid "Start {n} session(s)"
 msgstr "启动 {n} 个会话"
 
-#: src/features/session-spawn-rows.tsx:152
+#: src/features/session-spawn-rows.tsx:149
 msgid "Start {title} again"
 msgstr "重新启动「{title}」"
 

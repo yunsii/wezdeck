@@ -56,8 +56,8 @@ export function ChatGroupRow({
   const groupLabel = chat.purpose || chat.title
   // the header already names the group: its repo line holds just the place
   const place = chatPlace({ ...chat, purpose: '' }, useRowLead() !== 'repo')
-  // an open group's header has no avatar and its rows lead with the agent:
-  // it keeps the repo name, or the repo shows nowhere
+  // an open group's header has no avatar and its rows name no repository
+  // (theirs is the avatar): the header is where the names are spelled out
   const openPlace = chatPlace({ ...chat, purpose: '' })
   const groupAriaLabel = groupLabel
   const pending = chat.spawn?.pending ?? []
@@ -233,11 +233,8 @@ export function ChatGroupRow({
                 replace={replace}
                 preview={chatPreview(session, labels)}
                 timeLabel={timeOf(session.ts)}
-                place={
-                  (chat.spawn?.repos.length ?? 0) > 1
-                    ? rowRepoLabel(session)
-                    : ''
-                }
+                // the avatar already is the repository
+                place=""
                 unread={needsAttention(session)}
                 onEditGroupName={canEditGroup ? edit : undefined}
               />
