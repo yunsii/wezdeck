@@ -206,7 +206,7 @@ Re-run `skills/wezdeck-runtime-ops/scripts/sync-runtime.sh` and reload for chang
 There is one unified env loader for managed-runtime shell scripts: `scripts/runtime/runtime-env-lib.sh`. Any agent / status / hook entry point that needs env should source it and call `runtime_env_load_managed`, which sources two layers in this order (later wins):
 
 1. `wezterm-x/local/shared.env` — repo-machine config (synced to Windows runtime; consumed by both Lua and shell). Use for non-secret machine choices like `MANAGED_AGENT_PROFILE`, `WEZTERM_VSCODE_PROFILE`, `WEZTERM_VSCODE_MAX_WINDOWS`, `WEZTERM_DISK_VOLUME` / `WEZTERM_DISK_RESERVE_GB` (see [host-disk.md](./host-disk.md)), and VS Code launch overrides.
-2. `${SHELL_ENV_DIR:-~/.config/shell-env.d}/*.env` in lex order — user-level secrets and interactive shell functions. Every agent inherits these, so a new secret belongs in [`wezdeck secret`](secrets.md) instead. Interactive zsh sees the same directory only after the one-time [snippet](#interactive-zsh-shell-envd) is in `~/.zshrc` (place it after installer PATH blocks). Managed agents do not need that snippet.
+2. `${SHELL_ENV_DIR:-~/.config/shell-env.d}/*.env` in lex order — user-level secrets and interactive shell functions. Drop a new file there to add a secret; no loader edits. Interactive zsh sees the same directory only after the one-time [snippet](#interactive-zsh-shell-envd) is in `~/.zshrc` (place it after installer PATH blocks). Managed agents do not need that snippet.
 
 ### Interactive zsh (`shell-env.d`)
 

@@ -540,9 +540,8 @@ ensure_web_deploy_auth() {
   # shellcheck disable=SC1091
   source "$REPO/scripts/runtime/runtime-env-lib.sh"
   runtime_env_load_managed
-  runtime_env_load_secret cloudflare
   [[ -n "${CLOUDFLARE_API_TOKEN:-}" ]] || {
-    printf 'web deploy: CLOUDFLARE_API_TOKEN is missing (wezdeck secret set cloudflare CLOUDFLARE_API_TOKEN)\n' >&2
+    printf 'web deploy: CLOUDFLARE_API_TOKEN is not configured in shell-env.d\n' >&2
     return 1
   }
 }

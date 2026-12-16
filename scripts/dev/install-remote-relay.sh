@@ -131,9 +131,6 @@ case "$MODE" in
     ;;
   push)
     load_tokens
-    # shellcheck disable=SC1091
-    source "$REPO_ROOT/scripts/runtime/runtime-env-lib.sh"
-    runtime_env_load_secret cloudflare
     cd "$REPO_ROOT/web"
     printf '%s' "$WEZDECK_RELAY_HOST_TOKEN" | corepack pnpm exec wrangler secret put RELAY_HOST_TOKEN
     printf '%s' "$WEZDECK_RELAY_CLIENT_TOKEN" | corepack pnpm exec wrangler secret put RELAY_CLIENT_TOKEN

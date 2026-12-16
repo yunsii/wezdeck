@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""`wezdeck secret`: this machine's secrets, outside every agent's environment.
+"""`wezdeck secret`: manage the secrets in ~/.config/shell-env.d without showing them.
 
-Files: ~/.config/wezdeck/secrets/<name>.env (0600, KEY=VALUE). They are not in
-shell-env.d, so nothing exports them; `run` hands them to one command. This
-stops accidental printing. It is no boundary against a process of the same
-user that means to read the files.
+Shells and agents load that directory as before (docs/setup.md, env loading
+model); this is the way to look at and change it that never prints a value.
 """
 import getpass
 import hashlib
@@ -18,8 +16,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-STORE = Path(os.environ.get("WEZDECK_SECRETS_DIR") or Path.home() / ".config/wezdeck/secrets")
-SHELL_ENV = Path(os.environ.get("SHELL_ENV_DIR") or Path.home() / ".config/shell-env.d")
+STORE = Path(os.environ.get("SHELL_ENV_DIR") or Path.home() / ".config/shell-env.d")
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 LINE = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)=(.*)$")
@@ -30,8 +27,8 @@ USAGE = """usage: wezdeck secret <command>
   set NAME KEY [--stdin]          type the value in a terminal (hidden)
   gen NAME KEY                    store a random value without showing it
   unset NAME KEY                  remove one key
-  import NAME                     move shell-env.d/NAME.env here: no longer exported
-  run NAME[,NAME] -- CMD [ARGS]   run one command with these secrets"""
+  run NAME[,NAME] -- CMD [ARGS]   run one command with the stored values,
+                                  masked in its output"""
 
 
 class Fail(Exception):
@@ -87,6 +84,8 @@ def store(name, key, value):
     if not value or "\n" in value or "\0" in value:
         raise Fail("the value is empty or has more than one line")
     path = path_of(name)
+    if path.is_symlink():
+        raise Fail(f"{path.name} is a link, not a secret file")
     lines = path.read_text().splitlines() if path.is_file() else []
     old = parse("\n".join(lines), path.name).get(key)
     fresh = f"{key}={shlex.quote(value)}"
@@ -99,6 +98,7 @@ def store(name, key, value):
     if load(name).get(key) != value:
         raise Fail("the stored value does not read back")
     print(f"{name}.{key}: {mask(old) if old else '(new)'} -> {mask(value)}")
+    print("new shells and agents load it; running ones keep the old value")
 
 
 def mask(value):
@@ -109,29 +109,18 @@ def mask(value):
 
 
 def names():
-    return sorted(p.stem for p in STORE.glob("*.env")) if STORE.is_dir() else []
-
-
-def exported_files():
-    """shell-env.d files that still hand a secret to every agent."""
-    for path in sorted(SHELL_ENV.glob("*.env")) if SHELL_ENV.is_dir() else []:
+    """Files that hold a secret; plain settings and shell functions are left out."""
+    found = {}
+    for path in sorted(STORE.glob("*.env")) if STORE.is_dir() else []:
         keys = [m[1] for line in path.read_text().splitlines() if (m := LINE.match(line)) and SECRETISH.search(m[1])]
         if keys:
-            yield path.stem, keys
+            found[path.stem] = keys
+    return found
 
 
 def cmd_ls():
-    for name in names():
-        keys = load(name)
+    for name, keys in names().items():
         print(f"{name}: {' '.join(keys)}")
-        loose = [k for k in keys if k in os.environ]
-        if loose:
-            print(f"  ! still in this environment: {' '.join(loose)}")
-    rest = list(exported_files())
-    if rest:
-        print("exported to every agent (wezdeck secret import NAME):")
-        for name, keys in rest:
-            print(f"  {name}: {' '.join(keys)}")
 
 
 def cmd_show(name=None):
@@ -172,23 +161,6 @@ def cmd_unset(name, key):
     print(f"removed {name}.{key}")
 
 
-def cmd_import(name):
-    target, source = path_of(name), SHELL_ENV / f"{name}.env"
-    if target.exists():
-        raise Fail(f"{name} exists already")
-    if source.is_symlink() or not source.is_file():
-        raise Fail(f"{source} is not a file of its own")
-    values = parse(source.read_text(), source.name)
-    if not values:
-        raise Fail(f"{source} holds no value")
-    write(target, source.read_text())
-    if load(name) != values:
-        raise Fail(f"the copy differs; {source} is untouched")
-    source.unlink()
-    print(f"moved {name}: {' '.join(values)}")
-    print("running shells and agents keep the old variables until they restart")
-
-
 def cmd_run(args):
     if len(args) < 3 or args[1] != "--":
         raise Fail("run NAME[,NAME] -- CMD [ARGS]")
@@ -217,7 +189,7 @@ def main(argv):
     command, args = argv[0], argv[1:]
     if command == "run":
         return cmd_run(args)
-    table = {"ls": cmd_ls, "show": cmd_show, "set": cmd_set, "gen": cmd_gen, "unset": cmd_unset, "import": cmd_import}
+    table = {"ls": cmd_ls, "show": cmd_show, "set": cmd_set, "gen": cmd_gen, "unset": cmd_unset}
     if command not in table:
         raise Fail(USAGE)
     try:

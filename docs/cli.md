@@ -75,9 +75,8 @@ session group [GROUP_ID]` shows how the members stand. See
 
 ## Secrets
 
-`wezdeck secret ls|show|set|gen|unset|import|run` keeps tokens out of every
-agent's environment and gives them to one command; see
-[`secrets.md`](./secrets.md).
+`wezdeck secret ls|show|set|gen|unset|run` manages the tokens in
+`shell-env.d` without printing them; see [`secrets.md`](./secrets.md).
 
 ## Ticket CLI
 
