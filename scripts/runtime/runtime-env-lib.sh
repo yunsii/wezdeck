@@ -185,6 +185,12 @@ runtime_env_add_user_cli_paths() {
   export PATH
 }
 
+# One named secret (docs/secrets.md) for the calling script. Never call this
+# from a launcher: everything it starts would inherit the value.
+runtime_env_load_secret() {
+  runtime_env_load_shell "${WEZDECK_SECRETS_DIR:-$HOME/.config/wezdeck/secrets}/${1:?}.env"
+}
+
 runtime_env_load_managed() {
   local repo_root
   repo_root="$(runtime_env_repo_root)"

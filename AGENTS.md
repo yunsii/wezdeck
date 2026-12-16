@@ -30,6 +30,7 @@ One line per topic: the trigger words, then the doc. Details live in the doc.
   [`#platform-support`](docs/setup.md#platform-support);
   env loading / secrets (`~/.config/shell-env.d/`, `runtime_env_load_managed`,
   `shared.env`) → [`docs/setup.md#env-loading-model`](docs/setup.md#env-loading-model).
+- Local tokens / 密钥管理 (`wezdeck secret`, skill `secret`) → [`docs/secrets.md`](docs/secrets.md).
 - Human-only script handoff (`wd-run` / `x`, propose → ready → wait, no
   multi-line paste; agent self-exec is out of scope) →
   [`docs/agent-run.md`](docs/agent-run.md).
@@ -154,7 +155,7 @@ One line per topic: the trigger words, then the doc. Details live in the doc.
 - For Windows file inspection from agents, resolve runtime paths through `scripts/runtime/windows-runtime-paths-lib.sh` and then use WSL-native tools on the `*_WSL` paths instead of `cmd.exe /c dir`, `cmd.exe /c type`, or similar console commands.
 - Keep workspace definitions in `wezterm-x/workspaces.lua`, not inline in `wezterm.lua`.
 - Keep private machine and project overrides in `wezterm-x/local/` and keep tracked templates in `wezterm-x/local.example/`.
-- User-level secrets (CNB tokens, third-party API keys, etc.) live under `~/.config/shell-env.d/<name>.env`. Managed agents glob it via `runtime_env_load_managed`; interactive zsh does too only after the one-time `wezdeck:shell-env.d` snippet ([`docs/setup.md#interactive-zsh-shell-envd`](docs/setup.md#interactive-zsh-shell-envd)). Do not add ad-hoc filename loaders. Repo-machine Lua+shell config stays in `wezterm-x/local/shared.env`. Full rules: [`docs/setup.md#env-loading-model`](docs/setup.md#env-loading-model).
+- New secrets go to `wezdeck secret` ([`docs/secrets.md`](docs/secrets.md)), which exports nothing; never dump the environment. Existing user-level secrets (CNB tokens, third-party API keys, etc.) still live under `~/.config/shell-env.d/<name>.env`. Managed agents glob it via `runtime_env_load_managed`; interactive zsh does too only after the one-time `wezdeck:shell-env.d` snippet ([`docs/setup.md#interactive-zsh-shell-envd`](docs/setup.md#interactive-zsh-shell-envd)). Do not add ad-hoc filename loaders. Repo-machine Lua+shell config stays in `wezterm-x/local/shared.env`. Full rules: [`docs/setup.md#env-loading-model`](docs/setup.md#env-loading-model).
 - Every agent-CLI launch path must terminate at `scripts/runtime/agent-launcher.sh <profile>` — workspace first-open, Web session creation, managed restart, and cold-spawn all share this single env-loading site. Do not invoke `claude` / `codex` directly from a `tmux new-window` / `respawn-pane` call site or from a new `*_RESUME_COMMAND` in `config/worktree-task.env`. Shell paths that resolve the resume argv share `scripts/runtime/worktree/lib/resume-command.sh::resolve_managed_primary_command` (cold-spawn included — do not reimplement key lookup). The `${WEZDECK_REPO}` placeholder used in `worktree-task.env` is expanded in lockstep by `resume-command.sh` and `wezterm-x/lua/config/managed_cli.lua::parse_managed_cli_env`.
 - Prefer updating an existing doc in `docs/` over adding a new sibling file; keep presentations under `docs/presentations/`. When a topic doc is already over the soft line budget (see `skills/repo-hygiene/budgets.conf`), split by decision domain instead of growing it further.
 

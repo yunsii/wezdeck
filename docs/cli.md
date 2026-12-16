@@ -73,6 +73,12 @@ conversation into parallel sessions; `--confirm CODE` starts it. `wezdeck
 session group [GROUP_ID]` shows how the members stand. See
 [`session-groups.md`](./session-groups.md).
 
+## Secrets
+
+`wezdeck secret ls|show|set|gen|unset|import|run` keeps tokens out of every
+agent's environment and gives them to one command; see
+[`secrets.md`](./secrets.md).
+
 ## Ticket CLI
 
 `wezdeck ticket <command> [args...]` dispatches directly to

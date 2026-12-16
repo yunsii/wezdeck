@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Query Cloudflare Workers Observability logs for WezDeck Relay DO & Web Worker.
 #
-# Uses CLOUDFLARE_API_TOKEN (loaded via managed shell-env.d if unset) and
+# Uses CLOUDFLARE_API_TOKEN (the `cloudflare` secret if unset) and
 # resolves CLOUDFLARE_ACCOUNT_ID automatically when omitted.
 #
 # Examples:
@@ -51,7 +51,12 @@ case "$service" in
 esac
 
 if [[ -z "${CLOUDFLARE_API_TOKEN:-}" ]]; then
-  printf 'relay-cf-logs: CLOUDFLARE_API_TOKEN is empty (add it to ~/.config/shell-env.d/cloudflare.env)\n' >&2
+  # shellcheck disable=SC1091
+  source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)/scripts/runtime/runtime-env-lib.sh"
+  runtime_env_load_secret cloudflare
+fi
+if [[ -z "${CLOUDFLARE_API_TOKEN:-}" ]]; then
+  printf 'relay-cf-logs: CLOUDFLARE_API_TOKEN is empty (wezdeck secret set cloudflare CLOUDFLARE_API_TOKEN)\n' >&2
   exit 1
 fi
 
