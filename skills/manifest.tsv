@@ -5,6 +5,7 @@ agent-collab	skills/agent-collab	platform	agents,claude	yes
 human-run	skills/human-run	platform	agents,claude	yes
 yuns-engineer	skills/yuns-engineer	platform	agents,claude	yes
 browser-agent	skills/browser-agent	platform	agents,claude	yes
+session-spawn	skills/session-spawn	platform	agents,claude	no
 habit-weekly	skills/habit-weekly	repo-local	none	no
 repo-hygiene	skills/repo-hygiene	repo-local	none	no
 wezdeck-runtime-ops	skills/wezdeck-runtime-ops	repo-local	none	no

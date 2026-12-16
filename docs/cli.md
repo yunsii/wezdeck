@@ -66,6 +66,13 @@ under systemd); the VS Code action uses the same name. Without it the command
 omits `-d` and WSL picks its default distro. POSIX callers run `wezdeck`
 directly.
 
+## Session groups
+
+`wezdeck session spawn --plan FILE` previews a split of the current
+conversation into parallel sessions; `--confirm CODE` starts it. `wezdeck
+session group [GROUP_ID]` shows how the members stand. See
+[`session-groups.md`](./session-groups.md).
+
 ## Ticket CLI
 
 `wezdeck ticket <command> [args...]` dispatches directly to

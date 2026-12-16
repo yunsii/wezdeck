@@ -91,6 +91,8 @@ One line per topic: the trigger words, then the doc. Details live in the doc.
   attachments (images, `[图片N]`, zip / csv data files, `upload` chunks) →
   [`docs/remote-attachments.md`](docs/remote-attachments.md);
   agent lifecycle acceptance → [`docs/session-lifecycle-testing.md`](docs/session-lifecycle-testing.md).
+- 拆开并行 / session groups started from a conversation (`wezdeck session spawn`,
+  `session group`, skill `session-spawn`) → [`docs/session-groups.md`](docs/session-groups.md).
 - Session titles (auto-titling, manual names, 恢复自动标题, 按最新进展重新命名, `session_title_auto`) →
   [`docs/session-titles.md`](docs/session-titles.md).
 - Laggy Pad / phone remote control (link → office → router → host; OPPO 互联

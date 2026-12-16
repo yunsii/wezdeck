@@ -348,6 +348,20 @@ func sessionCLIRelay(id string) (string, string, string, error) {
 }
 
 func runSessionCLI(args []string) error {
+	if len(args) > 0 && (args[0] == "spawn" || args[0] == "group") {
+		// an agent reads these commands' output: rows go to relay.log only
+		defer hostlog.Init()()
+		hostlog.SetRelay(func(event, format string, a ...any) {
+			hostlog.WriteKept(hostlog.Line(event, format, a...))
+		})
+		defer hostlog.SetRelay(nil)
+		switch args[0] {
+		case "spawn":
+			return runSessionSpawn(args[1:], os.Stdin, os.Stdout)
+		case "group":
+			return runSessionGroup(args[1:], os.Stdout)
+		}
+	}
 	here := len(args) == 3 && args[1] == "--here"
 	if here {
 		args = []string{args[0], args[2]}
