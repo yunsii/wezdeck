@@ -125,6 +125,16 @@ async function openWith(
           route.request().postDataJSON() as Record<string, unknown>,
         )
         return reply({ available: false, error: 'no checkout today' })
+      case 'remote/session.inbox': {
+        const { ids } = route.request().postDataJSON() as { ids: Array<string> }
+        for (const item of host.sessions)
+          if (ids.includes(String(item.id)))
+            Object.assign(item, { status: 'idle', inbox: { in: false } })
+        return reply({
+          ok: true,
+          recycle: { pending: false, reason: 'in_use' },
+        })
+      }
       case 'remote/session.spawn': {
         const body = route.request().postDataJSON() as Record<string, unknown>
         host.writes.push(body)
@@ -352,6 +362,22 @@ describe('Session groups on the web', () => {
     // refused: the form is back with the pick and the message
     await view.getByText('no checkout today').waitFor()
     expect(await repository.textContent()).toContain('fe1')
+
+    // 处理完 on a member: it leaves the group at once, and says what stays
+    await page.goto(`${base}/zh/console/sessions`)
+    await hydrated(page)
+    if ((await toggle.getAttribute('aria-expanded')) === 'false')
+      await toggle.click()
+    await waiting.click({ button: 'right' })
+    await page.getByTestId('inbox-archive').click()
+    await page.getByText(/^已处理完。工作树还有别处在用/).waitFor()
+    await waiting.waitFor({ state: 'detached' })
+    expect(await toggle.count()).toBe(1)
+    await page.getByTestId('handled-toggle').click()
+    await page
+      .locator('[data-list-section=handled] [data-session=升级]')
+      .waitFor()
+    await shot(page, 'group-member-handled')
     await context.close()
   })
 })

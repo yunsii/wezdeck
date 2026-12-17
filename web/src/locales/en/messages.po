@@ -1246,7 +1246,7 @@ msgstr "Cancel"
 msgid "Cancel (Esc)"
 msgstr "Cancel (Esc)"
 
-#: src/features/session-inbox-menu.tsx:197
+#: src/features/session-inbox-menu.tsx:212
 msgid "Cancel snooze"
 msgstr "Cancel snooze"
 
@@ -2024,7 +2024,7 @@ msgstr "Could not save the system default"
 msgid "Could not start a new conversation"
 msgstr "Could not start a new conversation"
 
-#: src/features/session-inbox-menu.tsx:54
+#: src/features/session-inbox-menu.tsx:69
 msgid "Could not update the inbox"
 msgstr "Could not update the inbox"
 
@@ -2131,7 +2131,7 @@ msgstr "Current runner"
 msgid "Current sample is from the foreground WezTerm window."
 msgstr "Current sample is from the foreground WezTerm window."
 
-#: src/features/session-inbox-menu.tsx:190
+#: src/features/session-inbox-menu.tsx:205
 msgid "Custom…"
 msgstr "Custom…"
 
@@ -2427,6 +2427,18 @@ msgstr "Done"
 #: src/features/chat-turn.tsx:225
 msgid "done {when}"
 msgstr "done {when}"
+
+#: src/features/session-inbox-menu.tsx:48
+msgid "Done. Something else still uses the worktree, so it stays"
+msgstr "Done. Something else still uses the worktree, so it stays"
+
+#: src/features/session-inbox-menu.tsx:50
+msgid "Done. The agent is still working, so the worktree stays"
+msgstr "Done. The agent is still working, so the worktree stays"
+
+#: src/features/session-inbox-menu.tsx:57
+msgid "Done. The worktree could not be checked, so it stays"
+msgstr "Done. The worktree could not be checked, so it stays"
 
 #: src/features/session-inbox-menu.tsx:38
 msgid "Done. The worktree has uncommitted changes, so it stays"
@@ -3159,19 +3171,19 @@ msgstr "Implement"
 msgid "Implement done"
 msgstr "Implement done"
 
-#: src/features/session-inbox-menu.tsx:140
+#: src/features/session-inbox-menu.tsx:155
 msgid "In 1 day"
 msgstr "In 1 day"
 
-#: src/features/session-inbox-menu.tsx:142
+#: src/features/session-inbox-menu.tsx:157
 msgid "In 1 week"
 msgstr "In 1 week"
 
-#: src/features/session-inbox-menu.tsx:141
+#: src/features/session-inbox-menu.tsx:156
 msgid "In 3 days"
 msgstr "In 3 days"
 
-#: src/features/session-inbox-menu.tsx:139
+#: src/features/session-inbox-menu.tsx:154
 msgid "In 3 hours"
 msgstr "In 3 hours"
 
@@ -3691,8 +3703,8 @@ msgstr "Manual fields"
 #~ msgid "Mark {count} read items done"
 #~ msgstr "Mark {count} read items done"
 
-#: src/features/session-inbox-menu.tsx:153
-#: src/features/session-inbox-menu.tsx:239
+#: src/features/session-inbox-menu.tsx:168
+#: src/features/session-inbox-menu.tsx:254
 msgid "Mark done"
 msgstr "Mark done"
 
@@ -6349,21 +6361,21 @@ msgstr "slot {slot}"
 msgid "Snapshot"
 msgstr "Snapshot"
 
-#: src/features/session-inbox-menu.tsx:119
-#: src/features/session-inbox-menu.tsx:162
+#: src/features/session-inbox-menu.tsx:134
+#: src/features/session-inbox-menu.tsx:177
 msgid "Snooze"
 msgstr "Snooze"
 
-#: src/features/session-inbox-menu.tsx:283
+#: src/features/session-inbox-menu.tsx:298
 msgid "Snooze due"
 msgstr "Snooze due"
 
-#: src/features/session-inbox-menu.tsx:101
-#: src/features/session-inbox-menu.tsx:113
+#: src/features/session-inbox-menu.tsx:116
+#: src/features/session-inbox-menu.tsx:128
 msgid "Snooze until"
 msgstr "Snooze until"
 
-#: src/features/session-inbox-menu.tsx:283
+#: src/features/session-inbox-menu.tsx:298
 msgid "Snoozed · {when}"
 msgstr "Snoozed · {when}"
 
@@ -6446,12 +6458,12 @@ msgstr "Staged"
 msgid "Stages"
 msgstr "Stages"
 
-#: src/features/session-inbox-menu.tsx:214
-#: src/features/session-inbox-menu.tsx:253
+#: src/features/session-inbox-menu.tsx:229
+#: src/features/session-inbox-menu.tsx:268
 msgid "Star"
 msgstr "Star"
 
-#: src/features/session-inbox-menu.tsx:269
+#: src/features/session-inbox-menu.tsx:284
 msgid "Starred"
 msgstr "Starred"
 
@@ -7514,8 +7526,8 @@ msgstr "Unlock to resume auto-titling"
 #~ msgid "Unpin session"
 #~ msgstr "Unpin session"
 
-#: src/features/session-inbox-menu.tsx:214
-#: src/features/session-inbox-menu.tsx:253
+#: src/features/session-inbox-menu.tsx:229
+#: src/features/session-inbox-menu.tsx:268
 msgid "Unstar"
 msgstr "Unstar"
 

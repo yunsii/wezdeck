@@ -606,24 +606,37 @@ func checkoutOtherPanes(target attention.Entry, tree string) (checkoutPaneUsage,
 		return usage, errors.New("cannot verify the session window")
 	}
 	usage.targetWindow = strings.TrimSpace(string(window))
-	sockets := map[string]bool{target.TmuxSocket: true}
+	// the target's server first: an entry without a socket reaches the same
+	// default server again, and the target's own pane then counted as another
+	// agent's — no checkout could be recycled (2026-12-17)
+	sockets, listed := []string{target.TmuxSocket}, map[string]bool{target.TmuxSocket: true}
 	for _, e := range entries {
-		sockets[e.TmuxSocket] = true
+		if !listed[e.TmuxSocket] {
+			listed[e.TmuxSocket] = true
+			sockets = append(sockets, e.TmuxSocket)
+		}
 	}
+	servers := map[string]bool{} // by pid
 	inTree := func(path string) bool { return path == tree || strings.HasPrefix(path, tree+"/") }
 	otherCount := 0
-	for socket := range sockets {
+	for _, socket := range sockets {
 		out, err := tmux.Command(socket, "list-panes", "-a", "-F",
-			"#{pane_id}\t#{pane_start_path}\t#{pane_current_path}\t#{pane_current_command}").Output()
+			"#{pane_id}\t#{pane_start_path}\t#{pane_current_path}\t#{pane_current_command}\t#{pid}").Output()
 		if err != nil {
 			if socket == target.TmuxSocket {
 				return usage, errors.New("cannot verify the other panes")
 			}
 			continue
 		}
-		for _, line := range strings.Split(string(out), "\n") {
+		lines := strings.Split(strings.TrimSpace(string(out)), "\n")
+		server := lines[0][strings.LastIndex(lines[0], "\t")+1:]
+		if servers[server] {
+			continue
+		}
+		servers[server] = true
+		for _, line := range lines {
 			fields := strings.Split(line, "\t")
-			if len(fields) != 4 || (socket == target.TmuxSocket && fields[0] == target.TmuxPane) ||
+			if len(fields) != 5 || (socket == target.TmuxSocket && fields[0] == target.TmuxPane) ||
 				(!inTree(fields[1]) && !inTree(fields[2])) {
 				continue
 			}

@@ -131,6 +131,37 @@ describe('listGroups', () => {
     ])
   })
 
+  it('a group member marked 处理完 leaves the group for 已处理', () => {
+    const member = (id: string, over: Partial<Row>) =>
+      ({ ...row(id, over), cwd: `/${id}`, repo: id }) as SessionCard
+    const pending = { key: 'p', title: 'p', repo_label: 'c', agent: '' }
+    const sessions = [
+      member('a', { inbox: { in: false, handled_at: 30 } }),
+      member('b', { status: 'done', inbox: { ...IN, event_at: 20 } }),
+    ]
+    const painted = group([row('g', {})])
+    Object.assign(painted[0].chats[0], {
+      sessions,
+      focus: sessions[0],
+      spawn: { id: 'g', pending: [pending], repos: ['a', 'b', 'c'] },
+    })
+    expect(
+      listGroups(painted).map(({ key, chats }) => [
+        key,
+        chats.map((chat) => [
+          chat.sessions.map(({ id }) => id),
+          chat.focus.id,
+          chat.spawn?.repos,
+          chat.spawn?.pending.length,
+          chat.at,
+        ]),
+      ]),
+    ).toEqual([
+      ['active', [[['b'], 'b', ['b', 'c'], 1, 20]]],
+      ['handled', [[['a'], 'a', ['a'], 0, 30]]],
+    ])
+  })
+
   it('is one list then 已处理: running rows are not a section of their own', () => {
     const rows = [row('h', {}), running('a'), done('b')]
     expect(shown(rows).map(([key]) => key)).toEqual(['active', 'handled'])

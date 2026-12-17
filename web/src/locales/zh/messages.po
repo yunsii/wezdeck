@@ -1243,7 +1243,7 @@ msgstr "取消"
 msgid "Cancel (Esc)"
 msgstr "取消（Esc）"
 
-#: src/features/session-inbox-menu.tsx:197
+#: src/features/session-inbox-menu.tsx:212
 msgid "Cancel snooze"
 msgstr "取消稍后"
 
@@ -2021,7 +2021,7 @@ msgstr "系统默认没有保存成功"
 msgid "Could not start a new conversation"
 msgstr "无法开始新对话"
 
-#: src/features/session-inbox-menu.tsx:54
+#: src/features/session-inbox-menu.tsx:69
 msgid "Could not update the inbox"
 msgstr "收件箱更新失败"
 
@@ -2128,7 +2128,7 @@ msgstr "当前运行状态"
 msgid "Current sample is from the foreground WezTerm window."
 msgstr "当前样本来自前台 WezTerm 窗口。"
 
-#: src/features/session-inbox-menu.tsx:190
+#: src/features/session-inbox-menu.tsx:205
 msgid "Custom…"
 msgstr "自定义…"
 
@@ -2424,6 +2424,18 @@ msgstr "完成"
 #: src/features/chat-turn.tsx:225
 msgid "done {when}"
 msgstr "{when} 完成"
+
+#: src/features/session-inbox-menu.tsx:48
+msgid "Done. Something else still uses the worktree, so it stays"
+msgstr "已处理完。工作树还有别处在用，没有回收"
+
+#: src/features/session-inbox-menu.tsx:50
+msgid "Done. The agent is still working, so the worktree stays"
+msgstr "已处理完。智能体还在跑，没有回收工作树"
+
+#: src/features/session-inbox-menu.tsx:57
+msgid "Done. The worktree could not be checked, so it stays"
+msgstr "已处理完。没能确认工作树可以回收，先留着"
 
 #: src/features/session-inbox-menu.tsx:38
 msgid "Done. The worktree has uncommitted changes, so it stays"
@@ -3156,19 +3168,19 @@ msgstr "实施"
 msgid "Implement done"
 msgstr "实施完成"
 
-#: src/features/session-inbox-menu.tsx:140
+#: src/features/session-inbox-menu.tsx:155
 msgid "In 1 day"
 msgstr "一天后"
 
-#: src/features/session-inbox-menu.tsx:142
+#: src/features/session-inbox-menu.tsx:157
 msgid "In 1 week"
 msgstr "一周后"
 
-#: src/features/session-inbox-menu.tsx:141
+#: src/features/session-inbox-menu.tsx:156
 msgid "In 3 days"
 msgstr "三天后"
 
-#: src/features/session-inbox-menu.tsx:139
+#: src/features/session-inbox-menu.tsx:154
 msgid "In 3 hours"
 msgstr "三小时后"
 
@@ -3688,8 +3700,8 @@ msgstr "手动填写"
 #~ msgid "Mark {count} read items done"
 #~ msgstr "已读的 {count} 项全部处理完"
 
-#: src/features/session-inbox-menu.tsx:153
-#: src/features/session-inbox-menu.tsx:239
+#: src/features/session-inbox-menu.tsx:168
+#: src/features/session-inbox-menu.tsx:254
 msgid "Mark done"
 msgstr "处理完"
 
@@ -6346,21 +6358,21 @@ msgstr "槽位 #{slot}"
 msgid "Snapshot"
 msgstr "分支快照"
 
-#: src/features/session-inbox-menu.tsx:119
-#: src/features/session-inbox-menu.tsx:162
+#: src/features/session-inbox-menu.tsx:134
+#: src/features/session-inbox-menu.tsx:177
 msgid "Snooze"
 msgstr "稍后"
 
-#: src/features/session-inbox-menu.tsx:283
+#: src/features/session-inbox-menu.tsx:298
 msgid "Snooze due"
 msgstr "到期"
 
-#: src/features/session-inbox-menu.tsx:101
-#: src/features/session-inbox-menu.tsx:113
+#: src/features/session-inbox-menu.tsx:116
+#: src/features/session-inbox-menu.tsx:128
 msgid "Snooze until"
 msgstr "稍后提醒时间"
 
-#: src/features/session-inbox-menu.tsx:283
+#: src/features/session-inbox-menu.tsx:298
 msgid "Snoozed · {when}"
 msgstr "稍后 · {when}"
 
@@ -6443,12 +6455,12 @@ msgstr "已暂存"
 msgid "Stages"
 msgstr "阶段"
 
-#: src/features/session-inbox-menu.tsx:214
-#: src/features/session-inbox-menu.tsx:253
+#: src/features/session-inbox-menu.tsx:229
+#: src/features/session-inbox-menu.tsx:268
 msgid "Star"
 msgstr "标星"
 
-#: src/features/session-inbox-menu.tsx:269
+#: src/features/session-inbox-menu.tsx:284
 msgid "Starred"
 msgstr "已标星"
 
@@ -7511,8 +7523,8 @@ msgstr "解除锁定并恢复自动更新"
 #~ msgid "Unpin session"
 #~ msgstr "取消置顶"
 
-#: src/features/session-inbox-menu.tsx:214
-#: src/features/session-inbox-menu.tsx:253
+#: src/features/session-inbox-menu.tsx:229
+#: src/features/session-inbox-menu.tsx:268
 msgid "Unstar"
 msgstr "取消标星"
 

@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -110,5 +111,45 @@ func TestInboxRecycleUndoAndNewEventKeepEverything(t *testing.T) {
 	runInboxRecycle("s1", archivedAt)
 	if _, err := os.Stat(tree); err != nil || !paneAlive(socket, pane) {
 		t.Fatalf("checkout or agent went away: %v", err)
+	}
+}
+
+// An entry without a socket, or with another path to it, lists the same tmux
+// server again: the session's own pane is not somebody else's.
+func TestRecycleCountsTheSessionsOwnPaneOnce(t *testing.T) {
+	socket, pane, repo, tree := recycleFixture(t)
+	out, err := tmux.Command(socket, "new-window", "-d", "-P", "-F", "#{pane_id}", "-c", repo,
+		filepath.Join(filepath.Dir(repo), "pane-bin", "claude"), "600").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	alias := socket + "-alias"
+	if err := os.Symlink(socket, alias); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Remove(alias) })
+	entry := func(id, socket, pane string) map[string]any {
+		return map[string]any{"session_id": id, "status": "done", "ts": 100, "tmux_socket": socket,
+			"tmux_session": "work", "tmux_pane": pane, "agent_name": "claude"}
+	}
+	doc, _ := json.Marshal(map[string]any{"entries": map[string]any{
+		"s1": entry("s1", socket, pane), "s2": entry("s2", alias, strings.TrimSpace(string(out)))}})
+	if err := os.WriteFile(os.Getenv("WEZDECK_ATTENTION_FILE"), doc, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	live, err := liveSessions()
+	if err != nil || live["s2"].TmuxSocket != alias {
+		t.Fatalf("fixture: %+v %v", live, err)
+	}
+	if reason := recycleBlocker("s1", live["s1"], repo, tree); reason != "" {
+		t.Fatalf("own pane counted as another: %q", reason)
+	}
+	// a real second agent on the checkout still blocks
+	if err := tmux.Command(socket, "split-window", "-d", "-t", pane, "-c", tree,
+		filepath.Join(filepath.Dir(repo), "pane-bin", "claude"), "600").Run(); err != nil {
+		t.Fatal(err)
+	}
+	if reason := recycleBlocker("s1", live["s1"], repo, tree); reason != "in_use" {
+		t.Fatalf("second agent: %q", reason)
 	}
 }

@@ -59,6 +59,11 @@ has a session the group stands above the list. A checkout added by
 joins when a member of its repository is there. Down to one session with nothing pending, it is an
 ordinary row again.
 
+**处理完 on a member** takes it out of the group's row into 已处理, like a
+session of its own (`partOf`, `session-view-groups.ts`); its next event brings
+it back. Several handled members are one group row there. The group row counts
+only the members still in it.
+
 **在此组新建会话 in another repository** (`session_group_join.go`). The form
 starts on the source session's repository and any other can be picked. The new
 session then starts from that repository's latest mainline and is recorded as

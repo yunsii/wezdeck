@@ -36,7 +36,10 @@ func recycleBlocker(id string, entry attention.Entry, repo, tree string) string 
 		return reason
 	}
 	usage, err := checkoutOtherPanes(entry, tree)
-	if err != nil || usage.blockingPane || usage.idleShell != "" {
+	if err != nil {
+		return "unverified"
+	}
+	if usage.blockingPane || usage.idleShell != "" {
 		return "in_use"
 	}
 	snap, err := snapshotClosedCheckout(tree)

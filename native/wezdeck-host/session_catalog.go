@@ -158,8 +158,17 @@ func refreshCatalog(path string, previous map[string]catalogEntry) {
 }
 
 func buildCatalog(home string, previous map[string]catalogEntry) map[string]catalogEntry {
+	return buildCatalogFor(home, previous, "")
+}
+
+// buildCatalogFor keeps only the conversations of one checkout (all of them
+// when tree is "").
+func buildCatalogFor(home string, previous map[string]catalogEntry, tree string) map[string]catalogEntry {
 	out := make(map[string]catalogEntry, len(previous))
 	titles := loadAutoTitles()
+	// one read of the markers: they sit on the Windows drive, and asking for
+	// each of 3200 conversations made one 处理完 wait 22 s (2026-12-17)
+	closed := closedSessionsSet()
 	codexIndexAt := int64(0)
 	if info, err := os.Stat(filepath.Join(home, ".codex", "session_index.jsonl")); err == nil {
 		codexIndexAt = info.ModTime().UnixNano()
@@ -167,7 +176,7 @@ func buildCatalog(home string, previous map[string]catalogEntry) map[string]cata
 	worktrees := map[string]struct{ root, label, worktree string }{}
 	add := func(id, agent, profile, cwd, path, prompt string) {
 		if !attention.SessionIDPattern.MatchString(id) || isPendingSessionID(id) || cwd == "" ||
-			(sessionWasClosed(id) && !sessionArchiveAvailable(id, time.Now())) {
+			(closed[id] && !sessionArchiveAvailable(id, time.Now())) {
 			return
 		}
 		info, err := os.Stat(path)
@@ -188,6 +197,9 @@ func buildCatalog(home string, previous map[string]catalogEntry) map[string]cata
 		if meta.root == "" {
 			old, ok := previous[key]
 			if !ok {
+				if !closed[id] {
+					return
+				}
 				marker, marked := readSessionArchive(id)
 				if !marked {
 					return
@@ -197,10 +209,16 @@ func buildCatalog(home string, previous map[string]catalogEntry) map[string]cata
 			} else if old.Cwd != cwd || old.Path != path {
 				return
 			}
+			if tree != "" && old.Worktree != tree {
+				return
+			}
 			if _, ok := archivedCheckoutBranch(old); !ok {
 				return
 			}
 			meta = struct{ root, label, worktree string }{old.RepoRoot, old.RepoLabel, old.Worktree}
+		}
+		if tree != "" && meta.worktree != tree {
+			return
 		}
 		titleRev := catalogTitleRevision(id, agent, path, titles, codexIndexAt)
 		if old, ok := previous[key]; ok && old.Path == path && old.Size == info.Size() &&

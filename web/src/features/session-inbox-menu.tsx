@@ -40,6 +40,21 @@ export function useInboxAction() {
       toast(
         t`Done. The worktree has work not on the main branch yet, so it stays`,
       )
+    } else if (
+      recycle?.reason === 'in_use' ||
+      recycle?.reason === 'other_session' ||
+      recycle?.reason === 'other_conversation'
+    ) {
+      toast(t`Done. Something else still uses the worktree, so it stays`)
+    } else if (recycle?.reason === 'running') {
+      toast(t`Done. The agent is still working, so the worktree stays`)
+    } else if (
+      recycle?.reason &&
+      // a workstation or a main checkout is never recycled: nothing to say
+      recycle.reason !== 'unmanaged' &&
+      recycle.reason !== 'no_checkout'
+    ) {
+      toast(t`Done. The worktree could not be checked, so it stays`)
     }
   }
   return (ids: Array<string>, op: InboxOp, until = 0) =>

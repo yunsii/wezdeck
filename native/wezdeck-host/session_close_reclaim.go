@@ -82,7 +82,7 @@ func closedSessionCheckoutSafety(id, repo, tree string) string {
 		return "unmanaged"
 	}
 	home, _ := os.UserHomeDir()
-	catalog := buildCatalog(home, readCatalogDisk(catalogPath()).Entries)
+	catalog := buildCatalogFor(home, readCatalogDisk(catalogPath()).Entries, tree)
 	found := false
 	for _, entry := range catalog {
 		if entry.Worktree != tree {
