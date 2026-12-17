@@ -84,9 +84,11 @@ chunks of 48 KB that the web console reassembles into a blob (`lib/upload-image.
 cached per page, with small upload originals also cached in the browser for seven days), and the web console makes the thumbnail itself (createImageBitmap
 + canvas → a ≤720 px JPEG data URL, kept in the persisted query cache). The
 host decodes nothing — a small PNG declaring a huge size cost it gigabytes,
-and it had no webp decoder; a `thumb` field from an older page is ignored. The viewer fits the screen, its size button toggles actual size
-(scroll to pan), tap / Esc / × close, ← / → step through a message's
-images; the blurred thumbnail stands in until the original arrives. A
+and it had no webp decoder; a `thumb` field from an older page is ignored. The viewer fits the screen; pinch, wheel, `+` / `-` or the size button
+zoom (`1` actual size, `0` fit), then drag or the arrow keys pan
+(`use-image-zoom.ts`, trace `image-zoom`). Fitted, ← / → or a sideways swipe
+step through a message's images. Tap / Esc / × close. Its controls are dark
+chips, readable on a white screenshot; the blurred thumbnail stands in until the original arrives. A
 thumbnail that fails while the link is still coming up retries with backoff;
 Only the host's "no longer on the host" shows 已过期, other failures show 重试
 (tap reloads). Images embedded base64 in a Claude transcript — pasted at the

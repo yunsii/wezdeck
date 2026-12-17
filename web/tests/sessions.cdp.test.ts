@@ -1,6 +1,6 @@
 // tier: core — a hard cross-cutting scenario; runs in every full gate (docs/remote-access.md "Testing locally")
 // covers: web/src/features/console-sessions.tsx web/src/features/session-*
-// covers: web/src/features/chat-* web/src/features/image-viewer.tsx
+// covers: web/src/features/chat-* web/src/features/image-viewer.tsx web/src/features/use-image-zoom.ts web/src/lib/image-zoom.ts
 // covers: web/src/features/device-state.ts web/src/features/console-me.tsx
 // covers: native/wezdeck-host/remote_*.go native/wezdeck-host/session_*.go
 // covers: native/wezdeck-host/agent_*.go native/wezdeck-host/claude_command.go
@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium, devices } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
+import { assertImageViewerGestures } from './image-viewer-check'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // Phone writes end to end (docs/remote-access.md "Writes"): enable writing,
@@ -303,6 +304,7 @@ describe.runIf(attention && devicesFile)('Phone writes into a session', () => {
       await page.goBack()
       await expect.poll(() => page.getByTestId('image-viewer').count()).toBe(0)
       expect(page.url()).toBe(here)
+      await assertImageViewerGestures(page, box, thumbs)
       await box.fill('键盘弹出时消息没跟上')
       await page.getByRole('button', { name: '发送', exact: true }).click()
       const fileDeadline = Date.now() + 20_000

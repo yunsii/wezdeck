@@ -1,8 +1,11 @@
 // Full-screen image preview shared by the composer (local picks) and the
 // conversation (phone attachments read back from the host). Fits the screen;
-// a toolbar button toggles actual size for panning. Tap / Esc / ×
-// close it, and so does the phone's back gesture (it owns a history entry
-// while open); ← / → (or the side buttons) step through a message's images.
+// pinch, wheel, + / - or the toolbar button zoom, then drag or the arrow keys
+// pan (0 fits again, 1 is actual size). Tap / Esc / × close it, and so does
+// the phone's back gesture (it owns a history entry while open); while fitted,
+// ← / →, a sideways swipe or the side buttons step through a message's images.
+// The controls float on the picture, so they are dark chips with white icons:
+// readable on a white screenshot and on a black one.
 // Portalled to <body> so a blurred header can't become its containing block.
 import { useLingui } from '@lingui/react/macro'
 import {
@@ -18,6 +21,10 @@ import { createPortal } from 'react-dom'
 import { cn } from '#/lib/utils'
 import { useBackLayer } from '#/lib/back-layer'
 import { Button } from '#/components/ui/button'
+import { useImageZoom } from './use-image-zoom'
+
+const CHIP =
+  'inline-flex size-10 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/75'
 
 export type ViewerImage = {
   key: string
@@ -41,7 +48,6 @@ export function ImageViewer({
   onClose: () => void
 }) {
   const { t } = useLingui()
-  const [actual, setActual] = useState(false)
   const [loaded, setLoaded] = useState<Record<string, string>>({})
   const [error, setError] = useState('')
   const image = images[index] as ViewerImage | undefined
@@ -59,7 +65,6 @@ export function ImageViewer({
   const load = loader.current
   // keyed on the image, not the array: the thread re-renders on every poll
   useEffect(() => {
-    setActual(false)
     setError('')
   }, [key])
   useEffect(() => {
@@ -77,9 +82,31 @@ export function ImageViewer({
   // back closes the preview, not the page (lib/back-layer.ts)
   useBackLayer(true, onClose)
 
+  const {
+    view,
+    zoomed,
+    larger,
+    imgRef,
+    stageProps,
+    onLoad,
+    toggle,
+    onZoomKey,
+  } = useImageZoom({
+    imageKey: key,
+    // the blurred stand-in is not worth a closer look
+    enabled: Boolean(src),
+    onSwipe: (delta) => {
+      const next = index + delta
+      if (next >= 0 && next < images.length) onIndex(next)
+    },
+  })
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      // Ctrl/⌘ +, - and 0 stay the browser's
+      if (event.ctrlKey || event.metaKey || event.altKey) return
       if (event.key === 'Escape') onClose()
+      else if (onZoomKey.current(event.key)) event.preventDefault()
       else if (event.key === 'ArrowLeft' && index > 0) onIndex(index - 1)
       else if (event.key === 'ArrowRight' && index < images.length - 1)
         onIndex(index + 1)
@@ -90,6 +117,13 @@ export function ImageViewer({
 
   if (!image || typeof document === 'undefined') return null
   const shown = src ?? image.placeholder
+  const status = [
+    images.length > 1 ? `${index + 1} / ${images.length}` : '',
+    !src && !error ? t`Loading original…` : '',
+    error,
+  ]
+    .filter(Boolean)
+    .join(' ')
   const step = (delta: number) => (event: React.MouseEvent) => {
     event.stopPropagation()
     onIndex(index + delta)
@@ -103,42 +137,53 @@ export function ImageViewer({
       onClick={onClose}
     >
       <div
+        {...stageProps}
+        data-testid="image-viewer-stage"
         className={cn(
-          'absolute inset-0 overflow-auto overscroll-contain',
-          !actual && 'flex items-center justify-center',
+          'absolute inset-0 flex touch-none items-center justify-center overflow-hidden',
+          zoomed ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
         )}
       >
         {shown ? (
           <img
+            ref={imgRef}
             src={shown}
             alt=""
+            draggable={false}
+            onLoad={onLoad}
+            style={{
+              transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`,
+            }}
             className={cn(
-              'cursor-pointer select-none',
-              actual ? 'max-w-none' : 'max-h-full max-w-full object-contain',
+              'max-h-full max-w-full object-contain select-none',
               !src && 'blur-sm',
             )}
           />
         ) : null}
       </div>
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-[max(env(safe-area-inset-top),0.75rem)] px-3 text-white">
-        <span className="text-caption opacity-80">
-          {images.length > 1 ? `${index + 1} / ${images.length}` : ''}
-          {!src && !error ? ` ${t`Loading original…`}` : ''}
-          {error ? ` ${error}` : ''}
-        </span>
+        {status ? (
+          <span className="rounded-full bg-black/60 px-3 py-1 text-caption">
+            {status}
+          </span>
+        ) : (
+          <span />
+        )}
         <div className="pointer-events-auto flex gap-2">
           {src ? (
             <Button
               variant="plain"
               type="button"
-              aria-label={actual ? t`Fit to screen` : t`Actual size`}
+              aria-label={
+                zoomed ? t`Fit to screen` : larger ? t`Actual size` : t`Zoom in`
+              }
               onClick={(event) => {
                 event.stopPropagation()
-                setActual((value) => !value)
+                toggle()
               }}
-              className="inline-flex size-10 items-center justify-center rounded-full bg-white/15"
+              className={CHIP}
             >
-              {actual ? (
+              {zoomed ? (
                 <Minimize2 size={20} aria-hidden />
               ) : (
                 <Maximize2 size={20} aria-hidden />
@@ -149,7 +194,7 @@ export function ImageViewer({
             variant="plain"
             type="button"
             aria-label={t`Close`}
-            className="pointer-events-auto inline-flex size-10 items-center justify-center rounded-full bg-white/15"
+            className={CHIP}
           >
             <X size={20} aria-hidden />
           </Button>
@@ -161,7 +206,7 @@ export function ImageViewer({
           type="button"
           aria-label={t`Previous image`}
           onClick={step(-1)}
-          className="absolute top-1/2 left-2 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white"
+          className={cn(CHIP, 'absolute top-1/2 left-2 -translate-y-1/2')}
         >
           <ChevronLeft size={22} aria-hidden />
         </Button>
@@ -172,7 +217,7 @@ export function ImageViewer({
           type="button"
           aria-label={t`Next image`}
           onClick={step(1)}
-          className="absolute top-1/2 right-2 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white"
+          className={cn(CHIP, 'absolute top-1/2 right-2 -translate-y-1/2')}
         >
           <ChevronRight size={22} aria-hidden />
         </Button>

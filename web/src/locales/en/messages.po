@@ -499,7 +499,7 @@ msgstr "Active CLI"
 msgid "Active session median"
 msgstr "Active session median"
 
-#: src/features/image-viewer.tsx:134
+#: src/features/image-viewer.tsx:178
 msgid "Actual size"
 msgstr "Actual size"
 
@@ -1459,7 +1459,7 @@ msgid "Click to switch permission mode"
 msgstr "Click to switch permission mode"
 
 #: src/components/ui/sheet.tsx:202
-#: src/features/image-viewer.tsx:151
+#: src/features/image-viewer.tsx:196
 #: src/features/session-retitle.tsx:143
 #: src/features/ticket-pipeline.tsx:93
 msgid "Close"
@@ -2796,7 +2796,7 @@ msgstr "First turn"
 msgid "Fit"
 msgstr "Fit"
 
-#: src/features/image-viewer.tsx:134
+#: src/features/image-viewer.tsx:178
 msgid "Fit to screen"
 msgstr "Fit to screen"
 
@@ -3133,7 +3133,7 @@ msgstr "Idle sessions with it wait at the end of the Inbox; not counted in its b
 msgid "Image"
 msgstr "Image"
 
-#: src/features/image-viewer.tsx:100
+#: src/features/image-viewer.tsx:134
 msgid "Image preview"
 msgstr "Image preview"
 
@@ -3539,7 +3539,7 @@ msgstr "Loading diff…"
 #~ msgid "Loading input activity…"
 #~ msgstr "Loading input activity…"
 
-#: src/features/image-viewer.tsx:126
+#: src/features/image-viewer.tsx:122
 msgid "Loading original…"
 msgstr "Loading original…"
 
@@ -4022,7 +4022,7 @@ msgstr "Next / previous ticket"
 msgid "Next finished session"
 msgstr "Next finished session"
 
-#: src/features/image-viewer.tsx:173
+#: src/features/image-viewer.tsx:218
 msgid "Next image"
 msgstr "Next image"
 
@@ -4919,7 +4919,7 @@ msgstr "Previous"
 msgid "Previous / next image"
 msgstr "Previous / next image"
 
-#: src/features/image-viewer.tsx:162
+#: src/features/image-viewer.tsx:207
 msgid "Previous image"
 msgstr "Previous image"
 
@@ -8259,3 +8259,7 @@ msgstr "Your reply"
 #: src/features/session-composer-tools.tsx:136
 msgid "zip, csv, gpx …"
 msgstr "zip, csv, gpx …"
+
+#: src/features/image-viewer.tsx:178
+msgid "Zoom in"
+msgstr "Zoom in"

@@ -499,7 +499,7 @@ msgstr "当前生效 CLI"
 msgid "Active session median"
 msgstr "活跃会话时长中位数"
 
-#: src/features/image-viewer.tsx:134
+#: src/features/image-viewer.tsx:178
 msgid "Actual size"
 msgstr "原尺寸"
 
@@ -1456,7 +1456,7 @@ msgid "Click to switch permission mode"
 msgstr "点击切换权限模式"
 
 #: src/components/ui/sheet.tsx:202
-#: src/features/image-viewer.tsx:151
+#: src/features/image-viewer.tsx:196
 #: src/features/session-retitle.tsx:143
 #: src/features/ticket-pipeline.tsx:93
 msgid "Close"
@@ -2793,7 +2793,7 @@ msgstr "第一轮"
 msgid "Fit"
 msgstr "适应宽度"
 
-#: src/features/image-viewer.tsx:134
+#: src/features/image-viewer.tsx:178
 msgid "Fit to screen"
 msgstr "适应屏幕"
 
@@ -3130,7 +3130,7 @@ msgstr "空闲时排在收件箱最后的「待跟进」组，不计入角标"
 msgid "Image"
 msgstr "图片"
 
-#: src/features/image-viewer.tsx:100
+#: src/features/image-viewer.tsx:134
 msgid "Image preview"
 msgstr "图片预览"
 
@@ -3536,7 +3536,7 @@ msgstr "加载变更中…"
 #~ msgid "Loading input activity…"
 #~ msgstr "正在加载输入活动…"
 
-#: src/features/image-viewer.tsx:126
+#: src/features/image-viewer.tsx:122
 msgid "Loading original…"
 msgstr "正在加载原图…"
 
@@ -4019,7 +4019,7 @@ msgstr "下一张 / 上一张工单"
 msgid "Next finished session"
 msgstr "下一个已完成的会话"
 
-#: src/features/image-viewer.tsx:173
+#: src/features/image-viewer.tsx:218
 msgid "Next image"
 msgstr "下一张"
 
@@ -4916,7 +4916,7 @@ msgstr "上一题"
 msgid "Previous / next image"
 msgstr "上一张 / 下一张图片"
 
-#: src/features/image-viewer.tsx:162
+#: src/features/image-viewer.tsx:207
 msgid "Previous image"
 msgstr "上一张"
 
@@ -8256,3 +8256,7 @@ msgstr "你的回复"
 #: src/features/session-composer-tools.tsx:136
 msgid "zip, csv, gpx …"
 msgstr "zip、csv、gpx …"
+
+#: src/features/image-viewer.tsx:178
+msgid "Zoom in"
+msgstr "放大"

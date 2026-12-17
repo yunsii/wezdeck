@@ -564,7 +564,7 @@ async function clearThenLeaveMidUpload(page: Page, settle: () => void) {
   const preview = page.getByTestId('image-viewer').locator('img')
   await expect.poll(() => preview.getAttribute('src')).toMatch(/^blob:/)
   const viewer = page.getByTestId('image-viewer')
-  await viewer.getByRole('button', { name: '原尺寸' }).click()
+  await viewer.getByRole('button', { name: '放大' }).click()
   await viewer.getByRole('button', { name: '适应屏幕' }).waitFor()
   await preview.click()
   await preview.waitFor({ state: 'detached' })
