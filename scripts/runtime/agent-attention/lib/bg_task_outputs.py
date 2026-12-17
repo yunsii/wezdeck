@@ -14,9 +14,13 @@ nobody holds is finished too. Without /proc the marker is all we have.
       the entries whose output is not known finished
 
 Several dirs: one Claude process's session ids (/clear rotates the id, but
-task output stays under the id the process started with).
+task output stays under the id the process started with). The dirs can miss
+it: Claude Code records former ids only when the session's name changed, so a
+user-named session has none after /clear and kept a task TaskStop had killed
+(2026-12-17). `filter` then looks the output up by task id in every session.
 """
 
+import glob
 import json
 import os
 import re
@@ -26,13 +30,11 @@ from pathlib import Path
 FINISHED = re.compile(r"\[exited with code|\n\[killed\]\s*$|^\[killed\]\s*$", re.M)
 
 
-def held_paths(roots):
-    """Paths under roots some process holds open; None when /proc can't say."""
+def held_paths():
+    """Task outputs some process holds open; None when /proc can't say."""
     proc = Path(os.environ.get("WEZTERM_ATTENTION_PROC_ROOT") or "/proc")
     if not proc.is_dir():
         return None
-    # /proc fd links are canonical paths
-    prefixes = tuple(os.path.realpath(r).rstrip("/") + "/" for r in roots)
     held = set()
     try:
         pids = [p for p in os.listdir(proc) if p.isdigit()]
@@ -49,7 +51,7 @@ def held_paths(roots):
                 target = os.readlink(fd_dir / fd)
             except OSError:
                 continue
-            if target.startswith(prefixes):
+            if target.endswith(".output"):
                 held.add(target)
     return held
 
@@ -61,16 +63,20 @@ class Outputs:
 
     def held(self):
         if self._held is False:
-            self._held = held_paths(self.dirs)
+            self._held = held_paths()
         return self._held
 
     def path(self, tid):
-        """The task's output in the first dir that has it, else in the first."""
+        """The task's output: in the dirs, else in any session's; or None."""
         for d in self.dirs:
             p = d / f"{tid}.output"
             if p.exists() or p.is_symlink():
                 return p
-        return self.dirs[0] / f"{tid}.output"
+        root = os.environ.get("WEZTERM_ATTENTION_CLAUDE_TASKS_ROOT") or "/tmp"
+        pattern = os.path.join(
+            glob.escape(root), "claude-*", "*", "*", "tasks", glob.escape(tid) + ".output"
+        )
+        return next((Path(p) for p in glob.iglob(pattern)), None)
 
     def finished(self, path):
         """True / False, or None when the file can't be read."""
@@ -104,10 +110,10 @@ def keep(out, entry):
         tid = (t or {}).get("id") or ""
         if not tid:
             continue
-        if not out.dirs:
+        p = out.path(tid)
+        if p is None:  # not written yet
             alive.append(t)
             continue
-        p = out.path(tid)
         if p.is_symlink():
             continue
         if p.is_file() and out.finished(p) is True:

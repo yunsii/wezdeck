@@ -650,7 +650,7 @@ false demotes use `done_kind=bg_finished` and Lua **skips focus-ack** for that
 kind so `Alt+l` onto the pane cannot erase ●. Task outputs ending in
 `[exited with code…]` or `[killed]` (TaskStop) count as finished; so does an
 unmarked one no process holds (Linux `/proc`): long foreground Bash calls get
-one that is never marked (2026-12-11, `lib/bg_task_outputs.py`). `/clear` rotates the session id but output stays under the process's first id, so `tasks/` of the current id and every `formerNames[].sessionId` (`~/.claude/sessions/<pid>.json`, `bg_claude_tasks_dirs`) are read; the current id alone kept 41 finished tasks as 后台仍在运行 (2026-12-11). Routine `bg bump kept` is silent to avoid log floods;
+one that is never marked (2026-12-11, `lib/bg_task_outputs.py`). `/clear` rotates the session id but output stays under the process's first id, so `tasks/` of the current id and every `formerNames[].sessionId` (`~/.claude/sessions/<pid>.json`, `bg_claude_tasks_dirs`) are read; the current id alone kept 41 finished tasks as 后台仍在运行 (2026-12-11). A session the user named has no `formerNames` after `/clear`, so a registered task missing from those dirs is looked up by its task id in every session (2026-12-17). Routine `bg bump kept` is silent to avoid log floods;
 state-change lines remain: `stop deferred to bg-running` (+ `bg_recover`),
 `bg sidecar reconciled on prompt`, `bg bump recover shell/live` /
 `bg bump demote skipped` / `bg bump demoted`, `focus ack skipped bg_finished`.

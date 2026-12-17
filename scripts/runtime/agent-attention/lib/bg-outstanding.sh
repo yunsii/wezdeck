@@ -152,6 +152,8 @@ bg_claude_tasks_dir() {
 # id it started with — reconcile looking only at the current id found no
 # output, kept every finished task, and a session showed 后台 41 个仍在运行
 # with none running (2026-12-11).
+# formerNames is there only when the name changed too; without it the filter
+# finds an output by task id (bg_task_outputs.py).
 # WEZTERM_ATTENTION_CLAUDE_SESSIONS_DIR overrides the sessions dir (tests).
 bg_claude_session_ids() {
   local session_id="$1" dir f
@@ -213,10 +215,10 @@ bg_reconcile_claude_sidecar() {
   local listed kept
   local -a removed=() tasks_dirs=()
   command -v jq >/dev/null 2>&1 || { bg_sidecar_list_json "$session_id"; return 0; }
-  bg_tasks_dirs_into "$session_id"
-  [[ ${#tasks_dirs[@]} -gt 0 ]] || { bg_sidecar_list_json "$session_id"; return 0; }
   listed="$(bg_sidecar_list_json "$session_id")"
-  kept="$(ENTRY_JSON="$listed" python3 "$BG_TASK_OUTPUTS_PY" filter "${tasks_dirs[@]}" 2>/dev/null)" \
+  [[ "$listed" != '[]' ]] || { printf '%s' '[]'; return 0; }
+  bg_tasks_dirs_into "$session_id"
+  kept="$(ENTRY_JSON="$listed" python3 "$BG_TASK_OUTPUTS_PY" filter ${tasks_dirs[@]+"${tasks_dirs[@]}"} 2>/dev/null)" \
     || kept="$listed"
   local id
   while IFS= read -r id; do

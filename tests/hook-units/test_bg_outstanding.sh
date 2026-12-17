@@ -52,7 +52,7 @@ printf 'ok\n\n[exited with code 0]\n' > "$tdir/done.output"
 ln -s "$(cd "$tdir" && pwd -P)/run.output" "$sandbox/proc/4242/fd/3"
 # the sidecar sits beside the state file: pin it inside the sandbox
 export WEZDECK_ATTENTION_STATE_PATH="$sandbox/wezterm-runtime/state/agent-attention/attention.json"
-WEZTERM_ATTENTION_CLAUDE_TASKS_ROOT="$sandbox"
+export WEZTERM_ATTENTION_CLAUDE_TASKS_ROOT="$sandbox"
 export WEZTERM_ATTENTION_PROC_ROOT="$sandbox/proc"
 assert_eq "live scan: only the held, unmarked output" '["run"]' \
   "$(bg_live_task_outputs_json sid-fg | jq -c 'map(.id)')"
@@ -78,7 +78,7 @@ guard_sandbox_paths "$sandbox/wezterm-runtime"
 tdir="$sandbox/claude-1000/-home-u-proj/sid-bg/tasks"
 mkdir -p "$tdir" "$sandbox/proc/77/fd"
 export WEZDECK_ATTENTION_STATE_PATH="$sandbox/wezterm-runtime/state/agent-attention/attention.json"
-WEZTERM_ATTENTION_CLAUDE_TASKS_ROOT="$sandbox"
+export WEZTERM_ATTENTION_CLAUDE_TASKS_ROOT="$sandbox"
 export WEZTERM_ATTENTION_PROC_ROOT="$sandbox/proc"
 bg_type_allowed shell && r=0 || r=1
 assert_eq "default type list allows shell" 0 "$r"
@@ -141,6 +141,21 @@ bg_sidecar_add sid-now t-done shell x
 bg_sidecar_add sid-now t-live shell y
 assert_eq "rotated id: sidecar reconcile drops the finished one" '["t-live"]' \
   "$(bg_reconcile_claude_sidecar sid-now | jq -c 'map(.id)')"
+# A session the user named keeps its name over /clear, and Claude then writes no
+# formerNames: the task stopped by TaskStop stayed 仍在运行 (2026-12-17). The
+# output is found by the task's own id instead.
+printf '%s\n' '{"pid":3,"sessionId":"sid-named","nameSource":"user"}' > "$sandbox/sessions/3.json"
+entry='[{"id":"t-done"},{"id":"t-killed"},{"id":"t-live"},{"id":"t-unheld"},{"id":"t-new"}]'
+assert_eq "no formerNames: finished entry tasks drop, running and not-yet-written stay" \
+  '["t-live","t-new"]' \
+  "$(bg_collect_outstanding_rich sid-named "" "$entry" | jq -c 'map(.id)')"
+bg_sidecar_add sid-named t-killed shell x
+bg_sidecar_add sid-named t-live shell y
+assert_eq "no formerNames: sidecar reconcile drops the killed one" '["t-live"]' \
+  "$(bg_reconcile_claude_sidecar sid-named | jq -c 'map(.id)')"
+mkdir -p "$sandbox/claude-1000/-home-u-proj/sid-named/tasks"
+assert_eq "no formerNames, own tasks dir present: same verdict" '["t-live","t-new"]' \
+  "$(bg_collect_outstanding_rich sid-named "" "$entry" | jq -c 'map(.id)')"
 unset WEZTERM_ATTENTION_PROC_ROOT WEZTERM_ATTENTION_CLAUDE_TASKS_ROOT \
   WEZTERM_ATTENTION_CLAUDE_SESSIONS_DIR WEZDECK_ATTENTION_STATE_PATH
 rm -rf "$sandbox"
