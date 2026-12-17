@@ -121,7 +121,7 @@ msgstr "还有 {extra} 个更早的调用"
 msgid "{failed} failed"
 msgstr "{failed} 失败"
 
-#: src/features/agent-profiles.ts:198
+#: src/features/agent-profiles.ts:201
 msgid "{failure}: {reason}"
 msgstr "{failure}：{reason}"
 
@@ -431,7 +431,7 @@ msgstr "本地优先的 AI 编程智能体网页会话工作台。像 IM 一样�
 msgid "A message sent mid-turn"
 msgstr "运行中发来的消息"
 
-#: src/features/me-notifications.tsx:164
+#: src/features/me-notifications.tsx:171
 msgid "A multi-repo fanout proposal is waiting for your approval."
 msgstr "跨仓拆单提案已生成，等待你的审批。"
 
@@ -455,7 +455,7 @@ msgstr "人工"
 msgid "A person (taken over)"
 msgstr "已由人接管"
 
-#: src/features/me-notifications.tsx:171
+#: src/features/me-notifications.tsx:178
 msgid "A worker raised a question or challenge needing your decision."
 msgstr "子工单或工人提出问询/质疑，等待你的决定。"
 
@@ -579,6 +579,10 @@ msgstr "智能体默认值"
 msgid "Agent for selected repositories"
 msgstr "所选仓库的智能体"
 
+#: src/features/me-notifications.tsx:155
+msgid "Agent login expiring"
+msgstr "智能体登录即将过期"
+
 #: src/features/session-info.tsx:65
 msgid "Agent name"
 msgstr "智能体名"
@@ -682,7 +686,7 @@ msgstr "全部会话"
 msgid "All tags"
 msgstr "全部标签"
 
-#: src/features/me-agent-detail.tsx:94
+#: src/features/me-agent-detail.tsx:96
 msgid "All tiers"
 msgstr "全部档位"
 
@@ -759,7 +763,7 @@ msgstr "API 错误"
 #~ msgid "API Key · {0}"
 #~ msgstr "API Key · {0}"
 
-#: src/features/me-agent-detail.tsx:82
+#: src/features/me-agent-detail.tsx:84
 msgid "API Key · {masked}"
 msgstr "API Key · {masked}"
 
@@ -776,7 +780,7 @@ msgstr "外观"
 msgid "Application schedules"
 msgstr "应用内计划"
 
-#: src/features/me-agent-detail.tsx:294
+#: src/features/me-agent-detail.tsx:296
 msgid "Applies to new conversations. Resuming a conversation keeps the mode it started with."
 msgstr "对新对话生效；恢复已有对话时沿用它开始时的模式。"
 
@@ -914,7 +918,7 @@ msgid "Attachments"
 msgstr "附件"
 
 #: src/features/console-me.tsx:193
-#: src/features/me-agent-detail.tsx:273
+#: src/features/me-agent-detail.tsx:275
 #: src/features/me-agent-repo-permissions.tsx:31
 #: src/features/me-agent-repo-permissions.tsx:99
 #: src/features/me-agents.tsx:54
@@ -939,7 +943,7 @@ msgstr "自动 · {provider}"
 msgid "Auto ({autoChain})"
 msgstr "自动（{autoChain}）"
 
-#: src/features/me-agent-detail.tsx:85
+#: src/features/me-agent-detail.tsx:87
 msgid "Auto compact"
 msgstr "自动压缩窗口"
 
@@ -947,7 +951,7 @@ msgstr "自动压缩窗口"
 msgid "Auto mode enabled"
 msgstr "已开启 Auto 模式"
 
-#: src/features/me-agent-detail.tsx:88
+#: src/features/me-agent-detail.tsx:90
 msgid "Auto mode server"
 msgstr "Auto mode 服务端"
 
@@ -1011,7 +1015,7 @@ msgstr "自动升级重启失败：{failed}"
 #~ msgid "Automation"
 #~ msgstr "自动化"
 
-#: src/features/me-agent-detail.tsx:437
+#: src/features/me-agent-detail.tsx:446
 msgid "Availability and note"
 msgstr "可用状态与备注"
 
@@ -1088,9 +1092,13 @@ msgstr "细线"
 msgid "Base commit"
 msgstr "基线提交"
 
-#: src/features/me-agent-detail.tsx:81
+#: src/features/me-agent-detail.tsx:83
 msgid "Base URL"
 msgstr "Base URL"
+
+#: src/features/agent-login.tsx:45
+msgid "Between {from} and {until}"
+msgstr "{from}至{until}之间"
 
 #: src/features/agent-quota-view.tsx:120
 msgid "Billing plan"
@@ -1142,7 +1150,7 @@ msgstr "分支"
 msgid "Breakdowns"
 msgstr "分组明细"
 
-#: src/features/me-notifications.tsx:227
+#: src/features/me-notifications.tsx:234
 msgid "Browser push service (FCM/GMS) is unreachable on this device."
 msgstr "当前设备无法连接浏览器推送服务（FCM/GMS）。"
 
@@ -1362,7 +1370,7 @@ msgstr "选择智能体"
 msgid "Chrome Service Worker cache"
 msgstr "Chrome Service Worker 缓存"
 
-#: src/features/me-notifications.tsx:230
+#: src/features/me-notifications.tsx:237
 msgid "Chrome Web Push requires mtalk.google.com:5228 (and Google Play Services on Android). Check chrome://gcm-internals, route FCM/GMS through your proxy, or try Firefox/Edge."
 msgstr "Chrome Web Push 依赖 mtalk.google.com:5228（Android 还需 Google Play 服务）。可在 chrome://gcm-internals 检查连通性、在代理中放行 FCM/GMS，或尝试 Firefox/Edge。"
 
@@ -1374,7 +1382,7 @@ msgstr "认领"
 msgid "Claude asks to accept Bypass Permissions mode once at the terminal."
 msgstr "Claude 首次开启完全访问需在终端确认一次。"
 
-#: src/features/me-agent-detail.tsx:301
+#: src/features/me-agent-detail.tsx:303
 msgid "Claude asks to accept Bypass Permissions mode once at the terminal. Until it is accepted, the web console cannot send to that session."
 msgstr "Claude 首次以完全访问启动时，会在终端要求确认一次 Bypass Permissions 模式；确认之前，网页无法向该会话发送消息。"
 
@@ -1389,6 +1397,26 @@ msgstr "Claude 命令"
 #: src/features/session-commands.tsx:460
 msgid "Claude commands, sent into the pane"
 msgstr "Claude 命令，发进窗格执行"
+
+#: src/features/agent-login.tsx:15
+msgid "Claude login expired. Run /login in a terminal."
+msgstr "Claude 登录已过期，请在终端运行 /login"
+
+#: src/features/agent-login.tsx:23
+msgid "Claude login expires in {days} days"
+msgstr "Claude 登录 {days} 天后可能失效"
+
+#: src/features/agent-login.tsx:22
+msgid "Claude login expires in {hours} h"
+msgstr "Claude 登录 {hours} 小时后可能失效"
+
+#: src/features/agent-login.tsx:20
+msgid "Claude login expires in under an hour"
+msgstr "Claude 登录不到 1 小时后可能失效"
+
+#: src/features/agent-login.tsx:17
+msgid "Claude login may end any time. Run /login in a terminal."
+msgstr "Claude 登录随时可能失效，请在终端运行 /login"
 
 #: src/features/session-permission.tsx:362
 msgid "Claude wants to leave plan mode and start on this plan"
@@ -1414,12 +1442,12 @@ msgstr "清除搜索"
 #~ msgid "Clearing…"
 #~ msgstr "处理中…"
 
-#: src/features/me-agent-detail.tsx:216
+#: src/features/me-agent-detail.tsx:218
 #: src/features/me-agents.tsx:52
 msgid "CLI default"
 msgstr "CLI 默认模型"
 
-#: src/features/me-agent-detail.tsx:217
+#: src/features/me-agent-detail.tsx:219
 msgid "CLI selects automatically"
 msgstr "由 CLI 自动选择"
 
@@ -1493,7 +1521,7 @@ msgstr "协作数据不可用：{unavailable}"
 msgid "Collab metrics"
 msgstr "协作指标"
 
-#: src/features/me-notifications.tsx:159
+#: src/features/me-notifications.tsx:166
 #: src/features/ticket-keys.tsx:164
 #: src/features/tickets-view.tsx:361
 msgid "Collab tickets"
@@ -1627,7 +1655,7 @@ msgstr "完成，D 盘回收 {recovered}"
 msgid "Composer"
 msgstr "输入框"
 
-#: src/features/me-agent-detail.tsx:399
+#: src/features/me-agent-detail.tsx:403
 msgid "Configured"
 msgstr "已配置"
 
@@ -1857,8 +1885,8 @@ msgstr "复制引用"
 
 #: src/features/copy-reference.tsx:126
 #: src/features/copy-reference.tsx:127
-#: src/features/me-agent-detail.tsx:406
-#: src/features/me-agent-detail.tsx:407
+#: src/features/me-agent-detail.tsx:410
+#: src/features/me-agent-detail.tsx:411
 #: src/features/session-info-actions.tsx:121
 #: src/features/session-row-menu.tsx:161
 #: src/features/ticket-info.tsx:154
@@ -1948,7 +1976,7 @@ msgstr "读不到设备列表：{errorText}"
 msgid "Could not read the sources: {errorText}"
 msgstr "读不到本机来源：{errorText}"
 
-#: src/features/me-agent-detail.tsx:322
+#: src/features/me-agent-detail.tsx:324
 msgid "Could not save availability and note"
 msgstr "可用性和备注没有保存成功"
 
@@ -1972,7 +2000,7 @@ msgstr "无法保存会话标签"
 msgid "Could not save the colour"
 msgstr "颜色没能保存"
 
-#: src/features/me-agent-detail.tsx:191
+#: src/features/me-agent-detail.tsx:193
 msgid "Could not save the model"
 msgstr "模型没有保存成功"
 
@@ -1980,7 +2008,7 @@ msgstr "模型没有保存成功"
 #~ msgid "Could not save the order"
 #~ msgstr "顺序没能保存"
 
-#: src/features/me-agent-detail.tsx:289
+#: src/features/me-agent-detail.tsx:291
 msgid "Could not save the permission mode"
 msgstr "权限模式没有保存成功"
 
@@ -2066,7 +2094,7 @@ msgstr "紧张"
 msgid "Critical"
 msgstr "严重"
 
-#: src/features/host-resource-alert.tsx:183
+#: src/features/host-resource-alert.tsx:189
 msgid "Critical host resource pressure"
 msgstr "主机资源严重告警"
 
@@ -2088,7 +2116,7 @@ msgstr "Ctrl+C"
 msgid "Current"
 msgstr "当前"
 
-#: src/features/me-agent-detail.tsx:223
+#: src/features/me-agent-detail.tsx:225
 msgid "Current API key"
 msgstr "当前 API 密钥"
 
@@ -2323,15 +2351,15 @@ msgstr "直接输入占比"
 msgid "Directory"
 msgstr "目录"
 
-#: src/features/me-notifications.tsx:421
+#: src/features/me-notifications.tsx:428
 msgid "Disable on this device"
 msgstr "在此设备上关闭"
 
-#: src/features/me-agent-detail.tsx:340
+#: src/features/me-agent-detail.tsx:342
 msgid "Disable this agent"
 msgstr "停用此智能体"
 
-#: src/features/me-agent-detail.tsx:396
+#: src/features/me-agent-detail.tsx:400
 #: src/features/me-agents.tsx:45
 #: src/features/me-agents.tsx:231
 #: src/features/me-autotitle.tsx:433
@@ -2469,7 +2497,7 @@ msgstr "修改组名"
 msgid "Edit tag"
 msgstr "编辑标签"
 
-#: src/features/me-agent-detail.tsx:84
+#: src/features/me-agent-detail.tsx:86
 msgid "Effort"
 msgstr "推理力度"
 
@@ -2487,7 +2515,7 @@ msgstr "已用 {compactMinutes} 分 {compactRemainder} 秒"
 msgid "Enable cron task"
 msgstr "启用 cron 任务"
 
-#: src/features/me-notifications.tsx:437
+#: src/features/me-notifications.tsx:444
 msgid "Enable notifications"
 msgstr "开启推送通知"
 
@@ -2511,7 +2539,7 @@ msgstr "本机已启用：写入直接走本机入口，不需要生成设备密
 #~ msgid "Enabled on this computer: writes go through the local Runtime, with no device key to create or approve. Phones, tablets and other computers are enabled on their own."
 #~ msgstr "本机已启用：写入直接走本地 Runtime，不需要生成设备密钥，也不需要批准。手机、平板和其他电脑需要各自单独启用。"
 
-#: src/features/me-notifications.tsx:436
+#: src/features/me-notifications.tsx:443
 msgid "Enabling…"
 msgstr "开启中…"
 
@@ -2631,12 +2659,17 @@ msgstr "展开编辑器"
 msgid "Expand sessions"
 msgstr "展开会话列表"
 
+#: src/features/agent-login.tsx:43
 #: src/features/chat-images.tsx:64
 #: src/features/composer-picked.tsx:36
 msgid "Expired"
 msgstr "已过期"
 
-#: src/features/me-agent-detail.tsx:100
+#: src/features/agent-login.tsx:43
+msgid "Expires"
+msgstr "到期时间"
+
+#: src/features/me-agent-detail.tsx:102
 msgid "Fable tier"
 msgstr "Fable 档"
 
@@ -2668,7 +2701,7 @@ msgstr "刷新外链失败"
 msgid "Failed: {reason}"
 msgstr "失败：{reason}"
 
-#: src/features/me-notifications.tsx:177
+#: src/features/me-notifications.tsx:184
 msgid "Failure or merge conflict"
 msgstr "异常或合并冲突"
 
@@ -2831,7 +2864,7 @@ msgstr "来自最近一次对话"
 msgid "from the Web"
 msgstr "网页发起"
 
-#: src/features/me-agent-detail.tsx:274
+#: src/features/me-agent-detail.tsx:276
 #: src/features/me-agent-repo-permissions.tsx:31
 #: src/features/me-agent-repo-permissions.tsx:100
 #: src/features/me-agents.tsx:54
@@ -2910,7 +2943,7 @@ msgstr "组名"
 msgid "Guidance (optional), e.g. focus on the upload fix"
 msgstr "引导（可选），比如：侧重上传修复"
 
-#: src/features/me-agent-detail.tsx:99
+#: src/features/me-agent-detail.tsx:101
 msgid "Haiku tier"
 msgstr "Haiku 档"
 
@@ -2998,8 +3031,8 @@ msgstr "命中 {hit}%"
 msgid "Host"
 msgstr "主机"
 
-#: src/features/host-resource-alert.tsx:181
-#: src/features/host-resource-alert.tsx:191
+#: src/features/host-resource-alert.tsx:185
+#: src/features/host-resource-alert.tsx:197
 #: src/features/me-notifications.tsx:148
 msgid "Host connection interrupted"
 msgstr "主机连接中断"
@@ -3018,11 +3051,11 @@ msgstr "主机健康"
 msgid "Host offline"
 msgstr "主机离线"
 
-#: src/features/host-resource-alert.tsx:169
+#: src/features/host-resource-alert.tsx:173
 msgid "Host resource status"
 msgstr "主机资源状态"
 
-#: src/features/host-resource-alert.tsx:185
+#: src/features/host-resource-alert.tsx:191
 msgid "Host resource warning"
 msgstr "主机资源预警"
 
@@ -3184,11 +3217,11 @@ msgstr "发起方"
 msgid "inotify instances"
 msgstr "inotify 实例"
 
-#: src/features/host-resource-alert.tsx:142
+#: src/features/host-resource-alert.tsx:144
 msgid "inotify instances: {used} / {limit}"
 msgstr "inotify 实例已用 {used} / {limit}"
 
-#: src/features/host-resource-alert.tsx:141
+#: src/features/host-resource-alert.tsx:143
 msgid "inotify instances: {used} / {limit} ({comm} ×{count} holds {held})"
 msgstr "inotify 实例已用 {used} / {limit}（{comm} ×{count} 占 {held} 个）"
 
@@ -3225,7 +3258,7 @@ msgstr "已安装的 crontab 与本机源文件不一致，暂不能在此编辑
 msgid "Instance"
 msgstr "实例"
 
-#: src/features/me-notifications.tsx:178
+#: src/features/me-notifications.tsx:185
 msgid "Integration conflict, verification failure, or run error."
 msgstr "集成合并冲突、验收未通过或运行失败。"
 
@@ -3241,7 +3274,7 @@ msgstr "集成合入冲突"
 msgid "Integration verification failed"
 msgstr "集成验收未通过"
 
-#: src/features/me-notifications.tsx:185
+#: src/features/me-notifications.tsx:192
 msgid "Integration verification passed and awaits delivery confirmation."
 msgstr "集成验证已通过，等待确认交付。"
 
@@ -3319,7 +3352,7 @@ msgstr "保留工作树"
 msgid "Keyboard shortcuts"
 msgstr "键盘快捷键"
 
-#: src/features/me-agent-detail.tsx:133
+#: src/features/me-agent-detail.tsx:135
 msgid "Kimi API key"
 msgstr "Kimi API 密钥"
 
@@ -3414,7 +3447,7 @@ msgstr "最近一次运行"
 msgid "Launch details"
 msgstr "启动详情"
 
-#: src/features/me-agent-detail.tsx:143
+#: src/features/me-agent-detail.tsx:145
 msgid "Leave blank to keep current key"
 msgstr "留空以保留当前密钥"
 
@@ -3560,7 +3593,8 @@ msgstr "日志详情"
 msgid "Log stream"
 msgstr "日志流"
 
-#: src/features/me-agent-detail.tsx:82
+#: src/features/me-agent-detail.tsx:84
+#: src/features/me-agent-detail.tsx:421
 msgid "Login"
 msgstr "登录"
 
@@ -3609,11 +3643,11 @@ msgstr "管理工具权限规则"
 msgid "Manage worktree"
 msgstr "管理工作树"
 
-#: src/features/me-agent-detail.tsx:431
+#: src/features/me-agent-detail.tsx:440
 msgid "Managed in host configuration"
 msgstr "由主机配置管理"
 
-#: src/features/me-agent-detail.tsx:214
+#: src/features/me-agent-detail.tsx:216
 msgid "Managed override"
 msgstr "受管模型覆盖"
 
@@ -3668,7 +3702,7 @@ msgstr "处理完"
 #~ msgid "Marked read"
 #~ msgstr "已标为已读"
 
-#: src/features/me-agent-detail.tsx:86
+#: src/features/me-agent-detail.tsx:88
 msgid "Max context"
 msgstr "最大上下文"
 
@@ -3754,15 +3788,15 @@ msgstr "手机"
 msgid "Mode"
 msgstr "模式"
 
-#: src/features/me-agent-detail.tsx:83
-#: src/features/me-agent-detail.tsx:423
+#: src/features/me-agent-detail.tsx:85
+#: src/features/me-agent-detail.tsx:432
 #: src/features/session-empty.tsx:47
 #: src/features/session-info.tsx:67
 msgid "Model"
 msgstr "模型"
 
-#: src/features/me-agent-detail.tsx:148
-#: src/features/me-agent-detail.tsx:204
+#: src/features/me-agent-detail.tsx:150
+#: src/features/me-agent-detail.tsx:206
 msgid "Model ID"
 msgstr "模型 ID"
 
@@ -4230,7 +4264,7 @@ msgstr "无上游"
 msgid "No upstream branch: nothing to compare with."
 msgstr "没有上游分支，无法比较。"
 
-#: src/features/me-notifications.tsx:195
+#: src/features/me-notifications.tsx:202
 msgid "Noise control"
 msgstr "降噪策略"
 
@@ -4246,9 +4280,9 @@ msgstr "降噪策略"
 msgid "Not answered"
 msgstr "未作答"
 
-#: src/features/me-agent-detail.tsx:82
-#: src/features/me-agent-detail.tsx:224
-#: src/features/me-agent-detail.tsx:399
+#: src/features/me-agent-detail.tsx:84
+#: src/features/me-agent-detail.tsx:226
+#: src/features/me-agent-detail.tsx:403
 #: src/features/me-agents.tsx:47
 #: src/features/session-new-panels.tsx:103
 msgid "Not configured"
@@ -4310,12 +4344,12 @@ msgstr "未记录"
 msgid "Not running"
 msgstr "未运行"
 
-#: src/features/me-agent-detail.tsx:81
 #: src/features/me-agent-detail.tsx:83
-#: src/features/me-agent-detail.tsx:84
 #: src/features/me-agent-detail.tsx:85
 #: src/features/me-agent-detail.tsx:86
-#: src/features/me-agent-detail.tsx:91
+#: src/features/me-agent-detail.tsx:87
+#: src/features/me-agent-detail.tsx:88
+#: src/features/me-agent-detail.tsx:93
 msgid "Not set"
 msgstr "未设置"
 
@@ -4323,7 +4357,7 @@ msgstr "未设置"
 msgid "not started"
 msgstr "未开始"
 
-#: src/features/me-agent-detail.tsx:343
+#: src/features/me-agent-detail.tsx:345
 #: src/features/ticket-diff.tsx:179
 msgid "Note"
 msgstr "备注"
@@ -4350,7 +4384,7 @@ msgstr "没有匹配项"
 #~ msgid "Nothing needs you right now."
 #~ msgstr "现在没有需要你处理的。"
 
-#: src/features/me-notifications.tsx:261
+#: src/features/me-notifications.tsx:268
 msgid "Notification permission is blocked in browser settings. Re-enable notifications for this site to subscribe."
 msgstr "浏览器已拦截此站点的通知权限，请在浏览器设置中重新允许。"
 
@@ -4358,11 +4392,11 @@ msgstr "浏览器已拦截此站点的通知权限，请在浏览器设置中重
 msgid "Notifications"
 msgstr "通知"
 
-#: src/features/me-notifications.tsx:312
+#: src/features/me-notifications.tsx:319
 msgid "Notifications disabled on this device"
 msgstr "已在此设备上关闭通知"
 
-#: src/features/me-notifications.tsx:299
+#: src/features/me-notifications.tsx:306
 msgid "Notifications enabled on this device"
 msgstr "已在此设备上开启通知"
 
@@ -4405,7 +4439,7 @@ msgstr "已观察到 VHDX 缩小 {observedGiB} GiB"
 msgid "Off"
 msgstr "未启用"
 
-#: src/features/me-agent-detail.tsx:90
+#: src/features/me-agent-detail.tsx:92
 msgid "Off (client classifier)"
 msgstr "关闭（客户端分类器）"
 
@@ -4442,7 +4476,7 @@ msgstr "开启"
 msgid "On {count} session(s)"
 msgstr "用于 {count} 个会话"
 
-#: src/features/me-notifications.tsx:248
+#: src/features/me-notifications.tsx:255
 msgid "On iOS 16.4+, tap Share → “Add to Home Screen”, then open WezDeck from the Home Screen to enable push notifications."
 msgstr "iOS 16.4+ 请先点 Safari 分享 →「添加到主屏幕」，再从主屏幕图标打开 WezDeck 开启推送。"
 
@@ -4596,7 +4630,7 @@ msgstr "OPPO 远控"
 msgid "Optional note"
 msgstr "补充说明"
 
-#: src/features/me-agent-detail.tsx:97
+#: src/features/me-agent-detail.tsx:99
 msgid "Opus tier"
 msgstr "Opus 档"
 
@@ -4694,7 +4728,7 @@ msgstr "需重新配对"
 msgid "Pair first"
 msgstr "需先配对"
 
-#: src/features/me-notifications.tsx:241
+#: src/features/me-notifications.tsx:248
 msgid "Pair this device with your host first to enable remote push notifications."
 msgstr "请先与宿主机完成配对，再开启远程推送通知。"
 
@@ -4776,8 +4810,8 @@ msgstr "暂时无法读取待发送消息：{deferredError}"
 msgid "Per-repository overrides"
 msgstr "按仓库覆盖"
 
-#: src/features/me-agent-detail.tsx:270
-#: src/features/me-agent-detail.tsx:434
+#: src/features/me-agent-detail.tsx:272
+#: src/features/me-agent-detail.tsx:443
 #: src/features/me-agent-repo-permissions.tsx:88
 #: src/features/session-statusbar.tsx:235
 #: src/features/session-statusbar.tsx:243
@@ -4927,7 +4961,7 @@ msgstr "把上周的数据拉进周报里。"
 msgid "Purpose"
 msgstr "用途"
 
-#: src/features/me-notifications.tsx:370
+#: src/features/me-notifications.tsx:377
 msgid "Push alerts only carry clipped titles and status labels — never prompts, source code, or diffs."
 msgstr "推送仅包含截断标题与状态短语，绝不携带提示词、源码或 Diff。"
 
@@ -4983,11 +5017,11 @@ msgstr "快速提单描述"
 msgid "Quiet for over 14 days ({count})"
 msgstr "静默超过 14 天（{count}）"
 
-#: src/features/me-notifications.tsx:200
+#: src/features/me-notifications.tsx:207
 msgid "Quiet session and ticket popups while another device is active. Critical host alerts still reach background devices."
 msgstr "其他设备活跃时静默会话和工单弹窗；后台设备仍接收严重主机告警。"
 
-#: src/features/me-notifications.tsx:199
+#: src/features/me-notifications.tsx:206
 msgid "Quiet while active on another device"
 msgstr "任意端活跃时静默弹窗"
 
@@ -4995,7 +5029,7 @@ msgstr "任意端活跃时静默弹窗"
 msgid "Quit plan"
 msgstr "退出计划"
 
-#: src/features/me-agent-detail.tsx:416
+#: src/features/me-agent-detail.tsx:425
 msgid "Quota"
 msgstr "额度"
 
@@ -5038,7 +5072,7 @@ msgstr "正在读取最新进展…"
 msgid "Ready"
 msgstr "就绪"
 
-#: src/features/me-notifications.tsx:184
+#: src/features/me-notifications.tsx:191
 #: src/features/ticket-delivery-card.tsx:178
 msgid "Ready to deliver"
 msgstr "验收通过待交付"
@@ -5268,7 +5302,7 @@ msgstr "重命名窗口"
 #~ msgid "Reorder sessions"
 #~ msgstr "调整顺序"
 
-#: src/features/me-agent-detail.tsx:133
+#: src/features/me-agent-detail.tsx:135
 msgid "Replace API key"
 msgstr "更换 API 密钥"
 
@@ -5479,8 +5513,8 @@ msgstr "重置时间 {reset}"
 msgid "Resetting the workstation onto the latest main branch…"
 msgstr "正在把工作站重置到最新主分支…"
 
-#: src/features/host-resource-alert.tsx:145
-#: src/features/host-resource-alert.tsx:186
+#: src/features/host-resource-alert.tsx:149
+#: src/features/host-resource-alert.tsx:192
 msgid "Resource monitor is stale"
 msgstr "资源监测已中断"
 
@@ -5649,6 +5683,10 @@ msgstr "运行"
 msgid "Run"
 msgstr "运行"
 
+#: src/features/agent-login.tsx:50
+msgid "Run /login in any Claude session on the host's terminal before the first date. Past it, every Claude session fails."
+msgstr "请在较早的日期之前，到主机终端的任一 Claude 会话里运行 /login；失效后所有 Claude 会话都会报错。"
+
 #: src/features/console-collab-run.tsx:49
 #: src/features/ticket-runs.tsx:104
 msgid "Run detail"
@@ -5792,8 +5830,8 @@ msgstr "运行状态仅在本机可用"
 msgid "Sampled every 30 seconds"
 msgstr "每 30 秒采样"
 
-#: src/features/me-agent-detail.tsx:174
-#: src/features/me-agent-detail.tsx:234
+#: src/features/me-agent-detail.tsx:176
+#: src/features/me-agent-detail.tsx:236
 #: src/features/me-repository-look.tsx:237
 #: src/features/session-follow-up.tsx:98
 #: src/features/session-purpose.tsx:125
@@ -5806,7 +5844,7 @@ msgstr "保存"
 #~ msgid "Save availability and note"
 #~ msgstr "保存可用状态与备注"
 
-#: src/features/me-agent-detail.tsx:358
+#: src/features/me-agent-detail.tsx:360
 msgid "Save note"
 msgstr "保存备注"
 
@@ -5814,16 +5852,16 @@ msgstr "保存备注"
 msgid "Save times"
 msgstr "保存时间"
 
-#: src/features/me-agent-detail.tsx:37
+#: src/features/me-agent-detail.tsx:39
 #: src/features/session-worktree-detail.tsx:48
 msgid "Saved"
 msgstr "已保存"
 
-#: src/features/me-agent-detail.tsx:158
+#: src/features/me-agent-detail.tsx:160
 msgid "Saving writes api.kimi.ai/coding/, ANTHROPIC_API_KEY, all Claude tiers, effort=high, and compact/max-context (262144 or 1048576 for [1m]). Restart the Kimi pane for /status to refresh."
 msgstr "保存时写入 api.kimi.ai/coding/、ANTHROPIC_API_KEY、全部 Claude 档位、effort=high，以及 compact/max-context（262144；模型含 [1m] 时为 1048576）。重启 Kimi 窗后 /status 才会刷新。"
 
-#: src/features/me-agent-detail.tsx:174
+#: src/features/me-agent-detail.tsx:176
 msgid "Saving…"
 msgstr "保存中…"
 
@@ -6006,7 +6044,7 @@ msgstr "立即发送"
 msgid "Send review ({noteCount})"
 msgstr "打包发送修改 ({noteCount})"
 
-#: src/features/me-notifications.tsx:410
+#: src/features/me-notifications.tsx:417
 msgid "Send test notification"
 msgstr "发送测试通知"
 
@@ -6048,7 +6086,7 @@ msgid "Sending the handoff brief…"
 msgstr "正在发送接续 brief…"
 
 #: src/features/chat-pending.tsx:140
-#: src/features/me-notifications.tsx:409
+#: src/features/me-notifications.tsx:416
 #: src/features/ticket-manager-panel.tsx:132
 msgid "Sending…"
 msgstr "发送中…"
@@ -6347,7 +6385,7 @@ msgstr "部分数据没拿到：{missing}"
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "终端刚有输入，{retryIn} 秒后自动重发…"
 
-#: src/features/me-agent-detail.tsx:98
+#: src/features/me-agent-detail.tsx:100
 msgid "Sonnet tier"
 msgstr "Sonnet 档"
 
@@ -6388,7 +6426,7 @@ msgstr "拆分提议"
 msgid "Split proposal {pid}"
 msgstr "拆分提案 {pid}"
 
-#: src/features/me-notifications.tsx:163
+#: src/features/me-notifications.tsx:170
 msgid "Split proposal ready"
 msgstr "拆单提案待批"
 
@@ -6544,7 +6582,7 @@ msgstr "由 {provider} 整理"
 msgid "Structuring…"
 msgstr "整理中…"
 
-#: src/features/me-agent-detail.tsx:101
+#: src/features/me-agent-detail.tsx:103
 msgid "Sub-agent"
 msgstr "子智能体"
 
@@ -6689,7 +6727,7 @@ msgstr "系统默认不可用"
 msgid "System disk"
 msgstr "系统盘"
 
-#: src/features/host-resource-alert.tsx:119
+#: src/features/host-resource-alert.tsx:121
 msgid "System disk is low: {gib} GiB free"
 msgstr "系统盘空间不足：剩余 {gib} GiB"
 
@@ -6817,7 +6855,7 @@ msgstr "终端设置暂不可用"
 msgid "Terminal windows"
 msgstr "终端窗口"
 
-#: src/features/me-notifications.tsx:346
+#: src/features/me-notifications.tsx:353
 msgid "Test notification sent"
 msgstr "已发送测试通知"
 
@@ -6980,7 +7018,7 @@ msgstr "这个智能体不上报额度；调用因额度失败时会显示在这
 msgid "This browser"
 msgstr "当前浏览器"
 
-#: src/features/me-notifications.tsx:255
+#: src/features/me-notifications.tsx:262
 msgid "This browser does not support Web Push notifications."
 msgstr "当前浏览器不支持 Web Push 通知。"
 
@@ -7010,7 +7048,7 @@ msgstr "这台电脑直接通过本机入口读写会话和工单，不需要配
 msgid "This conversation is read-only."
 msgstr "此会话仅供查看。"
 
-#: src/features/me-notifications.tsx:367
+#: src/features/me-notifications.tsx:374
 msgid "This device"
 msgstr "当前设备"
 
@@ -7119,6 +7157,10 @@ msgstr "工作树还有本地改动。移除后未提交和被 Git 忽略的文�
 msgid "Thread"
 msgstr "讨论"
 
+#: src/features/me-notifications.tsx:156
+msgid "Three days and one day before the Claude login may end, and when it has ended."
+msgstr "Claude 登录可能失效前 3 天、前 1 天和确定过期时各提醒一次。"
+
 #: src/features/console-collab.tsx:253
 #: src/features/console-collab.tsx:294
 #: src/features/ticket-info.tsx:394
@@ -7180,7 +7222,7 @@ msgstr "工单"
 msgid "Ticket unavailable"
 msgstr "工单不可用"
 
-#: src/features/me-notifications.tsx:170
+#: src/features/me-notifications.tsx:177
 msgid "Ticket waiting on you"
 msgstr "工单等你回复"
 
@@ -7554,8 +7596,8 @@ msgstr "用量"
 msgid "Usage from"
 msgstr "用量来源"
 
-#: src/features/me-agent-detail.tsx:208
-#: src/features/me-agent-detail.tsx:246
+#: src/features/me-agent-detail.tsx:210
+#: src/features/me-agent-detail.tsx:248
 msgid "Use CLI default"
 msgstr "使用 CLI 默认模型"
 
@@ -7571,7 +7613,7 @@ msgstr "用户级"
 msgid "User cron tasks"
 msgstr "用户 cron 任务"
 
-#: src/features/me-notifications.tsx:392
+#: src/features/me-notifications.tsx:399
 msgid "VAPID push keys are not configured on the relay Worker yet."
 msgstr "Relay Worker 尚未配置 VAPID 推送密钥。"
 
@@ -7615,11 +7657,11 @@ msgstr "经 {handlerRepo}"
 msgid "View as"
 msgstr "查看方式"
 
-#: src/features/host-resource-alert.tsx:160
+#: src/features/host-resource-alert.tsx:164
 msgid "View connection"
 msgstr "查看连接"
 
-#: src/features/host-resource-alert.tsx:160
+#: src/features/host-resource-alert.tsx:164
 #: src/features/repo-links-open.tsx:138
 msgid "View details"
 msgstr "查看详情"
@@ -7875,7 +7917,7 @@ msgstr "每周额度"
 msgid "WezDeck"
 msgstr "WezDeck"
 
-#: src/features/host-resource-alert.tsx:132
+#: src/features/host-resource-alert.tsx:134
 msgid "WezDeck {role}: {files} open files, {rss} MiB"
 msgstr "WezDeck {role}：打开 {files} 个文件，占用 {rss} MiB"
 
@@ -8117,7 +8159,7 @@ msgstr "WSL 通道"
 msgid "WSL CPU load"
 msgstr "WSL CPU 负载"
 
-#: src/features/host-resource-alert.tsx:127
+#: src/features/host-resource-alert.tsx:129
 msgid "WSL CPU load: {load} / {cpus}"
 msgstr "WSL CPU 负载：{load} / {cpus}"
 
@@ -8126,7 +8168,7 @@ msgstr "WSL CPU 负载：{load} / {cpus}"
 msgid "WSL disk"
 msgstr "WSL 磁盘"
 
-#: src/features/host-resource-alert.tsx:121
+#: src/features/host-resource-alert.tsx:123
 msgid "WSL disk is low: {gib} GiB free"
 msgstr "WSL 磁盘空间不足：剩余 {gib} GiB"
 
@@ -8134,7 +8176,7 @@ msgstr "WSL 磁盘空间不足：剩余 {gib} GiB"
 msgid "WSL memory"
 msgstr "WSL 内存"
 
-#: src/features/host-resource-alert.tsx:123
+#: src/features/host-resource-alert.tsx:125
 msgid "WSL memory pressure: {pct}% used"
 msgstr "WSL 内存压力：已用 {pct}%"
 
@@ -8162,7 +8204,7 @@ msgstr "已复制 WSL 会话接力命令"
 #~ msgid "WSL swap"
 #~ msgstr "WSL 交换空间"
 
-#: src/features/host-resource-alert.tsx:125
+#: src/features/host-resource-alert.tsx:127
 msgid "WSL swap pressure: {pct}% used"
 msgstr "WSL 交换空间压力：已用 {pct}%"
 

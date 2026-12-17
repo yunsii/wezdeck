@@ -103,6 +103,28 @@ describe('global resource alerts', () => {
     expect(resourceAlerts(data, now)).toEqual([])
   })
 
+  it('warns before the Claude login ends and after', () => {
+    const data = snapshot()
+    const left = 60 * 3_600_000
+    const end = now + left + 72 * 3_600_000
+    data.agent_login = {
+      agent: 'claude',
+      ends_from: now + left,
+      expires_at: end,
+      level: 'ok',
+    }
+    expect(resourceAlerts(data, now)).toEqual([])
+    data.agent_login.level = 'warn'
+    const alert = { source: 'agent-login', agent: 'claude' }
+    expect(resourceAlerts(data, now)).toEqual([
+      { ...alert, level: 'warn', value: left, expired: false },
+    ])
+    data.agent_login.level = 'expired'
+    expect(resourceAlerts(data, end + 1)).toContainEqual(
+      expect.objectContaining({ ...alert, level: 'crit', expired: true }),
+    )
+  })
+
   it('names the program holding the most inotify instances', () => {
     const data = snapshot()
     data.inotify = {

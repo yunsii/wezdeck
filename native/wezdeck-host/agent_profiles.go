@@ -49,6 +49,8 @@ type agentProfile struct {
 	SubagentModel     string `json:"subagent_model,omitempty"`
 	// only with agent.profiles {"quota": true} (agent_quota.go)
 	Quota *agentQuota `json:"quota,omitempty"`
+	// the subscription login's end, same request (agent_login.go)
+	Login *agentLogin `json:"login,omitempty"`
 }
 
 var agentProfileKey = regexp.MustCompile(`^WT_PROVIDER_AGENT_PROFILE_([A-Z0-9_]+)_RESUME_COMMAND=(.+)$`)

@@ -224,6 +224,18 @@ describe('web-push (RFC 8291/8292 + noise suppression)', () => {
       silent: false,
     })
 
+    // on by default, also for a subscription stored before the switch existed
+    const login = { ...resource, kind: 'agent_login' as const }
+    const { agent_login: _, ...olderPrefs } = sub.prefs
+    const older = { ...sub, prefs: olderPrefs as typeof sub.prefs }
+    expect(evaluatePushDelivery(older, login, new Set(), true).deliver).toBe(
+      true,
+    )
+    sub.prefs.agent_login = false
+    expect(evaluatePushDelivery(sub, login, new Set()).reason).toBe(
+      'pref_disabled',
+    )
+
     // Push service error classifier
     expect(
       isPushServiceError(new Error('Registration failed - push service error')),

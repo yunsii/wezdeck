@@ -127,6 +127,7 @@ start_relay() {
     WEZDECK_RELAY_CONTROL="$STATE/relay.sock" \
     WEZDECK_AGENT_PROFILE_SETTINGS_DIR="$STATE/agent-profiles" \
     WEZDECK_ACCESS_LEDGER="$STATE/access-ledger.json" \
+    WEZDECK_RESOURCE_PUSH_STATE_FILE="$STATE/resource-push.json" \
     WEZDECK_SESSION_PINS="$STATE/session-pins.json" \
     WEZDECK_CHAT_ORDER="$STATE/chat-order.json" \
     WEZDECK_SESSION_ANNOTATIONS="$STATE/session-annotations.json" \

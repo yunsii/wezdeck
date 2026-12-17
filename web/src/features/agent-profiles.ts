@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { trace } from '#/lib/client-trace'
+import type { AgentLogin } from '#/lib/resource-alerts'
 import { hostRead, hostWrite } from '#/lib/runtime-client'
 import { agentLabel } from './agent-avatar'
 
@@ -59,6 +60,8 @@ export type AgentProfile = {
   fable_model?: string
   subagent_model?: string
   quota?: AgentQuota
+  /** only with {quota: true}, claude only */
+  login?: AgentLogin
 }
 
 export type AgentProfilesData = {

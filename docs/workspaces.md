@@ -161,6 +161,32 @@ every minute while the page is open:
 | every Claude-family profile | fallback: the newest transcript under its config root — when its latest turn ended on an API error (`You've hit your 5-hour limit`, `403 No active subscription`), that error and its time; hidden once a newer limits snapshot exists |
 | `claude_kimi`, `codex`, `grok` | no usage endpoint (Codex rollouts carry plan limits only with ChatGPT login); like a sub2api subscription key, they rely on the transcript-error fallback by choice — no retry, no probe call |
 
+### Agent login expiry
+
+A Claude subscription login has a fixed end; past it every session fails with
+`Login reached its time limit · Please run /login` (2026-12-17). The host reads
+that end (`refreshTokenExpiresAt` in `~/.claude/.credentials.json`, the same
+instant `claude auth status` prints as `loginExpiresAt`; `agent_login.go`,
+never the tokens; an internal field, so a CLI that renames it silences this
+alert) with each `host.resources` read and the relay's 30 s check:
+
+That instant is the *latest* end: `claude auth status --text` prints a range
+(`between 2027-01-10 and 2027-01-13`), and the
+[official docs](https://code.claude.com/docs/en/authentication#check-when-a-stored-login-ends)
+say to sign in before the earlier date. Lead times therefore count from the
+earlier one, taken as three days before the latest (observed, not documented).
+
+| Before the earlier date | Banner | Push (`agent_login`, on by default, 我的 › 通知) |
+|---|---|---|
+| ≤ 3 days | warning | once |
+| ≤ 24 hours, and through the range | critical | once |
+| past the latest date | critical, until a new login | once |
+
+The banner opens 我的 › 智能体 › Claude, whose 登录 section shows both dates. A
+new `/login` clears it. If the CLI drops the credentials at the end, the last
+end seen (`~/.local/state/wezdeck/agent-login.json`) keeps the alert; a logout
+before the end raises none. Logs: `agent_login` (level changes, `outcome=emit`).
+
 ### Permission Profiles
 
 Agent family and permission mode are separate fields, both managed in the

@@ -295,6 +295,10 @@ export function AgentsPage() {
               key={selected.id}
               profile={selected}
               quota={quotaOf.get(selected.id)}
+              login={
+                quotas.data?.profiles.find(({ id }) => id === selected.id)
+                  ?.login
+              }
               quotaLoading={quotas.isPending}
               onCopy={() => void copyReference(selected.id)}
             />

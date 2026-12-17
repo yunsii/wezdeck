@@ -56,6 +56,17 @@ export type AutoDormantStatus = {
   }>
 }
 
+/** the Claude subscription login's end (agent_login.go) */
+export type AgentLogin = {
+  agent: string
+  /** unix ms: it may end any time from here */
+  ends_from: number
+  /** unix ms: it has ended by here */
+  expires_at: number
+  /** ok | warn | crit | expired */
+  level: string
+}
+
 export type ResourceSnapshot = {
   sampled_at: number
   system: { level: string; avail_bytes: number }
@@ -75,6 +86,8 @@ export type ResourceSnapshot = {
   processes?: WezdeckProcesses
   /** older hosts omit it */
   inotify?: InotifyUsage
+  /** absent when no login with a known end */
+  agent_login?: AgentLogin
 }
 
 export type ResourceAlert = {
@@ -86,6 +99,7 @@ export type ResourceAlert = {
     | 'cpu'
     | 'wezdeck'
     | 'inotify'
+    | 'agent-login'
     | 'monitor'
   level: 'warn' | 'crit' | 'unknown'
   value?: number
@@ -98,6 +112,9 @@ export type ResourceAlert = {
   comm?: string
   processes?: number
   instances?: number
+  /** agent-login: value = ms until it may end, when fetched */
+  agent?: string
+  expired?: boolean
 }
 
 const diskFreshMs = 13 * 60_000
@@ -178,6 +195,16 @@ export function resourceAlerts(
       instances: top?.instances,
     })
   }
+
+  const login = data.agent_login
+  if (login && login.level !== 'ok')
+    alerts.push({
+      source: 'agent-login',
+      level: login.level === 'warn' ? 'warn' : 'crit',
+      value: login.ends_from - now,
+      agent: login.agent,
+      expired: login.level === 'expired',
+    })
 
   const rank = { crit: 2, warn: 1, unknown: 0 }
   return alerts.sort((a, b) => rank[b.level] - rank[a.level])

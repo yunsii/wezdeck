@@ -15,6 +15,7 @@ import { markOwnScroll } from './chat-jump-trace'
 import { useConsoleMode, useRemoteState } from './console-mode'
 import { useDeviceState } from './device-state'
 import { RepoCapacityNotice, capacityWarning } from './repo-links-open'
+import { useLoginLeft } from './agent-login'
 import { useSessions } from './session-delete-state'
 import { useResourceAlertPreview } from './resource-alert-preview'
 import { useWezdeckRole } from './wezdeck-processes'
@@ -109,6 +110,7 @@ export function HostResourceNotice({
 }) {
   const { t } = useLingui()
   const roleName = useWezdeckRole()
+  const loginLeft = useLoginLeft()
   const alertText = (alert: ResourceAlert) => {
     const gib = ((alert.value ?? 0) / 1024 ** 3).toFixed(1)
     const pct = Math.round(alert.value ?? 0)
@@ -141,6 +143,8 @@ export function HostResourceNotice({
           ? t`inotify instances: ${used} / ${limit} (${comm} ×${count} holds ${held})`
           : t`inotify instances: ${used} / ${limit}`
       }
+      case 'agent-login':
+        return loginLeft(alert.value ?? 0, alert.expired)
       case 'monitor':
         return t`Resource monitor is stale`
     }
@@ -179,11 +183,13 @@ export function HostResourceNotice({
       >
         {offline
           ? t`Host connection interrupted`
-          : critical
-            ? t`Critical host resource pressure`
-            : primary?.level === 'warn'
-              ? t`Host resource warning`
-              : t`Resource monitor is stale`}
+          : primary?.source === 'agent-login'
+            ? alertText(primary)
+            : critical
+              ? t`Critical host resource pressure`
+              : primary?.level === 'warn'
+                ? t`Host resource warning`
+                : t`Resource monitor is stale`}
       </span>
       <NoticeIcon tone={tone} />
       <span className="min-w-0 flex-1 truncate">
@@ -198,6 +204,15 @@ export function HostResourceNotice({
         <Link
           to="/{-$locale}/console/me/$page"
           params={{ locale: localeParam, page: 'connection' }}
+          className={actionClass}
+        >
+          {action}
+        </Link>
+      ) : primary?.source === 'agent-login' ? (
+        <Link
+          to="/{-$locale}/console/me/$page"
+          params={{ locale: localeParam, page: 'agents' }}
+          hash={primary.agent}
           className={actionClass}
         >
           {action}

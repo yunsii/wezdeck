@@ -5,13 +5,21 @@ import type { ResourceAlert } from '#/lib/resource-alerts'
 import { useLocale } from '#/lib/locale-context'
 import { useResourceAlertPreview } from './resource-alert-preview'
 
-type Scenario = 'ok' | 'warn' | 'crit' | 'offline' | 'many'
+type Scenario = 'ok' | 'warn' | 'crit' | 'offline' | 'login' | 'many'
 
 const scenarios: Record<Scenario, ResourceAlert[]> = {
   ok: [],
   warn: [{ source: 'cpu', level: 'warn', value: 12, cpus: 20 }],
   crit: [{ source: 'memory', level: 'crit', value: 94 }],
   offline: [],
+  login: [
+    {
+      source: 'agent-login',
+      level: 'warn',
+      value: 60 * 3_600_000,
+      agent: 'claude',
+    },
+  ],
   many: [
     { source: 'memory', level: 'warn', value: 88 },
     { source: 'cpu', level: 'warn', value: 12, cpus: 20 },
@@ -23,6 +31,7 @@ const labels: Record<Scenario, { zh: string; en: string }> = {
   warn: { zh: 'CPU 警告', en: 'CPU warning' },
   crit: { zh: '内存严重', en: 'Critical memory' },
   offline: { zh: '主机离线', en: 'Host offline' },
+  login: { zh: '登录将过期', en: 'Login expiring' },
   many: { zh: '多告警', en: 'Multiple alerts' },
 }
 

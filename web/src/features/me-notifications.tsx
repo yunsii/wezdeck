@@ -151,6 +151,13 @@ function NotificationPrefsSections({
           disabled={disabled}
           onChange={(v) => onChange('host_offline', v)}
         />
+        <PrefRow
+          label={t`Agent login expiring`}
+          hint={t`Three days and one day before the Claude login may end, and when it has ended.`}
+          checked={prefs.agent_login}
+          disabled={disabled}
+          onChange={(v) => onChange('agent_login', v)}
+        />
       </section>
 
       <section className="grid divide-y divide-brand-edge rounded-panel bg-brand-surface px-3 py-1">

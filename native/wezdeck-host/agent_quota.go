@@ -79,6 +79,9 @@ func fillAgentQuotas(profiles []agentProfile) {
 			model = profiles[i].DefaultModel
 		}
 		profiles[i].Quota = agentQuotaFor(profiles[i].ID, model)
+		if profiles[i].ID == "claude" {
+			profiles[i].Login = readClaudeLogin(time.Now())
+		}
 	}
 }
 

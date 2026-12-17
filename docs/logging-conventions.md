@@ -62,6 +62,7 @@ via [`web-observability.md#session-return-flicker`](./web-observability.md#sessi
 Add a new category only when an existing one would dilute its meaning. Currently registered:
 
 - **habit snapshots** (systemd user journal): `category=habit_snapshot` with `event=generated|archived|failed`, period and duration; WSL relay writes `habit_report_read`, `habit_refresh` and `habit_schedule` outcomes.
+- **agent login**: relay `agent_login` records level transitions (`from` / `to` / `expires_at`), push emits and state-write failures, never a token ([`workspaces.md`](workspaces.md#agent-login-expiry)).
 - **resource alerts**: relay `resource_alert` records only level transitions and critical emit/state-write outcomes; Web `resource-alert` records global alert transitions and `banner` the top row's show / hide (`from` / `to` height, `held` px the reader's place moved by). `push_sent` records delivery or suppression without raw process data.
 - **scheduled tasks** (WSL relay): `scheduled_task` records successful user timer or cron changes by kind and operation, without logging cron command text; every signed `schedule.control` write also gets the shared `write` outcome row.
 - **session switching** (WSL relay): `session_switch` records source/target ids, outcome, pane, profile and startup latency without message text.

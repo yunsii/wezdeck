@@ -14,7 +14,9 @@ import { Field, FieldList } from '#/components/ui/field'
 import { Input } from '#/components/ui/input'
 import { SectionHeading } from '#/components/ui/section-heading'
 import { hostWrite } from '#/lib/runtime-client'
+import type { AgentLogin } from '#/lib/resource-alerts'
 import { AgentAvatar } from './agent-avatar'
+import { LoginFields } from './agent-login'
 import type { AgentProfile, AgentQuota } from './agent-profiles'
 import { patchProfile, useProfileWrite } from './agent-profiles'
 import { QuotaFields } from './agent-quota-view'
@@ -364,11 +366,13 @@ function ProfileManagement({ profile }: { profile: AgentProfile }) {
 export function AgentDetail({
   profile,
   quota,
+  login,
   quotaLoading,
   onCopy,
 }: {
   profile: AgentProfile
   quota?: AgentQuota
+  login?: AgentLogin
   quotaLoading?: boolean
   onCopy: () => void
 }) {
@@ -413,6 +417,11 @@ export function AgentDetail({
           </Button>
         </div>
       </div>
+      {login ? (
+        <Section title={t`Login`}>
+          <LoginFields login={login} />
+        </Section>
+      ) : null}
       <Section title={t`Quota`}>
         {quotaLoading ? (
           <ListSkeleton rows={2} rowClassName="px-1" />

@@ -11,6 +11,7 @@ export type PushEventKind =
   | 'ticket_verify'
   | 'resource_critical'
   | 'host_offline'
+  | 'agent_login'
   | 'badge'
   | 'test'
 
@@ -24,6 +25,7 @@ export type PushPrefs = {
   ticket_verify: boolean
   resource_critical: boolean
   host_offline: boolean
+  agent_login: boolean
   quiet_when_desk_active: boolean
 }
 
@@ -37,6 +39,8 @@ export const DEFAULT_PUSH_PREFS: PushPrefs = {
   ticket_verify: true,
   resource_critical: false,
   host_offline: false,
+  // at most three per login, and every one needs the user
+  agent_login: true,
   quiet_when_desk_active: true,
 }
 
@@ -114,6 +118,10 @@ export function normalizePushPrefs(raw: unknown): PushPrefs {
       typeof obj.host_offline === 'boolean'
         ? obj.host_offline
         : DEFAULT_PUSH_PREFS.host_offline,
+    agent_login:
+      typeof obj.agent_login === 'boolean'
+        ? obj.agent_login
+        : DEFAULT_PUSH_PREFS.agent_login,
     quiet_when_desk_active:
       typeof obj.quiet_when_desk_active === 'boolean'
         ? obj.quiet_when_desk_active
@@ -155,6 +163,9 @@ export function evaluatePushDelivery(
         return prefs.resource_critical
       case 'host_offline':
         return prefs.host_offline
+      case 'agent_login':
+        // a subscription stored before this switch existed has no value: on
+        return (prefs as Partial<PushPrefs>).agent_login !== false
       default:
         return false
     }
@@ -162,7 +173,11 @@ export function evaluatePushDelivery(
   if (!enabled) {
     return { deliver: false, silent: true, reason: 'pref_disabled' }
   }
-  if (event.kind === 'resource_critical' || event.kind === 'host_offline') {
+  if (
+    event.kind === 'resource_critical' ||
+    event.kind === 'host_offline' ||
+    event.kind === 'agent_login'
+  ) {
     if (focusedPaths.size > 0)
       return { deliver: false, silent: true, reason: 'foreground_web_alert' }
     return { deliver: true, silent: false }

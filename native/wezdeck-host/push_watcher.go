@@ -93,7 +93,12 @@ func (r *relay) runPushWatcher(ctx context.Context) {
 	})
 	resources := newResourcePushWatcher(r.sendPush)
 	w.tick()
-	resources.observe(readHostResources(), time.Now())
+	observeHost := func() {
+		data, now := readHostResources(), time.Now()
+		resources.observe(data, now)
+		observeAgentLogin(data.AgentLogin, now, r.sendPush)
+	}
+	observeHost()
 	ticker := time.NewTicker(pushPollInterval)
 	defer ticker.Stop()
 	nextResourceCheck := time.Now().Add(30 * time.Second)
@@ -109,7 +114,7 @@ func (r *relay) runPushWatcher(ctx context.Context) {
 				nextAttentionPrune = time.Now().Add(attentionPruneInterval)
 			}
 			if !time.Now().Before(nextResourceCheck) {
-				resources.observe(readHostResources(), time.Now())
+				observeHost()
 				nextResourceCheck = time.Now().Add(30 * time.Second)
 			}
 		}

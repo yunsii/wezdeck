@@ -73,6 +73,8 @@ type hostResourceStatus struct {
 	} `json:"memory"`
 	Processes wezdeckProcessStatus `json:"processes"`
 	Inotify   inotifyUsage         `json:"inotify"`
+	// the subscription login's end (agent_login.go); absent when unknown
+	AgentLogin *agentLogin `json:"agent_login,omitempty"`
 	// sessions put to sleep under pressure (session_auto_dormant.go)
 	AutoDormant autoDormantStatus       `json:"auto_dormant"`
 	History     []resourceHistorySample `json:"history,omitempty"`
@@ -128,6 +130,7 @@ func readHostResources() hostResourceStatus {
 	result.Memory.CPUs = runtime.NumCPU()
 	result.Processes = readWezdeckProcesses()
 	result.Inotify = readInotifyUsage()
+	result.AgentLogin = readClaudeLogin(time.Now())
 	root := resourceStateRoot()
 	var disk struct {
 		Heartbeat    int64   `json:"heartbeat_at_ms"`
