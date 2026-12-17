@@ -138,6 +138,8 @@ describe('listGroups', () => {
     const sessions = [
       member('a', { inbox: { in: false, handled_at: 30 } }),
       member('b', { status: 'done', inbox: { ...IN, event_at: 20 } }),
+      // never had anything to say: not yours to put away, it stays
+      member('c', { inbox: { in: false } }),
     ]
     const painted = group([row('g', {})])
     Object.assign(painted[0].chats[0], {
@@ -157,7 +159,7 @@ describe('listGroups', () => {
         ]),
       ]),
     ).toEqual([
-      ['active', [[['b'], 'b', ['b', 'c'], 1, 20]]],
+      ['active', [[['b', 'c'], 'b', ['b', 'c'], 1, 20]]],
       ['handled', [[['a'], 'a', ['a'], 0, 30]]],
     ])
   })

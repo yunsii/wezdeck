@@ -129,7 +129,10 @@ async function openWith(
         const { ids } = route.request().postDataJSON() as { ids: Array<string> }
         for (const item of host.sessions)
           if (ids.includes(String(item.id)))
-            Object.assign(item, { status: 'idle', inbox: { in: false } })
+            Object.assign(item, {
+              status: 'idle',
+              inbox: { in: false, handled_at: Date.now() },
+            })
         return reply({
           ok: true,
           recycle: { pending: false, reason: 'in_use' },

@@ -68,13 +68,18 @@ export function patchInbox(
     case 'archive':
       return {
         ...row,
-        inbox: { in: false, event_at: inbox.event_at },
+        inbox: { in: false, event_at: inbox.event_at, handled_at: now },
       }
     case 'snooze':
       return until > now
         ? {
             ...row,
-            inbox: { in: false, snooze_until: until, event_at: inbox.event_at },
+            inbox: {
+              in: false,
+              snooze_until: until,
+              event_at: inbox.event_at,
+              handled_at: now,
+            },
           }
         : { ...row, inbox: { ...inbox, snooze_until: undefined } }
     case 'star':

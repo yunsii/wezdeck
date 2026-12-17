@@ -34,10 +34,16 @@ export type ViewRepoGroup = Omit<ChatRepoGroup, 'chats' | 'key'> & {
 // a row you marked (待跟进) says so even while one of its sessions runs
 const URGENCY: Array<QueueSection> = ['problem', 'done', 'follow', 'running']
 
-/** the part of a row that sits in `list`; members not started yet stay with
- *  the live part, or with the only one there is */
+/** the part of a row that sits in `list`. Only what you put away (处理完,
+ *  稍后) leaves a live group: a member that never had anything to say stays,
+ *  and so do the ones not started yet */
 function partOf(chat: SessionChat, list: ListSection): SessionChat | undefined {
-  const sessions = chat.sessions.filter((row) => listSectionOf(row) === list)
+  const live = chat.sessions.some((row) => listSectionOf(row) === 'active')
+  const sessions = chat.sessions.filter((row) => {
+    const away =
+      listSectionOf(row) === 'handled' && Boolean(row.inbox?.handled_at)
+    return (live && !away ? 'active' : 'handled') === list
+  })
   if (sessions.length === chat.sessions.length) return chat
   const focus = resolveChatFocus(sessions)
   if (!focus) return undefined
@@ -75,6 +81,7 @@ export function listGroups(
         let at = 0
         let unread = false
         for (const row of part.sessions) {
+          if (listSectionOf(row) !== list) continue
           const section = sectionOf(row)
           const index = section ? URGENCY.indexOf(section) : -1
           if (index >= 0) band = Math.min(band, index)
