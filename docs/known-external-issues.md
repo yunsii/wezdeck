@@ -46,16 +46,28 @@ before closing the lid and turn off client auto-reconnect. Ends when the next
 RDP source is identified and a month passes without 4008 + 7031. Separate
 from Pad remote lag: [`remote-input-stickiness.md`](./remote-input-stickiness.md).
 
-## WSL mirrored mode churns on the `vgate0` VPN adapter
+## WSL mirrored mode churns on the `vgate0` adapter (OPPO Connect)
 
-Former #30 (2026-11-21). With the WireGuard / Wintun adapter "Rust Wintun
-Tunnel" up on Windows, WSL mirrored mode deletes and re-adds `eth1` about
-every 2 s (`ip monitor address`), and Chromium in WSL fails in-flight loads
-with `ERR_NETWORK_CHANGED` — why `web/tests/remote.cdp.test.ts` flakes in
-WSL; the release gate reruns files that failed only with it once
-(`scripts/dev/web-affected-tests.sh`). To settle it: disconnect that VPN and
-run `timeout 30 ip monitor address | grep -c '^Deleted .*eth1'`; 0 → file a
-WSL issue with `collect-wsl-logs.ps1`, still churning → look elsewhere.
+Former #30 (2026-11-21; cause confirmed 2026-12-17). `vgate0` ("Rust Wintun
+Tunnel") is not a VPN: OPPO Connect's `devicespace.exe` (service
+`O+Connect Service`, auto-start) creates it. While it exists, WSL mirrored
+mode deletes and re-adds its address about every 2 s, though Windows itself
+shows a steady address. Chromium in WSL then fails in-flight loads with
+`ERR_NETWORK_CHANGED`; curl and ping are fine. This is why
+`web/tests/remote.cdp.test.ts` flakes in WSL; the release gate reruns files
+that failed only with it once (`scripts/dev/web-affected-tests.sh`).
+
+- Check: `timeout 30 ip monitor address | grep -c '^Deleted'` (0 = quiet).
+  Match the interface by address; its `ethN` number changes.
+- Workaround: restart `O+Connect Service` from an elevated shell. On
+  2026-12-17 the adapter vanished, deletions went from about 5 per 10 s to 0,
+  and three Chromium loads logged no `ERR_NETWORK_CHANGED`. The service came
+  back without `vgate0`; what recreates the adapter is unknown.
+- Otherwise run browser checks in Chrome or Ego on Windows.
+
+Why WSL re-adds it is open; `vgate0` and Cloudflare WARP shared one IPv6
+link-local address, which may matter. Ends when the check stays 0 with
+`vgate0` up after a WSL or OPPO Connect upgrade.
 
 ## Claude Code drops text between thinking blocks
 
