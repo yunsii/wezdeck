@@ -11,7 +11,7 @@ import { createStore, del, get, set } from 'idb-keyval'
 import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 
-import { shrinkImage, uploadBlob } from '#/lib/upload'
+import { prepareImage, uploadBlob } from '#/lib/upload'
 import { rememberUploadedImage } from '#/lib/upload-image'
 import { dropToken, imageToken, insertTokens } from './composer-tokens'
 
@@ -147,9 +147,9 @@ export async function materializeAttachments(
       )
       continue
     }
-    const small = await shrinkImage(image.file)
-    const name = await uploadBlob(small, 'image/jpeg')
-    rememberUploadedImage(name, small)
+    const ready = await prepareImage(image.file)
+    const name = await uploadBlob(ready, ready.type)
+    rememberUploadedImage(name, ready)
     out.push(name)
   }
   return out

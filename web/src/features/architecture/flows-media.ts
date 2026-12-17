@@ -8,8 +8,8 @@ export const imageFlow: Diagram = {
   id: 'images',
   title: { zh: '图片的来回', en: 'Images, both ways' },
   summary: {
-    zh: '图片在网页端压缩后上传，回看时主机只发原图字节，缩略图由页面自己生成；主机不解码任何图片。',
-    en: 'Images are compressed in the web console before upload; to show them the host sends only the original bytes and the page makes its own thumbnails. The host never decodes an image.',
+    zh: '图片在 8 MB 以内原样上传，回看时主机只发原图字节，缩略图由页面自己生成；主机不解码任何图片。',
+    en: 'Images up to 8 MB are uploaded as picked; to show them the host sends only the original bytes and the page makes its own thumbnails. The host never decodes an image.',
   },
   numbered: true,
   lanes: [DEVICE, WSL],
@@ -19,14 +19,14 @@ export const imageFlow: Diagram = {
       lane: 'device',
       row: 0,
       title: { zh: '选图或粘贴', en: 'Pick or paste' },
-      sub: { zh: '先在浏览器里压缩', en: 'Compressed in the browser first' },
+      sub: { zh: '8 MB 以内发原图', en: 'Sent as picked up to 8 MB' },
       body: {
-        zh: '截图动辄几 MB 的 PNG，上传前在浏览器里缩到长边 1600 px 的 JPEG，Agent 照样看得清。',
-        en: 'A screenshot is megabytes of PNG; the browser shrinks it to a 1600 px JPEG first, which the agent reads just as well.',
+        zh: 'PNG、JPEG、WebP 在 8 MB 以内原样发送，长截图里的小字才看得清。相机照片会按原尺寸重新编码，去掉位置信息；超出上限或其他格式缩到长边 1600 px 的 JPEG。',
+        en: 'PNG, JPEG and WebP up to 8 MB go as picked, so small text in a long screenshot stays readable. A camera photo is re-encoded at its own size without its location; larger images and other formats become a 1600 px JPEG.',
       },
       impl: {
-        zh: 'web/src/lib/upload.ts（shrinkImage）。',
-        en: 'web/src/lib/upload.ts (shrinkImage).',
+        zh: 'web/src/lib/upload.ts（prepareImage）。',
+        en: 'web/src/lib/upload.ts (prepareImage).',
       },
     },
     {

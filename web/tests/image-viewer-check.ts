@@ -1,6 +1,8 @@
 // The image viewer's gestures on a phone, on a plain white picture (the case
 // where the old translucent white controls disappeared). Starts and ends with
 // one picked image in the composer.
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import type { Locator, Page } from '@playwright/test'
 import { expect } from 'vitest'
 
@@ -91,4 +93,10 @@ export async function assertImageViewerGestures(
   await expect.poll(() => viewer.count()).toBe(0)
   await thumbs.getByRole('button', { name: '移除图片' }).nth(1).click()
   await expect.poll(() => previews.count()).toBe(1)
+}
+
+/** A screenshot within the size limit is on the host byte for byte. */
+export function assertStoredAsPicked(dir: string, picked: Buffer) {
+  const name = readdirSync(dir).find((file) => /^img-.*\.png$/.test(file))
+  expect(name && picked.equals(readFileSync(join(dir, name)))).toBe(true)
 }

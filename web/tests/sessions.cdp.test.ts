@@ -1,6 +1,6 @@
 // tier: core — a hard cross-cutting scenario; runs in every full gate (docs/remote-access.md "Testing locally")
 // covers: web/src/features/console-sessions.tsx web/src/features/session-*
-// covers: web/src/features/chat-* web/src/features/image-viewer.tsx web/src/features/use-image-zoom.ts web/src/lib/image-zoom.ts
+// covers: web/src/features/chat-* web/src/features/image-viewer.tsx web/src/features/use-image-zoom.ts web/src/lib/image-zoom.ts web/src/lib/upload.ts web/src/lib/upload-image.ts
 // covers: web/src/features/device-state.ts web/src/features/console-me.tsx
 // covers: native/wezdeck-host/remote_*.go native/wezdeck-host/session_*.go
 // covers: native/wezdeck-host/agent_*.go native/wezdeck-host/claude_command.go
@@ -13,7 +13,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium, devices } from '@playwright/test'
 import type { Browser, Locator, Page } from '@playwright/test'
-import { assertImageViewerGestures } from './image-viewer-check'
+import {
+  assertImageViewerGestures,
+  assertStoredAsPicked,
+} from './image-viewer-check'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // Phone writes end to end (docs/remote-access.md "Writes"): enable writing,
@@ -450,9 +453,7 @@ async function sendsDataFile(
   box: Locator,
   tmux: (...args: Array<string>) => string,
 ) {
-  // the screenshot sent just before is stored shrunk to a JPEG
-  const files = readdirSync(uploadsDir)
-  expect(files.some((name) => /^img-.*\.jpg$/.test(name))).toBe(true)
+  assertStoredAsPicked(uploadsDir, onePixelPng)
   await page.getByTestId('composer-tools-button').click()
   await page.getByTestId('composer-pick-file').setInputFiles({
     name: '步数 导出.csv',

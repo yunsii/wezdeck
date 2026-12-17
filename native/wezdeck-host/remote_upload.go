@@ -29,7 +29,7 @@ import (
 const (
 	uploadChunkMax = 64 << 10 // decoded bytes per chunk
 	uploadFileMax  = 8 << 20
-	// data exports run to tens of MB; images stay small (shrunk on the phone)
+	// data exports run to tens of MB; images go as picked up to uploadFileMax
 	uploadDataFileMax   = 64 << 20
 	uploadChunksMax     = uploadFileMax / (32 << 10)
 	uploadDataChunksMax = uploadDataFileMax / (32 << 10)

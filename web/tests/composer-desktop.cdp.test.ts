@@ -576,7 +576,7 @@ async function clearThenLeaveMidUpload(page: Page, settle: () => void) {
     const key = (await cache.keys()).at(0)
     return key && (await cache.match(key))?.headers.get('content-type')
   })
-  expect(stored).toBe('image/jpeg')
+  expect(stored).toBe('image/png')
 }
 
 /** Hold uploads for navigation and drop image reads to verify local previews. */

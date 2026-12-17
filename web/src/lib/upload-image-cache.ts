@@ -3,7 +3,8 @@ import { forcedRemote, relayBase, roomQuery } from './remote-pairing'
 
 const CACHE_NAME = 'wezd-upload-originals-v1'
 const MAX_ENTRIES = 32
-const MAX_IMAGE_BYTES = 2 * 1024 * 1024
+// the host's limit for an image: any of them may be read back
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
 let writes = Promise.resolve()
 

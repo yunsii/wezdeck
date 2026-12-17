@@ -104,6 +104,8 @@ export const thumbQueryKey = (src: ImageSource) => [
   sourceKey(src),
 ]
 
+const READS_IN_FLIGHT = 4
+
 const originals = new Map<string, Promise<Blob>>()
 
 /** The original image, fetched once per page in 48 KB chunks. */
@@ -116,18 +118,32 @@ export function loadImageBlob(src: ImageSource): Promise<Blob> {
         const cached = await readCachedUpload(key)
         if (cached) return cached
       }
-      const parts: Array<Uint8Array> = []
-      let offset = 0
-      let mime = 'image/jpeg'
-      for (;;) {
-        const c = (await call(src, { offset })) as Chunk
-        mime = c.mime
-        const part = decode(c.data)
-        parts.push(part)
-        offset += part.length
-        if (part.length === 0 || offset >= c.size) break
+      const first = (await call(src, { offset: 0 })) as Chunk
+      const head = decode(first.data)
+      const parts = [head]
+      // the first answer tells the size and the host's chunk length; the
+      // rest comes a few at a time (an 8 MB original is ~170 round trips)
+      const count = head.length ? Math.ceil(first.size / head.length) : 1
+      let next = 1
+      let failed = false
+      const lane = async () => {
+        while (!failed && next < count) {
+          const n = next++
+          const offset = n * head.length
+          try {
+            const c = (await call(src, { offset })) as Chunk
+            const part = decode(c.data)
+            if (part.length !== Math.min(head.length, first.size - offset))
+              throw new Error('the image changed while it was read')
+            parts[n] = part
+          } catch (error) {
+            failed = true
+            throw error
+          }
+        }
       }
-      const blob = new Blob(parts as Array<BlobPart>, { type: mime })
+      await Promise.all(Array.from({ length: READS_IN_FLIGHT }, lane))
+      const blob = new Blob(parts, { type: first.mime })
       if (src.kind === 'upload') cacheUpload(key, blob)
       return blob
     })()

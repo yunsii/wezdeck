@@ -25,8 +25,13 @@ Reporting a problem from the web console (the toolbar above the composer,
 `session-composer.tsx`): add up to 5 images with 图片 or by pasting a
 screenshot into the focused input (text copied alongside an image still
 pastes as text)
-(thumbnails sit in the same row; the toolbar shows only on an approved device). Images are shrunk in the
-browser (long edge ≤ 1600 px, JPEG 0.82, `lib/upload.ts`); every file goes up
+(thumbnails sit in the same row; the toolbar shows only on an approved device). PNG, JPEG
+and WebP up to 8 MB go as picked on every connection (`prepareImage`,
+`lib/upload.ts`; shrinking made long screenshots unreadable). A JPEG with
+Exif (a camera photo) is redrawn upright at its own size (long edge ≤ 4096
+px), which drops its location. Larger images and other formats become a
+JPEG with a long edge ≤ 1600 px. Trace `image-upload {how, picked, sent}`
+says which happened. Every file goes up
 as signed `upload` chunks of 36 KB (small enough for one DataChannel
 message). If the relay changes mid-upload and loses its in-memory chunks,
 the browser starts the whole upload again with a new ID; then `send` names
@@ -81,7 +86,7 @@ thumbnail and opens the original. The sending page reuses the uploaded image byt
 action `upload.get {name, offset}` (`remote_upload_get.go`, bare `img-*`
 names inside the uploads dir only) answers `{mime, size, offset, data}`
 chunks of 48 KB that the web console reassembles into a blob (`lib/upload-image.ts`,
-cached per page, with small upload originals also cached in the browser for seven days), and the web console makes the thumbnail itself (createImageBitmap
+four chunks in flight, cached per page, with upload originals also cached in the browser for seven days), and the web console makes the thumbnail itself (createImageBitmap
 + canvas → a ≤720 px JPEG data URL, kept in the persisted query cache). The
 host decodes nothing — a small PNG declaring a huge size cost it gigabytes,
 and it had no webp decoder; a `thumb` field from an older page is ignored. The viewer fits the screen; pinch, wheel, `+` / `-` or the size button
