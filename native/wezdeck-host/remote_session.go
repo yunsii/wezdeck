@@ -736,13 +736,15 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 			return nil, err
 		}
 		loadedTranscript = t
-		e = settleClaudeAPIError(e, path, agent)
+		e = settlePrecompute(settleClaudeAPIError(e, path, agent), t, agent)
 		out["status"], out["running_kind"], out["ts"] = e.Status, e.RunningKind, e.TS
 		if agent == "claude" && e.Status == "done" && claudeLatestTurnFailed(path) {
 			out["turn_failed"] = true
 		}
 		if e.Status == "done" {
 			delete(out, "turn_started")
+		}
+		if e.RunningKind != "compacting" {
 			delete(out, "compact_started")
 		}
 		out["meta"] = sessionMetaWithPanePermission(e, path, agent, t, cwd, cmd, paneIndex, paneAlive, panePermission)
