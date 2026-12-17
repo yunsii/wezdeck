@@ -60,6 +60,13 @@ func (m *spawnMember) place(j newSessionJob, leader spawnLeader) {
 	}
 }
 
+// settle notes how the member's job ended.
+func (m *spawnMember) settle(j newSessionJob, leader spawnLeader) {
+	m.setStage(j.Stage)
+	m.Error, m.SessionID = j.Error, j.SessionID
+	m.place(j, leader)
+}
+
 type spawnGroup struct {
 	ID        string        `json:"id"`
 	Name      string        `json:"name"`

@@ -110,6 +110,21 @@ async function openWith(
             { id: 'codex', label: 'Codex' },
           ],
         })
+      case 'remote/repos':
+        return reply({
+          v: 1,
+          ok: true,
+          repos: ['pollo', 'fe1'].map((label) => ({
+            root: `/${label}`,
+            label,
+            agent_profile: 'claude',
+          })),
+        })
+      case 'remote/session.new':
+        host.writes.push(
+          route.request().postDataJSON() as Record<string, unknown>,
+        )
+        return reply({ available: false, error: 'no checkout today' })
       case 'remote/session.spawn': {
         const body = route.request().postDataJSON() as Record<string, unknown>
         host.writes.push(body)
@@ -309,6 +324,34 @@ describe('Session groups on the web', () => {
       .poll(() => page.getByTestId('group-progress').textContent())
       .toBe('1 等你确认 · 1 失败 · 1 进行中 · 1 创建中')
     await shot(page, 'group-folded')
+
+    // 在此组新建会话: whichever repository is picked
+    host.writes = []
+    await toggle.click({ button: 'right' })
+    await page.getByRole('menuitem', { name: '在此组新建会话' }).click()
+    const view = page.getByTestId('new-session-view')
+    const repository = view.getByRole('combobox', { name: '仓库' })
+    // the source session's repository first, and no longer the only one
+    await expect.poll(() => repository.textContent()).toContain('pollo')
+    await repository.focus()
+    await page.keyboard.press('Enter')
+    await page.getByRole('option', { name: 'fe1' }).click()
+    await expect.poll(() => repository.textContent()).toContain('fe1')
+    await view.getByPlaceholder('要它做什么？').fill('首页提速')
+    await shot(page, 'group-new-session')
+    await view.getByRole('button', { name: '创建会话' }).click()
+    await expect
+      .poll(() => host.writes)
+      .toEqual([
+        expect.objectContaining({
+          anchor_session_id: '升级',
+          repo: '/fe1',
+          prompt: '首页提速',
+        }),
+      ])
+    // refused: the form is back with the pick and the message
+    await view.getByText('no checkout today').waitFor()
+    expect(await repository.textContent()).toContain('fe1')
     await context.close()
   })
 })

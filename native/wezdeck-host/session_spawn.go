@@ -508,9 +508,7 @@ func launchSpawnGroup(w io.Writer, g *spawnGroup, only string) error {
 	jobs := map[int]string{}
 	record := func(i int, j newSessionJob) error {
 		return updateSpawnMember(g, i, func(m *spawnMember) bool {
-			m.setStage(j.Stage)
-			m.Error, m.SessionID = j.Error, j.SessionID
-			m.place(j, g.Leader)
+			m.settle(j, g.Leader)
 			return true
 		})
 	}
@@ -545,12 +543,7 @@ func launchSpawnGroup(w io.Writer, g *spawnGroup, only string) error {
 		if err := updateSpawnMember(g, i, func(m *spawnMember) bool { m.Job = job; return true }); err != nil {
 			return err
 		}
-		for {
-			if s := jobSnapshot(job).Stage; s != "creating" && s != "worktree" {
-				break
-			}
-			time.Sleep(100 * time.Millisecond)
-		}
+		waitJobCheckout(job)
 		// the list ties the session to its group by this checkout from here on
 		if err := updateSpawnMember(g, i, func(m *spawnMember) bool {
 			m.place(jobSnapshot(job), g.Leader)

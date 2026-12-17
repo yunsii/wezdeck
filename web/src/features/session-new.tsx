@@ -65,7 +65,7 @@ type NewSessionRequest = {
 let newSessionReq: NewSessionRequest = { round: 0 }
 const newSessionListeners = new Set<() => void>()
 
-/** Navigate into the guided 新会话 view; optional preset locks the group. */
+/** Navigate into the guided 新会话 view; optional preset keeps the group. */
 export function requestNewSession(preset?: NewSessionPreset, repo?: string) {
   newSessionReq = { round: newSessionReq.round + 1, preset, repo }
   for (const listener of newSessionListeners) listener()
@@ -271,6 +271,24 @@ function NewSessionGuidedForm({
   const repos = useRepositories()
   const sessions = useSessions()
   const agentProfiles = useAgentProfiles()
+  // a group may span repositories: it starts on the source session's
+  const [repo, setRepo] = useState(
+    () =>
+      seed.repo ?? preset?.repo ?? readPreference(preferenceKeys.repo) ?? '',
+  )
+  const known = repos.data?.repos ?? []
+  const repositories =
+    preset && !known.some(({ root }) => root === preset.repo)
+      ? [
+          { root: preset.repo, label: preset.repo.split('/').pop() ?? '' },
+          ...known,
+        ]
+      : known
+  const chosen = repositories.some(({ root }) => root === repo)
+    ? repo
+    : repositories[0]?.root || ''
+  // debugging a disabled agent is for the source session's repository only
+  const besideAnchor = Boolean(anchor) && chosen === preset?.repo
   const {
     available: availableProfiles,
     selected: selectedAgent,
@@ -279,10 +297,7 @@ function NewSessionGuidedForm({
   } = useAgentSelection(
     agentProfiles.data?.profiles ?? [],
     seed.agent ?? '',
-    Boolean(anchor),
-  )
-  const [repo, setRepo] = useState(
-    () => seed.repo ?? readPreference(preferenceKeys.repo) ?? '',
+    besideAnchor,
   )
   const [prompt, setPrompt] = useState(() => seed.prompt ?? '')
   const imageDraft = useNewSessionImages(anchor, prompt, setPrompt)
@@ -296,12 +311,6 @@ function NewSessionGuidedForm({
 
   useEscapeToBack(Boolean(picker), back)
 
-  const repositories = repos.data?.repos ?? []
-  const chosen =
-    preset?.repo ??
-    (repositories.some(({ root }) => root === repo)
-      ? repo
-      : repositories[0]?.root || '')
   const selectedRepo = repositories.find((r) => r.root === chosen)
   const repoLabel = selectedRepo?.label || chosen.split('/').pop() || ''
   const repoDefault = selectedRepo?.agent_profile || ''
@@ -323,7 +332,7 @@ function NewSessionGuidedForm({
     agentProfiles.data?.profiles ?? [],
     defaultDisabled || settingsError,
     repoDefault,
-    Boolean(anchor),
+    besideAnchor,
   )
   const agentOptions = settingsError
     ? [
@@ -398,13 +407,14 @@ function NewSessionGuidedForm({
         ...(anchor
           ? {
               anchor_session_id: anchor,
+              repo: chosen,
               group_name: nameGroup ? resolvedGroupName.trim() : undefined,
             }
           : { repo: chosen, new_group: true }),
         prompt: trimmed,
         attachments,
         agent_profile: chosenAgent || undefined,
-        debug_unavailable: Boolean(anchor && isUnavailable(chosenAgent)),
+        debug_unavailable: besideAnchor && isUnavailable(chosenAgent),
       })) as { job: string }
       rememberSessionChoices(anchor ? undefined : chosen)
       revokeComposerImages(images)
@@ -432,7 +442,7 @@ function NewSessionGuidedForm({
       if (viewingLocalJob()) {
         setNewSessionDraft({
           preset,
-          repo: anchor ? undefined : chosen,
+          repo: chosen,
           agent: effectiveAgent,
           prompt: trimmed,
           groupName: seedData.groupName,

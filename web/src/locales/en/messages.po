@@ -554,10 +554,10 @@ msgstr "after {names}"
 msgid "After deny, say in the box below what to do instead. \"Don't ask again\" and other options are at the desk."
 msgstr "After deny, say in the box below what to do instead. \"Don't ask again\" and other options are at the desk."
 
-#: src/features/session-new-panels.tsx:311
-#: src/features/session-new-panels.tsx:318
-#: src/features/session-new-panels.tsx:347
-#: src/features/session-new-panels.tsx:401
+#: src/features/session-new-panels.tsx:301
+#: src/features/session-new-panels.tsx:308
+#: src/features/session-new-panels.tsx:337
+#: src/features/session-new-panels.tsx:391
 #: src/features/session-spawn-card.tsx:425
 #: src/features/session-spawn-card.tsx:429
 msgid "Agent"
@@ -1365,7 +1365,7 @@ msgstr "Child tickets"
 msgid "Children"
 msgstr "Children"
 
-#: src/features/session-new.tsx:330
+#: src/features/session-new.tsx:339
 msgid "Choose an agent"
 msgstr "Choose an agent"
 
@@ -2084,7 +2084,7 @@ msgstr "Creating ticket…"
 msgid "Creating…"
 msgstr "Creating…"
 
-#: src/features/session-new-job.tsx:455
+#: src/features/session-new-job.tsx:459
 msgid "Creation did not finish. Retry or edit your message above."
 msgstr "Creation did not finish. Retry or edit your message above."
 
@@ -2937,7 +2937,7 @@ msgstr "Grant failed ({micError}) — retry"
 msgid "Green"
 msgstr "Green"
 
-#: src/features/session-new-panels.tsx:364
+#: src/features/session-new-panels.tsx:354
 #: src/features/session-purpose.tsx:96
 msgid "Group name"
 msgstr "Group name"
@@ -3932,8 +3932,8 @@ msgstr "New line"
 #: src/features/sent-history-row.tsx:119
 #: src/features/session-list.tsx:202
 #: src/features/session-new-header.tsx:41
-#: src/features/session-new-job.tsx:382
-#: src/features/session-new-job.tsx:382
+#: src/features/session-new-job.tsx:386
+#: src/features/session-new-job.tsx:386
 #: src/features/session-new.tsx:194
 msgid "New session"
 msgstr "New session"
@@ -3946,7 +3946,7 @@ msgstr "New session (a worktree and an agent)"
 msgid "New session (c)"
 msgstr "New session (c)"
 
-#: src/features/session-new.tsx:352
+#: src/features/session-new.tsx:361
 msgid "New session group"
 msgstr "New session group"
 
@@ -5414,7 +5414,7 @@ msgstr "Repositories"
 #: src/features/session-new-panels.tsx:259
 #: src/features/session-new-panels.tsx:266
 #: src/features/session-new-panels.tsx:289
-#: src/features/session-new-panels.tsx:401
+#: src/features/session-new-panels.tsx:391
 msgid "Repository"
 msgstr "Repository"
 
@@ -5426,7 +5426,7 @@ msgstr "Repository agent settings could not be read on the host. Saving is unava
 #~ msgid "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
 #~ msgstr "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
 
-#: src/features/session-new.tsx:491
+#: src/features/session-new.tsx:501
 msgid "Repository agent settings could not be read. Select an agent explicitly."
 msgstr "Repository agent settings could not be read. Select an agent explicitly."
 
@@ -6200,7 +6200,7 @@ msgstr "Sessions"
 #: src/features/session-list.tsx:157
 #: src/features/session-list.tsx:406
 #: src/features/session-new-header.tsx:27
-#: src/features/session-new-job.tsx:401
+#: src/features/session-new-job.tsx:405
 msgctxt "nav"
 msgid "Sessions"
 msgstr "Sessions"
@@ -6718,7 +6718,7 @@ msgstr "System and WSL disk, memory, swap, or sustained CPU load."
 #: src/features/me-repositories.tsx:147
 #: src/features/me-repositories.tsx:163
 #: src/features/me-repositories.tsx:264
-#: src/features/session-new-panels.tsx:358
+#: src/features/session-new-panels.tsx:348
 msgid "System default"
 msgstr "System default"
 
@@ -8236,7 +8236,7 @@ msgstr "Yesterday"
 msgid "You (initiator)"
 msgstr "You (initiator)"
 
-#: src/features/session-new-job.tsx:456
+#: src/features/session-new-job.tsx:460
 msgid "You can continue chatting here as soon as the session is ready…"
 msgstr "You can continue chatting here as soon as the session is ready…"
 

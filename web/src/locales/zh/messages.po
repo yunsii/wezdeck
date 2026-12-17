@@ -554,10 +554,10 @@ msgstr "等「{names}」"
 msgid "After deny, say in the box below what to do instead. \"Don't ask again\" and other options are at the desk."
 msgstr "拒绝后可以在下面输入框里告诉 Claude 该怎么做。「不再询问」等其他选项请在电脑上选。"
 
-#: src/features/session-new-panels.tsx:311
-#: src/features/session-new-panels.tsx:318
-#: src/features/session-new-panels.tsx:347
-#: src/features/session-new-panels.tsx:401
+#: src/features/session-new-panels.tsx:301
+#: src/features/session-new-panels.tsx:308
+#: src/features/session-new-panels.tsx:337
+#: src/features/session-new-panels.tsx:391
 #: src/features/session-spawn-card.tsx:425
 #: src/features/session-spawn-card.tsx:429
 msgid "Agent"
@@ -1362,7 +1362,7 @@ msgstr "子工单"
 msgid "Children"
 msgstr "子单"
 
-#: src/features/session-new.tsx:330
+#: src/features/session-new.tsx:339
 msgid "Choose an agent"
 msgstr "选择智能体"
 
@@ -2081,7 +2081,7 @@ msgstr "正在创建工单…"
 msgid "Creating…"
 msgstr "创建中…"
 
-#: src/features/session-new-job.tsx:455
+#: src/features/session-new-job.tsx:459
 msgid "Creation did not finish. Retry or edit your message above."
 msgstr "创建未完成，可在上方重试或修改消息后重发。"
 
@@ -2934,7 +2934,7 @@ msgstr "授权失败（{micError}），点此重试"
 msgid "Green"
 msgstr "绿"
 
-#: src/features/session-new-panels.tsx:364
+#: src/features/session-new-panels.tsx:354
 #: src/features/session-purpose.tsx:96
 msgid "Group name"
 msgstr "组名"
@@ -3929,8 +3929,8 @@ msgstr "换行"
 #: src/features/sent-history-row.tsx:119
 #: src/features/session-list.tsx:202
 #: src/features/session-new-header.tsx:41
-#: src/features/session-new-job.tsx:382
-#: src/features/session-new-job.tsx:382
+#: src/features/session-new-job.tsx:386
+#: src/features/session-new-job.tsx:386
 #: src/features/session-new.tsx:194
 msgid "New session"
 msgstr "新会话"
@@ -3943,7 +3943,7 @@ msgstr "新会话（新建工作树并启动智能体）"
 msgid "New session (c)"
 msgstr "新会话（c）"
 
-#: src/features/session-new.tsx:352
+#: src/features/session-new.tsx:361
 msgid "New session group"
 msgstr "新会话组"
 
@@ -5411,7 +5411,7 @@ msgstr "仓库"
 #: src/features/session-new-panels.tsx:259
 #: src/features/session-new-panels.tsx:266
 #: src/features/session-new-panels.tsx:289
-#: src/features/session-new-panels.tsx:401
+#: src/features/session-new-panels.tsx:391
 msgid "Repository"
 msgstr "仓库"
 
@@ -5423,7 +5423,7 @@ msgstr "无法读取主机上的仓库智能体设置，暂时无法保存。"
 #~ msgid "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
 #~ msgstr "无法读取主机上的仓库智能体设置。这里显示工作区默认值，暂时无法保存。"
 
-#: src/features/session-new.tsx:491
+#: src/features/session-new.tsx:501
 msgid "Repository agent settings could not be read. Select an agent explicitly."
 msgstr "仓库智能体设置无法读取，请明确选择智能体。"
 
@@ -6197,7 +6197,7 @@ msgstr "会话数"
 #: src/features/session-list.tsx:157
 #: src/features/session-list.tsx:406
 #: src/features/session-new-header.tsx:27
-#: src/features/session-new-job.tsx:401
+#: src/features/session-new-job.tsx:405
 msgctxt "nav"
 msgid "Sessions"
 msgstr "会话"
@@ -6715,7 +6715,7 @@ msgstr "系统盘、WSL 磁盘、内存、交换空间或持续的 CPU 高负载
 #: src/features/me-repositories.tsx:147
 #: src/features/me-repositories.tsx:163
 #: src/features/me-repositories.tsx:264
-#: src/features/session-new-panels.tsx:358
+#: src/features/session-new-panels.tsx:348
 msgid "System default"
 msgstr "系统默认"
 
@@ -8233,7 +8233,7 @@ msgstr "昨天"
 msgid "You (initiator)"
 msgstr "你（发起方）"
 
-#: src/features/session-new-job.tsx:456
+#: src/features/session-new-job.tsx:460
 msgid "You can continue chatting here as soon as the session is ready…"
 msgstr "会话就绪后即可在此继续对话…"
 

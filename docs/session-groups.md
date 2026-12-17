@@ -55,14 +55,21 @@ states (1 等你确认 · 1 进行中); open, it lists members in plan order, ea
 its repository's avatar (no repository name on the row or the open header). A member is the list's ordinary row (`session-row.tsx`, indented, smaller avatar): the dot says its state, no word does. Members without a session yet come last: 创建中, 启动失败
 (重试 / 移除) or 启动中断 (移除 only: the session may exist). Before any member
 has a session the group stands above the list. A checkout added by
-在此组新建会话 carries only the name, so it joins when a member of its
-repository is there. Down to one session with nothing pending, it is an
+在此组新建会话 in the source session's repository carries only the name, so it
+joins when a member of its repository is there. Down to one session with nothing pending, it is an
 ordinary row again.
+
+**在此组新建会话 in another repository** (`session_group_join.go`). The form
+starts on the source session's repository and any other can be picked. The new
+session then starts from that repository's latest mainline and is recorded as
+a member (`web-…`) of the source's group; a source in no recorded group gets
+one, with itself as first member. A failed start stays in the group as
+启动失败; sending it again from its page replaces that row.
 
 ## Decisions
 
 - **Base is the latest mainline** unless the plan says `current`. The web's
-  在此组新建会话 cuts from the source session's commit; for an unrelated task
+  在此组新建会话 cuts from the source session's commit (same repository); for an unrelated task
   that would carry along changes it has nothing to do with.
 - **The group has its own id.** Membership by branch description
   ([`remote-sessions.md`](remote-sessions.md#session-rpcs)) works inside one
@@ -85,7 +92,8 @@ ordinary row again.
   command do not undo each other.
 - `relay.log`: `session_spawn` (preview; launch with task, failure and time
   counts; `action=web_start` / `web_dismiss` / `web_retry` / `web_drop` with
-  the outcome), plus one `session_new` / `session_group_new` row per member. No
+  the outcome), plus one `session_new` / `session_group_new` row per member, and
+  `session_group_join` for a session added from another repository. No
   handoff text is logged. The browser traces `session-spawn` with the op.
 
 ## Not built yet

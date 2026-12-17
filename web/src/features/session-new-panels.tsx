@@ -266,7 +266,7 @@ export function NewSessionSetupCard({
               aria-label={t`Repository`}
               aria-haspopup="listbox"
               aria-expanded={picker === 'repo'}
-              disabled={sending || Boolean(group) || repositories.length < 2}
+              disabled={sending || repositories.length < 2}
               onClick={() => onOpenPicker('repo')}
               className="flex min-h-11 w-full items-center justify-between gap-2 rounded-card bg-brand-surface px-3 text-left text-body text-brand-text disabled:opacity-60"
             >
@@ -283,25 +283,15 @@ export function NewSessionSetupCard({
           ) : (
             <Select
               value={repo}
-              disabled={sending || Boolean(group) || repositories.length < 2}
+              disabled={sending || repositories.length < 2}
               onValueChange={onRepo}
               size="lg"
               aria-label={t`Repository`}
-              options={
-                group
-                  ? [
-                      {
-                        value: repo,
-                        label: repoLabel,
-                        icon: <RepoIcon repo={repoLabel} />,
-                      },
-                    ]
-                  : repositories.map(({ root, label }) => ({
-                      value: root,
-                      label,
-                      icon: <RepoIcon repo={label} />,
-                    }))
-              }
+              options={repositories.map(({ root, label }) => ({
+                value: root,
+                label,
+                icon: <RepoIcon repo={label} />,
+              }))}
             />
           )}
         </div>

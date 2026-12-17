@@ -325,7 +325,7 @@ export function NewSessionJobView({ jobId }: { jobId: string }) {
       preset:
         seed?.preset ??
         (anchor ? { repo, anchor, group: groupName || repoLabel } : undefined),
-      repo: anchor ? undefined : repo,
+      repo,
       agent: agentProfile,
       prompt,
       groupName: groupName || undefined,
@@ -347,7 +347,11 @@ export function NewSessionJobView({ jobId }: { jobId: string }) {
     try {
       const res = (await hostWrite('session.new', {
         ...(anchor
-          ? { anchor_session_id: anchor, group_name: groupName || undefined }
+          ? {
+              anchor_session_id: anchor,
+              repo: repo || undefined,
+              group_name: groupName || undefined,
+            }
           : { repo, new_group: true }),
         prompt: prompt.trim(),
         agent_profile: agentProfile || undefined,

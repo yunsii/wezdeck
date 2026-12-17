@@ -317,6 +317,18 @@ func startNewSession(args json.RawMessage) (any, error) {
 			return nil, fmt.Errorf("session.new: the group name needs 1–%d characters, one line", subjectMax)
 		}
 	}
+	if a.Anchor != "" && a.Repo != "" {
+		_, anchorRepo, anchorTree, err := sessionGroupTarget(a.Anchor)
+		if err != nil {
+			return nil, err
+		}
+		if a.Repo != anchorRepo {
+			if a.DebugUnavailable {
+				return nil, errors.New("session.new: unavailable profile debugging stays in the source session's repository")
+			}
+			return startSessionInGroupRepo(a.Anchor, anchorRepo, anchorTree, a.Repo, groupName, a.Agent, a.Prompt, a.Attachments)
+		}
+	}
 	allocate := a.Anchor == "" && (a.NewGroup || a.GroupName != nil)
 	if allocate {
 		if a.Name != "" || a.Description != "" {
