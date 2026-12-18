@@ -30,6 +30,17 @@ const memberRowLayout = (row: Locator) =>
     }
   })
 
+// Every row spans the list, so the right-hand kind labels share one edge.
+const rowEdges = (list: Locator) =>
+  list.locator('[role=option]').evaluateAll((els) =>
+    els.map((el) => {
+      const label = el.querySelector(
+        ':scope > span:first-child > span:last-child',
+      )!
+      return `${Math.round(el.getBoundingClientRect().width)}:${Math.round(label.getBoundingClientRect().right)}`
+    }),
+  )
+
 describe('Skills and / completion', () => {
   let browser: Browser
   let page: Page
@@ -59,7 +70,6 @@ describe('Skills and / completion', () => {
   it('completes / from the keyboard', async () => {
     const input = page.getByTestId('skills-demo-input')
     await input.click()
-    await input.fill('')
     await page.keyboard.type('/')
     const list = page.getByTestId('composer-completions')
     await list.waitFor({ timeout: 5_000 })
@@ -67,6 +77,7 @@ describe('Skills and / completion', () => {
     expect(await list.locator('[role=option]').first().innerText()).toContain(
       '/compact',
     )
+    expect(new Set(await rowEdges(list)).size).toBe(1)
     await page.keyboard.type('rev')
     const options = list.locator('[role=option]')
     await expect

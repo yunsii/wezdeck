@@ -155,7 +155,7 @@ export function CompletionList({
             className={
               item.kind === 'contact'
                 ? 'flex min-h-10 w-full flex-wrap items-center gap-x-2 gap-y-0.5 rounded-control px-2.5 py-1.5 text-left'
-                : 'grid min-h-10 gap-0.5 rounded-control px-2.5 py-1.5 text-left'
+                : 'grid min-h-10 w-full gap-0.5 rounded-control px-2.5 py-1.5 text-left'
             }
           >
             {item.kind === 'contact' ? (
