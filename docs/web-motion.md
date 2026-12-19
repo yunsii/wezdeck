@@ -224,13 +224,13 @@ a scroll animation on every switch (1910 → 2694 over ~150 ms). For
 `LANDING_MS` after landing (extended while it grows) growth jumps to the
 landing target inside the ResizeObserver callback, which runs before paint
 (`useLandBeforePaint` / `grewWhileLanding`, `chat-scroll.ts`; `chat-landing.ts`):
-normally the bottom, or — when newly completed (`status === 'done'`) or
-running (`status === 'running'`, with no waiting prompt card or pending send)
-and the latest message itself is taller than the viewport — the start of that
+normally the bottom, or — when newly completed (`status === 'done'`, with no
+waiting prompt card or pending send) and the latest message itself is taller
+than the viewport — the start of that
 latest message (leaving `StickyPrompt` clearance when unpinned, so the reader
 starts from the top instead of only seeing the tail, with `JumpLatest` to skip
 to the end; traced as `chat-land`; `chat-landing.cdp`, 交互调试 › 进入会话的长回复落点). Later
-opens (`idle`) land straight at the bottom. A question whose bottom lands exactly
+opens (`idle`) and running sessions land at the bottom and follow (since 2026-12-19). A question whose bottom lands exactly
 at the sticky clearance line counts as out of view, so its prompt remains visible.
 Messages brought in by the first
 post-mount fetch over a persisted IndexedDB cache also advance the reveal

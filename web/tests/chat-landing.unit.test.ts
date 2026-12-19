@@ -10,8 +10,8 @@ import {
 import { hasPromptPanel } from '#/features/session-elicitation'
 import type { Detail } from '#/features/console-sessions'
 
-describe('shouldLandLatestTop (newly done and running sessions)', () => {
-  it('is true for done or running sessions with no pending send or prompt card', () => {
+describe('shouldLandLatestTop (newly done sessions)', () => {
+  it('is true for done sessions with no pending send or prompt card', () => {
     expect(
       shouldLandLatestTop({
         status: 'done',
@@ -19,13 +19,16 @@ describe('shouldLandLatestTop (newly done and running sessions)', () => {
         hasPrompt: false,
       }),
     ).toBe(true)
+  })
+
+  it('is false for running sessions: the thread lands pinned and follows', () => {
     expect(
       shouldLandLatestTop({
         status: 'running',
         pendingCount: 0,
         hasPrompt: false,
       }),
-    ).toBe(true)
+    ).toBe(false)
   })
 
   it('is false on subsequent opens (idle) or waiting / pending states', () => {
@@ -126,9 +129,10 @@ describe('resolveLandingPreference (the read flip done→idle never snaps to bot
       lockedBottom: Boolean(waiting.forceBottom),
     })
     expect(onOpen).toBe(false)
-    // User clicks Allow within the landing window -> status flips waiting → running, hasPrompt → false
+    // User clicks Allow within the landing window and the turn finishes at
+    // once -> status flips waiting → done, hasPrompt → false
     const afterAllow = landingPolicy({
-      status: 'running',
+      status: 'done',
       pendingCount: 0,
       hasPrompt: false,
     })

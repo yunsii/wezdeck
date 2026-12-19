@@ -4,7 +4,7 @@
 // visible viewport, landing strictly at the bottom clips its start off the top
 // and leaves only its tail on screen. Land at the start of the latest message
 // in that case — leaving room for StickyPrompt when unpinned — while later
-// visits (`idle`) and live/waiting sessions land directly at the bottom.
+// visits (`idle`) and running/waiting sessions land directly at the bottom.
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 
 import { trace } from '#/lib/client-trace'
@@ -21,9 +21,12 @@ export type LandingDecision = {
 }
 
 /**
- * Newly completed (`done`) and active (`running`) sessions open from the start
- * of a tall latest message; subsequent opens (`idle`), pending sends and
- * waiting prompt cards land directly at the bottom.
+ * Newly completed (`done`) sessions open from the start of a tall latest
+ * message; running sessions, subsequent opens (`idle`), pending sends and
+ * waiting prompt cards land directly at the bottom. A running session used to
+ * land there too (2026-11-27): that unpinned the thread, so an Agy session —
+ * a long reply per turn, taller than a Pad's thread — stopped following the
+ * new messages on every open (2026-12-19).
  */
 export function shouldLandLatestTop({
   status,
@@ -34,11 +37,7 @@ export function shouldLandLatestTop({
   pendingCount: number
   hasPrompt: boolean
 }): boolean {
-  return (
-    (status === 'done' || status === 'running') &&
-    pendingCount === 0 &&
-    !hasPrompt
-  )
+  return status === 'done' && pendingCount === 0 && !hasPrompt
 }
 
 export type LandingTarget = {
@@ -156,7 +155,7 @@ export function useSettleOnCountChange(params: {
 
 /**
  * Latch the latest-top landing preference for one mounted session visit:
- * once opened on a newly `done` (or `running`) session, a background
+ * once opened on a newly `done` session, a background
  * `done → idle` flip (the 收件箱 read, `useInboxRead`, ~1.5 s after open) must not revert
  * the landing target to `bottom` while layout is still settling. Sending a
  * new message or receiving an interactive prompt card (`forceBottom`) does
