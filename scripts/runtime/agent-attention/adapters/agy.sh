@@ -105,13 +105,34 @@ if [[ "${WEZDECK_AGY_MANAGED:-0}" == 1 && -n "${TMUX_PANE:-}" && -n "$payload" ]
       (if has("fullyIdle") then "1" else "0" end),
       (if has("fullyIdle") then (.fullyIdle | tostring) else "" end),
       (.terminationReason // "" | tostring),
+      (.parentConversationId // "" | tostring),
       "_"
     ] | join("\u001f")
   ' <<<"$payload" 2>/dev/null || true)"
 
-  session_id="" prompt_summary="" ask_q="" err_text="" has_fully_idle="0" fully_idle="" term_reason="" _sentinel=""
+  session_id="" prompt_summary="" ask_q="" err_text="" has_fully_idle="0" fully_idle="" term_reason="" parent_id="" _sentinel=""
   if [[ -n "$parsed" ]]; then
-    IFS=$'\x1f' read -r session_id prompt_summary ask_q err_text has_fully_idle fully_idle term_reason _sentinel <<<"$parsed"
+    IFS=$'\x1f' read -r session_id prompt_summary ask_q err_text has_fully_idle fully_idle term_reason parent_id _sentinel <<<"$parsed"
+  fi
+
+  # Subagents run inside the parent's agy process, inherit its TMUX_PANE and
+  # fire every hook under their own conversationId. Emitting them made each
+  # subagent SessionStart look like /clear in the pane, so the Web console
+  # jumped to the subagent's chat. The parent stays running through its
+  # fullyIdle=false Stop, so subagent hooks carry nothing the pane needs.
+  if [[ -n "$session_id" && -n "$parent_id" && "$parent_id" != "$session_id" ]]; then
+    if [[ "$action" == "pane-evict" ]]; then
+      # shellcheck disable=SC1091
+      . "$script_dir/../../runtime-log-lib.sh" 2>/dev/null || true
+      WEZTERM_RUNTIME_LOG_SOURCE="agent-attention-adapter-agy.sh"
+      if declare -F runtime_log_info >/dev/null 2>&1; then
+        runtime_log_info attention "agy subagent hook skipped" \
+          "provider=agy" "raw_event=SessionStart" \
+          "session_id=$session_id" "parent_id=$parent_id" \
+          "tmux_pane=${TMUX_PANE:-}" 2>/dev/null || true
+      fi
+    fi
+    session_id=""
   fi
 
   if [[ -n "$session_id" ]]; then

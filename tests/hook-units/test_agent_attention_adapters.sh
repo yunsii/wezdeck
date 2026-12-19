@@ -414,6 +414,25 @@ last_jrn_prov="$(tail -n 1 "$WEZTERM_ATTENTION_JOURNAL_FILE" | jq -r '.provider 
 last_jrn_raw="$(tail -n 1 "$WEZTERM_ATTENTION_JOURNAL_FILE" | jq -r '.raw_event // ""')"
 assert_eq "Transition journal records provider=agy" "agy" "$last_jrn_prov"
 assert_eq "Transition journal records raw_event=Stop" "Stop" "$last_jrn_raw"
+# Subagents fire hooks from the parent's pane under their own
+# conversationId; none may touch the pane's state (each SessionStart once
+# archived the parent as if /clear ran, and the Web jumped to the subagent).
+parent_rev="$(jq -r '.rev // 0' "$(state_file_in "$sandbox")")"
+: >"$WEZTERM_RUNTIME_LOG_FILE"
+printf '%s' '{"conversationId":"agy-sub-1","parentConversationId":"agy-session-1","rootConversationId":"agy-session-1","hookEventName":"SessionStart"}' \
+  | "$agy_adapter" pane-evict >/dev/null 2>&1 || true
+printf '%s' '{"conversationId":"agy-sub-1","parentConversationId":"agy-session-1","hookEventName":"PreInvocation","lastUserInput":"draw it"}' \
+  | "$agy_adapter" running >/dev/null 2>&1 || true
+sub_stop="$(printf '%s' '{"conversationId":"agy-sub-1","parentConversationId":"agy-session-1","hookEventName":"Stop","terminationReason":"NO_TOOL_CALL","fullyIdle":true}' | "$agy_adapter" done)"
+assert_eq "Agy subagent hooks leave attention state untouched" "$parent_rev" "$(jq -r '.rev // 0' "$(state_file_in "$sandbox")")"
+assert_eq "Agy subagent gets no entry" "" "$(field_for "$sandbox" "agy-sub-1" "status")"
+assert_eq "Agy parent entry survives subagent SessionStart" "done" "$(field_for "$sandbox" "agy-session-1" "status")"
+assert_eq "Agy subagent Stop still returns stop decision" '{"decision":"stop"}' "$sub_stop"
+if grep -q 'agy subagent hook skipped' "$WEZTERM_RUNTIME_LOG_FILE" 2>/dev/null; then
+  pass=$((pass+1)); echo "  ✓ Agy subagent SessionStart logs skip breadcrumb"
+else
+  fail=$((fail+1)); echo "  ✗ Agy subagent SessionStart missing skip breadcrumb" >&2
+fi
 AGENT_HOOKS_HOME="$sandbox/home" bash "$repo_root/scripts/dev/agent-hooks.sh" install --provider agy >/dev/null
 if AGENT_HOOKS_HOME="$sandbox/home" bash "$repo_root/scripts/dev/agent-hooks.sh" check --provider agy --quiet; then
   pass=$((pass+1)); echo "  ✓ Agy agent-hooks install and check healthy"
