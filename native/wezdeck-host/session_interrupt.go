@@ -55,7 +55,7 @@ func interruptSession(e attention.Entry) (any, error) {
 		return nil, errors.New("the session has no running turn")
 	}
 	reply := map[string]any{"v": 1, "ok": true, "interrupted": true}
-	if entryInterrupted(e, marker) {
+	if sessionInterrupted(e, marker) {
 		return reply, nil
 	}
 	capture := func() ([]byte, error) {

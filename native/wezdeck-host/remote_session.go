@@ -301,7 +301,7 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 				}
 			}
 			e = readOnlyEntry(e)
-		} else if entryInterrupted(e, interrupt) {
+		} else if sessionInterrupted(e, interrupt) {
 			e.Status = "idle"
 			e.RunningKind = ""
 		} else if agentShutdown(e) {
@@ -595,7 +595,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 			!isAgentPaneSnap(paneSnap[e.TmuxSocket+"|"+e.TmuxPane], e) {
 			readOnly = true
 		}
-		interrupted = !readOnly && paneAlive && entryInterrupted(e, interrupt)
+		interrupted = !readOnly && paneAlive && sessionInterrupted(e, interrupt)
 		if readOnly {
 			e = readOnlyEntry(e)
 		} else if agentShutdown(e) {
