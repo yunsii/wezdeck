@@ -37,7 +37,7 @@ func TestLastClaudeInterrupt(t *testing.T) {
 		{"plain prompt", []string{claudeRow("user", ts, `"hi"`, false)}, 0},
 	}
 	for _, c := range cases {
-		if got := lastClaudeInterrupt([]byte(strings.Join(c.rows, "\n") + "\n")); got != c.want {
+		if got := lastClaudeInterrupt([]byte(strings.Join(c.rows, "\n")+"\n"), false); got != c.want {
 			t.Errorf("%s: got %d want %d", c.name, got, c.want)
 		}
 	}

@@ -72,14 +72,15 @@ func claudeInterruptAt(path string) int64 {
 	if err != nil {
 		return 0
 	}
-	at := lastClaudeInterrupt(data)
+	at := lastClaudeInterrupt(data, false)
 	claudeInterruptCache.Store(path, claudeInterruptScan{size: info.Size(), mtime: info.ModTime(), at: at})
 	return at
 }
 
 // lastClaudeInterrupt returns the interrupt row's time when it is the newest
-// main-chain user/assistant row, else 0.
-func lastClaudeInterrupt(data []byte) int64 {
+// user/assistant row, else 0. Main-chain rows only, unless sidechain: a
+// subagent's own transcript is all sidechain rows.
+func lastClaudeInterrupt(data []byte, sidechain bool) int64 {
 	var at int64
 	for _, line := range bytes.Split(data, []byte{'\n'}) {
 		line = bytes.TrimSpace(line)
@@ -95,7 +96,7 @@ func lastClaudeInterrupt(data []byte) int64 {
 		if json.Unmarshal(line, &row) != nil {
 			continue
 		}
-		if (row.Type != "user" && row.Type != "assistant") || row.IsSidechain {
+		if (row.Type != "user" && row.Type != "assistant") || (row.IsSidechain && !sidechain) {
 			continue
 		}
 		at = 0

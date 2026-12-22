@@ -48,10 +48,11 @@ const (
 )
 
 type subagentScan struct {
-	size     int64
-	tools    int
-	lastTool string
-	started  string
+	size        int64
+	interrupted bool // its last row is "[Request interrupted by user…]"
+	tools       int
+	lastTool    string
+	started     string
 }
 
 var (
@@ -115,6 +116,12 @@ func scanSubagentTranscript(path string, size int64) subagentScan {
 			}
 		}
 	}
+	// A subagent stopped by TaskStop or Esc never gets "finished" in its meta;
+	// the interrupt row is the only end mark. Listed as stale, it hung on for
+	// two hours (2026-12-22).
+	if tail, err := readTailFile(path, claudeInterruptTailWindow); err == nil {
+		out.interrupted = lastClaudeInterrupt(tail, true) != 0
+	}
 	subagentMu.Lock()
 	subagentCache[path] = out
 	subagentMu.Unlock()
@@ -157,7 +164,7 @@ func subagentsOf(path string) []subagent {
 		} else if info, err := os.Stat(m); err == nil {
 			active = info.ModTime()
 		}
-		if meta.Finished {
+		if meta.Finished || scan.interrupted {
 			continue
 		}
 		// the transcript's first row, else the meta file (written at launch)

@@ -72,3 +72,31 @@ func TestSubagentsOfKeepsLaunchOrder(t *testing.T) {
 		_ = os.Chtimes(filepath.Join(sub, "agent-mmm.jsonl"), later, later)
 	}
 }
+
+// A subagent stopped with TaskStop or Esc never gets "finished" in its meta:
+// its last row is the interrupt. It leaves at once instead of hanging on as
+// stale for two hours.
+func TestSubagentsOfDropsInterrupted(t *testing.T) {
+	dir := t.TempDir()
+	parent := filepath.Join(dir, "sess.jsonl")
+	sub := filepath.Join(dir, "sess", "subagents")
+	_ = os.MkdirAll(sub, 0o755)
+	_ = os.WriteFile(parent, []byte("{}\n"), 0o600)
+	write := func(name, body string) { _ = os.WriteFile(filepath.Join(sub, name), []byte(body), 0o600) }
+	for _, id := range []string{"killed", "resumed"} {
+		write("agent-"+id+".meta.json", `{"agentType":"general-purpose","description":"`+id+`"}`)
+	}
+	start := `{"isSidechain":true,"type":"user","timestamp":"2026-12-22T09:18:52Z","message":{"content":"review"}}
+{"isSidechain":true,"type":"assistant","timestamp":"2026-12-22T09:19:00Z","message":{"content":[{"type":"tool_use","name":"Bash","input":{"command":"git diff"}}]}}
+{"isSidechain":true,"type":"user","timestamp":"2026-12-22T09:20:09Z","message":{"content":[{"type":"text","text":"[Request interrupted by user]"}]}}
+`
+	write("agent-killed.jsonl", start+`{"type":"api-request","timestamp":"2026-12-22T09:20:10Z"}
+`)
+	// an interrupt followed by more work is not the end
+	write("agent-resumed.jsonl", start+`{"isSidechain":true,"type":"assistant","timestamp":"2026-12-22T09:21:00Z","message":{"content":[{"type":"text","text":"go on"}]}}
+`)
+	got := subagentsOf(parent)
+	if len(got) != 1 || got[0].ID != "resumed" {
+		t.Fatalf("want only the resumed one, got %+v", got)
+	}
+}
