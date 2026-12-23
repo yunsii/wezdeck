@@ -607,10 +607,14 @@ reconcile_live_sessions() {
     coords="$(tmux display-message -p -t "$pane" '#{socket_path}|#{session_name}|#{window_id}|#{window_name}')"
     IFS='|' read -r socket session window name <<< "$coords"
     [[ -n "$socket" && -n "$session" && -n "$window" ]] || continue
-    old="$(jq -r --arg socket "$socket" --arg pane "$pane" \
-      '[.entries // {} | to_entries[] | select(.value.tmux_socket == $socket and .value.tmux_pane == $pane)] | length' <<< "$attention_json")"
-    [[ "$old" == 0 ]] || continue
     sid="$(tmux show-options -p -v -t "$pane" @wezterm_agent_session_id 2>/dev/null || true)"
+    # A restart renumbers panes, so an entry naming this pane may belong to
+    # another session that moved away; only an entry for this pane's own pin
+    # (or any entry, when the pane has no pin) means it is already bound.
+    old="$(jq -r --arg socket "$socket" --arg pane "$pane" --arg sid "$sid" \
+      '[.entries // {} | to_entries[] | select(.value.tmux_socket == $socket and .value.tmux_pane == $pane)
+        | select($sid == "" or .key == $sid)] | length' <<< "$attention_json")"
+    [[ "$old" == 0 ]] || continue
     discovered=0
     if ! agent_session_id_usable "$sid"; then
       sid="$(pending_session_for_pane "$pane" true)"

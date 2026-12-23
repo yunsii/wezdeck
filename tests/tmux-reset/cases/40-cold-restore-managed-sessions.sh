@@ -266,4 +266,25 @@ tmux_test_assert_eq "running|$running_pane" "$(jq -r --arg sid "$running_sid" '[
   'rebind must preserve an active turn instead of marking it done'
 tmux_test_assert_eq imported=0 "$(bash "$persist" reconcile)" 'repeated reconcile must not duplicate pinned sessions'
 
+# A restart renumbers panes: another session's stale entry may still name the
+# pane a resumed agent now runs in (2026-12-23, %41).
+moved_sid=77777777-8888-9999-aaaa-bbbbbbbbbbbb
+reused_sid=66666666-7777-8888-9999-aaaaaaaaaaaa
+reused_pane="$(tmux new-window -d -P -F '#{pane_id}' -t "$session:" -n reused-pane -c "$TEST_ROOT/main" \
+  "$TEST_SHIM_DIR/codex 300")"
+tmux set-option -p -t "$reused_pane" @wezterm_pane_role agent-cli:codex
+tmux set-option -p -t "$reused_pane" @wezterm_agent_session_id "$reused_sid"
+reused_socket="$(tmux display-message -p -t "$reused_pane" '#{socket_path}')"
+state_tmp="$(mktemp "$TEST_ROOT/attention.XXXXXX")"
+jq --arg sid "$moved_sid" --arg pane "$reused_pane" --arg socket "$reused_socket" \
+  '.entries[$sid] = {session_id:$sid,status:"done",ts:123,tmux_pane:$pane,tmux_socket:$socket}' \
+  "$WEZDECK_ATTENTION_STATE_PATH" > "$state_tmp"
+mv "$state_tmp" "$WEZDECK_ATTENTION_STATE_PATH"
+out="$(bash "$persist" reconcile)"
+tmux_test_assert_eq imported=1 "$out" \
+  'a stale entry for another session on a renumbered pane must not hide the pane own pin'
+tmux_test_assert_eq "$reused_pane" "$(jq -r --arg sid "$reused_sid" '.entries[$sid].tmux_pane' "$WEZDECK_ATTENTION_STATE_PATH")" \
+  'the resumed agent must bind to the reused pane'
+tmux_test_assert_eq imported=0 "$(bash "$persist" reconcile)" 'reconcile must stay idempotent after a renumbered pane'
+
 printf 'PASS cold-restore-managed-sessions\n'
