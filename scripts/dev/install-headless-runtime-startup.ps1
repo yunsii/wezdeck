@@ -45,6 +45,8 @@ if ($Boot) {
     if (-not $admin) { throw 'Registering a task that runs before sign-in needs an elevated PowerShell.' }
     # S4U runs before anyone signs in and stores no password, so a password change cannot break it.
     # It gets no desktop; the keepalive needs none, and relay / tmux restore start from WSL systemd.
+    # RunLevel Limited does not filter an S4U token, so Windows programs WSL starts over this route
+    # are elevated until the watchdog switches the default route at sign-in (wsl-interop-route.sh).
     $bootTrigger = New-ScheduledTaskTrigger -AtStartup
     # A short delay lets the WSL and network services settle; the task does not retry a failed launch.
     $bootTrigger.Delay = 'PT1M'
@@ -74,7 +76,10 @@ if ($existing) {
   $wslSettings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
   Register-ScheduledTask -TaskName $wslTaskName -Action $wslAction -Trigger $trigger -Principal $principal -Settings $wslSettings -Description 'Keep the WezDeck WSL distribution running without a terminal.' | Out-Null
 }
-$watchdog = '$distro = ' + "'" + $Distro + "'" + [Environment]::NewLine + @'
+# Embedded, so the watchdog keeps working when this checkout moves.
+$routeScript = Join-Path (Split-Path -Parent $PSScriptRoot) 'runtime\wsl-interop-route.sh'
+$routeBase64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($routeScript))
+$watchdog = '$distro = ' + "'" + $Distro + "'" + [Environment]::NewLine + '$interopRoute = ' + "'" + $routeBase64 + "'" + [Environment]::NewLine + @'
 $ErrorActionPreference = 'Stop'
 $state = Join-Path $env:LOCALAPPDATA 'wezterm-runtime\state'
 $reclaim = Join-Path $state 'disk-reclaim\status.json'
@@ -133,6 +138,37 @@ function Get-RunningDistro {
     return $names -contains $distro
   } finally { $process.Dispose() }
 }
+# The boot task's WSL route carries an administrator token; see wsl-interop-route.sh.
+# /run/WSL belongs to root, which wsl.exe grants the distribution's own user.
+function Update-InteropRoute {
+  $start = New-Object Diagnostics.ProcessStartInfo
+  $start.FileName = Join-Path ([Environment]::SystemDirectory) 'wsl.exe'
+  $start.Arguments = '--distribution ' + $distro + ' --user root --cd / --exec /bin/sh -s'
+  $start.UseShellExecute = $false
+  $start.CreateNoWindow = $true
+  $start.RedirectStandardInput = $true
+  $start.RedirectStandardOutput = $true
+  $start.RedirectStandardError = $true
+  $process = [Diagnostics.Process]::Start($start)
+  try {
+    $stdout = $process.StandardOutput.ReadToEndAsync()
+    $stderr = $process.StandardError.ReadToEndAsync()
+    # Raw bytes: the StreamWriter may put a BOM in front of the script.
+    $bytes = [Convert]::FromBase64String($interopRoute)
+    $process.StandardInput.BaseStream.Write($bytes, 0, $bytes.Length)
+    $process.StandardInput.BaseStream.Flush()
+    $process.StandardInput.Close()
+    if (!$process.WaitForExit(20000)) {
+      $process.Kill()
+      return 'interop=unknown action=timeout'
+    }
+    $line = ($stdout.Result -replace '\s+', ' ').Trim()
+    if ($line -notmatch '^interop=') { return "interop=unknown action=error exit=$($process.ExitCode)" }
+    return $line
+  } catch {
+    return 'interop=unknown action=error detail=' + ($_.Exception.Message -replace '\s+', ' ')
+  } finally { $process.Dispose() }
+}
 function Invoke-EnsureRuntime {
   # The existing ensure script uses exit, so invoke a separate console-free child.
   $ensure = Join-Path $env:USERPROFILE '.wezterm-x\scripts\ensure-wezdeck-runtime.ps1'
@@ -175,6 +211,20 @@ try {
 } catch {
   Write-Check ('outcome=error detail=' + ($_.Exception.Message -replace '\s+', ' '))
 }
+# The sign-in keepalive starts alongside this monitor, so its route may need a few seconds.
+try {
+  for ($attempt = 1; $attempt -le 6; $attempt++) {
+    if ((Test-Maintenance) -or (Get-RunningDistro) -ne $true) { break }
+    $interop = Update-InteropRoute
+    if ($interop -match '^interop=desktop ' -or $attempt -eq 6) {
+      Write-Check "outcome=interop_at_signin attempt=$attempt $interop"
+      break
+    }
+    Start-Sleep -Seconds 5
+  }
+} catch {
+  Write-Check ('outcome=error detail=' + ($_.Exception.Message -replace '\s+', ' '))
+}
 $runtimeMisses = 0
 $wslMisses = 0
 $lastRepair = [DateTimeOffset]::MinValue
@@ -190,7 +240,10 @@ while (Get-Process -Id ([int]$env:WEZDECK_WATCH_PARENT_PID) -ErrorAction Silentl
       $keepalive = (Get-ScheduledTask -TaskName 'WezDeck WSL Keepalive').State
       if ($ready) { $runtimeMisses = 0 } else { $runtimeMisses++ }
       if ($keepalive -eq 'Ready') { $wslMisses++ } else { $wslMisses = 0 }
-      Write-Check "outcome=checked runtime_ready=$ready wsl_running=$distroRunning keepalive=$keepalive elapsed_ms=$($timer.ElapsedMilliseconds)"
+      # Only while WSL is up: this call would otherwise start a stopped distribution.
+      $interop = 'interop=skipped'
+      if ($distroRunning -eq $true -and !(Test-Maintenance)) { $interop = Update-InteropRoute }
+      Write-Check "outcome=checked runtime_ready=$ready wsl_running=$distroRunning keepalive=$keepalive $interop elapsed_ms=$($timer.ElapsedMilliseconds)"
       if (([DateTimeOffset]::Now - $lastRepair).TotalMinutes -ge 2 -and ($wslMisses -ge 2 -or $runtimeMisses -ge 2) -and !(Test-Maintenance)) {
         $lastRepair = [DateTimeOffset]::Now
         if ($wslMisses -ge 2 -and (Get-ScheduledTask -TaskName 'WezDeck WSL Keepalive').State -eq 'Ready') {

@@ -89,3 +89,31 @@ logged a host echo of the 2026-09-23 panic, and whether it was a one-off
 thermal / power glitch or a standing hardware path. Pair the next
 `kernel-panic-*.txt` MCE with Event Viewer timestamps; escalate to the
 memory / XMP / undervolt row only on recurrence.
+
+## Windows programs from WSL run as administrator
+
+Symptom: `ego-browser` reports that ego lite closed the connection because it
+is running as administrator, or a window started from tmux never shows up.
+
+Windows does not filter an S4U token, so despite "Limited" the
+[`WezDeck WSL Boot` task](setup.md#windows-host-hybrid-wsl) runs as a full
+administrator in session 0. It starts WSL first, so the default interop route
+(`/run/WSL/1_interop`) belongs to it, and every process without
+`WSL_INTEROP` (tmux, agents) uses that route.
+
+After sign-in the Runtime monitor points the default route at the
+`WezDeck WSL Keepalive` one, which has the normal desktop token
+([`wsl-interop-route.sh`](../scripts/runtime/wsl-interop-route.sh), as root
+through `wsl.exe --user root`). Running sessions follow at once. It rechecks
+every minute, so a restarted keepalive is picked up, and a guest-side guard
+(`wezdeck-interop-guard-<pid>`) puts the boot route back at sign-out.
+
+Check with `scripts/runtime/wsl-interop-route.sh check`, or the `interop=` and
+`action=` fields of each `outcome=checked` row in the watchdog `health.log`:
+`desktop` is right, `elevated` is the boot route, `broken` means no answer.
+If `elevated` persists while signed in, rerun
+`scripts/dev/install-headless-runtime-startup.sh`; the link is WSL-internal,
+so a WSL upgrade may also have changed it.
+
+Ends when Windows filters S4U tokens or WSL lets a distribution choose its
+default interop route.

@@ -40,6 +40,20 @@ set +e
 status=$?
 set -e
 
+# ego lite refuses an elevated client; say which side is wrong and how it heals.
+interop_state=""
+if [[ "$status" -ne 0 ]]; then
+  interop_state="$(sh "$RUNTIME_DIR/wsl-interop-route.sh" check 2>/dev/null || true)"
+  interop_state="${interop_state#interop=}"
+  interop_state="${interop_state%% *}"
+  if [[ "$interop_state" == elevated ]]; then
+    printf '%s\n' \
+      'ego-browser: WSL is starting Windows programs as administrator (boot-task route), and ego lite refuses that.' \
+      '  Fix: sign in to Windows; the WezDeck watchdog switches the route within a minute.' \
+      '  Still elevated? See docs/known-external-issues.md (Windows programs from WSL).' >&2
+  fi
+fi
+
 duration_ms=""
 if [[ "$started_ms" != "0" ]]; then
   if declare -F runtime_log_now_ms >/dev/null 2>&1; then
@@ -67,6 +81,7 @@ if declare -F runtime_log_info >/dev/null 2>&1; then
   else
     runtime_log_warn browser_agent "ego-browser failed" \
       backend=ego status="$status" duration_ms="${duration_ms:-}" \
+      interop="${interop_state:-unknown}" \
       argv0="${1:-}"
   fi
 fi

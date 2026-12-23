@@ -79,6 +79,8 @@ desktop, which is fine: inside WSL, systemd (with `loginctl enable-linger`)
 starts `wezdeck-relay.service` and the
 [cold tmux restore](workspaces.md#behavior). The Windows Runtime, WezTerm and
 OPPO remote still need a sign-in; the remote web console does not use them.
+Until sign-in, Windows programs started from WSL run as administrator; the
+monitor then [switches them to your desktop token](known-external-issues.md#windows-programs-from-wsl-run-as-administrator).
 After each sign-in the monitor writes one
 `outcome=started windows_boot=… boot_task=… boot_task_last_run=…` row to
 `health.log`: a last run a minute after `windows_boot` means WSL came up
