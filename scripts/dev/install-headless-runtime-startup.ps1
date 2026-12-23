@@ -76,10 +76,11 @@ if ($existing) {
   $wslSettings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
   Register-ScheduledTask -TaskName $wslTaskName -Action $wslAction -Trigger $trigger -Principal $principal -Settings $wslSettings -Description 'Keep the WezDeck WSL distribution running without a terminal.' | Out-Null
 }
-# Embedded, so the watchdog keeps working when this checkout moves.
-$routeScript = Join-Path (Split-Path -Parent $PSScriptRoot) 'runtime\wsl-interop-route.sh'
-$routeBase64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($routeScript))
-$watchdog = '$distro = ' + "'" + $Distro + "'" + [Environment]::NewLine + '$interopRoute = ' + "'" + $routeBase64 + "'" + [Environment]::NewLine + @'
+# Copied next to the watchdog, so it keeps working when this checkout moves. Not embedded:
+# the launcher passes watch.ps1 as one -EncodedCommand, which must fit a 32767-char command line.
+$routeSource = Join-Path (Split-Path -Parent $PSScriptRoot) 'runtime\wsl-interop-route.sh'
+Copy-Item -LiteralPath $routeSource -Destination (Join-Path $root 'wsl-interop-route.sh') -Force
+$watchdog = '$distro = ' + "'" + $Distro + "'" + [Environment]::NewLine + @'
 $ErrorActionPreference = 'Stop'
 $state = Join-Path $env:LOCALAPPDATA 'wezterm-runtime\state'
 $reclaim = Join-Path $state 'disk-reclaim\status.json'
@@ -154,7 +155,7 @@ function Update-InteropRoute {
     $stdout = $process.StandardOutput.ReadToEndAsync()
     $stderr = $process.StandardError.ReadToEndAsync()
     # Raw bytes: the StreamWriter may put a BOM in front of the script.
-    $bytes = [Convert]::FromBase64String($interopRoute)
+    $bytes = [IO.File]::ReadAllBytes((Join-Path $env:LOCALAPPDATA 'wezterm-runtime\watchdog\wsl-interop-route.sh'))
     $process.StandardInput.BaseStream.Write($bytes, 0, $bytes.Length)
     $process.StandardInput.BaseStream.Flush()
     $process.StandardInput.Close()
@@ -262,6 +263,9 @@ while (Get-Process -Id ([int]$env:WEZDECK_WATCH_PARENT_PID) -ErrorAction Silentl
   Start-Sleep -Milliseconds ([Math]::Max(1000, 60000 - $timer.ElapsedMilliseconds))
 }
 '@
+# The launcher turns watch.ps1 into UTF-16 base64 on its command line; past the limit it dies before logging anything.
+$encodedLength = 4 * [Math]::Ceiling(2 * $watchdog.Length / 3) + 100
+if ($encodedLength -gt 32000) { throw "watch.ps1 is too long for the launcher's command line ($encodedLength chars encoded); move code out of it." }
 $script = Join-Path $root 'watch.ps1'
 [IO.File]::WriteAllText($script, $watchdog)
 $action = New-ScheduledTaskAction -Execute $launcher -Argument ('watch "' + $script + '"') -WorkingDirectory $env:SystemRoot
