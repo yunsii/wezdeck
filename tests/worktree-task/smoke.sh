@@ -803,6 +803,44 @@ case12_describe() {
 }
 
 # ---------- run ----------
+# ---------- case 13: missing origin/HEAD is set from the remote ----------
+# init + remote add + fetch never creates origin/HEAD; launch must heal it
+# instead of failing (2026-12-23: Web 新建会话 in such a repo kept failing).
+case13_origin_head_missing_self_heal() {
+  printf '\n=== case 13: missing origin/HEAD self-heal ===\n'
+
+  local remote="$WORK_DIR/remote13.git"
+  local repo="$WORK_DIR/origin13"
+  git init -q --bare "$remote"
+  setup_repo "$repo"
+  git -C "$repo" remote add origin "$remote"
+  git -C "$repo" push -q -u origin main
+  git -C "$remote" symbolic-ref HEAD refs/heads/main
+  if git -C "$repo" rev-parse --verify -q origin/HEAD >/dev/null; then
+    assert_fail "precondition: origin/HEAD should be unset"; return 1
+  fi
+
+  local slug="heal-head"
+  local expect_wt="$WORK_DIR/.worktrees/origin13/$slug"
+
+  HOME="$SANDBOX_HOME" \
+  WEZDECK_REPO="$REPO_ROOT" \
+  "$WORKTREE_TASK" launch \
+    --cwd "$repo" \
+    --title "$slug" \
+    --provider none \
+    --no-attach >/dev/null \
+    || { assert_fail "launch without origin/HEAD failed"; return 1; }
+
+  [[ -d "$expect_wt" ]] && assert_pass "launch heals missing origin/HEAD" \
+    || { assert_fail "worktree missing: $expect_wt"; return 1; }
+
+  local head
+  head="$(git -C "$repo" rev-parse --abbrev-ref origin/HEAD 2>/dev/null || true)"
+  [[ "$head" == "origin/main" ]] && assert_pass "origin/HEAD now points at origin/main" \
+    || { assert_fail "origin/HEAD expected origin/main, got: $head"; return 1; }
+}
+
 case1_happy_path
 case2_allow_long_lived_removed
 case3_legacy_dev_reclaim
@@ -815,6 +853,7 @@ case9_recycle_happy
 case10_recycle_scope
 case11_recycle_squash_and_sync_remote
 case12_describe
+case13_origin_head_missing_self_heal
 
 printf '\n=== summary ===\n'
 printf 'pass=%d fail=%d\n' "$PASS" "$FAIL"

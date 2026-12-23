@@ -142,8 +142,18 @@ wt_core_launch() {
         if ! git -C "$WT_MAIN_WORKTREE_ROOT" fetch origin --quiet 2>/dev/null; then
           wt_die "fetch origin failed (network down or 'origin' remote missing)"
         fi
-        base_ref="$(git -C "$WT_MAIN_WORKTREE_ROOT" rev-parse --verify origin/HEAD 2>/dev/null)" \
-          || wt_die "origin/HEAD is not set; run 'git -C $WT_MAIN_WORKTREE_ROOT remote set-head origin -a' once, then retry"
+        # `git fetch` never creates origin/HEAD; repos that were not made by
+        # `git clone` (init + remote add) lack it, so ask the remote once.
+        if ! base_ref="$(git -C "$WT_MAIN_WORKTREE_ROOT" rev-parse --verify origin/HEAD 2>/dev/null)"; then
+          if git -C "$WT_MAIN_WORKTREE_ROOT" remote set-head origin -a >/dev/null 2>&1 \
+            && base_ref="$(git -C "$WT_MAIN_WORKTREE_ROOT" rev-parse --verify origin/HEAD 2>/dev/null)"; then
+            runtime_log_info task "origin/HEAD was missing; set from remote" \
+              "repo_root=$WT_MAIN_WORKTREE_ROOT" \
+              "origin_head=$(git -C "$WT_MAIN_WORKTREE_ROOT" rev-parse --abbrev-ref origin/HEAD 2>/dev/null)"
+          else
+            wt_die "origin/HEAD is not set and the remote did not report a default branch; run 'git -C $WT_MAIN_WORKTREE_ROOT remote set-head origin <branch>' once, then retry"
+          fi
+        fi
         ;;
       *)
         wt_die "unsupported base ref strategy: $WT_POLICY_BASE_REF_STRATEGY"
