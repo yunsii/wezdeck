@@ -49,7 +49,9 @@ install the per-user Runtime startup task after the first runtime sync:
 scripts/dev/install-headless-runtime-startup.sh
 ```
 
-The Runtime task starts a console-free monitor at Windows user login. Every
+The Runtime task starts a console-free monitor at Windows user login. It
+starts the Runtime right away when it is not ready
+(`outcome=runtime_started_at_signin`), then every
 minute it checks the local Runtime HTTP endpoint, WSL status, and the
 `WezDeck WSL Keepalive` task. Two consecutive failures can trigger recovery,
 with two minutes between recovery attempts. Check results are written to

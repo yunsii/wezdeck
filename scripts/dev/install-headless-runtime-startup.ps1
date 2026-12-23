@@ -164,6 +164,17 @@ try {
 } catch {
   Write-Check ('outcome=error detail=' + ($_.Exception.Message -replace '\s+', ' '))
 }
+# At sign-in nothing else starts the Runtime, so waiting for two misses would leave
+# desktop actions down for the first minute.
+try {
+  if (!(Test-Maintenance) -and !(Get-RuntimeReady)) {
+    $timer = [Diagnostics.Stopwatch]::StartNew()
+    Invoke-EnsureRuntime
+    Write-Check "outcome=runtime_started_at_signin runtime_ready=$(Get-RuntimeReady) elapsed_ms=$($timer.ElapsedMilliseconds)"
+  }
+} catch {
+  Write-Check ('outcome=error detail=' + ($_.Exception.Message -replace '\s+', ' '))
+}
 $runtimeMisses = 0
 $wslMisses = 0
 $lastRepair = [DateTimeOffset]::MinValue
