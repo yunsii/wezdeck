@@ -662,6 +662,25 @@ elif [[ "$status" == "resolved" ]]; then
       "entry_ts_ms=$entry_ts_ms" 2>/dev/null || true
     exit 0
   fi
+  # Claude subagents fire tool hooks under the parent session_id plus
+  # agent_id. A background one kept working while the main thread waited on
+  # AskUserQuestion, and its PreToolUse flipped waiting → running, so the
+  # Web console dropped the question card. A subagent's own prompt that the
+  # user approves is still cleared by attention-prompt-watcher.sh.
+  if [[ "$_resolved_status" == "waiting" && -n "${stdin_payload:-}" ]]; then
+    _sub_agent_id="$(printf '%s' "$stdin_payload" | jq -r '.agent_id // empty' 2>/dev/null || true)"
+    if [[ -n "$_sub_agent_id" ]]; then
+      runtime_log_info attention "resolved skipped subagent hook" \
+        "provider=$provider" \
+        "raw_event=$raw_event" \
+        "session_id=$session_id" \
+        "agent_id=$_sub_agent_id" \
+        "tmux_pane=$tmux_pane" \
+        "waiting_kind=$_resolved_waiting_kind" \
+        "entry_ts_ms=$entry_ts_ms" 2>/dev/null || true
+      exit 0
+    fi
+  fi
 
   # Bash run_in_background / backgroundTaskId → sidecar (even on no-op
   # transition). Stop later reads this to keep ● running.

@@ -525,6 +525,25 @@ printf '%s' '{"sessionId":"grok-session-4","hookEventName":"PostToolUse"}' \
 assert_eq "Grok PostToolUse does not clear elicitation waiting" "waiting" "$(field_for "$sandbox" "grok-session-4" "status")"
 rm -rf "$sandbox"
 
+# Claude: a background subagent's tool hooks carry the parent session_id plus
+# agent_id. While the main thread waits on AskUserQuestion (permission_prompt),
+# they must not flip it to running — the Web console drops the question card.
+sandbox="$(mktemp -d)"
+setup_sandbox "$sandbox" "$socket" "$session" "%5"
+printf '%s' '{"session_id":"claude-sub-1","hook_event_name":"Notification","notification_type":"permission_prompt","message":"Claude needs your permission to use AskUserQuestion"}' \
+  | "$claude_adapter" waiting >/dev/null 2>&1 || true
+assert_eq "Claude AskUserQuestion becomes waiting" "waiting" "$(field_for "$sandbox" "claude-sub-1" "status")"
+printf '%s' '{"session_id":"claude-sub-1","hook_event_name":"PreToolUse","tool_name":"Bash","agent_id":"a67f948ba79e90305","agent_type":"general-purpose"}' \
+  | "$claude_adapter" resolved >/dev/null 2>&1 || true
+assert_eq "Claude subagent PreToolUse keeps main-thread waiting" "waiting" "$(field_for "$sandbox" "claude-sub-1" "status")"
+printf '%s' '{"session_id":"claude-sub-1","hook_event_name":"PostToolUse","tool_name":"Bash","agent_id":"a67f948ba79e90305","agent_type":"general-purpose"}' \
+  | "$claude_adapter" resolved >/dev/null 2>&1 || true
+assert_eq "Claude subagent PostToolUse keeps main-thread waiting" "waiting" "$(field_for "$sandbox" "claude-sub-1" "status")"
+printf '%s' '{"session_id":"claude-sub-1","hook_event_name":"PostToolUse","tool_name":"AskUserQuestion"}' \
+  | "$claude_adapter" resolved >/dev/null 2>&1 || true
+assert_eq "Claude main-thread PostToolUse still resolves waiting" "running" "$(field_for "$sandbox" "claude-sub-1" "status")"
+rm -rf "$sandbox"
+
 # Grok always-approve: permission_prompt Notifications are auto-cleared noise
 # (~300–900 ms flash on ▲). Config permission_mode=always-approve (or env
 # override) must ignore that type; elicitation / approval_required stay.
