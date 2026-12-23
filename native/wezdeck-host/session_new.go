@@ -293,6 +293,9 @@ func startNewSession(args json.RawMessage) (any, error) {
 		GroupName        *string  `json:"group_name"`
 		NewGroup         bool     `json:"new_group"`
 		DebugUnavailable bool     `json:"debug_unavailable"`
+		// Replaces: the failed job this one retries (重试 / 修改重发); it
+		// leaves the session list so retries do not pile up failed rows
+		Replaces string `json:"replaces"`
 	}
 	if json.Unmarshal(args, &a) != nil {
 		return nil, errors.New("session.new: bad arguments")
@@ -458,7 +461,11 @@ func startNewSession(args json.RawMessage) (any, error) {
 		}
 	}
 	newJobs[job.ID] = job
+	replaced := dropReplacedJobLocked(job.ID, a.Replaces)
 	newJobsMu.Unlock()
+	if replaced {
+		hostlog.Logf("session_new", "outcome=replaced_failed job=%s replaces=%s", job.ID, a.Replaces)
+	}
 	go func() {
 		defer unlock()
 		runNewSession(job.ID, mode, a.Repo, a.Name, a.Description, a.Prompt, a.Agent, reuse, allocate)

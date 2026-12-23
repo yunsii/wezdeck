@@ -319,6 +319,9 @@ export function NewSessionJobView({ jobId }: { jobId: string }) {
     ? t`The previous session request expired. Start a new one.`
     : current?.error || actionError
 
+  // a host job the retry supersedes; local ids never reached the host
+  const replaceable = failed && !local && !unknown ? jobId : undefined
+
   const editAndResend = () => {
     clearJobSeed(jobId)
     setNewSessionDraft({
@@ -332,6 +335,7 @@ export function NewSessionJobView({ jobId }: { jobId: string }) {
       notice: unknown
         ? t`The previous session request expired. Start a new one.`
         : undefined,
+      replaces: replaceable,
     })
     void navigate({
       to: '/{-$locale}/console/sessions/$id',
@@ -355,6 +359,7 @@ export function NewSessionJobView({ jobId }: { jobId: string }) {
           : { repo, new_group: true }),
         prompt: prompt.trim(),
         agent_profile: agentProfile || undefined,
+        replaces: replaceable,
       })) as { job: string }
       clearJobSeed(jobId)
       rememberJobSeed(res.job, {

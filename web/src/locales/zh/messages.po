@@ -2081,7 +2081,7 @@ msgstr "正在创建工单…"
 msgid "Creating…"
 msgstr "创建中…"
 
-#: src/features/session-new-job.tsx:459
+#: src/features/session-new-job.tsx:464
 msgid "Creation did not finish. Retry or edit your message above."
 msgstr "创建未完成，可在上方重试或修改消息后重发。"
 
@@ -3941,8 +3941,8 @@ msgstr "换行"
 #: src/features/sent-history-row.tsx:119
 #: src/features/session-list.tsx:202
 #: src/features/session-new-header.tsx:41
-#: src/features/session-new-job.tsx:386
-#: src/features/session-new-job.tsx:386
+#: src/features/session-new-job.tsx:391
+#: src/features/session-new-job.tsx:391
 #: src/features/session-new.tsx:194
 msgid "New session"
 msgstr "新会话"
@@ -5435,7 +5435,7 @@ msgstr "无法读取主机上的仓库智能体设置，暂时无法保存。"
 #~ msgid "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
 #~ msgstr "无法读取主机上的仓库智能体设置。这里显示工作区默认值，暂时无法保存。"
 
-#: src/features/session-new.tsx:501
+#: src/features/session-new.tsx:503
 msgid "Repository agent settings could not be read. Select an agent explicitly."
 msgstr "仓库智能体设置无法读取，请明确选择智能体。"
 
@@ -6209,7 +6209,7 @@ msgstr "会话数"
 #: src/features/session-list.tsx:157
 #: src/features/session-list.tsx:406
 #: src/features/session-new-header.tsx:27
-#: src/features/session-new-job.tsx:405
+#: src/features/session-new-job.tsx:410
 msgctxt "nav"
 msgid "Sessions"
 msgstr "会话"
@@ -6967,7 +6967,7 @@ msgstr "消息已粘贴，但 tmux 未能提交回车。重试前请检查终端
 
 #: src/features/session-new-job.tsx:112
 #: src/features/session-new-job.tsx:319
-#: src/features/session-new-job.tsx:333
+#: src/features/session-new-job.tsx:336
 msgid "The previous session request expired. Start a new one."
 msgstr "上一个会话请求已过期，请重新开始。"
 
@@ -8245,7 +8245,7 @@ msgstr "昨天"
 msgid "You (initiator)"
 msgstr "你（发起方）"
 
-#: src/features/session-new-job.tsx:460
+#: src/features/session-new-job.tsx:465
 msgid "You can continue chatting here as soon as the session is ready…"
 msgstr "会话就绪后即可在此继续对话…"
 

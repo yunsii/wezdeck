@@ -69,6 +69,8 @@ export type NewSessionDraftSeed = {
   prompt?: string
   groupName?: string
   notice?: string
+  /** the failed job 修改重发 replaces, so it leaves the session list */
+  replaces?: string
 }
 
 export type NewSessionJobSeed = {

@@ -2084,7 +2084,7 @@ msgstr "Creating ticket…"
 msgid "Creating…"
 msgstr "Creating…"
 
-#: src/features/session-new-job.tsx:459
+#: src/features/session-new-job.tsx:464
 msgid "Creation did not finish. Retry or edit your message above."
 msgstr "Creation did not finish. Retry or edit your message above."
 
@@ -3944,8 +3944,8 @@ msgstr "New line"
 #: src/features/sent-history-row.tsx:119
 #: src/features/session-list.tsx:202
 #: src/features/session-new-header.tsx:41
-#: src/features/session-new-job.tsx:386
-#: src/features/session-new-job.tsx:386
+#: src/features/session-new-job.tsx:391
+#: src/features/session-new-job.tsx:391
 #: src/features/session-new.tsx:194
 msgid "New session"
 msgstr "New session"
@@ -5438,7 +5438,7 @@ msgstr "Repository agent settings could not be read on the host. Saving is unava
 #~ msgid "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
 #~ msgstr "Repository agent settings could not be read on the host. Workspace defaults are shown; saving is unavailable."
 
-#: src/features/session-new.tsx:501
+#: src/features/session-new.tsx:503
 msgid "Repository agent settings could not be read. Select an agent explicitly."
 msgstr "Repository agent settings could not be read. Select an agent explicitly."
 
@@ -6212,7 +6212,7 @@ msgstr "Sessions"
 #: src/features/session-list.tsx:157
 #: src/features/session-list.tsx:406
 #: src/features/session-new-header.tsx:27
-#: src/features/session-new-job.tsx:405
+#: src/features/session-new-job.tsx:410
 msgctxt "nav"
 msgid "Sessions"
 msgstr "Sessions"
@@ -6970,7 +6970,7 @@ msgstr "The message was pasted, but tmux could not press Enter. Check the termin
 
 #: src/features/session-new-job.tsx:112
 #: src/features/session-new-job.tsx:319
-#: src/features/session-new-job.tsx:333
+#: src/features/session-new-job.tsx:336
 msgid "The previous session request expired. Start a new one."
 msgstr "The previous session request expired. Start a new one."
 
@@ -8248,7 +8248,7 @@ msgstr "Yesterday"
 msgid "You (initiator)"
 msgstr "You (initiator)"
 
-#: src/features/session-new-job.tsx:460
+#: src/features/session-new-job.tsx:465
 msgid "You can continue chatting here as soon as the session is ready…"
 msgstr "You can continue chatting here as soon as the session is ready…"
 

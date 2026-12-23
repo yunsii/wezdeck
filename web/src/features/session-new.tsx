@@ -415,6 +415,7 @@ function NewSessionGuidedForm({
         attachments,
         agent_profile: chosenAgent || undefined,
         debug_unavailable: besideAnchor && isUnavailable(chosenAgent),
+        replaces: seed.replaces || undefined,
       })) as { job: string }
       rememberSessionChoices(anchor ? undefined : chosen)
       revokeComposerImages(images)
@@ -447,6 +448,7 @@ function NewSessionGuidedForm({
           prompt: trimmed,
           groupName: seedData.groupName,
           notice: (e as Error).message,
+          replaces: seed.replaces,
         })
         void navigate({
           to: '/{-$locale}/console/sessions/$id',
