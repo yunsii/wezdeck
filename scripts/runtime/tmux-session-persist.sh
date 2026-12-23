@@ -49,8 +49,8 @@ ATTENTION_FILE="$(resolve_attention_file)"
 export WEZDECK_ATTENTION_STATE_PATH="$ATTENTION_FILE"
 MODE="${1:-}"
 case "$MODE" in
-  save|restore|activate|reconcile|status) ;;
-  *) printf 'usage: %s save|restore|activate|reconcile|status\n' "$0" >&2; exit 2 ;;
+  save|restore|activate|reconcile|heal|status) ;;
+  *) printf 'usage: %s save|restore|activate|reconcile|heal|status\n' "$0" >&2; exit 2 ;;
 esac
 command -v jq >/dev/null || { printf 'jq is required\n' >&2; exit 1; }
 
@@ -436,8 +436,27 @@ restore_interop_path() {
   runtime_log_info tmux_persist 'restore interop path' "added=$added" "distro=$distro"
 }
 
+heal_transcript_tails() {
+  # Before any agent resumes: a hard WSL stop leaves NUL tails that a resumed
+  # agent would append after (transcript-tail-heal.py).
+  local line healed=0 summary=""
+  while IFS= read -r line; do
+    case "$line" in
+      healed\ *|skipped\ *)
+        [[ "$line" == healed\ * ]] && ((healed += 1))
+        runtime_log_info tmux_persist 'transcript tail healed' "result=${line%% *}" "detail=${line#* }"
+        ;;
+      summary\ *) summary="${line#summary }" ;;
+    esac
+  done < <(python3 -I "$SCRIPT_DIR/transcript-tail-heal.py" \
+    "$HOME/.claude/projects" "$HOME"/.config/claude-profiles/*/projects \
+    "${CODEX_HOME:-$HOME/.codex}/sessions" "$HOME/.grok/sessions" 2>/dev/null)
+  runtime_log_info tmux_persist 'transcript tail scan' "healed=$healed" "summary=$summary"
+}
+
 restore_snapshot() {
   restore_interop_path
+  heal_transcript_tails
   [[ -s "$SNAPSHOT" ]] || { runtime_log_info tmux_persist 'restore skipped: no snapshot'; return 0; }
   jq -e '.version == 1 and (.sessions | type == "array")' "$SNAPSHOT" >/dev/null || {
     runtime_log_error tmux_persist 'restore refused invalid snapshot' "file=$SNAPSHOT"
@@ -730,5 +749,6 @@ case "$MODE" in
   restore) restore_snapshot ;;
   activate) activate_snapshot_shells ;;
   reconcile) reconcile_live_sessions ;;
+  heal) heal_transcript_tails ;;
   status) if [[ -f "$SNAPSHOT" ]]; then jq '{saved_at,sessions:(.sessions|length),windows:([.sessions[].windows[]]|length)}' "$SNAPSHOT"; else printf 'no snapshot\n'; fi ;;
 esac
