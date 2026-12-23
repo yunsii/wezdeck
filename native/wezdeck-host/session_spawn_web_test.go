@@ -158,3 +158,35 @@ func TestSpawnListTiesCardsAcrossRepositories(t *testing.T) {
 		t.Fatalf("pending: %+v", groups)
 	}
 }
+
+// A session split off its own group while a member of an older one: it leads
+// the newer row, else that row is one session and shows as a plain row.
+func TestSpawnListNewerGroupTakesItsLeader(t *testing.T) {
+	t.Setenv("WEZDECK_SESSION_GROUPS_FILE", filepath.Join(t.TempDir(), "groups.json"))
+	now := time.Now().UnixMilli()
+	old := spawnGroup{ID: "g-old", Name: "旧", Code: "c1", CreatedAt: now - 1000,
+		Leader:  spawnLeader{ID: "root", Repo: "/a", Worktree: "/a-root", Joined: true},
+		Members: []spawnMember{{Key: "m", Repo: "/a", Stage: "done", StageAt: now, SessionID: "mid", Worktree: "/a-mid"}}}
+	newer := spawnGroup{ID: "g-new", Name: "新", Code: "c2", CreatedAt: now,
+		Leader:  spawnLeader{ID: "mid", Repo: "/a", Worktree: "/a-mid", Joined: true},
+		Members: []spawnMember{{Key: "n", Repo: "/b", Stage: "done", StageAt: now, SessionID: "leaf", Worktree: "/b-leaf"}}}
+	for _, g := range []spawnGroup{old, newer} {
+		if err := addSpawnGroup(g); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cards := []sessionCard{
+		{ID: "root", RepoRoot: "/a", Worktree: "/a-root"},
+		{ID: "mid", RepoRoot: "/a", Worktree: "/a-mid"},
+		{ID: "leaf", RepoRoot: "/b", Worktree: "/b-leaf"},
+	}
+	spawnListState(cards, nil)
+	for i, want := range []struct {
+		group string
+		order int
+	}{{"g-old", 0}, {"g-new", 0}, {"g-new", 1}} {
+		if cards[i].SpawnGroup != want.group || cards[i].SpawnOrder != want.order {
+			t.Errorf("%s: %q %d", cards[i].ID, cards[i].SpawnGroup, cards[i].SpawnOrder)
+		}
+	}
+}

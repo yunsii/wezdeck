@@ -162,11 +162,13 @@ func spawnListState(cards []sessionCard, store *sessionStore) ([]spawnListGroup,
 					Agent: m.Agent, Stage: stage, Error: m.Error, Job: m.Job, DependsOn: m.DependsOn})
 			}
 		}
+		// groups run oldest first: the leader of a newer group, split from
+		// a member of an older one, belongs to the newer row
 		for k := range cards {
 			c := &cards[k]
-			if c.SpawnGroup == "" && runs(*c, g.Leader.ID) && c.Worktree == g.Leader.Worktree && c.Worktree != c.RepoRoot &&
+			if c.SpawnGroup != g.ID && runs(*c, g.Leader.ID) && c.Worktree == g.Leader.Worktree && c.Worktree != c.RepoRoot &&
 				(g.Leader.Joined || c.WorktreeDescription == g.Name) {
-				c.SpawnGroup = g.ID
+				c.SpawnGroup, c.SpawnOrder = g.ID, 0
 			}
 		}
 		if len(out.Pending) > 0 {

@@ -83,6 +83,8 @@ one, with itself as first member. A failed start stays in the group as
   shows. Renaming the group in the web does not rename the record.
 - **The leader joins the row** only when its checkout has no purpose of its
   own and is not the main checkout.
+- **A session sits in one row.** Split from a member of an older group, it
+  leads the newer group's row and leaves the older one.
 - **Memory is checked before starting**: 1500 MB per session
   (`WEZDECK_SPAWN_MEM_MB`) plus a 2048 MB floor. At most 6 tasks.
 
