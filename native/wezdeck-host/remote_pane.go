@@ -252,13 +252,15 @@ func isAgentPaneSnap(p tmuxPaneSnap, e attention.Entry) bool {
 
 // recentPaneMeta collects the newest non-empty tmux/git metadata per pane from
 // recent[] so a newer phantom cleared_to stub keeps TmuxSession/WindowName/Branch.
+// Keyed by tmux session too: after a restart tmux renumbers panes, and a row
+// from another session that once held the same %N must not lend its name.
 func recentPaneMeta(recent []attention.Recent) map[string]attention.Entry {
 	meta := map[string]attention.Entry{}
 	for _, r := range recent {
-		key := r.TmuxSocket + "|" + r.TmuxPane
 		if r.TmuxPane == "" || r.TmuxSession == "" {
 			continue
 		}
+		key := r.TmuxSocket + "|" + r.TmuxPane + "|" + r.TmuxSession
 		if _, ok := meta[key]; !ok {
 			meta[key] = r.Entry
 		}
@@ -266,13 +268,15 @@ func recentPaneMeta(recent []attention.Recent) map[string]attention.Entry {
 	return meta
 }
 
-func backfillRecentPaneMeta(e *attention.Entry, meta map[string]attention.Entry, key string) {
-	m, ok := meta[key]
+// backfillRecentPaneMeta fills a row's gaps from the pane's live tmux session
+// (liveSession) and older rows of that same session on that pane.
+func backfillRecentPaneMeta(e *attention.Entry, meta map[string]attention.Entry, key, liveSession string) {
+	if e.TmuxSession == "" {
+		e.TmuxSession = liveSession
+	}
+	m, ok := meta[key+"|"+e.TmuxSession]
 	if !ok {
 		return
-	}
-	if e.TmuxSession == "" {
-		e.TmuxSession = m.TmuxSession
 	}
 	if e.WindowName == "" {
 		e.WindowName = m.WindowName

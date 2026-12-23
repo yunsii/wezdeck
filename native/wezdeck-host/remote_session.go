@@ -175,7 +175,7 @@ func liveSessionsWithContext(entries map[string]attention.Entry, recent []attent
 		}
 		panes[key] = true
 		e := r.Entry
-		backfillRecentPaneMeta(&e, paneMeta, key)
+		backfillRecentPaneMeta(&e, paneMeta, key, p.session)
 		e.Status = "idle"
 		e.WaitingKind = ""
 		e.RunningKind = ""
