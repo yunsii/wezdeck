@@ -28,8 +28,9 @@ pastes as text)
 (thumbnails sit in the same row; the toolbar shows only on an approved device). PNG, JPEG
 and WebP up to 8 MB go as picked on every connection (`prepareImage`,
 `lib/upload.ts`; shrinking made long screenshots unreadable). A JPEG with
-Exif (a camera photo) is redrawn upright at its own size (long edge ≤ 4096
-px), which drops its location. Larger images and other formats become a
+Exif (a camera photo, some phones' long screenshots) loses its metadata, so
+its location, while the picture is copied byte for byte (`lib/jpeg-clean.ts`);
+only one stored rotated is redrawn upright (long edge ≤ 4096 px). Larger images and other formats become a
 JPEG with a long edge ≤ 1600 px. Trace `image-upload {how, picked, sent}`
 says which happened. Every file goes up
 as signed `upload` chunks of 36 KB (small enough for one DataChannel

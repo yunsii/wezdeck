@@ -4,6 +4,7 @@
 // message, a few in flight at once; the host answers the last chunk with
 // the stored file's name, which a later `send` attaches to the message.
 import { trace } from '#/lib/client-trace'
+import { cleanJpeg } from '#/lib/jpeg-clean'
 import { hostWrite } from '#/lib/runtime-client'
 
 const CHUNK = 36 * 1024
@@ -63,8 +64,8 @@ async function encodeJpeg(file: Blob, edge: number, quality: number) {
 /**
  * The image to send, typed by its content. PNG, JPEG and WebP within the
  * host's limit go as picked: shrinking made a long screenshot unreadable.
- * A photo with Exif is redrawn upright at its own size, without its
- * location; anything else, or too large, becomes a small JPEG.
+ * A photo with Exif loses its metadata (its location) but no pixel; one
+ * stored rotated is redrawn upright. Anything else, or too large, becomes a small JPEG.
  */
 export async function prepareImage(file: Blob): Promise<Blob> {
   const head = new Uint8Array(await file.slice(0, 4096).arrayBuffer())
@@ -73,10 +74,14 @@ export async function prepareImage(file: Blob): Promise<Blob> {
   let out: Blob | undefined
   if (mime && file.size <= IMAGE_MAX) {
     if (mime === 'image/jpeg' && hasExif(head)) {
-      const photo = await encodeJpeg(file, PHOTO_EDGE, 0.92)
-      if (photo.size <= IMAGE_MAX) {
-        how = 'photo'
-        out = photo
+      out = cleanJpeg(new Uint8Array(await file.arrayBuffer())) ?? undefined
+      if (out) how = 'cleaned'
+      else {
+        const photo = await encodeJpeg(file, PHOTO_EDGE, 0.92)
+        if (photo.size <= IMAGE_MAX) {
+          how = 'photo'
+          out = photo
+        }
       }
     } else {
       how = 'original'

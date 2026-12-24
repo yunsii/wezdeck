@@ -56,6 +56,59 @@ it('redraws a camera photo at its own size', async () => {
   expect([canvas.width, canvas.height]).toEqual([4032, 3024])
 })
 
+const ascii = (text: string) => [...text].map((c) => c.charCodeAt(0))
+const segment = (marker: number, body: Array<number>) => [
+  0xff,
+  marker,
+  (body.length + 2) >> 8,
+  (body.length + 2) & 255,
+  ...body,
+]
+/** Exif whose only entry is the orientation */
+const exif = (turn: number) =>
+  segment(0xe1, [
+    ...ascii('Exif\0\0MM'),
+    ...[0, 42, 0, 0, 0, 8, 0, 1],
+    ...[1, 0x12, 0, 3, 0, 0, 0, 1, 0, turn, 0, 0, 0, 0, 0, 0],
+  ])
+const icc = segment(0xe2, ascii('ICC_PROFILE\0profile'))
+// a stuffed FF 00 and a restart marker inside the data, then a second scan
+const picture = [
+  ...segment(0xdb, [1, 2, 3]),
+  ...segment(0xda, [9]),
+  ...[5, 0xff, 0, 6, 0xff, 0xd0, 7],
+  ...segment(0xda, [8]),
+  ...[4, 0xff, 0xd9],
+]
+
+it('takes the metadata out of an upright photo and keeps its picture', async () => {
+  stubCanvas(1216, 5046)
+  const file = new Uint8Array([
+    ...[0xff, 0xd8],
+    ...exif(1),
+    ...segment(0xe1, ascii('http://ns.adobe.com/xap/1.0/\0GPS')),
+    ...icc,
+    ...segment(0xfe, ascii('comment')),
+    ...picture,
+    ...ascii('a motion clip after the picture'),
+  ])
+  const sent = await prepareImage(new Blob([file]))
+  expect(sent.type).toBe('image/jpeg')
+  expect([...(await sent.bytes())]).toEqual([0xff, 0xd8, ...icc, ...picture])
+  expect(createImageBitmap).not.toHaveBeenCalled()
+})
+
+it('redraws a photo stored rotated or cut short', async () => {
+  for (const bytes of [
+    [0xff, 0xd8, ...exif(6), ...picture],
+    [0xff, 0xd8, ...exif(1), ...picture.slice(0, -2)],
+  ]) {
+    stubCanvas(4032, 3024)
+    const sent = await prepareImage(new Blob([new Uint8Array(bytes)]))
+    expect(await sent.text()).toBe('drawn')
+  }
+})
+
 it('shrinks only what is over the limit or cannot go as it is', async () => {
   const at = new Uint8Array(8 * MB)
   at.set(PNG)

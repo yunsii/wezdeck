@@ -21,8 +21,8 @@ export const imageFlow: Diagram = {
       title: { zh: '选图或粘贴', en: 'Pick or paste' },
       sub: { zh: '8 MB 以内发原图', en: 'Sent as picked up to 8 MB' },
       body: {
-        zh: 'PNG、JPEG、WebP 在 8 MB 以内原样发送，长截图里的小字才看得清。相机照片会按原尺寸重新编码，去掉位置信息；超出上限或其他格式缩到长边 1600 px 的 JPEG。',
-        en: 'PNG, JPEG and WebP up to 8 MB go as picked, so small text in a long screenshot stays readable. A camera photo is re-encoded at its own size without its location; larger images and other formats become a 1600 px JPEG.',
+        zh: 'PNG、JPEG、WebP 在 8 MB 以内原样发送，长截图里的小字才看得清。照片只去掉位置等附加信息，画面不重新压缩，存成旋转的才重画；超出上限或其他格式缩到长边 1600 px 的 JPEG。',
+        en: 'PNG, JPEG and WebP up to 8 MB go as picked, so small text in a long screenshot stays readable. A photo loses only its metadata, such as its location; one stored rotated is redrawn; larger images and other formats become a 1600 px JPEG.',
       },
       impl: {
         zh: 'web/src/lib/upload.ts（prepareImage）。',
