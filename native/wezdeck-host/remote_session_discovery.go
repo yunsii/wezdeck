@@ -1,6 +1,8 @@
 package main
 
 import (
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
@@ -87,12 +89,14 @@ func followMovedPins(out map[string]attention.Entry, pins map[string]attention.E
 // live entries, so the page fell back to read-only history and a message
 // could no longer wake the session (2026-12-23). The dormant marker is
 // explicit and recovery clears it, so the pin alone is enough: the archived
-// row expires after 7 days. recent must be sorted newest first.
+// row expires after 7 days. panes is not consulted: a stale entry of another
+// session may still name this %N, and the pane's own pin outranks it.
+// recent must be sorted newest first.
 func addDormantPins(out map[string]attention.Entry, panes map[string]bool, recent []attention.Recent, snap map[string]tmuxPaneSnap, closed map[string]bool) {
 	var recovered []string
 	for id, pin := range dormantSessionPinsFromSnap(snap) {
 		key := pin.TmuxSocket + "|" + pin.TmuxPane
-		if _, exists := out[id]; exists || panes[key] || closed[id] {
+		if _, exists := out[id]; exists || closed[id] {
 			continue
 		}
 		p := snap[key]
@@ -116,8 +120,14 @@ func addDormantPins(out map[string]attention.Entry, panes map[string]bool, recen
 
 func dormantSessionPinsFromSnap(snap map[string]tmuxPaneSnap) map[string]attention.Entry {
 	out := map[string]attention.Entry{}
-	for key, p := range snap {
+	// the default server is snapshotted as "" and by its path: sorted keys
+	// pick the path every time, as agentSessionPinsFromSnap does
+	for _, key := range slices.Sorted(maps.Keys(snap)) {
+		p := snap[key]
 		if !p.dormant || !attention.SessionIDPattern.MatchString(p.agentSessionID) {
+			continue
+		}
+		if _, taken := out[p.agentSessionID]; taken {
 			continue
 		}
 		socket, _, _ := strings.Cut(key, "|")

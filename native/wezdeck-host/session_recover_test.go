@@ -333,3 +333,20 @@ func TestDormantPinWithoutLiveEntryStaysResumable(t *testing.T) {
 		})
 	}
 }
+
+// The default tmux server is snapshotted under two names, and a stale entry
+// of another session may still hold the renumbered %N. Neither may make a
+// sleeping session flicker in and out of the list.
+func TestDormantPinIsStableAcrossSocketNamesAndStaleOccupant(t *testing.T) {
+	const id = "88888888-1111-2222-3333-aaaaaaaaaaaa"
+	const socket = "/tmp/tmux-1000/default"
+	p := tmuxPaneSnap{id: "%39", session: "work", cmd: "zsh", agentSessionID: id, dormant: true}
+	snap := map[string]tmuxPaneSnap{"|%39": p, socket + "|%39": p}
+	for range 50 {
+		out := map[string]attention.Entry{"stale": {SessionID: "stale", TmuxSocket: socket, TmuxSession: "other", TmuxPane: "%39"}}
+		addDormantPins(out, map[string]bool{socket + "|%39": true}, nil, snap, nil)
+		if e := out[id]; e.TmuxPane != "%39" || e.TmuxSocket != socket {
+			t.Fatalf("pin must win with the named socket: %#v", e)
+		}
+	}
+}
