@@ -7,7 +7,14 @@
 // whose menu is open re-renders for its highlight.
 import { ContextMenu } from '@base-ui/react/context-menu'
 import { useLingui } from '@lingui/react/macro'
-import { ExternalLink, Hash, Pencil, Plus, Trash2 } from 'lucide-react'
+import {
+  ArrowUpDown,
+  ExternalLink,
+  Hash,
+  Pencil,
+  Plus,
+  Trash2,
+} from 'lucide-react'
 import {
   createContext,
   useCallback,
@@ -36,6 +43,8 @@ export type RowMenuSpec = {
   kind: 'chat' | 'session'
   startSibling: () => void
   onEditGroupName?: () => void
+  /** dragged into place (拖动排序): 恢复自动排序 puts it back in time order */
+  onUnplace?: () => void
 }
 
 /** which session's menu is open: rows subscribe for their highlight only */
@@ -59,6 +68,7 @@ function createOpenStore() {
 type MenuContext = {
   arm: (spec: RowMenuSpec) => void
   store: ReturnType<typeof createOpenStore>
+  close: () => void
 }
 
 const RowMenuContext = createContext<MenuContext | null>(null)
@@ -82,6 +92,12 @@ export function useArmRowMenu(spec: () => RowMenuSpec) {
 }
 
 const noopSubscribe = () => () => {}
+const noop = () => {}
+
+/** close the row menu: a touch hold that turns into a drag (session-placement) */
+export function useCloseRowMenu() {
+  return useContext(RowMenuContext)?.close ?? noop
+}
 
 export function SessionRowMenu({ children }: { children: React.ReactNode }) {
   // what the last row press armed, and when: a touch that scrolled instead
@@ -94,7 +110,14 @@ export function SessionRowMenu({ children }: { children: React.ReactNode }) {
   const arm = useCallback((next: RowMenuSpec) => {
     armed.current = { spec: next, at: Date.now() }
   }, [])
-  const [context] = useState<MenuContext>(() => ({ arm, store }))
+  const [context] = useState<MenuContext>(() => ({
+    arm,
+    store,
+    close: () => {
+      store.set(null)
+      setOpen(false)
+    },
+  }))
   return (
     <RowMenuContext.Provider value={context}>
       <ContextMenu.Root
@@ -174,6 +197,16 @@ function RowMenuItems({
           ) : null}
           {approved ? (
             <SessionRowManageItems row={session} className={menuItemClass} />
+          ) : null}
+          {approved && spec.onUnplace ? (
+            <ContextMenu.Item
+              data-testid={`${prefix}-unplace`}
+              className={menuItemClass}
+              onClick={spec.onUnplace}
+            >
+              <ArrowUpDown size={14} aria-hidden />
+              {t`Back to time order`}
+            </ContextMenu.Item>
           ) : null}
           {canStart ? (
             <ContextMenu.Item

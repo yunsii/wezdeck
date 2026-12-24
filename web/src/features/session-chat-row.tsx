@@ -7,6 +7,7 @@ import { useRowLead } from './repo-avatar'
 import type { SessionChat } from './session-chats'
 import { chatPlace } from './session-chats'
 import { SessionRow } from './session-row'
+import type { ViewChat } from './session-view-groups'
 
 export function ChatRow({
   chat,
@@ -15,7 +16,7 @@ export function ChatRow({
   preview,
   timeLabel,
 }: {
-  chat: SessionChat
+  chat: SessionChat | ViewChat
   selectedId?: string
   replace: boolean
   preview: string

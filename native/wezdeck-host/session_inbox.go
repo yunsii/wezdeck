@@ -28,6 +28,12 @@ type wdInbox struct {
 	SnoozedAt   int64 `json:"snoozed_at,omitempty"`
 	SnoozeUntil int64 `json:"snooze_until,omitempty"`
 	Starred     bool  `json:"starred,omitempty"`
+	// a hand placement in the list (拖动排序): sort at SortAt while the row's
+	// own sort time is still SortBase. The page checks the base, so any new
+	// event, turn or 处理完 ends it without a write; float so a row dropped
+	// between two a millisecond apart still lands between them
+	SortAt   float64 `json:"sort_at,omitempty"`
+	SortBase int64   `json:"sort_base,omitempty"`
 }
 
 // inboxCard: a list row's inbox state, derived from the record and the
@@ -40,7 +46,9 @@ type inboxCard struct {
 	SnoozeUntil int64 `json:"snooze_until,omitempty"` // still snoozed until then
 	EventAt     int64 `json:"event_at,omitempty"`
 	// when you last put it away (处理完 / 稍后): the list's 已处理 order
-	HandledAt int64 `json:"handled_at,omitempty"`
+	HandledAt int64   `json:"handled_at,omitempty"`
+	SortAt    float64 `json:"sort_at,omitempty"`
+	SortBase  int64   `json:"sort_base,omitempty"`
 }
 
 const maxSnooze = 90 * 24 * time.Hour
@@ -82,6 +90,8 @@ func inboxView(rec wdInbox, e attention.Entry, live bool, now int64) inboxCard {
 		Starred:   rec.Starred,
 		EventAt:   rec.EventAt,
 		HandledAt: max(rec.ArchivedAt, rec.SnoozedAt),
+		SortAt:    rec.SortAt,
+		SortBase:  rec.SortBase,
 	}
 	if snoozed {
 		card.SnoozeUntil = rec.SnoozeUntil
@@ -123,6 +133,8 @@ func recordInboxEvents(cards []sessionCard, entries map[string]attention.Entry, 
 				}
 				if at > ws.Inbox.EventAt {
 					ws.Inbox.EventAt = at
+					// a new event re-sorts the row: the placement is spent
+					ws.Inbox.SortAt, ws.Inbox.SortBase = 0, 0
 					changed = true
 				}
 			}
@@ -164,13 +176,16 @@ func readDoneAsIdle(card *sessionCard, rec wdInbox, e attention.Entry) {
 }
 
 // writeSessionInbox: `session.inbox` {ids, op, until?} — read, archive
-// (处理完), snooze (until, unix ms; 0 clears), star, unstar.
+// (处理完), snooze (until, unix ms; 0 clears), star, unstar; place {at, base}
+// (拖动排序: sort at `at` while the row's sort time stays `base`), unplace.
 func writeSessionInbox(args json.RawMessage) (any, error) {
 	var in struct {
 		ID    string   `json:"id"`
 		IDs   []string `json:"ids"`
 		Op    string   `json:"op"`
 		Until int64    `json:"until"`
+		At    float64  `json:"at"`
+		Base  int64    `json:"base"`
 		// with archive on one session: recycle its checkout (session_inbox_recycle.go)
 		Recycle bool `json:"recycle"`
 	}
@@ -191,7 +206,11 @@ func writeSessionInbox(args json.RawMessage) (any, error) {
 	}
 	now := time.Now().UnixMilli()
 	switch in.Op {
-	case "read", "archive", "star", "unstar":
+	case "read", "archive", "star", "unstar", "unplace":
+	case "place":
+		if in.At <= 0 || in.Base <= 0 {
+			return nil, errors.New("session.inbox: bad placement")
+		}
 	case "keep":
 		// 保留: cancel a pending recycle; the inbox record is unchanged
 		kept := 0
@@ -218,7 +237,11 @@ func writeSessionInbox(args json.RawMessage) (any, error) {
 			if ws.Inbox == nil {
 				ws.Inbox = &wdInbox{}
 			}
-			applyInboxOp(ws.Inbox, in.Op, in.Until, now)
+			if in.Op == "place" {
+				ws.Inbox.SortAt, ws.Inbox.SortBase = in.At, in.Base
+			} else {
+				applyInboxOp(ws.Inbox, in.Op, in.Until, now)
+			}
 			updated++
 		}
 		return updated > 0
@@ -245,8 +268,10 @@ func applyInboxOp(rec *wdInbox, op string, until, now int64) {
 		rec.ArchivedAt = now
 		rec.SnoozedAt, rec.SnoozeUntil = 0, 0
 		rec.Starred = false
+		rec.SortAt, rec.SortBase = 0, 0
 	case "snooze":
 		rec.SnoozedAt, rec.SnoozeUntil = now, until
+		rec.SortAt, rec.SortBase = 0, 0
 		if until == 0 {
 			rec.SnoozedAt = 0
 		}
@@ -254,5 +279,7 @@ func applyInboxOp(rec *wdInbox, op string, until, now int64) {
 		rec.Starred = true
 	case "unstar":
 		rec.Starred = false
+	case "unplace":
+		rec.SortAt, rec.SortBase = 0, 0
 	}
 }

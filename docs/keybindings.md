@@ -58,9 +58,12 @@ the Web page is closed.
   press outside the reply or the copy clears it. While a block is lit or a run
   is up, `Esc` clears that first and the next `Esc` interrupts the turn
   (`session-interrupt-key.ts` skips with reason `copy-selection`).
-- The 会话 list is one list (newest first, then 已处理 folded), so it has
-  no reorder keys and no view tabs; `Tab` reaches the 已处理 heading, `Enter`
-  folds or opens it. See [`web-pwa.md`](./web-pwa.md).
+- The 会话 list is one list (newest first, then 已处理 folded), with no view
+  tabs; `Tab` reaches the 已处理 heading, `Enter` folds or opens it.
+  `Alt+↑` / `Alt+↓` on a focused row moves it one place (拖动排序, the
+  keyboard path of dragging a row; a row with a running turn does not move).
+  The place holds until the row's next event; 恢复自动排序 in the row menu
+  undoes it. See [`web-pwa.md`](./web-pwa.md).
 - The same row menu (`Shift+F10` / ContextMenu key on a focused row) holds the
   收件箱 actions: 处理完, 稍后 (a submenu: `→` opens it) and 标星, plus 仓库外链
   (the repository's links; the list has no repository headings); arrow keys

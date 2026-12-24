@@ -9,6 +9,7 @@ import type { SessionChat } from './session-chats'
 import { ChatGroupRow } from './session-chat-group'
 import { ChatRow } from './session-chat-row'
 import { useRowPresence } from './session-row-motion'
+import type { ViewChat } from './session-view-groups'
 import type { QueueSection } from './session-views'
 
 export function ChatListItem({
@@ -19,8 +20,9 @@ export function ChatListItem({
   timeOf,
   section,
   dimmed = false,
+  dragging = false,
 }: {
-  chat: SessionChat & { at?: number }
+  chat: SessionChat | ViewChat
   selected?: string
   replace: boolean
   preview: string
@@ -28,6 +30,8 @@ export function ChatListItem({
   /** its band in the list (需要你 / 已完成 / 待跟进 / 进行中) */
   section?: QueueSection
   dimmed?: boolean
+  /** being dragged to a new place (session-placement) */
+  dragging?: boolean
 }) {
   const grouped =
     chat.sessions.length > 1 || Boolean(chat.spawn?.pending.length)
@@ -41,6 +45,9 @@ export function ChatListItem({
     <m.li
       {...presence}
       data-worktree={chat.title}
+      data-chat-row={chat.key}
+      data-placed={'placed' in chat && chat.placed ? '' : undefined}
+      data-dragging={dragging ? '' : undefined}
       data-group={grouped ? '' : undefined}
       data-section={section}
       data-handled={dimmed ? true : undefined}
@@ -48,7 +55,7 @@ export function ChatListItem({
       // closing in its old place while its copy opens in the new: neither a
       // tap nor a screen reader should reach the copy that is going
       inert={!present}
-      className="relative"
+      className="relative data-[dragging]:opacity-50"
     >
       {grouped ? (
         <ChatGroupRow
@@ -65,7 +72,7 @@ export function ChatListItem({
           replace={replace}
           preview={preview}
           // the time it sorts by, so the order reads true
-          timeLabel={timeOf(chat.at || chat.focus.ts)}
+          timeLabel={timeOf(('at' in chat && chat.at) || chat.focus.ts)}
         />
       )}
     </m.li>

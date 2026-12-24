@@ -77,7 +77,7 @@ describe('Agent avatar and session row demos', () => {
             .locator(`[data-row-state="${state}"] [data-testid=chat-preview]`)
             .first()
             .getAttribute('data-tone')
-        expect(await rows.locator('[data-row-state]').count()).toBe(14)
+        expect(await rows.locator('[data-row-state]').count()).toBe(15)
         expect(await tone('running')).toBe('running')
         expect(await tone('waiting-permission')).toBe('waiting')
         expect(await tone('done-unread')).toBe('done')

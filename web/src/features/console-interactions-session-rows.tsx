@@ -23,6 +23,8 @@ export type Sample = {
   unread?: number
   dimmed?: boolean
   selected?: boolean
+  /** dragged into place (拖动排序): ↕ beside the time */
+  placed?: boolean
 }
 
 const minute = 60_000
@@ -114,6 +116,13 @@ const SAMPLES: Array<Sample> = [
     en: 'Handled (dimmed in a view until it is re-read)',
     rows: [{ status: 'idle', last_reply: '已确认' }],
     dimmed: true,
+  },
+  {
+    id: 'placed',
+    zh: '手动排序（拖到这里，下次有动静前不按时间排）',
+    en: 'Placed by hand (out of time order until its next event)',
+    rows: [{ status: 'idle', last_reply: '先放这儿' }],
+    placed: true,
   },
   {
     id: 'selected',
@@ -209,7 +218,7 @@ export function SessionRowStatesDemo() {
   const chats = SAMPLES.map((sample) =>
     sample.id === 'running-progress'
       ? chatOf({ ...sample, rows: [{ ...sample.rows[0], activity: step }] })
-      : chatOf(sample),
+      : { ...chatOf(sample), placed: sample.placed },
   )
   return (
     <div

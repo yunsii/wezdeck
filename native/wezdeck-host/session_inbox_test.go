@@ -40,6 +40,8 @@ func TestInboxView(t *testing.T) {
 		{"starred stays while running", wdInbox{EventAt: 900_000, ArchivedAt: 950_000, Starred: true},
 			attention.Entry{Status: "running", TurnStarted: 960_000},
 			inboxCard{In: true, Starred: true, EventAt: 900_000, HandledAt: 950_000}},
+		{"a placement shows, snoozed too", wdInbox{EventAt: 900_000, SnoozedAt: 950_000, SnoozeUntil: 2_000_000, SortAt: 940_000.5, SortBase: 950_000}, done,
+			inboxCard{SnoozeUntil: 2_000_000, EventAt: 900_000, HandledAt: 950_000, SortAt: 940_000.5, SortBase: 950_000}},
 	}
 	for _, c := range cases {
 		if got := inboxView(c.rec, c.e, true, now); got != c.want {
@@ -108,6 +110,21 @@ func TestWriteSessionInbox(t *testing.T) {
 	}
 	if err := call(`{"id":"` + id + `","op":"archive"}`); err != nil || rec().ArchivedAt == 0 || rec().Starred {
 		t.Fatalf("archive: %v %+v", err, rec())
+	}
+	if err := call(`{"id":"` + id + `","op":"place","at":1500.5,"base":1000}`); err != nil || rec().SortAt != 1500.5 || rec().SortBase != 1000 {
+		t.Fatalf("place: %v %+v", err, rec())
+	}
+	if err := call(`{"id":"` + id + `","op":"place","at":0,"base":1000}`); err == nil {
+		t.Fatal("a placement without a time must be refused")
+	}
+	if err := call(`{"id":"` + id + `","op":"unplace"}`); err != nil || rec().SortAt != 0 || rec().SortBase != 0 {
+		t.Fatalf("unplace: %v %+v", err, rec())
+	}
+	if err := call(`{"id":"` + id + `","op":"place","at":2,"base":1}`); err != nil {
+		t.Fatal(err)
+	}
+	if err := call(`{"id":"` + id + `","op":"archive"}`); err != nil || rec().SortAt != 0 {
+		t.Fatalf("archive keeps a placement: %v %+v", err, rec())
 	}
 	if err := call(`{"id":"` + id + `","op":"bogus"}`); err == nil {
 		t.Fatal("unknown op accepted")

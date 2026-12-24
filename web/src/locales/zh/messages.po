@@ -865,7 +865,7 @@ msgstr "归档“{title}”？这会将它从会话列表移除。只要对话�
 
 #: src/features/session-delete.tsx:221
 #: src/features/session-info.tsx:491
-#: src/features/session-row-menu.tsx:207
+#: src/features/session-row-menu.tsx:240
 msgid "Archive session"
 msgstr "归档会话"
 
@@ -1057,6 +1057,10 @@ msgstr "返回修改"
 #: src/features/console-collab.tsx:162
 msgid "Back to parent ticket"
 msgstr "返回父工单"
+
+#: src/features/session-row-menu.tsx:208
+msgid "Back to time order"
+msgstr "恢复自动排序"
 
 #: src/features/console-collab-run.tsx:138
 msgid "Backend"
@@ -1535,7 +1539,7 @@ msgstr "折叠子工单"
 msgid "Collapse message editor"
 msgstr "收起编辑器"
 
-#: src/features/session-chat-group.tsx:165
+#: src/features/session-chat-group.tsx:169
 msgid "Collapse sessions"
 msgstr "折叠会话列表"
 
@@ -1888,7 +1892,7 @@ msgstr "复制引用"
 #: src/features/me-agent-detail.tsx:410
 #: src/features/me-agent-detail.tsx:411
 #: src/features/session-info-actions.tsx:121
-#: src/features/session-row-menu.tsx:161
+#: src/features/session-row-menu.tsx:184
 #: src/features/ticket-info.tsx:154
 #: src/features/ticket-keys.tsx:456
 msgid "Copy reference"
@@ -2499,9 +2503,9 @@ msgstr "修改「{title}」"
 msgid "Edit and resend"
 msgstr "修改重发"
 
-#: src/features/session-chat-group.tsx:198
+#: src/features/session-chat-group.tsx:203
 #: src/features/session-purpose.tsx:66
-#: src/features/session-row-menu.tsx:169
+#: src/features/session-row-menu.tsx:192
 msgid "Edit group name"
 msgstr "修改组名"
 
@@ -2667,7 +2671,7 @@ msgstr "展开子工单"
 msgid "Expand message editor"
 msgstr "展开编辑器"
 
-#: src/features/session-chat-group.tsx:79
+#: src/features/session-chat-group.tsx:82
 msgid "Expand sessions"
 msgstr "展开会话列表"
 
@@ -2987,7 +2991,7 @@ msgstr "把活儿以工单的形式交给另一个仓库。后台智能体负责
 msgid "Handed off to {toAgent}"
 msgstr "已接力给 {toAgent}"
 
-#: src/features/session-list-sections.tsx:69
+#: src/features/session-list-sections.tsx:78
 msgctxt "session list section"
 msgid "Handled"
 msgstr "已处理"
@@ -3964,10 +3968,10 @@ msgstr "新会话组"
 #~ msgid "New session in {label}"
 #~ msgstr "在 {label} 新建会话"
 
-#: src/features/session-chat-group.tsx:213
+#: src/features/session-chat-group.tsx:218
 #: src/features/session-info.tsx:464
 #: src/features/session-new-header.tsx:41
-#: src/features/session-row-menu.tsx:184
+#: src/features/session-row-menu.tsx:217
 #: src/features/session-worktree-detail.tsx:169
 msgid "New session in this group"
 msgstr "在此组新建会话"
@@ -4875,6 +4879,10 @@ msgstr "粉"
 #~ msgid "Pinned session"
 #~ msgstr "已置顶会话"
 
+#: src/features/placed-mark.tsx:13
+msgid "Placed by hand"
+msgstr "手动排序"
+
 #: src/features/session-statusbar.tsx:153
 #: src/features/ticket-pipeline.tsx:86
 msgid "Plan"
@@ -5447,7 +5455,7 @@ msgstr "按仓库设置"
 
 #: src/features/repo-links.tsx:267
 #: src/features/repo-links.tsx:499
-#: src/features/session-row-menu.tsx:199
+#: src/features/session-row-menu.tsx:232
 msgid "Repository links"
 msgstr "仓库外链"
 

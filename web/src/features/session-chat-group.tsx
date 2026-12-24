@@ -23,6 +23,8 @@ import { requestNewSession } from './session-new'
 import { hasEditableGroupName } from './session-order'
 import { useGroupNameEditor } from './session-purpose'
 import { SessionRow } from './session-row'
+import { PlacedMark } from './placed-mark'
+import type { ViewChat } from './session-view-groups'
 import { GroupProgress, PendingMemberRow } from './session-spawn-rows'
 import { SessionTagsSlot, sessionRowTracks } from './session-tags-editor'
 import { CHAT_ROW_BOX } from './session-row-geometry'
@@ -37,13 +39,14 @@ export function ChatGroupRow({
   preview,
   timeOf,
 }: {
-  chat: SessionChat
+  chat: SessionChat | ViewChat
   selectedId?: string
   replace: boolean
   preview: string
   timeOf: (ms?: number) => string
 }) {
   const { t } = useLingui()
+  const placed = 'placed' in chat && chat.placed
   const device = useDeviceState()
   const canEditGroup =
     device.state === 'approved' && hasEditableGroupName(chat.focus)
@@ -127,7 +130,8 @@ export function ChatGroupRow({
               · {count}
             </span>
           </span>
-          <span className="shrink-0 text-meta text-brand-label tabular-nums">
+          <span className="flex shrink-0 items-center gap-1.5 text-meta text-brand-label tabular-nums">
+            <PlacedMark placed={placed} />
             {timeOf(chat.focus.ts || chat.activity)}
           </span>
         </span>
@@ -174,6 +178,7 @@ export function ChatGroupRow({
       />
       <GitFork size={12} className="shrink-0 text-brand-label" aria-hidden />
       <GroupHeaderLabel label={groupLabel} station={station} />
+      <PlacedMark placed={placed} />
       <span className="shrink-0 text-meta text-brand-label tabular-nums">
         {count}
       </span>

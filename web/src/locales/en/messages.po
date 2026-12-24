@@ -865,7 +865,7 @@ msgstr "Archive “{title}”? This removes it from the session list. The conver
 
 #: src/features/session-delete.tsx:221
 #: src/features/session-info.tsx:491
-#: src/features/session-row-menu.tsx:207
+#: src/features/session-row-menu.tsx:240
 msgid "Archive session"
 msgstr "Archive session"
 
@@ -1060,6 +1060,10 @@ msgstr "Back to edit"
 #: src/features/console-collab.tsx:162
 msgid "Back to parent ticket"
 msgstr "Back to parent ticket"
+
+#: src/features/session-row-menu.tsx:208
+msgid "Back to time order"
+msgstr "Back to time order"
 
 #: src/features/console-collab-run.tsx:138
 msgid "Backend"
@@ -1538,7 +1542,7 @@ msgstr "Collapse child tickets"
 msgid "Collapse message editor"
 msgstr "Collapse message editor"
 
-#: src/features/session-chat-group.tsx:165
+#: src/features/session-chat-group.tsx:169
 msgid "Collapse sessions"
 msgstr "Collapse sessions"
 
@@ -1891,7 +1895,7 @@ msgstr "Copy ref"
 #: src/features/me-agent-detail.tsx:410
 #: src/features/me-agent-detail.tsx:411
 #: src/features/session-info-actions.tsx:121
-#: src/features/session-row-menu.tsx:161
+#: src/features/session-row-menu.tsx:184
 #: src/features/ticket-info.tsx:154
 #: src/features/ticket-keys.tsx:456
 msgid "Copy reference"
@@ -2502,9 +2506,9 @@ msgstr "Edit {title}"
 msgid "Edit and resend"
 msgstr "Edit and resend"
 
-#: src/features/session-chat-group.tsx:198
+#: src/features/session-chat-group.tsx:203
 #: src/features/session-purpose.tsx:66
-#: src/features/session-row-menu.tsx:169
+#: src/features/session-row-menu.tsx:192
 msgid "Edit group name"
 msgstr "Edit group name"
 
@@ -2670,7 +2674,7 @@ msgstr "Expand child tickets"
 msgid "Expand message editor"
 msgstr "Expand message editor"
 
-#: src/features/session-chat-group.tsx:79
+#: src/features/session-chat-group.tsx:82
 msgid "Expand sessions"
 msgstr "Expand sessions"
 
@@ -2990,7 +2994,7 @@ msgstr "Hand work to another repository as a ticket. A headless agent researches
 msgid "Handed off to {toAgent}"
 msgstr "Handed off to {toAgent}"
 
-#: src/features/session-list-sections.tsx:69
+#: src/features/session-list-sections.tsx:78
 msgctxt "session list section"
 msgid "Handled"
 msgstr "Handled"
@@ -3967,10 +3971,10 @@ msgstr "New session group"
 #~ msgid "New session in {label}"
 #~ msgstr "New session in {label}"
 
-#: src/features/session-chat-group.tsx:213
+#: src/features/session-chat-group.tsx:218
 #: src/features/session-info.tsx:464
 #: src/features/session-new-header.tsx:41
-#: src/features/session-row-menu.tsx:184
+#: src/features/session-row-menu.tsx:217
 #: src/features/session-worktree-detail.tsx:169
 msgid "New session in this group"
 msgstr "New session in this group"
@@ -4878,6 +4882,10 @@ msgstr "Pink"
 #~ msgid "Pinned session"
 #~ msgstr "Pinned session"
 
+#: src/features/placed-mark.tsx:13
+msgid "Placed by hand"
+msgstr "Placed by hand"
+
 #: src/features/session-statusbar.tsx:153
 #: src/features/ticket-pipeline.tsx:86
 msgid "Plan"
@@ -5450,7 +5458,7 @@ msgstr "Repository default"
 
 #: src/features/repo-links.tsx:267
 #: src/features/repo-links.tsx:499
-#: src/features/session-row-menu.tsx:199
+#: src/features/session-row-menu.tsx:232
 msgid "Repository links"
 msgstr "Repository links"
 

@@ -32,6 +32,9 @@ import { openSessionRowMenu } from './session-row-manage'
 import { useArmRowMenu } from './session-row-menu'
 import { SessionSelection } from './session-row-motion'
 import { SessionTagsSlot, sessionRowTracks } from './session-tags-editor'
+import { PlacedMark } from './placed-mark'
+import { writePlacement } from './session-placement'
+import type { ViewChat } from './session-view-groups'
 
 export function SessionRow({
   chat,
@@ -45,7 +48,7 @@ export function SessionRow({
   unread,
   onEditGroupName,
 }: {
-  chat: SessionChat
+  chat: SessionChat | ViewChat
   session: SessionCard
   /** one of a group's sessions: indented under the group's header */
   member?: boolean
@@ -78,6 +81,10 @@ export function SessionRow({
         group: chat.purpose || chat.title,
       }),
     onEditGroupName,
+    onUnplace:
+      'placed' in chat && chat.placed
+        ? () => void writePlacement(client, chat, null, { input: 'menu' })
+        : undefined,
   }))
   return (
     <div hidden={deleting}>
@@ -145,6 +152,9 @@ export function SessionRow({
                   agentLabel(session.agent, session.agent_profile)}
               </span>
               <span className="flex shrink-0 items-center gap-1.5 text-meta text-brand-label tabular-nums">
+                {member ? null : (
+                  <PlacedMark placed={'placed' in chat && chat.placed} />
+                )}
                 {timeLabel}
               </span>
             </span>
