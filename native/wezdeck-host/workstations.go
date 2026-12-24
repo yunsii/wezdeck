@@ -169,7 +169,7 @@ func scanWorkstations(repo string, checkIdle bool) ([]workstationDirection, erro
 	wg.Wait()
 	for i := range slots {
 		if slots[i].Branch != "" {
-			slots[i].Description = worktreeDescription(repo, slots[i].Branch)
+			slots[i].Description = checkoutDescription(repo, slots[i].Path, slots[i].Branch)
 		}
 	}
 

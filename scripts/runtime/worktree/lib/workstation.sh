@@ -70,6 +70,20 @@ wt_workstation_description() {
   git -C "$repo" config --get "branch.$branch.description" 2>/dev/null || true
 }
 
+# The branch the workstation at <root> was created on, when it still exists and
+# the checkout has moved to another one (a delivery branch such as hotfix/…);
+# nothing otherwise. The purpose belongs to the workstation, so it is read from
+# and written to this branch too (host twin: checkoutDescription).
+wt_workstation_home_branch() {
+  local root="${1:?missing root}" branch="${2:?missing branch}" home
+  [[ "$(git -C "$root" rev-parse --absolute-git-dir)" != \
+    "$(cd "$root" && cd "$(git rev-parse --git-common-dir)" && pwd -P)" ]] || return 0
+  home="$(wt_workstation_branch "$(basename "$root")")" || return 0
+  [[ "$home" != "$branch" ]] || return 0
+  git -C "$root" show-ref --verify --quiet "refs/heads/$home" || return 0
+  printf '%s\n' "$home"
+}
+
 # Plan a new workstation from what was typed (requires the repo context and
 # policy paths: wt_core_resolve_repo_context + wt_config_load +
 # wt_core_resolve_policy_paths). Sets

@@ -32,7 +32,7 @@ func spawnGroupOf(doc *spawnGroupFile, id, repo, tree, name string) int {
 		}
 		for _, m := range g.Members {
 			if same(m.SessionID) || (m.Worktree != "" && m.Worktree == tree) ||
-				(name != "" && m.Repo == repo && m.Branch != "" && worktreeDescription(repo, m.Branch) == name) {
+				(name != "" && m.Repo == repo && m.Branch != "" && checkoutDescription(repo, m.Worktree, m.Branch) == name) {
 				return i
 			}
 		}

@@ -29,7 +29,7 @@ func anchorGroupName(repo, anchorTree, asked string) string {
 	if err != nil {
 		return ""
 	}
-	return worktreeDescription(repo, strings.TrimSpace(string(branch)))
+	return checkoutDescription(repo, anchorTree, strings.TrimSpace(string(branch)))
 }
 
 // nameAnchorGroup: the first member names the group, and the anchor joins it
@@ -44,7 +44,7 @@ func nameAnchorGroup(repo, anchorTree, group string) bool {
 		return false
 	}
 	branch := strings.TrimSpace(string(out))
-	if own := worktreeDescription(repo, branch); own != "" {
+	if own := checkoutDescription(repo, anchorTree, branch); own != "" {
 		return own == group
 	}
 	if err := exec.Command("git", "-C", repo, "config", "branch."+branch+".description", group).Run(); err != nil {

@@ -109,3 +109,59 @@ func TestDescribeWorktreeSetsAndClears(t *testing.T) {
 		}
 	}
 }
+
+// A workstation that moved to a delivery branch keeps its purpose (and so its
+// session group); an edit there leaves no old name behind on the home branch.
+func TestCheckoutDescriptionSurvivesBranchSwitch(t *testing.T) {
+	dir := t.TempDir()
+	repo := filepath.Join(dir, "repo")
+	git := func(args ...string) {
+		t.Helper()
+		if out, err := exec.Command("git", args...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %s", args, out)
+		}
+	}
+	git("init", "-q", "-b", "main", repo)
+	git("-C", repo, "-c", "user.email=a@b", "-c", "user.name=a", "commit", "-q", "--allow-empty", "-m", "init")
+	ws := filepath.Join(dir, ".worktrees", "repo", "session-1")
+	git("-C", repo, "worktree", "add", "-q", "-b", "dev/session-1", ws)
+	git("-C", repo, "config", "branch.dev/session-1.description", "分享")
+	git("-C", repo, "config", "branch.dev/repo.description", "not the primary's")
+	git("-C", ws, "switch", "-q", "-c", "hotfix/a")
+
+	want := func(tree, branch, text string) {
+		t.Helper()
+		worktreeDescMu.Lock()
+		delete(worktreeDescCache, repo)
+		worktreeDescMu.Unlock()
+		if got := checkoutDescription(repo, tree, branch); got != text {
+			t.Fatalf("%s: got %q, want %q", branch, got, text)
+		}
+	}
+	want(ws, "hotfix/a", "分享")
+	want(ws, "", "分享") // detached
+	want(repo, "main", "")
+	if got := anchorGroupName(repo, ws, ""); got != "分享" {
+		t.Fatalf("anchor group: %q", got)
+	}
+
+	cli, _ := filepath.Abs("../../scripts/runtime/worktree/worktree-task")
+	describe := func(args ...string) string {
+		t.Helper()
+		cmd := exec.Command(cli, append([]string{"describe", "--cwd", ws}, args...)...)
+		cmd.Env = append(os.Environ(), "HOME="+dir)
+		out, err := cmd.Output()
+		if err != nil {
+			t.Fatalf("describe %v: %v", args, err)
+		}
+		return string(out)
+	}
+	if got := describe(); got != "分享\n" {
+		t.Fatalf("describe: %q", got)
+	}
+	describe("--set", "新名字")
+	want(ws, "hotfix/a", "新名字")
+	want(ws, "hotfix/b", "新名字")
+	describe("--clear")
+	want(ws, "hotfix/a", "")
+}

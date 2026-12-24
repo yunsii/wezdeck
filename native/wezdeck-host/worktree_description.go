@@ -57,6 +57,26 @@ func worktreeDescription(repoRoot, branch string) string {
 	return cached.byKey[branch]
 }
 
+// homeBranch: the branch a workstation was created on (dev/<directory>, old
+// dev-<name> directories included), "" for the primary checkout.
+func homeBranch(repoRoot, tree string) string {
+	if repoRoot == "" || tree == "" || filepath.Clean(tree) == filepath.Clean(repoRoot) {
+		return ""
+	}
+	return "dev/" + strings.TrimPrefix(filepath.Base(tree), "dev-")
+}
+
+// checkoutDescription: the purpose of a checkout. An agent often switches its
+// workstation to a delivery branch (hotfix/…) mid-conversation; that branch
+// has no description, so the home branch's still applies. Without this the
+// session silently left its group.
+func checkoutDescription(repoRoot, tree, branch string) string {
+	if own := worktreeDescription(repoRoot, branch); own != "" {
+		return own
+	}
+	return worktreeDescription(repoRoot, homeBranch(repoRoot, tree))
+}
+
 // readBranchDescriptions parses `git config -z --get-regexp`: NUL-separated
 // records of "key\nvalue"; a multi-line description (git branch
 // --edit-description) keeps its first line.

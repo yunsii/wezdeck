@@ -337,7 +337,7 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 			card.RepoLabel = label
 		}
 		card.Visited = visitOf(visits, card.Worktree, cwd)
-		card.WorktreeDescription = worktreeDescription(card.RepoRoot, card.Branch)
+		card.WorktreeDescription = checkoutDescription(card.RepoRoot, card.Worktree, card.Branch)
 		// Activity = when the conversation last moved: the newest turn in the
 		// transcript (remote_activity.go); the status ts (bumped for
 		// background-only sessions) and tmux window_activity (any pane in the

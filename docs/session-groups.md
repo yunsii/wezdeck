@@ -80,7 +80,8 @@ one, with itself as first member. A failed start stays in the group as
 - **The group has its own id.** Membership by branch description
   ([`remote-sessions.md`](remote-sessions.md#session-rpcs)) works inside one
   repository only. The description is still written: it is the name the row
-  shows. Renaming the group in the web does not rename the record.
+  shows, and it survives a member switching branches
+  ([`workspaces.md`](workspaces.md) › Purpose). Renaming the group in the web does not rename the record.
 - **The leader joins the row** only when its checkout has no purpose of its
   own and is not the main checkout.
 - **A session sits in one row.** Split from a member of an older group, it
