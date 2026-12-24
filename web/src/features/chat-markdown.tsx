@@ -8,6 +8,7 @@ import type React from 'react'
 import { Streamdown, defaultRehypePlugins } from 'streamdown'
 import type { Components, StreamdownProps } from 'streamdown'
 
+import { cjkPlugin, sameUrl, shortUrl } from '#/lib/autolink'
 import { decodeHostFileHash, rehypeHostFileLinks } from '#/lib/host-file-link'
 import { cn } from '#/lib/utils'
 import { CopyableBlock, RunItem } from './chat-copy'
@@ -29,10 +30,41 @@ const rehypePlugins = [
   [hardenEntry[0], { ...hardenEntry[1], linkBlockPolicy: 'text-only' }],
 ] as StreamdownProps['rehypePlugins']
 
+const plugins = { cjk: cjkPlugin }
+
+/** the text under a node; a streaming reply wraps every character in a span */
+function plainText(node: React.ReactNode): string {
+  if (Array.isArray(node)) return node.map(plainText).join('')
+  if (isValidElement<{ children?: React.ReactNode }>(node))
+    return plainText(node.props.children)
+  return typeof node === 'string' || typeof node === 'number'
+    ? String(node)
+    : ''
+}
+
 const renderLink: Components['a'] = ({ children, href }) => {
   const hostFile = decodeHostFileHash(href)
   if (hostFile) {
     return <HostFileLink target={hostFile}>{children}</HostFileLink>
+  }
+  // a bare URL shows a short text; one the author titled stays as written,
+  // also when the title is some other address
+  const label =
+    href && sameUrl(plainText(children), href) ? shortUrl(href) : null
+  if (label) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        title={href}
+        aria-label={label}
+        data-label={label}
+        className="short-link text-status-running underline underline-offset-2"
+      >
+        <span className="short-link-url">{children}</span>
+      </a>
+    )
   }
   return (
     <a
@@ -373,6 +405,7 @@ export function ChatMarkdown({
     >
       <Streamdown
         components={isDoc ? documentComponents : chatComponents}
+        plugins={plugins}
         rehypePlugins={rehypePlugins}
         animated={isDoc ? false : wrapChars}
         isAnimating={isDoc ? false : streaming}

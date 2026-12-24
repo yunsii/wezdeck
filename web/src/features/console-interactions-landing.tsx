@@ -26,6 +26,8 @@ const LONG_FINAL = [
     (_, i) =>
       `${i + 1}. 第 ${i + 1} 项详细说明：刚完成的会话若最新回复超过一屏，应从这条回复开头开始展示，而不是只露底部几行尾巴。`,
   ),
+  // a bare link against Chinese punctuation, and in bold (lib/autolink.ts)
+  '改动在 PR（https://github.com/stablyai/orca/pull/1821），说明见 **https://example.com/docs/guides/chat/getting-started**，可以合并吗？',
   '【最新回复结尾】如需继续调整，直接回复即可。',
 ].join('\n\n')
 

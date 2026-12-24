@@ -383,7 +383,7 @@ Use a compact status pill for foreground sync, an inline notice for recoverable 
   header's backdrop blur would otherwise trap a fixed sheet): profile header with agent identity avatar (no turn-status dot), full tap-to-copy session title and tags; compact quick-action icon tiles (复制引用, 重命名, 仓库外链, local 终端 / VS Code) + 标为已读 when unread; first-screen 概览 (status · mode, model, cwd) & 用量 (context, output · rate · cache, 5h/7d limits); group management (在此组新建会话 + red-isolated 归档会话); and a default-collapsed 技术详情 `Disclosure` keeping all host `meta` groups, rate breakdown and `capabilities` tap-to-copy. Confirming archive closes both sheets immediately, hides the pending session row and shows a status toast. A dirty or undelivered generated checkout restores its row and opens the second choice when the host responds; the Agent stays open until that choice. Errors restore the first sheet. Esc, the backdrop or × closes it.
 - Session chat (`chat-thread.tsx`, `chat-markdown.tsx`; copying blocks and runs → [`keybindings.md`](keybindings.md#web-session-controls)): replies rendered
   with Vercel's Streamdown (react-markdown replacement that renders
-  half-written Markdown); new messages are revealed one at a time and a new
+  half-written Markdown); a bare URL ends at Chinese punctuation and shows a short text (`repo #123`, `host/…/last`), its full address kept for copying (`lib/autolink.ts`); new messages are revealed one at a time and a new
   reply writes itself in phrase-sized batches every 120 ms at reading pace —
   ~60 chars/s with no time cap (it used to squeeze any reply into 3 s, so a
   long one flashed past), ~180 chars/s while two or more messages wait behind

@@ -448,6 +448,16 @@
   content: attr(data-label);
 }
 
+/* A bare URL's short text (chat-markdown.tsx renderLink) is drawn the same
+   way. The full address stays in the page at no size, so copying the block,
+   the run or a selection still gives the whole URL. */
+.short-link::before {
+  content: attr(data-label) ' ↗';
+}
+.short-link-url {
+  font-size: 0;
+}
+
 /* the bubble itself fills edge to edge, in its own rounded shape */
 :is(.message-agent, .message-user)::before {
   inset: 0;

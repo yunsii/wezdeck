@@ -57,6 +57,38 @@ it('builds a run of list items by tapping and copies them', async () => {
     await expect
       .poll(() => page.evaluate(() => navigator.clipboard.readText()))
       .toBe(expected)
+
+    // a bare URL ends at the Chinese bracket and shows a short text, yet the
+    // block's copy and a selection both give the whole address
+    const line =
+      '改动在 PR（https://github.com/stablyai/orca/pull/1821），说明见 https://example.com/docs/guides/chat/getting-started，可以合并吗？'
+    const block = demo
+      .locator('.copyable-block-text', { hasText: '改动在 PR' })
+      .last()
+    const link = block.locator('a').first()
+    await link.scrollIntoViewIfNeeded()
+    expect(await link.getAttribute('href')).toBe(
+      'https://github.com/stablyai/orca/pull/1821',
+    )
+    expect(
+      await link.evaluate((el) => getComputedStyle(el, '::before').content),
+    ).toContain('orca #1821')
+    // shown in full it would fill the 390 px line by itself
+    expect((await link.boundingBox())?.width).toBeLessThan(120)
+    expect(
+      await block.locator('p').evaluate((el) => {
+        getSelection()?.selectAllChildren(el)
+        const text = getSelection()?.toString()
+        getSelection()?.removeAllRanges()
+        return text
+      }),
+    ).toBe(line)
+    await block.locator('.copyable-block-action').evaluate((el) => {
+      ;(el as HTMLElement).click()
+    })
+    await expect
+      .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+      .toBe(line)
   } finally {
     await browser.close()
   }
