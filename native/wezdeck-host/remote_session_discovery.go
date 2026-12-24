@@ -81,6 +81,39 @@ func followMovedPins(out map[string]attention.Entry, pins map[string]attention.E
 	return len(moved) > 0
 }
 
+// addDormantPins lists sessions asleep in a pinned shell that have no live
+// attention entry. After a reboot tmux renumbers panes, and the reachability
+// prune archived entries still naming the old %N; followMovedPins only moves
+// live entries, so the page fell back to read-only history and a message
+// could no longer wake the session (2026-12-23). The dormant marker is
+// explicit and recovery clears it, so the pin alone is enough: the archived
+// row expires after 7 days. recent must be sorted newest first.
+func addDormantPins(out map[string]attention.Entry, panes map[string]bool, recent []attention.Recent, snap map[string]tmuxPaneSnap, closed map[string]bool) {
+	var recovered []string
+	for id, pin := range dormantSessionPinsFromSnap(snap) {
+		key := pin.TmuxSocket + "|" + pin.TmuxPane
+		if _, exists := out[id]; exists || panes[key] || closed[id] {
+			continue
+		}
+		p := snap[key]
+		e := attention.Entry{SessionID: id, AgentName: profileFamily(p.profile)}
+		for _, r := range recent {
+			if r.SessionID == id {
+				e = r.Entry
+				e.TS, e.ArchivedOrderAt = r.ArchivedTS, r.LiveTS
+				break
+			}
+		}
+		e.TmuxSocket, e.TmuxSession, e.TmuxPane = pin.TmuxSocket, pin.TmuxSession, pin.TmuxPane
+		e.WindowName = p.windowName
+		e.RecoveredFromPin = true
+		out[id] = readOnlyEntry(e)
+		panes[key] = true
+		recovered = append(recovered, id)
+	}
+	observeDormantPins(recovered)
+}
+
 func dormantSessionPinsFromSnap(snap map[string]tmuxPaneSnap) map[string]attention.Entry {
 	out := map[string]attention.Entry{}
 	for key, p := range snap {

@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
 )
 
@@ -283,5 +284,52 @@ func TestSwitchFromDormantSessionResumesSourceFirst(t *testing.T) {
 	}
 	if !paneHasAgentProcess(socket, pane) {
 		t.Fatal("the agent must run in the source pane")
+	}
+}
+
+// A reboot renumbers panes and the prune archives the entry under its old %N.
+// The pinned dormant shell must stay listed and resumable, with the archived
+// row and after that row expired; a closed session stays gone.
+func TestDormantPinWithoutLiveEntryStaysResumable(t *testing.T) {
+	const id = "77777777-1111-2222-3333-aaaaaaaaaaaa"
+	socket, pane, _ := dormantSendFixture(t, id, func(string) string { return "exit 1\n" })
+	path := os.Getenv("WEZDECK_ATTENTION_FILE")
+	now := time.Now().UnixMilli()
+	for name, doc := range map[string]string{
+		"archived": fmt.Sprintf(`{"entries":{},"recent":[{"session_id":%q,"tmux_socket":%q,"tmux_session":"work","tmux_pane":"%%9999","last_status":"done","live_ts":%d,"archived_ts":%d}]}`,
+			id, socket, now-60000, now),
+		// keeps the socket known without a row for this session
+		"expired": fmt.Sprintf(`{"entries":{},"recent":[{"session_id":"other","tmux_socket":%q,"tmux_session":"work","tmux_pane":"%%9998","archived_ts":%d}]}`,
+			socket, now),
+	} {
+		t.Run(name, func(t *testing.T) {
+			if err := os.WriteFile(path, []byte(doc), 0600); err != nil {
+				t.Fatal(err)
+			}
+			live, err := liveSessions()
+			if err != nil || live[id].TmuxPane != pane {
+				t.Fatalf("sleeping session should follow its pin to %s: %#v %v", pane, live[id], err)
+			}
+			result, err := sessionDetail(json.RawMessage(fmt.Sprintf(`{"id":%q}`, id)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if d := result.(map[string]any); d["can_recover"] != true || d["dormant"] != true {
+				t.Fatalf("detail must accept a message, got %#v", d)
+			}
+			if !resumablePaneFor(id) {
+				t.Fatal("a send must be able to resume the session")
+			}
+			active, recent, err := attention.Read()
+			if err != nil {
+				t.Fatal(err)
+			}
+			out := map[string]attention.Entry{}
+			_, snap, _ := liveSessionsWithContext(active, recent)
+			addDormantPins(out, map[string]bool{}, recent, snap, map[string]bool{id: true})
+			if len(out) != 0 {
+				t.Fatalf("a closed session must stay gone: %#v", out)
+			}
+		})
 	}
 }

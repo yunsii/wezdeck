@@ -89,7 +89,7 @@ run_in_sandbox_lib() {
     WINDOWS_LOCALAPPDATA_WSL="$sandbox" \
     WINDOWS_USERPROFILE_WSL="$sandbox" \
     WEZTERM_NO_PATH_CACHE=1 \
-    bash -c '. "$1"; shift; "$@"' _ "$lib" "$@"
+    bash -c '. "$1"; . "${1%/*}/attention-prune-lib.sh"; shift; "$@"' _ "$lib" "$@"
 }
 
 state_file_in() {

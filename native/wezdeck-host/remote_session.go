@@ -215,6 +215,7 @@ func liveSessionsWithContext(entries map[string]attention.Entry, recent []attent
 		out[r.SessionID] = e
 	}
 	addPinnedAgentSessions(out, panes, pins, snap, closed)
+	addDormantPins(out, panes, recent, snap, closed)
 	addDebugUnavailablePins(out, panes, snap, closed)
 	return out, snap, closed
 }

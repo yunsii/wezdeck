@@ -181,6 +181,8 @@ fi
 export WEZTERM_RUNTIME_LOG_SOURCE="${WEZTERM_RUNTIME_LOG_SOURCE:-attention-jump.sh}"
 # shellcheck disable=SC1091
 . "$script_dir/attention-state-lib.sh"
+# shellcheck disable=SC1091
+. "$script_dir/attention-prune-lib.sh"
 
 want_status=''
 explicit_session=''

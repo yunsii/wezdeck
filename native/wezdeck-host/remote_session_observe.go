@@ -20,6 +20,7 @@ var sessionAnomalyObs = struct {
 	lastMissingPaneSig    string
 	lastPinnedRecoverySig string
 	lastMovedPinSig       string
+	lastDormantPinSig     string
 }{}
 
 func observeMissingPaneEntries(ids []string) {
@@ -85,5 +86,19 @@ func observeMovedPins(ids []string) {
 	sessionAnomalyObs.mu.Unlock()
 	if changed && len(ids) > 0 {
 		hostlog.Logf("session_discovery", "source=tmux_pin outcome=moved count=%d ids=%s", len(ids), sig)
+	}
+}
+
+// observeDormantPins logs once per change of the set of sleeping sessions
+// listed from their pane pin because attention holds no live entry for them.
+func observeDormantPins(ids []string) {
+	sort.Strings(ids)
+	sig := strings.Join(ids, ",")
+	sessionAnomalyObs.mu.Lock()
+	changed := sig != sessionAnomalyObs.lastDormantPinSig
+	sessionAnomalyObs.lastDormantPinSig = sig
+	sessionAnomalyObs.mu.Unlock()
+	if changed && len(ids) > 0 {
+		hostlog.Logf("session_discovery", "source=dormant_pin outcome=recovered count=%d ids=%s", len(ids), sig)
 	}
 }
