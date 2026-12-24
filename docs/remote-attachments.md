@@ -65,6 +65,16 @@ uploads expire after 10 min (all of them together may hold at most 160 MB
 of host memory), files older than 30 days are pruned on every finished
 upload; one `event=upload` relay log row per stored file.
 
+The file inputs live outside the ＋ sheet (`composer-file-picker.tsx`):
+Android Chrome can hand the files over after the page is back in front, and
+an input unmounted with the sheet lost them. Until `change` or `cancel`
+arrives the composer shows 正在等待所选文件; 3 s after the page is back
+without either it says so, and the next tap uses a new input that picks one
+file at a time (two images picked together never arrived on a phone's Chrome
+159, 2026-12-25; one at a time did). Trace `file-pick {action: open | change
+| cancel | stalled, kind, count, ms}`: `stalled` with no `change` after it is
+the browser's loss, not ours.
+
 Data files (a third-party app's export to hand to an agent): 消息操作 → 文件
 picks zip / csv / tsv / txt / json / xml / gpx / fit / tcx (pasting one
 works too). They share the 5-per-message limit with images but leave no

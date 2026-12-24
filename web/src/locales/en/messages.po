@@ -1443,7 +1443,7 @@ msgstr "Claude wants to leave plan mode and start on this plan"
 msgid "Clear"
 msgstr "Clear"
 
-#: src/features/session-composer-tools.tsx:238
+#: src/features/session-composer-tools.tsx:261
 msgid "Clear input"
 msgstr "Clear input"
 
@@ -1590,7 +1590,7 @@ msgid "Command sent: {command}"
 msgstr "Command sent: {command}"
 
 #: src/features/session-commands.tsx:464
-#: src/features/session-composer-tools.tsx:168
+#: src/features/session-composer-tools.tsx:191
 msgid "Commands"
 msgstr "Commands"
 
@@ -1800,7 +1800,7 @@ msgstr "Conversation views"
 
 #: src/features/doc-code-block.tsx:103
 #: src/features/sent-history-row.tsx:219
-#: src/features/session-composer.tsx:66
+#: src/features/session-composer.tsx:67
 #: src/features/session-info-actions.tsx:121
 #: src/features/session-permission.tsx:346
 #: src/features/ticket-info.tsx:154
@@ -1841,7 +1841,7 @@ msgstr "Copied: {shown}"
 #: src/features/host-file-sheet.tsx:131
 #: src/features/inspector.tsx:87
 #: src/features/sent-history-row.tsx:219
-#: src/features/session-composer.tsx:66
+#: src/features/session-composer.tsx:67
 #: src/features/session-permission.tsx:138
 #: src/features/session-permission.tsx:383
 #: src/features/session-permission.tsx:424
@@ -1866,7 +1866,7 @@ msgstr "Copy command"
 msgid "Copy document"
 msgstr "Copy document"
 
-#: src/features/session-composer.tsx:58
+#: src/features/session-composer.tsx:59
 msgid "Copy error"
 msgstr "Copy error"
 
@@ -2765,7 +2765,7 @@ msgctxt "git view"
 msgid "File"
 msgstr "File"
 
-#: src/features/session-composer-tools.tsx:134
+#: src/features/session-composer-tools.tsx:65
 msgid "Files"
 msgstr "Files"
 
@@ -3170,7 +3170,7 @@ msgid "Image viewer"
 msgstr "Image viewer"
 
 #: src/features/me-input-metrics.tsx:111
-#: src/features/session-composer-tools.tsx:116
+#: src/features/session-composer-tools.tsx:54
 msgid "Images"
 msgstr "Images"
 
@@ -3779,13 +3779,13 @@ msgstr "Merge"
 msgid "Merges into the existing tag {next}"
 msgstr "Merges into the existing tag {next}"
 
-#: src/features/session-composer.tsx:256
+#: src/features/session-composer.tsx:260
 msgid "Message"
 msgstr "Message"
 
-#: src/features/session-composer-tools.tsx:74
-#: src/features/session-composer-tools.tsx:76
-#: src/features/session-composer-tools.tsx:97
+#: src/features/session-composer-tools.tsx:134
+#: src/features/session-composer-tools.tsx:136
+#: src/features/session-composer-tools.tsx:157
 msgid "Message actions"
 msgstr "Message actions"
 
@@ -3793,7 +3793,7 @@ msgstr "Message actions"
 msgid "Message the ticket manager (Ctrl+Enter to send)…"
 msgstr "Message the ticket manager (Ctrl+Enter to send)…"
 
-#: src/features/session-composer.tsx:255
+#: src/features/session-composer.tsx:259
 msgid "Message to the agent"
 msgstr "Message to the agent"
 
@@ -4613,7 +4613,7 @@ msgstr "Open repository links (key: l)"
 msgid "Open session"
 msgstr "Open session"
 
-#: src/features/session-composer.tsx:367
+#: src/features/session-composer.tsx:373
 #: src/features/session-detail-notices.tsx:74
 #: src/features/session-detail-parts.tsx:115
 msgid "Open settings"
@@ -4891,6 +4891,10 @@ msgstr "pick an earlier one"
 #: src/features/session-title-history.tsx:101
 msgid "Picked"
 msgstr "Picked"
+
+#: src/features/composer-file-picker.tsx:99
+msgid "Picking one at a time now. If nothing opens, reload."
+msgstr "Picking one at a time now. If nothing opens, reload."
 
 #: src/features/session-pin.tsx:119
 #~ msgid "Pin in this repository"
@@ -5257,6 +5261,7 @@ msgstr "Relay duration"
 msgid "Relay requests (Durable Object)"
 msgstr "Relay requests (Durable Object)"
 
+#: src/features/composer-file-picker.tsx:100
 #: src/features/pwa-boot.tsx:62
 msgid "Reload"
 msgstr "Reload"
@@ -6060,7 +6065,7 @@ msgstr "Send"
 msgid "Send (also on a touch screen, where Enter is a new line)"
 msgstr "Send (also on a touch screen, where Enter is a new line)"
 
-#: src/features/session-composer.tsx:246
+#: src/features/session-composer.tsx:250
 msgid "Send after this turn"
 msgstr "Send after this turn"
 
@@ -6101,7 +6106,7 @@ msgstr "Send the first message below."
 
 #: src/features/pending-timing-control.tsx:28
 #: src/features/pending-timing-control.tsx:33
-#: src/features/session-composer-tools.tsx:97
+#: src/features/session-composer-tools.tsx:157
 #: src/features/session-delivery-options.tsx:46
 #: src/features/session-delivery-options.tsx:78
 msgid "Send timing"
@@ -6143,7 +6148,7 @@ msgid "Sensitive tokens were redacted before leaving the host."
 msgstr "Sensitive tokens were redacted before leaving the host."
 
 #: src/features/sent-history.tsx:209
-#: src/features/session-composer-tools.tsx:205
+#: src/features/session-composer-tools.tsx:228
 msgid "Sent messages"
 msgstr "Sent messages"
 
@@ -6363,7 +6368,7 @@ msgstr "Site navigation"
 msgid "Size"
 msgstr "Size"
 
-#: src/features/session-composer-tools.tsx:190
+#: src/features/session-composer-tools.tsx:213
 #: src/features/session-skills.tsx:142
 #: src/features/session-skills.tsx:256
 msgid "Skills"
@@ -6427,7 +6432,7 @@ msgstr "Solution doc"
 msgid "Some numbers are missing: {missing}"
 msgstr "Some numbers are missing: {missing}"
 
-#: src/features/session-composer.tsx:345
+#: src/features/session-composer.tsx:351
 #: src/features/session-detail-parts.tsx:99
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "Someone just used the desk; sending in {retryIn}s…"
@@ -6968,6 +6973,10 @@ msgstr "The agent started without output-rate telemetry; the session restarts wi
 msgid "The behaviour, error or data you actually observed"
 msgstr "The behaviour, error or data you actually observed"
 
+#: src/features/composer-file-picker.tsx:146
+msgid "The browser has not handed over the files. Pick again, one at a time."
+msgstr "The browser has not handed over the files. Pick again, one at a time."
+
 #: src/features/ticket-quick-manual.tsx:281
 msgid "The contract or behaviour you expect — the target checks this first"
 msgstr "The contract or behaviour you expect — the target checks this first"
@@ -7025,7 +7034,7 @@ msgstr "The previous session request expired. Start a new one."
 msgid "The requested conversation did not start"
 msgstr "The requested conversation did not start"
 
-#: src/features/session-composer.tsx:352
+#: src/features/session-composer.tsx:358
 msgid "The terminal's input box holds unsent text ({unsent}), so the dialog cannot be answered. Delete it in the terminal, then try again."
 msgstr "The terminal's input box holds unsent text ({unsent}), so the dialog cannot be answered. Delete it in the terminal, then try again."
 
@@ -7361,7 +7370,7 @@ msgstr "Title source"
 msgid "Title unlocked; auto-titling will resume."
 msgstr "Title unlocked; auto-titling will resume."
 
-#: src/features/session-composer.tsx:36
+#: src/features/session-composer.tsx:37
 msgid "tmux blocked keyboard input because its client is read-only. If your message is already in the terminal input, check it before retrying."
 msgstr "tmux blocked keyboard input because its client is read-only. If your message is already in the terminal input, check it before retrying."
 
@@ -7485,7 +7494,7 @@ msgstr "Turn interrupted"
 msgid "Turn message into ticket"
 msgstr "Turn message into ticket"
 
-#: src/features/session-composer.tsx:238
+#: src/features/session-composer.tsx:242
 msgid "Turn off: send immediately"
 msgstr "Turn off: send immediately"
 
@@ -7754,7 +7763,7 @@ msgstr "VS Code window focused"
 msgid "vscode-links is not installed on the host."
 msgstr "vscode-links is not installed on the host."
 
-#: src/features/session-composer.tsx:247
+#: src/features/session-composer.tsx:251
 #: src/features/session-delivery-options.tsx:30
 #: src/features/session-delivery-options.tsx:72
 msgid "Wait for my confirmation"
@@ -7783,6 +7792,10 @@ msgstr "Waiting for the host to approve this device. On the host run:"
 #: src/features/chat-pending.tsx:146
 msgid "Waiting for the next turn to finish"
 msgstr "Waiting for the next turn to finish"
+
+#: src/features/composer-file-picker.tsx:147
+msgid "Waiting for the picked files…"
+msgstr "Waiting for the picked files…"
 
 #: src/features/chat-pending.tsx:145
 msgid "Waiting for this turn to finish"
@@ -8316,7 +8329,7 @@ msgstr "Your own answer"
 msgid "Your reply"
 msgstr "Your reply"
 
-#: src/features/session-composer-tools.tsx:136
+#: src/features/session-composer-tools.tsx:70
 msgid "zip, csv, gpx …"
 msgstr "zip, csv, gpx …"
 

@@ -1440,7 +1440,7 @@ msgstr "Claude 想退出计划模式，按这个计划开始执行"
 msgid "Clear"
 msgstr "清除"
 
-#: src/features/session-composer-tools.tsx:238
+#: src/features/session-composer-tools.tsx:261
 msgid "Clear input"
 msgstr "清空输入"
 
@@ -1587,7 +1587,7 @@ msgid "Command sent: {command}"
 msgstr "已发送命令 {command}"
 
 #: src/features/session-commands.tsx:464
-#: src/features/session-composer-tools.tsx:168
+#: src/features/session-composer-tools.tsx:191
 msgid "Commands"
 msgstr "命令"
 
@@ -1797,7 +1797,7 @@ msgstr "会话视图"
 
 #: src/features/doc-code-block.tsx:103
 #: src/features/sent-history-row.tsx:219
-#: src/features/session-composer.tsx:66
+#: src/features/session-composer.tsx:67
 #: src/features/session-info-actions.tsx:121
 #: src/features/session-permission.tsx:346
 #: src/features/ticket-info.tsx:154
@@ -1838,7 +1838,7 @@ msgstr "已复制：{shown}"
 #: src/features/host-file-sheet.tsx:131
 #: src/features/inspector.tsx:87
 #: src/features/sent-history-row.tsx:219
-#: src/features/session-composer.tsx:66
+#: src/features/session-composer.tsx:67
 #: src/features/session-permission.tsx:138
 #: src/features/session-permission.tsx:383
 #: src/features/session-permission.tsx:424
@@ -1863,7 +1863,7 @@ msgstr "复制命令"
 msgid "Copy document"
 msgstr "复制文档"
 
-#: src/features/session-composer.tsx:58
+#: src/features/session-composer.tsx:59
 msgid "Copy error"
 msgstr "复制错误信息"
 
@@ -2762,7 +2762,7 @@ msgctxt "git view"
 msgid "File"
 msgstr "文件"
 
-#: src/features/session-composer-tools.tsx:134
+#: src/features/session-composer-tools.tsx:65
 msgid "Files"
 msgstr "文件"
 
@@ -3167,7 +3167,7 @@ msgid "Image viewer"
 msgstr "图片查看"
 
 #: src/features/me-input-metrics.tsx:111
-#: src/features/session-composer-tools.tsx:116
+#: src/features/session-composer-tools.tsx:54
 msgid "Images"
 msgstr "图片"
 
@@ -3776,13 +3776,13 @@ msgstr "合并分支"
 msgid "Merges into the existing tag {next}"
 msgstr "会并入已有标签「{next}」"
 
-#: src/features/session-composer.tsx:256
+#: src/features/session-composer.tsx:260
 msgid "Message"
 msgstr "发消息"
 
-#: src/features/session-composer-tools.tsx:74
-#: src/features/session-composer-tools.tsx:76
-#: src/features/session-composer-tools.tsx:97
+#: src/features/session-composer-tools.tsx:134
+#: src/features/session-composer-tools.tsx:136
+#: src/features/session-composer-tools.tsx:157
 msgid "Message actions"
 msgstr "消息操作"
 
@@ -3790,7 +3790,7 @@ msgstr "消息操作"
 msgid "Message the ticket manager (Ctrl+Enter to send)…"
 msgstr "给工单管理者发消息（Ctrl+Enter 发送）…"
 
-#: src/features/session-composer.tsx:255
+#: src/features/session-composer.tsx:259
 msgid "Message to the agent"
 msgstr "发给智能体的消息"
 
@@ -4610,7 +4610,7 @@ msgstr "打开仓库外链（快捷键：l）"
 msgid "Open session"
 msgstr "打开会话"
 
-#: src/features/session-composer.tsx:367
+#: src/features/session-composer.tsx:373
 #: src/features/session-detail-notices.tsx:74
 #: src/features/session-detail-parts.tsx:115
 msgid "Open settings"
@@ -4888,6 +4888,10 @@ msgstr "选一个旧会话"
 #: src/features/session-title-history.tsx:101
 msgid "Picked"
 msgstr "选定"
+
+#: src/features/composer-file-picker.tsx:99
+msgid "Picking one at a time now. If nothing opens, reload."
+msgstr "这次改为单张选择。如果没有弹出选择界面，请刷新页面。"
 
 #: src/features/session-pin.tsx:119
 #~ msgid "Pin in this repository"
@@ -5254,6 +5258,7 @@ msgstr "中转时长"
 msgid "Relay requests (Durable Object)"
 msgstr "中转请求（Durable Object）"
 
+#: src/features/composer-file-picker.tsx:100
 #: src/features/pwa-boot.tsx:62
 msgid "Reload"
 msgstr "刷新"
@@ -6057,7 +6062,7 @@ msgstr "发送"
 msgid "Send (also on a touch screen, where Enter is a new line)"
 msgstr "发送（触屏上回车是换行，这个键也能发送）"
 
-#: src/features/session-composer.tsx:246
+#: src/features/session-composer.tsx:250
 msgid "Send after this turn"
 msgstr "本轮完成后发送"
 
@@ -6098,7 +6103,7 @@ msgstr "在下方发第一条消息。"
 
 #: src/features/pending-timing-control.tsx:28
 #: src/features/pending-timing-control.tsx:33
-#: src/features/session-composer-tools.tsx:97
+#: src/features/session-composer-tools.tsx:157
 #: src/features/session-delivery-options.tsx:46
 #: src/features/session-delivery-options.tsx:78
 msgid "Send timing"
@@ -6140,7 +6145,7 @@ msgid "Sensitive tokens were redacted before leaving the host."
 msgstr "敏感令牌已在离开宿主机前自动脱敏。"
 
 #: src/features/sent-history.tsx:209
-#: src/features/session-composer-tools.tsx:205
+#: src/features/session-composer-tools.tsx:228
 msgid "Sent messages"
 msgstr "已发送记录"
 
@@ -6360,7 +6365,7 @@ msgstr "全站导航"
 msgid "Size"
 msgstr "大小"
 
-#: src/features/session-composer-tools.tsx:190
+#: src/features/session-composer-tools.tsx:213
 #: src/features/session-skills.tsx:142
 #: src/features/session-skills.tsx:256
 msgid "Skills"
@@ -6424,7 +6429,7 @@ msgstr "方案文档"
 msgid "Some numbers are missing: {missing}"
 msgstr "部分数据没拿到：{missing}"
 
-#: src/features/session-composer.tsx:345
+#: src/features/session-composer.tsx:351
 #: src/features/session-detail-parts.tsx:99
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "终端刚有输入，{retryIn} 秒后自动重发…"
@@ -6965,6 +6970,10 @@ msgstr "智能体启动时没接上输出速率采集，会话空闲后会自动
 msgid "The behaviour, error or data you actually observed"
 msgstr "实际观察到的行为、报错或数据"
 
+#: src/features/composer-file-picker.tsx:146
+msgid "The browser has not handed over the files. Pick again, one at a time."
+msgstr "浏览器没有把所选文件交给网页，请重新单张选择。"
+
 #: src/features/ticket-quick-manual.tsx:281
 msgid "The contract or behaviour you expect — the target checks this first"
 msgstr "期望的契约或行为——目标仓库会优先核对这一项"
@@ -7022,7 +7031,7 @@ msgstr "上一个会话请求已过期，请重新开始。"
 msgid "The requested conversation did not start"
 msgstr "所选会话未能启动"
 
-#: src/features/session-composer.tsx:352
+#: src/features/session-composer.tsx:358
 msgid "The terminal's input box holds unsent text ({unsent}), so the dialog cannot be answered. Delete it in the terminal, then try again."
 msgstr "终端输入框里有没发出去的文字（{unsent}），对话框没法回答。请在终端里删掉它后再试。"
 
@@ -7358,7 +7367,7 @@ msgstr "标题来源"
 msgid "Title unlocked; auto-titling will resume."
 msgstr "已解除锁定，后续将恢复自动更新标题。"
 
-#: src/features/session-composer.tsx:36
+#: src/features/session-composer.tsx:37
 msgid "tmux blocked keyboard input because its client is read-only. If your message is already in the terminal input, check it before retrying."
 msgstr "tmux 客户端处于只读模式，提交按键被拒绝。重试前请检查终端输入框是否已粘贴这条消息。"
 
@@ -7482,7 +7491,7 @@ msgstr "已中断"
 msgid "Turn message into ticket"
 msgstr "将消息转为工单"
 
-#: src/features/session-composer.tsx:238
+#: src/features/session-composer.tsx:242
 msgid "Turn off: send immediately"
 msgstr "关闭，改为立即发送"
 
@@ -7751,7 +7760,7 @@ msgstr "已切到 VS Code 窗口"
 msgid "vscode-links is not installed on the host."
 msgstr "主机尚未安装 vscode-links。"
 
-#: src/features/session-composer.tsx:247
+#: src/features/session-composer.tsx:251
 #: src/features/session-delivery-options.tsx:30
 #: src/features/session-delivery-options.tsx:72
 msgid "Wait for my confirmation"
@@ -7780,6 +7789,10 @@ msgstr "等待电脑确认这台设备。在电脑上运行："
 #: src/features/chat-pending.tsx:146
 msgid "Waiting for the next turn to finish"
 msgstr "等待下一轮完成"
+
+#: src/features/composer-file-picker.tsx:147
+msgid "Waiting for the picked files…"
+msgstr "正在等待所选文件…"
 
 #: src/features/chat-pending.tsx:145
 msgid "Waiting for this turn to finish"
@@ -8313,7 +8326,7 @@ msgstr "自己写的答案"
 msgid "Your reply"
 msgstr "你的回复"
 
-#: src/features/session-composer-tools.tsx:136
+#: src/features/session-composer-tools.tsx:70
 msgid "zip, csv, gpx …"
 msgstr "zip、csv、gpx …"
 

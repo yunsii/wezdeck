@@ -15,6 +15,7 @@ import { setDiagnosticsPage, trace } from '#/lib/client-trace'
 import { CommandPanel } from './session-commands'
 import { useSkillCompletion } from './composer-complete'
 import { useComposerSuggestions } from './composer-suggest-hook'
+import { useFilePicker } from './composer-file-picker'
 import { MAX_IMAGES } from './composer-images'
 import { isNewKey, useSpaceToFocus } from './composer-keys'
 import { useSessionInterruptKey } from './session-interrupt-key'
@@ -174,6 +175,7 @@ export function ComposerBox({
   const [commandsOpen, setCommandsOpen] = useState(false)
   const complete = useSkillCompletion(composer, session)
   const suggest = useComposerSuggestions(composer, Boolean(complete.list))
+  const picker = useFilePicker(composer.id, composer.pick)
 
   useSpaceToFocus()
   useSessionInterruptKey({
@@ -217,6 +219,8 @@ export function ComposerBox({
         </MountOnOpen>
       ) : null}
       {complete.sheet}
+      {picker.inputs}
+      {picker.hint}
       {composer.deliveryPolicy !== 'immediate' ? (
         // turns the timing off (back to 立即发送, remembered per session);
         // messages already queued keep their own timing
@@ -299,7 +303,9 @@ export function ComposerBox({
             unsettledCount={unsettledCount}
             deferredCount={deferredCount}
             onOpenDeferred={onOpenDeferred}
-            onPickImage={composer.pick}
+            picking={picker.waiting}
+            onOpenPicker={picker.open}
+            pickedCount={composer.images.length}
             onCommands={() => setCommandsOpen(true)}
             onSkills={complete.openSkills}
             onSentHistory={onOpenSentHistory}

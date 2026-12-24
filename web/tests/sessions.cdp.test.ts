@@ -288,13 +288,11 @@ describe.runIf(attention && devicesFile)('Phone writes into a session', () => {
     if (uploadsDir) {
       expect(await page.getByRole('button', { name: '诊断' }).count()).toBe(0)
       await page.getByTestId('composer-tools-button').click()
-      await page
-        .locator('[data-testid=composer-tools] input[accept="image/*"]')
-        .setInputFiles({
-          name: 'shot.png',
-          mimeType: 'image/png',
-          buffer: onePixelPng,
-        })
+      await page.getByTestId('composer-pick-image').setInputFiles({
+        name: 'shot.png',
+        mimeType: 'image/png',
+        buffer: onePixelPng,
+      })
       // the pick sits in its own row above the input, not inside the menu
       const thumbs = await assertSuggestionsClearImages(page, box)
       expect(

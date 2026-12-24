@@ -3,18 +3,18 @@ import {
   FilePlus,
   History,
   ImagePlus,
+  LoaderCircle,
   Plus,
   Sparkles,
   SquareSlash,
   Trash2,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { Button } from '#/components/ui/button'
-import { Input } from '#/components/ui/input'
 import { Sheet } from '#/components/ui/sheet'
 import { trace } from '#/lib/client-trace'
-import { DATA_FILE_ACCEPT } from './composer-images'
+import type { PickKind } from './composer-file-picker'
 import { DeferredMenuItem } from './session-deferred-menu-item'
 import {
   SessionDeliveryOptions,
@@ -25,6 +25,56 @@ import type { DeliveryPolicy } from './session-delivery-options'
 const row =
   'flex min-h-12 w-full items-center gap-3 border-b border-brand-edge px-2 text-left text-body text-brand-text last:border-b-0'
 
+/** 图片 / 文件: the inputs themselves live outside the sheet */
+function PickRows({
+  picking,
+  onOpenPicker,
+}: {
+  picking: PickKind | null
+  onOpenPicker: (kind: PickKind) => void
+}) {
+  const { t } = useLingui()
+  const spinner = (
+    <LoaderCircle
+      size={16}
+      aria-hidden
+      className="ml-auto animate-spin text-brand-label motion-reduce:animate-none"
+    />
+  )
+  return (
+    <>
+      <Button
+        variant="plain"
+        type="button"
+        data-testid="composer-images-row"
+        onClick={() => onOpenPicker('image')}
+        className={row}
+      >
+        <ImagePlus size={19} aria-hidden className="text-brand-muted" />
+        {t`Images`}
+        {picking === 'image' ? spinner : null}
+      </Button>
+      <Button
+        variant="plain"
+        type="button"
+        data-testid="composer-files-row"
+        onClick={() => onOpenPicker('file')}
+        className={row}
+      >
+        <FilePlus size={19} aria-hidden className="text-brand-muted" />
+        {t`Files`}
+        {picking === 'file' ? (
+          spinner
+        ) : (
+          <span className="ml-auto text-meta text-brand-label">
+            {t`zip, csv, gpx …`}
+          </span>
+        )}
+      </Button>
+    </>
+  )
+}
+
 export function ComposerTools({
   writable,
   canPickImage,
@@ -34,7 +84,9 @@ export function ComposerTools({
   unsettledCount = 0,
   deferredCount = 0,
   onOpenDeferred,
-  onPickImage,
+  picking,
+  onOpenPicker,
+  pickedCount,
   onCommands,
   onSkills,
   onSentHistory,
@@ -50,7 +102,11 @@ export function ComposerTools({
   unsettledCount?: number
   deferredCount?: number
   onOpenDeferred?: () => void
-  onPickImage: (files: FileList | null) => void
+  /** a chooser that has not delivered yet (composer-file-picker.tsx) */
+  picking: PickKind | null
+  onOpenPicker: (kind: PickKind) => void
+  /** attachments in the draft: the sheet closes when a pick arrives */
+  pickedCount: number
   onCommands: () => void
   onSkills: () => void
   onSentHistory?: () => void
@@ -65,6 +121,10 @@ export function ComposerTools({
     setOpen(false)
     setView('actions')
   }
+  useEffect(() => {
+    setOpen(false)
+    setView('actions')
+  }, [pickedCount])
   return (
     <>
       <Button
@@ -111,44 +171,7 @@ export function ComposerTools({
         ) : (
           <div className="grid px-4">
             {writable && canPickImage ? (
-              <label className={`${row} cursor-pointer`}>
-                <ImagePlus size={19} aria-hidden className="text-brand-muted" />
-                {t`Images`}
-                <Input
-                  variant="bare"
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  className="sr-only"
-                  onChange={(event) => {
-                    onPickImage(event.target.files)
-                    event.target.value = ''
-                    close()
-                  }}
-                />
-              </label>
-            ) : null}
-            {writable && canPickImage ? (
-              <label className={`${row} cursor-pointer`}>
-                <FilePlus size={19} aria-hidden className="text-brand-muted" />
-                {t`Files`}
-                <span className="ml-auto text-meta text-brand-label">
-                  {t`zip, csv, gpx …`}
-                </span>
-                <Input
-                  variant="bare"
-                  type="file"
-                  data-testid="composer-pick-file"
-                  accept={DATA_FILE_ACCEPT}
-                  multiple
-                  className="sr-only"
-                  onChange={(event) => {
-                    onPickImage(event.target.files)
-                    event.target.value = ''
-                    close()
-                  }}
-                />
-              </label>
+              <PickRows picking={picking} onOpenPicker={onOpenPicker} />
             ) : null}
             {hasCommands ? (
               <Button
