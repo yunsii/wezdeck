@@ -15,11 +15,15 @@ export type SearchItem = {
   /** the WezDeck session (one result per session) and its matched chats */
   session?: string
   chats?: number
+  /** 让 agent 找: why the agent picked it */
+  why?: string
 }
 
 export type SearchReply = {
   items: Array<SearchItem>
   total: number
+  /** no row held every term: rows holding most of them */
+  partial?: boolean
   indexing: boolean
   indexed_at: number
 }
@@ -27,4 +31,24 @@ export type SearchReply = {
 export type SearchDetail = SearchItem & {
   tasks: Array<{ text: string; at?: number }>
   task_kind?: 'titles' | 'prompts'
+}
+
+/** 让 agent 找 (session.search.ask): the host's job */
+export type AskJob = {
+  job: string
+  stage: 'running' | 'done' | 'failed'
+  items?: Array<SearchItem>
+  candidates: number
+  provider?: string
+  error?: string
+  created_at: number
+  ms?: number
+}
+
+/** the agent search on screen: its question, then its job */
+export type AskState = {
+  q: string
+  started: number
+  job?: AskJob
+  error?: string
 }

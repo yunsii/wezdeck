@@ -8,6 +8,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 
 import { Sheet } from '#/components/ui/sheet'
+import { trace } from '#/lib/client-trace'
 import { useLocale } from '#/lib/locale-context'
 import { hostRead, hostWrite } from '#/lib/runtime-client'
 import { useIsWidePhoneFirst } from '#/lib/use-media'
@@ -15,6 +16,7 @@ import { useIsWidePhoneFirst } from '#/lib/use-media'
 import { prefetchSession } from './console-sessions'
 import { GlobalSearchPreview } from './session-global-search-preview'
 import { GlobalSearchResults } from './session-global-search-results'
+import { useSessionAsk } from './session-global-search-ask'
 import type { SearchDetail, SearchReply } from './session-global-search-types'
 import { sessionIdFor } from '#/lib/session-ids'
 
@@ -69,6 +71,7 @@ export function GlobalSessionSearch() {
   const [selected, setSelected] = useState<string | null>(null)
   const [opening, setOpening] = useState(false)
   const [error, setError] = useState('')
+  const { ask, start: startAsk, clear: clearAsk } = useSessionAsk()
 
   useSessionSearchShortcut()
   useEffect(() => {
@@ -111,6 +114,7 @@ export function GlobalSessionSearch() {
   const items = search.data?.pages.flatMap((page) => page.items) ?? []
   const total = search.data?.pages[0]?.total ?? 0
   const indexing = search.data?.pages[0]?.indexing ?? false
+  const partial = search.data?.pages[0]?.partial ?? false
   const querySettled = query.trim() === debounced
   const detail = useQuery({
     queryKey: ['remote', 'session.search.detail', selected],
@@ -210,7 +214,11 @@ export function GlobalSessionSearch() {
       ) : (
         <GlobalSearchResults
           query={query}
-          onQuery={setQuery}
+          onQuery={(value) => {
+            setQuery(value)
+            // a new question leaves the agent's answer to the old one
+            if (ask && value.trim() !== ask.q) clearAsk()
+          }}
           inputRef={input}
           items={querySettled ? items : []}
           total={querySettled ? total : 0}
@@ -222,7 +230,14 @@ export function GlobalSessionSearch() {
           more={Boolean(search.hasNextPage)}
           loadingMore={search.isFetchingNextPage}
           onMore={() => void search.fetchNextPage()}
-          onSelect={setSelected}
+          onSelect={(key, rank) => {
+            if (ask) trace('session-search-ask', { stage: 'pick', rank })
+            setSelected(key)
+          }}
+          partial={querySettled && partial}
+          ask={ask}
+          onAsk={() => void startAsk(query.trim())}
+          onLeaveAsk={clearAsk}
         />
       )}
     </Sheet>

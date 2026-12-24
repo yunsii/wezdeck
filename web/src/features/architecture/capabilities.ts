@@ -2,6 +2,10 @@ import type { Text } from './model'
 import { bridgeCapabilities } from './bridge-capabilities'
 import { relayOtherCapabilities } from './relay-other-capabilities'
 import { deferredWriteCapabilities } from './deferred-capabilities'
+import {
+  sessionSearchReads,
+  sessionSearchWrites,
+} from './session-search-capabilities'
 
 export type Capability = { name: string; what: Text }
 export type CapabilityGroup = {
@@ -240,21 +244,7 @@ export const capabilityGroups: Array<CapabilityGroup> = [
         '同一工作目录里可验证归属的历史会话，供「切换会话」选择',
         'Verified earlier conversations in this worktree, for Switch conversation',
       ),
-      c(
-        'session.search',
-        '跨所有仍存在的工作树搜索会话标题、任务轨迹与提问摘要',
-        'Find conversations across existing worktrees by title, task timeline and prompt excerpt',
-      ),
-      c(
-        'session.search.detail',
-        '预览目标历史会话的完整任务轨迹',
-        'Preview the full task timeline of a historical conversation',
-      ),
-      c(
-        'session.open.job',
-        '全局历史会话恢复任务的启动、完成或失败状态',
-        'Progress and outcome of a global conversation recovery',
-      ),
+      ...sessionSearchReads,
       c(
         'session.git',
         '会话所在检出的改动文件、未推送 / 未拉取与最近提交（点 git 标签时）',
@@ -437,11 +427,7 @@ export const capabilityGroups: Array<CapabilityGroup> = [
         '已运行目标直接打开；已归档目标通常在同工作目录新窗格恢复，刚清空的 Codex 可原窗格切回',
         'Open a running target, resume archived history in a sibling pane, or switch a just-cleared Codex conversation back in place',
       ),
-      c(
-        'session.open',
-        '按索引键重验原工作树与 Agent profile，再在托管窗格恢复历史会话',
-        'Recheck the original worktree and agent profile before resuming a historical conversation',
-      ),
+      ...sessionSearchWrites,
       c(
         'session.handoff',
         '跨 agent 接力：本格替换为目标 agent，粘贴接续 brief（不 recycle、不迁 transcript；之后 F5 跟目标 agent）',

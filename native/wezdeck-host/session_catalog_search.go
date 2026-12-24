@@ -4,10 +4,13 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
 
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
 	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
 )
 
@@ -32,10 +35,23 @@ type catalogSearchItem struct {
 	Score   int    `json:"-"`
 }
 
-func catalogMatch(entry catalogEntry, query string) (int, string) {
+// catalogMatch scores an entry against every term of the query (0 = some
+// term missed). aliases: the entry repository's other names (the ticket
+// targets' aliases, so "pollo" finds ai-video-collection).
+func catalogMatch(entry catalogEntry, query string, aliases ...string) (int, string) {
+	matched, score, task := catalogTerms(entry, query, aliases)
+	if matched == 0 || matched < len(strings.Fields(query)) {
+		return 0, ""
+	}
+	return score, task
+}
+
+// catalogTerms: how many of the query's terms hit some field of the entry,
+// their summed field weights, and the newest task holding a hit.
+func catalogTerms(entry catalogEntry, query string, aliases []string) (int, int, string) {
 	terms := strings.Fields(strings.ToLower(query))
 	if len(terms) == 0 {
-		return 0, ""
+		return 0, 0, ""
 	}
 	fields := []struct {
 		value string
@@ -43,7 +59,7 @@ func catalogMatch(entry catalogEntry, query string) (int, string) {
 	}{
 		{entry.Title, 8}, {entry.Prompt, 5}, {entry.ID, 4},
 		{entry.Profile, 3}, {entry.Agent, 3}, {entry.RepoLabel, 2},
-		{entry.Worktree, 2}, {entry.Cwd, 1},
+		{strings.Join(aliases, " "), 2}, {entry.Worktree, 2}, {entry.Cwd, 1},
 	}
 	for _, task := range entry.Tasks {
 		fields = append(fields, struct {
@@ -51,7 +67,8 @@ func catalogMatch(entry catalogEntry, query string) (int, string) {
 			score int
 		}{task.Text, 7})
 	}
-	score := 0
+	matched, score := 0, 0
+	hit := map[string]bool{}
 	for _, term := range terms {
 		best := 0
 		for _, field := range fields {
@@ -59,19 +76,117 @@ func catalogMatch(entry catalogEntry, query string) (int, string) {
 				best = field.score
 			}
 		}
-		if best == 0 {
-			return 0, ""
+		if best > 0 {
+			matched++
+			score += best
+			hit[term] = true
 		}
-		score += best
 	}
 	for i := len(entry.Tasks) - 1; i >= 0; i-- {
-		for _, term := range terms {
+		for term := range hit {
 			if strings.Contains(strings.ToLower(entry.Tasks[i].Text), term) {
-				return score, entry.Tasks[i].Text
+				return matched, score, entry.Tasks[i].Text
 			}
 		}
 	}
-	return score, ""
+	return matched, score, ""
+}
+
+// repoAliases: each ticket target's repository root → its key and aliases.
+func repoAliases() map[string][]string {
+	out := map[string][]string{}
+	for _, t := range ticketTargets() {
+		if t.Path == "" {
+			continue
+		}
+		names := []string{t.Key}
+		for _, a := range t.Aliases {
+			if !slices.Contains(names, a) {
+				names = append(names, a)
+			}
+		}
+		out[filepath.Clean(t.Path)] = names
+	}
+	return out
+}
+
+func aliasesOf(entry catalogEntry, aliases map[string][]string) []string {
+	if names, ok := aliases[filepath.Clean(entry.RepoRoot)]; ok && entry.RepoRoot != "" {
+		return names
+	}
+	for root, names := range aliases {
+		if filepath.Base(root) == entry.RepoLabel {
+			return names
+		}
+	}
+	return nil
+}
+
+// catalogCandidate: a conversation the search may show — its worktree or
+// archived checkout still there, its transcript still on disk.
+type catalogCandidate struct {
+	Entry catalogEntry
+	Item  catalogSearchItem
+}
+
+// catalogCandidates lists the entries `keep` accepts (score 0 = drop),
+// cheap checks first so a query stats only what it matched.
+func catalogCandidates(entries map[string]catalogEntry, live map[string]attention.Entry,
+	keep func(catalogEntry) (int, string)) []catalogCandidate {
+	out := make([]catalogCandidate, 0)
+	worktreeAlive := map[string]bool{}
+	profiles := map[string]bool{}
+	for _, entry := range entries {
+		if sessionWasClosed(entry.ID) && !sessionArchiveAvailable(entry.ID, time.Now()) {
+			continue
+		}
+		alive, checked := worktreeAlive[entry.Cwd]
+		if !checked {
+			info, err := os.Stat(entry.Cwd)
+			alive = err == nil && info.IsDir()
+			worktreeAlive[entry.Cwd] = alive
+		}
+		if !alive {
+			_, alive = archivedCheckoutBranch(entry)
+		}
+		if !alive {
+			continue
+		}
+		score, matchedTask := keep(entry)
+		if score == 0 {
+			continue
+		}
+		if info, err := os.Stat(entry.Path); err != nil || !info.Mode().IsRegular() {
+			continue
+		}
+		open := historyTargetOpen(entry.ID, entry.Cwd, entry.Profile, live)
+		allowed, checked := profiles[entry.Profile]
+		if !checked {
+			allowed = validateNewSessionAgent(entry.Profile, false) == nil
+			profiles[entry.Profile] = allowed
+		}
+		out = append(out, catalogCandidate{Entry: entry, Item: catalogSearchItem{
+			Key: entry.Key, ID: entry.ID, Agent: entry.Agent, Profile: entry.Profile,
+			Worktree: entry.Worktree, RepoLabel: entry.RepoLabel, Title: entry.Title,
+			Prompt: entry.Prompt, MatchedTask: matchedTask, TaskCount: len(entry.Tasks),
+			At: entry.At, Open: open, CanResume: open || allowed, Score: score,
+		}})
+	}
+	return out
+}
+
+func rankCandidates(found []catalogCandidate) []catalogSearchItem {
+	results := make([]catalogSearchItem, 0, len(found))
+	for _, c := range found {
+		results = append(results, c.Item)
+	}
+	sort.Slice(results, func(i, j int) bool {
+		if results[i].Score != results[j].Score {
+			return results[i].Score > results[j].Score
+		}
+		return results[i].At > results[j].At
+	})
+	return results
 }
 
 func searchSessions(args json.RawMessage) (any, error) {
@@ -92,53 +207,29 @@ func searchSessions(args json.RawMessage) (any, error) {
 		request.Limit = 40
 	}
 	entries, indexedAt, scanning := catalogSnapshot()
-	results := make([]catalogSearchItem, 0)
 	live, _ := liveSessions()
-	{
-		worktreeAlive := map[string]bool{}
-		profiles := map[string]bool{}
-		for _, entry := range entries {
-			if sessionWasClosed(entry.ID) && !sessionArchiveAvailable(entry.ID, time.Now()) {
-				continue
-			}
-			alive, checked := worktreeAlive[entry.Cwd]
-			if !checked {
-				info, err := os.Stat(entry.Cwd)
-				alive = err == nil && info.IsDir()
-				worktreeAlive[entry.Cwd] = alive
-			}
-			if !alive {
-				_, alive = archivedCheckoutBranch(entry)
-			}
-			if !alive {
-				continue
-			}
-			score, matchedTask := catalogMatch(entry, request.Query)
-			if request.Query != "" && score == 0 {
-				continue
-			}
-			if info, err := os.Stat(entry.Path); err != nil || !info.Mode().IsRegular() {
-				continue
-			}
-			open := historyTargetOpen(entry.ID, entry.Cwd, entry.Profile, live)
-			allowed, checked := profiles[entry.Profile]
-			if !checked {
-				allowed = validateNewSessionAgent(entry.Profile, false) == nil
-				profiles[entry.Profile] = allowed
-			}
-			results = append(results, catalogSearchItem{
-				Key: entry.Key, ID: entry.ID, Agent: entry.Agent, Profile: entry.Profile,
-				Worktree: entry.Worktree, RepoLabel: entry.RepoLabel, Title: entry.Title,
-				Prompt: entry.Prompt, MatchedTask: matchedTask, TaskCount: len(entry.Tasks),
-				At: entry.At, Open: open, CanResume: open || allowed, Score: score,
-			})
+	aliases := repoAliases()
+	terms := len(strings.Fields(request.Query))
+	results := rankCandidates(catalogCandidates(entries, live, func(entry catalogEntry) (int, string) {
+		if request.Query == "" {
+			return 1, ""
 		}
-		sort.Slice(results, func(i, j int) bool {
-			if results[i].Score != results[j].Score {
-				return results[i].Score > results[j].Score
+		return catalogMatch(entry, request.Query, aliasesOf(entry, aliases)...)
+	}))
+	// no row holds every term: rows holding most of them, most first — a
+	// remembered word that is in no field ("pollo zod 升级") no longer
+	// empties the search
+	partial := false
+	if len(results) == 0 && terms > 1 {
+		partial = true
+		results = rankCandidates(catalogCandidates(entries, live, func(entry catalogEntry) (int, string) {
+			matched, score, task := catalogTerms(entry, request.Query, aliasesOf(entry, aliases))
+			if matched == 0 {
+				return 0, ""
 			}
-			return results[i].At > results[j].At
-		})
+			return matched*100 + score, task
+		}))
+		partial = len(results) > 0
 	}
 	liveIDs := make(map[string]bool, len(live))
 	for id := range live {
@@ -146,9 +237,9 @@ func searchSessions(args json.RawMessage) (any, error) {
 	}
 	results = groupSearchBySession(results, currentSessionStore(), liveIDs)
 	total := len(results)
-	if elapsed := time.Since(started); elapsed >= 150*time.Millisecond {
-		hostlog.Logf("session_catalog", "outcome=search query_chars=%d results=%d ms=%d",
-			len([]rune(request.Query)), total, elapsed.Milliseconds())
+	if elapsed := time.Since(started); elapsed >= 150*time.Millisecond || partial {
+		hostlog.Logf("session_catalog", "outcome=search query_chars=%d results=%d partial=%t ms=%d",
+			len([]rune(request.Query)), total, partial, elapsed.Milliseconds())
 	}
 	if request.Offset >= total {
 		results = []catalogSearchItem{}
@@ -156,7 +247,7 @@ func searchSessions(args json.RawMessage) (any, error) {
 		results = results[request.Offset:min(total, request.Offset+request.Limit)]
 	}
 	return map[string]any{"v": 1, "ok": true, "items": results, "total": total,
-		"indexing": scanning, "indexed_at": indexedAt}, nil
+		"partial": partial, "indexing": scanning, "indexed_at": indexedAt}, nil
 }
 
 func catalogEntryForKey(key string) (catalogEntry, error) {

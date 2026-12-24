@@ -151,13 +151,13 @@ const (
 // checks the architecture page lists every action).
 var remoteReads = setOf(
 	"sessions", "session", "windows", "upload.get", "sent.list", "write.status", "repos", "repo.links", "repo.icon", "agent.profiles", "workstations", "ticket.targets",
-	"session.new.job", "session.handoff.job", "session.autotitle.status", "session.image", "session.file", "session.history", "session.search", "session.search.detail", "session.open.job", "session.git", "session.git.diff", "session.git.commit",
+	"session.new.job", "session.handoff.job", "session.autotitle.status", "session.image", "session.file", "session.history", "session.search", "session.search.detail", "session.open.job", "session.search.ask.job", "session.git", "session.git.diff", "session.git.commit",
 	"session.skills", "contact.suggest", "habit.weekly", "input.metrics", "habit.schedule.status", "schedule.list", "collab.run.chat", "collab.diff", "collab.manager.chat", "devices", "host.warp.status", "host.oppo.status", "host.resources", "host.disk.candidates", "disk.reclaim.status",
 	"diag.pending",
 )
 
 var remoteWrites = setOf(
-	"send", "input.metrics.record", "window.manage", "deferred.enqueue", "deferred.policy", "deferred.release", "deferred.cancel", "key", "reply", "attach", "upload", "sent.action", "clear", "session.new", "session.new.trust", "session.spawn", "agent.profile.configure", "agent.profile.model", "agent.profile.settings", "repo.agent.set", "repo.look.set", "session.restart", "session.switch", "session.open", "session.order", "session.tags.update", "session.follow_up.update", "session.inbox", "session.tag_color.update", "session.tag.manage", "session.delete",
+	"send", "input.metrics.record", "window.manage", "deferred.enqueue", "deferred.policy", "deferred.release", "deferred.cancel", "key", "reply", "attach", "upload", "sent.action", "clear", "session.new", "session.new.trust", "session.spawn", "agent.profile.configure", "agent.profile.model", "agent.profile.settings", "repo.agent.set", "repo.look.set", "session.restart", "session.switch", "session.open", "session.search.ask", "session.order", "session.tags.update", "session.follow_up.update", "session.inbox", "session.tag_color.update", "session.tag.manage", "session.delete",
 	"session.handoff", "session.autotitle.update", "habit.refresh", "habit.schedule.update", "schedule.control", "ticket.draft", "ticket.new", "ticket.close", "ticket.manager.start", "ticket.manager.park", "ticket.manager.send", "worktree.describe", "worktree.recycle", "worktree.remove", "host.warp.set", "disk.reclaim.start",
 	"device.approve", "device.revoke",
 	"diag.submit",

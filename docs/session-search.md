@@ -11,8 +11,13 @@ The session list underneath does not reorder or filter.
 
 `session.search {q,offset,limit}` matches case-insensitive terms across the
 session title, every recorded task title, bounded first/recent user requests,
-agent/profile, repository/worktree and session ID. Every term must occur in
-one of those fields; title and task hits rank above paths. Transcript message
+agent/profile, repository/worktree and session ID. A term also matches a
+repository by its other names — the ticket targets' `aliases` in
+`~/.agent/tickets/config.yml`, so `pollo` finds `ai-video-collection`.
+Every term must occur in one of those fields; title and task hits rank above
+paths. When no conversation holds every term of a multi-word query, the
+search falls back to the ones holding most of them (reply `partial: true`,
+the sheet says 部分匹配; logged `session_catalog outcome=search partial=…`). Transcript message
 bodies, tool output and attachments are not indexed. This is global metadata
 search, not full-text conversation search.
 
@@ -32,6 +37,34 @@ and its original checkout is present or eligible for restoration. Resuming
 clears the archive marker after the Agent is ready. `session.open {key}` returns a short job handle and
 `session.open.job {job}` reports starting/done/failed. The job poll stays on
 the same local/remote transport as the initiating write.
+
+## Ask an agent (让 agent 找)
+
+Keyword search needs a word that is in a field. When you only remember what
+the work was ("pollo 那个升级 zod 的会话" — its title had since moved on to
+an i18n bug), `Ctrl+Enter` (`⌘+Enter`) in the search box, or the
+「让 agent 找」 row under it, asks an agent instead
+(`session-global-search-ask.ts`). `session.search.ask {q}` (a write: it
+spends a model call) answers a job handle and `session.search.ask.job {job}`
+reports `running` / `done` (`items`, each a search result plus `why`) /
+`failed` (`error`); the poll stays on the transport that took the write,
+like `session.open.job`. The host (`session_search_ask.go`) hands the newest
+400 search candidates to one read-only, single-shot agent via
+`scripts/runtime/session-search-ask.sh` → `provider.sh`: per conversation
+its date, repository, worktree, title, last eight tasks and a request
+excerpt, plus the repository aliases. Claude goes first on a light model
+(`WEZDECK_SESSION_ASK_MODEL_CLAUDE`, default `claude-haiku-5-5`; about 6 s
+over ~56 KB on 2026-12-24), then the providers the auto-title settings
+enable. It returns up to eight `{n, why}` picks; numbers it invents or
+repeats are dropped, and picks fold to one row per WezDeck session. The same
+question (case and spacing aside) within ten minutes on an unchanged catalog
+reuses the answer; at most two run at once; the agent gets 120 s. Transcript
+bodies are not read — the same metadata as keyword search, matched by
+meaning. Logged `session_search_ask` (`outcome`, `q_chars`, `candidates`,
+`matches`, `provider`, `ms`, `error`; never the question), traced
+`session-search-ask` (`stage` = `start` \| `done` \| `failed` \| `error` \|
+`pick`, `ms`, `n`, `candidates`, `provider`, `rank`). The test stack swaps in
+`WEZDECK_SESSION_ASK_CMD` (no model call).
 
 ## Index
 

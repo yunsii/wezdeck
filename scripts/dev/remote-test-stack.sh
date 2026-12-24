@@ -151,6 +151,7 @@ start_relay() {
     WEZDECK_SESSION_REUSE_CMD="$STATE/fake-reuse-workstation" \
     WEZDECK_SESSION_RESTART_CMD="$STATE/fake-session-restart" \
     WEZDECK_SESSION_HANDOFF_CMD="$STATE/fake-session-handoff" \
+    WEZDECK_SESSION_ASK_CMD="$STATE/fake-session-ask" \
     TICKETS_ROOT="$STATE/tickets" \
     WEZDECK_TICKET_RUN_CMD="$STATE/fake-ticket-run" \
     TICKET_COLLAB_RUN_CMD="$STATE/fake-ticket-run" \
@@ -338,6 +339,16 @@ tmux respawn-pane -k -t "\$2" "sh" "-c" "echo ready; exec '$STATE/claude'"
 echo outcome=respawned
 FAKE
   chmod +x "$STATE/fake-session-handoff"
+  # 让 agent 找: no model call; records the question, picks the newest
+  # conversation and says so
+  cat >"$STATE/fake-session-ask" <<FAKE
+#!/usr/bin/env bash
+head -n1 >>"$STATE/session-ask.log"
+cat >/dev/null
+echo provider=fake >&2
+echo '{"matches":[{"n":1,"why":"fake agent: the newest conversation"}]}'
+FAKE
+  chmod +x "$STATE/fake-session-ask"
   # a private copy of the ticket store: reads stay realistic (the tickets
   # page shows real tickets) while 新工单 / replies only write the copy; a
   # ticket run is recorded, never started

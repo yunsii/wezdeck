@@ -24,6 +24,7 @@ export type HostReadAction =
   | 'session.search'
   | 'session.search.detail'
   | 'session.open.job'
+  | 'session.search.ask.job'
   | 'session.git'
   | 'session.git.diff'
   | 'session.git.commit'

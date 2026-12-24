@@ -881,6 +881,10 @@ msgstr "已归档工单"
 msgid "Archiving session…"
 msgstr "正在归档会话…"
 
+#: src/features/session-global-search-results.tsx:97
+msgid "Ask an agent to find “{asked}”"
+msgstr "让 agent 找「{asked}」"
+
 #: src/features/ticket-delivery-card.tsx:269
 msgid "Ask manager to fix verification"
 msgstr "通知管理会话修复验收"
@@ -888,6 +892,10 @@ msgstr "通知管理会话修复验收"
 #: src/features/ticket-delivery-card.tsx:268
 msgid "Ask manager to resolve conflict"
 msgstr "通知管理会话解决冲突"
+
+#: src/features/session-global-search-results.tsx:262
+msgid "Asking the agent · {seconds}s"
+msgstr "正在交给 agent · {seconds} 秒"
 
 #: src/features/ticket-reply.tsx:329
 msgid "Assumptions"
@@ -1775,11 +1783,11 @@ msgstr "上下文压缩次数"
 msgid "context usage"
 msgstr "上下文占用"
 
-#: src/features/session-global-search.tsx:195
+#: src/features/session-global-search.tsx:199
 msgid "Conversation"
 msgstr "会话"
 
-#: src/features/session-global-search.tsx:161
+#: src/features/session-global-search.tsx:165
 msgid "Conversation startup is still in progress"
 msgstr "会话仍在启动中"
 
@@ -2852,6 +2860,10 @@ msgstr "跟进备注"
 msgid "Found both metrics_v1 and metrics_v2. Should I read from metrics_v2?"
 msgstr "库里有 metrics_v1 和 metrics_v2 两张表，要读 metrics_v2 吗？"
 
+#: src/features/session-global-search-results.tsx:265
+msgid "Found by the agent · {found}"
+msgstr "agent 找到 · {found}"
+
 #: src/features/ticket-quick-manual.tsx:233
 msgid "From"
 msgstr "发起仓库"
@@ -3032,7 +3044,7 @@ msgstr "收起文件"
 msgid "Hide initial prompt"
 msgstr "收起初始消息"
 
-#: src/features/session-global-search-results.tsx:109
+#: src/features/session-global-search-results.tsx:208
 msgid "History"
 msgstr "历史"
 
@@ -3368,6 +3380,10 @@ msgstr "保留工作树"
 msgid "Keyboard shortcuts"
 msgstr "键盘快捷键"
 
+#: src/features/session-global-search-results.tsx:274
+msgid "Keyword results"
+msgstr "回到关键词结果"
+
 #: src/features/me-agent-detail.tsx:135
 msgid "Kimi API key"
 msgstr "Kimi API 密钥"
@@ -3528,7 +3544,7 @@ msgstr "加载更早"
 msgid "Load earlier ({start} more)"
 msgstr "加载更早（还有 {start} 条）"
 
-#: src/features/session-global-search-results.tsx:124
+#: src/features/session-global-search-results.tsx:150
 msgid "Load more"
 msgstr "加载更多"
 
@@ -3580,7 +3596,7 @@ msgstr "正在加载 WSL 任务…"
 #: src/features/console-shared.tsx:86
 #: src/features/host-file-body.tsx:26
 #: src/features/repo-links.tsx:149
-#: src/features/session-global-search-results.tsx:124
+#: src/features/session-global-search-results.tsx:150
 #: src/features/session-header.tsx:327
 #: src/features/session-skeleton.tsx:21
 msgid "Loading…"
@@ -4221,9 +4237,13 @@ msgstr "暂无已发送消息记录。"
 msgid "No session titles recorded yet."
 msgstr "暂无已记录的会话标题。"
 
-#: src/features/session-global-search-results.tsx:80
+#: src/features/session-global-search-results.tsx:138
 msgid "No sessions match that search."
 msgstr "没有匹配的会话。"
+
+#: src/features/session-global-search-results.tsx:137
+msgid "No sessions match that search. Ctrl+Enter asks an agent."
+msgstr "没有匹配的会话。按 Ctrl+Enter 让 agent 找。"
 
 #: src/features/session-list.tsx:322
 msgid "No sessions with this tag."
@@ -4526,7 +4546,7 @@ msgstr "只看这个 trace"
 msgid "Only up to {MAX_IMAGES} images fit in one message"
 msgstr "一条消息最多附带 {MAX_IMAGES} 张图片"
 
-#: src/features/session-global-search-results.tsx:109
+#: src/features/session-global-search-results.tsx:208
 #: src/features/session-tickets.tsx:132
 #: src/features/session-tickets.tsx:272
 #: src/features/ticket-pipeline.tsx:211
@@ -4783,6 +4803,10 @@ msgstr "已休眠"
 #: src/features/console-collab-run.tsx:173
 msgid "Part"
 msgstr "组成"
+
+#: src/features/session-global-search-results.tsx:128
+msgid "Partial matches"
+msgstr "部分匹配"
 
 #: src/features/host-resources.tsx:455
 msgid "Partial scan"
@@ -5113,7 +5137,7 @@ msgstr "回填上一条已发送消息（输入框为空时）"
 msgid "Recent commits"
 msgstr "最近提交"
 
-#: src/features/session-global-search-results.tsx:75
+#: src/features/session-global-search-results.tsx:130
 msgid "Recent conversations"
 msgstr "最近会话"
 
@@ -5968,13 +5992,13 @@ msgstr "搜索名称或描述"
 msgid "Search or filter the list"
 msgstr "搜索或筛选列表"
 
-#: src/features/session-global-search-results.tsx:75
+#: src/features/session-global-search-results.tsx:129
 msgid "Search results"
 msgstr "搜索结果"
 
-#: src/features/session-global-search-results.tsx:54
-#: src/features/session-global-search-results.tsx:55
-#: src/features/session-global-search.tsx:195
+#: src/features/session-global-search-results.tsx:77
+#: src/features/session-global-search-results.tsx:78
+#: src/features/session-global-search.tsx:199
 #: src/features/session-list.tsx:113
 msgid "Search sessions"
 msgstr "搜索会话"
@@ -6896,6 +6920,10 @@ msgstr "用文字"
 msgid "The agent asks:"
 msgstr "智能体在问："
 
+#: src/features/session-global-search-results.tsx:300
+msgid "The agent found no conversation that fits. Say it another way, or add when or where it was."
+msgstr "agent 没找到合适的会话。换个说法，或补充大概的时间和仓库。"
+
 #: src/features/console-sessions.tsx:163
 msgid "The agent is asking for a confirmation: answer it with the keys above."
 msgstr "智能体正在等你确认，先用上面的按键回答。"
@@ -6917,9 +6945,17 @@ msgstr "智能体在问你（第 {number}/{total} 题）"
 msgid "The agent is no longer running in this terminal. Sending a message starts it."
 msgstr "这个终端里的 agent 已经退出。发消息时自动启动。"
 
+#: src/features/session-global-search-results.tsx:261
+msgid "The agent is reading {candidates} conversations · {seconds}s"
+msgstr "agent 正在翻 {candidates} 个会话 · {seconds} 秒"
+
 #: src/features/ticket-reply.tsx:202
 msgid "The agent is waiting for your answer"
 msgstr "智能体在等你回答"
+
+#: src/features/session-global-search-results.tsx:264
+msgid "The agent search failed"
+msgstr "agent 搜索失败"
 
 #: src/features/session-tags-editor.tsx:360
 msgid "The agent started without output-rate telemetry; the session restarts with it once idle"
@@ -6981,8 +7017,8 @@ msgstr "上一个会话请求已过期，请重新开始。"
 
 #: src/features/session-commands.tsx:73
 #: src/features/session-global-search-preview.tsx:32
-#: src/features/session-global-search.tsx:142
-#: src/features/session-global-search.tsx:158
+#: src/features/session-global-search.tsx:146
+#: src/features/session-global-search.tsx:162
 msgid "The requested conversation did not start"
 msgstr "所选会话未能启动"
 
@@ -7425,6 +7461,10 @@ msgstr "内容超过 64 KB 已截断，完整内容请在终端查看。"
 msgid "Trust this worktree and continue"
 msgstr "信任此工作树并继续"
 
+#: src/features/session-global-search-results.tsx:295
+msgid "Try again"
+msgstr "重试"
+
 #: src/features/session-title-history.tsx:111
 msgid "Turn {turns}"
 msgstr "第 {turns} 轮"
@@ -7538,7 +7578,7 @@ msgstr "取消标星"
 
 #: src/features/session-commands.tsx:249
 #: src/features/session-global-search-preview.tsx:45
-#: src/features/session-global-search-results.tsx:101
+#: src/features/session-global-search-results.tsx:186
 #: src/features/session-header.tsx:281
 #: src/features/session-header.tsx:283
 #: src/features/session-info.tsx:227
@@ -7589,7 +7629,7 @@ msgid "Updating your selection…"
 msgstr "正在更新选择……"
 
 #: src/components/deck/bar.tsx:42
-#: src/features/session-global-search-results.tsx:76
+#: src/features/session-global-search-results.tsx:132
 msgid "Updating…"
 msgstr "更新中…"
 

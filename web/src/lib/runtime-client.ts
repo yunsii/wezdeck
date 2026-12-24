@@ -53,6 +53,8 @@ const NOT_REACHABLE = 'the local entry (wezdeck-host local) is not reachable'
 // relay), and asking the other one reports an unknown job forever.
 let sessionNewVia: string | undefined
 let sessionOpenVia: string | undefined
+// an agent search job lives in the process that started it
+let sessionAskVia: string | undefined
 const VIA_REMOTE = 'remote'
 
 export async function getRuntimeSnapshot(): Promise<RuntimeSnapshot> {
@@ -337,7 +339,9 @@ async function hostReadRaw(
       ? sessionNewVia
       : action === 'session.open.job'
         ? sessionOpenVia
-        : undefined
+        : action === 'session.search.ask.job'
+          ? sessionAskVia
+          : undefined
   if (pinned === VIA_REMOTE) return remoteLink.rpc(action, args)
   const routes = pinned ? [{ baseUrl: pinned }] : await routesFor('remote.read')
   if (!routes.length) return remoteLink.rpc(action, args)
@@ -409,6 +413,7 @@ export async function hostWrite(
     sessionNewVia = via
   }
   if (action === 'session.open') sessionOpenVia = via
+  if (action === 'session.search.ask') sessionAskVia = via
   if (!local) return remoteLink.write(action, args)
   let result: unknown
   try {
