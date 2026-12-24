@@ -110,7 +110,7 @@ func waitAgentReadyDetailed(socket, pane string, limit time.Duration) (agentRead
 		id, command, _ := strings.Cut(strings.TrimRight(string(out), "\n"), "\t")
 		if err != nil || (strings.HasPrefix(pane, "%") && id != pane) {
 			info.Duration = time.Since(started)
-			return info, errors.New("the agent pane closed while starting")
+			return info, paneClosedError(pane, started)
 		}
 		command = strings.TrimSpace(command)
 		hasAgent := agentCommands[command] || paneHasAgentProcess(socket, pane)

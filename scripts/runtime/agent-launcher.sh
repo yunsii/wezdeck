@@ -294,14 +294,37 @@ resolve_agent_binary() {
   return 1
 }
 
+# A global npm upgrade deletes the old command link before it writes the new
+# one, ~45s for codex on 2026-12-24: a Web session created in that window
+# died at once. Missing means wait a while, not fail; the waiting line keeps
+# the "Loading ... ..." shape so the host's ready check still reads it as the
+# launcher banner and does not paste the prompt into this script.
 require_agent_binary() {
   local name="$1"
   local resolved=""
+  local wait_s="${WEZDECK_AGENT_BIN_WAIT_S:-75}"
+  local waited=0
   resolved="$(resolve_agent_binary "$name" || true)"
+  if [[ -z "$resolved" && "$wait_s" =~ ^[0-9]+$ && "$wait_s" -gt 0 ]]; then
+    if [[ -t 2 && "${WEZTERM_NO_LOADING_BANNER:-}" != "1" ]]; then
+      printf '  \033[2;36mLoading %s: command missing, waiting up to %ss (upgrade in progress?) ...\033[0m\n' \
+        "$name" "$wait_s" >&2
+    fi
+    while [[ -z "$resolved" && "$waited" -lt "$wait_s" ]]; do
+      sleep 1
+      waited=$((waited + 1))
+      hash -r
+      resolved="$(resolve_agent_binary "$name" || true)"
+    done
+    if [[ -n "$resolved" ]] && declare -F runtime_log_info >/dev/null 2>&1; then
+      runtime_log_info primary_pane "agent binary appeared after wait" \
+        "agent=$name" "waited_s=$waited" "cwd=$PWD" || true
+    fi
+  fi
   if [[ -z "$resolved" ]]; then
-    printf 'agent-launcher: %s not found on managed user CLI PATH\n' "$name" >&2
+    printf 'agent-launcher: %s 命令找不到（等了 %ss）。若刚在升级，装完后重试\n' "$name" "$waited" >&2
     _launcher_log_error "agent launcher failed" \
-      "reason=agent_not_found" "agent=$name" "cwd=$PWD"
+      "reason=agent_not_found" "agent=$name" "waited_s=$waited" "cwd=$PWD"
     return 127
   fi
   printf '%s\n' "$resolved"

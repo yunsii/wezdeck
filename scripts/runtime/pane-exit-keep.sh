@@ -50,9 +50,25 @@ if [[ "$("${tmux_cmd[@]}" show-options -p -v -q -t "$pane_id" @wezdeck_web_agent
   if declare -F attention_state_forget_pane >/dev/null 2>&1; then
     attention_state_forget_pane "$socket_path" "$session_name" "$pane_id" 2>/dev/null || true
   fi
+  # The pane and what it printed go away with kill-pane, and the Web page
+  # then only knew "closed while starting". Keep the failing exit's last
+  # message line for the host's ready wait (pane_exit_note.go); written
+  # before the kill, so the host never sees the pane gone without it.
+  exit_note=""
+  if [[ -n "${dead_status:-}" && "$dead_status" != "0" ]]; then
+    exit_note="$("${tmux_cmd[@]}" capture-pane -p -t "$pane_id" 2>/dev/null |
+      sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' |
+      grep -v -e '^$' -e '^Pane is dead' -e '^tmux-agent pane command exited' -e '^Mode:' -e '^Loading .*\.\.\.$' |
+      tail -n 1 | cut -c1-300 || true)"
+    exits_dir="${WEZDECK_PANE_EXITS_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/wezdeck/pane-exits}"
+    if mkdir -p "$exits_dir" 2>/dev/null; then
+      printf '%s\n%s\n' "$dead_status" "$exit_note" >"$exits_dir/${pane_id#%}.txt" 2>/dev/null || true
+    fi
+  fi
   "${tmux_cmd[@]}" kill-pane -t "$pane_id" 2>/dev/null || true
   runtime_log_info workspace "web agent pane closed on exit" \
-    "pane_id=$pane_id" "dead_status=${dead_status:-}" "outcome=closed_web_agent"
+    "pane_id=$pane_id" "dead_status=${dead_status:-}" "outcome=closed_web_agent" \
+    "exit_note=$exit_note"
   exit 0
 fi
 

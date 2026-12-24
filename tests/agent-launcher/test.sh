@@ -368,3 +368,28 @@ fi
 grep -q 'profile claude is disabled' "$TEST_ROOT/disabled.out"
 test ! -e "$CLAUDE_LOG"
 printf 'PASS disabled managed profile cannot start a new CLI process\n'
+
+# A global npm upgrade removes the command link for ~45s (2026-12-24): the
+# launcher waits for it instead of failing the new session at once.
+rm -f "$LOG" "$SETTINGS_DIR/codex.json"
+mv "$FAKE_CODEX" "$TEST_ROOT/codex.upgrading"
+( sleep 2; mv "$TEST_ROOT/codex.upgrading" "$FAKE_CODEX" ) &
+restore_pid=$!
+env -i HOME="$TEST_ROOT/home" NVM_DIR="$NVM_DIR" CODEX_HOME="$TEST_ROOT/codex-home" \
+  CODEX_TEST_LOG="$LOG" PATH=/usr/bin:/bin WEZTERM_NO_LOADING_BANNER=1 \
+  WEZDECK_AGENT_BIN_WAIT_S=10 \
+  bash "$REPO_ROOT/scripts/runtime/agent-launcher.sh" codex
+wait "$restore_pid"
+test -s "$LOG"
+printf 'PASS launcher waits for an agent command that is being upgraded\n'
+
+mv "$FAKE_CODEX" "$TEST_ROOT/codex.gone"
+status=0
+env -i HOME="$TEST_ROOT/home" NVM_DIR="$NVM_DIR" CODEX_HOME="$TEST_ROOT/codex-home" \
+  CODEX_TEST_LOG="$LOG" PATH=/usr/bin:/bin WEZTERM_NO_LOADING_BANNER=1 \
+  WEZDECK_AGENT_BIN_WAIT_S=1 \
+  bash "$REPO_ROOT/scripts/runtime/agent-launcher.sh" codex 2>"$TEST_ROOT/missing.err" || status=$?
+mv "$TEST_ROOT/codex.gone" "$FAKE_CODEX"
+test "$status" -eq 127
+grep -q 'codex 命令找不到（等了 1s）' "$TEST_ROOT/missing.err"
+printf 'PASS launcher gives up on a missing agent command with a readable reason\n'
