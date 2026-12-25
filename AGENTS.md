@@ -116,7 +116,7 @@ One line per topic: the trigger words, then the doc. Details live in the doc.
   `Failed to translate`) →
   [`docs/development-environment-troubleshooting.md`](docs/development-environment-troubleshooting.md);
   upstream bugs / machine quirks we only watch (Grok focus clear, Claude Code
-  transcript gaps, tsgo, RDP PIN, WSL `vgate0`, MCE) →
+  transcript gaps, Weasel / 小狼毫候选栏, tsgo, RDP PIN, WSL `vgate0`, MCE) →
   [`docs/known-external-issues.md`](docs/known-external-issues.md).
 - Performance (Alt+/ popup, state-file routing, benches, sync hot path) →
   [`docs/performance.md`](docs/performance.md); IME / DEC 2026 / tmux 3.7+ /

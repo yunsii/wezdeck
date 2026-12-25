@@ -117,3 +117,35 @@ so a WSL upgrade may also have changed it.
 
 Ends when Windows filters S4U tokens or WSL lets a distribution choose its
 default interop route.
+
+## Weasel candidate bar missing in one application
+
+Seen once (2026-12-25, Weasel 0.18.0, Chrome 159). Chinese input still
+commits in Chrome but no candidate bar shows, while Feishu is fine. Weasel's
+server only computes candidates; `weasel.dll` draws the bar inside each
+application's own process, so one long-lived process can lose it alone.
+Replacing Chrome's main process fixed it with the Weasel server untouched.
+Why it broke is unknown; Weasel 0.18.0 had been installed minutes before that
+Chrome process started, which is a coincidence until shown otherwise.
+
+Two restarts that do not restart anything:
+
+- Closing Chrome's windows can leave the main process in the background, and
+  the next launch reuses it. Use `chrome://restart`.
+- Weasel's "redeploy" reloads config and dictionaries; `WeaselServer.exe`
+  keeps its PID.
+
+Check process start times before believing a restart. To see which side is
+broken, type in the application and list top-level windows of class
+`WeaselPanel`: a healthy application owns a visible one under its own PID
+(the server's own panel stays hidden).
+
+For agents: do not close Chrome and relaunch it with
+`--restore-last-session`; on 2026-12-25 that opened one blank tab. Ask the
+person to use `chrome://restart`; `Ctrl+Shift+T` is the way back if a window
+was closed.
+
+On recurrence, sample the panel in the broken process before restarting it:
+no panel (never created) and a hidden panel (created, not shown) are
+different bugs. Ends when that sample supports an upstream Weasel report, or
+a Weasel upgrade passes three months without it.
