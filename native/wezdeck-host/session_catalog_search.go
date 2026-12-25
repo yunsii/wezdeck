@@ -274,13 +274,26 @@ func searchSessionDetail(args json.RawMessage) (any, error) {
 		return nil, err
 	}
 	live, _ := liveSessions()
-	open := historyTargetOpen(entry.ID, entry.Cwd, entry.Profile, live)
+	session, open := catalogEntrySession(entry, live)
 	return map[string]any{"v": 1, "ok": true, "item": map[string]any{
 		"key": entry.Key, "id": entry.ID, "agent": entry.Agent, "profile": entry.Profile,
 		"worktree": entry.Worktree, "repo_label": entry.RepoLabel, "title": entry.Title,
 		"prompt": entry.Prompt, "tasks": entry.Tasks, "task_kind": entry.TaskKind,
-		"at": entry.At, "open": open, "can_resume": open || validateNewSessionAgent(entry.Profile, false) == nil,
+		"session": session,
+		"at":      entry.At, "open": open, "can_resume": open || validateNewSessionAgent(entry.Profile, false) == nil,
 	}}, nil
+}
+
+// catalogEntrySession: the WezDeck session holding this chat, and whether it
+// runs now — the same answer the result row gives (groupSearchBySession).
+func catalogEntrySession(entry catalogEntry, live map[string]attention.Entry) (string, bool) {
+	liveIDs := make(map[string]bool, len(live))
+	for id := range live {
+		liveIDs[id] = true
+	}
+	item := groupSearchBySession([]catalogSearchItem{{ID: entry.ID,
+		Open: historyTargetOpen(entry.ID, entry.Cwd, entry.Profile, live)}}, currentSessionStore(), liveIDs)[0]
+	return item.Session, item.Open
 }
 
 // groupSearchBySession keeps one result per WezDeck session, in rank order:

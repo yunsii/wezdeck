@@ -54,9 +54,12 @@ if [[ "$("${tmux_cmd[@]}" show-options -p -v -q -t "$pane_id" @wezdeck_web_agent
   # then only knew "closed while starting". Keep the failing exit's last
   # message line for the host's ready wait (pane_exit_note.go); written
   # before the kill, so the host never sees the pane gone without it.
+  # -S: tmux scrolls the screen one line to draw "Pane is dead", so a
+  # one-line message is already in the history; -J: a message wider than the
+  # pane is one line, not its last row.
   exit_note=""
   if [[ -n "${dead_status:-}" && "$dead_status" != "0" ]]; then
-    exit_note="$("${tmux_cmd[@]}" capture-pane -p -t "$pane_id" 2>/dev/null |
+    exit_note="$("${tmux_cmd[@]}" capture-pane -p -J -S -20 -t "$pane_id" 2>/dev/null |
       sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' |
       grep -v -e '^$' -e '^Pane is dead' -e '^tmux-agent pane command exited' -e '^Mode:' -e '^Loading .*\.\.\.$' |
       tail -n 1 | cut -c1-300 || true)"

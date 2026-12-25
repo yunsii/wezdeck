@@ -83,7 +83,7 @@ export function GlobalSearchPreview({
             type="button"
             disabled={opening || (!item.open && !item.can_resume)}
             onClick={() => onOpen(item)}
-            className="mt-4 min-h-11 w-full justify-center"
+            className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2"
           >
             {opening ? (
               <LoaderCircle size={16} className="animate-spin" aria-hidden />

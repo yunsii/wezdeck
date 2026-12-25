@@ -229,7 +229,20 @@ func TestCatalogOpenWithoutSourceCreatesManagedPane(t *testing.T) {
 	catalogState.entries[failed.Key] = failed
 	catalogState.Unlock()
 	badLauncher := filepath.Join(home, "bad-launcher.sh")
-	writeHistoryFixture(t, badLauncher, "#!/bin/sh\nexit 1\n")
+	// like agent-launcher.sh refusing an occupied worktree, under tmux.conf's
+	// remain-on-exit + pane-died hook: the reason comes back at once
+	writeHistoryFixture(t, badLauncher, "#!/bin/sh\n[ \"$WEZDECK_WEB_AGENT_PANE\" = 1 ] && tmux set-option -p -t \"$TMUX_PANE\" @wezdeck_web_agent_pane 1\necho 'worktree already in use'\nexit 3\n")
+	t.Setenv("WEZDECK_PANE_EXITS_DIR", filepath.Join(home, "pane-exits"))
+	for _, args := range [][]string{
+		{"set-option", "-g", "remain-on-exit", "on"},
+		{"set-environment", "-g", "WEZDECK_PANE_EXITS_DIR", filepath.Join(home, "pane-exits")},
+		{"set-hook", "-g", "pane-died", "run-shell -b \"bash " + repo + "/scripts/runtime/pane-exit-keep.sh #{q:socket_path} #{q:hook_pane} #{q:pane_current_path} >/dev/null 2>&1\""},
+	} {
+		if err := tmux.Command(socket, args...).Run(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	failedAt := time.Now()
 	t.Setenv("WEZDECK_SESSION_SWITCH_LAUNCHER", badLauncher)
 	failedStart, err := startCatalogOpen(json.RawMessage(`{"key":"` + failed.Key + `"}`))
 	if err != nil {
@@ -237,11 +250,11 @@ func TestCatalogOpenWithoutSourceCreatesManagedPane(t *testing.T) {
 	}
 	failedJobID := failedStart.(map[string]any)["job"].(string)
 	deadline = time.Now().Add(15 * time.Second)
-	failedStage := ""
+	failedStage, failedError := "", ""
 	for time.Now().Before(deadline) {
 		status, _ := catalogOpenStatus(json.RawMessage(`{"job":"` + failedJobID + `"}`))
 		failedJob := status.(map[string]any)["job"].(catalogOpenJob)
-		failedStage = failedJob.Stage
+		failedStage, failedError = failedJob.Stage, failedJob.Error
 		if failedJob.Stage == "failed" {
 			break
 		}
@@ -250,8 +263,81 @@ func TestCatalogOpenWithoutSourceCreatesManagedPane(t *testing.T) {
 	if failedStage != "failed" {
 		t.Fatalf("failed launcher did not report failure: %s", failedStage)
 	}
+	if !strings.Contains(failedError, "worktree already in use") || time.Since(failedAt) > 8*time.Second {
+		t.Errorf("failure hides its reason or waits out the limit: %q after %s", failedError, time.Since(failedAt))
+	}
 	panes, _ := tmux.Command(socket, "list-panes", "-a", "-F", "#{pane_id}").Output()
 	if strings.TrimSpace(string(panes)) != job.Pane {
 		t.Fatalf("failed global resume left another pane: %q", panes)
+	}
+}
+
+// An earlier chat of a session that runs now (after /clear): the preview
+// says open and names the session, and session.open does not start a second
+// agent in the occupied worktree (2026-12-25: refused by the worktree guard).
+func TestCatalogEarlierChatOfRunningSessionOpensIt(t *testing.T) {
+	if _, err := exec.LookPath("tmux"); err != nil {
+		t.Skip("tmux unavailable")
+	}
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("WEZDECK_AGENT_PROFILE_SETTINGS_DIR", filepath.Join(home, "settings"))
+	t.Setenv("WEZDECK_AGENT_SESSION_PINS_PATH", filepath.Join(home, "pins.json"))
+	state := filepath.Join(home, "attention.json")
+	index := filepath.Join(home, "catalog.json")
+	t.Setenv("WEZDECK_ATTENTION_FILE", state)
+	t.Setenv("WEZDECK_SESSION_CATALOG_FILE", index)
+	cwd := filepath.Join(home, "repo")
+	catalogTestRepo(t, cwd)
+	const oldID = "66666666-6666-4666-8666-666666666661"
+	const nowID = "66666666-6666-4666-8666-666666666662"
+	path := codexHistoryFixture(t, home, oldID, cwd)
+	bin := filepath.Join(home, "codex")
+	if err := os.Symlink("/bin/sh", bin); err != nil {
+		t.Fatal(err)
+	}
+	socket := filepath.Join("/tmp", "wd-catalog-"+newDiagID())
+	t.Setenv("WEZDECK_TMUX_SOCKET", socket)
+	t.Cleanup(func() { _ = exec.Command("tmux", "-S", socket, "kill-server").Run() })
+	out, err := exec.Command("tmux", "-S", socket, "-f", "/dev/null", "new-session", "-d", "-P", "-F", "#{pane_id}",
+		"-s", "live", "-c", cwd, bin+" -c 'echo ready; cat'").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	pane := strings.TrimSpace(string(out))
+	_ = tmux.Command(socket, "set-option", "-p", "-t", pane, "@wezterm_pane_role", "agent-cli:codex").Run()
+	writeHistoryFixture(t, state, `{"entries":{"`+nowID+`":{"session_id":"`+nowID+`","tmux_socket":"`+socket+
+		`","tmux_session":"live","tmux_pane":"`+pane+`","status":"done","agent_name":"codex"}},"recent":[]}`)
+	store := newSessionStore()
+	ref := paneA
+	bindChat(store, chatObservation{AgentID: oldID, Pane: ref, Worktree: cwd}, 1)
+	bindChat(store, chatObservation{AgentID: nowID, Prev: oldID, Pane: ref, Worktree: cwd}, 2)
+	raw, _ := json.Marshal(store)
+	writeHistoryFixture(t, sessionStorePath(), string(raw))
+	entry := catalogEntry{Key: catalogKey("codex", oldID), ID: oldID, Agent: "codex", Profile: "codex",
+		Cwd: cwd, Worktree: cwd, RepoRoot: cwd, Path: path, At: time.Now().UnixMilli()}
+	catalogState.Lock()
+	catalogState.path, catalogState.entries = index, map[string]catalogEntry{entry.Key: entry}
+	catalogState.checkedAt, catalogState.scanning = time.Now(), false
+	catalogState.Unlock()
+	t.Cleanup(func() {
+		catalogState.Lock()
+		catalogState.path, catalogState.entries, catalogState.checkedAt = "", nil, time.Time{}
+		catalogState.Unlock()
+	})
+	detail, err := searchSessionDetail(json.RawMessage(`{"key":"` + entry.Key + `"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	item := detail.(map[string]any)["item"].(map[string]any)
+	if item["open"] != true || item["session"] != oldID {
+		t.Errorf("preview offers to resume a running session: open=%v session=%v", item["open"], item["session"])
+	}
+	reply, err := startCatalogOpen(json.RawMessage(`{"key":"` + entry.Key + `"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := reply.(map[string]any); got["open"] != true || got["session_id"] != oldID {
+		t.Errorf("session.open started another agent: %+v", got)
 	}
 }

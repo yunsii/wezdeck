@@ -58,7 +58,9 @@ func startCatalogOpen(args json.RawMessage) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	if historyTargetOpen(entry.ID, entry.Cwd, entry.Profile, live) {
+	// also when a later chat of its session runs (after /clear): a second
+	// agent in that worktree would be refused by agent-worktree-guard.sh
+	if _, open := catalogEntrySession(entry, live); open {
 		hostlog.Logf("session_open", "id=%s outcome=already_open", entry.ID)
 		return map[string]any{"v": 1, "ok": true, "session_id": entry.ID, "open": true}, nil
 	}
@@ -165,9 +167,13 @@ func openCatalogEntry(entry catalogEntry) (string, error) {
 		socket = catalogDefaultSocket()
 	}
 	name := filepath.Base(entry.Worktree) + "-" + entry.Profile + "-resume"
+	// a Web pane (WEZDECK_WEB_AGENT_PANE): when the launcher fails,
+	// pane-exit-keep.sh closes it and keeps its last message for the ready
+	// wait, instead of a login shell the wait would watch to the limit
 	argv := []string{"new-session", "-d", "-P", "-F", "#{pane_id}",
 		"-s", "wezdeck-history-" + newDiagID(), "-n", name, "-c", entry.Cwd,
-		"-e", "WEZDECK_RESUME_SESSION_ID=" + entry.ID, "bash", launcher, entry.Profile}
+		"-e", "WEZDECK_RESUME_SESSION_ID=" + entry.ID, "-e", "WEZDECK_WEB_AGENT_PANE=1",
+		"bash", launcher, entry.Profile}
 	if anchored {
 		out, err := tmux.Command(socket, "display-message", "-p", "-t", anchor.TmuxPane, "#{session_id}").Output()
 		if err != nil {
@@ -175,13 +181,15 @@ func openCatalogEntry(entry catalogEntry) (string, error) {
 		}
 		argv = []string{"new-window", "-d", "-P", "-F", "#{pane_id}",
 			"-t", strings.TrimSpace(string(out)) + ":", "-n", name, "-c", entry.Cwd,
-			"-e", "WEZDECK_RESUME_SESSION_ID=" + entry.ID, "bash", launcher, entry.Profile}
+			"-e", "WEZDECK_RESUME_SESSION_ID=" + entry.ID, "-e", "WEZDECK_WEB_AGENT_PANE=1",
+			"bash", launcher, entry.Profile}
 	}
 	out, err := tmux.Command(socket, argv...).CombinedOutput()
 	if err != nil {
 		return "", fmt.Errorf("session.open: launch failed: %w: %s", err, strings.TrimSpace(string(out)))
 	}
 	pane := strings.TrimSpace(string(out))
+	launched := time.Now()
 	keep := false
 	defer func() {
 		if !keep {
@@ -190,7 +198,7 @@ func openCatalogEntry(entry catalogEntry) (string, error) {
 	}()
 	sessionName, err := tmux.Command(socket, "display-message", "-p", "-t", pane, "#{session_name}").Output()
 	if err != nil {
-		return "", errors.New("session.open: new tmux pane disappeared")
+		return "", fmt.Errorf("session.open: %w", paneClosedError(pane, launched))
 	}
 	anchor.TmuxSocket, anchor.TmuxSession = socket, strings.TrimSpace(string(sessionName))
 	anchor.TmuxPane, anchor.AgentName = pane, entry.Agent
@@ -199,7 +207,10 @@ func openCatalogEntry(entry catalogEntry) (string, error) {
 	_ = tmux.Command(socket, "set-window-option", "-t", pane, "@wezterm_window_agent_profile", entry.Profile).Run()
 	ready, readyErr := waitSwitchedAgentReady(socket, pane, entry.Profile)
 	_, cwd, cmd, _, profile, alive := paneState(anchor)
-	if readyErr != nil || !alive || !ready.HasAgent || cwd != entry.Cwd ||
+	if readyErr != nil {
+		return "", fmt.Errorf("session.open: resumed agent did not become ready: %w", readyErr)
+	}
+	if !alive || !ready.HasAgent || cwd != entry.Cwd ||
 		profile != entry.Profile || !isAgentPane(cmd, anchor) {
 		return "", errors.New("session.open: resumed agent did not become ready")
 	}

@@ -53,4 +53,17 @@ tmux_test_assert_eq "$(printf '127\nagent-launcher: codex missing')" \
   "$(cat "$WEZDECK_PANE_EXITS_DIR/${fail_pane#%}.txt" 2>/dev/null)" \
   "failing Web pane keeps exit status and last message"
 
+# One wrapped line, printed first: neither scrolled away nor cut to its last row.
+long_message="agent-launcher: $(printf 'word%.0s ' $(seq 1 40))end"
+long_pane="$(tmux split-window -d -P -F '#{pane_id}' -t web-exit -c "$root" /bin/sleep 300)"
+tmux set-option -p -t "$long_pane" @wezdeck_web_agent_pane 1
+tmux respawn-pane -k -t "$long_pane" "echo '$long_message'; exit 3"
+for _ in $(seq 1 80); do
+  [[ -s "$WEZDECK_PANE_EXITS_DIR/${long_pane#%}.txt" ]] && break
+  sleep 0.05
+done
+tmux_test_assert_eq "$(printf '3\n%s' "$long_message")" \
+  "$(cat "$WEZDECK_PANE_EXITS_DIR/${long_pane#%}.txt" 2>/dev/null)" \
+  "a wrapped one-line message is kept whole"
+
 printf 'PASS web-agent-exit-closes-pane\n'

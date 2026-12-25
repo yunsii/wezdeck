@@ -107,6 +107,11 @@ Otherwise the host holds the worktree lock and starts the established
 `agent-launcher.sh` with a typed resume ID: a sibling tmux window when the
 worktree has a live pane, or a detached managed tmux session when it has
 none. Codex startup is watched for delayed conversation-lock screens.
+The preview (`session.search.detail`) and `session.open` apply the same
+session rule as the result row: when a later chat of the session runs (after
+`/clear`), they open its page. Another session's agent in the same worktree
+still refuses the launch (`agent-worktree-guard.sh`); that message is in the
+error the sheet shows and in the `session_open` log.
 Failure closes only the newly created pane; it never resets a worktree.
 
 `session_catalog` logs refresh count/duration, save failures and slow query

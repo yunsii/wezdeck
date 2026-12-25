@@ -107,6 +107,28 @@ describe.runIf(attention && devicesFile)('Global session search', () => {
       expect(
         await page.getByRole('button', { name: '恢复此会话' }).count(),
       ).toBe(1)
+      // icon beside its label, both centred (2026-12-25: the icon sat above it)
+      const offsets = await page
+        .getByRole('button', { name: '恢复此会话' })
+        .evaluate((button) => {
+          const mid = (r: DOMRect) => r.top + r.height / 2
+          const label = document.createRange()
+          label.selectNodeContents(button.lastChild!)
+          const text = label.getBoundingClientRect()
+          const icon = button.querySelector('svg')!.getBoundingClientRect()
+          const centre = mid(button.getBoundingClientRect())
+          return {
+            icon: Math.abs(mid(icon) - centre),
+            text: Math.abs(mid(text) - centre),
+            gap: text.left - icon.right,
+          }
+        })
+      expect(offsets.icon).toBeLessThan(2)
+      expect(offsets.text).toBeLessThan(2)
+      expect(offsets.gap).toBeGreaterThan(0)
+      expect(offsets.gap).toBeLessThan(20)
+      if (process.env.WEZDECK_SHOT)
+        await page.screenshot({ path: process.env.WEZDECK_SHOT })
       await page.keyboard.press('Escape')
       await page.setViewportSize({ width: 1280, height: 800 })
       await page.keyboard.press('/')

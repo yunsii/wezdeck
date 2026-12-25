@@ -131,7 +131,7 @@ export function ArtifactCard({
             onFocus={() => viewer?.prefetchFile?.({ path, label: title })}
             onTouchStart={() => viewer?.prefetchFile?.({ path, label: title })}
             onClick={() => viewer?.openFile({ path, label: title })}
-            className="min-h-9 gap-1 px-3 text-caption"
+            className="inline-flex min-h-9 items-center gap-1 px-3 text-caption"
           >
             <span>{t`Read document`}</span>
             <ChevronRight size={14} aria-hidden />
