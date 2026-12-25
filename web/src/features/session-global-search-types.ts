@@ -31,6 +31,8 @@ export type SearchReply = {
 export type SearchDetail = SearchItem & {
   tasks: Array<{ text: string; at?: number }>
   task_kind?: 'titles' | 'prompts'
+  /** an earlier chat of a running session: it can continue in a new one */
+  can_fork?: boolean
 }
 
 /** 让 agent 找 (session.search.ask): the host's job */

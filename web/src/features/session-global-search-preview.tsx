@@ -20,7 +20,7 @@ export function GlobalSearchPreview({
   loadError?: string
   actionError: string
   opening: boolean
-  onOpen: (item: SearchDetail) => void
+  onOpen: (item: SearchDetail, fork?: boolean) => void
 }) {
   const { t } = useLingui()
   return (
@@ -78,11 +78,16 @@ export function GlobalSearchPreview({
               {actionError}
             </p>
           ) : null}
+          {item.can_fork ? (
+            <p className="pt-2 text-caption text-brand-muted">
+              {t`This session has moved on to another conversation. Hand this one off, with its full history, to a new session in its own worktree; uncommitted changes are not copied.`}
+            </p>
+          ) : null}
           <Button
             variant="solid"
             type="button"
             disabled={opening || (!item.open && !item.can_resume)}
-            onClick={() => onOpen(item)}
+            onClick={() => onOpen(item, item.can_fork)}
             className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2"
           >
             {opening ? (
@@ -92,10 +97,24 @@ export function GlobalSearchPreview({
             )}
             {opening
               ? t`Resuming conversation…`
-              : item.open
-                ? t`Open conversation`
-                : t`Resume this conversation`}
+              : item.can_fork
+                ? t`Hand off to a new session`
+                : item.open
+                  ? t`Open conversation`
+                  : t`Resume this conversation`}
           </Button>
+          {item.can_fork ? (
+            <Button
+              variant="ghost"
+              size="md"
+              type="button"
+              disabled={opening}
+              onClick={() => onOpen(item)}
+              className="mt-2 w-full"
+            >
+              {t`Open the current conversation`}
+            </Button>
+          ) : null}
           {!item.open && !item.can_resume ? (
             <p className="pt-2 text-caption text-brand-muted">
               {t`Agent unavailable`}

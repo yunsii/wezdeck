@@ -607,7 +607,7 @@ msgid "Agent turns"
 msgstr "智能体轮次"
 
 #: src/features/session-commands.tsx:283
-#: src/features/session-global-search-preview.tsx:101
+#: src/features/session-global-search-preview.tsx:120
 msgid "Agent unavailable"
 msgstr "智能体不可用"
 
@@ -1783,11 +1783,11 @@ msgstr "上下文压缩次数"
 msgid "context usage"
 msgstr "上下文占用"
 
-#: src/features/session-global-search.tsx:199
+#: src/features/session-global-search.tsx:209
 msgid "Conversation"
 msgstr "会话"
 
-#: src/features/session-global-search.tsx:165
+#: src/features/session-global-search.tsx:175
 msgid "Conversation startup is still in progress"
 msgstr "会话仍在启动中"
 
@@ -2990,6 +2990,10 @@ msgstr "接力给 {name}"
 #: src/features/session-handoff.tsx:314
 #~ msgid "Hand off to {to}"
 #~ msgstr "接力给 {to}"
+
+#: src/features/session-global-search-preview.tsx:101
+msgid "Hand off to a new session"
+msgstr "接力到新会话"
 
 #: src/features/session-handoff.tsx:266
 msgid "Hand off to another agent"
@@ -4558,7 +4562,7 @@ msgstr "打开"
 msgid "Open a repo-neutral Manager Session for this ticket"
 msgstr "同时为该工单开启仓中立顶层管理会话"
 
-#: src/features/session-global-search-preview.tsx:96
+#: src/features/session-global-search-preview.tsx:103
 #: src/features/terminal-windows.tsx:138
 msgid "Open conversation"
 msgstr "打开会话"
@@ -4625,6 +4629,10 @@ msgstr "打开终端"
 #: src/features/public-header.tsx:116
 msgid "Open the console"
 msgstr "打开控制台"
+
+#: src/features/session-global-search-preview.tsx:115
+msgid "Open the current conversation"
+msgstr "打开当前对话"
 
 #: src/features/me-app.tsx:45
 msgid "Open this page in the system browser first, then install it from there."
@@ -5638,12 +5646,12 @@ msgstr "续接 / 新开命中"
 #~ msgid "Resume a conversation"
 #~ msgstr "恢复会话"
 
-#: src/features/session-global-search-preview.tsx:97
+#: src/features/session-global-search-preview.tsx:104
 msgid "Resume this conversation"
 msgstr "恢复此会话"
 
 #: src/features/session-commands.tsx:273
-#: src/features/session-global-search-preview.tsx:94
+#: src/features/session-global-search-preview.tsx:99
 msgid "Resuming conversation…"
 msgstr "正在恢复会话…"
 
@@ -6003,7 +6011,7 @@ msgstr "搜索结果"
 
 #: src/features/session-global-search-results.tsx:77
 #: src/features/session-global-search-results.tsx:78
-#: src/features/session-global-search.tsx:199
+#: src/features/session-global-search.tsx:209
 #: src/features/session-list.tsx:113
 msgid "Search sessions"
 msgstr "搜索会话"
@@ -7026,8 +7034,8 @@ msgstr "上一个会话请求已过期，请重新开始。"
 
 #: src/features/session-commands.tsx:73
 #: src/features/session-global-search-preview.tsx:32
-#: src/features/session-global-search.tsx:146
-#: src/features/session-global-search.tsx:162
+#: src/features/session-global-search.tsx:152
+#: src/features/session-global-search.tsx:172
 msgid "The requested conversation did not start"
 msgstr "所选会话未能启动"
 
@@ -7171,6 +7179,10 @@ msgstr "这个仓库的工作树接近上限，到上限后新建会话和恢复
 #: src/features/sent-history.tsx:223
 msgid "This session"
 msgstr "当前会话"
+
+#: src/features/session-global-search-preview.tsx:83
+msgid "This session has moved on to another conversation. Hand this one off, with its full history, to a new session in its own worktree; uncommitted changes are not copied."
+msgstr "这个会话已经换到别的对话。可以把这段接力到新会话：带上完整对话，用独立的工作树；原工作树里未提交的改动不会带过去。"
 
 #: src/features/session-spawn-card.tsx:469
 msgid "This session has uncommitted changes; {who} starts without them"

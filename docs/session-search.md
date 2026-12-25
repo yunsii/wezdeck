@@ -109,7 +109,14 @@ worktree has a live pane, or a detached managed tmux session when it has
 none. Codex startup is watched for delayed conversation-lock screens.
 The preview (`session.search.detail`) and `session.open` apply the same
 session rule as the result row: when a later chat of the session runs (after
-`/clear`), they open its page. Another session's agent in the same worktree
+`/clear`), they open its page. The preview of such an earlier Claude chat
+(`can_fork`) offers 接力到新会话 first (like 接力, but with the full
+conversation instead of a brief): `session.open {key, fork: true}`
+(`session_fork.go`) copies the chat (`claude --resume … --fork-session`) into
+a new session with its own `session-*` checkout, cut from the original
+worktree's HEAD without uncommitted changes. The running conversation and the
+original transcript stay as they are; a failed start removes the new
+checkout. Logged `session_fork`. Another session's agent in the same worktree
 still refuses the launch (`agent-worktree-guard.sh`); that message is in the
 error the sheet shows and in the `session_open` log.
 Failure closes only the newly created pane; it never resets a worktree.

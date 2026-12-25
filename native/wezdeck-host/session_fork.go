@@ -1,0 +1,122 @@
+package main
+
+// Continue an earlier chat of a session that has moved on (after /clear): its
+// pane runs another conversation and its worktree takes one agent, so the
+// chat is copied into a new session with its own generated checkout. The
+// running conversation and the original transcript are left alone.
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/attention"
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/hostlog"
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/tmux"
+	"github.com/yunsii/wezdeck/native/wezdeck-host/internal/wezrepo"
+)
+
+// a long Claude transcript takes a while to replay
+const forkReadyWait = 30 * time.Second
+
+// catalogEntryCanFork: only Claude copies a conversation into another
+// directory under an id chosen up front. A chat that is itself running is
+// opened, not copied.
+func catalogEntryCanFork(entry catalogEntry, sessionOpen bool, live map[string]attention.Entry) bool {
+	return sessionOpen && profileFamily(entry.Profile) == "claude" &&
+		!historyTargetOpen(entry.ID, entry.Cwd, entry.Profile, live) &&
+		validateNewSessionAgent(entry.Profile, false) == nil
+}
+
+func forkCatalogEntry(entry catalogEntry) (id, pane string, err error) {
+	live, err := liveSessions()
+	if err != nil {
+		return "", "", err
+	}
+	tree, err := createGroupCheckout(entry.RepoRoot, entry.Worktree, "")
+	if err != nil {
+		return "", "", err
+	}
+	keep := false
+	defer func() {
+		if !keep {
+			discardForkCheckout(entry.RepoRoot, tree)
+		}
+	}()
+	cwd := tree
+	if rel, relErr := filepath.Rel(entry.Worktree, entry.Cwd); relErr == nil && filepath.IsLocal(rel) {
+		if info, statErr := os.Stat(filepath.Join(tree, rel)); statErr == nil && info.IsDir() {
+			cwd = filepath.Join(tree, rel)
+		}
+	}
+	launcher := filepath.Join(wezrepo.Root(), "scripts", "runtime", "agent-launcher.sh")
+	if testLauncher := os.Getenv("WEZDECK_SESSION_SWITCH_LAUNCHER"); testLauncher != "" {
+		launcher = testLauncher
+	}
+	id = newUUIDv4()
+	socket := catalogDefaultSocket()
+	target := []string{"new-session", "-s", "wezdeck-fork-" + newDiagID()}
+	if anchor, ok := catalogAnchor(entry, live); ok {
+		out, err := tmux.Command(anchor.TmuxSocket, "display-message", "-p", "-t", anchor.TmuxPane, "#{session_id}").Output()
+		if err != nil {
+			return "", "", fmt.Errorf("session.open: source tmux session disappeared: %w", err)
+		}
+		socket = anchor.TmuxSocket
+		target = []string{"new-window", "-t", strings.TrimSpace(string(out)) + ":"}
+	}
+	argv := append(target, "-d", "-P", "-F", "#{pane_id}",
+		"-n", filepath.Base(tree)+"-"+entry.Profile, "-c", cwd,
+		"-e", "WEZDECK_RESUME_SESSION_ID="+entry.ID, "-e", "WEZDECK_FORK_SESSION_ID="+id,
+		"-e", "WEZDECK_FORK_FROM_TREE="+entry.Worktree, "-e", "WEZDECK_WEB_AGENT_PANE=1",
+		"bash", launcher, entry.Profile)
+	launched := time.Now()
+	out, err := tmux.Command(socket, argv...).CombinedOutput()
+	if err != nil {
+		return "", "", fmt.Errorf("session.open: launch failed: %w: %s", err, strings.TrimSpace(string(out)))
+	}
+	pane = strings.TrimSpace(string(out))
+	defer func() {
+		if !keep {
+			_ = tmux.Command(socket, "kill-window", "-t", pane).Run()
+		}
+	}()
+	sessionName, err := tmux.Command(socket, "display-message", "-p", "-t", pane, "#{session_name}").Output()
+	if err != nil {
+		return "", "", fmt.Errorf("session.open: %w", paneClosedError(pane, launched))
+	}
+	_ = tmux.Command(socket, "set-option", "-p", "-t", pane, "@wezterm_pane_role", "agent-cli:"+entry.Profile).Run()
+	_ = tmux.Command(socket, "set-option", "-p", "-t", pane, "@wezterm_agent_profile", entry.Profile).Run()
+	_ = tmux.Command(socket, "set-window-option", "-t", pane, "@wezterm_window_agent_profile", entry.Profile).Run()
+	ready, err := waitAgentReadyDetailed(socket, pane, forkReadyWait)
+	if err != nil {
+		return "", "", fmt.Errorf("session.open: the copied conversation did not start: %w", err)
+	}
+	if !ready.HasAgent {
+		return "", "", errors.New("session.open: the copied conversation did not start")
+	}
+	source := attention.Entry{TmuxSocket: socket, TmuxSession: strings.TrimSpace(string(sessionName)),
+		TmuxPane: pane, AgentName: entry.Agent, GitBranch: "dev/" + filepath.Base(tree)}
+	if err := recordSwitchedConversation(id, source, pane, entry.Profile); err != nil {
+		return "", "", err
+	}
+	keep = true
+	hostlog.Logf("session_fork", "from=%s to=%s worktree=%q ready=%s ready_ms=%d",
+		entry.ID, id, tree, ready.Reason, ready.Duration.Milliseconds())
+	return id, pane, nil
+}
+
+// discardForkCheckout takes back the checkout this fork just made; without
+// --force, so one that somehow holds changes stays.
+func discardForkCheckout(repo, tree string) {
+	out, err := exec.Command("git", "-C", repo, "worktree", "remove", tree).CombinedOutput()
+	if err == nil {
+		out, err = exec.Command("git", "-C", repo, "branch", "-d", "dev/"+filepath.Base(tree)).CombinedOutput()
+	}
+	if err != nil {
+		hostlog.Logf("session_fork", "worktree=%q outcome=discard_failed err=%q", tree, strings.TrimSpace(string(out)))
+	}
+}

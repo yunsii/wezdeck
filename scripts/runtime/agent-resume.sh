@@ -8,6 +8,10 @@
 # --fresh-agent / F5 after unpin). Used so a round reset does not need a
 # manual Ctrl+n + F5.
 #
+# WEZDECK_FORK_SESSION_ID (Claude; with WEZDECK_RESUME_SESSION_ID) continues a
+# copy of that conversation under the new id, here, while the original keeps
+# running in its own worktree (native session_fork.go).
+#
 # Typed path uses exec: a failed/invalid id returns to primary-pane-wrapper
 # (login shell) instead of silently opening a different cwd --continue session.
 
@@ -64,6 +68,20 @@ start_fresh() {
     "$agent" "$mode"
   exec "$agent_bin" "${agent_args[@]+"${agent_args[@]}"}"
 }
+
+fork_id="${WEZDECK_FORK_SESSION_ID:-}"
+unset WEZDECK_FORK_SESSION_ID
+if [[ "$agent" == claude* ]] && agent_session_id_usable "$fork_id" \
+  && agent_session_id_usable "${WEZDECK_RESUME_SESSION_ID:-}"; then
+  fork_from="$WEZDECK_RESUME_SESSION_ID"
+  # the copy is this pane's conversation from now on
+  export WEZDECK_RESUME_SESSION_ID="$fork_id"
+  log_resume "agent resume fork" "resume_mode=fork" "session_id=$fork_id" "from=$fork_from"
+  [[ -n "${TMUX_PANE:-}" ]] && agent_session_pin_pane "$TMUX_PANE" "$fork_id" "$agent" "$PWD"
+  exec "$agent_bin" "${agent_args[@]+"${agent_args[@]}"}" \
+    --resume "$fork_from" --fork-session --session-id "$fork_id" \
+    --append-system-prompt "This conversation was copied from another session and now continues in its own Git worktree: $PWD. Earlier messages may name ${WEZDECK_FORK_FROM_TREE:-the original worktree}; another agent is working there. Do every edit and command in $PWD. Uncommitted changes from the original worktree were not copied."
+fi
 
 if [[ "${WEZDECK_FORCE_FRESH_SESSION:-0}" == "1" ]]; then
   start_fresh "force=WEZDECK_FORCE_FRESH_SESSION"

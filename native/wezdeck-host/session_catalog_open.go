@@ -46,6 +46,8 @@ func setCatalogOpenJob(id string, change func(*catalogOpenJob)) {
 func startCatalogOpen(args json.RawMessage) (any, error) {
 	var request struct {
 		Key string `json:"key"`
+		// Fork: continue this earlier chat in a new session (session_fork.go)
+		Fork bool `json:"fork"`
 	}
 	if json.Unmarshal(args, &request) != nil || len(request.Key) > 120 {
 		return nil, errors.New("session.open: bad arguments")
@@ -60,16 +62,24 @@ func startCatalogOpen(args json.RawMessage) (any, error) {
 	}
 	// also when a later chat of its session runs (after /clear): a second
 	// agent in that worktree would be refused by agent-worktree-guard.sh
-	if _, open := catalogEntrySession(entry, live); open {
+	_, open := catalogEntrySession(entry, live)
+	if request.Fork && !catalogEntryCanFork(entry, open, live) {
+		return nil, errors.New("session.open: this conversation cannot be continued in a new session")
+	}
+	if open && !request.Fork {
 		hostlog.Logf("session_open", "id=%s outcome=already_open", entry.ID)
 		return map[string]any{"v": 1, "ok": true, "session_id": entry.ID, "open": true}, nil
 	}
 	if err := validateNewSessionAgent(entry.Profile, false); err != nil {
 		return nil, fmt.Errorf("session.open: %w", err)
 	}
-	unlock, err := lockSessionWorktree(entry.Worktree)
-	if err != nil {
-		return nil, err
+	// a fork leaves this worktree alone, and creating its checkout takes the
+	// repository's lock — the same one when the chat ran in the primary tree
+	unlock := func() {}
+	if !request.Fork {
+		if unlock, err = lockSessionWorktree(entry.Worktree); err != nil {
+			return nil, err
+		}
 	}
 	job := catalogOpenJob{Job: newDiagID(), Stage: "starting", CreatedAt: time.Now().UnixMilli()}
 	catalogOpenJobs.Lock()
@@ -86,16 +96,21 @@ func startCatalogOpen(args json.RawMessage) (any, error) {
 	go func() {
 		defer unlock()
 		started := time.Now()
-		pane, err := openCatalogEntry(entry)
+		id, pane, err := entry.ID, "", error(nil)
+		if request.Fork {
+			id, pane, err = forkCatalogEntry(entry)
+		} else {
+			pane, err = openCatalogEntry(entry)
+		}
 		setCatalogOpenJob(job.Job, func(j *catalogOpenJob) {
 			if err != nil {
 				j.Stage, j.Error = "failed", strutil.Clip(err.Error(), 300)
 			} else {
-				j.Stage, j.SessionID, j.Pane = "done", entry.ID, pane
+				j.Stage, j.SessionID, j.Pane = "done", id, pane
 			}
 		})
-		hostlog.Logf("session_open", "id=%s profile=%s outcome=%s pane=%s ms=%d error=%q",
-			entry.ID, entry.Profile, map[bool]string{true: "failed", false: "ready"}[err != nil],
+		hostlog.Logf("session_open", "id=%s fork=%t profile=%s outcome=%s pane=%s ms=%d error=%q",
+			entry.ID, request.Fork, entry.Profile, map[bool]string{true: "failed", false: "ready"}[err != nil],
 			pane, time.Since(started).Milliseconds(), hostlog.ErrText(err))
 	}()
 	return map[string]any{"v": 1, "ok": true, "job": job.Job}, nil

@@ -607,7 +607,7 @@ msgid "Agent turns"
 msgstr "Agent turns"
 
 #: src/features/session-commands.tsx:283
-#: src/features/session-global-search-preview.tsx:101
+#: src/features/session-global-search-preview.tsx:120
 msgid "Agent unavailable"
 msgstr "Agent unavailable"
 
@@ -1786,11 +1786,15 @@ msgstr "Context compactions"
 msgid "context usage"
 msgstr "context usage"
 
-#: src/features/session-global-search.tsx:199
+#: src/features/session-global-search-preview.tsx:101
+#~ msgid "Continue in a new session"
+#~ msgstr "Continue in a new session"
+
+#: src/features/session-global-search.tsx:209
 msgid "Conversation"
 msgstr "Conversation"
 
-#: src/features/session-global-search.tsx:165
+#: src/features/session-global-search.tsx:175
 msgid "Conversation startup is still in progress"
 msgstr "Conversation startup is still in progress"
 
@@ -2993,6 +2997,10 @@ msgstr "Hand off to {name}"
 #: src/features/session-handoff.tsx:314
 #~ msgid "Hand off to {to}"
 #~ msgstr "Hand off to {to}"
+
+#: src/features/session-global-search-preview.tsx:101
+msgid "Hand off to a new session"
+msgstr "Hand off to a new session"
 
 #: src/features/session-handoff.tsx:266
 msgid "Hand off to another agent"
@@ -4561,7 +4569,7 @@ msgstr "Open"
 msgid "Open a repo-neutral Manager Session for this ticket"
 msgstr "Open a repo-neutral Manager Session for this ticket"
 
-#: src/features/session-global-search-preview.tsx:96
+#: src/features/session-global-search-preview.tsx:103
 #: src/features/terminal-windows.tsx:138
 msgid "Open conversation"
 msgstr "Open conversation"
@@ -4628,6 +4636,10 @@ msgstr "Open terminal"
 #: src/features/public-header.tsx:116
 msgid "Open the console"
 msgstr "Open the console"
+
+#: src/features/session-global-search-preview.tsx:115
+msgid "Open the current conversation"
+msgstr "Open the current conversation"
 
 #: src/features/me-app.tsx:45
 msgid "Open this page in the system browser first, then install it from there."
@@ -5641,12 +5653,12 @@ msgstr "Resume / fresh hit"
 #~ msgid "Resume a conversation"
 #~ msgstr "Resume a conversation"
 
-#: src/features/session-global-search-preview.tsx:97
+#: src/features/session-global-search-preview.tsx:104
 msgid "Resume this conversation"
 msgstr "Resume this conversation"
 
 #: src/features/session-commands.tsx:273
-#: src/features/session-global-search-preview.tsx:94
+#: src/features/session-global-search-preview.tsx:99
 msgid "Resuming conversation…"
 msgstr "Resuming conversation…"
 
@@ -6006,7 +6018,7 @@ msgstr "Search results"
 
 #: src/features/session-global-search-results.tsx:77
 #: src/features/session-global-search-results.tsx:78
-#: src/features/session-global-search.tsx:199
+#: src/features/session-global-search.tsx:209
 #: src/features/session-list.tsx:113
 msgid "Search sessions"
 msgstr "Search sessions"
@@ -7029,8 +7041,8 @@ msgstr "The previous session request expired. Start a new one."
 
 #: src/features/session-commands.tsx:73
 #: src/features/session-global-search-preview.tsx:32
-#: src/features/session-global-search.tsx:146
-#: src/features/session-global-search.tsx:162
+#: src/features/session-global-search.tsx:152
+#: src/features/session-global-search.tsx:172
 msgid "The requested conversation did not start"
 msgstr "The requested conversation did not start"
 
@@ -7174,6 +7186,14 @@ msgstr "This repository is close to its linked-checkout limit. Once it is reache
 #: src/features/sent-history.tsx:223
 msgid "This session"
 msgstr "This session"
+
+#: src/features/session-global-search-preview.tsx:83
+msgid "This session has moved on to another conversation. Hand this one off, with its full history, to a new session in its own worktree; uncommitted changes are not copied."
+msgstr "This session has moved on to another conversation. Hand this one off, with its full history, to a new session in its own worktree; uncommitted changes are not copied."
+
+#: src/features/session-global-search-preview.tsx:83
+#~ msgid "This session has moved on to another conversation. This one continues in a new session with its own worktree; uncommitted changes are not copied."
+#~ msgstr "This session has moved on to another conversation. This one continues in a new session with its own worktree; uncommitted changes are not copied."
 
 #: src/features/session-spawn-card.tsx:469
 msgid "This session has uncommitted changes; {who} starts without them"

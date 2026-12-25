@@ -127,29 +127,39 @@ export function GlobalSessionSearch() {
       ).item,
   })
 
-  const go = async (item: SearchDetail) => {
+  const go = async (item: SearchDetail, fork = false) => {
     if (opening) return
     // one result per WezDeck session: land on its page, not on the chat
-    const target = item.session || sessionIdFor(item.id)
+    let target = item.session || sessionIdFor(item.id)
     const isTarget = (id?: string) =>
       Boolean(id) && sessionIdFor(id) === sessionIdFor(target)
     setOpening(true)
     setError('')
     try {
-      if (!item.open) {
-        const reply = (await hostWrite('session.open', { key: item.key })) as {
+      if (!item.open || fork) {
+        const reply = (await hostWrite('session.open', {
+          key: item.key,
+          ...(fork ? { fork } : {}),
+        })) as {
           session_id?: string
           job?: string
         }
-        if (!isTarget(reply.session_id) && reply.session_id !== item.id) {
+        if (
+          fork ||
+          (!isTarget(reply.session_id) && reply.session_id !== item.id)
+        ) {
           if (!reply.job)
             throw new Error(t`The requested conversation did not start`)
-          const deadline = Date.now() + 35_000
+          const deadline = Date.now() + (fork ? 90_000 : 35_000)
           for (;;) {
             const status = (await hostRead('session.open.job', {
               job: reply.job,
             })) as {
               job: { stage: string; session_id?: string; error?: string }
+            }
+            if (fork && status.job.stage === 'done' && status.job.session_id) {
+              target = status.job.session_id
+              break
             }
             if (
               status.job.stage === 'done' &&
@@ -209,7 +219,7 @@ export function GlobalSessionSearch() {
           loadError={detail.isError ? detail.error.message : undefined}
           actionError={error}
           opening={opening}
-          onOpen={(item) => void go(item)}
+          onOpen={(item, fork) => void go(item, fork)}
         />
       ) : (
         <GlobalSearchResults

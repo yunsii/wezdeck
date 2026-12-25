@@ -279,8 +279,8 @@ func searchSessionDetail(args json.RawMessage) (any, error) {
 		"key": entry.Key, "id": entry.ID, "agent": entry.Agent, "profile": entry.Profile,
 		"worktree": entry.Worktree, "repo_label": entry.RepoLabel, "title": entry.Title,
 		"prompt": entry.Prompt, "tasks": entry.Tasks, "task_kind": entry.TaskKind,
-		"session": session,
-		"at":      entry.At, "open": open, "can_resume": open || validateNewSessionAgent(entry.Profile, false) == nil,
+		"session": session, "can_fork": catalogEntryCanFork(entry, open, live),
+		"at": entry.At, "open": open, "can_resume": open || validateNewSessionAgent(entry.Profile, false) == nil,
 	}}, nil
 }
 
