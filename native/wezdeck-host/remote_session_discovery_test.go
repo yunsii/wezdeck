@@ -148,3 +148,63 @@ func TestEntryFollowsPinAfterPaneRenumber(t *testing.T) {
 		t.Fatalf("the other pane keeps its own session: %+v", got)
 	}
 }
+
+// A dead session's entry names a pane id tmux later gave to another tmux
+// session, and nothing advertises its pin to follow. It must not hold that
+// pane: the agent really running there (here a chat started by /clear after a
+// dormant resume, listed only through its pin) has to list, and the relay's
+// rebind must not take the stale entry for it (2026-12-25: a forge agy entry
+// from 12-11 held fe1's %49, the web session was bound to it and every send
+// answered "the session's tmux pane is gone").
+func TestStaleEntryOnRecycledPaneDoesNotHoldIt(t *testing.T) {
+	if _, err := exec.LookPath("tmux"); err != nil {
+		t.Skip("tmux not installed")
+	}
+	dir := t.TempDir()
+	bin := filepath.Join(dir, "bin")
+	if err := os.MkdirAll(bin, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	cat, err := exec.LookPath("cat")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(cat, filepath.Join(bin, "claude")); err != nil {
+		t.Fatal(err)
+	}
+	socket := filepath.Join(dir, "tmux.sock")
+	if out, err := exec.Command("tmux", "-S", socket, "new-session", "-d", "-s", "fe1", filepath.Join(bin, "claude")).CombinedOutput(); err != nil {
+		t.Fatalf("tmux: %s", out)
+	}
+	defer exec.Command("tmux", "-S", socket, "kill-server").Run()
+	raw, err := exec.Command("tmux", "-S", socket, "display-message", "-p", "-t", "fe1", "#{pane_id}").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	pane := strings.TrimSpace(string(raw))
+	if out, err := exec.Command("tmux", "-S", socket, "set-option", "-p", "-t", pane, "@wezterm_agent_session_id", "live-chat").CombinedOutput(); err != nil {
+		t.Fatalf("pin: %s", out)
+	}
+	doc, err := json.Marshal(map[string]any{"entries": map[string]any{"stale-agy": map[string]any{
+		"session_id": "stale-agy", "tmux_socket": socket, "tmux_session": "forge",
+		"tmux_pane": pane, "status": "idle", "agent_name": "agy",
+	}}, "recent": []any{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	attention := filepath.Join(dir, "attention.json")
+	if err := os.WriteFile(attention, doc, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("WEZDECK_ATTENTION_FILE", attention)
+	live, err := liveSessions()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, held := live["stale-agy"]; held {
+		t.Fatalf("stale entry still holds the recycled pane: %+v", live["stale-agy"])
+	}
+	if live["live-chat"].TmuxPane != pane {
+		t.Fatalf("the pane's own chat should list on %s: %+v", pane, live)
+	}
+}

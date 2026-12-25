@@ -21,6 +21,7 @@ var sessionAnomalyObs = struct {
 	lastPinnedRecoverySig string
 	lastMovedPinSig       string
 	lastDormantPinSig     string
+	lastRecycledPaneSig   string
 }{}
 
 func observeMissingPaneEntries(ids []string) {
@@ -100,5 +101,20 @@ func observeDormantPins(ids []string) {
 	sessionAnomalyObs.mu.Unlock()
 	if changed && len(ids) > 0 {
 		hostlog.Logf("session_discovery", "source=dormant_pin outcome=recovered count=%d ids=%s", len(ids), sig)
+	}
+}
+
+// observeRecycledPaneEntries logs once per change of the set of entries
+// dropped because their pane id now belongs to another tmux session
+// (dropRecycledPaneEntries).
+func observeRecycledPaneEntries(ids []string) {
+	sort.Strings(ids)
+	sig := strings.Join(ids, ",")
+	sessionAnomalyObs.mu.Lock()
+	changed := sig != sessionAnomalyObs.lastRecycledPaneSig
+	sessionAnomalyObs.lastRecycledPaneSig = sig
+	sessionAnomalyObs.mu.Unlock()
+	if changed && len(ids) > 0 {
+		hostlog.Logf("session_discovery", "source=attention outcome=pane_recycled count=%d ids=%s", len(ids), sig)
 	}
 }

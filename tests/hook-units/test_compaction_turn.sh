@@ -49,6 +49,7 @@ case "${1:-}" in
     out="${out//#\{pane_id\}/%7}"
     out="${out//#\{pane_current_path\}/${HOME}}"
     out="${out//#\{@wezdeck_interrupted_turn\}/${TEST_INTERRUPTED_TURN:-}}"
+    out="${out//#\{@wezterm_agent_session_id\}/${TEST_PANE_PIN:-}}"
     printf '%s\n' "$out"
     ;;
   *) exit 0 ;;
@@ -262,6 +263,15 @@ hook "$sb" pane-evict SessionStart s2
 hook "$sb" pane-evict SessionStart s1
 check "resumed session drops cleared_to" "$(recent "$sb" s1 '.cleared_to // ""')" ""
 check "phantom fresh id points at resumed" "$(recent "$sb" s2 '.cleared_to // ""')" "s1"
+rm -rf "$sb"
+
+echo "/clear in a chat with no entry (resumed from dormancy) marks its pin cleared_to"
+sb="$(new_sandbox)"
+TEST_PANE_PIN=s1 hook "$sb" pane-evict SessionStart s2
+check "pinned predecessor points at the new session" "$(recent "$sb" s1 '.cleared_to // ""')" "s2"
+check "stub carries the pane" "$(recent "$sb" s1 '.tmux_pane // ""')" "%7"
+TEST_PANE_PIN=s2 hook "$sb" pane-evict SessionStart s2
+check "re-firing for the same chat adds no self-link" "$(recent "$sb" s2 '.cleared_to // ""')" ""
 rm -rf "$sb"
 
 echo

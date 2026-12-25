@@ -143,7 +143,8 @@ func liveSessionsWithContext(entries map[string]attention.Entry, recent []attent
 	// session_id → pane still advertising that pin (another window may keep
 	// running a session this pane's cleared_to replaced).
 	pins := agentSessionPinsFromSnap(snap)
-	if followMovedPins(out, pins, snap) {
+	moved := followMovedPins(out, pins, snap)
+	if dropRecycledPaneEntries(out, snap) || moved {
 		panes = map[string]bool{}
 		for _, e := range out {
 			panes[e.TmuxSocket+"|"+e.TmuxPane] = true

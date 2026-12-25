@@ -118,6 +118,28 @@ func addDormantPins(out map[string]attention.Entry, panes map[string]bool, recen
 	observeDormantPins(recovered)
 }
 
+// dropRecycledPaneEntries removes entries whose pane id now lives in another
+// tmux session and that followMovedPins found no pin for: tmux gave the id to
+// a new pane, so the entry's agent is gone. Kept, it held that pane's key —
+// the chat really running there was never listed — and rebinds took it for
+// the pane's chat (2026-12-25). Sends already refused it (paneState checks
+// the session name). Reports whether anything was dropped.
+func dropRecycledPaneEntries(out map[string]attention.Entry, snap map[string]tmuxPaneSnap) bool {
+	var dropped []string
+	for id, e := range out {
+		if e.TmuxSession == "" {
+			continue
+		}
+		p, alive := snap[e.TmuxSocket+"|"+e.TmuxPane]
+		if alive && p.session != "" && p.session != e.TmuxSession {
+			delete(out, id)
+			dropped = append(dropped, id)
+		}
+	}
+	observeRecycledPaneEntries(dropped)
+	return len(dropped) > 0
+}
+
 func dormantSessionPinsFromSnap(snap map[string]tmuxPaneSnap) map[string]attention.Entry {
 	out := map[string]attention.Entry{}
 	// the default server is snapshotted as "" and by its path: sorted keys

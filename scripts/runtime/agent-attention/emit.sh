@@ -583,6 +583,14 @@ elif [[ "$status" == "pane-evict" ]]; then
     "$tmux_pane" 2>/dev/null || true
   # /clear discards the old conversation; pin the *new* session_id from the
   # SessionStart payload so F5 stays on the post-clear conversation.
+  # The pin still names the previous tenant: a chat resumed from dormancy
+  # has no entry to archive, and without this fallback /clear there left no
+  # cleared_to, so the web kept sending to the old id ("the session's tmux
+  # pane is gone", 2026-12-25). Read it before re-pinning.
+  _evicted_pin=""
+  if [[ -n "$tmux_pane" ]]; then
+    _evicted_pin="$(tmux display-message -p -t "$tmux_pane" -F '#{@wezterm_agent_session_id}' 2>/dev/null || true)"
+  fi
   if [[ -n "$tmux_pane" ]]; then
     # shellcheck disable=SC1091
     . "$script_dir/../agent-session-resolve.sh" 2>/dev/null || true
@@ -602,7 +610,8 @@ elif [[ "$status" == "pane-evict" ]]; then
       unset _pin_agent
     fi
   fi
-  attention_mark_cleared "$tmux_socket" "$tmux_pane" "$session_id" 2>/dev/null || true # turn-lib.sh
+  attention_mark_cleared "$tmux_socket" "$tmux_pane" "$session_id" "$_evicted_pin" "$tmux_session" 2>/dev/null || true # turn-lib.sh
+  unset _evicted_pin
   # drop the post-clear sidecar; pre-clear orphans age out (reconcile / Stop)
   bg_sidecar_clear "$session_id" 2>/dev/null || true
 elif [[ "$status" == "resolved" ]]; then

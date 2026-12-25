@@ -812,6 +812,10 @@ func rebindSessionFromPane(sid string) bool {
 		if e.TmuxPane != ws.Pane.Pane || e.TmuxSocket != ws.Pane.Socket || (cur != nil && id == cur.AgentID) {
 			continue
 		}
+		// a %N id tmux reused in another tmux session is not this pane
+		if e.TmuxSession != "" && ws.Pane.TmuxSession != "" && e.TmuxSession != ws.Pane.TmuxSession {
+			continue
+		}
 		prev := e.ReplacedFrom
 		if prev == "" && cur != nil {
 			prev = cur.AgentID
