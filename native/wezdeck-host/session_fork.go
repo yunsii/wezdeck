@@ -32,7 +32,10 @@ func catalogEntryCanFork(entry catalogEntry, sessionOpen bool, live map[string]a
 		validateNewSessionAgent(entry.Profile, false) == nil
 }
 
-func forkCatalogEntry(entry catalogEntry) (id, pane string, err error) {
+// forkCatalogEntry returns the new chat's id and pane. Results stay unnamed: a
+// failing return would blank a named pane before the clean-up below reads it,
+// and `kill-window -t ""` closes the current window, someone's running agent.
+func forkCatalogEntry(entry catalogEntry) (string, string, error) {
 	live, err := liveSessions()
 	if err != nil {
 		return "", "", err
@@ -57,7 +60,7 @@ func forkCatalogEntry(entry catalogEntry) (id, pane string, err error) {
 	if testLauncher := os.Getenv("WEZDECK_SESSION_SWITCH_LAUNCHER"); testLauncher != "" {
 		launcher = testLauncher
 	}
-	id = newUUIDv4()
+	id := newUUIDv4()
 	socket := catalogDefaultSocket()
 	target := []string{"new-session", "-s", "wezdeck-fork-" + newDiagID()}
 	if anchor, ok := catalogAnchor(entry, live); ok {
@@ -78,7 +81,10 @@ func forkCatalogEntry(entry catalogEntry) (id, pane string, err error) {
 	if err != nil {
 		return "", "", fmt.Errorf("session.open: launch failed: %w: %s", err, strings.TrimSpace(string(out)))
 	}
-	pane = strings.TrimSpace(string(out))
+	pane := strings.TrimSpace(string(out))
+	if !strings.HasPrefix(pane, "%") {
+		return "", "", fmt.Errorf("session.open: launch failed: tmux named no pane: %s", pane)
+	}
 	defer func() {
 		if !keep {
 			_ = tmux.Command(socket, "kill-window", "-t", pane).Run()

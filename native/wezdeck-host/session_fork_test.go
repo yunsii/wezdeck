@@ -108,6 +108,9 @@ func TestForkEarlierChatOfRunningSession(t *testing.T) {
 	if job := fork("exit 1\n"); job.Stage != "failed" || strings.Count(trees(), "\n") != 1 {
 		t.Fatalf("failed fork: %+v, worktrees left:\n%s", job, trees())
 	}
+	if out, err := tmux.Command(socket, "list-panes", "-a", "-F", "#{pane_id}").Output(); err != nil || strings.TrimSpace(string(out)) != pane {
+		t.Fatalf("failed fork must close only its own window: panes %q %v, want %s", out, err, pane)
+	}
 	job := fork("[ \"$WEZDECK_RESUME_SESSION_ID\" = " + oldID + " ] && [ -n \"$WEZDECK_FORK_SESSION_ID\" ] || exit 1\nexec " +
 		bin + " -c 'echo ready; cat'\n")
 	if job.Stage != "done" || job.SessionID == "" || job.SessionID == oldID || job.SessionID == nowID {
