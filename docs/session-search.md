@@ -112,7 +112,9 @@ session rule as the result row: when a later chat of the session runs (after
 `/clear`), they open its page. The preview of such an earlier Claude chat
 (`can_fork`) offers 接力到新会话 first (like 接力, but with the full
 conversation instead of a brief): `session.open {key, fork: true}`
-(`session_fork.go`) copies the chat (`claude --resume … --fork-session`) into
+(`session_fork.go`) copies the whole transcript under a new id (not
+`--fork-session`: that keeps only what follows the last compaction, and
+nothing until the first message), its title and task history into
 a new session with its own `session-*` checkout, cut from the original
 worktree's HEAD without uncommitted changes. The running conversation and the
 original transcript stay as they are; a failed start removes the new

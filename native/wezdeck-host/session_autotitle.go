@@ -63,6 +63,9 @@ const (
 	// autoTitleStepOnly: a manual name stays; only the step is updated
 	// (session_autotitle_steps.go).
 	autoTitleStepOnly
+	// autoTitleCopy: another chat's whole entry, history included, for a copy
+	// of that chat (session_fork.go).
+	autoTitleCopy
 )
 
 type autoTitleHistoryItem struct {
@@ -257,9 +260,11 @@ func saveAutoTitleEntryWithAction(sessionID string, entry autoTitleEntry, action
 	if hasExisting && existing.Locked && !entry.Locked && action != autoTitleStepOnly {
 		return nil
 	}
-	if action == autoTitleStepOnly {
+	switch action {
+	case autoTitleCopy:
+	case autoTitleStepOnly:
 		entry = mergeStepOnly(existing, entry)
-	} else {
+	default:
 		entry = mergeAutoTitle(existing, entry, action)
 	}
 	entries[sessionID] = entry

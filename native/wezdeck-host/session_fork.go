@@ -6,6 +6,7 @@ package main
 // running conversation and the original transcript are left alone.
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"os"
@@ -24,7 +25,7 @@ import (
 const forkReadyWait = 30 * time.Second
 
 // catalogEntryCanFork: only Claude copies a conversation into another
-// directory under an id chosen up front. A chat that is itself running is
+// directory (its transcript is one file per id, looked up by directory). A chat that is itself running is
 // opened, not copied.
 func catalogEntryCanFork(entry catalogEntry, sessionOpen bool, live map[string]attention.Entry) bool {
 	return sessionOpen && profileFamily(entry.Profile) == "claude" &&
@@ -61,6 +62,15 @@ func forkCatalogEntry(entry catalogEntry) (string, string, error) {
 		launcher = testLauncher
 	}
 	id := newUUIDv4()
+	transcript, err := copyClaudeConversation(entry, id, cwd)
+	if err != nil {
+		return "", "", err
+	}
+	defer func() {
+		if !keep {
+			_ = os.Remove(transcript)
+		}
+	}()
 	socket := catalogDefaultSocket()
 	target := []string{"new-session", "-s", "wezdeck-fork-" + newDiagID()}
 	if anchor, ok := catalogAnchor(entry, live); ok {
@@ -73,7 +83,7 @@ func forkCatalogEntry(entry catalogEntry) (string, string, error) {
 	}
 	argv := append(target, "-d", "-P", "-F", "#{pane_id}",
 		"-n", filepath.Base(tree)+"-"+entry.Profile, "-c", cwd,
-		"-e", "WEZDECK_RESUME_SESSION_ID="+entry.ID, "-e", "WEZDECK_FORK_SESSION_ID="+id,
+		"-e", "WEZDECK_RESUME_SESSION_ID="+id,
 		"-e", "WEZDECK_FORK_FROM_TREE="+entry.Worktree, "-e", "WEZDECK_WEB_AGENT_PANE=1",
 		"bash", launcher, entry.Profile)
 	launched := time.Now()
@@ -110,9 +120,41 @@ func forkCatalogEntry(entry catalogEntry) (string, string, error) {
 		return "", "", err
 	}
 	keep = true
+	// the title and 任务轨迹 come along; both are kept per chat id
+	if rec, ok := loadAutoTitles()[entry.ID]; ok {
+		if err := saveAutoTitleEntryWithAction(id, rec, autoTitleCopy); err != nil {
+			hostlog.Logf("session_fork", "to=%s outcome=title_failed err=%q", id, err)
+		}
+	}
 	hostlog.Logf("session_fork", "from=%s to=%s worktree=%q ready=%s ready_ms=%d",
 		entry.ID, id, tree, ready.Reason, ready.Duration.Milliseconds())
 	return id, pane, nil
+}
+
+// copyClaudeConversation writes the whole transcript under the new id where
+// Claude looks for this directory's conversations. Claude's own
+// --fork-session writes nothing before the first message and then only what
+// follows the last compaction: the page showed an empty session, and 1330
+// messages would have become 5 (2026-12-25).
+func copyClaudeConversation(entry catalogEntry, id, cwd string) (string, error) {
+	raw, err := os.ReadFile(entry.Path)
+	if err != nil {
+		return "", fmt.Errorf("session.open: read the conversation: %w", err)
+	}
+	// quotes inside message text are escaped, so only real fields match
+	for _, field := range []string{"sessionId", "session_id"} {
+		raw = bytes.ReplaceAll(raw, []byte(`"`+field+`":"`+entry.ID+`"`), []byte(`"`+field+`":"`+id+`"`))
+	}
+	dir := filepath.Join(filepath.Dir(filepath.Dir(entry.Path)), nonAlnum.ReplaceAllString(cwd, "-"))
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		return "", fmt.Errorf("session.open: copy the conversation: %w", err)
+	}
+	path := filepath.Join(dir, id+".jsonl")
+	if err := os.WriteFile(path, raw, 0600); err != nil {
+		_ = os.Remove(path)
+		return "", fmt.Errorf("session.open: copy the conversation: %w", err)
+	}
+	return path, nil
 }
 
 // discardForkCheckout takes back the checkout this fork just made; without

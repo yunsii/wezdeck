@@ -208,15 +208,20 @@ grep -Fq -- '--resume' "$ARGS_LOG" 2>/dev/null \
   && fail "claude missing transcript must not --resume; got=$(cat "$ARGS_LOG")"
 pass "claude typed skip missing transcript falls through to --continue"
 
-# Continue an earlier chat in a new session: copied under the new id, though
-# this directory holds no transcript of it (session_fork.go).
+# A handed-off copy (session_fork.go) resumes like any chat and is told which
+# worktree is its own.
 rm -f "$ARGS_LOG"
-env -i HOME="$TEST_ROOT/home" PATH="/usr/bin:/bin:$FAKE_BIN" \
-  WEZDECK_RESUME_SESSION_ID="old-sid-ggg" WEZDECK_FORK_SESSION_ID="new-sid-hhh" \
-  bash "$REPO_ROOT/scripts/runtime/agent-resume.sh" claude "$FALLBACK" "$FAKE_AGENT" base
-grep -Fq -- '--resume old-sid-ggg --fork-session --session-id new-sid-hhh' "$ARGS_LOG" \
-  || fail "fork argv; got=$(cat "$ARGS_LOG" 2>/dev/null || echo missing)"
-pass "agent-resume fork copies the conversation under the new id"
+FORK_CWD="$TEST_ROOT/fork-cwd"
+mkdir -p "$FORK_CWD"
+FORK_PROJ="$TEST_ROOT/home/.claude/projects/$(agent_session_claude_project_dir_name "$FORK_CWD")"
+mkdir -p "$FORK_PROJ"
+printf '{}\n' > "$FORK_PROJ/copy-sid-hhh.jsonl"
+(cd "$FORK_CWD" && env -i HOME="$TEST_ROOT/home" PATH="/usr/bin:/bin:$FAKE_BIN" \
+  WEZDECK_RESUME_SESSION_ID="copy-sid-hhh" WEZDECK_FORK_FROM_TREE="/old/tree" \
+  bash "$REPO_ROOT/scripts/runtime/agent-resume.sh" claude "$FALLBACK" "$FAKE_AGENT" base)
+grep -Eq -- "--append-system-prompt .*$FORK_CWD.*/old/tree.* --resume copy-sid-hhh" "$ARGS_LOG" \
+  || fail "handed-off copy argv; got=$(cat "$ARGS_LOG" 2>/dev/null || echo missing)"
+pass "agent-resume tells a handed-off copy its own worktree"
 
 # --- durable pin ledger (kill-server survival) ---
 export WEZDECK_AGENT_SESSION_PINS_PATH="$TEST_ROOT/agent-session-pins.json"

@@ -38,7 +38,9 @@ func TestForkEarlierChatOfRunningSession(t *testing.T) {
 	const oldID = "66666666-6666-4666-8666-666666666671"
 	const nowID = "66666666-6666-4666-8666-666666666672"
 	path := filepath.Join(home, ".claude", "projects", nonAlnum.ReplaceAllString(cwd, "-"), oldID+".jsonl")
-	writeHistoryFixture(t, path, `{"type":"user","cwd":"`+cwd+`","message":{"content":"旧对话"}}`+"\n")
+	writeHistoryFixture(t, path, `{"type":"user","sessionId":"`+oldID+`","cwd":"`+cwd+`","message":{"role":"user","content":"旧对话"}}`+"\n")
+	writeHistoryFixture(t, filepath.Join(home, ".local", "state", "wezdeck", "session-titles.json"),
+		`{"version":1,"entries":{"`+oldID+`":{"title":"旧标题","updated_at":300,"history":[{"title":"第一步","at":100},{"title":"旧标题","at":300}]}}}`)
 	bin := filepath.Join(home, "bin", "claude")
 	if err := os.MkdirAll(filepath.Dir(bin), 0700); err != nil {
 		t.Fatal(err)
@@ -108,10 +110,13 @@ func TestForkEarlierChatOfRunningSession(t *testing.T) {
 	if job := fork("exit 1\n"); job.Stage != "failed" || strings.Count(trees(), "\n") != 1 {
 		t.Fatalf("failed fork: %+v, worktrees left:\n%s", job, trees())
 	}
+	if left, _ := filepath.Glob(filepath.Join(home, ".claude", "projects", "*", "*.jsonl")); len(left) != 1 {
+		t.Fatalf("failed fork left a transcript copy: %v", left)
+	}
 	if out, err := tmux.Command(socket, "list-panes", "-a", "-F", "#{pane_id}").Output(); err != nil || strings.TrimSpace(string(out)) != pane {
 		t.Fatalf("failed fork must close only its own window: panes %q %v, want %s", out, err, pane)
 	}
-	job := fork("[ \"$WEZDECK_RESUME_SESSION_ID\" = " + oldID + " ] && [ -n \"$WEZDECK_FORK_SESSION_ID\" ] || exit 1\nexec " +
+	job := fork("[ -n \"$WEZDECK_RESUME_SESSION_ID\" ] && [ \"$WEZDECK_RESUME_SESSION_ID\" != " + oldID + " ] || exit 1\nexec " +
 		bin + " -c 'echo ready; cat'\n")
 	if job.Stage != "done" || job.SessionID == "" || job.SessionID == oldID || job.SessionID == nowID {
 		t.Fatalf("fork: %+v", job)
@@ -122,5 +127,17 @@ func TestForkEarlierChatOfRunningSession(t *testing.T) {
 	}
 	if at, _ := tmux.Command(socket, "display-message", "-p", "-t", job.Pane, "#{pane_current_path}").Output(); strings.TrimSpace(string(at)) == cwd || !strings.Contains(string(at), "/.worktrees/repo/session-") {
 		t.Fatalf("fork runs in %q", at)
+	} // before any message: the page reads the whole old conversation
+	page, err := sessionDetail(json.RawMessage(`{"id":"` + job.SessionID + `"}`))
+	body, _ := json.Marshal(page)
+	if err != nil || !strings.Contains(string(body), "旧对话") {
+		t.Fatalf("handed-off session reads empty: %s %v", body, err)
+	}
+	copied, _ := findTranscript(job.SessionID)
+	if raw, _ := os.ReadFile(copied); strings.Contains(string(raw), oldID) || !strings.Contains(string(raw), job.SessionID) {
+		t.Fatalf("copy keeps the old id: %s", raw)
+	}
+	if rec := loadAutoTitles()[job.SessionID]; rec.Title != "旧标题" || len(rec.History) != 2 {
+		t.Fatalf("title and task history did not come along: %+v", rec)
 	}
 }
