@@ -10,6 +10,8 @@ import { AskCard } from './session-ask'
 import type { Elicitation } from './session-elicitation'
 import { PermissionCard } from './session-permission'
 import type { PendingCall } from './session-permission'
+import { SessionSteps } from './session-steps'
+import type { StepList } from './session-steps'
 import { SessionStatusBar } from './session-statusbar'
 
 const AGY_RUN_COMMAND: PendingCall = {
@@ -107,6 +109,19 @@ const AGY_THREAD: Array<Message> = [
     text: '思考摘要可按需展开，工具调用保留了行号范围、命令正文与结果输出。',
   },
 ]
+
+const AGY_STEPS: StepList = {
+  since: Date.now() - 192_000,
+  items: [
+    { title: 'Test edge-tts and inspect curated library', status: 'done' },
+    {
+      title: 'Design schema and author culture pack',
+      status: 'in_progress',
+    },
+    { title: '接入分类、升级探索页', status: 'pending' },
+    { title: 'Run checks, merge, and deploy yue', status: 'pending' },
+  ],
+}
 
 const AGY_MODES: Array<{ label: string; mode: string }> = [
   { label: 'Auto 开启（--mode auto）', mode: 'auto' },
@@ -227,6 +242,18 @@ export function agySections(
         en: 'None (tap a thought or tool row)',
       },
       demo: <ChatThread messages={AGY_THREAD} start={0} busy={false} />,
+    },
+    {
+      id: 'agy-steps',
+      group: 'stream',
+      tags: ['agy'],
+      title: { zh: 'Agy 任务清单', en: 'Agy task list' },
+      source: {
+        zh: '最新一次 update_steps（agent_agy_steps.go）：本轮进行中且还有未完成的步骤时，显示在输入框上方；全部完成或本轮结束后消失',
+        en: 'The newest update_steps (agent_agy_steps.go): above the composer while the turn runs and a step is left; gone once all are done or the turn ends',
+      },
+      keys: { zh: 's 展开 / 收起', en: 's shows / hides the list' },
+      demo: <SessionSteps steps={AGY_STEPS} />,
     },
     {
       id: 'agy-mode-bar',

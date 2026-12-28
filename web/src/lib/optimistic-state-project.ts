@@ -364,6 +364,8 @@ export function applySessionDetailOverlay(
         turn_failed: false,
         turn_started: undefined,
         turn_output: undefined,
+        steps: undefined,
+        quiet_since: undefined,
         token_rate: undefined,
         compact_started: undefined,
         messages: [],

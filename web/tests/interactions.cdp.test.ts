@@ -11,6 +11,7 @@
 // covers: web/src/features/chat-tools.tsx
 // covers: web/src/features/chat-scroll.ts
 // covers: web/src/features/session-subagents.tsx
+// covers: web/src/features/session-steps.tsx
 // covers: web/src/components/ui/roll.tsx
 // covers: web/src/components/ui/count-badge.tsx
 import { chromium, devices } from '@playwright/test'
@@ -58,6 +59,7 @@ describe('Interaction debugging page', () => {
     'compaction',
     'slash',
     'agy-thought',
+    'agy-steps',
     'agy-mode-bar',
     'diff',
   ]

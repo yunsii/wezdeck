@@ -81,6 +81,10 @@ function useKeyGroups(): Array<Group> {
           what: t`Go to the split proposal (↑ ↓ Space e, Ctrl+Enter starts)`,
         },
         {
+          keys: ['s'],
+          what: t`Show or hide the running task list`,
+        },
+        {
           keys: ['h'],
           what: t`Sent messages history`,
         },

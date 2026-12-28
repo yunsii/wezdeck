@@ -23,12 +23,14 @@ import { EmptySession } from './session-empty'
 import { forgetHandoffPrompt, handoffPrompt } from './session-handoff-prompt'
 import type { mergeOutboxPending, useSessionWrites } from './session-send'
 import { SessionSpawnProposal } from './session-spawn-card'
+import { SessionSteps } from './session-steps'
 import { SessionSubagents } from './session-subagents'
 
 const activityOf = (data?: Detail) => ({
   since: data?.turn_started,
   compactSince: data?.compact_started,
   tokens: data?.turn_output,
+  quietSince: data?.quiet_since,
   rate: data?.token_rate?.tok_per_s,
   rateEstimated: data?.token_rate?.source === 'transcript',
 })
@@ -72,6 +74,7 @@ export function SessionComposerNotices({
       {stale && data ? (
         <SessionStaleNotice staleAt={staleAt} message={detailError?.message} />
       ) : null}
+      <SessionSteps steps={data?.steps} waiting={data?.status === 'waiting'} />
       <SessionSubagents agents={data?.subagents} family={data?.agent} />
       {deferredError ? (
         <ErrorLine

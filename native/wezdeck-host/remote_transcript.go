@@ -306,6 +306,9 @@ type transcript struct {
 	stepOpen    bool               // newest stepRates entry may still grow (later lines of the same Claude message)
 	pendingAgy  *pendingStepOutput // open Agy PLANNER_RESPONSE waiting on next step's created_at
 	agyPending  []int              // FIFO indices of Agy tool calls awaiting GENERIC results
+	steps       *stepList          // Agy's newest update_steps list (agent_agy_steps.go)
+	stepsLogged string             // the last session_steps state logged
+	quietLogged int64              // the silence (its start) already logged
 	stepRates   []stepRateMark     // per-step (outputTokens, durationMS) fallback rates
 	lineOff     int64              // file offset of the line being fed
 	skills      []skillInfo        // the skills the agent was shown (session_skills.go)

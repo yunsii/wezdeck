@@ -30,6 +30,8 @@ export type Activity = {
   since?: number
   /** ms: when a context compaction began; set only while it runs */
   compactSince?: number
+  /** ms: the transcript's last write while a reply is being written */
+  quietSince?: number
   /** output tokens of the turn so far */
   tokens?: number
   /** effective output rate in tok/s (OTel primary, transcript fallback) */
@@ -41,6 +43,9 @@ export type Activity = {
 export type TurnState =
   | { kind: 'working'; activity?: Activity }
   | { kind: 'done'; took?: number; at?: number }
+
+/** Agy writes a reply only once complete: say so after this much silence */
+const QUIET_AFTER_MS = 60_000
 
 /** a sent message the host has not answered for this long is not "working" */
 const STARTING_FOR_MS = 120_000
@@ -209,8 +214,13 @@ export function TurnLine({
       !compacting && activity?.rate
         ? formatTokenRate(activity.rate, activity.rateEstimated)
         : ''
+    const silent =
+      !compacting && activity?.quietSince ? now - activity.quietSince : 0
+    const quiet = silent >= QUIET_AFTER_MS ? formatElapsed(silent) : ''
     detail = [
       from !== undefined ? formatElapsed(Math.max(0, now - from)) : '',
+      // before the numbers: a phone cuts the end of this line
+      quiet ? t`writing a long reply, nothing new for ${quiet}` : '',
       tokens ? t`↓ ${tokens} tokens` : '',
       rate,
     ]

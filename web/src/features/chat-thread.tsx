@@ -42,7 +42,12 @@ import { estimateItemHeight } from './chat-height'
 import { nextBaseline } from './chat-landing'
 import { useProgressiveFloor } from './chat-progressive'
 import { SessionIdContext, TranscriptImages } from './chat-images'
-import { ToolGroup, canBackground } from './chat-tools'
+import {
+  ToolGroup,
+  canBackground,
+  currentTools,
+  latestSteps,
+} from './chat-tools'
 import type { BackgroundAction } from './chat-tools'
 import { Disclosure } from '#/components/ui/disclosure'
 import {
@@ -156,7 +161,13 @@ const Bubble = memo(function BubbleView({
 
 export type Item =
   | { kind: 'message'; message: Message; index: number }
-  | { kind: 'tools'; tools: Array<Message>; index: number }
+  | {
+      kind: 'tools'
+      tools: Array<Message>
+      /** the calls to show, when some of `tools` are outdated (currentTools) */
+      rows?: Array<Message>
+      index: number
+    }
 
 /**
  * A run of tool calls can grow after it was revealed (the agent is still
@@ -208,6 +219,10 @@ export function group(messages: Array<Message>) {
       else out.push({ kind: 'tools', tools: [message], index })
     } else out.push({ kind: 'message', message, index })
   })
+  const steps = latestSteps(messages)
+  if (steps)
+    for (const item of out)
+      if (item.kind === 'tools') item.rows = currentTools(item.tools, steps)
   return out
 }
 
@@ -367,7 +382,7 @@ export function ChatThread({
       return (
         <ToolGroup
           key={`t${at}`}
-          tools={item.tools}
+          tools={item.rows ?? item.tools}
           fresh={isFresh(item.index) && !skipped(at)}
           stream={stream}
           live={live}
@@ -459,6 +474,8 @@ export function ChatThread({
               key={`${item.kind}${at}`}
               data-msg={at}
               data-role={item.kind === 'tools' ? 'tool' : item.message.role}
+              // still mounted: the reveal cursor steps over it
+              hidden={item.kind === 'tools' && item.rows?.length === 0}
               className={cn('chat-item', at >= initialPageStart && 'seeded')}
               style={
                 {

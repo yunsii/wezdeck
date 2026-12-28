@@ -22,7 +22,7 @@ msgctxt "list separator"
 msgid ", "
 msgstr "，"
 
-#: src/features/chat-thread.tsx:552
+#: src/features/chat-thread.tsx:569
 msgid "· summary"
 msgstr "· 摘要"
 
@@ -63,7 +63,7 @@ msgstr "{bg} 个后台任务在跑"
 msgid "{by} proposes splitting off a ticket"
 msgstr "{by} 提议拆出一张单"
 
-#: src/features/chat-turn.tsx:163
+#: src/features/chat-turn.tsx:168
 msgid "{count} background still running"
 msgstr "后台 {count} 个仍在运行"
 
@@ -73,7 +73,7 @@ msgstr "后台 {count} 个仍在运行"
 msgid "{count} images"
 msgstr "{count} 张图片"
 
-#: src/features/chat-turn.tsx:162
+#: src/features/chat-turn.tsx:167
 msgid "{count} in background"
 msgstr "后台 {count} 个"
 
@@ -89,7 +89,7 @@ msgstr "{count} 个会话"
 msgid "{count} shells running"
 msgstr "{count} 个 Shell 运行中"
 
-#: src/features/chat-tools.tsx:282
+#: src/features/chat-tools.tsx:298
 msgid "{count} tool calls"
 msgstr "共 {count} 次工具调用"
 
@@ -117,7 +117,7 @@ msgstr "{done} 已结束"
 msgid "{eventTier} · idle {idle} · score {score}"
 msgstr "{eventTier} · 空闲 {idle} · 得分 {score}"
 
-#: src/features/chat-tools.tsx:337
+#: src/features/chat-tools.tsx:353
 msgid "{extra} earlier calls"
 msgstr "还有 {extra} 个更早的调用"
 
@@ -351,7 +351,7 @@ msgstr "{window} 剩 {left}%"
 msgid "{workers} background worker(s), at most {parallel} at once, in {stages} stage(s)"
 msgstr "起 {workers} 个后台工人，最多同时 {parallel} 个，分 {stages} 批"
 
-#: src/features/chat-turn.tsx:214
+#: src/features/chat-turn.tsx:224
 msgid "↓ {tokens} tokens"
 msgstr "↓ {tokens} tokens"
 
@@ -483,7 +483,7 @@ msgstr "可压缩约 {size}，不值得为此重启"
 msgid "Accept edits"
 msgstr "自动编辑"
 
-#: src/features/console-keys.tsx:98
+#: src/features/console-keys.tsx:102
 msgid "Accept the top input suggestion"
 msgstr "采纳首条输入联想"
 
@@ -1323,7 +1323,7 @@ msgstr "提出异议"
 #~ msgid "Change send timing"
 #~ msgstr "更改发送时机"
 
-#: src/features/chat-tools.tsx:279
+#: src/features/chat-tools.tsx:295
 msgid "changed {edited} files +{added} −{removed}"
 msgstr "改了 {edited} 个文件 +{added} −{removed}"
 
@@ -1506,7 +1506,7 @@ msgstr "关闭面板；或让按钮、链接失去焦点"
 msgid "Close the Agent session or running command first"
 msgstr "请先关闭智能体会话或运行中的命令"
 
-#: src/features/console-keys.tsx:127
+#: src/features/console-keys.tsx:131
 msgid "Close the viewer"
 msgstr "关闭图片查看"
 
@@ -1663,7 +1663,7 @@ msgstr "压缩磁盘"
 msgid "Compact and restart WSL"
 msgstr "压缩磁盘并重启 WSL"
 
-#: src/features/chat-turn.tsx:205
+#: src/features/chat-turn.tsx:210
 msgid "Compacting conversation"
 msgstr "正在压缩上下文"
 
@@ -1687,7 +1687,7 @@ msgstr "已完成"
 msgid "completed, D drive recovered {recovered}"
 msgstr "完成，D 盘回收 {recovered}"
 
-#: src/features/console-keys.tsx:94
+#: src/features/console-keys.tsx:98
 msgid "Composer"
 msgstr "输入框"
 
@@ -1790,11 +1790,11 @@ msgstr "上下文"
 msgid "Context {usedTokens} / {limitTokens}"
 msgstr "上下文 {usedTokens} / {limitTokens}"
 
-#: src/features/chat-thread.tsx:536
+#: src/features/chat-thread.tsx:553
 msgid "Context compacted (/compact)"
 msgstr "上下文已手动压缩"
 
-#: src/features/chat-thread.tsx:537
+#: src/features/chat-thread.tsx:554
 msgid "Context compacted automatically"
 msgstr "上下文已自动压缩"
 
@@ -1934,7 +1934,7 @@ msgstr "复制引用"
 msgid "Copy session reference for an agent"
 msgstr "复制会话引用（给智能体用）"
 
-#: src/features/console-keys.tsx:120
+#: src/features/console-keys.tsx:124
 msgid "Copy the open agent's reference"
 msgstr "复制当前智能体的引用"
 
@@ -1942,7 +1942,7 @@ msgstr "复制当前智能体的引用"
 msgid "Copy the open session's reference"
 msgstr "复制当前会话的引用"
 
-#: src/features/console-keys.tsx:112
+#: src/features/console-keys.tsx:116
 msgid "Copy the open ticket's reference"
 msgstr "复制当前工单的引用"
 
@@ -2453,10 +2453,11 @@ msgstr "不拆了"
 msgid "done"
 msgstr "完成"
 
-#: src/features/chat-tools.tsx:146
-#: src/features/chat-turn.tsx:224
+#: src/features/chat-tools.tsx:162
+#: src/features/chat-turn.tsx:234
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:33
+#: src/features/session-steps.tsx:69
 msgid "Done"
 msgstr "已完成"
 
@@ -2465,7 +2466,7 @@ msgctxt "action"
 msgid "Done"
 msgstr "完成"
 
-#: src/features/chat-turn.tsx:225
+#: src/features/chat-turn.tsx:235
 msgid "done {when}"
 msgstr "{when} 完成"
 
@@ -2743,6 +2744,7 @@ msgstr "失败"
 #: src/features/host-schedule.tsx:139
 #: src/features/session-chat-badges.tsx:34
 #: src/features/session-global-search-recents.tsx:16
+#: src/features/session-steps.tsx:71
 msgid "Failed"
 msgstr "失败"
 
@@ -3081,7 +3083,7 @@ msgstr "后台执行"
 msgid "Held by interactive session"
 msgstr "交互会话接管中"
 
-#: src/features/chat-tools.tsx:337
+#: src/features/chat-tools.tsx:353
 msgid "Hide earlier calls"
 msgstr "收起更早的调用"
 
@@ -3211,7 +3213,7 @@ msgstr "图片"
 msgid "Image preview"
 msgstr "图片预览"
 
-#: src/features/console-keys.tsx:124
+#: src/features/console-keys.tsx:128
 msgid "Image viewer"
 msgstr "图片查看"
 
@@ -3254,6 +3256,7 @@ msgid "in progress"
 msgstr "进行中"
 
 #: src/components/deck/led.tsx:62
+#: src/features/session-steps.tsx:70
 msgid "In progress"
 msgstr "进行中"
 
@@ -3432,9 +3435,9 @@ msgstr "保留工作树"
 msgid "Kept at the bottom"
 msgstr "已置底"
 
-#: src/features/console-keys.tsx:205
-#: src/features/console-keys.tsx:263
-#: src/features/console-keys.tsx:264
+#: src/features/console-keys.tsx:209
+#: src/features/console-keys.tsx:267
+#: src/features/console-keys.tsx:268
 msgid "Keyboard shortcuts"
 msgstr "键盘快捷键"
 
@@ -3545,7 +3548,7 @@ msgstr "留空以保留当前密钥"
 msgid "letter"
 msgstr "字母"
 
-#: src/features/console-keys.tsx:211
+#: src/features/console-keys.tsx:215
 msgid "Letter keys work when the caret is not in a text box. Alt+N works from the composer too; Ctrl+N does the same where the browser does not keep it for a new window."
 msgstr "字母键只在光标不在输入框里时生效。Alt+N 在输入框里也能用；浏览器不占用 Ctrl+N（不拿去开新窗口）时，Ctrl+N 效果相同。"
 
@@ -3800,7 +3803,7 @@ msgstr "最大上下文"
 msgid "May stop to ask you:"
 msgstr "可能停下来问你："
 
-#: src/features/console-keys.tsx:117
+#: src/features/console-keys.tsx:121
 msgid "Me › Agents"
 msgstr "我的 › 智能体"
 
@@ -3821,7 +3824,7 @@ msgstr "内存压力"
 msgid "Memory used"
 msgstr "内存使用率"
 
-#: src/features/console-keys.tsx:99
+#: src/features/console-keys.tsx:103
 msgid "Mention an open repo ticket"
 msgstr "引用本仓未结工单"
 
@@ -3915,8 +3918,8 @@ msgstr "早间"
 #~ msgid "Move {title} (↑ / ↓)"
 #~ msgstr "移动 {title}（↑ / ↓）"
 
-#: src/features/chat-tools.tsx:87
-#: src/features/chat-tools.tsx:112
+#: src/features/chat-tools.tsx:103
+#: src/features/chat-tools.tsx:128
 msgid "Moved to background"
 msgstr "已转到后台"
 
@@ -4012,7 +4015,7 @@ msgstr "新对话"
 msgid "New conversation started"
 msgstr "新对话已开始"
 
-#: src/features/console-keys.tsx:101
+#: src/features/console-keys.tsx:105
 msgid "New line"
 msgstr "换行"
 
@@ -4062,7 +4065,7 @@ msgstr "新会话使用仓库默认智能体；未设置时使用系统默认。
 msgid "New shell window"
 msgstr "新建 shell 窗口"
 
-#: src/features/console-keys.tsx:113
+#: src/features/console-keys.tsx:117
 #: src/features/ticket-new.tsx:51
 #: src/features/ticket-quick-form.tsx:386
 msgid "New ticket"
@@ -4089,7 +4092,7 @@ msgstr "换行"
 msgid "Next"
 msgstr "下次"
 
-#: src/features/console-keys.tsx:119
+#: src/features/console-keys.tsx:123
 msgid "Next / previous agent"
 msgstr "下一个 / 上一个智能体"
 
@@ -4101,7 +4104,7 @@ msgstr "下一个 / 上一个运行中的会话"
 msgid "Next / previous session in the list"
 msgstr "列表里的下一个 / 上一个会话"
 
-#: src/features/console-keys.tsx:111
+#: src/features/console-keys.tsx:115
 msgid "Next / previous ticket"
 msgstr "下一张 / 上一张工单"
 
@@ -4670,7 +4673,7 @@ msgstr "打开会话"
 
 #: src/features/session-composer.tsx:373
 #: src/features/session-detail-notices.tsx:79
-#: src/features/session-detail-parts.tsx:116
+#: src/features/session-detail-parts.tsx:119
 msgid "Open settings"
 msgstr "去设置"
 
@@ -4904,7 +4907,7 @@ msgstr "待处理"
 msgid "Pending messages"
 msgstr "待发送消息"
 
-#: src/features/session-detail-parts.tsx:78
+#: src/features/session-detail-parts.tsx:81
 msgid "Pending messages unavailable: {deferredError}"
 msgstr "暂时无法读取待发送消息：{deferredError}"
 
@@ -5022,7 +5025,7 @@ msgstr "预览{label}"
 msgid "Previous"
 msgstr "上一题"
 
-#: src/features/console-keys.tsx:126
+#: src/features/console-keys.tsx:130
 msgid "Previous / next image"
 msgstr "上一张 / 下一张图片"
 
@@ -5084,7 +5087,7 @@ msgstr "把 [{label}] 插到光标处"
 msgid "Put in input"
 msgstr "放入输入框"
 
-#: src/features/console-keys.tsx:96
+#: src/features/console-keys.tsx:100
 msgid "Put the caret in the composer"
 msgstr "把光标放进输入框"
 
@@ -5152,7 +5155,7 @@ msgstr "额度受限"
 msgid "Quota query"
 msgstr "额度查询"
 
-#: src/features/chat-tools.tsx:280
+#: src/features/chat-tools.tsx:296
 msgid "ran {commands} commands"
 msgstr "运行 {commands} 条命令"
 
@@ -5164,7 +5167,7 @@ msgstr "范围"
 msgid "Re-title from recent work"
 msgstr "按最新进展重新命名"
 
-#: src/features/chat-tools.tsx:281
+#: src/features/chat-tools.tsx:297
 msgid "read {reads} files"
 msgstr "读了 {reads} 个文件"
 
@@ -5195,7 +5198,7 @@ msgstr "原因"
 msgid "Reasoning effort: {effort}"
 msgstr "思考深度：{effort}"
 
-#: src/features/console-keys.tsx:97
+#: src/features/console-keys.tsx:101
 msgid "Recall the last sent message (when empty)"
 msgstr "回填上一条已发送消息（输入框为空时）"
 
@@ -5489,7 +5492,7 @@ msgstr "本仓工单"
 msgid "Repo tickets (t)"
 msgstr "本仓工单 (t)"
 
-#: src/features/console-keys.tsx:89
+#: src/features/console-keys.tsx:93
 msgid "Repo tickets & quick ticket"
 msgstr "本仓工单与快速提单"
 
@@ -5692,7 +5695,7 @@ msgstr "恢复自动标题"
 msgid "Restoring the backup"
 msgstr "恢复备份"
 
-#: src/features/chat-tools.tsx:228
+#: src/features/chat-tools.tsx:244
 msgid "Result"
 msgstr "结果"
 
@@ -5819,8 +5822,8 @@ msgstr "运行失败"
 msgid "run finished"
 msgstr "运行结束"
 
-#: src/features/chat-tools.tsx:87
-#: src/features/chat-tools.tsx:115
+#: src/features/chat-tools.tsx:103
+#: src/features/chat-tools.tsx:131
 msgid "Run in background"
 msgstr "转到后台"
 
@@ -5857,7 +5860,7 @@ msgstr "在主机上运行下面的命令，再到那台设备上打开它生成
 msgid "running"
 msgstr "运行中"
 
-#: src/features/chat-tools.tsx:143
+#: src/features/chat-tools.tsx:159
 #: src/features/collab-metrics.tsx:150
 #: src/features/console-status-band.tsx:27
 #: src/features/session-worktree-manager.tsx:120
@@ -6128,7 +6131,7 @@ msgstr "选择仓库"
 msgid "Select sample time"
 msgstr "选择采样时间"
 
-#: src/features/console-keys.tsx:100
+#: src/features/console-keys.tsx:104
 #: src/features/console-me.tsx:195
 #: src/features/message-composer.tsx:473
 #: src/features/message-composer.tsx:475
@@ -6136,7 +6139,7 @@ msgstr "选择采样时间"
 msgid "Send"
 msgstr "发送"
 
-#: src/features/console-keys.tsx:104
+#: src/features/console-keys.tsx:108
 msgid "Send (also on a touch screen, where Enter is a new line)"
 msgstr "发送（触屏上回车是换行，这个键也能发送）"
 
@@ -6149,7 +6152,7 @@ msgstr "本轮完成后发送"
 msgid "Send again"
 msgstr "仍要重发"
 
-#: src/features/chat-tools.tsx:68
+#: src/features/chat-tools.tsx:84
 msgid "Send Ctrl+B: the running command keeps going in the background and the agent carries on"
 msgstr "发送 Ctrl+B：正在跑的命令转到后台继续执行，智能体接着往下做"
 
@@ -6200,7 +6203,7 @@ msgstr "本轮完成后自动发送"
 msgid "Sending action…"
 msgstr "正在发送操作……"
 
-#: src/features/session-detail-parts.tsx:91
+#: src/features/session-detail-parts.tsx:94
 msgid "Sending interrupt…"
 msgstr "正在中断…"
 
@@ -6227,7 +6230,7 @@ msgstr "敏感令牌已在离开宿主机前自动脱敏。"
 msgid "Sent messages"
 msgstr "已发送记录"
 
-#: src/features/console-keys.tsx:85
+#: src/features/console-keys.tsx:89
 msgid "Sent messages history"
 msgstr "打开已发送消息记录"
 
@@ -6365,7 +6368,7 @@ msgstr "上线"
 msgid "shipped"
 msgstr "已交付"
 
-#: src/features/console-keys.tsx:269
+#: src/features/console-keys.tsx:273
 msgid "Shortcuts"
 msgstr "快捷键"
 
@@ -6404,6 +6407,10 @@ msgstr "显示在收件箱"
 #: src/features/console-collab-run.tsx:205
 msgid "Show initial prompt"
 msgstr "查看初始消息"
+
+#: src/features/console-keys.tsx:85
+msgid "Show or hide the running task list"
+msgstr "展开或收起进行中的任务清单"
 
 #: src/features/image-viewer.tsx:149
 #: src/features/image-viewer.tsx:150
@@ -6473,6 +6480,10 @@ msgstr "跳到内容"
 msgid "skipped"
 msgstr "跳过"
 
+#: src/features/session-steps.tsx:72
+msgid "Skipped"
+msgstr "已跳过"
+
 #: src/features/ticket-timeline.tsx:115
 msgid "slot {slot}"
 msgstr "槽位 #{slot}"
@@ -6516,7 +6527,7 @@ msgid "Some numbers are missing: {missing}"
 msgstr "部分数据没拿到：{missing}"
 
 #: src/features/session-composer.tsx:351
-#: src/features/session-detail-parts.tsx:100
+#: src/features/session-detail-parts.tsx:103
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "终端刚有输入，{retryIn} 秒后自动重发…"
 
@@ -7398,7 +7409,7 @@ msgstr "工单信息"
 msgid "Ticket not found on this machine"
 msgstr "该工单在本机不存在或已被清理"
 
-#: src/features/console-keys.tsx:109
+#: src/features/console-keys.tsx:113
 msgid "Ticket pages"
 msgstr "工单"
 
@@ -7507,6 +7518,10 @@ msgstr "tmux 窗口"
 msgid "To"
 msgstr "目标仓库"
 
+#: src/features/session-steps.tsx:146
+msgid "To do"
+msgstr "未开始"
+
 #: src/features/session-list-sections.tsx:34
 #~ msgctxt "session list section"
 #~ msgid "To do"
@@ -7544,7 +7559,7 @@ msgstr "token 总量"
 msgid "Tokens in / cache r / cache w / out"
 msgstr "输入 / 缓存读 / 缓存写 / 输出 token"
 
-#: src/features/chat-turn.tsx:224
+#: src/features/chat-turn.tsx:234
 msgid "Took {took}"
 msgstr "用时 {took}"
 
@@ -7601,7 +7616,7 @@ msgstr "第 {turns} 轮"
 msgid "Turn finished: review before sending"
 msgstr "本轮已完成，请确认后发送"
 
-#: src/features/session-detail-parts.tsx:95
+#: src/features/session-detail-parts.tsx:98
 #: src/features/session-send.ts:398
 msgid "Turn interrupted"
 msgstr "已中断"
@@ -8279,7 +8294,7 @@ msgstr "流程时间线"
 msgid "working"
 msgstr "运行中"
 
-#: src/features/chat-turn.tsx:205
+#: src/features/chat-turn.tsx:210
 #: src/features/landing-page.tsx:344
 #: src/features/session-chat-badges.tsx:35
 msgid "Working"
@@ -8345,6 +8360,10 @@ msgstr "工作树已满：{count} / {limit}"
 #: src/features/repo-links.tsx:416
 msgid "Worktrees nearly full: {count} / {limit}"
 msgstr "工作树快满了：{count} / {limit}"
+
+#: src/features/chat-turn.tsx:223
+msgid "writing a long reply, nothing new for {quiet}"
+msgstr "正在生成长回复，{quiet} 没有新记录"
 
 #: src/features/host-details.tsx:45
 #: src/features/host-details.tsx:158

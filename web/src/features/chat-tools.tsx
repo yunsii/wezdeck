@@ -27,6 +27,22 @@ const LINE = 'inline-flex h-5 shrink-0 items-center'
 /** Claude Code tools that Ctrl+B moves to the background while they run. */
 const BACKGROUNDABLE = new Set(['Bash', 'Agent', 'Task'])
 
+/** Agy's task list; the running one stands above the composer (session-steps.tsx) */
+export const STEPS_TOOL = 'update_steps'
+
+/** Agy's update_steps carries the whole list: only the newest call says anything. */
+export function latestSteps(messages: Array<Message>) {
+  for (let i = messages.length - 1; i >= 0; i -= 1)
+    if (messages[i].tool === STEPS_TOOL) return messages[i]
+  return undefined
+}
+
+/** A run without the task-list updates a newer one replaced. */
+export const currentTools = (tools: Array<Message>, latest?: Message) =>
+  tools.some((tool) => tool.tool === STEPS_TOOL && tool !== latest)
+    ? tools.filter((tool) => tool.tool !== STEPS_TOOL || tool === latest)
+    : tools
+
 /**
  * A call Ctrl+B can move to the background: still out, a Bash command or a
  * subagent, and not one that asked to run there already.

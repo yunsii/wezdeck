@@ -9,6 +9,7 @@ import type { BgTask } from './session-background'
 import type { Elicitation } from './session-elicitation'
 import type { PendingCall } from './session-permission'
 import type { StatusFields } from './session-statusbar'
+import type { StepList } from './session-steps'
 import type { Subagent } from './session-subagents'
 
 export type Usage = {
@@ -118,6 +119,10 @@ export type Detail = StatusFields & {
   compact_started?: number
   /** Claude's reply streaming now, before its transcript line (host claude_stream.go) */
   streaming?: StreamingReply
+  /** the running turn's task list while a step is left (Agy update_steps) */
+  steps?: StepList
+  /** ms: the transcript's last write while the model writes a reply (Agy) */
+  quiet_since?: number
   /** output tokens of the running turn (transcript usage) */
   turn_output?: number
   /** host-side token output rate (OTel primary, transcript fallback) */

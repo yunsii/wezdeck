@@ -22,7 +22,7 @@ msgctxt "list separator"
 msgid ", "
 msgstr ", "
 
-#: src/features/chat-thread.tsx:552
+#: src/features/chat-thread.tsx:569
 msgid "· summary"
 msgstr "· summary"
 
@@ -63,7 +63,7 @@ msgstr "{bg} background tasks running"
 msgid "{by} proposes splitting off a ticket"
 msgstr "{by} proposes splitting off a ticket"
 
-#: src/features/chat-turn.tsx:163
+#: src/features/chat-turn.tsx:168
 msgid "{count} background still running"
 msgstr "{count} background still running"
 
@@ -73,7 +73,7 @@ msgstr "{count} background still running"
 msgid "{count} images"
 msgstr "{count} images"
 
-#: src/features/chat-turn.tsx:162
+#: src/features/chat-turn.tsx:167
 msgid "{count} in background"
 msgstr "{count} in background"
 
@@ -89,7 +89,7 @@ msgstr "{count} sessions"
 msgid "{count} shells running"
 msgstr "{count} shells running"
 
-#: src/features/chat-tools.tsx:282
+#: src/features/chat-tools.tsx:298
 msgid "{count} tool calls"
 msgstr "{count} tool calls"
 
@@ -117,7 +117,7 @@ msgstr "{done} finished"
 msgid "{eventTier} · idle {idle} · score {score}"
 msgstr "{eventTier} · idle {idle} · score {score}"
 
-#: src/features/chat-tools.tsx:337
+#: src/features/chat-tools.tsx:353
 msgid "{extra} earlier calls"
 msgstr "{extra} earlier calls"
 
@@ -351,7 +351,7 @@ msgstr "{window} {left}% left"
 msgid "{workers} background worker(s), at most {parallel} at once, in {stages} stage(s)"
 msgstr "{workers} background worker(s), at most {parallel} at once, in {stages} stage(s)"
 
-#: src/features/chat-turn.tsx:214
+#: src/features/chat-turn.tsx:224
 msgid "↓ {tokens} tokens"
 msgstr "↓ {tokens} tokens"
 
@@ -483,7 +483,7 @@ msgstr "About {size} reclaimable; too little to be worth a restart"
 msgid "Accept edits"
 msgstr "Accept edits"
 
-#: src/features/console-keys.tsx:98
+#: src/features/console-keys.tsx:102
 msgid "Accept the top input suggestion"
 msgstr "Accept the top input suggestion"
 
@@ -1326,7 +1326,7 @@ msgstr "Challenge"
 #~ msgid "Change send timing"
 #~ msgstr "Change send timing"
 
-#: src/features/chat-tools.tsx:279
+#: src/features/chat-tools.tsx:295
 msgid "changed {edited} files +{added} −{removed}"
 msgstr "changed {edited} files +{added} −{removed}"
 
@@ -1509,7 +1509,7 @@ msgstr "Close a sheet, or let go of a focused button"
 msgid "Close the Agent session or running command first"
 msgstr "Close the Agent session or running command first"
 
-#: src/features/console-keys.tsx:127
+#: src/features/console-keys.tsx:131
 msgid "Close the viewer"
 msgstr "Close the viewer"
 
@@ -1666,7 +1666,7 @@ msgstr "Compact"
 msgid "Compact and restart WSL"
 msgstr "Compact and restart WSL"
 
-#: src/features/chat-turn.tsx:205
+#: src/features/chat-turn.tsx:210
 msgid "Compacting conversation"
 msgstr "Compacting conversation"
 
@@ -1690,7 +1690,7 @@ msgstr "Completed"
 msgid "completed, D drive recovered {recovered}"
 msgstr "completed, D drive recovered {recovered}"
 
-#: src/features/console-keys.tsx:94
+#: src/features/console-keys.tsx:98
 msgid "Composer"
 msgstr "Composer"
 
@@ -1793,11 +1793,11 @@ msgstr "Context"
 msgid "Context {usedTokens} / {limitTokens}"
 msgstr "Context {usedTokens} / {limitTokens}"
 
-#: src/features/chat-thread.tsx:536
+#: src/features/chat-thread.tsx:553
 msgid "Context compacted (/compact)"
 msgstr "Context compacted (/compact)"
 
-#: src/features/chat-thread.tsx:537
+#: src/features/chat-thread.tsx:554
 msgid "Context compacted automatically"
 msgstr "Context compacted automatically"
 
@@ -1941,7 +1941,7 @@ msgstr "Copy reference"
 msgid "Copy session reference for an agent"
 msgstr "Copy session reference for an agent"
 
-#: src/features/console-keys.tsx:120
+#: src/features/console-keys.tsx:124
 msgid "Copy the open agent's reference"
 msgstr "Copy the open agent's reference"
 
@@ -1949,7 +1949,7 @@ msgstr "Copy the open agent's reference"
 msgid "Copy the open session's reference"
 msgstr "Copy the open session's reference"
 
-#: src/features/console-keys.tsx:112
+#: src/features/console-keys.tsx:116
 msgid "Copy the open ticket's reference"
 msgstr "Copy the open ticket's reference"
 
@@ -2460,10 +2460,11 @@ msgstr "Don't split"
 msgid "done"
 msgstr "done"
 
-#: src/features/chat-tools.tsx:146
-#: src/features/chat-turn.tsx:224
+#: src/features/chat-tools.tsx:162
+#: src/features/chat-turn.tsx:234
 #: src/features/landing-page.tsx:349
 #: src/features/session-chat-badges.tsx:33
+#: src/features/session-steps.tsx:69
 msgid "Done"
 msgstr "Done"
 
@@ -2472,7 +2473,7 @@ msgctxt "action"
 msgid "Done"
 msgstr "Done"
 
-#: src/features/chat-turn.tsx:225
+#: src/features/chat-turn.tsx:235
 msgid "done {when}"
 msgstr "done {when}"
 
@@ -2750,6 +2751,7 @@ msgstr "failed"
 #: src/features/host-schedule.tsx:139
 #: src/features/session-chat-badges.tsx:34
 #: src/features/session-global-search-recents.tsx:16
+#: src/features/session-steps.tsx:71
 msgid "Failed"
 msgstr "Failed"
 
@@ -3088,7 +3090,7 @@ msgstr "Headless worker"
 msgid "Held by interactive session"
 msgstr "Held by interactive session"
 
-#: src/features/chat-tools.tsx:337
+#: src/features/chat-tools.tsx:353
 msgid "Hide earlier calls"
 msgstr "Hide earlier calls"
 
@@ -3218,7 +3220,7 @@ msgstr "Image"
 msgid "Image preview"
 msgstr "Image preview"
 
-#: src/features/console-keys.tsx:124
+#: src/features/console-keys.tsx:128
 msgid "Image viewer"
 msgstr "Image viewer"
 
@@ -3261,6 +3263,7 @@ msgid "in progress"
 msgstr "in progress"
 
 #: src/components/deck/led.tsx:62
+#: src/features/session-steps.tsx:70
 msgid "In progress"
 msgstr "In progress"
 
@@ -3439,9 +3442,9 @@ msgstr "Keep worktree"
 msgid "Kept at the bottom"
 msgstr "Kept at the bottom"
 
-#: src/features/console-keys.tsx:205
-#: src/features/console-keys.tsx:263
-#: src/features/console-keys.tsx:264
+#: src/features/console-keys.tsx:209
+#: src/features/console-keys.tsx:267
+#: src/features/console-keys.tsx:268
 msgid "Keyboard shortcuts"
 msgstr "Keyboard shortcuts"
 
@@ -3552,7 +3555,7 @@ msgstr "Leave blank to keep current key"
 msgid "letter"
 msgstr "letter"
 
-#: src/features/console-keys.tsx:211
+#: src/features/console-keys.tsx:215
 msgid "Letter keys work when the caret is not in a text box. Alt+N works from the composer too; Ctrl+N does the same where the browser does not keep it for a new window."
 msgstr "Letter keys work when the caret is not in a text box. Alt+N works from the composer too; Ctrl+N does the same where the browser does not keep it for a new window."
 
@@ -3807,7 +3810,7 @@ msgstr "Max context"
 msgid "May stop to ask you:"
 msgstr "May stop to ask you:"
 
-#: src/features/console-keys.tsx:117
+#: src/features/console-keys.tsx:121
 msgid "Me › Agents"
 msgstr "Me › Agents"
 
@@ -3828,7 +3831,7 @@ msgstr "Memory PSI"
 msgid "Memory used"
 msgstr "Memory used"
 
-#: src/features/console-keys.tsx:99
+#: src/features/console-keys.tsx:103
 msgid "Mention an open repo ticket"
 msgstr "Mention an open repo ticket"
 
@@ -3922,8 +3925,8 @@ msgstr "Morning"
 #~ msgid "Move {title} (↑ / ↓)"
 #~ msgstr "Move {title} (↑ / ↓)"
 
-#: src/features/chat-tools.tsx:87
-#: src/features/chat-tools.tsx:112
+#: src/features/chat-tools.tsx:103
+#: src/features/chat-tools.tsx:128
 msgid "Moved to background"
 msgstr "Moved to background"
 
@@ -4019,7 +4022,7 @@ msgstr "New conversation"
 msgid "New conversation started"
 msgstr "New conversation started"
 
-#: src/features/console-keys.tsx:101
+#: src/features/console-keys.tsx:105
 msgid "New line"
 msgstr "New line"
 
@@ -4069,7 +4072,7 @@ msgstr "New sessions use each repository's agent, or the system default when non
 msgid "New shell window"
 msgstr "New shell window"
 
-#: src/features/console-keys.tsx:113
+#: src/features/console-keys.tsx:117
 #: src/features/ticket-new.tsx:51
 #: src/features/ticket-quick-form.tsx:386
 msgid "New ticket"
@@ -4096,7 +4099,7 @@ msgstr "Newline"
 msgid "Next"
 msgstr "Next"
 
-#: src/features/console-keys.tsx:119
+#: src/features/console-keys.tsx:123
 msgid "Next / previous agent"
 msgstr "Next / previous agent"
 
@@ -4108,7 +4111,7 @@ msgstr "Next / previous running session"
 msgid "Next / previous session in the list"
 msgstr "Next / previous session in the list"
 
-#: src/features/console-keys.tsx:111
+#: src/features/console-keys.tsx:115
 msgid "Next / previous ticket"
 msgstr "Next / previous ticket"
 
@@ -4677,7 +4680,7 @@ msgstr "Open session"
 
 #: src/features/session-composer.tsx:373
 #: src/features/session-detail-notices.tsx:79
-#: src/features/session-detail-parts.tsx:116
+#: src/features/session-detail-parts.tsx:119
 msgid "Open settings"
 msgstr "Open settings"
 
@@ -4911,7 +4914,7 @@ msgstr "Pending"
 msgid "Pending messages"
 msgstr "Pending messages"
 
-#: src/features/session-detail-parts.tsx:78
+#: src/features/session-detail-parts.tsx:81
 msgid "Pending messages unavailable: {deferredError}"
 msgstr "Pending messages unavailable: {deferredError}"
 
@@ -5029,7 +5032,7 @@ msgstr "Preview {label}"
 msgid "Previous"
 msgstr "Previous"
 
-#: src/features/console-keys.tsx:126
+#: src/features/console-keys.tsx:130
 msgid "Previous / next image"
 msgstr "Previous / next image"
 
@@ -5091,7 +5094,7 @@ msgstr "Put [{label}] at the caret"
 msgid "Put in input"
 msgstr "Put in input"
 
-#: src/features/console-keys.tsx:96
+#: src/features/console-keys.tsx:100
 msgid "Put the caret in the composer"
 msgstr "Put the caret in the composer"
 
@@ -5159,7 +5162,7 @@ msgstr "Quota hit"
 msgid "Quota query"
 msgstr "Quota query"
 
-#: src/features/chat-tools.tsx:280
+#: src/features/chat-tools.tsx:296
 msgid "ran {commands} commands"
 msgstr "ran {commands} commands"
 
@@ -5171,7 +5174,7 @@ msgstr "Range"
 msgid "Re-title from recent work"
 msgstr "Re-title from recent work"
 
-#: src/features/chat-tools.tsx:281
+#: src/features/chat-tools.tsx:297
 msgid "read {reads} files"
 msgstr "read {reads} files"
 
@@ -5202,7 +5205,7 @@ msgstr "Reason"
 msgid "Reasoning effort: {effort}"
 msgstr "Reasoning effort: {effort}"
 
-#: src/features/console-keys.tsx:97
+#: src/features/console-keys.tsx:101
 msgid "Recall the last sent message (when empty)"
 msgstr "Recall the last sent message (when empty)"
 
@@ -5496,7 +5499,7 @@ msgstr "Repo tickets"
 msgid "Repo tickets (t)"
 msgstr "Repo tickets (t)"
 
-#: src/features/console-keys.tsx:89
+#: src/features/console-keys.tsx:93
 msgid "Repo tickets & quick ticket"
 msgstr "Repo tickets & quick ticket"
 
@@ -5699,7 +5702,7 @@ msgstr "Restore auto title"
 msgid "Restoring the backup"
 msgstr "Restoring the backup"
 
-#: src/features/chat-tools.tsx:228
+#: src/features/chat-tools.tsx:244
 msgid "Result"
 msgstr "Result"
 
@@ -5826,8 +5829,8 @@ msgstr "run failed"
 msgid "run finished"
 msgstr "run finished"
 
-#: src/features/chat-tools.tsx:87
-#: src/features/chat-tools.tsx:115
+#: src/features/chat-tools.tsx:103
+#: src/features/chat-tools.tsx:131
 msgid "Run in background"
 msgstr "Run in background"
 
@@ -5864,7 +5867,7 @@ msgstr "Run this on the host, then open the link it prints on that device:"
 msgid "running"
 msgstr "running"
 
-#: src/features/chat-tools.tsx:143
+#: src/features/chat-tools.tsx:159
 #: src/features/collab-metrics.tsx:150
 #: src/features/console-status-band.tsx:27
 #: src/features/session-worktree-manager.tsx:120
@@ -6135,7 +6138,7 @@ msgstr "Select repository"
 msgid "Select sample time"
 msgstr "Select sample time"
 
-#: src/features/console-keys.tsx:100
+#: src/features/console-keys.tsx:104
 #: src/features/console-me.tsx:195
 #: src/features/message-composer.tsx:473
 #: src/features/message-composer.tsx:475
@@ -6143,7 +6146,7 @@ msgstr "Select sample time"
 msgid "Send"
 msgstr "Send"
 
-#: src/features/console-keys.tsx:104
+#: src/features/console-keys.tsx:108
 msgid "Send (also on a touch screen, where Enter is a new line)"
 msgstr "Send (also on a touch screen, where Enter is a new line)"
 
@@ -6156,7 +6159,7 @@ msgstr "Send after this turn"
 msgid "Send again"
 msgstr "Send again"
 
-#: src/features/chat-tools.tsx:68
+#: src/features/chat-tools.tsx:84
 msgid "Send Ctrl+B: the running command keeps going in the background and the agent carries on"
 msgstr "Send Ctrl+B: the running command keeps going in the background and the agent carries on"
 
@@ -6207,7 +6210,7 @@ msgstr "Send when this turn ends"
 msgid "Sending action…"
 msgstr "Sending action…"
 
-#: src/features/session-detail-parts.tsx:91
+#: src/features/session-detail-parts.tsx:94
 msgid "Sending interrupt…"
 msgstr "Sending interrupt…"
 
@@ -6234,7 +6237,7 @@ msgstr "Sensitive tokens were redacted before leaving the host."
 msgid "Sent messages"
 msgstr "Sent messages"
 
-#: src/features/console-keys.tsx:85
+#: src/features/console-keys.tsx:89
 msgid "Sent messages history"
 msgstr "Sent messages history"
 
@@ -6372,7 +6375,7 @@ msgstr "Ship"
 msgid "shipped"
 msgstr "shipped"
 
-#: src/features/console-keys.tsx:269
+#: src/features/console-keys.tsx:273
 msgid "Shortcuts"
 msgstr "Shortcuts"
 
@@ -6411,6 +6414,10 @@ msgstr "Show in Inbox"
 #: src/features/console-collab-run.tsx:205
 msgid "Show initial prompt"
 msgstr "Show initial prompt"
+
+#: src/features/console-keys.tsx:85
+msgid "Show or hide the running task list"
+msgstr "Show or hide the running task list"
 
 #: src/features/image-viewer.tsx:149
 #: src/features/image-viewer.tsx:150
@@ -6480,6 +6487,10 @@ msgstr "Skip to content"
 msgid "skipped"
 msgstr "skipped"
 
+#: src/features/session-steps.tsx:72
+msgid "Skipped"
+msgstr "Skipped"
+
 #: src/features/ticket-timeline.tsx:115
 msgid "slot {slot}"
 msgstr "slot {slot}"
@@ -6523,7 +6534,7 @@ msgid "Some numbers are missing: {missing}"
 msgstr "Some numbers are missing: {missing}"
 
 #: src/features/session-composer.tsx:351
-#: src/features/session-detail-parts.tsx:100
+#: src/features/session-detail-parts.tsx:103
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "Someone just used the desk; sending in {retryIn}s…"
 
@@ -7409,7 +7420,7 @@ msgstr "Ticket info"
 msgid "Ticket not found on this machine"
 msgstr "Ticket not found on this machine"
 
-#: src/features/console-keys.tsx:109
+#: src/features/console-keys.tsx:113
 msgid "Ticket pages"
 msgstr "Ticket pages"
 
@@ -7518,6 +7529,10 @@ msgstr "tmux window"
 msgid "To"
 msgstr "To"
 
+#: src/features/session-steps.tsx:146
+msgid "To do"
+msgstr "To do"
+
 #: src/features/session-list-sections.tsx:34
 #~ msgctxt "session list section"
 #~ msgid "To do"
@@ -7555,7 +7570,7 @@ msgstr "Tokens"
 msgid "Tokens in / cache r / cache w / out"
 msgstr "Tokens in / cache r / cache w / out"
 
-#: src/features/chat-turn.tsx:224
+#: src/features/chat-turn.tsx:234
 msgid "Took {took}"
 msgstr "Took {took}"
 
@@ -7612,7 +7627,7 @@ msgstr "Turn {turns}"
 msgid "Turn finished: review before sending"
 msgstr "Turn finished: review before sending"
 
-#: src/features/session-detail-parts.tsx:95
+#: src/features/session-detail-parts.tsx:98
 #: src/features/session-send.ts:398
 msgid "Turn interrupted"
 msgstr "Turn interrupted"
@@ -8290,7 +8305,7 @@ msgstr "Workflow timeline"
 msgid "working"
 msgstr "working"
 
-#: src/features/chat-turn.tsx:205
+#: src/features/chat-turn.tsx:210
 #: src/features/landing-page.tsx:344
 #: src/features/session-chat-badges.tsx:35
 msgid "Working"
@@ -8356,6 +8371,10 @@ msgstr "Worktrees full: {count} / {limit}"
 #: src/features/repo-links.tsx:416
 msgid "Worktrees nearly full: {count} / {limit}"
 msgstr "Worktrees nearly full: {count} / {limit}"
+
+#: src/features/chat-turn.tsx:223
+msgid "writing a long reply, nothing new for {quiet}"
+msgstr "writing a long reply, nothing new for {quiet}"
 
 #: src/features/host-details.tsx:45
 #: src/features/host-details.tsx:158

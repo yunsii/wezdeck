@@ -757,6 +757,9 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 		} else if agent == "agy" {
 			agyPending = pendingPermission(t.messages, "")
 		}
+		if agent == "agy" && paneAlive && !readOnly {
+			addAgyProgress(out, t, a.ID, path, e.Status, e.RunningKind, e.TurnStarted)
+		}
 		modeSnap := &transcript{mode: t.mode, modeAt: t.modeAt}
 		usage := t.usage
 		// the page refetches session.skills when this changes

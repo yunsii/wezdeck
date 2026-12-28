@@ -159,6 +159,9 @@ func (t *transcript) feedAgy(raw []byte) {
 	switch row.Type {
 	case "USER_INPUT":
 		t.settleAgyPending()
+		if t.steps != nil {
+			t.steps.userNext = true
+		}
 		if mode := extractAgyModeChange(row.Content); mode != "" {
 			t.mode = mode
 			t.modeAt = parseTranscriptTimeMS(row.CreatedAt)
@@ -179,6 +182,9 @@ func (t *transcript) feedAgy(raw []byte) {
 		}
 		var artifacts []chatMessage
 		for _, call := range row.ToolCalls {
+			if call.Name == "update_steps" {
+				t.setAgySteps(call.Args, parseTranscriptTimeMS(row.CreatedAt))
+			}
 			args, err := json.Marshal(call.Args)
 			if err == nil {
 				t.addTool("", call.Name, string(args), row.CreatedAt)
