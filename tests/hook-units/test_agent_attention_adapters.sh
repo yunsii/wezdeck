@@ -395,6 +395,30 @@ fi
 bg_omitted_decision="$(printf '%s' '{"conversationId":"agy-session-1","hookEventName":"Stop","terminationReason":"NO_TOOL_CALL","error":""}' | "$agy_adapter" done)"
 assert_eq "Agy Stop with omitted fullyIdle + NO_TOOL_CALL stays running" "running" "$(field_for "$sandbox" "agy-session-1" "status")"
 assert_eq "Agy Stop omitted fullyIdle still returns stop decision" '{"decision":"stop"}' "$bg_omitted_decision"
+# A Stop with a task still up names it (2026-12-28: the web said a bare 运行中).
+agy_logs="$HOME/.gemini/antigravity-cli/brain/agy-session-1/.system_generated/logs"
+mkdir -p "$agy_logs"
+jq -cn --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '
+  {type:"GENERIC",status:"RUNNING",created_at:$ts,content:"Tool is running as a background task with task id: agy-session-1/task-7\nTask Description: pnpm check\nTask logs"},
+  {type:"GENERIC",status:"RUNNING",created_at:$ts,content:"Tool is running as a background task with task id: agy-session-1/task-9\nTask Description: pnpm dev\nTask logs"},
+  {type:"SYSTEM_MESSAGE",status:"DONE",content:"[Message] timestamp=t sender=agy-session-1/task-7 priority=P content=Task id \"agy-session-1/task-7\" finished with result:"}
+' >"$agy_logs/transcript_full.jsonl"
+agy_stop='{"conversationId":"agy-session-1","hookEventName":"Stop","terminationReason":"NO_TOOL_CALL","error":"","fullyIdle":false}'
+printf '%s' "$agy_stop" | "$agy_adapter" done >/dev/null
+assert_eq "Agy Stop with a live task is background-running" "background" "$(field_for "$sandbox" "agy-session-1" "running_kind")"
+assert_eq "Agy background entry lists only the live task" "task-9:pnpm dev" \
+  "$(jq -r '.entries["agy-session-1"].bg.tasks | map(.id + ":" + .summary) | join(",")' "$(state_file_in "$sandbox")")"
+assert_eq "Agy background reason names the task" "bg·shell: pnpm dev" "$(field_for "$sandbox" "agy-session-1" "reason")"
+printf '%s' '{"conversationId":"other-agy","hookEventName":"PreInvocation","lastUserInput":"x"}' \
+  | TMUX_PANE="%77" MOCK_TMUX_PANE="%77" "$agy_adapter" running >/dev/null 2>&1 || true
+assert_eq "Another session's hook leaves the agy background entry alone" "background" "$(field_for "$sandbox" "agy-session-1" "running_kind")"
+printf '%s' '{"conversationId":"agy-session-1","hookEventName":"PreInvocation"}' | "$agy_adapter" running >/dev/null 2>&1 || true
+assert_eq "Agy PreInvocation returns to a plain turn" "running:" \
+  "$(field_for "$sandbox" "agy-session-1" "status"):$(jq -r '.entries["agy-session-1"].running_kind // ""' "$(state_file_in "$sandbox")")"
+printf '%s' "$agy_stop" | "$agy_adapter" done >/dev/null
+printf '%s' "${agy_stop/false/true}" | "$agy_adapter" done >/dev/null
+assert_eq "Agy fully idle Stop is done despite the entry's old tasks" "done" "$(field_for "$sandbox" "agy-session-1" "status")"
+printf '%s' '{"conversationId":"agy-session-1","hookEventName":"PreInvocation"}' | "$agy_adapter" running >/dev/null 2>&1 || true
 cancel_decision="$(printf '%s' '{"conversationId":"agy-session-1","hookEventName":"Stop","terminationReason":"USER_CANCELED","error":"","fullyIdle":false}' | "$agy_adapter" done)"
 assert_eq "Agy Stop USER_CANCELED becomes done even when fullyIdle=false" "done" "$(field_for "$sandbox" "agy-session-1" "status")"
 assert_eq "Agy Stop USER_CANCELED sets canceled reason" "canceled" "$(field_for "$sandbox" "agy-session-1" "reason")"

@@ -64,7 +64,7 @@ agy_entry_is_fresh_running() {
 }
 
 agy_log_deferred_stop() {
-  local sid="$1" fully_idle="$2" term_reason="$3" refreshed="$4"
+  local sid="$1" fully_idle="$2" term_reason="$3" refreshed="$4" bg_count="${5:-0}"
   # shellcheck disable=SC1091
   . "$script_dir/../../runtime-log-lib.sh" 2>/dev/null || return 0
   WEZTERM_RUNTIME_LOG_SOURCE="agent-attention-adapter-agy.sh"
@@ -76,6 +76,7 @@ agy_log_deferred_stop() {
       "fully_idle=${fully_idle:-omitted}" \
       "termination_reason=${term_reason:-}" \
       "refreshed_running=$refreshed" \
+      "bg_count=$bg_count" \
       "wezterm_pane=${WEZTERM_PANE:-}" \
       "tmux_pane=${TMUX_PANE:-}" 2>/dev/null || true
   fi
@@ -190,8 +191,9 @@ if [[ "${WEZDECK_AGY_MANAGED:-0}" == 1 && -n "${TMUX_PANE:-}" && -n "$payload" ]
         esac
         # Agy ends its turn and fires Stop while waiting on backgrounded
         # run_command / schedule / subagent tasks (fullyIdle=false, or proto3
-        # default-omitted alongside NO_TOOL_CALL). Stay on `running` instead of
-        # raising a false `done` badge until a truly idle or abnormal Stop lands.
+        # default-omitted alongside NO_TOOL_CALL). Stay on `running` (kind
+        # background, with the tasks its transcript names) instead of raising
+        # a false `done` badge until a truly idle or abnormal Stop lands.
         is_bg_pause=0
         if [[ "$is_abnormal_stop" -eq 0 ]]; then
           if [[ "$fully_idle" == "false" ]] \
@@ -202,14 +204,27 @@ if [[ "${WEZDECK_AGY_MANAGED:-0}" == 1 && -n "${TMUX_PANE:-}" && -n "$payload" ]
 
         if [[ "$is_bg_pause" -eq 1 ]]; then
           refreshed_running=0
-          if agy_entry_is_fresh_running "$session_id" "$TMUX_PANE" "$prompt_summary" "$refresh_ms" 1; then
+          bg_count=0
+          bg_tasks="$(python3 "$script_dir/../lib/agy_bg_tasks.py" "$session_id" 2>/dev/null || true)"
+          bg_info="$(jq -r 'select(length > 0) | "\(length)\u001fbg·\(.[0].type): \(.[0].summary | .[0:100])"' \
+            <<<"$bg_tasks" 2>/dev/null || true)"
+          if [[ -n "$bg_info" ]]; then
+            # The turn is over and the TUI takes input: say what still runs.
+            # Always emitted: a fresh plain `running` must not hide it.
+            bg_count="${bg_info%%$'\x1f'*}"
+            emit_status="running"
+            reason_arg=(--reason "${bg_info#*$'\x1f'}")
+            extra_env+=("AGENT_ATTENTION_RUNNING_KIND=background" "AGENT_ATTENTION_BG_JSON=$bg_tasks")
+            [[ -n "$prompt_summary" ]] && extra_env+=("AGENT_ATTENTION_PROMPT_SUMMARY=$prompt_summary")
+            refreshed_running=1
+          elif agy_entry_is_fresh_running "$session_id" "$TMUX_PANE" "$prompt_summary" "$refresh_ms" 1; then
             should_emit=0
           else
             emit_status="running"
             [[ -n "$prompt_summary" ]] && extra_env+=("AGENT_ATTENTION_PROMPT_SUMMARY=$prompt_summary")
             refreshed_running=1
           fi
-          agy_log_deferred_stop "$session_id" "$fully_idle" "$term_reason" "$refreshed_running"
+          agy_log_deferred_stop "$session_id" "$fully_idle" "$term_reason" "$refreshed_running" "$bg_count"
         else
           if [[ -n "$err_text" ]]; then
             reason_arg=(--reason "$err_text")

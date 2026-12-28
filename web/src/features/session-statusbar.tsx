@@ -300,9 +300,11 @@ function ModeTag({
   )
 }
 
-/** monitor (a Monitor stream) or shell (a background Bash) */
+/** monitor (a Monitor stream, agy's timer: no command runs) or shell */
 const kindOf = (task: NonNullable<Detail['background']>[number]) =>
-  task.tool === 'Monitor' || task.type === 'monitor' ? 'monitor' : 'shell'
+  task.tool === 'Monitor' || task.type === 'monitor' || task.type === 'timer'
+    ? 'monitor'
+    : 'shell'
 
 /** one kind of background task: its count, the list upward on a tap */
 function Background({

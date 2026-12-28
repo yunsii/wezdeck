@@ -758,14 +758,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 			out["skills_rev"] = rev
 		}
 		// what each background task is: the call that started it
-		bg := backgroundOf(e)
-		fromHook := len(bg)
-		if len(t.runs) > 0 && agent == "claude" && paneAlive && !readOnly {
-			// after the turn the hook's list says which shells still run
-			midTurn := (e.Status == "running" || e.Status == "waiting") && e.RunningKind != "background"
-			proc, _ := findAgentProcess(paneSnap[e.TmuxSocket+"|"+e.TmuxPane].pid, agent)
-			bg = withLiveTasks(bg, t.liveTasks(midTurn, proc.Started, time.Now()))
-		}
+		bg, fromHook := sessionBackground(e, agent, t, paneAlive && !readOnly, paneSnap[e.TmuxSocket+"|"+e.TmuxPane].pid)
 		detail := dropExited(enrichBackground(bg, t, e.SessionID), fromHook)
 		logLiveTasks(a.ID, detail)
 		out["background"] = detail

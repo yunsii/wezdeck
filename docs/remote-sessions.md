@@ -318,7 +318,7 @@ last change when the transcript has no times, Grok); nothing while a question wa
 running (`running_kind=background`, the reply's `background`) adds 「· 后台 N 个仍在运行 ›」 to its 完成 line, opening the same list as the
 status bar's `shell N` (`turn-background`; 交互调试 › 后台任务) — 完成 alone read as "nothing runs" while the session stayed 运行中;
 mid-turn the working line keeps the count too (「· 后台 N 个 ›」, never truncated; it vanished whenever a turn started until 2026-12-16). An
-overlay trigger (`aria-haspopup`) is not a call toggle to `chat-scroll.ts`, so opening it keeps the thread pinned (no 回到最新).
+overlay trigger (`aria-haspopup`) is not a call toggle to `chat-scroll.ts`, so opening it keeps the thread pinned (no 回到最新). Agy's list, mid-turn too, is its transcript's (`agy_tasks.go`: command, start, `tasks/<id>.log` tail); until 2026-12-28 its finished turn showed a bare 运行中.
 It used to appear only after the host said running and vanish at the end, so the thread jumped twice per turn.
 
 ## Read on the web (收件箱)

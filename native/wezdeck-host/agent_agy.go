@@ -139,6 +139,7 @@ func (t *transcript) settleAgyPending() {
 func (t *transcript) feedAgy(raw []byte) {
 	var row struct {
 		Type            string `json:"type"`
+		Status          string `json:"status"`
 		Content         string `json:"content"`
 		Thinking        string `json:"thinking"`
 		CreatedAt       string `json:"created_at"`
@@ -211,8 +212,13 @@ func (t *transcript) feedAgy(raw []byte) {
 				}
 				t.messages[idx].Pending = false
 				t.messages[idx].rawInput = nil
+				if row.Status == "RUNNING" {
+					t.trackAgyTask(idx, row.Content, row.CreatedAt)
+				}
 			}
 		}
+	case "SYSTEM_MESSAGE":
+		t.endAgyTasks(row.Content)
 	}
 }
 

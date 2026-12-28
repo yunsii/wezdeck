@@ -24,6 +24,7 @@ import (
 // shell, or a Monitor whose start line named no expiry).
 type taskRun struct {
 	monitor          bool
+	timer            bool // agy's schedule
 	started, expires time.Time
 }
 
@@ -94,6 +95,8 @@ func (t *transcript) liveTasks(shells bool, agentStarted, now time.Time) []atten
 		kind := "shell"
 		if t.runs[id].monitor {
 			kind = "monitor"
+		} else if t.runs[id].timer {
+			kind = "timer"
 		}
 		out = append(out, attention.BgTask{ID: id, Type: kind})
 	}

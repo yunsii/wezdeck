@@ -450,7 +450,9 @@ unset AGENT_ATTENTION_TRIGGER_SESSION_ID || true
 # New turn: do NOT wipe sidecar. Reconcile exited tasks; keep outstanding
 # so a later Stop can still land on running_kind=background. Turn display
 # stays plain running (running_kind cleared) while the agent is mid-turn.
-if [[ "$status" == "running" && "${AGENT_ATTENTION_RUNNING_KIND:-}" != "compacting" ]]; then
+# Agy's adapter names the kind and tasks itself (adapters/agy.sh).
+if [[ "$status" == "running" && "${AGENT_ATTENTION_RUNNING_KIND:-}" != "compacting" \
+      && "$provider:$raw_event:${AGENT_ATTENTION_RUNNING_KIND:-}" != "agy:Stop:background" ]]; then
   unset AGENT_ATTENTION_RUNNING_KIND AGENT_ATTENTION_BG_JSON || true
   _bg_before="$(bg_sidecar_list_json "$session_id" 2>/dev/null || printf '%s' '[]')"
   _bg_reconciled="$(bg_reconcile_claude_sidecar "$session_id" 2>/dev/null || printf '%s' '[]')"
@@ -467,8 +469,8 @@ if [[ "$status" == "running" && "${AGENT_ATTENTION_RUNNING_KIND:-}" != "compacti
 fi
 
 # Stop: if harness still has outstanding shell bg, stay on ● running
-# with running_kind=background instead of done.
-if [[ "$status" == "done" ]]; then
+# with running_kind=background instead of done. An agy `done` is already final.
+if [[ "$status" == "done" && "$provider" != "agy" ]]; then
   _bg_entry_tasks="$(jq -r --arg sid "$session_id" \
     '.entries[$sid] | .bg.tasks // .compact_bg.tasks // []' "$(attention_state_path)" 2>/dev/null || printf '%s' '[]')"
   _bg_outstanding="$(bg_collect_outstanding_rich "$session_id" "${stdin_payload:-}" \

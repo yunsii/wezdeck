@@ -583,6 +583,8 @@ bg_bump_alive_entries() {
     done < <(jq -r '
       (.entries // {}) | to_entries[]
       | select(.value.status == "running" and (.value.running_kind // "") == "background")
+      # agy wakes itself when a task ends, and its own Stop settles the entry
+      | select((.value.agent_name // "") != "agy")
       | .key
     ' <<<"$current" 2>/dev/null || true)
 

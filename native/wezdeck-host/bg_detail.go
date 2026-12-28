@@ -93,6 +93,9 @@ func bgOutputTail(sessionID, taskID string) []string {
 	}
 	path := bgOutputPath(sessionID, taskID)
 	if path == "" {
+		path = agyTaskLog(sessionID, taskID)
+	}
+	if path == "" {
 		return nil
 	}
 	f, err := os.Open(path)
@@ -119,6 +122,7 @@ func bgOutputTail(sessionID, taskID string) []string {
 	// a carriage-return progress bar keeps only its last state
 	var lines []string
 	for _, line := range strings.Split(text, "\n") {
+		line = strings.TrimRight(line, "\r") // a pty's line ends (agy)
 		if i := strings.LastIndexByte(line, '\r'); i >= 0 {
 			line = line[i+1:]
 		}

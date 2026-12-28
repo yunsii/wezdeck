@@ -73,7 +73,7 @@ msgstr "{count} images"
 msgid "{count} in background"
 msgstr "{count} in background"
 
-#: src/features/session-statusbar.tsx:319
+#: src/features/session-statusbar.tsx:321
 msgid "{count} monitors running"
 msgstr "{count} monitors running"
 
@@ -81,7 +81,7 @@ msgstr "{count} monitors running"
 msgid "{count} sessions"
 msgstr "{count} sessions"
 
-#: src/features/session-statusbar.tsx:320
+#: src/features/session-statusbar.tsx:322
 msgid "{count} shells running"
 msgstr "{count} shells running"
 
@@ -2746,11 +2746,11 @@ msgstr "Failed: {reason}"
 msgid "Failure or merge conflict"
 msgstr "Failure or merge conflict"
 
-#: src/features/session-statusbar.tsx:449
+#: src/features/session-statusbar.tsx:451
 msgid "Fast"
 msgstr "Fast"
 
-#: src/features/session-statusbar.tsx:446
+#: src/features/session-statusbar.tsx:448
 msgid "Fast mode enabled"
 msgstr "Fast mode enabled"
 
@@ -5162,7 +5162,7 @@ msgstr "Ready to deliver"
 msgid "Reason"
 msgstr "Reason"
 
-#: src/features/session-statusbar.tsx:436
+#: src/features/session-statusbar.tsx:438
 msgid "Reasoning effort: {effort}"
 msgstr "Reasoning effort: {effort}"
 
