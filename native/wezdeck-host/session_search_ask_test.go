@@ -109,10 +109,6 @@ func TestSessionAskJob(t *testing.T) {
 		return `{"matches":[{"n":1,"why":"12-22 推进 zod 4 升级"}]}`, "claude", nil
 	}
 	t.Cleanup(func() { runSessionAskFunc = prev })
-	askJobs.Lock()
-	askJobs.items = nil
-	askJobs.Unlock()
-
 	if _, err := startSessionAsk(json.RawMessage(`{"q":"  "}`)); err == nil {
 		t.Fatal("an empty question was accepted")
 	}
@@ -150,5 +146,79 @@ func TestSessionAskJob(t *testing.T) {
 	// the same question again (spacing and case aside) reuses the answer
 	if again := start("Pollo 那个升级  zod 的会话"); again != id || calls != 1 {
 		t.Fatalf("not reused: %s vs %s, %d calls", again, id, calls)
+	}
+	// asked for fresh, it runs again
+	result, err := startSessionAsk(json.RawMessage(`{"q":"pollo 那个升级 zod 的会话","fresh":true}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	fresh := result.(map[string]any)["job"].(string)
+	for deadline = time.Now().Add(5 * time.Second); time.Now().Before(deadline); time.Sleep(10 * time.Millisecond) {
+		if r, ok := readAskRecord(fresh); ok && r.Stage == "done" {
+			break
+		}
+	}
+	if r, _ := readAskRecord(fresh); fresh == id || calls != 2 || r.Stage != "done" {
+		t.Fatalf("fresh: job %s, %d calls, %+v", fresh, calls, r)
+	}
+}
+
+func TestAskRecords(t *testing.T) {
+	entry := askCatalogFixture(t)
+	now := time.Now()
+	save := func(r askRecord, age time.Duration) {
+		t.Helper()
+		r.CreatedAt = now.Add(-age).UnixMilli()
+		if err := writeAskRecord(r); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// another host process that is gone: the search failed, not forever running
+	save(askRecord{Job: "gone", Query: "a", Stage: "running", Pid: 1 << 30}, time.Second)
+	if r, ok := readAskRecord("gone"); !ok || r.Stage != "failed" || r.Error == "" {
+		t.Fatalf("interrupted: %+v", r)
+	}
+	save(askRecord{Job: "live", Query: "b", Stage: "running", Pid: os.Getpid()}, time.Second)
+	if r, _ := readAskRecord("live"); r.Stage != "running" {
+		t.Fatalf("running: %+v", r)
+	}
+	// rows come from today's catalog; a conversation gone since is left out
+	save(askRecord{Job: "done", Query: "c", Stage: "done",
+		Picks: []askPick{{Key: entry.Key, Why: "w"}, {Key: "claude:gone", Why: "x"}}}, time.Hour)
+	result, err := sessionAskStatus(json.RawMessage(`{"job":"done"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if job := result.(map[string]any)["job"].(askJob); len(job.Items) != 1 || job.Items[0].Title != entry.Title || job.Items[0].Why != "w" {
+		t.Fatalf("rows: %+v", job)
+	}
+	picks := []askPick{{Key: entry.Key}}
+	for _, c := range []struct {
+		r    askRecord
+		age  time.Duration
+		want bool
+	}{
+		{askRecord{Stage: "done", Picks: picks}, time.Hour, true},
+		{askRecord{Stage: "done", Picks: picks}, 25 * time.Hour, false},
+		{askRecord{Stage: "done"}, time.Minute, true},
+		{askRecord{Stage: "done"}, time.Hour, false},
+		{askRecord{Stage: "failed"}, time.Second, false},
+	} {
+		c.r.CreatedAt = now.Add(-c.age).UnixMilli()
+		if c.r.reusable() != c.want {
+			t.Fatalf("reusable %+v at %s: want %t", c.r, c.age, c.want)
+		}
+	}
+	save(askRecord{Job: "old", Query: "d", Stage: "done"}, 8*24*time.Hour)
+	listAskRecords()
+	if _, ok := readAskRecord("old"); ok {
+		t.Fatal("an expired search was kept")
+	}
+	if _, ok := readAskRecord("../catalog"); ok {
+		t.Fatal("a path was accepted as a job")
+	}
+	info, err := os.Stat(filepath.Join(askDir(), "done.json"))
+	if err != nil || info.Mode().Perm() != 0o600 {
+		t.Fatalf("the question is not private: %v %v", info, err)
 	}
 }

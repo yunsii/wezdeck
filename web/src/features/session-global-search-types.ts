@@ -20,6 +20,8 @@ export type SearchItem = {
 }
 
 export type SearchReply = {
+  /** the query these rows answer (set by the page) */
+  q?: string
   items: Array<SearchItem>
   total: number
   /** no row held every term: rows holding most of them */
@@ -47,10 +49,18 @@ export type AskJob = {
   ms?: number
 }
 
-/** the agent search on screen: its question, then its job */
-export type AskState = {
+/** one line of 最近搜索 (session-search-store.ts), kept on this device */
+export type SearchRecent = {
+  kind: 'word' | 'agent'
   q: string
-  started: number
-  job?: AskJob
+  at: number
+  /** agent only: the host's job, how it stands, how many it found */
+  job?: string
+  stage?: AskJob['stage']
+  n?: number
   error?: string
+  /** when the host found the answer (earlier than `at` when reused) */
+  answered?: number
+  /** its answer was on screen */
+  seen?: boolean
 }

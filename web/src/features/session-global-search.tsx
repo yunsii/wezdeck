@@ -1,24 +1,36 @@
 import { useLingui } from '@lingui/react/macro'
 import {
+  keepPreviousData,
   useInfiniteQuery,
   useQuery,
-  useQueryClient,
 } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 
 import { Sheet } from '#/components/ui/sheet'
 import { trace } from '#/lib/client-trace'
-import { useLocale } from '#/lib/locale-context'
-import { hostRead, hostWrite } from '#/lib/runtime-client'
+import { GLOBAL_TOAST } from '#/lib/page-toasts'
+import { hostRead } from '#/lib/runtime-client'
 import { useIsWidePhoneFirst } from '#/lib/use-media'
 
-import { prefetchSession } from './console-sessions'
+import { useOpenResult } from './session-global-search-open'
 import { GlobalSearchPreview } from './session-global-search-preview'
 import { GlobalSearchResults } from './session-global-search-results'
-import { useSessionAsk } from './session-global-search-ask'
-import type { SearchDetail, SearchReply } from './session-global-search-types'
-import { sessionIdFor } from '#/lib/session-ids'
+import type {
+  SearchDetail,
+  SearchRecent,
+  SearchReply,
+} from './session-global-search-types'
+import {
+  askAgent,
+  askFor,
+  onAskSettled,
+  readAnswer,
+  rememberSearch,
+  resumeAsks,
+  sameQuestion,
+  useSearchRecents,
+} from './session-search-store'
 
 export function openGlobalSessionSearch() {
   window.dispatchEvent(new Event('wezdeck:session-search'))
@@ -58,64 +70,140 @@ function useSessionSearchShortcut() {
   }, [])
 }
 
-export function GlobalSessionSearch() {
-  const { t } = useLingui()
-  const { locale } = useLocale()
-  const navigate = useNavigate()
-  const client = useQueryClient()
-  const wide = useIsWidePhoneFirst()
-  const input = useRef<HTMLInputElement>(null)
-  const [open, setOpen] = useState(false)
-  const [query, setQuery] = useState('')
-  const [debounced, setDebounced] = useState('')
-  const [selected, setSelected] = useState<string | null>(null)
-  const [opening, setOpening] = useState(false)
-  const [error, setError] = useState('')
-  const { ask, start: startAsk, clear: clearAsk } = useSessionAsk()
-
-  useSessionSearchShortcut()
-  useEffect(() => {
-    const show = () => {
-      setSelected(null)
-      setError('')
-      setOpen(true)
-    }
-    window.addEventListener('wezdeck:session-search', show)
-    return () => window.removeEventListener('wezdeck:session-search', show)
-  }, [])
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(query.trim()), 180)
-    return () => clearTimeout(timer)
-  }, [query])
-  useEffect(() => {
-    if (!open || selected) return
-    const frame = requestAnimationFrame(() => input.current?.focus())
-    return () => cancelAnimationFrame(frame)
-  }, [open, selected])
-
+/**
+ * The keyword search as you type. The last results stay on screen until the
+ * next ones land, so the list never empties between two letters (2026-12-28:
+ * the skeleton in between made the dialog jump on every key).
+ */
+function useKeywordSearch(q: string, enabled: boolean) {
   const search = useInfiniteQuery({
-    queryKey: ['remote', 'session.search', debounced],
-    enabled: open && !selected,
+    queryKey: ['remote', 'session.search', q],
+    enabled,
     initialPageParam: 0,
-    queryFn: ({ pageParam }) =>
-      hostRead('session.search', {
-        q: debounced,
+    queryFn: async ({ pageParam }) => ({
+      ...((await hostRead('session.search', {
+        q,
         offset: pageParam,
         limit: 40,
-      }) as Promise<SearchReply>,
+      })) as SearchReply),
+      q,
+    }),
     getNextPageParam: (last, pages) => {
       const shown = pages.reduce((count, page) => count + page.items.length, 0)
       return shown < last.total ? shown : undefined
     },
     refetchInterval: (queryState) =>
       queryState.state.data?.pages[0]?.indexing ? 1000 : false,
+    placeholderData: keepPreviousData,
     staleTime: 3000,
+    // a query typed again shows its rows at once and refreshes under them;
+    // half-typed words are not kept for a week
+    gcTime: 30 * 60_000,
   })
-  const items = search.data?.pages.flatMap((page) => page.items) ?? []
-  const total = search.data?.pages[0]?.total ?? 0
-  const indexing = search.data?.pages[0]?.indexing ?? false
-  const partial = search.data?.pages[0]?.partial ?? false
-  const querySettled = query.trim() === debounced
+  const first = search.data?.pages[0]
+  return {
+    shownQuery: first?.q ?? q,
+    items: search.data?.pages.flatMap((page) => page.items) ?? [],
+    total: first?.total ?? 0,
+    indexing: first?.indexing ?? false,
+    partial: first?.partial ?? false,
+    pending: search.isPending,
+    error: search.isError ? search.error.message : undefined,
+    more: search.hasNextPage,
+    loadingMore: search.isFetchingNextPage || search.isPlaceholderData,
+    onMore: () => void search.fetchNextPage(),
+  }
+}
+
+/** An agent search that ends with its answer out of sight says so. */
+function useAskNotice(
+  watching: (q: string) => boolean,
+  show: (ask: SearchRecent) => void,
+) {
+  const { t } = useLingui()
+  const notice = (ask: SearchRecent) => {
+    if (watching(ask.q)) return
+    const { q, n } = ask
+    trace('session-search-ask', { stage: 'notify', outcome: ask.stage, n })
+    toast(
+      ask.stage === 'done'
+        ? t`The agent found ${n} for “${q}”`
+        : t`The agent search for “${q}” failed`,
+      {
+        id: 'session-search-ask',
+        className: GLOBAL_TOAST,
+        duration: 10_000,
+        action: { label: t`View`, onClick: () => show(ask) },
+      },
+    )
+  }
+  const latest = useRef(notice)
+  useEffect(() => {
+    latest.current = notice
+  })
+  useEffect(() => {
+    const off = onAskSettled((ask) => latest.current(ask))
+    resumeAsks()
+    return off
+  }, [])
+}
+
+export function GlobalSessionSearch() {
+  const { t } = useLingui()
+  const wide = useIsWidePhoneFirst()
+  const input = useRef<HTMLInputElement>(null)
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const [composing, setComposing] = useState(false)
+  const [debounced, setDebounced] = useState('')
+  const [selected, setSelected] = useState<string | null>(null)
+  /** the question whose agent answer is shown in place of keyword results */
+  const [viewing, setViewing] = useState<string | null>(null)
+  const recents = useSearchRecents()
+  const { go, opening, error, clearError } = useOpenResult(() => setOpen(false))
+
+  const viewAsk = (ask: SearchRecent) => {
+    setSelected(null)
+    clearError()
+    setQuery(ask.q)
+    setViewing(ask.q)
+    readAnswer(ask)
+    setOpen(true)
+  }
+  const startAsk = (fresh = false) => {
+    const q = query.trim()
+    if (!q) return
+    setViewing(q)
+    askAgent(q, fresh)
+  }
+
+  useSessionSearchShortcut()
+  useAskNotice(
+    // in the sheet, the row under the box tells (AskRow)
+    () => open,
+    viewAsk,
+  )
+  useEffect(() => {
+    const show = () => {
+      setSelected(null)
+      setOpen(true)
+    }
+    window.addEventListener('wezdeck:session-search', show)
+    return () => window.removeEventListener('wezdeck:session-search', show)
+  }, [])
+  useEffect(() => {
+    // the letters of an unfinished pinyin word are not a search
+    if (composing) return
+    const timer = setTimeout(() => setDebounced(query.trim()), 180)
+    return () => clearTimeout(timer)
+  }, [query, composing])
+  useEffect(() => {
+    if (!open || selected) return
+    const frame = requestAnimationFrame(() => input.current?.focus())
+    return () => cancelAnimationFrame(frame)
+  }, [open, selected])
+
+  const search = useKeywordSearch(debounced, open && !selected)
   const detail = useQuery({
     queryKey: ['remote', 'session.search.detail', selected],
     enabled: open && Boolean(selected),
@@ -127,73 +215,6 @@ export function GlobalSessionSearch() {
       ).item,
   })
 
-  const go = async (item: SearchDetail, fork = false) => {
-    if (opening) return
-    // one result per WezDeck session: land on its page, not on the chat
-    let target = item.session || sessionIdFor(item.id)
-    const isTarget = (id?: string) =>
-      Boolean(id) && sessionIdFor(id) === sessionIdFor(target)
-    setOpening(true)
-    setError('')
-    try {
-      if (!item.open || fork) {
-        const reply = (await hostWrite('session.open', {
-          key: item.key,
-          ...(fork ? { fork } : {}),
-        })) as {
-          session_id?: string
-          job?: string
-        }
-        if (
-          fork ||
-          (!isTarget(reply.session_id) && reply.session_id !== item.id)
-        ) {
-          if (!reply.job)
-            throw new Error(t`The requested conversation did not start`)
-          const deadline = Date.now() + (fork ? 90_000 : 35_000)
-          for (;;) {
-            const status = (await hostRead('session.open.job', {
-              job: reply.job,
-            })) as {
-              job: { stage: string; session_id?: string; error?: string }
-            }
-            if (fork && status.job.stage === 'done' && status.job.session_id) {
-              target = status.job.session_id
-              break
-            }
-            if (
-              status.job.stage === 'done' &&
-              (isTarget(status.job.session_id) ||
-                status.job.session_id === item.id)
-            )
-              break
-            if (status.job.stage === 'failed')
-              throw new Error(
-                status.job.error || t`The requested conversation did not start`,
-              )
-            if (Date.now() >= deadline)
-              throw new Error(t`Conversation startup is still in progress`)
-            await new Promise((resolve) => setTimeout(resolve, 500))
-          }
-        }
-      }
-      await Promise.race([
-        prefetchSession(client, target),
-        new Promise((resolve) => setTimeout(resolve, 1000)),
-      ])
-      void client.invalidateQueries({ queryKey: ['remote', 'sessions'] })
-      await navigate({
-        to: '/{-$locale}/console/sessions/$id',
-        params: { locale: locale === 'en' ? undefined : locale, id: target },
-      })
-      setOpen(false)
-    } catch (cause) {
-      setError((cause as Error).message)
-    } finally {
-      setOpening(false)
-    }
-  }
-
   return (
     <Sheet
       open={open}
@@ -202,52 +223,63 @@ export function GlobalSessionSearch() {
         selected
           ? () => {
               setSelected(null)
-              setError('')
+              clearError()
             }
           : undefined
       }
       title={selected ? t`Conversation` : t`Search sessions`}
       fullscreen={!wide}
-      className="md:max-w-3xl"
+      // one height whatever it lists: a centred dialog sized by its results
+      // moved under the cursor with every key
+      className="md:h-[min(85dvh,46rem)] md:max-w-3xl"
+      panes
       testId="global-session-search"
       write
     >
       {selected ? (
-        <GlobalSearchPreview
-          item={detail.data}
-          pending={detail.isPending}
-          loadError={detail.isError ? detail.error.message : undefined}
-          actionError={error}
-          opening={opening}
-          onOpen={(item, fork) => void go(item, fork)}
-        />
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
+          <GlobalSearchPreview
+            item={detail.data}
+            pending={detail.isPending}
+            loadError={detail.isError ? detail.error.message : undefined}
+            actionError={error}
+            opening={opening}
+            onOpen={(item, fork) => void go(item, fork)}
+          />
+        </div>
       ) : (
         <GlobalSearchResults
           query={query}
           onQuery={(value) => {
             setQuery(value)
-            // a new question leaves the agent's answer to the old one
-            if (ask && value.trim() !== ask.q) clearAsk()
+            // typing on goes back to keywords; the agent keeps looking
+            if (viewing && !sameQuestion(value, viewing)) setViewing(null)
           }}
+          onComposing={setComposing}
           inputRef={input}
-          items={querySettled ? items : []}
-          total={querySettled ? total : 0}
-          indexing={querySettled && indexing}
-          pending={!querySettled || search.isPending}
-          error={
-            querySettled && search.isError ? search.error.message : undefined
-          }
-          more={Boolean(search.hasNextPage)}
-          loadingMore={search.isFetchingNextPage}
-          onMore={() => void search.fetchNextPage()}
+          search={search}
           onSelect={(key, rank) => {
-            if (ask) trace('session-search-ask', { stage: 'pick', rank })
+            if (viewing) trace('session-search-ask', { stage: 'pick', rank })
+            else rememberSearch(query)
             setSelected(key)
           }}
-          partial={querySettled && partial}
-          ask={ask}
-          onAsk={() => void startAsk(query.trim())}
-          onLeaveAsk={clearAsk}
+          recents={recents}
+          onRecent={(recent) => {
+            trace('session-search-recent', { kind: recent.kind })
+            if (recent.kind === 'agent') viewAsk(recent)
+            else {
+              setQuery(recent.q)
+              setDebounced(recent.q)
+              input.current?.focus()
+            }
+          }}
+          viewing={viewing ? askFor(recents, viewing) : undefined}
+          onAsk={startAsk}
+          onView={viewAsk}
+          onLeaveAsk={() => {
+            setViewing(null)
+            input.current?.focus()
+          }}
         />
       )}
     </Sheet>

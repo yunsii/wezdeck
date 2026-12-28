@@ -66,7 +66,8 @@ the Web page is closed.
   undoes it. See [`web-pwa.md`](./web-pwa.md).
 - Session search (`/` or `Alt+/` on the list): `Ctrl+Enter` (`⌘+Enter`) in
   its box asks an agent to find the conversation from your words instead of
-  matching keywords (让 agent 找, [`session-search.md`](./session-search.md)).
+  matching keywords (让 agent 找, [`session-search.md`](./session-search.md));
+  it keeps running after `Esc`. With an empty box, `Tab` reaches 最近搜索.
 - The same row menu (`Shift+F10` / ContextMenu key on a focused row) holds the
   收件箱 actions: 处理完, 稍后 (a submenu: `→` opens it) and 标星, plus 仓库外链
   (the repository's links; the list has no repository headings); arrow keys

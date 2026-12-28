@@ -343,8 +343,11 @@ FAKE
   # conversation and says so
   cat >"$STATE/fake-session-ask" <<FAKE
 #!/usr/bin/env bash
-head -n1 >>"$STATE/session-ask.log"
+IFS= read -r question
+printf '%s\n' "\$question" >>"$STATE/session-ask.log"
 cat >/dev/null
+# a search that takes a while (the page closes and reloads meanwhile)
+[[ "\$question" == *慢* ]] && sleep 4
 echo provider=fake >&2
 echo '{"matches":[{"n":1,"why":"fake agent: the newest conversation"}]}'
 FAKE

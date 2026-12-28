@@ -1,8 +1,8 @@
 // tier: scenario — a single-page case; runs when a change's covers select it (docs/remote-access.md "Testing locally")
 // covers: web/src/features/session-global-search*.tsx
 // covers: web/src/features/session-list.tsx web/src/features/session-header.tsx
-// covers: native/wezdeck-host/session_catalog*.go native/wezdeck-host/session_search_ask.go
-// covers: web/src/features/session-global-search-ask.ts
+// covers: native/wezdeck-host/session_catalog*.go native/wezdeck-host/session_search_ask*.go
+// covers: web/src/features/session-search-store.ts
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -98,9 +98,10 @@ describe.runIf(attention && devicesFile)('Global session search', () => {
         .toBe(true)
       await input.fill('资源阈值')
       await page.locator(`[data-search-session="${ids[0]}"]`).waitFor()
-      expect(
-        await page.locator(`[data-search-session="${ids[1]}"]`).count(),
-      ).toBe(0)
+      // the last results stay until the next land
+      await expect
+        .poll(() => page.locator(`[data-search-session="${ids[1]}"]`).count())
+        .toBe(0)
       await page.locator(`[data-search-session="${ids[0]}"]`).click()
       await page.getByText('修复资源阈值刻度').waitFor()
       await page.getByText('核对两块硬盘').waitFor()
@@ -140,6 +141,46 @@ describe.runIf(attention && devicesFile)('Global session search', () => {
         ),
       ).toBe(true)
 
+      // typing never moves the dialog or empties the list between letters
+      // (2026-12-28: it jumped on every key)
+      await input.fill('')
+      await page.locator(`[data-search-session="${ids[1]}"]`).waitFor()
+      await sheet.evaluate(async (element) => {
+        await Promise.all(element.getAnimations().map((a) => a.finished))
+        const w = window as unknown as { frames: Array<string>; on: boolean }
+        w.frames = []
+        w.on = true
+        const sample = () => {
+          const box = element.getBoundingClientRect()
+          const list = element.querySelector(
+            '[data-testid=session-search-list]',
+          )
+          w.frames.push(
+            [
+              box.top,
+              box.height,
+              list?.getBoundingClientRect().top,
+              list?.clientWidth,
+              element.querySelector('[data-search-session]') ? 'rows' : 'empty',
+            ].join(' '),
+          )
+          if (w.on) requestAnimationFrame(sample)
+        }
+        sample()
+      })
+      // slower than the 180 ms debounce: every letter searches
+      await input.pressSequentially('repo-0', { delay: 260 })
+      await page
+        .locator('[data-testid=session-search-list][data-shown="repo-0"]')
+        .waitFor()
+      const frames = await page.evaluate(() => {
+        const w = window as unknown as { frames: Array<string>; on: boolean }
+        w.on = false
+        return w.frames
+      })
+      expect(frames.length).toBeGreaterThan(30)
+      expect([...new Set(frames)]).toHaveLength(1)
+
       // 让 agent 找: Ctrl+Enter hands the words to the host's agent (the
       // stack's stand-in picks the newest), whose pick says why
       await input.fill('pollo 那个升级的会话')
@@ -154,6 +195,40 @@ describe.runIf(attention && devicesFile)('Global session search', () => {
         .waitFor()
       await page.locator(`[data-search-session="${ids[0]}"]`).click()
       await page.getByText('核对两块硬盘').waitFor()
+
+      // in the background: closed and reloaded while the agent looks (the
+      // stand-in takes 4 s for 慢), it still says so; the search is listed
+      await page.keyboard.press('Escape')
+      await sheet.waitFor({ state: 'hidden' })
+      await page.keyboard.press('/')
+      await input.fill('慢慢找的会话')
+      await input.press('Control+Enter')
+      await page
+        .locator('[data-testid=session-search-ask-results][data-stage=running]')
+        .waitFor()
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () =>
+              localStorage
+                .getItem('wezdeck-session-search-recent')
+                ?.includes('"stage":"running","job"') ?? false,
+          ),
+        )
+        .toBe(true)
+      await page.keyboard.press('Escape')
+      await page.reload()
+      await hydrated(page)
+      await page.getByRole('button', { name: '查看', exact: true }).click()
+      await page
+        .locator('[data-testid=session-search-ask-results][data-stage=done]')
+        .waitFor()
+      await input.fill('')
+      const recent = page.getByTestId('session-search-recents')
+      await recent.getByText('慢慢找的会话').waitFor()
+      await recent.getByText('资源阈值').waitFor()
+      if (process.env.WEZDECK_SHOT)
+        await page.screenshot({ path: process.env.WEZDECK_SHOT + '.wide.png' })
     } finally {
       await browser.close()
       rmSync(dir, { recursive: true, force: true })

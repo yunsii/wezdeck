@@ -183,6 +183,10 @@ msgstr "{more} earlier steps"
 msgid "{n} comments in {files} files"
 msgstr "{n} comments in {files} files"
 
+#: src/features/session-global-search-recents.tsx:16
+msgid "{n} found"
+msgstr "{n} found"
+
 #: src/features/console-usage.tsx:112
 msgid "{n} h"
 msgstr "{n} h"
@@ -881,7 +885,7 @@ msgstr "Archived ticket"
 msgid "Archiving session…"
 msgstr "Archiving session…"
 
-#: src/features/session-global-search-results.tsx:97
+#: src/features/session-global-search-agent.tsx:82
 msgid "Ask an agent to find “{asked}”"
 msgstr "Ask an agent to find “{asked}”"
 
@@ -894,8 +898,8 @@ msgid "Ask manager to resolve conflict"
 msgstr "Ask manager to resolve conflict"
 
 #: src/features/session-global-search-results.tsx:262
-msgid "Asking the agent · {seconds}s"
-msgstr "Asking the agent · {seconds}s"
+#~ msgid "Asking the agent · {seconds}s"
+#~ msgstr "Asking the agent · {seconds}s"
 
 #: src/features/ticket-reply.tsx:329
 msgid "Assumptions"
@@ -1440,6 +1444,7 @@ msgstr "Claude wants to leave plan mode and start on this plan"
 #: src/features/code-review.tsx:395
 #: src/features/me-agent-repo-permissions.tsx:123
 #: src/features/me-agent-repo-permissions.tsx:127
+#: src/features/session-global-search-recents.tsx:44
 msgid "Clear"
 msgstr "Clear"
 
@@ -1790,11 +1795,11 @@ msgstr "context usage"
 #~ msgid "Continue in a new session"
 #~ msgstr "Continue in a new session"
 
-#: src/features/session-global-search.tsx:209
+#: src/features/session-global-search.tsx:230
 msgid "Conversation"
 msgstr "Conversation"
 
-#: src/features/session-global-search.tsx:175
+#: src/features/session-global-search-open.ts:67
 msgid "Conversation startup is still in progress"
 msgstr "Conversation startup is still in progress"
 
@@ -2713,6 +2718,7 @@ msgstr "failed"
 #: src/features/disk-reclaim-control.tsx:177
 #: src/features/host-schedule.tsx:139
 #: src/features/session-chat-badges.tsx:34
+#: src/features/session-global-search-recents.tsx:16
 msgid "Failed"
 msgstr "Failed"
 
@@ -2868,8 +2874,16 @@ msgid "Found both metrics_v1 and metrics_v2. Should I read from metrics_v2?"
 msgstr "Found both metrics_v1 and metrics_v2. Should I read from metrics_v2?"
 
 #: src/features/session-global-search-results.tsx:265
-msgid "Found by the agent · {found}"
-msgstr "Found by the agent · {found}"
+#~ msgid "Found by the agent · {found}"
+#~ msgstr "Found by the agent · {found}"
+
+#: src/features/session-global-search-agent.tsx:167
+msgid "Found by the agent · {found} · {when}"
+msgstr "Found by the agent · {found} · {when}"
+
+#: src/features/session-global-search-agent.tsx:166
+msgid "Found by the agent · {when}"
+msgstr "Found by the agent · {when}"
 
 #: src/features/ticket-quick-manual.tsx:233
 msgid "From"
@@ -3055,7 +3069,7 @@ msgstr "Hide files"
 msgid "Hide initial prompt"
 msgstr "Hide initial prompt"
 
-#: src/features/session-global-search-results.tsx:208
+#: src/features/session-global-search-rows.tsx:59
 msgid "History"
 msgstr "History"
 
@@ -3391,7 +3405,7 @@ msgstr "Keep worktree"
 msgid "Keyboard shortcuts"
 msgstr "Keyboard shortcuts"
 
-#: src/features/session-global-search-results.tsx:274
+#: src/features/session-global-search-agent.tsx:67
 msgid "Keyword results"
 msgstr "Keyword results"
 
@@ -3555,7 +3569,7 @@ msgstr "Load earlier"
 msgid "Load earlier ({start} more)"
 msgstr "Load earlier ({start} more)"
 
-#: src/features/session-global-search-results.tsx:150
+#: src/features/session-global-search-results.tsx:181
 msgid "Load more"
 msgstr "Load more"
 
@@ -3607,7 +3621,7 @@ msgstr "Loading WSL tasks…"
 #: src/features/console-shared.tsx:86
 #: src/features/host-file-body.tsx:26
 #: src/features/repo-links.tsx:149
-#: src/features/session-global-search-results.tsx:150
+#: src/features/session-global-search-results.tsx:181
 #: src/features/session-header.tsx:327
 #: src/features/session-skeleton.tsx:21
 msgid "Loading…"
@@ -4248,11 +4262,11 @@ msgstr "No sent messages recorded yet."
 msgid "No session titles recorded yet."
 msgstr "No session titles recorded yet."
 
-#: src/features/session-global-search-results.tsx:138
+#: src/features/session-global-search-results.tsx:169
 msgid "No sessions match that search."
 msgstr "No sessions match that search."
 
-#: src/features/session-global-search-results.tsx:137
+#: src/features/session-global-search-results.tsx:168
 msgid "No sessions match that search. Ctrl+Enter asks an agent."
 msgstr "No sessions match that search. Ctrl+Enter asks an agent."
 
@@ -4557,7 +4571,7 @@ msgstr "Only this trace"
 msgid "Only up to {MAX_IMAGES} images fit in one message"
 msgstr "Only up to {MAX_IMAGES} images fit in one message"
 
-#: src/features/session-global-search-results.tsx:208
+#: src/features/session-global-search-rows.tsx:59
 #: src/features/session-tickets.tsx:132
 #: src/features/session-tickets.tsx:272
 #: src/features/ticket-pipeline.tsx:211
@@ -4819,7 +4833,7 @@ msgstr "parked"
 msgid "Part"
 msgstr "Part"
 
-#: src/features/session-global-search-results.tsx:128
+#: src/features/session-global-search-results.tsx:159
 msgid "Partial matches"
 msgstr "Partial matches"
 
@@ -5156,7 +5170,7 @@ msgstr "Recall the last sent message (when empty)"
 msgid "Recent commits"
 msgstr "Recent commits"
 
-#: src/features/session-global-search-results.tsx:130
+#: src/features/session-global-search-results.tsx:161
 msgid "Recent conversations"
 msgstr "Recent conversations"
 
@@ -5166,6 +5180,10 @@ msgstr "Recent conversations"
 #: src/features/session-global-search-preview.tsx:62
 msgid "Recent requests"
 msgstr "Recent requests"
+
+#: src/features/session-global-search-recents.tsx:36
+msgid "Recent searches"
+msgstr "Recent searches"
 
 #: src/features/composer-suggest-list.tsx:93
 msgid "Recent sent messages"
@@ -5929,6 +5947,10 @@ msgstr "Saving writes api.kimi.ai/coding/, ANTHROPIC_API_KEY, all Claude tiers, 
 msgid "Saving…"
 msgstr "Saving…"
 
+#: src/features/session-global-search-agent.tsx:94
+msgid "Say what you remember and let an agent find it"
+msgstr "Say what you remember and let an agent find it"
+
 #: src/features/me-autotitle.tsx:444
 #: src/features/me-autotitle.tsx:446
 msgid "Scan interval"
@@ -5996,6 +6018,10 @@ msgstr "Scroll to the open session"
 msgid "Search"
 msgstr "Search"
 
+#: src/features/session-global-search-agent.tsx:178
+msgid "Search again"
+msgstr "Search again"
+
 #: src/features/repo-links.tsx:297
 msgid "Search links"
 msgstr "Search links"
@@ -6012,13 +6038,13 @@ msgstr "Search name or description"
 msgid "Search or filter the list"
 msgstr "Search or filter the list"
 
-#: src/features/session-global-search-results.tsx:129
+#: src/features/session-global-search-results.tsx:160
 msgid "Search results"
 msgstr "Search results"
 
-#: src/features/session-global-search-results.tsx:77
-#: src/features/session-global-search-results.tsx:78
-#: src/features/session-global-search.tsx:209
+#: src/features/session-global-search-results.tsx:90
+#: src/features/session-global-search-results.tsx:91
+#: src/features/session-global-search.tsx:230
 #: src/features/session-list.tsx:113
 msgid "Search sessions"
 msgstr "Search sessions"
@@ -6039,6 +6065,10 @@ msgstr "Search worktrees"
 #: src/features/session-skills.tsx:229
 msgid "Searching members…"
 msgstr "Searching members…"
+
+#: src/features/session-global-search-recents.tsx:15
+msgid "Searching…"
+msgstr "Searching…"
 
 #: src/features/console-shell.tsx:404
 msgid "Sections"
@@ -6940,7 +6970,11 @@ msgstr "Text only"
 msgid "The agent asks:"
 msgstr "The agent asks:"
 
-#: src/features/session-global-search-results.tsx:300
+#: src/features/session-global-search.tsx:130
+msgid "The agent found {n} for “{q}”"
+msgstr "The agent found {n} for “{q}”"
+
+#: src/features/session-global-search-agent.tsx:212
 msgid "The agent found no conversation that fits. Say it another way, or add when or where it was."
 msgstr "The agent found no conversation that fits. Say it another way, or add when or where it was."
 
@@ -6961,25 +6995,37 @@ msgstr "The agent is asking you"
 msgid "The agent is asking you (question {number} of {total})"
 msgstr "The agent is asking you (question {number} of {total})"
 
+#: src/features/session-global-search-agent.tsx:162
+msgid "The agent is looking · {seconds}s"
+msgstr "The agent is looking · {seconds}s"
+
 #: src/features/session-detail-notices.tsx:44
 msgid "The agent is no longer running in this terminal. Sending a message starts it."
 msgstr "The agent is no longer running in this terminal. Sending a message starts it."
 
 #: src/features/session-global-search-results.tsx:261
-msgid "The agent is reading {candidates} conversations · {seconds}s"
-msgstr "The agent is reading {candidates} conversations · {seconds}s"
+#~ msgid "The agent is reading {candidates} conversations · {seconds}s"
+#~ msgstr "The agent is reading {candidates} conversations · {seconds}s"
 
 #: src/features/ticket-reply.tsx:202
 msgid "The agent is waiting for your answer"
 msgstr "The agent is waiting for your answer"
 
-#: src/features/session-global-search-results.tsx:264
+#: src/features/session-global-search-agent.tsx:164
 msgid "The agent search failed"
 msgstr "The agent search failed"
+
+#: src/features/session-global-search.tsx:131
+msgid "The agent search for “{q}” failed"
+msgstr "The agent search for “{q}” failed"
 
 #: src/features/session-tags-editor.tsx:360
 msgid "The agent started without output-rate telemetry; the session restarts with it once idle"
 msgstr "The agent started without output-rate telemetry; the session restarts with it once idle"
+
+#: src/features/session-global-search-agent.tsx:81
+msgid "The agent's answer · {standing}"
+msgstr "The agent's answer · {standing}"
 
 #: src/features/ticket-quick-manual.tsx:271
 msgid "The behaviour, error or data you actually observed"
@@ -7040,9 +7086,9 @@ msgid "The previous session request expired. Start a new one."
 msgstr "The previous session request expired. Start a new one."
 
 #: src/features/session-commands.tsx:73
+#: src/features/session-global-search-open.ts:44
+#: src/features/session-global-search-open.ts:64
 #: src/features/session-global-search-preview.tsx:32
-#: src/features/session-global-search.tsx:152
-#: src/features/session-global-search.tsx:172
 msgid "The requested conversation did not start"
 msgstr "The requested conversation did not start"
 
@@ -7493,7 +7539,7 @@ msgstr "Truncated at 64 KB — check the terminal for the full payload."
 msgid "Trust this worktree and continue"
 msgstr "Trust this worktree and continue"
 
-#: src/features/session-global-search-results.tsx:295
+#: src/features/session-global-search-agent.tsx:207
 msgid "Try again"
 msgstr "Try again"
 
@@ -7610,7 +7656,7 @@ msgstr "Unstar"
 
 #: src/features/session-commands.tsx:249
 #: src/features/session-global-search-preview.tsx:45
-#: src/features/session-global-search-results.tsx:186
+#: src/features/session-global-search-rows.tsx:37
 #: src/features/session-header.tsx:281
 #: src/features/session-header.tsx:283
 #: src/features/session-info.tsx:227
@@ -7661,7 +7707,7 @@ msgid "Updating your selection…"
 msgstr "Updating your selection…"
 
 #: src/components/deck/bar.tsx:42
-#: src/features/session-global-search-results.tsx:132
+#: src/features/session-global-search-results.tsx:163
 msgid "Updating…"
 msgstr "Updating…"
 
@@ -7744,6 +7790,10 @@ msgstr "via {handler}"
 #: src/features/ticket-header.tsx:119
 msgid "via {handlerRepo}"
 msgstr "via {handlerRepo}"
+
+#: src/features/session-global-search.tsx:136
+msgid "View"
+msgstr "View"
 
 #: src/features/host-file-image.tsx:66
 msgid "View as"
@@ -8328,6 +8378,10 @@ msgstr "Yesterday"
 #: src/features/ticket-thread-view.tsx:14
 msgid "You (initiator)"
 msgstr "You (initiator)"
+
+#: src/features/session-global-search-agent.tsx:186
+msgid "You can close this or search for something else; you will be told when it is done."
+msgstr "You can close this or search for something else; you will be told when it is done."
 
 #: src/features/session-new-job.tsx:465
 msgid "You can continue chatting here as soon as the session is ready…"

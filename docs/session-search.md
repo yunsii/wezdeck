@@ -7,6 +7,18 @@ archived, automatically created checkouts that can be restored from their
 retained branches. It is not limited to the current tmux server or repository.
 The session list underneath does not reorder or filter.
 
+The sheet holds still while you type: the desktop dialog has one height
+(`min(85dvh, 46rem)`), the row under the box is always there, and the last
+results stay until the next ones land (no skeleton between two letters). The
+letters of an unfinished IME word do not search. A query typed again within
+30 minutes shows its rows at once and refreshes under them.
+
+With an empty box, 最近搜索 comes above the recent conversations: the last
+eight searches of this device (localStorage; a keyword search counts once a
+result was opened or Enter pressed), agent searches with how they stand.
+Picking one repeats it, or shows the agent's answer; 清除 keeps only searches
+still running.
+
 ## Scope
 
 `session.search {q,offset,limit}` matches case-insensitive terms across the
@@ -44,11 +56,21 @@ Keyword search needs a word that is in a field. When you only remember what
 the work was ("pollo 那个升级 zod 的会话" — its title had since moved on to
 an i18n bug), `Ctrl+Enter` (`⌘+Enter`) in the search box, or the
 「让 agent 找」 row under it, asks an agent instead
-(`session-global-search-ask.ts`). `session.search.ask {q}` (a write: it
+(`session-search-store.ts`). `session.search.ask {q}` (a write: it
 spends a model call) answers a job handle and `session.search.ask.job {job}`
 reports `running` / `done` (`items`, each a search result plus `why`) /
-`failed` (`error`); the poll stays on the transport that took the write,
-like `session.open.job`. The host (`session_search_ask.go`) hands the newest
+`failed` (`error`).
+
+It runs in the background: type another search, close the sheet, change page
+or reload, and the page keeps following the job. If the sheet is closed when
+it ends, a toast says so (查看 opens the answer); in the sheet, the row under
+the box does. It is also in 最近搜索 (`/`, then `Tab`). Each job is a private
+0600 file under `session-asks/` beside the catalog
+(`session_search_ask_store.go`), shared by the relay and local host
+processes, kept 7 days, at most 50. A search whose host process is gone
+reads as failed.
+
+The host (`session_search_ask.go`) hands the newest
 400 search candidates to one read-only, single-shot agent via
 `scripts/runtime/session-search-ask.sh` → `provider.sh`: per conversation
 its date, repository, worktree, title, last eight tasks and a request
@@ -57,13 +79,18 @@ excerpt, plus the repository aliases. Claude goes first on a light model
 over ~56 KB on 2026-12-24), then the providers the auto-title settings
 enable. It returns up to eight `{n, why}` picks; numbers it invents or
 repeats are dropped, and picks fold to one row per WezDeck session. The same
-question (case and spacing aside) within ten minutes on an unchanged catalog
-reuses the answer; at most two run at once; the agent gets 120 s. Transcript
+question (case and spacing aside) within 24 hours reuses the answer (10
+minutes when it found nothing); the answer says how old it is, and 重新找
+(`fresh: true`) asks again. The file keeps the picks, and the rows are
+rebuilt from the current catalog, so titles and open state are today's; at
+most two run at once; the agent gets 120 s. Transcript
 bodies are not read — the same metadata as keyword search, matched by
-meaning. Logged `session_search_ask` (`outcome`, `q_chars`, `candidates`,
-`matches`, `provider`, `ms`, `error`; never the question), traced
+meaning. Logged `session_search_ask` (`outcome`, `q_chars`, `age_ms`,
+`candidates`, `matches`, `provider`, `ms`, `error`; never the question), traced
 `session-search-ask` (`stage` = `start` \| `done` \| `failed` \| `error` \|
-`pick`, `ms`, `n`, `candidates`, `provider`, `rank`). The test stack swaps in
+`pick` \| `reused` \| `resume` \| `notify`, `ms`, `n`, `candidates`,
+`provider`, `rank`). Picking from 最近搜索 traces
+`session-search-recent` (`kind`). The test stack swaps in
 `WEZDECK_SESSION_ASK_CMD` (no model call).
 
 ## Index

@@ -5,7 +5,8 @@ package main
 // every search candidate's metadata (date, repository and its aliases, title,
 // task timeline, a request excerpt) to one single-shot agent, which picks the
 // conversations that fit and says why. A job like session.open: the write
-// answers a handle, session.search.ask.job reports running / done / failed.
+// answers a handle, session.search.ask.job reports running / done / failed;
+// jobs live on disk (session_search_ask_store.go).
 // The host CLI runs through scripts/runtime/session-search-ask.sh →
 // skills/adversarial-review/lib/provider.sh (read-only).
 
@@ -36,9 +37,6 @@ const (
 	askMaxCandidates = 400
 	askMaxMatches    = 8
 	askMaxRunning    = 2
-	// the same question again within this, on an unchanged catalog: the
-	// answer already found
-	askReuse = 10 * time.Minute
 )
 
 type askMatch struct {
@@ -46,6 +44,7 @@ type askMatch struct {
 	Why string `json:"why,omitempty"`
 }
 
+// askJob: what the page polls — the record with its rows filled in.
 type askJob struct {
 	Job        string     `json:"job"`
 	Stage      string     `json:"stage"` // running | done | failed
@@ -55,14 +54,11 @@ type askJob struct {
 	Error      string     `json:"error,omitempty"`
 	CreatedAt  int64      `json:"created_at"`
 	Ms         int64      `json:"ms,omitempty"`
-	query      string
-	indexedAt  int64
 }
 
-var askJobs struct {
-	sync.Mutex
-	items map[string]*askJob
-}
+// askStart: one start at a time, so the same question asked twice at once
+// does not run twice.
+var askStart sync.Mutex
 
 // runSessionAskFunc is injectable for tests.
 var runSessionAskFunc = runSessionAskCLI
@@ -74,6 +70,8 @@ func normalizeAskQuery(q string) string {
 func startSessionAsk(args json.RawMessage) (any, error) {
 	var request struct {
 		Query string `json:"q"`
+		// Fresh: ask again even when a kept answer would do
+		Fresh bool `json:"fresh"`
 	}
 	if json.Unmarshal(args, &request) != nil {
 		return nil, errors.New("session.search.ask: bad arguments")
@@ -82,23 +80,15 @@ func startSessionAsk(args json.RawMessage) (any, error) {
 	if request.Query == "" || len([]rune(request.Query)) > 300 {
 		return nil, errors.New("session.search.ask: say what you are looking for (up to 300 characters)")
 	}
-	entries, indexedAt, _ := catalogSnapshot()
+	entries, _, _ := catalogSnapshot()
 	key := normalizeAskQuery(request.Query)
-	askJobs.Lock()
-	if askJobs.items == nil {
-		askJobs.items = map[string]*askJob{}
-	}
+	askStart.Lock()
+	defer askStart.Unlock()
 	running := 0
-	for id, prior := range askJobs.items {
-		age := time.Since(time.UnixMilli(prior.CreatedAt))
-		if age > time.Hour {
-			delete(askJobs.items, id)
-			continue
-		}
-		if prior.query == key && (prior.Stage == "running" ||
-			(prior.Stage == "done" && age < askReuse && prior.indexedAt == indexedAt)) {
-			askJobs.Unlock()
-			hostlog.Logf("session_search_ask", "outcome=reused stage=%s q_chars=%d", prior.Stage, len([]rune(request.Query)))
+	for _, prior := range listAskRecords() {
+		if prior.Query == key && prior.reusable() && (!request.Fresh || prior.Stage == "running") {
+			hostlog.Logf("session_search_ask", "outcome=reused stage=%s q_chars=%d age_ms=%d",
+				prior.Stage, len([]rune(request.Query)), prior.age().Milliseconds())
 			return map[string]any{"v": 1, "ok": true, "job": prior.Job}, nil
 		}
 		if prior.Stage == "running" {
@@ -106,23 +96,15 @@ func startSessionAsk(args json.RawMessage) (any, error) {
 		}
 	}
 	if running >= askMaxRunning {
-		askJobs.Unlock()
 		return nil, errors.New("session.search.ask: two searches are already running; try again when one finishes")
 	}
-	job := &askJob{Job: newDiagID(), Stage: "running", CreatedAt: time.Now().UnixMilli(),
-		query: key, indexedAt: indexedAt}
-	askJobs.items[job.Job] = job
-	askJobs.Unlock()
-	go runSessionAsk(job.Job, request.Query, entries)
-	return map[string]any{"v": 1, "ok": true, "job": job.Job}, nil
-}
-
-func setAskJob(id string, change func(*askJob)) {
-	askJobs.Lock()
-	defer askJobs.Unlock()
-	if job := askJobs.items[id]; job != nil {
-		change(job)
+	record := askRecord{Job: newDiagID(), Query: key, Stage: "running",
+		CreatedAt: time.Now().UnixMilli(), Pid: os.Getpid()}
+	if err := writeAskRecord(record); err != nil {
+		return nil, fmt.Errorf("session.search.ask: %w", err)
 	}
+	go runSessionAsk(record, request.Query, entries)
+	return map[string]any{"v": 1, "ok": true, "job": record.Job}, nil
 }
 
 func sessionAskStatus(args json.RawMessage) (any, error) {
@@ -132,16 +114,16 @@ func sessionAskStatus(args json.RawMessage) (any, error) {
 	if json.Unmarshal(args, &request) != nil || len(request.Job) > 100 {
 		return nil, errors.New("session.search.ask.job: bad arguments")
 	}
-	askJobs.Lock()
-	defer askJobs.Unlock()
-	job := askJobs.items[request.Job]
-	if job == nil {
+	r, ok := readAskRecord(request.Job)
+	if !ok {
 		return nil, errors.New("session.search.ask.job: job not found")
 	}
-	return map[string]any{"v": 1, "ok": true, "job": *job}, nil
+	return map[string]any{"v": 1, "ok": true, "job": askJob{Job: r.Job, Stage: r.Stage,
+		Items: askItems(r.Picks), Candidates: r.Candidates, Provider: r.Provider,
+		Error: r.Error, CreatedAt: r.CreatedAt, Ms: r.Ms}}, nil
 }
 
-func runSessionAsk(id, query string, entries map[string]catalogEntry) {
+func runSessionAsk(record askRecord, query string, entries map[string]catalogEntry) {
 	started := time.Now()
 	live, _ := liveSessions()
 	aliases := repoAliases()
@@ -158,18 +140,19 @@ func runSessionAsk(id, query string, entries map[string]catalogEntry) {
 	if err == nil {
 		items, err = parseSessionAskOutput(raw, candidates)
 	}
-	if err == nil {
-		items = groupAskBySession(items, live)
-	}
 	ms := time.Since(started).Milliseconds()
-	setAskJob(id, func(j *askJob) {
-		j.Candidates, j.Provider, j.Ms = len(candidates), provider, ms
-		if err != nil {
-			j.Stage, j.Error = "failed", strutil.Clip(err.Error(), 300)
-		} else {
-			j.Stage, j.Items = "done", items
+	record.Candidates, record.Provider, record.Ms = len(candidates), provider, ms
+	if err != nil {
+		record.Stage, record.Error = "failed", strutil.Clip(err.Error(), 300)
+	} else {
+		record.Stage = "done"
+		for _, item := range items {
+			record.Picks = append(record.Picks, askPick{Key: item.Key, Why: item.Why})
 		}
-	})
+	}
+	if saveErr := writeAskRecord(record); saveErr != nil {
+		hostlog.Logf("session_search_ask", "outcome=save_failed error=%q", saveErr.Error())
+	}
 	outcome := "done"
 	if err != nil {
 		outcome = "failed"
