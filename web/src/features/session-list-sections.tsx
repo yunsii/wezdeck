@@ -14,9 +14,6 @@ import { trace } from '#/lib/client-trace'
 import { cn } from '#/lib/utils'
 import type { SessionChat } from './session-chats'
 import { useJumpKeys } from './session-row-moves'
-import { useRowPlacement } from './session-placement'
-import { useCloseRowMenu } from './session-row-menu'
-import { useDeviceState } from './device-state'
 import { ChatListItem } from './session-list-item'
 import { ROW_PRESENCE } from './session-row-motion'
 import type { ViewRepoGroup } from './session-view-groups'
@@ -65,12 +62,6 @@ export function ListSectionBlock({
     }
   }
   const jumpKey = useJumpKeys(rows.map((chat) => chat.key))
-  // drag only a whole, open part: a folded 已处理 shows one row
-  const { listProps, drag } = useRowPlacement(
-    section.chats,
-    useDeviceState().state === 'approved' && (open || !foldable),
-    useCloseRowMenu(),
-  )
   const Chevron = open ? ChevronDown : ChevronRight
   const label = (
     <>
@@ -103,7 +94,7 @@ export function ListSectionBlock({
           </Button>
         </h2>
       ) : null}
-      <ul className="chat-list relative" {...listProps}>
+      <ul className="chat-list">
         <AnimatePresence initial={false}>
           {rows.map((chat) => (
             <ChatListItem
@@ -119,18 +110,9 @@ export function ListSectionBlock({
               replace={replace}
               preview={previewOf(chat)}
               timeOf={timeOf}
-              dragging={drag?.key === chat.key}
             />
           ))}
         </AnimatePresence>
-        {drag ? (
-          <li
-            aria-hidden
-            data-testid="place-line"
-            className="pointer-events-none absolute inset-x-3 z-10 h-0.5 rounded-full bg-brand-running"
-            style={{ top: drag.line - 1 }}
-          />
-        ) : null}
       </ul>
     </m.section>
   )

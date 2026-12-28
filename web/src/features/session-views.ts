@@ -10,6 +10,7 @@
 //                instead of moving it to another section. The membership is
 //                the host's (session_inbox.go), so every device and every
 //                reload show the same list.
+//                置底 keeps a session under the rest, whatever happens to it.
 //   · 已处理 handled — the rest, folded, by when you put it away
 // The state is the avatar's dot. Alt+J / Alt+K / Alt+L walk 需要你 /
 // 已完成 / 运行中 in this order.
@@ -111,7 +112,8 @@ export function sectionTime(row: Row, section = listSectionOf(row)): number {
   return Math.max(row.inbox?.event_at ?? 0, started)
 }
 
-/** the rows of `sections`, section by section, each newest first */
+/** the rows of `sections`, section by section, each newest first; those kept
+ *  at the bottom (置底) after the rest of their section */
 export function queueRows<TRow extends Row>(
   rows: Array<TRow>,
   sections: Array<QueueSection>,
@@ -120,7 +122,11 @@ export function queueRows<TRow extends Row>(
   for (const section of sections)
     for (const row of rows
       .filter((item) => sectionOf(item) === section)
-      .sort((a, b) => sectionTime(b) - sectionTime(a)))
+      .sort(
+        (a, b) =>
+          Number(Boolean(a.inbox?.sunk)) - Number(Boolean(b.inbox?.sunk)) ||
+          sectionTime(b) - sectionTime(a),
+      ))
       out.push({ row, active: !isReadItem(row) })
   return out
 }

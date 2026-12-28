@@ -90,10 +90,8 @@ export type SessionInbox = {
   event_at?: number
   /** when you last put it away (处理完 / 稍后): the 已处理 order */
   handled_at?: number
-  /** a hand placement (拖动排序, session-placement.ts): sort at sort_at while
-   *  the row's own sort time is still sort_base */
-  sort_at?: number
-  sort_base?: number
+  /** 置底: below the rest of the live list, whatever happens, until undone */
+  sunk?: boolean
 }
 
 export type SessionActivity = {

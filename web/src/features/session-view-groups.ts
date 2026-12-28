@@ -4,15 +4,14 @@
 // session of its own would, and come back with their next event. A row sorts
 // by the newest of its sessions' times. A row read but not yet handled
 // is `handled`: dimmed, like read mail, until you mark it 处理完. A row you
-// dragged into place (session-placement.ts) sorts at that place until its
-// own time moves — any new event, turn or 处理完 puts it back in time order.
+// put at the bottom (置底, `inbox.sunk`) stays below the rest of the live
+// list, newest first among its like: no event, question or turn lifts it.
 import type { ChatRepoGroup, SessionChat } from './session-chats'
 import { needsYou } from './console-sessions'
 import { resolveChatFocus, rowRepoLabel } from './session-chats'
 import {
   LIST_SECTIONS,
   isReadItem,
-  isRunningItem,
   listSectionOf,
   sectionOf,
   sectionTime,
@@ -26,10 +25,10 @@ export type ViewChat = SessionChat & {
   handled?: boolean
   /** the time it sorts by in its section (shown on the row) */
   at?: number
-  /** where it sorts: `at`, or the place you dragged it to */
-  sortAt?: number
-  /** dragged into place (拖动排序) and not yet moved by an event */
-  placed?: boolean
+  /** 置底: below the rest of the live list */
+  sunk?: boolean
+  /** every session of the row, those in the other part of the list too */
+  memberIds?: Array<string>
 }
 /** one section of the list, shaped like a repository group for the readers
  *  that walk `chats` (reveal, trace, Space) */
@@ -78,10 +77,7 @@ function partOf(chat: SessionChat, list: ListSection): SessionChat | undefined {
 export function listGroups(
   painted: Array<ChatRepoGroup>,
 ): Array<ViewRepoGroup> {
-  const placed = new Map<
-    ListSection,
-    Array<ViewChat & { at: number; sortAt: number }>
-  >()
+  const parts = new Map<ListSection, Array<ViewChat & { at: number }>>()
   for (const { chats } of painted)
     for (const list of LIST_SECTIONS)
       for (const chat of chats) {
@@ -98,46 +94,38 @@ export function listGroups(
           at = Math.max(at, sectionTime(row, list))
           if (!isReadItem(row)) unread = true
         }
-        const own = part.sessions.filter((row) => listSectionOf(row) === list)
-        const hand = placementOf(own, at)
-        const rows = placed.get(list) ?? []
+        const rows = parts.get(list) ?? []
         rows.push({
           ...part,
           at,
-          sortAt: hand ?? at,
-          placed: hand !== undefined,
+          sunk: list === 'active' && isSunk(part.sessions),
+          memberIds: chat.sessions.map((row) => row.id),
           section: URGENCY[band],
           handled: list === 'active' && !unread,
         })
-        placed.set(list, rows)
+        parts.set(list, rows)
       }
   return LIST_SECTIONS.flatMap((key) => {
-    const rows = placed.get(key)
+    const rows = parts.get(key)
     if (!rows?.length) return []
-    rows.sort((a, b) => b.sortAt - a.sortAt || a.key.localeCompare(b.key))
+    rows.sort(
+      (a, b) =>
+        Number(a.sunk) - Number(b.sunk) ||
+        b.at - a.at ||
+        a.key.localeCompare(b.key),
+    )
     return [
       {
         key,
         label: key,
-        activity: rows[0].at,
+        activity: Math.max(...rows.map((row) => row.at)),
         chats: rows,
       },
     ]
   })
 }
 
-/** a row's hand placement, while it still holds: written against the row's
- *  sort time `at` (sort_base), and never for a row with a running turn */
-export function placementOf(
-  sessions: Array<SessionChat['sessions'][number]>,
-  at: number,
-): number | undefined {
-  if (sessions.some(isRunningItem)) return undefined
-  let hand: number | undefined
-  for (const row of sessions) {
-    const inbox = row.inbox
-    if (!inbox?.sort_at || inbox.sort_base !== at) continue
-    hand = Math.max(hand ?? 0, inbox.sort_at)
-  }
-  return hand
-}
+/** 置底 is per session; a row is down only when all of its sessions are, so
+ *  a session started later in the group brings it back up */
+export const isSunk = (sessions: Array<SessionChat['sessions'][number]>) =>
+  sessions.length > 0 && sessions.every((row) => Boolean(row.inbox?.sunk))

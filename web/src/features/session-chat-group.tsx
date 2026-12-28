@@ -23,7 +23,10 @@ import { requestNewSession } from './session-new'
 import { hasEditableGroupName } from './session-order'
 import { useGroupNameEditor } from './session-purpose'
 import { SessionRow } from './session-row'
-import { PlacedMark } from './placed-mark'
+import { SunkMark } from './sunk-mark'
+import { SinkMenuItem } from './session-inbox-menu'
+import { openSessionRowMenu } from './session-row-manage'
+import { isSunk } from './session-view-groups'
 import type { ViewChat } from './session-view-groups'
 import { GroupProgress, PendingMemberRow } from './session-spawn-rows'
 import { SessionTagsSlot, sessionRowTracks } from './session-tags-editor'
@@ -46,7 +49,7 @@ export function ChatGroupRow({
   timeOf: (ms?: number) => string
 }) {
   const { t } = useLingui()
-  const placed = 'placed' in chat && chat.placed
+  const sunk = isSunk(chat.sessions)
   const device = useDeviceState()
   const canEditGroup =
     device.state === 'approved' && hasEditableGroupName(chat.focus)
@@ -54,7 +57,6 @@ export function ChatGroupRow({
     worktrees: chat.worktrees,
     description: chat.purpose,
   })
-  const anchor = chat.sessions.find((session) => session.tmux_pane)
   const [collapsed, toggle] = useChatCollapsed(chat.key)
   const groupLabel = chat.purpose || chat.title
   // the header already names the group: its repo line holds just the place
@@ -82,6 +84,7 @@ export function ChatGroupRow({
       title={t`Expand sessions`}
       aria-label={groupAriaLabel}
       onClick={toggle}
+      onKeyDown={openSessionRowMenu}
       className={cn(
         'list-row w-full min-w-0 select-none text-left',
         CHAT_ROW_BOX,
@@ -131,7 +134,7 @@ export function ChatGroupRow({
             </span>
           </span>
           <span className="flex shrink-0 items-center gap-1.5 text-meta text-brand-label tabular-nums">
-            <PlacedMark placed={placed} />
+            <SunkMark sunk={sunk} />
             {timeOf(chat.focus.ts || chat.activity)}
           </span>
         </span>
@@ -169,6 +172,7 @@ export function ChatGroupRow({
       title={t`Collapse sessions`}
       aria-label={groupAriaLabel}
       onClick={toggle}
+      onKeyDown={openSessionRowMenu}
       className="flex min-h-8 w-full min-w-0 select-none items-center gap-1.5 px-3 py-1.5 text-left text-caption leading-5 text-brand-muted transition-colors hover:bg-brand-soft"
     >
       <ChevronDown
@@ -178,53 +182,20 @@ export function ChatGroupRow({
       />
       <GitFork size={12} className="shrink-0 text-brand-label" aria-hidden />
       <GroupHeaderLabel label={groupLabel} station={station} />
-      <PlacedMark placed={placed} />
+      <SunkMark sunk={sunk} />
       <span className="shrink-0 text-meta text-brand-label tabular-nums">
         {count}
       </span>
     </Button>
   )
-  const canStart = Boolean(anchor) && device.state === 'approved'
   return (
     <div>
-      {canEditGroup || canStart ? (
-        <ContextMenu.Root>
-          <ContextMenu.Trigger render={header} />
-          <ContextMenu.Portal>
-            <ContextMenu.Positioner className="z-[60]">
-              <ContextMenu.Popup
-                data-deck
-                data-testid="chat-group-menu"
-                className="motion-pop min-w-44 rounded-card border border-brand-edge bg-brand-surface p-1 text-body text-brand-text shadow-lg outline-none"
-              >
-                {canEditGroup ? (
-                  <ContextMenu.Item className={menuItemClass} onClick={edit}>
-                    <Pencil size={14} aria-hidden />
-                    {t`Edit group name`}
-                  </ContextMenu.Item>
-                ) : null}
-                {canStart && anchor ? (
-                  <ContextMenu.Item
-                    className={menuItemClass}
-                    onClick={() =>
-                      requestNewSession({
-                        repo: anchor.repo_root || chat.repoKey,
-                        anchor: anchor.id,
-                        group: chat.purpose || chat.title,
-                      })
-                    }
-                  >
-                    <Plus size={14} aria-hidden />
-                    {t`New session in this group`}
-                  </ContextMenu.Item>
-                ) : null}
-              </ContextMenu.Popup>
-            </ContextMenu.Positioner>
-          </ContextMenu.Portal>
-        </ContextMenu.Root>
-      ) : (
-        header
-      )}
+      <GroupMenu
+        header={header}
+        chat={chat}
+        sunk={sunk}
+        onEditName={canEditGroup ? edit : undefined}
+      />
       {sheet}
       {collapsed ? null : (
         <ul className="chat-sublist relative before:pointer-events-none before:absolute before:top-1.5 before:bottom-2 before:left-[18px] before:w-0.5 before:rounded-full before:bg-brand-edge">
@@ -253,6 +224,65 @@ export function ChatGroupRow({
         </ul>
       )}
     </div>
+  )
+}
+
+/** a group header's menu: its name, 置底 for all of it, a new session */
+function GroupMenu({
+  header,
+  chat,
+  sunk,
+  onEditName,
+}: {
+  header: React.ReactElement
+  chat: SessionChat | ViewChat
+  sunk: boolean
+  onEditName?: () => void
+}) {
+  const { t } = useLingui()
+  const anchor = chat.sessions.find((session) => session.tmux_pane)
+  // the whole group, the members already in 已处理 too: one of them coming
+  // back unmarked would lift the row
+  const ids =
+    ('memberIds' in chat && chat.memberIds) ||
+    chat.sessions.map((session) => session.id)
+  if (useDeviceState().state !== 'approved') return header
+  return (
+    <ContextMenu.Root>
+      <ContextMenu.Trigger render={header} />
+      <ContextMenu.Portal>
+        <ContextMenu.Positioner className="z-[60]">
+          <ContextMenu.Popup
+            data-deck
+            data-testid="chat-group-menu"
+            className="motion-pop min-w-44 rounded-card border border-brand-edge bg-brand-surface p-1 text-body text-brand-text shadow-lg outline-none"
+          >
+            {onEditName ? (
+              <ContextMenu.Item className={menuItemClass} onClick={onEditName}>
+                <Pencil size={14} aria-hidden />
+                {t`Edit group name`}
+              </ContextMenu.Item>
+            ) : null}
+            <SinkMenuItem ids={ids} sunk={sunk} className={menuItemClass} />
+            {anchor ? (
+              <ContextMenu.Item
+                className={menuItemClass}
+                onClick={() =>
+                  requestNewSession({
+                    repo: anchor.repo_root || chat.repoKey,
+                    anchor: anchor.id,
+                    group: chat.purpose || chat.title,
+                  })
+                }
+              >
+                <Plus size={14} aria-hidden />
+                {t`New session in this group`}
+              </ContextMenu.Item>
+            ) : null}
+          </ContextMenu.Popup>
+        </ContextMenu.Positioner>
+      </ContextMenu.Portal>
+    </ContextMenu.Root>
   )
 }
 

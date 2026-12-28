@@ -20,7 +20,6 @@ export function ChatListItem({
   timeOf,
   section,
   dimmed = false,
-  dragging = false,
 }: {
   chat: SessionChat | ViewChat
   selected?: string
@@ -30,8 +29,6 @@ export function ChatListItem({
   /** its band in the list (需要你 / 已完成 / 待跟进 / 进行中) */
   section?: QueueSection
   dimmed?: boolean
-  /** being dragged to a new place (session-placement) */
-  dragging?: boolean
 }) {
   const grouped =
     chat.sessions.length > 1 || Boolean(chat.spawn?.pending.length)
@@ -45,9 +42,7 @@ export function ChatListItem({
     <m.li
       {...presence}
       data-worktree={chat.title}
-      data-chat-row={chat.key}
-      data-placed={'placed' in chat && chat.placed ? '' : undefined}
-      data-dragging={dragging ? '' : undefined}
+      data-sunk={'sunk' in chat && chat.sunk ? '' : undefined}
       data-group={grouped ? '' : undefined}
       data-section={section}
       data-handled={dimmed ? true : undefined}
@@ -55,7 +50,7 @@ export function ChatListItem({
       // closing in its old place while its copy opens in the new: neither a
       // tap nor a screen reader should reach the copy that is going
       inert={!present}
-      className="relative data-[dragging]:opacity-50"
+      className="relative"
     >
       {grouped ? (
         <ChatGroupRow

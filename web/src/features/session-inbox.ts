@@ -1,5 +1,5 @@
 // 收件箱 writes (host `session.inbox`, session_inbox.go): read, 处理完,
-// 稍后, 标星. Each lands in the list cache at once — the row moves before
+// 稍后, 标星, 置底. Each lands in the list cache at once — the row moves before
 // the host answers — and a failed write re-reads the list, which puts it
 // back. The page that shows a session marks it read after a moment on
 // screen; it no longer clears the agent's state (the old seen-ack).
@@ -19,6 +19,9 @@ export type InboxOp =
   | 'snooze'
   | 'star'
   | 'unstar'
+  /** 置底: under the rest of the live list until `unsink` */
+  | 'sink'
+  | 'unsink'
   /** cancel a pending recycle (session_inbox_recycle.go) */
   | 'keep'
 
@@ -68,7 +71,12 @@ export function patchInbox(
     case 'archive':
       return {
         ...row,
-        inbox: { in: false, event_at: inbox.event_at, handled_at: now },
+        inbox: {
+          in: false,
+          event_at: inbox.event_at,
+          handled_at: now,
+          sunk: inbox.sunk,
+        },
       }
     case 'snooze':
       return until > now
@@ -79,6 +87,7 @@ export function patchInbox(
               snooze_until: until,
               event_at: inbox.event_at,
               handled_at: now,
+              sunk: inbox.sunk,
             },
           }
         : { ...row, inbox: { ...inbox, snooze_until: undefined } }
@@ -86,6 +95,9 @@ export function patchInbox(
       return { ...row, inbox: { ...inbox, in: true, starred: true } }
     case 'unstar':
       return { ...row, inbox: { ...inbox, starred: false } }
+    case 'sink':
+    case 'unsink':
+      return { ...row, inbox: { ...inbox, sunk: op === 'sink' } }
     case 'keep':
       return row
   }

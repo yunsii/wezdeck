@@ -1,11 +1,19 @@
 // A session row's 收件箱 actions in its context menu (session-row-menu.tsx):
 // 处理完 (out of the inbox until the agent wants you again), 稍后 (3 小时后 /
 // 1 天后 / 3 天后 / 1 周后 / 自定义; a new turn brings it back early), 标星
-// (stays under 待跟进). Writes go through session-inbox.ts.
+// (stays under 待跟进), 置底 (below the rest until undone). Writes go through session-inbox.ts.
 import { ContextMenu } from '@base-ui/react/context-menu'
 import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
-import { AlarmClock, Check, ChevronRight, Star, StarOff } from 'lucide-react'
+import {
+  AlarmClock,
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  Check,
+  ChevronRight,
+  Star,
+  StarOff,
+} from 'lucide-react'
 import { createContext, useContext, useState } from 'react'
 import { toast } from 'sonner'
 
@@ -228,7 +236,37 @@ export function InboxMenuItems({
         )}
         {inbox.starred ? t`Unstar` : t`Star`}
       </ContextMenu.Item>
+      <SinkMenuItem
+        ids={[row.id]}
+        sunk={Boolean(inbox.sunk)}
+        className={className}
+      />
     </>
+  )
+}
+
+/** 置底 / 取消置底, for one session or every session of a group */
+export function SinkMenuItem({
+  ids,
+  sunk,
+  className,
+}: {
+  ids: Array<string>
+  sunk: boolean
+  className: string
+}) {
+  const { t } = useLingui()
+  const act = useInboxAction()
+  const Icon = sunk ? ArrowUpFromLine : ArrowDownToLine
+  return (
+    <ContextMenu.Item
+      data-testid="inbox-sink"
+      className={className}
+      onClick={() => void act(ids, sunk ? 'unsink' : 'sink')}
+    >
+      <Icon size={14} aria-hidden />
+      {sunk ? t`Stop keeping at bottom` : t`Keep at bottom`}
+    </ContextMenu.Item>
   )
 }
 
@@ -266,6 +304,21 @@ export function InboxButtons({ row }: { row: SessionCard | undefined }) {
           <Star size={14} aria-hidden />
         )}
         {inbox.starred ? t`Unstar` : t`Star`}
+      </Button>
+      <Button
+        variant="plain"
+        type="button"
+        data-write
+        data-testid="info-sink"
+        onClick={() => void act([row.id], inbox.sunk ? 'unsink' : 'sink')}
+        className={`${button} col-span-2`}
+      >
+        {inbox.sunk ? (
+          <ArrowUpFromLine size={14} aria-hidden />
+        ) : (
+          <ArrowDownToLine size={14} aria-hidden />
+        )}
+        {inbox.sunk ? t`Stop keeping at bottom` : t`Keep at bottom`}
       </Button>
     </div>
   )

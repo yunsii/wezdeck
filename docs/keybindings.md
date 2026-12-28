@@ -60,15 +60,13 @@ the Web page is closed.
   (`session-interrupt-key.ts` skips with reason `copy-selection`).
 - The 会话 list is one list (newest first, then 已处理 folded), with no view
   tabs; `Tab` reaches the 已处理 heading, `Enter` folds or opens it.
-  `Alt+↑` / `Alt+↓` on a focused row moves it one place (拖动排序, the
-  keyboard path of dragging a row; a row with a running turn does not move).
-  The place holds until the row's next event; 恢复自动排序 in the row menu
-  undoes it. See [`web-pwa.md`](./web-pwa.md).
+  See [`web-pwa.md`](./web-pwa.md).
 - Session search (`/` or `Alt+/` on the list): `Ctrl+Enter` (`⌘+Enter`) in
   its box asks an agent to find the conversation from your words instead of
   matching keywords (让 agent 找, [`session-search.md`](./session-search.md));
   it keeps running after `Esc`. With an empty box, `Tab` reaches 最近搜索.
 - The same row menu (`Shift+F10` / ContextMenu key on a focused row) holds the
-  收件箱 actions: 处理完, 稍后 (a submenu: `→` opens it) and 标星, plus 仓库外链
+  收件箱 actions: 处理完, 稍后 (a submenu: `→` opens it), 标星 and 置底 (a
+  group's header has 置底 for all of its sessions), plus 仓库外链
   (the repository's links; the list has no repository headings); arrow keys
-  and `Enter` pick. 会话信息 has 处理完 and 标星 buttons.
+  and `Enter` pick. 会话信息 has 处理完, 标星 and 置底 buttons.

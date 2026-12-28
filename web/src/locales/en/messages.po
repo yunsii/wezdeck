@@ -869,7 +869,7 @@ msgstr "Archive “{title}”? This removes it from the session list. The conver
 
 #: src/features/session-delete.tsx:221
 #: src/features/session-info.tsx:491
-#: src/features/session-row-menu.tsx:240
+#: src/features/session-row-menu.tsx:207
 msgid "Archive session"
 msgstr "Archive session"
 
@@ -1074,8 +1074,8 @@ msgid "Back to parent ticket"
 msgstr "Back to parent ticket"
 
 #: src/features/session-row-menu.tsx:208
-msgid "Back to time order"
-msgstr "Back to time order"
+#~ msgid "Back to time order"
+#~ msgstr "Back to time order"
 
 #: src/features/console-collab-run.tsx:138
 msgid "Backend"
@@ -1262,7 +1262,7 @@ msgstr "Cancel"
 msgid "Cancel (Esc)"
 msgstr "Cancel (Esc)"
 
-#: src/features/session-inbox-menu.tsx:212
+#: src/features/session-inbox-menu.tsx:220
 msgid "Cancel snooze"
 msgstr "Cancel snooze"
 
@@ -1555,7 +1555,7 @@ msgstr "Collapse child tickets"
 msgid "Collapse message editor"
 msgstr "Collapse message editor"
 
-#: src/features/session-chat-group.tsx:169
+#: src/features/session-chat-group.tsx:172
 msgid "Collapse sessions"
 msgstr "Collapse sessions"
 
@@ -1912,7 +1912,7 @@ msgstr "Copy ref"
 #: src/features/me-agent-detail.tsx:410
 #: src/features/me-agent-detail.tsx:411
 #: src/features/session-info-actions.tsx:121
-#: src/features/session-row-menu.tsx:184
+#: src/features/session-row-menu.tsx:161
 #: src/features/ticket-info.tsx:154
 #: src/features/ticket-keys.tsx:456
 msgid "Copy reference"
@@ -2045,7 +2045,7 @@ msgstr "Could not save the system default"
 msgid "Could not start a new conversation"
 msgstr "Could not start a new conversation"
 
-#: src/features/session-inbox-menu.tsx:69
+#: src/features/session-inbox-menu.tsx:77
 msgid "Could not update the inbox"
 msgstr "Could not update the inbox"
 
@@ -2152,7 +2152,7 @@ msgstr "Current runner"
 msgid "Current sample is from the foreground WezTerm window."
 msgstr "Current sample is from the foreground WezTerm window."
 
-#: src/features/session-inbox-menu.tsx:205
+#: src/features/session-inbox-menu.tsx:213
 msgid "Custom…"
 msgstr "Custom…"
 
@@ -2449,27 +2449,27 @@ msgstr "Done"
 msgid "done {when}"
 msgstr "done {when}"
 
-#: src/features/session-inbox-menu.tsx:48
+#: src/features/session-inbox-menu.tsx:56
 msgid "Done. Something else still uses the worktree, so it stays"
 msgstr "Done. Something else still uses the worktree, so it stays"
 
-#: src/features/session-inbox-menu.tsx:50
+#: src/features/session-inbox-menu.tsx:58
 msgid "Done. The agent is still working, so the worktree stays"
 msgstr "Done. The agent is still working, so the worktree stays"
 
-#: src/features/session-inbox-menu.tsx:57
+#: src/features/session-inbox-menu.tsx:65
 msgid "Done. The worktree could not be checked, so it stays"
 msgstr "Done. The worktree could not be checked, so it stays"
 
-#: src/features/session-inbox-menu.tsx:38
+#: src/features/session-inbox-menu.tsx:46
 msgid "Done. The worktree has uncommitted changes, so it stays"
 msgstr "Done. The worktree has uncommitted changes, so it stays"
 
-#: src/features/session-inbox-menu.tsx:41
+#: src/features/session-inbox-menu.tsx:49
 msgid "Done. The worktree has work not on the main branch yet, so it stays"
 msgstr "Done. The worktree has work not on the main branch yet, so it stays"
 
-#: src/features/session-inbox-menu.tsx:27
+#: src/features/session-inbox-menu.tsx:35
 msgid "Done. The worktree is recycled in 10 seconds"
 msgstr "Done. The worktree is recycled in 10 seconds"
 
@@ -2527,9 +2527,9 @@ msgstr "Edit {title}"
 msgid "Edit and resend"
 msgstr "Edit and resend"
 
-#: src/features/session-chat-group.tsx:203
+#: src/features/session-chat-group.tsx:263
 #: src/features/session-purpose.tsx:66
-#: src/features/session-row-menu.tsx:192
+#: src/features/session-row-menu.tsx:169
 msgid "Edit group name"
 msgstr "Edit group name"
 
@@ -2695,7 +2695,7 @@ msgstr "Expand child tickets"
 msgid "Expand message editor"
 msgstr "Expand message editor"
 
-#: src/features/session-chat-group.tsx:82
+#: src/features/session-chat-group.tsx:84
 msgid "Expand sessions"
 msgstr "Expand sessions"
 
@@ -3032,7 +3032,7 @@ msgstr "Hand work to another repository as a ticket. A headless agent researches
 msgid "Handed off to {toAgent}"
 msgstr "Handed off to {toAgent}"
 
-#: src/features/session-list-sections.tsx:78
+#: src/features/session-list-sections.tsx:69
 msgctxt "session list section"
 msgid "Handled"
 msgstr "Handled"
@@ -3213,19 +3213,19 @@ msgstr "Implement"
 msgid "Implement done"
 msgstr "Implement done"
 
-#: src/features/session-inbox-menu.tsx:155
+#: src/features/session-inbox-menu.tsx:163
 msgid "In 1 day"
 msgstr "In 1 day"
 
-#: src/features/session-inbox-menu.tsx:157
+#: src/features/session-inbox-menu.tsx:165
 msgid "In 1 week"
 msgstr "In 1 week"
 
-#: src/features/session-inbox-menu.tsx:156
+#: src/features/session-inbox-menu.tsx:164
 msgid "In 3 days"
 msgstr "In 3 days"
 
-#: src/features/session-inbox-menu.tsx:154
+#: src/features/session-inbox-menu.tsx:162
 msgid "In 3 hours"
 msgstr "In 3 hours"
 
@@ -3391,9 +3391,14 @@ msgstr "just now"
 msgid "just restarted"
 msgstr "just restarted"
 
-#: src/features/session-inbox-menu.tsx:31
+#: src/features/session-inbox-menu.tsx:39
 msgid "Keep"
 msgstr "Keep"
+
+#: src/features/session-inbox-menu.tsx:268
+#: src/features/session-inbox-menu.tsx:321
+msgid "Keep at bottom"
+msgstr "Keep at bottom"
 
 #: src/features/session-permission.tsx:253
 msgid "Keep planning"
@@ -3402,6 +3407,10 @@ msgstr "Keep planning"
 #: src/features/session-delete.tsx:287
 msgid "Keep worktree"
 msgstr "Keep worktree"
+
+#: src/features/sunk-mark.tsx:13
+msgid "Kept at the bottom"
+msgstr "Kept at the bottom"
 
 #: src/features/console-keys.tsx:205
 #: src/features/console-keys.tsx:263
@@ -3749,8 +3758,8 @@ msgstr "Manual fields"
 #~ msgid "Mark {count} read items done"
 #~ msgstr "Mark {count} read items done"
 
-#: src/features/session-inbox-menu.tsx:168
-#: src/features/session-inbox-menu.tsx:254
+#: src/features/session-inbox-menu.tsx:176
+#: src/features/session-inbox-menu.tsx:292
 msgid "Mark done"
 msgstr "Mark done"
 
@@ -4013,10 +4022,10 @@ msgstr "New session group"
 #~ msgid "New session in {label}"
 #~ msgstr "New session in {label}"
 
-#: src/features/session-chat-group.tsx:218
+#: src/features/session-chat-group.tsx:279
 #: src/features/session-info.tsx:464
 #: src/features/session-new-header.tsx:41
-#: src/features/session-row-menu.tsx:217
+#: src/features/session-row-menu.tsx:184
 #: src/features/session-worktree-detail.tsx:169
 msgid "New session in this group"
 msgstr "New session in this group"
@@ -4941,8 +4950,8 @@ msgstr "Pink"
 #~ msgstr "Pinned session"
 
 #: src/features/placed-mark.tsx:13
-msgid "Placed by hand"
-msgstr "Placed by hand"
+#~ msgid "Placed by hand"
+#~ msgstr "Placed by hand"
 
 #: src/features/session-statusbar.tsx:153
 #: src/features/ticket-pipeline.tsx:86
@@ -5521,7 +5530,7 @@ msgstr "Repository default"
 
 #: src/features/repo-links.tsx:267
 #: src/features/repo-links.tsx:499
-#: src/features/session-row-menu.tsx:232
+#: src/features/session-row-menu.tsx:199
 msgid "Repository links"
 msgstr "Repository links"
 
@@ -6444,21 +6453,21 @@ msgstr "slot {slot}"
 msgid "Snapshot"
 msgstr "Snapshot"
 
-#: src/features/session-inbox-menu.tsx:134
-#: src/features/session-inbox-menu.tsx:177
+#: src/features/session-inbox-menu.tsx:142
+#: src/features/session-inbox-menu.tsx:185
 msgid "Snooze"
 msgstr "Snooze"
 
-#: src/features/session-inbox-menu.tsx:298
+#: src/features/session-inbox-menu.tsx:351
 msgid "Snooze due"
 msgstr "Snooze due"
 
-#: src/features/session-inbox-menu.tsx:116
-#: src/features/session-inbox-menu.tsx:128
+#: src/features/session-inbox-menu.tsx:124
+#: src/features/session-inbox-menu.tsx:136
 msgid "Snooze until"
 msgstr "Snooze until"
 
-#: src/features/session-inbox-menu.tsx:298
+#: src/features/session-inbox-menu.tsx:351
 msgid "Snoozed · {when}"
 msgstr "Snoozed · {when}"
 
@@ -6541,12 +6550,12 @@ msgstr "Staged"
 msgid "Stages"
 msgstr "Stages"
 
-#: src/features/session-inbox-menu.tsx:229
-#: src/features/session-inbox-menu.tsx:268
+#: src/features/session-inbox-menu.tsx:237
+#: src/features/session-inbox-menu.tsx:306
 msgid "Star"
 msgstr "Star"
 
-#: src/features/session-inbox-menu.tsx:284
+#: src/features/session-inbox-menu.tsx:337
 msgid "Starred"
 msgstr "Starred"
 
@@ -6671,6 +6680,11 @@ msgstr "Status"
 #: src/features/session-info.tsx:92
 msgid "Status updated"
 msgstr "Status updated"
+
+#: src/features/session-inbox-menu.tsx:268
+#: src/features/session-inbox-menu.tsx:321
+msgid "Stop keeping at bottom"
+msgstr "Stop keeping at bottom"
 
 #: src/features/ticket-quick-manual.tsx:74
 msgid "Structured by {provider}"
@@ -7653,8 +7667,8 @@ msgstr "Unlock to resume auto-titling"
 #~ msgid "Unpin session"
 #~ msgstr "Unpin session"
 
-#: src/features/session-inbox-menu.tsx:229
-#: src/features/session-inbox-menu.tsx:268
+#: src/features/session-inbox-menu.tsx:237
+#: src/features/session-inbox-menu.tsx:306
 msgid "Unstar"
 msgstr "Unstar"
 

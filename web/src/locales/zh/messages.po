@@ -869,7 +869,7 @@ msgstr "归档“{title}”？这会将它从会话列表移除。只要对话�
 
 #: src/features/session-delete.tsx:221
 #: src/features/session-info.tsx:491
-#: src/features/session-row-menu.tsx:240
+#: src/features/session-row-menu.tsx:207
 msgid "Archive session"
 msgstr "归档会话"
 
@@ -1071,8 +1071,8 @@ msgid "Back to parent ticket"
 msgstr "返回父工单"
 
 #: src/features/session-row-menu.tsx:208
-msgid "Back to time order"
-msgstr "恢复自动排序"
+#~ msgid "Back to time order"
+#~ msgstr "恢复自动排序"
 
 #: src/features/console-collab-run.tsx:138
 msgid "Backend"
@@ -1259,7 +1259,7 @@ msgstr "取消"
 msgid "Cancel (Esc)"
 msgstr "取消（Esc）"
 
-#: src/features/session-inbox-menu.tsx:212
+#: src/features/session-inbox-menu.tsx:220
 msgid "Cancel snooze"
 msgstr "取消稍后"
 
@@ -1552,7 +1552,7 @@ msgstr "折叠子工单"
 msgid "Collapse message editor"
 msgstr "收起编辑器"
 
-#: src/features/session-chat-group.tsx:169
+#: src/features/session-chat-group.tsx:172
 msgid "Collapse sessions"
 msgstr "折叠会话列表"
 
@@ -1905,7 +1905,7 @@ msgstr "复制引用"
 #: src/features/me-agent-detail.tsx:410
 #: src/features/me-agent-detail.tsx:411
 #: src/features/session-info-actions.tsx:121
-#: src/features/session-row-menu.tsx:184
+#: src/features/session-row-menu.tsx:161
 #: src/features/ticket-info.tsx:154
 #: src/features/ticket-keys.tsx:456
 msgid "Copy reference"
@@ -2038,7 +2038,7 @@ msgstr "系统默认没有保存成功"
 msgid "Could not start a new conversation"
 msgstr "无法开始新对话"
 
-#: src/features/session-inbox-menu.tsx:69
+#: src/features/session-inbox-menu.tsx:77
 msgid "Could not update the inbox"
 msgstr "收件箱更新失败"
 
@@ -2145,7 +2145,7 @@ msgstr "当前运行状态"
 msgid "Current sample is from the foreground WezTerm window."
 msgstr "当前样本来自前台 WezTerm 窗口。"
 
-#: src/features/session-inbox-menu.tsx:205
+#: src/features/session-inbox-menu.tsx:213
 msgid "Custom…"
 msgstr "自定义…"
 
@@ -2442,27 +2442,27 @@ msgstr "完成"
 msgid "done {when}"
 msgstr "{when} 完成"
 
-#: src/features/session-inbox-menu.tsx:48
+#: src/features/session-inbox-menu.tsx:56
 msgid "Done. Something else still uses the worktree, so it stays"
 msgstr "已处理完。工作树还有别处在用，没有回收"
 
-#: src/features/session-inbox-menu.tsx:50
+#: src/features/session-inbox-menu.tsx:58
 msgid "Done. The agent is still working, so the worktree stays"
 msgstr "已处理完。智能体还在跑，没有回收工作树"
 
-#: src/features/session-inbox-menu.tsx:57
+#: src/features/session-inbox-menu.tsx:65
 msgid "Done. The worktree could not be checked, so it stays"
 msgstr "已处理完。没能确认工作树可以回收，先留着"
 
-#: src/features/session-inbox-menu.tsx:38
+#: src/features/session-inbox-menu.tsx:46
 msgid "Done. The worktree has uncommitted changes, so it stays"
 msgstr "已处理完。工作树有未提交的改动，没有回收"
 
-#: src/features/session-inbox-menu.tsx:41
+#: src/features/session-inbox-menu.tsx:49
 msgid "Done. The worktree has work not on the main branch yet, so it stays"
 msgstr "已处理完。改动还没进主线，没有回收"
 
-#: src/features/session-inbox-menu.tsx:27
+#: src/features/session-inbox-menu.tsx:35
 msgid "Done. The worktree is recycled in 10 seconds"
 msgstr "已处理完，10 秒后回收工作树"
 
@@ -2520,9 +2520,9 @@ msgstr "修改「{title}」"
 msgid "Edit and resend"
 msgstr "修改重发"
 
-#: src/features/session-chat-group.tsx:203
+#: src/features/session-chat-group.tsx:263
 #: src/features/session-purpose.tsx:66
-#: src/features/session-row-menu.tsx:192
+#: src/features/session-row-menu.tsx:169
 msgid "Edit group name"
 msgstr "修改组名"
 
@@ -2688,7 +2688,7 @@ msgstr "展开子工单"
 msgid "Expand message editor"
 msgstr "展开编辑器"
 
-#: src/features/session-chat-group.tsx:82
+#: src/features/session-chat-group.tsx:84
 msgid "Expand sessions"
 msgstr "展开会话列表"
 
@@ -3025,7 +3025,7 @@ msgstr "把活儿以工单的形式交给另一个仓库。后台智能体负责
 msgid "Handed off to {toAgent}"
 msgstr "已接力给 {toAgent}"
 
-#: src/features/session-list-sections.tsx:78
+#: src/features/session-list-sections.tsx:69
 msgctxt "session list section"
 msgid "Handled"
 msgstr "已处理"
@@ -3206,19 +3206,19 @@ msgstr "实施"
 msgid "Implement done"
 msgstr "实施完成"
 
-#: src/features/session-inbox-menu.tsx:155
+#: src/features/session-inbox-menu.tsx:163
 msgid "In 1 day"
 msgstr "一天后"
 
-#: src/features/session-inbox-menu.tsx:157
+#: src/features/session-inbox-menu.tsx:165
 msgid "In 1 week"
 msgstr "一周后"
 
-#: src/features/session-inbox-menu.tsx:156
+#: src/features/session-inbox-menu.tsx:164
 msgid "In 3 days"
 msgstr "三天后"
 
-#: src/features/session-inbox-menu.tsx:154
+#: src/features/session-inbox-menu.tsx:162
 msgid "In 3 hours"
 msgstr "三小时后"
 
@@ -3384,9 +3384,14 @@ msgstr "刚刚"
 msgid "just restarted"
 msgstr "刚重启"
 
-#: src/features/session-inbox-menu.tsx:31
+#: src/features/session-inbox-menu.tsx:39
 msgid "Keep"
 msgstr "保留"
+
+#: src/features/session-inbox-menu.tsx:268
+#: src/features/session-inbox-menu.tsx:321
+msgid "Keep at bottom"
+msgstr "置底"
 
 #: src/features/session-permission.tsx:253
 msgid "Keep planning"
@@ -3395,6 +3400,10 @@ msgstr "继续规划"
 #: src/features/session-delete.tsx:287
 msgid "Keep worktree"
 msgstr "保留工作树"
+
+#: src/features/sunk-mark.tsx:13
+msgid "Kept at the bottom"
+msgstr "已置底"
 
 #: src/features/console-keys.tsx:205
 #: src/features/console-keys.tsx:263
@@ -3742,8 +3751,8 @@ msgstr "手动填写"
 #~ msgid "Mark {count} read items done"
 #~ msgstr "已读的 {count} 项全部处理完"
 
-#: src/features/session-inbox-menu.tsx:168
-#: src/features/session-inbox-menu.tsx:254
+#: src/features/session-inbox-menu.tsx:176
+#: src/features/session-inbox-menu.tsx:292
 msgid "Mark done"
 msgstr "处理完"
 
@@ -4006,10 +4015,10 @@ msgstr "新会话组"
 #~ msgid "New session in {label}"
 #~ msgstr "在 {label} 新建会话"
 
-#: src/features/session-chat-group.tsx:218
+#: src/features/session-chat-group.tsx:279
 #: src/features/session-info.tsx:464
 #: src/features/session-new-header.tsx:41
-#: src/features/session-row-menu.tsx:217
+#: src/features/session-row-menu.tsx:184
 #: src/features/session-worktree-detail.tsx:169
 msgid "New session in this group"
 msgstr "在此组新建会话"
@@ -4934,8 +4943,8 @@ msgstr "粉"
 #~ msgstr "已置顶会话"
 
 #: src/features/placed-mark.tsx:13
-msgid "Placed by hand"
-msgstr "手动排序"
+#~ msgid "Placed by hand"
+#~ msgstr "手动排序"
 
 #: src/features/session-statusbar.tsx:153
 #: src/features/ticket-pipeline.tsx:86
@@ -5514,7 +5523,7 @@ msgstr "按仓库设置"
 
 #: src/features/repo-links.tsx:267
 #: src/features/repo-links.tsx:499
-#: src/features/session-row-menu.tsx:232
+#: src/features/session-row-menu.tsx:199
 msgid "Repository links"
 msgstr "仓库外链"
 
@@ -6437,21 +6446,21 @@ msgstr "槽位 #{slot}"
 msgid "Snapshot"
 msgstr "分支快照"
 
-#: src/features/session-inbox-menu.tsx:134
-#: src/features/session-inbox-menu.tsx:177
+#: src/features/session-inbox-menu.tsx:142
+#: src/features/session-inbox-menu.tsx:185
 msgid "Snooze"
 msgstr "稍后"
 
-#: src/features/session-inbox-menu.tsx:298
+#: src/features/session-inbox-menu.tsx:351
 msgid "Snooze due"
 msgstr "到期"
 
-#: src/features/session-inbox-menu.tsx:116
-#: src/features/session-inbox-menu.tsx:128
+#: src/features/session-inbox-menu.tsx:124
+#: src/features/session-inbox-menu.tsx:136
 msgid "Snooze until"
 msgstr "稍后提醒时间"
 
-#: src/features/session-inbox-menu.tsx:298
+#: src/features/session-inbox-menu.tsx:351
 msgid "Snoozed · {when}"
 msgstr "稍后 · {when}"
 
@@ -6534,12 +6543,12 @@ msgstr "已暂存"
 msgid "Stages"
 msgstr "阶段"
 
-#: src/features/session-inbox-menu.tsx:229
-#: src/features/session-inbox-menu.tsx:268
+#: src/features/session-inbox-menu.tsx:237
+#: src/features/session-inbox-menu.tsx:306
 msgid "Star"
 msgstr "标星"
 
-#: src/features/session-inbox-menu.tsx:284
+#: src/features/session-inbox-menu.tsx:337
 msgid "Starred"
 msgstr "已标星"
 
@@ -6664,6 +6673,11 @@ msgstr "状态"
 #: src/features/session-info.tsx:92
 msgid "Status updated"
 msgstr "状态更新于"
+
+#: src/features/session-inbox-menu.tsx:268
+#: src/features/session-inbox-menu.tsx:321
+msgid "Stop keeping at bottom"
+msgstr "取消置底"
 
 #: src/features/ticket-quick-manual.tsx:74
 msgid "Structured by {provider}"
@@ -7642,8 +7656,8 @@ msgstr "解除锁定并恢复自动更新"
 #~ msgid "Unpin session"
 #~ msgstr "取消置顶"
 
-#: src/features/session-inbox-menu.tsx:229
-#: src/features/session-inbox-menu.tsx:268
+#: src/features/session-inbox-menu.tsx:237
+#: src/features/session-inbox-menu.tsx:306
 msgid "Unstar"
 msgstr "取消标星"
 

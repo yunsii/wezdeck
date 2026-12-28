@@ -8,6 +8,7 @@ import {
   setInboxTags,
 } from '#/features/session-views'
 import { listGroups } from '#/features/session-view-groups'
+import { patchInbox } from '#/features/session-inbox'
 import type { ChatRepoGroup } from '#/features/session-chats'
 import type { SessionCard } from '#/features/session-card'
 
@@ -193,6 +194,70 @@ describe('listGroups', () => {
       ],
     ])
     setInboxTags([])
+  })
+
+  it('置底 stays under older rows, whatever happens to it, in time order', () => {
+    const sunk = (id: string, at: number, over: Partial<Row> = {}) =>
+      row(id, {
+        status: 'done',
+        ...over,
+        inbox: { ...IN, event_at: at, sunk: true },
+      })
+    const rows = [
+      sunk('asks', 900, { status: 'waiting', waiting_kind: 'permission' }),
+      sunk('runs', 950, { status: 'running', order_at: 950 }),
+      row('old', { status: 'done', inbox: { ...IN, event_at: 10 } }),
+      row('w', {
+        status: 'waiting',
+        waiting_kind: 'permission',
+        inbox: { ...IN, event_at: 5 },
+      }),
+      // 处理完: in 已处理, by time as usual
+      row('h1', { inbox: { in: false, handled_at: 20, sunk: true } }),
+      row('h2', { inbox: { in: false, handled_at: 10 } }),
+    ]
+    expect(
+      listGroups(group(rows)).map((section) =>
+        section.chats.map((chat) => [chat.key, chat.sunk]),
+      ),
+    ).toEqual([
+      [
+        ['old', false],
+        ['w', false],
+        ['runs', true],
+        ['asks', true],
+      ],
+      [
+        ['h1', false],
+        ['h2', false],
+      ],
+    ])
+    // still a stop, after the others of its kind
+    expect(queueStops(rows, ['problem'])).toEqual(['w', 'asks'])
+  })
+
+  it('a row of several sessions is at the bottom only when all are', () => {
+    const member = (id: string, sunk: boolean) =>
+      row(id, { status: 'done', inbox: { ...IN, event_at: 50, sunk } })
+    const order = (second: boolean) => {
+      const painted = group([
+        member('g', true),
+        row('old', { status: 'done', inbox: { ...IN, event_at: 1 } }),
+      ])
+      painted[0].chats[0].sessions.push(member('g2', second) as SessionCard)
+      return listGroups(painted)[0].chats.map((chat) => chat.key)
+    }
+    expect(order(true)).toEqual(['old', 'g'])
+    expect(order(false)).toEqual(['g', 'old'])
+  })
+
+  it('处理完 and 稍后 keep the 置底 mark', () => {
+    const marked = patchInbox(done('a') as SessionCard, 'sink')
+    expect(patchInbox(marked, 'archive').inbox?.sunk).toBe(true)
+    expect(patchInbox(marked, 'snooze', Date.now() + 1e6).inbox?.sunk).toBe(
+      true,
+    )
+    expect(patchInbox(marked, 'unsink').inbox?.sunk).toBe(false)
   })
 
   it('keeps a row you reply to on top instead of moving it down', () => {
